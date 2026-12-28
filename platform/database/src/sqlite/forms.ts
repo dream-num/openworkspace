@@ -8,14 +8,17 @@ import {
   responseStoredToValues,
   sheetSyncRowToStored,
   uploadRowToStored,
-  type FormChallengeRow,
-  type FormDedupKeyRow,
-  type FormDefinitionRow,
-  type FormResponseRow,
-  type FormSheetSyncRow,
-  type FormUploadRow,
 } from "../schema/forms.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type {
+  FormChallengeRow,
+  FormDedupKeyRow,
+  FormDefinitionRow,
+  FormResponseRow,
+  FormSheetSyncRow,
+  FormUploadRow,
+} from "../schema/forms.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteForms(database: SqliteDatabase): FormsRepository {
   const sql = (text: string) => database.prepare(text);
@@ -25,7 +28,9 @@ export function sqliteForms(database: SqliteDatabase): FormsRepository {
   const qGetFormByToken = sql("SELECT * FROM forms_definitions WHERE public_token = ?");
   const qListForms = sql("SELECT * FROM forms_definitions WHERE workspace_id = ? ORDER BY updated_at DESC, id ASC");
   const qListWorkspaces = sql("SELECT DISTINCT workspace_id FROM forms_definitions ORDER BY workspace_id ASC");
-  const qListFormsByBase = sql("SELECT * FROM forms_definitions WHERE workspace_id = ? AND base_file_id = ? ORDER BY created_at ASC, id ASC");
+  const qListFormsByBase = sql(
+    "SELECT * FROM forms_definitions WHERE workspace_id = ? AND base_file_id = ? ORDER BY created_at ASC, id ASC",
+  );
   const qInsertForm = sql(`
     INSERT INTO forms_definitions (
       workspace_id, id, file_id, base_file_id, table_id, table_name, linked_sheet_file_id, upload_folder_id,
@@ -44,13 +49,21 @@ export function sqliteForms(database: SqliteDatabase): FormsRepository {
   const qDeleteForm = sql("DELETE FROM forms_definitions WHERE workspace_id = ? AND id = ?");
 
   const qGetDedupKey = sql("SELECT * FROM forms_dedup_keys WHERE workspace_id = ? AND form_id = ?");
-  const qPutDedupKey = sql("INSERT INTO forms_dedup_keys (workspace_id, form_id, sealed_key, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (workspace_id, form_id) DO NOTHING");
+  const qPutDedupKey = sql(
+    "INSERT INTO forms_dedup_keys (workspace_id, form_id, sealed_key, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (workspace_id, form_id) DO NOTHING",
+  );
 
   const qGetResponse = sql("SELECT * FROM forms_responses WHERE workspace_id = ? AND id = ?");
-  const qListResponses = sql("SELECT * FROM forms_responses WHERE workspace_id = ? AND form_id = ? ORDER BY created_at ASC, id ASC LIMIT ? OFFSET ?");
+  const qListResponses = sql(
+    "SELECT * FROM forms_responses WHERE workspace_id = ? AND form_id = ? ORDER BY created_at ASC, id ASC LIMIT ? OFFSET ?",
+  );
   const qCountResponses = sql("SELECT COUNT(*) AS cnt FROM forms_responses WHERE workspace_id = ? AND form_id = ?");
-  const qListByRespondent = sql("SELECT * FROM forms_responses WHERE workspace_id = ? AND form_id = ? AND respondent_user_id = ? ORDER BY created_at DESC, id ASC");
-  const qHasDedupHash = sql("SELECT 1 AS ok FROM forms_responses WHERE workspace_id = ? AND form_id = ? AND dedup_hash = ? LIMIT 1");
+  const qListByRespondent = sql(
+    "SELECT * FROM forms_responses WHERE workspace_id = ? AND form_id = ? AND respondent_user_id = ? ORDER BY created_at DESC, id ASC",
+  );
+  const qHasDedupHash = sql(
+    "SELECT 1 AS ok FROM forms_responses WHERE workspace_id = ? AND form_id = ? AND dedup_hash = ? LIMIT 1",
+  );
   const qInsertResponse = sql(`
     INSERT INTO forms_responses (
       workspace_id, id, form_id, base_record_id, respondent_user_id, dedup_hash, respondent_input_email,
@@ -96,7 +109,9 @@ export function sqliteForms(database: SqliteDatabase): FormsRepository {
     ON CONFLICT (workspace_id, form_id, bucket_key, window_start)
     DO UPDATE SET hit_count = hit_count + 1, updated_at = excluded.updated_at
   `);
-  const qGetRate = sql("SELECT hit_count FROM forms_public_rate_limits WHERE workspace_id = ? AND form_id = ? AND bucket_key = ? AND window_start = ?");
+  const qGetRate = sql(
+    "SELECT hit_count FROM forms_public_rate_limits WHERE workspace_id = ? AND form_id = ? AND bucket_key = ? AND window_start = ?",
+  );
   const qPruneRate = sql("DELETE FROM forms_public_rate_limits WHERE window_start < ?");
 
   const qInsertChallenge = sql(`
@@ -116,7 +131,9 @@ export function sqliteForms(database: SqliteDatabase): FormsRepository {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const qGetUpload = sql("SELECT * FROM forms_response_uploads WHERE workspace_id = ? AND id = ?");
-  const qListUploads = sql("SELECT * FROM forms_response_uploads WHERE workspace_id = ? AND form_id = ? ORDER BY created_at ASC, id ASC");
+  const qListUploads = sql(
+    "SELECT * FROM forms_response_uploads WHERE workspace_id = ? AND form_id = ? ORDER BY created_at ASC, id ASC",
+  );
 
   const qGetSheetSync = sql("SELECT * FROM forms_sheet_sync_state WHERE workspace_id = ? AND form_id = ?");
   const qPutSheetSync = sql(`
@@ -141,7 +158,8 @@ export function sqliteForms(database: SqliteDatabase): FormsRepository {
     },
     listForms: (workspaceId) => (qListForms.all(workspaceId) as FormDefinitionRow[]).map(formRowToStored),
     listWorkspacesWithForms: () => (qListWorkspaces.all() as { workspace_id: string }[]).map((r) => r.workspace_id),
-    listFormsByBaseFile: (workspaceId, baseFileId) => (qListFormsByBase.all(workspaceId, baseFileId) as FormDefinitionRow[]).map(formRowToStored),
+    listFormsByBaseFile: (workspaceId, baseFileId) =>
+      (qListFormsByBase.all(workspaceId, baseFileId) as FormDefinitionRow[]).map(formRowToStored),
     createForm: (form) => {
       qInsertForm.run(...formStoredToValues(form));
     },
@@ -231,14 +249,18 @@ export function sqliteForms(database: SqliteDatabase): FormsRepository {
       if (!responseIds.length) return 0;
       const placeholders = responseIds.map(() => "?").join(", ");
       const res = database
-        .prepare(`UPDATE forms_responses SET record_locked = ?, updated_at = ? WHERE workspace_id = ? AND form_id = ? AND id IN (${placeholders})`)
+        .prepare(
+          `UPDATE forms_responses SET record_locked = ?, updated_at = ? WHERE workspace_id = ? AND form_id = ? AND id IN (${placeholders})`,
+        )
         .run(locked ? 1 : 0, updatedAt, workspaceId, formId, ...responseIds);
       return Number(res.changes);
     },
     listLockedBaseRecordIds: (workspaceId, baseFileId, tableId) => {
-      const rows = (tableId
-        ? qListLockedByBaseTable.all(workspaceId, baseFileId, tableId)
-        : qListLockedByBase.all(workspaceId, baseFileId)) as { base_record_id: string }[];
+      const rows = (
+        tableId
+          ? qListLockedByBaseTable.all(workspaceId, baseFileId, tableId)
+          : qListLockedByBase.all(workspaceId, baseFileId)
+      ) as { base_record_id: string }[];
       return rows.map((row) => row.base_record_id);
     },
     listLockedBaseRecordsByTable: (workspaceId, baseFileId) => {
@@ -293,7 +315,9 @@ export function sqliteForms(database: SqliteDatabase): FormsRepository {
       if (!uploadIds.length) return;
       const placeholders = uploadIds.map(() => "?").join(", ");
       database
-        .prepare(`UPDATE forms_response_uploads SET response_id = ? WHERE workspace_id = ? AND form_id = ? AND id IN (${placeholders})`)
+        .prepare(
+          `UPDATE forms_response_uploads SET response_id = ? WHERE workspace_id = ? AND form_id = ? AND id IN (${placeholders})`,
+        )
         .run(responseId, workspaceId, formId, ...uploadIds);
     },
     listUploadsForForm: (workspaceId, formId) =>
@@ -304,7 +328,14 @@ export function sqliteForms(database: SqliteDatabase): FormsRepository {
       return row ? sheetSyncRowToStored(row) : undefined;
     },
     putSheetSyncState: (s) => {
-      qPutSheetSync.run(s.workspaceId, s.formId, s.sheetFileId, s.lastSyncedAt, s.syncedCount, JSON.stringify(s.rowMap));
+      qPutSheetSync.run(
+        s.workspaceId,
+        s.formId,
+        s.sheetFileId,
+        s.lastSyncedAt,
+        s.syncedCount,
+        JSON.stringify(s.rowMap),
+      );
     },
   });
 }

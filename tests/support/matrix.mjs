@@ -10,10 +10,18 @@
 // stand-in to choose instead of trying in that order.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, createReadStream, createWriteStream, existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  createReadStream,
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
-import { pipeline } from "node:stream/promises";
 import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import zlib from "node:zlib";
 import { createHomeserver } from "./matrix-homeserver.mjs";
 
@@ -38,17 +46,22 @@ async function tuwunel() {
   const binary = join(cache, RELEASE.tag, `tuwunel-${process.platform}-${process.arch}`);
   if (existsSync(binary)) return binary;
   mkdirSync(join(cache, RELEASE.tag), { recursive: true });
-  const release = await fetch(`https://api.github.com/repos/${RELEASE.repository}/releases/tags/${RELEASE.tag}`, { headers: { Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(10_000) });
+  const release = await fetch(`https://api.github.com/repos/${RELEASE.repository}/releases/tags/${RELEASE.tag}`, {
+    headers: { Accept: "application/vnd.github+json" },
+    signal: AbortSignal.timeout(10_000),
+  });
   if (!release.ok) throw new Error(`GitHub answered ${release.status} for the release ${RELEASE.tag}.`);
   const asset = (await release.json()).assets?.find((entry) => pattern.test(entry.name));
-  if (!asset?.digest?.startsWith("sha256:")) throw new Error(`The release has no build for ${process.platform} ${process.arch} with a published digest.`);
+  if (!asset?.digest?.startsWith("sha256:"))
+    throw new Error(`The release has no build for ${process.platform} ${process.arch} with a published digest.`);
   const compressed = join(cache, RELEASE.tag, asset.name);
   const download = await fetch(asset.browser_download_url, { signal: AbortSignal.timeout(600_000) });
   if (!download.ok || !download.body) throw new Error(`GitHub answered ${download.status} for ${asset.name}.`);
   await pipeline(Readable.fromWeb(download.body), createWriteStream(`${compressed}.part`));
   const digest = createHash("sha256");
   for await (const chunk of createReadStream(`${compressed}.part`)) digest.update(chunk);
-  if (`sha256:${digest.digest("hex")}` !== asset.digest) throw new Error(`${asset.name} does not match the digest GitHub publishes for it.`);
+  if (`sha256:${digest.digest("hex")}` !== asset.digest)
+    throw new Error(`${asset.name} does not match the digest GitHub publishes for it.`);
   renameSync(`${compressed}.part`, compressed);
   await pipeline(createReadStream(compressed), zlib.createZstdDecompress(), createWriteStream(`${binary}.part`));
   chmodSync(`${binary}.part`, 0o755);
@@ -59,7 +72,11 @@ async function tuwunel() {
 async function answers(url, within, gone = () => false) {
   const until = Date.now() + within;
   while (Date.now() < until && !gone()) {
-    try { if ((await fetch(`${url}/_matrix/client/versions`, { signal: AbortSignal.timeout(1000) })).ok) return true; } catch { /* not yet */ }
+    try {
+      if ((await fetch(`${url}/_matrix/client/versions`, { signal: AbortSignal.timeout(1000) })).ok) return true;
+    } catch {
+      /* not yet */
+    }
     await new Promise((done) => setTimeout(done, 250));
   }
   return false;
@@ -70,7 +87,9 @@ async function startTuwunel() {
   const home = join(data, "tuwunel");
   mkdirSync(home, { recursive: true });
   const config = join(home, "tuwunel.toml");
-  writeFileSync(config, `[global]
+  writeFileSync(
+    config,
+    `[global]
 server_name = "chat.test"
 database_path = "${join(home, "database").replaceAll("\\", "/")}"
 
@@ -90,12 +109,16 @@ key = "${key}"
 issuer = ["${issuer}"]
 audience = ["${audience}"]
 require_exp = true
-`, { mode: 0o600 });
+`,
+    { mode: 0o600 },
+  );
   const child = spawn(binary, ["--config", config], { cwd: home, stdio: ["ignore", "inherit", "inherit"] });
   let exited = false;
-  child.once("exit", () => { exited = true; });
+  child.once("exit", () => {
+    exited = true;
+  });
   // A Tuwunel that stops as it starts leaves the place to the stand-in, as one that cannot be fetched does.
-  if (!await answers(`http://127.0.0.1:${port}`, 60_000, () => exited)) {
+  if (!(await answers(`http://127.0.0.1:${port}`, 60_000, () => exited))) {
     if (!exited) child.kill("SIGKILL");
     throw new Error(exited ? "Tuwunel stopped as it started." : "Tuwunel did not answer within a minute.");
   }
@@ -109,9 +132,18 @@ require_exp = true
 async function startStandIn(reason) {
   if (reason) console.log(`Tuwunel cannot run here (${reason}); the Matrix stand-in takes its place.`);
   mkdirSync(data, { recursive: true });
-  const homeserver = createHomeserver({ serverName: "chat.test", jwtKey: key, jwtIssuer: issuer, jwtAudience: audience, data: join(data, "stand-in.json") });
+  const homeserver = createHomeserver({
+    serverName: "chat.test",
+    jwtKey: key,
+    jwtIssuer: issuer,
+    jwtAudience: audience,
+    data: join(data, "stand-in.json"),
+  });
   console.log(`Matrix stand-in on http://127.0.0.1:${await homeserver.listen(port)}`);
-  const stop = async () => { await homeserver.close(); process.exit(0); };
+  const stop = async () => {
+    await homeserver.close();
+    process.exit(0);
+  };
   process.on("SIGTERM", stop);
   process.on("SIGINT", stop);
 }

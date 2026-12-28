@@ -1,7 +1,7 @@
 import { API } from "./api.ts";
+import type { User } from "./api.ts";
 import type { CapabilityDefinition } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
-import type { User } from "./api.ts";
 import type { WorkspaceSummary } from "./organization.ts";
 import { SESSION_RESOURCE } from "./session-control.ts";
 
@@ -73,20 +73,40 @@ export interface DesktopPackage {
   sha256: string;
 }
 export const desktopArchs = ["aarch64", "x86_64"] as const;
-export type DesktopArch = typeof desktopArchs[number];
+export type DesktopArch = (typeof desktopArchs)[number];
 /** A disk image, a Windows installer, a Debian package, and an archive for every other Linux. */
 export const desktopPackageKinds = ["dmg", "exe", "deb", "tar.gz"] as const;
-export type DesktopPackageKind = typeof desktopPackageKinds[number];
+export type DesktopPackageKind = (typeof desktopPackageKinds)[number];
 
 /** Reads a manifest, or nothing where it is not one: it comes from a file beside the server. */
 export function desktopManifest(text: string): DesktopManifest | undefined {
   let value: Partial<DesktopManifest> | undefined;
-  try { value = JSON.parse(text) as Partial<DesktopManifest>; } catch { return undefined; }
-  if (value?.product !== "open-workspace-desktop" || typeof value.version !== "string" || !/^[0-9A-Za-z.+-]{1,40}$/.test(value.version) || !Array.isArray(value.packages)) return undefined;
-  const good = value.packages.every((entry) => entry && typeof entry.name === "string" && /^[0-9A-Za-z][0-9A-Za-z._+-]{0,120}$/.test(entry.name)
-    && desktopSystems.includes(entry.system) && desktopArchs.includes(entry.arch) && desktopPackageKinds.includes(entry.kind)
-    && Number.isSafeInteger(entry.size) && entry.size > 0 && typeof entry.sha256 === "string" && /^[0-9a-f]{64}$/.test(entry.sha256));
-  return good ? value as DesktopManifest : undefined;
+  try {
+    value = JSON.parse(text) as Partial<DesktopManifest>;
+  } catch {
+    return undefined;
+  }
+  if (
+    value?.product !== "open-workspace-desktop" ||
+    typeof value.version !== "string" ||
+    !/^[0-9A-Za-z.+-]{1,40}$/.test(value.version) ||
+    !Array.isArray(value.packages)
+  )
+    return undefined;
+  const good = value.packages.every(
+    (entry) =>
+      entry &&
+      typeof entry.name === "string" &&
+      /^[0-9A-Za-z][0-9A-Za-z._+-]{0,120}$/.test(entry.name) &&
+      desktopSystems.includes(entry.system) &&
+      desktopArchs.includes(entry.arch) &&
+      desktopPackageKinds.includes(entry.kind) &&
+      Number.isSafeInteger(entry.size) &&
+      entry.size > 0 &&
+      typeof entry.sha256 === "string" &&
+      /^[0-9a-f]{64}$/.test(entry.sha256),
+  );
+  return good ? (value as DesktopManifest) : undefined;
 }
 
 export interface DesktopInfo {
@@ -113,7 +133,7 @@ export interface DesktopCodeRequest {
 }
 
 export const desktopSystems = ["macos", "windows", "linux"] as const;
-export type DesktopSystem = typeof desktopSystems[number];
+export type DesktopSystem = (typeof desktopSystems)[number];
 
 export interface DesktopExchange {
   code: string;
@@ -134,27 +154,45 @@ export type DesktopRefusal = "code" | "off" | "encryption" | "address" | "sessio
 
 export const desktopEvents = {
   connected: {
-    type: "identity.desktop.connected", version: 1, resource: SESSION_RESOURCE,
-    description: "A member connected the desktop client on a computer: it has a session of theirs, made from the one they were signed in with on the page.",
+    type: "identity.desktop.connected",
+    version: 1,
+    resource: SESSION_RESOURCE,
+    description:
+      "A member connected the desktop client on a computer: it has a session of theirs, made from the one they were signed in with on the page.",
     data: {
-      type: "object", additionalProperties: false, required: ["user", "system", "version"],
+      type: "object",
+      additionalProperties: false,
+      required: ["user", "system", "version"],
       properties: {
         user: { type: "string", description: "The member's user id." },
-        system: { type: "string", enum: [...desktopSystems], description: "The computer's system, as the client named it." },
+        system: {
+          type: "string",
+          enum: [...desktopSystems],
+          description: "The computer's system, as the client named it.",
+        },
         version: { type: "string", description: "The client's version." },
       },
     },
   },
   ended: {
-    type: "identity.desktop.ended", version: 1, resource: SESSION_RESOURCE,
-    description: "A person sent the report of a desktop client that ended unexpectedly on their computer, after reading it.",
+    type: "identity.desktop.ended",
+    version: 1,
+    resource: SESSION_RESOURCE,
+    description:
+      "A person sent the report of a desktop client that ended unexpectedly on their computer, after reading it.",
     data: {
-      type: "object", additionalProperties: false, required: ["user", "system", "version", "report"],
+      type: "object",
+      additionalProperties: false,
+      required: ["user", "system", "version", "report"],
       properties: {
         user: { type: "string", description: "The user id of the person who sent it." },
         system: { type: "string", enum: [...desktopSystems], description: "The computer's system." },
         version: { type: "string", description: "The client's version." },
-        report: { type: "string", description: "What the client wrote when it ended: the reason and the calls that led to it. The person read it before sending." },
+        report: {
+          type: "string",
+          description:
+            "What the client wrote when it ended: the reason and the calls that led to it. The person read it before sending.",
+        },
       },
     },
   },
@@ -165,17 +203,33 @@ export const DESKTOP_REPORT_LENGTH = 16_000;
 
 export const desktopCapabilities = {
   report: {
-    id: "identity.desktop.report", version: 1, module: "identity", kind: "command", effect: "write", idempotent: false, execution: "inline",
-    openWorld: false, requires: { scopes: ["write"] }, channels: ["http"],
+    id: "identity.desktop.report",
+    version: 1,
+    module: "identity",
+    kind: "command",
+    effect: "write",
+    idempotent: false,
+    execution: "inline",
+    openWorld: false,
+    requires: { scopes: ["write"] },
+    channels: ["http"],
     leftOut: { mcp: PROGRAM_HAS_NONE, cli: PROGRAM_HAS_NONE, automation: PROGRAM_HAS_NONE },
     acts: [{ act: "create", resource: SESSION_RESOURCE }],
-    description: "Sends the report of a desktop client that ended unexpectedly to the organization's administrators: the server's log keeps it, and the event identity.desktop.ended carries it to a flow or an address that is subscribed. The client asks the person at its next start and shows them the whole report first.",
+    description:
+      "Sends the report of a desktop client that ended unexpectedly to the organization's administrators: the server's log keeps it, and the event identity.desktop.ended carries it to a flow or an address that is subscribed. The client asks the person at its next start and shows them the whole report first.",
     input: {
-      type: "object", additionalProperties: false, required: ["system", "version", "report"],
+      type: "object",
+      additionalProperties: false,
+      required: ["system", "version", "report"],
       properties: {
         system: { type: "string", enum: [...desktopSystems], description: "The computer's system." },
         version: { type: "string", pattern: "^[0-9A-Za-z.+-]{1,40}$", description: "The client's version." },
-        report: { type: "string", minLength: 1, maxLength: DESKTOP_REPORT_LENGTH, description: "The reason and the calls that led to it, without names of files or people." },
+        report: {
+          type: "string",
+          minLength: 1,
+          maxLength: DESKTOP_REPORT_LENGTH,
+          description: "The reason and the calls that led to it, without names of files or people.",
+        },
       },
     },
     output: { type: "object", additionalProperties: false, required: ["sent"], properties: { sent: { const: true } } },

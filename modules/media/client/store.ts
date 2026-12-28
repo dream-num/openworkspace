@@ -1,8 +1,16 @@
-import { identity, imageDocument, isInline, resetDocument, turned, upgraded, type ImageContent, type ImageTransform } from "@open-workspace/media-contracts/image";
-import type { ImageArea } from "@open-workspace/media-contracts/draw";
 import type { EditorEvents } from "@open-workspace/client-core/editor/session";
 import { translate } from "@open-workspace/client-core/i18n";
 import { readFilePart } from "@open-workspace/client-core/storage";
+import type { ImageArea } from "@open-workspace/media-contracts/draw";
+import {
+  identity,
+  imageDocument,
+  isInline,
+  resetDocument,
+  turned,
+  upgraded,
+} from "@open-workspace/media-contracts/image";
+import type { ImageContent, ImageTransform } from "@open-workspace/media-contracts/image";
 import type { Change } from "./changes";
 import { decoded, exported, sourceBlob, thumbnail } from "./render";
 
@@ -17,12 +25,17 @@ import { decoded, exported, sourceBlob, thumbnail } from "./render";
 const same = (one: ImageTransform, other: ImageTransform) => JSON.stringify(one) === JSON.stringify(other);
 /** Whether two contents can reuse the currently decoded picture. */
 function onePicture(one: ImageContent, other: ImageContent) {
-  if (isInline(one)) return isInline(other) && one.source.type === other.source.type && one.source.data === other.source.data;
+  if (isInline(one))
+    return isInline(other) && one.source.type === other.source.type && one.source.data === other.source.data;
   return !isInline(other) && one.source.part === other.source.part;
 }
 
 /** What a model is doing to the file, while it does (./changes.ts). */
-export interface Working { change: Change; cancelling: boolean; cancel(): void }
+export interface Working {
+  change: Change;
+  cancelling: boolean;
+  cancel(): void;
+}
 
 export class ImageStore {
   document: ImageContent | undefined;
@@ -54,7 +67,9 @@ export class ImageStore {
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
-    return () => { this.listeners.delete(listener); };
+    return () => {
+      this.listeners.delete(listener);
+    };
   };
   /** Changes with everything the interface draws from. */
   version = () => this.changes;
@@ -81,7 +96,8 @@ export class ImageStore {
     this.document = document;
     this.changed();
   }
-  private bytes = async (document: ImageContent) => isInline(document) ? sourceBlob(document.source) : readFilePart(this.file, document.source.part);
+  private bytes = async (document: ImageContent) =>
+    isInline(document) ? sourceBlob(document.source) : readFilePart(this.file, document.source.part);
   private read = async (document: ImageContent) => decoded(await this.bytes(document));
   /** Shows another content, with its picture when it has another one. Answers whether it is shown. */
   private async put(next: ImageContent) {
@@ -117,8 +133,9 @@ export class ImageStore {
    * and nothing is left to save.
    */
   async adopt(saved: unknown) {
-    const next = imageDocument(saved), before = this.document;
-    if (!next || !before || !await this.put(next)) return;
+    const next = imageDocument(saved),
+      before = this.document;
+    if (!next || !before || !(await this.put(next))) return;
     this.past.push(before);
     this.future = [];
     this.changed();
@@ -131,21 +148,28 @@ export class ImageStore {
    * stays version 1, which reads as before, and the next opening tries again.
    */
   upgrade(part: Promise<string>) {
-    const arriving = part.then((name) => {
-      const named = (content: ImageContent) => isInline(content) ? upgraded(content, name) : content;
-      if (this.document) this.document = named(this.document);
-      this.past = this.past.map(named);
-      this.future = this.future.map(named);
-    }, (error: unknown) => {
-      console.warn("The image file keeps its picture inside its content for now.", error);
-    }).finally(() => {
-      if (this.arriving === arriving) this.arriving = undefined;
-      this.release();
-    });
+    const arriving = part
+      .then(
+        (name) => {
+          const named = (content: ImageContent) => (isInline(content) ? upgraded(content, name) : content);
+          if (this.document) this.document = named(this.document);
+          this.past = this.past.map(named);
+          this.future = this.future.map(named);
+        },
+        (error: unknown) => {
+          console.warn("The image file keeps its picture inside its content for now.", error);
+        },
+      )
+      .finally(() => {
+        if (this.arriving === arriving) this.arriving = undefined;
+        this.release();
+      });
     this.arriving = arriving;
   }
   /** Whether an edit waits for the part to land before the shell is told of it. */
-  get waiting() { return this.held; }
+  get waiting() {
+    return this.held;
+  }
   /**
    * Tells the shell now of an edit that waits for the part, as when the person leaves the editor or the page is hidden:
    * the shell then saves what is there, version 1 with the edit if the part has not landed. Nothing is ever lost to it.
@@ -162,13 +186,23 @@ export class ImageStore {
     this.listeners.clear();
   }
 
-  get transform() { return this.document?.transform; }
+  get transform() {
+    return this.document?.transform;
+  }
   /** Whether nothing may be changed now: for someone who may only read, or while something else changes the file. */
-  get locked() { return this.readOnly || this.loading || Boolean(this.working); }
-  get canUndo() { return this.past.length > 0; }
-  get canRedo() { return this.future.length > 0; }
+  get locked() {
+    return this.readOnly || this.loading || Boolean(this.working);
+  }
+  get canUndo() {
+    return this.past.length > 0;
+  }
+  get canRedo() {
+    return this.future.length > 0;
+  }
   /** Whether the frame shows the whole picture, unturned. */
-  get untouched() { return !this.document || same(this.document.transform, identity(this.document.source)); }
+  get untouched() {
+    return !this.document || same(this.document.transform, identity(this.document.source));
+  }
 
   /** Shows a transform while a drag goes on. It is kept by `commit`. */
   show(transform: ImageTransform) {
@@ -194,26 +228,35 @@ export class ImageStore {
     this.commit(before);
   }
   private async step(back: boolean) {
-    const before = this.document, next = (back ? this.past : this.future).at(-1);
-    if (!before || !next || this.locked || !await this.put(next)) return;
+    const before = this.document,
+      next = (back ? this.past : this.future).at(-1);
+    if (!before || !next || this.locked || !(await this.put(next))) return;
     const [from, to] = back ? [this.past, this.future] : [this.future, this.past];
     from.pop();
     to.push(before);
     this.changed();
     this.edited();
   }
-  undo() { void this.step(true); }
-  redo() { void this.step(false); }
-  turn() { if (this.document) this.apply(turned(this.document.source, this.document.transform)); }
+  undo() {
+    void this.step(true);
+  }
+  redo() {
+    void this.step(false);
+  }
+  turn() {
+    if (this.document) this.apply(turned(this.document.source, this.document.transform));
+  }
   /** The whole picture in the frame, unturned. */
-  reset() { if (this.document) this.apply(identity(this.document.source)); }
+  reset() {
+    if (this.document) this.apply(identity(this.document.source));
+  }
   /** The picture as it arrived, whole and without what a model made of it. */
   async resetAll() {
     const before = this.document;
     if (!before || this.locked) return;
     const next = resetDocument(before);
     if (onePicture(before, next)) return this.reset();
-    if (!await this.put(next)) return;
+    if (!(await this.put(next))) return;
     this.past.push(before);
     this.future = [];
     this.changed();
@@ -263,5 +306,7 @@ export class ImageStore {
     const { document, picture } = this;
     return document && picture && exported(document, picture, type, await this.bytes(document));
   }
-  thumbnail() { return this.document && this.picture ? thumbnail(this.document, this.picture) : ""; }
+  thumbnail() {
+    return this.document && this.picture ? thumbnail(this.document, this.picture) : "";
+  }
 }

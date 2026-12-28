@@ -1,15 +1,25 @@
 import { randomUUID } from "node:crypto";
-import { delegationInForce, type AgentDelegation } from "@open-workspace/core/agent-delegation";
-import { CALL_RESOURCE, callOver, mayMove, type AgentParticipant, type ParticipantView } from "@open-workspace/core/call";
-import { agentTransitions, type AgentBlock, type AgentState } from "@open-workspace/core/call-agent";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { delegationInForce } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { CALL_RESOURCE, callOver, mayMove } from "@open-workspace/core/call";
+import type { AgentParticipant, ParticipantView } from "@open-workspace/core/call";
+import { agentTransitions } from "@open-workspace/core/call-agent";
+import type { AgentBlock, AgentState } from "@open-workspace/core/call-agent";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CallAgentEntry, CallAgentPlace, CallAgents } from "@open-workspace/server-core/call-agents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { putTimedEndpoint } from "./attendance.ts";
 import { enrichParticipantViews, participantView } from "./call-service.ts";
-import type { CallAgentRecord, EndpointRecord, ParticipantRecord, RtcRepository, VoiceSessionRecord } from "./repository.ts";
+import type {
+  CallAgentRecord,
+  EndpointRecord,
+  ParticipantRecord,
+  RtcRepository,
+  VoiceSessionRecord,
+} from "./repository.ts";
 
 /*
  * The agent in a call (MA1; requirements-agent-host, AGH-100 to AGH-105, AGH-302; docs/design/agent-host.md,
@@ -35,13 +45,22 @@ export interface AgentMedia {
   poke(workspace: string, call: string): void;
 }
 
-export const noMediaForAgents = "This workspace has no media service, so an agent cannot join a call: it would neither hear nor be heard. An administrator connects one in Admin › Apps › Calls.";
-const noVoiceService = "This workspace has no call voice service yet, so an agent neither hears the room nor speaks in it.";
+export const noMediaForAgents =
+  "This workspace has no media service, so an agent cannot join a call: it would neither hear nor be heard. An administrator connects one in Admin › Apps › Calls.";
+const noVoiceService =
+  "This workspace has no call voice service yet, so an agent neither hears the room nor speaks in it.";
 const gone = () => new WorkspaceError("not_found", "This agent is not in the call.");
 const live = (endpoint: EndpointRecord) => endpoint.state !== "left";
-const system = (workspace: string): ExecutionContext => ({ workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "page", requestId: randomUUID() });
+const system = (workspace: string): ExecutionContext => ({
+  workspace,
+  actor: SYSTEM_ACTOR,
+  scopes: [],
+  channel: "page",
+  requestId: randomUUID(),
+});
 /** What a tile shows: held while a host took over, whatever the agent was doing, unless it is blocked. */
-export const shownState = (agent: Pick<CallAgentRecord, "state" | "held">): AgentState => agent.held && agent.state !== "blocked" ? "held" : agent.state;
+export const shownState = (agent: Pick<CallAgentRecord, "state" | "held">): AgentState =>
+  agent.held && agent.state !== "blocked" ? "held" : agent.state;
 
 export interface RtcCallAgents extends CallAgents {
   /**
@@ -75,7 +94,8 @@ export function createCallAgents(options: {
   // was closed at the media service, also when a notice of the same end made this process begin a moment earlier.
   const leaving = new Map<string, Promise<CallAgentRecord | undefined>>();
   function left(workspace: string, call: string, delegation: string) {
-    const key = JSON.stringify([workspace, call, delegation]), running = leaving.get(key);
+    const key = JSON.stringify([workspace, call, delegation]),
+      running = leaving.get(key);
     if (running) return running.then(() => undefined);
     const work = leave(workspace, call, delegation).finally(() => leaving.delete(key));
     leaving.set(key, work);
@@ -96,12 +116,23 @@ export function createCallAgents(options: {
       const endpoint = await store.endpoint(workspace, agent.endpoint);
       if (c && endpoint && live(endpoint)) {
         await putTimedEndpoint(store, c, { ...endpoint, state: "left", leftAt: at });
-        if (!callOver(c.state)) await emit(workspace, "rtc.endpoint.changed", call, { participant: agent.participant, endpoint: endpoint.id, state: "left", reason: "agent_left" });
+        if (!callOver(c.state))
+          await emit(workspace, "rtc.endpoint.changed", call, {
+            participant: agent.participant,
+            endpoint: endpoint.id,
+            state: "left",
+            reason: "agent_left",
+          });
       }
       const participant = await store.participant(workspace, agent.participant);
       // A host's removal marked it removed already, and a call that ended marked everyone left.
       if (participant?.admission === "admitted") {
-        await store.putParticipant({ ...participant, admission: "left", leftAt: at, revision: participant.revision + 1 });
+        await store.putParticipant({
+          ...participant,
+          admission: "left",
+          leftAt: at,
+          revision: participant.revision + 1,
+        });
         await emit(workspace, "rtc.participant.left", call, { participant: participant.id, user: participant.user });
       }
       if (c && !callOver(c.state)) await store.putCall({ ...c, revision: c.revision + 1 });
@@ -112,28 +143,49 @@ export function createCallAgents(options: {
     // Closed at the media service and cleared at the call voice service by this process, now and first (AGH-302):
     // nothing else this does may delay it. Out of reach, the endpoint's own three seconds end it.
     await Promise.all([
-      options.releaseFloor?.(workspace, call, delegation).catch((error) => log(error, "Releasing an agent's floor on leave failed")),
-      options.clearVoice?.(workspace, call, delegation, true).catch((error) => log(error, "Clearing an agent's voice at the call voice service failed")),
-      media.closeEndpoint(workspace, call, ended.endpoint).catch((error) => log(error, "Closing an agent's endpoint at the media service failed")),
+      options
+        .releaseFloor?.(workspace, call, delegation)
+        .catch((error) => log(error, "Releasing an agent's floor on leave failed")),
+      options
+        .clearVoice?.(workspace, call, delegation, true)
+        .catch((error) => log(error, "Clearing an agent's voice at the call voice service failed")),
+      media
+        .closeEndpoint(workspace, call, ended.endpoint)
+        .catch((error) => log(error, "Closing an agent's endpoint at the media service failed")),
     ]);
     // The call's voice session ends with what needed it, its last agent or anything else that registered a need: no
     // worker holds what nobody needs. Asked after the commit, outside it, as the needs are.
-    await options.settle?.(workspace, call).catch((error) => log(error, "Ending a call's voice session nobody needs failed"));
+    await options
+      .settle?.(workspace, call)
+      .catch((error) => log(error, "Ending a call's voice session nobody needs failed"));
     return ended;
   }
 
-  const unbuilt = () => { throw new WorkspaceError("not_configured", noVoiceService); };
+  const unbuilt = () => {
+    throw new WorkspaceError("not_configured", noVoiceService);
+  };
 
   return {
     left,
-    async join(context: ExecutionContext, call: string, delegation: AgentDelegation, agent: AgentParticipant & { id: string; name: string }): Promise<ParticipantView> {
-      if (delegation.workspace !== context.workspace || delegation.place.type !== CALL_RESOURCE || delegation.place.id !== call || delegation.agent.id !== agent.id) {
+    async join(
+      context: ExecutionContext,
+      call: string,
+      delegation: AgentDelegation,
+      agent: AgentParticipant & { id: string; name: string },
+    ): Promise<ParticipantView> {
+      if (
+        delegation.workspace !== context.workspace ||
+        delegation.place.type !== CALL_RESOURCE ||
+        delegation.place.id !== call ||
+        delegation.agent.id !== agent.id
+      ) {
         throw new WorkspaceError("invalid_input", "The appointment is not this agent's for this call.");
       }
-      if (delegation.role !== "host" && delegation.role !== "attendee") throw new WorkspaceError("invalid_input", "An agent is in a call as its host or as an attendee.");
+      if (delegation.role !== "host" && delegation.role !== "attendee")
+        throw new WorkspaceError("invalid_input", "An agent is in a call as its host or as an attendee.");
       const role = delegation.role;
       if (!delegationInForce(delegation, now())) throw new WorkspaceError("conflict", "The appointment has ended.");
-      if (!await media.configured()) throw new WorkspaceError("not_configured", noMediaForAgents);
+      if (!(await media.configured())) throw new WorkspaceError("not_configured", noMediaForAgents);
       const limit = await options.meetingLimit();
       const joined = await repository.atomically(async (store) => {
         const c = await store.call(context.workspace, call);
@@ -144,18 +196,27 @@ export function createCallAgents(options: {
         const endpoints = await store.endpoints(context.workspace, call);
         if (mine && mine.leftAt === undefined) {
           // Joining twice joins once: the appointment's participant is answered as it is.
-          return { participant: (await store.participant(context.workspace, mine.participant))!, endpoints, fresh: false };
+          return {
+            participant: (await store.participant(context.workspace, mine.participant))!,
+            endpoints,
+            fresh: false,
+          };
         }
         // One agent hosts a call; a second is refused, whoever appointed it (AGH-025).
         if (role === "host" && all.some((other) => other.leftAt === undefined && other.role === "host")) {
           throw new WorkspaceError("conflict", "Another agent hosts this call.");
         }
         // The same agent account cannot occupy two roles in the same call simultaneously (AGH-025).
-        if (all.some((other) => other.leftAt === undefined && other.agent === agent.id && other.delegation !== delegation.id)) {
+        if (
+          all.some(
+            (other) => other.leftAt === undefined && other.agent === agent.id && other.delegation !== delegation.id,
+          )
+        ) {
           throw new WorkspaceError("conflict", "This agent is already in this call under another role.");
         }
         const old = await store.participantOf(context.workspace, call, agent.id);
-        if (old && old.kind !== "agent") throw new WorkspaceError("conflict", "That account is in the call as a person.");
+        if (old && old.kind !== "agent")
+          throw new WorkspaceError("conflict", "That account is in the call as a person.");
         // The agent takes one of the meeting's places, as a person does (AGH-100, RTC-032).
         const present = new Set(endpoints.filter(live).map((endpoint) => endpoint.participant));
         if (c.mode === "meeting" && !present.has(old?.id ?? "") && present.size >= limit) {
@@ -163,39 +224,97 @@ export function createCallAgents(options: {
         }
         const at = now();
         const participant: ParticipantRecord = {
-          id: old?.id ?? randomUUID(), workspace: context.workspace, call, user: agent.id, name: agent.name,
+          id: old?.id ?? randomUUID(),
+          workspace: context.workspace,
+          call,
+          user: agent.id,
+          name: agent.name,
           // A hosting agent is a co-host for this call and its appointment's time, never the host (AGH-103).
-          role: role === "host" ? "cohost" : "participant", admission: "admitted", source: "agent.delegation",
-          reason: role === "host" ? "Appointed to host the call" : "Attends for its person", stopped: { audio: false, video: false, screen: false },
-          revision: (old?.revision ?? 0) + 1, joinedAt: old?.joinedAt ?? at, kind: "agent",
-          agent: { of: agent.of, ...(agent.forName ? { forName: agent.forName } : {}), delegation: delegation.id, role, ...(agent.face && { face: agent.face }), ...(agent.organizationAgent ? { organizationAgent: true } : {}) },
+          role: role === "host" ? "cohost" : "participant",
+          admission: "admitted",
+          source: "agent.delegation",
+          reason: role === "host" ? "Appointed to host the call" : "Attends for its person",
+          stopped: { audio: false, video: false, screen: false },
+          revision: (old?.revision ?? 0) + 1,
+          joinedAt: old?.joinedAt ?? at,
+          kind: "agent",
+          agent: {
+            of: agent.of,
+            ...(agent.forName ? { forName: agent.forName } : {}),
+            delegation: delegation.id,
+            role,
+            ...(agent.face && { face: agent.face }),
+            ...(agent.organizationAgent ? { organizationAgent: true } : {}),
+          },
         };
         await store.putParticipant(participant);
         // The endpoint the server holds. It will publish the agent's voice (MA3), so it has the participant's seat;
         // it is `joining` until a worker holds the call's voice session.
-        const endpoint: EndpointRecord = { id: randomUUID(), workspace: context.workspace, call, participant: participant.id, user: agent.id, deviceRef: randomUUID(),
-          clientKind: "agent", mode: "publish", state: "joining", createdAt: at, seenAt: at, connectionEpoch: 1, protocolVersion: 1 };
+        const endpoint: EndpointRecord = {
+          id: randomUUID(),
+          workspace: context.workspace,
+          call,
+          participant: participant.id,
+          user: agent.id,
+          deviceRef: randomUUID(),
+          clientKind: "agent",
+          mode: "publish",
+          state: "joining",
+          createdAt: at,
+          seenAt: at,
+          connectionEpoch: 1,
+          protocolVersion: 1,
+        };
         await putTimedEndpoint(store, c, endpoint);
-        await store.putCallAgent({ workspace: context.workspace, call, delegation: delegation.id, participant: participant.id, endpoint: endpoint.id, agent: agent.id,
-          person: agent.of, role, state: "idle", held: false, joinedAt: at, revision: (mine?.revision ?? 0) + 1 });
+        await store.putCallAgent({
+          workspace: context.workspace,
+          call,
+          delegation: delegation.id,
+          participant: participant.id,
+          endpoint: endpoint.id,
+          agent: agent.id,
+          person: agent.of,
+          role,
+          state: "idle",
+          held: false,
+          joinedAt: at,
+          revision: (mine?.revision ?? 0) + 1,
+        });
         const session = await store.voiceSession(context.workspace, call);
         // A session that ended is wanted again, under whatever fence its next holder takes; one that is held goes on.
-        const wanted: VoiceSessionRecord = !session || session.state === "ended"
-          ? { workspace: context.workspace, call, state: "waiting", fence: session?.fence ?? 0, updatedAt: at } : { ...session, updatedAt: at };
+        const wanted: VoiceSessionRecord =
+          !session || session.state === "ended"
+            ? { workspace: context.workspace, call, state: "waiting", fence: session?.fence ?? 0, updatedAt: at }
+            : { ...session, updatedAt: at };
         await store.putVoiceSession(wanted);
         // A worker that holds the session already holds this agent too.
         if (wanted.state === "held") await putTimedEndpoint(store, c, { ...endpoint, state: "connected" });
         await store.putCall({ ...c, revision: c.revision + 1 });
-        await events.publish(context, "rtc.participant.admitted", { call, participant: participant.id, user: participant.user, role: participant.role }, { subject: call });
+        await events.publish(
+          context,
+          "rtc.participant.admitted",
+          { call, participant: participant.id, user: participant.user, role: participant.role },
+          { subject: call },
+        );
         return { participant, endpoints: await store.endpoints(context.workspace, call), fresh: true };
       });
       if (joined.fresh) media.poke(context.workspace, call);
-      return (await enrichParticipantViews(context.workspace, [participantView(joined.participant, joined.endpoints)], options.directory))[0]!;
+      return (
+        await enrichParticipantViews(
+          context.workspace,
+          [participantView(joined.participant, joined.endpoints)],
+          options.directory,
+        )
+      )[0]!;
     },
 
-    async ready() { return await media.configured() ? { ready: true } : { ready: false, reason: noMediaForAgents }; },
+    async ready() {
+      return (await media.configured()) ? { ready: true } : { ready: false, reason: noMediaForAgents };
+    },
 
-    async leave(workspace, call, delegation) { await left(workspace, call, delegation); },
+    async leave(workspace, call, delegation) {
+      await left(workspace, call, delegation);
+    },
 
     async get(workspace, call, delegation): Promise<CallAgentPlace | undefined> {
       const found = await repository.atomically(async (store) => {
@@ -203,7 +322,12 @@ export function createCallAgents(options: {
         if (!agent || agent.leftAt !== undefined) return undefined;
         const participant = await store.participant(workspace, agent.participant);
         if (!participant) return undefined;
-        return { participant: participantView(participant, await store.endpoints(workspace, call)), state: shownState(agent), held: agent.held, ...(agent.blocked !== undefined && { blocked: agent.blocked }) };
+        return {
+          participant: participantView(participant, await store.endpoints(workspace, call)),
+          state: shownState(agent),
+          held: agent.held,
+          ...(agent.blocked !== undefined && { blocked: agent.blocked }),
+        };
       });
       if (!found) return undefined;
       const [enriched] = await enrichParticipantViews(workspace, [found.participant], options.directory);
@@ -214,26 +338,35 @@ export function createCallAgents(options: {
       const entries = await repository.atomically(async (store) => {
         const active = (await store.callAgents(workspace, call)).filter((agent) => agent.leftAt === undefined);
         if (!active.length) return [];
-        const [participants, endpoints] = await Promise.all([store.participants(workspace, call), store.endpoints(workspace, call)]);
+        const [participants, endpoints] = await Promise.all([
+          store.participants(workspace, call),
+          store.endpoints(workspace, call),
+        ]);
         const byId = new Map(participants.map((p) => [p.id, p]));
         return active
           .sort((a, b) => (a.role === "host" ? -1 : b.role === "host" ? 1 : a.joinedAt - b.joinedAt))
           .flatMap((agent): CallAgentEntry[] => {
             const participant = byId.get(agent.participant);
             if (!participant) return [];
-            return [{
-              delegation: agent.delegation,
-              role: agent.role === "host" ? "host" : "attending",
-              appointedBy: agent.person,
-              participant: participantView(participant, endpoints),
-              state: shownState(agent),
-              held: agent.held,
-              ...(agent.blocked !== undefined && { blocked: agent.blocked }),
-            }];
+            return [
+              {
+                delegation: agent.delegation,
+                role: agent.role === "host" ? "host" : "attending",
+                appointedBy: agent.person,
+                participant: participantView(participant, endpoints),
+                state: shownState(agent),
+                held: agent.held,
+                ...(agent.blocked !== undefined && { blocked: agent.blocked }),
+              },
+            ];
           });
       });
       if (!entries.length) return entries;
-      const enriched = await enrichParticipantViews(workspace, entries.map((e) => e.participant), options.directory);
+      const enriched = await enrichParticipantViews(
+        workspace,
+        entries.map((e) => e.participant),
+        options.directory,
+      );
       return entries.map((entry, idx) => ({ ...entry, participant: enriched[idx]! }));
     },
 
@@ -246,7 +379,8 @@ export function createCallAgents(options: {
         const next: CallAgentRecord = { ...agent, held, revision: agent.revision + 1, ...(held ? { heldAt: at } : {}) };
         // What it was saying is dropped with the hold; resumed, it returns to listening if hearing is on, else idle (AGH-175).
         if (agent.state !== "blocked") {
-          const listens = !held && (await store.listening(workspace, call)).some((row) => row.participant === agent.participant);
+          const listens =
+            !held && (await store.listening(workspace, call)).some((row) => row.participant === agent.participant);
           next.state = listens ? "listening" : "idle";
           delete next.utterance;
         }
@@ -258,8 +392,13 @@ export function createCallAgents(options: {
       });
       // The row is the hold, and the calling process clears (or unholds) the voice at the call voice service immediately (AGH-175, AGH-302).
       if (changed) {
-        if (held) await options.releaseFloor?.(workspace, call, delegation).catch((error) => log(error, "Releasing an agent's floor on hold failed"));
-        await options.clearVoice?.(workspace, call, delegation, held).catch((error) => log(error, "Clearing an agent's voice for hold failed"));
+        if (held)
+          await options
+            .releaseFloor?.(workspace, call, delegation)
+            .catch((error) => log(error, "Releasing an agent's floor on hold failed"));
+        await options
+          .clearVoice?.(workspace, call, delegation, held)
+          .catch((error) => log(error, "Clearing an agent's voice for hold failed"));
         media.poke(workspace, call);
       }
     },
@@ -272,8 +411,14 @@ export function createCallAgents(options: {
         if (!agent || agent.leftAt !== undefined) throw gone();
         // Held, it shows as held: only that it is blocked, or no longer, changes what is kept (AGH-175).
         if (agent.held && state !== "blocked" && agent.state !== "blocked") return false;
-        if (agent.state === state && agent.utterance === detail?.utterance && agent.blocked === (state === "blocked" ? detail?.blocked ?? "failed" : undefined)) return false;
-        if (agent.state !== state && !mayMove(agentTransitions, agent.state, state)) throw new WorkspaceError("conflict", `An agent does not go from ${agent.state} to ${state}.`);
+        if (
+          agent.state === state &&
+          agent.utterance === detail?.utterance &&
+          agent.blocked === (state === "blocked" ? (detail?.blocked ?? "failed") : undefined)
+        )
+          return false;
+        if (agent.state !== state && !mayMove(agentTransitions, agent.state, state))
+          throw new WorkspaceError("conflict", `An agent does not go from ${agent.state} to ${state}.`);
         const next: CallAgentRecord = { ...agent, state, revision: agent.revision + 1 };
         delete next.utterance;
         delete next.blocked;
@@ -285,6 +430,10 @@ export function createCallAgents(options: {
       if (changed) media.poke(workspace, call);
     },
 
-    listening: unbuilt, captions: unbuilt, say: unbuilt, clear: unbuilt, captionsAfter: unbuilt,
+    listening: unbuilt,
+    captions: unbuilt,
+    say: unbuilt,
+    clear: unbuilt,
+    captionsAfter: unbuilt,
   };
 }

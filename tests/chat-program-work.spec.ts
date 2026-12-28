@@ -1,6 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { DEVICE_RULE } from "../modules/copilot/contracts/devices";
-import { PROGRAM_WORK_LIST, type ProgramWork } from "../platform/core/src/program-work";
+import { PROGRAM_WORK_LIST } from "../platform/core/src/program-work";
+import type { ProgramWork } from "../platform/core/src/program-work";
 import { call, closeAccounts, PAGE, prepareAccounts, sessionUserId } from "./support/accounts";
 import { Computer } from "./support/computer";
 import { expectContrast } from "./support/contrast";
@@ -21,12 +23,19 @@ const allowed = ["full", "everyone", "agent:codex", "changes", "outside", "remot
 let pages: Page[], stub: Awaited<ReturnType<typeof startModelStub>>, connection: string;
 async function setRule(value: string[]) {
   const [admin] = pages;
-  const settings = await call<{ key: string; own?: { version: number } }[]>(admin, "admin.setting.list", { scope: "organization" });
-  await call(admin, "admin.setting.change", { key: DEVICE_RULE, value, expectedVersion: settings.find(setting => setting.key === DEVICE_RULE)?.own?.version ?? 0 });
+  const settings = await call<{ key: string; own?: { version: number } }[]>(admin, "admin.setting.list", {
+    scope: "organization",
+  });
+  await call(admin, "admin.setting.change", {
+    key: DEVICE_RULE,
+    value,
+    expectedVersion: settings.find((setting) => setting.key === DEVICE_RULE)?.own?.version ?? 0,
+  });
 }
 
 async function disconnect(page: Page) {
-  for (const { id } of (await call<{ devices: { id: string }[] }>(page, "copilot.device.list")).devices) await call(page, "copilot.device.remove", { id });
+  for (const { id } of (await call<{ devices: { id: string }[] }>(page, "copilot.device.list")).devices)
+    await call(page, "copilot.device.remove", { id });
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -34,7 +43,12 @@ test.beforeAll(async ({ browser }) => {
   pages = await prepareAccounts(browser, "Grace Hopper", "Ada Lovelace");
   const [admin] = pages;
   stub = await startModelStub();
-  ({ id: connection } = await call<{ id: string }>(admin, "models.connection.create", { preset: "openai-compatible", name: "Program work stand-in", address: stub.url, key: STUB_KEY }));
+  ({ id: connection } = await call<{ id: string }>(admin, "models.connection.create", {
+    preset: "openai-compatible",
+    name: "Program work stand-in",
+    address: stub.url,
+    key: STUB_KEY,
+  }));
   await call(admin, "models.connection.test", { id: connection });
   await call(admin, "models.default.set", { kind: "chat", model: { connection, model: "gpt-4.1" } });
   await turnOnWithDefaults((id, input) => call(admin, id, input), ["copilot.assistant"]);
@@ -56,13 +70,19 @@ async function group(name: string) {
   const [admin, grace, ada] = pages;
   const mac = await Computer.connect(grace.request, SERVER, { changes: true, outside: true, handover: true });
   await mac.seen();
-  const { id: room } = await call<{ id: string }>(grace, "chat.conversation.create", { kind: "space", name, people: [await sessionUserId(ada), await sessionUserId(admin)] });
+  const { id: room } = await call<{ id: string }>(grace, "chat.conversation.create", {
+    kind: "space",
+    name,
+    people: [await sessionUserId(ada), await sessionUserId(admin)],
+  });
   await call(grace, "chat.conversation.update", { conversation: room, settings: { personalSecretaries: true } });
   for (const page of [grace, ada]) {
     await page.goto(`${PAGE}/#/chat/c/${room}`);
     await expect(page.locator(".ch-conversation-head h1")).toHaveText(name);
   }
-  const { secretary } = await call<{ secretary: { id: string; name: string } }>(grace, "chat.conversation.get", { conversation: room });
+  const { secretary } = await call<{ secretary: { id: string; name: string } }>(grace, "chat.conversation.get", {
+    conversation: room,
+  });
   const field = grace.getByRole("textbox", { name: "Message", exact: true });
   /** As she writes it: her assistant from the list, then the words. */
   const ask = async (words: string) => {
@@ -71,7 +91,8 @@ async function group(name: string) {
     await field.pressSequentially(words);
     await field.press("Enter");
   };
-  const work = async (page: Page) => (await call<{ work: ProgramWork[] }>(page, PROGRAM_WORK_LIST, { app: "chat", place: room })).work;
+  const work = async (page: Page) =>
+    (await call<{ work: ProgramWork[] }>(page, PROGRAM_WORK_LIST, { app: "chat", place: room })).work;
   return { mac, room, ask, work };
 }
 const windows = (page: Page) => page.getByRole("region", { name: "Codex on Mac mini" });
@@ -90,22 +111,35 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
   await expect(state(grace)).toContainText("Working");
   await expect(window).toContainText("Only you can see this");
   const turn = await mac.take();
-  const searched = "gh issue list --search \"export Safari\" --state all --limit 20 --json number,title,state,labels";
-  await turn.say({ type: "step", id: "s1", kind: "command", title: "rg exportCsv src", ended: "done" }, { type: "step", id: "s2", kind: "read", title: "src/export.ts", ended: "done" },
-    { type: "step", id: "s3", kind: "command", title: searched });
+  const searched = 'gh issue list --search "export Safari" --state all --limit 20 --json number,title,state,labels';
+  await turn.say(
+    { type: "step", id: "s1", kind: "command", title: "rg exportCsv src", ended: "done" },
+    { type: "step", id: "s2", kind: "read", title: "src/export.ts", ended: "done" },
+    { type: "step", id: "s3", kind: "command", title: searched },
+  );
   // The newest two, one line each. The rest is a click away, and whole.
   await expect(window.getByRole("listitem")).toHaveText(["src/export.ts", searched]);
   await window.getByRole("button", { name: "3 steps" }).click();
   await expect(window.getByRole("listitem")).toHaveCount(3);
   await window.getByRole("button", { name: "3 steps" }).click();
 
-  const command = "gh issue create --title \"Export does nothing in Safari\" --label bug";
-  await turn.say({ type: "step", id: "s3", kind: "command", title: searched, ended: "done" }, { type: "ask", id: "a1", kind: "command", title: command, outside: true });
+  const command = 'gh issue create --title "Export does nothing in Safari" --label bug';
+  await turn.say(
+    { type: "step", id: "s3", kind: "command", title: searched, ended: "done" },
+    { type: "ask", id: "a1", kind: "command", title: command, outside: true },
+  );
   const question = window.getByRole("group", { name: "Codex wants to run a command" });
   await expect(question.locator("pre")).toHaveText(command);
   await expect(question).toContainText("Runs on Mac mini with the network and your sign-ins there.");
   await expect(state(grace)).toContainText("Waiting for you");
-  for (const text of [state(grace).locator("strong"), window.locator(".cp-work-state"), question.locator("pre code"), question.locator(".cp-ask-outside"), window.locator(".cp-work-foot span").first()]) await expectContrast(text);
+  for (const text of [
+    state(grace).locator("strong"),
+    window.locator(".cp-work-state"),
+    question.locator("pre code"),
+    question.locator(".cp-ask-outside"),
+    window.locator(".cp-work-foot span").first(),
+  ])
+    await expectContrast(text);
   // Her colleague sees that she asked and nothing of what it does. The server gives it to nobody else.
   await expect(ada.getByText("let Codex file this as an issue")).toBeVisible();
   await expect(windows(ada)).toHaveCount(0);
@@ -133,13 +167,17 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
   await expect(question).toHaveCount(0);
 
   const early = "I am filing this as an issue.";
-  await turn.say({ type: "step", id: "a1", kind: "command", title: command, ended: "done" }, { type: "call", id: "c1", tool: "chat_message_send", input: { conversation: room, text: early } });
+  await turn.say(
+    { type: "step", id: "a1", kind: "command", title: command, ended: "done" },
+    { type: "call", id: "c1", tool: "chat_message_send", input: { conversation: room, text: early } },
+  );
   const sending = window.getByRole("group", { name: "Codex asks for your permission" });
   await expect(sending).toContainText("Send a chat message");
   await expect(sending.locator(".cp-ask-written")).toHaveText(early);
   await expect(sending.getByRole("link", { name: "Open the request" })).toHaveAttribute("href", /#\/.+/);
   await expect(sending).not.toContainText("Mac mini");
-  for (const text of [sending.locator(".cp-ask-written"), sending.locator(".cp-ask-effect"), sending.getByRole("link")]) await expectContrast(text);
+  for (const text of [sending.locator(".cp-ask-written"), sending.locator(".cp-ask-effect"), sending.getByRole("link")])
+    await expectContrast(text);
   await sending.getByRole("button", { name: "Don't allow" }).click();
   expect((await turn.told("result")).isError).toBe(true);
   await expect(state(grace)).toContainText("Working");
@@ -178,7 +216,11 @@ test("AGP-031: its person stops it, reads why it failed or could not begin, and 
   const [, grace, ada] = pages;
   const { mac, room, ask } = await group("Fix with Codex");
   const notes = async (from: number, to: number) => {
-    for (let index = from; index <= to; index++) await call(ada, "chat.message.send", { conversation: room, text: `Note ${index} about the export.` + "\nIt goes on.".repeat(5) });
+    for (let index = from; index <= to; index++)
+      await call(ada, "chat.message.send", {
+        conversation: room,
+        text: `Note ${index} about the export.` + "\nIt goes on.".repeat(5),
+      });
     await expect(grace.getByText(`Note ${to} about the export.`)).toBeVisible();
   };
   await notes(1, 4);
@@ -188,15 +230,18 @@ test("AGP-031: its person stops it, reads why it failed or could not begin, and 
   // While she reads further down, the window above grows, and what she reads stays where it is.
   await notes(5, 16);
   const note = grace.getByText("Note 13 about the export.");
-  await note.evaluate(element => element.scrollIntoView({ block: "center" }));
+  await note.evaluate((element) => element.scrollIntoView({ block: "center" }));
   await expect(windows(grace)).not.toBeInViewport();
-  const place = () => note.evaluate(element => Math.round(element.getBoundingClientRect().top));
+  const place = () => note.evaluate((element) => Math.round(element.getBoundingClientRect().top));
   await grace.waitForTimeout(300);
   const before = await place();
-  await turn.say({ type: "step", id: "s1", kind: "command", title: "git switch -c fix/export", ended: "done" }, { type: "ask", id: "a1", kind: "edit", title: "src/export.ts", detail: "-window.open(url)\n+link.click()" });
+  await turn.say(
+    { type: "step", id: "s1", kind: "command", title: "git switch -c fix/export", ended: "done" },
+    { type: "ask", id: "a1", kind: "edit", title: "src/export.ts", detail: "-window.open(url)\n+link.click()" },
+  );
   await expect(windows(grace).getByRole("group", { name: "Codex wants to change files" })).toBeAttached();
   await expect(windows(grace).locator("pre")).toHaveText("-window.open(url)\n+link.click()");
-  await expect.poll(async () => Math.abs(await place() - before)).toBeLessThanOrEqual(1);
+  await expect.poll(async () => Math.abs((await place()) - before)).toBeLessThanOrEqual(1);
   await windows(grace).getByRole("button", { name: "Stop" }).click();
   await expect(state(grace)).toContainText("Stopped");
   await expect(windows(grace).getByRole("group")).toHaveCount(0);
@@ -219,7 +264,8 @@ test("AGP-031: its person stops it, reads why it failed or could not begin, and 
   await grace.setViewportSize({ width: 390, height: 844 });
   await grace.reload();
   await expect(windows(grace)).toHaveCount(3);
-  for (const each of await windows(grace).all()) expect(await each.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
+  for (const each of await windows(grace).all())
+    expect(await each.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
   await expect(windows(ada)).toHaveCount(0);
   await grace.setViewportSize({ width: 1440, height: 900 });
 });

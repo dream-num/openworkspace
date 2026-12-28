@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "Ikuti zona waktu perangkat ini",
   "localization.suggestion": "Perangkat ini menyarankan {values}.",
   "localization.useSuggestion": "Gunakan saran perangkat",
-  "localization.locked": "{by, select, department {Dikunci oleh departemen Anda.} group {Dikunci oleh kebijakan grup.} other {Dikunci oleh organisasi Anda.}} {reason}",
+  "localization.locked":
+    "{by, select, department {Dikunci oleh departemen Anda.} group {Dikunci oleh kebijakan grup.} other {Dikunci oleh organisasi Anda.}} {reason}",
   "localization.inherit": "Gunakan setelan default organisasi",
   "localization.source.default": "Diwarisi dari produk",
   "localization.source.language": "Mengikuti bahasa antarmuka",
@@ -30,10 +31,13 @@ export default {
   "localization.conflict": "Setelan berubah sejak Anda membuka halaman. Muat ulang sebelum menyimpan lagi.",
   "localization.reload": "Muat ulang setelan",
   "localization.packs.title": "Paket bahasa",
-  "localization.packs.lead": "Anggota melihat teks antarmuka organisasi Anda sebagai pengganti teks bawaan. Ubah beberapa teks, seperti nama produk, atau sediakan terjemahan lengkap jika paket dikelola di tingkat penerapan.",
+  "localization.packs.lead":
+    "Anggota melihat teks antarmuka organisasi Anda sebagai pengganti teks bawaan. Ubah beberapa teks, seperti nama produk, atau sediakan terjemahan lengkap jika paket dikelola di tingkat penerapan.",
   "localization.packs.loading": "Memuat paket bahasa.",
-  "localization.packs.mode.bundled": "Dengan paket bawaan, organisasi Anda dapat mengedit terjemahan untuk bahasa yang sudah ditinjau.",
-  "localization.packs.mode.managed": "Dengan paket terkelola, organisasi Anda juga dapat menerbitkan terjemahan untuk bahasa yang menunggu peninjauan.",
+  "localization.packs.mode.bundled":
+    "Dengan paket bawaan, organisasi Anda dapat mengedit terjemahan untuk bahasa yang sudah ditinjau.",
+  "localization.packs.mode.managed":
+    "Dengan paket terkelola, organisasi Anda juga dapat menerbitkan terjemahan untuk bahasa yang menunggu peninjauan.",
   "localization.packs.languages": "Bahasa antarmuka",
   "localization.packs.language": "Bahasa",
   "localization.packs.release": "Dalam rilis",
@@ -46,11 +50,13 @@ export default {
   "localization.packs.manage": "Kelola",
   "localization.packs.open": "Kelola paket {language}",
   "localization.packs.needsManaged": "Memerlukan paket bahasa terkelola",
-  "localization.packs.languageLead": "Anggota yang menggunakan bahasa ini akan melihat teks yang diterbitkan di sini sebagai pengganti teks bawaan. Setiap terjemahan menyimpan sumber bahasa Inggrisnya. Jika sumber berubah dalam rilis baru, terjemahan disembunyikan hingga diperbarui.",
+  "localization.packs.languageLead":
+    "Anggota yang menggunakan bahasa ini akan melihat teks yang diterbitkan di sini sebagai pengganti teks bawaan. Setiap terjemahan menyimpan sumber bahasa Inggrisnya. Jika sumber berubah dalam rilis baru, terjemahan disembunyikan hingga diperbarui.",
   "localization.packs.coverage": "Cakupan",
   "localization.packs.current": "Versi {version}, diterbitkan {when}",
   "localization.packs.notPublished": "Organisasi Anda belum menerbitkan paket untuk bahasa ini.",
-  "localization.packs.counts": "Pesan yang diterjemahkan untuk rilis ini: {translated} dari {total}, ditinjau: {reviewed}, kedaluwarsa: {stale}",
+  "localization.packs.counts":
+    "Pesan yang diterjemahkan untuk rilis ini: {translated} dari {total}, ditinjau: {reviewed}, kedaluwarsa: {stale}",
   "localization.packs.texts": "Teks",
   "localization.packs.messageId": "ID pesan",
   "localization.packs.text": "Teks",
@@ -99,7 +105,8 @@ export default {
   "localization.packs.restoreVersion": "Terbitkan kembali versi {version}",
   "localization.learning.title": "Pemberitahuan data pembelajaran AI",
   "localization.learning.contentOn": "Pengumpulan konten diaktifkan untuk departemen Anda di aplikasi berikut: {apps}.",
-  "localization.learning.contentOff": "Pengumpulan konten dinonaktifkan untuk departemen Anda. Jika Anda tidak menolak, hanya data struktur alur kerja yang dikumpulkan.",
+  "localization.learning.contentOff":
+    "Pengumpulan konten dinonaktifkan untuk departemen Anda. Jika Anda tidak menolak, hanya data struktur alur kerja yang dikumpulkan.",
   "localization.learning.optOutContent": "Tolak pengumpulan konten untuk pelatihan model",
   "localization.learning.optOutStructure": "Tolak pengumpulan struktur alur kerja saja",
   "localization.learning.requestErasure": "Hapus data pembelajaran saya",
@@ -112,5 +119,5 @@ export default {
   "localization.startPage.useOrganization": "Gunakan halaman awal organisasi saya",
   "localization.startPage.saved": "Preferensi halaman awal disimpan.",
   "localization.app.settings.name": "Setelan",
-  "localization.admin.localization.packs.name": "Paket bahasa"
+  "localization.admin.localization.packs.name": "Paket bahasa",
 };

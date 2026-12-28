@@ -16,7 +16,9 @@ export function localCandidates<T>(binding: LocalBinding) {
     add(peer: T, key: string) {
       let slot = slots.get(peer);
       if (slot === undefined) {
-        do { next = (next + 1) >>> 0; } while (peers.has(next));
+        do {
+          next = (next + 1) >>> 0;
+        } while (peers.has(next));
         slot = next;
         slots.set(peer, slot);
         peers.set(slot, peer);
@@ -64,8 +66,12 @@ export function createLiveRouter<T extends { workspace: string; types: Set<strin
   const { WebAssembly } = globalThis as unknown as { WebAssembly: Wasm };
   const bytes = typeof artifact === "string" ? readFileSync(artifact) : artifact;
   const engine = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
-  if (!(engine.memory?.buffer instanceof ArrayBuffer) ||
-    [engine.reserve, engine.subscribe, engine.unsubscribe, engine.route, engine.count].some(fn => typeof fn !== "function")) {
+  if (
+    !(engine.memory?.buffer instanceof ArrayBuffer) ||
+    [engine.reserve, engine.subscribe, engine.unsubscribe, engine.route, engine.count].some(
+      (fn) => typeof fn !== "function",
+    )
+  ) {
     throw new Error("WORKSPACE_LIVE_ROUTER requires a compatible live routing module.");
   }
   const peers = new Map<number, T>();
@@ -83,7 +89,9 @@ export function createLiveRouter<T extends { workspace: string; types: Set<strin
     let token = tokens.get(peer);
     if (token === undefined) {
       if (!types.size) return;
-      do { next = (next + 1) >>> 0; } while (peers.has(next));
+      do {
+        next = (next + 1) >>> 0;
+      } while (peers.has(next));
       token = next;
       tokens.set(peer, token);
       peers.set(token, peer);

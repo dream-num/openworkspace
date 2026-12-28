@@ -36,18 +36,43 @@ test("U7: @material/web and unused lucide-react are completely removed", () => {
   for (const dir of ["modules", "platform/client-core/src"]) {
     for (const file of walkTsx(join(root, dir))) {
       const src = readFileSync(file, "utf8");
-      assert.doesNotMatch(src, /@material\/web|ui\/MaterialButton|<MaterialButton\b|<MaterialIconButton\b/, `${file} still references MaterialButton or @material/web`);
+      assert.doesNotMatch(
+        src,
+        /@material\/web|ui\/MaterialButton|<MaterialButton\b|<MaterialIconButton\b/,
+        `${file} still references MaterialButton or @material/web`,
+      );
     }
   }
 });
 
 test("U7: shared UI primitives use per-component subpath exports with no single ui barrel", () => {
   const corePkg = JSON.parse(readFileSync(join(root, "platform/client-core/package.json"), "utf8"));
-  assert.equal(corePkg.exports?.["./ui"], undefined, "must not expose a single ./ui barrel that bloats the entry script");
+  assert.equal(
+    corePkg.exports?.["./ui"],
+    undefined,
+    "must not expose a single ./ui barrel that bloats the entry script",
+  );
   const required = [
-    "Badge", "Banner", "Button", "Card", "Checkbox", "Chip", "Dialog", "IconButton",
-    "ListItem", "Menu", "NavItem", "Popover", "Radio", "Select", "Snackbar", "Switch",
-    "Tabs", "TextArea", "TextField", "Tooltip",
+    "Badge",
+    "Banner",
+    "Button",
+    "Card",
+    "Checkbox",
+    "Chip",
+    "Dialog",
+    "IconButton",
+    "ListItem",
+    "Menu",
+    "NavItem",
+    "Popover",
+    "Radio",
+    "Select",
+    "Snackbar",
+    "Switch",
+    "Tabs",
+    "TextArea",
+    "TextField",
+    "Tooltip",
   ];
   for (const name of required) {
     assert.equal(corePkg.exports?.[`./ui/${name}`], `./src/ui/${name}.tsx`, `missing subpath export ./ui/${name}`);
@@ -63,8 +88,8 @@ test("U7: shared Select keeps native <select> for progressive base-select stylin
 test("single-choice fields use the shared native select value and picker", () => {
   const control = join(root, "platform/client-core/src/ui/Select.tsx");
   const raw = ["platform/client-core/src", "modules", "apps/web/src", "interfaces"]
-    .flatMap(dir => walkTsx(join(root, dir)))
-    .filter(file => file !== control && /<select[\s>]/.test(readFileSync(file, "utf8")));
+    .flatMap((dir) => walkTsx(join(root, dir)))
+    .filter((file) => file !== control && /<select[\s>]/.test(readFileSync(file, "utf8")));
   assert.deepEqual(raw, [], "use Select or SelectControl for a consistent value box and picker");
 });
 
@@ -96,15 +121,25 @@ test("Material Symbols use one documented size, their original proportions and t
       const src = readFileSync(file, "utf8");
       const symbols = [];
       for (const [, names] of src.matchAll(/import\s*\{([^{}]+)\}\s*from\s*["'](?:[^"']+\/ui|\.)\/icons["']/g)) {
-        for (const name of names.split(",")) symbols.push(name.trim().split(/\s+as\s+/).at(-1));
+        for (const name of names.split(","))
+          symbols.push(
+            name
+              .trim()
+              .split(/\s+as\s+/)
+              .at(-1),
+          );
       }
       if (!symbols.length) continue;
       for (const [tag, name, attrs] of src.matchAll(/<([A-Z]\w*)\b([^<>]*)\/>/g)) {
         if (!symbols.includes(name)) continue;
         const size = attrs.match(/\bsize\s*=\s*(?:\{\s*|["'])(\d+)(?:\s*\}|["'])/)?.[1];
         // Drive uses a full-size folder illustration on the empty projects page.
-        const illustration = name === "FolderKanban" && size === "200" && file.endsWith(join("drive", "client", "Drive.tsx"));
-        if ((size && !illustration && !sizes.includes(Number(size))) || /\b(?:strokeWidth|width|height|viewBox|preserveAspectRatio)\s*=/.test(attrs)) {
+        const illustration =
+          name === "FolderKanban" && size === "200" && file.endsWith(join("drive", "client", "Drive.tsx"));
+        if (
+          (size && !illustration && !sizes.includes(Number(size))) ||
+          /\b(?:strokeWidth|width|height|viewBox|preserveAspectRatio)\s*=/.test(attrs)
+        ) {
           violations.push(`${file} ${tag}`);
         }
       }

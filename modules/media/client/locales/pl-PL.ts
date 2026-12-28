@@ -10,7 +10,8 @@ export default {
   "images.change.background.working": "Usuwanie tła…",
   "images.change.cancel": "Anuluj",
   "images.change.cancelling": "Anulowanie…",
-  "images.change.conflict": "Podczas pracy modelu obraz zapisano w innym miejscu. Nie wprowadzono zmian. Spróbuj ponownie.",
+  "images.change.conflict":
+    "Podczas pracy modelu obraz zapisano w innym miejscu. Nie wprowadzono zmian. Spróbuj ponownie.",
   "images.change.dismiss": "Zamknij",
   "images.change.failed": "Nie udało się zmienić obrazu. Spróbuj ponownie.",
   "images.change.prompt": "Opisz, jak zmienić ten obraz",
@@ -26,12 +27,16 @@ export default {
   "images.import.animated": "Nie można tu edytować animacji, ponieważ zostałaby zachowana tylko pierwsza klatka.",
   "images.import.bytes": "Bez serwera obszaru roboczego można edytować obrazy o rozmiarze do 24 MB.",
   "images.import.decode": "Nie udało się odczytać tego obrazu.",
-  "images.import.heic": "W tym obszarze roboczym brakuje czytnika obrazów HEIC. Administrator może go dodać. Możesz też zapisać obraz jako JPEG lub PNG i go przesłać.",
+  "images.import.heic":
+    "W tym obszarze roboczym brakuje czytnika obrazów HEIC. Administrator może go dodać. Możesz też zapisać obraz jako JPEG lub PNG i go przesłać.",
   "images.import.large": "Obraz jest zbyt duży, aby można go było tutaj edytować.",
-  "images.import.pages": "Nie można tu edytować wielostronicowego pliku TIFF, ponieważ zostałaby zachowana tylko pierwsza strona.",
-  "images.import.renderer": "Edycja pliku TIFF wymaga usługi obrazów, która nie działa w tym obszarze roboczym. Administrator może ją skonfigurować.",
+  "images.import.pages":
+    "Nie można tu edytować wielostronicowego pliku TIFF, ponieważ zostałaby zachowana tylko pierwsza strona.",
+  "images.import.renderer":
+    "Edycja pliku TIFF wymaga usługi obrazów, która nie działa w tym obszarze roboczym. Administrator może ją skonfigurować.",
   "images.import.time": "Odczytanie obrazu wymaga zbyt dużo czasu lub pamięci.",
-  "images.import.type": "Nie można tu edytować tego typu obrazu. Edytor otwiera obrazy PNG, JPEG, WebP, BMP, AVIF, SVG i TIFF.",
+  "images.import.type":
+    "Nie można tu edytować tego typu obrazu. Edytor otwiera obrazy PNG, JPEG, WebP, BMP, AVIF, SVG i TIFF.",
   "images.kind.image.label": "Obraz",
   "images.kind.image.plural": "Obrazy",
   "images.kind.image.title": "Obraz bez tytułu",
@@ -78,5 +83,5 @@ export default {
   "images.transform.subtitle": "Dostosuj ramkę",
   "images.transform.title": "Przekształć",
   "images.transform.turn": "Obróć o 90° w lewo",
-  "images.unreadable": "Nie można wyświetlić pliku, ponieważ nie zawiera obrazu utworzonego w tym edytorze."
+  "images.unreadable": "Nie można wyświetlić pliku, ponieważ nie zawiera obrazu utworzonego w tym edytorze.",
 };

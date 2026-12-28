@@ -1,7 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
 import { crc32, deflateSync } from "node:zlib";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 /*
  * The brand example of EXT-10 (U4): a company makes the workspace its own by configuration, with no code. An
@@ -26,22 +27,34 @@ function png(width: number, height: number, [red, green, blue]: [number, number,
   header.writeUInt32BE(height, 4);
   header.set([8, 2, 0, 0, 0], 8);
   const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, Buffer.from([red, green, blue]))]);
-  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", header),
-    chunk("IDAT", deflateSync(Buffer.concat(Array.from({ length: height }, () => row)))), chunk("IEND", Buffer.alloc(0))]);
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(Buffer.concat(Array.from({ length: height }, () => row)))),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
 }
 
-interface Settings { parts: Record<string, { own: unknown; version: number }> }
+interface Settings {
+  parts: Record<string, { own: unknown; version: number }>;
+}
 /** Takes the organization's brand off again, so that the other tests on this server find the workspace as it was. */
 async function unbrand(administrator: Page) {
   const { parts } = await call<Settings>(administrator, "admin.brand.settings.get");
-  const changes = Object.fromEntries(Object.entries(parts).filter(([, part]) => part.own !== null)
-    .map(([name, part]) => [name, { expectedVersion: part.version }]));
+  const changes = Object.fromEntries(
+    Object.entries(parts)
+      .filter(([, part]) => part.own !== null)
+      .map(([name, part]) => [name, { expectedVersion: part.version }]),
+  );
   if (Object.keys(changes).length) await call(administrator, "admin.brand.update", { changes });
 }
 /** A token of the interface as the page has it now. */
-const token = (page: Page, name: string) => page.evaluate((property) => getComputedStyle(document.documentElement).getPropertyValue(property).trim(), name);
+const token = (page: Page, name: string) =>
+  page.evaluate((property) => getComputedStyle(document.documentElement).getPropertyValue(property).trim(), name);
 
-test("EXT-10 an administrator makes the workspace the company's own in Admin › Brand, and everyone in the organization sees it", async ({ browser }) => {
+test("EXT-10 an administrator makes the workspace the company's own in Admin › Brand, and everyone in the organization sees it", async ({
+  browser,
+}) => {
   test.slow();
   const pages = await prepareAccounts(browser, "Grace Hopper");
   const [hedy, grace] = pages;
@@ -70,7 +83,9 @@ test("EXT-10 an administrator makes the workspace the company's own in Admin ›
     // Step 2. A color text cannot be read in is measured and cannot be saved; the page offers the nearest shade that can.
     const color = hedy.getByRole("textbox", { name: "Brand color", exact: true });
     await color.fill("#ffcc00");
-    await expect(hedy.getByText(/^Text in this color cannot be read on its light tint: 1\.\d\d to 1, and text needs 4\.5 to 1\.$/)).toBeVisible();
+    await expect(
+      hedy.getByText(/^Text in this color cannot be read on its light tint: 1\.\d\d to 1, and text needs 4\.5 to 1\.$/),
+    ).toBeVisible();
     await expect(save).toBeDisabled();
     await hedy.getByRole("button", { name: /^Use #[0-9a-f]{6}$/ }).click();
     await expect(hedy.getByText(/^Readable: 4\.\d\d to 1 as text on its light tint/)).toBeVisible();
@@ -81,7 +96,11 @@ test("EXT-10 an administrator makes the workspace the company's own in Admin ›
 
     // Step 3. The company's own color, a font and a shape: the page wears them before anything is saved.
     await color.fill("#0b5c4a");
-    await expect(hedy.getByText(/^Readable: 6\.\d\d to 1 as text on its light tint and 7\.\d\d to 1 under white text\. Text needs 4\.5 to 1\.$/)).toBeVisible();
+    await expect(
+      hedy.getByText(
+        /^Readable: 6\.\d\d to 1 as text on its light tint and 7\.\d\d to 1 under white text\. Text needs 4\.5 to 1\.$/,
+      ),
+    ).toBeVisible();
     await expect(sample).toHaveCSS("background-color", "rgb(11, 92, 74)");
     await hedy.getByRole("combobox", { name: "Font", exact: true }).selectOption("serif");
     await hedy.getByRole("combobox", { name: "Corner shape", exact: true }).selectOption("square");
@@ -102,7 +121,9 @@ test("EXT-10 an administrator makes the workspace the company's own in Admin ›
     await hedy.getByRole("button", { name: "Add a link", exact: true }).click();
     await hedy.getByRole("textbox", { name: "Label of link 1", exact: true }).fill("Intranet");
     await expect(save).toBeDisabled();
-    await hedy.getByRole("textbox", { name: "Address of link 1", exact: true }).fill("https://intranet.northstar.example/");
+    await hedy
+      .getByRole("textbox", { name: "Address of link 1", exact: true })
+      .fill("https://intranet.northstar.example/");
     await save.click();
     await expect(hedy.getByText("Brand saved.")).toBeVisible();
     await expect(save).toBeDisabled();
@@ -110,7 +131,9 @@ test("EXT-10 an administrator makes the workspace the company's own in Admin ›
     // Step 5. Both themes share one set of images across the header, compact mark, sign-in and tab.
     const upload = async (label: string, color: string) => {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1081" height="1081"><circle cx="540" cy="540" r="500" fill="${color}"/></svg>`;
-      await hedy.getByLabel(`${label} picture`, { exact: true }).setInputFiles({ name: "icon.svg", mimeType: "image/svg+xml", buffer: Buffer.from(svg) });
+      await hedy
+        .getByLabel(`${label} picture`, { exact: true })
+        .setInputFiles({ name: "icon.svg", mimeType: "image/svg+xml", buffer: Buffer.from(svg) });
       const current = hedy.getByRole("img", { name: `Current ${label.toLowerCase()}`, exact: true });
       await expect(current).toBeVisible();
       return (await current.getAttribute("src"))!;
@@ -155,14 +178,20 @@ test("EXT-10 an administrator makes the workspace the company's own in Admin ›
     await expect(advanced).not.toContainText("override");
 
     // Each location can also have its own image. A script in an SVG is refused.
-    await hedy.getByLabel("Header logo picture", { exact: true }).setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: png(160, 48) });
+    await hedy
+      .getByLabel("Header logo picture", { exact: true })
+      .setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: png(160, 48) });
     await expect(hedy.getByRole("img", { name: "Current header logo" })).toBeVisible();
     await hedy.getByLabel("Compact mark picture", { exact: true }).setInputFiles({
-      name: "mark.svg", mimeType: "image/svg+xml", buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(1)</script></svg>'),
+      name: "mark.svg",
+      mimeType: "image/svg+xml",
+      buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(1)</script></svg>'),
     });
     await expect(hedy.getByRole("alert")).toContainText("static SVG without scripts");
     await expect(hedy.getByRole("img", { name: "Current compact mark" })).toHaveCount(0);
-    await hedy.getByLabel("Compact mark picture", { exact: true }).setInputFiles({ name: "mark.png", mimeType: "image/png", buffer: png(48, 48, [122, 31, 162]) });
+    await hedy
+      .getByLabel("Compact mark picture", { exact: true })
+      .setInputFiles({ name: "mark.png", mimeType: "image/png", buffer: png(48, 48, [122, 31, 162]) });
     await expect(hedy.getByRole("img", { name: "Current compact mark" })).toBeVisible();
 
     await upload("Browser tab icon", "green");
@@ -184,7 +213,7 @@ test("EXT-10 an administrator makes the workspace the company's own in Admin ›
 
     const language = visitor.locator(".sign-in-foot").getByRole("combobox");
     await expect(language.locator("option")).toHaveCount(19);
-    await visitor.route("**/ja-JP-*.js", route => route.abort(), { times: 1 });
+    await visitor.route("**/ja-JP-*.js", (route) => route.abort(), { times: 1 });
     await language.selectOption("ja-JP");
     const feedback = visitor.locator(".ow-language-progress");
     await expect(feedback.getByRole("status")).toContainText("日本語");
@@ -223,12 +252,20 @@ test("EXT-10 an administrator makes the workspace the company's own in Admin ›
 
     // Step 7. The company's link stands under the apps in the launcher, and opens beside the workspace.
     await grace.getByLabel("Apps").click();
-    const link = grace.getByRole("group", { name: "Northstar Freight" }).getByRole("link", { name: "Intranet", exact: true });
+    const link = grace
+      .getByRole("group", { name: "Northstar Freight" })
+      .getByRole("link", { name: "Intranet", exact: true });
     await expect(link).toHaveAttribute("href", "https://intranet.northstar.example/");
     await expect(link).toHaveAttribute("target", "_blank");
     await grace.keyboard.press("Escape");
     // A member reads the brand and changes nothing of it.
-    expect((await grace.request.post(api("capabilities/admin.brand.update"), { data: { changes: { name: { value: "Mine", expectedVersion: 1 } } } })).status()).toBe(403);
+    expect(
+      (
+        await grace.request.post(api("capabilities/admin.brand.update"), {
+          data: { changes: { name: { value: "Mine", expectedVersion: 1 } } },
+        })
+      ).status(),
+    ).toBe(403);
 
     // Step 8. On a phone the header has no room for the logo: the small mark stands there.
     await hedy.setViewportSize({ width: 390, height: 844 });
@@ -241,19 +278,26 @@ test("EXT-10 an administrator makes the workspace the company's own in Admin ›
     await hedy.setViewportSize({ width: 1440, height: 900 });
 
     // The saved name and color survive a language change. The format region controls decimal separators.
-    const { preferences } = await call<{ preferences: Record<"uiLocale" | "formatLocale", { version: number }> }>(hedy, "localization.preferences.get");
+    const { preferences } = await call<{ preferences: Record<"uiLocale" | "formatLocale", { version: number }> }>(
+      hedy,
+      "localization.preferences.get",
+    );
     const { uiLocale, formatLocale } = preferences;
-    await call(hedy, "localization.preferences.update", { changes: {
-      uiLocale: { value: "ja-JP", expectedVersion: uiLocale.version },
-      formatLocale: { value: "de-DE", expectedVersion: formatLocale.version },
-    } });
+    await call(hedy, "localization.preferences.update", {
+      changes: {
+        uiLocale: { value: "ja-JP", expectedVersion: uiLocale.version },
+        formatLocale: { value: "de-DE", expectedVersion: formatLocale.version },
+      },
+    });
     try {
       await visit(hedy, "#/admin/p/console.brand");
       await expect(hedy.getByRole("textbox", { name: "ブランド名", exact: true })).toHaveValue("Northstar Freight");
       await expect(hedy.getByRole("textbox", { name: "ブランドカラー", exact: true })).toHaveValue("#0b5c4a");
       await expect(hedy.locator("#brand-color-measure")).toHaveText(/6,\d{2}.*7,\d{2}.*4,5/);
     } finally {
-      await call(hedy, "localization.preferences.reset", { expectedVersions: { uiLocale: uiLocale.version + 1, formatLocale: formatLocale.version + 1 } });
+      await call(hedy, "localization.preferences.reset", {
+        expectedVersions: { uiLocale: uiLocale.version + 1, formatLocale: formatLocale.version + 1 },
+      });
     }
 
     // Step 9. The brand taken off again: the interface is its own.

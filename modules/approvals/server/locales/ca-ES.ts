@@ -1,6 +1,8 @@
 export default {
-  "approvals.error.authorityStep": "Aquest pas requereix un aprovador autoritzat. Afegeix el revisor després d’aquest pas.",
-  "approvals.design.limitChanged": "El límit de l’esborrany ja no coincideix amb el rol o el flux. Desfeu-lo i reviseu el límit actual.",
+  "approvals.error.authorityStep":
+    "Aquest pas requereix un aprovador autoritzat. Afegeix el revisor després d’aquest pas.",
+  "approvals.design.limitChanged":
+    "El límit de l’esborrany ja no coincideix amb el rol o el flux. Desfeu-lo i reviseu el límit actual.",
   "approvals.route.fallbackRole": "{role} (aprovació alternativa)",
   "approvals.design.limitManager": "Un administrador de rols ha de revisar i publicar els límits pendents.",
   "approvals.design.fallback": "Assigneu un titular actiu i un límit comparable al rol alternatiu {role}.",
@@ -20,12 +22,15 @@ export default {
   "approvals.structure.questionSection": "La pregunta «{title}» fa referència a una secció desconeguda «{id}».",
   "approvals.structure.pattern": "El patró de validació no és vàlid o no és segur.",
   "approvals.structure.option": "L’opció «{title}» porta a una secció desconeguda «{id}».",
-  "approvals.design.unconfirmed": "No s’ha pogut verificar el revisor proposat amb les teves instruccions. Torna-ho a provar amb el nom complet o el correu de la feina.",
-  "approvals.design.requester": "Aquesta persona no pot enviar sol·licituds amb aquesta plantilla. Tria algú autoritzat.",
+  "approvals.design.unconfirmed":
+    "No s’ha pogut verificar el revisor proposat amb les teves instruccions. Torna-ho a provar amb el nom complet o el correu de la feina.",
+  "approvals.design.requester":
+    "Aquesta persona no pot enviar sol·licituds amb aquesta plantilla. Tria algú autoritzat.",
   "approvals.design.override": "Només es pot aplicar una ruta per departament. Combina les duplicades.",
   "approvals.design.person": "Introdueix el correu de feina de {name} per identificar un únic revisor actiu.",
   "approvals.design.name": "Escriu un nom de plantilla.",
-  "approvals.design.heads": "Cada departament triat necessita un responsable actiu. La revisió conjunta requereix almenys dues persones diferents.",
+  "approvals.design.heads":
+    "Cada departament triat necessita un responsable actiu. La revisió conjunta requereix almenys dues persones diferents.",
   "approvals.design.inactive": "Un revisor no està disponible. Tria un membre actiu.",
   "approvals.design.structure": "Revisa els camps, els aprovadors i les ramificacions.",
   "approvals.design.fields": "Afegeix un camp i assigna un ID únic a cada camp.",
@@ -42,8 +47,10 @@ export default {
   "approvals.design.repeat": "Dos passos consecutius tenen la mateixa regla de revisió. Comprova si calen tots dos.",
   "approvals.design.empty": "Afegeix un pas d’aprovació.",
   "approvals.design.changed": "La plantilla ha canviat. Torna-la a obrir i revisa els darrers canvis abans de desar.",
-  "approvals.design.model": "L’assistent no ha pogut preparar el canvi. Indica els passos i revisors o edita’l manualment.",
-  "approvals.design.noModel": "Demana a l’administrador que activi els esborranys d’aprovació a Models d’IA o edita manualment.",
+  "approvals.design.model":
+    "L’assistent no ha pogut preparar el canvi. Indica els passos i revisors o edita’l manualment.",
+  "approvals.design.noModel":
+    "Demana a l’administrador que activi els esborranys d’aprovació a Models d’IA o edita manualment.",
   "approvals.design.missing": "El pas seleccionat ja no està disponible. Actualitza l’esborrany.",
   "approvals.design.ambiguous": "Tria un únic departament del directori de l’organització.",
   "approvals.design.review": "Revisa aquesta versió de l’esborrany abans de publicar.",
@@ -68,10 +75,12 @@ export default {
   "approvals.error.reportName": "Introdueix un nom d’informe únic.",
   "approvals.error.reportDates": "La data de fi no pot ser anterior a la d’inici.",
   "approvals.error.reportingNotifications": "Activa les notificacions per rebre resums d’informes.",
-  "approvals.route.departments": "{step} requereix revisors aptes d’almenys dos departaments. Comprova els responsables i les assignacions duplicades.",
+  "approvals.route.departments":
+    "{step} requereix revisors aptes d’almenys dos departaments. Comprova els responsables i les assignacions duplicades.",
   "approvals.error.awayConflict": "La persona delegada és absent en aquestes dates. Tria’n una altra.",
   "approvals.error.coverScope": "Tria una plantilla publicada per a la delegació.",
-  "approvals.error.existingCover": "Ja hi ha una delegació programada. Revisa-la al Centre d’aprovacions abans de crear-ne una altra.",
+  "approvals.error.existingCover":
+    "Ja hi ha una delegació programada. Revisa-la al Centre d’aprovacions abans de crear-ne una altra.",
   "approvals.route.awayConflict": "El delegat també és absent. S’ha mantingut el revisor original ({step}).",
   "approvals.progress.upcoming": "Revisió propera",
   "approvals.attention.needed": "Cal aprovació: {title} ({step})",
@@ -86,7 +95,8 @@ export default {
   "approvals.error.attachment": "Tria un fitxer per adjuntar.",
   "approvals.error.requestMissing": "No s’ha trobat la sol·licitud d’aprovació o no tens permís per veure-la.",
   "approvals.error.management": "Per gestionar plantilles d’aprovació cal el permís approvals.templates.manage.",
-  "approvals.error.departmentScope": "Els administradors de departament només poden gestionar plantilles dels departaments delegats (indica scopeDepartmentId).",
+  "approvals.error.departmentScope":
+    "Els administradors de departament només poden gestionar plantilles dels departaments delegats (indica scopeDepartmentId).",
   "approvals.error.departmentMissing": "El departament de destinació no existeix.",
   "approvals.error.name": "El nom de la plantilla és obligatori.",
   "approvals.error.fields": "El formSchema de la plantilla ha de definir almenys un camp o una pregunta.",
@@ -96,8 +106,10 @@ export default {
   "approvals.error.submitDenied": "No tens permís per enviar sol·licituds amb aquesta plantilla d’aprovació.",
   "approvals.error.unpublished": "Només es poden enviar sol·licituds amb plantilles d’aprovació publicades.",
   "approvals.error.audience": "No formes part dels sol·licitants autoritzats d’aquesta plantilla.",
-  "approvals.error.paused": "L’agent personal de l’espai de treball està en pausa o inactiu i no pot resoldre aprovacions.",
-  "approvals.error.adHoc": "Els agents no poden resoldre aprovacions puntuals sense delegació explícita per a la plantilla.",
+  "approvals.error.paused":
+    "L’agent personal de l’espai de treball està en pausa o inactiu i no pot resoldre aprovacions.",
+  "approvals.error.adHoc":
+    "Els agents no poden resoldre aprovacions puntuals sense delegació explícita per a la plantilla.",
   "approvals.error.expired": "Ha caducat la delegació d’aprovació a l’agent per a aquesta plantilla.",
   "approvals.error.agent": "La teva delegació explícita d’aprovació no inclou aquest agent.",
   "approvals.error.allowApprove": "La teva delegació no permet aprovar sol·licituds d’aquesta plantilla.",
@@ -112,7 +124,8 @@ export default {
   "approvals.error.signIn": "Només un aprovador humà amb sessió iniciada pot tornar la sol·licitud.",
   "approvals.error.reason": "Per tornar una sol·licitud, explica en un comentari quins canvis calen.",
   "approvals.error.returnDenied": "Només un aprovador actiu assignat pot tornar aquesta sol·licitud.",
-  "approvals.error.resubmitDenied": "Només el sol·licitant original pot editar i tornar a enviar una sol·licitud retornada.",
+  "approvals.error.resubmitDenied":
+    "Només el sol·licitant original pot editar i tornar a enviar una sol·licitud retornada.",
   "approvals.error.version": "No es pot tornar a enviar sense una versió bloquejada de la plantilla.",
   "approvals.error.withdrawDenied": "Només el sol·licitant pot retirar aquesta sol·licitud d’aprovació.",
   "approvals.error.addSignIn": "Només una persona amb sessió iniciada pot afegir un aprovador a una cadena activa.",
@@ -123,15 +136,19 @@ export default {
   "approvals.error.comment": "Cal escriure el comentari.",
   "approvals.error.noPending": "Cap aprovador actiu té accions pendents.",
   "approvals.error.allDecided": "Tots els aprovadors assignats a aquest pas ja han decidit.",
-  "approvals.error.reporting": "Indica l’ID del fitxer de taula intel·ligent d’informes (baseFileId) o vincula’l abans a la plantilla.",
+  "approvals.error.reporting":
+    "Indica l’ID del fitxer de taula intel·ligent d’informes (baseFileId) o vincula’l abans a la plantilla.",
   "approvals.error.office": "Sincronitzar informes de taules intel·ligents requereix el mòdul Office.",
   "approvals.error.away": "La delegació per absència s’ha de configurar personalment. Els agents no ho poden fer.",
   "approvals.error.delegateSelf": "No et pots delegar aprovacions a tu mateix.",
-  "approvals.error.delegateMember": "La persona delegada ha de ser un membre actiu de l’organització sense perfil de convidat.",
+  "approvals.error.delegateMember":
+    "La persona delegada ha de ser un membre actiu de l’organització sense perfil de convidat.",
   "approvals.error.delegateDate": "A la delegació, endsAt ha de ser posterior a startsAt.",
-  "approvals.error.delegateAgent": "La delegació d’aprovacions a agents s’ha de configurar personalment. Els agents no ho poden fer.",
+  "approvals.error.delegateAgent":
+    "La delegació d’aprovacions a agents s’ha de configurar personalment. Els agents no ho poden fer.",
   "approvals.error.maxAmount": "El valor maxAmount delegat a l’agent ha de ser un nombre finit no negatiu.",
-  "approvals.error.retention": "El servei de conservació i retenció legal no està disponible. S’ha bloquejat l’eliminació definitiva de les aprovacions.",
+  "approvals.error.retention":
+    "El servei de conservació i retenció legal no està disponible. S’ha bloquejat l’eliminació definitiva de les aprovacions.",
   "approvals.error.cardSignIn": "Només una persona amb sessió iniciada pot decidir a les targetes d’aprovació del xat.",
   "approvals.error.cardMissing": "No s’ha trobat la targeta d’aprovació o no coincideix amb aquest missatge.",
   "approvals.error.cardOwner": "Aquesta targeta s’ha emès per a un altre aprovador.",
@@ -144,10 +161,14 @@ export default {
   "approvals.error.remind": "No es poden enviar recordatoris als aprovadors de sol·licituds amb l’estat «{status}».",
   "approvals.error.scope": "L’abast d’administració delegat no inclou el departament «{scopeDepartmentId}».",
   "approvals.error.duplicateSlug": "Ja existeix una plantilla d’aprovació amb el slug «{slug}».",
-  "approvals.error.currency": "La moneda delegada ({expectedCurrency}) no coincideix amb la de la sol·licitud ({reqCurrency}).",
-  "approvals.error.exceeded": "L’import sol·licitat ({reqAmount} {reqCurrency}) supera el límit delegat a l’agent ({maxAmount} {expectedCurrency}).",
-  "approvals.error.agentDenied": "L’agent té prohibit aprovar o rebutjar sense delegació explícita per a aquesta plantilla.",
-  "approvals.error.sod": "La separació de funcions impedeix decidir aquí perquè ja has aprovat un pas amb un rol incompatible{reason}.",
+  "approvals.error.currency":
+    "La moneda delegada ({expectedCurrency}) no coincideix amb la de la sol·licitud ({reqCurrency}).",
+  "approvals.error.exceeded":
+    "L’import sol·licitat ({reqAmount} {reqCurrency}) supera el límit delegat a l’agent ({maxAmount} {expectedCurrency}).",
+  "approvals.error.agentDenied":
+    "L’agent té prohibit aprovar o rebutjar sense delegació explícita per a aquesta plantilla.",
+  "approvals.error.sod":
+    "La separació de funcions impedeix decidir aquí perquè ja has aprovat un pas amb un rol incompatible{reason}.",
   "approvals.error.sodAdd": "La separació de funcions impedeix afegir l’aprovador ({reason}).",
   "approvals.error.roleConflict": "rols incompatibles",
   "approvals.record.autoComment": "Aprovació automàtica: {name} ja ha aprovat un pas anterior d’aquesta sol·licitud.",
@@ -163,10 +184,12 @@ export default {
   "approvals.record.added": "{actor} ha afegit {user} com a aprovador",
   "approvals.record.inserted": "Inserit per {actor}",
   "approvals.record.additional": "Revisió addicional",
-  "approvals.record.addedNote": "S’ha afegit un aprovador ({position, select, current_step {pas actual} other {pas següent}}).",
+  "approvals.record.addedNote":
+    "S’ha afegit un aprovador ({position, select, current_step {pas actual} other {pas següent}}).",
   "approvals.record.reminded": "S’ha enviat un recordatori als aprovadors pendents de «{step}».",
   "approvals.record.none": "No queden aprovadors aptes a part del sol·licitant. L’autoaprovació està prohibida.",
-  "approvals.record.noneAfter": "Després del reenviament no queden aprovadors aptes a part del sol·licitant. L’autoaprovació està prohibida.",
+  "approvals.record.noneAfter":
+    "Després del reenviament no queden aprovadors aptes a part del sol·licitant. L’autoaprovació està prohibida.",
   "approvals.route.level": "{step} (nivell {level})",
   "approvals.route.roles": "El servei de rols de l’organització no està disponible.",
   "approvals.route.inherited": "Heretat del departament {department}",
@@ -177,21 +200,26 @@ export default {
   "approvals.route.top": "El pas «{step}» ha arribat al capdamunt de la jerarquia sense complir el criteri d’aturada.",
   "approvals.route.depth": "{step} (nivell de departament {level})",
   "approvals.route.negative": "Pas «{step}»: l’import per comprovar el límit DoA no pot ser negatiu.",
-  "approvals.route.exchange": "Pas «{step}»: falta el tipus de canvi per convertir l’import de {from} a la moneda DoA {to}.",
+  "approvals.route.exchange":
+    "Pas «{step}»: falta el tipus de canvi per convertir l’import de {from} a la moneda DoA {to}.",
   "approvals.route.covered": "{step} (autoritat DoA suficient)",
   "approvals.route.manager": "{step} (responsable de nivell {level})",
-  "approvals.route.limit": "Límit d’aprovació de {amount} {currency} ({covers, select, yes {cobreix} other {inferior a}} {required} {unit})",
+  "approvals.route.limit":
+    "Límit d’aprovació de {amount} {currency} ({covers, select, yes {cobreix} other {inferior a}} {required} {unit})",
   "approvals.route.escalate": "Sense límit DoA assignat. S’eleva la sol·licitud de {required} {unit}",
   "approvals.route.authority": "{role} (autoritat DoA)",
   "approvals.route.roleCovers": "El límit del rol DoA de {amount} {currency} cobreix {required} {unit}",
-  "approvals.route.compare": "Pas «{step}»: falta el tipus de canvi per comparar {amount} {from} amb els límits de rols DoA en {currencies}.",
+  "approvals.route.compare":
+    "Pas «{step}»: falta el tipus de canvi per comparar {amount} {from} amb els límits de rols DoA en {currencies}.",
   "approvals.route.noLimit": "Cap aprovador de la cadena té un límit DoA d’almenys {required} {unit}.",
   "approvals.route.roleLimit": "Límit del rol: {amount} {currency}",
-  "approvals.route.noHolder": "Després de l’escalat per rol DoA no s’ha trobat cap titular actiu amb un límit mínim de {required} {unit}.",
+  "approvals.route.noHolder":
+    "Després de l’escalat per rol DoA no s’ha trobat cap titular actiu amb un límit mínim de {required} {unit}.",
   "approvals.route.separation": "Conflicte de separació de funcions entre «{first}» i «{second}»{reason}",
   "approvals.route.away": "S’ha omès el substitut de {user} perquè és el sol·licitant.",
   "approvals.route.delegate": "Enviat a {delegate} en substitució de {original} (absent)",
-  "approvals.route.fallbackConflict": "Pas «{step}»: s’ha exclòs el candidat alternatiu {user} pel motiu següent: {reason}.",
+  "approvals.route.fallbackConflict":
+    "Pas «{step}»: s’ha exclòs el candidat alternatiu {user} pel motiu següent: {reason}.",
   "approvals.route.excludedFallback": "Candidat alternatiu exclòs pel motiu següent: {reason}",
   "approvals.route.department": "Alternativa: s’ha elevat per jerarquia al cap del departament {department}",
   "approvals.route.supervisor": "Alternativa: s’ha elevat al responsable del sol·licitant",
@@ -202,15 +230,20 @@ export default {
   "approvals.route.conflict": "Pas «{step}»: s’ha exclòs {user} pel motiu següent: {reason}.",
   "approvals.route.excluded": "Motiu d’exclusió: {reason}",
   "approvals.route.skipped": "L’aprovador és el sol·licitant (omès)",
-  "approvals.route.missing": "El pas «{step}» no té aprovadors aptes. Abans d’enviar, assigna un responsable o titular de rol o actualitza les regles d’assignació de la plantilla.",
+  "approvals.route.missing":
+    "El pas «{step}» no té aprovadors aptes. Abans d’enviar, assigna un responsable o titular de rol o actualitza les regles d’assignació de la plantilla.",
   "approvals.route.fallback": "S’ha utilitzat la ruta alternativa per falta d’aprovador directe a «{step}».",
-  "approvals.route.unresolved": "Ni la ruta alternativa ha trobat cap aprovador apte diferent del sol·licitant a «{step}».",
+  "approvals.route.unresolved":
+    "Ni la ruta alternativa ha trobat cap aprovador apte diferent del sol·licitant a «{step}».",
   "approvals.route.duplicate": "Aprovació automàtica possible: l’aprovador ja figura en un pas anterior",
   "approvals.route.fallbackStep": "Ruta alternativa d’aprovació",
-  "approvals.route.rerouted": "S’han omès tots els passos i s’ha enviat a un aprovador alternatiu diferent del sol·licitant.",
+  "approvals.route.rerouted":
+    "S’han omès tots els passos i s’ha enviat a un aprovador alternatiu diferent del sol·licitant.",
   "approvals.route.fallbackApproval": "Aprovació alternativa",
-  "approvals.route.fallbackRequired": "S’han omès tots els passos. Cal un aprovador alternatiu (autoaprovació prohibida).",
-  "approvals.route.self": "En determinar la cadena no queden aprovadors aptes a part del sol·licitant. L’autoaprovació està prohibida.",
+  "approvals.route.fallbackRequired":
+    "S’han omès tots els passos. Cal un aprovador alternatiu (autoaprovació prohibida).",
+  "approvals.route.self":
+    "En determinar la cadena no queden aprovadors aptes a part del sol·licitant. L’autoaprovació està prohibida.",
   "approvals.summary.flow": "Flux: {name}",
   "approvals.summary.flowApproval": "Aprovació de flux",
   "approvals.summary.total": "Import total verificat pel servidor: {amount}",
@@ -221,10 +254,12 @@ export default {
   "approvals.summary.duplicate": "S’ha aprovat automàticament el pas de l’aprovador repetit.",
   "approvals.summary.separation": "Autoaprovació bloquejada i separació de funcions verificada.",
   "approvals.summary.default": "Aprovació",
-  "approvals.summary.description": "{requester} ha enviat {template} «{title}» (estat: {status}, passos completats: {completed, number}/{count, number}{hasAmount, select, yes {, total: {amount}} other {}}{waiting, select, yes {, en espera de «{step}»} other {}}).",
+  "approvals.summary.description":
+    "{requester} ha enviat {template} «{title}» (estat: {status}, passos completats: {completed, number}/{count, number}{hasAmount, select, yes {, total: {amount}} other {}}{waiting, select, yes {, en espera de «{step}»} other {}}).",
   "approvals.summary.confirm": "S’ha revisat «{title}». Confirma el següent: {risk}",
   "approvals.summary.complete": "S’ha revisat «{title}». Els camps i les comprovacions de polítiques semblen complets.",
-  "approvals.summary.notice": "L’assistent pot fer resums i enviar recordatoris. Aprovar o rebutjar continua sent una decisió personal tret que hi hagi delegació explícita per a aquesta plantilla.",
+  "approvals.summary.notice":
+    "L’assistent pot fer resums i enviar recordatoris. Aprovar o rebutjar continua sent una decisió personal tret que hi hagi delegació explícita per a aquesta plantilla.",
   "approvals.summary.status.pending": "Pendent",
   "approvals.summary.status.returned": "Retornada",
   "approvals.summary.status.approved": "ha aprovat",
@@ -235,7 +270,8 @@ export default {
   "approvals.notify.assigned": "Cal aprovació: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Has rebut una còpia de la sol·licitud d’aprovació: {title}",
-  "approvals.notify.completed": "Sol·licitud: {outcome, select, approved {aprovada} declined {rebutjada} returned {retornada} expired {caducada} withdrawn {retirada} other {processada}} · {title}",
+  "approvals.notify.completed":
+    "Sol·licitud: {outcome, select, approved {aprovada} declined {rebutjada} returned {retornada} expired {caducada} withdrawn {retirada} other {processada}} · {title}",
   "approvals.notify.returned": "S’han demanat canvis a l’aprovació: {title}",
-  "approvals.notify.reminder": "Recordatori: «{title}» ({step}) espera la teva aprovació"
+  "approvals.notify.reminder": "Recordatori: «{title}» ({step}) espera la teva aprovació",
 };

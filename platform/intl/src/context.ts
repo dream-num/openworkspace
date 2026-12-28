@@ -1,6 +1,13 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type {
-  Direction, HourCycle, LocaleTag, LocalizationContext, LocalizationPreferences, ResolutionTrace, TimeZoneId, WeekDay,
+  Direction,
+  HourCycle,
+  LocaleTag,
+  LocalizationContext,
+  LocalizationPreferences,
+  ResolutionTrace,
+  TimeZoneId,
+  WeekDay,
 } from "@open-workspace/core/localization";
 import { canonicalize } from "./negotiate.ts";
 
@@ -26,13 +33,19 @@ const rightToLeftScripts = new Set(["Arab", "Hebr", "Thaa", "Syrc", "Nkoo", "Adl
 
 /** The direction a language is written in. */
 export function directionOf(tag: LocaleTag): Direction {
-  const locale = new Intl.Locale(tag) as Intl.Locale & { getTextInfo?(): { direction?: string }; textInfo?: { direction?: string } };
+  const locale = new Intl.Locale(tag) as Intl.Locale & {
+    getTextInfo?(): { direction?: string };
+    textInfo?: { direction?: string };
+  };
   const info = locale.getTextInfo?.() ?? locale.textInfo;
   if (info?.direction === "rtl" || info?.direction === "ltr") return info.direction;
   return rightToLeftScripts.has(locale.maximize().script ?? "") ? "rtl" : "ltr";
 }
 
-interface WeekInfo { firstDay: number; minimalDays: number }
+interface WeekInfo {
+  firstDay: number;
+  minimalDays: number;
+}
 /** The week of a region as CLDR has it, when the runtime can tell. */
 function weekOf(tag: LocaleTag): WeekInfo | undefined {
   const locale = new Intl.Locale(tag) as Intl.Locale & { getWeekInfo?(): WeekInfo; weekInfo?: WeekInfo };
@@ -67,7 +80,8 @@ export function deriveContext(input: ContextInput): { context: LocalizationConte
   if (!isTimeZone(input.timeZone)) invalid(`"${input.timeZone}" is not a time zone this server knows.`);
   const supported = (key: "calendar" | "numberingSystem", value: string | undefined) => {
     if (value === undefined) return;
-    if (!Intl.supportedValuesOf(key).includes(value)) invalid(`The ${key === "calendar" ? "calendar" : "numbering system"} "${value}" is not supported here.`);
+    if (!Intl.supportedValuesOf(key).includes(value))
+      invalid(`The ${key === "calendar" ? "calendar" : "numbering system"} "${value}" is not supported here.`);
   };
   supported("calendar", input.calendar);
   supported("numberingSystem", input.numberingSystem);
@@ -75,7 +89,13 @@ export function deriveContext(input: ContextInput): { context: LocalizationConte
   const trace: ResolutionTrace[] = [];
   const derived = <T>(field: ResolutionTrace["field"], set: T | undefined, worked: T, reason?: string): T => {
     if (set !== undefined) return set;
-    trace.push({ field, effectiveValue: worked, source: "derived", locked: false, ...(reason ? { fallbackReason: reason } : {}) });
+    trace.push({
+      field,
+      effectiveValue: worked,
+      source: "derived",
+      locked: false,
+      ...(reason ? { fallbackReason: reason } : {}),
+    });
     return worked;
   };
   const date = new Intl.DateTimeFormat(formatLocale, { timeZone: input.timeZone }).resolvedOptions();
@@ -89,8 +109,18 @@ export function deriveContext(input: ContextInput): { context: LocalizationConte
     calendar: derived("calendar", input.calendar, date.calendar),
     numberingSystem: derived("numberingSystem", input.numberingSystem, date.numberingSystem),
     hourCycle: derived("hourCycle", input.hourCycle, (hours.hourCycle ?? "h23") as HourCycle),
-    firstDayOfWeek: derived("firstDayOfWeek", input.firstDayOfWeek, (week?.firstDay ?? 1) as WeekDay, week ? undefined : "this runtime has no week data; Monday is assumed"),
-    minimalDaysInFirstWeek: derived("minimalDaysInFirstWeek", input.minimalDaysInFirstWeek, week?.minimalDays ?? 4, week ? undefined : "this runtime has no week data; ISO 8601's four days are assumed"),
+    firstDayOfWeek: derived(
+      "firstDayOfWeek",
+      input.firstDayOfWeek,
+      (week?.firstDay ?? 1) as WeekDay,
+      week ? undefined : "this runtime has no week data; Monday is assumed",
+    ),
+    minimalDaysInFirstWeek: derived(
+      "minimalDaysInFirstWeek",
+      input.minimalDaysInFirstWeek,
+      week?.minimalDays ?? 4,
+      week ? undefined : "this runtime has no week data; ISO 8601's four days are assumed",
+    ),
     direction: derived("direction", undefined, directionOf(uiLocale)),
     configRevision: input.configRevision ?? "product",
     catalogRevision: input.catalogRevision ?? "bundled",

@@ -16,21 +16,29 @@ interface Drag {
 
 // Use the same boundary for painting and hit testing. A field can sit under its parent's thumb.
 function managed(target: EventTarget | null): target is Element {
-  return target instanceof Element && getComputedStyle(target).getPropertyValue("--ow-overlay-scrollbar").trim() === "on";
+  return (
+    target instanceof Element && getComputedStyle(target).getPropertyValue("--ow-overlay-scrollbar").trim() === "on"
+  );
 }
 
 // The browser still owns wheel chaining, touch momentum, keys, anchoring and scrolling focus into view.
 function measure(element: HTMLElement, pointer?: Pointer, hovering = false) {
-  const width = element.clientWidth, height = element.clientHeight;
+  const width = element.clientWidth,
+    height = element.clientHeight;
   if (width <= EDGE + 2 * INSET || height <= EDGE + 2 * INSET) return;
-  const rangeX = element.scrollWidth - width, rangeY = element.scrollHeight - height;
+  const rangeX = element.scrollWidth - width,
+    rangeY = element.scrollHeight - height;
   if (rangeX <= 0 && rangeY <= 0) return;
   const root = element === document.scrollingElement;
   const rect = element.getBoundingClientRect();
   const x = root ? 0 : rect.left + element.clientLeft;
   const y = root ? 0 : rect.top + element.clientTop;
-  const inside = pointer && pointer.clientX >= x && pointer.clientX <= x + width
-    && pointer.clientY >= y && pointer.clientY <= y + height;
+  const inside =
+    pointer &&
+    pointer.clientX >= x &&
+    pointer.clientX <= x + width &&
+    pointer.clientY >= y &&
+    pointer.clientY <= y + height;
   const bottom = !!inside && y + height - pointer.clientY <= EDGE;
   const left = !!inside && pointer.clientX - x <= EDGE;
   const right = !!inside && x + width - pointer.clientX <= EDGE;
@@ -57,7 +65,7 @@ function draw(thumb: HTMLElement, port: Port, vertical: boolean, drag?: Drag) {
   const extent = vertical ? height : width;
   const range = vertical ? port.rangeY : port.rangeX;
   const track = extent - 2 * INSET - (cross ? EDGE : 0);
-  const length = Math.min(track - 1, Math.max(MIN_THUMB, track * extent / (extent + range)));
+  const length = Math.min(track - 1, Math.max(MIN_THUMB, (track * extent) / (extent + range)));
   const scale = range / (track - length);
   // A horizontal RTL scrollLeft goes from zero at the right edge to -range at the left.
   const position = vertical ? element.scrollTop : element.scrollLeft + (rtl ? range : 0);
@@ -65,7 +73,9 @@ function draw(thumb: HTMLElement, port: Port, vertical: boolean, drag?: Drag) {
   const left = vertical ? (rtl ? 0 : width - EDGE) : offset + (cross && rtl ? EDGE : 0);
   const top = vertical ? offset : height - EDGE;
   // A tinted navigation rail can have a different foreground from the page in the same theme.
-  thumb.style.backgroundColor = port.style.getPropertyValue(hot ? "--ow-color-scrollbar-thumb-hover" : "--ow-color-scrollbar-thumb");
+  thumb.style.backgroundColor = port.style.getPropertyValue(
+    hot ? "--ow-color-scrollbar-thumb-hover" : "--ow-color-scrollbar-thumb",
+  );
   thumb.style.transform = `translate(${x + left}px, ${y + top}px)`;
   thumb.style.width = `${vertical ? EDGE : length}px`;
   thumb.style.height = `${vertical ? length : EDGE}px`;
@@ -86,12 +96,16 @@ function attach() {
     document.body.append(thumb);
     return thumb;
   }
-  const vertical = createThumb("y"), horizontal = createThumb("x");
+  const vertical = createThumb("y"),
+    horizontal = createThumb("x");
   let active: Port | undefined;
   let pointer: Pointer | undefined;
   let drag: Drag | undefined;
-  let scaleX = 0, scaleY = 0;
-  let timer = 0, frame = 0, contentFrame = 0;
+  let scaleX = 0,
+    scaleY = 0;
+  let timer = 0,
+    frame = 0,
+    contentFrame = 0;
 
   function hide() {
     clearTimeout(timer);
@@ -151,61 +165,84 @@ function attach() {
     if (active?.nearY || active?.nearX) hide();
   }
 
-  document.addEventListener("scroll", event => {
-    const target = event.target === document ? root : event.target;
-    if (!(target instanceof HTMLElement) || (drag && target !== drag.element) || !managed(target)) return;
-    const port = measure(target, pointer);
-    if (port) show(port);
-  }, { ...capture, passive: true });
-  document.addEventListener("pointermove", event => {
-    if (event.pointerType === "touch") return;
-    pointer = { clientX: event.clientX, clientY: event.clientY };
-    if (drag) {
-      if (drag.id !== event.pointerId) return;
-      const delta = (drag.vertical ? event.clientY : event.clientX) - drag.start;
-      const value = drag.offset + delta * drag.scale;
-      if (drag.vertical) drag.element.scrollTop = value;
-      else drag.element.scrollLeft = value;
-    } else if (!event.buttons) {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => hover(event.target));
-    }
-  }, capture);
+  document.addEventListener(
+    "scroll",
+    (event) => {
+      const target = event.target === document ? root : event.target;
+      if (!(target instanceof HTMLElement) || (drag && target !== drag.element) || !managed(target)) return;
+      const port = measure(target, pointer);
+      if (port) show(port);
+    },
+    { ...capture, passive: true },
+  );
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "touch") return;
+      pointer = { clientX: event.clientX, clientY: event.clientY };
+      if (drag) {
+        if (drag.id !== event.pointerId) return;
+        const delta = (drag.vertical ? event.clientY : event.clientX) - drag.start;
+        const value = drag.offset + delta * drag.scale;
+        if (drag.vertical) drag.element.scrollTop = value;
+        else drag.element.scrollLeft = value;
+      } else if (!event.buttons) {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => hover(event.target));
+      }
+    },
+    capture,
+  );
   // The paint layer lets wheel events through. Capture just a press on the visible thumb so dragging
   // across a link neither follows it nor changes the selection or the current keyboard focus.
-  document.addEventListener("pointerdown", event => {
-    if (event.pointerType === "touch") {
-      pointer = undefined;
-      return;
-    }
-    if (!active || drag || event.button !== 0) return;
-    if (!managed(event.target) || !active.element.contains(event.target)) return;
-    const thumb = [vertical, horizontal].find(part => {
-      if (!part.dataset.state) return false;
-      const rect = part.getBoundingClientRect();
-      return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
-    });
-    if (!thumb) return;
-    event.preventDefault();
-    event.stopPropagation();
-    cancelAnimationFrame(frame);
-    clearTimeout(timer);
-    const element = active.element;
-    const down = thumb === vertical;
-    drag = {
-      id: event.pointerId, element, vertical: down,
-      start: down ? event.clientY : event.clientX,
-      offset: down ? element.scrollTop : element.scrollLeft,
-      scale: down ? scaleY : scaleX,
-    };
-    thumb.setPointerCapture(event.pointerId);
-  }, capture);
-  document.addEventListener("lostpointercapture", event => {
-    if (drag?.id !== event.pointerId) return;
-    drag = undefined;
-    hide();
-    hover(document.elementFromPoint(event.clientX, event.clientY));
-  }, capture);
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (event.pointerType === "touch") {
+        pointer = undefined;
+        return;
+      }
+      if (!active || drag || event.button !== 0) return;
+      if (!managed(event.target) || !active.element.contains(event.target)) return;
+      const thumb = [vertical, horizontal].find((part) => {
+        if (!part.dataset.state) return false;
+        const rect = part.getBoundingClientRect();
+        return (
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom
+        );
+      });
+      if (!thumb) return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      const element = active.element;
+      const down = thumb === vertical;
+      drag = {
+        id: event.pointerId,
+        element,
+        vertical: down,
+        start: down ? event.clientY : event.clientX,
+        offset: down ? element.scrollTop : element.scrollLeft,
+        scale: down ? scaleY : scaleX,
+      };
+      thumb.setPointerCapture(event.pointerId);
+    },
+    capture,
+  );
+  document.addEventListener(
+    "lostpointercapture",
+    (event) => {
+      if (drag?.id !== event.pointerId) return;
+      drag = undefined;
+      hide();
+      hover(document.elementFromPoint(event.clientX, event.clientY));
+    },
+    capture,
+  );
   function leave() {
     pointer = undefined;
     cancelAnimationFrame(frame);

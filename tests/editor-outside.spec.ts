@@ -1,7 +1,15 @@
-import { expect, test, type Page } from "@playwright/test";
-import {
-  CHROME_OWN_ICONS, EDITOR_CHROME, EDITOR_HEARS, EDITOR_SAYS,
-  type ChromeCommand, type ChromeEntry, type ChromeHead, type ChromeIcons, type ChromeItem, type ChromeSaid, type ChromeState, type ChromeTool,
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { CHROME_OWN_ICONS, EDITOR_CHROME, EDITOR_HEARS, EDITOR_SAYS } from "../platform/core/src/editor-chrome";
+import type {
+  ChromeCommand,
+  ChromeEntry,
+  ChromeHead,
+  ChromeIcons,
+  ChromeItem,
+  ChromeSaid,
+  ChromeState,
+  ChromeTool,
 } from "../platform/core/src/editor-chrome";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { madeSheet, startEmpty, tool } from "./support/workspace";
@@ -23,29 +31,52 @@ interface Heard {
 
 /** Stands around the page as the client does: says that it draws the frame, and gathers what it is told. */
 async function around(page: Page, version = EDITOR_CHROME) {
-  await page.addInitScript(({ version, says }) => {
-    if (window.top !== window) return;
-    const say = () => { document.documentElement.dataset.editorChrome = String(version); };
-    // Chrome runs this before the document has an element.
-    if (document.documentElement) say();
-    else new MutationObserver((_, seen) => { if (document.documentElement) { say(); seen.disconnect(); } }).observe(document, { childList: true });
-    const heard: Heard = { head: null, tools: { groups: [], colors: [], side: [] }, states: {}, icons: {}, lists: {}, renames: 0, keys: [] };
-    Object.assign(window, { heard });
-    window.addEventListener("message", (event) => {
-      const said = (event.data as Record<string, ChromeSaid> | null)?.[says];
-      if (!said || event.source !== window) return;
-      if (said.kind === "head") heard.head = said.head;
-      if (said.kind === "tools") heard.tools = said;
-      if (said.kind === "states") heard.states = said.states;
-      if (said.kind === "icons") Object.assign(heard.icons, said.icons);
-      if (said.kind === "list") heard.lists[said.ask] = said.entries;
-      if (said.kind === "rename") heard.renames += 1;
-      if (said.kind === "keys") heard.keys.push(said.of);
-    });
-  }, { version, says: EDITOR_SAYS });
+  await page.addInitScript(
+    ({ version, says }) => {
+      if (window.top !== window) return;
+      const say = () => {
+        document.documentElement.dataset.editorChrome = String(version);
+      };
+      // Chrome runs this before the document has an element.
+      if (document.documentElement) say();
+      else
+        new MutationObserver((_, seen) => {
+          if (document.documentElement) {
+            say();
+            seen.disconnect();
+          }
+        }).observe(document, { childList: true });
+      const heard: Heard = {
+        head: null,
+        tools: { groups: [], colors: [], side: [] },
+        states: {},
+        icons: {},
+        lists: {},
+        renames: 0,
+        keys: [],
+      };
+      Object.assign(window, { heard });
+      window.addEventListener("message", (event) => {
+        const said = (event.data as Record<string, ChromeSaid> | null)?.[says];
+        if (!said || event.source !== window) return;
+        if (said.kind === "head") heard.head = said.head;
+        if (said.kind === "tools") heard.tools = said;
+        if (said.kind === "states") heard.states = said.states;
+        if (said.kind === "icons") Object.assign(heard.icons, said.icons);
+        if (said.kind === "list") heard.lists[said.ask] = said.entries;
+        if (said.kind === "rename") heard.renames += 1;
+        if (said.kind === "keys") heard.keys.push(said.of);
+      });
+    },
+    { version, says: EDITOR_SAYS },
+  );
   let asks = 0;
   const heard = () => page.evaluate(() => (window as unknown as { heard: Heard }).heard);
-  const tell = (command: ChromeCommand) => page.evaluate(([key, command]) => window.postMessage({ [key]: command }, location.origin), [EDITOR_HEARS, command] as const);
+  const tell = (command: ChromeCommand) =>
+    page.evaluate(([key, command]) => window.postMessage({ [key]: command }, location.origin), [
+      EDITOR_HEARS,
+      command,
+    ] as const);
   const answer = async (command: (ask: number) => ChromeCommand) => {
     const ask = ++asks;
     await tell(command(ask));
@@ -53,7 +84,8 @@ async function around(page: Page, version = EDITOR_CHROME) {
     return (await heard()).lists[ask];
   };
   return {
-    heard, tell,
+    heard,
+    tell,
     ready: () => expect.poll(async () => (await heard()).head?.save?.state, { timeout: 40_000 }).toBe("saved"),
     state: async (id: string) => (await heard()).states[id] ?? {},
     menu: (id: string) => answer((ask) => ({ do: "list", ask, in: "menu", id })),
@@ -62,7 +94,8 @@ async function around(page: Page, version = EDITOR_CHROME) {
   };
 }
 
-const flat = (entries: ChromeEntry[]): ChromeItem[] => entries.flatMap((entry) => entry ? [entry, ...flat(entry.items ?? [])] : []);
+const flat = (entries: ChromeEntry[]): ChromeItem[] =>
+  entries.flatMap((entry) => (entry ? [entry, ...flat(entry.items ?? [])] : []));
 const named = (entries: ChromeEntry[], id: string) => flat(entries).find((entry) => entry.id === id);
 
 test("a spreadsheet leaves its name, menus and toolbar to the program around it", async ({ page, request }) => {
@@ -76,7 +109,9 @@ test("a spreadsheet leaves its name, menus and toolbar to the program around it"
   await expect.poll(async () => (await client.heard()).head!.off).toEqual({});
   const { head, tools, icons } = await client.heard();
   expect(head!.file).toEqual({ id: book.id, name: "Budget", kind: "sheet", starred: false });
-  expect(head!.menus.map((menu) => menu.label)).toEqual(expect.arrayContaining(["File", "Edit", "View", "Insert", "Format", "Data", "Tools", "Help"]));
+  expect(head!.menus.map((menu) => menu.label)).toEqual(
+    expect.arrayContaining(["File", "Edit", "View", "Insert", "Format", "Data", "Tools", "Help"]),
+  );
   const all = tools.groups.flat();
   const bold = all.find((one) => one.id === "tool.bold")!;
   expect(bold).toMatchObject({ type: "button", label: "Bold" });
@@ -89,7 +124,10 @@ test("a spreadsheet leaves its name, menus and toolbar to the program around it"
   expect(all.find((one) => one.id === "tool.number")).toMatchObject({ text: "123" });
 
   // A cell, a button of the toolbar, and what the button then says of itself.
-  await page.locator(".univer-host canvas:visible").last().click({ position: { x: 90, y: 60 } });
+  await page
+    .locator(".univer-host canvas:visible")
+    .last()
+    .click({ position: { x: 90, y: 60 } });
   await client.tell({ do: "press", id: "tool.bold" });
   await expect.poll(() => client.state("tool.bold")).toMatchObject({ on: true });
   const size = all.find((one) => one.type === "stepper")!;
@@ -140,13 +178,21 @@ test("a document takes a table's size and shows the shapes itself", async ({ pag
   expect(tools.side).toMatchObject([{ type: "menu", text: "Editing", arrow: true }]);
   const modes = (await client.list(tools.side[0].id)).filter((one) => one !== null);
   expect(modes).toHaveLength(3);
-  for (const one of [tools.side[0] as { icon?: string }, ...modes]) expect(icons[one.icon!] ?? (await client.heard()).icons[one.icon!]).toMatch(/^[Mm][\d.]/);
+  for (const one of [tools.side[0] as { icon?: string }, ...modes])
+    expect(icons[one.icon!] ?? (await client.heard()).icons[one.icon!]).toMatch(/^[Mm][\d.]/);
   // The styles of a paragraph are written in themselves.
-  const styles = tools.groups.flat().find((one) => one.type === "select" && one.options.some((option) => option.label === "Heading 1"))!;
-  expect(styles.type === "select" && styles.options.find((option) => option.label === "Heading 1")).toMatchObject({ size: 19 });
+  const styles = tools.groups
+    .flat()
+    .find((one) => one.type === "select" && one.options.some((option) => option.label === "Heading 1"))!;
+  expect(styles.type === "select" && styles.options.find((option) => option.label === "Heading 1")).toMatchObject({
+    size: 19,
+  });
   const insert = await client.menu("insert");
   expect(named(insert, "insert.table")).toMatchObject({ panel: "table" });
-  await page.locator(".univer-host canvas").first().click({ position: { x: 300, y: 200 } });
+  await page
+    .locator(".univer-host canvas")
+    .first()
+    .click({ position: { x: 300, y: 200 } });
   // A color, which the control then shows as that of the selection.
   const color = tools.groups.flat().find((one) => one.type === "color")!;
   await page.keyboard.press("ControlOrMeta+a");
@@ -156,10 +202,16 @@ test("a document takes a table's size and shows the shapes itself", async ({ pag
   // The commands of a table can be used once there is one.
   expect(named(await client.menu("format"), "format.table")!.off).toBeTruthy();
   await client.tell({ do: "table", in: "menu", id: "insert.table", rows: 2, columns: 3 });
-  await expect.poll(async () => named(await client.menu("format"), "format.table")!.off, { timeout: 20_000 }).toBeUndefined();
+  await expect
+    .poll(async () => named(await client.menu("format"), "format.table")!.off, { timeout: 20_000 })
+    .toBeUndefined();
   // The toolbar follows what is selected: in a table it has the fill, the lines and what changes the rows.
   const shown = async () => (await client.heard()).tools.groups.flat().map((one) => one.id);
-  await expect.poll(shown).toEqual(expect.arrayContaining(["tool.fill", "tool.stroke", "tool.line-width", "tool.line-dash", "format.table.design"]));
+  await expect
+    .poll(shown)
+    .toEqual(
+      expect.arrayContaining(["tool.fill", "tool.stroke", "tool.line-width", "tool.line-dash", "format.table.design"]),
+    );
   await client.tell({ do: "choose", id: "tool.fill", value: "#00ff00" });
   await expect.poll(async () => String((await client.state("tool.fill")).value).toLowerCase()).toBe("#00ff00");
   await client.tell({ do: "pick", id: "tool.line-width", item: "tool.line-width.3" });
@@ -184,9 +236,15 @@ test("a document takes a table's size and shows the shapes itself", async ({ pag
   await expect(panel.getByRole("menuitem").or(panel.getByRole("menuitemcheckbox")).nth(1)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
-  const found = (await client.find("table")).filter((entry): entry is ChromeItem => Boolean(entry?.id.startsWith("format.table.design#")));
+  const found = (await client.find("table")).filter((entry): entry is ChromeItem =>
+    Boolean(entry?.id.startsWith("format.table.design#")),
+  );
   expect(found.length).toBeGreaterThan(0);
-  expect(found[0]).toMatchObject({ label: "Table background color", panel: "page", path: expect.stringContaining(design.label) });
+  expect(found[0]).toMatchObject({
+    label: "Table background color",
+    panel: "page",
+    path: expect.stringContaining(design.label),
+  });
   await client.tell({ do: "panel", in: "menu", id: found[0].id, x: 200 });
   // The colors alone, and not the list of tools they stand in.
   await expect(panel.getByRole("button", { name: "#FFFFFF" })).toBeVisible();
@@ -216,12 +274,18 @@ test("only the page's own window is heard, and only a frame of this version is l
   await page.goto(`/#/file/${book.id}`);
   await client.ready();
   // A frame in the page asks for a star, as a site or an embedded view could.
-  await page.evaluate((key) => new Promise<void>((done) => {
-    const frame = document.createElement("iframe");
-    frame.srcdoc = `<script>parent.postMessage({ ${JSON.stringify(key)}: { do: "star" } }, "*"); parent.postMessage("asked", "*");</script>`;
-    window.addEventListener("message", (event) => { if (event.data === "asked") done(); });
-    document.body.append(frame);
-  }), EDITOR_HEARS);
+  await page.evaluate(
+    (key) =>
+      new Promise<void>((done) => {
+        const frame = document.createElement("iframe");
+        frame.srcdoc = `<script>parent.postMessage({ ${JSON.stringify(key)}: { do: "star" } }, "*"); parent.postMessage("asked", "*");</script>`;
+        window.addEventListener("message", (event) => {
+          if (event.data === "asked") done();
+        });
+        document.body.append(frame);
+      }),
+    EDITOR_HEARS,
+  );
   await client.tell({ do: "rename", name: "After" });
   await expect.poll(async () => (await client.heard()).head!.file.name).toBe("After");
   expect((await client.heard()).head!.file.starred).toBe(false);
@@ -239,8 +303,13 @@ test("a slide stands in its place where a canvas' room has no size at first", as
   test.slow();
   const deck = await tool(request, "office_document_create", { kind: "slide", name: "Opening" });
   await page.addInitScript(() => {
-    const measured = new WeakSet<Element>(), box = Element.prototype.getBoundingClientRect, ask = window.getComputedStyle;
-    Element.prototype.getBoundingClientRect = function () { measured.add(this); return box.call(this); };
+    const measured = new WeakSet<Element>(),
+      box = Element.prototype.getBoundingClientRect,
+      ask = window.getComputedStyle;
+    Element.prototype.getBoundingClientRect = function () {
+      measured.add(this);
+      return box.call(this);
+    };
     window.getComputedStyle = (element, part) => {
       const style = ask.call(window, element, part);
       if (measured.has(element) || !(element.lastElementChild instanceof HTMLCanvasElement)) return style;
@@ -257,8 +326,13 @@ test("a slide stands in its place where a canvas' room has no size at first", as
   await page.goto(`/#/file/${deck.id}`);
   await client.ready();
   // The ground around the slide reaches into the canvas' last corner, and does not when the slide stands half a page away.
-  const corner = () => page.locator("[data-slide-canvas-host] > canvas").evaluate((canvas: HTMLCanvasElement) =>
-    canvas.getContext("2d")!.getImageData(canvas.width - 40, canvas.height - 40, 1, 1).data[3]);
+  const corner = () =>
+    page
+      .locator("[data-slide-canvas-host] > canvas")
+      .evaluate(
+        (canvas: HTMLCanvasElement) =>
+          canvas.getContext("2d")!.getImageData(canvas.width - 40, canvas.height - 40, 1, 1).data[3],
+      );
   await expect.poll(corner).toBe(255);
 });
 
@@ -268,13 +342,17 @@ test("the projects of a file are left to the program around it", async ({ page, 
   const project = await tool(request, "projects_project_create", { title: "Harbor opening" });
   try {
     await tool(request, "projects_project_bind", {
-      projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id: book.id }, bindingRole: "primary_artifact",
+      projectId: project.id,
+      resource: { workspace: project.workspaceId, type: "drive.file", id: book.id },
+      bindingRole: "primary_artifact",
     });
     const own = page.getByRole("button", { name: "Projects", exact: true });
     // The page's own frame has them.
     const plain = await page.context().newPage();
     await plain.goto(`/#/file/${book.id}`);
-    await expect(plain.locator(".editor-header-actions").getByRole("button", { name: "Projects", exact: true })).toBeVisible({ timeout: 40_000 });
+    await expect(
+      plain.locator(".editor-header-actions").getByRole("button", { name: "Projects", exact: true }),
+    ).toBeVisible({ timeout: 40_000 });
     await plain.close();
 
     const client = await around(page);
@@ -297,7 +375,9 @@ test("the page prepares the editors before a file is opened", async ({ page }) =
   expect(loaded.some((path) => /\/doc-/.test(path))).toBe(true);
 });
 
-test("a page inside the desktop client leaves ringing, urgent notices and listening to the client", async ({ page }) => {
+test("a page inside the desktop client leaves ringing, urgent notices and listening to the client", async ({
+  page,
+}) => {
   const asked: string[] = [];
   page.on("request", (request) => {
     const id = request.url().match(/capabilities\/([a-z.]+)$/i)?.[1];
@@ -307,14 +387,24 @@ test("a page inside the desktop client leaves ringing, urgent notices and listen
   await expect.poll(() => asked.includes("rtc.call.ringing")).toBe(true);
 
   await page.addInitScript(() => {
-    const say = () => { document.documentElement.dataset.client = "desktop"; };
+    const say = () => {
+      document.documentElement.dataset.client = "desktop";
+    };
     if (document.documentElement) say();
-    else new MutationObserver((_, seen) => { if (document.documentElement) { say(); seen.disconnect(); } }).observe(document, { childList: true });
+    else
+      new MutationObserver((_, seen) => {
+        if (document.documentElement) {
+          say();
+          seen.disconnect();
+        }
+      }).observe(document, { childList: true });
   });
   asked.length = 0;
   await page.reload();
   await expect(page.locator("main")).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(asked.length).toBeGreaterThan(0);
-  expect(asked.filter((id) => /^(rtc\.call\.ringing|notifications\.attention\.nextCard|models\.voice\.get)$/i.test(id))).toEqual([]);
+  expect(
+    asked.filter((id) => /^(rtc\.call\.ringing|notifications\.attention\.nextCard|models\.voice\.get)$/i.test(id)),
+  ).toEqual([]);
 });

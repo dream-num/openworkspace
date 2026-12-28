@@ -14,12 +14,17 @@ export default {
   "copilot.starter.empty": "در رکوردهای بررسی‌شده موردی یافت نشد.",
   "copilot.starter.noSettings": "تنظیمات سازمان در این صفحه تأیید نشد. برای دیدن جزئیات یک تنظیم را انتخاب کنید.",
   "copilot.starter.unavailable": "بررسی {sources} ممکن نبود.",
-  "copilot.adminReview.ownership": "دامنه‌ها · مالکیت را با DNS تأیید کنید. این کار شریکی به فهرست مورد اعتماد اضافه نمی‌کند.",
-  "copilot.adminReview.shortcut": "پنهان کردن میانبر فقط نمای شما را تغییر می‌دهد. غیرفعال کردن سرویس روی همه اثر دارد. کدام صفحه اصلی یا نوار کناری را می‌گویید؟ چیزی تغییر نکرده است.",
-  "copilot.adminReview.urgency": "مخاطبان تعیین می‌کنند چه کسی اعلان را می‌گیرد. فوریت ممکن است گوشی را بیدار کند، ولی دریافت را تأیید نمی‌کند. چیزی ارسال نشد.",
-  "copilot.adminReview.indexHelp": "فایل اصلی را با حساب خود باز کنید. اگر دسترسی ندارید، از مالک بپرسید. در غیر این صورت نمایه‌سازی و به‌روز بودن منبع را بررسی کنید. بازسازی شروع نشد.",
+  "copilot.adminReview.ownership":
+    "دامنه‌ها · مالکیت را با DNS تأیید کنید. این کار شریکی به فهرست مورد اعتماد اضافه نمی‌کند.",
+  "copilot.adminReview.shortcut":
+    "پنهان کردن میانبر فقط نمای شما را تغییر می‌دهد. غیرفعال کردن سرویس روی همه اثر دارد. کدام صفحه اصلی یا نوار کناری را می‌گویید؟ چیزی تغییر نکرده است.",
+  "copilot.adminReview.urgency":
+    "مخاطبان تعیین می‌کنند چه کسی اعلان را می‌گیرد. فوریت ممکن است گوشی را بیدار کند، ولی دریافت را تأیید نمی‌کند. چیزی ارسال نشد.",
+  "copilot.adminReview.indexHelp":
+    "فایل اصلی را با حساب خود باز کنید. اگر دسترسی ندارید، از مالک بپرسید. در غیر این صورت نمایه‌سازی و به‌روز بودن منبع را بررسی کنید. بازسازی شروع نشد.",
   "copilot.adminReview.myNotifications": "تنظیمات اعلان‌های من",
-  "copilot.adminReview.signIn": "خودتان از طریق برنامه یا وب‌سایت رسمی وارد ایمیل شوید. گذرواژه یا کد تأیید را در گفتگو نفرستید.",
+  "copilot.adminReview.signIn":
+    "خودتان از طریق برنامه یا وب‌سایت رسمی وارد ایمیل شوید. گذرواژه یا کد تأیید را در گفتگو نفرستید.",
   "copilot.adminReview.ask": "درخواست از مدیر",
   "copilot.adminReview.preview": "فقط این خلاصه برای یک مدیر سازمان ارسال می‌شود و شامل گفت‌وگو یا فایل نیست. {summary}",
   "copilot.adminReview.unverified": "نتیجه تأیید نشد. بخش مدیریت را بررسی کنید.",
@@ -36,7 +41,8 @@ export default {
   "copilot.adminReview.notice": "گیرندگان، کانال‌ها و فوریت را بررسی کنید. ارسال برگشت‌ناپذیر است. چیزی ارسال نشد.",
   "copilot.adminReview.service": "کل سازمان تحت تأثیر است. وابستگی‌ها و کارها را ببینید. تغییری نکرد.",
   "copilot.adminReview.suite": "وابستگی‌ها و نیازهای مدل را بررسی کنید. تغییری نکرد.",
-  "copilot.adminReview.domains": "پیش از محدودسازی اشتراک، دعوت و پیام دامنه را بیازمایید. تعداد نامعلوم است. تغییری نکرد.",
+  "copilot.adminReview.domains":
+    "پیش از محدودسازی اشتراک، دعوت و پیام دامنه را بیازمایید. تعداد نامعلوم است. تغییری نکرد.",
   "copilot.adminReview.transport": "اجبار HTTPS ممکن است ورود را ببندد. اتصال را بررسی کنید. تغییری نکرد.",
   "copilot.adminReview.account": "قوانین ورود و همگام‌سازی را جداگانه بررسی کنید. تغییری نکرد.",
   "copilot.adminReview.attention": "برنامه و نوع را انتخاب کنید. P0 هشدار فوری می‌فرستد. تغییری نکرد.",
@@ -46,32 +52,47 @@ export default {
   "copilot.source.scheduled": "تا تأیید نتیجه صبر کنید. «{plan}» فقط برنامه زمانی را نشان می‌دهد.\n{rule}",
   "copilot.source.taskDone": "کار «{title}» تکمیل‌شده علامت خورده است. شرط مربوط به این کار برآورده شده است.",
   "copilot.source.approved": "«{title}» تأیید شده است. شرط تأیید برآورده شده است.",
-  "copilot.source.separate": "سوابق به موارد متفاوتی مربوط‌اند. پیش از اعمال شرطی بر مورد دیگر، هر کدام را جداگانه بررسی کنید.",
+  "copilot.source.separate":
+    "سوابق به موارد متفاوتی مربوط‌اند. پیش از اعمال شرطی بر مورد دیگر، هر کدام را جداگانه بررسی کنید.",
   "copilot.source.scope": "پیش از ادامه، الزامات و سابقه فعلی را در همان پروژه بررسی کنید.",
-  "copilot.source.alternative": "نتوانستم احراز کنم که یکی از شرط‌های جایگزین برآورده شده است. مشخص کنید کدام شرط برآورده شده است.",
-  "copilot.source.requestedPeriod": "دوره‌ها متفاوت‌اند. پیش از رتبه‌بندی ارقام واقعی و قابل مقایسه دوره {period} را تهیه کنید. مجموع یا میانگین دوره‌های دیگر جایگزین آن نمی‌شود.",
-  "copilot.source.taskOpen": "کار «{title}» هنوز باز است. پیش از ادامه نتیجه کار را بررسی و آن را تکمیل‌شده علامت‌گذاری کنید.",
+  "copilot.source.alternative":
+    "نتوانستم احراز کنم که یکی از شرط‌های جایگزین برآورده شده است. مشخص کنید کدام شرط برآورده شده است.",
+  "copilot.source.requestedPeriod":
+    "دوره‌ها متفاوت‌اند. پیش از رتبه‌بندی ارقام واقعی و قابل مقایسه دوره {period} را تهیه کنید. مجموع یا میانگین دوره‌های دیگر جایگزین آن نمی‌شود.",
+  "copilot.source.taskOpen":
+    "کار «{title}» هنوز باز است. پیش از ادامه نتیجه کار را بررسی و آن را تکمیل‌شده علامت‌گذاری کنید.",
   "copilot.source.approvalOpen": "برای «{title}» تأییدی ثبت نشده است. پیش از ادامه درخواست و نتیجه آن را بررسی کنید.",
   "copilot.source.ambiguous": "چند سابقه با این نام وجود دارد. پیش از ادامه مشخص کنید کدام مورد ملاک است.",
   "copilot.source.verify": "شواهد موجود «{condition}» را تأیید نمی‌کنند. ابتدا این پیش‌شرط را بررسی کنید.",
   "copilot.source.revision": "بازبینی شماره {revision}",
-  "copilot.source.period": "منابع انتخاب‌شده رقم مربوط به «{subject}» را برای دورهٔ {period} تأیید نمی‌کنند. رقم واقعی را به دست آورید. مجموع یا میانگین دوره‌ای دیگر جای آن را نمی‌گیرد.",
-  "copilot.source.periods": "این ارقام مربوط به دوره‌های متفاوتی هستند. برای مقایسه به داده‌های یک دورهٔ مشترک نیاز دارید.",
+  "copilot.source.period":
+    "منابع انتخاب‌شده رقم مربوط به «{subject}» را برای دورهٔ {period} تأیید نمی‌کنند. رقم واقعی را به دست آورید. مجموع یا میانگین دوره‌ای دیگر جای آن را نمی‌گیرد.",
+  "copilot.source.periods":
+    "این ارقام مربوط به دوره‌های متفاوتی هستند. برای مقایسه به داده‌های یک دورهٔ مشترک نیاز دارید.",
   "copilot.source.gap": "شواهد برای تصمیم‌گیری کافی نیست.",
   "copilot.source.units": "واحدها متفاوت‌اند. مبنای مشترکی برای تبدیل آن‌ها تأیید نشد.",
-  "copilot.source.watch": "در منبع «{alias}» به وضعیت «{state}» اشاره شده که سازمانتان آن را برای بازبینی علامت‌گذاری کرده است. پیش از ادامه، وضعیت فعلی را بررسی کنید.",
-  "copilot.source.pending": "سوابق هنوز نشان نمی‌دهند که همهٔ الزامات برآورده شده‌اند. پیش از ادامه، شرایط باقی‌مانده را بررسی کنید.",
+  "copilot.source.watch":
+    "در منبع «{alias}» به وضعیت «{state}» اشاره شده که سازمانتان آن را برای بازبینی علامت‌گذاری کرده است. پیش از ادامه، وضعیت فعلی را بررسی کنید.",
+  "copilot.source.pending":
+    "سوابق هنوز نشان نمی‌دهند که همهٔ الزامات برآورده شده‌اند. پیش از ادامه، شرایط باقی‌مانده را بررسی کنید.",
   "copilot.source.year": "سال در تاریخ مشخص نشده است. پیش از مقایسهٔ تاریخ‌ها، سال را بررسی کنید.",
-  "copilot.source.outside": "تاریخ {estimate} به اندازهٔ {days} روز پس از پایان بازه در تاریخ {end} است. پیش از نتیجه‌گیری، توافق فعلی را بررسی کنید.",
-  "copilot.source.window": "تاریخ پیش‌بینی‌شدهٔ {estimate} به اندازهٔ {days} روز پس از پایان بازهٔ تعیین‌شده در تاریخ {end} است. نتیجه هنوز قطعی نیست. پیش از اتکا به هر تغییری، تأیید آن را بگیرید.",
+  "copilot.source.outside":
+    "تاریخ {estimate} به اندازهٔ {days} روز پس از پایان بازه در تاریخ {end} است. پیش از نتیجه‌گیری، توافق فعلی را بررسی کنید.",
+  "copilot.source.window":
+    "تاریخ پیش‌بینی‌شدهٔ {estimate} به اندازهٔ {days} روز پس از پایان بازهٔ تعیین‌شده در تاریخ {end} است. نتیجه هنوز قطعی نیست. پیش از اتکا به هر تغییری، تأیید آن را بگیرید.",
   "copilot.source.forecast": "نتیجه هنوز قطعی نیست. برآورد باید تأیید شود.",
   "copilot.source.delta": " اختلاف پیش‌بینی‌شده {delta} است.",
   "copilot.source.unverified": "نتوانستم پاسخ را با استناد به منابع انتخاب‌شده تأیید کنم. گزیده‌های زیر را ببینید.",
-  "copilot.output.editNotSaved": "نتوانستم بررسی کنم که آیا ویرایش ذخیره شده است. بخش انتخاب‌شده را بررسی کنید و دوباره امتحان کنید.",
-  "copilot.output.reviewDraft": "ویرایش در پیش‌نویس ذخیره شد. متن اصلی تغییری نکرده است. پیش از تصمیم‌گیری، نسخه‌ها را در «تغییرات در انتظار» مقایسه کنید.",
-  "copilot.output.memoryNotSaved": "این در حافظهٔ من ذخیره نشده است و بعداً بر اساس آن عمل نمی‌کنم. می‌توانید آن را در «تنظیمات»، بخش «حافظه» اضافه کنید.",
-  "copilot.output.memoryOff": "حافظهٔ من خاموش است؛ این ذخیره نشده است و بعداً بر اساس آن عمل نمی‌کنم. اگر سازمانتان اجازه دهد، می‌توانید حافظه را در «تنظیمات»، بخش «حافظه» روشن کنید.",
-  "copilot.attachment.noText": "متن خوانایی در فایل پیدا نشد. تنظیمات OCR اسکن‌ها را بررسی کنید یا نسخه‌ای با متن قابل انتخاب ارائه دهید.",
+  "copilot.output.editNotSaved":
+    "نتوانستم بررسی کنم که آیا ویرایش ذخیره شده است. بخش انتخاب‌شده را بررسی کنید و دوباره امتحان کنید.",
+  "copilot.output.reviewDraft":
+    "ویرایش در پیش‌نویس ذخیره شد. متن اصلی تغییری نکرده است. پیش از تصمیم‌گیری، نسخه‌ها را در «تغییرات در انتظار» مقایسه کنید.",
+  "copilot.output.memoryNotSaved":
+    "این در حافظهٔ من ذخیره نشده است و بعداً بر اساس آن عمل نمی‌کنم. می‌توانید آن را در «تنظیمات»، بخش «حافظه» اضافه کنید.",
+  "copilot.output.memoryOff":
+    "حافظهٔ من خاموش است؛ این ذخیره نشده است و بعداً بر اساس آن عمل نمی‌کنم. اگر سازمانتان اجازه دهد، می‌توانید حافظه را در «تنظیمات»، بخش «حافظه» روشن کنید.",
+  "copilot.attachment.noText":
+    "متن خوانایی در فایل پیدا نشد. تنظیمات OCR اسکن‌ها را بررسی کنید یا نسخه‌ای با متن قابل انتخاب ارائه دهید.",
   "copilot.briefing.calendar": "تقویم",
   "copilot.briefing.clear": "خلاصهٔ روز {day}: در برنامه و صندوق ورودی فضای کاری‌تان موردی در انتظار رسیدگی نیست.",
   "copilot.briefing.contacts": "مخاطبان",
@@ -93,13 +114,16 @@ export default {
   "copilot.briefing.task": "کار باز",
   "copilot.briefing.today": "برای امروز برنامه‌ریزی شده است",
   "copilot.briefing.todos": "کارها",
-  "copilot.call.budget": "بودجهٔ عامل این جلسه تمام شد. مدل دیگر در این تماس پاسخ نمی‌دهد. زیرنویس و کنترل‌های میزبان همچنان در دسترس‌اند.",
+  "copilot.call.budget":
+    "بودجهٔ عامل این جلسه تمام شد. مدل دیگر در این تماس پاسخ نمی‌دهد. زیرنویس و کنترل‌های میزبان همچنان در دسترس‌اند.",
   "copilot.call.decisions": "تصمیم‌های قبلی: {items}",
-  "copilot.call.limit": "سقف ساعتی پر شد. عامل تا پایان این ساعت خودجوش صحبت نمی‌کند. اگر پاسخی می‌خواهید، عامل را با نامش صدا کنید.",
+  "copilot.call.limit":
+    "سقف ساعتی پر شد. عامل تا پایان این ساعت خودجوش صحبت نمی‌کند. اگر پاسخی می‌خواهید، عامل را با نامش صدا کنید.",
   "copilot.call.notes": "یادداشت‌های مجموعه جلسات: {items}",
   "copilot.call.openItems": "کارهای باز: {items}",
   "copilot.call.parked": "موضوعات به‌تعویق‌افتاده: {items}",
-  "copilot.call.privateUnknown": "در منابعی که هم شما و هم میزبان به آن‌ها دسترسی دارید پاسخی نیافتم. دربارهٔ فایل‌ها و ایمیل‌های شخصی از عامل فضای کاری خودتان بپرسید.",
+  "copilot.call.privateUnknown":
+    "در منابعی که هم شما و هم میزبان به آن‌ها دسترسی دارید پاسخی نیافتم. دربارهٔ فایل‌ها و ایمیل‌های شخصی از عامل فضای کاری خودتان بپرسید.",
   "copilot.call.unknown": "نمی‌دانم. پاسخی در منابع جلسه پیدا نکردم. این پرسش را به‌عنوان پرسش باز در صورت‌جلسه ثبت کنم؟",
   "copilot.call.withheld": "اینجا نمی‌توانم به این پرسش پاسخ دهم.",
   "copilot.context.unavailable": "منبع سنجاق‌شده دیگر در دسترس نیست.",
@@ -107,17 +131,23 @@ export default {
   "copilot.firstHour.partner": "اولین گام را با هم انتخاب کنیم",
   "copilot.firstHour.partnerReason": "همکاری که دعوت کردید پیوست. کاری بسازید که هر دو بتوانید پیگیری کنید.",
   "copilot.firstHour.star": "ستاره‌دار کردن «{name}»",
-  "copilot.firstHour.starReason": "این فایل را تازه بارگذاری کردید. با ستاره‌دار کردن، آن را در فهرست «ستاره‌دار» خواهید یافت.",
+  "copilot.firstHour.starReason":
+    "این فایل را تازه بارگذاری کردید. با ستاره‌دار کردن، آن را در فهرست «ستاره‌دار» خواهید یافت.",
   "copilot.firstHour.starUpload": "ستاره‌دار کردن فایل بارگذاری‌شده",
-  "copilot.firstHour.text": "کمک پیش‌دستانه را در این فضای کاری روشن کردید. «درخواست‌ها» را برای بررسی، تأیید یا رد پیشنهادها باز کنید. در «مجوزها و تأییدها» فعالیت را بررسی کنید و کارهای قابل بازگشت را واگرد کنید.",
+  "copilot.firstHour.text":
+    "کمک پیش‌دستانه را در این فضای کاری روشن کردید. «درخواست‌ها» را برای بررسی، تأیید یا رد پیشنهادها باز کنید. در «مجوزها و تأییدها» فعالیت را بررسی کنید و کارهای قابل بازگشت را واگرد کنید.",
   "copilot.firstHour.title": "ذخیرهٔ «اولین روز من با عامل فضای کاری» در «فایل‌های من»",
-  "copilot.firstHour.why": "کمک پیش‌دستانه را روشن کردید. در یادداشتی خصوصی بنویسید کجا می‌توانید کار عامل را بررسی کنید.",
-  "copilot.flow.auditUnavailable": "این گردش کار بدون نظارت نمی‌تواند گزارش ممیزی مدیریت را بخواند یا برنامه مدیریتی درخواست کند. هیچ سابقه ممیزی خوانده نشد.",
+  "copilot.firstHour.why":
+    "کمک پیش‌دستانه را روشن کردید. در یادداشتی خصوصی بنویسید کجا می‌توانید کار عامل را بررسی کنید.",
+  "copilot.flow.auditUnavailable":
+    "این گردش کار بدون نظارت نمی‌تواند گزارش ممیزی مدیریت را بخواند یا برنامه مدیریتی درخواست کند. هیچ سابقه ممیزی خوانده نشد.",
   "copilot.flow.failed": "گردش کار شروع نشد. ورودی‌ها را بررسی کنید و مطمئن شوید گردش کار فعال است.",
   "copilot.flow.inputs": "گردش کار شروع نشد. فیلدهای الزامی را وارد یا تأیید کنید ({fields}).",
-  "copilot.flow.inspectReason": "ممکن است کاری باز به توجه شما نیاز داشته باشد. بررسی را دستی اجرا کنید تا کارهای مرتبطی را که هنوز به آن‌ها دسترسی دارید ببینید. تغییری انجام نمی‌شود.",
+  "copilot.flow.inspectReason":
+    "ممکن است کاری باز به توجه شما نیاز داشته باشد. بررسی را دستی اجرا کنید تا کارهای مرتبطی را که هنوز به آن‌ها دسترسی دارید ببینید. تغییری انجام نمی‌شود.",
   "copilot.flow.inspectTitle": "بررسی کارهای مرتبط برای یافتن مانع احتمالی",
-  "copilot.flow.partial": "برخی درخواست‌های گردش کار در صف قرار گرفتند. پیش از تلاش دوباره، فعالیت را در «گردش‌کارها» بررسی کنید.",
+  "copilot.flow.partial":
+    "برخی درخواست‌های گردش کار در صف قرار گرفتند. پیش از تلاش دوباره، فعالیت را در «گردش‌کارها» بررسی کنید.",
   "copilot.flow.proposed": "برای آغاز گردش کار تأیید شما لازم است.",
   "copilot.flow.queued": "گردش کار در صف قرار گرفت. پیشرفت را در بخش فعالیت در «گردش‌کارها» ببینید.",
   "copilot.flow.version": "گردش کار شروع نشد. نسخه دستی فعال را در «گردش‌کارها» انتخاب و دوباره امتحان کنید.",
@@ -143,14 +173,16 @@ export default {
   "copilot.invalidSkill.nameLength": "نام مهارت حداکثر می‌تواند {limit, number} نویسه داشته باشد.",
   "copilot.lookup.cells": "تأیید سلول‌های درخواستی ممکن نبود. کاربرگ و محدوده را بررسی کنید.",
   "copilot.lookup.chat": "گپ",
-  "copilot.lookup.clockComparison": "به وقت محلی در {date}، زمان منبع {point} با زمان شروع تقویم {start} {same, select, true {یکسان است} other {تفاوت دارد}}. این زمان {inside, select, true {درون} other {بیرون}} بازه {start} تا {end} ({zone}) است.",
+  "copilot.lookup.clockComparison":
+    "به وقت محلی در {date}، زمان منبع {point} با زمان شروع تقویم {start} {same, select, true {یکسان است} other {تفاوت دارد}}. این زمان {inside, select, true {درون} other {بیرون}} بازه {start} تا {end} ({zone}) است.",
   "copilot.lookup.confirmExternal": "پیش از ارسال داده‌ها به بیرون فضای کاری، این اقدام را تأیید کنید.",
   "copilot.lookup.drive": "درایو",
   "copilot.lookup.editRequired": "با دسترسی فعلی نمی‌توانید این فایل را ویرایش کنید. از مالک دسترسی ویرایشگر بخواهید.",
   "copilot.lookup.empty": "رکورد منطبقی وجود ندارد.",
   "copilot.lookup.emptyCell": "سلول درخواستی خالی است.",
   "copilot.lookup.incomplete": "دستیار نتوانست کار را با محتوای انتخاب‌شده به پایان برساند.",
-  "copilot.chat.turnLimit": "به سقف فراخوانی مدل برای این پاسخ رسیدم ({limit, number}). پیش از اینکه از من بخواهید ادامه دهم، مراحل بالا را بررسی کنید.",
+  "copilot.chat.turnLimit":
+    "به سقف فراخوانی مدل برای این پاسخ رسیدم ({limit, number}). پیش از اینکه از من بخواهید ادامه دهم، مراحل بالا را بررسی کنید.",
   "copilot.chat.repeated": "برای جلوگیری از تکرار همان عملیات متوقف شدم. پیش از ادامه، مراحل انجام‌شده را بررسی کنید.",
   "copilot.lookup.knowledge": "دانش",
   "copilot.lookup.mail": "ایمیل",
@@ -200,9 +232,11 @@ export default {
   "copilot.notify.failure.budget": "بودجهٔ امروز {agent} تمام شد و فردا فعالیت مستقل را از سر می‌گیرد.",
   "copilot.notify.failure.modelUnavailable": "{agent} نمی‌تواند به مدل هوش مصنوعی سازمان متصل شود و دوباره تلاش می‌کند.",
   "copilot.notify.failure.moduleOff": "{agent} نمی‌تواند از برنامهٔ غیرفعال استفاده کند",
-  "copilot.notify.failure.monthlyBudget": "کاری به‌دلیل بودجهٔ ماهانهٔ هوش مصنوعی متوقف شد. {agent} طبق برنامه دوباره تلاش می‌کند.",
+  "copilot.notify.failure.monthlyBudget":
+    "کاری به‌دلیل بودجهٔ ماهانهٔ هوش مصنوعی متوقف شد. {agent} طبق برنامه دوباره تلاش می‌کند.",
   "copilot.notify.failure.noAccess": "{agent} دیگر نمی‌تواند {subject} را بخواند. درخواست دسترسی کنید.",
-  "copilot.notify.failure.notConfigured": "سازمان مدل هوش مصنوعی به {agent} اختصاص نداده است، بنابراین نمی‌تواند مستقل کار کند.",
+  "copilot.notify.failure.notConfigured":
+    "سازمان مدل هوش مصنوعی به {agent} اختصاص نداده است، بنابراین نمی‌تواند مستقل کار کند.",
   "copilot.notify.failure.other": "{agent} نتوانست کارش را به پایان برساند",
   "copilot.notify.failure.unreadable": "{agent} نتوانست {subject} را بخواند",
   "copilot.notify.feedback.reason.inaccurate": "اطلاعات نادرست",
@@ -214,7 +248,8 @@ export default {
   "copilot.notify.feedback.reason.unsafe_or_inappropriate": "ناامن یا نامناسب",
   "copilot.notify.feedback.resolved.body": "{summary}",
   "copilot.notify.feedback.resolved.title": "به‌روزرسانی کیفیت هوش مصنوعی",
-  "copilot.notify.feedback.spike.body": "نرخ بازخورد منفی برای {target} طی ۷ روز گذشته دو برابر شد ({rate} در برابر نرخ پایهٔ {baseline}). دلایل اصلی: {reasons}. نمونه‌های ثبت‌شده: {examples}.",
+  "copilot.notify.feedback.spike.body":
+    "نرخ بازخورد منفی برای {target} طی ۷ روز گذشته دو برابر شد ({rate} در برابر نرخ پایهٔ {baseline}). دلایل اصلی: {reasons}. نمونه‌های ثبت‌شده: {examples}.",
   "copilot.notify.feedback.spike.title": "افزایش ناگهانی بازخورد منفی هوش مصنوعی برای {target}",
   "copilot.notify.meetingRecapLink": "صورت‌جلسهٔ نشستی که از دست دادید آماده است",
   "copilot.notify.pendingChange.body": "{facts}",
@@ -226,7 +261,8 @@ export default {
   "copilot.notify.pendingChange.paragraphsChanged": "بندهای تغییریافته: {count, number}",
   "copilot.notify.pendingChange.paragraphsRemoved": "بندهای حذف‌شده: {count, number}",
   "copilot.notify.pendingChange.review": "پیش از ادغام، پیش‌نویس را با نسخهٔ اصلی مقایسه کنید.",
-  "copilot.notify.pendingChange.request.recipients": "گیرندگان: {names}{more, plural, =0 {} other { (+{more, number})}}",
+  "copilot.notify.pendingChange.request.recipients":
+    "گیرندگان: {names}{more, plural, =0 {} other { (+{more, number})}}",
   "copilot.notify.pendingChange.request.external": "فراتر از سازمان",
   "copilot.notify.pendingChange.request.externalNames": "فراتر از سازمان ({names})",
   "copilot.notify.pendingChange.request.amounts": "مبلغ‌ها: {amounts}",
@@ -245,16 +281,22 @@ export default {
   "copilot.notify.pendingChange.title": "{summary}",
   "copilot.notify.sampledReview.body": "این تأیید که فقط از طریق کارت انجام شده برای بررسی انسانی انتخاب شد.",
   "copilot.notify.sampledReview.title": "بازبینی نمونه‌ای: {summary}",
-  "copilot.output.circular": "جمع ردیف {row} و ستون {column} خود آن سلول را نیز در بر می‌گیرد. فایلی ذخیره نشد. ردیف‌ها را با احتساب سرستون‌ها از ۱ بشمارید، محدوده‌ها را اصلاح و دوباره امتحان کنید.",
+  "copilot.output.circular":
+    "جمع ردیف {row} و ستون {column} خود آن سلول را نیز در بر می‌گیرد. فایلی ذخیره نشد. ردیف‌ها را با احتساب سرستون‌ها از ۱ بشمارید، محدوده‌ها را اصلاح و دوباره امتحان کنید.",
   "copilot.output.creating": "در حال ایجاد است. منتظر نتیجه بمانید. فقط برای خروجی جداگانه از نام دیگری استفاده کنید.",
-  "copilot.output.exists": "قبلاً در فایل {id} ذخیره شد. همان فایل را بخوانید و اصلاح کنید. فقط برای خروجی جداگانه از نام دیگری استفاده کنید.",
-  "copilot.output.newSite": "یک سایت جدید درخواست شده است. از sites_project_create استفاده کنید و فقط سایتی با شناسه بازگشتی این اجرا را ویرایش کنید.",
-  "copilot.output.reviewRequired": "این فایل نیاز به بازبینی دارد اما سازمان درخت‌های کاری را غیرفعال کرده است. تغییری ذخیره نشد. ویرایش را متوقف کنید. از ابزار دیگری استفاده نکنید، تنظیمات را تغییر ندهید و کپی نسازید. ویرایش مسدودشده را جدا از تغییرات موفق گزارش کنید.",
+  "copilot.output.exists":
+    "قبلاً در فایل {id} ذخیره شد. همان فایل را بخوانید و اصلاح کنید. فقط برای خروجی جداگانه از نام دیگری استفاده کنید.",
+  "copilot.output.newSite":
+    "یک سایت جدید درخواست شده است. از sites_project_create استفاده کنید و فقط سایتی با شناسه بازگشتی این اجرا را ویرایش کنید.",
+  "copilot.output.reviewRequired":
+    "این فایل نیاز به بازبینی دارد اما سازمان درخت‌های کاری را غیرفعال کرده است. تغییری ذخیره نشد. ویرایش را متوقف کنید. از ابزار دیگری استفاده نکنید، تنظیمات را تغییر ندهید و کپی نسازید. ویرایش مسدودشده را جدا از تغییرات موفق گزارش کنید.",
   "copilot.output.incompleteCall": "آخرین درخواست ابزار ناقص بود و اجرا نشد. پیش از ادامه مراحل قبلی را بررسی کنید.",
   "copilot.output.unverified": "پیش‌نویس ذخیره شد. پیش از بررسی همه تغییرات درخواستی به حد مجاز رسیدم.",
-  "copilot.policy.asks": "{effect, select, external {این کار از فضای کاری فراتر می‌رود. } destructive {این کار برگشت‌پذیر نیست. } other {}}عامل اول می‌پرسد. {basis}",
+  "copilot.policy.asks":
+    "{effect, select, external {این کار از فضای کاری فراتر می‌رود. } destructive {این کار برگشت‌پذیر نیست. } other {}}عامل اول می‌پرسد. {basis}",
   "copilot.policy.basis": "«{rule}» روی «{value}» است. منبع تنظیم: {level}{locked, select, yes { (قفل‌شده)} other {}}.",
-  "copilot.policy.explains": "{decision, select, allowed {عامل می‌تواند از این استفاده کند.} ask {عامل اول از صاحب خود می‌پرسد.} other {عامل نمی‌تواند از این استفاده کند.}} {basis}",
+  "copilot.policy.explains":
+    "{decision, select, allowed {عامل می‌تواند از این استفاده کند.} ask {عامل اول از صاحب خود می‌پرسد.} other {عامل نمی‌تواند از این استفاده کند.}} {basis}",
   "copilot.policy.forbidden": "{level} این کار را ممنوع کرده است.",
   "copilot.policy.forbids": "قوانین عامل این کار را ممنوع کرده‌اند. {basis} دوباره تلاش نکنید.",
   "copilot.policy.group": "گروه",
@@ -267,7 +309,8 @@ export default {
   "copilot.policy.limit": "حداکثر مجوز تعیین‌شده توسط {level} «{value}» است.",
   "copilot.policy.locked": "قفل‌شده توسط {level}: {reason}",
   "copilot.policy.refused": "نمی‌توان {key} را برای این عامل روی {value} تنظیم کرد. {reason}",
-  "copilot.policy.refuses": "{what, select, appointing {در اینجا نمی‌توان عاملی را به این نقش گماشت.} hearing {در اینجا عامل‌ها نمی‌توانند به جلسه‌ها گوش دهند.} guests {عامل‌ها هنگام حضور مهمان نمی‌توانند به جلسه‌ها گوش دهند.} managed {در اینجا عامل‌های فضا نمی‌توانند در حالت مدیریت‌شده کار کنند.} other {در اینجا نمی‌توان عامل‌های سازمان را به فضاها گماشت.}} {basis}",
+  "copilot.policy.refuses":
+    "{what, select, appointing {در اینجا نمی‌توان عاملی را به این نقش گماشت.} hearing {در اینجا عامل‌ها نمی‌توانند به جلسه‌ها گوش دهند.} guests {عامل‌ها هنگام حضور مهمان نمی‌توانند به جلسه‌ها گوش دهند.} managed {در اینجا عامل‌های فضا نمی‌توانند در حالت مدیریت‌شده کار کنند.} other {در اینجا نمی‌توان عامل‌های سازمان را به فضاها گماشت.}} {basis}",
   "copilot.policy.unknown": "{key} قانون عامل نیست.",
   "copilot.policy.value.ask": "ابتدا بپرس",
   "copilot.policy.value.change": "امکان تغییر دارد",
@@ -288,7 +331,8 @@ export default {
   "copilot.research.summary": "گزارش پژوهشی دربارهٔ «{query}».",
   "copilot.research.title": "پژوهش: {query}",
   "copilot.research.via": "از طریق {connection} · {operation} · آرگومان‌ها {args}",
-  "copilot.secretary.approved": "درخواست‌های من که این هفته تأیید شدند · {count, number}{more, select, yes {+} other {}}",
+  "copilot.secretary.approved":
+    "درخواست‌های من که این هفته تأیید شدند · {count, number}{more, select, yes {+} other {}}",
   "copilot.secretary.calendar": "در تقویم من",
   "copilot.secretary.completedTasks": "کارهایی که امروز انجام دادم",
   "copilot.secretary.daily": "گزارش روزانه",
@@ -304,33 +348,42 @@ export default {
   "copilot.secretary.reply": "پاسخ به {recipients}",
   "copilot.secretary.report": "گزارش هفتگی",
   "copilot.secretary.review": "پاسخی را که آماده کرده‌اید بررسی کنید.",
-  "copilot.secretary.reviewMinutes": "حاضران واقعی و متن دقیق را بررسی کنید. هر گیرنده یک اعلان در فضای کاری دریافت می‌کند.",
+  "copilot.secretary.reviewMinutes":
+    "حاضران واقعی و متن دقیق را بررسی کنید. هر گیرنده یک اعلان در فضای کاری دریافت می‌کند.",
   "copilot.secretary.shareMinutes": "ارسال نکات اصلی جلسه به حاضران",
-  "copilot.secretary.shorten": "پاسخ برای نمایش کامل هنگام تأیید طولانی است. آن را اینجا کوتاه کنید و دوباره «بازبینی پیش از ارسال» را انتخاب کنید.",
+  "copilot.secretary.shorten":
+    "پاسخ برای نمایش کامل هنگام تأیید طولانی است. آن را اینجا کوتاه کنید و دوباره «بازبینی پیش از ارسال» را انتخاب کنید.",
   "copilot.secretary.unavailable": "سوابق تأیید در دسترس نیست",
-  "copilot.secretary.unverified": "هیچ کار تکمیل‌شده یا درخواست تأییدشده‌ای احراز نشد. دستاوردهای قطعی و منابعشان را اضافه کنید.",
+  "copilot.secretary.unverified":
+    "هیچ کار تکمیل‌شده یا درخواست تأییدشده‌ای احراز نشد. دستاوردهای قطعی و منابعشان را اضافه کنید.",
   "copilot.secretary.workingDays": "روزهای کاری من در تقویم",
   "copilot.skill.cannotEnable": "چون سازمان مهارت‌های شخصی را غیرفعال کرده است، نمی‌توانید این مهارت را روشن کنید.",
-  "copilot.skill.disabled": "سازمان مهارت‌های شخصی را غیرفعال کرده است. تا وقتی مدیر آن‌ها را دوباره فعال نکند، قابل استفاده نیستند.",
+  "copilot.skill.disabled":
+    "سازمان مهارت‌های شخصی را غیرفعال کرده است. تا وقتی مدیر آن‌ها را دوباره فعال نکند، قابل استفاده نیستند.",
   "copilot.skill.shared": "{owner} این مهارت را با شما هم‌رسانی کرده است. برای فعال‌سازی، نسخه‌ای برای خود بسازید.",
-  "copilot.refusal.proactive": "عامل شما اجازهٔ کار مستقل ندارد. پیش از روشن کردن یک اقدام زمان‌بندی‌شده، آن را روشن کنید.",
+  "copilot.refusal.proactive":
+    "عامل شما اجازهٔ کار مستقل ندارد. پیش از روشن کردن یک اقدام زمان‌بندی‌شده، آن را روشن کنید.",
   "copilot.refusal.tool": "عامل شما اجازهٔ استفاده از یکی از این ابزارها را ندارد. {reason}",
   "copilot.refusal.memory": "حافظهٔ عامل شما خاموش است، بنابراین یادداشتی نگه نمی‌دارد.",
   "copilot.notify.feedback.open": "باز کردن بازخورد هوش مصنوعی",
   "copilot.notify.feedback.output": "باز کردن خروجی {id}",
-  "copilot.notify.feedback.resolved.reason": "فقط یک بار نمایش داده می‌شود، چون مشکلی را در پاسخ هوش مصنوعی گزارش کرده‌اید.",
+  "copilot.notify.feedback.resolved.reason":
+    "فقط یک بار نمایش داده می‌شود، چون مشکلی را در پاسخ هوش مصنوعی گزارش کرده‌اید.",
   "copilot.notify.device.done": "{name} در {device} کار را تمام کرد",
   "copilot.notify.device.failed": "{name} در {device} نتوانست کار را تمام کند",
   "copilot.notify.device.body": "{text}",
-  "copilot.device.refused.person": "فقط خود شما می‌توانید از عامل‌های رایانه‌هایتان استفاده کنید، آن هم فقط به‌عنوان عضو سازمان.",
+  "copilot.device.refused.person":
+    "فقط خود شما می‌توانید از عامل‌های رایانه‌هایتان استفاده کنید، آن هم فقط به‌عنوان عضو سازمان.",
   "copilot.device.refused.rule": "سازمان شما این عامل را در رایانه‌های شخصی مجاز نمی‌داند.",
   "copilot.device.refused.permission": "سازمان شما این اجازه را مجاز نمی‌داند.",
   "copilot.device.refused.unknown": "این عامل دیگر متصل نیست.",
   "copilot.device.refused.there": "این اجازه را فقط در همان رایانه می‌توان داد.",
   "copilot.device.refused.choice": "این عامل این مدل، میزان استدلال یا سرعت را ارائه نمی‌کند.",
   "copilot.device.refused.many": "نمی‌توانید عامل دیگری متصل کنید. ابتدا یکی را حذف کنید.",
-  "copilot.device.refused.remote": "{name} در {device} فقط به پرسش‌های همان رایانه پاسخ می‌دهد. برای پرسیدن از جای دیگر، آن را در تنظیمات همان رایانه مجاز کنید.",
-  "copilot.device.refused.attachments": "نمی‌توان به این عامل فایل داد. سازمان شما فقط آنچه می‌نویسید را برای آن مجاز می‌داند.",
+  "copilot.device.refused.remote":
+    "{name} در {device} فقط به پرسش‌های همان رایانه پاسخ می‌دهد. برای پرسیدن از جای دیگر، آن را در تنظیمات همان رایانه مجاز کنید.",
+  "copilot.device.refused.attachments":
+    "نمی‌توان به این عامل فایل داد. سازمان شما فقط آنچه می‌نویسید را برای آن مجاز می‌داند.",
   "copilot.device.refused.handover": "هیچ عاملی در رایانه‌های شما آمادهٔ گرفتن کار از دستیارتان نیست.",
   "copilot.device.refused.hold": "دیگر نمی‌توان به این پرسش برای کل گفتگو پاسخ داد.",
   "copilot.device.refused.administrator": "فقط مدیران می‌توانند ببینند کدام نسخه‌ها استفاده می‌شوند.",
@@ -342,7 +395,8 @@ export default {
   "copilot.device.unserved": "فضای کار دوباره راه‌اندازی شد، پس {name} متوقف شد. دوباره درخواست کنید.",
   "copilot.device.ask.hand": "این کار به {name} روی {device} سپرده شود؟ {title}",
   "copilot.device.ask.command": "{name} در {device} می‌خواهد اجرا کند: {title}",
-  "copilot.device.ask.outside": "{name} در {device} می‌خواهد این را با دسترسی به شبکه و ورودهای شما در آن رایانه اجرا کند: {title}",
+  "copilot.device.ask.outside":
+    "{name} در {device} می‌خواهد این را با دسترسی به شبکه و ورودهای شما در آن رایانه اجرا کند: {title}",
   "copilot.device.ask.edit": "{name} در {device} می‌خواهد تغییر دهد: {title}",
   "copilot.device.ask.read": "{name} در {device} می‌خواهد بخواند: {title}",
   "copilot.device.ask.fetch": "{name} در {device} می‌خواهد باز کند: {title}",

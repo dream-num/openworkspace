@@ -81,7 +81,12 @@ export interface GroupPreference {
   digestSince?: number;
 }
 
-export function collaborationGroup(group: { kind?: string; policyOnly?: boolean; email?: string; includeDescendants?: boolean }) {
+export function collaborationGroup(group: {
+  kind?: string;
+  policyOnly?: boolean;
+  email?: string;
+  includeDescendants?: boolean;
+}) {
   return !group.policyOnly && (group.kind !== "department" || Boolean(group.includeDescendants && group.email));
 }
 
@@ -225,12 +230,17 @@ export interface GroupSpacePreview {
 
 export const groupBusinessEvents = {
   directoryChanged: {
-    type: "organization.group.directory.changed", version: 1, resource: "organization.group",
-    description: "A directory update, deletion or provisioning change requires consumers to refresh transitive group membership.",
+    type: "organization.group.directory.changed",
+    version: 1,
+    resource: "organization.group",
+    description:
+      "A directory update, deletion or provisioning change requires consumers to refresh transitive group membership.",
     data: { type: "object", required: ["groupId"], properties: { groupId: { type: "string" } } },
   },
   preferenceChanged: {
-    type: "organization.group.preference.changed", resource: "organization.group", version: 1,
+    type: "organization.group.preference.changed",
+    resource: "organization.group",
+    version: 1,
     description: "A member changed private group preferences. Preference values remain private.",
     data: { type: "object", properties: { groupId: { type: "string" } }, required: ["groupId"] },
   },
@@ -238,7 +248,8 @@ export const groupBusinessEvents = {
     type: "organization.group.created",
     version: 1,
     resource: "organization.group",
-    description: "A group was created by an administrator or by a member under the organization's group creation policy.",
+    description:
+      "A group was created by an administrator or by a member under the organization's group creation policy.",
     data: {
       type: "object",
       required: ["groupId", "name", "createdBy"],
@@ -254,7 +265,8 @@ export const groupBusinessEvents = {
     type: "organization.group.settings.changed",
     version: 1,
     resource: "organization.group",
-    description: "A group's profile, joining, posting, archive, moderation, collaborative inbox or distribution settings changed.",
+    description:
+      "A group's profile, joining, posting, archive, moderation, collaborative inbox or distribution settings changed.",
     data: {
       type: "object",
       required: ["groupId", "fields"],

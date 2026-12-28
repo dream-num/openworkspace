@@ -1,8 +1,9 @@
-import { UniverInstanceType } from "@univerjs/core";
 import { coverTargetFor } from "@open-workspace/core/api";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CoverSource } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
+import type * as ExchangeNodeModule from "@univerjs-pro/exchange-node";
+import { UniverInstanceType } from "@univerjs/core";
 import { officeFormatFor } from "../office-format.ts";
 import type { CoverClient, RenderedCover } from "./client.ts";
 
@@ -17,7 +18,7 @@ import type { CoverClient, RenderedCover } from "./client.ts";
 
 const MAX_UPLOAD_COVER_BYTES = 50 * 1024 * 1024;
 
-type ExchangeNodeModule = typeof import("@univerjs-pro/exchange-node");
+type ExchangeNodeModule = typeof ExchangeNodeModule;
 let exchangePromise: Promise<ExchangeNodeModule> | undefined;
 
 async function loadExchangeNode(license?: { license?: string; licenseKey?: string }): Promise<ExchangeNodeModule> {
@@ -27,7 +28,9 @@ async function loadExchangeNode(license?: { license?: string; licenseKey?: strin
       await import("@univerjs-pro/exchange-node/pdf");
       // Only configure when caller explicitly supplies a fallback license (standalone covers without exchange).
       if (license?.license || license?.licenseKey) {
-        await mod.configureExchange({ license: license.license, licenseKey: license.licenseKey }).catch(() => mod.configureExchange({}));
+        await mod
+          .configureExchange({ license: license.license, licenseKey: license.licenseKey })
+          .catch(() => mod.configureExchange({}));
       }
       return mod;
     })().catch((error) => {
@@ -64,7 +67,8 @@ export async function renderCoverFromSource(
   },
 ): Promise<RenderedCover> {
   if (source.inTrash) throw new WorkspaceError("not_found", "This file is in Trash.");
-  if (source.protected) throw new WorkspaceError("forbidden", "Covers are not generated for protected or restricted files.");
+  if (source.protected)
+    throw new WorkspaceError("forbidden", "Covers are not generated for protected or restricted files.");
 
   const target = coverTargetFor(source);
   if (!target) throw new WorkspaceError("invalid_input", "This file type does not have a rendered cover.");
@@ -80,7 +84,10 @@ export async function renderCoverFromSource(
           format: ExchangeFormat.PDF,
         });
       } catch (error) {
-        throw new WorkspaceError("invalid_input", error instanceof Error ? error.message : "This PDF snapshot could not be rendered.");
+        throw new WorkspaceError(
+          "invalid_input",
+          error instanceof Error ? error.message : "This PDF snapshot could not be rendered.",
+        );
       }
       return options.renderer.renderPdf(pdfBytes);
     }
@@ -101,25 +108,45 @@ export async function renderCoverFromSource(
       return options.renderer.renderPdf(bytes);
     }
     const formatKey = officeFormatFor(source.name, source.mediaType);
-    if (!formatKey) throw new WorkspaceError("invalid_input", "This uploaded file format cannot be rendered as a cover.");
+    if (!formatKey)
+      throw new WorkspaceError("invalid_input", "This uploaded file format cannot be rendered as a cover.");
     const { ExchangeFormat, importBuffer } = await loadExchangeNode(options.serverLicense);
     let snapshot: Record<string, unknown>;
     try {
       if (target.render === "sheet") {
-        const format = formatKey === "xls" ? ExchangeFormat.XLS
-          : formatKey === "csv" ? ExchangeFormat.CSV
-          : formatKey === "tsv" ? ExchangeFormat.TSV
-          : ExchangeFormat.XLSX;
-        snapshot = await importBuffer(bytes, { type: UniverInstanceType.UNIVER_SHEET, format, fileName: source.name }) as unknown as Record<string, unknown>;
+        const format =
+          formatKey === "xls"
+            ? ExchangeFormat.XLS
+            : formatKey === "csv"
+              ? ExchangeFormat.CSV
+              : formatKey === "tsv"
+                ? ExchangeFormat.TSV
+                : ExchangeFormat.XLSX;
+        snapshot = (await importBuffer(bytes, {
+          type: UniverInstanceType.UNIVER_SHEET,
+          format,
+          fileName: source.name,
+        })) as unknown as Record<string, unknown>;
       } else if (target.render === "slide") {
         const format = formatKey === "ppt" ? ExchangeFormat.PPT : ExchangeFormat.PPTX;
-        snapshot = await importBuffer(bytes, { type: UniverInstanceType.UNIVER_SLIDE, format, fileName: source.name }) as unknown as Record<string, unknown>;
+        snapshot = (await importBuffer(bytes, {
+          type: UniverInstanceType.UNIVER_SLIDE,
+          format,
+          fileName: source.name,
+        })) as unknown as Record<string, unknown>;
       } else {
         const format = formatKey === "doc" ? ExchangeFormat.DOC : ExchangeFormat.DOCX;
-        snapshot = await importBuffer(bytes, { type: UniverInstanceType.UNIVER_DOC, format, fileName: source.name }) as unknown as Record<string, unknown>;
+        snapshot = (await importBuffer(bytes, {
+          type: UniverInstanceType.UNIVER_DOC,
+          format,
+          fileName: source.name,
+        })) as unknown as Record<string, unknown>;
       }
     } catch (error) {
-      throw new WorkspaceError("invalid_input", error instanceof Error ? error.message : "This Office file could not be converted for a cover.");
+      throw new WorkspaceError(
+        "invalid_input",
+        error instanceof Error ? error.message : "This Office file could not be converted for a cover.",
+      );
     }
     return options.renderer.render(target.render, snapshot);
   }

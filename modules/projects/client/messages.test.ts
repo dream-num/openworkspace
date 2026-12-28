@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { projectCommunicationKinds } from "@open-workspace/client-core/project-communication";
-import { taskStates } from "@open-workspace/core/task";
-import { GOAL_REPORT_FORMATS, PROJECT_STATES } from "@open-workspace/core/projects";
 import { approvalRequestStatuses, approvalStepStatuses } from "@open-workspace/core/approvals";
+import { GOAL_REPORT_FORMATS, PROJECT_STATES } from "@open-workspace/core/projects";
+import { taskStates } from "@open-workspace/core/task";
 import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
@@ -18,9 +18,9 @@ test("every supported project communication source has a label in both languages
 
 test("each approval state, step and inbox filter has a label in both languages", () => {
   const labels = [
-    ...approvalRequestStatuses.map(status => `projects.approval.state.${status}` as const),
-    ...approvalStepStatuses.map(status => `projects.approval.step.${status}` as const),
-    ...(["all", "mine", "others", "closed"] as const).map(name => `projects.approval.filter.${name}` as const),
+    ...approvalRequestStatuses.map((status) => `projects.approval.state.${status}` as const),
+    ...approvalStepStatuses.map((status) => `projects.approval.step.${status}` as const),
+    ...(["all", "mine", "others", "closed"] as const).map((name) => `projects.approval.filter.${name}` as const),
   ];
   for (const id of labels) {
     assert.ok(english[id], id);
@@ -30,10 +30,14 @@ test("each approval state, step and inbox filter has a label in both languages",
 
 test("linked project, workflow, run and retrospective labels exist in both languages", () => {
   const labels = [
-    ...[...PROJECT_STATES, "enabled" as const, "disabled" as const].map(status => `projects.panel.status.${status}` as const),
-    ...[...taskStates, "suppressed" as const].map(state => `projects.panel.run.${state}` as const),
-    ...GOAL_REPORT_FORMATS.map(format => `projects.retro.format.${format}` as const),
-    ...(["tasks", "files", "meetings", "approvals", "findings"] as const).map(kind => `projects.retro.totals.${kind}` as const),
+    ...[...PROJECT_STATES, "enabled" as const, "disabled" as const].map(
+      (status) => `projects.panel.status.${status}` as const,
+    ),
+    ...[...taskStates, "suppressed" as const].map((state) => `projects.panel.run.${state}` as const),
+    ...GOAL_REPORT_FORMATS.map((format) => `projects.retro.format.${format}` as const),
+    ...(["tasks", "files", "meetings", "approvals", "findings"] as const).map(
+      (kind) => `projects.retro.totals.${kind}` as const,
+    ),
   ];
   for (const id of labels) {
     assert.ok(english[id], id);

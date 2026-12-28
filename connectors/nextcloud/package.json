@@ -18,7 +18,14 @@
       {
         "export": "nextcloud",
         "feature": "drive",
-        "display": { "name": "Nextcloud", "translations": { "zh-CN": { "name": "Nextcloud" } } },
+        "display": {
+          "name": "Nextcloud",
+          "translations": {
+            "zh-CN": {
+              "name": "Nextcloud"
+            }
+          }
+        },
         "order": 32
       }
     ]

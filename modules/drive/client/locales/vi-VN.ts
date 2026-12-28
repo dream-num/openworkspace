@@ -4,7 +4,8 @@ export default {
   "drive.approvals.category": "Danh mục kinh doanh",
   "drive.approvals.unclassified": "Chưa phân loại",
   "drive.approvals.categoryLabel": "Danh mục kinh doanh · {name}",
-  "drive.approvals.categoriesUnavailable": "Không thể tải danh mục. Bạn vẫn có thể yêu cầu phê duyệt mà không chọn danh mục.",
+  "drive.approvals.categoriesUnavailable":
+    "Không thể tải danh mục. Bạn vẫn có thể yêu cầu phê duyệt mà không chọn danh mục.",
   "drive.review.fitContent": "Vừa với nội dung",
   "drive.review.nextSlide": "Trang chiếu tiếp theo",
   "drive.review.previousSlide": "Trang chiếu trước",
@@ -42,12 +43,14 @@ export default {
   "drive.setup.samplesCreate": "Tạo tệp mẫu",
   "drive.setup.samplesCreating": "Đang tạo tệp…",
   "drive.setup.sampleGuide": "Tài liệu hướng dẫn bắt đầu",
-  "drive.setup.sampleSnapshot": "Đây là ảnh chụp danh sách kiểm tra tại một thời điểm. Máy chủ không xác định được ai có thể xem khi lưu bản cập nhật.",
+  "drive.setup.sampleSnapshot":
+    "Đây là ảnh chụp danh sách kiểm tra tại một thời điểm. Máy chủ không xác định được ai có thể xem khi lưu bản cập nhật.",
   "drive.setup.samplePaused": "Tính năng tự động cập nhật danh sách kiểm tra này đang tạm dừng.",
   "drive.setup.sampleAdminSteps": "Xem các bước hiện tại trong trang quản trị",
   "drive.setup.sampleChecklist": "Trang tính danh sách kiểm tra thiết lập",
   "drive.setup.samplesRemove": "Chuyển tệp mẫu vào thùng rác",
-  "drive.setup.samplesRemoved": "Đã xoá tệp mẫu khỏi phần thiết lập. Bạn có thể khôi phục tệp từ thùng rác trong Drive.",
+  "drive.setup.samplesRemoved":
+    "Đã xoá tệp mẫu khỏi phần thiết lập. Bạn có thể khôi phục tệp từ thùng rác trong Drive.",
   "drive.setup.sampleRemoveError": "Không thể xoá tệp mẫu của bạn. Hãy thử lại.",
   "drive.setup.sampleReadError": "Không thể tải tệp mẫu của bạn.",
   "drive.setup.sampleCreateError": "Không thể tạo tệp mẫu của bạn. Hãy thử lại.",
@@ -69,7 +72,8 @@ export default {
   "drive.adminFiles.choosePerson": "Chọn người",
   "drive.adminFiles.created": "Ngày tạo",
   "drive.adminFiles.details": "Thông tin tệp",
-  "drive.adminFiles.detailsLead": "Xem thông tin tệp và những ai có quyền truy cập. Nội dung tệp được ẩn và việc quản lý tệp không cấp cho bạn quyền truy cập.",
+  "drive.adminFiles.detailsLead":
+    "Xem thông tin tệp và những ai có quyền truy cập. Nội dung tệp được ẩn và việc quản lý tệp không cấp cho bạn quyền truy cập.",
   "drive.adminFiles.everyone": "Mọi người trong tổ chức",
   "drive.adminFiles.excludedBy.drive": "bộ nhớ dùng chung không cho phép",
   "drive.adminFiles.excludedBy.folder": "thư mục không cho phép",
@@ -81,7 +85,8 @@ export default {
   "drive.adminFiles.from.policy": "Chính sách của tổ chức bạn",
   "drive.adminFiles.fromFolder": "Thư mục cấp trên",
   "drive.adminFiles.inTrash": "Trong thùng rác",
-  "drive.adminFiles.lead": "Tìm mọi tệp, thư mục hoặc bộ nhớ dùng chung của tổ chức, bất kể chủ sở hữu. Không cần mở mục, bạn vẫn có thể xem ai có quyền truy cập và các chế độ cài đặt, thay đổi và khoá tuỳ chọn, thu hồi quyền truy cập hoặc chuyển quyền sở hữu. Nhật ký kiểm tra ghi lại nội dung bạn xem và thay đổi.",
+  "drive.adminFiles.lead":
+    "Tìm mọi tệp, thư mục hoặc bộ nhớ dùng chung của tổ chức, bất kể chủ sở hữu. Không cần mở mục, bạn vẫn có thể xem ai có quyền truy cập và các chế độ cài đặt, thay đổi và khoá tuỳ chọn, thu hồi quyền truy cập hoặc chuyển quyền sở hữu. Nhật ký kiểm tra ghi lại nội dung bạn xem và thay đổi.",
   "drive.adminFiles.location": "Vị trí",
   "drive.adminFiles.lock": "Khoá",
   "drive.adminFiles.lockName": "Khoá “{setting}”",
@@ -118,7 +123,8 @@ export default {
   "drive.adminFiles.top": "Ở cấp cao nhất trong các tệp của chủ sở hữu",
   "drive.adminFiles.transfer": "Chuyển quyền sở hữu",
   "drive.adminFiles.transferButton": "Chuyển",
-  "drive.adminFiles.transferLead": "Dành cho tệp có chủ sở hữu đã rời đi hoặc không liên lạc được. Chủ mới nhận tệp, chủ cũ vẫn chỉnh sửa được khi còn trong tổ chức. Chủ sở hữu các mục trong thư mục không thay đổi.",
+  "drive.adminFiles.transferLead":
+    "Dành cho tệp có chủ sở hữu đã rời đi hoặc không liên lạc được. Chủ mới nhận tệp, chủ cũ vẫn chỉnh sửa được khi còn trong tổ chức. Chủ sở hữu các mục trong thư mục không thay đổi.",
   "drive.adminFiles.type": "Loại",
   "drive.adminFiles.unlock": "Mở khoá",
   "drive.adminFiles.value": "Cho phép đối với",
@@ -160,7 +166,8 @@ export default {
   "drive.filterDrivesByName": "Lọc theo tên",
   "drive.fileUpload": "Tải tệp lên",
   "drive.fileUploaded": "Đã tải tệp lên",
-  "drive.filesAreStoredInThisBrowser": "Tệp được lưu trong trình duyệt này. Giới hạn là dung lượng mà trình duyệt cho phép trang web này sử dụng.",
+  "drive.filesAreStoredInThisBrowser":
+    "Tệp được lưu trong trình duyệt này. Giới hạn là dung lượng mà trình duyệt cho phép trang web này sử dụng.",
   "drive.filesOthersShareAppearHere": "Các tệp và thư mục người khác chia sẻ với bạn sẽ xuất hiện ở đây.",
   "drive.filesUploaded": "Đã tải lên {count, number} tệp",
   "drive.folder": "Thư mục",
@@ -252,7 +259,8 @@ export default {
   "drive.askAccess.nothing": "Không có tệp nào ở đây để yêu cầu quyền truy cập.",
   "drive.askAccess.already": "Bạn đã có quyền truy cập. Hãy tải lại trang để mở tệp.",
   "drive.askAccess.failed": "Không thể gửi yêu cầu. Hãy thử lại.",
-  "drive.sharingNeedsTheServer": "Cần máy chủ không gian làm việc để chia sẻ. Chỉ bạn mới truy cập được các tệp lưu trong trình duyệt này.",
+  "drive.sharingNeedsTheServer":
+    "Cần máy chủ không gian làm việc để chia sẻ. Chỉ bạn mới truy cập được các tệp lưu trong trình duyệt này.",
   "drive.notificationSettings": "Cài đặt thông báo",
   "drive.notificationSettingsSaved": "Đã lưu chế độ thông báo",
   "drive.someoneElse": "Người khác",
@@ -323,7 +331,8 @@ export default {
   "drive.protected": "Được bảo vệ, chỉ mở được trong trình duyệt đã phê duyệt",
   "drive.askForThisBrowser": "Yêu cầu mở trong trình duyệt này",
   "drive.protected.title": "Tệp được bảo vệ",
-  "drive.protected.lead": "Chỉ trình duyệt đã được người có thẩm quyền phê duyệt mới mở được nội dung trong bộ nhớ dùng chung, thư mục hoặc tệp được bảo vệ. Khóa bảo mật hoặc khoá thiết bị được xác minh lại định kỳ. Ứng dụng, tác nhân và dòng lệnh không thể truy cập nội dung. Tên vẫn hiển thị trong danh sách.",
+  "drive.protected.lead":
+    "Chỉ trình duyệt đã được người có thẩm quyền phê duyệt mới mở được nội dung trong bộ nhớ dùng chung, thư mục hoặc tệp được bảo vệ. Khóa bảo mật hoặc khoá thiết bị được xác minh lại định kỳ. Ứng dụng, tác nhân và dòng lệnh không thể truy cập nội dung. Tên vẫn hiển thị trong danh sách.",
   "drive.protected.places": "Vị trí được bảo vệ",
   "drive.protected.place": "Bộ nhớ dùng chung, thư mục hoặc bảng tính",
   "drive.protected.choose": "Chọn…",
@@ -388,7 +397,8 @@ export default {
   "drive.labels.fieldType.date": "Ngày",
   "drive.labels.fieldType.boolean": "Có / Không",
   "drive.labels.admin.title": "Nhãn phân loại",
-  "drive.labels.admin.lead": "Xác định nhãn của tổ chức và trường có kiểu dữ liệu để thành viên gắn vào tệp trên Drive và lọc theo các tiêu chí đó.",
+  "drive.labels.admin.lead":
+    "Xác định nhãn của tổ chức và trường có kiểu dữ liệu để thành viên gắn vào tệp trên Drive và lọc theo các tiêu chí đó.",
   "drive.labels.admin.createHeading": "Nhãn phân loại mới",
   "drive.labels.admin.editHeading": "Chỉnh sửa nhãn phân loại",
   "drive.labels.admin.name": "Tên nhãn",
@@ -465,7 +475,8 @@ export default {
   "drive.space.nothing": "Không giải phóng được dung lượng vì tệp hiện đang dùng tất cả ảnh.",
   "drive.space.confirmTitle": "Giải phóng {size}?",
   "drive.space.confirmCurrent": "Nội dung hiện tại vẫn được giữ nguyên.",
-  "drive.space.confirmVersions": "Những ảnh đó sẽ được đánh dấu là đã xoá trong các phiên bản cũ, kể cả khi bạn khôi phục một phiên bản, hoàn tác việc xoá hoặc dán ảnh đã cắt trước đó.",
+  "drive.space.confirmVersions":
+    "Những ảnh đó sẽ được đánh dấu là đã xoá trong các phiên bản cũ, kể cả khi bạn khôi phục một phiên bản, hoàn tác việc xoá hoặc dán ảnh đã cắt trước đó.",
   "drive.space.confirmForGood": "Không thể hoàn tác thao tác này.",
   "drive.approvals.heading": "Phê duyệt và nhật ký phiên bản",
   "drive.approvals.requestAction": "Yêu cầu phê duyệt",
@@ -578,7 +589,8 @@ export default {
   "drive.teamDrives.governance.addApproverPlaceholder": "Tìm người để thêm làm người phê duyệt…",
   "drive.teamDrives.governance.removeApprover": "Xoá {name} khỏi danh sách người phê duyệt",
   "drive.teamDrives.governance.requiredApprovals": "Số lượt phê duyệt cần có (N)",
-  "drive.teamDrives.governance.accessQuorumHint": "Quyền truy cập được cấp khi {count, plural, other {# người đủ điều kiện khác nhau}} phê duyệt.",
+  "drive.teamDrives.governance.accessQuorumHint":
+    "Quyền truy cập được cấp khi {count, plural, other {# người đủ điều kiện khác nhau}} phê duyệt.",
   "drive.teamDrives.governance.allowCrossDepartment": "Cho phép yêu cầu truy cập giữa các phòng ban",
   "drive.teamDrives.governance.allowCrossOrganization": "Cho phép yêu cầu truy cập giữa các tổ chức",
   "drive.teamDrives.governance.crossOrgGuestsHint": "Cũng cần bật “Cho phép khách của tổ chức”.",
@@ -586,7 +598,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "Cho phép thành viên gửi bản nháp để xuất bản",
   "drive.teamDrives.governance.publishApproverSource": "Nguồn người phê duyệt xuất bản",
   "drive.teamDrives.governance.publishRequiredApprovals": "Số lượt phê duyệt cần có để xuất bản (N)",
-  "drive.teamDrives.governance.publishQuorumHint": "Tệp được xuất bản vào bộ nhớ dùng chung này khi {count, plural, other {# người đủ điều kiện khác nhau}} phê duyệt.",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "Tệp được xuất bản vào bộ nhớ dùng chung này khi {count, plural, other {# người đủ điều kiện khác nhau}} phê duyệt.",
   "drive.teamDrives.governance.defaultLabel": "Nhãn phân loại mặc định",
   "drive.teamDrives.governance.defaultLabelNone": "Không có",
   "drive.teamDrives.governance.lockOnPublish": "Tự động khoá tệp đã xuất bản ở chế độ chỉ đọc",
@@ -615,7 +628,8 @@ export default {
   "drive.aiDisclosure.containsAi": "Có nội dung do AI tạo",
   "drive.aiDisclosure.means": "Tệp này chứa siêu dữ liệu C2PA hoặc GB 45438 về nguồn gốc nội dung do AI tạo.",
   "drive.preview.originalBadge": "{format} · Bản gốc · Chỉ đọc",
-  "drive.preview.originalTooltip": "Bản xem trước chỉ đọc của tệp gốc. Khi chỉnh sửa, hệ thống tạo bản sao riêng để cộng tác và giữ nguyên tệp gốc.",
+  "drive.preview.originalTooltip":
+    "Bản xem trước chỉ đọc của tệp gốc. Khi chỉnh sửa, hệ thống tạo bản sao riêng để cộng tác và giữ nguyên tệp gốc.",
   "drive.preview.edit": "Chỉnh sửa",
   "drive.preview.editWithApp": "Chỉnh sửa trong {app}",
   "drive.preview.editOptions": "Ứng dụng chỉnh sửa khác",
@@ -626,7 +640,8 @@ export default {
   "drive.preview.openOriginal": "Xem trước bản gốc (chỉ đọc)",
   "drive.preview.editAsCopy": "Chỉnh sửa trong {app} (tạo bản sao)",
   "drive.copyDialog.title": "Tạo bản sao có thể chỉnh sửa?",
-  "drive.copyDialog.body": "Tệp gốc “{name}” được giữ nguyên. Một bản sao có thể chỉnh sửa sẽ mở trong {app} ở thẻ mới.",
+  "drive.copyDialog.body":
+    "Tệp gốc “{name}” được giữ nguyên. Một bản sao có thể chỉnh sửa sẽ mở trong {app} ở thẻ mới.",
   "drive.copyDialog.nameLabel": "Tên bản sao",
   "drive.copyDialog.appLabel": "Mở bằng",
   "drive.copyDialog.confirm": "Tạo bản sao và chỉnh sửa",
@@ -637,7 +652,8 @@ export default {
   "drive.type.archive": "Tệp nén (zip)",
   "drive.search.advanced": "Tìm kiếm nâng cao",
   "drive.find.overview": "Tìm kiếm cho phần tổng quan bằng AI",
-  "drive.find.sourcesHint": "Chọn nguồn cho phần tổng quan bằng AI. Các chế độ cài đặt này không ảnh hưởng đến tìm kiếm trên Drive.",
+  "drive.find.sourcesHint":
+    "Chọn nguồn cho phần tổng quan bằng AI. Các chế độ cài đặt này không ảnh hưởng đến tìm kiếm trên Drive.",
   "drive.find.notSaved": "Không thể lưu tuỳ chọn này trên thiết bị.",
   "drive.find.remove": "Xoá “{query}” khỏi các tìm kiếm gần đây",
   "drive.find.clearHistory": "Xoá lịch sử",
@@ -707,14 +723,17 @@ export default {
   "drive.desk.sample.launch": "Bài thuyết trình ra mắt",
   "drive.desk.sample.person": "Mei Tan",
   "drive.desk.sample.report": "Báo cáo kiểm thử tải",
-  "drive.desk.sample.reportText": "Ổn định ở mức 1.240 yêu cầu mỗi giây, cao hơn phiên bản trước 18%.\nKết quả\nSẵn sàng mở rộng theo kế hoạch. Lúc cao điểm có 81% kết nối được sử dụng.",
+  "drive.desk.sample.reportText":
+    "Ổn định ở mức 1.240 yêu cầu mỗi giây, cao hơn phiên bản trước 18%.\nKết quả\nSẵn sàng mở rộng theo kế hoạch. Lúc cao điểm có 81% kết nối được sử dụng.",
   "drive.desk.sample.scope": "Phạm vi phát hành",
-  "drive.desk.sample.scopeText": "Bản phát hành này gồm ba việc. Phần còn lại dời sang tháng 1.\nNội dung đưa vào\nThanh toán: cả ba cách trả tiền đều chạy, chỉ trang hoàn tiền còn thiếu nội dung chữ.\nTrang chủ: tiêu đề đã chốt, hình ảnh đang chờ bộ phận thiết kế.\nBộ nhớ đệm ngoại tuyến: mở trong 1,1 giây khi mạng yếu, giảm từ 4,2.",
+  "drive.desk.sample.scopeText":
+    "Bản phát hành này gồm ba việc. Phần còn lại dời sang tháng 1.\nNội dung đưa vào\nThanh toán: cả ba cách trả tiền đều chạy, chỉ trang hoàn tiền còn thiếu nội dung chữ.\nTrang chủ: tiêu đề đã chốt, hình ảnh đang chờ bộ phận thiết kế.\nBộ nhớ đệm ngoại tuyến: mở trong 1,1 giây khi mạng yếu, giảm từ 4,2.",
   "drive.desk.sample.suppliers": "Nhà cung cấp",
   "drive.desk.sample.walk": "Duyệt qua trang chủ",
   "drive.desk.star": "Gắn dấu sao cho {name}",
   "drive.desk.unstar": "Bỏ dấu sao khỏi {name}",
-  "drive.widget.recent.description": "Tệp để làm tiếp, hoặc các tệp bạn làm gần đây nhất dưới dạng trang để mở, gắn dấu sao và đổi tên.",
+  "drive.widget.recent.description":
+    "Tệp để làm tiếp, hoặc các tệp bạn làm gần đây nhất dưới dạng trang để mở, gắn dấu sao và đổi tên.",
   "drive.widget.recent.label": "Tệp gần đây",
   "drive.public.readOnly": "Chế độ xem văn bản công khai · Chỉ đọc",
   "drive.public.limited": "Quá nhiều lần thử. Vui lòng thử lại sau.",
@@ -728,5 +747,5 @@ export default {
   "drive.adminFiles.setting.download": "Tải xuống",
   "drive.adminFiles.setting.export": "Xuất",
   "drive.adminFiles.setting.print": "In",
-  "drive.adminFiles.setting.duplicate": "Tạo bản sao"
+  "drive.adminFiles.setting.duplicate": "Tạo bản sao",
 };

@@ -4,7 +4,8 @@ export default {
   "drive.approvals.category": "業務カテゴリ",
   "drive.approvals.unclassified": "未分類",
   "drive.approvals.categoryLabel": "業務カテゴリ · {name}",
-  "drive.approvals.categoriesUnavailable": "カテゴリを読み込めませんでした。カテゴリを指定せずに承認をリクエストできます。",
+  "drive.approvals.categoriesUnavailable":
+    "カテゴリを読み込めませんでした。カテゴリを指定せずに承認をリクエストできます。",
   "drive.review.fitContent": "コンテンツに合わせる",
   "drive.review.nextSlide": "次のスライド",
   "drive.review.previousSlide": "前のスライド",
@@ -42,7 +43,8 @@ export default {
   "drive.setup.samplesCreate": "サンプル ファイルを作成",
   "drive.setup.samplesCreating": "ファイルを作成しています…",
   "drive.setup.sampleGuide": "スタートガイド",
-  "drive.setup.sampleSnapshot": "このチェックリストはスナップショットです。このサーバーでは、更新の保存時に閲覧できるユーザーを確認できません。",
+  "drive.setup.sampleSnapshot":
+    "このチェックリストはスナップショットです。このサーバーでは、更新の保存時に閲覧できるユーザーを確認できません。",
   "drive.setup.samplePaused": "このチェックリストの自動更新は一時停止中です。",
   "drive.setup.sampleAdminSteps": "管理画面で現在の手順を確認",
   "drive.setup.sampleChecklist": "設定チェックリスト シート",
@@ -69,7 +71,8 @@ export default {
   "drive.adminFiles.choosePerson": "ユーザーを選択",
   "drive.adminFiles.created": "作成日時",
   "drive.adminFiles.details": "ファイルについて",
-  "drive.adminFiles.detailsLead": "ファイルの情報とアクセスできるユーザーを表示します。内容は表示されません。ファイルを管理してもアクセス権は付与されません。",
+  "drive.adminFiles.detailsLead":
+    "ファイルの情報とアクセスできるユーザーを表示します。内容は表示されません。ファイルを管理してもアクセス権は付与されません。",
   "drive.adminFiles.everyone": "組織内の全員",
   "drive.adminFiles.excludedBy.drive": "共有ドライブで許可されていません",
   "drive.adminFiles.excludedBy.folder": "フォルダで許可されていません",
@@ -81,7 +84,8 @@ export default {
   "drive.adminFiles.from.policy": "組織のポリシー",
   "drive.adminFiles.fromFolder": "上位フォルダ",
   "drive.adminFiles.inTrash": "ゴミ箱内",
-  "drive.adminFiles.lead": "所有者を問わず、組織内のファイル、フォルダ、共有ドライブを検索できます。開かずにアクセス権を持つユーザーと設定を確認し、設定の変更やロック、アクセス権の削除、オーナーの変更ができます。閲覧内容と変更内容は監査ログに記録されます。",
+  "drive.adminFiles.lead":
+    "所有者を問わず、組織内のファイル、フォルダ、共有ドライブを検索できます。開かずにアクセス権を持つユーザーと設定を確認し、設定の変更やロック、アクセス権の削除、オーナーの変更ができます。閲覧内容と変更内容は監査ログに記録されます。",
   "drive.adminFiles.location": "場所",
   "drive.adminFiles.lock": "ロック",
   "drive.adminFiles.lockName": "「{setting}」をロック",
@@ -118,7 +122,8 @@ export default {
   "drive.adminFiles.top": "オーナーのファイルの最上位",
   "drive.adminFiles.transfer": "オーナー権限を譲渡",
   "drive.adminFiles.transferButton": "譲渡",
-  "drive.adminFiles.transferLead": "オーナーが退職したか、連絡が取れない場合に使用します。ファイルは新しいオーナーに移り、元のオーナーも組織に所属している間は編集できます。フォルダ内の各アイテムのオーナーは変わりません。",
+  "drive.adminFiles.transferLead":
+    "オーナーが退職したか、連絡が取れない場合に使用します。ファイルは新しいオーナーに移り、元のオーナーも組織に所属している間は編集できます。フォルダ内の各アイテムのオーナーは変わりません。",
   "drive.adminFiles.type": "種類",
   "drive.adminFiles.unlock": "ロック解除",
   "drive.adminFiles.value": "許可対象",
@@ -160,7 +165,8 @@ export default {
   "drive.filterDrivesByName": "名前でフィルタ",
   "drive.fileUpload": "ファイルのアップロード",
   "drive.fileUploaded": "ファイルをアップロードしました",
-  "drive.filesAreStoredInThisBrowser": "ファイルはこのブラウザに保存されます。容量の上限は、ブラウザがこのサイトに許可する容量です。",
+  "drive.filesAreStoredInThisBrowser":
+    "ファイルはこのブラウザに保存されます。容量の上限は、ブラウザがこのサイトに許可する容量です。",
   "drive.filesOthersShareAppearHere": "他のユーザーがあなたと共有したファイルとフォルダがここに表示されます。",
   "drive.filesUploaded": "{count, number} 件のファイルをアップロードしました",
   "drive.folder": "フォルダ",
@@ -252,7 +258,8 @@ export default {
   "drive.askAccess.nothing": "アクセスをリクエストできるファイルがありません。",
   "drive.askAccess.already": "すでにアクセス権があります。ページを再読み込みして開いてください。",
   "drive.askAccess.failed": "リクエストできませんでした。もう一度お試しください。",
-  "drive.sharingNeedsTheServer": "共有にはワークスペース サーバーが必要です。このブラウザに保存したファイルは自分だけが使えます。",
+  "drive.sharingNeedsTheServer":
+    "共有にはワークスペース サーバーが必要です。このブラウザに保存したファイルは自分だけが使えます。",
   "drive.notificationSettings": "通知設定",
   "drive.notificationSettingsSaved": "通知設定を保存しました",
   "drive.someoneElse": "他のユーザー",
@@ -261,7 +268,8 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "使用するにはワークスペース サーバーを起動してください（pnpm serve）",
   "drive.storageUsed": "{quota} 中 {used} 使用中",
   "drive.suggestedFiles": "おすすめのファイル",
-  "drive.thePreviewShowsTheBeginningOf": "プレビューにはファイルの冒頭のみ表示されます。続きを見るにはダウンロードしてください。",
+  "drive.thePreviewShowsTheBeginningOf":
+    "プレビューにはファイルの冒頭のみ表示されます。続きを見るにはダウンロードしてください。",
   "drive.thisFileHasNoSavedContent": "このファイルにはまだ保存された内容がありません。まず一度開いてください。",
   "drive.thisYear": "今年（{year} 年）",
   "drive.today": "今日",
@@ -323,7 +331,8 @@ export default {
   "drive.protected": "保護されています。承認済みブラウザでのみ開けます",
   "drive.askForThisBrowser": "このブラウザで開く許可をリクエスト",
   "drive.protected.title": "保護されたファイル",
-  "drive.protected.lead": "保護された共有ドライブ、フォルダ、ファイルの内容は、承認者が許可したブラウザでのみ開けます。セキュリティ キーまたはデバイスロックによる定期的な再確認が必要です。アプリ、エージェント、コマンドラインからはアクセスできませんが、一覧には名前が残ります。",
+  "drive.protected.lead":
+    "保護された共有ドライブ、フォルダ、ファイルの内容は、承認者が許可したブラウザでのみ開けます。セキュリティ キーまたはデバイスロックによる定期的な再確認が必要です。アプリ、エージェント、コマンドラインからはアクセスできませんが、一覧には名前が残ります。",
   "drive.protected.places": "保護された場所",
   "drive.protected.place": "共有ドライブ、フォルダ、スプレッドシート",
   "drive.protected.choose": "選択…",
@@ -388,7 +397,8 @@ export default {
   "drive.labels.fieldType.date": "日付",
   "drive.labels.fieldType.boolean": "はい / いいえ",
   "drive.labels.admin.title": "分類ラベル",
-  "drive.labels.admin.lead": "組織のラベルと型付きフィールドを定義します。メンバーはドライブのファイルに追加し、絞り込みに使用できます。",
+  "drive.labels.admin.lead":
+    "組織のラベルと型付きフィールドを定義します。メンバーはドライブのファイルに追加し、絞り込みに使用できます。",
   "drive.labels.admin.createHeading": "新しい分類ラベル",
   "drive.labels.admin.editHeading": "分類ラベルを編集",
   "drive.labels.admin.name": "ラベル名",
@@ -456,7 +466,8 @@ export default {
   "drive.space.title": "保存容量",
   "drive.space.loading": "ファイルの使用容量を確認しています…",
   "drive.space.used": "このファイルは {size} を使用しています。",
-  "drive.space.usedWithUnused": "このファイルは {size} を使用しており、そのうち {unused} は古い版でのみ使用される画像です。",
+  "drive.space.usedWithUnused":
+    "このファイルは {size} を使用しており、そのうち {unused} は古い版でのみ使用される画像です。",
   "drive.space.notJudged": "現在使用中の画像を確認できないため、容量を解放できません。",
   "drive.space.waiting": "最近追加した {size} はファイルにまだ表示されていないため、当面保持されます。",
   "drive.space.free": "空き容量を増やす",
@@ -465,7 +476,8 @@ export default {
   "drive.space.nothing": "現在すべての画像がファイルで使用されているため、容量は解放されませんでした。",
   "drive.space.confirmTitle": "{size} を解放しますか？",
   "drive.space.confirmCurrent": "現在の内容は一切変更されません。",
-  "drive.space.confirmVersions": "古い版では、これらの画像は削除済みと表示されます。古い版を復元したり、削除を元に戻したり、以前切り取った画像を貼り付けたりしても同様です。",
+  "drive.space.confirmVersions":
+    "古い版では、これらの画像は削除済みと表示されます。古い版を復元したり、削除を元に戻したり、以前切り取った画像を貼り付けたりしても同様です。",
   "drive.space.confirmForGood": "この操作は元に戻せません。",
   "drive.approvals.heading": "承認と変更履歴",
   "drive.approvals.requestAction": "承認をリクエスト",
@@ -531,7 +543,8 @@ export default {
   "drive.approvals.noManager": "アカウントに有効な上司が設定されていません。別の承認者を選択してください。",
   "drive.approvals.noHead": "このリクエストを承認できる部門長がいません。別の承認者を選択してください。",
   "drive.approvals.emptyGroup": "このグループに承認資格のあるユーザーがいません。別のグループを選択してください。",
-  "drive.approvals.memberEmail": "このアドレスはメンバーのものです。「ユーザー」を選び、名前またはメールアドレスで検索してください。",
+  "drive.approvals.memberEmail":
+    "このアドレスはメンバーのものです。「ユーザー」を選び、名前またはメールアドレスで検索してください。",
   "drive.approvals.errorSelectGroup": "追加するグループを選択してください。",
   "drive.approvals.errorExternalEmail": "外部承認者のメールアドレスを入力してください。",
   "drive.approvals.errorNoApprovers": "送信する前に承認者を 1 人以上追加してください。",
@@ -578,7 +591,8 @@ export default {
   "drive.teamDrives.governance.addApproverPlaceholder": "承認者に追加するユーザーを検索…",
   "drive.teamDrives.governance.removeApprover": "承認者から {name} さんを削除",
   "drive.teamDrives.governance.requiredApprovals": "必要な承認数 (N)",
-  "drive.teamDrives.governance.accessQuorumHint": "{count, plural, other {権限を持つ異なる # 人}}が承認するとアクセスできます。",
+  "drive.teamDrives.governance.accessQuorumHint":
+    "{count, plural, other {権限を持つ異なる # 人}}が承認するとアクセスできます。",
   "drive.teamDrives.governance.allowCrossDepartment": "部門間のアクセス リクエストを許可",
   "drive.teamDrives.governance.allowCrossOrganization": "組織間のアクセス リクエストを許可",
   "drive.teamDrives.governance.crossOrgGuestsHint": "「組織のゲストを許可」も有効にしてください。",
@@ -586,7 +600,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "メンバーによる公開用下書きの提出を許可",
   "drive.teamDrives.governance.publishApproverSource": "公開承認者の選出元",
   "drive.teamDrives.governance.publishRequiredApprovals": "公開に必要な承認数 (N)",
-  "drive.teamDrives.governance.publishQuorumHint": "{count, plural, other {権限を持つ異なる # 人}}が承認すると、ファイルがこの共有ドライブに公開されます。",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "{count, plural, other {権限を持つ異なる # 人}}が承認すると、ファイルがこの共有ドライブに公開されます。",
   "drive.teamDrives.governance.defaultLabel": "デフォルトの分類ラベル",
   "drive.teamDrives.governance.defaultLabelNone": "なし",
   "drive.teamDrives.governance.lockOnPublish": "公開したファイルを自動的に読み取り専用にロック",
@@ -613,9 +628,11 @@ export default {
   "drive.publish.viewRequest": "承認リクエストを表示",
   "drive.publish.errorSelectDrive": "送信前に公開先の共有ドライブを選択してください。",
   "drive.aiDisclosure.containsAi": "AI 生成コンテンツを含む",
-  "drive.aiDisclosure.means": "このファイルには、AI 生成コンテンツの出所を示す C2PA または GB 45438 のメタデータが含まれています。",
+  "drive.aiDisclosure.means":
+    "このファイルには、AI 生成コンテンツの出所を示す C2PA または GB 45438 のメタデータが含まれています。",
   "drive.preview.originalBadge": "{format} · 元のファイル · 読み取り専用",
-  "drive.preview.originalTooltip": "元のファイルの読み取り専用プレビューです。編集すると共同編集用のコピーが作成され、元のファイルは変わりません。",
+  "drive.preview.originalTooltip":
+    "元のファイルの読み取り専用プレビューです。編集すると共同編集用のコピーが作成され、元のファイルは変わりません。",
   "drive.preview.edit": "編集",
   "drive.preview.editWithApp": "{app} で編集",
   "drive.preview.editOptions": "他の編集アプリ",
@@ -707,14 +724,17 @@ export default {
   "drive.desk.sample.launch": "発表資料",
   "drive.desk.sample.person": "Mei Tan",
   "drive.desk.sample.report": "負荷テストレポート",
-  "drive.desk.sample.reportText": "毎秒 1,240 件のリクエストを安定して処理。前のバージョンより 18% 向上しています。\n結果\n計画どおり公開範囲を広げられます。ピーク時の接続使用率は 81% でした。",
+  "drive.desk.sample.reportText":
+    "毎秒 1,240 件のリクエストを安定して処理。前のバージョンより 18% 向上しています。\n結果\n計画どおり公開範囲を広げられます。ピーク時の接続使用率は 81% でした。",
   "drive.desk.sample.scope": "リリース範囲",
-  "drive.desk.sample.scopeText": "今回のリリースの内容は 3 つです。残りは 1 月に回します。\n含まれる内容\n決済: 3 つの支払い方法はすべて動作します。残りは返金ページの文言だけです。\nホームページ: タイトルは確定。画像はデザイン待ちです。\nオフラインキャッシュ: 低速なネットワークでも 4.2 秒から 1.1 秒に短縮して開きます。",
+  "drive.desk.sample.scopeText":
+    "今回のリリースの内容は 3 つです。残りは 1 月に回します。\n含まれる内容\n決済: 3 つの支払い方法はすべて動作します。残りは返金ページの文言だけです。\nホームページ: タイトルは確定。画像はデザイン待ちです。\nオフラインキャッシュ: 低速なネットワークでも 4.2 秒から 1.1 秒に短縮して開きます。",
   "drive.desk.sample.suppliers": "仕入先",
   "drive.desk.sample.walk": "ホームページの説明",
   "drive.desk.star": "「{name}」にスターを付ける",
   "drive.desk.unstar": "「{name}」のスターを外す",
-  "drive.widget.recent.description": "続きから作業するファイルや、最近作業したファイルをページ表示。開く、スターを付ける、名前を変更できます。",
+  "drive.widget.recent.description":
+    "続きから作業するファイルや、最近作業したファイルをページ表示。開く、スターを付ける、名前を変更できます。",
   "drive.widget.recent.label": "最近のファイル",
   "drive.public.readOnly": "公開テキスト表示 · 閲覧のみ",
   "drive.public.limited": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
@@ -728,5 +748,5 @@ export default {
   "drive.adminFiles.setting.download": "ダウンロード",
   "drive.adminFiles.setting.export": "エクスポート",
   "drive.adminFiles.setting.print": "印刷",
-  "drive.adminFiles.setting.duplicate": "コピーの作成"
+  "drive.adminFiles.setting.duplicate": "コピーの作成",
 };

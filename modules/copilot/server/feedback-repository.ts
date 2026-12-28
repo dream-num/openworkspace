@@ -80,8 +80,17 @@ export interface AiFeedbackStore {
 
   putPrompt(prompt: FeedbackRequestPrompt): Promise<void>;
   getPrompt(workspace: string, id: string): Promise<FeedbackRequestPrompt | undefined>;
-  findPrompt(workspace: string, requestId: string, userId: string, outputId: string): Promise<FeedbackRequestPrompt | undefined>;
-  listPromptsForUser(workspace: string, userId: string, filter?: { requestId?: string; from?: number; to?: number }): Promise<FeedbackRequestPrompt[]>;
+  findPrompt(
+    workspace: string,
+    requestId: string,
+    userId: string,
+    outputId: string,
+  ): Promise<FeedbackRequestPrompt | undefined>;
+  listPromptsForUser(
+    workspace: string,
+    userId: string,
+    filter?: { requestId?: string; from?: number; to?: number },
+  ): Promise<FeedbackRequestPrompt[]>;
   /** Atomically checks existing output prompt, global daily cap, and per-request maxPerPerson before inserting a shown prompt. */
   claimPromptAtomically(workspace: string, input: ClaimPromptInput): Promise<ClaimPromptResult>;
   deletePromptsByUser(workspace: string, userId: string): Promise<number>;
@@ -139,19 +148,22 @@ export function memoryAiFeedback(): AiFeedbackRepository {
     async listFeedback(workspace, filter = {}) {
       const limit = Math.max(1, Math.min(5000, filter.limit ?? 500));
       return [...feedback.values()]
-        .filter((r) => r.workspace === workspace
-          && (!filter.userId || r.userId === filter.userId)
-          && (!filter.outputId || r.outputId === filter.outputId)
-          && (!filter.skillId || r.skillId === filter.skillId)
-          && (!filter.taskId || r.taskId === filter.taskId)
-          && (!filter.releaseId || r.releaseId === filter.releaseId)
-          && (!filter.departmentId || r.departmentId === filter.departmentId)
-          && (!filter.requestId || r.requestId === filter.requestId)
-          && (!filter.verdict || r.verdict === filter.verdict)
-          && (!filter.evalCandidateState || r.evalCandidateState === filter.evalCandidateState)
-          && (!filter.explicitOnly || r.verdict !== undefined)
-          && (filter.from === undefined || r.createdAt >= filter.from)
-          && (filter.to === undefined || r.createdAt <= filter.to))
+        .filter(
+          (r) =>
+            r.workspace === workspace &&
+            (!filter.userId || r.userId === filter.userId) &&
+            (!filter.outputId || r.outputId === filter.outputId) &&
+            (!filter.skillId || r.skillId === filter.skillId) &&
+            (!filter.taskId || r.taskId === filter.taskId) &&
+            (!filter.releaseId || r.releaseId === filter.releaseId) &&
+            (!filter.departmentId || r.departmentId === filter.departmentId) &&
+            (!filter.requestId || r.requestId === filter.requestId) &&
+            (!filter.verdict || r.verdict === filter.verdict) &&
+            (!filter.evalCandidateState || r.evalCandidateState === filter.evalCandidateState) &&
+            (!filter.explicitOnly || r.verdict !== undefined) &&
+            (filter.from === undefined || r.createdAt >= filter.from) &&
+            (filter.to === undefined || r.createdAt <= filter.to),
+        )
         .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
         .slice(0, limit)
         .map(clone);
@@ -191,10 +203,13 @@ export function memoryAiFeedback(): AiFeedbackRepository {
     async listRequests(workspace, filter = {}) {
       const limit = Math.max(1, Math.min(500, filter.limit ?? 200));
       return [...requests.values()]
-        .filter((r) => r.workspace === workspace
-          && (!filter.status || r.status === filter.status)
-          && (!filter.targetKind || r.targetKind === filter.targetKind)
-          && (!filter.targetId || r.targetId === filter.targetId))
+        .filter(
+          (r) =>
+            r.workspace === workspace &&
+            (!filter.status || r.status === filter.status) &&
+            (!filter.targetKind || r.targetKind === filter.targetKind) &&
+            (!filter.targetId || r.targetId === filter.targetId),
+        )
         .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
         .slice(0, limit)
         .map(clone);
@@ -215,7 +230,12 @@ export function memoryAiFeedback(): AiFeedbackRepository {
     },
     async findPrompt(workspace, requestId, userId, outputId) {
       for (const row of prompts.values()) {
-        if (row.workspace === workspace && row.requestId === requestId && row.userId === userId && row.outputId === outputId) {
+        if (
+          row.workspace === workspace &&
+          row.requestId === requestId &&
+          row.userId === userId &&
+          row.outputId === outputId
+        ) {
           return clone(row);
         }
       }
@@ -223,11 +243,14 @@ export function memoryAiFeedback(): AiFeedbackRepository {
     },
     async listPromptsForUser(workspace, userId, filter = {}) {
       return [...prompts.values()]
-        .filter((p) => p.workspace === workspace
-          && p.userId === userId
-          && (!filter.requestId || p.requestId === filter.requestId)
-          && (filter.from === undefined || p.promptedAt >= filter.from)
-          && (filter.to === undefined || p.promptedAt <= filter.to))
+        .filter(
+          (p) =>
+            p.workspace === workspace &&
+            p.userId === userId &&
+            (!filter.requestId || p.requestId === filter.requestId) &&
+            (filter.from === undefined || p.promptedAt >= filter.from) &&
+            (filter.to === undefined || p.promptedAt <= filter.to),
+        )
         .sort((a, b) => b.promptedAt - a.promptedAt || a.id.localeCompare(b.id))
         .map(clone);
     },
@@ -235,10 +258,13 @@ export function memoryAiFeedback(): AiFeedbackRepository {
       const userPrompts = [...prompts.values()].filter((p) => p.workspace === workspace && p.userId === input.userId);
       const existingForOutput = userPrompts.find((p) => p.outputId === input.outputId);
       if (existingForOutput) {
-        if (existingForOutput.status === "shown") return { outcome: "existing_shown", prompt: clone(existingForOutput) };
+        if (existingForOutput.status === "shown")
+          return { outcome: "existing_shown", prompt: clone(existingForOutput) };
         return { outcome: "already_prompted" };
       }
-      const todayCount = userPrompts.filter((p) => p.promptedAt >= input.dayStart && p.promptedAt < input.dayEnd).length;
+      const todayCount = userPrompts.filter(
+        (p) => p.promptedAt >= input.dayStart && p.promptedAt < input.dayEnd,
+      ).length;
       if (todayCount >= input.dailyCap) return { outcome: "daily_limit" };
       for (const cand of input.candidates) {
         const reqCount = userPrompts.filter((p) => p.requestId === cand.requestId).length;
@@ -314,7 +340,10 @@ export function memoryAiFeedback(): AiFeedbackRepository {
     },
 
     async putChatPlatformLink(link) {
-      chatLinks.set(chatLinkKey(link.workspace, link.installationId, link.conversation, link.platformMessageId), clone(link));
+      chatLinks.set(
+        chatLinkKey(link.workspace, link.installationId, link.conversation, link.platformMessageId),
+        clone(link),
+      );
     },
     async getChatPlatformLink(workspace, installationId, conversation, platformMessageId) {
       const found = chatLinks.get(chatLinkKey(workspace, installationId, conversation, platformMessageId));

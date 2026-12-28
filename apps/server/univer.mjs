@@ -14,15 +14,16 @@ const renderer = "@univer-cli/univer-render-runtime";
 function installed(parent, name) {
   // Resolve from the importing package. pnpm can install different versions of a library side by side.
   const paths = createRequire(join(parent, "package.json")).resolve.paths(name);
-  const path = paths.map(dir => join(dir, name, "package.json")).find(existsSync);
+  const path = paths.map((dir) => join(dir, name, "package.json")).find(existsSync);
   if (!path) throw new Error("Missing installed SDK dependency " + name);
   return dirname(realpathSync(path));
 }
 
 async function copyPackage(source, destination) {
   await cp(source, destination, {
-    recursive: true, dereference: true,
-    filter: file => !relative(source, file).split(sep).includes("node_modules"),
+    recursive: true,
+    dereference: true,
+    filter: (file) => !relative(source, file).split(sep).includes("node_modules"),
   });
 }
 
@@ -36,7 +37,8 @@ async function bundleBindings(manifest, lock, modules) {
     if (!name.startsWith("@univerjs-pro/") || !pin.platformSpecific || !pin.integrity) {
       throw new Error("Unexpected optional SDK dependency " + name);
     }
-    const url = "https://insider-npm-registry.univer.work/" + name + "/-/" + name.split("/")[1] + "-" + version + ".tgz";
+    const url =
+      "https://insider-npm-registry.univer.work/" + name + "/-/" + name.split("/")[1] + "-" + version + ".tgz";
     const response = await fetch(url, { signal: AbortSignal.timeout(90_000) });
     if (!response.ok) throw new Error("Cannot fetch " + name + " (HTTP " + response.status + ")");
     const archive = Buffer.from(await response.arrayBuffer());
@@ -87,7 +89,7 @@ export async function bundleUniver(root, temp, dependencies) {
     if (name === factory) {
       // The factory imports the cover renderer only for types. It belongs in services/covers.
       const override = JSON.stringify(factory + "@" + manifest.version + ">" + renderer) + ': "-"';
-      if (!workspace.split("\n").some(line => line.trim() === override)) {
+      if (!workspace.split("\n").some((line) => line.trim() === override)) {
         throw new Error("The default installation must match the workspace's headless renderer policy.");
       }
       delete manifest.dependencies[renderer];

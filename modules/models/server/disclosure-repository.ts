@@ -1,12 +1,11 @@
-import {
-  defaultDisclosurePolicy,
-  normalizeStyles,
-  type AiContentKind,
-  type AiDisclosurePolicy,
-  type AiDisclosureRecord,
-  type AiDisclosureUserPreferences,
-  type AiSourceOrigin,
-  type AiTextMark,
+import { defaultDisclosurePolicy, normalizeStyles } from "@open-workspace/core/ai-disclosure";
+import type {
+  AiContentKind,
+  AiDisclosurePolicy,
+  AiDisclosureRecord,
+  AiDisclosureUserPreferences,
+  AiSourceOrigin,
+  AiTextMark,
 } from "@open-workspace/core/ai-disclosure";
 import { token } from "@open-workspace/server-core/module";
 
@@ -39,12 +38,27 @@ export interface AiDisclosureRepository {
   putRecord(record: AiDisclosureRecord): Promise<void>;
   getRecord(workspace: string, id: string): Promise<AiDisclosureRecord | undefined>;
   listRecords(workspace: string, filter?: AiDisclosureAuditFilter): Promise<AiDisclosureRecord[]>;
-  listRecordsForResources(workspace: string, resourceType: string, resourceIds: readonly string[]): Promise<AiDisclosureRecord[]>;
-  markRecordsHumanEdited(workspace: string, resourceType: string, resourceId: string, updatedAt: number): Promise<number>;
+  listRecordsForResources(
+    workspace: string,
+    resourceType: string,
+    resourceIds: readonly string[],
+  ): Promise<AiDisclosureRecord[]>;
+  markRecordsHumanEdited(
+    workspace: string,
+    resourceType: string,
+    resourceId: string,
+    updatedAt: number,
+  ): Promise<number>;
 
   putTextMark(workspace: string, mark: AiTextMark, timestamps: { createdAt: number; updatedAt: number }): Promise<void>;
   listTextMarks(workspace: string, fileId: string): Promise<AiTextMark[]>;
-  markTextMarksHumanEdited(workspace: string, fileId: string, blockKey: string | undefined, editedAtIso: string, updatedAt: number): Promise<AiTextMark[]>;
+  markTextMarksHumanEdited(
+    workspace: string,
+    fileId: string,
+    blockKey: string | undefined,
+    editedAtIso: string,
+    updatedAt: number,
+  ): Promise<AiTextMark[]>;
   atomically<T>(work: (repository: AiDisclosureRepository) => Promise<T>): Promise<T>;
 }
 
@@ -89,22 +103,35 @@ export function memoryAiDisclosure(): AiDisclosureRepository {
     },
     async getRecord(workspace, id) {
       const found = records.get(recKey(workspace, id));
-      return found ? { ...found, standards: [...found.standards], ...(found.details ? { details: structuredClone(found.details) } : {}) } : undefined;
+      return found
+        ? {
+            ...found,
+            standards: [...found.standards],
+            ...(found.details ? { details: structuredClone(found.details) } : {}),
+          }
+        : undefined;
     },
     async listRecords(workspace, filter = {}) {
       const limit = Math.max(1, Math.min(500, filter.limit ?? 100));
       return [...records.values()]
-        .filter((row) => row.workspace === workspace
-          && (!filter.modelUse || row.modelUse === filter.modelUse)
-          && (!filter.contentKind || row.contentKind === filter.contentKind)
-          && (!filter.sourceOrigin || row.sourceOrigin === filter.sourceOrigin)
-          && (!filter.resourceType || row.resourceType === filter.resourceType)
-          && (!filter.resourceId || row.resourceId === filter.resourceId)
-          && (filter.from === undefined || row.createdAt >= filter.from)
-          && (filter.to === undefined || row.createdAt <= filter.to))
+        .filter(
+          (row) =>
+            row.workspace === workspace &&
+            (!filter.modelUse || row.modelUse === filter.modelUse) &&
+            (!filter.contentKind || row.contentKind === filter.contentKind) &&
+            (!filter.sourceOrigin || row.sourceOrigin === filter.sourceOrigin) &&
+            (!filter.resourceType || row.resourceType === filter.resourceType) &&
+            (!filter.resourceId || row.resourceId === filter.resourceId) &&
+            (filter.from === undefined || row.createdAt >= filter.from) &&
+            (filter.to === undefined || row.createdAt <= filter.to),
+        )
         .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
         .slice(0, limit)
-        .map((row) => ({ ...row, standards: [...row.standards], ...(row.details ? { details: structuredClone(row.details) } : {}) }));
+        .map((row) => ({
+          ...row,
+          standards: [...row.standards],
+          ...(row.details ? { details: structuredClone(row.details) } : {}),
+        }));
     },
     async listRecordsForResources(workspace, resourceType, resourceIds) {
       if (!resourceIds.length) return [];
@@ -112,12 +139,21 @@ export function memoryAiDisclosure(): AiDisclosureRepository {
       return [...records.values()]
         .filter((row) => row.workspace === workspace && row.resourceType === resourceType && wanted.has(row.resourceId))
         .sort((a, b) => b.updatedAt - a.updatedAt || b.createdAt - a.createdAt || a.id.localeCompare(b.id))
-        .map((row) => ({ ...row, standards: [...row.standards], ...(row.details ? { details: structuredClone(row.details) } : {}) }));
+        .map((row) => ({
+          ...row,
+          standards: [...row.standards],
+          ...(row.details ? { details: structuredClone(row.details) } : {}),
+        }));
     },
     async markRecordsHumanEdited(workspace, resourceType, resourceId, updatedAt) {
       let count = 0;
       for (const row of records.values()) {
-        if (row.workspace === workspace && row.resourceType === resourceType && row.resourceId === resourceId && !row.humanEdited) {
+        if (
+          row.workspace === workspace &&
+          row.resourceType === resourceType &&
+          row.resourceId === resourceId &&
+          !row.humanEdited
+        ) {
           row.humanEdited = true;
           row.updatedAt = updatedAt;
           count++;

@@ -1,4 +1,4 @@
-import type { ConfigContext } from "@open-workspace/server-core/config/service";
+import type { ConfigContext, ConfigurationService } from "@open-workspace/server-core/config/service";
 
 /** Resolve profile settings at places derived from the authenticated workspace and member. */
 export function agentProfilePlace(workspace: string, member?: string): ConfigContext {
@@ -6,15 +6,25 @@ export function agentProfilePlace(workspace: string, member?: string): ConfigCon
   return { organization: workspace, ...(member === undefined ? {} : { user: JSON.stringify([workspace, member]) }) };
 }
 import { createHash } from "node:crypto";
+import {
+  fromAgentMd,
+  INSTRUCTIONS_MAX,
+  PROFILE_PROTOCOL,
+  profileItems,
+  profileStyles,
+  toAgentMd,
+} from "@open-workspace/copilot-contracts";
+import type {
+  AgentProfileDocument,
+  ProfileInEffect,
+  ProfileItem,
+  ProfileSource,
+  ProfileValues,
+} from "@open-workspace/copilot-contracts";
+import type { ConfigLayer } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import type { ConfigLayer } from "@open-workspace/core/configuration";
-import {
-  fromAgentMd, INSTRUCTIONS_MAX, PROFILE_PROTOCOL, profileItems, profileStyles, toAgentMd,
-  type AgentProfileDocument, type ProfileInEffect, type ProfileItem, type ProfileSource, type ProfileValues,
-} from "@open-workspace/copilot-contracts";
-import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 
 /*
@@ -25,43 +35,87 @@ import type { ServerConfigDefinition } from "@open-workspace/server-core/config/
  */
 
 const KEY: Record<ProfileItem, string> = {
-  name: "copilot.profile.name", language: "copilot.profile.language", style: "copilot.profile.style", instructions: "copilot.profile",
+  name: "copilot.profile.name",
+  language: "copilot.profile.language",
+  style: "copilot.profile.style",
+  instructions: "copilot.profile",
 };
 export const POLICY = "copilot.policy";
 
 const text = (key: string, label: string, description: string, maximum = 200): ServerConfigDefinition => ({
-  key, version: 1, type: "string", label, description, scopes: ["organization", "user"], effect: "live",
+  key,
+  version: 1,
+  type: "string",
+  label,
+  description,
+  scopes: ["organization", "user"],
+  effect: "live",
   normalize: (value) => {
     const kept = String(value).trim();
-    if (kept.length > maximum) throw new WorkspaceError("invalid_input", `${label} holds at most ${maximum} characters.`);
+    if (kept.length > maximum)
+      throw new WorkspaceError("invalid_input", `${label} holds at most ${maximum} characters.`);
     return kept;
   },
 });
 
 /** The profile's settings, and the organization's policy. */
 export const profileSettings: ServerConfigDefinition[] = [
-  text(KEY.name, "Assistant's name", "What the assistant calls itself. The organization's is the default; a person may give theirs another unless the organization locks it.", 60),
+  text(
+    KEY.name,
+    "Assistant's name",
+    "What the assistant calls itself. The organization's is the default; a person may give theirs another unless the organization locks it.",
+    60,
+  ),
   {
-    ...text(KEY.language, "Answers in", "The language the assistant answers in, as a language tag such as en-US or zh-CN. Left empty, it answers in the language of the question.", 35),
+    ...text(
+      KEY.language,
+      "Answers in",
+      "The language the assistant answers in, as a language tag such as en-US or zh-CN. Left empty, it answers in the language of the question.",
+      35,
+    ),
     normalize: (value) => {
       const tag = String(value).trim();
-      if (!/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(tag)) throw new WorkspaceError("invalid_input", `${tag} is not a language tag such as en-US.`);
+      if (!/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(tag))
+        throw new WorkspaceError("invalid_input", `${tag} is not a language tag such as en-US.`);
       return tag;
     },
   },
   {
-    key: KEY.style, version: 1, type: "enum", options: [...profileStyles], default: "balanced", scopes: ["organization", "user"], effect: "live",
-    label: "Style", description: "How the assistant writes: balanced, concise, detailed, friendly or formal.",
+    key: KEY.style,
+    version: 1,
+    type: "enum",
+    options: [...profileStyles],
+    default: "balanced",
+    scopes: ["organization", "user"],
+    effect: "live",
+    label: "Style",
+    description: "How the assistant writes: balanced, concise, detailed, friendly or formal.",
   },
-  text(KEY.instructions, "Instructions", "The assistant's instructions in Markdown, the body of agent.md: who it is for, how it works and what it prefers. They grant no access and open no tool.", INSTRUCTIONS_MAX),
+  text(
+    KEY.instructions,
+    "Instructions",
+    "The assistant's instructions in Markdown, the body of agent.md: who it is for, how it works and what it prefers. They grant no access and open no tool.",
+    INSTRUCTIONS_MAX,
+  ),
   {
-    ...text(POLICY, "Organization policy for the assistant", "Instructions every assistant of the organization follows before anyone's own, which no person's agent.md changes: what to keep confidential, how to treat customers' data. They grant no access either.", INSTRUCTIONS_MAX),
+    ...text(
+      POLICY,
+      "Organization policy for the assistant",
+      "Instructions every assistant of the organization follows before anyone's own, which no person's agent.md changes: what to keep confidential, how to treat customers' data. They grant no access either.",
+      INSTRUCTIONS_MAX,
+    ),
     scopes: ["organization"],
   },
 ];
 
 const sourceOf = (layer: ConfigLayer): ProfileSource =>
-  layer === "user" ? "person" : layer === "organization" || layer === "installation" ? "organization" : layer === "default" ? "default" : "deployment";
+  layer === "user"
+    ? "person"
+    : layer === "organization" || layer === "installation"
+      ? "organization"
+      : layer === "default"
+        ? "default"
+        : "deployment";
 const versionOf = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 12);
 
 export interface ProfileChange {
@@ -92,7 +146,13 @@ export function createProfiles(configuration: ConfigurationService) {
       versions.push(own.version);
       if (typeof own.value === "string" && own.value) values[item] = own.value;
     }
-    return { protocol: PROFILE_PROTOCOL, scope, version: versions.join("."), owner: scope === "person" ? context.actor.id : context.workspace, ...values };
+    return {
+      protocol: PROFILE_PROTOCOL,
+      scope,
+      version: versions.join("."),
+      owner: scope === "person" ? context.actor.id : context.workspace,
+      ...values,
+    };
   }
 
   /** The profile in effect for the caller, item by item with where each comes from, and the policy above it. */
@@ -102,11 +162,21 @@ export function createProfiles(configuration: ConfigurationService) {
     for (const item of profileItems) {
       const setting = await reader.resolve(KEY[item], places(context));
       const value = typeof setting.value === "string" && setting.value ? setting.value : undefined;
-      items[item] = { ...(value === undefined ? {} : { value }), source: value === undefined ? "default" : sourceOf(setting.source), ...(setting.locked ? { locked: setting.locked.reason } : {}) };
+      items[item] = {
+        ...(value === undefined ? {} : { value }),
+        source: value === undefined ? "default" : sourceOf(setting.source),
+        ...(setting.locked ? { locked: setting.locked.reason } : {}),
+      };
     }
     const policySetting = await reader.resolve(POLICY, places(context));
-    const policy = typeof policySetting.value === "string" && policySetting.value
-      ? { text: policySetting.value, source: sourceOf(policySetting.source) === "organization" ? "organization" as const : "deployment" as const } : undefined;
+    const policy =
+      typeof policySetting.value === "string" && policySetting.value
+        ? {
+            text: policySetting.value,
+            source:
+              sourceOf(policySetting.source) === "organization" ? ("organization" as const) : ("deployment" as const),
+          }
+        : undefined;
     const [organization, person] = await Promise.all([stored("organization", context), stored("person", context)]);
     return { version: versionOf({ items, policy }), items, ...(policy ? { policy } : {}), organization, person };
   }
@@ -119,7 +189,8 @@ export function createProfiles(configuration: ConfigurationService) {
     if (request.scope === "organization" && !administers(context.role) && !context.scopes.includes("admin")) {
       throw new WorkspaceError("forbidden", "Only the organization's administrators change its assistant's profile.");
     }
-    if (request.markdown === undefined && !request.items) throw new WorkspaceError("invalid_input", "Give an agent.md or the items to change.");
+    if (request.markdown === undefined && !request.items)
+      throw new WorkspaceError("invalid_input", "Give an agent.md or the items to change.");
     let wanted: Partial<Record<ProfileItem, string | null>> = { ...request.items };
     let problems: string[] = [];
     if (request.markdown !== undefined) {
@@ -139,7 +210,12 @@ export function createProfiles(configuration: ConfigurationService) {
       const own = await configuration.stored(key, scope, at);
       if (value === null && own.value === undefined) continue;
       if (value !== null && value === own.value) continue;
-      const above = await configuration.preview(key, scope, at, { value: value ?? undefined, expectedVersion: own.version, actor: context.actor.id }).then(() => undefined, (error: unknown) => error);
+      const above = await configuration
+        .preview(key, scope, at, { value: value ?? undefined, expectedVersion: own.version, actor: context.actor.id })
+        .then(
+          () => undefined,
+          (error: unknown) => error,
+        );
       if (above) {
         skipped.push({ item, reason: above instanceof Error ? above.message : String(above) });
         continue;
@@ -151,9 +227,12 @@ export function createProfiles(configuration: ConfigurationService) {
   }
 
   return {
-    inEffect, change,
+    inEffect,
+    change,
     /** A scope's own profile as agent.md, for export. */
-    async markdown(scope: "person" | "organization", context: ExecutionContext) { return toAgentMd(await stored(scope, context)); },
+    async markdown(scope: "person" | "organization", context: ExecutionContext) {
+      return toAgentMd(await stored(scope, context));
+    },
     keys: KEY,
   };
 }

@@ -78,7 +78,10 @@ export interface WorktreeParty {
   app?: { client: string; name: string };
 }
 
-export interface WorktreeStep { by: WorktreeParty; at: number }
+export interface WorktreeStep {
+  by: WorktreeParty;
+  at: number;
+}
 
 /** One worktree of a document: who wrote it, who reviewed it and who merged it (AGP-053). */
 export interface DocumentWorktree {

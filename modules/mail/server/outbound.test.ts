@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { test, type TestContext } from "node:test";
-import { deriveContext } from "@open-workspace/intl/context";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { deriveContext } from "@open-workspace/intl/context";
 import { dynamicSelfHostedOutbound, nativeOutbound } from "./outbound.ts";
 import { nativeClient } from "./providers/native.ts";
 import { mailSettingsOf } from "./settings.ts";
@@ -21,13 +22,21 @@ import { mailSettingsOf } from "./settings.ts";
 
 const standIn = fileURLToPath(new URL("../../../tests/support/native-mail-server.mjs", import.meta.url));
 const SECRET = "outbound-stand-in-secret";
-const SENDER = "no-reply@openworkspace.test", BOB = "bob@openworkspace.test";
+const SENDER = "no-reply@openworkspace.test",
+  BOB = "bob@openworkspace.test";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 async function launch(context: TestContext) {
-  const child = spawn(process.execPath, [standIn], { env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: SECRET }, stdio: ["ignore", "pipe", "inherit"] });
-  context.after(async () => { const closed = once(child, "exit"); child.kill(); await closed; });
-  const [line] = await once(createInterface({ input: child.stdout! }), "line") as [string];
+  const child = spawn(process.execPath, [standIn], {
+    env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: SECRET },
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  context.after(async () => {
+    const closed = once(child, "exit");
+    child.kill();
+    await closed;
+  });
+  const [line] = (await once(createInterface({ input: child.stdout! }), "line")) as [string];
   return /(http:\/\/\S+)/.exec(line)![1];
 }
 
@@ -37,35 +46,51 @@ function nativeApi(url: string) {
     client,
     async messages(address: string) {
       const page = await client.search({ address }, { folder: "all", limit: 20 });
-      return Promise.all(page.messages.map(async (summary) => {
-        const thread = await client.thread({ address }, summary.id);
-        const rawBytes = await client.original({ address }, summary.id);
-        return {
-          ...summary,
-          detail: thread?.messages.find((m) => m.id === summary.id),
-          raw: rawBytes ? Buffer.from(rawBytes).toString("utf8") : "",
-        };
-      }));
+      return Promise.all(
+        page.messages.map(async (summary) => {
+          const thread = await client.thread({ address }, summary.id);
+          const rawBytes = await client.original({ address }, summary.id);
+          return {
+            ...summary,
+            detail: thread?.messages.find((m) => m.id === summary.id),
+            raw: rawBytes ? Buffer.from(rawBytes).toString("utf8") : "",
+          };
+        }),
+      );
     },
     async deliveries() {
       const res = await fetch(`${url}/internal/v1/delivery?workspaceId=default`, {
         headers: { authorization: `Bearer ${SECRET}`, "x-workspace-id": "default" },
       });
-      return ((await res.json()) as { items: { sendId: string; envId: string; from: string; recipients: { recipient: string; status: string }[] }[] }).items;
+      return (
+        (await res.json()) as {
+          items: { sendId: string; envId: string; from: string; recipients: { recipient: string; status: string }[] }[];
+        }
+      ).items;
     },
   };
 }
 
 const connected = (url: string) => async () => ({ url, secret: SECRET });
-const decoded = (raw: string, type: string) => Buffer.from(new RegExp(`Content-Type: ${type}[^]*?\\r\\n\\r\\n([A-Za-z0-9+/=\\r\\n]+?)\\r\\n(--|$)`).exec(raw)?.[1].replace(/\r\n/g, "") ?? "", "base64").toString("utf8");
+const decoded = (raw: string, type: string) =>
+  Buffer.from(
+    new RegExp(`Content-Type: ${type}[^]*?\\r\\n\\r\\n([A-Za-z0-9+/=\\r\\n]+?)\\r\\n(--|$)`)
+      .exec(raw)?.[1]
+      .replace(/\r\n/g, "") ?? "",
+    "base64",
+  ).toString("utf8");
 
 test("without a configured native mail server the route is not ready, with why, and nothing is submitted", async () => {
   const none = nativeOutbound({ connection: async () => undefined });
   assert.deepEqual(await none.state("default"), {
     ready: false,
-    reason: "The organization has no mail server: an administrator configures the native mail service in Admin › Apps › Mail.",
+    reason:
+      "The organization has no mail server: an administrator configures the native mail service in Admin › Apps › Mail.",
   });
-  await assert.rejects(none.submit("default", { to: BOB, subject: "Hi", text: "Hi", from: { address: SENDER } }), (error: unknown) => error instanceof WorkspaceError && error.code === "not_configured");
+  await assert.rejects(
+    none.submit("default", { to: BOB, subject: "Hi", text: "Hi", from: { address: SENDER } }),
+    (error: unknown) => error instanceof WorkspaceError && error.code === "not_configured",
+  );
   const half = nativeOutbound({ connection: async () => ({ reason: "The mail server's address is not set." }) });
   assert.deepEqual(await half.state("default"), { ready: false, reason: "The mail server's address is not set." });
   assert.equal(none.module, "mail");
@@ -83,16 +108,25 @@ test("without a configured native mail server the route is not ready, with why, 
 test("a message leaves through the native mail server from the sender's address, with an envelope id, and nobody keeps it", async (context) => {
   const url = await launch(context);
   const values: Record<string, ConfigValue> = { "mail.native.mode": "test", "mail.native.url": url };
-  const settings = mailSettingsOf({ value: async <T extends ConfigValue>(key: string) => values[key] as T | undefined, secret: async () => SECRET });
+  const settings = mailSettingsOf({
+    value: async <T extends ConfigValue>(key: string) => values[key] as T | undefined,
+    secret: async () => SECRET,
+  });
   const server = dynamicSelfHostedOutbound({ settings });
   const stand = nativeApi(url);
   // On this machine the instance answers, and its address names no host for an SPF record.
   assert.deepEqual(await server.state("default"), { ready: true });
 
-  const invitation = "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:planning-1\r\nSUMMARY:Planning\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+  const invitation =
+    "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:planning-1\r\nSUMMARY:Planning\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
   await server.submit("default", {
-    to: BOB, subject: "Hedy invited you to Planning", text: "Planning, Friday 10:00.\nhttps://workspace.example/#/join/single-use", language: "en-US",
-    calendar: { method: "REQUEST", content: invitation }, workspace: "default", from: { address: SENDER, name: "Acme" },
+    to: BOB,
+    subject: "Hedy invited you to Planning",
+    text: "Planning, Friday 10:00.\nhttps://workspace.example/#/join/single-use",
+    language: "en-US",
+    calendar: { method: "REQUEST", content: invitation },
+    workspace: "default",
+    from: { address: SENDER, name: "Acme" },
   });
 
   const [received] = await stand.messages(BOB);
@@ -123,15 +157,24 @@ test("refusals that will not change are final, and an instance that does not ans
   const url = await launch(context);
   const server = nativeOutbound({ connection: connected(url) });
   // The local test refuses mail to other domains (MAT-01): final, with the server's answer.
-  await assert.rejects(server.submit("default", { to: "someone@example.com", subject: "Hi", text: "Hi", from: { address: SENDER } }),
-    (error: unknown) => error instanceof WorkspaceError && error.code === "precondition_failed" && /550 5\.1\.1/.test(error.message));
+  await assert.rejects(
+    server.submit("default", { to: "someone@example.com", subject: "Hi", text: "Hi", from: { address: SENDER } }),
+    (error: unknown) =>
+      error instanceof WorkspaceError && error.code === "precondition_failed" && /550 5\.1\.1/.test(error.message),
+  );
 
   // Nothing answers at the address: not ready with why, and a submission fails as one to try again (not a WorkspaceError).
-  const gone = nativeOutbound({ connection: async () => ({ url: "http://127.0.0.1:9", secret: SECRET }), timeoutMs: 2_000 });
+  const gone = nativeOutbound({
+    connection: async () => ({ url: "http://127.0.0.1:9", secret: SECRET }),
+    timeoutMs: 2_000,
+  });
   const state = await gone.state("default");
   assert.equal(state.ready, false);
   assert.match((state as { reason: string }).reason, /does not answer/);
-  await assert.rejects(gone.submit("default", { to: BOB, subject: "Hi", text: "Hi", from: { address: SENDER } }), (error: unknown) => error instanceof Error && !(error instanceof WorkspaceError));
+  await assert.rejects(
+    gone.submit("default", { to: BOB, subject: "Hi", text: "Hi", from: { address: SENDER } }),
+    (error: unknown) => error instanceof Error && !(error instanceof WorkspaceError),
+  );
 });
 
 test("the instance's host names the SPF record and its DKIM key is given as the record to publish", async (context) => {

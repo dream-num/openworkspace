@@ -5,24 +5,38 @@ import type { SearchEngine } from "@open-workspace/engine-search";
 import type { KnowledgeRepository, SearchCheckpoint } from "./repository.ts";
 import { tantivy } from "./tantivy.ts";
 
-test("SRC-007 retries one failed publication without another read and yields on persistent failure", async t => {
+test("SRC-007 retries one failed publication without another read and yields on persistent failure", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const saved = new Map<string, SearchCheckpoint>();
   const attempts: string[] = [];
   const store: Partial<KnowledgeRepository> = {
-    async searchCheckpoint(id) { return saved.get(id) ?? { version: 0, key: "" }; },
-    async searchChanges(_id, cursor) { return cursor.version ? [] : [{ version: 1, key: "file" }]; },
-    async searchExport() { return []; },
-    async saveSearchCheckpoint(id, _target, _previous, cursor) { saved.set(id, cursor); },
-    async searchLag() { return 0; },
+    async searchCheckpoint(id) {
+      return saved.get(id) ?? { version: 0, key: "" };
+    },
+    async searchChanges(_id, cursor) {
+      return cursor.version ? [] : [{ version: 1, key: "file" }];
+    },
+    async searchExport() {
+      return [];
+    },
+    async saveSearchCheckpoint(id, _target, _previous, cursor) {
+      saved.set(id, cursor);
+    },
+    async searchLag() {
+      return 0;
+    },
   };
   const engine: Partial<SearchEngine> = {
-    async checkpoint(id) { return saved.get(id); },
+    async checkpoint(id) {
+      return saved.get(id);
+    },
     async applyBatch(id) {
       attempts.push(id);
       if (id === "busy" || attempts.length === 1) throw new Error("writer unavailable");
     },
-    async stats() { return { docs: 0, diskBytes: 1, segments: 1 }; },
+    async stats() {
+      return { docs: 0, diskBytes: 1, segments: 1 };
+    },
     async close() {},
   };
   const local = tantivy(store as KnowledgeRepository, engine as SearchEngine, undefined);
@@ -47,22 +61,40 @@ test("SRC-007 retries one failed publication without another read and yields on 
   assert.equal(saved.has("busy"), false);
 });
 
-test("SRC-007 a failed SQL acknowledgement cannot turn a retry into repeated native rebuilds", async t => {
+test("SRC-007 a failed SQL acknowledgement cannot turn a retry into repeated native rebuilds", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
-  const start = { version: 0, key: "" }, page = { version: 1, key: "file" };
+  const start = { version: 0, key: "" },
+    page = { version: 1, key: "file" };
   let disk: SearchCheckpoint | undefined;
-  let saves = 0, drops = 0;
+  let saves = 0,
+    drops = 0;
   const store: Partial<KnowledgeRepository> = {
-    async searchCheckpoint() { return start; },
-    async searchChanges() { return [page]; },
-    async searchExport() { return []; },
-    async saveSearchCheckpoint() { saves++; throw new Error("database unavailable"); },
+    async searchCheckpoint() {
+      return start;
+    },
+    async searchChanges() {
+      return [page];
+    },
+    async searchExport() {
+      return [];
+    },
+    async saveSearchCheckpoint() {
+      saves++;
+      throw new Error("database unavailable");
+    },
     async resetSearchCheckpoint() {},
   };
   const engine: Partial<SearchEngine> = {
-    async checkpoint() { return disk; },
-    async applyBatch(_id, batch) { disk = batch.checkpoint; },
-    async dropWorkspace() { drops++; disk = undefined; },
+    async checkpoint() {
+      return disk;
+    },
+    async applyBatch(_id, batch) {
+      disk = batch.checkpoint;
+    },
+    async dropWorkspace() {
+      drops++;
+      disk = undefined;
+    },
     async close() {},
   };
   const local = tantivy(store as KnowledgeRepository, engine as SearchEngine, undefined);

@@ -1,4 +1,5 @@
-import { type Hash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import type { Hash } from "node:crypto";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { FilesRepository, StoredContent } from "./repository.ts";
 
@@ -13,7 +14,8 @@ import type { FilesRepository, StoredContent } from "./repository.ts";
  */
 
 /** Where a file's bytes are: their key, or the file's id for content stored before N1. */
-export const blobOf = (id: string, content: StoredContent | undefined) => content?.kind === "bytes" ? content.blob ?? id : undefined;
+export const blobOf = (id: string, content: StoredContent | undefined) =>
+  content?.kind === "bytes" ? (content.blob ?? id) : undefined;
 
 /** A key never used before, for new bytes of a file. */
 export const newBlobKey = (id: string) => `${id}.${randomUUID()}`;
@@ -33,7 +35,11 @@ export const UPLOAD_LIFETIME = 7 * 24 * 60 * 60 * 1000;
  * ends and can be answered with the reason: breaking it off would leave the browser with a closed connection.
  * `counted` says how many arrived.
  */
-export async function* capped(source: AsyncIterable<Uint8Array>, limit: number, counted: { bytes: number; hash: Hash }) {
+export async function* capped(
+  source: AsyncIterable<Uint8Array>,
+  limit: number,
+  counted: { bytes: number; hash: Hash },
+) {
   for await (const chunk of source) {
     counted.bytes += chunk.length;
     if (counted.bytes <= limit) {
@@ -44,7 +50,10 @@ export async function* capped(source: AsyncIterable<Uint8Array>, limit: number, 
 }
 
 /** The one range of bytes a `Range` header asks for, as RFC 9110 reads it; `undefined` for the whole. */
-export function byteRange(header: string | undefined, size: number | undefined): { start: number; end: number } | "unsatisfiable" | undefined {
+export function byteRange(
+  header: string | undefined,
+  size: number | undefined,
+): { start: number; end: number } | "unsatisfiable" | undefined {
   const asked = /^bytes=(\d*)-(\d*)$/.exec(header?.trim() ?? "");
   if (!asked || size === undefined || (!asked[1] && !asked[2])) return undefined;
   const [start, end] = asked[1]
@@ -66,12 +75,18 @@ export async function textOf(stream: AsyncIterable<Uint8Array>) {
  */
 export function releasing(repository: FilesRepository, release: (keys: string[]) => Promise<void>): FilesRepository {
   const wrap = (store: FilesRepository, freed: string[] | undefined): FilesRepository => {
-    const settle = async (keys: string[]) => { if (freed) freed.push(...keys); else if (keys.length) await release(keys); };
-    async function transaction<T>(begin: FilesRepository["atomically"], change: (store: FilesRepository) => Promise<T>) {
+    const settle = async (keys: string[]) => {
+      if (freed) freed.push(...keys);
+      else if (keys.length) await release(keys);
+    };
+    async function transaction<T>(
+      begin: FilesRepository["atomically"],
+      change: (store: FilesRepository) => Promise<T>,
+    ) {
       // Bytes released by a nested save wait for the outer transaction to commit.
-      if (freed) return begin(inside => change(wrap(inside, freed)));
+      if (freed) return begin((inside) => change(wrap(inside, freed)));
       const mine: string[] = [];
-      const result = await begin(inside => change(wrap(inside, mine)));
+      const result = await begin((inside) => change(wrap(inside, mine)));
       if (mine.length) await release(mine);
       return result;
     }
@@ -101,8 +116,9 @@ export function releasing(repository: FilesRepository, release: (keys: string[])
         await settle(settled.released);
         return settled;
       },
-      atomically: change => transaction(store.atomically.bind(store), change),
-      checklistTransaction: store.checklistTransaction && (change => transaction(store.checklistTransaction!.bind(store), change)),
+      atomically: (change) => transaction(store.atomically.bind(store), change),
+      checklistTransaction:
+        store.checklistTransaction && ((change) => transaction(store.checklistTransaction!.bind(store), change)),
     };
   };
   return wrap(repository, undefined);
@@ -112,13 +128,19 @@ export function releasing(repository: FilesRepository, release: (keys: string[])
  * Removes the bytes no row names that were written before `now - grace`, and what pending uploads begun before
  * `pendingBefore` left behind. Answers how many of each it removed.
  */
-export async function sweepBlobs(options: { repository: FilesRepository; blobs: BlobStorage; now: number; grace?: number; pendingBefore?: number }) {
+export async function sweepBlobs(options: {
+  repository: FilesRepository;
+  blobs: BlobStorage;
+  now: number;
+  grace?: number;
+  pendingBefore?: number;
+}) {
   const { repository, blobs, now } = options;
   const before = now - (options.grace ?? SWEEP_GRACE);
   let removed = 0;
   let batch: string[] = [];
   const settle = async () => {
-    const bytes = (key: string) => key.endsWith(SUMS) ? key.slice(0, -SUMS.length) : key;
+    const bytes = (key: string) => (key.endsWith(SUMS) ? key.slice(0, -SUMS.length) : key);
     const named = new Set(await repository.referencedBlobs([...new Set(batch.map(bytes))]));
     for (const key of batch) {
       if (named.has(bytes(key))) continue;

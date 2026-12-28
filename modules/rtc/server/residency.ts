@@ -1,9 +1,9 @@
-import { texts } from "./texts.ts";
 import { CALL_RESOURCE } from "@open-workspace/core/call";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ProviderPlacement, RegionPolicyService } from "@open-workspace/server-core/region";
+import { texts } from "./texts.ts";
 
 /*
  * Where a call's media is computed, against the organization's residency policy (R8; RTC-050, RAT-28; G9).
@@ -15,12 +15,17 @@ import type { ProviderPlacement, RegionPolicyService } from "@open-workspace/ser
  * does not count as meeting a policy that limits processing (RTC-050); where nothing limits, it is this deployment's.
  */
 
-export interface MediaRefusal { state: "not_configured" | "unavailable"; reason: string }
+export interface MediaRefusal {
+  state: "not_configured" | "unavailable";
+  reason: string;
+}
 
 export function mediaResidency(configuration: ConfigurationService, region: RegionPolicyService | undefined) {
   const mediaRegion = async () => (await configuration.value<string>("rtc.mediaRegion"))?.trim() || undefined;
   const target = (call: string | undefined, workspace: string, where: string | undefined) => ({
-    service: "rtc", ...(where ? { region: where } : {}), ...(call ? { resources: [{ workspace, type: CALL_RESOURCE, id: call }] } : {}),
+    service: "rtc",
+    ...(where ? { region: where } : {}),
+    ...(call ? { resources: [{ workspace, type: CALL_RESOURCE, id: call }] } : {}),
   });
 
   /**
@@ -33,7 +38,10 @@ export function mediaResidency(configuration: ConfigurationService, region: Regi
     async function denied(code?: string): Promise<MediaRefusal> {
       const t = await texts(context);
       if (code === "unavailable") return { state: "unavailable", reason: t("rtc.media.restricted") };
-      return { state: "not_configured", reason: where ? t("rtc.media.forbidden", { region: where }) : t("rtc.media.undeclared") };
+      return {
+        state: "not_configured",
+        reason: where ? t("rtc.media.forbidden", { region: where }) : t("rtc.media.undeclared"),
+      };
     }
     if (!where || !record) {
       const decision = await region.decide(context, "process", target(call, context.workspace, where));
@@ -54,7 +62,16 @@ export function mediaResidency(configuration: ConfigurationService, region: Regi
   async function placements(configured: boolean): Promise<ProviderPlacement[]> {
     if (!configured) return [];
     const where = await mediaRegion();
-    return [{ id: "rtc.media", name: "Media service", kind: "media", ...(where ? { region: where } : {}), stores: false, processes: true }];
+    return [
+      {
+        id: "rtc.media",
+        name: "Media service",
+        kind: "media",
+        ...(where ? { region: where } : {}),
+        stores: false,
+        processes: true,
+      },
+    ];
   }
 
   /** Whether a residency policy is asked at all: the region module is installed. */

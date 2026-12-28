@@ -44,22 +44,44 @@ describe("chat classified search & resumable backfill (CL3; CHAT-070, CHAT-153)"
       classifiedAt: 1,
     });
 
-    const plain = classifyMessageContent({ text: "Plain discussion without links", mentions: [], everyone: false, files: [] }, meta);
+    const plain = classifyMessageContent(
+      { text: "Plain discussion without links", mentions: [], everyone: false, files: [] },
+      meta,
+    );
     assert.deepEqual(plain, { hasImage: false, hasVideo: false, hasLink: false, hasFile: false });
     assert.equal(storedMatchesType(asStored(plain), "text"), true);
     assert.equal(storedMatchesType(asStored(plain), "link"), false);
 
-    const codeOnly = classifyMessageContent({ text: "Check ```https://not-a-link.example.com``` and `https://inline.example.com`", mentions: [], everyone: false, files: [] }, meta);
+    const codeOnly = classifyMessageContent(
+      {
+        text: "Check ```https://not-a-link.example.com``` and `https://inline.example.com`",
+        mentions: [],
+        everyone: false,
+        files: [],
+      },
+      meta,
+    );
     assert.equal(codeOnly.hasLink, false, "URLs inside fenced or inline code must not classify as links");
     assert.equal(storedMatchesType(asStored(codeOnly), "text"), true);
     assert.equal(storedMatchesType(asStored(codeOnly), "link"), false);
 
-    const linked = classifyMessageContent({ text: "See https://openworkspace.test/docs/launch for details", mentions: [], everyone: false, files: [] }, meta);
+    const linked = classifyMessageContent(
+      { text: "See https://openworkspace.test/docs/launch for details", mentions: [], everyone: false, files: [] },
+      meta,
+    );
     assert.equal(linked.hasLink, true);
     assert.equal(storedMatchesType(asStored(linked), "link"), true);
     assert.equal(storedMatchesType(asStored(linked), "text"), true);
 
-    const mixed = classifyMessageContent({ text: "Look at https://openworkspace.test/a", mentions: [], everyone: false, files: ["img-1", "vid-1", "doc-1"] }, meta);
+    const mixed = classifyMessageContent(
+      {
+        text: "Look at https://openworkspace.test/a",
+        mentions: [],
+        everyone: false,
+        files: ["img-1", "vid-1", "doc-1"],
+      },
+      meta,
+    );
     assert.deepEqual(mixed, { hasImage: true, hasVideo: true, hasLink: true, hasFile: true });
     assert.equal(storedMatchesType(asStored(mixed), "image"), true);
     assert.equal(storedMatchesType(asStored(mixed), "video"), true);
@@ -68,10 +90,17 @@ describe("chat classified search & resumable backfill (CL3; CHAT-070, CHAT-153)"
     assert.equal(storedMatchesType(asStored(mixed), "text"), false);
   });
 
-  it("reads a page across rooms once and keeps the same file's sharing details separate", async t => {
+  it("reads a page across rooms once and keeps the same file's sharing details separate", async (t) => {
     const repository = memoryChat();
     const provider = builtinChatProvider({ repository });
-    const settings = chatSettingsOf({ async value() { return undefined; }, async secret() { return undefined; } });
+    const settings = chatSettingsOf({
+      async value() {
+        return undefined;
+      },
+      async secret() {
+        return undefined;
+      },
+    });
     const drive = fakeDrive();
     drive.add("plan", "ada", "Plan", ["grace"]);
     const resourceLinks = createResourceLinks("https://workspace.example");
@@ -79,8 +108,13 @@ describe("chat classified search & resumable backfill (CL3; CHAT-070, CHAT-153)"
       declaration: { module: "drive", types: ["drive.file"], patterns: ["/d/:file"] },
       async resolve(_context, items) {
         return items.map(({ ref }) => ({
-          ref, state: "ok", kind: "sheet", name: "Plan", summarize: false,
-          owner: { id: "ada", name: "Ada", isCaller: true }, activity: { savedAt: 1 },
+          ref,
+          state: "ok",
+          kind: "sheet",
+          name: "Plan",
+          summarize: false,
+          owner: { id: "ada", name: "Ada", isCaller: true },
+          activity: { savedAt: 1 },
           reader: { role: "manager", canShare: true, canManage: true },
         }));
       },
@@ -94,20 +128,31 @@ describe("chat classified search & resumable backfill (CL3; CHAT-070, CHAT-153)"
     await chat.send(as("grace"), { conversation: first.id, thread: a.id, text: "reply" });
     const b = await chat.send(ada, { conversation: second.id, text: "weekly second", files: ["plan"] });
     const reads = [
-      t.mock.method(repository, "providerEventsByIds"), t.mock.method(repository, "threadDetails"),
+      t.mock.method(repository, "providerEventsByIds"),
+      t.mock.method(repository, "threadDetails"),
       t.mock.method(repository, "messageDetails"),
-      t.mock.method(resourceLinks, "resolve"), t.mock.method(drive.documents, "capabilities"),
+      t.mock.method(resourceLinks, "resolve"),
+      t.mock.method(drive.documents, "capabilities"),
     ];
     const separate = [
-      t.mock.method(repository, "reactions"), t.mock.method(repository, "starredMessageIds"),
-      t.mock.method(repository, "spaceMeetingsByMessages"), t.mock.method(repository, "forwardOrigins"),
-      t.mock.method(repository, "pollsByMessages"), t.mock.method(repository, "surveysByMessages"),
+      t.mock.method(repository, "reactions"),
+      t.mock.method(repository, "starredMessageIds"),
+      t.mock.method(repository, "spaceMeetingsByMessages"),
+      t.mock.method(repository, "forwardOrigins"),
+      t.mock.method(repository, "pollsByMessages"),
+      t.mock.method(repository, "surveysByMessages"),
     ];
     const page = await search(ada, { query: "weekly" });
-    assert.deepEqual(page.results.map(message => {
-      const card = message.files[0]?.card;
-      return [message.id, message.replies?.replies, card?.state === "ok" && card.cannotOpen];
-    }), [[b.id, 0, 1], [a.id, 1, 0]]);
+    assert.deepEqual(
+      page.results.map((message) => {
+        const card = message.files[0]?.card;
+        return [message.id, message.replies?.replies, card?.state === "ok" && card.cannotOpen];
+      }),
+      [
+        [b.id, 0, 1],
+        [a.id, 1, 0],
+      ],
+    );
     for (const read of reads) assert.equal(read.mock.callCount(), 1);
     for (const read of separate) assert.equal(read.mock.callCount(), 0);
     drive.files.get("plan")!.readers.delete("grace");
@@ -118,11 +163,14 @@ describe("chat classified search & resumable backfill (CL3; CHAT-070, CHAT-153)"
     drive.documents.attachmentMetadata = async (caller, ids) => {
       assert.equal(caller.user, "grace");
       requests.push([...ids]);
-      return new Map(ids.map(id => [id, { id, state: "restricted" as const }]));
+      return new Map(ids.map((id) => [id, { id, state: "restricted" as const }]));
     };
     const restricted = await search(as("grace"), { query: "weekly" });
     assert.deepEqual(requests, [["plan"]]);
-    assert.deepEqual(restricted.results.map(view => [view.id, view.files[0].state, view.files[0].name]), [[a.id, "restricted", undefined]]);
+    assert.deepEqual(
+      restricted.results.map((view) => [view.id, view.files[0].state, view.files[0].name]),
+      [[a.id, "restricted", undefined]],
+    );
     assert.equal(restricted.results[0].files[0].card?.state, "restricted");
     assert.equal(reads.at(-1)!.mock.callCount(), 2, "batch metadata replaces individual capability reads");
   });
@@ -131,7 +179,14 @@ describe("chat classified search & resumable backfill (CL3; CHAT-070, CHAT-153)"
     let clock = 10_000;
     const repository = memoryChat();
     const provider = builtinChatProvider({ repository, now: () => clock });
-    const settings = chatSettingsOf({ async value() { return undefined; }, async secret() { return undefined; } });
+    const settings = chatSettingsOf({
+      async value() {
+        return undefined;
+      },
+      async secret() {
+        return undefined;
+      },
+    });
     const chat = createChat({ repository, provider, settings, now: () => clock });
     const search = chatSearch(chat, repository, provider);
     const ada = as("ada");
@@ -152,17 +207,24 @@ describe("chat classified search & resumable backfill (CL3; CHAT-070, CHAT-153)"
       return page;
     };
     const page = await search(as("grace"), { query: "weekly" });
-    assert.deepEqual(page.results.map(message => message.id), [kept.id]);
+    assert.deepEqual(
+      page.results.map((message) => message.id),
+      [kept.id],
+    );
     assert.equal(page.cursor, undefined);
   });
 
-  it("backfills unclassified rows in bounded resumable batches and falls back live before backfill", async t => {
+  it("backfills unclassified rows in bounded resumable batches and falls back live before backfill", async (t) => {
     const clock = 50_000;
     const repository = memoryChat();
     const provider = builtinChatProvider({ repository, now: () => clock });
     const settings = chatSettingsOf({
-      async value() { return undefined; },
-      async secret() { return undefined; },
+      async value() {
+        return undefined;
+      },
+      async secret() {
+        return undefined;
+      },
     });
     const catalog = new Map<string, { id: string; name: string; kind: string; mediaType?: string; size?: number }>([
       ["img-1", { id: "img-1", name: "cover.png", kind: "upload", mediaType: "image/png", size: 120 }],
@@ -180,7 +242,8 @@ describe("chat classified search & resumable backfill (CL3; CHAT-070, CHAT-153)"
         canShare: caller.user === "ada",
       }),
       entry: async (_ws: string, id: string) => catalog.get(id),
-      find: async (caller: { user: string }, id: string) => allowedByUser.get(caller.user)?.has(id) ? catalog.get(id) : undefined,
+      find: async (caller: { user: string }, id: string) =>
+        allowedByUser.get(caller.user)?.has(id) ? catalog.get(id) : undefined,
     } as unknown as Documents;
     const chat = createChat({ repository, provider, settings, documents, now: () => clock });
     const search = chatSearch(chat, repository, provider);
@@ -196,10 +259,25 @@ describe("chat classified search & resumable backfill (CL3; CHAT-070, CHAT-153)"
 
     const space = await chat.create(ctx("ada"), { kind: "space", name: "Media & Links", people: ["grace"] });
     const mText = await chat.send(ctx("ada"), { conversation: space.id, text: "launch alpha plain text note" });
-    const mLink = await chat.send(ctx("ada"), { conversation: space.id, text: "launch alpha https://example.test/roadmap" });
-    const mImg = await chat.send(ctx("ada"), { conversation: space.id, text: "launch alpha picture", files: ["img-1"] });
-    const mVid = await chat.send(ctx("ada"), { conversation: space.id, text: "launch alpha recording", files: ["vid-1"] });
-    const mPdf = await chat.send(ctx("ada"), { conversation: space.id, text: "launch alpha handbook", files: ["pdf-1"] });
+    const mLink = await chat.send(ctx("ada"), {
+      conversation: space.id,
+      text: "launch alpha https://example.test/roadmap",
+    });
+    const mImg = await chat.send(ctx("ada"), {
+      conversation: space.id,
+      text: "launch alpha picture",
+      files: ["img-1"],
+    });
+    const mVid = await chat.send(ctx("ada"), {
+      conversation: space.id,
+      text: "launch alpha recording",
+      files: ["vid-1"],
+    });
+    const mPdf = await chat.send(ctx("ada"), {
+      conversation: space.id,
+      text: "launch alpha handbook",
+      files: ["pdf-1"],
+    });
 
     // Simulate legacy pre-CL3 rows by wiping classification flags & classifiedAt on all 5 messages.
     for (const msg of [mText, mLink, mImg, mVid, mPdf]) {
@@ -218,11 +296,20 @@ describe("chat classified search & resumable backfill (CL3; CHAT-070, CHAT-153)"
     // Before backfill: combined keyword + type search still finds unclassified matches via live fallback,
     // while enforcing per-reader Drive access (Grace cannot match restricted img-1 / vid-1).
     const adaCombinedLink = await search(ctx("ada"), { query: "launch", type: "link" });
-    assert.deepEqual(adaCombinedLink.results.map((r) => r.id), [mLink.id]);
+    assert.deepEqual(
+      adaCombinedLink.results.map((r) => r.id),
+      [mLink.id],
+    );
     const assembly = t.mock.method(repository, "threadDetails");
     const adaCombinedImg = await search(ctx("ada"), { query: "launch", type: "image" });
-    assert.deepEqual(assembly.mock.calls.flatMap(call => call.arguments[2].map(row => row.root)), [mPdf.id, mVid.id, mImg.id]);
-    assert.deepEqual(adaCombinedImg.results.map((r) => r.id), [mImg.id]);
+    assert.deepEqual(
+      assembly.mock.calls.flatMap((call) => call.arguments[2].map((row) => row.root)),
+      [mPdf.id, mVid.id, mImg.id],
+    );
+    assert.deepEqual(
+      adaCombinedImg.results.map((r) => r.id),
+      [mImg.id],
+    );
     const graceCombinedImg = await search(ctx("grace"), { query: "launch", type: "image" });
     assert.deepEqual(graceCombinedImg.results, [], "unauthorized reader must not see restricted image match");
 
@@ -236,14 +323,32 @@ describe("chat classified search & resumable backfill (CL3; CHAT-070, CHAT-153)"
     assert.deepEqual(await chat.backfillClassifications("acme", 2), { processed: 0, remaining: false });
 
     // After backfill: type-only search works across all 5 types and enforces per-reader Drive access!
-    assert.deepEqual((await search(ctx("ada"), { type: "text" })).results.map((r) => r.id), [mLink.id, mText.id]);
-    assert.deepEqual((await search(ctx("ada"), { type: "link" })).results.map((r) => r.id), [mLink.id]);
-    assert.deepEqual((await search(ctx("ada"), { type: "image" })).results.map((r) => r.id), [mImg.id]);
-    assert.deepEqual((await search(ctx("ada"), { type: "video" })).results.map((r) => r.id), [mVid.id]);
-    assert.deepEqual((await search(ctx("ada"), { type: "file" })).results.map((r) => r.id), [mPdf.id]);
+    assert.deepEqual(
+      (await search(ctx("ada"), { type: "text" })).results.map((r) => r.id),
+      [mLink.id, mText.id],
+    );
+    assert.deepEqual(
+      (await search(ctx("ada"), { type: "link" })).results.map((r) => r.id),
+      [mLink.id],
+    );
+    assert.deepEqual(
+      (await search(ctx("ada"), { type: "image" })).results.map((r) => r.id),
+      [mImg.id],
+    );
+    assert.deepEqual(
+      (await search(ctx("ada"), { type: "video" })).results.map((r) => r.id),
+      [mVid.id],
+    );
+    assert.deepEqual(
+      (await search(ctx("ada"), { type: "file" })).results.map((r) => r.id),
+      [mPdf.id],
+    );
 
     assert.deepEqual((await search(ctx("grace"), { type: "image" })).results, []);
     assert.deepEqual((await search(ctx("grace"), { type: "video" })).results, []);
-    assert.deepEqual((await search(ctx("grace"), { type: "file" })).results.map((r) => r.id), [mPdf.id]);
+    assert.deepEqual(
+      (await search(ctx("grace"), { type: "file" })).results.map((r) => r.id),
+      [mPdf.id],
+    );
   });
 });

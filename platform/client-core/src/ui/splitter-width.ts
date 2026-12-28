@@ -1,8 +1,12 @@
 /** How narrow and how wide a panel may be drawn, in whole pixels. */
-export interface SplitterLimits { least: number; most: number }
+export interface SplitterLimits {
+  least: number;
+  most: number;
+}
 
 /** Whole pixels, so that the width that is kept, the one that is drawn and the one a screen reader says agree. */
-export const withinLimits = (width: number, { least, most }: SplitterLimits) => Math.min(most, Math.max(least, Math.round(width)));
+export const withinLimits = (width: number, { least, most }: SplitterLimits) =>
+  Math.min(most, Math.max(least, Math.round(width)));
 
 const STEP = 16;
 
@@ -12,9 +16,13 @@ const STEP = 16;
  */
 export function keyedWidth(key: string, width: number, limits: SplitterLimits, rtl: boolean): number | undefined {
   switch (key) {
-    case "ArrowLeft": return withinLimits(width + (rtl ? -STEP : STEP), limits);
-    case "ArrowRight": return withinLimits(width + (rtl ? STEP : -STEP), limits);
-    case "Home": return limits.least;
-    case "End": return limits.most;
+    case "ArrowLeft":
+      return withinLimits(width + (rtl ? -STEP : STEP), limits);
+    case "ArrowRight":
+      return withinLimits(width + (rtl ? STEP : -STEP), limits);
+    case "Home":
+      return limits.least;
+    case "End":
+      return limits.most;
   }
 }

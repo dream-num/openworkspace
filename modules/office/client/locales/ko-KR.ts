@@ -1,30 +1,37 @@
 export default {
   "office.admin.advanced": "고급 설정",
-  "office.admin.collaboration.beyond": "서버 수가 라이선스 한도를 초과했습니다. 서버 수를 줄이거나 라이선스를 업데이트하세요.",
+  "office.admin.collaboration.beyond":
+    "서버 수가 라이선스 한도를 초과했습니다. 서버 수를 줄이거나 라이선스를 업데이트하세요.",
   "office.admin.collaboration.check": "라이선스 확인",
-  "office.admin.collaboration.hint": "한 서버에서 여러 사람이 함께 편집할 수 있습니다. LAN 액세스를 켠 후 같은 네트워크의 사용자와 LAN 주소를 공유하세요. localhost와 127.*는 내 기기에서만 작동합니다.",
+  "office.admin.collaboration.hint":
+    "한 서버에서 여러 사람이 함께 편집할 수 있습니다. LAN 액세스를 켠 후 같은 네트워크의 사용자와 LAN 주소를 공유하세요. localhost와 127.*는 내 기기에서만 작동합니다.",
   "office.admin.collaboration.limit": "Univer 라이선스에서 {count, plural, other {노드 #개}}를 허용합니다.",
-  "office.admin.collaboration.localHint": "네트워크에서 함께 편집하려면 먼저 LAN 주소를 지원하는 라이선스를 받으세요. 그런 다음 LAN 액세스를 켜고 해당 주소를 공유하세요.",
-  "office.admin.collaboration.missing": "아직 보고한 공동작업 서버가 없습니다. 공동작업 서비스가 실행 중인지 확인하세요.",
+  "office.admin.collaboration.localHint":
+    "네트워크에서 함께 편집하려면 먼저 LAN 주소를 지원하는 라이선스를 받으세요. 그런 다음 LAN 액세스를 켜고 해당 주소를 공유하세요.",
+  "office.admin.collaboration.missing":
+    "아직 보고한 공동작업 서버가 없습니다. 공동작업 서비스가 실행 중인지 확인하세요.",
   "office.admin.collaboration.noLimit": "Univer 라이선스는 노드 수를 제한하지 않습니다.",
   "office.admin.collaboration.one": "단일 머신",
   "office.admin.collaboration.oneHint": "다중 노드 라이선스는 공동작업 서버를 여러 대 사용할 때만 필요합니다.",
   "office.admin.collaboration.online": "{count, plural, other {공동작업 서버 #대 온라인}}",
   "office.admin.collaboration.refused": "서버 한 대로 제한",
-  "office.admin.collaboration.refusedHint": "수정사항을 동기화하려면 모두 같은 공동작업 서버를 사용하세요. 서버를 추가하려면 아래에서 다중 노드 라이선스를 업로드하세요.",
+  "office.admin.collaboration.refusedHint":
+    "수정사항을 동기화하려면 모두 같은 공동작업 서버를 사용하세요. 서버를 추가하려면 아래에서 다중 노드 라이선스를 업로드하세요.",
   "office.admin.collaboration.several": "서버 간 편집",
   "office.admin.collaboration.severalHint": "서로 다른 서버에 연결한 편집자가 같은 문서를 함께 편집할 수 있습니다.",
   "office.admin.collaboration.title": "공동작업 서버",
   "office.admin.docMgmt.accentColor": "기본 강조 색상",
   "office.admin.docMgmt.accentPlaceholder": "inherit 또는 #1a73e8",
   "office.admin.docMgmt.archiveTemplate": "보관",
-  "office.admin.docMgmt.brandingLead": "멤버가 새 문서를 만들 때 조직의 글꼴, 강조 색상, 머리글 텍스트, 슬라이드 테마를 자동으로 적용합니다.",
+  "office.admin.docMgmt.brandingLead":
+    "멤버가 새 문서를 만들 때 조직의 글꼴, 강조 색상, 머리글 텍스트, 슬라이드 테마를 자동으로 적용합니다.",
   "office.admin.docMgmt.brandingSaved": "문서 브랜드 기본값이 저장되었습니다.",
   "office.admin.docMgmt.brandingTitle": "문서 브랜딩",
   "office.admin.docMgmt.defaultCategory": "일반",
   "office.admin.docMgmt.deleteTemplate": "삭제",
   "office.admin.docMgmt.effectivePreview": "적용되는 기본값",
-  "office.admin.docMgmt.effectiveSummary": "글꼴: {font} · 강조 색상: {color} · 머리글: {header} · 슬라이드 테마: {theme}",
+  "office.admin.docMgmt.effectiveSummary":
+    "글꼴: {font} · 강조 색상: {color} · 머리글: {header} · 슬라이드 테마: {theme}",
   "office.admin.docMgmt.enableBranding": "문서에 브랜드 기본값 자동 적용",
   "office.admin.docMgmt.fontFamily": "기본 글꼴 모음",
   "office.admin.docMgmt.headerNone": "없음",
@@ -60,21 +67,27 @@ export default {
   "office.admin.docMgmt.title": "템플릿 라이브러리",
   "office.admin.docMgmt.useOrgBrand": "상속 필드에 조직 브랜드(계정 › 브랜드) 적용",
   "office.admin.exchange.cluster": "클러스터 설정 열기",
-  "office.admin.exchange.hint": "대용량 변환 때문에 편집이 느려지면 공동작업 슬롯을 사용하지 않고 전용 서버 한 대를 추가할 수 있습니다.",
+  "office.admin.exchange.hint":
+    "대용량 변환 때문에 편집이 느려지면 공동작업 슬롯을 사용하지 않고 전용 서버 한 대를 추가할 수 있습니다.",
   "office.admin.exchange.license": "라이선스 확인",
-  "office.admin.exchange.licenseHint": "변환 서버에서 라이선스 문제를 보고했습니다. 고급 설정에서 세부정보를 확인하세요.",
+  "office.admin.exchange.licenseHint":
+    "변환 서버에서 라이선스 문제를 보고했습니다. 고급 설정에서 세부정보를 확인하세요.",
   "office.admin.exchange.missing": "감지된 서비스 없음",
-  "office.admin.exchange.missingHint": "백그라운드 서비스(worker)가 실행 중인지 확인하세요. 가져오기와 내보내기가 대기할 수 있습니다.",
+  "office.admin.exchange.missingHint":
+    "백그라운드 서비스(worker)가 실행 중인지 확인하세요. 가져오기와 내보내기가 대기할 수 있습니다.",
   "office.admin.exchange.offline": "전용 서버를 사용할 수 없음",
-  "office.admin.exchange.offlineHint": "가져오기와 내보내기가 대기합니다. 이 서버를 다시 시작하거나 클러스터에서 삭제해 백그라운드 서비스가 처리하도록 하세요.",
+  "office.admin.exchange.offlineHint":
+    "가져오기와 내보내기가 대기합니다. 이 서버를 다시 시작하거나 클러스터에서 삭제해 백그라운드 서비스가 처리하도록 하세요.",
   "office.admin.exchange.online": "전용 서버 온라인",
   "office.admin.exchange.onlineHint": "이 서버는 Office 가져오기와 내보내기만 처리합니다.",
   "office.admin.exchange.settings.name": "Univer Office 설정",
   "office.admin.exchange.shared": "백그라운드에서 처리",
-  "office.admin.exchange.sharedHint": "추가 서버는 필요하지 않습니다. 전용 서버를 사용하려면 클러스터에서 exchange용 참여 토큰을 만드세요.",
+  "office.admin.exchange.sharedHint":
+    "추가 서버는 필요하지 않습니다. 전용 서버를 사용하려면 클러스터에서 exchange용 참여 토큰을 만드세요.",
   "office.admin.exchange.title": "Office 가져오기 및 내보내기",
   "office.admin.exchange.waiting": "상태 보고 대기 중",
-  "office.admin.exchange.waitingHint": "가져오기 및 내보내기 서비스에서 아직 보고하지 않았습니다. 전용 서버가 시작되었는지 확인하세요.",
+  "office.admin.exchange.waitingHint":
+    "가져오기 및 내보내기 서비스에서 아직 보고하지 않았습니다. 전용 서버가 시작되었는지 확인하세요.",
   "office.admin.lead": "활성 라이선스와 편집 및 파일 변환을 처리하는 서비스를 확인하세요.",
   "office.admin.library.actions": "{name} 작업",
   "office.admin.library.active": "사용 가능",
@@ -94,7 +107,8 @@ export default {
   "office.admin.library.create": "카테고리 만들기",
   "office.admin.library.customCategory": "맞춤 카테고리",
   "office.admin.library.defaultCategory": "기본 카테고리",
-  "office.admin.library.defaultHint": "기본 템플릿을 이동하려면 다른 카테고리에서 선택하세요. 선택을 해제하면 원래 위치로 돌아갑니다.",
+  "office.admin.library.defaultHint":
+    "기본 템플릿을 이동하려면 다른 카테고리에서 선택하세요. 선택을 해제하면 원래 위치로 돌아갑니다.",
   "office.admin.library.department": "부서",
   "office.admin.library.deployment": "전체 배포 환경",
   "office.admin.library.edit": "수정",
@@ -102,9 +116,11 @@ export default {
   "office.admin.library.editTitle": "템플릿 수정",
   "office.admin.library.empty": "템플릿을 게시하기 전에 부서 카테고리를 만드세요.",
   "office.admin.library.emptyHint": "사용 가능한 템플릿이 없습니다. 이 카테고리는 관리 콘솔에만 표시됩니다.",
-  "office.admin.library.fileHelp": "이 편집기에 사용할 파일을 하나 이상 선택하세요. 게시 후 표지 생성 작업이 자동으로 대기열에 추가됩니다.",
+  "office.admin.library.fileHelp":
+    "이 편집기에 사용할 파일을 하나 이상 선택하세요. 게시 후 표지 생성 작업이 자동으로 대기열에 추가됩니다.",
   "office.admin.library.fileTitle": "{name} 제목",
-  "office.admin.library.help": "각 카테고리에서 편집기와 템플릿 사용자를 지정합니다. 예를 들어 재무팀과 월간 스프레드시트를 공유할 수 있습니다. 카테고리 사용을 중지하면 템플릿이 숨겨지고 기존 파일은 유지됩니다.",
+  "office.admin.library.help":
+    "각 카테고리에서 편집기와 템플릿 사용자를 지정합니다. 예를 들어 재무팀과 월간 스프레드시트를 공유할 수 있습니다. 카테고리 사용을 중지하면 템플릿이 숨겨지고 기존 파일은 유지됩니다.",
   "office.admin.library.hidden": "삭제됨",
   "office.admin.library.importFail": "다시 업로드하기 전에 파일 형식, 편집기, 삽입된 이미지를 확인하세요.",
   "office.admin.library.inactive": "삭제 또는 보관됨",
@@ -136,7 +152,8 @@ export default {
   "office.admin.library.restoreTitle": "‘{name}’을 복원할까요?",
   "office.admin.library.restored": "이 갤러리에 ‘{name}’을 복원했습니다.",
   "office.admin.library.retire": "사용 중지",
-  "office.admin.library.retireHint": "{audience}에 이 카테고리의 템플릿이 표시되지 않습니다. 기존 파일에는 영향이 없습니다.",
+  "office.admin.library.retireHint":
+    "{audience}에 이 카테고리의 템플릿이 표시되지 않습니다. 기존 파일에는 영향이 없습니다.",
   "office.admin.library.retireTitle": "‘{name}’ 사용을 중지할까요?",
   "office.admin.library.retired": "사용 중지됨",
   "office.admin.library.retiredHint": "이 카테고리는 사용 중지되었습니다. 멤버는 이 템플릿을 볼 수 없습니다.",
@@ -148,10 +165,12 @@ export default {
   "office.admin.library.selected": "선택한 파일",
   "office.admin.library.selectedCount": "{count}개 선택됨",
   "office.admin.library.shared": "공유됨",
-  "office.admin.library.siteHelp": "사이트 하나는 index.html과 관련 리소스를 선택하고, 일괄 처리는 index.html을 제외한 독립 HTML 파일들을 선택하세요. 연결된 드라이브 미디어와 바인딩은 이전되지 않습니다.",
+  "office.admin.library.siteHelp":
+    "사이트 하나는 index.html과 관련 리소스를 선택하고, 일괄 처리는 index.html을 제외한 독립 HTML 파일들을 선택하세요. 연결된 드라이브 미디어와 바인딩은 이전되지 않습니다.",
   "office.admin.library.source": "원본 파일 ID 또는 업로드",
   "office.admin.library.sources": "모든 템플릿",
-  "office.admin.library.starterHint": "이 대상의 템플릿을 여기에 모으려면 선택하세요. 선택을 해제하면 원래 카테고리로 돌아갑니다. 빈 카테고리는 관리 콘솔에 남습니다.",
+  "office.admin.library.starterHint":
+    "이 대상의 템플릿을 여기에 모으려면 선택하세요. 선택을 해제하면 원래 카테고리로 돌아갑니다. 빈 카테고리는 관리 콘솔에 남습니다.",
   "office.admin.library.starters": "기본 제공 템플릿({count}개 선택됨)",
   "office.admin.library.success": "템플릿 카테고리가 저장되었습니다.",
   "office.admin.library.templates": "템플릿",
@@ -178,7 +197,8 @@ export default {
   "office.admin.license.expires": "무료 라이선스 만료일: {time}.",
   "office.admin.license.expiry": "라이선스 만료일: {time}.",
   "office.admin.license.file": "Univer 라이선스 파일(.zip 또는 .json)",
-  "office.admin.license.fileError": "Univer ZIP 파일(license.txt 및 licenseKey.txt) 또는 license와 licenseKey가 포함된 JSON 파일을 선택하세요.",
+  "office.admin.license.fileError":
+    "Univer ZIP 파일(license.txt 및 licenseKey.txt) 또는 license와 licenseKey가 포함된 JSON 파일을 선택하세요.",
   "office.admin.license.hint": "공동작업 서버가 두 대 이상 필요하면 Univer에서 받은 라이선스 파일을 업로드하세요.",
   "office.admin.license.host": "호스트 관리 라이선스",
   "office.admin.license.hostHint": "이 서버는 자체 라이선스를 사용합니다. 여기서 파일을 업로드해도 덮어쓰지 않습니다.",
@@ -195,11 +215,13 @@ export default {
   "office.admin.license.rejected": "저장된 라이선스를 불러오지 못함",
   "office.admin.license.reports": "이 서버는 직접 보고합니다. 다른 서버는 마지막 업데이트를 표시합니다.",
   "office.admin.license.restart": "저장된 라이선스를 불러오려면 다시 시작해야 합니다",
-  "office.admin.license.retry": "Univer에서 무료 라이선스를 업데이트하지 못했습니다. Office에서 {time}에 다시 시도합니다.",
+  "office.admin.license.retry":
+    "Univer에서 무료 라이선스를 업데이트하지 못했습니다. Office에서 {time}에 다시 시도합니다.",
   "office.admin.license.save": "라이선스 확인 및 저장",
   "office.admin.license.saved": "라이선스가 저장되었습니다. 이 서버는 계속 자체 라이선스를 사용합니다.",
   "office.admin.license.savedLive": "라이선스를 확인하고 적용했습니다. 다시 시작할 필요가 없습니다.",
-  "office.admin.license.savedRestartBus": "라이선스가 적용되었습니다. 서버 간 공동작업을 사용하려면 Office 서버를 한 대씩 다시 시작하세요.",
+  "office.admin.license.savedRestartBus":
+    "라이선스가 적용되었습니다. 서버 간 공동작업을 사용하려면 Office 서버를 한 대씩 다시 시작하세요.",
   "office.admin.license.sdkHint": "각 공동작업 서버의 공유 연결과 라이선스를 확인하세요.",
   "office.admin.license.sdkRefused": "서버 간 수정사항이 동기화되지 않음",
   "office.admin.license.single": "이 Univer 라이선스는 노드 하나만 허용합니다. 다중 노드 라이선스를 제공하세요.",
@@ -216,8 +238,10 @@ export default {
   "office.admin.reportedAt": "상태 최종 업데이트: {time}",
   "office.admin.title": "Univer Office 설정",
   "office.admin.unavailable": "Office 서비스를 확인하지 못했습니다. 연결 상태를 확인하고 새로고침하세요.",
-  "office.agent.banner": "{app}(으)로 작업 중입니다. 여기서 한 변경은 앱의 작업으로 기록되며 검토 대상 문서의 변경은 사람의 검토를 기다립니다.",
-  "office.agent.bannerUnnamed": "앱으로 작업 중입니다. 여기서 한 변경은 앱의 작업으로 기록되며 검토 대상 문서의 변경은 사람의 검토를 기다립니다.",
+  "office.agent.banner":
+    "{app}(으)로 작업 중입니다. 여기서 한 변경은 앱의 작업으로 기록되며 검토 대상 문서의 변경은 사람의 검토를 기다립니다.",
+  "office.agent.bannerUnnamed":
+    "앱으로 작업 중입니다. 여기서 한 변경은 앱의 작업으로 기록되며 검토 대상 문서의 변경은 사람의 검토를 기다립니다.",
   "office.altColors.addCustom": "맞춤 스타일 추가",
   "office.altColors.applyToRange": "범위에 적용",
   "office.altColors.color1": "색상 1",
@@ -335,7 +359,8 @@ export default {
   "office.comparison.revision": "수정 버전 {revision}",
   "office.comparison.target": "비교 대상",
   "office.comparison.title": "버전 비교",
-  "office.comparison.unavailable": "한 버전 또는 두 버전 모두 열 수 없습니다. 액세스 권한을 확인하거나 다시 시도하세요.",
+  "office.comparison.unavailable":
+    "한 버전 또는 두 버전 모두 열 수 없습니다. 액세스 권한을 확인하거나 다시 시도하세요.",
   "office.imageInsertFailed": "이미지를 삽입하지 못했습니다.",
   "office.kind.base.label": "스마트 표",
   "office.kind.base.plural": "스마트 표",
@@ -382,7 +407,8 @@ export default {
   "office.parts.change": "보호 또는 변경",
   "office.parts.everyone": "조직 내 모든 사용자",
   "office.parts.failed": "보호 설정을 읽거나 저장하지 못했습니다. 다시 시도하세요.",
-  "office.parts.hint": "보호를 설정한 사람, 지정된 사용자, 파일 소유자만 해당 부분을 변경할 수 있습니다. 파일에 액세스할 수 있는 모든 사용자가 볼 수 있습니다. 파일 전체를 복사하려면 모든 부분에 액세스할 수 있어야 합니다.",
+  "office.parts.hint":
+    "보호를 설정한 사람, 지정된 사용자, 파일 소유자만 해당 부분을 변경할 수 있습니다. 파일에 액세스할 수 있는 모든 사용자가 볼 수 있습니다. 파일 전체를 복사하려면 모든 부분에 액세스할 수 있어야 합니다.",
   "office.parts.kind.base.dashboard": "대시보드",
   "office.parts.kind.base.field": "필드",
   "office.parts.kind.base.record": "레코드",
@@ -400,8 +426,10 @@ export default {
   "office.parts.loading": "보호된 부분 불러오는 중…",
   "office.parts.named": "변경할 수 있는 사용자",
   "office.parts.namesNobody": "지정된 사용자가 없어 파일 소유자만 변경할 수 있습니다.",
-  "office.parts.none": "이 파일에 보호된 부분이 없습니다. 범위, 시트, 단락, 슬라이드 또는 개체를 선택하고 해당 위치에서 보호를 설정하세요.",
-  "office.parts.notYours": "보호를 설정한 사람, 파일 소유자 및 관리자만 보호 설정을 변경할 수 있습니다. 파일 › 보호된 부분에서 수정 가능한 사용자를 확인하고 액세스를 요청하세요.",
+  "office.parts.none":
+    "이 파일에 보호된 부분이 없습니다. 범위, 시트, 단락, 슬라이드 또는 개체를 선택하고 해당 위치에서 보호를 설정하세요.",
+  "office.parts.notYours":
+    "보호를 설정한 사람, 파일 소유자 및 관리자만 보호 설정을 변경할 수 있습니다. 파일 › 보호된 부분에서 수정 가능한 사용자를 확인하고 액세스를 요청하세요.",
   "office.parts.peopleHint": "추가한 사용자에게는 파일 자체의 수정 권한도 필요합니다.",
   "office.parts.protected": "보호됨",
   "office.parts.reach.all": "파일을 수정할 수 있는 모든 사용자",
@@ -472,19 +500,26 @@ export default {
   "office.review.enabled": "에이전트 변경사항 검토 필요",
   "office.review.excluded": "제외된 변경사항 · {count}",
   "office.review.feedback": "수정 지침",
-  "office.review.help": "사용 설정하면 에이전트, 앱 또는 서비스 계정이 이 문서의 내용에 적용하는 모든 변경사항이 작업 트리에 저장되어 사람이 검토하고 병합합니다. 수정 권한이 있는 사람은 계속 문서를 직접 수정합니다.",
+  "office.review.help":
+    "사용 설정하면 에이전트, 앱 또는 서비스 계정이 이 문서의 내용에 적용하는 모든 변경사항이 작업 트리에 저장되어 사람이 검토하고 병합합니다. 수정 권한이 있는 사람은 계속 문서를 직접 수정합니다.",
   "office.review.join": "열기",
-  "office.review.limitOrganization": "조직에서 작업 트리를 제공하지 않습니다. 관리자가 관리 콘솔의 기능 메뉴에서 사용 설정할 수 있습니다.",
-  "office.review.limitPdf": "사용할 수 없습니다. 편집기는 PDF 파일의 분기를 지원하지 않아 에이전트의 변경사항을 검토용으로 분리할 수 없습니다.",
-  "office.review.limitService": "이 서버에서 문서의 작업 트리를 관리하는 공동작업 서비스가 실행되지 않아 에이전트의 변경사항을 검토용으로 따로 저장할 수 없습니다.",
+  "office.review.limitOrganization":
+    "조직에서 작업 트리를 제공하지 않습니다. 관리자가 관리 콘솔의 기능 메뉴에서 사용 설정할 수 있습니다.",
+  "office.review.limitPdf":
+    "사용할 수 없습니다. 편집기는 PDF 파일의 분기를 지원하지 않아 에이전트의 변경사항을 검토용으로 분리할 수 없습니다.",
+  "office.review.limitService":
+    "이 서버에서 문서의 작업 트리를 관리하는 공동작업 서비스가 실행되지 않아 에이전트의 변경사항을 검토용으로 따로 저장할 수 없습니다.",
   "office.review.loading": "설정 불러오는 중…",
-  "office.review.local": "이 워크스페이스에는 계정이 없습니다. MCP나 명령줄로 연결된 프로그램은 사용자 본인으로 작동하며 작업 트리를 거치지 않고 문서를 직접 변경합니다.",
+  "office.review.local":
+    "이 워크스페이스에는 계정이 없습니다. MCP나 명령줄로 연결된 프로그램은 사용자 본인으로 작동하며 작업 트리를 거치지 않고 문서를 직접 변경합니다.",
   "office.review.merge": "병합",
   "office.review.merged": "병합한 사용자",
   "office.review.noWorktrees": "아직 에이전트가 이 문서에 만든 작업 트리가 없습니다.",
   "office.review.none": "—",
-  "office.review.openHidden": "작업 트리에는 아직 병합되지 않은 변경사항이 있으므로 문서 편집자, 검토자 및 해당 트리를 작성한 에이전트만 열 수 있습니다.",
-  "office.review.ownerOnly": "문서 소유자 또는 공유 드라이브에서 해당 문서를 관리하는 사람만 변경할 수 있습니다. 수정 권한만으로는 변경할 수 없습니다.",
+  "office.review.openHidden":
+    "작업 트리에는 아직 병합되지 않은 변경사항이 있으므로 문서 편집자, 검토자 및 해당 트리를 작성한 에이전트만 열 수 있습니다.",
+  "office.review.ownerOnly":
+    "문서 소유자 또는 공유 드라이브에서 해당 문서를 관리하는 사람만 변경할 수 있습니다. 수정 권한만으로는 변경할 수 없습니다.",
   "office.review.reject": "거부",
   "office.review.rejectChangeFor": "{place}의 변경사항 거부",
   "office.review.rejectPrompt": "이 초안을 삭제할까요? 저장된 파일은 그대로 유지됩니다.",
@@ -492,12 +527,16 @@ export default {
   "office.review.review": "변경사항 검토",
   "office.review.reviewAfter": "병합 후",
   "office.review.reviewBack": "목록으로 돌아가기",
-  "office.review.reviewBehind": "에이전트가 작업을 시작한 뒤 문서가 변경되었습니다. 편집기는 그사이 사용자가 작성한 내용에 에이전트의 변경사항을 적용한 결과를 보여 줍니다. 병합하기 전까지 실제 문서는 바뀌지 않습니다.",
+  "office.review.reviewBehind":
+    "에이전트가 작업을 시작한 뒤 문서가 변경되었습니다. 편집기는 그사이 사용자가 작성한 내용에 에이전트의 변경사항을 적용한 결과를 보여 줍니다. 병합하기 전까지 실제 문서는 바뀌지 않습니다.",
   "office.review.reviewChanges": "병합 시 달라지는 점",
-  "office.review.reviewConflict": "현재 문서에 적용할 수 없는 변경사항이라 병합할 내용이 없습니다. 에이전트에게 수정을 요청하거나 변경사항을 삭제하세요.",
+  "office.review.reviewConflict":
+    "현재 문서에 적용할 수 없는 변경사항이라 병합할 내용이 없습니다. 에이전트에게 수정을 요청하거나 변경사항을 삭제하세요.",
   "office.review.reviewDecision": "유지",
-  "office.review.reviewFits": "이 변경사항은 문서에 적용할 수 있습니다. 편집기에 병합 결과가 미리 표시되며 병합하기 전까지 실제 문서는 바뀌지 않습니다.",
-  "office.review.reviewHidden": "아직 병합되지 않은 변경사항이 포함되어 있어 문서 소유자, 관리자, 검토자만 병합 결과를 미리 볼 수 있습니다.",
+  "office.review.reviewFits":
+    "이 변경사항은 문서에 적용할 수 있습니다. 편집기에 병합 결과가 미리 표시되며 병합하기 전까지 실제 문서는 바뀌지 않습니다.",
+  "office.review.reviewHidden":
+    "아직 병합되지 않은 변경사항이 포함되어 있어 문서 소유자, 관리자, 검토자만 병합 결과를 미리 볼 수 있습니다.",
   "office.review.reviewLoading": "문서 병합 결과를 계산하는 중…",
   "office.review.reviewMerged": "이미 병합된 변경사항입니다.",
   "office.review.reviewMore": "변경사항이 더 있습니다. 편집기에서 모두 볼 수 있습니다.",
@@ -527,16 +566,23 @@ export default {
   "office.review.worktrees": "이 문서의 작업 트리",
   "office.review.wrote": "작성자",
   "office.settings.base": "이 스마트 테이블 설정",
-  "office.settings.conflict": "그사이 다른 사용자가 설정을 변경했습니다. 변경된 설정을 보려면 대화상자를 닫고 다시 여세요.",
+  "office.settings.conflict":
+    "그사이 다른 사용자가 설정을 변경했습니다. 변경된 설정을 보려면 대화상자를 닫고 다시 여세요.",
   "office.settings.contentLanguage": "콘텐츠 언어",
-  "office.settings.contentLanguageHelp": "맞춤법 검사, 글꼴, 스크린 리더에 사용할 글의 언어입니다. 내용은 번역하지 않으며 모든 사용자에게 동일하게 적용됩니다.",
+  "office.settings.contentLanguageHelp":
+    "맞춤법 검사, 글꼴, 스크린 리더에 사용할 글의 언어입니다. 내용은 번역하지 않으며 모든 사용자에게 동일하게 적용됩니다.",
   "office.settings.dateSystem": "날짜 체계",
-  "office.settings.dateSystemHelp": "스프레드시트 고유 설정으로 Excel 파일에서도 유지됩니다. 변경하면 모든 날짜가 달라지므로 여기서 변경할 수 없습니다.",
+  "office.settings.dateSystemHelp":
+    "스프레드시트 고유 설정으로 Excel 파일에서도 유지됩니다. 변경하면 모든 날짜가 달라지므로 여기서 변경할 수 없습니다.",
   "office.settings.document": "이 문서 설정",
-  "office.settings.imported": "CSV 파일을 {encoding} 인코딩으로 가져왔습니다. 필드 구분 기호는 {delimiter}, 소수점 기호는 {decimal}, 날짜 순서는 {dates}입니다.",
-  "office.settings.limitDirection": "현재 사용할 수 없습니다. Univer가 오른쪽에서 왼쪽으로 쓰는 텍스트를 지원할 때까지 편집기는 콘텐츠를 왼쪽에서 오른쪽으로 배치합니다.",
-  "office.settings.limitLocale": "편집기는 아직 함수 이름에 이 설정을 사용하지 않습니다. Univer가 스프레드시트의 지역 설정을 읽을 수 있을 때까지 각 사용자의 인터페이스 언어를 따릅니다.",
-  "office.settings.limitTimeZone": "현재 사용할 수 없습니다. Univer가 스프레드시트의 자체 시간대를 지원할 때까지 NOW()와 TODAY()는 계산하는 브라우저나 서버의 시간대를 따릅니다. 원래 시간대는 생성 시점부터 보존됩니다.",
+  "office.settings.imported":
+    "CSV 파일을 {encoding} 인코딩으로 가져왔습니다. 필드 구분 기호는 {delimiter}, 소수점 기호는 {decimal}, 날짜 순서는 {dates}입니다.",
+  "office.settings.limitDirection":
+    "현재 사용할 수 없습니다. Univer가 오른쪽에서 왼쪽으로 쓰는 텍스트를 지원할 때까지 편집기는 콘텐츠를 왼쪽에서 오른쪽으로 배치합니다.",
+  "office.settings.limitLocale":
+    "편집기는 아직 함수 이름에 이 설정을 사용하지 않습니다. Univer가 스프레드시트의 지역 설정을 읽을 수 있을 때까지 각 사용자의 인터페이스 언어를 따릅니다.",
+  "office.settings.limitTimeZone":
+    "현재 사용할 수 없습니다. Univer가 스프레드시트의 자체 시간대를 지원할 때까지 NOW()와 TODAY()는 계산하는 브라우저나 서버의 시간대를 따릅니다. 원래 시간대는 생성 시점부터 보존됩니다.",
   "office.settings.loading": "설정 불러오는 중…",
   "office.settings.locale": "지역 설정",
   "office.settings.localeHelp": "수식과 날짜에 적용되는 지역입니다. 값, 수식, 형식은 저장된 대로 유지됩니다.",
@@ -885,7 +931,7 @@ export default {
   "office.template.sheet.todo.cell.3.2": "금요일",
   "office.template.sheet.todo.cell.3.3": "아니요",
   "office.template.sheet.todo.cell.4.0": "미완료 작업",
-  "office.template.sheet.todo.cell.4.1": "=COUNTIF(D2:D4,\"아니요\")",
+  "office.template.sheet.todo.cell.4.1": '=COUNTIF(D2:D4,"아니요")',
   "office.template.sheet.todo.name": "할 일 목록",
   "office.template.sheet.todo.subtitle": "작업 추적",
   "office.template.sheet.wallet.name": "월간 지출",
@@ -1068,5 +1114,5 @@ export default {
   "office.wordCount.ok": "확인",
   "office.wordCount.pages": "페이지 수",
   "office.wordCount.title": "단어 수",
-  "office.wordCount.words": "단어"
+  "office.wordCount.words": "단어",
 };

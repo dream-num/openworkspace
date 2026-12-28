@@ -3,8 +3,8 @@ import type { EventDefinition, EventEnvelope } from "@open-workspace/core/event"
 import type { NotificationRequest } from "@open-workspace/core/notification";
 import { isOfficeMentionId, mentionKeyKind, officeMentionAnchorOf } from "@open-workspace/core/office-mention";
 import type { MentionAlerts } from "@open-workspace/server-core/notifications";
-import type { NotificationsRepository } from "./repository.ts";
 import type { MentionHolds, MentionToHold } from "./mentions.ts";
+import type { NotificationsRepository } from "./repository.ts";
 import type { NotificationsService } from "./service.ts";
 
 /*
@@ -32,7 +32,15 @@ import type { NotificationsService } from "./service.ts";
  */
 
 /** The event types listened to that are not found by a pattern. */
-const KNOWN = ["files.file.shared", "chat.notification.created", "chat.alert.requested", "chat.message.removed", "rtc.invitation.offered", "rtc.invitation.answered", "rtc.invitation.closed"];
+const KNOWN = [
+  "files.file.shared",
+  "chat.notification.created",
+  "chat.alert.requested",
+  "chat.message.removed",
+  "rtc.invitation.offered",
+  "rtc.invitation.answered",
+  "rtc.invitation.closed",
+];
 const MENTION = /^[a-z][a-z0-9]*\.mention\.created$/;
 const MENTION_REMOVED = /^[a-z][a-z0-9]*\.mention\.removed$/;
 
@@ -40,7 +48,8 @@ const MENTION_REMOVED = /^[a-z][a-z0-9]*\.mention\.removed$/;
 const APPS: Record<string, string> = { exchange: "office", rtc: "meet" };
 export const appOf = (module: string) => APPS[module] ?? module;
 
-const placeKey = (type: string, id: string, anchor?: { kind: string; id: string }) => `place:${type}:${id}${anchor ? `:${mentionKeyKind(anchor.kind)}:${anchor.id}` : ""}`;
+const placeKey = (type: string, id: string, anchor?: { kind: string; id: string }) =>
+  `place:${type}:${id}${anchor ? `:${mentionKeyKind(anchor.kind)}:${anchor.id}` : ""}`;
 /** Where a resource opens in the page, for the types whose address is known; else its app. */
 function linkOf(module: string, resource: { type: string; id: string }, anchor?: { kind: string; id: string }): string {
   if (resource.type === "drive.file") {
@@ -59,29 +68,51 @@ function linkOf(module: string, resource: { type: string; id: string }, anchor?:
   }
   if (resource.type === "todos.item") return `/#/tasks/item/${encodeURIComponent(resource.id)}`;
   if (resource.type === "calendar.event") return `/#/calendar?event=${encodeURIComponent(resource.id)}&anchor=1`;
-  if (resource.type === "chat.conversation") return `/#/chat/c/${encodeURIComponent(resource.id)}${anchor?.kind === "message" ? `/m/${encodeURIComponent(anchor.id)}` : ""}`;
+  if (resource.type === "chat.conversation")
+    return `/#/chat/c/${encodeURIComponent(resource.id)}${anchor?.kind === "message" ? `/m/${encodeURIComponent(anchor.id)}` : ""}`;
   return `/#/${appOf(module)}`;
 }
 
 interface Mention {
-  mention?: { kind?: string; id?: string; resource?: { type?: string; id?: string }; anchor?: { kind?: string; id?: string } };
+  mention?: {
+    kind?: string;
+    id?: string;
+    resource?: { type?: string; id?: string };
+    anchor?: { kind?: string; id?: string };
+  };
   author?: { id?: string; for?: string };
   readable?: boolean;
   reason?: string;
   order?: number;
   putBackAfter?: number;
 }
-interface ChatNotice { conversation?: string; thread?: string | null; message?: string; reason?: string; person?: string }
-interface Invitation { call?: string; invitee?: string; expiresAt?: number; state?: string }
+interface ChatNotice {
+  conversation?: string;
+  thread?: string | null;
+  message?: string;
+  reason?: string;
+  person?: string;
+}
+interface Invitation {
+  call?: string;
+  invitee?: string;
+  expiresAt?: number;
+  state?: string;
+}
 
 // Delivery can finish after a read. Reconcile from either event against Chat's current positions,
 // never advance a conversation or a sibling thread just because one alert was opened.
-export async function reconcileChatRead(event: EventEnvelope, service: NotificationsService, repository: NotificationsRepository, alerts?: MentionAlerts) {
+export async function reconcileChatRead(
+  event: EventEnvelope,
+  service: NotificationsService,
+  repository: NotificationsRepository,
+  alerts?: MentionAlerts,
+) {
   const { workspace, subject: user } = event;
   if (!user || !alerts?.readMessages) return;
   const data = event.data as { conversation?: string; notification?: string; app?: string };
   if (event.type === "notifications.notification.created" && data.app !== "chat") return;
-  const created = data.notification && await repository.get(workspace, data.notification);
+  const created = data.notification && (await repository.get(workspace, data.notification));
   if (created && (created.user !== user || created.readAt !== undefined)) return;
   const conversation = created ? created.resource?.id : data.conversation;
   if (!conversation) return;
@@ -89,11 +120,21 @@ export async function reconcileChatRead(event: EventEnvelope, service: Notificat
   const context: ExecutionContext = { ...contextOf(event), actor: { id: user, name: user, kind: "person" } };
   let before: string | undefined;
   do {
-    const page = created ? [created] : await repository.list(workspace, user, { app: "chat", resourceId: conversation, unread: true, before, limit: 100 });
-    const ids = new Map(page.filter(row => row.key.startsWith(prefix)).map(row => [row.key.slice(prefix.length), row.id]));
+    const page = created
+      ? [created]
+      : await repository.list(workspace, user, {
+          app: "chat",
+          resourceId: conversation,
+          unread: true,
+          before,
+          limit: 100,
+        });
+    const ids = new Map(
+      page.filter((row) => row.key.startsWith(prefix)).map((row) => [row.key.slice(prefix.length), row.id]),
+    );
     if (ids.size) {
       const read = await alerts.readMessages(workspace, user, conversation, [...ids.keys()]);
-      const notifications = read.flatMap(id => ids.has(id) ? [ids.get(id)!] : []);
+      const notifications = read.flatMap((id) => (ids.has(id) ? [ids.get(id)!] : []));
       if (notifications.length) await service.read(context, { ids: notifications });
     }
     before = page.length === 100 ? page[page.length - 1].id : undefined;
@@ -101,14 +142,26 @@ export async function reconcileChatRead(event: EventEnvelope, service: Notificat
 }
 
 /** The event types to subscribe to, of those the loaded modules declare. */
-export const listenedTypes = (declared: readonly EventDefinition[]) => declared.map((definition) => definition.type)
-  .filter((type) => MENTION.test(type) || MENTION_REMOVED.test(type) || KNOWN.includes(type));
+export const listenedTypes = (declared: readonly EventDefinition[]) =>
+  declared
+    .map((definition) => definition.type)
+    .filter((type) => MENTION.test(type) || MENTION_REMOVED.test(type) || KNOWN.includes(type));
 
 const contextOf = (event: EventEnvelope): ExecutionContext => ({
-  workspace: event.workspace, actor: { id: event.actorid, name: event.actorid, kind: event.actorkind === "person" || event.actorkind === "agent" ? event.actorkind : "system" },
-  scopes: [], channel: "automation", requestId: event.requestid, correlationId: event.correlationid, causationId: event.id,
+  workspace: event.workspace,
+  actor: {
+    id: event.actorid,
+    name: event.actorid,
+    kind: event.actorkind === "person" || event.actorkind === "agent" ? event.actorkind : "system",
+  },
+  scopes: [],
+  channel: "automation",
+  requestId: event.requestid,
+  correlationId: event.correlationid,
+  causationId: event.id,
 });
-const personOf = (event: EventEnvelope) => event.actorkind === "person" || event.actorkind === "agent" ? event.actorid : undefined;
+const personOf = (event: EventEnvelope) =>
+  event.actorkind === "person" || event.actorkind === "agent" ? event.actorid : undefined;
 
 /** What a listened event asks for: a notification, or nothing. */
 export function requestOf(event: EventEnvelope): NotificationRequest | undefined {
@@ -118,9 +171,16 @@ export function requestOf(event: EventEnvelope): NotificationRequest | undefined
     const actor = personOf(event);
     if (!id || !recipient) return;
     return {
-      recipients: [recipient], app: "drive", category: "shared", actor, key: `share:${event.id}`,
+      recipients: [recipient],
+      app: "drive",
+      category: "shared",
+      actor,
+      key: `share:${event.id}`,
       resource: { type: "drive.file", id },
-      link: kind === "folder" || kind === "project" ? `/#/${kind}/${encodeURIComponent(id)}` : `/d/${encodeURIComponent(id)}`,
+      link:
+        kind === "folder" || kind === "project"
+          ? `/#/${kind}/${encodeURIComponent(id)}`
+          : `/d/${encodeURIComponent(id)}`,
       title: { id: "notifications.fileShared", params: { actor: { person: actor ?? "" } } },
       attention: { kind: "drive.file.shared" },
     };
@@ -130,13 +190,24 @@ export function requestOf(event: EventEnvelope): NotificationRequest | undefined
     // Groups and agents are named in a mention too; only a person is told (see DESIGN.md, Open).
     if (!mention?.id || mention.kind !== "person" || !mention.resource?.type || !mention.resource.id) return undefined;
     const resource = { type: mention.resource.type, id: mention.resource.id };
-    const anchor = mention.anchor?.kind && mention.anchor.id ? { kind: mention.anchor.kind, id: mention.anchor.id } : undefined;
+    const anchor =
+      mention.anchor?.kind && mention.anchor.id ? { kind: mention.anchor.kind, id: mention.anchor.id } : undefined;
     const actor = author?.id ?? personOf(event);
     return {
-      recipients: [mention.id], app, category: "mention", key: placeKey(resource.type, resource.id, anchor),
-      title: { id: "notifications.mention.title", params: { actor: { person: actor ?? "" }, where: anchor?.kind ?? "other" } },
-      ...(readable === false ? { body: { id: "notifications.mention.hidden", params: { actor: { person: actor ?? "" } } } } : {}),
-      link: linkOf(event.module, resource, anchor), resource, ...(actor ? { actor } : {}),
+      recipients: [mention.id],
+      app,
+      category: "mention",
+      key: placeKey(resource.type, resource.id, anchor),
+      title: {
+        id: "notifications.mention.title",
+        params: { actor: { person: actor ?? "" }, where: anchor?.kind ?? "other" },
+      },
+      ...(readable === false
+        ? { body: { id: "notifications.mention.hidden", params: { actor: { person: actor ?? "" } } } }
+        : {}),
+      link: linkOf(event.module, resource, anchor),
+      resource,
+      ...(actor ? { actor } : {}),
     };
   }
   if (event.type === "chat.notification.created" || event.type === "chat.alert.requested") {
@@ -148,10 +219,17 @@ export function requestOf(event: EventEnvelope): NotificationRequest | undefined
     const actor = event.actorkind === "agent" && message.startsWith("secretary-") ? undefined : personOf(event);
     const anchor = { kind: "message", id: message };
     return {
-      recipients: [recipient], app, category: reason === "mention" ? "mention" : "message", key: placeKey("chat.conversation", conversation, anchor),
-      title: actor ? { id: "notifications.chat.title", params: { actor: { person: actor }, reason } } : { id: "notifications.chat.unnamed", params: { reason } },
-      link: linkOf(event.module, { type: "chat.conversation", id: conversation }, anchor), resource: { type: "chat.conversation", id: conversation },
-      ...(actor ? { actor } : {}), urgency: reason === "direct" || reason === "mention" ? "high" : "normal",
+      recipients: [recipient],
+      app,
+      category: reason === "mention" ? "mention" : "message",
+      key: placeKey("chat.conversation", conversation, anchor),
+      title: actor
+        ? { id: "notifications.chat.title", params: { actor: { person: actor }, reason } }
+        : { id: "notifications.chat.unnamed", params: { reason } },
+      link: linkOf(event.module, { type: "chat.conversation", id: conversation }, anchor),
+      resource: { type: "chat.conversation", id: conversation },
+      ...(actor ? { actor } : {}),
+      urgency: reason === "direct" || reason === "mention" ? "high" : "normal",
     };
   }
   if (event.type === "rtc.invitation.offered") {
@@ -159,8 +237,14 @@ export function requestOf(event: EventEnvelope): NotificationRequest | undefined
     const actor = personOf(event);
     if (!call || !invitee) return undefined;
     return {
-      recipients: [invitee], app, category: "call", key: `call:${call}:ring`, title: { id: "notifications.call.ringing", params: { actor: { person: actor ?? "" } } },
-      link: `/#/meet/call/${encodeURIComponent(call)}`, ...(actor ? { actor } : {}), urgency: "high",
+      recipients: [invitee],
+      app,
+      category: "call",
+      key: `call:${call}:ring`,
+      title: { id: "notifications.call.ringing", params: { actor: { person: actor ?? "" } } },
+      link: `/#/meet/call/${encodeURIComponent(call)}`,
+      ...(actor ? { actor } : {}),
+      urgency: "high",
       call: { id: call, state: "ringing", ...(expiresAt !== undefined ? { expiresAt } : {}) },
     };
   }
@@ -176,18 +260,37 @@ export function mentionOf(event: EventEnvelope, order: number): MentionToHold | 
   if (!request) return undefined;
   if (MENTION.test(event.type)) {
     const { mention, author, readable, putBackAfter } = event.data as Mention;
-    const anchor = mention?.anchor?.kind && mention.anchor.id ? { kind: mention.anchor.kind, id: mention.anchor.id } : undefined;
+    const anchor =
+      mention?.anchor?.kind && mention.anchor.id ? { kind: mention.anchor.kind, id: mention.anchor.id } : undefined;
     // Whoever may take it back is the person: where an agent wrote it, the person it acted for (PEO-008).
     const owner = author?.for ?? author?.id ?? request.actor;
     // In Chat the message was told of at once by the conversation's own rules: the mention takes that telling's place.
-    return { person: request.recipients[0], ...(owner ? { author: owner } : {}), ...(request.resource ? { resource: request.resource } : {}), ...(anchor ? { anchor } : {}), readable: readable !== false, request,
-      ...(request.resource?.type === "chat.conversation" ? { replaces: true } : {}), ...(putBackAfter !== undefined ? { putBackAfter } : {}), order };
+    return {
+      person: request.recipients[0],
+      ...(owner ? { author: owner } : {}),
+      ...(request.resource ? { resource: request.resource } : {}),
+      ...(anchor ? { anchor } : {}),
+      readable: readable !== false,
+      request,
+      ...(request.resource?.type === "chat.conversation" ? { replaces: true } : {}),
+      ...(putBackAfter !== undefined ? { putBackAfter } : {}),
+      order,
+    };
   }
   if (event.type === "chat.alert.requested") {
     const { message } = event.data as ChatNotice;
     // Whatever else the event says is not read: whether the alert tells anything is Chat's to answer when it is due.
-    return { person: request.recipients[0], ...(request.actor ? { author: request.actor } : {}), ...(request.resource ? { resource: request.resource } : {}), ...(message ? { anchor: { kind: "message", id: message } } : {}), readable: true, request, replaces: true,
-      alert: true, order };
+    return {
+      person: request.recipients[0],
+      ...(request.actor ? { author: request.actor } : {}),
+      ...(request.resource ? { resource: request.resource } : {}),
+      ...(message ? { anchor: { kind: "message", id: message } } : {}),
+      readable: true,
+      request,
+      replaces: true,
+      alert: true,
+      order,
+    };
   }
   return undefined;
 }
@@ -196,17 +299,34 @@ export function mentionOf(event: EventEnvelope, order: number): MentionToHold | 
  * Hands a listened event to the service. Delivery is at least once: the key makes a second one tell nobody. A mention
  * goes to `holds`, which tells it at once or after the organization's delay.
  */
-export async function handleEvent(event: EventEnvelope, service: NotificationsService, holds?: MentionHolds, outboxOrder = Date.parse(event.time)): Promise<void> {
+export async function handleEvent(
+  event: EventEnvelope,
+  service: NotificationsService,
+  holds?: MentionHolds,
+  outboxOrder = Date.parse(event.time),
+): Promise<void> {
   const context = contextOf(event);
   // A module that knows the order of a mention's events better than the outbox, such as a document's revision when
   // two commits are delivered at once (MN2), says so in the event; every event of that mention then carries it.
   const given = (event.data as Mention | undefined)?.order;
-  const order = (MENTION.test(event.type) || MENTION_REMOVED.test(event.type)) && typeof given === "number" && Number.isFinite(given) ? given : outboxOrder;
+  const order =
+    (MENTION.test(event.type) || MENTION_REMOVED.test(event.type)) &&
+    typeof given === "number" &&
+    Number.isFinite(given)
+      ? given
+      : outboxOrder;
   if (MENTION_REMOVED.test(event.type)) {
     const { mention, reason } = event.data as Mention;
     if (!mention?.id || mention.kind !== "person" || !mention.resource?.type || !mention.resource.id) return;
-    const anchor = mention.anchor?.kind && mention.anchor.id ? { kind: mention.anchor.kind, id: mention.anchor.id } : undefined;
-    await holds?.removed(context, placeKey(mention.resource.type, mention.resource.id, anchor), mention.id, reason === "deleted" ? "deleted" : "removed", order);
+    const anchor =
+      mention.anchor?.kind && mention.anchor.id ? { kind: mention.anchor.kind, id: mention.anchor.id } : undefined;
+    await holds?.removed(
+      context,
+      placeKey(mention.resource.type, mention.resource.id, anchor),
+      mention.id,
+      reason === "deleted" ? "deleted" : "removed",
+      order,
+    );
     return;
   }
   if (event.type === "chat.message.removed") {
@@ -223,16 +343,29 @@ export async function handleEvent(event: EventEnvelope, service: NotificationsSe
     const { call, invitee } = event.data as Invitation;
     if (!call || !invitee) return;
     const rang = await service.stop(context, {
-      recipients: [invitee], app: appOf(event.module), category: "call", key: `call:${call}:ring`, title: { id: "notifications.call.ringing" }, call: { id: call, state: "stopped" },
+      recipients: [invitee],
+      app: appOf(event.module),
+      category: "call",
+      key: `call:${call}:ring`,
+      title: { id: "notifications.call.ringing" },
+      call: { id: call, state: "stopped" },
     });
     // Nobody answered: what rang becomes a missed call, with when it rang, in its reader's zone.
     if (event.type === "rtc.invitation.closed") {
       for (const { user, actor, at } of rang) {
         await service.notify(context, {
-          recipients: [user], app: appOf(event.module), category: "call", key: `call:${call}:missed`, includeActor: true,
+          recipients: [user],
+          app: appOf(event.module),
+          category: "call",
+          key: `call:${call}:missed`,
+          includeActor: true,
           title: { id: "notifications.call.missed", params: { actor: { person: actor?.id ?? "" } } },
-          body: { id: "notifications.call.missedAt", params: { time: { instant: new Date(at).toISOString(), style: "time" } } },
-          link: `/#/meet`, ...(actor ? { actor: actor.id } : {}),
+          body: {
+            id: "notifications.call.missedAt",
+            params: { time: { instant: new Date(at).toISOString(), style: "time" } },
+          },
+          link: `/#/meet`,
+          ...(actor ? { actor: actor.id } : {}),
         });
       }
     }

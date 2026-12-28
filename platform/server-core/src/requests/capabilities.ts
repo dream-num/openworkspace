@@ -18,7 +18,8 @@ export function requestResourceResolver(requests: Requests): ResourceResolver {
     async resolve(workspace, ids, caller) {
       const found = new Map<string, Placement>();
       if (caller.workspace !== workspace) return found;
-      for (const id of ids) if (await requests.concerns(caller, id)) found.set(id, { owner: caller.actor.id, parents: [] });
+      for (const id of ids)
+        if (await requests.concerns(caller, id)) found.set(id, { owner: caller.actor.id, parents: [] });
       return found;
     },
   };
@@ -26,15 +27,30 @@ export function requestResourceResolver(requests: Requests): ResourceResolver {
 
 export function requestCapabilities(requests: Requests): Capability[] {
   // An app's call names the request as a resource, so that its grant is asked for it; the service decides who sees it.
-  const target = (id: unknown, context: ExecutionContext, action: string) => agentCall(context)
-    ? [{ resource: { workspace: context.workspace, type: REQUEST_RESOURCE, id: String(id) }, action }] : [];
+  const target = (id: unknown, context: ExecutionContext, action: string) =>
+    agentCall(context)
+      ? [{ resource: { workspace: context.workspace, type: REQUEST_RESOURCE, id: String(id) }, action }]
+      : [];
   return [
-    { definition: operations.list, run: (input: Parameters<Requests["list"]>[1], context) => requests.list(context, input) },
-    { definition: operations.get, resources: ({ id }, context) => target(id, context, "read"), run: (input: { id: string }, context) => requests.get(context, input.id) },
-    { definition: operations.cancel, resources: ({ id }, context) => target(id, context, "edit"), run: (input: { id: string }, context) => requests.cancel(context, input.id) },
     {
-      definition: operations.decide, resources: ({ id }, context) => target(id, context, "edit"),
-      run: (input: { id: string; decision: "approve" | "decline"; reason?: string; resultRef?: string }, context) => requests.decide(context, input.id, input.decision, input.reason, input.resultRef),
+      definition: operations.list,
+      run: (input: Parameters<Requests["list"]>[1], context) => requests.list(context, input),
+    },
+    {
+      definition: operations.get,
+      resources: ({ id }, context) => target(id, context, "read"),
+      run: (input: { id: string }, context) => requests.get(context, input.id),
+    },
+    {
+      definition: operations.cancel,
+      resources: ({ id }, context) => target(id, context, "edit"),
+      run: (input: { id: string }, context) => requests.cancel(context, input.id),
+    },
+    {
+      definition: operations.decide,
+      resources: ({ id }, context) => target(id, context, "edit"),
+      run: (input: { id: string; decision: "approve" | "decline"; reason?: string; resultRef?: string }, context) =>
+        requests.decide(context, input.id, input.decision, input.reason, input.resultRef),
     },
   ] as Capability[];
 }

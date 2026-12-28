@@ -5,7 +5,7 @@
  */
 
 export const auditFamilies = ["email", "groups", "search", "profile", "rules", "takeout"] as const;
-export type AuditFamily = typeof auditFamilies[number];
+export type AuditFamily = (typeof auditFamilies)[number];
 
 export const mailDeliveryStatuses = [
   "queued",
@@ -20,7 +20,7 @@ export const mailDeliveryStatuses = [
   "received",
   "imported",
 ] as const;
-export type AuditMailDeliveryStatus = typeof mailDeliveryStatuses[number];
+export type AuditMailDeliveryStatus = (typeof mailDeliveryStatuses)[number];
 
 export const takeoutAuditStages = [
   "requested",
@@ -32,13 +32,13 @@ export const takeoutAuditStages = [
   "cancelled",
   "deleted",
 ] as const;
-export type AuditTakeoutStage = typeof takeoutAuditStages[number];
+export type AuditTakeoutStage = (typeof takeoutAuditStages)[number];
 
 export const takeoutScopes = ["organization", "personal"] as const;
-export type AuditTakeoutScope = typeof takeoutScopes[number];
+export type AuditTakeoutScope = (typeof takeoutScopes)[number];
 
 export const ruleEngines = ["mail_rule", "retention_rule", "security_alert", "automation_flow"] as const;
-export type AuditRuleEngine = typeof ruleEngines[number];
+export type AuditRuleEngine = (typeof ruleEngines)[number];
 
 export const groupChangeActions = [
   "create",
@@ -61,7 +61,7 @@ export const groupChangeActions = [
   "department_sync",
   "audience_change",
 ] as const;
-export type AuditGroupChangeAction = typeof groupChangeActions[number];
+export type AuditGroupChangeAction = (typeof groupChangeActions)[number];
 
 export const profileChangeKinds = [
   "profile_fields",
@@ -75,7 +75,7 @@ export const profileChangeKinds = [
   "directory_export",
   "admin_scope",
 ] as const;
-export type AuditProfileChangeKind = typeof profileChangeKinds[number];
+export type AuditProfileChangeKind = (typeof profileChangeKinds)[number];
 
 /** Safe Mail audit metadata (AUD-BP-001): never includes raw message body, subject text or credentials. */
 export interface AuditMailOperation {
@@ -185,7 +185,10 @@ const SENSITIVE_QUERY_PATTERNS: readonly RegExp[] = [
  * token, or payment-card patterns with `[REDACTED]`, and caps length at 120 characters.
  */
 export function redactSearchQuery(raw: string): { queryPreview: string; redacted: boolean } {
-  let cleaned = raw.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  let cleaned = raw
+    .replace(/[^\x20-\x7e\u0080-\uffff]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   let redacted = false;
   for (const pattern of SENSITIVE_QUERY_PATTERNS) {
     pattern.lastIndex = 0;

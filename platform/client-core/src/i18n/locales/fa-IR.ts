@@ -7,7 +7,8 @@ export default {
   "workspace.desktop.for.windows.aarch64": "Windows برای Arm",
   "workspace.desktop.for.windows.x86_64": "Windows",
   "workspace.desktop.get": "دریافت برنامهٔ دسکتاپ",
-  "workspace.desktop.getLead": "{product} در برنامه‌ای مستقل: پیام‌ها، فایل‌ها، تقویم و تماس‌های شما، همراه با خبرهای تازه حتی وقتی مرورگر بسته است.",
+  "workspace.desktop.getLead":
+    "{product} در برنامه‌ای مستقل: پیام‌ها، فایل‌ها، تقویم و تماس‌های شما، همراه با خبرهای تازه حتی وقتی مرورگر بسته است.",
   "workspace.desktop.install": "برنامه را بارگیری کنید، فایل را باز کنید و مراحل سیستم را دنبال کنید",
   "workspace.desktop.installed": "از قبل نصب است؟ آن را باز کنید",
   "workspace.desktop.none": "این فضای کاری هنوز برنامهٔ دسکتاپ ارائه نمی‌کند. با مدیر آن تماس بگیرید.",
@@ -22,13 +23,15 @@ export default {
   "workspace.desktop.connected": "این رایانه متصل است",
   "workspace.desktop.connectLead": "برنامهٔ دسکتاپ {product} می‌خواهد با حساب شما وارد شود.",
   "workspace.desktop.connectTitle": "این رایانه متصل شود؟",
-  "workspace.desktop.encryption": "سازمان شما اتصال رمزگذاری‌شده را الزامی کرده است. فضای کاری را با نشانی HTTPS آن باز کنید و دوباره امتحان کنید.",
+  "workspace.desktop.encryption":
+    "سازمان شما اتصال رمزگذاری‌شده را الزامی کرده است. فضای کاری را با نشانی HTTPS آن باز کنید و دوباره امتحان کنید.",
   "workspace.desktop.failed": "اتصال رایانه انجام نشد. دوباره امتحان کنید.",
   "workspace.desktop.incomplete": "این نشانی کامل نیست. دوباره از برنامهٔ دسکتاپ شروع کنید.",
   "workspace.desktop.noOrganization": "هنوز عضو هیچ سازمانی نیستید، بنابراین چیزی برای اتصال وجود ندارد.",
   "workspace.desktop.notConnected": "این رایانه متصل نشد",
   "workspace.desktop.off": "سازمان شما اجازهٔ استفاده از برنامهٔ دسکتاپ را نمی‌دهد.",
-  "workspace.desktop.onlyYours": "فقط در صورتی متصل کنید که خودتان این درخواست را از برنامهٔ دسکتاپ رایانهٔ خود آغاز کرده باشید.",
+  "workspace.desktop.onlyYours":
+    "فقط در صورتی متصل کنید که خودتان این درخواست را از برنامهٔ دسکتاپ رایانهٔ خود آغاز کرده باشید.",
   "workspace.desktop.open": "باز کردن در برنامهٔ دسکتاپ",
   "workspace.desktop.opening": "برنامهٔ دسکتاپ در حال باز شدن است. اگر چیزی باز نشد، برنامه روی این رایانه نصب نیست.",
   "workspace.desktop.tooMany": "تعداد تلاش‌ها بیش از حد است. یک دقیقه صبر کنید و دوباره امتحان کنید.",
@@ -1803,9 +1806,11 @@ export default {
   "workspace.capability.workspace.task.cancel": "لغو وظیفهٔ فضای کاری",
   "workspace.capability.workspace.task.get": "مشاهدهٔ وظیفهٔ فضای کاری",
   "workspace.capability.workspace.task.list": "فهرست کردن وظایف فضای کاری",
-  "workspace.learning.notice": "برای کمک به بهبود گردش کار سازمان، Open Workspace به‌طور پیش‌فرض فقط اطلاعات ساختاری استفاده از هوش مصنوعی را ثبت می‌کند (شناسه‌های قابلیت‌ها، انواع اشیای هستی‌شناسی، نتیجهٔ پذیرش، ویرایش یا رد و اطلاعات زمانی). دستورها، پیش‌نویس‌ها، ویرایش‌ها و محتوای اسناد ثبت نمی‌شوند مگر اینکه مدیر ثبت محتوا را برای بخش و برنامهٔ شما فعال کند. هر زمان بخواهید می‌توانید انصراف دهید یا درخواست پاک کردن داده‌ها را بدهید.",
+  "workspace.learning.notice":
+    "برای کمک به بهبود گردش کار سازمان، Open Workspace به‌طور پیش‌فرض فقط اطلاعات ساختاری استفاده از هوش مصنوعی را ثبت می‌کند (شناسه‌های قابلیت‌ها، انواع اشیای هستی‌شناسی، نتیجهٔ پذیرش، ویرایش یا رد و اطلاعات زمانی). دستورها، پیش‌نویس‌ها، ویرایش‌ها و محتوای اسناد ثبت نمی‌شوند مگر اینکه مدیر ثبت محتوا را برای بخش و برنامهٔ شما فعال کند. هر زمان بخواهید می‌توانید انصراف دهید یا درخواست پاک کردن داده‌ها را بدهید.",
   "workspace.learning.eraseTitle": "داده‌های یادگیری پاک شوند؟",
-  "workspace.learning.eraseBody": "سوابق خام یادگیری شما بلافاصله حذف و از مجموعه‌داده‌های آینده کنار گذاشته می‌شوند. این عمل برگشت‌پذیر نیست.",
+  "workspace.learning.eraseBody":
+    "سوابق خام یادگیری شما بلافاصله حذف و از مجموعه‌داده‌های آینده کنار گذاشته می‌شوند. این عمل برگشت‌پذیر نیست.",
   "workspace.learning.erase": "پاک کردن داده‌ها",
   "workspace.date.choose": "انتخاب تاریخ",
   "workspace.time.choose": "انتخاب زمان",
@@ -2031,8 +2036,10 @@ export default {
   "workspace.attention.defaultText.noUndoApproved": "پس از تصویب، امکان واگرد وجود ندارد.",
   "workspace.attention.defaultText.noUndoConfirmed": "پس از تأیید، امکان واگرد وجود ندارد.",
   "workspace.attention.defaultText.undoDocument": "تغییرات تأییدشدهٔ سند را می‌توانید در یک گام واگرد کنید.",
-  "workspace.attention.defaultText.reopenDecision": "اگر شرایط تغییر کند، می‌توانید تصمیم‌های گرفته‌شده را دوباره باز کنید.",
-  "workspace.attention.defaultText.expiredDraft": "پیش‌نویس‌های منقضی‌شده قابل بازیابی نیستند. در صورت نیاز، از عامل بخواهید پیش‌نویس جدیدی بسازد.",
+  "workspace.attention.defaultText.reopenDecision":
+    "اگر شرایط تغییر کند، می‌توانید تصمیم‌های گرفته‌شده را دوباره باز کنید.",
+  "workspace.attention.defaultText.expiredDraft":
+    "پیش‌نویس‌های منقضی‌شده قابل بازیابی نیستند. در صورت نیاز، از عامل بخواهید پیش‌نویس جدیدی بسازد.",
   "workspace.attention.factType.request": "درخواست",
   "workspace.attention.factType.document": "سند",
   "workspace.interface.createDoc": "سند",
@@ -2138,7 +2145,8 @@ export default {
   "workspace.editor.otherPeople": "سایر افراد حاضر در این فایل",
   "workspace.firstDay.findColleague": "یافتن همکار",
   "workspace.firstDay.guide": "شروع کار با Open Workspace",
-  "workspace.firstDay.guideText": "فایل‌های شما در Drive هستند. فایلی را برای کار باز کنید یا با «هم‌رسانی» کسی را به آن دعوت کنید. «عامل» را باز کنید تا پیشنهادهایش را بررسی کنید. شما تعیین می‌کنید کدام پیشنهادها را اجرا کند.",
+  "workspace.firstDay.guideText":
+    "فایل‌های شما در Drive هستند. فایلی را برای کار باز کنید یا با «هم‌رسانی» کسی را به آن دعوت کنید. «عامل» را باز کنید تا پیشنهادهایش را بررسی کنید. شما تعیین می‌کنید کدام پیشنهادها را اجرا کند.",
   "workspace.firstDay.unavailable": "این پیوند در فضای کاری شما در دسترس نیست.",
   "workspace.editorActions": "اقدام‌های بیشتر",
   "workspace.embedConflict": "فایل تغییر کرده است. برای باز کردن جدیدترین نسخه، آن را بازخوانی کنید.",
@@ -2166,7 +2174,8 @@ export default {
   "workspace.embedSearch": "جستجوی فایل‌ها",
   "workspace.embedSelect": "انتخاب",
   "workspace.picker.select": "انتخاب",
-  "workspace.embedUnavailable": "در این نشست دیگر امکان باز کردن فایل وجود ندارد. به برنامه برگردید و فایل را دوباره باز کنید.",
+  "workspace.embedUnavailable":
+    "در این نشست دیگر امکان باز کردن فایل وجود ندارد. به برنامه برگردید و فایل را دوباره باز کنید.",
   "workspace.embedUpload": "بارگذاری",
   "workspace.picker.upload": "بارگذاری",
   "workspace.embedUploadUnavailable": "در این نشست فقط می‌توانید فایل‌های موجود را انتخاب کنید.",
@@ -2191,18 +2200,22 @@ export default {
   "workspace.voice.reviewed": "رونوشت آمادهٔ بازبینی است",
   "workspace.voice.limit": "زمان ورودی صوتی به پایان رسید. پیش از ارسال، رونوشت را بازبینی کنید.",
   "workspace.voice.cancelled": "ورودی صوتی لغو شد",
-  "workspace.voice.permission": "دسترسی به میکروفون رد شد. در تنظیمات این سایت در مرورگر، دسترسی به میکروفون را مجاز کنید و دوباره امتحان کنید.",
+  "workspace.voice.permission":
+    "دسترسی به میکروفون رد شد. در تنظیمات این سایت در مرورگر، دسترسی به میکروفون را مجاز کنید و دوباره امتحان کنید.",
   "workspace.voice.microphone": "میکروفونی در دسترس نیست. میکروفونی وصل کنید و دوباره امتحان کنید.",
   "workspace.voice.interrupted": "میکروفون متوقف شد. می‌توانید واژه‌های تشخیص‌داده‌شده را بازبینی کنید.",
   "workspace.voice.connection": "اتصال قطع شد. می‌توانید واژه‌های تشخیص‌داده‌شده را بازبینی کنید.",
   "workspace.voice.unavailable": "ورودی صوتی در دسترس نیست.",
-  "workspace.voice.deviceFailed": "این مرورگر نتوانست گفتار را در این دستگاه تشخیص دهد. می‌توانید واژه‌های تشخیص‌داده‌شده را بازبینی کنید.",
-  "workspace.voice.packNeeded": "تشخیص گفتار برای زبان {language} هنوز روی این دستگاه نصب نشده است. آن را از تنظیمات ورودی صوتی بارگیری کنید.",
+  "workspace.voice.deviceFailed":
+    "این مرورگر نتوانست گفتار را در این دستگاه تشخیص دهد. می‌توانید واژه‌های تشخیص‌داده‌شده را بازبینی کنید.",
+  "workspace.voice.packNeeded":
+    "تشخیص گفتار برای زبان {language} هنوز روی این دستگاه نصب نشده است. آن را از تنظیمات ورودی صوتی بارگیری کنید.",
   "workspace.voice.install": "بارگیری تشخیص گفتار برای زبان {language}",
   "workspace.voice.installing": "در حال بارگیری تشخیص گفتار برای زبان {language}",
   "workspace.voice.installFailed": "بارگیری کامل نشد. دوباره امتحان کنید.",
   "workspace.accessRemoved": "دیگر به این فایل دسترسی ندارید",
-  "workspace.accessRemovedHint": "مالک یا یکی از مدیران تعیین کرده است چه کسانی می‌توانند فایل را باز کنند. برای ادامهٔ کار از او درخواست دسترسی کنید.",
+  "workspace.accessRemovedHint":
+    "مالک یا یکی از مدیران تعیین کرده است چه کسانی می‌توانند فایل را باز کنند. برای ادامهٔ کار از او درخواست دسترسی کنید.",
   "workspace.localUser": "کاربر محلی",
   "workspace.account": "حساب",
   "workspace.actionsForName": "اقدام‌ها برای {name}",
@@ -2250,7 +2263,8 @@ export default {
   "workspace.pauseDurationHours": "{count, number} ساعت",
   "workspace.doNotDisturb": "مزاحم نشوید",
   "workspace.doNotDisturbOn": "حالت «مزاحم نشوید» روشن است",
-  "workspace.quiet.hint": "پنجره‌های بازشو و اعلان‌های فشاری فضای کاری را موقتاً متوقف کنید. پیام‌ها در دسترس می‌مانند و دستیار به کار ادامه می‌دهد.",
+  "workspace.quiet.hint":
+    "پنجره‌های بازشو و اعلان‌های فشاری فضای کاری را موقتاً متوقف کنید. پیام‌ها در دسترس می‌مانند و دستیار به کار ادامه می‌دهد.",
   "workspace.quiet.minutesLeft": "حدود {minutes} دقیقه مانده",
   "workspace.quiet.hoursLeft": "حدود {hours} ساعت مانده",
   "workspace.quiet.hoursMinutesLeft": "حدود {hours} ساعت و {minutes} دقیقه مانده",
@@ -2271,7 +2285,8 @@ export default {
   "workspace.annotator.cancel": "لغو",
   "workspace.clearSearch": "پاک کردن جستجو",
   "workspace.commentOnly": "فقط نظر دادن",
-  "workspace.commentOnlyMeans": "می‌توانید این فایل را ببینید و درباره‌اش نظر بدهید، اما نمی‌توانید آن را تغییر دهید. از مالک اجازهٔ ویرایش بخواهید.",
+  "workspace.commentOnlyMeans":
+    "می‌توانید این فایل را ببینید و درباره‌اش نظر بدهید، اما نمی‌توانید آن را تغییر دهید. از مالک اجازهٔ ویرایش بخواهید.",
   "workspace.connectADevice": "اتصال دستگاه",
   "workspace.connecting": "در حال تلاش برای اتصال…",
   "workspace.keptHere": "آفلاین؛ تغییرات در این رایانه نگه داشته می‌شود",
@@ -2283,9 +2298,11 @@ export default {
   "workspace.consentDeclined": "دسترسی داده نشد",
   "workspace.consentDone": "وارد حساب شده‌اید",
   "workspace.consentIn": "در {name}",
-  "workspace.consentOrganizationOnly": "برنامهٔ {app} فقط در {organization} کار می‌کند. برای استفاده در سازمان دیگر خود، آنجا هم به آن مجوز بدهید.",
+  "workspace.consentOrganizationOnly":
+    "برنامهٔ {app} فقط در {organization} کار می‌کند. برای استفاده در سازمان دیگر خود، آنجا هم به آن مجوز بدهید.",
   "workspace.grantDuration": "مدت",
-  "workspace.grantNotice": "این برنامه فقط کارهایی را که در زیر انتخاب می‌کنید، در محدودهٔ مجوزهای شما انجام می‌دهد. بعداً می‌توانید دسترسی هر مورد را در حسابتان لغو کنید.",
+  "workspace.grantNotice":
+    "این برنامه فقط کارهایی را که در زیر انتخاب می‌کنید، در محدودهٔ مجوزهای شما انجام می‌دهد. بعداً می‌توانید دسترسی هر مورد را در حسابتان لغو کنید.",
   "workspace.grantSelect": "موارد دسترسی {app} را انتخاب کنید",
   "workspace.grantSelectAll": "انتخاب همه",
   "workspace.grantDetails": "مشاهدهٔ جزئیات دسترسی",
@@ -2304,8 +2321,10 @@ export default {
   "workspace.grantAllowOnce": "اجازه برای یک بار: {action}",
   "workspace.grantAllowDays": "اجازه برای {count, number} روز: {action}",
   "workspace.grantAllowUntilRevoked": "اجازه تا زمان لغو: {action}",
-  "workspace.grantEverything": "به {app} اجازه دهید همهٔ کارهای مشمول مجوزهای بالا را روی هر آنچه در {organization} به آن دسترسی دارید انجام دهد",
-  "workspace.grantEverythingWarning": "دامنهٔ این مجوز گسترده است. چون {app} مورد خاصی را مشخص نکرده، دوباره از شما اجازه نخواهد خواست. تا زمانی که مجوز معتبر است، برنامه می‌تواند در همهٔ برنامه‌ها هرچه را که مشمول این مجوزهاست بخواند، تغییر دهد، ارسال یا حذف کند. برای اتصال {app} بدون دادن دسترسی، علامت این گزینه را بردارید. آن‌گاه برنامه باید برای هر موردی که لازم دارد جداگانه از شما اجازه بگیرد.",
+  "workspace.grantEverything":
+    "به {app} اجازه دهید همهٔ کارهای مشمول مجوزهای بالا را روی هر آنچه در {organization} به آن دسترسی دارید انجام دهد",
+  "workspace.grantEverythingWarning":
+    "دامنهٔ این مجوز گسترده است. چون {app} مورد خاصی را مشخص نکرده، دوباره از شما اجازه نخواهد خواست. تا زمانی که مجوز معتبر است، برنامه می‌تواند در همهٔ برنامه‌ها هرچه را که مشمول این مجوزهاست بخواند، تغییر دهد، ارسال یا حذف کند. برای اتصال {app} بدون دادن دسترسی، علامت این گزینه را بردارید. آن‌گاه برنامه باید برای هر موردی که لازم دارد جداگانه از شما اجازه بگیرد.",
   "workspace.grantEverythingAction": "همهٔ کارهای مشمول این مجوزها",
   "workspace.grantConnectOnly": "اتصال بدون دادن دسترسی",
   "workspace.grantAct.reach": "{form, select, other {مرور {resource}}}",
@@ -2390,9 +2409,11 @@ export default {
   "workspace.grantRecipients": "گیرندگان: {names}",
   "workspace.grantConfirm": "تأیید در هر بار استفاده",
   "workspace.consentRead": "مشاهدهٔ فایل‌ها و محتوای آن‌ها و فهرست راهنمای سازمان شما",
-  "workspace.consentTrust": "مطمئن شوید که به {app} اعتماد دارید. هر زمان بخواهید می‌توانید در حساب خود دسترسی آن را ببینید و لغو کنید.",
+  "workspace.consentTrust":
+    "مطمئن شوید که به {app} اعتماد دارید. هر زمان بخواهید می‌توانید در حساب خود دسترسی آن را ببینید و لغو کنید.",
   "workspace.trustTerminal": "اعتماد به این پایانه",
-  "workspace.trustTerminalHelp": "تا وقتی به این پایانه اعتماد دارید، {app} کارهایی را که معمولاً نیاز به تأیید شما دارند، مانند حذف دائمی یا ارسال به خارج از فضای کاری، بدون پرسش انجام می‌دهد. ممنوعیت‌های سازمان همچنان برقرار است. هر زمان بخواهید می‌توانید در «مجوزها و تأییدها» اعتماد را لغو کنید.",
+  "workspace.trustTerminalHelp":
+    "تا وقتی به این پایانه اعتماد دارید، {app} کارهایی را که معمولاً نیاز به تأیید شما دارند، مانند حذف دائمی یا ارسال به خارج از فضای کاری، بدون پرسش انجام می‌دهد. ممنوعیت‌های سازمان همچنان برقرار است. هر زمان بخواهید می‌توانید در «مجوزها و تأییدها» اعتماد را لغو کنید.",
   "workspace.trustFor": "برای",
   "workspace.trust.PT1H": "۱ ساعت",
   "workspace.trust.PT8H": "۸ ساعت",
@@ -2406,14 +2427,17 @@ export default {
   "workspace.consentGroups": "مشاهدهٔ گروه‌هایی که در {name} عضو آن‌ها هستید",
   "workspace.consentOpenid": "شناخت هویت شما در {product}",
   "workspace.consentProfile": "مشاهدهٔ نام و عکس نمایهٔ شما",
-  "workspace.consentSignInAgain": "برنامهٔ {app} پیش از ورود شما می‌خواهد دوباره وارد حسابتان شوید. سپس به اینجا برمی‌گردید.",
-  "workspace.consentSignInOnly": "مدیران {organization} برنامهٔ {app} را اضافه کرده‌اند و فقط اعضای این سازمان می‌توانند وارد آن شوند.",
+  "workspace.consentSignInAgain":
+    "برنامهٔ {app} پیش از ورود شما می‌خواهد دوباره وارد حسابتان شوید. سپس به اینجا برمی‌گردید.",
+  "workspace.consentSignInOnly":
+    "مدیران {organization} برنامهٔ {app} را اضافه کرده‌اند و فقط اعضای این سازمان می‌توانند وارد آن شوند.",
   "workspace.consentSignInTo": "ورود به {app}",
   "workspace.consentSigningIn": "در حال ورود به {app}…",
   "workspace.consentWillShare": "{product} موارد زیر را با {app} به اشتراک می‌گذارد:",
   "workspace.endSessionFailed": "خروج از حساب انجام نشد. دوباره امتحان کنید.",
   "workspace.endSessionLead": "برنامه‌ای که به آن وارد شده‌اید درخواست کرده است از {product} هم خارج شوید.",
-  "workspace.endSessionNote": "خروج از اینجا نشست {product} را در این مرورگر پایان می‌دهد. نشست‌های شما در سایر برنامه‌ها باز می‌مانند.",
+  "workspace.endSessionNote":
+    "خروج از اینجا نشست {product} را در این مرورگر پایان می‌دهد. نشست‌های شما در سایر برنامه‌ها باز می‌مانند.",
   "workspace.endSessionSignOut": "خروج",
   "workspace.signOut": "خروج",
   "workspace.owed.signOut": "خروج",
@@ -2459,8 +2483,10 @@ export default {
   "workspace.fileName": "نام فایل",
   "workspace.fileUnavailable": "فایل در دسترس نیست",
   "workspace.fileWillBeDeleted": "«{name}» برای همیشه حذف می‌شود و دیگر نمی‌توانید آن را بازیابی کنید.",
-  "workspace.filesOwnedByOtherPeopleAppear": "وقتی فضای کاری به سرور وصل شود، فایل‌های متعلق به دیگران اینجا نمایش داده می‌شوند.",
-  "workspace.folderWillBeDeleted": "«{name}» و همهٔ محتوای آن برای همیشه حذف می‌شوند و دیگر نمی‌توانید آن‌ها را بازیابی کنید.",
+  "workspace.filesOwnedByOtherPeopleAppear":
+    "وقتی فضای کاری به سرور وصل شود، فایل‌های متعلق به دیگران اینجا نمایش داده می‌شوند.",
+  "workspace.folderWillBeDeleted":
+    "«{name}» و همهٔ محتوای آن برای همیشه حذف می‌شوند و دیگر نمی‌توانید آن‌ها را بازیابی کنید.",
   "workspace.gridView": "نمای شبکه‌ای",
   "workspace.helpFeedback": "راهنما و بازخورد",
   "workspace.hideAllTemplates": "پنهان کردن همهٔ الگوها",
@@ -2532,7 +2558,8 @@ export default {
   "workspace.noKindsYet": "هنوز {lowerNoun} ندارید",
   "workspace.noMatchingKinds": "{lowerNoun} مطابقی یافت نشد",
   "workspace.noOrganization": "هنوز عضو سازمانی نیستید",
-  "workspace.noOrganizationLead": "وارد شده‌اید، اما عضو هیچ سازمانی در این فضای کاری نیستید. از مدیر بخواهید به نشانی‌ای که با آن وارد شده‌اید دعوت‌نامه بفرستد.",
+  "workspace.noOrganizationLead":
+    "وارد شده‌اید، اما عضو هیچ سازمانی در این فضای کاری نیستید. از مدیر بخواهید به نشانی‌ای که با آن وارد شده‌اید دعوت‌نامه بفرستد.",
   "workspace.notSupportedByTheInstalledEditor": "این قابلیت هنوز در ویرایشگر نصب‌شده پشتیبانی نمی‌شود",
   "workspace.offline": "آفلاین",
   "workspace.openAFile": "باز کردن فایل",
@@ -2551,15 +2578,18 @@ export default {
   "workspace.place.local.kept": "در این دستگاه ذخیره شد",
   "workspace.place.local.name": "فضای کاری محلی",
   "workspace.place.local.note": "فایل‌های این فضای کاری روی همین دستگاه ذخیره می‌شوند و بدون اتصال باز می‌شوند.",
-  "workspace.unavailable.kept": "فایل‌هایی که اینجا باز می‌کنید در این رایانه نگه داشته می‌شوند. می‌توانید این را در تنظیمات تغییر دهید.",
+  "workspace.unavailable.kept":
+    "فایل‌هایی که اینجا باز می‌کنید در این رایانه نگه داشته می‌شوند. می‌توانید این را در تنظیمات تغییر دهید.",
   "workspace.unavailable.local": "فایل‌های این فضای کاری روی همین دستگاه ذخیره می‌شوند و بدون اتصال باز می‌شوند.",
   "workspace.place.local.saved": "به‌صورت محلی ذخیره شد",
   "workspace.place.server.kept": "ذخیره در سرور",
   "workspace.place.server.name": "سرور فضای کاری",
-  "workspace.place.server.note": "فایل‌ها در سرور فضای کاری نگهداری می‌شوند و در هر مرورگری که به آن دسترسی دارد باز می‌شوند.",
+  "workspace.place.server.note":
+    "فایل‌ها در سرور فضای کاری نگهداری می‌شوند و در هر مرورگری که به آن دسترسی دارد باز می‌شوند.",
   "workspace.place.server.saved": "در Drive ذخیره شد",
   "workspace.planned.notYet": "هنوز در دسترس نیست",
-  "workspace.planned.note": "جای این قابلیت در فضای کاری آماده است، اما هنوز ساخته نشده است. هیچ داده‌ای اینجا ذخیره نمی‌شود.",
+  "workspace.planned.note":
+    "جای این قابلیت در فضای کاری آماده است، اما هنوز ساخته نشده است. هیچ داده‌ای اینجا ذخیره نمی‌شود.",
   "workspace.planned.title": "{app} به‌زودی در دسترس است",
   "workspace.productHome": "صفحهٔ اصلی {name}",
   "workspace.productMenu": "منوی {name}",
@@ -2607,8 +2637,10 @@ export default {
   "workspace.share.fromFolder": "از «{name}»",
   "workspace.share.generalAccess": "دسترسی عمومی",
   "workspace.share.help": "راهنما",
-  "workspace.share.inviteAsGuestBlockedDomain": "{name} ({email}) عضو فضای کاری نیست و {domain} در فهرست دامنه‌های شرکای مورد اعتماد سازمان شما قرار ندارد. پیش از دعوت این شخص به‌عنوان مهمان، {domain} را در «مدیریت › امنیت › دامنه‌های مورد اعتماد» اضافه کنید.",
-  "workspace.share.inviteAsGuestFirst": "ابتدا به‌عنوان مهمان دعوت کنید. {name} ({email}) هنوز عضو این فضای کاری نیست. پیش از هم‌رسانی فایل، مطابق خط‌مشی دامنه‌های مورد اعتماد سازمان، او را به‌عنوان مهمان دعوت کنید.",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "{name} ({email}) عضو فضای کاری نیست و {domain} در فهرست دامنه‌های شرکای مورد اعتماد سازمان شما قرار ندارد. پیش از دعوت این شخص به‌عنوان مهمان، {domain} را در «مدیریت › امنیت › دامنه‌های مورد اعتماد» اضافه کنید.",
+  "workspace.share.inviteAsGuestFirst":
+    "ابتدا به‌عنوان مهمان دعوت کنید. {name} ({email}) هنوز عضو این فضای کاری نیست. پیش از هم‌رسانی فایل، مطابق خط‌مشی دامنه‌های مورد اعتماد سازمان، او را به‌عنوان مهمان دعوت کنید.",
   "workspace.share.limitedByDrive": "محدودشده توسط درایو مشترک",
   "workspace.share.limitedByFolder": "محدودشده توسط «{name}»",
   "workspace.share.limitedByPolicy": "محدودشده طبق خط‌مشی سازمان شما",
@@ -2620,7 +2652,8 @@ export default {
   "workspace.share.onlyManagersChangeSettings": "فقط مدیران می‌توانند این تنظیمات را تغییر دهند.",
   "workspace.share.onlyPeopleWithAccess": "فقط افرادی که دسترسی دارند می‌توانند از طریق پیوند باز کنند",
   "workspace.share.peopleWithAccess": "افراد دارای دسترسی",
-  "workspace.share.projectAccessRemains": "اگر اینجا دسترسی مستقیم را بردارید، دسترسی از طریق درایو مشترک برقرار می‌ماند.",
+  "workspace.share.projectAccessRemains":
+    "اگر اینجا دسترسی مستقیم را بردارید، دسترسی از طریق درایو مشترک برقرار می‌ماند.",
   "workspace.share.removeDirectAccess": "برداشتن دسترسی مستقیم",
   "workspace.share.removeName": "حذف {name}",
   "workspace.recipients.remove": "حذف {name}",
@@ -2660,27 +2693,34 @@ export default {
   "workspace.sort.title": "عنوان",
   "workspace.sortOptions": "گزینه‌های مرتب‌سازی",
   "workspace.startANewKind": "شروع {lowerNoun} جدید",
-  "workspace.startTheWorkspaceServerPnpmServe": "سرور فضای کاری را با دستور pnpm serve راه‌اندازی کنید تا جلدهایی را که از محتوای هر فایل ساخته می‌شوند ببینید.",
+  "workspace.startTheWorkspaceServerPnpmServe":
+    "سرور فضای کاری را با دستور pnpm serve راه‌اندازی کنید تا جلدهایی را که از محتوای هر فایل ساخته می‌شوند ببینید.",
   "workspace.switchOrganization": "تغییر سازمان",
   "workspace.templateGallery": "گالری الگوها",
   "workspace.theAppThatOpensThisFile": "برنامهٔ لازم برای باز کردن این فایل نصب نیست",
-  "workspace.theFileCouldNotBeExported": "فایل صادر نشد. بررسی کنید که سرور فضای کاری در حال اجرا باشد و سهمیهٔ صدور آن تمام نشده باشد.",
-  "workspace.theFileCouldNotBeImported": "فایل وارد نشد. قالب فایل را بررسی کنید و مطمئن شوید سرور فضای کاری در حال اجرا است.",
-  "workspace.theWorkspaceServerDrawsAFiles": "پس از ویرایش و بستن فایل، سرور فضای کاری از محتوای ذخیره‌شدهٔ آن جلد می‌سازد.",
+  "workspace.theFileCouldNotBeExported":
+    "فایل صادر نشد. بررسی کنید که سرور فضای کاری در حال اجرا باشد و سهمیهٔ صدور آن تمام نشده باشد.",
+  "workspace.theFileCouldNotBeImported":
+    "فایل وارد نشد. قالب فایل را بررسی کنید و مطمئن شوید سرور فضای کاری در حال اجرا است.",
+  "workspace.theWorkspaceServerDrawsAFiles":
+    "پس از ویرایش و بستن فایل، سرور فضای کاری از محتوای ذخیره‌شدهٔ آن جلد می‌سازد.",
   "workspace.theWorkspaceServerNeedsChromeChromium": "سرویس جلد برای ساخت جلد فایل‌ها به Chrome یا Chromium نیاز دارد.",
   "workspace.thisActionIsUnavailableForThe": "این عمل برای انتخاب فعلی در دسترس نیست.",
-  "workspace.thisWorkspaceHasNoAccountsEveryone": "این فضای کاری حساب ندارد. همهٔ کسانی که آن را باز می‌کنند با یک هویت کار می‌کنند.",
+  "workspace.thisWorkspaceHasNoAccountsEveryone":
+    "این فضای کاری حساب ندارد. همهٔ کسانی که آن را باز می‌کنند با یک هویت کار می‌کنند.",
   "workspace.thisWorkspaceHasNoWayOf": "هیچ روش ورودی برای این فضای کاری تنظیم نشده است.",
   "workspace.toContinueToOpenWorkspace": "برای ادامه به {product}",
   "workspace.panelLoading": "در حال باز کردن پنل…",
   "workspace.panelLoadFailed": "این پنل بارگیری نشد.",
-  "workspace.panelReloadRequired": "بارگیری پنل انجام نشد. کارتان را ذخیره کنید و برای تلاش دوباره، صفحه را بازخوانی کنید.",
+  "workspace.panelReloadRequired":
+    "بارگیری پنل انجام نشد. کارتان را ذخیره کنید و برای تلاش دوباره، صفحه را بازخوانی کنید.",
   "workspace.panelResize": "تغییر اندازهٔ پنل کناری",
   "workspace.tryAgain": "دوباره امتحان کنید",
   "workspace.unavailable.agent": "این صفحه را یک برنامه به کار می‌برد. برای این کار خودتان سند را باز کنید.",
   "workspace.unavailable.files": "در فهرست فایل‌ها در دسترس است",
   "workspace.unavailable.offline": "برای استفاده از این قابلیت سرور فضای کاری را با دستور pnpm serve راه‌اندازی کنید",
-  "workspace.unavailable.organization": "سازمان شما این قابلیت را ارائه نمی‌کند. مدیر می‌تواند آن را در بخش مدیریت فعال کند.",
+  "workspace.unavailable.organization":
+    "سازمان شما این قابلیت را ارائه نمی‌کند. مدیر می‌تواند آن را در بخش مدیریت فعال کند.",
   "workspace.unavailable.pageless": "در قالب بدون صفحه در دسترس است",
   "workspace.unavailable.pages": "در سندهای صفحه‌بندی‌شده در دسترس است",
   "workspace.unavailable.planned": "برای مرحله‌ای بعدی برنامه‌ریزی شده است",
@@ -2693,20 +2733,26 @@ export default {
   "workspace.upload.image": "تصویر {type}",
   "workspace.upload.video": "ویدیوی {type}",
   "workspace.versionHistory": "سابقهٔ نسخه‌ها",
-  "workspace.viewOnlyMeans": "می‌توانید این فایل را ببینید، اما نمی‌توانید آن را تغییر دهید. از مالک اجازهٔ ویرایش بخواهید.",
+  "workspace.viewOnlyMeans":
+    "می‌توانید این فایل را ببینید، اما نمی‌توانید آن را تغییر دهید. از مالک اجازهٔ ویرایش بخواهید.",
   "workspace.waitingInvitations": "دعوت‌نامه‌های منتظر پاسخ شما",
   "workspace.whereFilesAreSaved": "محل ذخیرهٔ فایل‌ها",
-  "workspace.wordExcelAndPowerPointFilesBecome": "فایل‌های Word، Excel و PowerPoint هنگام بارگذاری به قالب ویرایشگرها تبدیل می‌شوند. در غیر این صورت قالب اصلی خود را حفظ می‌کنند و بعداً می‌توانید آن‌ها را با ویرایشگر باز کنید.",
-  "workspace.yourBrowserBlockedAccessToThe": "مرورگر دسترسی به حافظهٔ موقت را مسدود کرد. برای برش، کپی و جای‌گذاری از میان‌برهای صفحه‌کلید استفاده کنید.",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "فایل‌های Word، Excel و PowerPoint هنگام بارگذاری به قالب ویرایشگرها تبدیل می‌شوند. در غیر این صورت قالب اصلی خود را حفظ می‌کنند و بعداً می‌توانید آن‌ها را با ویرایشگر باز کنید.",
+  "workspace.yourBrowserBlockedAccessToThe":
+    "مرورگر دسترسی به حافظهٔ موقت را مسدود کرد. برای برش، کپی و جای‌گذاری از میان‌برهای صفحه‌کلید استفاده کنید.",
   "workspace.account.passkeyCancelled": "از کلید عبور استفاده نشد. دوباره امتحان کنید یا از گذرواژه استفاده کنید.",
-  "workspace.account.wrong": "گذرواژه نادرست است. دوباره امتحان کنید یا برای بازنشانی روی «گذرواژه را فراموش کرده‌اید؟» کلیک کنید.",
+  "workspace.account.wrong":
+    "گذرواژه نادرست است. دوباره امتحان کنید یا برای بازنشانی روی «گذرواژه را فراموش کرده‌اید؟» کلیک کنید.",
   "workspace.account.slowDown": "تعداد تلاش‌ها بیش از حد است. چند دقیقه صبر کنید و دوباره امتحان کنید.",
   "workspace.account.provider": "سازمان شما از {provider} برای ورود استفاده می‌کند. با {provider} ادامه دهید.",
   "workspace.account.used": "این پیوند قبلاً استفاده یا لغو شده یا منقضی شده است. پیوند جدیدی درخواست کنید.",
   "workspace.account.exists": "حسابی با این نشانی از قبل وجود دارد. با همان حساب وارد شوید.",
-  "workspace.account.passwordShort": "این گذرواژه از حد تعیین‌شدهٔ سازمان کوتاه‌تر است. ترکیب چند واژه را آسان‌تر به خاطر می‌سپارید.",
+  "workspace.account.passwordShort":
+    "این گذرواژه از حد تعیین‌شدهٔ سازمان کوتاه‌تر است. ترکیب چند واژه را آسان‌تر به خاطر می‌سپارید.",
   "workspace.account.passwordLong": "این گذرواژه از حد مجاز سازمان طولانی‌تر است.",
-  "workspace.account.passwordCommon": "این گذرواژه بسیار رایج است. گذرواژه‌ای انتخاب کنید که دیگران نتوانند به‌آسانی حدس بزنند.",
+  "workspace.account.passwordCommon":
+    "این گذرواژه بسیار رایج است. گذرواژه‌ای انتخاب کنید که دیگران نتوانند به‌آسانی حدس بزنند.",
   "workspace.account.passwordPersonal": "از نام یا نشانی ایمیل خود به‌عنوان گذرواژه استفاده نکنید.",
   "workspace.account.enterEmail": "نشانی ایمیل معتبری وارد کنید.",
   "workspace.account.email": "ایمیل",
@@ -2725,11 +2771,14 @@ export default {
   "workspace.account.forgotPassword": "گذرواژه را فراموش کرده‌اید؟",
   "workspace.account.twoStep": "تأیید دومرحله‌ای",
   "workspace.owed.twoStepTitle": "فعال کردن تأیید دومرحله‌ای",
-  "workspace.owed.twoStepLead": "سازمان {organization} تأیید دومرحله‌ای را الزامی کرده است. پیش از ادامه، کلید عبور اضافه کنید یا برنامهٔ احراز هویت را راه‌اندازی کنید.",
+  "workspace.owed.twoStepLead":
+    "سازمان {organization} تأیید دومرحله‌ای را الزامی کرده است. پیش از ادامه، کلید عبور اضافه کنید یا برنامهٔ احراز هویت را راه‌اندازی کنید.",
   "workspace.owed.keyTitle": "افزودن کلید امنیتی",
   "workspace.owed.addKey": "افزودن کلید امنیتی",
-  "workspace.owed.keyLead": "سازمان {organization} ورود با کلید امنیتی را الزامی کرده است. پیش از ادامه یک کلید اضافه کنید.",
-  "workspace.owed.keyNote": "از کلید امنیتی فیزیکی استفاده کنید. کلید عبوری که تلفن یا رایانه‌تان با دستگاه‌های دیگر همگام می‌کند پذیرفته نیست.",
+  "workspace.owed.keyLead":
+    "سازمان {organization} ورود با کلید امنیتی را الزامی کرده است. پیش از ادامه یک کلید اضافه کنید.",
+  "workspace.owed.keyNote":
+    "از کلید امنیتی فیزیکی استفاده کنید. کلید عبوری که تلفن یا رایانه‌تان با دستگاه‌های دیگر همگام می‌کند پذیرفته نیست.",
   "workspace.owed.addPasskey": "افزودن کلید عبور",
   "workspace.owed.useApp": "استفاده از برنامهٔ اصالت‌سنج",
   "workspace.owed.noPasskeysHere": "این مرورگر امکان ایجاد کلید عبور ندارد.",
@@ -2741,17 +2790,23 @@ export default {
   "workspace.owed.setupKey": "کلید راه‌اندازی",
   "workspace.owed.openInApp": "باز کردن در برنامهٔ احراز هویت",
   "workspace.owed.codesTitle": "کدهای پشتیبان شما",
-  "workspace.owed.codesLead": "این کدها را در جایی امن نگه دارید. اگر دسترسی به برنامهٔ احراز هویت را از دست بدهید، با هر کد یک بار می‌توانید وارد شوید. کدها فقط همین بار نمایش داده می‌شوند.",
+  "workspace.owed.codesLead":
+    "این کدها را در جایی امن نگه دارید. اگر دسترسی به برنامهٔ احراز هویت را از دست بدهید، با هر کد یک بار می‌توانید وارد شوید. کدها فقط همین بار نمایش داده می‌شوند.",
   "workspace.owed.continue": "ادامه",
   "workspace.account.continue": "ادامه",
   "workspace.onboarding.continue": "ادامه",
-  "workspace.owed.presentLead": "سازمان {organization} تأیید دومرحله‌ای را الزامی کرده است. کدی از برنامهٔ احراز هویت یا یکی از کدهای پشتیبان را وارد کنید.",
-  "workspace.owed.signInWithPasskey": "سازمان {organization} تأیید دومرحله‌ای را الزامی کرده است. با کلید عبور ثبت‌شده در حسابتان دوباره وارد شوید.",
-  "workspace.owed.signInWithKey": "سازمان {organization} کلید امنیتی را الزامی کرده است. با کلید ثبت‌شده در حسابتان دوباره وارد شوید.",
+  "workspace.owed.presentLead":
+    "سازمان {organization} تأیید دومرحله‌ای را الزامی کرده است. کدی از برنامهٔ احراز هویت یا یکی از کدهای پشتیبان را وارد کنید.",
+  "workspace.owed.signInWithPasskey":
+    "سازمان {organization} تأیید دومرحله‌ای را الزامی کرده است. با کلید عبور ثبت‌شده در حسابتان دوباره وارد شوید.",
+  "workspace.owed.signInWithKey":
+    "سازمان {organization} کلید امنیتی را الزامی کرده است. با کلید ثبت‌شده در حسابتان دوباره وارد شوید.",
   "workspace.owed.signInAgain": "ورود مجدد",
   "workspace.owed.changeTitle": "گذرواژه‌تان را تغییر دهید",
-  "workspace.owed.changeExpired": "گذرواژه‌تان منقضی شده است. سازمان {organization} می‌خواهد پیش از ادامه گذرواژهٔ جدیدی انتخاب کنید.",
-  "workspace.owed.changePolicy": "سازمان {organization} مقررات گذرواژه را تغییر داده و گذرواژهٔ شما دیگر با آن‌ها سازگار نیست. پیش از ادامه گذرواژهٔ جدیدی انتخاب کنید.",
+  "workspace.owed.changeExpired":
+    "گذرواژه‌تان منقضی شده است. سازمان {organization} می‌خواهد پیش از ادامه گذرواژهٔ جدیدی انتخاب کنید.",
+  "workspace.owed.changePolicy":
+    "سازمان {organization} مقررات گذرواژه را تغییر داده و گذرواژهٔ شما دیگر با آن‌ها سازگار نیست. پیش از ادامه گذرواژهٔ جدیدی انتخاب کنید.",
   "workspace.owed.currentPassword": "گذرواژهٔ فعلی",
   "workspace.owed.newPassword": "گذرواژهٔ جدید",
   "workspace.owed.changePassword": "تغییر گذرواژه",
@@ -2760,9 +2815,11 @@ export default {
   "workspace.account.twoStepLead": "کد ۶ رقمی برنامهٔ احراز هویت یا یکی از کدهای پشتیبان را وارد کنید.",
   "workspace.account.enterCode": "ورود کد",
   "workspace.account.recovery": "بازیابی حساب",
-  "workspace.account.recoveryLead": "پیوند ورود یک‌بارمصرف را با ایمیل دریافت کنید تا بتوانید کلید عبور اضافه کنید یا گذرواژهٔ جدیدی برگزینید.",
+  "workspace.account.recoveryLead":
+    "پیوند ورود یک‌بارمصرف را با ایمیل دریافت کنید تا بتوانید کلید عبور اضافه کنید یا گذرواژهٔ جدیدی برگزینید.",
   "workspace.account.sendLink": "ارسال پیوند",
-  "workspace.account.linkOnItsWay": "اگر حسابی از این نشانی استفاده کند، به‌زودی پیوندی دریافت می‌کنید. این پیوند فقط یک بار و برای مدتی کوتاه معتبر است.",
+  "workspace.account.linkOnItsWay":
+    "اگر حسابی از این نشانی استفاده کند، به‌زودی پیوندی دریافت می‌کنید. این پیوند فقط یک بار و برای مدتی کوتاه معتبر است.",
   "workspace.account.noMail": "این فضای کاری نمی‌تواند ایمیل ارسال کند. از مدیر سازمان خود پیوند بازیابی بخواهید.",
   "workspace.account.openingLink": "در حال باز کردن پیوند…",
   "workspace.account.linkEnded": "این پیوند کار نمی‌کند",
@@ -2782,14 +2839,17 @@ export default {
   "workspace.account.firstPasskey": "نخستین کلید عبور",
   "workspace.account.yourName": "نام شما",
   "workspace.account.createPassword": "ایجاد گذرواژه",
-  "workspace.account.passwordHint": "دست‌کم ۸ نویسه یا به تعدادی که سازمانتان می‌خواهد وارد کنید. ترکیب چند واژه را آسان‌تر به خاطر می‌سپارید.",
-  "workspace.account.passkeyLead": "با کلید عبور می‌توانید از اثر انگشت، چهره یا قفل صفحه برای ورود استفاده کنید. لازم نیست چیزی به خاطر بسپارید و کسی نمی‌تواند آن را با فیشینگ بدزدد.",
+  "workspace.account.passwordHint":
+    "دست‌کم ۸ نویسه یا به تعدادی که سازمانتان می‌خواهد وارد کنید. ترکیب چند واژه را آسان‌تر به خاطر می‌سپارید.",
+  "workspace.account.passkeyLead":
+    "با کلید عبور می‌توانید از اثر انگشت، چهره یا قفل صفحه برای ورود استفاده کنید. لازم نیست چیزی به خاطر بسپارید و کسی نمی‌تواند آن را با فیشینگ بدزدد.",
   "workspace.account.usePasskeyInstead": "استفاده از کلید عبور به‌جای آن",
   "workspace.account.usePasswordInstead": "استفاده از گذرواژه به‌جای آن",
   "workspace.account.createAccount": "ایجاد حساب",
   "workspace.account.createPasskey": "ایجاد کلید عبور",
   "workspace.account.recoverTitle": "بازیابی دسترسی به حساب",
-  "workspace.account.recoverLead": "سلام {name}. با این پیوند یک بار می‌توانید وارد شوید. سپس کلید عبور اضافه کنید یا گذرواژهٔ جدیدی برگزینید.",
+  "workspace.account.recoverLead":
+    "سلام {name}. با این پیوند یک بار می‌توانید وارد شوید. سپس کلید عبور اضافه کنید یا گذرواژهٔ جدیدی برگزینید.",
   "workspace.account.activateAccount": "فعال‌سازی حساب جدید",
   "workspace.account.activateTitle": "فعال‌سازی حساب شما",
   "workspace.account.activateLookupLead": "ایمیل کاری و کد فعال‌سازی ۸ نویسه‌ای را که از مدیر دریافت کرده‌اید وارد کنید.",
@@ -2854,9 +2914,11 @@ export default {
   "workspace.onboarding.step.agent": "با عامل خود آشنا شوید",
   "workspace.onboarding.step.skills": "کار و مهارت‌ها",
   "workspace.onboarding.profileTitle": "تنظیم نمایه",
-  "workspace.onboarding.profileLead": "انتخاب کنید همکاران در {organization} شما را چگونه ببینند. هر زمان می‌توانید این تنظیم را در منوی حساب تغییر دهید.",
+  "workspace.onboarding.profileLead":
+    "انتخاب کنید همکاران در {organization} شما را چگونه ببینند. هر زمان می‌توانید این تنظیم را در منوی حساب تغییر دهید.",
   "workspace.onboarding.guestBadge": "دسترسی مهمان",
-  "workspace.onboarding.guestHint": "به‌عنوان مهمان بیرونی به {organization} پیوستید. نحوهٔ نمایش خود به همکاران را تأیید کنید و وارد فضای کاری شوید.",
+  "workspace.onboarding.guestHint":
+    "به‌عنوان مهمان بیرونی به {organization} پیوستید. نحوهٔ نمایش خود به همکاران را تأیید کنید و وارد فضای کاری شوید.",
   "workspace.onboarding.photoHint": "PNG، JPEG، GIF یا WebP تا ۲ MiB. خودکار به شکل مربع برش می‌خورد.",
   "workspace.onboarding.emailLabel": "ایمیل کاری",
   "workspace.onboarding.jobTitle": "عنوان شغلی (اختیاری)",
@@ -2864,7 +2926,8 @@ export default {
   "workspace.onboarding.skipForNow": "فعلاً رد شود",
   "workspace.onboarding.saveAndEnter": "ذخیره و ورود به فضای کاری",
   "workspace.onboarding.readyTitle": "برای شروع آماده‌اید",
-  "workspace.onboarding.readyLead": "تنظیمات شخصی شما در {organization} تکمیل شد. هر زمان بخواهید می‌توانید از منوی حساب به نمایه‌تان برگردید.",
+  "workspace.onboarding.readyLead":
+    "تنظیمات شخصی شما در {organization} تکمیل شد. هر زمان بخواهید می‌توانید از منوی حساب به نمایه‌تان برگردید.",
   "workspace.onboarding.organizationSkillsHint": "پیشنهادها برای شما در {organization}:",
   "workspace.people.agentOf": "عامل {name}",
   "workspace.people.formerAgentOf": "عامل پیشین {name} · غیرفعال",
@@ -2939,7 +3002,8 @@ export default {
   "workspace.productFeedback.undo": "واگرد",
   "workspace.annotator.undo": "واگرد",
   "workspace.mention.undone": "واگرد انجام شد. به کسی اطلاع داده نشد.",
-  "workspace.mention.undoneDelivered": "واگرد انجام شد. {count, plural, =1 {{name} اعلان نام‌بردن دریافت نمی‌کند، اما همچنان می‌تواند پیام را ببیند.} other {کسی اعلان نام‌بردن دریافت نمی‌کند، اما پیام همچنان قابل مشاهده است.}}",
+  "workspace.mention.undoneDelivered":
+    "واگرد انجام شد. {count, plural, =1 {{name} اعلان نام‌بردن دریافت نمی‌کند، اما همچنان می‌تواند پیام را ببیند.} other {کسی اعلان نام‌بردن دریافت نمی‌کند، اما پیام همچنان قابل مشاهده است.}}",
   "workspace.mention.undoKeys": "واگرد با {keys}",
   "workspace.mention.tooLate": "برای واگرد دیر شده است. اعلان ارسال شده است.",
   "workspace.recipients.me": "من",
@@ -2957,11 +3021,16 @@ export default {
   "workspace.draft.label": "پیش‌نویس شما",
   "workspace.draft.keptTitle": "تغییرات شما به‌صورت پیش‌نویس ذخیره شده‌اند",
   "workspace.draft.unsavedTitle": "تغییرات شما ذخیره نشد",
-  "workspace.draft.conflictText": "هنگام ویرایش شما، فایل در جای دیگری تغییر کرد و آخرین تغییراتتان ذخیره نشد. تغییرات کنار فایل در پیش‌نویسی نگهداری می‌شوند که فقط شما می‌بینید.",
-  "workspace.draft.failedText": "پس از چندین تلاش ناموفق برای ذخیره، آخرین تغییراتتان کنار فایل در پیش‌نویسی نگهداری می‌شوند که فقط شما می‌بینید.",
-  "workspace.draft.pendingText": "تغییراتتان هنوز روی سرور ذخیره نشده‌اند. این برگه آن‌ها را نگه می‌دارد و دوباره تلاش می‌کند. تا زمان ذخیره شدن، برگه را نبندید.",
-  "workspace.draft.protectedText": "این فایل محافظت می‌شود و تغییراتتان در هیچ جا، از جمله این مرورگر و سرور، ذخیره نشده‌اند. پیش از ادامهٔ کار با نسخهٔ فعلی فایل، تغییراتتان را یادداشت کنید.",
-  "workspace.draft.localText": "تغییراتتان در این مرورگر ذخیره نشد. برای نگهداری تغییرات آن‌ها را بارگیری کنید و سپس با نسخهٔ فعلی فایل ادامه دهید.",
+  "workspace.draft.conflictText":
+    "هنگام ویرایش شما، فایل در جای دیگری تغییر کرد و آخرین تغییراتتان ذخیره نشد. تغییرات کنار فایل در پیش‌نویسی نگهداری می‌شوند که فقط شما می‌بینید.",
+  "workspace.draft.failedText":
+    "پس از چندین تلاش ناموفق برای ذخیره، آخرین تغییراتتان کنار فایل در پیش‌نویسی نگهداری می‌شوند که فقط شما می‌بینید.",
+  "workspace.draft.pendingText":
+    "تغییراتتان هنوز روی سرور ذخیره نشده‌اند. این برگه آن‌ها را نگه می‌دارد و دوباره تلاش می‌کند. تا زمان ذخیره شدن، برگه را نبندید.",
+  "workspace.draft.protectedText":
+    "این فایل محافظت می‌شود و تغییراتتان در هیچ جا، از جمله این مرورگر و سرور، ذخیره نشده‌اند. پیش از ادامهٔ کار با نسخهٔ فعلی فایل، تغییراتتان را یادداشت کنید.",
+  "workspace.draft.localText":
+    "تغییراتتان در این مرورگر ذخیره نشد. برای نگهداری تغییرات آن‌ها را بارگیری کنید و سپس با نسخهٔ فعلی فایل ادامه دهید.",
   "workspace.draft.compare": "مقایسه",
   "workspace.draft.compareLabel": "مقایسهٔ پیش‌نویس شما با فایل",
   "workspace.draft.comparing": "در حال مقایسه…",
@@ -2972,7 +3041,8 @@ export default {
   "workspace.draft.theirs": "اکنون در فایل",
   "workspace.draft.mine": "در پیش‌نویس شما",
   "workspace.draft.download": "بارگیری تغییرات من",
-  "workspace.draft.downloadNotAllowed": "تنظیمات فایل اجازهٔ بارگیری نمی‌دهد. پیش‌نویس تا وقتی باقی می‌ماند که فایل را به شکل فعلی نگه دارید یا تغییراتتان را به‌صورت رونوشت ذخیره کنید.",
+  "workspace.draft.downloadNotAllowed":
+    "تنظیمات فایل اجازهٔ بارگیری نمی‌دهد. پیش‌نویس تا وقتی باقی می‌ماند که فایل را به شکل فعلی نگه دارید یا تغییراتتان را به‌صورت رونوشت ذخیره کنید.",
   "workspace.draft.keepMine": "نگهداری نسخهٔ من به‌صورت رونوشت",
   "workspace.draft.copyNeedsServer": "پس از دریافت پیش‌نویس شما در سرور در دسترس است",
   "workspace.draft.later": "بعداً",
@@ -2981,7 +3051,8 @@ export default {
   "workspace.attention.later": "بعداً",
   "workspace.interface.later": "بعداً",
   "workspace.draft.keepTheirs": "نگهداری نسخهٔ آن‌ها",
-  "workspace.draft.offered": "از این فایل پیش‌نویسی مربوط به {time} دارید که هنگام ناموفق بودن ذخیرهٔ تغییرات نگهداری شد.",
+  "workspace.draft.offered":
+    "از این فایل پیش‌نویسی مربوط به {time} دارید که هنگام ناموفق بودن ذخیرهٔ تغییرات نگهداری شد.",
   "workspace.draft.review": "بازبینی",
   "workspace.draft.copyName": "{name} (تغییرات من)",
   "workspace.setup.tabSteps": "مراحل",
@@ -2991,21 +3062,26 @@ export default {
   "workspace.setup.progress": "{done} از {total} تکمیل شد",
   "workspace.setup.track.workspace": "فضای کاری",
   "workspace.setup.track.personal": "عامل شما",
-  "workspace.setup.insecureMedia": "مرورگر دوربین و میکروفن را در این نشانی مسدود کرده است. برای استفاده از آن‌ها فضای کاری را با اتصال HTTPS مطمئن باز کنید.",
+  "workspace.setup.insecureMedia":
+    "مرورگر دوربین و میکروفن را در این نشانی مسدود کرده است. برای استفاده از آن‌ها فضای کاری را با اتصال HTTPS مطمئن باز کنید.",
   "workspace.setup.insecureMediaLink": "تنظیم اعتماد به HTTPS محلی و کد QR تلفن",
   "workspace.setup.opening": "در حال باز کردن راه‌اندازی…",
-  "workspace.setup.unavailable": "دسترسی به راه‌اندازی ممکن نیست. از روشن بودن سرور فضای کاری مطمئن شوید و صفحه را دوباره بارگیری کنید.",
+  "workspace.setup.unavailable":
+    "دسترسی به راه‌اندازی ممکن نیست. از روشن بودن سرور فضای کاری مطمئن شوید و صفحه را دوباره بارگیری کنید.",
   "workspace.setup.resume": "ازسرگیری راه‌اندازی",
-  "workspace.setup.resumeLead": "به برگه‌ای که از آن شروع کردید برگردید یا پیوند کامل راه‌اندازی سرور را در زیر جای‌گذاری کنید. باز کردن دوباره، پیوند را از اعتبار نمی‌اندازد.",
+  "workspace.setup.resumeLead":
+    "به برگه‌ای که از آن شروع کردید برگردید یا پیوند کامل راه‌اندازی سرور را در زیر جای‌گذاری کنید. باز کردن دوباره، پیوند را از اعتبار نمی‌اندازد.",
   "workspace.setup.fullLink": "پیوند کامل راه‌اندازی",
   "workspace.setup.invalidLink": "پیوند کامل این سرور، از جمله بخش پس از ‎#/setup/‎ را جای‌گذاری کنید.",
-  "workspace.setup.linkRejected": "سرور دیگر این پیوند را نمی‌پذیرد. در برگه‌ای که فرم مدیر را ارسال کردید ادامه دهید یا از تازه‌ترین پیوند راه‌اندازی سرور استفاده کنید.",
+  "workspace.setup.linkRejected":
+    "سرور دیگر این پیوند را نمی‌پذیرد. در برگه‌ای که فرم مدیر را ارسال کردید ادامه دهید یا از تازه‌ترین پیوند راه‌اندازی سرور استفاده کنید.",
   "workspace.setup.continue": "ادامهٔ راه‌اندازی",
   "workspace.setup.signIn": "برای ادامهٔ راه‌اندازی وارد شوید",
   "workspace.setup.notAdministrator": "فقط مدیران فضای کاری می‌توانند آن را راه‌اندازی کنند.",
   "workspace.setup.finishedTitle": "فضای کاری شما آماده است",
   "workspace.setup.finishedLead": "همهٔ مراحل تکمیل شد.",
-  "workspace.setup.leftLead": "گام‌های موکول‌شده به بعد: {count}. بالای صفحهٔ مدیریت فهرست گام‌ها و موارد در انتظار تکمیل هر گام را می‌بینید.",
+  "workspace.setup.leftLead":
+    "گام‌های موکول‌شده به بعد: {count}. بالای صفحهٔ مدیریت فهرست گام‌ها و موارد در انتظار تکمیل هر گام را می‌بینید.",
   "workspace.setup.open": "باز کردن فضای کاری",
   "workspace.setup.personalize": "شخصی‌سازی نمایه و عامل",
   "workspace.setup.personalizeProfile": "شخصی‌سازی نمایه",
@@ -3019,7 +3095,8 @@ export default {
   "workspace.setup.administrator.enterEmail": "نشانی ایمیلی را که برای ورود استفاده خواهید کرد وارد کنید.",
   "workspace.setup.administrator.enterOrganization": "نام سازمانتان را وارد کنید.",
   "workspace.setup.personal.language": "زبان رابط کاربری",
-  "workspace.setup.personal.saveFailed": "حسابتان آماده است. زبان رابط کاربری ذخیره نشد. دوباره امتحان کنید یا بعداً از منوی حساب آن را تغییر دهید.",
+  "workspace.setup.personal.saveFailed":
+    "حسابتان آماده است. زبان رابط کاربری ذخیره نشد. دوباره امتحان کنید یا بعداً از منوی حساب آن را تغییر دهید.",
   "workspace.setup.administrator.wayIn": "حساب {email} ساخته شد. برای پایان، روش ورود را انتخاب کنید.",
   "workspace.sso.companySso": "ورود با SSO شرکت",
   "workspace.sso.noneForDomain": "ارائه‌دهندهٔ ورود یکپارچه برای این دامنه پیکربندی نشده است.",
@@ -3063,7 +3140,8 @@ export default {
   "workspace.templates.organizationEmpty": "هنوز هیچ الگوی سازمانی برای این محصول منتشر نشده است.",
   "workspace.creationDisabled": "سازمان شما ایجاد فایل‌های جدید را غیرفعال کرده است.",
   "workspace.import.stepUpload": "انتخاب بایگانی خروجی یا فایل‌ها",
-  "workspace.import.lead": "فایل‌ها، تقویم‌ها (.ics) و مخاطبان (.vcf، .csv، .xlsx) را از Google Takeout، ‏Feishu، ‏DingTalk یا هر پوشه‌ای وارد کنید. پیش از ورود به صف، هر فرایند وارد کردن به‌صورت آزمایشی اجرا می‌شود تا پیش‌نمایش آن را ببینید.",
+  "workspace.import.lead":
+    "فایل‌ها، تقویم‌ها (.ics) و مخاطبان (.vcf، .csv، .xlsx) را از Google Takeout، ‏Feishu، ‏DingTalk یا هر پوشه‌ای وارد کنید. پیش از ورود به صف، هر فرایند وارد کردن به‌صورت آزمایشی اجرا می‌شود تا پیش‌نمایش آن را ببینید.",
   "workspace.import.sourceLabel": "قالب مبدأ",
   "workspace.import.source.auto": "تشخیص خودکار",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -3077,8 +3155,10 @@ export default {
   "workspace.import.filePickerLabel": "بایگانی خروجی (.zip) یا فایل‌ها",
   "workspace.import.selectedSummary": "فایل‌های انتخاب‌شده: {count} ({size})",
   "workspace.import.convertOffice": "تبدیل فایل‌های Office ‏(.docx، .xlsx، .pptx) برای ویرایشگرهای داخلی",
-  "workspace.import.chatExcludedNote": "فایل‌های سابقهٔ گپ هرگز وارد نمی‌شوند و در پیش‌نمایش اجرای آزمایشی با برچسب ردشده مشخص می‌شوند.",
-  "workspace.import.pickFilesFirst": "پیش از اجرای آزمایشی برای پیش‌نمایش، یک بایگانی .zip یا دست‌کم یک فایل انتخاب کنید.",
+  "workspace.import.chatExcludedNote":
+    "فایل‌های سابقهٔ گپ هرگز وارد نمی‌شوند و در پیش‌نمایش اجرای آزمایشی با برچسب ردشده مشخص می‌شوند.",
+  "workspace.import.pickFilesFirst":
+    "پیش از اجرای آزمایشی برای پیش‌نمایش، یک بایگانی .zip یا دست‌کم یک فایل انتخاب کنید.",
   "workspace.import.archiveTooLarge": "حجم بایگانی .zip انتخاب‌شده از حداکثر مجاز {limit} بیشتر است.",
   "workspace.import.fileTooLarge": "حجم فایل «{name}» از حد مجاز هر فایل ({limit}) بیشتر است.",
   "workspace.import.batchTooLarge": "حجم کل فایل‌های انتخاب‌شده از حد مجاز {limit} بیشتر است.",
@@ -3086,7 +3166,8 @@ export default {
   "workspace.import.runPreview": "اجرای آزمایشی برای پیش‌نمایش",
   "workspace.import.previewing": "در حال بررسی بایگانی…",
   "workspace.import.reset": "شروع دوباره",
-  "workspace.import.previewReadyNotice": "پیش‌نمایش اجرای آزمایشی آماده است. هنوز هیچ فایل، رویداد یا مخاطبی ذخیره نشده است.",
+  "workspace.import.previewReadyNotice":
+    "پیش‌نمایش اجرای آزمایشی آماده است. هنوز هیچ فایل، رویداد یا مخاطبی ذخیره نشده است.",
   "workspace.import.startedNotice": "فرایند وارد کردن برای اجرا در پس‌زمینه به صف اضافه شد.",
   "workspace.import.cancelledNotice": "وارد کردن لغو شد.",
   "workspace.import.previewReportSection": "پیش‌نمایش و گزارش وارد کردن",
@@ -3109,7 +3190,8 @@ export default {
   "workspace.import.itemStatus.skipped": "رد شد",
   "workspace.import.statSucceeded": "موفق",
   "workspace.import.itemStatus.succeeded": "موفق",
-  "workspace.import.quotaExceededFallback": "وارد کردن یک یا چند فایل از این بایگانی باعث عبور از سهمیهٔ فضای ذخیره‌سازی می‌شود.",
+  "workspace.import.quotaExceededFallback":
+    "وارد کردن یک یا چند فایل از این بایگانی باعث عبور از سهمیهٔ فضای ذخیره‌سازی می‌شود.",
   "workspace.import.startQueuedImport": "آغاز وارد کردن از صف",
   "workspace.import.cancelPreview": "لغو پیش‌نمایش",
   "workspace.import.cancelJob": "لغو وارد کردن",
@@ -3176,7 +3258,8 @@ export default {
   "workspace.attention.canUndoHint": "می‌توانید این عمل را از نوار تأیید واگرد کنید.",
   "workspace.attention.provenanceInitiation": "نحوهٔ شروع: {initiation}",
   "workspace.attention.contentTriggeredBadge": "فعال‌شده با محتوا",
-  "workspace.attention.outsideOrgWarning": "محتوایی خارج از سازمان شما آن را فعال کرده است. پیش از تأیید به‌دقت بازبینی کنید.",
+  "workspace.attention.outsideOrgWarning":
+    "محتوایی خارج از سازمان شما آن را فعال کرده است. پیش از تأیید به‌دقت بازبینی کنید.",
   "workspace.attention.askChanges": "درخواست تغییر",
   "workspace.attention.askChangesPlaceholder": "تغییرات مورد نظرتان را شرح دهید…",
   "workspace.attention.sendChanges": "ارسال یادداشت اصلاحات",
@@ -3199,13 +3282,17 @@ export default {
   "workspace.attention.snoozed": "یادآوری به بعد موکول شد.",
   "workspace.attention.dismissed": "مورد رد شد.",
   "workspace.emergencyStop.active": "توقف اضطراری فعال است",
-  "workspace.emergencyStop.detail": "تا زمانی که مدیر توقف را بردارد، همهٔ فعال‌سازی‌های پیش‌دستانهٔ عامل‌ها و اقدام‌های خودکار AIOps متوقف می‌مانند.",
+  "workspace.emergencyStop.detail":
+    "تا زمانی که مدیر توقف را بردارد، همهٔ فعال‌سازی‌های پیش‌دستانهٔ عامل‌ها و اقدام‌های خودکار AIOps متوقف می‌مانند.",
   "workspace.aiDisclosure.activeText": "متن تولیدشده با هوش مصنوعی",
-  "workspace.aiDisclosure.activeTextMeans": "شامل متنی است که هوش مصنوعی نوشته است. با ویرایش، این نشان حذف می‌شود و اطلاعات منشأ در سابقه می‌ماند.",
+  "workspace.aiDisclosure.activeTextMeans":
+    "شامل متنی است که هوش مصنوعی نوشته است. با ویرایش، این نشان حذف می‌شود و اطلاعات منشأ در سابقه می‌ماند.",
   "workspace.aiDisclosure.editedHistory": "با کمک هوش مصنوعی (ویرایش‌شده)",
-  "workspace.aiDisclosure.editedHistoryMeans": "این سند ابتدا متنی تولیدشده با هوش مصنوعی داشت که بعداً فردی آن را ویرایش کرد. اطلاعات منشأ در سابقه و خروجی‌ها می‌ماند.",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "این سند ابتدا متنی تولیدشده با هوش مصنوعی داشت که بعداً فردی آن را ویرایش کرد. اطلاعات منشأ در سابقه و خروجی‌ها می‌ماند.",
   "workspace.aiDisclosure.containsAi": "دارای محتوای تولیدشده با هوش مصنوعی",
-  "workspace.aiDisclosure.containsAiMeans": "در این سند رسانه‌های تولیدشده با هوش مصنوعی همراه با فرادادهٔ منشأ C2PA / GB 45438 جاسازی شده‌اند.",
+  "workspace.aiDisclosure.containsAiMeans":
+    "در این سند رسانه‌های تولیدشده با هوش مصنوعی همراه با فرادادهٔ منشأ C2PA / GB 45438 جاسازی شده‌اند.",
   "workspace.feedback.controlsLabel": "ارزیابی این خروجی هوش مصنوعی",
   "workspace.feedback.good": "خوب",
   "workspace.feedback.bad": "بد",
@@ -3241,7 +3328,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "خلاصه‌سازی این فایل",
   "workspace.resourceCard.restricted": "دسترسی ندارید",
   "workspace.parts.refusedTitle": "بخش‌هایی از این فایل محافظت می‌شوند",
-  "workspace.parts.refused": "با کپی یا بارگیری، بخش‌هایی که نمی‌توانید تغییر دهید از حالت محافظت خارج می‌شوند. برای آن بخش‌ها درخواست دسترسی کنید یا از کسی که دسترسی دارد کمک بخواهید.",
+  "workspace.parts.refused":
+    "با کپی یا بارگیری، بخش‌هایی که نمی‌توانید تغییر دهید از حالت محافظت خارج می‌شوند. برای آن بخش‌ها درخواست دسترسی کنید یا از کسی که دسترسی دارد کمک بخواهید.",
   "workspace.parts.list": "بخش‌های محافظت‌شده‌ای که نمی‌توانید تغییر دهید",
   "workspace.parts.unnamed": "بخش محافظت‌شدهٔ بی‌نام",
   "workspace.parts.ask": "درخواست دسترسی",
@@ -3278,7 +3366,8 @@ export default {
   "workspace.productFeedback.menuEntry": "ارسال بازخورد",
   "workspace.productFeedback.title": "ارسال بازخورد",
   "workspace.productFeedback.submit": "ارسال بازخورد",
-  "workspace.productFeedback.lead": "خطایی را گزارش کنید یا نظر خود را دربارهٔ سهولت استفاده یا پیشنهادی بفرستید. دادهٔ شخصی فقط در صورت انتخاب گزینهٔ درج نامتان ارسال می‌شود.",
+  "workspace.productFeedback.lead":
+    "خطایی را گزارش کنید یا نظر خود را دربارهٔ سهولت استفاده یا پیشنهادی بفرستید. دادهٔ شخصی فقط در صورت انتخاب گزینهٔ درج نامتان ارسال می‌شود.",
   "workspace.productFeedback.category": "دسته",
   "workspace.productFeedback.category.bug": "گزارش خطا",
   "workspace.productFeedback.category.suggestion": "پیشنهاد",
@@ -3313,77 +3402,110 @@ export default {
   "workspace.help.title": "مرکز راهنما",
   "workspace.help.gettingStartedMenu": "راهنمای شروع کار",
   "workspace.help.heroTitle": "نحوهٔ کار Open Workspace",
-  "workspace.help.heroLead": "با پروژه‌ها، منشی، تغییرات در انتظار، موارد نیازمند توجه، جریان‌ها و بسته‌های قابلیت‌ها آشنا شوید. برای شروع یا راه‌اندازی فضای کاری از فهرست‌های بررسی استفاده کنید.",
-  "workspace.help.modelFreeNote": "حالت بدون مدل فعال است. همهٔ قابلیت‌های اصلی همکاری، تصمیم‌گیری، جریان‌ها و صدور داده بدون اتصال به مدل هوش مصنوعی کار می‌کنند.",
+  "workspace.help.heroLead":
+    "با پروژه‌ها، منشی، تغییرات در انتظار، موارد نیازمند توجه، جریان‌ها و بسته‌های قابلیت‌ها آشنا شوید. برای شروع یا راه‌اندازی فضای کاری از فهرست‌های بررسی استفاده کنید.",
+  "workspace.help.modelFreeNote":
+    "حالت بدون مدل فعال است. همهٔ قابلیت‌های اصلی همکاری، تصمیم‌گیری، جریان‌ها و صدور داده بدون اتصال به مدل هوش مصنوعی کار می‌کنند.",
   "workspace.help.searchPlaceholder": "جستجوی مفاهیم، راهنماها یا قابلیت‌ها…",
   "workspace.help.filterLabel": "فیلتر راهنماها براساس مخاطب",
   "workspace.help.filter.admin": "مدیران",
   "workspace.help.audience.admin": "مدیران",
   "workspace.help.conceptsHeading": "مفاهیم اصلی",
   "workspace.help.conceptsLead": "با شش عنصر اصلی شروع کنید که کار روزمره را به تصمیم‌های پایدار سازمان پیوند می‌دهند.",
-  "workspace.help.noResults": "راهنمایی مطابق «{query}» پیدا نشد. پروژه‌ها، موارد نیازمند توجه، جریان‌ها یا بسته‌های قابلیت‌ها را امتحان کنید.",
+  "workspace.help.noResults":
+    "راهنمایی مطابق «{query}» پیدا نشد. پروژه‌ها، موارد نیازمند توجه، جریان‌ها یا بسته‌های قابلیت‌ها را امتحان کنید.",
   "workspace.help.open": "باز کردن",
-  "workspace.help.concept.projects.summary": "مطالب را گردآوری کنید، با دیگران هماهنگ شوید، تأییدها را پیگیری و برای بازبینی آماده شوید.",
-  "workspace.help.concept.projects.bullet.0": "هنگام ایجاد پروژه، پروژه‌ای بایگانی‌شده را انتخاب کنید تا فهرست کارهای آماده‌سازی را ببینید.",
-  "workspace.help.concept.projects.bullet.1": "نسخه‌ای از فایل را انتخاب کنید یا گفتگویی از برنامهٔ مبدأ بیفزایید. دسترسی تابع مجوزهای اصلی است.",
+  "workspace.help.concept.projects.summary":
+    "مطالب را گردآوری کنید، با دیگران هماهنگ شوید، تأییدها را پیگیری و برای بازبینی آماده شوید.",
+  "workspace.help.concept.projects.bullet.0":
+    "هنگام ایجاد پروژه، پروژه‌ای بایگانی‌شده را انتخاب کنید تا فهرست کارهای آماده‌سازی را ببینید.",
+  "workspace.help.concept.projects.bullet.1":
+    "نسخه‌ای از فایل را انتخاب کنید یا گفتگویی از برنامهٔ مبدأ بیفزایید. دسترسی تابع مجوزهای اصلی است.",
   "workspace.help.concept.projects.keywords": "پروژه فایل نسخه گزارش تأیید گردش کار تقویم بازبینی",
   "workspace.help.concept.projects.action": "باز کردن پروژه‌ها",
   "workspace.help.concept.secretary.title": "منشی شما و اعلام استفاده از هوش مصنوعی",
-  "workspace.help.concept.secretary.summary": "وقتی سازمان شما یک مدل هوش مصنوعی متصل کند، منشی شخصی در تهیهٔ خلاصه‌ها و پیش‌نویس‌ها با نشان‌های روشن استفاده از هوش مصنوعی و امکان بازخورد بدون مزاحمت کمک می‌کند.",
-  "workspace.help.concept.secretary.bullet.0": "بخش‌های تولیدشده با هوش مصنوعی نشان‌های آشکار و اطلاعات منشأ دارند تا همکاران همیشه بدانند کدام بخش‌ها را هوش مصنوعی نوشته است.",
-  "workspace.help.concept.secretary.bullet.1": "مدلی تنظیم نکرده‌اید؟ Open Workspace کاملاً بدون مدل و بدون اعلان‌های مزاحم هوش مصنوعی کار می‌کند.",
+  "workspace.help.concept.secretary.summary":
+    "وقتی سازمان شما یک مدل هوش مصنوعی متصل کند، منشی شخصی در تهیهٔ خلاصه‌ها و پیش‌نویس‌ها با نشان‌های روشن استفاده از هوش مصنوعی و امکان بازخورد بدون مزاحمت کمک می‌کند.",
+  "workspace.help.concept.secretary.bullet.0":
+    "بخش‌های تولیدشده با هوش مصنوعی نشان‌های آشکار و اطلاعات منشأ دارند تا همکاران همیشه بدانند کدام بخش‌ها را هوش مصنوعی نوشته است.",
+  "workspace.help.concept.secretary.bullet.1":
+    "مدلی تنظیم نکرده‌اید؟ Open Workspace کاملاً بدون مدل و بدون اعلان‌های مزاحم هوش مصنوعی کار می‌کند.",
   "workspace.help.concept.secretary.keywords": "منشی Copilot عامل هوش مصنوعی اعلام نشان بازخورد بی‌صدا بدون مدل",
   "workspace.help.concept.secretary.action": "باز کردن دستیار",
   "workspace.help.concept.pendingChanges.title": "تغییرات در انتظار و تأییدها",
-  "workspace.help.concept.pendingChanges.summary": "عامل‌ها پیش از تغییر اسناد مشترک یا سامانه‌های بیرونی، ویرایش‌ها و اقدام‌ها را پیشنهاد می‌دهند تا اختیار در دست افراد بماند.",
-  "workspace.help.concept.pendingChanges.bullet.0": "پیش از تأیید یا درخواست اصلاح، تفاوت‌های دقیق و منشأ آن‌ها را بررسی کنید.",
-  "workspace.help.concept.pendingChanges.bullet.1": "تأییدهای رسمی تابع نقش‌ها، قواعد تفویض اختیار و تفکیک وظایف سازمان هستند.",
+  "workspace.help.concept.pendingChanges.summary":
+    "عامل‌ها پیش از تغییر اسناد مشترک یا سامانه‌های بیرونی، ویرایش‌ها و اقدام‌ها را پیشنهاد می‌دهند تا اختیار در دست افراد بماند.",
+  "workspace.help.concept.pendingChanges.bullet.0":
+    "پیش از تأیید یا درخواست اصلاح، تفاوت‌های دقیق و منشأ آن‌ها را بررسی کنید.",
+  "workspace.help.concept.pendingChanges.bullet.1":
+    "تأییدهای رسمی تابع نقش‌ها، قواعد تفویض اختیار و تفکیک وظایف سازمان هستند.",
   "workspace.help.concept.pendingChanges.keywords": "تغییرات در انتظار تأییدها پیشنهاد بازبینی تأیید درخت کاری عامل",
   "workspace.help.concept.pendingChanges.action": "باز کردن تأییدها",
   "workspace.help.concept.attention.title": "موارد نیازمند توجه و خلاصهٔ روزانه",
-  "workspace.help.concept.attention.summary": "دسته‌بندی براساس اولویت، تصمیم‌های فوری را در دید نگه می‌دارد و به‌روزرسانی‌های معمول را برای کاهش مزاحمت یکجا جمع می‌کند.",
-  "workspace.help.concept.attention.bullet.0": "موارد به P0 (فوری)، P1 (همان روز) یا P2 (خلاصهٔ گروهی) دسته‌بندی می‌شوند و امکان تعیین ساعت‌های سکوت وجود دارد.",
-  "workspace.help.concept.attention.bullet.1": "نمایندگان و مسیرهای ارجاع به سطح بالاتر را تنظیم کنید تا موارد فوری هنگام غیبت شما معطل نمانند.",
+  "workspace.help.concept.attention.summary":
+    "دسته‌بندی براساس اولویت، تصمیم‌های فوری را در دید نگه می‌دارد و به‌روزرسانی‌های معمول را برای کاهش مزاحمت یکجا جمع می‌کند.",
+  "workspace.help.concept.attention.bullet.0":
+    "موارد به P0 (فوری)، P1 (همان روز) یا P2 (خلاصهٔ گروهی) دسته‌بندی می‌شوند و امکان تعیین ساعت‌های سکوت وجود دارد.",
+  "workspace.help.concept.attention.bullet.1":
+    "نمایندگان و مسیرهای ارجاع به سطح بالاتر را تنظیم کنید تا موارد فوری هنگام غیبت شما معطل نمانند.",
   "workspace.help.concept.attention.keywords": "توجه خلاصه روزانه اعلان P0 P1 P2 ساعت سکوت نماینده ارجاع",
   "workspace.help.concept.attention.action": "باز کردن تنظیمات برگزیده",
   "workspace.help.concept.flows.title": "جریان‌ها و اتصال‌های بیرونی",
-  "workspace.help.concept.flows.summary": "CRM، ‏ERP و ابزارهای بیرونی را از طریق جریان‌های پایدار با بررسی سلامت هر اتصال، قطع‌کنندهٔ مدار و استانداردهای باز فرایند متصل کنید.",
-  "workspace.help.concept.flows.bullet.0": "وب‌هوک‌های CloudEvents 1.0 را دریافت کنید، نتایج را با ایمنی در مبدأ بنویسید و یک ردگیری واحد را در سامانه‌های مختلف دنبال کنید.",
-  "workspace.help.concept.flows.bullet.1": "ردگیری‌های کامل فرایند را بدون نیاز به مدل هوش مصنوعی به‌صورت OCEL 2.0 JSON یا SQLite صادر کنید.",
-  "workspace.help.concept.flows.keywords": "جریان‌ها خودکارسازی اتصال بیرونی وب‌هوک سلامت قطع‌کننده مدار OCEL CloudEvents ردگیری",
+  "workspace.help.concept.flows.summary":
+    "CRM، ‏ERP و ابزارهای بیرونی را از طریق جریان‌های پایدار با بررسی سلامت هر اتصال، قطع‌کنندهٔ مدار و استانداردهای باز فرایند متصل کنید.",
+  "workspace.help.concept.flows.bullet.0":
+    "وب‌هوک‌های CloudEvents 1.0 را دریافت کنید، نتایج را با ایمنی در مبدأ بنویسید و یک ردگیری واحد را در سامانه‌های مختلف دنبال کنید.",
+  "workspace.help.concept.flows.bullet.1":
+    "ردگیری‌های کامل فرایند را بدون نیاز به مدل هوش مصنوعی به‌صورت OCEL 2.0 JSON یا SQLite صادر کنید.",
+  "workspace.help.concept.flows.keywords":
+    "جریان‌ها خودکارسازی اتصال بیرونی وب‌هوک سلامت قطع‌کننده مدار OCEL CloudEvents ردگیری",
   "workspace.help.concept.flows.action": "باز کردن جریان‌ها",
   "workspace.help.concept.featureSuites.title": "بسته‌های قابلیت‌ها و خط‌مشی‌ها",
-  "workspace.help.concept.featureSuites.summary": "با فضای کاری ساده برای کارهای روزانه شروع کنید. وقتی تیم آماده بود، حاکمیت پیشرفته، خط‌مشی‌های جاری، عملیات هوش مصنوعی یا استخراج شواهد را فعال کنید.",
-  "workspace.help.concept.featureSuites.bullet.0": "هر ۸ بستهٔ استاندارد را در «مدیریت › حساب › بسته‌های قابلیت‌ها» مدیریت کنید. وابستگی‌ها خودکار بررسی می‌شوند.",
-  "workspace.help.concept.featureSuites.bullet.1": "بسته‌های نیازمند مدل هوش مصنوعی تا هنگام فعال شدن اتصال به مدل به‌طور خودکار پنهان می‌مانند.",
+  "workspace.help.concept.featureSuites.summary":
+    "با فضای کاری ساده برای کارهای روزانه شروع کنید. وقتی تیم آماده بود، حاکمیت پیشرفته، خط‌مشی‌های جاری، عملیات هوش مصنوعی یا استخراج شواهد را فعال کنید.",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "هر ۸ بستهٔ استاندارد را در «مدیریت › حساب › بسته‌های قابلیت‌ها» مدیریت کنید. وابستگی‌ها خودکار بررسی می‌شوند.",
+  "workspace.help.concept.featureSuites.bullet.1":
+    "بسته‌های نیازمند مدل هوش مصنوعی تا هنگام فعال شدن اتصال به مدل به‌طور خودکار پنهان می‌مانند.",
   "workspace.help.concept.featureSuites.keywords": "بسته قابلیت‌ها خط‌مشی حاکمیت مدیریت فعال‌سازی تدریجی مدل",
   "workspace.help.concept.featureSuites.action": "باز کردن بسته‌های قابلیت‌ها",
   "workspace.help.guidesHeading": "فهرست‌های بررسی شروع کار",
-  "workspace.help.guidesLead": "راهنماهای تعاملی گام‌به‌گام در همین مرورگر ذخیره می‌شوند و پنجره‌های بازشو مزاحم کارتان نمی‌شوند.",
+  "workspace.help.guidesLead":
+    "راهنماهای تعاملی گام‌به‌گام در همین مرورگر ذخیره می‌شوند و پنجره‌های بازشو مزاحم کارتان نمی‌شوند.",
   "workspace.help.memberGuide.title": "راهنمای نخستین ورود (اعضا)",
   "workspace.help.memberGuide.lead": "پنج گام سریع برای آشنایی با Open Workspace.",
   "workspace.help.memberGuide.step.drive.title": "آشنایی با Drive و Office",
-  "workspace.help.memberGuide.step.drive.desc": "«فایل‌های من» یا یک درایو مشترک را باز کنید و سند، صفحه‌گسترده، اسلاید یا جدول هوشمند بسازید.",
+  "workspace.help.memberGuide.step.drive.desc":
+    "«فایل‌های من» یا یک درایو مشترک را باز کنید و سند، صفحه‌گسترده، اسلاید یا جدول هوشمند بسازید.",
   "workspace.help.memberGuide.step.attention.title": "بررسی موارد نیازمند توجه و ساعت‌های سکوت",
-  "workspace.help.memberGuide.step.attention.desc": "تنظیمات اعلان را بررسی کنید تا هشدارهای P0 به شما برسند و موارد عادی مزاحمتان نشوند.",
+  "workspace.help.memberGuide.step.attention.desc":
+    "تنظیمات اعلان را بررسی کنید تا هشدارهای P0 به شما برسند و موارد عادی مزاحمتان نشوند.",
   "workspace.help.memberGuide.step.decision.title": "افزودن پیام به پروژه",
-  "workspace.help.memberGuide.step.decision.desc": "پروژه‌ای پیدا کنید که بتوانید ویرایش کنید. در گپ یا ایمیل، منوی پیام را باز و «افزودن به پروژه» را انتخاب کنید.",
+  "workspace.help.memberGuide.step.decision.desc":
+    "پروژه‌ای پیدا کنید که بتوانید ویرایش کنید. در گپ یا ایمیل، منوی پیام را باز و «افزودن به پروژه» را انتخاب کنید.",
   "workspace.help.memberGuide.step.personalize.title": "سفارشی‌سازی زبان و صفحهٔ آغازین",
-  "workspace.help.memberGuide.step.personalize.desc": "زبان رابط کاربری و نخستین صفحه‌ای را که پس از ورود باز می‌شود انتخاب کنید.",
+  "workspace.help.memberGuide.step.personalize.desc":
+    "زبان رابط کاربری و نخستین صفحه‌ای را که پس از ورود باز می‌شود انتخاب کنید.",
   "workspace.help.memberGuide.step.feedback.title": "امتحان کردن «ارسال بازخورد»",
-  "workspace.help.memberGuide.step.feedback.desc": "هر زمان از منوی حساب خود مشکلی را گزارش کنید یا پیشنهادی بفرستید. در صورت تمایل می‌توانید پس از پوشاندن اطلاعات حساس، تصویر صفحه را هم پیوست کنید.",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "هر زمان از منوی حساب خود مشکلی را گزارش کنید یا پیشنهادی بفرستید. در صورت تمایل می‌توانید پس از پوشاندن اطلاعات حساس، تصویر صفحه را هم پیوست کنید.",
   "workspace.help.adminGuide.title": "راهنمای راه‌اندازی اولیه (ویژهٔ مدیران)",
   "workspace.help.adminGuide.lead": "پنج مرحلهٔ کلیدی برای آغاز دورهٔ آزمایشی چهارهفته‌ای تیم.",
   "workspace.help.adminGuide.step.suites.title": "بازبینی بسته‌های قابلیت‌ها",
-  "workspace.help.adminGuide.step.suites.desc": "تنظیمات را در «مدیریت › حساب › بسته‌های قابلیت‌ها» بررسی کنید و تا زمانی که تیم‌ها به بسته‌های پیشرفته نیاز ندارند، آن‌ها را غیرفعال نگه دارید.",
+  "workspace.help.adminGuide.step.suites.desc":
+    "تنظیمات را در «مدیریت › حساب › بسته‌های قابلیت‌ها» بررسی کنید و تا زمانی که تیم‌ها به بسته‌های پیشرفته نیاز ندارند، آن‌ها را غیرفعال نگه دارید.",
   "workspace.help.adminGuide.step.models.title": "اتصال مدل هوش مصنوعی (اختیاری)",
-  "workspace.help.adminGuide.step.models.desc": "در صورت تمایل، اتصالی به یک مدل اضافه کنید. می‌توانید کل دورهٔ آزمایشی را بدون مدل و بدون تنظیم هوش مصنوعی هم بگذرانید.",
+  "workspace.help.adminGuide.step.models.desc":
+    "در صورت تمایل، اتصالی به یک مدل اضافه کنید. می‌توانید کل دورهٔ آزمایشی را بدون مدل و بدون تنظیم هوش مصنوعی هم بگذرانید.",
   "workspace.help.adminGuide.step.people.title": "دعوت از افراد و سازمان‌دهی بخش‌ها",
-  "workspace.help.adminGuide.step.people.desc": "اعضای تیم را اضافه کنید، بخش‌ها را تنظیم کنید و نقش‌های مدیریتی واگذارشده را بررسی کنید.",
+  "workspace.help.adminGuide.step.people.desc":
+    "اعضای تیم را اضافه کنید، بخش‌ها را تنظیم کنید و نقش‌های مدیریتی واگذارشده را بررسی کنید.",
   "workspace.help.adminGuide.step.connections.title": "اتصال سرویس‌های خارجی و تنظیم استفادهٔ هم‌زمان از تقویم‌ها",
-  "workspace.help.adminGuide.step.connections.desc": "برای ابزارهای فعلی خود وب‌هوک‌ها، برنامه‌های MCP یا استفادهٔ هم‌زمان از تقویم‌های خارجی را تنظیم کنید.",
+  "workspace.help.adminGuide.step.connections.desc":
+    "برای ابزارهای فعلی خود وب‌هوک‌ها، برنامه‌های MCP یا استفادهٔ هم‌زمان از تقویم‌های خارجی را تنظیم کنید.",
   "workspace.help.adminGuide.step.trial.title": "آغاز دورهٔ آزمایشی تیم و مرور فهرست بررسی شروع سریع",
-  "workspace.help.adminGuide.step.trial.desc": "فهرست بررسی شروع سریع فضای کاری را باز کنید و مراحل باقی‌ماندهٔ راه‌اندازی را به پایان برسانید.",
+  "workspace.help.adminGuide.step.trial.desc":
+    "فهرست بررسی شروع سریع فضای کاری را باز کنید و مراحل باقی‌ماندهٔ راه‌اندازی را به پایان برسانید.",
   "workspace.annotator.title": "ویرایش تصویر",
   "workspace.annotator.tools": "ابزارها",
   "workspace.annotator.tool.crop": "برش",
@@ -3397,7 +3519,8 @@ export default {
   "workspace.annotator.hint.arrow": "از ابتدای پیکان تا جایی که باید به آن اشاره کند بکشید.",
   "workspace.annotator.hint.pen": "برای رسم بکشید.",
   "workspace.annotator.hint.text": "روی محل متن کلیک کنید، بنویسید و Enter را فشار دهید.",
-  "workspace.annotator.hint.mosaic": "روی بخش‌هایی که باید ناخوانا شوند بکشید. این بخش‌ها از روی تصویر قابل بازیابی نیستند.",
+  "workspace.annotator.hint.mosaic":
+    "روی بخش‌هایی که باید ناخوانا شوند بکشید. این بخش‌ها از روی تصویر قابل بازیابی نیستند.",
   "workspace.annotator.color": "رنگ",
   "workspace.annotator.color.red": "قرمز",
   "workspace.annotator.color.yellow": "زرد",
@@ -3448,7 +3571,8 @@ export default {
   "workspace.fileAccess.shareWithThem": "هم‌رسانی با آن‌ها",
   "workspace.fileAccess.dontShare": "دسترسی داده نشود",
   "workspace.fileAccess.role": "نقش",
-  "workspace.fileAccess.cannotShareAny": "نمی‌توانید این فایل‌ها را هم‌رسانی کنید. از مالکشان بخواهید آن‌ها را هم‌رسانی کند.",
+  "workspace.fileAccess.cannotShareAny":
+    "نمی‌توانید این فایل‌ها را هم‌رسانی کنید. از مالکشان بخواهید آن‌ها را هم‌رسانی کند.",
   "workspace.fileAccess.shareAndSend": "هم‌رسانی و ارسال",
   "workspace.fileAccess.sendAnyway": "بااین‌حال ارسال شود",
   "workspace.appearance.title": "ظاهر",
@@ -3461,7 +3585,8 @@ export default {
   "workspace.appearance.palette.slack.emerald": "زمردی",
   "workspace.appearance.palette.slack.plum": "آلویی",
   "workspace.appearance.paletteLocked": "قفل شده",
-  "workspace.interface.packChanged": "سازمان شما رابط فضای کاری را به {pack} تغییر داد. هر وقت آماده بودید، صفحه را دوباره بارگیری کنید تا چیدمان جدید اعمال شود.",
+  "workspace.interface.packChanged":
+    "سازمان شما رابط فضای کاری را به {pack} تغییر داد. هر وقت آماده بودید، صفحه را دوباره بارگیری کنید تا چیدمان جدید اعمال شود.",
   "workspace.interface.reloadNow": "اکنون بارگیری مجدد شود",
   "workspace.interface.toggleRail": "نمایش یا پنهان کردن نوار پیمایش",
   "workspace.interface.workspaceNav": "پیمایش فضای کاری",
@@ -3529,7 +3654,8 @@ export default {
   "workspace.send.viewHint": "باز کردن و خواندن فایل.",
   "workspace.send.editHint": "ویرایش محتوای این فایل.",
   "workspace.send.manageBase": "این مجوزها شامل کل جدول پاسخ‌ها می‌شود. تعیین پاسخ‌دهندگان در بخش «انتشار» انجام می‌شود.",
-  "workspace.send.directGrant": "این کار فقط دسترسی را تغییر می‌دهد. برای ارسال پیام یا نوشتن پیش‌نویس ایمیل از گزینه‌های هم‌رسانی استفاده کنید.",
+  "workspace.send.directGrant":
+    "این کار فقط دسترسی را تغییر می‌دهد. برای ارسال پیام یا نوشتن پیش‌نویس ایمیل از گزینه‌های هم‌رسانی استفاده کنید.",
   "workspace.send.chat": "ارسال به گپ",
   "workspace.send.email": "ارسال با ایمیل",
   "workspace.send.options": "گزینه‌های هم‌رسانی",
@@ -3537,7 +3663,8 @@ export default {
   "workspace.public.enabled": "فعال",
   "workspace.public.stopped": "غیرفعال",
   "workspace.public.title": "پیوند عمومی · فقط خواندنی",
-  "workspace.public.explain": "هر کسی که این پیوند را دارد می‌تواند متن قابل مشاهده را بدون ورود به حساب بخواند. ذخیرهٔ ویرایش جدید پیوند را باطل می‌کند؛ پیش از بستن آن را کپی کنید.",
+  "workspace.public.explain":
+    "هر کسی که این پیوند را دارد می‌تواند متن قابل مشاهده را بدون ورود به حساب بخواند. ذخیرهٔ ویرایش جدید پیوند را باطل می‌کند؛ پیش از بستن آن را کپی کنید.",
   "workspace.public.disabled": "سازمان شما پیوندهای عمومی را غیرفعال کرده است.",
   "workspace.public.active": "انقضا: {date}",
   "workspace.public.inactive": "غیرفعال · {date}",
@@ -3556,8 +3683,10 @@ export default {
   "workspace.share.directoryHint": "جستجو بر اساس نام، ایمیل، گروه، بخش یا نقش سازمانی",
   "workspace.share.parts": "مدیریت بخش‌های محافظت‌شده",
   "workspace.share.ask": "از Copilot دربارهٔ دسترسی بپرسید",
-  "workspace.share.helpText": "«ویرایشگران و نقش‌های بالاتر» شامل ویرایشگران و مدیران است. کپی کردن محتوا شامل متن یا سلول‌های انتخاب‌شده می‌شود. بارگیری، صادر کردن، چاپ و تهیه کپی بر کل فایل اعمال می‌شوند. دعوت کردن افراد کنترلی بر این تنظیمات نمی‌دهد.",
-  "workspace.share.askPrompt": "@sharing-permissions دسترسی به این فایل را بررسی کن. چه کسانی می‌توانند محتوا را کپی کنند، فایل را بارگیری کنند یا افراد را دعوت کنند؟ هرگونه محدودیت را توضیح بده. فقط تغییر پیشنهاد بده؛ دسترسی را تغییر نده و چیزی ارسال نکن.",
+  "workspace.share.helpText":
+    "«ویرایشگران و نقش‌های بالاتر» شامل ویرایشگران و مدیران است. کپی کردن محتوا شامل متن یا سلول‌های انتخاب‌شده می‌شود. بارگیری، صادر کردن، چاپ و تهیه کپی بر کل فایل اعمال می‌شوند. دعوت کردن افراد کنترلی بر این تنظیمات نمی‌دهد.",
+  "workspace.share.askPrompt":
+    "@sharing-permissions دسترسی به این فایل را بررسی کن. چه کسانی می‌توانند محتوا را کپی کنند، فایل را بارگیری کنند یا افراد را دعوت کنند؟ هرگونه محدودیت را توضیح بده. فقط تغییر پیشنهاد بده؛ دسترسی را تغییر نده و چیزی ارسال نکن.",
   "workspace.share.collaboration": "هم‌رسانی و نمایش‌پذیری",
   "workspace.share.settingsHint": "حداقل نقش مجاز برای هر اقدام را انتخاب کنید. تغییرات بلافاصله اعمال می‌شوند.",
   "workspace.share.setting.collaborators_invite": "چه کسانی می‌توانند دیگران را دعوت کنند",

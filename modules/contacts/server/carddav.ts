@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Contact } from "@open-workspace/contacts-contracts";
 import { contactsSettingKeys } from "@open-workspace/core/address-book";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -7,8 +6,10 @@ import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ServerContext } from "@open-workspace/server-core/module";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { checkedDetails } from "./model.ts";
-import { contactBook, type ContactsRepository } from "./repository.ts";
+import { contactBook } from "./repository.ts";
+import type { ContactsRepository } from "./repository.ts";
 import { readVCards, writeVCard } from "./vcard.ts";
 
 /*
@@ -30,7 +31,7 @@ import { readVCards, writeVCard } from "./vcard.ts";
 const CARDDAV_BASE = "/workspace-api/carddav";
 const MAX_BODY_BYTES = 262_144;
 const MAX_MULTIGET_HREFS = 500;
-const FORBIDDEN_UID_CHARS = /[\\/"\u0000-\u001F\u007F]/;
+const FORBIDDEN_UID_CHARS = /(?:[^\x20-\x7e\u0080-\uffff]|[\\/"])/;
 
 const escapeXml = (value: string) =>
   value
@@ -68,14 +69,19 @@ function parseResourceUid(rawResource: string): string | undefined {
 
 function normalizeEtag(header: string | undefined): string[] {
   if (!header) return [];
-  return header.split(",").map(part => part.trim().replace(/^W\//i, "")).filter(Boolean);
+  return header
+    .split(",")
+    .map((part) => part.trim().replace(/^W\//i, ""))
+    .filter(Boolean);
 }
 
 function xmlMultiStatus(responses: string[]): string {
-  return `<?xml version="1.0" encoding="utf-8"?>\n` +
+  return (
+    `<?xml version="1.0" encoding="utf-8"?>\n` +
     `<D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav" xmlns:CS="http://calendarserver.org/ns/">\n` +
     responses.join("\n") +
-    `\n</D:multistatus>\n`;
+    `\n</D:multistatus>\n`
+  );
 }
 
 function davResponse(href: string, propsXml: string, status = "HTTP/1.1 200 OK"): string {
@@ -140,7 +146,10 @@ export function registerCardDavRoutes(options: {
   ): Promise<CardDavCaller | undefined> {
     const principal = await host.identify(request.raw);
     if (!principal) {
-      reply.code(401).header("WWW-Authenticate", 'Bearer realm="Open Workspace CardDAV"').send("Authentication required.");
+      reply
+        .code(401)
+        .header("WWW-Authenticate", 'Bearer realm="Open Workspace CardDAV"')
+        .send("Authentication required.");
       return undefined;
     }
     if (!principal.workspace) {
@@ -155,12 +164,14 @@ export function registerCardDavRoutes(options: {
       reply.code(403).send(`CardDAV requires the ${scope} scope.`);
       return undefined;
     }
-    if (!await host.isOn(principal.workspace.id)) {
+    if (!(await host.isOn(principal.workspace.id))) {
       reply.code(403).send("Contacts is disabled for this organization.");
       return undefined;
     }
     if (configuration) {
-      const enabled = await configuration.value<boolean>(contactsSettingKeys.carddavEnabled, { organization: principal.workspace.id });
+      const enabled = await configuration.value<boolean>(contactsSettingKeys.carddavEnabled, {
+        organization: principal.workspace.id,
+      });
       if (enabled === false) {
         reply.code(403).send("CardDAV synchronization is disabled by your organization administrator.");
         return undefined;
@@ -191,7 +202,7 @@ export function registerCardDavRoutes(options: {
 
   async function labelNameMap(workspace: string, userId: string): Promise<Map<string, string>> {
     const labels = await repository.listLabels(workspace, userId);
-    return new Map(labels.map(l => [l.id, l.name]));
+    return new Map(labels.map((l) => [l.id, l.name]));
   }
 
   async function handlePropfind(request: FastifyRequest, reply: FastifyReply, path: string): Promise<FastifyReply> {
@@ -204,10 +215,13 @@ export function registerCardDavRoutes(options: {
       if (!caller) return reply;
       const principalHref = `${CARDDAV_BASE}/principals/${encodeURIComponent(caller.userId)}/`;
       const xml = xmlMultiStatus([
-        davResponse(`${CARDDAV_BASE}/`, [
-          "        <D:resourcetype><D:collection/></D:resourcetype>",
-          `        <D:current-user-principal><D:href>${escapeXml(principalHref)}</D:href></D:current-user-principal>`,
-        ].join("\n")),
+        davResponse(
+          `${CARDDAV_BASE}/`,
+          [
+            "        <D:resourcetype><D:collection/></D:resourcetype>",
+            `        <D:current-user-principal><D:href>${escapeXml(principalHref)}</D:href></D:current-user-principal>`,
+          ].join("\n"),
+        ),
       ]);
       reply.code(207).header("DAV", "1, 2, 3, addressbook").type("application/xml; charset=utf-8").send(xml);
       return reply;
@@ -216,18 +230,24 @@ export function registerCardDavRoutes(options: {
     const principalMatch = /^\/workspace-api\/carddav\/principals\/([^/]+)\/?$/.exec(path);
     if (principalMatch) {
       const userIdParam = safeDecode(principalMatch[1]);
-      if (userIdParam === undefined) { reply.code(400).send("Malformed URI encoding."); return reply; }
+      if (userIdParam === undefined) {
+        reply.code(400).send("Malformed URI encoding.");
+        return reply;
+      }
       const caller = await authenticate(request, reply, "read", userIdParam);
       if (!caller) return reply;
       const encoded = encodeURIComponent(caller.userId);
       const principalHref = `${CARDDAV_BASE}/principals/${encoded}/`;
       const homeHref = `${CARDDAV_BASE}/addressbooks/${encoded}/`;
       const xml = xmlMultiStatus([
-        davResponse(principalHref, [
-          "        <D:resourcetype><D:principal/></D:resourcetype>",
-          `        <D:current-user-principal><D:href>${escapeXml(principalHref)}</D:href></D:current-user-principal>`,
-          `        <C:addressbook-home-set><D:href>${escapeXml(homeHref)}</D:href></C:addressbook-home-set>`,
-        ].join("\n")),
+        davResponse(
+          principalHref,
+          [
+            "        <D:resourcetype><D:principal/></D:resourcetype>",
+            `        <D:current-user-principal><D:href>${escapeXml(principalHref)}</D:href></D:current-user-principal>`,
+            `        <C:addressbook-home-set><D:href>${escapeXml(homeHref)}</D:href></C:addressbook-home-set>`,
+          ].join("\n"),
+        ),
       ]);
       reply.code(207).header("DAV", "1, 2, 3, addressbook").type("application/xml; charset=utf-8").send(xml);
       return reply;
@@ -236,7 +256,10 @@ export function registerCardDavRoutes(options: {
     const homeMatch = /^\/workspace-api\/carddav\/addressbooks\/([^/]+)\/?$/.exec(path);
     if (homeMatch) {
       const userIdParam = safeDecode(homeMatch[1]);
-      if (userIdParam === undefined) { reply.code(400).send("Malformed URI encoding."); return reply; }
+      if (userIdParam === undefined) {
+        reply.code(400).send("Malformed URI encoding.");
+        return reply;
+      }
       const caller = await authenticate(request, reply, "read", userIdParam);
       if (!caller) return reply;
       const depth = String(request.headers.depth ?? "1").trim();
@@ -245,28 +268,43 @@ export function registerCardDavRoutes(options: {
       const bookHref = `${CARDDAV_BASE}/addressbooks/${encoded}/contacts/`;
       const ctag = await repository.getSyncCtag(caller.workspace, caller.userId);
       const responses = [
-        davResponse(homeHref, [
-          "        <D:resourcetype><D:collection/></D:resourcetype>",
-          "        <D:displayname>Address Books</D:displayname>",
-        ].join("\n")),
+        davResponse(
+          homeHref,
+          [
+            "        <D:resourcetype><D:collection/></D:resourcetype>",
+            "        <D:displayname>Address Books</D:displayname>",
+          ].join("\n"),
+        ),
       ];
       if (depth !== "0") {
-        responses.push(davResponse(bookHref, [
-          "        <D:resourcetype><D:collection/><C:addressbook/></D:resourcetype>",
-          "        <D:displayname>Personal Contacts</D:displayname>",
-          `        <CS:getctag>${escapeXml(ctag)}</CS:getctag>`,
-          '        <C:supported-address-data><C:address-data-type content-type="text/vcard" version="4.0"/><C:address-data-type content-type="text/vcard" version="3.0"/></C:supported-address-data>',
-          "        <D:supported-report-set><D:supported-report><D:report><C:addressbook-multiget/></D:report></D:supported-report><D:supported-report><D:report><C:addressbook-query/></D:report></D:supported-report></D:supported-report-set>",
-        ].join("\n")));
+        responses.push(
+          davResponse(
+            bookHref,
+            [
+              "        <D:resourcetype><D:collection/><C:addressbook/></D:resourcetype>",
+              "        <D:displayname>Personal Contacts</D:displayname>",
+              `        <CS:getctag>${escapeXml(ctag)}</CS:getctag>`,
+              '        <C:supported-address-data><C:address-data-type content-type="text/vcard" version="4.0"/><C:address-data-type content-type="text/vcard" version="3.0"/></C:supported-address-data>',
+              "        <D:supported-report-set><D:supported-report><D:report><C:addressbook-multiget/></D:report></D:supported-report><D:supported-report><D:report><C:addressbook-query/></D:report></D:supported-report></D:supported-report-set>",
+            ].join("\n"),
+          ),
+        );
       }
-      reply.code(207).header("DAV", "1, 2, 3, addressbook").type("application/xml; charset=utf-8").send(xmlMultiStatus(responses));
+      reply
+        .code(207)
+        .header("DAV", "1, 2, 3, addressbook")
+        .type("application/xml; charset=utf-8")
+        .send(xmlMultiStatus(responses));
       return reply;
     }
 
     const bookMatch = /^\/workspace-api\/carddav\/addressbooks\/([^/]+)\/contacts\/?$/.exec(path);
     if (bookMatch) {
       const userIdParam = safeDecode(bookMatch[1]);
-      if (userIdParam === undefined) { reply.code(400).send("Malformed URI encoding."); return reply; }
+      if (userIdParam === undefined) {
+        reply.code(400).send("Malformed URI encoding.");
+        return reply;
+      }
       const caller = await authenticate(request, reply, "read", userIdParam);
       if (!caller) return reply;
       const depth = String(request.headers.depth ?? "1").trim();
@@ -274,24 +312,36 @@ export function registerCardDavRoutes(options: {
       const bookHref = `${CARDDAV_BASE}/addressbooks/${encoded}/contacts/`;
       const ctag = await repository.getSyncCtag(caller.workspace, caller.userId);
       const responses = [
-        davResponse(bookHref, [
-          "        <D:resourcetype><D:collection/><C:addressbook/></D:resourcetype>",
-          "        <D:displayname>Personal Contacts</D:displayname>",
-          `        <CS:getctag>${escapeXml(ctag)}</CS:getctag>`,
-          '        <C:supported-address-data><C:address-data-type content-type="text/vcard" version="4.0"/><C:address-data-type content-type="text/vcard" version="3.0"/></C:supported-address-data>',
-        ].join("\n")),
+        davResponse(
+          bookHref,
+          [
+            "        <D:resourcetype><D:collection/><C:addressbook/></D:resourcetype>",
+            "        <D:displayname>Personal Contacts</D:displayname>",
+            `        <CS:getctag>${escapeXml(ctag)}</CS:getctag>`,
+            '        <C:supported-address-data><C:address-data-type content-type="text/vcard" version="4.0"/><C:address-data-type content-type="text/vcard" version="3.0"/></C:supported-address-data>',
+          ].join("\n"),
+        ),
       ];
       if (depth !== "0") {
         const contacts = await repository.list(caller.workspace, caller.userId);
         for (const contact of contacts) {
           const href = `${bookHref}${encodeURIComponent(contact.id)}.vcf`;
-          responses.push(davResponse(href, [
-            `        <D:getetag>${escapeXml(etagOf(contact))}</D:getetag>`,
-            "        <D:getcontenttype>text/vcard; charset=utf-8</D:getcontenttype>",
-          ].join("\n")));
+          responses.push(
+            davResponse(
+              href,
+              [
+                `        <D:getetag>${escapeXml(etagOf(contact))}</D:getetag>`,
+                "        <D:getcontenttype>text/vcard; charset=utf-8</D:getcontenttype>",
+              ].join("\n"),
+            ),
+          );
         }
       }
-      reply.code(207).header("DAV", "1, 2, 3, addressbook").type("application/xml; charset=utf-8").send(xmlMultiStatus(responses));
+      reply
+        .code(207)
+        .header("DAV", "1, 2, 3, addressbook")
+        .type("application/xml; charset=utf-8")
+        .send(xmlMultiStatus(responses));
       return reply;
     }
 
@@ -306,7 +356,10 @@ export function registerCardDavRoutes(options: {
       return reply;
     }
     const userIdParam = safeDecode(bookMatch[1]);
-    if (userIdParam === undefined) { reply.code(400).send("Malformed URI encoding."); return reply; }
+    if (userIdParam === undefined) {
+      reply.code(400).send("Malformed URI encoding.");
+      return reply;
+    }
     const caller = await authenticate(request, reply, "read", userIdParam);
     if (!caller) return reply;
     const body = await readBoundedText(request);
@@ -329,7 +382,7 @@ export function registerCardDavRoutes(options: {
         repository.list(caller.workspace, caller.userId),
         labelNameMap(caller.workspace, caller.userId),
       ]);
-      const byId = new Map(allContacts.map(c => [c.id, c]));
+      const byId = new Map(allContacts.map((c) => [c.id, c]));
       for (const href of hrefs) {
         const match = /\/([^/]+)\.vcf$/i.exec(href);
         const id = match ? parseResourceUid(match[1]) : undefined;
@@ -339,10 +392,15 @@ export function registerCardDavRoutes(options: {
           continue;
         }
         const vcard = writeVCard(contact, labels);
-        responses.push(davResponse(`${bookHref}${encodeURIComponent(contact.id)}.vcf`, [
-          `        <D:getetag>${escapeXml(etagOf(contact))}</D:getetag>`,
-          `        <C:address-data>${escapeXml(vcard)}</C:address-data>`,
-        ].join("\n")));
+        responses.push(
+          davResponse(
+            `${bookHref}${encodeURIComponent(contact.id)}.vcf`,
+            [
+              `        <D:getetag>${escapeXml(etagOf(contact))}</D:getetag>`,
+              `        <C:address-data>${escapeXml(vcard)}</C:address-data>`,
+            ].join("\n"),
+          ),
+        );
       }
     } else {
       const needles = extractTextMatches(body);
@@ -352,14 +410,23 @@ export function registerCardDavRoutes(options: {
       ]);
       for (const contact of contacts) {
         const vcard = writeVCard(contact, labels);
-        if (needles.length > 0 && !needles.every(n => vcard.toLowerCase().includes(n))) continue;
-        responses.push(davResponse(`${bookHref}${encodeURIComponent(contact.id)}.vcf`, [
-          `        <D:getetag>${escapeXml(etagOf(contact))}</D:getetag>`,
-          `        <C:address-data>${escapeXml(vcard)}</C:address-data>`,
-        ].join("\n")));
+        if (needles.length > 0 && !needles.every((n) => vcard.toLowerCase().includes(n))) continue;
+        responses.push(
+          davResponse(
+            `${bookHref}${encodeURIComponent(contact.id)}.vcf`,
+            [
+              `        <D:getetag>${escapeXml(etagOf(contact))}</D:getetag>`,
+              `        <C:address-data>${escapeXml(vcard)}</C:address-data>`,
+            ].join("\n"),
+          ),
+        );
       }
     }
-    reply.code(207).header("DAV", "1, 2, 3, addressbook").type("application/xml; charset=utf-8").send(xmlMultiStatus(responses));
+    reply
+      .code(207)
+      .header("DAV", "1, 2, 3, addressbook")
+      .type("application/xml; charset=utf-8")
+      .send(xmlMultiStatus(responses));
     return reply;
   }
 
@@ -415,9 +482,15 @@ export function registerCardDavRoutes(options: {
         const caller = await authenticate(request, reply, "read", request.params.userId);
         if (!caller) return;
         const id = parseResourceUid(request.params.resource);
-        if (!id) { reply.code(400).send("Invalid contact identifier."); return; }
+        if (!id) {
+          reply.code(400).send("Invalid contact identifier.");
+          return;
+        }
         const contact = await repository.get(caller.workspace, caller.userId, id);
-        if (!contact) { reply.code(404).send("Contact not found."); return; }
+        if (!contact) {
+          reply.code(404).send("Contact not found.");
+          return;
+        }
         const etag = etagOf(contact);
         const inm = normalizeEtag(request.headers["if-none-match"]);
         if (inm.includes("*") || inm.includes(etag)) {
@@ -438,13 +511,22 @@ export function registerCardDavRoutes(options: {
         const caller = await authenticate(request, reply, "write", request.params.userId);
         if (!caller) return;
         const id = parseResourceUid(request.params.resource);
-        if (!id) { reply.code(400).send("Invalid contact identifier."); return; }
+        if (!id) {
+          reply.code(400).send("Invalid contact identifier.");
+          return;
+        }
         const raw = typeof request.body === "string" ? request.body : "";
-        if (!raw.trim()) { reply.code(400).send("Empty vCard body."); return; }
+        if (!raw.trim()) {
+          reply.code(400).send("Empty vCard body.");
+          return;
+        }
         let parsed;
         try {
           const cards = readVCards(raw);
-          if (cards.length !== 1) { reply.code(400).send("PUT must contain exactly one vCard."); return; }
+          if (cards.length !== 1) {
+            reply.code(400).send("PUT must contain exactly one vCard.");
+            return;
+          }
           parsed = { source: cards[0].source, details: checkedDetails(cards[0].details) };
         } catch (err) {
           reply.code(400).send(isWorkspaceError(err) ? err.message : "Invalid vCard payload.");
@@ -465,16 +547,17 @@ export function registerCardDavRoutes(options: {
             const cutoff = ts - 30 * 24 * 60 * 60 * 1000;
             await store.expire(caller.workspace, caller.userId, cutoff);
             const trash = await store.archived(caller.workspace, caller.userId, cutoff);
-            if (trash.some(row => row.contact.id === id)) return { status: 409 as const };
+            if (trash.some((row) => row.contact.id === id)) return { status: 409 as const };
           }
           const saved: Contact = before
             ? {
                 ...parsed.details,
-                starred: parsed.details.starred ?? before.starred, photo: parsed.details.photo ?? before.photo,
+                starred: parsed.details.starred ?? before.starred,
+                photo: parsed.details.photo ?? before.photo,
                 extraFields: parsed.details.extraFields ?? before.extraFields,
                 id: before.id,
                 version: before.version + 1,
-                sources: before.sources.some(s => s.provider === "carddav")
+                sources: before.sources.some((s) => s.provider === "carddav")
                   ? before.sources
                   : [...before.sources, { provider: "carddav", id: parsed.source }],
               }
@@ -486,7 +569,12 @@ export function registerCardDavRoutes(options: {
               };
           await store.save(caller.workspace, caller.userId, saved);
           await store.bumpSyncCtag(caller.workspace, caller.userId, `${ts}-${randomUUID().slice(0, 8)}`, ts);
-          await events.publish(caller.context, before ? "contacts.contact.updated" : "contacts.contact.created", { id: saved.id, version: saved.version }, { subject: caller.userId });
+          await events.publish(
+            caller.context,
+            before ? "contacts.contact.updated" : "contacts.contact.created",
+            { id: saved.id, version: saved.version },
+            { subject: caller.userId },
+          );
           return { status: (before ? 204 : 201) as 201 | 204, etag: etagOf(saved) };
         });
 
@@ -494,7 +582,10 @@ export function registerCardDavRoutes(options: {
           reply.code(412).send("Precondition failed: contact ETag mismatch.");
           return;
         }
-        if (result.status === 409) { reply.code(409).send("Recover this contact from Trash before replacing it."); return; }
+        if (result.status === 409) {
+          reply.code(409).send("Recover this contact from Trash before replacing it.");
+          return;
+        }
         reply.code(result.status).header("ETag", result.etag).send();
       },
     });
@@ -507,7 +598,10 @@ export function registerCardDavRoutes(options: {
         const caller = await authenticate(request, reply, "write", request.params.userId);
         if (!caller) return;
         const id = parseResourceUid(request.params.resource);
-        if (!id) { reply.code(400).send("Invalid contact identifier."); return; }
+        if (!id) {
+          reply.code(400).send("Invalid contact identifier.");
+          return;
+        }
         const ifMatch = normalizeEtag(request.headers["if-match"]);
         const result = await repository.atomically(contactBook(caller.workspace, caller.userId), async (store) => {
           const before = await store.get(caller.workspace, caller.userId, id);
@@ -519,11 +613,22 @@ export function registerCardDavRoutes(options: {
           await store.archive(caller.workspace, caller.userId, { contact: before, deletedAt: ts, reason: "deleted" });
           await store.remove(caller.workspace, caller.userId, before.id);
           await store.bumpSyncCtag(caller.workspace, caller.userId, `${ts}-${randomUUID().slice(0, 8)}`, ts);
-          await events.publish(caller.context, "contacts.contact.deleted", { id: before.id, version: before.version + 1 }, { subject: caller.userId });
+          await events.publish(
+            caller.context,
+            "contacts.contact.deleted",
+            { id: before.id, version: before.version + 1 },
+            { subject: caller.userId },
+          );
           return { status: 204 as const };
         });
-        if (result.status === 404) { reply.code(404).send("Contact not found."); return; }
-        if (result.status === 412) { reply.code(412).send("Precondition failed: contact ETag mismatch."); return; }
+        if (result.status === 404) {
+          reply.code(404).send("Contact not found.");
+          return;
+        }
+        if (result.status === 412) {
+          reply.code(412).send("Precondition failed: contact ETag mismatch.");
+          return;
+        }
         reply.code(204).send();
       },
     });

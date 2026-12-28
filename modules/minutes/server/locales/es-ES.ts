@@ -1,3 +1,3 @@
 export default {
-  "minutes.notify.ready": "El acta de tu reunión está lista"
+  "minutes.notify.ready": "El acta de tu reunión está lista",
 };

@@ -9,7 +9,10 @@ interface CaptureEvents {
   result(text: string, ending: "review" | "send", language?: string, reachedLimit?: boolean): void;
   failed(problem: string, text: string, detail?: string): void;
 }
-interface Capture { stop(): void; cancel(): void }
+interface Capture {
+  stop(): void;
+  cancel(): void;
+}
 
 export interface WakeDependencies {
   name: string;
@@ -50,8 +53,12 @@ export function listenForWakeName(deps: WakeDependencies) {
     let lastVoice: number | undefined;
     let following = false;
     turn = deps.capture({
-      phase(value) { if (active()) deps.phase(value); },
-      words() { /* Interim words are neither displayed nor acted on. */ },
+      phase(value) {
+        if (active()) deps.phase(value);
+      },
+      words() {
+        /* Interim words are neither displayed nor acted on. */
+      },
       meter(seconds, level) {
         if (!active()) return;
         if (level > 0.018) {
@@ -60,8 +67,7 @@ export function listenForWakeName(deps: WakeDependencies) {
             clearFollow();
           }
           lastVoice = seconds;
-        }
-        else if (lastVoice !== undefined && seconds - lastVoice >= 2) turn?.stop();
+        } else if (lastVoice !== undefined && seconds - lastVoice >= 2) turn?.stop();
       },
       result(text, _ending, _language, limit) {
         if (!active()) return;
@@ -78,7 +84,7 @@ export function listenForWakeName(deps: WakeDependencies) {
         if (prompt) {
           // A slow rejection must not interrupt a newer request or remove its reply.
           const submission = ++latestSubmission;
-          void deps.submit(utterance, prompt).catch(error => {
+          void deps.submit(utterance, prompt).catch((error) => {
             if (!open || submission !== latestSubmission) return;
             stop();
             deps.failed(error instanceof Error ? error.message : undefined);

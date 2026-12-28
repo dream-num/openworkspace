@@ -11,20 +11,37 @@ test("an old link to the statistics opens the desk", async ({ page }) => {
 });
 
 for (const pack of ["google", "slack"]) {
-  test(`${pack} Workbench searches workspace content beyond the names it knows and returns to the desk`, async ({ page, request }) => {
+  test(`${pack} Workbench searches workspace content beyond the names it knows and returns to the desk`, async ({
+    page,
+    request,
+  }) => {
     const word = "Harbor" + Date.now();
-    const document = await tool(request, "office_document_create", { kind: "doc", name: "Project notes", text: word + " milestones" });
-    const named = await tool(request, "office_document_create", { kind: "doc", name: word + " budget", text: "Estimates" });
+    const document = await tool(request, "office_document_create", {
+      kind: "doc",
+      name: "Project notes",
+      text: word + " milestones",
+    });
+    const named = await tool(request, "office_document_create", {
+      kind: "doc",
+      name: word + " budget",
+      text: "Estimates",
+    });
     const trash = await tool(request, "drive_folder_create", { name: word + " archive" });
     await tool(request, "drive_folder_create", { name: word + " obsolete", folder: trash.id });
     await tool(request, "drive_file_trash", { id: trash.id });
     const event = await tool(request, "calendar_event_create", {
-      title: word + " kickoff", time: { kind: "instant", start: "2031-01-07T09:00:00.000Z", end: "2031-01-07T10:00:00.000Z" },
+      title: word + " kickoff",
+      time: { kind: "instant", start: "2031-01-07T09:00:00.000Z", end: "2031-01-07T10:00:00.000Z" },
     });
-    await expect.poll(async () => {
-      const { passages } = await tool(request, "knowledge_search", { query: word, ranking: "keyword" });
-      return passages.map((passage: { resource: { id: string } }) => passage.resource.id);
-    }, { timeout: 15_000 }).toEqual(expect.arrayContaining([document.id, event.id, named.id]));
+    await expect
+      .poll(
+        async () => {
+          const { passages } = await tool(request, "knowledge_search", { query: word, ranking: "keyword" });
+          return passages.map((passage: { resource: { id: string } }) => passage.resource.id);
+        },
+        { timeout: 15_000 },
+      )
+      .toEqual(expect.arrayContaining([document.id, event.id, named.id]));
     await page.goto(`/?pack=${pack}#/workbench`);
     const search = page.getByRole("searchbox", { name: "Search workspace content" });
     await search.fill(word);
@@ -45,7 +62,7 @@ for (const pack of ["google", "slack"]) {
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(search).toBeInViewport({ ratio: 1 });
-    expect(await results.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await results.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
     await sources.getByRole("button", { name: "Calendar" }).click();
     await expect(results.getByText(word + " kickoff")).toBeVisible();
     await expect(notes).toHaveCount(0);
@@ -65,15 +82,20 @@ for (const pack of ["google", "slack"]) {
     await expect(notes).toBeVisible();
     // The final visibility check can empty a page while the catalog and later pages still have matches.
     const nextPage = await tool(request, "knowledge_search", { query: word + " budget", ranking: "keyword" });
-    await page.route("**/capabilities/knowledge.search", route => route.fulfill({
-      json: route.request().postDataJSON().cursor === "next" ? nextPage : { passages: [], nextCursor: "next" },
-    }), { times: 2 });
+    await page.route(
+      "**/capabilities/knowledge.search",
+      (route) =>
+        route.fulfill({
+          json: route.request().postDataJSON().cursor === "next" ? nextPage : { passages: [], nextCursor: "next" },
+        }),
+      { times: 2 },
+    );
     await search.fill(word + " budget");
     await expect(names.getByRole("link", { name: word + " budget" })).toHaveAttribute("href", "#/file/" + named.id);
     await expect(results.getByText("No readable sources matched your search.")).toHaveCount(0);
     const more = results.getByRole("button", { name: "More sources" });
     await expect(more).toBeVisible();
-    await page.route("**/capabilities/knowledge.search", route => route.abort(), { times: 1 });
+    await page.route("**/capabilities/knowledge.search", (route) => route.abort(), { times: 1 });
     await more.click();
     await results.getByRole("button", { name: "Retry" }).click();
     await expect(names).toHaveCount(0);
@@ -89,15 +111,17 @@ for (const pack of ["google", "slack"]) {
 }
 
 test("Workbench finds work by name without Knowledge, also when one app does not answer", async ({ page, request }) => {
-  await page.route("**/capabilities?availability=*knowledge.search*", route => route.fulfill({ json: [] }));
+  await page.route("**/capabilities?availability=*knowledge.search*", (route) => route.fulfill({ json: [] }));
   const word = "Renewal" + Date.now();
   const project = await tool(request, "projects_project_create", { title: word + " portfolio" });
   const task = await tool(request, "todos_item_create", { title: "Check terms of " + word });
   const file = await tool(request, "office_document_create", { kind: "doc", name: word + " notes" });
-  await page.route("**/capabilities/calendar.event.list", route => route.fulfill({ status: 503, json: {} }));
+  await page.route("**/capabilities/calendar.event.list", (route) => route.fulfill({ status: 503, json: {} }));
   // Nothing is read for the search before somebody searches.
   const asked: string[] = [];
-  page.on("request", sent => { if (/projects\.project\.list/.test(sent.url())) asked.push(sent.url()); });
+  page.on("request", (sent) => {
+    if (/projects\.project\.list/.test(sent.url())) asked.push(sent.url());
+  });
   await page.goto("/#/workbench");
   await expect(page.getByRole("heading", { name: "My work", level: 1 })).toBeVisible();
   const search = page.getByRole("searchbox", { name: "Search this workbench" });
@@ -111,7 +135,11 @@ test("Workbench finds work by name without Knowledge, also when one app does not
   await expect(links).toHaveCount(3);
   expect(asked.length).toBeGreaterThan(before);
   // The tasks come first and the files last, whichever app answers first.
-  for (const [index, kind, href] of [[0, "Tasks", "#/tasks/item/" + task.id], [1, "Projects", "#/projects/p/" + project.id], [2, "Document", "#/file/" + file.id]] as const) {
+  for (const [index, kind, href] of [
+    [0, "Tasks", "#/tasks/item/" + task.id],
+    [1, "Projects", "#/projects/p/" + project.id],
+    [2, "Document", "#/file/" + file.id],
+  ] as const) {
     await expect(links.nth(index).getByRole("link")).toHaveAttribute("href", href);
     await expect(links.nth(index)).toContainText(kind);
   }
@@ -133,7 +161,9 @@ test("Workbench history retains a completion after reopening and agrees over HTT
   expect(result.partial).toEqual([]);
   expect(result.facts).toEqual([expect.objectContaining({ action: "completed", id: task.id, reopened: true })]);
   expect(await tool(request, "workbench_activity_list", input)).toEqual(result);
-  const invalid = await request.post(SERVER + "/workspace-api/capabilities/workbench.activity.list", { data: { ...input, actorId: "another" } });
+  const invalid = await request.post(SERVER + "/workspace-api/capabilities/workbench.activity.list", {
+    data: { ...input, actorId: "another" },
+  });
   expect(invalid.ok()).toBe(false);
 });
 
@@ -150,28 +180,44 @@ test("a summary of a person's own work names what is finished and agrees over HT
     const response = await request.post(SERVER + "/workspace-api/capabilities/workbench.activity.summary", { data });
     return { ok: response.ok(), body: await response.json() };
   };
-  const { body: { timeZone } } = await call({ start: "2026-01-01", end: "2026-01-02" });
+  const {
+    body: { timeZone },
+  } = await call({ start: "2026-01-01", end: "2026-01-02" });
   const { today } = calendarDays(timeZone);
   const input = { start: today, end: addDays(today, 1) };
   const { ok, body } = await call(input);
   expect(ok).toBe(true);
   expect([body.firstDay, body.lastDay]).toEqual([today, today]);
-  const kind = (source: string, action: string) => body.work.find((entry: { source: string; action: string }) => entry.source === source && entry.action === action);
-  expect(kind("tasks", "completed").latest[0]).toEqual({ title: "Sign the lease " + stamp, date: today, link: "#/tasks/item/" + done.id });
-  expect(kind("drive", "created").latest[0]).toEqual({ title: "Lease notes " + stamp, date: today, link: "#/file/" + file.id });
+  const kind = (source: string, action: string) =>
+    body.work.find((entry: { source: string; action: string }) => entry.source === source && entry.action === action);
+  expect(kind("tasks", "completed").latest[0]).toEqual({
+    title: "Sign the lease " + stamp,
+    date: today,
+    link: "#/tasks/item/" + done.id,
+  });
+  expect(kind("drive", "created").latest[0]).toEqual({
+    title: "Lease notes " + stamp,
+    date: today,
+    link: "#/file/" + file.id,
+  });
   expect(JSON.stringify(body)).not.toContain("Read the contract " + stamp);
   expect(await tool(request, "workbench_activity_summary", input)).toEqual(body);
   expect((await call({ start: today, end: today })).ok).toBe(false);
   expect((await call({ ...input, actorId: "another" })).ok).toBe(false);
 });
 
-test("the record of work follows the organization's activity window independently of subscription replay", async ({ page, request }) => {
+test("the record of work follows the organization's activity window independently of subscription replay", async ({
+  page,
+  request,
+}) => {
   const key = "workspace.events.storageDays";
   const settings = async () => {
-    const response = await request.post(SERVER + "/workspace-api/capabilities/admin.setting.list", { data: { scope: "organization" } });
+    const response = await request.post(SERVER + "/workspace-api/capabilities/admin.setting.list", {
+      data: { scope: "organization" },
+    });
     expect(response.ok()).toBe(true);
-    const rows = await response.json() as { key: string; own: { version: number; value?: string } }[];
-    return rows.find(row => row.key === key)!.own;
+    const rows = (await response.json()) as { key: string; own: { version: number; value?: string } }[];
+    return rows.find((row) => row.key === key)!.own;
   };
   const change = async (value?: string) => {
     const data = { key, value, expectedVersion: (await settings()).version };
@@ -183,7 +229,8 @@ test("the record of work follows the organization's activity window independentl
   try {
     await page.goto("/#/admin/workspace");
     await page.getByRole("tab", { name: "Operations", exact: true }).click();
-    const setting = (name: string) => page.locator(".ad-setting").filter({ has: page.getByRole("heading", { name, exact: true }) });
+    const setting = (name: string) =>
+      page.locator(".ad-setting").filter({ has: page.getByRole("heading", { name, exact: true }) });
     const row = setting("Work activity retention");
     await expect(row.locator(".ad-value")).toHaveText("90 days");
     expect((await read()).retentionDays).toBe(90);

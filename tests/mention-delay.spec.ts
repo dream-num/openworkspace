@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 
 /*
@@ -8,13 +9,22 @@ import { api, call, closeAccounts, prepareAccounts, visit } from "./support/acco
  * put back after them; the delay itself is the server's, so a page opened again within it shows the notice again.
  */
 
-interface Setting { key: string; own?: { version: number; value?: unknown } }
-interface Conversation { id: string }
-interface Listed { notifications: { id: string; app: string; category: string; title: string }[]; unread: number }
+interface Setting {
+  key: string;
+  own?: { version: number; value?: unknown };
+}
+interface Conversation {
+  id: string;
+}
+interface Listed {
+  notifications: { id: string; app: string; category: string; title: string }[];
+  unread: number;
+}
 
 const DELAY_KEY = "notifications.mention.delaySeconds";
 const DELAY_SECONDS = 8;
-const idOf = async (page: Page): Promise<string> => (await (await page.request.get(api("session"))).json()).principal.user.id;
+const idOf = async (page: Page): Promise<string> =>
+  (await (await page.request.get(api("session"))).json()).principal.user.id;
 const notice = (page: Page) => page.getByTestId("mention-notice");
 /** What the notice has read out: the live region stays in the page and only its text changes. */
 const said = (page: Page) => page.getByTestId("mention-notice-status");
@@ -28,24 +38,36 @@ async function watchDesktop(page: Page) {
       static permission = "granted";
       static requestPermission = async () => "granted";
       onclick: (() => void) | null = null;
-      constructor(title: string) { shown.push(title); }
+      constructor(title: string) {
+        shown.push(title);
+      }
       close() {}
     }
     Object.assign(window, { Notification: Recorded, shownOnDesktop: shown });
   });
 }
-const shownOnDesktop = (page: Page) => page.evaluate(() => (window as unknown as { shownOnDesktop: string[] }).shownOnDesktop);
+const shownOnDesktop = (page: Page) =>
+  page.evaluate(() => (window as unknown as { shownOnDesktop: string[] }).shownOnDesktop);
 const chatMarks = async (page: Page, message: string) => ({
-  unread: (await call<{ conversations: number; mentions: number }>(page, "chat.unread.get")),
+  unread: await call<{ conversations: number; mentions: number }>(page, "chat.unread.get"),
   mentioned: (await call<{ id: string }[]>(page, "chat.mention.list")).some((entry) => entry.id === message),
-  reasons: (await call<{ message: string; reason: string }[]>(page, "chat.notification.list")).filter((entry) => entry.message === message).map((entry) => entry.reason),
+  reasons: (await call<{ message: string; reason: string }[]>(page, "chat.notification.list"))
+    .filter((entry) => entry.message === message)
+    .map((entry) => entry.reason),
 });
-const version = async (hedy: Page) => (await call<Setting[]>(hedy, "admin.setting.list", { scope: "organization" })).find((setting) => setting.key === DELAY_KEY)?.own?.version ?? 0;
-const mentionsOf = async (page: Page, app: string) => (await call<Listed>(page, "notifications.notification.list", { limit: 100 })).notifications.filter((entry) => entry.app === app && entry.category === "mention");
+const version = async (hedy: Page) =>
+  (await call<Setting[]>(hedy, "admin.setting.list", { scope: "organization" })).find(
+    (setting) => setting.key === DELAY_KEY,
+  )?.own?.version ?? 0;
+const mentionsOf = async (page: Page, app: string) =>
+  (await call<Listed>(page, "notifications.notification.list", { limit: 100 })).notifications.filter(
+    (entry) => entry.app === app && entry.category === "mention",
+  );
 /** Removes what a case left in a person's list. */
 async function clear(page: Page) {
   const { notifications } = await call<Listed>(page, "notifications.notification.list", { limit: 100 });
-  if (notifications.length) await call(page, "notifications.notification.remove", { ids: notifications.map((entry) => entry.id) });
+  if (notifications.length)
+    await call(page, "notifications.notification.remove", { ids: notifications.map((entry) => entry.id) });
 }
 /** Longer than the delay and the worker's passes after it: what is not told by then is not told. */
 const pastTheDelay = (page: Page) => page.waitForTimeout(DELAY_SECONDS * 1000 + 2500);
@@ -62,7 +84,11 @@ test.beforeAll(async ({ browser }) => {
 });
 test.afterAll(async () => {
   // The organization's own value is given up again, so the other files meet the default.
-  if (accounts?.[0]) await call(accounts[0], "admin.setting.change", { key: DELAY_KEY, expectedVersion: await version(accounts[0]) }).catch(() => {});
+  if (accounts?.[0])
+    await call(accounts[0], "admin.setting.change", {
+      key: DELAY_KEY,
+      expectedVersion: await version(accounts[0]),
+    }).catch(() => {});
   await closeAccounts(accounts ?? []);
 });
 
@@ -70,13 +96,20 @@ test("Chat: a mention shows the notice with Undo; undone, the other person has a
   test.setTimeout(120_000);
   const [, ada, grace] = accounts;
   await clear(grace);
-  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: `Launch ${Date.now()}`, people: [ids.grace] });
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Launch ${Date.now()}`,
+    people: [ids.grace],
+  });
   // Grace has Chat open elsewhere and lets her browser notify her; a space tells her of mentions only.
   await watchDesktop(grace);
   await visit(grace, "#/chat");
   await expect(grace.getByRole("button", { name: "Notifications", exact: true })).toBeVisible();
   const before = (await call<{ mentions: number }>(grace, "chat.unread.get")).mentions;
-  const sentBy = async (text: string) => (await call<{ messages: { id: string; text: string }[] }>(ada, "chat.message.list", { conversation: room.id })).messages.find((entry) => entry.text.includes(text))!.id;
+  const sentBy = async (text: string) =>
+    (
+      await call<{ messages: { id: string; text: string }[] }>(ada, "chat.message.list", { conversation: room.id })
+    ).messages.find((entry) => entry.text.includes(text))!.id;
   await visit(ada, `#/chat/c/${room.id}`);
   const box = ada.getByRole("textbox", { name: "Message", exact: true });
   await expect(box).toBeVisible();
@@ -118,7 +151,9 @@ test("Chat: a mention shows the notice with Undo; undone, the other person has a
   await mention("the plan is in the folder");
   await expect(notice(ada)).toContainText(/^Grace Hopper will be notified in \d seconds?/);
   await expect(grace.locator(".nt-badge")).toHaveCount(0);
-  await expect(grace.getByRole("button", { name: "Notifications: 1 unread", exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(grace.getByRole("button", { name: "Notifications: 1 unread", exact: true })).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(notice(ada)).toHaveCount(0);
   expect((await mentionsOf(grace, "chat")).length).toBe(1);
   // And Chat's own marks with it: the mention count, the Mentions view, its notification, and the desktop.
@@ -135,12 +170,20 @@ test("Chat: a name edited out of the message before the delay ends cancels the m
   test.setTimeout(90_000);
   const [, ada, grace] = accounts;
   await clear(grace);
-  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: `Edits ${Date.now()}`, people: [ids.grace] });
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Edits ${Date.now()}`,
+    people: [ids.grace],
+  });
   const resource = { workspace: "default", type: "chat.conversation", id: room.id };
   await visit(ada, `#/chat/c/${room.id}`);
   await expect(ada.getByRole("textbox", { name: "Message", exact: true })).toBeVisible();
   // A program sends for Ada, as a page would: the notice is the server's, so her open page shows it all the same.
-  const sent = await call<{ id: string }>(ada, "chat.message.send", { conversation: room.id, text: "@Grace Hopper wrong room", mentions: [{ ref: { kind: "person", id: ids.grace, resource }, start: 0, length: 13 }] });
+  const sent = await call<{ id: string }>(ada, "chat.message.send", {
+    conversation: room.id,
+    text: "@Grace Hopper wrong room",
+    mentions: [{ ref: { kind: "person", id: ids.grace, resource }, start: 0, length: 13 }],
+  });
   await expect(notice(ada)).toContainText(/^Grace Hopper will be notified in \d seconds?/, { timeout: 10_000 });
   await call(ada, "chat.message.edit", { conversation: room.id, message: sent.id, text: "wrong room", mentions: [] });
   await expect(notice(ada)).toHaveCount(0, { timeout: 10_000 });
@@ -152,12 +195,25 @@ test("Chat: everyone, edited out of the message before the delay ends, is told n
   test.setTimeout(90_000);
   const [, ada, grace] = accounts;
   await clear(grace);
-  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: `Everyone ${Date.now()}`, people: [ids.grace] });
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Everyone ${Date.now()}`,
+    people: [ids.grace],
+  });
   await visit(ada, `#/chat/c/${room.id}`);
   await expect(ada.getByRole("textbox", { name: "Message", exact: true })).toBeVisible();
-  const sent = await call<{ id: string }>(ada, "chat.message.send", { conversation: room.id, text: "@all wrong room", everyone: true });
+  const sent = await call<{ id: string }>(ada, "chat.message.send", {
+    conversation: room.id,
+    text: "@all wrong room",
+    everyone: true,
+  });
   await expect(notice(ada)).toContainText(/will be notified in \d seconds?/, { timeout: 10_000 });
-  await call(ada, "chat.message.edit", { conversation: room.id, message: sent.id, text: "wrong room", everyone: false });
+  await call(ada, "chat.message.edit", {
+    conversation: room.id,
+    message: sent.id,
+    text: "wrong room",
+    everyone: false,
+  });
   await expect(notice(ada)).toHaveCount(0, { timeout: 10_000 });
   await pastTheDelay(ada);
   expect(await chatMarks(grace, sent.id)).toMatchObject({ mentioned: false, reasons: [] });
@@ -169,7 +225,10 @@ test("To-dos: adding someone with @ shows the same notice, and Undo takes them o
   const [, ada, grace] = accounts;
   await clear(grace);
   const todo = await call<{ id: string }>(ada, "todos.item.create", { title: `Draft the press release ${Date.now()}` });
-  const related = async () => (await call<{ related: { id: string }[] }>(ada, "todos.item.get", { item: todo.id })).related.map((person) => person.id);
+  const related = async () =>
+    (await call<{ related: { id: string }[] }>(ada, "todos.item.get", { item: todo.id })).related.map(
+      (person) => person.id,
+    );
   const addGrace = async () => {
     await visit(ada, `#/calendar/tasks/item/${todo.id}`);
     const people = ada.getByRole("combobox", { name: "Add people", exact: true });
@@ -191,7 +250,9 @@ test("To-dos: adding someone with @ shows the same notice, and Undo takes them o
 
   // Added again and left: she is told when the delay ends, and the to-do is where it leads.
   await addGrace();
-  await expect.poll(() => mentionsOf(grace, "todos"), { timeout: 30_000 }).toMatchObject([{ title: "Ada Lovelace mentioned you" }]);
+  await expect
+    .poll(() => mentionsOf(grace, "todos"), { timeout: 30_000 })
+    .toMatchObject([{ title: "Ada Lovelace mentioned you" }]);
   expect(await related()).toEqual([ids.grace]);
   await call(ada, "todos.item.delete", { item: todo.id });
   await clear(grace);
@@ -219,19 +280,27 @@ test("Admin: the delay and the switch for cards are the organization's, and a ca
     await call(ada, "drive.access.grant", { id: target.id, subject: { kind: "user", id: ids.grace }, role: "viewer" });
     await visit(ada, "#/files");
     await call(grace, "notificationsfixture.mention.create", { user: ids.ada, file: target.id, comment: "c1" });
-    await expect(ada.getByRole("button", { name: "Notifications: 1 unread", exact: true })).toBeVisible({ timeout: 15_000 });
-    expect(await call<{ cardsOff?: boolean; item?: unknown }>(ada, "notifications.attention.nextcard")).toMatchObject({ cardsOff: true });
+    await expect(ada.getByRole("button", { name: "Notifications: 1 unread", exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
+    expect(await call<{ cardsOff?: boolean; item?: unknown }>(ada, "notifications.attention.nextcard")).toMatchObject({
+      cardsOff: true,
+    });
     await expect(ada.getByTestId("attention-card")).toHaveCount(0);
     // Reopening a slow settings page must never offer a default switch before the saved policy arrives.
     const requested = Promise.withResolvers<void>();
     const release = Promise.withResolvers<void>();
     // The console and the lazy Notifications page both read settings. Either can request them first.
     const settingsRoute = "**/capabilities/admin.setting.list";
-    await hedy.route(settingsRoute, async route => {
-      requested.resolve();
-      await release.promise;
-      await route.continue();
-    }, { times: 2 });
+    await hedy.route(
+      settingsRoute,
+      async (route) => {
+        requested.resolve();
+        await release.promise;
+        await route.continue();
+      },
+      { times: 2 },
+    );
     try {
       await visit(hedy, "#/admin/p/notifications.settings");
       await requested.promise;
@@ -247,8 +316,16 @@ test("Admin: the delay and the switch for cards are the organization's, and a ca
     expect((await call<{ cardsOff?: boolean }>(ada, "notifications.attention.nextcard")).cardsOff).toBeUndefined();
   } finally {
     const kept = await own("notifications.attention.cardsEnabled");
-    if (kept) await call(hedy, "admin.setting.change", { key: "notifications.attention.cardsEnabled", expectedVersion: kept.version }).catch(() => {});
-    await call(hedy, "admin.setting.change", { key: DELAY_KEY, value: DELAY_SECONDS, expectedVersion: await version(hedy) }).catch(() => {});
+    if (kept)
+      await call(hedy, "admin.setting.change", {
+        key: "notifications.attention.cardsEnabled",
+        expectedVersion: kept.version,
+      }).catch(() => {});
+    await call(hedy, "admin.setting.change", {
+      key: DELAY_KEY,
+      value: DELAY_SECONDS,
+      expectedVersion: await version(hedy),
+    }).catch(() => {});
     await clear(ada);
   }
 });

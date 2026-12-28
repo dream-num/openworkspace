@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { navigation, side, cell, row, actions, menuItem, SERVER, menu, startEmpty } from "./support/workspace";
+import { expect, test } from "@playwright/test";
+import { side, cell, row, actions, menuItem, SERVER, startEmpty } from "./support/workspace";
 
 const isGooglePack = (process.env.WORKSPACE_E2E_PACK ?? "google") === "google";
 
@@ -17,14 +17,16 @@ test("keeps the workspace viewport steady while the file list scrolls", async ({
   const content = page.locator(".dr-content");
   await content.hover();
   await page.mouse.wheel(0, 300);
-  await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  await expect.poll(() => content.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   await page.mouse.wheel(0, -600);
-  await expect.poll(() => content.evaluate(element => element.scrollTop)).toBe(0);
+  await expect.poll(() => content.evaluate((element) => element.scrollTop)).toBe(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test("keeps shared drive creation unavailable when the connected server cannot confirm the session", async ({ page }) => {
-  await page.route("**/workspace-api/session", route => route.fulfill({ status: 503 }));
+test("keeps shared drive creation unavailable when the connected server cannot confirm the session", async ({
+  page,
+}) => {
+  await page.route("**/workspace-api/session", (route) => route.fulfill({ status: 503 }));
   await page.goto("/#/shared-drives");
   await page.getByRole("button", { name: "New", exact: true }).click();
   await expect(menuItem(page, "New folder")).toBeVisible();
@@ -36,10 +38,13 @@ test("extends the Drive panel to the viewport bottom with square lower corners",
   await page.goto("/#/files");
   const panel = page.locator("main.dr-panel");
   await expect(panel).toBeVisible();
-  for (const viewport of [{ width: 1440, height: 747 }, { width: 390, height: 844 }]) {
+  for (const viewport of [
+    { width: 1440, height: 747 },
+    { width: 390, height: 844 },
+  ]) {
     await page.setViewportSize(viewport);
     await expect(panel).toHaveCSS("border-radius", "16px 16px 0px 0px");
-    await expect.poll(() => panel.evaluate(element => element.getBoundingClientRect().bottom)).toBe(viewport.height);
+    await expect.poll(() => panel.evaluate((element) => element.getBoundingClientRect().bottom)).toBe(viewport.height);
   }
 });
 
@@ -53,13 +58,15 @@ test("sizes desktop cards around the Drive side column and gives narrow screens 
   await expect(folder).toBeVisible();
   await expect(file).toBeVisible();
   for (const card of [folder, file]) {
-    expect(await card.evaluate(element => Math.round(element.getBoundingClientRect().width))).toBe(259);
+    expect(await card.evaluate((element) => Math.round(element.getBoundingClientRect().width))).toBe(259);
   }
   await expect(folder).toHaveCSS("height", "48px");
-  expect(await file.evaluate(element => {
-    const { width, height } = element.getBoundingClientRect();
-    return Math.abs(width - height) < 0.5;
-  })).toBe(true);
+  expect(
+    await file.evaluate((element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return Math.abs(width - height) < 0.5;
+    }),
+  ).toBe(true);
 
   // Aligns column breakpoints with Google Drive (236px track pitch, 219px min card, 2-column desktop floor).
   for (const [width, expectedRounded] of [
@@ -69,11 +76,11 @@ test("sizes desktop cards around the Drive side column and gives narrow screens 
     [1045, 219],
   ] as const) {
     await page.setViewportSize({ width, height: 800 });
-    expect(await file.evaluate(element => Math.round(element.getBoundingClientRect().width))).toBe(expectedRounded);
+    expect(await file.evaluate((element) => Math.round(element.getBoundingClientRect().width))).toBe(expectedRounded);
   }
   // Narrow desktop windows above the 720px drawer breakpoint keep at least 2 columns instead of blowing up to 1 card.
   await page.setViewportSize({ width: 760, height: 800 });
-  const narrowCardWidth = await file.evaluate(element => element.getBoundingClientRect().width);
+  const narrowCardWidth = await file.evaluate((element) => element.getBoundingClientRect().width);
   expect(narrowCardWidth).toBeGreaterThanOrEqual(190);
   expect(narrowCardWidth).toBeLessThanOrEqual(220);
 
@@ -93,7 +100,9 @@ test("organizes local files across folders, search, recent, and trash", async ({
   await expect(page.getByRole("heading", { name: "QA Archive" })).toBeVisible();
 
   await page.getByLabel("File upload").setInputFiles({
-    name: "workspace-test.txt", mimeType: "text/plain", buffer: Buffer.from("Test upload"),
+    name: "workspace-test.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Test upload"),
   });
   // An upload opens in the Drive viewer, which shows text files and returns to the folder it was opened from.
   await cell(page, "workspace-test.txt").dblclick();
@@ -155,18 +164,29 @@ test("organizes local files across folders, search, recent, and trash", async ({
 });
 
 // A 2 × 2 PNG, enough for the browser to decode and draw a thumbnail from.
-const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4XmN0av3CwMDAxAAGABQ8Ab/CZoIlAAAAAElFTkSuQmCC", "base64");
+const png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4XmN0av3CwMDAxAAGABQ8Ab/CZoIlAAAAAElFTkSuQmCC",
+  "base64",
+);
 
 test("unreadable media and mislabeled PDFs leave a usable download on a narrow screen", async ({ page }) => {
   await page.goto("/#/files");
-  const files = [["video.mp4", "video/mp4"], ["recording.mp3", "audio/mpeg"], ["report.pdf", "application/pdf"]];
-  await page.getByLabel("File upload").setInputFiles(files.map(([name, mimeType]) => ({ name, mimeType, buffer: Buffer.from("Invalid file") })));
+  const files = [
+    ["video.mp4", "video/mp4"],
+    ["recording.mp3", "audio/mpeg"],
+    ["report.pdf", "application/pdf"],
+  ];
+  await page
+    .getByLabel("File upload")
+    .setInputFiles(files.map(([name, mimeType]) => ({ name, mimeType, buffer: Buffer.from("Invalid file") })));
   await expect(page.getByRole("status")).toContainText("3 files uploaded");
   for (const [name] of files) {
     await cell(page, name).dblclick();
     await expect(page.getByText("No preview available")).toBeVisible();
     await page.setViewportSize({ width: 320, height: 640 });
-    await expect(page.locator(".dv-stage video, .dv-stage audio, .dv-stage iframe, .dv-stage [role=progressbar]")).toHaveCount(0);
+    await expect(
+      page.locator(".dv-stage video, .dv-stage audio, .dv-stage iframe, .dv-stage [role=progressbar]"),
+    ).toHaveCount(0);
     await expect(page.locator(".dv-stage").getByRole("button", { name: "Download" })).toBeEnabled();
     if (name === "report.pdf") await expect(page.getByTestId("drive-preview-edit-btn")).toBeDisabled();
     await expect(page.getByRole("button", { name: "More actions" })).toBeInViewport({ ratio: 1 });
@@ -178,7 +198,11 @@ test("unreadable media and mislabeled PDFs leave a usable download on a narrow s
 test("previews uploaded files and groups files in shared drives", async ({ page }) => {
   await page.goto("/#/files");
   await page.getByLabel("File upload").setInputFiles([
-    { name: "notes.md", mimeType: "", buffer: Buffer.from("# Release notes\n\n- [x] Import\n\n| Format | Export |\n| --- | --- |\n| xlsx | yes |\n") },
+    {
+      name: "notes.md",
+      mimeType: "",
+      buffer: Buffer.from("# Release notes\n\n- [x] Import\n\n| Format | Export |\n| --- | --- |\n| xlsx | yes |\n"),
+    },
     { name: "pixel.png", mimeType: "image/png", buffer: png },
     { name: "archive.bin", mimeType: "application/octet-stream", buffer: Buffer.from([0, 1, 2, 3]) },
   ]);
@@ -187,13 +211,17 @@ test("previews uploaded files and groups files in shared drives", async ({ page 
   const archive = cell(page, "archive.bin");
   await expect(archive.locator(".dr-card-head strong")).toHaveText("archive.bin");
   await expect(cell(page, "pixel.png").locator(".dr-card-head strong")).toHaveText("pixel");
-  await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = "dark";
+  });
   await expect(archive.locator(".dr-card-thumb")).toHaveCSS("background-color", "rgb(255, 255, 255)");
   if (isGooglePack) {
     await expect(archive.locator(".dr-card-glyph .dr-mark")).toHaveCSS("color", "rgb(68, 71, 70)");
     await expect(archive.locator(".dr-card-head .dr-mark")).toHaveCSS("color", "rgb(196, 199, 197)");
   }
-  await page.evaluate(() => { delete document.documentElement.dataset.theme; });
+  await page.evaluate(() => {
+    delete document.documentElement.dataset.theme;
+  });
   // The picture is its own thumbnail, and the Type chip narrows the list to pictures.
   await expect(cell(page, "pixel.png").locator(".dr-card-thumb img")).toBeVisible();
   await page.getByRole("button", { name: "Type", exact: true }).click();
@@ -288,13 +316,19 @@ test("previews uploaded files and groups files in shared drives", async ({ page 
   await expect(cell(page, "notes.md")).toBeVisible();
 });
 
-test("keeps files in the browser without a server, moves them to one, and does not fall back afterwards", async ({ page, request }) => {
+test("keeps files in the browser without a server, moves them to one, and does not fall back afterwards", async ({
+  page,
+  request,
+}) => {
   // No server answers: the browser keeps its own catalog, as a page on a static host does.
   await page.route("**/workspace-api/**", (route) => route.abort());
   await page.goto("/#/doc");
   await page.locator(".ph-template").first().click();
   await expect(page.getByRole("status")).toContainText("Saved locally");
-  await page.locator(".univer-host canvas:visible").last().click({ position: { x: 320, y: 100 } });
+  await page
+    .locator(".univer-host canvas:visible")
+    .last()
+    .click({ position: { x: 320, y: 100 } });
   await page.keyboard.type("Offline draft");
   await expect(page.getByRole("status")).toContainText("Saved locally");
   await page.goto("/#/files");

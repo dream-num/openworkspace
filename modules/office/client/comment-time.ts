@@ -1,5 +1,7 @@
 /** What says a moment in the person's own format and time zone: the workspace's formats, or the browser's until they are there. */
-interface Formats { dateTime(value: Date, options: Intl.DateTimeFormatOptions): string }
+interface Formats {
+  dateTime(value: Date, options: Intl.DateTimeFormatOptions): string;
+}
 
 /** When a comment was written, as Google says it: the time for today, the day as well before, the year once it differs. */
 export function commentTime(written: string, today: string, formats?: Formats | null, now = new Date()): string {

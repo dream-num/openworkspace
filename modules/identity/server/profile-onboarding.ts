@@ -10,23 +10,24 @@ import {
   avatarUrl,
   isAllowedAvatarMediaType,
   PROFILE_BIO_MAX,
-  type AvatarMediaType,
-  type AvatarView,
-  type ProfileView,
-  type SetAvatarInput,
-  type UpdateProfileInput,
 } from "@open-workspace/core/accounts";
-import { memberPortraitIds, memberPortraitUrl } from "@open-workspace/core/member-portraits";
+import type {
+  AvatarMediaType,
+  AvatarView,
+  ProfileView,
+  SetAvatarInput,
+  UpdateProfileInput,
+} from "@open-workspace/core/accounts";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { memberPortraitIds, memberPortraitUrl } from "@open-workspace/core/member-portraits";
 import {
   personalOnboardingCapabilities,
   personalOnboardingChanged,
   personalOnboardingSteps,
-  type PersonalOnboardingStep,
-  type PersonalOnboardingView,
 } from "@open-workspace/core/setup";
+import type { PersonalOnboardingStep, PersonalOnboardingView } from "@open-workspace/core/setup";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
@@ -61,7 +62,8 @@ export const profileSettings: ConfigDefinition[] = [
     version: 1,
     type: "boolean",
     label: "Members may edit their own display name",
-    description: "Whether members can update their own display name in their profile. When unset and the organization has active SSO or SCIM provisioning, display names remain centrally managed unless an administrator enables this.",
+    description:
+      "Whether members can update their own display name in their profile. When unset and the organization has active SSO or SCIM provisioning, display names remain centrally managed unless an administrator enables this.",
     default: true,
     scopes: ["organization"],
     effect: "live",
@@ -71,7 +73,8 @@ export const profileSettings: ConfigDefinition[] = [
     version: 1,
     type: "boolean",
     label: "Members may change their own profile photo",
-    description: "Allow members to choose a built-in portrait, upload a photo (PNG, JPEG, GIF, or WebP), or restore the organization default.",
+    description:
+      "Allow members to choose a built-in portrait, upload a photo (PNG, JPEG, GIF, or WebP), or restore the organization default.",
     default: true,
     scopes: ["organization"],
     effect: "live",
@@ -90,15 +93,15 @@ export interface EffectiveProfilePolicy {
 export function detectRasterAvatarType(bytes: Uint8Array): AvatarMediaType | undefined {
   // PNG: 89 50 4E 47 0D 0A 1A 0A
   if (
-    bytes.length >= 8
-    && bytes[0] === 0x89
-    && bytes[1] === 0x50
-    && bytes[2] === 0x4e
-    && bytes[3] === 0x47
-    && bytes[4] === 0x0d
-    && bytes[5] === 0x0a
-    && bytes[6] === 0x1a
-    && bytes[7] === 0x0a
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
   ) {
     return "image/png";
   }
@@ -108,27 +111,27 @@ export function detectRasterAvatarType(bytes: Uint8Array): AvatarMediaType | und
   }
   // GIF: GIF87a or GIF89a
   if (
-    bytes.length >= 6
-    && bytes[0] === 0x47
-    && bytes[1] === 0x49
-    && bytes[2] === 0x46
-    && bytes[3] === 0x38
-    && (bytes[4] === 0x37 || bytes[4] === 0x39)
-    && bytes[5] === 0x61
+    bytes.length >= 6 &&
+    bytes[0] === 0x47 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x38 &&
+    (bytes[4] === 0x37 || bytes[4] === 0x39) &&
+    bytes[5] === 0x61
   ) {
     return "image/gif";
   }
   // WebP: RIFF....WEBP
   if (
-    bytes.length >= 12
-    && bytes[0] === 0x52
-    && bytes[1] === 0x49
-    && bytes[2] === 0x46
-    && bytes[3] === 0x46
-    && bytes[8] === 0x57
-    && bytes[9] === 0x45
-    && bytes[10] === 0x42
-    && bytes[11] === 0x50
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
   ) {
     return "image/webp";
   }
@@ -160,10 +163,12 @@ export async function hasManagedDirectory(
   workspace: string,
   now: number,
 ): Promise<boolean> {
-  const ssoList = await repository.sso?.list(workspace).catch(() => []) ?? [];
+  const ssoList = (await repository.sso?.list(workspace).catch(() => [])) ?? [];
   if (ssoList.some((entry) => entry.enabled)) return true;
-  const scimList = await repository.scim?.listTokens(workspace).catch(() => []) ?? [];
-  return scimList.some((entry) => entry.revokedAt === undefined && (entry.expiresAt === undefined || entry.expiresAt > now));
+  const scimList = (await repository.scim?.listTokens(workspace).catch(() => [])) ?? [];
+  return scimList.some(
+    (entry) => entry.revokedAt === undefined && (entry.expiresAt === undefined || entry.expiresAt > now),
+  );
 }
 
 /**
@@ -186,23 +191,32 @@ export async function effectiveProfilePolicy(
 
   let canEditName: boolean;
   if (deps.configuration && typeof deps.configuration.resolve === "function") {
-    const resolved = await deps.configuration.resolve(accountProfileSettings.memberCanEditName, at).catch(() => undefined);
+    const resolved = await deps.configuration
+      .resolve(accountProfileSettings.memberCanEditName, at)
+      .catch(() => undefined);
     if (resolved && resolved.source !== "default" && typeof resolved.value === "boolean") {
       canEditName = resolved.value;
     } else {
       canEditName = !(await hasManagedDirectory(deps.repository, workspace, now));
     }
   } else {
-    const explicit = await deps.configuration?.value<boolean>(accountProfileSettings.memberCanEditName, at).catch(() => undefined);
-    canEditName = typeof explicit === "boolean" ? explicit : !(await hasManagedDirectory(deps.repository, workspace, now));
+    const explicit = await deps.configuration
+      ?.value<boolean>(accountProfileSettings.memberCanEditName, at)
+      .catch(() => undefined);
+    canEditName =
+      typeof explicit === "boolean" ? explicit : !(await hasManagedDirectory(deps.repository, workspace, now));
   }
 
   let canEditAvatar = true;
   if (deps.configuration && typeof deps.configuration.resolve === "function") {
-    const resolved = await deps.configuration.resolve(accountProfileSettings.memberCanEditAvatar, at).catch(() => undefined);
+    const resolved = await deps.configuration
+      .resolve(accountProfileSettings.memberCanEditAvatar, at)
+      .catch(() => undefined);
     if (resolved && typeof resolved.value === "boolean") canEditAvatar = resolved.value;
   } else {
-    const explicit = await deps.configuration?.value<boolean>(accountProfileSettings.memberCanEditAvatar, at).catch(() => undefined);
+    const explicit = await deps.configuration
+      ?.value<boolean>(accountProfileSettings.memberCanEditAvatar, at)
+      .catch(() => undefined);
     if (typeof explicit === "boolean") canEditAvatar = explicit;
   }
 
@@ -240,7 +254,7 @@ export function profileAndOnboardingService(options: ProfileOnboardingOptions) {
   const clock = options.now ?? (() => Date.now());
   const policyOf = (workspace: string) => effectiveProfilePolicy(workspace, { repository, configuration, now: clock });
 
-  const capability = <Input,>(
+  const capability = <Input>(
     definition: Capability["definition"],
     run: (input: Input, context: ExecutionContext) => unknown,
   ): Capability => ({ definition, run: run as Capability["run"] });
@@ -262,30 +276,39 @@ export function profileAndOnboardingService(options: ProfileOnboardingOptions) {
 
   async function saveAvatar(userId: string, input: SetAvatarInput): Promise<AvatarView> {
     if ("portraitId" in input) {
-      if (!memberPortraitIds.includes(input.portraitId)) throw new WorkspaceError("invalid_input", "Unknown member portrait.");
+      if (!memberPortraitIds.includes(input.portraitId))
+        throw new WorkspaceError("invalid_input", "Unknown member portrait.");
       const picture = memberPortraitUrl(input.portraitId);
-      const saved = await repository.atomically(store => store.removeUserAvatar(userId, picture));
+      const saved = await repository.atomically((store) => store.removeUserAvatar(userId, picture));
       if (!saved) throw new WorkspaceError("not_found", "Account profile was not found.");
       return { userId, picture, avatarCustomized: true };
     }
     if (!isAllowedAvatarMediaType(input.mediaType)) {
-      throw new WorkspaceError("invalid_input", "Unsupported avatar media type. Upload a PNG, JPEG, GIF, or WebP image (SVG is not allowed).");
+      throw new WorkspaceError(
+        "invalid_input",
+        "Unsupported avatar media type. Upload a PNG, JPEG, GIF, or WebP image (SVG is not allowed).",
+      );
     }
     const bytes = decodeAvatarBase64(input.dataBase64);
     const detected = detectRasterAvatarType(bytes);
     if (!detected) {
-      throw new WorkspaceError("invalid_input", "Unsupported avatar image format. Upload a PNG, JPEG, GIF, or WebP image (SVG is not allowed).");
+      throw new WorkspaceError(
+        "invalid_input",
+        "Unsupported avatar image format. Upload a PNG, JPEG, GIF, or WebP image (SVG is not allowed).",
+      );
     }
     if (detected !== input.mediaType) {
-      throw new WorkspaceError("invalid_input", `Avatar image bytes (${detected}) do not match declared media type (${input.mediaType}).`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Avatar image bytes (${detected}) do not match declared media type (${input.mediaType}).`,
+      );
     }
     const digest = createHash("sha256").update(bytes).digest("hex");
     const picture = avatarUrl(userId, digest.slice(0, 12));
     const updatedAt = clock();
-    const saved = await repository.atomically(store => store.putUserAvatar(
-      { userId, mediaType: detected, data: bytes, sha256: digest, updatedAt },
-      picture,
-    ));
+    const saved = await repository.atomically((store) =>
+      store.putUserAvatar({ userId, mediaType: detected, data: bytes, sha256: digest, updatedAt }, picture),
+    );
     if (!saved) throw new WorkspaceError("not_found", "Account profile was not found.");
     return { userId, picture, mediaType: detected, sha256: digest, updatedAt, avatarCustomized: true };
   }
@@ -336,7 +359,12 @@ export function profileAndOnboardingService(options: ProfileOnboardingOptions) {
       const fields: ("name" | "bio")[] = [];
       if (trimmedName !== undefined) fields.push("name");
       if (trimmedBio !== undefined) fields.push("bio");
-      await events?.publish(context, accountEvents.profileChanged.type, { account: userId, fields }, { subject: userId });
+      await events?.publish(
+        context,
+        accountEvents.profileChanged.type,
+        { account: userId, fields },
+        { subject: userId },
+      );
       return {
         id: profile.id,
         name: profile.name,
@@ -355,7 +383,12 @@ export function profileAndOnboardingService(options: ProfileOnboardingOptions) {
         throw new WorkspaceError("forbidden", "Your organization manages profile photos centrally.");
       }
       const avatar = await saveAvatar(userId, input);
-      await events?.publish(context, accountEvents.profileChanged.type, { account: userId, fields: ["avatar"] }, { subject: userId });
+      await events?.publish(
+        context,
+        accountEvents.profileChanged.type,
+        { account: userId, fields: ["avatar"] },
+        { subject: userId },
+      );
       return avatar;
     }),
 
@@ -365,11 +398,16 @@ export function profileAndOnboardingService(options: ProfileOnboardingOptions) {
       if (!policy.canEditAvatar) {
         throw new WorkspaceError("forbidden", "Your organization manages profile photos centrally.");
       }
-      const removed = await repository.atomically(store => store.removeUserAvatar(userId));
+      const removed = await repository.atomically((store) => store.removeUserAvatar(userId));
       if (!removed) {
         throw new WorkspaceError("not_found", "Account profile was not found.");
       }
-      await events?.publish(context, accountEvents.profileChanged.type, { account: userId, fields: ["avatar"] }, { subject: userId });
+      await events?.publish(
+        context,
+        accountEvents.profileChanged.type,
+        { account: userId, fields: ["avatar"] },
+        { subject: userId },
+      );
       return {
         userId,
         avatarCustomized: false,
@@ -382,34 +420,38 @@ export function profileAndOnboardingService(options: ProfileOnboardingOptions) {
       return buildOnboardingView(context.workspace, userId, stored);
     }),
 
-    capability<{ step: PersonalOnboardingStep }>(personalOnboardingCapabilities.completeStep, async (input, context) => {
-      const userId = requirePerson(context);
-      if (!(personalOnboardingSteps as readonly string[]).includes(input.step)) {
-        throw new WorkspaceError("invalid_input", "Choose one of profile, agent, or skills.");
-      }
-      const current = await repository.personalOnboarding(context.workspace, userId);
-      const done = new Set<PersonalOnboardingStep>(current?.completedSteps ?? []);
-      done.add(input.step);
-      const completedSteps = personalOnboardingSteps.filter((step) => done.has(step));
-      const nextState = current?.state === "completed" || completedSteps.length === personalOnboardingSteps.length
-        ? "completed"
-        : "in_progress";
-      const next: StoredPersonalOnboarding = {
-        workspace: context.workspace,
-        userId,
-        state: nextState,
-        completedSteps,
-        updatedAt: clock(),
-      };
-      await repository.putPersonalOnboarding(next);
-      await events?.publish(
-        context,
-        personalOnboardingChanged.type,
-        { userId, state: next.state, completedSteps: next.completedSteps, step: input.step },
-        { subject: userId },
-      );
-      return buildOnboardingView(context.workspace, userId, next);
-    }),
+    capability<{ step: PersonalOnboardingStep }>(
+      personalOnboardingCapabilities.completeStep,
+      async (input, context) => {
+        const userId = requirePerson(context);
+        if (!(personalOnboardingSteps as readonly string[]).includes(input.step)) {
+          throw new WorkspaceError("invalid_input", "Choose one of profile, agent, or skills.");
+        }
+        const current = await repository.personalOnboarding(context.workspace, userId);
+        const done = new Set<PersonalOnboardingStep>(current?.completedSteps ?? []);
+        done.add(input.step);
+        const completedSteps = personalOnboardingSteps.filter((step) => done.has(step));
+        const nextState =
+          current?.state === "completed" || completedSteps.length === personalOnboardingSteps.length
+            ? "completed"
+            : "in_progress";
+        const next: StoredPersonalOnboarding = {
+          workspace: context.workspace,
+          userId,
+          state: nextState,
+          completedSteps,
+          updatedAt: clock(),
+        };
+        await repository.putPersonalOnboarding(next);
+        await events?.publish(
+          context,
+          personalOnboardingChanged.type,
+          { userId, state: next.state, completedSteps: next.completedSteps, step: input.step },
+          { subject: userId },
+        );
+        return buildOnboardingView(context.workspace, userId, next);
+      },
+    ),
 
     capability<Record<string, never>>(personalOnboardingCapabilities.finish, async (_input, context) => {
       const userId = requirePerson(context);
@@ -458,69 +500,78 @@ export function profileAndOnboardingService(options: ProfileOnboardingOptions) {
     const { app, allow } = context;
 
     // Authenticated user avatar delivery with strict active-organization isolation.
-    app.get<{ Params: { userId: string } }>(`${accountRoutes.avatar}/:userId`, {
-      preHandler: allow("read"),
-      schema: {
-        summary: "Read a member's profile avatar",
-        description: "Serves stored raster avatar bytes for the signed-in caller or a member sharing an active organization with them.",
-        tags: ["identity"],
-        params: { type: "object", required: ["userId"], properties: { userId: { type: "string", minLength: 1 } } },
+    app.get<{ Params: { userId: string } }>(
+      `${accountRoutes.avatar}/:userId`,
+      {
+        preHandler: allow("read"),
+        schema: {
+          summary: "Read a member's profile avatar",
+          description:
+            "Serves stored raster avatar bytes for the signed-in caller or a member sharing an active organization with them.",
+          tags: ["identity"],
+          params: { type: "object", required: ["userId"], properties: { userId: { type: "string", minLength: 1 } } },
+        },
       },
-    }, async (request, reply) => {
-      const principal = request.principal!;
-      const targetUserId = request.params.userId;
-      if (principal.user.id !== targetUserId) {
-        const [callerOrgs, targetOrgs] = await Promise.all([
-          memberships.of(principal.user.id),
-          memberships.of(targetUserId),
-        ]);
-        const callerOrgIds = new Set(callerOrgs.map((org) => org.id));
-        if (!targetOrgs.some((org) => callerOrgIds.has(org.id))) {
+      async (request, reply) => {
+        const principal = request.principal!;
+        const targetUserId = request.params.userId;
+        if (principal.user.id !== targetUserId) {
+          const [callerOrgs, targetOrgs] = await Promise.all([
+            memberships.of(principal.user.id),
+            memberships.of(targetUserId),
+          ]);
+          const callerOrgIds = new Set(callerOrgs.map((org) => org.id));
+          if (!targetOrgs.some((org) => callerOrgIds.has(org.id))) {
+            return reply.header("Cache-Control", "no-store").code(404).send({ message: "Avatar not found." });
+          }
+        }
+        const avatar = await repository.userAvatar(targetUserId);
+        if (!avatar) {
           return reply.header("Cache-Control", "no-store").code(404).send({ message: "Avatar not found." });
         }
-      }
-      const avatar = await repository.userAvatar(targetUserId);
-      if (!avatar) {
-        return reply.header("Cache-Control", "no-store").code(404).send({ message: "Avatar not found." });
-      }
-      const etag = `"${avatar.sha256}"`;
-      reply.header("ETag", etag);
-      reply.header("Cache-Control", "private, max-age=86400");
-      reply.header("X-Content-Type-Options", "nosniff");
-      if (request.headers["if-none-match"] === etag) {
-        return reply.code(304).send();
-      }
-      return reply.type(avatar.mediaType).send(Buffer.from(avatar.data));
-    });
+        const etag = `"${avatar.sha256}"`;
+        reply.header("ETag", etag);
+        reply.header("Cache-Control", "private, max-age=86400");
+        reply.header("X-Content-Type-Options", "nosniff");
+        if (request.headers["if-none-match"] === etag) {
+          return reply.code(304).send();
+        }
+        return reply.type(avatar.mediaType).send(Buffer.from(avatar.data));
+      },
+    );
 
     // Authenticated self-profile + effective edit policy read helper for the account panel and onboarding UI.
-    app.get(PROFILE_ROUTE, {
-      preHandler: allow("read"),
-      schema: {
-        summary: "Read caller's profile and self-edit policy",
-        description: "Returns the signed-in caller's profile fields, customization flags, and effective organization self-edit permissions.",
-        tags: ["identity"],
+    app.get(
+      PROFILE_ROUTE,
+      {
+        preHandler: allow("read"),
+        schema: {
+          summary: "Read caller's profile and self-edit policy",
+          description:
+            "Returns the signed-in caller's profile fields, customization flags, and effective organization self-edit permissions.",
+          tags: ["identity"],
+        },
       },
-    }, async (request, reply) => {
-      reply.header("Cache-Control", "no-store");
-      const principal = request.principal!;
-      const workspace = principal.workspace!.id;
-      const [profile, policy] = await Promise.all([
-        repository.userProfile(principal.user.id),
-        policyOf(workspace),
-      ]);
-      return reply.send({
-        id: profile?.id ?? principal.user.id,
-        name: profile?.name ?? principal.user.name,
-        ...(profile?.email ?? principal.user.email ? { email: profile?.email ?? principal.user.email } : {}),
-        ...(profile?.picture ?? principal.user.picture ? { picture: profile?.picture ?? principal.user.picture } : {}),
-        ...(profile?.bio ? { bio: profile.bio } : {}),
-        nameCustomized: profile?.nameCustomized ?? false,
-        avatarCustomized: profile?.avatarCustomized ?? false,
-        canEditName: policy.canEditName,
-        canEditAvatar: policy.canEditAvatar,
-      });
-    });
+      async (request, reply) => {
+        reply.header("Cache-Control", "no-store");
+        const principal = request.principal!;
+        const workspace = principal.workspace!.id;
+        const [profile, policy] = await Promise.all([repository.userProfile(principal.user.id), policyOf(workspace)]);
+        return reply.send({
+          id: profile?.id ?? principal.user.id,
+          name: profile?.name ?? principal.user.name,
+          ...((profile?.email ?? principal.user.email) ? { email: profile?.email ?? principal.user.email } : {}),
+          ...((profile?.picture ?? principal.user.picture)
+            ? { picture: profile?.picture ?? principal.user.picture }
+            : {}),
+          ...(profile?.bio ? { bio: profile.bio } : {}),
+          nameCustomized: profile?.nameCustomized ?? false,
+          avatarCustomized: profile?.avatarCustomized ?? false,
+          canEditName: policy.canEditName,
+          canEditAvatar: policy.canEditAvatar,
+        });
+      },
+    );
   }
 
   return { capabilities, serve, effectivePolicy: policyOf };

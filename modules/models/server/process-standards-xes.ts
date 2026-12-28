@@ -1,14 +1,8 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ProcessStepDefinition } from "@open-workspace/core/process-ops";
-import type {
-  Ocel2Log,
-  ProcessImportedCaseEvent,
-} from "@open-workspace/core/process-standards";
-import {
-  inferOutcomeStatus,
-  slugifyProcessName,
-  type DerivedImportedCase,
-} from "./process-standards-ocel.ts";
+import type { Ocel2Log, ProcessImportedCaseEvent } from "@open-workspace/core/process-standards";
+import { inferOutcomeStatus, slugifyProcessName } from "./process-standards-ocel.ts";
+import type { DerivedImportedCase } from "./process-standards-ocel.ts";
 
 /*
  * Y.8 — Pure-TypeScript XES (IEEE 1849-2023) Writer & Safe XXE-Free Parser (`BP80`).
@@ -35,7 +29,7 @@ export const MAX_XES_EVENTS = 50_000;
 const FORBIDDEN_DTD_RE = /<!\s*(?:DOCTYPE|ENTITY|ELEMENT|ATTLIST|NOTATION)\b/i;
 const ENTITY_REF_RE = /&([A-Za-z_][A-Za-z0-9._-]*|#\d+|#x[0-9a-fA-F]+);/g;
 const ALLOWED_NAMED_ENTITIES = new Set(["amp", "lt", "gt", "quot", "apos"]);
-const XML_INVALID_CTRL_RE = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g;
+const XML_INVALID_CTRL_RE = /[^\t\n\r\x20-\x7e\u0080-\uffff]/g;
 export const FORBIDDEN_XML_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 /** Rejects DTD / XXE / entity expansion payloads before any XML tokenization occurs. */
@@ -157,26 +151,33 @@ export function parseXmlAttributes(attrSource: string): Record<string, string> {
 // XES (IEEE 1849-2023) Export derived from OCEL 2.0
 // ---------------------------------------------------------------------------
 
-export function exportOcel2ToXes(log: Ocel2Log, logName: string): { xml: string; traceCount: number; eventCount: number } {
+export function exportOcel2ToXes(
+  log: Ocel2Log,
+  logName: string,
+): { xml: string; traceCount: number; eventCount: number } {
   const objById = new Map(log.objects.map((o) => [o.id, o]));
-  const traces = new Map<string, Array<{
-    id: string;
-    activity: string;
-    time: string;
-    resource?: string;
-    role?: string;
-    lifecycle: string;
-    extra: Array<{ key: string; value: string }>;
-  }>>();
+  const traces = new Map<
+    string,
+    Array<{
+      id: string;
+      activity: string;
+      time: string;
+      resource?: string;
+      role?: string;
+      lifecycle: string;
+      extra: Array<{ key: string; value: string }>;
+    }>
+  >();
   const traceOutcomes = new Map<string, string>();
 
   for (const ev of log.events) {
     const attrMap = new Map<string, string>();
     for (const a of ev.attributes ?? []) attrMap.set(a.name, a.value);
 
-    const caseRel = (ev.relationships ?? []).find((r) => objById.get(r.objectId)?.type.toLowerCase() === "case")
-      ?? (ev.relationships ?? []).find((r) => objById.get(r.objectId)?.type.toLowerCase() === "decision")
-      ?? (ev.relationships ?? [])[0];
+    const caseRel =
+      (ev.relationships ?? []).find((r) => objById.get(r.objectId)?.type.toLowerCase() === "case") ??
+      (ev.relationships ?? []).find((r) => objById.get(r.objectId)?.type.toLowerCase() === "decision") ??
+      (ev.relationships ?? [])[0];
     const traceKey = attrMap.get("correlation_id") ?? caseRel?.objectId ?? "case:default";
 
     const resource = attrMap.get("org:resource") ?? attrMap.get("actor");
@@ -276,7 +277,10 @@ export function parseXesXml(xml: string): {
   const warnings: string[] = [];
   let logName = "Imported XES Process";
   const cases: DerivedImportedCase[] = [];
-  const stepMap = new Map<string, { id: string; name: string; role?: string; transitions: Set<string>; durations: number[] }>();
+  const stepMap = new Map<
+    string,
+    { id: string; name: string; role?: string; transitions: Set<string>; durations: number[] }
+  >();
   let totalEvents = 0;
 
   type Frame =
@@ -311,9 +315,10 @@ export function parseXesXml(xml: string): {
             warnings.push("Skipped XES <event> without concept:name.");
             continue;
           }
-          const parsedTime = rawTime && Number.isFinite(Date.parse(rawTime))
-            ? new Date(Date.parse(rawTime)).toISOString()
-            : new Date(0).toISOString();
+          const parsedTime =
+            rawTime && Number.isFinite(Date.parse(rawTime))
+              ? new Date(Date.parse(rawTime)).toISOString()
+              : new Date(0).toISOString();
           const resource = top.attrs["org:resource"]?.trim();
           const lifecycle = top.attrs["lifecycle:transition"]?.trim();
           totalEvents += 1;
@@ -342,11 +347,13 @@ export function parseXesXml(xml: string): {
         const sorted = [...top.events].sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
         // Store IEEE 1849 `org:role` values (never personal `org:resource` names!) on `actors` for role summaries
         // while keeping `org:resource` on each event.
-        const roles = [...new Set(
-          sorted
-            .map((e) => (typeof e.attributes?.["org:role"] === "string" ? e.attributes["org:role"].trim() : ""))
-            .filter(Boolean),
-        )];
+        const roles = [
+          ...new Set(
+            sorted
+              .map((e) => (typeof e.attributes?.["org:role"] === "string" ? e.attributes["org:role"].trim() : ""))
+              .filter(Boolean),
+          ),
+        ];
         const timestamps = sorted.map((e) => Date.parse(e.time)).filter((t) => Number.isFinite(t));
         const explicitOutcome = top.attrs["ow:outcome_status"] ?? top.attrs["outcome_status"] ?? top.attrs["outcome"];
         const departmentId = top.attrs["ow:department_id"] ?? top.attrs["department_id"] ?? top.attrs["org:group"];
@@ -356,7 +363,8 @@ export function parseXesXml(xml: string): {
         const traceDec = top.attrs["ow:decision_id"] ?? top.attrs["decision_id"] ?? top.attrs["decisionId"];
         if (traceDec?.trim()) decisionIds.add(traceDec.trim());
         for (const ev of sorted) {
-          const evDec = ev.attributes?.["ow:decision_id"] ?? ev.attributes?.["decision_id"] ?? ev.attributes?.["decisionId"];
+          const evDec =
+            ev.attributes?.["ow:decision_id"] ?? ev.attributes?.["decision_id"] ?? ev.attributes?.["decisionId"];
           if (typeof evDec === "string" && evDec.trim()) decisionIds.add(evDec.trim());
         }
 
@@ -364,9 +372,10 @@ export function parseXesXml(xml: string): {
           const ev = sorted[i]!;
           const stepId = slugifyProcessName(ev.activity);
           // IEEE 1849: ONLY `org:role` populates `step.role`; NEVER leak `org:resource` personal names into `step.role`!
-          const stepRole = typeof ev.attributes?.["org:role"] === "string" && ev.attributes["org:role"].trim()
-            ? ev.attributes["org:role"].trim()
-            : undefined;
+          const stepRole =
+            typeof ev.attributes?.["org:role"] === "string" && ev.attributes["org:role"].trim()
+              ? ev.attributes["org:role"].trim()
+              : undefined;
           const existing = stepMap.get(stepId) ?? {
             id: stepId,
             name: ev.activity,
@@ -449,12 +458,12 @@ export function parseXesXml(xml: string): {
 
     // Typed XES attribute elements (`<string key="..." value="..."/>`, `<date .../>`, `<int .../>`, etc.)
     if (
-      localTag === "string"
-      || localTag === "date"
-      || localTag === "int"
-      || localTag === "float"
-      || localTag === "boolean"
-      || localTag === "id"
+      localTag === "string" ||
+      localTag === "date" ||
+      localTag === "int" ||
+      localTag === "float" ||
+      localTag === "boolean" ||
+      localTag === "id"
     ) {
       const attrs = parseXmlAttributes(attrText);
       const k = attrs.key;

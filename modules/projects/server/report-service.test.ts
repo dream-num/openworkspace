@@ -1,17 +1,22 @@
-import type { Authorization } from "@open-workspace/server-core/authorization";
-import type { Documents } from "@open-workspace/server-core/documents";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  GOAL_ADVISOR_FINDING_KINDS, GOAL_ADVISOR_SEVERITIES, GOAL_ADVISOR_STATUSES, GOAL_REPORT_FORMATS,
-  GOAL_WATCH_KINDS, GOAL_WATCH_STATUSES, PROJECT_STATES,
-} from "@open-workspace/core/projects";
 import { approvalRequestStatuses } from "@open-workspace/core/approvals";
-import { compareCatalogs } from "@open-workspace/intl/messages";
-import { productLocalization } from "@open-workspace/server-core/localization";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import {
+  GOAL_ADVISOR_FINDING_KINDS,
+  GOAL_ADVISOR_SEVERITIES,
+  GOAL_ADVISOR_STATUSES,
+  GOAL_REPORT_FORMATS,
+  GOAL_WATCH_KINDS,
+  GOAL_WATCH_STATUSES,
+  PROJECT_STATES,
+} from "@open-workspace/core/projects";
+import { compareCatalogs } from "@open-workspace/intl/messages";
+import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
+import { productLocalization } from "@open-workspace/server-core/localization";
 import type { ModelService } from "@open-workspace/server-core/models";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
@@ -34,15 +39,24 @@ const asUser = (id: string, name: string): ExecutionContext => ({
 test("retrospective templates cover approval and task states in both languages", async () => {
   assert.deepEqual(await compareCatalogs(english, chinese), []);
   for (const [group, values] of Object.entries({
-    state: PROJECT_STATES, kind: [...GOAL_ADVISOR_FINDING_KINDS, ...GOAL_WATCH_KINDS],
-    severity: GOAL_ADVISOR_SEVERITIES, status: [...GOAL_ADVISOR_STATUSES, ...GOAL_WATCH_STATUSES], format: GOAL_REPORT_FORMATS,
+    state: PROJECT_STATES,
+    kind: [...GOAL_ADVISOR_FINDING_KINDS, ...GOAL_WATCH_KINDS],
+    severity: GOAL_ADVISOR_SEVERITIES,
+    status: [...GOAL_ADVISOR_STATUSES, ...GOAL_WATCH_STATUSES],
+    format: GOAL_REPORT_FORMATS,
   })) {
     for (const value of values) {
       const id = `projects.report.${group}.${value}`;
       assert.ok(id in english && id in chinese, id);
     }
   }
-  for (const status of [...approvalRequestStatuses, "task.pending", "task.open", "task.done", "task.dismissed"] as const) {
+  for (const status of [
+    ...approvalRequestStatuses,
+    "task.pending",
+    "task.open",
+    "task.done",
+    "task.dismissed",
+  ] as const) {
     const key = `projects.review.${status}` as const;
     assert.ok(english[key], key);
     assert.ok(chinese[key], key);
@@ -72,20 +86,32 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
         return { role: "manager", capabilities: { canManageAccess: true } };
       },
     } as unknown as Authorization,
-    documents: () => ({
-      async find(_caller: unknown, id: string) { if (hidden.has(id)) return undefined; return { id, name: "Acme Q4 Quote.xlsx", kind: "sheet", createdAt: 1 }; },
-      async allowed() { return true; },
-    }) as unknown as Documents,
-    capabilities: () => ({
-      definitions: () => ["office.version.snapshot", "sites.project.get", "approvals.request.get"].map(id => ({ id, kind: "query", effect: "none" })),
-      grantAllows: async () => true,
-      async execute(id: string, input: { site?: string; id?: string }) {
-        if (id === "approvals.request.get") return { id: input.id };
-        if (id === "sites.project.get") return { id: input.site };
-        assert.equal(id, "office.version.snapshot");
-        return { fileId: "sheet-acme", kind: "sheet", nativeRevision: 14, currentRevision: 14, snapshot: {} };
-      },
-    }) as unknown as CapabilityRegistry,
+    documents: () =>
+      ({
+        async find(_caller: unknown, id: string) {
+          if (hidden.has(id)) return undefined;
+          return { id, name: "Acme Q4 Quote.xlsx", kind: "sheet", createdAt: 1 };
+        },
+        async allowed() {
+          return true;
+        },
+      }) as unknown as Documents,
+    capabilities: () =>
+      ({
+        definitions: () =>
+          ["office.version.snapshot", "sites.project.get", "approvals.request.get"].map((id) => ({
+            id,
+            kind: "query",
+            effect: "none",
+          })),
+        grantAllows: async () => true,
+        async execute(id: string, input: { site?: string; id?: string }) {
+          if (id === "approvals.request.get") return { id: input.id };
+          if (id === "sites.project.get") return { id: input.site };
+          assert.equal(id, "office.version.snapshot");
+          return { fileId: "sheet-acme", kind: "sheet", nativeRevision: 14, currentRevision: 14, snapshot: {} };
+        },
+      }) as unknown as CapabilityRegistry,
     goalPolicy: () => ({
       async getPolicy() {
         return {
@@ -135,7 +161,8 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
     async execute(cap: string, input: Record<string, unknown>, ctx?: ExecutionContext) {
       executedCalls.push({ cap, input, idempotencyKey: ctx?.idempotencyKey });
       seq += 1;
-      if (cap === "approvals.request.get" && input.id === "budget") return { id: input.id, title: "Media budget", status: "returned" };
+      if (cap === "approvals.request.get" && input.id === "budget")
+        return { id: input.id, title: "Media budget", status: "returned" };
       if (cap === "sites.project.create") return { id: `site-${seq}` };
       if (cap === "office.document.create") return { id: `file-${seq}` };
       throw new Error(`Unexpected capability: ${cap}`);
@@ -189,9 +216,13 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
     ],
   });
 
-  await assert.rejects(reportService.generateReport(asUser("viewer", "Viewer"), {
-    projectId: goal.id, format: "smartdoc",
-  }), /Access denied/);
+  await assert.rejects(
+    reportService.generateReport(asUser("viewer", "Viewer"), {
+      projectId: goal.id,
+      format: "smartdoc",
+    }),
+    /Access denied/,
+  );
   assert.equal(executedCalls.length, 0);
 
   // 1. Smart Doc report (model-synthesized, with outer idempotencyKey derived for nested artifact call)
@@ -264,7 +295,9 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   hidden.add(docReport.resource.id);
   assert.deepEqual(await reportService.reportForResource(ada, docReport.resource), {});
   const remaining = await reportService.listReports(ada, goal.id);
-  assert.ok(!remaining.some(report => report.id === docReport.id || report.companionReportIds.includes(docReport.id)));
+  assert.ok(
+    !remaining.some((report) => report.id === docReport.id || report.companionReportIds.includes(docReport.id)),
+  );
   hidden.clear();
 
   // 5. Smart Doc escapes colon-prefixed tokens (`14:30`, `1:2`) so remark-directive never rejects reports
@@ -273,40 +306,72 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
     format: "smartdoc",
     title: "Q4 Review 14:30 Ratio 1:2",
   });
-  const escapedCall = executedCalls.filter((c) => c.cap === "office.document.create" && c.input.kind === "smartdoc").at(-1);
+  const escapedCall = executedCalls
+    .filter((c) => c.cap === "office.document.create" && c.input.kind === "smartdoc")
+    .at(-1);
   assert.ok(escapedCall);
   assert.match(String(escapedCall.input.text), /14\\:30/);
   assert.match(String(escapedCall.input.text), /1\\:2/);
 
   const reviewService = createGoalReportService({
-    goalsRepository, goalsService, advisorService, watchService, capabilities: () => registry, events,
+    goalsRepository,
+    goalsService,
+    advisorService,
+    watchService,
+    capabilities: () => registry,
+    events,
   });
   const launch = await goalsService.createGoal(ada, {
     title: "Launch",
     summary: "Prepare a launch checklist",
-    bindings: ["budget", "revoked"].map(id => ({
-      bindingRole: "approval" as const, resource: { workspace: ada.workspace, type: "approvals.request", id },
+    bindings: ["budget", "revoked"].map((id) => ({
+      bindingRole: "approval" as const,
+      resource: { workspace: ada.workspace, type: "approvals.request", id },
     })),
   });
   for (const uiLocale of ["en-US", "zh-CN"]) {
-    const report = await reviewService.generateReport({ ...ada, localization: { ...productLocalization, uiLocale } }, {
-      projectId: launch.id, format: "doc", useModel: false, prompt: "Internal drafting instructions",
-      reviewNotes: uiLocale === "zh-CN" ? "总结：已上线 9 家。请简要总结。" : "Draft approved yesterday. Please summarize briefly.",
-    });
+    const report = await reviewService.generateReport(
+      { ...ada, localization: { ...productLocalization, uiLocale } },
+      {
+        projectId: launch.id,
+        format: "doc",
+        useModel: false,
+        prompt: "Internal drafting instructions",
+        reviewNotes:
+          uiLocale === "zh-CN"
+            ? "总结：已上线 9 家。请简要总结。"
+            : "Draft approved yesterday. Please summarize briefly.",
+      },
+    );
     const body = String(executedCalls.at(-1)?.input.text);
     assert.ok(body.includes("Prepare a launch checklist"));
     assert.ok(body.includes(uiLocale === "zh-CN" ? "总结：已上线 9 家。" : "Draft approved yesterday."));
     assert.doesNotMatch(body, /Please summarize|请简要总结/);
     assert.doesNotMatch(body, /Internal drafting instructions|No decisions|revoked|Executive Summary/);
-    assert.ok(body.includes(uiLocale === "zh-CN" ? "已退回修改 · Media budget [E1]" : "Returned for changes · Media budget [E1]"));
-    assert.deepEqual(report.evidenceRefs.map(ref => ref.href), ["#/approvals/budget"]);
+    assert.ok(
+      body.includes(
+        uiLocale === "zh-CN" ? "已退回修改 · Media budget [E1]" : "Returned for changes · Media budget [E1]",
+      ),
+    );
+    assert.deepEqual(
+      report.evidenceRefs.map((ref) => ref.href),
+      ["#/approvals/budget"],
+    );
   }
 
   modelCalled = false;
   for (const format of ["doc", "smartdoc", "slide", "site"] as const) {
-    const report = await reportService.generateReport({ ...ada, localization: { ...productLocalization, uiLocale: "zh-CN" } }, {
-      projectId: launch.id, format, purpose: "progress", useModel: false, audience: "Marketing", prompt: "Do not copy",
-    });
+    const report = await reportService.generateReport(
+      { ...ada, localization: { ...productLocalization, uiLocale: "zh-CN" } },
+      {
+        projectId: launch.id,
+        format,
+        purpose: "progress",
+        useModel: false,
+        audience: "Marketing",
+        prompt: "Do not copy",
+      },
+    );
     const output = JSON.stringify(executedCalls.at(-1)?.input);
     assert.equal(report.generatedByKind, "template");
     assert.equal(report.modelFallback, false);
@@ -315,25 +380,42 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
     assert.match(output, /Marketing/);
     assert.match(output, /Media budget/);
     assert.doesNotMatch(output, /Do not copy|revoked|Executive Summary/);
-    assert.deepEqual(report.evidenceRefs.map(ref => ref.href), ["#/approvals/budget"]);
+    assert.deepEqual(
+      report.evidenceRefs.map((ref) => ref.href),
+      ["#/approvals/budget"],
+    );
     assert.equal(report.href, `#/file/${report.resource.id}`);
   }
   for (const format of ["doc", "smartdoc", "slide", "site"] as const) {
-    await reportService.generateReport({ ...ada, localization: { ...productLocalization, uiLocale: "zh-CN" } }, {
-      projectId: launch.id, format, useModel: false, title: "OpenAI / Microsoft",
-    });
+    await reportService.generateReport(
+      { ...ada, localization: { ...productLocalization, uiLocale: "zh-CN" } },
+      {
+        projectId: launch.id,
+        format,
+        useModel: false,
+        title: "OpenAI / Microsoft",
+      },
+    );
     const output = JSON.stringify(executedCalls.at(-1)?.input);
     assert.match(output, /OpenAI \/ Microsoft/);
     assert.match(output, /执行摘要/);
     assert.doesNotMatch(output, /Executive Summary|Project Sources|Project Briefing/);
     if (format === "site") assert.ok(output.includes('lang=\\"zh-CN\\"'));
   }
-  await assert.rejects(reportService.generateReport(ada, {
-    projectId: launch.id, format: "slide", purpose: "retrospective",
-  }), { code: "invalid_input" });
+  await assert.rejects(
+    reportService.generateReport(ada, {
+      projectId: launch.id,
+      format: "slide",
+      purpose: "retrospective",
+    }),
+    { code: "invalid_input" },
+  );
   for (modelResponse of ["{}", "not JSON", JSON.stringify({ executiveSummary: "Unverified [E999]" })]) {
     const fallback = await reportService.generateReport(ada, {
-      projectId: launch.id, format: "doc", purpose: "progress", useModel: true,
+      projectId: launch.id,
+      format: "doc",
+      purpose: "progress",
+      useModel: true,
     });
     assert.equal(fallback.generatedByKind, "template");
     assert.equal(fallback.modelFallback, true);
@@ -342,10 +424,18 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
     assert.doesNotMatch(body, /Unverified/);
   }
   for (const purpose of ["retrospective", "progress"] as const) {
-    modelResponse = JSON.stringify(purpose === "progress" ? { awaitingApproval: "E1" } : { N1: "outcome", N2: "gap", N3: "improvement" });
+    modelResponse = JSON.stringify(
+      purpose === "progress" ? { awaitingApproval: "E1" } : { N1: "outcome", N2: "gap", N3: "improvement" },
+    );
     const result = await reportService.generateReport(ada, {
-      projectId: launch.id, format: "doc", purpose, useModel: true,
-      ...(purpose === "retrospective" && { reviewNotes: "We finished the pilot. We used an old price list. Next time, use a checklist. Please summarize briefly." }),
+      projectId: launch.id,
+      format: "doc",
+      purpose,
+      useModel: true,
+      ...(purpose === "retrospective" && {
+        reviewNotes:
+          "We finished the pilot. We used an old price list. Next time, use a checklist. Please summarize briefly.",
+      }),
     });
     assert.equal(result.generatedByKind, "model");
     assert.equal(result.modelFallback, false);
@@ -364,52 +454,93 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   }
   modelResponse = JSON.stringify({ N1: "improvement" });
   const misclassified = await reportService.generateReport(ada, {
-    projectId: launch.id, format: "doc", purpose: "retrospective", reviewNotes: "We finished the pilot.",
+    projectId: launch.id,
+    format: "doc",
+    purpose: "retrospective",
+    reviewNotes: "We finished the pilot.",
   });
   assert.equal(misclassified.modelFallback, true);
   assert.doesNotMatch(String(executedCalls.at(-1)?.input.text), /What to change next time/);
   await goalsService.archiveGoal(ada, goal.id);
   const count = executedCalls.length;
-  await assert.rejects(reportService.generateReport(ada, {
-    projectId: goal.id, format: "smartdoc",
-  }), { code: "precondition_failed" });
+  await assert.rejects(
+    reportService.generateReport(ada, {
+      projectId: goal.id,
+      format: "smartdoc",
+    }),
+    { code: "precondition_failed" },
+  );
   assert.equal(executedCalls.length, count);
   assert.equal(publishedEvents.filter((e) => e.type === "projects.project.report.generated").length, 20);
 
   const empty = await goalsService.createGoal(ada, { title: "Planning" });
   modelCalled = false;
   const noChoices = await reportService.generateReport(ada, {
-    projectId: empty.id, format: "doc", purpose: "retrospective", useModel: true,
+    projectId: empty.id,
+    format: "doc",
+    purpose: "retrospective",
+    useModel: true,
   });
   assert.equal(modelCalled, false);
   assert.equal(noChoices.generatedByKind, "template");
   assert.equal(noChoices.modelFallback, false);
 
   const weekly = createGoalReportService({
-    goalsRepository, advisorService, watchService, capabilities: () => registry, events,
+    goalsRepository,
+    advisorService,
+    watchService,
+    capabilities: () => registry,
+    events,
     now: () => Date.parse("2026-10-12T16:00:00Z"),
     goalsService: {
       ...goalsService,
       async getGoal() {
         return {
           ...launch,
-          progress: { version: 3, pending: [], updates: [
-            { id: "1", author: "ada", at: "2026-09-30T15:00:00Z", text: "Outside the window", health: "onTrack" as const },
-            { id: "2", author: "ada", at: "2026-10-10T15:00:00Z", text: "One task finished", help: "Old help request", health: "atRisk" as const },
-          ] },
+          progress: {
+            version: 3,
+            pending: [],
+            updates: [
+              {
+                id: "1",
+                author: "ada",
+                at: "2026-09-30T15:00:00Z",
+                text: "Outside the window",
+                health: "onTrack" as const,
+              },
+              {
+                id: "2",
+                author: "ada",
+                at: "2026-10-10T15:00:00Z",
+                text: "One task finished",
+                help: "Old help request",
+                health: "atRisk" as const,
+              },
+            ],
+          },
           bindings: ["2026-09-20T12:00:00Z", "2026-10-12T12:00:00Z", undefined].map((completedAt, i) => ({
-            ...launch.bindings[0], id: String(i), title: "Work " + i, bindingRole: "supporting" as const,
+            ...launch.bindings[0],
+            id: String(i),
+            title: "Work " + i,
+            bindingRole: "supporting" as const,
             resource: { workspace: ada.workspace, type: "todos.item", id: String(i) },
-            taskSchedule: { state: completedAt ? "done" as const : "open" as const, overdue: false, completedAt },
+            taskSchedule: { state: completedAt ? ("done" as const) : ("open" as const), overdue: false, completedAt },
           })),
         };
       },
     },
   });
   for (const uiLocale of ["en-US", "zh-CN"]) {
-    const report = await weekly.generateReport({ ...ada, localization: { ...productLocalization, uiLocale } }, {
-      projectId: launch.id, format: "doc", weekly: true, purpose: "progress", useModel: false,
-    });
+    const report = await weekly.generateReport(
+      { ...ada, localization: { ...productLocalization, uiLocale } },
+      {
+        projectId: launch.id,
+        format: "doc",
+        weekly: true,
+        purpose: "progress",
+        useModel: false,
+      },
+    );
     const output = String(executedCalls.at(-1)?.input.text);
     const zh = uiLocale === "zh-CN";
     assert.ok(report.title.includes(zh ? "周报" : "Weekly report"));
@@ -419,18 +550,29 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
     assert.doesNotMatch(current, /One task finished|Old help request/);
     assert.match(history, /2026.*One task finished.*Old help request/);
     assert.doesNotMatch(output, /Outside the window|Work 0/);
-    assert.deepEqual(report.evidenceRefs.map(ref => ref.resource.id), ["1", "2"]);
+    assert.deepEqual(
+      report.evidenceRefs.map((ref) => ref.resource.id),
+      ["1", "2"],
+    );
   }
 
   const largeProject = createGoalReportService({
-    goalsRepository, advisorService, watchService, capabilities: () => registry, events,
+    goalsRepository,
+    advisorService,
+    watchService,
+    capabilities: () => registry,
+    events,
     goalsService: {
       ...goalsService,
       async getGoal() {
         return {
-          ...launch, title: "📊".repeat(120),
+          ...launch,
+          title: "📊".repeat(120),
           bindings: Array.from({ length: 500 }, (_, i) => ({
-            ...launch.bindings[0], id: String(i), title: `Task ${i}`, bindingRole: "supporting" as const,
+            ...launch.bindings[0],
+            id: String(i),
+            title: `Task ${i}`,
+            bindingRole: "supporting" as const,
             resource: { workspace: ada.workspace, type: "todos.item", id: String(i) },
             taskSchedule: { state: "open" as const, overdue: false },
           })),
@@ -439,9 +581,14 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
     },
   });
   for (const format of ["doc", "site", "slide"] as const) {
-    const report = await largeProject.generateReport({ ...ada, localization: { ...productLocalization, uiLocale: "en-US" } }, {
-      projectId: launch.id, format, purpose: format === "doc" ? "retrospective" : "progress",
-    });
+    const report = await largeProject.generateReport(
+      { ...ada, localization: { ...productLocalization, uiLocale: "en-US" } },
+      {
+        projectId: launch.id,
+        format,
+        purpose: format === "doc" ? "retrospective" : "progress",
+      },
+    );
     const artifact = executedCalls.at(-1)!.input;
     assert.equal(report.title, artifact.name);
     assert.ok(report.title.length <= 200);

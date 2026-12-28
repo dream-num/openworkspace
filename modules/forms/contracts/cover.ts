@@ -4,18 +4,24 @@ import type { FormDefinition, FormSection } from "./types.ts";
 /** Keep quiz keys, responses, formatting, attachments and remote addresses out of the cover service. */
 export function coverOf(form: Pick<FormDefinition, "title" | "theme" | "sections" | "questions">): FormCoverContent {
   const { theme } = form;
-  const first = form.sections.reduce<FormSection | undefined>((current, section) =>
-    !current || section.order < current.order ? section : current, undefined);
-  const questions = form.questions.filter(q => q.sectionId === first?.id).sort((a, b) => a.order - b.order);
+  const first = form.sections.reduce<FormSection | undefined>(
+    (current, section) => (!current || section.order < current.order ? section : current),
+    undefined,
+  );
+  const questions = form.questions.filter((q) => q.sectionId === first?.id).sort((a, b) => a.order - b.order);
   const content: FormCoverContent = {
     title: form.title.slice(0, 1024),
     accentColor: theme.accentColor,
     backgroundColor: theme.backgroundColor,
-    questions: questions.slice(0, 2).map(q => {
+    questions: questions.slice(0, 2).map((q) => {
       const question = { title: q.title.slice(0, 1024), type: q.type, required: Boolean(q.required) };
       if (q.type === "rating") return { ...question, scale: q.ratingMax ?? 5 };
       if (q.type === "linear_scale") return { ...question, scale: (q.scaleMax ?? 5) - (q.scaleMin ?? 1) + 1 };
-      if (q.options?.length) return { ...question, options: q.options.slice(0, q.type === "dropdown" ? 1 : 2).map(o => o.label.slice(0, 128)) };
+      if (q.options?.length)
+        return {
+          ...question,
+          options: q.options.slice(0, q.type === "dropdown" ? 1 : 2).map((o) => o.label.slice(0, 128)),
+        };
       return question;
     }),
   };
@@ -52,7 +58,9 @@ interface CoverContext {
   fillText(text: string, x: number, y: number): void;
 }
 
-export const coverWidth = 320, coverHeight = 240, headerHeight = 82;
+export const coverWidth = 320,
+  coverHeight = 240,
+  headerHeight = 82;
 
 /** The gallery places a lazy image over the header area. The service composites it into the WebP. */
 export function paintCover(ctx: CoverContext, form: FormCoverContent, width: number, header: boolean) {
@@ -77,7 +85,8 @@ export function paintCover(ctx: CoverContext, form: FormCoverContent, width: num
     let text = value.slice(0, 512).replace(/\s+/g, " ");
     if (value.length > 512 || ctx.measureText(text).width > limit) {
       const chars = Array.from(text);
-      let start = 0, end = chars.length;
+      let start = 0,
+        end = chars.length;
       while (start < end) {
         const middle = Math.ceil((start + end) / 2);
         if (ctx.measureText(chars.slice(0, middle).join("") + "…").width <= limit) start = middle;

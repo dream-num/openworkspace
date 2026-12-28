@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
 import { call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 /*
  * BP26 Pooled storage & quotas E2E (STG-001 to STG-005, STG-AT-03):
@@ -13,7 +13,9 @@ import { call, closeAccounts, prepareAccounts, visit, workIn } from "./support/a
  *   - Verifies zero horizontal overflow at both 1440×900 and 390×844 on Admin › Storage and Drive.
  */
 
-test("STG-AT-03: an administrator manages pooled 5 TB storage, expands the pool, sets per-user and shared-drive limits, and sees Drive quota meter and alerts", async ({ browser }) => {
+test("STG-AT-03: an administrator manages pooled 5 TB storage, expands the pool, sets per-user and shared-drive limits, and sees Drive quota meter and alerts", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;
@@ -31,7 +33,13 @@ test("STG-AT-03: an administrator manages pooled 5 TB storage, expands the pool,
       const created = await fetch("/workspace-api/files", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "upload", name: "sample-archive.bin", parentId: null, mediaType: "application/octet-stream", size: payload.byteLength }),
+        body: JSON.stringify({
+          kind: "upload",
+          name: "sample-archive.bin",
+          parentId: null,
+          mediaType: "application/octet-stream",
+          size: payload.byteLength,
+        }),
       }).then((r) => r.json() as Promise<{ id: string }>);
       await fetch(`/workspace-api/files/${created.id}/bytes`, {
         method: "PUT",
@@ -61,7 +69,9 @@ test("STG-AT-03: an administrator manages pooled 5 TB storage, expands the pool,
     await expect(largestTable).toContainText("sample-archive.bin");
 
     // Verify zero horizontal overflow on Admin › Storage at 1440×900.
-    const desktopAdminOverflow = await hedy.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    const desktopAdminOverflow = await hedy.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
     expect(desktopAdminOverflow).toBe(false);
 
     // 2. Expand the storage pool by +2 TB -> pool updates from 5 TB to 7 TB.
@@ -116,9 +126,15 @@ test("STG-AT-03: an administrator manages pooled 5 TB storage, expands the pool,
       const response = await fetch("/workspace-api/files", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "upload", name: "over-quota.bin", parentId: null, mediaType: "application/octet-stream", size: 1024 }),
+        body: JSON.stringify({
+          kind: "upload",
+          name: "over-quota.bin",
+          parentId: null,
+          mediaType: "application/octet-stream",
+          size: 1024,
+        }),
       });
-      return { status: response.status, body: await response.json() as { detail?: { reason?: string } } };
+      return { status: response.status, body: (await response.json()) as { detail?: { reason?: string } } };
     });
     expect(blockedStatus.status).toBe(403);
     expect(blockedStatus.body.detail?.reason).toBe("STORAGE_QUOTA_EXCEEDED");
@@ -129,14 +145,20 @@ test("STG-AT-03: an administrator manages pooled 5 TB storage, expands the pool,
     await expect(hedy.locator(".dr-storage-apps")).toContainText("Drive:");
     await expect(hedy.locator(".dr-storage-apps")).toContainText("Mail:");
 
-    const desktopDriveOverflow = await hedy.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    const desktopDriveOverflow = await hedy.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
     expect(desktopDriveOverflow).toBe(false);
 
     await hedy.setViewportSize({ width: 390, height: 844 });
     const mobileDriveOverflow = await hedy.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     expect(mobileDriveOverflow).toBe(false);
 
-    const prefs = await call<{ preferences: { formatLocale: { version: number } } }>(hedy, "localization.preferences.get", {});
+    const prefs = await call<{ preferences: { formatLocale: { version: number } } }>(
+      hedy,
+      "localization.preferences.get",
+      {},
+    );
     await call(hedy, "localization.preferences.update", {
       changes: { formatLocale: { value: "en-US-u-nu-arab", expectedVersion: prefs.preferences.formatLocale.version } },
     });

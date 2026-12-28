@@ -29,10 +29,16 @@ function parsePolicy(raw: unknown): ChatExternalPolicyLevel {
 /** Reads the caller's effective BP33 external messaging and external spaces policies from user-scope settings. */
 export function chatExternalPolicy(): Promise<ChatExternalPolicies> {
   if (!cachedPolicies) {
-    const pending = callCapability<{ key: string; effective: { value?: unknown } }[]>("admin.setting.list", { scope: "user" })
+    const pending = callCapability<{ key: string; effective: { value?: unknown } }[]>("admin.setting.list", {
+      scope: "user",
+    })
       .then((rows) => {
-        const messaging = parsePolicy(rows.find((row) => row.key === chatPolicySettingKeys.externalMessaging)?.effective.value);
-        const spaces = parsePolicy(rows.find((row) => row.key === chatPolicySettingKeys.externalSpaces)?.effective.value);
+        const messaging = parsePolicy(
+          rows.find((row) => row.key === chatPolicySettingKeys.externalMessaging)?.effective.value,
+        );
+        const spaces = parsePolicy(
+          rows.find((row) => row.key === chatPolicySettingKeys.externalSpaces)?.effective.value,
+        );
         return { messaging, spaces };
       })
       .catch(() => {
@@ -44,8 +50,12 @@ export function chatExternalPolicy(): Promise<ChatExternalPolicies> {
   return cachedPolicies;
 }
 
-export function chatSuggestions(results: PickerEntry[], allowExternal: boolean, chosenEmails: string[]): ChatPickerEntry[] {
-  const dirByEmail = new Set(chosenEmails.map(email => email.toLowerCase()));
+export function chatSuggestions(
+  results: PickerEntry[],
+  allowExternal: boolean,
+  chosenEmails: string[],
+): ChatPickerEntry[] {
+  const dirByEmail = new Set(chosenEmails.map((email) => email.toLowerCase()));
   const out: ChatPickerEntry[] = [];
   const seenIds = new Set<string>();
 
@@ -69,7 +79,9 @@ export function chatSuggestions(results: PickerEntry[], allowExternal: boolean, 
   if (allowExternal) {
     for (const entry of results) {
       if (entry.kind !== "person" || entry.source === "directory") continue;
-      const emails = [entry.email, ...(entry.emails ?? [])].filter((e): e is string => Boolean(e)).map((e) => e.toLowerCase());
+      const emails = [entry.email, ...(entry.emails ?? [])]
+        .filter((e): e is string => Boolean(e))
+        .map((e) => e.toLowerCase());
       if (emails.some((email) => dirByEmail.has(email))) continue;
       if (seenIds.has(entry.id)) continue;
       seenIds.add(entry.id);
@@ -84,4 +96,6 @@ export function chatSuggestions(results: PickerEntry[], allowExternal: boolean, 
 }
 
 /** Forgets cached external Chat policy after the organization changes. */
-export const forgetPeople = () => { cachedPolicies = undefined; };
+export const forgetPeople = () => {
+  cachedPolicies = undefined;
+};

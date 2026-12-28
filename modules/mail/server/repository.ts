@@ -4,7 +4,27 @@ import { promisify } from "node:util";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ImportSourceServer, MailImportView } from "@open-workspace/core/mail-import";
 import type {
-  DeliveryStatus, MailBlockedAction, MailConnectKind, MailExternalSyncStatus, MailImportFolderProgress, MailImportItemError, MailImportItemState, MailImportJobState, MailImportProviderPreset, MailImportScope, MailImportSourceKind, MailOrgRuleAction, MailOrgRuleConditions, MailProviderKind, MailRuleDirection, MailSecurity, MailServerAddress, RetainedMailAccess, SendOutcome,
+  DeliveryStatus,
+  MailBlockedAction,
+  MailConnectKind,
+  MailExternalSyncStatus,
+  MailImportFolderProgress,
+  MailImportItemError,
+  MailImportItemState,
+  MailImportJobState,
+  MailImportProviderPreset,
+  MailImportScope,
+  MailImportSourceKind,
+  MailOrgRuleAction,
+  MailOrgRuleConditions,
+  MailProviderKind,
+  MailRuleDirection,
+  MailSecurity,
+  MailServerAddress,
+  RetainedMailAccess,
+  SendOutcome,
+  MailPolicyValues,
+  GroupMailOptions,
 } from "@open-workspace/mail-contracts";
 import { token } from "@open-workspace/server-core/module";
 
@@ -16,7 +36,11 @@ import { token } from "@open-workspace/server-core/module";
 
 export type ImapFeatures = Record<"drafts" | "push" | "archive" | "trash", boolean>;
 
-export interface MailSyncTarget { workspace: string; user: string; address: string }
+export interface MailSyncTarget {
+  workspace: string;
+  user: string;
+  address: string;
+}
 
 /** A person's own mailbox at a provider, as an administrator gave it to them (MAIL-007, MAIL-010). */
 export interface MailBindingRecord {
@@ -41,7 +65,13 @@ export interface MailBindingRecord {
   retained?: RetainedMailAccess & { former: string };
   name?: string;
   /** `auth` is `oauth` for servers signed in to with a token (E3's second part); a password for applications otherwise. */
-  server?: { imap: MailServerAddress; smtp: MailServerAddress; user: string; auth?: "password" | "oauth"; features?: ImapFeatures };
+  server?: {
+    imap: MailServerAddress;
+    smtp: MailServerAddress;
+    user: string;
+    auth?: "password" | "oauth";
+    features?: ImapFeatures;
+  };
   reason?: string;
 }
 
@@ -301,8 +331,15 @@ export interface MailAppPasswordRow {
 }
 
 export const appPasswordValues = (record: MailAppPasswordRecord) => [
-  record.id, record.workspace, record.user, record.name, record.prefix, record.secretHash,
-  record.createdAt, record.lastUsedAt ?? null, record.revokedAt ?? null,
+  record.id,
+  record.workspace,
+  record.user,
+  record.name,
+  record.prefix,
+  record.secretHash,
+  record.createdAt,
+  record.lastUsedAt ?? null,
+  record.revokedAt ?? null,
 ];
 
 export const appPasswordRow = (row: MailAppPasswordRow): MailAppPasswordRecord => ({
@@ -386,9 +423,13 @@ export async function verifyAppPasswordHash(secret: string, phc: string): Promis
   return timingSafeEqual(Buffer.from(actual), expected);
 }
 
-export type MailGroupRoute = import("@open-workspace/mail-contracts").MailPolicyValues & import("@open-workspace/mail-contracts").GroupMailOptions & {
-  workspace: string; groupId: string; address: string; version: number;
-};
+export type MailGroupRoute = MailPolicyValues &
+  GroupMailOptions & {
+    workspace: string;
+    groupId: string;
+    address: string;
+    version: number;
+  };
 export interface MailReplyRoute {
   workspace: string;
   address: string;
@@ -503,4 +544,7 @@ export interface MailRepository {
   atomically<T>(change: (store: MailRepository) => Promise<T>): Promise<T>;
 }
 
-export const MAIL_REPOSITORY = token<MailRepository>("mail.repository", "where Mail keeps people's mailboxes, shared mailboxes and sends");
+export const MAIL_REPOSITORY = token<MailRepository>(
+  "mail.repository",
+  "where Mail keeps people's mailboxes, shared mailboxes and sends",
+);

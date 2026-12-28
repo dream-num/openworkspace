@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { chooseAdminMember, filterUsers, openAdminPage } from "./support/admin";
 import { api as accountsApi, call, closeAccounts, prepareAccounts, remove, visit } from "./support/accounts";
+import { chooseAdminMember, filterUsers, openAdminPage } from "./support/admin";
 import { SERVER, startEmpty } from "./support/workspace";
 
 /*
@@ -11,18 +11,32 @@ import { SERVER, startEmpty } from "./support/workspace";
  * to a successor first (ENT-014, EAT-11).
  */
 
-test("the audit shows who downloaded a file, filtered by kind and file, and exports it as CSV", async ({ page, request }) => {
+test("the audit shows who downloaded a file, filtered by kind and file, and exports it as CSV", async ({
+  page,
+  request,
+}) => {
   await startEmpty({ request });
-  const made = await request.post(`${SERVER}/workspace-api/files`, { data: { kind: "upload", name: "Payroll.txt", parentId: null, mediaType: "text/plain", size: 6 } });
+  const made = await request.post(`${SERVER}/workspace-api/files`, {
+    data: { kind: "upload", name: "Payroll.txt", parentId: null, mediaType: "text/plain", size: 6 },
+  });
   expect(made.status()).toBe(201);
   const file = (await made.json()) as { id: string };
-  expect((await request.put(`${SERVER}/workspace-api/files/${file.id}/bytes`, { data: Buffer.from("Salary"), headers: { "content-type": "application/octet-stream" } })).ok()).toBe(true);
+  expect(
+    (
+      await request.put(`${SERVER}/workspace-api/files/${file.id}/bytes`, {
+        data: Buffer.from("Salary"),
+        headers: { "content-type": "application/octet-stream" },
+      })
+    ).ok(),
+  ).toBe(true);
   const downloaded = await request.get(`${SERVER}/workspace-api/files/${file.id}/content`);
   expect(downloaded.headers()["cache-control"]).toBe("private, no-store");
 
   await page.goto("/#/admin");
   await openAdminPage(page, "Reporting", "Audit and investigation");
-  await expect(page.getByText("A copy someone downloaded or printed cannot be taken back.", { exact: false })).toBeVisible();
+  await expect(
+    page.getByText("A copy someone downloaded or printed cannot be taken back.", { exact: false }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "More filters", exact: true }).click();
   await page.getByLabel("Kind", { exact: true }).selectOption({ label: "Downloads" });
   const log = page.getByRole("table", { name: "Audit and investigation" });
@@ -42,12 +56,20 @@ test("the audit shows who downloaded a file, filtered by kind and file, and expo
   await expect(page.getByText("Nothing is recorded yet.")).toBeVisible();
   await page.getByLabel("To", { exact: true }).fill("");
 
-  const [csv] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export CSV", exact: true }).click()]);
+  const [csv] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export CSV", exact: true }).click(),
+  ]);
   expect(csv.suggestedFilename()).toMatch(/^audit-\d{4}-\d{2}-\d{2}-\d{4}-\d{2}-\d{2}\.csv$/);
   const content = await readFile(await csv.path(), "utf8");
-  expect(content.split("\r\n")[0]).toBe("time,actor_id,actor_name,actor_kind,app,channel,capability,outcome,resource_type,resource_id,request_id,correlation_id,task_id,task,operation_id,grant_id,details");
+  expect(content.split("\r\n")[0]).toBe(
+    "time,actor_id,actor_name,actor_kind,app,channel,capability,outcome,resource_type,resource_id,request_id,correlation_id,task_id,task,operation_id,grant_id,details",
+  );
   expect(content).toContain(`,drive.file.download,done,drive.file,${file.id},`);
-  const [json] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export JSON", exact: true }).click()]);
+  const [json] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export JSON", exact: true }).click(),
+  ]);
   expect(json.suggestedFilename()).toMatch(/\.json$/);
   await record.first().getByRole("button", { name: "Inspect" }).click();
   const details = page.getByRole("dialog");
@@ -62,14 +84,18 @@ test("the audit shows who downloaded a file, filtered by kind and file, and expo
   await expect(page.getByLabel("Kind", { exact: true })).toHaveValue("");
 });
 
-test("removing a member transfers their files to a successor first, with links kept and each file audited", async ({ browser }) => {
+test("removing a member transfers their files to a successor first, with links kept and each file audited", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Katherine Johnson");
   const [hedy, ada, katherine] = pages;
   let folder: string | undefined;
   try {
     // Katherine keeps a folder of her own, shared with nobody.
-    const made = await katherine.request.post(accountsApi("files"), { data: { kind: "folder", name: `Orbits ${Date.now()}`, parentId: null } });
+    const made = await katherine.request.post(accountsApi("files"), {
+      data: { kind: "folder", name: `Orbits ${Date.now()}`, parentId: null },
+    });
     expect(made.status()).toBe(201);
     folder = ((await made.json()) as { id: string }).id;
     const members = await call<{ userId: string; name: string }[]>(hedy, "organization.member.list");
@@ -95,7 +121,10 @@ test("removing a member transfers their files to a successor first, with links k
     const opened = await ada.request.get(accountsApi(`files/${folder}`));
     expect(opened.status()).toBe(200);
     expect(((await opened.json()) as { owner: { id: string } }).owner.id).toBe(adaId);
-    const records = await call<{ operation: { handover: { to: string } } }[]>(hedy, "admin.audit.list", { resource: folder, kind: "drive.admin." });
+    const records = await call<{ operation: { handover: { to: string } } }[]>(hedy, "admin.audit.list", {
+      resource: folder,
+      kind: "drive.admin.",
+    });
     expect(records.map((record) => record.operation.handover.to)).toEqual([adaId]);
   } finally {
     if (folder) await remove(ada, folder).catch(() => undefined);

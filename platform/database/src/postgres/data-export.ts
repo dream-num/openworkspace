@@ -1,11 +1,18 @@
 import type { DataExportRepository } from "@open-workspace/server-core/data-export";
 import {
-  buildDataExportPatch, dataExportOf, expectedStatusesOf, insertDataExport, insertDataExportValues,
-  type DataExportRow,
+  buildDataExportPatch,
+  dataExportOf,
+  expectedStatusesOf,
+  insertDataExport,
+  insertDataExportValues,
 } from "../schema/data-export.ts";
+import type { DataExportRow } from "../schema/data-export.ts";
 import type { PostgresDatabase } from "./database.ts";
 
-const numbered = (text: string) => { let index = 0; return text.replace(/\?/g, () => `$${++index}`); };
+const numbered = (text: string) => {
+  let index = 0;
+  return text.replace(/\?/g, () => `$${++index}`);
+};
 const insertSql = numbered(insertDataExport);
 
 export function postgresDataExports(database: PostgresDatabase): DataExportRepository {
@@ -15,7 +22,8 @@ export function postgresDataExports(database: PostgresDatabase): DataExportRepos
     },
     async get(workspace, id) {
       const { rows } = await database.pool.query<DataExportRow>(
-        "SELECT * FROM data_exports WHERE workspace_id = $1 AND id = $2", [workspace, id],
+        "SELECT * FROM data_exports WHERE workspace_id = $1 AND id = $2",
+        [workspace, id],
       );
       return rows[0] ? dataExportOf(rows[0]) : undefined;
     },
@@ -23,9 +31,18 @@ export function postgresDataExports(database: PostgresDatabase): DataExportRepos
       const limit = options.limit ?? 50;
       const where = ["workspace_id = $1"];
       const values: unknown[] = [workspace];
-      if (options.status) { values.push(options.status); where.push(`status = $${values.length}`); }
-      if (options.scope) { values.push(options.scope); where.push(`scope = $${values.length}`); }
-      if (options.requestedBy) { values.push(options.requestedBy); where.push(`(requested_by::jsonb ->> 'id') = $${values.length}`); }
+      if (options.status) {
+        values.push(options.status);
+        where.push(`status = $${values.length}`);
+      }
+      if (options.scope) {
+        values.push(options.scope);
+        where.push(`scope = $${values.length}`);
+      }
+      if (options.requestedBy) {
+        values.push(options.requestedBy);
+        where.push(`(requested_by::jsonb ->> 'id') = $${values.length}`);
+      }
       values.push(limit);
       const { rows } = await database.pool.query<DataExportRow>(
         `SELECT * FROM data_exports WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT $${values.length}`,
@@ -57,9 +74,10 @@ export function postgresDataExports(database: PostgresDatabase): DataExportRepos
       return rows[0] ? dataExportOf(rows[0]) : undefined;
     },
     async remove(workspace, id) {
-      const result = await database.pool.query(
-        "DELETE FROM data_exports WHERE workspace_id = $1 AND id = $2", [workspace, id],
-      );
+      const result = await database.pool.query("DELETE FROM data_exports WHERE workspace_id = $1 AND id = $2", [
+        workspace,
+        id,
+      ]);
       return (result.rowCount ?? 0) > 0;
     },
     async expired(now, limit) {

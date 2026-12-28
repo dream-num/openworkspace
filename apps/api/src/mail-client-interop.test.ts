@@ -11,7 +11,9 @@ type AppPassword = { appPassword: { id: string }; secret: string };
 const uid = { uid: true };
 
 async function append(client: ImapFlow, path: string, subject: string, body = "Hello", from = ALICE) {
-  const source = Buffer.from(`From: ${from}\r\nTo: ${BOB}\r\nSubject: ${subject}\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n${body}\r\n`);
+  const source = Buffer.from(
+    `From: ${from}\r\nTo: ${BOB}\r\nSubject: ${subject}\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n${body}\r\n`,
+  );
   const result = await client.append(path, source);
   assert.ok(result && result.uid && result.uidValidity);
   return result.uid;
@@ -41,7 +43,10 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
       assert.deepEqual(client.namespaces?.shared, [{ prefix: "Shared/", delimiter: "/" }]);
       const folders = await client.list();
       for (const folder of ["Sent", "Drafts", "Trash", "Junk", "Archive"]) {
-        assert.equal(folders.find((item) => item.path === (folder === "Junk" ? "Spam" : folder))?.specialUse, `\\${folder}`);
+        assert.equal(
+          folders.find((item) => item.path === (folder === "Junk" ? "Spam" : folder))?.specialUse,
+          `\\${folder}`,
+        );
       }
       assert.equal(await smtp(t, mode).verify(), true);
     }
@@ -52,18 +57,31 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
     await assert.rejects(client.connect(), /Login is disabled/);
     assert.ok(client.capabilities.has("LOGINDISABLED"));
     await assert.rejects(smtp(t, "plain").verify(), { responseCode: 530, command: "AUTH PLAIN" });
-    await assert.rejects(smtp(t, "plain", null).sendMail({ from: ALICE, to: BOB, text: "Reject" }),
-      { responseCode: 530, command: "MAIL FROM" });
+    await assert.rejects(smtp(t, "plain", null).sendMail({ from: ALICE, to: BOB, text: "Reject" }), {
+      responseCode: 530,
+      command: "MAIL FROM",
+    });
   });
 
   await t.test("NC-03: deliver multipart mail, inline image, UTF-8 attachment and a blind copy", async (t) => {
     const subject = "季度报表 2026";
     const filename = "季度报表-2026.pdf";
     const pdf = Buffer.from("%PDF-1.4\n%\x80\x81\xfe\xff\n%%EOF", "latin1");
-    const logo = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64");
+    const logo = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+      "base64",
+    );
     const sent = await smtp(t).sendMail({
-      from: ALICE, to: BOB, bcc: SUPPORT, subject, text: "Report", html: '<p>Report</p><img src="cid:logo">',
-      attachments: [{ filename: "logo.png", cid: "logo", content: logo }, { filename, content: pdf }],
+      from: ALICE,
+      to: BOB,
+      bcc: SUPPORT,
+      subject,
+      text: "Report",
+      html: '<p>Report</p><img src="cid:logo">',
+      attachments: [
+        { filename: "logo.png", cid: "logo", content: logo },
+        { filename, content: pdf },
+      ],
     });
     assert.deepEqual(sent.accepted.sort(), [BOB, SUPPORT]);
     const client = imap(t, bob);
@@ -84,7 +102,10 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
     assert.equal(html.type, "text/html");
     assert.equal(inline.id, "logo");
     assert.equal(attachment.dispositionParameters?.filename, filename);
-    for (const [part, bytes] of [[inline, logo], [attachment, pdf]] as const) {
+    for (const [part, bytes] of [
+      [inline, logo],
+      [attachment, pdf],
+    ] as const) {
       assert.ok(part.part);
       const download = await client.download(message.uid, part.part, uid);
       assert.ok(download.content);
@@ -103,13 +124,24 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
   await t.test("NC-04: reuse a two-connection SMTPS pool and preserve signed outbound mail", async (t) => {
     const transport = smtp(t, "pool");
     const to = "peer@remote-peer.test";
-    const messages = await Promise.all([1, 2, 3].map(async (n) => {
-      const subject = "NC-04 pooled " + n;
-      const text = ".line\r\n..second\r\n" + String(n).repeat(900);
-      const { messageId } = await transport.sendMail({ from: ALICE, to, subject, text, textEncoding: "quoted-printable" });
-      return { messageId, subject, text };
-    }));
-    const delivered = await until(async () => peer.received.filter((m) => m.rcptTo.includes(to)), (list) => list.length >= 3);
+    const messages = await Promise.all(
+      [1, 2, 3].map(async (n) => {
+        const subject = "NC-04 pooled " + n;
+        const text = ".line\r\n..second\r\n" + String(n).repeat(900);
+        const { messageId } = await transport.sendMail({
+          from: ALICE,
+          to,
+          subject,
+          text,
+          textEncoding: "quoted-printable",
+        });
+        return { messageId, subject, text };
+      }),
+    );
+    const delivered = await until(
+      async () => peer.received.filter((m) => m.rcptTo.includes(to)),
+      (list) => list.length >= 3,
+    );
     assert.equal(delivered.length, 3);
     const client = imap(t);
     await client.connect();
@@ -126,7 +158,9 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
       assert.match(body, /^\.\.line\r\n\.\.\.second\r\n/);
       // DKIM covers the encoded MIME body after SMTP dot unstuffing, before decoding soft breaks.
       const encoded = body.replace(/^\.\./gm, ".").replace(/\r\n$/, "");
-      const digest = createHash("sha256").update(encoded + "\r\n").digest("base64");
+      const digest = createHash("sha256")
+        .update(encoded + "\r\n")
+        .digest("base64");
       assert.equal(/\bbh=([^;]+)/.exec(header)?.[1].replace(/\s/g, ""), digest);
       assert.equal(encoded.replace(/=\r\n/g, ""), text);
       assert.equal(copies.filter((m) => m.envelope?.messageId === messageId).length, 1);
@@ -134,8 +168,10 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
   });
 
   await t.test("NC-05: deny a forged sender and invalid application passwords", async (t) => {
-    await assert.rejects(smtp(t).sendMail({ from: BOB, to: ALICE, subject: "Unauthorized", text: "Reject" }),
-      { responseCode: 553, command: "MAIL FROM" });
+    await assert.rejects(smtp(t).sendMail({ from: BOB, to: ALICE, subject: "Unauthorized", text: "Reject" }), {
+      responseCode: 553,
+      command: "MAIL FROM",
+    });
     const invalid = { user: ALICE, pass: "invalid-app-password" };
     await assert.rejects(imap(t, invalid).connect(), { authenticationFailed: true });
     await assert.rejects(smtp(t, "starttls", invalid).verify(), { responseCode: 535 });
@@ -148,7 +184,10 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
     const changed = once(client, "exists", { signal: AbortSignal.timeout(5_000) });
     const idle = client.idle();
     const subject = "NC-06 live notification";
-    const [[event]] = await Promise.all([changed, smtp(t).sendMail({ from: ALICE, to: BOB, subject, text: "Wake up" })]);
+    const [[event]] = await Promise.all([
+      changed,
+      smtp(t).sendMail({ from: ALICE, to: BOB, subject, text: "Wake up" }),
+    ]);
     assert.equal(event.count, exists + 1);
     assert.ok(client.idling);
     const message = await client.fetchOne(event.count, { envelope: true });
@@ -169,7 +208,10 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
     const move = await client.messageMove(original, folder, uid);
     assert.ok(move && move.uidMap?.get(original));
     assert.deepEqual(await client.search({ uid: String(original) }, uid), []);
-    for (const [path, result] of [["Archive", copy], [folder, move]] as const) {
+    for (const [path, result] of [
+      ["Archive", copy],
+      [folder, move],
+    ] as const) {
       await client.mailboxOpen(path);
       const saved = await client.fetchOne(result.uidMap!.get(original)!, { source: true }, uid);
       assert.ok(saved && saved.source?.includes(body));
@@ -192,8 +234,15 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
     const { highestModseq } = await client.mailboxOpen(path);
     assert.ok(highestModseq && client.enabled.has("CONDSTORE"));
     assert.ok(await client.messageFlagsAdd(second, ["\\Seen", "\\Flagged"], uid));
-    const changed = await client.fetchAll("1:*", { flags: true, uid: true }, { uid: true, changedSince: highestModseq });
-    assert.deepEqual(changed.map((m) => m.uid), [second]);
+    const changed = await client.fetchAll(
+      "1:*",
+      { flags: true, uid: true },
+      { uid: true, changedSince: highestModseq },
+    );
+    assert.deepEqual(
+      changed.map((m) => m.uid),
+      [second],
+    );
     assert.ok(changed[0].modseq && changed[0].modseq > highestModseq);
     assert.ok(changed[0].flags?.has("\\Seen") && changed[0].flags.has("\\Flagged"));
     assert.ok(await client.messageFlagsRemove(second, ["\\Seen"], uid));
@@ -268,8 +317,14 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
     const binary = Buffer.from(Array.from({ length: 8197 }, (_, i) => i % 256));
     const note = Buffer.from("附件二");
     const { messageId } = await smtp(t).sendMail({
-      from: ALICE, to: ALICE, subject: "NC-12 files", text: "Attachments",
-      attachments: [{ filename: "bytes.bin", content: binary }, { filename: "附件.txt", content: note }],
+      from: ALICE,
+      to: ALICE,
+      subject: "NC-12 files",
+      text: "Attachments",
+      attachments: [
+        { filename: "bytes.bin", content: binary },
+        { filename: "附件.txt", content: note },
+      ],
     });
     const client = imap(t);
     await client.connect();
@@ -311,8 +366,14 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
     assert.deepEqual([...copy.uidMap.keys()], selected);
     await client.mailboxOpen(target);
     const copies = await client.fetchAll("1:*", { uid: true, envelope: true });
-    assert.deepEqual(copies.map((m) => m.uid), [...copy.uidMap.values()]);
-    assert.deepEqual(copies.map((m) => m.envelope?.subject), ["One", "Four"]);
+    assert.deepEqual(
+      copies.map((m) => m.uid),
+      [...copy.uidMap.values()],
+    );
+    assert.deepEqual(
+      copies.map((m) => m.envelope?.subject),
+      ["One", "Four"],
+    );
   });
 
   await t.test("NC-14: preserve Unicode and literal ampersands across IMAP and Web Mail", async (t) => {
@@ -321,8 +382,10 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
     const path = "研发 & QA/📦";
     const renamed = "完了/東京";
     const web = "台北 &- Zürich";
-    const labels = async () => (await ok<{ labels: { name: string }[] }>("mail.folder.list", { mailbox: ALICE }, ada))
-      .labels.map((label) => label.name);
+    const labels = async () =>
+      (await ok<{ labels: { name: string }[] }>("mail.folder.list", { mailbox: ALICE }, ada)).labels.map(
+        (label) => label.name,
+      );
     await client.mailboxCreate(path);
     assert.ok((await labels()).includes(path));
     await append(client, path, "Preserved");
@@ -384,7 +447,11 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
     assert.ok(await client.messageDelete(id, uid));
     await client.mailboxClose();
     const status = await client.status(path, {
-      messages: true, unseen: true, uidNext: true, uidValidity: true, highestModseq: true,
+      messages: true,
+      unseen: true,
+      uidNext: true,
+      uidValidity: true,
+      highestModseq: true,
     });
     assert.ok(status);
     assert.equal(status.messages, 0);
@@ -421,11 +488,24 @@ test("Node clients against open-workspace-mail", { timeout: 120_000 }, async (t)
 
   await t.test("NC-19: deliver a calendar request with both an alternative and a downloadable invite", async (t) => {
     const content = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "METHOD:REQUEST", "BEGIN:VEVENT", "UID:meeting@openworkspace.test",
-      "DTSTAMP:20261212T080000Z", "DTSTART:20261218T090000Z", "SUMMARY:定例会", "END:VEVENT", "END:VCALENDAR", "",
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "METHOD:REQUEST",
+      "BEGIN:VEVENT",
+      "UID:meeting@openworkspace.test",
+      "DTSTAMP:20261212T080000Z",
+      "DTSTART:20261218T090000Z",
+      "SUMMARY:定例会",
+      "END:VEVENT",
+      "END:VCALENDAR",
+      "",
     ].join("\r\n");
     const { messageId } = await smtp(t).sendMail({
-      from: ALICE, to: ALICE, subject: "NC-19 invite", text: "Join", html: "<p>Join</p>",
+      from: ALICE,
+      to: ALICE,
+      subject: "NC-19 invite",
+      text: "Join",
+      html: "<p>Join</p>",
       icalEvent: { filename: "invite.ics", method: "REQUEST", content },
     });
     const client = imap(t);

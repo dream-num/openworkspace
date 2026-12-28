@@ -1,448 +1,445 @@
 {
- "title": "Autumn meeting",
- "description": "Tell us how you take part. It takes about two minutes.\nWe write to you once the programme stands.",
- "theme": {
-  "accentColor": "#7b1fa2",
-  "backgroundColor": "#f3e5f5",
-  "fontStyle": "default",
-  "headerArtwork": "event-registration",
-  "header": {
-   "descriptionFormat": [
+  "title": "Autumn meeting",
+  "description": "Tell us how you take part. It takes about two minutes.\nWe write to you once the programme stands.",
+  "theme": {
+    "accentColor": "#7b1fa2",
+    "backgroundColor": "#f3e5f5",
+    "fontStyle": "default",
+    "headerArtwork": "event-registration",
+    "header": {
+      "descriptionFormat": [
+        {
+          "runs": [
+            {
+              "end": 26,
+              "bold": true
+            },
+            {
+              "end": 54
+            }
+          ]
+        },
+        {
+          "runs": [
+            {
+              "end": 25
+            },
+            {
+              "end": 34,
+              "link": "https://example.com/programme"
+            },
+            {
+              "end": 42
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "sections": [
     {
-     "runs": [
-      {
-       "end": 26,
-       "bold": true
-      },
-      {
-       "end": 54
+      "id": "about",
+      "title": "About you",
+      "description": "Who you are and when you come",
+      "order": 0,
+      "nextAction": {
+        "kind": "continue"
       }
-     ]
     },
     {
-     "runs": [
-      {
-       "end": 25
+      "id": "talk",
+      "title": "Your talk",
+      "order": 1,
+      "nextAction": {
+        "kind": "continue"
       },
-      {
-       "end": 34,
-       "link": "https://example.com/programme"
+      "layoutBlocks": [
+        {
+          "id": "hint",
+          "kind": "description",
+          "order": 0,
+          "title": "Before you write",
+          "description": "A talk has at least five minutes for questions."
+        }
+      ]
+    },
+    {
+      "id": "wishes",
+      "title": "Your wishes",
+      "order": 2,
+      "nextAction": {
+        "kind": "submit"
       },
-      {
-       "end": 42
+      "layoutBlocks": [
+        {
+          "id": "film",
+          "kind": "video",
+          "order": 0,
+          "title": "Last year",
+          "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "name",
+      "sectionId": "about",
+      "order": 0,
+      "type": "short_answer",
+      "title": "What is your name?",
+      "required": true,
+      "validation": {
+        "minLength": 2,
+        "maxLength": 40
+      },
+      "description": "As it is to stand on your badge"
+    },
+    {
+      "id": "role",
+      "sectionId": "about",
+      "order": 1,
+      "type": "multiple_choice",
+      "title": "How do you take part?",
+      "required": true,
+      "allowOther": true,
+      "options": [
+        {
+          "id": "guest",
+          "label": "Guest",
+          "branch": {
+            "kind": "goto",
+            "sectionId": "wishes"
+          }
+        },
+        {
+          "id": "speaker",
+          "label": "Speaker",
+          "branch": {
+            "kind": "continue"
+          }
+        },
+        {
+          "id": "helper",
+          "label": "Helper"
+        }
+      ]
+    },
+    {
+      "id": "days",
+      "sectionId": "about",
+      "order": 2,
+      "type": "checkboxes",
+      "title": "Which days are you there?",
+      "required": true,
+      "allowOther": true,
+      "options": [
+        {
+          "id": "monday",
+          "label": "Monday"
+        },
+        {
+          "id": "tuesday",
+          "label": "Tuesday"
+        },
+        {
+          "id": "wednesday",
+          "label": "Wednesday"
+        }
+      ],
+      "validation": {
+        "minSelected": 1,
+        "maxSelected": 3
       }
-     ]
+    },
+    {
+      "id": "phone",
+      "sectionId": "about",
+      "order": 3,
+      "type": "phone",
+      "title": "Phone",
+      "required": false
+    },
+    {
+      "id": "mail",
+      "sectionId": "about",
+      "order": 4,
+      "type": "email",
+      "title": "Another address",
+      "required": false
+    },
+    {
+      "id": "talk",
+      "sectionId": "talk",
+      "order": 0,
+      "type": "paragraph",
+      "title": "What is your talk about?",
+      "required": true,
+      "validation": {
+        "minLength": 5
+      }
+    },
+    {
+      "id": "length",
+      "sectionId": "talk",
+      "order": 1,
+      "type": "dropdown",
+      "title": "How long is it?",
+      "required": true,
+      "options": [
+        {
+          "id": "15-minutes",
+          "label": "15 minutes"
+        },
+        {
+          "id": "30-minutes",
+          "label": "30 minutes"
+        },
+        {
+          "id": "45-minutes",
+          "label": "45 minutes"
+        }
+      ]
+    },
+    {
+      "id": "room",
+      "sectionId": "talk",
+      "order": 2,
+      "type": "number",
+      "title": "Seats you expect",
+      "required": false,
+      "validation": {
+        "min": 1,
+        "max": 500,
+        "integerOnly": true
+      }
+    },
+    {
+      "id": "slides",
+      "sectionId": "talk",
+      "order": 3,
+      "type": "file_upload",
+      "title": "Your slides",
+      "required": true,
+      "validation": {
+        "maxFiles": 2,
+        "maxFileSizeMb": 1,
+        "allowedExtensions": ["pdf", "txt"]
+      }
+    },
+    {
+      "id": "fee",
+      "sectionId": "talk",
+      "order": 4,
+      "type": "currency",
+      "title": "Your fee",
+      "required": false,
+      "currencyCode": "EUR",
+      "validation": {
+        "min": 0
+      }
+    },
+    {
+      "id": "arrive",
+      "sectionId": "talk",
+      "order": 5,
+      "type": "date",
+      "title": "When do you arrive?",
+      "required": true,
+      "includeTime": true
+    },
+    {
+      "id": "begin",
+      "sectionId": "talk",
+      "order": 6,
+      "type": "time",
+      "title": "When can you begin?",
+      "required": false
+    },
+    {
+      "id": "costs",
+      "sectionId": "talk",
+      "order": 7,
+      "type": "line_items",
+      "title": "Your costs",
+      "required": false,
+      "lineItemCurrency": "EUR",
+      "lineItemColumns": [
+        {
+          "id": "description",
+          "label": "What for",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "quantity",
+          "label": "Quantity",
+          "type": "number",
+          "min": 1
+        },
+        {
+          "id": "unitPrice",
+          "label": "Each",
+          "type": "currency",
+          "min": 0
+        },
+        {
+          "id": "amount",
+          "label": "Amount",
+          "type": "currency"
+        }
+      ],
+      "lineItemQuantityColumn": "quantity",
+      "lineItemUnitPriceColumn": "unitPrice",
+      "lineItemAmountColumn": "amount"
+    },
+    {
+      "id": "likely",
+      "sectionId": "wishes",
+      "order": 0,
+      "type": "linear_scale",
+      "title": "How likely do you come again?",
+      "required": true,
+      "scaleMin": 1,
+      "scaleMax": 7,
+      "scaleMinLabel": "Not at all",
+      "scaleMaxLabel": "For sure"
+    },
+    {
+      "id": "place",
+      "sectionId": "wishes",
+      "order": 1,
+      "type": "rating",
+      "title": "How do you like the place?",
+      "required": false,
+      "ratingMax": 5,
+      "ratingIcon": "heart"
+    },
+    {
+      "id": "meals",
+      "sectionId": "wishes",
+      "order": 2,
+      "type": "multiple_choice_grid",
+      "title": "What would you like to eat?",
+      "required": true,
+      "gridRows": [
+        {
+          "id": "noon",
+          "label": "Noon"
+        },
+        {
+          "id": "evening",
+          "label": "Evening"
+        }
+      ],
+      "gridColumns": [
+        {
+          "id": "meat",
+          "label": "Meat"
+        },
+        {
+          "id": "fish",
+          "label": "Fish"
+        },
+        {
+          "id": "vegetables",
+          "label": "Vegetables"
+        }
+      ],
+      "validation": {
+        "requireOnePerRow": true
+      }
+    },
+    {
+      "id": "topics",
+      "sectionId": "wishes",
+      "order": 3,
+      "type": "checkbox_grid",
+      "title": "Which topics interest you?",
+      "required": false,
+      "gridRows": [
+        {
+          "id": "design",
+          "label": "Design"
+        },
+        {
+          "id": "engineering",
+          "label": "Engineering"
+        }
+      ],
+      "gridColumns": [
+        {
+          "id": "talk",
+          "label": "Talk"
+        },
+        {
+          "id": "workshop",
+          "label": "Workshop"
+        }
+      ]
+    },
+    {
+      "id": "picture",
+      "sectionId": "wishes",
+      "order": 4,
+      "type": "multiple_choice",
+      "title": "Which mark is the round one?",
+      "required": false,
+      "options": [
+        {
+          "id": "a",
+          "label": "The first",
+          "image": {
+            "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeAAAA5klEQVR42u3cwRECMQwDQNVBmzRNFwcd8OJi5PWogn0mlvN4vuSGBAFo0AIaNGgKoEELaNCgKYAGLZ3Q17cB/UPc/0JPE/Fk7vQRz+ROK/E07tQrD7HOBuUJ1lmifNw6e5TPWmeV8kHrbFM+ZZ2FykesQZdCX5MGNOgi5ZutQddBX1MHNGjQoLdDX7MHNGjQoEGDBg0aNGjQoEGD9tbhrQM0aNCg/RmCBm2vAzRou3eg7UcXKNv412HpUtbK0jPsUtac1QXvUnbdwL2OImIXaEC7qSSgQQto0KAFNGgBDRq0gAYtn7wB3GkCxfx2D88AAAAASUVORK5CYII=",
+            "alt": "A round mark"
+          }
+        },
+        {
+          "id": "b",
+          "label": "The second",
+          "image": {
+            "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeAAAA80lEQVR42u3csRECQQwDQAVfB6VQ4ldEZyR0QIbP2DujCja8k5zH/ZSCBAFo0AIaNGgKoEELaNCgKYAGLTOh36/re0D/EPe/0DOJuDN35hH35M5U4m7cGa/cxDoblDtYZ4nycevsUT5rnVXKB62zTfmUdRYqH7EGPRS6iXK9NeiJ0K2Ui61Bj4NuqFxpDRo0aNB9odsql1mDBg0aNGjQoEGDBg0aNGjQ3jo8KoEGDRq0P0PQeh16HaB173TvQOtHa/xr/NuwWGVZZdkZWs7agtuCu27gXod7HS7QuKkEekpAgwYtoEGDRgAatIAGDZoC6En5AC0gaHFTQS/8AAAAAElFTkSuQmCC",
+            "alt": "A yellow mark"
+          }
+        }
+      ]
+    },
+    {
+      "id": "birthday",
+      "sectionId": "wishes",
+      "order": 5,
+      "type": "date",
+      "title": "When is your birthday?",
+      "required": false
+    },
+    {
+      "id": "host",
+      "sectionId": "wishes",
+      "order": 6,
+      "type": "person",
+      "title": "Whom do you visit?",
+      "required": false
+    },
+    {
+      "id": "team",
+      "sectionId": "wishes",
+      "order": 7,
+      "type": "department",
+      "title": "Which department?",
+      "required": false
     }
-   ]
+  ],
+  "publishing": {
+    "audience": {
+      "kind": "organization"
+    },
+    "collectIdentity": "respondent_input",
+    "allowEditAfterSubmit": true,
+    "limitOneResponse": false,
+    "acceptingResponses": true
+  },
+  "postSubmit": {
+    "confirmationMessage": "Thank you. See you in autumn.",
+    "showSubmitAnother": true
   }
- },
- "sections": [
-  {
-   "id": "about",
-   "title": "About you",
-   "description": "Who you are and when you come",
-   "order": 0,
-   "nextAction": {
-    "kind": "continue"
-   }
-  },
-  {
-   "id": "talk",
-   "title": "Your talk",
-   "order": 1,
-   "nextAction": {
-    "kind": "continue"
-   },
-   "layoutBlocks": [
-    {
-     "id": "hint",
-     "kind": "description",
-     "order": 0,
-     "title": "Before you write",
-     "description": "A talk has at least five minutes for questions."
-    }
-   ]
-  },
-  {
-   "id": "wishes",
-   "title": "Your wishes",
-   "order": 2,
-   "nextAction": {
-    "kind": "submit"
-   },
-   "layoutBlocks": [
-    {
-     "id": "film",
-     "kind": "video",
-     "order": 0,
-     "title": "Last year",
-     "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
-    }
-   ]
-  }
- ],
- "questions": [
-  {
-   "id": "name",
-   "sectionId": "about",
-   "order": 0,
-   "type": "short_answer",
-   "title": "What is your name?",
-   "required": true,
-   "validation": {
-    "minLength": 2,
-    "maxLength": 40
-   },
-   "description": "As it is to stand on your badge"
-  },
-  {
-   "id": "role",
-   "sectionId": "about",
-   "order": 1,
-   "type": "multiple_choice",
-   "title": "How do you take part?",
-   "required": true,
-   "allowOther": true,
-   "options": [
-    {
-     "id": "guest",
-     "label": "Guest",
-     "branch": {
-      "kind": "goto",
-      "sectionId": "wishes"
-     }
-    },
-    {
-     "id": "speaker",
-     "label": "Speaker",
-     "branch": {
-      "kind": "continue"
-     }
-    },
-    {
-     "id": "helper",
-     "label": "Helper"
-    }
-   ]
-  },
-  {
-   "id": "days",
-   "sectionId": "about",
-   "order": 2,
-   "type": "checkboxes",
-   "title": "Which days are you there?",
-   "required": true,
-   "allowOther": true,
-   "options": [
-    {
-     "id": "monday",
-     "label": "Monday"
-    },
-    {
-     "id": "tuesday",
-     "label": "Tuesday"
-    },
-    {
-     "id": "wednesday",
-     "label": "Wednesday"
-    }
-   ],
-   "validation": {
-    "minSelected": 1,
-    "maxSelected": 3
-   }
-  },
-  {
-   "id": "phone",
-   "sectionId": "about",
-   "order": 3,
-   "type": "phone",
-   "title": "Phone",
-   "required": false
-  },
-  {
-   "id": "mail",
-   "sectionId": "about",
-   "order": 4,
-   "type": "email",
-   "title": "Another address",
-   "required": false
-  },
-  {
-   "id": "talk",
-   "sectionId": "talk",
-   "order": 0,
-   "type": "paragraph",
-   "title": "What is your talk about?",
-   "required": true,
-   "validation": {
-    "minLength": 5
-   }
-  },
-  {
-   "id": "length",
-   "sectionId": "talk",
-   "order": 1,
-   "type": "dropdown",
-   "title": "How long is it?",
-   "required": true,
-   "options": [
-    {
-     "id": "15-minutes",
-     "label": "15 minutes"
-    },
-    {
-     "id": "30-minutes",
-     "label": "30 minutes"
-    },
-    {
-     "id": "45-minutes",
-     "label": "45 minutes"
-    }
-   ]
-  },
-  {
-   "id": "room",
-   "sectionId": "talk",
-   "order": 2,
-   "type": "number",
-   "title": "Seats you expect",
-   "required": false,
-   "validation": {
-    "min": 1,
-    "max": 500,
-    "integerOnly": true
-   }
-  },
-  {
-   "id": "slides",
-   "sectionId": "talk",
-   "order": 3,
-   "type": "file_upload",
-   "title": "Your slides",
-   "required": true,
-   "validation": {
-    "maxFiles": 2,
-    "maxFileSizeMb": 1,
-    "allowedExtensions": [
-     "pdf",
-     "txt"
-    ]
-   }
-  },
-  {
-   "id": "fee",
-   "sectionId": "talk",
-   "order": 4,
-   "type": "currency",
-   "title": "Your fee",
-   "required": false,
-   "currencyCode": "EUR",
-   "validation": {
-    "min": 0
-   }
-  },
-  {
-   "id": "arrive",
-   "sectionId": "talk",
-   "order": 5,
-   "type": "date",
-   "title": "When do you arrive?",
-   "required": true,
-   "includeTime": true
-  },
-  {
-   "id": "begin",
-   "sectionId": "talk",
-   "order": 6,
-   "type": "time",
-   "title": "When can you begin?",
-   "required": false
-  },
-  {
-   "id": "costs",
-   "sectionId": "talk",
-   "order": 7,
-   "type": "line_items",
-   "title": "Your costs",
-   "required": false,
-   "lineItemCurrency": "EUR",
-   "lineItemColumns": [
-    {
-     "id": "description",
-     "label": "What for",
-     "type": "text",
-     "required": true
-    },
-    {
-     "id": "quantity",
-     "label": "Quantity",
-     "type": "number",
-     "min": 1
-    },
-    {
-     "id": "unitPrice",
-     "label": "Each",
-     "type": "currency",
-     "min": 0
-    },
-    {
-     "id": "amount",
-     "label": "Amount",
-     "type": "currency"
-    }
-   ],
-   "lineItemQuantityColumn": "quantity",
-   "lineItemUnitPriceColumn": "unitPrice",
-   "lineItemAmountColumn": "amount"
-  },
-  {
-   "id": "likely",
-   "sectionId": "wishes",
-   "order": 0,
-   "type": "linear_scale",
-   "title": "How likely do you come again?",
-   "required": true,
-   "scaleMin": 1,
-   "scaleMax": 7,
-   "scaleMinLabel": "Not at all",
-   "scaleMaxLabel": "For sure"
-  },
-  {
-   "id": "place",
-   "sectionId": "wishes",
-   "order": 1,
-   "type": "rating",
-   "title": "How do you like the place?",
-   "required": false,
-   "ratingMax": 5,
-   "ratingIcon": "heart"
-  },
-  {
-   "id": "meals",
-   "sectionId": "wishes",
-   "order": 2,
-   "type": "multiple_choice_grid",
-   "title": "What would you like to eat?",
-   "required": true,
-   "gridRows": [
-    {
-     "id": "noon",
-     "label": "Noon"
-    },
-    {
-     "id": "evening",
-     "label": "Evening"
-    }
-   ],
-   "gridColumns": [
-    {
-     "id": "meat",
-     "label": "Meat"
-    },
-    {
-     "id": "fish",
-     "label": "Fish"
-    },
-    {
-     "id": "vegetables",
-     "label": "Vegetables"
-    }
-   ],
-   "validation": {
-    "requireOnePerRow": true
-   }
-  },
-  {
-   "id": "topics",
-   "sectionId": "wishes",
-   "order": 3,
-   "type": "checkbox_grid",
-   "title": "Which topics interest you?",
-   "required": false,
-   "gridRows": [
-    {
-     "id": "design",
-     "label": "Design"
-    },
-    {
-     "id": "engineering",
-     "label": "Engineering"
-    }
-   ],
-   "gridColumns": [
-    {
-     "id": "talk",
-     "label": "Talk"
-    },
-    {
-     "id": "workshop",
-     "label": "Workshop"
-    }
-   ]
-  },
-  {
-   "id": "picture",
-   "sectionId": "wishes",
-   "order": 4,
-   "type": "multiple_choice",
-   "title": "Which mark is the round one?",
-   "required": false,
-   "options": [
-    {
-     "id": "a",
-     "label": "The first",
-     "image": {
-      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeAAAA5klEQVR42u3cwRECMQwDQNVBmzRNFwcd8OJi5PWogn0mlvN4vuSGBAFo0AIaNGgKoEELaNCgKYAGLZ3Q17cB/UPc/0JPE/Fk7vQRz+ROK/E07tQrD7HOBuUJ1lmifNw6e5TPWmeV8kHrbFM+ZZ2FykesQZdCX5MGNOgi5ZutQddBX1MHNGjQoLdDX7MHNGjQoEGDBg0aNGjQoEGD9tbhrQM0aNCg/RmCBm2vAzRou3eg7UcXKNv412HpUtbK0jPsUtac1QXvUnbdwL2OImIXaEC7qSSgQQto0KAFNGgBDRq0gAYtn7wB3GkCxfx2D88AAAAASUVORK5CYII=",
-      "alt": "A round mark"
-     }
-    },
-    {
-     "id": "b",
-     "label": "The second",
-     "image": {
-      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeAAAA80lEQVR42u3csRECQQwDQAVfB6VQ4ldEZyR0QIbP2DujCja8k5zH/ZSCBAFo0AIaNGgKoEELaNCgKYAGLTOh36/re0D/EPe/0DOJuDN35hH35M5U4m7cGa/cxDoblDtYZ4nycevsUT5rnVXKB62zTfmUdRYqH7EGPRS6iXK9NeiJ0K2Ui61Bj4NuqFxpDRo0aNB9odsql1mDBg0aNGjQoEGDBg0aNGjQ3jo8KoEGDRq0P0PQeh16HaB173TvQOtHa/xr/NuwWGVZZdkZWs7agtuCu27gXod7HS7QuKkEekpAgwYtoEGDRgAatIAGDZoC6En5AC0gaHFTQS/8AAAAAElFTkSuQmCC",
-      "alt": "A yellow mark"
-     }
-    }
-   ]
-  },
-  {
-   "id": "birthday",
-   "sectionId": "wishes",
-   "order": 5,
-   "type": "date",
-   "title": "When is your birthday?",
-   "required": false
-  },
-  {
-   "id": "host",
-   "sectionId": "wishes",
-   "order": 6,
-   "type": "person",
-   "title": "Whom do you visit?",
-   "required": false
-  },
-  {
-   "id": "team",
-   "sectionId": "wishes",
-   "order": 7,
-   "type": "department",
-   "title": "Which department?",
-   "required": false
-  }
- ],
- "publishing": {
-  "audience": {
-   "kind": "organization"
-  },
-  "collectIdentity": "respondent_input",
-  "allowEditAfterSubmit": true,
-  "limitOneResponse": false,
-  "acceptingResponses": true
- },
- "postSubmit": {
-  "confirmationMessage": "Thank you. See you in autumn.",
-  "showSubmitAnother": true
- }
 }

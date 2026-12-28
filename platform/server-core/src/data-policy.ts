@@ -23,14 +23,21 @@ export type DataKind = (typeof dataKinds)[number];
 export const PRIVATE_DATA_SETTING = "models.policy.privateData";
 
 /** Where the data would go: a connection, with whether it runs on the company's own machines. */
-export interface DataDestination { name: string; private: boolean }
+export interface DataDestination {
+  name: string;
+  private: boolean;
+}
 
 /**
  * Why data of these kinds may not go to this destination by the organization's policy, or `undefined` when it may.
  * `kinds` undefined: what is sent was not said, so every kind the policy keeps private counts. A pure function: the
  * caller reads `PRIVATE_DATA_SETTING` for the organization and passes it.
  */
-export function privateDataRefuses(kinds: readonly string[] | undefined, privateKinds: readonly string[] | undefined, destination: DataDestination): string | undefined {
+export function privateDataRefuses(
+  kinds: readonly string[] | undefined,
+  privateKinds: readonly string[] | undefined,
+  destination: DataDestination,
+): string | undefined {
   if (destination.private || !privateKinds?.length) return undefined;
   const held = kinds === undefined ? [...privateKinds] : privateKinds.filter((kind) => kinds.includes(kind));
   if (!held.length) return undefined;

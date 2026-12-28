@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
-import { Ajv, type ValidateFunction } from "ajv";
-import { Ajv2020 } from "ajv/dist/2020.js";
-import { flowDslVersion, type FlowDocument } from "@open-workspace/automation-contracts";
+import { flowDslVersion } from "@open-workspace/automation-contracts";
+import type { FlowDocument } from "@open-workspace/automation-contracts";
 import type { JsonSchema } from "@open-workspace/core/capability";
+import { Ajv } from "ajv";
+import type { ValidateFunction } from "ajv";
 import addFormats from "ajv-formats";
+import { Ajv2020 } from "ajv/dist/2020.js";
 import { parse } from "yaml";
 
 /** Database reads return fresh schema objects. Reuse validators by content and bound Ajv's own object cache too. */
@@ -48,6 +50,8 @@ export function workflowSchemaError(definition: FlowDocument): { pointer: string
   validate ??= compile();
   if (validate(definition)) return;
   // oneOf reports every alternative. Prefer the deepest failing field to a generic failure of the enclosing task.
-  const error = validate.errors?.reduce((best, error) => error.instancePath.length > best.instancePath.length ? error : best);
+  const error = validate.errors?.reduce((best, error) =>
+    error.instancePath.length > best.instancePath.length ? error : best,
+  );
   return { pointer: error?.instancePath || "/", message: error?.message || "does not match the pinned schema" };
 }

@@ -8,14 +8,16 @@ export default {
   "chat.paste.picture": "Als Bild einfügen",
   "chat.paste.missing": "Einige Inhalte konnten nicht eingefügt werden. Füge fehlende Bilder von deinem Gerät hinzu.",
   "chat.pastedFile": "Eingefügte Datei",
-  "chat.upload.interrupted": "Der Upload wurde unterbrochen oder ist abgelaufen. Entferne die Datei und füge sie erneut hinzu.",
+  "chat.upload.interrupted":
+    "Der Upload wurde unterbrochen oder ist abgelaufen. Entferne die Datei und füge sie erneut hinzu.",
   "chat.upload.save": "{name} in Drive speichern",
   "chat.upload.private": "{size} · Nur für dich",
   "chat.upload.restored": "{size} · Für Vorschau speichern",
   "chat.upload.tooMany": "Maximale Anzahl von Dateien pro Nachricht: {max}. Es wurden keine Dateien hinzugefügt.",
   "chat.secretary.pick": "Mein Sekretariat · Alle hier sehen die Anfrage",
   "chat.secretary.groupSettings": "Gruppeneinstellungen",
-  "chat.secretary.policy": "Alle sehen die Frage. Nur die Person, die sie gestellt hat, kann die Antwort prüfen und senden.",
+  "chat.secretary.policy":
+    "Alle sehen die Frage. Nur die Person, die sie gestellt hat, kann die Antwort prüfen und senden.",
   "chat.secretary.allow": "Mitgliedern erlauben, ihr Sekretariat mit @ zu erwähnen",
   "chat.secretary.profile": "Sekretariat von {owner}",
   "chat.secretary.identity": "{name} · Sekretariat von {owner}",
@@ -33,7 +35,8 @@ export default {
   "chat.secretary.startSurvey": "Umfrage starten",
   "chat.secretary.startPoll": "Abstimmung starten",
   "chat.secretary.send": "Antwort senden",
-  "chat.secretary.failed": "Ihr Sekretariat konnte die Antwort nicht vorbereiten. Prüfen Sie die Zugriffsrechte und versuchen Sie es erneut.",
+  "chat.secretary.failed":
+    "Ihr Sekretariat konnte die Antwort nicht vorbereiten. Prüfen Sie die Zugriffsrechte und versuchen Sie es erneut.",
   "chat.admin.roster": "Mitglieder ansehen",
   "chat.admin.loadingMembers": "Wird geladen…",
   "chat.admin.previousMembers": "Vorherige Mitglieder",
@@ -41,13 +44,16 @@ export default {
   "chat.admin.platforms": "Verbundene Chatplattformen verwalten",
   "chat.admin.spacesDenied": "Zum Verwalten von Unterhaltungen benötigen Sie die Berechtigung zur Bereichsverwaltung.",
   "chat.admin.tabs.policy": "Nachrichten und Freigaben",
-  "chat.admin.tabs.policyHelp": "Verwalten Sie Unterhaltungsverlauf, Nachrichtenrückruf, Einladungen, Anhänge und externe Teilnehmer.",
+  "chat.admin.tabs.policyHelp":
+    "Verwalten Sie Unterhaltungsverlauf, Nachrichtenrückruf, Einladungen, Anhänge und externe Teilnehmer.",
   "chat.admin.tabs.style": "Nachrichtenstil",
   "chat.admin.tabs.styleHelp": "Legen Sie fest, wie Nachrichten aussehen und ob jede Person selbst wählen darf.",
   "chat.admin.tabs.spaces": "Unterhaltungen",
-  "chat.admin.tabs.spacesHelp": "Öffnen Sie eine Unterhaltung, um Mitglieder zu laden und Rollen zu verwalten. Nachrichteninhalte bleiben privat.",
+  "chat.admin.tabs.spacesHelp":
+    "Öffnen Sie eine Unterhaltung, um Mitglieder zu laden und Rollen zu verwalten. Nachrichteninhalte bleiben privat.",
   "chat.admin.tabs.connections": "Externe Verbindungen",
-  "chat.admin.tabs.connectionsHelp": "Verbinden Sie Chatplattformen und legen Sie fest, aus welchen Unterhaltungen Nachrichten dorthin weitergeleitet werden dürfen.",
+  "chat.admin.tabs.connectionsHelp":
+    "Verbinden Sie Chatplattformen und legen Sie fest, aus welchen Unterhaltungen Nachrichten dorthin weitergeleitet werden dürfen.",
   "chat.admin.tabs.emoji": "Emoji",
   "chat.admin.tabs.emojiHelp": "Prüfen und verwalten Sie die eigenen Emojis Ihrer Organisation.",
   "chat.admin.tabs.service": "Chatdienst",
@@ -74,7 +80,8 @@ export default {
   "chat.board.empty": "Keine weiteren Ressourcenvorschläge.",
   "chat.board.link": "Link (https://…)",
   "chat.board.post": "Teilen und anheften",
-  "chat.board.disclose": "Neue Links und Drive-Dateien werden in dieser Unterhaltung gesendet und angeheftet. Der Dateizugriff bleibt unverändert.",
+  "chat.board.disclose":
+    "Neue Links und Drive-Dateien werden in dieser Unterhaltung gesendet und angeheftet. Der Dateizugriff bleibt unverändert.",
   "chat.board.retry": "Im Chat geteilt. Versuchen Sie erneut, den Beitrag anzuheften.",
   "chat.board.pin": "Ressource anheften",
   "chat.board.invalid": "Geben Sie einen http- oder https-Link ein.",
@@ -113,8 +120,10 @@ export default {
   "chat.rules.receiveOnly": "Neue Textnachrichten aus diesem privaten {platform}-Kanal in diesem Bereich empfangen",
   "chat.rules.incomingDirection": "{source} ← {target}",
   "chat.rules.sourceHeader": "Empfang von {targets}",
-  "chat.rules.receivePrivateText": "In diesem Bereich auch neue Textnachrichten aus diesem privaten {platform}-Kanal empfangen",
-  "chat.rules.receivingPrivateText": "Neue Beiträge aus der verknüpften privaten Unterhaltung erscheinen in diesem Bereich mit dem Namen des ursprünglichen Verfassers.",
+  "chat.rules.receivePrivateText":
+    "In diesem Bereich auch neue Textnachrichten aus diesem privaten {platform}-Kanal empfangen",
+  "chat.rules.receivingPrivateText":
+    "Neue Beiträge aus der verknüpften privaten Unterhaltung erscheinen in diesem Bereich mit dem Namen des ursprünglichen Verfassers.",
   "chat.rules.title": "Automatische Weiterleitung",
   "chat.rules.direction": "{source} → {target}",
   "chat.rules.state.active": "Neue Nachrichten werden weitergeleitet",
@@ -171,12 +180,15 @@ export default {
   "chat.forward.sent": "Zugestellt",
   "chat.forward.queued": "In der Versandwarteschlange",
   "chat.forward.refused": "Zustellung fehlgeschlagen",
-  "chat.forward.refusal.textLimit": "Die Nachricht überschreitet zusammen mit den Dateilinks das Limit dieses Ziels. Kürzen Sie die Notiz oder wählen Sie ein anderes Ziel.",
-  "chat.forward.refusal.encrypted": "Verschlüsselte Nachrichten können nur innerhalb des Arbeitsbereichs weitergeleitet werden.",
+  "chat.forward.refusal.textLimit":
+    "Die Nachricht überschreitet zusammen mit den Dateilinks das Limit dieses Ziels. Kürzen Sie die Notiz oder wählen Sie ein anderes Ziel.",
+  "chat.forward.refusal.encrypted":
+    "Verschlüsselte Nachrichten können nur innerhalb des Arbeitsbereichs weitergeleitet werden.",
   "chat.forward.refusal.guest": "Gäste können nur innerhalb des Arbeitsbereichs weiterleiten.",
   "chat.forward.refusal.platform": "Diese Nachricht kann nur an ihre ursprüngliche Plattform zurückgesendet werden.",
   "chat.forward.refusal.unavailable": "Dieser Empfänger oder diese Nachricht ist nicht verfügbar.",
-  "chat.forward.refusal.policy": "Diese Organisation erlaubt keine Weiterleitung aus dieser Unterhaltung an dieses Ziel.",
+  "chat.forward.refusal.policy":
+    "Diese Organisation erlaubt keine Weiterleitung aus dieser Unterhaltung an dieses Ziel.",
   "chat.forward.refusal.copyPolicy": "Die Organisation erlaubt diese Kopie nicht.",
   "chat.forward.refusal.copyUnsupported": "Dieses Ziel kann keine Dateikopie empfangen.",
   "chat.forward.refusal.copyUnavailable": "Die ausgewählte Datei kann nicht mehr exportiert werden.",
@@ -186,22 +198,27 @@ export default {
   "chat.spaceQuestion.unavailable": "Dieser Agent ist in diesem Bereich nicht mehr verfügbar.",
   "chat.spaceQuestion.home": "Einen Agenten der Organisation fragen",
   "chat.spaceQuestion.prompt": "Ihre Frage",
-  "chat.spaceQuestion.private": "Nur Sie sehen diese Antwort. Sie basiert auf hier geteilten Dateien, die sowohl der Bereich als auch der Agent lesen dürfen.",
+  "chat.spaceQuestion.private":
+    "Nur Sie sehen diese Antwort. Sie basiert auf hier geteilten Dateien, die sowohl der Bereich als auch der Agent lesen dürfen.",
   "chat.spaceQuestion.ask": "Fragen",
   "chat.spaceQuestion.empty": "In den freigegebenen Dateien, die ich lesen kann, habe ich keine Antwort gefunden.",
   "chat.spaceQuestion.source": "Quelldatei öffnen",
   "chat.spaceQuestion.withMessages": "{name} zu diesem Bereich fragen",
-  "chat.spaceQuestion.messagesPrivate": "Nur Sie sehen diese Antwort. Sie kann freigegebene Dateien und Nachrichten zitieren, die alle aktuellen Mitglieder des Bereichs sehen können.",
-  "chat.spaceQuestion.messagesEmpty": "Ich habe in den freigegebenen Dateien und Nachrichten dieses Bereichs keine Antwort gefunden.",
+  "chat.spaceQuestion.messagesPrivate":
+    "Nur Sie sehen diese Antwort. Sie kann freigegebene Dateien und Nachrichten zitieren, die alle aktuellen Mitglieder des Bereichs sehen können.",
+  "chat.spaceQuestion.messagesEmpty":
+    "Ich habe in den freigegebenen Dateien und Nachrichten dieses Bereichs keine Antwort gefunden.",
   "chat.spaceQuestion.message": "Originalnachricht öffnen",
   "chat.spaceQuestion.extractTopics": "Nachrichten aus diesem Bereich beim Ermitteln von Wissensthemen einbeziehen",
-  "chat.spaceQuestion.allowMessages": "Dem Agenten der Organisation erlauben, Nachrichten zu zitieren, die alle aktuellen Mitglieder des Bereichs lesen dürfen",
+  "chat.spaceQuestion.allowMessages":
+    "Dem Agenten der Organisation erlauben, Nachrichten zu zitieren, die alle aktuellen Mitglieder des Bereichs lesen dürfen",
   "chat.appLabel": "App",
   "chat.task.details": "Aufgabendetails",
   "chat.task.open": "Aufgabe öffnen",
   "chat.task.viewAnswer": "Antwort in der Aufgabe ansehen",
   "chat.task.kept.audience": "Die Antwort steht auf der Aufgabenseite, da die App nicht allen hier antworten darf.",
-  "chat.task.kept.files": "Die Antwort steht auf der Aufgabenseite, da jemand hier die zugrunde liegende Quelle nicht öffnen kann.",
+  "chat.task.kept.files":
+    "Die Antwort steht auf der Aufgabenseite, da jemand hier die zugrunde liegende Quelle nicht öffnen kann.",
   "chat.task.back": "Zurück zur Unterhaltung",
   "chat.task.read": "Gelesene Ressourcen",
   "chat.task.answer": "Antwort",
@@ -235,9 +252,11 @@ export default {
   "chat.receipts.personal": "Jede Person entscheidet selbst",
   "chat.receipts.on": "Immer aktiviert",
   "chat.receipts.off": "Immer deaktiviert",
-  "chat.receipts.forcedOn": "Ihre Organisation schreibt Lesebestätigungen vor. Alle, die eine Gruppennachricht sehen können, sehen auch, dass Sie sie gelesen haben.",
+  "chat.receipts.forcedOn":
+    "Ihre Organisation schreibt Lesebestätigungen vor. Alle, die eine Gruppennachricht sehen können, sehen auch, dass Sie sie gelesen haben.",
   "chat.receipts.forcedOff": "Ihre Organisation hat Lesebestätigungen deaktiviert.",
-  "chat.receipts.hint": "Teilen Sie Ihrem Gegenüber mit, dass Sie die Nachricht gelesen haben. In Gruppen sehen alle, die die Nachricht sehen können, auch, dass Sie sie gelesen haben.",
+  "chat.receipts.hint":
+    "Teilen Sie Ihrem Gegenüber mit, dass Sie die Nachricht gelesen haben. In Gruppen sehen alle, die die Nachricht sehen können, auch, dass Sie sie gelesen haben.",
   "chat.receipts.read": "Gelesen",
   "chat.receipts.pending": "Noch keine Lesebestätigung",
   "chat.receipts.count": "Gelesen von {count, number}",
@@ -253,7 +272,8 @@ export default {
   "chat.settings.fromDeployment": "Für diesen Arbeitsbereich festgelegt.",
   "chat.settings.fromOrganization": "Von Ihrer Organisation festgelegt.",
   "chat.settings.fromYou": "Von Ihnen festgelegt.",
-  "chat.settings.locked": "{level, select, deployment {Für diesen Arbeitsbereich gesperrt: {reason}} other {Von Ihrer Organisation gesperrt: {reason}}}",
+  "chat.settings.locked":
+    "{level, select, deployment {Für diesen Arbeitsbereich gesperrt: {reason}} other {Von Ihrer Organisation gesperrt: {reason}}}",
   "chat.accessRole": "Zugriff",
   "chat.add": "Hinzufügen",
   "chat.addButton": "Hinzufügen",
@@ -263,17 +283,20 @@ export default {
   "chat.addPeopleField": "Personen per Name oder E-Mail-Adresse hinzufügen",
   "chat.addReaction": "Reaktion hinzufügen",
   "chat.addingGuests": "Sie fügen Personen außerhalb Ihrer Organisation hinzu. Sie werden als „Extern“ gekennzeichnet.",
-  "chat.inviteExternalFirst": "{name} ({email}) ist noch kein Mitglied dieses Arbeitsbereichs. Laden Sie die Person zuerst als Gast ein, bevor Sie einen Chat starten.",
+  "chat.inviteExternalFirst":
+    "{name} ({email}) ist noch kein Mitglied dieses Arbeitsbereichs. Laden Sie die Person zuerst als Gast ein, bevor Sie einen Chat starten.",
   "chat.adminActivity": "Letzte Aktivität",
   "chat.adminBackup": "Letzte Sicherung",
   "chat.adminConversations": "Unterhaltungen",
-  "chat.adminCounts": "{conversations, plural, one {# Unterhaltung} other {# Unterhaltungen}}, {messages, plural, one {# Nachricht} other {# Nachrichten}}",
+  "chat.adminCounts":
+    "{conversations, plural, one {# Unterhaltung} other {# Unterhaltungen}}, {messages, plural, one {# Nachricht} other {# Nachrichten}}",
   "chat.adminDirect": "Direktnachricht",
   "chat.adminSelf": "Unterhaltung mit sich selbst",
   "chat.adminGroup": "Gruppenunterhaltung",
   "chat.adminHolds": "Gespeicherte Inhalte",
   "chat.adminKind": "Typ",
-  "chat.adminLead": "Hier sehen Sie den Nachrichtenserver und die Unterhaltungen Ihrer Organisation mit ihren Mitgliedern. Nachrichteninhalte werden hier nicht angezeigt.",
+  "chat.adminLead":
+    "Hier sehen Sie den Nachrichtenserver und die Unterhaltungen Ihrer Organisation mit ihren Mitgliedern. Nachrichteninhalte werden hier nicht angezeigt.",
   "chat.adminMembers": "Mitglieder",
   "chat.adminName": "Name",
   "chat.adminNoBackup": "Noch nicht erfasst",
@@ -290,7 +313,8 @@ export default {
   "chat.allRead": "Sie haben alles gelesen",
   "chat.allowBrowserNotifications": "Benachrichtigungen in diesem Browser zulassen",
   "chat.allowGuests": "Personen außerhalb Ihrer Organisation zulassen",
-  "chat.allowGuestsMeans": "Gäste Ihrer Organisation können hinzugefügt werden. Diese Option lässt sich später nicht mehr aktivieren.",
+  "chat.allowGuestsMeans":
+    "Gäste Ihrer Organisation können hinzugefügt werden. Diese Option lässt sich später nicht mehr aktivieren.",
   "chat.anyone": "Alle",
   "chat.feedUnavailable": "Diese App ist nicht verfügbar.",
   "chat.apps": "Apps",
@@ -311,8 +335,10 @@ export default {
   "chat.bulletedList": "Aufzählung",
   "chat.cancel": "Abbrechen",
   "chat.cannotOpen": "Sie können diese Unterhaltung nicht öffnen",
-  "chat.cannotOpenFile": "{count, plural, one {# Person kann {name} nicht öffnen} other {# Personen können {name} nicht öffnen}}: {people}",
-  "chat.cannotShare": "Sie können diese Dateien nicht teilen. Wer sie nicht öffnen kann, erhält einen Hinweis auf fehlende Zugriffsrechte.",
+  "chat.cannotOpenFile":
+    "{count, plural, one {# Person kann {name} nicht öffnen} other {# Personen können {name} nicht öffnen}}: {people}",
+  "chat.cannotShare":
+    "Sie können diese Dateien nicht teilen. Wer sie nicht öffnen kann, erhält einen Hinweis auf fehlende Zugriffsrechte.",
   "chat.clearSearch": "Suche löschen",
   "chat.close": "Schließen",
   "chat.closeThread": "Thread schließen",
@@ -327,15 +353,18 @@ export default {
   "chat.dm.delete": "Unterhaltung löschen",
   "chat.dm.confirmDelete": "Löschen",
   "chat.dm.deleteTitle": "Diese Unterhaltung löschen?",
-  "chat.dm.deleteHint": "Die Unterhaltung mit {name} wird dauerhaft aus Ihrem Verlauf gelöscht. Die andere Person kann sie weiterhin sehen.",
+  "chat.dm.deleteHint":
+    "Die Unterhaltung mit {name} wird dauerhaft aus Ihrem Verlauf gelöscht. Die andere Person kann sie weiterhin sehen.",
   "chat.dm.blockTitle": "{name} blockieren",
-  "chat.dm.blockHint": "{name} kann Ihnen keine Direktnachrichten mehr senden. Nachrichten dieser Person in gemeinsamen Bereichen und Gruppen werden für Sie ausgeblendet. Die Person kann Ihre Beiträge dort weiterhin lesen.",
+  "chat.dm.blockHint":
+    "{name} kann Ihnen keine Direktnachrichten mehr senden. Nachrichten dieser Person in gemeinsamen Bereichen und Gruppen werden für Sie ausgeblendet. Die Person kann Ihre Beiträge dort weiterhin lesen.",
   "chat.dm.blocked": "Sie haben {name} blockiert.",
   "chat.dm.hiddenPost": "Nachricht von einer blockierten Person",
   "chat.dm.showPost": "Nachricht anzeigen",
   "chat.why.directUnavailable": "Direktnachrichten sind nicht verfügbar.",
   "chat.deleteSpace": "Bereich löschen",
-  "chat.deleteText": "Alle verlieren den Zugriff auf den Bereich und seine Nachrichten. Gesendete Dateien bleiben im Drive der jeweiligen Eigentümer.",
+  "chat.deleteText":
+    "Alle verlieren den Zugriff auf den Bereich und seine Nachrichten. Gesendete Dateien bleiben im Drive der jeweiligen Eigentümer.",
   "chat.deleteTitle": "„{name}“ löschen?",
   "chat.privateAgent": "Ihr Agent",
   "chat.agents": "Agenten",
@@ -369,7 +398,8 @@ export default {
   "chat.emoji.upload": "Emoji hochladen",
   "chat.emoji.file": "Bild für Emoji auswählen",
   "chat.emoji.name": "Emoji-Name",
-  "chat.emoji.hint": "PNG, GIF, WebP oder JPEG mit bis zu 256 KB und 1024 × 1024 Pixeln. Verwenden Sie 2–32 Kleinbuchstaben, Ziffern oder Unterstriche.",
+  "chat.emoji.hint":
+    "PNG, GIF, WebP oder JPEG mit bis zu 256 KB und 1024 × 1024 Pixeln. Verwenden Sie 2–32 Kleinbuchstaben, Ziffern oder Unterstriche.",
   "chat.emoji.pending": "Prüfung ausstehend",
   "chat.emoji.requiresReview": "Ein Administrator prüft Ihren Upload.",
   "chat.emoji.approve": "Genehmigen",
@@ -398,7 +428,8 @@ export default {
   "chat.external": "Extern",
   "chat.externalConversation": "An dieser Unterhaltung nehmen Personen außerhalb Ihrer Organisation teil.",
   "chat.externalMeans": "Außerhalb Ihrer Organisation",
-  "chat.externalWarning": "An dieser Unterhaltung nehmen Personen außerhalb Ihrer Organisation teil. Prüfen Sie die Freigabe vorher.",
+  "chat.externalWarning":
+    "An dieser Unterhaltung nehmen Personen außerhalb Ihrer Organisation teil. Prüfen Sie die Freigabe vorher.",
   "chat.externalWarningTitle": "Freigabe für Personen außerhalb Ihrer Organisation",
   "chat.fileCard": "Datei: {name}",
   "chat.files": "Dateien",
@@ -478,7 +509,8 @@ export default {
   "chat.mainMenu": "Hauptmenü",
   "chat.makeManager": "Zum Administrator ernennen",
   "chat.makeSpace": "In Bereich umwandeln",
-  "chat.makeSpaceText": "Ein Bereich hat einen Namen, Administratoren und Einstellungen. Sie übernehmen die Verwaltung.",
+  "chat.makeSpaceText":
+    "Ein Bereich hat einen Namen, Administratoren und Einstellungen. Sie übernehmen die Verwaltung.",
   "chat.manager": "Administrator",
   "chat.owner": "Eigentümer",
   "chat.transferOwner": "Eigentümerschaft übertragen",
@@ -521,7 +553,8 @@ export default {
   "chat.noMessagesYet": "Noch keine Nachrichten",
   "chat.self.name": "{name} (Sie)",
   "chat.self.subtitle": "Nur Sie sehen diese Unterhaltung",
-  "chat.self.empty": "Halten Sie hier Notizen fest und senden Sie sich selbst Nachrichten. Niemand sonst kann mitlesen.",
+  "chat.self.empty":
+    "Halten Sie hier Notizen fest und senden Sie sich selbst Nachrichten. Niemand sonst kann mitlesen.",
   "chat.self.open": "Sich selbst schreiben",
   "chat.noResults": "Keine passenden Nachrichten",
   "chat.noSpaces": "Noch keine Bereiche",
@@ -531,7 +564,8 @@ export default {
   "chat.notOnServer": "Auf diesem Arbeitsbereichsserver ist kein Chat verfügbar.",
   "chat.notSent": "Nicht gesendet",
   "chat.notSetUp": "Chat ist nicht eingerichtet",
-  "chat.notSetUpHint": "Ihre Organisation hat noch keinen Nachrichtenserver für den Chat. Die Einrichtung erfolgt unter Verwaltung › Apps › Chat.",
+  "chat.notSetUpHint":
+    "Ihre Organisation hat noch keinen Nachrichtenserver für den Chat. Die Einrichtung erfolgt unter Verwaltung › Apps › Chat.",
   "chat.notice.added": "Hinzugefügt: {people} ({count}). Sichtbar: {history}",
   "chat.notice.created": "{name} hat diese Unterhaltung erstellt",
   "chat.notice.guestsOff": "{by} hat Gäste deaktiviert",
@@ -546,7 +580,8 @@ export default {
   "chat.notify.on": "Ein",
   "chat.notify.ignored": "Ignorierte Unterhaltung",
   "chat.notify.ignoredHint": "Ignoriert. Erwähnungen bleiben markiert.",
-  "chat.notify.ignoreHint": "Keine Hinweise und kein Verschieben nach oben. Auf der Startseite erscheinen nur abonnierte Threads.",
+  "chat.notify.ignoreHint":
+    "Keine Hinweise und kein Verschieben nach oben. Auf der Startseite erscheinen nur abonnierte Threads.",
   "chat.notify.all": "Alle",
   "chat.notify.allMeans": "Alle Nachrichten und Antworten",
   "chat.notify.default": "Standard",
@@ -646,7 +681,8 @@ export default {
   "chat.shared.viewer": "Darf ansehen",
   "chat.shared.editor": "Darf bearbeiten",
   "chat.digest.title": "Übersicht",
-  "chat.digest.means": "Entscheidungen, offene Fragen, neue Dateien und Aufgaben mit Links zum jeweiligen Thread. Gibt es nichts Neues, wird keine Übersicht erstellt.",
+  "chat.digest.means":
+    "Entscheidungen, offene Fragen, neue Dateien und Aufgaben mit Links zum jeweiligen Thread. Gibt es nichts Neues, wird keine Übersicht erstellt.",
   "chat.digest.frequency": "Häufigkeit",
   "chat.digest.off": "Aus",
   "chat.digest.daily": "Täglich",
@@ -658,7 +694,8 @@ export default {
   "chat.digest.is.weekly": "Für diesen Bereich ist eine wöchentliche Übersicht eingerichtet.",
   "chat.digest.none": "Für diesen Bereich ist keine Übersicht eingerichtet.",
   "chat.digest.goes.posted": "Wird um {time} ({zone}) im Bereich gepostet.",
-  "chat.digest.goes.private": "Wird um {time} ({zone}) privat an Mitglieder gesendet, die dies wünschen. Die Veröffentlichung erfolgt nur im verwalteten Modus.",
+  "chat.digest.goes.private":
+    "Wird um {time} ({zone}) privat an Mitglieder gesendet, die dies wünschen. Die Veröffentlichung erfolgt nur im verwalteten Modus.",
   "chat.digest.subscribe": "Übersicht privat an mich senden",
   "chat.digest.subscribeMeans": "Die Übersicht umfasst nur Inhalte, die Sie lesen dürfen. Nur Sie sehen sie.",
   "chat.digest.mine": "Ihre Übersicht · {period}",
@@ -682,7 +719,8 @@ export default {
   "chat.unreadMessages": "{count, plural, one {# ungelesene Nachricht} other {# ungelesene Nachrichten}}",
   "chat.unreadOnly": "Ungelesen",
   "chat.unreadReplies": "{count, plural, one {# ungelesene Antwort} other {# ungelesene Antworten}}",
-  "chat.unreadThreads": "{count, plural, one {# Thread mit ungelesenen Antworten} other {# Threads mit ungelesenen Antworten}}",
+  "chat.unreadThreads":
+    "{count, plural, one {# Thread mit ungelesenen Antworten} other {# Threads mit ungelesenen Antworten}}",
   "chat.unstar": "Markierung entfernen",
   "chat.uploadFromDevice": "Vom Gerät hochladen",
   "chat.uploading": "Wird hochgeladen…",
@@ -697,7 +735,8 @@ export default {
   "chat.voice.dictateHelp": "Sprache in bearbeitbaren Text umwandeln",
   "chat.voice.hideTranscript": "Transkript ausblenden",
   "chat.voice.interrupted": "Die Aufnahme wurde beendet, weil das Mikrofon ausgefallen ist.",
-  "chat.voice.limit": "Sprachnachrichten dürfen höchstens {minutes, plural, one {# Minute} other {# Minuten}} lang sein. Hören Sie die Aufnahme an und senden Sie sie oder nehmen Sie sie neu auf.",
+  "chat.voice.limit":
+    "Sprachnachrichten dürfen höchstens {minutes, plural, one {# Minute} other {# Minuten}} lang sein. Hören Sie die Aufnahme an und senden Sie sie oder nehmen Sie sie neu auf.",
   "chat.voice.listen": "Aufnahme anhören",
   "chat.voice.message": "Sprachnachricht",
   "chat.voice.messageHelp": "Audio zum Senden aufnehmen",
@@ -706,7 +745,8 @@ export default {
   "chat.voice.noTranscript": "Transkript konnte nicht erstellt werden.",
   "chat.voice.nothing": "Es wurde nichts aufgenommen.",
   "chat.voice.pause": "Pausieren",
-  "chat.voice.permission": "Das Mikrofon ist blockiert. Erlauben Sie in der Adressleiste des Browsers den Mikrofonzugriff für diese Website und nehmen Sie erneut auf.",
+  "chat.voice.permission":
+    "Das Mikrofon ist blockiert. Erlauben Sie in der Adressleiste des Browsers den Mikrofonzugriff für diese Website und nehmen Sie erneut auf.",
   "chat.voice.play": "Sprachnachricht abspielen",
   "chat.voice.record": "Sprachnachricht aufnehmen",
   "chat.voice.recorded": "Aufnahme beendet. Hören Sie sie an und senden Sie sie oder nehmen Sie sie neu auf.",
@@ -719,7 +759,8 @@ export default {
   "chat.voice.stop": "Aufnahme beenden",
   "chat.voice.transcribing": "Transkript wird erstellt…",
   "chat.voice.viewTranscript": "Transkript ansehen",
-  "chat.why.callsOff": "Ihre Organisation hat Anrufe deaktiviert. Ein Administrator kann sie unter „Verwaltung › Apps“ aktivieren.",
+  "chat.why.callsOff":
+    "Ihre Organisation hat Anrufe deaktiviert. Ein Administrator kann sie unter „Verwaltung › Apps“ aktivieren.",
   "chat.why.direct": "Eine Direktnachricht wird zwischen zwei Personen ausgetauscht.",
   "chat.why.self": "Am Chat mit sich selbst nehmen nur Sie teil.",
   "chat.why.guest": "Gäste können diese Aktion nicht ausführen.",
@@ -730,7 +771,8 @@ export default {
   "chat.why.managers": "Nur die Administratoren des Bereichs können diese Aktion ausführen.",
   "chat.why.noGuests": "Gäste können nur Bereichen beitreten, die Gäste zulassen.",
   "chat.why.notSpace": "Diese Funktion gibt es nur in Bereichen.",
-  "chat.why.spaceNoGuests": "In diesem Bereich sind keine Gäste erlaubt. Das wird beim Erstellen des Bereichs festgelegt.",
+  "chat.why.spaceNoGuests":
+    "In diesem Bereich sind keine Gäste erlaubt. Das wird beim Erstellen des Bereichs festgelegt.",
   "chat.why.voiceMessagesOff": "Ihre Organisation hat Sprachnachrichten deaktiviert.",
   "chat.you": "Sie",
   "chat.youMark": "(Sie)",
@@ -740,7 +782,8 @@ export default {
   "chat.spaceAgent.organization": "Agent der Organisation",
   "chat.spaceAgent.mode.mentioned": "Bei Erwähnung",
   "chat.spaceAgent.mode.managed": "Verwalteter Modus",
-  "chat.spaceAgent.mode.mentionedMeans": "Er wird nur aktiv, wenn ein Mitglied ihn erwähnt, und postet nichts von sich aus.",
+  "chat.spaceAgent.mode.mentionedMeans":
+    "Er wird nur aktiv, wenn ein Mitglied ihn erwähnt, und postet nichts von sich aus.",
   "chat.spaceAgent.mode.managedMeans": "Er antwortet und erledigt seine Aufgaben auch ohne Erwähnung.",
   "chat.spaceAgent.title": "Agent für diesen Bereich",
   "chat.spaceAgent.about": "Über diesen Agenten",
@@ -751,14 +794,16 @@ export default {
   "chat.spaceAgent.fallback": "Gruppenassistent",
   "chat.spaceAgent.dedicated": "Nur für diesen Bereich",
   "chat.spaceAgent.sharedHint": "Nutzt nur geteilte Inhalte. Bleibt bei einem Administratorwechsel erhalten.",
-  "chat.spaceAgent.personalHint": "Nutzt Ihren Agenten. Endet, wenn Sie den Bereich verlassen oder Ihre Administratorrolle verlieren.",
+  "chat.spaceAgent.personalHint":
+    "Nutzt Ihren Agenten. Endet, wenn Sie den Bereich verlassen oder Ihre Administratorrolle verlieren.",
   "chat.spaceAgent.organizationHint": "In Bereichen verfügbar, die Ihre Organisation genehmigt hat.",
   "chat.spaceAgent.behavior": "Fähigkeiten und Tonfall",
   "chat.spaceAgent.startMode": "Anfangs reagiert der Agent nur auf Erwähnungen.",
   "chat.spaceAgent.which": "Agent",
   "chat.spaceAgent.own": "{name}, Ihr Agent",
   "chat.spaceAgent.ofOrganization": "{name}, Agent der Organisation",
-  "chat.spaceAgent.noOwn": "Sie haben keinen verfügbaren Agenten oder Ihr Agent ist pausiert. Öffnen Sie zuerst Ihren Agenten.",
+  "chat.spaceAgent.noOwn":
+    "Sie haben keinen verfügbaren Agenten oder Ihr Agent ist pausiert. Öffnen Sie zuerst Ihren Agenten.",
   "chat.spaceAgent.appoint": "Beauftragen",
   "chat.spaceAgent.duties": "Aufgaben",
   "chat.spaceAgent.duty.answering": "Fragen beantworten",
@@ -783,12 +828,14 @@ export default {
   "chat.spaceAgent.instructionsPlaceholder": "Optionale Hinweise zur Verwaltung dieses Bereichs (nur Anweisungen)",
   "chat.spaceAgent.skillSecurityNote": "Fähigkeiten und Anweisungen erweitern niemals die Berechtigungen des Agenten.",
   "chat.spaceAgent.sources": "Quellen",
-  "chat.spaceAgent.sourcesMeans": "Diese Quellen darf der Agent zusätzlich zu Nachrichten und Dateien dieses Bereichs verwenden. Quellen, die nicht alle Mitglieder öffnen können, nutzt er nicht öffentlich.",
+  "chat.spaceAgent.sourcesMeans":
+    "Diese Quellen darf der Agent zusätzlich zu Nachrichten und Dateien dieses Bereichs verwenden. Quellen, die nicht alle Mitglieder öffnen können, nutzt er nicht öffentlich.",
   "chat.spaceAgent.noSources": "Keine Quellen außer diesem Bereich.",
   "chat.spaceAgent.addSource": "Aus Drive hinzufügen",
   "chat.spaceAgent.removeSource": "{name} entfernen",
   "chat.spaceAgent.sourceRestricted": "Quelle, die Sie nicht öffnen können",
-  "chat.spaceAgent.unreadableBy": "{count, plural, =0 {Alle Mitglieder können sie öffnen} one {Keine öffentliche Nutzung, da # Mitglied sie nicht öffnen kann} other {Keine öffentliche Nutzung, da # Mitglieder sie nicht öffnen können}}",
+  "chat.spaceAgent.unreadableBy":
+    "{count, plural, =0 {Alle Mitglieder können sie öffnen} one {Keine öffentliche Nutzung, da # Mitglied sie nicht öffnen kann} other {Keine öffentliche Nutzung, da # Mitglieder sie nicht öffnen können}}",
   "chat.spaceAgent.appointedBy": "Beauftragt von {name}",
   "chat.spaceAgent.whom": "Bei Fragen wenden Sie sich an {name} oder einen anderen Administrator dieses Bereichs.",
   "chat.spaceAgent.until": "Die Beauftragung gilt bis {date}.",
@@ -797,18 +844,26 @@ export default {
   "chat.spaceAgent.save": "Speichern",
   "chat.spaceAgent.stop": "Agenten stoppen",
   "chat.spaceAgent.stopTitle": "{name} stoppen?",
-  "chat.spaceAgent.stopText": "Der Agent wird in diesem Bereich nicht mehr aktiv. Bisherige Nachrichten bleiben erhalten. Ein Administrator kann erneut einen Agenten beauftragen.",
+  "chat.spaceAgent.stopText":
+    "Der Agent wird in diesem Bereich nicht mehr aktiv. Bisherige Nachrichten bleiben erhalten. Ein Administrator kann erneut einen Agenten beauftragen.",
   "chat.spaceAgent.mention": "Agent dieses Bereichs",
-  "chat.notice.agentAppointed": "{by} hat {agent} für diesen Bereich beauftragt. Der Agent wird aktiv, wenn ein Mitglied ihn erwähnt.",
-  "chat.notice.agentManaged": "{by} hat den verwalteten Modus aktiviert. {agent} antwortet und erledigt Aufgaben jetzt auch ohne Erwähnung.",
-  "chat.notice.agentMentioned": "{by} hat den verwalteten Modus deaktiviert. {agent} wird nur aktiv, wenn ein Mitglied ihn erwähnt.",
+  "chat.notice.agentAppointed":
+    "{by} hat {agent} für diesen Bereich beauftragt. Der Agent wird aktiv, wenn ein Mitglied ihn erwähnt.",
+  "chat.notice.agentManaged":
+    "{by} hat den verwalteten Modus aktiviert. {agent} antwortet und erledigt Aufgaben jetzt auch ohne Erwähnung.",
+  "chat.notice.agentMentioned":
+    "{by} hat den verwalteten Modus deaktiviert. {agent} wird nur aktiv, wenn ein Mitglied ihn erwähnt.",
   "chat.notice.agentStoppedBy": "{by} hat {agent} gestoppt. Der Agent ist in diesem Bereich nicht mehr aktiv.",
-  "chat.notice.agentStopped": "{agent} ist in diesem Bereich nicht mehr aktiv.{reason, select, appointer_left { Die beauftragende Person hat den Bereich verlassen oder ist kein Administrator mehr.} expired { Die Beauftragung ist abgelaufen.} agent_paused { Der Agent wurde pausiert.} removed { Die Organisation hat die Verwaltung des Bereichs wieder übernommen.} other {}}",
+  "chat.notice.agentStopped":
+    "{agent} ist in diesem Bereich nicht mehr aktiv.{reason, select, appointer_left { Die beauftragende Person hat den Bereich verlassen oder ist kein Administrator mehr.} expired { Die Beauftragung ist abgelaufen.} agent_paused { Der Agent wurde pausiert.} removed { Die Organisation hat die Verwaltung des Bereichs wieder übernommen.} other {}}",
   "chat.notice.agentName": "{agent} · {whose}",
-  "chat.why.agentEncrypted": "In verschlüsselten Bereichen gibt es keinen Agenten, da der Arbeitsbereich die Inhalte nicht für ihn lesen kann.",
+  "chat.why.agentEncrypted":
+    "In verschlüsselten Bereichen gibt es keinen Agenten, da der Arbeitsbereich die Inhalte nicht für ihn lesen kann.",
   "chat.why.agentsNotInstalled": "In diesem Arbeitsbereich sind keine Bereichsagenten installiert.",
-  "chat.why.agentsOff": "In Ihrer Organisation sind Bereichsagenten oder die benötigte KI-Funktion deaktiviert. Ein Administrator kann sie in der Verwaltung aktivieren.",
-  "chat.why.agentsNoModel": "Für Bereichsagenten ist kein Modell ausgewählt. Ein Administrator kann unter „Verwaltung › Apps › KI-Modelle und Richtlinien“ eines auswählen.",
+  "chat.why.agentsOff":
+    "In Ihrer Organisation sind Bereichsagenten oder die benötigte KI-Funktion deaktiviert. Ein Administrator kann sie in der Verwaltung aktivieren.",
+  "chat.why.agentsNoModel":
+    "Für Bereichsagenten ist kein Modell ausgewählt. Ein Administrator kann unter „Verwaltung › Apps › KI-Modelle und Richtlinien“ eines auswählen.",
   "chat.why.agentsUnavailable": "Bereichsagenten sind momentan nicht verfügbar. Versuchen Sie es gleich noch einmal.",
   "chat.answer.feedback": "War diese Antwort richtig?",
   "chat.answer.helpful": "Hilfreich",
@@ -818,7 +873,8 @@ export default {
   "chat.thread.resolve": "Als gelöst markieren",
   "chat.thread.resolved": "Erledigt",
   "chat.spaceAgent.contacts": "Wer welche Fragen beantwortet",
-  "chat.spaceAgent.contactsMeans": "Findet der Agent in seinen Quellen keine Antwort zu einem Thema, nennt er diese Person einmal, statt zu raten.",
+  "chat.spaceAgent.contactsMeans":
+    "Findet der Agent in seinen Quellen keine Antwort zu einem Thema, nennt er diese Person einmal, statt zu raten.",
   "chat.spaceAgent.topic": "Thema",
   "chat.spaceAgent.person": "Person",
   "chat.spaceAgent.addContact": "Thema hinzufügen",
@@ -838,7 +894,8 @@ export default {
   "chat.tooLong": "Die Nachricht würde die Zeichenbegrenzung überschreiten.",
   "chat.tasks.new": "Aufgabe erstellen",
   "chat.tasks.spaceHint": "Alle in diesem Bereich können diese Aufgabe sehen.",
-  "chat.tasks.invitationHint": "Bis zur Antwort bleibt die Aufgabe privat. Sobald die zugewiesene Person sie annimmt oder ablehnt, sehen alle im Bereich die Aufgabe.",
+  "chat.tasks.invitationHint":
+    "Bis zur Antwort bleibt die Aufgabe privat. Sobald die zugewiesene Person sie annimmt oder ablehnt, sehen alle im Bereich die Aufgabe.",
   "chat.tasks.personalHint": "Die Aufgabe wird unter „Meine Aufgaben“ gespeichert, ohne im Chat zu erscheinen.",
   "chat.tasks.column": "Titel",
   "chat.tasks.notes": "Details",
@@ -888,7 +945,8 @@ export default {
   "chat.todoReminder.card": "Aufgabenerinnerung",
   "chat.meeting.arrange": "Besprechung planen",
   "chat.meeting.arrangeTitle": "Besprechung planen",
-  "chat.meeting.arrangeMeans": "Der Agent prüft nur die Verfügbarkeit und Arbeitszeiten der Mitglieder, niemals Termintitel. Er stellt bis zu drei Zeiten zur Abstimmung.",
+  "chat.meeting.arrangeMeans":
+    "Der Agent prüft nur die Verfügbarkeit und Arbeitszeiten der Mitglieder, niemals Termintitel. Er stellt bis zu drei Zeiten zur Abstimmung.",
   "chat.meeting.titleField": "Besprechungstitel",
   "chat.meeting.titlePlaceholder": "Z. B. Abstimmung zum Start im 4. Quartal",
   "chat.meeting.duration": "Dauer",
@@ -911,7 +969,8 @@ export default {
   "chat.meeting.reviewMinutes": "Protokoll vor dem Posten prüfen",
   "chat.meeting.minutesAccess": "Zugriff der Bereichsmitglieder auf das Protokoll",
   "chat.joinApproval": "Beitritt nur mit Genehmigung eines Administrators",
-  "chat.joinApprovalMeans": "Mitglieder, die diesen Bereich aufrufen, beantragen den Beitritt. Jeder Administrator kann darüber entscheiden.",
+  "chat.joinApprovalMeans":
+    "Mitglieder, die diesen Bereich aufrufen, beantragen den Beitritt. Jeder Administrator kann darüber entscheiden.",
   "chat.requestToJoin": "Beitritt beantragen",
   "chat.joinRequested": "Anfrage gesendet",
   "chat.pins": "Angepinnte Nachrichten",
@@ -920,7 +979,8 @@ export default {
   "chat.pin.unpin": "Loslösen",
   "chat.pin.byAgent": "Vom Agenten angepinnt",
   "chat.spaceAgent.rules": "Bereichsregeln und Begrüßung",
-  "chat.spaceAgent.rulesMeans": "Diese Regeln werden bei der Begrüßung neuer Mitglieder geteilt und geprüft, bevor Verstöße vertraulich an die Administratoren gemeldet werden.",
+  "chat.spaceAgent.rulesMeans":
+    "Diese Regeln werden bei der Begrüßung neuer Mitglieder geteilt und geprüft, bevor Verstöße vertraulich an die Administratoren gemeldet werden.",
   "chat.spaceAgent.ruleItem": "Regel {index}",
   "chat.spaceAgent.rulePlaceholder": "Formulieren Sie eine klare Regel für diesen Bereich",
   "chat.spaceAgent.addRule": "Regel hinzufügen",
@@ -930,8 +990,10 @@ export default {
   "chat.spaceAgent.welcomeStart": "Erste Schritte",
   "chat.spaceAgent.welcomeStartPlaceholder": "Wichtige Links oder erste Schritte für neue Mitglieder",
   "chat.spaceAgent.actRules": "Regeln für den verwalteten Modus",
-  "chat.spaceAgent.actRulesMeans": "Wählen Sie für jede Aktion, ob der Agent sie direkt ausführt, den Administratoren vorschlägt oder nie ausführt.",
-  "chat.spaceAgent.noPersonalDrive": "Ein dedizierter Agent hat keine persönliche Ablage für das Entscheidungsprotokoll.",
+  "chat.spaceAgent.actRulesMeans":
+    "Wählen Sie für jede Aktion, ob der Agent sie direkt ausführt, den Administratoren vorschlägt oder nie ausführt.",
+  "chat.spaceAgent.noPersonalDrive":
+    "Ein dedizierter Agent hat keine persönliche Ablage für das Entscheidungsprotokoll.",
   "chat.spaceAgent.actNeverLocked": "Nie durch den Agenten",
   "chat.spaceAgent.ruling.free": "Ausführen",
   "chat.spaceAgent.ruling.ask": "Vorschlagen",
@@ -944,7 +1006,8 @@ export default {
   "chat.spaceAgent.act.chat_member_remove": "Mitglied entfernen",
   "chat.spaceAgent.act.chat_conversation_update": "Bereichseinstellungen ändern",
   "chat.governance.title": "Bereichsverwaltung",
-  "chat.governance.means": "Nur für Administratoren sichtbar. Prüfen Sie Beitrittsanfragen, Agentenvorschläge, gemeldete Regelverstöße und inaktive Mitglieder.",
+  "chat.governance.means":
+    "Nur für Administratoren sichtbar. Prüfen Sie Beitrittsanfragen, Agentenvorschläge, gemeldete Regelverstöße und inaktive Mitglieder.",
   "chat.governance.proposals": "Offene Vorschläge und Beitrittsanfragen",
   "chat.governance.noProposals": "Keine offenen Vorschläge oder Beitrittsanfragen.",
   "chat.governance.joinFrom": "Beitrittsanfrage von {name}",
@@ -961,7 +1024,8 @@ export default {
   "chat.governance.inactive": "Inaktive Mitglieder (ab {days} Tagen)",
   "chat.governance.noInactive": "Keine Vorschläge zu inaktiven Mitgliedern.",
   "chat.governance.scanInactive": "Inaktive Mitglieder suchen",
-  "chat.governance.needsHousekeeping": "Aktivieren Sie die Aufgabe „Bereich aufräumen“, um nach inaktiven Mitgliedern zu suchen.",
+  "chat.governance.needsHousekeeping":
+    "Aktivieren Sie die Aufgabe „Bereich aufräumen“, um nach inaktiven Mitgliedern zu suchen.",
   "chat.governance.inactiveFor": "Seit {days} Tagen inaktiv",
   "chat.governance.removeMember": "Mitglied entfernen",
   "chat.poll.create": "Umfrage erstellen",
@@ -975,7 +1039,8 @@ export default {
   "chat.poll.addOption": "Option hinzufügen",
   "chat.poll.multiple": "Mehrfachauswahl erlauben",
   "chat.poll.anonymous": "Anonyme Umfrage",
-  "chat.poll.anonymousMeans": "Die Identitäten der Abstimmenden werden getrennt von den Stimmen gespeichert und sind für niemanden sichtbar.",
+  "chat.poll.anonymousMeans":
+    "Die Identitäten der Abstimmenden werden getrennt von den Stimmen gespeichert und sind für niemanden sichtbar.",
   "chat.poll.closeInField": "Automatisch schließen nach Minuten (optional)",
   "chat.poll.closeInPlaceholder": "Zum manuellen Schließen leer lassen",
   "chat.poll.creating": "Umfrage wird erstellt…",
@@ -990,7 +1055,8 @@ export default {
   "chat.poll.voteCount": "{count, number} ({pct, number} %)",
   "chat.poll.castVote": "Abstimmen",
   "chat.poll.anonVoted": "Ihre anonyme Stimme wurde erfasst.",
-  "chat.poll.votersTotal": "{count, plural, =0 {Noch keine Stimmen} one {# Person hat abgestimmt} other {# Personen haben abgestimmt}}",
+  "chat.poll.votersTotal":
+    "{count, plural, =0 {Noch keine Stimmen} one {# Person hat abgestimmt} other {# Personen haben abgestimmt}}",
   "chat.poll.remind": "Mitglieder ohne Stimmabgabe erinnern",
   "chat.poll.reminded": "{count, plural, one {# Mitglied wurde erinnert.} other {# Mitglieder wurden erinnert.}}",
   "chat.poll.everyoneVoted": "Alle Mitglieder dieses Bereichs haben bereits abgestimmt.",
@@ -1002,8 +1068,10 @@ export default {
   "chat.survey.descriptionField": "Beschreibung (optional)",
   "chat.survey.descriptionPlaceholder": "Hintergrundinformationen für die Teilnehmenden",
   "chat.survey.anonymous": "Anonymer Fragebogen",
-  "chat.survey.anonymousMeans": "Antworten werden ohne Namen und Zeitstempel gespeichert. Niemand, auch kein Administrator, kann eine Antwort einem Mitglied zuordnen.",
-  "chat.survey.anonymousNotice": "Dieser Fragebogen ist anonym. Ihre Antworten werden ohne Ihren Namen oder den Zeitpunkt der Abgabe gespeichert.",
+  "chat.survey.anonymousMeans":
+    "Antworten werden ohne Namen und Zeitstempel gespeichert. Niemand, auch kein Administrator, kann eine Antwort einem Mitglied zuordnen.",
+  "chat.survey.anonymousNotice":
+    "Dieser Fragebogen ist anonym. Ihre Antworten werden ohne Ihren Namen oder den Zeitpunkt der Abgabe gespeichert.",
   "chat.survey.questionNumber": "Frage {number}",
   "chat.survey.questionPrompt": "Text der Frage {number}",
   "chat.survey.questionPlaceholder": "Frage eingeben",
@@ -1027,7 +1095,8 @@ export default {
   "chat.survey.submitAnswer": "Privat senden",
   "chat.survey.noTextAnswers": "Keine schriftlichen Antworten.",
   "chat.spaceMemory.title": "Bereichsspeicher",
-  "chat.spaceMemory.intro": "Gemeinsame Notizen aus Inhalten, die alle Mitglieder lesen können. Sie sind vom persönlichen Gedächtnis jedes Einzelnen getrennt und bleiben erhalten, wenn der Agent eines anderen Administrators beauftragt wird.",
+  "chat.spaceMemory.intro":
+    "Gemeinsame Notizen aus Inhalten, die alle Mitglieder lesen können. Sie sind vom persönlichen Gedächtnis jedes Einzelnen getrennt und bleiben erhalten, wenn der Agent eines anderen Administrators beauftragt wird.",
   "chat.spaceMemory.empty": "Für diesen Bereich ist noch nichts gespeichert.",
   "chat.spaceMemory.categoryLabel": "Kategorie",
   "chat.spaceMemory.category.decision": "Entscheidung",
@@ -1039,7 +1108,8 @@ export default {
   "chat.spaceMemory.category.contact": "Kontakt",
   "chat.spaceMemory.category.open_item": "Offener Punkt",
   "chat.spaceMemory.category.note": "Notiz",
-  "chat.spaceMemory.placeholder": "Eine Regel, einen offenen Punkt oder eine Entscheidung für alle im Bereich hinzufügen",
+  "chat.spaceMemory.placeholder":
+    "Eine Regel, einen offenen Punkt oder eine Entscheidung für alle im Bereich hinzufügen",
   "chat.spaceMemory.add": "Notiz hinzufügen",
   "chat.spaceMemory.edit": "Bearbeiten",
   "chat.spaceMemory.editText": "Notiztext bearbeiten",
@@ -1048,10 +1118,12 @@ export default {
   "chat.spaceMemory.forget": "Vergessen",
   "chat.spaceMemory.clear": "Bereichsspeicher leeren",
   "chat.why.adminsOnly": "Nur Administratoren der Organisation können diese Aktion ausführen.",
-  "chat.why.externalMessagingOff": "Ihre Organisation erlaubt keine Direkt- oder Gruppennachrichten mit externen Personen.",
+  "chat.why.externalMessagingOff":
+    "Ihre Organisation erlaubt keine Direkt- oder Gruppennachrichten mit externen Personen.",
   "chat.why.externalSpacesOff": "Ihre Organisation erlaubt keine Bereiche mit externen Mitgliedern.",
   "chat.why.fileSharingOff": "Ihre Organisation hat die Dateifreigabe im Chat deaktiviert.",
-  "chat.why.fileSharingExternalOff": "Ihre Organisation erlaubt keine Dateifreigabe in Unterhaltungen mit externen Personen.",
+  "chat.why.fileSharingExternalOff":
+    "Ihre Organisation erlaubt keine Dateifreigabe in Unterhaltungen mit externen Personen.",
   "chat.why.historyLocked": "Ihre Organisation hat die Einstellung für den Unterhaltungsverlauf gesperrt.",
   "chat.why.thirdPartyAppsOff": "Ihre Organisation hat Chat-Apps von Drittanbietern deaktiviert.",
   "chat.why.departed": "Dieses Mitglied hat die Organisation verlassen.",
@@ -1061,17 +1133,21 @@ export default {
   "chat.history.isOff": "Verlauf ist deaktiviert",
   "chat.history.turnOn": "Verlauf aktivieren",
   "chat.history.turnOff": "Verlauf deaktivieren",
-  "chat.history.offBanner": "Verlauf deaktiviert. Neue Nachrichten laufen nach {hours, plural, one {# Stunde} other {# Stunden}} ab",
+  "chat.history.offBanner":
+    "Verlauf deaktiviert. Neue Nachrichten laufen nach {hours, plural, one {# Stunde} other {# Stunden}} ab",
   "chat.history.setting": "Unterhaltungsverlauf",
   "chat.history.settingMeans": "Nachrichten im Verlauf dieser Unterhaltung speichern.",
   "chat.invitations.title": "Einladungen",
   "chat.invitations.from": "Eingeladen von {name}",
   "chat.invitations.accept": "Annehmen",
   "chat.invitations.decline": "Ablehnen",
-  "chat.offline.banner": "Sie sind offline. Entwürfe und Nachrichten werden auf diesem Gerät gespeichert und automatisch gesendet, sobald Sie wieder online sind.",
-  "chat.offline.queued": "Sie sind offline. {count, plural, one {# Nachricht auf diesem Gerät wird} other {# Nachrichten auf diesem Gerät werden}} automatisch gesendet, sobald Sie wieder online sind.",
+  "chat.offline.banner":
+    "Sie sind offline. Entwürfe und Nachrichten werden auf diesem Gerät gespeichert und automatisch gesendet, sobald Sie wieder online sind.",
+  "chat.offline.queued":
+    "Sie sind offline. {count, plural, one {# Nachricht auf diesem Gerät wird} other {# Nachrichten auf diesem Gerät werden}} automatisch gesendet, sobald Sie wieder online sind.",
   "chat.policy.title": "Chat-Richtlinien",
-  "chat.policy.lead": "Konfigurieren Sie die Organisationsstandards für den Verlauf, den automatischen Nachrichtenablauf über die Aufbewahrungsschnittstelle, die Annahme von Einladungen, externe Nachrichten und Bereiche, Dateifreigaben und Chat-Apps von Drittanbietern.",
+  "chat.policy.lead":
+    "Konfigurieren Sie die Organisationsstandards für den Verlauf, den automatischen Nachrichtenablauf über die Aufbewahrungsschnittstelle, die Annahme von Einladungen, externe Nachrichten und Bereiche, Dateifreigaben und Chat-Apps von Drittanbietern.",
   "chat.policy.saved": "Chat-Richtlinien gespeichert.",
   "chat.policy.saving": "Wird gespeichert…",
   "chat.policy.save": "Richtlinien speichern",
@@ -1102,15 +1178,19 @@ export default {
   "chat.policy.appsOff": "Chat-Apps von Drittanbietern blockieren",
   "chat.policy.thirdPartyAppsAllowlist": "IDs vertrauenswürdiger Drittanbieter-Apps",
   "chat.policy.thirdPartyAppsAllowlistHint": "Kommagetrennte Konnektor- oder App-IDs",
-  "chat.policy.trustedDomainsActive": "Die organisationsweite Beschränkung auf vertrauenswürdige Partnerdomains gilt auch für den Chat.",
-  "chat.policy.identityTrustedAppsActive": "Unter „Sicherheit › App-Zugriffssteuerung“ ist der Zugriff auf die Organisation auf vertrauenswürdige Apps beschränkt.",
+  "chat.policy.trustedDomainsActive":
+    "Die organisationsweite Beschränkung auf vertrauenswürdige Partnerdomains gilt auch für den Chat.",
+  "chat.policy.identityTrustedAppsActive":
+    "Unter „Sicherheit › App-Zugriffssteuerung“ ist der Zugriff auf die Organisation auf vertrauenswürdige Apps beschränkt.",
   "chat.policy.previewSweep": "Ablaufbereinigung in der Vorschau anzeigen",
   "chat.policy.runSweep": "Abgelaufene Nachrichten jetzt bereinigen",
   "chat.policy.confirmSweepPrompt": "Berechtigte Nachrichten ohne rechtliche Aufbewahrungspflicht endgültig löschen?",
   "chat.policy.confirmSweep": "Bereinigung abgelaufener Nachrichten bestätigen",
   "chat.policy.openRetention": "Aufbewahrungsregeln und rechtliche Aufbewahrungspflichten verwalten",
-  "chat.policy.sweepPreviewResult": "Vorschau. Geprüft: {checked}. Zur Löschung vorgesehen: {removed}. Aus rechtlichen Gründen aufbewahrt: {holds}. Durch Aufbewahrungsregeln geschützt: {rules}.",
-  "chat.policy.sweepResult": "Bereinigung abgeschlossen. Geprüft: {checked}. Gelöscht: {removed}. Aus rechtlichen Gründen aufbewahrt: {holds}. Durch Aufbewahrungsregeln geschützt: {rules}.",
+  "chat.policy.sweepPreviewResult":
+    "Vorschau. Geprüft: {checked}. Zur Löschung vorgesehen: {removed}. Aus rechtlichen Gründen aufbewahrt: {holds}. Durch Aufbewahrungsregeln geschützt: {rules}.",
+  "chat.policy.sweepResult":
+    "Bereinigung abgeschlossen. Geprüft: {checked}. Gelöscht: {removed}. Aus rechtlichen Gründen aufbewahrt: {holds}. Durch Aufbewahrungsregeln geschützt: {rules}.",
   "chat.approvalCard.card": "Karte für Genehmigungsanfrage",
   "chat.approvalCard.approve": "Genehmigen",
   "chat.approvalCard.decline": "Ablehnen",
@@ -1122,7 +1202,8 @@ export default {
   "chat.approvalCard.status.withdrawn": "Zurückgezogen",
   "chat.approvalCard.status.expired": "Abgelaufen",
   "chat.aiDisclosure.containsAi": "Enthält KI-generierte Inhalte",
-  "chat.aiDisclosure.fileMeans": "Diese Datei enthält C2PA- oder GB 45438-Metadaten zur Herkunft KI-generierter Inhalte.",
+  "chat.aiDisclosure.fileMeans":
+    "Diese Datei enthält C2PA- oder GB 45438-Metadaten zur Herkunft KI-generierter Inhalte.",
   "chat.personAction.common": "Gemeinsame Chats",
   "chat.personAction.viewCommon": "Chats ansehen",
   "chat.common.empty": "Noch keine gemeinsamen Chats",
@@ -1132,22 +1213,29 @@ export default {
   "chat.personAction.viewHistory": "Chatverlauf ansehen",
   "chat.formerMember": "Ehemaliges Mitglied",
   "chat.deletedUser": "Gelöschter Nutzer",
-  "chat.readonly.departed": "{name} hat die Organisation verlassen. Sie können den Chatverlauf ansehen, aber keine Nachrichten mehr senden.",
-  "chat.readonly.erased": "Das Konto dieser Person wurde gelöscht. Sie können den Chatverlauf ansehen, aber keine Nachrichten mehr senden.",
+  "chat.readonly.departed":
+    "{name} hat die Organisation verlassen. Sie können den Chatverlauf ansehen, aber keine Nachrichten mehr senden.",
+  "chat.readonly.erased":
+    "Das Konto dieser Person wurde gelöscht. Sie können den Chatverlauf ansehen, aber keine Nachrichten mehr senden.",
   "chat.recall": "Zurückrufen",
   "chat.recalledBy": "{name} hat eine Nachricht zurückgerufen",
   "chat.youRecalled": "Sie haben eine Nachricht zurückgerufen",
   "chat.reedit": "Erneut bearbeiten",
   "chat.managerRemoved": "Ein Administrator hat eine Nachricht von {name} entfernt",
-  "chat.recall.expiredMinutes": "Nachrichten können innerhalb von {count, plural, one {# Minute} other {# Minuten}} nach dem Senden zurückgerufen werden",
-  "chat.recall.expiredHours": "Nachrichten können innerhalb von {count, plural, one {# Stunde} other {# Stunden}} nach dem Senden zurückgerufen werden",
-  "chat.recall.expiredDays": "Nachrichten können innerhalb von {count, plural, one {# Tag} other {# Tagen}} nach dem Senden zurückgerufen werden",
+  "chat.recall.expiredMinutes":
+    "Nachrichten können innerhalb von {count, plural, one {# Minute} other {# Minuten}} nach dem Senden zurückgerufen werden",
+  "chat.recall.expiredHours":
+    "Nachrichten können innerhalb von {count, plural, one {# Stunde} other {# Stunden}} nach dem Senden zurückgerufen werden",
+  "chat.recall.expiredDays":
+    "Nachrichten können innerhalb von {count, plural, one {# Tag} other {# Tagen}} nach dem Senden zurückgerufen werden",
   "chat.bridgeWarning.dismiss": "Rückrufhinweis schließen",
   "chat.policy.takeBack.title": "Nachrichten zurückrufen und entfernen",
   "chat.policy.takeBack.removeLabel": "Entfernen (wie in Google Chat)",
-  "chat.policy.takeBack.removeMeans": "Verfasser können ihre Nachrichten jederzeit entfernen. Andere sehen „Nachricht entfernt“.",
+  "chat.policy.takeBack.removeMeans":
+    "Verfasser können ihre Nachrichten jederzeit entfernen. Andere sehen „Nachricht entfernt“.",
   "chat.policy.takeBack.recallLabel": "Zurückrufen (wie in WeChat, Feishu und DingTalk)",
-  "chat.policy.takeBack.recallMeans": "Verfasser können Nachrichten innerhalb einer bestimmten Frist zurückrufen. Alle sehen, wer eine Nachricht zurückgerufen hat. Nach Ablauf der Frist bleiben die Nachrichten erhalten.",
+  "chat.policy.takeBack.recallMeans":
+    "Verfasser können Nachrichten innerhalb einer bestimmten Frist zurückrufen. Alle sehen, wer eine Nachricht zurückgerufen hat. Nach Ablauf der Frist bleiben die Nachrichten erhalten.",
   "chat.policy.takeBack.windowLabel": "Rückruffrist",
   "chat.policy.takeBack.windowUnit": "Einheit der Rückruffrist",
   "chat.policy.takeBack.unitMinutes": "Minuten",
@@ -1156,17 +1244,22 @@ export default {
   "chat.policy.takeBack.windowHint": "Zwischen 2 Minuten und 7 Tagen (Standard: 24 Stunden).",
   "chat.policy.takeBack.reeditLabel": "Verfassern erlauben, zurückgerufenen Text erneut zu bearbeiten",
   "chat.policy.takeBack.reeditMinutesLabel": "Frist für die erneute Bearbeitung (Minuten, 1 bis 60)",
-  "chat.policy.takeBack.note": "Bereichsadministratoren können weiterhin jederzeit jede Nachricht entfernen. Für zurückgerufene Nachrichten gelten Ihre Aufbewahrungsregeln und rechtlichen Aufbewahrungspflichten. Die Änderung gilt ab jetzt.",
+  "chat.policy.takeBack.note":
+    "Bereichsadministratoren können weiterhin jederzeit jede Nachricht entfernen. Für zurückgerufene Nachrichten gelten Ihre Aufbewahrungsregeln und rechtlichen Aufbewahrungspflichten. Die Änderung gilt ab jetzt.",
   "chat.policy.takeBack.helpSummary": "Informationen zu den Modi „Entfernen“ und „Zurückrufen“",
-  "chat.policy.takeBack.helpModes": "„Entfernen“ funktioniert wie in Google Chat. Verfasser können ihre Nachrichten jederzeit löschen. Andere sehen „Nachricht entfernt“. „Zurückrufen“ funktioniert wie in WeChat, Feishu und DingTalk. Verfasser können ihre Nachrichten nur innerhalb der Frist zurückrufen. Alle sehen, wer sie zurückgerufen hat. Beim Wechsel des Modus bleiben frühere Nachrichten unverändert.",
-  "chat.policy.takeBack.helpDefaults": "Die Standardwerte orientieren sich an üblichen Arbeitsabläufen. 24 Stunden (1.440 Minuten) entsprechen dem Organisationsstandard in Feishu. Das Minimum von 2 Minuten und die Frist von 5 Minuten für die erneute Bearbeitung entsprechen WeChat. Die maximale Frist beträgt 7 Tage (10.080 Minuten).",
-  "chat.policy.takeBack.helpGuide": "Informationen zu Aufbewahrung, rechtlichen Aufbewahrungspflichten und Rückrufen über plattformübergreifende Brücken finden Sie im Chat-Administratorhandbuch.",
+  "chat.policy.takeBack.helpModes":
+    "„Entfernen“ funktioniert wie in Google Chat. Verfasser können ihre Nachrichten jederzeit löschen. Andere sehen „Nachricht entfernt“. „Zurückrufen“ funktioniert wie in WeChat, Feishu und DingTalk. Verfasser können ihre Nachrichten nur innerhalb der Frist zurückrufen. Alle sehen, wer sie zurückgerufen hat. Beim Wechsel des Modus bleiben frühere Nachrichten unverändert.",
+  "chat.policy.takeBack.helpDefaults":
+    "Die Standardwerte orientieren sich an üblichen Arbeitsabläufen. 24 Stunden (1.440 Minuten) entsprechen dem Organisationsstandard in Feishu. Das Minimum von 2 Minuten und die Frist von 5 Minuten für die erneute Bearbeitung entsprechen WeChat. Die maximale Frist beträgt 7 Tage (10.080 Minuten).",
+  "chat.policy.takeBack.helpGuide":
+    "Informationen zu Aufbewahrung, rechtlichen Aufbewahrungspflichten und Rückrufen über plattformübergreifende Brücken finden Sie im Chat-Administratorhandbuch.",
   "chat.dropFilesHint": "Dateien zum Anhängen ablegen",
   "chat.attachmentsQueue": "Anhänge in der Warteschlange",
   "chat.upload.ready": "Bereit",
   "chat.upload.failed": "Upload fehlgeschlagen",
   "chat.upload.retryAttachment": "{name} erneut hochladen",
-  "chat.upload.waitBeforeSend": "Warten Sie vor dem Senden, bis die Uploads abgeschlossen sind, oder entfernen Sie fehlgeschlagene Anhänge.",
+  "chat.upload.waitBeforeSend":
+    "Warten Sie vor dem Senden, bis die Uploads abgeschlossen sind, oder entfernen Sie fehlgeschlagene Anhänge.",
   "chat.attachment.unavailable": "An diese Unterhaltung können gerade keine weiteren Dateien angehängt werden.",
   "chat.media.preview": "Vorschau von {name}",
   "chat.media.edit": "Bearbeiten",
@@ -1184,7 +1277,8 @@ export default {
   "chat.media.playVideo": "Video {name} abspielen",
   "chat.media.closeVideo": "Videoplayer schließen",
   "chat.media.videoError": "Dieses Video kann in diesem Browser nicht abgespielt werden.",
-  "chat.media.videoNoRange": "Bei dieser Videoquelle können Sie nicht zu einer anderen Stelle springen. Öffnen Sie das Video in Drive, um alle Wiedergabefunktionen zu nutzen.",
+  "chat.media.videoNoRange":
+    "Bei dieser Videoquelle können Sie nicht zu einer anderen Stelle springen. Öffnen Sie das Video in Drive, um alle Wiedergabefunktionen zu nutzen.",
   "chat.pinned": "Angepinnt",
   "chat.pin": "Anpinnen",
   "chat.pinConversation": "Unterhaltung anpinnen",
@@ -1198,31 +1292,41 @@ export default {
   "chat.searchType.file": "Dateien",
   "chat.clearHistory.action": "Meinen Chatverlauf löschen",
   "chat.clearHistory.title": "Verlauf in „{name}“ löschen?",
-  "chat.clearHistory.text": "Damit wird auf allen Ihren Geräten nur der für Sie sichtbare Verlauf dieser Unterhaltung gelöscht. Andere Mitglieder behalten ihren Verlauf. Neue Nachrichten werden danach wie gewohnt angezeigt.",
+  "chat.clearHistory.text":
+    "Damit wird auf allen Ihren Geräten nur der für Sie sichtbare Verlauf dieser Unterhaltung gelöscht. Andere Mitglieder behalten ihren Verlauf. Neue Nachrichten werden danach wie gewohnt angezeigt.",
   "chat.clearHistory.confirm": "Verlauf löschen",
   "chat.edit.disabled": "Ihre Organisation erlaubt das Bearbeiten gesendeter Nachrichten nicht.",
-  "chat.edit.expiredMinutes": "Nachrichten können innerhalb von {count, plural, one {# Minute} other {# Minuten}} nach dem Senden bearbeitet werden",
-  "chat.edit.expiredHours": "Nachrichten können innerhalb von {count, plural, one {# Stunde} other {# Stunden}} nach dem Senden bearbeitet werden",
-  "chat.edit.expiredDays": "Nachrichten können innerhalb von {count, plural, one {# Tag} other {# Tagen}} nach dem Senden bearbeitet werden",
+  "chat.edit.expiredMinutes":
+    "Nachrichten können innerhalb von {count, plural, one {# Minute} other {# Minuten}} nach dem Senden bearbeitet werden",
+  "chat.edit.expiredHours":
+    "Nachrichten können innerhalb von {count, plural, one {# Stunde} other {# Stunden}} nach dem Senden bearbeitet werden",
+  "chat.edit.expiredDays":
+    "Nachrichten können innerhalb von {count, plural, one {# Tag} other {# Tagen}} nach dem Senden bearbeitet werden",
   "chat.delete.disabled": "Ihre Organisation erlaubt das Löschen gesendeter Nachrichten nicht.",
-  "chat.delete.expiredMinutes": "Nachrichten können innerhalb von {count, plural, one {# Minute} other {# Minuten}} nach dem Senden gelöscht werden",
-  "chat.delete.expiredHours": "Nachrichten können innerhalb von {count, plural, one {# Stunde} other {# Stunden}} nach dem Senden gelöscht werden",
-  "chat.delete.expiredDays": "Nachrichten können innerhalb von {count, plural, one {# Tag} other {# Tagen}} nach dem Senden gelöscht werden",
+  "chat.delete.expiredMinutes":
+    "Nachrichten können innerhalb von {count, plural, one {# Minute} other {# Minuten}} nach dem Senden gelöscht werden",
+  "chat.delete.expiredHours":
+    "Nachrichten können innerhalb von {count, plural, one {# Stunde} other {# Stunden}} nach dem Senden gelöscht werden",
+  "chat.delete.expiredDays":
+    "Nachrichten können innerhalb von {count, plural, one {# Tag} other {# Tagen}} nach dem Senden gelöscht werden",
   "chat.policy.windows.title": "Nachrichten bearbeiten und löschen",
   "chat.policy.windows.editEnabled": "Verfassern erlauben, gesendete Nachrichten zu bearbeiten",
   "chat.policy.windows.editWindowMinutes": "Bearbeitungsfrist (Minuten, 0 = unbegrenzt, max. 10080)",
   "chat.policy.windows.deleteEnabled": "Verfassern erlauben, gesendete Nachrichten zu löschen",
   "chat.policy.windows.deleteWindowMinutes": "Löschfrist (Minuten, 0 = unbegrenzt, max. 10080)",
-  "chat.policy.windows.note": "Bereichs- und Organisationsadministratoren können Nachrichten anderer Mitglieder weiterhin ohne zeitliche Begrenzung moderieren.",
+  "chat.policy.windows.note":
+    "Bereichs- und Organisationsadministratoren können Nachrichten anderer Mitglieder weiterhin ohne zeitliche Begrenzung moderieren.",
   "chat.why.ephemeral": "Diese Aktion ist in temporären Nur-Text-Unterhaltungen nicht verfügbar.",
   "chat.why.ephemeralOff": "Ihre Organisation hat temporäre Unterhaltungen deaktiviert.",
   "chat.why.ephemeralEnded": "Diese temporäre Unterhaltung ist beendet.",
   "chat.why.notEphemeral": "Nur temporäre Unterhaltungen lassen sich für beide Teilnehmer beenden.",
-  "chat.notice.ephemeralTimer": "{by} hat festgelegt, dass neue Nachrichten {read} nach dem Lesen verschwinden (ungelesen nach {unread})",
+  "chat.notice.ephemeralTimer":
+    "{by} hat festgelegt, dass neue Nachrichten {read} nach dem Lesen verschwinden (ungelesen nach {unread})",
   "chat.notice.ephemeralEnded": "{by} hat diese temporäre Unterhaltung für beide Teilnehmer beendet",
   "chat.ephemeral.start": "Temporären Chat starten",
   "chat.ephemeral.dialogTitle": "Temporären Chat starten",
-  "chat.ephemeral.dialogLead": "Ein separater Nur-Text-Chat zu zweit, unabhängig von Ihren normalen Direktnachrichten. Nachrichten verschwinden automatisch nach dem Lesen oder wenn sie ungelesen bleiben.",
+  "chat.ephemeral.dialogLead":
+    "Ein separater Nur-Text-Chat zu zweit, unabhängig von Ihren normalen Direktnachrichten. Nachrichten verschwinden automatisch nach dem Lesen oder wenn sie ungelesen bleiben.",
   "chat.ephemeral.personLabel": "Empfänger",
   "chat.ephemeral.readTimerLabel": "Verschwinden nach dem Lesen (Sekunden)",
   "chat.ephemeral.unreadLifetimeLabel": "Verschwinden bei Nichtlesen (Sekunden)",
@@ -1234,14 +1338,18 @@ export default {
   "chat.ephemeral.notificationBody": "Neue selbstlöschende Nachricht",
   "chat.ephemeral.bannerTimers": "Verschwindet {read} nach dem Lesen · ungelesen nach {unread}.",
   "chat.ephemeral.bannerEndRights": "Beide Teilnehmer können diesen Chat für beide beenden.",
-  "chat.ephemeral.bannerLimits": "Selbstlöschende Nachrichten verhindern keine Screenshots oder Sicherungen und löschen keinen bereits kopierten Text.",
-  "chat.ephemeral.endedBanner": "Diese temporäre Unterhaltung wurde für beide Teilnehmer beendet. Es können keine weiteren Nachrichten gesendet werden.",
+  "chat.ephemeral.bannerLimits":
+    "Selbstlöschende Nachrichten verhindern keine Screenshots oder Sicherungen und löschen keinen bereits kopierten Text.",
+  "chat.ephemeral.endedBanner":
+    "Diese temporäre Unterhaltung wurde für beide Teilnehmer beendet. Es können keine weiteren Nachrichten gesendet werden.",
   "chat.ephemeral.timersAction": "Timer",
   "chat.ephemeral.timersTitle": "Timer für selbstlöschende Nachrichten ändern",
-  "chat.ephemeral.timersNote": "Änderungen gelten nur für neue Nachrichten. Bereits gesendete Nachrichten verschwinden zum ursprünglich festgelegten Zeitpunkt.",
+  "chat.ephemeral.timersNote":
+    "Änderungen gelten nur für neue Nachrichten. Bereits gesendete Nachrichten verschwinden zum ursprünglich festgelegten Zeitpunkt.",
   "chat.ephemeral.endAction": "Für beide beenden",
   "chat.ephemeral.endTitle": "Temporären Chat für beide beenden?",
-  "chat.ephemeral.endText": "Wenn Sie diese Unterhaltung beenden, sind sofort keine weiteren Nachrichten mehr möglich und alle Nachrichten dieser Sitzung werden für beide Teilnehmer entfernt. Ihre normalen Direktnachrichten mit {name} bleiben unverändert.",
+  "chat.ephemeral.endText":
+    "Wenn Sie diese Unterhaltung beenden, sind sofort keine weiteren Nachrichten mehr möglich und alle Nachrichten dieser Sitzung werden für beide Teilnehmer entfernt. Ihre normalen Direktnachrichten mit {name} bleiben unverändert.",
   "chat.ephemeral.countdownRead": "Verschwindet in {remaining}",
   "chat.ephemeral.countdownUnread": "Ungelesen · noch {remaining}",
   "chat.ephemeral.plainTextPlaceholder": "Selbstlöschende Nur-Text-Nachricht an {name} schreiben",
@@ -1257,7 +1365,8 @@ export default {
   "chat.policy.ephemeral.minUnread": "Mindestdauer für ungelesene Nachrichten (Sekunden)",
   "chat.policy.ephemeral.defaultUnread": "Standarddauer für ungelesene Nachrichten (Sekunden)",
   "chat.policy.ephemeral.maxUnread": "Höchstdauer für ungelesene Nachrichten (Sekunden)",
-  "chat.policy.ephemeral.note": "Standardmäßig deaktiviert. Temporäre Chats sind von normalen Direktnachrichten getrennt und lassen nur reinen Text zu. Geltende rechtliche Aufbewahrungspflichten und Aufbewahrungsregeln werden stets eingehalten.",
+  "chat.policy.ephemeral.note":
+    "Standardmäßig deaktiviert. Temporäre Chats sind von normalen Direktnachrichten getrennt und lassen nur reinen Text zu. Geltende rechtliche Aufbewahrungspflichten und Aufbewahrungsregeln werden stets eingehalten.",
   "chat.useAsEvidence": "Zu Projekt hinzufügen…",
   "chat.removeLinkPreview": "Linkvorschau entfernen",
   "chat.preview.card": "[{kind}] {title}",
@@ -1289,7 +1398,8 @@ export default {
   "chat.cardAccess.direct.commenter": "{name} kann kommentieren",
   "chat.cardAccess.direct.editor": "{name} kann bearbeiten",
   "chat.cardAccess.sharedWith": "Mit {count, plural, one {# Person} other {# Personen}} geteilt",
-  "chat.cardAccess.cannotOpen": "{count, plural, one {# Mitglied kann die Datei nicht öffnen} other {# Mitglieder können die Datei nicht öffnen}}",
+  "chat.cardAccess.cannotOpen":
+    "{count, plural, one {# Mitglied kann die Datei nicht öffnen} other {# Mitglieder können die Datei nicht öffnen}}",
   "chat.cardAccess.can.viewer": "Darf ansehen",
   "chat.cardAccess.can.commenter": "Kann kommentieren",
   "chat.cardAccess.can.editor": "Darf bearbeiten",
@@ -1297,12 +1407,14 @@ export default {
   "chat.cardAccess.removeSpace": "Bereichszugriff entfernen",
   "chat.cardAccess.removeDirect": "Zugriff entfernen",
   "chat.cardAccess.openSettings": "Freigabeeinstellungen öffnen",
-  "chat.forward.cannotOpen": "{file} · {count, plural, one {# Mitglied kann die Datei nicht öffnen} other {# Mitglieder können die Datei nicht öffnen}}",
+  "chat.forward.cannotOpen":
+    "{file} · {count, plural, one {# Mitglied kann die Datei nicht öffnen} other {# Mitglieder können die Datei nicht öffnen}}",
   "chat.forward.grantViewer": "Lesezugriff gewähren",
   "chat.linkPreview.card": "Linkvorschau: {title}",
   "chat.linkPreview.remove": "Linkvorschau entfernen",
   "chat.settings.outsideLinkPreviews": "Vorschau für externe Links anzeigen, die ich sende",
-  "chat.settings.outsideLinkPreviewsHint": "Für gesendete externe https-Links eine Vorschaukarte anzeigen. Bei deaktivierter Option wird nur der Link angezeigt.",
+  "chat.settings.outsideLinkPreviewsHint":
+    "Für gesendete externe https-Links eine Vorschaukarte anzeigen. Bei deaktivierter Option wird nur der Link angezeigt.",
   "chat.style.title": "Nachrichtenstil",
   "chat.style.help": "So sehen Nachrichten für Sie aus, im Browser und in der Desktop-App.",
   "chat.style.preset": "Stil",
@@ -1335,7 +1447,8 @@ export default {
   "chat.style.compactHint": "Namen nur in Gruppen. Uhrzeiten, wenn Sie auf eine Nachricht zeigen.",
   "chat.style.locked": "Ihre Organisation legt den Nachrichtenstil fest.",
   "chat.style.kept": "Ihr eigener Stil bleibt gespeichert und gilt wieder, sobald Sie wählen dürfen.",
-  "chat.style.from": "{level, select, person {Ihr eigener Stil.} group {Für Ihre Gruppe festgelegt.} department {Von Ihrer Abteilung festgelegt.} organization {Von Ihrer Organisation festgelegt.} deployment {Für diesen Arbeitsbereich festgelegt.} other {Folgt der Oberfläche des Arbeitsbereichs.}}",
+  "chat.style.from":
+    "{level, select, person {Ihr eigener Stil.} group {Für Ihre Gruppe festgelegt.} department {Von Ihrer Abteilung festgelegt.} organization {Von Ihrer Organisation festgelegt.} deployment {Für diesen Arbeitsbereich festgelegt.} other {Folgt der Oberfläche des Arbeitsbereichs.}}",
   "chat.style.reset": "Standardstil verwenden",
   "chat.style.preview": "Vorschau einer Gruppenunterhaltung",
   "chat.style.sampleName": "Maya Lin",
@@ -1351,7 +1464,8 @@ export default {
   "chat.style.admin.personal": "Eigenen Stil erlauben",
   "chat.style.admin.personalHint": "Wenn dies ausgeschaltet ist, sehen alle, für die es gilt, den Stil oben.",
   "chat.style.admin.personalDefault": "Eingeschaltet, solange Sie es nicht ausschalten.",
-  "chat.style.admin.from": "{level, select, here {Hier festgelegt.} group {Von einer Gruppe übernommen.} department {Von einer übergeordneten Abteilung übernommen.} organization {Von der Organisation übernommen.} deployment {Für diesen Arbeitsbereich festgelegt.} other {Folgt der Oberfläche des Arbeitsbereichs.}}",
+  "chat.style.admin.from":
+    "{level, select, here {Hier festgelegt.} group {Von einer Gruppe übernommen.} department {Von einer übergeordneten Abteilung übernommen.} organization {Von der Organisation übernommen.} deployment {Für diesen Arbeitsbereich festgelegt.} other {Folgt der Oberfläche des Arbeitsbereichs.}}",
   "chat.style.admin.inherit": "Übernehmen",
   "chat.style.admin.inheritStyle": "Nachrichtenstil übernehmen",
   "chat.style.admin.inheritPersonal": "Übernehmen, ob ein eigener Stil erlaubt ist",
@@ -1361,7 +1475,8 @@ export default {
   "chat.policy.linkPreviews.withGuests": "Vorschau externer Links in Unterhaltungen mit Gästen zulassen",
   "chat.policy.linkPreviews.cacheMinutes": "Speicherdauer im Vorschau-Cache (Minuten, 0 deaktiviert ihn)",
   "chat.policy.linkPreviews.blockedDomains": "Für Linkvorschauen gesperrte Domains",
-  "chat.policy.linkPreviews.allowedDomains": "Für Linkvorschauen erlaubte Domains (leer lassen, um alle nicht gesperrten zuzulassen)",
+  "chat.policy.linkPreviews.allowedDomains":
+    "Für Linkvorschauen erlaubte Domains (leer lassen, um alle nicht gesperrten zuzulassen)",
   "chat.policy.linkPreviews.domainsHint": "example.com, docs.partner.org",
   "chat.deleteMessage": "Löschen",
   "chat.linkCopied": "Link kopiert",
@@ -1390,8 +1505,10 @@ export default {
   "chat.capture.screenshotName": "Screenshot",
   "chat.capture.recordingName": "Bildschirmaufnahme",
   "chat.capture.problem.unsupported": "Ihr Browser kann den Bildschirm hier nicht aufnehmen.",
-  "chat.capture.problem.busy": "Prüfen Sie in den Systemeinstellungen die Berechtigung zur Bildschirmaufnahme und wählen Sie dann ein geöffnetes Fenster aus.",
-  "chat.capture.loadFailed": "Die Aufnahmewerkzeuge konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+  "chat.capture.problem.busy":
+    "Prüfen Sie in den Systemeinstellungen die Berechtigung zur Bildschirmaufnahme und wählen Sie dann ein geöffnetes Fenster aus.",
+  "chat.capture.loadFailed":
+    "Die Aufnahmewerkzeuge konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "chat.capture.problem.failed": "Aufnahme fehlgeschlagen. Versuchen Sie es erneut.",
   "chat.capture.addToMessage": "Zur Nachricht hinzufügen",
   "chat.capture.addedAndCopied": "Zur Nachricht hinzugefügt und kopiert",
@@ -1424,7 +1541,8 @@ export default {
   "chat.video.camera": "Ihre Kamera",
   "chat.video.review": "Ihre Videonachricht",
   "chat.video.opening": "Kamera wird geöffnet…",
-  "chat.video.denied": "Erlauben Sie dieser Website den Zugriff auf Kamera und Mikrofon, um eine Videonachricht aufzunehmen.",
+  "chat.video.denied":
+    "Erlauben Sie dieser Website den Zugriff auf Kamera und Mikrofon, um eine Videonachricht aufzunehmen.",
   "chat.video.noCamera": "Kamera oder Mikrofon nicht gefunden. Prüfen Sie Ihre Geräte und versuchen Sie es erneut.",
   "chat.video.busy": "Schließen Sie andere Apps, die Kamera oder Mikrofon verwenden, und versuchen Sie es erneut.",
   "chat.video.failed": "Die Aufnahme war nicht möglich.",
@@ -1444,7 +1562,8 @@ export default {
   "chat.cover.upload": "Titelbild hochladen",
   "chat.cover.replace": "Titelbild ersetzen",
   "chat.cover.restore": "Standardcollage wiederherstellen",
-  "chat.cover.collageHint": "Bis Sie ein eigenes Titelbild hochladen, werden die Profilbilder von bis zu 9 Mitgliedern angezeigt.",
+  "chat.cover.collageHint":
+    "Bis Sie ein eigenes Titelbild hochladen, werden die Profilbilder von bis zu 9 Mitgliedern angezeigt.",
   "chat.cover.customHint": "Alle in dieser Unterhaltung sehen das eigene Titelbild.",
   "chat.cover.cannotRead": "Das ausgewählte Bild konnte nicht gelesen werden.",
   "chat.cover.invalidType": "Wählen Sie ein Bild im Format PNG, JPEG oder WebP.",
@@ -1460,8 +1579,10 @@ export default {
   "chat.desk.back": "Zurück zu allen",
   "chat.desk.file": "Hat {name} geteilt",
   "chat.desk.files": "Hier geteilt",
-  "chat.desk.headline": "{count, plural, one {# Unterhaltung mit neuen Nachrichten} other {# Unterhaltungen mit neuen Nachrichten}}",
-  "chat.desk.latest": "{count, plural, =0 {{name}: {text}} one {# ungelesene Unterhaltung. {name}: {text}} other {# ungelesene Unterhaltungen. {name}: {text}}}",
+  "chat.desk.headline":
+    "{count, plural, one {# Unterhaltung mit neuen Nachrichten} other {# Unterhaltungen mit neuen Nachrichten}}",
+  "chat.desk.latest":
+    "{count, plural, =0 {{name}: {text}} one {# ungelesene Unterhaltung. {name}: {text}} other {# ungelesene Unterhaltungen. {name}: {text}}}",
   "chat.desk.like": "Mit 👍 reagieren",
   "chat.desk.liked": "👍 an {name} gesendet",
   "chat.desk.lines": "Letzte Nachrichten mit {name}",
@@ -1494,14 +1615,18 @@ export default {
   "chat.desk.show": "Nachrichten mit {name}",
   "chat.desk.showNew": "Neue Nachrichten mit {name}",
   "chat.desk.unread": "ungelesen",
-  "chat.secretary.access": "{members, plural, one {# Mitglied benötigt Zugriff} other {# Mitglieder benötigen Zugriff}} · {files, plural, one {# Datei} other {# Dateien}}",
-  "chat.secretary.accessUnknown": "{files, plural, one {Einige Mitglieder können diese Datei nicht öffnen} other {Der Zugriff auf # Dateien ist eingeschränkt}}",
+  "chat.secretary.access":
+    "{members, plural, one {# Mitglied benötigt Zugriff} other {# Mitglieder benötigen Zugriff}} · {files, plural, one {# Datei} other {# Dateien}}",
+  "chat.secretary.accessUnknown":
+    "{files, plural, one {Einige Mitglieder können diese Datei nicht öffnen} other {Der Zugriff auf # Dateien ist eingeschränkt}}",
   "chat.secretary.shareFiles": "Dateien freigeben",
   "chat.secretary.backToDraft": "Zurück zum Entwurf",
   "chat.secretary.shareNote": "Die Freigabe gilt sofort. Ihre Antwort bleibt bis zum Senden in den Entwürfen.",
-  "chat.post.restricted": "{count, plural, one {Zugriff auf # Ressource eingeschränkt} other {Zugriff auf # Ressourcen eingeschränkt}}",
+  "chat.post.restricted":
+    "{count, plural, one {Zugriff auf # Ressource eingeschränkt} other {Zugriff auf # Ressourcen eingeschränkt}}",
   "chat.secretary.invalidPost": "Ihr Sekretariat konnte die Karte nicht erstellen. Stellen Sie die Anfrage erneut.",
-  "chat.widget.messages.description": "Was man Ihnen geschrieben hat, eine Sprechblase pro Person, mit Antwort direkt an Ort und Stelle.",
+  "chat.widget.messages.description":
+    "Was man Ihnen geschrieben hat, eine Sprechblase pro Person, mit Antwort direkt an Ort und Stelle.",
   "chat.widget.messages.label": "Chat",
   "chat.shared.commenter": "Darf kommentieren",
 };

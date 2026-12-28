@@ -1,17 +1,19 @@
 import { randomUUID } from "node:crypto";
 import type { CalendarProviderAbilities, ExternalBusyKind } from "@open-workspace/calendar-contracts/coexistence";
 import type { TimeZoneId } from "@open-workspace/core/localization";
-import { expandSeries, type EventSeries } from "@open-workspace/intl/recurrence";
-import { createTimeService, epochMilliseconds, instant, type ITimeService } from "@open-workspace/intl/time";
+import { expandSeries } from "@open-workspace/intl/recurrence";
+import type { EventSeries } from "@open-workspace/intl/recurrence";
+import { createTimeService, epochMilliseconds, instant } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import { DEFAULT_COLOR, primaryId } from "../access.ts";
 import type { CalendarRepository, EventRecord } from "../repository.ts";
-import {
-  normalizeBusySpans,
-  type CalendarBusySpan,
-  type CalendarProvider,
-  type CalendarProviderContext,
-  type CalendarWriteEventInput,
-  type CalendarWriteEventResult,
+import { normalizeBusySpans } from "./types.ts";
+import type {
+  CalendarBusySpan,
+  CalendarProvider,
+  CalendarProviderContext,
+  CalendarWriteEventInput,
+  CalendarWriteEventResult,
 } from "./types.ts";
 
 /*
@@ -41,7 +43,11 @@ export function workspaceCalendarProvider(
 ): CalendarProvider {
   const time = deps.time ?? createTimeService();
 
-  async function projectSpans(ctx: CalendarProviderContext, range: { from: number; to: number }, classify: boolean): Promise<CalendarBusySpan[]> {
+  async function projectSpans(
+    ctx: CalendarProviderContext,
+    range: { from: number; to: number },
+    classify: boolean,
+  ): Promise<CalendarBusySpan[]> {
     const repo = deps.repository;
     if (!repo) return [];
     const cals = await repo.calendars(ctx.workspace, ctx.userId);
@@ -60,7 +66,8 @@ export function workspaceCalendarProvider(
     const window = { from: instant(range.from), to: instant(range.to), viewerZone };
     const spans: CalendarBusySpan[] = [];
     for (const ev of all) {
-      if (ev.responses?.some((r) => r.person === ctx.userId && (r.response === "declined" || r.response === "agent"))) continue;
+      if (ev.responses?.some((r) => r.person === ctx.userId && (r.response === "declined" || r.response === "agent")))
+        continue;
       const kind = busyKindOf(ev);
       if (!kind) continue;
       let occs: { startAt: number; endAt: number }[] = [];

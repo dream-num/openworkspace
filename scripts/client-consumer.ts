@@ -1,5 +1,6 @@
 // Compiled and run in a temporary consumer project with only the packed client installed.
-import { createWorkspaceClient, type ClientOptions } from "@open-workspace/client";
+import { createWorkspaceClient } from "@open-workspace/client";
+import type { ClientOptions } from "@open-workspace/client";
 
 export async function exercise(options: ClientOptions) {
   const client = createWorkspaceClient(options);
@@ -15,7 +16,7 @@ export async function exercise(options: ClientOptions) {
 }
 
 // These calls catch a generated catalog that has accidentally widened to string or unknown.
-function checkTypes(client: ReturnType<typeof createWorkspaceClient>) {
+export function checkTypes(client: ReturnType<typeof createWorkspaceClient>) {
   // @ts-expect-error This capability does not exist.
   client.call("drive.folder.unknown", {});
   // @ts-expect-error The folder name is required.

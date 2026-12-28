@@ -11,14 +11,15 @@
  */
 import assert from "node:assert/strict";
 import { fork } from "node:child_process";
-import { once } from "node:events";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
 import { after, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
+import type { Headers } from "../../apps/api/src/testing.ts";
 import { timelineArrivals } from "../../modules/chat/client/arrivals.ts";
 import { conversationRefresh } from "../../modules/chat/client/conversation-refresh.ts";
-import type { Headers } from "../../apps/api/src/testing.ts";
-import { LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "../../platform/core/src/live.ts";
+import { LIVE_PROTOCOL, LIVE_ROUTE } from "../../platform/core/src/live.ts";
+import type { LiveServerMessage } from "../../platform/core/src/live.ts";
 import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
 
 const groups = Number(process.env.CHAT_LOAD_ROOMS ?? 2);
@@ -52,7 +53,10 @@ test("RT1: HTTP sends and WebSocket receipts in built-in spaces", async (context
   const native = process.env.CHAT_LOAD_NATIVE;
   assert.ok(!bus || database, "cluster load requires a shared PostgreSQL fixture");
   async function host(secondary: boolean) {
-    const child = fork(new URL("./live-host.mts", import.meta.url), [], { execArgv: ["--experimental-strip-types"], env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
+    const child = fork(new URL("./live-host.mts", import.meta.url), [], {
+      execArgv: ["--experimental-strip-types"],
+      env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+    });
     const exited = once(child, "exit");
     context.after(async () => {
       if (child.connected) child.disconnect();
@@ -62,20 +66,31 @@ test("RT1: HTTP sends and WebSocket receipts in built-in spaces", async (context
       const controller = new AbortController();
       const gone = () => controller.abort();
       child.once("exit", gone);
-      try { return (await once(child, "message", { signal: controller.signal }))[0]; }
-      finally { child.off("exit", gone); }
+      try {
+        return (await once(child, "message", { signal: controller.signal }))[0];
+      } finally {
+        child.off("exit", gone);
+      }
     }
     child.send({ users, database, secondary, bus, native });
     const ready = await receive();
-    return { ...ready, sample() { child.send("sample"); return receive(); } };
+    return {
+      ...ready,
+      sample() {
+        child.send("sample");
+        return receive();
+      },
+    };
   }
   const hosts = [await host(false)];
   if (bus) hosts.push(await host(true));
   const sessions: Headers[] = hosts[0].sessions;
   async function capability(index: number, name: string, input: object) {
     const response = await fetch(`${hosts[index % hosts.length].address}/workspace-api/capabilities/${name}`, {
-      method: "POST", headers: { ...sessions[index], "content-type": "application/json" },
-      body: JSON.stringify(input), signal: AbortSignal.timeout(120_000),
+      method: "POST",
+      headers: { ...sessions[index], "content-type": "application/json" },
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(120_000),
     });
     const result = await response.json();
     assert.equal(response.status, 200, `${name}: ${response.status} ${result.code}`);
@@ -95,19 +110,29 @@ test("RT1: HTTP sends and WebSocket receipts in built-in spaces", async (context
   function openTimeline(user: number, conversation: string) {
     const seen = new Set<string>();
     const sidebar = conversationRefresh({
-      list: async filter => {
+      list: async (filter) => {
         pending++;
         refreshes++;
-        try { return await capability(user, "chat.conversation.list", filter); }
-        catch (error) { readErrors.push(error); throw error; }
-        finally { pending--; }
+        try {
+          return await capability(user, "chat.conversation.list", filter);
+        } catch (error) {
+          readErrors.push(error);
+          throw error;
+        } finally {
+          pending--;
+        }
       },
-      activity: async ids => {
+      activity: async (ids) => {
         pending++;
         refreshes++;
-        try { return await capability(user, "chat.conversation.list", { ids, activityOnly: true }); }
-        catch (error) { readErrors.push(error); throw error; }
-        finally { pending--; }
+        try {
+          return await capability(user, "chat.conversation.list", { ids, activityOnly: true });
+        } catch (error) {
+          readErrors.push(error);
+          throw error;
+        } finally {
+          pending--;
+        }
       },
       show() {},
       reloadExtras() {},
@@ -134,21 +159,29 @@ test("RT1: HTTP sends and WebSocket receipts in built-in spaces", async (context
         try {
           await capability(user, "chat.read.mark", { conversation, message });
           marks++;
-          if (count === seconds * rate / groups) drained++;
+          if (count === (seconds * rate) / groups) drained++;
           sidebar.changed(conversation);
-        } catch (error) { readErrors.push(error); }
+        } catch (error) {
+          readErrors.push(error);
+        }
       },
       canRead: () => true,
       retry: () => false,
-      failed: error => readErrors.push(error),
+      failed: (error) => readErrors.push(error),
     });
-    context.after(() => { stream.stop(); sidebar.stop(); });
+    context.after(() => {
+      stream.stop();
+      sidebar.stop();
+    });
     return {
       start(position: number) {
         stream.start([{ id: "", position, text: "", conversation }], position);
         sidebar.reload();
       },
-      changed() { stream.changed(); sidebar.changed(conversation); },
+      changed() {
+        stream.changed();
+        sidebar.changed(conversation);
+      },
     };
   }
   const rooms: string[] = [];
@@ -171,11 +204,15 @@ test("RT1: HTTP sends and WebSocket receipts in built-in spaces", async (context
   const updates: Promise<void>[] = [];
   for (let first = 0; first < people; first += size) {
     const room = await capability(first, "chat.conversation.create", {
-      kind: "space", name: `Room ${first}`, people: users.slice(first + 1, first + Math.min(500, size)),
+      kind: "space",
+      name: `Room ${first}`,
+      people: users.slice(first + 1, first + Math.min(500, size)),
     });
     for (let offset = 500; offset < size; offset += 400) {
       await capability(first, "chat.member.add", {
-        conversation: room.id, people: users.slice(first + offset, first + Math.min(offset + 400, size)), history: { mode: "all" },
+        conversation: room.id,
+        people: users.slice(first + offset, first + Math.min(offset + 400, size)),
+        history: { mode: "all" },
       });
     }
     const view = await capability(first, "chat.conversation.get", { conversation: room.id });
@@ -184,24 +221,30 @@ test("RT1: HTTP sends and WebSocket receipts in built-in spaces", async (context
     const timelines: ReturnType<typeof openTimeline>[] = [];
     const subscribed = new Set<number>();
     for (let reader = 0; reader < readers; reader++) {
-      const user = first + (reader + 1) % size;
+      const user = first + ((reader + 1) % size);
       const headers = sessions[user];
       const shard = shards[first / size][user % hosts.length];
       const timeline = reader < active ? openTimeline(user, room.id) : undefined;
       if (timeline) timelines.push(timeline);
-      const socket = new WebSocket(hosts[user % hosts.length].live.replace("http:", "ws:") + LIVE_ROUTE, { protocols: [LIVE_PROTOCOL], headers });
+      const socket = new WebSocket(hosts[user % hosts.length].live.replace("http:", "ws:") + LIVE_ROUTE, {
+        protocols: [LIVE_PROTOCOL],
+        headers,
+      });
       context.after(() => socket.close());
       await new Promise<void>((resolve, reject) => {
         socket.onopen = () => resolve();
         socket.onerror = () => reject(new Error("Live connection failed"));
       });
-      socket.onclose = () => { disconnects++; };
+      socket.onclose = () => {
+        disconnects++;
+      };
       socket.onmessage = ({ data }) => {
         const message: LiveServerMessage = JSON.parse(String(data));
         if (message.type === "error" && message.code === "invalid_input") subscribed.add(reader);
         if (message.type === "reset") {
           shard.resets++;
-          if (shard.firstResetMs < 0) shard.firstResetMs = measuredAt === undefined ? 0 : Math.ceil(performance.now() - measuredAt);
+          if (shard.firstResetMs < 0)
+            shard.firstResetMs = measuredAt === undefined ? 0 : Math.ceil(performance.now() - measuredAt);
           resets++;
           reasons.set(message.reason, (reasons.get(message.reason) ?? 0) + 1);
         }
@@ -222,7 +265,10 @@ test("RT1: HTTP sends and WebSocket receipts in built-in spaces", async (context
           }
         }
         if (message.event.type !== "chat.message.created") return;
-        if (message.event.subject !== room.id) { wrongRoom++; return; }
+        if (message.event.subject !== room.id) {
+          wrongRoom++;
+          return;
+        }
         const id = (message.event.data as { message: string }).message;
         const times = received.get(id) ?? new Map<number, number>();
         if (times.has(reader)) duplicates++;
@@ -234,7 +280,9 @@ test("RT1: HTTP sends and WebSocket receipts in built-in spaces", async (context
         received.set(id, times);
         if (launches.has(id)) timeline?.changed();
       };
-      socket.send(JSON.stringify({ type: "subscribe", types: opened || probes ? ["chat.*"] : ["chat.message.created"] }));
+      socket.send(
+        JSON.stringify({ type: "subscribe", types: opened || probes ? ["chat.*"] : ["chat.message.created"] }),
+      );
       // Subscribe has no acknowledgment. The ordered reply to an invalid frame
       // proves the subscription reached the hub before the warm-up HTTP write.
       socket.send("{}");
@@ -253,28 +301,30 @@ test("RT1: HTTP sends and WebSocket receipts in built-in spaces", async (context
   }
 
   if (opened) {
-    assert.equal(seconds * rate % groups, 0, "give each room the same number of messages");
+    assert.equal((seconds * rate) % groups, 0, "give each room the same number of messages");
     while (pending) await sleep(20);
   }
-  const before = await Promise.all(hosts.map(host => host.sample()));
+  const before = await Promise.all(hosts.map((host) => host.sample()));
   const wall = Date.now();
   const cpu = process.cpuUsage();
   const started = performance.now();
   measuredAt = started;
-  const sample = setInterval(() => { peakRss = Math.max(peakRss, process.memoryUsage.rss()); }, 200);
+  const sample = setInterval(() => {
+    peakRss = Math.max(peakRss, process.memoryUsage.rss());
+  }, 200);
   context.after(() => clearInterval(sample));
   const acknowledgements: number[] = [];
   const drift: number[] = [];
   const sends: Promise<void>[] = [];
   const failures: unknown[] = [];
   for (let i = 0; i < seconds * rate; i++) {
-    const due = started + i * 1000 / rate;
+    const due = started + (i * 1000) / rate;
     if (due > performance.now()) await sleep(due - performance.now());
     const group = i % groups;
     // Reserve a distinct set of read probes. A later post from a sampled
     // reader could otherwise advance that reader past the requested message.
     const writers = probes ? size - seconds : size;
-    const sender = group * size + Math.floor(i / groups) % writers;
+    const sender = group * size + (Math.floor(i / groups) % writers);
     const id = randomUUID();
     const launched = performance.now();
     drift.push(launched - due);
@@ -286,28 +336,52 @@ test("RT1: HTTP sends and WebSocket receipts in built-in spaces", async (context
     // room but carries no message ID, so two outstanding marks would be ambiguous.
     const target = group * size + writers + slot;
     const text = sample ? "@" + users[target] : `Load ${i}`;
-    const ref = { kind: "person", id: users[target], resource: { workspace: "default", type: "chat.conversation", id: conversation } };
+    const ref = {
+      kind: "person",
+      id: users[target],
+      resource: { workspace: "default", type: "chat.conversation", id: conversation },
+    };
     if (sample) mentions.set(id, target);
-    sends.push(capability(sender, "chat.message.send", {
-      conversation, id, text, ...(sample && { mentions: [{ start: 0, length: text.length, ref }] }),
-    }).then(() => {
-      acknowledgements.push(performance.now() - launched);
-      if (!sample) return;
-      marking.set(target, performance.now());
-      updates.push(capability(target, "chat.read.mark", { conversation, message: id })
-        .then(result => {
-          marks++;
-          if (!result.moved) {
-            unchanged++;
-            marking.delete(target);
-          }
-        }, error => { readErrors.push(error); }));
-    }, error => { failures.push(error); }));
+    sends.push(
+      capability(sender, "chat.message.send", {
+        conversation,
+        id,
+        text,
+        ...(sample && { mentions: [{ start: 0, length: text.length, ref }] }),
+      }).then(
+        () => {
+          acknowledgements.push(performance.now() - launched);
+          if (!sample) return;
+          marking.set(target, performance.now());
+          updates.push(
+            capability(target, "chat.read.mark", { conversation, message: id }).then(
+              (result) => {
+                marks++;
+                if (!result.moved) {
+                  unchanged++;
+                  marking.delete(target);
+                }
+              },
+              (error) => {
+                readErrors.push(error);
+              },
+            ),
+          );
+        },
+        (error) => {
+          failures.push(error);
+        },
+      ),
+    );
   }
   await Promise.all(sends);
   const done = performance.now();
   await Promise.all(updates);
-  while ((delivered < readers * acknowledgements.length || mentions.size || marking.size) && performance.now() < done + 30_000) await sleep(25);
+  while (
+    (delivered < readers * acknowledgements.length || mentions.size || marking.size) &&
+    performance.now() < done + 30_000
+  )
+    await sleep(25);
   if (opened) {
     while (!readErrors.length && drained < groups * active && performance.now() < done + 30_000) await sleep(25);
     await sleep(550);
@@ -316,25 +390,68 @@ test("RT1: HTTP sends and WebSocket receipts in built-in spaces", async (context
   const used = process.cpuUsage(cpu);
   const elapsed = performance.now() - started;
   const end = Date.now();
-  const samples = await Promise.all(hosts.map(host => host.sample()));
-  const live = [...launches].flatMap(([id, at]) => [...received.get(id)?.values() ?? []].map(time => time - at));
-  console.log(JSON.stringify({
-    database: postgres ? "postgres" : "sqlite", people, groups, readersPerRoom: readers, rate, seconds, sent: sends.length,
-    acknowledged: acknowledgements.length, failed: failures.length, received: live.length, duplicates, wrongRoom, wrongInbox, resets, receipts,
-    acknowledgementsPerSecond: acknowledgements.length * 1000 / (done - started),
-    sendP95Ms: p95(acknowledgements, sends.length), liveP95Ms: p95(live, readers * sends.length),
-    transport: native ? "rust" : "node", wall, end,
-    disconnects, resetReasons: Object.fromEntries(reasons), shards, launchP95Ms: p95(drift, sends.length),
-    servers: samples.map((stats, i) => ({
-      pid: hosts[i].pid, nativePid: hosts[i].nativePid,
-      cores: (stats.micros - before[i].micros) / 1000 / elapsed, peakKiB: stats.peakKiB,
-      calls: database ? stats.calls - before[i].calls : undefined,
-      loopMaxMs: stats.loopMaxMs, loopP95Ms: stats.loopP95Ms, pipe: stats.pipe,
-    })),
-    driverCores: (used.user + used.system) / 1000 / elapsed, driverPeakRss: peakRss,
-    ...(probes && { notices: notices.length, notificationP95Ms: p95(notices, seconds), marks, unchanged, positions: positions.length, readP95Ms: p95(positions, seconds) }),
-    ...(opened && { activePerRoom: active, pages, marks, refreshes, bodies: bodies.length, bodyP95Ms: p95(bodies, active * sends.length), repeated, drained, readErrors: readErrors.length }),
-  }));
+  const samples = await Promise.all(hosts.map((host) => host.sample()));
+  const live = [...launches].flatMap(([id, at]) => [...(received.get(id)?.values() ?? [])].map((time) => time - at));
+  console.log(
+    JSON.stringify({
+      database: postgres ? "postgres" : "sqlite",
+      people,
+      groups,
+      readersPerRoom: readers,
+      rate,
+      seconds,
+      sent: sends.length,
+      acknowledged: acknowledgements.length,
+      failed: failures.length,
+      received: live.length,
+      duplicates,
+      wrongRoom,
+      wrongInbox,
+      resets,
+      receipts,
+      acknowledgementsPerSecond: (acknowledgements.length * 1000) / (done - started),
+      sendP95Ms: p95(acknowledgements, sends.length),
+      liveP95Ms: p95(live, readers * sends.length),
+      transport: native ? "rust" : "node",
+      wall,
+      end,
+      disconnects,
+      resetReasons: Object.fromEntries(reasons),
+      shards,
+      launchP95Ms: p95(drift, sends.length),
+      servers: samples.map((stats, i) => ({
+        pid: hosts[i].pid,
+        nativePid: hosts[i].nativePid,
+        cores: (stats.micros - before[i].micros) / 1000 / elapsed,
+        peakKiB: stats.peakKiB,
+        calls: database ? stats.calls - before[i].calls : undefined,
+        loopMaxMs: stats.loopMaxMs,
+        loopP95Ms: stats.loopP95Ms,
+        pipe: stats.pipe,
+      })),
+      driverCores: (used.user + used.system) / 1000 / elapsed,
+      driverPeakRss: peakRss,
+      ...(probes && {
+        notices: notices.length,
+        notificationP95Ms: p95(notices, seconds),
+        marks,
+        unchanged,
+        positions: positions.length,
+        readP95Ms: p95(positions, seconds),
+      }),
+      ...(opened && {
+        activePerRoom: active,
+        pages,
+        marks,
+        refreshes,
+        bodies: bodies.length,
+        bodyP95Ms: p95(bodies, active * sends.length),
+        repeated,
+        drained,
+        readErrors: readErrors.length,
+      }),
+    }),
+  );
   if (failures.length) throw failures[0];
   if (probes) {
     if (readErrors.length) throw readErrors[0];

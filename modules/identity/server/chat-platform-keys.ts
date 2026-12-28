@@ -11,7 +11,11 @@ export const keysRetryAfterMs = 60_000;
 // A platform's chain of documents is short (Bot Framework's is two). A connector that keeps naming addresses is stopped.
 const maxReads = 4;
 
-interface Kept { keys: string; readAt: number; until: number }
+interface Kept {
+  keys: string;
+  readAt: number;
+  until: number;
+}
 
 /**
  * The keys platforms publish for what they sign, read through the guarded transport outside any transaction and
@@ -41,7 +45,15 @@ export function publishedKeys(transport: GuardedOutsideTransport, now: () => num
       const address = URL.parse(step.read);
       if (address?.protocol !== "https:" || reads === maxReads) return refused(connector);
       try {
-        answers.push(await transport({ method: "GET", url: address.href, headers: { accept: "application/json" }, body: "", timeoutMs: ATTEMPT_TIMEOUT }));
+        answers.push(
+          await transport({
+            method: "GET",
+            url: address.href,
+            headers: { accept: "application/json" },
+            body: "",
+            timeoutMs: ATTEMPT_TIMEOUT,
+          }),
+        );
       } catch {
         // The platform did not answer. What was kept stays until its time, and a delivery a minute later asks again.
         return refused(connector);
@@ -66,7 +78,7 @@ export function publishedKeys(transport: GuardedOutsideTransport, now: () => num
     async current(connector: ChatPlatformConnector): Promise<string | undefined> {
       const entry = kept.get(connector.platform);
       if (entry && entry.until > now()) return entry.keys;
-      return await once(connector) ?? (entry && entry.until > now() ? entry.keys : undefined);
+      return (await once(connector)) ?? (entry && entry.until > now() ? entry.keys : undefined);
     },
     /** After a delivery did not verify: the keys read again, so that a key the platform has just added is found,
      * or nothing when what is kept was read within the last five minutes. */

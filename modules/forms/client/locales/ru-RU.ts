@@ -114,7 +114,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "Шапка формы",
   "forms.header.hint": "Это изображение появится над заголовком и на миниатюрах формы.",
-  "forms.header.external": "В шапке используется внешнее изображение. Выберите «Другие параметры → По URL», чтобы скопировать его на миниатюры.",
+  "forms.header.external":
+    "В шапке используется внешнее изображение. Выберите «Другие параметры → По URL», чтобы скопировать его на миниатюры.",
   "forms.header.crop": "Форма сохраняет изображение целиком. Настройте кадрирование здесь или измените его позже.",
   "forms.header.respondent": "В форме",
   "forms.header.thumbnail": "Миниатюра",
@@ -198,7 +199,8 @@ export default {
   "forms.builder.changeArt": "Изменить шапку",
   "forms.builder.chooseArt": "Добавить шапку",
   "forms.builder.removeArt": "Удалить шапку",
-  "forms.gallery.summary": "{category} · {count, plural, one {# вопрос} few {# вопроса} many {# вопросов} other {# вопроса}}",
+  "forms.gallery.summary":
+    "{category} · {count, plural, one {# вопрос} few {# вопроса} many {# вопросов} other {# вопроса}}",
   "forms.home.aiDraftButton": "Создать черновик с ИИ",
   "forms.home.aiPromptPlaceholder": "Опишите форму…",
   "forms.home.blankForm": "Пустая форма",
@@ -222,7 +224,8 @@ export default {
   "forms.publish.audienceLabel": "Кто может отвечать",
   "forms.publish.closeForm": "Закрыть форму",
   "forms.publish.closedNotice": "Форма закрыта, записи ответов заблокированы.",
-  "forms.publish.collaboratorsHint": "Соавторы могут изменять вопросы и просматривать ответы в соответствии с правами на Диске.",
+  "forms.publish.collaboratorsHint":
+    "Соавторы могут изменять вопросы и просматривать ответы в соответствии с правами на Диске.",
   "forms.publish.copyLink": "Копировать ссылку",
   "forms.publish.generatePrefill": "Создать ссылку с заполненными полями",
   "forms.publish.includeDescendants": "Включить подотделы",
@@ -230,10 +233,12 @@ export default {
   "forms.publish.manageCollaborators": "Управление редакторами и читателями",
   "forms.publish.prefillFailed": "Не удалось создать ссылку с заполненными полями.",
   "forms.publish.prefillHeading": "Ссылка с заполненными полями",
-  "forms.publish.publicPolicyDisabledHint": "Публичные ссылки отключены политикой организации. Администратор может включить их в разделе «Администрирование › Приложения › Формы».",
+  "forms.publish.publicPolicyDisabledHint":
+    "Публичные ссылки отключены политикой организации. Администратор может включить их в разделе «Администрирование › Приложения › Формы».",
   "forms.publish.publishButton": "Опубликовать форму",
   "forms.publish.publishedNotice": "Форма опубликована.",
-  "forms.publish.signInRequiredWarning": "Текущие настройки формы или вопросы с загрузкой файлов требуют входа. Общедоступный просмотр будет запрещён.",
+  "forms.publish.signInRequiredWarning":
+    "Текущие настройки формы или вопросы с загрузкой файлов требуют входа. Общедоступный просмотр будет запрещён.",
   "forms.publish.targetIdsLabel": "Целевые ID (через запятую)",
   "forms.publish.title": "Публикация и общий доступ",
   "forms.qtype.checkboxGrid": "Сетка флажков",
@@ -263,13 +268,15 @@ export default {
   "forms.quiz.pointsBadge": "{points} б.",
   "forms.quiz.pointsLabel": "Баллы",
   "forms.quiz.releaseAll": "Опубликовать все оценки",
-  "forms.quiz.releasedCount": "Опубликованы оценки за {count, plural, one {# ответ} few {# ответа} many {# ответов} other {# ответа}}.",
+  "forms.quiz.releasedCount":
+    "Опубликованы оценки за {count, plural, one {# ответ} few {# ответа} many {# ответов} other {# ответа}}.",
   "forms.quiz.releasedNotice": "Оценка сохранена и опубликована. Запись смарт-таблицы заблокирована.",
   "forms.quiz.saveGrades": "Сохранить оценки",
   "forms.responses.acceptingLabel": "Принимать ответы",
   "forms.responses.acceptingOff": "Приём ответов приостановлен.",
   "forms.responses.acceptingOn": "Приём ответов открыт.",
-  "forms.responses.aiNeedsText": "Добавьте вопрос с кратким или развёрнутым ответом и получите текстовый ответ для обобщения.",
+  "forms.responses.aiNeedsText":
+    "Добавьте вопрос с кратким или развёрнутым ответом и получите текстовый ответ для обобщения.",
   "forms.responses.aiSummarize": "Обобщить с помощью ИИ",
   "forms.responses.aiSummaryHeading": "Сводка ответов от ИИ",
   "forms.responses.anonymousRespondent": "Анонимный респондент",
@@ -290,14 +297,16 @@ export default {
   "forms.responses.recordLocked": "Запись заблокирована",
   "forms.responses.recordLockedDeleteHint": "Заблокированные ответы нельзя удалить.",
   "forms.responses.sheetLinked": "Ответов синхронизировано со связанной таблицей: {count}.",
-  "forms.responses.smartTableOneWayHint": "Новые ответы автоматически синхронизируются со связанной смарт-таблицей. Изменения в самой таблице не влияют на исходный журнал ответов здесь.",
+  "forms.responses.smartTableOneWayHint":
+    "Новые ответы автоматически синхронизируются со связанной смарт-таблицей. Изменения в самой таблице не влияют на исходный журнал ответов здесь.",
   "forms.responses.statAvg": "Среднее: {value}",
   "forms.responses.statMax": "Макс.: {value}",
   "forms.responses.statMin": "Мин.: {value}",
   "forms.responses.tabIndividual": "Отдельные ответы",
   "forms.responses.tabQuestion": "Вопрос",
   "forms.responses.tabSummary": "Сводка",
-  "forms.runner.anonymousBanner": "Анонимная внутренняя форма. Мы проверяем вашу личность, чтобы каждый мог ответить только один раз. Читатели ответов не увидят ваши данные.",
+  "forms.runner.anonymousBanner":
+    "Анонимная внутренняя форма. Мы проверяем вашу личность, чтобы каждый мог ответить только один раз. Читатели ответов не увидят ваши данные.",
   "forms.runner.challengeAnswerLabel": "Ответ на проверочный вопрос",
   "forms.runner.challengeFailed": "Не удалось загрузить проверочный вопрос.",
   "forms.runner.challengeHeading": "Нужна быстрая проверка",
@@ -449,5 +458,5 @@ export default {
   "forms.share.manager": "Управление доступом к таблице",
   "forms.share.commenter": "Комментирование таблицы",
   "forms.share.viewerHint": "Чтение всей связанной таблицы, включая все ответы.",
-  "forms.share.editorHint": "Редактирование вопросов и связанной таблицы, включая ответы."
+  "forms.share.editorHint": "Редактирование вопросов и связанной таблицы, включая ответы.",
 };

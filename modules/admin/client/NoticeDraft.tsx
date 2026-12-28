@@ -1,8 +1,16 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
 import type { NoticeChannel, NoticeRequest, NoticeView } from "@open-workspace/core/notification";
+import { createContext, useContext, useState } from "react";
+import type { ReactNode } from "react";
 
 type Kind = "organization" | "group" | "person";
-export interface Review { id: string; draft: NoticeRequest; audience: NoticeView["audience"]; digest: string; count: number; submission: string }
+export interface Review {
+  id: string;
+  draft: NoticeRequest;
+  audience: NoticeView["audience"];
+  digest: string;
+  count: number;
+  submission: string;
+}
 
 // The console is keyed by session and grants. Keep the draft and any unresolved submission together
 // while visiting another Admin page. Returning to the editor always requires a fresh confirmation.
@@ -18,11 +26,26 @@ function useComposer() {
   const [failure, setFailure] = useState("");
   const [said, setSaid] = useState("");
   return {
-    kind, setKind, uncertain, setUncertain,
-    target, setTarget, title, setTitle,
-    text, setText, channels, setChannels,
-    urgent, setUrgent, busy, setBusy,
-    failure, setFailure, said, setSaid,
+    kind,
+    setKind,
+    uncertain,
+    setUncertain,
+    target,
+    setTarget,
+    title,
+    setTitle,
+    text,
+    setText,
+    channels,
+    setChannels,
+    urgent,
+    setUrgent,
+    busy,
+    setBusy,
+    failure,
+    setFailure,
+    said,
+    setSaid,
   };
 }
 

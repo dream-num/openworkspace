@@ -194,7 +194,20 @@ export const chatPollOptionViewSchema: JsonSchema = {
 export const chatPollViewSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "conversation", "messageId", "question", "options", "multiple", "anonymous", "state", "createdBy", "totalVoters", "hasVoted", "createdAt"],
+  required: [
+    "id",
+    "conversation",
+    "messageId",
+    "question",
+    "options",
+    "multiple",
+    "anonymous",
+    "state",
+    "createdBy",
+    "totalVoters",
+    "hasVoted",
+    "createdAt",
+  ],
   properties: {
     id: { type: "string" },
     conversation: { type: "string" },
@@ -226,7 +239,12 @@ export const chatSurveyQuestionSchema: JsonSchema = {
     id: { type: "string", minLength: 1, maxLength: 100 },
     prompt: { type: "string", minLength: 1, maxLength: 500 },
     kind: { type: "string", enum: [...surveyQuestionKinds] },
-    options: { type: "array", minItems: POLL_OPTION_MIN, maxItems: POLL_OPTION_MAX, items: { type: "string", minLength: 1, maxLength: 200 } },
+    options: {
+      type: "array",
+      minItems: POLL_OPTION_MIN,
+      maxItems: POLL_OPTION_MAX,
+      items: { type: "string", minLength: 1, maxLength: 200 },
+    },
     multiple: { type: "boolean" },
     required: { type: "boolean" },
   },
@@ -272,7 +290,19 @@ export const chatSurveyQuestionSummarySchema: JsonSchema = {
 export const chatSurveyViewSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "conversation", "messageId", "title", "anonymous", "state", "questions", "responseCount", "hasAnswered", "createdBy", "createdAt"],
+  required: [
+    "id",
+    "conversation",
+    "messageId",
+    "title",
+    "anonymous",
+    "state",
+    "questions",
+    "responseCount",
+    "hasAnswered",
+    "createdBy",
+    "createdAt",
+  ],
   properties: {
     id: { type: "string" },
     conversation: { type: "string" },
@@ -300,7 +330,16 @@ export const chatSurveyViewSchema: JsonSchema = {
 export const spaceStandupConfigSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["conversation", "enabled", "time", "cutoffMinutes", "remindAfterMinutes", "questions", "participants", "version"],
+  required: [
+    "conversation",
+    "enabled",
+    "time",
+    "cutoffMinutes",
+    "remindAfterMinutes",
+    "questions",
+    "participants",
+    "version",
+  ],
   properties: {
     conversation: { type: "string" },
     enabled: { type: "boolean" },
@@ -330,7 +369,19 @@ const standupAnswerEntrySchema: JsonSchema = {
 export const spaceStandupRoundSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "conversation", "date", "state", "questions", "expected", "responded", "missing", "askedAt", "remindAt", "cutoffAt"],
+  required: [
+    "id",
+    "conversation",
+    "date",
+    "state",
+    "questions",
+    "expected",
+    "responded",
+    "missing",
+    "askedAt",
+    "remindAt",
+    "cutoffAt",
+  ],
   properties: {
     id: { type: "string" },
     conversation: { type: "string" },
@@ -382,7 +433,8 @@ export const spaceStandupRoundSchema: JsonSchema = {
 export function asksToCreatePoll(text: string): boolean {
   const cleaned = text.trim();
   if (!cleaned) return false;
-  if (/\b(create|make|start|run|post|open)\s+(a\s+)?(anonymous\s+)?(multi(?:ple)?[- ]choice\s+)?poll\b/i.test(cleaned)) return true;
+  if (/\b(create|make|start|run|post|open)\s+(a\s+)?(anonymous\s+)?(multi(?:ple)?[- ]choice\s+)?poll\b/i.test(cleaned))
+    return true;
   if (/\bpoll\s*[:：]/i.test(cleaned)) return true;
   if (/(发起|创建|新建|开一个|做一个|来一个).{0,8}(投票|民调)/u.test(cleaned)) return true;
   if (/投票\s*[:：]/u.test(cleaned)) return true;
@@ -413,11 +465,15 @@ export function parsePollRequest(text: string): ParsedPollRequest | undefined {
   if (!working) return undefined;
 
   const anonymous = /\b(anonymous|anonymously|secret)\b/i.test(working) || /匿名/u.test(working);
-  const multiple = /\b(multi(?:ple)?[- ]choice|multiple\s+answers|multiple\s+options|select\s+all)\b/i.test(working) || /多选/u.test(working);
+  const multiple =
+    /\b(multi(?:ple)?[- ]choice|multiple\s+answers|multiple\s+options|select\s+all)\b/i.test(working) ||
+    /多选/u.test(working);
 
   // Extract closing duration ("closes in 30 minutes", "for 2 hours", "30分钟后结束").
   let closeInMinutes: number | undefined;
-  const durationMatch = working.match(/(?:\b(?:closes?\s+in|close\s+after|for|ends?\s+in)\s+(\d+)\s*(min(?:ute)?s?|hr?s?|hours?|days?)\b|(\d+)\s*(分钟|小时|天)(?:后)?(?:结束|截止|关闭)?)/iu);
+  const durationMatch = working.match(
+    /(?:\b(?:closes?\s+in|close\s+after|for|ends?\s+in)\s+(\d+)\s*(min(?:ute)?s?|hr?s?|hours?|days?)\b|(\d+)\s*(分钟|小时|天)(?:后)?(?:结束|截止|关闭)?)/iu,
+  );
   if (durationMatch) {
     const amount = Number(durationMatch[1] ?? durationMatch[3]);
     const unit = (durationMatch[2] ?? durationMatch[4] ?? "").toLowerCase();
@@ -427,12 +483,19 @@ export function parsePollRequest(text: string): ParsedPollRequest | undefined {
       else closeInMinutes = amount;
       closeInMinutes = Math.min(43200, Math.max(1, closeInMinutes));
     }
-    working = (working.slice(0, durationMatch.index) + " " + working.slice((durationMatch.index ?? 0) + durationMatch[0].length)).trim();
+    working = (
+      working.slice(0, durationMatch.index) +
+      " " +
+      working.slice((durationMatch.index ?? 0) + durationMatch[0].length)
+    ).trim();
   }
 
   // Strip leading command verb phrase.
   working = working
-    .replace(/^(?:please\s+)?(?:create|make|start|run|post|open)\s+(?:an?\s+)?(?:anonymous\s+)?(?:multi(?:ple)?[- ]choice\s+)?poll\s*(?:about|on|for)?\s*[:：-]?\s*/i, "")
+    .replace(
+      /^(?:please\s+)?(?:create|make|start|run|post|open)\s+(?:an?\s+)?(?:anonymous\s+)?(?:multi(?:ple)?[- ]choice\s+)?poll\s*(?:about|on|for)?\s*[:：-]?\s*/i,
+      "",
+    )
     .replace(/^poll\s*[:：-]\s*/i, "")
     .replace(/^(?:请)?(?:发起|创建|新建|开一个|做一个|来一个)(?:匿名|多选)?(?:投票|民调)\s*[:：-]?\s*/u, "")
     .replace(/^投票\s*[:：-]\s*/u, "")
@@ -464,7 +527,10 @@ export function parsePollRequest(text: string): ParsedPollRequest | undefined {
     }
   }
 
-  question = question.replace(/^[""「]+|[""」]+$/g, "").replace(/\s*[,，;；-]\s*$/, "").trim();
+  question = question
+    .replace(/^[""「]+|[""」]+$/g, "")
+    .replace(/\s*[,，;；-]\s*$/, "")
+    .trim();
   const splitParts = (raw: string): string[] => {
     const cleaned = raw.replace(/[。.!！]+$/, "").trim();
     if (/[|\n;；]/.test(cleaned)) return cleaned.split(/[|\n;；]+/);
@@ -520,7 +586,11 @@ export function isPersonOffOnDay(
   date: string,
   timeZone: TimeZoneId,
   busy: readonly { start: string | number; end: string | number }[],
-  workingHours?: { timeZone: TimeZoneId; workingDays: readonly number[]; hours: readonly { start: string; end: string }[] },
+  workingHours?: {
+    timeZone: TimeZoneId;
+    workingDays: readonly number[];
+    hours: readonly { start: string; end: string }[];
+  },
 ): boolean {
   const zone = workingHours?.timeZone ?? timeZone;
   const noonMs = dayStartMs + Math.floor((dayEndMs - dayStartMs) / 2);

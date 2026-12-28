@@ -5,11 +5,7 @@ export interface IUnitComparisonViewerMessages {
   readonly entity: (entityType: string) => string;
   readonly entityAt: (entityType: string, index: number) => string;
   readonly changePath: (path: readonly string[]) => string;
-  readonly changeValue: (
-    entityType: string,
-    path: readonly string[],
-    value: unknown,
-  ) => string | undefined;
+  readonly changeValue: (entityType: string, path: readonly string[], value: unknown) => string | undefined;
   readonly renderFailed: string;
   readonly itemCount: (count: number) => string;
   readonly propertyCount: (count: number) => string;

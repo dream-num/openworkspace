@@ -12,8 +12,10 @@ export default {
   "meet.minutesPost.recap": "{name} 요약: {title}",
   "meet.minutesPost.title": "‘{title}’ 회의록",
   "meet.minutesPost.untitled": "{name} 회의 요약",
-  "meet.narration.empty": "‘{fileName}’의 {kind, select, slide {전체 슬라이드 {totalPages, number}장 중 {number, number}번째입니다} sheet {전체 시트 {totalPages, number}개 중 {number, number}번째입니다} other {전체 {totalPages, number}페이지 중 {number, number}페이지입니다}}.",
-  "meet.narration.page": "{kind, select, slide {슬라이드} sheet {시트} other {페이지}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
+  "meet.narration.empty":
+    "‘{fileName}’의 {kind, select, slide {전체 슬라이드 {totalPages, number}장 중 {number, number}번째입니다} sheet {전체 시트 {totalPages, number}개 중 {number, number}번째입니다} other {전체 {totalPages, number}페이지 중 {number, number}페이지입니다}}.",
+  "meet.narration.page":
+    "{kind, select, slide {슬라이드} sheet {시트} other {페이지}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
   "meet.notify.agentMuted": "{agent}이(가) 마이크를 음소거했습니다({reason}). 언제든 직접 음소거를 해제할 수 있습니다.",
   "meet.notify.agentMutedDefault": "{agent}이(가) 마이크를 음소거했습니다. 언제든 직접 음소거를 해제할 수 있습니다.",
   "meet.notify.followupDue": "{agent} 알림: ‘{title}’ 마감일은 {due}입니다",
@@ -21,5 +23,5 @@ export default {
   "meet.notify.followupOverdue": "{agent}: {owner}님의 ‘{title}’ 마감일({due})이 지났습니다",
   "meet.notify.minutesReview": "{title} 회의록이 준비되었습니다. 게시 전에 검토하세요",
   "meet.notify.waitingGuest": "{name}님이 회의 참여를 기다리고 있습니다. {agent}의 입장 허용 요청을 검토하세요.",
-  "meet.speech.introduction": "저는 {owner} 님의 AI 어시스턴트 {name}입니다."
+  "meet.speech.introduction": "저는 {owner} 님의 AI 어시스턴트 {name}입니다.",
 };

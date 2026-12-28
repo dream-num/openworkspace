@@ -16,14 +16,18 @@ interface Listed {
  * model of a connection another test removed.
  */
 export async function turnOnWithDefaults(call: Call, only?: string[]) {
-  const { defaults, features } = await call("models.feature.list", {}) as Listed;
+  const { defaults, features } = (await call("models.feature.list", {})) as Listed;
   const of = (kind: string) => defaults.find((entry) => entry.kind === kind)?.model;
   const turned: string[] = [];
   for (const feature of features) {
     if (only && !only.includes(feature.id)) continue;
     const uses = feature.uses.filter((use) => use.enabled);
     if (!uses.length || !uses.every((use) => of(use.kind))) continue;
-    await call("models.feature.enable", { feature: feature.id, expectedVersion: feature.version, uses: uses.map((use) => ({ use: use.id, model: of(use.kind) })) });
+    await call("models.feature.enable", {
+      feature: feature.id,
+      expectedVersion: feature.version,
+      uses: uses.map((use) => ({ use: use.id, model: of(use.kind) })),
+    });
     turned.push(feature.id);
   }
   return turned;
@@ -31,8 +35,9 @@ export async function turnOnWithDefaults(call: Call, only?: string[]) {
 
 /** Turns these features off for the caller's organization, where they are on. */
 export async function turnOff(call: Call, ids: string[]) {
-  const { features } = await call("models.feature.list", {}) as Listed & { features: { enabled?: boolean }[] };
+  const { features } = (await call("models.feature.list", {})) as Listed & { features: { enabled?: boolean }[] };
   for (const feature of features as (Listed["features"][number] & { enabled: boolean })[]) {
-    if (ids.includes(feature.id) && feature.enabled) await call("models.feature.disable", { feature: feature.id, expectedVersion: feature.version });
+    if (ids.includes(feature.id) && feature.enabled)
+      await call("models.feature.disable", { feature: feature.id, expectedVersion: feature.version });
   }
 }

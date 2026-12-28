@@ -36,7 +36,8 @@ export default {
   "admin.notices.irreversible": "Không thể thu hồi. Hủy để sửa thông báo hoặc đổi người nhận.",
   "admin.notices.uncertain": "Chưa xác nhận đã gửi. Kiểm tra danh sách đã gửi trước khi tạo thông báo mới.",
   "admin.review.reload": "Kiểm tra lại",
-  "admin.review.jobs": "Thành viên mất ứng dụng và công cụ. Tác vụ dừng ở bước sau. Giữ nguyên việc đã xong. Chưa rõ số tác vụ đang chạy.",
+  "admin.review.jobs":
+    "Thành viên mất ứng dụng và công cụ. Tác vụ dừng ở bước sau. Giữ nguyên việc đã xong. Chưa rõ số tác vụ đang chạy.",
   "admin.review.consumers": "Dịch vụ dùng các giao diện này · {names}",
   "admin.review.none": "Chưa khai báo",
   "admin.review.saving": "Đang áp dụng…",
@@ -46,17 +47,20 @@ export default {
   "admin.review.direct": "Đã chọn",
   "admin.review.related": "Thay đổi phụ thuộc",
   "admin.review.unchanged": "Không đổi",
-  "admin.review.visibility": "Áp dụng cho thành viên, công cụ và tác vụ theo lịch. Bật gói không cấp hay khôi phục quyền.",
+  "admin.review.visibility":
+    "Áp dụng cho thành viên, công cụ và tác vụ theo lịch. Bật gói không cấp hay khôi phục quyền.",
   "admin.review.onlyEnabled": "Chỉ gói đang bật",
   "admin.phone.memberColumn": "Thành viên",
-  "admin.phone.memberHint": "Chọn thành viên để gán số máy lẻ. Chỉnh sửa số tại đây rồi lưu trước khi thiết lập đường dây ngoài.",
+  "admin.phone.memberHint":
+    "Chọn thành viên để gán số máy lẻ. Chỉnh sửa số tại đây rồi lưu trước khi thiết lập đường dây ngoài.",
   "admin.phone.direct": "Đường dây riêng",
   "admin.phone.permission": "Quyền gọi ra",
   "admin.phone.setupLine": "Thiết lập đường dây",
   "admin.phone.accessFor": "Đường dây ngoài của {name}",
   "admin.phone.keepRoute": "Giữ lại ít nhất một người nhận hoặc gọi. Chọn Quản lý để thay đổi phân công.",
   "admin.phone.saveFirst": "Lưu hoặc hủy thay đổi trước khi thiết lập đường dây ngoài.",
-  "admin.phone.deploy": "Yêu cầu quản trị viên cấu hình địa chỉ nghe SIP và các mạng được phép rồi khởi động lại dịch vụ. Sau đó, làm mới trạng thái đường dây.",
+  "admin.phone.deploy":
+    "Yêu cầu quản trị viên cấu hình địa chỉ nghe SIP và các mạng được phép rồi khởi động lại dịch vụ. Sau đó, làm mới trạng thái đường dây.",
   "admin.phone.unlink": "Gỡ thành viên khỏi các đường dây ngoài trước khi xóa số máy lẻ.",
   "admin.phone.allowedPrefixes": "Đầu số được phép",
   "admin.phone.internalOnly": "Chỉ nội bộ",
@@ -71,8 +75,10 @@ export default {
   "admin.phone.checkNumbers": "Xác nhận số máy lẻ",
   "admin.phone.numberHint": "Giữ hoặc sửa số đề xuất. Lưu để bật cuộc gọi nội bộ mà không cần nhà mạng.",
   "admin.phone.setUp": "Đã thiết lập máy lẻ",
-  "admin.phone.tryHint": "Nhờ đồng nghiệp đăng nhập trên thiết bị khác. Mở mục Cuộc gọi trong Meet, gọi số máy lẻ của họ và kiểm tra xem cả hai có nghe thấy nhau không.",
-  "admin.phone.askHint": "Nhờ hai thành viên có số máy lẻ đăng nhập và gọi cho nhau trong Meet. Để gọi từ tài khoản này, hãy tự gán số máy lẻ.",
+  "admin.phone.tryHint":
+    "Nhờ đồng nghiệp đăng nhập trên thiết bị khác. Mở mục Cuộc gọi trong Meet, gọi số máy lẻ của họ và kiểm tra xem cả hai có nghe thấy nhau không.",
+  "admin.phone.askHint":
+    "Nhờ hai thành viên có số máy lẻ đăng nhập và gọi cho nhau trong Meet. Để gọi từ tài khoản này, hãy tự gán số máy lẻ.",
   "admin.phone.openCalls": "Mở cuộc gọi",
   "admin.phone.done": "Xong",
   "admin.phone.formatExtension": "Nhập 4 đến 8 chữ số, không bắt đầu bằng 0.",
@@ -87,12 +93,15 @@ export default {
   "admin.phone.network": "Cài đặt cuộc họp và chẩn đoán mạng",
   "admin.phone.rosterError": "Không tải được nhân viên.",
   "admin.phone.addNumber": "Thêm số",
-  "admin.phone.reuse": "Dùng lại kết nối này và thông tin xác thực của kết nối. Đặt riêng quyền nhận và thực hiện cuộc gọi cho số mới.",
-  "admin.phone.affects": "Thay đổi đối với kết nối cũng áp dụng cho {count} số khác. Mỗi số vẫn giữ nguyên các quyền riêng.",
+  "admin.phone.reuse":
+    "Dùng lại kết nối này và thông tin xác thực của kết nối. Đặt riêng quyền nhận và thực hiện cuộc gọi cho số mới.",
+  "admin.phone.affects":
+    "Thay đổi đối với kết nối cũng áp dụng cho {count} số khác. Mỗi số vẫn giữ nguyên các quyền riêng.",
   "admin.phone.auto": "Tự động · theo nhà cung cấp",
   "admin.phone.srtp": "Yêu cầu mã hóa âm thanh (SRTP)",
   "admin.phone.plain": "RTP không mã hóa",
-  "admin.phone.needTls": "Yêu cầu quản trị viên hệ thống thiết lập địa chỉ lắng nghe TLS và chứng chỉ cho cuộc gọi đến.",
+  "admin.phone.needTls":
+    "Yêu cầu quản trị viên hệ thống thiết lập địa chỉ lắng nghe TLS và chứng chỉ cho cuộc gọi đến.",
   "admin.phone.region": "Số không có mã quốc gia",
   "admin.phone.global": "Bao gồm mã quốc gia",
   "admin.phone.us": "Bắc Mỹ (+1)",
@@ -100,35 +109,45 @@ export default {
   "admin.phone.ringGroup": "Đổ chuông đồng thời",
   "admin.phone.routeHint": "Chọn thành viên để điện thoại của họ cùng đổ chuông khi có người gọi đến số này.",
   "admin.phone.callerHint": "Chọn người có thể gọi từ số này, rồi đặt phạm vi được phép gọi và giới hạn sử dụng.",
-  "admin.phone.firstAnswer": "Chọn thêm thành viên. Người trả lời đầu tiên sẽ nhận cuộc gọi. Nếu một người từ chối, chỉ điện thoại của người đó ngừng đổ chuông.",
+  "admin.phone.firstAnswer":
+    "Chọn thêm thành viên. Người trả lời đầu tiên sẽ nhận cuộc gọi. Nếu một người từ chối, chỉ điện thoại của người đó ngừng đổ chuông.",
   "admin.phone.diagnostics": "Kiểm thử và chẩn đoán",
   "admin.phone.probe": "Báo hiệu SIP",
   "admin.phone.authorized": "Thành viên được phép gọi đi · {count}",
-  "admin.phone.noDial": "OPTIONS chỉ kiểm tra báo hiệu. Một số nhà cung cấp không phản hồi. Thao tác kiểm tra này không bao giờ thực hiện cuộc gọi.",
+  "admin.phone.noDial":
+    "OPTIONS chỉ kiểm tra báo hiệu. Một số nhà cung cấp không phản hồi. Thao tác kiểm tra này không bao giờ thực hiện cuộc gọi.",
   "admin.phone.checkSip": "Kiểm tra báo hiệu",
   "admin.phone.noResponse": "Không có phản hồi · {time}",
   "admin.phone.testNumber": "Số nhận cuộc gọi thử",
   "admin.phone.preview": "Xem lại trong Meet",
   "admin.phone.charge": "Kiểm tra số đích và số hiển thị của người gọi trong Meet. Cuộc gọi có thể phát sinh cước phí.",
-  "admin.phone.receiveTest": "Gọi đến {number} từ một điện thoại khác. Trả lời trong Meet và kiểm tra xem hai bên có nghe được nhau không.",
-  "admin.phone.telnyxSteps": "Trong Telnyx, gán số này và một Outbound Voice Profile đã bật cho cùng một kết nối. Kiểm tra Allowed Destinations và các giới hạn trong thời gian dùng thử.",
-  "admin.phone.twilioSteps": "Trong Twilio, kiểm tra số được gán cho trung kế, URI nhận cuộc gọi, quyền gọi đi và quyền theo khu vực địa lý.",
-  "admin.phone.sipSteps": "Kiểm tra số hiển thị của người gọi, quy tắc quay số, tuyến cuộc gọi đến và các định dạng âm thanh mà nhà cung cấp hỗ trợ.",
-  "admin.phone.verification": "Tài khoản này chỉ có thể gọi đến các số đã xác minh. Kiểm tra số nhận cuộc gọi và cấp tài khoản.",
+  "admin.phone.receiveTest":
+    "Gọi đến {number} từ một điện thoại khác. Trả lời trong Meet và kiểm tra xem hai bên có nghe được nhau không.",
+  "admin.phone.telnyxSteps":
+    "Trong Telnyx, gán số này và một Outbound Voice Profile đã bật cho cùng một kết nối. Kiểm tra Allowed Destinations và các giới hạn trong thời gian dùng thử.",
+  "admin.phone.twilioSteps":
+    "Trong Twilio, kiểm tra số được gán cho trung kế, URI nhận cuộc gọi, quyền gọi đi và quyền theo khu vực địa lý.",
+  "admin.phone.sipSteps":
+    "Kiểm tra số hiển thị của người gọi, quy tắc quay số, tuyến cuộc gọi đến và các định dạng âm thanh mà nhà cung cấp hỗ trợ.",
+  "admin.phone.verification":
+    "Tài khoản này chỉ có thể gọi đến các số đã xác minh. Kiểm tra số nhận cuộc gọi và cấp tài khoản.",
   "admin.phone.country": "Kiểm tra Allowed Destinations trong hồ sơ cuộc gọi đi.",
   "admin.phone.outboundProfile": "Liên kết một Outbound Voice Profile đã bật với kết nối này.",
   "admin.phone.identity": "Kiểm tra xem nhà cung cấp có cho phép hiển thị số này khi gọi đi không.",
   "admin.phone.budget": "Kiểm tra số dư, hạn mức chi tiêu hằng ngày và mức cước tối đa cho điểm đến.",
   "admin.phone.limit": "Kiểm tra giới hạn số cuộc gọi đồng thời của tài khoản, hồ sơ cuộc gọi đi và kết nối.",
   "admin.phone.credentials": "Đối chiếu tên người dùng và mật khẩu SIP với thông tin từ nhà cung cấp.",
-  "admin.phone.rejected": "Cuộc gọi bị từ chối. Hãy liên hệ với nhà cung cấp để kiểm tra số hiển thị của người gọi, các đích được phép gọi và trạng thái tài khoản.",
+  "admin.phone.rejected":
+    "Cuộc gọi bị từ chối. Hãy liên hệ với nhà cung cấp để kiểm tra số hiển thị của người gọi, các đích được phép gọi và trạng thái tài khoản.",
   "admin.phone.destination": "Kiểm tra số đích và mã quốc gia.",
-  "admin.phone.incompatible": "Kiểm tra bộ mã hóa và giải mã âm thanh, chế độ mã hóa bảo mật và mạng truyền đa phương tiện ở cả hai đầu.",
+  "admin.phone.incompatible":
+    "Kiểm tra bộ mã hóa và giải mã âm thanh, chế độ mã hóa bảo mật và mạng truyền đa phương tiện ở cả hai đầu.",
   "admin.phone.busy": "Máy bên kia đang bận. Vui lòng thử lại sau.",
   "admin.phone.unreachable": "Kiểm tra máy chủ SIP và nhật ký của nhà cung cấp tại thời điểm hiển thị.",
   "admin.phone.primary": "Đường dây mặc định cho cuộc gọi đi",
   "admin.phone.makePrimary": "Đặt làm mặc định",
-  "admin.phone.install": "Để cung cấp số máy lẻ hoặc đường dây điện thoại, hãy yêu cầu quản trị viên máy chủ cài đặt OWS Phone bằng lệnh ows add phone.",
+  "admin.phone.install":
+    "Để cung cấp số máy lẻ hoặc đường dây điện thoại, hãy yêu cầu quản trị viên máy chủ cài đặt OWS Phone bằng lệnh ows add phone.",
   "admin.phone.refresh": "Làm mới trạng thái đường dây",
   "admin.phone.connected": "Đã kết nối lúc {time} · Kiểm tra âm thanh với người bên kia",
   "admin.phone.failedRegistration": "Đăng ký không thành công. Kiểm tra thông tin xác thực và máy chủ.",
@@ -137,12 +156,15 @@ export default {
   "admin.phone.resume": "Tiếp tục",
   "admin.phone.stop": "Tắt điện thoại doanh nghiệp và kết thúc mọi cuộc gọi điện thoại",
   "admin.phone.confirmStop": "Xác nhận và gác máy",
-  "admin.phone.disconnect": "Tất cả cuộc gọi qua số máy lẻ và đường dây ngoài của tổ chức này sẽ kết thúc ngay. Các cuộc họp và cuộc gọi trong không gian làm việc vẫn tiếp tục.",
-  "admin.phone.drain": "Khi tạm dừng, bạn không thể gọi hoặc nhận cuộc gọi mới. Các cuộc gọi đang diễn ra có thể tiếp tục đến khi kết thúc.",
+  "admin.phone.disconnect":
+    "Tất cả cuộc gọi qua số máy lẻ và đường dây ngoài của tổ chức này sẽ kết thúc ngay. Các cuộc họp và cuộc gọi trong không gian làm việc vẫn tiếp tục.",
+  "admin.phone.drain":
+    "Khi tạm dừng, bạn không thể gọi hoặc nhận cuộc gọi mới. Các cuộc gọi đang diễn ra có thể tiếp tục đến khi kết thúc.",
   "admin.phone.title": "Điện thoại doanh nghiệp",
   "admin.phone.on": "Đã bật",
   "admin.phone.off": "Đã tắt",
-  "admin.phone.intro": "Gán số máy lẻ để các thành viên có thể gọi cho nhau trong Meet. Chỉ thêm nhà cung cấp khi cần gọi ra ngoài hoặc nhận cuộc gọi từ bên ngoài không gian làm việc.",
+  "admin.phone.intro":
+    "Gán số máy lẻ để các thành viên có thể gọi cho nhau trong Meet. Chỉ thêm nhà cung cấp khi cần gọi ra ngoài hoặc nhận cuộc gọi từ bên ngoài không gian làm việc.",
   "admin.phone.offline": "Dịch vụ điện thoại không hoạt động. Hãy yêu cầu quản trị viên hệ thống kiểm tra dịch vụ.",
   "admin.phone.extensions": "Số máy lẻ nội bộ",
   "admin.phone.extension": "Số máy lẻ",
@@ -158,7 +180,8 @@ export default {
   "admin.phone.registered": "Đã đăng ký",
   "admin.phone.pending": "Đang chờ đăng ký",
   "admin.phone.unverified": "Cần gọi thử",
-  "admin.phone.lineHint": "Hãy lưu các số máy lẻ trước. Dùng tài khoản và số điện thoại hiện có của nhà cung cấp. Cuộc gọi ra ngoài có thể phát sinh phí.",
+  "admin.phone.lineHint":
+    "Hãy lưu các số máy lẻ trước. Dùng tài khoản và số điện thoại hiện có của nhà cung cấp. Cuộc gọi ra ngoài có thể phát sinh phí.",
   "admin.phone.noSip": "Trước khi thêm nhà cung cấp, hãy yêu cầu quản trị viên triển khai bật kết nối SIP.",
   "admin.phone.twilio": "Twilio",
   "admin.phone.telnyx": "Telnyx",
@@ -166,8 +189,10 @@ export default {
   "admin.phone.connect": "Kết nối nhà cung cấp",
   "admin.phone.assign": "Gán số",
   "admin.phone.review": "Kiểm tra và bật",
-  "admin.phone.twilioHint": "Dùng Elastic SIP Trunking. Nhập tên miền gọi đi và kiểm tra để danh sách thông tin xác thực hoặc địa chỉ IP được phép khớp với danh sách trong Twilio. Không cần đăng ký.",
-  "admin.phone.telnyxHint": "Dùng kết nối SIP của Telnyx. Gán số cho kết nối đó và liên kết Outbound Voice Profile để gọi đi.",
+  "admin.phone.twilioHint":
+    "Dùng Elastic SIP Trunking. Nhập tên miền gọi đi và kiểm tra để danh sách thông tin xác thực hoặc địa chỉ IP được phép khớp với danh sách trong Twilio. Không cần đăng ký.",
+  "admin.phone.telnyxHint":
+    "Dùng kết nối SIP của Telnyx. Gán số cho kết nối đó và liên kết Outbound Voice Profile để gọi đi.",
   "admin.phone.sipHint": "Dùng máy chủ và tài khoản do nhà mạng hoặc quản trị viên tổng đài công ty cung cấp.",
   "admin.phone.guide": "Hướng dẫn của nhà cung cấp",
   "admin.phone.name": "Tên đường dây",
@@ -198,7 +223,8 @@ export default {
   "admin.phone.duration": "Số phút tối đa mỗi cuộc gọi",
   "admin.phone.concurrent": "Số cuộc gọi đồng thời tối đa",
   "admin.phone.checked": "Đã kiểm tra cấu hình và DNS. Chưa thực hiện cuộc gọi nào.",
-  "admin.phone.caution": "Kiểm tra số hiển thị cho người nhận, quyền và chi phí. Sau khi bật, hãy thử riêng cuộc gọi đến và cuộc gọi đi. Trong tình huống khẩn cấp, hãy dùng dịch vụ gọi khẩn cấp tại địa phương.",
+  "admin.phone.caution":
+    "Kiểm tra số hiển thị cho người nhận, quyền và chi phí. Sau khi bật, hãy thử riêng cuộc gọi đến và cuộc gọi đi. Trong tình huống khẩn cấp, hãy dùng dịch vụ gọi khẩn cấp tại địa phương.",
   "admin.phone.cutover": "Đăng ký tài khoản này có thể ngắt kết nối của điện thoại đang sử dụng.",
   "admin.phone.check": "Kiểm tra cấu hình",
   "admin.phone.next": "Tiếp theo",
@@ -211,7 +237,8 @@ export default {
   "admin.category.defaults": "Chế độ mặc định của tổ chức",
   "admin.assistant.settings": "Cài đặt của tổ chức",
   "admin.assistant.title": "Copilot cho nhân viên",
-  "admin.assistant.scope": "Đặt giá trị mặc định và giới hạn cho mọi người trong tổ chức này. Nếu chỉ muốn điều chỉnh trợ lý của mình, hãy dùng phần cài đặt cá nhân.",
+  "admin.assistant.scope":
+    "Đặt giá trị mặc định và giới hạn cho mọi người trong tổ chức này. Nếu chỉ muốn điều chỉnh trợ lý của mình, hãy dùng phần cài đặt cá nhân.",
   "admin.assistant.mine": "Tùy chọn của tôi",
   "admin.assistant.default": "Mặc định · thành viên có thể thay đổi",
   "admin.assistant.enforced": "Đã khóa cho mọi người",
@@ -246,27 +273,37 @@ export default {
   "admin.driveFileEvents": "Sự kiện tệp",
   "admin.driveActions": "Thao tác và các sự kiện khác",
   "admin.filterRegions": "Tìm theo tên hoặc mã vùng",
-  "admin.blockedModulesHint": "Chọn các mô-đun không được dùng trong trình kích hoạt hoặc các bước của luồng. Các luồng dùng những mô-đun này sẽ không vượt qua bước kiểm tra cho đến khi bạn cho phép lại.",
-  "admin.connectionDepartmentsHint": "Khi chỉ một số thành viên có quyền truy cập, thành viên của các phòng ban này và đơn vị trực thuộc có thể thêm kết nối dữ liệu cá nhân.",
-  "admin.connectionGroupsHint": "Khi chỉ một số thành viên có quyền truy cập, thành viên của các nhóm này có thể thêm kết nối dữ liệu cá nhân.",
-  "admin.creationKindsHint": "Chọn loại tệp mà thành viên có thể tạo hoặc tải lên. Các nhóm chỉ có thể thu hẹp phạm vi mà tổ chức cho phép.",
-  "admin.visibleDepartmentsHint": "Khi giới hạn phạm vi hiển thị của danh bạ ở một số phòng ban, thành viên sẽ thấy các phòng ban bạn chọn và cả phòng ban trực thuộc.",
+  "admin.blockedModulesHint":
+    "Chọn các mô-đun không được dùng trong trình kích hoạt hoặc các bước của luồng. Các luồng dùng những mô-đun này sẽ không vượt qua bước kiểm tra cho đến khi bạn cho phép lại.",
+  "admin.connectionDepartmentsHint":
+    "Khi chỉ một số thành viên có quyền truy cập, thành viên của các phòng ban này và đơn vị trực thuộc có thể thêm kết nối dữ liệu cá nhân.",
+  "admin.connectionGroupsHint":
+    "Khi chỉ một số thành viên có quyền truy cập, thành viên của các nhóm này có thể thêm kết nối dữ liệu cá nhân.",
+  "admin.creationKindsHint":
+    "Chọn loại tệp mà thành viên có thể tạo hoặc tải lên. Các nhóm chỉ có thể thu hẹp phạm vi mà tổ chức cho phép.",
+  "admin.visibleDepartmentsHint":
+    "Khi giới hạn phạm vi hiển thị của danh bạ ở một số phòng ban, thành viên sẽ thấy các phòng ban bạn chọn và cả phòng ban trực thuộc.",
   "admin.unlockAndInherit": "Mở khóa và dùng giá trị kế thừa",
   "admin.excludedStartPages": "Dịch vụ bị loại khỏi lựa chọn trang bắt đầu",
   "admin.languageRequired": "Chọn ít nhất một ngôn ngữ có sẵn.",
   "admin.languagesHint": "Chọn ngôn ngữ giao diện mà thành viên có thể dùng.",
   "admin.unavailableChoice": "{id} (không khả dụng)",
   "admin.choicesFailed": "Không thể tải các lựa chọn có sẵn.",
-  "admin.groupServicesHint": "Chọn các dịch vụ cần loại khỏi lựa chọn trang bắt đầu của nhóm này. Thành viên vẫn có thể dùng các dịch vụ đó. Để tắt một dịch vụ cho mọi người, hãy vào Ứng dụng › Tổng quan.",
-  "admin.servicesHint": "Chọn dịch vụ cần tắt cho mọi người. Ứng dụng tương ứng sẽ biến mất khỏi trình khởi chạy, các lệnh gọi dịch vụ bị chặn và nhiệm vụ dừng ở bước tiếp theo. Các dịch vụ bắt buộc vẫn được bật.",
+  "admin.groupServicesHint":
+    "Chọn các dịch vụ cần loại khỏi lựa chọn trang bắt đầu của nhóm này. Thành viên vẫn có thể dùng các dịch vụ đó. Để tắt một dịch vụ cho mọi người, hãy vào Ứng dụng › Tổng quan.",
+  "admin.servicesHint":
+    "Chọn dịch vụ cần tắt cho mọi người. Ứng dụng tương ứng sẽ biến mất khỏi trình khởi chạy, các lệnh gọi dịch vụ bị chặn và nhiệm vụ dừng ở bước tiếp theo. Các dịch vụ bắt buộc vẫn được bật.",
   "admin.myPreferences": "Ngôn ngữ và khu vực của tôi",
-  "admin.preferencesLead": "Đây là các giá trị mặc định của tổ chức. Thành viên có thể tự thay đổi ngôn ngữ, vùng định dạng và múi giờ nếu bạn không khóa các mục này.",
+  "admin.preferencesLead":
+    "Đây là các giá trị mặc định của tổ chức. Thành viên có thể tự thay đổi ngôn ngữ, vùng định dạng và múi giờ nếu bạn không khóa các mục này.",
   "admin.managedPreference": "Do quản trị viên quản lý",
   "admin.memberPreference": "Thành viên có thể tùy chỉnh",
   "admin.followsLanguage": "Theo ngôn ngữ giao diện của từng người",
-  "admin.noDepartmentOverrides": "Phòng ban này kế thừa chính sách của phòng ban cấp trên. Để thay đổi chính sách, hãy chọn dịch vụ hoặc tìm chính sách đó.",
+  "admin.noDepartmentOverrides":
+    "Phòng ban này kế thừa chính sách của phòng ban cấp trên. Để thay đổi chính sách, hãy chọn dịch vụ hoặc tìm chính sách đó.",
   "admin.noGroupOverrides": "Nhóm này chưa có ngoại lệ. Để thêm ngoại lệ, hãy lọc theo dịch vụ hoặc tìm chính sách.",
-  "admin.groupPoliciesLead": "Sau khi bạn lưu ngoại lệ, chỉ quản trị viên mới có thể thay đổi danh sách thành viên của nhóm này.",
+  "admin.groupPoliciesLead":
+    "Sau khi bạn lưu ngoại lệ, chỉ quản trị viên mới có thể thay đổi danh sách thành viên của nhóm này.",
   "admin.searchAllPolicies": "Tìm trong tất cả chính sách và dịch vụ",
   "admin.allPolicies": "Tất cả chính sách",
   "admin.departmentOverrides": "Đã đặt cho phòng ban này",
@@ -276,9 +313,11 @@ export default {
   "admin.category.signIn": "Đăng nhập và độ tin cậy",
   "admin.category.runtime": "Vận hành và giám sát",
   "admin.category.services": "Kết nối dịch vụ",
-  "admin.mappings.typeHint": "Dùng org. rồi đến tên bắt đầu bằng chữ hoa, chẳng hạn như org.Contract. Chủ sở hữu có thể gửi đề xuất thay đổi định nghĩa trong trung tâm phê duyệt.",
+  "admin.mappings.typeHint":
+    "Dùng org. rồi đến tên bắt đầu bằng chữ hoa, chẳng hạn như org.Contract. Chủ sở hữu có thể gửi đề xuất thay đổi định nghĩa trong trung tâm phê duyệt.",
   "admin.mappings.ownerId": "Chủ sở hữu loại (không bắt buộc)",
-  "admin.departmentPoliciesLead": "Thành viên áp dụng chính sách của phòng ban chính. Phòng ban con kế thừa chính sách của phòng ban cấp trên. Không thể thay đổi chính sách đã bị khóa ở cấp trên.",
+  "admin.departmentPoliciesLead":
+    "Thành viên áp dụng chính sách của phòng ban chính. Phòng ban con kế thừa chính sách của phòng ban cấp trên. Không thể thay đổi chính sách đã bị khóa ở cấp trên.",
   "admin.settingLockReason": "Lý do khóa (bắt buộc)",
   "admin.lockReasonHelp": "Giải thích cho thành viên vì sao chế độ cài đặt này là bắt buộc",
   "admin.developer.findEvent": "Tìm lược đồ sự kiện",
@@ -286,7 +325,8 @@ export default {
   "admin.tasks.search": "Tìm trong 200 nhiệm vụ gần nhất theo loại, người hoặc trạng thái",
   "admin.retention.checkMember": "Thành viên (không bắt buộc)",
   "admin.retention.pickUsers": "Thêm người vào phạm vi áp dụng lệnh bảo toàn dữ liệu pháp lý",
-  "admin.storage.firstPage": "Hiển thị tối đa {count} kết quả theo thứ tự dung lượng bộ nhớ đã dùng. Thu hẹp phạm vi tìm kiếm để tìm một mục cụ thể.",
+  "admin.storage.firstPage":
+    "Hiển thị tối đa {count} kết quả theo thứ tự dung lượng bộ nhớ đã dùng. Thu hẹp phạm vi tìm kiếm để tìm một mục cụ thể.",
   "admin.storage.searchDrives": "Tìm bộ nhớ dùng chung",
   "admin.storage.searchUsers": "Tìm theo tên hoặc email",
   "admin.access.action": "Thao tác",
@@ -303,8 +343,10 @@ export default {
   "admin.access.ask": "Tra cứu người và tệp",
   "admin.access.browser": "{name} trên {system}",
   "admin.access.browser.pending": "{browser} đang chờ phê duyệt.",
-  "admin.access.browser.revoked": "Đã thu hồi phê duyệt cho {browser}. Trình duyệt này không thể mở nội dung được bảo vệ.",
-  "admin.access.browser.unapproved": "{browser} chưa được duyệt cho mọi vị trí được bảo vệ. Phê duyệt đã bị từ chối, bị thu hồi hoặc hết hạn.",
+  "admin.access.browser.revoked":
+    "Đã thu hồi phê duyệt cho {browser}. Trình duyệt này không thể mở nội dung được bảo vệ.",
+  "admin.access.browser.unapproved":
+    "{browser} chưa được duyệt cho mọi vị trí được bảo vệ. Phê duyệt đã bị từ chối, bị thu hồi hoặc hết hạn.",
   "admin.access.choosePerson": "Chọn người",
   "admin.access.direct": "Chia sẻ trực tiếp",
   "admin.access.explain": "Giải thích",
@@ -314,7 +356,8 @@ export default {
   "admin.access.granted": "Vai trò đối với tệp: {role}. Nguồn cấp: {sources}.",
   "admin.access.hardware": "{browser} được duyệt đến {until}. Khóa được liên kết với phần cứng của thiết bị.",
   "admin.access.inBrowser": "{browser} được duyệt đến {until}. Khóa được lưu trong trình duyệt.",
-  "admin.access.inactive": "Không phải thành viên đang hoạt động. Người này chưa từng tham gia, đã bị đình chỉ hoặc bị xóa nên không thể truy cập tổ chức.",
+  "admin.access.inactive":
+    "Không phải thành viên đang hoạt động. Người này chưa từng tham gia, đã bị đình chỉ hoặc bị xóa nên không thể truy cập tổ chức.",
   "admin.access.inactiveRole": "Không có vai trò vì người này không phải thành viên đang hoạt động.",
   "admin.access.kind.agent": "Quy tắc của tác nhân",
   "admin.access.kind.browser": "Trình duyệt đã duyệt",
@@ -326,21 +369,26 @@ export default {
   "admin.access.kind.revocation": "Quyền truy cập đã thu hồi",
   "admin.access.kind.role": "Vai trò",
   "admin.access.kind.setting": "Chế độ cài đặt tệp",
-  "admin.access.lead": "Kiểm tra một người có thể mở, sửa, tải xuống hoặc chia sẻ tệp hay không và lý do. Xem tư cách thành viên, vai trò và nguồn cấp, cài đặt và bảo vệ tệp, trình duyệt được duyệt và quyền đã thu hồi. Hệ thống không đọc nội dung tệp.",
+  "admin.access.lead":
+    "Kiểm tra một người có thể mở, sửa, tải xuống hoặc chia sẻ tệp hay không và lý do. Xem tư cách thành viên, vai trò và nguồn cấp, cài đặt và bảo vệ tệp, trình duyệt được duyệt và quyền đã thu hồi. Hệ thống không đọc nội dung tệp.",
   "admin.access.limited": "Giới hạn bởi: {rule}.",
   "admin.access.locked": "Đã khoá",
   "admin.access.managers": "Quản trị viên tổ chức hoặc người quản lý bộ nhớ dùng chung",
   "admin.access.needs": "Vai trò cần có: {role}.",
   "admin.access.no": "Không",
-  "admin.access.noPrograms": "Chương trình, tác nhân, Copilot, dịch vụ lập chỉ mục và tạo ảnh bìa không thể truy cập nội dung.",
+  "admin.access.noPrograms":
+    "Chương trình, tác nhân, Copilot, dịch vụ lập chỉ mục và tạo ảnh bìa không thể truy cập nội dung.",
   "admin.access.noProtection": "Không có hạn chế nào khác về nơi người này có thể mở tệp.",
   "admin.access.noRevocations": "Không có quyền truy cập nào vào tệp này bị thu hồi.",
   "admin.access.noRole": "Người này không có vai trò đối với tệp.",
-  "admin.access.noneApproved": "Chưa có trình duyệt nào được duyệt. Hãy mở tệp trong trình duyệt bạn muốn dùng để yêu cầu phê duyệt.",
-  "admin.access.notShared": "Không có vai trò. Tệp không được chia sẻ với người này, nhóm của họ hay tổ chức. Họ cũng không thuộc bộ nhớ dùng chung đó.",
+  "admin.access.noneApproved":
+    "Chưa có trình duyệt nào được duyệt. Hãy mở tệp trong trình duyệt bạn muốn dùng để yêu cầu phê duyệt.",
+  "admin.access.notShared":
+    "Không có vai trò. Tệp không được chia sẻ với người này, nhóm của họ hay tổ chức. Họ cũng không thuộc bộ nhớ dùng chung đó.",
   "admin.access.owner": "Người này sở hữu tệp.",
   "admin.access.person": "Người dùng",
-  "admin.access.protected": "{place} được bảo vệ. Chỉ trình duyệt đã duyệt mới mở được nội dung. Người duyệt: {approval}. Phê duyệt có hiệu lực {days, number} ngày. Khóa lưu trong trình duyệt được xác minh lại sau mỗi {hours, number} giờ.",
+  "admin.access.protected":
+    "{place} được bảo vệ. Chỉ trình duyệt đã duyệt mới mở được nội dung. Người duyệt: {approval}. Phê duyệt có hiệu lực {days, number} ngày. Khóa lưu trong trình duyệt được xác minh lại sau mỗi {hours, number} giờ.",
   "admin.access.protection": "Bảo vệ và trình duyệt đã duyệt",
   "admin.access.reasons": "Lý do",
   "admin.access.removed": "{by} đã thu hồi quyền truy cập của {subject}.",
@@ -357,11 +405,13 @@ export default {
   "admin.access.where": "Đặt tại {where}.",
   "admin.access.yes": "Có",
   "admin.address.advanced": "Chế độ cài đặt mạng nâng cao",
-  "admin.address.advancedHint": "Mỗi dòng một mục. Ghi cả giao thức và các cổng không chuẩn. Chỉ tin cậy proxy ghi đè tiêu đề máy chủ và giao thức được chuyển tiếp.",
+  "admin.address.advancedHint":
+    "Mỗi dòng một mục. Ghi cả giao thức và các cổng không chuẩn. Chỉ tin cậy proxy ghi đè tiêu đề máy chủ và giao thức được chuyển tiếp.",
   "admin.address.aliases": "Địa chỉ đáng tin cậy khác",
   "admin.address.auto": "Tự động phát hiện",
   "admin.address.check": "Kiểm tra kết nối",
-  "admin.address.checkHint": "Thao tác này kiểm tra dịch vụ web từ trình duyệt của bạn. Để kiểm tra quyền truy cập từ bên ngoài, hãy thử lại trên mạng khác. Âm thanh và video dùng cổng riêng.",
+  "admin.address.checkHint":
+    "Thao tác này kiểm tra dịch vụ web từ trình duyệt của bạn. Để kiểm tra quyền truy cập từ bên ngoài, hãy thử lại trên mạng khác. Âm thanh và video dùng cổng riêng.",
   "admin.address.confirm": "Ghi nhớ {address} cho đường liên kết và lệnh gọi lại",
   "admin.address.current": "Địa chỉ đang dùng",
   "admin.address.hint": "Lời mời, đường liên kết chia sẻ và lệnh gọi lại khi đăng nhập đều dùng địa chỉ này.",
@@ -370,7 +420,8 @@ export default {
   "admin.address.mode": "Cách chọn địa chỉ",
   "admin.address.primary": "Địa chỉ chính",
   "admin.address.proxies": "Địa chỉ IP hoặc dải CIDR của proxy đáng tin cậy",
-  "admin.address.restart": "Đã lưu cài đặt. Hãy khởi động lại không gian làm việc và các tiến trình nền để áp dụng. Cập nhật các lệnh gọi lại đã đăng ký cho quá trình đăng nhập.",
+  "admin.address.restart":
+    "Đã lưu cài đặt. Hãy khởi động lại không gian làm việc và các tiến trình nền để áp dụng. Cập nhật các lệnh gọi lại đã đăng ký cho quá trình đăng nhập.",
   "admin.address.retry": "Thử lại",
   "admin.address.save": "Lưu cài đặt địa chỉ",
   "admin.address.saved": "Đã lưu cài đặt địa chỉ.",
@@ -415,38 +466,54 @@ export default {
   "admin.admin.ontology.Conversation": "Tin nhắn trực tiếp, cuộc trò chuyện nhóm hoặc không gian.",
   "admin.admin.ontology.Customer": "Công ty hoặc cá nhân mua hàng hoặc dịch vụ của tổ chức.",
   "admin.admin.ontology.Decision": "Quyết định cùng thông tin về nơi đưa ra quyết định và người quyết định.",
-  "admin.admin.ontology.Document": "Tệp có nội dung, chẳng hạn như tài liệu, bảng tính, bản trình bày hoặc tệp tải lên.",
+  "admin.admin.ontology.Document":
+    "Tệp có nội dung, chẳng hạn như tài liệu, bảng tính, bản trình bày hoặc tệp tải lên.",
   "admin.admin.ontology.Drive": "Ổ đĩa dùng chung chứa các tệp thuộc sở hữu của nhóm thay vì cá nhân.",
   "admin.admin.ontology.Event": "Một mục trong lịch.",
   "admin.admin.ontology.Folder": "Thư mục chứa tệp.",
   "admin.admin.ontology.Group": "Một nhóm thành viên của tổ chức.",
   "admin.admin.ontology.Mail": "Email trong hộp thư của một người.",
   "admin.admin.ontology.Meeting": "Cuộc họp thoại hoặc video cùng bản ghi của cuộc họp.",
-  "admin.admin.ontology.Message": "Tin nhắn trên dòng thời gian chính của cuộc trò chuyện hoặc trong một chuỗi tin nhắn.",
+  "admin.admin.ontology.Message":
+    "Tin nhắn trên dòng thời gian chính của cuộc trò chuyện hoặc trong một chuỗi tin nhắn.",
   "admin.admin.ontology.Organization": "Tổ chức của bên gọi hoặc một công ty mà tổ chức đó giao dịch.",
   "admin.admin.ontology.Person": "Thành viên, khách của tổ chức hoặc người mà tổ chức gửi thư đến.",
-  "admin.admin.ontology.Policy": "Quy tắc hoặc chính sách đã phê duyệt và đang có hiệu lực, có ngày áp dụng cho tổ chức, phòng ban hoặc loại quyết định.",
+  "admin.admin.ontology.Policy":
+    "Quy tắc hoặc chính sách đã phê duyệt và đang có hiệu lực, có ngày áp dụng cho tổ chức, phòng ban hoặc loại quyết định.",
   "admin.admin.ontology.Project": "Công việc nhiều người cùng thực hiện trong một khoảng thời gian để đạt mục tiêu.",
   "admin.admin.ontology.Site": "Trang web gồm nhiều trang, có bản nháp và bản phát hành.",
   "admin.admin.ontology.Todo": "Việc một người ghi lại để thực hiện.",
   "admin.admin.ontology.Topic": "Chủ đề được đề cập trong bài viết và không thuộc loại nào khác.",
-  "admin.admin.ontology.about": "Đối tượng thứ nhất nói về đối tượng thứ hai, ví dụ tài liệu về dự án hoặc tin nhắn về khách hàng.",
-  "admin.admin.ontology.appliesTo": "Đối tượng thứ nhất là chính sách áp dụng cho đối tượng thứ hai, có thể là tổ chức, phòng ban, nhóm hoặc loại quyết định.",
+  "admin.admin.ontology.about":
+    "Đối tượng thứ nhất nói về đối tượng thứ hai, ví dụ tài liệu về dự án hoặc tin nhắn về khách hàng.",
+  "admin.admin.ontology.appliesTo":
+    "Đối tượng thứ nhất là chính sách áp dụng cho đối tượng thứ hai, có thể là tổ chức, phòng ban, nhóm hoặc loại quyết định.",
   "admin.admin.ontology.assignedTo": "Đối tượng thứ nhất là việc được giao cho đối tượng thứ hai.",
   "admin.admin.ontology.authorOf": "Đối tượng thứ nhất viết hoặc tạo đối tượng thứ hai.",
-  "admin.admin.ontology.decidedIn": "Đối tượng thứ nhất là quyết định được đưa ra trong đối tượng thứ hai, như cuộc họp, cuộc trò chuyện hoặc tài liệu.",
-  "admin.admin.ontology.followsFrom": "Đối tượng thứ nhất bắt nguồn từ đối tượng thứ hai, như việc cần làm sau cuộc họp hoặc tài liệu tạo từ một tài liệu khác.",
-  "admin.admin.ontology.memberOf": "Đối tượng thứ nhất thuộc đối tượng thứ hai, chẳng hạn một người thuộc nhóm, tổ chức, cuộc trò chuyện hoặc dự án.",
+  "admin.admin.ontology.decidedIn":
+    "Đối tượng thứ nhất là quyết định được đưa ra trong đối tượng thứ hai, như cuộc họp, cuộc trò chuyện hoặc tài liệu.",
+  "admin.admin.ontology.followsFrom":
+    "Đối tượng thứ nhất bắt nguồn từ đối tượng thứ hai, như việc cần làm sau cuộc họp hoặc tài liệu tạo từ một tài liệu khác.",
+  "admin.admin.ontology.memberOf":
+    "Đối tượng thứ nhất thuộc đối tượng thứ hai, chẳng hạn một người thuộc nhóm, tổ chức, cuộc trò chuyện hoặc dự án.",
   "admin.admin.ontology.mentions": "Nội dung của đối tượng thứ nhất nhắc tới đối tượng thứ hai.",
-  "admin.admin.ontology.minutes.SpokenPassage": "Phát biểu được trích trong biên bản họp, có người nói trong bản chép lời đã được con người xác nhận.",
-  "admin.admin.ontology.minutes.speakerOf": "Người này đã được xác nhận là người đưa ra phát biểu được trích dẫn trong cuộc họp.",
+  "admin.admin.ontology.minutes.SpokenPassage":
+    "Phát biểu được trích trong biên bản họp, có người nói trong bản chép lời đã được con người xác nhận.",
+  "admin.admin.ontology.minutes.speakerOf":
+    "Người này đã được xác nhận là người đưa ra phát biểu được trích dẫn trong cuộc họp.",
   "admin.admin.ontology.owns": "Đối tượng thứ nhất sở hữu hoặc chịu trách nhiệm về đối tượng thứ hai.",
-  "admin.admin.ontology.partOf": "Đối tượng thứ nhất là một phần của đối tượng thứ hai, như tin nhắn trong cuộc trò chuyện, tệp trong thư mục hoặc quyết định trong dự án.",
-  "admin.admin.ontology.projects.Approval": "Yêu cầu phê duyệt trong quy trình OA hoặc phê duyệt tệp trên Drive được liên kết với một dự án.",
-  "admin.admin.ontology.projects.Project": "Dự án độc lập tập hợp phê duyệt OA và tệp, tài liệu liên kết trong không gian làm việc, phát hiện của cố vấn, mục theo dõi và báo cáo điều hành.",
-  "admin.admin.ontology.projects.discussedIn": "Nhiệm vụ được liên kết rõ ràng với sự kiện trên lịch hoặc cuộc họp tức thì.",
-  "admin.admin.ontology.projects.governs": "Dự án quản lý nhiệm vụ, sự kiện, tài liệu, cuộc họp, cuộc trò chuyện hoặc phê duyệt được liên kết.",
-  "admin.admin.ontology.projects.producedReport": "Dự án đã tạo trang web tóm tắt, tài liệu thông minh, tài liệu hoặc bản trình bày cho ban lãnh đạo.",
+  "admin.admin.ontology.partOf":
+    "Đối tượng thứ nhất là một phần của đối tượng thứ hai, như tin nhắn trong cuộc trò chuyện, tệp trong thư mục hoặc quyết định trong dự án.",
+  "admin.admin.ontology.projects.Approval":
+    "Yêu cầu phê duyệt trong quy trình OA hoặc phê duyệt tệp trên Drive được liên kết với một dự án.",
+  "admin.admin.ontology.projects.Project":
+    "Dự án độc lập tập hợp phê duyệt OA và tệp, tài liệu liên kết trong không gian làm việc, phát hiện của cố vấn, mục theo dõi và báo cáo điều hành.",
+  "admin.admin.ontology.projects.discussedIn":
+    "Nhiệm vụ được liên kết rõ ràng với sự kiện trên lịch hoặc cuộc họp tức thì.",
+  "admin.admin.ontology.projects.governs":
+    "Dự án quản lý nhiệm vụ, sự kiện, tài liệu, cuộc họp, cuộc trò chuyện hoặc phê duyệt được liên kết.",
+  "admin.admin.ontology.projects.producedReport":
+    "Dự án đã tạo trang web tóm tắt, tài liệu thông minh, tài liệu hoặc bản trình bày cho ban lãnh đạo.",
   "admin.admin.ontology.supersedes": "Chính sách thứ nhất thay thế phiên bản cũ của chính sách đó.",
   "admin.admin.organization.groups.name": "Nhóm",
   "admin.admin.organization.units.name": "Đơn vị tổ chức",
@@ -488,7 +555,8 @@ export default {
   "admin.aiops.askSecretary": "Hỏi thư ký",
   "admin.aiops.askSecretaryAlertPrompt": "Điều tra cảnh báo bảo mật “{title}” và đề xuất các bước tiếp theo.",
   "admin.aiops.askSecretaryIncidentPrompt": "Chẩn đoán sự cố “{title}” và tóm tắt kế hoạch khắc phục đề xuất.",
-  "admin.aiops.askSecretarySettingPrompt": "Vì sao chế độ cài đặt {key} không có hiệu lực và cấp nào đang kiểm soát nó?",
+  "admin.aiops.askSecretarySettingPrompt":
+    "Vì sao chế độ cài đặt {key} không có hiệu lực và cấp nào đang kiểm soát nó?",
   "admin.aiops.check.fail": "Thất bại",
   "admin.aiops.check.ok": "Bình thường",
   "admin.aiops.check.skipped": "Đã bỏ qua",
@@ -498,20 +566,26 @@ export default {
   "admin.aiops.diagnosisHeading": "Chẩn đoán chỉ đọc",
   "admin.aiops.emergencyStop.activate": "Kích hoạt tính năng dừng khẩn cấp",
   "admin.aiops.emergencyStop.activatedAt": "Kích hoạt lúc {time}",
-  "admin.aiops.emergencyStop.activatedNotice": "Đã bật dừng khẩn cấp. Tạm dừng việc chủ động kích hoạt tác nhân và các thao tác AIOps tự động.",
+  "admin.aiops.emergencyStop.activatedNotice":
+    "Đã bật dừng khẩn cấp. Tạm dừng việc chủ động kích hoạt tác nhân và các thao tác AIOps tự động.",
   "admin.aiops.emergencyStop.activeBadge": "Đang hoạt động",
   "admin.aiops.emergencyStop.activeSummary": "Đang dừng khẩn cấp: {reason}",
   "admin.aiops.emergencyStop.confirmActivate": "Kích hoạt ngay",
-  "admin.aiops.emergencyStop.dialogLead": "Tạm dừng ngay mọi lượt kích hoạt tác nhân chủ động và chặn kiểm tra, khắc phục tự động bằng AIOps. Nhật ký kiểm toán ghi lại mỗi lần kích hoạt và huỷ dừng.",
+  "admin.aiops.emergencyStop.dialogLead":
+    "Tạm dừng ngay mọi lượt kích hoạt tác nhân chủ động và chặn kiểm tra, khắc phục tự động bằng AIOps. Nhật ký kiểm toán ghi lại mỗi lần kích hoạt và huỷ dừng.",
   "admin.aiops.emergencyStop.dialogTitle": "Kích hoạt dừng khẩn cấp trên toàn tổ chức",
   "admin.aiops.emergencyStop.inactiveBadge": "Không hoạt động",
-  "admin.aiops.emergencyStop.lead": "Tạm dừng ngay việc chủ động kích hoạt tác nhân không gian làm việc, kiểm tra và khắc phục tự động bằng AIOps trên toàn tổ chức cho đến khi huỷ dừng.",
+  "admin.aiops.emergencyStop.lead":
+    "Tạm dừng ngay việc chủ động kích hoạt tác nhân không gian làm việc, kiểm tra và khắc phục tự động bằng AIOps trên toàn tổ chức cho đến khi huỷ dừng.",
   "admin.aiops.emergencyStop.lift": "Huỷ dừng khẩn cấp",
-  "admin.aiops.emergencyStop.liftedNotice": "Đã huỷ dừng khẩn cấp. Có thể tiếp tục chủ động kích hoạt tác nhân và thực hiện thao tác AIOps.",
+  "admin.aiops.emergencyStop.liftedNotice":
+    "Đã huỷ dừng khẩn cấp. Có thể tiếp tục chủ động kích hoạt tác nhân và thực hiện thao tác AIOps.",
   "admin.aiops.emergencyStop.noReason": "chưa nêu lý do",
   "admin.aiops.emergencyStop.reasonLabel": "Lý do",
-  "admin.aiops.emergencyStop.reasonPlaceholder": "Giải thích lý do tạm dừng các tác nhân chủ động và thao tác AIOps tự động",
-  "admin.aiops.emergencyStop.restrictedHint": "Chỉ quản trị viên cấp cao và quản trị viên bảo mật mới có thể bật hoặc huỷ dừng khẩn cấp.",
+  "admin.aiops.emergencyStop.reasonPlaceholder":
+    "Giải thích lý do tạm dừng các tác nhân chủ động và thao tác AIOps tự động",
+  "admin.aiops.emergencyStop.restrictedHint":
+    "Chỉ quản trị viên cấp cao và quản trị viên bảo mật mới có thể bật hoặc huỷ dừng khẩn cấp.",
   "admin.aiops.emergencyStop.title": "Dừng khẩn cấp trên toàn tổ chức",
   "admin.aiops.evidenceCount": "{count, number} tín hiệu liên quan",
   "admin.aiops.evidenceHeading": "Bằng chứng liên quan ({count, number})",
@@ -522,7 +596,8 @@ export default {
   "admin.aiops.homeTitle": "Sự cố vận hành liên quan",
   "admin.aiops.incident": "Sự cố",
   "admin.aiops.inspect": "Kiểm tra và chẩn đoán",
-  "admin.aiops.noModelNotice": "Chưa cấu hình mô hình AI. Cảnh báo vẫn được nhóm thành sự cố và các bước kiểm tra theo quy tắc vẫn chạy. Thêm kết nối trong “Mô hình và chính sách AI” để bật chẩn đoán của trợ lý.",
+  "admin.aiops.noModelNotice":
+    "Chưa cấu hình mô hình AI. Cảnh báo vẫn được nhóm thành sự cố và các bước kiểm tra theo quy tắc vẫn chạy. Thêm kết nối trong “Mô hình và chính sách AI” để bật chẩn đoán của trợ lý.",
   "admin.aiops.noOpenIncidents": "Hiện không có sự cố nào chưa xử lý.",
   "admin.aiops.noReason": "chưa nêu lý do",
   "admin.aiops.none": "Không có sự cố liên quan nào khớp với bộ lọc hiện tại.",
@@ -530,7 +605,8 @@ export default {
   "admin.aiops.openCount": "Chưa xử lý: {count, number}",
   "admin.aiops.patrol.latestTitle": "Lần kiểm tra hằng ngày gần nhất",
   "admin.aiops.patrol.pausedNotice": "Đã bỏ qua kiểm tra hằng ngày vì đang dừng khẩn cấp.",
-  "admin.aiops.patrol.ranNotice": "Đã kiểm tra hằng ngày. Sự cố đã mở hoặc cập nhật: {count, number}. Dự báo: {predictions, number}.",
+  "admin.aiops.patrol.ranNotice":
+    "Đã kiểm tra hằng ngày. Sự cố đã mở hoặc cập nhật: {count, number}. Dự báo: {predictions, number}.",
   "admin.aiops.patrol.run": "Chạy kiểm tra hằng ngày",
   "admin.aiops.patrol.status.incidents_opened": "Đã mở sự cố",
   "admin.aiops.patrol.status.ok": "Bình thường",
@@ -543,15 +619,18 @@ export default {
   "admin.aiops.remediate.verifiedNotice": "Đã thực hiện khắc phục và xác minh thành công.",
   "admin.aiops.remediate.verifyLabel": "Kiểm tra sau thao tác: {check}",
   "admin.aiops.remediationsHeading": "Các bước khắc phục đề xuất",
-  "admin.aiops.remediationsLead": "Các thao tác khắc phục có thay đổi cần được người dùng xác nhận rõ ràng và được kiểm tra sau khi thực hiện.",
+  "admin.aiops.remediationsLead":
+    "Các thao tác khắc phục có thay đổi cần được người dùng xác nhận rõ ràng và được kiểm tra sau khi thực hiện.",
   "admin.aiops.resolve": "Giải quyết",
   "admin.aiops.resolvedNotice": "Đã giải quyết sự cố.",
   "admin.aiops.revisionProposed": "Đã đề xuất sửa đổi",
   "admin.aiops.runbook": "Kỹ năng trong sổ tay vận hành",
   "admin.aiops.runbookLabel": "Sổ tay vận hành: {skill}",
   "admin.aiops.runbookStats": "Hiệu quả của sổ tay vận hành",
-  "admin.aiops.runbookStatsSummary": "Số lần thử: {attempts, number} · Đã xác minh: {successes, number} · Thất bại: {failures, number}",
-  "admin.aiops.sectionLead": "Các tín hiệu vận hành liên quan trong cùng khoảng thời gian được nhóm thành một sự cố và chỉ chuyển đến quản trị viên có quyền tương ứng.",
+  "admin.aiops.runbookStatsSummary":
+    "Số lần thử: {attempts, number} · Đã xác minh: {successes, number} · Thất bại: {failures, number}",
+  "admin.aiops.sectionLead":
+    "Các tín hiệu vận hành liên quan trong cùng khoảng thời gian được nhóm thành một sự cố và chỉ chuyển đến quản trị viên có quyền tương ứng.",
   "admin.aiops.sectionTitle": "Sự cố vận hành liên quan",
   "admin.aiops.severity": "Mức độ nghiêm trọng",
   "admin.aiops.state": "Trạng thái",
@@ -582,7 +661,8 @@ export default {
   "admin.alerts.kind.saml_sso_failure": "Lỗi SAML / SSO",
   "admin.alerts.kind.untrusted_domain_sharing_refused": "Từ chối chia sẻ với bên không đáng tin cậy",
   "admin.alerts.lastSeen": "Phát hiện gần nhất",
-  "admin.alerts.lead": "Xem và xử lý cảnh báo bảo mật về xác thực, thay đổi đặc quyền, từ chối chia sẻ bên ngoài, tải xuống hàng loạt và xuất dữ liệu.",
+  "admin.alerts.lead":
+    "Xem và xử lý cảnh báo bảo mật về xác thực, thay đổi đặc quyền, từ chối chia sẻ bên ngoài, tải xuống hàng loạt và xuất dữ liệu.",
   "admin.alerts.none": "Không có cảnh báo bảo mật nào khớp với bộ lọc hiện tại.",
   "admin.alerts.openAudit": "Mở trong nhật ký kiểm tra",
   "admin.alerts.refresh": "Làm mới",
@@ -661,7 +741,8 @@ export default {
   "admin.audit.changeKind.topic_manage": "Quản lý chủ đề",
   "admin.audit.changeKind.update": "Đã cập nhật",
   "admin.audit.clearAdvanced": "Xóa bộ lọc nâng cao",
-  "admin.audit.copiesLeft": "Không thể thu hồi bản sao đã tải xuống hoặc in. Mỗi lượt tải xuống đều được ghi lại ở đây để bạn biết bản sao nào đã ra khỏi tổ chức.",
+  "admin.audit.copiesLeft":
+    "Không thể thu hồi bản sao đã tải xuống hoặc in. Mỗi lượt tải xuống đều được ghi lại ở đây để bạn biết bản sao nào đã ra khỏi tổ chức.",
   "admin.audit.correlationId": "Mã tương quan",
   "admin.audit.deliveryStatus.blocked": "Đã chặn",
   "admin.audit.deliveryStatus.bounced": "Bị trả lại",
@@ -735,7 +816,8 @@ export default {
   "admin.audit.kind.signIn": "Đăng nhập và tài khoản",
   "admin.audit.kind.sites": "Trang web",
   "admin.audit.kind.spaceAgents": "Tác nhân quản lý không gian",
-  "admin.audit.lead": "Xem người thực hiện, kênh và kết quả của từng thay đổi và yêu cầu bị từ chối trong tổ chức. Nội dung tệp không được ghi lại ở đây.",
+  "admin.audit.lead":
+    "Xem người thực hiện, kênh và kết quả của từng thay đổi và yêu cầu bị từ chối trong tổ chức. Nội dung tệp không được ghi lại ở đây.",
   "admin.audit.mail.deliveryStatus": "Trạng thái gửi thư",
   "admin.audit.mail.messageId": "Mã thông báo",
   "admin.audit.mail.messageIdHint": "Mã thư hoặc lượt gửi",
@@ -793,16 +875,21 @@ export default {
   "admin.audit.when": "Thời gian",
   "admin.audit.who": "Người thực hiện",
   "admin.brand.advanced": "Cài đặt nâng cao",
-  "admin.brand.advancedHint": "Tải ảnh riêng cho từng vị trí. Ảnh thường áp dụng cho cả hai giao diện trừ khi bạn đặt thêm bản tối. Xóa tùy chỉnh để dùng lại biểu trưng chung.",
+  "admin.brand.advancedHint":
+    "Tải ảnh riêng cho từng vị trí. Ảnh thường áp dụng cho cả hai giao diện trừ khi bạn đặt thêm bản tối. Xóa tùy chỉnh để dùng lại biểu trưng chung.",
   "admin.brand.builtIn": "Đang dùng biểu trưng Open Workspace",
   "admin.brand.color": "Màu thương hiệu",
   "admin.brand.colorForm": "Nhập màu theo dạng #rrggbb, ví dụ #0b5c4a.",
-  "admin.brand.colorHint": "Nút, đường liên kết và mục được chọn dùng màu này. Các sắc độ sáng và tối hơn bên cạnh được tính từ màu này.",
+  "admin.brand.colorHint":
+    "Nút, đường liên kết và mục được chọn dùng màu này. Các sắc độ sáng và tối hơn bên cạnh được tính từ màu này.",
   "admin.brand.colorNone": "Chưa đặt màu. Giao diện giữ nguyên màu mặc định.",
   "admin.brand.colorPick": "Chọn màu",
-  "admin.brand.colorReadable": "Dễ đọc. Độ tương phản của chữ trên nền màu nhạt là {onTint}:1, của chữ trắng trên nền màu này là {underWhite}:1. Yêu cầu {needed, number}:1.",
-  "admin.brand.colorUnreadableOnTint": "Chữ màu này khó đọc trên nền màu nhạt tương ứng. Độ tương phản là {ratio}:1. Yêu cầu {needed, number}:1.",
-  "admin.brand.colorUnreadableUnderWhite": "Chữ trắng khó đọc trên nền màu này. Độ tương phản là {ratio}:1. Yêu cầu {needed, number}:1.",
+  "admin.brand.colorReadable":
+    "Dễ đọc. Độ tương phản của chữ trên nền màu nhạt là {onTint}:1, của chữ trắng trên nền màu này là {underWhite}:1. Yêu cầu {needed, number}:1.",
+  "admin.brand.colorUnreadableOnTint":
+    "Chữ màu này khó đọc trên nền màu nhạt tương ứng. Độ tương phản là {ratio}:1. Yêu cầu {needed, number}:1.",
+  "admin.brand.colorUnreadableUnderWhite":
+    "Chữ trắng khó đọc trên nền màu này. Độ tương phản là {ratio}:1. Yêu cầu {needed, number}:1.",
   "admin.brand.colorUseNearest": "Dùng {color}",
   "admin.brand.discard": "Hủy thay đổi",
   "admin.brand.entry": "Tên sản phẩm và biểu trưng dùng chung",
@@ -815,10 +902,14 @@ export default {
   "admin.brand.font.default": "Mặc định của giao diện",
   "admin.brand.font.serif": "Có chân",
   "admin.brand.font.system": "Phông chữ thiết bị",
-  "admin.brand.fontHint": "Phông chữ giao diện chỉ lấy từ thiết bị của người dùng hoặc không gian làm việc, không bao giờ từ trang khác.",
-  "admin.brand.imageLimits": "Tải lên ảnh PNG, JPEG, GIF, WebP hoặc SVG tĩnh tối đa {kilobytes, number} KB và {width, number} × {height, number} pixel. Ảnh SVG sẽ được điều chỉnh kích thước và lưu dưới dạng PNG.",
-  "admin.brand.invalidImage": "Kiểm tra dung lượng tệp và kích thước ảnh. Dùng PNG, JPEG, GIF, WebP hoặc SVG tĩnh không chứa tập lệnh hay tài nguyên bên ngoài.",
-  "admin.brand.lead": "Tùy chỉnh tên, biểu trưng, màu, phông chữ, kiểu góc và đường liên kết của không gian làm việc. Mọi người trong tổ chức đều thấy thương hiệu trong từng ứng dụng.",
+  "admin.brand.fontHint":
+    "Phông chữ giao diện chỉ lấy từ thiết bị của người dùng hoặc không gian làm việc, không bao giờ từ trang khác.",
+  "admin.brand.imageLimits":
+    "Tải lên ảnh PNG, JPEG, GIF, WebP hoặc SVG tĩnh tối đa {kilobytes, number} KB và {width, number} × {height, number} pixel. Ảnh SVG sẽ được điều chỉnh kích thước và lưu dưới dạng PNG.",
+  "admin.brand.invalidImage":
+    "Kiểm tra dung lượng tệp và kích thước ảnh. Dùng PNG, JPEG, GIF, WebP hoặc SVG tĩnh không chứa tập lệnh hay tài nguyên bên ngoài.",
+  "admin.brand.lead":
+    "Tùy chỉnh tên, biểu trưng, màu, phông chữ, kiểu góc và đường liên kết của không gian làm việc. Mọi người trong tổ chức đều thấy thương hiệu trong từng ứng dụng.",
   "admin.brand.linkAdd": "Thêm liên kết",
   "admin.brand.linkAddress": "Địa chỉ liên kết {number, number}",
   "admin.brand.linkLabel": "Nhãn liên kết {number, number}",
@@ -842,22 +933,26 @@ export default {
   "admin.brand.markDarkHint": "Thay thế biểu trưng thu gọn ở chế độ tối.",
   "admin.brand.markDarkRemove": "Xóa biểu trưng thu gọn giao diện tối",
   "admin.brand.markFile": "Hình ảnh cho biểu trưng thu gọn",
-  "admin.brand.markHint": "Ảnh vuông nhỏ hiện trên điện thoại khi không đủ chỗ cho biểu trưng. Ảnh này cũng dùng làm ảnh đại diện của chủ sở hữu các tác nhân của tổ chức.",
+  "admin.brand.markHint":
+    "Ảnh vuông nhỏ hiện trên điện thoại khi không đủ chỗ cho biểu trưng. Ảnh này cũng dùng làm ảnh đại diện của chủ sở hữu các tác nhân của tổ chức.",
   "admin.brand.markRemove": "Xóa biểu trưng thu gọn",
   "admin.brand.name": "Tên thương hiệu",
   "admin.brand.nameHint": "Tên xuất hiện cạnh biểu trưng hoặc thay cho biểu trưng nếu chưa có. Để trống để ẩn tên.",
   "admin.brand.navigation": "Đường liên kết điều hướng",
-  "admin.brand.navigationHint": "Hiện tối đa {count, number} đường liên kết tới hệ thống của bạn bên dưới các ứng dụng trong trình khởi chạy. Dùng địa chỉ bắt đầu bằng https:// hoặc trang trong không gian làm việc như #/files.",
+  "admin.brand.navigationHint":
+    "Hiện tối đa {count, number} đường liên kết tới hệ thống của bạn bên dưới các ứng dụng trong trình khởi chạy. Dùng địa chỉ bắt đầu bằng https:// hoặc trang trong không gian làm việc như #/files.",
   "admin.brand.noOverride": "Chưa tùy chỉnh",
   "admin.brand.organization": "Tổ chức và giao diện",
   "admin.brand.otherTheme": "Đang dùng biểu trưng giao diện kia",
   "admin.brand.overrides": "{count, number} tùy chỉnh",
   "admin.brand.preview": "Xem trước",
   "admin.brand.previewHint": "Ảnh được lưu ngay. Hãy xem trước các thay đổi khác tại đây trước khi lưu.",
-  "admin.brand.private": "Các chế độ cài đặt này áp dụng sau khi đăng nhập. Tổ chức mặc định quản lý trang đăng nhập công khai.",
+  "admin.brand.private":
+    "Các chế độ cài đặt này áp dụng sau khi đăng nhập. Tổ chức mặc định quản lý trang đăng nhập công khai.",
   "admin.brand.productHint": "Hiện trên tiêu đề trình duyệt và các trang truy cập.",
   "admin.brand.productName": "Tên sản phẩm",
-  "admin.brand.public": "Tên sản phẩm, biểu trưng dùng chung, biểu tượng thẻ trình duyệt và biểu trưng đăng nhập hiển thị công khai trên trang đăng nhập của máy chủ này.",
+  "admin.brand.public":
+    "Tên sản phẩm, biểu trưng dùng chung, biểu tượng thẻ trình duyệt và biểu trưng đăng nhập hiển thị công khai trên trang đăng nhập của máy chủ này.",
   "admin.brand.remove": "Xóa",
   "admin.brand.replace": "Thay thế",
   "admin.brand.sampleButton": "Nút",
@@ -876,10 +971,12 @@ export default {
   "admin.brand.sharedLogoDark": "Biểu trưng giao diện tối",
   "admin.brand.sharedLogoDarkCurrent": "Biểu trưng giao diện tối hiện tại",
   "admin.brand.sharedLogoDarkFile": "Hình ảnh cho biểu trưng giao diện tối",
-  "admin.brand.sharedLogoDarkHint": "Chọn biểu trưng nổi bật trên nền tối. Nếu chỉ tải lên một biểu trưng, cả hai giao diện sẽ dùng chung.",
+  "admin.brand.sharedLogoDarkHint":
+    "Chọn biểu trưng nổi bật trên nền tối. Nếu chỉ tải lên một biểu trưng, cả hai giao diện sẽ dùng chung.",
   "admin.brand.sharedLogoDarkRemove": "Xóa biểu trưng giao diện tối",
   "admin.brand.sharedLogoFile": "Hình ảnh cho biểu trưng giao diện sáng",
-  "admin.brand.sharedLogoHint": "Dùng mặc định trên thẻ trình duyệt, trang đăng nhập, đầu trang ứng dụng và thiết bị di động.",
+  "admin.brand.sharedLogoHint":
+    "Dùng mặc định trên thẻ trình duyệt, trang đăng nhập, đầu trang ứng dụng và thiết bị di động.",
   "admin.brand.sharedLogoRemove": "Xóa biểu trưng giao diện sáng",
   "admin.brand.signInLogo": "Biểu trưng đăng nhập",
   "admin.brand.signInLogoCurrent": "Biểu trưng đăng nhập hiện tại",
@@ -903,20 +1000,30 @@ export default {
   "admin.calls.check.region": "Khu vực phương tiện",
   "admin.calls.check.relay": "Máy chủ chuyển tiếp TURN",
   "admin.calls.check.turn": "STUN và TURN",
-  "admin.calls.checkHelp.grantKey": "Khóa ký thông tin xác thực mà thiết bị cung cấp để truy cập phương tiện cuộc gọi. Mọi máy chủ của không gian làm việc phải dùng cùng một khóa.",
-  "admin.calls.checkHelp.lease": "Kiểm tra dịch vụ có tự ngắt âm thanh và hình ảnh của thiết bị khi không gian làm việc ngừng gia hạn hay không. Nhờ vậy, người bị loại khỏi cuộc gọi sẽ mất quyền truy cập ngay cả khi không gian làm việc mất kết nối với dịch vụ.",
-  "admin.calls.checkHelp.media": "Kiểm tra dịch vụ âm thanh và hình ảnh có phản hồi theo giao thức của không gian làm việc và ký bằng khóa bí mật của không gian đó hay không.",
-  "admin.calls.checkHelp.network": "Địa chỉ và cổng mà dịch vụ yêu cầu trình duyệt gửi phương tiện đến. Tường lửa phải cho phép người tham gia cuộc gọi truy cập.",
-  "admin.calls.checkHelp.provider": "Bộ xử lý phương tiện dùng cho cuộc gọi, giao thức hỗ trợ và ứng dụng khách bên ngoài có thể tham gia.",
-  "admin.calls.checkHelp.region": "Kiểm tra tổ chức có cho phép xử lý dữ liệu tại khu vực đã khai báo của dịch vụ phương tiện hay không.",
-  "admin.calls.checkHelp.relay": "Truy vấn từng địa chỉ STUN và TURN như trình duyệt qua UDP, TCP hoặc TLS với thông tin xác thực được tạo như cho thiết bị. Cho biết bước bị dừng và máy chủ TURN có chuyển tiếp cho người lạ hay không.",
-  "admin.calls.checkHelp.turn": "Hiển thị máy chủ STUN và TURN cấp cho thiết bị và kiểm tra mạng chặn UDP có truy cập được phương tiện qua TURN trên TCP hoặc TLS hay không.",
+  "admin.calls.checkHelp.grantKey":
+    "Khóa ký thông tin xác thực mà thiết bị cung cấp để truy cập phương tiện cuộc gọi. Mọi máy chủ của không gian làm việc phải dùng cùng một khóa.",
+  "admin.calls.checkHelp.lease":
+    "Kiểm tra dịch vụ có tự ngắt âm thanh và hình ảnh của thiết bị khi không gian làm việc ngừng gia hạn hay không. Nhờ vậy, người bị loại khỏi cuộc gọi sẽ mất quyền truy cập ngay cả khi không gian làm việc mất kết nối với dịch vụ.",
+  "admin.calls.checkHelp.media":
+    "Kiểm tra dịch vụ âm thanh và hình ảnh có phản hồi theo giao thức của không gian làm việc và ký bằng khóa bí mật của không gian đó hay không.",
+  "admin.calls.checkHelp.network":
+    "Địa chỉ và cổng mà dịch vụ yêu cầu trình duyệt gửi phương tiện đến. Tường lửa phải cho phép người tham gia cuộc gọi truy cập.",
+  "admin.calls.checkHelp.provider":
+    "Bộ xử lý phương tiện dùng cho cuộc gọi, giao thức hỗ trợ và ứng dụng khách bên ngoài có thể tham gia.",
+  "admin.calls.checkHelp.region":
+    "Kiểm tra tổ chức có cho phép xử lý dữ liệu tại khu vực đã khai báo của dịch vụ phương tiện hay không.",
+  "admin.calls.checkHelp.relay":
+    "Truy vấn từng địa chỉ STUN và TURN như trình duyệt qua UDP, TCP hoặc TLS với thông tin xác thực được tạo như cho thiết bị. Cho biết bước bị dừng và máy chủ TURN có chuyển tiếp cho người lạ hay không.",
+  "admin.calls.checkHelp.turn":
+    "Hiển thị máy chủ STUN và TURN cấp cho thiết bị và kiểm tra mạng chặn UDP có truy cập được phương tiện qua TURN trên TCP hoặc TLS hay không.",
   "admin.calls.checks": "Các mục kiểm tra",
   "admin.calls.engine": "Nhà cung cấp",
   "admin.calls.interoperation": "Ứng dụng khách bên ngoài có thể tham gia",
-  "admin.calls.lead": "Xem dịch vụ truyền âm thanh và hình ảnh cho cuộc gọi trong Meet và Chat, nơi chạy và những gì còn thiếu. Không có dịch vụ này, cuộc gọi vẫn đổ chuông và bạn có thể tham gia nhưng không có âm thanh và hình ảnh.",
+  "admin.calls.lead":
+    "Xem dịch vụ truyền âm thanh và hình ảnh cho cuộc gọi trong Meet và Chat, nơi chạy và những gì còn thiếu. Không có dịch vụ này, cuộc gọi vẫn đổ chuông và bạn có thể tham gia nhưng không có âm thanh và hình ảnh.",
   "admin.calls.mediaProtocol": "giao thức phương tiện {version}",
-  "admin.calls.noInteroperation": "Không có. Chỉ ứng dụng khách của không gian làm việc này mới tham gia được. Không hỗ trợ ứng dụng khách Matrix, SIP hay mạng điện thoại.",
+  "admin.calls.noInteroperation":
+    "Không có. Chỉ ứng dụng khách của không gian làm việc này mới tham gia được. Không hỗ trợ ứng dụng khách Matrix, SIP hay mạng điện thoại.",
   "admin.calls.noNode": "Không phản hồi hoặc chưa thiết lập",
   "admin.calls.node": "Phản hồi dưới tên {engine} với {rooms, number} phòng và {workers, number} tiến trình xử lý",
   "admin.calls.protocols": "Giao thức",
@@ -944,7 +1051,8 @@ export default {
   "admin.calls.relays.testing": "Đang thử máy chủ chuyển tiếp…",
   "admin.calls.relays.title": "Máy chủ chuyển tiếp cuộc gọi",
   "admin.calls.relays.tls443Badge": "TLS 443",
-  "admin.calls.relays.tls443Hint": "Thêm {url} để người dùng proxy doanh nghiệp chỉ mở cổng 443 có thể tham gia cuộc gọi.",
+  "admin.calls.relays.tls443Hint":
+    "Thêm {url} để người dùng proxy doanh nghiệp chỉ mở cổng 443 có thể tham gia cuộc gọi.",
   "admin.calls.relays.tls443Missing": "Không có máy chủ chuyển tiếp TLS 443 nào truy cập được",
   "admin.calls.relays.tls443Ready": "TLS 443 đã sẵn sàng",
   "admin.calls.title": "Cuộc gọi",
@@ -986,23 +1094,27 @@ export default {
   "admin.cluster.heartbeat": "Tín hiệu hoạt động gần nhất",
   "admin.cluster.id": "ID cụm",
   "admin.cluster.joinCommand": "Lệnh tham gia",
-  "admin.cluster.lead": "Xem máy chạy không gian làm việc và mã thông báo tham gia. Máy mới dùng ows join cùng mã tạo tại đây để tham gia và chỉ nhận cấu hình cần cho vai trò của mình.",
+  "admin.cluster.lead":
+    "Xem máy chạy không gian làm việc và mã thông báo tham gia. Máy mới dùng ows join cùng mã tạo tại đây để tham gia và chỉ nhận cấu hình cần cho vai trò của mình.",
   "admin.cluster.load": "Tải",
   "admin.cluster.madeBy": "Người tạo",
-  "admin.cluster.madeNotice": "Chạy lệnh này trên máy mới. Mã chỉ hiển thị lần này. Hãy sao chép trước khi đóng hộp thoại.",
+  "admin.cluster.madeNotice":
+    "Chạy lệnh này trên máy mới. Mã chỉ hiển thị lần này. Hãy sao chép trước khi đóng hộp thoại.",
   "admin.cluster.make": "Tạo mã thông báo",
   "admin.cluster.makeToken": "Tạo mã thông báo tham gia",
   "admin.cluster.memory": "Bộ nhớ {value}",
   "admin.cluster.name": "Tên",
   "admin.cluster.needsShared": "Cần PostgreSQL, kho lưu trữ đối tượng và Redis dùng chung",
-  "admin.cluster.noNodes": "Chưa có máy nào tham gia. Chạy ows init trên máy duy nhất đang chạy không gian làm việc để đặt làm máy đầu tiên trong cụm.",
+  "admin.cluster.noNodes":
+    "Chưa có máy nào tham gia. Chạy ows init trên máy duy nhất đang chạy không gian làm việc để đặt làm máy đầu tiên trong cụm.",
   "admin.cluster.noTokens": "Chưa có mã thông báo tham gia.",
   "admin.cluster.nodes": "Máy",
   "admin.cluster.note": "Ghi chú",
   "admin.cluster.oneMachine": "Chỉ một máy",
   "admin.cluster.remove": "Xóa",
   "admin.cluster.removeNamed": "Xóa {name}",
-  "admin.cluster.removeNotice": "Chứng chỉ sẽ bị thu hồi. Các máy khác lập tức từ chối kết nối, tác vụ trở lại hàng đợi và máy dừng ở tín hiệu hoạt động kế tiếp. Cần mã mới để tham gia lại.",
+  "admin.cluster.removeNotice":
+    "Chứng chỉ sẽ bị thu hồi. Các máy khác lập tức từ chối kết nối, tác vụ trở lại hàng đợi và máy dừng ở tín hiệu hoạt động kế tiếp. Cần mã mới để tham gia lại.",
   "admin.cluster.removeTitle": "Xoá “{name}”?",
   "admin.cluster.revoke": "Thu hồi",
   "admin.cluster.revokeNamed": "Thu hồi mã thông báo cho {roles}",
@@ -1021,7 +1133,8 @@ export default {
   "admin.cluster.token.usable": "Có thể dùng",
   "admin.cluster.token.used": "Đã dùng",
   "admin.cluster.tokens": "Mã thông báo tham gia",
-  "admin.cluster.tokensHint": "Mã quy định các vai trò máy có thể đảm nhận. Theo mặc định, mã có hiệu lực một giờ và chỉ dùng một lần. Mã chỉ hiển thị khi tạo.",
+  "admin.cluster.tokensHint":
+    "Mã quy định các vai trò máy có thể đảm nhận. Theo mặc định, mã có hiệu lực một giờ và chỉ dùng một lần. Mã chỉ hiển thị khi tạo.",
   "admin.cluster.uses": "Số máy có thể tham gia bằng mã này",
   "admin.cluster.usesLeft": "Số lần dùng còn lại",
   "admin.cluster.version": "Phiên bản",
@@ -1031,7 +1144,8 @@ export default {
   "admin.conflicts.empty": "Không có xung đột tri thức nào khớp với bộ lọc này.",
   "admin.conflicts.extracted": "Đã trích xuất ({confidence})",
   "admin.conflicts.filter": "Bộ lọc trạng thái xung đột",
-  "admin.conflicts.lead": "Xem xét dữ kiện có thời gian hiệu lực trùng nhau nhưng hai nguồn đưa ra giá trị khác nhau. Trước khi giải quyết, câu trả lời sẽ trích dẫn cả hai giá trị và nguồn tương ứng.",
+  "admin.conflicts.lead":
+    "Xem xét dữ kiện có thời gian hiệu lực trùng nhau nhưng hai nguồn đưa ra giá trị khác nhau. Trước khi giải quyết, câu trả lời sẽ trích dẫn cả hai giá trị và nguồn tương ứng.",
   "admin.conflicts.loading": "Đang tải xung đột…",
   "admin.conflicts.note": "Ghi chú giải quyết",
   "admin.conflicts.noteInput": "Ghi chú giải quyết (không bắt buộc)",
@@ -1070,11 +1184,13 @@ export default {
   "admin.dataExport.entrySize": "Kích thước",
   "admin.dataExport.expires": "Hết hạn",
   "admin.dataExport.history": "Lịch sử xuất",
-  "admin.dataExport.lead": "Xuất dữ liệu tổ chức theo ứng dụng thành tệp ZIP di động có bảng kê SHA-256. Tiến trình nền thực hiện việc xuất và lưu tệp trong bộ nhớ của tổ chức đến khi hết hạn.",
+  "admin.dataExport.lead":
+    "Xuất dữ liệu tổ chức theo ứng dụng thành tệp ZIP di động có bảng kê SHA-256. Tiến trình nền thực hiện việc xuất và lưu tệp trong bộ nhớ của tổ chức đến khi hết hạn.",
   "admin.dataExport.manifest": "Bảng kê",
   "admin.dataExport.manifestTitle": "Bảng kê tệp lưu trữ",
   "admin.dataExport.none": "Chưa có yêu cầu xuất dữ liệu.",
-  "admin.dataExport.privacyNote": "Không bao giờ bao gồm thông tin bí mật, mã băm mật khẩu, khóa bí mật OAuth và TOTP, mã phiên, mã khôi phục hay khóa riêng tư. Mọi yêu cầu, lần hoàn tất và tải xuống đều được ghi vào nhật ký kiểm tra.",
+  "admin.dataExport.privacyNote":
+    "Không bao giờ bao gồm thông tin bí mật, mã băm mật khẩu, khóa bí mật OAuth và TOTP, mã phiên, mã khôi phục hay khóa riêng tư. Mọi yêu cầu, lần hoàn tất và tải xuống đều được ghi vào nhật ký kiểm tra.",
   "admin.dataExport.refresh": "Làm mới",
   "admin.dataExport.retentionDays": "Giữ tệp lưu trữ (ngày)",
   "admin.dataExport.selectApps": "Ứng dụng cần xuất",
@@ -1092,16 +1208,19 @@ export default {
   "admin.dataExport.status.running": "Đang chạy",
   "admin.dataExport.title": "Xuất dữ liệu",
   "admin.dataExport.viewAudit": "Xem nhật ký kiểm tra Takeout",
-  "admin.dataImport.lead": "Chuyển tệp, lịch và danh bạ từ Google Takeout, Feishu, DingTalk hoặc tệp xuất sang tài khoản của thành viên đang hoạt động bất kỳ trong không gian làm việc. Mỗi lần nhập đều có bản xem trước, bỏ qua lịch sử trò chuyện và ghi nhật ký kiểm tra.",
+  "admin.dataImport.lead":
+    "Chuyển tệp, lịch và danh bạ từ Google Takeout, Feishu, DingTalk hoặc tệp xuất sang tài khoản của thành viên đang hoạt động bất kỳ trong không gian làm việc. Mỗi lần nhập đều có bản xem trước, bỏ qua lịch sử trò chuyện và ghi nhật ký kiểm tra.",
   "admin.dataImport.title": "Nhập dữ liệu",
   "admin.dataImport.viewAudit": "Xem nhật ký kiểm tra nhập dữ liệu",
   "admin.departmentPolicies": "Chính sách phòng ban",
   "admin.deploymentLanguages": "Ngôn ngữ và khu vực triển khai",
   "admin.deploymentOnly": "Biến {variable}",
   "admin.deploymentSwitch": "{label} cho mọi tổ chức",
-  "admin.deploymentSwitchHint": "Các tổ chức kế thừa chế độ cài đặt này và có thể tự tắt. Việc cho phép ghi không tự động bắt đầu ghi.",
+  "admin.deploymentSwitchHint":
+    "Các tổ chức kế thừa chế độ cài đặt này và có thể tự tắt. Việc cho phép ghi không tự động bắt đầu ghi.",
   "admin.deploymentSwitchHost": "Máy chủ đã tắt tính năng ghi. Hãy kiểm tra {variable} và tệp triển khai.",
-  "admin.deploymentSwitchOff": "Quản trị viên triển khai phải cho phép ghi trước khi tổ chức này có thể bật tính năng ghi.",
+  "admin.deploymentSwitchOff":
+    "Quản trị viên triển khai phải cho phép ghi trước khi tổ chức này có thể bật tính năng ghi.",
   "admin.developer.access": "Quyền truy cập",
   "admin.developer.activeGrants": "Quyền còn hiệu lực: {count, number}",
   "admin.developer.allSubscriptions": "Tất cả gói đăng ký",
@@ -1145,7 +1264,8 @@ export default {
   "admin.developer.resume": "Tiếp tục đăng ký",
   "admin.developer.retryAt": "Lần thử tiếp theo: {time}",
   "admin.developer.revoke": "Thu hồi quyền truy cập",
-  "admin.developer.revokeNotice": "Thu hồi quyền truy cập mà {user} đã cấp cho {app}? Các mã thông báo hiện tại của quyền này sẽ ngừng hoạt động.",
+  "admin.developer.revokeNotice":
+    "Thu hồi quyền truy cập mà {user} đã cấp cho {app}? Các mã thông báo hiện tại của quyền này sẽ ngừng hoạt động.",
   "admin.developer.scopes": "Phạm vi",
   "admin.developer.search": "Tìm chức năng",
   "admin.developer.sendTest": "Gửi thử",
@@ -1165,11 +1285,13 @@ export default {
   "admin.developer.unavailable": "Không có sẵn",
   "admin.diagnostics.details": "Chi tiết kỹ thuật",
   "admin.disabledSuitePage.action": "Mở Bộ tính năng",
-  "admin.disabledSuitePage.body": "Trang này yêu cầu bộ tính năng {suite}. Hãy bật trong Bảng điều khiển quản trị › Tài khoản › Bộ tính năng.",
+  "admin.disabledSuitePage.body":
+    "Trang này yêu cầu bộ tính năng {suite}. Hãy bật trong Bảng điều khiển quản trị › Tài khoản › Bộ tính năng.",
   "admin.exceptionOrder": "Thứ tự ưu tiên ngoại lệ",
   "admin.exceptionOrderAdd": "Thêm nhóm vào danh sách ưu tiên",
   "admin.exceptionOrderEmpty": "Chưa đặt thứ tự ưu tiên tùy chỉnh.",
-  "admin.exceptionOrderLead": "Nếu thành viên thuộc nhiều nhóm có ngoại lệ cho chế độ cài đặt này, nhóm đầu tiên trong danh sách sẽ được ưu tiên.",
+  "admin.exceptionOrderLead":
+    "Nếu thành viên thuộc nhiều nhóm có ngoại lệ cho chế độ cài đặt này, nhóm đầu tiên trong danh sách sẽ được ưu tiên.",
   "admin.exceptionOrderMoveDown": "Di chuyển xuống",
   "admin.exceptionOrderMoveUp": "Di chuyển lên",
   "admin.exceptionOrderRemove": "Xóa",
@@ -1183,8 +1305,10 @@ export default {
   "admin.featureSuites.group.policies": "Chính sách",
   "admin.featureSuites.group.projects": "Dự án",
   "admin.featureSuites.group.workspace": "Không gian làm việc",
-  "admin.featureSuites.lead": "Chọn tính năng cần bật cho không gian làm việc. Các bộ cần mô hình AI sẽ tự động ẩn cho đến khi bạn thiết lập kết nối với mô hình.",
-  "admin.featureSuites.noModelBanner": "Chưa thiết lập kết nối mô hình AI. Thành viên sẽ không thấy các bộ tính năng AI cho đến khi bạn thêm mô hình.",
+  "admin.featureSuites.lead":
+    "Chọn tính năng cần bật cho không gian làm việc. Các bộ cần mô hình AI sẽ tự động ẩn cho đến khi bạn thiết lập kết nối với mô hình.",
+  "admin.featureSuites.noModelBanner":
+    "Chưa thiết lập kết nối mô hình AI. Thành viên sẽ không thấy các bộ tính năng AI cho đến khi bạn thêm mô hình.",
   "admin.featureSuites.noticeDisabled": "Đã tắt {suite}.",
   "admin.featureSuites.noticeDisabledCascade": "Đã tắt {suite}. Cũng đã tắt các bộ phụ thuộc: {others}.",
   "admin.featureSuites.noticeEnabled": "Đã bật {suite}.",
@@ -1193,34 +1317,49 @@ export default {
   "admin.featureSuites.suite.ai.assistant.include.1": "Tổng hợp biên bản cuộc họp và hỗ trợ chép lời",
   "admin.featureSuites.suite.ai.assistant.include.2": "Tóm tắt dự án và báo cáo",
   "admin.featureSuites.suite.ai.assistant.name": "Trợ lý AI hằng ngày",
-  "admin.featureSuites.suite.ai.assistant.summary": "Copilot, biên bản cuộc họp, tóm tắt dự án và báo cáo. Tự động ẩn nếu chưa thiết lập mô hình AI.",
-  "admin.featureSuites.suite.ai.operations.include.0": "Bản phát hành cấu hình LLMOps, môi trường thử nghiệm và triển khai theo giai đoạn",
+  "admin.featureSuites.suite.ai.assistant.summary":
+    "Copilot, biên bản cuộc họp, tóm tắt dự án và báo cáo. Tự động ẩn nếu chưa thiết lập mô hình AI.",
+  "admin.featureSuites.suite.ai.operations.include.0":
+    "Bản phát hành cấu hình LLMOps, môi trường thử nghiệm và triển khai theo giai đoạn",
   "admin.featureSuites.suite.ai.operations.include.1": "Trang tổng quan học tập, chính sách thu thập và đánh giá",
   "admin.featureSuites.suite.ai.operations.name": "Vận hành AI và tập dữ liệu",
-  "admin.featureSuites.suite.ai.operations.summary": "Quản lý bản phát hành mô hình, đánh giá và dữ liệu học. Tự động ẩn nếu chưa thiết lập mô hình AI.",
-  "admin.featureSuites.suite.automation.flows.include.0": "Trung tâm phê duyệt hợp nhất và biểu mẫu liên kết với bảng thông minh",
-  "admin.featureSuites.suite.automation.flows.include.1": "Luồng không gian làm việc, webhook đến và tự động hóa theo lịch",
+  "admin.featureSuites.suite.ai.operations.summary":
+    "Quản lý bản phát hành mô hình, đánh giá và dữ liệu học. Tự động ẩn nếu chưa thiết lập mô hình AI.",
+  "admin.featureSuites.suite.automation.flows.include.0":
+    "Trung tâm phê duyệt hợp nhất và biểu mẫu liên kết với bảng thông minh",
+  "admin.featureSuites.suite.automation.flows.include.1":
+    "Luồng không gian làm việc, webhook đến và tự động hóa theo lịch",
   "admin.featureSuites.suite.automation.flows.include.2": "Kết nối bên ngoài và theo dõi liên hệ thống",
   "admin.featureSuites.suite.automation.flows.name": "Tự động hóa và luồng",
-  "admin.featureSuites.suite.automation.flows.summary": "Phê duyệt, Biểu mẫu, Luồng, Kết nối bên ngoài và theo dõi liên hệ thống.",
-  "admin.featureSuites.suite.policies.include.0": "Chính sách đã duyệt và khóa kèm ngày có hiệu lực và lịch sử thay thế",
-  "admin.featureSuites.suite.policies.include.1": "Chế độ xem riêng “Chính sách của tôi” và câu trả lời của trợ lý theo ngày",
+  "admin.featureSuites.suite.automation.flows.summary":
+    "Phê duyệt, Biểu mẫu, Luồng, Kết nối bên ngoài và theo dõi liên hệ thống.",
+  "admin.featureSuites.suite.policies.include.0":
+    "Chính sách đã duyệt và khóa kèm ngày có hiệu lực và lịch sử thay thế",
+  "admin.featureSuites.suite.policies.include.1":
+    "Chế độ xem riêng “Chính sách của tôi” và câu trả lời của trợ lý theo ngày",
   "admin.featureSuites.suite.policies.name": "Chính sách có hiệu lực",
-  "admin.featureSuites.suite.policies.summary": "Chính sách đã duyệt và khóa kèm ngày có hiệu lực, “Chính sách của tôi” và câu trả lời của trợ lý theo ngày.",
-  "admin.featureSuites.suite.projects.core.include.0": "Quyền tạo dự án, trang tổng quan chung, vai trò người tham gia, yêu cầu phê duyệt và tài liệu tham khảo trước đây",
+  "admin.featureSuites.suite.policies.summary":
+    "Chính sách đã duyệt và khóa kèm ngày có hiệu lực, “Chính sách của tôi” và câu trả lời của trợ lý theo ngày.",
+  "admin.featureSuites.suite.projects.core.include.0":
+    "Quyền tạo dự án, trang tổng quan chung, vai trò người tham gia, yêu cầu phê duyệt và tài liệu tham khảo trước đây",
   "admin.featureSuites.suite.projects.core.include.1": "Tin nhắn, cuộc họp và phiên bản tệp được liên kết",
   "admin.featureSuites.suite.projects.core.include.2": "Tiến độ, lời nhắc, báo cáo và tổng kết",
   "admin.featureSuites.suite.projects.core.name": "Dự án",
-  "admin.featureSuites.suite.projects.core.summary": "Sắp xếp người tham gia, trao đổi, phiên bản tệp, nhiệm vụ, lịch, phê duyệt, báo cáo và đánh giá theo từng dự án.",
-  "admin.featureSuites.suite.workspace.core.include.0": "Drive, Bộ nhớ dùng chung và trình chỉnh sửa Office (Tài liệu, Bảng tính, Bản trình bày, Bảng thông minh, Bảng trắng, PDF)",
+  "admin.featureSuites.suite.projects.core.summary":
+    "Sắp xếp người tham gia, trao đổi, phiên bản tệp, nhiệm vụ, lịch, phê duyệt, báo cáo và đánh giá theo từng dự án.",
+  "admin.featureSuites.suite.workspace.core.include.0":
+    "Drive, Bộ nhớ dùng chung và trình chỉnh sửa Office (Tài liệu, Bảng tính, Bản trình bày, Bảng thông minh, Bảng trắng, PDF)",
   "admin.featureSuites.suite.workspace.core.include.1": "Trò chuyện, Thư, Lịch, Việc cần làm, Danh bạ và Cuộc họp",
-  "admin.featureSuites.suite.workspace.core.include.2": "Tài khoản cơ bản, danh bạ tổ chức và quyền trong không gian làm việc",
+  "admin.featureSuites.suite.workspace.core.include.2":
+    "Tài khoản cơ bản, danh bạ tổ chức và quyền trong không gian làm việc",
   "admin.featureSuites.suite.workspace.core.name": "Không gian làm việc cốt lõi",
-  "admin.featureSuites.suite.workspace.core.summary": "Cộng tác hằng ngày qua Drive, Office, Trò chuyện, Thư, Lịch, Việc cần làm và Cuộc họp.",
+  "admin.featureSuites.suite.workspace.core.summary":
+    "Cộng tác hằng ngày qua Drive, Office, Trò chuyện, Thư, Lịch, Việc cần làm và Cuộc họp.",
   "admin.featureSuites.title": "Bộ tính năng",
   "admin.featureSuites.toggleLabel": "Bật {suite}",
   "admin.feedback.empty": "Chưa có phản hồi nào về sản phẩm.",
-  "admin.feedback.lead": "Xem phản hồi và ảnh chụp màn hình đã chỉnh sửa do thành viên gửi. Phản hồi được gửi ẩn danh trừ khi thành viên chọn đính kèm tên.",
+  "admin.feedback.lead":
+    "Xem phản hồi và ảnh chụp màn hình đã chỉnh sửa do thành viên gửi. Phản hồi được gửi ẩn danh trừ khi thành viên chọn đính kèm tên.",
   "admin.feedback.loading": "Đang tải phản hồi…",
   "admin.feedback.refresh": "Làm mới",
   "admin.feedback.reporterAnonymous": "Ẩn danh (không có dữ liệu cá nhân)",
@@ -1236,7 +1375,8 @@ export default {
   "admin.goalPolicy.departmentsLabel": "Phòng ban được phép",
   "admin.goalPolicy.groupsLabel": "Nhóm được phép",
   "admin.goalPolicy.heading": "Ai có thể tạo dự án",
-  "admin.goalPolicy.lead": "Chọn thành viên có thể tạo dự án. Chủ sở hữu và quản trị viên tổ chức luôn có thể tạo dự án. Khách không thể tạo.",
+  "admin.goalPolicy.lead":
+    "Chọn thành viên có thể tạo dự án. Chủ sở hữu và quản trị viên tổ chức luôn có thể tạo dự án. Khách không thể tạo.",
   "admin.goalPolicy.modeEveryone": "Tất cả thành viên đang hoạt động trong tổ chức",
   "admin.goalPolicy.modeScoped": "Nhóm, phòng ban hoặc cá nhân cụ thể",
   "admin.goalPolicy.noneAvailable": "Không có lựa chọn nào",
@@ -1256,11 +1396,14 @@ export default {
   "admin.https.confirm": "Xác nhận",
   "admin.https.createQr": "Tạo mã QR đăng ký",
   "admin.https.desktopTrust": "Thiết lập tin cậy trên máy tính bằng một lần nhấp",
-  "admin.https.desktopTrustHint": "Tải chứng chỉ gốc công khai hoặc tập lệnh thiết lập tin cậy cho macOS, Windows hoặc Linux. Tập lệnh xác minh dấu vân tay SHA-256 trước khi tin cậy chứng chỉ gốc.",
-  "admin.https.deviceHint": "Với thiết bị cùng mạng LAN với bản cài đặt đã đăng ký, hãy tải công cụ thiết lập tin cậy bằng một lần nhấp hoặc quét mã QR trên điện thoại. Đối chiếu dấu vân tay SHA-256 rồi mới cấp độ tin cậy trên thiết bị. Mã mới sẽ thay thế mã trước.",
+  "admin.https.desktopTrustHint":
+    "Tải chứng chỉ gốc công khai hoặc tập lệnh thiết lập tin cậy cho macOS, Windows hoặc Linux. Tập lệnh xác minh dấu vân tay SHA-256 trước khi tin cậy chứng chỉ gốc.",
+  "admin.https.deviceHint":
+    "Với thiết bị cùng mạng LAN với bản cài đặt đã đăng ký, hãy tải công cụ thiết lập tin cậy bằng một lần nhấp hoặc quét mã QR trên điện thoại. Đối chiếu dấu vân tay SHA-256 rồi mới cấp độ tin cậy trên thiết bị. Mã mới sẽ thay thế mã trước.",
   "admin.https.devices": "Đăng ký thiết bị trong mạng riêng",
   "admin.https.disable": "Tắt HTTPS công khai",
-  "admin.https.disableConfirm": "Dừng trình lắng nghe công khai này và tính năng tự động gia hạn, đồng thời xoá thông tin xác thực DNS đã lưu?",
+  "admin.https.disableConfirm":
+    "Dừng trình lắng nghe công khai này và tính năng tự động gia hạn, đồng thời xoá thông tin xác thực DNS đã lưu?",
   "admin.https.domain": "Miền công khai",
   "admin.https.downloadLinuxCert": "Chứng chỉ Linux (.crt)",
   "admin.https.downloadLinuxScript": "Tập lệnh Linux (.sh)",
@@ -1271,37 +1414,49 @@ export default {
   "admin.https.downloaded": "Đã tải {filename} xuống. Hãy đối chiếu dấu vân tay SHA-256 trước khi chấp thuận tin cậy.",
   "admin.https.email": "Email tài khoản ACME",
   "admin.https.expires": "Có hiệu lực đến {when}",
-  "admin.https.external": "Quá trình kiểm tra sử dụng môi trường thử nghiệm của Let's Encrypt và tạo bản ghi DNS TXT tạm thời. Lần đầu sử dụng, hệ thống tải ứng dụng khách lego và xác minh tổng kiểm tra. Khi cấp chứng chỉ, bạn chấp nhận điều khoản của CA. Hãy cho phép cổng TCP đã chọn trong tường lửa của máy chủ.",
+  "admin.https.external":
+    "Quá trình kiểm tra sử dụng môi trường thử nghiệm của Let's Encrypt và tạo bản ghi DNS TXT tạm thời. Lần đầu sử dụng, hệ thống tải ứng dụng khách lego và xác minh tổng kiểm tra. Khi cấp chứng chỉ, bạn chấp nhận điều khoản của CA. Hãy cho phép cổng TCP đã chọn trong tường lửa của máy chủ.",
   "admin.https.format": "Hồ sơ thiết bị",
   "admin.https.issue": "Cấp hoặc gia hạn chứng chỉ",
   "admin.https.lanEnrolled": "Đã đăng ký tổ chức chứng thực HTTPS cục bộ cho {ip} trên mạng LAN.",
-  "admin.https.lanNotEnrolled": "Chưa đăng ký tổ chức chứng thực cho IPv4 riêng. Hãy chạy {command} trên máy chủ để bật HTTPS trong mạng nội bộ.",
+  "admin.https.lanNotEnrolled":
+    "Chưa đăng ký tổ chức chứng thực cho IPv4 riêng. Hãy chạy {command} trên máy chủ để bật HTTPS trong mạng nội bộ.",
   "admin.https.live": "Chứng chỉ do máy chủ này cung cấp",
   "admin.https.mediaPorts": "Kiểm tra cổng UDP và TCP của nút đa phương tiện trong phần Cuộc gọi",
   "admin.https.phoneQr": "Mã QR đăng ký điện thoại",
   "admin.https.port": "Cổng HTTPS công khai (TCP)",
   "admin.https.production": "Chứng chỉ chính thức",
   "admin.https.provider": "Nhà cung cấp DNS",
-  "admin.https.publishConfirm": "Cung cấp {domain} trên cổng TCP công khai {port} bằng chứng chỉ chính thức và bật tính năng tự động gia hạn?",
+  "admin.https.publishConfirm":
+    "Cung cấp {domain} trên cổng TCP công khai {port} bằng chứng chỉ chính thức và bật tính năng tự động gia hạn?",
   "admin.https.qrAlt": "Mã QR dùng một lần để đăng ký thiết bị trên mạng riêng",
   "admin.https.qrUntil": "Tải xuống một lần trước {when}",
-  "admin.https.restart": "Khởi động lại dịch vụ không gian làm việc để dùng địa chỉ này cho việc đăng nhập, truy cập bằng chương trình và cập nhật theo thời gian thực. Với nhà cung cấp danh tính bên ngoài, hãy đăng ký địa chỉ gọi lại mới trước.",
-  "admin.https.result.challengeFailed": "Tổ chức chứng thực không trả về chứng chỉ. Kiểm tra thông tin xác thực DNS, việc uỷ quyền vùng và kết nối đi.",
-  "admin.https.result.clientUnavailable": "Không thể cài đặt ứng dụng khách lego đã xác minh. Kiểm tra quyền truy cập các bản phát hành trên GitHub và tiện ích tar của máy chủ.",
-  "admin.https.result.invalidCertificate": "Không xác minh được chứng chỉ, chuỗi chứng chỉ, khoá hoặc thời hạn hiệu lực.",
-  "admin.https.result.listenerFailed": "Không thể kích hoạt trình lắng nghe công khai. Kiểm tra cổng và quyền của tài khoản dịch vụ.",
+  "admin.https.restart":
+    "Khởi động lại dịch vụ không gian làm việc để dùng địa chỉ này cho việc đăng nhập, truy cập bằng chương trình và cập nhật theo thời gian thực. Với nhà cung cấp danh tính bên ngoài, hãy đăng ký địa chỉ gọi lại mới trước.",
+  "admin.https.result.challengeFailed":
+    "Tổ chức chứng thực không trả về chứng chỉ. Kiểm tra thông tin xác thực DNS, việc uỷ quyền vùng và kết nối đi.",
+  "admin.https.result.clientUnavailable":
+    "Không thể cài đặt ứng dụng khách lego đã xác minh. Kiểm tra quyền truy cập các bản phát hành trên GitHub và tiện ích tar của máy chủ.",
+  "admin.https.result.invalidCertificate":
+    "Không xác minh được chứng chỉ, chuỗi chứng chỉ, khoá hoặc thời hạn hiệu lực.",
+  "admin.https.result.listenerFailed":
+    "Không thể kích hoạt trình lắng nghe công khai. Kiểm tra cổng và quyền của tài khoản dịch vụ.",
   "admin.https.result.ok": "Đã hoàn thành",
   "admin.https.result.unsupportedHost": "Không có ứng dụng khách ACME cho kiến trúc máy chủ này.",
   "admin.https.save": "Lưu cài đặt",
-  "admin.https.savedKey": "Đã lưu thông tin xác thực. Nhập thông tin mới khi luân chuyển hoặc thay đổi miền hay nhà cung cấp.",
-  "admin.https.scope": "Dùng thông tin xác thực chỉ có hiệu lực trong vùng DNS này. Cloudflare yêu cầu quyền Zone Read và DNS Edit.",
+  "admin.https.savedKey":
+    "Đã lưu thông tin xác thực. Nhập thông tin mới khi luân chuyển hoặc thay đổi miền hay nhà cung cấp.",
+  "admin.https.scope":
+    "Dùng thông tin xác thực chỉ có hiệu lực trong vùng DNS này. Cloudflare yêu cầu quyền Zone Read và DNS Edit.",
   "admin.https.secret": "Mã bí mật của khoá truy cập",
   "admin.https.source": "Cài đặt chứng chỉ",
   "admin.https.staging": "Kiểm tra DNS trong môi trường thử nghiệm",
-  "admin.https.startup": "Máy chủ này không đọc được cấu hình đã lưu hoặc không khởi động được trình lắng nghe. Kiểm tra khoá cài đặt, hiệu lực của chứng chỉ và tình trạng cổng.",
+  "admin.https.startup":
+    "Máy chủ này không đọc được cấu hình đã lưu hoặc không khởi động được trình lắng nghe. Kiểm tra khoá cài đặt, hiệu lực của chứng chỉ và tình trạng cổng.",
   "admin.https.test": "Kiểm tra thử thách DNS",
   "admin.https.token": "Mã thông báo API của vùng",
-  "admin.https.unsupported": "HTTPS được quản lý yêu cầu một máy chạy API theo tài khoản và dịch vụ cộng tác tại 127.0.0.1 với cổng phụ trợ cố định. Các cổng kết nối trong cụm dùng cài đặt TLS riêng.",
+  "admin.https.unsupported":
+    "HTTPS được quản lý yêu cầu một máy chạy API theo tài khoản và dịch vụ cộng tác tại 127.0.0.1 với cổng phụ trợ cố định. Các cổng kết nối trong cụm dùng cài đặt TLS riêng.",
   "admin.https.validation": "Xác minh và xuất bản",
   "admin.https.working": "Đang chờ nhà cung cấp DNS và tổ chức chứng thực…",
   "admin.indexing.find": "Tìm thư mục và ổ đĩa dùng chung",
@@ -1319,17 +1474,21 @@ export default {
   "admin.inherit": "Dùng giá trị kế thừa",
   "admin.interface.active": "Đang hoạt động",
   "admin.interface.confirmApply": "Đổi bố cục",
-  "admin.interface.confirmBody": "Chuyển tổ chức sang {pack}? Mọi thành viên sẽ thấy bố cục này khi tải lại trang lần tới.",
-  "admin.interface.confirmReloadNote": "Các thẻ đang mở sẽ hiện biểu ngữ nhắc thành viên tải lại khi thuận tiện mà không làm gián đoạn công việc.",
+  "admin.interface.confirmBody":
+    "Chuyển tổ chức sang {pack}? Mọi thành viên sẽ thấy bố cục này khi tải lại trang lần tới.",
+  "admin.interface.confirmReloadNote":
+    "Các thẻ đang mở sẽ hiện biểu ngữ nhắc thành viên tải lại khi thuận tiện mà không làm gián đoạn công việc.",
   "admin.interface.confirmTitle": "Thay đổi bố cục của tổ chức?",
   "admin.interface.lead": "Chọn bố cục và màu mặc định cho tổ chức.",
   "admin.interface.defaultPalettePolicy": "Chính sách về bảng màu mặc định của tổ chức",
   "admin.interface.lockPalette": "Khóa bảng màu cho tất cả thành viên",
-  "admin.interface.lockPaletteHint": "Thành viên vẫn có thể chuyển giữa chế độ sáng và tối nhưng không thể thay bảng màu của tổ chức.",
+  "admin.interface.lockPaletteHint":
+    "Thành viên vẫn có thể chuyển giữa chế độ sáng và tối nhưng không thể thay bảng màu của tổ chức.",
   "admin.interface.packHeading": "Gói giao diện",
   "admin.interface.packHint": "Để chọn ứng dụng mở đầu tiên, hãy vào Tài khoản › Trang bắt đầu.",
   "admin.interface.paletteHeading": "Bảng màu mặc định",
-  "admin.interface.paletteHint": "Thành viên có thể tùy chỉnh bảng màu trừ khi bạn khóa bảng màu mặc định của tổ chức bên dưới.",
+  "admin.interface.paletteHint":
+    "Thành viên có thể tùy chỉnh bảng màu trừ khi bạn khóa bảng màu mặc định của tổ chức bên dưới.",
   "admin.interface.reloadNow": "Tải lại ngay",
   "admin.interface.saved": "Đã lưu chế độ cài đặt giao diện.",
   "admin.interface.title": "Giao diện",
@@ -1353,10 +1512,12 @@ export default {
   "admin.mail.from.setting": "Địa chỉ người gửi đặt bên dưới.",
   "admin.mail.from.unverified": "Địa chỉ không thuộc miền tổ chức đã xác minh. Máy chủ nhận có thể coi thư là thư rác.",
   "admin.mail.guide": "Thiết lập miền gửi thư",
-  "admin.mail.guide.lead": "Máy chủ nhận tin tưởng miền có khai báo ai được phép gửi thư thay mặt miền đó. Thực hiện các bước sau một lần cho miền của địa chỉ người gửi.",
+  "admin.mail.guide.lead":
+    "Máy chủ nhận tin tưởng miền có khai báo ai được phép gửi thư thay mặt miền đó. Thực hiện các bước sau một lần cho miền của địa chỉ người gửi.",
   "admin.mail.lastFailure": "Lần thất bại gần nhất",
   "admin.mail.lastSent": "Lần gửi gần nhất",
-  "admin.mail.lead": "Chọn cách không gian làm việc tự động gửi lời mời, email thông báo như lời mời trên lịch và thông báo chung. Thư chỉ được gửi sau khi bạn chọn. Mọi thư đều vào hàng đợi và được thử gửi lại nếu máy chủ bận.",
+  "admin.mail.lead":
+    "Chọn cách không gian làm việc tự động gửi lời mời, email thông báo như lời mời trên lịch và thông báo chung. Thư chỉ được gửi sau khi bạn chọn. Mọi thư đều vào hàng đợi và được thử gửi lại nếu máy chủ bận.",
   "admin.mail.never": "Chưa có",
   "admin.mail.none": "Không có",
   "admin.mail.record": "Bản ghi",
@@ -1367,7 +1528,8 @@ export default {
   "admin.mail.record.type": "Loại",
   "admin.mail.record.unknown.dkim": "Nhà cung cấp dịch vụ chuyển tiếp cung cấp bộ chọn và khóa.",
   "admin.mail.record.unknown.dmarc": "Hỏi người quản lý máy chủ gửi thư.",
-  "admin.mail.record.unknown.spf": "Nhà cung cấp dịch vụ chuyển tiếp chỉ định nội dung cần thêm, ví dụ v=spf1 include:_spf.google.com ~all cho Google Workspace.",
+  "admin.mail.record.unknown.spf":
+    "Nhà cung cấp dịch vụ chuyển tiếp chỉ định nội dung cần thêm, ví dụ v=spf1 include:_spf.google.com ~all cho Google Workspace.",
   "admin.mail.record.value": "Giá trị",
   "admin.mail.records": "Bản ghi DNS",
   "admin.mail.records.none": "Các bản ghi sẽ xuất hiện khi tổ chức có miền gửi thư.",
@@ -1375,7 +1537,8 @@ export default {
   "admin.mail.route.off": "Chưa chọn cách gửi",
   "admin.mail.route.server": "Máy chủ thư riêng của tổ chức",
   "admin.mail.route.smtp": "Máy chuyển tiếp SMTP {host}, cổng {port}",
-  "admin.mail.server.none": "Chưa có ứng dụng nào cung cấp máy chủ thư riêng cho tổ chức. Hãy chọn máy chuyển tiếp SMTP.",
+  "admin.mail.server.none":
+    "Chưa có ứng dụng nào cung cấp máy chủ thư riêng cho tổ chức. Hãy chọn máy chuyển tiếp SMTP.",
   "admin.mail.server.notReady": "Máy chủ thư của tổ chức chưa thể gửi thư: {reason}",
   "admin.mail.server.ready": "Máy chủ thư của tổ chức đã sẵn sàng tại {host}.",
   "admin.mail.state": "Trạng thái",
@@ -1383,24 +1546,32 @@ export default {
   "admin.mail.state.not_configured": "Chưa thiết lập",
   "admin.mail.state.ready": "Sẵn sàng",
   "admin.mail.step.dkim": "4. Bật DKIM",
-  "admin.mail.step.dkim.text": "DKIM ký từng thư để máy chủ nhận phát hiện thay đổi trên đường truyền. Máy chủ gửi tạo khóa. Thêm bản ghi TXT được cung cấp vào máy chủ bên dưới rồi bật ký theo hướng dẫn.",
+  "admin.mail.step.dkim.text":
+    "DKIM ký từng thư để máy chủ nhận phát hiện thay đổi trên đường truyền. Máy chủ gửi tạo khóa. Thêm bản ghi TXT được cung cấp vào máy chủ bên dưới rồi bật ký theo hướng dẫn.",
   "admin.mail.step.dmarc": "5. Thêm bản ghi DMARC",
-  "admin.mail.step.dmarc.text": "DMARC cho máy chủ nhận biết cách xử lý thư không đạt cả SPF và DKIM và nơi gửi báo cáo. Bắt đầu với none, xem báo cáo trong vài tuần rồi chuyển sang quarantine và sau đó là reject.",
+  "admin.mail.step.dmarc.text":
+    "DMARC cho máy chủ nhận biết cách xử lý thư không đạt cả SPF và DKIM và nơi gửi báo cáo. Bắt đầu với none, xem báo cáo trong vài tuần rồi chuyển sang quarantine và sau đó là reject.",
   "admin.mail.step.route": "2. Chọn cách gửi",
-  "admin.mail.step.route.relay": "Dùng máy chủ, cổng và tài khoản do nhà cung cấp cấp, ví dụ smtp-relay.gmail.com cho dịch vụ chuyển tiếp SMTP của Google Workspace hoặc smtp.office365.com cho Microsoft 365. Cả hai đều hỗ trợ STARTTLS trên cổng 587.",
-  "admin.mail.step.route.text": "Bên dưới, chọn server để dùng máy chủ tổ chức do ứng dụng Thư vận hành, hoặc smtp để dùng máy chuyển tiếp SMTP.",
+  "admin.mail.step.route.relay":
+    "Dùng máy chủ, cổng và tài khoản do nhà cung cấp cấp, ví dụ smtp-relay.gmail.com cho dịch vụ chuyển tiếp SMTP của Google Workspace hoặc smtp.office365.com cho Microsoft 365. Cả hai đều hỗ trợ STARTTLS trên cổng 587.",
+  "admin.mail.step.route.text":
+    "Bên dưới, chọn server để dùng máy chủ tổ chức do ứng dụng Thư vận hành, hoặc smtp để dùng máy chuyển tiếp SMTP.",
   "admin.mail.step.spf": "3. Thêm bản ghi SPF",
-  "admin.mail.step.spf.text": "SPF liệt kê các máy chủ được gửi thư thay mặt miền. Thêm bản ghi TXT bên dưới tại nhà cung cấp tên miền. Mỗi miền chỉ có một bản ghi SPF. Nếu đã có, hãy thêm máy chủ mới vào bản ghi đó.",
+  "admin.mail.step.spf.text":
+    "SPF liệt kê các máy chủ được gửi thư thay mặt miền. Thêm bản ghi TXT bên dưới tại nhà cung cấp tên miền. Mỗi miền chỉ có một bản ghi SPF. Nếu đã có, hãy thêm máy chủ mới vào bản ghi đó.",
   "admin.mail.step.test": "6. Gửi thư thử nghiệm",
-  "admin.mail.step.test.text": "Thay đổi DNS có thể mất tới 48 giờ. Sau đó gửi thư thử nghiệm ở trên và kiểm tra thư đã đến, không vào thư rác.",
+  "admin.mail.step.test.text":
+    "Thay đổi DNS có thể mất tới 48 giờ. Sau đó gửi thư thử nghiệm ở trên và kiểm tra thư đã đến, không vào thư rác.",
   "admin.mail.step.verify": "1. Xác minh miền",
   "admin.mail.step.verify.done": "Đã xác minh: {domains}. Miền chính: {primary}.",
   "admin.mail.step.verify.none": "Tổ chức chưa xác minh miền nào.",
   "admin.mail.step.verify.open": "Mở Miền",
-  "admin.mail.step.verify.text": "Thêm bản ghi TXT trên trang Miền tại nhà cung cấp tên miền để chứng minh quyền sở hữu. Miền xác minh đầu tiên trở thành miền chính. Nếu không đặt địa chỉ khác, thư được gửi từ no-reply ở miền đó.",
+  "admin.mail.step.verify.text":
+    "Thêm bản ghi TXT trên trang Miền tại nhà cung cấp tên miền để chứng minh quyền sở hữu. Miền xác minh đầu tiên trở thành miền chính. Nếu không đặt địa chỉ khác, thư được gửi từ no-reply ở miền đó.",
   "admin.mail.test": "Gửi thư thử nghiệm",
   "admin.mail.test.needsRoute": "Trước tiên, chọn cách gửi thư trong phần cài đặt bên dưới.",
-  "admin.mail.test.queued": "Đang gửi thư thử nghiệm. Trạng thái ở trên cho biết thư đã được chuyển tới máy chủ hay chưa.",
+  "admin.mail.test.queued":
+    "Đang gửi thư thử nghiệm. Trạng thái ở trên cho biết thư đã được chuyển tới máy chủ hay chưa.",
   "admin.mail.test.send": "Gửi tin nhắn thử",
   "admin.mail.test.to": "Gửi thư thử nghiệm đến",
   "admin.mail.title": "Thư của không gian làm việc",
@@ -1415,7 +1586,8 @@ export default {
   "admin.mappings.chooseVersion": "Chọn phiên bản",
   "admin.mappings.confirmRemove": "Xác nhận xoá",
   "admin.mappings.connection": "Mã kết nối Studio",
-  "admin.mappings.connectionHint": "Chỉ hiển thị các tham chiếu bạn có quyền truy cập trên kết nối đang bật này. Trạng thái cho biết lần quan sát gần nhất và thời gian tương ứng.",
+  "admin.mappings.connectionHint":
+    "Chỉ hiển thị các tham chiếu bạn có quyền truy cập trên kết nối đang bật này. Trạng thái cho biết lần quan sát gần nhất và thời gian tương ứng.",
   "admin.mappings.description": "Ý nghĩa",
   "admin.mappings.details": "Xem dữ liệu nguồn",
   "admin.mappings.draft": "Đã lưu thư nháp",
@@ -1469,10 +1641,12 @@ export default {
   "admin.mappings.topicMatch": "Chủ đề nguồn phù hợp",
   "admin.mappings.topicSource": "Mở tin nhắn nguồn {index, number}",
   "admin.mappings.type": "Loại thực thể",
-  "admin.mappings.unavailable": "Không có kết nối phù hợp nào mà bạn có thể dùng. Kiểm tra mã nhận dạng và quyền truy cập.",
+  "admin.mappings.unavailable":
+    "Không có kết nối phù hợp nào mà bạn có thể dùng. Kiểm tra mã nhận dạng và quyền truy cập.",
   "admin.mappings.unknownStates": "Trước tiên, hãy thêm các giá trị sau vào Trạng thái nghiệp vụ: {names}",
   "admin.mappings.unsaved": "Thay đổi chưa lưu",
-  "admin.mappings.vocabularyHint": "Phân cách các giá trị bằng dấu phẩy. Trạng thái cần theo dõi phải khớp chính xác với một trạng thái trong danh sách.",
+  "admin.mappings.vocabularyHint":
+    "Phân cách các giá trị bằng dấu phẩy. Trạng thái cần theo dõi phải khớp chính xác với một trạng thái trong danh sách.",
   "admin.mappings.watchStates": "Trạng thái cần theo dõi",
   "admin.mappings.watched": "Đang theo dõi",
   "admin.mappings.zoomIn": "Phóng to",
@@ -1492,11 +1666,13 @@ export default {
   "admin.nav.sharedContacts": "Danh bạ dùng chung",
   "admin.nav.signIn": "Đăng nhập và tài khoản",
   "admin.navigation": "Bảng điều khiển quản trị",
-  "admin.nextcloudHelp": "Trình kết nối hiện có là Nextcloud. Đặt URL máy chủ tại đây. Thành viên liên kết tài khoản của mình bằng mật khẩu ứng dụng để duyệt và mở tệp bên ngoài ở chế độ chỉ đọc.",
+  "admin.nextcloudHelp":
+    "Trình kết nối hiện có là Nextcloud. Đặt URL máy chủ tại đây. Thành viên liên kết tài khoản của mình bằng mật khẩu ứng dụng để duyệt và mở tệp bên ngoài ở chế độ chỉ đọc.",
   "admin.noGroupAccess": "Bạn không có quyền mở trang quản trị này.",
   "admin.noGroupHistory": "Chưa ghi nhận thay đổi nào cho chính sách này.",
   "admin.noModelPage.action": "Mở “Mô hình và chính sách AI”",
-  "admin.noModelPage.body": "Trang này cần kết nối mô hình AI. Hãy thêm kết nối trong “Mô hình và chính sách AI” để bật trang.",
+  "admin.noModelPage.body":
+    "Trang này cần kết nối mô hình AI. Hãy thêm kết nối trong “Mô hình và chính sách AI” để bật trang.",
   "admin.noPage": "Bảng điều khiển không có trang này.",
   "admin.noServer": "Máy chủ không gian làm việc cần cho bảng điều khiển quản trị không phản hồi.",
   "admin.noSettings": "Không có chế độ cài đặt nào phù hợp.",
@@ -1517,7 +1693,8 @@ export default {
   "admin.notices.kind.organization": "Mọi người trong tổ chức",
   "admin.notices.kind.person": "Một người",
   "admin.notices.language": "Hãy viết bằng ngôn ngữ mà tổ chức của bạn hiểu. Nội dung sẽ được gửi nguyên văn.",
-  "admin.notices.lead": "Gửi thông báo cho cả tổ chức, một nhóm hoặc một người. Chỉ cần viết một lần. Mỗi người sẽ nhận qua mục thông báo, điện thoại hoặc email kèm hướng dẫn bằng ngôn ngữ của họ.",
+  "admin.notices.lead":
+    "Gửi thông báo cho cả tổ chức, một nhóm hoặc một người. Chỉ cần viết một lần. Mỗi người sẽ nhận qua mục thông báo, điện thoại hoặc email kèm hướng dẫn bằng ngôn ngữ của họ.",
   "admin.notices.list": "Thông báo đã gửi",
   "admin.notices.mailNote": "Email chỉ đến được nơi tổ chức của bạn đã bật tính năng gửi thư.",
   "admin.notices.mailSettings": "Thư của không gian làm việc",
@@ -1536,7 +1713,8 @@ export default {
   "admin.notices.when": "Thời gian gửi",
   "admin.notices.where": "Nơi hiển thị",
   "admin.notices.write": "Viết thông báo",
-  "admin.ocr.benchmark": "Độ chính xác tổng thể là trung bình có trọng số của PaddleOCR trên {scenarios, number} tình huống nhận dạng văn bản. PaddleOCR đo thời gian xử lý mỗi ảnh trên Xeon 8350C bằng OpenVINO. Kết quả tùy thuộc vào tệp và phần cứng.",
+  "admin.ocr.benchmark":
+    "Độ chính xác tổng thể là trung bình có trọng số của PaddleOCR trên {scenarios, number} tình huống nhận dạng văn bản. PaddleOCR đo thời gian xử lý mỗi ảnh trên Xeon 8350C bằng OpenVINO. Kết quả tùy thuộc vào tệp và phần cứng.",
   "admin.ocr.failed": "Không thể kết nối với dịch vụ OCR đã chọn bằng các chế độ cài đặt này.",
   "admin.ocr.localMissing": "Máy này chưa được định cấu hình dịch vụ cục bộ cho mô hình đã chọn.",
   "admin.ocr.localReady": "Có thể kết nối với dịch vụ OCR cục bộ.",
@@ -1628,12 +1806,14 @@ export default {
   "admin.operations.kind.storage": "Bộ nhớ",
   "admin.operations.language": "Ngôn ngữ",
   "admin.operations.languages": "Ngôn ngữ",
-  "admin.operations.lead": "Môi trường chạy và giới hạn của máy chủ. Sự cố chỉ ảnh hưởng đến hiển thị được đánh dấu riêng. Nếu không thể thực hiện kiểm tra bắt buộc, công việc sẽ dừng.",
+  "admin.operations.lead":
+    "Môi trường chạy và giới hạn của máy chủ. Sự cố chỉ ảnh hưởng đến hiển thị được đánh dấu riêng. Nếu không thể thực hiện kiểm tra bắt buộc, công việc sẽ dừng.",
   "admin.operations.missing": "Thông báo còn thiếu trên trang này",
   "admin.operations.missingCount": "{count, number} thông báo",
   "admin.operations.no": "Không",
   "admin.operations.noFonts": "Chưa đăng ký bộ phông chữ nào",
-  "admin.operations.noProviders": "Không mô-đun nào khai báo nhà cung cấp bên ngoài kho lưu trữ của không gian làm việc.",
+  "admin.operations.noProviders":
+    "Không mô-đun nào khai báo nhà cung cấp bên ngoài kho lưu trữ của không gian làm việc.",
   "admin.operations.noneMissing": "Không có",
   "admin.operations.nonePending": "Không có cài đặt đã thay đổi nào đang chờ máy chủ khởi động lại.",
   "admin.operations.notAllowed": "Không được phép",
@@ -1678,7 +1858,8 @@ export default {
   "admin.outcome.unsupported": "Không được hỗ trợ",
   "admin.overview.empty": "Không có dịch vụ nào phù hợp.",
   "admin.overview.essential": "Dịch vụ này luôn bật vì mọi dịch vụ khác đều phụ thuộc vào nó.",
-  "admin.overview.lead": "Bật hoặc tắt dịch vụ cho toàn tổ chức. Khi tắt, các lệnh gọi mới bị chặn và nhiệm vụ dừng ở bước tiếp theo. Công việc đã hoàn thành vẫn được giữ lại. WORKSPACE_MODULES xác định dịch vụ mà máy chủ tải.",
+  "admin.overview.lead":
+    "Bật hoặc tắt dịch vụ cho toàn tổ chức. Khi tắt, các lệnh gọi mới bị chặn và nhiệm vụ dừng ở bước tiếp theo. Công việc đã hoàn thành vẫn được giữ lại. WORKSPACE_MODULES xác định dịch vụ mà máy chủ tải.",
   "admin.overview.offForEveryone": "Tắt cho mọi người",
   "admin.overview.onForEveryone": "Bật cho mọi người",
   "admin.overview.organization": "Cho tổ chức của bạn",
@@ -1689,9 +1870,11 @@ export default {
   "admin.pending": "Có hiệu lực khi khởi động lại máy chủ",
   "admin.pendingPolicy": "Xem chính sách về thay đổi đang chờ duyệt của tác nhân",
   "admin.planned.comesWith": "Sẽ có trong gói công việc {package}.",
-  "admin.planned.lead": "Phần này chưa được xây dựng. Giống như bảng điều khiển Google, vị trí này được dành sẵn để mô-đun thêm trang mà không cần thay đổi bảng điều khiển.",
+  "admin.planned.lead":
+    "Phần này chưa được xây dựng. Giống như bảng điều khiển Google, vị trí này được dành sẵn để mô-đun thêm trang mà không cần thay đổi bảng điều khiển.",
   "admin.planned.notPlanned": "Chưa có gói công việc nào phụ trách.",
-  "admin.policyImpact": "Số thành viên đã kiểm tra: {count, number}. Số thay đổi về giá trị có hiệu lực hoặc trạng thái khóa: {changed, number}. Đang hiển thị: {shown, number}.",
+  "admin.policyImpact":
+    "Số thành viên đã kiểm tra: {count, number}. Số thay đổi về giá trị có hiệu lực hoặc trạng thái khóa: {changed, number}. Đang hiển thị: {shown, number}.",
   "admin.posture.all": "Tất cả",
   "admin.posture.category.authentication": "Xác thực",
   "admin.posture.category.directory": "Thư mục",
@@ -1709,7 +1892,8 @@ export default {
   "admin.posture.grade.good": "Tốt",
   "admin.posture.grade.needs_attention": "Cần chú ý",
   "admin.posture.grade.strong": "Mạnh",
-  "admin.posture.lead": "Đánh giá theo thời gian thực các biện pháp kiểm soát xác thực, truyền dữ liệu, chia sẻ, thư, danh bạ và quản trị của tổ chức, kèm liên kết khắc phục theo thứ tự ưu tiên.",
+  "admin.posture.lead":
+    "Đánh giá theo thời gian thực các biện pháp kiểm soát xác thực, truyền dữ liệu, chia sẻ, thư, danh bạ và quản trị của tổ chức, kèm liên kết khắc phục theo thứ tự ưu tiên.",
   "admin.posture.metricActionNeeded": "Cần xử lý",
   "admin.posture.metricHighRisk": "Rủi ro cao",
   "admin.posture.metricMediumRisk": "Rủi ro trung bình",
@@ -1747,7 +1931,8 @@ export default {
   "admin.regions.check.verify": "So sánh với nguồn",
   "admin.regions.checks": "Kết quả kiểm tra",
   "admin.regions.choose": "Chọn khu vực",
-  "admin.regions.compliance.lead": "Kiểm tra khu vực lưu dữ liệu của mọi dịch vụ giai đoạn 1 ({services}) theo chính sách lưu trú.",
+  "admin.regions.compliance.lead":
+    "Kiểm tra khu vực lưu dữ liệu của mọi dịch vụ giai đoạn 1 ({services}) theo chính sách lưu trú.",
   "admin.regions.compliance.none": "Chưa khai báo nhà cung cấp",
   "admin.regions.compliance.providers": "Nhà cung cấp lưu trữ và xử lý",
   "admin.regions.compliance.region": "Khu vực",
@@ -1758,7 +1943,8 @@ export default {
   "admin.regions.compliance.status.attention_needed": "Cần chú ý",
   "admin.regions.compliance.status.compliant": "Tuân thủ",
   "admin.regions.compliance.status.non_compliant": "Không tuân thủ",
-  "admin.regions.compliance.summary": "{compliant, number}/{total, plural, other {#}} dịch vụ tuân thủ · {overrides, plural, other {#}} thiết lập riêng của phòng ban",
+  "admin.regions.compliance.summary":
+    "{compliant, number}/{total, plural, other {#}} dịch vụ tuân thủ · {overrides, plural, other {#}} thiết lập riêng của phòng ban",
   "admin.regions.compliance.title": "Phạm vi và mức tuân thủ của dữ liệu lưu trữ theo dịch vụ",
   "admin.regions.compliance.undeclared": "Chưa khai báo",
   "admin.regions.computes": "Tính toán",
@@ -1767,9 +1953,11 @@ export default {
   "admin.regions.departments.clear": "Kế thừa từ cấp trên",
   "admin.regions.departments.department": "Phòng ban",
   "admin.regions.departments.effective": "Khu vực có hiệu lực",
-  "admin.regions.departments.empty": "Chưa có phòng ban. Hãy tạo phòng ban trong Danh bạ › Phòng ban để chỉ định khu vực dữ liệu.",
+  "admin.regions.departments.empty":
+    "Chưa có phòng ban. Hãy tạo phòng ban trong Danh bạ › Phòng ban để chỉ định khu vực dữ liệu.",
   "admin.regions.departments.inherited": "Kế thừa",
-  "admin.regions.departments.lead": "Phòng ban kế thừa khu vực dữ liệu của tổ chức trừ khi quản trị viên chỉ định khu vực khác đã đăng ký.",
+  "admin.regions.departments.lead":
+    "Phòng ban kế thừa khu vực dữ liệu của tổ chức trừ khi quản trị viên chỉ định khu vực khác đã đăng ký.",
   "admin.regions.departments.override": "Chỉ định trực tiếp",
   "admin.regions.departments.save": "Chỉ định khu vực",
   "admin.regions.departments.source": "Nguồn chỉ định",
@@ -1781,13 +1969,16 @@ export default {
   "admin.regions.id": "Mã khu vực",
   "admin.regions.inventory": "Đã sao chép: {items}",
   "admin.regions.keeps": "Lưu trữ",
-  "admin.regions.lead": "Xem nơi lưu dữ liệu của tổ chức, các nơi khác được phép lưu, xử lý hay gửi đến và cách chuyển sang khu vực khác. Việc đổi ngôn ngữ, vùng định dạng hoặc múi giờ không di chuyển dữ liệu.",
+  "admin.regions.lead":
+    "Xem nơi lưu dữ liệu của tổ chức, các nơi khác được phép lưu, xử lý hay gửi đến và cách chuyển sang khu vực khác. Việc đổi ngôn ngữ, vùng định dạng hoặc múi giờ không di chuyển dữ liệu.",
   "admin.regions.move": "Chuyển đến khu vực khác",
-  "admin.regions.moveLead": "Lập kế hoạch và kiểm tra tại đây. Quản trị viên triển khai bắt đầu di chuyển trong nền. Mọi người vẫn làm việc khi sao chép. Chỉ tạm dừng ghi trong lúc chuyển đổi. Trước đó, tổ chức vẫn ở khu vực cũ.",
+  "admin.regions.moveLead":
+    "Lập kế hoạch và kiểm tra tại đây. Quản trị viên triển khai bắt đầu di chuyển trong nền. Mọi người vẫn làm việc khi sao chép. Chỉ tạm dừng ghi trong lúc chuyển đổi. Trước đó, tổ chức vẫn ở khu vực cũ.",
   "admin.regions.moveTo": "Chuyển đến {region}",
   "admin.regions.name": "Tên",
   "admin.regions.noLimit": "Chưa đặt giới hạn",
-  "admin.regions.noOther": "Chỉ có một khu vực. Quản trị viên triển khai cần đăng ký khu vực khác trước khi lập kế hoạch di chuyển.",
+  "admin.regions.noOther":
+    "Chỉ có một khu vực. Quản trị viên triển khai cần đăng ký khu vực khác trước khi lập kế hoạch di chuyển.",
   "admin.regions.notLaw": "Chính sách đặt ra giới hạn kỹ thuật và không xác nhận việc tuân thủ bất kỳ luật nào.",
   "admin.regions.notRegistered": "Chưa đăng ký tại đây",
   "admin.regions.note": "Lý do (không bắt buộc)",
@@ -1799,13 +1990,15 @@ export default {
   "admin.regions.ownOnly": "Chỉ trong khu vực của mình",
   "admin.regions.plan": "Lập kế hoạch di chuyển",
   "admin.regions.policy": "Chính sách lưu trú dữ liệu",
-  "admin.regions.policyLead": "Xác định nơi dữ liệu có thể đến ngoài khu vực của tổ chức. Bản triển khai đặt giới hạn và tổ chức chỉ có thể siết chặt thêm.",
+  "admin.regions.policyLead":
+    "Xác định nơi dữ liệu có thể đến ngoài khu vực của tổ chức. Bản triển khai đặt giới hạn và tổ chức chỉ có thể siết chặt thêm.",
   "admin.regions.processed": "Được phép xử lý tại",
   "admin.regions.refusals": "Nhật ký thao tác bị chính sách từ chối và đích đến:",
   "admin.regions.region": "Khu vực",
   "admin.regions.register": "Đăng ký khu vực",
   "admin.regions.registerAction": "Đăng ký",
-  "admin.regions.registerHint": "Khu vực là địa điểm do đơn vị vận hành quản lý và tự đặt mã, ví dụ eu-central. Đăng ký không di chuyển dữ liệu.",
+  "admin.regions.registerHint":
+    "Khu vực là địa điểm do đơn vị vận hành quản lý và tự đặt mã, ví dụ eu-central. Đăng ký không di chuyển dữ liệu.",
   "admin.regions.registerOperators": "Quản trị viên triển khai đăng ký các khu vực.",
   "admin.regions.remove": "Xóa",
   "admin.regions.removeNamed": "Xóa {region}",
@@ -1841,7 +2034,8 @@ export default {
   "admin.regions.thisDeployment": "Bản triển khai này",
   "admin.regions.title": "Khu vực dữ liệu",
   "admin.regions.trail": "Lịch sử di chuyển",
-  "admin.regions.unknown": "Chính sách nêu các khu vực chưa đăng ký: {regions}. Các khu vực này không khớp với vị trí nào cho đến khi quản trị viên triển khai đăng ký.",
+  "admin.regions.unknown":
+    "Chính sách nêu các khu vực chưa đăng ký: {regions}. Các khu vực này không khớp với vị trí nào cho đến khi quản trị viên triển khai đăng ký.",
   "admin.regions.where": "Vị trí",
   "admin.regions.yours": "Vị trí dữ liệu của tổ chức",
   "admin.reload": "Tải lại",
@@ -1867,7 +2061,8 @@ export default {
   "admin.reports.app.meet": "Cuộc họp",
   "admin.reports.app.office": "Tài liệu, bảng tính và trang trình bày",
   "admin.reports.app.sites": "Trang web",
-  "admin.reports.appsSummary": "Trong kỳ này, {active, number} trong số {total, number} thành viên của tổ chức đã hoạt động.",
+  "admin.reports.appsSummary":
+    "Trong kỳ này, {active, number} trong số {total, number} thành viên của tổ chức đã hoạt động.",
   "admin.reports.col.actions": "Thao tác",
   "admin.reports.col.activity": "Sự kiện",
   "admin.reports.col.actor": "Thành viên hoặc quản trị viên",
@@ -1885,7 +2080,8 @@ export default {
   "admin.reports.investigate": "Điều tra",
   "admin.reports.kindFilter": "Tiền tố thao tác",
   "admin.reports.kindHint": "Ví dụ: drive. hoặc admin.",
-  "admin.reports.lead": "Theo dõi xu hướng hoạt động của tổ chức, mức độ sử dụng ứng dụng trong không gian làm việc và hoạt động của thành viên và quản trị viên.",
+  "admin.reports.lead":
+    "Theo dõi xu hướng hoạt động của tổ chức, mức độ sử dụng ứng dụng trong không gian làm việc và hoạt động của thành viên và quản trị viên.",
   "admin.reports.metric.activeUsers": "Người dùng đang hoạt động",
   "admin.reports.metric.adminActions": "Thao tác của quản trị viên",
   "admin.reports.metric.aiRuns": "Lượt chạy AI",
@@ -1934,8 +2130,10 @@ export default {
   "admin.restore.backup": "Thời điểm tạo bản sao lưu nguồn",
   "admin.restore.cancel": "Hủy",
   "admin.restore.facts": "Chi tiết khôi phục",
-  "admin.restore.held": "Đã tạm dừng. Hãy kiểm tra các mục đã áp dụng lại trước khi bỏ tạm dừng. Mọi người có thể đăng nhập lại, các lượt gửi, thư và luồng đang chờ sẽ tiếp tục.",
-  "admin.restore.heldApart": "Đã khôi phục riêng để diễn tập và tạm dừng. Sau khi tiếp tục, các đăng ký bên ngoài vẫn tạm dừng và bản sao này không ghi nhật ký.",
+  "admin.restore.held":
+    "Đã tạm dừng. Hãy kiểm tra các mục đã áp dụng lại trước khi bỏ tạm dừng. Mọi người có thể đăng nhập lại, các lượt gửi, thư và luồng đang chờ sẽ tiếp tục.",
+  "admin.restore.heldApart":
+    "Đã khôi phục riêng để diễn tập và tạm dừng. Sau khi tiếp tục, các đăng ký bên ngoài vẫn tạm dừng và bản sao này không ghi nhật ký.",
   "admin.restore.howToBackUp": "Tạo bản sao lưu khi máy chủ đang chạy:",
   "admin.restore.invalidated": "Đã vô hiệu hóa",
   "admin.restore.invalidated.appCodes": "Mã ủy quyền của ứng dụng",
@@ -1951,13 +2149,15 @@ export default {
   "admin.restore.journalEntries": "Mục",
   "admin.restore.journalLast": "Mục cuối",
   "admin.restore.journalLastEntry": "{seq}, {when}",
-  "admin.restore.journalNone": "Bản triển khai này không ghi nhật ký (WORKSPACE_JOURNAL). Hãy thiết lập trên ổ đĩa khác, syslog hoặc bộ chứa để khi khôi phục có thể thu hồi lại các quyền đã thu hồi sau khi sao lưu.",
+  "admin.restore.journalNone":
+    "Bản triển khai này không ghi nhật ký (WORKSPACE_JOURNAL). Hãy thiết lập trên ổ đĩa khác, syslog hoặc bộ chứa để khi khôi phục có thể thu hồi lại các quyền đã thu hồi sau khi sao lưu.",
   "admin.restore.journalRead": "Đã đọc {count, number} mục mới hơn bản sao lưu từ {source}",
   "admin.restore.journalTitle": "Nhật ký thu hồi",
   "admin.restore.journalWhere": "Nơi ghi",
   "admin.restore.journalWhole": "Mọi mục đều đầy đủ, đúng thứ tự và được ký bằng khóa của bản triển khai này.",
   "admin.restore.last": "Lần khôi phục gần nhất",
-  "admin.restore.lead": "Dùng ows backup và ows restore trên máy chủ để sao lưu và khôi phục. Sau khi khôi phục, chỉ quản trị viên bản triển khai mới đăng nhập được. Mọi thay đổi và gửi dữ liệu đều tạm dừng đến khi quản trị viên bỏ tạm dừng tại đây.",
+  "admin.restore.lead":
+    "Dùng ows backup và ows restore trên máy chủ để sao lưu và khôi phục. Sau khi khôi phục, chỉ quản trị viên bản triển khai mới đăng nhập được. Mọi thay đổi và gửi dữ liệu đều tạm dừng đến khi quản trị viên bỏ tạm dừng tại đây.",
   "admin.restore.never": "Bản triển khai này chưa từng được khôi phục từ bản sao lưu.",
   "admin.restore.no": "Không",
   "admin.restore.noJournal": "Không có nhật ký nên không thể thu hồi lại các quyền đã thu hồi sau khi sao lưu.",
@@ -1968,11 +2168,13 @@ export default {
   "admin.restore.problem.chain": "Mục {seq} không nối tiếp mục {previous}. Một trong hai đã bị thay thế.",
   "admin.restore.problem.gap": "Thiếu các mục từ {from} đến {to}.",
   "admin.restore.problem.missing": "Thiếu mục {seq}.",
-  "admin.restore.problem.signature": "Mục {seq} thiếu chữ ký của bản triển khai này. Mục đã bị sửa hoặc do bản triển khai khác ghi.",
+  "admin.restore.problem.signature":
+    "Mục {seq} thiếu chữ ký của bản triển khai này. Mục đã bị sửa hoặc do bản triển khai khác ghi.",
   "admin.restore.problem.unreadable": "Một dòng nhật ký không phải là mục hợp lệ.",
   "admin.restore.problems": "Sự cố nhật ký",
   "admin.restore.release": "Bỏ tạm dừng",
-  "admin.restore.releaseConfirm": "Mọi người sẽ đăng nhập lại được và mọi mục đang chờ sẽ được gửi. Không thể tạm dừng lại.",
+  "admin.restore.releaseConfirm":
+    "Mọi người sẽ đăng nhập lại được và mọi mục đang chờ sẽ được gửi. Không thể tạm dừng lại.",
   "admin.restore.releaseNow": "Tiếp tục",
   "admin.restore.released": "{who} đã bỏ tạm dừng lúc {when}.",
   "admin.restore.restoredAt": "Thời điểm khôi phục",
@@ -2011,7 +2213,8 @@ export default {
   "admin.retention.checkButton": "Kiểm tra chính sách",
   "admin.retention.checkContainer": "ID vùng chứa hoặc phạm vi",
   "admin.retention.checkHeading": "Kiểm tra xóa theo chính sách",
-  "admin.retention.checkLead": "Kiểm tra xem lệnh bảo toàn pháp lý và quy tắc lưu giữ hiện hành có cho phép xóa tài nguyên theo chính sách hay không.",
+  "admin.retention.checkLead":
+    "Kiểm tra xem lệnh bảo toàn pháp lý và quy tắc lưu giữ hiện hành có cho phép xóa tài nguyên theo chính sách hay không.",
   "admin.retention.checkResourceId": "ID tài nguyên",
   "admin.retention.col.action": "Thao tác",
   "admin.retention.col.actions": "Thao tác",
@@ -2028,9 +2231,11 @@ export default {
   "admin.retention.createHoldTitle": "Tạo lệnh bảo toàn dữ liệu pháp lý",
   "admin.retention.csvPlaceholder": "Các ID cách nhau bằng dấu phẩy (không bắt buộc)",
   "admin.retention.daysValue": "{days, number} ngày",
-  "admin.retention.discoveryNotice": "Các bản ghi được lưu ở đây có thể được yêu cầu trong tố tụng. Mục thuộc lệnh bảo toàn pháp lý vẫn được lưu sau khi hết hạn chừng nào còn lệnh đang có hiệu lực.",
+  "admin.retention.discoveryNotice":
+    "Các bản ghi được lưu ở đây có thể được yêu cầu trong tố tụng. Mục thuộc lệnh bảo toàn pháp lý vẫn được lưu sau khi hết hạn chừng nào còn lệnh đang có hiệu lực.",
   "admin.retention.delete": "Xóa",
-  "admin.retention.deleteRuleLead": "Xóa quy tắc lưu giữ “{name}”? Các lệnh bảo toàn pháp lý đang hiệu lực không bị ảnh hưởng.",
+  "admin.retention.deleteRuleLead":
+    "Xóa quy tắc lưu giữ “{name}”? Các lệnh bảo toàn pháp lý đang hiệu lực không bị ảnh hưởng.",
   "admin.retention.deleteRuleTitle": "Xóa quy tắc lưu giữ?",
   "admin.retention.disable": "Tắt",
   "admin.retention.disabled": "Đã tắt",
@@ -2044,9 +2249,11 @@ export default {
   "admin.retention.holdState.active": "Đang hoạt động",
   "admin.retention.holdState.released": "Đã dỡ bỏ",
   "admin.retention.holdsHeading": "Lệnh bảo toàn dữ liệu pháp lý",
-  "admin.retention.holdsHint": "Lệnh bảo toàn pháp lý đang hiệu lực luôn được ưu tiên hơn quy tắc lưu giữ và ngăn xóa theo chính sách.",
+  "admin.retention.holdsHint":
+    "Lệnh bảo toàn pháp lý đang hiệu lực luôn được ưu tiên hơn quy tắc lưu giữ và ngăn xóa theo chính sách.",
   "admin.retention.indefinite": "Vô thời hạn",
-  "admin.retention.lead": "Thiết lập quy tắc lưu giữ theo ứng dụng và lệnh bảo toàn dữ liệu pháp lý ưu tiên hơn việc tự động hết hạn.",
+  "admin.retention.lead":
+    "Thiết lập quy tắc lưu giữ theo ứng dụng và lệnh bảo toàn dữ liệu pháp lý ưu tiên hơn việc tự động hết hạn.",
   "admin.retention.noHolds": "Chưa áp dụng lệnh bảo toàn pháp lý nào.",
   "admin.retention.noRules": "Chưa thiết lập quy tắc lưu giữ.",
   "admin.retention.optionalPlaceholder": "Không bắt buộc",
@@ -2054,7 +2261,8 @@ export default {
   "admin.retention.refresh": "Làm mới",
   "admin.retention.release": "Tiếp tục",
   "admin.retention.releaseHoldConfirm": "Dỡ bỏ lệnh",
-  "admin.retention.releaseHoldLead": "Dỡ bỏ lệnh bảo toàn pháp lý “{name}”? Quy tắc hết hạn lưu giữ có thể áp dụng lại cho các mục liên quan.",
+  "admin.retention.releaseHoldLead":
+    "Dỡ bỏ lệnh bảo toàn pháp lý “{name}”? Quy tắc hết hạn lưu giữ có thể áp dụng lại cho các mục liên quan.",
   "admin.retention.releaseHoldTitle": "Dỡ bỏ lệnh bảo toàn pháp lý?",
   "admin.retention.releaseReason": "Lý do dỡ bỏ",
   "admin.retention.releasedWithReason": "Ghi chú dỡ bỏ: {reason}",
@@ -2084,15 +2292,18 @@ export default {
   "admin.searchBackend.active": "Chỉ mục Tantivy cục bộ đã cập nhật.",
   "admin.searchBackend.catching_up": "Đang đồng bộ hoá chỉ mục Tantivy cục bộ.",
   "admin.searchBackend.current": "Chỉ mục OpenSearch đã được đồng bộ hoá.",
-  "admin.searchBackend.fallback_database": "Tính năng tìm kiếm từ khoá cục bộ dùng cơ sở dữ liệu của không gian làm việc.",
+  "admin.searchBackend.fallback_database":
+    "Tính năng tìm kiếm từ khoá cục bộ dùng cơ sở dữ liệu của không gian làm việc.",
   "admin.searchBackend.missing": "Đặt URL của cụm OpenSearch.",
   "admin.searchBackend.rebuild": "Tạo lại chỉ mục cục bộ",
   "admin.searchBackend.refresh": "Làm mới trạng thái chỉ mục",
   "admin.searchBackend.result.incompatible": "Điểm cuối không tự nhận dạng là OpenSearch.",
   "admin.searchBackend.result.not_configured": "Đặt URL của cụm trước khi kiểm tra.",
   "admin.searchBackend.result.ready": "Cụm đã lập chỉ mục, tìm thấy và xoá một bản ghi thử nghiệm.",
-  "admin.searchBackend.result.unavailable": "Không thể hoàn tất kiểm tra. Hãy kiểm tra URL, thông tin xác thực, quy tắc lưu trú dữ liệu và quyền đối với chỉ mục.",
-  "admin.searchBackend.statistics": "{docs, number} đoạn · {lag, number} tài nguyên đang chờ · {bytes, number} byte trên ổ đĩa",
+  "admin.searchBackend.result.unavailable":
+    "Không thể hoàn tất kiểm tra. Hãy kiểm tra URL, thông tin xác thực, quy tắc lưu trú dữ liệu và quyền đối với chỉ mục.",
+  "admin.searchBackend.statistics":
+    "{docs, number} đoạn · {lag, number} tài nguyên đang chờ · {bytes, number} byte trên ổ đĩa",
   "admin.searchBackend.sync": "Tìm kiếm từ khoá được thực hiện cục bộ trong lúc OpenSearch đồng bộ hoá.",
   "admin.searchBackend.test": "Kiểm tra kết nối OpenSearch",
   "admin.searchBackend.title": "Kết nối chỉ mục tìm kiếm",
@@ -2109,13 +2320,15 @@ export default {
   "admin.section.directory": "Tổ chức và thành viên",
   "admin.section.reporting": "Báo cáo",
   "admin.section.security": "Bảo mật",
-  "admin.serverLead": "Khi khởi động, máy chủ đọc các thiết lập này từ môi trường hoặc tệp triển khai. Bảng quản trị chỉ hiển thị chúng. Hãy thay đổi tại nguồn.",
+  "admin.serverLead":
+    "Khi khởi động, máy chủ đọc các thiết lập này từ môi trường hoặc tệp triển khai. Bảng quản trị chỉ hiển thị chúng. Hãy thay đổi tại nguồn.",
   "admin.settingCount": "{count, plural, other {# chế độ cài đặt}}",
   "admin.settingVersion": "Phiên bản {version}",
   "admin.setup.continue": "Tiếp tục",
   "admin.setup.dismiss": "Bỏ qua",
   "admin.setup.interface.apply": "Dùng {pack} và tiếp tục",
-  "admin.setup.interface.description": "Chọn cách nhóm mở ứng dụng. Bạn có thể thay đổi bố cục sau trong bảng điều khiển quản trị.",
+  "admin.setup.interface.description":
+    "Chọn cách nhóm mở ứng dụng. Bạn có thể thay đổi bố cục sau trong bảng điều khiển quản trị.",
   "admin.setup.interface.saving": "Đang lưu bố cục…",
   "admin.setup.interface.title": "Chọn bố cục không gian làm việc",
   "admin.setup.later": "Để sau",
@@ -2140,14 +2353,16 @@ export default {
   "admin.startPage.companyHome": "Trang chủ công ty",
   "admin.startPage.groupColumn": "Nhóm",
   "admin.startPage.groupOverrides": "Ngoại lệ theo nhóm",
-  "admin.startPage.groupOverridesHint": "Đặt trang bắt đầu khác cho một số nhóm. Nếu một người thuộc nhiều nhóm, nhóm đứng trước sẽ được ưu tiên.",
+  "admin.startPage.groupOverridesHint":
+    "Đặt trang bắt đầu khác cho một số nhóm. Nếu một người thuộc nhiều nhóm, nhóm đứng trước sẽ được ưu tiên.",
   "admin.startPage.groupTargetLabel": "Trang bắt đầu của {group}",
   "admin.startPage.lead": "Trang hiển thị sau khi đăng nhập",
   "admin.startPage.moveDown": "Di chuyển xuống",
   "admin.startPage.moveUp": "Di chuyển lên",
   "admin.startPage.noGroupOverrides": "Chưa thiết lập ngoại lệ theo nhóm.",
   "admin.startPage.organizationDefault": "Trang bắt đầu của tổ chức",
-  "admin.startPage.organizationDefaultHint": "Ứng dụng mặc định khi thành viên đăng nhập hoặc mở địa chỉ gốc của không gian làm việc. Liên kết sâu luôn mở thẳng trang đích.",
+  "admin.startPage.organizationDefaultHint":
+    "Ứng dụng mặc định khi thành viên đăng nhập hoặc mở địa chỉ gốc của không gian làm việc. Liên kết sâu luôn mở thẳng trang đích.",
   "admin.startPage.personalHeading": "Trang bắt đầu cá nhân",
   "admin.startPage.personalHint": "Mỗi thành viên có thể chọn trang bắt đầu riêng trong Cài đặt › Chung.",
   "admin.startPage.priorityColumn": "Mức ưu tiên",
@@ -2186,7 +2401,8 @@ export default {
   "admin.storage.drivesHeading": "Dung lượng đã dùng trên bộ nhớ dùng chung",
   "admin.storage.editDriveLimitTitle": "Đặt giới hạn bộ nhớ cho {name}",
   "admin.storage.editUserLimitTitle": "Đặt giới hạn bộ nhớ cho {name}",
-  "admin.storage.enforceHardLimit": "Từ chối tải lên và ghi tệp mới khi dùng hết 100% dung lượng. Luôn cho phép xóa tệp và dọn sạch thùng rác.",
+  "admin.storage.enforceHardLimit":
+    "Từ chối tải lên và ghi tệp mới khi dùng hết 100% dung lượng. Luôn cho phép xóa tệp và dọn sạch thùng rác.",
   "admin.storage.extraPoolLabel": "Dung lượng mở rộng của bộ nhớ chung",
   "admin.storage.extraPoolUnit": "Đơn vị mở rộng",
   "admin.storage.invalidExtraPool": "Dung lượng mở rộng phải từ 0 trở lên.",
@@ -2194,7 +2410,8 @@ export default {
   "admin.storage.invalidThresholds": "Ngưỡng cảnh báo (1–99%) không được vượt quá ngưỡng nghiêm trọng (1–100%).",
   "admin.storage.invalidUserLimit": "Nhập giới hạn hợp lệ từ 0 trở lên hoặc để trống để dùng bộ nhớ chung.",
   "admin.storage.largestFilesHeading": "Tệp lớn nhất",
-  "admin.storage.lead": "Theo dõi bộ nhớ chung của tổ chức cho Drive, thư, trò chuyện và cuộc họp. Mở rộng dung lượng, đặt giới hạn cho từng người dùng và bộ nhớ dùng chung rồi xem đề xuất dọn dẹp.",
+  "admin.storage.lead":
+    "Theo dõi bộ nhớ chung của tổ chức cho Drive, thư, trò chuyện và cuộc họp. Mở rộng dung lượng, đặt giới hạn cho từng người dùng và bộ nhớ dùng chung rồi xem đề xuất dọn dẹp.",
   "admin.storage.limitSavedNotice": "Đã cập nhật hạn mức bộ nhớ.",
   "admin.storage.noDrives": "Không tìm thấy bộ nhớ dùng chung.",
   "admin.storage.noLargestFiles": "Không có tệp lớn cần dọn dẹp.",
@@ -2244,9 +2461,11 @@ export default {
   "admin.tasks.attempts": "Số lần thử",
   "admin.tasks.attemptsOf": "{attempts, number}/{most, number}",
   "admin.tasks.failed": "Thất bại",
-  "admin.tasks.lead": "Không gian làm việc chuyển tiếp sự kiện và chạy luồng trong nền. Sau này, hệ thống còn chuyển đổi tệp và tạo bản ghi. Bạn có thể theo dõi tiến độ từng nhiệm vụ và thử lại nếu thất bại.",
+  "admin.tasks.lead":
+    "Không gian làm việc chuyển tiếp sự kiện và chạy luồng trong nền. Sau này, hệ thống còn chuyển đổi tệp và tạo bản ghi. Bạn có thể theo dõi tiến độ từng nhiệm vụ và thử lại nếu thất bại.",
   "admin.tasks.limits": "Giới hạn",
-  "admin.tasks.limitsOf": "{concurrency, number} đồng thời, {share, number} mỗi tổ chức, tối đa {waiting, number} đang chờ",
+  "admin.tasks.limitsOf":
+    "{concurrency, number} đồng thời, {share, number} mỗi tổ chức, tối đa {waiting, number} đang chờ",
   "admin.tasks.none": "Tổ chức của bạn chưa có nhiệm vụ nào.",
   "admin.tasks.position": "Vị trí thứ {position, number} trong hàng đợi",
   "admin.tasks.queue": "Hàng đợi",
@@ -2260,12 +2479,13 @@ export default {
   "admin.tasks.what": "Nhiệm vụ",
   "admin.welcome": "Chào mừng bạn đến với bảng điều khiển quản trị",
   "admin.brand.sound": "Gói âm thanh",
-  "admin.brand.soundHint": "Phong cách âm thanh và giai điệu tích hợp sẵn cho gọi nhanh bằng giọng nói, nhạc chuông cuộc gọi và chuông báo cuộc họp. Được tổng hợp trực tiếp trong trình duyệt mà không cần tệp âm thanh bên ngoài.",
+  "admin.brand.soundHint":
+    "Phong cách âm thanh và giai điệu tích hợp sẵn cho gọi nhanh bằng giọng nói, nhạc chuông cuộc gọi và chuông báo cuộc họp. Được tổng hợp trực tiếp trong trình duyệt mà không cần tệp âm thanh bên ngoài.",
   "admin.brand.sound.crystal": "Crystal · Chuông thanh thoát (Mặc định)",
   "admin.brand.sound.marimba": "Marimba · Bộ gõ gỗ ấm áp",
   "admin.brand.sound.rhodes": "Warm Rhodes · Hợp âm đàn piano điện",
   "admin.brand.soundPreview": "Nghe thử gói âm thanh",
   "admin.brand.soundPreviewRing": "Nghe thử nhạc chuông",
   "admin.brand.soundPreviewJoin": "Nghe thử âm vào họp",
-  "admin.brand.soundPreviewVoice": "Nghe thử giọng nói"
+  "admin.brand.soundPreviewVoice": "Nghe thử giọng nói",
 };

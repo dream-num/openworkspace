@@ -1,17 +1,18 @@
 import { activityTaskOf } from "@open-workspace/core/agent-activity";
 import type { Delegation } from "@open-workspace/core/api";
-import {
-  matchesAuditFamily,
-  type AuditFamily,
-  type AuditGroupChangeOperation,
-  type AuditMailOperation,
-  type AuditProfileChangeOperation,
-  type AuditRuleExecutionOperation,
-  type AuditSearchOperation,
-  type AuditTakeoutOperation,
+import { matchesAuditFamily } from "@open-workspace/core/audit-families";
+import type {
+  AuditFamily,
+  AuditGroupChangeOperation,
+  AuditMailOperation,
+  AuditProfileChangeOperation,
+  AuditRuleExecutionOperation,
+  AuditSearchOperation,
+  AuditTakeoutOperation,
 } from "@open-workspace/core/audit-families";
 import type { Actor, ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { taskPrincipal } from "./agent-grants.ts";
 import type { AgentAttributionKind } from "./agents.ts";
@@ -82,7 +83,12 @@ export interface AuditRecord {
     /** For a model call or agent action under a meeting or space appointment: the place it ran for (AGH-031, AGH-033). */
     place?: { type: "rtc.call" | "chat.conversation"; id: string };
     /** For a residency check that refused: what was about to be done with the data, and where (region.ts). */
-    residency?: { action: "store" | "process" | "send"; organizationRegion: string; region?: string; destination?: string };
+    residency?: {
+      action: "store" | "process" | "send";
+      organizationRegion: string;
+      region?: string;
+      destination?: string;
+    };
     /** For something handed from one owner to another (ENT-014): whose it was and whose it became, by their ids. */
     handover?: { from: string; to: string };
     /** For a call a person's agent was refused or asked about: the rule of the agent's that decided, and who set it (decision 0042). */
@@ -229,8 +235,10 @@ export class Unrecorded extends WorkspaceError {
   readonly changed: boolean;
   constructor(changed = false) {
     super("unavailable", "This call could not be recorded in the audit log, so its result is withheld.", {
-      retryable: !changed, ...(changed ? {} : { retryAfter: 5 }),
-      hint: changed ? "The change may have been made. Read it back before sending it again, or send it again with the same idempotency key."
+      retryable: !changed,
+      ...(changed ? {} : { retryAfter: 5 }),
+      hint: changed
+        ? "The change may have been made. Read it back before sending it again, or send it again with the same idempotency key."
         : "Ask again in a few seconds.",
     });
     this.changed = changed;
@@ -242,19 +250,26 @@ export class Unrecorded extends WorkspaceError {
  * the account of the person's Workspace Agent. Absent for what a person did themselves.
  */
 export function auditAgentOf(record: Pick<AuditRecord, "actor" | "delegation">): string | undefined {
-  return record.delegation?.client ?? record.actor.agent?.id ?? (record.actor.kind === "service" || record.actor.kind === "agent" ? record.actor.id : undefined);
+  return (
+    record.delegation?.client ??
+    record.actor.agent?.id ??
+    (record.actor.kind === "service" || record.actor.kind === "agent" ? record.actor.id : undefined)
+  );
 }
 
 /**
  * Classifies an audit record as direct human (`person`), agent/automation acting on a person's or org's
  * behalf (`agent`), or background `system` work (BP66). Falls back cleanly to `auditAgentOf` for legacy rows.
  */
-export function auditActedByOf(record: Pick<AuditRecord, "actor" | "delegation" | "actedBy" | "operation">): "person" | "agent" | "system" {
+export function auditActedByOf(
+  record: Pick<AuditRecord, "actor" | "delegation" | "actedBy" | "operation">,
+): "person" | "agent" | "system" {
   const explicit = record.actedBy ?? record.operation?.actedBy;
   if (explicit === "agent") return "agent";
-  if (explicit === "person") return record.actor.kind === "person" ? "person" : (record.actor.kind === "system" ? "system" : "agent");
+  if (explicit === "person")
+    return record.actor.kind === "person" ? "person" : record.actor.kind === "system" ? "system" : "agent";
   if (auditAgentOf(record) !== undefined) return "agent";
-  return record.actor.kind === "person" ? "person" : (record.actor.kind === "system" ? "system" : "agent");
+  return record.actor.kind === "person" ? "person" : record.actor.kind === "system" ? "system" : "agent";
 }
 
 const notes = Symbol("what a capability adds to its own audit record");
@@ -264,7 +279,10 @@ type Noted = { [notes]?: NonNullable<AuditRecord["operation"]> };
  * The pipeline's: the context a capability runs in, carrying the record's operation for `noteAudit` to add to. It is
  * not copied with the context: a call a capability makes in turn has a record of its own.
  */
-export function withAuditNotes<Context extends ExecutionContext>(context: Context, operation: NonNullable<AuditRecord["operation"]>): Context {
+export function withAuditNotes<Context extends ExecutionContext>(
+  context: Context,
+  operation: NonNullable<AuditRecord["operation"]>,
+): Context {
   return Object.defineProperty({ ...context }, notes, { value: operation, enumerable: false });
 }
 
@@ -343,9 +361,36 @@ export function memoryAudit(): AuditRepository {
   let records: AuditRecord[] = [];
   const store: AuditRepository = {
     async add(record, options) {
-      if (!options?.ifAbsent || !records.some(row => row.id === record.id)) records.push(structuredClone(record));
+      if (!options?.ifAbsent || !records.some((row) => row.id === record.id)) records.push(structuredClone(record));
     },
-    async list({ workspace, actor, capability, outcome, kind, resource, from, to, task, operation, grant, agent, actedBy, query, family, sender, recipient, messageId, deliveryStatus, ruleId, exportStage, exportScope, searchScope, changeKind, before, limit }) {
+    async list({
+      workspace,
+      actor,
+      capability,
+      outcome,
+      kind,
+      resource,
+      from,
+      to,
+      task,
+      operation,
+      grant,
+      agent,
+      actedBy,
+      query,
+      family,
+      sender,
+      recipient,
+      messageId,
+      deliveryStatus,
+      ruleId,
+      exportStage,
+      exportScope,
+      searchScope,
+      changeKind,
+      before,
+      limit,
+    }) {
       const needle = query?.trim().toLowerCase();
       const senderNeedle = sender?.trim().toLowerCase();
       const recipientNeedle = recipient?.trim().toLowerCase();
@@ -356,41 +401,73 @@ export function memoryAudit(): AuditRepository {
       const exportScopeNeedle = exportScope?.trim().toLowerCase();
       const searchScopeNeedle = searchScope?.trim().toLowerCase();
       const changeKindNeedle = changeKind?.trim().toLowerCase();
-      const mine = records.filter((record) => record.workspace === workspace && (!actor || record.actor.id === actor)
-        && (!capability || record.capability === capability) && (!outcome || record.outcome === outcome)
-        && (!kind || record.capability.startsWith(kind)) && (!resource || record.operation?.resource?.id === resource)
-        && (from === undefined || record.at >= from) && (to === undefined || record.at < to)
-        && (!task || (record.task ?? activityTaskOf(record)) === task) && (!operation || record.operationId === operation)
-        && (!grant || (record.delegation?.grant ?? record.operation?.appointment) === grant)
-        && (agent === undefined || (agent === true ? auditAgentOf(record) !== undefined : auditAgentOf(record) === agent))
-        && (actedBy === undefined || auditActedByOf(record) === actedBy)
-        && (!family || matchesAuditFamily(record, family))
-        && (!senderNeedle || Boolean(record.operation?.mail?.sender?.toLowerCase().includes(senderNeedle)))
-        && (!recipientNeedle || Boolean(
-          record.operation?.mail?.recipients?.some((r) => r.toLowerCase().includes(recipientNeedle))
-          || record.operation?.recipients?.some((r) => r.toLowerCase().includes(recipientNeedle)),
-        ))
-        && (!messageIdNeedle || Boolean(record.operation?.mail?.messageId?.toLowerCase().includes(messageIdNeedle)))
-        && (!deliveryStatusNeedle || record.operation?.mail?.deliveryStatus?.toLowerCase() === deliveryStatusNeedle)
-        && (!ruleIdNeedle || record.operation?.ruleExecution?.ruleId === ruleIdNeedle
-          || record.operation?.mail?.ruleId === ruleIdNeedle
-          || record.operation?.retention?.ruleId === ruleIdNeedle)
-        && (!exportStageNeedle || record.operation?.takeout?.stage?.toLowerCase() === exportStageNeedle)
-        && (!exportScopeNeedle || record.operation?.takeout?.scope?.toLowerCase() === exportScopeNeedle)
-        && (!searchScopeNeedle || Boolean(record.operation?.search?.scope?.some((s) => s.toLowerCase() === searchScopeNeedle)))
-        && (!changeKindNeedle || record.operation?.groupChange?.action?.toLowerCase() === changeKindNeedle
-          || record.operation?.profileChange?.changeKind?.toLowerCase() === changeKindNeedle)
-        && (!needle || [
-          record.capability, record.actor.id, record.actor.name, record.outcome, record.channel, record.requestId,
-          record.actedBy ?? "", record.agentKind ?? "", record.onBehalfOfUserId ?? "", record.externalService ?? "",
-          record.operation?.resource?.id ?? "", record.operation ? JSON.stringify(record.operation) : "",
-        ].some((field) => field.toLowerCase().includes(needle))));
+      const mine = records.filter(
+        (record) =>
+          record.workspace === workspace &&
+          (!actor || record.actor.id === actor) &&
+          (!capability || record.capability === capability) &&
+          (!outcome || record.outcome === outcome) &&
+          (!kind || record.capability.startsWith(kind)) &&
+          (!resource || record.operation?.resource?.id === resource) &&
+          (from === undefined || record.at >= from) &&
+          (to === undefined || record.at < to) &&
+          (!task || (record.task ?? activityTaskOf(record)) === task) &&
+          (!operation || record.operationId === operation) &&
+          (!grant || (record.delegation?.grant ?? record.operation?.appointment) === grant) &&
+          (agent === undefined ||
+            (agent === true ? auditAgentOf(record) !== undefined : auditAgentOf(record) === agent)) &&
+          (actedBy === undefined || auditActedByOf(record) === actedBy) &&
+          (!family || matchesAuditFamily(record, family)) &&
+          (!senderNeedle || Boolean(record.operation?.mail?.sender?.toLowerCase().includes(senderNeedle))) &&
+          (!recipientNeedle ||
+            Boolean(
+              record.operation?.mail?.recipients?.some((r) => r.toLowerCase().includes(recipientNeedle)) ||
+              record.operation?.recipients?.some((r) => r.toLowerCase().includes(recipientNeedle)),
+            )) &&
+          (!messageIdNeedle || Boolean(record.operation?.mail?.messageId?.toLowerCase().includes(messageIdNeedle))) &&
+          (!deliveryStatusNeedle || record.operation?.mail?.deliveryStatus?.toLowerCase() === deliveryStatusNeedle) &&
+          (!ruleIdNeedle ||
+            record.operation?.ruleExecution?.ruleId === ruleIdNeedle ||
+            record.operation?.mail?.ruleId === ruleIdNeedle ||
+            record.operation?.retention?.ruleId === ruleIdNeedle) &&
+          (!exportStageNeedle || record.operation?.takeout?.stage?.toLowerCase() === exportStageNeedle) &&
+          (!exportScopeNeedle || record.operation?.takeout?.scope?.toLowerCase() === exportScopeNeedle) &&
+          (!searchScopeNeedle ||
+            Boolean(record.operation?.search?.scope?.some((s) => s.toLowerCase() === searchScopeNeedle))) &&
+          (!changeKindNeedle ||
+            record.operation?.groupChange?.action?.toLowerCase() === changeKindNeedle ||
+            record.operation?.profileChange?.changeKind?.toLowerCase() === changeKindNeedle) &&
+          (!needle ||
+            [
+              record.capability,
+              record.actor.id,
+              record.actor.name,
+              record.outcome,
+              record.channel,
+              record.requestId,
+              record.actedBy ?? "",
+              record.agentKind ?? "",
+              record.onBehalfOfUserId ?? "",
+              record.externalService ?? "",
+              record.operation?.resource?.id ?? "",
+              record.operation ? JSON.stringify(record.operation) : "",
+            ].some((field) => field.toLowerCase().includes(needle))),
+      );
       const end = before === undefined ? mine.length : mine.findIndex((record) => record.id === before);
-      return mine.slice(0, end < 0 ? mine.length : end).reverse().slice(0, limit).map((record) => structuredClone(record));
+      return mine
+        .slice(0, end < 0 ? mine.length : end)
+        .reverse()
+        .slice(0, limit)
+        .map((record) => structuredClone(record));
     },
     async atomically(change) {
       const before = structuredClone(records);
-      try { return await change(store); } catch (error) { records = before; throw error; }
+      try {
+        return await change(store);
+      } catch (error) {
+        records = before;
+        throw error;
+      }
     },
   };
   return store;

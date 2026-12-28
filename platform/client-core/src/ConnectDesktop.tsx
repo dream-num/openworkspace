@@ -1,8 +1,8 @@
-import { useBrand } from "./brand";
-import { useState } from "react";
 import type { Session } from "@open-workspace/core/api";
+import { useState } from "react";
 import { signOut } from "./account";
 import { Avatar } from "./AccountMenu";
+import { useBrand } from "./brand";
 import { desktopAddress, DesktopRefused, rememberDesktop } from "./desktop";
 import { useT } from "./i18n";
 import { WorkspaceMark } from "./shell";
@@ -19,9 +19,18 @@ import { CircleAlert, Monitor, ShieldCheck } from "./ui/icons";
 
 const base64url = /^[A-Za-z0-9_-]+$/;
 function asked(query: URLSearchParams) {
-  const port = Number(query.get("port")), state = query.get("state") ?? "", challenge = query.get("challenge") ?? "";
+  const port = Number(query.get("port")),
+    state = query.get("state") ?? "",
+    challenge = query.get("challenge") ?? "";
   if (!Number.isInteger(port) || port < 1024 || port > 65535) return undefined;
-  if (!base64url.test(state) || state.length < 16 || state.length > 128 || !base64url.test(challenge) || challenge.length !== 43) return undefined;
+  if (
+    !base64url.test(state) ||
+    state.length < 16 ||
+    state.length > 128 ||
+    !base64url.test(challenge) ||
+    challenge.length !== 43
+  )
+    return undefined;
   return { port, state, challenge };
 }
 
@@ -51,40 +60,85 @@ export default function ConnectDesktop({ route, who }: { route: string; who: Ses
     }
   }
 
-  const heading = ended === "connected" ? "workspace.desktop.connected" : ended ? "workspace.desktop.notConnected" : "workspace.desktop.connectTitle";
-  const problem = ended ? undefined : !desktop ? "workspace.desktop.incomplete" : !organization ? "workspace.desktop.noOrganization" : error;
+  const heading =
+    ended === "connected"
+      ? "workspace.desktop.connected"
+      : ended
+        ? "workspace.desktop.notConnected"
+        : "workspace.desktop.connectTitle";
+  const problem = ended
+    ? undefined
+    : !desktop
+      ? "workspace.desktop.incomplete"
+      : !organization
+        ? "workspace.desktop.noOrganization"
+        : error;
   const account = user.email ?? user.name;
-  return <main className="sign-in">
-    <div className="sign-in-card consent">
-      <div>
-        <WorkspaceMark size={48}/>
-        <h1>{t(heading)}</h1>
-        <p>{t(ended ? "workspace.desktop.backToApp" : "workspace.desktop.connectLead", { product })}</p>
-        <p className="sign-in-person" aria-label={t("workspace.consentAccount", { account })}><Avatar user={user} size={24}/>{account}</p>
-        {!ended && <button type="button" className="consent-other" disabled={busy} onClick={() => void signOut()}>{t("workspace.consentUseAnotherAccount")}</button>}
+  return (
+    <main className="sign-in">
+      <div className="sign-in-card consent">
+        <div>
+          <WorkspaceMark size={48} />
+          <h1>{t(heading)}</h1>
+          <p>{t(ended ? "workspace.desktop.backToApp" : "workspace.desktop.connectLead", { product })}</p>
+          <p className="sign-in-person" aria-label={t("workspace.consentAccount", { account })}>
+            <Avatar user={user} size={24} />
+            {account}
+          </p>
+          {!ended && (
+            <button type="button" className="consent-other" disabled={busy} onClick={() => void signOut()}>
+              {t("workspace.consentUseAnotherAccount")}
+            </button>
+          )}
+        </div>
+        {!ended && (
+          <div className="sign-in-ways">
+            {problem && (
+              <p className="sign-in-error" role="alert">
+                <CircleAlert size={16} />
+                {t(problem)}
+              </p>
+            )}
+            {desktop && organization && (
+              <>
+                <div className="consent-organization">
+                  <label htmlFor="desktop-organization">{t("workspace.consentOrganization")}</label>
+                  <output id="desktop-organization">
+                    <UserText>{organization.name}</UserText>
+                  </output>
+                </div>
+                {device && (
+                  <div className="consent-organization">
+                    <label htmlFor="desktop-device">{t("workspace.desktop.computer")}</label>
+                    <output id="desktop-device">
+                      <UserText>{device}</UserText>
+                    </output>
+                  </div>
+                )}
+                <ul className="consent-scopes">
+                  <li>
+                    <ShieldCheck size={20} />
+                    {t("workspace.desktop.asYou")}
+                  </li>
+                  <li>
+                    <Monitor size={20} />
+                    {t("workspace.desktop.asLong")}
+                  </li>
+                </ul>
+                <p className="consent-note">{t("workspace.desktop.onlyYours")}</p>
+                <div className="consent-actions">
+                  <button type="button" className="secondary" disabled={busy} onClick={() => void answer(false)}>
+                    {t("workspace.cancel")}
+                  </button>
+                  <button type="button" className="primary" disabled={busy} onClick={() => void answer(true)}>
+                    {t("workspace.desktop.connect")}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
-      {!ended && <div className="sign-in-ways">
-        {problem && <p className="sign-in-error" role="alert"><CircleAlert size={16}/>{t(problem)}</p>}
-        {desktop && organization && <>
-          <div className="consent-organization">
-            <label htmlFor="desktop-organization">{t("workspace.consentOrganization")}</label>
-            <output id="desktop-organization"><UserText>{organization.name}</UserText></output>
-          </div>
-          {device && <div className="consent-organization">
-            <label htmlFor="desktop-device">{t("workspace.desktop.computer")}</label>
-            <output id="desktop-device"><UserText>{device}</UserText></output>
-          </div>}
-          <ul className="consent-scopes">
-            <li><ShieldCheck size={20}/>{t("workspace.desktop.asYou")}</li>
-            <li><Monitor size={20}/>{t("workspace.desktop.asLong")}</li>
-          </ul>
-          <p className="consent-note">{t("workspace.desktop.onlyYours")}</p>
-          <div className="consent-actions">
-            <button type="button" className="secondary" disabled={busy} onClick={() => void answer(false)}>{t("workspace.cancel")}</button>
-            <button type="button" className="primary" disabled={busy} onClick={() => void answer(true)}>{t("workspace.desktop.connect")}</button>
-          </div>
-        </>}
-      </div>}
-    </div>
-  </main>;
+    </main>
+  );
 }

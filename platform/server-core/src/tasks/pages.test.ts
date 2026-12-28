@@ -13,9 +13,10 @@ test("W14: pages serialize only within the scope and correlate results, even aft
       assert.deepEqual(pages, ["a/1,2", "b/9"]);
       throw new Error("rolled back");
     }
-    return entries.map(value => value * 2);
+    return entries.map((value) => value * 2);
   });
-  const first = submit("a", 1), second = submit("a", 2);
+  const first = submit("a", 1),
+    second = submit("a", 2);
   await Promise.all([assert.rejects(first, /rolled back/), assert.rejects(second, /rolled back/)]);
   assert.deepEqual(await Promise.all(next), [6, 8, 10]);
   assert.deepEqual(pages, ["a/1,2", "b/9", "a/3,4", "a/5"]);
@@ -23,7 +24,7 @@ test("W14: pages serialize only within the scope and correlate results, even aft
 
 test("W14: a short result cannot acknowledge a different task or poison a retry", async () => {
   assert.throws(() => collectPage(0, async () => []), RangeError);
-  const submit = collectPage<number, number>(8, async (_, entries) => entries.length > 1 ? [1] : entries);
+  const submit = collectPage<number, number>(8, async (_, entries) => (entries.length > 1 ? [1] : entries));
   await Promise.all([assert.rejects(submit("a", 1), /one result/), assert.rejects(submit("a", 2), /one result/)]);
   assert.equal(await submit("a", 2), 2);
 });

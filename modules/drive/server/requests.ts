@@ -1,14 +1,14 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { atLeast, type Action } from "@open-workspace/core/access";
+import { atLeast } from "@open-workspace/core/access";
+import type { Action } from "@open-workspace/core/access";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { fileRef, FILE_RESOURCE_TYPE as FILE, isTrashed } from "@open-workspace/core/files";
 import { administers } from "@open-workspace/core/organization";
 import { deciderKey, REQUEST_RESOURCE, requestSchema } from "@open-workspace/core/request";
-import {
-  normalizeTeamDriveGovernance, teamDriveEvents, type TeamDriveRole,
-} from "@open-workspace/core/team-drives";
+import { normalizeTeamDriveGovernance, teamDriveEvents } from "@open-workspace/core/team-drives";
+import type { TeamDriveRole } from "@open-workspace/core/team-drives";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
@@ -46,10 +46,20 @@ export const DRIVE_GOVERNANCE = "drive.governance";
 export const askableRoles = ["viewer", "commenter", "editor"] as const;
 type Askable = (typeof askableRoles)[number];
 const actionOf: Record<Askable, Action> = { viewer: "read", commenter: "comment", editor: "edit" };
-const teamDriveRoleFor: Record<Askable, TeamDriveRole> = { viewer: "viewer", commenter: "commenter", editor: "contributor" };
+const teamDriveRoleFor: Record<Askable, TeamDriveRole> = {
+  viewer: "viewer",
+  commenter: "commenter",
+  editor: "contributor",
+};
 /** The role that gives an action, for the actions a role up to editor gives. */
-const roleFor = (action: string): Askable | undefined => action === "read" ? "viewer" : action === "comment" ? "commenter"
-  : action === "edit" || action === "create_child" ? "editor" : undefined;
+const roleFor = (action: string): Askable | undefined =>
+  action === "read"
+    ? "viewer"
+    : action === "comment"
+      ? "commenter"
+      : action === "edit" || action === "create_child"
+        ? "editor"
+        : undefined;
 
 export interface DriveRequestOptions {
   repository: FilesRepository;
@@ -167,7 +177,11 @@ export async function resolveDriveApproverPool(
   return [];
 }
 
-async function hasNoExternalSharingLabel(repository: FilesRepository, workspace: string, fileId: string): Promise<boolean> {
+async function hasNoExternalSharingLabel(
+  repository: FilesRepository,
+  workspace: string,
+  fileId: string,
+): Promise<boolean> {
   const [definitions, attached] = await Promise.all([
     repository.labelDefinitions(workspace, false),
     repository.fileLabels(workspace, fileId),
@@ -209,7 +223,11 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
     }
   };
 
-  async function checkCrossOrgTrustedDomains(targetWorkspace: string, sourceWorkspace: string | undefined, userId: string) {
+  async function checkCrossOrgTrustedDomains(
+    targetWorkspace: string,
+    sourceWorkspace: string | undefined,
+    userId: string,
+  ) {
     const domains = options.trustedDomains;
     if (!domains) return;
     await domains.checkUser(targetWorkspace, userId, "share");
@@ -220,8 +238,10 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
     }
   }
 
-  const managedDrives = async (context: ExecutionContext) => (await repository.teamDrives(context.workspace, context.actor.id))
-    .filter((drive) => drive.role === "manager" && !drive.removed && drive.trashedAt === undefined).map((drive) => drive.id);
+  const managedDrives = async (context: ExecutionContext) =>
+    (await repository.teamDrives(context.workspace, context.actor.id))
+      .filter((drive) => drive.role === "manager" && !drive.removed && drive.trashedAt === undefined)
+      .map((drive) => drive.id);
 
   requests.registerManagers({
     type: DRIVE_MANAGERS,
@@ -269,9 +289,13 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
     askerKind: string,
     sourceWorkspace: string | undefined,
   ) => {
-    if (askerKind !== "person") throw new WorkspaceError("precondition_failed", "Only a person may receive cross-organization guest access.");
+    if (askerKind !== "person")
+      throw new WorkspaceError("precondition_failed", "Only a person may receive cross-organization guest access.");
     if (await hasNoExternalSharingLabel(store, workspace, fileId)) {
-      throw new WorkspaceError("forbidden", "This file's sensitivity label prohibits sharing outside the organization.");
+      throw new WorkspaceError(
+        "forbidden",
+        "This file's sensitivity label prohibits sharing outside the organization.",
+      );
     }
     if (memberships?.membership) {
       const existing = await memberships.membership(workspace, askerId);
@@ -299,7 +323,9 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
     decision: "approve" | "decline",
   ) => {
     const deciders = request.route[request.stage] ?? [];
-    const role = memberships?.roles ? (await memberships.roles(context.workspace, [context.actor.id])).get(context.actor.id) : context.role;
+    const role = memberships?.roles
+      ? (await memberships.roles(context.workspace, [context.actor.id])).get(context.actor.id)
+      : context.role;
     const administrator = role && deciders.includes(deciderKey({ kind: "administrators" })) && administers(role);
     if (administrator && decision === "decline") return undefined;
     const catalog = await store.catalog(context.workspace);
@@ -310,10 +336,20 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
     if (administrator) return file ? { catalog, file } : undefined;
     if ((!memberships?.roles || role) && file) {
       const drive = driveIdOf(catalog, file.id);
-      if (!drive && file.owner === context.actor.id && deciders.includes(deciderKey({ kind: "person", id: file.owner }))) return { catalog, file };
+      if (
+        !drive &&
+        file.owner === context.actor.id &&
+        deciders.includes(deciderKey({ kind: "person", id: file.owner }))
+      )
+        return { catalog, file };
       if (drive && deciders.includes(deciderKey({ kind: "managers", type: DRIVE_MANAGERS, id: drive }))) {
         const drives = await store.teamDrives(context.workspace, context.actor.id);
-        if (drives.some((entry) => entry.id === drive && entry.role === "manager" && !entry.removed && entry.trashedAt === undefined)) {
+        if (
+          drives.some(
+            (entry) =>
+              entry.id === drive && entry.role === "manager" && !entry.removed && entry.trashedAt === undefined,
+          )
+        ) {
           return { catalog, file };
         }
       }
@@ -335,8 +371,8 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
       const file = catalog.find((entry) => entry.id === resource.id);
       // A file that is gone, in Trash or kept elsewhere takes no grant; one the caller may use already needs none.
       if (!file || file.source || isTrashed(catalog, file)) return undefined;
-      if (!crossOrg && await may(context, file.id, action)) return undefined;
-      if (crossOrg && await hasNoExternalSharingLabel(repository, context.workspace, file.id)) return undefined;
+      if (!crossOrg && (await may(context, file.id, action))) return undefined;
+      if (crossOrg && (await hasNoExternalSharingLabel(repository, context.workspace, file.id))) return undefined;
 
       const driveId = driveIdOf(catalog, file.id);
       if (!driveId) {
@@ -356,7 +392,9 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
       }
 
       const isDriveRoot = driveId === file.id;
-      const drive = (await repository.teamDrives(context.workspace, context.actor.id)).find((entry) => entry.id === driveId);
+      const drive = (await repository.teamDrives(context.workspace, context.actor.id)).find(
+        (entry) => entry.id === driveId,
+      );
       if (!drive || drive.removed || drive.trashedAt !== undefined) return undefined;
       const governance = normalizeTeamDriveGovernance(drive.governance);
       const policy = governance.accessApproval;
@@ -367,7 +405,14 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
         const isHumanGuest = context.role === "guest" && context.actor.kind !== "service";
         if (isHumanGuest && !drive.settings.allowGuests) return undefined;
         if (!isHumanGuest && context.actor.kind === "person" && !policy.allowCrossDepartmentRequests) {
-          if (await isCrossDepartmentMember(memberships, context.workspace, context.actor.id, governance.ownerDepartmentId)) {
+          if (
+            await isCrossDepartmentMember(
+              memberships,
+              context.workspace,
+              context.actor.id,
+              governance.ownerDepartmentId,
+            )
+          ) {
             return undefined;
           }
         }
@@ -386,7 +431,14 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
 
       // When N > 1, administrator fallback is disabled; ensure at least one eligible approver exists so routing never throws internal.
       if (requiredApprovals > 1) {
-        const pool = await resolveDriveApproverPool(repository, memberships, context.workspace, driveId, "access", drive);
+        const pool = await resolveDriveApproverPool(
+          repository,
+          memberships,
+          context.workspace,
+          driveId,
+          "access",
+          drive,
+        );
         if (!pool.length) return undefined;
       }
 
@@ -441,15 +493,17 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
       if (isDriveRoot) {
         const readScope = memberships?.withTransactionReads ?? authorization.withTransactionReads;
         return repository.atomically((store) => {
-          const run = () => driveChanges.run(store, async () => {
-            await assertDeciderAllowed(store, request, context, decision);
-            return change();
-          });
+          const run = () =>
+            driveChanges.run(store, async () => {
+              await assertDeciderAllowed(store, request, context, decision);
+              return change();
+            });
           return readScope ? readScope(run) : run();
         });
       }
 
-      if (!authorization.withGrantChanges) throw new WorkspaceError("not_configured", "Deciding file access requires transactional sharing.");
+      if (!authorization.withGrantChanges)
+        throw new WorkspaceError("not_configured", "Deciding file access requires transactional sharing.");
       return authorization.withGrantChanges(async () => {
         await assertDeciderAllowed(repository, request, context, decision);
         return change();
@@ -483,7 +537,10 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
         await options.trustedDomains?.checkUser(request.workspace, id, "share");
       }
 
-      const member = kind === "person" && memberships?.roles ? (await memberships.roles(request.workspace, [id])).get(id) : undefined;
+      const member =
+        kind === "person" && memberships?.roles
+          ? (await memberships.roles(request.workspace, [id])).get(id)
+          : undefined;
       if (kind === "person" && memberships?.roles && !member) {
         throw new WorkspaceError("precondition_failed", "The requester is no longer an active member.");
       }
@@ -514,13 +571,21 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
 
       // Single file or sub-folder approval: grant ONLY on that resource (NEVER add to team_drive_members!).
       const asker: ExecutionContext = {
-        workspace: request.workspace, requestId: decider.requestId, channel: "automation", scopes: ["read"],
-        actor: { id, name, kind }, role: kind === "service" ? "guest" : member,
+        workspace: request.workspace,
+        requestId: decider.requestId,
+        channel: "automation",
+        scopes: ["read"],
+        actor: { id, name, kind },
+        role: kind === "service" ? "guest" : member,
       };
       try {
         const current = await authorization.explain(asker, resource);
         if (current.actions[actionOf[role]].allowed) return;
-        if (atLeast(current.role ?? undefined, role)) throw new WorkspaceError("precondition_failed", "The file's current sharing rules prevent the requested access.");
+        if (atLeast(current.role ?? undefined, role))
+          throw new WorkspaceError(
+            "precondition_failed",
+            "The file's current sharing rules prevent the requested access.",
+          );
       } catch (error) {
         if (!isWorkspaceError(error) || error.code !== "not_found") throw error;
       }
@@ -538,7 +603,9 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
         // A Shared Drive governance approver (department_heads, designated, org_admins) who is not a drive manager
         // still commits the approved single-file grant through the authorization service's grantable rules
         // (enforcing allowNonMembers, allowGuests, noExternalSharing, and trustedDomains).
-        const isGovernanceStage = Boolean(driveId && stage.includes(deciderKey({ kind: "managers", type: DRIVE_GOVERNANCE, id: `${driveId}:access` })));
+        const isGovernanceStage = Boolean(
+          driveId && stage.includes(deciderKey({ kind: "managers", type: DRIVE_GOVERNANCE, id: `${driveId}:access` })),
+        );
         if (isGovernanceStage && !(await managedDrives(decider)).includes(driveId!)) {
           const delegated: ExecutionContext = administers(decider.role) ? decider : { ...decider, role: "admin" };
           await authorization.administerGrant(delegated, resource, subject, role);
@@ -550,86 +617,127 @@ export function driveAccessRequests(options: DriveRequestOptions): Capability[] 
   });
 
   const definition: CapabilityDefinition = {
-    id: "drive.access.request", version: 1, module: "drive", kind: "command", effect: "write", execution: "inline", idempotent: true, openWorld: false,
-    channels: ["http", "mcp", "cli", "automation"], requires: { scopes: ["write"] },
+    id: "drive.access.request",
+    version: 1,
+    module: "drive",
+    kind: "command",
+    effect: "write",
+    execution: "inline",
+    idempotent: true,
+    openWorld: false,
+    channels: ["http", "mcp", "cli", "automation"],
+    requires: { scopes: ["write"] },
     acts: [{ act: "create", resource: REQUEST_RESOURCE, reaches: ["people"] }],
-    description: "Asks whoever may grant it for access to a file, folder, or shared drive the caller cannot open or can only read: a personal file's owner, a shared drive's configured governance approvers (supporting multi-approver quorum), or cross-organization approvers when targetWorkspace is given. Answers the request, which workspace.request.get follows; asking again while it waits answers the same one.",
+    description:
+      "Asks whoever may grant it for access to a file, folder, or shared drive the caller cannot open or can only read: a personal file's owner, a shared drive's configured governance approvers (supporting multi-approver quorum), or cross-organization approvers when targetWorkspace is given. Answers the request, which workspace.request.get follows; asking again while it waits answers the same one.",
     input: {
-      type: "object", required: ["id"], additionalProperties: false,
+      type: "object",
+      required: ["id"],
+      additionalProperties: false,
       properties: {
-        id: { type: "string", minLength: 1, maxLength: 200, description: "The id of the file, folder, or shared drive, as its link has it." },
+        id: {
+          type: "string",
+          minLength: 1,
+          maxLength: 200,
+          description: "The id of the file, folder, or shared drive, as its link has it.",
+        },
         role: { enum: [...askableRoles], description: "The access asked for: viewer unless given." },
         message: { type: "string", maxLength: 500, description: "A few words for whoever decides." },
-        targetWorkspace: { type: "string", minLength: 1, maxLength: 200, description: "Optional target organization id for cross-organization access requests." },
+        targetWorkspace: {
+          type: "string",
+          minLength: 1,
+          maxLength: 200,
+          description: "Optional target organization id for cross-organization access requests.",
+        },
       },
     },
     output: requestSchema,
   };
-  return [{
-    definition,
-    async run(input: { id: string; role?: Askable; message?: string; targetWorkspace?: string }, context: ExecutionContext) {
-      const role = input.role ?? "viewer";
-      const message = input.message?.trim() ? input.message.trim() : undefined;
-      const targetWorkspace = input.targetWorkspace?.trim() || undefined;
+  return [
+    {
+      definition,
+      async run(
+        input: { id: string; role?: Askable; message?: string; targetWorkspace?: string },
+        context: ExecutionContext,
+      ) {
+        const role = input.role ?? "viewer";
+        const message = input.message?.trim() ? input.message.trim() : undefined;
+        const targetWorkspace = input.targetWorkspace?.trim() || undefined;
 
-      if (targetWorkspace && targetWorkspace !== context.workspace) {
-        if (context.actor.kind !== "person") {
-          throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
+        if (targetWorkspace && targetWorkspace !== context.workspace) {
+          if (context.actor.kind !== "person") {
+            throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
+          }
+          const catalog = await repository.catalog(targetWorkspace);
+          const file = catalog.find((entry) => entry.id === input.id);
+          if (!file || file.source || isTrashed(catalog, file)) {
+            throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
+          }
+          const existing = memberships?.membership
+            ? await memberships.membership(targetWorkspace, context.actor.id)
+            : (() => undefined)();
+          if (existing?.state === "suspended") {
+            throw new WorkspaceError("forbidden", "Your membership in the target organization is suspended.");
+          }
+          const activeRole =
+            existing?.state === "active"
+              ? existing.role
+              : memberships
+                ? (await memberships.of(context.actor.id)).find((org) => org.id === targetWorkspace)?.role
+                : undefined;
+          if (
+            activeRole &&
+            (await may({ ...context, workspace: targetWorkspace, role: activeRole }, input.id, actionOf[role]))
+          ) {
+            throw new WorkspaceError("conflict", "You have that access to it already.", { retryable: false });
+          }
+          if (await hasNoExternalSharingLabel(repository, targetWorkspace, file.id)) {
+            throw new WorkspaceError(
+              "forbidden",
+              "This file's sensitivity label does not allow cross-organization access requests.",
+            );
+          }
+          await checkCrossOrgTrustedDomains(targetWorkspace, context.workspace, context.actor.id);
+          const driveId = driveIdOf(catalog, file.id);
+          if (driveId) {
+            const drive = (await repository.teamDrives(targetWorkspace, context.actor.id)).find(
+              (entry) => entry.id === driveId,
+            );
+            if (!drive || drive.removed || drive.trashedAt !== undefined) {
+              throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
+            }
+            const governance = normalizeTeamDriveGovernance(drive.governance);
+            if (!drive.settings.allowGuests || !governance.accessApproval.allowCrossOrganizationRequests) {
+              throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
+            }
+            if (driveId !== file.id && !drive.settings.allowNonMembers && !drive.role) {
+              throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
+            }
+          }
+          const requestContext: ExecutionContext = { ...context, workspace: targetWorkspace, role: activeRole };
+          crossOrgMeta.set(requestContext, { sourceWorkspace: context.workspace });
+          const request = await requests.askAccess(
+            requestContext,
+            { type: FILE, id: input.id },
+            actionOf[role],
+            message ? { message } : {},
+          );
+          if (!request) throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
+          return requests.get(requestContext, request.id);
         }
-        const catalog = await repository.catalog(targetWorkspace);
-        const file = catalog.find((entry) => entry.id === input.id);
-        if (!file || file.source || isTrashed(catalog, file)) {
-          throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
-        }
-        const existing = memberships?.membership
-          ? await memberships.membership(targetWorkspace, context.actor.id)
-          : (() => undefined)();
-        if (existing?.state === "suspended") {
-          throw new WorkspaceError("forbidden", "Your membership in the target organization is suspended.");
-        }
-        const activeRole = existing?.state === "active"
-          ? existing.role
-          : memberships
-            ? (await memberships.of(context.actor.id)).find((org) => org.id === targetWorkspace)?.role
-            : undefined;
-        if (activeRole && await may({ ...context, workspace: targetWorkspace, role: activeRole }, input.id, actionOf[role])) {
+
+        if (await may(context, input.id, actionOf[role]))
           throw new WorkspaceError("conflict", "You have that access to it already.", { retryable: false });
-        }
-        if (await hasNoExternalSharingLabel(repository, targetWorkspace, file.id)) {
-          throw new WorkspaceError("forbidden", "This file's sensitivity label does not allow cross-organization access requests.");
-        }
-        await checkCrossOrgTrustedDomains(targetWorkspace, context.workspace, context.actor.id);
-        const driveId = driveIdOf(catalog, file.id);
-        if (driveId) {
-          const drive = (await repository.teamDrives(targetWorkspace, context.actor.id)).find((entry) => entry.id === driveId);
-          if (!drive || drive.removed || drive.trashedAt !== undefined) {
-            throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
-          }
-          const governance = normalizeTeamDriveGovernance(drive.governance);
-          if (!drive.settings.allowGuests || !governance.accessApproval.allowCrossOrganizationRequests) {
-            throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
-          }
-          if (driveId !== file.id && !drive.settings.allowNonMembers && !drive.role) {
-            throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
-          }
-        }
-        const requestContext: ExecutionContext = { ...context, workspace: targetWorkspace, role: activeRole };
-        crossOrgMeta.set(requestContext, { sourceWorkspace: context.workspace });
         const request = await requests.askAccess(
-          requestContext,
+          context,
           { type: FILE, id: input.id },
           actionOf[role],
-          { ...(message ? { message } : {}) },
+          message ? { message } : {},
         );
+        // Nothing to ask for says no more than a file that is not there does.
         if (!request) throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
-        return requests.get(requestContext, request.id);
-      }
-
-      if (await may(context, input.id, actionOf[role])) throw new WorkspaceError("conflict", "You have that access to it already.", { retryable: false });
-      const request = await requests.askAccess(context, { type: FILE, id: input.id }, actionOf[role], { ...(message ? { message } : {}) });
-      // Nothing to ask for says no more than a file that is not there does.
-      if (!request) throw new WorkspaceError("not_found", "There is no such file to ask for access to.");
-      return requests.get(context, request.id);
-    },
-  } as Capability];
+        return requests.get(context, request.id);
+      },
+    } as Capability,
+  ];
 }

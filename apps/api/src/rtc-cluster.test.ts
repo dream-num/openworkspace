@@ -7,13 +7,21 @@ import { clusterMediaNodes } from "@open-workspace/rtc-server/media-cluster";
 import { mediaClusterServer } from "./rtc-cluster.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-media.testing.ts";
 
-test("RTC-051: OWS places rooms on separate media agents, retains a draining owner and replaces a lost room", async t => {
+test("RTC-051: OWS places rooms on separate media agents, retains a draining owner and replaces a lost room", async (t) => {
   const secret = randomBytes(32).toString("hex");
-  const network = { addresses: ["127.0.0.1"], ports: { first: 44000, last: 44000 }, protocols: ["udp" as const], webRtcServer: true };
-  const a = await mediaStandIn(t, secret, network), b = await mediaStandIn(t, secret, network);
+  const network = {
+    addresses: ["127.0.0.1"],
+    ports: { first: 44000, last: 44000 },
+    protocols: ["udp" as const],
+    webRtcServer: true,
+  };
+  const a = await mediaStandIn(t, secret, network),
+    b = await mediaStandIn(t, secret, network);
   const { app, admin, address, attach } = await mediaClusterServer(t, {
-    WORKSPACE_TESTING: "1", WORKSPACE_MODULES: "organization,authorization,admin,rtc,meet",
-    WORKSPACE_RTC_GRANT_KEY: randomBytes(32).toString("hex"), WORKSPACE_RTC_MEDIA_SECRET: secret,
+    WORKSPACE_TESTING: "1",
+    WORKSPACE_MODULES: "organization,authorization,admin,rtc,meet",
+    WORKSPACE_RTC_GRANT_KEY: randomBytes(32).toString("hex"),
+    WORKSPACE_RTC_MEDIA_SECRET: secret,
   });
   const first = await attach("first", a.url);
   const check = await app.capability("rtc.deployment.check", {}, admin);
@@ -41,7 +49,9 @@ test("RTC-051: OWS places rooms on separate media agents, retains a draining own
   const joined = late.body.join as JoinAnswer;
   assert.equal(joined.call.mediaEpoch, one.joined.call.mediaEpoch);
   const client = await signalingClient(t, Number(new URL(address).port), guest, {
-    callId: one.call, endpointId: joined.endpoint!, mediaEpoch: joined.call.mediaEpoch,
+    callId: one.call,
+    endpointId: joined.endpoint!,
+    mediaEpoch: joined.call.mediaEpoch,
   });
   await client.ok("session.open", { grant: joined.grant! });
   await client.ok("transport.create", { direction: "send" });
@@ -49,9 +59,13 @@ test("RTC-051: OWS places rooms on separate media agents, retains a draining own
   assert.equal(b.room(one.call), undefined);
   const three = await enter();
   assert.ok(b.room(three.call));
-  for (let i = 0; i < 60 && !(a.leases(one.call)[joined.endpoint!] && b.leases(two.call)[two.joined.endpoint!]); i++) await wait(100);
+  for (let i = 0; i < 60 && !(a.leases(one.call)[joined.endpoint!] && b.leases(two.call)[two.joined.endpoint!]); i++)
+    await wait(100);
   assert.ok(a.leases(one.call)[joined.endpoint!] && b.leases(two.call)[two.joined.endpoint!]);
-  assert.equal(a.count("lease.renew", request => JSON.stringify(request.rooms).includes(two.call)), 0);
+  assert.equal(
+    a.count("lease.renew", (request) => JSON.stringify(request.rooms).includes(two.call)),
+    0,
+  );
   a.lose(one.call);
   for (let i = 0; i < 80 && !b.room(one.call); i++) await wait(100);
   assert.equal(b.room(one.call)?.epoch, one.joined.call.mediaEpoch + 1);
@@ -71,22 +85,39 @@ test("RTC-051: OWS places rooms on separate media agents, retains a draining own
   assert.equal(a.room(two.call)?.epoch, two.joined.call.mediaEpoch + 1, "the expired owner is replaced");
 });
 
-test("two OWS APIs share admission, enforce the last seat and issue media grants usable on the other API", async t => {
+test("two OWS APIs share admission, enforce the last seat and issue media grants usable on the other API", async (t) => {
   const secret = randomBytes(32).toString("hex");
-  const media = await mediaStandIn(t, secret, { addresses: ["127.0.0.1"], ports: { first: 44000, last: 44000 }, protocols: ["udp"], webRtcServer: true });
-  const { app, admin, addresses, attach } = await mediaClusterServer(t, {
-    WORKSPACE_TESTING: "1", WORKSPACE_MODULES: "organization,authorization,admin,rtc,meet", WORKSPACE_RTC_MEETING_PARTICIPANTS: "2",
-    WORKSPACE_RTC_GRANT_KEY: randomBytes(32).toString("hex"), WORKSPACE_RTC_MEDIA_SECRET: secret,
-  }, true);
+  const media = await mediaStandIn(t, secret, {
+    addresses: ["127.0.0.1"],
+    ports: { first: 44000, last: 44000 },
+    protocols: ["udp"],
+    webRtcServer: true,
+  });
+  const { app, admin, addresses, attach } = await mediaClusterServer(
+    t,
+    {
+      WORKSPACE_TESTING: "1",
+      WORKSPACE_MODULES: "organization,authorization,admin,rtc,meet",
+      WORKSPACE_RTC_MEETING_PARTICIPANTS: "2",
+      WORKSPACE_RTC_GRANT_KEY: randomBytes(32).toString("hex"),
+      WORKSPACE_RTC_MEDIA_SECRET: secret,
+    },
+    true,
+  );
   const node = await attach("sfu", media.url);
   let reads = 0;
-  const targets = clusterMediaNodes({ async view() {
-    reads++;
-    return (await app.capability("workspace.cluster.get", {}, admin)).body;
-  } }, app.config.node);
+  const targets = clusterMediaNodes(
+    {
+      async view() {
+        reads++;
+        return (await app.capability("workspace.cluster.get", {}, admin)).body;
+      },
+    },
+    app.config.node,
+  );
   const views = await Promise.all(Array.from({ length: 100 }, () => targets(secret, 5000)));
   assert.equal(reads, 1);
-  assert.ok(views.every(view => view.length === 1 && view[0].id === node));
+  assert.ok(views.every((view) => view.length === 1 && view[0].id === node));
   await app.database.cluster.setNodeState(node, "draining", Date.now());
   assert.ok((await targets(secret, 5000))[0].draining);
   assert.equal(reads, 2);
@@ -95,43 +126,65 @@ test("two OWS APIs share admission, enforce the last seat and issue media grants
   const code = (await app.capability("meet.meeting.create", { access: "trusted" }, host)).body.meeting.code;
   const joined = (await app.capability("meet.session.join", { code }, host)).body.join as JoinAnswer;
   const client = await signalingClient(t, Number(new URL(addresses[1]).port), host, {
-    callId: joined.call.id, endpointId: joined.endpoint!, mediaEpoch: joined.call.mediaEpoch,
+    callId: joined.call.id,
+    endpointId: joined.endpoint!,
+    mediaEpoch: joined.call.mediaEpoch,
   });
   await client.ok("session.open", { grant: joined.grant! });
   await client.ok("transport.create", { direction: "send" });
   assert.equal(media.objects(joined.call.id, "transport").length, 1);
-  const people = await Promise.all(["one", "two"].map(id => app.person(id, "member")));
+  const people = await Promise.all(["one", "two"].map((id) => app.person(id, "member")));
   let admitted: { join: JoinAnswer; headers: Record<string, string> } | undefined;
-  const outcomes = await Promise.all(addresses.map(async (address, index) => {
-    const response = await fetch(address + "/workspace-api/capabilities/meet.session.join", {
-      method: "POST", headers: { ...people[index], "content-type": "application/json" }, body: JSON.stringify({ code }),
-    });
-    if (response.ok) admitted = { join: (await response.json() as { join: JoinAnswer }).join, headers: people[index] };
-    else await response.body?.cancel();
-    return response.status;
-  }));
+  const outcomes = await Promise.all(
+    addresses.map(async (address, index) => {
+      const response = await fetch(address + "/workspace-api/capabilities/meet.session.join", {
+        method: "POST",
+        headers: { ...people[index], "content-type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      if (response.ok)
+        admitted = { join: ((await response.json()) as { join: JoinAnswer }).join, headers: people[index] };
+      else await response.body?.cancel();
+      return response.status;
+    }),
+  );
   assert.deepEqual(outcomes.sort(), [200, 409]);
   // A device without H.264 receives over one API, and whoever is connected to the other is told what the call can carry now (RTC-031).
   const { join, headers } = admitted!;
-  const other = await signalingClient(t, Number(new URL(addresses[0]).port), headers, { callId: join.call.id, endpointId: join.endpoint!, mediaEpoch: join.call.mediaEpoch });
+  const other = await signalingClient(t, Number(new URL(addresses[0]).port), headers, {
+    callId: join.call.id,
+    endpointId: join.endpoint!,
+    mediaEpoch: join.call.mediaEpoch,
+  });
   await other.ok("session.open", { grant: join.grant! });
   await other.ok("transport.create", { direction: "recv", rtpCapabilities: device(opus, vp8) });
   assert.deepEqual((await client.change("codecs.changed")).codecs, { audio: ["audio/opus"], video: ["video/VP8"] });
 });
 
-test("RTC-051: a paired room survives a restart during placement and releases mirrors and the surviving router", async t => {
+test("RTC-051: a paired room survives a restart during placement and releases mirrors and the surviving router", async (t) => {
   const secret = randomBytes(32).toString("hex");
-  const network = { addresses: ["127.0.0.1"], ports: { first: 44000, last: 44000 }, protocols: ["udp" as const], webRtcServer: true };
+  const network = {
+    addresses: ["127.0.0.1"],
+    ports: { first: 44000, last: 44000 },
+    protocols: ["udp" as const],
+    webRtcServer: true,
+  };
   const origin = await mediaStandIn(t, secret, network, undefined, "origin");
   const edge = await mediaStandIn(t, secret, network, undefined, "edge");
-  const { app, admin, addresses, attach } = await mediaClusterServer(t, {
-    WORKSPACE_TESTING: "1", WORKSPACE_MODULES: "organization,authorization,admin,rtc,meet",
-    WORKSPACE_RTC_GRANT_KEY: randomBytes(32).toString("hex"), WORKSPACE_RTC_MEDIA_SECRET: secret,
-  }, true);
+  const { app, admin, addresses, attach } = await mediaClusterServer(
+    t,
+    {
+      WORKSPACE_TESTING: "1",
+      WORKSPACE_MODULES: "organization,authorization,admin,rtc,meet",
+      WORKSPACE_RTC_GRANT_KEY: randomBytes(32).toString("hex"),
+      WORKSPACE_RTC_MEDIA_SECRET: secret,
+    },
+    true,
+  );
   const first = await attach("origin", origin.url);
   await attach("edge", edge.url);
   const host = await app.person("host", "member");
-  const people = await Promise.all(["one", "two"].map(id => app.person(id, "member")));
+  const people = await Promise.all(["one", "two"].map((id) => app.person(id, "member")));
   const code = (await app.capability("meet.meeting.create", { access: "trusted" }, host)).body.meeting.code;
   // Each peer has accepted its tuple but the API never received confirmation.
   edge.fail("pipe.connect", "lose-answer");
@@ -139,22 +192,34 @@ test("RTC-051: a paired room survives a restart during placement and releases mi
   const call = initial.call.id;
   assert.equal(initial.media.state, "unavailable");
   edge.restart();
-  const clients = await Promise.all(addresses.map(async (address, index) => {
-    const response = await fetch(address + "/workspace-api/capabilities/meet.session.join", {
-      method: "POST", headers: { ...people[index], "content-type": "application/json" }, body: JSON.stringify({ code }),
-    });
-    assert.equal(response.status, 200);
-    const { join: joined } = await response.json() as { join: JoinAnswer };
-    assert.equal(joined.media.state, "ready");
-    assert.equal(joined.call.mediaEpoch, 2);
-    const client = await signalingClient(t, Number(new URL(address).port), people[index], {
-      callId: call, endpointId: joined.endpoint!, mediaEpoch: joined.call.mediaEpoch,
-    });
-    await client.ok("session.open", { grant: joined.grant! });
-    return { client, ...await client.transports(device(opus)) };
-  }));
+  const clients = await Promise.all(
+    addresses.map(async (address, index) => {
+      const response = await fetch(address + "/workspace-api/capabilities/meet.session.join", {
+        method: "POST",
+        headers: { ...people[index], "content-type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      assert.equal(response.status, 200);
+      const { join: joined } = (await response.json()) as { join: JoinAnswer };
+      assert.equal(joined.media.state, "ready");
+      assert.equal(joined.call.mediaEpoch, 2);
+      const client = await signalingClient(t, Number(new URL(address).port), people[index], {
+        callId: call,
+        endpointId: joined.endpoint!,
+        mediaEpoch: joined.call.mediaEpoch,
+      });
+      await client.ok("session.open", { grant: joined.grant! });
+      return { client, ...(await client.transports(device(opus))) };
+    }),
+  );
   const [sender, listener] = clients;
-  const mic = (await sender.client.ok("producer.create", { transport: sender.send, source: "microphone", rtpParameters: track(opus) })).producer;
+  const mic = (
+    await sender.client.ok("producer.create", {
+      transport: sender.send,
+      source: "microphone",
+      rtpParameters: track(opus),
+    })
+  ).producer;
   await listener.client.ok("consumer.create", { transport: listener.recv, producer: mic });
   assert.equal(edge.objects(call, "consumer").length, 1);
   origin.hangUp(call, origin.objects(call, "producer")[0].transport!);

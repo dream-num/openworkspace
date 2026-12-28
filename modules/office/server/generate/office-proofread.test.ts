@@ -10,10 +10,13 @@ import {
 } from "./office-proofread.ts";
 
 test("extractSheetTextEntries keeps text cells with exact A1 coordinates and skips numbers and formulas", () => {
-  const entries = extractSheetTextEntries([
-    ["Product", 120, "=SUM(B1:B2)"],
-    ["Shiping delay", "42", ""],
-  ], "B2:D3");
+  const entries = extractSheetTextEntries(
+    [
+      ["Product", 120, "=SUM(B1:B2)"],
+      ["Shiping delay", "42", ""],
+    ],
+    "B2:D3",
+  );
   assert.deepEqual(entries, [
     { cell: "B2", text: "Product" },
     { cell: "B3", text: "Shiping delay" },
@@ -21,15 +24,17 @@ test("extractSheetTextEntries keeps text cells with exact A1 coordinates and ski
   const mapped = mapSheetSuggestions("Sheet1", entries, [
     { id: "s1", category: "spelling", original: "Shiping", replacement: "Shipping", explanation: "Double p." },
   ]);
-  assert.deepEqual(mapped, [{
-    id: "sp-1",
-    sheet: "Sheet1",
-    cell: "B3",
-    category: "spelling",
-    original: "Shiping",
-    replacement: "Shipping",
-    explanation: "Double p.",
-  }]);
+  assert.deepEqual(mapped, [
+    {
+      id: "sp-1",
+      sheet: "Sheet1",
+      cell: "B3",
+      category: "spelling",
+      original: "Shiping",
+      replacement: "Shipping",
+      explanation: "Double p.",
+    },
+  ]);
 });
 
 test("extractSlideTextEntries includes text boxes and speaker notes and maps corrections cleanly", () => {

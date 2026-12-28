@@ -109,7 +109,14 @@ export interface ClusterRepository {
    * roles gone. A reader finds the roles it goes on serving at every moment, since the way in sends requests by them.
    * Rows of any process silent since `forgetBefore` are forgotten.
    */
-  serve(node: string, process: string, entries: { role: EndpointRecord["role"]; address: string }[], state: EndpointRecord["state"], at: number, forgetBefore: number): Promise<void>;
+  serve(
+    node: string,
+    process: string,
+    entries: { role: EndpointRecord["role"]; address: string }[],
+    state: EndpointRecord["state"],
+    at: number,
+    forgetBefore: number,
+  ): Promise<void>;
   /** Forgets what one process serves: it stopped. */
   withdraw(node: string, process: string): Promise<void>;
   /** Every process's endpoints, by machine and role. */
@@ -142,7 +149,10 @@ export interface ClusterRepository {
   atomically<T>(change: (store: ClusterRepository) => Promise<T>): Promise<T>;
 }
 
-export const CLUSTER_REPOSITORY = token<ClusterRepository>("workspace.cluster-repository", "the cluster's roster and tokens");
+export const CLUSTER_REPOSITORY = token<ClusterRepository>(
+  "workspace.cluster-repository",
+  "the cluster's roster and tokens",
+);
 
 /** Modules coordinating workspace changes need leases, without access to the roster or join tokens. */
 export type SharedLeases = Pick<ClusterRepository, "now" | "takeLease" | "releaseLease" | "lease">;
@@ -153,7 +163,7 @@ export function sharedLeases(store: ClusterRepository): SharedLeases {
     now: () => store.now(),
     takeLease: (name, holder, at, until) => store.takeLease(name, holder, at, until),
     releaseLease: (name, holder) => store.releaseLease(name, holder),
-    lease: name => store.lease(name),
+    lease: (name) => store.lease(name),
   };
 }
 
@@ -171,7 +181,7 @@ export function sharedCooldowns(store: ClusterRepository): SharedCooldowns {
   return {
     async remaining(key) {
       const lease = await store.lease(prefix + key);
-      return lease ? Math.max(0, lease.expiresAt - await store.now()) : 0;
+      return lease ? Math.max(0, lease.expiresAt - (await store.now())) : 0;
     },
     async extend(key, delayMs) {
       const at = await store.now();
@@ -198,7 +208,9 @@ export function memoryCluster(clock: () => number = Date.now): ClusterRepository
   let leases = new Map<string, LeaseRecord>();
   const copy = <T>(value: T): T => structuredClone(value);
   const store: ClusterRepository = {
-    async cluster() { return cluster && copy(cluster); },
+    async cluster() {
+      return cluster && copy(cluster);
+    },
     async createCluster(record) {
       cluster ??= copy(record);
       return copy(cluster);
@@ -210,19 +222,31 @@ export function memoryCluster(clock: () => number = Date.now): ClusterRepository
       if (nodes.has(node.id)) throw new Error(`There is a node ${node.id} already.`);
       nodes.set(node.id, copy(node));
     },
-    async node(id) { const found = nodes.get(id); return found && copy(found); },
-    async nodeBySerial(serial) { const found = [...nodes.values()].find((node) => node.serial === serial); return found && copy(found); },
-    async nodes() { return [...nodes.values()].sort((left, right) => left.joinedAt - right.joinedAt || left.id.localeCompare(right.id)).map(copy); },
+    async node(id) {
+      const found = nodes.get(id);
+      return found && copy(found);
+    },
+    async nodeBySerial(serial) {
+      const found = [...nodes.values()].find((node) => node.serial === serial);
+      return found && copy(found);
+    },
+    async nodes() {
+      return [...nodes.values()]
+        .sort((left, right) => left.joinedAt - right.joinedAt || left.id.localeCompare(right.id))
+        .map(copy);
+    },
     async heartbeat(id, at, load) {
       const node = nodes.get(id);
       if (!node) return undefined;
-      if (node.state === "active" || node.state === "draining") nodes.set(id, { ...node, heartbeatAt: at, load: copy(load) });
+      if (node.state === "active" || node.state === "draining")
+        nodes.set(id, { ...node, heartbeatAt: at, load: copy(load) });
       return copy(nodes.get(id)!);
     },
     async setNodeRelease(id, release) {
       const node = nodes.get(id);
       if (!node) return undefined;
-      if (node.state === "active" || node.state === "draining") nodes.set(id, { ...node, version: release.version, features: [...release.features].sort() });
+      if (node.state === "active" || node.state === "draining")
+        nodes.set(id, { ...node, version: release.version, features: [...release.features].sort() });
       return copy(nodes.get(id)!);
     },
     async setNodeState(id, state, at) {
@@ -232,23 +256,50 @@ export function memoryCluster(clock: () => number = Date.now): ClusterRepository
       return copy(nodes.get(id)!);
     },
     async serve(node, process, entries, state, at, forgetBefore) {
-      endpoints = endpoints.filter((entry) => !(entry.node === node && entry.process === process) && entry.heartbeatAt >= forgetBefore);
-      endpoints.push(...entries.map((entry) => ({ node, process, role: entry.role, address: entry.address, state, heartbeatAt: at })));
+      endpoints = endpoints.filter(
+        (entry) => !(entry.node === node && entry.process === process) && entry.heartbeatAt >= forgetBefore,
+      );
+      endpoints.push(
+        ...entries.map((entry) => ({
+          node,
+          process,
+          role: entry.role,
+          address: entry.address,
+          state,
+          heartbeatAt: at,
+        })),
+      );
     },
     async withdraw(node, process) {
       endpoints = endpoints.filter((entry) => !(entry.node === node && entry.process === process));
     },
     async endpoints() {
-      return [...endpoints].sort((left, right) => left.node.localeCompare(right.node) || left.role.localeCompare(right.role) || left.process.localeCompare(right.process)).map(copy);
+      return [...endpoints]
+        .sort(
+          (left, right) =>
+            left.node.localeCompare(right.node) ||
+            left.role.localeCompare(right.role) ||
+            left.process.localeCompare(right.process),
+        )
+        .map(copy);
     },
     async addToken(record) {
       if (tokens.has(record.id)) throw new Error(`There is a token ${record.id} already.`);
       tokens.set(record.id, copy(record));
     },
-    async token(id) { const found = tokens.get(id); return found && copy(found); },
-    async tokenByLookup(lookup) { const found = [...tokens.values()].find((entry) => entry.lookup === lookup); return found && copy(found); },
+    async token(id) {
+      const found = tokens.get(id);
+      return found && copy(found);
+    },
+    async tokenByLookup(lookup) {
+      const found = [...tokens.values()].find((entry) => entry.lookup === lookup);
+      return found && copy(found);
+    },
     async tokens(limit) {
-      return [...tokens.values()].sort((left, right) => right.createdAt - left.createdAt || right.id.localeCompare(left.id)).slice(0, limit).map(copy);
+      return [...tokens.values()]
+        .sort((left, right) => right.createdAt - left.createdAt || right.id.localeCompare(left.id))
+        .slice(0, limit)
+        .map(copy);
     },
     async spendToken(id, at) {
       const found = tokens.get(id);
@@ -266,26 +317,51 @@ export function memoryCluster(clock: () => number = Date.now): ClusterRepository
       const found = leases.get(name);
       if (!found || found.holder === holder || found.expiresAt <= at) {
         // A new holder's time is the store's clock as it takes it, never a time its caller read before.
-        leases.set(name, { name, holder, takenAt: found?.holder === holder ? found.takenAt : clock(), expiresAt: until });
+        leases.set(name, {
+          name,
+          holder,
+          takenAt: found?.holder === holder ? found.takenAt : clock(),
+          expiresAt: until,
+        });
       }
       return copy(leases.get(name)!);
     },
-    async lease(name) { const found = leases.get(name); return found && copy(found); },
+    async lease(name) {
+      const found = leases.get(name);
+      return found && copy(found);
+    },
     async releaseLease(name, holder) {
       if (leases.get(name)?.holder === holder) leases.delete(name);
     },
     async leases(prefix) {
-      return [...leases.values()].filter((lease) => lease.name.startsWith(prefix)).sort((left, right) => left.name.localeCompare(right.name)).map(copy);
+      return [...leases.values()]
+        .filter((lease) => lease.name.startsWith(prefix))
+        .sort((left, right) => left.name.localeCompare(right.name))
+        .map(copy);
     },
     async forgetLeases(prefix, before) {
       let forgotten = 0;
-      for (const [name, lease] of leases) if (name.startsWith(prefix) && lease.expiresAt < before) { leases.delete(name); forgotten++; }
+      for (const [name, lease] of leases)
+        if (name.startsWith(prefix) && lease.expiresAt < before) {
+          leases.delete(name);
+          forgotten++;
+        }
       return forgotten;
     },
-    async now() { return clock(); },
+    async now() {
+      return clock();
+    },
     async atomically(change) {
-      const before = { cluster: copy(cluster), nodes: copy(nodes), tokens: copy(tokens), endpoints: copy(endpoints), leases: copy(leases) };
-      try { return await change(store); } catch (error) {
+      const before = {
+        cluster: copy(cluster),
+        nodes: copy(nodes),
+        tokens: copy(tokens),
+        endpoints: copy(endpoints),
+        leases: copy(leases),
+      };
+      try {
+        return await change(store);
+      } catch (error) {
         ({ cluster, nodes, tokens, endpoints, leases } = before);
         throw error;
       }

@@ -1,15 +1,22 @@
-import { expect, test } from "@playwright/test";
 import type { AppointmentSchedule } from "@open-workspace/calendar-contracts/booking";
+import { expect, test } from "@playwright/test";
 import { captureSmtp, mailText } from "../apps/api/src/testing-smtp";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 
 test.use({ timezoneId: "Asia/Tokyo" });
 
-test("BP2: adjusted hours, rich descriptions, custom questions and reminders survive publication", async ({ browser, page }, info) => {
+test("BP2: adjusted hours, rich descriptions, custom questions and reminders survive publication", async ({
+  browser,
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const server = await freshServer(`${CORE},calendar,todos,rtc,meet,notifications,outbound`, "embedded");
   const relay = await captureSmtp();
-  const visitors = await browser.newContext({ locale: "en-US", timezoneId: "UTC", viewport: { width: 1440, height: 900 } });
+  const visitors = await browser.newContext({
+    locale: "en-US",
+    timezoneId: "UTC",
+    viewport: { width: 1440, height: 900 },
+  });
   const guest = await visitors.newPage();
   try {
     await page.goto(server.link);
@@ -21,14 +28,22 @@ test("BP2: adjusted hours, rich descriptions, custom questions and reminders sur
       expect(response.ok(), `${id} ${await response.text()}`).toBe(true);
       return response.json() as Promise<T>;
     }
-    for (const [key, value] of Object.entries({ "outbound.route": "smtp", "outbound.smtp.host": "127.0.0.1", "outbound.smtp.port": relay.port,
-      "outbound.smtp.security": "none", "outbound.from.address": "calendar@example.test" })) {
+    for (const [key, value] of Object.entries({
+      "outbound.route": "smtp",
+      "outbound.smtp.host": "127.0.0.1",
+      "outbound.smtp.port": relay.port,
+      "outbound.smtp.security": "none",
+      "outbound.from.address": "calendar@example.test",
+    })) {
       await call("admin.setting.change", { key, value, expectedVersion: 0 });
     }
     const target = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
-    const calendar = (await call<{ id: string; primary: boolean }[]>("calendar.calendar.list", {})).find(row => row.primary)!.id;
+    const calendar = (await call<{ id: string; primary: boolean }[]>("calendar.calendar.list", {})).find(
+      (row) => row.primary,
+    )!.id;
     const saved = async () => (await call<AppointmentSchedule[]>("calendar.appointment.list", { calendar }))[0];
-    const capture = async (name: string, tab = page) => info.attach(name, { body: await tab.screenshot({ animations: "disabled" }), contentType: "image/png" });
+    const capture = async (name: string, tab = page) =>
+      info.attach(name, { body: await tab.screenshot({ animations: "disabled" }), contentType: "image/png" });
     await page.goto(`${server.origin}/#/calendar/week/${target}`);
     await page.getByRole("button", { name: "Create appointment schedule", exact: true }).click();
     const panel = page.locator(".cs-editor");
@@ -46,7 +61,7 @@ test("BP2: adjusted hours, rich descriptions, custom questions and reminders sur
     await expect(day).toBeFocused();
     const picker = panel.locator(".cs-picker");
     await expect(picker).toBeInViewport({ ratio: 1 });
-    expect(await picker.evaluate(node => node.getBoundingClientRect().height)).toBe(250);
+    expect(await picker.evaluate((node) => node.getBoundingClientRect().height)).toBe(250);
     await capture("adjust-date");
     await page.keyboard.press("Escape");
     await expect(day).toHaveCount(0);
@@ -66,7 +81,7 @@ test("BP2: adjusted hours, rich descriptions, custom questions and reminders sur
     await capture("adjust-hours");
     await page.setViewportSize({ width: 320, height: 740 });
     await adjusted.scrollIntoViewIfNeeded();
-    expect(await panel.locator(".cs-scroll").evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect(await panel.locator(".cs-scroll").evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     await capture("narrow-hours");
     await page.setViewportSize({ width: 1440, height: 900 });
     await button("Remove time period").last().click();
@@ -130,7 +145,7 @@ test("BP2: adjusted hours, rich descriptions, custom questions and reminders sur
     await capture("booking-options");
     await page.setViewportSize({ width: 390, height: 844 });
     await field("Reminder 2").scrollIntoViewIfNeeded();
-    expect(await panel.locator(".cs-scroll").evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect(await panel.locator(".cs-scroll").evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     await capture("options-phone");
     await page.setViewportSize({ width: 1440, height: 900 });
     await button("Back").click();
@@ -139,8 +154,24 @@ test("BP2: adjusted hours, rich descriptions, custom questions and reminders sur
     await button("Save draft").click();
     await page.getByRole("button", { name: "Publish booking page" }).click();
     const url = await page.getByLabel("Public link for anyone to book").inputValue();
-    expect(await saved()).toMatchObject({ windows: [], adjustments: [{ date: target, periods: [{ startMinute: 540, endMinute: 600 }] }],
-      reminderMinutes: [1440, 120], descriptionLines: [{ runs: [{ text: "Bring your portfolio", bold: true, underline: true, italic: true, href: "https://example.test/review" }] }] });
+    expect(await saved()).toMatchObject({
+      windows: [],
+      adjustments: [{ date: target, periods: [{ startMinute: 540, endMinute: 600 }] }],
+      reminderMinutes: [1440, 120],
+      descriptionLines: [
+        {
+          runs: [
+            {
+              text: "Bring your portfolio",
+              bold: true,
+              underline: true,
+              italic: true,
+              href: "https://example.test/review",
+            },
+          ],
+        },
+      ],
+    });
     await page.getByRole("button", { name: "Edit schedule" }).click();
     await expect(field("Until")).toHaveValue("10:00");
     await button("Next").click();
@@ -164,7 +195,10 @@ test("BP2: adjusted hours, rich descriptions, custom questions and reminders sur
 
     await guest.goto(url);
     await guest.locator(`button[data-date="${target}"]`).click();
-    await expect(guest.getByRole("link", { name: "Bring your portfolio" })).toHaveAttribute("href", "https://example.test/review");
+    await expect(guest.getByRole("link", { name: "Bring your portfolio" })).toHaveAttribute(
+      "href",
+      "https://example.test/review",
+    );
     const slot = guest.locator(".cb-slots button");
     await expect(slot).toHaveCount(1);
     await capture("formatted-public", guest);
@@ -199,13 +233,23 @@ test("BP2: adjusted hours, rich descriptions, custom questions and reminders sur
     await capture("guest-questions", guest);
     await guest.getByRole("button", { name: "Book", exact: true }).click();
     await expect(guest.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
-    await expect.poll(() => relay.received.some(m => m.to === "portfolio@example.test")).toBe(true);
-    expect(mailText(relay.received.find(m => m.to === "portfolio@example.test")!.data)).toContain("Bring your portfolio (https://example.test/review)");
+    await expect.poll(() => relay.received.some((m) => m.to === "portfolio@example.test")).toBe(true);
+    expect(mailText(relay.received.find((m) => m.to === "portfolio@example.test")!.data)).toContain(
+      "Bring your portfolio (https://example.test/review)",
+    );
     await page.goto(`${server.origin}/#/calendar/day/${target}`);
     await page.getByRole("button", { name: /^Portfolio review,/ }).click();
     await expect(page.getByRole("dialog")).toContainText("Portfolio topic: Private typography study");
     await capture("event-answers");
   } finally {
-    try { await visitors.close(); } finally { try { await server.stop(); } finally { await relay.close(); } }
+    try {
+      await visitors.close();
+    } finally {
+      try {
+        await server.stop();
+      } finally {
+        await relay.close();
+      }
+    }
   }
 });

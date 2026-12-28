@@ -25,8 +25,13 @@ export class Blocked extends Error {
   }
 }
 
-export function attemptLimits(repository: Pick<AppsRepository, "credentialAttempts" | "failCredentialAttempt" | "blockCredentialAttempts" | "clearCredentialAttempts">,
-  setting: (key: string, fallback: number) => Promise<number>) {
+export function attemptLimits(
+  repository: Pick<
+    AppsRepository,
+    "credentialAttempts" | "failCredentialAttempt" | "blockCredentialAttempts" | "clearCredentialAttempts"
+  >,
+  setting: (key: string, fallback: number) => Promise<number>,
+) {
   return {
     /** Refuses while any of the keys is blocked. The answer says nothing of the one named or the credential. */
     async admit(keys: string[], now: number) {
@@ -37,13 +42,19 @@ export function attemptLimits(repository: Pick<AppsRepository, "credentialAttemp
     /** Counts a failed attempt under the one named and the address, and blocks those over their limit. Answers whether the one named is blocked now. */
     async fail(named: string, address: string, now: number) {
       const limit = await setting("identity.credentialAttempts", 10);
-      const first = await setting("identity.credentialLockoutSeconds", 60) * 1000;
+      const first = (await setting("identity.credentialLockoutSeconds", 60)) * 1000;
       let blocked = false;
-      for (const [key, allowed] of [[named, limit], [addressKey(address), limit * ADDRESS_FACTOR]] as const) {
+      for (const [key, allowed] of [
+        [named, limit],
+        [addressKey(address), limit * ADDRESS_FACTOR],
+      ] as const) {
         const failures = await repository.failCredentialAttempt(key, now, now - ATTEMPT_WINDOW);
         if (failures < allowed) continue;
         // Each failure past the limit doubles the delay, up to the window after which the count starts again.
-        await repository.blockCredentialAttempts(key, now + Math.min(first * 2 ** Math.min(failures - allowed, 16), ATTEMPT_WINDOW));
+        await repository.blockCredentialAttempts(
+          key,
+          now + Math.min(first * 2 ** Math.min(failures - allowed, 16), ATTEMPT_WINDOW),
+        );
         if (key === named) blocked = true;
       }
       return blocked;

@@ -1,6 +1,12 @@
 import type {
-  AddressBookCard, AddressBookEntry, AddressBookResolveInput, AddressBookResolveResult,
-  AddressBookSearchInput, AddressBookSearchResult, DirectoryBrowseFilter, DirectoryBrowseResult,
+  AddressBookCard,
+  AddressBookEntry,
+  AddressBookResolveInput,
+  AddressBookResolveResult,
+  AddressBookSearchInput,
+  AddressBookSearchResult,
+  DirectoryBrowseFilter,
+  DirectoryBrowseResult,
 } from "@open-workspace/core/address-book";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { token } from "./module.ts";
@@ -28,15 +34,18 @@ export interface AddressBookDirectoryPort {
   /** Browses active members, visible departments and visible groups under BP51 directoryVisibility and BP25 discoverable. */
   browse(context: ExecutionContext, filter: DirectoryBrowseFilter): Promise<DirectoryBrowseResult>;
   /** Searches visible directory members, visible groups (BP25 + BP51), and agents. */
-  search(context: ExecutionContext, input: {
-    query?: string;
-    includePeople?: boolean;
-    includeGroups?: boolean;
-    includeAgents?: boolean;
-    among?: string[];
-    recent?: string[];
-    limit?: number;
-  }): Promise<{ entries: AddressBookEntry[]; more: boolean }>;
+  search(
+    context: ExecutionContext,
+    input: {
+      query?: string;
+      includePeople?: boolean;
+      includeGroups?: boolean;
+      includeAgents?: boolean;
+      among?: string[];
+      recent?: string[];
+      limit?: number;
+    },
+  ): Promise<{ entries: AddressBookEntry[]; more: boolean }>;
   /** Resolves directory user/group/agent ids into rich cards under the caller's visibility rules. */
   cards(context: ExecutionContext, ids: string[]): Promise<AddressBookCard[]>;
   /** Returns visible department ids for the caller (`undefined` = all visible; empty Set = none). */
@@ -49,18 +58,30 @@ export interface AddressBookDirectoryPort {
    */
   memberDepartmentScopes(context: ExecutionContext): Promise<Set<string>>;
   /** Maps lowercased email addresses to active non-guest organization members visible to `context`. */
-  membersByEmail(context: ExecutionContext, emails: string[]): Promise<Map<string, { userId: string; name: string; email: string }>>;
+  membersByEmail(
+    context: ExecutionContext,
+    emails: string[],
+  ): Promise<Map<string, { userId: string; name: string; email: string }>>;
   /** Maps user ids to active organization member email and name in `workspace`. */
-  membersById(workspace: string, userIds: string[]): Promise<Map<string, { userId: string; name: string; email?: string }>>;
+  membersById(
+    workspace: string,
+    userIds: string[],
+  ): Promise<Map<string, { userId: string; name: string; email?: string }>>;
 }
 
 /** Provided by `contacts` for unified address-book autocomplete, resolution, label expansion and interaction capture. */
 export interface AddressBookPort {
   search(context: ExecutionContext, input: AddressBookSearchInput): Promise<AddressBookSearchResult>;
   resolve(context: ExecutionContext, input: AddressBookResolveInput): Promise<AddressBookResolveResult>;
-  expandLabel(context: ExecutionContext, labelId: string): Promise<{ label: { id: string; name: string }; emails: string[]; userIds: string[] } | undefined>;
+  expandLabel(
+    context: ExecutionContext,
+    labelId: string,
+  ): Promise<{ label: { id: string; name: string }; emails: string[]; userIds: string[] } | undefined>;
   /** Auto-captures people the caller mailed, shared with, or invited into Other contacts when enabled. */
-  recordInteraction(context: ExecutionContext, input: { people: InteractionPerson[]; source: InteractionSource }): Promise<void>;
+  recordInteraction(
+    context: ExecutionContext,
+    input: { people: InteractionPerson[]; source: InteractionSource },
+  ): Promise<void>;
 }
 
 export const ADDRESS_BOOK_DIRECTORY = token<AddressBookDirectoryPort>(

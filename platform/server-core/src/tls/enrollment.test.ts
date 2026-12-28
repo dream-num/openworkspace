@@ -4,31 +4,45 @@ import { once } from "node:events";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkServerIdentity, connect, createServer } from "node:tls";
 import test from "node:test";
+import { checkServerIdentity, connect, createServer } from "node:tls";
 import { certificate, newSerial } from "./certificate.ts";
 import { exportLanRoot, lanTrustArtifact, lanTrustCommands, publicLanEnrollment } from "./enrollment.ts";
 import { initializeLanHttps, readLanInfo, renewLanHttps, selectTlsMode } from "./lan.ts";
 import { renderEnrollmentQrSvg } from "./qr.ts";
 
 async function verifyTls(bundle: string, root: string, hostOrIp: string) {
-  const server = createServer({ cert: bundle, key: bundle }, socket => socket.end());
+  const server = createServer({ cert: bundle, key: bundle }, (socket) => socket.end());
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   try {
     const address = server.address();
     assert.ok(address && typeof address !== "string");
-    const client = connect({ host: "127.0.0.1", port: address.port, ca: root, checkServerIdentity: (_, cert) => checkServerIdentity(hostOrIp, cert) });
-    try { await once(client, "secureConnect"); } finally { client.destroy(); }
-  } finally { await new Promise<void>(resolve => server.close(() => resolve())); }
+    const client = connect({
+      host: "127.0.0.1",
+      port: address.port,
+      ca: root,
+      checkServerIdentity: (_, cert) => checkServerIdentity(hostOrIp, cert),
+    });
+    try {
+      await once(client, "secureConnect");
+    } finally {
+      client.destroy();
+    }
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
 }
 
-test("OPS-AT-01: local CA generates IP-SAN leaf matching private IPv4, optional loopback, ULA IPv6 and hostname while constraining unrelated targets", async t => {
+test("OPS-AT-01: local CA generates IP-SAN leaf matching private IPv4, optional loopback, ULA IPv6 and hostname while constraining unrelated targets", async (t) => {
   const data = await mkdtemp(join(tmpdir(), "ows-bp41-ca-"));
   t.after(() => rm(data, { recursive: true, force: true }));
   const ip = "192.168.77.10";
   const ula = "fd12:3456:789a::1";
-  await assert.rejects(initializeLanHttps(data, ip, Date.now(), { extraIps: ["8.8.8.8"] }), /private IPv4, loopback, or private IPv6 ULA/);
+  await assert.rejects(
+    initializeLanHttps(data, ip, Date.now(), { extraIps: ["8.8.8.8"] }),
+    /private IPv4, loopback, or private IPv6 ULA/,
+  );
 
   const { directory, fingerprint } = await initializeLanHttps(data, ip, Date.now(), {
     extraIps: ["127.0.0.1", ula],
@@ -63,19 +77,22 @@ test("OPS-AT-01: local CA generates IP-SAN leaf matching private IPv4, optional 
   const signer = createPrivateKey(await readFile(join(directory, "issuer-key.pem"), "utf8"));
   const rogue = generateKeyPairSync("ec", { namedCurve: "P-256" });
   for (const disallowed of ["192.168.77.11", "example.com"]) {
-    const other = certificate({
-      serial: newSerial(),
-      subject: { organization: "Test", common: disallowed },
-      issuer: { organization: "Open Workspace local HTTPS", common: `OWS issuer ${ip}` },
-      publicKey: rogue.publicKey,
-      issuerPublicKey: issuer.publicKey,
-      signer,
-      authority: false,
-      names: [disallowed],
-      serverOnly: true,
-      notBefore: new Date(Date.now() - 60_000),
-      notAfter: new Date(Date.now() + 86_400_000),
-    }) + issuerPem + rogue.privateKey.export({ type: "pkcs8", format: "pem" });
+    const other =
+      certificate({
+        serial: newSerial(),
+        subject: { organization: "Test", common: disallowed },
+        issuer: { organization: "Open Workspace local HTTPS", common: `OWS issuer ${ip}` },
+        publicKey: rogue.publicKey,
+        issuerPublicKey: issuer.publicKey,
+        signer,
+        authority: false,
+        names: [disallowed],
+        serverOnly: true,
+        notBefore: new Date(Date.now() - 60_000),
+        notAfter: new Date(Date.now() + 86_400_000),
+      }) +
+      issuerPem +
+      rogue.privateKey.export({ type: "pkcs8", format: "pem" });
     await assert.rejects(verifyTls(other, rootPem, disallowed), /subtree violation/);
   }
 
@@ -89,7 +106,7 @@ test("OPS-AT-01: local CA generates IP-SAN leaf matching private IPv4, optional 
   assert.equal(renewed.checkHost("workspace.local", { subject: "never", wildcards: false }), "workspace.local");
 });
 
-test("OPS-AT-02: trust artifacts for macOS, Windows, Linux and iOS carry verified root and fingerprint with no private keys, plus QR SVG", async t => {
+test("OPS-AT-02: trust artifacts for macOS, Windows, Linux and iOS carry verified root and fingerprint with no private keys, plus QR SVG", async (t) => {
   const data = await mkdtemp(join(tmpdir(), "ows-bp41-trust-"));
   t.after(() => rm(data, { recursive: true, force: true }));
   const ip = "192.168.88.12";
@@ -153,7 +170,10 @@ test("OPS-AT-02: trust artifacts for macOS, Windows, Linux and iOS carry verifie
 
 test("OPS-004: selectTlsMode chooses ACME for a public domain, local CA for a private IPv4 and HTTP otherwise", () => {
   assert.deepEqual(selectTlsMode({ domain: "Work.Example.COM" }), { mode: "acme", domain: "work.example.com" });
-  assert.deepEqual(selectTlsMode({ domain: "work.example.com", ip: "192.168.1.20" }), { mode: "acme", domain: "work.example.com" });
+  assert.deepEqual(selectTlsMode({ domain: "work.example.com", ip: "192.168.1.20" }), {
+    mode: "acme",
+    domain: "work.example.com",
+  });
   assert.deepEqual(selectTlsMode({ ip: "192.168.1.20" }), { mode: "local-ca", ip: "192.168.1.20" });
   assert.deepEqual(selectTlsMode({}), { mode: "http" });
   assert.throws(() => selectTlsMode({ domain: "192.168.1.20" }), /public DNS name/);
@@ -161,15 +181,21 @@ test("OPS-004: selectTlsMode chooses ACME for a public domain, local CA for a pr
   assert.throws(() => selectTlsMode({ ip: "8.8.8.8" }), /private IPv4/);
 });
 
-test("TLS hardening: rejects dotted-quad IPv6, non-local hostnames, tampered san.json, invalid enrollment inputs and excludes IPv4 when only IPv6 is permitted", async t => {
+test("TLS hardening: rejects dotted-quad IPv6, non-local hostnames, tampered san.json, invalid enrollment inputs and excludes IPv4 when only IPv6 is permitted", async (t) => {
   const data = await mkdtemp(join(tmpdir(), "ows-bp41-hardening-"));
   t.after(() => rm(data, { recursive: true, force: true }));
   const ip = "192.168.77.20";
 
   // Dotted-quad IPv6 and public/single-label hostnames are refused at initialization.
-  await assert.rejects(initializeLanHttps(data, ip, Date.now(), { extraIps: ["fd00::192.168.1.1"] }), /private IPv4, loopback, or private IPv6 ULA/);
+  await assert.rejects(
+    initializeLanHttps(data, ip, Date.now(), { extraIps: ["fd00::192.168.1.1"] }),
+    /private IPv4, loopback, or private IPv6 ULA/,
+  );
   for (const badHost of ["example.com", "com", "localhost", ".local"]) {
-    await assert.rejects(initializeLanHttps(data, ip, Date.now(), { hostnames: [badHost] }), /multi-label local DNS hostname/);
+    await assert.rejects(
+      initializeLanHttps(data, ip, Date.now(), { hostnames: [badHost] }),
+      /multi-label local DNS hostname/,
+    );
   }
 
   const { directory, fingerprint } = await initializeLanHttps(data, ip, Date.now(), { hostnames: ["ows.internal"] });
@@ -189,17 +215,44 @@ test("TLS hardening: rejects dotted-quad IPv6, non-local hostnames, tampered san
   const ca = generateKeyPairSync("ec", { namedCurve: "P-256" });
   const leaf = generateKeyPairSync("ec", { namedCurve: "P-256" });
   const dates = { notBefore: new Date(Date.now() - 60_000), notAfter: new Date(Date.now() + 86_400_000) };
-  assert.throws(() => certificate({
-    ...dates, serial: newSerial(), subject: { organization: "Test", common: "bad" }, issuer: { organization: "Test", common: "bad" },
-    publicKey: ca.publicKey, issuerPublicKey: ca.publicKey, signer: ca.privateKey, authority: true, permittedIps: ["fd00::192.168.1.1"],
-  }), /dotted-quad/i);
+  assert.throws(
+    () =>
+      certificate({
+        ...dates,
+        serial: newSerial(),
+        subject: { organization: "Test", common: "bad" },
+        issuer: { organization: "Test", common: "bad" },
+        publicKey: ca.publicKey,
+        issuerPublicKey: ca.publicKey,
+        signer: ca.privateKey,
+        authority: true,
+        permittedIps: ["fd00::192.168.1.1"],
+      }),
+    /dotted-quad/i,
+  );
   const v6Root = certificate({
-    ...dates, serial: newSerial(), subject: { organization: "Test", common: "v6-root" }, issuer: { organization: "Test", common: "v6-root" },
-    publicKey: ca.publicKey, issuerPublicKey: ca.publicKey, signer: ca.privateKey, authority: true, permittedIps: ["fd12:3456:789a::1"],
+    ...dates,
+    serial: newSerial(),
+    subject: { organization: "Test", common: "v6-root" },
+    issuer: { organization: "Test", common: "v6-root" },
+    publicKey: ca.publicKey,
+    issuerPublicKey: ca.publicKey,
+    signer: ca.privateKey,
+    authority: true,
+    permittedIps: ["fd12:3456:789a::1"],
   });
-  const v4Leaf = certificate({
-    ...dates, serial: newSerial(), subject: { organization: "Test", common: "192.168.77.20" }, issuer: { organization: "Test", common: "v6-root" },
-    publicKey: leaf.publicKey, issuerPublicKey: ca.publicKey, signer: ca.privateKey, authority: false, names: ["192.168.77.20"], serverOnly: true,
-  }) + leaf.privateKey.export({ type: "pkcs8", format: "pem" });
+  const v4Leaf =
+    certificate({
+      ...dates,
+      serial: newSerial(),
+      subject: { organization: "Test", common: "192.168.77.20" },
+      issuer: { organization: "Test", common: "v6-root" },
+      publicKey: leaf.publicKey,
+      issuerPublicKey: ca.publicKey,
+      signer: ca.privateKey,
+      authority: false,
+      names: ["192.168.77.20"],
+      serverOnly: true,
+    }) + leaf.privateKey.export({ type: "pkcs8", format: "pem" });
   await assert.rejects(verifyTls(v4Leaf, v6Root, "192.168.77.20"), /subtree violation/);
 });

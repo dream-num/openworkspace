@@ -13,17 +13,30 @@ import { as, chatFor, startHomeserver } from "./testing-setup.ts";
  */
 
 let homeserver: Awaited<ReturnType<typeof startHomeserver>>;
-before(async () => { homeserver = await startHomeserver(); });
-after(async () => { await homeserver.stop(); });
+before(async () => {
+  homeserver = await startHomeserver();
+});
+after(async () => {
+  await homeserver.stop();
+});
 
 const agents = { ada: { id: "agent-ada", name: "Mochi" } };
 
 async function space(duties = ["answering", "summaries"]) {
   const models = standInModels();
   const world = chatFor(homeserver.url, {}, { agents, models: models.port });
-  const sales = await world.call<ConversationView>("chat.conversation.create", { kind: "space", name: "Sales", people: ["grace", "bob"] }, as("ada"));
+  const sales = await world.call<ConversationView>(
+    "chat.conversation.create",
+    { kind: "space", name: "Sales", people: ["grace", "bob"] },
+    as("ada"),
+  );
   await world.call("chat.agent.appoint", { conversation: sales.id, duties }, as("ada"));
-  const send = (text: string, who: string, thread?: string) => world.call<ChatMessage>("chat.message.send", { conversation: sales.id, text, ...(thread ? { thread } : {}) }, as(who));
+  const send = (text: string, who: string, thread?: string) =>
+    world.call<ChatMessage>(
+      "chat.message.send",
+      { conversation: sales.id, text, ...(thread ? { thread } : {}) },
+      as(who),
+    );
   const catchUp = (who: string) => world.call<CatchUp>("chat.agent.catchup", { conversation: sales.id }, as(who));
   return { ...world, sales, models, send, catchUp };
 }
@@ -32,10 +45,17 @@ test("Mei's forty unread messages are summarized for her alone, with links, from
   const world = await space();
   // Before Mei is added: what she is never given.
   for (let index = 0; index < 3; index++) await world.send(`Before Mei: the old pricing plan ${index}`, "grace");
-  await world.call("chat.member.add", { conversation: world.sales.id, people: ["mei"], history: { mode: "none" } }, as("ada"));
+  await world.call(
+    "chat.member.add",
+    { conversation: world.sales.id, people: ["mei"], history: { mode: "none" } },
+    as("ada"),
+  );
   const sent: ChatMessage[] = [];
-  for (let index = 0; index < 40; index++) sent.push(await world.send(`Update ${index + 1} on the quote`, index % 2 ? "grace" : "bob"));
-  const before = (await world.call<{ messages: ChatMessage[] }>("chat.message.list", { conversation: world.sales.id }, as("bob"))).messages.length;
+  for (let index = 0; index < 40; index++)
+    sent.push(await world.send(`Update ${index + 1} on the quote`, index % 2 ? "grace" : "bob"));
+  const before = (
+    await world.call<{ messages: ChatMessage[] }>("chat.message.list", { conversation: world.sales.id }, as("bob"))
+  ).messages.length;
 
   const mine = await world.catchUp("mei");
   assert.equal(mine.count, 40);
@@ -48,7 +68,11 @@ test("Mei's forty unread messages are summarized for her alone, with links, from
   assert.ok(!call.prompt.includes("old pricing plan"), "a message from before Mei's history reached the model");
   assert.equal((JSON.parse(call.prompt) as { messages: unknown[] }).messages.length, 40);
   // Nothing is posted: the catch-up is hers alone.
-  assert.equal((await world.call<{ messages: ChatMessage[] }>("chat.message.list", { conversation: world.sales.id }, as("bob"))).messages.length, before);
+  assert.equal(
+    (await world.call<{ messages: ChatMessage[] }>("chat.message.list", { conversation: world.sales.id }, as("bob")))
+      .messages.length,
+    before,
+  );
 
   // Read, nothing is unread: no model is asked (AGH-306).
   await world.call("chat.read.mark", { conversation: world.sales.id }, as("mei"));
@@ -60,31 +84,71 @@ test("a reply in a followed thread links to its thread; what the model names tha
   const world = await space();
   const root = await world.send("Who sends the quote?", "grace");
   await world.send("I will, on Friday.", "bob", root.id);
-  world.models.state.answer = (_use, given) => ({ points: [
-    { text: "Bob sends the quote on Friday.", messages: [(given.messages as unknown[]).length, 99] },
-    { text: "Invented.", messages: [0, 99] },
-    { text: " ", messages: [1] },
-  ] });
+  world.models.state.answer = (_use, given) => ({
+    points: [
+      { text: "Bob sends the quote on Friday.", messages: [(given.messages as unknown[]).length, 99] },
+      { text: "Invented.", messages: [0, 99] },
+      { text: " ", messages: [1] },
+    ],
+  });
   const caught = await world.catchUp("grace");
   // Grace follows the thread she started: Bob's reply is unread to her and links to its thread.
-  assert.deepEqual(caught.points, [{ text: "Bob sends the quote on Friday.", links: [{ message: (await world.call<{ messages: ChatMessage[] }>("chat.message.list", { conversation: world.sales.id, thread: root.id }, as("grace"))).messages.at(-1)!.id, thread: root.id }] }]);
+  assert.deepEqual(caught.points, [
+    {
+      text: "Bob sends the quote on Friday.",
+      links: [
+        {
+          message: (
+            await world.call<{ messages: ChatMessage[] }>(
+              "chat.message.list",
+              { conversation: world.sales.id, thread: root.id },
+              as("grace"),
+            )
+          ).messages.at(-1)!.id,
+          thread: root.id,
+        },
+      ],
+    },
+  ]);
   assert.deepEqual(pointsOf({ points: "nonsense" }, []), []);
 });
 
 test("a catch-up is offered only in a space whose agent makes summaries, and only while its use is on (AGH-034)", async () => {
   const world = await space(["answering"]);
   await world.send("Hello", "grace");
-  await assert.rejects(world.catchUp("bob"), (error: WorkspaceError) => error.code === "precondition_failed" && /summaries/.test(error.message));
+  await assert.rejects(
+    world.catchUp("bob"),
+    (error: WorkspaceError) => error.code === "precondition_failed" && /summaries/.test(error.message),
+  );
   // A direct conversation has no agent.
-  const direct = await world.call<ConversationView>("chat.conversation.create", { kind: "direct", people: ["bob"] }, as("grace"));
-  await assert.rejects(world.call("chat.agent.catchup", { conversation: direct.id }, as("bob")), (error: WorkspaceError) => error.code === "precondition_failed");
+  const direct = await world.call<ConversationView>(
+    "chat.conversation.create",
+    { kind: "direct", people: ["bob"] },
+    as("grace"),
+  );
+  await assert.rejects(
+    world.call("chat.agent.catchup", { conversation: direct.id }, as("bob")),
+    (error: WorkspaceError) => error.code === "precondition_failed",
+  );
   // Not a member: nothing of the space is told.
-  await assert.rejects(world.call("chat.agent.catchup", { conversation: world.sales.id }, as("lee")), (error: WorkspaceError) => error.code === "not_found");
+  await assert.rejects(
+    world.call("chat.agent.catchup", { conversation: world.sales.id }, as("lee")),
+    (error: WorkspaceError) => error.code === "not_found",
+  );
   // Summaries on, the feature off: refused with the reason before anything is read.
-  const revision = (await world.call<{ agent: { revision: number } }>("chat.agent.get", { conversation: world.sales.id }, as("ada"))).agent.revision;
-  await world.call("chat.agent.update", { conversation: world.sales.id, revision, duties: ["answering", "summaries"] }, as("ada"));
+  const revision = (
+    await world.call<{ agent: { revision: number } }>("chat.agent.get", { conversation: world.sales.id }, as("ada"))
+  ).agent.revision;
+  await world.call(
+    "chat.agent.update",
+    { conversation: world.sales.id, revision, duties: ["answering", "summaries"] },
+    as("ada"),
+  );
   world.models.state.available["chat.catchUp"] = { state: "not_enabled", reason: "Catch-up in Chat is turned off." };
-  await assert.rejects(world.catchUp("bob"), (error: WorkspaceError) => error.code === "not_enabled" && error.message === "Catch-up in Chat is turned off.");
+  await assert.rejects(
+    world.catchUp("bob"),
+    (error: WorkspaceError) => error.code === "not_enabled" && error.message === "Catch-up in Chat is turned off.",
+  );
   assert.equal(world.models.calls.length, 0);
   // The space's view tells the page that its agent makes summaries.
   const view = await world.call<ConversationView>("chat.conversation.get", { conversation: world.sales.id }, as("bob"));
@@ -95,11 +159,18 @@ test("a catch-up refuses once the space agent's appointment ran out and settles 
   let clock = 1_000_000;
   const models = standInModels();
   const world = chatFor(homeserver.url, {}, { agents, models: models.port, now: () => clock });
-  const sales = await world.call<ConversationView>("chat.conversation.create", { kind: "space", name: "Sales", people: ["grace", "bob"] }, as("ada"));
+  const sales = await world.call<ConversationView>(
+    "chat.conversation.create",
+    { kind: "space", name: "Sales", people: ["grace", "bob"] },
+    as("ada"),
+  );
   await world.call("chat.agent.appoint", { conversation: sales.id, duties: ["summaries"], duration: "P1D" }, as("ada"));
   await world.call("chat.message.send", { conversation: sales.id, text: "Update while appointed" }, as("grace"));
   clock += 2 * 86_400_000;
-  await assert.rejects(world.call("chat.agent.catchup", { conversation: sales.id }, as("bob")), (error: WorkspaceError) => error.code === "precondition_failed");
+  await assert.rejects(
+    world.call("chat.agent.catchup", { conversation: sales.id }, as("bob")),
+    (error: WorkspaceError) => error.code === "precondition_failed",
+  );
   assert.equal(models.calls.length, 0);
   const stored = await world.repository.spaceAgent("acme", sales.id);
   assert.equal(stored?.delegation, undefined);
@@ -123,11 +194,15 @@ test("catch-up filters protected/unreadable file names and re-checks live file a
     if (id === "f-protected" && blockProtected) throw new WorkspaceError("forbidden", "File is protected.");
   };
 
-  await world.call("chat.message.send", {
-    conversation: world.sales.id,
-    text: "Please check these three attached files.",
-    files: ["f-readable", "f-protected", "f-private"],
-  }, as("ada"));
+  await world.call(
+    "chat.message.send",
+    {
+      conversation: world.sales.id,
+      text: "Please check these three attached files.",
+      files: ["f-readable", "f-protected", "f-private"],
+    },
+    as("ada"),
+  );
 
   await world.catchUp("bob");
   const prompt = world.models.calls.at(-1)!.prompt;

@@ -1,6 +1,7 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { NodeFacts } from "./permissions.ts";
-import { child, children, parseXml, XmlError, type XmlElement } from "./xml.ts";
+import { child, children, parseXml, XmlError } from "./xml.ts";
+import type { XmlElement } from "./xml.ts";
 
 /*
  * Nextcloud's WebDAV, as far as the connector uses it (W11): PROPFIND on `remote.php/dav/files/<account>/<path>` for
@@ -40,12 +41,16 @@ export interface DavNode extends NodeFacts {
 
 /** A path at the source as its names, or a refusal: no name is `.` or `..`, none holds a slash, a backslash or a control character. */
 export function segmentsOf(path: string): string[] {
-  if (typeof path !== "string" || path.length > 4096) throw new WorkspaceError("invalid_input", "The path is not one Nextcloud could have.");
+  if (typeof path !== "string" || path.length > 4096)
+    throw new WorkspaceError("invalid_input", "The path is not one Nextcloud could have.");
   const segments = path.split("/").filter((segment) => segment !== "");
   for (const segment of segments) {
     // A name that climbs out of the person's own files, or hides one that does, is never sent.
-    if (segment === "." || segment === ".." || /[\u0000-\u001f\u007f\\]/.test(segment)) {
-      throw new WorkspaceError("invalid_input", "A path names files and folders from the top of your files in Nextcloud, without . or .. in it.");
+    if (segment === "." || segment === ".." || /(?:[^\x20-\x7e\u0080-\uffff]|[\\])/.test(segment)) {
+      throw new WorkspaceError(
+        "invalid_input",
+        "A path names files and folders from the top of your files in Nextcloud, without . or .. in it.",
+      );
     }
   }
   return segments;
@@ -73,28 +78,45 @@ export function nodesOf(xml: string, address: string, account: string): DavNode[
     const href = child(response, DAV, "href")?.text.trim();
     if (!href) continue;
     let pathname: string;
-    try { pathname = new URL(href, address).pathname; } catch { continue; }
+    try {
+      pathname = new URL(href, address).pathname;
+    } catch {
+      continue;
+    }
     // A node outside the tree that was asked about is none of this person's files, whatever the answer says of it.
     if (pathname !== base && !pathname.startsWith(`${base}/`)) continue;
     let segments: string[];
-    try { segments = pathname.slice(base.length).split("/").filter(Boolean).map(decodeURIComponent); } catch { continue; }
+    try {
+      segments = pathname.slice(base.length).split("/").filter(Boolean).map(decodeURIComponent);
+    } catch {
+      continue;
+    }
     if (segments.some((segment) => segment === "." || segment === ".." || segment.includes("/"))) continue;
     // Only the properties the server answered with 200 are there; the others are missing, not empty.
     const props = new Map<string, XmlElement>();
     for (const propstat of children(response, DAV, "propstat")) {
       if (!/^HTTP\/\d(?:\.\d)? 200\b/.test(child(propstat, DAV, "status")?.text.trim() ?? "")) continue;
-      for (const prop of child(propstat, DAV, "prop")?.children ?? []) props.set(`${prop.namespace} ${prop.name}`, prop);
+      for (const prop of child(propstat, DAV, "prop")?.children ?? [])
+        props.set(`${prop.namespace} ${prop.name}`, prop);
     }
     const text = (namespace: string, name: string) => props.get(`${namespace} ${name}`)?.text.trim() || undefined;
-    const number = (value: string | undefined) => value !== undefined && /^\d{1,16}$/.test(value) ? Number(value) : undefined;
+    const number = (value: string | undefined) =>
+      value !== undefined && /^\d{1,16}$/.test(value) ? Number(value) : undefined;
     const container = Boolean(child(props.get(`${DAV} resourcetype`), DAV, "collection"));
     const modified = Date.parse(text(DAV, "getlastmodified") ?? "");
     nodes.push({
-      path: segments.join("/"), name: segments.at(-1) ?? "", container,
-      fileId: text(OC, "fileid"), etag: text(DAV, "getetag"), mediaType: container ? undefined : text(DAV, "getcontenttype"),
-      size: number(container ? text(OC, "size") : text(DAV, "getcontentlength")), ...(Number.isFinite(modified) ? { modifiedAt: modified } : {}),
-      owner: text(OC, "owner-id"), ownerName: text(OC, "owner-display-name"),
-      permissions: props.get(`${OC} permissions`)?.text.trim(), sharePermissions: text(OCS, "share-permissions"),
+      path: segments.join("/"),
+      name: segments.at(-1) ?? "",
+      container,
+      fileId: text(OC, "fileid"),
+      etag: text(DAV, "getetag"),
+      mediaType: container ? undefined : text(DAV, "getcontenttype"),
+      size: number(container ? text(OC, "size") : text(DAV, "getcontentlength")),
+      ...(Number.isFinite(modified) ? { modifiedAt: modified } : {}),
+      owner: text(OC, "owner-id"),
+      ownerName: text(OC, "owner-display-name"),
+      permissions: props.get(`${OC} permissions`)?.text.trim(),
+      sharePermissions: text(OCS, "share-permissions"),
       shareAttributes: props.get(`${NC} share-attributes`)?.text,
     });
   }

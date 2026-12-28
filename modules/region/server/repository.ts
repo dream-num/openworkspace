@@ -1,5 +1,5 @@
-import type messages from "./messages.ts";
 import { token } from "@open-workspace/server-core/module";
+import type messages from "./messages.ts";
 
 /*
  * Where regions, the region each organization belongs to and the moves between regions are kept (G9; GLB-055,
@@ -7,7 +7,10 @@ import { token } from "@open-workspace/server-core/module";
  * organization's. An organization without an assignment belongs to the deployment's own region.
  */
 
-export interface Person { id: string; name: string }
+export interface Person {
+  id: string;
+  name: string;
+}
 
 /** A region as the operator registered it. */
 export interface RegionRecord {
@@ -44,11 +47,22 @@ export interface AssignmentRecord {
  * target is compared with the source. `completed`: the organization belongs to the target. `failed` and `cancelled`
  * leave it where it was.
  */
-export const migrationStates = ["planned", "queued", "checking", "copying", "cutover", "verifying", "completed", "failed", "cancelled"] as const;
+export const migrationStates = [
+  "planned",
+  "queued",
+  "checking",
+  "copying",
+  "cutover",
+  "verifying",
+  "completed",
+  "failed",
+  "cancelled",
+] as const;
 export type MigrationState = (typeof migrationStates)[number];
 export const migrationEnded = (state: string) => state === "completed" || state === "failed" || state === "cancelled";
 /** The states in which nothing of the organization may be written anywhere: the consistency boundary of the switch. */
-export const migrationFreezes = (state: string) => !migrationEnded(state) && state !== "planned" && state !== "queued" && state !== "checking" && state !== "copying";
+export const migrationFreezes = (state: string) =>
+  !migrationEnded(state) && state !== "planned" && state !== "queued" && state !== "checking" && state !== "copying";
 
 /** One thing a check of a move found. `blocked` stops the move; `warning` is for whoever reviews the plan. */
 export interface MigrationFinding {
@@ -138,4 +152,7 @@ export interface RegionRepository {
   atomically<T>(change: (store: RegionRepository) => Promise<T>): Promise<T>;
 }
 
-export const REGION_REPOSITORY = token<RegionRepository>("region.repository", "where regions, organizations' regions and moves between regions are kept");
+export const REGION_REPOSITORY = token<RegionRepository>(
+  "region.repository",
+  "where regions, organizations' regions and moves between regions are kept",
+);

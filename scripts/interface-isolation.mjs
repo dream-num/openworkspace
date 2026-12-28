@@ -34,7 +34,9 @@ function walkRuntime(dir, out = []) {
 const packIds = discoverPackIds();
 const packUnion = packIds.length ? packIds.join("|") : "google|slack";
 const directPackImport = /@open-workspace\/interface-[a-z0-9-]+/;
-const packBranchPattern = new RegExp(`currentPack\\(\\)(?:\\?\\.)?id\\s*[!=]==?\\s*["'](?:${packUnion})["']|pack\\.id\\s*[!=]==?\\s*["'](?:${packUnion})["']`);
+const packBranchPattern = new RegExp(
+  `currentPack\\(\\)(?:\\?\\.)?id\\s*[!=]==?\\s*["'](?:${packUnion})["']|pack\\.id\\s*[!=]==?\\s*["'](?:${packUnion})["']`,
+);
 
 const targets = [
   ...walkRuntime(join(root, "modules")),
@@ -59,4 +61,6 @@ if (problems.length) {
   console.error(`Interface pack isolation (AC11) failed:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`Interface isolation holds (${packIds.length} registered pack${packIds.length === 1 ? "" : "s"}, ${targets.length} runtime files checked).`);
+console.log(
+  `Interface isolation holds (${packIds.length} registered pack${packIds.length === 1 ? "" : "s"}, ${targets.length} runtime files checked).`,
+);

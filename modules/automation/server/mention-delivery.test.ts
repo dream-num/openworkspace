@@ -19,57 +19,169 @@ import { mentionableConnectors } from "./mentionable.ts";
 import type { Connector, StoredMentionTask } from "./repository.ts";
 
 /** Chat's thread page as `mentionMessage` reads it: the root, or the message asked about. */
-const threadPage = (input: Record<string, unknown>, message: Record<string, unknown>) =>
-  ({ root: { ...message, id: message.id ?? input.thread }, messages: [{ ...message, id: typeof input.around === "string" ? input.around : message.id }] });
+const threadPage = (input: Record<string, unknown>, message: Record<string, unknown>) => ({
+  root: { ...message, id: message.id ?? input.thread },
+  messages: [{ ...message, id: typeof input.around === "string" ? input.around : message.id }],
+});
 
-const person = (id: string): ExecutionContext => ({ workspace: "org", actor: { id, name: id, kind: "person" },
-  role: "member", channel: "http", scopes: ["read", "write"], requestId: id });
-const agent: Connector = { workspace: "org", id: "agent", kind: "agent", name: "Analyst", address: "https://agent.example.org",
-  audience: { everyone: true, people: [], groups: [], places: ["chat"] }, operations: [], review: "allowed",
-  data: { kinds: ["*"], private: false }, signIn: { kind: "none" }, enabled: true, version: 1, createdAt: 0, changedAt: 0, changedBy: "owner" };
+const person = (id: string): ExecutionContext => ({
+  workspace: "org",
+  actor: { id, name: id, kind: "person" },
+  role: "member",
+  channel: "http",
+  scopes: ["read", "write"],
+  requestId: id,
+});
+const agent: Connector = {
+  workspace: "org",
+  id: "agent",
+  kind: "agent",
+  name: "Analyst",
+  address: "https://agent.example.org",
+  audience: { everyone: true, people: [], groups: [], places: ["chat"] },
+  operations: [],
+  review: "allowed",
+  data: { kinds: ["*"], private: false },
+  signIn: { kind: "none" },
+  enabled: true,
+  version: 1,
+  createdAt: 0,
+  changedAt: 0,
+  changedBy: "owner",
+};
 
 function signal() {
   let resolve!: () => void;
-  const promise = new Promise<void>(done => { resolve = done; });
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
   return { promise, resolve };
 }
 
 async function fixture(rpc: ReturnType<typeof startMentionDispatch>["rpc"]) {
   let clock = 1_000;
   const now = () => clock;
-  const repository = memoryAutomation(), registry = createRegistry();
+  const repository = memoryAutomation(),
+    registry = createRegistry();
   const outbox = memoryOutbox();
   let events: ReturnType<typeof createEvents>;
-  const tasks = createTasks({ repository: memoryTasks(), now, leaseMs: 150, ending: task => announceEndings(events)(task) });
-  tasks.defineQueue({ name: "automation", concurrency: 2, timeoutMs: 30_000, maxWaiting: 20, maxWaitingPerOrganization: 20, organizationShare: 2 });
+  const tasks = createTasks({
+    repository: memoryTasks(),
+    now,
+    leaseMs: 150,
+    ending: (task) => announceEndings(events)(task),
+  });
+  tasks.defineQueue({
+    name: "automation",
+    concurrency: 2,
+    timeoutMs: 30_000,
+    maxWaiting: 20,
+    maxWaitingPerOrganization: 20,
+    organizationShare: 2,
+  });
   events = createEvents({ tasks, outbox, now });
   events.declare("workspace", taskEvents);
   events.declare("automation", [mentionChanged]);
   await repository.putConnector(agent);
   const mentionable = mentionableConnectors(repository, undefined, async () => true);
-  const dispatch = startMentionDispatch({ repository, registry, mentionable, now, origin: () => "https://workspace.example.org", credentials: () => undefined, timeoutMs: async () => 100_000 });
+  const dispatch = startMentionDispatch({
+    repository,
+    registry,
+    mentionable,
+    now,
+    origin: () => "https://workspace.example.org",
+    credentials: () => undefined,
+    timeoutMs: async () => 100_000,
+  });
   const posted: string[] = [];
-  const provider = startMentionTasks({ repository, registry, tasks, events, now, mentionable, audit: memoryAudit(),
-    dispatch: { ...dispatch, grant: async task => ({ id: "grant-" + task.author, items: ["item"] }), rpc },
-    grantDays: async () => 7, runs: () => undefined,
-    posts: () => ({ async setState() { return "state"; }, async post(input) { posted.push(input.text); return input.id!; } }),
+  const provider = startMentionTasks({
+    repository,
+    registry,
+    tasks,
+    events,
+    now,
+    mentionable,
+    audit: memoryAudit(),
+    dispatch: { ...dispatch, grant: async (task) => ({ id: "grant-" + task.author, items: ["item"] }), rpc },
+    grantDays: async () => 7,
+    runs: () => undefined,
+    posts: () => ({
+      async setState() {
+        return "state";
+      },
+      async post(input) {
+        posted.push(input.text);
+        return input.id!;
+      },
+    }),
   });
   registry.register(provider.capabilities);
-  registry.register([{ definition: { acts: [{ act: "read", resource: "test.fixture" }], id: "chat.message.list", kind: "query", module: "chat", version: 1, channels: ["http", "automation"],
-    requires: { scopes: ["read"] }, execution: "inline", effect: "none", idempotent: true, description: "Read the mention.",
-    input: { type: "object" }, output: { type: "object" } },
-    run: (input, context) => threadPage(input, ({ id: input.message, text: "Review this", files: [], sender: context.actor })) }]);
+  registry.register([
+    {
+      definition: {
+        acts: [{ act: "read", resource: "test.fixture" }],
+        id: "chat.message.list",
+        kind: "query",
+        module: "chat",
+        version: 1,
+        channels: ["http", "automation"],
+        requires: { scopes: ["read"] },
+        execution: "inline",
+        effect: "none",
+        idempotent: true,
+        description: "Read the mention.",
+        input: { type: "object" },
+        output: { type: "object" },
+      },
+      run: (input, context) =>
+        threadPage(input, { id: input.message, text: "Review this", files: [], sender: context.actor }),
+    },
+  ]);
 
   async function enqueue(author: string, remoteId?: string) {
-    const task: StoredMentionTask = { workspace: "org", id: "task-" + author, author, connector: agent.id, conversation: "room", thread: author, message: author,
-      files: [], reach: mentionReach("org", author, [], ["item"]), grant: "grant-" + author, endpoint: agent.address, remoteId,
-      state: "running", sequence: 0, createdAt: now(), grantExpiresAt: 100_000, dispatchStartedAt: now(), deadline: 100_000 };
+    const task: StoredMentionTask = {
+      workspace: "org",
+      id: "task-" + author,
+      author,
+      connector: agent.id,
+      conversation: "room",
+      thread: author,
+      message: author,
+      files: [],
+      reach: mentionReach("org", author, [], ["item"]),
+      grant: "grant-" + author,
+      endpoint: agent.address,
+      remoteId,
+      state: "running",
+      sequence: 0,
+      createdAt: now(),
+      grantExpiresAt: 100_000,
+      dispatchStartedAt: now(),
+      deadline: 100_000,
+    };
     await repository.addMentionTask(task);
     await tasks.enqueue("automation.mentiontask.run", {}, person(author), { id: task.id });
     return task.id;
   }
-  async function tick() { await events.dispatch(); await tasks.tick(); await tasks.idle(); }
-  return { enqueue, tick, tasks, repository, registry, posted, record: provider.record, advance(by = 10_000) { clock += by; }, now, read: (id: string) => repository.mentionTask("org", id) };
+  async function tick() {
+    await events.dispatch();
+    await tasks.tick();
+    await tasks.idle();
+  }
+  return {
+    enqueue,
+    tick,
+    tasks,
+    repository,
+    registry,
+    posted,
+    record: provider.record,
+    advance(by = 10_000) {
+      clock += by;
+    },
+    now,
+    read: (id: string) => repository.mentionTask("org", id),
+  };
 }
 
 test("a lost initial response is reconciled after cancellation and working does not acknowledge CancelTask", async () => {
@@ -103,7 +215,9 @@ test("a lost initial response is reconciled after cancellation and working does 
 });
 
 test("a late first response supplies the id after cancellation even if the agent cannot list tasks", async () => {
-  const accepted = signal(), release = signal(), cancelled = signal();
+  const accepted = signal(),
+    release = signal(),
+    cancelled = signal();
   const at = await fixture(async (_task, _context, _grant, request) => {
     if (request.method === "send") {
       accepted.resolve();
@@ -125,18 +239,22 @@ test("a late first response supplies the id after cancellation even if the agent
     await at.tick();
     assert.equal((await at.read(id))?.cancelPending, true);
     assert.equal((await at.read(id))?.remoteId, undefined);
-  } finally { release.resolve(); }
+  } finally {
+    release.resolve();
+  }
   await cancelled.promise;
-  await new Promise<void>(resolve => setImmediate(resolve));
+  await new Promise<void>((resolve) => setImmediate(resolve));
   assert.equal((await at.read(id))?.cancelPending, false);
 });
 
-test("a worker interrupted as a continuation is acknowledged resumes its answer without a second send", async t => {
+test("a worker interrupted as a continuation is acknowledged resumes its answer without a second send", async (t) => {
   const messages: string[] = [];
   const at = await fixture(async (_task, _context, _grant, request) => {
     assert.equal(request.method, "send");
     messages.push(request.messageId);
-    return request.remote ? { state: "completed", task: "remote", text: "Summary" } : { state: "input-required", task: "remote", text: "Which tab?" };
+    return request.remote
+      ? { state: "completed", task: "remote", text: "Summary" }
+      : { state: "input-required", task: "remote", text: "Which tab?" };
   });
   const id = await at.enqueue("ada");
   await at.tick();
@@ -164,7 +282,9 @@ test("a worker interrupted as a continuation is acknowledged resumes its answer 
 });
 
 test("a cancelled mention cannot cancel another author's task from either lookup or a late response", async () => {
-  const accepted = signal(), release = signal(), returned = signal();
+  const accepted = signal(),
+    release = signal(),
+    returned = signal();
   const cancelled: string[] = [];
   const at = await fixture(async (task, _context, _grant, request) => {
     if (request.method === "send" && task.author === "bob") {
@@ -185,9 +305,11 @@ test("a cancelled mention cannot cancel another author's task from either lookup
     await at.tasks.cancel(bob);
     await at.tasks.idle();
     await at.tick();
-  } finally { release.resolve(); }
+  } finally {
+    release.resolve();
+  }
   await returned.promise;
-  await new Promise<void>(resolve => setImmediate(resolve));
+  await new Promise<void>((resolve) => setImmediate(resolve));
   const record = await at.read(bob);
   assert.equal(record?.state, "cancelled");
   assert.equal(record.remoteId, undefined);
@@ -198,7 +320,11 @@ test("a cancelled mention cannot cancel another author's task from either lookup
 
 test("recovery rejects an ambiguous or foreign A2A task list", () => {
   const task = { id: "remote", contextId: "local", status: { state: "TASK_STATE_WORKING" } };
-  const response = (tasks: unknown[], nextPageToken = "") => ({ jsonrpc: "2.0", id: "query", result: { tasks, nextPageToken } });
+  const response = (tasks: unknown[], nextPageToken = "") => ({
+    jsonrpc: "2.0",
+    id: "query",
+    result: { tasks, nextPageToken },
+  });
   assert.equal(readContextTask(response([task]), "query", "local")?.kind, "result");
   assert.equal(readContextTask(response([]), "query", "local"), undefined);
   assert.throws(() => readContextTask(response([task]), "query", "other"), /another context/);
@@ -215,13 +341,14 @@ test("only one of two concurrent first responses may bind a connector's remote t
     await both.promise;
     return { state: "completed", task: "shared-id", text: "Private result" };
   });
-  const ada = await at.enqueue("ada"), bob = await at.enqueue("bob");
+  const ada = await at.enqueue("ada"),
+    bob = await at.enqueue("bob");
   await at.tick();
   const records = await Promise.all([at.read(ada), at.read(bob)]);
-  const refused = records.find(row => row?.state === "failed");
+  const refused = records.find((row) => row?.state === "failed");
   assert.match(refused?.reason ?? "", /already bound to another mention/);
   assert.equal(refused?.remoteId, undefined);
-  assert.equal(records.find(row => row?.state === "completed")?.remoteId, "shared-id");
+  assert.equal(records.find((row) => row?.state === "completed")?.remoteId, "shared-id");
   assert.equal(at.posted.length, 1);
 });
 
@@ -231,13 +358,32 @@ test("previously stored colliding remote ids cannot be polled or cancelled by ei
     calls++;
     return { state: "completed", task: "old-id", text: "Another member's answer" };
   });
-  const ada = await at.enqueue("ada", "old-id"), bob = await at.enqueue("bob", "old-id");
+  const ada = await at.enqueue("ada", "old-id"),
+    bob = await at.enqueue("bob", "old-id");
   const older = (await at.read(bob))!;
-  await at.repository.updateMentionTask({ ...older, question: "Private question", state: "waiting_for_input", waitReason: "input", sequence: older.sequence + 1 }, older.sequence);
+  await at.repository.updateMentionTask(
+    {
+      ...older,
+      question: "Private question",
+      state: "waiting_for_input",
+      waitReason: "input",
+      sequence: older.sequence + 1,
+    },
+    older.sequence,
+  );
   assert.equal(await at.record("org", bob), undefined);
   const view = await at.registry.execute(mentionTaskCapabilities.get, { id: bob }, person("bob"));
-  assert.deepEqual(view, { id: bob, state: "waiting_for_input", conversation: "room", thread: "bob", reason: "The outside agent returned a task already bound to another mention." });
-  await assert.rejects(at.registry.execute(mentionTaskCapabilities.answer, { id: bob, answer: "Continue" }, person("bob")), { code: "forbidden" });
+  assert.deepEqual(view, {
+    id: bob,
+    state: "waiting_for_input",
+    conversation: "room",
+    thread: "bob",
+    reason: "The outside agent returned a task already bound to another mention.",
+  });
+  await assert.rejects(
+    at.registry.execute(mentionTaskCapabilities.answer, { id: bob, answer: "Continue" }, person("bob")),
+    { code: "forbidden" },
+  );
   await at.tasks.cancel(ada);
   await at.tick();
   assert.equal((await at.read(ada))?.cancelPending, true);
@@ -253,7 +399,9 @@ test("the time limit stands still while the task waits for its author, within a 
   const at = await fixture(async (_task, _author, _grant, request) => {
     if (request.method !== "send") return { state: "input-required", task: "remote", text: "Which day?" };
     sent.push(request.text);
-    return sent.length === 1 ? { state: "input-required", task: "remote", text: "Which day?" } : { state: "completed", task: "remote", text: "Thursday it is" };
+    return sent.length === 1
+      ? { state: "input-required", task: "remote", text: "Which day?" }
+      : { state: "completed", task: "remote", text: "Thursday it is" };
   });
   const id = await at.enqueue("ada");
   await at.tick();
@@ -268,8 +416,14 @@ test("the time limit stands still while the task waits for its author, within a 
   await at.registry.execute(mentionTaskCapabilities.answer, { id, answer: "Thursday" }, person("ada"));
   const resumed = await at.read(id);
   assert.equal(resumed?.pausedAt, undefined);
-  assert.deepEqual([resumed?.deadline, resumed?.dispatchStartedAt], [waiting!.deadline! + paused, waiting!.dispatchStartedAt! + paused]);
-  for (let round = 0; round < 5 && (await at.read(id))?.state !== "completed"; round++) { at.advance(1_000); await at.tick(); }
+  assert.deepEqual(
+    [resumed?.deadline, resumed?.dispatchStartedAt],
+    [waiting!.deadline! + paused, waiting!.dispatchStartedAt! + paused],
+  );
+  for (let round = 0; round < 5 && (await at.read(id))?.state !== "completed"; round++) {
+    at.advance(1_000);
+    await at.tick();
+  }
   assert.deepEqual(sent, ["Review this", "Thursday"]);
   assert.equal((await at.read(id))?.state, "completed");
 });
@@ -283,5 +437,8 @@ test("a task that waits longer than its waiting life ends, saying the author did
   assert.equal(await at.record("org", id), undefined);
   await at.tick();
   const ended = await at.read(id);
-  assert.deepEqual([ended?.state, ended?.reason], ["failed", "The author did not answer the agent's question in time."]);
+  assert.deepEqual(
+    [ended?.state, ended?.reason],
+    ["failed", "The author did not answer the agent's question in time."],
+  );
 });

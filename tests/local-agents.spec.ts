@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { DEVICE_RULE } from "../modules/copilot/contracts/devices";
 import { expandAdmin } from "./support/admin";
 import { Computer } from "./support/computer";
@@ -28,25 +29,41 @@ async function capability(request: APIRequestContext, id: string, input: object 
   const response = await request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data: input });
   return { status: response.status(), body: await response.json() };
 }
-const ok = (request: APIRequestContext) => async (id: string, input: object = {}) => {
-  const answer = await capability(request, id, input);
-  expect(answer.status, `${id}: ${JSON.stringify(answer.body)}`).toBe(200);
-  return answer.body;
-};
+const ok =
+  (request: APIRequestContext) =>
+  async (id: string, input: object = {}) => {
+    const answer = await capability(request, id, input);
+    expect(answer.status, `${id}: ${JSON.stringify(answer.body)}`).toBe(200);
+    return answer.body;
+  };
 
 type Setting = { key: string; effective: { value?: unknown }; own?: { version: number; value?: unknown } };
-const rule = async (request: APIRequestContext) => (await ok(request)("admin.setting.list", { scope: "organization" }) as Setting[]).find(setting => setting.key === DEVICE_RULE)!;
+const rule = async (request: APIRequestContext) =>
+  ((await ok(request)("admin.setting.list", { scope: "organization" })) as Setting[]).find(
+    (setting) => setting.key === DEVICE_RULE,
+  )!;
 async function setRule(request: APIRequestContext, value: string[]) {
-  await ok(request)("admin.setting.change", { key: DEVICE_RULE, value, expectedVersion: (await rule(request)).own?.version ?? 0 });
+  await ok(request)("admin.setting.change", {
+    key: DEVICE_RULE,
+    value,
+    expectedVersion: (await rule(request)).own?.version ?? 0,
+  });
 }
 async function clean(request: APIRequestContext) {
   await setRule(request, []);
-  for (const device of (await ok(request)("copilot.device.list")).devices as { id: string }[]) await ok(request)("copilot.device.remove", { id: device.id });
-  for (const session of await ok(request)("copilot.session.list", { limit: 100 }) as { id: string }[]) await capability(request, "copilot.session.remove", { id: session.id });
+  for (const device of (await ok(request)("copilot.device.list")).devices as { id: string }[])
+    await ok(request)("copilot.device.remove", { id: device.id });
+  for (const session of (await ok(request)("copilot.session.list", { limit: 100 })) as { id: string }[])
+    await capability(request, "copilot.session.remove", { id: session.id });
 }
 
 async function addModel(request: APIRequestContext) {
-  const made = await ok(request)("models.connection.create", { preset: "openai-compatible", name: "Local agents stand-in", address: stub.url, key: STUB_KEY });
+  const made = await ok(request)("models.connection.create", {
+    preset: "openai-compatible",
+    name: "Local agents stand-in",
+    address: stub.url,
+    key: STUB_KEY,
+  });
   connection = made.id;
   await ok(request)("models.connection.test", { id: connection });
   await ok(request)("models.default.set", { kind: "chat", model: { connection, model: "gpt-4.1" } });
@@ -83,11 +100,24 @@ const send = (page: Page) => conversation(page).getByRole("button", { name: "Sen
 const answerer = (page: Page) => conversation(page).getByRole("button", { name: /^Answered by: / });
 const opened = ["read", "everyone", "agent:codex", "agent:claude", "agent:antigravity"];
 
-test("an administrator opens agents on people's computers, and may narrow who, which and what", async ({ page, request }) => {
+test("an administrator opens agents on people's computers, and may narrow who, which and what", async ({
+  page,
+  request,
+}) => {
   await page.goto("/#/agent/models");
-  await expect(page.getByRole("heading", { name: "Organization’s model" }).or(page.locator(".cp-settings-pane").first())).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Organization’s model" }).or(page.locator(".cp-settings-pane").first()),
+  ).toBeVisible();
   await expect(settings(page)).toHaveCount(0);
-  expect((await capability(request, "copilot.device.bind", { device: "computer-of-the-test", deviceName: "Mac mini", agent: "codex" })).status).toBe(403);
+  expect(
+    (
+      await capability(request, "copilot.device.bind", {
+        device: "computer-of-the-test",
+        deviceName: "Mac mini",
+        agent: "codex",
+      })
+    ).status,
+  ).toBe(403);
 
   await page.goto("/#/admin/copilot");
   const panel = rulePanel(page);
@@ -101,7 +131,9 @@ test("an administrator opens agents on people's computers, and may narrow who, w
   await search.fill("people's own computers");
   await expect(allow).toBeVisible();
   await expect(drawn).toHaveCount(1);
-  await expect(page.getByText("Agents on people's own computers", { exact: true }).filter({ visible: true })).toHaveCount(0);
+  await expect(
+    page.getByText("Agents on people's own computers", { exact: true }).filter({ visible: true }),
+  ).toHaveCount(0);
   await search.fill("");
   await expect(panel.getByRole("group")).toHaveCount(0);
   await allow.click();
@@ -118,17 +150,23 @@ test("an administrator opens agents on people's computers, and may narrow who, w
   await expect.poll(async () => (await rule(request)).effective.value).toEqual([...opened, "changes", "outside"]);
   await expect(panel.getByRole("radio", { name: /^Each person chooses/ })).toBeChecked();
   await panel.getByRole("radio", { name: "Every time, for everybody" }).click();
-  await expect.poll(async () => (await rule(request)).effective.value).toEqual([...opened, "changes", "outside", "always"]);
+  await expect
+    .poll(async () => (await rule(request)).effective.value)
+    .toEqual([...opened, "changes", "outside", "always"]);
   await panel.getByRole("radio", { name: /^Each person chooses/ }).click();
   await panel.getByRole("radio", { name: "Only read" }).click();
   await expect.poll(async () => (await rule(request)).effective.value).toEqual(opened);
   await panel.getByRole("switch", { name: /^May be started from the web/ }).click();
   await expect.poll(async () => (await rule(request)).effective.value).toEqual([...opened, "remote"]);
   await panel.getByRole("checkbox", { name: "Antigravity" }).click();
-  await expect.poll(async () => (await rule(request)).effective.value).toEqual(["read", "everyone", "agent:codex", "agent:claude", "remote"]);
+  await expect
+    .poll(async () => (await rule(request)).effective.value)
+    .toEqual(["read", "everyone", "agent:codex", "agent:claude", "remote"]);
   // A choice that names nobody yet is not saved: it would be the same as off.
   await panel.getByRole("radio", { name: "Chosen groups and departments" }).click();
-  await expect(panel.getByRole("status")).toHaveText("Choose at least one group or department. Nothing has changed yet.");
+  await expect(panel.getByRole("status")).toHaveText(
+    "Choose at least one group or department. Nothing has changed yet.",
+  );
   expect((await rule(request)).effective.value).toContain("everyone");
   await panel.getByRole("radio", { name: "Everyone" }).click();
   await allow.click();
@@ -136,17 +174,29 @@ test("an administrator opens agents on people's computers, and may narrow who, w
   await expect.poll(async () => (await rule(request)).effective.value).toEqual([]);
 });
 
-test("a new version of a program is allowed or stopped for everybody at once, and its person reads why", async ({ page, request }) => {
+test("a new version of a program is allowed or stopped for everybody at once, and its person reads why", async ({
+  page,
+  request,
+}) => {
   const rights = [...opened, "changes", "outside", "remote"];
   await setRule(request, rights);
-  const computer = await Computer.connect(request, undefined, { changes: true, outside: true, asks: "outside", untested: true });
+  const computer = await Computer.connect(request, undefined, {
+    changes: true,
+    outside: true,
+    asks: "outside",
+    untested: true,
+  });
   await computer.allow({ remote: true });
   await computer.seen();
   await page.goto("/#/agent/models");
-  await expect(program(page).getByRole("note")).toHaveText("Codex 1.2.3 is new to this app. It only reads until your administrator allows this version.");
+  await expect(program(page).getByRole("note")).toHaveText(
+    "Codex 1.2.3 is new to this app. It only reads until your administrator allows this version.",
+  );
 
   await page.goto("/#/admin/copilot");
-  const version = rulePanel(page).getByRole("group", { name: "Versions people use" }).getByRole("listitem", { name: "Codex 1.2.3" });
+  const version = rulePanel(page)
+    .getByRole("group", { name: "Versions people use" })
+    .getByRole("listitem", { name: "Codex 1.2.3" });
   await expect(version).toContainText("New: only reads until you allow it · 1 computer");
   await version.getByRole("button", { name: "Allow" }).click();
   await expect(version).toContainText("Allowed · 1 computer");
@@ -157,7 +207,9 @@ test("a new version of a program is allowed or stopped for everybody at once, an
   await expect(version).toContainText("Stopped");
   expect((await rule(request)).effective.value).toEqual([...rights, "allowed:codex:1.2", "stopped:codex:1.2.3"]);
   await page.goto("/#/agent/models");
-  await expect(program(page)).toContainText("Your administrator stopped Codex 1.2.3 on Mac mini. Another version of it works.");
+  await expect(program(page)).toContainText(
+    "Your administrator stopped Codex 1.2.3 on Mac mini. Another version of it works.",
+  );
   await page.goto("/#/admin/copilot");
   await version.getByRole("button", { name: "Use again" }).click();
   await expect(version).toContainText("Allowed");
@@ -227,7 +279,10 @@ test("a person makes a program their assistant, takes a permission back and remo
   const renamed = settings(page).getByRole("listitem", { name: "Codex on Studio" });
   await renamed.getByRole("button", { name: "More for Codex on Studio" }).click();
   await page.getByRole("menuitem", { name: "Remove" }).click();
-  await page.getByRole("dialog", { name: "Remove Codex on Studio?" }).getByRole("button", { name: "Remove", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Remove Codex on Studio?" })
+    .getByRole("button", { name: "Remove", exact: true })
+    .click();
   await expect(settings(page).getByRole("listitem")).toHaveCount(0);
 
   // The organization turns it off: what is still connected says so and can be removed.
@@ -239,7 +294,10 @@ test("a person makes a program their assistant, takes a permission back and remo
   await expect(program(page).getByRole("switch")).toHaveCount(0);
 });
 
-test("a program on the person's computer answers with the chosen model, and asks them first", async ({ page, request }) => {
+test("a program on the person's computer answers with the chosen model, and asks them first", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(120_000);
   await setRule(request, [...opened, "changes", "outside", "remote"]);
   const computer = await Computer.connect(request);
@@ -262,7 +320,7 @@ test("a program on the person's computer answers with the chosen model, and asks
   await expect(conversation(page).locator(".cp-turn")).toHaveCount(0);
   await line.getByRole("button", { name: "Use the organization’s model for this message" }).click();
   await expect(line).toContainText("The organization’s model answers this message.");
-  const instead = page.waitForRequest(sent => sent.url().endsWith("/copilot.run.start"));
+  const instead = page.waitForRequest((sent) => sent.url().endsWith("/copilot.run.start"));
   await send(page).click();
   await instead;
   await expect(conversation(page).locator('.cp-turn[data-state="done"]')).toHaveCount(1);
@@ -273,14 +331,25 @@ test("a program on the person's computer answers with the chosen model, and asks
   await composer(page).fill("Which files do I have? Then run the tests.");
   await send(page).click();
   const first = await computer.take();
-  expect(first.work).toMatchObject({ purpose: "conversation", prompt: "Which files do I have? Then run the tests.", choice: {}, changes: true, outside: true });
+  expect(first.work).toMatchObject({
+    purpose: "conversation",
+    prompt: "Which files do I have? Then run the tests.",
+    choice: {},
+    changes: true,
+    outside: true,
+  });
   await expect(composer(page)).toHaveValue("");
   const turn = conversation(page).locator(".cp-turn").last();
 
   // The workspace's own tool runs on the server under the run's checks, and is one of its steps.
-  const tool = first.work.tools.find(entry => entry.readOnly && /drive_file_(list|search)/.test(entry.name))!;
-  expect(tool, first.work.tools.map(entry => entry.name).join(" ")).toBeDefined();
-  await first.say({ type: "call", id: "files", tool: tool.name, input: tool.name.endsWith("search") ? { query: "report" } : {} });
+  const tool = first.work.tools.find((entry) => entry.readOnly && /drive_file_(list|search)/.test(entry.name))!;
+  expect(tool, first.work.tools.map((entry) => entry.name).join(" ")).toBeDefined();
+  await first.say({
+    type: "call",
+    id: "files",
+    tool: tool.name,
+    input: tool.name.endsWith("search") ? { query: "report" } : {},
+  });
   expect((await first.told("result")).isError).toBe(false);
   await expect(turn.locator('.cp-step[data-capability^="drive.file"]')).toHaveClass(/cp-step-done/);
 
@@ -303,7 +372,14 @@ test("a program on the person's computer answers with the chosen model, and asks
   // What a title says already is not said twice above the command: a long one ends there with an ellipsis.
   await expect(ask).toHaveCount(0);
   const long = `git push origin ${"topic-".repeat(60)}`.trim();
-  await first.say({ type: "ask", id: "push", kind: "command", title: long.slice(0, 299) + "\u2026", detail: long, outside: true });
+  await first.say({
+    type: "ask",
+    id: "push",
+    kind: "command",
+    title: long.slice(0, 299) + "\u2026",
+    detail: long,
+    outside: true,
+  });
   await expect(ask.locator(".cp-ask-command")).toHaveText(long);
   await expect(ask).not.toContainText("\u2026");
   // A command that leaves the sandbox says so in a line of its own.
@@ -321,7 +397,9 @@ test("a program on the person's computer answers with the chosen model, and asks
   expect((await first.told("answer")).allow).toBe(true);
   await expect(ask).toHaveCount(0);
   await first.say({ type: "ask", id: "issue", kind: "command", title: "gh issue list", outside: true });
-  await expect(ask).toContainText("this same command runs again without a question, even if files it uses have changed");
+  await expect(ask).toContainText(
+    "this same command runs again without a question, even if files it uses have changed",
+  );
   await ask.getByRole("button", { name: "Allow in this conversation" }).click();
   expect((await first.told("answer")).allow).toBe(true);
   await expect(ask).toHaveCount(0);
@@ -335,7 +413,10 @@ test("a program on the person's computer answers with the chosen model, and asks
   await answerer(page).click();
   await expect(page.getByRole("radio", { name: /Codex|Organization/ })).toHaveCount(0);
   await expect(page.locator(".cp-answerer-foot")).toContainText("Codex on Mac mini");
-  await expect(page.locator(".cp-answerer-foot").getByRole("link", { name: "Settings" })).toHaveAttribute("href", "#/agent/models");
+  await expect(page.locator(".cp-answerer-foot").getByRole("link", { name: "Settings" })).toHaveAttribute(
+    "href",
+    "#/agent/models",
+  );
   await page.getByRole("radio", { name: "Fast", exact: true }).click();
   await page.getByRole("radio", { name: "High", exact: true }).click();
   await expect(answerer(page)).toHaveAccessibleName("Answered by: Codex, Stub Large · High · Fast");
@@ -343,7 +424,9 @@ test("a program on the person's computer answers with the chosen model, and asks
   await page.getByRole("radio", { name: "Medium", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(answerer(page)).toHaveAccessibleName("Answered by: Codex, Stub Small · Medium");
-  await expect.poll(async () => (await ok(request)("copilot.device.list")).devices[0].choice).toEqual({ model: "stub-small", effort: "medium" });
+  await expect
+    .poll(async () => (await ok(request)("copilot.device.list")).devices[0].choice)
+    .toEqual({ model: "stub-small", effort: "medium" });
   await composer(page).fill("And yesterday?");
   await composer(page).press("Enter");
   const second = await computer.take();
@@ -363,7 +446,10 @@ test("a program on the person's computer answers with the chosen model, and asks
   await expect(composer(page)).toHaveValue("One more thing");
 });
 
-test("an organization without a model opens it in Admin, and a person's program answers there, in Chinese and at a phone's width", async ({ page, request }) => {
+test("an organization without a model opens it in Admin, and a person's program answers there, in Chinese and at a phone's width", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(90_000);
   await removeModel(request);
   try {
@@ -383,14 +469,21 @@ test("an organization without a model opens it in Admin, and a person's program 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#/copilot");
     await expect(page.locator(".cp-composer")).toHaveCount(0);
-    await ok(request)("copilot.device.update", { id: computer.id, main: true, choice: { effort: "high", speed: "fast" } });
+    await ok(request)("copilot.device.update", {
+      id: computer.id,
+      main: true,
+      choice: { effort: "high", speed: "fast" },
+    });
     await page.reload();
     const field = page.locator(".cp-composer").getByRole("textbox").first();
     await expect(field).toBeVisible();
     // Words that do not fit are left out whole: first the effort and speed, then the model. The name says them all.
     const choice = page.getByRole("button", { name: "由谁回答：Codex，Stub Large · 高 · 快速" });
     await expect(choice).toHaveText("Stub Large · 高 · 快速");
-    for (const [width, words] of [[300, "Stub Large"], [270, ""]] as const) {
+    for (const [width, words] of [
+      [300, "Stub Large"],
+      [270, ""],
+    ] as const) {
       await page.setViewportSize({ width, height: 844 });
       await expect(choice).toHaveText(words);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}`).toBe(true);

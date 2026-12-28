@@ -4,7 +4,16 @@ import { wecomManifest } from "./manifest.ts";
 import { readWecom, wecomDeliveryId } from "./receive.ts";
 import { wecomAuthorized, wecomHost, wecomIdentified, wecomRequests, wecomSent } from "./requests.ts";
 
-export { decryptWecom, decodeEncodingAesKey, encryptWecom, openWecom, validWecomDelivery, verifyWecomSignature, wecomSignature, wecomTimestampWindow } from "./crypto.ts";
+export {
+  decryptWecom,
+  decodeEncodingAesKey,
+  encryptWecom,
+  openWecom,
+  validWecomDelivery,
+  verifyWecomSignature,
+  wecomSignature,
+  wecomTimestampWindow,
+} from "./crypto.ts";
 export { directConversation, wecomDeliveryId, wecomInstallation } from "./receive.ts";
 export { wecomHost } from "./requests.ts";
 export { buildWecomStanceTemplateCard, parseWecomStanceAction } from "./stances.ts";
@@ -13,7 +22,16 @@ export { buildWecomStanceTemplateCard, parseWecomStanceAction } from "./stances.
  * WeCom's plain text app and appchat messages cannot be edited in place and do not thread replies.
  * Links and files are not sent in plain text (see DESIGN.md).
  */
-export const wecomSupport = { identify: true, privateReplies: true, threads: false, editAnswer: false, states: true, directMessages: true, files: false, links: false } as const;
+export const wecomSupport = {
+  identify: true,
+  privateReplies: true,
+  threads: false,
+  editAnswer: false,
+  states: true,
+  directMessages: true,
+  files: false,
+  links: false,
+} as const;
 
 /** The five values WeCom's admin console issues for a self-built app with encrypted callbacks. CorpID is also the installation's id. */
 export const wecomCredentials = [
@@ -47,7 +65,7 @@ export function wecomConnector(botUserId?: string): ChatPlatformConnector {
     verify: validWecomDelivery,
     open: openWecom,
     deliveryId: wecomDeliveryId,
-    read: delivery => readWecom(delivery, botUserId),
+    read: (delivery) => readWecom(delivery, botUserId),
     ...wecomRequests(botUserId),
     identified: wecomIdentified,
     authorized: wecomAuthorized,

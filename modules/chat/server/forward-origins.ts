@@ -1,9 +1,13 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ChatRepository, ForwardOrigin } from "./repository.ts";
 
-export async function originalForwardReceipts(repository: ChatRepository, workspace: string, messages: string[],
-  page?: { message: string; origin: ForwardOrigin }[]) {
-  const receipts = page ?? await repository.forwardOrigins(workspace, messages);
+export async function originalForwardReceipts(
+  repository: ChatRepository,
+  workspace: string,
+  messages: string[],
+  page?: { message: string; origin: ForwardOrigin }[],
+) {
+  const receipts = page ?? (await repository.forwardOrigins(workspace, messages));
   // A timeline can contain several copies of one source. Read each older receipt once per page.
   const checked = new Set(messages);
   const earlier = new Map<string, ForwardOrigin>();
@@ -21,7 +25,8 @@ export async function originalForwardReceipts(repository: ChatRepository, worksp
   return receipts.map(({ message, origin }) => {
     const visited = new Set([message]);
     while (earlier.has(origin.message)) {
-      if (visited.has(origin.message)) throw new WorkspaceError("conflict", "The original forward could not be determined.");
+      if (visited.has(origin.message))
+        throw new WorkspaceError("conflict", "The original forward could not be determined.");
       visited.add(origin.message);
       origin = earlier.get(origin.message)!;
     }

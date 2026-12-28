@@ -1,27 +1,35 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { cell, saved, madeSheet, openProduct, startEmpty, openDriveDocument, tool } from "./support/workspace";
 
 // The covers the server draws of files. Use the explicit Drive route because a pack can land on Chat.
 test.beforeEach(startEmpty);
-const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGOsNvrAQApgIkn1qIZRDUNKAwAhfAG9746y8gAAAABJRU5ErkJggg==", "base64");
+const png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGOsNvrAQApgIkn1qIZRDUNKAwAhfAG9746y8gAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 test("the same saved cover appears in Drive, recent files and linked project materials", async ({ page, request }) => {
   const { book } = await madeSheet(request);
   const project = await tool(request, "projects_project_create", { title: "Budget review" });
   try {
     await tool(request, "projects_project_bind", {
-      projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id: book.id }, bindingRole: "supporting",
+      projectId: project.id,
+      resource: { workspace: project.workspaceId, type: "drive.file", id: book.id },
+      bindingRole: "supporting",
     });
     const updated = await request.patch("/workspace-api/files/" + book.id, { data: { openedAt: Date.now() } });
     expect(updated.ok()).toBe(true);
-    await page.route("**/workspace-api/server", async route => {
+    await page.route("**/workspace-api/server", async (route) => {
       const response = await route.fetch();
       const status = await response.json();
       status.modules.covers = { ready: true };
       await route.fulfill({ response, json: status });
     });
-    await page.route("**/workspace-api/files/" + book.id + "/cover", route => route.fulfill({ contentType: "image/png", body: png }));
+    await page.route("**/workspace-api/files/" + book.id + "/cover", (route) =>
+      route.fulfill({ contentType: "image/png", body: png }),
+    );
     await page.goto("/#/");
     await expect(cell(page, "Budget").locator("img.file-cover")).toBeVisible();
     await page.goto("/#/projects/p/" + project.id);
@@ -89,16 +97,22 @@ test("draws a file's cover on the server once the file is left, not when it is o
   expect(drawn).toHaveLength(requests);
 });
 
-test("Drive and Sheets follow the saved Japanese headline across an interface language change", async ({ page, request }) => {
+test("Drive and Sheets follow the saved Japanese headline across an interface language change", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(150_000);
-  const status = await request.get("/workspace-api/server").then(response => response.json());
+  const status = await request.get("/workspace-api/server").then((response) => response.json());
   if (process.env.WORKSPACE_TEST_EXPECT_COVERS === "ready") expect(status.modules.covers?.ready).toBe(true);
   test.skip(!status.modules.covers?.ready, "Requires the optional cover renderer.");
   await setLanguage(request, "ja-JP");
   try {
     await page.goto("/#/sheet");
     await page.getByRole("button", { name: "テンプレート ギャラリー" }).click();
-    await page.locator(".ph-template").filter({ has: page.getByText("売上目標", { exact: true }) }).click();
+    await page
+      .locator(".ph-template")
+      .filter({ has: page.getByText("売上目標", { exact: true }) })
+      .click();
     await expect(page.locator(".save-status")).toContainText("ドライブに保存しました", { timeout: 45_000 });
     const id = page.url().split("#/file/")[1].split("?")[0];
     const name = page.getByLabel("ファイル名", { exact: true });
@@ -109,37 +123,46 @@ test("Drive and Sheets follow the saved Japanese headline across an interface la
     await page.goto("/#/");
     const drive = cell(page, "営業実績の確認").locator("img.file-cover");
     const sheets = page.locator(".ph-card").filter({ hasText: "営業実績の確認" }).locator("img.file-cover");
-    const pixels = (image: Locator) => image.evaluate((img: HTMLImageElement) => {
-      if (!img.complete || img.naturalWidth !== 960) return "";
-      const canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth;
-      canvas.height = 120;
-      canvas.getContext("2d")!.drawImage(img, 0, 0);
-      return canvas.toDataURL();
-    });
+    const pixels = (image: Locator) =>
+      image.evaluate((img: HTMLImageElement) => {
+        if (!img.complete || img.naturalWidth !== 960) return "";
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = 120;
+        canvas.getContext("2d")!.drawImage(img, 0, 0);
+        return canvas.toDataURL();
+      });
     await expect(drive).toBeVisible({ timeout: 60_000 });
     await expect.poll(async () => Boolean(await pixels(drive))).toBe(true);
     const original = await pixels(drive);
     await setLanguage(request, "en-US");
     await page.reload();
     await page.goto("/#/sheet");
-    await expect.poll(async () => await pixels(sheets) === original).toBe(true);
+    await expect.poll(async () => (await pixels(sheets)) === original).toBe(true);
 
     await tool(request, "office_sheet_write", { id, cell: "B2", rows: [["上半期の売上実績"]] });
     await page.goto("/#/");
-    await expect.poll(async () => {
-      const updated = await pixels(drive);
-      return Boolean(updated && updated !== original);
-    }, { timeout: 35_000 }).toBe(true);
+    await expect
+      .poll(
+        async () => {
+          const updated = await pixels(drive);
+          return Boolean(updated && updated !== original);
+        },
+        { timeout: 35_000 },
+      )
+      .toBe(true);
     const changed = await pixels(drive);
     await page.goto("/#/sheet");
-    await expect.poll(async () => await pixels(sheets) === changed).toBe(true);
+    await expect.poll(async () => (await pixels(sheets)) === changed).toBe(true);
   } finally {
     await resetPreferences({ request });
   }
 });
 
-test("a visible Drive card acquires its cover when the provider returns after two failed health checks", async ({ page, request }) => {
+test("a visible Drive card acquires its cover when the provider returns after two failed health checks", async ({
+  page,
+  request,
+}) => {
   await madeSheet(request);
   let ready = false;
   let probes = 0;
@@ -164,18 +187,31 @@ test("a visible Drive card acquires its cover when the provider returns after tw
   expect(await image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(16);
 });
 
-test("uploaded Office originals and PDFs render persisted covers in Drive and Search results", async ({ page, request }) => {
+test("uploaded Office originals and PDFs render persisted covers in Drive and Search results", async ({
+  page,
+  request,
+}) => {
   // Upload a PDF and an XLSX original through the server API.
-  const pdf = await request.post("/workspace-api/files", {
-    data: { kind: "upload", name: "Handbook.pdf", parentId: null, mediaType: "application/pdf", size: 14 },
-  }).then((r) => r.json());
+  const pdf = await request
+    .post("/workspace-api/files", {
+      data: { kind: "upload", name: "Handbook.pdf", parentId: null, mediaType: "application/pdf", size: 14 },
+    })
+    .then((r) => r.json());
   await request.put(`/workspace-api/files/${pdf.id}/bytes`, {
     headers: { "content-type": "application/octet-stream" },
     data: Buffer.from("%PDF-1.4\n%%EOF"),
   });
-  const xlsx = await request.post("/workspace-api/files", {
-    data: { kind: "upload", name: "Pricing.xlsx", parentId: null, mediaType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", size: 8 },
-  }).then((r) => r.json());
+  const xlsx = await request
+    .post("/workspace-api/files", {
+      data: {
+        kind: "upload",
+        name: "Pricing.xlsx",
+        parentId: null,
+        mediaType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        size: 8,
+      },
+    })
+    .then((r) => r.json());
   await request.put(`/workspace-api/files/${xlsx.id}/bytes`, {
     headers: { "content-type": "application/octet-stream" },
     data: Buffer.from("PK\x03\x04test"),
@@ -207,48 +243,73 @@ test("uploaded Office originals and PDFs render persisted covers in Drive and Se
 });
 
 test("an open Sites list follows the saved home revision", async ({ page, request }) => {
-  const create = await request.post("/workspace-api/capabilities/sites.project.create", { data: {
-    name: "Home cover revision", files: [{ path: "index.html", content: "<h1>First home</h1>" }],
-  } });
+  const create = await request.post("/workspace-api/capabilities/sites.project.create", {
+    data: {
+      name: "Home cover revision",
+      files: [{ path: "index.html", content: "<h1>First home</h1>" }],
+    },
+  });
   expect(create.ok()).toBe(true);
   const { id, version } = await create.json();
   await page.goto("/#/sites");
   const card = page.locator(".ph-card").filter({ hasText: "Home cover revision" });
   await expect(card).toBeVisible();
-  const status = await request.get("/workspace-api/server").then(response => response.json());
+  const status = await request.get("/workspace-api/server").then((response) => response.json());
   if (!status.modules.covers?.ready) {
     await expect(card.locator("svg").first()).toBeVisible();
     return;
   }
   const image = card.locator("img.file-cover");
-  const pixels = () => image.evaluate((img: HTMLImageElement) => {
-    if (!img.complete || img.naturalWidth !== 960 || img.naturalHeight !== 720) return "";
-    const canvas = document.createElement("canvas");
-    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL();
-  });
+  const pixels = () =>
+    image.evaluate((img: HTMLImageElement) => {
+      if (!img.complete || img.naturalWidth !== 960 || img.naturalHeight !== 720) return "";
+      const canvas = document.createElement("canvas");
+      canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL();
+    });
   await expect.poll(pixels, { timeout: 35_000 }).not.toBe("");
   const before = await pixels();
-  const update = await request.post("/workspace-api/capabilities/sites.draft.update", { data: {
-    site: id, baseVersion: version, put: [{ path: "index.html", content: "<h1>Second home</h1>" }],
-  } });
+  const update = await request.post("/workspace-api/capabilities/sites.draft.update", {
+    data: {
+      site: id,
+      baseVersion: version,
+      put: [{ path: "index.html", content: "<h1>Second home</h1>" }],
+    },
+  });
   expect(update.ok()).toBe(true);
-  await expect.poll(async () => { const after = await pixels(); return Boolean(after && before !== after); }, { timeout: 35_000 }).toBe(true);
+  await expect
+    .poll(
+      async () => {
+        const after = await pixels();
+        return Boolean(after && before !== after);
+      },
+      { timeout: 35_000 },
+    )
+    .toBe(true);
   const saved = await request.get("/workspace-api/files/" + id + "/cover");
   expect(saved.headers()["content-type"]).toBe("image/webp");
   expect(saved.headers()["x-cover-revision"]).toBe(String(version + 1));
 });
 
-test("Forms and Drive show the same persisted image after a question or header is edited", async ({ page, context, request }) => {
+test("Forms and Drive show the same persisted image after a question or header is edited", async ({
+  page,
+  context,
+  request,
+}) => {
   test.setTimeout(90_000);
-  const create = await request.post("/workspace-api/capabilities/forms.form.create", { data: {
-    title: "Event registration", templateId: "event-registration",
-  } });
+  const create = await request.post("/workspace-api/capabilities/forms.form.create", {
+    data: {
+      title: "Event registration",
+      templateId: "event-registration",
+    },
+  });
   expect(create.ok()).toBe(true);
   const form = await create.json();
   const url = "/workspace-api/files/" + form.fileId + "/cover";
   await page.goto("/#/forms");
-  const formCard = page.locator(".fm-form-card").filter({ has: page.getByRole("link", { name: form.title, exact: true }) });
+  const formCard = page
+    .locator(".fm-form-card")
+    .filter({ has: page.getByRole("link", { name: form.title, exact: true }) });
   await expect(formCard).toBeVisible();
   const initial = await request.get(url);
   if (initial.status() === 503 && process.env.WORKSPACE_TEST_EXPECT_COVERS !== "ready") {
@@ -265,12 +326,13 @@ test("Forms and Drive show the same persisted image after a question or header i
   if (await grid.count()) await grid.click();
   const formImage = formCard.locator("img.file-cover");
   const driveImage = cell(drive, form.title).locator("img.file-cover");
-  const pixels = (image: typeof formImage) => image.evaluate((img: HTMLImageElement) => {
-    if (!img.complete || img.naturalWidth !== 960 || img.naturalHeight !== 720) return "";
-    const canvas = document.createElement("canvas");
-    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL();
-  });
+  const pixels = (image: typeof formImage) =>
+    image.evaluate((img: HTMLImageElement) => {
+      if (!img.complete || img.naturalWidth !== 960 || img.naturalHeight !== 720) return "";
+      const canvas = document.createElement("canvas");
+      canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL();
+    });
   await expect.poll(() => pixels(formImage)).not.toBe("");
   const before = await pixels(formImage);
   await expect.poll(() => pixels(driveImage)).toBe(before);
@@ -278,39 +340,54 @@ test("Forms and Drive show the same persisted image after a question or header i
   await template.locator("img").evaluate((img: HTMLImageElement) => img.decode());
   // Compare the actual crops, allowing for the WebP encoder and different system fonts.
   const preview = await template.screenshot();
-  const difference = await formImage.evaluate(async (img: HTMLImageElement, data) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 80;
-    canvas.height = 60;
-    const ctx = canvas.getContext("2d")!;
-    ctx.drawImage(img, 0, 0, 80, 60);
-    const saved = ctx.getImageData(0, 0, 80, 60).data;
-    const gallery = document.createElement("img");
-    gallery.src = data;
-    await gallery.decode();
-    ctx.drawImage(gallery, 1, 1, gallery.width - 2, gallery.height - 2, 0, 0, 80, 60);
-    const shown = ctx.getImageData(0, 0, 80, 60).data;
-    return [0, 20].map((row, i) => {
-      const from = row * 80 * 4;
-      const to = i ? saved.length : 20 * 80 * 4;
-      let distance = 0;
-      for (let n = from; n < to; n++) distance += Math.abs(saved[n] - shown[n]);
-      return distance / (to - from);
-    });
-  }, "data:image/png;base64," + preview.toString("base64"));
+  const difference = await formImage.evaluate(
+    async (img: HTMLImageElement, data) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 80;
+      canvas.height = 60;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(img, 0, 0, 80, 60);
+      const saved = ctx.getImageData(0, 0, 80, 60).data;
+      const gallery = document.createElement("img");
+      gallery.src = data;
+      await gallery.decode();
+      ctx.drawImage(gallery, 1, 1, gallery.width - 2, gallery.height - 2, 0, 0, 80, 60);
+      const shown = ctx.getImageData(0, 0, 80, 60).data;
+      return [0, 20].map((row, i) => {
+        const from = row * 80 * 4;
+        const to = i ? saved.length : 20 * 80 * 4;
+        let distance = 0;
+        for (let n = from; n < to; n++) distance += Math.abs(saved[n] - shown[n]);
+        return distance / (to - from);
+      });
+    },
+    "data:image/png;base64," + preview.toString("base64"),
+  );
   expect(difference[0]).toBeLessThan(20);
   expect(difference[1]).toBeLessThan(15);
   await test.info().attach("template-and-saved-form", { contentType: "image/png", body: await page.screenshot() });
 
-  const questions = form.questions.map((q: { title: string }, i: number) => i ? q : { ...q, title: "Department and contact" });
-  const changed = await request.post("/workspace-api/capabilities/forms.form.update", { data: {
-    id: form.id, expectedVersion: form.version, questions,
-  } });
+  const questions = form.questions.map((q: { title: string }, i: number) =>
+    i ? q : { ...q, title: "Department and contact" },
+  );
+  const changed = await request.post("/workspace-api/capabilities/forms.form.update", {
+    data: {
+      id: form.id,
+      expectedVersion: form.version,
+      questions,
+    },
+  });
   expect(changed.ok()).toBe(true);
-  const expectRefresh = (previous: string) => expect.poll(async () => {
-    const current = await pixels(formImage);
-    return Boolean(current && current !== previous && current === await pixels(driveImage));
-  }, { timeout: 30_000 }).toBe(true);
+  const expectRefresh = (previous: string) =>
+    expect
+      .poll(
+        async () => {
+          const current = await pixels(formImage);
+          return Boolean(current && current !== previous && current === (await pixels(driveImage)));
+        },
+        { timeout: 30_000 },
+      )
+      .toBe(true);
   await expectRefresh(before);
   const saved = await request.get(url);
   expect(saved.headers()["x-cover-revision"]).toBe(String(form.version + 1));
@@ -319,7 +396,10 @@ test("Forms and Drive show the same persisted image after a question or header i
   await Promise.all([page.reload(), drive.reload()]);
   await expect.poll(() => pixels(formImage)).toBe(after);
   await expect.poll(() => pixels(driveImage)).toBe(after);
-  await tool(request, "forms_form_update", { id: form.id, theme: { headerArtwork: null, headerImageData: "data:image/png;base64," + png.toString("base64") } });
+  await tool(request, "forms_form_update", {
+    id: form.id,
+    theme: { headerArtwork: null, headerImageData: "data:image/png;base64," + png.toString("base64") },
+  });
   await expectRefresh(after);
   const custom = await pixels(formImage);
   await tool(request, "forms_form_update", { id: form.id, theme: { headerImageData: null } });

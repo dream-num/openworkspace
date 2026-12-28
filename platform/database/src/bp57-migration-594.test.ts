@@ -7,7 +7,8 @@ import { openPostgres } from "./postgres/database.ts";
 import { workspaceMigrations } from "./schema/index.ts";
 import { openDatabase } from "./sqlite/database.ts";
 import { removeTestDirectory } from "./testing/directory.ts";
-import { startTestPostgres, type TestPostgres } from "./testing/postgres.ts";
+import { startTestPostgres } from "./testing/postgres.ts";
+import type { TestPostgres } from "./testing/postgres.ts";
 
 /*
  * Dual-DB upgrade test for BP57 migrations 590–594:
@@ -72,7 +73,20 @@ async function seedPre594Chain(driver: SqlDriver) {
     `INSERT INTO automation_data_connections (
        workspace_id, id, layer, name, kind, address, config_json, access_mode, created_at, created_by, updated_at, updated_by
      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
-    ["ws-594", "conn-1", "organization", "ERP", "sqlite", "/tmp/erp.sqlite", "{}", "read_only", SEED_NOW, "u-owner", SEED_NOW, "u-owner"],
+    [
+      "ws-594",
+      "conn-1",
+      "organization",
+      "ERP",
+      "sqlite",
+      "/tmp/erp.sqlite",
+      "{}",
+      "read_only",
+      SEED_NOW,
+      "u-owner",
+      SEED_NOW,
+      "u-owner",
+    ],
   );
   await driver.run(
     `INSERT INTO automation_data_nodes (
@@ -81,7 +95,19 @@ async function seedPre594Chain(driver: SqlDriver) {
     `INSERT INTO automation_data_nodes (
        workspace_id, id, connection_id, layer, name, kind, access_mode, created_at, created_by, updated_at, updated_by
      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-    ["ws-594", "node-1", "conn-1", "organization", "Ledger", "database_query", "read", SEED_NOW, "u-owner", SEED_NOW, "u-owner"],
+    [
+      "ws-594",
+      "node-1",
+      "conn-1",
+      "organization",
+      "Ledger",
+      "database_query",
+      "read",
+      SEED_NOW,
+      "u-owner",
+      SEED_NOW,
+      "u-owner",
+    ],
   );
   // Migration 856 rebuilds the parent on SQLite. Seed its sealed reference and both child branches.
   const credential = "UPDATE automation_data_connections SET secret_ref = 'sealed-ref' WHERE id = 'conn-1'";
@@ -117,8 +143,11 @@ async function verifyPost594(driver: SqlDriver) {
     WHERE c.workspace_id = 'ws-594' AND c.id = 'conn-1'`;
   assert.deepEqual(await driver.all(saved, saved), [{ secret_ref: "sealed-ref", kind: "sqlite", spec_json: "{}" }]);
   for (const kind of ["mysql", "oracle", "clickhouse", "databricks", "snowflake"]) {
-    await driver.run("UPDATE automation_data_connections SET kind = ? WHERE id = 'conn-1'",
-      "UPDATE automation_data_connections SET kind = $1 WHERE id = 'conn-1'", [kind]);
+    await driver.run(
+      "UPDATE automation_data_connections SET kind = ? WHERE id = 'conn-1'",
+      "UPDATE automation_data_connections SET kind = $1 WHERE id = 'conn-1'",
+      [kind],
+    );
   }
   const rows = await driver.all<{
     id: string;
@@ -132,7 +161,13 @@ async function verifyPost594(driver: SqlDriver) {
     ["ws-594"],
   );
   assert.deepEqual(
-    rows.map((r) => ({ id: r.id, parent: r.parent_grant_id, kind: r.subject_kind, subject: r.subject_id, regrant: Number(r.can_regrant) })),
+    rows.map((r) => ({
+      id: r.id,
+      parent: r.parent_grant_id,
+      kind: r.subject_kind,
+      subject: r.subject_id,
+      regrant: Number(r.can_regrant),
+    })),
     [
       { id: "z-root", parent: null, kind: "department", subject: "dept-sales", regrant: 1 },
       { id: "m-child", parent: "z-root", kind: "department", subject: "dept-east", regrant: 1 },
@@ -203,7 +238,9 @@ test("sqlite: migrations 594 and 856 preserve connections, versions and grant ch
     pre.close();
   }
   const post = openDatabase(dir, workspaceMigrations);
-  cleanups.push(() => { post.close(); });
+  cleanups.push(() => {
+    post.close();
+  });
   await verifyPost594(sqliteDriver(post));
 });
 
@@ -217,6 +254,8 @@ test("postgres: migrations 594 and 856 preserve connections, versions and grant 
     await pre.close();
   }
   const post = await openPostgres(url, workspaceMigrations);
-  cleanups.push(() => { post.close(); });
+  cleanups.push(() => {
+    post.close();
+  });
   await verifyPost594(postgresDriver(post));
 });

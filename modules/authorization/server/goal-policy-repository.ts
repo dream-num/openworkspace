@@ -33,7 +33,9 @@ function parseIds(raw: string): string[] {
   try {
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
-    return [...new Set(parsed.filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0))];
+    return [
+      ...new Set(parsed.filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0)),
+    ];
   } catch {
     return [];
   }

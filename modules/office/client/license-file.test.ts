@@ -65,30 +65,48 @@ test("parseLicenseUpload accepts JSON and Univer ZIP archives (stored and deflat
     { name: "license.txt", content: "fixture-deflated-license\n", method: 8 },
     { name: "licenseKey.txt", content: "fixture-deflated-key\n", method: 8 },
   ]);
-  assert.deepEqual(await parseLicenseUpload(deflated), { license: "fixture-deflated-license", licenseKey: "fixture-deflated-key" });
+  assert.deepEqual(await parseLicenseUpload(deflated), {
+    license: "fixture-deflated-license",
+    licenseKey: "fixture-deflated-key",
+  });
 
   const nestedWithJunk = makeZip([
     { name: "__MACOSX/._license.txt", content: "junk", method: 0 },
     { name: "license-univer/license.txt", content: "fixture-stored-license", method: 0 },
     { name: "license-univer/licenseKey.txt", content: "fixture-stored-key", method: 0 },
   ]);
-  assert.deepEqual(await parseLicenseUpload(nestedWithJunk), { license: "fixture-stored-license", licenseKey: "fixture-stored-key" });
+  assert.deepEqual(await parseLicenseUpload(nestedWithJunk), {
+    license: "fixture-stored-license",
+    licenseKey: "fixture-stored-key",
+  });
 });
 
 test("parseLicenseUpload rejects incomplete, encrypted, traversal and duplicate license archives", async () => {
   await assert.rejects(() => parseLicenseUpload(new TextEncoder().encode('{"license":"only"}')));
   await assert.rejects(() => parseLicenseUpload(makeZip([{ name: "license.txt", content: "only" }])));
-  await assert.rejects(() => parseLicenseUpload(makeZip([
-    { name: "license.txt", content: "a", flags: 0x1 },
-    { name: "licenseKey.txt", content: "b", flags: 0x1 },
-  ])));
-  await assert.rejects(() => parseLicenseUpload(makeZip([
-    { name: "../license.txt", content: "a" },
-    { name: "licenseKey.txt", content: "b" },
-  ])));
-  await assert.rejects(() => parseLicenseUpload(makeZip([
-    { name: "a/license.txt", content: "first" },
-    { name: "b/license.txt", content: "second" },
-    { name: "licenseKey.txt", content: "key" },
-  ])));
+  await assert.rejects(() =>
+    parseLicenseUpload(
+      makeZip([
+        { name: "license.txt", content: "a", flags: 0x1 },
+        { name: "licenseKey.txt", content: "b", flags: 0x1 },
+      ]),
+    ),
+  );
+  await assert.rejects(() =>
+    parseLicenseUpload(
+      makeZip([
+        { name: "../license.txt", content: "a" },
+        { name: "licenseKey.txt", content: "b" },
+      ]),
+    ),
+  );
+  await assert.rejects(() =>
+    parseLicenseUpload(
+      makeZip([
+        { name: "a/license.txt", content: "first" },
+        { name: "b/license.txt", content: "second" },
+        { name: "licenseKey.txt", content: "key" },
+      ]),
+    ),
+  );
 });

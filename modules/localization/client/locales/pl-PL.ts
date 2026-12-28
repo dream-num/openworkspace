@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "Używaj strefy czasowej tego urządzenia",
   "localization.suggestion": "Urządzenie sugeruje {values}.",
   "localization.useSuggestion": "Zastosuj sugestie urządzenia",
-  "localization.locked": "{by, select, department {Zablokowane przez Twój dział.} group {Zablokowane przez zasady grupy.} other {Zablokowane przez Twoją organizację.}} {reason}",
+  "localization.locked":
+    "{by, select, department {Zablokowane przez Twój dział.} group {Zablokowane przez zasady grupy.} other {Zablokowane przez Twoją organizację.}} {reason}",
   "localization.inherit": "Użyj domyślnych ustawień organizacji",
   "localization.source.default": "Odziedziczono z produktu",
   "localization.source.language": "Zgodnie z językiem interfejsu",
@@ -30,10 +31,13 @@ export default {
   "localization.conflict": "Od otwarcia strony ustawienia się zmieniły. Wczytaj je ponownie przed zapisem.",
   "localization.reload": "Wczytaj ustawienia ponownie",
   "localization.packs.title": "Pakiety językowe",
-  "localization.packs.lead": "Członkowie widzą teksty interfejsu organizacji zamiast standardowych. Zmień wybrane teksty, np. nazwy produktów, lub dodaj cały język, jeśli pakietami zarządza się we wdrożeniu.",
+  "localization.packs.lead":
+    "Członkowie widzą teksty interfejsu organizacji zamiast standardowych. Zmień wybrane teksty, np. nazwy produktów, lub dodaj cały język, jeśli pakietami zarządza się we wdrożeniu.",
   "localization.packs.loading": "Wczytywanie pakietów językowych.",
-  "localization.packs.mode.bundled": "W przypadku pakietów wbudowanych organizacja może edytować tłumaczenia w językach, które przeszły weryfikację.",
-  "localization.packs.mode.managed": "W przypadku pakietów zarządzanych organizacja może też publikować tłumaczenia w językach oczekujących na weryfikację.",
+  "localization.packs.mode.bundled":
+    "W przypadku pakietów wbudowanych organizacja może edytować tłumaczenia w językach, które przeszły weryfikację.",
+  "localization.packs.mode.managed":
+    "W przypadku pakietów zarządzanych organizacja może też publikować tłumaczenia w językach oczekujących na weryfikację.",
   "localization.packs.languages": "Języki interfejsu",
   "localization.packs.language": "Język",
   "localization.packs.release": "W wydaniu",
@@ -41,16 +45,19 @@ export default {
   "localization.packs.state.complete": "Pełne",
   "localization.packs.state.partial": "Czeka na weryfikację",
   "localization.packs.state.fallback": "Brak tłumaczenia",
-  "localization.packs.version": "Wersja {version} · {entries, plural, one {# tekst} few {# teksty} many {# tekstów} other {# tekstu}}, sprawdzono: {reviewed}",
+  "localization.packs.version":
+    "Wersja {version} · {entries, plural, one {# tekst} few {# teksty} many {# tekstów} other {# tekstu}}, sprawdzono: {reviewed}",
   "localization.packs.none": "Brak",
   "localization.packs.manage": "Zarządzaj",
   "localization.packs.open": "Zarządzaj pakietem „{language}”",
   "localization.packs.needsManaged": "Wymaga zarządzanych pakietów językowych",
-  "localization.packs.languageLead": "Członkowie korzystający z tego języka widzą w pierwszej kolejności opublikowane tu teksty. Każde tłumaczenie zachowuje angielski oryginał. Jeśli zmieni się on w nowym wydaniu, tłumaczenie zniknie do czasu aktualizacji.",
+  "localization.packs.languageLead":
+    "Członkowie korzystający z tego języka widzą w pierwszej kolejności opublikowane tu teksty. Każde tłumaczenie zachowuje angielski oryginał. Jeśli zmieni się on w nowym wydaniu, tłumaczenie zniknie do czasu aktualizacji.",
   "localization.packs.coverage": "Pokrycie",
   "localization.packs.current": "Wersja {version}, opublikowano {when}",
   "localization.packs.notPublished": "Organizacja nie opublikowała pakietu dla tego języka.",
-  "localization.packs.counts": "Przetłumaczono w tym wydaniu: {translated} z {total}, sprawdzono: {reviewed}, nieaktualne: {stale}",
+  "localization.packs.counts":
+    "Przetłumaczono w tym wydaniu: {translated} z {total}, sprawdzono: {reviewed}, nieaktualne: {stale}",
   "localization.packs.texts": "Teksty",
   "localization.packs.messageId": "Identyfikator komunikatu",
   "localization.packs.text": "Tekst",
@@ -99,7 +106,8 @@ export default {
   "localization.packs.restoreVersion": "Opublikuj ponownie wersję {version}",
   "localization.learning.title": "Informacja o danych do uczenia AI",
   "localization.learning.contentOn": "W Twoim dziale włączono zbieranie treści w tych aplikacjach: {apps}.",
-  "localization.learning.contentOff": "W Twoim dziale zbieranie treści jest wyłączone. Jeśli się nie sprzeciwisz, zbierane będą tylko dane o strukturze przepływów pracy.",
+  "localization.learning.contentOff":
+    "W Twoim dziale zbieranie treści jest wyłączone. Jeśli się nie sprzeciwisz, zbierane będą tylko dane o strukturze przepływów pracy.",
   "localization.learning.optOutContent": "Nie zezwalaj na zbieranie treści do trenowania modeli",
   "localization.learning.optOutStructure": "Nie zezwalaj nawet na zbieranie samej struktury przepływów pracy",
   "localization.learning.requestErasure": "Usuń moje dane do uczenia",
@@ -112,5 +120,5 @@ export default {
   "localization.startPage.useOrganization": "Używaj strony startowej mojej organizacji",
   "localization.startPage.saved": "Zapisano ustawienie strony startowej.",
   "localization.app.settings.name": "Ustawienia",
-  "localization.admin.localization.packs.name": "Pakiety językowe"
+  "localization.admin.localization.packs.name": "Pakiety językowe",
 };

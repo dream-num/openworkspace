@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "داده‌های {name}",
   "sites.dashboard.create": "ایجاد و پیوند صفحه‌گسترده نمونه",
   "sites.dashboard.retry": "تلاش دوباره برای پیوند صفحه‌گسترده ایجادشده",
-  "sites.dashboard.growth": "روز (YYYY-MM-DD)، کانال، بازدیدها و فعال‌سازی‌ها را انتخاب کنید. از اعداد نامنفی استفاده کنید. داشبورد ردیف‌ها را به تفکیک روز جمع می‌کند.",
-  "sites.dashboard.revenue": "ماه (YYYY-MM)، کانال، فروش و مبالغ بازپرداخت را انتخاب کنید. مبالغ نامنفی به دلار آمریکا (USD) وارد کنید. درآمد خالص ماهانه برابر فروش منهای مبالغ بازپرداخت است.",
+  "sites.dashboard.growth":
+    "روز (YYYY-MM-DD)، کانال، بازدیدها و فعال‌سازی‌ها را انتخاب کنید. از اعداد نامنفی استفاده کنید. داشبورد ردیف‌ها را به تفکیک روز جمع می‌کند.",
+  "sites.dashboard.revenue":
+    "ماه (YYYY-MM)، کانال، فروش و مبالغ بازپرداخت را انتخاب کنید. مبالغ نامنفی به دلار آمریکا (USD) وارد کنید. درآمد خالص ماهانه برابر فروش منهای مبالغ بازپرداخت است.",
   "sites.dashboard.day": "روز",
   "sites.dashboard.month": "ماه",
   "sites.dashboard.channel": "کانال",
@@ -18,7 +20,8 @@ export default {
   "sites.admin.previousPeople": "اعضای قبلی",
   "sites.admin.nextPeople": "اعضای بعدی",
   "sites.buildWithAi": "ساخت با هوش مصنوعی",
-  "sites.buildPrompt": "برای ساخت یک وب‌سایت کمکم کن. ابتدا درباره مخاطبان، اهداف و صفحات بپرس و سپس پیش‌نویسی بساز تا پیش از انتشار ببینم.",
+  "sites.buildPrompt":
+    "برای ساخت یک وب‌سایت کمکم کن. ابتدا درباره مخاطبان، اهداف و صفحات بپرس و سپس پیش‌نویسی بساز تا پیش از انتشار ببینم.",
   "sites.accept": "پذیرش",
   "sites.addItem": "افزودن مورد",
   "sites.addressStays": "کاربران با این نشانی سایت را باز می‌کنند. نشانی پس از انتشار مجدد حفظ می‌شود.",
@@ -27,18 +30,21 @@ export default {
   "sites.admin.addGroup": "افزودن گروه",
   "sites.admin.addPerson": "افزودن فرد",
   "sites.admin.audience": "مخاطبان",
-  "sites.admin.audienceHint": "صفحه اصلی منتشرشده شرکت را می‌توان برای همه سازمان، گروه‌ها یا افراد مشخص باز کرد. مهمانان تنها در صورت انتخاب با نام می‌توانند آن را ببینند.",
+  "sites.admin.audienceHint":
+    "صفحه اصلی منتشرشده شرکت را می‌توان برای همه سازمان، گروه‌ها یا افراد مشخص باز کرد. مهمانان تنها در صورت انتخاب با نام می‌توانند آن را ببینند.",
   "sites.admin.audienceNone": "هنوز کسی تعیین نشده است. فقط ناشران و اعضای درایو مشترک می‌توانند آن را باز کنند.",
   "sites.admin.change": "تغییر",
   "sites.admin.current": "صفحه اصلی کنونی شرکت",
   "sites.admin.designate": "تعیین",
   "sites.admin.designateAnother": "تعیین سایت دیگر",
-  "sites.admin.designateHint": "سایت تعیین‌شده به درایو مشترک منتقل می‌شود و به مالکیت سازمان درمی‌آید. سازنده فقط دسترسی اعطایی شما را حفظ می‌کند. نام، نشان، پیمایش، مخاطبان، ناشران و نشانی تغییر نمی‌کنند.",
+  "sites.admin.designateHint":
+    "سایت تعیین‌شده به درایو مشترک منتقل می‌شود و به مالکیت سازمان درمی‌آید. سازنده فقط دسترسی اعطایی شما را حفظ می‌کند. نام، نشان، پیمایش، مخاطبان، ناشران و نشانی تغییر نمی‌کنند.",
   "sites.admin.designateNamed": "تعیین «{name}»",
   "sites.admin.designatedBy": "تعیین‌شده توسط {name}",
   "sites.admin.everyone": "همهٔ افراد سازمان",
   "sites.admin.everyoneHint": "همه افراد سازمان به‌جز مهمانان",
-  "sites.admin.fileHint": "پیوند یا شناسه فایل درایو را جای‌گذاری کنید. کسانی که نمی‌توانند فایل را باز کنند این مورد را نمی‌بینند.",
+  "sites.admin.fileHint":
+    "پیوند یا شناسه فایل درایو را جای‌گذاری کنید. کسانی که نمی‌توانند فایل را باز کنند این مورد را نمی‌بینند.",
   "sites.admin.findSite": "یافتن سایت با نام",
   "sites.admin.inDrive": "در درایو مشترک «{drive}»",
   "sites.admin.itemKind": "نوع مقصد مورد {number}",
@@ -48,7 +54,8 @@ export default {
   "sites.admin.kind.page": "صفحه‌ای از سایت",
   "sites.admin.kind.url": "نشانی وب",
   "sites.admin.label": "برچسب",
-  "sites.admin.lead": "صفحه اصلی شرکت سایتی متعلق به سازمان است. فضای کاری نسخه منتشرشده را در نشانی اختصاصی و زیر سربرگی شامل نشان و پیمایش شما نمایش می‌دهد.",
+  "sites.admin.lead":
+    "صفحه اصلی شرکت سایتی متعلق به سازمان است. فضای کاری نسخه منتشرشده را در نشانی اختصاصی و زیر سربرگی شامل نشان و پیمایش شما نمایش می‌دهد.",
   "sites.admin.leadsTo.file": "فایل درایو: {value}",
   "sites.admin.leadsTo.page": "صفحه: {value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -61,7 +68,8 @@ export default {
   "sites.admin.moveUp": "انتقال مورد {number} به بالا",
   "sites.admin.name": "نام",
   "sites.admin.navigation": "پیمایش",
-  "sites.admin.navigationHint": "پیوندهای سربرگ به ترتیب نمایش. تغییرها بلافاصله و بدون انتشار دوباره سایت نمایش داده می‌شوند.",
+  "sites.admin.navigationHint":
+    "پیوندهای سربرگ به ترتیب نمایش. تغییرها بلافاصله و بدون انتشار دوباره سایت نمایش داده می‌شوند.",
   "sites.admin.noNavigation": "هنوز پیوندی نیست",
   "sites.admin.noSites": "سایتی با این نام وجود ندارد. آن را در «سایت‌ها» بسازید و اینجا تعیین کنید.",
   "sites.admin.notDesignated": "هنوز صفحه اصلی شرکت تعیین نشده است",
@@ -73,7 +81,8 @@ export default {
   "sites.admin.placeholder.url": "https://",
   "sites.admin.primary": "رنگ اصلی",
   "sites.admin.publishers": "ناشران",
-  "sites.admin.publishersHint": "افراد و گروه‌هایی که می‌توانند پیش‌نویس را ببینند، نسخه‌ای منتشر کنند و نسخه قبلی را بازیابی کنند.",
+  "sites.admin.publishersHint":
+    "افراد و گروه‌هایی که می‌توانند پیش‌نویس را ببینند، نسخه‌ای منتشر کنند و نسخه قبلی را بازیابی کنند.",
   "sites.admin.publishersNone": "هنوز کسی تعیین نشده است. فقط مدیران درایو مشترک می‌توانند منتشر کنند.",
   "sites.admin.release": "نسخه {number}، منتشرشده در {when}",
   "sites.admin.remove": "حذف",
@@ -84,8 +93,10 @@ export default {
   "sites.admin.save": "ذخیره",
   "sites.admin.site": "صفحهٔ اصلی شرکت",
   "sites.admin.siteGone": "سایتی که دیگر وجود ندارد",
-  "sites.admin.siteHint": "سایتی را انتخاب کنید که در «سایت‌ها» ساخته و در درایو سازمان ذخیره شده باشد. نسخه منتشرشده صفحه اصلی شرکت می‌شود. می‌توانید با نام جستجو کنید.",
-  "sites.admin.siteUnavailable": "سایت در سطل زباله است یا حذف شده است. در درایو بازیابی‌اش کنید یا سایت دیگری تعیین کنید.",
+  "sites.admin.siteHint":
+    "سایتی را انتخاب کنید که در «سایت‌ها» ساخته و در درایو سازمان ذخیره شده باشد. نسخه منتشرشده صفحه اصلی شرکت می‌شود. می‌توانید با نام جستجو کنید.",
+  "sites.admin.siteUnavailable":
+    "سایت در سطل زباله است یا حذف شده است. در درایو بازیابی‌اش کنید یا سایت دیگری تعیین کنید.",
   "sites.admin.sitesFound": "سایت‌های یافت‌شده",
   "sites.admin.surface": "پس‌زمینه سربرگ",
   "sites.admin.title": "سایت‌ها",
@@ -109,7 +120,8 @@ export default {
   "sites.bound.inForm": "در فرم",
   "sites.bound.manage": "داده‌های صفحه‌گسترده‌ها",
   "sites.bound.name": "نام در صفحه",
-  "sites.bound.nameHint": "با حرف شروع کنید و از حروف کوچک لاتین، رقم و خط تیره استفاده کنید. صفحه فهرست و فرم خود را با این نام تعریف می‌کند.",
+  "sites.bound.nameHint":
+    "با حرف شروع کنید و از حروف کوچک لاتین، رقم و خط تیره استفاده کنید. صفحه فهرست و فرم خود را با این نام تعریف می‌کند.",
   "sites.bound.namedRange": "{name} ({range})، محدوده نام‌گذاری‌شده",
   "sites.bound.noHeaders": "ردیف اول خالی است. باید سرستون‌ها را در ردیف اول وارد کنید.",
   "sites.bound.none": "این سایت داده‌ای از صفحه‌گسترده‌ها نشان نمی‌دهد.",
@@ -123,9 +135,11 @@ export default {
   "sites.bound.problem.table": "جدول پیوندی حذف شده است. دوباره پیوند دهید.",
   "sites.bound.publishAnyway": "انتشار در هر صورت",
   "sites.bound.range": "محدوده",
-  "sites.bound.rangeHint": "ردیف اول شامل سرستون‌هاست. محدوده با نام ذخیره می‌شود تا با افزودن ردیف در بالا، داده‌ها از آن خارج نشوند.",
+  "sites.bound.rangeHint":
+    "ردیف اول شامل سرستون‌هاست. محدوده با نام ذخیره می‌شود تا با افزودن ردیف در بالا، داده‌ها از آن خارج نشوند.",
   "sites.bound.readColumns": "خواندن ستون‌ها",
-  "sites.bound.readersNote": "بازدیدکنندگان با مجوزهای خود در صفحه‌گسترده داده‌ها را می‌بینند و اضافه می‌کنند. اشتراک سایت دسترسی به صفحه‌گسترده نمی‌دهد.",
+  "sites.bound.readersNote":
+    "بازدیدکنندگان با مجوزهای خود در صفحه‌گسترده داده‌ها را می‌بینند و اضافه می‌کنند. اشتراک سایت دسترسی به صفحه‌گسترده نمی‌دهد.",
   "sites.bound.removeName": "حذف {name}",
   "sites.bound.role.none": "خارج از فرم",
   "sites.bound.role.required": "الزامی",
@@ -145,20 +159,23 @@ export default {
   "sites.bound.table": "{name} ({range})، جدول",
   "sites.bound.target": "داده‌ها",
   "sites.bound.text.cannotDownload": "اجازه دانلود این داده‌ها را ندارید.",
-  "sites.bound.text.cannotSubmit": "می‌توانید داده‌ها را ببینید. برای افزودن رکورد، از مالک صفحه‌گسترده مجوز ویرایش بخواهید.",
+  "sites.bound.text.cannotSubmit":
+    "می‌توانید داده‌ها را ببینید. برای افزودن رکورد، از مالک صفحه‌گسترده مجوز ویرایش بخواهید.",
   "sites.bound.text.download": "بارگیری",
   "sites.bound.text.downloadAll": "دانلود همه رکوردهای فهرست به‌صورت فایل CSV",
   "sites.bound.text.downloaded": "{records} رکورد دانلود شد",
   "sites.bound.text.empty": "هنوز چیزی اینجا نیست.",
   "sites.bound.text.next": "بعدی",
-  "sites.bound.text.noAccess": "می‌توانید صفحه را باز کنید، اما صفحه‌گسترده حاوی داده‌ها با شما به اشتراک گذاشته نشده است. از مالک آن دسترسی بخواهید.",
+  "sites.bound.text.noAccess":
+    "می‌توانید صفحه را باز کنید، اما صفحه‌گسترده حاوی داده‌ها با شما به اشتراک گذاشته نشده است. از مالک آن دسترسی بخواهید.",
   "sites.bound.text.previous": "قبلی",
   "sites.bound.text.range": "{from} تا {to} از {total}",
   "sites.bound.text.sending": "در حال ارسال…",
   "sites.bound.text.submit": "ارسال",
   "sites.bound.text.submitted": "ذخیره شد. رکورد شما اضافه شد.",
   "sites.bound.text.trying": "در حال محاسبه…",
-  "sites.bound.text.unavailable": "این بخش صفحه در دسترس نیست. ویرایشگران سایت باید آن را دوباره به صفحه‌گسترده پیوند دهند.",
+  "sites.bound.text.unavailable":
+    "این بخش صفحه در دسترس نیست. ویرایشگران سایت باید آن را دوباره به صفحه‌گسترده پیوند دهند.",
   "sites.bound.text.unsaved": "ذخیره نشده است. رکورد با این مقادیر چنین خواهد بود:",
   "sites.bound.title": "نمایش داده‌های صفحه‌گسترده",
   "sites.bound.type": "نوع",
@@ -173,12 +190,14 @@ export default {
   "sites.byVia": "{name} از طریق {via}",
   "sites.cancel": "لغو",
   "sites.cannotOpen": "این سایت باز نمی‌شود",
-  "sites.cannotPublish": "می‌توانید این سایت را ویرایش کنید اما مجوز انتشار ندارید. مالک می‌تواند در «اشتراک‌گذاری › تنظیمات» به ویرایشگران مجوز انتشار بدهد.",
+  "sites.cannotPublish":
+    "می‌توانید این سایت را ویرایش کنید اما مجوز انتشار ندارید. مالک می‌تواند در «اشتراک‌گذاری › تنظیمات» به ویرایشگران مجوز انتشار بدهد.",
   "sites.changedElsewhere": "پیش‌نویس در جای دیگری تغییر کرد. آخرین تغییر شما ذخیره نشد.",
   "sites.company.backToFiles": "رفتن به درایو",
   "sites.company.navigation": "صفحهٔ اصلی شرکت",
   "sites.company.needAccess": "به دسترسی نیاز دارید",
-  "sites.company.needAccessHint": "صفحه اصلی شرکت برای کسانی است که مدیران سازمان برگزیده‌اند. از یکی از آن‌ها بخواهید شما را اضافه کند.",
+  "sites.company.needAccessHint":
+    "صفحه اصلی شرکت برای کسانی است که مدیران سازمان برگزیده‌اند. از یکی از آن‌ها بخواهید شما را اضافه کند.",
   "sites.company.none": "هنوز صفحه اصلی شرکت تعیین نشده است",
   "sites.company.noneHint": "مدیران سازمان هنوز صفحه اصلی شرکت را تعیین نکرده‌اند.",
   "sites.company.notPublished": "هنوز چیزی منتشر نشده است",
@@ -244,8 +263,10 @@ export default {
   "sites.notPublishedYet": "هنوز منتشر نشده است",
   "sites.notSaved": "ذخیره نشده",
   "sites.opening": "در حال باز کردن…",
-  "sites.starterPreview": "پیش‌نمایش الگو. برای پیش‌نمایش ویرایش‌ها، اتصال داده‌های زنده یا انتشار، از مدیر بخواهید WORKSPACE_SITES_ORIGIN را تنظیم کند.",
-  "sites.originRequired": "برای پیش‌نمایش یا انتشار این سایت، از مدیر بخواهید نام میزبان جداگانه‌ای برای سایت‌ها تنظیم کند (WORKSPACE_SITES_ORIGIN).",
+  "sites.starterPreview":
+    "پیش‌نمایش الگو. برای پیش‌نمایش ویرایش‌ها، اتصال داده‌های زنده یا انتشار، از مدیر بخواهید WORKSPACE_SITES_ORIGIN را تنظیم کند.",
+  "sites.originRequired":
+    "برای پیش‌نمایش یا انتشار این سایت، از مدیر بخواهید نام میزبان جداگانه‌ای برای سایت‌ها تنظیم کند (WORKSPACE_SITES_ORIGIN).",
   "sites.page": "صفحه",
   "sites.pageActions": "اقدام‌ها برای «{page}»",
   "sites.pageLabel": "صفحه",
@@ -287,7 +308,8 @@ export default {
   "sites.settingsBanner": "بنر اطلاع‌رسانی",
   "sites.settingsBrand": "ظاهر",
   "sites.settingsLanguages": "زبان‌ها",
-  "sites.languagesHint": "بازدیدکنندگان سایت را به زبان انتخابی خود در اینجا می‌بینند. در غیر این صورت، زبان خودشان در صورت پشتیبانی یا زبان پیش‌فرض نمایش داده می‌شود. زبان شما تأثیری ندارد.",
+  "sites.languagesHint":
+    "بازدیدکنندگان سایت را به زبان انتخابی خود در اینجا می‌بینند. در غیر این صورت، زبان خودشان در صورت پشتیبانی یا زبان پیش‌فرض نمایش داده می‌شود. زبان شما تأثیری ندارد.",
   "sites.languagesSupported": "زبان‌های نگارش صفحه‌ها",
   "sites.languagesDefault": "زبان پیش‌فرض",
   "sites.languagesRouting": "صفحه‌ها به زبان‌های دیگر",
@@ -309,7 +331,8 @@ export default {
   "sites.share.manage": "مدیریت",
   "sites.share.noPublishedPeople": "کسی با نام اضافه نشده است.",
   "sites.share.onlyAdded": "فقط افراد اضافه‌شده می‌توانند پیش‌نویس را باز کنند",
-  "sites.share.onlyNamed": "{count, plural, =0 {فقط ویرایشگران سایت می‌توانند آن را ببینند} other {# فرد یا گروه افزوده‌شده امکان مشاهده دارند}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {فقط ویرایشگران سایت می‌توانند آن را ببینند} other {# فرد یا گروه افزوده‌شده امکان مشاهده دارند}}",
   "sites.share.onlyOwners": "فقط مالکان سایت می‌توانند این مورد را تغییر دهند.",
   "sites.share.organizationEdits": "همه افراد این سازمان می‌توانند پیش‌نویس را ویرایش کنند",
   "sites.share.organizationViews": "همه افراد این سازمان می‌توانند سایت منتشرشده را ببینند",
@@ -415,9 +438,10 @@ export default {
   "sites.template.site.launch.subtitle": "محصول",
   "sites.admin.sites.settings.name": "سایت‌ها",
   "sites.app.company.name": "صفحهٔ اصلی شرکت",
-  "sites.app.sites.description": "با الگو یا هوش مصنوعی سایت بسازید، با هم ویرایش کنید و پیش از انتشار پیش‌نمایش آن را ببینید.",
+  "sites.app.sites.description":
+    "با الگو یا هوش مصنوعی سایت بسازید، با هم ویرایش کنید و پیش از انتشار پیش‌نمایش آن را ببینید.",
   "sites.app.sites.name": "سایت‌ها",
   "sites.kind.site.label": "سایت",
   "sites.kind.site.plural": "سایت‌ها",
-  "sites.kind.site.title": "سایت بدون عنوان"
+  "sites.kind.site.title": "سایت بدون عنوان",
 };

@@ -1,4 +1,5 @@
-import { parseRecurrence, type EventSeries } from "@open-workspace/intl/recurrence";
+import { parseRecurrence } from "@open-workspace/intl/recurrence";
+import type { EventSeries } from "@open-workspace/intl/recurrence";
 import { epochMilliseconds, isInstant, isPlainDate, localMilliseconds } from "@open-workspace/intl/time";
 
 const DAY = 86_400_000;
@@ -13,7 +14,10 @@ export function roughly(value: string): number {
 
 /** Where a series' occurrences can fall: from a day or two before its first, until a day or two after its last, or without end. */
 export function seriesBounds(series: EventSeries): { firstAt: number; lastAt: number | null } {
-  const times = [series.time, ...(series.overrides ?? []).flatMap((override) => override.time ? [override.time] : [])];
+  const times = [
+    series.time,
+    ...(series.overrides ?? []).flatMap((override) => (override.time ? [override.time] : [])),
+  ];
   const length = Math.max(0, roughly(series.time.end) - roughly(series.time.start));
   const starts = [...times.map((time) => roughly(time.start)), ...(series.rdates ?? []).map(roughly)];
   const ends = [...times.map((time) => roughly(time.end)), ...(series.rdates ?? []).map((id) => roughly(id) + length)];
@@ -21,10 +25,21 @@ export function seriesBounds(series: EventSeries): { firstAt: number; lastAt: nu
   let last = Math.max(...ends);
   if (series.recurrence) {
     let rule;
-    try { rule = parseRecurrence(series.recurrence); } catch { return { firstAt, lastAt: null }; }
+    try {
+      rule = parseRecurrence(series.recurrence);
+    } catch {
+      return { firstAt, lastAt: null };
+    }
     if (!rule.until) return { firstAt, lastAt: null };
     const until = rule.until;
-    last = Math.max(last, ("date" in until ? roughly(until.date) + DAY : "local" in until ? roughly(until.local) : epochMilliseconds(until.instant)) + length);
+    last = Math.max(
+      last,
+      ("date" in until
+        ? roughly(until.date) + DAY
+        : "local" in until
+          ? roughly(until.local)
+          : epochMilliseconds(until.instant)) + length,
+    );
   }
   return { firstAt, lastAt: last + SLACK };
 }

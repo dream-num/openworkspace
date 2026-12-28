@@ -21,5 +21,6 @@ export default {
   "todos.notify.reopened": "{actor} ha vuelto a abrir «{title}»",
   "todos.notify.spaceProposed": "Confirma la tarea: {title}",
   "todos.error.members": "Solo se pueden añadir miembros de esta organización a una tarea.",
-  "todos.error.move": "Una tarea solo se puede mover entre las listas de su propietario. Asígnala a alguien para pasársela.",
+  "todos.error.move":
+    "Una tarea solo se puede mover entre las listas de su propietario. Asígnala a alguien para pasársela.",
 };

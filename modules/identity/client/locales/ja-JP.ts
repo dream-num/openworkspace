@@ -4,13 +4,16 @@ export default {
   "identity.request.admin.verified": "結果を確認済み",
   "identity.request.admin.effect": "変更は管理画面で行います。完了時は結果のみを確認し、権限は付与しません。",
   "identity.request.admin.notice": "配信済みのお知らせを選択",
-  "identity.transport.solo": "組織のログインにはワークスペースのアカウントが必要です。サーバー側で HTTPS と端末の信頼を設定してください。",
+  "identity.transport.solo":
+    "組織のログインにはワークスペースのアカウントが必要です。サーバー側で HTTPS と端末の信頼を設定してください。",
   "identity.transport.browser": "ブラウザー · {protocol}",
-  "identity.transport.recheck": "現在のポリシーを確認できませんでした。再試行する前に管理者の接続を再度確認してください。",
+  "identity.transport.recheck":
+    "現在のポリシーを確認できませんでした。再試行する前に管理者の接続を再度確認してください。",
   "identity.transport.verify": "管理者接続を確認",
   "identity.transport.verified": "HTTPS を確認済み",
   "identity.transport.blocked": "HTTPS 接続未確認",
-  "identity.transport.reconnect": "このページは閉じずに、管理者指定の HTTPS アドレスで再ログインし、このページを確認してから必須にしてください。",
+  "identity.transport.reconnect":
+    "このページは閉じずに、管理者指定の HTTPS アドレスで再ログインし、このページを確認してから必須にしてください。",
   "identity.transport.certificates": "HTTPS と端末の信頼",
   "identity.transport.enable": "組織で HTTPS を必須にする",
   "identity.transport.disable": "暗号化なしの接続を許可",
@@ -20,7 +23,8 @@ export default {
   "identity.request.definition.approve": "承認して公開",
   "identity.request.definition.approved": "公開済み",
   "identity.request.definition.back": "承認センター",
-  "identity.request.definition.effect": "承認すると変更が組織全体に公開されます。元のレコードへのアクセス権は変わりません。",
+  "identity.request.definition.effect":
+    "承認すると変更が組織全体に公開されます。元のレコードへのアクセス権は変わりません。",
   "identity.request.definition.pending": "組織管理者の審査待ちです。現在の定義は引き続き有効です。",
   "identity.request.definition.done": "組織全体に公開しました。アクセス権に変更はありません。",
   "identity.request.definition.ended": "この申請による組織の業務定義の変更はありませんでした。",
@@ -47,12 +51,14 @@ export default {
   "identity.shared.needsOwner": "引き継ぎが必要",
   "identity.shared.maintainer": "メンテナンス担当者",
   "identity.shared.removeAction": "削除",
-  "identity.shared.removeHint": "{name} に対する直接のメンテナンス権限を削除します。部門と組織の権限は引き続き適用されます。",
+  "identity.shared.removeHint":
+    "{name} に対する直接のメンテナンス権限を削除します。部門と組織の権限は引き続き適用されます。",
   "identity.shared.discard": "変更を破棄しますか？",
   "identity.shared.discardAction": "破棄",
   "identity.shared.unsaved": "このプロフィールの変更は保存されていません。",
   "identity.shared.saveFirst": "アクセス権を変更する前に、プロフィールの変更を保存するか取り消してください。",
-  "identity.shared.lead": "担当するサービス アカウントを管理します。個人のエージェントとその会話や権限は別に管理されます。",
+  "identity.shared.lead":
+    "担当するサービス アカウントを管理します。個人のエージェントとその会話や権限は別に管理されます。",
   "identity.shared.root": "組織",
   "identity.shared.unit": "所属先",
   "identity.shared.create": "共有エージェントを作成",
@@ -63,8 +69,10 @@ export default {
   "identity.shared.transfer": "責任者を変更",
   "identity.shared.remove": "{name} を削除",
   "identity.shared.pick": "組織のメンバーを検索",
-  "identity.shared.application": "ログインキーのないサービス アカウントを作成します。ファイルやスペースへのアクセス権は別途付与してください。",
-  "identity.shared.access": "メンテナンス権限では認証情報、ファイル、ワークフローにはアクセスできません。各リソースの共有先で管理してください。",
+  "identity.shared.application":
+    "ログインキーのないサービス アカウントを作成します。ファイルやスペースへのアクセス権は別途付与してください。",
+  "identity.shared.access":
+    "メンテナンス権限では認証情報、ファイル、ワークフローにはアクセスできません。各リソースの共有先で管理してください。",
   "identity.shared.unavailable": "部門を利用できません",
   "identity.shared.spaceUnavailable": "現在のスペースは利用できません",
   "identity.shared.inactive": "責任者が無効になっています。有効なメンバーに責任を引き継いでください。",
@@ -87,13 +95,16 @@ export default {
   "identity.shared.noSpace": "ホームスペースなし",
   "identity.shared.missing": "このエージェントは利用できなくなりました。",
   "identity.apps.off": "アプリのアクセス管理は利用できません",
-  "identity.apps.offHint": "このワークスペースはアプリの承認に対応していません。デプロイ設定については管理者にお問い合わせください。",
-  "identity.sa.unavailable": "サービス アカウントを使用すると、プログラムが組織に代わって作業できます。デプロイ管理者に、組織アカウントとサービス アカウントの管理が有効か確認してもらってください。有効になると管理者はここでサービス アカウントを作成できます。",
+  "identity.apps.offHint":
+    "このワークスペースはアプリの承認に対応していません。デプロイ設定については管理者にお問い合わせください。",
+  "identity.sa.unavailable":
+    "サービス アカウントを使用すると、プログラムが組織に代わって作業できます。デプロイ管理者に、組織アカウントとサービス アカウントの管理が有効か確認してもらってください。有効になると管理者はここでサービス アカウントを作成できます。",
   "identity.apps.checkFailed": "利用可能なアクセス制御を確認できませんでした。",
   "identity.apps.retry": "もう一度試す",
   "identity.apps.access": "アクセス権",
   "identity.apps.accessOf": "{app} のアクセス権",
-  "identity.apps.allowedToolsetsHint": "モジュール名またはツールセット名をカンマ区切りで入力します（例：drive, office）。空欄にするとすべて許可します。",
+  "identity.apps.allowedToolsetsHint":
+    "モジュール名またはツールセット名をカンマ区切りで入力します（例：drive, office）。空欄にするとすべて許可します。",
   "identity.apps.allowedToolsetsLabel": "許可するツールセット",
   "identity.apps.allowedToolsetsPlaceholder": "drive, office",
   "identity.apps.app": "アプリ",
@@ -104,12 +115,14 @@ export default {
   "identity.apps.audienceRestricted": "選択したユーザー、グループ、部門のみ",
   "identity.apps.audienceUsers": "許可するユーザー ID（カンマ区切り）",
   "identity.apps.blocked": "ブロック中",
-  "identity.apps.blockedLabelsHint": "この外部アプリやエージェントが読み取りや一覧表示を行えない秘密度ラベルの名前または ID をカンマ区切りで入力します。",
+  "identity.apps.blockedLabelsHint":
+    "この外部アプリやエージェントが読み取りや一覧表示を行えない秘密度ラベルの名前または ID をカンマ区切りで入力します。",
   "identity.apps.blockedLabelsLabel": "ブロックする秘密度ラベル",
   "identity.apps.blockedLabelsPlaceholder": "機密, 制限付き",
   "identity.apps.editRules": "ルールを編集",
   "identity.apps.editRulesOf": "{app} のルールを編集",
-  "identity.apps.lead": "組織のメンバーが自分のアカウントへのアクセスを許可したアプリです。組織が信頼できるアプリのみに制限していても、信頼済みのアプリは利用できます。ブロックしたアプリは全員が直ちに使えなくなります。",
+  "identity.apps.lead":
+    "組織のメンバーが自分のアカウントへのアクセスを許可したアプリです。組織が信頼できるアプリのみに制限していても、信頼済みのアプリは利用できます。ブロックしたアプリは全員が直ちに使えなくなります。",
   "identity.apps.none": "組織内でアプリにアクセス権を付与した人はまだいません。",
   "identity.apps.people": "ユーザー数",
   "identity.apps.readOnlyHint": "書き込みと管理の権限を取り除き、読み取り以外の操作をすべて拒否します。",
@@ -152,13 +165,16 @@ export default {
   "identity.sa.editTitle": "「{name}」を編集",
   "identity.sa.enable": "有効にする",
   "identity.sa.enableOf": "{name} を有効にする",
-  "identity.sa.howToSignIn": "プログラムは grant_type=client_credentials を指定してトークン エンドポイントにトークンを要求し、それを使って API、MCP、コマンドラインを呼び出します。トークンの有効期間は 1 時間です。",
+  "identity.sa.howToSignIn":
+    "プログラムは grant_type=client_credentials を指定してトークン エンドポイントにトークンを要求し、それを使って API、MCP、コマンドラインを呼び出します。トークンの有効期間は 1 時間です。",
   "identity.sa.issuedTitle": "{name} の認証情報",
   "identity.sa.key": "鍵ペア",
-  "identity.sa.keyNote": "プログラムは秘密鍵を保管し、署名付きアサーションでログインします。ここで登録するのは公開鍵のみです。",
+  "identity.sa.keyNote":
+    "プログラムは秘密鍵を保管し、署名付きアサーションでログインします。ここで登録するのは公開鍵のみです。",
   "identity.sa.keyRegistered": "公開鍵を登録しました。プログラムは秘密鍵で署名したアサーションを使ってログインします。",
   "identity.sa.lastCalled": "前回の呼び出し",
-  "identity.sa.lead": "サービス アカウントは、個人ではなく組織のために動作するプログラムが呼び出しに使う組織専用のアカウントです。メンバー枠を消費せず、ウェブページにはログインできません。明示的に許可されたリソースだけにアクセスできます。",
+  "identity.sa.lead":
+    "サービス アカウントは、個人ではなく組織のために動作するプログラムが呼び出しに使う組織専用のアカウントです。メンバー枠を消費せず、ウェブページにはログインできません。明示的に許可されたリソースだけにアクセスできます。",
   "identity.sa.loading": "読み込み中…",
   "identity.sa.may": "権限",
   "identity.sa.name": "名前",
@@ -174,15 +190,18 @@ export default {
   "identity.sa.publicKey": "公開鍵（JSON Web Key）",
   "identity.sa.publicKeyInvalid": "JSON 形式ではありません。公開鍵を JSON Web Key 形式で貼り付けてください。",
   "identity.sa.purpose": "用途",
-  "identity.sa.reachLead": "このサービス アカウントに直接ロールが付与されたリソースです。ロールの付与や削除はファイルやフォルダの共有設定で行います。",
+  "identity.sa.reachLead":
+    "このサービス アカウントに直接ロールが付与されたリソースです。ロールの付与や削除はファイルやフォルダの共有設定で行います。",
   "identity.sa.reachNone": "まだ権限がないため、どのリソースにもアクセスできません。",
-  "identity.sa.reachNote": "サービス アカウントはファイル、フォルダなどのリソースに対して直接ロールを付与されるまで何にもアクセスできません。",
+  "identity.sa.reachNote":
+    "サービス アカウントはファイル、フォルダなどのリソースに対して直接ロールを付与されるまで何にもアクセスできません。",
   "identity.sa.reachOf": "{name} がアクセスできるリソース",
   "identity.sa.reachTitle": "{name} がアクセスできるリソース",
   "identity.sa.resource": "リソース",
   "identity.sa.responsible": "責任者",
   "identity.sa.revoke": "認証情報を取り消す",
-  "identity.sa.revokeNotice": "{name} のすべての認証情報と、それらで発行したすべてのトークンが直ちに無効になります。権限は保持されます。新しい認証情報はローテーションで発行します。",
+  "identity.sa.revokeNotice":
+    "{name} のすべての認証情報と、それらで発行したすべてのトークンが直ちに無効になります。権限は保持されます。新しい認証情報はローテーションで発行します。",
   "identity.sa.revokeOf": "{name} の認証情報を取り消す",
   "identity.sa.revokeTitle": "{name} の認証情報を取り消しますか？",
   "identity.sa.role.commenter": "閲覧者（コメント可）",
@@ -191,8 +210,10 @@ export default {
   "identity.sa.role.viewer": "閲覧者",
   "identity.sa.roleGiven": "ロール",
   "identity.sa.rotate": "認証情報をローテーション",
-  "identity.sa.rotateAlready": "以前に置き換えた認証情報は {date} まで有効ですが、以下で選択した期間を超えることはありません。",
-  "identity.sa.rotateLead": "サービス アカウントに新しい認証情報を発行します。既存の認証情報は選択した期間のみ有効で、その後無効になります。",
+  "identity.sa.rotateAlready":
+    "以前に置き換えた認証情報は {date} まで有効ですが、以下で選択した期間を超えることはありません。",
+  "identity.sa.rotateLead":
+    "サービス アカウントに新しい認証情報を発行します。既存の認証情報は選択した期間のみ有効で、その後無効になります。",
   "identity.sa.rotateOf": "{name} の認証情報をローテーション",
   "identity.sa.rotateTitle": "{name} の認証情報をローテーション",
   "identity.sa.save": "保存",
@@ -201,7 +222,8 @@ export default {
   "identity.sa.scopeWrite": "書き込み",
   "identity.sa.secret": "シークレット",
   "identity.sa.secretNote": "ワークスペースがシークレットを生成し、一度だけ表示します。",
-  "identity.sa.secretOnce": "今すぐシークレットをコピーしてください。表示は今回限りです。ワークスペースはハッシュ値だけを保存するため、再表示できません。",
+  "identity.sa.secretOnce":
+    "今すぐシークレットをコピーしてください。表示は今回限りです。ワークスペースはハッシュ値だけを保存するため、再表示できません。",
   "identity.sa.state": "ステータス",
   "identity.sa.title": "サービス アカウント",
   "identity.sa.tokenEndpoint": "トークン エンドポイント",
@@ -232,8 +254,10 @@ export default {
   "identity.platformSetup.addressLater": "下に「{field}」を入力すると、ここにリクエスト先のアドレスが表示されます。",
   "identity.platformSetup.create": "設定を生成",
   "identity.platformSetup.configuration": "アプリの設定",
-  "identity.platformSetup.copyInstructions": "このマニフェストを使ってプラットフォーム上にアプリを作成します。イベント URL を求められたら、リクエスト先のアドレスをコピーしてください。",
-  "identity.platformSetup.privateChannelMessages": "ペア設定した {platform} の非公開チャンネルからメッセージを受信します。チャンネルをペア設定する前に、{platform} で更新したアプリの権限を適用してください。",
+  "identity.platformSetup.copyInstructions":
+    "このマニフェストを使ってプラットフォーム上にアプリを作成します。イベント URL を求められたら、リクエスト先のアドレスをコピーしてください。",
+  "identity.platformSetup.privateChannelMessages":
+    "ペア設定した {platform} の非公開チャンネルからメッセージを受信します。チャンネルをペア設定する前に、{platform} で更新したアプリの権限を適用してください。",
   "identity.platformSetup.manifest": "アプリ マニフェスト",
   "identity.platformSetup.address": "リクエスト先のアドレス",
   "identity.platformSetup.copyOf": "{label} をコピー",
@@ -282,20 +306,25 @@ export default {
   "identity.platformCredential.discord.botToken": "Bot Token",
   "identity.platformCredential.discord.guildIds": "サーバー ID",
   "identity.platformSetup.connectedNow": "接続済み",
-  "identity.platformSetup.note.public_bot": "ボットのアドレスを知っている人は誰でも自分のサーバーに追加できます。プラットフォームの開発者設定で「Public Bot」をオフにしてください。このインストールは指定したサーバーでのみ応答します。",
-  "identity.platformSetup.keptConnection": "{platform} はワークスペースのワーカーが維持する接続を使って配信するため、このインストールにリクエスト先のアドレスはありません。",
+  "identity.platformSetup.note.public_bot":
+    "ボットのアドレスを知っている人は誰でも自分のサーバーに追加できます。プラットフォームの開発者設定で「Public Bot」をオフにしてください。このインストールは指定したサーバーでのみ応答します。",
+  "identity.platformSetup.keptConnection":
+    "{platform} はワークスペースのワーカーが維持する接続を使って配信するため、このインストールにリクエスト先のアドレスはありません。",
   "identity.platformSetup.connection": "接続",
   "identity.platformSetup.connected": "{time} から接続中",
   "identity.platformSetup.reconnecting": "再接続中：{reason}",
   "identity.platformSetup.connectionOff": "インストールが受信を停止している間は接続を閉じます",
   "identity.platformSetup.reason.starting": "ワーカーが接続を開いています。",
-  "identity.platformSetup.reason.unheld": "接続を維持しているワーカーがいません。ワーカーが新しく接続するか、前のワーカーの停止後まもなく引き継ぎます。",
+  "identity.platformSetup.reason.unheld":
+    "接続を維持しているワーカーがいません。ワーカーが新しく接続するか、前のワーカーの停止後まもなく引き継ぎます。",
   "identity.platformSetup.reason.dropped": "接続が閉じたため、再度開いています。",
   "identity.platformSetup.reason.unreachable": "プラットフォームに接続できませんでした。",
-  "identity.platformSetup.reason.intents": "この接続が受信を要求した内容がプラットフォームに拒否されました。プラットフォームでボットの設定を確認してください。",
+  "identity.platformSetup.reason.intents":
+    "この接続が受信を要求した内容がプラットフォームに拒否されました。プラットフォームでボットの設定を確認してください。",
   "identity.platformSetup.reason.rate_limited": "プラットフォームから待機を求められました。",
   "identity.platformSetup.reason.session_limit": "プラットフォームの 1 日あたりの新規接続数の上限に達しました。",
-  "identity.platformSetup.reason.another_application": "ボットトークンはこのインストールのアプリとは別のアプリに属しています。",
+  "identity.platformSetup.reason.another_application":
+    "ボットトークンはこのインストールのアプリとは別のアプリに属しています。",
   "identity.platformSetup.reason.rejected": "プラットフォームが接続を拒否しました。",
   "identity.platformSetup.identifyOnSave": "認証情報を保存すると、{platform} からボットのユーザー ID が提供されます。",
   "identity.platformSetup.setTo": "設定済み：{value}",
@@ -315,53 +344,71 @@ export default {
   "identity.platformSetup.turnOff": "オフにする",
   "identity.platformSetup.remove": "削除",
   "identity.platformSetup.removeNamed": "「{name}」を削除しますか？",
-  "identity.platformSetup.removeNote": "このインストールを削除すると、認証情報と保存済みの配信記録も削除されます。リクエスト先のアドレスではイベントを受信しなくなります。",
+  "identity.platformSetup.removeNote":
+    "このインストールを削除すると、認証情報と保存済みの配信記録も削除されます。リクエスト先のアドレスではイベントを受信しなくなります。",
   "identity.platformSetup.cancel": "キャンセル",
   "identity.platformSetup.loading": "チャット プラットフォームを読み込み中…",
   "identity.platformSetup.missing": "このインストールまたはプラットフォームは利用できません。",
-  "identity.platformSetup.loadError": "チャット プラットフォームを読み込めませんでした。管理者権限があることを確認し、もう一度お試しください。",
-  "identity.platformSetup.publicUrl": "インストールを作成する前に、ワークスペースの公開 HTTPS アドレスを設定してください。",
+  "identity.platformSetup.loadError":
+    "チャット プラットフォームを読み込めませんでした。管理者権限があることを確認し、もう一度お試しください。",
+  "identity.platformSetup.publicUrl":
+    "インストールを作成する前に、ワークスペースの公開 HTTPS アドレスを設定してください。",
   "identity.platformSetup.conflict": "このプラットフォームのインストール ID は登録済みです。",
-  "identity.platformSetup.createError": "インストールを作成できませんでした。アプリ名とインストール ID を確認してもう一度お試しください。",
-  "identity.platformSetup.updateError": "インストールを更新できませんでした。ステータスを更新してもう一度お試しください。",
+  "identity.platformSetup.createError":
+    "インストールを作成できませんでした。アプリ名とインストール ID を確認してもう一度お試しください。",
+  "identity.platformSetup.updateError":
+    "インストールを更新できませんでした。ステータスを更新してもう一度お試しください。",
   "identity.platformSetup.removeError": "インストールを削除できませんでした。もう一度お試しください。",
   "identity.platformSetup.enterValue": "保存する前に値を入力してください。",
   "identity.connect.clientExamples": "クライアント設定例",
   "identity.connect.vscode": "VS Code · .vscode/mcp.json",
   "identity.connect.claudeCode": "Claude Code · ターミナル",
   "identity.connect.address": "アドレス",
-  "identity.connect.cliLead": "コマンドを実行するコーディング エージェント、スクリプト、CI 向けです。コマンドラインはエージェントのコンテキストにツール一覧を保持せず、要求されたときだけヘルプを表示します。",
+  "identity.connect.cliLead":
+    "コマンドを実行するコーディング エージェント、スクリプト、CI 向けです。コマンドラインはエージェントのコンテキストにツール一覧を保持せず、要求されたときだけヘルプを表示します。",
   "identity.connect.cliTitle": "コマンドラインを使用",
   "identity.connect.copyFailed": "コピーできませんでした。テキストを選択して手動でコピーしてください。",
   "identity.connect.copied": "コピーしました",
   "identity.connect.copy": "コピー",
   "identity.connect.copyOf": "{what} をコピー",
   "identity.connect.fromCopy": "リポジトリのコピーからログイン",
-  "identity.connect.deviceCode": "ターミナルに表示されたリンクを開き、コードを入力して組織を確認します。このコマンドは読み取り権限を要求します。ファイルを編集するには --scope \"read write\" で再度ログインしてください。",
-  "identity.connect.localCli": "ログインは不要です。他のワークスペースからログアウトしたターミナルで次のコマンドを実行します。PowerShell では、先に $env:WORKSPACE_SERVER にワークスペースのアドレスを設定し、pnpm cli skills get core を実行してください。",
+  "identity.connect.deviceCode":
+    'ターミナルに表示されたリンクを開き、コードを入力して組織を確認します。このコマンドは読み取り権限を要求します。ファイルを編集するには --scope "read write" で再度ログインしてください。',
+  "identity.connect.localCli":
+    "ログインは不要です。他のワークスペースからログアウトしたターミナルで次のコマンドを実行します。PowerShell では、先に $env:WORKSPACE_SERVER にワークスペースのアドレスを設定し、pnpm cli skills get core を実行してください。",
   "identity.connect.install": "インストール",
-  "identity.connect.installLater": "コマンドライン ツールはまだ公開レジストリにありません。dream-num/openworkspace リポジトリで Node.js 24.7.0 以降と pnpm を使用してください。pnpm install --frozen-lockfile を一度実行し、その後は pnpm cli を使用します。",
+  "identity.connect.installLater":
+    "コマンドライン ツールはまだ公開レジストリにありません。dream-num/openworkspace リポジトリで Node.js 24.7.0 以降と pnpm を使用してください。pnpm install --frozen-lockfile を一度実行し、その後は pnpm cli を使用します。",
   "identity.connect.lead": "MCP でアシスタントを接続するか、ターミナルから CLI を実行します。",
-  "identity.connect.mcpLead": "チャットアプリやスマートフォンのアシスタントを含め、どのアシスタントにもこのアドレスを指定できます。インストールは不要です。",
+  "identity.connect.mcpLead":
+    "チャットアプリやスマートフォンのアシスタントを含め、どのアシスタントにもこのアドレスを指定できます。インストールは不要です。",
   "identity.connect.mcpTitle": "MCP を使用",
   "identity.connect.noTokens": "このワークスペースにはアカウントがないため、トークンを保持しているアプリはありません。",
   "identity.connect.scopes": "要求される権限",
   "identity.connect.signIn": "ログイン中",
-  "identity.connect.signInAccounts": "アシスタントがこのワークスペースのページを開きます。一度ログインし、次の権限を許可します。",
-  "identity.connect.signInLocal": "このワークスペースにはアカウントがありません。このパソコンのアシスタントはログインせずに接続でき、このアドレスはこのパソコンでのみ応答します。",
+  "identity.connect.signInAccounts":
+    "アシスタントがこのワークスペースのページを開きます。一度ログインし、次の権限を許可します。",
+  "identity.connect.signInLocal":
+    "このワークスペースにはアカウントがありません。このパソコンのアシスタントはログインせずに接続でき、このアドレスはこのパソコンでのみ応答します。",
   "identity.connect.skills": "スキル",
-  "identity.connect.skillsLead": "ワークスペースではこのサーバーのバージョンに合わせた操作手順を提供します。エージェントは最初の変更を行う前に手順を読みます。",
+  "identity.connect.skillsLead":
+    "ワークスペースではこのサーバーのバージョンに合わせた操作手順を提供します。エージェントは最初の変更を行う前に手順を読みます。",
   "identity.connect.title": "MCP / CLI の設定",
   "identity.connect.tools": "一覧に表示するツール",
-  "identity.connect.toolAccess": "すべてのツールを選択しても、一覧が変わるだけです。アシスタントが使用できるツールは、アカウントの権限、付与したアクセス権、組織の設定で決まります。",
+  "identity.connect.toolAccess":
+    "すべてのツールを選択しても、一覧が変わるだけです。アシスタントが使用できるツールは、アカウントの権限、付与したアクセス権、組織の設定で決まります。",
   "identity.connect.toolsAll": "すべてのツール",
   "identity.connect.toolsCore": "基本ツール：ファイル、ドキュメント、スプレッドシート（推奨）",
   "identity.security.title": "ログインとセキュリティ",
-  "identity.security.lead": "Open Workspace アカウントのログイン方法です。最も安全なのはパスキーです。パスワードには 2 段階認証を追加できます。",
-  "identity.security.notOwn": "このアカウントにはワークスペース独自のパスワードもパスキーもありません。組織のログインサービスなど、別の方法でログインします。",
-  "identity.security.boundTo": "アカウントは {provider} に接続されています。組織からそこでのログインを求められる場合があります。",
+  "identity.security.lead":
+    "Open Workspace アカウントのログイン方法です。最も安全なのはパスキーです。パスワードには 2 段階認証を追加できます。",
+  "identity.security.notOwn":
+    "このアカウントにはワークスペース独自のパスワードもパスキーもありません。組織のログインサービスなど、別の方法でログインします。",
+  "identity.security.boundTo":
+    "アカウントは {provider} に接続されています。組織からそこでのログインを求められる場合があります。",
   "identity.security.passkeys": "パスキー",
-  "identity.security.passkeysLead": "指紋、顔認証、画面ロックでログインできます。パスキーには保存先のデバイス名を付けてください。",
+  "identity.security.passkeysLead":
+    "指紋、顔認証、画面ロックでログインできます。パスキーには保存先のデバイス名を付けてください。",
   "identity.security.passkeyName": "名前",
   "identity.security.save": "保存",
   "identity.security.cancel": "キャンセル",
@@ -395,11 +442,13 @@ export default {
   "identity.security.setupKey": "セットアップキー",
   "identity.security.openInApp": "認証アプリで開く",
   "identity.security.backupCodes": "バックアップコード",
-  "identity.security.backupCodesLead": "安全な場所に保管してください。スマートフォンを紛失したときに、各コードで 1 回ログインできます。再表示はできません。",
+  "identity.security.backupCodesLead":
+    "安全な場所に保管してください。スマートフォンを紛失したときに、各コードで 1 回ログインできます。再表示はできません。",
   "identity.sso.title": "ウェブアプリとモバイルアプリ",
   "identity.sso.heading": "Open Workspace でログインするアプリ",
   "identity.sso.add": "アプリを追加",
-  "identity.sso.lead": "組織のメンバーは OpenID Connect を通じて Open Workspace アカウントで社内の他のツールにログインできます。各ツールをここに追加し、リダイレクト先と受け取れる情報を指定します。ツールが取得できるのは指定した情報だけで、ログインできるのは組織の有効なメンバーのみです。",
+  "identity.sso.lead":
+    "組織のメンバーは OpenID Connect を通じて Open Workspace アカウントで社内の他のツールにログインできます。各ツールをここに追加し、リダイレクト先と受け取れる情報を指定します。ツールが取得できるのは指定した情報だけで、ログインできるのは組織の有効なメンバーのみです。",
   "identity.sso.issuer": "各ツールに設定する発行者：{issuer}",
   "identity.sso.none": "Open Workspace でログインするアプリはまだありません。",
   "identity.sso.name": "名前",
@@ -412,9 +461,11 @@ export default {
   "identity.sso.claimEmail": "メールアドレス",
   "identity.sso.claimGroups": "ユーザーが所属するグループ",
   "identity.sso.public": "パブリック アプリ",
-  "identity.sso.publicNote": "ブラウザやデバイスで動作し、シークレットを安全に保持できないアプリ向けです。PKCE のみで検証します。",
+  "identity.sso.publicNote":
+    "ブラウザやデバイスで動作し、シークレットを安全に保持できないアプリ向けです。PKCE のみで検証します。",
   "identity.sso.confidential": "クライアント シークレットを使用するサーバー",
-  "identity.sso.confidentialNote": "サーバー上で動作し、そこにクライアント シークレットを保存するツール向けです。この方法をおすすめします。",
+  "identity.sso.confidentialNote":
+    "サーバー上で動作し、そこにクライアント シークレットを保存するツール向けです。この方法をおすすめします。",
   "identity.sso.kind": "アプリの種類",
   "identity.sso.on": "対象",
   "identity.sso.off": "オフ",
@@ -425,33 +476,42 @@ export default {
   "identity.sso.rotate": "新しいシークレット",
   "identity.sso.rotateOf": "{name} の新しいシークレット",
   "identity.sso.rotateTitle": "{name} の新しいシークレットを作成しますか？",
-  "identity.sso.rotateNotice": "{name} に新しいクライアント シークレットが発行され、現在のものは直ちに無効になります。すぐにツールに新しいシークレットを設定してください。",
+  "identity.sso.rotateNotice":
+    "{name} に新しいクライアント シークレットが発行され、現在のものは直ちに無効になります。すぐにツールに新しいシークレットを設定してください。",
   "identity.sso.remove": "削除",
   "identity.sso.removeOf": "{name} を削除",
   "identity.sso.removeTitle": "「{name}」を削除しますか？",
-  "identity.sso.removeNotice": "{name} からは誰もログインできなくなり、ユーザーが付与した権限も削除されます。このツールを再度追加すると、新しいクライアント ID が発行されます。",
+  "identity.sso.removeNotice":
+    "{name} からは誰もログインできなくなり、ユーザーが付与した権限も削除されます。このツールを再度追加すると、新しいクライアント ID が発行されます。",
   "identity.sso.homePage": "ホームページ（任意）",
   "identity.sso.redirectUris": "ログイン後のリダイレクト先アドレス（1 行に 1 件）",
   "identity.sso.logoutUris": "ログアウト後のリダイレクト先アドレス（1 行に 1 件、任意）",
-  "identity.sso.addressesNote": "各アドレスは完全一致で照合されます。HTTPS を使用してください。同じマシン上のツールでは 127.0.0.1 または localhost の HTTP も使用できます。",
+  "identity.sso.addressesNote":
+    "各アドレスは完全一致で照合されます。HTTPS を使用してください。同じマシン上のツールでは 127.0.0.1 または localhost の HTTP も使用できます。",
   "identity.sso.issuedTitle": "{name} を設定",
-  "identity.sso.secretOnce": "今すぐクライアント シークレットをコピーしてください。表示は今回限りです。ワークスペースはハッシュ値だけを保存するため、再表示できません。",
+  "identity.sso.secretOnce":
+    "今すぐクライアント シークレットをコピーしてください。表示は今回限りです。ワークスペースはハッシュ値だけを保存するため、再表示できません。",
   "identity.sso.publicIssued": "このアプリはシークレットを保持しません。クライアント ID と発行者を設定してください。",
   "identity.sso.issuerLabel": "発行者",
-  "identity.sso.howToConfigure": "ツールで OpenID Connect を選択し、発行者、クライアント ID、シークレットを入力して、openid、profile、email、groups のいずれかのスコープを要求します。残りの情報は発行者の /.well-known/openid-configuration から取得されます。",
+  "identity.sso.howToConfigure":
+    "ツールで OpenID Connect を選択し、発行者、クライアント ID、シークレットを入力して、openid、profile、email、groups のいずれかのスコープを要求します。残りの情報は発行者の /.well-known/openid-configuration から取得されます。",
   "identity.browsers.title": "保護されたファイル用のブラウザ",
-  "identity.browsers.lead": "保護されたファイルは承認者が許可したブラウザでのみ開けます。ブラウザごとにセキュリティ キーまたはデバイスのロック機能を使って一度申請し、定期的に再確認します。",
+  "identity.browsers.lead":
+    "保護されたファイルは承認者が許可したブラウザでのみ開けます。ブラウザごとにセキュリティ キーまたはデバイスのロック機能を使って一度申請し、定期的に再確認します。",
   "identity.browsers.askTitle": "このブラウザで保護されたファイルを開く許可を申請",
-  "identity.browsers.askLead": "{count, number} か所の保護された場所でこのブラウザの承認が必要です。セキュリティ キーまたはデバイスのロック機能で本人確認を行うと、承認者がブラウザを承認します。",
+  "identity.browsers.askLead":
+    "{count, number} か所の保護された場所でこのブラウザの承認が必要です。セキュリティ キーまたはデバイスのロック機能で本人確認を行うと、承認者がブラウザを承認します。",
   "identity.browsers.ask": "承認を申請",
   "identity.browsers.asked": "申請しました。承認者がこのブラウザを承認します。",
-  "identity.browsers.noAuthenticator": "このブラウザではセキュリティ キーもデバイスのロック機能も使えないため、承認を受けられません。",
+  "identity.browsers.noAuthenticator":
+    "このブラウザではセキュリティ キーもデバイスのロック機能も使えないため、承認を受けられません。",
   "identity.browsers.unavailable": "このワークスペースでは保護されたファイル用のブラウザ機能は利用できません。",
   "identity.browsers.none": "保護されたファイルを開く許可を申請したブラウザはありません。",
   "identity.browsers.generic": "ブラウザ",
   "identity.browsers.unknownSystem": "不明なシステム",
   "identity.browsers.noKey": "このブラウザにはまだ鍵がありません。",
-  "identity.browsers.revokeNeedsAuthenticator": "ブラウザの承認を取り消すには、以前に登録した認証器を使用してください。",
+  "identity.browsers.revokeNeedsAuthenticator":
+    "ブラウザの承認を取り消すには、以前に登録した認証器を使用してください。",
   "identity.browsers.serverError": "ワークスペース サーバーがエラーを返しました（HTTP {status}）。",
   "identity.browsers.failed": "ブラウザの確認が完了しませんでした。もう一度お試しください。",
   "identity.browsers.name": "{system} 上の {name}",
@@ -468,7 +528,8 @@ export default {
   "identity.browsers.revoke": "ログアウト",
   "identity.browsers.revokeOf": "{system} 上の {name} からログアウト",
   "identity.browsers.revokedNow": "ログアウトしました。このブラウザでは保護されたファイルを開けなくなりました。",
-  "identity.browsers.howToAsk": "このブラウザの承認を申請するには、ここで保護されたファイルを開きます。申請のオプションが表示されます。",
+  "identity.browsers.howToAsk":
+    "このブラウザの承認を申請するには、ここで保護されたファイルを開きます。申請のオプションが表示されます。",
   "identity.platformLink.title": "チャットアカウントを連携",
   "identity.platformLink.review": "リンクするアカウントを確認",
   "identity.platformLink.speaker": "チャット アカウント",
@@ -481,9 +542,12 @@ export default {
   "identity.platformLink.declined": "アクセスを拒否しました。このページを閉じてかまいません。",
   "identity.platformLink.loading": "リンクを確認中…",
   "identity.platformLink.done": "チャット アカウントをリンクしました。会話に戻ってください。",
-  "identity.platformLink.unavailable": "このリンクは使用済み、有効期限切れ、またはこの組織では利用できません。アプリにもう一度メンションして新しいリンクを取得してください。",
-  "identity.platformLink.changed": "アカウントまたは要求されたアクセス権が変更されました。このページを再読み込みしてもう一度確認してください。",
-  "identity.platformLink.failed": "ワークスペースでリンクを確認できませんでした。このページを再読み込みしてもう一度お試しください。",
+  "identity.platformLink.unavailable":
+    "このリンクは使用済み、有効期限切れ、またはこの組織では利用できません。アプリにもう一度メンションして新しいリンクを取得してください。",
+  "identity.platformLink.changed":
+    "アカウントまたは要求されたアクセス権が変更されました。このページを再読み込みしてもう一度確認してください。",
+  "identity.platformLink.failed":
+    "ワークスペースでリンクを確認できませんでした。このページを再読み込みしてもう一度お試しください。",
   "identity.platformTask.title": "タスク",
   "identity.platformTask.namedTitle": "{name} とのタスク",
   "identity.platformTask.mention": "自分が送ったメンション",
@@ -506,12 +570,14 @@ export default {
   "identity.platformTask.loading": "タスクを読み込み中…",
   "identity.platformTask.missing": "タスクが見つかりません。",
   "identity.platformTask.loadFailed": "タスクを読み込めませんでした。再読み込みしてもう一度お試しください。",
-  "identity.platformTask.answerUnavailable": "現在、エージェントは回答を受け取れません。しばらくしてからもう一度お試しください。",
+  "identity.platformTask.answerUnavailable":
+    "現在、エージェントは回答を受け取れません。しばらくしてからもう一度お試しください。",
   "identity.platformTask.answerChanged": "質問が変更されました。もう一度読んでから回答してください。",
   "identity.platformTask.actionFailed": "タスクを更新できませんでした。状態を確認してもう一度お試しください。",
   "identity.platformTask.input": "使用する内容",
   "identity.platformTask.answer": "自分のエージェントの回答",
-  "identity.platformTask.private": "エージェントの回答はここで自分にだけ表示されます。投稿しない限り、会話の他の参加者には見えません。",
+  "identity.platformTask.private":
+    "エージェントの回答はここで自分にだけ表示されます。投稿しない限り、会話の他の参加者には見えません。",
   "identity.platformTask.post": "会話に投稿",
   "identity.platformTask.posted": "回答を会話に投稿しています。",
   "identity.request.heading": "リクエスト",
@@ -539,7 +605,8 @@ export default {
   "identity.request.title.exception": "{who} がルールの例外を申請しています",
   "identity.request.title.grant": "{who} が権限を申請しています",
   "identity.request.title.plan": "{who} が計画の承認を求めています",
-  "identity.request.title.access": "{who} が{named, select, yes {「{name}」} other {ファイル}}{access, select, edit {の編集} comment {へのコメント} other {の閲覧}}を申請しています",
+  "identity.request.title.access":
+    "{who} が{named, select, yes {「{name}」} other {ファイル}}{access, select, edit {の編集} comment {へのコメント} other {の閲覧}}を申請しています",
   "identity.request.message": "相手のメッセージ",
   "identity.request.reply.body": "送信予定の返信",
   "identity.request.reply.revise": "アシスタントとの個別チャットを開き、返信を短くしてから再度承認を申請してください。",
@@ -556,18 +623,23 @@ export default {
   "identity.request.mail.preview": "メールのプレビュー",
   "identity.request.mail.noSubject": "（件名なし）",
   "identity.request.meeting.highlights": "送信する会議の要点",
-  "identity.request.meeting.unavailable": "承認済みのテキストを取得できません。議事録を開き直して最新版の確認を依頼してください。",
+  "identity.request.meeting.unavailable":
+    "承認済みのテキストを取得できません。議事録を開き直して最新版の確認を依頼してください。",
   "identity.request.mail.body": "メール本文",
   "identity.request.mail.empty": "（本文なし）",
-  "identity.request.mail.unavailable": "メールの全文を表示できません。申請を再読み込みしてください。プレビューが表示されない場合は、送信者に再申請を依頼してください。",
+  "identity.request.mail.unavailable":
+    "メールの全文を表示できません。申請を再読み込みしてください。プレビューが表示されない場合は、送信者に再申請を依頼してください。",
   "identity.request.decider.taskOwner": "指名されたタスク責任者。空席の場合は現在の組織管理者",
   "identity.request.fact.guests": "ゲスト",
-  "identity.request.calendar.title": "{who} さんが予定の{action, select, create {登録} update {変更} other {キャンセル}}を希望しています",
+  "identity.request.calendar.title":
+    "{who} さんが予定の{action, select, create {登録} update {変更} other {キャンセル}}を希望しています",
   "identity.request.calendar.approve": "{action, select, create {予定の登録} update {変更} other {キャンセル}}を承認",
-  "identity.request.calendar.effect": "承認すると、{action, select, create {この予定がカレンダーに追加されます。} update {表示された変更がこの予定に適用されます。} other {この予定がキャンセルされます。}}申請内容が変わると、再度承認が必要になります。",
+  "identity.request.calendar.effect":
+    "承認すると、{action, select, create {この予定がカレンダーに追加されます。} update {表示された変更がこの予定に適用されます。} other {この予定がキャンセルされます。}}申請内容が変わると、再度承認が必要になります。",
   "identity.request.calendar.untitled": "無題の予定",
   "identity.request.calendar.scope": "適用範囲",
-  "identity.request.calendar.scopeValue": "{scope, select, this {この予定のみ} following {これ以降のすべての予定} other {すべての予定}}",
+  "identity.request.calendar.scopeValue":
+    "{scope, select, this {この予定のみ} following {これ以降のすべての予定} other {すべての予定}}",
   "identity.request.fact.review": "承認が必要な理由",
   "identity.request.organizationReview": "この組織のタスクには指定された審査担当者の判断が必要です。",
   "identity.request.calendar.name": "カレンダー",
@@ -594,7 +666,8 @@ export default {
   "identity.request.file.effect": "判断はこの版にのみ適用されます。必要な承認がすべて揃うとファイルがロックされます。",
   "identity.request.fact.targetVersion": "変更対象のバージョン",
   "identity.request.fact.rule": "ルール",
-  "identity.request.fact.ruleLevel": "{rule}（{level, select, deployment {デプロイ全体の設定} organization {組織の設定} group {グループの設定} person {自分の設定} other {デフォルト}}）",
+  "identity.request.fact.ruleLevel":
+    "{rule}（{level, select, deployment {デプロイ全体の設定} organization {組織の設定} group {グループの設定} person {自分の設定} other {デフォルト}}）",
   "identity.request.fact.deciders": "決定者",
   "identity.request.fact.until": "回答期限",
   "identity.request.fact.decidedBy": "決定したユーザー",
@@ -610,12 +683,15 @@ export default {
   "identity.request.state.approved": "承認済み",
   "identity.request.state.lapsed": "期限内に判断されなかったため、申請は失効しました。",
   "identity.request.state.cancelled": "取り下げ済み",
-  "identity.request.effect.confirmation": "承認すると、この操作だけが 1 回実行できます。内容が変わると、再度承認を求められます。",
-  "identity.request.effect.mail": "承認すると、上記のメールが 1 回送信されます。内容や宛先を変更すると、再度承認が必要です。",
+  "identity.request.effect.confirmation":
+    "承認すると、この操作だけが 1 回実行できます。内容が変わると、再度承認を求められます。",
+  "identity.request.effect.mail":
+    "承認すると、上記のメールが 1 回送信されます。内容や宛先を変更すると、再度承認が必要です。",
   "identity.request.effect.exception": "承認すると、この操作だけは例外として 1 回実行できます。",
   "identity.request.effect.grant": "承認すると、申請された権限が付与されます。",
   "identity.request.effect.access": "承認すると、このアクセス権で相手にファイルが共有されます。",
-  "identity.request.effect.plan": "承認すると、あなたの権限でこれらの操作をこの順番に 1 回ずつ実行できます。それ以外の操作は改めて承認を求められます。",
+  "identity.request.effect.plan":
+    "承認すると、あなたの権限でこれらの操作をこの順番に 1 回ずつ実行できます。それ以外の操作は改めて承認を求められます。",
   "identity.request.plan.acts": "実行する操作",
   "identity.request.plan.why": "理由：{why}",
   "identity.request.plan.on": "対象：{type} {id}",
@@ -629,8 +705,10 @@ export default {
   "identity.request.approve.plan": "この {count, number} 件の操作を許可",
   "identity.request.approve.access": "{who} さんに{access, select, edit {編集} comment {コメント} other {閲覧}}を許可",
   "identity.agents.title": "権限と承認",
-  "identity.agents.lead": "アシスタントと連携アプリがあなたに代わって実行できる操作と、承認を求めるタイミングを設定します。",
-  "identity.agents.noAccounts": "このワークスペースにはアカウントがありません。このパソコンのどのプログラムもログインせずにあなたとして動作するため、ここで識別できるのは自分のエージェントだけです。",
+  "identity.agents.lead":
+    "アシスタントと連携アプリがあなたに代わって実行できる操作と、承認を求めるタイミングを設定します。",
+  "identity.agents.noAccounts":
+    "このワークスペースにはアカウントがありません。このパソコンのどのプログラムもログインせずにあなたとして動作するため、ここで識別できるのは自分のエージェントだけです。",
   "identity.agents.loading": "読み込み中…",
   "identity.agents.tab.activity": "アクティビティ ログ",
   "identity.agents.none": "まだあなたに代わって操作を行うエージェントやアプリはありません。",
@@ -642,10 +720,12 @@ export default {
   "identity.agents.state.active": "有効",
   "identity.agents.state.paused": "一時停止中",
   "identity.agents.state.suspended": "利用停止中",
-  "identity.agents.pausedSince": "{date} からチャットとバックグラウンド タスクが一時停止中です。過去の操作は引き続きアクティビティ ログで確認できます。",
+  "identity.agents.pausedSince":
+    "{date} からチャットとバックグラウンド タスクが一時停止中です。過去の操作は引き続きアクティビティ ログで確認できます。",
   "identity.agents.suspended": "この組織の有効なメンバーでない間は利用できません。",
   "identity.agents.insideMay": "エージェントは以下のルールに従い、あなたのアクセス権を使います。",
-  "identity.agents.pauseEffect": "{agent} を一時停止すると、チャットとバックグラウンド タスクが無効になり、現在の委任が終了します。",
+  "identity.agents.pauseEffect":
+    "{agent} を一時停止すると、チャットとバックグラウンド タスクが無効になり、現在の委任が終了します。",
   "identity.agents.pauseOf": "{agent} を一時停止",
   "identity.agents.resumeOf": "{agent} を再開",
   "identity.agents.elsewhere": "変更するには {organization} に切り替えてください。",
@@ -665,13 +745,17 @@ export default {
   "identity.agents.ends": "{date} に終了",
   "identity.agents.untilRevoked": "自分で取り消すまで",
   "identity.agents.appointments": "委任",
-  "identity.agents.appointmentsLead": "特定の会議やスペースでエージェントがあなたに代わって行う操作を、確認不要、要確認、禁止の別に確認できます。委任を取り消すと、次の操作から実行されなくなります。",
+  "identity.agents.appointmentsLead":
+    "特定の会議やスペースでエージェントがあなたに代わって行う操作を、確認不要、要確認、禁止の別に確認できます。委任を取り消すと、次の操作から実行されなくなります。",
   "identity.agents.appointmentsEnded": "{count, number} 件の委任が終了しました",
-  "identity.agents.appointment.title": "{place} {role, select, host {を主催} attendee {に代理出席} spaceAgent {を管理} other {で代理操作}}",
+  "identity.agents.appointment.title":
+    "{place} {role, select, host {を主催} attendee {に代理出席} spaceAgent {を管理} other {で代理操作}}",
   "identity.agents.appointment.place.rtc.call": "会議",
   "identity.agents.appointment.place.chat.conversation": "チャット スペース",
-  "identity.agents.appointment.source": "{source, select, consent {自分が委任} administrator {管理者が委任} other {ルールにより委任}}",
-  "identity.agents.appointment.ended": "{date} に終了：{reason, select, stopped {取り消し} expired {期限切れ} place_ended {会議またはスペースが終了} appointer_left {委任者が権限を喪失} agent_paused {エージェントが一時停止} removed {エージェントが削除されたため} replaced {別の委任に変更} other {終了}}",
+  "identity.agents.appointment.source":
+    "{source, select, consent {自分が委任} administrator {管理者が委任} other {ルールにより委任}}",
+  "identity.agents.appointment.ended":
+    "{date} に終了：{reason, select, stopped {取り消し} expired {期限切れ} place_ended {会議またはスペースが終了} appointer_left {委任者が権限を喪失} agent_paused {エージェントが一時停止} removed {エージェントが削除されたため} replaced {別の委任に変更} other {終了}}",
   "identity.agents.appointment.free": "確認不要：{acts}",
   "identity.agents.appointment.ask": "要確認：{acts}",
   "identity.agents.appointment.never": "実行禁止：{acts}",
@@ -683,7 +767,8 @@ export default {
   "identity.agents.narrow": "範囲を絞る",
   "identity.agents.narrowOf": "{organization} で {agent} の権限を絞る：{what}",
   "identity.agents.narrowTitle": "この権限の範囲を絞る",
-  "identity.agents.narrowLead": "権限の範囲を狭めることだけができます。広げる場合は、アプリから再度許可を求められます。",
+  "identity.agents.narrowLead":
+    "権限の範囲を狭めることだけができます。広げる場合は、アプリから再度許可を求められます。",
   "identity.agents.narrowActs": "残す操作",
   "identity.agents.narrowEnd": "終了日",
   "identity.agents.narrowConfirm": "使用するたびに確認する",
@@ -694,7 +779,8 @@ export default {
   "identity.agents.expired": "{date} に期限切れ",
   "identity.agents.disconnect": "連携を解除",
   "identity.agents.trustedUntil": "{time} まで信頼",
-  "identity.agents.trustedLead": "ログイン元のターミナルを信頼しました。期限までは完全な削除やワークスペース外への送信など、通常は事前確認が必要な操作も確認なしで行われます。禁止された操作は引き続き実行できません。",
+  "identity.agents.trustedLead":
+    "ログイン元のターミナルを信頼しました。期限までは完全な削除やワークスペース外への送信など、通常は事前確認が必要な操作も確認なしで行われます。禁止された操作は引き続き実行できません。",
   "identity.agents.stopTrusting": "信頼を解除",
   "identity.agents.stopTrustingOf": "{organization} で {agent} のターミナルの信頼を解除",
   "identity.agents.step.trusted": "操作元のターミナルを信頼しているため、確認なしで実行しました。",
@@ -703,7 +789,8 @@ export default {
   "identity.agents.filterRules": "ルールを絞り込む",
   "identity.agents.noRules": "検索条件に一致するルールはありません。",
   "identity.agents.rules": "自分のエージェントのルール",
-  "identity.agents.rulesLead": "{organization} であなたに代わって動作するすべてのエージェントとアプリに適用されます。最も厳しいルールが優先されます。",
+  "identity.agents.rulesLead":
+    "{organization} であなたに代わって動作するすべてのエージェントとアプリに適用されます。最も厳しいルールが優先されます。",
   "identity.agents.effect.none": "読み取り",
   "identity.agents.effect.write": "ワークスペース内の変更",
   "identity.agents.effect.external": "ワークスペース外に影響する操作",
@@ -773,7 +860,8 @@ export default {
   "identity.agents.step.recipients": "{names} 宛て",
   "identity.agents.step.outside": "接続 {connection} 経由",
   "identity.agents.step.revision": "バージョン {revision}",
-  "identity.agents.step.attempts": "{count} 回の記録は同じ操作を再試行したもので、{count} 件の別々の操作ではありません。",
+  "identity.agents.step.attempts":
+    "{count} 回の記録は同じ操作を再試行したもので、{count} 件の別々の操作ではありません。",
   "identity.agents.step.queued": "タスク {task} として実行",
   "identity.agents.step.queuedState": "タスク {task} として実行、現在の状態：{state}",
   "identity.agents.step.request": "申請 {request} の回答待ちです。申請の処理ページで回答してください。",
@@ -800,11 +888,14 @@ export default {
   "identity.agents.scopes": "トークンの許可範囲：{scopes}",
   "identity.agents.step.sources": "判断のために {count, number} 件の情報源を読み取りました。",
   "identity.agents.unnamed": "ここでは表示できないリソース",
-  "identity.agents.activityIn": "{organization} でエージェントがあなたに代わって行った操作です。他の組織の履歴を見るには、アカウントメニューで組織を切り替えてください。",
+  "identity.agents.activityIn":
+    "{organization} でエージェントがあなたに代わって行った操作です。他の組織の履歴を見るには、アカウントメニューで組織を切り替えてください。",
   "identity.agents.step.resource": "リソース",
-  "identity.platformSetup.lead": "会社で利用しているチャットサービスを接続します。Webhook は 1 つの会話に投稿できます。会社のアカウントにインストールしたアプリは複数の会話に投稿し、メンションを受け取れます。",
+  "identity.platformSetup.lead":
+    "会社で利用しているチャットサービスを接続します。Webhook は 1 つの会話に投稿できます。会社のアカウントにインストールしたアプリは複数の会話に投稿し、メンションを受け取れます。",
   "identity.platformTarget.title": "送信先",
-  "identity.platformTarget.lead": "メンバーがメッセージを送信できるチャットサービス上の会話です。表示されるのは名前だけで、アドレスや ID は表示されません。",
+  "identity.platformTarget.lead":
+    "メンバーがメッセージを送信できるチャットサービス上の会話です。表示されるのは名前だけで、アドレスや ID は表示されません。",
   "identity.platformTarget.addWebhook": "Webhook を追加",
   "identity.platformTarget.addConversation": "アプリから会話を追加",
   "identity.platformTarget.empty": "組織にチャットの送信先がありません。",
@@ -822,20 +913,25 @@ export default {
   "identity.platformTarget.notTested": "未テスト",
   "identity.platformTarget.sentAt": "{time} に送信済み",
   "identity.platformTarget.failedAt": "{time} の送信に失敗：{reason}",
-  "identity.platformTarget.why.not_in_conversation": "アプリが会話に参加していません。会話に追加してからもう一度お試しください。",
+  "identity.platformTarget.why.not_in_conversation":
+    "アプリが会話に参加していません。会話に追加してからもう一度お試しください。",
   "identity.platformTarget.why.may_not_post": "プラットフォームがこの会話への投稿を許可していません。",
   "identity.platformTarget.why.removed": "プラットフォームで Webhook または会話が削除されました。",
   "identity.platformTarget.why.credentials_refused": "プラットフォームが認証情報を拒否しました。",
-  "identity.platformTarget.why.rate_limited": "プラットフォームの送信回数制限に達しました。しばらくしてからもう一度お試しください。",
+  "identity.platformTarget.why.rate_limited":
+    "プラットフォームの送信回数制限に達しました。しばらくしてからもう一度お試しください。",
   "identity.platformTarget.why.connection_off": "インストール済みのアプリが無効か、準備ができていません。",
   "identity.platformTarget.why.unreachable": "プラットフォームに接続できませんでした。",
   "identity.platformTarget.audience.rulesNamed": "{groups} のメンバーが作成したルール",
-  "identity.platformTarget.audience.ruleGroups": "選択したグループのメンバーがこの送信先のルールを作成できます。未選択の場合は全員が作成できます。",
-  "identity.platformTarget.why.missing_permission": "アプリに必要な権限がありません。プラットフォームでスコープを更新し、再インストールしてください。",
+  "identity.platformTarget.audience.ruleGroups":
+    "選択したグループのメンバーがこの送信先のルールを作成できます。未選択の場合は全員が作成できます。",
+  "identity.platformTarget.why.missing_permission":
+    "アプリに必要な権限がありません。プラットフォームでスコープを更新し、再インストールしてください。",
   "identity.platformTarget.why.not_allowed": "送信者にはこの宛先への送信権限がなくなりました。",
   "identity.platformTarget.why.unknown": "配信を確認できませんでした。次の操作を行う前に元の会話をご確認ください。",
   "identity.platformTarget.secret.signingSecret": "署名用シークレット",
-  "identity.platformTarget.webhookLead": "プラットフォームから提供された受信 Webhook のアドレスを貼り付け、投稿先の会話に名前を付けてください。Webhook はメッセージの送信専用です。",
+  "identity.platformTarget.webhookLead":
+    "プラットフォームから提供された受信 Webhook のアドレスを貼り付け、投稿先の会話に名前を付けてください。Webhook はメッセージの送信専用です。",
   "identity.platformTarget.address": "Webhook アドレス",
   "identity.platformTarget.addressNote": "秘密情報として保管され、あなたを含めて誰にも再表示されません。",
   "identity.platformTarget.secretRequired": "{name}",
@@ -855,28 +951,39 @@ export default {
   "identity.platformTarget.addNamed": "{name} を追加",
   "identity.platformTarget.test": "テスト",
   "identity.platformTarget.sendTest": "テストメッセージを送信",
-  "identity.platformTarget.scopeNote.googlechat": "Google ではスペースが非公開かどうかを確認するためにスペース管理権限が必要です。OWS はこの認証情報を読み取りにのみ使用します。",
+  "identity.platformTarget.scopeNote.googlechat":
+    "Google ではスペースが非公開かどうかを確認するためにスペース管理権限が必要です。OWS はこの認証情報を読み取りにのみ使用します。",
   "identity.platformTarget.privateText": "非公開スペースのテキストを受信",
   "identity.platformTarget.requiresPairing": "スペースのペア設定が必要",
-  "identity.platformTarget.sourceWhy.not_allowed": "設定した組織が所有する、外部ユーザーが参加できない招待制のスペースを選択してください。",
-  "identity.platformTarget.sourceWhy.unknown": "プロバイダがアクセス権を確認できませんでした。インストール設定を確認してもう一度お試しください。",
+  "identity.platformTarget.sourceWhy.not_allowed":
+    "設定した組織が所有する、外部ユーザーが参加できない招待制のスペースを選択してください。",
+  "identity.platformTarget.sourceWhy.unknown":
+    "プロバイダがアクセス権を確認できませんでした。インストール設定を確認してもう一度お試しください。",
   "identity.platformTarget.sourceTitle": "非公開スペースのイベントソース",
   "identity.platformTarget.writeTitle": "この非公開チャンネルへの送信",
-  "identity.platformTarget.write.off": "受信のみでも利用できます。このチャンネルでボットからの送信を有効にすると、スペース管理者が双方向テキストルールを作成できます。",
-  "identity.platformTarget.write.waiting": "{platform} のこの非公開チャンネルで新しい親投稿を作成します。インストール済みのボットをメンションし、次のコマンドを貼り付けてください。コマンドは 15 分で失効します。",
-  "identity.platformTarget.write.received": "ボットのアクティビティを受信しました。チャンネルの元の投稿と照合し、テストメッセージを 1 件送信してこの経路を有効にします。",
-  "identity.platformTarget.write.checking": "テスト送信を試みました。受信確認をもう一度行ってください。結果が不明な間、OWS は再送しません。",
-  "identity.platformTarget.write.ready": "この非公開チャンネルでボットのテスト投稿を確認しました。OWS のスペース管理者はルール作成時にテキストの双方向同期を有効にできます。",
+  "identity.platformTarget.write.off":
+    "受信のみでも利用できます。このチャンネルでボットからの送信を有効にすると、スペース管理者が双方向テキストルールを作成できます。",
+  "identity.platformTarget.write.waiting":
+    "{platform} のこの非公開チャンネルで新しい親投稿を作成します。インストール済みのボットをメンションし、次のコマンドを貼り付けてください。コマンドは 15 分で失効します。",
+  "identity.platformTarget.write.received":
+    "ボットのアクティビティを受信しました。チャンネルの元の投稿と照合し、テストメッセージを 1 件送信してこの経路を有効にします。",
+  "identity.platformTarget.write.checking":
+    "テスト送信を試みました。受信確認をもう一度行ってください。結果が不明な間、OWS は再送しません。",
+  "identity.platformTarget.write.ready":
+    "この非公開チャンネルでボットのテスト投稿を確認しました。OWS のスペース管理者はルール作成時にテキストの双方向同期を有効にできます。",
   "identity.platformTarget.write.expired": "設定コマンドの有効期限が切れました。新しい確認を開始してください。",
   "identity.platformTarget.writeBegin": "ボットからの送信を設定",
   "identity.platformTarget.writeCheck": "テスト送信して有効化",
   "identity.platformTarget.writeRefresh": "受信を確認",
   "identity.platformTarget.writeDisable": "ボットからの送信を無効にする",
   "identity.platformTarget.writeUpdate": "ボットのアクティビティを確認",
-  "identity.platformTarget.writeError": "非公開チャンネル、会社への所属、ボットの元のメッセージを確認できませんでした。インストール設定と権限を確認してもう一度お試しください。",
+  "identity.platformTarget.writeError":
+    "非公開チャンネル、会社への所属、ボットの元のメッセージを確認できませんでした。インストール設定と権限を確認してもう一度お試しください。",
   "identity.platformTarget.sourceCheck": "読み取り権限を確認",
-  "identity.platformTarget.sourceScopes": "提供元の管理者がこれらの権限を承認し、非公開スペースにアプリを追加する必要があります。",
-  "identity.platformTarget.sourceReady": "アプリはこの非公開スペースとそのイベントを読み取れます。スペース管理者は OWS のスペースとペア設定できます。",
+  "identity.platformTarget.sourceScopes":
+    "提供元の管理者がこれらの権限を承認し、非公開スペースにアプリを追加する必要があります。",
+  "identity.platformTarget.sourceReady":
+    "アプリはこの非公開スペースとそのイベントを読み取れます。スペース管理者は OWS のスペースとペア設定できます。",
   "identity.platformTarget.testNote": "会話の参加者が識別できる短いメッセージを投稿します。",
   "identity.platformTarget.sent": "テストメッセージを送信しました。",
   "identity.platformTarget.notSent": "未送信：{reason}",
@@ -896,13 +1003,17 @@ export default {
   "identity.platformTarget.setHidden": "設定済み、再表示されません",
   "identity.platformTarget.replace": "置換",
   "identity.platformTarget.saveAudience": "保存",
-  "identity.platformTarget.removeNote": "今後は誰もワークスペースからこの会話へ送信できなくなります。Webhook のアドレスとシークレットは削除されます。",
+  "identity.platformTarget.removeNote":
+    "今後は誰もワークスペースからこの会話へ送信できなくなります。Webhook のアドレスとシークレットは削除されます。",
   "identity.platformTarget.missing": "この送信先は利用できません。",
-  "identity.platformTarget.error.invalid": "入力内容を確認してください。プラットフォームの Webhook アドレスと、アプリがアクセスできる会話へのリンクが必要です。",
-  "identity.platformTarget.error.conflict": "同名の送信先か、同じ会話を指定した送信先が既にあります。区別できる名前を付けてください。",
+  "identity.platformTarget.error.invalid":
+    "入力内容を確認してください。プラットフォームの Webhook アドレスと、アプリがアクセスできる会話へのリンクが必要です。",
+  "identity.platformTarget.error.conflict":
+    "同名の送信先か、同じ会話を指定した送信先が既にあります。区別できる名前を付けてください。",
   "identity.platformTarget.error.unsupported": "このプラットフォームのアプリは対応していません。",
   "identity.platformTarget.error.unavailable": "プラットフォームから応答がありません。もう一度お試しください。",
-  "identity.platformTarget.error.missing": "インストールまたは送信先が削除されています。ページを再読み込みしてください。",
+  "identity.platformTarget.error.missing":
+    "インストールまたは送信先が削除されています。ページを再読み込みしてください。",
   "identity.platformTarget.error.create": "送信先を追加できませんでした。もう一度お試しください。",
   "identity.platformTarget.error.search": "アプリの会話を検索できませんでした。もう一度お試しください。",
   "identity.platformTarget.error.update": "送信先を保存できませんでした。もう一度お試しください。",
@@ -913,23 +1024,29 @@ export default {
   "identity.sessions.hours": "{count, number} 時間",
   "identity.sessions.days": "{count, number} 日",
   "identity.sessions.web.title": "ワークスペースのセッション管理",
-  "identity.sessions.web.lead": "ブラウザでワークスペースに再ログインが必要になるまでの時間です。どのデバイスでも、この期間を超えたセッションは次のリクエストでログアウトされます。",
+  "identity.sessions.web.lead":
+    "ブラウザでワークスペースに再ログインが必要になるまでの時間です。どのデバイスでも、この期間を超えたセッションは次のリクエストでログアウトされます。",
   "identity.sessions.web.label": "ウェブセッションの有効期間",
   "identity.sessions.apps.title": "連携アプリとプログラム",
-  "identity.sessions.apps.lead": "連携したアプリ、アシスタント、コマンドラインで再ログインが必要になるまでの期間です。期限後はアプリのトークンが拒否され、再ログインを求められます。付与済みの権限は維持されます。独自の認証情報でログインするサービス アカウントには影響しません。",
+  "identity.sessions.apps.lead":
+    "連携したアプリ、アシスタント、コマンドラインで再ログインが必要になるまでの期間です。期限後はアプリのトークンが拒否され、再ログインを求められます。付与済みの権限は維持されます。独自の認証情報でログインするサービス アカウントには影響しません。",
   "identity.sessions.apps.scope": "適用範囲",
   "identity.sessions.apps.scope.administration": "管理権限のあるアプリ",
   "identity.sessions.apps.scope.all": "すべての連携アプリ",
-  "identity.sessions.apps.scopeNote": "対象外のアプリにはウェブセッションの有効期間が適用されます。信頼済みのターミナルは、管理権限がない限り独自の信頼期限に従います。",
+  "identity.sessions.apps.scopeNote":
+    "対象外のアプリにはウェブセッションの有効期間が適用されます。信頼済みのターミナルは、管理権限がない限り独自の信頼期限に従います。",
   "identity.sessions.apps.label": "再ログインの間隔",
   "identity.sessions.apps.exempt": "信頼できるアプリを除外",
-  "identity.sessions.apps.exemptNote": "アプリのアクセス制御で「信頼できる」と指定したアプリは、許可の終了まで動作します。",
+  "identity.sessions.apps.exemptNote":
+    "アプリのアクセス制御で「信頼できる」と指定したアプリは、許可の終了まで動作します。",
   "identity.sessions.members.title": "ログイン中のデバイス",
-  "identity.sessions.members.lead": "メンバーがこの組織にログインしている端末を確認します。ブラウザを 1 つ選んでログアウトさせるか、この組織の全ブラウザと連携アプリからログアウトさせます。他の組織のセッションは表示も変更もされません。すぐに再ログインできるため、アクセスを禁止する場合は [ユーザー] でメンバーを停止または削除してください。",
+  "identity.sessions.members.lead":
+    "メンバーがこの組織にログインしている端末を確認します。ブラウザを 1 つ選んでログアウトさせるか、この組織の全ブラウザと連携アプリからログアウトさせます。他の組織のセッションは表示も変更もされません。すぐに再ログインできるため、アクセスを禁止する場合は [ユーザー] でメンバーを停止または削除してください。",
   "identity.sessions.members.member": "メンバー",
   "identity.sessions.members.choose": "メンバーを選択",
   "identity.sessions.members.none": "{name} さんはどのデバイスからもこの組織にログインしていません。",
-  "identity.sessions.members.nothingToEnd": "この組織には {name} さんをログアウトさせるセッションや連携アプリがありません。",
+  "identity.sessions.members.nothingToEnd":
+    "この組織には {name} さんをログアウトさせるセッションや連携アプリがありません。",
   "identity.sessions.members.tableOf": "{name} さんのセッション",
   "identity.sessions.members.device": "デバイス",
   "identity.sessions.members.signedIn": "ログイン日時",
@@ -938,17 +1055,21 @@ export default {
   "identity.sessions.members.signOut": "ログアウト",
   "identity.sessions.members.signOutOf": "{name} さんを {device} からログアウトさせる",
   "identity.sessions.members.signOutAll": "この組織からログアウトさせる",
-  "identity.sessions.members.apps": "{count, plural, =0 {この組織に連携アプリはありません。} other {この組織に連携アプリが # 件あります。}}",
+  "identity.sessions.members.apps":
+    "{count, plural, =0 {この組織に連携アプリはありません。} other {この組織に連携アプリが # 件あります。}}",
   "identity.sessions.members.allTitle": "{name} さんをこの組織からログアウトさせますか？",
-  "identity.sessions.members.allNotice": "{name} さんがこの組織にログイン中のすべてのブラウザで再ログインが必要になります。他の組織で開始済みのセッションからこの組織に切り替えることはできなくなります。この組織の連携アプリと待機中の処理は再ログインまで停止します。付与済みの権限と他の組織のセッションに影響はありません。",
+  "identity.sessions.members.allNotice":
+    "{name} さんがこの組織にログイン中のすべてのブラウザで再ログインが必要になります。他の組織で開始済みのセッションからこの組織に切り替えることはできなくなります。この組織の連携アプリと待機中の処理は再ログインまで停止します。付与済みの権限と他の組織のセッションに影響はありません。",
   "identity.sessions.deviceOn": "{system} 上の {browser}",
   "identity.sessions.deviceUnknown": "不明なデバイス",
   "identity.sessions.endedOne": "{name} さんをそのデバイスからログアウトさせました。",
-  "identity.sessions.endedAll": "{name} さんをこの組織からログアウトさせました。セッション {sessions, number} 件、アプリ {apps, number} 件。",
+  "identity.sessions.endedAll":
+    "{name} さんをこの組織からログアウトさせました。セッション {sessions, number} 件、アプリ {apps, number} 件。",
   "identity.auth.title": "認証",
   "identity.auth.saved": "保存しました。各ユーザーの次のリクエストから適用されます。",
   "identity.auth.twoStep": "2 段階認証",
-  "identity.auth.twoStepLead": "ワークスペースのパスワードでログインするメンバーに、認証アプリのコードまたはパスキーでの追加認証を求めます。未設定のメンバーは次回ログイン時にまず設定を行います。会社のログインサービスを使うメンバーには影響しません。",
+  "identity.auth.twoStepLead":
+    "ワークスペースのパスワードでログインするメンバーに、認証アプリのコードまたはパスキーでの追加認証を求めます。未設定のメンバーは次回ログイン時にまず設定を行います。会社のログインサービスを使うメンバーには影響しません。",
   "identity.auth.enforcement": "適用の強制",
   "identity.auth.off": "オフ",
   "identity.auth.required": "オン",
@@ -959,40 +1080,48 @@ export default {
   "identity.auth.enrollmentNote": "新規メンバーのアカウント作成から要件が適用されるまでの期間です。",
   "identity.auth.none": "なし",
   "identity.auth.keys": "セキュリティ キー",
-  "identity.auth.keysLead": "認証器がバックアップも同期もできないと示すパスキーを、セキュリティ キーとして必須にします。パスワード、コード、同期済みパスキーのみでは認証できません。通常は必要なメンバーのグループに設定します。",
+  "identity.auth.keysLead":
+    "認証器がバックアップも同期もできないと示すパスキーを、セキュリティ キーとして必須にします。パスワード、コード、同期済みパスキーのみでは認証できません。通常は必要なメンバーのグループに設定します。",
   "identity.auth.keyRequired": "セキュリティ キーを必須にする",
   "identity.auth.groups": "グループ",
-  "identity.auth.groupsLead": "グループの要件は組織より厳しくできますが、緩めることはできません。メンバーには所属するすべてのグループの要件が適用されます。",
+  "identity.auth.groupsLead":
+    "グループの要件は組織より厳しくできますが、緩めることはできません。メンバーには所属するすべてのグループの要件が適用されます。",
   "identity.auth.group": "グループ",
   "identity.auth.chooseGroup": "グループを選択",
   "identity.auth.noGroups": "組織にはまだグループがありません。[ディレクトリ] › [グループ] で作成してください。",
   "identity.auth.groupTwoStep": "{group} の 2 段階認証",
   "identity.auth.groupKey": "{group} のセキュリティ キー",
   "identity.auth.help": "ログインできないメンバーを支援",
-  "identity.auth.helpLead": "認証アプリとバックアップコードの両方を失ったメンバー向けです。2 段階認証をオフにしてすべてのセッションを終了します。認証が必須の場合は次回ログイン時に再設定します。この操作でコードが表示されたり、誰かがログインしたりすることはありません。",
+  "identity.auth.helpLead":
+    "認証アプリとバックアップコードの両方を失ったメンバー向けです。2 段階認証をオフにしてすべてのセッションを終了します。認証が必須の場合は次回ログイン時に再設定します。この操作でコードが表示されたり、誰かがログインしたりすることはありません。",
   "identity.auth.reset": "2 段階認証をオフにする",
   "identity.auth.pickMember": "先にメンバーを選択してください。",
   "identity.auth.resetTitle": "{name} さんの 2 段階認証をオフにしますか？",
-  "identity.auth.resetNotice": "認証アプリのキーとバックアップコードが削除され、アプリを含むすべての場所からログアウトします。パスキーは残ります。必ず本人からの依頼であることを確認してから実行してください。",
+  "identity.auth.resetNotice":
+    "認証アプリのキーとバックアップコードが削除され、アプリを含むすべての場所からログアウトします。パスキーは残ります。必ず本人からの依頼であることを確認してから実行してください。",
   "identity.auth.resetDone": "{name} さんの 2 段階認証をオフにし、ログアウトさせました。",
   "identity.auth.resetNone": "{name} さんは 2 段階認証を有効にしていませんでした。変更はありません。",
   "identity.auth.exempt": "{group} を 2 段階認証の対象から除外",
-  "identity.auth.exemptNote": "Google Workspace と同様、グループの設定が組織の設定に優先します。組織で必須でも、このグループのメンバーは 2 段階目の認証を求められません。セキュリティ キーの要件は引き続き適用されます。",
+  "identity.auth.exemptNote":
+    "Google Workspace と同様、グループの設定が組織の設定に優先します。組織で必須でも、このグループのメンバーは 2 段階目の認証を求められません。セキュリティ キーの要件は引き続き適用されます。",
   "identity.auth.passkeys": "パスキー",
   "identity.auth.noPasskeys": "このメンバーにはパスキーがありません。",
   "identity.auth.isKey": "セキュリティ キー",
   "identity.auth.isPasskey": "パスキー",
   "identity.auth.removePasskey": "削除",
   "identity.auth.removeTitle": "パスキー「{name}」を削除しますか？",
-  "identity.auth.removeNotice": "このパスキーはログインに使えなくなり、メンバーはアプリを含むすべての場所からログアウトします。セキュリティ キーが必須の場合は次回ログイン時に別のキーを追加します。これが唯一のログイン手段だった場合は復旧リンクを発行してください。必ず本人からの依頼であることを確認してから実行してください。",
+  "identity.auth.removeNotice":
+    "このパスキーはログインに使えなくなり、メンバーはアプリを含むすべての場所からログアウトします。セキュリティ キーが必須の場合は次回ログイン時に別のキーを追加します。これが唯一のログイン手段だった場合は復旧リンクを発行してください。必ず本人からの依頼であることを確認してから実行してください。",
   "identity.auth.passkeyRemoved": "{member} さんのパスキー「{name}」を削除し、ログアウトさせました。",
   "identity.auth.keylessTitle": "全員にセキュリティ キーを必須にしますか？",
-  "identity.auth.keylessNotice": "次の {count, number} 人の管理者にはセキュリティ キーがありません：{names}。必須にするとキーの追加画面しか開けません。キーを紛失した場合、別の管理者による削除が必要です。",
+  "identity.auth.keylessNotice":
+    "次の {count, number} 人の管理者にはセキュリティ キーがありません：{names}。必須にするとキーの追加画面しか開けません。キーを紛失した場合、別の管理者による削除が必要です。",
   "identity.auth.requireAnyway": "このまま必須にする",
   "identity.passwords.title": "パスワード管理",
   "identity.passwords.saved": "保存しました。各メンバーの次回ログイン時またはパスワード変更時に適用されます。",
   "identity.passwords.policy": "パスワード ポリシー",
-  "identity.passwords.policyLead": "ワークスペースのパスワードでログインするメンバーが対象です。会社のログインサービスを使うメンバーには影響しません。複数の組織に所属する場合は最も厳しいポリシーが適用されます。",
+  "identity.passwords.policyLead":
+    "ワークスペースのパスワードでログインするメンバーが対象です。会社のログインサービスを使うメンバーには影響しません。複数の組織に所属する場合は最も厳しいポリシーが適用されます。",
   "identity.passwords.minLength": "最小文字数",
   "identity.passwords.maxLength": "最大文字数",
   "identity.passwords.lengthNote": "8～128 文字。既定値は 8 文字です。",
@@ -1002,9 +1131,11 @@ export default {
   "identity.passwords.expiry": "有効期限",
   "identity.passwords.never": "無期限",
   "identity.passwords.enforce": "次回ログイン時にパスワード ポリシーを適用",
-  "identity.passwords.enforceNote": "ポリシーに合わないパスワードを使うメンバーは次回ログイン時にまず変更が必要です。オフにすると次のパスワード変更時から適用されます。",
+  "identity.passwords.enforceNote":
+    "ポリシーに合わないパスワードを使うメンバーは次回ログイン時にまず変更が必要です。オフにすると次のパスワード変更時から適用されます。",
   "identity.passwords.report": "パスワード レポート",
-  "identity.passwords.reportLead": "ワークスペースのパスワードでログインする各メンバーが組織のポリシーを満たすか確認します。パスワード自体は表示されず、読み取れる形式で保存されることもありません。",
+  "identity.passwords.reportLead":
+    "ワークスペースのパスワードでログインする各メンバーが組織のポリシーを満たすか確認します。パスワード自体は表示されず、読み取れる形式で保存されることもありません。",
   "identity.passwords.none": "この組織でワークスペースのパスワードを使ってログインするメンバーはいません。",
   "identity.passwords.member": "メンバー",
   "identity.passwords.lengthColumn": "文字数",
@@ -1020,17 +1151,21 @@ export default {
   "identity.passwords.on": "オン",
   "identity.passwords.off": "オフ",
   "identity.passwords.strong": "強力なパスワードを必須にする",
-  "identity.passwords.strongNote": "長さに関係なく、よく使われるパスワード、推測しやすいもの、本人の名前やアドレスを使ったものは拒否されます。",
+  "identity.passwords.strongNote":
+    "長さに関係なく、よく使われるパスワード、推測しやすいもの、本人の名前やアドレスを使ったものは拒否されます。",
   "identity.passwords.history": "記憶するパスワード",
   "identity.passwords.historyCount": "{count, plural, =1 {現在のパスワード} other {直近 # 件のパスワード}}",
   "identity.transport.title": "暗号化接続",
   "identity.transport.saved": "保存しました。次のリクエストから適用されます。",
   "identity.transport.policy": "通信ポリシー",
-  "identity.transport.policyLead": "この組織へのすべてのログイン、OAuth トークンリクエスト、API 呼び出しに TLS を必須とします。",
+  "identity.transport.policyLead":
+    "この組織へのすべてのログイン、OAuth トークンリクエスト、API 呼び出しに TLS を必須とします。",
   "identity.transport.require": "暗号化された接続（HTTPS）を必須にする",
-  "identity.transport.requireNote": "有効にすると暗号化されていない HTTP リクエストは理由付きで拒否され、暗号化された応答には Strict-Transport-Security が付加されます。リバースプロキシ経由の場合、WORKSPACE_TRUSTED_PROXIES に登録された接続元からの X-Forwarded-Proto のみを信頼します。",
+  "identity.transport.requireNote":
+    "有効にすると暗号化されていない HTTP リクエストは理由付きで拒否され、暗号化された応答には Strict-Transport-Security が付加されます。リバースプロキシ経由の場合、WORKSPACE_TRUSTED_PROXIES に登録された接続元からの X-Forwarded-Proto のみを信頼します。",
   "identity.transport.posture": "現在の接続と信頼済みプロキシ",
-  "identity.transport.postureLead": "このリクエストがワークスペース サーバーに届いた経路と、この環境が信頼するリバースプロキシを示します。",
+  "identity.transport.postureLead":
+    "このリクエストがワークスペース サーバーに届いた経路と、この環境が信頼するリバースプロキシを示します。",
   "identity.transport.current": "現在のリクエスト",
   "identity.transport.via.tls": "暗号化済み（直接 TLS 接続）",
   "identity.transport.via.trusted_proxy": "暗号化済み（信頼済みプロキシ経由の HTTPS）",
@@ -1041,18 +1176,22 @@ export default {
   "identity.sso.template": "アプリ カタログのプリセット（任意）",
   "identity.sso.templateCustom": "カスタム OIDC アプリ",
   "identity.ssoPage.title": "シングルサインオン",
-  "identity.ssoPage.lead": "双方向のシングル サインオンを設定します。会社の OpenID Connect または SAML 2.0 ID プロバイダでログインしたり、Open Workspace アカウントで社内の他のツールにログインしたりできます。",
+  "identity.ssoPage.lead":
+    "双方向のシングル サインオンを設定します。会社の OpenID Connect または SAML 2.0 ID プロバイダでログインしたり、Open Workspace アカウントで社内の他のツールにログインしたりできます。",
   "identity.ssoPage.providersHeading": "会社の ID プロバイダ",
-  "identity.ssoPage.providersLead": "メールのドメインを照合し、組織のメンバーが外部の OpenID Connect または SAML 2.0 ID プロバイダでログインできるようにします。",
+  "identity.ssoPage.providersLead":
+    "メールのドメインを照合し、組織のメンバーが外部の OpenID Connect または SAML 2.0 ID プロバイダでログインできるようにします。",
   "identity.ssoPage.addProvider": "ID プロバイダを追加",
   "identity.ssoPage.noneProviders": "この組織には外部 ID プロバイダがまだ設定されていません。",
   "identity.ssoPage.protocol": "プロトコル",
   "identity.ssoPage.protocolSaml": "SAML 2.0",
-  "identity.ssoPage.protocolSamlNote": "軽量サービスプロバイダ（HTTP-Redirect AuthnRequest、X.509 署名検証付き HTTP-POST ACS）。",
+  "identity.ssoPage.protocolSamlNote":
+    "軽量サービスプロバイダ（HTTP-Redirect AuthnRequest、X.509 署名検証付き HTTP-POST ACS）。",
   "identity.ssoPage.protocolOidc": "OpenID Connect",
   "identity.ssoPage.protocolOidcNote": "会社の OIDC 発行者に対する PKCE 付き認可コードフローです。",
   "identity.ssoPage.domains": "メールドメイン",
-  "identity.ssoPage.domainsNote": "ドメインを半角カンマで区切ります（例：acme.example）。指定ドメインの確認済みアドレスのみ許可されます。",
+  "identity.ssoPage.domainsNote":
+    "ドメインを半角カンマで区切ります（例：acme.example）。指定ドメインの確認済みアドレスのみ許可されます。",
   "identity.ssoPage.configuration": "構成",
   "identity.ssoPage.secretSet": "クライアント シークレットを封印済み",
   "identity.ssoPage.publicClient": "パブリック クライアント（PKCE）",
@@ -1060,7 +1199,8 @@ export default {
   "identity.ssoPage.setup": "設定情報",
   "identity.ssoPage.setupOf": "{name} の設定情報",
   "identity.ssoPage.setupTitle": "{name} のサービスプロバイダ設定",
-  "identity.ssoPage.samlSetupLead": "これらのサービスプロバイダの値を SAML 2.0 ID プロバイダの管理画面にコピーするか、メタデータ XML をインポートしてください。",
+  "identity.ssoPage.samlSetupLead":
+    "これらのサービスプロバイダの値を SAML 2.0 ID プロバイダの管理画面にコピーするか、メタデータ XML をインポートしてください。",
   "identity.ssoPage.oidcSetupLead": "このリダイレクト先を OpenID Connect ID プロバイダに登録してください。",
   "identity.ssoPage.spEntityId": "SP エンティティ ID",
   "identity.ssoPage.acsUrl": "アサーション コンシューマー サービス（ACS）の URL",
@@ -1076,7 +1216,8 @@ export default {
   "identity.ssoPage.certificate": "IdP の X.509 署名証明書（PEM）",
   "identity.ssoPage.certKeepHint": "現在の証明書を保持する場合は空欄にします",
   "identity.ssoPage.enableNow": "このプロバイダ経由のログインを有効にする",
-  "identity.ssoPage.removeProviderNotice": "{name} と封印済みのクライアント シークレットが削除されます。メンバーはこのプロバイダでログインできなくなります。",
+  "identity.ssoPage.removeProviderNotice":
+    "{name} と封印済みのクライアント シークレットが削除されます。メンバーはこのプロバイダでログインできなくなります。",
   "identity.ssoPage.domainsPlaceholder": "acme.example",
   "identity.ssoPage.issuerPlaceholder": "https://idp.acme.example",
   "identity.ssoPage.idpEntityPlaceholder": "https://idp.acme.example/metadata",
@@ -1088,15 +1229,19 @@ export default {
   "identity.agents.filterAll": "すべてのアクティビティ",
   "identity.agents.filterPlaces": "会議とスペース",
   "identity.scim.title": "SCIM プロビジョニング",
-  "identity.scim.lead": "SCIM 2.0 で Okta、Microsoft Entra ID、Google Cloud Identity のいずれかに接続すると、ユーザー、部門、グループが自動でプロビジョニングされ、ユーザーが無効になるとすぐにセッションが取り消されます。",
+  "identity.scim.lead":
+    "SCIM 2.0 で Okta、Microsoft Entra ID、Google Cloud Identity のいずれかに接続すると、ユーザー、部門、グループが自動でプロビジョニングされ、ユーザーが無効になるとすぐにセッションが取り消されます。",
   "identity.scim.endpointHeading": "SCIM 2.0 エンドポイント",
-  "identity.scim.endpointLead": "ID プロバイダの SCIM 2.0 プロビジョニング設定で、このベース URL と組織専用の Bearer トークンを設定してください。",
+  "identity.scim.endpointLead":
+    "ID プロバイダの SCIM 2.0 プロビジョニング設定で、このベース URL と組織専用の Bearer トークンを設定してください。",
   "identity.scim.baseUrlLabel": "SCIM 2.0 ベース URL",
-  "identity.scim.idpGuide": "対応エンドポイントは /ServiceProviderConfig、/Schemas、/ResourceTypes、/Users（department、costCenter、employeeNumber、manager 用の Enterprise User 拡張機能付き）、/Groups です。Okta、Microsoft Entra ID、Google Cloud Identity で利用できます。",
+  "identity.scim.idpGuide":
+    "対応エンドポイントは /ServiceProviderConfig、/Schemas、/ResourceTypes、/Users（department、costCenter、employeeNumber、manager 用の Enterprise User 拡張機能付き）、/Groups です。Okta、Microsoft Entra ID、Google Cloud Identity で利用できます。",
   "identity.scim.copy": "コピー",
   "identity.scim.copied": "コピーしました",
   "identity.scim.tokensHeading": "Bearer トークン",
-  "identity.scim.tokensLead": "各トークンはこの組織でのみ使用でき、作成時に一度だけ表示されます。保存されるのはソルト付きの SHA-256 ハッシュのみです。",
+  "identity.scim.tokensLead":
+    "各トークンはこの組織でのみ使用でき、作成時に一度だけ表示されます。保存されるのはソルト付きの SHA-256 ハッシュのみです。",
   "identity.scim.createToken": "SCIM トークンを作成",
   "identity.scim.none": "SCIM Bearer トークンはまだありません。",
   "identity.scim.colName": "名前",
@@ -1117,16 +1262,21 @@ export default {
   "identity.scim.expiresDaysLabel": "有効日数（任意）",
   "identity.scim.expiresDaysHint": "無期限にするには空欄のままにします。期限を設ける場合は 1～730 日を入力します。",
   "identity.scim.issuedTitle": "{name} の SCIM トークン",
-  "identity.scim.issuedOnceWarning": "この Bearer トークンを今すぐコピーしてください。表示は今回限りで、このダイアログを閉じると再取得できません。",
+  "identity.scim.issuedOnceWarning":
+    "この Bearer トークンを今すぐコピーしてください。表示は今回限りで、このダイアログを閉じると再取得できません。",
   "identity.scim.bearerTokenLabel": "SCIM Bearer トークン",
   "identity.scim.revokeTitle": "{name} を取り消しますか？",
-  "identity.scim.revokeNotice": "{name} を取り消すと、このトークンを使うすべての SCIM 2.0 リクエストが直ちにブロックされます。",
+  "identity.scim.revokeNotice":
+    "{name} を取り消すと、このトークンを使うすべての SCIM 2.0 リクエストが直ちにブロックされます。",
   "identity.scim.deptOwnershipHeading": "部門ツリーの管理権限",
-  "identity.scim.deptOwnershipLead": "有効な SCIM トークンがある状態でこの設定をオンにすると、部門ツリーは SCIM の受信プロビジョニングに基づいて管理され、部門の手動での作成、編集、移動、アーカイブができなくなります。",
+  "identity.scim.deptOwnershipLead":
+    "有効な SCIM トークンがある状態でこの設定をオンにすると、部門ツリーは SCIM の受信プロビジョニングに基づいて管理され、部門の手動での作成、編集、移動、アーカイブができなくなります。",
   "identity.scim.ownsDepartmentTreeLabel": "部門ツリーを SCIM で管理する",
-  "identity.scim.ownsDepartmentTreeNeedsToken": "以下で有効な SCIM Bearer トークンを 1 つ以上設定するとロックが有効になります。",
+  "identity.scim.ownsDepartmentTreeNeedsToken":
+    "以下で有効な SCIM Bearer トークンを 1 つ以上設定するとロックが有効になります。",
   "identity.agents.tab.pending": "確認待ちの変更",
-  "identity.agents.pending.lead": "外部エージェントまたはワークスペース エージェントが準備した変更です。内容を確認すると反映されます。",
+  "identity.agents.pending.lead":
+    "外部エージェントまたはワークスペース エージェントが準備した変更です。内容を確認すると反映されます。",
   "identity.agents.pending.empty": "確認待ちの変更はありません。",
   "identity.agents.pending.viewDetails": "詳細を表示",
   "identity.agents.pending.hideDetails": "詳細を非表示",
@@ -1136,7 +1286,8 @@ export default {
   "identity.agents.pending.undo": "元に戻す",
   "identity.agents.pending.openToConfirm": "この変更を確定するには、先に詳細を開いてください。",
   "identity.agents.pending.cannotUndo": "確定後は元に戻せません。",
-  "identity.agents.pending.conflict": "この変更の準備後にファイルが変更されました。確定する前に詳細を確認してください。",
+  "identity.agents.pending.conflict":
+    "この変更の準備後にファイルが変更されました。確定する前に詳細を確認してください。",
   "identity.agents.pending.confirmedNotice": "変更を確定して適用しました。",
   "identity.agents.pending.discardedNotice": "確認待ちの変更を破棄しました。",
   "identity.agents.pending.undoneNotice": "変更を元に戻しました。",
@@ -1159,28 +1310,38 @@ export default {
   "identity.admin.identity.sso.name": "シングルサインオン",
   "identity.admin.identity.scim.name": "SCIM プロビジョニング",
   "identity.setup.administrator.title": "管理者と組織",
-  "identity.setup.administrator.description": "ワークスペースの管理者とログイン方法、組織名、言語、書式、タイムゾーンを設定します。",
+  "identity.setup.administrator.description":
+    "ワークスペースの管理者とログイン方法、組織名、言語、書式、タイムゾーンを設定します。",
   "identity.platformSetup.choose": "プラットフォームを選択",
   "identity.platformSetup.createApp": "アプリを作成",
   "identity.platformSetup.enterCredentials": "認証情報を入力",
   "identity.platformSetup.verify": "接続を確認",
   "identity.platformSetup.progress": "ボット設定の進捗",
   "identity.platformSetup.prepare": "{platform} を接続する前の準備",
-  "identity.platformSetup.workspace": "アプリをインストールできる、または承認を申請できるワークスペースを選択してください。",
-  "identity.platformSetup.slackPrepare": "まずここで設定を生成します。次の手順でマニフェストを使って Slack アプリを作成するか、既存のアプリを更新します。",
-  "identity.platformSetup.feishuPrepare": "「Credentials & Basic Info」で App ID と App Secret を確認し、次の手順でここに入力します。",
-  "identity.platformSetup.network": "外部への HTTPS および WebSocket 通信が可能なワーカーを稼働させ、メンバーがワークスペースの URL を開けるようにしてください。",
+  "identity.platformSetup.workspace":
+    "アプリをインストールできる、または承認を申請できるワークスペースを選択してください。",
+  "identity.platformSetup.slackPrepare":
+    "まずここで設定を生成します。次の手順でマニフェストを使って Slack アプリを作成するか、既存のアプリを更新します。",
+  "identity.platformSetup.feishuPrepare":
+    "「Credentials & Basic Info」で App ID と App Secret を確認し、次の手順でここに入力します。",
+  "identity.platformSetup.network":
+    "外部への HTTPS および WebSocket 通信が可能なワーカーを稼働させ、メンバーがワークスペースの URL を開けるようにしてください。",
   "identity.platformSetup.callbackHelp": "プラットフォームが公開 HTTPS エンドポイントに到達できる場合に選択します。",
   "identity.platformSetup.import": "Slack にインポート",
-  "identity.platformSetup.slackKeys": "アプリをインストールした後、OAuth & Permissions から Bot User OAuth Token（xoxb-）を取得してください。",
-  "identity.platformSetup.feishuKeys": "同じカスタムアプリの「Credentials & Basic Info」から App ID と App Secret をコピーしてください。",
-  "identity.platformSetup.secretHint": "必要な認証情報がすべて揃った状態で保存すると、ボットの識別確認が行われます。保存されたシークレットが再表示されることはありません。",
+  "identity.platformSetup.slackKeys":
+    "アプリをインストールした後、OAuth & Permissions から Bot User OAuth Token（xoxb-）を取得してください。",
+  "identity.platformSetup.feishuKeys":
+    "同じカスタムアプリの「Credentials & Basic Info」から App ID と App Secret をコピーしてください。",
+  "identity.platformSetup.secretHint":
+    "必要な認証情報がすべて揃った状態で保存すると、ボットの識別確認が行われます。保存されたシークレットが再表示されることはありません。",
   "identity.platformSetup.apply": "権限を申請",
-  "identity.platformSetup.applyHint": "「Permissions」でテナント権限を選択し、以下の各コードを検索して追加してください。必要な場合は承認を申請します。",
+  "identity.platformSetup.applyHint":
+    "「Permissions」でテナント権限を選択し、以下の各コードを検索して追加してください。必要な場合は承認を申請します。",
   "identity.platformSetup.tenantScopes": "テナント権限（{count}）",
   "identity.platformSetup.botScopes": "ボットトークンのスコープ（{count}）",
   "identity.platformSetup.events": "イベントの購読",
-  "identity.platformSetup.slackEvents": "Event Subscriptions でイベントを有効にし、Subscribe to bot events を確認して、Socket Mode をオンのままにしてください。",
+  "identity.platformSetup.slackEvents":
+    "Event Subscriptions でイベントを有効にし、Subscribe to bot events を確認して、Socket Mode をオンのままにしてください。",
   "identity.platformSetup.viewManifest": "設定 JSON を表示",
   "identity.platformSetup.mentions": "ボットへのメンションを読み取る",
   "identity.platformSetup.direct": "ボット宛てのダイレクトメッセージを読み取る",
@@ -1198,49 +1359,74 @@ export default {
   "identity.platformSetup.checkedAt": "ステータス確認時刻: {time}",
   "identity.platformSetup.checking": "確認中…",
   "identity.platformSetup.confirm": "イベント受信を確認",
-  "identity.platformSetup.worker": "ワーカーの接続を待機しています。上記の接続ステータスを確認し、問題を解決してからページを再読み込みしてください。",
-  "identity.platformSetup.verifyAddress": "プラットフォームによるリクエスト URL の検証を待機しています。開発者コンソールにこの URL を保存してください。",
-  "identity.platformSetup.transportReady": "接続が確認されました。イベント購読を確認したうえで、チャットアプリでメッセージのテストを行ってください。",
-  "identity.platformSetup.manual": "チャットアプリで返信を確認してください。このページからテストメッセージは送信されません。",
-  "identity.platformSetup.testInvite": "{app} に直接メッセージを送るか、社内グループに招待して @メンションしてください。",
-  "identity.platformSetup.testLink": "初回利用時は、自分だけに表示される専用リンクを開き、ワークスペースにサインインして返信を許可してください。",
-  "identity.platformSetup.testReply": "もう一度メッセージを送信して返信を確認してください。ワークスペースのデータに基づく回答は、共有するまで非公開のままになります。",
-  "identity.platformSetup.testHelp": "リンクが届かない場合は、アプリの対象範囲とイベント設定を確認してください。連携後も返信がない場合は、ワークスペースのチャットモデルを確認してください。",
+  "identity.platformSetup.worker":
+    "ワーカーの接続を待機しています。上記の接続ステータスを確認し、問題を解決してからページを再読み込みしてください。",
+  "identity.platformSetup.verifyAddress":
+    "プラットフォームによるリクエスト URL の検証を待機しています。開発者コンソールにこの URL を保存してください。",
+  "identity.platformSetup.transportReady":
+    "接続が確認されました。イベント購読を確認したうえで、チャットアプリでメッセージのテストを行ってください。",
+  "identity.platformSetup.manual":
+    "チャットアプリで返信を確認してください。このページからテストメッセージは送信されません。",
+  "identity.platformSetup.testInvite":
+    "{app} に直接メッセージを送るか、社内グループに招待して @メンションしてください。",
+  "identity.platformSetup.testLink":
+    "初回利用時は、自分だけに表示される専用リンクを開き、ワークスペースにサインインして返信を許可してください。",
+  "identity.platformSetup.testReply":
+    "もう一度メッセージを送信して返信を確認してください。ワークスペースのデータに基づく回答は、共有するまで非公開のままになります。",
+  "identity.platformSetup.testHelp":
+    "リンクが届かない場合は、アプリの対象範囲とイベント設定を確認してください。連携後も返信がない場合は、ワークスペースのチャットモデルを確認してください。",
   "identity.platformSetup.details": "機能と認証情報",
   "identity.platformSetup.both": "ロングコネクションまたは HTTPS コールバック",
   "identity.platformSetup.transport": "接続方法",
   "identity.platformSetup.socket": "ロングコネクション",
   "identity.platformSetup.callback": "HTTPS コールバック",
   "identity.platformSetup.socketHint": "プライベートネットワークに推奨されます。公開コールバック URL は不要です。",
-  "identity.platformSetup.callbackHint": "設定を生成する前に、WORKSPACE_URL にワークスペースの公開 HTTPS アドレスを設定してください。",
+  "identity.platformSetup.callbackHint":
+    "設定を生成する前に、WORKSPACE_URL にワークスペースの公開 HTTPS アドレスを設定してください。",
   "identity.platformSetup.change": "接続方法を変更",
-  "identity.platformSetup.switchNote": "現在の接続を停止し、その方式固有の認証情報を消去します。共通の認証情報と連携済みアカウントは維持されます。プラットフォーム側のアプリ設定もあわせて更新してください。",
+  "identity.platformSetup.switchNote":
+    "現在の接続を停止し、その方式固有の認証情報を消去します。共通の認証情報と連携済みアカウントは維持されます。プラットフォーム側のアプリ設定もあわせて更新してください。",
   "identity.platformSetup.connecting": "接続を待機中",
   "identity.platformSetup.console": "{platform} 開発者コンソールを開く",
-  "identity.platformSetup.teamHint": "ブラウザーで Slack を開き、app.slack.com/client/T…/C… の URL から T… の部分をコピーしてください。",
-  "identity.platformSetup.slackApp": "Create New App → From a manifest を選択し、対象のワークスペースを選んで JSON を貼り付けます。既存のアプリの場合は App Manifest を更新してください。",
-  "identity.platformSetup.slackSocket": "Socket Mode を有効にします。Basic Information → App-Level Tokens で、このスコープを含むトークンを生成してください。",
-  "identity.platformSetup.slackCallback": "Socket Mode を無効にします。Event Subscriptions でリクエスト URL を検証する前に、Basic Information の Signing Secret をここに保存してください。",
-  "identity.platformSetup.slackInstall": "ボットの権限を確認し、アプリをインストールまたは再インストールします。承認を求められた場合は Slack 管理者に申請してください。",
-  "identity.platformSetup.feishuApp": "開発者コンソールでカスタムアプリを作成します。「Add features」から Bot を有効にしてください。",
-  "identity.platformSetup.feishuSubscribe": "「Events & Callbacks」でロングコネクションを選択し、これらのイベントを追加してください。",
-  "identity.platformSetup.feishuSocket": "OWS で接続済みになったら、「Events & Callbacks」へ進み、ロングコネクションを選択してこれらのイベントを追加してください。",
-  "identity.platformSetup.feishuCallback": "先に Verification Token と Encrypt Key をここに保存してください。その後、「Events & Callbacks」で生成されたリクエスト URL を入力し、これらのイベントを追加します。",
-  "identity.platformSetup.feishuInstall": "バージョンを作成し、利用可能なメンバー範囲を設定して公開審査に提出してください。",
+  "identity.platformSetup.teamHint":
+    "ブラウザーで Slack を開き、app.slack.com/client/T…/C… の URL から T… の部分をコピーしてください。",
+  "identity.platformSetup.slackApp":
+    "Create New App → From a manifest を選択し、対象のワークスペースを選んで JSON を貼り付けます。既存のアプリの場合は App Manifest を更新してください。",
+  "identity.platformSetup.slackSocket":
+    "Socket Mode を有効にします。Basic Information → App-Level Tokens で、このスコープを含むトークンを生成してください。",
+  "identity.platformSetup.slackCallback":
+    "Socket Mode を無効にします。Event Subscriptions でリクエスト URL を検証する前に、Basic Information の Signing Secret をここに保存してください。",
+  "identity.platformSetup.slackInstall":
+    "ボットの権限を確認し、アプリをインストールまたは再インストールします。承認を求められた場合は Slack 管理者に申請してください。",
+  "identity.platformSetup.feishuApp":
+    "開発者コンソールでカスタムアプリを作成します。「Add features」から Bot を有効にしてください。",
+  "identity.platformSetup.feishuSubscribe":
+    "「Events & Callbacks」でロングコネクションを選択し、これらのイベントを追加してください。",
+  "identity.platformSetup.feishuSocket":
+    "OWS で接続済みになったら、「Events & Callbacks」へ進み、ロングコネクションを選択してこれらのイベントを追加してください。",
+  "identity.platformSetup.feishuCallback":
+    "先に Verification Token と Encrypt Key をここに保存してください。その後、「Events & Callbacks」で生成されたリクエスト URL を入力し、これらのイベントを追加します。",
+  "identity.platformSetup.feishuInstall":
+    "バージョンを作成し、利用可能なメンバー範囲を設定して公開審査に提出してください。",
   "identity.platformSetup.tryBot": "チャットでテスト",
   "identity.platformSetup.reference": "権限とイベントを確認（{count} 個のボットスコープ）",
-  "identity.platformSetup.checkCredentials": "アプリとボットの認証情報が選択したワークスペースのものか確認して、もう一度お試しください。",
+  "identity.platformSetup.checkCredentials":
+    "アプリとボットの認証情報が選択したワークスペースのものか確認して、もう一度お試しください。",
   "identity.platformCredential.slack.appToken": "アプリレベルトークン（xapp-）",
   "identity.platformLink.accounts": "連携済みのチャットアカウント",
-  "identity.platformLink.start": "アカウントを連携するには、組織のボットに直接メッセージを送るか、社内チャンネルで @メンションしてください。自分だけに送信されたワンタイムリンクを開きます。期限切れの場合はボットにもう一度依頼してください。",
+  "identity.platformLink.start":
+    "アカウントを連携するには、組織のボットに直接メッセージを送るか、社内チャンネルで @メンションしてください。自分だけに送信されたワンタイムリンクを開きます。期限切れの場合はボットにもう一度依頼してください。",
   "identity.platformLink.remove": "連携を解除",
-  "identity.platformLink.stop": "このチャットアカウントは自分のエージェントにアクセスできなくなります。再連携するには、もう一度ボットにメンションしてください。",
+  "identity.platformLink.stop":
+    "このチャットアカウントは自分のエージェントにアクセスできなくなります。再連携するには、もう一度ボットにメンションしてください。",
   "identity.platformLink.confirmRemove": "連携解除を確認",
-  "identity.platformLink.privacy": "ダイレクトメッセージやグループでのメンションに対してボットが返信できるようにします。エージェントはあなたのワークスペース権限を使用します。ワークスペースのデータに基づく回答は、共有を選択するまで非公開に保たれます。",
-  "identity.platformLink.next": "リクエストをもう一度送信してください。グループでは毎回ボットにメンションする必要があります。操作の確認や回答の共有には個人用タスクリンクを使用してください。",
+  "identity.platformLink.privacy":
+    "ダイレクトメッセージやグループでのメンションに対してボットが返信できるようにします。エージェントはあなたのワークスペース権限を使用します。ワークスペースのデータに基づく回答は、共有を選択するまで非公開に保たれます。",
+  "identity.platformLink.next":
+    "リクエストをもう一度送信してください。グループでは毎回ボットにメンションする必要があります。操作の確認や回答の共有には個人用タスクリンクを使用してください。",
   "identity.platformLink.manage": "［マイ エージェント］でチャットアカウントを管理",
   "identity.platformName.dingtalk": "DingTalk",
   "identity.platformTask.kept": "この回答を非公開のままにしました。",
   "identity.platformTask.review": "共有前に内容を確認",
-  "identity.platformTask.keep": "非公開のままにする"
+  "identity.platformTask.keep": "非公開のままにする",
 };

@@ -1,15 +1,16 @@
 import { readFile } from "node:fs/promises";
-import { readZipArchive } from "../platform/server-core/src/data-export.ts";
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import type { ApprovalStarterTemplate } from "../platform/core/src/approvals.ts";
-import { routes } from "../platform/core/src/api.ts";
-import { makeMinimalPdf } from "./support/pdf";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { accountRoutes } from "../platform/core/src/accounts.ts";
-import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
-import { turnOnWithDefaults } from "./support/features";
-import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
+import { routes } from "../platform/core/src/api.ts";
+import type { ApprovalStarterTemplate } from "../platform/core/src/approvals.ts";
+import { readZipArchive } from "../platform/server-core/src/data-export.ts";
 import { captureApproval, expectBeside, expectReview } from "./support/approval-layout";
 import { expectContrast } from "./support/contrast";
+import { turnOnWithDefaults } from "./support/features";
+import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
+import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
+import { makeMinimalPdf } from "./support/pdf";
 
 async function postCap<T = unknown>(page: Page, origin: string, id: string, input: object = {}): Promise<T> {
   const res = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, {
@@ -20,7 +21,12 @@ async function postCap<T = unknown>(page: Page, origin: string, id: string, inpu
   return res.json() as Promise<T>;
 }
 
-async function joinMember(browser: Parameters<Parameters<typeof test>[1]>[0]["browser"], origin: string, inviteLink: string, name: string) {
+async function joinMember(
+  browser: Parameters<Parameters<typeof test>[1]>[0]["browser"],
+  origin: string,
+  inviteLink: string,
+  name: string,
+) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   const token = /#\/join\/([\w-]+)/.exec(inviteLink)![1];
@@ -33,9 +39,15 @@ async function joinMember(browser: Parameters<Parameters<typeof test>[1]>[0]["br
   return { ctx, page, id: session.principal.user.id as string };
 }
 
-test("Approvals Hub E2E: publish Discover starter template, live pre-submit route preview, return & resubmit, approve, and zh-CN parity", async ({ browser, page }) => {
+test("Approvals Hub E2E: publish Discover starter template, live pre-submit route preview, return & resubmit, approve, and zh-CN parity", async ({
+  browser,
+  page,
+}) => {
   test.setTimeout(180_000);
-  const server = await freshServer(`${CORE},files,drive,office,exchange,automation,notifications,approvals`, "embedded");
+  const server = await freshServer(
+    `${CORE},files,drive,office,exchange,automation,notifications,approvals`,
+    "embedded",
+  );
   const extraContexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
   try {
     // 1. Admin Ada sets up workspace and invites Grace (requester) and Linus (manager)
@@ -118,39 +130,60 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     expect((await preview.boundingBox())!.y).toBeGreaterThanOrEqual(formBox.y + formBox.height - 1);
     await expect(submit).toBeInViewport({ ratio: 1 });
     await captureApproval(grace.page, "approval-route-phone", preview);
-    const fields = await lineRow.locator("label").evaluateAll(labels => labels.map(label => label.getBoundingClientRect().width));
+    const fields = await lineRow
+      .locator("label")
+      .evaluateAll((labels) => labels.map((label) => label.getBoundingClientRect().width));
     expect(fields).toHaveLength(4);
     expect(Math.min(...fields)).toBeGreaterThanOrEqual(130);
     await grace.page.setViewportSize({ width: 1440, height: 900 });
 
     const { templates } = await postCap<{ templates: { id: string; slug: string }[] }>(
-      grace.page, server.origin, "approvals.template.list", { status: "published" },
+      grace.page,
+      server.origin,
+      "approvals.template.list",
+      { status: "published" },
     );
-    const templateId = templates.find(item => item.slug === "expense-claim")!.id;
+    const templateId = templates.find((item) => item.slug === "expense-claim")!.id;
     for (const title of ["Airfare estimate", "Hotel reservation"]) {
       const prior = await postCap<{ id: string }>(grace.page, server.origin, "approvals.request.create", {
-        templateId, title, formValues: { title, currency: "USD", items: [{ description: title, category: "Travel", amount: 300 }] },
+        templateId,
+        title,
+        formValues: { title, currency: "USD", items: [{ description: title, category: "Travel", amount: 300 }] },
       });
       await postCap(linus.page, server.origin, "approvals.request.decide", { id: prior.id, decision: "approved" });
     }
     async function sharedFile(kind: string, name: string) {
       const created = await grace.page.request.post(server.origin + "/workspace-api/files", {
-        headers: { origin: server.origin }, data: { kind, name, parentId: null },
+        headers: { origin: server.origin },
+        data: { kind, name, parentId: null },
       });
       expect(created.status(), await created.text()).toBe(201);
       const { id } = await created.json();
-      await postCap(grace.page, server.origin, "drive.access.grant", { id, subject: { kind: "user", id: linus.id }, role: "viewer" });
+      await postCap(grace.page, server.origin, "drive.access.grant", {
+        id,
+        subject: { kind: "user", id: linus.id },
+        role: "viewer",
+      });
       return id as string;
     }
     const attachments = [await sharedFile("doc", "Visit itinerary"), await sharedFile("sheet", "Visit expenses")];
     await postCap(grace.page, server.origin, "office.doc.write", {
-      id: attachments[0], text: "Customer visit itinerary\n\n09:00  Product workshop\n11:30  Customer feedback session\n14:00  Implementation review\n16:30  Next steps and owners",
+      id: attachments[0],
+      text: "Customer visit itinerary\n\n09:00  Product workshop\n11:30  Customer feedback session\n14:00  Implementation review\n16:30  Next steps and owners",
     });
     await postCap(grace.page, server.origin, "office.sheet.write", {
-      id: attachments[1], cell: "A1", rows: [["Item", "Estimate", "Actual"], ["Flight", 4200, 3800], ["Hotel", 300, 280]],
+      id: attachments[1],
+      cell: "A1",
+      rows: [
+        ["Item", "Estimate", "Actual"],
+        ["Flight", 4200, 3800],
+        ["Hotel", 300, 280],
+      ],
     });
     await postCap(grace.page, server.origin, "office.sheet.write", {
-      id: attachments[1], cell: "AA65", rows: [["Final reconciliation"]],
+      id: attachments[1],
+      cell: "AA65",
+      rows: [["Final reconciliation"]],
     });
     const links = grace.page.getByRole("dialog", { name: "Link approvals" });
     async function attachAndOpenLinks(dialog: Locator) {
@@ -188,17 +221,21 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await grace.page.setViewportSize({ width: 1440, height: 900 });
     await captureApproval(grace.page, "approval-picker-desktop", links);
     await grace.page.setViewportSize({ width: 375, height: 812 });
-    await expect.poll(() => options.evaluateAll(([first, second]) =>
-      second.getBoundingClientRect().top - first.getBoundingClientRect().bottom
-    )).toBeGreaterThanOrEqual(8);
+    await expect
+      .poll(() =>
+        options.evaluateAll(
+          ([first, second]) => second.getBoundingClientRect().top - first.getBoundingClientRect().bottom,
+        ),
+      )
+      .toBeGreaterThanOrEqual(8);
     await captureApproval(grace.page, "approval-picker-phone", links);
     await links.getByRole("button", { name: "Add selected (2)" }).click();
     const materials = modal.locator(".am-materials");
     await expect(materials.locator(".am-preview")).toHaveCount(4);
-    await materials.evaluate(node => node.scrollIntoView({ block: "center" }));
+    await materials.evaluate((node) => node.scrollIntoView({ block: "center" }));
     await captureApproval(grace.page, "approval-materials-phone", materials);
     await grace.page.setViewportSize({ width: 1440, height: 900 });
-    await materials.evaluate(node => node.scrollIntoView({ block: "center" }));
+    await materials.evaluate((node) => node.scrollIntoView({ block: "center" }));
     await captureApproval(grace.page, "approval-materials-desktop", materials);
 
     // Pre-submit route preview MUST resolve server-computed total & approver name BEFORE submit!
@@ -213,7 +250,9 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
 
     // 4. Linus sees the pending approval in "Awaiting me", opens it, runs Secretary Summary, and Returns for changes
     // During working hours the request's own notification can cover the reading pane actions.
-    await postCap(linus.page, server.origin, "notifications.attention.preferences.update", { pausedUntil: Date.now() + test.info().timeout });
+    await postCap(linus.page, server.origin, "notifications.attention.preferences.update", {
+      pausedUntil: Date.now() + test.info().timeout,
+    });
     await linus.page.setViewportSize({ width: 375, height: 812 });
     await linus.page.goto(`${server.origin}/#/approvals`);
     const filters = linus.page.getByRole("button", { name: "Filters", exact: true });
@@ -242,7 +281,9 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await linked.getByRole("button", { name: "Close" }).click();
     // A later edit must change neither the approved evidence nor its portable ZIP entry.
     await postCap(grace.page, server.origin, "office.sheet.write", {
-      id: attachments[1], cell: "AA65", rows: [["After submission"]],
+      id: attachments[1],
+      cell: "AA65",
+      rows: [["After submission"]],
     });
     const archive = linus.page.waitForEvent("download");
     await pane.getByRole("button", { name: "Download ZIP (2)" }).click();
@@ -255,7 +296,9 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     expect(entries.get("2 - Visit expenses.univer.json")?.toString()).toContain("Final reconciliation");
     expect(entries.get("2 - Visit expenses.univer.json")?.toString()).not.toContain("After submission");
     await postCap(grace.page, server.origin, "office.sheet.write", {
-      id: attachments[1], cell: "AA65", rows: [["Final reconciliation"]],
+      id: attachments[1],
+      cell: "AA65",
+      rows: [["Final reconciliation"]],
     });
     await linus.page.evaluate(() => window.scrollTo(0, 0));
     await linus.page.setViewportSize({ width: 375, height: 812 });
@@ -321,10 +364,24 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     // Drive keeps its primary version and shows the same supporting documents and restricted links.
     const report = await sharedFile("sheet", "Travel budget");
     await postCap(grace.page, server.origin, "office.sheet.write", {
-      id: report, cell: "A1", rows: [["Expense", "Budget", "Actual"], ["Airfare", 4200, 3800], ["Lodging", 300, 280], ["Total", 4500, 4080]],
+      id: report,
+      cell: "A1",
+      rows: [
+        ["Expense", "Budget", "Actual"],
+        ["Airfare", 4200, 3800],
+        ["Lodging", 300, 280],
+        ["Total", 4500, 4080],
+      ],
     });
     await postCap(grace.page, server.origin, "office.sheet.write", {
-      id: report, sheet: "Receipts", cell: "A1", rows: [["Reference", "Amount"], ["Train", 140], ["Taxi", 60]],
+      id: report,
+      sheet: "Receipts",
+      cell: "A1",
+      rows: [
+        ["Reference", "Amount"],
+        ["Train", 140],
+        ["Taxi", 60],
+      ],
     });
     await grace.page.goto(server.origin + "/#/files");
     await grace.page.getByRole("button", { name: "Actions for Travel budget" }).click();
@@ -333,7 +390,9 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const draft = grace.page.getByRole("dialog", { name: "Request file approval" });
     await draft.getByLabel("Select person").fill("Linus Torvalds");
     await draft.getByRole("option", { name: /Linus Torvalds/ }).click();
-    await draft.getByLabel("Message for approvers").fill("Please check the final travel costs against the approved estimates.");
+    await draft
+      .getByLabel("Message for approvers")
+      .fill("Please check the final travel costs against the approved estimates.");
     await attachAndOpenLinks(draft);
     await links.getByRole("searchbox").fill("Airfare");
     await links.getByText("Airfare estimate").click();
@@ -344,7 +403,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await draft.locator(".am-materials").scrollIntoViewIfNeeded();
     await captureApproval(grace.page, "drive-materials-desktop", draft.locator("form"));
     await grace.page.setViewportSize({ width: 375, height: 812 });
-    await draft.locator(".am-materials").evaluate(node => node.scrollIntoView({ block: "center" }));
+    await draft.locator(".am-materials").evaluate((node) => node.scrollIntoView({ block: "center" }));
     await captureApproval(grace.page, "drive-materials-phone", draft.locator("form"));
     await draft.getByRole("button", { name: "Send request" }).click();
     await expect(draft).toBeHidden();
@@ -356,7 +415,10 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await linus.page.getByRole("menuitem", { name: "Version history & approvals" }).click();
     async function verifyViewer(surface: Locator, id: string, marker: string) {
       const docVersion = await expectReview(surface);
-      const result = await postCap<{ snapshot: unknown }>(linus.page, server.origin, "office.version.snapshot", { id, docVersion });
+      const result = await postCap<{ snapshot: unknown }>(linus.page, server.origin, "office.version.snapshot", {
+        id,
+        docVersion,
+      });
       expect(JSON.stringify(result.snapshot)).toContain(marker);
     }
     const review = linus.page.locator(".dr-review");
@@ -372,15 +434,18 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(review.getByText("Receipts", { exact: true }).first()).toBeVisible();
     await captureApproval(linus.page, "drive-combined-desktop", review);
     const receipts = review.getByText("Receipts", { exact: true }).first();
-    const previousColor = await receipts.evaluate(node => getComputedStyle(node).color);
+    const previousColor = await receipts.evaluate((node) => getComputedStyle(node).color);
     await receipts.click();
-    await expect.poll(() => receipts.evaluate(node => getComputedStyle(node).color)).not.toBe(previousColor);
+    await expect.poll(() => receipts.evaluate((node) => getComputedStyle(node).color)).not.toBe(previousColor);
     await verifyViewer(review, report, "Reference");
     await captureApproval(linus.page, "drive-tabs-desktop", review);
     await review.locator(".am-materials").getByRole("button", { name: "Visit itinerary" }).click();
     await verifyViewer(review, attachments[0], "Product workshop");
     await expect(source).toContainText("Visit itinerary");
-    await expect(review.locator(".am-materials").getByRole("button", { name: "Visit itinerary" })).toHaveAttribute("aria-current", "true");
+    await expect(review.locator(".am-materials").getByRole("button", { name: "Visit itinerary" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
     await captureApproval(linus.page, "drive-attachment-desktop", review);
     await review.getByRole("button", { name: "Next file" }).click();
     await expect(source).toContainText("Visit expenses");
@@ -413,20 +478,39 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(review.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
 
     // Recreate the mixed-language snapshot written by older Chinese starter packs.
-    const { starters } = await postCap<{ starters: ApprovalStarterTemplate[] }>(page, server.origin, "approvals.template.starters");
-    const leave = starters.find(item => item.slug === "leave-request")!;
+    const { starters } = await postCap<{ starters: ApprovalStarterTemplate[] }>(
+      page,
+      server.origin,
+      "approvals.template.starters",
+    );
+    const leave = starters.find((item) => item.slug === "leave-request")!;
     const template = await postCap<{ id: string }>(page, server.origin, "approvals.template.create", {
-      slug: leave.slug, name: leave.nameZh, description: leave.descriptionZh, category: leave.category,
-      formSchema: leave.formSchema, chainSpec: leave.chainSpec, specialCases: leave.specialCases, publish: true,
+      slug: leave.slug,
+      name: leave.nameZh,
+      description: leave.descriptionZh,
+      category: leave.category,
+      formSchema: leave.formSchema,
+      chainSpec: leave.chainSpec,
+      specialCases: leave.specialCases,
+      publish: true,
     });
     const original = await postCap<{ id: string }>(grace.page, server.origin, "approvals.request.create", {
-      templateId: template.id, title: "年假申请", formValues: {
-        leaveType: "Annual", days: 2, startDate: "2026-12-17", endDate: "2026-12-18", reason: "休假期间由 Pat 代为处理日常咨询。",
+      templateId: template.id,
+      title: "年假申请",
+      formValues: {
+        leaveType: "Annual",
+        days: 2,
+        startDate: "2026-12-17",
+        endDate: "2026-12-18",
+        reason: "休假期间由 Pat 代为处理日常咨询。",
       },
     });
 
     const reviewerPrefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(
-      linus.page, server.origin, "localization.preferences.get", {},
+      linus.page,
+      server.origin,
+      "localization.preferences.get",
+      {},
     );
     await postCap(linus.page, server.origin, "localization.preferences.update", {
       changes: { uiLocale: { value: "zh-CN", expectedVersion: reviewerPrefs.preferences.uiLocale.version } },
@@ -444,20 +528,28 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
 
     // A custom non-financial request can be reviewed with its own document.
     const publication = await postCap<{ id: string }>(page, server.origin, "approvals.template.create", {
-      slug: "release-review", name: "内容发布审批", category: "project", publish: true,
-      formSchema: { fields: [
-        { id: "scope", label: "发布范围", type: "short_text", required: true },
-        { id: "notes", label: "发布说明", type: "paragraph" },
-      ] },
+      slug: "release-review",
+      name: "内容发布审批",
+      category: "project",
+      publish: true,
+      formSchema: {
+        fields: [
+          { id: "scope", label: "发布范围", type: "short_text", required: true },
+          { id: "notes", label: "发布说明", type: "paragraph" },
+        ],
+      },
       chainSpec: { nodes: [{ ...leave.chainSpec.nodes[0], label: "负责人审批" }] },
       specialCases: leave.specialCases,
     });
     const checklist = await sharedFile("doc", "发布检查清单");
     await postCap(grace.page, server.origin, "office.doc.write", {
-      id: checklist, text: "帮助中心发布检查清单\n\n1. 核对桌面和手机上的操作步骤。\n2. 验证所有帮助链接与截图。\n3. 确认客服团队已收到更新通知。",
+      id: checklist,
+      text: "帮助中心发布检查清单\n\n1. 核对桌面和手机上的操作步骤。\n2. 验证所有帮助链接与截图。\n3. 确认客服团队已收到更新通知。",
     });
     const release = await postCap<{ id: string }>(grace.page, server.origin, "approvals.request.create", {
-      templateId: publication.id, title: "帮助中心新版发布", attachments: [{ fileId: checklist }],
+      templateId: publication.id,
+      title: "帮助中心新版发布",
+      attachments: [{ fileId: checklist }],
       formValues: { scope: "中文帮助中心", notes: "更新新成员入门指南和常见问题，审核通过后发布。" },
     });
     await linus.page.goto(server.origin + "/#/approvals/" + release.id);
@@ -465,7 +557,10 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(documentButton).toBeVisible();
     await expect(queue.locator('[aria-current="page"]')).toContainText("帮助中心新版发布");
     await expect(pane).not.toContainText(/USD|费用明细|行程安排|关联审批单/);
-    for (const [layout, width, height] of [["desktop", 1440, 900], ["phone", 375, 812]] as const) {
+    for (const [layout, width, height] of [
+      ["desktop", 1440, 900],
+      ["phone", 375, 812],
+    ] as const) {
       await linus.page.setViewportSize({ width, height });
       await captureApproval(linus.page, "approval-release-" + layout, pane);
       await documentButton.click();
@@ -539,7 +634,9 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(designer.locator('[data-section="chain"]')).toBeFocused();
     const nav = designer.locator(".ap-designer-nav");
     const bar = page.locator(".ph-bar");
-    await expect.poll(async () => (await nav.boundingBox())!.y).toBeGreaterThanOrEqual((await bar.boundingBox())!.height - 1);
+    await expect
+      .poll(async () => (await nav.boundingBox())!.y)
+      .toBeGreaterThanOrEqual((await bar.boundingBox())!.height - 1);
     await captureApproval(page, "approval-designer-desktop", designer);
     const simulator = designer.locator(".ap-simulation");
     await simulator.locator("summary").click();
@@ -548,16 +645,20 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await simulator.getByLabel("总天数").fill("6");
     await expect(simulator.locator("li")).toHaveCount(2);
     await expect(simulator).toContainText("部门负责人");
-    await simulator.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await simulator.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await captureApproval(page, "route-test-desktop", designer);
     await page.setViewportSize({ width: 375, height: 812 });
-    await simulator.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await simulator.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await captureApproval(page, "route-test-phone", designer);
     await designer.getByRole("button", { name: "基本信息", exact: true }).click();
     await expect(designer.locator('[data-section="basics"]')).toBeFocused();
-    await expect.poll(async () => (await nav.boundingBox())!.y).toBeGreaterThanOrEqual((await bar.boundingBox())!.height - 1);
+    await expect
+      .poll(async () => (await nav.boundingBox())!.y)
+      .toBeGreaterThanOrEqual((await bar.boundingBox())!.height - 1);
     const navBox = (await nav.boundingBox())!;
-    expect((await designer.locator('[data-section="basics"]').boundingBox())!.y).toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
+    expect((await designer.locator('[data-section="basics"]').boundingBox())!.y).toBeGreaterThanOrEqual(
+      navBox.y + navBox.height - 1,
+    );
     await expect(designer.locator(".ap-designer-actions")).toBeInViewport();
     await captureApproval(page, "approval-designer-phone", designer);
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -650,9 +751,11 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await page.setViewportSize({ width: 390, height: 844 });
     expect((await simpleChain.boundingBox())!.y).toBeGreaterThan((await simpleFields.boundingBox())!.y);
     await captureApproval(page, "quick-zh-phone", designer);
-    const missingZh = await page.evaluate(() =>
-      (globalThis as unknown as { openWorkspaceMessages?: { missing: (locale: string) => { id: string }[] } })
-        .openWorkspaceMessages?.missing("zh-CN") ?? [],
+    const missingZh = await page.evaluate(
+      () =>
+        (
+          globalThis as unknown as { openWorkspaceMessages?: { missing: (locale: string) => { id: string }[] } }
+        ).openWorkspaceMessages?.missing("zh-CN") ?? [],
     );
     expect(missingZh.filter((m) => m.id.startsWith("approvals."))).toEqual([]);
   } finally {
@@ -663,7 +766,10 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
 
 test("An assistant proposal stays local until the author reviews and confirms publication", async ({ page }) => {
   test.setTimeout(180_000);
-  const server = await freshServer(`${CORE},files,drive,office,automation,features,models,notifications,approvals`, "embedded");
+  const server = await freshServer(
+    `${CORE},files,drive,office,automation,features,models,notifications,approvals`,
+    "embedded",
+  );
   const stub = await startModelStub();
   const call = (id: string, input: object = {}) => postCap(page, server.origin, id, input);
   try {
@@ -673,36 +779,80 @@ test("An assistant proposal stays local until the author reviews and confirms pu
     await skipStarterPack(page);
     await page.getByRole("button", { name: "Open the workspace" }).click();
     const { id } = await postCap<{ id: string }>(page, server.origin, "models.connection.create", {
-      preset: "openai-compatible", name: "Approval test", address: stub.url, key: STUB_KEY,
+      preset: "openai-compatible",
+      name: "Approval test",
+      address: stub.url,
+      key: STUB_KEY,
     });
     await call("models.connection.test", { id });
     await call("models.default.set", { kind: "chat", model: { connection: id, model: "gpt-4.1" } });
     await turnOnWithDefaults(call, ["approvals.drafts"]);
     const edits = [
       { action: "rename", name: "Policy release" },
-      { action: "insert", anchor: "step-1", node: {
-        id: "joint", label: "Management review", kind: "step", mode: "all", target: { kind: "manager", level: 2 },
-      } },
+      {
+        action: "insert",
+        anchor: "step-1",
+        node: {
+          id: "joint",
+          label: "Management review",
+          kind: "step",
+          mode: "all",
+          target: { kind: "manager", level: 2 },
+        },
+      },
     ];
     await fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "gpt-4.1", responses: [
-        { text: JSON.stringify({
-          name: "Leave", questions: [], fields: [{ id: "days", type: "number", label: "Days", required: true }],
-          nodes: [{ id: "manager", label: "Manager", kind: "step", mode: "all", target: { kind: "manager", level: 1 } }],
-          settings: { awayDelegate: true, showUpcomingProgress: null, remindAfterHours: null, escalateAfterHours: null },
-        }) },
-        { text: JSON.stringify({ questions: [], edits: [{ action: "insert", node: {
-          id: "wrong", label: "Substituted reviewer", kind: "step", mode: "all", target: { kind: "users", userIds: ["someone-else"] },
-        } }] }) },
-        { text: JSON.stringify({ questions: ["Which level?"], edits: [] }) },
-        { text: JSON.stringify({ questions: [], edits }) },
-      ] }),
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "gpt-4.1",
+        responses: [
+          {
+            text: JSON.stringify({
+              name: "Leave",
+              questions: [],
+              fields: [{ id: "days", type: "number", label: "Days", required: true }],
+              nodes: [
+                { id: "manager", label: "Manager", kind: "step", mode: "all", target: { kind: "manager", level: 1 } },
+              ],
+              settings: {
+                awayDelegate: true,
+                showUpcomingProgress: null,
+                remindAfterHours: null,
+                escalateAfterHours: null,
+              },
+            }),
+          },
+          {
+            text: JSON.stringify({
+              questions: [],
+              edits: [
+                {
+                  action: "insert",
+                  node: {
+                    id: "wrong",
+                    label: "Substituted reviewer",
+                    kind: "step",
+                    mode: "all",
+                    target: { kind: "users", userIds: ["someone-else"] },
+                  },
+                },
+              ],
+            }),
+          },
+          { text: JSON.stringify({ questions: ["Which level?"], edits: [] }) },
+          { text: JSON.stringify({ questions: [], edits }) },
+        ],
+      }),
     });
-    const created = await call("approvals.template.generate", { goal: "Create a leave workflow with required days and a manager review." });
+    const created = await call("approvals.template.generate", {
+      goal: "Create a leave workflow with required days and a manager review.",
+    });
     expect(created).toMatchObject({
-      issues: [], design: {
-        name: "Leave", formSchema: { fields: [{ id: "days", required: true }] },
+      issues: [],
+      design: {
+        name: "Leave",
+        formSchema: { fields: [{ id: "days", required: true }] },
         chainSpec: { nodes: [{ target: { kind: "manager", level: 1 } }] },
         specialCases: { awayDelegate: { enabled: true } },
       },
@@ -728,11 +878,17 @@ test("An assistant proposal stays local until the author reviews and confirms pu
     await expect(designer.locator(".ap-node")).toHaveCount(2);
     await designer.getByRole("button", { name: "Save and publish" }).click();
     await expect(dialog.getByText("Management review")).toBeVisible();
-    const before = await postCap<{ templates: unknown[] }>(page, server.origin, "approvals.template.list", { includeAll: true });
+    const before = await postCap<{ templates: unknown[] }>(page, server.origin, "approvals.template.list", {
+      includeAll: true,
+    });
     expect(before.templates).toHaveLength(0);
     await dialog.getByRole("button", { name: "Confirm publication" }).click();
     await expect(designer.getByText("Template version published.")).toBeVisible();
-    const after = await postCap<{ templates: { name: string; activeVersion: number }[] }>(page, server.origin, "approvals.template.list");
+    const after = await postCap<{ templates: { name: string; activeVersion: number }[] }>(
+      page,
+      server.origin,
+      "approvals.template.list",
+    );
     expect(after.templates).toMatchObject([{ name: "Policy release", activeVersion: 1 }]);
   } finally {
     await stub.close();
@@ -740,20 +896,28 @@ test("An assistant proposal stays local until the author reviews and confirms pu
   }
 });
 
-test("Quick templates, formatted proposals, staged department review and approved leave cover", async ({ browser, page }) => {
+test("Quick templates, formatted proposals, staged department review and approved leave cover", async ({
+  browser,
+  page,
+}) => {
   test.setTimeout(210_000);
   const server = await freshServer(`${CORE},files,drive,office,automation,notifications,approvals`, "embedded");
   const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
   async function member(name: string) {
     const invite = await postCap<{ link: string }>(page, server.origin, "organization.invitation.create", {
-      email: name.split(" ")[0].toLowerCase() + "@example.com", role: "member", link: true,
+      email: name.split(" ")[0].toLowerCase() + "@example.com",
+      role: "member",
+      link: true,
     });
     const user = await joinMember(browser, server.origin, invite.link, name);
     contexts.push(user.ctx);
     return user;
   }
   async function both(target: Page, name: string, surface: Locator) {
-    for (const [layout, size] of [["desktop", { width: 1440, height: 900 }], ["phone", { width: 390, height: 844 }]] as const) {
+    for (const [layout, size] of [
+      ["desktop", { width: 1440, height: 900 }],
+      ["phone", { width: 390, height: 844 }],
+    ] as const) {
       await target.setViewportSize(size);
       await target.evaluate(() => document.fonts.ready);
       await captureApproval(target, name + "-" + layout, surface);
@@ -771,24 +935,40 @@ test("Quick templates, formatted proposals, staged department review and approve
     const operations = await member("Sam Rivera");
     const substitute = await member("Alex Morgan");
     const director = await member("Robin Patel");
-    for (const [userId, managerId] of [[author.id, manager.id], [legal.id, director.id]]) {
+    for (const [userId, managerId] of [
+      [author.id, manager.id],
+      [legal.id, director.id],
+    ]) {
       await postCap(page, server.origin, "organization.member.profile.update", { userId, managerId });
     }
-    const legalDept = await postCap<{ id: string }>(page, server.origin, "organization.department.create", { name: "Legal", headIds: [legal.id] });
-    const opsDept = await postCap<{ id: string }>(page, server.origin, "organization.department.create", { name: "Operations", headIds: [operations.id] });
+    const legalDept = await postCap<{ id: string }>(page, server.origin, "organization.department.create", {
+      name: "Legal",
+      headIds: [legal.id],
+    });
+    const opsDept = await postCap<{ id: string }>(page, server.origin, "organization.department.create", {
+      name: "Operations",
+      headIds: [operations.id],
+    });
     await page.goto(server.origin + "/#/approvals/templates");
     await expect(page.locator(".ap-quick")).toHaveCount(4);
     await both(page, "quick-templates", page.locator(".ap-quick").first());
-    await page.locator(".ap-quick").filter({ hasText: "General request" }).getByRole("button", { name: "Customize" }).click();
+    await page
+      .locator(".ap-quick")
+      .filter({ hasText: "General request" })
+      .getByRole("button", { name: "Customize" })
+      .click();
     const designer = page.locator(".ap-designer");
     await expect(designer.getByRole("button", { name: "Advanced setup" })).toBeVisible();
     await both(page, "quick-setup", designer);
     await designer.getByLabel("Who reviews this request?").selectOption("sequence");
     await expect(designer.locator(".ap-route-step")).toHaveCount(2);
-    for (const [layout, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]] as const) {
+    for (const [layout, width, height] of [
+      ["desktop", 1440, 900],
+      ["phone", 390, 844],
+    ] as const) {
       await page.setViewportSize({ width, height });
       const chain = designer.locator('[data-section="chain"]');
-      await chain.evaluate(node => node.scrollIntoView({ block: "center" }));
+      await chain.evaluate((node) => node.scrollIntoView({ block: "center" }));
       await expect(chain.locator(".ap-route-step").last()).toBeInViewport();
       await captureApproval(page, "quick-sequence-" + layout, designer);
     }
@@ -798,21 +978,47 @@ test("Quick templates, formatted proposals, staged department review and approve
     await designer.getByRole("button", { name: "Quick setup" }).click();
     await designer.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(page.locator(".ap-card").filter({ hasText: "General request" })).toHaveCount(0);
-    await page.locator(".ap-quick").filter({ hasText: "Time off" }).getByRole("button", { name: "Use & publish" }).click();
+    await page
+      .locator(".ap-quick")
+      .filter({ hasText: "Time off" })
+      .getByRole("button", { name: "Use & publish" })
+      .click();
     await expect(page.locator(".ap-card").filter({ hasText: "Time off" })).toBeVisible();
     const policy = await postCap<{ id: string }>(page, server.origin, "approvals.template.create", {
-      name: "Policy review", category: "general", publish: true,
+      name: "Policy review",
+      category: "general",
+      publish: true,
       formSchema: { fields: [{ id: "reason", label: "Proposal", type: "paragraph", required: true }] },
-      chainSpec: { showUpcomingProgress: true, nodes: [
-        { id: "manager", kind: "step", mode: "any_one", label: "Team lead", target: { kind: "manager" } },
-        { id: "joint", kind: "step", mode: "all", label: "Legal and Operations", target: {
-          kind: "department_heads", departmentIds: [legalDept.id, opsDept.id],
-        } },
-        { id: "director", kind: "step", mode: "any_one", label: "Final sign-off", target: { kind: "users", userIds: [director.id] } },
-      ] },
+      chainSpec: {
+        showUpcomingProgress: true,
+        nodes: [
+          { id: "manager", kind: "step", mode: "any_one", label: "Team lead", target: { kind: "manager" } },
+          {
+            id: "joint",
+            kind: "step",
+            mode: "all",
+            label: "Legal and Operations",
+            target: {
+              kind: "department_heads",
+              departmentIds: [legalDept.id, opsDept.id],
+            },
+          },
+          {
+            id: "director",
+            kind: "step",
+            mode: "any_one",
+            label: "Final sign-off",
+            target: { kind: "users", userIds: [director.id] },
+          },
+        ],
+      },
     });
     await page.reload();
-    await page.locator(".ap-card").filter({ hasText: "Policy review" }).getByRole("button", { name: "Edit", exact: true }).click();
+    await page
+      .locator(".ap-card")
+      .filter({ hasText: "Policy review" })
+      .getByRole("button", { name: "Edit", exact: true })
+      .click();
     await designer.getByRole("button", { name: "Approval chain", exact: true }).click();
     await designer.locator(".ap-node").filter({ hasText: "Legal and Operations" }).click();
     await designer.locator(".ap-inspect .ow-dept-trigger").click();
@@ -820,7 +1026,7 @@ test("Quick templates, formatted proposals, staged department review and approve
     await expect(departments.getByRole("checkbox", { checked: true })).toHaveCount(2);
     for (const layout of ["desktop", "phone"]) {
       if (layout === "phone") await page.setViewportSize({ width: 390, height: 844 });
-      await departments.evaluate(element => element.scrollIntoView({ block: "center" }));
+      await departments.evaluate((element) => element.scrollIntoView({ block: "center" }));
       await captureApproval(page, "department-setup-" + layout, departments);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -835,7 +1041,10 @@ test("Quick templates, formatted proposals, staged department review and approve
     await designer.getByLabel("Template name", { exact: true }).fill("Updated policy review");
     await versions.click();
     await expect(comparison.getByRole("listitem")).toHaveText("Template name");
-    for (const [layout, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]] as const) {
+    for (const [layout, width, height] of [
+      ["desktop", 1440, 900],
+      ["phone", 390, 844],
+    ] as const) {
       await page.setViewportSize({ width, height });
       await versions.click();
       await expect(comparison).toBeInViewport();
@@ -844,7 +1053,11 @@ test("Quick templates, formatted proposals, staged department review and approve
     await page.setViewportSize({ width: 1440, height: 900 });
     await designer.getByLabel("Template name", { exact: true }).fill("Policy review");
     await designer.getByRole("button", { name: "Cancel", exact: true }).click();
-    await page.locator(".ap-card").filter({ hasText: "Policy review" }).getByRole("button", { name: "Duplicate" }).click();
+    await page
+      .locator(".ap-card")
+      .filter({ hasText: "Policy review" })
+      .getByRole("button", { name: "Duplicate" })
+      .click();
     await expect(designer.getByLabel("Template name", { exact: true })).toHaveValue("Copy of Policy review");
     await expect(versions).toHaveCount(0);
     const copiedNodes = designer.locator(".ap-node");
@@ -876,7 +1089,9 @@ test("Quick templates, formatted proposals, staged department review and approve
     await editor.press("End");
     await editor.press("Enter");
     await editor.press("ControlOrMeta+b");
-    await author.page.keyboard.insertText("Run a four-week pilot with the service team. Track response times and review customer feedback before expanding coverage.");
+    await author.page.keyboard.insertText(
+      "Run a four-week pilot with the service team. Track response times and review customer feedback before expanding coverage.",
+    );
     await editor.press("Enter");
     await form.getByRole("button", { name: "Bulleted list" }).click();
     await author.page.keyboard.insertText("Operations will publish the weekend rota.");
@@ -892,7 +1107,10 @@ test("Quick templates, formatted proposals, staged department review and approve
     await full.getByRole("button", { name: "Return to form" }).click();
     await form.getByRole("button", { name: "Submit request" }).click();
     await expect(form).toBeHidden();
-    const { items } = await postCap<{ items: { id: string }[] }>(author.page, server.origin, "approvals.hub.list", { view: "sent", templateId: policy.id });
+    const { items } = await postCap<{ items: { id: string }[] }>(author.page, server.origin, "approvals.hub.list", {
+      view: "sent",
+      templateId: policy.id,
+    });
     const id = items[0].id;
     await legal.page.goto(server.origin + "/#/approvals");
     await legal.page.getByRole("button", { name: "All approvals" }).click();
@@ -915,10 +1133,16 @@ test("Quick templates, formatted proposals, staged department review and approve
     await both(legal.page, "leave-cover", leave);
     await leave.getByRole("button", { name: "Submit request" }).click();
     await expect(leave).toBeHidden();
-    const leaveRequest = (await postCap<{ items: { id: string }[] }>(legal.page, server.origin, "approvals.hub.list", { view: "sent" })).items[0];
-    const cover = () => postCap<{ delegate: { delegateUserId: string } | null }>(legal.page, server.origin, "approvals.delegate.get");
+    const leaveRequest = (
+      await postCap<{ items: { id: string }[] }>(legal.page, server.origin, "approvals.hub.list", { view: "sent" })
+    ).items[0];
+    const cover = () =>
+      postCap<{ delegate: { delegateUserId: string } | null }>(legal.page, server.origin, "approvals.delegate.get");
     expect((await cover()).delegate).toBeNull();
-    await postCap(director.page, server.origin, "approvals.request.decide", { id: leaveRequest.id, decision: "approved" });
+    await postCap(director.page, server.origin, "approvals.request.decide", {
+      id: leaveRequest.id,
+      decision: "approved",
+    });
     expect((await cover()).delegate?.delegateUserId).toBe(substitute.id);
     await legal.page.getByRole("button", { name: "Delegations", exact: true }).click();
     const delegation = legal.page.getByRole("dialog");
@@ -938,12 +1162,15 @@ test("Quick templates, formatted proposals, staged department review and approve
     await both(substitute.page, "joint-review", pane);
     await substitute.page.setViewportSize({ width: 390, height: 844 });
     await pane.getByRole("button", { name: "Approval chain" }).click();
-    await pane.locator(".ap-step-active").evaluate(element => element.scrollIntoView({ block: "center" }));
+    await pane.locator(".ap-step-active").evaluate((element) => element.scrollIntoView({ block: "center" }));
     await captureApproval(substitute.page, "joint-progress-phone", pane.locator(".ap-step-active"));
     const next = await postCap<{ steps: { status: string; decisions: { onBehalfOfUserId?: string }[] }[] }>(
-      substitute.page, server.origin, "approvals.request.decide", { id, decision: "approved" },
+      substitute.page,
+      server.origin,
+      "approvals.request.decide",
+      { id, decision: "approved" },
     );
-    expect(next.steps[1].decisions.some(d => d.onBehalfOfUserId === legal.id)).toBe(true);
+    expect(next.steps[1].decisions.some((d) => d.onBehalfOfUserId === legal.id)).toBe(true);
     expect(next.steps[2].status).toBe("active");
     await postCap(director.page, server.origin, "approvals.request.decide", { id, decision: "approved" });
     await author.page.goto(server.origin + "/#/approvals/" + id);
@@ -965,7 +1192,13 @@ test("Quick templates, formatted proposals, staged department review and approve
       "Publish the updated hours in the help center and include the local time zone. For cases that need specialist review, agree on a follow-up time with the customer.",
       "Review criteria",
       "Review response times, unresolved cases, and overtime each Monday. Revisit staffing if the queue grows for two weekends in a row.",
-      ...Array.from({ length: 30 }, (_, i) => "Service region " + (i + 1) + " — Confirm coverage with the local team and record exceptions in the shared handover log."),
+      ...Array.from(
+        { length: 30 },
+        (_, i) =>
+          "Service region " +
+          (i + 1) +
+          " — Confirm coverage with the local team and record exceptions in the shared handover log.",
+      ),
     ].join("\n");
     await editor.fill(notes);
     await form.getByRole("button", { name: "Expand editor" }).click();
@@ -975,9 +1208,11 @@ test("Quick templates, formatted proposals, staged department review and approve
     await writing.press("ArrowRight");
     await author.page.keyboard.insertText(" Final review on Monday.");
     await expect(writing).toContainText("handover log. Final review on Monday.");
-    await writing.evaluate(element => { element.scrollTop = 0; });
+    await writing.evaluate((element) => {
+      element.scrollTop = 0;
+    });
     await both(author.page, "long-writing", full);
-    expect(await writing.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+    expect(await writing.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
     await full.getByRole("button", { name: "Return to form" }).click();
     await expect(editor).toContainText("Final review on Monday.");
     await form.getByRole("button", { name: "Submit request" }).click();
@@ -985,7 +1220,9 @@ test("Quick templates, formatted proposals, staged department review and approve
     await expect(author.page.locator(".ap-reading-pane .ow-prose")).toContainText("Final review on Monday.");
     await both(author.page, "long-reading", author.page.locator(".ap-reading-pane"));
     await postCap(author.page, server.origin, "approvals.request.create", {
-      templateId: policy.id, title: "Service coverage handover", formValues: { reason: "Approve the handover plan." },
+      templateId: policy.id,
+      title: "Service coverage handover",
+      formValues: { reason: "Approve the handover plan." },
     });
     await manager.page.goto(server.origin + "/#/approvals");
     await manager.page.getByText("Summary for this list").click();
@@ -1004,9 +1241,15 @@ test("Quick templates, formatted proposals, staged department review and approve
   }
 });
 
-test("Review layouts fit submitted material before revealing it and preserve native controls", async ({ browser, page }) => {
+test("Review layouts fit submitted material before revealing it and preserve native controls", async ({
+  browser,
+  page,
+}) => {
   test.setTimeout(180_000);
-  const server = await freshServer(`${CORE},files,drive,office,exchange,automation,notifications,approvals`, "embedded");
+  const server = await freshServer(
+    `${CORE},files,drive,office,exchange,automation,notifications,approvals`,
+    "embedded",
+  );
   const { origin } = server;
   let member: Awaited<ReturnType<typeof joinMember>> | undefined;
   try {
@@ -1015,55 +1258,109 @@ test("Review layouts fit submitted material before revealing it and preserve nat
     await skipStarterPack(page);
     await page.getByRole("button", { name: "Open the workspace" }).click();
     const invite = await postCap<{ link: string }>(page, origin, "organization.invitation.create", {
-      email: "editor@example.com", role: "member", link: true,
+      email: "editor@example.com",
+      role: "member",
+      link: true,
     });
     member = await joinMember(browser, origin, invite.link, "Jordan Lee");
     const reviewer = member.page;
     const create = (input: object) => postCap<{ id: string }>(page, origin, "office.document.create", input);
     const brief = await create({
-      kind: "doc", name: "Launch brief",
+      kind: "doc",
+      name: "Launch brief",
       text: [
-        "# Launch brief", "Decision requested", "Approve the limited release of the partner portal to the pilot group on Monday.",
-        "# What changes", "Customers will be able to track project milestones, review signed proposals and contact the delivery team in one place.",
-        "# Readiness", "Support and Operations have reviewed the handover plan. They will meet at the end of the first two days to resolve open issues.",
-        ...Array.from({ length: 42 }, (_, i) => `Checkpoint ${i + 1}   Review feedback with the regional owners and document the next steps before expanding the pilot.`),
+        "# Launch brief",
+        "Decision requested",
+        "Approve the limited release of the partner portal to the pilot group on Monday.",
+        "# What changes",
+        "Customers will be able to track project milestones, review signed proposals and contact the delivery team in one place.",
+        "# Readiness",
+        "Support and Operations have reviewed the handover plan. They will meet at the end of the first two days to resolve open issues.",
+        ...Array.from(
+          { length: 42 },
+          (_, i) =>
+            `Checkpoint ${i + 1}   Review feedback with the regional owners and document the next steps before expanding the pilot.`,
+        ),
       ].join("\n"),
     });
-    const slides = await create({ kind: "slide", name: "Release plan", slides: [
-      { title: "Partner portal", body: "Pilot launch   /   Monday\nOperations and Support" },
-      { title: "Decision points", body: "Confirm the pilot group\nReview customer feedback\nSign off on the rollout" },
-    ] });
+    const slides = await create({
+      kind: "slide",
+      name: "Release plan",
+      slides: [
+        { title: "Partner portal", body: "Pilot launch   /   Monday\nOperations and Support" },
+        {
+          title: "Decision points",
+          body: "Confirm the pilot group\nReview customer feedback\nSign off on the rollout",
+        },
+      ],
+    });
     const board = await create({ kind: "board", name: "Service map" });
-    await postCap(page, origin, "office.board.add", { id: board.id, items: [
-      { type: "sticky", key: "pilot", color: "blue", text: "Pilot group", left: 1600, top: 1200 },
-      { type: "sticky", key: "feedback", color: "orange", text: "Collect feedback", left: 1880, top: 1200 },
-      { type: "sticky", key: "release", color: "green", text: "Roll out", left: 2160, top: 1200 },
-      { type: "connector", from: "pilot", to: "feedback" }, { type: "connector", from: "feedback", to: "release" },
-    ] });
+    await postCap(page, origin, "office.board.add", {
+      id: board.id,
+      items: [
+        { type: "sticky", key: "pilot", color: "blue", text: "Pilot group", left: 1600, top: 1200 },
+        { type: "sticky", key: "feedback", color: "orange", text: "Collect feedback", left: 1880, top: 1200 },
+        { type: "sticky", key: "release", color: "green", text: "Roll out", left: 2160, top: 1200 },
+        { type: "connector", from: "pilot", to: "feedback" },
+        { type: "connector", from: "feedback", to: "release" },
+      ],
+    });
     const table = await create({ kind: "base", name: "Pilot participants" });
-    await postCap(page, origin, "office.base.write", { id: table.id, records: [{ values: { Name: "North division" } }, { values: { Name: "West division" } }] });
+    await postCap(page, origin, "office.base.write", {
+      id: table.id,
+      records: [{ values: { Name: "North division" } }, { values: { Name: "West division" } }],
+    });
     const bytes = makeMinimalPdf(["Partner portal   /   Pilot acceptance checklist", "Sign-off and delivery"]);
     const upload = await page.request.post(origin + "/workspace-api/files", {
-      headers: { origin }, data: { kind: "upload", name: "Acceptance.pdf", mediaType: "application/pdf", size: bytes.length, parentId: null },
+      headers: { origin },
+      data: {
+        kind: "upload",
+        name: "Acceptance.pdf",
+        mediaType: "application/pdf",
+        size: bytes.length,
+        parentId: null,
+      },
     });
     expect(upload.status(), await upload.text()).toBe(201);
     const pdf = await upload.json();
     const put = async (data: Buffer) => {
-      const saved = await page.request.put(origin + routes.fileBytes(pdf.id), { headers: { origin, "content-type": "application/octet-stream" }, data });
+      const saved = await page.request.put(origin + routes.fileBytes(pdf.id), {
+        headers: { origin, "content-type": "application/octet-stream" },
+        data,
+      });
       expect(saved.ok(), await saved.text()).toBe(true);
     };
     await put(bytes);
     const files = [brief, slides, board, table, pdf];
     for (const { id } of files) {
-      await postCap(page, origin, "drive.access.grant", { id, subject: { kind: "user", id: member.id }, role: "viewer" });
+      await postCap(page, origin, "drive.access.grant", {
+        id,
+        subject: { kind: "user", id: member.id },
+        role: "viewer",
+      });
     }
     const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
-      slug: "launch", name: "Launch review", category: "project", publish: true,
+      slug: "launch",
+      name: "Launch review",
+      category: "project",
+      publish: true,
       formSchema: { fields: [{ id: "scope", label: "Scope", type: "short_text", required: true }] },
-      chainSpec: { nodes: [{ id: "lead", kind: "step", mode: "any_one", label: "Project lead", target: { kind: "users", userIds: [member.id] } }] },
+      chainSpec: {
+        nodes: [
+          {
+            id: "lead",
+            kind: "step",
+            mode: "any_one",
+            label: "Project lead",
+            target: { kind: "users", userIds: [member.id] },
+          },
+        ],
+      },
     });
     const request = await postCap<{ id: string }>(page, origin, "approvals.request.create", {
-      templateId: template.id, title: "Partner portal pilot", formValues: { scope: "Pilot group" },
+      templateId: template.id,
+      title: "Partner portal pilot",
+      formValues: { scope: "Pilot group" },
       attachments: files.map(({ id }) => ({ fileId: id })),
     });
     await put(makeMinimalPdf(["This replacement must not appear in the submitted version."]));
@@ -1071,12 +1368,17 @@ test("Review layouts fit submitted material before revealing it and preserve nat
     await reviewer.goto(origin + "/#/approvals/" + request.id);
     // Sample every frame so that a passing final screenshot cannot hide an exposed, unfitted canvas.
     const renderingErrors: string[] = [];
-    reviewer.on("pageerror", error => renderingErrors.push(error.message));
+    reviewer.on("pageerror", (error) => renderingErrors.push(error.message));
     const flash = await reviewer.evaluateHandle(() => {
       const issues = new Set<string>();
       function sample() {
         const host = document.querySelector<HTMLElement>(".dr-review-expanded .dv-office-host");
-        if (host && host.clientWidth > 0 && getComputedStyle(host).visibility === "visible" && Number(getComputedStyle(host).opacity) > 0) {
+        if (
+          host &&
+          host.clientWidth > 0 &&
+          getComputedStyle(host).visibility === "visible" &&
+          Number(getComputedStyle(host).opacity) > 0
+        ) {
           if (host.dataset.state === "loading") issues.add("Visible before fit");
           if (host.querySelector('[data-u-comp="workbench-skeleton-toolbar"]')) issues.add("Visible placeholder");
         }
@@ -1094,7 +1396,10 @@ test("Review layouts fit submitted material before revealing it and preserve nat
       await expectReview(viewer);
       await expect(host).toHaveCSS("visibility", "visible");
     };
-    for (const [layout, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]] as const) {
+    for (const [layout, width, height] of [
+      ["desktop", 1440, 900],
+      ["phone", 390, 844],
+    ] as const) {
       await reviewer.setViewportSize({ width, height });
       await select("Launch brief");
       await captureApproval(reviewer, "fit-doc-" + layout, viewer);
@@ -1126,7 +1431,7 @@ test("Review layouts fit submitted material before revealing it and preserve nat
       await select("Pilot participants");
       await expect(viewer.locator(".dr-review-navigation")).toHaveCount(0);
       await captureApproval(reviewer, "fit-base-" + layout, viewer);
-      const original = reviewer.waitForResponse(response => {
+      const original = reviewer.waitForResponse((response) => {
         const url = new URL(response.url());
         return url.pathname === routes.fileContent(pdf.id) && url.searchParams.get("docVersion") === "1";
       });
@@ -1134,12 +1439,14 @@ test("Review layouts fit submitted material before revealing it and preserve nat
       expect(await (await original).body()).toEqual(bytes);
       const pages = host.locator("[data-pdf-scroll-container]");
       await expect(pages).toBeVisible();
-      await expect.poll(() => pages.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+      await expect.poll(() => pages.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
       await captureApproval(reviewer, "fit-pdf-" + layout, viewer);
-      await pages.evaluate(node => { node.scrollTop = node.scrollHeight; });
-      await expect.poll(() => pages.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+      await pages.evaluate((node) => {
+        node.scrollTop = node.scrollHeight;
+      });
+      await expect.poll(() => pages.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
     }
-    expect(await flash.evaluate(issues => Array.from(issues))).toEqual([]);
+    expect(await flash.evaluate((issues) => Array.from(issues))).toEqual([]);
     expect(renderingErrors).toEqual([]);
 
     // The generic upload route opens today's bytes. History must use the pinned viewer instead.
@@ -1149,7 +1456,7 @@ test("Review layouts fit submitted material before revealing it and preserve nat
     await page.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const history = page.locator(".dr-versions-section");
     await history.locator("summary").click();
-    const requested = page.waitForResponse(response => {
+    const requested = page.waitForResponse((response) => {
       const url = new URL(response.url());
       return url.pathname === routes.fileContent(pdf.id) && url.searchParams.get("docVersion") === "1";
     });
@@ -1164,21 +1471,31 @@ test("Review layouts fit submitted material before revealing it and preserve nat
   }
 });
 
-test("Approval designer simulates effective limits as the amount changes without publishing", async ({ browser, page }) => {
+test("Approval designer simulates effective limits as the amount changes without publishing", async ({
+  browser,
+  page,
+}) => {
   test.setTimeout(150_000);
   const server = await freshServer(`${CORE},files,drive,office,automation,approvals`);
   const { origin } = server;
   const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
   async function reviewer(name: string, roleName: string, amount: number) {
     const invite = await postCap<{ link: string }>(page, origin, "organization.invitation.create", {
-      email: name.split(" ")[0].toLowerCase() + "@example.com", role: "member", link: true,
+      email: name.split(" ")[0].toLowerCase() + "@example.com",
+      role: "member",
+      link: true,
     });
     const member = await joinMember(browser, origin, invite.link, name);
     contexts.push(member.ctx);
     const role = await postCap<{ id: string; version: number }>(page, origin, "organization.role.create", {
-      name: roleName, approvalLimit: { amount, currency: "CNY" },
+      name: roleName,
+      approvalLimit: { amount, currency: "CNY" },
     });
-    await postCap(page, origin, "organization.role.holder.assign", { roleId: role.id, userId: member.id, departmentId: null });
+    await postCap(page, origin, "organization.role.holder.assign", {
+      roleId: role.id,
+      userId: member.id,
+      departmentId: null,
+    });
     return { userId: member.id, role };
   }
   try {
@@ -1188,28 +1505,61 @@ test("Approval designer simulates effective limits as the amount changes without
     await page.getByRole("button", { name: "Open the workspace" }).click();
     const manager = await reviewer("Linus Chen", "Team lead", 10000);
     const director = await reviewer("Robin Patel", "Director", 50000);
-    const account = await page.request.get(origin + "/workspace-api/session").then(res => res.json());
-    await postCap(page, origin, "organization.member.profile.update", { userId: account.principal.user.id, managerId: manager.userId });
-    await postCap(page, origin, "organization.member.profile.update", { userId: manager.userId, managerId: director.userId });
-    const fields = [{ id: "cost", label: "Cost", type: "currency", required: true },
-      { id: "reason", label: "Reason", type: "short_text", required: true }];
+    const account = await page.request.get(origin + "/workspace-api/session").then((res) => res.json());
+    await postCap(page, origin, "organization.member.profile.update", {
+      userId: account.principal.user.id,
+      managerId: manager.userId,
+    });
+    await postCap(page, origin, "organization.member.profile.update", {
+      userId: manager.userId,
+      managerId: director.userId,
+    });
+    const fields = [
+      { id: "cost", label: "Cost", type: "currency", required: true },
+      { id: "reason", label: "Reason", type: "short_text", required: true },
+    ];
     const step = { kind: "step", id: "review", label: "Purchase review", mode: "any_one" };
     const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
-      name: "Purchase order", formSchema: { fields, amountFieldId: "cost", defaultCurrency: "CNY" }, publish: true,
-      chainSpec: { nodes: [{ ...step, target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain" } } }] },
+      name: "Purchase order",
+      formSchema: { fields, amountFieldId: "cost", defaultCurrency: "CNY" },
+      publish: true,
+      chainSpec: {
+        nodes: [
+          {
+            ...step,
+            target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain" } },
+          },
+        ],
+      },
     });
     await postCap(page, origin, "approvals.limit.change", {
-      roleId: manager.role.id, templateId: template.id, expectedRoleVersion: manager.role.version, expectedVersion: 0,
+      roleId: manager.role.id,
+      templateId: template.id,
+      expectedRoleVersion: manager.role.version,
+      expectedVersion: 0,
       approvalLimit: { amount: 5000, currency: "CNY" },
     });
     const draft = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
-      name: "Itemized order", publish: false, formSchema: { defaultCurrency: "CNY", fields: [
-        { id: "items", label: "Items", type: "line_items", totalFieldId: "total", sumColumnId: "subtotal", columns: [
-          { id: "title", label: "Item", type: "text", required: true },
-          { id: "subtotal", label: "Subtotal", type: "currency", required: true },
-        ] },
-        { id: "total", label: "Order total", type: "currency", readOnly: true },
-      ] }, chainSpec: { nodes: [{ ...step, target: { kind: "manager" } }] },
+      name: "Itemized order",
+      publish: false,
+      formSchema: {
+        defaultCurrency: "CNY",
+        fields: [
+          {
+            id: "items",
+            label: "Items",
+            type: "line_items",
+            totalFieldId: "total",
+            sumColumnId: "subtotal",
+            columns: [
+              { id: "title", label: "Item", type: "text", required: true },
+              { id: "subtotal", label: "Subtotal", type: "currency", required: true },
+            ],
+          },
+          { id: "total", label: "Order total", type: "currency", readOnly: true },
+        ],
+      },
+      chainSpec: { nodes: [{ ...step, target: { kind: "manager" } }] },
     });
     const templates = origin + "/#/approvals/templates";
     const designer = page.locator(".ap-designer");
@@ -1235,7 +1585,7 @@ test("Approval designer simulates effective limits as the amount changes without
     await expect(panel.locator(":scope > .ap-simulation .ap-route-summary > li")).toHaveCount(2);
     await panel.locator(".ap-before summary").click();
     await expect(panel.locator(".ap-before .ap-route-summary > li")).toHaveCount(1);
-    await panel.locator(".ap-before").evaluate(node => node.scrollIntoView({ block: "center" }));
+    await panel.locator(".ap-before").evaluate((node) => node.scrollIntoView({ block: "center" }));
     await captureApproval(page, "draft-limit-comparison", panel);
     await list.getByRole("button", { name: "Undo" }).click();
     await sample.fill("8000");
@@ -1250,7 +1600,9 @@ test("Approval designer simulates effective limits as the amount changes without
     await designer.getByLabel("Approver rule").selectOption("amount");
     await expect(panel).toContainText("Amount from Order total");
     await panel.getByLabel("Start with").selectOption("role_holders");
-    await expect(designer.locator(".ap-inspect")).toContainText("Reviewers approve in sequence until one has a sufficient limit.");
+    await expect(designer.locator(".ap-inspect")).toContainText(
+      "Reviewers approve in sequence until one has a sufficient limit.",
+    );
     await expect(designer.locator("details.ap-simulation")).toHaveCount(0);
     await panel.locator(".ap-draft-limits summary").click();
     await panel.getByLabel("Organization role").selectOption(manager.role.id);
@@ -1260,12 +1612,20 @@ test("Approval designer simulates effective limits as the amount changes without
     await sample.fill("12000");
     await expect(panel.locator(":scope > .ap-simulation .ap-route-summary > li")).toHaveCount(2);
     await expect(panel.locator(".ap-error")).toHaveCount(0);
-    const updated = page.waitForResponse(response => response.url().endsWith("/approvals.template.update"));
+    const updated = page.waitForResponse((response) => response.url().endsWith("/approvals.template.update"));
     await designer.getByRole("button", { name: "Save draft" }).click();
     expect(await (await updated).json()).toMatchObject({
-      formSchema: { amountFieldId: "total" }, chainSpec: { nodes: [{ target: {
-        kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "role_holders", requireCoverage: true },
-      } }] },
+      formSchema: { amountFieldId: "total" },
+      chainSpec: {
+        nodes: [
+          {
+            target: {
+              kind: "manager_chain",
+              stopRule: { kind: "until_approval_limit", source: "role_holders", requireCoverage: true },
+            },
+          },
+        ],
+      },
     });
     await expect(list).toContainText("6,000.00");
     await designer.getByRole("button", { name: "Save and publish" }).click();
@@ -1293,20 +1653,28 @@ test("Approval designer simulates effective limits as the amount changes without
     await expect(steps.last()).toContainText(/Within limit.*Robin Patel.*General limit/);
     await expect(panel.locator(".ap-error")).toHaveCount(0);
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
-      await panel.evaluate(node => node.scrollIntoView({ block: "center" }));
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
+      await panel.evaluate((node) => node.scrollIntoView({ block: "center" }));
       await manage.hover();
       await expectContrast(manage);
       await captureApproval(page, "amount-review-desktop-" + theme, panel);
     }
     const endpoint = "**/capabilities/approvals.template.simulate";
     let release!: () => void;
-    const delayed = new Promise<void>(resolve => { release = resolve; });
-    await page.route(endpoint, async route => {
-      await delayed;
-      await route.continue().catch(() => undefined);
-    }, { times: 1 });
-    const pending = page.waitForRequest(request => request.url().endsWith("/approvals.template.simulate"));
+    const delayed = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(
+      endpoint,
+      async (route) => {
+        await delayed;
+        await route.continue().catch(() => undefined);
+      },
+      { times: 1 },
+    );
+    const pending = page.waitForRequest((request) => request.url().endsWith("/approvals.template.simulate"));
     await sample.fill("50001");
     await pending;
     await expect(panel.getByRole("progressbar")).toBeVisible();
@@ -1316,7 +1684,7 @@ test("Approval designer simulates effective limits as the amount changes without
     await expect(steps.first()).toContainText("Within limit");
     await sample.clear();
     await expect(steps).toHaveCount(0);
-    await page.route(endpoint, route => route.abort(), { times: 1 });
+    await page.route(endpoint, (route) => route.abort(), { times: 1 });
     await sample.fill("8000");
     await panel.getByRole("button", { name: "Try again" }).click();
     await expect(steps).toHaveCount(2);
@@ -1328,7 +1696,11 @@ test("Approval designer simulates effective limits as the amount changes without
     await expect(steps).toHaveCount(2);
     await sample.fill("50001");
     await expect(panel.locator(".ap-error")).toContainText("No approver");
-    const prefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(page, origin, "localization.preferences.get");
+    const prefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(
+      page,
+      origin,
+      "localization.preferences.get",
+    );
     await postCap(page, origin, "localization.preferences.update", {
       changes: { uiLocale: { value: "zh-CN", expectedVersion: prefs.preferences.uiLocale.version } },
     });
@@ -1345,26 +1717,37 @@ test("Approval designer simulates effective limits as the amount changes without
     await expect(steps.last()).toContainText("额度足够");
     await designer.getByRole("button", { name: "进入全屏" }).click();
     await page.setViewportSize({ width: 1440, height: 900 });
-    await panel.evaluate(node => node.scrollIntoView({ block: "center" }));
+    await panel.evaluate((node) => node.scrollIntoView({ block: "center" }));
     await captureApproval(page, "amount-review-zh-desktop", panel);
     await page.setViewportSize({ width: 390, height: 844 });
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
-      await panel.evaluate(node => node.scrollIntoView({ block: "center" }));
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
+      await panel.evaluate((node) => node.scrollIntoView({ block: "center" }));
       await expect(steps.last()).toBeInViewport();
       await captureApproval(page, "amount-review-phone-" + theme, panel);
     }
     await panel.getByLabel("模拟金额").fill("50001");
     await expect(panel.locator(".ap-error")).toContainText("审批链中无人");
-    const stored = await postCap<{ templates: { id: string; activeVersion: number }[] }>(page, origin, "approvals.template.list");
-    expect(stored.templates.filter(item => item.activeVersion).map(item => [item.id, item.activeVersion])).toEqual([[template.id, 1]]);
+    const stored = await postCap<{ templates: { id: string; activeVersion: number }[] }>(
+      page,
+      origin,
+      "approvals.template.list",
+    );
+    expect(stored.templates.filter((item) => item.activeVersion).map((item) => [item.id, item.activeVersion])).toEqual([
+      [template.id, 1],
+    ]);
   } finally {
     for (const context of contexts) await context.close();
     await server.stop();
   }
 });
 
-test("Approval limits follow role privileges, published workflows and versioned Directory edits", async ({ browser, page }) => {
+test("Approval limits follow role privileges, published workflows and versioned Directory edits", async ({
+  browser,
+  page,
+}) => {
   test.setTimeout(150_000);
   const server = await freshServer(`${CORE},files,drive,office,automation,approvals`);
   const { origin } = server;
@@ -1378,29 +1761,55 @@ test("Approval limits follow role privileges, published workflows and versioned 
     await skipStarterPack(page);
     await page.getByRole("button", { name: "Open the workspace" }).click();
     const invitation = await postCap<{ link: string }>(page, origin, "organization.invitation.create", {
-      email: "rolemanager@example.com", role: "member", link: true,
+      email: "rolemanager@example.com",
+      role: "member",
+      link: true,
     });
     member = await joinMember(browser, origin, invitation.link, "Alex Chen");
     const role = await postCap<{ id: string }>(page, origin, "organization.role.create", {
-      name: "Engineering", approvalLimit: { amount: 3000, currency: "CNY" }, attributes: { code: "ENG" },
+      name: "Engineering",
+      approvalLimit: { amount: 3000, currency: "CNY" },
+      attributes: { code: "ENG" },
     });
-    await postCap(page, origin, "organization.role.holder.assign", { roleId: role.id, userId: member.id, departmentId: null });
+    await postCap(page, origin, "organization.role.holder.assign", {
+      roleId: role.id,
+      userId: member.id,
+      departmentId: null,
+    });
     const step = { kind: "step", id: "review", label: "Review", mode: "any_one" };
     const fixed = { nodes: [{ ...step, target: { kind: "manager" } }] };
     const formSchema = { fields: [{ id: "cost", label: "Cost", type: "number" }], amountFieldId: "cost" };
     const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
-      name: "Equipment purchase", formSchema, publish: true, chainSpec: { nodes: [{ ...step,
-        target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain" } },
-      }] },
+      name: "Equipment purchase",
+      formSchema,
+      publish: true,
+      chainSpec: {
+        nodes: [
+          {
+            ...step,
+            target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain" } },
+          },
+        ],
+      },
     });
-    await postCap(page, origin, "approvals.template.update", { id: template.id, name: "Pending changes", chainSpec: fixed, publish: false });
-    await postCap(page, origin, "approvals.template.create", { name: "Fixed review", formSchema, chainSpec: fixed, publish: true });
+    await postCap(page, origin, "approvals.template.update", {
+      id: template.id,
+      name: "Pending changes",
+      chainSpec: fixed,
+      publish: false,
+    });
+    await postCap(page, origin, "approvals.template.create", {
+      name: "Fixed review",
+      formSchema,
+      chainSpec: fixed,
+      publish: true,
+    });
     await page.goto(admin + "organization.orgRoles");
     const row = page.getByRole("row").filter({ hasText: "Engineering" }).first();
     await row.getByRole("button", { name: "Edit" }).click();
     await expect(dialog).not.toContainText(/limit|currency/i);
     await dialog.getByLabel("Name", { exact: true }).fill("Engineering lead");
-    const rename = page.waitForRequest(req => req.url().endsWith("/capabilities/organization.role.update"));
+    const rename = page.waitForRequest((req) => req.url().endsWith("/capabilities/organization.role.update"));
     await dialog.getByRole("button", { name: "Save" }).click();
     expect((await rename).postDataJSON()).not.toHaveProperty("approvalLimit");
     await expect(dialog).toBeHidden();
@@ -1410,7 +1819,9 @@ test("Approval limits follow role privileges, published workflows and versioned 
     await expect(entry).toContainText("CNY");
     const add = panel.getByRole("button", { name: "Add limit" });
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await add.hover();
       await expectContrast(add);
       await captureApproval(page, "limits-desktop-" + theme, panel);
@@ -1426,15 +1837,22 @@ test("Approval limits follow role privileges, published workflows and versioned 
     await dialog.getByLabel("Maximum amount").fill("-1");
     await expect(save).toBeDisabled();
     await dialog.getByLabel("Maximum amount").fill("0");
-    const changed = page.waitForRequest(req => req.url().endsWith("/capabilities/organization.role.update"));
+    const changed = page.waitForRequest((req) => req.url().endsWith("/capabilities/organization.role.update"));
     await save.click();
     const update = (await changed).postDataJSON();
-    expect(update).toEqual({ id: role.id, expectedVersion: expect.any(Number), approvalLimit: { amount: 0, currency: "CNY" } });
+    expect(update).toEqual({
+      id: role.id,
+      expectedVersion: expect.any(Number),
+      approvalLimit: { amount: 0, currency: "CNY" },
+    });
     await expect(dialog).toBeHidden();
     await page.reload();
     await entry.getByRole("button", { name: "Edit" }).click();
     await expect(dialog.getByLabel("Maximum amount")).toHaveValue("0");
-    await postCap(page, origin, "organization.role.update", { id: role.id, approvalLimit: { amount: 5000, currency: "USD" } });
+    await postCap(page, origin, "organization.role.update", {
+      id: role.id,
+      approvalLimit: { amount: 5000, currency: "USD" },
+    });
     await dialog.getByLabel("Maximum amount").fill("6000");
     await save.click();
     await expect(dialog.getByRole("alert")).toContainText("Reload");
@@ -1477,7 +1895,10 @@ test("Approval limits follow role privileges, published workflows and versioned 
     const assign = async (name: string, privileges: string[]) => {
       const custom = await postCap<{ id: string }>(page, origin, "admin.role.create", { name, privileges });
       return postCap<{ id: string }>(page, origin, "admin.role.assignment.assign", {
-        roleId: custom.id, principalKind: "user", principalId: member!.id, scopeKind: "organization",
+        roleId: custom.id,
+        principalKind: "user",
+        principalId: member!.id,
+        scopeKind: "organization",
       });
     };
     const reader = await assign("Reports only", ["approvals.analytics.read"]);
@@ -1491,14 +1912,18 @@ test("Approval limits follow role privileges, published workflows and versioned 
     await other.reload();
     await expect(other.getByRole("region", { name: "Approval limits" })).toBeVisible();
     await expect(other.locator(".ap-admin")).not.toContainText(/Analytics|Templates|Business categories/);
-    const prefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(other, origin, "localization.preferences.get");
+    const prefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(
+      other,
+      origin,
+      "localization.preferences.get",
+    );
     await postCap(other, origin, "localization.preferences.update", {
       changes: { uiLocale: { value: "zh-CN", expectedVersion: prefs.preferences.uiLocale.version } },
     });
     await other.setViewportSize({ width: 390, height: 844 });
     await other.reload();
     const historyReads: string[] = [];
-    other.on("request", request => {
+    other.on("request", (request) => {
       if (request.url().endsWith("/capabilities/approvals.template.get")) historyReads.push(request.url());
     });
     const mobile = other.getByRole("region", { name: "审批额度" });
@@ -1515,7 +1940,9 @@ test("Approval limits follow role privileges, published workflows and versioned 
     await expect(mobile).toContainText("5,000.00");
     const remove = mobile.getByRole("button", { name: "移除" });
     for (const theme of ["light", "dark"]) {
-      await other.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await other.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await remove.hover();
       await expectContrast(remove);
       await captureApproval(other, "limits-phone-" + theme, mobile);
@@ -1542,7 +1969,10 @@ test("Approval limits follow role privileges, published workflows and versioned 
 
 test("Business categories across Admin, the Approval Center, reports and Drive", async ({ browser, page }) => {
   test.setTimeout(180_000);
-  const server = await freshServer(`${CORE},files,drive,office,exchange,automation,notifications,approvals`, "embedded");
+  const server = await freshServer(
+    `${CORE},files,drive,office,exchange,automation,notifications,approvals`,
+    "embedded",
+  );
   const { origin } = server;
   let reviewer: Awaited<ReturnType<typeof joinMember>> | undefined;
   const go = (path: string) => page.goto(origin + "/#/" + path);
@@ -1550,12 +1980,15 @@ test("Business categories across Admin, the Approval Center, reports and Drive",
   const dialog = page.getByRole("dialog");
   const panel = page.locator(".ap-panel");
   async function both(name: string, surface: Locator, focus?: Locator) {
-    for (const [layout, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]] as const) {
+    for (const [layout, width, height] of [
+      ["desktop", 1440, 900],
+      ["phone", 390, 844],
+    ] as const) {
       await page.setViewportSize({ width, height });
-      if (focus) await focus.evaluate(el => el.scrollIntoView({ block: "center" }));
+      if (focus) await focus.evaluate((el) => el.scrollIntoView({ block: "center" }));
       await page.evaluate(async () => {
         await document.fonts.ready;
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       });
       await captureApproval(page, name + "-" + layout, surface);
     }
@@ -1567,7 +2000,9 @@ test("Business categories across Admin, the Approval Center, reports and Drive",
     await skipStarterPack(page);
     await button("Open the workspace").click();
     const invite = await postCap<{ link: string }>(page, origin, "organization.invitation.create", {
-      email: "lee@example.com", role: "member", link: true,
+      email: "lee@example.com",
+      role: "member",
+      link: true,
     });
     reviewer = await joinMember(browser, origin, invite.link, "Jordan Lee");
     await reviewer.page.goto(origin + "/#/approvals");
@@ -1582,13 +2017,20 @@ test("Business categories across Admin, the Approval Center, reports and Drive",
     await expect(memberPanel.getByRole("alert")).toContainText("permission to view this report");
     await expect(memberPanel.locator(".ap-metrics")).toHaveCount(0);
     await reviewer.page.goto(origin + "/#/approvals");
-    const prefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(page, origin, "localization.preferences.get");
+    const prefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(
+      page,
+      origin,
+      "localization.preferences.get",
+    );
     await postCap(page, origin, "localization.preferences.update", {
       changes: { uiLocale: { value: "zh-CN", expectedVersion: prefs.preferences.uiLocale.version } },
     });
     const team = await postCap<{ id: string }>(page, origin, "organization.department.create", { name: "客户成功部" });
-    const account = await page.request.get(origin + "/workspace-api/session").then(r => r.json());
-    await postCap(page, origin, "organization.member.departments.set", { userId: account.principal.user.id, primaryDepartmentId: team.id });
+    const account = await page.request.get(origin + "/workspace-api/session").then((r) => r.json());
+    await postCap(page, origin, "organization.member.departments.set", {
+      userId: account.principal.user.id,
+      primaryDepartmentId: team.id,
+    });
     await go("admin/p/approvals.management");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
@@ -1612,8 +2054,12 @@ test("Business categories across Admin, the Approval Center, reports and Drive",
     await both("edit-category", dialog);
     await dialog.getByRole("button", { name: "保存", exact: true }).click();
     await expect(panel.getByText("客户服务", { exact: true })).toBeVisible();
-    const catalog = await postCap<{ categories: { id: string; name: string }[] }>(page, origin, "approvals.category.list");
-    const service = catalog.categories.find(c => c.name === "客户服务")!.id;
+    const catalog = await postCap<{ categories: { id: string; name: string }[] }>(
+      page,
+      origin,
+      "approvals.category.list",
+    );
+    const service = catalog.categories.find((c) => c.name === "客户服务")!.id;
     const titles = [
       ["project", "项目立项", "客户自助服务平台一期", "华东区试点方案"],
       ["finance", "费用申请", "季度渠道推广预算", "办公设备更新"],
@@ -1623,16 +2069,35 @@ test("Business categories across Admin, the Approval Center, reports and Drive",
     ];
     for (const [category, name, ...subjects] of titles) {
       const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
-        name, category, publish: true,
+        name,
+        category,
+        publish: true,
         formSchema: { fields: [{ id: "scope", label: "事项说明", type: "short_text", required: true }] },
-        chainSpec: { nodes: [{ id: "review", kind: "step", mode: "any_one", label: "负责人审核", target: { kind: "users", userIds: [reviewer.id] } }] },
+        chainSpec: {
+          nodes: [
+            {
+              id: "review",
+              kind: "step",
+              mode: "any_one",
+              label: "负责人审核",
+              target: { kind: "users", userIds: [reviewer.id] },
+            },
+          ],
+        },
       });
       for (const [i, title] of subjects.entries()) {
         const result = await postCap<{ id: string }>(page, origin, "approvals.request.create", {
-          templateId: template.id, title, formValues: { scope: title + "，请确认执行范围及时间安排。" },
+          templateId: template.id,
+          title,
+          formValues: { scope: title + "，请确认执行范围及时间安排。" },
         });
-        if (i === 1) await postCap(reviewer.page, origin, "approvals.request.decide", { id: result.id, decision: "approved" });
-        if (i === 2) await postCap(reviewer.page, origin, "approvals.request.return", { id: result.id, comment: "请补充培训日程。" });
+        if (i === 1)
+          await postCap(reviewer.page, origin, "approvals.request.decide", { id: result.id, decision: "approved" });
+        if (i === 2)
+          await postCap(reviewer.page, origin, "approvals.request.return", {
+            id: result.id,
+            comment: "请补充培训日程。",
+          });
       }
     }
     await go("approvals/templates");
@@ -1644,9 +2109,15 @@ test("Business categories across Admin, the Approval Center, reports and Drive",
     await button("取消").click();
 
     const { id } = await postCap<{ id: string }>(page, origin, "office.document.create", {
-      kind: "doc", name: "客户服务交接计划", text: "# 客户服务交接计划\n交接范围\n客户支持、现场培训与验收记录。\n\n第一阶段 · 资料核对\n确认项目联系人与服务时间，补齐验收材料。\n\n第二阶段 · 服务交接\n安排两场客户培训，并在交接后跟踪首周反馈。",
+      kind: "doc",
+      name: "客户服务交接计划",
+      text: "# 客户服务交接计划\n交接范围\n客户支持、现场培训与验收记录。\n\n第一阶段 · 资料核对\n确认项目联系人与服务时间，补齐验收材料。\n\n第二阶段 · 服务交接\n安排两场客户培训，并在交接后跟踪首周反馈。",
     });
-    await postCap(page, origin, "drive.access.grant", { id, subject: { kind: "user", id: reviewer.id }, role: "viewer" });
+    await postCap(page, origin, "drive.access.grant", {
+      id,
+      subject: { kind: "user", id: reviewer.id },
+      role: "viewer",
+    });
     await go("files");
     await button("客户服务交接计划 的操作").click();
     await page.getByRole("menuitem", { name: "信息与审批" }).hover();
@@ -1671,11 +2142,18 @@ test("Business categories across Admin, the Approval Center, reports and Drive",
     await button("统计分析").click();
     await expect(panel.locator(".ap-metrics strong").first()).toHaveText("10");
     await both("analytics", panel);
-    for (const [label, key] of [["部门分布", "departments"], ["模板使用", "usage"], ["耗时节点", "stages"], ["每日趋势", "trend"], ["业务分类", "categories"]]) {
+    for (const [label, key] of [
+      ["部门分布", "departments"],
+      ["模板使用", "usage"],
+      ["耗时节点", "stages"],
+      ["每日趋势", "trend"],
+      ["业务分类", "categories"],
+    ]) {
       await panel.getByRole("button", { name: label, exact: true }).click();
       await expect(panel.locator(".ap-measure").first()).toBeVisible();
       if (key === "stages") {
-        for (const [, name] of titles) await expect(panel.getByText(name + " · 负责人审核", { exact: true })).toBeVisible();
+        for (const [, name] of titles)
+          await expect(panel.getByText(name + " · 负责人审核", { exact: true })).toBeVisible();
       }
       if (key !== "categories") await both("report-" + key, panel, panel.locator(".ap-breakdown"));
     }
@@ -1715,9 +2193,15 @@ test("Business categories across Admin, the Approval Center, reports and Drive",
   }
 });
 
-test("What waits for a person says when there is more than a page, and goes on to the oldest", async ({ browser, page }) => {
+test("What waits for a person says when there is more than a page, and goes on to the oldest", async ({
+  browser,
+  page,
+}) => {
   test.setTimeout(120_000);
-  const server = await freshServer(`${CORE},files,drive,office,exchange,automation,notifications,approvals`, "embedded");
+  const server = await freshServer(
+    `${CORE},files,drive,office,exchange,automation,notifications,approvals`,
+    "embedded",
+  );
   const { origin } = server;
   let requester: Awaited<ReturnType<typeof joinMember>> | undefined;
   try {
@@ -1725,18 +2209,41 @@ test("What waits for a person says when there is more than a page, and goes on t
     await makeAdministrator(page);
     await skipStarterPack(page);
     await page.getByRole("button", { name: "Open the workspace", exact: true }).click();
-    const { principal: { user: ada } } = await page.request.get(origin + "/workspace-api/session").then(r => r.json());
-    const invite = await postCap<{ link: string }>(page, origin, "organization.invitation.create", { email: "grace@example.com", role: "member", link: true });
+    const {
+      principal: { user: ada },
+    } = await page.request.get(origin + "/workspace-api/session").then((r) => r.json());
+    const invite = await postCap<{ link: string }>(page, origin, "organization.invitation.create", {
+      email: "grace@example.com",
+      role: "member",
+      link: true,
+    });
     requester = await joinMember(browser, origin, invite.link, "Grace Hopper");
     const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
-      name: "Purchase", category: "finance", publish: true,
+      name: "Purchase",
+      category: "finance",
+      publish: true,
       formSchema: { fields: [{ id: "what", label: "What", type: "short_text" }] },
-      chainSpec: { nodes: [{ id: "review", kind: "step", label: "Review", mode: "any_one", target: { kind: "users", userIds: [ada.id] } }] },
+      chainSpec: {
+        nodes: [
+          {
+            id: "review",
+            kind: "step",
+            label: "Review",
+            mode: "any_one",
+            target: { kind: "users", userIds: [ada.id] },
+          },
+        ],
+      },
     });
     // One more than a page holds. The first is the one a reader reaches last. An open page would ask again at each of
     // the notifications, and still be at it when the test looks.
     await page.goto("about:blank");
-    for (let i = 0; i <= 100; i++) await postCap(requester.page, origin, "approvals.request.create", { templateId: template.id, title: `Chair ${i}`, formValues: { what: "Chair" } });
+    for (let i = 0; i <= 100; i++)
+      await postCap(requester.page, origin, "approvals.request.create", {
+        templateId: template.id,
+        title: `Chair ${i}`,
+        formValues: { what: "Chair" },
+      });
 
     await page.goto(origin + "/#/approvals");
     const badge = page.locator(".ap-nav .ap-badge-count");
@@ -1750,18 +2257,32 @@ test("What waits for a person says when there is more than a page, and goes on t
     await expect(badge).toHaveText("100+");
 
     // The number stays in one piece beside the view's name, in each pack and mode, at a desk and on a phone.
-    for (const [pack, mode, width] of [["google", "dark", 1440], ["slack", "light", 1440], ["slack", "dark", 390], ["google", "light", 390]] as const) {
+    for (const [pack, mode, width] of [
+      ["google", "dark", 1440],
+      ["slack", "light", 1440],
+      ["slack", "dark", 390],
+      ["google", "light", 390],
+    ] as const) {
       await page.setViewportSize({ width, height: 844 });
       await page.emulateMedia({ colorScheme: mode });
       await page.goto(`${origin}/?pack=${pack}#/approvals`);
       await expect(badge).toHaveText("100+");
       await expect(page.getByText("Chair 100", { exact: true })).toBeVisible();
-      expect(await badge.evaluate(node => {
-        const words = document.createRange();
-        words.selectNodeContents(node);
-        return { lines: new Set(Array.from(words.getClientRects(), rect => Math.round(rect.top))).size, spills: words.getBoundingClientRect().width > node.getBoundingClientRect().width };
-      }), `${pack} ${mode} ${width}`).toEqual({ lines: 1, spills: false });
-      await test.info().attach(`more-than-a-page-${pack}-${mode}-${width}`, { body: await page.screenshot({ animations: "disabled" }), contentType: "image/png" });
+      expect(
+        await badge.evaluate((node) => {
+          const words = document.createRange();
+          words.selectNodeContents(node);
+          return {
+            lines: new Set(Array.from(words.getClientRects(), (rect) => Math.round(rect.top))).size,
+            spills: words.getBoundingClientRect().width > node.getBoundingClientRect().width,
+          };
+        }),
+        `${pack} ${mode} ${width}`,
+      ).toEqual({ lines: 1, spills: false });
+      await test.info().attach(`more-than-a-page-${pack}-${mode}-${width}`, {
+        body: await page.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
     }
   } finally {
     await requester?.ctx.close();

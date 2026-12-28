@@ -9,7 +9,12 @@ interface ChatIndex {
   add(rows: CandidateEvent[]): Promise<void>;
   remove(ids: string[]): Promise<void>;
   commit(): Promise<void>;
-  search(rooms: string[], tokens: string[], before: number | undefined, limit: number): Promise<Pick<CandidateEvent, "room" | "eventId" | "seq">[]>;
+  search(
+    rooms: string[],
+    tokens: string[],
+    before: number | undefined,
+    limit: number,
+  ): Promise<Pick<CandidateEvent, "room" | "eventId" | "seq">[]>;
   stats(): Promise<{ docs: number; segments: number; diskBytes: number }>;
   close(): Promise<void>;
 }
@@ -34,7 +39,7 @@ export function createChatIndexStore(directory: string) {
   }
 
   async function stage(rows: readonly CandidateEvent[], method: "append" | "add") {
-    for (const [workspace, events] of Map.groupBy(rows, row => row.workspace)) {
+    for (const [workspace, events] of Map.groupBy(rows, (row) => row.workspace)) {
       await indexFor(workspace)[method](events);
     }
   }
@@ -44,14 +49,20 @@ export function createChatIndexStore(directory: string) {
     add: (rows: readonly CandidateEvent[]) => stage(rows, "add"),
     remove: (workspace: string, _room: string, eventId: string) => indexFor(workspace).remove([eventId]),
     stats: (workspace: string) => indexFor(workspace).stats(),
-    searchProviderEvents(workspace: string, rooms: readonly string[], tokens: readonly string[], before: number | undefined, limit: number) {
+    searchProviderEvents(
+      workspace: string,
+      rooms: readonly string[],
+      tokens: readonly string[],
+      before: number | undefined,
+      limit: number,
+    ) {
       return indexFor(workspace).search([...rooms], [...tokens], before, limit);
     },
     async commit() {
       for (const index of indexes.values()) await index.commit();
     },
     async close() {
-      await Promise.all(Array.from(indexes.values(), index => index.close()));
+      await Promise.all(Array.from(indexes.values(), (index) => index.close()));
       indexes.clear();
     },
   };

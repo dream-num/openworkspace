@@ -102,18 +102,15 @@ export function clearFileOffline(id: string): void {
 }
 
 export function useOfflineFiles(): ReadonlySet<string> {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      const onStorage = (event: StorageEvent) => {
-        if (event.key === null || event.key === STORAGE_KEY) listener();
-      };
-      if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
-      return () => {
-        listeners.delete(listener);
-        if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
-      };
-    },
-    offlineFileIds,
-  );
+  return useSyncExternalStore((listener) => {
+    listeners.add(listener);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === STORAGE_KEY) listener();
+    };
+    if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
+    return () => {
+      listeners.delete(listener);
+      if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
+    };
+  }, offlineFileIds);
 }

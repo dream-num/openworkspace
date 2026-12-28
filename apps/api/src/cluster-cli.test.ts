@@ -15,7 +15,9 @@ function captureTerminal() {
     terminal: {
       out: (line: string) => out.push(line),
       err: (line: string) => err.push(line),
-      fetch: () => { throw new Error("help must not call fetch"); },
+      fetch: () => {
+        throw new Error("help must not call fetch");
+      },
     },
   };
 }

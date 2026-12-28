@@ -1,4 +1,12 @@
-import type { ChatPlatformConnector, PlatformCredentialRequest, PlatformCredentials, PlatformDelivery, PlatformRequest, PlatformResponse, PlatformSupport } from "@open-workspace/core/chat-platform";
+import type {
+  ChatPlatformConnector,
+  PlatformCredentialRequest,
+  PlatformCredentials,
+  PlatformDelivery,
+  PlatformRequest,
+  PlatformResponse,
+  PlatformSupport,
+} from "@open-workspace/core/chat-platform";
 import type { ChatConversations, ChatWebhook } from "@open-workspace/core/chat-platform-targets";
 import type { KeptConnectionEnd, OpenOutsideSocket } from "./kept-connections.ts";
 import { token } from "./module.ts";
@@ -89,27 +97,45 @@ export function chatPlatforms() {
       return entry?.socket && { ...entry, ...entry.socket };
     },
     /** What an administrator chooses from: each platform, what it supports and the credentials its connector declares. */
-    list: () => Array.from(entries.values(), ({ platform, supports, connect, keep, conversations, socket }) => {
-      const { credentials, installationFrom, privateMessage } = connect();
-      return { platform, supports, ...(socket ? { socketCredentials: socket.connect().credentials } : {}), credentials: credentials.map(({ id, secret }) => ({ id, secret })), ...(installationFrom === undefined ? {} : { installationFrom }),
-        ...(privateMessage || conversations?.privateEvents ? { privatePairing: true } : {}), ...(keep ? { keptConnection: true } : {}) };
-    }),
+    list: () =>
+      Array.from(entries.values(), ({ platform, supports, connect, keep, conversations, socket }) => {
+        const { credentials, installationFrom, privateMessage } = connect();
+        return {
+          platform,
+          supports,
+          ...(socket ? { socketCredentials: socket.connect().credentials } : {}),
+          credentials: credentials.map(({ id, secret }) => ({ id, secret })),
+          ...(installationFrom === undefined ? {} : { installationFrom }),
+          ...(privateMessage || conversations?.privateEvents ? { privatePairing: true } : {}),
+          ...(keep ? { keptConnection: true } : {}),
+        };
+      }),
   };
 }
-export const CHAT_PLATFORMS = token<ReturnType<typeof chatPlatforms>>("workspace.chat-platforms", "registered chat platform connectors");
+export const CHAT_PLATFORMS = token<ReturnType<typeof chatPlatforms>>(
+  "workspace.chat-platforms",
+  "registered chat platform connectors",
+);
 
 /** Lifecycle shared by callback alternatives. The existing worker lease owns retries. Keep dispatches in
  * arrival order and never surface a provider error containing its temporary, credentialed socket URL. */
-export function holdChatSocket(session: KeptChatSession, url: string, hosts: string[], start: (channel: {
-  send(data: string | Uint8Array): void;
-  end(reason: string): void;
-  timeout(ms: number, action: () => void): void;
-}) => {
-  open?(): Promise<void>;
-  frame(data: string | Uint8Array): Promise<void>;
-}): Promise<KeptChatEnd> {
+export function holdChatSocket(
+  session: KeptChatSession,
+  url: string,
+  hosts: string[],
+  start: (channel: {
+    send(data: string | Uint8Array): void;
+    end(reason: string): void;
+    timeout(ms: number, action: () => void): void;
+  }) => {
+    open?(): Promise<void>;
+    frame(data: string | Uint8Array): Promise<void>;
+  },
+): Promise<KeptChatEnd> {
   let resolve!: (end: KeptChatEnd) => void;
-  const promise = new Promise<KeptChatEnd>(done => { resolve = done; });
+  const promise = new Promise<KeptChatEnd>((done) => {
+    resolve = done;
+  });
   let socket: ReturnType<OpenOutsideSocket> | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let closed = false;
@@ -129,39 +155,55 @@ export function holdChatSocket(session: KeptChatSession, url: string, hosts: str
     if (!closed) timer = setTimeout(action, ms);
   }
   const handler = start({
-    end, timeout,
+    end,
+    timeout,
     send(data) {
       if (!socket || closed) return;
       try {
         if (typeof data === "string") socket.send(data);
         else if (socket.sendBinary) socket.sendBinary(data);
         else end("rejected");
-      } catch { end("dropped"); }
+      } catch {
+        end("dropped");
+      }
     },
   });
-  function enqueue(next: () => Promise<void>, size: number) {
+  function enqueue(processEvent: () => Promise<void>, size: number) {
     if (closed) return;
     // Bound the backlog while the receiver is committing a delivery. Unacknowledged frames can be retried.
     // Include an allowance for the queued promise even when a frame has an empty payload.
     size += 512;
     queued += size;
     if (queued > 4 * 1024 * 1024) return end("dropped");
-    chain = chain.then(async () => {
-      if (!closed) await next();
-      queued -= size;
-    }).catch(() => end("dropped"));
+    chain = chain
+      .then(async () => {
+        if (!closed) await processEvent();
+        queued -= size;
+      })
+      .catch(() => end("dropped"));
   }
-  const frame = (data: string | Uint8Array) => enqueue(() => handler.frame(data), typeof data === "string" ? Buffer.byteLength(data) : data.byteLength);
+  const frame = (data: string | Uint8Array) =>
+    enqueue(() => handler.frame(data), typeof data === "string" ? Buffer.byteLength(data) : data.byteLength);
   if (session.signal.aborted) abort();
   else {
     session.signal.addEventListener("abort", abort, { once: true });
     timeout(30_000, () => end("unreachable"));
     try {
-      socket = session.socket(url, {
-        open: () => { if (handler.open) enqueue(handler.open, 0); },
-        message: frame, binary: frame, close: () => end("dropped"),
-      }, hosts);
-    } catch { end("unreachable"); }
+      socket = session.socket(
+        url,
+        {
+          open: () => {
+            if (handler.open) enqueue(handler.open, 0);
+          },
+          message: frame,
+          binary: frame,
+          close: () => end("dropped"),
+        },
+        hosts,
+      );
+    } catch {
+      end("unreachable");
+    }
   }
   return promise;
 }

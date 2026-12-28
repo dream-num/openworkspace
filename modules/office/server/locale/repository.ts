@@ -1,4 +1,9 @@
-import type { HiddenStarter, LibraryType, OrgTemplateKind, OrgTemplateSummary } from "@open-workspace/core/document-management";
+import type {
+  HiddenStarter,
+  LibraryType,
+  OrgTemplateKind,
+  OrgTemplateSummary,
+} from "@open-workspace/core/document-management";
 import type { CsvImportRecord, ExportContext, SettingsOrigin } from "@open-workspace/core/office-locale";
 import type { OrgStyleTemplateCandidate } from "@open-workspace/server-core/learning";
 import { token } from "@open-workspace/server-core/module";
@@ -121,7 +126,10 @@ export interface OfficeRepository extends ReviewRepository {
   createTemplateType(record: LibraryTypeRecord): Promise<void>;
   updateTemplateType(record: LibraryTypeRecord, expectedVersion: number): Promise<boolean>;
   /** Organization template gallery records (BP30; DOCM-004). */
-  orgTemplates(workspace: string, filter?: { id?: string; kind?: OrgTemplateKind; includeArchived?: boolean; includeDeployment?: boolean }): Promise<OrgTemplateEntry[]>;
+  orgTemplates(
+    workspace: string,
+    filter?: { id?: string; kind?: OrgTemplateKind; includeArchived?: boolean; includeDeployment?: boolean },
+  ): Promise<OrgTemplateEntry[]>;
   /** One template with its content. */
   orgTemplate(workspace: string, id: string, includeDeployment?: boolean): Promise<OrgTemplateRecord | undefined>;
   createOrgTemplate(record: OrgTemplateRecord): Promise<void>;
@@ -130,19 +138,37 @@ export interface OfficeRepository extends ReviewRepository {
   atomically<T>(change: (store: OfficeRepository) => Promise<T>): Promise<T>;
 }
 
-export const OFFICE_REPOSITORY = token<OfficeRepository>("office.repository", "where a document's locale and the context of its exports are kept");
+export const OFFICE_REPOSITORY = token<OfficeRepository>(
+  "office.repository",
+  "where a document's locale and the context of its exports are kept",
+);
 
 /** Learning can use only templates published by and for the whole organization. */
-export async function organizationStyleTemplates(office: OfficeRepository, workspace: string): Promise<OrgStyleTemplateCandidate[]> {
+export async function organizationStyleTemplates(
+  office: OfficeRepository,
+  workspace: string,
+): Promise<OrgStyleTemplateCandidate[]> {
   const [entries, types] = await Promise.all([office.orgTemplates(workspace), office.templateTypes(workspace)]);
-  const available = new Map(types.filter(type => type.workspace === workspace && type.scope === "organization" && !type.archived)
-    .map(type => [type.id, type]));
+  const available = new Map(
+    types
+      .filter((type) => type.workspace === workspace && type.scope === "organization" && !type.archived)
+      .map((type) => [type.id, type]),
+  );
   const result: OrgStyleTemplateCandidate[] = [];
   for (const entry of entries) {
     const type = entry.typeId ? available.get(entry.typeId) : undefined;
     if (entry.typeId && type?.kind !== entry.kind) continue;
     const { id, title, description, kind, preview, sourceFileId, updatedAt } = entry;
-    result.push({ id, title, description, kind, preview, ...(sourceFileId ? { sourceFileId } : {}), updatedAt, category: type?.name ?? entry.category });
+    result.push({
+      id,
+      title,
+      description,
+      kind,
+      preview,
+      ...(sourceFileId ? { sourceFileId } : {}),
+      updatedAt,
+      category: type?.name ?? entry.category,
+    });
   }
   return result;
 }

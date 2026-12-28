@@ -139,9 +139,7 @@ export const identityOnboardingTables = [
   "identity_activation_codes",
 ] as const;
 
-export const organizationStarterPackTables = [
-  "organization_starter_packs",
-] as const;
+export const organizationStarterPackTables = ["organization_starter_packs"] as const;
 
 /* ---- Row types & mappers shared between SQLite and PostgreSQL ---- */
 
@@ -174,9 +172,10 @@ export interface UserAvatarDbRow {
 }
 
 export const userAvatarRow = (row: UserAvatarDbRow): StoredUserAvatar => {
-  const bytes = row.data instanceof Uint8Array
-    ? new Uint8Array(row.data.buffer, row.data.byteOffset, row.data.byteLength)
-    : new Uint8Array(Buffer.from(row.data));
+  const bytes =
+    row.data instanceof Uint8Array
+      ? new Uint8Array(row.data.buffer, row.data.byteOffset, row.data.byteLength)
+      : new Uint8Array(Buffer.from(row.data));
   return {
     userId: row.user_id,
     mediaType: row.media_type as AvatarMediaType,

@@ -16,7 +16,8 @@ export default {
   },
   "chat.spaceSummaries": {
     name: "空间智能体摘要",
-    description: "空间的智能体自行撰写每日或每周摘要以及已解决话题的结论，会把空间的消息发送给对话模型；用量计入委任者的智能体。",
+    description:
+      "空间的智能体自行撰写每日或每周摘要以及已解决话题的结论，会把空间的消息发送给对话模型；用量计入委任者的智能体。",
   },
   "chat.spaceTodos": {
     name: "空间智能体待办",

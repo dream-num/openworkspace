@@ -23,7 +23,10 @@ import type { SourceActions, SourceShare } from "@open-workspace/drive-contracts
  *  - Sharing at the source (`share`) is reported and nothing more: it never lets the workspace give anyone access.
  */
 
-const READ = 1, UPDATE = 2, DELETE = 8, SHARE = 16;
+const READ = 1,
+  UPDATE = 2,
+  DELETE = 8,
+  SHARE = 16;
 const LETTERS = new Set("SRMGDNVWCK");
 
 /** What a node's WebDAV properties and the shares of the OCS API say, as they came: nothing is filled in. */
@@ -49,7 +52,12 @@ export interface OcsShare {
 
 /** A sum of permission bits, or `undefined` for anything that is not plainly one. */
 function bitsOf(value: unknown): number | undefined {
-  const number = typeof value === "number" ? value : typeof value === "string" && /^\d{1,4}$/.test(value.trim()) ? Number(value.trim()) : NaN;
+  const number =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && /^\d{1,4}$/.test(value.trim())
+        ? Number(value.trim())
+        : NaN;
   return Number.isInteger(number) && number >= 0 && number < 1024 ? number : undefined;
 }
 
@@ -61,7 +69,11 @@ export function downloadOf(attributes: unknown): boolean | undefined {
   let list: unknown = attributes;
   if (typeof attributes === "string") {
     if (!attributes.trim()) return undefined;
-    try { list = JSON.parse(attributes); } catch { return undefined; }
+    try {
+      list = JSON.parse(attributes);
+    } catch {
+      return undefined;
+    }
   }
   // The OCS API says `null` for a share without attributes: nothing is taken away.
   if (list === null) return true;
@@ -78,7 +90,15 @@ export function downloadOf(attributes: unknown): boolean | undefined {
   return allowed;
 }
 
-const nothing: SourceActions = { read: false, export: false, write: false, rename: false, move: false, delete: false, share: false };
+const nothing: SourceActions = {
+  read: false,
+  export: false,
+  write: false,
+  rename: false,
+  move: false,
+  delete: false,
+  share: false,
+};
 
 /** What Nextcloud lets the person do with a node, from everything it said about it. */
 export function actionsOf(facts: NodeFacts): SourceActions {
@@ -91,22 +111,33 @@ export function actionsOf(facts: NodeFacts): SourceActions {
     const bits = bitsOf(facts.sharePermissions);
     const download = downloadOf(facts.shareAttributes);
     if (bits === undefined || download === undefined) return nothing;
-    limits = { read: Boolean(bits & READ), update: Boolean(bits & UPDATE), delete: Boolean(bits & DELETE), share: Boolean(bits & SHARE), download };
+    limits = {
+      read: Boolean(bits & READ),
+      update: Boolean(bits & UPDATE),
+      delete: Boolean(bits & DELETE),
+      share: Boolean(bits & SHARE),
+      download,
+    };
     for (const share of facts.shares ?? []) {
       const own = bitsOf(share.permissions);
       const ownDownload = downloadOf(share.attributes ?? null);
       if (own === undefined || ownDownload === undefined) return nothing;
       limits = {
-        read: limits.read && Boolean(own & READ), update: limits.update && Boolean(own & UPDATE), delete: limits.delete && Boolean(own & DELETE),
-        share: limits.share && Boolean(own & SHARE), download: limits.download && ownDownload,
+        read: limits.read && Boolean(own & READ),
+        update: limits.update && Boolean(own & UPDATE),
+        delete: limits.delete && Boolean(own & DELETE),
+        share: limits.share && Boolean(own & SHARE),
+        download: limits.download && ownDownload,
       };
     }
   }
   const read = has("G") && limits.read && limits.download;
   return {
-    read, export: read,
+    read,
+    export: read,
     write: read && has("W") && limits.update,
-    rename: has("N") && has("V") && limits.update, move: has("N") && has("V") && limits.update,
+    rename: has("N") && has("V") && limits.update,
+    move: has("N") && has("V") && limits.update,
     delete: has("D") && limits.delete,
     share: has("R") && limits.share,
   };
@@ -118,9 +149,20 @@ export function sharesOf(shares: OcsShare[]): SourceShare[] {
     const bits = bitsOf(share.permissions);
     const download = downloadOf(share.attributes ?? null);
     if (typeof share.uid_owner !== "string" || bits === undefined) return [];
-    return [{
-      by: share.uid_owner, ...(typeof share.displayname_owner === "string" && share.displayname_owner ? { byName: share.displayname_owner } : {}),
-      allowed: { read: Boolean(bits & READ) && download === true, export: Boolean(bits & READ) && download === true, write: Boolean(bits & UPDATE), delete: Boolean(bits & DELETE), share: Boolean(bits & SHARE) },
-    }];
+    return [
+      {
+        by: share.uid_owner,
+        ...(typeof share.displayname_owner === "string" && share.displayname_owner
+          ? { byName: share.displayname_owner }
+          : {}),
+        allowed: {
+          read: Boolean(bits & READ) && download === true,
+          export: Boolean(bits & READ) && download === true,
+          write: Boolean(bits & UPDATE),
+          delete: Boolean(bits & DELETE),
+          share: Boolean(bits & SHARE),
+        },
+      },
+    ];
   });
 }

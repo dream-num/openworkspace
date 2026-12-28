@@ -11,7 +11,10 @@ export function teamsConversation(serviceUrl: string, id: string): string {
   return serviceUrl + "v3/conversations/" + encodeURIComponent(id);
 }
 
-export interface ConversationAt { service: string; id: string }
+export interface ConversationAt {
+  service: string;
+  id: string;
+}
 
 /** The service address and the conversation's id, or nothing when the address is not Microsoft's. */
 export function conversationAt(reference: string): ConversationAt | undefined {

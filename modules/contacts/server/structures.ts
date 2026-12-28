@@ -1,5 +1,5 @@
-import { WorkspaceError } from "@open-workspace/core/errors";
 import type { PersonName, PhoneNumber, PostalAddress } from "@open-workspace/contacts-contracts";
+import { WorkspaceError } from "@open-workspace/core/errors";
 export { phoneKinds, type PersonName, type PhoneNumber, type PostalAddress } from "@open-workspace/contacts-contracts";
 
 /*
@@ -19,7 +19,9 @@ export { phoneKinds, type PersonName, type PhoneNumber, type PostalAddress } fro
  * Data from a provider or a vendor's SDK is turned into these types first, keeping its own fields where they are known.
  */
 
-const invalid = (message: string): never => { throw new WorkspaceError("invalid_input", message); };
+const invalid = (message: string): never => {
+  throw new WorkspaceError("invalid_input", message);
+};
 const trimmed = (value: string | undefined) => value?.replace(/\s+/g, " ").trim() || undefined;
 /** Scripts whose names are written without a space between their parts. */
 const UNSPACED = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}ー・]+$/u;
@@ -28,7 +30,9 @@ const UNSPACED = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Scrip
 export function nameFromParts(name: Omit<PersonName, "full">): string {
   const given = [trimmed(name.given), trimmed(name.middle)].filter(Boolean).join(" ");
   const family = trimmed(name.family);
-  const parts = (name.order === "familyFirst" ? [family, given] : [given, family]).filter((part): part is string => Boolean(part));
+  const parts = (name.order === "familyFirst" ? [family, given] : [given, family]).filter((part): part is string =>
+    Boolean(part),
+  );
   const joined = parts.every((part) => UNSPACED.test(part)) ? parts.join("") : parts.join(" ");
   return [trimmed(name.prefix), joined, trimmed(name.suffix)].filter(Boolean).join(" ");
 }
@@ -44,7 +48,13 @@ export function checkedName(input: Partial<PersonName>): PersonName {
     if (value) kept[key] = value;
   }
   if (input.order) kept.order = input.order;
-  const phonetic = input.phonetic && Object.fromEntries(Object.entries(input.phonetic).map(([key, value]) => [key, trimmed(value)]).filter(([, value]) => value));
+  const phonetic =
+    input.phonetic &&
+    Object.fromEntries(
+      Object.entries(input.phonetic)
+        .map(([key, value]) => [key, trimmed(value)])
+        .filter(([, value]) => value),
+    );
   if (phonetic && Object.keys(phonetic).length) kept.phonetic = phonetic;
   return kept;
 }
@@ -53,7 +63,8 @@ export function checkedName(input: Partial<PersonName>): PersonName {
 export function phoneOf(value: string, kind?: PhoneNumber["kind"]): PhoneNumber {
   const typed = trimmed(value);
   if (!typed || !/\d/.test(typed)) return invalid("A phone number has some digits.");
-  if (!/^[+\d\s().\-/]+$|^[+\d\s().\-/]+\s*(ext\.?|x)\s*\d+$/i.test(typed!)) invalid(`"${typed}" is not a phone number: it has more than digits, spaces and + ( ) - . /.`);
+  if (!/^[+\d\s().\-/]+$|^[+\d\s().\-/]+\s*(ext\.?|x)\s*\d+$/i.test(typed!))
+    invalid(`"${typed}" is not a phone number: it has more than digits, spaces and + ( ) - . /.`);
   const digits = typed!.replace(/\s*(ext\.?|x)\s*\d+$/i, "").replace(/[\s().\-/]/g, "");
   const e164 = /^\+[1-9]\d{6,14}$/.test(digits) ? digits : undefined;
   return { value: typed!, ...(e164 ? { e164 } : {}), ...(kind ? { kind } : {}) };
@@ -62,9 +73,15 @@ export function phoneOf(value: string, kind?: PhoneNumber["kind"]): PhoneNumber 
 /** An address as given, checked: its country, and lines as written; the parts a country does not have are left out. */
 export function checkedAddress(input: Partial<PostalAddress>): PostalAddress {
   const country = trimmed(input.country)?.toUpperCase();
-  if (!country || !/^[A-Z]{2}$/.test(country)) invalid("An address names its country by its two-letter ISO 3166 code, such as JP or DE.");
+  if (!country || !/^[A-Z]{2}$/.test(country))
+    invalid("An address names its country by its two-letter ISO 3166 code, such as JP or DE.");
   const lines = (input.lines ?? []).map((line) => trimmed(line)).filter((line): line is string => Boolean(line));
-  const formatted = input.formatted?.split(/\r?\n/).map((line) => trimmed(line)).filter(Boolean).join("\n") || undefined;
+  const formatted =
+    input.formatted
+      ?.split(/\r?\n/)
+      .map((line) => trimmed(line))
+      .filter(Boolean)
+      .join("\n") || undefined;
   if (!lines.length && !formatted) invalid("An address has at least one line, or the whole of it as written.");
   const kept: PostalAddress = { country: country!, lines };
   for (const key of ["locality", "dependentLocality", "region", "postalCode", "sortingCode", "language"] as const) {

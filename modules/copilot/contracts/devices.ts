@@ -24,7 +24,11 @@ import type { TimeAsk } from "./time.ts";
 /** The programs the client can talk to. */
 export const deviceAgents = ["codex", "claude", "antigravity"] as const;
 export type DeviceAgent = (typeof deviceAgents)[number];
-export const deviceAgentNames: Record<DeviceAgent, string> = { codex: "Codex", claude: "Claude Code", antigravity: "Antigravity" };
+export const deviceAgentNames: Record<DeviceAgent, string> = {
+  codex: "Codex",
+  claude: "Claude Code",
+  antigravity: "Antigravity",
+};
 
 /** The setting that opens it, for the organization. An empty list is off. */
 export const DEVICE_RULE = "copilot.devices.rule";
@@ -51,9 +55,21 @@ export interface DeviceVersionRule {
   allow: boolean;
 }
 /** What was said about this version: allowed, stopped, or nothing. */
-export function ruledVersion(rules: readonly DeviceVersionRule[], agent: DeviceAgent, version: string | undefined): boolean | undefined {
-  const fits = rules.filter(rule => rule.agent === agent && version !== undefined && (version === rule.version || version.startsWith(rule.version) && /^[.+-]/.test(version.slice(rule.version.length))));
-  return fits.sort((left, right) => right.version.length - left.version.length || Number(left.allow) - Number(right.allow))[0]?.allow;
+export function ruledVersion(
+  rules: readonly DeviceVersionRule[],
+  agent: DeviceAgent,
+  version: string | undefined,
+): boolean | undefined {
+  const fits = rules.filter(
+    (rule) =>
+      rule.agent === agent &&
+      version !== undefined &&
+      (version === rule.version ||
+        (version.startsWith(rule.version) && /^[.+-]/.test(version.slice(rule.version.length)))),
+  );
+  return fits.sort(
+    (left, right) => right.version.length - left.version.length || Number(left.allow) - Number(right.allow),
+  )[0]?.allow;
 }
 
 /** The rule as Admin draws it. The setting keeps it as one list, so that it changes at once and with one version. */
@@ -74,30 +90,51 @@ export interface DeviceRule {
 
 /** The rule in a list, or nothing when it is off or says nothing that can be followed. */
 export function readDeviceRule(list: readonly string[]): DeviceRule | undefined {
-  const after = (prefix: string) => [...new Set(list.filter(entry => entry.startsWith(prefix) && entry.length > prefix.length).map(entry => entry.slice(prefix.length)))];
-  const reach = deviceReaches.find(entry => list.includes(entry));
-  const agents = deviceAgents.filter(entry => list.includes("agent:" + entry));
+  const after = (prefix: string) => [
+    ...new Set(
+      list
+        .filter((entry) => entry.startsWith(prefix) && entry.length > prefix.length)
+        .map((entry) => entry.slice(prefix.length)),
+    ),
+  ];
+  const reach = deviceReaches.find((entry) => list.includes(entry));
+  const agents = deviceAgents.filter((entry) => list.includes("agent:" + entry));
   const everyone = list.includes("everyone");
   const groups = everyone ? [] : after("group:");
   const departments = everyone ? [] : after("department:");
-  if (!reach || !agents.length || !everyone && !groups.length && !departments.length) return;
+  if (!reach || !agents.length || (!everyone && !groups.length && !departments.length)) return;
   const outside = list.includes("outside");
   return {
-    reach, everyone, groups, departments, agents, changes: outside || list.includes("changes"), outside, remote: list.includes("remote"),
-    asks: list.includes("always") ? "always" : "outside", versions: list.flatMap(entry => readVersion(entry) ?? []),
+    reach,
+    everyone,
+    groups,
+    departments,
+    agents,
+    changes: outside || list.includes("changes"),
+    outside,
+    remote: list.includes("remote"),
+    asks: list.includes("always") ? "always" : "outside",
+    versions: list.flatMap((entry) => readVersion(entry) ?? []),
   };
 }
 /** `allowed:claude:2.2` or `stopped:codex:0.173.1`. */
 function readVersion(entry: string): DeviceVersionRule | undefined {
   const [, word, agent, version] = /^(allowed|stopped):([a-z]+):(\d[\w.+-]{0,39})$/.exec(entry) ?? [];
-  const known = deviceAgents.find(id => id === agent);
+  const known = deviceAgents.find((id) => id === agent);
   return known && { agent: known, version, allow: word === "allowed" };
 }
 
 export const writeDeviceRule = (rule: DeviceRule): string[] => [
-  rule.reach, ...(rule.everyone ? ["everyone"] : [...rule.groups.map(id => "group:" + id), ...rule.departments.map(id => "department:" + id)]),
-  ...rule.agents.map(id => "agent:" + id), ...(rule.changes ? ["changes"] : []), ...(rule.outside ? ["outside"] : []), ...(rule.remote ? ["remote"] : []),
-  ...(rule.asks === "always" ? ["always"] : []), ...rule.versions.map(({ agent, version, allow }) => `${allow ? "allowed" : "stopped"}:${agent}:${version}`),
+  rule.reach,
+  ...(rule.everyone
+    ? ["everyone"]
+    : [...rule.groups.map((id) => "group:" + id), ...rule.departments.map((id) => "department:" + id)]),
+  ...rule.agents.map((id) => "agent:" + id),
+  ...(rule.changes ? ["changes"] : []),
+  ...(rule.outside ? ["outside"] : []),
+  ...(rule.remote ? ["remote"] : []),
+  ...(rule.asks === "always" ? ["always"] : []),
+  ...rule.versions.map(({ agent, version, allow }) => `${allow ? "allowed" : "stopped"}:${agent}:${version}`),
 ];
 
 /** What the administrator's rule allows this person. Absent when it is off for them. */
@@ -133,7 +170,11 @@ export interface DeviceModel {
 }
 
 /** What a person chose of a program. What is left out is the program's own default. */
-export interface DeviceChoice { model?: string; effort?: string; speed?: string }
+export interface DeviceChoice {
+  model?: string;
+  effort?: string;
+  speed?: string;
+}
 
 /** Why a connected program cannot take a turn now, as its computer said it. */
 export const deviceProblems = ["signed_out", "missing", "failed"] as const;
@@ -174,7 +215,10 @@ export interface DeviceView {
 }
 
 /** `copilot.device.list`. */
-export interface DeviceList { allowed?: DeviceAllowance; devices: DeviceView[] }
+export interface DeviceList {
+  allowed?: DeviceAllowance;
+  devices: DeviceView[];
+}
 
 /** `copilot.device.bind`, from the client on that computer, after the person chose the program and it answered a test. */
 export interface DeviceBind {
@@ -195,7 +239,10 @@ export interface DeviceBind {
   choice?: DeviceChoice;
 }
 /** The key proves later that a call comes from that computer. It is answered once and kept there, and the server keeps its digest. */
-export interface DeviceBound { device: DeviceView; key: string }
+export interface DeviceBound {
+  device: DeviceView;
+  key: string;
+}
 
 /**
  * `copilot.device.update`. Every client may choose, rename, make it the source and take a permission back. What allows
@@ -219,7 +266,10 @@ export interface DeviceUpdate {
  * `copilot.device.hold`: the person's yes to a command outside the sandbox that a run waits for, and to the very same
  * command again for as long as the conversation goes on. `ask` is the question's request.
  */
-export interface DeviceHold { run: string; ask: string }
+export interface DeviceHold {
+  run: string;
+  ask: string;
+}
 
 /** `copilot.device.versions`, for administrators: the versions people's computers have, without whose they are. */
 export interface DeviceVersion {
@@ -229,7 +279,9 @@ export interface DeviceVersion {
   /** At least one of their clients was not tested with it. */
   untested?: true;
 }
-export interface DeviceVersions { versions: DeviceVersion[] }
+export interface DeviceVersions {
+  versions: DeviceVersion[];
+}
 
 /** `copilot.device.start`: a turn of the person's assistant that a connected program answers. */
 export interface DeviceStart extends TimeAsk {
@@ -252,9 +304,17 @@ export const DEVICE_ASK = "copilot.device.ask";
 export const DEVICE_ANSWER = "copilot.device.answer";
 /** Ends work that was handed over, also when the conversation it came from is over. */
 export const DEVICE_STOP = "copilot.device.stop";
-export interface DeviceAsk { prompt: string; device?: string }
+export interface DeviceAsk {
+  prompt: string;
+  device?: string;
+}
 /** `running` when the work goes on: `copilot.device.answer` reads it later by `task`. */
-export interface DeviceAnswer { task: string; state: "running" | "done" | "failed" | "cancelled"; answer?: string; error?: string }
+export interface DeviceAnswer {
+  task: string;
+  state: "running" | "done" | "failed" | "cancelled";
+  answer?: string;
+  error?: string;
+}
 
 /**
  * A permission a program asks for on its own computer: a command it wants to run or a file it wants to change. It is
@@ -387,9 +447,15 @@ export interface DeviceWorkAnswer {
 
 export const DEVICE_LIMITS = {
   /** Messages in one exchange, and characters of a delta, a whole message, a title, a detail and a prompt. */
-  said: 100, delta: 16_000, text: 100_000, title: 300, detail: 4_000, prompt: 8_000,
+  said: 100,
+  delta: 16_000,
+  text: 100_000,
+  title: 300,
+  detail: 4_000,
+  prompt: 8_000,
   /** Connections of one person, and models one reports. */
-  devices: 20, models: 60,
+  devices: 20,
+  models: 60,
   /** Commands of one connection that a person allowed for a conversation. The oldest goes first. */
   held: 50,
 } as const;

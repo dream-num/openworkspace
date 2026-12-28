@@ -1,6 +1,14 @@
 import { createHash, randomUUID } from "node:crypto";
-import { CHAT_EMOJI_BYTES, CHAT_EMOJI_NAME, CHAT_EMOJI_PATH, imageEmojiPattern, imageEmojiUrl, type ChatEmoji, type ChatEmojiList } from "@open-workspace/chat-contracts";
-import { blocks, type Inline, type Mention } from "@open-workspace/chat-contracts/text";
+import {
+  CHAT_EMOJI_BYTES,
+  CHAT_EMOJI_NAME,
+  CHAT_EMOJI_PATH,
+  imageEmojiPattern,
+  imageEmojiUrl,
+} from "@open-workspace/chat-contracts";
+import type { ChatEmoji, ChatEmojiList } from "@open-workspace/chat-contracts";
+import { blocks } from "@open-workspace/chat-contracts/text";
+import type { Inline, Mention } from "@open-workspace/chat-contracts/text";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
@@ -16,14 +24,23 @@ function sanitizeEmoji(content: string) {
   if (content.length > Math.ceil(CHAT_EMOJI_BYTES / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(content)) {
     throw new WorkspaceError("invalid_input", "Provide a base64 image up to 256 KB.");
   }
-  const image = sanitizePreviewImage(Buffer.from(content, "base64"), undefined, CHAT_EMOJI_BYTES, { keepPngAnimation: true, maxDimension: 1024 });
-  if (!image) throw new WorkspaceError("invalid_input", "Use a PNG, GIF, WebP or JPEG up to 256 KB and 1024 pixels per side.");
+  const image = sanitizePreviewImage(Buffer.from(content, "base64"), undefined, CHAT_EMOJI_BYTES, {
+    keepPngAnimation: true,
+    maxDimension: 1024,
+  });
+  if (!image)
+    throw new WorkspaceError("invalid_input", "Use a PNG, GIF, WebP or JPEG up to 256 KB and 1024 pixels per side.");
   const hash = createHash("sha256").update(image.bytes).digest("hex");
   return { avatarKey: `${hash}.${image.extension}`, bytes: image.bytes, mediaType: image.mediaType };
 }
 
-export function createEmojiService(repository: ChatRepository, settings: ChatSettings, blobs?: BlobStorage, events?: Events) {
-  const store = createChatImageStore(blobs, sanitizeEmoji, key => {
+export function createEmojiService(
+  repository: ChatRepository,
+  settings: ChatSettings,
+  blobs?: BlobStorage,
+  events?: Events,
+) {
+  const store = createChatImageStore(blobs, sanitizeEmoji, (key) => {
     const extension = /^[a-f0-9]{64}\.(png|gif|webp|jpg)$/.exec(key)?.[1];
     if (extension) return extension === "jpg" ? "image/jpeg" : `image/${extension}`;
   });
@@ -48,7 +65,7 @@ export function createEmojiService(repository: ChatRepository, settings: ChatSet
       for (const { id, name, status } of rows) {
         if (status !== "removed") items.push({ id, name, status });
       }
-      return { ...await permissions(context), items };
+      return { ...(await permissions(context)), items };
     },
 
     async upload(context: ExecutionContext, name: string, content: string): Promise<ChatEmoji> {
@@ -65,12 +82,18 @@ export function createEmojiService(repository: ChatRepository, settings: ChatSet
         await store.remove(workspace, item.id, avatarKey);
         throw error;
       }
-      await events?.publish(context, "chat.emoji.changed", { emoji: item.id, status: item.status }, { subject: actor.id });
+      await events?.publish(
+        context,
+        "chat.emoji.changed",
+        { emoji: item.id, status: item.status },
+        { subject: actor.id },
+      );
       return item;
     },
 
     async review(context: ExecutionContext, id: string, action: "approve" | "reject" | "remove") {
-      if (!administers(context.role)) throw new WorkspaceError("forbidden", "Only organization administrators can review emoji.");
+      if (!administers(context.role))
+        throw new WorkspaceError("forbidden", "Only organization administrators can review emoji.");
       const item = await repository.reviewEmoji(context.workspace, id, action);
       if (!item) throw new WorkspaceError("conflict", "This emoji is no longer available for that action.");
       if (action !== "approve") await store.remove(context.workspace, item.id, item.blob);
@@ -95,7 +118,8 @@ export function createEmojiService(repository: ChatRepository, settings: ChatSet
         if (block.type === "paragraph") collect(block.children);
         if (block.type === "list") block.items.forEach(collect);
       }
-      if (names.size > 24) throw new WorkspaceError("invalid_input", "Use at most 24 different custom emoji per message.");
+      if (names.size > 24)
+        throw new WorkspaceError("invalid_input", "Use at most 24 different custom emoji per message.");
       for (const name of names) {
         if ((await repository.emoji(workspace, name))?.status !== "approved") {
           throw new WorkspaceError("invalid_input", "This custom emoji is not available.");
@@ -112,24 +136,45 @@ export function createEmojiService(repository: ChatRepository, settings: ChatSet
   };
 }
 
-export function registerEmojiRoute({ app, allow }: Pick<ServerContext, "app" | "allow">, emoji: ReturnType<typeof createEmojiService>) {
-  app.get<{ Params: { name: string }; Querystring: { preview?: string } }>(`${CHAT_EMOJI_PATH}/:name`, {
-    preHandler: allow("read"),
-    schema: {
-      summary: "Read an organization emoji or preview a pending submission",
-      tags: ["chat"],
-      params: { type: "object", required: ["name"], properties: { name: { type: "string", pattern: CHAT_EMOJI_NAME.source } } },
-      querystring: { type: "object", properties: { preview: { type: "string" } } },
+export function registerEmojiRoute(
+  { app, allow }: Pick<ServerContext, "app" | "allow">,
+  emoji: ReturnType<typeof createEmojiService>,
+) {
+  app.get<{ Params: { name: string }; Querystring: { preview?: string } }>(
+    `${CHAT_EMOJI_PATH}/:name`,
+    {
+      preHandler: allow("read"),
+      schema: {
+        summary: "Read an organization emoji or preview a pending submission",
+        tags: ["chat"],
+        params: {
+          type: "object",
+          required: ["name"],
+          properties: { name: { type: "string", pattern: CHAT_EMOJI_NAME.source } },
+        },
+        querystring: { type: "object", properties: { preview: { type: "string" } } },
+      },
     },
-  }, async (request, reply) => {
-    const { workspace, user } = request.principal ?? {};
-    const image = workspace && user && await emoji.read(workspace.id, request.params.name, user.id, administers(workspace.role), request.query.preview);
-    if (!image) return reply.code(404).send({ code: "not_found", message: "No such emoji." });
-    return reply.type(image.mediaType)
-      .header("Cache-Control", "private, no-store")
-      .header("X-Content-Type-Options", "nosniff")
-      .header("Content-Security-Policy", "default-src 'none'; sandbox")
-      .header("Cross-Origin-Resource-Policy", "same-origin")
-      .send(image.bytes);
-  });
+    async (request, reply) => {
+      const { workspace, user } = request.principal ?? {};
+      const image =
+        workspace &&
+        user &&
+        (await emoji.read(
+          workspace.id,
+          request.params.name,
+          user.id,
+          administers(workspace.role),
+          request.query.preview,
+        ));
+      if (!image) return reply.code(404).send({ code: "not_found", message: "No such emoji." });
+      return reply
+        .type(image.mediaType)
+        .header("Cache-Control", "private, no-store")
+        .header("X-Content-Type-Options", "nosniff")
+        .header("Content-Security-Policy", "default-src 'none'; sandbox")
+        .header("Cross-Origin-Resource-Policy", "same-origin")
+        .send(image.bytes);
+    },
+  );
 }

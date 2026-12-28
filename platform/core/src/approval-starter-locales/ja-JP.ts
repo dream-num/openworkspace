@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "一般申請",
-    "description": "提案を記入して裏付けとなる資料を添付します。",
+    name: "一般申請",
+    description: "提案を記入して裏付けとなる資料を添付します。",
     "field.reason": "提案",
-    "node.manager": "上司の審査"
+    "node.manager": "上司の審査",
   },
   "simple-leave": {
-    "name": "休暇",
-    "description": "休暇の日付を選び、不在中の代行を手配します。",
+    name: "休暇",
+    description: "休暇の日付を選び、不在中の代行を手配します。",
     "field.startDate": "開始日",
     "field.endDate": "終了日",
     "field.reason": "引き継ぎメモ",
-    "node.manager": "上司の審査"
+    "node.manager": "上司の審査",
   },
   "simple-expenses": {
-    "name": "経費精算",
-    "description": "合計金額を入力し、領収書を添付します。",
+    name: "経費精算",
+    description: "合計金額を入力し、領収書を添付します。",
     "field.reason": "詳細",
     "field.amount": "金額",
     "field.currency": "通貨",
-    "node.manager": "上司の審査"
+    "node.manager": "上司の審査",
   },
   "simple-purchase": {
-    "name": "購入",
-    "description": "必要なものと概算費用を記入します。",
+    name: "購入",
+    description: "必要なものと概算費用を記入します。",
     "field.reason": "購入内容",
     "field.amount": "金額",
     "field.currency": "通貨",
-    "node.manager": "上司の審査"
+    "node.manager": "上司の審査",
   },
   "expense-claim": {
-    "name": "経費精算申請",
-    "description": "業務経費を明細ごとに入力し、サーバーで合計を計算します。10,000 を超える申請は上司の確認後に部門長に回ります。",
+    name: "経費精算申請",
+    description:
+      "業務経費を明細ごとに入力し、サーバーで合計を計算します。10,000 を超える申請は上司の確認後に部門長に回ります。",
     "field.title": "経費の件名",
     "field.title.placeholder": "第4四半期の顧客訪問旅費の精算",
     "field.currency": "通貨",
@@ -49,11 +50,11 @@ export default {
     "node.branch-high-value.legacy": "高額申請を財務部に回す",
     "branch.over-10000": "合計が 10,000 超",
     "node.step-finance-head": "部門長の承認（10,000 超）",
-    "node.step-finance-head.legacy": "財務部の承認（10,000 超）"
+    "node.step-finance-head.legacy": "財務部の承認（10,000 超）",
   },
   "leave-request": {
-    "name": "休暇申請",
-    "description": "年休、病気休暇、私用休暇、育児休暇を申請します。5 日を超える休暇は部門長に回ります。",
+    name: "休暇申請",
+    description: "年休、病気休暇、私用休暇、育児休暇を申請します。5 日を超える休暇は部門長に回ります。",
     "field.leaveType": "休暇の種類",
     "field.leaveType.option.0": "年次有給休暇",
     "field.leaveType.option.1": "病気休暇",
@@ -67,11 +68,11 @@ export default {
     "node.step-manager": "直属の上司の承認",
     "node.branch-long-leave": "長期休暇を上位に回す",
     "branch.over-5-days": "5 日超",
-    "node.step-dept-head": "部門長の承認"
+    "node.step-dept-head": "部門長の承認",
   },
   "business-trip": {
-    "name": "出張",
-    "description": "出張日程と概算予算を事前承認します。5,000 を超える場合は部門長の承認が必要です。",
+    name: "出張",
+    description: "出張日程と概算予算を事前承認します。5,000 を超える場合は部門長の承認が必要です。",
     "field.destination": "目的地",
     "field.startDate": "出発日",
     "field.endDate": "帰着日",
@@ -81,11 +82,12 @@ export default {
     "node.step-manager": "直属の上司の承認",
     "node.branch-trip-cost": "高額の出張予算",
     "branch.over-5000": "概算費用が 5,000 超",
-    "node.step-dept-head": "部門長の承認"
+    "node.step-dept-head": "部門長の承認",
   },
   "purchase-request": {
-    "name": "購入申請",
-    "description": "商品やソフトウェアの購入価格を明細ごとに記載し、権限委譲（DoA）の承認限度額に応じて上位の上司に回します。",
+    name: "購入申請",
+    description:
+      "商品やソフトウェアの購入価格を明細ごとに記載し、権限委譲（DoA）の承認限度額に応じて上位の上司に回します。",
     "field.vendor": "仕入先名",
     "field.category": "購入カテゴリ",
     "field.category.option.0": "ソフトウェア",
@@ -100,11 +102,11 @@ export default {
     "field.items.column.subtotal": "小計",
     "field.totalAmount": "購入総額",
     "field.justification": "業務上の理由",
-    "node.step-doa-chain": "DoA 承認経路（必要な権限を持つ人まで）"
+    "node.step-doa-chain": "DoA 承認経路（必要な権限を持つ人まで）",
   },
   "contract-review": {
-    "name": "契約審査",
-    "description": "署名前に直属の上司、次に部門長が契約を審査します。",
+    name: "契約審査",
+    description: "署名前に直属の上司、次に部門長が契約を審査します。",
     "field.counterparty": "契約相手",
     "field.contractType": "契約の種類",
     "field.contractType.option.0": "MSA",
@@ -117,11 +119,11 @@ export default {
     "field.effectiveDate": "発効日",
     "field.summary": "主要条項とリスクの概要",
     "node.step-manager": "直属の上司の確認",
-    "node.step-dept-head": "部門長の確認"
+    "node.step-dept-head": "部門長の確認",
   },
   "engagement-signoff-discount": {
-    "name": "案件の承認と割引申請",
-    "description": "顧客に送付する前に、新規の作業範囲記述書（SOW）、固定料金の確約、標準料金表にない割引を承認します。",
+    name: "案件の承認と割引申請",
+    description: "顧客に送付する前に、新規の作業範囲記述書（SOW）、固定料金の確約、標準料金表にない割引を承認します。",
     "field.clientName": "顧客名",
     "field.engagementTitle": "案件名",
     "field.feeStructure": "料金体系",
@@ -139,11 +141,11 @@ export default {
     "node.step-practice-lead": "事業責任者の確認",
     "node.branch-partner-signoff": "割引率が 15% 超または金額が 50,000 超ならパートナーへ",
     "branch.partner-required": "割引率 > 15% または金額 > 50,000",
-    "node.step-partner": "案件担当パートナーの承認"
+    "node.step-partner": "案件担当パートナーの承認",
   },
   "campaign-budget-release": {
-    "name": "キャンペーン予算と外部公開の承認",
-    "description": "外部公開前に有料キャンペーンの予算、制作素材、プレスリリースや SNS 投稿を承認します。",
+    name: "キャンペーン予算と外部公開の承認",
+    description: "外部公開前に有料キャンペーンの予算、制作素材、プレスリリースや SNS 投稿を承認します。",
     "field.campaignName": "キャンペーン名または公開タイトル",
     "field.channel": "主なチャネル",
     "field.channel.option.0": "検索広告／SNS 広告",
@@ -161,11 +163,11 @@ export default {
     "node.step-campaign-lead": "キャンペーン責任者の確認",
     "node.branch-brand-director": "支出が 10,000 超、またはプレス・ロゴの外部公開時はブランド責任者の承認",
     "branch.director-signoff": "予算 > 10,000 または外部向け広報",
-    "node.step-brand-director": "ブランド責任者の承認"
+    "node.step-brand-director": "ブランド責任者の承認",
   },
   "carrier-emergency-freight": {
-    "name": "運送業者登録と緊急運賃の承認",
-    "description": "新規運送業者、または標準ルート予算を超える航空便や貸切トラックの緊急輸送費を承認します。",
+    name: "運送業者登録と緊急運賃の承認",
+    description: "新規運送業者、または標準ルート予算を超える航空便や貸切トラックの緊急輸送費を承認します。",
     "field.requestType": "申請の種類",
     "field.requestType.option.0": "運送業者登録",
     "field.requestType.option.1": "緊急航空便",
@@ -180,11 +182,11 @@ export default {
     "node.step-wh-supervisor": "倉庫・配車責任者の確認",
     "node.branch-sc-director": "5,000 超または新規運送業者の場合は供給網責任者の承認",
     "branch.director-required": "費用 > 5,000 または業者登録",
-    "node.step-sc-director": "サプライチェーン責任者の承認"
+    "node.step-sc-director": "サプライチェーン責任者の承認",
   },
   "variation-order-payment-cert": {
-    "name": "工事変更指示書と出来高払い証明書",
-    "description": "積算担当者の確認後に工事変更指示書と下請業者の中間出来高払い証明書を承認します。",
+    name: "工事変更指示書と出来高払い証明書",
+    description: "積算担当者の確認後に工事変更指示書と下請業者の中間出来高払い証明書を承認します。",
     "field.projectCode": "プロジェクト／WBS コード",
     "field.certificateType": "証明書の種類",
     "field.certificateType.option.0": "工事変更指示書（VO）",
@@ -198,11 +200,11 @@ export default {
     "node.step-qs-review": "積算責任者／現場監督の確認",
     "node.branch-project-director": "25,000 超または工期延長時はプロジェクト責任者の承認",
     "branch.director-approval": "金額 > 25,000 または工期への影響 > 0 日",
-    "node.step-project-director": "プロジェクト責任者の承認"
+    "node.step-project-director": "プロジェクト責任者の承認",
   },
   "medical-supply-requisition": {
-    "name": "医療用品の購入申請",
-    "description": "臨床用消耗品、ワクチン、診断試薬の補充を申請し、低温輸送の要否と緊急度に応じて回付します。",
+    name: "医療用品の購入申請",
+    description: "臨床用消耗品、ワクチン、診断試薬の補充を申請し、低温輸送の要否と緊急度に応じて回付します。",
     "field.clinicUnit": "診療部門",
     "field.clinicUnit.option.0": "プライマリケア",
     "field.clinicUnit.option.1": "看護・処置",
@@ -221,11 +223,12 @@ export default {
     "node.step-ops-manager": "診療所運営部門・薬局の確認",
     "node.branch-medical-director": "3,000 超または緊急申請の場合は医療責任者の承認",
     "branch.director-signoff": "合計 > 3,000 または緊急",
-    "node.step-medical-director": "医療責任者の承認"
+    "node.step-medical-director": "医療責任者の承認",
   },
   "clinical-incident-review": {
-    "name": "臨床インシデント審査",
-    "description": "個人を特定できる情報を除いた医療安全事例やヒヤリハットを記録し、医療責任者と品質管理部門に確認を依頼します。",
+    name: "臨床インシデント審査",
+    description:
+      "個人を特定できる情報を除いた医療安全事例やヒヤリハットを記録し、医療責任者と品質管理部門に確認を依頼します。",
     "field.incidentDate": "発生日",
     "field.severity": "重症度",
     "field.severity.option.0": "ヒヤリハット",
@@ -238,11 +241,11 @@ export default {
     "field.summary": "識別情報を除いた事例の概要と初動対応",
     "field.preventiveAction": "提案する予防策の変更",
     "node.step-nurse-ops": "部門責任者の確認",
-    "node.step-med-director": "医療責任者と品質管理部門による完了確認"
+    "node.step-med-director": "医療責任者と品質管理部門による完了確認",
   },
   "course-launch-approval": {
-    "name": "新規講座開講の承認",
-    "description": "受講生の募集前に新しい講座のシラバス、講師の配置、募集目標を審査し承認します。",
+    name: "新規講座開講の承認",
+    description: "受講生の募集前に新しい講座のシラバス、講師の配置、募集目標を審査し承認します。",
     "field.courseTitle": "講座名",
     "field.modality": "実施形式",
     "field.modality.option.0": "対面",
@@ -254,11 +257,11 @@ export default {
     "field.instructorLead": "主任講師",
     "field.syllabusSummary": "学習成果、期間、評価の概要",
     "node.step-faculty-lead": "カリキュラム責任者の確認",
-    "node.step-academic-dean": "教務部長の承認"
+    "node.step-academic-dean": "教務部長の承認",
   },
   "scholarship-refund-approval": {
-    "name": "奨学金・返金の承認",
-    "description": "学校の返金規定に沿って成績・家計に応じた奨学金と授業料の返金を承認します。",
+    name: "奨学金・返金の承認",
+    description: "学校の返金規定に沿って成績・家計に応じた奨学金と授業料の返金を承認します。",
     "field.requestKind": "申請の種類",
     "field.requestKind.option.0": "成績優秀者奨学金",
     "field.requestKind.option.1": "家計に応じた支援",
@@ -274,6 +277,6 @@ export default {
     "node.step-coordinator": "プログラム担当者／入学担当の確認",
     "node.branch-admissions-dean": "1,000 超または規定の例外は上位に回す",
     "branch.escalate-high": "金額 > 1,000 または規定の例外",
-    "node.step-dean-admissions": "入学担当責任者／学部長の承認"
-  }
+    "node.step-dean-admissions": "入学担当責任者／学部長の承認",
+  },
 };

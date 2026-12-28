@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerMarkdown, fenceJson, illustrateSections, indentJson, isJsonContainer, recoverControl } from "./answer-code.ts";
+import {
+  answerMarkdown,
+  fenceJson,
+  illustrateSections,
+  indentJson,
+  isJsonContainer,
+  recoverControl,
+} from "./answer-code.ts";
 
 test("recover a plain reply only for an unambiguous draft request and a complete greeting", () => {
   const answer = "```\nThank you for asking. We will check on Friday.\n```";
@@ -8,16 +15,27 @@ test("recover a plain reply only for an unambiguous draft request and a complete
   assert.equal(recoverControl(answer, "Please reply to the customer"), draft);
   assert.equal(recoverControl(answer, "What did they say?"), answer);
   assert.equal(recoverControl(answer, "Show the raw reply"), answer);
-  for (const sample of [answer.slice(0, -1), answer.replace("```", "```text"), "```\n{\"reply\":\"Hi!\"}\n```", "```\nHi(x) { return x; }.\n```"]) {
+  for (const sample of [
+    answer.slice(0, -1),
+    answer.replace("```", "```text"),
+    '```\n{"reply":"Hi!"}\n```',
+    "```\nHi(x) { return x; }.\n```",
+  ]) {
     assert.equal(recoverControl(sample, "Draft a reply"), sample);
   }
 });
 
 test("only a complete interactive preview with a surrounding introduction can recover an HTML fence", () => {
-  const page = "Preview\n```html\n<style>summary{color:teal}</style><main><details><summary>Start</summary>Now</details></main>\n```";
+  const page =
+    "Preview\n```html\n<style>summary{color:teal}</style><main><details><summary>Start</summary>Now</details></main>\n```";
   assert.equal(recoverControl(page, "Make a display"), page.replace("```html", "```workspace-html"));
   assert.equal(recoverControl(page, "Give me HTML code"), page);
-  for (const source of [page.slice(0, -1), page + "\n" + page, page.replace("Preview", "Example"), page.replace("<details>", "")]) {
+  for (const source of [
+    page.slice(0, -1),
+    page + "\n" + page,
+    page.replace("Preview", "Example"),
+    page.replace("<details>", ""),
+  ]) {
     assert.equal(recoverControl(source, "Make a display"), source);
   }
 });
@@ -27,7 +45,11 @@ test("only unambiguous ordered image headings get links to this turn's images", 
   assert.match(illustrateSections(captions, 2), /#attachment-1[\s\S]*35[\s\S]*#attachment-2/);
   assert.match(illustrateSections("## Image 1\nA\n## Image 2\nB", 2), /#attachment-2/);
   assert.equal(illustrateSections(captions, 3), captions);
-  for (const source of [captions.replace("第一", "第二"), "```md\n" + captions + "\n```", "![](#attachment-1)\n" + captions]) {
+  for (const source of [
+    captions.replace("第一", "第二"),
+    "```md\n" + captions + "\n```",
+    "![](#attachment-1)\n" + captions,
+  ]) {
     assert.equal(illustrateSections(source, 2), source);
   }
 });
@@ -35,12 +57,14 @@ test("only unambiguous ordered image headings get links to this turn's images", 
 test("prices and notebook citations stay text alongside formulas and structured messages", () => {
   assert.equal(answerMarkdown("$5-$9. Cost $12. Compute $x^2$."), "\\$5-\\$9. Cost \\$12. Compute $x^2$.");
   assert.equal(answerMarkdown("单价$30，运费$5。"), "单价\\$30，运费\\$5。");
-  const source = "```json\n{\"value\":\"$5\"}\n```\n\n`$9`";
+  const source = '```json\n{"value":"$5"}\n```\n\n`$9`';
   assert.equal(answerMarkdown(source), source);
   assert.equal(answerMarkdown("[1]", true), "[1]");
   const data = '{"action":"send"}';
-  assert.equal(answerMarkdown("[1]\n" + data + "\n[1,2]", true),
-    ["[1]", "```json", data, "```", "```json", "[1,2]", "```"].join("\n"));
+  assert.equal(
+    answerMarkdown("[1]\n" + data + "\n[1,2]", true),
+    ["[1]", "```json", data, "```", "```json", "[1,2]", "```"].join("\n"),
+  );
   assert.match(answerMarkdown("<details><summary>Why?</summary>Check the total.</details>"), /workspace-view/);
   const code = "```html\n<details><summary>Why?</summary>Check the total.</details>\n```";
   assert.equal(answerMarkdown(code), code);
@@ -51,8 +75,10 @@ test("raw objects and arrays become code even next to prose without a blank line
   const array = '[\n  {"name":"[item]","open":true},\n  {"name":"}","open":false}\n]';
   const nested = '{"rows": [\n {"name":"A"},\n {"name":"B"}\n]}';
   assert.equal(fenceJson(nested), "```json\n" + nested + "\n```");
-  assert.equal(fenceJson(["Start", object, array, "End"].join("\n")),
-    ["Start", "```json", object, "```", "```json", array, "```", "End"].join("\n"));
+  assert.equal(
+    fenceJson(["Start", object, array, "End"].join("\n")),
+    ["Start", "```json", object, "```", "```json", array, "```", "End"].join("\n"),
+  );
 });
 
 test("formatting preserves literals, duplicate keys, escapes and nested empty collections", () => {
@@ -66,8 +92,15 @@ test("formatting preserves literals, duplicate keys, escapes and nested empty co
 
 test("existing fences, broken data, prose and inline code keep their meaning", () => {
   for (const text of [
-    "```workspace-draft\n{\"key\":true}\n```", "~~~text\n[1, 2]\n~~~", "```js\n[1, 2]",
-    "[guide](https://example.org)", "Look at `[1, 2]`.", "{placeholder}", '{"open":true', "false", "42",
+    '```workspace-draft\n{"key":true}\n```',
+    "~~~text\n[1, 2]\n~~~",
+    "```js\n[1, 2]",
+    "[guide](https://example.org)",
+    "Look at `[1, 2]`.",
+    "{placeholder}",
+    '{"open":true',
+    "false",
+    "42",
   ]) {
     assert.equal(isJsonContainer(text), false);
     assert.equal(indentJson(text), text);
@@ -77,7 +110,17 @@ test("existing fences, broken data, prose and inline code keep their meaning", (
 
 test("a bare address ends where a sentence of Chinese goes on, and nowhere else is one touched", () => {
   const link = "https://code.example.test/o/r/issues/128";
-  assert.equal(answerMarkdown(`\u5df2\u5efa ${link}\uff0c\u5e26\u6807\u7b7e\u3002\n**${link}**\uff1a\u89c1\uff08${link}\uff09`),
-    `\u5df2\u5efa <${link}>\uff0c\u5e26\u6807\u7b7e\u3002\n**<${link}>**\uff1a\u89c1\uff08<${link}>\uff09`);
-  for (const same of [`See ${link}, please.`, `[${link}\uff0c](${link})`, `[issue](${link}\uff0c)`, `<${link}>\uff0c`, `\`${link}\uff0c\``, `\`\`\`\n${link}\uff0c\n\`\`\``]) assert.equal(answerMarkdown(same), same);
+  assert.equal(
+    answerMarkdown(`\u5df2\u5efa ${link}\uff0c\u5e26\u6807\u7b7e\u3002\n**${link}**\uff1a\u89c1\uff08${link}\uff09`),
+    `\u5df2\u5efa <${link}>\uff0c\u5e26\u6807\u7b7e\u3002\n**<${link}>**\uff1a\u89c1\uff08<${link}>\uff09`,
+  );
+  for (const same of [
+    `See ${link}, please.`,
+    `[${link}\uff0c](${link})`,
+    `[issue](${link}\uff0c)`,
+    `<${link}>\uff0c`,
+    `\`${link}\uff0c\``,
+    `\`\`\`\n${link}\uff0c\n\`\`\``,
+  ])
+    assert.equal(answerMarkdown(same), same);
 });

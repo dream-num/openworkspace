@@ -83,7 +83,8 @@ export function parseIceCandidateLine(candidate: string): ParsedCandidate {
   const protocol = parts[2]?.toLowerCase();
   const typeIndex = parts.indexOf("typ");
   const rawType = typeIndex >= 0 ? parts[typeIndex + 1]?.toLowerCase() : undefined;
-  const type = rawType === "host" || rawType === "srflx" || rawType === "prflx" || rawType === "relay" ? rawType : undefined;
+  const type =
+    rawType === "host" || rawType === "srflx" || rawType === "prflx" || rawType === "relay" ? rawType : undefined;
   // Chrome/WebRTC can include relayProtocol on the candidate object or in extensions; check SDP token if present.
   const relayIndex = parts.indexOf("relayProtocol");
   const relayProtocol = relayIndex >= 0 ? parts[relayIndex + 1]?.toLowerCase() : undefined;
@@ -107,9 +108,13 @@ export interface GatherBrowserIceOptions {
 }
 
 /** Gathers browser ICE candidates with a strict timeout and always closes the temporary RTCPeerConnection. */
-export async function gatherBrowserIce(iceServers: IceServer[], options: GatherBrowserIceOptions = {}): Promise<BrowserIceProbe> {
+export async function gatherBrowserIce(
+  iceServers: IceServer[],
+  options: GatherBrowserIceOptions = {},
+): Promise<BrowserIceProbe> {
   const startedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
-  const elapsed = () => Math.max(0, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - startedAt));
+  const elapsed = () =>
+    Math.max(0, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - startedAt));
   const empty: CandidateSummary = { host: 0, srflx: 0, prflx: 0, relay: 0, protocols: [], relayProtocols: [] };
   const Ctor = options.PeerConnection ?? (typeof RTCPeerConnection !== "undefined" ? RTCPeerConnection : undefined);
   if (!Ctor) return { supported: false, summary: empty, durationMs: elapsed() };
@@ -139,7 +144,10 @@ export async function gatherBrowserIce(iceServers: IceServer[], options: GatherB
       const timer = setTimeout(done, timeoutMs);
       options.signal?.addEventListener("abort", done, { once: true });
       peer.onicecandidate = (event) => {
-        if (!event.candidate) { done(); return; }
+        if (!event.candidate) {
+          done();
+          return;
+        }
         const raw = event.candidate as RTCIceCandidate & { relayProtocol?: string };
         const parsed = parseIceCandidateLine(raw.candidate ?? "");
         const type = (raw.type as ParsedCandidate["type"] | undefined) ?? parsed.type;
@@ -159,7 +167,8 @@ export async function gatherBrowserIce(iceServers: IceServer[], options: GatherB
         if (peer.iceGatheringState === "complete") done();
       };
       peer.createDataChannel("open-workspace-network-check");
-      peer.createOffer()
+      peer
+        .createOffer()
         .then((offer) => (settled ? undefined : peer.setLocalDescription(offer)))
         .catch((err) => {
           if (settled) return;
@@ -182,7 +191,11 @@ export async function gatherBrowserIce(iceServers: IceServer[], options: GatherB
       error: error instanceof Error ? error.message : String(error),
     };
   } finally {
-    try { pc?.close(); } catch { /* Already closed. */ }
+    try {
+      pc?.close();
+    } catch {
+      /* Already closed. */
+    }
   }
 }
 
@@ -217,7 +230,11 @@ export function evaluateNetworkCheck(server: NetworkCheckServerResponse, browser
   } else if (!server.turn.configured || !hasAnyRelay) {
     items.push({ id: "relay", state: "degraded", code: "relay_not_configured" });
   } else if (browser.summary.relay > 0) {
-    items.push({ id: "relay", state: "ok", code: server.turn.hasTls443Relay ? "relay_gathered_tls443" : "relay_gathered" });
+    items.push({
+      id: "relay",
+      state: "ok",
+      code: server.turn.hasTls443Relay ? "relay_gathered_tls443" : "relay_gathered",
+    });
   } else if (server.turn.hasTls443Relay) {
     items.push({ id: "relay", state: "ok", code: "relay_tls443_configured" });
   } else if (server.turn.hasTcpRelay || server.turn.hasTlsRelay) {

@@ -23,7 +23,8 @@ export default {
   "mail.outbound.problem.notReady": "原生郵件伺服器報告尚未就緒。",
   "mail.outbound.problem.protocol": "請使用 unix://、HTTP 或 HTTPS 連接原生郵件伺服器。",
   "mail.outbound.problem.remote": "請透過 HTTPS 或 unix:// 通訊端連接其他機器上的實例。",
-  "mail.outbound.problem.socket": "unix:// 原生郵件伺服器地址必須指定通訊端的絕對路徑，例如 unix:///var/run/open-workspace-mail.sock。",
+  "mail.outbound.problem.socket":
+    "unix:// 原生郵件伺服器地址必須指定通訊端的絕對路徑，例如 unix:///var/run/open-workspace-mail.sock。",
   "mail.outbound.problem.space": "原生郵件伺服器地址 不能包含空白字元。",
   "mail.outbound.problem.syntax": "原生郵件伺服器地址 無效。",
   "mail.outbound.problem.unset": "尚未設定郵件伺服器地址。管理員可在「管理 › 應用程式 › 郵件」設定。",
@@ -34,7 +35,8 @@ export default {
   "mail.welcome.people": "尋找同事",
   "mail.welcome.phone": "在手機上開啟工作區",
   "mail.welcome.subject": "歡迎使用你的 Open Workspace",
-  "mail.welcome.work": "管理員連接模型後，開啟「代理程式」即可請我閱讀你上載的檔案、安排本週日程，或草擬邀請團隊的訊息。",
+  "mail.welcome.work":
+    "管理員連接模型後，開啟「代理程式」即可請我閱讀你上載的檔案、安排本週日程，或草擬邀請團隊的訊息。",
   "mail.refusal.notConnected": "你尚未連接信箱 {address}。",
   "mail.refusal.gmailShared": "Gmail 不會列出與你共用的信箱。請直接輸入該信箱的地址。",
   "mail.refusal.mailbox": "你無權使用信箱 {address}。",

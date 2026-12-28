@@ -7,7 +7,14 @@ import { phonePlugins } from "./phone";
 import { sharedPhonePlugins, workbench } from "./phone.shared";
 
 // Slides on a phone.
-export default phonePlugins([
-  ...sharedPhonePlugins, UniverSlidesMobileUIPlugin, UniverSlidesChartMobileUIPlugin, UniverSlidesTableMobileUIPlugin,
-  UniverSlidesThreadCommentMobileUIPlugin, UniverSlidesPrintMobileUIPlugin,
-], workbench);
+export default phonePlugins(
+  [
+    ...sharedPhonePlugins,
+    UniverSlidesMobileUIPlugin,
+    UniverSlidesChartMobileUIPlugin,
+    UniverSlidesTableMobileUIPlugin,
+    UniverSlidesThreadCommentMobileUIPlugin,
+    UniverSlidesPrintMobileUIPlugin,
+  ],
+  workbench,
+);

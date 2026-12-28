@@ -1,10 +1,11 @@
-import { atLeast, roles, type Role } from "@open-workspace/core/access";
+import { atLeast, roles } from "@open-workspace/core/access";
+import type { Role } from "@open-workspace/core/access";
 import { grantableBy } from "@open-workspace/core/file-sending";
 import type { DeliveryItem } from "../apps";
 
 /** A business label cannot add a role. Drive and Chat still authorize every grant on the server. */
 export function sharingRoles(mine: Role | undefined, access: DeliveryItem["access"]) {
-  return roles.filter(role => atLeast(mine, role) && (!access || access.roles.includes(role)));
+  return roles.filter((role) => atLeast(mine, role) && (!access || access.roles.includes(role)));
 }
 
 export function chatRoles({ file, access }: DeliveryItem) {

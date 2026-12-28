@@ -10,7 +10,8 @@ import { organizationSettings } from "@open-workspace/server-core/config/platfor
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
-import { interfaceService, type AccountAppearanceView, type AdminInterfaceView } from "./interface.ts";
+import { interfaceService } from "./interface.ts";
+import type { AccountAppearanceView, AdminInterfaceView } from "./interface.ts";
 
 const installed: readonly InstalledInterfaceMeta[] = [
   {
@@ -63,7 +64,7 @@ function harness(packs = installed, variables: Record<string, string> = {}) {
     secrets: sealedSecrets(repository, Buffer.alloc(32)),
   });
   const service = interfaceService({ configuration, installed: packs, events });
-  const run = async <T,>(id: string, input: object, ctx: ExecutionContext): Promise<T> => {
+  const run = async <T>(id: string, input: object, ctx: ExecutionContext): Promise<T> => {
     const cap = service.capabilities.find((entry) => entry.definition.id === id);
     assert.ok(cap, `capability ${id} must exist`);
     return (await cap.run(input as never, ctx)) as T;
@@ -119,7 +120,8 @@ test("AC3: deployment with only Google installed refuses Slack with a clear reas
   const { run } = harness([installed[0]]);
   await assert.rejects(
     run("admin.interface.update", { pack: { value: "slack", expectedVersion: 0 } }, as("admin", "org-a")),
-    (error: unknown) => isWorkspaceError(error) && error.code === "invalid_input" && /not installed/i.test(error.message),
+    (error: unknown) =>
+      isWorkspaceError(error) && error.code === "invalid_input" && /not installed/i.test(error.message),
   );
 });
 
@@ -127,11 +129,16 @@ test("AC4: configuration service refuses user, department, and group writes to w
   const { configuration } = harness();
   for (const scope of ["user", "department", "group"] as const) {
     await assert.rejects(
-      configuration.change(interfaceKeys.pack, scope, { organization: "org-a", user: "ada", department: "eng", group: "g1" }, {
-        value: "slack",
-        expectedVersion: 0,
-        actor: "ada",
-      }),
+      configuration.change(
+        interfaceKeys.pack,
+        scope,
+        { organization: "org-a", user: "ada", department: "eng", group: "g1" },
+        {
+          value: "slack",
+          expectedVersion: 0,
+          actor: "ada",
+        },
+      ),
       refused("forbidden"),
       `workspace.interface.pack must refuse ${scope} scope`,
     );
@@ -140,22 +147,38 @@ test("AC4: configuration service refuses user, department, and group writes to w
 
 test("AC8: members change personal theme and unlocked palette, but organization lock blocks palette override", async () => {
   const { run } = harness();
-  await run("admin.interface.update", { pack: { value: "slack", expectedVersion: 0 }, palette: { value: "blue", expectedVersion: 0 } }, as("admin", "org-a"));
+  await run(
+    "admin.interface.update",
+    { pack: { value: "slack", expectedVersion: 0 }, palette: { value: "blue", expectedVersion: 0 } },
+    as("admin", "org-a"),
+  );
 
   // Unlocked: member sets dark theme + plum palette.
-  const mine = await run<AccountAppearanceView>("admin.appearance.update", { theme: "dark", palette: "plum" }, as("member", "org-a", "lee"));
+  const mine = await run<AccountAppearanceView>(
+    "admin.appearance.update",
+    { theme: "dark", palette: "plum" },
+    as("member", "org-a", "lee"),
+  );
   assert.equal(mine.theme, "dark");
   assert.equal(mine.palette, "plum");
   assert.equal(mine.paletteLocked, false);
 
   // Admin locks palette to slate.
-  await run("admin.interface.update", { palette: { value: "slate", lock: "Brand policy", expectedVersion: 1 } }, as("admin", "org-a"));
+  await run(
+    "admin.interface.update",
+    { palette: { value: "slate", lock: "Brand policy", expectedVersion: 1 } },
+    as("admin", "org-a"),
+  );
   const afterLock = await run<AccountAppearanceView>("admin.appearance.get", {}, as("member", "org-a", "lee"));
   assert.equal(afterLock.palette, "slate");
   assert.equal(afterLock.paletteLocked, true);
 
   // Member can still change light/dark theme, but palette override is refused with forbidden.
-  const themeOnly = await run<AccountAppearanceView>("admin.appearance.update", { theme: "light" }, as("member", "org-a", "lee"));
+  const themeOnly = await run<AccountAppearanceView>(
+    "admin.appearance.update",
+    { theme: "light" },
+    as("member", "org-a", "lee"),
+  );
   assert.equal(themeOnly.theme, "light");
   await assert.rejects(
     run("admin.appearance.update", { palette: "emerald" }, as("member", "org-a", "lee")),

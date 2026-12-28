@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "طلبات جديدة",
   "projects.pulse.linked": "مهمة مرتبطة",
   "projects.pulse.structure": "إعادة استخدام تخطيط مشروع",
-  "projects.pulse.structureHelp": "نسخ المراحل وتعريفات الحقول وتخطيطات العرض والمعالم. يبقى الأشخاص والملفات والموافقات وعوامل التصفية والتعليقات والمهام في المشروع الأصلي.",
+  "projects.pulse.structureHelp":
+    "نسخ المراحل وتعريفات الحقول وتخطيطات العرض والمعالم. يبقى الأشخاص والملفات والموافقات وعوامل التصفية والتعليقات والمهام في المشروع الأصلي.",
   "projects.pulse.relative": "ترحيل المعالم لتنتهي في",
   "projects.pulse.blank": "البدء من الصفر",
   "projects.pulse.select": "اختر مشروعًا",
@@ -29,7 +30,8 @@ export default {
   "projects.pulse.unique": "تُحتسب كل مهمة مرة واحدة في هذا التحديد. يستثني الوقت المخطط الأعمال غير المجدولة.",
   "projects.pulse.scope": "المشاريع في هذه المجموعة",
   "projects.pulse.link": "نظرة عامة على الفريق",
-  "projects.pulse.shared": "يشمل هذا المشروع وتبعياته المرئية من المشاريع. تحافظ مشاركة هذا الرابط على الأذونات الحالية.",
+  "projects.pulse.shared":
+    "يشمل هذا المشروع وتبعياته المرئية من المشاريع. تحافظ مشاركة هذا الرابط على الأذونات الحالية.",
   "projects.pulse.copy": "نسخ الرابط",
   "projects.pulse.copied": "تم نسخ الرابط",
   "projects.pulse.downstream": "المهام التابعة",
@@ -41,7 +43,8 @@ export default {
   "projects.pulse.search": "البحث في هذه المشاريع",
   "projects.pulse.projects": "المشاريع",
   "projects.pulse.details": "عرض المهام",
-  "projects.pulse.loadHelp": "إجمالي الساعات المخططة عبر المهام المفتوحة، بما في ذلك الفترات المتداخلة. لا يُعد هذا تقديرًا للسعة.",
+  "projects.pulse.loadHelp":
+    "إجمالي الساعات المخططة عبر المهام المفتوحة، بما في ذلك الفترات المتداخلة. لا يُعد هذا تقديرًا للسعة.",
   "projects.work.inWeek": "خلال الأيام الـ 7 القادمة",
   "projects.work.today": "اليوم",
   "projects.work.link": "نسخ رابط المهمة",
@@ -64,12 +67,14 @@ export default {
   "projects.work.unsaved": "يتوفر تغيير أحدث. تحقق من أحدث قيمة قبل إعادة المحاولة.",
   "projects.work.pasteInvalid": "تحقق من الصف {row, number}، العمود {column, number}. لم يتم حفظ أي تغييرات.",
   "projects.collab.only": "التحديثات المنشورة فقط",
-  "projects.collab.teamHint": "يحصل أعضاء المجموعة على صلاحية تعديل المشروع ويمكن إسناد المهام إليهم. الدردشة والبريد الإلكتروني اختياريان.",
+  "projects.collab.teamHint":
+    "يحصل أعضاء المجموعة على صلاحية تعديل المشروع ويمكن إسناد المهام إليهم. الدردشة والبريد الإلكتروني اختياريان.",
   "projects.collab.team": "فريق التنفيذ",
   "projects.collab.direct": "المشاركون المباشرون فقط",
   "projects.collab.room": "مساحة النقاش",
   "projects.collab.choose": "اختر مساحة",
-  "projects.collab.accessHint": "اختر مجموعة محررين لإسناد المهام. لا يؤدي اختيار مساحة مرتبطة إلى إضافة أي شخص إلى الدردشة.",
+  "projects.collab.accessHint":
+    "اختر مجموعة محررين لإسناد المهام. لا يؤدي اختيار مساحة مرتبطة إلى إضافة أي شخص إلى الدردشة.",
   "projects.collab.progress": "تقدم المشروع",
   "projects.collab.facts": "اكتمل {done} من {total} · مفتوح {open} · متأخر {late}",
   "projects.collab.waiting": "مهام تنتظر مهام سابقة · {count}",
@@ -84,7 +89,8 @@ export default {
   "projects.collab.auto": "ملخص تلقائي لك فقط",
   "projects.collab.since": "المكتمل منذ آخر مشاركة · {done}",
   "projects.collab.shared": "التقدم الذي تمت مشاركته",
-  "projects.collab.audience": "سيظهر نصك لجميع من لديهم صلاحية قراءة المشروع. ستُزال المهام المحددة من قائمة الانتظار. وستبقى النقاشات في الدردشة.",
+  "projects.collab.audience":
+    "سيظهر نصك لجميع من لديهم صلاحية قراءة المشروع. ستُزال المهام المحددة من قائمة الانتظار. وستبقى النقاشات في الدردشة.",
   "projects.collab.assist": "صياغة بالذكاء الاصطناعي",
   "projects.collab.publish": "تأكيد ومشاركة",
   "projects.collab.latest": "عرض الأحدث فقط",
@@ -119,7 +125,8 @@ export default {
   "projects.updates.flow": "إنشاء مسودة غير مفعلة في Studio",
   "projects.updates.weekly": "صياغة تقرير أسبوعي",
   "projects.updates.suggest": "اقتراح مهام",
-  "projects.updates.sources": "يقرأ الذكاء الاصطناعي المحادثات الجماعية والمقتطفات المرتبطة وإجراءات الاجتماع الاختيارية. راجع العناوين قبل الإضافة.",
+  "projects.updates.sources":
+    "يقرأ الذكاء الاصطناعي المحادثات الجماعية والمقتطفات المرتبطة وإجراءات الاجتماع الاختيارية. راجع العناوين قبل الإضافة.",
   "projects.updates.minutes": "رابط المحضر (اختياري)",
   "projects.work.personal": "أنا فقط",
   "projects.work.pasteError": "تحقق من القيم الملصقة وعدد الصفوف الظاهرة.",
@@ -524,9 +531,11 @@ export default {
   "projects.summary.channelCount": "سجلات الاجتماعات المرتبطة: {count, number}",
   "projects.summary.manageSchedule": "إدارة الجدول",
   "projects.secretary.start": "التخطيط مع السكرتير",
-  "projects.secretary.prompt": "ساعدني على بدء مشروع. اسألني عن هدفي، ثم ابحث عن مشاريع مؤرشفة مشابهة يمكنني الوصول إليها. اقترح عنوانًا ومشاركين وقائمة تحضير ومسارات عمل مفيدة. اعرض المقترح قبل إنشاء المشروع أو دعوة أي شخص.",
+  "projects.secretary.prompt":
+    "ساعدني على بدء مشروع. اسألني عن هدفي، ثم ابحث عن مشاريع مؤرشفة مشابهة يمكنني الوصول إليها. اقترح عنوانًا ومشاركين وقائمة تحضير ومسارات عمل مفيدة. اعرض المقترح قبل إنشاء المشروع أو دعوة أي شخص.",
   "projects.secretary.workflow": "سؤال السكرتير",
-  "projects.secretary.flowPrompt": "ساعدني على تخطيط سير عمل لهذا المشروع. اسأل عن المشغّل والخطوات والمستلمين. راجع المراجع والأذونات قبل إنشاء مسودة معطّلة في Studio. دعني أراجعها قبل التفعيل.",
+  "projects.secretary.flowPrompt":
+    "ساعدني على تخطيط سير عمل لهذا المشروع. اسأل عن المشغّل والخطوات والمستلمين. راجع المراجع والأذونات قبل إنشاء مسودة معطّلة في Studio. دعني أراجعها قبل التفعيل.",
   "projects.watchTarget": "متى يتم تذكيري",
   "projects.watchChanges": "عند تغيّر {name}",
   "projects.watchTime": "في وقت محدد",
@@ -539,7 +548,8 @@ export default {
   "projects.month.today": "اليوم",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "سجل الحدث",
-  "projects.schedule.scope": "راجع حدثًا ظاهرًا حاليًا منذ لحظة ربطه. اختر يومًا أو وقت تقديم تقرير أو طلب موافقة. تشير الأوقات إلى لحظة تسجيل التغيير في التقويم. هذا العرض للقراءة فقط.",
+  "projects.schedule.scope":
+    "راجع حدثًا ظاهرًا حاليًا منذ لحظة ربطه. اختر يومًا أو وقت تقديم تقرير أو طلب موافقة. تشير الأوقات إلى لحظة تسجيل التغيير في التقويم. هذا العرض للقراءة فقط.",
   "projects.schedule.day": "في نهاية",
   "projects.schedule.moment": "تقديم تقرير أو طلب موافقة",
   "projects.schedule.all": "كل التغييرات",
@@ -551,7 +561,8 @@ export default {
   "projects.schedule.unavailable": "لا يوجد سجل متاح. تُسجّل تغييرات الأحداث المحلية عند تفعيل المعرفة.",
   "projects.workspace.members": "كل من في المؤسسة",
   "projects.workspace.shareManager": "المشرف",
-  "projects.workspace.allNotice": "سيتمكن كل من في مؤسستك من عرض المشروع. تحتفظ الملفات والمحادثات والموافقات بأذوناتها.",
+  "projects.workspace.allNotice":
+    "سيتمكن كل من في مؤسستك من عرض المشروع. تحتفظ الملفات والمحادثات والموافقات بأذوناتها.",
   "projects.nav.overview": "نظرة عامة",
   "projects.nav.communication": "التواصل",
   "projects.nav.people": "الوصول والمشاركة",
@@ -619,13 +630,15 @@ export default {
   "projects.head.reviewQuestion": "ماذا تعلّمنا؟",
   "projects.head.reviewLead": "قارن النتائج بالهدف الأصلي واشرح الفجوات وحدّد ما يجب تغييره في المرة المقبلة.",
   "projects.head.fallbackTitle": "حُفظ القالب",
-  "projects.head.fallback": "تعذّر على الذكاء الاصطناعي إنتاج مسودة صالحة. حُفظ قالب من سجلات المشروع. ستنشئ المحاولة التالية ملفًا منفصلًا.",
+  "projects.head.fallback":
+    "تعذّر على الذكاء الاصطناعي إنتاج مسودة صالحة. حُفظ قالب من سجلات المشروع. ستنشئ المحاولة التالية ملفًا منفصلًا.",
   "projects.head.retry": "إعادة المحاولة بالذكاء الاصطناعي",
   "projects.retro.ai": "بمساعدة الذكاء الاصطناعي",
   "projects.retro.template": "قالب",
   "projects.head.reviewTemplate": "لم يُضبط الذكاء الاصطناعي. سيتضمن المستند ملاحظاتك وسجلات المشروع المتاحة.",
   "projects.head.archiveTitle": "هل تريد أرشفة «{name}»؟",
-  "projects.head.archiveBody": "سيصبح المشروع للقراءة فقط. يمكنك إعادة فتحه من الأرشيف. تبقى الملفات والموافقات المرتبطة في تطبيقاتها الأصلية.",
+  "projects.head.archiveBody":
+    "سيصبح المشروع للقراءة فقط. يمكنك إعادة فتحه من الأرشيف. تبقى الملفات والموافقات المرتبطة في تطبيقاتها الأصلية.",
   "projects.head.archiveCounts": "مهام غير مكتملة: {tasks, number} · ملاحظات مفتوحة: {issues, number}",
   "projects.head.archiveNote": "ملاحظة الأرشفة (اختياري)",
   "projects.head.archiveHint": "تسجيل النتيجة أو سبب الإغلاق",
@@ -704,7 +717,8 @@ export default {
   "projects.approval.stamped": "إصدار Drive ‏{version} · موافق عليه",
   "projects.approval.version": "إصدار Drive ‏{version}",
   "projects.approval.unmapped": "لا يوجد إصدار مطابق في Drive",
-  "projects.approval.filesHelp": "تُدرج مراجع الإصدارات المحددة فقط. لا تتغير صلاحيات الملفات. تأكد أن المراجعين يمكنهم فتحها.",
+  "projects.approval.filesHelp":
+    "تُدرج مراجع الإصدارات المحددة فقط. لا تتغير صلاحيات الملفات. تأكد أن المراجعين يمكنهم فتحها.",
   "projects.approval.changed": "تغيّر مصدر محدد أو لم يعد متاحًا. أعد فتح النموذج لمراجعة اختياراتك.",
   "projects.approval.state.pending": "قيد الانتظار",
   "projects.approval.state.returned": "أُعيد للتعديل",
@@ -734,7 +748,8 @@ export default {
   "projects.team.noGroups": "لا توجد مجموعات أخرى متاحة",
   "projects.team.create": "إنشاء مجموعة المشروع",
   "projects.team.name": "اسم المجموعة",
-  "projects.team.initial": "عدد أصحاب المصلحة المبدئي في المجموعة الخاصة: {count, number}. لن تؤثر تغييرات المشروع اللاحقة في عضويتها.",
+  "projects.team.initial":
+    "عدد أصحاب المصلحة المبدئي في المجموعة الخاصة: {count, number}. لن تؤثر تغييرات المشروع اللاحقة في عضويتها.",
   "projects.team.chat": "إنشاء مساحة محادثة ومزامنة أعضاء المجموعة",
   "projects.team.mail": "تفعيل بريد المجموعة",
   "projects.team.address": "عنوان بريد المجموعة (اختياري)",
@@ -747,7 +762,8 @@ export default {
   "projects.team.notify": "نشر رسالة ترحيب في المجموعة",
   "projects.team.welcome": "مرحبًا بك في {name}. استخدم هذه المجموعة لمناقشة المشروع ومشاركة المستجدات.",
   "projects.team.restricted": "المجموعة غير متاحة أو مقيّدة",
-  "projects.team.members": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
+  "projects.team.members":
+    "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
   "projects.team.duplicate": "توجد مجموعة ظاهرة بهذا الاسم أو البريد. اربطها أو اختر اسمًا وعنوانًا مختلفين.",
   "projects.team.linkFailed": "أُنشئت المجموعة {name}. استخدم «ربط مجموعة قائمة» لربطها بهذا المشروع.",
   "projects.team.chatFailed": "أُنشئت المجموعة. تحقق من مساحة المحادثة في إعداداتها قبل إعادة المحاولة.",
@@ -765,7 +781,8 @@ export default {
   "projects.context.choose": "اختيار مشروع",
   "projects.context.change": "تغيير المشروع",
   "projects.communication.saved": "تمت الإضافة إلى «التواصل» في {project}.",
-  "projects.communication.privacy": "يُحفظ النص الظاهر هنا فقط. يحتاج أعضاء المشروع إلى إذن بالوصول إلى الأصل لعرضه. تُستبعد المرفقات والرسائل الأخرى.",
+  "projects.communication.privacy":
+    "يُحفظ النص الظاهر هنا فقط. يحتاج أعضاء المشروع إلى إذن بالوصول إلى الأصل لعرضه. تُستبعد المرفقات والرسائل الأخرى.",
   "projects.communication.noText": "اختر رسالة أو تعليقًا يتضمن نصًا.",
   "projects.communication.none": "لا توجد لديك مشاريع نشطة يمكنك الإضافة إليها.",
   "projects.communication.browse": "الانتقال إلى المشاريع",
@@ -802,7 +819,8 @@ export default {
   "projects.panel.add.reference": "اختيار مشروع سابق",
   "projects.panel.add.flow": "ربط سير عمل",
   "projects.panel.empty.progress": "لا توجد مهام أو تقاويم أو أحداث مرتبطة.",
-  "projects.panel.empty.communication": "اختر «إضافة إلى المشروع» من رسالة محادثة أو فقرة بريد أو تعليق مستند لحفظ اقتباس هنا.",
+  "projects.panel.empty.communication":
+    "اختر «إضافة إلى المشروع» من رسالة محادثة أو فقرة بريد أو تعليق مستند لحفظ اقتباس هنا.",
   "projects.panel.empty.related": "لا توجد تبعيات مرتبطة. يحتفظ كل مشروع بجدوله وإعدادات وصوله.",
   "projects.panel.empty.automation": "لا توجد مسارات عمل مرتبطة. لا يغيّر الربط الإعدادات أو المشغّلات.",
   "projects.panel.empty.reference": "اختر مشروعًا مؤرشفًا لعرض قائمة التحضير ومسارات العمل القابلة لإعادة الاستخدام.",
@@ -995,7 +1013,8 @@ export default {
   "projects.workspace.evidenceRefsCount": "المصادر التي تم التحقق منها: {count, number}",
   "projects.workspace.shareButton": "مشاركة",
   "projects.workspace.shareHeading": "مشاركة المشروع",
-  "projects.workspace.shareLead": "ينطبق حق الوصول على هذا المشروع. تحتفظ الملفات والرسائل والموافقات بأذوناتها الخاصة.",
+  "projects.workspace.shareLead":
+    "ينطبق حق الوصول على هذا المشروع. تحتفظ الملفات والرسائل والموافقات بأذوناتها الخاصة.",
   "projects.workspace.shareTabUser": "الشخص",
   "projects.workspace.shareTabGroup": "مجموعة",
   "projects.workspace.shareTabDepartment": "القسم",
@@ -1034,10 +1053,13 @@ export default {
   "projects.desk.date": "التاريخ",
   "projects.desk.deadline": "تستحق في {date}",
   "projects.desk.done": "تحقق",
-  "projects.desk.due": "{days, plural, =0 {اليوم} =1 {غدًا} zero {بعد # يوم} one {بعد يوم واحد} two {بعد يومين} few {بعد # أيام} many {بعد # يومًا} other {بعد # يوم}}، {date}",
-  "projects.desk.late": "{days, plural, zero {متأخر # يوم} one {متأخر يومًا واحدًا} two {متأخر يومين} few {متأخر # أيام} many {متأخر # يومًا} other {متأخر # يوم}}، {date}",
+  "projects.desk.due":
+    "{days, plural, =0 {اليوم} =1 {غدًا} zero {بعد # يوم} one {بعد يوم واحد} two {بعد يومين} few {بعد # أيام} many {بعد # يومًا} other {بعد # يوم}}، {date}",
+  "projects.desk.late":
+    "{days, plural, zero {متأخر # يوم} one {متأخر يومًا واحدًا} two {متأخر يومين} few {متأخر # أيام} many {متأخر # يومًا} other {متأخر # يوم}}، {date}",
   "projects.desk.mark": "{title}، {date}",
-  "projects.desk.milestones": "{done} من {total, plural, zero {# معلم} one {معلم واحد} two {معلمين} few {# معالم} many {# معلمًا} other {# معلم}}",
+  "projects.desk.milestones":
+    "{done} من {total, plural, zero {# معلم} one {معلم واحد} two {معلمين} few {# معالم} many {# معلمًا} other {# معلم}}",
   "projects.desk.move": "نقل",
   "projects.desk.moved": "نُقل «{title}» إلى {date}",
   "projects.desk.noDate": "لم يُحدَّد تاريخ",
@@ -1066,10 +1088,12 @@ export default {
   "projects.desk.sample.trial": "تجربة العملاء",
   "projects.desk.sample.wrap": "الفحوصات النهائية",
   "projects.desk.share": "{name}: اكتمل {share}",
-  "projects.desk.tasks": "{done} من {total, plural, zero {# مهمة} one {مهمة واحدة} two {مهمتين} few {# مهام} many {# مهمة} other {# مهمة}}",
+  "projects.desk.tasks":
+    "{done} من {total, plural, zero {# مهمة} one {مهمة واحدة} two {مهمتين} few {# مهام} many {# مهمة} other {# مهمة}}",
   "projects.desk.tasksDone": "اكتملت كل المهام",
-  "projects.desk.tasksLeft": "{count, plural, zero {لم تتبقَّ مهام} one {تبقّت مهمة واحدة} two {تبقّت مهمتان} few {تبقّت # مهام} many {تبقّت # مهمة} other {تبقّت # مهمة}}",
+  "projects.desk.tasksLeft":
+    "{count, plural, zero {لم تتبقَّ مهام} one {تبقّت مهمة واحدة} two {تبقّت مهمتان} few {تبقّت # مهام} many {تبقّت # مهمة} other {تبقّت # مهمة}}",
   "projects.desk.today": "اليوم",
   "projects.widget.progress.description": "مدى تقدّم مشاريعك، ووضع كل منها، والمعالم خلال الأشهر الثلاثة القادمة.",
-  "projects.widget.progress.label": "المشاريع"
+  "projects.widget.progress.label": "المشاريع",
 };

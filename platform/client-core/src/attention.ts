@@ -1,7 +1,15 @@
-import { useSyncExternalStore, type ReactNode } from "react";
-import { isAttentionTodo, safeAttentionHref, type AttentionItemView } from "@open-workspace/core/attention";
-import { documentCount, PENDING_CHANGE_RESOURCE, pendingComparisonHref, requestFact, type PendingChangeComputedFacts } from "@open-workspace/core/pending-changes";
+import { isAttentionTodo, safeAttentionHref } from "@open-workspace/core/attention";
+import type { AttentionItemView } from "@open-workspace/core/attention";
+import {
+  documentCount,
+  PENDING_CHANGE_RESOURCE,
+  pendingComparisonHref,
+  requestFact,
+} from "@open-workspace/core/pending-changes";
+import type { PendingChangeComputedFacts } from "@open-workspace/core/pending-changes";
 import type { MessageParams } from "@open-workspace/intl/messages";
+import { useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import { capabilityLabel, capabilityText } from "./capabilities";
 import { displayInputNumber } from "./localization";
 
@@ -33,12 +41,17 @@ export function workspaceAttentionHost(node: HTMLElement | null) {
     shell.style.removeProperty("--ow-notice-height");
     shell.style.removeProperty("--ow-frame-height");
   }
-  const observer = inline ? new ResizeObserver(() => {
-    const height = node.offsetHeight;
-    if (!height) return clearNoticeSpace();
-    shell.style.setProperty("--ow-notice-height", `${height}px`);
-    shell.style.setProperty("--ow-frame-height", "calc(100dvh - var(--ow-frame-top, 0px) - var(--ow-notice-height))");
-  }) : undefined;
+  const observer = inline
+    ? new ResizeObserver(() => {
+        const height = node.offsetHeight;
+        if (!height) return clearNoticeSpace();
+        shell.style.setProperty("--ow-notice-height", `${height}px`);
+        shell.style.setProperty(
+          "--ow-frame-height",
+          "calc(100dvh - var(--ow-frame-top, 0px) - var(--ow-notice-height))",
+        );
+      })
+    : undefined;
   observer?.observe(node);
   return () => {
     observer?.disconnect();
@@ -51,7 +64,12 @@ export function workspaceAttentionHost(node: HTMLElement | null) {
 
 export function useAttentionCardHost() {
   return useSyncExternalStore(
-    listener => { hostListeners.add(listener); return () => { hostListeners.delete(listener); }; },
+    (listener) => {
+      hostListeners.add(listener);
+      return () => {
+        hostListeners.delete(listener);
+      };
+    },
     () => workspaceHost,
   );
 }
@@ -71,11 +89,16 @@ export function showAttentionInline(links: ReadonlySet<string>) {
 
 export function useInlineAttention(item?: AttentionItemView) {
   return useSyncExternalStore(
-    listener => { inlineListeners.add(listener); return () => { inlineListeners.delete(listener); }; },
+    (listener) => {
+      inlineListeners.add(listener);
+      return () => {
+        inlineListeners.delete(listener);
+      };
+    },
     () => {
       if (!item?.link || item.level === "P0" || item.requiresDetailReview) return false;
       const link = item.link;
-      return [...inlineLinks].some(links => links.has(link));
+      return [...inlineLinks].some((links) => links.has(link));
     },
   );
 }
@@ -100,7 +123,9 @@ export function useOpenAttentionDetailId(): string | undefined {
   return useSyncExternalStore(
     (listener) => {
       detailListeners.add(listener);
-      return () => { detailListeners.delete(listener); };
+      return () => {
+        detailListeners.delete(listener);
+      };
     },
     () => openDetailId,
   );
@@ -116,7 +141,9 @@ export function notifyAttentionChanged(): void {
 
 export function subscribeAttentionChanged(listener: () => void): () => void {
   changeListeners.add(listener);
-  return () => { changeListeners.delete(listener); };
+  return () => {
+    changeListeners.delete(listener);
+  };
 }
 
 /* ---- Bottom-centre confirmation snackbar with optional Undo ---- */
@@ -160,7 +187,9 @@ export function useAttentionSnackbar(): AttentionSnackbarNotice | undefined {
   return useSyncExternalStore(
     (listener) => {
       snackbarListeners.add(listener);
-      return () => { snackbarListeners.delete(listener); };
+      return () => {
+        snackbarListeners.delete(listener);
+      };
     },
     () => currentSnackbar,
   );
@@ -198,7 +227,8 @@ export function attentionKindName(t: (id: string) => string, id: string, descrip
 
 /** Private agent messages use the general notice delivery policy, including on older servers. */
 export function attentionSource(t: (id: string) => string, item: AttentionItemView) {
-  if (item.personalAgent && item.app === "copilot" && item.category === "message") return t("workspace.attention.privateAgent");
+  if (item.personalAgent && item.app === "copilot" && item.category === "message")
+    return t("workspace.attention.privateAgent");
   return attentionKindName(t, item.kind);
 }
 
@@ -206,11 +236,17 @@ type Translate = (id: string, params?: MessageParams) => string;
 
 /** Older worktree alerts linked both actions to the original. Only repair that exact local route. */
 export function attentionComparison(item: AttentionItemView) {
-  if (!isAttentionTodo(item.state) || item.kind !== PENDING_CHANGE_RESOURCE || item.facts?.kind !== "document" || item.resource?.type !== item.kind) return;
-  const diff = item.secondLevelLinks.find(link => link.kind === "diff");
+  if (
+    !isAttentionTodo(item.state) ||
+    item.kind !== PENDING_CHANGE_RESOURCE ||
+    item.facts?.kind !== "document" ||
+    item.resource?.type !== item.kind
+  )
+    return;
+  const diff = item.secondLevelLinks.find((link) => link.kind === "diff");
   const href = safeAttentionHref(diff?.href);
   if (!href) return;
-  if (href !== item.secondLevelLinks.find(link => link.kind === "document")?.href) return href;
+  if (href !== item.secondLevelLinks.find((link) => link.kind === "document")?.href) return href;
   const original = /^\/#\/file\/([^/?#]+)$/.exec(href);
   if (!original) return;
   try {
@@ -232,7 +268,7 @@ export function documentSummary(text: string, name?: string, author?: string) {
 }
 
 export function attentionFacts(t: Translate, facts: PendingChangeComputedFacts) {
-  return facts.summaryLines.map(line => {
+  return facts.summaryLines.map((line) => {
     if (facts.kind !== "document") {
       const fact = requestFact(facts, line, displayInputNumber);
       return fact ? t(`workspace.attention.request.${fact.key}`, fact.params) : attentionDefaultText(t, line);
@@ -250,15 +286,20 @@ export function attentionFacts(t: Translate, facts: PendingChangeComputedFacts) 
     if (line === "Presentation updated") return t("workspace.attention.document.presentation");
     if (line === "Smart table updated") return t("workspace.attention.document.base");
     if (line === "No content changes detected") return t("workspace.attention.document.none");
-    if (facts.documentKind && line === `${facts.documentKind} content updated`) return t("workspace.attention.document.content");
+    if (facts.documentKind && line === `${facts.documentKind} content updated`)
+      return t("workspace.attention.document.content");
     return line;
   });
 }
 
 /** Older records sometimes carry the kind or the proposed action in place of a sentence. */
-export function attentionText(t: Translate, item: Partial<Pick<AttentionItemView, "kind" | "facts" | "provenance" | "secondLevelLinks" | "account">>, text: string) {
+export function attentionText(
+  t: Translate,
+  item: Partial<Pick<AttentionItemView, "kind" | "facts" | "provenance" | "secondLevelLinks" | "account">>,
+  text: string,
+) {
   if (item.kind === PENDING_CHANGE_RESOURCE && item.facts?.kind === "document" && text === item.account) {
-    const name = item.secondLevelLinks?.find(link => link.kind === "document")?.label;
+    const name = item.secondLevelLinks?.find((link) => link.kind === "document")?.label;
     return documentSummary(text, name, item.provenance?.sourceLabel);
   }
   if (item.kind === text) return attentionKindName(t, text);
@@ -273,9 +314,16 @@ export function attentionText(t: Translate, item: Partial<Pick<AttentionItemView
 const attentionDefaults: Record<string, string> = {
   "Action: drive.file.update": "updateFile",
   "Action: approvals.request.decide": "decideApproval",
-  Approve: "approve", Decline: "decline", Reject: "reject", Confirm: "confirm", Discard: "discard", "Open request": "openRequest",
+  Approve: "approve",
+  Decline: "decline",
+  Reject: "reject",
+  Confirm: "confirm",
+  Discard: "discard",
+  "Open request": "openRequest",
   "Mark completed": "markCompleted",
-  Accept: "accept", "Open in app": "openApp", "Undo change": "undo",
+  Accept: "accept",
+  "Open in app": "openApp",
+  "Undo change": "undo",
   "Compare changes": "compareChanges",
   "Open document": "openDocument",
   "Open decision": "openDecision",

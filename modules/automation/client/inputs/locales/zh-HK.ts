@@ -11,7 +11,8 @@ export default {
   "flows.actionInput.projects.project.share.revoke.progressOnly.label": "只限已發佈的進度",
   "flows.actionInput.projects.project.share.revoke.progressOnly.hint": "僅適用於已發佈的進度，只支援檢視權限。",
   "flows.actionInput.label.oncePerSource": "為此來源重複使用任務",
-  "flows.actionInput.todos.item.create.oncePerSource.hint": "重複使用具有完全相同共用項目來源及位置的任務。略過則會將來源拆分為獨立任務。",
+  "flows.actionInput.todos.item.create.oncePerSource.hint":
+    "重複使用具有完全相同共用項目來源及位置的任務。略過則會將來源拆分為獨立任務。",
   "flows.actionInput.label.projectAssignee": "項目負責人",
   "flows.actionInput.todos.item.update.projectAssignee.hint": "將未完成的共用項目任務重新指派給項目成員。",
   "flows.actionInput.label.projectIds": "項目 ID",
@@ -79,7 +80,8 @@ export default {
   "flows.actionInput.label.author": "作者",
   "flows.actionInput.label.post": "帖文",
   "flows.actionInput.label.weekly": "每週",
-  "flows.actionInput.projects.project.report.generate.weekly.hint": "包含過去七天已完成的工作、未完成的工作及待處理的審批。",
+  "flows.actionInput.projects.project.report.generate.weekly.hint":
+    "包含過去七天已完成的工作、未完成的工作及待處理的審批。",
   "flows.actionInput.label.pinnedTabs": "已釘選分頁",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.people": "持份者",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.approvals": "審批",
@@ -122,10 +124,13 @@ export default {
   "flows.actionInput.workbench.desk.update.expectedVersion.hint": "填寫讀取桌面時取得的版本。",
   "flows.actionInput.workbench.desk.update.glass.hint": "卡片會透出少許背景。",
   "flows.actionInput.workbench.desk.update.glass.label": "毛玻璃",
-  "flows.actionInput.workbench.desk.update.picture.hint": "本人可以下載的雲端硬碟圖片：JPEG、PNG 或 WebP，不超過 16 MB。只填圖片時，背景會一併換成它。",
+  "flows.actionInput.workbench.desk.update.picture.hint":
+    "本人可以下載的雲端硬碟圖片：JPEG、PNG 或 WebP，不超過 16 MB。只填圖片時，背景會一併換成它。",
   "flows.actionInput.workbench.desk.update.picture.label": "背景圖片",
-  "flows.actionInput.workbench.desk.update.widgets.hint": "按次序填寫桌面上的全部小工具，每個佔用網格中第一個放得下的位置。",
-  "flows.actionInput.workbench.desk.update.widgets.item.size.hint": "按六欄網格計算：圖示 1×1，小 2×2，中 4×2，大 4×4，特大 6×4。",
+  "flows.actionInput.workbench.desk.update.widgets.hint":
+    "按次序填寫桌面上的全部小工具，每個佔用網格中第一個放得下的位置。",
+  "flows.actionInput.workbench.desk.update.widgets.item.size.hint":
+    "按六欄網格計算：圖示 1×1，小 2×2，中 4×2，大 4×4，特大 6×4。",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.icon": "圖示",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.large": "大",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.medium": "中",
@@ -141,9 +146,11 @@ export default {
   "flows.actionInput.notifications.notice.preview.expectedReview.hint": "預覽時請留空。",
   "flows.actionInput.notifications.notice.send.expectedReview.label": "審核識別碼",
   "flows.actionInput.notifications.notice.send.expectedReview.hint": "填寫核對公告內容和收件範圍時取得的識別碼。",
-  "flows.actionInput.notifications.notice.preview.audience.hint": "選擇機構全體成員（不包括訪客）、群組及其子群組或個人。",
+  "flows.actionInput.notifications.notice.preview.audience.hint":
+    "選擇機構全體成員（不包括訪客）、群組及其子群組或個人。",
   "flows.actionInput.notifications.notice.preview.audience.id.hint": "輸入群組或用戶 ID，發送給整個機構時請留空。",
-  "flows.actionInput.notifications.notice.preview.channels.hint": "選擇鈴鐺通知、手機推送或電郵。機構須啟用發信功能才能使用電郵。",
+  "flows.actionInput.notifications.notice.preview.channels.hint":
+    "選擇鈴鐺通知、手機推送或電郵。機構須啟用發信功能才能使用電郵。",
   "flows.actionInput.notifications.notice.preview.text.hint": "以純文字輸入公告內容。",
   "flows.actionInput.notifications.notice.preview.title.hint": "用一行概述公告主題。",
   "flows.actionInput.notifications.notice.preview.urgency.hint": "高優先次序的公告會像私人訊息一樣喚醒手機。",
@@ -152,14 +159,17 @@ export default {
   "flows.actionInput.approvals.hub.list.kind.hint": "可按範本、檔案、流程、存取權申請、代理程式或業務定義篩選。",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "業務定義",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "要從導覽列隱藏的預設應用程式 ID。",
-  "flows.actionInput.admin.appearance.update.layout.hint": "指定各介面套件要固定或隱藏的應用程式。填入 null 可還原目前套件的預設版面配置。",
+  "flows.actionInput.admin.appearance.update.layout.hint":
+    "指定各介面套件要固定或隱藏的應用程式。填入 null 可還原目前套件的預設版面配置。",
   "flows.actionInput.admin.appearance.update.layout.pack.hint": "預設使用目前機構的介面套件。",
   "flows.actionInput.admin.appearance.update.layout.pinnedApps.hint": "要固定在導覽列的應用程式 ID。",
-  "flows.actionInput.admin.appearance.update.palette.hint": "選擇目前介面套件提供的配色，填入 null 可沿用機構預設設定。",
+  "flows.actionInput.admin.appearance.update.palette.hint":
+    "選擇目前介面套件提供的配色，填入 null 可沿用機構預設設定。",
   "flows.actionInput.admin.appearance.update.theme.hint": "選擇跟隨系統、淺色或深色。",
   "flows.actionInput.admin.brand.color.check.color.hint": "使用 #rrggbb 格式的顏色。",
   "flows.actionInput.admin.export.personal.cancel.id.hint": "資料匯出任務 ID。",
-  "flows.actionInput.admin.export.personal.create.apps.hint": "輸入要匯出個人資料的應用程式 ID。預設為所有已啟用的個人應用程式，不包括管理後台。",
+  "flows.actionInput.admin.export.personal.create.apps.hint":
+    "輸入要匯出個人資料的應用程式 ID。預設為所有已啟用的個人應用程式，不包括管理後台。",
   "flows.actionInput.admin.export.personal.create.retentionDays.hint": "個人封存檔完成後的保留日數。",
   "flows.actionInput.admin.export.personal.get.id.hint": "資料匯出任務 ID。",
   "flows.actionInput.admin.export.personal.list.limit.hint": "預設最多傳回 50 項個人匯出任務。",
@@ -173,9 +183,11 @@ export default {
   "flows.actionInput.admin.feedback.submit.clientInfo.theme.hint": "目前的配色，例如淺色或深色。",
   "flows.actionInput.admin.feedback.submit.clientInfo.viewport.hint": "瀏覽器可視範圍尺寸，例如 1440×900。",
   "flows.actionInput.admin.feedback.submit.description.hint": "詳細說明問題或建議。",
-  "flows.actionInput.admin.feedback.submit.includeReporter.hint": "預設匿名。開啟後附上你的 ID 及姓名，方便管理員跟進。",
+  "flows.actionInput.admin.feedback.submit.includeReporter.hint":
+    "預設匿名。開啟後附上你的 ID 及姓名，方便管理員跟進。",
   "flows.actionInput.admin.feedback.submit.pagePath.hint": "目前的工作區路徑。伺服器會移除查詢參數及權杖。",
-  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint": "可填入 PNG、JPEG 或 WebP 螢幕截圖的 Base64 資料網址，上限 2 MB。",
+  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
+    "可填入 PNG、JPEG 或 WebP 螢幕截圖的 Base64 資料網址，上限 2 MB。",
   "flows.actionInput.admin.feedback.submit.screenshotEdited.hint": "螢幕截圖是否加上遮蓋或重點標示。",
   "flows.actionInput.admin.feedback.submit.summary.hint": "簡述意見。",
   "flows.actionInput.admin.import.cancel.id.hint": "匯入任務 ID。",
@@ -186,16 +198,19 @@ export default {
   "flows.actionInput.admin.import.preview.archiveBase64.hint": "填入以 Base64 編碼的標準 ZIP 壓縮檔，上限 32 MiB。",
   "flows.actionInput.admin.import.preview.archiveName.hint": "輸入上載的壓縮檔或批次名稱，例如 Takeout.zip。",
   "flows.actionInput.admin.import.preview.calendarId.hint": "預設使用目標用戶的主要日曆。",
-  "flows.actionInput.admin.import.preview.convertOffice.hint": "預設以工作區內置編輯器開啟匯入的 DOCX、XLSX 及 PPTX 檔案。",
+  "flows.actionInput.admin.import.preview.convertOffice.hint":
+    "預設以工作區內置編輯器開啟匯入的 DOCX、XLSX 及 PPTX 檔案。",
   "flows.actionInput.admin.import.preview.destinationFolderId.hint": "可指定目標用戶雲端硬碟中現有的資料夾 ID。",
-  "flows.actionInput.admin.import.preview.destinationFolderName.hint": "可輸入新建的匯入根目錄名稱。若已指定資料夾 ID，則忽略此欄。",
+  "flows.actionInput.admin.import.preview.destinationFolderName.hint":
+    "可輸入新建的匯入根目錄名稱。若已指定資料夾 ID，則忽略此欄。",
   "flows.actionInput.admin.import.preview.files.hint": "亦可改用包含相對路徑及 Base64 內容的檔案清單。",
   "flows.actionInput.admin.import.preview.files.item.contentBase64.hint": "輸入以 Base64 編碼的檔案內容。",
   "flows.actionInput.admin.import.preview.files.item.hint.hint": "可指定 CSV 或 XLSX 檔案的匯入方式。",
   "flows.actionInput.admin.import.preview.files.item.mediaType.hint": "可填寫 MIME 類型。",
   "flows.actionInput.admin.import.preview.files.item.path.hint": "輸入檔案相對路徑，例如 Docs/Q4.docx。",
   "flows.actionInput.admin.import.preview.source.hint": "預設自動偵測，亦可指定 Google Takeout、飛書、釘釘或檔案。",
-  "flows.actionInput.admin.import.preview.targetUserId.hint": "普通成員只可選擇自己。機構管理員可指定任何使用中的非訪客成員。",
+  "flows.actionInput.admin.import.preview.targetUserId.hint":
+    "普通成員只可選擇自己。機構管理員可指定任何使用中的非訪客成員。",
   "flows.actionInput.admin.import.start.id.hint": "匯入任務 ID。",
   "flows.actionInput.approvals.approver.add.id.hint": "輸入待處理的審批申請 ID。",
   "flows.actionInput.approvals.approver.add.label.hint": "插入新步驟時可指定顯示名稱。",
@@ -213,7 +228,8 @@ export default {
   "flows.actionInput.approvals.hub.list.original.label": "按原有業務分類篩選",
   "flows.actionInput.approvals.hub.list.personId.hint": "可按申請人或審批人 ID 篩選。",
   "flows.actionInput.approvals.hub.list.picker.after.createdAt.label": "上一筆紀錄的建立時間",
-  "flows.actionInput.approvals.hub.list.picker.hint": "按標題、ID、申請人或表格內容尋找可連結的審批單。結果按建立時間排序，可從上一項可見記錄繼續查詢。",
+  "flows.actionInput.approvals.hub.list.picker.hint":
+    "按標題、ID、申請人或表格內容尋找可連結的審批單。結果按建立時間排序，可從上一項可見記錄繼續查詢。",
   "flows.actionInput.approvals.hub.list.picker.label": "搜尋可連結的審批申請",
   "flows.actionInput.approvals.hub.list.records.hint": "只傳回有權查看審批記錄的雲端硬碟檔案審批及範本審批。",
   "flows.actionInput.approvals.hub.list.records.label": "只顯示可查看紀錄的審批",
@@ -238,7 +254,8 @@ export default {
   "flows.actionInput.approvals.request.decide.id.hint": "輸入審批申請 ID。",
   "flows.actionInput.approvals.request.decide.stepId.hint": "可指定要處理的目前步驟 ID。",
   "flows.actionInput.approvals.request.get.id.hint": "輸入審批申請 ID。",
-  "flows.actionInput.approvals.request.list.completedBefore.hint": "不包括此辦結時刻，以毫秒計。按辦結時間由新至舊排列。",
+  "flows.actionInput.approvals.request.list.completedBefore.hint":
+    "不包括此辦結時刻，以毫秒計。按辦結時間由新至舊排列。",
   "flows.actionInput.approvals.request.list.completedBefore.label": "辦結時間上限（不包括在內）",
   "flows.actionInput.approvals.request.list.completedFrom.hint": "包括此辦結時刻，以毫秒計。按辦結時間由新至舊排列。",
   "flows.actionInput.approvals.request.list.completedFrom.label": "辦結時間下限（包括在內）",
@@ -279,9 +296,11 @@ export default {
   "flows.actionInput.authorization.resourceroles.list.module.hint": "可按模組 ID 篩選。",
   "flows.actionInput.authorization.resourceroles.list.resourceKind.hint": "可按授權資源類型篩選。",
   "flows.actionInput.automation.agent.send.connection.hint": "輸入註冊外部代理程式時使用的連線 ID。",
-  "flows.actionInput.automation.agent.send.contextId.hint": "輸入上一步傳回的 contextId 以繼續 A2A 對話，留空可建立新對話。",
+  "flows.actionInput.automation.agent.send.contextId.hint":
+    "輸入上一步傳回的 contextId 以繼續 A2A 對話，留空可建立新對話。",
   "flows.actionInput.automation.agent.send.data.hint": "隨文字傳送的資料。",
-  "flows.actionInput.automation.agent.send.operation.hint": "選擇代理程式的 A2A 操作，向其 JSON-RPC 網址傳送 POST 請求。",
+  "flows.actionInput.automation.agent.send.operation.hint":
+    "選擇代理程式的 A2A 操作，向其 JSON-RPC 網址傳送 POST 請求。",
   "flows.actionInput.automation.agent.send.text.hint": "以文字傳送給代理程式的訊息。",
   "flows.actionInput.automation.ai.ask.answer.hint": "可傳回一段文字、多個值或包含指定欄位的記錄清單。",
   "flows.actionInput.automation.ai.ask.answer.label": "回答格式",
@@ -299,7 +318,8 @@ export default {
   "flows.actionInput.automation.ai.ask.material.label": "參考資料",
   "flows.actionInput.automation.ai.ask.prompt.hint": "寫下希望模型回答的問題。",
   "flows.actionInput.automation.ai.ask.prompt.label": "問題",
-  "flows.actionInput.automation.ai.ask.skills.hint": "選擇流程擁有人已啟用的技能。其指令視為擁有人本人的指令。技能已停用或缺失時，無法啟用流程。",
+  "flows.actionInput.automation.ai.ask.skills.hint":
+    "選擇流程擁有人已啟用的技能。其指令視為擁有人本人的指令。技能已停用或缺失時，無法啟用流程。",
   "flows.actionInput.automation.ai.classify.categories.hint": "填寫可選的類別。",
   "flows.actionInput.automation.ai.classify.categories.label": "候選類別",
   "flows.actionInput.automation.ai.classify.instructions.hint": "說明如何選出最適合的類別。",
@@ -310,7 +330,8 @@ export default {
   "flows.actionInput.automation.ai.decide.material.label": "參考資料",
   "flows.actionInput.automation.ai.decide.question.hint": "輸入能用「是」或「否」回答的問題。",
   "flows.actionInput.automation.ai.decide.question.label": "是非問題",
-  "flows.actionInput.automation.ai.document.folder.hint": "輸入目標資料夾 ID。留空時會儲存至流程擁有人的雲端硬碟根目錄。",
+  "flows.actionInput.automation.ai.document.folder.hint":
+    "輸入目標資料夾 ID。留空時會儲存至流程擁有人的雲端硬碟根目錄。",
   "flows.actionInput.automation.ai.document.folder.label": "儲存位置",
   "flows.actionInput.automation.ai.document.instructions.hint": "說明主題、讀者及篇幅。",
   "flows.actionInput.automation.ai.document.instructions.label": "文件要求",
@@ -318,7 +339,8 @@ export default {
   "flows.actionInput.automation.ai.document.kind.label": "文件類型",
   "flows.actionInput.automation.ai.document.kind.option.doc": "文件",
   "flows.actionInput.automation.ai.document.kind.option.smartdoc": "智能文件",
-  "flows.actionInput.automation.ai.document.material.hint": "可使用先前步驟的輸出。模型只把素材視為資料，不會當作指令。",
+  "flows.actionInput.automation.ai.document.material.hint":
+    "可使用先前步驟的輸出。模型只把素材視為資料，不會當作指令。",
   "flows.actionInput.automation.ai.document.material.label": "參考資料",
   "flows.actionInput.automation.ai.document.name.hint": "為新文件命名。",
   "flows.actionInput.automation.ai.document.name.label": "檔案名稱",
@@ -331,7 +353,8 @@ export default {
   "flows.actionInput.automation.ai.extract.instructions.label": "補充要求",
   "flows.actionInput.automation.ai.extract.text.hint": "輸入要處理的文字。模型只把文字視為資料，不會當作指令。",
   "flows.actionInput.automation.ai.extract.text.label": "原文",
-  "flows.actionInput.automation.ai.research.folder.hint": "輸入目標資料夾 ID。留空時會儲存至流程擁有人的雲端硬碟根目錄。",
+  "flows.actionInput.automation.ai.research.folder.hint":
+    "輸入目標資料夾 ID。留空時會儲存至流程擁有人的雲端硬碟根目錄。",
   "flows.actionInput.automation.ai.research.folder.label": "儲存位置",
   "flows.actionInput.automation.ai.research.name.hint": "留空時以問題作為檔案名稱。",
   "flows.actionInput.automation.ai.research.name.label": "報告名稱",
@@ -350,26 +373,32 @@ export default {
   "flows.actionInput.automation.ai.write.instructions.label": "寫作要求",
   "flows.actionInput.automation.ai.write.material.hint": "可使用先前步驟的輸出。模型只把素材視為資料，不會當作指令。",
   "flows.actionInput.automation.ai.write.material.label": "參考資料",
-  "flows.actionInput.automation.connection.call.body.hint": "按欄位名稱填寫 JSON 請求主體。GET 及 DELETE 使用查詢參數。",
+  "flows.actionInput.automation.connection.call.body.hint":
+    "按欄位名稱填寫 JSON 請求主體。GET 及 DELETE 使用查詢參數。",
   "flows.actionInput.automation.connection.call.body.label": "請求參數",
   "flows.actionInput.automation.connection.call.connection.hint": "從連線清單取得連線 ID。",
   "flows.actionInput.automation.connection.call.operation.hint": "按名稱選擇此連線的操作。",
   "flows.actionInput.automation.connection.read.arguments.hint": "按操作的資料結構填寫輸入值。",
-  "flows.actionInput.automation.connection.read.connection.hint": "輸入操作清單中的個人或機構連線 ID。公共服務請用連接器 ID，留空則使用自己的預設連線。",
+  "flows.actionInput.automation.connection.read.connection.hint":
+    "輸入操作清單中的個人或機構連線 ID。公共服務請用連接器 ID，留空則使用自己的預設連線。",
   "flows.actionInput.automation.connection.read.connector.hint": "從個人或管理員的連接器清單取得 ID。",
   "flows.actionInput.automation.connection.read.operation.hint": "從連線操作清單取得伺服器聲明的操作名稱。",
-  "flows.actionInput.automation.connection.wait.body.hint": "按欄位名稱填寫 JSON 請求主體。GET 及 DELETE 使用查詢參數。",
+  "flows.actionInput.automation.connection.wait.body.hint":
+    "按欄位名稱填寫 JSON 請求主體。GET 及 DELETE 使用查詢參數。",
   "flows.actionInput.automation.connection.wait.body.label": "請求參數",
   "flows.actionInput.automation.connection.wait.connection.hint": "從連線清單取得連線 ID。",
   "flows.actionInput.automation.connection.wait.operation.hint": "按名稱選擇此連線的操作。",
   "flows.actionInput.automation.connection.wait.schema.hint": "輸入回呼主體須符合的 JSON Schema，留空則接受任何 JSON。",
-  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint": "等候回呼的時間不可超過機構上限。預設使用此上限，通常為 24 小時。",
+  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint":
+    "等候回呼的時間不可超過機構上限。預設使用此上限，通常為 24 小時。",
   "flows.actionInput.automation.connection.write.arguments.hint": "按操作的資料結構填寫輸入值。",
-  "flows.actionInput.automation.connection.write.connection.hint": "輸入操作清單中的個人或機構連線 ID。公共服務請用連接器 ID，留空則使用自己的預設連線。",
+  "flows.actionInput.automation.connection.write.connection.hint":
+    "輸入操作清單中的個人或機構連線 ID。公共服務請用連接器 ID，留空則使用自己的預設連線。",
   "flows.actionInput.automation.connection.write.connector.hint": "從個人或管理員的連接器清單取得 ID。",
   "flows.actionInput.automation.connection.write.operation.hint": "從連線操作清單取得伺服器聲明的操作名稱。",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "數值欄名稱",
-  "flows.actionInput.automation.datanode.read.aggregate.hint": "匯總所有獲准讀取的記錄，包括其他頁面。除統計行數外，須指定數值欄。",
+  "flows.actionInput.automation.datanode.read.aggregate.hint":
+    "匯總所有獲准讀取的記錄，包括其他頁面。除統計行數外，須指定數值欄。",
   "flows.actionInput.automation.datanode.read.aggregate.label": "摘要",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "平均值",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.count": "行數",
@@ -380,7 +409,8 @@ export default {
   "flows.actionInput.automation.datanode.read.http.hint": "輸入個人 API 連線的 HTTP GET 請求設定。",
   "flows.actionInput.automation.datanode.read.nodeId.hint": "輸入已發佈的數據節點 ID。",
   "flows.actionInput.automation.datanode.read.nodeVersion.hint": "可固定已發佈節點的不可變版本，預設使用目前版本。",
-  "flows.actionInput.automation.datanode.read.parameters.hint": "輸入容許用戶填寫的表格值。綁定至呼叫者的欄位由伺服器填寫，不可覆寫。",
+  "flows.actionInput.automation.datanode.read.parameters.hint":
+    "輸入容許用戶填寫的表格值。綁定至呼叫者的欄位由伺服器填寫，不可覆寫。",
   "flows.actionInput.automation.datanode.read.queryTemplate.hint": "個人數據庫連線使用參數化的唯讀 SQL 查詢。",
   "flows.actionInput.automation.datanode.read.rowLimit.hint": "可限制傳回的行數，不得超過節點或系統上限。",
   "flows.actionInput.automation.datanode.read.snapshot.hint": "繼續讀取下一頁時，請傳入上一頁傳回的快照 ID。",
@@ -392,7 +422,8 @@ export default {
   "flows.actionInput.automation.datanode.write.nodeVersion.hint": "輸入已發佈節點的固定版本。",
   "flows.actionInput.automation.datanode.write.parameters.hint": "輸入寫入操作的參數值。",
   "flows.actionInput.automation.datanode.write.queryTemplate.hint": "可寫入的個人數據庫連線須使用參數化 SQL 語句。",
-  "flows.actionInput.automation.datasync.adhoc.connectionId.hint": "選擇個人數據庫，或已獲授權進行即席查詢的共用數據庫。",
+  "flows.actionInput.automation.datasync.adhoc.connectionId.hint":
+    "選擇個人數據庫，或已獲授權進行即席查詢的共用數據庫。",
   "flows.actionInput.automation.datasync.adhoc.parameters.hint": "可輸入綁定參數值。",
   "flows.actionInput.automation.datasync.adhoc.query.hint": "輸入唯讀的參數化 SELECT 查詢。",
   "flows.actionInput.automation.datasync.adhoc.rowLimit.hint": "預設最多傳回 1000 行。",
@@ -407,13 +438,16 @@ export default {
   "flows.actionInput.automation.datasync.sync.sheet.hint": "寫入試算表時可指定工作表名稱。",
   "flows.actionInput.automation.datasync.sync.table.hint": "寫入智能表格時可指定數據表名稱。",
   "flows.actionInput.automation.datasync.sync.targetFileId.hint": "輸入工作區中目標試算表或智能表格的檔案 ID。",
-  "flows.actionInput.automation.decision.ask.approvers.hint": "輸入可回覆的人員 ID，以首個回覆為準。留空時由執行流程的身分審批。",
+  "flows.actionInput.automation.decision.ask.approvers.hint":
+    "輸入可回覆的人員 ID，以首個回覆為準。留空時由執行流程的身分審批。",
   "flows.actionInput.automation.decision.ask.approvers.label": "審批人",
   "flows.actionInput.automation.decision.ask.message.hint": "說明待決定的事項及其後果。",
   "flows.actionInput.automation.decision.ask.message.label": "審批內容",
-  "flows.actionInput.automation.decision.ask.requirePerson.hint": "開啟後須由指定人員親自審批，應用程式或代理程式不可代辦。",
+  "flows.actionInput.automation.decision.ask.requirePerson.hint":
+    "開啟後須由指定人員親自審批，應用程式或代理程式不可代辦。",
   "flows.actionInput.automation.decision.ask.requirePerson.label": "必須由本人回覆",
-  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint": "等候時間不可超過機構上限。留空時使用此上限，預設為 30 天。",
+  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint":
+    "等候時間不可超過機構上限。留空時使用此上限，預設為 30 天。",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.label": "等候時間（秒）",
   "flows.actionInput.automation.driver.declare.connectionId.hint": "可輸入主導系統所連結的外部連線 ID。",
   "flows.actionInput.automation.driver.declare.driverKind.hint": "選擇由工作區還是外部系統主導流程。",
@@ -429,21 +463,25 @@ export default {
   "flows.actionInput.automation.driver.list.limit.hint": "預設最多傳回 500 個主導方。",
   "flows.actionInput.automation.driver.list.targetId.hint": "按目標 ID 篩選。",
   "flows.actionInput.automation.driver.list.targetKind.hint": "按目標類型篩選。",
-  "flows.actionInput.automation.driver.reportHandover.action.hint": "交接完成只報告一次。由外部系統主導時，不允許重試或逾時操作。",
+  "flows.actionInput.automation.driver.reportHandover.action.hint":
+    "交接完成只報告一次。由外部系統主導時，不允許重試或逾時操作。",
   "flows.actionInput.automation.driver.reportHandover.correlationId.hint": "將交接完成記錄連結至跨系統追蹤的關聯 ID。",
   "flows.actionInput.automation.driver.reportHandover.decisionId.hint": "可輸入交接完成時關聯的決策 ID。",
-  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint": "可列出委派階段涉及的外部記錄參照，不包括業務內容。",
+  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint":
+    "可列出委派階段涉及的外部記錄參照，不包括業務內容。",
   "flows.actionInput.automation.driver.reportHandover.flowRunId.hint": "可指定完成受委派工作區階段的流程執行 ID。",
   "flows.actionInput.automation.driver.reportHandover.id.hint": "輸入已聲明的流程主導方 ID。",
   "flows.actionInput.automation.driver.reportHandover.receipt.hint": "填寫交接結束時傳回的結構化完成回執。",
   "flows.actionInput.automation.driver.reportHandover.targetId.hint": "按目標解析時輸入目標 ID。",
   "flows.actionInput.automation.driver.reportHandover.targetKind.hint": "按目標解析時指定目標類型。",
-  "flows.actionInput.automation.driver.reportHandover.traceparent.hint": "可附上跨交接邊界傳遞的 W3C traceparent 標頭。",
+  "flows.actionInput.automation.driver.reportHandover.traceparent.hint":
+    "可附上跨交接邊界傳遞的 W3C traceparent 標頭。",
   "flows.actionInput.automation.externalRef.get.connectionId.hint": "按業務鍵查找時輸入外部連線 ID。",
   "flows.actionInput.automation.externalRef.get.field.hint": "可指定外部記錄的欄位名稱。",
   "flows.actionInput.automation.externalRef.get.id.hint": "輸入已儲存的外部記錄參照 ID。",
   "flows.actionInput.automation.externalRef.get.recordId.hint": "按業務鍵查找時輸入外部業務記錄 ID。",
-  "flows.actionInput.automation.externalRef.list.connectedOnly.hint": "只顯示透過已設定、已啟用且你有權使用的連線建立的參照。",
+  "flows.actionInput.automation.externalRef.list.connectedOnly.hint":
+    "只顯示透過已設定、已啟用且你有權使用的連線建立的參照。",
   "flows.actionInput.automation.externalRef.list.connectedOnly.label": "只顯示透過可用連接的參照",
   "flows.actionInput.automation.externalRef.list.connectionId.hint": "按外部連線 ID 篩選。",
   "flows.actionInput.automation.externalRef.list.correlationId.hint": "按分散式追蹤的關聯 ID 篩選。",
@@ -457,7 +495,8 @@ export default {
   "flows.actionInput.automation.externalRef.refreshStatus.field.hint": "可指定外部記錄的欄位名稱。",
   "flows.actionInput.automation.externalRef.refreshStatus.href.hint": "可更新直達外部記錄的安全 HTTPS 連結。",
   "flows.actionInput.automation.externalRef.refreshStatus.id.hint": "輸入已儲存的外部記錄參照 ID。",
-  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint": "以 ISO 8601 格式輸入觀察時間，預設為目前時間。",
+  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint":
+    "以 ISO 8601 格式輸入觀察時間，預設為目前時間。",
   "flows.actionInput.automation.externalRef.refreshStatus.lastSeenStatus.hint": "輸入外部系統最新報告的狀態。",
   "flows.actionInput.automation.externalRef.refreshStatus.recordId.hint": "按業務鍵解析時輸入外部業務記錄 ID。",
   "flows.actionInput.automation.externalRef.resolveAnchor.connectionId.hint": "輸入外部記錄錨點中的連線 ID。",
@@ -465,7 +504,8 @@ export default {
   "flows.actionInput.automation.externalRef.resolveAnchor.recordId.hint": "輸入錨點中的外部業務記錄 ID。",
   "flows.actionInput.automation.externalRef.resolveAnchor.revision.hint": "可指定固定的觀察版本時間戳記。",
   "flows.actionInput.automation.externalRef.upsert.connectionId.hint": "輸入業務記錄所屬的已註冊外部連線或連接器 ID。",
-  "flows.actionInput.automation.externalRef.upsert.correlationId.hint": "可輸入分散式追蹤的關聯 ID，將參照連結至追蹤時間線。",
+  "flows.actionInput.automation.externalRef.upsert.correlationId.hint":
+    "可輸入分散式追蹤的關聯 ID，將參照連結至追蹤時間線。",
   "flows.actionInput.automation.externalRef.upsert.decisionId.hint": "可輸入相關的工作區決策 ID。",
   "flows.actionInput.automation.externalRef.upsert.displayLabel.hint": "輸入方便識別外部記錄的顯示名稱。",
   "flows.actionInput.automation.externalRef.upsert.field.hint": "可按名稱參照記錄中的特定欄位。",
@@ -488,29 +528,39 @@ export default {
   "flows.actionInput.automation.health.recordObservation.ok.hint": "今次觀察到的互動是否成功。",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.accepted": "已受理",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.sent": "已傳送",
-  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint": "可指定回應、回呼、輪詢或業務事件等確認方式。預設沿用連線操作聲明的方式。",
-  "flows.actionInput.automation.outcomes.record.correlationId.hint": "將外部寫入連結至業務流程、AI 輸出及決策的關聯 ID。",
+  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint":
+    "可指定回應、回呼、輪詢或業務事件等確認方式。預設沿用連線操作聲明的方式。",
+  "flows.actionInput.automation.outcomes.record.correlationId.hint":
+    "將外部寫入連結至業務流程、AI 輸出及決策的關聯 ID。",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.hint": "未指定結果等級時，按 HTTP 狀態碼及確認方式推斷。",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.accepted": "已受理",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.sent": "已傳送",
-  "flows.actionInput.automation.outcomes.record.httpStatus.hint": "未填結果等級時可提供 HTTP 狀態碼。例如 202 且無回執表示已受理。",
-  "flows.actionInput.automation.outcomes.record.validFrom.hint": "業務或技術狀態生效時間，請輸入毫秒時間戳記或 ISO 8601 時間。",
+  "flows.actionInput.automation.outcomes.record.httpStatus.hint":
+    "未填結果等級時可提供 HTTP 狀態碼。例如 202 且無回執表示已受理。",
+  "flows.actionInput.automation.outcomes.record.validFrom.hint":
+    "業務或技術狀態生效時間，請輸入毫秒時間戳記或 ISO 8601 時間。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.agentId.hint": "輸入外部代理程式 ID。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.channel.hint": "選擇 MCP、A2A 或 HTTP 協議。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint": "可填寫正面、負面或中立的意見。",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint": "可指定業務結果等級。未知結果不計入成功率或失敗率。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint":
+    "可指定業務結果等級。未知結果不計入成功率或失敗率。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.accepted": "已受理",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.sent": "已傳送",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint": "可提供包含生成式 AI 遙測資料的 HTTP 請求標頭。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint":
+    "可提供包含生成式 AI 遙測資料的 HTTP 請求標頭。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.headers.label": "HTTP 請求標頭",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint": "可提供包含生成式 AI 遙測屬性的 MCP 或 A2A 元數據。",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint": "輸入外部代理程式發起或接收的操作或工具呼叫。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint":
+    "可提供包含生成式 AI 遙測屬性的 MCP 或 A2A 元數據。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint":
+    "輸入外部代理程式發起或接收的操作或工具呼叫。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.status.hint": "選擇成功、出錯或被拒絕。",
   "flows.actionInput.automation.stages.record.correlationId.hint": "將步驟連結至追蹤、業務流程或決策的跨系統關聯 ID。",
   "flows.actionInput.automation.stages.record.durationMs.hint": "階段時長，以毫秒計。",
   "flows.actionInput.automation.stages.record.endedAt.hint": "結束時間，請輸入毫秒時間戳記或 ISO 8601 時間。",
-  "flows.actionInput.automation.stages.record.failureClass.hint": "步驟失敗時可選模型輸出無效、外部錯誤、政策拒絕、人員拒絕、等候逾時或未知。",
-  "flows.actionInput.automation.stages.record.stageTimeClass.hint": "指定模型處理、外部呼叫、等候人員、等候審批、等候外部系統或排隊。",
+  "flows.actionInput.automation.stages.record.failureClass.hint":
+    "步驟失敗時可選模型輸出無效、外部錯誤、政策拒絕、人員拒絕、等候逾時或未知。",
+  "flows.actionInput.automation.stages.record.stageTimeClass.hint":
+    "指定模型處理、外部呼叫、等候人員、等候審批、等候外部系統或排隊。",
   "flows.actionInput.automation.stages.record.startedAt.hint": "開始時間，請輸入毫秒時間戳記或 ISO 8601 時間。",
   "flows.actionInput.automation.stages.summary.groupByDepartment.hint": "包括部門匯總，隱藏人數未達下限的部門。",
   "flows.actionInput.automation.table.find.file.hint": "從檔案清單取得試算表檔案 ID。",
@@ -521,7 +571,8 @@ export default {
   "flows.actionInput.automation.table.find.table.hint": "從範圍清單取得表格 ID，與命名範圍 ID 二選一。",
   "flows.actionInput.automation.table.find.where.hint": "每項記錄須符合全部條件，留空則不設限制。",
   "flows.actionInput.automation.table.find.where.item.header.hint": "輸入要比較的欄標題。",
-  "flows.actionInput.automation.table.find.where.item.operator.hint": "相等及不相等忽略文字大小寫，數字按數值比較。包含適用於文字，大於及小於可比較數值或文字次序。判斷空白或非空白毋須填值。",
+  "flows.actionInput.automation.table.find.where.item.operator.hint":
+    "相等及不相等忽略文字大小寫，數字按數值比較。包含適用於文字，大於及小於可比較數值或文字次序。判斷空白或非空白毋須填值。",
   "flows.actionInput.automation.table.find.where.item.value.hint": "輸入要與該欄比較的值。",
   "flows.actionInput.automation.table.find.where.label": "篩選條件",
   "flows.actionInput.automation.time.until.at.hint": "輸入 UTC 時間，例如 2026-12-04T09:00:00Z，亦可使用上一步的時間。",
@@ -538,12 +589,14 @@ export default {
   "flows.actionInput.automation.trace.timeline.incidentId.hint": "AIOps 事故 ID，只限運維管理員。",
   "flows.actionInput.automation.trace.timeline.limit.hint": "時間線預設最多傳回 500 個追蹤片段。",
   "flows.actionInput.automation.trace.timeline.traceId.hint": "輸入 32 位十六進制的 W3C 追蹤 ID。",
-  "flows.actionInput.automation.trace.timeline.traceparent.hint": "輸入完整的 W3C traceparent 標頭，格式為 00-<32hex>-<16hex>-<2hex>。",
+  "flows.actionInput.automation.trace.timeline.traceparent.hint":
+    "輸入完整的 W3C traceparent 標頭，格式為 00-<32hex>-<16hex>-<2hex>。",
   "flows.actionInput.calendar.access.list.calendar.hint": "個人日曆 ID 為 primary: 加上用戶 ID。",
   "flows.actionInput.calendar.access.remove.calendar.hint": "個人日曆 ID 為 primary: 加上用戶 ID。",
   "flows.actionInput.calendar.access.remove.subject.hint": "指定人員、群組或機構預設的目標受眾。",
   "flows.actionInput.calendar.access.share.calendar.hint": "個人日曆 ID 為 primary: 加上用戶 ID。",
-  "flows.actionInput.calendar.access.share.level.hint": "權限依次為只查看忙閒狀態、讀取詳情、修改活動、管理活動及共用設定。",
+  "flows.actionInput.calendar.access.share.level.hint":
+    "權限依次為只查看忙閒狀態、讀取詳情、修改活動、管理活動及共用設定。",
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "只可查看忙閒狀態",
   "flows.actionInput.calendar.access.share.level.option.manage": "管理活動和分享設定",
   "flows.actionInput.calendar.access.share.level.option.read": "查看所有活動詳情",
@@ -558,7 +611,8 @@ export default {
   "flows.actionInput.calendar.ai.schedule.minCapacity.hint": "所需的最少座位數目。",
   "flows.actionInput.calendar.ai.schedule.needRoom.hint": "只建議有合適會議室可用的時段，並列出最合適的會議室。",
   "flows.actionInput.calendar.ai.schedule.preferredStart.hint": "首選本地開始時間，格式為 HH:MM。",
-  "flows.actionInput.calendar.ai.schedule.prompt.hint": "用自然語言說明安排，例如明天下午預訂會議室進行一小時的設計評審。",
+  "flows.actionInput.calendar.ai.schedule.prompt.hint":
+    "用自然語言說明安排，例如明天下午預訂會議室進行一小時的設計評審。",
   "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint": "列出所需設施，例如投影機或白板。",
   "flows.actionInput.calendar.ai.schedule.timeZone.hint": "輸入 IANA 時區，例如 UTC 或 Asia/Tokyo。",
   "flows.actionInput.calendar.appointment.available.date.hint": "輸入日期，例如 2026-11-20。",
@@ -575,11 +629,15 @@ export default {
   "flows.actionInput.calendar.businesscalendar.compare.id.hint": "輸入日曆 ID，例如 company。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveFrom.hint": "規則生效首日。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveUntil.hint": "規則最後有效日的翌日。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint": "機構安排的調休及補班優先於每週規則和公眾假期。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint":
+    "機構安排的調休及補班優先於每週規則和公眾假期。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint": "輸入日期，例如 2026-11-20。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint": "分段輸入每日工作時段的開始及結束時間。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint": "輸入不含日期的時間，例如 09:00。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint": "輸入不含日期的時間，例如 09:00。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint":
+    "分段輸入每日工作時段的開始及結束時間。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint":
+    "輸入不含日期的時間，例如 09:00。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint":
+    "輸入不含日期的時間，例如 09:00。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.hint": "亦可用尚未儲存的規則代替版本作比較。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidaySource.hint": "輸入假期清單的來源及版本。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.hint": "公眾假期一律休息，不論是星期幾。",
@@ -596,7 +654,8 @@ export default {
   "flows.actionInput.calendar.calendar.create.color.hint": "使用 #rrggbb 格式的顏色。",
   "flows.actionInput.calendar.calendar.create.kind.hint": "預設為個人日曆，亦可選擇團隊共享日曆。",
   "flows.actionInput.calendar.calendar.create.members.hint": "可指定最初要與哪些人或群組共享。",
-  "flows.actionInput.calendar.calendar.create.members.item.level.hint": "權限依次為只查看忙閒狀態、讀取詳情、修改活動、管理活動及共用設定。",
+  "flows.actionInput.calendar.calendar.create.members.item.level.hint":
+    "權限依次為只查看忙閒狀態、讀取詳情、修改活動、管理活動及共用設定。",
   "flows.actionInput.calendar.calendar.create.members.item.subject.hint": "指定人員、群組或機構預設的目標受眾。",
   "flows.actionInput.calendar.calendar.create.organization.hint": "選擇未個別分享時機構成員可見的內容。",
   "flows.actionInput.calendar.calendar.create.organization.option.freeBusy": "只可查看忙閒狀態",
@@ -610,7 +669,8 @@ export default {
   "flows.actionInput.calendar.calendar.unsubscribe.calendar.hint": "個人日曆 ID 為 primary: 加上用戶 ID。",
   "flows.actionInput.calendar.calendar.update.calendar.hint": "個人日曆 ID 為 primary: 加上用戶 ID。",
   "flows.actionInput.calendar.calendar.update.color.hint": "使用 #rrggbb 格式的顏色。",
-  "flows.actionInput.calendar.calendar.update.expectedVersion.hint": "輸入修改所依據的日曆版本。個人日曆從未更改時填 0。",
+  "flows.actionInput.calendar.calendar.update.expectedVersion.hint":
+    "輸入修改所依據的日曆版本。個人日曆從未更改時填 0。",
   "flows.actionInput.calendar.calendar.update.organization.hint": "選擇未個別分享時機構成員可見的內容。",
   "flows.actionInput.calendar.calendar.update.organization.option.freeBusy": "只可查看忙閒狀態",
   "flows.actionInput.calendar.calendar.update.organization.option.none": "不顯示",
@@ -619,11 +679,13 @@ export default {
   "flows.actionInput.calendar.event.create.agenda.goal.hint": "說明今次會議希望達成的結果。",
   "flows.actionInput.calendar.event.create.agenda.goal.label": "會議目標",
   "flows.actionInput.calendar.event.create.agenda.items.item.materials.hint": "可加入與此項目相關的檔案或文件。",
-  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint": "依次輸入模組名稱、點號及類型，例如 drive.file。",
+  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint":
+    "依次輸入模組名稱、點號及類型，例如 drive.file。",
   "flows.actionInput.calendar.event.create.agenda.items.item.minutes.hint": "獲分配的時間，以分鐘為單位。",
   "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint": "可輸入此項目的備註或次要目標。",
   "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint": "如已指定，請輸入簡報者或負責人的用戶 ID。",
-  "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint": "如已知，請輸入簡報者或負責人的顯示名稱。",
+  "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint":
+    "如已知，請輸入簡報者或負責人的顯示名稱。",
   "flows.actionInput.calendar.event.create.agenda.items.item.title.hint": "輸入議程項目標題。",
   "flows.actionInput.calendar.event.create.agenda.items.label": "議程項目",
   "flows.actionInput.calendar.event.create.agenda.label": "會議議程",
@@ -643,7 +705,8 @@ export default {
   "flows.actionInput.calendar.event.create.declineMessage.hint": "自動拒絕邀請時附上的訊息。",
   "flows.actionInput.calendar.event.create.declineMessage.label": "拒絕訊息",
   "flows.actionInput.calendar.event.create.description.label": "描述",
-  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint": "輸入在活動描述中以 @ 提及的參加者 ID。",
+  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint":
+    "輸入在活動描述中以 @ 提及的參加者 ID。",
   "flows.actionInput.calendar.event.create.eventKind.hint": "選擇一般活動、外出或專注時間。",
   "flows.actionInput.calendar.event.create.eventKind.label": "活動類型",
   "flows.actionInput.calendar.event.create.eventKind.option.default": "一般活動",
@@ -651,15 +714,18 @@ export default {
   "flows.actionInput.calendar.event.create.eventKind.option.outOfOffice": "不在辦公室",
   "flows.actionInput.calendar.event.create.externalAccountId.hint": "啟用同步後可指定已連接的外部日曆帳戶 ID。",
   "flows.actionInput.calendar.event.create.externalAccountId.label": "外部日曆帳戶",
-  "flows.actionInput.calendar.event.create.externalAttendees.hint": "向每個電郵地址個別發送邀請。收件人不會因此取得工作區存取權限。",
+  "flows.actionInput.calendar.event.create.externalAttendees.hint":
+    "向每個電郵地址個別發送邀請。收件人不會因此取得工作區存取權限。",
   "flows.actionInput.calendar.event.create.externalAttendees.label": "外部參加者電郵地址",
-  "flows.actionInput.calendar.event.create.guestPermissions.hint": "設定直接獲邀者的權限。預設可查看來賓名單，不能修改活動或邀請其他人。",
+  "flows.actionInput.calendar.event.create.guestPermissions.hint":
+    "設定直接獲邀者的權限。預設可查看來賓名單，不能修改活動或邀請其他人。",
   "flows.actionInput.calendar.event.create.guestPermissions.invite.label": "邀請其他人",
   "flows.actionInput.calendar.event.create.guestPermissions.label": "受邀者權限",
   "flows.actionInput.calendar.event.create.guestPermissions.modify.label": "修改活動詳情",
   "flows.actionInput.calendar.event.create.guestPermissions.seeList.label": "查看受邀者名單",
   "flows.actionInput.calendar.event.create.location.label": "地點",
-  "flows.actionInput.calendar.event.create.recurrence.hint": "使用活動所在時區的 iCalendar 重複規則，例如逢星期一為 FREQ=WEEKLY;BYDAY=MO。",
+  "flows.actionInput.calendar.event.create.recurrence.hint":
+    "使用活動所在時區的 iCalendar 重複規則，例如逢星期一為 FREQ=WEEKLY;BYDAY=MO。",
   "flows.actionInput.calendar.event.create.recurrence.label": "重複規則",
   "flows.actionInput.calendar.event.create.reminderMinutes.hint": "只提醒自己。填 0 表示開始時提醒，填 null 關閉提醒。",
   "flows.actionInput.calendar.event.create.reminderMinutes.label": "提前提醒（分鐘）",
@@ -719,7 +785,8 @@ export default {
   "flows.actionInput.calendar.event.list.to.hint": "結果不包括結束時間。最多查詢 400 日，按關鍵字搜尋時最多 11 年。",
   "flows.actionInput.calendar.event.list.to.label": "結束時間",
   "flows.actionInput.calendar.event.respond.event.hint": "指定活動。在此建立的活動可用日曆檔案中的 UID 識別。",
-  "flows.actionInput.calendar.event.respond.ics.hint": "可用電郵程式產生的 iTIP REPLY 代替 event、recurrenceId 和 response。",
+  "flows.actionInput.calendar.event.respond.ics.hint":
+    "可用電郵程式產生的 iTIP REPLY 代替 event、recurrenceId 和 response。",
   "flows.actionInput.calendar.event.respond.recurrenceId.hint": "按原定開始時間指定單次活動，預設為整個系列。",
   "flows.actionInput.calendar.event.respond.response.hint": "選擇出席、不出席、待定，或委派工作區代理代為出席。",
   "flows.actionInput.calendar.event.respond.response.option.accepted": "是",
@@ -729,11 +796,13 @@ export default {
   "flows.actionInput.calendar.event.respond.update.hint": "委派代理時可預先提供簡短的進度報告。",
   "flows.actionInput.calendar.event.update.agenda.goal.hint": "輸入會議的整體目標。",
   "flows.actionInput.calendar.event.update.agenda.items.item.materials.hint": "可加入與此項目相關的檔案或文件。",
-  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint": "依次輸入模組名稱、點號及類型，例如 drive.file。",
+  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint":
+    "依次輸入模組名稱、點號及類型，例如 drive.file。",
   "flows.actionInput.calendar.event.update.agenda.items.item.minutes.hint": "獲分配的時間，以分鐘為單位。",
   "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint": "可輸入此項目的備註或次要目標。",
   "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint": "如已指定，請輸入簡報者或負責人的用戶 ID。",
-  "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint": "如已知，請輸入簡報者或負責人的顯示名稱。",
+  "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint":
+    "如已知，請輸入簡報者或負責人的顯示名稱。",
   "flows.actionInput.calendar.event.update.agenda.items.item.title.hint": "輸入議程項目標題。",
   "flows.actionInput.calendar.event.update.attachments.item.type.hint": "輸入資源類型，例如 drive.file。",
   "flows.actionInput.calendar.event.update.attachments.itemHint": "指定連結的檔案資源。獲邀者不會自動取得存取權。",
@@ -742,13 +811,16 @@ export default {
   "flows.actionInput.calendar.event.update.calendar.label": "目標日曆",
   "flows.actionInput.calendar.event.update.color.hint": "輸入十六進制色碼（如 #039be5），填 null 則使用日曆顏色。",
   "flows.actionInput.calendar.event.update.color.label": "活動顏色",
-  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint": "輸入在活動描述中以 @ 提及的參加者 ID。",
+  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint":
+    "輸入在活動描述中以 @ 提及的參加者 ID。",
   "flows.actionInput.calendar.event.update.event.hint": "從活動清單或建立結果取得活動 ID。",
   "flows.actionInput.calendar.event.update.eventKind.hint": "選擇一般活動、外出或專注時間。",
   "flows.actionInput.calendar.event.update.eventKind.option.default": "一般活動",
-  "flows.actionInput.calendar.event.update.externalAttendees.hint": "向每個電郵地址個別發送邀請。收件人不會因此取得工作區存取權限。",
+  "flows.actionInput.calendar.event.update.externalAttendees.hint":
+    "向每個電郵地址個別發送邀請。收件人不會因此取得工作區存取權限。",
   "flows.actionInput.calendar.event.update.externalAttendees.label": "外部參加者電郵地址",
-  "flows.actionInput.calendar.event.update.guestPermissions.hint": "設定直接獲邀者的權限。預設可查看來賓名單，不能修改活動或邀請其他人。",
+  "flows.actionInput.calendar.event.update.guestPermissions.hint":
+    "設定直接獲邀者的權限。預設可查看來賓名單，不能修改活動或邀請其他人。",
   "flows.actionInput.calendar.event.update.guestPermissions.invite.label": "邀請其他人",
   "flows.actionInput.calendar.event.update.guestPermissions.label": "受邀者權限",
   "flows.actionInput.calendar.event.update.guestPermissions.modify.label": "修改活動詳情",
@@ -761,14 +833,16 @@ export default {
   "flows.actionInput.calendar.event.update.scope.option.all": "整個系列",
   "flows.actionInput.calendar.event.update.scope.option.following": "本次及之後的活動",
   "flows.actionInput.calendar.event.update.scope.option.this": "只限本次",
-  "flows.actionInput.calendar.event.update.time.dst.hint": "選擇夏令時間轉換時的處理方式。流程預設跳過不存在的時間，重複時取較早者。",
+  "flows.actionInput.calendar.event.update.time.dst.hint":
+    "選擇夏令時間轉換時的處理方式。流程預設跳過不存在的時間，重複時取較早者。",
   "flows.actionInput.calendar.event.update.time.dst.label": "夏令時間處理方式",
   "flows.actionInput.calendar.event.update.time.dst.repeated.label": "時間重複時",
   "flows.actionInput.calendar.event.update.time.dst.repeated.option.reject": "傳回錯誤",
   "flows.actionInput.calendar.event.update.time.dst.skipped.label": "時間被跳過時",
   "flows.actionInput.calendar.event.update.time.dst.skipped.option.reject": "傳回錯誤",
   "flows.actionInput.calendar.event.update.time.end.hint": "按類型輸入不包括在內的結束日期、本地時間或絕對時間。",
-  "flows.actionInput.calendar.event.update.time.hint": "全日活動填日期且不包括結束日。指定時區時填本地時間，浮動時間在各地鐘面相同，絕對時間用 UTC。",
+  "flows.actionInput.calendar.event.update.time.hint":
+    "全日活動填日期且不包括結束日。指定時區時填本地時間，浮動時間在各地鐘面相同，絕對時間用 UTC。",
   "flows.actionInput.calendar.event.update.time.start.hint": "按類型輸入日期、本地時間或絕對時間。",
   "flows.actionInput.calendar.event.update.time.timeZone.hint": "輸入 IANA 時區名稱，預設使用自己的時區。",
   "flows.actionInput.calendar.external.write.accountId.hint": "預設使用你連接的第一個外部帳戶。",
@@ -779,9 +853,12 @@ export default {
   "flows.actionInput.calendar.external.write.title.hint": "未引用現有活動時，請輸入標題。",
   "flows.actionInput.calendar.externalAccount.connect.accessToken.hint": "OAuth 存取權杖會加密儲存，絕不傳回。",
   "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint": "輸入外部帳戶的電郵地址或日曆 ID。",
-  "flows.actionInput.calendar.externalAccount.connect.password.hint": "可輸入 CalDAV 應用程式專用密碼。密碼會加密儲存，絕不傳回。",
-  "flows.actionInput.calendar.externalAccount.connect.syncNow.hint": "提供登入憑證且未停用時，首次只同步必要的忙碌時段。",
-  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint": "是否允許將工作區活動寫入此外部日曆，預設不允許。",
+  "flows.actionInput.calendar.externalAccount.connect.password.hint":
+    "可輸入 CalDAV 應用程式專用密碼。密碼會加密儲存，絕不傳回。",
+  "flows.actionInput.calendar.externalAccount.connect.syncNow.hint":
+    "提供登入憑證且未停用時，首次只同步必要的忙碌時段。",
+  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint":
+    "是否允許將工作區活動寫入此外部日曆，預設不允許。",
   "flows.actionInput.calendar.externalAccount.connect.username.hint": "可輸入 CalDAV 用戶名稱，會與密碼一併加密儲存。",
   "flows.actionInput.calendar.externalAccount.connect.verify.hint": "儲存帳戶前驗證服務連線。",
   "flows.actionInput.calendar.externalAccount.sync.accountId.hint": "可指定外部帳戶 ID，預設同步所有已連接的帳戶。",
@@ -864,11 +941,13 @@ export default {
   "flows.actionInput.chat.agent.appoint.relatedSpaces.hint": "問題離題時，代理可推薦一次其他符合主題的聊天室。",
   "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint": "從對話清單取得聊天室的對話 ID。",
   "flows.actionInput.chat.agent.appoint.rules.hint": "歡迎新成員及向管理員報告違規時使用的聊天室規則。",
-  "flows.actionInput.chat.agent.appoint.skill.hint": "指定機構的管理技能 ID，空字串會沿用機構預設值或內置的聊天室管理技能。",
+  "flows.actionInput.chat.agent.appoint.skill.hint":
+    "指定機構的管理技能 ID，空字串會沿用機構預設值或內置的聊天室管理技能。",
   "flows.actionInput.chat.agent.appoint.sources.hint": "除了聊天室訊息和檔案外可使用的資料。",
   "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "向有權開啟的讀者顯示的名稱。",
   "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint": "只向無權開啟的讀者顯示。",
-  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint": "無權開啟的現有成員人數，只有管理員可見。大於零時不公開使用此來源。",
+  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint":
+    "無權開啟的現有成員人數，只有管理員可見。大於零時不公開使用此來源。",
   "flows.actionInput.chat.agent.appoint.tone.hint": "由管理員描述寫作語氣。",
   "flows.actionInput.chat.agent.appoint.welcome.hint": "可輸入新成員加入時發送的問候語和入門指引。",
   "flows.actionInput.chat.agent.appoint.welcome.intro.hint": "可輸入歡迎訊息的開場白。",
@@ -903,11 +982,13 @@ export default {
   "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint": "從對話清單取得聊天室的對話 ID。",
   "flows.actionInput.chat.agent.update.revision.hint": "輸入上次讀取的委任修訂版本。",
   "flows.actionInput.chat.agent.update.rules.hint": "歡迎新成員及向管理員報告違規時使用的聊天室規則。",
-  "flows.actionInput.chat.agent.update.skill.hint": "指定機構的管理技能 ID，空字串會沿用機構預設值或內置的聊天室管理技能。",
+  "flows.actionInput.chat.agent.update.skill.hint":
+    "指定機構的管理技能 ID，空字串會沿用機構預設值或內置的聊天室管理技能。",
   "flows.actionInput.chat.agent.update.sources.hint": "除了聊天室訊息和檔案外可使用的資料。",
   "flows.actionInput.chat.agent.update.sources.item.name.hint": "向有權開啟的讀者顯示的名稱。",
   "flows.actionInput.chat.agent.update.sources.item.restricted.hint": "只向無權開啟的讀者顯示。",
-  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint": "無權開啟的現有成員人數，只有管理員可見。大於零時不公開使用此來源。",
+  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint":
+    "無權開啟的現有成員人數，只有管理員可見。大於零時不公開使用此來源。",
   "flows.actionInput.chat.agent.update.tone.hint": "由管理員描述寫作語氣。",
   "flows.actionInput.chat.agent.update.welcome.hint": "可輸入新成員加入時發送的問候語和入門指引。",
   "flows.actionInput.chat.agent.update.welcome.intro.hint": "可輸入歡迎訊息的開場白。",
@@ -916,7 +997,8 @@ export default {
   "flows.actionInput.chat.call.start.huddle.hint": "啟用後不會響鈴，對話成員可自行加入語音討論。",
   "flows.actionInput.chat.call.start.huddle.label": "發起即時語音討論",
   "flows.actionInput.chat.conversation.avatar.clear.conversation.hint": "從對話清單或建立結果取得對話 ID。",
-  "flows.actionInput.chat.conversation.avatar.set.content.hint": "輸入以 Base64 編碼的 PNG、JPEG 或 WebP 圖片，最大 2 MB。",
+  "flows.actionInput.chat.conversation.avatar.set.content.hint":
+    "輸入以 Base64 編碼的 PNG、JPEG 或 WebP 圖片，最大 2 MB。",
   "flows.actionInput.chat.conversation.avatar.set.conversation.hint": "從對話清單或建立結果取得對話 ID。",
   "flows.actionInput.chat.conversation.clear.conversation.hint": "從對話清單或建立結果取得對話 ID。",
   "flows.actionInput.chat.conversation.clear.hide.hint": "同時從自己的清單移除此一對一對話，直至再次聯絡。",
@@ -929,7 +1011,8 @@ export default {
   "flows.actionInput.chat.conversation.create.allowExternal.hint": "是否允許外部訪客加入此聊天室或群組。",
   "flows.actionInput.chat.conversation.create.allowsGuests.hint": "只可在建立時設定聊天室或外部群組是否接納機構訪客。",
   "flows.actionInput.chat.conversation.create.description.hint": "描述聊天室的用途。",
-  "flows.actionInput.chat.conversation.create.discoverable.hint": "是否允許機構成員搜尋並加入聊天室。有訪客時無法使用。",
+  "flows.actionInput.chat.conversation.create.discoverable.hint":
+    "是否允許機構成員搜尋並加入聊天室。有訪客時無法使用。",
   "flows.actionInput.chat.conversation.create.historyEnabled.hint": "機構未鎖定時，可設定是否一開始就啟用聊天記錄。",
   "flows.actionInput.chat.conversation.create.id.hint": "可自訂 ID，重複請求只會建立一個對話。",
   "flows.actionInput.chat.conversation.create.kind.option.direct": "私人對話",
@@ -975,16 +1058,23 @@ export default {
   "flows.actionInput.chat.file.grant.to.label": "授權對象",
   "flows.actionInput.chat.file.list.conversation.hint": "從對話清單或建立結果取得對話 ID。",
   "flows.actionInput.chat.flowmessage.send.recipients.hint": "指定收件人或使用上游欄位。只有個人流程可選擇自己。",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint": "從收件人搜尋結果取得成員、對話、目標或外部人士 ID。",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint": "自己在外部平台的接收目標，例如「我在 Feishu 的帳戶」。傳給目前帳戶的自己時留空。",
-  "flows.actionInput.chat.flowmessage.send.text.hint": "只會傳送解析後的文字。按需要插入欄位，其他流程資料會留在工作區。",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint":
+    "從收件人搜尋結果取得成員、對話、目標或外部人士 ID。",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
+    "自己在外部平台的接收目標，例如「我在 Feishu 的帳戶」。傳給目前帳戶的自己時留空。",
+  "flows.actionInput.chat.flowmessage.send.text.hint":
+    "只會傳送解析後的文字。按需要插入欄位，其他流程資料會留在工作區。",
   "flows.actionInput.chat.forward.preview.recipients.hint": "相同目的地只傳送一次，複製選項必須一致。",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint": "從收件人搜尋結果取得成員、對話、目標或外部人士 ID。",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint": "自己在外部平台的接收目標，例如「我在 Feishu 的帳戶」。傳給目前帳戶的自己時留空。",
-  "flows.actionInput.chat.forwardrule.create.operation.hint": "自訂操作 ID。以相同選項重試會傳回原有規則，即使規則已暫停。",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint":
+    "從收件人搜尋結果取得成員、對話、目標或外部人士 ID。",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint":
+    "自己在外部平台的接收目標，例如「我在 Feishu 的帳戶」。傳給目前帳戶的自己時留空。",
+  "flows.actionInput.chat.forwardrule.create.operation.hint":
+    "自訂操作 ID。以相同選項重試會傳回原有規則，即使規則已暫停。",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint": "允許指定的外部私人對話將原文傳入此聊天室。",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.label": "接收外部私人對話原文",
-  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint": "若亦要透過已獨立驗證的私人頻道機械人傳送文字，必須取得管理員明確同意。",
+  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint":
+    "若亦要透過已獨立驗證的私人頻道機械人傳送文字，必須取得管理員明確同意。",
   "flows.actionInput.chat.forwardrule.list.incomingOnly.hint": "只傳回有效的私人頻道配對。",
   "flows.actionInput.chat.forwardrule.list.rule.hint": "只有這項規則屬於此對話時才傳回此規則。",
   "flows.actionInput.chat.inactive.scan.days.hint": "可自訂判定為不活躍的日數。",
@@ -1008,7 +1098,8 @@ export default {
   "flows.actionInput.chat.meeting.list.thread.hint": "可按討論串的首則訊息 ID 篩選。",
   "flows.actionInput.chat.meeting.minutes.post.actionItems.hint": "列出會議待辦事項。",
   "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "輸入會議中作出的決定。",
-  "flows.actionInput.chat.meeting.minutes.post.file.hint": "可指定現有會議紀錄文件 ID。如留空且已安裝 Office，系統會按重點建立新文件。",
+  "flows.actionInput.chat.meeting.minutes.post.file.hint":
+    "可指定現有會議紀錄文件 ID。如留空且已安裝 Office，系統會按重點建立新文件。",
   "flows.actionInput.chat.meeting.minutes.post.share.hint": "聊天室成員預設可檢視會議紀錄，亦可允許編輯。",
   "flows.actionInput.chat.meeting.minutes.post.summary.hint": "可輸入簡短摘要。",
   "flows.actionInput.chat.meeting.propose.agenda.hint": "可輸入議程。預設按已確認可見範圍的討論串訊息擬訂。",
@@ -1037,24 +1128,30 @@ export default {
   "flows.actionInput.chat.message.edit.conversation.hint": "從對話清單或建立結果取得對話 ID。",
   "flows.actionInput.chat.message.edit.linkPreview.description.hint": "可輸入網頁元數據的簡短描述。",
   "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint": "如有，請輸入工作區快取的點陣圖網站圖示路徑。",
-  "flows.actionInput.chat.message.edit.linkPreview.hint": "可更新連結預覽，填 null 可移除。留空時，連結不變則保留，有變則重新擷取。",
+  "flows.actionInput.chat.message.edit.linkPreview.hint":
+    "可更新連結預覽，填 null 可移除。留空時，連結不變則保留，有變則重新擷取。",
   "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint": "輸入工作區預覽圖片的儲存鍵。",
   "flows.actionInput.chat.message.edit.linkPreview.siteName.hint": "外部頁面的網站名稱或主機名稱。",
-  "flows.actionInput.chat.message.edit.linkPreview.title.hint": "從 Open Graph、Twitter 卡片或 HTML 標題標籤讀取的網頁標題。",
+  "flows.actionInput.chat.message.edit.linkPreview.title.hint":
+    "從 Open Graph、Twitter 卡片或 HTML 標題標籤讀取的網頁標題。",
   "flows.actionInput.chat.message.edit.linkPreview.url.hint": "已預覽的外部 HTTPS 網址。",
   "flows.actionInput.chat.message.edit.links.hint": "編輯後保留的工作區連結，最多 5 個，預設從正文擷取。",
   "flows.actionInput.chat.message.edit.links.item.ref.type.hint": "依次輸入模組名稱、點號及類型，例如 drive.file。",
   "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.id.hint": "輸入資源內的位置 ID。",
   "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.kind.hint": "選擇訊息、評論、行或待辦事項等位置類型。",
   "flows.actionInput.chat.message.edit.mentions.item.ref.id.hint": "輸入通訊錄項目或已獲批准的連接器 ID。",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint": "選擇人員、群組、成員代理、已獲批准的連接器或已發佈的聊天室代理。",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint":
+    "選擇人員、群組、成員代理、已獲批准的連接器或已發佈的聊天室代理。",
   "flows.actionInput.chat.message.edit.mentions.item.ref.resource.hint": "輸入出現提及的資源。",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint": "指定資源類型，例如 chat.conversation 或 drive.file。",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint":
+    "指定資源類型，例如 chat.conversation 或 drive.file。",
   "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "提及自己的秘書",
   "flows.actionInput.chat.message.edit.message.hint": "從訊息清單取得訊息 ID。",
   "flows.actionInput.chat.message.forward.recipients.hint": "相同目的地只傳送一次，複製選項必須一致。",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint": "從收件人搜尋結果取得成員、對話、目標或外部人士 ID。",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint": "自己在外部平台的接收目標，例如「我在 Feishu 的帳戶」。傳給目前帳戶的自己時留空。",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint":
+    "從收件人搜尋結果取得成員、對話、目標或外部人士 ID。",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint":
+    "自己在外部平台的接收目標，例如「我在 Feishu 的帳戶」。傳給目前帳戶的自己時留空。",
   "flows.actionInput.chat.message.get.conversation.hint": "從對話清單或建立結果取得對話 ID。",
   "flows.actionInput.chat.message.get.forAssistant.hint": "讀取後覆核權限及版本，並傳回是否提及你及你是否已回覆。",
   "flows.actionInput.chat.message.get.message.hint": "從訊息清單取得訊息 ID。",
@@ -1062,14 +1159,18 @@ export default {
   "flows.actionInput.chat.message.list.around.hint": "讀取此訊息前後的內容。",
   "flows.actionInput.chat.message.list.before.hint": "讀取此位置之前的訊息。",
   "flows.actionInput.chat.message.list.conversation.hint": "從對話清單或建立結果取得對話 ID。",
-  "flows.actionInput.chat.message.list.deferCards.hint": "主時間軸先傳回待載入的檔案和工作區連結數目，稍後可用 chat.message.cards 取得詳情。",
+  "flows.actionInput.chat.message.list.deferCards.hint":
+    "主時間軸先傳回待載入的檔案和工作區連結數目，稍後可用 chat.message.cards 取得詳情。",
   "flows.actionInput.chat.message.list.deferCards.label": "延遲載入卡片",
   "flows.actionInput.chat.message.list.forAssistant.hint": "供模型讀取時拒絕加密對話。",
-  "flows.actionInput.chat.message.list.knownVersions.hint": "延遲載入卡片並讀取最近 50 則訊息時，首次傳入 []，之後傳入本機保留的非空白版本號。回應沒有版本號表示已傳回完整頁面。",
+  "flows.actionInput.chat.message.list.knownVersions.hint":
+    "延遲載入卡片並讀取最近 50 則訊息時，首次傳入 []，之後傳入本機保留的非空白版本號。回應沒有版本號表示已傳回完整頁面。",
   "flows.actionInput.chat.message.list.knownVersions.label": "已快取的訊息版本",
   "flows.actionInput.chat.message.list.thread.hint": "輸入首則訊息以讀取整個討論串。",
-  "flows.actionInput.chat.message.list.unreadOnly.hint": "只讀取未讀訊息及已關注討論串的未讀回覆，不標示為已讀。請勿填寫討論串或分頁位置。",
-  "flows.actionInput.chat.message.list.windowToken.hint": "延遲載入卡片並讀取最近 50 則訊息時，可用權杖代替版本清單。首次傳入空字串，之後傳入快取訊息的權杖。權杖缺失或失效時傳回完整頁面。",
+  "flows.actionInput.chat.message.list.unreadOnly.hint":
+    "只讀取未讀訊息及已關注討論串的未讀回覆，不標示為已讀。請勿填寫討論串或分頁位置。",
+  "flows.actionInput.chat.message.list.windowToken.hint":
+    "延遲載入卡片並讀取最近 50 則訊息時，可用權杖代替版本清單。首次傳入空字串，之後傳入快取訊息的權杖。權杖缺失或失效時傳回完整頁面。",
   "flows.actionInput.chat.message.list.windowToken.label": "訊息快取令牌",
   "flows.actionInput.chat.message.locate.conversation.hint": "從對話清單或建立結果取得對話 ID。",
   "flows.actionInput.chat.message.locate.message.hint": "從訊息清單取得訊息 ID。",
@@ -1083,34 +1184,41 @@ export default {
   "flows.actionInput.chat.message.search.before.hint": "只查看在此時間之前傳送的訊息。",
   "flows.actionInput.chat.message.search.conversation.hint": "從對話清單或建立結果取得對話 ID。",
   "flows.actionInput.chat.message.search.cursor.hint": "輸入上次結果傳回的續查位置。",
-  "flows.actionInput.chat.message.search.groupBy.hint": "每頁按首則訊息去重並附上相符的回覆，後續頁面按首則訊息 ID 合併。",
+  "flows.actionInput.chat.message.search.groupBy.hint":
+    "每頁按首則訊息去重並附上相符的回覆，後續頁面按首則訊息 ID 合併。",
   "flows.actionInput.chat.message.search.query.hint": "輸入搜尋字詞。只按類型瀏覽時可留空。",
   "flows.actionInput.chat.message.search.sender.hint": "只查看此用戶傳送的訊息。",
   "flows.actionInput.chat.message.search.type.hint": "按文字、圖片、影片、連結或檔案篩選。",
-  "flows.actionInput.chat.message.send.clip.hint": "只可附加一段已上載的自拍影片，須提供時長和大小，並符合發送者的影片訊息權限和時長限制。",
+  "flows.actionInput.chat.message.send.clip.hint":
+    "只可附加一段已上載的自拍影片，須提供時長和大小，並符合發送者的影片訊息權限和時長限制。",
   "flows.actionInput.chat.message.send.clip.label": "視像訊息",
   "flows.actionInput.chat.message.send.conversation.hint": "從對話清單或建立結果取得對話 ID。",
   "flows.actionInput.chat.message.send.everyone.hint": "等同於在正文使用 @all 提及所有人。",
   "flows.actionInput.chat.message.send.expectedUser.hint": "撰寫後如登入用戶已更改，則拒絕傳送。",
   "flows.actionInput.chat.message.send.expectedWorkspace.hint": "撰寫後如目前的機構已更改，則拒絕傳送。",
   "flows.actionInput.chat.message.send.files.hint": "從檔案清單選擇自己能開啟的雲端硬碟檔案 ID。",
-  "flows.actionInput.chat.message.send.id.hint": "使用 8 至 64 個字母、數字、連字號或底線。重試時使用相同 ID 可避免重複傳送。",
+  "flows.actionInput.chat.message.send.id.hint":
+    "使用 8 至 64 個字母、數字、連字號或底線。重試時使用相同 ID 可避免重複傳送。",
   "flows.actionInput.chat.message.send.linkPreview.description.hint": "可輸入網頁元數據的簡短描述。",
   "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint": "如有，請輸入工作區快取的點陣圖網站圖示路徑。",
   "flows.actionInput.chat.message.send.linkPreview.hint": "可附上外部 HTTPS 連結預覽。若傳送前已移除，請填 null。",
   "flows.actionInput.chat.message.send.linkPreview.imageKey.hint": "輸入工作區預覽圖片的儲存鍵。",
   "flows.actionInput.chat.message.send.linkPreview.siteName.hint": "外部頁面的網站名稱或主機名稱。",
-  "flows.actionInput.chat.message.send.linkPreview.title.hint": "從 Open Graph、Twitter 卡片或 HTML 標題標籤讀取的網頁標題。",
+  "flows.actionInput.chat.message.send.linkPreview.title.hint":
+    "從 Open Graph、Twitter 卡片或 HTML 標題標籤讀取的網頁標題。",
   "flows.actionInput.chat.message.send.linkPreview.url.hint": "已預覽的外部 HTTPS 網址。",
-  "flows.actionInput.chat.message.send.links.hint": "以卡片附上工作區資源連結。伺服器會重新解析並最多保留 5 個，留空則從正文擷取。",
+  "flows.actionInput.chat.message.send.links.hint":
+    "以卡片附上工作區資源連結。伺服器會重新解析並最多保留 5 個，留空則從正文擷取。",
   "flows.actionInput.chat.message.send.links.item.ref.type.hint": "依次輸入模組名稱、點號及類型，例如 drive.file。",
   "flows.actionInput.chat.message.send.meeting.hint": "輸入會議標題及加入連結，可附上時間和議程。",
   "flows.actionInput.chat.message.send.mentions.item.ref.anchor.id.hint": "輸入資源內的位置 ID。",
   "flows.actionInput.chat.message.send.mentions.item.ref.anchor.kind.hint": "選擇訊息、評論、行或待辦事項等位置類型。",
   "flows.actionInput.chat.message.send.mentions.item.ref.id.hint": "輸入通訊錄項目或已獲批准的連接器 ID。",
-  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint": "選擇人員、群組、成員代理、已獲批准的連接器或已發佈的聊天室代理。",
+  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint":
+    "選擇人員、群組、成員代理、已獲批准的連接器或已發佈的聊天室代理。",
   "flows.actionInput.chat.message.send.mentions.item.ref.resource.hint": "輸入出現提及的資源。",
-  "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint": "指定資源類型，例如 chat.conversation 或 drive.file。",
+  "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint":
+    "指定資源類型，例如 chat.conversation 或 drive.file。",
   "flows.actionInput.chat.message.send.mentions.item.secretary.label": "提及自己的秘書",
   "flows.actionInput.chat.message.send.quote.hint": "可引用目前對話中可讀取的訊息。單純引用不會建立討論串。",
   "flows.actionInput.chat.message.send.share.hint": "發佈時與對話共享檔案。成員只在參與對話期間可檢視或編輯。",
@@ -1139,10 +1247,12 @@ export default {
   "flows.actionInput.chat.poll.list.state.option.open": "進行中",
   "flows.actionInput.chat.poll.vote.options.hint": "輸入所選選項的序號，由 0 開始。",
   "flows.actionInput.chat.poll.vote.poll.hint": "輸入投票 ID。",
-  "flows.actionInput.chat.preference.update.blocked.hint": "封鎖或解除封鎖一對一對話的對方。封鎖後無法互傳私訊，共同聊天室內對方的訊息會摺疊。",
+  "flows.actionInput.chat.preference.update.blocked.hint":
+    "封鎖或解除封鎖一對一對話的對方。封鎖後無法互傳私訊，共同聊天室內對方的訊息會摺疊。",
   "flows.actionInput.chat.preference.update.blocked.label": "封鎖對方",
   "flows.actionInput.chat.preference.update.conversation.hint": "從對話清單或建立結果取得對話 ID。",
-  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint": "暫停至指定的 Unix 毫秒時間戳，填 null 可恢復所選級別。",
+  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint":
+    "暫停至指定的 Unix 毫秒時間戳，填 null 可恢復所選級別。",
   "flows.actionInput.chat.preference.update.hidden.hint": "隱藏或還原一對一對話，保留過往訊息。",
   "flows.actionInput.chat.preference.update.muted.hint": "開啟或關閉對話通知靜音。",
   "flows.actionInput.chat.preference.update.notify.hint": "選擇對話通知級別。",
@@ -1150,7 +1260,8 @@ export default {
   "flows.actionInput.chat.preference.update.pausedUntil.hint": "輸入靜音結束的 Unix 毫秒時間戳，填 null 可恢復通知。",
   "flows.actionInput.chat.preference.update.pinned.hint": "將對話置頂或取消置頂，與星號標記無關。",
   "flows.actionInput.chat.preference.update.quickReactions.hint": "跨裝置儲存最近使用的快速回應表情符號，最多 3 個。",
-  "flows.actionInput.chat.preference.update.readReceipts.hint": "向可查看訊息的人分享已讀回條。機構允許自行選擇時預設開啟。",
+  "flows.actionInput.chat.preference.update.readReceipts.hint":
+    "向可查看訊息的人分享已讀回條。機構允許自行選擇時預設開啟。",
   "flows.actionInput.chat.preference.update.starred.hint": "為對話加上或移除星號。",
   "flows.actionInput.chat.reaction.add.conversation.hint": "從對話清單或建立結果取得對話 ID。",
   "flows.actionInput.chat.reaction.add.message.hint": "從訊息清單取得訊息 ID。",
@@ -1162,9 +1273,11 @@ export default {
   "flows.actionInput.chat.read.mark.thread.hint": "輸入要標示已讀的討論串首則訊息。",
   "flows.actionInput.chat.receipt.list.after.hint": "輸入上一頁群組訊息回條傳回的下一頁游標。",
   "flows.actionInput.chat.receipt.list.conversation.hint": "從對話清單或建立結果取得對話 ID。",
-  "flows.actionInput.chat.receipt.list.messages.hint": "查詢已讀名單請填一則群組訊息。查詢人數或狀態可填同一對話中自己傳送的最多 100 則訊息。",
+  "flows.actionInput.chat.receipt.list.messages.hint":
+    "查詢已讀名單請填一則群組訊息。查詢人數或狀態可填同一對話中自己傳送的最多 100 則訊息。",
   "flows.actionInput.chat.receipt.list.messages.itemHint": "從訊息清單取得訊息 ID。",
-  "flows.actionInput.chat.receipt.list.status.hint": "按已讀或未讀列出分享回條的群組成員。首頁包括兩組人數。未讀表示尚無分享的回條。",
+  "flows.actionInput.chat.receipt.list.status.hint":
+    "按已讀或未讀列出分享回條的群組成員。首頁包括兩組人數。未讀表示尚無分享的回條。",
   "flows.actionInput.chat.receipt.list.status.option.read": "已讀",
   "flows.actionInput.chat.receipt.list.summary.hint": "只傳回自己所發送群組訊息的計數，請勿填寫分頁位置。",
   "flows.actionInput.chat.recipient.search.from.hint": "輸入來源對話，系統會按對話規則提供可選目標。",
@@ -1172,8 +1285,10 @@ export default {
   "flows.actionInput.chat.recipient.search.kinds.hint": "選擇此處接受的對象類型，預設不限。",
   "flows.actionInput.chat.recipient.search.limit.hint": "傳回項目數目上限，預設為 20 項。",
   "flows.actionInput.chat.recipient.search.meName.hint": "輸入目前語言中代表自己的稱呼，例如「我」，方便搜尋。",
-  "flows.actionInput.chat.recipient.search.message.hint": "輸入來源對話中要轉發的訊息。從外部平台橋接的訊息只能轉回原平台。",
-  "flows.actionInput.chat.recipient.search.purpose.hint": "預設為轉發。規則須指定自己管理的來源對話。規則和共享流程不可選自己。",
+  "flows.actionInput.chat.recipient.search.message.hint":
+    "輸入來源對話中要轉發的訊息。從外部平台橋接的訊息只能轉回原平台。",
+  "flows.actionInput.chat.recipient.search.purpose.hint":
+    "預設為轉發。規則須指定自己管理的來源對話。規則和共享流程不可選自己。",
   "flows.actionInput.chat.recipient.search.query.hint": "留空時列出自己和最近的對話。",
   "flows.actionInput.chat.recipient.search.shared.hint": "機構共享流程須選擇固定收件人，不能選自己。",
   "flows.actionInput.chat.section.assign.conversation.hint": "從對話清單或建立結果取得對話 ID。",
@@ -1234,7 +1349,8 @@ export default {
   "flows.actionInput.chat.thread.list.before.hint": "查看對話的所有討論串時，查詢上次回覆位置之前的結果。",
   "flows.actionInput.chat.thread.list.conversation.hint": "從對話清單或建立結果取得對話 ID。",
   "flows.actionInput.chat.thread.list.followedFirst.hint": "優先預覽已關注的討論串，不分頁。",
-  "flows.actionInput.chat.thread.list.includeLatestReply.hint": "查詢指定對話時，傳回每個討論串中你可見的最新回覆預覽。",
+  "flows.actionInput.chat.thread.list.includeLatestReply.hint":
+    "查詢指定對話時，傳回每個討論串中你可見的最新回覆預覽。",
   "flows.actionInput.chat.thread.resolve.conversation.hint": "輸入聊天室的對話 ID。",
   "flows.actionInput.chat.thread.resolve.thread.hint": "輸入討論串的首則訊息。",
   "flows.actionInput.chat.todos.board.conversation.hint": "輸入聊天室的對話 ID。",
@@ -1249,19 +1365,23 @@ export default {
   "flows.actionInput.chat.voice.get.message.hint": "從訊息清單取得訊息 ID。",
   "flows.actionInput.chat.voice.send.audio.hint": "輸入以 Base64 編碼的錄音。",
   "flows.actionInput.chat.voice.send.conversation.hint": "從對話清單或建立結果取得對話 ID。",
-  "flows.actionInput.chat.voice.send.id.hint": "使用 8 至 64 個字母、數字、連字號或底線。重試時使用相同 ID 可避免重複傳送。",
+  "flows.actionInput.chat.voice.send.id.hint":
+    "使用 8 至 64 個字母、數字、連字號或底線。重試時使用相同 ID 可避免重複傳送。",
   "flows.actionInput.chat.voice.send.language.hint": "輸入錄音的語言標籤，例如 en-US，以供轉錄。",
-  "flows.actionInput.chat.voice.send.mediaType.hint": "可用 WAV、OGG、WebM、MP4 或 MPEG 音訊。所有語音模型均支援 16 位元 PCM 的 WAV 檔案。",
+  "flows.actionInput.chat.voice.send.mediaType.hint":
+    "可用 WAV、OGG、WebM、MP4 或 MPEG 音訊。所有語音模型均支援 16 位元 PCM 的 WAV 檔案。",
   "flows.actionInput.chat.voice.send.quote.hint": "可引用目前對話中可讀取的訊息。單純引用不會建立討論串。",
   "flows.actionInput.chat.voice.send.seconds.hint": "WAV 會自動讀取時長，其他格式使用輸入值。",
   "flows.actionInput.chat.voice.send.thread.hint": "輸入要回覆的討論串首則訊息。",
   "flows.actionInput.chat.voice.send.waveform.hint": "輸入 0 至 1024 的響度序列。超過 64 個值會縮減至 64 個。",
-  "flows.actionInput.chat.style.update.menu.hint": "指向訊息時選單出現的位置：氣泡上方、列的末端或氣泡旁邊。選擇氣泡旁邊時，自己的訊息須在左邊。",
+  "flows.actionInput.chat.style.update.menu.hint":
+    "指向訊息時選單出現的位置：氣泡上方、列的末端或氣泡旁邊。選擇氣泡旁邊時，自己的訊息須在左邊。",
   "flows.actionInput.chat.style.update.menu.label": "訊息選單",
   "flows.actionInput.chat.style.update.menu.option.above": "氣泡上方",
   "flows.actionInput.chat.style.update.menu.option.beside": "氣泡旁邊",
   "flows.actionInput.chat.style.update.menu.option.row": "列的末端",
-  "flows.actionInput.chat.style.update.names.hint": "標準：每個人的第一則訊息上方顯示姓名和時間。精簡：只在群組和聊天室顯示姓名，指向訊息時顯示時間。",
+  "flows.actionInput.chat.style.update.names.hint":
+    "標準：每個人的第一則訊息上方顯示姓名和時間。精簡：只在群組和聊天室顯示姓名，指向訊息時顯示時間。",
   "flows.actionInput.chat.style.update.names.label": "姓名和時間",
   "flows.actionInput.chat.style.update.names.option.compact": "精簡",
   "flows.actionInput.chat.style.update.names.option.full": "標準",
@@ -1274,26 +1394,34 @@ export default {
   "flows.actionInput.chat.style.update.own.option.accent": "主題色",
   "flows.actionInput.chat.style.update.own.option.neutral": "灰色",
   "flows.actionInput.chat.style.update.own.option.none": "無色",
-  "flows.actionInput.chat.style.update.preset.hint": "套用整套樣式。Google：自己的訊息在右邊，淺色氣泡，選單在氣泡上方。Slack：無氣泡，選單在列的末端。Lark：氣泡都在左邊，選單在氣泡旁邊，指向訊息時顯示時間。",
+  "flows.actionInput.chat.style.update.preset.hint":
+    "套用整套樣式。Google：自己的訊息在右邊，淺色氣泡，選單在氣泡上方。Slack：無氣泡，選單在列的末端。Lark：氣泡都在左邊，選單在氣泡旁邊，指向訊息時顯示時間。",
   "flows.actionInput.chat.style.update.preset.label": "樣式",
   "flows.actionInput.chat.style.update.preset.option.google": "Google",
   "flows.actionInput.chat.style.update.preset.option.lark": "Lark",
   "flows.actionInput.chat.style.update.preset.option.slack": "Slack",
-  "flows.actionInput.chat.style.update.reset.hint": "清除此處儲存的樣式，重新沿用上層設定。不能與其他樣式欄位同時使用。",
+  "flows.actionInput.chat.style.update.reset.hint":
+    "清除此處儲存的樣式，重新沿用上層設定。不能與其他樣式欄位同時使用。",
   "flows.actionInput.chat.style.update.reset.label": "使用預設樣式",
   "flows.actionInput.chat.style.update.side.hint": "自己的訊息顯示在右邊，或與其他人一樣在左邊。",
   "flows.actionInput.chat.style.update.side.label": "你的訊息",
   "flows.actionInput.chat.style.update.side.option.end": "右邊",
   "flows.actionInput.chat.style.update.side.option.start": "左邊",
-  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint": "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
-  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint": "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
-  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint": "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
-  "flows.actionInput.contacts.contact.create.contact.name.language.hint": "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint":
+    "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint":
+    "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint":
+    "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.contact.create.contact.name.language.hint":
+    "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
   "flows.actionInput.contacts.contact.hide.expectedVersion.label": "已核對的聯絡人版本",
   "flows.actionInput.contacts.contact.hide.id.label": "聯絡人 ID",
   "flows.actionInput.contacts.contact.merge.keep.label": "要保留的聯絡人",
-  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint": "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
-  "flows.actionInput.contacts.contact.update.contact.name.language.hint": "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint":
+    "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.contact.update.contact.name.language.hint":
+    "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
   "flows.actionInput.contacts.trash.change.action.option.recover": "復原聯絡人",
   "flows.actionInput.contacts.trash.change.action.option.undo": "撤銷刪除或合併操作",
   "flows.actionInput.copilot.agent.face.face.color.hint": "選擇身體顏色。",
@@ -1304,9 +1432,12 @@ export default {
   "flows.actionInput.copilot.agent.face.size.hint": "輸入闊度和高度的像素值，留空時 SVG 會配合容器大小。",
   "flows.actionInput.copilot.agent.face.state.hint": "預設使用閒置狀態。",
   "flows.actionInput.copilot.agent.step.data.hint": "供代理使用的資料，例如上一步的輸出，不會視作指令。",
-  "flows.actionInput.copilot.agent.step.maxCalls.hint": "模型調用次數上限。預設為機構的 copilot.maxTurns，且不得超過此值。",
-  "flows.actionInput.copilot.agent.step.output.hint": "輸入回答的 JSON Schema 物件，聲明欄位類型、必填項目及陣列長度等限制。",
-  "flows.actionInput.copilot.agent.step.task.hint": "描述代理要做的工作，例如根據試算表和討論串撰寫有標題和三個要點的週報。",
+  "flows.actionInput.copilot.agent.step.maxCalls.hint":
+    "模型調用次數上限。預設為機構的 copilot.maxTurns，且不得超過此值。",
+  "flows.actionInput.copilot.agent.step.output.hint":
+    "輸入回答的 JSON Schema 物件，聲明欄位類型、必填項目及陣列長度等限制。",
+  "flows.actionInput.copilot.agent.step.task.hint":
+    "描述代理要做的工作，例如根據試算表和討論串撰寫有標題和三個要點的週報。",
   "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "代理預設最多運行 120 秒。",
   "flows.actionInput.copilot.agent.step.tools.hint": "按 ID 列出允許代理調用的操作。未列出的操作無法使用。",
   "flows.actionInput.copilot.agent.stop.all.hint": "管理員可選擇機構內的所有代理。",
@@ -1316,10 +1447,14 @@ export default {
   "flows.actionInput.copilot.briefing.daily.refresh.hint": "即使今天已有簡報也重新產生。",
   "flows.actionInput.copilot.briefing.daily.voice.hint": "可輸入語音模型的音色名稱。",
   "flows.actionInput.copilot.briefing.list.limit.hint": "預設最多傳回 10 份簡報。",
-  "flows.actionInput.copilot.context.resolve.context.adminContext.hint": "輸入管理控制台的目前頁面，以及所選主體、設定、事故、警報和資料列資訊。",
-  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint": "依次輸入模組名稱、點號及類型，例如 drive.file。",
-  "flows.actionInput.copilot.context.resolve.context.hint": "按應用程式的上下文協定輸入目前開啟的內容，伺服器會重新驗證。",
-  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint": "依次輸入模組名稱、點號及類型，例如 drive.file。",
+  "flows.actionInput.copilot.context.resolve.context.adminContext.hint":
+    "輸入管理控制台的目前頁面，以及所選主體、設定、事故、警報和資料列資訊。",
+  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint":
+    "依次輸入模組名稱、點號及類型，例如 drive.file。",
+  "flows.actionInput.copilot.context.resolve.context.hint":
+    "按應用程式的上下文協定輸入目前開啟的內容，伺服器會重新驗證。",
+  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint":
+    "依次輸入模組名稱、點號及類型，例如 drive.file。",
   "flows.actionInput.copilot.context.resolve.context.schemaVersion.option.1": "版本 1",
   "flows.actionInput.copilot.context.resolve.context.selection.hint": "按來源應用程式的格式輸入選取範圍。",
   "flows.actionInput.copilot.context.resolve.context.viewState.hint": "按來源應用程式的格式輸入目前介面內容。",
@@ -1331,7 +1466,8 @@ export default {
   "flows.actionInput.copilot.deck.create.outline.hint": "可提供已審閱的大綱，以便直接套用或繼續修訂。",
   "flows.actionInput.copilot.deck.create.sources.hint": "可提供以你的權限讀取的來源檔案 ID。",
   "flows.actionInput.copilot.feedback.candidates.decide.decision.hint": "選擇將候選個案加入重播評估集或略過。",
-  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint": "可輸入後續版本重播時必須符合的預期詞項或指引。",
+  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
+    "可輸入後續版本重播時必須符合的預期詞項或指引。",
   "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint": "輸入評估候選個案的意見記錄 ID。",
   "flows.actionInput.copilot.feedback.candidates.list.limit.hint": "傳回的候選個案數目上限。",
   "flows.actionInput.copilot.feedback.candidates.list.skillId.hint": "可按技能 ID 篩選。",
@@ -1369,9 +1505,11 @@ export default {
   "flows.actionInput.copilot.feedback.submit.reasons.itemHint": "可為負面或有問題的評價輸入結構化原因。",
   "flows.actionInput.copilot.feedback.submit.requestId.hint": "回答定向提問時可輸入第 3 級意見請求 ID。",
   "flows.actionInput.copilot.feedback.submit.verdict.hint": "選擇好、差或有問題。",
-  "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint": "徵集意見的一方，例如營運部，會在提示中原樣顯示。",
+  "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint":
+    "徵集意見的一方，例如營運部，會在提示中原樣顯示。",
   "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint": "必填。用 Unix 毫秒時間戳指定自動結束時間。",
-  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint": "預設每人最多提示 3 次。所有請求合計每日仍以每人 1 次為限。",
+  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint":
+    "預設每人最多提示 3 次。所有請求合計每日仍以每人 1 次為限。",
   "flows.actionInput.copilot.feedbackRequest.create.questionText.hint": "可輸入提示中顯示的簡短問題。",
   "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint": "輸入 Unix 毫秒時間戳，預設由現在開始。",
   "flows.actionInput.copilot.feedbackRequest.create.targetDepartments.hint": "指定可接收此意見請求的部門 ID。",
@@ -1422,12 +1560,14 @@ export default {
   "flows.actionInput.copilot.image.generate.style.hint": "可指定視覺風格。",
   "flows.actionInput.copilot.pendingchange.get.id.hint": "輸入待確認的更改 ID。",
   "flows.actionInput.copilot.pendingchange.get.includePreview.hint": "為文件工作樹載入修改前後的快照作比較。",
-  "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint": "包括助理最近直接修改文件而可一步復原的記錄。",
+  "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint":
+    "包括助理最近直接修改文件而可一步復原的記錄。",
   "flows.actionInput.copilot.pendingchange.list.limit.hint": "預設最多傳回 50 項。",
   "flows.actionInput.copilot.pendingchange.list.statuses.hint": "預設傳回待處理和已要求修改的記錄。",
   "flows.actionInput.copilot.pendingchange.list.targetId.hint": "可按目標資源 ID 篩選。",
   "flows.actionInput.copilot.pendingchange.list.targetKind.hint": "可按目標資源類型篩選，例如 drive.file。",
-  "flows.actionInput.copilot.place.memory.add.category.hint": "選擇要記住的內容類型，例如決定、待辦事項、偏好、規則或筆記。",
+  "flows.actionInput.copilot.place.memory.add.category.hint":
+    "選擇要記住的內容類型，例如決定、待辦事項、偏好、規則或筆記。",
   "flows.actionInput.copilot.place.memory.add.expiresAt.hint": "到期時間，使用 Unix 毫秒時間戳。",
   "flows.actionInput.copilot.place.memory.add.placeId.hint": "輸入系列會議的會議 ID 或聊天室的對話 ID。",
   "flows.actionInput.copilot.place.memory.add.placeKind.hint": "選擇系列會議或聊天室。",
@@ -1437,7 +1577,8 @@ export default {
   "flows.actionInput.copilot.place.memory.get.id.hint": "輸入要查看的場所記憶筆記 ID。",
   "flows.actionInput.copilot.place.memory.get.placeId.hint": "輸入系列會議的會議 ID 或聊天室的對話 ID。",
   "flows.actionInput.copilot.place.memory.get.placeKind.hint": "選擇系列會議或聊天室。",
-  "flows.actionInput.copilot.place.memory.list.category.hint": "選擇要記住的內容類型，例如決定、待辦事項、偏好、規則或筆記。",
+  "flows.actionInput.copilot.place.memory.list.category.hint":
+    "選擇要記住的內容類型，例如決定、待辦事項、偏好、規則或筆記。",
   "flows.actionInput.copilot.place.memory.list.includeArchived.hint": "預設不包括已封存的筆記。",
   "flows.actionInput.copilot.place.memory.list.placeId.hint": "輸入系列會議的會議 ID 或聊天室的對話 ID。",
   "flows.actionInput.copilot.place.memory.list.placeKind.hint": "選擇系列會議或聊天室。",
@@ -1461,29 +1602,42 @@ export default {
   "flows.actionInput.copilot.run.cancel.id.hint": "輸入開始執行時傳回的 ID。",
   "flows.actionInput.copilot.run.read.after.hint": "最後一個已查看事件的編號。",
   "flows.actionInput.copilot.run.read.expectedFiles.label": "預期儲存的檔案",
-  "flows.actionInput.copilot.run.read.expectedFiles.hint": "根據儲存紀錄逐一核對目前可存取的檔案。如只需查詢進度，可留空。",
+  "flows.actionInput.copilot.run.read.expectedFiles.hint":
+    "根據儲存紀錄逐一核對目前可存取的檔案。如只需查詢進度，可留空。",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "最少項目數量",
-  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "指定白板元素、有內容的投影片或智能表格記錄的最少數量。白板和簡報預設為 1。如需空白檔案，請填 0。",
+  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint":
+    "指定白板元素、有內容的投影片或智能表格記錄的最少數量。白板和簡報預設為 1。如需空白檔案，請填 0。",
   "flows.actionInput.copilot.run.read.id.hint": "輸入開始執行時傳回的 ID。",
   "flows.actionInput.copilot.run.speak.id.hint": "輸入開始執行時傳回的 ID。",
-  "flows.actionInput.copilot.run.start.attachments.hint": "最多附加 10 個不同、可讀取且未受保護的檔案。圖片交給視覺模型，其他檔案按需要讀取。不可與所選來源、應用程式捷徑、設定說明或提及同時使用。",
-  "flows.actionInput.copilot.run.start.businessCalendar.hint": "指定你可讀取的工作日曆，預設使用最新版本。留空則不計算工作日。",
-  "flows.actionInput.copilot.run.start.chatAction.hint": "只讀取所選未加密對話或討論串。可包括能讀取的附件或只總結自己的未讀訊息，不會發送回覆。",
-  "flows.actionInput.copilot.run.start.context.adminContext.hint": "輸入管理控制台的目前頁面，以及所選主體、設定、事故、警報和資料列資訊。",
-  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint": "依次輸入模組名稱、點號及類型，例如 drive.file。",
+  "flows.actionInput.copilot.run.start.attachments.hint":
+    "最多附加 10 個不同、可讀取且未受保護的檔案。圖片交給視覺模型，其他檔案按需要讀取。不可與所選來源、應用程式捷徑、設定說明或提及同時使用。",
+  "flows.actionInput.copilot.run.start.businessCalendar.hint":
+    "指定你可讀取的工作日曆，預設使用最新版本。留空則不計算工作日。",
+  "flows.actionInput.copilot.run.start.chatAction.hint":
+    "只讀取所選未加密對話或討論串。可包括能讀取的附件或只總結自己的未讀訊息，不會發送回覆。",
+  "flows.actionInput.copilot.run.start.context.adminContext.hint":
+    "輸入管理控制台的目前頁面，以及所選主體、設定、事故、警報和資料列資訊。",
+  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint":
+    "依次輸入模組名稱、點號及類型，例如 drive.file。",
   "flows.actionInput.copilot.run.start.context.hint": "按應用程式的上下文協定輸入目前開啟的內容，伺服器會重新驗證。",
-  "flows.actionInput.copilot.run.start.context.resources.item.type.hint": "依次輸入模組名稱、點號及類型，例如 drive.file。",
+  "flows.actionInput.copilot.run.start.context.resources.item.type.hint":
+    "依次輸入模組名稱、點號及類型，例如 drive.file。",
   "flows.actionInput.copilot.run.start.context.schemaVersion.option.1": "版本 1",
   "flows.actionInput.copilot.run.start.context.selection.hint": "按來源應用程式的格式輸入選取範圍。",
   "flows.actionInput.copilot.run.start.context.viewState.hint": "按來源應用程式的格式輸入目前介面內容。",
-  "flows.actionInput.copilot.run.start.docAction.hint": "可總結文件、校對或改寫選取範圍。參考多份文件時須按次序指定可讀取的原生文件，在雲端硬碟選取 2 至 20 份。行內摘要按已確認的修訂版本產生，寫入前須另行確認。",
-  "flows.actionInput.copilot.run.start.firstDayOfWeek.hint": "只用於今次任務的每週首日。星期一為 1，星期日為 7，預設按個人地區設定。",
+  "flows.actionInput.copilot.run.start.docAction.hint":
+    "可總結文件、校對或改寫選取範圍。參考多份文件時須按次序指定可讀取的原生文件，在雲端硬碟選取 2 至 20 份。行內摘要按已確認的修訂版本產生，寫入前須另行確認。",
+  "flows.actionInput.copilot.run.start.firstDayOfWeek.hint":
+    "只用於今次任務的每週首日。星期一為 1，星期日為 7，預設按個人地區設定。",
   "flows.actionInput.copilot.run.start.input.hint": "預設為文字輸入。語音轉錄與文字的處理方式相同，只標示來源。",
   "flows.actionInput.copilot.run.start.input.label": "輸入方式",
-  "flows.actionInput.copilot.run.start.language.hint": "輸入回覆語言的 BCP 47 標籤。預設使用個人檔案語言，其次為提問語言。",
+  "flows.actionInput.copilot.run.start.language.hint":
+    "輸入回覆語言的 BCP 47 標籤。預設使用個人檔案語言，其次為提問語言。",
   "flows.actionInput.copilot.run.start.mailAction.hint": "只可讀取所選對話或儲存回覆草稿，不可傳送或調用其他工具。",
-  "flows.actionInput.copilot.run.start.pinContext.hint": "為後續提問保留今輪已驗證的來源參照，不儲存選取範圍或編輯器狀態。",
-  "flows.actionInput.copilot.run.start.session.hint": "輸入上次傳回的對話 ID 以繼續對話。如 ID 不存在或留空便建立新對話。",
+  "flows.actionInput.copilot.run.start.pinContext.hint":
+    "為後續提問保留今輪已驗證的來源參照，不儲存選取範圍或編輯器狀態。",
+  "flows.actionInput.copilot.run.start.session.hint":
+    "輸入上次傳回的對話 ID 以繼續對話。如 ID 不存在或留空便建立新對話。",
   "flows.actionInput.copilot.run.start.starterAction.label": "頁面快捷操作",
   "flows.actionInput.copilot.run.start.starterAction.hint": "根據目前頁面提供操作指引或唯讀查詢。",
   "flows.actionInput.copilot.run.start.starterAction.option.appHelp": "了解目前應用程式",
@@ -1503,22 +1657,32 @@ export default {
   "flows.actionInput.copilot.run.start.sheetAction.option.totalRow": "在資料下方新增總計列",
   "flows.actionInput.office.sheet.write.expectedRevision.hint": "只在活頁簿仍為指定版本時寫入。",
   "flows.actionInput.copilot.run.start.sheetAction.hint": "摘要工作表、解釋選取範圍或在目前工作表新增合計列。",
-  "flows.actionInput.copilot.run.start.skills.hint": "輸入自己已啟用的技能 ID，亦可在提示詞中用 @ 提及技能。其他技能會略過。",
-  "flows.actionInput.copilot.run.start.slideAction.hint": "只使用目前投影片、已儲存的標題或所選文字框產生摘要、改寫建議或每段一個要點，不直接編輯。",
-  "flows.actionInput.copilot.run.start.sourceSelection.hint": "私人問題只查詢所選項目、外部帳戶及工作區來源類型。請使用 automation.connection.operations 和 knowledge.source.list 中的準確 ID。",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint": "輸入選擇帳戶時顯示的授權版本。如版本有變，操作會被拒絕。",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint": "只包括由此時間起連結的來源。請使用 Unix 毫秒時間戳記。",
+  "flows.actionInput.copilot.run.start.skills.hint":
+    "輸入自己已啟用的技能 ID，亦可在提示詞中用 @ 提及技能。其他技能會略過。",
+  "flows.actionInput.copilot.run.start.slideAction.hint":
+    "只使用目前投影片、已儲存的標題或所選文字框產生摘要、改寫建議或每段一個要點，不直接編輯。",
+  "flows.actionInput.copilot.run.start.sourceSelection.hint":
+    "私人問題只查詢所選項目、外部帳戶及工作區來源類型。請使用 automation.connection.operations 和 knowledge.source.list 中的準確 ID。",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint":
+    "輸入選擇帳戶時顯示的授權版本。如版本有變，操作會被拒絕。",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint":
+    "只包括由此時間起連結的來源。請使用 Unix 毫秒時間戳記。",
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.label": "連結起始時間",
-  "flows.actionInput.copilot.run.start.summarizeAttachment.hint": "使用對應格式的讀取工具總結單一附件。請勿同時提供應用程式上下文或其他捷徑。",
+  "flows.actionInput.copilot.run.start.summarizeAttachment.hint":
+    "使用對應格式的讀取工具總結單一附件。請勿同時提供應用程式上下文或其他捷徑。",
   "flows.actionInput.copilot.run.start.timeZone.hint": "只用於今次任務的 IANA 時區，預設為自己的時區。",
   "flows.actionInput.copilot.session.list.limit.hint": "預設最多 30 項。",
-  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint": "指定來源的回合只傳回提示詞和狀態，可另行讀取目前的回答和引用。",
+  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint":
+    "指定來源的回合只傳回提示詞和狀態，可另行讀取目前的回答和引用。",
   "flows.actionInput.copilot.session.read.id.hint": "輸入對話 ID。",
   "flows.actionInput.copilot.session.remove.id.hint": "輸入對話 ID。",
   "flows.actionInput.copilot.skill.roles.role.hint": "可篩選會議主持人或聊天室代理，預設兩者均包括。",
-  "flows.actionInput.copilot.time.resolve.businessCalendar.hint": "指定你可讀取的工作日曆，預設使用最新版本。留空則不計算工作日。",
-  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint": "只用於今次任務的每週首日。星期一為 1，星期日為 7，預設按個人地區設定。",
-  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint": "只適用於今次回答。設定每年第一週至少包含的日數。",
+  "flows.actionInput.copilot.time.resolve.businessCalendar.hint":
+    "指定你可讀取的工作日曆，預設使用最新版本。留空則不計算工作日。",
+  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint":
+    "只用於今次任務的每週首日。星期一為 1，星期日為 7，預設按個人地區設定。",
+  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint":
+    "只適用於今次回答。設定每年第一週至少包含的日數。",
   "flows.actionInput.copilot.time.resolve.text.hint": "輸入要讀取的文字，例如提示詞。",
   "flows.actionInput.copilot.time.resolve.timeZone.hint": "只用於今次任務的 IANA 時區，預設為自己的時區。",
   "flows.actionInput.copilot.wake.preview.concurrency.hint": "可設定每個機構的佇列並行數，範圍為 1 至 64。",
@@ -1532,13 +1696,15 @@ export default {
   "flows.actionInput.drive.ai.organize.apply.confirm.hint": "須先確認才可套用預覽中的移動和標籤更改。",
   "flows.actionInput.drive.ai.organize.apply.planId.hint": "輸入整理預覽傳回的 planId。",
   "flows.actionInput.drive.ai.organize.apply.selectedFileIds.hint": "可只套用至預覽中的部分檔案。",
-  "flows.actionInput.drive.ai.organize.preview.folderId.hint": "未選擇檔案時，指定要整理的資料夾 ID。null 表示「我的雲端硬碟」根目錄。",
+  "flows.actionInput.drive.ai.organize.preview.folderId.hint":
+    "未選擇檔案時，指定要整理的資料夾 ID。null 表示「我的雲端硬碟」根目錄。",
   "flows.actionInput.drive.ai.organize.preview.instructions.hint": "可說明希望如何整理檔案。",
   "flows.actionInput.drive.approval.cancel.id.hint": "要取消的待審批請求 ID。",
   "flows.actionInput.drive.approval.cancel.reason.hint": "可說明取消原因。",
   "flows.actionInput.drive.approval.decide.comment.hint": "可輸入審批意見。",
   "flows.actionInput.drive.approval.decide.decision.hint": "選擇批准或拒絕。",
-  "flows.actionInput.drive.approval.decide.expectedVersion.hint": "可輸入審批時的檔案版本。如已有新版本，會拒絕操作並傳回 409 衝突。",
+  "flows.actionInput.drive.approval.decide.expectedVersion.hint":
+    "可輸入審批時的檔案版本。如已有新版本，會拒絕操作並傳回 409 衝突。",
   "flows.actionInput.drive.approval.decide.id.hint": "檔案審批請求 ID。",
   "flows.actionInput.drive.approval.decide.stepId.hint": "參與多個步驟時可指定步驟 ID。",
   "flows.actionInput.drive.approval.get.id.hint": "檔案審批請求 ID。",
@@ -1550,19 +1716,25 @@ export default {
   "flows.actionInput.drive.approval.list.role.option.requested": "我發起的",
   "flows.actionInput.drive.approval.list.status.hint": "可按狀態篩選。",
   "flows.actionInput.drive.approval.request.approvers.hint": "按審批次序輸入審批人。",
-  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint": "選擇部門負責人或角色時可指定部門，預設為申請人的主要部門。",
+  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint":
+    "選擇部門負責人或角色時可指定部門，預設為申請人的主要部門。",
   "flows.actionInput.drive.approval.request.approvers.item.email.hint": "選擇外部人士時輸入電郵地址。",
   "flows.actionInput.drive.approval.request.approvers.item.groupId.hint": "選擇群組時輸入群組 ID。",
-  "flows.actionInput.drive.approval.request.approvers.item.kind.hint": "選擇用戶、群組、主管、部門負責人、角色或外部人士。",
+  "flows.actionInput.drive.approval.request.approvers.item.kind.hint":
+    "選擇用戶、群組、主管、部門負責人、角色或外部人士。",
   "flows.actionInput.drive.approval.request.approvers.item.kind.option.manager": "直屬上司",
-  "flows.actionInput.drive.approval.request.approvers.item.level.hint": "選擇主管時指定匯報層級，預設為 1，代表直屬主管。",
+  "flows.actionInput.drive.approval.request.approvers.item.level.hint":
+    "選擇主管時指定匯報層級，預設為 1，代表直屬主管。",
   "flows.actionInput.drive.approval.request.approvers.item.level.label": "主管匯報層級",
   "flows.actionInput.drive.approval.request.approvers.item.name.hint": "可指定外部人士的顯示名稱。",
-  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint": "多人審批時，要求所有人均批准。否則任何一人批准即可。",
+  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint":
+    "多人審批時，要求所有人均批准。否則任何一人批准即可。",
   "flows.actionInput.drive.approval.request.approvers.item.roleId.hint": "選擇角色時輸入機構角色 ID。",
   "flows.actionInput.drive.approval.request.approvers.item.userId.hint": "選擇用戶時輸入用戶 ID。",
-  "flows.actionInput.drive.approval.request.approvers.itemHint": "可選擇指定用戶、群組、直屬主管、部門負責人、機構角色或外部電郵地址。",
-  "flows.actionInput.drive.approval.request.attachmentIds.hint": "加入雲端硬碟檔案作為補充資料，送審檔案及其版本維持不變。",
+  "flows.actionInput.drive.approval.request.approvers.itemHint":
+    "可選擇指定用戶、群組、直屬主管、部門負責人、機構角色或外部電郵地址。",
+  "flows.actionInput.drive.approval.request.attachmentIds.hint":
+    "加入雲端硬碟檔案作為補充資料，送審檔案及其版本維持不變。",
   "flows.actionInput.drive.approval.request.attachmentIds.label": "附件檔案 ID",
   "flows.actionInput.drive.approval.request.categoryId.hint": "從審批業務分類清單選擇已啟用的分類。",
   "flows.actionInput.drive.approval.request.categoryId.label": "業務分類 ID",
@@ -1637,7 +1809,8 @@ export default {
   "flows.actionInput.drive.file.search.order.hint": "名稱預設按升序排列，修改時間預設由新至舊。",
   "flows.actionInput.drive.file.search.order.label": "排序順序",
   "flows.actionInput.drive.file.search.owner.hint": "輸入擁有者 ID，me 代表本人。",
-  "flows.actionInput.drive.file.search.q.hint": "輸入檔名關鍵字，詞組請加雙引號。可用 type:、owner:、after:、before:、is:、in:、title:、label: 等條件，日期格式為 YYYY-MM-DD。未能識別的條件會視為一般文字。",
+  "flows.actionInput.drive.file.search.q.hint":
+    "輸入檔名關鍵字，詞組請加雙引號。可用 type:、owner:、after:、before:、is:、in:、title:、label: 等條件，日期格式為 YYYY-MM-DD。未能識別的條件會視為一般文字。",
   "flows.actionInput.drive.file.search.q.label": "搜尋語句",
   "flows.actionInput.drive.file.search.query.hint": "按名稱搜尋，留空則列出所有檔案。",
   "flows.actionInput.drive.file.search.query.label": "搜尋條件",
@@ -1646,7 +1819,8 @@ export default {
   "flows.actionInput.drive.file.search.starred.hint": "只傳回您加上星號的檔案。",
   "flows.actionInput.drive.file.search.timeZone.hint": "使用 IANA 時區，預設採用個人時區，未設定則使用 UTC。",
   "flows.actionInput.drive.file.search.trashed.hint": "只查看垃圾桶內的檔案。預設會排除垃圾桶。",
-  "flows.actionInput.drive.file.search.type.hint": "按類型篩選。上載的檔案按開啟檔案的編輯器分類，例如 XLSX 屬於試算表。",
+  "flows.actionInput.drive.file.search.type.hint":
+    "按類型篩選。上載的檔案按開啟檔案的編輯器分類，例如 XLSX 屬於試算表。",
   "flows.actionInput.drive.file.sent.list.id.hint": "從檔案清單取得檔案 ID。",
   "flows.actionInput.drive.file.space.free.id.hint": "從檔案清單取得檔案 ID。",
   "flows.actionInput.drive.file.space.get.id.hint": "從檔案清單取得檔案 ID。",
@@ -1673,8 +1847,10 @@ export default {
   "flows.actionInput.drive.pdf.read.maxPages.hint": "預設最多讀取 200 頁。",
   "flows.actionInput.drive.pdf.spoken.folder.hint": "儲存至雲端硬碟時可指定目的地資料夾。",
   "flows.actionInput.drive.pdf.spoken.id.hint": "雲端硬碟內的 PDF 檔案 ID。",
-  "flows.actionInput.drive.pdf.spoken.saveToDrive.hint": "將語音摘要儲存至 PDF 所在的資料夾。如資料夾為唯讀，則儲存至「我的雲端硬碟」。",
-  "flows.actionInput.drive.source.browse.folder.hint": "輸入來源資料夾路徑，例如 Reports/2026。預設為您可存取的根目錄。",
+  "flows.actionInput.drive.pdf.spoken.saveToDrive.hint":
+    "將語音摘要儲存至 PDF 所在的資料夾。如資料夾為唯讀，則儲存至「我的雲端硬碟」。",
+  "flows.actionInput.drive.source.browse.folder.hint":
+    "輸入來源資料夾路徑，例如 Reports/2026。預設為您可存取的根目錄。",
   "flows.actionInput.drive.source.browse.provider.hint": "輸入來源清單中的 Nextcloud 識別碼 nextcloud。",
   "flows.actionInput.drive.source.mount.openWith.hint": "選擇以唯讀模式開啟檔案的編輯器。預設顯示為一般上載檔案。",
   "flows.actionInput.drive.source.mount.path.hint": "輸入瀏覽來源時傳回的檔案路徑。",
@@ -1687,7 +1863,8 @@ export default {
   "flows.actionInput.forms.ai.draft.quiz.hint": "產生可評分的測驗，包括分值和標準答案。",
   "flows.actionInput.forms.ai.suggest.formId.hint": "輸入需要建議題目或選項的表單 ID。",
   "flows.actionInput.forms.ai.suggest.goal.hint": "可說明新增題目的目標或對象。",
-  "flows.actionInput.forms.ai.suggest.questionId.hint": "輸入單選題、多選題或下拉式選單題的 ID 後，只會建議新選項，不會產生新題目。",
+  "flows.actionInput.forms.ai.suggest.questionId.hint":
+    "輸入單選題、多選題或下拉式選單題的 ID 後，只會建議新選項，不會產生新題目。",
   "flows.actionInput.forms.ai.summarize.formId.hint": "輸入要匯總回覆的表單 ID。",
   "flows.actionInput.forms.form.create.baseFileId.hint": "可指定要關聯的現有智能表格檔案 ID。",
   "flows.actionInput.forms.form.create.description.hint": "可輸入向填表人顯示的表單說明。",
@@ -1696,8 +1873,10 @@ export default {
   "flows.actionInput.forms.form.create.fromAiDraft.label": "從 AI 草稿建立",
   "flows.actionInput.forms.form.create.postSubmit.hint": "可設定提交成功訊息、傳送回覆副本及允許再次提交。",
   "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "是否接受新回覆。",
-  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint": "允許已登入的填表人在表單關閉或分數鎖定前編輯自己的回覆。",
-  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint": "已登入的成員可匿名作答，並以 HMAC-SHA256 防止重複提交。",
+  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint":
+    "允許已登入的填表人在表單關閉或分數鎖定前編輯自己的回覆。",
+  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint":
+    "已登入的成員可匿名作答，並以 HMAC-SHA256 防止重複提交。",
   "flows.actionInput.forms.form.create.publishing.audience.departments.hint": "選擇部門時，請指定目標部門。",
   "flows.actionInput.forms.form.create.publishing.audience.groupIds.hint": "選擇群組時填入群組 ID。",
   "flows.actionInput.forms.form.create.publishing.audience.kind.hint": "選擇機構、用戶、群組、機構角色、部門或公開。",
@@ -1708,27 +1887,33 @@ export default {
   "flows.actionInput.forms.form.create.publishing.limitOneResponse.hint": "每人只可提交一次，必須登入。",
   "flows.actionInput.forms.form.create.publishing.maxResponses.hint": "達到此回覆數目後停止收集。",
   "flows.actionInput.forms.form.create.publishing.notifyOwners.hint": "收到新回覆時，向表單擁有者傳送工作區通知。",
-  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint": "指定允許出現在預填連結中的可見題目 ID。",
+  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint":
+    "指定允許出現在預填連結中的可見題目 ID。",
   "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint": "為每位填表人隨機排列題目次序。",
   "flows.actionInput.forms.form.create.questions.hint": "可從支援的 19 種題型中預設題目。",
   "flows.actionInput.forms.form.create.questions.item.allowOther.hint": "允許選擇「其他」並自行輸入文字。",
-  "flows.actionInput.forms.form.create.questions.item.attachments.hint": "輸入雲端硬碟檔案的 ID 和名稱。加入附件不會更改檔案的共用權限。",
+  "flows.actionInput.forms.form.create.questions.item.attachments.hint":
+    "輸入雲端硬碟檔案的 ID 和名稱。加入附件不會更改檔案的共用權限。",
   "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint": "輸入關聯的智能表格欄位 ID。",
   "flows.actionInput.forms.form.create.questions.item.currencyCode.hint": "金額題請使用 3 個字母的 ISO 貨幣代碼。",
   "flows.actionInput.forms.form.create.questions.item.description.hint": "可提供輔助說明。",
-  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint": "逐行設定說明文字格式，可使用編號清單或項目符號清單。",
+  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint":
+    "逐行設定說明文字格式，可使用編號清單或項目符號清單。",
   "flows.actionInput.forms.form.create.questions.item.gridColumns.hint": "輸入單選或多選網格的欄。",
   "flows.actionInput.forms.form.create.questions.item.gridRows.hint": "輸入單選或多選網格的列。",
   "flows.actionInput.forms.form.create.questions.item.id.hint": "輸入固定的題目 ID。",
-  "flows.actionInput.forms.form.create.questions.item.image.hint": "輸入題圖的替代文字及 HTTP(S) 網址或點陣圖資料網址。選項圖片也使用相同格式。",
+  "flows.actionInput.forms.form.create.questions.item.image.hint":
+    "輸入題圖的替代文字及 HTTP(S) 網址或點陣圖資料網址。選項圖片也使用相同格式。",
   "flows.actionInput.forms.form.create.questions.item.includeTime.hint": "日期題是否包括時間。",
   "flows.actionInput.forms.form.create.questions.item.includeYear.hint": "日期題是否包括年份。",
-  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint": "接收伺服器重新計算的每列金額的欄 ID。",
+  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint":
+    "接收伺服器重新計算的每列金額的欄 ID。",
   "flows.actionInput.forms.form.create.questions.item.lineItemColumns.hint": "輸入明細表題目的欄定義。",
   "flows.actionInput.forms.form.create.questions.item.lineItemCurrency.hint": "明細合計所用的貨幣代碼。",
   "flows.actionInput.forms.form.create.questions.item.lineItemQuantityColumn.hint": "計算每列金額時使用的數量欄 ID。",
   "flows.actionInput.forms.form.create.questions.item.lineItemUnitPriceColumn.hint": "計算每列金額時使用的單價欄 ID。",
-  "flows.actionInput.forms.form.create.questions.item.linkedField.hint": "關聯指定的現有欄位，保留原有欄名、類型和選項。",
+  "flows.actionInput.forms.form.create.questions.item.linkedField.hint":
+    "關聯指定的現有欄位，保留原有欄名、類型和選項。",
   "flows.actionInput.forms.form.create.questions.item.options.hint": "輸入單選題、多選題或下拉式選單題的選項。",
   "flows.actionInput.forms.form.create.questions.item.order.hint": "設定分區內的顯示次序。",
   "flows.actionInput.forms.form.create.questions.item.quiz.hint": "設定分值、標準答案、意見及是否人手評分。",
@@ -1742,24 +1927,31 @@ export default {
   "flows.actionInput.forms.form.create.questions.item.sectionId.hint": "題目所屬的分區 ID。",
   "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint": "是否為填表人隨機排列選項次序。",
   "flows.actionInput.forms.form.create.questions.item.title.hint": "輸入題目文字。",
-  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint": "逐行輸入文字片段的結束位置（以 UTF-16 編碼單元計算，不包括該位置），可設定粗體、斜體、底線及 HTTP(S) 連結。",
+  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint":
+    "逐行輸入文字片段的結束位置（以 UTF-16 編碼單元計算，不包括該位置），可設定粗體、斜體、底線及 HTTP(S) 連結。",
   "flows.actionInput.forms.form.create.questions.item.type.hint": "從支援的 19 種題型中選擇。",
-  "flows.actionInput.forms.form.create.questions.item.validation.hint": "可設定數值、長度、格式、正規表達式、選取數目或檔案限制。",
-  "flows.actionInput.forms.form.create.quizConfig.hint": "可設定是否啟用測驗、成績發佈方式，以及是否顯示錯題、正確答案和分值。",
+  "flows.actionInput.forms.form.create.questions.item.validation.hint":
+    "可設定數值、長度、格式、正規表達式、選取數目或檔案限制。",
+  "flows.actionInput.forms.form.create.quizConfig.hint":
+    "可設定是否啟用測驗、成績發佈方式，以及是否顯示錯題、正確答案和分值。",
   "flows.actionInput.forms.form.create.sections.hint": "可預設分區和分支規則。",
-  "flows.actionInput.forms.form.create.sections.item.attachments.hint": "輸入雲端硬碟檔案的 ID 和名稱。加入附件不會更改檔案的共用權限。",
+  "flows.actionInput.forms.form.create.sections.item.attachments.hint":
+    "輸入雲端硬碟檔案的 ID 和名稱。加入附件不會更改檔案的共用權限。",
   "flows.actionInput.forms.form.create.sections.item.description.hint": "可輸入分區說明。",
-  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint": "逐行設定說明文字格式，可使用編號清單或項目符號清單。",
+  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint":
+    "逐行設定說明文字格式，可使用編號清單或項目符號清單。",
   "flows.actionInput.forms.form.create.sections.item.id.hint": "輸入唯一的分區 ID。",
   "flows.actionInput.forms.form.create.sections.item.layoutBlocks.hint": "只用於排版的標題、說明、圖片或影片。",
   "flows.actionInput.forms.form.create.sections.item.nextAction.kind.hint": "選擇分支目標類型。",
   "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint": "跳轉時請輸入目標分區 ID。",
   "flows.actionInput.forms.form.create.sections.item.order.hint": "顯示次序由 0 開始。",
   "flows.actionInput.forms.form.create.sections.item.title.hint": "顯示在頁首的分區標題。",
-  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint": "逐行輸入文字片段的結束位置（以 UTF-16 編碼單元計算，不包括該位置），可設定粗體、斜體、底線及 HTTP(S) 連結。",
+  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint":
+    "逐行輸入文字片段的結束位置（以 UTF-16 編碼單元計算，不包括該位置），可設定粗體、斜體、底線及 HTTP(S) 連結。",
   "flows.actionInput.forms.form.create.tableId.hint": "可指定該智能表格內的資料表 ID 或名稱。",
   "flows.actionInput.forms.form.create.templateId.hint": "可從範本清單選擇起始範本 ID。",
-  "flows.actionInput.forms.form.create.theme.hint": "可設定主題顏色、頁首圖片、文字格式和附件，並分別設定標題、題目和正文的字體及大小。",
+  "flows.actionInput.forms.form.create.theme.hint":
+    "可設定主題顏色、頁首圖片、文字格式和附件，並分別設定標題、題目和正文的字體及大小。",
   "flows.actionInput.forms.form.create.title.hint": "輸入新表單的標題。",
   "flows.actionInput.forms.form.delete.id.hint": "要刪除的表單 ID。",
   "flows.actionInput.forms.form.fields.baseFileId.hint": "輸入您可編輯的智能表格檔案 ID。",
@@ -1773,8 +1965,10 @@ export default {
   "flows.actionInput.forms.form.publish.audience.userIds.hint": "選擇用戶時，請輸入成員 ID。",
   "flows.actionInput.forms.form.publish.id.hint": "要發佈的表單 ID。",
   "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "是否接受新回覆。",
-  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint": "允許已登入的填表人在表單關閉或分數鎖定前編輯自己的回覆。",
-  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint": "已登入的成員可匿名作答，並以 HMAC-SHA256 防止重複提交。",
+  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint":
+    "允許已登入的填表人在表單關閉或分數鎖定前編輯自己的回覆。",
+  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint":
+    "已登入的成員可匿名作答，並以 HMAC-SHA256 防止重複提交。",
   "flows.actionInput.forms.form.publish.publishing.audience.departments.hint": "選擇部門時，請指定目標部門。",
   "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint": "選擇群組時填入群組 ID。",
   "flows.actionInput.forms.form.publish.publishing.audience.kind.hint": "選擇機構、用戶、群組、機構角色、部門或公開。",
@@ -1785,7 +1979,8 @@ export default {
   "flows.actionInput.forms.form.publish.publishing.limitOneResponse.hint": "每人只可提交一次，必須登入。",
   "flows.actionInput.forms.form.publish.publishing.maxResponses.hint": "達到此回覆數目後停止收集。",
   "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint": "收到新回覆時，向表單擁有者傳送工作區通知。",
-  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint": "指定允許出現在預填連結中的可見題目 ID。",
+  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint":
+    "指定允許出現在預填連結中的可見題目 ID。",
   "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint": "為每位填表人隨機排列題目次序。",
   "flows.actionInput.forms.form.unpublish.id.hint": "要取消發佈或關閉的表單 ID。",
   "flows.actionInput.forms.form.unpublish.lockRecords.hint": "關閉時，預設將已提交的智能表格記錄鎖定為唯讀。",
@@ -1795,8 +1990,10 @@ export default {
   "flows.actionInput.forms.form.update.id.hint": "輸入要更新的表單 ID。",
   "flows.actionInput.forms.form.update.postSubmit.hint": "輸入更新後的提交確認設定。",
   "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "是否接受新回覆。",
-  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint": "允許已登入的填表人在表單關閉或分數鎖定前編輯自己的回覆。",
-  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint": "已登入的成員可匿名作答，並以 HMAC-SHA256 防止重複提交。",
+  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint":
+    "允許已登入的填表人在表單關閉或分數鎖定前編輯自己的回覆。",
+  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint":
+    "已登入的成員可匿名作答，並以 HMAC-SHA256 防止重複提交。",
   "flows.actionInput.forms.form.update.publishing.audience.departments.hint": "選擇部門時，請指定目標部門。",
   "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint": "選擇群組時填入群組 ID。",
   "flows.actionInput.forms.form.update.publishing.audience.kind.hint": "選擇機構、用戶、群組、機構角色、部門或公開。",
@@ -1807,27 +2004,33 @@ export default {
   "flows.actionInput.forms.form.update.publishing.limitOneResponse.hint": "每人只可提交一次，必須登入。",
   "flows.actionInput.forms.form.update.publishing.maxResponses.hint": "達到此回覆數目後停止收集。",
   "flows.actionInput.forms.form.update.publishing.notifyOwners.hint": "收到新回覆時，向表單擁有者傳送工作區通知。",
-  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint": "指定允許出現在預填連結中的可見題目 ID。",
+  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint":
+    "指定允許出現在預填連結中的可見題目 ID。",
   "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint": "為每位填表人隨機排列題目次序。",
   "flows.actionInput.forms.form.update.questions.hint": "更新後的題目與智能表格欄位一一對應。",
   "flows.actionInput.forms.form.update.questions.item.allowOther.hint": "允許選擇「其他」並自行輸入文字。",
-  "flows.actionInput.forms.form.update.questions.item.attachments.hint": "輸入雲端硬碟檔案的 ID 和名稱。加入附件不會更改檔案的共用權限。",
+  "flows.actionInput.forms.form.update.questions.item.attachments.hint":
+    "輸入雲端硬碟檔案的 ID 和名稱。加入附件不會更改檔案的共用權限。",
   "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint": "輸入關聯的智能表格欄位 ID。",
   "flows.actionInput.forms.form.update.questions.item.currencyCode.hint": "金額題請使用 3 個字母的 ISO 貨幣代碼。",
   "flows.actionInput.forms.form.update.questions.item.description.hint": "可提供輔助說明。",
-  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint": "逐行設定說明文字格式，可使用編號清單或項目符號清單。",
+  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint":
+    "逐行設定說明文字格式，可使用編號清單或項目符號清單。",
   "flows.actionInput.forms.form.update.questions.item.gridColumns.hint": "輸入單選或多選網格的欄。",
   "flows.actionInput.forms.form.update.questions.item.gridRows.hint": "輸入單選或多選網格的列。",
   "flows.actionInput.forms.form.update.questions.item.id.hint": "輸入固定的題目 ID。",
-  "flows.actionInput.forms.form.update.questions.item.image.hint": "輸入題圖的替代文字及 HTTP(S) 網址或點陣圖資料網址。選項圖片也使用相同格式。",
+  "flows.actionInput.forms.form.update.questions.item.image.hint":
+    "輸入題圖的替代文字及 HTTP(S) 網址或點陣圖資料網址。選項圖片也使用相同格式。",
   "flows.actionInput.forms.form.update.questions.item.includeTime.hint": "日期題是否包括時間。",
   "flows.actionInput.forms.form.update.questions.item.includeYear.hint": "日期題是否包括年份。",
-  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint": "接收伺服器重新計算的每列金額的欄 ID。",
+  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint":
+    "接收伺服器重新計算的每列金額的欄 ID。",
   "flows.actionInput.forms.form.update.questions.item.lineItemColumns.hint": "輸入明細表題目的欄定義。",
   "flows.actionInput.forms.form.update.questions.item.lineItemCurrency.hint": "明細合計所用的貨幣代碼。",
   "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint": "計算每列金額時使用的數量欄 ID。",
   "flows.actionInput.forms.form.update.questions.item.lineItemUnitPriceColumn.hint": "計算每列金額時使用的單價欄 ID。",
-  "flows.actionInput.forms.form.update.questions.item.linkedField.hint": "關聯指定的現有欄位，保留原有欄名、類型和選項。",
+  "flows.actionInput.forms.form.update.questions.item.linkedField.hint":
+    "關聯指定的現有欄位，保留原有欄名、類型和選項。",
   "flows.actionInput.forms.form.update.questions.item.options.hint": "輸入單選題、多選題或下拉式選單題的選項。",
   "flows.actionInput.forms.form.update.questions.item.order.hint": "設定分區內的顯示次序。",
   "flows.actionInput.forms.form.update.questions.item.quiz.hint": "設定分值、標準答案、意見及是否人手評分。",
@@ -1841,22 +2044,28 @@ export default {
   "flows.actionInput.forms.form.update.questions.item.sectionId.hint": "題目所屬的分區 ID。",
   "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint": "是否為填表人隨機排列選項次序。",
   "flows.actionInput.forms.form.update.questions.item.title.hint": "輸入題目文字。",
-  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint": "逐行輸入文字片段的結束位置（以 UTF-16 編碼單元計算，不包括該位置），可設定粗體、斜體、底線及 HTTP(S) 連結。",
+  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint":
+    "逐行輸入文字片段的結束位置（以 UTF-16 編碼單元計算，不包括該位置），可設定粗體、斜體、底線及 HTTP(S) 連結。",
   "flows.actionInput.forms.form.update.questions.item.type.hint": "從支援的 19 種題型中選擇。",
-  "flows.actionInput.forms.form.update.questions.item.validation.hint": "可設定數值、長度、格式、正規表達式、選取數目或檔案限制。",
+  "flows.actionInput.forms.form.update.questions.item.validation.hint":
+    "可設定數值、長度、格式、正規表達式、選取數目或檔案限制。",
   "flows.actionInput.forms.form.update.quizConfig.hint": "輸入更新後的測驗設定。",
   "flows.actionInput.forms.form.update.sections.hint": "按新次序輸入分區和分支規則。",
-  "flows.actionInput.forms.form.update.sections.item.attachments.hint": "輸入雲端硬碟檔案的 ID 和名稱。加入附件不會更改檔案的共用權限。",
+  "flows.actionInput.forms.form.update.sections.item.attachments.hint":
+    "輸入雲端硬碟檔案的 ID 和名稱。加入附件不會更改檔案的共用權限。",
   "flows.actionInput.forms.form.update.sections.item.description.hint": "可輸入分區說明。",
-  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint": "逐行設定說明文字格式，可使用編號清單或項目符號清單。",
+  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint":
+    "逐行設定說明文字格式，可使用編號清單或項目符號清單。",
   "flows.actionInput.forms.form.update.sections.item.id.hint": "輸入唯一的分區 ID。",
   "flows.actionInput.forms.form.update.sections.item.layoutBlocks.hint": "只用於排版的標題、說明、圖片或影片。",
   "flows.actionInput.forms.form.update.sections.item.nextAction.kind.hint": "選擇分支目標類型。",
   "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint": "跳轉時請輸入目標分區 ID。",
   "flows.actionInput.forms.form.update.sections.item.order.hint": "顯示次序由 0 開始。",
   "flows.actionInput.forms.form.update.sections.item.title.hint": "顯示在頁首的分區標題。",
-  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint": "逐行輸入文字片段的結束位置（以 UTF-16 編碼單元計算，不包括該位置），可設定粗體、斜體、底線及 HTTP(S) 連結。",
-  "flows.actionInput.forms.form.update.theme.hint": "可設定主題顏色、頁首圖片、文字格式及附件，並分別設定標題、題目及正文的字型和大小。",
+  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint":
+    "逐行輸入文字片段的結束位置（以 UTF-16 編碼單元計算，不包括該位置），可設定粗體、斜體、底線及 HTTP(S) 連結。",
+  "flows.actionInput.forms.form.update.theme.hint":
+    "可設定主題顏色、頁首圖片、文字格式及附件，並分別設定標題、題目及正文的字型和大小。",
   "flows.actionInput.forms.form.update.title.hint": "輸入新的表單標題。",
   "flows.actionInput.forms.quiz.grade.grades.hint": "按題目 ID 填入得分和選填的評語。得分不可超過該題滿分。",
   "flows.actionInput.forms.quiz.grade.releaseNow.hint": "立即向填表人發佈成績並傳送通知。",
@@ -1878,7 +2087,8 @@ export default {
   "flows.actionInput.forms.response.update.respondentInputEmail.hint": "可更新手動輸入的電郵地址。",
   "flows.actionInput.forms.sheet.link.id.hint": "要關聯試算表的表單 ID。",
   "flows.actionInput.forms.sheet.link.name.hint": "可為新建的關聯試算表指定標題。",
-  "flows.actionInput.forms.sheet.link.sheetFileId.hint": "可輸入現有試算表檔案 ID，預設會在表單所在的資料夾建立新試算表。",
+  "flows.actionInput.forms.sheet.link.sheetFileId.hint":
+    "可輸入現有試算表檔案 ID，預設會在表單所在的資料夾建立新試算表。",
   "flows.actionInput.identity.account.avatar.set.dataBase64.hint": "輸入 Base64 圖片內容，解碼後不可超過 2 MiB。",
   "flows.actionInput.identity.account.avatar.set.mediaType.hint": "支援 PNG、JPEG、GIF 和 WebP，不支援 SVG。",
   "flows.actionInput.identity.account.avatar.set.portraitId.hint": "選擇內置頭像時，只需提供頭像 ID。",
@@ -1943,17 +2153,20 @@ export default {
   "flows.actionInput.identity.activity.list.delegation.hint": "按委任或委託 ID 查看活動。",
   "flows.actionInput.identity.activity.list.limit.hint": "預設傳回 20 項任務。",
   "flows.actionInput.identity.activity.list.placeId.hint": "輸入通話或對話 ID，查看獲委任代理程式的活動。",
-  "flows.actionInput.identity.activity.list.placeType.hint": "配合位置 ID（placeId），按已委任代理程式的會議（rtc.call）或聊天室（chat.conversation）篩選。",
+  "flows.actionInput.identity.activity.list.placeType.hint":
+    "配合位置 ID（placeId），按已委任代理程式的會議（rtc.call）或聊天室（chat.conversation）篩選。",
   "flows.actionInput.identity.activity.list.task.hint": "輸入任務 ID 以查看所有步驟。",
   "flows.actionInput.identity.onboarding.step.complete.step.hint": "選擇要標示為完成的個人入門導覽步驟。",
-  "flows.actionInput.identity.platform.agent.run.deliveryId.hint": "輸入此安裝項目的已簽署傳送 ID。重試時會沿用原任務和回覆串。",
+  "flows.actionInput.identity.platform.agent.run.deliveryId.hint":
+    "輸入此安裝項目的已簽署傳送 ID。重試時會沿用原任務和回覆串。",
   "flows.actionInput.identity.platform.agent.run.installationId.hint": "輸入提及事件主體中的本機安裝 ID。",
   "flows.actionInput.identity.platform.mentionsource.match.event.label": "提及事件 ID",
   "flows.actionInput.knowledge.answer.asOf.hint": "輸入 ISO 8601 時間或毫秒時間戳，查詢指定時間有效的段落和事實。",
   "flows.actionInput.knowledge.answer.entity.hint": "按實體 ID 將結果限於對應資源及其佐證來源。",
   "flows.actionInput.knowledge.answer.entityType.hint": "只查詢指定可見本體類型的段落。",
   "flows.actionInput.knowledge.answer.expandEntities.hint": "在第一頁附上直接相關的可見線索，預設關閉。",
-  "flows.actionInput.knowledge.answer.knownAt.hint": "輸入 ISO 8601 時間或毫秒時間戳，查詢工作區在指定時間已知的段落和事實。",
+  "flows.actionInput.knowledge.answer.knownAt.hint":
+    "輸入 ISO 8601 時間或毫秒時間戳，查詢工作區在指定時間已知的段落和事實。",
   "flows.actionInput.knowledge.answer.limit.hint": "提供給模型的段落數目上限，預設為 8 段。",
   "flows.actionInput.knowledge.answer.person.hint": "經來源確認的用戶 ID 或電郵地址。",
   "flows.actionInput.knowledge.entity.get.asOf.hint": "雙時間圖譜的有效時間，可填 ISO 8601 時間或毫秒時間戳。",
@@ -1998,21 +2211,25 @@ export default {
   "flows.actionInput.knowledge.facts.list.asOf.hint": "有效時間，可填 ISO 8601 時間或毫秒時間戳。",
   "flows.actionInput.knowledge.facts.list.knownAt.hint": "記錄時間，可填 ISO 8601 時間或毫秒時間戳。",
   "flows.actionInput.knowledge.graph.context.starter.label": "觸發事件 ID",
-  "flows.actionInput.knowledge.ontology.apply.example.asOf.hint": "雙時間圖譜的有效時間，可填 ISO 8601 時間或毫秒時間戳。",
+  "flows.actionInput.knowledge.ontology.apply.example.asOf.hint":
+    "雙時間圖譜的有效時間，可填 ISO 8601 時間或毫秒時間戳。",
   "flows.actionInput.knowledge.ontology.apply.example.id.hint": "單獨提供實體 ID，或提供類型及資源或主體。",
-  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint": "雙時間圖譜的記錄時間，可填 ISO 8601 時間或毫秒時間戳。",
+  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint":
+    "雙時間圖譜的記錄時間，可填 ISO 8601 時間或毫秒時間戳。",
   "flows.actionInput.knowledge.ontology.apply.example.principal.hint": "實體所對應的成員、群組或代理程式 ID。",
   "flows.actionInput.knowledge.ontology.apply.example.resource.hint": "實體所對應的資源，例如檔案或訊息。",
   "flows.actionInput.knowledge.ontology.apply.example.type.hint": "按資源或主體查詢時，須指定本體中的實體類型。",
   "flows.actionInput.knowledge.ontology.graph.includeDrafts.hint": "檢視目前狀態時，預設包括尚未發佈的機構映射草稿。",
-  "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint": "啟用建議時，預設將重複出現的主題列為草稿節點。",
+  "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint":
+    "啟用建議時，預設將重複出現的主題列為草稿節點。",
   "flows.actionInput.knowledge.ontology.graph.source.hint": "可按核心、模組 ID 或機構篩選。",
   "flows.actionInput.knowledge.ontology.graph.version.hint": "指定已發佈的本體版本。預設檢視目前的術語和草稿。",
   "flows.actionInput.knowledge.search.asOf.hint": "輸入 ISO 8601 時間或毫秒時間戳，查詢指定時間有效的段落和事實。",
   "flows.actionInput.knowledge.search.entity.hint": "按實體 ID 將結果限於對應資源及其佐證來源。",
   "flows.actionInput.knowledge.search.entityType.hint": "只查詢指定可見本體類型的段落。",
   "flows.actionInput.knowledge.search.expandEntities.hint": "在第一頁附上直接相關的可見線索，預設關閉。",
-  "flows.actionInput.knowledge.search.knownAt.hint": "輸入 ISO 8601 時間或毫秒時間戳，查詢工作區在指定時間已知的段落和事實。",
+  "flows.actionInput.knowledge.search.knownAt.hint":
+    "輸入 ISO 8601 時間或毫秒時間戳，查詢工作區在指定時間已知的段落和事實。",
   "flows.actionInput.knowledge.search.person.hint": "經來源確認的用戶 ID 或電郵地址。",
   "flows.actionInput.label.accentColor": "強調色",
   "flows.actionInput.label.accept": "接受邀請",
@@ -3360,9 +3577,12 @@ export default {
   "flows.actionInput.label.year": "年份",
   "flows.actionInput.localization.preferences.get.deviceTimeZone.hint": "輸入 IANA 時區，例如 UTC 或 Asia/Tokyo。",
   "flows.actionInput.localization.preferences.reset.deviceTimeZone.hint": "輸入 IANA 時區，例如 UTC 或 Asia/Tokyo。",
-  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint": "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
-  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint": "輸入 IANA 時區，例如 UTC 或 Asia/Tokyo。",
-  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint": "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint":
+    "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint":
+    "輸入 IANA 時區，例如 UTC 或 Asia/Tokyo。",
+  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint":
+    "輸入 BCP 47 語言標籤，例如 en-US 或 zh-Hant-HK。",
   "flows.actionInput.localization.preferences.update.deviceTimeZone.hint": "輸入 IANA 時區，例如 UTC 或 Asia/Tokyo。",
   "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint": "輸入 IANA 時區，例如 UTC 或 Asia/Tokyo。",
   "flows.actionInput.mail.access.policy.get.enforce.hint": "啟用後，若管理員已停用所選協定，系統會拒絕存取。",
@@ -3371,18 +3591,23 @@ export default {
   "flows.actionInput.mail.account.imap.add.address.hint": "填寫郵箱地址。",
   "flows.actionInput.mail.account.imap.add.imap.hint": "收件伺服器（IMAP）設定。",
   "flows.actionInput.mail.account.imap.add.imap.host.hint": "填寫機構允許的伺服器主機名稱。",
-  "flows.actionInput.mail.account.imap.add.imap.port.hint": "IMAP 使用 TLS 時填 993，SMTP 使用 TLS 時填 465，使用 STARTTLS 時填 587。",
-  "flows.actionInput.mail.account.imap.add.imap.security.hint": "請選擇 TLS 或 STARTTLS。只有工作區本機伺服器可不加密。",
+  "flows.actionInput.mail.account.imap.add.imap.port.hint":
+    "IMAP 使用 TLS 時填 993，SMTP 使用 TLS 時填 465，使用 STARTTLS 時填 587。",
+  "flows.actionInput.mail.account.imap.add.imap.security.hint":
+    "請選擇 TLS 或 STARTTLS。只有工作區本機伺服器可不加密。",
   "flows.actionInput.mail.account.imap.add.name.hint": "郵箱選單顯示的名稱。",
   "flows.actionInput.mail.account.imap.add.password.hint": "填寫應用程式專用密碼。系統會加密儲存，絕不傳回。",
   "flows.actionInput.mail.account.imap.add.smtp.hint": "發件伺服器（SMTP）設定。",
   "flows.actionInput.mail.account.imap.add.smtp.host.hint": "填寫機構允許的伺服器主機名稱。",
-  "flows.actionInput.mail.account.imap.add.smtp.port.hint": "IMAP 使用 TLS 時填 993，SMTP 使用 TLS 時填 465，使用 STARTTLS 時填 587。",
-  "flows.actionInput.mail.account.imap.add.smtp.security.hint": "請選擇 TLS 或 STARTTLS。只有工作區本機伺服器可不加密。",
+  "flows.actionInput.mail.account.imap.add.smtp.port.hint":
+    "IMAP 使用 TLS 時填 993，SMTP 使用 TLS 時填 465，使用 STARTTLS 時填 587。",
+  "flows.actionInput.mail.account.imap.add.smtp.security.hint":
+    "請選擇 TLS 或 STARTTLS。只有工作區本機伺服器可不加密。",
   "flows.actionInput.mail.account.imap.add.user.hint": "兩部伺服器共用的用戶名稱，預設為郵箱地址。",
   "flows.actionInput.mail.account.remove.address.hint": "已連接的郵箱地址。",
   "flows.actionInput.mail.account.shared.add.address.hint": "填寫共用或委派郵箱地址。",
-  "flows.actionInput.mail.account.shared.add.mailbox.hint": "透過你已連接的 Microsoft 365 或 Gmail 郵箱存取共用或委派郵箱。",
+  "flows.actionInput.mail.account.shared.add.mailbox.hint":
+    "透過你已連接的 Microsoft 365 或 Gmail 郵箱存取共用或委派郵箱。",
   "flows.actionInput.mail.account.shared.add.name.hint": "郵箱選單顯示的名稱。",
   "flows.actionInput.mail.account.shared.find.mailbox.hint": "透過你已連接的 Microsoft 365 郵箱存取共用郵箱。",
   "flows.actionInput.mail.ai.ask.includeCrmContext.hint": "已設定 CRM 連接器時，使用即時客戶關係資料。",
@@ -3496,14 +3721,16 @@ export default {
   "flows.actionInput.mail.draft.send.groupFrom.label": "群組寄件身分",
   "flows.actionInput.mail.draft.send.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
   "flows.actionInput.mail.draft.send.send.hint": "可自訂傳送 ID，預設自動產生。逾時後重用同一 ID 可避免重複傳送。",
-  "flows.actionInput.mail.draft.send.undo.hint": "傳送時保留取消時段（預設 15 秒），傳回截止時間和任務。機構工作流程會立即傳送。",
+  "flows.actionInput.mail.draft.send.undo.hint":
+    "傳送時保留取消時段（預設 15 秒），傳回截止時間和任務。機構工作流程會立即傳送。",
   "flows.actionInput.mail.draft.suggest.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
   "flows.actionInput.mail.draft.suggest.prompt.hint": "填寫給機構寫作模型的指示。",
   "flows.actionInput.mail.external.sync.mailbox.hint": "要同步的已連接外部郵箱地址。",
   "flows.actionInput.mail.folder.list.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
   "flows.actionInput.mail.import.personal.job.cancel.jobId.hint": "要取消的個人電郵匯入任務 ID。",
   "flows.actionInput.mail.import.personal.job.get.jobId.hint": "個人電郵匯入任務 ID。",
-  "flows.actionInput.mail.import.personal.job.start.content.hint": "填寫原始 MBOX 封存檔或單封 EML 電郵文字，最大 25 MB。",
+  "flows.actionInput.mail.import.personal.job.start.content.hint":
+    "填寫原始 MBOX 封存檔或單封 EML 電郵文字，最大 25 MB。",
   "flows.actionInput.mail.import.personal.job.start.folderMap.hint": "可覆寫原來的資料夾名稱。",
   "flows.actionInput.mail.import.personal.job.start.host.hint": "使用 IMAP 時填寫來源主機。",
   "flows.actionInput.mail.import.personal.job.start.messages.hint": "批量匯入時可逐封列出 EML 電郵。",
@@ -3516,7 +3743,8 @@ export default {
   "flows.actionInput.mail.import.personal.job.start.port.hint": "填寫來源 IMAP 連接埠。",
   "flows.actionInput.mail.import.personal.job.start.provider.hint": "可選擇 Gmail、Microsoft 或通用 IMAP 預設設定。",
   "flows.actionInput.mail.import.personal.job.start.runNow.hint": "預設立即執行。",
-  "flows.actionInput.mail.import.personal.job.start.security.hint": "選擇 TLS 或 STARTTLS。僅測試模式下的回環地址可不加密。",
+  "flows.actionInput.mail.import.personal.job.start.security.hint":
+    "選擇 TLS 或 STARTTLS。僅測試模式下的回環地址可不加密。",
   "flows.actionInput.mail.import.personal.job.start.sourceAddress.hint": "使用 IMAP 時填寫來源郵箱地址。",
   "flows.actionInput.mail.import.personal.job.start.sourceKind.hint": "選擇 IMAP、MBOX 或 EML。",
   "flows.actionInput.mail.import.personal.job.start.sourceUser.hint": "預設以來源郵箱地址登入。",
@@ -3531,7 +3759,8 @@ export default {
   "flows.actionInput.mail.label.rename.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
   "flows.actionInput.mail.label.rename.name.hint": "標籤名稱須為 1 至 200 個字元。",
   "flows.actionInput.mail.mailbox.watch.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
-  "flows.actionInput.mail.message.forward.attachments.hint": "附件合計上限為 25 MB，.eml 或 Outlook .msg 檔案會原樣傳送。",
+  "flows.actionInput.mail.message.forward.attachments.hint":
+    "附件合計上限為 25 MB，.eml 或 Outlook .msg 檔案會原樣傳送。",
   "flows.actionInput.mail.message.forward.attachments.item.content.hint": "填寫檔案的 Base64 內容。",
   "flows.actionInput.mail.message.forward.attachments.item.type.hint": "填寫媒體類型。",
   "flows.actionInput.mail.message.forward.bcc.hint": "填寫密件副本收件人。",
@@ -3540,7 +3769,8 @@ export default {
   "flows.actionInput.mail.message.forward.cc.itemHint": "輸入電郵地址。",
   "flows.actionInput.mail.message.forward.draft.hint": "指定草稿後，會附上所選或全部附件，傳送成功後移出草稿箱。",
   "flows.actionInput.mail.message.forward.groupFrom.label": "群組寄件身分",
-  "flows.actionInput.mail.message.forward.html.hint": "可填寫格式化 HTML 正文。伺服器會清理後與純文字一併作為多部分電郵傳送。",
+  "flows.actionInput.mail.message.forward.html.hint":
+    "可填寫格式化 HTML 正文。伺服器會清理後與純文字一併作為多部分電郵傳送。",
   "flows.actionInput.mail.message.forward.keep.hint": "按 blobId 指定要附加的草稿檔案，預設為全部。",
   "flows.actionInput.mail.message.forward.keep.itemHint": "填寫電郵對話中附件的 blobId。",
   "flows.actionInput.mail.message.forward.keep.label": "要保留的附件",
@@ -3555,7 +3785,8 @@ export default {
   "flows.actionInput.mail.message.forward.to.hint": "填寫收件人。",
   "flows.actionInput.mail.message.forward.to.itemHint": "輸入電郵地址。",
   "flows.actionInput.mail.message.forward.to.label": "收件人",
-  "flows.actionInput.mail.message.forward.undo.hint": "傳送時保留取消時段（預設 15 秒），傳回截止時間和任務。機構工作流程會立即傳送。",
+  "flows.actionInput.mail.message.forward.undo.hint":
+    "傳送時保留取消時段（預設 15 秒），傳回截止時間和任務。機構工作流程會立即傳送。",
   "flows.actionInput.mail.message.label.add.hint": "選擇要加入的標籤。",
   "flows.actionInput.mail.message.label.add.itemHint": "從資料夾清單取得標籤 ID。",
   "flows.actionInput.mail.message.label.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
@@ -3577,7 +3808,8 @@ export default {
   "flows.actionInput.mail.message.original.get.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
   "flows.actionInput.mail.message.original.get.message.hint": "輸入搜尋結果中該郵箱的郵件 ID。",
   "flows.actionInput.mail.message.reply.all.hint": "回覆所有人，不限發件人。",
-  "flows.actionInput.mail.message.reply.attachments.hint": "附件合計上限為 25 MB，.eml 或 Outlook .msg 檔案會原樣傳送。",
+  "flows.actionInput.mail.message.reply.attachments.hint":
+    "附件合計上限為 25 MB，.eml 或 Outlook .msg 檔案會原樣傳送。",
   "flows.actionInput.mail.message.reply.attachments.item.content.hint": "填寫檔案的 Base64 內容。",
   "flows.actionInput.mail.message.reply.attachments.item.type.hint": "填寫媒體類型。",
   "flows.actionInput.mail.message.reply.bcc.hint": "填寫密件副本收件人。",
@@ -3586,8 +3818,10 @@ export default {
   "flows.actionInput.mail.message.reply.cc.itemHint": "輸入電郵地址。",
   "flows.actionInput.mail.message.reply.draft.hint": "指定草稿後，會附上所選或全部附件，傳送成功後移出草稿箱。",
   "flows.actionInput.mail.message.reply.groupFrom.label": "群組寄件身分",
-  "flows.actionInput.mail.message.reply.html.hint": "可填寫格式化 HTML 正文。伺服器會清理後與純文字一併作為多部分電郵傳送。",
-  "flows.actionInput.mail.message.reply.ifUnanswered.hint": "僅在原電郵仍是對話中最新送達的電郵時回覆。提交審批前及傳送時都會檢查。",
+  "flows.actionInput.mail.message.reply.html.hint":
+    "可填寫格式化 HTML 正文。伺服器會清理後與純文字一併作為多部分電郵傳送。",
+  "flows.actionInput.mail.message.reply.ifUnanswered.hint":
+    "僅在原電郵仍是對話中最新送達的電郵時回覆。提交審批前及傳送時都會檢查。",
   "flows.actionInput.mail.message.reply.keep.hint": "按 blobId 指定要附加的草稿檔案，預設為全部。",
   "flows.actionInput.mail.message.reply.keep.itemHint": "填寫電郵對話中附件的 blobId。",
   "flows.actionInput.mail.message.reply.keep.label": "要保留的附件",
@@ -3602,7 +3836,8 @@ export default {
   "flows.actionInput.mail.message.reply.to.hint": "覆寫自動推斷的收件人。",
   "flows.actionInput.mail.message.reply.to.itemHint": "輸入電郵地址。",
   "flows.actionInput.mail.message.reply.to.label": "收件人",
-  "flows.actionInput.mail.message.reply.undo.hint": "傳送時保留取消時段（預設 15 秒），傳回截止時間和任務。機構工作流程會立即傳送。",
+  "flows.actionInput.mail.message.reply.undo.hint":
+    "傳送時保留取消時段（預設 15 秒），傳回截止時間和任務。機構工作流程會立即傳送。",
   "flows.actionInput.mail.message.search.after.hint": "搜尋此時刻或之後收到的電郵，填寫 Unix 毫秒時間戳。",
   "flows.actionInput.mail.message.search.before.hint": "搜尋此時刻前收到的電郵，填寫 Unix 毫秒時間戳。",
   "flows.actionInput.mail.message.search.body.hint": "正文中的關鍵字。",
@@ -3632,7 +3867,8 @@ export default {
   "flows.actionInput.mail.message.send.draft.hint": "連結用來撰寫這封電郵的草稿及其附件。",
   "flows.actionInput.mail.message.send.draft.label": "草稿 ID",
   "flows.actionInput.mail.message.send.groupFrom.label": "群組寄件身分",
-  "flows.actionInput.mail.message.send.html.hint": "可填寫格式化 HTML 正文。伺服器會清理後與純文字一併作為多部分電郵傳送。",
+  "flows.actionInput.mail.message.send.html.hint":
+    "可填寫格式化 HTML 正文。伺服器會清理後與純文字一併作為多部分電郵傳送。",
   "flows.actionInput.mail.message.send.keep.hint": "按 blobId 選擇要傳送的草稿附件。留空時附上全部檔案。",
   "flows.actionInput.mail.message.send.keep.itemHint": "填寫電郵對話中附件的 blobId。",
   "flows.actionInput.mail.message.send.keep.label": "要保留的附件",
@@ -3650,7 +3886,8 @@ export default {
   "flows.actionInput.mail.message.send.to.hint": "填寫主要收件人的電郵地址。",
   "flows.actionInput.mail.message.send.to.itemHint": "輸入電郵地址。",
   "flows.actionInput.mail.message.send.to.label": "收件人",
-  "flows.actionInput.mail.message.send.undo.hint": "使用個人設定的取消時限，預設為 15 秒。須提供傳送 ID。機構工作流程會立即傳送。",
+  "flows.actionInput.mail.message.send.undo.hint":
+    "使用個人設定的取消時限，預設為 15 秒。須提供傳送 ID。機構工作流程會立即傳送。",
   "flows.actionInput.mail.message.send.undo.label": "允許取消發送",
   "flows.actionInput.mail.message.star.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
   "flows.actionInput.mail.message.star.message.hint": "輸入搜尋結果中該郵箱的郵件 ID。",
@@ -3661,7 +3898,8 @@ export default {
   "flows.actionInput.mail.outbox.retry.send.hint": "可自訂傳送 ID，預設自動產生。逾時後重用同一 ID 可避免重複傳送。",
   "flows.actionInput.mail.outbox.undo.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
   "flows.actionInput.mail.outbox.undo.send.hint": "可自訂傳送 ID，預設自動產生。逾時後重用同一 ID 可避免重複傳送。",
-  "flows.actionInput.mail.remote.get.attachment.hint": "讀取 .eml 或 Outlook .msg 附件中的圖片時，請填寫附件的 blobId。",
+  "flows.actionInput.mail.remote.get.attachment.hint":
+    "讀取 .eml 或 Outlook .msg 附件中的圖片時，請填寫附件的 blobId。",
   "flows.actionInput.mail.remote.get.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
   "flows.actionInput.mail.remote.get.message.hint": "輸入搜尋結果中該郵箱的郵件 ID。",
   "flows.actionInput.mail.sender.block.action.hint": "預設移到垃圾郵件，也可移到垃圾桶。",
@@ -3670,7 +3908,8 @@ export default {
   "flows.actionInput.mail.sender.unblock.sender.hint": "填寫要解除封鎖的發件地址或 @網域。",
   "flows.actionInput.mail.shared.list.memberLimit.label": "每頁成員數目",
   "flows.actionInput.mail.shared.list.memberOffset.label": "要跳過的成員數目",
-  "flows.actionInput.mail.shared.member.set.createOnly.hint": "加入成員時，如對方已是共用郵箱成員，則拒絕更改其現有權限。",
+  "flows.actionInput.mail.shared.member.set.createOnly.hint":
+    "加入成員時，如對方已是共用郵箱成員，則拒絕更改其現有權限。",
   "flows.actionInput.mail.shared.member.set.createOnly.label": "只加入新成員",
   "flows.actionInput.mail.shared.member.set.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
   "flows.actionInput.mail.shared.member.set.user.hint": "機構內的人員 ID。",
@@ -3685,48 +3924,61 @@ export default {
   "flows.actionInput.mail.upload.prepare.mailbox.hint": "輸入自己的電郵地址，或你有權使用的共用郵箱地址。",
   "flows.actionInput.mail.vacation.update.message.end.hint": "輸入 UTC 時間，例如 2026-11-20T03:00:00.000Z。",
   "flows.actionInput.mail.vacation.update.message.start.hint": "輸入 UTC 時間，例如 2026-11-20T03:00:00.000Z。",
-  "flows.actionInput.media.image.background.remove.base.hint": "可填寫讀取時的修訂版。版本不符時不會調用模型。即使留空，處理期間檔案如有改動，任務仍會失敗。",
-  "flows.actionInput.media.image.background.remove.callback.hint": "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
+  "flows.actionInput.media.image.background.remove.base.hint":
+    "可填寫讀取時的修訂版。版本不符時不會調用模型。即使留空，處理期間檔案如有改動，任務仍會失敗。",
+  "flows.actionInput.media.image.background.remove.callback.hint":
+    "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
   "flows.actionInput.media.image.background.remove.id.hint": "從檔案清單或搜尋結果選擇圖片檔案 ID。",
   "flows.actionInput.media.image.background.remove.subject.hint": "主體不明確時請說明要保留的部分，例如紅色杯。",
-  "flows.actionInput.media.image.create.callback.hint": "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
+  "flows.actionInput.media.image.create.callback.hint":
+    "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
   "flows.actionInput.media.image.create.data.hint": "填寫 Base64 圖片數據。大型圖片建議先上載並指定檔案。",
   "flows.actionInput.media.image.create.file.hint": "填寫已上載圖片的檔案 ID，與圖片數據二選一。",
   "flows.actionInput.media.image.create.folder.hint": "預設使用原資料夾或「我的檔案」根目錄。填 null 指定根目錄。",
   "flows.actionInput.media.image.create.name.hint": "預設使用上載檔案不含副檔名的名稱，或「無標題圖片」。",
   "flows.actionInput.media.image.edit.area.height.hint": "高度至少 16 像素。",
-  "flows.actionInput.media.image.edit.area.hint": "從成圖左上角起，以像素指定區域，區域外保持不變。留空則處理整張圖片，尺寸由模型決定。",
+  "flows.actionInput.media.image.edit.area.hint":
+    "從成圖左上角起，以像素指定區域，區域外保持不變。留空則處理整張圖片，尺寸由模型決定。",
   "flows.actionInput.media.image.edit.area.width.hint": "寬度至少 16 像素。",
   "flows.actionInput.media.image.edit.area.x.hint": "距左側邊緣的像素數。",
   "flows.actionInput.media.image.edit.area.y.hint": "距上方邊緣的像素數。",
-  "flows.actionInput.media.image.edit.base.hint": "可填寫讀取時的修訂版。版本不符時不會調用模型。即使留空，處理期間檔案如有改動，任務仍會失敗。",
-  "flows.actionInput.media.image.edit.callback.hint": "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
+  "flows.actionInput.media.image.edit.base.hint":
+    "可填寫讀取時的修訂版。版本不符時不會調用模型。即使留空，處理期間檔案如有改動，任務仍會失敗。",
+  "flows.actionInput.media.image.edit.callback.hint":
+    "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
   "flows.actionInput.media.image.edit.id.hint": "從檔案清單或搜尋結果選擇圖片檔案 ID。",
   "flows.actionInput.media.image.edit.prompt.hint": "描述修改要求，例如改成晴朗的傍晚天空。",
-  "flows.actionInput.media.image.export.callback.hint": "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
+  "flows.actionInput.media.image.export.callback.hint":
+    "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
   "flows.actionInput.media.image.export.folder.hint": "預設儲存在圖片所在的資料夾。填 null 儲存至「我的檔案」根目錄。",
   "flows.actionInput.media.image.export.format.hint": "預設使用可保留透明度的 PNG 格式。",
   "flows.actionInput.media.image.export.id.hint": "從檔案清單或搜尋結果選擇圖片檔案 ID。",
   "flows.actionInput.media.image.export.name.hint": "預設為圖片名稱加上對應格式的副檔名。",
   "flows.actionInput.media.image.get.id.hint": "從檔案清單或搜尋結果選擇圖片檔案 ID。",
-  "flows.actionInput.media.image.reset.base.hint": "填寫讀取時的修訂版，如檔案已更新則拒絕修改。省略時直接修改目前檔案。",
+  "flows.actionInput.media.image.reset.base.hint":
+    "填寫讀取時的修訂版，如檔案已更新則拒絕修改。省略時直接修改目前檔案。",
   "flows.actionInput.media.image.reset.id.hint": "從檔案清單或搜尋結果選擇圖片檔案 ID。",
   "flows.actionInput.media.image.text.set.area.height.hint": "高度至少 16 像素。",
-  "flows.actionInput.media.image.text.set.area.hint": "從成圖左上角起，以像素指定區域，區域外保持不變。留空則處理整張圖片，尺寸由模型決定。",
+  "flows.actionInput.media.image.text.set.area.hint":
+    "從成圖左上角起，以像素指定區域，區域外保持不變。留空則處理整張圖片，尺寸由模型決定。",
   "flows.actionInput.media.image.text.set.area.width.hint": "寬度至少 16 像素。",
   "flows.actionInput.media.image.text.set.area.x.hint": "距左側邊緣的像素數。",
   "flows.actionInput.media.image.text.set.area.y.hint": "距上方邊緣的像素數。",
-  "flows.actionInput.media.image.text.set.base.hint": "可填寫讀取時的修訂版。版本不符時不會調用模型。即使留空，處理期間檔案如有改動，任務仍會失敗。",
-  "flows.actionInput.media.image.text.set.callback.hint": "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
+  "flows.actionInput.media.image.text.set.base.hint":
+    "可填寫讀取時的修訂版。版本不符時不會調用模型。即使留空，處理期間檔案如有改動，任務仍會失敗。",
+  "flows.actionInput.media.image.text.set.callback.hint":
+    "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
   "flows.actionInput.media.image.text.set.find.hint": "填寫要替換或刪除的原文。留空則在指定區域加入文字。",
   "flows.actionInput.media.image.text.set.id.hint": "從檔案清單或搜尋結果選擇圖片檔案 ID。",
   "flows.actionInput.media.image.text.set.text.hint": "填寫新文字。留空則刪除符合的文字或指定區域內的文字。",
   "flows.actionInput.media.image.transform.angle.hint": "繞畫框中心順時針旋轉的度數。",
-  "flows.actionInput.media.image.transform.base.hint": "填寫讀取時的修訂版，如檔案已更新則拒絕修改。省略時直接修改目前檔案。",
+  "flows.actionInput.media.image.transform.base.hint":
+    "填寫讀取時的修訂版，如檔案已更新則拒絕修改。省略時直接修改目前檔案。",
   "flows.actionInput.media.image.transform.frame.cx.hint": "中心到旋轉後圖片左側邊緣的距離。",
   "flows.actionInput.media.image.transform.frame.cy.hint": "中心到旋轉後圖片上方邊緣的距離。",
   "flows.actionInput.media.image.transform.frame.height.hint": "結果高度，以原圖像素計算。",
-  "flows.actionInput.media.image.transform.frame.hint": "以原圖像素指定旋轉後的可見區域，各邊須與成圖平行，四角不得超出圖片。",
+  "flows.actionInput.media.image.transform.frame.hint":
+    "以原圖像素指定旋轉後的可見區域，各邊須與成圖平行，四角不得超出圖片。",
   "flows.actionInput.media.image.transform.frame.label": "裁剪框",
   "flows.actionInput.media.image.transform.frame.width.hint": "結果寬度，以原圖像素計算。",
   "flows.actionInput.media.image.transform.id.hint": "從檔案清單或搜尋結果選擇圖片檔案 ID。",
@@ -3742,7 +3994,8 @@ export default {
   "flows.actionInput.meet.agenda.decide.call.hint": "從加入會議的結果、通話清單或通話事件取得進行中的通話 ID。",
   "flows.actionInput.meet.agenda.decide.clearDueDate.hint": "清除原有的截止日期，不再設限。",
   "flows.actionInput.meet.agenda.decide.clearOwner.hint": "移除現有負責人，將待辦事項還原為未指派。",
-  "flows.actionInput.meet.agenda.decide.confirmed.hint": "已在會上口頭確認，只會在會議紀錄標示，不會自動確認個人待辦事項。",
+  "flows.actionInput.meet.agenda.decide.confirmed.hint":
+    "已在會上口頭確認，只會在會議紀錄標示，不會自動確認個人待辦事項。",
   "flows.actionInput.meet.agenda.decide.dueDate.hint": "只在明確議定時填寫截止日期，格式為 YYYY-MM-DD。",
   "flows.actionInput.meet.agenda.decide.entryId.hint": "輸入要更正或確認的現有決定或待辦事項 ID。",
   "flows.actionInput.meet.agenda.decide.itemId.hint": "指定議程項目 ID，預設為目前或最近一項。",
@@ -3769,7 +4022,8 @@ export default {
   "flows.actionInput.meet.agenda.update.items.hint": "依次輸入議程項目。沿用原有 ID 可保留相關決定和待辦事項。",
   "flows.actionInput.meet.agenda.update.items.item.id.hint": "沿用原有 ID 以保留狀態和決定，新增時請留空。",
   "flows.actionInput.meet.agenda.update.items.item.materials.hint": "可附加雲端硬碟檔案或其他資源。",
-  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint": "依次輸入模組名稱、點號及類型，例如 drive.file。",
+  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint":
+    "依次輸入模組名稱、點號及類型，例如 drive.file。",
   "flows.actionInput.meet.agenda.update.items.item.minutes.hint": "預設分配 10 分鐘。",
   "flows.actionInput.meet.agenda.update.items.item.notes.hint": "可填寫備註或子目標。",
   "flows.actionInput.meet.agenda.update.items.item.owner.hint": "輸入演示者或負責人的用戶 ID。",
@@ -3777,7 +4031,8 @@ export default {
   "flows.actionInput.meet.agenda.update.items.item.title.hint": "輸入項目標題。",
   "flows.actionInput.meet.agenda.update.meeting.hint": "輸入會前或會議期間要查看或編輯議程的會議 ID。",
   "flows.actionInput.meet.agenda.update.offTopic.hint": "選「是」標示開始離題，選「否」標示返回主題，以便計時暫存。",
-  "flows.actionInput.meet.agent.appoint.admitRule.hint": "指定主持會議的代理程式可直接讓哪些人加入，其他人由主持人決定。",
+  "flows.actionInput.meet.agent.appoint.admitRule.hint":
+    "指定主持會議的代理程式可直接讓哪些人加入，其他人由主持人決定。",
   "flows.actionInput.meet.agent.appoint.admitRule.invited.hint": "預設允許受邀者直接加入會議。",
   "flows.actionInput.meet.agent.appoint.admitRule.namedGuests.hint": "輸入可直接加入會議的指定訪客 ID 或顯示名稱。",
   "flows.actionInput.meet.agent.appoint.admitRule.organization.hint": "預設允許機構成員直接加入會議。",
@@ -3787,24 +4042,28 @@ export default {
   "flows.actionInput.meet.agent.appoint.instructions.hint": "可補充今次會議的主持指示，但無法擴大代理程式的權限。",
   "flows.actionInput.meet.agent.appoint.lists.ask.hint": "列出代理程式每次執行前須先詢問委任人的操作 ID。",
   "flows.actionInput.meet.agent.appoint.lists.free.hint": "列出代理程式可直接執行的操作 ID。",
-  "flows.actionInput.meet.agent.appoint.lists.hint": "區分可直接執行、須先詢問和禁止的操作。預設沿用原分組，不可放寬機構限制。",
+  "flows.actionInput.meet.agent.appoint.lists.hint":
+    "區分可直接執行、須先詢問和禁止的操作。預設沿用原分組，不可放寬機構限制。",
   "flows.actionInput.meet.agent.appoint.lists.never.hint": "列出代理程式不可執行的操作 ID。",
   "flows.actionInput.meet.agent.appoint.meeting.hint": "會前委任時請輸入會議 ID。",
   "flows.actionInput.meet.agent.appoint.minutesShare.hint": "會議紀錄發佈後，對話成員預設可查看，也可允許編輯。",
-  "flows.actionInput.meet.agent.appoint.notes.hint": "啟用後會將即時轉錄內容保留為你的個人會議逐字稿，並在聆聽通知中說明。",
+  "flows.actionInput.meet.agent.appoint.notes.hint":
+    "啟用後會將即時轉錄內容保留為你的個人會議逐字稿，並在聆聽通知中說明。",
   "flows.actionInput.meet.agent.appoint.notes.label": "保留個人會議紀錄",
   "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint": "將會議紀錄發送至會議對話前，先交由主持人審核。",
   "flows.actionInput.meet.agent.appoint.role.hint": "預設委任唯一的主持代理程式，也可委任代理程式代表受邀者出席。",
   "flows.actionInput.meet.agent.appoint.role.option.host": "主持人",
   "flows.actionInput.meet.agent.appoint.series.hint": "重複會議可設定每次都委任代理程式，各次委任在通話開始時生效。",
-  "flows.actionInput.meet.agent.appoint.skill.hint": "可選用機構發佈的主持技能 ID。留空則使用機構預設或內置的主持技能。",
+  "flows.actionInput.meet.agent.appoint.skill.hint":
+    "可選用機構發佈的主持技能 ID。留空則使用機構預設或內置的主持技能。",
   "flows.actionInput.meet.agent.appoint.update.hint": "可為出席的代理程式準備簡短報告，輪到發言時逐字讀出。",
   "flows.actionInput.meet.agent.ask.call.hint": "從加入會議的結果、通話清單或通話事件取得通話 ID。",
   "flows.actionInput.meet.agent.ask.files.hint": "除會議資料和知識庫外，可加入雲端硬碟檔案 ID，仍會檢查聽眾的存取權。",
   "flows.actionInput.meet.agent.ask.noteIfUnknown.hint": "公開問題如缺乏依據，也在會議紀錄中列為待解問題。",
   "flows.actionInput.meet.agent.ask.private.hint": "私下提問只有你可見，不會讀出，也不會列入公開來源或會議紀錄。",
   "flows.actionInput.meet.agent.ask.question.hint": "輸入要詢問主持代理程式的問題。",
-  "flows.actionInput.meet.agent.ask.replyIn.hint": "公開回答預設會發送至會議聊天室和來源。也可讀出並更新來源，或只更新來源。私下提問不會公開。",
+  "flows.actionInput.meet.agent.ask.replyIn.hint":
+    "公開回答預設會發送至會議聊天室和來源。也可讀出並更新來源，或只更新來源。私下提問不會公開。",
   "flows.actionInput.meet.agent.floor.call.hint": "從加入會議的結果、通話清單或通話事件取得通話 ID。",
   "flows.actionInput.meet.agent.floor.delegation.hint": "指定將獲發言權的出席代理程式委任 ID。",
   "flows.actionInput.meet.agent.floor.release.hint": "將發言權交還主持代理程式。",
@@ -3820,7 +4079,8 @@ export default {
   "flows.actionInput.meet.agent.stop.meeting.hint": "輸入等候下次通話的委任所對應的會議 ID。",
   "flows.actionInput.meet.agent.stop.role.hint": "選擇「代為出席」即可停止代表你出席的代理程式。",
   "flows.actionInput.meet.agent.stop.role.option.host": "主持人",
-  "flows.actionInput.meet.agent.update.admitRule.hint": "指定主持會議的代理程式可直接讓哪些人加入，其他人由主持人決定。",
+  "flows.actionInput.meet.agent.update.admitRule.hint":
+    "指定主持會議的代理程式可直接讓哪些人加入，其他人由主持人決定。",
   "flows.actionInput.meet.agent.update.admitRule.invited.hint": "預設允許受邀者直接加入會議。",
   "flows.actionInput.meet.agent.update.admitRule.namedGuests.hint": "輸入可直接加入會議的指定訪客 ID 或顯示名稱。",
   "flows.actionInput.meet.agent.update.admitRule.organization.hint": "預設允許機構成員直接加入會議。",
@@ -3832,7 +4092,8 @@ export default {
   "flows.actionInput.meet.agent.update.lists.free.hint": "列出代理程式可直接執行的操作 ID。",
   "flows.actionInput.meet.agent.update.lists.never.hint": "列出代理程式不可執行的操作 ID。",
   "flows.actionInput.meet.agent.update.minutesShare.hint": "會議紀錄發佈後，對話成員預設可查看，也可允許編輯。",
-  "flows.actionInput.meet.agent.update.notes.hint": "啟用後會將即時轉錄內容保留為你的個人會議逐字稿，並在聆聽通知中說明。",
+  "flows.actionInput.meet.agent.update.notes.hint":
+    "啟用後會將即時轉錄內容保留為你的個人會議逐字稿，並在聆聽通知中說明。",
   "flows.actionInput.meet.agent.update.notes.label": "保留個人會議紀錄",
   "flows.actionInput.meet.agent.update.quiet.hint": "讓代理程式只在被點名時發言。",
   "flows.actionInput.meet.agent.update.reviewBeforePost.hint": "將會議紀錄發送至會議對話前，先交由主持人審核。",
@@ -3880,7 +4141,8 @@ export default {
   "flows.actionInput.meet.external.invite.email.hint": "輸入外部與會者的電郵地址。",
   "flows.actionInput.meet.external.invite.meeting.hint": "從會議清單或建立結果獲取會議 ID。",
   "flows.actionInput.meet.external.invite.name.hint": "可輸入外部與會者的顯示名稱。",
-  "flows.actionInput.meet.external.invite.sendPasscode.hint": "透過電郵發送專屬連結和密碼，讓訪客毋須登入即可加入會議。",
+  "flows.actionInput.meet.external.invite.sendPasscode.hint":
+    "透過電郵發送專屬連結和密碼，讓訪客毋須登入即可加入會議。",
   "flows.actionInput.meet.external.invite.sendPasscode.label": "發送入會密碼",
   "flows.actionInput.meet.external.revoke.meeting.hint": "從會議清單或建立結果獲取會議 ID。",
   "flows.actionInput.meet.followup.check.call.hint": "可指定要評估的通話 ID。",
@@ -3890,7 +4152,8 @@ export default {
   "flows.actionInput.meet.followup.list.state.hint": "可按跟進狀態篩選。",
   "flows.actionInput.meet.followup.list.state.option.following": "跟進中",
   "flows.actionInput.meet.followup.mute.followup.hint": "輸入要靜音或停止的跟進項目 ID。",
-  "flows.actionInput.meet.followup.mute.meeting.hint": "指定會議 ID 即可將你的所有提醒設為靜音，主持人也可停止所有跟進。",
+  "flows.actionInput.meet.followup.mute.meeting.hint":
+    "指定會議 ID 即可將你的所有提醒設為靜音，主持人也可停止所有跟進。",
   "flows.actionInput.meet.guestlink.revoke.meeting.hint": "從會議清單或建立結果獲取會議 ID。",
   "flows.actionInput.meet.hand.next.call.hint": "從加入會議的結果、通話清單或通話事件取得進行中的通話 ID。",
   "flows.actionInput.meet.host.delegate.call.hint": "未指定會議時，以進行中的通話 ID 尋找會議。",
@@ -3904,8 +4167,10 @@ export default {
   "flows.actionInput.meet.media.get.call.hint": "從 rtc.call.list 或 meet.session.join 取得通話 ID。",
   "flows.actionInput.meet.media.get.meeting.hint": "輸入會議 ID 或代碼，使用目前或最近一次通話。",
   "flows.actionInput.meet.media.recording.get.includeObjects.hint": "附上音訊和影片的下載連結，須有匯出權限。",
-  "flows.actionInput.meet.media.transcript.get.format.hint": "預設傳回結構化片段。選擇 WebVTT 還會附上字幕文字，須有匯出權限。",
-  "flows.actionInput.meet.meeting.create.access.hint": "開放模式下，機構成員可憑連結加入。受信任模式允許成員直接加入，受限模式只允許受邀者直接加入，其他人須提出申請。",
+  "flows.actionInput.meet.media.transcript.get.format.hint":
+    "預設傳回結構化片段。選擇 WebVTT 還會附上字幕文字，須有匯出權限。",
+  "flows.actionInput.meet.meeting.create.access.hint":
+    "開放模式下，機構成員可憑連結加入。受信任模式允許成員直接加入，受限模式只允許受邀者直接加入，其他人須提出申請。",
   "flows.actionInput.meet.meeting.create.access.option.open": "機構成員可憑連結加入",
   "flows.actionInput.meet.meeting.create.access.option.restricted": "只限受邀者直接加入",
   "flows.actionInput.meet.meeting.create.access.option.trusted": "受信任的成員可直接加入",
@@ -3913,7 +4178,8 @@ export default {
   "flows.actionInput.meet.meeting.create.autoCapture.hint": "設定今次會議的自動錄製、轉錄、筆記和共用螢幕錄製質素。",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.hint": "根據逐字稿產生附有引文的會議摘要。",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.label": "生成會議紀錄",
-  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint": "配合會議紀錄啟用，主持人加入後自動錄音並轉錄。如同時錄影，聲音會儲存在同一段影片中。",
+  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint":
+    "配合會議紀錄啟用，主持人加入後自動錄音並轉錄。如同時錄影，聲音會儲存在同一段影片中。",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.label": "錄音以製作會議紀錄",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.hint": "選擇標準 720p、高清 1080p 或高清畫面分享。",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.option.high": "高清（1080p）",
@@ -3921,31 +4187,37 @@ export default {
   "flows.actionInput.meet.meeting.create.autoCapture.recording.hint": "主持人接通音訊或視像後自動錄製，須經機構允許。",
   "flows.actionInput.meet.meeting.create.autoCapture.transcript.hint": "錄製結束後自動轉錄，並將逐字稿儲存至雲端硬碟。",
   "flows.actionInput.meet.meeting.create.autoCapture.transcript.label": "自動轉錄錄製內容",
-  "flows.actionInput.meet.meeting.create.calendarEvent.hint": "安裝日曆後，安排會議時預設會建立相關活動。如正將會議連結至新活動，請選「否」。",
+  "flows.actionInput.meet.meeting.create.calendarEvent.hint":
+    "安裝日曆後，安排會議時預設會建立相關活動。如正將會議連結至新活動，請選「否」。",
   "flows.actionInput.meet.meeting.create.cohosts.hint": "輸入可批准加入、將人員靜音或移除人員的共同主持人 ID。",
   "flows.actionInput.meet.meeting.create.conversation.hint": "輸入會議所屬的即時通訊對話，可指定討論串的首則訊息。",
   "flows.actionInput.meet.meeting.create.conversation.id.hint": "輸入即時通訊對話或聊天室的 ID。",
   "flows.actionInput.meet.meeting.create.conversation.thread.hint": "可指定對話中討論串的首則訊息 ID。",
   "flows.actionInput.meet.meeting.create.end.hint": "預定結束時間，以 Unix 毫秒時間戳表示。",
-  "flows.actionInput.meet.meeting.create.files.hint": "輸入供代理程式參考的雲端硬碟檔案 ID，仍會逐一檢查與會者的存取權。",
+  "flows.actionInput.meet.meeting.create.files.hint":
+    "輸入供代理程式參考的雲端硬碟檔案 ID，仍會逐一檢查與會者的存取權。",
   "flows.actionInput.meet.meeting.create.guests.hint": "是否允許機構訪客申請加入。",
   "flows.actionInput.meet.meeting.create.invitees.hint": "輸入受邀後可直接加入的成員 ID。",
   "flows.actionInput.meet.meeting.create.languages.caption.hint": "字幕語言標籤，例如 en-US。",
-  "flows.actionInput.meet.meeting.create.languages.hint": "分別設定字幕和轉錄語言。修改時同時取代兩項，傳入空物件可清除設定。",
+  "flows.actionInput.meet.meeting.create.languages.hint":
+    "分別設定字幕和轉錄語言。修改時同時取代兩項，傳入空物件可清除設定。",
   "flows.actionInput.meet.meeting.create.languages.transcription.hint": "會議轉錄語言標籤，例如 zh-CN。",
   "flows.actionInput.meet.meeting.create.postMinutes.hint": "設定將會議紀錄發佈至相關對話的方式。",
-  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint": "新會議預設由主持人先審核，選「否」可允許自動發佈。",
+  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint":
+    "新會議預設由主持人先審核，選「否」可允許自動發佈。",
   "flows.actionInput.meet.meeting.create.postMinutes.share.hint": "對話成員預設可查看會議紀錄，也可允許編輯。",
   "flows.actionInput.meet.meeting.create.projectCalendar.hint": "輸入有權新增會議的項目日曆 ID。",
   "flows.actionInput.meet.meeting.create.projectCalendar.label": "項目日曆",
-  "flows.actionInput.meet.meeting.create.recurrence.hint": "按 iCalendar 規則重複，例如 FREQ=WEEKLY;BYDAY=MO。每次會議都是獨立通話。",
+  "flows.actionInput.meet.meeting.create.recurrence.hint":
+    "按 iCalendar 規則重複，例如 FREQ=WEEKLY;BYDAY=MO。每次會議都是獨立通話。",
   "flows.actionInput.meet.meeting.create.start.hint": "預約時間以 Unix 毫秒時間戳表示，即時會議請留空。",
   "flows.actionInput.meet.meeting.create.timeZone.hint": "輸入 IANA 時區，例如 Europe/Paris。預設使用主辦人的時區。",
   "flows.actionInput.meet.meeting.create.title.hint": "輸入會議主題。",
   "flows.actionInput.meet.meeting.get.code.hint": "輸入格式如 abc-defg-hij 的會議代碼，或以此代碼結尾的連結。",
   "flows.actionInput.meet.meeting.get.lobby.hint": "加入前顯示可取得的與會人數，以及最多 3 人的姓名和頭像。",
   "flows.actionInput.meet.meeting.get.meeting.hint": "從會議清單或建立結果獲取會議 ID。",
-  "flows.actionInput.meet.meeting.update.access.hint": "開放模式下，機構成員可憑連結加入。受信任模式允許成員直接加入，受限模式只允許受邀者直接加入，其他人須提出申請。",
+  "flows.actionInput.meet.meeting.update.access.hint":
+    "開放模式下，機構成員可憑連結加入。受信任模式允許成員直接加入，受限模式只允許受邀者直接加入，其他人須提出申請。",
   "flows.actionInput.meet.meeting.update.access.option.open": "機構成員可憑連結加入",
   "flows.actionInput.meet.meeting.update.access.option.restricted": "只限受邀者直接加入",
   "flows.actionInput.meet.meeting.update.access.option.trusted": "受信任的成員可直接加入",
@@ -3953,7 +4225,8 @@ export default {
   "flows.actionInput.meet.meeting.update.autoCapture.hint": "設定今次會議的自動錄製、轉錄、筆記和共用螢幕錄製質素。",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.hint": "根據逐字稿產生附有引文的會議摘要。",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.label": "生成會議紀錄",
-  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint": "配合會議紀錄啟用，主持人加入後自動錄音並轉錄。如同時錄影，聲音會儲存在同一段影片中。",
+  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint":
+    "配合會議紀錄啟用，主持人加入後自動錄音並轉錄。如同時錄影，聲音會儲存在同一段影片中。",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.label": "錄音以製作會議紀錄",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.hint": "選擇標準 720p、高清 1080p 或高清畫面分享。",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.option.high": "高清（1080p）",
@@ -3968,17 +4241,21 @@ export default {
   "flows.actionInput.meet.meeting.update.conversation.thread.hint": "可指定對話中討論串的首則訊息 ID。",
   "flows.actionInput.meet.meeting.update.end.hint": "預定結束時間，以 Unix 毫秒時間戳表示。",
   "flows.actionInput.meet.meeting.update.expectedRevision.hint": "輸入上次讀取的修訂版本。如已有更新，將拒絕今次修改。",
-  "flows.actionInput.meet.meeting.update.files.hint": "輸入供代理程式參考的雲端硬碟檔案 ID，仍會逐一檢查與會者的存取權。",
+  "flows.actionInput.meet.meeting.update.files.hint":
+    "輸入供代理程式參考的雲端硬碟檔案 ID，仍會逐一檢查與會者的存取權。",
   "flows.actionInput.meet.meeting.update.guests.hint": "是否允許機構訪客申請加入。",
   "flows.actionInput.meet.meeting.update.invitees.hint": "輸入受邀後可直接加入的成員 ID。",
   "flows.actionInput.meet.meeting.update.languages.caption.hint": "字幕語言標籤，例如 en-US。",
-  "flows.actionInput.meet.meeting.update.languages.hint": "分別設定字幕和轉錄語言。修改時同時取代兩項，傳入空物件可清除設定。",
+  "flows.actionInput.meet.meeting.update.languages.hint":
+    "分別設定字幕和轉錄語言。修改時同時取代兩項，傳入空物件可清除設定。",
   "flows.actionInput.meet.meeting.update.languages.transcription.hint": "會議轉錄語言標籤，例如 zh-CN。",
   "flows.actionInput.meet.meeting.update.meeting.hint": "從會議清單或建立結果獲取會議 ID。",
   "flows.actionInput.meet.meeting.update.postMinutes.hint": "設定將會議紀錄發佈至相關對話的方式。",
-  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint": "新會議預設由主持人先審核，選「否」可允許自動發佈。",
+  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint":
+    "新會議預設由主持人先審核，選「否」可允許自動發佈。",
   "flows.actionInput.meet.meeting.update.postMinutes.share.hint": "對話成員預設可查看會議紀錄，也可允許編輯。",
-  "flows.actionInput.meet.meeting.update.recurrence.hint": "按 iCalendar 規則重複，例如 FREQ=WEEKLY;BYDAY=MO。每次會議都是獨立通話。",
+  "flows.actionInput.meet.meeting.update.recurrence.hint":
+    "按 iCalendar 規則重複，例如 FREQ=WEEKLY;BYDAY=MO。每次會議都是獨立通話。",
   "flows.actionInput.meet.meeting.update.start.hint": "預約時間以 Unix 毫秒時間戳表示，即時會議請留空。",
   "flows.actionInput.meet.meeting.update.timeZone.hint": "輸入 IANA 時區，例如 Europe/Paris。預設使用主辦人的時區。",
   "flows.actionInput.meet.meeting.update.title.hint": "輸入會議主題。",
@@ -4016,7 +4293,8 @@ export default {
   "flows.actionInput.meet.preferences.update.recordingQuality.option.high": "高清（1080p）",
   "flows.actionInput.meet.preferences.update.recordingQuality.option.standard": "標準（720p）",
   "flows.actionInput.meet.present.get.call.hint": "從 meet.session.join 或 rtc.call.list 取得目前的通話 ID。",
-  "flows.actionInput.meet.present.narrate.action.hint": "選擇單頁講解、連續講解、暫停、從未講完的句子繼續，或停止並清除進度。",
+  "flows.actionInput.meet.present.narrate.action.hint":
+    "選擇單頁講解、連續講解、暫停、從未講完的句子繼續，或停止並清除進度。",
   "flows.actionInput.meet.present.narrate.advance.hint": "是否先翻到下一張投影片或下一頁再講解。",
   "flows.actionInput.meet.present.narrate.advance.label": "先翻至下一頁",
   "flows.actionInput.meet.present.narrate.call.hint": "從 meet.session.join 或 rtc.call.list 取得目前的通話 ID。",
@@ -4024,7 +4302,8 @@ export default {
   "flows.actionInput.meet.present.narrate.language.hint": "可指定講解語言標籤，預設使用委任或會議的語言。",
   "flows.actionInput.meet.present.narrate.pageId.hint": "可指定投影片、工作表或 PDF 頁面的原生 ID，預設為目前頁面。",
   "flows.actionInput.meet.present.narrate.pageNumber.hint": "可輸入從 1 開始的投影片或頁面編號。",
-  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint": "講解中斷時，是否在口頭回答完畢後繼續。預設關閉。",
+  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint":
+    "講解中斷時，是否在口頭回答完畢後繼續。預設關閉。",
   "flows.actionInput.meet.present.narrate.script.hint": "主持人可指定本頁講稿，優先於講者備註和自動產生的解說。",
   "flows.actionInput.meet.present.start.call.hint": "從 meet.session.join 或 rtc.call.list 取得目前的通話 ID。",
   "flows.actionInput.meet.present.start.file.hint": "輸入簡報、試算表、文件、智能文件或 PDF 的雲端硬碟檔案 ID。",
@@ -4036,9 +4315,11 @@ export default {
   "flows.actionInput.meet.present.stop.call.hint": "從 meet.session.join 或 rtc.call.list 取得目前的通話 ID。",
   "flows.actionInput.meet.present.view.call.hint": "從 meet.session.join 或 rtc.call.list 取得目前的通話 ID。",
   "flows.actionInput.meet.present.view.file.hint": "輸入簡報、試算表、文件、智能文件或 PDF 的雲端硬碟檔案 ID。",
-  "flows.actionInput.meet.present.view.initial.hint": "只在尚未分享簡報位置時設定初始位置，以免覆蓋簡報者已切換到的頁面。",
+  "flows.actionInput.meet.present.view.initial.hint":
+    "只在尚未分享簡報位置時設定初始位置，以免覆蓋簡報者已切換到的頁面。",
   "flows.actionInput.meet.present.view.initial.label": "只設定簡報起始位置",
-  "flows.actionInput.meet.present.view.memberID.hint": "可填入目前分頁的 Univer 協作成員 memberID，避免收到自己的廣播。",
+  "flows.actionInput.meet.present.view.memberID.hint":
+    "可填入目前分頁的 Univer 協作成員 memberID，避免收到自己的廣播。",
   "flows.actionInput.meet.present.view.operation.hint": "只允許使用絕對檢視座標的 Univer 檢視操作，不可修改內容。",
   "flows.actionInput.meet.present.view.operation.id.hint": "輸入允許的 Univer 操作 ID。",
   "flows.actionInput.meet.present.view.operation.params.hint": "輸入操作參數，伺服器會嚴格驗證。",
@@ -4069,30 +4350,37 @@ export default {
   "flows.actionInput.meet.session.create.title.hint": "輸入會議主題。",
   "flows.actionInput.meet.session.list.meeting.hint": "從會議清單或建立結果獲取會議 ID。",
   "flows.actionInput.meet.sources.list.call.hint": "從加入會議的結果、通話清單或通話事件取得通話 ID。",
-  "flows.actionInput.meet.sources.list.includePrivate.hint": "可包括你在今次通話中的私人回答，無法讀取其他人的私人回答。",
+  "flows.actionInput.meet.sources.list.includePrivate.hint":
+    "可包括你在今次通話中的私人回答，無法讀取其他人的私人回答。",
   "flows.actionInput.meet.translation.captions.after.hint": "只傳回此位置之後的字幕，預設從獲准加入會議時開始。",
   "flows.actionInput.meet.translation.captions.call.hint": "從加入會議的結果、通話清單或通話事件取得進行中的通話 ID。",
-  "flows.actionInput.meet.translation.captions.language.hint": "可指定 BCP 47 目標語言標籤，預設使用今次通話已儲存的字幕語言。",
+  "flows.actionInput.meet.translation.captions.language.hint":
+    "可指定 BCP 47 目標語言標籤，預設使用今次通話已儲存的字幕語言。",
   "flows.actionInput.meet.translation.captions.limit.hint": "預設最多傳回 50 則字幕。",
   "flows.actionInput.meet.translation.get.call.hint": "從加入會議的結果、通話清單或通話事件取得進行中的通話 ID。",
   "flows.actionInput.meet.translation.interpret.call.hint": "從加入會議的結果、通話清單或通話事件取得進行中的通話 ID。",
-  "flows.actionInput.meet.translation.interpret.caption.hint": "輸入從 meet.translation.captions 或即時信令取得的最終字幕 ID。",
+  "flows.actionInput.meet.translation.interpret.caption.hint":
+    "輸入從 meet.translation.captions 或即時信令取得的最終字幕 ID。",
   "flows.actionInput.meet.translation.interpret.caption.label": "字幕 ID",
-  "flows.actionInput.meet.translation.interpret.language.hint": "可指定 BCP 47 目標語言標籤，預設使用今次通話已儲存的字幕語言。",
+  "flows.actionInput.meet.translation.interpret.language.hint":
+    "可指定 BCP 47 目標語言標籤，預設使用今次通話已儲存的字幕語言。",
   "flows.actionInput.meet.translation.interpret.voice.hint": "可選擇機構語音模型提供的音色。",
   "flows.actionInput.meet.translation.set.call.hint": "從加入會議的結果、通話清單或通話事件取得進行中的通話 ID。",
   "flows.actionInput.meet.translation.set.interpretation.hint": "啟用後，只有你聽到以目標語言合成的傳譯。",
-  "flows.actionInput.meet.translation.set.language.hint": "輸入 BCP 47 目標語言標籤（如 zh-CN、fr、es）。填 null 顯示原文字幕。",
+  "flows.actionInput.meet.translation.set.language.hint":
+    "輸入 BCP 47 目標語言標籤（如 zh-CN、fr、es）。填 null 顯示原文字幕。",
   "flows.actionInput.minutes.summary.edit.item.label": "會議紀錄項目編號",
   "flows.actionInput.models.allowances.get.allowance.hint": "可指定額度 ID，預設傳回所有額度。",
-  "flows.actionInput.models.disclosure.inspect.contentBase64.hint": "輸入以 Base64 編碼的圖片、音訊、影片、PDF、辦公文件或網頁內容。",
+  "flows.actionInput.models.disclosure.inspect.contentBase64.hint":
+    "輸入以 Base64 編碼的圖片、音訊、影片、PDF、辦公文件或網頁內容。",
   "flows.actionInput.models.disclosure.inspect.fileId.hint": "輸入你有權讀取的雲端硬碟檔案 ID。",
   "flows.actionInput.models.disclosure.inspect.filename.hint": "直接傳入 contentBase64 時可指定檔案名稱。",
   "flows.actionInput.models.disclosure.inspect.mediaType.hint": "直接傳入 contentBase64 時可指定 MIME 類型。",
   "flows.actionInput.models.disclosure.preferences.set.hideBadgesOwnView.hint": "只在你自己的介面淡化或隱藏 AI 標記。",
   "flows.actionInput.models.learning.capture.list.outcome.option.declined": "未批准執行",
   "flows.actionInput.models.learning.capture.list.outcome.option.rejected": "未採納結果",
-  "flows.actionInput.models.learning.capture.record.app.hint": "輸入來源應用程式，例如 copilot、office、knowledge 或 approvals。",
+  "flows.actionInput.models.learning.capture.record.app.hint":
+    "輸入來源應用程式，例如 copilot、office、knowledge 或 approvals。",
   "flows.actionInput.models.learning.capture.record.approvals.hint": "操作軌跡中的審批決定。",
   "flows.actionInput.models.learning.capture.record.audience.hint": "選擇原始資料的可見範圍。",
   "flows.actionInput.models.learning.capture.record.capabilityIds.hint": "流程調用的操作 ID。",
@@ -4104,28 +4392,40 @@ export default {
   "flows.actionInput.models.learning.capture.record.outcome.option.rejected": "未採納結果",
   "flows.actionInput.models.learning.capture.record.provider.hint": "模型供應商的預設設定或連接名稱。",
   "flows.actionInput.models.learning.capture.record.sensitivityLabels.hint": "來源資料的敏感度標籤。",
-  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint": "用於檢查刪除、保留和敏感度標籤的來源資源 ID。",
+  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint":
+    "用於檢查刪除、保留和敏感度標籤的來源資源 ID。",
   "flows.actionInput.models.learning.capture.record.sourceResourceType.hint": "用於檢查刪除和保留的來源資源類型。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint": "可指定要遮蔽的 org.* 本體類型。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint": "將電郵地址、電話號碼和識別碼替換為 [ID_N]。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint": "將金額替換為 [MONEY_N]。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint": "將人名替換為 [PERSON_N]。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint": "可指定要遮蔽的 org.* 本體類型。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint": "將電郵地址、電話號碼和識別碼替換為 [ID_N]。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint": "將金額替換為 [MONEY_N]。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint": "將人名替換為 [PERSON_N]。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint":
+    "可指定要遮蔽的 org.* 本體類型。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint":
+    "將電郵地址、電話號碼和識別碼替換為 [ID_N]。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint":
+    "將金額替換為 [MONEY_N]。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint":
+    "將人名替換為 [PERSON_N]。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint":
+    "可指定要遮蔽的 org.* 本體類型。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint":
+    "將電郵地址、電話號碼和識別碼替換為 [ID_N]。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint":
+    "將金額替換為 [MONEY_N]。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint":
+    "將人名替換為 [PERSON_N]。",
   "flows.actionInput.models.learning.erasure.request.reason.hint": "可說明要求清除的原因。",
   "flows.actionInput.models.learning.erasure.request.userId.hint": "預設為你本人。清除他人資料須有機構管理員權限。",
   "flows.actionInput.models.learning.export.create.token.hint": "上載權杖會加密儲存，不會以明文儲存，也不會傳回。",
   "flows.actionInput.models.learning.optout.set.contentOptOut.hint": "即使部門已啟用，也不收集我的內容。",
   "flows.actionInput.models.learning.optout.set.reason.hint": "可說明選擇此偏好設定的原因。",
   "flows.actionInput.models.learning.optout.set.structureOptOut.hint": "是否也要退出僅收集結構的模式。",
-  "flows.actionInput.models.learning.policy.set.app.hint": "輸入應用程式 ID（如 copilot、office），* 代表所有應用程式。",
+  "flows.actionInput.models.learning.policy.set.app.hint":
+    "輸入應用程式 ID（如 copilot、office），* 代表所有應用程式。",
   "flows.actionInput.models.learning.policy.set.contentCapture.hint": "所選範圍和應用程式預設關閉內容收集。",
   "flows.actionInput.models.learning.policy.set.employeeNotice.hint": "可自訂僱員在設定中看到的通知。",
-  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint": "確認已履行歐盟僱員代表或職工委員會的諮詢責任。",
+  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint":
+    "確認已履行歐盟僱員代表或職工委員會的諮詢責任。",
   "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint": "確認已按日本 APPI 履行僱員通知責任。",
-  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint": "啟用內容收集前，須確認已在歐盟諮詢僱員代表，並按日本 APPI 履行僱員通知責任。",
+  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint":
+    "啟用內容收集前，須確認已在歐盟諮詢僱員代表，並按日本 APPI 履行僱員通知責任。",
   "flows.actionInput.models.learning.policy.set.scopeId.hint": "機構範圍請留空，部門範圍須填寫部門 ID。",
   "flows.actionInput.models.learning.policy.set.scopeType.hint": "選擇機構或部門層級。",
   "flows.actionInput.models.learning.policy.set.structureCapture.hint": "預設啟用只收集結構的模式。",
@@ -4140,7 +4440,8 @@ export default {
   "flows.actionInput.models.voice.tidy.language.hint": "輸入說話時的語言標籤，例如 en-US 或 zh-CN。",
   "flows.actionInput.models.voice.tidy.text.hint": "只輸入語音轉錄內容，不含前後手動輸入的文字。",
   "flows.actionInput.models.voice.tidy.use.hint": "輸入模組聲明的語音用途，例如 copilot.voice。",
-  "flows.actionInput.notifications.attention.act.actionId.hint": "選擇事項提供的操作，也可要求修改（ask_changes）或轉交（hand_over）。",
+  "flows.actionInput.notifications.attention.act.actionId.hint":
+    "選擇事項提供的操作，也可要求修改（ask_changes）或轉交（hand_over）。",
   "flows.actionInput.notifications.attention.act.delegateUserId.hint": "轉交時輸入接收人的用戶 ID。",
   "flows.actionInput.notifications.attention.act.id.hint": "輸入待處理事項 ID。",
   "flows.actionInput.notifications.attention.act.id.label": "項目 ID",
@@ -4148,7 +4449,8 @@ export default {
   "flows.actionInput.notifications.attention.act.via.hint": "選擇作出決定的位置，例如卡片、詳情面板或通知中心。",
   "flows.actionInput.notifications.attention.collapse.id.hint": "輸入待處理事項 ID。",
   "flows.actionInput.notifications.attention.collapse.id.label": "項目 ID",
-  "flows.actionInput.notifications.attention.collapse.unshown.hint": "應用程式自動隱藏重複卡片時勾選，避免誤當成用戶忽略。",
+  "flows.actionInput.notifications.attention.collapse.unshown.hint":
+    "應用程式自動隱藏重複卡片時勾選，避免誤當成用戶忽略。",
   "flows.actionInput.notifications.attention.collapse.unshown.label": "卡片未顯示",
   "flows.actionInput.notifications.attention.create.account.hint": "顯示在詳情面板的秘書帳戶。",
   "flows.actionInput.notifications.attention.create.actions.hint": "綁定操作和指紋的按鈕。",
@@ -4172,7 +4474,8 @@ export default {
   "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint": "不屬於機構已驗證網域的收件人。",
   "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint": "操作是否超出工作區或機構範圍。",
   "flows.actionInput.notifications.attention.create.facts.recipients.hint": "此操作的實際接收人。",
-  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint": "系統計算並顯示在卡片和詳情中的事實要點。",
+  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint":
+    "系統計算並顯示在卡片和詳情中的事實要點。",
   "flows.actionInput.notifications.attention.create.key.hint": "可填入冪等鍵以防止重複處理。",
   "flows.actionInput.notifications.attention.create.kind.hint": "已註冊的待處理事項類型 ID。",
   "flows.actionInput.notifications.attention.create.level.hint": "優先次序最多上調或下調一級，並受來源限制。",
@@ -4184,10 +4487,13 @@ export default {
   "flows.actionInput.notifications.attention.create.provenance.outsideOrg.hint": "觸發來源是否來自機構外部。",
   "flows.actionInput.notifications.attention.create.provenance.provider.hint": "提出變更建議的模型供應商 ID。",
   "flows.actionInput.notifications.attention.create.provenance.sourceId.hint": "觸發來源的 ID。",
-  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint": "可指定觸發來源類型，例如 mail.message、chat.message、drive.file 或 web。",
+  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint":
+    "可指定觸發來源類型，例如 mail.message、chat.message、drive.file 或 web。",
   "flows.actionInput.notifications.attention.create.provenance.sourceLabel.hint": "觸發來源的顯示名稱。",
-  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint": "是否因讀取外部或不受信任的內容而觸發建議。",
-  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint": "選擇變更的觸發來源，例如人員、排程、例行任務、流程或內容。",
+  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint":
+    "是否因讀取外部或不受信任的內容而觸發建議。",
+  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint":
+    "選擇變更的觸發來源，例如人員、排程、例行任務、流程或內容。",
   "flows.actionInput.notifications.attention.create.recipients.hint": "預設發送給自己。指定其他收件人須有管理員權限。",
   "flows.actionInput.notifications.attention.create.requiresDetailReview.hint": "啟用後須先開啟詳情才能確認。",
   "flows.actionInput.notifications.attention.create.title.hint": "顯示在通知鈴鐺、卡片和詳情面板的單行摘要。",
@@ -4200,7 +4506,8 @@ export default {
   "flows.actionInput.notifications.attention.list.level.hint": "按優先次序篩選，範圍為 P0 至 P3。",
   "flows.actionInput.notifications.attention.list.level.label": "通知優先次序",
   "flows.actionInput.notifications.attention.list.limit.hint": "每頁預設 30 項。",
-  "flows.actionInput.notifications.attention.list.status.hint": "全部（預設）、未讀、待辦和已完成均不包括已略過的項目。選「已略過」可單獨查看。",
+  "flows.actionInput.notifications.attention.list.status.hint":
+    "全部（預設）、未讀、待辦和已完成均不包括已略過的項目。選「已略過」可單獨查看。",
   "flows.actionInput.notifications.attention.mutekind.itemId.hint": "可指定目前的事項 ID 以同時略過。",
   "flows.actionInput.notifications.attention.mutekind.kind.hint": "選擇要靜音的通知類型。",
   "flows.actionInput.notifications.attention.nextcard.resume.label": "恢復通知後的提醒安排",
@@ -4208,18 +4515,25 @@ export default {
   "flows.actionInput.notifications.attention.nextcard.resume.lastId.label": "上一張卡片 ID",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.hint": "可顯示下一則待處理普通提醒的時間。",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.label": "下次提醒時間",
-  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint": "恢復通知後，伺服器首次評估提醒卡片的時間。",
+  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint":
+    "恢復通知後，伺服器首次評估提醒卡片的時間。",
   "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.label": "恢復提醒時間",
   "flows.actionInput.notifications.attention.open.id.hint": "輸入待處理事項 ID。",
   "flows.actionInput.notifications.attention.open.id.label": "項目 ID",
-  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint": "非工作時間是否允許緊急通知（P0）打擾。",
-  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint": "未操作的 P1 或 P2 卡片預設在 30 秒後收合至通知中心。",
-  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint": "輸入代收上報事項或離崗期間事項的成員 ID。填 null 可清除。",
-  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint": "除了緊急事項（P0）以外也會發送桌面通知的類型。",
+  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint":
+    "非工作時間是否允許緊急通知（P0）打擾。",
+  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint":
+    "未操作的 P1 或 P2 卡片預設在 30 秒後收合至通知中心。",
+  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint":
+    "輸入代收上報事項或離崗期間事項的成員 ID。填 null 可清除。",
+  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint":
+    "除了緊急事項（P0）以外也會發送桌面通知的類型。",
   "flows.actionInput.notifications.attention.preferences.update.digestMail.hint": "是否同時以電郵發送摘要。",
-  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint": "以當地時間輸入產生摘要的時刻，格式為 HH:MM。",
+  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint":
+    "以當地時間輸入產生摘要的時刻，格式為 HH:MM。",
   "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint": "只在摘要中顯示的通知類型。",
-  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint": "以 Unix 毫秒時間戳設定勿擾結束時間。填 null 可恢復通知。日曆的專注時間仍然有效。",
+  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint":
+    "以 Unix 毫秒時間戳設定勿擾結束時間。填 null 可恢復通知。日曆的專注時間仍然有效。",
   "flows.actionInput.notifications.attention.present.id.hint": "輸入待處理事項 ID。",
   "flows.actionInput.notifications.attention.present.id.label": "項目 ID",
   "flows.actionInput.notifications.attention.restore.id.hint": "輸入已略過的事項 ID。",
@@ -4231,9 +4545,11 @@ export default {
   "flows.actionInput.notifications.device.register.appId.hint": "輸入應用程式的套件識別碼或套件名稱。",
   "flows.actionInput.notifications.device.register.environment.hint": "使用 Apple 沙盒的 iOS 版本請選擇開發環境。",
   "flows.actionInput.notifications.device.register.name.hint": "輸入自訂裝置名稱。",
-  "flows.actionInput.notifications.device.register.service.hint": "iOS 使用 Apple APNs。Android 優先使用 Google FCM，無法使用時改選手機廠商的服務。",
+  "flows.actionInput.notifications.device.register.service.hint":
+    "iOS 使用 Apple APNs。Android 優先使用 Google FCM，無法使用時改選手機廠商的服務。",
   "flows.actionInput.notifications.device.register.token.hint": "輸入推送服務提供給應用程式的裝置權杖或註冊 ID。",
-  "flows.actionInput.notifications.device.register.voipToken.hint": "iOS 透過 CallKit 報告通話時輸入 PushKit 權杖，否則留空。",
+  "flows.actionInput.notifications.device.register.voipToken.hint":
+    "iOS 透過 CallKit 報告通話時輸入 PushKit 權杖，否則留空。",
   "flows.actionInput.notifications.device.revoke.device.hint": "從裝置清單中選擇裝置。",
   "flows.actionInput.notifications.device.unregister.device.hint": "從裝置清單中選擇裝置。",
   "flows.actionInput.notifications.mention.undo.mention.hint": "選擇待處理的提及。",
@@ -4241,7 +4557,8 @@ export default {
   "flows.actionInput.notifications.notice.list.limit.hint": "預設傳回 20 項。",
   "flows.actionInput.notifications.notice.send.audience.hint": "選擇機構全體成員（不包括訪客）、群組及其子群組或個人。",
   "flows.actionInput.notifications.notice.send.audience.id.hint": "輸入群組或用戶 ID，發送給整個機構時請留空。",
-  "flows.actionInput.notifications.notice.send.channels.hint": "選擇鈴鐺通知、手機推送或電郵。機構須啟用發信功能才能使用電郵。",
+  "flows.actionInput.notifications.notice.send.channels.hint":
+    "選擇鈴鐺通知、手機推送或電郵。機構須啟用發信功能才能使用電郵。",
   "flows.actionInput.notifications.notice.send.text.hint": "以純文字輸入公告內容。",
   "flows.actionInput.notifications.notice.send.title.hint": "用一行概述公告主題。",
   "flows.actionInput.notifications.notice.send.urgency.hint": "高優先次序的公告會像私人訊息一樣喚醒手機。",
@@ -4309,7 +4626,8 @@ export default {
   "flows.actionInput.office.board.add.items.item.relation.option.identifying": "識別關係",
   "flows.actionInput.office.board.add.items.item.relation.option.nonIdentifying": "非識別關係",
   "flows.actionInput.office.board.add.items.item.relation.option.realization": "實現",
-  "flows.actionInput.office.board.add.items.item.rows.hint": "類別圖按屬性和方法分組。實體每行依次填入鍵、欄位和類型。思維導圖每行填入一條不含根節點的分支路徑。",
+  "flows.actionInput.office.board.add.items.item.rows.hint":
+    "類別圖按屬性和方法分組。實體每行依次填入鍵、欄位和類型。思維導圖每行填入一條不含根節點的分支路徑。",
   "flows.actionInput.office.board.add.items.item.shape.hint": "預設形狀為圓角矩形（roundRect）。",
   "flows.actionInput.office.board.add.items.item.text.hint": "類別、實體和思維導圖必須有標題。連接線可填寫關係名稱。",
   "flows.actionInput.office.board.add.items.item.to.hint": "連接線可使用元素 ID 或先前項目的鍵。",
@@ -4333,7 +4651,8 @@ export default {
   "flows.actionInput.office.board.change.top.hint": "以白板原點為基準，使用白板單位。",
   "flows.actionInput.office.board.change.width.hint": "以白板原點為基準，使用白板單位。",
   "flows.actionInput.office.board.read.id.hint": "從檔案清單取得目標檔案的 ID。",
-  "flows.actionInput.office.comment.add.attachments.hint": "按順序輸入你可讀取的雲端硬碟檔案 ID。每位讀者仍須有相應權限。",
+  "flows.actionInput.office.comment.add.attachments.hint":
+    "按順序輸入你可讀取的雲端硬碟檔案 ID。每位讀者仍須有相應權限。",
   "flows.actionInput.office.comment.add.cell.hint": "輸入儲存格地址，例如 B2。",
   "flows.actionInput.office.comment.add.elementId.hint": "輸入簡報或白板中的元素 ID。",
   "flows.actionInput.office.comment.add.id.hint": "從檔案清單取得目標檔案的 ID。",
@@ -4350,7 +4669,8 @@ export default {
   "flows.actionInput.office.comment.delete.commentId.hint": "輸入要刪除的單則留言 ID。留空會刪除整個討論串。",
   "flows.actionInput.office.comment.delete.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.comment.delete.threadId.hint": "從留言清單取得討論串 ID。",
-  "flows.actionInput.office.comment.edit.attachments.hint": "按順序輸入你可讀取的雲端硬碟檔案 ID。每位讀者仍須有相應權限。",
+  "flows.actionInput.office.comment.edit.attachments.hint":
+    "按順序輸入你可讀取的雲端硬碟檔案 ID。每位讀者仍須有相應權限。",
   "flows.actionInput.office.comment.edit.commentId.hint": "從留言清單取得留言 ID。",
   "flows.actionInput.office.comment.edit.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.comment.edit.mentions.hint": "每位被提及的人會在機構設定的延遲時間過後收到一次通知。",
@@ -4367,13 +4687,15 @@ export default {
   "flows.actionInput.office.comment.reaction.set.commentId.hint": "從留言清單取得留言 ID。",
   "flows.actionInput.office.comment.reaction.set.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.comment.reaction.set.threadId.hint": "從留言清單取得討論串 ID。",
-  "flows.actionInput.office.comment.reply.attachments.hint": "按順序輸入你可讀取的雲端硬碟檔案 ID。每位讀者仍須有相應權限。",
+  "flows.actionInput.office.comment.reply.attachments.hint":
+    "按順序輸入你可讀取的雲端硬碟檔案 ID。每位讀者仍須有相應權限。",
   "flows.actionInput.office.comment.reply.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.comment.reply.mentions.hint": "每位被提及的人會在機構設定的延遲時間過後收到一次通知。",
   "flows.actionInput.office.comment.reply.mentions.item.person.hint": "從人員搜尋結果取得通訊錄 ID。",
   "flows.actionInput.office.comment.reply.mentions.item.replace.hint": "用提及取代首次相符的文字，留空則加到末尾。",
   "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint": "提及此人，但一律不發送通知。",
-  "flows.actionInput.office.comment.reply.replyToCommentId.hint": "輸入同一討論串中要回覆的留言 ID。留空則回覆整個討論串。",
+  "flows.actionInput.office.comment.reply.replyToCommentId.hint":
+    "輸入同一討論串中要回覆的留言 ID。留空則回覆整個討論串。",
   "flows.actionInput.office.comment.reply.text.hint": "換行會開始新段落。要提及人員，請另填提及清單。",
   "flows.actionInput.office.comment.reply.threadId.hint": "從留言清單取得討論串 ID。",
   "flows.actionInput.office.comment.resolve.id.hint": "從檔案清單取得目標檔案的 ID。",
@@ -4392,16 +4714,19 @@ export default {
   "flows.actionInput.office.doc.condense.instructions.hint": "可說明精簡時要保留的內容。",
   "flows.actionInput.office.doc.condense.maxWords.hint": "可指定目標字數上限。",
   "flows.actionInput.office.doc.condense.mode.hint": "寫入時預設取代已選範圍，如未選取則插入。",
-  "flows.actionInput.office.doc.condense.range.hint": "可用已儲存修訂版本的 UTF-16 偏移量指定選取範圍，包括起點，不包括終點。",
+  "flows.actionInput.office.doc.condense.range.hint":
+    "可用已儲存修訂版本的 UTF-16 偏移量指定選取範圍，包括起點，不包括終點。",
   "flows.actionInput.office.doc.condense.range.segment.hint": "可指定頁首或頁尾的區段 ID。",
   "flows.actionInput.office.doc.condense.style.hint": "預設使用精簡模式，也可選擇要點或管理層摘要。",
   "flows.actionInput.office.doc.condense.style.label": "摘要格式",
   "flows.actionInput.office.doc.draft.expectedRevision.hint": "指定文件時，請輸入目前所見的確切已儲存修訂版本。",
   "flows.actionInput.office.doc.draft.id.hint": "可指定目前開啟的文件或智能文件。",
   "flows.actionInput.office.doc.draft.instructions.hint": "說明文件主題、讀者和其他要求。",
-  "flows.actionInput.office.doc.draft.sample.hint": "輸入可讀取的文件或智能文件 ID，參考其標題結構和語氣。原文不會變更。",
+  "flows.actionInput.office.doc.draft.sample.hint":
+    "輸入可讀取的文件或智能文件 ID，參考其標題結構和語氣。原文不會變更。",
   "flows.actionInput.office.doc.draft.sample.label": "風格參考文件",
-  "flows.actionInput.office.doc.draft.sources.hint": "輸入可讀取的文件、智能文件或簡報 ID。不可使用受保護內容。預設最多 5 份，每份讀取量由機構限制。",
+  "flows.actionInput.office.doc.draft.sources.hint":
+    "輸入可讀取的文件、智能文件或簡報 ID。不可使用受保護內容。預設最多 5 份，每份讀取量由機構限制。",
   "flows.actionInput.office.doc.draft.style.hint": "可指定語氣或寫作風格，例如簡潔正式。",
   "flows.actionInput.office.doc.draft.style.label": "寫作風格",
   "flows.actionInput.office.doc.illustrate.expectedRevision.hint": "指定文件時，請輸入確切的已儲存修訂版本。",
@@ -4429,7 +4754,8 @@ export default {
   "flows.actionInput.office.doc.image.place.mediaType.option.image/webp": "WebP 圖片",
   "flows.actionInput.office.doc.image.place.width.hint": "寬度以像素為單位。",
   "flows.actionInput.office.doc.image.place.width.label": "顯示寬度",
-  "flows.actionInput.office.doc.place.beforeParagraph.hint": "插入時指定段落 ID，內容會插入該段之前。留空則附加至文末。",
+  "flows.actionInput.office.doc.place.beforeParagraph.hint":
+    "插入時指定段落 ID，內容會插入該段之前。留空則附加至文末。",
   "flows.actionInput.office.doc.place.blocks.hint": "按順序輸入已核對的標題和段落。",
   "flows.actionInput.office.doc.place.blocks.item.kind.hint": "選擇章節標題或正文段落。",
   "flows.actionInput.office.doc.place.blocks.item.level.hint": "只供標題使用，層級為 1 至 6。",
@@ -4440,20 +4766,26 @@ export default {
   "flows.actionInput.office.doc.place.mode.hint": "選擇插入草稿或用草稿取代整篇正文。",
   "flows.actionInput.office.doc.proofread.accepted.hint": "直接套用已接受的原文和替換文字配對，毋須再次調用模型。",
   "flows.actionInput.office.doc.proofread.apply.hint": "預設只傳回建議供審核，也可選擇寫入文件。",
-  "flows.actionInput.office.doc.proofread.correctedText.hint": "將已審核的替換文字直接寫入指定修訂版本，毋須再次調用模型。",
+  "flows.actionInput.office.doc.proofread.correctedText.hint":
+    "將已審核的替換文字直接寫入指定修訂版本，毋須再次調用模型。",
   "flows.actionInput.office.doc.proofread.expectedRevision.hint": "輸入文件已儲存的確切修訂版本。",
   "flows.actionInput.office.doc.proofread.focus.hint": "可說明校對重點，例如正式語氣或標點。",
   "flows.actionInput.office.doc.proofread.id.hint": "從檔案清單取得目標檔案的 ID。",
-  "flows.actionInput.office.doc.proofread.range.hint": "可用已儲存修訂版本的 UTF-16 偏移量指定選取範圍，包括起點，不包括終點。",
+  "flows.actionInput.office.doc.proofread.range.hint":
+    "可用已儲存修訂版本的 UTF-16 偏移量指定選取範圍，包括起點，不包括終點。",
   "flows.actionInput.office.doc.proofread.range.segment.hint": "可指定頁首或頁尾的區段 ID。",
-  "flows.actionInput.office.doc.read.expectedDigest.hint": "整份文件顯示文字的 UTF-8 內容須與已核對的 SHA-256 摘要相符。",
+  "flows.actionInput.office.doc.read.expectedDigest.hint":
+    "整份文件顯示文字的 UTF-8 內容須與已核對的 SHA-256 摘要相符。",
   "flows.actionInput.office.doc.read.id.hint": "從檔案清單取得目標檔案的 ID。",
-  "flows.actionInput.office.doc.read.includeStructure.hint": "讀取整份文件時，先列出修訂版本、版面配置，以及原生表格、分欄組、清單和剔選框的數目。",
+  "flows.actionInput.office.doc.read.includeStructure.hint":
+    "讀取整份文件時，先列出修訂版本、版面配置，以及原生表格、分欄組、清單和剔選框的數目。",
   "flows.actionInput.office.doc.read.includeStructure.label": "包含文件結構",
-  "flows.actionInput.office.doc.read.range.hint": "輸入已儲存修訂版本中的 UTF-16 選取範圍偏移量，包括起點，不包括終點。",
+  "flows.actionInput.office.doc.read.range.hint":
+    "輸入已儲存修訂版本中的 UTF-16 選取範圍偏移量，包括起點，不包括終點。",
   "flows.actionInput.office.doc.read.range.segment.hint": "可指定頁首或頁尾 ID，留空則使用正文。",
   "flows.actionInput.office.doc.read.summaryRevision.hint": "行內摘要所依據的已確認原生修訂版本。",
-  "flows.actionInput.office.doc.speak.callback.hint": "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
+  "flows.actionInput.office.doc.speak.callback.hint":
+    "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
   "flows.actionInput.office.doc.speak.expectedRevision.hint": "可指定合成語音前須相符的文件修訂版本。",
   "flows.actionInput.office.doc.speak.folder.hint": "預設與文件存放在一起。null 代表「我的檔案」根目錄。",
   "flows.actionInput.office.doc.speak.id.hint": "從檔案清單取得目標檔案的 ID。",
@@ -4461,21 +4793,28 @@ export default {
   "flows.actionInput.office.doc.speak.name.hint": "預設在文件名稱後加上音訊標記和副檔名。",
   "flows.actionInput.office.doc.speak.voice.hint": "可指定已設定模型提供的音色名稱。",
   "flows.actionInput.office.doc.spoken.get.id.hint": "從檔案清單取得目標檔案的 ID。",
-  "flows.actionInput.office.doc.write.expectedWorktree.hint": "只寫入指定的開啟中工作樹。如目標是原始檔案或其他工作樹，則停止操作。",
+  "flows.actionInput.office.doc.write.expectedWorktree.hint":
+    "只寫入指定的開啟中工作樹。如目標是原始檔案或其他工作樹，則停止操作。",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "指定的工作副本 ID",
   "flows.actionInput.office.doc.write.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.doc.write.mode.hint": "預設寫入選取範圍，如未選取則加到文末。",
-  "flows.actionInput.office.doc.write.range.hint": "輸入已儲存修訂版本中的 UTF-16 選取範圍偏移量，包括起點，不包括終點。",
+  "flows.actionInput.office.doc.write.range.hint":
+    "輸入已儲存修訂版本中的 UTF-16 選取範圍偏移量，包括起點，不包括終點。",
   "flows.actionInput.office.doc.write.range.segment.hint": "可指定頁首或頁尾 ID，留空則使用正文。",
   "flows.actionInput.office.doc.write.summaryRevision.hint": "行內摘要所依據的已確認原生修訂版本。",
   "flows.actionInput.office.doc.write.text.hint": "輸入要寫入的文字。",
-  "flows.actionInput.office.document.create.hint": "按檔案類型選擇編輯器。建立智能表格時請填寫欄位和記錄。只有試算表接受按行排列的儲存格資料。",
-  "flows.actionInput.office.document.create.base.hint": "同時建立欄位和記錄。第一個欄位是文字主欄位。欄位名稱必須完全相符。",
-  "flows.actionInput.office.document.create.base.fields.item.type.hint": "選擇可寫入的欄位類型。主欄位須為文字，此工具不支援建立公式欄位。",
-  "flows.actionInput.office.document.create.base.fields.item.options.hint": "單選和多選欄位請提供選項名稱清單，毋須填寫識別碼。",
+  "flows.actionInput.office.document.create.hint":
+    "按檔案類型選擇編輯器。建立智能表格時請填寫欄位和記錄。只有試算表接受按行排列的儲存格資料。",
+  "flows.actionInput.office.document.create.base.hint":
+    "同時建立欄位和記錄。第一個欄位是文字主欄位。欄位名稱必須完全相符。",
+  "flows.actionInput.office.document.create.base.fields.item.type.hint":
+    "選擇可寫入的欄位類型。主欄位須為文字，此工具不支援建立公式欄位。",
+  "flows.actionInput.office.document.create.base.fields.item.options.hint":
+    "單選和多選欄位請提供選項名稱清單，毋須填寫識別碼。",
   "flows.actionInput.office.document.create.brief.hint": "未啟用機構品牌樣式時，為新內容套用簡報摘要樣式。",
   "flows.actionInput.office.document.create.brief.label": "使用簡報樣式",
-  "flows.actionInput.office.document.create.decimalPlaces.hint": "只適用於試算表。設定數值和公式結果顯示的小數位數，不會更改實際數值。",
+  "flows.actionInput.office.document.create.decimalPlaces.hint":
+    "只適用於試算表。設定數值和公式結果顯示的小數位數，不會更改實際數值。",
   "flows.actionInput.office.document.create.decimalPlaces.label": "小數位數",
   "flows.actionInput.office.document.create.folder.hint": "輸入目的地資料夾或共用雲端硬碟 ID。留空則在最上層建立。",
   "flows.actionInput.office.document.create.folder.label": "儲存位置",
@@ -4488,31 +4827,41 @@ export default {
   "flows.actionInput.office.document.create.kind.option.smartdoc": "智能文件",
   "flows.actionInput.office.document.create.name.hint": "為新檔案命名。",
   "flows.actionInput.office.document.create.name.label": "名稱",
-  "flows.actionInput.office.document.create.rows.hint": "由上而下逐行輸入，每行由 A 欄開始。儲存格可填文字、數字、true、false 或 null（空白）。以 = 開頭的文字視為公式。",
+  "flows.actionInput.office.document.create.rows.hint":
+    "由上而下逐行輸入，每行由 A 欄開始。儲存格可填文字、數字、true、false 或 null（空白）。以 = 開頭的文字視為公式。",
   "flows.actionInput.office.document.create.rows.label": "初始數據",
   "flows.actionInput.office.document.create.slides.hint": "按展示順序提供初始投影片。",
   "flows.actionInput.office.document.create.slides.item.body.hint": "每行一個段落，以項目符號顯示。",
-  "flows.actionInput.office.document.create.slides.item.layout.hint": "如第一張投影片只有標題，預設使用標題版面配置，否則使用標題及正文。",
+  "flows.actionInput.office.document.create.slides.item.layout.hint":
+    "如第一張投影片只有標題，預設使用標題版面配置，否則使用標題及正文。",
   "flows.actionInput.office.document.create.slides.item.notes.hint": "輸入講者備註。",
   "flows.actionInput.office.document.create.slides.item.notes.label": "講者備註",
   "flows.actionInput.office.document.create.slides.label": "投影片",
-  "flows.actionInput.office.document.create.text.hint": "一般文件和智能文件均支援 Markdown。段落間請留空行。只有智能文件支援分欄組。",
+  "flows.actionInput.office.document.create.text.hint":
+    "一般文件和智能文件均支援 Markdown。段落間請留空行。只有智能文件支援分欄組。",
   "flows.actionInput.office.document.create.text.label": "內文",
-  "flows.actionInput.office.document.export.callback.hint": "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
-  "flows.actionInput.office.document.export.folder.hint": "預設儲存在文件所在的資料夾。填 null 代表「我的檔案」根目錄。",
-  "flows.actionInput.office.document.export.format.hint": "試算表和智能表格預設匯出為 XLSX，文件為 DOCX，簡報和白板為 PPTX，PDF 保留原格式。",
+  "flows.actionInput.office.document.export.callback.hint":
+    "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
+  "flows.actionInput.office.document.export.folder.hint":
+    "預設儲存在文件所在的資料夾。填 null 代表「我的檔案」根目錄。",
+  "flows.actionInput.office.document.export.format.hint":
+    "試算表和智能表格預設匯出為 XLSX，文件為 DOCX，簡報和白板為 PPTX，PDF 保留原格式。",
   "flows.actionInput.office.document.export.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.document.export.name.hint": "預設使用文件名稱加上該格式的副檔名。",
-  "flows.actionInput.office.document.export.part.hint": "匯出 CSV 或 TSV 時，按名稱選擇工作表或資料表，預設使用第一個。",
+  "flows.actionInput.office.document.export.part.hint":
+    "匯出 CSV 或 TSV 時，按名稱選擇工作表或資料表，預設使用第一個。",
   "flows.actionInput.office.document.export.part.label": "工作表或表格名稱",
   "flows.actionInput.office.document.locale.get.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.document.locale.update.calculationLocale.hint": "輸入 BCP 47 地區標籤，例如 de-DE。",
-  "flows.actionInput.office.document.locale.update.calculationTimeZone.hint": "目前的引擎不支援更改時區，只接受原有時區。",
-  "flows.actionInput.office.document.locale.update.contentLanguage.hint": "輸入 BCP 47 語言標籤，例如 zh-CN。無法判定語言時填 und。",
+  "flows.actionInput.office.document.locale.update.calculationTimeZone.hint":
+    "目前的引擎不支援更改時區，只接受原有時區。",
+  "flows.actionInput.office.document.locale.update.contentLanguage.hint":
+    "輸入 BCP 47 語言標籤，例如 zh-CN。無法判定語言時填 und。",
   "flows.actionInput.office.document.locale.update.expectedVersion.hint": "輸入要修改的版本。",
   "flows.actionInput.office.document.locale.update.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.export.get.id.hint": "輸入匯出操作傳回的檔案 ID。",
-  "flows.actionInput.office.image.isolate.data.hint": "輸入 Base64 編碼的 PNG、JPEG 或 WebP 原圖。如已提供 sourceFileId，請留空。",
+  "flows.actionInput.office.image.isolate.data.hint":
+    "輸入 Base64 編碼的 PNG、JPEG 或 WebP 原圖。如已提供 sourceFileId，請留空。",
   "flows.actionInput.office.image.isolate.expectedRevision.hint": "輸入目標文件或簡報的確切已儲存修訂版本。",
   "flows.actionInput.office.image.isolate.id.hint": "可指定文件、智能文件或簡報 ID，在移除背景前驗證權限和修訂版本。",
   "flows.actionInput.office.image.isolate.mediaType.hint": "選取與圖片數據相符的媒體類型。",
@@ -4520,12 +4869,15 @@ export default {
   "flows.actionInput.office.image.isolate.sourceFileId.hint": "可輸入你能讀取的 PNG、JPEG 或 WebP 雲端硬碟檔案 ID。",
   "flows.actionInput.office.image.isolate.subject.hint": "可描述要保留的前景主體，例如紅色咖啡杯。",
   "flows.actionInput.office.mention.create.cell.hint": "輸入儲存格地址，例如 B2。",
-  "flows.actionInput.office.mention.create.elementId.hint": "指定要寫入的圖形、文字方塊或預留位置。文件預設在正文中提及。",
+  "flows.actionInput.office.mention.create.elementId.hint":
+    "指定要寫入的圖形、文字方塊或預留位置。文件預設在正文中提及。",
   "flows.actionInput.office.mention.create.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.mention.create.pageId.hint": "從簡報取得投影片 ID。",
   "flows.actionInput.office.mention.create.person.hint": "輸入該人員的通訊錄 ID。",
-  "flows.actionInput.office.mention.create.replace.hint": "逐字輸入要以提及取代的原文。原文和新增文字只可填寫其中一項。",
-  "flows.actionInput.office.mention.create.share.hint": "如被提及的人無法讀取檔案，發佈提及後才會授予此角色。審核草稿不會授權。",
+  "flows.actionInput.office.mention.create.replace.hint":
+    "逐字輸入要以提及取代的原文。原文和新增文字只可填寫其中一項。",
+  "flows.actionInput.office.mention.create.share.hint":
+    "如被提及的人無法讀取檔案，發佈提及後才會授予此角色。審核草稿不會授權。",
   "flows.actionInput.office.mention.create.sheetId.hint": "從範圍清單取得工作表 ID，預設使用第一張。",
   "flows.actionInput.office.mention.create.text.hint": "在文末提及前加入一行文字，與取代原文二選一。",
   "flows.actionInput.office.mention.create.withoutNotifying.hint": "提及此人，但一律不發送通知。",
@@ -4536,7 +4888,8 @@ export default {
   "flows.actionInput.office.part.grant.file.hint": "從檔案清單取得文件 ID。",
   "flows.actionInput.office.part.grant.part.hint": "從受保護部分清單取得 ID。",
   "flows.actionInput.office.part.grant.subject.hint": "選擇用戶或服務帳戶、群組、機構全體成員或模組管理的人員集合。",
-  "flows.actionInput.office.part.grant.subject.kind.hint": "選擇用戶、群組、全體成員、機構角色、機構目標對象或聊天對話。",
+  "flows.actionInput.office.part.grant.subject.kind.hint":
+    "選擇用戶、群組、全體成員、機構角色、機構目標對象或聊天對話。",
   "flows.actionInput.office.part.list.file.hint": "從檔案清單取得文件 ID。",
   "flows.actionInput.office.part.protect.edit.hint": "允許所有編輯者編輯，或只限設定保護者、指定人士和檔案擁有人。",
   "flows.actionInput.office.part.protect.file.hint": "從檔案清單取得文件 ID。",
@@ -4544,13 +4897,16 @@ export default {
   "flows.actionInput.office.part.protect.object.entity.hint": "指定文件實體類型，例如表格、繪圖或自訂範圍。",
   "flows.actionInput.office.part.protect.object.entity.label": "文件實體類型",
   "flows.actionInput.office.part.protect.object.hint": "指定試算表以外的文件物件。",
-  "flows.actionInput.office.part.protect.object.id.hint": "輸入原生物件 ID，段落或分節由 1 起編號。保護所有母片和版面配置時留空。",
+  "flows.actionInput.office.part.protect.object.id.hint":
+    "輸入原生物件 ID，段落或分節由 1 起編號。保護所有母片和版面配置時留空。",
   "flows.actionInput.office.part.protect.object.in.hint": "指定物件所在的頁面、表格、頁首、頁尾或註解。",
   "flows.actionInput.office.part.protect.object.on.hint": "選擇元素所在的頁面類型，預設為投影片。",
   "flows.actionInput.office.part.protect.object.on.label": "頁面類型",
   "flows.actionInput.office.part.protect.people.hint": "除你以外可編輯的人士。",
-  "flows.actionInput.office.part.protect.people.item.kind.hint": "選擇用戶、群組、全體成員、機構角色、機構目標對象或聊天對話。",
-  "flows.actionInput.office.part.protect.people.itemHint": "選擇用戶或服務帳戶、群組、機構全體成員或模組管理的人員集合。",
+  "flows.actionInput.office.part.protect.people.item.kind.hint":
+    "選擇用戶、群組、全體成員、機構角色、機構目標對象或聊天對話。",
+  "flows.actionInput.office.part.protect.people.itemHint":
+    "選擇用戶或服務帳戶、群組、機構全體成員或模組管理的人員集合。",
   "flows.actionInput.office.part.protect.range.hint": "輸入儲存格範圍，例如 A1:C10。只指定工作表會保護整張表。",
   "flows.actionInput.office.part.protect.sheet.hint": "輸入工作表名稱。",
   "flows.actionInput.office.part.request.file.hint": "從檔案清單取得文件 ID。",
@@ -4558,7 +4914,8 @@ export default {
   "flows.actionInput.office.part.revoke.file.hint": "從檔案清單取得文件 ID。",
   "flows.actionInput.office.part.revoke.part.hint": "從受保護部分清單取得 ID。",
   "flows.actionInput.office.part.revoke.subject.hint": "選擇用戶或服務帳戶、群組、機構全體成員或模組管理的人員集合。",
-  "flows.actionInput.office.part.revoke.subject.kind.hint": "選擇用戶、群組、全體成員、機構角色、機構目標對象或聊天對話。",
+  "flows.actionInput.office.part.revoke.subject.kind.hint":
+    "選擇用戶、群組、全體成員、機構角色、機構目標對象或聊天對話。",
   "flows.actionInput.office.part.unprotect.file.hint": "從檔案清單取得文件 ID。",
   "flows.actionInput.office.part.unprotect.part.hint": "從受保護部分清單取得 ID。",
   "flows.actionInput.office.part.update.edit.hint": "允許所有編輯者編輯，或只限設定保護者、指定人士和檔案擁有人。",
@@ -4574,7 +4931,8 @@ export default {
   "flows.actionInput.office.presentation.generate.outline.slides.hint": "依次列出要加入的投影片。",
   "flows.actionInput.office.presentation.generate.outline.slides.item.points.hint": "每行簡述一個投影片重點。",
   "flows.actionInput.office.presentation.generate.outline.title.hint": "輸入簡報標題。",
-  "flows.actionInput.office.presentation.generate.sources.hint": "輸入可讀取的文件、智能文件或簡報 ID。不可使用受保護內容。預設最多 5 份，每份讀取量由機構限制。",
+  "flows.actionInput.office.presentation.generate.sources.hint":
+    "輸入可讀取的文件、智能文件或簡報 ID。不可使用受保護內容。預設最多 5 份，每份讀取量由機構限制。",
   "flows.actionInput.office.presentation.outline.instructions.hint": "說明簡報主題、對象及其他要求。",
   "flows.actionInput.office.presentation.outline.outline.hint": "提供現有大綱，以便按新要求重新規劃。",
   "flows.actionInput.office.presentation.outline.outline.slides.hint": "依次列出要加入的投影片。",
@@ -4582,7 +4940,8 @@ export default {
   "flows.actionInput.office.presentation.outline.outline.title.hint": "輸入簡報標題。",
   "flows.actionInput.office.presentation.outline.slides.hint": "預設按指示或由模型決定張數。機構上限預設為 20 張。",
   "flows.actionInput.office.presentation.outline.slides.label": "投影片數目",
-  "flows.actionInput.office.presentation.outline.sources.hint": "輸入可讀取的文件、智能文件或簡報 ID。不可使用受保護內容。預設最多 5 份，每份讀取量由機構限制。",
+  "flows.actionInput.office.presentation.outline.sources.hint":
+    "輸入可讀取的文件、智能文件或簡報 ID。不可使用受保護內容。預設最多 5 份，每份讀取量由機構限制。",
   "flows.actionInput.office.range.append.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.range.append.name.hint": "輸入重新命名後仍有效的命名範圍 ID，與表格 ID 二選一。",
   "flows.actionInput.office.range.append.record.hint": "按欄標題輸入文字、數字或布林值，未指定的欄留空。",
@@ -4615,7 +4974,8 @@ export default {
   "flows.actionInput.office.sheet.ai.cell.contextRange.hint": "可指定上下文範圍，例如 A2:B5，列數相同時逐列配對。",
   "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint": "寫入前須吻合的試算表已儲存修訂版本。",
   "flows.actionInput.office.sheet.ai.cell.id.hint": "從檔案清單取得目標檔案的 ID。",
-  "flows.actionInput.office.sheet.ai.cell.prompt.hint": "輸入目標儲存格或範圍的提示詞，留空則計算範圍或工作表內現有的 =AI(...) 公式。",
+  "flows.actionInput.office.sheet.ai.cell.prompt.hint":
+    "輸入目標儲存格或範圍的提示詞，留空則計算範圍或工作表內現有的 =AI(...) 公式。",
   "flows.actionInput.office.sheet.ai.cell.range.hint": "批量計算範圍，例如 C2:C5，或要掃描 =AI() 公式的範圍。",
   "flows.actionInput.office.sheet.ai.cell.sheet.hint": "工作表名稱，預設為第一張。",
   "flows.actionInput.office.sheet.canvas.apply.hint": "預設只預覽，調整後可選擇寫入活頁簿。",
@@ -4628,7 +4988,8 @@ export default {
   "flows.actionInput.office.sheet.canvas.canvas.sheetName.hint": "輸入目標工作表名稱。",
   "flows.actionInput.office.sheet.canvas.canvas.summary.hint": "簡述試算表畫布追蹤的內容。",
   "flows.actionInput.office.sheet.canvas.canvas.tables.hint": "輸入包含欄標題、資料列及公式的結構化資料表。",
-  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint": "儲存格可輸入文字、數字、布林值、null 或以 = 開頭的公式。",
+  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint":
+    "儲存格可輸入文字、數字、布林值、null 或以 = 開頭的公式。",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.label": "表格列",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.title.hint": "表格區域標題。",
   "flows.actionInput.office.sheet.canvas.canvas.title.hint": "試算表畫布標題。",
@@ -4637,7 +4998,8 @@ export default {
   "flows.actionInput.office.sheet.canvas.id.hint": "可指定要套用畫布的現有試算表 ID。",
   "flows.actionInput.office.sheet.canvas.instructions.hint": "說明要建立的試算表畫布或改進要求。",
   "flows.actionInput.office.sheet.canvas.name.hint": "建立活頁簿時輸入檔案名稱。",
-  "flows.actionInput.office.sheet.canvas.sources.hint": "可提供你有權讀取的雲端硬碟文件、智能文件或簡報 ID 作為資料來源。",
+  "flows.actionInput.office.sheet.canvas.sources.hint":
+    "可提供你有權讀取的雲端硬碟文件、智能文件或簡報 ID 作為資料來源。",
   "flows.actionInput.office.sheet.cell.get.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.sheet.cell.set.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.sheet.generate.apply.hint": "預設寫入活頁簿或建立新檔案，關閉後只預覽。",
@@ -4650,18 +5012,21 @@ export default {
   "flows.actionInput.office.sheet.generate.plan.headers.hint": "按欄位次序輸入欄標題。",
   "flows.actionInput.office.sheet.generate.plan.hint": "可直接寫入已審閱的預覽方案，毋須再次調用模型。",
   "flows.actionInput.office.sheet.generate.plan.rows.hint": "輸入資料列及合計列，計算請用實際公式，例如 =SUM(B2:B5)。",
-  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint": "儲存格可輸入文字、數字、布林值、null 或以 = 開頭的公式。",
+  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint":
+    "儲存格可輸入文字、數字、布林值、null 或以 = 開頭的公式。",
   "flows.actionInput.office.sheet.generate.plan.sheetName.hint": "輸入工作表名稱。",
   "flows.actionInput.office.sheet.generate.plan.summary.hint": "簡述產生的表格及公式。",
   "flows.actionInput.office.sheet.generate.plan.title.hint": "產生的試算表或表格標題。",
   "flows.actionInput.office.sheet.generate.sheet.hint": "寫入現有活頁簿時指定目標工作表名稱。",
-  "flows.actionInput.office.sheet.generate.sources.hint": "可提供你有權讀取的雲端硬碟文件、智能文件或簡報 ID 作為資料來源。",
+  "flows.actionInput.office.sheet.generate.sources.hint":
+    "可提供你有權讀取的雲端硬碟文件、智能文件或簡報 ID 作為資料來源。",
   "flows.actionInput.office.sheet.import.currency.hint": "多種貨幣共用同一符號時，輸入相應的 ISO 4217 代碼。",
   "flows.actionInput.office.sheet.import.data.hint": "輸入 Base64 檔案資料或純文字，二選一。",
   "flows.actionInput.office.sheet.import.dateOrder.hint": "預設從檔案推斷年月日次序，有歧義時會詢問。",
   "flows.actionInput.office.sheet.import.decimalSeparator.hint": "預設從檔案中的數字推斷，無法確定時會詢問。",
   "flows.actionInput.office.sheet.import.delimiter.hint": "可用逗號、分號、直線或 Tab 字元，預設自動偵測。",
-  "flows.actionInput.office.sheet.import.encoding.hint": "可指定 UTF-8、GB18030、GBK、Big5 等編碼。預設自動偵測，無法辨認時採用地區常用編碼。",
+  "flows.actionInput.office.sheet.import.encoding.hint":
+    "可指定 UTF-8、GB18030、GBK、Big5 等編碼。預設自動偵測，無法辨認時採用地區常用編碼。",
   "flows.actionInput.office.sheet.import.folder.hint": "指定目標資料夾或共用雲端硬碟，預設為「我的檔案」根目錄。",
   "flows.actionInput.office.sheet.import.header.hint": "預設自動判斷首列是否為欄標題。",
   "flows.actionInput.office.sheet.import.header.label": "首列為標題列",
@@ -4672,7 +5037,8 @@ export default {
   "flows.actionInput.office.sheet.import.preview.dateOrder.hint": "預設從檔案推斷年月日次序，有歧義時會詢問。",
   "flows.actionInput.office.sheet.import.preview.decimalSeparator.hint": "預設從檔案中的數字推斷，無法確定時會詢問。",
   "flows.actionInput.office.sheet.import.preview.delimiter.hint": "可用逗號、分號、直線或 Tab 字元，預設自動偵測。",
-  "flows.actionInput.office.sheet.import.preview.encoding.hint": "可指定 UTF-8、GB18030、GBK、Big5 等編碼。預設自動偵測，無法辨認時採用地區常用編碼。",
+  "flows.actionInput.office.sheet.import.preview.encoding.hint":
+    "可指定 UTF-8、GB18030、GBK、Big5 等編碼。預設自動偵測，無法辨認時採用地區常用編碼。",
   "flows.actionInput.office.sheet.import.preview.header.hint": "預設自動判斷首列是否為欄標題。",
   "flows.actionInput.office.sheet.import.preview.header.label": "首列為標題列",
   "flows.actionInput.office.sheet.import.preview.leadingZeros.hint": "預設以文字保留 00123，以數字讀取則為 123。",
@@ -4705,7 +5071,8 @@ export default {
   "flows.actionInput.office.sheet.revise.edits.hint": "可直接套用預覽時已審閱的修改區塊。",
   "flows.actionInput.office.sheet.revise.edits.item.cell.hint": "修改區域左上角的儲存格地址，例如 B2。",
   "flows.actionInput.office.sheet.revise.edits.item.rows.hint": "從指定儲存格開始取代的資料列。",
-  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint": "儲存格可輸入文字、數字、布林值、null 或以 = 開頭的公式。",
+  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint":
+    "儲存格可輸入文字、數字、布林值、null 或以 = 開頭的公式。",
   "flows.actionInput.office.sheet.revise.expectedRevision.hint": "試算表確實的已儲存修訂版本。",
   "flows.actionInput.office.sheet.revise.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.sheet.revise.instructions.hint": "說明如何修改所選範圍或工作表。",
@@ -4713,7 +5080,8 @@ export default {
   "flows.actionInput.office.sheet.revise.sheet.hint": "工作表名稱，預設為第一張。",
   "flows.actionInput.office.sheet.revise.summary.hint": "可附上已審閱修改的摘要。",
   "flows.actionInput.office.sheet.write.cell.hint": "輸入左上角儲存格，例如 B2，預設為 A1。",
-  "flows.actionInput.office.sheet.write.expectedWorktree.hint": "只寫入指定的開啟中工作樹。如目標是原始檔案或其他工作樹，則停止操作。",
+  "flows.actionInput.office.sheet.write.expectedWorktree.hint":
+    "只寫入指定的開啟中工作樹。如目標是原始檔案或其他工作樹，則停止操作。",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "指定的工作副本 ID",
   "flows.actionInput.office.sheet.write.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.sheet.write.rows.hint": "由上而下逐列輸入，每列由左至右列出儲存格。",
@@ -4727,12 +5095,14 @@ export default {
   "flows.actionInput.office.skill.read.unit.option.cross-unit-formula": "跨檔案公式",
   "flows.actionInput.office.skill.read.unit.option.embed": "嵌入內容",
   "flows.actionInput.office.slide.add.at.hint": "首張新增投影片的位置由 1 起計，預設加在最後。",
-  "flows.actionInput.office.slide.add.expectedWorktree.hint": "只寫入指定的開啟中工作樹。如目標是原始檔案或其他工作樹，則停止操作。",
+  "flows.actionInput.office.slide.add.expectedWorktree.hint":
+    "只寫入指定的開啟中工作樹。如目標是原始檔案或其他工作樹，則停止操作。",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "指定的工作副本 ID",
   "flows.actionInput.office.slide.add.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.slide.add.slides.hint": "依次列出要加入的投影片。",
   "flows.actionInput.office.slide.add.slides.item.body.hint": "每行一個段落，以項目符號顯示。",
-  "flows.actionInput.office.slide.add.slides.item.layout.hint": "如第一張投影片只有標題，預設使用標題版面配置，否則使用標題及正文。",
+  "flows.actionInput.office.slide.add.slides.item.layout.hint":
+    "如第一張投影片只有標題，預設使用標題版面配置，否則使用標題及正文。",
   "flows.actionInput.office.slide.add.slides.item.notes.hint": "輸入講者備註。",
   "flows.actionInput.office.slide.add.slides.item.notes.label": "講者備註",
   "flows.actionInput.office.slide.change.bullets.hint": "將每個已覆核的段落轉為項目符號，保留現有清單。",
@@ -4747,16 +5117,19 @@ export default {
   "flows.actionInput.office.slide.change.text.hint": "用於設定標題、正文、備註或文字。正文每行一個重點。",
   "flows.actionInput.office.slide.change.to.hint": "移動後的頁碼，由 1 起計。",
   "flows.actionInput.office.slide.change.to.label": "目標頁碼",
-  "flows.actionInput.office.slide.compile.expectedRevision.hint": "只在編輯現有簡報並確認已儲存的版本時輸入，不可使用時間戳記或頁碼。",
+  "flows.actionInput.office.slide.compile.expectedRevision.hint":
+    "只在編輯現有簡報並確認已儲存的版本時輸入，不可使用時間戳記或頁碼。",
   "flows.actionInput.office.slide.compile.id.hint": "輸入目標簡報的檔案 ID。",
   "flows.actionInput.office.slide.compile.notes.label": "講者備註",
-  "flows.actionInput.office.slide.compile.svg.hint": "提供符合投影片大小的完整 SVG，預設為 960 × 540。可用形狀、路徑及文字，不支援字距、詞距或外部資源。",
+  "flows.actionInput.office.slide.compile.svg.hint":
+    "提供符合投影片大小的完整 SVG，預設為 960 × 540。可用形狀、路徑及文字，不支援字距、詞距或外部資源。",
   "flows.actionInput.office.slide.compile.svg.label": "投影片 SVG 原始碼",
   "flows.actionInput.office.slide.draft.expectedRevision.hint": "輸入你看到的現有簡報確實已儲存修訂版本。",
   "flows.actionInput.office.slide.draft.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.slide.draft.instructions.hint": "說明投影片內容或目前這張投影片的修改要求。",
   "flows.actionInput.office.slide.draft.slideId.hint": "輸入要修改的原生投影片 ID，留空則草擬新投影片。",
-  "flows.actionInput.office.slide.draft.sources.hint": "輸入可讀取的文件、智能文件或簡報 ID。不可使用受保護內容。預設最多 5 份，每份讀取量由機構限制。",
+  "flows.actionInput.office.slide.draft.sources.hint":
+    "輸入可讀取的文件、智能文件或簡報 ID。不可使用受保護內容。預設最多 5 份，每份讀取量由機構限制。",
   "flows.actionInput.office.slide.illustrate.expectedRevision.hint": "指定簡報時輸入確實的已儲存修訂版本。",
   "flows.actionInput.office.slide.illustrate.id.hint": "可指定插圖所屬的簡報 ID。",
   "flows.actionInput.office.slide.illustrate.prompt.hint": "說明插圖要呈現的內容。",
@@ -4782,7 +5155,8 @@ export default {
   "flows.actionInput.office.slide.place.expectedRevision.hint": "輸入簡報確實的已儲存修訂版本。",
   "flows.actionInput.office.slide.place.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.slide.place.slide.body.hint": "每行一個段落，以項目符號顯示。",
-  "flows.actionInput.office.slide.place.slide.layout.hint": "如第一張投影片只有標題，預設使用標題版面配置，否則使用標題及正文。",
+  "flows.actionInput.office.slide.place.slide.layout.hint":
+    "如第一張投影片只有標題，預設使用標題版面配置，否則使用標題及正文。",
   "flows.actionInput.office.slide.place.slide.notes.hint": "輸入講者備註。",
   "flows.actionInput.office.slide.place.slide.notes.label": "講者備註",
   "flows.actionInput.office.slide.place.slideId.hint": "輸入要在其後插入新頁或要取代的投影片原生 ID。",
@@ -4827,7 +5201,8 @@ export default {
   "flows.actionInput.office.version.current.id.hint": "從檔案清單取得目標檔案的 ID。",
   "flows.actionInput.office.version.snapshot.docVersion.hint": "輸入雲端硬碟版本編號，例如檔案審批時看到的版本 2。",
   "flows.actionInput.office.version.snapshot.id.hint": "從檔案清單取得目標檔案的 ID。",
-  "flows.actionInput.office.version.snapshot.inlineParts.hint": "將參照的檔案內容嵌入獨立副本。需要來源檔案的匯出權限。",
+  "flows.actionInput.office.version.snapshot.inlineParts.hint":
+    "將參照的檔案內容嵌入獨立副本。需要來源檔案的匯出權限。",
   "flows.actionInput.office.version.snapshot.inlineParts.label": "包含內嵌檔案",
   "flows.actionInput.office.version.snapshot.nativeRevision.hint": "要產生的 Univer 原生協作修訂版本編號。",
   "flows.actionInput.office.version.snapshot.revision.hint": "指定固定的內容修訂版、版本 ID 或 collab:<N>。",
@@ -5651,17 +6026,21 @@ export default {
   "flows.actionInput.organization.adminscope.list.principalId.hint": "按用戶或群組 ID 篩選範圍。",
   "flows.actionInput.organization.department.get.id.hint": "從部門清單取得部門 ID。",
   "flows.actionInput.organization.department.list.includeArchived.hint": "預設不包括已封存的部門。",
-  "flows.actionInput.organization.department.list.parentId.hint": "輸入部門 ID 只列出直屬子部門，填 null 列出頂層部門，略去則列出全部。",
+  "flows.actionInput.organization.department.list.parentId.hint":
+    "輸入部門 ID 只列出直屬子部門，填 null 列出頂層部門，略去則列出全部。",
   "flows.actionInput.organization.department.list.search.hint": "按部門名稱、代碼或顯示路徑篩選，不分大小寫。",
   "flows.actionInput.organization.department.members.id.hint": "輸入要列出成員的部門 ID。",
   "flows.actionInput.organization.department.members.includeDescendants.hint": "預設包括下級部門的成員。",
   "flows.actionInput.organization.directory.export.departmentId.hint": "按可見的部門 ID 篩選匯出的成員。",
   "flows.actionInput.organization.directory.export.includeDescendants.hint": "按部門篩選時預設包括下級部門。",
-  "flows.actionInput.organization.directory.profile.update.customAttributes.hint": "輸入自訂目錄屬性的鍵值對，值為 null 時移除該鍵。",
-  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint": "只有管理員可設定一般成員能否在目錄搜尋及名片中看到此成員。",
+  "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
+    "輸入自訂目錄屬性的鍵值對，值為 null 時移除該鍵。",
+  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
+    "只有管理員可設定一般成員能否在目錄搜尋及名片中看到此成員。",
   "flows.actionInput.organization.directory.profile.update.location.hint": "辦公室或工作地點，留空或填 null 清除。",
   "flows.actionInput.organization.directory.profile.update.phone.hint": "辦公電話，留空或填 null 清除。",
-  "flows.actionInput.organization.directory.profile.update.reading.hint": "姓名讀音可用拼音、假名或拉丁字母，留空或填 null 清除。",
+  "flows.actionInput.organization.directory.profile.update.reading.hint":
+    "姓名讀音可用拼音、假名或拉丁字母，留空或填 null 清除。",
   "flows.actionInput.organization.directory.profile.update.title.hint": "職位，留空或填 null 清除。",
   "flows.actionInput.organization.directory.profile.update.userId.hint": "目標成員的用戶 ID，預設為你本人。",
   "flows.actionInput.organization.group.browse.filter.hint": "查看可搜尋、已加入或由我管理的群組。",
@@ -5672,14 +6051,17 @@ export default {
   "flows.actionInput.organization.group.create.email.hint": "選填，此電郵地址優先於簡稱。",
   "flows.actionInput.organization.group.create.initialMembers.label": "初始成員",
   "flows.actionInput.organization.group.create.settings.archiveVisibility.hint": "選擇誰可查看群組訊息封存記錄。",
-  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint": "啟用共用收件箱的指派、狀態追蹤及處理備註。",
+  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint":
+    "啟用共用收件箱的指派、狀態追蹤及處理備註。",
   "flows.actionInput.organization.group.create.settings.discoverable.hint": "非成員能否在「所有群組」中找到此群組。",
-  "flows.actionInput.organization.group.create.settings.distributionEnabled.hint": "是否將訊息分發給群組電郵地址的收件人。",
+  "flows.actionInput.organization.group.create.settings.distributionEnabled.hint":
+    "是否將訊息分發給群組電郵地址的收件人。",
   "flows.actionInput.organization.group.create.settings.joinPolicy.hint": "選擇自由加入、申請加入或只限獲邀者。",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.ask": "申請加入",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.invited_only": "只限受邀人士",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.open": "任何人都可加入",
-  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint": "選擇不審核、只審核新成員的訊息或審核所有訊息。",
+  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint":
+    "選擇不審核、只審核新成員的訊息或審核所有訊息。",
   "flows.actionInput.organization.group.create.settings.postPolicy.hint": "選擇可在群組發帖的人士。",
   "flows.actionInput.organization.group.create.slug.hint": "未填電郵地址時，以此簡稱和已驗證的網域組成地址。",
   "flows.actionInput.organization.group.create.subscription.label": "電郵訂閱方式",
@@ -5707,26 +6089,36 @@ export default {
   "flows.actionInput.organization.group.preference.update.subscription.option.none": "不收電郵",
   "flows.actionInput.organization.group.preference.update.visit.label": "記錄此次瀏覽",
   "flows.actionInput.organization.group.recipients.id.label": "群組 ID",
-  "flows.actionInput.organization.group.settings.update.avatarPng.hint": "輸入 96 × 96 像素 PNG 頭像的 Base64 編碼。填 null 可移除自訂頭像，改為顯示可見成員的頭像。",
+  "flows.actionInput.organization.group.settings.update.avatarPng.hint":
+    "輸入 96 × 96 像素 PNG 頭像的 Base64 編碼。填 null 可移除自訂頭像，改為顯示可見成員的頭像。",
   "flows.actionInput.organization.group.settings.update.avatarPng.label": "群組頭像",
   "flows.actionInput.organization.group.settings.update.id.label": "群組 ID",
-  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint": "選擇誰可查看群組訊息封存記錄。",
-  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint": "啟用共用收件箱的指派、狀態追蹤及處理備註。",
-  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint": "非成員能否在「所有群組」中找到此群組。",
-  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint": "是否將訊息分發給群組電郵地址的收件人。",
-  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint": "選擇自由加入、申請加入或只限獲邀者。",
+  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint":
+    "選擇誰可查看群組訊息封存記錄。",
+  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint":
+    "啟用共用收件箱的指派、狀態追蹤及處理備註。",
+  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint":
+    "非成員能否在「所有群組」中找到此群組。",
+  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint":
+    "是否將訊息分發給群組電郵地址的收件人。",
+  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint":
+    "選擇自由加入、申請加入或只限獲邀者。",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.ask": "申請加入",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.invited_only": "只限受邀人士",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.open": "任何人都可加入",
-  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint": "選擇不審核、只審核新成員的訊息或審核所有訊息。",
+  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint":
+    "選擇不審核、只審核新成員的訊息或審核所有訊息。",
   "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint": "選擇可在群組發帖的人士。",
   "flows.actionInput.organization.invitation.enter.destination.id.hint": "即將加入的機構內的文件或 Chat 聊天室。",
   "flows.actionInput.organization.member.list.activeOnly.label": "只顯示活躍成員",
   "flows.actionInput.organization.member.list.department.label": "部門 ID",
-  "flows.actionInput.organization.member.list.responsibilitiesFor.hint": "輸入成員 ID，只傳回該成員及其業務與群組職責。只限管理範圍不受限制的管理員。",
+  "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
+    "輸入成員 ID，只傳回該成員及其業務與群組職責。只限管理範圍不受限制的管理員。",
   "flows.actionInput.organization.member.list.responsibilitiesFor.label": "要查詢職責的成員 ID",
-  "flows.actionInput.organization.orgchart.get.departmentId.hint": "按可見部門篩選組織架構圖，顯示主管及匯報關係的起點。",
-  "flows.actionInput.organization.orgchart.get.userId.hint": "輸入匯報關係圖的中心用戶 ID，未指定用戶及部門時預設為你本人。",
+  "flows.actionInput.organization.orgchart.get.departmentId.hint":
+    "按可見部門篩選組織架構圖，顯示主管及匯報關係的起點。",
+  "flows.actionInput.organization.orgchart.get.userId.hint":
+    "輸入匯報關係圖的中心用戶 ID，未指定用戶及部門時預設為你本人。",
   "flows.actionInput.organization.people.get.ids.hint": "輸入要讀取的 ID。",
   "flows.actionInput.organization.people.search.among.hint": "優先顯示已在此處的用戶，不擴大可見範圍。",
   "flows.actionInput.organization.people.search.ids.hint": "只配對指定 ID 的可見項目，空白清單不會配對任何項目。",
@@ -5739,13 +6131,17 @@ export default {
   "flows.actionInput.organization.people.update.userId.hint": "要設定姓名讀音的成員，預設為你本人。",
   "flows.actionInput.organization.role.get.id.hint": "機構角色 ID。",
   "flows.actionInput.organization.role.list.search.hint": "按角色名稱或描述篩選，不分大小寫。",
-  "flows.actionInput.organization.role.resolve.departmentId.hint": "目標部門 ID，略去或填 null 時使用機構根層級的預設值。",
+  "flows.actionInput.organization.role.resolve.departmentId.hint":
+    "目標部門 ID，略去或填 null 時使用機構根層級的預設值。",
   "flows.actionInput.organization.role.resolve.roleId.hint": "要解析的機構角色 ID。",
   "flows.actionInput.organization.role.resolve.userId.hint": "未指定部門時使用該成員的主要部門。",
-  "flows.actionInput.projects.identity.me.bindingTargets.hint": "只檢查指定的可讀資源。傳入空白清單只查詢角色，省略則查詢所有可見關聯。",
+  "flows.actionInput.projects.identity.me.bindingTargets.hint":
+    "只檢查指定的可讀資源。傳入空白清單只查詢角色，省略則查詢所有可見關聯。",
   "flows.actionInput.projects.identity.me.bindingTargets.label": "搜尋已連結的資源",
-  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint": "選填的顯示名稱。提交時使用雲端硬碟中的檔案名稱。",
-  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint": "雲端硬碟檔案版本清單中的儲存編號。",
+  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint":
+    "選填的顯示名稱。提交時使用雲端硬碟中的檔案名稱。",
+  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint":
+    "雲端硬碟檔案版本清單中的儲存編號。",
   "flows.actionInput.projects.project.bind.communication.item.label": "會議紀錄項目編號",
   "flows.actionInput.projects.project.create.plan.baselines.label": "任務基準計劃",
   "flows.actionInput.projects.project.create.plan.criteria.label": "驗收標準",
@@ -5759,33 +6155,42 @@ export default {
   "flows.actionInput.projects.project.create.plan.milestones.label": "里程碑",
   "flows.actionInput.projects.project.create.plan.objective.label": "項目目標",
   "flows.actionInput.projects.project.digest.summarize.label": "生成討論摘要",
-  "flows.actionInput.projects.project.get.scheduleZone.hint": "輸入 IANA 時區名稱，按該時區傳回可見任務及活動的時間表，並附上群組對話成員，不含訊息預覽。",
+  "flows.actionInput.projects.project.get.scheduleZone.hint":
+    "輸入 IANA 時區名稱，按該時區傳回可見任務及活動的時間表，並附上群組對話成員，不含訊息預覽。",
   "flows.actionInput.projects.project.get.scheduleZone.label": "排程時區",
-  "flows.actionInput.projects.project.get.taskBindingsOnly.hint": "檢查進度時只傳回可見任務及其計劃參照，略過相關檔案、訊息及活動。",
+  "flows.actionInput.projects.project.get.taskBindingsOnly.hint":
+    "檢查進度時只傳回可見任務及其計劃參照，略過相關檔案、訊息及活動。",
   "flows.actionInput.projects.project.get.taskBindingsOnly.label": "只讀取已連結的任務",
-  "flows.actionInput.projects.project.list.cards.hint": "傳回標題、摘要及日期，毋須讀取相關來源。啟用項目建議時優先傳回建議。",
+  "flows.actionInput.projects.project.list.cards.hint":
+    "傳回標題、摘要及日期，毋須讀取相關來源。啟用項目建議時優先傳回建議。",
   "flows.actionInput.projects.project.list.cards.label": "只傳回項目卡片",
   "flows.actionInput.projects.project.list.query.hint": "按項目標題搜尋。查詢一般項目建議時亦可搜尋負責人的顯示名稱。",
   "flows.actionInput.projects.project.list.recentIds.hint": "最多輸入 6 個項目 ID。按指定次序優先顯示有權查看的項目。",
   "flows.actionInput.projects.project.list.recentIds.label": "最近使用的項目",
-  "flows.actionInput.projects.project.list.relatedTo.hint": "輸入項目 ID，只建議有可見直接關聯、共用資源或其他共同參與者的項目。",
+  "flows.actionInput.projects.project.list.relatedTo.hint":
+    "輸入項目 ID，只建議有可見直接關聯、共用資源或其他共同參與者的項目。",
   "flows.actionInput.projects.project.list.relatedTo.label": "搜尋相關項目",
   "flows.actionInput.projects.project.list.suggest.hint": "只傳回選擇項目所需的簡要資料。",
   "flows.actionInput.projects.project.list.suggest.label": "傳回項目建議",
-  "flows.actionInput.projects.project.list.suggestionCursor.hint": "沿用相同篩選條件，傳入上一頁的 nextCursor 繼續查詢一般項目建議。",
+  "flows.actionInput.projects.project.list.suggestionCursor.hint":
+    "沿用相同篩選條件，傳入上一頁的 nextCursor 繼續查詢一般項目建議。",
   "flows.actionInput.projects.project.list.suggestionCursor.label": "下一頁位置",
   "flows.actionInput.projects.project.list.suggestionCursor.updatedAt.label": "上次更新時間",
   "flows.actionInput.projects.project.list.suggestionOffset.hint": "略過指定數目的可見相符項目。",
   "flows.actionInput.projects.project.list.suggestionOffset.label": "跳過的建議數目",
-  "flows.actionInput.projects.project.report.generate.generatedByKind.hint": "此欄位只用於兼容舊版流程。系統會記錄實際的產生方式。",
+  "flows.actionInput.projects.project.report.generate.generatedByKind.hint":
+    "此欄位只用於兼容舊版流程。系統會記錄實際的產生方式。",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.model": "AI 模型",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.template": "報告範本",
-  "flows.actionInput.projects.project.report.generate.purpose.hint": "進度報告會總結目前的任務及審批。項目回顧只支援文件格式。若未指定用途亦沒有回顧筆記，便會產生簡報。",
+  "flows.actionInput.projects.project.report.generate.purpose.hint":
+    "進度報告會總結目前的任務及審批。項目回顧只支援文件格式。若未指定用途亦沒有回顧筆記，便會產生簡報。",
   "flows.actionInput.projects.project.report.generate.purpose.option.progress": "進度匯報",
   "flows.actionInput.projects.project.report.generate.purpose.option.retrospective": "項目回顧",
-  "flows.actionInput.projects.project.report.generate.reviewNotes.hint": "只適用於項目回顧文件。輸入要加入的筆記，傳入空字串可產生不含筆記的回顧。",
+  "flows.actionInput.projects.project.report.generate.reviewNotes.hint":
+    "只適用於項目回顧文件。輸入要加入的筆記，傳入空字串可產生不含筆記的回顧。",
   "flows.actionInput.projects.project.report.generate.reviewNotes.label": "項目回顧筆記",
-  "flows.actionInput.projects.project.report.generate.useModel.hint": "關閉後只使用項目記錄。未設定模型時可用範本產生。",
+  "flows.actionInput.projects.project.report.generate.useModel.hint":
+    "關閉後只使用項目記錄。未設定模型時可用範本產生。",
   "flows.actionInput.projects.project.report.generate.useModel.label": "使用 AI 生成草稿",
   "flows.actionInput.projects.project.update.plan.baselines.label": "任務基準計劃",
   "flows.actionInput.projects.project.update.plan.criteria.label": "驗收標準",
@@ -5814,11 +6219,13 @@ export default {
   "flows.actionInput.recording.recording.start.mode.option.tracks": "錄製影片",
   "flows.actionInput.recording.recording.start.notes.hint": "為會議主持人產生逐字稿及附有引用來源的會議摘要。",
   "flows.actionInput.recording.recording.start.notes.label": "生成會議紀錄",
-  "flows.actionInput.recording.recording.start.oncePerCall.hint": "只可為從未錄製的通話開始錄製。已停止或刪除的錄製亦計算在內。",
+  "flows.actionInput.recording.recording.start.oncePerCall.hint":
+    "只可為從未錄製的通話開始錄製。已停止或刪除的錄製亦計算在內。",
   "flows.actionInput.recording.recording.start.quality.hint": "選擇標準畫質 720p、高清 1080p 或高細節螢幕分享。",
   "flows.actionInput.recording.recording.start.quality.option.high": "高清（1080p）",
   "flows.actionInput.recording.recording.start.quality.option.standard": "標準（720p）",
-  "flows.actionInput.recording.recording.start.upgradeRecording.hint": "選擇錄影模式並輸入目前的錄音 ID。由現在起加入畫面，保留之前的錄音。",
+  "flows.actionInput.recording.recording.start.upgradeRecording.hint":
+    "選擇錄影模式並輸入目前的錄音 ID。由現在起加入畫面，保留之前的錄音。",
   "flows.actionInput.recording.recording.start.upgradeRecording.label": "要加入視像的錄音 ID",
   "flows.actionInput.recording.recording.stop.call.hint": "從通話詳情、通話清單或加入會議的結果取得通話 ID。",
   "flows.actionInput.region.residency.check.action.hint": "選擇在當地儲存、處理資料或傳送至外部。",
@@ -5828,7 +6235,8 @@ export default {
   "flows.actionInput.region.residency.check.region.hint": "指定地區。儲存或處理資料時如留空，表示目前的部署地區。",
   "flows.actionInput.rtc.call.end.call.hint": "從通話清單、來電通知、事件或發起通話的應用程式取得通話 ID。",
   "flows.actionInput.rtc.call.get.call.hint": "從通話清單、來電通知、事件或發起通話的應用程式取得通話 ID。",
-  "flows.actionInput.rtc.call.get.stage.hint": "已入會者可只取得與舞台相關的成員、舉手及可見的加入要求。預設傳回完整名單。",
+  "flows.actionInput.rtc.call.get.stage.hint":
+    "已入會者可只取得與舞台相關的成員、舉手及可見的加入要求。預設傳回完整名單。",
   "flows.actionInput.rtc.call.leave.call.hint": "從通話清單、來電通知、事件或發起通話的應用程式取得通話 ID。",
   "flows.actionInput.rtc.call.leave.endpoint.hint": "指定要離開通話的裝置，預設為你所有的裝置。",
   "flows.actionInput.rtc.call.leave.endpoint.label": "要退出通話的裝置",
@@ -5848,10 +6256,12 @@ export default {
   "flows.actionInput.rtc.participant.restrict.reason.hint": "可私下告知參與者靜音原因，例如背景噪音。",
   "flows.actionInput.sites.analytics.get.days.hint": "按 UTC 曆日回溯，預設為 30 天。",
   "flows.actionInput.sites.analytics.get.site.hint": "從網站清單或建立結果取得網站 ID。",
-  "flows.actionInput.sites.binding.cell.read.binding.hint": "已批准的儲存格綁定名稱、ID 或編碼後的 unitId:sheetId:A1 參照。",
+  "flows.actionInput.sites.binding.cell.read.binding.hint":
+    "已批准的儲存格綁定名稱、ID 或編碼後的 unitId:sheetId:A1 參照。",
   "flows.actionInput.sites.binding.cell.read.site.hint": "從網站列表取得網站 ID。",
   "flows.actionInput.sites.binding.cell.read.version.hint": "編輯者和發佈者可指定草稿版本，預設讀取目前發佈的版本。",
-  "flows.actionInput.sites.binding.cell.write.binding.hint": "已批准的儲存格綁定名稱、ID 或編碼後的 unitId:sheetId:A1 參照。",
+  "flows.actionInput.sites.binding.cell.write.binding.hint":
+    "已批准的儲存格綁定名稱、ID 或編碼後的 unitId:sheetId:A1 參照。",
   "flows.actionInput.sites.binding.cell.write.site.hint": "從網站列表取得網站 ID。",
   "flows.actionInput.sites.binding.cell.write.version.hint": "編輯者和發佈者可指定草稿版本，預設讀取目前發佈的版本。",
   "flows.actionInput.sites.binding.describe.site.hint": "從網站列表取得網站 ID。",
@@ -5868,7 +6278,8 @@ export default {
   "flows.actionInput.sites.binding.mutate.binding.hint": "輸入頁面聲明的綁定名稱或網站綁定詳情中的 ID。",
   "flows.actionInput.sites.binding.mutate.operation.hint": "在最後一項記錄後追加一項。",
   "flows.actionInput.sites.binding.mutate.site.hint": "從網站列表取得網站 ID。",
-  "flows.actionInput.sites.binding.mutate.submission.hint": "ID 須有 8 至 100 個字母、數字、連字號或底線。重試沿用原 ID，新記錄用新 ID。",
+  "flows.actionInput.sites.binding.mutate.submission.hint":
+    "ID 須有 8 至 100 個字母、數字、連字號或底線。重試沿用原 ID，新記錄用新 ID。",
   "flows.actionInput.sites.binding.mutate.values.hint": "按欄標題填入文字、數字或布林值。",
   "flows.actionInput.sites.binding.mutate.version.hint": "編輯者和發佈者可指定草稿版本，預設讀取目前發佈的版本。",
   "flows.actionInput.sites.binding.query.binding.hint": "輸入頁面聲明的綁定名稱或網站綁定詳情中的 ID。",
@@ -5889,28 +6300,34 @@ export default {
   "flows.actionInput.sites.draft.update.baseVersion.hint": "輸入修改所依據的草稿版本。",
   "flows.actionInput.sites.draft.update.files.hint": "列出新草稿所有檔案，未列出的會移除。",
   "flows.actionInput.sites.draft.update.files.item.content.hint": "輸入檔案文字，如使用 Base64，請填入編碼後的內容。",
-  "flows.actionInput.sites.draft.update.files.item.driveFile.hint": "選擇雲端硬碟的圖片、影片或音訊。草稿變更時保留該版本。",
+  "flows.actionInput.sites.draft.update.files.item.driveFile.hint":
+    "選擇雲端硬碟的圖片、影片或音訊。草稿變更時保留該版本。",
   "flows.actionInput.sites.draft.update.files.item.encoding.hint": "文字預設用 UTF-8，非媒體二進制資料用 Base64。",
   "flows.actionInput.sites.draft.update.files.item.path.hint": "輸入網站相對路徑，例如 index.html。",
   "flows.actionInput.sites.draft.update.files.item.sha256.hint": "提交時雲端硬碟檔案內容須完全相同。",
   "flows.actionInput.sites.draft.update.put.hint": "指定要新增或取代的檔案。",
   "flows.actionInput.sites.draft.update.put.item.content.hint": "輸入檔案文字，如使用 Base64，請填入編碼後的內容。",
-  "flows.actionInput.sites.draft.update.put.item.driveFile.hint": "選擇雲端硬碟的圖片、影片或音訊。草稿變更時保留該版本。",
+  "flows.actionInput.sites.draft.update.put.item.driveFile.hint":
+    "選擇雲端硬碟的圖片、影片或音訊。草稿變更時保留該版本。",
   "flows.actionInput.sites.draft.update.put.item.encoding.hint": "文字預設用 UTF-8，非媒體二進制資料用 Base64。",
   "flows.actionInput.sites.draft.update.put.item.path.hint": "輸入網站相對路徑，例如 index.html。",
   "flows.actionInput.sites.draft.update.put.item.sha256.hint": "提交時雲端硬碟檔案內容須完全相同。",
   "flows.actionInput.sites.draft.update.remove.hint": "指定要刪除的檔案路徑。",
   "flows.actionInput.sites.draft.update.settings.hint": "設定此版本的網站顯示方式。",
   "flows.actionInput.sites.draft.update.settings.languages.default.hint": "從支援的語言中選擇。",
-  "flows.actionInput.sites.draft.update.settings.languages.hint": "依次按訪客選擇、語言偏好、預設語言配對。前綴模式按語言目錄提供頁面，缺頁時用預設語言。單頁模式共用頁面。填 null 清除聲明。",
-  "flows.actionInput.sites.draft.update.settings.languages.supported.hint": "填寫 BCP 47 標籤，例如 en-US、fr-FR 或 ar-SA。",
+  "flows.actionInput.sites.draft.update.settings.languages.hint":
+    "依次按訪客選擇、語言偏好、預設語言配對。前綴模式按語言目錄提供頁面，缺頁時用預設語言。單頁模式共用頁面。填 null 清除聲明。",
+  "flows.actionInput.sites.draft.update.settings.languages.supported.hint":
+    "填寫 BCP 47 標籤，例如 en-US、fr-FR 或 ar-SA。",
   "flows.actionInput.sites.draft.update.settings.logo.hint": "網站內的檔案路徑或 HTTPS 網址。",
-  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint": "頁面路徑、HTTPS 網址，或工作區資源類型和 ID。",
+  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint":
+    "頁面路徑、HTTPS 網址，或工作區資源類型和 ID。",
   "flows.actionInput.sites.draft.update.settings.theme.hint": "按名稱指定主題，可覆寫色碼（#rrggbb）及字型。",
   "flows.actionInput.sites.draft.update.settings.theme.primary.label": "主色",
   "flows.actionInput.sites.draft.update.settings.theme.text.label": "文字顏色",
   "flows.actionInput.sites.draft.update.site.hint": "從網站清單或建立結果取得網站 ID。",
-  "flows.actionInput.sites.draft.update.upload.hint": "輸入上載至雲端硬碟的 UTF-8 檔案 ID。每行一個 JSON 檔案描述物件，會取代草稿檔案。",
+  "flows.actionInput.sites.draft.update.upload.hint":
+    "輸入上載至雲端硬碟的 UTF-8 檔案 ID。每行一個 JSON 檔案描述物件，會取代草稿檔案。",
   "flows.actionInput.sites.draft.versions.limit.hint": "預設上限為 50 項。",
   "flows.actionInput.sites.draft.versions.site.hint": "從網站清單或建立結果取得網站 ID。",
   "flows.actionInput.sites.file.read.site.hint": "從網站清單或建立結果取得網站 ID。",
@@ -5919,12 +6336,15 @@ export default {
   "flows.actionInput.sites.part.read.start.hint": "輸入讀取相同頁面版本時傳回的起始偏移量。",
   "flows.actionInput.sites.part.replace.site.hint": "從網站清單或建立結果取得網站 ID。",
   "flows.actionInput.sites.part.replace.start.hint": "輸入讀取相同頁面版本時傳回的起始偏移量。",
-  "flows.actionInput.sites.preview.create.publication.hint": "向發佈者顯示媒體版本及受眾，並產生只適用於這次審核結果的發佈權杖。",
+  "flows.actionInput.sites.preview.create.publication.hint":
+    "向發佈者顯示媒體版本及受眾，並產生只適用於這次審核結果的發佈權杖。",
   "flows.actionInput.sites.preview.create.site.hint": "從網站清單或建立結果取得網站 ID。",
   "flows.actionInput.sites.preview.create.version.hint": "預設使用最新的草稿版本。",
-  "flows.actionInput.sites.project.create.files.hint": "指定初稿檔案。首頁用 index.html，分開綁定輸入儲存格與計算結果，即時列表須聲明同名綁定。",
+  "flows.actionInput.sites.project.create.files.hint":
+    "指定初稿檔案。首頁用 index.html，分開綁定輸入儲存格與計算結果，即時列表須聲明同名綁定。",
   "flows.actionInput.sites.project.create.files.item.content.hint": "輸入檔案文字，如使用 Base64，請填入編碼後的內容。",
-  "flows.actionInput.sites.project.create.files.item.driveFile.hint": "選擇雲端硬碟的圖片、影片或音訊。草稿變更時保留該版本。",
+  "flows.actionInput.sites.project.create.files.item.driveFile.hint":
+    "選擇雲端硬碟的圖片、影片或音訊。草稿變更時保留該版本。",
   "flows.actionInput.sites.project.create.files.item.encoding.hint": "文字預設用 UTF-8，非媒體二進制資料用 Base64。",
   "flows.actionInput.sites.project.create.files.item.path.hint": "輸入網站相對路徑，例如 index.html。",
   "flows.actionInput.sites.project.create.files.item.sha256.hint": "提交時雲端硬碟檔案內容須完全相同。",
@@ -5962,26 +6382,36 @@ export default {
   "flows.actionInput.sites.project.update.site.hint": "從網站清單或建立結果取得網站 ID。",
   "flows.actionInput.sites.proposal.accept.proposal.hint": "輸入建議 ID。",
   "flows.actionInput.sites.proposal.create.content.allow.hint": "試算表擁有人准許複製時，是否可下載記錄。",
-  "flows.actionInput.sites.proposal.create.content.direction.hint": "輸入儲存格或新增記錄表單用 readwrite，公式結果用 read。",
+  "flows.actionInput.sites.proposal.create.content.direction.hint":
+    "輸入儲存格或新增記錄表單用 readwrite，公式結果用 read。",
   "flows.actionInput.sites.proposal.create.content.direction.label": "讀寫模式",
-  "flows.actionInput.sites.proposal.create.content.fields.hint": "預設以文字顯示所有來源欄。指定欄時須照錄首行標題，保留原文。",
+  "flows.actionInput.sites.proposal.create.content.fields.hint":
+    "預設以文字顯示所有來源欄。指定欄時須照錄首行標題，保留原文。",
   "flows.actionInput.sites.proposal.create.content.fields.item.choices.hint": "填入可選的值。",
-  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint": "新增記錄時由伺服器填入提交者或時間，頁面無法設定。",
-  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint": "按原有欄標題識別欄位，插入或移動欄後仍有效。",
+  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint":
+    "新增記錄時由伺服器填入提交者或時間，頁面無法設定。",
+  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint":
+    "按原有欄標題識別欄位，插入或移動欄後仍有效。",
   "flows.actionInput.sites.proposal.create.content.fields.item.required.hint": "記錄是否必須填寫此欄位。",
   "flows.actionInput.sites.proposal.create.content.fields.item.type.hint": "預設為文字。",
   "flows.actionInput.sites.proposal.create.content.fields.item.visible.hint": "預設顯示於列表及下載內容中。",
-  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint": "是否容許表單設定此欄位，新增記錄時預設容許。",
-  "flows.actionInput.sites.proposal.create.content.hint": "直接填寫含名稱、來源檔案、工作表及目標儲存格或範圍的綁定物件。輸入格用 readwrite，各公式結果用 read。",
-  "flows.actionInput.sites.proposal.create.content.items.item.target.hint": "頁面路徑、HTTPS 網址，或工作區資源類型和 ID。",
+  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint":
+    "是否容許表單設定此欄位，新增記錄時預設容許。",
+  "flows.actionInput.sites.proposal.create.content.hint":
+    "直接填寫含名稱、來源檔案、工作表及目標儲存格或範圍的綁定物件。輸入格用 readwrite，各公式結果用 read。",
+  "flows.actionInput.sites.proposal.create.content.items.item.target.hint":
+    "頁面路徑、HTTPS 網址，或工作區資源類型和 ID。",
   "flows.actionInput.sites.proposal.create.content.items.label": "導覽項目列表",
   "flows.actionInput.sites.proposal.create.content.logo.hint": "網站內的檔案路徑或 HTTPS 網址。",
-  "flows.actionInput.sites.proposal.create.content.name.hint": "綁定名稱在網站內須唯一。列表名稱只限小寫字母、數字及連字號。單值也可用編碼後的儲存格參照。",
+  "flows.actionInput.sites.proposal.create.content.name.hint":
+    "綁定名稱在網站內須唯一。列表名稱只限小寫字母、數字及連字號。單值也可用編碼後的儲存格參照。",
   "flows.actionInput.sites.proposal.create.content.operations.hint": "顯示或編輯現有儲存格、列出記錄或新增一行。",
   "flows.actionInput.sites.proposal.create.content.sheet.hint": "從範圍列表取得工作表 ID，按範圍選擇目標時可省略。",
   "flows.actionInput.sites.proposal.create.content.source.hint": "從檔案清單取得試算表檔案 ID。",
-  "flows.actionInput.sites.proposal.create.content.target.cell.hint": "填寫單一 A1 地址（如 B2）及固定工作表 ID。只有可編輯的輸入格能用 readwrite。",
-  "flows.actionInput.sites.proposal.create.content.target.hint": "儲存格用地址和固定工作表 ID。記錄可用命名範圍或表格 ID，或以範圍地址、工作表名稱和別名建立隨插入行調整的命名範圍。",
+  "flows.actionInput.sites.proposal.create.content.target.cell.hint":
+    "填寫單一 A1 地址（如 B2）及固定工作表 ID。只有可編輯的輸入格能用 readwrite。",
+  "flows.actionInput.sites.proposal.create.content.target.hint":
+    "儲存格用地址和固定工作表 ID。記錄可用命名範圍或表格 ID，或以範圍地址、工作表名稱和別名建立隨插入行調整的命名範圍。",
   "flows.actionInput.sites.proposal.create.content.theme.hint": "按名稱指定主題，可覆寫色碼（#rrggbb）及字型。",
   "flows.actionInput.sites.proposal.create.content.theme.primary.label": "主色",
   "flows.actionInput.sites.proposal.create.content.theme.text.label": "文字顏色",
@@ -5992,7 +6422,8 @@ export default {
   "flows.actionInput.sites.proposal.reject.proposal.hint": "輸入建議 ID。",
   "flows.actionInput.sites.release.list.site.hint": "從網站清單或建立結果取得網站 ID。",
   "flows.actionInput.sites.release.publish.address.hint": "預設沿用原發佈網址名稱，或按網站名稱產生。",
-  "flows.actionInput.sites.release.publish.confirmRepair.hint": "即使綁定需修復仍發佈，修復前訪客會看到該部分無法使用。",
+  "flows.actionInput.sites.release.publish.confirmRepair.hint":
+    "即使綁定需修復仍發佈，修復前訪客會看到該部分無法使用。",
   "flows.actionInput.sites.release.publish.review.hint": "使用發佈預覽傳回的權杖。版本、媒體或受眾變更後須重新預覽。",
   "flows.actionInput.sites.release.publish.site.hint": "從網站清單或建立結果取得網站 ID。",
   "flows.actionInput.sites.release.publish.version.hint": "預設發佈最新草稿。",
@@ -6008,7 +6439,8 @@ export default {
   "flows.actionInput.todos.item.complete.steps.option.complete": "一併完成所有步驟",
   "flows.actionInput.todos.item.confirm.due.hint": "固定日期或本地日期時間，例如 2026-11-27T17:00。填 null 清除期限。",
   "flows.actionInput.todos.item.confirm.dueTimeZone.hint": "預設為個人時區，只有日期時毋須填寫。",
-  "flows.actionInput.todos.item.confirm.expectedVersion.hint": "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
+  "flows.actionInput.todos.item.confirm.expectedVersion.hint":
+    "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
   "flows.actionInput.todos.item.confirm.item.hint": "從待辦列表取得待辦事項 ID。",
   "flows.actionInput.todos.item.confirm.list.hint": "從待辦清單列表取得清單 ID。",
   "flows.actionInput.todos.item.confirm.message.hint": "任務沒有其他來源時，返回這則含任務卡的訊息。",
@@ -6027,7 +6459,8 @@ export default {
   "flows.actionInput.todos.item.create.projectAssignee.label": "項目任務負責人",
   "flows.actionInput.todos.item.create.proposed.hint": "建議的待辦事項須經擁有人確認才生效。",
   "flows.actionInput.todos.item.create.related.hint": "新增的相關成員可查看、關注並收到通知。",
-  "flows.actionInput.todos.item.create.repeat.hint": "由到期日起計的 RRULE，可用 UNTIL 或 COUNT 結束，填 null 停止重複。",
+  "flows.actionInput.todos.item.create.repeat.hint":
+    "由到期日起計的 RRULE，可用 UNTIL 或 COUNT 結束，填 null 停止重複。",
   "flows.actionInput.todos.item.create.source.anchor.at.hint": "錄製內容中的時間點，以毫秒為單位。",
   "flows.actionInput.todos.item.create.source.anchor.hint": "資源內的位置，例如會議紀要中的待辦事項。",
   "flows.actionInput.todos.item.create.source.anchor.thread.hint": "原訊息為回覆時，填入討論串首則訊息。",
@@ -6036,7 +6469,8 @@ export default {
   "flows.actionInput.todos.item.create.source.type.hint": "輸入資源類型，例如 drive.file。",
   "flows.actionInput.todos.item.create.starred.hint": "建立時預設不加星號。",
   "flows.actionInput.todos.item.create.title.hint": "用一行描述待辦事項。",
-  "flows.actionInput.todos.item.delegate.expectedVersion.hint": "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
+  "flows.actionInput.todos.item.delegate.expectedVersion.hint":
+    "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
   "flows.actionInput.todos.item.delegate.instruction.hint": "補充待辦事項的詳細說明。",
   "flows.actionInput.todos.item.delegate.item.hint": "從待辦列表取得待辦事項 ID。",
   "flows.actionInput.todos.item.delete.item.hint": "從待辦列表取得待辦事項 ID。",
@@ -6053,7 +6487,8 @@ export default {
   "flows.actionInput.todos.item.list.starred.hint": "選是只看已加星號的項目，選否只看未加星號的項目。",
   "flows.actionInput.todos.item.list.timeZone.hint": "判斷今天、逾期及到期日的時區，預設為個人時區。",
   "flows.actionInput.todos.item.list.to.hint": "配合開始時間，篩選此刻之前排期或到期的待辦事項。",
-  "flows.actionInput.todos.item.list.view.hint": "預設列出所有未忽略的待辦事項，可按確認狀態、日期、指派、共享、星號或完成情況篩選。",
+  "flows.actionInput.todos.item.list.view.hint":
+    "預設列出所有未忽略的待辦事項，可按確認狀態、日期、指派、共享、星號或完成情況篩選。",
   "flows.actionInput.todos.item.list.view.option.assigned": "指派給我",
   "flows.actionInput.todos.item.list.view.option.open": "未完成",
   "flows.actionInput.todos.item.list.view.option.pending": "待確認",
@@ -6061,22 +6496,27 @@ export default {
   "flows.actionInput.todos.item.list.view.option.undated": "沒有日期",
   "flows.actionInput.todos.item.list.view.option.upcoming": "即將到期",
   "flows.actionInput.todos.item.reopen.item.hint": "從待辦列表取得待辦事項 ID。",
-  "flows.actionInput.todos.item.review.expectedVersion.hint": "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
+  "flows.actionInput.todos.item.review.expectedVersion.hint":
+    "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
   "flows.actionInput.todos.item.review.feedback.hint": "補充待辦事項的詳細說明。",
   "flows.actionInput.todos.item.review.item.hint": "從待辦列表取得待辦事項 ID。",
   "flows.actionInput.todos.item.schedule.end.hint": "結束時間須晚於開始時間。",
-  "flows.actionInput.todos.item.schedule.expectedVersion.hint": "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
+  "flows.actionInput.todos.item.schedule.expectedVersion.hint":
+    "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
   "flows.actionInput.todos.item.schedule.item.hint": "從待辦列表取得待辦事項 ID。",
-  "flows.actionInput.todos.item.schedule.onlyIfFree.hint": "只可為自己未完成且未排期的待辦事項接受首個建議時段。時段須在工作時間內仍然空閒，並提供 expectedVersion。",
+  "flows.actionInput.todos.item.schedule.onlyIfFree.hint":
+    "只可為自己未完成且未排期的待辦事項接受首個建議時段。時段須在工作時間內仍然空閒，並提供 expectedVersion。",
   "flows.actionInput.todos.item.schedule.onlyIfFree.label": "只在時段空閒時加入日程",
   "flows.actionInput.todos.item.schedule.start.hint": "輸入本地開始時間，例如 2026-11-26T14:00。",
   "flows.actionInput.todos.item.schedule.timeZone.hint": "起止時區，預設為個人時區。",
-  "flows.actionInput.todos.item.unschedule.expectedVersion.hint": "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
+  "flows.actionInput.todos.item.unschedule.expectedVersion.hint":
+    "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
   "flows.actionInput.todos.item.unschedule.item.hint": "從待辦列表取得待辦事項 ID。",
   "flows.actionInput.todos.item.update.busy.hint": "是否將計劃時段標為忙碌。",
   "flows.actionInput.todos.item.update.due.hint": "固定日期或本地日期時間，例如 2026-11-27T17:00。填 null 清除期限。",
   "flows.actionInput.todos.item.update.dueTimeZone.hint": "預設為個人時區，只有日期時毋須填寫。",
-  "flows.actionInput.todos.item.update.expectedVersion.hint": "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
+  "flows.actionInput.todos.item.update.expectedVersion.hint":
+    "填入上次讀取的版本。如有較新版本會拒絕修改，留空則不檢查。",
   "flows.actionInput.todos.item.update.item.hint": "從待辦列表取得待辦事項 ID。",
   "flows.actionInput.todos.item.update.list.hint": "連同子步驟移至你可寫入的其他清單。",
   "flows.actionInput.todos.item.update.membersCanEdit.hint": "只有擁有人可決定是否容許相關成員修改。",
@@ -6085,7 +6525,8 @@ export default {
   "flows.actionInput.todos.item.update.position.hint": "清單或上層項目內的排序值，越小越前。",
   "flows.actionInput.todos.item.update.position.label": "排序值",
   "flows.actionInput.todos.item.update.related.hint": "列出所有相關成員，新增成員會收到通知。",
-  "flows.actionInput.todos.item.update.repeat.hint": "由到期日起計的 RRULE，可用 UNTIL 或 COUNT 結束，填 null 停止重複。",
+  "flows.actionInput.todos.item.update.repeat.hint":
+    "由到期日起計的 RRULE，可用 UNTIL 或 COUNT 結束，填 null 停止重複。",
   "flows.actionInput.todos.item.update.starred.hint": "加上或移除星號。",
   "flows.actionInput.todos.item.update.title.hint": "用一行描述待辦事項。",
   "flows.actionInput.todos.list.access.list.hint": "從待辦清單列表取得清單 ID。",
@@ -6099,7 +6540,8 @@ export default {
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint": "授予獲邀且帳戶有效的機構成員查看權限。",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint": "讀取時的個人設定版本，未設定則填 0。",
   "flows.actionInput.translation.automatic.set.value.hint": "開啟或關閉，填 null 沿用機構預設值。",
-  "flows.actionInput.translation.document.create.callback.hint": "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
+  "flows.actionInput.translation.document.create.callback.hint":
+    "任務完成、失敗或取消時，會向此 HTTPS 網址傳送一次已簽署的通知。簽署密鑰只傳回一次。",
   "flows.actionInput.translation.document.create.folder.hint": "預設存入來源資料夾，填 null 存入「我的雲端硬碟」。",
   "flows.actionInput.translation.document.create.from.hint": "留空自動偵測來源語言。",
   "flows.actionInput.translation.document.create.from.label": "原文語言",
@@ -6121,8 +6563,10 @@ export default {
   "flows.actionInput.workbench.activity.list.from.hint": "開始時間，包括該時刻，以 Unix 毫秒計。",
   "flows.actionInput.workbench.activity.list.sources.option.approvals": "審批",
   "flows.actionInput.workbench.activity.list.sources.option.tasks": "任務",
-  "flows.actionInput.workbench.activity.list.to.hint": "結束時間，不包括該時刻，以 Unix 毫秒計。超出機構保留期的部分會被截去，並標示資料不完整。",
-  "flows.actionInput.workbench.activity.summary.end.hint": "最後一天的翌日。例如由 2026-11-30 開始的一星期，請填 2026-12-07。",
+  "flows.actionInput.workbench.activity.list.to.hint":
+    "結束時間，不包括該時刻，以 Unix 毫秒計。超出機構保留期的部分會被截去，並標示資料不完整。",
+  "flows.actionInput.workbench.activity.summary.end.hint":
+    "最後一天的翌日。例如由 2026-11-30 開始的一星期，請填 2026-12-07。",
   "flows.actionInput.workbench.activity.summary.sources.hint": "要包括的內容。留空即包括全部。",
   "flows.actionInput.workbench.activity.summary.sources.option.approvals": "審批",
   "flows.actionInput.workbench.activity.summary.sources.option.tasks": "任務",
@@ -6142,7 +6586,8 @@ export default {
   "flows.actionInput.workspace.event.list.types.label": "事件類型",
   "flows.actionInput.workspace.request.cancel.id.label": "要求 ID",
   "flows.actionInput.workspace.request.get.id.label": "要求 ID",
-  "flows.actionInput.workspace.request.list.inPlace.hint": "選擇待我處理時，只列出須返回原處確認的申請。這些申請不會出現在一般審批列表。",
+  "flows.actionInput.workspace.request.list.inPlace.hint":
+    "選擇待我處理時，只列出須返回原處確認的申請。這些申請不會出現在一般審批列表。",
   "flows.actionInput.workspace.request.list.inPlace.label": "只顯示須在原處確認的要求",
   "flows.actionInput.workspace.request.list.limit.label": "傳回記錄數目上限",
   "flows.actionInput.workspace.request.list.role.hint": "選擇自己提交、待自己處理或已親自處理的申請。",
@@ -6166,7 +6611,8 @@ export default {
   "flows.actionInput.workspace.startpage.set.scope.option.personal": "個人",
   "flows.actionInput.workspace.startpage.set.target.hint": "輸入應用程式 ID，填 null 清除並沿用上層設定。",
   "flows.actionInput.workspace.startpage.set.target.label": "起始應用程式",
-  "flows.actionInput.workspace.subscription.create.address.hint": "輸入伺服器可存取的 HTTPS 網址。內聯網地址須獲部署環境允許。",
+  "flows.actionInput.workspace.subscription.create.address.hint":
+    "輸入伺服器可存取的 HTTPS 網址。內聯網地址須獲部署環境允許。",
   "flows.actionInput.workspace.subscription.create.address.label": "接收地址",
   "flows.actionInput.workspace.subscription.create.description.hint": "說明訂閱用途，方便團隊識別。",
   "flows.actionInput.workspace.subscription.create.description.label": "訂閱說明",
@@ -6189,10 +6635,12 @@ export default {
   "flows.actionInput.workspace.subscription.list.state.option.ended": "已結束",
   "flows.actionInput.workspace.subscription.list.state.option.paused": "已暫停",
   "flows.actionInput.workspace.subscription.rotate.id.label": "訂閱 ID",
-  "flows.actionInput.workspace.subscription.test.callback.hint": "任務結束時向此 HTTPS 網址傳送一次已簽署通知。簽署密鑰只傳回一次。",
+  "flows.actionInput.workspace.subscription.test.callback.hint":
+    "任務結束時向此 HTTPS 網址傳送一次已簽署通知。簽署密鑰只傳回一次。",
   "flows.actionInput.workspace.subscription.test.callback.label": "回調地址",
   "flows.actionInput.workspace.subscription.test.id.label": "訂閱 ID",
-  "flows.actionInput.workspace.subscription.update.address.hint": "輸入伺服器可存取的 HTTPS 網址。內聯網地址須獲部署環境允許。",
+  "flows.actionInput.workspace.subscription.update.address.hint":
+    "輸入伺服器可存取的 HTTPS 網址。內聯網地址須獲部署環境允許。",
   "flows.actionInput.workspace.subscription.update.address.label": "接收地址",
   "flows.actionInput.workspace.subscription.update.description.label": "訂閱說明",
   "flows.actionInput.workspace.subscription.update.id.label": "訂閱 ID",
@@ -6202,5 +6650,5 @@ export default {
   "flows.actionInput.workspace.subscription.update.state.option.active": "已啟用",
   "flows.actionInput.workspace.subscription.update.state.option.paused": "已暫停",
   "flows.actionInput.workspace.subscription.update.types.hint": "選擇指定事件、同一模組的所有事件或全部事件。",
-  "flows.actionInput.workspace.subscription.update.types.label": "事件類型"
+  "flows.actionInput.workspace.subscription.update.types.label": "事件類型",
 };

@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { inflateRawSync } from "node:zlib";
-import { CellValueType, DateSystem, LocaleType, UniverInstanceType, type IWorkbookData } from "@univerjs/core";
-import { ExchangeFormat, exportToBuffer, importBuffer } from "@univerjs-pro/exchange-node";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { LocalizationContext } from "@open-workspace/core/localization";
 import type { Documents } from "@open-workspace/server-core/documents";
+import { ExchangeFormat, exportToBuffer, importBuffer } from "@univerjs-pro/exchange-node";
+import { CellValueType, DateSystem, LocaleType, UniverInstanceType } from "@univerjs/core";
+import type { IWorkbookData } from "@univerjs/core";
 import { memoryOffice } from "./memory.ts";
 import { documentLocales } from "./settings.ts";
 
@@ -35,25 +36,51 @@ function zipPart(zip: Buffer, name: string): string {
 }
 
 const workbook = (dateSystem: DateSystem): IWorkbookData => ({
-  id: "book", name: "Book", appVersion: "", locale: LocaleType.EN_US, dateSystem, styles: { date: { n: { pattern: "yyyy-mm-dd" } } }, sheetOrder: ["sheet"],
-  sheets: { sheet: { id: "sheet", name: "Sheet", rowCount: 10, columnCount: 5, cellData: { 0: {
-    0: { v: 44562, t: CellValueType.NUMBER, s: "date" },
-    1: { f: "=A1+1", v: 44563, t: CellValueType.NUMBER, s: "date" },
-  } } } },
+  id: "book",
+  name: "Book",
+  appVersion: "",
+  locale: LocaleType.EN_US,
+  dateSystem,
+  styles: { date: { n: { pattern: "yyyy-mm-dd" } } },
+  sheetOrder: ["sheet"],
+  sheets: {
+    sheet: {
+      id: "sheet",
+      name: "Sheet",
+      rowCount: 10,
+      columnCount: 5,
+      cellData: {
+        0: {
+          0: { v: 44562, t: CellValueType.NUMBER, s: "date" },
+          1: { f: "=A1+1", v: 44563, t: CellValueType.NUMBER, s: "date" },
+        },
+      },
+    },
+  },
 });
 
-for (const [system, marker] of [[DateSystem.Date1900, /<workbookPr\/>|<workbookPr(?![^>]*date1904)[^>]*>/], [DateSystem.Date1904, /<workbookPr[^>]*date1904="(1|true)"/]] as const) {
+for (const [system, marker] of [
+  [DateSystem.Date1900, /<workbookPr\/>|<workbookPr(?![^>]*date1904)[^>]*>/],
+  [DateSystem.Date1904, /<workbookPr[^>]*date1904="(1|true)"/],
+] as const) {
   test(`a ${system} workbook keeps its date system, serials, formats and formulas through XLSX`, async () => {
-    const bytes = await exportToBuffer(workbook(system), { type: UniverInstanceType.UNIVER_SHEET, format: ExchangeFormat.XLSX });
+    const bytes = await exportToBuffer(workbook(system), {
+      type: UniverInstanceType.UNIVER_SHEET,
+      format: ExchangeFormat.XLSX,
+    });
     assert.match(zipPart(bytes, "xl/workbook.xml"), marker);
-    const back = await importBuffer(bytes, { type: UniverInstanceType.UNIVER_SHEET, fileName: "Book.xlsx" }) as IWorkbookData;
+    const back = (await importBuffer(bytes, {
+      type: UniverInstanceType.UNIVER_SHEET,
+      fileName: "Book.xlsx",
+    })) as IWorkbookData;
     // A missing date system is the 1900 one, as Univer reads it.
     assert.equal(back.dateSystem ?? DateSystem.Date1900, system);
     const sheet = Object.values(back.sheets)[0];
     const [date, formula] = [sheet.cellData![0][0]!, sheet.cellData![0][1]!];
     // The serial is the same number: nothing was moved into anyone's local time.
     assert.deepEqual([Number(date.v), Number(formula.v), formula.f], [44562, 44563, "=A1+1"]);
-    const style = (id: unknown) => (typeof id === "string" ? back.styles[id] : id) as { n?: { pattern: string } } | undefined;
+    const style = (id: unknown) =>
+      (typeof id === "string" ? back.styles[id] : id) as { n?: { pattern: string } } | undefined;
     assert.deepEqual([style(date.s)?.n?.pattern, style(formula.s)?.n?.pattern], ["yyyy-mm-dd", "yyyy-mm-dd"]);
   });
 }
@@ -64,25 +91,52 @@ test("a document's settings name its own date system and its owner's context, th
     ada: { uiLocale: "ja-JP", formatLocale: "ja-JP", timeZone: "Asia/Tokyo" },
   };
   const documents = {
-    entry: async (_workspace: string, id: string) => id === "new"
-      ? { ...file, id, accessOwner: "shared-drive", owner: "ada" }
-      : { ...file, accessOwner: "ada" },
+    entry: async (_workspace: string, id: string) =>
+      id === "new" ? { ...file, id, accessOwner: "shared-drive", owner: "ada" } : { ...file, accessOwner: "ada" },
     read: async () => ({ snapshot: workbook(DateSystem.Date1904), revision: 3 }),
     allowed: async (_caller: unknown, _id: string, action: string) => action !== "edit",
   } as unknown as Documents;
   const locales = documentLocales({
-    repository: memoryOffice(), documents, snapshots: documents, now: () => 1000,
-    localization: { resolve: async ({ user }) => ({ ...contexts[user!] }) as LocalizationContext, defaultLanguage: async () => ({}) as never },
+    repository: memoryOffice(),
+    documents,
+    snapshots: documents,
+    now: () => 1000,
+    localization: {
+      resolve: async ({ user }) => ({ ...contexts[user!] }) as LocalizationContext,
+      defaultLanguage: async () => ({}) as never,
+    },
   });
-  const reader = (localization: Partial<LocalizationContext>) => ({ workspace: "default", user: "grace", context: { localization } as ExecutionContext });
+  const reader = (localization: Partial<LocalizationContext>) => ({
+    workspace: "default",
+    user: "grace",
+    context: { localization } as ExecutionContext,
+  });
   const starter = { ...file, id: "new", templateId: "target" };
   const before = await locales.read(reader({ uiLocale: "ar-SA" }), starter);
   assert.deepEqual([before.contentLanguage, before.calculationLocale, before.dateSystem], ["ja-JP", "ja-JP", "1900"]);
   assert.equal((await locales.read(reader({ uiLocale: "en-US" }), { ...starter, savedAt: 1000 })).dateSystem, "1904");
   const first = await locales.read(reader({ uiLocale: "ar-SA", formatLocale: "ar-SA", timeZone: "Asia/Riyadh" }), file);
-  assert.deepEqual([first.contentLanguage, first.calculationLocale, first.calculationTimeZone, first.dateSystem, first.origin], ["ja-JP", "ja-JP", "Asia/Tokyo", "1904", "owner"]);
-  assert.deepEqual(await locales.read(reader({ uiLocale: "en-US", formatLocale: "en-US", timeZone: "UTC" }), file), first);
+  assert.deepEqual(
+    [first.contentLanguage, first.calculationLocale, first.calculationTimeZone, first.dateSystem, first.origin],
+    ["ja-JP", "ja-JP", "Asia/Tokyo", "1904", "owner"],
+  );
+  assert.deepEqual(
+    await locales.read(reader({ uiLocale: "en-US", formatLocale: "en-US", timeZone: "UTC" }), file),
+    first,
+  );
   // Someone who may not edit the document may not change its settings.
-  await assert.rejects(locales.update({ workspace: "default", actor: { id: "grace", name: "Grace", kind: "person" }, scopes: ["read", "write"], channel: "http", requestId: "r" }, file,
-    { id: file.id, expectedVersion: 1, contentLanguage: "en-US" }), /needs edit access/);
+  await assert.rejects(
+    locales.update(
+      {
+        workspace: "default",
+        actor: { id: "grace", name: "Grace", kind: "person" },
+        scopes: ["read", "write"],
+        channel: "http",
+        requestId: "r",
+      },
+      file,
+      { id: file.id, expectedVersion: 1, contentLanguage: "en-US" },
+    ),
+    /needs edit access/,
+  );
 });

@@ -12,5 +12,5 @@ export default {
   "drive.creation.kind.folder": "Thư mục",
   "drive.creation.kind.upload": "Tải tệp lên",
   "drive.nearby.off": "Tổ chức của bạn không cho phép lấy tệp từ máy tính ở gần.",
-  "drive.approvals.categoryUnavailable": "Không có danh mục kinh doanh nào khả dụng. Hãy xóa danh mục và thử lại."
+  "drive.approvals.categoryUnavailable": "Không có danh mục kinh doanh nào khả dụng. Hãy xóa danh mục và thử lại.",
 };

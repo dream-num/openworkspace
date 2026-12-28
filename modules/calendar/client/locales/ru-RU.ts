@@ -2,7 +2,8 @@ export default {
   "calendar.tasks.addProject": "Добавить в проект",
   "calendar.tasks.openProject": "Открыть проект",
   "calendar.desk.free": "Свободно",
-  "calendar.desk.left": "{date}. {count, plural, =0 {На сегодня больше ничего нет} one {Сегодня осталось # событие} few {Сегодня осталось # события} many {Сегодня осталось # событий} other {Сегодня осталось # события}}",
+  "calendar.desk.left":
+    "{date}. {count, plural, =0 {На сегодня больше ничего нет} one {Сегодня осталось # событие} few {Сегодня осталось # события} many {Сегодня осталось # событий} other {Сегодня осталось # события}}",
   "calendar.desk.more": "Ещё {count}",
   "calendar.desk.none": "На ближайшие семь дней ничего не запланировано",
   "calendar.desk.sample.call": "Звонок клиенту",
@@ -14,14 +15,18 @@ export default {
   "calendar.desk.addOn": "Добавить мероприятие: {day}",
   "calendar.desk.added": "{title}: добавлено, {when}",
   "calendar.desk.change": "Изменить время: {title}",
-  "calendar.desk.count": "{count, plural, =0 {Свободно} one {# мероприятие} few {# мероприятия} many {# мероприятий} other {# мероприятия}}",
-  "calendar.desk.day": "{date}: {count, plural, =0 {свободно} one {# мероприятие} few {# мероприятия} many {# мероприятий} other {# мероприятия}}",
+  "calendar.desk.count":
+    "{count, plural, =0 {Свободно} one {# мероприятие} few {# мероприятия} many {# мероприятий} other {# мероприятия}}",
+  "calendar.desk.day":
+    "{date}: {count, plural, =0 {свободно} one {# мероприятие} few {# мероприятия} many {# мероприятий} other {# мероприятия}}",
   "calendar.desk.declined": "Вы не участвуете: {title}",
   "calendar.desk.gap": "Свободно {span}",
   "calendar.desk.go": "Пойду",
-  "calendar.desk.headline": "Через {minutes, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}}: {title}",
+  "calendar.desk.headline":
+    "Через {minutes, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}}: {title}",
   "calendar.desk.later": "На {minutes} мин позже",
-  "calendar.desk.leftToday": "{count, plural, one {Сегодня ещё #} few {Сегодня ещё #} many {Сегодня ещё #} other {Сегодня ещё #}}",
+  "calendar.desk.leftToday":
+    "{count, plural, one {Сегодня ещё #} few {Сегодня ещё #} many {Сегодня ещё #} other {Сегодня ещё #}}",
   "calendar.desk.monthAfter": "Следующий месяц",
   "calendar.desk.monthBefore": "Предыдущий месяц",
   "calendar.desk.moved": "{title}: перенесено на {when}",
@@ -32,13 +37,17 @@ export default {
   "calendar.desk.removed": "{title}: удалено",
   "calendar.desk.sample.planning": "Планирование",
   "calendar.desk.skip": "Не пойду",
-  "calendar.desk.span": "{hours, plural, =0 {} one {# час} few {# часа} many {# часов} other {# часа}}{minutes, plural, =0 {} other { # мин}}",
+  "calendar.desk.span":
+    "{hours, plural, =0 {} one {# час} few {# часа} many {# часов} other {# часа}}{minutes, plural, =0 {} other { # мин}}",
   "calendar.desk.underWay": "Идёт, осталось {left} мин",
-  "calendar.widget.agenda.description": "Сегодняшняя дата и оставшиеся дела, следующее событие и время до его начала или ближайшие дни.",
+  "calendar.widget.agenda.description":
+    "Сегодняшняя дата и оставшиеся дела, следующее событие и время до его начала или ближайшие дни.",
   "calendar.widget.agenda.label": "Календарь",
-  "calendar.widget.focus.description": "Сколько времени без перерывов осталось сегодня — и одно нажатие, чтобы сохранить его свободным.",
+  "calendar.widget.focus.description":
+    "Сколько времени без перерывов осталось сегодня — и одно нажатие, чтобы сохранить его свободным.",
   "calendar.widget.focus.label": "Время для сосредоточенной работы",
-  "calendar.widget.tasks.description": "Задача на сейчас, на сегодня и на ближайшие дни: отметить, перенести или переименовать можно прямо здесь.",
+  "calendar.widget.tasks.description":
+    "Задача на сейчас, на сегодня и на ближайшие дни: отметить, перенести или переименовать можно прямо здесь.",
   "calendar.widget.tasks.label": "Задачи",
   "calendar.addDescription": "Добавить описание",
   "calendar.addGuests": "Добавить гостей",
@@ -79,7 +88,8 @@ export default {
   "calendar.admin.resourceKind": "Тип",
   "calendar.admin.resourceName": "Имя",
   "calendar.admin.resourceNamePlaceholder": "Переговорная A",
-  "calendar.admin.resourcesSubtitle": "Настройте здания, переговорные и доступное оборудование для автоматического бронирования без пересечений.",
+  "calendar.admin.resourcesSubtitle":
+    "Настройте здания, переговорные и доступное оборудование для автоматического бронирования без пересечений.",
   "calendar.admin.resourcesTitle": "Ресурсы календаря",
   "calendar.admin.roomsAndEquipment": "Переговорные и оборудование",
   "calendar.agent.attendingLabel": "Участвует агент",
@@ -88,7 +98,8 @@ export default {
   "calendar.agent.hostDisabled": "Организатор отключил участие агентов в этой встрече.",
   "calendar.agent.saved": "Сохранено. Агент будет участвовать во встрече и отправит заметки только вам.",
   "calendar.agent.saveUpdate": "Сохранить отчёт",
-  "calendar.agent.updateHint": "Если агенту дадут слово, он зачитает только этот отчёт. Агент не голосует, не берёт на себя обязательств и отправляет заметки только вам.",
+  "calendar.agent.updateHint":
+    "Если агенту дадут слово, он зачитает только этот отчёт. Агент не голосует, не берёт на себя обязательств и отправляет заметки только вам.",
   "calendar.agent.updateLabel": "Подготовленный отчёт (необязательно)",
   "calendar.agent.updatePlaceholder": "Напишите короткий отчёт, который агент зачитает, если ему дадут слово…",
   "calendar.ai.findSlots": "Найти лучшее время",
@@ -110,7 +121,8 @@ export default {
   "calendar.app.tasks.name": "Задачи",
   "calendar.applied.earlier": "При переводе часов назад время начала наступает дважды. Выбран первый вариант.",
   "calendar.applied.later": "При переводе часов назад время начала наступает дважды. Выбран второй вариант.",
-  "calendar.applied.shiftForward": "Время начала попало в час, пропущенный при переводе часов вперёд. Событие начнётся после перевода часов.",
+  "calendar.applied.shiftForward":
+    "Время начала попало в час, пропущенный при переводе часов вперёд. Событие начнётся после перевода часов.",
   "calendar.attachFile": "Прикрепить файл с Диска",
   "calendar.attachments": "Вложения",
   "calendar.backToCalendar": "Назад к календарю",
@@ -120,7 +132,8 @@ export default {
   "calendar.booking.cancelAppointment": "Отменить запись",
   "calendar.booking.cancelled": "Встреча отменена",
   "calendar.booking.cancelQuestion": "Отменить запись?",
-  "calendar.booking.cannotSchedule": "Здесь нельзя запланировать встречу. Проверьте права на редактирование календаря и доступность сервиса встреч.",
+  "calendar.booking.cannotSchedule":
+    "Здесь нельзя запланировать встречу. Проверьте права на редактирование календаря и доступность сервиса встреч.",
   "calendar.booking.change": "Нужно что-то изменить?",
   "calendar.booking.confirmCancel": "Подтвердить отмену",
   "calendar.booking.confirmed": "Запись подтверждена",
@@ -143,7 +156,8 @@ export default {
   "calendar.booking.powered": "На базе Календаря Open Workspace",
   "calendar.booking.projectArchived": "Этот проект в архиве. Чтобы запланировать встречу, выберите активный проект.",
   "calendar.booking.projectCancelled": "Этот проект отменён. Чтобы запланировать встречу, выберите активный проект.",
-  "calendar.booking.projectReadOnly": "Чтобы запланировать встречу в календаре проекта, нужно право на редактирование этого проекта.",
+  "calendar.booking.projectReadOnly":
+    "Чтобы запланировать встречу в календаре проекта, нужно право на редактирование этого проекта.",
   "calendar.booking.rangeEmpty": "В эти дни нет свободного времени",
   "calendar.booking.rateLimited": "Слишком много запросов на запись. Немного подождите и повторите попытку.",
   "calendar.booking.rebook": "Записаться на другое время",
@@ -157,7 +171,8 @@ export default {
   "calendar.booking.unavailable": "Эта ссылка для записи недоступна.",
   "calendar.booking.verification": "Проверка: {prompt}",
   "calendar.booking.verificationLoading": "Загрузка проверочного вопроса…",
-  "calendar.booking.verifiedOnly": "Открыть эту запись здесь может только получатель с подтверждённым адресом. Вы также можете воспользоваться личной гостевой ссылкой из письма с подтверждением.",
+  "calendar.booking.verifiedOnly":
+    "Открыть эту запись здесь может только получатель с подтверждённым адресом. Вы также можете воспользоваться личной гостевой ссылкой из письма с подтверждением.",
   "calendar.booking.videoHint": "Open Meet · Инструкции для подключения придут по почте",
   "calendar.booking.yearEmpty": "В ближайшие двенадцать месяцев нет свободного времени",
   "calendar.busy": "Занято",
@@ -181,7 +196,8 @@ export default {
   "calendar.coex.admin.abilitiesHeading": "Возможности поставщиков",
   "calendar.coex.admin.addProvider": "Добавить поставщика",
   "calendar.coex.admin.addProviderHeading": "Добавить поставщика календарей",
-  "calendar.coex.admin.allowOrgWrite": "Разрешить участникам включать обратную запись событий рабочего пространства у этого поставщика",
+  "calendar.coex.admin.allowOrgWrite":
+    "Разрешить участникам включать обратную запись событий рабочего пространства у этого поставщика",
   "calendar.coex.admin.allowOrgWriteShort": "Разрешить обратную запись",
   "calendar.coex.admin.builtIn": "Встроенные",
   "calendar.coex.admin.caldavUrlPlaceholder": "https://caldav.example.com/calendars/user/",
@@ -199,16 +215,19 @@ export default {
   "calendar.coex.admin.enabled": "Включено",
   "calendar.coex.admin.endpointOptionalPlaceholder": "Свой базовый URL API (необязательно)",
   "calendar.coex.admin.endpointUrl": "URL конечной точки",
-  "calendar.coex.admin.privacyBoundary": "В кеш попадают только периоды занятости, необходимые для регулирования частоты уведомлений и планирования. Названия внешних событий, расшифровки и истории чатов не собираются.",
+  "calendar.coex.admin.privacyBoundary":
+    "В кеш попадают только периоды занятости, необходимые для регулирования частоты уведомлений и планирования. Названия внешних событий, расшифровки и истории чатов не собираются.",
   "calendar.coex.admin.providerKind": "Поставщик",
   "calendar.coex.admin.secretSealed": "Секрет зашифрован",
-  "calendar.coex.admin.subtitle": "Подключите Google Calendar, Microsoft 365 или CalDAV для регулирования частоты уведомлений, двусторонней проверки занятости и при необходимости обратной записи событий.",
+  "calendar.coex.admin.subtitle":
+    "Подключите Google Calendar, Microsoft 365 или CalDAV для регулирования частоты уведомлений, двусторонней проверки занятости и при необходимости обратной записи событий.",
   "calendar.coex.admin.title": "Поставщики календарей",
   "calendar.coex.admin.toggleEnabledFor": "Включить «{name}»",
   "calendar.coex.admin.toggleOrgWriteFor": "Разрешить обратную запись для «{name}»",
   "calendar.coex.admin.updated": "Поставщик календарей обновлён",
   "calendar.coex.alsoWriteExternal": "Создать копию в «{label}» (дальнейшие изменения остаются в Open Calendar)",
-  "calendar.coex.awaitingSync": "Аккаунт сохранён. Нажмите кнопку обновления рядом с аккаунтом, чтобы повторить первую синхронизацию доступности.",
+  "calendar.coex.awaitingSync":
+    "Аккаунт сохранён. Нажмите кнопку обновления рядом с аккаунтом, чтобы повторить первую синхронизацию доступности.",
   "calendar.coex.busySpanSummary": "Активных периодов занятости в кеше: {count, number}",
   "calendar.coex.chooseCalendar": "Выбрать календарь",
   "calendar.coex.chooseTime": "Выбрать время для этого экземпляра",
@@ -226,23 +245,30 @@ export default {
   "calendar.coex.meetingsRefreshed": "Встречи и доступность обновлены",
   "calendar.coex.newAccessToken": "Новый токен доступа Google",
   "calendar.coex.noAccounts": "Внешние календари пока не подключены.",
-  "calendar.coex.noOrgProviders": "В вашей организации не включены поставщики внешних календарей. Администратор может подключить Google Calendar, Microsoft 365 или CalDAV в разделе «Администрирование › Приложения › Календарь».",
+  "calendar.coex.noOrgProviders":
+    "В вашей организации не включены поставщики внешних календарей. Администратор может подключить Google Calendar, Microsoft 365 или CalDAV в разделе «Администрирование › Приложения › Календарь».",
   "calendar.coex.notSupported": "Не поддерживается",
   "calendar.coex.oauth.active": "Автопродление включено",
   "calendar.coex.oauth.changed": "Проверьте настройки подключения и выберите исходный аккаунт Google.",
   "calendar.coex.oauth.connect": "Подключить Google",
   "calendar.coex.oauth.connected": "Google Calendar подключён",
   "calendar.coex.oauth.denied": "Вход в Google отменён. Настройки календаря не изменились.",
-  "calendar.coex.oauth.failed": "Не удалось подключиться. Войдите снова и предоставьте запрошенные разрешения для календаря.",
-  "calendar.coex.oauth.hint": "Войдите, чтобы синхронизировать доступность. После подключения можно отдельно включить двустороннюю синхронизацию встреч.",
+  "calendar.coex.oauth.failed":
+    "Не удалось подключиться. Войдите снова и предоставьте запрошенные разрешения для календаря.",
+  "calendar.coex.oauth.hint":
+    "Войдите, чтобы синхронизировать доступность. После подключения можно отдельно включить двустороннюю синхронизацию встреч.",
   "calendar.coex.oauth.reconnect": "Повторно подключить Google",
   "calendar.coex.oauth.redirect": "Разрешённый URI перенаправления для Google Cloud",
   "calendar.coex.oauth.renewed": "Автоматически продлено: {time}",
-  "calendar.coex.orgWriteOffHint": "Обратная запись в организации отключена. Пока администратор её не включит, события будут храниться только в Open Workspace.",
+  "calendar.coex.orgWriteOffHint":
+    "Обратная запись в организации отключена. Пока администратор её не включит, события будут храниться только в Open Workspace.",
   "calendar.coex.password": "Пароль приложения",
-  "calendar.coex.pendingMeetings": "{count, plural, one {# встреча ещё ожидает обработки} few {# встречи ещё ожидают обработки} many {# встреч ещё ожидают обработки} other {# встречи ещё ожидают обработки}}. Подробности в уведомлениях.",
-  "calendar.coex.privacyNote": "По умолчанию сохраняются только периоды занятости. Чтобы сохранять сведения о событиях в личном календаре рабочего пространства, отдельно включите двустороннюю синхронизацию встреч.",
-  "calendar.coex.privateMeetings": "Синхронизировать сведения о встречах, гостей и ответы в обе стороны с личным календарём рабочего пространства",
+  "calendar.coex.pendingMeetings":
+    "{count, plural, one {# встреча ещё ожидает обработки} few {# встречи ещё ожидают обработки} many {# встреч ещё ожидают обработки} other {# встречи ещё ожидают обработки}}. Подробности в уведомлениях.",
+  "calendar.coex.privacyNote":
+    "По умолчанию сохраняются только периоды занятости. Чтобы сохранять сведения о событиях в личном календаре рабочего пространства, отдельно включите двустороннюю синхронизацию встреч.",
+  "calendar.coex.privateMeetings":
+    "Синхронизировать сведения о встречах, гостей и ответы в обе стороны с личным календарём рабочего пространства",
   "calendar.coex.provider.caldav": "CalDAV",
   "calendar.coex.provider.google": "Google Calendar",
   "calendar.coex.provider.microsoft": "Microsoft 365",
@@ -313,7 +339,8 @@ export default {
   "calendar.find.more": "Показать больше событий",
   "calendar.find.options": "Параметры поиска",
   "calendar.find.range": "Выберите период не более одиннадцати лет. Дата окончания не должна быть раньше даты начала.",
-  "calendar.find.results": "{count, plural, one {Найдено # событие} few {Найдено # события} many {Найдено # событий} other {Найдено # события}}",
+  "calendar.find.results":
+    "{count, plural, one {Найдено # событие} few {Найдено # события} many {Найдено # событий} other {Найдено # события}}",
   "calendar.find.switch": "Календарь и задачи",
   "calendar.find.to": "До",
   "calendar.find.where": "Место",
@@ -322,7 +349,8 @@ export default {
   "calendar.findTime": "Найти время",
   "calendar.focusDesk.declines": "Другие видят, что вы заняты",
   "calendar.focusDesk.hours": "{hours, plural, one {час} few {часа} many {часов} other {часа}} без встреч",
-  "calendar.focusDesk.instead": "{day}: ещё есть {hours, plural, one {# час} few {# часа} many {# часов} other {# часа}} без встреч",
+  "calendar.focusDesk.instead":
+    "{day}: ещё есть {hours, plural, one {# час} few {# часа} many {# часов} other {# часа}} без встреч",
   "calendar.focusDesk.keep": "Оставить себе",
   "calendar.focusDesk.keepDay": "Оставить {day}, {range}",
   "calendar.focusDesk.keepOn": "{day}: оставить {range} себе",
@@ -351,7 +379,8 @@ export default {
   "calendar.insights.focusTime": "Время для сосредоточенной работы",
   "calendar.insights.groupMeetings": "Групповые встречи",
   "calendar.insights.loading": "Анализ времени…",
-  "calendar.insights.meetingCount": "{count, plural, one {# встреча} few {# встречи} many {# встреч} other {# встречи}}",
+  "calendar.insights.meetingCount":
+    "{count, plural, one {# встреча} few {# встречи} many {# встреч} other {# встречи}}",
   "calendar.insights.noCollaborators": "За этот период нет соавторов.",
   "calendar.insights.noMeetings": "Нет встреч",
   "calendar.insights.oneOnOne": "Встречи один на один",
@@ -368,7 +397,8 @@ export default {
   "calendar.insights.weeklyTarget": "Целевое время на встречи в неделю (часы)",
   "calendar.invalidAddress": "Выберите пользователя или введите действующий адрес электронной почты.",
   "calendar.invited": "Вас пригласили",
-  "calendar.lanes.conflicts": "{count, plural, one {# конфликт} few {# конфликта} many {# конфликтов} other {# конфликта}}",
+  "calendar.lanes.conflicts":
+    "{count, plural, one {# конфликт} few {# конфликта} many {# конфликтов} other {# конфликта}}",
   "calendar.lanes.days": " (+{count} дн.)",
   "calendar.lanes.end": "Конец",
   "calendar.lanes.free": "Свободны: {count}",
@@ -377,7 +407,8 @@ export default {
   "calendar.lanes.locate": "Показать следующего участника с конфликтом",
   "calendar.lanes.me": "Я · ",
   "calendar.lanes.more": "Другие участники",
-  "calendar.lanes.move": "Перетащите, чтобы выбрать время. Перемещайте интервал стрелками вверх и вниз. Чтобы изменить время окончания, удерживайте Shift.",
+  "calendar.lanes.move":
+    "Перетащите, чтобы выбрать время. Перемещайте интервал стрелками вверх и вниз. Чтобы изменить время окончания, удерживайте Shift.",
   "calendar.lanes.prior": "Предыдущие участники",
   "calendar.lanes.reset": "Выбрать {count} мин",
   "calendar.lanes.retry": "Снова проверить доступность",
@@ -397,7 +428,8 @@ export default {
   "calendar.mail.category.hotel": "Гостиница",
   "calendar.mail.category.invite": "Приглашение",
   "calendar.mail.category.reservation": "Бронирование",
-  "calendar.mail.description": "Автоматически добавлять перелёты, проживание в отелях, бронирования и приглашения из доступных вам писем.",
+  "calendar.mail.description":
+    "Автоматически добавлять перелёты, проживание в отелях, бронирования и приглашения из доступных вам писем.",
   "calendar.mail.enableToggle": "Автоматически добавлять события из Почты",
   "calendar.mail.importedTotal": "Из Почты уже импортировано событий: {count, number}",
   "calendar.mail.locked": "Заблокировано администратором вашей организации.",
@@ -479,9 +511,11 @@ export default {
   "calendar.project.reopened": "Повторно открыто пользователем {name}",
   "calendar.project.send": "Сохранить и пригласить ({count})",
   "calendar.project.unpin": "Вернуть в строку событий",
-  "calendar.range.duration": "{hours, plural, one {# час} few {# часа} many {# часов} other {# часа}} {minutes, plural, one {# минута} few {# минуты} many {# минут} other {# минуты}}",
+  "calendar.range.duration":
+    "{hours, plural, one {# час} few {# часа} many {# часов} other {# часа}} {minutes, plural, one {# минута} few {# минуты} many {# минут} other {# минуты}}",
   "calendar.reminder.custom": "Другое время",
-  "calendar.reminder.lead": "{minutes, select, 0 {В начале} 60 {За 1 час} 1440 {За 1 день} 10080 {За 1 неделю} other {За {minutes, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}}}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {В начале} 60 {За 1 час} 1440 {За 1 день} 10080 {За 1 неделю} other {За {minutes, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}}}}",
   "calendar.reminder.minutes": "За сколько минут до каждого повторения",
   "calendar.reminder.off": "Без напоминания",
   "calendar.reminder.save": "Сохранить моё напоминание",
@@ -498,7 +532,8 @@ export default {
   "calendar.repeat.yearly": "Ежегодно",
   "calendar.repeatInterval": "Интервал повтора",
   "calendar.repeats": "Повторение",
-  "calendar.repeatUnit": "{count, plural, one {{unit, select, DAILY {день} WEEKLY {неделя} MONTHLY {месяц} YEARLY {год} HOURLY {час} other {минута}}} few {{unit, select, DAILY {дня} WEEKLY {недели} MONTHLY {месяца} YEARLY {года} HOURLY {часа} other {минуты}}} many {{unit, select, DAILY {дней} WEEKLY {недель} MONTHLY {месяцев} YEARLY {лет} HOURLY {часов} other {минут}}} other {{unit, select, DAILY {дня} WEEKLY {недели} MONTHLY {месяца} YEARLY {года} HOURLY {часа} other {минуты}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, one {{unit, select, DAILY {день} WEEKLY {неделя} MONTHLY {месяц} YEARLY {год} HOURLY {час} other {минута}}} few {{unit, select, DAILY {дня} WEEKLY {недели} MONTHLY {месяца} YEARLY {года} HOURLY {часа} other {минуты}}} many {{unit, select, DAILY {дней} WEEKLY {недель} MONTHLY {месяцев} YEARLY {лет} HOURLY {часов} other {минут}}} other {{unit, select, DAILY {дня} WEEKLY {недели} MONTHLY {месяца} YEARLY {года} HOURLY {часа} other {минуты}}}}",
   "calendar.resource.addPrompt": "Добавить переговорную или оборудование",
   "calendar.resource.busyTag": "Занято",
   "calendar.resource.capacity": "Мест: {count}",
@@ -553,7 +588,8 @@ export default {
   "calendar.schedule.days": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
   "calendar.schedule.dayUnit": "дней",
   "calendar.schedule.description": "Описание",
-  "calendar.schedule.descriptionHint": "Добавьте описание своей услуги. Оно появится на странице записи и в письмах с подтверждением.",
+  "calendar.schedule.descriptionHint":
+    "Добавьте описание своей услуги. Оно появится на странице записи и в письмах с подтверждением.",
   "calendar.schedule.discard": "Отменить изменения",
   "calendar.schedule.discardQuestion": "Отменить несохранённые изменения?",
   "calendar.schedule.draft": "Черновик",
@@ -574,7 +610,8 @@ export default {
   "calendar.schedule.hourUnit": "часов",
   "calendar.schedule.identity": "Название страницы записи",
   "calendar.schedule.invalid": "Проверьте, что каждый интервал заканчивается позже начала и интервалы не пересекаются.",
-  "calendar.schedule.invalidReminder": "Введите целое число для напоминания в момент начала или не более чем за четыре недели.",
+  "calendar.schedule.invalidReminder":
+    "Введите целое число для напоминания в момент начала или не более чем за четыре недели.",
   "calendar.schedule.invite": "Добавить приглашение (покажет мой адрес почты)",
   "calendar.schedule.italic": "Курсив",
   "calendar.schedule.itemType": "Тип вопроса",
@@ -585,7 +622,8 @@ export default {
   "calendar.schedule.link": "Вставить ссылку",
   "calendar.schedule.linkText": "Отображаемый текст",
   "calendar.schedule.loading": "Загрузка страниц записи…",
-  "calendar.schedule.longDescription": "Сократите описание или упростите форматирование. Ограничение — 8 000 символов, включая адреса ссылок.",
+  "calendar.schedule.longDescription":
+    "Сократите описание или упростите форматирование. Ограничение — 8 000 символов, включая адреса ссылок.",
   "calendar.schedule.mail": "Письмо с подтверждением",
   "calendar.schedule.meet": "Open Meet",
   "calendar.schedule.meetingHint": "Выберите формат встречи.",
@@ -601,12 +639,14 @@ export default {
   "calendar.schedule.pages": "Страницы записи",
   "calendar.schedule.phone": "Номер телефона",
   "calendar.schedule.preview": "Предпросмотр недели",
-  "calendar.schedule.previewHint": "Показаны часы приёма на неделе и занятое время. Ограничения записи действуют на общедоступной странице.",
+  "calendar.schedule.previewHint":
+    "Показаны часы приёма на неделе и занятое время. Ограничения записи действуют на общедоступной странице.",
   "calendar.schedule.publish": "Опубликовать страницу записи",
   "calendar.schedule.published": "Опубликовано",
   "calendar.schedule.question": "Вопрос",
   "calendar.schedule.range": "Период записи",
-  "calendar.schedule.rangeHint": "Не раньше чем за {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} и не позже чем за {notice}",
+  "calendar.schedule.rangeHint":
+    "Не раньше чем за {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} и не позже чем за {notice}",
   "calendar.schedule.refresh": "Обновить страницы записи",
   "calendar.schedule.reminderHint": "Записавшийся человек получит напоминание по электронной почте до начала встречи.",
   "calendar.schedule.reminderTime": "Напоминание {count}",
@@ -629,7 +669,8 @@ export default {
   "calendar.schedule.weeks": "{count, plural, one {# неделю} few {# недели} many {# недель} other {# недели}}",
   "calendar.schedule.weekUnit": "недель",
   "calendar.schedule.withdraw": "Снять страницу с публикации",
-  "calendar.schedule.withdrawNote": "После снятия с публикации эта общедоступная ссылка перестанет работать. Существующие записи сохранятся.",
+  "calendar.schedule.withdrawNote":
+    "После снятия с публикации эта общедоступная ссылка перестанет работать. Существующие записи сохранятся.",
   "calendar.scheduleEmpty": "В этом диапазоне нет предстоящих событий.",
   "calendar.scope.all": "Все события",
   "calendar.scope.following": "Это и последующие события",
@@ -746,16 +787,19 @@ export default {
   "calendar.tasks.off": "На этом сервере или в вашей организации задачи недоступны.",
   "calendar.tasks.openDetails": "Сведения и расписание",
   "calendar.tasks.openNamedSource": "Открыть источник ({name})",
-  "calendar.tasks.openStepsQuestion": "{count, plural, one {У этой задачи # невыполненная подзадача. Завершить и её?} few {У этой задачи # невыполненные подзадачи. Завершить и их?} other {У этой задачи # невыполненных подзадач. Завершить и их?}}",
+  "calendar.tasks.openStepsQuestion":
+    "{count, plural, one {У этой задачи # невыполненная подзадача. Завершить и её?} few {У этой задачи # невыполненные подзадачи. Завершить и их?} other {У этой задачи # невыполненных подзадач. Завершить и их?}}",
   "calendar.tasks.overdueOn": "Просрочено, срок выполнения: {when}",
-  "calendar.tasks.pendingCount": "{count, plural, one {# задача для подтверждения} few {# задачи для подтверждения} other {# задач для подтверждения}}",
+  "calendar.tasks.pendingCount":
+    "{count, plural, one {# задача для подтверждения} few {# задачи для подтверждения} other {# задач для подтверждения}}",
   "calendar.tasks.planned": "Расписание",
   "calendar.tasks.plannedAt": "Запланировано: {when}",
   "calendar.tasks.plannedDate": "Дата начала задачи",
   "calendar.tasks.plannedEnd": "Время окончания задачи",
   "calendar.tasks.plannedStart": "Время начала задачи",
   "calendar.tasks.related": "Люди",
-  "calendar.tasks.relatedCount": "{count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
+  "calendar.tasks.relatedCount":
+    "{count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
   "calendar.tasks.removedFromMine": "Удалено из раздела «Мои задачи»",
   "calendar.tasks.removeFromMine": "Убрать из раздела «Мои задачи»",
   "calendar.tasks.renameList": "Переименовать список",
@@ -764,7 +808,8 @@ export default {
   "calendar.tasks.rule.organizedMeeting": "Подтверждать поручения со сроком со встреч, которые я организовал",
   "calendar.tasks.rule.weeklyPlan": "Планировать задачи со сроком на этой неделе на моё рабочее время",
   "calendar.tasks.ruleAccept": "Принять предложение",
-  "calendar.tasks.ruleBy.organizedMeeting": "Агент {agent} подтвердил это поручение со сроком по правилу для организаторов встреч.",
+  "calendar.tasks.ruleBy.organizedMeeting":
+    "Агент {agent} подтвердил это поручение со сроком по правилу для организаторов встреч.",
   "calendar.tasks.ruleBy.weeklyPlan": "Агент {agent} запланировал этот блок на ваше рабочее время.",
   "calendar.tasks.ruleConfirm": "Подтвердить это поручение со сроком со встречи, которую вы организовали",
   "calendar.tasks.ruleFailed": "Не удалось загрузить предложение.",
@@ -847,7 +892,8 @@ export default {
   "calendar.todoDesk.lane.later": "Позже",
   "calendar.todoDesk.lane.today": "Сегодня",
   "calendar.todoDesk.lane.week": "Следующие 7 дней",
-  "calendar.todoDesk.left": "{count, plural, =0 {Дел не осталось} one {Осталась # задача} few {Остались # задачи} many {Осталось # задач} other {Осталось # задачи}}",
+  "calendar.todoDesk.left":
+    "{count, plural, =0 {Дел не осталось} one {Осталась # задача} few {Остались # задачи} many {Осталось # задач} other {Осталось # задачи}}",
   "calendar.todoDesk.moved": "{title}: перенесено на {when}",
   "calendar.todoDesk.nextMonday": "В следующий понедельник",
   "calendar.todoDesk.noDate": "Без даты",
@@ -866,10 +912,12 @@ export default {
   "calendar.todoDesk.sample.roster": "Обновить график дежурств",
   "calendar.todoDesk.sample.scope": "Определить объём релиза",
   "calendar.todoDesk.title": "Название",
-  "calendar.todoDesk.today": "{count, plural, one {Сегодня срок у # задачи} few {Сегодня срок у # задач} many {Сегодня срок у # задач} other {Сегодня срок у # задачи}}",
+  "calendar.todoDesk.today":
+    "{count, plural, one {Сегодня срок у # задачи} few {Сегодня срок у # задач} many {Сегодня срок у # задач} other {Сегодня срок у # задачи}}",
   "calendar.todoDesk.tomorrow": "Сделать завтра",
   "calendar.todoDesk.undated": "{title}: даты больше нет",
-  "calendar.todoDesk.unit": "{count, plural, one {задача осталась} few {задачи остались} many {задач осталось} other {задачи осталось}}",
+  "calendar.todoDesk.unit":
+    "{count, plural, one {задача осталась} few {задачи остались} many {задач осталось} other {задачи осталось}}",
   "calendar.todoDesk.was": "Срок был {when}",
   "calendar.todoDesk.word": "Сделать",
   "calendar.undo": "Отменить",
@@ -909,5 +957,5 @@ export default {
   "calendar.workloc.thisDay": "Только в этот день",
   "calendar.workloc.title": "Место работы",
   "calendar.workloc.weekdays": "Дни повтора",
-  "calendar.workloc.weeklyRepeat": "Недельное расписание"
+  "calendar.workloc.weeklyRepeat": "Недельное расписание",
 };

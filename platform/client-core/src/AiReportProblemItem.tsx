@@ -1,10 +1,6 @@
+import { FEEDBACK_NOTE_MAX_LENGTH, feedbackReasons } from "@open-workspace/core/ai-feedback";
+import type { FeedbackOutputKind, FeedbackReason } from "@open-workspace/core/ai-feedback";
 import { useEffect, useRef, useState } from "react";
-import {
-  FEEDBACK_NOTE_MAX_LENGTH,
-  feedbackReasons,
-  type FeedbackOutputKind,
-  type FeedbackReason,
-} from "@open-workspace/core/ai-feedback";
 import { capability, notifyFeedbackSubmitted, useFeedbackCapabilityReady } from "./ai-feedback";
 import { callCapability } from "./capabilities";
 import { useT } from "./i18n";
@@ -36,15 +32,19 @@ export function AiReportProblemItem({ outputId, outputKind, onSubmitted }: AiRep
   const generationRef = useRef(0);
   const busyRef = useRef(false);
 
-  useEffect(() => {
-    generationRef.current += 1;
-    busyRef.current = false;
+  const [feedbackOutput, setFeedbackOutput] = useState(outputId);
+  if (feedbackOutput !== outputId) {
+    setFeedbackOutput(outputId);
     setBusy(false);
     setOpen(false);
     setSelectedReasons([]);
     setNote("");
     setDone(false);
     setFailure(undefined);
+  }
+  useEffect(() => {
+    generationRef.current += 1;
+    busyRef.current = false;
   }, [outputId]);
 
   useEffect(() => {
@@ -116,13 +116,17 @@ export function AiReportProblemItem({ outputId, outputKind, onSubmitted }: AiRep
       </button>
 
       {done && !onSubmitted && (
-        <p className="ow-fb-ack" role="status" aria-live="polite" data-testid="ai-report-problem-ack">
-          {t("workspace.feedback.thanks")}
+        <p className="ow-fb-ack" data-testid="ai-report-problem-ack">
+          <output>{t("workspace.feedback.thanks")}</output>
         </p>
       )}
 
       {open && (
-        <div className="ow-fb-panel" role="group" aria-label={t("workspace.feedback.reportProblem")} data-testid="ai-report-problem-panel">
+        <fieldset
+          className="ow-group ow-fb-panel"
+          aria-label={t("workspace.feedback.reportProblem")}
+          data-testid="ai-report-problem-panel"
+        >
           <p className="ow-fb-panel-title">{t("workspace.feedback.reasonsTitle")}</p>
           <div className="ow-fb-chips">
             {feedbackReasons.map((reason) => (
@@ -164,12 +168,7 @@ export function AiReportProblemItem({ outputId, outputKind, onSubmitted }: AiRep
             >
               {t("workspace.feedback.submitDetails")}
             </button>
-            <button
-              type="button"
-              className="ow-fb-dismiss"
-              disabled={busy}
-              onClick={() => setOpen(false)}
-            >
+            <button type="button" className="ow-fb-dismiss" disabled={busy} onClick={() => setOpen(false)}>
               {t("workspace.feedback.skip")}
             </button>
           </div>
@@ -178,7 +177,7 @@ export function AiReportProblemItem({ outputId, outputKind, onSubmitted }: AiRep
               {failure}
             </p>
           )}
-        </div>
+        </fieldset>
       )}
     </div>
   );
@@ -205,21 +204,28 @@ export function AiReportProblemMenu({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const fadeTimerRef = useRef<number | undefined>(undefined);
 
-  useEffect(() => {
+  const [feedbackOutput, setFeedbackOutput] = useState(outputId);
+  if (feedbackOutput !== outputId) {
+    setFeedbackOutput(outputId);
     setOpen(false);
     setAck(undefined);
+  }
+  useEffect(() => {
     if (fadeTimerRef.current !== undefined) {
       window.clearTimeout(fadeTimerRef.current);
       fadeTimerRef.current = undefined;
     }
   }, [outputId]);
 
-  useEffect(() => () => {
-    if (fadeTimerRef.current !== undefined) {
-      window.clearTimeout(fadeTimerRef.current);
-      fadeTimerRef.current = undefined;
-    }
-  }, []);
+  useEffect(
+    () => () => {
+      if (fadeTimerRef.current !== undefined) {
+        window.clearTimeout(fadeTimerRef.current);
+        fadeTimerRef.current = undefined;
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -272,12 +278,13 @@ export function AiReportProblemMenu({
       >
         <EllipsisVertical size={16} aria-hidden="true" />
       </button>
-      <span className="ow-fb-ack" role="status" aria-live="polite" data-testid="ai-report-problem-ack">
-        {ack ?? ""}
+      <span className="ow-fb-ack" data-testid="ai-report-problem-ack">
+        <output aria-live="polite">{ack ?? ""}</output>
       </span>
       {open && (
         <div
           className={`ow-fb-more-menu${placement === "top" ? " ow-fb-more-menu-above" : ""}`}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The feedback popup is anchored to the report button and manages outside dismissal.
           role="dialog"
           aria-modal="false"
           aria-label={t("workspace.moreOptions")}

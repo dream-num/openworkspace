@@ -1,5 +1,9 @@
-import { createWorktreeCollaborationConfig, createWorktreeMergePreviewConfig, WorktreeClient } from "@univerjs-pro/collaboration-worktree-client";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import {
+  createWorktreeCollaborationConfig,
+  createWorktreeMergePreviewConfig,
+  WorktreeClient,
+} from "@univerjs-pro/collaboration-worktree-client";
 import type { OfficeKind } from "./kinds";
 import { load } from "./registry";
 import type { EditorSession, OfficeMountOptions } from "./session";
@@ -18,16 +22,23 @@ export type MergeShown =
   | { status: "conflict"; message: string }
   | { status: "merged" };
 
-export async function showMerge(container: HTMLElement, file: WorkspaceFile, worktree: string, options: Omit<OfficeMountOptions, "view">): Promise<MergeShown> {
+export async function showMerge(
+  container: HTMLElement,
+  file: WorkspaceFile,
+  worktree: string,
+  options: Omit<OfficeMountOptions, "view">,
+): Promise<MergeShown> {
   const origin = window.location.origin;
   const evaluation = await new WorktreeClient({ origin }).evaluateUnitMerge(worktree, file.id);
   let view: OfficeMountOptions["view"];
-  if (evaluation.status === "preview") view = createWorktreeMergePreviewConfig({ origin, worktreeID: worktree, preview: evaluation.preview });
-  else if (evaluation.status === "not-behind") view = { snapshotServerUrl: createWorktreeCollaborationConfig({ origin, worktreeID: worktree }).snapshotServerUrl };
+  if (evaluation.status === "preview")
+    view = createWorktreeMergePreviewConfig({ origin, worktreeID: worktree, preview: evaluation.preview });
+  else if (evaluation.status === "not-behind")
+    view = { snapshotServerUrl: createWorktreeCollaborationConfig({ origin, worktreeID: worktree }).snapshotServerUrl };
   else if (evaluation.status === "conflict") return { status: "conflict", message: evaluation.error.message };
   else return { status: "merged" };
   const product = await load(file.kind as OfficeKind);
   const shown: OfficeMountOptions = { ...options, view };
-  const session = await product.mount(container, file, undefined, shown) as unknown as EditorSession;
+  const session = (await product.mount(container, file, undefined, shown)) as unknown as EditorSession;
   return { status: "shown", session, behind: evaluation.status === "preview" };
 }

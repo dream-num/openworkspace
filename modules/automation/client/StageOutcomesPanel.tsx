@@ -1,19 +1,18 @@
-import { displayNumber } from "@open-workspace/client-core/localization";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { useEffect, useMemo, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { displayNumber } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
-import {
-  FAILURE_CLASSES,
-  GRADED_OUTCOME_STATES,
-  STAGE_TIME_CLASSES,
-  type FailureClass,
-  type GradedOutcomeState,
-  type GradedOutcomeSummary,
-  type ProcessStageSummary,
-  type StageTimeClass,
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { FAILURE_CLASSES, GRADED_OUTCOME_STATES, STAGE_TIME_CLASSES } from "@open-workspace/core/outcomes-stages";
+import type {
+  FailureClass,
+  GradedOutcomeState,
+  GradedOutcomeSummary,
+  ProcessStageSummary,
+  StageTimeClass,
 } from "@open-workspace/core/outcomes-stages";
+import { useEffect, useMemo, useState } from "react";
 import { runDuration } from "./labels";
 
 /**
@@ -27,27 +26,33 @@ export function StageOutcomesPanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError("");
-    void Promise.all([
-      callCapability<ProcessStageSummary>("automation.stages.summary", {}),
-      callCapability<GradedOutcomeSummary>("automation.outcomes.summary", {}),
-    ])
-      .then(([stages, outcomes]) => {
-        if (!active) return;
-        setStageSummary(stages);
-        setOutcomeSummary(outcomes);
-      })
-      .catch((err) => {
-        if (active) setError(errorText(err));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => { active = false; };
-  }, []);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setLoading(true);
+        setError("");
+        void Promise.all([
+          callCapability<ProcessStageSummary>("automation.stages.summary", {}),
+          callCapability<GradedOutcomeSummary>("automation.outcomes.summary", {}),
+        ])
+          .then(([stages, outcomes]) => {
+            if (!active) return;
+            setStageSummary(stages);
+            setOutcomeSummary(outcomes);
+          })
+          .catch((err) => {
+            if (active) setError(errorText(err));
+          })
+          .finally(() => {
+            if (active) setLoading(false);
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [],
+  );
 
   const stageByClass = useMemo(() => {
     const map = new Map<StageTimeClass, number>();
@@ -76,9 +81,13 @@ export function StageOutcomesPanel() {
         </div>
       </div>
 
-      {error && <p className="ad-error" role="alert">{error}</p>}
+      {error && (
+        <p className="ad-error" role="alert">
+          {error}
+        </p>
+      )}
       {loading ? (
-        <LoadingBar label={t("flows.stages.loading")}/>
+        <LoadingBar label={t("flows.stages.loading")} />
       ) : (
         <>
           {/* Separated 6-class Stage-Time Stacked Bar (Y.2) */}
@@ -92,6 +101,7 @@ export function StageOutcomesPanel() {
             <div className="fl-stages-section" data-testid="flows-stage-breakdown">
               <div
                 className="fl-stage-bar"
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- One label describes the stacked segments of this CSS chart.
                 role="img"
                 aria-label={t("flows.stages.barLabel")}
                 data-testid="flows-stage-stacked-bar"

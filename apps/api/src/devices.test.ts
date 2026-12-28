@@ -1,14 +1,25 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  DEVICE_RULE, DEVICE_SEEN_ROUTE, DEVICE_WORK_ROUTE,
-  type DeviceBind, type DeviceBound, type DeviceList, type DeviceSaid, type DeviceSeenAnswer, type DeviceTold, type DeviceView, type DeviceWork, type DeviceWorkAnswer, type RunView,
+import { DEVICE_RULE, DEVICE_SEEN_ROUTE, DEVICE_WORK_ROUTE } from "@open-workspace/copilot-server/testing";
+import type {
+  DeviceBind,
+  DeviceBound,
+  DeviceList,
+  DeviceSaid,
+  DeviceSeenAnswer,
+  DeviceTold,
+  DeviceView,
+  DeviceWork,
+  DeviceWorkAnswer,
+  RunView,
 } from "@open-workspace/copilot-server/testing";
 import type { ProgramWork } from "@open-workspace/core/program-work";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * The agent programs on people's own computers (decision 0152), through HTTP and MCP: the test is the client on the
@@ -17,30 +28,61 @@ import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
 
 let stub: { port: number; stop(): void };
 before(async () => {
-  const child = spawn(process.execPath, [fileURLToPath(new URL("../../../tests/support/model-stub.mjs", import.meta.url))], { stdio: ["ignore", "pipe", "inherit"] });
-  const [line] = await new Promise<string[]>((resolve) => createInterface({ input: child.stdout! }).once("line", (text) => resolve([text])));
+  const child = spawn(
+    process.execPath,
+    [fileURLToPath(new URL("../../../tests/support/model-stub.mjs", import.meta.url))],
+    { stdio: ["ignore", "pipe", "inherit"] },
+  );
+  const [line] = await new Promise<string[]>((resolve) =>
+    createInterface({ input: child.stdout! }).once("line", (text) => resolve([text])),
+  );
   stub = { port: (JSON.parse(line) as { port: number }).port, stop: () => child.kill() };
 });
 after(() => stub.stop());
 const script = (...responses: object[]) =>
-  fetch(`http://127.0.0.1:${stub.port}/stub/script`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "gpt-4.1", responses }) });
+  fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "gpt-4.1", responses }),
+  });
 
 const models = [
-  { id: "deep-2", name: "Deep 2", efforts: ["low", "high"], effort: "low", speeds: [{ id: "fast", name: "Fast" }], preset: true as const },
+  {
+    id: "deep-2",
+    name: "Deep 2",
+    efforts: ["low", "high"],
+    effort: "low",
+    speeds: [{ id: "fast", name: "Fast" }],
+    preset: true as const,
+  },
   { id: "small-1", name: "Small 1" },
 ];
-const codex: DeviceBind = { device: "mac-1", deviceName: "Grace's Mac", agent: "codex", version: "0.1.0", folder: "notes", models };
+const codex: DeviceBind = {
+  device: "mac-1",
+  deviceName: "Grace's Mac",
+  agent: "codex",
+  version: "0.1.0",
+  folder: "notes",
+  models,
+};
 const everything = ["full", "everyone", "changes", "outside", "remote", "agent:codex", "agent:claude"];
 
 async function workspace(t: TestContext, model = true, more = "") {
   const app = await accountsServer(t, {
-    WORKSPACE_TESTING: "1", WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50",
-    WORKSPACE_MODULES: "files,drive,office,admin,organization,authorization,localization,notifications,models,copilot" + more,
+    WORKSPACE_TESTING: "1",
+    WORKSPACE_WORKER: "embedded",
+    WORKSPACE_WORKER_INTERVAL: "50",
+    WORKSPACE_MODULES:
+      "files,drive,office,admin,organization,authorization,localization,notifications,models,copilot" + more,
   });
   await app.database.accounts.addAdministrator("ada@example.com", Date.now());
   const owner = await app.person("ada", "owner");
   await app.database.accounts.claimAdministrator("ada@example.com", "ada");
-  const [grace, lee, guest] = [await app.person("grace", "member"), await app.person("lee", "member"), await app.person("guest", "guest")];
+  const [grace, lee, guest] = [
+    await app.person("grace", "member"),
+    await app.person("lee", "member"),
+    await app.person("guest", "guest"),
+  ];
   const ok = async <T = Record<string, never>>(id: string, input: object, who: Headers = grace): Promise<T> => {
     const answer = await app.capability(id, input, who);
     assert.equal(answer.status, 200, id + " " + JSON.stringify(answer.body));
@@ -48,42 +90,79 @@ async function workspace(t: TestContext, model = true, more = "") {
   };
   const refused = async (id: string, input: object, says: RegExp, who: Headers = grace) => {
     const answer = await app.capability(id, input, who);
-    assert.ok([400, 403, 404, 409, 503].includes(answer.status), id + " " + answer.status + " " + JSON.stringify(answer.body));
+    assert.ok(
+      [400, 403, 404, 409, 503].includes(answer.status),
+      id + " " + answer.status + " " + JSON.stringify(answer.body),
+    );
     assert.match(answer.body.message, says);
   };
   if (model) {
-    const { id } = await ok<{ id: string }>("models.connection.create", { preset: "openai-compatible", name: "Stand-in", address: `http://127.0.0.1:${stub.port}/v1`, key: "stub-key-for-tests" }, owner);
+    const { id } = await ok<{ id: string }>(
+      "models.connection.create",
+      {
+        preset: "openai-compatible",
+        name: "Stand-in",
+        address: `http://127.0.0.1:${stub.port}/v1`,
+        key: "stub-key-for-tests",
+      },
+      owner,
+    );
     await ok("models.connection.test", { id }, owner);
     await ok("models.default.set", { kind: "chat", model: { connection: id, model: "gpt-4.1" } }, owner);
     await turnOnWithDefaults((cap, input) => app.capability(cap, input, owner), ["copilot.assistant"]);
   }
   let version = 0;
-  const rule = async (value: string[]) => { await ok("admin.setting.change", { key: DEVICE_RULE, value, expectedVersion: version++ }, owner); };
-  const read = async (run: string, who = grace) => (await ok<{ run: RunView }>("copilot.run.read", { id: run }, who)).run;
+  const rule = async (value: string[]) => {
+    await ok("admin.setting.change", { key: DEVICE_RULE, value, expectedVersion: version++ }, owner);
+  };
+  const read = async (run: string, who = grace) =>
+    (await ok<{ run: RunView }>("copilot.run.read", { id: run }, who)).run;
   const until = async (run: string, state: string, who = grace) => {
     let view!: RunView;
-    await t.waitFor(async () => { view = await read(run, who); assert.equal(view.state, state, JSON.stringify(view.error ?? view.state)); }, { timeout: 15_000, interval: 50 });
+    await t.waitFor(
+      async () => {
+        view = await read(run, who);
+        assert.equal(view.state, state, JSON.stringify(view.error ?? view.state));
+      },
+      { timeout: 15_000, interval: 50 },
+    );
     return view;
   };
 
   /** The client on the computer, as far as the server sees it. */
   function computer({ device, key }: DeviceBound, who: Headers = grace) {
     const { id } = device;
-    const seen = async (more: object = {}) => (await app.call("POST", DEVICE_SEEN_ROUTE, { id, key, ...more }, who)).body as DeviceSeenAnswer;
+    const seen = async (more: object = {}) =>
+      (await app.call("POST", DEVICE_SEEN_ROUTE, { id, key, ...more }, who)).body as DeviceSeenAnswer;
     const send = (body: object) => app.call("POST", DEVICE_WORK_ROUTE, { id, key, ...body }, who);
     async function claim() {
       let task = "";
-      await t.waitFor(async () => { [task] = (await seen()).tasks; assert.ok(task); }, { timeout: 15_000, interval: 50 });
+      await t.waitFor(
+        async () => {
+          [task] = (await seen()).tasks;
+          assert.ok(task);
+        },
+        { timeout: 15_000, interval: 50 },
+      );
       const claimed = (await send({ task })).body as DeviceWorkAnswer;
       assert.ok(claimed.work);
-      let numbered = 0, taken = 0;
+      let numbered = 0,
+        taken = 0;
       const say = async (...messages: DeviceSaid[]) =>
-        (await send({ task, attempt: claimed.work!.attempt, after: taken, said: messages.map(message => ({ seq: ++numbered, message })) })).body as DeviceWorkAnswer;
+        (
+          await send({
+            task,
+            attempt: claimed.work!.attempt,
+            after: taken,
+            said: messages.map((message) => ({ seq: ++numbered, message })),
+          })
+        ).body as DeviceWorkAnswer;
       /** Says something and waits for what the server tells next. */
       const hear = async (...messages: DeviceSaid[]): Promise<DeviceTold> => {
         let answer = await say(...messages);
         for (let tries = 0; !answer.told.length && !answer.over && tries < 20; tries++) {
-          answer = (await send({ task, attempt: claimed.work!.attempt, after: taken, wait: 1 })).body as DeviceWorkAnswer;
+          answer = (await send({ task, attempt: claimed.work!.attempt, after: taken, wait: 1 }))
+            .body as DeviceWorkAnswer;
         }
         const [first] = answer.told;
         assert.ok(first, JSON.stringify(answer));
@@ -102,11 +181,29 @@ test("a program on a person's computer is connected by its person alone and with
   // Off until the administrator allows it, and only as far as they do.
   assert.deepEqual(await ok<DeviceList>("copilot.device.list", {}), { devices: [] });
   await refused("copilot.device.bind", codex, /does not allow this agent/);
-  for (const value of [["text"], ["full", "everyone"], ["everyone", "agent:codex"], ["full", "everyone", "agent:unheard"], ["full", "everyone", "agent:codex", "path:/"]]) {
-    assert.equal((await app.capability("admin.setting.change", { key: DEVICE_RULE, value, expectedVersion: 0 }, owner)).status, 400, value.join());
+  for (const value of [
+    ["text"],
+    ["full", "everyone"],
+    ["everyone", "agent:codex"],
+    ["full", "everyone", "agent:unheard"],
+    ["full", "everyone", "agent:codex", "path:/"],
+  ]) {
+    assert.equal(
+      (await app.capability("admin.setting.change", { key: DEVICE_RULE, value, expectedVersion: 0 }, owner)).status,
+      400,
+      value.join(),
+    );
   }
   await rule(["text", "everyone", "agent:codex"]);
-  assert.deepEqual((await ok<DeviceList>("copilot.device.list", {})).allowed, { agents: ["codex"], reach: "text", changes: false, outside: false, remote: false, asks: "outside", versions: [] });
+  assert.deepEqual((await ok<DeviceList>("copilot.device.list", {})).allowed, {
+    agents: ["codex"],
+    reach: "text",
+    changes: false,
+    outside: false,
+    remote: false,
+    asks: "outside",
+    versions: [],
+  });
   await refused("copilot.device.bind", { ...codex, agent: "claude" }, /does not allow this agent/);
   await refused("copilot.device.bind", { ...codex, remote: true }, /does not allow this permission/);
   await refused("copilot.device.bind", { ...codex, changes: true }, /does not allow this permission/);
@@ -114,16 +211,25 @@ test("a program on a person's computer is connected by its person alone and with
   await refused("copilot.device.bind", { ...codex, handover: true }, /does not allow this permission/);
   await refused("copilot.device.bind", { ...codex, choice: { model: "unheard" } }, /does not offer/);
   assert.equal((await app.capability("copilot.device.bind", { ...codex, folder: "work/notes" }, grace)).status, 400);
-  for (const [who, more] of [[guest, {}], [grace, { "x-workspace-client": "cli" }]] as const) {
+  for (const [who, more] of [
+    [guest, {}],
+    [grace, { "x-workspace-client": "cli" }],
+  ] as const) {
     assert.ok([403, 501].includes((await app.capability("copilot.device.bind", codex, { ...who, ...more })).status));
   }
   const tools = (await app.mcp("tools/list", {}, grace)).body.result.tools as { name: string }[];
-  assert.deepEqual(tools.filter(tool => tool.name.startsWith("copilot_device")).map(tool => tool.name), []);
+  assert.deepEqual(
+    tools.filter((tool) => tool.name.startsWith("copilot_device")).map((tool) => tool.name),
+    [],
+  );
 
   const { device, key } = await ok<DeviceBound>("copilot.device.bind", { ...codex, main: true });
   assert.ok(key.length >= 40);
   assert.equal(device.name, "Codex");
-  assert.deepEqual([device.online, device.main, device.changes, device.remote, device.handover], [true, true, false, false, false]);
+  assert.deepEqual(
+    [device.online, device.main, device.changes, device.remote, device.handover],
+    [true, true, false, false, false],
+  );
   const [listed] = (await ok<DeviceList>("copilot.device.list", {})).devices;
   assert.equal(listed.id, device.id);
   assert.ok(!JSON.stringify(listed).includes(key));
@@ -143,12 +249,31 @@ test("a program on a person's computer is connected by its person alone and with
   await refused("copilot.device.update", { id: device.id, outside: true }, /on the computer itself/);
   await refused("copilot.device.update", { id: device.id, handover: true }, /on the computer itself/);
   await ok("copilot.device.update", { id: device.id, changes: true, remote: true, handover: true, key });
-  const chosen = await ok<DeviceView>("copilot.device.update", { id: device.id, choice: { model: "deep-2", effort: "high", speed: "fast" }, deviceName: "Study" });
-  assert.deepEqual([chosen.choice, chosen.deviceName, chosen.remote, chosen.handover], [{ model: "deep-2", effort: "high", speed: "fast" }, "Study", true, true]);
-  await refused("copilot.device.update", { id: device.id, choice: { model: "small-1", effort: "high" } }, /does not offer/);
+  const chosen = await ok<DeviceView>("copilot.device.update", {
+    id: device.id,
+    choice: { model: "deep-2", effort: "high", speed: "fast" },
+    deviceName: "Study",
+  });
+  assert.deepEqual(
+    [chosen.choice, chosen.deviceName, chosen.remote, chosen.handover],
+    [{ model: "deep-2", effort: "high", speed: "fast" }, "Study", true, true],
+  );
+  await refused(
+    "copilot.device.update",
+    { id: device.id, choice: { model: "small-1", effort: "high" } },
+    /does not offer/,
+  );
   // One source at a time. The same program on the same computer stays the same connection and gets another key.
-  const second = await ok<DeviceBound>("copilot.device.bind", { ...codex, device: "win-1", deviceName: "Desk", main: true });
-  assert.deepEqual((await ok<DeviceList>("copilot.device.list", {})).devices.filter(entry => entry.main).map(entry => entry.id), [second.device.id]);
+  const second = await ok<DeviceBound>("copilot.device.bind", {
+    ...codex,
+    device: "win-1",
+    deviceName: "Desk",
+    main: true,
+  });
+  assert.deepEqual(
+    (await ok<DeviceList>("copilot.device.list", {})).devices.filter((entry) => entry.main).map((entry) => entry.id),
+    [second.device.id],
+  );
   const again = await ok<DeviceBound>("copilot.device.bind", codex);
   assert.equal(again.device.id, device.id);
   assert.notEqual(again.key, key);
@@ -157,13 +282,20 @@ test("a program on a person's computer is connected by its person alone and with
   // A rule that became stricter holds at once, and the connection is there again when it is allowed.
   await ok("copilot.device.update", { id: device.id, changes: true, remote: true, key: again.key });
   await rule(["read", "everyone", "agent:claude"]);
-  const now = (await ok<DeviceList>("copilot.device.list", {})).devices.find(entry => entry.id === device.id)!;
+  const now = (await ok<DeviceList>("copilot.device.list", {})).devices.find((entry) => entry.id === device.id)!;
   assert.deepEqual([now.refused, now.changes, now.remote], [true, false, false]);
-  assert.deepEqual((await app.call("POST", DEVICE_SEEN_ROUTE, { id: device.id, key: again.key }, grace)).body, { tasks: [], refused: true });
+  assert.deepEqual((await app.call("POST", DEVICE_SEEN_ROUTE, { id: device.id, key: again.key }, grace)).body, {
+    tasks: [],
+    refused: true,
+  });
   await refused("copilot.device.start", { device: device.id, prompt: "Hello" }, /does not allow this agent/);
   // What the organization keeps on its own servers narrows it, whatever the rule says.
   await rule(everything);
-  await ok("admin.setting.change", { key: "models.policy.privateData", value: ["documents"], expectedVersion: 0 }, owner);
+  await ok(
+    "admin.setting.change",
+    { key: "models.policy.privateData", value: ["documents"], expectedVersion: 0 },
+    owner,
+  );
   assert.equal((await ok<DeviceList>("copilot.device.list", {})).allowed?.reach, "text");
   await ok("admin.setting.change", { key: "models.policy.privateData", value: ["typed"], expectedVersion: 1 }, owner);
   assert.equal((await ok<DeviceList>("copilot.device.list", {})).allowed, undefined);
@@ -173,51 +305,112 @@ test("a program on a person's computer is connected by its person alone and with
   assert.equal((await app.call("POST", DEVICE_SEEN_ROUTE, { id: device.id, key: again.key }, grace)).status, 404);
   // Who leaves the organization leaves no connection behind.
   await ok("organization.member.remove", { userId: "grace" }, owner);
-  await t.waitFor(async () => assert.deepEqual(await app.database.copilot.devices("default", "grace"), []), { timeout: 5_000 });
+  await t.waitFor(async () => assert.deepEqual(await app.database.copilot.devices("default", "grace"), []), {
+    timeout: 5_000,
+  });
 });
 
 test("a turn is answered on the person's computer: with the workspace's tools, its steps, its questions and the conversation it continues", async (t) => {
   const { app, owner, grace, ok, refused, rule, until, computer } = await workspace(t);
   await rule(everything);
-  const mac = computer(await ok<DeviceBound>("copilot.device.bind", { ...codex, changes: true, choice: { model: "deep-2", effort: "low" } }));
-  const file = await app.call("POST", "/workspace-api/files", { kind: "folder", name: "Garden plans", parentId: null }, grace);
+  const mac = computer(
+    await ok<DeviceBound>("copilot.device.bind", {
+      ...codex,
+      changes: true,
+      choice: { model: "deep-2", effort: "low" },
+    }),
+  );
+  const file = await app.call(
+    "POST",
+    "/workspace-api/files",
+    { kind: "folder", name: "Garden plans", parentId: null },
+    grace,
+  );
   assert.equal(file.status, 201);
 
   await refused("copilot.device.start", { device: mac.id, prompt: "Hello" }, /only from that computer/);
-  const run = await ok<RunView>("copilot.device.start", { device: mac.id, key: mac.key, prompt: "What is in my garden folder?", choice: { model: "deep-2", effort: "high" } });
+  const run = await ok<RunView>("copilot.device.start", {
+    device: mac.id,
+    key: mac.key,
+    prompt: "What is in my garden folder?",
+    choice: { model: "deep-2", effort: "high" },
+  });
   const turn = await mac.claim();
   const { work } = turn;
-  assert.deepEqual([work.purpose, work.run, work.session, work.previous, work.prompt, work.changes], ["conversation", run.id, run.session, undefined, "What is in my garden folder?", true]);
+  assert.deepEqual(
+    [work.purpose, work.run, work.session, work.previous, work.prompt, work.changes],
+    ["conversation", run.id, run.session, undefined, "What is in my garden folder?", true],
+  );
   assert.deepEqual(work.choice, { model: "deep-2", effort: "high" });
   assert.match(work.instructions, /Grace's Mac as Codex/);
-  const offered = new Map(work.tools.map(tool => [tool.name, tool]));
-  assert.ok(offered.size <= 22 && offered.get("drive_file_search")?.readOnly && offered.has("find_workspace_tools"), [...offered.keys()].join());
-  assert.ok(![...offered.keys()].some(name => name.startsWith("copilot_device")));
+  const offered = new Map(work.tools.map((tool) => [tool.name, tool]));
+  assert.ok(
+    offered.size <= 22 && offered.get("drive_file_search")?.readOnly && offered.has("find_workspace_tools"),
+    [...offered.keys()].join(),
+  );
+  assert.ok(![...offered.keys()].some((name) => name.startsWith("copilot_device")));
 
   // Another client that comes later finds the turn taken.
   assert.deepEqual((await mac.send({ task: turn.task })).body, { told: [], over: true });
-  assert.deepEqual((await mac.send({ task: turn.task, attempt: "another", said: [{ seq: 1, message: { type: "text", message: "m", delta: "no" } }] })).body, { told: [], over: true });
-  assert.equal((await mac.send({ task: turn.task, attempt: work.attempt, said: [{ seq: 1, message: { type: "call" } }] })).status, 400);
+  assert.deepEqual(
+    (
+      await mac.send({
+        task: turn.task,
+        attempt: "another",
+        said: [{ seq: 1, message: { type: "text", message: "m", delta: "no" } }],
+      })
+    ).body,
+    { told: [], over: true },
+  );
+  assert.equal(
+    (await mac.send({ task: turn.task, attempt: work.attempt, said: [{ seq: 1, message: { type: "call" } }] })).status,
+    400,
+  );
 
   // A tool of the workspace is called as its person.
-  const found = await turn.hear({ type: "text", message: "m1", delta: "Let me " }, { type: "call", id: "c1", tool: "drive_file_search", input: { query: "Garden" } });
-  assert.ok(found.type === "result" && found.id === "c1" && !found.isError && found.text.includes("Garden plans"), JSON.stringify(found));
+  const found = await turn.hear(
+    { type: "text", message: "m1", delta: "Let me " },
+    { type: "call", id: "c1", tool: "drive_file_search", input: { query: "Garden" } },
+  );
+  assert.ok(
+    found.type === "result" && found.id === "c1" && !found.isError && found.text.includes("Garden plans"),
+    JSON.stringify(found),
+  );
   // It is told of a few tools and finds the others.
-  const more = await turn.hear({ type: "call", id: "f1", tool: "find_workspace_tools", input: { query: "drive_folder_create" } });
+  const more = await turn.hear({
+    type: "call",
+    id: "f1",
+    tool: "find_workspace_tools",
+    input: { query: "drive_folder_create" },
+  });
   assert.ok(more.type === "result");
-  const folder = (JSON.parse(more.text).tools as DeviceWork["tools"]).find(tool => tool.name === "drive_folder_create");
+  const folder = (JSON.parse(more.text).tools as DeviceWork["tools"]).find(
+    (tool) => tool.name === "drive_folder_create",
+  );
   assert.ok(folder && !folder.readOnly, more.text.slice(0, 300));
-  const made = await turn.hear({ type: "call", id: "f2", tool: "call_workspace_tool", input: { name: folder.name, input: { name: "Seeds", parentId: null } } });
+  const made = await turn.hear({
+    type: "call",
+    id: "f2",
+    tool: "call_workspace_tool",
+    input: { name: folder.name, input: { name: "Seeds", parentId: null } },
+  });
   assert.ok(made.type === "result" && !made.isError, JSON.stringify(made));
   const none = await turn.hear({ type: "call", id: "c2", tool: "admin_everything", input: {} });
   assert.ok(none.type === "result" && none.isError);
   // What it does by itself is shown, and what it asks for waits for its person.
-  await turn.say({ type: "step", id: "s1", kind: "read", title: "notes/garden.md" }, { type: "step", id: "s1", kind: "read", title: "notes/garden.md", ended: "done" });
+  await turn.say(
+    { type: "step", id: "s1", kind: "read", title: "notes/garden.md" },
+    { type: "step", id: "s1", kind: "read", title: "notes/garden.md", ended: "done" },
+  );
   const asking = turn.hear({ type: "ask", id: "a1", kind: "command", title: "ls notes" });
   const waiting = await until(run.id, "waiting");
   assert.equal(waiting.ask?.question, "Codex on Grace's Mac wants to run: ls notes");
   assert.equal(waiting.ask?.capability, "copilot.device.act");
-  assert.equal((await app.capability("workspace.request.decide", { id: waiting.ask!.id, decision: "approve" }, owner)).status !== 200, true);
+  assert.equal(
+    (await app.capability("workspace.request.decide", { id: waiting.ask!.id, decision: "approve" }, owner)).status !==
+      200,
+    true,
+  );
   await ok("workspace.request.decide", { id: waiting.ask!.id, decision: "approve" });
   assert.deepEqual(await asking, { type: "answer", id: "a1", allow: true });
   await turn.say({ type: "step", id: "a1", kind: "command", title: "ls notes", ended: "done", detail: "garden.md" });
@@ -227,25 +420,44 @@ test("a turn is answered on the person's computer: with the workspace's tools, i
   assert.deepEqual(await declined, { type: "answer", id: "a2", allow: false });
   // A command outside its sandbox is refused by itself until its person switched that on, at the computer.
   assert.equal(work.outside, false);
-  assert.deepEqual(await turn.hear({ type: "ask", id: "a3", kind: "command", title: "git push", outside: true }), { type: "answer", id: "a3", allow: false });
+  assert.deepEqual(await turn.hear({ type: "ask", id: "a3", kind: "command", title: "git push", outside: true }), {
+    type: "answer",
+    id: "a3",
+    allow: false,
+  });
 
   await turn.say({ type: "said", message: "m1", text: "Let me look. There is one folder." });
   assert.deepEqual(await turn.say({ type: "done", state: "done" }), { told: [], over: true });
   const answered = await until(run.id, "done");
   assert.equal(answered.answer, "Let me look. There is one folder.");
-  assert.deepEqual(answered.steps.map(step => [step.capability, step.outcome]), [
-    ["drive.file.search", "done"], ["drive.folder.create", "done"], ["copilot.device.act", "done"], ["copilot.device.act", "done"], ["copilot.device.act", "declined"],
-  ], JSON.stringify(answered.steps));
+  assert.deepEqual(
+    answered.steps.map((step) => [step.capability, step.outcome]),
+    [
+      ["drive.file.search", "done"],
+      ["drive.folder.create", "done"],
+      ["copilot.device.act", "done"],
+      ["copilot.device.act", "done"],
+      ["copilot.device.act", "declined"],
+    ],
+    JSON.stringify(answered.steps),
+  );
   // Late words of a turn that ended change nothing.
   assert.deepEqual(await turn.say({ type: "said", message: "m1", text: "Too late" }), { told: [], over: true });
   assert.equal((await until(run.id, "done")).answer, "Let me look. There is one folder.");
   assert.deepEqual((await app.database.copilot.deviceTask("default", turn.task))?.work, undefined);
 
   // The next turn continues the same thread, and one that another source answered between does not.
-  const next = await ok<RunView>("copilot.device.start", { device: mac.id, key: mac.key, session: run.session, prompt: "And now?" });
+  const next = await ok<RunView>("copilot.device.start", {
+    device: mac.id,
+    key: mac.key,
+    session: run.session,
+    prompt: "And now?",
+  });
   const follows = await mac.claim();
   assert.equal(follows.work.previous, run.id);
-  assert.deepEqual(follows.work.history, [{ prompt: "What is in my garden folder?", answer: "Let me look. There is one folder." }]);
+  assert.deepEqual(follows.work.history, [
+    { prompt: "What is in my garden folder?", answer: "Let me look. There is one folder." },
+  ]);
   await ok("copilot.run.steer", { id: next.id, text: "In short, please." });
   assert.deepEqual(await follows.hear(), { type: "steer", text: "In short, please." });
   await ok("copilot.run.cancel", { id: next.id });
@@ -262,14 +474,26 @@ test("a turn is answered on the person's computer: with the workspace's tools, i
 
   // Where a program may have only what is typed, it gets nothing of the workspace and no turn that was not typed for it.
   await rule(["text", "everyone", "remote", "agent:codex"]);
-  await refused("copilot.device.start", { device: mac.id, key: mac.key, prompt: "Read this", attachments: [file.body.id] }, /only what you type/);
+  await refused(
+    "copilot.device.start",
+    { device: mac.id, key: mac.key, prompt: "Read this", attachments: [file.body.id] },
+    /only what you type/,
+  );
   await ok("copilot.device.update", { id: mac.id, remote: true, key: mac.key });
-  const bare = await ok<RunView>("copilot.device.start", { device: mac.id, session: run.session, prompt: "Hello there" });
+  const bare = await ok<RunView>("copilot.device.start", {
+    device: mac.id,
+    session: run.session,
+    prompt: "Hello there",
+  });
   const typed = await mac.claim();
   assert.deepEqual([typed.work.tools, typed.work.changes], [[], false]);
   // Neither the organization's model's words nor the answer that came from the workspace's files.
   assert.ok(!/From the organization's model\.|There is one folder/.test(JSON.stringify(typed.work)));
-  assert.deepEqual(await typed.hear({ type: "ask", id: "a", kind: "edit", title: "notes/garden.md" }), { type: "answer", id: "a", allow: false });
+  assert.deepEqual(await typed.hear({ type: "ask", id: "a", kind: "edit", title: "notes/garden.md" }), {
+    type: "answer",
+    id: "a",
+    allow: false,
+  });
   // The computer closes, and the connection is removed while it works.
   await ok("copilot.device.remove", { id: mac.id });
   assert.match((await until(bare.id, "failed")).error ?? "", /no longer connected/);
@@ -278,45 +502,86 @@ test("a turn is answered on the person's computer: with the workspace's tools, i
 test("a program works in its folder without a question, one yes may hold for a conversation, and versions are the administrator's (decision 0152)", async (t) => {
   const { app, owner, grace, lee, ok, refused, rule, until, computer } = await workspace(t);
   await rule(everything);
-  const bound = await ok<DeviceBound>("copilot.device.bind", { ...codex, changes: true, outside: true, asks: "outside" });
+  const bound = await ok<DeviceBound>("copilot.device.bind", {
+    ...codex,
+    changes: true,
+    outside: true,
+    asks: "outside",
+  });
   assert.equal(bound.device.asks, "outside");
   const mac = computer(bound);
   const run = await ok<RunView>("copilot.device.start", { device: mac.id, key: mac.key, prompt: "Fix it and push." });
   const turn = await mac.claim();
-  assert.deepEqual(await turn.hear({ type: "ask", id: "a1", kind: "edit", title: "notes/garden.md" }), { type: "answer", id: "a1", allow: true });
+  assert.deepEqual(await turn.hear({ type: "ask", id: "a1", kind: "edit", title: "notes/garden.md" }), {
+    type: "answer",
+    id: "a1",
+    allow: true,
+  });
   await turn.say({ type: "step", id: "a1", kind: "edit", title: "notes/garden.md", ended: "done" });
-  assert.deepEqual(await turn.hear({ type: "ask", id: "a2", kind: "command", title: "npm test" }), { type: "answer", id: "a2", allow: true });
+  assert.deepEqual(await turn.hear({ type: "ask", id: "a2", kind: "command", title: "npm test" }), {
+    type: "answer",
+    id: "a2",
+    allow: true,
+  });
   await turn.say({ type: "step", id: "a2", kind: "command", title: "npm test", ended: "done" });
   // Leaving the sandbox is asked, and this one yes is for the conversation.
   const push = { kind: "command", title: "git push origin main", outside: true } as const;
   const asking = turn.hear({ type: "ask", id: "a3", ...push });
   const { ask } = await until(run.id, "waiting");
-  assert.equal((ask?.input as { holds?: boolean }).holds, true);
+  assert.equal((ask!.input as { holds?: boolean }).holds, true);
   await refused("copilot.device.hold", { run: run.id, ask: "another" }, /can no longer be answered/);
   assert.notEqual((await app.capability("copilot.device.hold", { run: run.id, ask: ask!.id }, lee)).status, 200);
-  assert.ok([403, 501].includes((await app.capability("copilot.device.hold", { run: run.id, ask: ask!.id }, { ...grace, "x-workspace-client": "cli" })).status));
+  assert.ok(
+    [403, 501].includes(
+      (
+        await app.capability(
+          "copilot.device.hold",
+          { run: run.id, ask: ask!.id },
+          { ...grace, "x-workspace-client": "cli" },
+        )
+      ).status,
+    ),
+  );
   await ok("copilot.device.hold", { run: run.id, ask: ask!.id });
   assert.deepEqual(await asking, { type: "answer", id: "a3", allow: true });
   await turn.say({ type: "step", id: "a3", kind: "command", title: push.title, ended: "done" });
   assert.deepEqual(await turn.hear({ type: "ask", id: "a4", ...push }), { type: "answer", id: "a4", allow: true });
-  await turn.say({ type: "step", id: "a4", kind: "command", title: push.title, ended: "done" }, { type: "done", state: "done", answer: "Pushed" });
+  await turn.say(
+    { type: "step", id: "a4", kind: "command", title: push.title, ended: "done" },
+    { type: "done", state: "done", answer: "Pushed" },
+  );
   // What ran without a question is told as what was asked is.
-  assert.deepEqual((await until(run.id, "done")).steps.map(step => [step.title, step.outcome]), [
-    ["notes/garden.md", "done"], ["npm test", "done"], ["git push origin main", "done"], ["git push origin main", "done"],
-  ]);
+  assert.deepEqual(
+    (await until(run.id, "done")).steps.map((step) => [step.title, step.outcome]),
+    [
+      ["notes/garden.md", "done"],
+      ["npm test", "done"],
+      ["git push origin main", "done"],
+      ["git push origin main", "done"],
+    ],
+  );
   await refused("copilot.device.hold", { run: run.id, ask: ask!.id }, /can no longer be answered/);
 
   // A new version of the program: known to the administrator by its number alone, allowed for all with one change.
   await mac.seen({ version: "0.190.2", untested: true });
-  assert.deepEqual(await ok("copilot.device.versions", {}, owner), { versions: [{ agent: "codex", version: "0.190.2", computers: 1, untested: true }] });
-  assert.equal((await app.capability("copilot.device.versions", {}, { ...owner, "x-workspace-client": "cli" })).status, 200);
+  assert.deepEqual(await ok("copilot.device.versions", {}, owner), {
+    versions: [{ agent: "codex", version: "0.190.2", computers: 1, untested: true }],
+  });
+  assert.equal(
+    (await app.capability("copilot.device.versions", {}, { ...owner, "x-workspace-client": "cli" })).status,
+    200,
+  );
   await refused("copilot.device.versions", {}, /administrator/i);
   await rule([...everything, "allowed:codex:0.190"]);
   assert.deepEqual(await mac.seen(), { tasks: [], versions: [{ agent: "codex", version: "0.190", allow: true }] });
   assert.equal((await ok<DeviceList>("copilot.device.list", {})).devices[0].untested, undefined);
   await rule([...everything, "stopped:codex:0.190"]);
   assert.equal((await ok<DeviceList>("copilot.device.list", {})).devices[0].stopped, true);
-  await refused("copilot.device.start", { device: mac.id, key: mac.key, prompt: "Hello" }, /stopped this version of Codex/);
+  await refused(
+    "copilot.device.start",
+    { device: mac.id, key: mac.key, prompt: "Hello" },
+    /stopped this version of Codex/,
+  );
   await rule([...everything, "always"]);
   assert.equal((await ok<DeviceList>("copilot.device.list", {})).devices[0].asks, "always");
 });
@@ -332,37 +597,53 @@ test("the person's assistant hands work to a program that takes it, and nobody e
   await script({ text: "I cannot." });
   await until((await ok<RunView>("copilot.run.start", { prompt: "Ask Codex to tidy my notes" })).id, "done");
   const tools = async () => {
-    const answer = await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json() as { tools?: string[] }[] | { requests: { tools?: string[] }[] };
+    const answer = (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as
+      | { tools?: string[] }[]
+      | { requests: { tools?: string[] }[] };
     return (Array.isArray(answer) ? answer : answer.requests).at(-1)?.tools ?? [];
   };
   assert.ok(!(await tools()).includes("copilot_device_ask"));
   await ok("copilot.device.update", { id: mac.id, handover: true, key: mac.key });
 
-  await script({ toolCalls: [{ name: "copilot_device_ask", arguments: { prompt: "Tidy the notes and say what changed." } }] }, { text: "Codex tidied three notes." });
+  await script(
+    { toolCalls: [{ name: "copilot_device_ask", arguments: { prompt: "Tidy the notes and say what changed." } }] },
+    { text: "Codex tidied three notes." },
+  );
   const run = await ok<RunView>("copilot.run.start", { prompt: "Ask Codex to tidy my notes" });
   // Handing over leaves the workspace, so its person is asked first.
   const first = await until(run.id, "waiting");
   assert.equal(first.ask?.capability, "copilot.device.ask");
   await ok("workspace.request.decide", { id: first.ask!.id, decision: "approve" });
   const turn = await mac.claim();
-  assert.deepEqual([turn.work.purpose, turn.work.prompt, turn.work.tools, turn.work.history, turn.work.changes], ["handover", "Tidy the notes and say what changed.", [], [], true]);
+  assert.deepEqual(
+    [turn.work.purpose, turn.work.prompt, turn.work.tools, turn.work.history, turn.work.changes],
+    ["handover", "Tidy the notes and say what changed.", [], [], true],
+  );
   assert.ok(!turn.work.instructions.includes("grace"));
   const asking = turn.hear({ type: "ask", id: "a1", kind: "edit", title: "a.md" });
   const waiting = await until(run.id, "waiting");
   assert.equal(waiting.ask?.question, "Codex on Grace's Mac wants to change: a.md");
   await ok("workspace.request.decide", { id: waiting.ask!.id, decision: "approve" });
   assert.deepEqual(await asking, { type: "answer", id: "a1", allow: true });
-  await turn.say({ type: "step", id: "a1", kind: "edit", title: "a.md", ended: "done" }, { type: "said", message: "n", text: "I look at the notes." }, { type: "said", message: "m", text: "Three notes are tidy." },
-    { type: "said", message: "n", text: "" }, { type: "done", state: "done" });
+  await turn.say(
+    { type: "step", id: "a1", kind: "edit", title: "a.md", ended: "done" },
+    { type: "said", message: "n", text: "I look at the notes." },
+    { type: "said", message: "m", text: "Three notes are tidy." },
+    { type: "said", message: "n", text: "" },
+    { type: "done", state: "done" },
+  );
   const done = await until(run.id, "done");
   assert.equal(done.answer, "Codex tidied three notes.");
-  assert.deepEqual(done.steps.map(step => step.capability).sort(), ["copilot.device.act", "copilot.device.ask"]);
+  assert.deepEqual(done.steps.map((step) => step.capability).sort(), ["copilot.device.act", "copilot.device.ask"]);
   assert.ok((await tools()).includes("copilot_device_answer") && (await tools()).includes("copilot_device_stop"));
   assert.equal((await app.database.copilot.deviceTask("default", turn.task))?.answer, "Three notes are tidy.");
   await refused("copilot.device.ask", { prompt: "Work" }, /./);
 
   // Models often give the program's name for its id.
-  await script({ toolCalls: [{ name: "copilot_device_ask", arguments: { device: "Codex", prompt: "Count the notes." } }] }, { text: "There are three." });
+  await script(
+    { toolCalls: [{ name: "copilot_device_ask", arguments: { device: "Codex", prompt: "Count the notes." } }] },
+    { text: "There are three." },
+  );
   const named = await ok<RunView>("copilot.run.start", { prompt: "Let Codex count my notes" });
   await ok("workspace.request.decide", { id: (await until(named.id, "waiting")).ask!.id, decision: "approve" });
   const counting = await mac.claim();
@@ -370,8 +651,14 @@ test("the person's assistant hands work to a program that takes it, and nobody e
   await counting.say({ type: "done", state: "done", answer: "Three." });
   assert.equal((await until(named.id, "done")).answer, "There are three.");
   // Nobody is asked about work that no program there could take: the model hears which ones could.
-  await script({ toolCalls: [{ name: "copilot_device_ask", arguments: { device: "Claude Code", prompt: "Count the notes." } }] }, { text: "Only Codex is ready." });
-  const other = await until((await ok<RunView>("copilot.run.start", { prompt: "Let Claude Code count my notes" })).id, "done");
+  await script(
+    { toolCalls: [{ name: "copilot_device_ask", arguments: { device: "Claude Code", prompt: "Count the notes." } }] },
+    { text: "Only Codex is ready." },
+  );
+  const other = await until(
+    (await ok<RunView>("copilot.run.start", { prompt: "Let Claude Code count my notes" })).id,
+    "done",
+  );
   assert.deepEqual([other.answer, other.ask], ["Only Codex is ready.", undefined]);
   assert.match(other.steps[0].reason ?? "", /Codex on Grace's Mac/);
 });
@@ -380,30 +667,75 @@ test("a shared agent of the organization gives no work to a person's computer (d
   const { app, owner, grace, ok, rule, computer } = await workspace(t, true, ",chat,knowledge");
   await turnOnWithDefaults((cap, input) => app.capability(cap, input, owner), ["knowledge.answers"]);
   await rule(everything);
-  const mac = computer(await ok<DeviceBound>("copilot.device.bind", { ...codex, changes: true, outside: true, handover: true, main: true }));
-  const { id: room } = await ok<{ id: string }>("chat.conversation.create", { kind: "space", name: "Support", people: ["grace"] }, owner);
-  const { account: agent } = await ok<{ account: { id: string } }>("identity.serviceaccount.create", { name: "Team agent", purpose: "Answers questions", responsible: "ada" }, owner);
+  const mac = computer(
+    await ok<DeviceBound>("copilot.device.bind", {
+      ...codex,
+      changes: true,
+      outside: true,
+      handover: true,
+      main: true,
+    }),
+  );
+  const { id: room } = await ok<{ id: string }>(
+    "chat.conversation.create",
+    { kind: "space", name: "Support", people: ["grace"] },
+    owner,
+  );
+  const { account: agent } = await ok<{ account: { id: string } }>(
+    "identity.serviceaccount.create",
+    { name: "Team agent", purpose: "Answers questions", responsible: "ada" },
+    owner,
+  );
   await ok("chat.announcement.publisher", { conversation: room, account: agent.id, enabled: true }, owner);
   await ok("chat.agent.appoint", { conversation: room, agent: agent.id, duties: ["answering"] }, owner);
-  const ask = async () => (await ok<{ id: string }>("chat.message.send", {
-    conversation: room, text: "@Team agent let Codex on my computer list its files",
-    mentions: [{ start: 0, length: 11, ref: { kind: "agent", id: agent.id, resource: { workspace: "default", type: "chat.conversation", id: room } } }],
-  })).id;
+  const ask = async () =>
+    (
+      await ok<{ id: string }>("chat.message.send", {
+        conversation: room,
+        text: "@Team agent let Codex on my computer list its files",
+        mentions: [
+          {
+            start: 0,
+            length: 11,
+            ref: {
+              kind: "agent",
+              id: agent.id,
+              resource: { workspace: "default", type: "chat.conversation", id: room },
+            },
+          },
+        ],
+      })
+    ).id;
   const message = await ask();
-  await t.waitFor(async () => {
-    const { messages } = await ok<{ messages: { sender: { id: string } }[] }>("chat.message.list", { conversation: room, thread: message });
-    assert.ok(messages.some(({ sender }) => sender.id === agent.id), "the agent answers in the thread");
-  }, { timeout: 15_000, interval: 50 });
+  await t.waitFor(
+    async () => {
+      const { messages } = await ok<{ messages: { sender: { id: string } }[] }>("chat.message.list", {
+        conversation: room,
+        thread: message,
+      });
+      assert.ok(
+        messages.some(({ sender }) => sender.id === agent.id),
+        "the agent answers in the thread",
+      );
+    },
+    { timeout: 15_000, interval: 50 },
+  );
   // Even a model that tries it finds no way there.
-  const asked = async () => await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json() as { tools?: string[] }[];
+  const asked = async () =>
+    (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as { tools?: string[] }[];
   const before = (await asked()).length;
-  await script({ toolCalls: [{ name: "copilot_device_ask", arguments: { device: mac.id, prompt: "List the files." } }] });
+  await script({
+    toolCalls: [{ name: "copilot_device_ask", arguments: { device: mac.id, prompt: "List the files." } }],
+  });
   await ask();
   await t.waitFor(async () => assert.ok((await asked()).length > before), { timeout: 15_000, interval: 50 });
   assert.ok((await asked()).slice(before).every(({ tools }) => !tools?.includes("copilot_device_ask")));
   assert.deepEqual((await mac.seen()).tasks, []);
   assert.deepEqual(await ok("copilot.device.work.list", { app: "chat", place: room }), { work: [] });
-  assert.deepEqual(await ok("workspace.request.list", { role: "decider", inPlace: true, states: ["waiting"] }, grace), []);
+  assert.deepEqual(
+    await ok("workspace.request.list", { role: "decider", inPlace: true, states: ["waiting"] }, grace),
+    [],
+  );
 });
 
 test("a program answers where the organization has no model of its own", async (t) => {
@@ -412,36 +744,74 @@ test("a program answers where the organization has no model of its own", async (
   const mac = computer(await ok<DeviceBound>("copilot.device.bind", { ...codex, main: true }));
   const run = await ok<RunView>("copilot.device.start", { device: mac.id, key: mac.key, prompt: "Hello" });
   const turn = await mac.claim();
-  assert.ok(turn.work.tools.every(tool => tool.readOnly || tool.name === "call_workspace_tool"));
+  assert.ok(turn.work.tools.every((tool) => tool.readOnly || tool.name === "call_workspace_tool"));
   await turn.say({ type: "done", state: "done", answer: "Hello, Grace." });
   assert.equal((await until(run.id, "done")).answer, "Hello, Grace.");
 });
 
 test("a mention of the own assistant in Chat hands work to the program it names, and its answer waits as a private draft (AGP-031)", async (t) => {
-  const { app, owner, grace, lee, ok, refused, rule, until, computer } = await workspace(t, true, ",chat");
+  const { owner, grace, lee, ok, refused, rule, until, computer } = await workspace(t, true, ",chat");
   await rule(everything);
-  const mac = computer(await ok<DeviceBound>("copilot.device.bind", { ...codex, changes: true, outside: true, handover: true }));
-  const work = async (place: string, who = grace) => (await ok<{ work: ProgramWork[] }>("copilot.device.work.list", { app: "chat", place }, who)).work;
-  const { id: room } = await ok<{ id: string }>("chat.conversation.create", { kind: "group", name: "Launch team", people: ["lee", "ada"] });
+  const mac = computer(
+    await ok<DeviceBound>("copilot.device.bind", { ...codex, changes: true, outside: true, handover: true }),
+  );
+  const work = async (place: string, who = grace) =>
+    (await ok<{ work: ProgramWork[] }>("copilot.device.work.list", { app: "chat", place }, who)).work;
+  const { id: room } = await ok<{ id: string }>("chat.conversation.create", {
+    kind: "group",
+    name: "Launch team",
+    people: ["lee", "ada"],
+  });
   await ok("chat.conversation.update", { conversation: room, settings: { personalSecretaries: true } });
   await ok("chat.message.send", { conversation: room, text: "The export button does nothing in Safari." }, lee);
-  const { secretary } = await ok<{ secretary: { id: string; name: string } }>("chat.conversation.get", { conversation: room });
-  const mention = { secretary: true, start: 0, length: secretary.name.length + 1, ref: { kind: "agent", id: secretary.id, resource: { workspace: "default", type: "chat.conversation", id: room } } };
-  const asked = async (words: string, thread?: string) => (await ok<{ id: string }>("chat.message.send", {
-    conversation: room, text: `@${secretary.name} ${words}`, mentions: [mention], ...(thread && { thread }),
-  })).id;
+  const { secretary } = await ok<{ secretary: { id: string; name: string } }>("chat.conversation.get", {
+    conversation: room,
+  });
+  const mention = {
+    secretary: true,
+    start: 0,
+    length: secretary.name.length + 1,
+    ref: { kind: "agent", id: secretary.id, resource: { workspace: "default", type: "chat.conversation", id: room } },
+  };
+  const asked = async (words: string, thread?: string) =>
+    (
+      await ok<{ id: string }>("chat.message.send", {
+        conversation: room,
+        text: `@${secretary.name} ${words}`,
+        mentions: [mention],
+        ...(thread && { thread }),
+      })
+    ).id;
 
   const message = await asked("\u8ba9Codex\u628a\u8fd9\u4e2a\u95ee\u9898\u5efa\u6210 issue");
   const turn = await mac.claim();
-  assert.deepEqual([turn.work.purpose, turn.work.changes, turn.work.outside, turn.work.prompt], ["conversation", true, true, "\u8ba9Codex\u628a\u8fd9\u4e2a\u95ee\u9898\u5efa\u6210 issue"]);
+  assert.deepEqual(
+    [turn.work.purpose, turn.work.changes, turn.work.outside, turn.work.prompt],
+    ["conversation", true, true, "\u8ba9Codex\u628a\u8fd9\u4e2a\u95ee\u9898\u5efa\u6210 issue"],
+  );
   // What stands around the words goes along as material, and what becomes of the answer.
   assert.match(turn.work.material ?? "", /The export button does nothing in Safari\./);
   assert.ok(!turn.work.instructions.includes("Safari"));
   assert.match(turn.work.instructions, /may then post that message there/);
-  const asking = turn.hear({ type: "ask", id: "a1", kind: "command", title: "gh issue create --title Export", outside: true });
+  const asking = turn.hear({
+    type: "ask",
+    id: "a1",
+    kind: "command",
+    title: "gh issue create --title Export",
+    outside: true,
+  });
   let [shown] = await work(room);
-  await t.waitFor(async () => { [shown] = await work(room); assert.equal(shown.state, "waiting", JSON.stringify(shown)); }, { timeout: 15_000, interval: 50 });
-  assert.deepEqual([shown.item, shown.name, shown.deviceName, shown.ask?.kind, shown.ask?.title, shown.ask?.outside], [message, "Codex", "Grace's Mac", "command", "gh issue create --title Export", true]);
+  await t.waitFor(
+    async () => {
+      [shown] = await work(room);
+      assert.equal(shown.state, "waiting", JSON.stringify(shown));
+    },
+    { timeout: 15_000, interval: 50 },
+  );
+  assert.deepEqual(
+    [shown.item, shown.name, shown.deviceName, shown.ask?.kind, shown.ask?.title, shown.ask?.outside],
+    [message, "Codex", "Grace's Mac", "command", "gh issue create --title Export", true],
+  );
   assert.match((await until(shown.run!, "waiting")).ask!.question, /with network access and your sign-ins/);
   // Nobody else sees that it works, what it does or what it asks.
   for (const who of [lee, owner]) {
@@ -450,19 +820,44 @@ test("a mention of the own assistant in Chat hands work to the program it names,
   }
   await ok("workspace.request.decide", { id: shown.ask!.id, decision: "approve" });
   assert.deepEqual(await asking, { type: "answer", id: "a1", allow: true });
-  await turn.say({ type: "step", id: "a1", kind: "command", title: "gh issue create --title Export", ended: "done" },
-    { type: "said", message: "m", text: "## Done\nThe **issue** is [there](https://code.example.test/app/issues/7), from [notes.md](/work/app/notes.md)" }, { type: "done", state: "done" });
+  await turn.say(
+    { type: "step", id: "a1", kind: "command", title: "gh issue create --title Export", ended: "done" },
+    {
+      type: "said",
+      message: "m",
+      text: "## Done\nThe **issue** is [there](https://code.example.test/app/issues/7), from [notes.md](/work/app/notes.md)",
+    },
+    { type: "done", state: "done" },
+  );
   await until(shown.run!, "done");
   type Draft = { id: string; state: string; action: string; input: { text: string; message: string } };
-  const drafts = async (who = grace) => (await ok<Draft[]>("workspace.request.list", { role: "decider", inPlace: true, states: ["waiting"] }, who)).filter(entry => entry.action === "chat.secretary.prepare");
+  const drafts = async (who = grace) =>
+    (await ok<Draft[]>("workspace.request.list", { role: "decider", inPlace: true, states: ["waiting"] }, who)).filter(
+      (entry) => entry.action === "chat.secretary.prepare",
+    );
   let draft!: Draft;
-  await t.waitFor(async () => { [draft] = await drafts(); assert.ok(draft); }, { timeout: 15_000, interval: 50 });
-  assert.deepEqual([draft.input.message, draft.input.text], [message, "*Done*\nThe *issue* is [there](https://code.example.test/app/issues/7), from notes.md"]);
-  const texts = async (who = lee) => (await ok<{ messages: { text: string }[] }>("chat.message.list", { conversation: room }, who)).messages.map(entry => entry.text);
-  assert.ok(!(await texts()).some(text => text.includes("The issue is there")));
+  await t.waitFor(
+    async () => {
+      [draft] = await drafts();
+      assert.ok(draft);
+    },
+    { timeout: 15_000, interval: 50 },
+  );
+  assert.deepEqual(
+    [draft.input.message, draft.input.text],
+    [message, "*Done*\nThe *issue* is [there](https://code.example.test/app/issues/7), from notes.md"],
+  );
+  const texts = async (who = lee) =>
+    (await ok<{ messages: { text: string }[] }>("chat.message.list", { conversation: room }, who)).messages.map(
+      (entry) => entry.text,
+    );
+  assert.ok(!(await texts()).some((text) => text.includes("The issue is there")));
   assert.deepEqual(await drafts(lee), []);
   await ok("workspace.request.decide", { id: draft.id, decision: "approve" });
-  await t.waitFor(async () => assert.ok((await texts()).some(text => text.includes("issues/7"))), { timeout: 15_000, interval: 50 });
+  await t.waitFor(async () => assert.ok((await texts()).some((text) => text.includes("issues/7"))), {
+    timeout: 15_000,
+    interval: 50,
+  });
   [shown] = await work(room);
   assert.deepEqual([shown.state, shown.stepCount, shown.steps[0].title], ["done", 1, "gh issue create --title Export"]);
 
@@ -472,21 +867,59 @@ test("a mention of the own assistant in Chat hands work to the program it names,
   assert.deepEqual([follows.work.session, follows.work.previous], [shown.session, shown.run]);
   // What it would change in the workspace says so, with the words it would send. Answering there is the assistant's part.
   assert.match(follows.work.instructions, /Never send it yourself/);
-  const posting = follows.hear({ type: "call", id: "c1", tool: "chat_message_send", input: { conversation: room, text: "It is Safari 26." } });
-  await t.waitFor(async () => { [shown] = await work(room); assert.equal(shown.state, "waiting"); }, { timeout: 15_000, interval: 50 });
-  assert.deepEqual([shown.ask?.kind, shown.ask?.capability, shown.ask?.effect, shown.ask?.detail, shown.ask?.outside], ["workspace", "chat.message.send", "write", "It is Safari 26.", undefined]);
+  const posting = follows.hear({
+    type: "call",
+    id: "c1",
+    tool: "chat_message_send",
+    input: { conversation: room, text: "It is Safari 26." },
+  });
+  await t.waitFor(
+    async () => {
+      [shown] = await work(room);
+      assert.equal(shown.state, "waiting");
+    },
+    { timeout: 15_000, interval: 50 },
+  );
+  assert.deepEqual(
+    [shown.ask?.kind, shown.ask?.capability, shown.ask?.effect, shown.ask?.detail, shown.ask?.outside],
+    ["workspace", "chat.message.send", "write", "It is Safari 26.", undefined],
+  );
   assert.ok(shown.ask?.link);
   await ok("workspace.request.decide", { id: shown.ask!.id, decision: "decline" });
   assert.equal(((await posting) as { isError?: boolean }).isError, true);
   await follows.say({ type: "done", state: "failed", error: "No more credit" });
-  await t.waitFor(async () => assert.deepEqual((await work(room)).map(entry => [entry.state, entry.error, entry.thread]), [["failed", "No more credit", message], ["done", undefined, undefined]]), { timeout: 15_000, interval: 50 });
+  await t.waitFor(
+    async () =>
+      assert.deepEqual(
+        (await work(room)).map((entry) => [entry.state, entry.error, entry.thread]),
+        [
+          ["failed", "No more credit", message],
+          ["done", undefined, undefined],
+        ],
+      ),
+    { timeout: 15_000, interval: 50 },
+  );
   // Without a program's name it is the organization's model, as before.
   await script({ text: "Safari is being looked at." });
   await asked("draft a short reply");
-  await t.waitFor(async () => assert.deepEqual((await drafts()).map(entry => entry.input.text), ["Safari is being looked at."]), { timeout: 15_000, interval: 50 });
+  await t.waitFor(
+    async () =>
+      assert.deepEqual(
+        (await drafts()).map((entry) => entry.input.text),
+        ["Safari is being looked at."],
+      ),
+    { timeout: 15_000, interval: 50 },
+  );
   assert.equal((await work(room)).length, 2);
   // What could not begin says why, where it was asked.
   await mac.seen({ leaving: true });
   await asked("ask Codex again");
-  await t.waitFor(async () => { const [last] = await work(room); assert.deepEqual([last.state, last.run], ["failed", undefined]); assert.match(last.error ?? "", /Grace's Mac/); }, { timeout: 15_000, interval: 50 });
+  await t.waitFor(
+    async () => {
+      const [last] = await work(room);
+      assert.deepEqual([last.state, last.run], ["failed", undefined]);
+      assert.match(last.error ?? "", /Grace's Mac/);
+    },
+    { timeout: 15_000, interval: 50 },
+  );
 });

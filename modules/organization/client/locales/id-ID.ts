@@ -1,7 +1,8 @@
 export default {
   "organization.trial.domain": "Uji domain eksternal",
   "organization.trial.summary": "Mitra tepercaya {count} · Domain terverifikasi {own}",
-  "organization.trial.hint": "Hanya menguji aturan ini. Kebijakan lain dan akses lama tetap berlaku. Tidak ada pengiriman atau penghitungan orang.",
+  "organization.trial.hint":
+    "Hanya menguji aturan ini. Kebijakan lain dan akses lama tetap berlaku. Tidak ada pengiriman atau penghitungan orang.",
   "organization.trial.open": "Domain bebas",
   "organization.trial.blocked": "Diblokir · tidak cocok",
   "organization.trial.verified": "Diizinkan · domain terverifikasi",
@@ -17,7 +18,8 @@ export default {
   "organization.share.entry": "Bagikan demo",
   "organization.share.title": "Bagikan akun demo",
   "organization.share.people": "{count} anggota",
-  "organization.share.scope": "Kirim secara pribadi kepada orang tepercaya. Penerima memiliki akses anggota {organization} selama 24 jam, termasuk chat dan file bersama. Jika telepon aktif, panggilan hanya dapat dilakukan ke ekstensi internal organisasi.",
+  "organization.share.scope":
+    "Kirim secara pribadi kepada orang tepercaya. Penerima memiliki akses anggota {organization} selama 24 jam, termasuk chat dan file bersama. Jika telepon aktif, panggilan hanya dapat dilakukan ke ekstensi internal organisasi.",
   "organization.share.searchExtension": "Cari nama, jabatan, departemen, atau ekstensi",
   "organization.share.search": "Cari nama, posisi, atau departemen",
   "organization.share.noMatch": "Tidak ada akun yang cocok.",
@@ -28,7 +30,8 @@ export default {
   "organization.share.copiedFor": "Info {name} disalin. Kirim secara pribadi.",
   "organization.share.manualFor": "Pilih dan salin info untuk {name}",
   "organization.share.calls": "Ekstensi Anda adalah {number}. Setelah login, buka Panggilan di {link}.",
-  "organization.share.details": "{organization} · {name}\nMasuk {link}\nNama pengguna {username}\nSandi sementara {password}\nAkses berakhir {date}",
+  "organization.share.details":
+    "{organization} · {name}\nMasuk {link}\nNama pengguna {username}\nSandi sementara {password}\nAkses berakhir {date}",
   "organization.share.showDetails": "Tampilkan info masuk",
   "organization.share.hideDetails": "Sembunyikan info masuk",
   "organization.share.replace": "Sandi ditampilkan sekali. Cabut akses sebelum membagikan lagi.",
@@ -41,7 +44,8 @@ export default {
   "organization.share.failure": "Gagal memperbarui. Buka kembali dialog.",
   "organization.share.conflict": "Cabut sandi saat ini dahulu.",
   "organization.share.denied": "Anggota ini tidak dapat menggunakan sandi sementara.",
-  "organization.share.local": "Alamat hanya dapat dibuka di perangkat ini. Gunakan alamat yang bisa diakses orang lain.",
+  "organization.share.local":
+    "Alamat hanya dapat dibuka di perangkat ini. Gunakan alamat yang bisa diakses orang lain.",
   "organization.share.hide": "Jangan tampilkan lagi",
   "organization.share.recover": "Bagikan melalui Admin › Akun › Paket awal.",
   "organization.share.minimize": "Pintasan tetap ada di kanan atas dasbor.",
@@ -49,12 +53,16 @@ export default {
   "organization.seats.enable": "Batasi jumlah anggota",
   "organization.admin.privilegeModule.rtc": "Panggilan waktu nyata",
   "organization.admin.privilege.rtc.phone.manage.name": "Telepon bisnis",
-  "organization.admin.privilege.rtc.phone.manage.description": "Mengelola ekstensi, koneksi SIP, dan izin panggilan keluar organisasi.",
+  "organization.admin.privilege.rtc.phone.manage.description":
+    "Mengelola ekstensi, koneksi SIP, dan izin panggilan keluar organisasi.",
   "organization.previousStep": "Kembali",
-  "organization.adminscopes.eligibleGroups": "Hanya grup yang dikelola secara manual yang ditampilkan. Grup ini dan semua grup di dalamnya harus mewajibkan undangan untuk bergabung.",
+  "organization.adminscopes.eligibleGroups":
+    "Hanya grup yang dikelola secara manual yang ditampilkan. Grup ini dan semua grup di dalamnya harus mewajibkan undangan untuk bergabung.",
   "organization.adminscopes.groupRecipient": "Grup · {name}",
-  "organization.adminscopes.groupHelp": "Anggota grup ini akan menerima izin yang Anda pilih pada langkah berikutnya. Periksa daftar anggota sebelum menyimpan.",
-  "organization.adminscopes.scopeHelp": "Pada langkah berikutnya, pilih apa yang dapat dikelola orang ini. Perannya terbatas pada cakupan departemen yang dipilih dan tidak memberikan akses ke seluruh organisasi.",
+  "organization.adminscopes.groupHelp":
+    "Anggota grup ini akan menerima izin yang Anda pilih pada langkah berikutnya. Periksa daftar anggota sebelum menyimpan.",
+  "organization.adminscopes.scopeHelp":
+    "Pada langkah berikutnya, pilih apa yang dapat dikelola orang ini. Perannya terbatas pada cakupan departemen yang dipilih dan tidak memberikan akses ke seluruh organisasi.",
   "organization.adminscopes.selected": "Izin departemen ({count} dipilih)",
   "organization.adminscopes.subtree": "Termasuk subdepartemen",
   "organization.adminscopes.single": "Hanya departemen ini",
@@ -67,18 +75,23 @@ export default {
   "organization.groups.allSources": "Semua sumber keanggotaan",
   "organization.groups.filterSource": "Filter grup menurut sumber keanggotaan",
   "organization.groups.departmentMail": "Alamat milis departemen",
-  "organization.groups.departmentHelp": "Pesan masuk ke diskusi grup departemen ini dan subdepartemennya. Anggota menerima email sesuai langganan masing-masing. Tidak ada kotak masuk bersama.",
+  "organization.groups.departmentHelp":
+    "Pesan masuk ke diskusi grup departemen ini dan subdepartemennya. Anggota menerima email sesuai langganan masing-masing. Tidak ada kotak masuk bersama.",
   "organization.organizations.search": "Cari berdasarkan nama organisasi",
   "organization.departments.removeManager": "Batalkan pilihan {name} sebagai pengelola ruang chat",
-  "organization.departments.managerHelp": "Pengelola hanya dapat mengelola anggota dan setelan ruang chat ini. Anda dapat memilih lebih dari satu pengelola.",
+  "organization.departments.managerHelp":
+    "Pengelola hanya dapat mengelola anggota dan setelan ruang chat ini. Anda dapat memilih lebih dari satu pengelola.",
   "organization.departments.adminsLimited": "Hak akses Anda tidak mencakup daftar lengkap penetapan peran.",
-  "organization.departments.adminsHelp": "Berikan izin tertentu, misalnya untuk mengelola anggota atau kebijakan departemen. Kepala departemen dan pengelola ruang chat perlu diberi izin ini secara terpisah.",
+  "organization.departments.adminsHelp":
+    "Berikan izin tertentu, misalnya untuk mengelola anggota atau kebijakan departemen. Kepala departemen dan pengelola ruang chat perlu diberi izin ini secara terpisah.",
   "organization.departments.directColumn": "Anggota langsung",
   "organization.departments.manageAdmins": "Tinjau peran admin",
   "organization.departments.noAdmins": "Belum ada admin departemen yang ditetapkan.",
   "organization.departments.addManagers": "Pengelola ruang chat (opsional, {count} dipilih)",
-  "organization.departments.rolesHelp": "Pilih “Sinkronkan anggota” untuk mengalihkan kepemilikan atau menambahkan pengelola. Hapus pengelola yang ada di Chat.",
-  "organization.departments.spaceRolesLead": "Pilih satu pemilik. Jika anggota harus menerima undangan terlebih dahulu, tetapkan peran setelah mereka bergabung.",
+  "organization.departments.rolesHelp":
+    "Pilih “Sinkronkan anggota” untuk mengalihkan kepemilikan atau menambahkan pengelola. Hapus pengelola yang ada di Chat.",
+  "organization.departments.spaceRolesLead":
+    "Pilih satu pemilik. Jika anggota harus menerima undangan terlebih dahulu, tetapkan peran setelah mereka bergabung.",
   "organization.departments.chooseOwner": "Pilih pemilik",
   "organization.adminroles.showAll": "Tampilkan semua hak",
   "organization.adminroles.review": "Tampilkan yang dipilih saja",
@@ -118,7 +131,8 @@ export default {
   "organization.accessReview.colRole": "Peran sistem inti dan aplikasi",
   "organization.accessReview.dimensions": "Tampilan peninjauan akses",
   "organization.accessReview.explanation": "Alasan pemberian akses",
-  "organization.accessReview.explicit": "Periksa siapa yang dapat mengakses sumber daya, cara setiap orang mendapatkan akses, dan apa saja yang bersifat publik.",
+  "organization.accessReview.explicit":
+    "Periksa siapa yang dapat mengakses sumber daya, cara setiap orang mendapatkan akses, dan apa saja yang bersifat publik.",
   "organization.accessReview.exportCsv": "Ekspor CSV",
   "organization.accessReview.exportJson": "Ekspor JSON",
   "organization.accessReview.filterResourceType": "Filter jenis sumber daya (opsional)",
@@ -135,7 +149,8 @@ export default {
   "organization.accessReview.kind.department": "Departemen",
   "organization.accessReview.kind.group": "Grup (standar, departemen, atau dinamis)",
   "organization.accessReview.kind.orgRole": "Peran dalam organisasi",
-  "organization.accessReview.lead": "Lihat siapa yang dapat mengakses sumber daya, apa yang dapat dilakukan, dan asal hak aksesnya.",
+  "organization.accessReview.lead":
+    "Lihat siapa yang dapat mengakses sumber daya, apa yang dapat dilakukan, dan asal hak aksesnya.",
   "organization.accessReview.limit.agent": "Aturan agen",
   "organization.accessReview.limit.drive": "Aturan akses sumber daya",
   "organization.accessReview.limit.part": "Konten terlindungi",
@@ -146,7 +161,8 @@ export default {
   "organization.accessReview.link.respond": "Buka formulir publik dan kirim respons",
   "organization.accessReview.link.view": "Lihat situs yang dipublikasikan",
   "organization.accessReview.link.view_closed_form": "Hanya lihat formulir · Respons ditutup",
-  "organization.accessReview.linkHint": "Siapa saja yang memiliki link dapat menggunakan halaman yang dipublikasikan. Link ini tidak memberikan akses ke file sumber atau respons.",
+  "organization.accessReview.linkHint":
+    "Siapa saja yang memiliki link dapat menggunakan halaman yang dipublikasikan. Link ini tidak memberikan akses ke file sumber atau respons.",
   "organization.accessReview.links": "Link publik",
   "organization.accessReview.more": "Tampilkan lainnya ({count, number} dari {total, number})",
   "organization.accessReview.no": "Diblokir",
@@ -211,11 +227,14 @@ export default {
   "organization.accessReview.yes": "Diizinkan",
   "organization.account.created": "Dibuat {date}",
   "organization.account.groupMembers": "Siapa yang dapat melihat anggota grup",
-  "organization.account.groupMembersLead": "Siapa pun yang menemukan grup dapat melihat nama, deskripsi, dan jumlah anggotanya. Pilih siapa yang juga dapat melihat daftar anggota. Admin organisasi dan grup selalu dapat melihatnya.",
+  "organization.account.groupMembersLead":
+    "Siapa pun yang menemukan grup dapat melihat nama, deskripsi, dan jumlah anggotanya. Pilih siapa yang juga dapat melihat daftar anggota. Admin organisasi dan grup selalu dapat melihatnya.",
   "organization.account.heads": "Pimpinan bisnis organisasi",
-  "organization.account.headsLead": "Template persetujuan dapat menetapkan orang-orang ini sebagai penanda tangan. Penetapan ini tidak memberikan akses admin.",
+  "organization.account.headsLead":
+    "Template persetujuan dapat menetapkan orang-orang ini sebagai penanda tangan. Penetapan ini tidak memberikan akses admin.",
   "organization.account.joining": "Siapa yang dapat bergabung",
-  "organization.account.joiningLead": "Orang yang diundang selalu dapat bergabung. Pilih siapa lagi yang akan bergabung saat login.",
+  "organization.account.joiningLead":
+    "Orang yang diundang selalu dapat bergabung. Pilih siapa lagi yang akan bergabung saat login.",
   "organization.account.lead": "Nama organisasi Anda dan siapa yang dapat bergabung.",
   "organization.account.name": "Nama organisasi",
   "organization.account.nameLead": "Ditampilkan kepada semua orang di organisasi dalam menu akun dan undangan.",
@@ -223,16 +242,22 @@ export default {
   "organization.account.removeHead": "Hapus {name} dari peran pimpinan bisnis",
   "organization.account.title": "Setelan akun",
   "organization.actions": "Tindakan",
-  "organization.activation.batchLead": "Buat kode aktivasi sekali pakai 8 karakter dan link langsung untuk {count, number} anggota yang belum mengaktifkan akun.",
+  "organization.activation.batchLead":
+    "Buat kode aktivasi sekali pakai 8 karakter dan link langsung untuk {count, number} anggota yang belum mengaktifkan akun.",
   "organization.activation.batchTitle": "Terbitkan kode aktivasi",
-  "organization.activation.copyMessageBody": "Akun “{organization}” Anda ({email}) sudah siap di Open Workspace.\n\nAktifkan langsung melalui link sekali pakai berikut (berlaku hingga {expires}):\n{link}\n\nAtau pilih “Aktifkan akun baru” di halaman login dan masukkan email Anda beserta kode ini: {code}",
-  "organization.activation.emailFailed": "Gagal mengirim {count, number} email aktivasi. Bagikan detail aktivasi di bawah secara langsung kepada setiap anggota.",
-  "organization.activation.emailPartial": "Sebanyak {sent, number} email aktivasi terkirim, tetapi pengiriman ke {failed, number} anggota gagal. Bagikan kode atau link mereka secara langsung dari daftar di bawah.",
+  "organization.activation.copyMessageBody":
+    "Akun “{organization}” Anda ({email}) sudah siap di Open Workspace.\n\nAktifkan langsung melalui link sekali pakai berikut (berlaku hingga {expires}):\n{link}\n\nAtau pilih “Aktifkan akun baru” di halaman login dan masukkan email Anda beserta kode ini: {code}",
+  "organization.activation.emailFailed":
+    "Gagal mengirim {count, number} email aktivasi. Bagikan detail aktivasi di bawah secara langsung kepada setiap anggota.",
+  "organization.activation.emailPartial":
+    "Sebanyak {sent, number} email aktivasi terkirim, tetapi pengiriman ke {failed, number} anggota gagal. Bagikan kode atau link mereka secara langsung dari daftar di bawah.",
   "organization.activation.emailSentCount": "Email aktivasi dikirim kepada {count, number} anggota.",
   "organization.activation.emailSentOne": "Email aktivasi dikirim ke {email}.",
-  "organization.activation.emailUnconfigured": "Email keluar belum dikonfigurasi. Bagikan kode atau link secara langsung, atau siapkan pengiriman email.",
+  "organization.activation.emailUnconfigured":
+    "Email keluar belum dikonfigurasi. Bagikan kode atau link secara langsung, atau siapkan pengiriman email.",
   "organization.activation.empIdCheckedBadge": "ID karyawan wajib diisi",
-  "organization.activation.existingHiddenHint": "Kode tidak pernah disimpan sebagai teks biasa. Cabut kode yang belum digunakan atau buat yang baru di bawah.",
+  "organization.activation.existingHiddenHint":
+    "Kode tidak pernah disimpan sebagai teks biasa. Cabut kode yang belum digunakan atau buat yang baru di bawah.",
   "organization.activation.existingPending": "{count, number} kode aktivasi tertunda",
   "organization.activation.expiresMeta": "Berlaku hingga {date}.",
   "organization.activation.expiry.24h": "24 jam",
@@ -245,12 +270,15 @@ export default {
   "organization.activation.includeAlreadyIssued": "Ganti juga kode tertunda untuk {count, number} anggota",
   "organization.activation.mailNotReadyHint": "Siapkan email keluar untuk mengirim email aktivasi secara otomatis.",
   "organization.activation.permanent": "Atur akses permanen",
-  "organization.activation.permanentHint": "Masukkan email karyawan dan kirim tautan aktivasi secara pribadi. Setelah kata sandi atau kunci sandi dibuat, akses sementara berakhir dan akun tetap ada saat templat dihapus.",
-  "organization.activation.memberLead": "Buat kode aktivasi sekali pakai 8 karakter dan link langsung agar anggota ini dapat mengatur kunci sandi atau sandi.",
+  "organization.activation.permanentHint":
+    "Masukkan email karyawan dan kirim tautan aktivasi secara pribadi. Setelah kata sandi atau kunci sandi dibuat, akses sementara berakhir dan akun tetap ada saat templat dihapus.",
+  "organization.activation.memberLead":
+    "Buat kode aktivasi sekali pakai 8 karakter dan link langsung agar anggota ini dapat mengatur kunci sandi atau sandi.",
   "organization.activation.memberTitle": "Kode aktivasi untuk {name}",
   "organization.activation.noEmployeeIdHint": "Belum ada ID karyawan yang tercatat untuk anggota ini.",
   "organization.activation.noneHaveEmployeeId": "Tidak ada anggota terpilih yang memiliki ID karyawan tercatat.",
-  "organization.activation.partialEmployeeIdWarning": "Dari {total, number} anggota yang dipilih, {missing, number} tidak memiliki ID karyawan. Hanya anggota yang memiliki ID karyawan yang perlu memverifikasinya.",
+  "organization.activation.partialEmployeeIdWarning":
+    "Dari {total, number} anggota yang dipilih, {missing, number} tidak memiliki ID karyawan. Hanya anggota yang memiliki ID karyawan yang perlu memverifikasinya.",
   "organization.activation.pendingRecordMeta": "Diterbitkan {created} · kedaluwarsa {expires}",
   "organization.admin.console.roles.name": "Peran admin",
   "organization.admin.organization.accessReview.name": "Peninjauan akses",
@@ -267,183 +295,273 @@ export default {
   "organization.admin.organization.trustedDomains.name": "Domain tepercaya",
   "organization.admin.organization.units.name": "Departemen",
   "organization.admin.organization.users.name": "Pengguna",
-  "organization.admin.privilege.admin.access.read.description": "Menjelaskan akses efektif anggota organisasi mana pun ke sumber daya dan menemukan pemegang hak istimewa.",
+  "organization.admin.privilege.admin.access.read.description":
+    "Menjelaskan akses efektif anggota organisasi mana pun ke sumber daya dan menemukan pemegang hak istimewa.",
   "organization.admin.privilege.admin.access.read.name": "Penjelasan akses",
-  "organization.admin.privilege.admin.brand.manage.description": "Melihat dan memperbarui nama, logo, dan setelan merek organisasi.",
+  "organization.admin.privilege.admin.brand.manage.description":
+    "Melihat dan memperbarui nama, logo, dan setelan merek organisasi.",
   "organization.admin.privilege.admin.brand.manage.name": "Identitas merek ruang kerja",
-  "organization.admin.privilege.admin.emergencystop.manage.description": "Memeriksa, mengaktifkan, dan mencabut penghentian darurat seluruh organisasi yang menjeda semua aktivasi proaktif agen ruang kerja dan perbaikan otomatis AIOps.",
+  "organization.admin.privilege.admin.emergencystop.manage.description":
+    "Memeriksa, mengaktifkan, dan mencabut penghentian darurat seluruh organisasi yang menjeda semua aktivasi proaktif agen ruang kerja dan perbaikan otomatis AIOps.",
   "organization.admin.privilege.admin.emergencystop.manage.name": "Penghentian darurat seluruh organisasi",
-  "organization.admin.privilege.admin.events.read.description": "Memeriksa peristiwa organisasi, antrean tugas, dan tugas latar belakang.",
+  "organization.admin.privilege.admin.events.read.description":
+    "Memeriksa peristiwa organisasi, antrean tugas, dan tugas latar belakang.",
   "organization.admin.privilege.admin.events.read.name": "Pemeriksaan peristiwa, antrean, dan tugas",
-  "organization.admin.privilege.admin.export.manage.description": "Membuat, memantau, membatalkan, dan menghapus ekspor data organisasi serta mengelola setelan ekspor.",
+  "organization.admin.privilege.admin.export.manage.description":
+    "Membuat, memantau, membatalkan, dan menghapus ekspor data organisasi serta mengelola setelan ekspor.",
   "organization.admin.privilege.admin.export.manage.name": "Ekspor data organisasi",
-  "organization.admin.privilege.admin.incidents.manage.description": "Memeriksa, mengaitkan, mendiagnosis, memperbaiki, dan menyelesaikan insiden operasional serta menjalankan pemeriksaan AIOps harian.",
+  "organization.admin.privilege.admin.incidents.manage.description":
+    "Memeriksa, mengaitkan, mendiagnosis, memperbaiki, dan menyelesaikan insiden operasional serta menjalankan pemeriksaan AIOps harian.",
   "organization.admin.privilege.admin.incidents.manage.name": "Insiden operasional dan pemeriksaan harian",
-  "organization.admin.privilege.admin.indexing.manage.description": "Mengatur modul dan lokasi ruang kerja yang diindeks untuk penelusuran dan basis pengetahuan.",
+  "organization.admin.privilege.admin.indexing.manage.description":
+    "Mengatur modul dan lokasi ruang kerja yang diindeks untuk penelusuran dan basis pengetahuan.",
   "organization.admin.privilege.admin.indexing.manage.name": "Pengindeksan penelusuran dan pengetahuan",
-  "organization.admin.privilege.admin.interface.manage.description": "Melihat dan memperbarui paket tata letak antarmuka dan palet warna default organisasi.",
+  "organization.admin.privilege.admin.interface.manage.description":
+    "Melihat dan memperbarui paket tata letak antarmuka dan palet warna default organisasi.",
   "organization.admin.privilege.admin.interface.manage.name": "Paket antarmuka ruang kerja",
   "organization.admin.privilege.admin.monitoring.read.description": "Melihat kondisi dan status pemantauan deployment.",
   "organization.admin.privilege.admin.monitoring.read.name": "Pemantauan kondisi deployment",
-  "organization.admin.privilege.admin.projects.manage.description": "Mengelola setelan proyek dan kebijakan ruang kerja.",
+  "organization.admin.privilege.admin.projects.manage.description":
+    "Mengelola setelan proyek dan kebijakan ruang kerja.",
   "organization.admin.privilege.admin.projects.manage.name": "Konfigurasi proyek",
-  "organization.admin.privilege.admin.reports.read.description": "Melihat laporan adopsi, aktivitas, dan tren di seluruh organisasi atau departemen yang ditetapkan.",
+  "organization.admin.privilege.admin.reports.read.description":
+    "Melihat laporan adopsi, aktivitas, dan tren di seluruh organisasi atau departemen yang ditetapkan.",
   "organization.admin.privilege.admin.reports.read.name": "Laporan dan analisis admin",
-  "organization.admin.privilege.admin.retention.manage.description": "Mengatur aturan retensi data, memeriksa status retensi, serta memberlakukan atau mencabut penahanan hukum.",
+  "organization.admin.privilege.admin.retention.manage.description":
+    "Mengatur aturan retensi data, memeriksa status retensi, serta memberlakukan atau mencabut penahanan hukum.",
   "organization.admin.privilege.admin.retention.manage.name": "Aturan retensi dan penahanan hukum",
-  "organization.admin.privilege.admin.roles.manage.description": "Menampilkan katalog hak istimewa, membuat dan mengedit peran admin khusus, serta menetapkan atau mencabut peran admin dengan cakupan tertentu sebatas haknya sendiri.",
+  "organization.admin.privilege.admin.roles.manage.description":
+    "Menampilkan katalog hak istimewa, membuat dan mengedit peran admin khusus, serta menetapkan atau mencabut peran admin dengan cakupan tertentu sebatas haknya sendiri.",
   "organization.admin.privilege.admin.roles.manage.name": "Peran admin dan penetapan peran",
-  "organization.admin.privilege.admin.security.manage.description": "Memeriksa sinyal postur keamanan serta mengevaluasi, menampilkan, dan memprioritaskan peringatan keamanan.",
+  "organization.admin.privilege.admin.security.manage.description":
+    "Memeriksa sinyal postur keamanan serta mengevaluasi, menampilkan, dan memprioritaskan peringatan keamanan.",
   "organization.admin.privilege.admin.security.manage.name": "Peringatan dan postur keamanan",
-  "organization.admin.privilege.admin.settings.manage.description": "Melihat, meninjau pratinjau, dan memperbarui setelan kebijakan organisasi, departemen, grup, dan prioritas pengecualian grup.",
+  "organization.admin.privilege.admin.settings.manage.description":
+    "Melihat, meninjau pratinjau, dan memperbarui setelan kebijakan organisasi, departemen, grup, dan prioritas pengecualian grup.",
   "organization.admin.privilege.admin.settings.manage.name": "Setelan organisasi dan pengecualian kebijakan",
-  "organization.admin.privilege.admin.setup.manage.description": "Memeriksa, menunda, menutup, dan membuka kembali langkah penyiapan ruang kerja.",
+  "organization.admin.privilege.admin.setup.manage.description":
+    "Memeriksa, menunda, menutup, dan membuka kembali langkah penyiapan ruang kerja.",
   "organization.admin.privilege.admin.setup.manage.name": "Daftar periksa penyiapan awal",
-  "organization.admin.privilege.admin.storage.manage.description": "Memeriksa penggunaan penyimpanan organisasi, pengguna, dan drive bersama serta menetapkan batasnya.",
+  "organization.admin.privilege.admin.storage.manage.description":
+    "Memeriksa penggunaan penyimpanan organisasi, pengguna, dan drive bersama serta menetapkan batasnya.",
   "organization.admin.privilege.admin.storage.manage.name": "Kuota dan penggunaan penyimpanan",
-  "organization.admin.privilege.admin.tasks.manage.description": "Menampilkan, membatalkan, dan mencoba ulang tugas latar belakang serta memeriksa antrean tugas.",
+  "organization.admin.privilege.admin.tasks.manage.description":
+    "Menampilkan, membatalkan, dan mencoba ulang tugas latar belakang serta memeriksa antrean tugas.",
   "organization.admin.privilege.admin.tasks.manage.name": "Kontrol tugas latar belakang",
-  "organization.admin.privilege.adminscopes.manage.description": "Memberikan dan mencabut wewenang administrasi departemen yang didelegasikan dalam batas hak dan departemennya sendiri.",
+  "organization.admin.privilege.adminscopes.manage.description":
+    "Memberikan dan mencabut wewenang administrasi departemen yang didelegasikan dalam batas hak dan departemennya sendiri.",
   "organization.admin.privilege.adminscopes.manage.name": "Pelimpahan ulang administrasi departemen",
-  "organization.admin.privilege.approvals.analytics.read.description": "Melihat statistik persetujuan gabungan untuk organisasi atau departemen pemohon yang ditetapkan. Tidak memberikan akses ke permintaan individual.",
+  "organization.admin.privilege.approvals.analytics.read.description":
+    "Melihat statistik persetujuan gabungan untuk organisasi atau departemen pemohon yang ditetapkan. Tidak memberikan akses ke permintaan individual.",
   "organization.admin.privilege.approvals.analytics.read.name": "Analisis persetujuan",
-  "organization.admin.privilege.approvals.categories.manage.description": "Mengelola kategori bisnis untuk persetujuan Drive dan persetujuan berbasis template di seluruh organisasi.",
+  "organization.admin.privilege.approvals.categories.manage.description":
+    "Mengelola kategori bisnis untuk persetujuan Drive dan persetujuan berbasis template di seluruh organisasi.",
   "organization.admin.privilege.approvals.categories.manage.name": "Kategori persetujuan",
-  "organization.admin.privilege.approvals.templates.manage.description": "Membuat, mengedit, menerbitkan, dan mengarsipkan template persetujuan, mengonfigurasi sinkronisasi laporan hanya baca, serta menjalankan pembersihan sesuai aturan retensi di organisasi atau departemen tertentu.",
+  "organization.admin.privilege.approvals.templates.manage.description":
+    "Membuat, mengedit, menerbitkan, dan mengarsipkan template persetujuan, mengonfigurasi sinkronisasi laporan hanya baca, serta menjalankan pembersihan sesuai aturan retensi di organisasi atau departemen tertentu.",
   "organization.admin.privilege.approvals.templates.manage.name": "Template persetujuan",
-  "organization.admin.privilege.audit.read.description": "Membaca dan mengekspor log audit ruang kerja serta tinjauan akses lintas aplikasi untuk seluruh organisasi atau departemen yang ditetapkan.",
+  "organization.admin.privilege.audit.read.description":
+    "Membaca dan mengekspor log audit ruang kerja serta tinjauan akses lintas aplikasi untuk seluruh organisasi atau departemen yang ditetapkan.",
   "organization.admin.privilege.audit.read.name": "Log audit",
-  "organization.admin.privilege.authorization.decisionRights.manage.description": "Mengatur siapa yang dapat membuat proyek di organisasi.",
+  "organization.admin.privilege.authorization.decisionRights.manage.description":
+    "Mengatur siapa yang dapat membuat proyek di organisasi.",
   "organization.admin.privilege.authorization.decisionRights.manage.name": "Kebijakan pembuatan proyek",
-  "organization.admin.privilege.authorization.grants.read.description": "Menampilkan daftar akses yang diberikan ke sumber daya ruang kerja untuk tinjauan keamanan dan kepatuhan.",
+  "organization.admin.privilege.authorization.grants.read.description":
+    "Menampilkan daftar akses yang diberikan ke sumber daya ruang kerja untuk tinjauan keamanan dan kepatuhan.",
   "organization.admin.privilege.authorization.grants.read.name": "Audit pemberian akses",
-  "organization.admin.privilege.authorization.review.read.description": "Memeriksa dan mengekspor tinjauan akses lintas aplikasi menurut orang, grup, peran organisasi, departemen, atau peran admin.",
+  "organization.admin.privilege.authorization.review.read.description":
+    "Memeriksa dan mengekspor tinjauan akses lintas aplikasi menurut orang, grup, peran organisasi, departemen, atau peran admin.",
   "organization.admin.privilege.authorization.review.read.name": "Peninjauan akses lintas aplikasi",
-  "organization.admin.privilege.automation.connections.manage.description": "Mengelola koneksi otomasi, konektor, koneksi data, kebijakan koneksi pribadi, serta node data yang diterbitkan dan izin aksesnya di organisasi.",
+  "organization.admin.privilege.automation.connections.manage.description":
+    "Mengelola koneksi otomasi, konektor, koneksi data, kebijakan koneksi pribadi, serta node data yang diterbitkan dan izin aksesnya di organisasi.",
   "organization.admin.privilege.automation.connections.manage.name": "Koneksi, konektor, dan node data",
-  "organization.admin.privilege.automation.flows.manage.description": "Mengawasi dan menjeda alur organisasi, membersihkan riwayat eksekusi, mengelola pemicu webhook masuk, membuat template sinkronisasi data, dan memutuskan persetujuan administratif alur.",
+  "organization.admin.privilege.automation.flows.manage.description":
+    "Mengawasi dan menjeda alur organisasi, membersihkan riwayat eksekusi, mengelola pemicu webhook masuk, membuat template sinkronisasi data, dan memutuskan persetujuan administratif alur.",
   "organization.admin.privilege.automation.flows.manage.name": "Administrasi alur, webhook masuk, dan persetujuan",
-  "organization.admin.privilege.calendar.providers.manage.description": "Mengatur penyedia kalender eksternal (Google Calendar, Microsoft 365, CalDAV) dan izin anggota untuk menulis kembali acara ruang kerja ke kalender eksternal.",
+  "organization.admin.privilege.calendar.providers.manage.description":
+    "Mengatur penyedia kalender eksternal (Google Calendar, Microsoft 365, CalDAV) dan izin anggota untuk menulis kembali acara ruang kerja ke kalender eksternal.",
   "organization.admin.privilege.calendar.providers.manage.name": "Penyedia kalender dan penggunaan berdampingan",
-  "organization.admin.privilege.calendar.resources.manage.description": "Membuat, mengedit, dan menghapus gedung, ruang rapat, sumber daya, dan kalender kerja organisasi.",
+  "organization.admin.privilege.calendar.resources.manage.description":
+    "Membuat, mengedit, dan menghapus gedung, ruang rapat, sumber daya, dan kalender kerja organisasi.",
   "organization.admin.privilege.calendar.resources.manage.name": "Sumber daya kalender dan kalender kerja",
-  "organization.admin.privilege.chat.policy.manage.description": "Melihat dan memperbarui kebijakan Chat untuk organisasi atau departemen terkait histori default, kedaluwarsa pesan, pesan eksternal, berbagi file, dan aplikasi pihak ketiga.",
+  "organization.admin.privilege.chat.policy.manage.description":
+    "Melihat dan memperbarui kebijakan Chat untuk organisasi atau departemen terkait histori default, kedaluwarsa pesan, pesan eksternal, berbagi file, dan aplikasi pihak ketiga.",
   "organization.admin.privilege.chat.policy.manage.name": "Kebijakan dan setelan Chat",
-  "organization.admin.privilege.chat.spaces.manage.description": "Menampilkan, mengubah, dan menghapus ruang Chat organisasi serta mengelola pengelola ruang, penerbit pengumuman, tautan ruang departemen, pengawasan penerusan, dan pembersihan sesuai retensi.",
+  "organization.admin.privilege.chat.spaces.manage.description":
+    "Menampilkan, mengubah, dan menghapus ruang Chat organisasi serta mengelola pengelola ruang, penerbit pengumuman, tautan ruang departemen, pengawasan penerusan, dan pembersihan sesuai retensi.",
   "organization.admin.privilege.chat.spaces.manage.name": "Ruang Chat dan pengawasan",
-  "organization.admin.privilege.contacts.external.manage.description": "Membuat, mengedit, dan menghapus kontak eksternal direktori yang dibagikan ke seluruh organisasi.",
+  "organization.admin.privilege.contacts.external.manage.description":
+    "Membuat, mengedit, dan menghapus kontak eksternal direktori yang dibagikan ke seluruh organisasi.",
   "organization.admin.privilege.contacts.external.manage.name": "Kontak eksternal bersama",
-  "organization.admin.privilege.copilot.agents.manage.description": "Memeriksa agen ruang kerja organisasi, menyelesaikan penyiapan agen, meninjau tanda injeksi prompt, dan mengelola setelan Copilot.",
+  "organization.admin.privilege.copilot.agents.manage.description":
+    "Memeriksa agen ruang kerja organisasi, menyelesaikan penyiapan agen, meninjau tanda injeksi prompt, dan mengelola setelan Copilot.",
   "organization.admin.privilege.copilot.agents.manage.name": "Administrasi agen ruang kerja",
-  "organization.admin.privilege.copilot.skills.manage.description": "Menerbitkan dan membatalkan publikasi keterampilan agen untuk seluruh organisasi.",
+  "organization.admin.privilege.copilot.skills.manage.description":
+    "Menerbitkan dan membatalkan publikasi keterampilan agen untuk seluruh organisasi.",
   "organization.admin.privilege.copilot.skills.manage.name": "Katalog keterampilan organisasi",
-  "organization.admin.privilege.departments.connections.description": "Membuat, memperbarui, menguji, dan menghapus koneksi data serta menerbitkan, memperbarui, menghapus, dan memberikan akses ke simpul data di departemen yang ditetapkan.",
+  "organization.admin.privilege.departments.connections.description":
+    "Membuat, memperbarui, menguji, dan menghapus koneksi data serta menerbitkan, memperbarui, menghapus, dan memberikan akses ke simpul data di departemen yang ditetapkan.",
   "organization.admin.privilege.departments.connections.name": "Koneksi data departemen",
-  "organization.admin.privilege.departments.manage.description": "Membuat, mengganti nama, memindahkan, mengarsipkan, dan mengimpor departemen serta mengelola tautannya ke ruang Chat.",
+  "organization.admin.privilege.departments.manage.description":
+    "Membuat, mengganti nama, memindahkan, mengarsipkan, dan mengimpor departemen serta mengelola tautannya ke ruang Chat.",
   "organization.admin.privilege.departments.manage.name": "Pengelolaan struktur departemen",
-  "organization.admin.privilege.departments.membership.description": "Menetapkan dan memperbarui departemen utama dan tambahan bagi orang dalam lingkup wewenangnya.",
+  "organization.admin.privilege.departments.membership.description":
+    "Menetapkan dan memperbarui departemen utama dan tambahan bagi orang dalam lingkup wewenangnya.",
   "organization.admin.privilege.departments.membership.name": "Penetapan anggota departemen",
-  "organization.admin.privilege.departments.nodeGrants.description": "Mendelegasikan akses ke simpul data yang diterbitkan kepada anggota departemen yang ditetapkan dalam batas wewenangnya.",
+  "organization.admin.privilege.departments.nodeGrants.description":
+    "Mendelegasikan akses ke simpul data yang diterbitkan kepada anggota departemen yang ditetapkan dalam batas wewenangnya.",
   "organization.admin.privilege.departments.nodeGrants.name": "Pemberian akses simpul data departemen",
-  "organization.admin.privilege.drive.drives.manage.description": "Menampilkan dan mengelola drive bersama, keanggotaan, peran, dan setelan aksesnya.",
+  "organization.admin.privilege.drive.drives.manage.description":
+    "Menampilkan dan mengelola drive bersama, keanggotaan, peran, dan setelan aksesnya.",
   "organization.admin.privilege.drive.drives.manage.name": "Administrasi drive bersama",
-  "organization.admin.privilege.drive.labels.manage.description": "Membuat, mengedit, dan mengarsipkan definisi label klasifikasi dan sensitivitas Drive.",
+  "organization.admin.privilege.drive.labels.manage.description":
+    "Membuat, mengedit, dan mengarsipkan definisi label klasifikasi dan sensitivitas Drive.",
   "organization.admin.privilege.drive.labels.manage.name": "Label klasifikasi Drive",
-  "organization.admin.privilege.drive.sharing.manage.description": "Mencari file organisasi, mengelola kebijakan berbagi dan persetujuan file Drive serta pemberian akses, mentransfer kepemilikan file, dan memastikan file awal tersedia.",
+  "organization.admin.privilege.drive.sharing.manage.description":
+    "Mencari file organisasi, mengelola kebijakan berbagi dan persetujuan file Drive serta pemberian akses, mentransfer kepemilikan file, dan memastikan file awal tersedia.",
   "organization.admin.privilege.drive.sharing.manage.name": "Berbagi, persetujuan, dan tata kelola file Drive",
-  "organization.admin.privilege.exchange.collaboration.read.description": "Memeriksa kesehatan dan status operasi layanan kolaborasi dokumen.",
+  "organization.admin.privilege.exchange.collaboration.read.description":
+    "Memeriksa kesehatan dan status operasi layanan kolaborasi dokumen.",
   "organization.admin.privilege.exchange.collaboration.read.name": "Status operasi kolaborasi",
-  "organization.admin.privilege.exchange.license.manage.description": "Memeriksa dan mengatur lisensi kolaborasi Univer Pro di tingkat deployment.",
+  "organization.admin.privilege.exchange.license.manage.description":
+    "Memeriksa dan mengatur lisensi kolaborasi Univer Pro di tingkat deployment.",
   "organization.admin.privilege.exchange.license.manage.name": "Lisensi Office untuk deployment",
-  "organization.admin.privilege.forms.policy.manage.description": "Mengatur kebijakan formulir untuk organisasi, departemen, dan grup, termasuk publikasi umum, respons anonim, unggahan eksternal, batas ukuran unggahan, dan retensi respons.",
+  "organization.admin.privilege.forms.policy.manage.description":
+    "Mengatur kebijakan formulir untuk organisasi, departemen, dan grup, termasuk publikasi umum, respons anonim, unggahan eksternal, batas ukuran unggahan, dan retensi respons.",
   "organization.admin.privilege.forms.policy.manage.name": "Tata kelola dan kebijakan formulir",
-  "organization.admin.privilege.groups.department.description": "Mengelola setelan dan keanggotaan grup departemen yang tidak dikunci oleh tim TI.",
+  "organization.admin.privilege.groups.department.description":
+    "Mengelola setelan dan keanggotaan grup departemen yang tidak dikunci oleh tim TI.",
   "organization.admin.privilege.groups.department.name": "Pengelolaan grup departemen",
-  "organization.admin.privilege.identity.activations.manage.description": "Menerbitkan, menampilkan, dan mencabut kode dan link aktivasi akun sekali pakai untuk orientasi karyawan secara massal.",
+  "organization.admin.privilege.identity.activations.manage.description":
+    "Menerbitkan, menampilkan, dan mencabut kode dan link aktivasi akun sekali pakai untuk orientasi karyawan secara massal.",
   "organization.admin.privilege.identity.activations.manage.name": "Kode aktivasi akun",
-  "organization.admin.privilege.identity.apps.manage.description": "Mengelola aplikasi terdaftar, kebijakan klien OAuth, izin pengguna, instalasi platform chat, target, jadwal, dan setelan identitas.",
+  "organization.admin.privilege.identity.apps.manage.description":
+    "Mengelola aplikasi terdaftar, kebijakan klien OAuth, izin pengguna, instalasi platform chat, target, jadwal, dan setelan identitas.",
   "organization.admin.privilege.identity.apps.manage.name": "Aplikasi, izin, dan platform chat",
-  "organization.admin.privilege.identity.scim.manage.description": "Membuat, menampilkan, dan mencabut token Bearer penyediaan direktori SCIM 2.0 serta mengelola kepemilikan hierarki departemen SCIM.",
+  "organization.admin.privilege.identity.scim.manage.description":
+    "Membuat, menampilkan, dan mencabut token Bearer penyediaan direktori SCIM 2.0 serta mengelola kepemilikan hierarki departemen SCIM.",
   "organization.admin.privilege.identity.scim.manage.name": "Token penyediaan SCIM",
-  "organization.admin.privilege.identity.serviceaccounts.manage.description": "Membuat, memperbarui, merotasi, mencabut, dan mengaudit akun layanan serta kredensial organisasi.",
+  "organization.admin.privilege.identity.serviceaccounts.manage.description":
+    "Membuat, memperbarui, merotasi, mencabut, dan mengaudit akun layanan serta kredensial organisasi.",
   "organization.admin.privilege.identity.serviceaccounts.manage.name": "Akun layanan",
-  "organization.admin.privilege.identity.sessions.manage.description": "Menampilkan dan mengakhiri sesi aktif seluruh anggota organisasi atau anggota nonadmin di departemen yang ditetapkan.",
+  "organization.admin.privilege.identity.sessions.manage.description":
+    "Menampilkan dan mengakhiri sesi aktif seluruh anggota organisasi atau anggota nonadmin di departemen yang ditetapkan.",
   "organization.admin.privilege.identity.sessions.manage.name": "Kontrol sesi pengguna",
-  "organization.admin.privilege.identity.sharedagents.manage.description": "Membuat dan mengelola agen bersama dan pemeliharanya di unit yang ditetapkan tanpa akses ke kredensial.",
+  "organization.admin.privilege.identity.sharedagents.manage.description":
+    "Membuat dan mengelola agen bersama dan pemeliharanya di unit yang ditetapkan tanpa akses ke kredensial.",
   "organization.admin.privilege.identity.sharedagents.manage.name": "Agen bersama",
-  "organization.admin.privilege.identity.sso.manage.description": "Membuat, mengedit, dan menghapus penyedia identitas SSO dan aplikasi layanan IdP organisasi serta merotasi kredensialnya.",
+  "organization.admin.privilege.identity.sso.manage.description":
+    "Membuat, mengedit, dan menghapus penyedia identitas SSO dan aplikasi layanan IdP organisasi serta merotasi kredensialnya.",
   "organization.admin.privilege.identity.sso.manage.name": "Penyedia SSO dan aplikasi SAML/OIDC",
-  "organization.admin.privilege.identity.transport.read.description": "Memeriksa status koneksi terenkripsi (HTTPS/TLS) dan konfigurasi proxy tepercaya organisasi.",
+  "organization.admin.privilege.identity.transport.read.description":
+    "Memeriksa status koneksi terenkripsi (HTTPS/TLS) dan konfigurasi proxy tepercaya organisasi.",
   "organization.admin.privilege.identity.transport.read.name": "Postur keamanan transportasi data",
-  "organization.admin.privilege.knowledge.ontology.manage.description": "Melihat graf ontologi organisasi, mengatur pemetaan ontologi pengetahuan, meninjau dan menyelesaikan konflik pengetahuan, menghapus pengetahuan tentang seseorang, mempratinjau ekstraksi entitas, dan menguji koneksi OCR.",
+  "organization.admin.privilege.knowledge.ontology.manage.description":
+    "Melihat graf ontologi organisasi, mengatur pemetaan ontologi pengetahuan, meninjau dan menyelesaikan konflik pengetahuan, menghapus pengetahuan tentang seseorang, mempratinjau ekstraksi entitas, dan menguji koneksi OCR.",
   "organization.admin.privilege.knowledge.ontology.manage.name": "Ontologi pengetahuan, konflik, dan OCR",
-  "organization.admin.privilege.localization.packs.manage.description": "Memvalidasi, menerbitkan, dan mengembalikan paket bahasa ke versi sebelumnya serta mengelola glosarium terjemahan organisasi.",
+  "organization.admin.privilege.localization.packs.manage.description":
+    "Memvalidasi, menerbitkan, dan mengembalikan paket bahasa ke versi sebelumnya serta mengelola glosarium terjemahan organisasi.",
   "organization.admin.privilege.localization.packs.manage.name": "Paket bahasa dan glosarium",
-  "organization.admin.privilege.mail.import.manage.description": "Membuat, memantau, mencoba ulang, menghentikan, dan membatalkan tugas impor email serta sumber sinkronisasi eksternal organisasi.",
+  "organization.admin.privilege.mail.import.manage.description":
+    "Membuat, memantau, mencoba ulang, menghentikan, dan membatalkan tugas impor email serta sumber sinkronisasi eksternal organisasi.",
   "organization.admin.privilege.mail.import.manage.name": "Migrasi dan impor email",
-  "organization.admin.privilege.mail.mailboxes.manage.description": "Membuat kotak surat, mengelola alias, kotak surat bersama, penautan akun, dan retensi, serta memutus akun yang terhubung.",
+  "organization.admin.privilege.mail.mailboxes.manage.description":
+    "Membuat kotak surat, mengelola alias, kotak surat bersama, penautan akun, dan retensi, serta memutus akun yang terhubung.",
   "organization.admin.privilege.mail.mailboxes.manage.name": "Kotak surat, alias, dan kotak surat bersama",
-  "organization.admin.privilege.mail.policy.manage.description": "Mengelola gateway email, aturan email organisasi, pemeriksaan keterkiriman, kebijakan akses, keamanan dan email eksternal, pencarian pengiriman, serta setelan email masuk.",
+  "organization.admin.privilege.mail.policy.manage.description":
+    "Mengelola gateway email, aturan email organisasi, pemeriksaan keterkiriman, kebijakan akses, keamanan dan email eksternal, pencarian pengiriman, serta setelan email masuk.",
   "organization.admin.privilege.mail.policy.manage.name": "Kebijakan, perutean, dan keterkiriman email",
-  "organization.admin.privilege.models.assets.manage.description": "Mendaftarkan model khusus terlatih dan adaptor milik organisasi, memvalidasi lisensinya, serta mempromosikan, mengekspor, dan menonaktifkan aset tersebut.",
+  "organization.admin.privilege.models.assets.manage.description":
+    "Mendaftarkan model khusus terlatih dan adaptor milik organisasi, memvalidasi lisensinya, serta mempromosikan, mengekspor, dan menonaktifkan aset tersebut.",
   "organization.admin.privilege.models.assets.manage.name": "Aset model khusus terlatih",
-  "organization.admin.privilege.models.budget.manage.description": "Mengonfigurasi peran model, penetapan model default, perutean menurut penggunaan, laporan penggunaan model, dan kebijakan anggaran AI.",
+  "organization.admin.privilege.models.budget.manage.description":
+    "Mengonfigurasi peran model, penetapan model default, perutean menurut penggunaan, laporan penggunaan model, dan kebijakan anggaran AI.",
   "organization.admin.privilege.models.budget.manage.name": "Kebijakan dan anggaran model AI",
-  "organization.admin.privilege.models.connections.manage.description": "Membuat, memperbarui, menguji, dan menghapus koneksi penyedia model AI serta entri model.",
+  "organization.admin.privilege.models.connections.manage.description":
+    "Membuat, memperbarui, menguji, dan menghapus koneksi penyedia model AI serta entri model.",
   "organization.admin.privilege.models.connections.manage.name": "Koneksi model AI",
-  "organization.admin.privilege.models.disclosure.manage.description": "Mengatur kebijakan dan gaya label konten buatan AI sesuai hukum setempat serta meninjau metadata asal dan log audit pelabelan.",
+  "organization.admin.privilege.models.disclosure.manage.description":
+    "Mengatur kebijakan dan gaya label konten buatan AI sesuai hukum setempat serta meninjau metadata asal dan log audit pelabelan.",
   "organization.admin.privilege.models.disclosure.manage.name": "Pelabelan dan asal konten AI",
-  "organization.admin.privilege.models.features.manage.description": "Mengaktifkan, menonaktifkan, dan mengonfirmasi fitur AI organisasi.",
+  "organization.admin.privilege.models.features.manage.description":
+    "Mengaktifkan, menonaktifkan, dan mengonfirmasi fitur AI organisasi.",
   "organization.admin.privilege.models.features.manage.name": "Tata kelola fitur AI",
-  "organization.admin.privilege.models.learning.manage.description": "Mengatur kebijakan pengumpulan data pembelajaran, menyiapkan dan menyetujui rilis set data, mengekspor paket pelatihan, mengelola permintaan masukan atas keluaran AI dan kandidat evaluasi, meninjau metrik masukan agregat, mengevaluasi model, dan mengelola peluncuran model bertahap.",
-  "organization.admin.privilege.models.learning.manage.name": "Data pembelajaran, evaluasi, masukan AI, dan peluncuran model",
-  "organization.admin.privilege.models.process.manage.description": "Menemukan dan mendaftarkan proses bisnis, mengatur SLO proses, melihat peta proses, mengimpor dan mengekspor data OCEL 2.0, XES, dan BPMN 2.0, serta mengelola kartu tugas AI dan penggantian model khusus.",
+  "organization.admin.privilege.models.learning.manage.description":
+    "Mengatur kebijakan pengumpulan data pembelajaran, menyiapkan dan menyetujui rilis set data, mengekspor paket pelatihan, mengelola permintaan masukan atas keluaran AI dan kandidat evaluasi, meninjau metrik masukan agregat, mengevaluasi model, dan mengelola peluncuran model bertahap.",
+  "organization.admin.privilege.models.learning.manage.name":
+    "Data pembelajaran, evaluasi, masukan AI, dan peluncuran model",
+  "organization.admin.privilege.models.process.manage.description":
+    "Menemukan dan mendaftarkan proses bisnis, mengatur SLO proses, melihat peta proses, mengimpor dan mengekspor data OCEL 2.0, XES, dan BPMN 2.0, serta mengelola kartu tugas AI dan penggantian model khusus.",
   "organization.admin.privilege.models.process.manage.name": "Katalog proses, SLO, dan kartu tugas AI",
-  "organization.admin.privilege.models.release.promote.description": "Mengusulkan rilis konfigurasi AI, menjalankan pemutaran ulang di lingkungan terisolasi, mengelola peluncuran per departemen dan A/B dengan pengamanan, memperluas rilis ke seluruh organisasi, dan mengurungkan perubahan.",
+  "organization.admin.privilege.models.release.promote.description":
+    "Mengusulkan rilis konfigurasi AI, menjalankan pemutaran ulang di lingkungan terisolasi, mengelola peluncuran per departemen dan A/B dengan pengamanan, memperluas rilis ke seluruh organisasi, dan mengurungkan perubahan.",
   "organization.admin.privilege.models.release.promote.name": "Rilis dan peluncuran konfigurasi AI",
-  "organization.admin.privilege.models.trace.read.description": "Membaca jejak panggilan model yang otomatis disamarkan berdasarkan ontologi untuk mendiagnosis proses dan mengevaluasi tugas khusus. Akses diaudit dan kueri per orang dilarang.",
+  "organization.admin.privilege.models.trace.read.description":
+    "Membaca jejak panggilan model yang otomatis disamarkan berdasarkan ontologi untuk mendiagnosis proses dan mengevaluasi tugas khusus. Akses diaudit dan kueri per orang dilarang.",
   "organization.admin.privilege.models.trace.read.name": "Pemeriksaan jejak panggilan AI yang disamarkan",
-  "organization.admin.privilege.notifications.attention.admin.description": "Mengelola batas harian P0, frekuensi eskalasi, metrik perhatian agregat, dan peringatan penyesuaian batas P0.",
+  "organization.admin.privilege.notifications.attention.admin.description":
+    "Mengelola batas harian P0, frekuensi eskalasi, metrik perhatian agregat, dan peringatan penyesuaian batas P0.",
   "organization.admin.privilege.notifications.attention.admin.name": "Frekuensi dan penyesuaian peringatan",
-  "organization.admin.privilege.notifications.gateway.read.description": "Memeriksa koneksi gateway notifikasi push seluler di tingkat deployment.",
+  "organization.admin.privilege.notifications.gateway.read.description":
+    "Memeriksa koneksi gateway notifikasi push seluler di tingkat deployment.",
   "organization.admin.privilege.notifications.gateway.read.name": "Diagnostik gateway notifikasi push",
-  "organization.admin.privilege.office.library.manage.description": "Memelihara jenis templat dan templat departemen yang ditetapkan atau seluruh organisasi.",
+  "organization.admin.privilege.office.library.manage.description":
+    "Memelihara jenis templat dan templat departemen yang ditetapkan atau seluruh organisasi.",
   "organization.admin.privilege.office.library.manage.name": "Pustaka template",
-  "organization.admin.privilege.office.templates.manage.description": "Menerbitkan, mengedit, dan menghapus templat Office organisasi serta mengatur identitas merek default Office.",
+  "organization.admin.privilege.office.templates.manage.description":
+    "Menerbitkan, mengedit, dan menghapus templat Office organisasi serta mengatur identitas merek default Office.",
   "organization.admin.privilege.office.templates.manage.name": "Templat dan identitas merek Office",
-  "organization.admin.privilege.office.worktrees.manage.description": "Memindai pohon kerja yang kedaluwarsa dan memeriksa total penyimpanan pohon kerja organisasi.",
+  "organization.admin.privilege.office.worktrees.manage.description":
+    "Memindai pohon kerja yang kedaluwarsa dan memeriksa total penyimpanan pohon kerja organisasi.",
   "organization.admin.privilege.office.worktrees.manage.name": "Operasi pohon kerja Office",
-  "organization.admin.privilege.organization.directory.manage.description": "Mengelola setelan organisasi, paket awal ruang kerja, batas kursi, domain terverifikasi, atribut khusus, dan setelan direktori.",
+  "organization.admin.privilege.organization.directory.manage.description":
+    "Mengelola setelan organisasi, paket awal ruang kerja, batas kursi, domain terverifikasi, atribut khusus, dan setelan direktori.",
   "organization.admin.privilege.organization.directory.manage.name": "Profil, domain, dan direktori organisasi",
-  "organization.admin.privilege.organization.groups.manage.description": "Membuat, mengedit, menghapus, melihat pratinjau, dan mengelola semua grup standar dan dinamis organisasi, keanggotaannya, dan audiens target berbagi yang telah ditetapkan.",
+  "organization.admin.privilege.organization.groups.manage.description":
+    "Membuat, mengedit, menghapus, melihat pratinjau, dan mengelola semua grup standar dan dinamis organisasi, keanggotaannya, dan audiens target berbagi yang telah ditetapkan.",
   "organization.admin.privilege.organization.groups.manage.name": "Grup dan audiens target organisasi",
-  "organization.admin.privilege.organization.privacy.manage.description": "Melihat dan mengatur kontrol privasi seluruh organisasi, seperti ukuran grup minimum untuk dasbor dan laporan personel.",
+  "organization.admin.privilege.organization.privacy.manage.description":
+    "Melihat dan mengatur kontrol privasi seluruh organisasi, seperti ukuran grup minimum untuk dasbor dan laporan personel.",
   "organization.admin.privilege.organization.privacy.manage.name": "Ambang privasi organisasi",
-  "organization.admin.privilege.organization.roles.manage.description": "Membuat dan mengelola peran fungsional, batas persetujuan, pemegang peran departemen, impor CSV, dan aturan konflik pemisahan tugas.",
-  "organization.admin.privilege.organization.roles.manage.name": "Peran fungsional organisasi dan pemisahan tugas (SoD)",
-  "organization.admin.privilege.organization.trusteddomains.manage.description": "Menampilkan, menambahkan, dan menghapus domain mitra tepercaya organisasi untuk kolaborasi eksternal.",
+  "organization.admin.privilege.organization.roles.manage.description":
+    "Membuat dan mengelola peran fungsional, batas persetujuan, pemegang peran departemen, impor CSV, dan aturan konflik pemisahan tugas.",
+  "organization.admin.privilege.organization.roles.manage.name":
+    "Peran fungsional organisasi dan pemisahan tugas (SoD)",
+  "organization.admin.privilege.organization.trusteddomains.manage.description":
+    "Menampilkan, menambahkan, dan menghapus domain mitra tepercaya organisasi untuk kolaborasi eksternal.",
   "organization.admin.privilege.organization.trusteddomains.manage.name": "Domain mitra tepercaya",
-  "organization.admin.privilege.outbound.mail.manage.description": "Memeriksa setelan pengirim email transaksional keluar dan mengirim pesan uji untuk diagnostik.",
+  "organization.admin.privilege.outbound.mail.manage.description":
+    "Memeriksa setelan pengirim email transaksional keluar dan mengirim pesan uji untuk diagnostik.",
   "organization.admin.privilege.outbound.mail.manage.name": "Pengirim email keluar",
-  "organization.admin.privilege.people.manage.description": "Di organisasi atau departemen yang ditetapkan, memperbarui profil anggota, mengelola peran, penangguhan, penghapusan anggota, pemberhentian, perekrutan kembali, dan penghapusan data, mengimpor anggota melalui CSV, serta mengelola undangan.",
+  "organization.admin.privilege.people.manage.description":
+    "Di organisasi atau departemen yang ditetapkan, memperbarui profil anggota, mengelola peran, penangguhan, penghapusan anggota, pemberhentian, perekrutan kembali, dan penghapusan data, mengimpor anggota melalui CSV, serta mengelola undangan.",
   "organization.admin.privilege.people.manage.name": "Pengelolaan orang dan anggota",
-  "organization.admin.privilege.projects.policies.draft.description": "Menyiapkan draf sendiri untuk departemen yang dipilih tanpa izin untuk menerbitkannya atau membaca draf pribadi orang lain.",
+  "organization.admin.privilege.projects.policies.draft.description":
+    "Menyiapkan draf sendiri untuk departemen yang dipilih tanpa izin untuk menerbitkannya atau membaca draf pribadi orang lain.",
   "organization.admin.privilege.projects.policies.draft.name": "Draf kebijakan departemen",
-  "organization.admin.privilege.region.operations.read.description": "Melihat status operasi penyimpanan dan transfer regional di tingkat deployment.",
+  "organization.admin.privilege.region.operations.read.description":
+    "Melihat status operasi penyimpanan dan transfer regional di tingkat deployment.",
   "organization.admin.privilege.region.operations.read.name": "Diagnostik deployment regional",
-  "organization.admin.privilege.region.residency.manage.description": "Mengatur region data, pengecualian residensi per departemen, dan migrasi region organisasi.",
+  "organization.admin.privilege.region.residency.manage.description":
+    "Mengatur region data, pengecualian residensi per departemen, dan migrasi region organisasi.",
   "organization.admin.privilege.region.residency.manage.name": "Region data dan migrasi",
-  "organization.admin.privilege.reports.read.description": "Melihat log audit serta laporan adopsi dan aktivitas anggota departemen yang ditetapkan.",
+  "organization.admin.privilege.reports.read.description":
+    "Melihat log audit serta laporan adopsi dan aktivitas anggota departemen yang ditetapkan.",
   "organization.admin.privilege.reports.read.name": "Audit dan laporan departemen",
-  "organization.admin.privilege.rtc.deployment.manage.description": "Memeriksa dan mengatur relai RTC dan server TURN di tingkat deployment.",
+  "organization.admin.privilege.rtc.deployment.manage.description":
+    "Memeriksa dan mengatur relai RTC dan server TURN di tingkat deployment.",
   "organization.admin.privilege.rtc.deployment.manage.name": "Deployment RTC dan TURN",
-  "organization.admin.privilege.settings.department.description": "Melihat, meninjau pratinjau, dan mengubah setelan tingkat departemen yang tidak dikunci di departemen yang ditetapkan.",
+  "organization.admin.privilege.settings.department.description":
+    "Melihat, meninjau pratinjau, dan mengubah setelan tingkat departemen yang tidak dikunci di departemen yang ditetapkan.",
   "organization.admin.privilege.settings.department.name": "Setelan departemen yang tidak dikunci",
-  "organization.admin.privilege.sites.home.manage.description": "Menetapkan beranda perusahaan serta mengatur audiens, navigasi, penerbit, dan setelan Situs.",
+  "organization.admin.privilege.sites.home.manage.description":
+    "Menetapkan beranda perusahaan serta mengatur audiens, navigasi, penerbit, dan setelan Situs.",
   "organization.admin.privilege.sites.home.manage.name": "Pengelolaan beranda perusahaan dan Situs",
-  "organization.admin.privilege.workspace.deployment.manage.description": "Mengelola simpul klaster, token bergabung, dan pendaftaran HTTPS publik untuk deployment.",
+  "organization.admin.privilege.workspace.deployment.manage.description":
+    "Mengelola simpul klaster, token bergabung, dan pendaftaran HTTPS publik untuk deployment.",
   "organization.admin.privilege.workspace.deployment.manage.name": "Deployment dan klaster",
-  "organization.admin.privilege.workspace.services.manage.description": "Mengaktifkan atau menonaktifkan modul ruang kerja opsional untuk organisasi.",
+  "organization.admin.privilege.workspace.services.manage.description":
+    "Mengaktifkan atau menonaktifkan modul ruang kerja opsional untuk organisasi.",
   "organization.admin.privilege.workspace.services.manage.name": "Layanan ruang kerja",
   "organization.admin.privilegeModule.admin": "Konsol admin",
   "organization.admin.privilegeModule.approvals": "Persetujuan",
@@ -469,27 +587,37 @@ export default {
   "organization.admin.privilegeModule.region": "Wilayah",
   "organization.admin.privilegeModule.sites": "Situs",
   "organization.admin.privilegeModule.workspace": "Ruang kerja",
-  "organization.admin.role.audit_reader.description": "Membaca dan mengekspor log audit, tren, laporan adopsi aplikasi, laporan aktivitas, dan peristiwa ruang kerja tanpa mengubah konfigurasi.",
+  "organization.admin.role.audit_reader.description":
+    "Membaca dan mengekspor log audit, tren, laporan adopsi aplikasi, laporan aktivitas, dan peristiwa ruang kerja tanpa mengubah konfigurasi.",
   "organization.admin.role.audit_reader.name": "Pembaca audit",
-  "organization.admin.role.department_admin.description": "Administrasi departemen yang didelegasikan mencakup sembilan hak BP51 yang dapat dibatasi per departemen dan hak pengambilan keputusan di departemen.",
+  "organization.admin.role.department_admin.description":
+    "Administrasi departemen yang didelegasikan mencakup sembilan hak BP51 yang dapat dibatasi per departemen dan hak pengambilan keputusan di departemen.",
   "organization.admin.role.department_admin.name": "Administrator departemen",
-  "organization.admin.role.groups.description": "Membuat, mengedit, menghapus, dan mengelola grup organisasi, keanggotaan, dan audiens berbagi yang telah ditetapkan.",
+  "organization.admin.role.groups.description":
+    "Membuat, mengedit, menghapus, dan mengelola grup organisasi, keanggotaan, dan audiens berbagi yang telah ditetapkan.",
   "organization.admin.role.groups.name": "Pengelolaan grup",
-  "organization.admin.role.help_desk.description": "Membantu anggota mengelola sesi aktif, memulihkan akses login, dan memperbarui profil.",
+  "organization.admin.role.help_desk.description":
+    "Membantu anggota mengelola sesi aktif, memulihkan akses login, dan memperbarui profil.",
   "organization.admin.role.help_desk.name": "Pusat bantuan",
-  "organization.admin.role.security.description": "Mengelola postur keamanan, peringatan, SSO, SCIM, domain tepercaya, retensi data, penahanan hukum, aplikasi, akun layanan, ekspor data, peran admin, dan log audit.",
+  "organization.admin.role.security.description":
+    "Mengelola postur keamanan, peringatan, SSO, SCIM, domain tepercaya, retensi data, penahanan hukum, aplikasi, akun layanan, ekspor data, peran admin, dan log audit.",
   "organization.admin.role.security.name": "Pengelolaan keamanan",
-  "organization.admin.role.services.description": "Mengonfigurasi aplikasi dan layanan ruang kerja termasuk Drive, Office, Chat, Email, Kalender, Kontak, Situs, otomasi, Copilot, model, basis pengetahuan, pelokalan, dan wilayah.",
+  "organization.admin.role.services.description":
+    "Mengonfigurasi aplikasi dan layanan ruang kerja termasuk Drive, Office, Chat, Email, Kalender, Kontak, Situs, otomasi, Copilot, model, basis pengetahuan, pelokalan, dan wilayah.",
   "organization.admin.role.services.name": "Pengelolaan layanan",
-  "organization.admin.role.super_admin.description": "Memiliki semua hak admin atas seluruh modul, setelan, peran, dan data organisasi.",
+  "organization.admin.role.super_admin.description":
+    "Memiliki semua hak admin atas seluruh modul, setelan, peran, dan data organisasi.",
   "organization.admin.role.super_admin.name": "Admin super",
-  "organization.admin.role.user_management.description": "Mengelola anggota, undangan, profil, departemen, peran organisasi, dan setelan direktori.",
+  "organization.admin.role.user_management.description":
+    "Mengelola anggota, undangan, profil, departemen, peran organisasi, dan setelan direktori.",
   "organization.admin.role.user_management.name": "Pengelolaan pengguna",
   "organization.adminroles.allPrivileges": "Semua hak",
   "organization.adminroles.assignments.assign": "Tetapkan peran admin",
-  "organization.adminroles.assignments.lead": "Tetapkan peran admin bawaan atau kustom kepada orang atau grup untuk seluruh organisasi atau departemen tertentu.",
+  "organization.adminroles.assignments.lead":
+    "Tetapkan peran admin bawaan atau kustom kepada orang atau grup untuk seluruh organisasi atau departemen tertentu.",
   "organization.adminroles.assignments.none": "Belum ada penetapan peran admin dengan cakupan tertentu.",
-  "organization.adminroles.assignments.revokeLead": "Hanya penetapan ini yang akan dihapus. Izin lainnya tetap berlaku. Perubahan ini dicatat dalam log audit.",
+  "organization.adminroles.assignments.revokeLead":
+    "Hanya penetapan ini yang akan dihapus. Izin lainnya tetap berlaku. Perubahan ini dicatat dalam log audit.",
   "organization.adminroles.assignments.revokeTitle": "Cabut penetapan peran untuk {name}?",
   "organization.adminroles.assignments.title": "Penetapan peran admin",
   "organization.adminroles.create": "Buat peran kustom",
@@ -503,9 +631,11 @@ export default {
   "organization.adminroles.entireOrg": "Seluruh organisasi",
   "organization.adminroles.filterPrivileges": "Filter hak",
   "organization.adminroles.filterPrivilegesPlaceholder": "Cari menurut modul, nama, atau ID",
-  "organization.adminroles.lead": "Peran bawaan hanya baca dan peran kustom yang disusun dari hak yang ditetapkan modul.",
+  "organization.adminroles.lead":
+    "Peran bawaan hanya baca dan peran kustom yang disusun dari hak yang ditetapkan modul.",
   "organization.adminroles.morePrivileges": "+{count, number} lainnya",
-  "organization.adminroles.orgOnlyHint": "Peran ini mencakup hak tingkat organisasi dan hanya dapat ditetapkan untuk seluruh organisasi.",
+  "organization.adminroles.orgOnlyHint":
+    "Peran ini mencakup hak tingkat organisasi dan hanya dapat ditetapkan untuk seluruh organisasi.",
   "organization.adminroles.prebuiltBadge": "Bawaan",
   "organization.adminroles.readOnly": "Hanya baca",
   "organization.adminroles.scope": "Cakupan",
@@ -519,7 +649,8 @@ export default {
   "organization.adminscopes.chooseDepartment": "Pilih departemen",
   "organization.adminscopes.department": "Cakupan departemen",
   "organization.adminscopes.departments": "Cakupan departemen",
-  "organization.adminscopes.lead": "Delegasikan administrasi TI untuk departemen dan subdepartemennya. Admin departemen tidak dapat mengelola admin atau penguncian tingkat organisasi.",
+  "organization.adminscopes.lead":
+    "Delegasikan administrasi TI untuk departemen dan subdepartemennya. Admin departemen tidak dapat mengelola admin atau penguncian tingkat organisasi.",
   "organization.adminscopes.none": "Belum ada admin departemen yang diberi wewenang.",
   "organization.adminscopes.only": "hanya departemen ini",
   "organization.adminscopes.principal": "Administrator",
@@ -538,20 +669,24 @@ export default {
   "organization.adminscopes.priv.settings.department": "Kebijakan departemen",
   "organization.adminscopes.privileges": "Hak yang didelegasikan",
   "organization.adminscopes.revoke": "Cabut",
-  "organization.adminscopes.revokeLead": "Penetapan yang dipilih akan langsung dihapus. Izin langsung dan izin turunan lainnya tetap berlaku.",
+  "organization.adminscopes.revokeLead":
+    "Penetapan yang dipilih akan langsung dihapus. Izin langsung dan izin turunan lainnya tetap berlaku.",
   "organization.adminscopes.revokeTitle": "Cabut cakupan yang didelegasikan kepada {name}?",
   "organization.adminscopes.title": "Admin departemen yang diberi wewenang",
-  "organization.app.groups.description": "Jelajahi grup organisasi, diskusi, dan kotak masuk kolaboratif, serta kelola grup milik Anda.",
+  "organization.app.groups.description":
+    "Jelajahi grup organisasi, diskusi, dan kotak masuk kolaboratif, serta kelola grup milik Anda.",
   "organization.app.groups.name": "Grup",
   "organization.audiences.andBelow": "dan subdepartemen",
   "organization.audiences.create": "Buat audiens target",
   "organization.audiences.defaultBadge": "Disarankan",
   "organization.audiences.delete": "Hapus",
-  "organization.audiences.deleteLead": "Sumber daya yang dibagikan dengan audiens ini tidak dapat lagi diakses melalui audiens tersebut.",
+  "organization.audiences.deleteLead":
+    "Sumber daya yang dibagikan dengan audiens ini tidak dapat lagi diakses melalui audiens tersebut.",
   "organization.audiences.deleteTitle": "Hapus audiens target “{name}”?",
   "organization.audiences.edit": "Edit audiens target",
   "organization.audiences.entireOrg": "Seluruh organisasi",
-  "organization.audiences.lead": "Audiens berbagi bernama yang terdiri atas grup atau departemen dan tersedia di dialog berbagi Drive dan Kalender.",
+  "organization.audiences.lead":
+    "Audiens berbagi bernama yang terdiri atas grup atau departemen dan tersedia di dialog berbagi Drive dan Kalender.",
   "organization.audiences.members": "Grup dan departemen yang disertakan",
   "organization.audiences.none": "Belum ada audiens target yang dibuat.",
   "organization.audiences.recommendPreset": "Tampilkan sebagai preset yang disarankan di dialog berbagi",
@@ -576,33 +711,40 @@ export default {
   "organization.csv.activation.downloadCsv": "Unduh CSV untuk membagikan data sekali pakai",
   "organization.csv.activation.generateButton": "Buat link dan kode aktivasi sekali pakai",
   "organization.csv.activation.generating": "Membuat…",
-  "organization.csv.activation.lead": "Terbitkan link aktivasi dan kode 8 karakter sekali pakai untuk {count, number} anggota baru.",
-  "organization.csv.activation.manageInUsersHint": "Anda dapat menerbitkan ulang atau mencabut kode aktivasi nanti di halaman Pengguna.",
+  "organization.csv.activation.lead":
+    "Terbitkan link aktivasi dan kode 8 karakter sekali pakai untuk {count, number} anggota baru.",
+  "organization.csv.activation.manageInUsersHint":
+    "Anda dapat menerbitkan ulang atau mencabut kode aktivasi nanti di halaman Pengguna.",
   "organization.csv.activation.openUsers": "Organisasi dan anggota › Pengguna",
   "organization.csv.activation.requireEmployeeId": "Wajibkan pemeriksaan ID karyawan saat aktivasi",
-  "organization.csv.activation.securityWarning": "Data ini hanya ditampilkan sekali. Kode dan link aktivasi tidak pernah disimpan sebagai teks biasa di server. Sebelum meninggalkan halaman, unduh CSV distribusi atau salin data ke tempat yang aman.",
+  "organization.csv.activation.securityWarning":
+    "Data ini hanya ditampilkan sekali. Kode dan link aktivasi tidak pernah disimpan sebagai teks biasa di server. Sebelum meninggalkan halaman, unduh CSV distribusi atau salin data ke tempat yang aman.",
   "organization.csv.activation.sendEmail": "Kirim email aktivasi otomatis (jika email sudah dikonfigurasi)",
   "organization.csv.activation.title": "Aktifkan anggota yang baru diimpor",
   "organization.csv.adminOnly": "Hanya admin organisasi yang dapat menjalankan impor massal CSV.",
   "organization.csv.appliedHeading": "Impor diterapkan",
-  "organization.csv.appliedSummary": "{total, number} baris diproses: {created, number} dibuat, {updated, number} diperbarui, {suspended, number} ditangguhkan, {reactivated, number} diaktifkan kembali, {errors, number} error.",
+  "organization.csv.appliedSummary":
+    "{total, number} baris diproses: {created, number} dibuat, {updated, number} diperbarui, {suspended, number} ditangguhkan, {reactivated, number} diaktifkan kembali, {errors, number} error.",
   "organization.csv.applyButton": "Terapkan {count, number} perubahan",
   "organization.csv.backToUsers": "Kembali ke Pengguna",
   "organization.csv.colAction": "Tindakan",
   "organization.csv.colDetails": "Perubahan / error",
   "organization.csv.colRow": "Baris",
-  "organization.csv.columnsHint": "Kolom yang didukung: email (wajib), name, role, status, title, department (mis. /Engineering/Platform), groups (dipisahkan titik koma), employee_id, cost_center, manager_email.",
+  "organization.csv.columnsHint":
+    "Kolom yang didukung: email (wajib), name, role, status, title, department (mis. /Engineering/Platform), groups (dipisahkan titik koma), employee_id, cost_center, manager_email.",
   "organization.csv.createDepartments": "Buat departemen yang belum ada secara otomatis",
   "organization.csv.createGroups": "Buat grup yang belum ada secara otomatis",
   "organization.csv.downloadTemplate": "Unduh template CSV",
-  "organization.csv.lead": "Upload atau tempel file CSV untuk menambahkan atau memperbarui anggota organisasi, jabatan, departemen, grup, peran, dan status. Simulasikan impor untuk meninjau perubahan sebelum menerapkannya.",
+  "organization.csv.lead":
+    "Upload atau tempel file CSV untuk menambahkan atau memperbarui anggota organisasi, jabatan, departemen, grup, peran, dan status. Simulasikan impor untuk meninjau perubahan sebelum menerapkannya.",
   "organization.csv.loadSample": "Muat contoh CSV",
   "organization.csv.newDepartments": "Departemen baru: {list}.",
   "organization.csv.newGroups": "Grup baru: {list}.",
   "organization.csv.pasteLabel": "Konten CSV",
   "organization.csv.previewButton": "Pratinjau impor (simulasi)",
   "organization.csv.previewHeading": "Pratinjau simulasi",
-  "organization.csv.previewSummary": "Pratinjau {total, number} baris: {created, number} akan dibuat, {updated, number} diperbarui, {suspended, number} ditangguhkan, {reactivated, number} diaktifkan kembali, {errors, number} error. Belum ada perubahan yang disimpan.",
+  "organization.csv.previewSummary":
+    "Pratinjau {total, number} baris: {created, number} akan dibuat, {updated, number} diperbarui, {suspended, number} ditangguhkan, {reactivated, number} diaktifkan kembali, {errors, number} error. Belum ada perubahan yang disimpan.",
   "organization.csv.readError": "File CSV yang dipilih tidak dapat dibaca.",
   "organization.csv.statCreated": "{count, number} dibuat",
   "organization.csv.statErrors": "{count, number} kesalahan",
@@ -614,41 +756,49 @@ export default {
   "organization.csv.uploadFile": "Pilih file CSV",
   "organization.demo.audit": "Tandai untuk diaudit",
   "organization.demo.booth": "Stan konferensi",
-  "organization.demo.boothReason": "Faktur sudah ada. Jumlahnya tetap melebihi ambang US$2.000 sehingga memerlukan persetujuan tim Keuangan.",
+  "organization.demo.boothReason":
+    "Faktur sudah ada. Jumlahnya tetap melebihi ambang US$2.000 sehingga memerlukan persetujuan tim Keuangan.",
   "organization.demo.both": "Catat kedua ongkos",
   "organization.demo.choose": "Pilih tanggapan Anda",
   "organization.demo.contract": "Kontrak perusahaan",
-  "organization.demo.contractReason": "Nilai kontrak atau klausul tanggung jawab tanpa batas saja sudah memicu tinjauan bersama. Perjanjian ini memenuhi kedua syarat.",
+  "organization.demo.contractReason":
+    "Nilai kontrak atau klausul tanggung jawab tanpa batas saja sudah memicu tinjauan bersama. Perjanjian ini memenuhi kedua syarat.",
   "organization.demo.current": "Saat ini",
   "organization.demo.decisionHint": "Bukti, penanggung jawab, dan pemeriksaan berikutnya",
   "organization.demo.dinner": "Makan malam dengan klien",
-  "organization.demo.dinnerReason": "Tanda terima terperinci memenuhi aturan biaya makan. Atasan dapat langsung meninjau jumlah ini.",
+  "organization.demo.dinnerReason":
+    "Tanda terima terperinci memenuhi aturan biaya makan. Atasan dapat langsung meninjau jumlah ini.",
   "organization.demo.directChat": "Chat pribadi {number, number}",
   "organization.demo.doc": "Baca memo",
   "organization.demo.docHint": "Bukti, penanggung jawab, dan balasan pelanggan",
-  "organization.demo.evidence": "Tim Penjualan memperkirakan Oktober. Adendum yang ditandatangani menyebut November. Dengan tarif US$55 per kursi per bulan, berapa selisihnya untuk kuartal IV?",
+  "organization.demo.evidence":
+    "Tim Penjualan memperkirakan Oktober. Adendum yang ditandatangani menyebut November. Dengan tarif US$55 per kursi per bulan, berapa selisihnya untuk kuartal IV?",
   "organization.demo.finance": "Persetujuan tim Keuangan",
   "organization.demo.heading": "Northstar Meridian · Kotak masuk keputusan",
   "organization.demo.hide": "Sembunyikan kasus",
   "organization.demo.hotel": "Klaim biaya hotel",
-  "organization.demo.hotelReason": "Klaim melebihi batas dua malam sebesar US$420. Periksa kemungkinan duplikasi dengan EXP-0988 sebelum membayar.",
+  "organization.demo.hotelReason":
+    "Klaim melebihi batas dua malam sebesar US$420. Periksa kemungkinan duplikasi dengan EXP-0988 sebelum membayar.",
   "organization.demo.impact": "Selisih tagihan satu bulan",
   "organization.demo.inbox": "Pilih kasus",
   "organization.demo.invoice": "Tagih biaya Oktober",
   "organization.demo.joint": "Tinjauan bersama tim Hukum dan Keuangan",
-  "organization.demo.lead": "{people, number} rekan fiktif, {cases, number} keputusan. Coba satu kasus tanpa membuat akun, mengubah data, atau menghubungkan model.",
+  "organization.demo.lead":
+    "{people, number} rekan fiktif, {cases, number} keputusan. Coba satu kasus tanpa membuat akun, mengubah data, atau menghubungkan model.",
   "organization.demo.manage": "Kelola paket awal",
   "organization.demo.manager": "Persetujuan atasan",
   "organization.demo.match": "Sesuai dengan hasil tinjauan kasus",
   "organization.demo.modelHint": "Ubah F3 dan bandingkan total di E8 dan G8",
   "organization.demo.nda": "Perjanjian kerahasiaan timbal balik",
-  "organization.demo.ndaReason": "Pembeli menerima redaksi standar. Tim operasional penjualan dapat menangani perjanjian ini tanpa tinjauan bersama.",
+  "organization.demo.ndaReason":
+    "Pembeli menerima redaksi standar. Tim operasional penjualan dapat menangani perjanjian ini tanpa tinjauan bersama.",
   "organization.demo.next": "Kasus berikutnya",
   "organization.demo.november": "1 Nov · Adendum ditandatangani",
   "organization.demo.october": "1 Okt · Draf penjualan",
   "organization.demo.open": "Buka kasus",
   "organization.demo.outage": "Gangguan login",
-  "organization.demo.outageReason": "Seluruh tim pelanggan tidak dapat login. Segera panggil teknisi siaga dan sertakan waktu mulai gangguan serta jumlah pengguna yang terdampak.",
+  "organization.demo.outageReason":
+    "Seluruh tim pelanggan tidak dapat login. Segera panggil teknisi siaga dan sertakan waktu mulai gangguan serta jumlah pengguna yang terdampak.",
   "organization.demo.page": "Panggil teknisi siaga · P0",
   "organization.demo.preview": "Pratinjau paket Northstar",
   "organization.demo.previewMaterials": "Pratinjau file kasus",
@@ -661,8 +811,10 @@ export default {
   "organization.demo.recommendation": "Lihat rekomendasi tim",
   "organization.demo.reconcile": "Tunda untuk ditinjau",
   "organization.demo.renewal": "Perpanjangan kontrak Globex",
-  "organization.demo.renewalPrompt": "Tim Penjualan ingin menagih Globex untuk Oktober dengan tarif US$55 per kursi. Bolehkah faktur dikirim hari ini?",
-  "organization.demo.renewalReason": "Biaya satu bulan untuk 250 kursi adalah {amount}. Draf penjualan dimulai pada Oktober, tetapi adendum yang ditandatangani menyebut November. Minta tim Hukum dan Keuangan mengonfirmasi tanggal mulai penagihan sebelum menerbitkan faktur.",
+  "organization.demo.renewalPrompt":
+    "Tim Penjualan ingin menagih Globex untuk Oktober dengan tarif US$55 per kursi. Bolehkah faktur dikirim hari ini?",
+  "organization.demo.renewalReason":
+    "Biaya satu bulan untuk 250 kursi adalah {amount}. Draf penjualan dimulai pada Oktober, tetapi adendum yang ditandatangani menyebut November. Minta tim Hukum dan Keuangan mengonfirmasi tanggal mulai penagihan sebelum menerbitkan faktur.",
   "organization.demo.restart": "Mulai dari awal",
   "organization.demo.reviewed": "Sudah ditinjau",
   "organization.demo.sales": "Tinjauan operasional penjualan",
@@ -673,42 +825,51 @@ export default {
   "organization.demo.slideHint": "6 slide dengan catatan pembicara",
   "organization.demo.start": "Coba kasus",
   "organization.demo.suggest": "Tindakan yang disarankan · {action}",
-  "organization.demo.teamCleanup": "Anggota contoh dan notifikasi chat mereka juga akan dihapus. Pesan langsung Anda akan disembunyikan, Anda akan keluar dari chat, dan proyek akan diarsipkan. Rapat dan alur kerja akan dihapus beserta perubahannya. Riwayat chat mungkin tetap tersimpan.",
+  "organization.demo.teamCleanup":
+    "Anggota contoh dan notifikasi chat mereka juga akan dihapus. Pesan langsung Anda akan disembunyikan, Anda akan keluar dari chat, dan proyek akan diarsipkan. Rapat dan alur kerja akan dihapus beserta perubahannya. Riwayat chat mungkin tetap tersimpan.",
   "organization.demo.teamDirect": "Kirim pesan ke {name}",
   "organization.demo.teamFlow": "Draf alur kerja",
   "organization.demo.teamGroup": "Chat grup",
   "organization.demo.teamHeading": "Bergabung dengan tim Northstar",
-  "organization.demo.teamIntro": "Ikuti diskusi perpanjangan kontrak Northstar atau pilih industri lain. Coba satu kasus untuk menjajaki pilihan keputusan tanpa menyimpan apa pun.",
+  "organization.demo.teamIntro":
+    "Ikuti diskusi perpanjangan kontrak Northstar atau pilih industri lain. Coba satu kasus untuk menjajaki pilihan keputusan tanpa menyimpan apa pun.",
   "organization.demo.teamLead": "{count} karyawan ini bergabung sebagai anggota.",
   "organization.demo.teamMeetings": "Rapat",
   "organization.demo.teamMembers": "Orang",
   "organization.demo.teamProject": "Proyek",
-  "organization.demo.teamRequirement": "Untuk mencoba tim, gunakan organisasi yang hanya beranggotakan Anda, dengan Chat, Drive, dan Office bawaan serta tanpa sinkronisasi direktori.",
+  "organization.demo.teamRequirement":
+    "Untuk mencoba tim, gunakan organisasi yang hanya beranggotakan Anda, dengan Chat, Drive, dan Office bawaan serta tanpa sinkronisasi direktori.",
   "organization.demo.teamSpace": "Diskusi tim",
   "organization.demo.teamStart": "Buka ruang kerja contoh",
   "organization.demo.train": "Catat ongkos kereta saja",
   "organization.demo.transit": "Transportasi di Tokyo",
-  "organization.demo.transitReason": "Kereta dan bus adalah biaya transportasi terpisah. Pertahankan kedua baris dengan total US$60,50. Minta tanggal yang belum dicantumkan.",
+  "organization.demo.transitReason":
+    "Kereta dan bus adalah biaya transportasi terpisah. Pertahankan kedua baris dengan total US$60,50. Minta tanggal yang belum dicantumkan.",
   "organization.demo.try": "Coba kedua skenario di sini. File Anda tidak akan berubah.",
   "organization.departments.addSub": "Tambahkan subdepartemen",
   "organization.departments.addSubTitle": "Tambahkan subdepartemen di bawah “{name}”",
   "organization.departments.adminInheritedFrom": "Diwarisi dari {path}",
   "organization.departments.adminsHeading": "Administrator departemen",
-  "organization.departments.appointHeads": "Pada sinkronisasi ini, jadikan kepala departemen saat ini yang sudah bergabung ke ruang sebagai pengelola",
+  "organization.departments.appointHeads":
+    "Pada sinkronisasi ini, jadikan kepala departemen saat ini yang sudah bergabung ke ruang sebagai pengelola",
   "organization.departments.archive": "Arsipkan",
   "organization.departments.archived": "Diarsipkan",
-  "organization.departments.archiveLead": "Histori departemen yang diarsipkan disimpan untuk laporan dan log audit. Pindahkan semua anggota dan subdepartemen aktif sebelum mengarsipkan departemen.",
+  "organization.departments.archiveLead":
+    "Histori departemen yang diarsipkan disimpan untuk laporan dan log audit. Pindahkan semua anggota dan subdepartemen aktif sebelum mengarsipkan departemen.",
   "organization.departments.archiveTitle": "Arsipkan “{name}”?",
   "organization.departments.assignMember": "Tetapkan anggota",
   "organization.departments.autoGroups": "Grup departemen otomatis",
-  "organization.departments.autoGroupsLead": "Grup hanya baca yang dikelola sistem dan disinkronkan dengan anggota departemen untuk berbagi di Drive, Kalender, dan Email.",
+  "organization.departments.autoGroupsLead":
+    "Grup hanya baca yang dikelola sistem dan disinkronkan dengan anggota departemen untuk berbagi di Drive, Kalender, dan Email.",
   "organization.departments.autoSyncedBadge": "Sinkronisasi otomatis · Hanya baca",
-  "organization.departments.changeOwner": "Pemilik lama kehilangan akses pengelolaan kecuali juga dipilih sebagai pengelola.",
+  "organization.departments.changeOwner":
+    "Pemilik lama kehilangan akses pengelolaan kecuali juga dipilih sebagai pengelola.",
   "organization.departments.chatSpace": "Ruang chat departemen",
   "organization.departments.chatSpaceActive": "Ruang chat tertaut aktif",
   "organization.departments.chatSpaceDisable": "Putuskan koneksi ruang chat",
   "organization.departments.chatSpaceEnable": "Aktifkan ruang chat",
-  "organization.departments.chatSpaceLead": "Anda dapat menautkan ruang chat yang keanggotaannya otomatis mengikuti departemen ini.",
+  "organization.departments.chatSpaceLead":
+    "Anda dapat menautkan ruang chat yang keanggotaannya otomatis mengikuti departemen ini.",
   "organization.departments.chatSpaceOff": "Belum ada ruang chat departemen yang diaktifkan.",
   "organization.departments.chatSpaceSync": "Sinkronkan anggota",
   "organization.departments.code": "Kode departemen (opsional)",
@@ -719,7 +880,8 @@ export default {
   "organization.departments.destinationParent": "Departemen induk tujuan",
   "organization.departments.details": "Detail departemen",
   "organization.departments.directCount": "{count, number} anggota langsung",
-  "organization.departments.disconnectHelp": "Hentikan sinkronisasi anggota “{name}”? Ruang chat yang ada akan dipertahankan.",
+  "organization.departments.disconnectHelp":
+    "Hentikan sinkronisasi anggota “{name}”? Ruang chat yang ada akan dipertahankan.",
   "organization.departments.dropTopLevel": "Lepas di sini untuk memindahkan ke tingkat teratas",
   "organization.departments.edit": "Edit",
   "organization.departments.editMemberDepartments": "Departemen",
@@ -730,13 +892,15 @@ export default {
   "organization.departments.groupDirect": "Hanya anggota langsung",
   "organization.departments.groupSubtree": "Departemen ini dan subdepartemennya",
   "organization.departments.heads": "Kepala departemen",
-  "organization.departments.headsLead": "Kepala departemen adalah peran bisnis untuk bagan organisasi, persetujuan, dan notifikasi. Peran ini tidak memberikan hak admin.",
+  "organization.departments.headsLead":
+    "Kepala departemen adalah peran bisnis untuk bagan organisasi, persetujuan, dan notifikasi. Peran ini tidak memberikan hak admin.",
   "organization.departments.headsTitle": "Kepala departemen “{name}”",
   "organization.departments.importAction.create": "Buat",
   "organization.departments.importAction.move": "Pindahkan",
   "organization.departments.importAction.unchanged": "Tidak berubah",
   "organization.departments.importAction.update": "Perbarui",
-  "organization.departments.importApplied": "Impor selesai: {created, number} departemen dibuat, {updated, number} diperbarui, {moved, number} dipindahkan, {members, number} anggota diperbarui.",
+  "organization.departments.importApplied":
+    "Impor selesai: {created, number} departemen dibuat, {updated, number} diperbarui, {moved, number} dipindahkan, {members, number} anggota diperbarui.",
   "organization.departments.importApply": "Terapkan impor",
   "organization.departments.importChanges": "Perubahan yang direncanakan",
   "organization.departments.importCsv": "Impor CSV",
@@ -744,30 +908,37 @@ export default {
   "organization.departments.importErrors": "Error validasi",
   "organization.departments.importFile": "Muat file CSV",
   "organization.departments.importInput": "Konten CSV",
-  "organization.departments.importLead": "Gunakan jalur bergaya Google seperti /Sales/East. Simulasikan impor untuk meninjau perubahan sebelum menerapkannya.",
-  "organization.departments.importPlaceholder": "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,Eksekutif akun,bob@example.com,E-101,CC-20",
-  "organization.departments.importSummary": "Simulasi: {created, number} departemen akan dibuat, {updated, number} diperbarui, {moved, number} dipindahkan, {unchanged, number} tidak berubah, {members, number} anggota diperbarui ({errors, number} error, {warnings, number} peringatan).",
+  "organization.departments.importLead":
+    "Gunakan jalur bergaya Google seperti /Sales/East. Simulasikan impor untuk meninjau perubahan sebelum menerapkannya.",
+  "organization.departments.importPlaceholder":
+    "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,Eksekutif akun,bob@example.com,E-101,CC-20",
+  "organization.departments.importSummary":
+    "Simulasi: {created, number} departemen akan dibuat, {updated, number} diperbarui, {moved, number} dipindahkan, {unchanged, number} tidak berubah, {members, number} anggota diperbarui ({errors, number} error, {warnings, number} peringatan).",
   "organization.departments.importTitle": "Impor departemen dan anggota (CSV)",
   "organization.departments.importWarnings": "Peringatan",
   "organization.departments.includeDescendants": "Sertakan subdepartemen",
   "organization.departments.keepOwner": "Pertahankan pemilik saat ini",
-  "organization.departments.lead": "Susun anggota dalam hierarki departemen. Kebijakan dan administrasi yang didelegasikan mengikuti departemen utama. Departemen tambahan berlaku untuk direktori dan grup departemen.",
+  "organization.departments.lead":
+    "Susun anggota dalam hierarki departemen. Kebijakan dan administrasi yang didelegasikan mengikuti departemen utama. Departemen tambahan berlaku untuk direktori dan grup departemen.",
   "organization.departments.manageHeads": "Kelola kepala departemen",
   "organization.departments.manager": "Atasan langsung",
   "organization.departments.member": "Anggota",
-  "organization.departments.memberDepartmentsLead": "Setiap anggota memiliki satu departemen utama dan dapat memiliki satu atau beberapa departemen tambahan.",
+  "organization.departments.memberDepartmentsLead":
+    "Setiap anggota memiliki satu departemen utama dan dapat memiliki satu atau beberapa departemen tambahan.",
   "organization.departments.memberDepartmentsTitle": "Departemen {name}",
   "organization.departments.members": "Anggota",
   "organization.departments.membership": "Departemen",
   "organization.departments.memberTitle": "Jabatan",
   "organization.departments.move": "Pindahkan",
-  "organization.departments.moveLead": "Pilih departemen induk baru. Semua subdepartemen akan ikut dipindahkan dan jalur hierarki akan diperbarui.",
+  "organization.departments.moveLead":
+    "Pilih departemen induk baru. Semua subdepartemen akan ikut dipindahkan dan jalur hierarki akan diperbarui.",
   "organization.departments.moveTitle": "Pindahkan “{name}”",
   "organization.departments.noHeads": "Belum ada kepala departemen yang ditetapkan.",
   "organization.departments.noManager": "Tanpa atasan",
   "organization.departments.noMatches": "Tidak ada departemen yang cocok dengan penelusuran Anda.",
   "organization.departments.noMembers": "Tidak ada anggota dalam tampilan ini.",
-  "organization.departments.none": "Belum ada departemen. Semua anggota berada di tingkat teratas organisasi hingga Anda menambahkan departemen.",
+  "organization.departments.none":
+    "Belum ada departemen. Semua anggota berada di tingkat teratas organisasi hingga Anda menambahkan departemen.",
   "organization.departments.noSpaceMembers": "Tambahkan anggota ke departemen ini untuk menetapkan pemilik ruang.",
   "organization.departments.onlyNoManager": "Hanya yang tanpa atasan ({count, number})",
   "organization.departments.openOrgChart": "Bagan organisasi",
@@ -775,7 +946,8 @@ export default {
   "organization.departments.policies": "Kebijakan",
   "organization.departments.primary": "Utama",
   "organization.departments.primaryDepartment": "Departemen utama",
-  "organization.departments.primaryRequiredForSecondary": "Pilih departemen utama terlebih dahulu untuk menambahkan departemen lain.",
+  "organization.departments.primaryRequiredForSecondary":
+    "Pilih departemen utama terlebih dahulu untuk menambahkan departemen lain.",
   "organization.departments.profileTitle": "Profil {name}",
   "organization.departments.search": "Cari departemen",
   "organization.departments.searchPlaceholder": "Cari departemen menurut nama, kode, atau jalur",
@@ -795,11 +967,13 @@ export default {
   "organization.dirAdmin.attributes.keyPlaceholder": "Mis. badge_number",
   "organization.dirAdmin.attributes.label": "Label tampilan",
   "organization.dirAdmin.attributes.labelPlaceholder": "Mis. nomor tanda pengenal",
-  "organization.dirAdmin.attributes.lead": "Tentukan kolom khusus organisasi yang ditampilkan di profil karyawan dan kartu direktori.",
+  "organization.dirAdmin.attributes.lead":
+    "Tentukan kolom khusus organisasi yang ditampilkan di profil karyawan dan kartu direktori.",
   "organization.dirAdmin.attributes.none": "Belum ada atribut direktori kustom yang ditentukan.",
   "organization.dirAdmin.attributes.save": "Simpan atribut",
   "organization.dirAdmin.attributes.selfEditable": "Dapat diedit sendiri",
-  "organization.dirAdmin.attributes.selfEditableHint": "Izinkan anggota mengedit atribut kustom ini di profil mereka sendiri",
+  "organization.dirAdmin.attributes.selfEditableHint":
+    "Izinkan anggota mengedit atribut kustom ini di profil mereka sendiri",
   "organization.dirAdmin.attributes.title": "Atribut direktori kustom",
   "organization.dirAdmin.attributes.type": "Jenis nilai",
   "organization.dirAdmin.attributes.visibility": "Visibilitas",
@@ -810,11 +984,13 @@ export default {
   "organization.dirAdmin.attrVis.admins_only": "Hanya administrator",
   "organization.dirAdmin.attrVis.organization": "Terlihat oleh organisasi",
   "organization.dirAdmin.avatarStyle.initials": "Inisial nama",
-  "organization.dirAdmin.avatarStyle.lead": "Pilih tampilan untuk anggota tanpa foto profil. Setiap anggota menggunakan potret 3D yang sama di seluruh ruang kerja.",
+  "organization.dirAdmin.avatarStyle.lead":
+    "Pilih tampilan untuk anggota tanpa foto profil. Setiap anggota menggunakan potret 3D yang sama di seluruh ruang kerja.",
   "organization.dirAdmin.avatarStyle.portraits": "Potret 3D",
   "organization.dirAdmin.avatarStyle.title": "Avatar default anggota",
   "organization.dirAdmin.departmentScope": "Visibilitas departemen di direktori",
-  "organization.dirAdmin.departmentScopeLead": "Pilih departemen yang dapat dilihat anggota biasa di direktori dan bagan organisasi.",
+  "organization.dirAdmin.departmentScopeLead":
+    "Pilih departemen yang dapat dilihat anggota biasa di direktori dan bagan organisasi.",
   "organization.dirAdmin.deptScope.everyone": "Semua departemen di organisasi",
   "organization.dirAdmin.deptScope.own_and_descendants": "Hanya departemen sendiri dan subdepartemennya",
   "organization.dirAdmin.deptScope.selected_departments": "Hanya departemen yang dipilih",
@@ -822,12 +998,15 @@ export default {
   "organization.dirAdmin.editableFieldsLead": "Pilih kolom profil yang dapat diperbarui sendiri oleh anggota.",
   "organization.dirAdmin.external": "Berbagi direktori ke pihak eksternal",
   "organization.dirAdmin.external.all_contacts": "Semua kolom profil yang terlihat",
-  "organization.dirAdmin.external.all_contacts.lead": "Tampilkan semua kolom profil kolaborator yang terlihat dalam organisasi.",
+  "organization.dirAdmin.external.all_contacts.lead":
+    "Tampilkan semua kolom profil kolaborator yang terlihat dalam organisasi.",
   "organization.dirAdmin.external.none": "Hanya nama",
   "organization.dirAdmin.external.none.lead": "Sembunyikan alamat email dan kolom profil dari tamu.",
   "organization.dirAdmin.external.organization_users": "Pengguna organisasi di ruang bersama",
-  "organization.dirAdmin.external.organization_users.lead": "Tampilkan nama, email, jabatan, dan departemen kolaborator.",
-  "organization.dirAdmin.externalLead": "Atur detail profil yang dapat dilihat tamu eksternal untuk anggota yang berkolaborasi dengan mereka.",
+  "organization.dirAdmin.external.organization_users.lead":
+    "Tampilkan nama, email, jabatan, dan departemen kolaborator.",
+  "organization.dirAdmin.externalLead":
+    "Atur detail profil yang dapat dilihat tamu eksternal untuk anggota yang berkolaborasi dengan mereka.",
   "organization.dirAdmin.field.costCenter": "Pusat biaya",
   "organization.dirAdmin.field.customAttributes": "Atribut kustom",
   "organization.dirAdmin.field.department": "Departemen",
@@ -837,35 +1016,46 @@ export default {
   "organization.dirAdmin.field.phone": "Telepon kantor",
   "organization.dirAdmin.field.reading": "Pelafalan nama",
   "organization.dirAdmin.field.title": "Jabatan",
-  "organization.dirAdmin.identityEditing.avatarLead": "Anggota dapat memilih potret bawaan atau mengunggah foto PNG, JPEG, GIF, atau WebP. Diaktifkan secara default.",
+  "organization.dirAdmin.identityEditing.avatarLead":
+    "Anggota dapat memilih potret bawaan atau mengunggah foto PNG, JPEG, GIF, atau WebP. Diaktifkan secara default.",
   "organization.dirAdmin.identityEditing.avatarTitle": "Foto profil",
   "organization.dirAdmin.identityEditing.avatarToggle": "Izinkan anggota mengunggah atau mengganti foto profil",
-  "organization.dirAdmin.identityEditing.lead": "Tentukan apakah anggota organisasi dapat mengedit nama tampilan dan foto profil mereka sendiri.",
-  "organization.dirAdmin.identityEditing.nameLead": "Jika dinonaktifkan, nama tetap disinkronkan dengan direktori organisasi atau penyedia SSO Anda.",
+  "organization.dirAdmin.identityEditing.lead":
+    "Tentukan apakah anggota organisasi dapat mengedit nama tampilan dan foto profil mereka sendiri.",
+  "organization.dirAdmin.identityEditing.nameLead":
+    "Jika dinonaktifkan, nama tetap disinkronkan dengan direktori organisasi atau penyedia SSO Anda.",
   "organization.dirAdmin.identityEditing.nameTitle": "Nama tampilan",
   "organization.dirAdmin.identityEditing.nameToggle": "Izinkan anggota mengedit nama tampilan mereka",
   "organization.dirAdmin.identityEditing.title": "Pengeditan identitas akun",
-  "organization.dirAdmin.lead": "Kelola berbagi direktori karyawan, visibilitas untuk tamu eksternal, aturan kolom profil, dan atribut direktori kustom.",
+  "organization.dirAdmin.lead":
+    "Kelola berbagi direktori karyawan, visibilitas untuk tamu eksternal, aturan kolom profil, dan atribut direktori kustom.",
   "organization.dirAdmin.no": "Tidak",
   "organization.dirAdmin.sharing": "Berbagi direktori",
   "organization.dirAdmin.sharing.disabled": "Nonaktif",
-  "organization.dirAdmin.sharing.disabled.lead": "Pengguna nonadmin hanya dapat melihat entri direktori mereka sendiri.",
+  "organization.dirAdmin.sharing.disabled.lead":
+    "Pengguna nonadmin hanya dapat melihat entri direktori mereka sendiri.",
   "organization.dirAdmin.sharing.enabled": "Aktif",
-  "organization.dirAdmin.sharing.enabled.lead": "Anggota dapat menemukan rekan aktif, grup, dan departemen sesuai aturan visibilitas.",
-  "organization.dirAdmin.sharingLead": "Tentukan apakah anggota nonadmin dapat menelusuri dan menjelajahi direktori organisasi.",
+  "organization.dirAdmin.sharing.enabled.lead":
+    "Anggota dapat menemukan rekan aktif, grup, dan departemen sesuai aturan visibilitas.",
+  "organization.dirAdmin.sharingLead":
+    "Tentukan apakah anggota nonadmin dapat menelusuri dan menjelajahi direktori organisasi.",
   "organization.dirAdmin.title": "Setelan direktori",
   "organization.dirAdmin.visibleFields": "Kolom profil yang terlihat",
-  "organization.dirAdmin.visibleFieldsLead": "Pilih kolom profil di kartu direktori anggota yang terlihat oleh pengguna nonadmin.",
+  "organization.dirAdmin.visibleFieldsLead":
+    "Pilih kolom profil di kartu direktori anggota yang terlihat oleh pengguna nonadmin.",
   "organization.dirAdmin.yes": "Ya",
   "organization.domains.add": "Tambahkan domain",
-  "organization.domains.addLead": "Tambahkan domain milik organisasi Anda, misalnya example.com. Anda akan menerima data TXT untuk ditambahkan ke DNS domain tersebut.",
+  "organization.domains.addLead":
+    "Tambahkan domain milik organisasi Anda, misalnya example.com. Anda akan menerima data TXT untuk ditambahkan ke DNS domain tersebut.",
   "organization.domains.copy": "Salin data",
   "organization.domains.domain": "Domain",
-  "organization.domains.lead": "Domain milik organisasi Anda. Verifikasi domain dengan menambahkan data TXT ke DNS-nya. Jika setelan akun mengizinkan, orang dengan alamat terverifikasi di domain terverifikasi dapat bergabung.",
+  "organization.domains.lead":
+    "Domain milik organisasi Anda. Verifikasi domain dengan menambahkan data TXT ke DNS-nya. Jika setelan akun mengizinkan, orang dengan alamat terverifikasi di domain terverifikasi dapat bergabung.",
   "organization.domains.none": "Organisasi Anda belum memiliki domain.",
   "organization.domains.record": "Data TXT",
   "organization.domains.remove": "Hapus",
-  "organization.domains.removeLead": "Orang tidak lagi dapat bergabung melalui domain ini. Anggota yang sudah bergabung tetap menjadi anggota.",
+  "organization.domains.removeLead":
+    "Orang tidak lagi dapat bergabung melalui domain ini. Anggota yang sudah bergabung tetap menjadi anggota.",
   "organization.domains.removeTitle": "Hapus {domain}?",
   "organization.domains.title": "Domain",
   "organization.domains.unverified": "Belum diverifikasi",
@@ -882,9 +1072,11 @@ export default {
   "organization.dynamic.attr.memberOf": "Anggota grup",
   "organization.dynamic.attr.title": "Jabatan",
   "organization.dynamic.attribute": "Atribut",
-  "organization.dynamic.cannotSwitchVisual": "Ekspresi bertingkat ini tidak dapat diubah menjadi aturan visual satu tingkat. Lanjutkan pengeditan dalam mode Ekspresi (CEL).",
-  "organization.dynamic.celExample": "title == \"Manajer penjualan\" && department_and_below == \"dept-sales\"",
-  "organization.dynamic.celHint": "Untuk atribut yang tidak dapat diedit sendiri oleh anggota, gunakan ==, !=, in [...], .contains(), .startsWith(), has(), &&, ||, dan !.",
+  "organization.dynamic.cannotSwitchVisual":
+    "Ekspresi bertingkat ini tidak dapat diubah menjadi aturan visual satu tingkat. Lanjutkan pengeditan dalam mode Ekspresi (CEL).",
+  "organization.dynamic.celExample": 'title == "Manajer penjualan" && department_and_below == "dept-sales"',
+  "organization.dynamic.celHint":
+    "Untuk atribut yang tidak dapat diedit sendiri oleh anggota, gunakan ==, !=, in [...], .contains(), .startsWith(), has(), &&, ||, dan !.",
   "organization.dynamic.celLabel": "Ekspresi aturan (CEL)",
   "organization.dynamic.chooseDepartment": "Pilih departemen…",
   "organization.dynamic.chooseGroup": "Pilih grup…",
@@ -897,7 +1089,8 @@ export default {
   "organization.dynamic.editTitle": "Edit aturan grup dinamis",
   "organization.dynamic.expressionPreview": "Ekspresi aturan",
   "organization.dynamic.inPlaceholder": "Nilai dipisahkan koma",
-  "organization.dynamic.lead": "Daftar anggota diperbarui otomatis berdasarkan aturan grup dan atribut direktori yang tidak dapat diedit sendiri oleh anggota. Perubahan manual dinonaktifkan.",
+  "organization.dynamic.lead":
+    "Daftar anggota diperbarui otomatis berdasarkan aturan grup dan atribut direktori yang tidak dapat diedit sendiri oleh anggota. Perubahan manual dinonaktifkan.",
   "organization.dynamic.matchAll": "Penuhi semua kondisi (AND)",
   "organization.dynamic.matchAny": "Penuhi salah satu kondisi (OR)",
   "organization.dynamic.matchLogic": "Logika kondisi",
@@ -929,17 +1122,21 @@ export default {
   "organization.former.departedOn": "Tanggal keluar",
   "organization.former.departmentTitle": "Departemen / jabatan sebelumnya",
   "organization.former.erase": "Hapus data pribadi",
-  "organization.former.eraseConfirm": "Saya memahami bahwa data mantan anggota ini akan dianonimkan secara permanen dan tindakan ini tidak dapat diurungkan",
-  "organization.former.eraseLead": "Menghapus permanen nama, email, foto, jabatan, dan jalur departemen yang diarsipkan di seluruh organisasi. Riwayat akan menampilkan “Pengguna dihapus”. Tindakan ini tidak dapat diurungkan dan diblokir selama ada kewajiban hukum aktif untuk menyimpan data anggota ini.",
+  "organization.former.eraseConfirm":
+    "Saya memahami bahwa data mantan anggota ini akan dianonimkan secara permanen dan tindakan ini tidak dapat diurungkan",
+  "organization.former.eraseLead":
+    "Menghapus permanen nama, email, foto, jabatan, dan jalur departemen yang diarsipkan di seluruh organisasi. Riwayat akan menampilkan “Pengguna dihapus”. Tindakan ini tidak dapat diurungkan dan diblokir selama ada kewajiban hukum aktif untuk menyimpan data anggota ini.",
   "organization.former.eraseTitle": "Hapus permanen data pribadi {name}?",
   "organization.former.none": "Belum ada mantan anggota yang diarsipkan.",
   "organization.former.noneMatching": "Tidak ada mantan anggota yang cocok dengan pencarian.",
   "organization.former.restore": "Pulihkan anggota",
-  "organization.former.restoreLead": "Mantan anggota ini akan aktif kembali dengan peran yang dipilih dan menggunakan satu lisensi jika diperlukan.",
+  "organization.former.restoreLead":
+    "Mantan anggota ini akan aktif kembali dengan peran yang dipilih dan menggunakan satu lisensi jika diperlukan.",
   "organization.former.restoreTitle": "Pulihkan {name}?",
   "organization.former.searchPlaceholder": "Cari mantan anggota berdasarkan nama, email, jabatan, atau departemen",
   "organization.former.showAvatar": "Tampilkan foto profil terakhir mantan anggota",
-  "organization.former.showAvatarLead": "Jika diaktifkan, foto profil terakhir mantan anggota ditampilkan dalam skala abu-abu di pesan lama, dokumen, dan kartu profil. Nonaktifkan untuk menampilkan inisial.",
+  "organization.former.showAvatarLead":
+    "Jika diaktifkan, foto profil terakhir mantan anggota ditampilkan dalam skala abu-abu di pesan lama, dokumen, dan kartu profil. Nonaktifkan untuk menampilkan inisial.",
   "organization.former.title": "Mantan anggota",
   "organization.grants.allow": "Izinkan pendelegasian lebih lanjut dalam cakupan yang dipilih",
   "organization.grants.business": "Tanggung jawab bisnis",
@@ -967,9 +1164,11 @@ export default {
   "organization.grants.title": "Izin anggota",
   "organization.grants.unavailable": "Anggota ini tidak tersedia.",
   "organization.groupMembers.members": "Hanya anggota grup",
-  "organization.groupMembers.members.lead": "Hanya anggota yang bergabung langsung atau melalui subgrup yang dapat melihat anggota lain.",
+  "organization.groupMembers.members.lead":
+    "Hanya anggota yang bergabung langsung atau melalui subgrup yang dapat melihat anggota lain.",
   "organization.groupMembers.organization": "Semua orang di organisasi",
-  "organization.groupMembers.organization.lead": "Semua anggota organisasi dapat melihat daftar anggota di kartu dan halaman grup.",
+  "organization.groupMembers.organization.lead":
+    "Semua anggota organisasi dapat melihat daftar anggota di kartu dan halaman grup.",
   "organization.groups.about": "Tentang",
   "organization.groups.access": "Tinjau akses",
   "organization.groups.addMembers": "Tambahkan anggota",
@@ -1037,7 +1236,8 @@ export default {
   "organization.groups.archiveVisibility.owners_only": "Hanya pemilik grup",
   "organization.groups.avatar": "Avatar grup",
   "organization.groups.avatarError": "Pilih gambar PNG, JPEG, atau WebP yang valid hingga 5 MB.",
-  "organization.groups.avatarHint": "Gambar dipangkas menjadi persegi. Secara default, grup menampilkan kolase foto anggota yang terlihat.",
+  "organization.groups.avatarHint":
+    "Gambar dipangkas menjadi persegi. Secara default, grup menampilkan kolase foto anggota yang terlihat.",
   "organization.groups.backToTopics": "Kembali ke percakapan",
   "organization.groups.browse": "Jelajahi semua grup",
   "organization.groups.bulk": "Edit langganan",
@@ -1049,20 +1249,24 @@ export default {
   "organization.groups.create": "Buat grup",
   "organization.groups.default": "Default",
   "organization.groups.delete": "Hapus grup",
-  "organization.groups.deleteLead": "Grup akan dihapus beserta akses yang dibagikan melalui grup tersebut. Anggotanya tetap berada di organisasi.",
+  "organization.groups.deleteLead":
+    "Grup akan dihapus beserta akses yang dibagikan melalui grup tersebut. Anggotanya tetap berada di organisasi.",
   "organization.groups.deleteTitle": "Hapus “{name}”?",
   "organization.groups.delivery": "Pengiriman email",
   "organization.groups.department": "Departemen",
   "organization.groups.departmentBadge": "Departemen",
-  "organization.groups.departmentManaged": "Grup ini disinkronkan otomatis dari hierarki departemen. Daftar anggota hanya dapat dibaca dan diperbarui saat orang bergabung, pindah, atau keluar.",
+  "organization.groups.departmentManaged":
+    "Grup ini disinkronkan otomatis dari hierarki departemen. Daftar anggota hanya dapat dibaca dan diperbarui saat orang bergabung, pindah, atau keluar.",
   "organization.groups.departments": "Grup departemen",
   "organization.groups.disableMail": "Nonaktifkan milis?",
-  "organization.groups.disableMailDetail": "Alamat {address} akan dihapus dari grup departemen. Anggota tidak akan lagi menerima email grup melalui alamat tersebut.",
+  "organization.groups.disableMailDetail":
+    "Alamat {address} akan dihapus dari grup departemen. Anggota tidak akan lagi menerima email grup melalui alamat tersebut.",
   "organization.groups.discard": "Buang",
   "organization.groups.discardMessage": "Subjek dan pesan akan hilang.",
   "organization.groups.discardTitle": "Buang percakapan ini?",
   "organization.groups.dynamicBadge": "Grup dinamis",
-  "organization.groups.dynamicManaged": "Keanggotaan ditentukan otomatis oleh aturan grup dinamis dan tidak dapat diubah secara manual:",
+  "organization.groups.dynamicManaged":
+    "Keanggotaan ditentukan otomatis oleh aturan grup dinamis dan tidak dapat diubah secara manual:",
   "organization.groups.edit": "Edit grup",
   "organization.groups.editNote": "Edit catatan",
   "organization.groups.empty": "Grup ini belum memiliki anggota.",
@@ -1081,9 +1285,12 @@ export default {
   "organization.groups.gone": "Grup ini sudah tidak ada.",
   "organization.groups.group": "Grup",
   "organization.groups.groupDetails": "Detail grup",
-  "organization.groups.guide.collaboration": "Grup ini digunakan untuk berbagi file, mengundang tim, dan berdiskusi lewat email. Kebijakan dapat membatasi siapa yang mengelola anggota.",
-  "organization.groups.guide.departments": "Keanggotaan mengikuti penempatan departemen. Aktifkan alamat untuk departemen dan subdepartemennya agar dapat menggunakan email dan diskusi.",
-  "organization.groups.guide.policy": "Hanya admin yang melihat grup ini. Gunakan untuk menetapkan pengecualian kebijakan tanpa memublikasikan milis atau tujuan berbagi.",
+  "organization.groups.guide.collaboration":
+    "Grup ini digunakan untuk berbagi file, mengundang tim, dan berdiskusi lewat email. Kebijakan dapat membatasi siapa yang mengelola anggota.",
+  "organization.groups.guide.departments":
+    "Keanggotaan mengikuti penempatan departemen. Aktifkan alamat untuk departemen dan subdepartemennya agar dapat menggunakan email dan diskusi.",
+  "organization.groups.guide.policy":
+    "Hanya admin yang melihat grup ini. Gunakan untuk menetapkan pengecualian kebijakan tanpa memublikasikan milis atau tujuan berbagi.",
   "organization.groups.inboxHint": "Tetapkan percakapan ke anggota dan pantau status serta penyelesaiannya.",
   "organization.groups.initialSubscription": "Langganan untuk anggota baru",
   "organization.groups.insertEmoji": "Sisipkan emoji",
@@ -1097,14 +1304,16 @@ export default {
   "organization.groups.kind": "Jenis",
   "organization.groups.kind.group": "Grup",
   "organization.groups.kind.user": "Pengguna",
-  "organization.groups.lead": "Grup menghimpun orang dan grup lain sehingga Anda dapat berbagi dengan semuanya sekaligus.",
+  "organization.groups.lead":
+    "Grup menghimpun orang dan grup lain sehingga Anda dapat berbagi dengan semuanya sekaligus.",
   "organization.groups.mailSaved": "Milis diperbarui",
   "organization.groups.manageDepartments": "Kelola departemen",
   "organization.groups.managedMembers": "Keanggotaan dikelola oleh organisasi Anda.",
   "organization.groups.manual": "Manual",
   "organization.groups.members": "Anggota",
   "organization.groups.membersCount": "Anggota ({count, number})",
-  "organization.groups.membershipLocked": "Hanya admin TI yang dapat mengelola anggota karena grup ini memiliki pengecualian kebijakan TI ({settings}).",
+  "organization.groups.membershipLocked":
+    "Hanya admin TI yang dapat mengelola anggota karena grup ini memiliki pengecualian kebijakan TI ({settings}).",
   "organization.groups.moderation.approved": "Disetujui",
   "organization.groups.moderation.pending": "Menunggu moderasi",
   "organization.groups.moderation.rejected": "Ditolak",
@@ -1143,7 +1352,8 @@ export default {
   "organization.groups.rejectRequest": "Tolak permintaan dari {name}?",
   "organization.groups.rejectTitle": "Tolak pesan dari {name}?",
   "organization.groups.remove": "Hapus dari grup",
-  "organization.groups.removeImpact": "Menghapus keanggotaan ini dapat mencabut akses ke file dan ruang yang dibagikan dengan “{group}”.",
+  "organization.groups.removeImpact":
+    "Menghapus keanggotaan ini dapat mencabut akses ke file dan ruang yang dibagikan dengan “{group}”.",
   "organization.groups.removeName": "Hapus {name} dari grup",
   "organization.groups.replyPlaceholder": "Tulis balasan…",
   "organization.groups.replySent": "Balasan terkirim.",
@@ -1183,14 +1393,18 @@ export default {
   "organization.groups.subscription.digest": "Kumpulan harian",
   "organization.groups.subscription.each": "Setiap email",
   "organization.groups.subscription.none": "Tanpa email",
-  "organization.groups.subscriptionHint": "Jika memilih “Tanpa email”, Anda tetap menjadi anggota grup dan memiliki akses ke file bersama.",
+  "organization.groups.subscriptionHint":
+    "Jika memilih “Tanpa email”, Anda tetap menjadi anggota grup dan memiliki akses ke file bersama.",
   "organization.groups.sync": "Sinkronisasi departemen",
   "organization.groups.title": "Grup",
   "organization.groups.transfer": "Pratinjau perpindahan",
-  "organization.groups.transferNote": "Pratinjau mencakup keanggotaan, nilai kebijakan, dan izin sumber daya. Tinjau penetapan peran admin secara terpisah.",
+  "organization.groups.transferNote":
+    "Pratinjau mencakup keanggotaan, nilai kebijakan, dan izin sumber daya. Tinjau penetapan peran admin secara terpisah.",
   "organization.groups.transferPartial": "Hanya sebagian izin sumber daya yang ditampilkan.",
-  "organization.groups.transferShort": "Perubahan keanggotaan: {groups, number} · Perubahan kebijakan: {settings, number}",
-  "organization.groups.transferSummary": "Perubahan keanggotaan: {groups, number} · Perubahan kebijakan: {settings, number} · Perubahan peran sumber daya: {resources, number}",
+  "organization.groups.transferShort":
+    "Perubahan keanggotaan: {groups, number} · Perubahan kebijakan: {settings, number}",
+  "organization.groups.transferSummary":
+    "Perubahan keanggotaan: {groups, number} · Perubahan kebijakan: {settings, number} · Perubahan peran sumber daya: {resources, number}",
   "organization.groups.uploadAvatar": "Unggah gambar",
   "organization.groups.user": "Pengguna",
   "organization.groups.visited": "Terakhir dikunjungi",
@@ -1205,9 +1419,11 @@ export default {
   "organization.invitations.sent": "Waktu pengiriman",
   "organization.invitations.title": "Undangan",
   "organization.join.anyone": "Siapa saja yang dapat login",
-  "organization.join.anyone.lead": "Semua yang diizinkan login di instalasi ini menjadi anggota. Hanya admin instalasi yang dapat memilih opsi ini.",
+  "organization.join.anyone.lead":
+    "Semua yang diizinkan login di instalasi ini menjadi anggota. Hanya admin instalasi yang dapat memilih opsi ini.",
   "organization.join.domain": "Orang di domain terverifikasi Anda",
-  "organization.join.domain.lead": "Siapa saja yang login menggunakan alamat terverifikasi di salah satu domain terverifikasi Anda menjadi anggota.",
+  "organization.join.domain.lead":
+    "Siapa saja yang login menggunakan alamat terverifikasi di salah satu domain terverifikasi Anda menjadi anggota.",
   "organization.join.invitation": "Hanya orang yang diundang",
   "organization.join.invitation.lead": "Tidak ada yang dapat bergabung tanpa undangan.",
   "organization.joined": "Tanggal bergabung",
@@ -1234,11 +1450,14 @@ export default {
   "organization.notAllowed": "Hanya admin organisasi yang dapat melakukan tindakan ini.",
   "organization.organizations.create": "Buat organisasi",
   "organization.organizations.created": "Dibuat",
-  "organization.organizations.createLead": "Hanya orang yang diundang yang dapat bergabung ke organisasi baru hingga admin memverifikasi domain.",
+  "organization.organizations.createLead":
+    "Hanya orang yang diundang yang dapat bergabung ke organisasi baru hingga admin memverifikasi domain.",
   "organization.organizations.current": "Organisasi saat ini",
-  "organization.organizations.deploymentOnly": "Hanya admin instalasi yang dapat melihat organisasi dalam instalasi tersebut.",
+  "organization.organizations.deploymentOnly":
+    "Hanya admin instalasi yang dapat melihat organisasi dalam instalasi tersebut.",
   "organization.organizations.failed": "Tidak dapat beralih organisasi. Muat ulang halaman untuk memeriksa akses Anda.",
-  "organization.organizations.lead": "Semua organisasi di instalasi ini. Anda adalah pemilik pertama organisasi yang Anda buat dan dapat menyerahkannya dengan mengundang orang lain sebagai pemilik.",
+  "organization.organizations.lead":
+    "Semua organisasi di instalasi ini. Anda adalah pemilik pertama organisasi yang Anda buat dan dapat menyerahkannya dengan mengundang orang lain sebagai pemilik.",
   "organization.organizations.members": "Anggota aktif",
   "organization.organizations.noMembership": "Tidak ada keanggotaan aktif",
   "organization.organizations.open": "Beralih ke organisasi ini",
@@ -1253,7 +1472,8 @@ export default {
   "organization.orgchart.filterDepartment": "Filter menurut departemen",
   "organization.orgchart.headBadge": "Kepala departemen",
   "organization.orgchart.jumpPerson": "Fokus pada anggota",
-  "organization.orgchart.lead": "Jelajahi jalur pelaporan, rekan setingkat, bawahan langsung, dan kepala departemen di seluruh organisasi.",
+  "organization.orgchart.lead":
+    "Jelajahi jalur pelaporan, rekan setingkat, bawahan langsung, dan kepala departemen di seluruh organisasi.",
   "organization.orgchart.noDirectReports": "Tidak ada bawahan langsung.",
   "organization.orgchart.peers": "Rekan setingkat",
   "organization.orgchart.reportingChain": "Jalur pelaporan",
@@ -1268,32 +1488,39 @@ export default {
   "organization.orgRoles.csvApply": "Terapkan impor",
   "organization.orgRoles.csvImport": "Impor CSV",
   "organization.orgRoles.csvLabel": "Konten CSV",
-  "organization.orgRoles.csvLead": "Tempel baris CSV dengan kolom role, email, department_path (/ untuk akar), dan scope (department_and_below atau department_only). Pratinjau memeriksa pemisahan tugas sebelum penyimpanan.",
+  "organization.orgRoles.csvLead":
+    "Tempel baris CSV dengan kolom role, email, department_path (/ untuk akar), dan scope (department_and_below atau department_only). Pratinjau memeriksa pemisahan tugas sebelum penyimpanan.",
   "organization.orgRoles.csvPreview": "Pratinjau impor",
-  "organization.orgRoles.csvSummary": "{total, number} baris · {assigned, number} akan ditetapkan · {unchanged, number} tidak berubah · {errors, number} error",
+  "organization.orgRoles.csvSummary":
+    "{total, number} baris · {assigned, number} akan ditetapkan · {unchanged, number} tidak berubah · {errors, number} error",
   "organization.orgRoles.csvTitle": "Impor pemegang peran organisasi (CSV)",
   "organization.orgRoles.definitionsTitle": "Definisi peran",
   "organization.orgRoles.delete": "Hapus",
-  "organization.orgRoles.deleteLead": "Menghapus peran organisasi ini akan menghapus semua penetapan pemegang dan aturan konflik pemisahan tugas (SoD) terkait.",
+  "organization.orgRoles.deleteLead":
+    "Menghapus peran organisasi ini akan menghapus semua penetapan pemegang dan aturan konflik pemisahan tugas (SoD) terkait.",
   "organization.orgRoles.deleteTitle": "Hapus peran organisasi “{name}”?",
   "organization.orgRoles.department": "Departemen",
   "organization.orgRoles.edit": "Edit",
   "organization.orgRoles.editTitle": "Edit peran organisasi “{name}”",
   "organization.orgRoles.holderPerson": "Orang",
   "organization.orgRoles.holdersCount": "Pemegang aktif",
-  "organization.orgRoles.holdersLead": "Tetapkan pemegang peran untuk departemen tertentu dengan atau tanpa pewarisan ke subdepartemen, atau sebagai default di akar organisasi.",
+  "organization.orgRoles.holdersLead":
+    "Tetapkan pemegang peran untuk departemen tertentu dengan atau tanpa pewarisan ke subdepartemen, atau sebagai default di akar organisasi.",
   "organization.orgRoles.holdersNone": "Belum ada pemegang peran yang ditetapkan.",
   "organization.orgRoles.holdersTitle": "Pemegang per departemen",
   "organization.orgRoles.importAssign": "Tetapkan",
   "organization.orgRoles.inheritanceScope": "Pewarisan",
-  "organization.orgRoles.lead": "Tentukan peran fungsional seperti mitra keuangan, mitra SDM, hukum, dan pengadaan. Tetapkan pemegang per departemen dengan pewarisan dan terapkan pemisahan tugas. Gunakan peran tersebut untuk berbagi di Drive, simpul data, dan persetujuan.",
+  "organization.orgRoles.lead":
+    "Tentukan peran fungsional seperti mitra keuangan, mitra SDM, hukum, dan pengadaan. Tetapkan pemegang per departemen dengan pewarisan dan terapkan pemisahan tugas. Gunakan peran tersebut untuk berbagi di Drive, simpul data, dan persetujuan.",
   "organization.orgRoles.namePlaceholder": "Mis. mitra keuangan",
   "organization.orgRoles.none": "Belum ada peran fungsional organisasi yang ditentukan.",
   "organization.orgRoles.removeHolder": "Hapus",
-  "organization.orgRoles.removeHolderLead": "Orang ini akan langsung kehilangan akses sumber daya yang hanya diberikan melalui peran ini.",
+  "organization.orgRoles.removeHolderLead":
+    "Orang ini akan langsung kehilangan akses sumber daya yang hanya diberikan melalui peran ini.",
   "organization.orgRoles.removeHolderTitle": "Hapus penetapan peran untuk {name}?",
   "organization.orgRoles.resolveAction": "Tentukan",
-  "organization.orgRoles.resolveLead": "Periksa pemegang aktif peran di departemen berdasarkan penetapan langsung, induk terdekat yang mewariskan peran, atau default di akar organisasi.",
+  "organization.orgRoles.resolveLead":
+    "Periksa pemegang aktif peran di departemen berdasarkan penetapan langsung, induk terdekat yang mewariskan peran, atau default di akar organisasi.",
   "organization.orgRoles.resolveNone": "Tidak ditemukan pemegang aktif untuk departemen ini.",
   "organization.orgRoles.resolveResult": "{role} · {source} ({path})",
   "organization.orgRoles.resolveTitle": "Uji penentuan peran",
@@ -1305,7 +1532,8 @@ export default {
   "organization.orgRoles.sodNone": "Belum ada aturan konflik pemisahan tugas yang ditentukan.",
   "organization.orgRoles.sodReason": "Alasan",
   "organization.orgRoles.sodReasonPlaceholder": "Mis. kebijakan persetujuan keuangan oleh dua orang",
-  "organization.orgRoles.sodRemoveLead": "Jika aturan ini dihapus, kedua peran dapat ditetapkan ke orang yang sama di departemen yang sama.",
+  "organization.orgRoles.sodRemoveLead":
+    "Jika aturan ini dihapus, kedua peran dapat ditetapkan ke orang yang sama di departemen yang sama.",
   "organization.orgRoles.sodRemoveTitle": "Hapus aturan konflik?",
   "organization.orgRoles.sodRoleA": "Peran pertama",
   "organization.orgRoles.sodRoleB": "Peran yang bertentangan",
@@ -1315,10 +1543,12 @@ export default {
   "organization.orgRoles.source.none": "Belum ditetapkan",
   "organization.orgRoles.source.root_default": "Default di akar organisasi",
   "organization.orgRoles.title": "Peran organisasi",
-  "organization.privacy.lead": "Sembunyikan metrik gabungan di semua dasbor dan laporan personel jika jumlah orang dalam kelompok di bawah ambang (default {defaultSize, number}, minimum mutlak {floor, number}).",
+  "organization.privacy.lead":
+    "Sembunyikan metrik gabungan di semua dasbor dan laporan personel jika jumlah orang dalam kelompok di bawah ambang (default {defaultSize, number}, minimum mutlak {floor, number}).",
   "organization.privacy.minimumGroupSize": "Ukuran minimum kelompok",
   "organization.privacy.minimumGroupSizeLabel": "Jumlah minimum orang per kelompok",
-  "organization.privacy.minimumGroupSizeLead": "Dasbor dan laporan menyembunyikan rasio, jumlah, dan baris data mentah untuk kelompok yang anggotanya kurang dari angka ini setelah difilter. Nilai minimum adalah {floor, number}.",
+  "organization.privacy.minimumGroupSizeLead":
+    "Dasbor dan laporan menyembunyikan rasio, jumlah, dan baris data mentah untuk kelompok yang anggotanya kurang dari angka ini setelah difilter. Nilai minimum adalah {floor, number}.",
   "organization.privacy.title": "Privasi analisis personel",
   "organization.role": "Peran",
   "organization.role.admin": "Administrator",
@@ -1326,24 +1556,31 @@ export default {
   "organization.role.member": "Anggota",
   "organization.role.owner": "Pemilik",
   "organization.roleOf": "Peran {name}",
-  "organization.roles.admin": "Mengundang dan menghapus orang, mengubah peran di bawah pemilik, menangguhkan pengguna, mengelola grup dan domain, serta mengubah setelan organisasi.",
+  "organization.roles.admin":
+    "Mengundang dan menghapus orang, mengubah peran di bawah pemilik, menangguhkan pengguna, mengelola grup dan domain, serta mengubah setelan organisasi.",
   "organization.roles.count": "{count, number} pengguna",
-  "organization.roles.guest": "Menggunakan konten yang dibagikan kepada mereka. Tamu tidak dapat melihat orang atau grup di organisasi.",
+  "organization.roles.guest":
+    "Menggunakan konten yang dibagikan kepada mereka. Tamu tidak dapat melihat orang atau grup di organisasi.",
   "organization.roles.held": "Pemegang",
-  "organization.roles.lead": "Peran dalam organisasi dan pemegangnya. Tetapkan peran di “Organisasi dan anggota › Pengguna”.",
+  "organization.roles.lead":
+    "Peran dalam organisasi dan pemegangnya. Tetapkan peran di “Organisasi dan anggota › Pengguna”.",
   "organization.roles.may": "Dapat",
   "organization.roles.member": "Membuat dan berbagi file dalam organisasi serta melihat orang dan grup di dalamnya.",
-  "organization.roles.owner": "Melakukan semua tindakan admin serta menambah atau mengganti pemilik. Organisasi selalu memiliki minimal satu pemilik.",
+  "organization.roles.owner":
+    "Melakukan semua tindakan admin serta menambah atau mengganti pemilik. Organisasi selalu memiliki minimal satu pemilik.",
   "organization.roles.title": "Peran admin",
   "organization.save": "Simpan",
   "organization.saved": "Disimpan",
   "organization.seats.available": "Tersedia: {count, number}",
   "organization.seats.enforcement.hard": "Batas ketat",
-  "organization.seats.enforcement.hard.lead": "Setelah batas tercapai, blokir undangan, impor, dan pengaktifan kembali anggota selain tamu.",
+  "organization.seats.enforcement.hard.lead":
+    "Setelah batas tercapai, blokir undangan, impor, dan pengaktifan kembali anggota selain tamu.",
   "organization.seats.enforcement.soft": "Batas fleksibel",
-  "organization.seats.enforcement.soft.lead": "Izinkan batas terlampaui sambil menampilkan peringatan dan peristiwa kapasitas.",
+  "organization.seats.enforcement.soft.lead":
+    "Izinkan batas terlampaui sambil menampilkan peringatan dan peristiwa kapasitas.",
   "organization.seats.enforcementLabel": "Mode penerapan",
-  "organization.seats.enforcementLead": "Pilih apakah saat batas tercapai slot baru diblokir atau admin diberi peringatan.",
+  "organization.seats.enforcementLead":
+    "Pilih apakah saat batas tercapai slot baru diblokir atau admin diberi peringatan.",
   "organization.seats.guests": "Tamu: {count, number}",
   "organization.seats.lead": "Semua anggota aktif dihitung, kecuali tamu dan anggota yang ditangguhkan.",
   "organization.seats.limitLabel": "Batas slot berlisensi (1–300)",
@@ -1364,20 +1601,24 @@ export default {
   "organization.setup.starterPack.title": "Paket awal ruang kerja",
   "organization.spaces.add": "Tambahkan anggota grup baru secara otomatis",
   "organization.spaces.adding": "Akan ditambahkan",
-  "organization.spaces.afterCreate": "Setelah membuat grup, periksa siapa saja yang akan bergabung ke ruang sebelum mengonfirmasi.",
+  "organization.spaces.afterCreate":
+    "Setelah membuat grup, periksa siapa saja yang akan bergabung ke ruang sebelum mengonfirmasi.",
   "organization.spaces.choose": "Pilih atau buat ruang",
   "organization.spaces.configure": "Setelan sinkronisasi",
   "organization.spaces.confirm": "Konfirmasi sinkronisasi",
   "organization.spaces.confirmRemoval": "Saya sudah meninjau penghapusan dan pembatalan ini",
   "organization.spaces.count": "{count, number}",
-  "organization.spaces.denied": "Pastikan Anda mengelola grup dan ruang serta semua anggota memenuhi syarat untuk bergabung.",
+  "organization.spaces.denied":
+    "Pastikan Anda mengelola grup dan ruang serta semua anggota memenuhi syarat untuk bergabung.",
   "organization.spaces.description": "Sinkronkan anggota dengan ruang yang Anda kelola. Penautan bersifat opsional.",
   "organization.spaces.destination": "Ruang",
   "organization.spaces.existing": "Tautkan ruang yang ada",
   "organization.spaces.failed": "Anggota tidak dapat disinkronkan. Tinjau setelan dan coba lagi.",
-  "organization.spaces.history": "Kebijakan undangan dan histori chat berlaku bagi anggota baru. Anggota lama tetap memiliki akses ke histori.",
+  "organization.spaces.history":
+    "Kebijakan undangan dan histori chat berlaku bagi anggota baru. Anggota lama tetap memiliki akses ke histori.",
   "organization.spaces.incremental": "Pertahankan anggota lain",
-  "organization.spaces.incrementalHint": "Anggota grup saat ini akan ditambahkan. Orang yang ditambahkan langsung atau melalui grup lain akan tetap berada di ruang ini.",
+  "organization.spaces.incrementalHint":
+    "Anggota grup saat ini akan ditambahkan. Orang yang ditambahkan langsung atau melalui grup lain akan tetap berada di ruang ini.",
   "organization.spaces.inviting": "Akan diundang",
   "organization.spaces.keeping": "Anggota lain yang dipertahankan",
   "organization.spaces.link": "Tautkan ruang",
@@ -1387,8 +1628,10 @@ export default {
   "organization.spaces.name": "Nama ruang",
   "organization.spaces.new": "Buat ruang baru",
   "organization.spaces.none": "Jangan tautkan ruang",
-  "organization.spaces.noOptions": "Tidak ada ruang lain yang tersedia. Hanya ruang yang Anda kelola dan mengizinkan penautan yang ditampilkan.",
-  "organization.spaces.pausedHint": "Penambahan otomatis nonaktif. Jika Anda menyimpan setelan ini, anggota grup baru tidak akan ditambahkan ke ruang ini.",
+  "organization.spaces.noOptions":
+    "Tidak ada ruang lain yang tersedia. Hanya ruang yang Anda kelola dan mengizinkan penautan yang ditampilkan.",
+  "organization.spaces.pausedHint":
+    "Penambahan otomatis nonaktif. Jika Anda menyimpan setelan ini, anggota grup baru tidak akan ditambahkan ke ruang ini.",
   "organization.spaces.preview": "Pratinjau perubahan",
   "organization.spaces.remove": "Hapus orang yang keluar dari grup ini kecuali jika juga ditambahkan dengan cara lain",
   "organization.spaces.removing": "Akan dihapus",
@@ -1396,10 +1639,12 @@ export default {
   "organization.spaces.reviewRemoval": "Anggota yang akan dihapus atau undangan yang akan dibatalkan",
   "organization.spaces.reviewTitle": "Sinkronkan dengan “{name}”",
   "organization.spaces.saved": "Sinkronisasi ruang diperbarui",
-  "organization.spaces.sharedHint": "Grup lain juga menggunakan ruang ini. Anggota mereka dan orang yang ditambahkan langsung akan tetap berada di sini. Sinkronisasi tidak dapat dibatasi untuk grup ini saja.",
+  "organization.spaces.sharedHint":
+    "Grup lain juga menggunakan ruang ini. Anggota mereka dan orang yang ditambahkan langsung akan tetap berada di sini. Sinkronisasi tidak dapat dibatasi untuk grup ini saja.",
   "organization.spaces.stale": "Daftar anggota berubah. Lihat pratinjau perubahan terbaru sebelum mengonfirmasi.",
   "organization.spaces.strict": "Hanya anggota grup",
-  "organization.spaces.strictHint": "Daftar anggota ruang akan diganti dan undangan bagi orang di luar grup akan dibatalkan. Hanya anggota grup yang dapat bergabung. Anda juga harus menjadi anggota grup.",
+  "organization.spaces.strictHint":
+    "Daftar anggota ruang akan diganti dan undangan bagi orang di luar grup akan dibatalkan. Hanya anggota grup yang dapat bergabung. Anda juga harus menjadi anggota grup.",
   "organization.spaces.title": "Ruang chat",
   "organization.spaces.unlink": "Batalkan tautan",
   "organization.spaces.unlinked": "Tautan ruang dibatalkan",
@@ -1413,7 +1658,8 @@ export default {
   "organization.starterPack.applyBlank": "Mulai dari awal",
   "organization.starterPack.applying": "Menerapkan…",
   "organization.starterPack.back": "Kembali ke mulai cepat",
-  "organization.starterPack.blankNote": "“Mulai dari awal” tidak menambahkan apa pun. Paket, file, dan anggota yang ada tetap berada di organisasi ini.",
+  "organization.starterPack.blankNote":
+    "“Mulai dari awal” tidak menambahkan apa pun. Paket, file, dan anggota yang ada tetap berada di organisasi ini.",
   "organization.starterPack.catalogLabel": "Paket awal yang tersedia",
   "organization.starterPack.category.all": "Semua",
   "organization.starterPack.category.demo": "Demo lengkap",
@@ -1421,18 +1667,24 @@ export default {
   "organization.starterPack.category.general": "Umum",
   "organization.starterPack.category.industry": "Industri",
   "organization.starterPack.category.operations": "Operasional dan pertumbuhan",
-  "organization.starterPack.cleanup": "Paket ini melacak {count, number} item. File di dalamnya beserta semua perubahan akan dipindahkan ke sampah. Salin dahulu file yang diperlukan. Template dan departemen kosong akan diarsipkan. Peran yang ditetapkan, departemen yang memiliki anggota, dan file lain tetap ada.",
+  "organization.starterPack.cleanup":
+    "Paket ini melacak {count, number} item. File di dalamnya beserta semua perubahan akan dipindahkan ke sampah. Salin dahulu file yang diperlukan. Template dan departemen kosong akan diarsipkan. Peran yang ditetapkan, departemen yang memiliki anggota, dan file lain tetap ada.",
   "organization.starterPack.clearFilters": "Hapus filter",
   "organization.starterPack.component.approvals": "Template persetujuan",
-  "organization.starterPack.component.approvals.lead": "Template persetujuan siap pakai diterbitkan agar permintaan dapat langsung diajukan.",
+  "organization.starterPack.component.approvals.lead":
+    "Template persetujuan siap pakai diterbitkan agar permintaan dapat langsung diajukan.",
   "organization.starterPack.component.departments": "Departemen dan peran",
-  "organization.starterPack.component.departments.lead": "Hierarki departemen dan peran fungsional organisasi yang sudah disiapkan, dengan batas persetujuan opsional.",
+  "organization.starterPack.component.departments.lead":
+    "Hierarki departemen dan peran fungsional organisasi yang sudah disiapkan, dengan batas persetujuan opsional.",
   "organization.starterPack.component.policiesDrive": "Drive bersama kebijakan",
-  "organization.starterPack.component.policiesDrive.lead": "Drive bersama berisi dokumen kebijakan dasar yang dapat dibaca semua anggota dan diedit oleh admin.",
+  "organization.starterPack.component.policiesDrive.lead":
+    "Drive bersama berisi dokumen kebijakan dasar yang dapat dibaca semua anggota dan diedit oleh admin.",
   "organization.starterPack.component.samples": "File contoh",
-  "organization.starterPack.component.samples.lead": "Dokumen, spreadsheet, atau presentasi yang dapat diedit di Drive Saya.",
+  "organization.starterPack.component.samples.lead":
+    "Dokumen, spreadsheet, atau presentasi yang dapat diedit di Drive Saya.",
   "organization.starterPack.component.skills": "Keterampilan organisasi",
-  "organization.starterPack.component.skills.lead": "Keterampilan organisasi yang diterbitkan ditambahkan ke panduan selamat datang untuk anggota baru.",
+  "organization.starterPack.component.skills.lead":
+    "Keterampilan organisasi yang diterbitkan ditambahkan ke panduan selamat datang untuk anggota baru.",
   "organization.starterPack.componentsHeading": "Pilih komponen yang akan disertakan",
   "organization.starterPack.confirm": "Hapus “{name}”?",
   "organization.starterPack.continueNow": "Lanjutkan sekarang",
@@ -1447,27 +1699,34 @@ export default {
   "organization.starterPack.industry": "Contoh industri",
   "organization.starterPack.itemCount": "{count, number} item",
   "organization.starterPack.language": "Bahasa paket",
-  "organization.starterPack.local": "Mode lokal hanya memiliki satu organisasi. Aktifkan akun untuk membuat organisasi lain.",
+  "organization.starterPack.local":
+    "Mode lokal hanya memiliki satu organisasi. Aktifkan akun untuk membuat organisasi lain.",
   "organization.starterPack.needsFiles": "Memerlukan file contoh",
   "organization.starterPack.new": "Mulai di organisasi baru",
-  "organization.starterPack.newLead": "Anda akan menjadi pemilik organisasi baru. Organisasi ini dimulai tanpa paket awal. Anda dapat beralih kembali kapan saja. Tidak ada data yang disalin atau dihapus.",
+  "organization.starterPack.newLead":
+    "Anda akan menjadi pemilik organisasi baru. Organisasi ini dimulai tanpa paket awal. Anda dapat beralih kembali kapan saja. Tidak ada data yang disalin atau dihapus.",
   "organization.starterPack.noMatches": "Tidak ada paket awal yang cocok dengan filter saat ini.",
   "organization.starterPack.people": "{count} orang",
   "organization.starterPack.preparingCovers": "Menyiapkan pratinjau {index, number} dari {total, number}…",
-  "organization.starterPack.quickFiles": "Tambahkan file, departemen, peran, keterampilan, dan template persetujuan ke “{name}”. Anda dapat menghapus paket dari konsol admin.",
+  "organization.starterPack.quickFiles":
+    "Tambahkan file, departemen, peran, keterampilan, dan template persetujuan ke “{name}”. Anda dapat menghapus paket dari konsol admin.",
   "organization.starterPack.quickTeam": "Menambahkan {count} karyawan, chat, dan file ke {name}.",
   "organization.starterPack.removeAction": "Hapus paket awal",
-  "organization.starterPack.removedNotice": "Paket awal “{name}” dihapus. Anda dapat menerapkannya lagi atau memilih paket lain.",
+  "organization.starterPack.removedNotice":
+    "Paket awal “{name}” dihapus. Anda dapat menerapkannya lagi atau memilih paket lain.",
   "organization.starterPack.removing": "Menghapus…",
-  "organization.starterPack.safetyNote": "Hapus paket dari Konsol admin › Akun › Paket awal. Sebelum menghapusnya, salin contoh yang sudah diedit dan ingin Anda simpan.",
+  "organization.starterPack.safetyNote":
+    "Hapus paket dari Konsol admin › Akun › Paket awal. Sebelum menghapusnya, salin contoh yang sudah diedit dan ingin Anda simpan.",
   "organization.starterPack.scope": "Organisasi saat ini · {name}",
   "organization.starterPack.scopeBadge": "Penyiapan organisasi · Opsional, dapat dihapus kapan saja",
   "organization.starterPack.searchLabel": "Cari paket awal",
   "organization.starterPack.searchPlaceholder": "Cari berdasarkan industri, tim, atau alur kerja…",
   "organization.starterPack.showFiles": "Tampilkan file contoh",
   "organization.starterPack.statusApplied": "Diterapkan",
-  "organization.starterPack.switch": "Beralih di antara organisasi yang Anda ikuti lewat menu akun. Tiap organisasi menyimpan datanya sendiri.",
-  "organization.starterPack.switchFailed": "“{name}” dibuat, tetapi peralihan gagal. Buka “Organisasi” untuk mencoba beralih lagi.",
+  "organization.starterPack.switch":
+    "Beralih di antara organisasi yang Anda ikuti lewat menu akun. Tiap organisasi menyimpan datanya sendiri.",
+  "organization.starterPack.switchFailed":
+    "“{name}” dibuat, tetapi peralihan gagal. Buka “Organisasi” untuk mencoba beralih lagi.",
   "organization.starterPack.target": "Tambahkan item baru ke “{name}” dalam bahasa {language}.",
   "organization.starterPack.team": "Tim contoh",
   "organization.state.active": "Aktif",
@@ -1476,19 +1735,25 @@ export default {
   "organization.status": "Status",
   "organization.trustedDomains.add": "Tambahkan domain tepercaya",
   "organization.trustedDomains.added": "Ditambahkan",
-  "organization.trustedDomains.addLead": "Masukkan domain eksternal yang diizinkan saat pembatasan domain tepercaya aktif.",
+  "organization.trustedDomains.addLead":
+    "Masukkan domain eksternal yang diizinkan saat pembatasan domain tepercaya aktif.",
   "organization.trustedDomains.domain": "Domain",
-  "organization.trustedDomains.lead": "Izinkan domain mitra eksternal untuk berbagi file, mengundang tamu, dan mengirim pesan eksternal.",
+  "organization.trustedDomains.lead":
+    "Izinkan domain mitra eksternal untuk berbagi file, mengundang tamu, dan mengirim pesan eksternal.",
   "organization.trustedDomains.list": "Domain mitra tepercaya",
   "organization.trustedDomains.none": "Belum ada domain mitra tepercaya dalam daftar.",
   "organization.trustedDomains.note": "Catatan",
-  "organization.trustedDomains.only": "Batasi berbagi eksternal, undangan tamu, dan pesan eksternal ke domain tepercaya",
-  "organization.trustedDomains.onlyNote": "Jika aktif, hanya alamat di domain terverifikasi organisasi ini, anggota internal, dan domain mitra di bawah yang diizinkan.",
+  "organization.trustedDomains.only":
+    "Batasi berbagi eksternal, undangan tamu, dan pesan eksternal ke domain tepercaya",
+  "organization.trustedDomains.onlyNote":
+    "Jika aktif, hanya alamat di domain terverifikasi organisasi ini, anggota internal, dan domain mitra di bawah yang diizinkan.",
   "organization.trustedDomains.placeholder": "partner.example",
   "organization.trustedDomains.policy": "Kebijakan kolaborasi eksternal",
-  "organization.trustedDomains.policyLead": "Tentukan apakah berbagi eksternal, undangan tamu, dan pesan eksternal dibatasi ke domain tepercaya.",
+  "organization.trustedDomains.policyLead":
+    "Tentukan apakah berbagi eksternal, undangan tamu, dan pesan eksternal dibatasi ke domain tepercaya.",
   "organization.trustedDomains.remove": "Hapus",
-  "organization.trustedDomains.removeLead": "Jika pembatasan aktif, permintaan berbagi file, undangan tamu, dan pesan eksternal baru ke domain ini akan ditolak. Izin dan keanggotaan yang ada tetap berlaku hingga dicabut.",
+  "organization.trustedDomains.removeLead":
+    "Jika pembatasan aktif, permintaan berbagi file, undangan tamu, dan pesan eksternal baru ke domain ini akan ditolak. Izin dan keanggotaan yang ada tetap berlaku hingga dicabut.",
   "organization.trustedDomains.removeTitle": "Hapus {domain} dari domain tepercaya?",
   "organization.trustedDomains.saved": "Disimpan. Berlaku mulai permintaan berikutnya.",
   "organization.trustedDomains.title": "Domain tepercaya",
@@ -1512,47 +1777,63 @@ export default {
   "organization.users.filterPendingActivation": "Menunggu aktivasi ({count, number})",
   "organization.users.filterPendingShort": "Tampilkan yang tertunda",
   "organization.users.handover": "Tanggung jawab untuk ditinjau",
-  "organization.users.handoverRequired": "Tetapkan pemilik aktif lain untuk setiap grup yang ditandai terlebih dahulu. Tangguhkan akun untuk langsung mencabut akses.",
+  "organization.users.handoverRequired":
+    "Tetapkan pemilik aktif lain untuk setiap grup yang ditandai terlebih dahulu. Tangguhkan akun untuk langsung mencabut akses.",
   "organization.users.hiddenBadge": "Disembunyikan",
   "organization.users.hideFromDirectory": "Sembunyikan orang ini dari penelusuran direktori oleh pengguna nonadmin",
   "organization.users.invite": "Undang pengguna baru",
   "organization.users.inviteByLink": "Buat link untuk dibagikan sebagai ganti pengiriman email",
-  "organization.users.inviteCopyMessageBody": "Anda diundang untuk bergabung dengan “{organization}” di Open Workspace ({email}).\n\nBuka link sekali pakai ini untuk menyiapkan akun Anda:\n{link}",
+  "organization.users.inviteCopyMessageBody":
+    "Anda diundang untuk bergabung dengan “{organization}” di Open Workspace ({email}).\n\nBuka link sekali pakai ini untuk menyiapkan akun Anda:\n{link}",
   "organization.users.inviteCreatedNotice": "Undangan dibuat untuk {email}.",
-  "organization.users.inviteLead": "Siapa pun yang login dengan alamat ini setelah diverifikasi penyedia identitas akan bergabung ke organisasi dengan peran yang Anda pilih. Undangan berlaku 30 hari.",
-  "organization.users.inviteLinkLead": "Kirim link ini kepada orang yang Anda undang. Link hanya berfungsi sekali untuk membuat akunnya. Link tidak akan ditampilkan lagi.",
-  "organization.users.inviteLinkRenewedLead": "Link undangan sekali pakai yang baru telah dibuat dan link lama tidak berlaku lagi. Kirim link ini langsung kepada orang yang diundang. Link tidak akan ditampilkan lagi.",
+  "organization.users.inviteLead":
+    "Siapa pun yang login dengan alamat ini setelah diverifikasi penyedia identitas akan bergabung ke organisasi dengan peran yang Anda pilih. Undangan berlaku 30 hari.",
+  "organization.users.inviteLinkLead":
+    "Kirim link ini kepada orang yang Anda undang. Link hanya berfungsi sekali untuk membuat akunnya. Link tidak akan ditampilkan lagi.",
+  "organization.users.inviteLinkRenewedLead":
+    "Link undangan sekali pakai yang baru telah dibuat dan link lama tidak berlaku lagi. Kirim link ini langsung kepada orang yang diundang. Link tidak akan ditampilkan lagi.",
   "organization.users.inviteLinkTitle": "Bagikan link undangan ini",
-  "organization.users.inviteMailReady": "Email ruang kerja sudah siap. Email undangan berisi link sekali pakai untuk bergabung akan dikirim otomatis.",
+  "organization.users.inviteMailReady":
+    "Email ruang kerja sudah siap. Email undangan berisi link sekali pakai untuk bergabung akan dikirim otomatis.",
   "organization.users.inviteMailSetupHint": "Siapkan email ruang kerja untuk mengirim undangan secara otomatis.",
-  "organization.users.inviteNoMailSso": "Email tidak akan dikirim. Orang yang diundang akan otomatis bergabung saat login melalui layanan login perusahaan.",
-  "organization.users.inviteNoMailWarning": "Email ruang kerja belum dikonfigurasi, jadi email tidak akan dikirim. Centang “Buat link untuk dibagikan” atau siapkan pengiriman email terlebih dahulu.",
-  "organization.users.inviteOwnEmailLead": "Mengundang alamat ini dengan peran yang Anda pilih. Undangan berlaku 30 hari. Jika email ruang kerja sudah dikonfigurasi, link sekali pakai untuk bergabung akan otomatis dikirim melalui email.",
-  "organization.users.inviteOwnLinkLead": "Membuat link sekali pakai yang berlaku selama 30 hari. Bagikan langsung kepada orang yang diundang agar dapat mengatur nama serta kunci sandi atau sandi untuk bergabung.",
+  "organization.users.inviteNoMailSso":
+    "Email tidak akan dikirim. Orang yang diundang akan otomatis bergabung saat login melalui layanan login perusahaan.",
+  "organization.users.inviteNoMailWarning":
+    "Email ruang kerja belum dikonfigurasi, jadi email tidak akan dikirim. Centang “Buat link untuk dibagikan” atau siapkan pengiriman email terlebih dahulu.",
+  "organization.users.inviteOwnEmailLead":
+    "Mengundang alamat ini dengan peran yang Anda pilih. Undangan berlaku 30 hari. Jika email ruang kerja sudah dikonfigurasi, link sekali pakai untuk bergabung akan otomatis dikirim melalui email.",
+  "organization.users.inviteOwnLinkLead":
+    "Membuat link sekali pakai yang berlaku selama 30 hari. Bagikan langsung kepada orang yang diundang agar dapat mengatur nama serta kunci sandi atau sandi untuk bergabung.",
   "organization.users.inviteSentEmailNotice": "Email undangan dikirim ke {email}.",
   "organization.users.issueBatchActivation": "Terbitkan kode aktivasi",
   "organization.users.lastOwner": "Satu-satunya pemilik grup yang aktif",
-  "organization.users.lead": "Orang di organisasi Anda. Pengguna yang ditangguhkan tidak dapat bekerja di sini, tetapi filenya tetap ada. Penghapusan mengakhiri keanggotaan dan semua akses terkait.",
+  "organization.users.lead":
+    "Orang di organisasi Anda. Pengguna yang ditangguhkan tidak dapat bekerja di sini, tetapi filenya tetap ada. Penghapusan mengakhiri keanggotaan dan semua akses terkait.",
   "organization.users.link": "Link",
   "organization.users.markDeparted": "Tandai sudah keluar",
   "organization.users.moreActions": "Tindakan lainnya untuk {name}",
   "organization.users.noneMatching": "Tidak ada pengguna yang cocok dengan filter ini.",
-  "organization.users.offboardLead": "Menandai anggota ini sudah keluar, mengakhiri sesi aktif, mencabut delegasi kepada agen pribadi, dan membebaskan lisensinya. Nama dan salinan profilnya tetap tersimpan di riwayat.",
+  "organization.users.offboardLead":
+    "Menandai anggota ini sudah keluar, mengakhiri sesi aktif, mencabut delegasi kepada agen pribadi, dan membebaskan lisensinya. Nama dan salinan profilnya tetap tersimpan di riwayat.",
   "organization.users.offboardReason": "Catatan keluar (opsional)",
   "organization.users.offboardReasonPlaceholder": "Misalnya keluar dari perusahaan, kontrak berakhir",
   "organization.users.offboardTitle": "Tandai {name} sudah keluar?",
   "organization.users.pendingBannerLabel": "Akun yang menunggu aktivasi",
-  "organization.users.pendingBannerLead": "Terbitkan kode dan link aktivasi sekali pakai agar anggota dengan akun yang sudah dibuat dapat mengatur kunci sandi atau sandi.",
+  "organization.users.pendingBannerLead":
+    "Terbitkan kode dan link aktivasi sekali pakai agar anggota dengan akun yang sudah dibuat dapat mengatur kunci sandi atau sandi.",
   "organization.users.pendingBannerTitle": "{count, number} anggota belum mengaktifkan akun mereka",
   "organization.users.reactivate": "Aktifkan kembali",
   "organization.users.reading": "Pelafalan",
-  "organization.users.readingLead": "Masukkan nama dalam pinyin, kana, atau huruf Latin agar dapat dicari berdasarkan bunyi dan inisial. Kosongkan untuk menghapusnya.",
+  "organization.users.readingLead":
+    "Masukkan nama dalam pinyin, kana, atau huruf Latin agar dapat dicari berdasarkan bunyi dan inisial. Kosongkan untuk menghapusnya.",
   "organization.users.readingOf": "Pelafalan nama {name}",
-  "organization.users.recoveryLead": "Berikan link ini langsung kepada orang tersebut. Link dapat digunakan sekali untuk login dan menambahkan kunci sandi atau memilih sandi baru. Link tidak akan ditampilkan lagi dan penggunaannya dicatat dalam log audit.",
+  "organization.users.recoveryLead":
+    "Berikan link ini langsung kepada orang tersebut. Link dapat digunakan sekali untuk login dan menambahkan kunci sandi atau memilih sandi baru. Link tidak akan ditampilkan lagi dan penggunaannya dicatat dalam log audit.",
   "organization.users.recoveryLink": "Link pemulihan",
   "organization.users.recoveryTitle": "Link pemulihan untuk {name}",
   "organization.users.remove": "Hapus dari organisasi",
-  "organization.users.removeLead": "Orang ini akan kehilangan semua akses dari keanggotaannya. Akun dan file yang dimilikinya di sini tetap ada.",
+  "organization.users.removeLead":
+    "Orang ini akan kehilangan semua akses dari keanggotaannya. Akun dan file yang dimilikinya di sini tetap ada.",
   "organization.users.removeName": "Hapus {name} dari organisasi",
   "organization.users.removeTitle": "Hapus “{name}”?",
   "organization.users.searchLabel": "Filter pengguna menurut nama atau email",
@@ -1560,7 +1841,8 @@ export default {
   "organization.users.send": "Kirim undangan",
   "organization.users.serviceMaintainer": "Pemelihara layanan (dihapus otomatis)",
   "organization.users.serviceOwner": "Pemilik akun layanan",
-  "organization.users.serviceTransfer": "Transfer akun layanan ini terlebih dahulu. Tangguhkan akun anggota untuk langsung memblokir akses.",
+  "organization.users.serviceTransfer":
+    "Transfer akun layanan ini terlebih dahulu. Tangguhkan akun anggota untuk langsung memblokir akses.",
   "organization.users.setReading": "Tetapkan pelafalan nama",
   "organization.users.statePendingActivation": "Menunggu aktivasi",
   "organization.users.suspend": "Tangguhkan",
@@ -1569,14 +1851,18 @@ export default {
   "organization.users.thisOrganization": "organisasi Anda",
   "organization.users.title": "Pengguna",
   "organization.users.transferChoose": "Pilih anggota",
-  "organization.users.transferDrive": "Drive dan Dokumen: file, folder, situs, alur, dan drive bersama yang dikelola sendiri oleh orang ini",
-  "organization.users.transferLead": "Link dan setelan berbagi tetap sama dan beralih ke pemilik baru. Setiap file yang dialihkan dicatat dalam log audit. Salinan yang sudah didownload atau dicetak tidak dapat ditarik kembali.",
-  "organization.users.transferNotYours": "Peran admin Anda tidak dapat mengalihkan file. Untuk menyerahkannya kepada orang lain, minta admin organisasi mengalihkannya sebelum Anda menghapus orang ini.",
+  "organization.users.transferDrive":
+    "Drive dan Dokumen: file, folder, situs, alur, dan drive bersama yang dikelola sendiri oleh orang ini",
+  "organization.users.transferLead":
+    "Link dan setelan berbagi tetap sama dan beralih ke pemilik baru. Setiap file yang dialihkan dicatat dalam log audit. Salinan yang sudah didownload atau dicetak tidak dapat ditarik kembali.",
+  "organization.users.transferNotYours":
+    "Peran admin Anda tidak dapat mengalihkan file. Untuk menyerahkannya kepada orang lain, minta admin organisasi mengalihkannya sebelum Anda menghapus orang ini.",
   "organization.users.transferred": "{files, number} file dan {drives, number} drive bersama dialihkan.",
-  "organization.users.transferredMore": "Sebanyak {count, number} alur atau item lain juga dialihkan. Alur yang dijalankan atas nama pemilik lama tetap nonaktif sampai diaktifkan oleh pemilik baru.",
+  "organization.users.transferredMore":
+    "Sebanyak {count, number} alur atau item lain juga dialihkan. Alur yang dijalankan atas nama pemilik lama tetap nonaktif sampai diaktifkan oleh pemilik baru.",
   "organization.users.transferTitle": "Transfer data",
   "organization.users.transferTo": "Transfer ke",
   "organization.users.viewTabs": "Tampilan anggota direktori",
   "organization.users.workspaceMail": "Email ruang kerja",
-  "organization.you": "Anda"
+  "organization.you": "Anda",
 };

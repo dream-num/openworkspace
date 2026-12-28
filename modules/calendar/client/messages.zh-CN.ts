@@ -215,7 +215,8 @@ export default {
   "calendar.reminder.off": "不提醒",
   "calendar.reminder.custom": "自定义时间",
   "calendar.reminder.minutes": "每次日程提前多少分钟",
-  "calendar.reminder.lead": "{minutes, select, 0 {开始时} 60 {提前 1 小时} 1440 {提前 1 天} 10080 {提前 1 周} other {提前 {minutes} 分钟}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {开始时} 60 {提前 1 小时} 1440 {提前 1 天} 10080 {提前 1 周} other {提前 {minutes} 分钟}}",
   "calendar.reminder.save": "保存我的提醒",
   "calendar.repeat": "重复",
   "calendar.repeat.daily": "每天",
@@ -223,7 +224,8 @@ export default {
   "calendar.repeat.minutely": "每分钟",
   "calendar.repeat.monthDate": "每月的同一日期",
   "calendar.repeatInterval": "每隔",
-  "calendar.repeatUnit": "{count, plural, other {{unit, select, DAILY {天} WEEKLY {周} MONTHLY {个月} YEARLY {年} HOURLY {小时} other {分钟}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, other {{unit, select, DAILY {天} WEEKLY {周} MONTHLY {个月} YEARLY {年} HOURLY {小时} other {分钟}}}}",
   "calendar.repeat.monthly": "每月的同一周几",
   "calendar.repeat.none": "不重复",
   "calendar.repeat.weekdays": "每个工作日（周一至周五）",
@@ -747,7 +749,8 @@ export default {
   "calendar.coex.connectedAccounts": "已连接的账户",
   "calendar.coex.noAccounts": "尚未连接任何外部日历。",
   "calendar.coex.connectNew": "连接外部日历",
-  "calendar.coex.noOrgProviders": "您的组织尚未启用任何外部日历服务商。管理员可在管理后台 › 应用 › 日历中配置 Google Calendar、Microsoft 365 或 CalDAV。",
+  "calendar.coex.noOrgProviders":
+    "您的组织尚未启用任何外部日历服务商。管理员可在管理后台 › 应用 › 日历中配置 Google Calendar、Microsoft 365 或 CalDAV。",
   "calendar.coex.providerSelect": "日历服务商",
   "calendar.coex.accountLabel": "外部账户",
   "calendar.coex.accountLabelPlaceholder": "name@example.com",
@@ -789,8 +792,10 @@ export default {
   "calendar.coex.ability.rooms": "会议室",
   "calendar.coex.ability.changeNotifications": "变更通知",
   "calendar.coex.admin.title": "日历服务商",
-  "calendar.coex.admin.subtitle": "连接 Google Calendar、Microsoft 365 或 CalDAV，实现注意力节律、双向忙闲查询和可选日程写回的共存能力。",
-  "calendar.coex.admin.privacyBoundary": "仅缓存注意力节律和排程所需的最小忙闲时段；绝不抓取外部会议标题、转写稿或聊天记录。",
+  "calendar.coex.admin.subtitle":
+    "连接 Google Calendar、Microsoft 365 或 CalDAV，实现注意力节律、双向忙闲查询和可选日程写回的共存能力。",
+  "calendar.coex.admin.privacyBoundary":
+    "仅缓存注意力节律和排程所需的最小忙闲时段；绝不抓取外部会议标题、转写稿或聊天记录。",
   "calendar.coex.admin.addProviderHeading": "添加日历服务商",
   "calendar.coex.admin.configuredHeading": "已配置的服务商",
   "calendar.coex.admin.abilitiesHeading": "服务商能力清单",
@@ -908,7 +913,8 @@ export default {
   "calendar.focusDesk.declines": "别人会看到你在忙",
   "calendar.focusDesk.short": "{hours, number} 小时",
   "calendar.widget.agenda.label": "日历",
-  "calendar.widget.agenda.description": "今天和剩余的日程、下一场和倒计时、接下来几天、整月，或一周时间表。能当场加入、答复、改时间、加一场。",
+  "calendar.widget.agenda.description":
+    "今天和剩余的日程、下一场和倒计时、接下来几天、整月，或一周时间表。能当场加入、答复、改时间、加一场。",
   "calendar.widget.focus.label": "专注时间",
   "calendar.widget.focus.description": "今天还有多少不被打断的时间，一按就把它留出来。",
 } satisfies Record<string, string>;

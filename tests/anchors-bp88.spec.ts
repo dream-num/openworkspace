@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { configureSpeech, finishedRecording } from "../apps/api/src/transcription.testing.ts";
 import { calendarEventHref, taskAnchorHref } from "../modules/calendar/client/knowledge-navigation.ts";
 import { transcriptSegmentHref } from "../modules/meet/client/knowledge-navigation.ts";
@@ -22,26 +23,31 @@ import { startModelStub } from "./support/model-stub.mjs";
  */
 
 async function clickCitationLink(page: Page, href: string, label: string) {
-  await page.evaluate(({ url, text }) => {
-    const existing = document.getElementById("bp88-citation-link");
-    existing?.remove();
-    const link = document.createElement("a");
-    link.id = "bp88-citation-link";
-    link.href = url;
-    link.textContent = text;
-    link.style.position = "fixed";
-    link.style.top = "8px";
-    link.style.right = "8px";
-    link.style.zIndex = "99999";
-    link.style.padding = "6px 10px";
-    link.style.background = "#ffffff";
-    link.style.border = "1px solid #1a73e8";
-    document.body.appendChild(link);
-  }, { url: href, text: label });
+  await page.evaluate(
+    ({ url, text }) => {
+      const existing = document.getElementById("bp88-citation-link");
+      existing?.remove();
+      const link = document.createElement("a");
+      link.id = "bp88-citation-link";
+      link.href = url;
+      link.textContent = text;
+      link.style.position = "fixed";
+      link.style.top = "8px";
+      link.style.right = "8px";
+      link.style.zIndex = "99999";
+      link.style.padding = "6px 10px";
+      link.style.background = "#ffffff";
+      link.style.border = "1px solid #1a73e8";
+      document.body.appendChild(link);
+    },
+    { url: href, text: label },
+  );
   await page.locator("#bp88-citation-link").click();
 }
 
-test("BP88 Acceptance #5: clicking cited transcriptSegment, calendarEvent, and task anchors lands on each target and enforces rights", async ({ page }) => {
+test("BP88 Acceptance #5: clicking cited transcriptSegment, calendarEvent, and task anchors lands on each target and enforces rights", async ({
+  page,
+}) => {
   test.setTimeout(180_000);
   const server = await freshServer(
     `${CORE},files,drive,rtc,meet,recording,transcription,models,calendar,todos,knowledge`,
@@ -49,21 +55,33 @@ test("BP88 Acceptance #5: clicking cited transcriptSegment, calendarEvent, and t
     { WORKSPACE_RECORDING_URL: "http://127.0.0.1:1/", WORKSPACE_RECORDING_SECRET: randomBytes(32).toString("hex") },
   );
   const stub = await startModelStub();
-  const db = await openWorkspaceDatabase(server.databaseUrl ? "postgres" : "sqlite", { directory: server.data, url: server.databaseUrl });
+  const db = await openWorkspaceDatabase(server.databaseUrl ? "postgres" : "sqlite", {
+    directory: server.data,
+    url: server.databaseUrl,
+  });
   try {
     await page.setViewportSize({ width: 1280, height: 840 });
     await page.goto(server.link);
     await makeAdministrator(page);
     await expect.poll(() => db.accounts.hasAdministratorSignIn()).toBe(true);
-    await expect.poll(async () => Boolean((await (await page.request.get(server.origin + "/workspace-api/session")).json()).principal?.workspace?.id)).toBe(true);
+    await expect
+      .poll(async () =>
+        Boolean(
+          (await (await page.request.get(server.origin + "/workspace-api/session")).json()).principal?.workspace?.id,
+        ),
+      )
+      .toBe(true);
     const { principal } = await (await page.request.get(server.origin + "/workspace-api/session")).json();
 
-    const capability = async <T = Record<string, unknown>>(id: string, data: object): Promise<{ status: number; body: T }> => {
+    const capability = async <T = Record<string, unknown>>(
+      id: string,
+      data: object,
+    ): Promise<{ status: number; body: T }> => {
       const res = await page.request.post(server.origin + "/workspace-api/capabilities/" + id, {
         data,
         headers: { origin: server.origin },
       });
-      return { status: res.status(), body: await res.json() as T };
+      return { status: res.status(), body: (await res.json()) as T };
     };
     const ok = async <T = Record<string, unknown>>(id: string, data: object): Promise<T> => {
       const out = await capability<T>(id, data);
@@ -111,20 +129,33 @@ test("BP88 Acceptance #5: clicking cited transcriptSegment, calendarEvent, and t
       segments: [
         whisperSegment(0, 0.01, 0.03, prevLine),
         whisperSegment(1, 0.04, 0.09, targetLine),
-        whisperSegment(2, 0.10, 0.11, nextLine),
+        whisperSegment(2, 0.1, 0.11, nextLine),
       ],
     };
-    expect((await page.request.post(`http://127.0.0.1:${stub.port}/stub/script`, {
-      data: { model: "whisper-1", responses: [{ transcript: transcriptPayload }] },
-    })).ok()).toBe(true);
+    expect(
+      (
+        await page.request.post(`http://127.0.0.1:${stub.port}/stub/script`, {
+          data: { model: "whisper-1", responses: [{ transcript: transcriptPayload }] },
+        })
+      ).ok(),
+    ).toBe(true);
 
-    const { transcript: transcriptId } = await ok<{ transcript: string }>("transcription.transcript.create", { recording: recordingId });
+    const { transcript: transcriptId } = await ok<{ transcript: string }>("transcription.transcript.create", {
+      recording: recordingId,
+    });
     let transcriptRev = 1;
-    await expect.poll(async () => {
-      const state = await ok<{ state: string; revision: number }>("transcription.transcript.get", { transcript: transcriptId });
-      transcriptRev = state.revision;
-      return state.state;
-    }, { timeout: 25_000 }).toBe("ready");
+    await expect
+      .poll(
+        async () => {
+          const state = await ok<{ state: string; revision: number }>("transcription.transcript.get", {
+            transcript: transcriptId,
+          });
+          transcriptRev = state.revision;
+          return state.state;
+        },
+        { timeout: 25_000 },
+      )
+      .toBe("ready");
 
     const transcriptHit = await indexedPassage(page, server.origin, "transcription", "eighty-five percent discount");
     expect(transcriptHit?.anchor.kind).toBe("transcriptSegment");
@@ -150,7 +181,9 @@ test("BP88 Acceptance #5: clicking cited transcriptSegment, calendarEvent, and t
     // Verify player positioned automatically at startMs's recording offset (~0.04s in the 0.12s microphone clip).
     const player = page.getByLabel("Play the recording");
     await expect(player).toBeVisible();
-    await expect.poll(() => player.evaluate((el: HTMLMediaElement) => el.currentTime), { timeout: 10_000 }).toBeGreaterThanOrEqual(0.035);
+    await expect
+      .poll(() => player.evaluate((el: HTMLMediaElement) => el.currentTime), { timeout: 10_000 })
+      .toBeGreaterThanOrEqual(0.035);
 
     // Edit an earlier segment so transcript revision bumps; clicking the old anchor falls back via quote with "This passage moved."
     const bumpEdit = await ok<{ revision: number }>("transcription.transcript.edit", {
@@ -168,7 +201,10 @@ test("BP88 Acceptance #5: clicking cited transcriptSegment, calendarEvent, and t
     const callOnlyUrl = transcriptSegmentHref(transcriptHit.anchor);
     await page.goto(server.origin + "/#/meet");
     await clickCitationLink(page, callOnlyUrl, "Cite transcript segment by callId");
-    await expect(page.locator("li[data-segment-id='mic-1:1'][data-anchor-highlight='true']")).toContainText(targetLine, { timeout: 15_000 });
+    await expect(page.locator("li[data-segment-id='mic-1:1'][data-anchor-highlight='true']")).toContainText(
+      targetLine,
+      { timeout: 15_000 },
+    );
 
     // Edit the cited segment's own words so Step 3 opens the retained revision read-only with "This passage has changed since."
     await ok("transcription.transcript.edit", {
@@ -179,11 +215,16 @@ test("BP88 Acceptance #5: clicking cited transcriptSegment, calendarEvent, and t
     });
     await page.goto(server.origin + "/#/meet");
     await clickCitationLink(page, transcriptUrl, "Cite edited transcript segment");
-    await expect(page.locator("[data-anchor-status='changed_readonly']")).toHaveText("This passage has changed since.", { timeout: 15_000 });
+    await expect(page.locator("[data-anchor-status='changed_readonly']")).toHaveText(
+      "This passage has changed since.",
+      { timeout: 15_000 },
+    );
     await expect(page.locator("li[data-segment-id='mic-1:1'][data-anchor-highlight='true']")).toContainText(targetLine);
 
     // Refuses unreadable call cleanly without exposing transcript content.
-    await page.goto(server.origin + "/#/meet/transcript-anchor/unreadable-call-999/1/mic-1%3A0?startMs=1000&endMs=2000");
+    await page.goto(
+      server.origin + "/#/meet/transcript-anchor/unreadable-call-999/1/mic-1%3A0?startMs=1000&endMs=2000",
+    );
     await expect(page.locator("[data-anchor-status='unavailable']")).toBeVisible({ timeout: 10_000 });
 
     // -------------------------------------------------------------------------
@@ -222,14 +263,24 @@ test("BP88 Acceptance #5: clicking cited transcriptSegment, calendarEvent, and t
     await clickCitationLink(page, calUrl, "Cite calendar event occurrence");
     await expect(page).toHaveURL(/#\/calendar\/day\/2031-05-08\?/);
 
-    const highlightedDetail = page.locator(`[data-anchor-highlight="true"][data-event-id="${recurringEvent.id}"][data-occurrence-start="${targetOccStart}"]`).first();
+    const highlightedDetail = page
+      .locator(
+        `[data-anchor-highlight="true"][data-event-id="${recurringEvent.id}"][data-occurrence-start="${targetOccStart}"]`,
+      )
+      .first();
     await expect(highlightedDetail).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("dialog")).toContainText("Solstice Quarterly Board Review");
     await expect(page.getByRole("dialog")).toContainText("Cedar Room");
 
     // Unreadable/nonexistent calendar event anchor refuses cleanly.
-    await page.goto(server.origin + "/#/calendar/day/2031-05-08?calendar=primary%3Aother&event=missing-event-999&occurrence=2031-05-08T09%3A00%3A00.000Z&anchor=1");
-    await expect(page.locator("[data-anchor-status='unavailable']")).toHaveText("This cited calendar event is unavailable.", { timeout: 10_000 });
+    await page.goto(
+      server.origin +
+        "/#/calendar/day/2031-05-08?calendar=primary%3Aother&event=missing-event-999&occurrence=2031-05-08T09%3A00%3A00.000Z&anchor=1",
+    );
+    await expect(page.locator("[data-anchor-status='unavailable']")).toHaveText(
+      "This cited calendar event is unavailable.",
+      { timeout: 10_000 },
+    );
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
     // -------------------------------------------------------------------------
@@ -258,17 +309,23 @@ test("BP88 Acceptance #5: clicking cited transcriptSegment, calendarEvent, and t
     await expect(highlightedList).toBeVisible({ timeout: 15_000 });
     await expect(highlightedList).toContainText("Q4 Approval Checklist");
 
-    const highlightedRow = highlightedList.locator(`li[data-task-id="${createdTask.id}"][data-anchor-highlight="true"]`);
+    const highlightedRow = highlightedList.locator(
+      `li[data-task-id="${createdTask.id}"][data-anchor-highlight="true"]`,
+    );
     await expect(highlightedRow).toBeVisible();
     await expect(highlightedRow).toContainText("Verify annual prepayment wire settlement");
 
-    const highlightedForm = page.locator(`form[data-anchor-highlight="true"][data-task-id="${createdTask.id}"][data-list-id="${financeList.id}"]`);
+    const highlightedForm = page.locator(
+      `form[data-anchor-highlight="true"][data-task-id="${createdTask.id}"][data-list-id="${financeList.id}"]`,
+    );
     await expect(highlightedForm).toBeVisible();
     await expect(highlightedForm.getByLabel("Tasks")).toHaveValue("Verify annual prepayment wire settlement");
 
     // Unreadable/nonexistent task anchor refuses cleanly.
     await page.goto(server.origin + "/#/calendar/tasks/item/missing-task-999?list=primary%3Aother&anchor=1");
-    await expect(page.locator("[data-anchor-status='unavailable']")).toHaveText("This cited task is unavailable.", { timeout: 10_000 });
+    await expect(page.locator("[data-anchor-status='unavailable']")).toHaveText("This cited task is unavailable.", {
+      timeout: 10_000,
+    });
     await expect(page.getByRole("dialog")).toHaveCount(0);
   } finally {
     await db.close();

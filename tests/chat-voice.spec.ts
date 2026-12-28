@@ -1,7 +1,8 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
-import { synthesizedMicrophone } from "./support/microphone";
 import { turnOff, turnOnWithDefaults } from "./support/features";
+import { synthesizedMicrophone } from "./support/microphone";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
 
 /*
@@ -16,15 +17,24 @@ import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
  * conversation is one: what is held is what the composer does with that, and what the server answers to it.
  */
 
-interface Conversation { id: string }
-interface Sent { id: string; text: string; sender: { id: string }; voice?: { transcript: string; mediaType: string; seconds: number } }
+interface Conversation {
+  id: string;
+}
+interface Sent {
+  id: string;
+  text: string;
+  sender: { id: string };
+  voice?: { transcript: string; mediaType: string; seconds: number };
+}
 
-const idOf = async (page: Page): Promise<string> => (await (await page.request.get(api("session"))).json()).principal.user.id;
+const idOf = async (page: Page): Promise<string> =>
+  (await (await page.request.get(api("session"))).json()).principal.user.id;
 const timeline = (page: Page) => page.getByRole("log", { name: "Messages" });
 const thread = (page: Page) => page.getByRole("complementary", { name: "Thread" });
 /** The conversation's own column: its timeline and the composer under it, not the thread beside them. */
 const main = (page: Page) => page.locator(".ch-main");
-const message = (scope: Page | Locator, text: string) => scope.getByRole("article", { name: /^Message from / }).filter({ hasText: text });
+const message = (scope: Page | Locator, text: string) =>
+  scope.getByRole("article", { name: /^Message from / }).filter({ hasText: text });
 const field = (page: Page) => page.getByRole("textbox", { name: "Message", exact: true });
 const microphone = (scope: Locator) => scope.getByRole("button", { name: "Record a voice message" });
 const dictate = (scope: Locator) => scope.getByRole("button", { name: "Dictate", exact: true });
@@ -61,17 +71,29 @@ let accounts: Page[];
 let ids: { ada: string; grace: string };
 let speech: Awaited<ReturnType<typeof startSpeechStub>>;
 let ears = "";
-const hears = (text: string) => fetch(`http://127.0.0.1:${speech.port}/stub/say`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
-const speechAsked = async () => (await (await fetch(`http://127.0.0.1:${speech.port}/stub/requests`)).json() as { path: string }[]).filter((entry) => entry.path !== "/v1/models");
+const hears = (text: string) =>
+  fetch(`http://127.0.0.1:${speech.port}/stub/say`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+const speechAsked = async () =>
+  ((await (await fetch(`http://127.0.0.1:${speech.port}/stub/requests`)).json()) as { path: string }[]).filter(
+    (entry) => entry.path !== "/v1/models",
+  );
 
 /** An organization's setting, changed as Admin changes it: against the version it was read at. */
 async function setting(admin: Page, key: string, value: unknown) {
-  const own = (await call<{ key: string; own?: { version: number } }[]>(admin, "admin.setting.list", { scope: "organization" })).find((entry) => entry.key === key);
+  const own = (
+    await call<{ key: string; own?: { version: number } }[]>(admin, "admin.setting.list", { scope: "organization" })
+  ).find((entry) => entry.key === key);
   await call(admin, "admin.setting.change", { key, value, expectedVersion: own?.own?.version ?? 0 });
 }
 /** A use of a model, changed as Admin › Apps › AI models changes it. */
 async function use(admin: Page, id: string, change: object) {
-  const found = (await call<{ uses: { id: string; version: number }[] }>(admin, "models.use.list")).uses.find((entry) => entry.id === id)!;
+  const found = (await call<{ uses: { id: string; version: number }[] }>(admin, "models.use.list")).uses.find(
+    (entry) => entry.id === id,
+  )!;
   await call(admin, "models.use.update", { use: id, expectedVersion: found.version, ...change });
 }
 
@@ -86,10 +108,18 @@ test.beforeAll(async ({ browser }) => {
   // A speech model for the organization, as an administrator chooses one in Admin › Apps › AI models: one that gives
   // words while audio arrives for the composer, and one that reads a whole recording for the transcripts.
   speech = await startSpeechStub();
-  const made = await call<{ id: string }>(hedy, "models.connection.create", { preset: "openai", name: "Chat speech stand-in", address: speech.url, key: SPEECH_KEY });
+  const made = await call<{ id: string }>(hedy, "models.connection.create", {
+    preset: "openai",
+    name: "Chat speech stand-in",
+    address: speech.url,
+    key: SPEECH_KEY,
+  });
   ears = made.id;
   expect((await call<{ ok: boolean }>(hedy, "models.connection.test", { id: ears })).ok).toBe(true);
-  await call(hedy, "models.default.set", { kind: "transcription", model: { connection: ears, model: "gpt-realtime-whisper" } });
+  await call(hedy, "models.default.set", {
+    kind: "transcription",
+    model: { connection: ears, model: "gpt-realtime-whisper" },
+  });
   // A default is only proposed (decision 0054): Chat's voice features are turned on with it, then the transcripts get
   // the model that reads a whole recording.
   await turnOnWithDefaults((id, input) => call(hedy, id, input), CHAT_FEATURES);
@@ -97,7 +127,8 @@ test.beforeAll(async ({ browser }) => {
 });
 test.beforeEach(async () => {
   await fetch(`http://127.0.0.1:${speech.port}/stub/reset`, { method: "POST" });
-  for (const page of accounts.slice(1)) await call(page, "models.voice.set", { use: "chat.voice", ending: null, silenceSeconds: null, language: null });
+  for (const page of accounts.slice(1))
+    await call(page, "models.voice.set", { use: "chat.voice", ending: null, silenceSeconds: null, language: null });
 });
 test.afterAll(async () => {
   const hedy = accounts?.[0];
@@ -125,7 +156,11 @@ async function speak(scope: Locator, text: string) {
 test("VAT-04 and VAT-09: dictation drafts a thread reply and turning it off leaves the recorder available", async () => {
   test.setTimeout(180_000);
   const [hedy, ada, grace] = accounts;
-  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: `Voice ${Date.now()}`, people: [ids.grace] });
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Voice ${Date.now()}`,
+    people: [ids.grace],
+  });
   const root = await call<Sent>(ada, "chat.message.send", { conversation: room.id, text: "When do we ship?" });
   await openConversation(ada, room.id);
   await openConversation(grace, room.id);
@@ -166,13 +201,24 @@ test("VAT-04 and VAT-09: dictation drafts a thread reply and turning it off leav
   await expect(thread(grace).getByRole("textbox", { name: "Reply in thread", exact: true })).toHaveValue("");
   // Ada reads it in that thread, a message like any other: text, by Grace, with nothing that says it was spoken.
   await expect(message(timeline(ada), "When do we ship?").getByRole("link", { name: /1 reply/ })).toBeVisible();
-  await message(timeline(ada), "When do we ship?").getByRole("link", { name: /1 reply/ }).click();
+  await message(timeline(ada), "When do we ship?")
+    .getByRole("link", { name: /1 reply/ })
+    .click();
   await expect(message(thread(ada), "We ship on Friday.")).toBeVisible();
   await expect(thread(ada).getByRole("group", { name: "Voice message" })).toHaveCount(0);
-  const replies = await call<{ messages: Sent[] }>(ada, "chat.message.list", { conversation: room.id, thread: root.id });
-  expect(replies.messages.map((entry) => [entry.text, entry.sender.id, entry.voice])).toEqual([["We ship on Friday.", ids.grace, undefined]]);
+  const replies = await call<{ messages: Sent[] }>(ada, "chat.message.list", {
+    conversation: room.id,
+    thread: root.id,
+  });
+  expect(replies.messages.map((entry) => [entry.text, entry.sender.id, entry.voice])).toEqual([
+    ["We ship on Friday.", ids.grace, undefined],
+  ]);
   // Nothing else was sent: the main timeline holds the question alone.
-  expect((await call<{ messages: Sent[] }>(ada, "chat.message.list", { conversation: room.id })).messages.filter((entry) => entry.text).map((entry) => entry.text)).toEqual(["When do we ship?"]);
+  expect(
+    (await call<{ messages: Sent[] }>(ada, "chat.message.list", { conversation: room.id })).messages
+      .filter((entry) => entry.text)
+      .map((entry) => entry.text),
+  ).toEqual(["When do we ship?"]);
 
   // Speech is added to a draft that has text, and Send sends all of it (VOI-031).
   await field(grace).fill("Agenda: ");
@@ -197,10 +243,15 @@ test("VAT-04 and VAT-09: dictation drafts a thread reply and turning it off leav
     await expect(main(grace).locator(".ch-rec-status")).toHaveText("Recording");
     await main(grace).getByRole("button", { name: "Delete recording" }).click();
     const refused = await grace.request.post(api("models/voice/sessions"), { data: { use: "chat.voice" } });
-    expect([refused.status(), (await refused.json()).detail]).toEqual([403, { voice: "off", resolution: "not_enabled" }]);
+    expect([refused.status(), (await refused.json()).detail]).toEqual([
+      403,
+      { voice: "off", resolution: "not_enabled" },
+    ]);
     // Copilot's microphone is another use: it still listens.
     expect((await call<{ state: string }>(grace, "models.voice.get", { use: "copilot.voice" })).state).toBe("ready");
-    expect((await grace.request.post(api("models/voice/sessions"), { data: { use: "copilot.voice" } })).status()).toBe(200);
+    expect((await grace.request.post(api("models/voice/sessions"), { data: { use: "copilot.voice" } })).status()).toBe(
+      200,
+    );
     // Typing is as it was.
     await field(grace).fill("Typed while dictation is off");
     await field(grace).press("Enter");
@@ -216,7 +267,11 @@ test("VAT-04 and VAT-09: dictation drafts a thread reply and turning it off leav
 test("VAT-15: on a phone the recorder replaces Send while empty and dictation gestures only draft or cancel", async () => {
   test.setTimeout(180_000);
   const [, ada, grace] = accounts;
-  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: `Phone ${Date.now()}`, people: [ids.grace] });
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Phone ${Date.now()}`,
+    people: [ids.grace],
+  });
   await openConversation(ada, room.id);
   await grace.setViewportSize({ width: 390, height: 844 });
   const touch = await grace.context().newCDPSession(grace);
@@ -311,7 +366,11 @@ test("VAT-17: a voice message is recorded, heard, recorded again and sent; membe
   const [hedy, ada, grace] = accounts;
   const word = `zephyr${Date.now()}`;
   const said = `The launch review moved to ${word}.`;
-  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: `Recording ${word}`, people: [ids.grace] });
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Recording ${word}`,
+    people: [ids.grace],
+  });
   await openConversation(ada, room.id);
   await openConversation(grace, room.id);
   const scope = main(grace);
@@ -335,9 +394,9 @@ test("VAT-17: a voice message is recorded, heard, recorded again and sent; membe
     const stop = scope.getByRole("button", { name: "Stop and listen" });
     const discard = scope.getByRole("button", { name: "Delete recording" });
     await expect(stop.locator("svg")).toHaveCSS("width", "24px");
-    await expect(stop).toHaveCSS("width", await discard.evaluate(button => getComputedStyle(button).width));
+    await expect(stop).toHaveCSS("width", await discard.evaluate((button) => getComputedStyle(button).width));
     await expectInlineStatus(time, status);
-    const background = (button: Locator) => button.evaluate(element => getComputedStyle(element).backgroundColor);
+    const background = (button: Locator) => button.evaluate((element) => getComputedStyle(element).backgroundColor);
     const idle = await background(discard);
     await expect(stop).toHaveCSS("background-color", idle);
     await discard.hover();
@@ -356,13 +415,18 @@ test("VAT-17: a voice message is recorded, heard, recorded again and sent; membe
     await expectInlineStatus(time, status);
     // At the narrowest inline size the entire recording must still fit beside the timer.
     const composer = scope.locator(".ch-field");
-    await composer.evaluate(element => { element.style.maxWidth = "500px"; });
+    await composer.evaluate((element) => {
+      element.style.maxWidth = "500px";
+    });
     await expectInlineStatus(time, status);
     const waveform = scope.locator(".ch-rec .ch-voice-bars");
-    expect(await waveform.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-    await composer.evaluate(element => element.style.removeProperty("max-width"));
+    expect(await waveform.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await composer.evaluate((element) => element.style.removeProperty("max-width"));
     const again = scope.getByRole("button", { name: "Record again" });
-    for (const [button, label] of [[again, "Record again"], [discard, "Delete recording"]] as const) {
+    for (const [button, label] of [
+      [again, "Record again"],
+      [discard, "Delete recording"],
+    ] as const) {
       await expect(button).toHaveText("");
       await expect(button.locator("svg")).toBeVisible();
       await button.hover();
@@ -401,11 +465,25 @@ test("VAT-17: a voice message is recorded, heard, recorded again and sent; membe
     // Ada plays it on the web: what she hears is what the server keeps, a recording every browser plays.
     await clip(ada).getByRole("button", { name: "Play voice message" }).click();
     await expect(clip(ada).getByRole("button", { name: "Pause" })).toBeVisible();
-    const [listed] = (await call<{ messages: Sent[] }>(ada, "chat.message.list", { conversation: room.id })).messages.filter((entry) => entry.voice);
-    expect([listed.text, listed.sender.id, listed.voice?.transcript, listed.voice?.mediaType]).toEqual([said, ids.grace, "ready", "audio/wav"]);
+    const [listed] = (
+      await call<{ messages: Sent[] }>(ada, "chat.message.list", { conversation: room.id })
+    ).messages.filter((entry) => entry.voice);
+    expect([listed.text, listed.sender.id, listed.voice?.transcript, listed.voice?.mediaType]).toEqual([
+      said,
+      ids.grace,
+      "ready",
+      "audio/wav",
+    ]);
     expect(listed.voice!.seconds).toBeGreaterThanOrEqual(2);
-    const kept = await call<{ audio: string; mediaType: string; size: number }>(ada, "chat.voice.get", { conversation: room.id, message: listed.id });
-    expect([kept.mediaType, Buffer.from(kept.audio, "base64").subarray(0, 4).toString("latin1"), kept.size > 64_000]).toEqual(["audio/wav", "RIFF", true]);
+    const kept = await call<{ audio: string; mediaType: string; size: number }>(ada, "chat.voice.get", {
+      conversation: room.id,
+      message: listed.id,
+    });
+    expect([
+      kept.mediaType,
+      Buffer.from(kept.audio, "base64").subarray(0, 4).toString("latin1"),
+      kept.size > 64_000,
+    ]).toEqual(["audio/wav", "RIFF", true]);
 
     // And on a phone: the same message, play a target for a finger, nothing wider than the screen.
     await ada.setViewportSize({ width: 390, height: 844 });
@@ -428,7 +506,9 @@ test("VAT-17: a voice message is recorded, heard, recorded again and sent; membe
     await expect(clip(ada)).toBeVisible();
 
     // It is a message like any other: replied to in a thread, which its sender sees under it.
-    const spoken = timeline(ada).getByRole("article", { name: /^Message from / }).filter({ has: ada.getByRole("group", { name: "Voice message" }) });
+    const spoken = timeline(ada)
+      .getByRole("article", { name: /^Message from / })
+      .filter({ has: ada.getByRole("group", { name: "Voice message" }) });
     await spoken.locator("[data-message-content]").hover();
     await spoken.getByRole("button", { name: "Reply in thread" }).click();
     await expect(thread(ada).getByRole("group", { name: "Voice message" })).toBeVisible();
@@ -436,9 +516,16 @@ test("VAT-17: a voice message is recorded, heard, recorded again and sent; membe
     await reply.fill("Noted, I moved my calendar");
     await reply.press("Enter");
     await expect(message(thread(ada), "Noted, I moved my calendar")).toBeVisible();
-    await expect(timeline(grace).getByRole("article", { name: /^Message from / }).filter({ has: grace.getByRole("group", { name: "Voice message" }) }).getByRole("link", { name: /1 reply/ })).toBeVisible();
+    await expect(
+      timeline(grace)
+        .getByRole("article", { name: /^Message from / })
+        .filter({ has: grace.getByRole("group", { name: "Voice message" }) })
+        .getByRole("link", { name: /1 reply/ }),
+    ).toBeVisible();
     // A voice message's words are not edited: its author is offered no Edit, and Delete is in More options.
-    const own = timeline(grace).getByRole("article", { name: /^Message from / }).filter({ has: grace.getByRole("group", { name: "Voice message" }) });
+    const own = timeline(grace)
+      .getByRole("article", { name: /^Message from / })
+      .filter({ has: grace.getByRole("group", { name: "Voice message" }) });
     await own.locator("[data-message-content]").hover();
     await expect(own.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
     await own.getByRole("button", { name: "More options" }).click();
@@ -465,8 +552,12 @@ async function recognizerOnDevice(page: Page) {
     const fixture: Fixture = { starts: [] };
     type Result = { isFinal: boolean; length: 1; 0: { transcript: string } };
     class Recognition {
-      lang = ""; continuous = false; interimResults = false; maxAlternatives = 1;
-      onstart: (() => void) | null = null; onend: (() => void) | null = null;
+      lang = "";
+      continuous = false;
+      interimResults = false;
+      maxAlternatives = 1;
+      onstart: (() => void) | null = null;
+      onend: (() => void) | null = null;
       onresult: ((event: { resultIndex: number; results: Result[] }) => void) | null = null;
       onerror: ((event: { error: string }) => void) | null = null;
       results: Result[] = [];
@@ -479,7 +570,8 @@ async function recognizerOnDevice(page: Page) {
       say(text: string, final: boolean) {
         const entry: Result = { isFinal: final, length: 1, 0: { transcript: text } };
         const last = this.results[this.results.length - 1];
-        if (last && !last.isFinal) this.results[this.results.length - 1] = entry; else this.results.push(entry);
+        if (last && !last.isFinal) this.results[this.results.length - 1] = entry;
+        else this.results.push(entry);
         this.onresult?.({ resultIndex: this.results.length - 1, results: this.results });
       }
       finish(error?: string) {
@@ -488,21 +580,40 @@ async function recognizerOnDevice(page: Page) {
         if (error) this.onerror?.({ error });
         this.onend?.();
       }
-      stop() { setTimeout(() => { const last = this.results[this.results.length - 1]; if (last && !last.isFinal) this.say(last[0].transcript, true); this.finish(); }, 0); }
-      abort() { setTimeout(() => this.finish("aborted"), 0); }
+      stop() {
+        setTimeout(() => {
+          const last = this.results[this.results.length - 1];
+          if (last && !last.isFinal) this.say(last[0].transcript, true);
+          this.finish();
+        }, 0);
+      }
+      abort() {
+        setTimeout(() => this.finish("aborted"), 0);
+      }
     }
     Object.assign(Recognition.prototype, { processLocally: false });
     Object.assign(Recognition, { available: () => Promise.resolve("available"), install: () => Promise.resolve(true) });
-    for (const name of ["SpeechRecognition", "webkitSpeechRecognition"]) Object.defineProperty(window, name, { configurable: true, value: Recognition });
+    for (const name of ["SpeechRecognition", "webkitSpeechRecognition"])
+      Object.defineProperty(window, name, { configurable: true, value: Recognition });
     Object.defineProperty(window, "fixtureSpeech", { value: fixture });
   });
 }
-const say = (page: Page, text: string, final = false) => page.evaluate(({ text, final }) => (window as unknown as { fixtureSpeech: Fixture }).fixtureSpeech.current!.say(text, final), { text, final });
+const say = (page: Page, text: string, final = false) =>
+  page.evaluate(
+    ({ text, final }) => (window as unknown as { fixtureSpeech: Fixture }).fixtureSpeech.current!.say(text, final),
+    { text, final },
+  );
 
-test("VAT-11: in an encrypted conversation dictation is hidden where only the server may listen; with the device allowed, speech is recognized there and no audio reaches the server", async ({ browser }) => {
+test("VAT-11: in an encrypted conversation dictation is hidden where only the server may listen; with the device allowed, speech is recognized there and no audio reaches the server", async ({
+  browser,
+}) => {
   test.setTimeout(180_000);
   const [hedy, ada] = accounts;
-  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: `Sealed ${Date.now()}`, people: [ids.grace] });
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Sealed ${Date.now()}`,
+    people: [ids.grace],
+  });
   await openConversation(ada, room.id);
   // A browser of Grace's own for this case, with a recognizer on the device and the page told its conversation is encrypted.
   const others = await prepareAccounts(browser, "Grace Hopper");
@@ -512,7 +623,7 @@ test("VAT-11: in an encrypted conversation dictation is hidden where only the se
     await recognizerOnDevice(grace);
     await grace.route("**/workspace-api/capabilities/chat.conversation.get", async (route) => {
       const response = await route.fetch();
-      await route.fulfill({ response, json: { ...await response.json(), encrypted: true } });
+      await route.fulfill({ response, json: { ...(await response.json()), encrypted: true } });
     });
     const scope = main(grace);
     const mic = dictate(scope);
@@ -521,7 +632,9 @@ test("VAT-11: in an encrypted conversation dictation is hidden where only the se
     await openConversation(grace, room.id);
     await expect(mic).toHaveCount(0);
     await expect(microphone(scope)).toHaveCount(0);
-    const refused = await grace.request.post(api("models/voice/sessions"), { data: { use: "chat.voice", encrypted: true, recognizers: ["device"] } });
+    const refused = await grace.request.post(api("models/voice/sessions"), {
+      data: { use: "chat.voice", encrypted: true, recognizers: ["device"] },
+    });
     expect([refused.status(), (await refused.json()).detail]).toEqual([403, { voice: "device_only" }]);
 
     // The organization allows engines on the device: the page listens there, and says so.
@@ -533,9 +646,16 @@ test("VAT-11: in an encrypted conversation dictation is hidden where only the se
     const sockets: string[] = [];
     grace.on("request", (request) => {
       const url = new URL(request.url());
-      if (url.pathname.startsWith("/workspace-api/")) requests.push({ path: url.pathname, type: request.headers()["content-type"] ?? "", body: request.postData() ?? "" });
+      if (url.pathname.startsWith("/workspace-api/"))
+        requests.push({
+          path: url.pathname,
+          type: request.headers()["content-type"] ?? "",
+          body: request.postData() ?? "",
+        });
     });
-    grace.on("websocket", (socket) => { sockets.push(socket.url()); });
+    grace.on("websocket", (socket) => {
+      sockets.push(socket.url());
+    });
     await mic.click();
     await expect(listening(scope)).toHaveText("Listening on this device");
     await say(grace, "The keys are");
@@ -551,16 +671,30 @@ test("VAT-11: in an encrypted conversation dictation is hidden where only the se
 
     // The session was asked for as an encrypted conversation's, and recognized with the device's recognizer held to the device.
     const started = requests.find((entry) => entry.path === "/workspace-api/models/voice/sessions");
-    expect(JSON.parse(started!.body)).toMatchObject({ use: "chat.voice", encrypted: true, recognizers: expect.arrayContaining(["device"]) });
-    expect((await grace.evaluate(() => (window as unknown as { fixtureSpeech: Fixture }).fixtureSpeech.starts)).map((entry) => entry.local)).toEqual([true]);
+    expect(JSON.parse(started!.body)).toMatchObject({
+      use: "chat.voice",
+      encrypted: true,
+      recognizers: expect.arrayContaining(["device"]),
+    });
+    expect(
+      (await grace.evaluate(() => (window as unknown as { fixtureSpeech: Fixture }).fixtureSpeech.starts)).map(
+        (entry) => entry.local,
+      ),
+    ).toEqual([true]);
     // No audio reached the server: no socket for it, no request that carries audio, and what was said is in one request
     // alone, the message Grace sent. No speech engine of the server was asked.
     expect(sockets.filter((url) => url.includes("/models/voice"))).toEqual([]);
     expect(requests.filter((entry) => entry.type.startsWith("audio/"))).toEqual([]);
-    expect(requests.filter((entry) => entry.body.includes("vault")).map((entry) => entry.path)).toEqual(["/workspace-api/capabilities/chat.message.send"]);
+    expect(requests.filter((entry) => entry.body.includes("vault")).map((entry) => entry.path)).toEqual([
+      "/workspace-api/capabilities/chat.message.send",
+    ]);
     expect(await speechAsked()).toEqual([]);
     // The audit says that the session ran, on the device, and how it ended; it has neither audio nor words to say.
-    const sessions = await call<{ operation: { use: string; engine: string; ending: string } }[]>(hedy, "admin.audit.list", { capability: "models.voice.session" });
+    const sessions = await call<{ operation: { use: string; engine: string; ending: string } }[]>(
+      hedy,
+      "admin.audit.list",
+      { capability: "models.voice.session" },
+    );
     const session = sessions.find((entry) => entry.operation.engine === "device");
     expect([session?.operation.use, session?.operation.ending]).toEqual(["chat.voice", "reviewed"]);
     expect(JSON.stringify(sessions)).not.toContain("vault");

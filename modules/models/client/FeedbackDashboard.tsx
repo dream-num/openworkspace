@@ -1,23 +1,21 @@
-import { displayDate } from "@open-workspace/client-core/model";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  capability,
-  useFeedbackCapabilityReady,
-} from "@open-workspace/client-core/ai-feedback";
+import { capability, useFeedbackCapabilityReady } from "@open-workspace/client-core/ai-feedback";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  feedbackEvalCandidateStates,
-  feedbackRequestTargetKinds,
-  type FeedbackEvalCandidate,
-  type FeedbackEvalCandidateState,
-  type FeedbackRequest,
-  type FeedbackRequestTargetKind,
-  type FeedbackStats,
-  type FeedbackStatsBucket,
+import { feedbackEvalCandidateStates, feedbackRequestTargetKinds } from "@open-workspace/core/ai-feedback";
+import type {
+  FeedbackEvalCandidate,
+  FeedbackEvalCandidateState,
+  FeedbackRequest,
+  FeedbackRequestTargetKind,
+  FeedbackStats,
+  FeedbackStatsBucket,
 } from "@open-workspace/core/ai-feedback";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 
 interface DeptSummary {
   id: string;
@@ -84,15 +82,23 @@ function StatsBucketTable({
           </thead>
           <tbody>
             {buckets.map((bucket) => (
-              <tr key={bucket.key} data-bucket-key={bucket.key} data-bucket-suppressed={bucket.suppressed ? "true" : "false"}>
+              <tr
+                key={bucket.key}
+                data-bucket-key={bucket.key}
+                data-bucket-suppressed={bucket.suppressed ? "true" : "false"}
+              >
                 <td className="ad-record-title">{bucket.label}</td>
                 {bucket.suppressed ? (
                   <td colSpan={4}>{t("models.feedback.suppressed", { count: bucket.minimumGroupSize })}</td>
                 ) : (
                   <>
                     <td data-label={t("models.feedback.colGood")}>{bucket.goodCount ?? 0}</td>
-                    <td data-label={t("models.feedback.colBad")}>{(bucket.badCount ?? 0) + (bucket.problemCount ?? 0)}</td>
-                    <td data-label={t("models.feedback.colBadRate")}>{`${Math.round((bucket.badRate ?? 0) * 100)}%`}</td>
+                    <td data-label={t("models.feedback.colBad")}>
+                      {(bucket.badCount ?? 0) + (bucket.problemCount ?? 0)}
+                    </td>
+                    <td
+                      data-label={t("models.feedback.colBadRate")}
+                    >{`${Math.round((bucket.badRate ?? 0) * 100)}%`}</td>
                     <td data-label={t("models.feedback.colReasons")}>
                       {bucket.mainReasons.length > 0 ? (
                         <div className="md-chips">
@@ -102,7 +108,9 @@ function StatsBucketTable({
                             </span>
                           ))}
                         </div>
-                      ) : "—"}
+                      ) : (
+                        "—"
+                      )}
                     </td>
                   </>
                 )}
@@ -167,40 +175,49 @@ export function FeedbackDashboard({
     };
   }, []);
 
-  const loadFeedback = useCallback(async (filterState: FeedbackEvalCandidateState) => {
-    const seq = ++loadSeqRef.current;
-    if (!enabled) {
-      if (mountedRef.current) {
-        setStats(undefined);
-        setRequests([]);
-        setCandidates([]);
-        setGroups([]);
+  const loadFeedback = useCallback(
+    async (filterState: FeedbackEvalCandidateState) => {
+      const seq = ++loadSeqRef.current;
+      if (!enabled) {
+        if (mountedRef.current) {
+          setStats(undefined);
+          setRequests([]);
+          setCandidates([]);
+          setGroups([]);
+        }
+        return;
       }
-      return;
-    }
-    try {
-      const [statsRes, reqRes, candRes, groupRes] = await Promise.all([
-        callCapability<FeedbackStats>("copilot.feedback.stats", {}),
-        callCapability<{ requests: FeedbackRequest[] }>("copilot.feedbackRequest.list", {}),
-        callCapability<{ candidates: FeedbackEvalCandidate[] }>("copilot.feedback.candidates.list", { state: filterState }),
-        callCapability<GroupSummary[]>("organization.group.list", {}).catch(() => [] as GroupSummary[]),
-      ]);
-      if (!mountedRef.current || loadSeqRef.current !== seq) return;
-      setStats(statsRes);
-      setRequests(reqRes.requests ?? []);
-      setCandidates(candRes.candidates ?? []);
-      setGroups(Array.isArray(groupRes) ? groupRes : []);
-      setFailure("");
-    } catch (err) {
-      if (mountedRef.current && loadSeqRef.current === seq) {
-        setFailure(errorText(err));
+      try {
+        const [statsRes, reqRes, candRes, groupRes] = await Promise.all([
+          callCapability<FeedbackStats>("copilot.feedback.stats", {}),
+          callCapability<{ requests: FeedbackRequest[] }>("copilot.feedbackRequest.list", {}),
+          callCapability<{ candidates: FeedbackEvalCandidate[] }>("copilot.feedback.candidates.list", {
+            state: filterState,
+          }),
+          callCapability<GroupSummary[]>("organization.group.list", {}).catch(() => [] as GroupSummary[]),
+        ]);
+        if (!mountedRef.current || loadSeqRef.current !== seq) return;
+        setStats(statsRes);
+        setRequests(reqRes.requests ?? []);
+        setCandidates(candRes.candidates ?? []);
+        setGroups(Array.isArray(groupRes) ? groupRes : []);
+        setFailure("");
+      } catch (err) {
+        if (mountedRef.current && loadSeqRef.current === seq) {
+          setFailure(errorText(err));
+        }
       }
-    }
-  }, [enabled]);
+    },
+    [enabled],
+  );
 
-  useEffect(() => {
-    void loadFeedback(candidateState);
-  }, [loadFeedback, candidateState]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadFeedback(candidateState);
+      }),
+    [loadFeedback, candidateState],
+  );
 
   if (!enabled) return null;
 
@@ -274,7 +291,9 @@ export function FeedbackDashboard({
         ...(decision === "accept" && guidance ? { expectedGuidance: guidance } : {}),
       });
       if (!mountedRef.current) return;
-      setStatusNote(t(decision === "accept" ? "models.feedback.candidateAccepted" : "models.feedback.candidateDismissed"));
+      setStatusNote(
+        t(decision === "accept" ? "models.feedback.candidateAccepted" : "models.feedback.candidateDismissed"),
+      );
       await loadFeedback(candidateState);
     } catch (err) {
       if (mountedRef.current) setFailure(errorText(err));
@@ -283,14 +302,23 @@ export function FeedbackDashboard({
     }
   }
 
-  const deptName = (id: string) => departments.find((d) => d.id === id)?.displayPath ?? departments.find((d) => d.id === id)?.name ?? id;
+  const deptName = (id: string) =>
+    departments.find((d) => d.id === id)?.displayPath ?? departments.find((d) => d.id === id)?.name ?? id;
   const groupName = (id: string) => groups.find((g) => g.id === id)?.name ?? id;
   const formatDate = (ms: number) => displayDate(ms, locale, { dateStyle: "medium" });
 
   return (
     <>
-      {failure && <p className="ad-error" role="alert">{failure}</p>}
-      {statusNote && <p className="md-notice" role="status">{statusNote}</p>}
+      {failure && (
+        <p className="ad-error" role="alert">
+          {failure}
+        </p>
+      )}
+      {statusNote && (
+        <p className="md-notice">
+          <output>{statusNote}</output>
+        </p>
+      )}
 
       {/* Feedback Quality & Reasons (X.4 / X.6 S.1 suppression) */}
       <section
@@ -308,8 +336,8 @@ export function FeedbackDashboard({
           </button>
         </div>
 
-        {stats && (
-          stats.overall.suppressed ? (
+        {stats &&
+          (stats.overall.suppressed ? (
             <div className="md-suppressed-box" data-testid="learning-feedback-overall" data-suppressed="true">
               <strong>{t("models.feedback.suppressed", { count: stats.overall.minimumGroupSize })}</strong>
               <p className="md-hint">{t("models.feedback.suppressedBreakdowns")}</p>
@@ -323,7 +351,9 @@ export function FeedbackDashboard({
                 </div>
                 <div className="md-kpi">
                   <span className="md-kpi-label">{t("models.feedback.colBad")}</span>
-                  <span className="md-kpi-value">{(stats.overall.badCount ?? 0) + (stats.overall.problemCount ?? 0)}</span>
+                  <span className="md-kpi-value">
+                    {(stats.overall.badCount ?? 0) + (stats.overall.problemCount ?? 0)}
+                  </span>
                 </div>
                 <div className="md-kpi">
                   <span className="md-kpi-label">{t("models.feedback.colBadRate")}</span>
@@ -333,20 +363,47 @@ export function FeedbackDashboard({
                   <span className="md-kpi-label">{t("models.feedback.colReasons")}</span>
                   <span className="md-kpi-value">
                     {stats.overall.mainReasons.length > 0
-                      ? stats.overall.mainReasons.slice(0, 2).map((r) => `${t(`workspace.feedback.reason.${r.reason}`)} (${r.count})`).join(", ")
+                      ? stats.overall.mainReasons
+                          .slice(0, 2)
+                          .map((r) => `${t(`workspace.feedback.reason.${r.reason}`)} (${r.count})`)
+                          .join(", ")
                       : "—"}
                   </span>
                 </div>
               </div>
 
-              <StatsBucketTable title={t("models.feedback.byTask")} buckets={stats.byTask} emptyLabel={t("models.feedback.emptyStats")} dimension="task" />
-              <StatsBucketTable title={t("models.feedback.byRelease")} buckets={stats.byRelease} emptyLabel={t("models.feedback.emptyStats")} dimension="release" />
-              <StatsBucketTable title={t("models.feedback.bySkill")} buckets={stats.bySkill} emptyLabel={t("models.feedback.emptyStats")} dimension="skill" />
-              <StatsBucketTable title={t("models.feedback.byDepartment")} buckets={stats.byDepartment} emptyLabel={t("models.feedback.emptyStats")} dimension="department" />
-              <StatsBucketTable title={t("models.feedback.byRequest")} buckets={stats.byFeedbackRequest} emptyLabel={t("models.feedback.emptyStats")} dimension="request" />
+              <StatsBucketTable
+                title={t("models.feedback.byTask")}
+                buckets={stats.byTask}
+                emptyLabel={t("models.feedback.emptyStats")}
+                dimension="task"
+              />
+              <StatsBucketTable
+                title={t("models.feedback.byRelease")}
+                buckets={stats.byRelease}
+                emptyLabel={t("models.feedback.emptyStats")}
+                dimension="release"
+              />
+              <StatsBucketTable
+                title={t("models.feedback.bySkill")}
+                buckets={stats.bySkill}
+                emptyLabel={t("models.feedback.emptyStats")}
+                dimension="skill"
+              />
+              <StatsBucketTable
+                title={t("models.feedback.byDepartment")}
+                buckets={stats.byDepartment}
+                emptyLabel={t("models.feedback.emptyStats")}
+                dimension="department"
+              />
+              <StatsBucketTable
+                title={t("models.feedback.byRequest")}
+                buckets={stats.byFeedbackRequest}
+                emptyLabel={t("models.feedback.emptyStats")}
+                dimension="request"
+              />
             </>
-          )
-        )}
+          ))}
       </section>
 
       {/* Level 3 Targeted Feedback Requests (X.1) */}
@@ -371,9 +428,14 @@ export function FeedbackDashboard({
             </label>
             <label className="md-field">
               <span>{t("models.feedback.targetKind")}</span>
-              <SelectControl value={targetKind} onChange={(e) => setTargetKind(e.target.value as FeedbackRequestTargetKind)}>
+              <SelectControl
+                value={targetKind}
+                onChange={(e) => setTargetKind(e.target.value as FeedbackRequestTargetKind)}
+              >
                 {feedbackRequestTargetKinds.map((kind) => (
-                  <option key={kind} value={kind}>{t(`models.feedback.targetKind.${kind}`)}</option>
+                  <option key={kind} value={kind}>
+                    {t(`models.feedback.targetKind.${kind}`)}
+                  </option>
                 ))}
               </SelectControl>
             </label>
@@ -404,7 +466,9 @@ export function FeedbackDashboard({
               <SelectControl value={targetDeptId} onChange={(e) => setTargetDeptId(e.target.value)}>
                 <option value="">{t("models.feedback.selectDepartment")}</option>
                 {departments.map((d) => (
-                  <option key={d.id} value={d.id}>{d.displayPath ?? d.name}</option>
+                  <option key={d.id} value={d.id}>
+                    {d.displayPath ?? d.name}
+                  </option>
                 ))}
               </SelectControl>
             </label>
@@ -413,7 +477,9 @@ export function FeedbackDashboard({
               <SelectControl value={targetGroupId} onChange={(e) => setTargetGroupId(e.target.value)}>
                 <option value="">{t("models.feedback.selectGroup")}</option>
                 {groups.map((g) => (
-                  <option key={g.id} value={g.id}>{g.name}</option>
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
                 ))}
               </SelectControl>
             </label>
@@ -450,7 +516,9 @@ export function FeedbackDashboard({
             <button
               type="submit"
               className="ad-button primary"
-              disabled={busy || !askerLabel.trim() || !targetId.trim() || !targetLabel.trim() || !endsOn || !hasAudience}
+              disabled={
+                busy || !askerLabel.trim() || !targetId.trim() || !targetLabel.trim() || !endsOn || !hasAudience
+              }
               data-testid="create-feedback-request-submit"
             >
               {t("models.feedback.createRequest")}
@@ -474,20 +542,25 @@ export function FeedbackDashboard({
             </thead>
             <tbody>
               {requests.map((req) => {
-                const audienceParts = [
-                  ...req.targetDepartments.map(deptName),
-                  ...req.targetGroups.map(groupName),
-                ];
+                const audienceParts = [...req.targetDepartments.map(deptName), ...req.targetGroups.map(groupName)];
                 return (
                   <tr key={req.id} data-feedback-request-id={req.id} data-request-status={req.status}>
-                    <td><strong>{req.askerLabel}</strong></td>
+                    <td>
+                      <strong>{req.askerLabel}</strong>
+                    </td>
                     <td>
                       <strong>{req.targetLabel}</strong>
-                      <span className="md-sub">{t(`models.feedback.targetKind.${req.targetKind}`)} · <code>{req.targetId}</code></span>
+                      <span className="md-sub">
+                        {t(`models.feedback.targetKind.${req.targetKind}`)} · <code>{req.targetId}</code>
+                      </span>
                     </td>
-                    <td>{audienceParts.length > 0 ? audienceParts.join(", ") : t("models.feedback.audienceEveryone")}</td>
+                    <td>
+                      {audienceParts.length > 0 ? audienceParts.join(", ") : t("models.feedback.audienceEveryone")}
+                    </td>
                     <td>{formatDate(req.endsAt)}</td>
-                    <td><span className="ad-status">{t(`models.feedback.requestStatus.${req.status}`)}</span></td>
+                    <td>
+                      <span className="ad-status">{t(`models.feedback.requestStatus.${req.status}`)}</span>
+                    </td>
                     <td className="md-row-actions">
                       {req.status === "active" && (
                         <button
@@ -523,9 +596,13 @@ export function FeedbackDashboard({
               value={candidateState}
               onChange={(e) => setCandidateState(e.target.value as FeedbackEvalCandidateState)}
             >
-              {feedbackEvalCandidateStates.filter((s) => s !== "none").map((state) => (
-                <option key={state} value={state}>{t(`models.feedback.candidateState.${state}`)}</option>
-              ))}
+              {feedbackEvalCandidateStates
+                .filter((s) => s !== "none")
+                .map((state) => (
+                  <option key={state} value={state}>
+                    {t(`models.feedback.candidateState.${state}`)}
+                  </option>
+                ))}
             </SelectControl>
           </label>
         </div>
@@ -540,19 +617,25 @@ export function FeedbackDashboard({
                 <div className="md-heading">
                   <div className="md-chips">
                     <span className="md-badge-role">{t(`models.feedback.outputKind.${cand.outputKind}`)}</span>
-                    {cand.taskId && <span className="md-chip">{t("models.feedback.tagTask", { id: cand.taskId })}</span>}
-                    {cand.skillId && <span className="md-chip">{t("models.feedback.tagSkill", { id: cand.skillId })}</span>}
-                    {cand.releaseId && <span className="md-chip">{t("models.feedback.tagRelease", { id: cand.releaseId })}</span>}
+                    {cand.taskId && (
+                      <span className="md-chip">{t("models.feedback.tagTask", { id: cand.taskId })}</span>
+                    )}
+                    {cand.skillId && (
+                      <span className="md-chip">{t("models.feedback.tagSkill", { id: cand.skillId })}</span>
+                    )}
+                    {cand.releaseId && (
+                      <span className="md-chip">{t("models.feedback.tagRelease", { id: cand.releaseId })}</span>
+                    )}
                     {cand.reasons.map((reason) => (
-                      <span key={reason} className="md-badge-override">{t(`workspace.feedback.reason.${reason}`)}</span>
+                      <span key={reason} className="md-badge-override">
+                        {t(`workspace.feedback.reason.${reason}`)}
+                      </span>
                     ))}
                   </div>
                   <span className="ad-status">{t(`models.feedback.candidateState.${cand.evalCandidateState}`)}</span>
                 </div>
                 <p className="md-fb-note-text">{cand.note}</p>
-                {cand.outputSnapshot?.text && (
-                  <pre className="md-sample-pre">{cand.outputSnapshot.text}</pre>
-                )}
+                {cand.outputSnapshot?.text && <pre className="md-sample-pre">{cand.outputSnapshot.text}</pre>}
                 {cand.evalCandidateState === "offered" && (
                   <div className="md-fb-candidate-actions">
                     <input

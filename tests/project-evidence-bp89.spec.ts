@@ -7,7 +7,7 @@ test("a saved evidence link opens the project list without fetching the retired 
   const [, ada] = accounts;
   try {
     const requests: string[] = [];
-    ada.on("request", request => {
+    ada.on("request", (request) => {
       if (/projects\.(decision|evidence)\.|\/projects\/decisions\//.test(request.url())) requests.push(request.url());
     });
     const link = decisionAnchorHref(

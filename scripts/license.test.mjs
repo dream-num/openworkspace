@@ -78,7 +78,15 @@ test("parseLicenseArgs parses set, status, clear, shorthand positional path, and
   assert.equal(shorthand.command, "set");
   assert.equal(shorthand.options.file, "./license-univer.zip");
 
-  const split = parseLicenseArgs(["set", "--license-file", "a.txt", "--key-file=b.txt", "--data", "./d", "--no-verify"]);
+  const split = parseLicenseArgs([
+    "set",
+    "--license-file",
+    "a.txt",
+    "--key-file=b.txt",
+    "--data",
+    "./d",
+    "--no-verify",
+  ]);
   assert.equal(split.options.licenseFile, "a.txt");
   assert.equal(split.options.keyFile, "b.txt");
   assert.equal(split.options.data, "./d");
@@ -108,7 +116,10 @@ test("parseLicenseInput and readLicenseSource support ZIP, JSON, folder, split f
   });
 
   const jsonPath = join(dir, "license.json");
-  await writeFile(jsonPath, JSON.stringify({ license: "JSON-LIC", licenseKey: "JSON-KEY", browserLicense: "BROWSER-LIC" }));
+  await writeFile(
+    jsonPath,
+    JSON.stringify({ license: "JSON-LIC", licenseKey: "JSON-KEY", browserLicense: "BROWSER-LIC" }),
+  );
   assert.deepEqual(await readLicenseSource({ file: jsonPath }), {
     license: "JSON-LIC",
     licenseKey: "JSON-KEY",
@@ -137,14 +148,22 @@ test("parseLicenseInput and readLicenseSource support ZIP, JSON, folder, split f
     () => parseLicenseInput(`{"license":"${secretLeak}"}`),
     (err) => err instanceof Error && !err.message.includes(secretLeak),
   );
-  assert.throws(() => parseLicenseInput(makeZip([
-    { name: "../license.txt", content: secretLeak },
-    { name: "licenseKey.txt", content: "key" },
-  ])));
-  assert.throws(() => parseLicenseInput(makeZip([
-    { name: "license.txt", content: secretLeak, flags: 0x1 },
-    { name: "licenseKey.txt", content: "key", flags: 0x1 },
-  ])));
+  assert.throws(() =>
+    parseLicenseInput(
+      makeZip([
+        { name: "../license.txt", content: secretLeak },
+        { name: "licenseKey.txt", content: "key" },
+      ]),
+    ),
+  );
+  assert.throws(() =>
+    parseLicenseInput(
+      makeZip([
+        { name: "license.txt", content: secretLeak, flags: 0x1 },
+        { name: "licenseKey.txt", content: "key", flags: 0x1 },
+      ]),
+    ),
+  );
 });
 
 test("writeEnvLicense, writeDataLicense and clearEnvLicense preserve unrelated settings, enforce 0600, and protect .env.example", async (t) => {
@@ -171,7 +190,11 @@ test("writeEnvLicense, writeDataLicense and clearEnvLicense preserve unrelated s
   assert.match(v2, /WORKSPACE_AUTH=accounts/);
 
   // Data dir license.json write.
-  const dataFile = await writeDataLicense(dataDir, { license: "lic-v2", licenseKey: "key-v2", browserLicense: "browser-v2" });
+  const dataFile = await writeDataLicense(dataDir, {
+    license: "lic-v2",
+    licenseKey: "key-v2",
+    browserLicense: "browser-v2",
+  });
   if (process.platform !== "win32") assert.equal((await stat(dataFile)).mode & 0o777, 0o600);
   assert.deepEqual(JSON.parse(await readFile(dataFile, "utf8")), { license: "lic-v2", licenseKey: "key-v2" });
 
@@ -189,7 +212,10 @@ test("writeEnvLicense, writeDataLicense and clearEnvLicense preserve unrelated s
   assert.equal(existsSync(onlyLicense), false);
 
   // Refuses .env.example.
-  await assert.rejects(() => writeEnvLicense(join(dir, ".env.example"), { license: "a", licenseKey: "b", browserLicense: "a" }), /\.env\.example/);
+  await assert.rejects(
+    () => writeEnvLicense(join(dir, ".env.example"), { license: "a", licenseKey: "b", browserLicense: "a" }),
+    /\.env\.example/,
+  );
 });
 
 test("CLI status, set (with SDK rejection check and --no-verify), and clear work end to end without printing secrets", async (t) => {
@@ -199,7 +225,10 @@ test("CLI status, set (with SDK rejection check and --no-verify), and clear work
   const dataDir = join(dir, "data");
 
   // Default status against bundled dev license.
-  const devStatus = spawnSync(process.execPath, [SCRIPT, "status", "--target", envFile, "--json"], { cwd: ROOT, encoding: "utf8" });
+  const devStatus = spawnSync(process.execPath, [SCRIPT, "status", "--target", envFile, "--json"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
   assert.equal(devStatus.status, 0, devStatus.stderr);
   const parsedStatus = JSON.parse(devStatus.stdout);
   assert.equal(parsedStatus.source, "development");
@@ -212,11 +241,17 @@ test("CLI status, set (with SDK rejection check and --no-verify), and clear work
   const badSecret = "INVALID-SECRET-LICENSE-NEVER-PRINT";
   const badKey = "INVALID-SECRET-KEY-NEVER-PRINT";
   const badZip = join(dir, "bad.zip");
-  await writeFile(badZip, makeZip([
-    { name: "license.txt", content: badSecret },
-    { name: "licenseKey.txt", content: badKey },
-  ]));
-  const rejected = spawnSync(process.execPath, [SCRIPT, "set", badZip, "--target", envFile], { cwd: ROOT, encoding: "utf8" });
+  await writeFile(
+    badZip,
+    makeZip([
+      { name: "license.txt", content: badSecret },
+      { name: "licenseKey.txt", content: badKey },
+    ]),
+  );
+  const rejected = spawnSync(process.execPath, [SCRIPT, "set", badZip, "--target", envFile], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
   assert.notEqual(rejected.status, 0);
   assert.equal(existsSync(envFile), false);
   const combinedRejected = `${rejected.stdout}\n${rejected.stderr}`;
@@ -224,7 +259,11 @@ test("CLI status, set (with SDK rejection check and --no-verify), and clear work
   assert.equal(combinedRejected.includes(badKey), false);
 
   // --no-verify writes .env.local and --data/license.json, never echoing secrets, and clear reverts cleanly.
-  const saved = spawnSync(process.execPath, [SCRIPT, "set", badZip, "--target", envFile, "--data", dataDir, "--no-verify", "--json"], { cwd: ROOT, encoding: "utf8" });
+  const saved = spawnSync(
+    process.execPath,
+    [SCRIPT, "set", badZip, "--target", envFile, "--data", dataDir, "--no-verify", "--json"],
+    { cwd: ROOT, encoding: "utf8" },
+  );
   assert.equal(saved.status, 0, saved.stderr);
   assert.equal(saved.stdout.includes(badSecret), false);
   assert.equal(saved.stdout.includes(badKey), false);
@@ -232,7 +271,10 @@ test("CLI status, set (with SDK rejection check and --no-verify), and clear work
   assert.equal(existsSync(envFile), true);
   assert.equal(existsSync(join(dataDir, "license.json")), true);
 
-  const cleared = spawnSync(process.execPath, [SCRIPT, "clear", "--target", envFile, "--data", dataDir, "--json"], { cwd: ROOT, encoding: "utf8" });
+  const cleared = spawnSync(process.execPath, [SCRIPT, "clear", "--target", envFile, "--data", dataDir, "--json"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
   assert.equal(cleared.status, 0, cleared.stderr);
   assert.equal(JSON.parse(cleared.stdout).cleared, true);
   assert.equal(existsSync(envFile), false);

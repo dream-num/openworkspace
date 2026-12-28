@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { main as here, type Terminal } from "./cli.ts";
+import { main as here } from "./cli.ts";
+import type { Terminal } from "./cli.ts";
 
 /*
  * The command line has two programs: this package, and the desktop client's in Rust (apps/desktop/command). One set of
@@ -13,7 +14,8 @@ const program = process.env.OWS_COMMAND;
 /** What the program says is parted by this, since one thing said can be many lines. */
 const parted = "\u001e\n";
 
-export const main: typeof here = (argv, terminal, env) => program ? there(program, argv, terminal, env ?? {}) : here(argv, terminal, env);
+export const main: typeof here = (argv, terminal, env) =>
+  program ? there(program, argv, terminal, env ?? {}) : here(argv, terminal, env);
 
 async function there(program: string, argv: string[], terminal: Terminal, env: Record<string, string | undefined>) {
   let broken: unknown;
@@ -30,10 +32,16 @@ async function there(program: string, argv: string[], terminal: Terminal, env: R
       const { "x-testing-url": url, host: _host, connection: _connection, ...sent } = request.headers;
       const text = /json|urlencoded/.test(sent["content-type"] ?? "");
       const answer = await terminal.fetch(String(url), {
-        method: request.method, headers: sent as Record<string, string>,
-        ...(bytes.length || request.method === "PUT" ? { body: text ? bytes.toString("utf8") : new Uint8Array(bytes) } : {}),
+        method: request.method,
+        headers: sent as Record<string, string>,
+        ...(bytes.length || request.method === "PUT"
+          ? { body: text ? bytes.toString("utf8") : new Uint8Array(bytes) }
+          : {}),
       });
-      response.writeHead(answer.status, { ...Object.fromEntries(answer.headers), "set-cookie": answer.headers.getSetCookie() });
+      response.writeHead(answer.status, {
+        ...Object.fromEntries(answer.headers),
+        "set-cookie": answer.headers.getSetCookie(),
+      });
       response.end(Buffer.from(await answer.arrayBuffer()));
     } catch (error) {
       broken ??= error;
@@ -44,17 +52,26 @@ async function there(program: string, argv: string[], terminal: Terminal, env: R
   const child = spawn(program, argv, {
     cwd: terminal.cwd,
     env: {
-      PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ...env, XDG_CONFIG_HOME: terminal.configDirectory,
-      OWS_TESTING: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`, ...(terminal.interactive ? { OWS_TESTING_INTERACTIVE: "1" } : {}),
+      PATH: process.env.PATH,
+      SystemRoot: process.env.SystemRoot,
+      ...env,
+      XDG_CONFIG_HOME: terminal.configDirectory,
+      OWS_TESTING: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`,
+      ...(terminal.interactive ? { OWS_TESTING_INTERACTIVE: "1" } : {}),
     },
   });
-  let out = "", err = "";
-  child.stdout.setEncoding("utf8").on("data", (text: string) => { out += text; });
-  child.stderr.setEncoding("utf8").on("data", (text: string) => { err += text; });
+  let out = "",
+    err = "";
+  child.stdout.setEncoding("utf8").on("data", (text: string) => {
+    out += text;
+  });
+  child.stderr.setEncoding("utf8").on("data", (text: string) => {
+    err += text;
+  });
   const ended = new Promise<number | null>((resolve) => child.on("close", resolve));
   // A command that reads nothing may be done before its input is written, which closes the pipe.
   child.stdin.on("error", () => undefined);
-  child.stdin.end(await terminal.stdin?.() ?? "");
+  child.stdin.end((await terminal.stdin?.()) ?? "");
   const code = await ended;
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));

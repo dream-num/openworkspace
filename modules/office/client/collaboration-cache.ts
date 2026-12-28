@@ -14,7 +14,9 @@ export async function flushCollaborationCache(cache: CollaborationCache, key: st
     try {
       await Promise.race([
         cache.exhaustSavingTask(),
-        new Promise<never>((_, reject) => { timer = setTimeout(() => reject(timedOut()), remaining); }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(timedOut()), remaining);
+        }),
       ]);
     } finally {
       clearTimeout(timer);
@@ -66,7 +68,8 @@ const SENDS = 3000;
  * sent first, so that the others see them now, unless that takes long.
  */
 export function leaving(isOffline: () => boolean) {
-  let asked = 0, last = 0;
+  let asked = 0,
+    last = 0;
   return (now = Date.now()) => {
     // It is asked again and again while somebody waits. After a pause it is about another time of leaving.
     if (now - last > 1000) asked = now;

@@ -1,8 +1,8 @@
 import { subscribeSession } from "@open-workspace/client-core/account";
-import { useLocale } from "@open-workspace/client-core/i18n";
-import { useEffect, useState } from "react";
 import { capabilityAvailability } from "@open-workspace/client-core/capabilities";
+import { useLocale } from "@open-workspace/client-core/i18n";
 import type { Availability } from "@open-workspace/core/capability";
+import { useEffect, useState } from "react";
 
 /** A capability’s id, as the catalog names it. */
 export const capability = (id: string) => id;
@@ -30,7 +30,10 @@ function useEntry(id: string, retryMissing = false) {
     };
     refresh();
     const stop = subscribeSession(refresh);
-    return () => { revision++; stop(); };
+    return () => {
+      revision++;
+      stop();
+    };
   }, [id, locale, retryMissing]);
   return entry;
 }
@@ -42,7 +45,7 @@ function useEntry(id: string, retryMissing = false) {
 export function useOffered(id: string) {
   const entry = useEntry(id);
   if (!entry || entry === "failed") return null;
-  return entry.state === "ready" ? true : entry.reason ?? "";
+  return entry.state === "ready" ? true : (entry.reason ?? "");
 }
 
 /** Whether Copilot can answer here, and why not: no model chosen, the service off (AI-03, EXT-11). */

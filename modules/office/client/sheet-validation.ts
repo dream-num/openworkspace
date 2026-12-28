@@ -1,4 +1,5 @@
-import { DataValidationRenderMode, DataValidationType, LocaleService, type Injector } from "@univerjs/core";
+import { DataValidationRenderMode, DataValidationType, LocaleService } from "@univerjs/core";
+import type { Injector } from "@univerjs/core";
 
 export interface SheetValidationRuleInput {
   type: DataValidationType;

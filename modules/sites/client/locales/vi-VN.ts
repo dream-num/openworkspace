@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "Dữ liệu của {name}",
   "sites.dashboard.create": "Tạo và liên kết bảng tính mẫu",
   "sites.dashboard.retry": "Thử liên kết lại bảng tính đã tạo",
-  "sites.dashboard.growth": "Chọn ngày (YYYY-MM-DD), kênh, lượt truy cập và lượt kích hoạt. Hãy dùng số không âm. Trang tổng quan cộng các hàng theo ngày.",
-  "sites.dashboard.revenue": "Chọn tháng (YYYY-MM), kênh, doanh số và tiền hoàn. Dùng số tiền không âm bằng USD. Doanh thu thuần tháng là doanh số trừ tiền hoàn.",
+  "sites.dashboard.growth":
+    "Chọn ngày (YYYY-MM-DD), kênh, lượt truy cập và lượt kích hoạt. Hãy dùng số không âm. Trang tổng quan cộng các hàng theo ngày.",
+  "sites.dashboard.revenue":
+    "Chọn tháng (YYYY-MM), kênh, doanh số và tiền hoàn. Dùng số tiền không âm bằng USD. Doanh thu thuần tháng là doanh số trừ tiền hoàn.",
   "sites.dashboard.day": "Ngày",
   "sites.dashboard.month": "Tháng",
   "sites.dashboard.channel": "Kênh",
@@ -18,7 +20,8 @@ export default {
   "sites.admin.previousPeople": "Các thành viên trước",
   "sites.admin.nextPeople": "Các thành viên tiếp theo",
   "sites.buildWithAi": "Tạo bằng AI",
-  "sites.buildPrompt": "Giúp tôi tạo trang web. Trước hết hãy hỏi về đối tượng, mục tiêu và các trang cần có, rồi tạo bản nháp cho tôi xem trước khi xuất bản.",
+  "sites.buildPrompt":
+    "Giúp tôi tạo trang web. Trước hết hãy hỏi về đối tượng, mục tiêu và các trang cần có, rồi tạo bản nháp cho tôi xem trước khi xuất bản.",
   "sites.accept": "Chấp nhận",
   "sites.addItem": "Thêm mục",
   "sites.addressStays": "Mọi người mở trang web tại địa chỉ này. Địa chỉ được giữ nguyên khi xuất bản lại.",
@@ -27,13 +30,15 @@ export default {
   "sites.admin.addGroup": "Thêm một nhóm",
   "sites.admin.addPerson": "Thêm một người",
   "sites.admin.audience": "Đối tượng",
-  "sites.admin.audienceHint": "Trang chủ công ty đã xuất bản có thể dành cho cả tổ chức, nhóm hoặc người được chỉ định. Khách chỉ xem được khi được chỉ định đích danh.",
+  "sites.admin.audienceHint":
+    "Trang chủ công ty đã xuất bản có thể dành cho cả tổ chức, nhóm hoặc người được chỉ định. Khách chỉ xem được khi được chỉ định đích danh.",
   "sites.admin.audienceNone": "Chưa có ai. Chỉ người xuất bản và thành viên bộ nhớ dùng chung mới mở được.",
   "sites.admin.change": "Thay đổi",
   "sites.admin.current": "Trang chủ công ty hiện tại",
   "sites.admin.designate": "Chỉ định",
   "sites.admin.designateAnother": "Chỉ định trang web khác",
-  "sites.admin.designateHint": "Trang web được chỉ định sẽ chuyển vào bộ nhớ dùng chung và thuộc về tổ chức. Người tạo chỉ giữ quyền bạn cấp. Tên, logo, điều hướng, đối tượng, người xuất bản và địa chỉ không đổi.",
+  "sites.admin.designateHint":
+    "Trang web được chỉ định sẽ chuyển vào bộ nhớ dùng chung và thuộc về tổ chức. Người tạo chỉ giữ quyền bạn cấp. Tên, logo, điều hướng, đối tượng, người xuất bản và địa chỉ không đổi.",
   "sites.admin.designateNamed": "Chỉ định {name}",
   "sites.admin.designatedBy": "Do {name} chỉ định",
   "sites.admin.everyone": "Mọi người trong tổ chức",
@@ -48,7 +53,8 @@ export default {
   "sites.admin.kind.page": "Trang thuộc trang web",
   "sites.admin.kind.url": "Địa chỉ web",
   "sites.admin.label": "Nhãn",
-  "sites.admin.lead": "Trang chủ công ty là một trang web thuộc tổ chức. Không gian làm việc hiển thị phiên bản đã xuất bản tại địa chỉ riêng, dưới tiêu đề có logo và thanh điều hướng.",
+  "sites.admin.lead":
+    "Trang chủ công ty là một trang web thuộc tổ chức. Không gian làm việc hiển thị phiên bản đã xuất bản tại địa chỉ riêng, dưới tiêu đề có logo và thanh điều hướng.",
   "sites.admin.leadsTo.file": "Tệp trong Drive: {value}",
   "sites.admin.leadsTo.page": "Trang: {value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -56,12 +62,14 @@ export default {
   "sites.admin.logoHint": "Ảnh PNG, JPEG, WebP hoặc GIF tối đa {size} KB.",
   "sites.admin.logoTooLarge": "Ảnh lớn hơn {size} KB. Hãy chọn ảnh nhỏ hơn.",
   "sites.admin.look": "Tên, logo và màu sắc",
-  "sites.admin.lookHint": "Các thành phần ở đầu trang chủ công ty. Mỗi trang nhận màu sắc và logo mà không thay đổi mã HTML.",
+  "sites.admin.lookHint":
+    "Các thành phần ở đầu trang chủ công ty. Mỗi trang nhận màu sắc và logo mà không thay đổi mã HTML.",
   "sites.admin.moveDown": "Chuyển mục {number} xuống",
   "sites.admin.moveUp": "Chuyển mục {number} lên",
   "sites.admin.name": "Tên",
   "sites.admin.navigation": "Điều hướng",
-  "sites.admin.navigationHint": "Các liên kết theo thứ tự trên đầu trang. Thay đổi hiển thị ngay mà không cần xuất bản lại.",
+  "sites.admin.navigationHint":
+    "Các liên kết theo thứ tự trên đầu trang. Thay đổi hiển thị ngay mà không cần xuất bản lại.",
   "sites.admin.noNavigation": "Chưa có liên kết",
   "sites.admin.noSites": "Không có trang web nào mang tên này. Hãy tạo trong ứng dụng Trang web rồi chỉ định tại đây.",
   "sites.admin.notDesignated": "Chưa có trang chủ công ty",
@@ -73,7 +81,8 @@ export default {
   "sites.admin.placeholder.url": "https://",
   "sites.admin.primary": "Màu chính",
   "sites.admin.publishers": "Người xuất bản",
-  "sites.admin.publishersHint": "Người và nhóm có thể xem trước bản nháp, xuất bản một phiên bản và khôi phục phiên bản cũ.",
+  "sites.admin.publishersHint":
+    "Người và nhóm có thể xem trước bản nháp, xuất bản một phiên bản và khôi phục phiên bản cũ.",
   "sites.admin.publishersNone": "Chưa có ai. Chỉ người quản lý bộ nhớ dùng chung mới có thể xuất bản.",
   "sites.admin.release": "Phiên bản {number}, xuất bản {when}",
   "sites.admin.remove": "Xóa",
@@ -84,8 +93,10 @@ export default {
   "sites.admin.save": "Lưu",
   "sites.admin.site": "Trang chủ công ty",
   "sites.admin.siteGone": "Trang web không còn tồn tại",
-  "sites.admin.siteHint": "Chọn trang tạo trong ứng dụng Trang web và lưu trong Drive của tổ chức. Bản đã xuất bản sẽ thành trang chủ công ty. Bạn có thể tìm theo tên.",
-  "sites.admin.siteUnavailable": "Trang web nằm trong thùng rác hoặc đã bị xóa. Hãy khôi phục trong Drive hoặc chỉ định trang khác.",
+  "sites.admin.siteHint":
+    "Chọn trang tạo trong ứng dụng Trang web và lưu trong Drive của tổ chức. Bản đã xuất bản sẽ thành trang chủ công ty. Bạn có thể tìm theo tên.",
+  "sites.admin.siteUnavailable":
+    "Trang web nằm trong thùng rác hoặc đã bị xóa. Hãy khôi phục trong Drive hoặc chỉ định trang khác.",
   "sites.admin.sitesFound": "Trang web tìm thấy",
   "sites.admin.surface": "Nền đầu trang",
   "sites.admin.title": "Trang web",
@@ -109,7 +120,8 @@ export default {
   "sites.bound.inForm": "Trong biểu mẫu",
   "sites.bound.manage": "Dữ liệu từ bảng tính",
   "sites.bound.name": "Tên trên trang",
-  "sites.bound.nameHint": "Bắt đầu bằng chữ cái và dùng chữ thường, chữ số và dấu gạch nối. Trang khai báo danh sách và biểu mẫu bằng tên này.",
+  "sites.bound.nameHint":
+    "Bắt đầu bằng chữ cái và dùng chữ thường, chữ số và dấu gạch nối. Trang khai báo danh sách và biểu mẫu bằng tên này.",
   "sites.bound.namedRange": "{name} ({range}), dải ô được đặt tên",
   "sites.bound.noHeaders": "Hàng đầu tiên trống. Hàng này cần chứa tiêu đề cột.",
   "sites.bound.none": "Trang web này không hiển thị dữ liệu bảng tính.",
@@ -123,9 +135,11 @@ export default {
   "sites.bound.problem.table": "Bảng dữ liệu đã liên kết bị xóa. Hãy liên kết lại.",
   "sites.bound.publishAnyway": "Vẫn xuất bản",
   "sites.bound.range": "Dải ô",
-  "sites.bound.rangeHint": "Hàng đầu tiên chứa tiêu đề. Dải ô được lưu với tên riêng nên khi chèn hàng phía trên, dữ liệu vẫn nằm trong dải ô.",
+  "sites.bound.rangeHint":
+    "Hàng đầu tiên chứa tiêu đề. Dải ô được lưu với tên riêng nên khi chèn hàng phía trên, dữ liệu vẫn nằm trong dải ô.",
   "sites.bound.readColumns": "Đọc cột",
-  "sites.bound.readersNote": "Khách xem và thêm dữ liệu theo quyền của mình trên bảng tính. Chia sẻ trang web không đồng thời chia sẻ bảng tính.",
+  "sites.bound.readersNote":
+    "Khách xem và thêm dữ liệu theo quyền của mình trên bảng tính. Chia sẻ trang web không đồng thời chia sẻ bảng tính.",
   "sites.bound.removeName": "Xóa {name}",
   "sites.bound.role.none": "Không có trong biểu mẫu",
   "sites.bound.role.required": "Bắt buộc",
@@ -145,20 +159,23 @@ export default {
   "sites.bound.table": "{name} ({range}), bảng",
   "sites.bound.target": "Dữ liệu",
   "sites.bound.text.cannotDownload": "Bạn không có quyền tải dữ liệu này xuống.",
-  "sites.bound.text.cannotSubmit": "Bạn có thể xem dữ liệu. Để thêm bản ghi, hãy xin chủ sở hữu bảng tính cấp quyền chỉnh sửa.",
+  "sites.bound.text.cannotSubmit":
+    "Bạn có thể xem dữ liệu. Để thêm bản ghi, hãy xin chủ sở hữu bảng tính cấp quyền chỉnh sửa.",
   "sites.bound.text.download": "Tải xuống",
   "sites.bound.text.downloadAll": "Tải mọi bản ghi trong danh sách xuống dưới dạng tệp CSV",
   "sites.bound.text.downloaded": "Đã tải xuống {records} bản ghi",
   "sites.bound.text.empty": "Chưa có nội dung nào.",
   "sites.bound.text.next": "Tiếp theo",
-  "sites.bound.text.noAccess": "Bạn mở được trang này nhưng chưa được chia sẻ bảng tính chứa dữ liệu. Hãy xin chủ sở hữu cấp quyền truy cập.",
+  "sites.bound.text.noAccess":
+    "Bạn mở được trang này nhưng chưa được chia sẻ bảng tính chứa dữ liệu. Hãy xin chủ sở hữu cấp quyền truy cập.",
   "sites.bound.text.previous": "Trước",
   "sites.bound.text.range": "{from}–{to} trên {total}",
   "sites.bound.text.sending": "Đang gửi…",
   "sites.bound.text.submit": "Gửi",
   "sites.bound.text.submitted": "Đã lưu. Bản ghi của bạn đã được thêm.",
   "sites.bound.text.trying": "Đang tính…",
-  "sites.bound.text.unavailable": "Phần này của trang không khả dụng. Người chỉnh sửa trang web cần liên kết lại với bảng tính.",
+  "sites.bound.text.unavailable":
+    "Phần này của trang không khả dụng. Người chỉnh sửa trang web cần liên kết lại với bảng tính.",
   "sites.bound.text.unsaved": "Chưa lưu. Với các giá trị này, bản ghi sẽ là:",
   "sites.bound.title": "Hiện dữ liệu từ bảng tính",
   "sites.bound.type": "Loại",
@@ -173,12 +190,14 @@ export default {
   "sites.byVia": "{name} qua {via}",
   "sites.cancel": "Hủy",
   "sites.cannotOpen": "Không thể mở trang web này",
-  "sites.cannotPublish": "Bạn có thể chỉnh sửa nhưng không thể xuất bản trang web. Chủ sở hữu có thể cho phép người chỉnh sửa xuất bản trong Chia sẻ › Cài đặt.",
+  "sites.cannotPublish":
+    "Bạn có thể chỉnh sửa nhưng không thể xuất bản trang web. Chủ sở hữu có thể cho phép người chỉnh sửa xuất bản trong Chia sẻ › Cài đặt.",
   "sites.changedElsewhere": "Bản nháp đã thay đổi ở nơi khác. Thay đổi cuối của bạn chưa được lưu.",
   "sites.company.backToFiles": "Chuyển đến Drive",
   "sites.company.navigation": "Trang chủ công ty",
   "sites.company.needAccess": "Bạn cần quyền truy cập",
-  "sites.company.needAccessHint": "Trang chủ công ty dành cho những người do quản trị viên tổ chức chọn. Hãy yêu cầu một quản trị viên thêm bạn.",
+  "sites.company.needAccessHint":
+    "Trang chủ công ty dành cho những người do quản trị viên tổ chức chọn. Hãy yêu cầu một quản trị viên thêm bạn.",
   "sites.company.none": "Chưa có trang chủ công ty",
   "sites.company.noneHint": "Quản trị viên tổ chức chưa chỉ định trang chủ công ty.",
   "sites.company.notPublished": "Chưa có nội dung nào được xuất bản",
@@ -244,8 +263,10 @@ export default {
   "sites.notPublishedYet": "Chưa xuất bản",
   "sites.notSaved": "Chưa lưu",
   "sites.opening": "Đang mở…",
-  "sites.starterPreview": "Bản xem trước mẫu. Để xem trước thay đổi, kết nối dữ liệu trực tiếp hoặc xuất bản, hãy nhờ quản trị viên đặt WORKSPACE_SITES_ORIGIN.",
-  "sites.originRequired": "Để xem trước hoặc xuất bản trang này, hãy nhờ quản trị viên đặt tên máy chủ riêng cho Trang web (WORKSPACE_SITES_ORIGIN).",
+  "sites.starterPreview":
+    "Bản xem trước mẫu. Để xem trước thay đổi, kết nối dữ liệu trực tiếp hoặc xuất bản, hãy nhờ quản trị viên đặt WORKSPACE_SITES_ORIGIN.",
+  "sites.originRequired":
+    "Để xem trước hoặc xuất bản trang này, hãy nhờ quản trị viên đặt tên máy chủ riêng cho Trang web (WORKSPACE_SITES_ORIGIN).",
   "sites.page": "Trang",
   "sites.pageActions": "Thao tác cho {page}",
   "sites.pageLabel": "Trang",
@@ -287,7 +308,8 @@ export default {
   "sites.settingsBanner": "Biểu ngữ thông báo",
   "sites.settingsBrand": "Giao diện",
   "sites.settingsLanguages": "Ngôn ngữ",
-  "sites.languagesHint": "Khách xem trang web bằng ngôn ngữ họ chọn ở đây. Nếu không chọn, trang sẽ dùng ngôn ngữ của khách nếu có, nếu không thì dùng ngôn ngữ mặc định. Ngôn ngữ của bạn không ảnh hưởng đến họ.",
+  "sites.languagesHint":
+    "Khách xem trang web bằng ngôn ngữ họ chọn ở đây. Nếu không chọn, trang sẽ dùng ngôn ngữ của khách nếu có, nếu không thì dùng ngôn ngữ mặc định. Ngôn ngữ của bạn không ảnh hưởng đến họ.",
   "sites.languagesSupported": "Ngôn ngữ soạn trang",
   "sites.languagesDefault": "Ngôn ngữ mặc định",
   "sites.languagesRouting": "Trang bằng ngôn ngữ khác",
@@ -309,7 +331,8 @@ export default {
   "sites.share.manage": "Quản lý",
   "sites.share.noPublishedPeople": "Chưa thêm ai theo tên.",
   "sites.share.onlyAdded": "Chỉ người đã thêm mới có thể mở bản nháp",
-  "sites.share.onlyNamed": "{count, plural, =0 {Chỉ người chỉnh sửa trang web mới xem được} other {# người hoặc nhóm đã thêm có thể xem}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {Chỉ người chỉnh sửa trang web mới xem được} other {# người hoặc nhóm đã thêm có thể xem}}",
   "sites.share.onlyOwners": "Chỉ chủ sở hữu trang web mới thay đổi được mục này.",
   "sites.share.organizationEdits": "Mọi người trong tổ chức này đều có thể chỉnh sửa bản nháp",
   "sites.share.organizationViews": "Mọi người trong tổ chức này đều có thể xem trang web đã xuất bản",
@@ -419,5 +442,5 @@ export default {
   "sites.app.sites.name": "Trang web",
   "sites.kind.site.label": "Trang web",
   "sites.kind.site.plural": "Trang web",
-  "sites.kind.site.title": "Trang web chưa có tiêu đề"
+  "sites.kind.site.title": "Trang web chưa có tiêu đề",
 };

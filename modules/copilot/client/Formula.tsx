@@ -8,10 +8,21 @@ export default function Formula({ expression, display }: { expression: string; d
     const element = host.current;
     if (!element || expression.length > 1500) return;
     try {
-      temml.render(expression, element, { displayMode: display, strict: true, trust: false, throwOnError: true, maxExpand: 100, maxSize: [10, 10] });
+      temml.render(expression, element, {
+        displayMode: display,
+        strict: true,
+        trust: false,
+        throwOnError: true,
+        maxExpand: 100,
+        maxSize: [10, 10],
+      });
     } catch {
       element.textContent = expression;
     }
   }, [expression, display]);
-  return <span className={display ? "cp-equation" : "cp-math"} dir="ltr" ref={host}>{expression}</span>;
+  return (
+    <span className={display ? "cp-equation" : "cp-math"} dir="ltr" ref={host}>
+      {expression}
+    </span>
+  );
 }

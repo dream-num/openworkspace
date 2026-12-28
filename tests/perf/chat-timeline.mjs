@@ -7,8 +7,8 @@
  * needs a running workspace, Matrix, concurrent clients and propagation times.
  */
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
 import { performance } from "node:perf_hooks";
+import { DatabaseSync } from "node:sqlite";
 import { chatMigrations, chatStatements } from "../../platform/database/src/schema/chat.ts";
 
 const database = new DatabaseSync(":memory:");
@@ -33,12 +33,25 @@ try {
   for (let number = 1; number <= messages; number++) {
     // An organization's position sequence is shared between conversations.
     // Interleave another space so a cursor that treats positions as offsets fails.
-    for (const [conversation, position] of [["first", 2 * number - 1], ["second", 2 * number]]) {
-      run(chatStatements.putMessage({
-        workspace: "perf", conversation, id: String(position), eventId: "$" + position, position,
-        thread: "", sender: conversation + (number % 500), sentAt: position, mentions: [], files: [],
-        everyone: false,
-      }));
+    for (const [conversation, position] of [
+      ["first", 2 * number - 1],
+      ["second", 2 * number],
+    ]) {
+      run(
+        chatStatements.putMessage({
+          workspace: "perf",
+          conversation,
+          id: String(position),
+          eventId: "$" + position,
+          position,
+          thread: "",
+          sender: conversation + (number % 500),
+          sentAt: position,
+          mentions: [],
+          files: [],
+          everyone: false,
+        }),
+      );
     }
   }
   database.exec("COMMIT");
@@ -48,9 +61,15 @@ try {
   let expected = 2 * messages - 1;
   do {
     const started = performance.now();
-    const page = run(chatStatements.timeline("perf", "first", {
-      thread: "", from: 0, before, limit: pageSize, order: "desc",
-    }));
+    const page = run(
+      chatStatements.timeline("perf", "first", {
+        thread: "",
+        from: 0,
+        before,
+        limit: pageSize,
+        order: "desc",
+      }),
+    );
     timings.push(performance.now() - started);
     assert.equal(page.length, pageSize);
     for (const item of page) {
@@ -62,16 +81,30 @@ try {
     before = page.at(-1).position;
   } while (expected > 0);
 
-  assert.deepEqual(run(chatStatements.timeline("perf", "first", {
-    thread: "", from: 0, before, limit: pageSize, order: "desc",
-  })), []);
+  assert.deepEqual(
+    run(
+      chatStatements.timeline("perf", "first", {
+        thread: "",
+        from: 0,
+        before,
+        limit: pageSize,
+        order: "desc",
+      }),
+    ),
+    [],
+  );
   const sorted = timings.toSorted((a, b) => a - b);
-  console.log(JSON.stringify({
-    measurement: "SQLite in-memory chat timeline query and row decoding",
-    node: process.version, messages, pageSize, pages: sorted.length,
-    p95Milliseconds: sorted[Math.ceil(sorted.length * 0.95) - 1],
-    maxMilliseconds: sorted.at(-1),
-  }));
+  console.log(
+    JSON.stringify({
+      measurement: "SQLite in-memory chat timeline query and row decoding",
+      node: process.version,
+      messages,
+      pageSize,
+      pages: sorted.length,
+      p95Milliseconds: sorted[Math.ceil(sorted.length * 0.95) - 1],
+      maxMilliseconds: sorted.at(-1),
+    }),
+  );
 } finally {
   database.close();
 }

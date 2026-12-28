@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "Follow this device’s time zone",
   "localization.suggestion": "This device suggests {values}.",
   "localization.useSuggestion": "Use device suggestions",
-  "localization.locked": "{by, select, department {Locked by your department.} group {Locked by a group policy.} other {Locked by your organization.}} {reason}",
+  "localization.locked":
+    "{by, select, department {Locked by your department.} group {Locked by a group policy.} other {Locked by your organization.}} {reason}",
   "localization.inherit": "Use organization default",
   "localization.source.default": "Inherited from the product",
   "localization.source.language": "Follows the interface language",
@@ -30,10 +31,12 @@ export default {
   "localization.conflict": "These settings changed since you opened the page. Reload them before saving again.",
   "localization.reload": "Reload settings",
   "localization.packs.title": "Language packs",
-  "localization.packs.lead": "Your organization’s own texts for the interface languages, shown to its members before the release’s. Change a few texts, such as product names, or provide a whole language where the deployment manages its packs.",
+  "localization.packs.lead":
+    "Your organization’s own texts for the interface languages, shown to its members before the release’s. Change a few texts, such as product names, or provide a whole language where the deployment manages its packs.",
   "localization.packs.loading": "Loading language packs.",
   "localization.packs.mode.bundled": "In bundled mode your organization can edit translations for reviewed languages.",
-  "localization.packs.mode.managed": "In managed mode your organization can also publish translations for languages awaiting review.",
+  "localization.packs.mode.managed":
+    "In managed mode your organization can also publish translations for languages awaiting review.",
   "localization.packs.languages": "Interface languages",
   "localization.packs.language": "Language",
   "localization.packs.release": "In the release",
@@ -41,16 +44,19 @@ export default {
   "localization.packs.state.complete": "Complete",
   "localization.packs.state.partial": "Awaiting review",
   "localization.packs.state.fallback": "Not translated",
-  "localization.packs.version": "Version {version} · {entries, plural, one {# text} other {# texts}}, {reviewed} reviewed",
+  "localization.packs.version":
+    "Version {version} · {entries, plural, one {# text} other {# texts}}, {reviewed} reviewed",
   "localization.packs.none": "None",
   "localization.packs.manage": "Manage",
   "localization.packs.open": "Manage the {language} pack",
   "localization.packs.needsManaged": "Needs managed language packs",
-  "localization.packs.languageLead": "Texts published here show to your organization’s members in this language, before the release’s own. Each text keeps the English it was written for; when a release changes that English, the text stops showing until it is updated.",
+  "localization.packs.languageLead":
+    "Texts published here show to your organization’s members in this language, before the release’s own. Each text keeps the English it was written for; when a release changes that English, the text stops showing until it is updated.",
   "localization.packs.coverage": "Coverage",
   "localization.packs.current": "Version {version}, published {when}",
   "localization.packs.notPublished": "Your organization has not published a pack for this language.",
-  "localization.packs.counts": "{translated} of {total} messages written for this release, {reviewed} reviewed, {stale} out of date",
+  "localization.packs.counts":
+    "{translated} of {total} messages written for this release, {reviewed} reviewed, {stale} out of date",
   "localization.packs.texts": "Texts",
   "localization.packs.messageId": "Message ID",
   "localization.packs.text": "Text",
@@ -71,7 +77,8 @@ export default {
   "localization.packs.check": "Check",
   "localization.packs.publish": "Publish",
   "localization.packs.valid": "Ready to publish: {entries, plural, one {# text} other {# texts}}, {reviewed} reviewed.",
-  "localization.packs.invalid": "{count, plural, one {# problem stops} other {# problems stop}} the pack from being published.",
+  "localization.packs.invalid":
+    "{count, plural, one {# problem stops} other {# problems stop}} the pack from being published.",
   "localization.packs.finding.locale": "Unsupported interface language.",
   "localization.packs.finding.mode": "Publishing this pack requires managed mode.",
   "localization.packs.finding.id": "Invalid message ID. Use a name such as drive.moveToTrash.",
@@ -99,7 +106,8 @@ export default {
   "localization.packs.restoreVersion": "Publish version {version} again",
   "localization.learning.title": "AI learning data notice",
   "localization.learning.contentOn": "Content capture is enabled for your department on: {apps}.",
-  "localization.learning.contentOff": "Content capture is off for your department. Only structure-only signals are collected unless you opt out.",
+  "localization.learning.contentOff":
+    "Content capture is off for your department. Only structure-only signals are collected unless you opt out.",
   "localization.learning.optOutContent": "Opt out of content capture for model training",
   "localization.learning.optOutStructure": "Opt out of structure-only workflow capture",
   "localization.learning.requestErasure": "Erase my learning data",

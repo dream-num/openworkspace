@@ -3,7 +3,8 @@ import { accessSync, constants, statSync } from "node:fs";
 import { mkdtemp, open, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, isAbsolute, join } from "node:path";
-import { animated, pictureHeader, sniffed, type PictureRefusal } from "@open-workspace/media-contracts/pictures";
+import { animated, pictureHeader, sniffed } from "@open-workspace/media-contracts/pictures";
+import type { PictureRefusal } from "@open-workspace/media-contracts/pictures";
 import { heldBy, limited } from "./limited.ts";
 
 /*
@@ -45,7 +46,12 @@ export function heicDecoderFrom(env: NodeJS.ProcessEnv): HeicDecoder | undefined
     : { program, arguments: (input, output) => [input, output], turns: true };
 }
 
-export interface HeicLimits { maxBytes: number; maxSide: number; maxPixels: number; maxMemoryBytes: number }
+export interface HeicLimits {
+  maxBytes: number;
+  maxSide: number;
+  maxPixels: number;
+  maxMemoryBytes: number;
+}
 
 /** The most a PNG of this many pixels takes: 16 bits for each of four channels, uncompressed, and what is said about them. */
 const mostBytes = (pixels: number) => pixels * 8 + 4 * 1024 * 1024;
@@ -53,7 +59,9 @@ const mostBytes = (pixels: number) => pixels * 8 + 4 * 1024 * 1024;
 /** What the program wrote, when it is a file of its own and no larger than it may be. */
 async function written(path: string, most: number) {
   // Not through a link, and without waiting for whoever would write into a pipe.
-  const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK).catch(() => undefined);
+  const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK).catch(
+    () => undefined,
+  );
   try {
     const about = await file?.stat();
     return about?.isFile() && about.size <= most ? await file!.readFile() : undefined;
@@ -63,28 +71,55 @@ async function written(path: string, most: number) {
 }
 
 /** A HEIC picture as a PNG, by the operator's program, or why not. Its size is asked of its header before the program sees it. */
-export async function heicAsPng(bytes: Uint8Array, decoder: HeicDecoder, limits: HeicLimits, until: number, signal?: AbortSignal): Promise<Buffer | PictureRefusal> {
+export async function heicAsPng(
+  bytes: Uint8Array,
+  decoder: HeicDecoder,
+  limits: HeicLimits,
+  until: number,
+  signal?: AbortSignal,
+): Promise<Buffer | PictureRefusal> {
   if (animated(bytes)) return "animated";
   const size = pictureHeader(bytes)?.size;
   if (!size) return "decode";
-  if (size.width > limits.maxSide || size.height > limits.maxSide || size.width * size.height > limits.maxPixels) return "large";
+  if (size.width > limits.maxSide || size.height > limits.maxSide || size.width * size.height > limits.maxPixels)
+    return "large";
   // What it writes is a source like any other, so it is held to the bytes of one as well.
   const most = Math.min(mostBytes(size.width * size.height), limits.maxBytes);
   const directory = await mkdtemp(join(tmpdir(), "workspace-picture-"));
   try {
-    const input = join(directory, "picture.heic"), output = join(directory, "picture.png");
+    const input = join(directory, "picture.heic"),
+      output = join(directory, "picture.png");
     await writeFile(input, bytes, { mode: 0o600 });
     // A process group of its own, so that what the program starts ends with it.
-    const child = spawn(decoder.program, decoder.arguments(input, output), { cwd: directory, env: {}, stdio: "ignore", detached: true });
-    const end = () => { try { process.kill(-child.pid!, "SIGKILL"); } catch { child.kill("SIGKILL"); } };
+    const child = spawn(decoder.program, decoder.arguments(input, output), {
+      cwd: directory,
+      env: {},
+      stdio: "ignore",
+      detached: true,
+    });
+    const end = () => {
+      try {
+        process.kill(-child.pid!, "SIGKILL");
+      } catch {
+        child.kill("SIGKILL");
+      }
+    };
     const { code, ended } = await limited(child, {
-      until, signal, end,
+      until,
+      signal,
+      end,
       async passed() {
-        if ((await heldBy(child.pid!, true) ?? 0) > limits.maxMemoryBytes) return "memory";
-        const sizes = await Promise.all((await readdir(directory).catch(() => [])).map(async (name) => (await stat(join(directory, name)).catch(() => undefined))?.size ?? 0));
+        if (((await heldBy(child.pid!, true)) ?? 0) > limits.maxMemoryBytes) return "memory";
+        const sizes = await Promise.all(
+          (await readdir(directory).catch(() => [])).map(
+            async (name) => (await stat(join(directory, name)).catch(() => undefined))?.size ?? 0,
+          ),
+        );
         return sizes.reduce((sum, length) => sum + length, 0) > bytes.length + most ? "decode" : undefined;
       },
-    }).finally(() => { if (child.pid) end(); });
+    }).finally(() => {
+      if (child.pid) end();
+    });
     if (ended) return ended;
     if (code !== 0) {
       // Whoever runs the service learns that their program fails; which picture it was is not theirs to know.

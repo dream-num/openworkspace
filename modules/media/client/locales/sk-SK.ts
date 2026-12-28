@@ -26,12 +26,15 @@ export default {
   "images.import.animated": "Animovaný obrázok tu nemožno upraviť, pretože by sa zachovala iba prvá snímka.",
   "images.import.bytes": "Bez servera pracovného priestoru možno upravovať obrázky do 24 MB.",
   "images.import.decode": "Obrázok sa nepodarilo načítať.",
-  "images.import.heic": "Tento pracovný priestor nedokáže čítať obrázky HEIC. Správca môže pridať čítačku. Môžete tiež uložiť obrázok ako JPEG alebo PNG a nahrať ho.",
+  "images.import.heic":
+    "Tento pracovný priestor nedokáže čítať obrázky HEIC. Správca môže pridať čítačku. Môžete tiež uložiť obrázok ako JPEG alebo PNG a nahrať ho.",
   "images.import.large": "Obrázok je príliš veľký na úpravu v tomto editore.",
   "images.import.pages": "Viacstranový TIFF tu nemožno upraviť, pretože by sa zachovala iba prvá strana.",
-  "images.import.renderer": "Úprava TIFF vyžaduje službu obrázkov, ktorá v tomto pracovnom priestore nie je spustená. Môže ju nastaviť správca.",
+  "images.import.renderer":
+    "Úprava TIFF vyžaduje službu obrázkov, ktorá v tomto pracovnom priestore nie je spustená. Môže ju nastaviť správca.",
   "images.import.time": "Načítanie obrázka vyžaduje priveľa času alebo pamäte.",
-  "images.import.type": "Tento typ obrázka tu nemožno upraviť. Editor otvorí obrázky PNG, JPEG, WebP, BMP, AVIF, SVG a TIFF.",
+  "images.import.type":
+    "Tento typ obrázka tu nemožno upraviť. Editor otvorí obrázky PNG, JPEG, WebP, BMP, AVIF, SVG a TIFF.",
   "images.kind.image.label": "Obrázok",
   "images.kind.image.plural": "Obrázky",
   "images.kind.image.title": "Obrázok bez názvu",
@@ -78,5 +81,5 @@ export default {
   "images.transform.subtitle": "Upraviť rám",
   "images.transform.title": "Transformovať",
   "images.transform.turn": "Otočiť o 90° doľava",
-  "images.unreadable": "Súbor sa nedá zobraziť, pretože neobsahuje obrázok vytvorený v tomto editore."
+  "images.unreadable": "Súbor sa nedá zobraziť, pretože neobsahuje obrázok vytvorený v tomto editore.",
 };

@@ -1,5 +1,5 @@
-import type { StarterPackSample } from "./starter-packs.ts";
 import { generatedPackText } from "./starter-pack-text.ts";
+import type { StarterPackSample } from "./starter-packs.ts";
 
 // Each row holds account, seats, monthly USD per seat, planned start month and proposed start month.
 // Keep the two forecasts in lockstep across languages. The first two rows are the title and column labels.
@@ -32,7 +32,7 @@ export const forecastFields = {
 
 function forecast(title: string, headers: string[], total: string) {
   const last = renewals.length + 2;
-  const cell = (value: string) => /[",\n]/.test(value) ? '"' + value.replaceAll('"', '""') + '"' : value;
+  const cell = (value: string) => (/[",\n]/.test(value) ? '"' + value.replaceAll('"', '""') + '"' : value);
   return [
     cell(title),
     headers.map(cell).join(","),
@@ -115,7 +115,11 @@ We’ve aligned your 250 seats to 1 November. The first invoice covers November 
     body: generatedPackText(({ text: t }) => {
       const f = forecastFields;
       const columns = [f.account, f.seats, f.price, f.planStart, f.newStart, f.plan, f.revised, f.deferred];
-      return forecast(t(f.title), columns.map(field => t(field)), t(f.total));
+      return forecast(
+        t(f.title),
+        columns.map((field) => t(field)),
+        t(f.total),
+      );
     }),
   },
   {
@@ -133,28 +137,59 @@ We’ve aligned your 250 seats to 1 November. The first invoice covers November 
     additionalSlides: [
       {
         title: { en: "Two dates, one contract", "zh-CN": "两份文件，相差一个月" },
-        body: { en: "01 OCT    Sales order draft\n01 NOV    Signed addendum\nWhich date governs billing?", "zh-CN": "10 月 1 日    销售订单草案\n11 月 1 日    已签补充协议\n开票应以哪份文件为准？" },
-        notes: { en: "Marcus should send both versions to Legal. The addendum mentions quarterly billing alignment. Confirm whether it overrides the order.", "zh-CN": "请陈明远把两个版本交给法务。补充协议提到了季度账期调整，需要确认它是否取代原订单的生效条款。" },
+        body: {
+          en: "01 OCT    Sales order draft\n01 NOV    Signed addendum\nWhich date governs billing?",
+          "zh-CN": "10 月 1 日    销售订单草案\n11 月 1 日    已签补充协议\n开票应以哪份文件为准？",
+        },
+        notes: {
+          en: "Marcus should send both versions to Legal. The addendum mentions quarterly billing alignment. Confirm whether it overrides the order.",
+          "zh-CN": "请陈明远把两个版本交给法务。补充协议提到了季度账期调整，需要确认它是否取代原订单的生效条款。",
+        },
       },
       {
         title: { en: "$13,750 at stake", "zh-CN": "差额 13,750 美元" },
-        body: { en: "250 seats × $55 per month\nOctober start     $41,250 in Q4\nNovember start   $27,500 in Q4", "zh-CN": "250 席 × 每月 55 美元\n10 月生效    季度 41,250 美元\n11 月生效    季度 27,500 美元" },
-        notes: { en: "Both dates fall under the new $55 rate. The twelve-month contract is still worth $165,000. Only the billing calendar changes.", "zh-CN": "两个日期都适用 55 美元的新单价。全年合同额仍为 165,000 美元，变化的是开票时间。" },
+        body: {
+          en: "250 seats × $55 per month\nOctober start     $41,250 in Q4\nNovember start   $27,500 in Q4",
+          "zh-CN": "250 席 × 每月 55 美元\n10 月生效    季度 41,250 美元\n11 月生效    季度 27,500 美元",
+        },
+        notes: {
+          en: "Both dates fall under the new $55 rate. The twelve-month contract is still worth $165,000. Only the billing calendar changes.",
+          "zh-CN": "两个日期都适用 55 美元的新单价。全年合同额仍为 165,000 美元，变化的是开票时间。",
+        },
       },
       {
         title: { en: "The eight-account forecast", "zh-CN": "八家客户的季度预测" },
-        body: { en: "Original Q4 plan      $220,000\nWith the addendum   $206,250\nBilling moves out of Q4 by 6.25%", "zh-CN": "原定开票    220,000 美元\n按补充协议    206,250 美元\n第四季度开票额下调 6.25%" },
-        notes: { en: "Open the forecast and compare F11 with G11. The other seven accounts have no timing change. H11 isolates the Globex shift.", "zh-CN": "打开预测表，对比 F11 与 G11。其余七家客户的时间没有变化，H11 的差额全部来自 Globex。" },
+        body: {
+          en: "Original Q4 plan      $220,000\nWith the addendum   $206,250\nBilling moves out of Q4 by 6.25%",
+          "zh-CN": "原定开票    220,000 美元\n按补充协议    206,250 美元\n第四季度开票额下调 6.25%",
+        },
+        notes: {
+          en: "Open the forecast and compare F11 with G11. The other seven accounts have no timing change. H11 isolates the Globex shift.",
+          "zh-CN": "打开预测表，对比 F11 与 G11。其余七家客户的时间没有变化，H11 的差额全部来自 Globex。",
+        },
       },
       {
         title: { en: "What if seats hit 300?", "zh-CN": "如果增至 300 席" },
-        body: { en: "Set B3 to 300\nH3 moves to $16,500\nAnother $2,750 shifts", "zh-CN": "把 B3 改为 300\nH3 变为 16,500 美元\n递延金额增加 2,750 美元" },
-        notes: { en: "Ask the room to predict the result first. In the sheet change B3, check H3 and H11, then restore B3 to 250 before recording the decision.", "zh-CN": "先让大家口算，再修改预测表 B3，核对 H3 和 H11。记录正式结论前，把 B3 还原为 250。" },
+        body: {
+          en: "Set B3 to 300\nH3 moves to $16,500\nAnother $2,750 shifts",
+          "zh-CN": "把 B3 改为 300\nH3 变为 16,500 美元\n递延金额增加 2,750 美元",
+        },
+        notes: {
+          en: "Ask the room to predict the result first. In the sheet change B3, check H3 and H11, then restore B3 to 250 before recording the decision.",
+          "zh-CN": "先让大家口算，再修改预测表 B3，核对 H3 和 H11。记录正式结论前，把 B3 还原为 250。",
+        },
       },
       {
         title: { en: "Hold the invoice", "zh-CN": "暂缓开票" },
-        body: { en: "28 SEP    Check the contract\n29 SEP    Update the forecast\n30 SEP    Record the decision", "zh-CN": "9 月 28 日    核对合同\n9 月 29 日    更新预测\n9 月 30 日    记录结论" },
-        notes: { en: "Elena records Legal’s written confirmation. Priya releases billing only once the date is resolved. Revisit the opening vote and adapt the customer reply in the memo.", "zh-CN": "林清岚记录法务的书面确认。苏嘉禾在日期明确后再放行开票。回看开场投票，按确认结果调整备忘录中的客户回函。" },
+        body: {
+          en: "28 SEP    Check the contract\n29 SEP    Update the forecast\n30 SEP    Record the decision",
+          "zh-CN": "9 月 28 日    核对合同\n9 月 29 日    更新预测\n9 月 30 日    记录结论",
+        },
+        notes: {
+          en: "Elena records Legal’s written confirmation. Priya releases billing only once the date is resolved. Revisit the opening vote and adapt the customer reply in the memo.",
+          "zh-CN":
+            "林清岚记录法务的书面确认。苏嘉禾在日期明确后再放行开票。回看开场投票，按确认结果调整备忘录中的客户回函。",
+        },
       },
     ],
   },

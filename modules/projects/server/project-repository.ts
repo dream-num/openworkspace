@@ -1,5 +1,5 @@
-import { PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
 import type { PinnedAnchor } from "@open-workspace/core/anchors";
+import { PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
 import type {
   ProjectPlan,
   TaskThread,
@@ -124,7 +124,10 @@ export interface StoredGoalReport {
 }
 
 export type SuggestionCursor = Pick<StoredProject, "updatedAt" | "id">;
-export type SuggestionCandidate = Pick<StoredProject, "summary" | "id" | "title" | "state" | "ownerId" | "updatedAt"> & { role?: ProjectRole };
+export type SuggestionCandidate = Pick<
+  StoredProject,
+  "summary" | "id" | "title" | "state" | "ownerId" | "updatedAt"
+> & { role?: ProjectRole };
 export interface SuggestionPage {
   cards?: boolean;
   userId?: string;
@@ -149,8 +152,16 @@ export interface ProjectsRepository {
   insertGoal(goal: StoredProject, participants: StoredGoalParticipant[], bindings?: StoredGoalBinding[]): Promise<void>;
   getGoal(workspaceId: string, projectId: string): Promise<StoredProject | undefined>;
   updateGoal(goal: StoredProject, expectedVersion?: number): Promise<StoredProject>;
-  deleteArchivedGoal(workspaceId: string, projectId: string, ownerId: string, expectedVersion: number): Promise<boolean>;
-  listGoals(workspaceId: string, filter?: { state?: ProjectState; userId?: string; limit?: number }): Promise<StoredProject[]>;
+  deleteArchivedGoal(
+    workspaceId: string,
+    projectId: string,
+    ownerId: string,
+    expectedVersion: number,
+  ): Promise<boolean>;
+  listGoals(
+    workspaceId: string,
+    filter?: { state?: ProjectState; userId?: string; limit?: number },
+  ): Promise<StoredProject[]>;
   suggestionPage(workspaceId: string, page: SuggestionPage): Promise<SuggestionCandidate[]>;
 
   listParticipants(workspaceId: string, projectId: string): Promise<StoredGoalParticipant[]>;
@@ -160,7 +171,13 @@ export interface ProjectsRepository {
   listBindings(workspaceId: string, projectId: string): Promise<StoredGoalBinding[]>;
   findBindingsByResource(workspaceId: string, resourceType: string, resourceId: string): Promise<StoredGoalBinding[]>;
   upsertBinding(binding: StoredGoalBinding): Promise<void>;
-  deleteBinding(workspaceId: string, projectId: string, resourceType: string, resourceId: string, bindingId?: string): Promise<boolean>;
+  deleteBinding(
+    workspaceId: string,
+    projectId: string,
+    resourceType: string,
+    resourceId: string,
+    bindingId?: string,
+  ): Promise<boolean>;
 
   linkDecision(workspaceId: string, projectId: string, decisionId: string): Promise<void>;
   listLinkedDecisionIds(workspaceId: string, projectId: string): Promise<string[]>;
@@ -178,12 +195,19 @@ export interface ProjectsRepository {
 
   insertWatch(watch: StoredGoalWatch): Promise<void>;
   getWatch(workspaceId: string, watchId: string): Promise<StoredGoalWatch | undefined>;
-  listWatches(workspaceId: string, filter?: { projectId?: string; status?: GoalWatchStatus }): Promise<StoredGoalWatch[]>;
+  listWatches(
+    workspaceId: string,
+    filter?: { projectId?: string; status?: GoalWatchStatus },
+  ): Promise<StoredGoalWatch[]>;
   updateWatch(watch: StoredGoalWatch): Promise<void>;
 
   insertReport(report: StoredGoalReport): Promise<void>;
   listReports(workspaceId: string, projectId: string): Promise<StoredGoalReport[]>;
-  findReportByResource(workspaceId: string, resourceType: string, resourceId: string): Promise<StoredGoalReport | undefined>;
+  findReportByResource(
+    workspaceId: string,
+    resourceType: string,
+    resourceId: string,
+  ): Promise<StoredGoalReport | undefined>;
 }
 
 export const PROJECTS_REPOSITORY = token<ProjectsRepository>(
@@ -257,7 +281,9 @@ export function materializeGoalWatch(stored: StoredGoalWatch): GoalWatch {
     conditionSummary: stored.conditionSummary,
     status: stored.status,
     ...(stored.triggeredAt !== null ? { triggeredAt: new Date(stored.triggeredAt).toISOString() } : {}),
-    ...(stored.triggerDetailJson ? { triggerDetail: safeJson<Record<string, unknown>>(stored.triggerDetailJson, {}) } : {}),
+    ...(stored.triggerDetailJson
+      ? { triggerDetail: safeJson<Record<string, unknown>>(stored.triggerDetailJson, {}) }
+      : {}),
     createdBy: stored.createdBy,
     createdAt: new Date(stored.createdAt).toISOString(),
     updatedAt: new Date(stored.updatedAt).toISOString(),
@@ -274,8 +300,9 @@ export function materializeGoalReport(stored: StoredGoalReport): GoalReportArtif
     ...(stored.audience ? { audience: stored.audience } : {}),
     ...(stored.prompt ? { prompt: stored.prompt } : {}),
     companionReportIds: safeJson<string[]>(stored.companionReportIdsJson, []),
-    evidenceRefs: safeJson<GoalReportEvidenceRef[]>(stored.evidenceRefsJson, []).filter(ref =>
-      !("decisionId" in ref) && ref.resource.type !== "projects.decision"),
+    evidenceRefs: safeJson<GoalReportEvidenceRef[]>(stored.evidenceRefsJson, []).filter(
+      (ref) => !("decisionId" in ref) && ref.resource.type !== "projects.decision",
+    ),
     generatedByKind: stored.generatedByKind,
     // Older reports linked to the published site route, which cannot open a draft.
     href: stored.format === "site" ? `#/file/${encodeURIComponent(stored.resourceId)}` : stored.href,
@@ -299,22 +326,29 @@ export function memoryProjectsRepository(): ProjectsRepository {
   const progress = new Map<string, { version: number; payload: string }>();
   const threads = new Map<string, TaskThread>();
   const repo: ProjectsRepository = {
-    async progress(ws, id) { return progress.get(gk(ws, id)); },
+    async progress(ws, id) {
+      return progress.get(gk(ws, id));
+    },
     async saveProgress(ws, id, expected, payload) {
       if ((progress.get(gk(ws, id))?.version ?? 0) !== expected) return false;
       progress.set(gk(ws, id), { version: expected + 1, payload });
       return true;
     },
-    async threads(ws, tasks) { return tasks.flatMap(id => threads.get(gk(ws, id)) ?? []); },
+    async threads(ws, tasks) {
+      return tasks.flatMap((id) => threads.get(gk(ws, id)) ?? []);
+    },
     async attachThread(ws, ref) {
       if (threads.has(gk(ws, ref.taskId))) return false;
       for (const [key, value] of threads) {
-        if (key.startsWith(ws + "\0") && value.conversation === ref.conversation && value.root === ref.root) return false;
+        if (key.startsWith(ws + "\0") && value.conversation === ref.conversation && value.root === ref.root)
+          return false;
       }
       threads.set(gk(ws, ref.taskId), ref);
       return true;
     },
-    async personal(ws, user, scope) { return personal.get(JSON.stringify([ws, user, scope])); },
+    async personal(ws, user, scope) {
+      return personal.get(JSON.stringify([ws, user, scope]));
+    },
     async savePersonal(ws, user, scope, expected, payload) {
       const key = JSON.stringify([ws, user, scope]);
       if ((personal.get(key)?.version ?? 0) !== expected) return false;
@@ -327,8 +361,14 @@ export function memoryProjectsRepository(): ProjectsRepository {
     async insertGoal(goal, parts, initialBindings = []) {
       const key = gk(goal.workspaceId, goal.id);
       goals.set(key, { ...goal });
-      participants.set(key, parts.map((p) => ({ ...p })));
-      bindings.set(key, initialBindings.map((b) => ({ ...b })));
+      participants.set(
+        key,
+        parts.map((p) => ({ ...p })),
+      );
+      bindings.set(
+        key,
+        initialBindings.map((b) => ({ ...b })),
+      );
       if (goal.primaryDecisionId) {
         projectMap.set(gk(goal.workspaceId, goal.primaryDecisionId), goal.id);
       }
@@ -351,8 +391,19 @@ export function memoryProjectsRepository(): ProjectsRepository {
     async deleteArchivedGoal(ws, id, ownerId, expectedVersion) {
       const key = gk(ws, id);
       const project = goals.get(key);
-      if (!project || project.state !== "archived" || project.ownerId !== ownerId || project.version !== expectedVersion) return false;
-      if ([...bindings.values()].some(rows => rows.some(b => b.workspaceId === ws && b.resourceType === PROJECT_RESOURCE_TYPE && b.resourceId === id))) return false;
+      if (
+        !project ||
+        project.state !== "archived" ||
+        project.ownerId !== ownerId ||
+        project.version !== expectedVersion
+      )
+        return false;
+      if (
+        [...bindings.values()].some((rows) =>
+          rows.some((b) => b.workspaceId === ws && b.resourceType === PROJECT_RESOURCE_TYPE && b.resourceId === id),
+        )
+      )
+        return false;
       for (const [decision, goal] of projectMap) {
         if (goal === id && decision.startsWith(ws + "\0")) projectMap.delete(decision);
       }
@@ -377,9 +428,16 @@ export function memoryProjectsRepository(): ProjectsRepository {
         if (page.after && compare(goal, page.after) <= 0) continue;
         const { id, title, ownerId, state, updatedAt } = goal;
         const roster = participants.get(gk(ws, id)) ?? [];
-        const role = roster.find(p => p.userId === page.userId)?.role;
-        if (page.userId && !role && page.userId !== ownerId && !page.sharedIds.includes(id) && !page.teamIds.includes(ownerId)) continue;
-        if (page.memberId && page.memberId !== ownerId && !roster.some(p => p.userId === page.memberId)) continue;
+        const role = roster.find((p) => p.userId === page.userId)?.role;
+        if (
+          page.userId &&
+          !role &&
+          page.userId !== ownerId &&
+          !page.sharedIds.includes(id) &&
+          !page.teamIds.includes(ownerId)
+        )
+          continue;
+        if (page.memberId && page.memberId !== ownerId && !roster.some((p) => p.userId === page.memberId)) continue;
         // The service matches names after the directory lookup in this adapter.
         rows.push({ id, title, summary: goal.summary, ownerId, state, updatedAt, role });
       }
@@ -388,16 +446,16 @@ export function memoryProjectsRepository(): ProjectsRepository {
     async listGoals(ws, filter) {
       const allowedProjectIds = filter?.userId
         ? new Set(
-          [...participants.values()]
-            .flat()
-            .filter((p) => p.workspaceId === ws && p.userId === filter.userId)
-            .map((p) => p.projectId),
-        )
+            [...participants.values()]
+              .flat()
+              .filter((p) => p.workspaceId === ws && p.userId === filter.userId)
+              .map((p) => p.projectId),
+          )
         : undefined;
       return [...goals.values()]
         .filter((g) => g.workspaceId === ws)
-        .filter((g) => (!filter?.state || g.state === filter.state))
-        .filter((g) => (!allowedProjectIds || allowedProjectIds.has(g.id) || g.ownerId === filter?.userId))
+        .filter((g) => !filter?.state || g.state === filter.state)
+        .filter((g) => !allowedProjectIds || allowedProjectIds.has(g.id) || g.ownerId === filter?.userId)
         .sort((a, b) => b.updatedAt - a.updatedAt)
         .slice(0, filter?.limit ?? 100)
         .map((g) => ({ ...g }));
@@ -412,7 +470,10 @@ export function memoryProjectsRepository(): ProjectsRepository {
         .map((p) => ({ ...p }));
     },
     async replaceParticipants(ws, projectId, next) {
-      participants.set(gk(ws, projectId), next.map((p) => ({ ...p })));
+      participants.set(
+        gk(ws, projectId),
+        next.map((p) => ({ ...p })),
+      );
     },
     async listBindings(ws, projectId) {
       return (bindings.get(gk(ws, projectId)) ?? []).map((b) => ({ ...b }));
@@ -426,8 +487,13 @@ export function memoryProjectsRepository(): ProjectsRepository {
     async upsertBinding(binding) {
       const key = gk(binding.workspaceId, binding.projectId);
       const list = (bindings.get(key) ?? []).filter(
-        (b) => !(b.resourceType === binding.resourceType && b.resourceId === binding.resourceId
-          && b.pinnedNativeRevision === binding.pinnedNativeRevision && b.pinnedRevision === binding.pinnedRevision),
+        (b) =>
+          !(
+            b.resourceType === binding.resourceType &&
+            b.resourceId === binding.resourceId &&
+            b.pinnedNativeRevision === binding.pinnedNativeRevision &&
+            b.pinnedRevision === binding.pinnedRevision
+          ),
       );
       list.push({ ...binding });
       bindings.set(key, list);
@@ -435,7 +501,14 @@ export function memoryProjectsRepository(): ProjectsRepository {
     async deleteBinding(ws, projectId, resourceType, resourceId, bindingId) {
       const key = gk(ws, projectId);
       const list = bindings.get(key) ?? [];
-      const next = list.filter((b) => !(b.resourceType === resourceType && b.resourceId === resourceId && (bindingId === undefined || b.id === bindingId)));
+      const next = list.filter(
+        (b) =>
+          !(
+            b.resourceType === resourceType &&
+            b.resourceId === resourceId &&
+            (bindingId === undefined || b.id === bindingId)
+          ),
+      );
       bindings.set(key, next);
       return next.length < list.length;
     },
@@ -487,7 +560,12 @@ export function memoryProjectsRepository(): ProjectsRepository {
     },
     async listWatches(ws, filter) {
       return [...watches.values()]
-        .filter((w) => w.workspaceId === ws && (!filter?.projectId || w.projectId === filter.projectId) && (!filter?.status || w.status === filter.status))
+        .filter(
+          (w) =>
+            w.workspaceId === ws &&
+            (!filter?.projectId || w.projectId === filter.projectId) &&
+            (!filter?.status || w.status === filter.status),
+        )
         .sort((a, b) => b.createdAt - a.createdAt)
         .map((w) => ({ ...w }));
     },

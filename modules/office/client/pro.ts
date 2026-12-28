@@ -1,21 +1,30 @@
-import { IAuthzIoService, IImageIoService, IMentionIOService, IUndoRedoService, mergeLocales, Univer, type ILocales } from "@univerjs/core";
-import { FUniver } from "@univerjs/core/facade";
+import type { Locale } from "@open-workspace/client-core/i18n";
+import { exchangeEndpoints } from "@open-workspace/client-core/server";
 import { UniverCollaborationPlugin } from "@univerjs-pro/collaboration";
 import { UniverExchangeClientPlugin } from "@univerjs-pro/exchange-client";
 import { UniverLicensePlugin } from "@univerjs-pro/license";
-import { UniverDrawingPlugin } from "@univerjs/drawing";
-import { UniverRenderEnginePlugin } from "@univerjs/engine-render";
+import {
+  IAuthzIoService,
+  IImageIoService,
+  IMentionIOService,
+  IUndoRedoService,
+  mergeLocales,
+  Univer,
+} from "@univerjs/core";
+import type { ILocales } from "@univerjs/core";
+import { FUniver } from "@univerjs/core/facade";
 import "@univerjs/design/lib/index.css";
 import "@univerjs/ui/lib/index.css";
 import "@univerjs/ui/facade";
 import "@univerjs-pro/exchange-client/facade";
-import type { Locale } from "@open-workspace/client-core/i18n";
-import { exchangeEndpoints } from "@open-workspace/client-core/server";
+import { UniverDrawingPlugin } from "@univerjs/drawing";
+import { UniverRenderEnginePlugin } from "@univerjs/engine-render";
 import { univerLocale } from "./commands";
-import { editorLocale } from "./locale";
 import { resolveLicense } from "./license";
+import { editorLocale } from "./locale";
+import { registerForPhone } from "./phone";
+import type { PhonePlugins } from "./phone";
 import { editorTheme } from "./theme";
-import { registerForPhone, type PhonePlugins } from "./phone";
 
 type LocalePack = { default: ILocales[string] };
 
@@ -39,15 +48,33 @@ export function registerExchangeClient(univer: Univer, unit?: string) {
  * `phone` swaps each plugin registered on it for its mobile part (phone.ts). A Univer that collaborates leaves undo,
  * permissions and mentions to the collaboration client (collaboration.ts).
  */
-export async function createProUniver(locale: Locale, packs: Promise<LocalePack[]>, phone?: PhonePlugins, collaborates = false, unit?: string) {
+export async function createProUniver(
+  locale: Locale,
+  packs: Promise<LocalePack[]>,
+  phone?: PhonePlugins,
+  collaborates = false,
+  unit?: string,
+) {
   const type = univerLocale(locale);
-  const [placed, loadedPacks, editorLicense] = await Promise.all([editorLocale(locale), packs, resolveLicense(collaborates)]);
+  const [placed, loadedPacks, editorLicense] = await Promise.all([
+    editorLocale(locale),
+    packs,
+    resolveLicense(collaborates),
+  ]);
   const univer = new Univer({
     ...editorTheme(),
     locale: type,
     ...placed,
     locales: { [type]: mergeLocales(...loadedPacks.map((pack) => pack.default)) },
-    ...(collaborates ? { override: [[IUndoRedoService, null], [IAuthzIoService, null], [IMentionIOService, null]] } : {}),
+    ...(collaborates
+      ? {
+          override: [
+            [IUndoRedoService, null],
+            [IAuthzIoService, null],
+            [IMentionIOService, null],
+          ],
+        }
+      : {}),
   });
   if (phone) registerForPhone(univer, phone);
   univer.registerPlugin(UniverLicensePlugin, { license: editorLicense });

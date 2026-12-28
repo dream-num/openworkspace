@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -10,15 +11,17 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import { SECRETS } from "@open-workspace/server-core/config/secrets";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { OUTBOUND_MAIL } from "@open-workspace/server-core/outbound-mail";
+import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { TASKS } from "@open-workspace/server-core/tasks";
-import { texts } from "../texts.ts";
 import { NOTIFICATIONS_REPOSITORY } from "../repository.ts";
-import { createSender, outboundEvents, type Sender } from "./sender.ts";
-import { outboundSettings } from "./settings.ts";
 import settingsTranslations from "../settings.translations.ts";
+import { texts } from "../texts.ts";
+import { createSender, outboundEvents } from "./sender.ts";
+import type { Sender } from "./sender.ts";
+import { outboundSettings } from "./settings.ts";
 
 /*
  * The workspace's own mail, as a module of the notifications package (K3): it
@@ -32,48 +35,139 @@ import settingsTranslations from "../settings.translations.ts";
  */
 
 const MODULE = "outbound";
-const base = { version: 1, module: MODULE, channels: ["http", "cli"], leftOut: administrationLeftOut, administrative: true, execution: "inline" } as const;
-const answer = (properties: Record<string, JsonSchema>, required: string[] = Object.keys(properties)): JsonSchema => ({ type: "object", required, properties });
+const base = {
+  version: 1,
+  module: MODULE,
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
+  administrative: true,
+  execution: "inline",
+} as const;
+const answer = (properties: Record<string, JsonSchema>, required: string[] = Object.keys(properties)): JsonSchema => ({
+  type: "object",
+  required,
+  properties,
+});
 
-const record: JsonSchema = answer({
-  purpose: { type: "string", enum: ["spf", "dkim", "dmarc"], description: "SPF names who may send for the domain, DKIM signs its mail, DMARC says what to do with mail that fails both." },
-  type: { type: "string", enum: ["TXT", "CNAME"] }, name: { type: "string", description: "The host the record is published at." },
-  value: { type: "string", description: "Absent where only whoever runs the sending server knows it, such as a relay's own DKIM key." },
-}, ["purpose", "type", "name"]);
-const view: JsonSchema = answer({
-  route: { type: "string", enum: [...mailRoutes] },
-  state: { type: "string", enum: ["not_configured", "ready", "failing"], description: "not_configured: nothing is sent. ready: mail leaves. failing: the last message could not be handed over." },
-  reason: { type: "string", description: "Why nothing is sent, while it is not configured." },
-  from: answer({
-    address: { type: "string" }, name: { type: "string" }, addressFrom: { type: "string", enum: ["setting", "domain"], description: "domain: no-reply at the primary verified domain." },
-    nameFrom: { type: "string", enum: ["setting", "organization"] },
-  }),
-  domains: { type: "array", items: { type: "string" }, description: "The domains the organization verified, its primary first." },
-  verified: { type: "boolean", description: "Whether the sender's address is at one of them." },
-  server: answer({ offered: { type: "boolean" }, ready: { type: "boolean" }, module: { type: "string" }, host: { type: "string" }, reason: { type: "string" } }, ["offered", "ready"]),
-  smtp: answer({ host: { type: "string" }, port: { type: "integer" }, security: { type: "string", enum: ["starttls", "tls", "none"] }, user: { type: "string" }, password: { type: "boolean", description: "Whether a password is kept; it is never shown." } }, ["port", "security", "password"]),
-  lastSent: { type: "integer", description: "When the last message was handed over, in milliseconds since 1970." },
-  lastFailure: answer({ at: { type: "integer" }, reason: { type: "string" } }),
-  records: { type: "array", items: record },
-}, ["route", "state", "domains", "verified", "server", "smtp", "records"]);
+const record: JsonSchema = answer(
+  {
+    purpose: {
+      type: "string",
+      enum: ["spf", "dkim", "dmarc"],
+      description:
+        "SPF names who may send for the domain, DKIM signs its mail, DMARC says what to do with mail that fails both.",
+    },
+    type: { type: "string", enum: ["TXT", "CNAME"] },
+    name: { type: "string", description: "The host the record is published at." },
+    value: {
+      type: "string",
+      description: "Absent where only whoever runs the sending server knows it, such as a relay's own DKIM key.",
+    },
+  },
+  ["purpose", "type", "name"],
+);
+const view: JsonSchema = answer(
+  {
+    route: { type: "string", enum: [...mailRoutes] },
+    state: {
+      type: "string",
+      enum: ["not_configured", "ready", "failing"],
+      description:
+        "not_configured: nothing is sent. ready: mail leaves. failing: the last message could not be handed over.",
+    },
+    reason: { type: "string", description: "Why nothing is sent, while it is not configured." },
+    from: answer({
+      address: { type: "string" },
+      name: { type: "string" },
+      addressFrom: {
+        type: "string",
+        enum: ["setting", "domain"],
+        description: "domain: no-reply at the primary verified domain.",
+      },
+      nameFrom: { type: "string", enum: ["setting", "organization"] },
+    }),
+    domains: {
+      type: "array",
+      items: { type: "string" },
+      description: "The domains the organization verified, its primary first.",
+    },
+    verified: { type: "boolean", description: "Whether the sender's address is at one of them." },
+    server: answer(
+      {
+        offered: { type: "boolean" },
+        ready: { type: "boolean" },
+        module: { type: "string" },
+        host: { type: "string" },
+        reason: { type: "string" },
+      },
+      ["offered", "ready"],
+    ),
+    smtp: answer(
+      {
+        host: { type: "string" },
+        port: { type: "integer" },
+        security: { type: "string", enum: ["starttls", "tls", "none"] },
+        user: { type: "string" },
+        password: { type: "boolean", description: "Whether a password is kept; it is never shown." },
+      },
+      ["port", "security", "password"],
+    ),
+    lastSent: { type: "integer", description: "When the last message was handed over, in milliseconds since 1970." },
+    lastFailure: answer({ at: { type: "integer" }, reason: { type: "string" } }),
+    records: { type: "array", items: record },
+  },
+  ["route", "state", "domains", "verified", "server", "smtp", "records"],
+);
 
 const definitions = {
   get: {
-    ...base, id: "outbound.sender.get", kind: "query", effect: "none", idempotent: true, openWorld: false, requires: { scopes: ["read"] },
+    ...base,
+    id: "outbound.sender.get",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    openWorld: false,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "outbound.sender" }],
-    description: "Answers how the organization's own mail leaves (invitations, notification mail, notices) and whether it does: the route, whom it is from, the last message handed over and the last failure with its reason, and the DNS records (SPF, DKIM, DMARC) the sender's domain needs. Change the route with admin.setting.change on the outbound.* settings. For administrators.",
-    input: { type: "object", additionalProperties: false, properties: {} }, output: view,
+    description:
+      "Answers how the organization's own mail leaves (invitations, notification mail, notices) and whether it does: the route, whom it is from, the last message handed over and the last failure with its reason, and the DNS records (SPF, DKIM, DMARC) the sender's domain needs. Change the route with admin.setting.change on the outbound.* settings. For administrators.",
+    input: { type: "object", additionalProperties: false, properties: {} },
+    output: view,
   },
   test: {
-    ...base, id: "outbound.message.test", kind: "command", effect: "external", idempotent: false, openWorld: true, requires: { scopes: ["write"] },
+    ...base,
+    id: "outbound.message.test",
+    kind: "command",
+    effect: "external",
+    idempotent: false,
+    openWorld: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "notify", resource: "outbound.sender", reaches: ["people", "outside"] }],
-    description: "Sends a test message to an address the way the organization's mail leaves, queued as any message is and tried once. Answers the task; outbound.sender.get then shows whether it was handed over or why not. Refused with not_configured where no way to send is set up. For administrators.",
-    input: { type: "object", required: ["to"], additionalProperties: false, properties: { to: { type: "string", minLength: 3, maxLength: 320, description: "The address to send the test message to, usually the administrator's own." } }, examples: [{ to: "admin@example.com" }] },
-    output: answer({ task: { type: "string", description: "The task that sends it." }, from: { type: "string", description: "The address it is sent from." } }),
+    description:
+      "Sends a test message to an address the way the organization's mail leaves, queued as any message is and tried once. Answers the task; outbound.sender.get then shows whether it was handed over or why not. Refused with not_configured where no way to send is set up. For administrators.",
+    input: {
+      type: "object",
+      required: ["to"],
+      additionalProperties: false,
+      properties: {
+        to: {
+          type: "string",
+          minLength: 3,
+          maxLength: 320,
+          description: "The address to send the test message to, usually the administrator's own.",
+        },
+      },
+      examples: [{ to: "admin@example.com" }],
+    },
+    output: answer({
+      task: { type: "string", description: "The task that sends it." },
+      from: { type: "string", description: "The address it is sent from." },
+    }),
   },
 } satisfies Record<string, CapabilityDefinition>;
 
-const administers = (context: ExecutionContext) => context.role === "owner" || context.role === "admin" || context.scopes.includes("admin");
+const administers = (context: ExecutionContext) =>
+  context.role === "owner" || context.role === "admin" || context.scopes.includes("admin");
 const ADDRESS = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 function capabilities(sender: Sender): Capability[] {
@@ -83,17 +177,34 @@ function capabilities(sender: Sender): Capability[] {
     }
   };
   return [
-    { definition: definitions.get, async run(_input, context) { guard(context); return sender.view(context.workspace, context); } },
+    {
+      definition: definitions.get,
+      async run(_input, context) {
+        guard(context);
+        return sender.view(context.workspace, context);
+      },
+    },
     {
       definition: definitions.test,
       async run(input, context) {
         guard(context);
-        const to = String((input as { to: string }).to).trim().toLowerCase();
-        if (!ADDRESS.test(to)) throw new WorkspaceError("invalid_input", "That is not an email address.", { detail: { fields: ["to"] } });
+        const to = String((input as { to: string }).to)
+          .trim()
+          .toLowerCase();
+        if (!ADDRESS.test(to))
+          throw new WorkspaceError("invalid_input", "That is not an email address.", { detail: { fields: ["to"] } });
         const resolved = await sender.resolve(context.workspace, context);
-        if (resolved.problem || !resolved.from) throw new WorkspaceError("not_configured", `This organization sends no mail: ${resolved.problem}`, { hint: "Choose how mail leaves in Admin › Apps › Workspace mail, then try again." });
+        if (resolved.problem || !resolved.from)
+          throw new WorkspaceError("not_configured", `This organization sends no mail: ${resolved.problem}`, {
+            hint: "Choose how mail leaves in Admin › Apps › Workspace mail, then try again.",
+          });
         const language = context.localization?.uiLocale ?? FALLBACK_LANGUAGE;
-        const params = { organization: resolved.from.name, from: resolved.from.address, route: resolved.route, host: resolved.relay?.host ?? resolved.server.host ?? "" };
+        const params = {
+          organization: resolved.from.name,
+          from: resolved.from.address,
+          route: resolved.route,
+          host: resolved.relay?.host ?? resolved.server.host ?? "",
+        };
         const t = await texts(context);
         const { task } = await sender.test(context, to, {
           subject: t("notifications.outbound.test.subject", params),
@@ -108,9 +219,15 @@ function capabilities(sender: Sender): Capability[] {
 
 export const outbound: ServerModule = {
   manifest: {
-    id: MODULE, version: "0.1.0", platform: PLATFORM_API, essential: true,
-    requires: [CONFIGURATION, TASKS, NOTIFICATIONS_REPOSITORY], optional: [SECRETS, EVENTS, AUDIT_LOG, SERVER_SKILLS],
-    provides: [OUTBOUND_MAIL], configuration: translateSettings(outboundSettings, settingsTranslations), events: outboundEvents,
+    id: MODULE,
+    version: "0.1.0",
+    platform: PLATFORM_API,
+    essential: true,
+    requires: [CONFIGURATION, TASKS, NOTIFICATIONS_REPOSITORY],
+    optional: [SECRETS, EVENTS, AUDIT_LOG, SERVER_SKILLS],
+    provides: [OUTBOUND_MAIL],
+    configuration: translateSettings(outboundSettings, settingsTranslations),
+    events: outboundEvents,
     privileges: [
       {
         id: "outbound.mail.manage",
@@ -123,15 +240,27 @@ export const outbound: ServerModule = {
       },
     ],
     resourceRoles: [
-      { resourceKind: "outbound.sender", label: "Outbound mail sender", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
+      {
+        resourceKind: "outbound.sender",
+        label: "Outbound mail sender",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
     ],
   },
   async start({ app }, services) {
     // Its skills for agents, beside its code (AGF-018, X9): the registry is the server's, absent in a test that binds none.
     services.find(SERVER_SKILLS)?.add("outbound", new URL("../../skills/", import.meta.url));
     const sender = createSender({
-      configuration: services.get(CONFIGURATION), tasks: services.get(TASKS), repository: services.get(NOTIFICATIONS_REPOSITORY),
-      secrets: services.find(SECRETS), events: services.find(EVENTS), audit: services.find(AUDIT_LOG), log: (error) => app.log.error(error),
+      configuration: services.get(CONFIGURATION),
+      tasks: services.get(TASKS),
+      repository: services.get(NOTIFICATIONS_REPOSITORY),
+      secrets: services.find(SECRETS),
+      events: services.find(EVENTS),
+      audit: services.find(AUDIT_LOG),
+      log: (error) => app.log.error(error),
     });
     services.provide(OUTBOUND_MAIL, sender.port);
     return { capabilities: capabilities(sender) };

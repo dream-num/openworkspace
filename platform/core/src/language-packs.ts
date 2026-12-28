@@ -1,6 +1,8 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
-import { instantSchema, localeTagSchema, type Instant, type LocaleTag, type TranslationState } from "./localization.ts";
+import { instantSchema, localeTagSchema } from "./localization.ts";
+import type { Instant, LocaleTag, TranslationState } from "./localization.ts";
 
 /*
  * An organization's language packs (GLB-022 to GLB-024, G3.2). The workspace ships a catalog per module and language
@@ -116,7 +118,8 @@ export interface PackPublished {
 
 /** The revision of the texts a context resolved with: the release's alone, or an organization's pack on top. */
 export const BUNDLED_CATALOG = "bundled";
-export const packRevision = (pack: Pick<LanguagePackVersion, "locale" | "version" | "hash">) => `pack:${pack.locale}:${pack.version}:${pack.hash.slice(0, 16)}`;
+export const packRevision = (pack: Pick<LanguagePackVersion, "locale" | "version" | "hash">) =>
+  `pack:${pack.locale}:${pack.version}:${pack.hash.slice(0, 16)}`;
 /** The pack a `catalogRevision` names, or nothing for the release's own texts. */
 export function revisionPack(revision: string): { locale: LocaleTag; version: number } | undefined {
   const match = /^pack:([A-Za-z0-9-]+):(\d+):[0-9a-f]+$/.exec(revision);
@@ -128,10 +131,18 @@ export const MESSAGE_ID = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9_-]+)+$/;
 // A full export includes more than 20,000 module messages plus registered menu and template labels.
 export const PACK_LIMITS = { entries: 32768, text: 4096, id: 200 } as const;
 
-const messageId = { type: "string", minLength: 3, maxLength: PACK_LIMITS.id, pattern: MESSAGE_ID.source, examples: ["drive.moveToTrash"] };
+const messageId = {
+  type: "string",
+  minLength: 3,
+  maxLength: PACK_LIMITS.id,
+  pattern: MESSAGE_ID.source,
+  examples: ["drive.moveToTrash"],
+};
 const message = { type: "string", maxLength: PACK_LIMITS.text };
 const entry: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["source", "text", "reviewed"],
+  type: "object",
+  additionalProperties: false,
+  required: ["source", "text", "reviewed"],
   properties: {
     source: { ...message, description: "The English source the text was translated from." },
     text: { ...message, description: "The text in the pack's language, in ICU MessageFormat." },
@@ -139,115 +150,232 @@ const entry: JsonSchema = {
   },
 };
 const entries: JsonSchema = {
-  type: "object", maxProperties: PACK_LIMITS.entries, propertyNames: messageId, additionalProperties: entry,
+  type: "object",
+  maxProperties: PACK_LIMITS.entries,
+  propertyNames: messageId,
+  additionalProperties: entry,
   description: "The texts by message id.",
 };
-const glossary = { type: "string", minLength: 1, maxLength: 128, description: "The id of a glossary of the organization, from English to the pack's language." };
+const glossary = {
+  type: "string",
+  minLength: 1,
+  maxLength: 128,
+  description: "The id of a glossary of the organization, from English to the pack's language.",
+};
 const version = { type: "integer", minimum: 1 };
 const versionSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["locale", "version", "kind", "hash", "entries", "reviewed", "publishedBy", "publishedAt"],
+  type: "object",
+  additionalProperties: false,
+  required: ["locale", "version", "kind", "hash", "entries", "reviewed", "publishedBy", "publishedAt"],
   properties: {
-    locale: localeTagSchema, version, kind: { type: "string", enum: ["override", "managed"] }, hash: { type: "string", pattern: "^[0-9a-f]{64}$" },
-    entries: { type: "integer", minimum: 0 }, reviewed: { type: "integer", minimum: 0 }, glossary, restores: version,
-    publishedBy: { type: "string" }, publishedAt: instantSchema,
+    locale: localeTagSchema,
+    version,
+    kind: { type: "string", enum: ["override", "managed"] },
+    hash: { type: "string", pattern: "^[0-9a-f]{64}$" },
+    entries: { type: "integer", minimum: 0 },
+    reviewed: { type: "integer", minimum: 0 },
+    glossary,
+    restores: version,
+    publishedBy: { type: "string" },
+    publishedAt: instantSchema,
   },
 };
 const finding: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["code", "message"],
+  type: "object",
+  additionalProperties: false,
+  required: ["code", "message"],
   properties: {
-    id: { type: "string" }, message: { type: "string" }, detail: { type: "string" }, field: { type: "string", enum: ["source", "text"] },
+    id: { type: "string" },
+    message: { type: "string" },
+    detail: { type: "string" },
+    field: { type: "string", enum: ["source", "text"] },
     code: { type: "string", enum: ["locale", "mode", "id", "syntax", "arguments", "markup", "empty", "glossary"] },
   },
 };
 const draft = { locale: localeTagSchema, entries, glossary };
 const admin = {
-  module: "localization", version: 1, execution: "inline", channels: ["http", "cli"], leftOut: administrationLeftOut,
-  administrative: true, openWorld: false,
+  module: "localization",
+  version: 1,
+  execution: "inline",
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
+  administrative: true,
+  openWorld: false,
 } as const;
-const adminQuery = { ...admin, kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] } } as const;
-const adminCommand = { ...admin, kind: "command", effect: "write", idempotent: false, requires: { scopes: ["write"] } } as const;
+const adminQuery = {
+  ...admin,
+  kind: "query",
+  effect: "none",
+  idempotent: true,
+  requires: { scopes: ["read"] },
+} as const;
+const adminCommand = {
+  ...admin,
+  kind: "command",
+  effect: "write",
+  idempotent: false,
+  requires: { scopes: ["write"] },
+} as const;
 
 export const catalogCapabilities = {
   list: {
-    ...adminQuery, id: "localization.catalog.list", acts: [{ act: "read", resource: "localization.catalog" }],
-    description: "Lists the interface languages for the calling administrator's organization: whether the release translates each completely, partly or not yet, how the deployment provides language packs, and the organization's current published pack of each language with its version.",
+    ...adminQuery,
+    id: "localization.catalog.list",
+    acts: [{ act: "read", resource: "localization.catalog" }],
+    description:
+      "Lists the interface languages for the calling administrator's organization: whether the release translates each completely, partly or not yet, how the deployment provides language packs, and the organization's current published pack of each language with its version.",
     input: { type: "object", additionalProperties: false, properties: {} },
     output: {
-      type: "object", additionalProperties: false, required: ["mode", "languages"],
+      type: "object",
+      additionalProperties: false,
+      required: ["mode", "languages"],
       properties: {
         mode: { type: "string", enum: [...catalogModes] },
-        languages: { type: "array", items: {
-          type: "object", additionalProperties: false, required: ["locale", "bundled"],
-          properties: { locale: localeTagSchema, bundled: { type: "string", enum: ["complete", "partial", "fallback"] }, pack: versionSchema },
-        } },
+        languages: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["locale", "bundled"],
+            properties: {
+              locale: localeTagSchema,
+              bundled: { type: "string", enum: ["complete", "partial", "fallback"] },
+              pack: versionSchema,
+            },
+          },
+        },
       },
     },
   },
   get: {
-    ...adminQuery, id: "localization.catalog.get", acts: [{ act: "read", resource: "localization.catalog" }],
-    description: "Reads the organization's language pack of one language: its current version, or the version asked for, with its texts by message id and every published version of the pack, newest first. Answers not_found when the organization has published none.",
-    input: { type: "object", additionalProperties: false, required: ["locale"], properties: { locale: localeTagSchema, version } },
+    ...adminQuery,
+    id: "localization.catalog.get",
+    acts: [{ act: "read", resource: "localization.catalog" }],
+    description:
+      "Reads the organization's language pack of one language: its current version, or the version asked for, with its texts by message id and every published version of the pack, newest first. Answers not_found when the organization has published none.",
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["locale"],
+      properties: { locale: localeTagSchema, version },
+    },
     output: {
-      type: "object", additionalProperties: false, required: ["current", "entries", "history"],
+      type: "object",
+      additionalProperties: false,
+      required: ["current", "entries", "history"],
       properties: { current: versionSchema, entries, history: { type: "array", items: versionSchema } },
     },
   },
   validate: {
-    ...adminQuery, id: "localization.catalog.validate", acts: [{ act: "read", resource: "localization.catalog" }],
-    description: "Checks a language pack without publishing it, as publishing would: the language and the deployment's mode, each message id, ICU syntax, arguments equal to the source's, no markup, and the glossary's terms. Problems refuse a pack; warnings, such as a glossary term not used, do not.",
+    ...adminQuery,
+    id: "localization.catalog.validate",
+    acts: [{ act: "read", resource: "localization.catalog" }],
+    description:
+      "Checks a language pack without publishing it, as publishing would: the language and the deployment's mode, each message id, ICU syntax, arguments equal to the source's, no markup, and the glossary's terms. Problems refuse a pack; warnings, such as a glossary term not used, do not.",
     input: { type: "object", additionalProperties: false, required: ["locale", "entries"], properties: draft },
     output: {
-      type: "object", additionalProperties: false, required: ["valid", "kind", "problems", "warnings", "entries", "reviewed"],
+      type: "object",
+      additionalProperties: false,
+      required: ["valid", "kind", "problems", "warnings", "entries", "reviewed"],
       properties: {
-        valid: { type: "boolean" }, kind: { type: "string", enum: ["override", "managed"] }, problems: { type: "array", items: finding },
-        warnings: { type: "array", items: finding }, entries: { type: "integer" }, reviewed: { type: "integer" },
+        valid: { type: "boolean" },
+        kind: { type: "string", enum: ["override", "managed"] },
+        problems: { type: "array", items: finding },
+        warnings: { type: "array", items: finding },
+        entries: { type: "integer" },
+        reviewed: { type: "integer" },
       },
     },
   },
   publish: {
-    ...adminCommand, id: "localization.catalog.publish",
-    acts: [{ act: "publish", resource: "localization.catalog", reaches: ["people"], undo: "localization.catalog.rollback" }],
-    description: "Publishes a new version of the organization's language pack for one language, replacing the version named by expectedVersion (zero for the first). Its texts show to the organization's members at once, before the release's own. A pack with problems is refused with them; an older expectedVersion is refused as a conflict. Publishes localization.catalog.published.",
+    ...adminCommand,
+    id: "localization.catalog.publish",
+    acts: [
+      { act: "publish", resource: "localization.catalog", reaches: ["people"], undo: "localization.catalog.rollback" },
+    ],
+    description:
+      "Publishes a new version of the organization's language pack for one language, replacing the version named by expectedVersion (zero for the first). Its texts show to the organization's members at once, before the release's own. A pack with problems is refused with them; an older expectedVersion is refused as a conflict. Publishes localization.catalog.published.",
     input: {
-      type: "object", additionalProperties: false, required: ["locale", "entries", "expectedVersion"],
+      type: "object",
+      additionalProperties: false,
+      required: ["locale", "entries", "expectedVersion"],
       properties: { ...draft, expectedVersion: { type: "integer", minimum: 0 } },
     },
     output: versionSchema,
   },
   rollback: {
-    ...adminCommand, id: "localization.catalog.rollback",
+    ...adminCommand,
+    id: "localization.catalog.rollback",
     acts: [{ act: "restore", resource: "localization.catalog", reaches: ["people"] }],
-    description: "Publishes the texts of an earlier version of the organization's language pack again, as a new version that records which one it restores. expectedVersion names the current version; an older one is refused as a conflict. Publishes localization.catalog.published.",
+    description:
+      "Publishes the texts of an earlier version of the organization's language pack again, as a new version that records which one it restores. expectedVersion names the current version; an older one is refused as a conflict. Publishes localization.catalog.published.",
     input: {
-      type: "object", additionalProperties: false, required: ["locale", "version", "expectedVersion"],
-      properties: { locale: localeTagSchema, version: { ...version, description: "The earlier version whose texts to publish again." }, expectedVersion: version },
+      type: "object",
+      additionalProperties: false,
+      required: ["locale", "version", "expectedVersion"],
+      properties: {
+        locale: localeTagSchema,
+        version: { ...version, description: "The earlier version whose texts to publish again." },
+        expectedVersion: version,
+      },
     },
     output: versionSchema,
   },
   texts: {
-    id: "localization.catalog.texts", version: 1, module: "localization", kind: "query", effect: "none", idempotent: true, execution: "inline",
+    id: "localization.catalog.texts",
+    version: 1,
+    module: "localization",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    execution: "inline",
     acts: [{ act: "read", resource: "localization.catalog" }],
-    channels: ["http", "mcp", "cli"], requires: { scopes: ["read"] }, openWorld: false,
-    leftOut: { automation: "These are the texts the page shows in the organization's language; a flow draws no page and has nothing to show them in." },
-    description: "Reads the texts the caller's organization published for one interface language, the version their localization context names in catalogRevision, by message id with the English source each was written for. Any member may read them; they are what the page shows.",
-    input: { type: "object", additionalProperties: false, required: ["locale", "version"], properties: { locale: localeTagSchema, version } },
+    channels: ["http", "mcp", "cli"],
+    requires: { scopes: ["read"] },
+    openWorld: false,
+    leftOut: {
+      automation:
+        "These are the texts the page shows in the organization's language; a flow draws no page and has nothing to show them in.",
+    },
+    description:
+      "Reads the texts the caller's organization published for one interface language, the version their localization context names in catalogRevision, by message id with the English source each was written for. Any member may read them; they are what the page shows.",
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["locale", "version"],
+      properties: { locale: localeTagSchema, version },
+    },
     output: {
-      type: "object", additionalProperties: false, required: ["locale", "version", "hash", "entries"],
+      type: "object",
+      additionalProperties: false,
+      required: ["locale", "version", "hash", "entries"],
       properties: {
-        locale: localeTagSchema, version, hash: { type: "string" },
-        entries: { type: "object", additionalProperties: {
-          type: "object", additionalProperties: false, required: ["source", "text"], properties: { source: message, text: message },
-        } },
+        locale: localeTagSchema,
+        version,
+        hash: { type: "string" },
+        entries: {
+          type: "object",
+          additionalProperties: {
+            type: "object",
+            additionalProperties: false,
+            required: ["source", "text"],
+            properties: { source: message, text: message },
+          },
+        },
       },
     },
   },
 } satisfies Record<string, CapabilityDefinition>;
 
 export const catalogPublished = {
-  type: "localization.catalog.published", version: 1,
-  description: "An organization published a version of its language pack for one interface language, or published an earlier version's texts again. Pages showing that language load the new version.",
+  type: "localization.catalog.published",
+  version: 1,
+  description:
+    "An organization published a version of its language pack for one interface language, or published an earlier version's texts again. Pages showing that language load the new version.",
   data: {
-    type: "object", additionalProperties: false, required: ["locale", "version", "hash"],
+    type: "object",
+    additionalProperties: false,
+    required: ["locale", "version", "hash"],
     properties: { locale: localeTagSchema, version, hash: { type: "string" }, restores: version },
   },
 } satisfies EventDefinition;

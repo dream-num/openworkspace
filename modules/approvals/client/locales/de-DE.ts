@@ -6,14 +6,16 @@ export default {
   "approvals.limits.stage": "Vorlagenlimit bei Veröffentlichung festlegen",
   "approvals.limits.before": "Vor der Änderung",
   "approvals.limits.after": "Nach der Änderung",
-  "approvals.limits.ceiling": "Anträge über {amount} werden blockiert. Einzelne Abläufe können ein niedrigeres Limit haben.",
+  "approvals.limits.ceiling":
+    "Anträge über {amount} werden blockiert. Einzelne Abläufe können ein niedrigeres Limit haben.",
   "approvals.target.amount": "Nach Betrag genehmigen",
   "approvals.limits.start": "Beginnen mit",
   "approvals.limits.byRole": "Rollen nach aufsteigendem Limit",
   "approvals.limits.effective": "Gültige Limits",
   "approvals.limits.manage": "Limits verwalten",
   "approvals.limits.sample": "Testbetrag",
-  "approvals.limits.quickHelp": "Die Vorschau lässt andere Felder leer. Testen Sie das gesamte Formular in der Simulation.",
+  "approvals.limits.quickHelp":
+    "Die Vorschau lässt andere Felder leer. Testen Sie das gesamte Formular in der Simulation.",
   "approvals.limits.covered": "Im Limit",
   "approvals.limits.below": "Limit zu niedrig",
   "approvals.limits.notReached": "Dieses Beispiel überspringt den ausgewählten Schritt.",
@@ -31,14 +33,16 @@ export default {
   "approvals.limits.empty": "Keine Genehmigungslimits festgelegt.",
   "approvals.limits.remove": "Limit entfernen",
   "approvals.limits.edit": "Limit bearbeiten",
-  "approvals.limits.confirm": "Das Limit von {amount} für {name} entfernen? Die Rolle und ihre Zuweisungen bleiben erhalten.",
+  "approvals.limits.confirm":
+    "Das Limit von {amount} für {name} entfernen? Die Rolle und ihre Zuweisungen bleiben erhalten.",
   "approvals.limits.maximum": "Höchstbetrag",
   "approvals.limits.impact": "Sichtbare veröffentlichte Workflows, die betroffen sein könnten ({count})",
   "approvals.limits.stale": "Rolle oder Limit geändert. Laden Sie die aktuellen Werte neu.",
   "approvals.subject.definition": "Fachliche Definition",
   "approvals.definition.title": "Fachliche Definition aktualisieren",
   "approvals.definition.review": "Änderungen prüfen",
-  "approvals.definition.notice": "Ein Administrator prüft die Änderung, bevor sie für die gesamte Organisation gilt. Halten Sie projektspezifische Vereinbarungen im jeweiligen Projekt fest.",
+  "approvals.definition.notice":
+    "Ein Administrator prüft die Änderung, bevor sie für die gesamte Organisation gilt. Halten Sie projektspezifische Vereinbarungen im jeweiligen Projekt fest.",
   "approvals.definition.type": "Geschäftsobjekt",
   "approvals.definition.description": "Fachliche Definition",
   "approvals.definition.aliases": "Weitere Namen",
@@ -47,7 +51,8 @@ export default {
   "approvals.definition.watch": "Zustände, die Aufmerksamkeit erfordern",
   "approvals.definition.reason": "Grund (optional)",
   "approvals.definition.submit": "Zur Genehmigung einreichen",
-  "approvals.definition.invalid": "Geben Sie bis zu 16 eindeutige Namen mit jeweils höchstens 120 Zeichen und 32 eindeutige Statuswerte mit jeweils höchstens 80 Zeichen ein.",
+  "approvals.definition.invalid":
+    "Geben Sie bis zu 16 eindeutige Namen mit jeweils höchstens 120 Zeichen und 32 eindeutige Statuswerte mit jeweils höchstens 80 Zeichen ein.",
   "approvals.definition.failed": "Ihre fachlichen Definitionen konnten nicht geladen werden. Versuchen Sie es erneut.",
   "approvals.definition.retry": "Erneut versuchen",
   "approvals.definition.failedSubmit": "Die Änderung konnte nicht eingereicht werden. Versuchen Sie es erneut.",
@@ -56,7 +61,8 @@ export default {
   "approvals.author.again": "Erneut ausführen",
   "approvals.author.examples": "Beispielwert testen",
   "approvals.author.overrideApplied": "Abteilungsregeln für {name} angewendet",
-  "approvals.author.overrideHelp": "Wählen Sie eine Abteilung, um den aktuellen Ablauf zu kopieren und separat zu bearbeiten. Nähere Abteilungen haben Vorrang vor übergeordneten.",
+  "approvals.author.overrideHelp":
+    "Wählen Sie eine Abteilung, um den aktuellen Ablauf zu kopieren und separat zu bearbeiten. Nähere Abteilungen haben Vorrang vor übergeordneten.",
   "approvals.author.addOverride": "Abteilungsablauf hinzufügen",
   "approvals.author.removeOverride": "Abteilungsausnahme entfernen",
   "approvals.author.inherited": "Verwendet den Hauptablauf.",
@@ -68,8 +74,10 @@ export default {
   "approvals.author.timing": "Die Frist muss nach der Erinnerung enden.",
   "approvals.author.openRoute": "Diese Schritte in den erweiterten Einstellungen bearbeiten",
   "approvals.author.insights": "Vorschläge für den gewählten Zeitraum",
-  "approvals.author.backlog": "Bei {step} sind {count, number} überfällig. Prüfen Sie Verfügbarkeit und Erinnerungsplan.",
-  "approvals.author.returns": "Bei {template} wurden {count, number} zurückgegeben. Prüfen Sie Hinweise und Pflichtfelder.",
+  "approvals.author.backlog":
+    "Bei {step} sind {count, number} überfällig. Prüfen Sie Verfügbarkeit und Erinnerungsplan.",
+  "approvals.author.returns":
+    "Bei {template} wurden {count, number} zurückgegeben. Prüfen Sie Hinweise und Pflichtfelder.",
   "approvals.author.details": "Felder und Workflow-Regeln",
   "approvals.author.schedule": "Erinnerung nach {reminder, number} Std. Fristablauf nach {escalation, number} Std.",
   "approvals.author.awayOn": "Abwesenheitsvertretung ist aktiviert.",
@@ -91,13 +99,18 @@ export default {
   "approvals.author.redo": "Wiederholen",
   "approvals.author.back": "Zurück zum Ablauf",
   "approvals.author.guide": "Schritt zum Bearbeiten oder + zum Einfügen an dieser Stelle wählen.",
-  "approvals.author.help.manager": "Nur an die angegebene Führungskraft senden. Ebene 1 ist die direkte Führungskraft, Ebene 2 überspringt sie.",
+  "approvals.author.help.manager":
+    "Nur an die angegebene Führungskraft senden. Ebene 1 ist die direkte Führungskraft, Ebene 2 überspringt sie.",
   "approvals.author.help.manager_chain": "Jede Führungskraft prüft der Reihe nach, bis das Stoppkriterium erfüllt ist.",
   "approvals.author.help.users": "Wählen Sie einzelne Mitglieder. Ihre Zuweisung bleibt bei Teamwechseln bestehen.",
-  "approvals.author.help.department_head": "Verwenden Sie die antragstellende oder eine feste Abteilung. Die aktuelle Leitung prüft.",
-  "approvals.author.help.department_heads": "Wählen Sie mindestens zwei Abteilungen. Unterabteilungen sind bei Auswahl der übergeordneten nicht enthalten.",
-  "approvals.author.help.branch": "Von oben nach unten prüfen. Nur der erste passende Pfad wird ausgeführt. Alle anderen Anträge folgen „Sonst“.",
-  "approvals.author.help.organization_head": "Verwenden Sie die festgelegte Geschäftsleitung. Auch bei aktiver Ersatzregel ist eine berechtigte Prüfperson erforderlich.",
+  "approvals.author.help.department_head":
+    "Verwenden Sie die antragstellende oder eine feste Abteilung. Die aktuelle Leitung prüft.",
+  "approvals.author.help.department_heads":
+    "Wählen Sie mindestens zwei Abteilungen. Unterabteilungen sind bei Auswahl der übergeordneten nicht enthalten.",
+  "approvals.author.help.branch":
+    "Von oben nach unten prüfen. Nur der erste passende Pfad wird ausgeführt. Alle anderen Anträge folgen „Sonst“.",
+  "approvals.author.help.organization_head":
+    "Verwenden Sie die festgelegte Geschäftsleitung. Auch bei aktiver Ersatzregel ist eine berechtigte Prüfperson erforderlich.",
   "approvals.author.help.group": "Aktive Gruppenmitglieder zum Zeitpunkt der Einreichung verwenden.",
   "approvals.author.help.role": "Beim Einreichen Personen mit der ausgewählten Rolle ermitteln.",
   "approvals.author.help.template_admins": "An die Administratoren dieser Vorlage senden.",
@@ -109,24 +122,31 @@ export default {
   "approvals.author.headStop": "Bei Abteilungsleitung stoppen",
   "approvals.author.depth": "Zieltiefe (Wurzel ist 0)",
   "approvals.author.levels": "Zwei Ebenen bedeuten direkte Führungskraft und dann deren Führungskraft.",
-  "approvals.author.until_title_or_role": "Bei der ersten Führungskraft stoppen, die eine gewählte Titel-, Rollen- oder Leitungsregel erfüllt.",
+  "approvals.author.until_title_or_role":
+    "Bei der ersten Führungskraft stoppen, die eine gewählte Titel-, Rollen- oder Leitungsregel erfüllt.",
   "approvals.author.until_department_level": "Dem Abteilungsbaum zur Wurzel folgen, einschließlich der Zielebene.",
-  "approvals.author.until_approval_limit": "Fortfahren, bis die erteilte Freigabegrenze den Betrag abdeckt. Vor Veröffentlichung Währungen prüfen.",
+  "approvals.author.until_approval_limit":
+    "Fortfahren, bis die erteilte Freigabegrenze den Betrag abdeckt. Vor Veröffentlichung Währungen prüfen.",
   "approvals.author.basis": "Betrag aus {field} · {currency}",
-  "approvals.author.exceptions": "Eigene Anträge sind von der Selbstfreigabe ausgeschlossen. Rollenkonflikte können Prüfer sperren. Erinnerungen entscheiden nie. Die Vertretung gilt gemäß Zeitraum und Umfang der Delegation.",
+  "approvals.author.exceptions":
+    "Eigene Anträge sind von der Selbstfreigabe ausgeschlossen. Rollenkonflikte können Prüfer sperren. Erinnerungen entscheiden nie. Die Vertretung gilt gemäß Zeitraum und Umfang der Delegation.",
   "approvals.author.addCondition": "Bedingung hinzufügen",
   "approvals.author.assistant": "Mit Assistent entwerfen",
   "approvals.author.goal": "Ergänzungen oder Änderungen beschreiben",
-  "approvals.author.prompt": "Beispielsweise bei externer Freigabe nach der Prüfung durch die Führungskraft eine rechtliche Prüfung hinzufügen.",
-  "approvals.author.notice": "Das konfigurierte KI-Modell erhält Ihre Anweisungen, den Vorlagennamen, Feldbezeichnungen und Prüfregeln. Vorschläge vor der Übernahme prüfen.",
+  "approvals.author.prompt":
+    "Beispielsweise bei externer Freigabe nach der Prüfung durch die Führungskraft eine rechtliche Prüfung hinzufügen.",
+  "approvals.author.notice":
+    "Das konfigurierte KI-Modell erhält Ihre Anweisungen, den Vorlagennamen, Feldbezeichnungen und Prüfregeln. Vorschläge vor der Übernahme prüfen.",
   "approvals.author.generate": "Änderungen vorschlagen",
   "approvals.author.apply": "Auf Entwurf anwenden",
   "approvals.author.simulation": "Simulieren",
   "approvals.author.review": "Änderungen prüfen",
   "approvals.author.publish": "Veröffentlichung bestätigen",
   "approvals.author.version": "Aktuelle Version {version, number}. Die Änderung gilt nur für neue Anträge.",
-  "approvals.author.unpublished": "Die erste veröffentlichte Version wird erstellt. Es werden keine Anträge eingereicht.",
-  "approvals.author.testHelp": "Nutzt aktuelle Organisationsdaten und Vertretungen. Es entstehen keine Anträge, Aufgaben oder Benachrichtigungen.",
+  "approvals.author.unpublished":
+    "Die erste veröffentlichte Version wird erstellt. Es werden keine Anträge eingereicht.",
+  "approvals.author.testHelp":
+    "Nutzt aktuelle Organisationsdaten und Vertretungen. Es entstehen keine Anträge, Aufgaben oder Benachrichtigungen.",
   "approvals.author.run": "Simulation starten",
   "approvals.author.me": "Mich als Antragsteller verwenden",
   "approvals.author.as": "Beispielantragsteller",
@@ -144,7 +164,8 @@ export default {
   "approvals.author.group": "Bedingungen kombinieren",
   "approvals.author.undoPlan": "Änderungen des Assistenten rückgängig machen",
   "approvals.author.cc": "Mitglieder in Kopie setzen",
-  "approvals.author.ccHelp": "Diese Mitglieder können eingereichte Anträge lesen. Prüfen Sie vor dem Hinzufügen die Zugriffsrechte.",
+  "approvals.author.ccHelp":
+    "Diese Mitglieder können eingereichte Anträge lesen. Prüfen Sie vor dem Hinzufügen die Zugriffsrechte.",
   "approvals.page.previous": "Zurück",
   "approvals.page.next": "Weiter",
   "approvals.page.number": "Seite {page, number}",
@@ -172,7 +193,8 @@ export default {
   "approvals.report.stageHint": "Vorlagenphasen nach mittlerer Entscheidungsdauer sortiert.",
   "approvals.report.drill": "Wählen Sie einen Namen, um die für Sie zugänglichen Anträge zu sehen.",
   "approvals.report.empty": "Keine Aktivität entspricht diesen Filtern.",
-  "approvals.report.note": "Die Quote bezieht sich auf offene Anträge, die Durchschnittszeit auf abgeschlossene. Rückgaben zählen einmal pro Antrag.",
+  "approvals.report.note":
+    "Die Quote bezieht sich auf offene Anträge, die Durchschnittszeit auf abgeschlossene. Rückgaben zählen einmal pro Antrag.",
   "approvals.report.export": "CSV exportieren",
   "approvals.report.save": "Bericht speichern",
   "approvals.report.saved": "Gespeicherte Berichte",
@@ -183,7 +205,8 @@ export default {
   "approvals.report.off": "Keine Zusammenfassungen",
   "approvals.report.weekly": "Wöchentlich",
   "approvals.report.monthly": "Monatlich",
-  "approvals.report.private": "Nur Sie sehen diesen Bericht. Zusammenfassungen nutzen Ihre aktuellen Rechte. Ohne Datumsangaben gelten jeweils die letzten 30 Tage.",
+  "approvals.report.private":
+    "Nur Sie sehen diesen Bericht. Zusammenfassungen nutzen Ihre aktuellen Rechte. Ohne Datumsangaben gelten jeweils die letzten 30 Tage.",
   "approvals.recordsHint": "Nur für Sie zugängliche Anträge werden aufgelistet. Die Analyse kann weitere enthalten.",
   "approvals.denied": "Sie dürfen diesen Bericht nicht ansehen.",
   "approvals.grouping": "Kategorien gruppieren",
@@ -211,17 +234,21 @@ export default {
   "approvals.catalog.usage": "{count, plural, one {# Vorlage} other {# Vorlagen}}",
   "approvals.catalog.inactive": "Deaktiviert",
   "approvals.catalog.saved": "Kategorien aktualisiert",
-  "approvals.catalog.history": "Bestehende Anträge behalten den Namen bei Einreichung. Ältere Anträge ohne Kategorie bleiben unklassifiziert.",
+  "approvals.catalog.history":
+    "Bestehende Anträge behalten den Namen bei Einreichung. Ältere Anträge ohne Kategorie bleiben unklassifiziert.",
   "approvals.catalog.name": "Kategoriename",
   "approvals.catalog.icon": "Symbol",
   "approvals.catalog.merge": "Kategorie zusammenführen",
   "approvals.catalog.disable": "Deaktivieren",
   "approvals.catalog.enable": "Aktivieren",
-  "approvals.catalog.inUse": "Von {count, number} Vorlagen verwendet. Verschieben Sie diese oder führen Sie die Kategorie vor dem Deaktivieren zusammen.",
-  "approvals.catalog.mergeHint": "„{name}“ und {count, number} Vorlagen in eine andere Kategorie zusammenführen. Neue Anträge und kombinierte Berichte verwenden das Ziel. Dies kann nicht rückgängig gemacht werden.",
+  "approvals.catalog.inUse":
+    "Von {count, number} Vorlagen verwendet. Verschieben Sie diese oder führen Sie die Kategorie vor dem Deaktivieren zusammen.",
+  "approvals.catalog.mergeHint":
+    "„{name}“ und {count, number} Vorlagen in eine andere Kategorie zusammenführen. Neue Anträge und kombinierte Berichte verwenden das Ziel. Dies kann nicht rückgängig gemacht werden.",
   "approvals.catalog.target": "Zusammenführen in",
   "approvals.catalog.choose": "Kategorie wählen",
-  "approvals.catalog.confirmDisable": "„{name}“ für neue Anträge ausblenden? In Berichten bleibt die Kategorie verfügbar.",
+  "approvals.catalog.confirmDisable":
+    "„{name}“ für neue Anträge ausblenden? In Berichten bleibt die Kategorie verfügbar.",
   "approvals.catalog.confirmEnable": "„{name}“ in Vorlagen und Drive wieder verfügbar machen?",
   "approvals.category.administration": "Verwaltung",
   "approvals.category.project": "Projekte",
@@ -270,7 +297,8 @@ export default {
   "approvals.routing.up": "Nach oben",
   "approvals.routing.down": "Nach unten",
   "approvals.routing.test": "Diesen Ablauf testen",
-  "approvals.routing.sample": "Beispielwerte zur Prüfung der Reihenfolge eingeben. Namen und Ausnahmen werden beim Antragsstart ermittelt.",
+  "approvals.routing.sample":
+    "Beispielwerte zur Prüfung der Reihenfolge eingeben. Namen und Ausnahmen werden beim Antragsstart ermittelt.",
   "approvals.routing.empty": "Kein Prüfschritt passt zu diesen Werten.",
   "approvals.routing.sequence": "Führungskraft, dann Abteilungsleitung",
   "approvals.routing.method": "Wer prüft diesen Antrag?",
@@ -304,29 +332,36 @@ export default {
   "approvals.routing.deleted": "Entfernt",
   "approvals.routing.fieldMissing": "Vorhandenes Feld wählen",
   "approvals.routing.count": "Schritt {index}",
-  "approvals.routing.validation": "Prüfen Sie markierte Schritte und vervollständigen Sie vor dem Speichern alle Bedingungen.",
+  "approvals.routing.validation":
+    "Prüfen Sie markierte Schritte und vervollständigen Sie vor dem Speichern alle Bedingungen.",
   "approvals.cover.source": "Genehmigten Urlaub ansehen",
   "approvals.progress.notes": "Details zum Ablauf",
   "approvals.cover.title": "Genehmigungen im Urlaub delegieren",
-  "approvals.cover.hint": "Nach Genehmigung übernimmt Ihre Vertretung eingehende Anträge in diesem Zeitraum. Ihr Urlaub folgt dem üblichen Verfahren.",
+  "approvals.cover.hint":
+    "Nach Genehmigung übernimmt Ihre Vertretung eingehende Anträge in diesem Zeitraum. Ihr Urlaub folgt dem üblichen Verfahren.",
   "approvals.cover.limit": "Auf gewählte Vorlagen beschränken",
   "approvals.cover.transfer": "Meine ausstehenden Genehmigungen einschließen",
   "approvals.cover.choose": "Wählen Sie mindestens eine Vorlage.",
-  "approvals.cover.conflict": "Eine Vertretung ist bereits geplant. Prüfen Sie sie vor dem Fortfahren unter „Delegation“.",
+  "approvals.cover.conflict":
+    "Eine Vertretung ist bereits geplant. Prüfen Sie sie vor dem Fortfahren unter „Delegation“.",
   "approvals.progress.stage": "Phase {current} von {total}",
   "approvals.progress.votes": "{approved} von {required} haben zugestimmt",
   "approvals.progress.private": "Die Details werden zu Beginn Ihrer Phase sichtbar.",
   "approvals.setup.simple": "Schnelleinrichtung",
   "approvals.setup.advanced": "Erweiterte Einstellungen",
   "approvals.setup.progress": "Künftigen Prüfern die Anzahl der Phasen zeigen, ohne den Antrag zu teilen",
-  "approvals.setup.preserved": "Eingerichtete Phasen ({count}). Zum Ändern des Ablaufs erweiterte Einstellungen öffnen.",
+  "approvals.setup.preserved":
+    "Eingerichtete Phasen ({count}). Zum Ändern des Ablaufs erweiterte Einstellungen öffnen.",
   "approvals.setup.quick": "Schnellstart für kleine Teams",
   "approvals.target.department_heads": "Abteilungsübergreifende Prüfung",
-  "approvals.setup.departments": "Wählen Sie mindestens zwei Abteilungen. „Alle“ fordert die Zustimmung jeder Abteilungsleitung.",
+  "approvals.setup.departments":
+    "Wählen Sie mindestens zwei Abteilungen. „Alle“ fordert die Zustimmung jeder Abteilungsleitung.",
   "approvals.designer.fieldSettings": "Erweiterte Feldeinstellungen",
   "approvals.materials.searchShort": "Genehmigungen suchen",
-  "approvals.materials.downloadFailed": "Anhänge konnten nicht heruntergeladen werden. Zugriff prüfen und erneut versuchen.",
-  "approvals.materials.skipped": "Nur verfügbare, herunterladbare Dateien sind enthalten. Versionslinks bleiben separat.",
+  "approvals.materials.downloadFailed":
+    "Anhänge konnten nicht heruntergeladen werden. Zugriff prüfen und erneut versuchen.",
+  "approvals.materials.skipped":
+    "Nur verfügbare, herunterladbare Dateien sind enthalten. Versionslinks bleiben separat.",
   "approvals.materials.packing": "ZIP wird vorbereitet…",
   "approvals.materials.download": "ZIP herunterladen ({count})",
   "approvals.materials.loadMore": "Mehr laden",
@@ -349,7 +384,8 @@ export default {
   "approvals.materials.hiddenFile": "Eingeschränkte oder nicht verfügbare Datei",
   "approvals.materials.hiddenRequest": "Eingeschränkte oder nicht verfügbare Genehmigung",
   "approvals.materials.access": "Dateien und verknüpfte Genehmigungen behalten ihre Zugriffseinstellungen.",
-  "approvals.materials.driveAccess": "Vor dem Senden wird der Dateizugriff geprüft. Verknüpfte Genehmigungen behalten ihre Berechtigungen.",
+  "approvals.materials.driveAccess":
+    "Vor dem Senden wird der Dateizugriff geprüft. Verknüpfte Genehmigungen behalten ihre Berechtigungen.",
   "approvals.designer.chooseUser": "Wählen Sie mindestens eine genehmigende Person.",
   "approvals.target.users": "Bestimmte Personen",
   "approvals.detail.openReference": "Referenzierte Genehmigung öffnen",
@@ -369,7 +405,8 @@ export default {
   "approvals.draft.branch": "Bedingungszweig",
   "approvals.draft.escalated": "Eskalierte Genehmigung",
   "approvals.new.openTemplates": "Zu Vorlagen",
-  "approvals.new.askAdmin": "Keine veröffentlichten Vorlagen. Bitten Sie vor dem ersten Antrag die Administration um Veröffentlichung einer Vorlage.",
+  "approvals.new.askAdmin":
+    "Keine veröffentlichten Vorlagen. Bitten Sie vor dem ersten Antrag die Administration um Veröffentlichung einer Vorlage.",
   "approvals.loading": "Genehmigungen werden geladen…",
   "approvals.yes": "Ja",
   "approvals.no": "Nein",
@@ -512,7 +549,8 @@ export default {
   "approvals.form.previousSection": "Vorheriger Abschnitt",
   "approvals.form.nextSection": "Nächster Abschnitt",
   "approvals.new.title": "Neuer Genehmigungsantrag",
-  "approvals.new.noTemplates": "Es gibt noch keine veröffentlichten Genehmigungsvorlagen. Veröffentlichen Sie zuerst eine unter „Vorlagen“.",
+  "approvals.new.noTemplates":
+    "Es gibt noch keine veröffentlichten Genehmigungsvorlagen. Veröffentlichen Sie zuerst eine unter „Vorlagen“.",
   "approvals.new.template": "Genehmigungsvorlage",
   "approvals.new.customTitle": "Antragstitel",
   "approvals.new.customTitlePlaceholder": "Leer lassen, um den Titel aus Vorlage und Formular zu erstellen",
@@ -521,13 +559,15 @@ export default {
   "approvals.preview.title": "Vorschau des Genehmigungswegs",
   "approvals.preview.loading": "Genehmigende und Richtliniengrenzen werden ermittelt…",
   "approvals.preview.total": "Vom Server berechnete Summe: {amount}",
-  "approvals.preview.autoPassHint": "Diese Person genehmigt bereits in einem früheren Schritt. Dieser Schritt wird automatisch freigegeben.",
+  "approvals.preview.autoPassHint":
+    "Diese Person genehmigt bereits in einem früheren Schritt. Dieser Schritt wird automatisch freigegeben.",
   "approvals.preview.copyToList": "Kopie an",
   "approvals.detail.requester": "Eingereicht von {name}",
   "approvals.detail.template": "Vorlage: {name}",
   "approvals.detail.resubmittedCount": "Überarbeitung Nr. {count}",
   "approvals.detail.decisionComment": "Kommentar zur Entscheidung (optional)",
-  "approvals.detail.decisionCommentPlaceholder": "Notiz für die antragstellende Person und das Prüfprotokoll hinzufügen…",
+  "approvals.detail.decisionCommentPlaceholder":
+    "Notiz für die antragstellende Person und das Prüfprotokoll hinzufügen…",
   "approvals.detail.returnFeedback": "Erforderliche Änderungen",
   "approvals.detail.returnPlaceholder": "Erklären Sie, was vor dem erneuten Einreichen geändert werden muss…",
   "approvals.detail.pickApprover": "Hinzuzufügende genehmigende Person",
@@ -551,17 +591,20 @@ export default {
   "approvals.secretary.checks": "Richtlinienprüfung",
   "approvals.secretary.useComment": "Als Kommentar verwenden",
   "approvals.templates.heading": "Genehmigungsvorlagen",
-  "approvals.templates.subtitle": "Wählen Sie eine Vorlage mit einem Schritt oder passen Sie Formular und Genehmigungsstufen an.",
+  "approvals.templates.subtitle":
+    "Wählen Sie eine Vorlage mit einem Schritt oder passen Sie Formular und Genehmigungsstufen an.",
   "approvals.templates.create": "Neue Vorlage",
   "approvals.templates.yourTemplates": "Organisations- und Abteilungsvorlagen",
-  "approvals.templates.empty": "Noch keine Genehmigungsvorlagen erstellt. Wählen Sie unten eine Einstiegsvorlage oder beginnen Sie von vorn.",
+  "approvals.templates.empty":
+    "Noch keine Genehmigungsvorlagen erstellt. Wählen Sie unten eine Einstiegsvorlage oder beginnen Sie von vorn.",
   "approvals.templates.startersHeading": "Einstiegsvorlagen entdecken",
   "approvals.templates.usePublish": "Verwenden und veröffentlichen",
   "approvals.templates.customize": "Anpassen",
   "approvals.templates.savedNotice": "Vorlagenentwurf gespeichert.",
   "approvals.templates.publishedNotice": "Vorlagenversion veröffentlicht.",
   "approvals.templates.archivedNotice": "Vorlage archiviert.",
-  "approvals.templates.syncedNotice": "Schreibgeschützte Datensätze mit der intelligenten Berichtstabelle synchronisiert: {count}.",
+  "approvals.templates.syncedNotice":
+    "Schreibgeschützte Datensätze mit der intelligenten Berichtstabelle synchronisiert: {count}.",
   "approvals.designer.nav.basics": "Details",
   "approvals.designer.nav.fields": "Felder",
   "approvals.designer.nav.chain": "Genehmigungskette",
@@ -612,7 +655,8 @@ export default {
   "approvals.designer.condValue": "Schwellenwert",
   "approvals.designer.specialCasesHeading": "Sonderfälle und SLA-Richtlinie",
   "approvals.designer.reportingHeading": "Schreibgeschützte intelligente Berichtstabelle (optional)",
-  "approvals.designer.reportingHelp": "Genehmigungsdaten bleiben in einem eigenen Speicher mit streng geregeltem Zugriff auf einzelne Datensätze. Für Dashboards können Sie eine schreibgeschützte Zusammenfassung mit einer intelligenten Base-Tabelle im Besitz eines Administrators synchronisieren.",
+  "approvals.designer.reportingHelp":
+    "Genehmigungsdaten bleiben in einem eigenen Speicher mit streng geregeltem Zugriff auf einzelne Datensätze. Für Dashboards können Sie eine schreibgeschützte Zusammenfassung mit einer intelligenten Base-Tabelle im Besitz eines Administrators synchronisieren.",
   "approvals.designer.reportingFileId": "Datei-ID der intelligenten Base-Tabelle",
   "approvals.designer.reportingTableId": "Tabellen-ID (optional)",
   "approvals.designer.syncNow": "Berichte jetzt synchronisieren",
@@ -644,7 +688,8 @@ export default {
   "approvals.delegation.title": "Genehmigungsvertretungen",
   "approvals.delegation.awayTab": "Abwesenheitsvertretung",
   "approvals.delegation.agentTab": "Persönlicher Agent (AX1)",
-  "approvals.delegation.awayHelp": "Leiten Sie Anträge während Ihrer Abwesenheit an eine andere Person weiter. Deren Entscheidungen werden als in Ihrem Namen getroffen erfasst.",
+  "approvals.delegation.awayHelp":
+    "Leiten Sie Anträge während Ihrer Abwesenheit an eine andere Person weiter. Deren Entscheidungen werden als in Ihrem Namen getroffen erfasst.",
   "approvals.delegation.delegatePerson": "Vertretung",
   "approvals.delegation.delegatePlaceholder": "Kollegin oder Kollegen zur Vertretung suchen…",
   "approvals.delegation.startDate": "Startdatum",
@@ -654,7 +699,8 @@ export default {
   "approvals.delegation.clear": "Vertretung entfernen",
   "approvals.delegation.saved": "Abwesenheitsvertretung gespeichert.",
   "approvals.delegation.cleared": "Abwesenheitsvertretung entfernt.",
-  "approvals.delegation.agentHelp": "KI-Agenten dürfen standardmäßig weder genehmigen noch ablehnen. Erteilen Sie hier nur dann eine ausdrückliche Vollmacht je Vorlage, wenn Ihr persönlicher Workspace Agent bestimmte risikoarme Anträge entscheiden soll.",
+  "approvals.delegation.agentHelp":
+    "KI-Agenten dürfen standardmäßig weder genehmigen noch ablehnen. Erteilen Sie hier nur dann eine ausdrückliche Vollmacht je Vorlage, wenn Ihr persönlicher Workspace Agent bestimmte risikoarme Anträge entscheiden soll.",
   "approvals.delegation.allowApprove": "Genehmigen erlauben",
   "approvals.delegation.allowDecline": "Ablehnen erlauben",
   "approvals.delegation.maxAmount": "Höchstbetrag",
@@ -667,5 +713,6 @@ export default {
   "approvals.aiDisclosure.badge": "KI-generiert",
   "approvals.app.approvals.name": "Genehmigungen",
   "approvals.app.approvals.launcher": "Genehmigungscenter",
-  "approvals.app.approvals.description": "Genehmigungsanträge prüfen und verfolgen sowie Vorlagen, bedingte Abläufe und Delegationsketten (DoA) einrichten."
+  "approvals.app.approvals.description":
+    "Genehmigungsanträge prüfen und verfolgen sowie Vorlagen, bedingte Abläufe und Delegationsketten (DoA) einrichten.",
 };

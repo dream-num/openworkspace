@@ -1,18 +1,25 @@
 export default {
   "admin.exportSource.admin": "Admin",
-  "admin.exportSource.admin.description": "Organization configuration settings (excluding all secrets) and recent audit log records.",
+  "admin.exportSource.admin.description":
+    "Organization configuration settings (excluding all secrets) and recent audit log records.",
   "admin.exportSource.drive": "Drive",
-  "admin.exportSource.drive.description": "Drive catalog metadata, shared drives with memberships, Office document snapshots, uploaded files and the parts files own.",
+  "admin.exportSource.drive.description":
+    "Drive catalog metadata, shared drives with memberships, Office document snapshots, uploaded files and the parts files own.",
   "admin.exportSource.calendar": "Calendar",
-  "admin.exportSource.calendar.description": "Organization calendars, events and business calendars (excluding guest management tokens).",
+  "admin.exportSource.calendar.description":
+    "Organization calendars, events and business calendars (excluding guest management tokens).",
   "admin.exportSource.chat": "Chat",
-  "admin.exportSource.chat.description": "Chat spaces, group conversations, direct messages, memberships and message history.",
+  "admin.exportSource.chat.description":
+    "Chat spaces, group conversations, direct messages, memberships and message history.",
   "admin.exportSource.contacts": "Contacts",
-  "admin.exportSource.contacts.description": "Personal address book contacts, labels, Other contacts and organization shared external contacts.",
+  "admin.exportSource.contacts.description":
+    "Personal address book contacts, labels, Other contacts and organization shared external contacts.",
   "admin.exportSource.mail": "Mail",
-  "admin.exportSource.mail.description": "Mailbox assignments, email aliases, delivery metadata and organization mail rules (excluding all credentials and tokens).",
+  "admin.exportSource.mail.description":
+    "Mailbox assignments, email aliases, delivery metadata and organization mail rules (excluding all credentials and tokens).",
   "admin.exportSource.organization": "Organization",
-  "admin.exportSource.organization.description": "Organization profile, members directory, groups, verified domains, trusted partner domains and invitations (excluding invitation link tokens).",
+  "admin.exportSource.organization.description":
+    "Organization profile, members directory, groups, verified domains, trusted partner domains and invitations (excluding invitation link tokens).",
   "admin.verify.senderReady": "The outbound sender is ready.",
   "admin.verify.paused": "Paused by a confirmed AIOps remediation",
   "admin.verify.noConnection": "No connectionId to probe was found in the incident evidence.",
@@ -22,8 +29,10 @@ export default {
   "admin.verify.failed": "Remediation capability {capability} failed.",
   "admin.verify.confirmed": "Live probe confirmed recovery. {detail}",
   "admin.verify.unconfirmed": "Live probe did not confirm recovery. {detail}",
-  "admin.verify.queues": "Queue: {failed, number} failed (was {before, number}), {queued, number} queued, outbox lag {lag, number}s. Worker: {worker}.",
-  "admin.verify.sender": "The outbound sender is ready. Test delivery was queued and no TLS certificate expires within 14 days.",
+  "admin.verify.queues":
+    "Queue: {failed, number} failed (was {before, number}), {queued, number} queued, outbox lag {lag, number}s. Worker: {worker}.",
+  "admin.verify.sender":
+    "The outbound sender is ready. Test delivery was queued and no TLS certificate expires within 14 days.",
   "admin.verify.senderUnavailable": "The outbound sender is not ready.",
   "admin.verify.tls": "All monitored TLS certificates are valid for more than 14 days.",
   "admin.verify.expiring": "TLS certificates expiring within 14 days: {count, number}.",
@@ -37,7 +46,8 @@ export default {
   "admin.verify.noProviders": "Model provider health data is unavailable.",
   "admin.verify.noSecurity": "Sign-in security could not be verified.",
   "admin.verify.secure": "No high-severity sign-in checks need action.",
-  "admin.verify.risk": "{count, number} high-severity security check(s) still needing action. Apply a targeted sign-in policy or activate Emergency Stop.",
+  "admin.verify.risk":
+    "{count, number} high-severity security check(s) still needing action. Apply a targeted sign-in policy or activate Emergency Stop.",
   "admin.verify.collaboration": "Collaboration is ready and the database is connected.",
   "admin.verify.notReady": "Ready: {ready}. Database: {database}.",
   "admin.verify.upgrade": "Server version: {version}. Ready: {ready}. Worker: {worker}.",
@@ -63,7 +73,8 @@ export default {
   "admin.explain.secretSet": "[secret set]",
   "admin.explain.notSet": "[not set]",
   "admin.explain.blocked": "{key} is locked by {lock}. The setting at {scope} cannot override {value} from {source}.",
-  "admin.explain.locked": "{key} is locked by {lock}. The value {value} from {source} cannot be overridden at lower layers.",
+  "admin.explain.locked":
+    "{key} is locked by {lock}. The value {value} from {source} cannot be overridden at lower layers.",
   "admin.explain.floor": "Safety floor",
   "admin.explain.limit": "Narrowing limit",
   "admin.explain.narrowed": "{key} ({rule}): {scope} ({own}) cannot relax the stricter value {value} from {source}.",
@@ -78,20 +89,25 @@ export default {
   "admin.stop.manage": "Manage Emergency Stop in Admin Alert Center",
   "admin.stop.open": "Open Admin Alert Center",
   "admin.alertText.grant": "Administrator privilege granted",
-  "admin.incidentText.opened": "Opened {severity} incident from {count, plural, one {# correlated signal} other {# correlated signals}}, routed to holders of {privilege}.",
-  "admin.incidentText.stewards": "Opened {severity} incident from {count, plural, one {# correlated signal} other {# correlated signals}}, routed to holders of {privilege} and {stewards, plural, one {# steward} other {# stewards}}.",
+  "admin.incidentText.opened":
+    "Opened {severity} incident from {count, plural, one {# correlated signal} other {# correlated signals}}, routed to holders of {privilege}.",
+  "admin.incidentText.stewards":
+    "Opened {severity} incident from {count, plural, one {# correlated signal} other {# correlated signals}}, routed to holders of {privilege} and {stewards, plural, one {# steward} other {# stewards}}.",
   "admin.incidentText.component": "Component: {component}",
   "admin.incidentText.runbook": "Runbook: {skill}",
   "admin.incidentText.privilege": "Required privilege: {privilege}",
   "admin.incidentText.count": "Correlated signals: {count, number}",
   "admin.incidentText.reason": "AIOps {severity} incident on {component}",
   "admin.incidentText.predicted.disk_full": "Daily patrol predicts the disk will be full on {date, date, medium}.",
-  "admin.incidentText.predicted.certificate_expiry": "Daily patrol predicts TLS certificate expiry on {date, date, medium}.",
-  "admin.incidentText.predicted.budget_exhaustion": "Daily patrol predicts the model budget will run out on {date, date, medium}.",
+  "admin.incidentText.predicted.certificate_expiry":
+    "Daily patrol predicts TLS certificate expiry on {date, date, medium}.",
+  "admin.incidentText.predicted.budget_exhaustion":
+    "Daily patrol predicts the model budget will run out on {date, date, medium}.",
   "admin.incidentText.predicted.queue_backlog": "Daily patrol predicts a task queue backlog on {date, date, medium}.",
   "admin.incidentText.date": "Projected date: {date, date, medium}",
   "admin.incidentText.days": "Days remaining: {days, number}",
-  "admin.incidentText.correlated": "Correlated {count, plural, one {# additional signal} other {# additional signals}} into incident ({titles}).",
+  "admin.incidentText.correlated":
+    "Correlated {count, plural, one {# additional signal} other {# additional signals}} into incident ({titles}).",
   "admin.incidentText.mail": "Mail delivery incident ({count, number} correlated signals)",
   "admin.incidentText.multiple": "{component} operational incident ({count, number} correlated signals)",
   "admin.incidentText.diagnose": "Diagnose",
@@ -105,10 +121,12 @@ export default {
   "admin.incidentText.flow": "Automation flow failing ({id})",
   "admin.incidentText.failure": "Flow {id} entered failing state ({code}).",
   "admin.incidentText.drift": "Data sync schema drift detected ({id})",
-  "admin.incidentText.paused": "Data sync flow {id} paused due to schema drift ({missing, number} missing, {added, number} added columns).",
+  "admin.incidentText.paused":
+    "Data sync flow {id} paused due to schema drift ({missing, number} missing, {added, number} added columns).",
   "admin.incidentText.predictions": "Inspect patrol predictions in Admin Alert Center",
   "admin.runbook.isolated": "Circuit breaker isolated {name} to protect workspace flows.",
-  "admin.runbook.held": "Circuit breaker isolated {name} to protect workspace flows ({count, plural, one {# run held} other {# runs held}}).",
+  "admin.runbook.held":
+    "Circuit breaker isolated {name} to protect workspace flows ({count, plural, one {# run held} other {# runs held}}).",
   "admin.runbook.mailDelivery": "Inspect outbound delivery and bounce telemetry",
   "admin.runbook.bounces": "Elevated mail bounce or deferral signals detected across recent outbound deliveries.",
   "admin.runbook.noBounces": "No bounce spike present in incident evidence.",
@@ -120,90 +138,129 @@ export default {
   "admin.runbook.noDrift": "No DNS or DKIM record change observed in evidence.",
   "admin.runbook.dnsCause": "Changed DNS/DKIM record caused receiving mail servers to fail authentication checks.",
   "admin.runbook.tlsCause": "Expiring mail TLS certificate is triggering STARTTLS handshake warnings or rejections.",
-  "admin.runbook.bounceCause": "Outbound bounce rate spiked immediately following authentication/transport degradation.",
+  "admin.runbook.bounceCause":
+    "Outbound bounce rate spiked immediately following authentication/transport degradation.",
   "admin.runbook.mailCause": "Outbound mail relay or domain verification requires inspection.",
   "admin.runbook.recheck": "Re-verify domain DNS/DKIM records and test outbound delivery",
-  "admin.runbook.recheckInfo": "Re-validates SPF/DKIM/DMARC records, refreshes outbound mail sender health, and runs a controlled delivery test without modifying mailbox contents.",
+  "admin.runbook.recheckInfo":
+    "Re-validates SPF/DKIM/DMARC records, refreshes outbound mail sender health, and runs a controlled delivery test without modifying mailbox contents.",
   "admin.runbook.recheckVerify": "Confirm live DNS/DKIM verification passes and test delivery succeeds with 0 bounces.",
   "admin.runbook.recheckFallback": "Inspect mail gateway routing rules and temporarily switch to backup SMTP relay.",
   "admin.runbook.rotate": "Rotate expiring TLS certificate for mail transport",
-  "admin.runbook.rotateInfo": "Triggers TLS certificate renewal for mail transport and reloads listener certificates without dropping queued mail.",
-  "admin.runbook.rotateVerify": "Confirm renewed TLS certificate validity exceeds 30 days and STARTTLS handshake succeeds.",
-  "admin.runbook.rotateFallback": "Upload a replacement certificate manually in Admin › Account › HTTPS and device trust.",
+  "admin.runbook.rotateInfo":
+    "Triggers TLS certificate renewal for mail transport and reloads listener certificates without dropping queued mail.",
+  "admin.runbook.rotateVerify":
+    "Confirm renewed TLS certificate validity exceeds 30 days and STARTTLS handshake succeeds.",
+  "admin.runbook.rotateFallback":
+    "Upload a replacement certificate manually in Admin › Account › HTTPS and device trust.",
   "admin.runbook.certificate": "Inspect active HTTPS/LAN/gateway TLS certificate expiry",
   "admin.runbook.certCount": "{count, number} certificate(s) expire within 14 days.",
   "admin.runbook.certAlert": "Certificate expiry alert observed in correlated incident evidence.",
   "admin.runbook.certCause": "Automated ACME renewal failed or manual TLS certificate is approaching expiry.",
   "admin.runbook.renew": "Renew expiring TLS certificate and reload endpoint",
-  "admin.runbook.renewInfo": "Refreshes the TLS certificate and reloads the HTTPS endpoint without restarting active database connections.",
+  "admin.runbook.renewInfo":
+    "Refreshes the TLS certificate and reloads the HTTPS endpoint without restarting active database connections.",
   "admin.runbook.renewVerify": "Verify `admin.monitoring.health.get` reports certificate expiry > 30 days.",
-  "admin.runbook.renewFallback": "Check ACME challenge DNS/HTTP reachability and upload a manual certificate in Admin › Account › HTTPS and device trust.",
+  "admin.runbook.renewFallback":
+    "Check ACME challenge DNS/HTTP reachability and upload a manual certificate in Admin › Account › HTTPS and device trust.",
   "admin.runbook.backup": "Inspect recent backup completion and restore verification status",
   "admin.runbook.backupState": "Scheduled backup verification reported stale, missing, or failed backup artifacts.",
-  "admin.runbook.backupCause": "Backup storage destination unreachable, credentials expired, or disk space exhausted during dump.",
+  "admin.runbook.backupCause":
+    "Backup storage destination unreachable, credentials expired, or disk space exhausted during dump.",
   "admin.runbook.backupRun": "Trigger a verified backup run and check archive integrity",
-  "admin.runbook.backupInfo": "Runs an immediate backup snapshot and validates its SHA-256 manifest without overwriting prior snapshots.",
+  "admin.runbook.backupInfo":
+    "Runs an immediate backup snapshot and validates its SHA-256 manifest without overwriting prior snapshots.",
   "admin.runbook.backupVerify": "Confirm the backup job completes cleanly and archive checksum verifies.",
-  "admin.runbook.backupFallback": "Inspect object storage credentials and free disk space on the backup target before re-running.",
+  "admin.runbook.backupFallback":
+    "Inspect object storage credentials and free disk space on the backup target before re-running.",
   "admin.runbook.disk": "Check host disk capacity and storage pool usage",
   "admin.runbook.usage": "Disk usage is {percent, number, ::percent scale/0.01} ({available, number} GiB available).",
   "admin.runbook.diskState": "Disk pressure or exhaustion prediction flagged in incident evidence.",
-  "admin.runbook.diskCause": "Rapid blob/export/recording growth or expired trash/worktrees consuming storage pool capacity.",
+  "admin.runbook.diskCause":
+    "Rapid blob/export/recording growth or expired trash/worktrees consuming storage pool capacity.",
   "admin.runbook.cleanup": "Run cleanup of expired exports/trash and adjust storage limits",
-  "admin.runbook.cleanupInfo": "Purges expired temporary export archives outside legal holds and tightens per-user storage thresholds.",
+  "admin.runbook.cleanupInfo":
+    "Purges expired temporary export archives outside legal holds and tightens per-user storage thresholds.",
   "admin.runbook.cleanupVerify": "Confirm free disk capacity increases and projected days-to-full exceeds 60 days.",
-  "admin.runbook.cleanupFallback": "Expand the host volume or configure an S3-compatible object store (`WORKSPACE_STORAGE=s3`).",
+  "admin.runbook.cleanupFallback":
+    "Expand the host volume or configure an S3-compatible object store (`WORKSPACE_STORAGE=s3`).",
   "admin.runbook.queues": "Inspect background task queue depth, retries, and outbox lag",
-  "admin.runbook.queueState": "Queues: {queued, number} queued, {retrying, number} retrying, {failed, number} failed; outbox lag {lag, number}s.",
+  "admin.runbook.queueState":
+    "Queues: {queued, number} queued, {retrying, number} retrying, {failed, number} failed; outbox lag {lag, number}s.",
   "admin.runbook.backlog": "Queue backlog or worker failure reported in incident evidence.",
-  "admin.runbook.queueCause": "Worker process stalled/held, downstream dependency breaker opened, or poison tasks accumulating.",
+  "admin.runbook.queueCause":
+    "Worker process stalled/held, downstream dependency breaker opened, or poison tasks accumulating.",
   "admin.runbook.retry": "Retry failed recoverable tasks and cancel stuck poison jobs",
-  "admin.runbook.retryInfo": "Re-queues failed recoverable tasks with backoff and isolates repeatedly failing tasks without losing outbox events.",
+  "admin.runbook.retryInfo":
+    "Re-queues failed recoverable tasks with backoff and isolates repeatedly failing tasks without losing outbox events.",
   "admin.runbook.retryVerify": "Confirm queue depth drains and outbox lag drops below 10 seconds.",
-  "admin.runbook.retryFallback": "Check worker process health, restart worker service, or inspect database pool saturation.",
+  "admin.runbook.retryFallback":
+    "Check worker process health, restart worker service, or inspect database pool saturation.",
   "admin.runbook.sync": "Inspect failed flows, data sync connections, and schema drift",
   "admin.runbook.syncState": "Data sync or import failures detected in recent runs.",
-  "admin.runbook.syncCause": "Upstream schema changed, external connection credentials expired, or rate limit exceeded.",
+  "admin.runbook.syncCause":
+    "Upstream schema changed, external connection credentials expired, or rate limit exceeded.",
   "admin.runbook.pause": "Test failing data connection and pause broken flow runs",
-  "admin.runbook.pauseInfo": "Pauses failing automated sync runs to prevent error storms and tests connection health without deleting synced records.",
+  "admin.runbook.pauseInfo":
+    "Pauses failing automated sync runs to prevent error storms and tests connection health without deleting synced records.",
   "admin.runbook.pauseVerify": "Confirm connection test passes and sync freshness updates cleanly.",
-  "admin.runbook.pauseFallback": "Rotate the external connection credential in Admin › Apps › Data sync and acknowledge schema drift.",
+  "admin.runbook.pauseFallback":
+    "Rotate the external connection credential in Admin › Apps › Data sync and acknowledge schema drift.",
   "admin.runbook.breaker": "Inspect circuit breaker and rolling health for {name}",
   "admin.runbook.credentials": "Check credential, callback, and sync-lag indicators",
   "admin.runbook.credential.refused_signin": "Refused sign-in",
   "admin.runbook.credential.oauth_refresh_error": "OAuth refresh error",
   "admin.runbook.credential.aging_key": "Aging API key",
-  "admin.runbook.credentialIssue": "Credential issue detected ({issue}); steward must refresh credentials in Admin (never request outside admin credentials).",
-  "admin.runbook.accepted": "No active credential rejection recorded; issue appears transport or upstream-service related.",
+  "admin.runbook.credentialIssue":
+    "Credential issue detected ({issue}); steward must refresh credentials in Admin (never request outside admin credentials).",
+  "admin.runbook.accepted":
+    "No active credential rejection recorded; issue appears transport or upstream-service related.",
   "admin.runbook.credentialCause": "Outside connection credential issue ({issue}) is causing repeated failures.",
-  "admin.runbook.outsideCause": "Outside endpoint for {name} returned consecutive errors exceeding the circuit breaker threshold.",
-  "admin.runbook.contact": "Display-only outside contact on file: {contact} (manual steward outreach only; never auto-emailed).",
+  "admin.runbook.outsideCause":
+    "Outside endpoint for {name} returned consecutive errors exceeding the circuit breaker threshold.",
+  "admin.runbook.contact":
+    "Display-only outside contact on file: {contact} (manual steward outreach only; never auto-emailed).",
   "admin.runbook.probe": "Probe {name} and resume held runs if recovered",
-  "admin.runbook.probeInfo": "Transitions the connection breaker to half-open, sends a single read-only probe, and if healthy closes the breaker and resumes held flow runs. Never repairs outside systems or emails outside contacts.",
-  "admin.runbook.probeVerify": "Confirm automation.health.get reports breakerState === 'closed' and held runs have resumed.",
-  "admin.runbook.probeFallback": "Keep the circuit breaker open to isolate failing calls and notify the declared steward to coordinate manually with the outside contact (never auto-email or request outside admin credentials).",
+  "admin.runbook.probeInfo":
+    "Transitions the connection breaker to half-open, sends a single read-only probe, and if healthy closes the breaker and resumes held flow runs. Never repairs outside systems or emails outside contacts.",
+  "admin.runbook.probeVerify":
+    "Confirm automation.health.get reports breakerState === 'closed' and held runs have resumed.",
+  "admin.runbook.probeFallback":
+    "Keep the circuit breaker open to isolate failing calls and notify the declared steward to coordinate manually with the outside contact (never auto-email or request outside admin credentials).",
   "admin.runbook.models": "Inspect model provider availability, error rates, and budget spend",
   "admin.runbook.modelState": "Model provider errors, elevated latency, or monthly budget threshold crossed.",
-  "admin.runbook.modelCause": "Upstream model API outage/rate limiting, revoked API key, or organization monthly spend nearing cap.",
+  "admin.runbook.modelCause":
+    "Upstream model API outage/rate limiting, revoked API key, or organization monthly spend nearing cap.",
   "admin.runbook.fallback": "Test provider connection and route affected role to fallback model",
-  "admin.runbook.fallbackInfo": "Tests the failing provider connection and updates the affected role binding to its configured fallback model.",
-  "admin.runbook.fallbackVerify": "Confirm `models.connection.test` succeeds and Copilot/AI calls complete without provider errors.",
-  "admin.runbook.fallbackAction": "Enable rules-only degradation notice or adjust monthly budget limits in Admin › Apps › AI models.",
+  "admin.runbook.fallbackInfo":
+    "Tests the failing provider connection and updates the affected role binding to its configured fallback model.",
+  "admin.runbook.fallbackVerify":
+    "Confirm `models.connection.test` succeeds and Copilot/AI calls complete without provider errors.",
+  "admin.runbook.fallbackAction":
+    "Enable rules-only degradation notice or adjust monthly budget limits in Admin › Apps › AI models.",
   "admin.runbook.auth": "Inspect failed sign-in bursts, SAML errors, and active sessions",
-  "admin.runbook.authState": "Anomalous authentication failures, SSO rejections, or sensitive privilege escalations observed.",
+  "admin.runbook.authState":
+    "Anomalous authentication failures, SSO rejections, or sensitive privilege escalations observed.",
   "admin.runbook.authCause": "Credential-stuffing attack, expired SAML IdP certificate, or compromised active session.",
   "admin.runbook.revoke": "Revoke suspicious sessions and enforce 2-Step Verification",
-  "admin.runbook.revokeInfo": "Signs out targeted sessions immediately and hardens sign-in policy without deleting user accounts.",
-  "admin.runbook.revokeVerify": "Confirm failed sign-in rate subsides and affected accounts have no unauthorized active sessions.",
-  "admin.runbook.revokeFallback": "Activate organization-wide Emergency Stop if active compromise is suspected and rotate SSO signing keys.",
+  "admin.runbook.revokeInfo":
+    "Signs out targeted sessions immediately and hardens sign-in policy without deleting user accounts.",
+  "admin.runbook.revokeVerify":
+    "Confirm failed sign-in rate subsides and affected accounts have no unauthorized active sessions.",
+  "admin.runbook.revokeFallback":
+    "Activate organization-wide Emergency Stop if active compromise is suspected and rotate SSO signing keys.",
   "admin.runbook.collab": "Inspect live collaboration WebSocket rooms and database readiness",
-  "admin.runbook.rooms": "Active collaboration rooms: {rooms, number}, participants: {people, number}, live sockets: {sockets, number}.",
+  "admin.runbook.rooms":
+    "Active collaboration rooms: {rooms, number}, participants: {people, number}, live sockets: {sockets, number}.",
   "admin.runbook.collabState": "Collaboration session degradation reported in incident evidence.",
-  "admin.runbook.collabCause": "Collaboration service restart, database pool contention, or proxy WebSocket idle timeout.",
+  "admin.runbook.collabCause":
+    "Collaboration service restart, database pool contention, or proxy WebSocket idle timeout.",
   "admin.runbook.save": "Verify collaboration database connectivity and flush pending document saves",
-  "admin.runbook.saveInfo": "Checks collaboration storage health and ensures unsaved editor sessions reconnect cleanly without data loss.",
+  "admin.runbook.saveInfo":
+    "Checks collaboration storage health and ensures unsaved editor sessions reconnect cleanly without data loss.",
   "admin.runbook.saveVerify": "Confirm collaboration readiness passes and document edits persist across clients.",
-  "admin.runbook.saveFallback": "Inspect reverse proxy WebSocket timeout settings and restart the `apps/collab` process.",
+  "admin.runbook.saveFallback":
+    "Inspect reverse proxy WebSocket timeout settings and restart the `apps/collab` process.",
   "admin.runbook.upgrade": "Inspect deployment readiness, version, and restore hold state",
   "admin.runbook.version": "Version {version} · Status: {status} · Worker: {worker}",
   "admin.runbook.state.ok": "Working",
@@ -212,30 +269,38 @@ export default {
   "admin.runbook.state.disabled": "Disabled",
   "admin.runbook.state.held": "Paused",
   "admin.runbook.upgradeState": "Upgrade or migration issue flagged in incident evidence.",
-  "admin.runbook.upgradeCause": "Post-upgrade migration check failed, worker held after restore, or version mismatch across cluster nodes.",
+  "admin.runbook.upgradeCause":
+    "Post-upgrade migration check failed, worker held after restore, or version mismatch across cluster nodes.",
   "admin.runbook.release": "Verify cluster node versions and release restore hold if healthy",
-  "admin.runbook.releaseInfo": "Validates schema integrity across nodes and releases post-restore hold once all readiness checks pass.",
-  "admin.runbook.releaseVerify": "Confirm `/workspace-api/health/ready` returns 200 and all cluster nodes match version.",
-  "admin.runbook.releaseFallback": "Follow BP44 rollback procedure to restore the pre-upgrade verified backup snapshot.",
+  "admin.runbook.releaseInfo":
+    "Validates schema integrity across nodes and releases post-restore hold once all readiness checks pass.",
+  "admin.runbook.releaseVerify":
+    "Confirm `/workspace-api/health/ready` returns 200 and all cluster nodes match version.",
+  "admin.runbook.releaseFallback":
+    "Follow BP44 rollback procedure to restore the pre-upgrade verified backup snapshot.",
   "admin.runbook.outside": "outside connection",
   "admin.alertText.scope": "organization data",
   "admin.alertText.saml": "SAML 2.0 sign-in failure",
   "admin.alertText.provider": "A SAML sign-in attempt through provider {provider} failed ({reason}).",
   "admin.alertText.role": "Administrator privilege granted ({role})",
-  "admin.alertText.granted": "Member {user} was assigned organization role \"{role}\" by {actor}.",
+  "admin.alertText.granted": 'Member {user} was assigned organization role "{role}" by {actor}.',
   "admin.alertText.export": "Organization data export requested",
   "admin.alertText.request": "Export {id} requested by {actor} covering {scope}.",
   "admin.alertText.signin": "Repeated failed sign-ins ({count, number})",
-  "admin.alertText.attempts": "{name} ({id}) recorded {count, number} failed authentication attempts within {minutes, number} minutes.",
+  "admin.alertText.attempts":
+    "{name} ({id}) recorded {count, number} failed authentication attempts within {minutes, number} minutes.",
   "admin.alertText.samlFailures": "{count, number} SAML sign-in failure(s) detected for provider {provider}.",
   "admin.alertText.refused": "External sharing or invitation refused",
-  "admin.alertText.policy": "{name} ({id}) had {count, number} sharing or external invitation attempt(s) refused by policy.",
+  "admin.alertText.policy":
+    "{name} ({id}) had {count, number} sharing or external invitation attempt(s) refused by policy.",
   "admin.alertText.downloads": "Unusual download volume ({count, number} files)",
-  "admin.alertText.downloaded": "{name} ({id}) downloaded or exported {count, number} files within {minutes, number} minutes.",
+  "admin.alertText.downloaded":
+    "{name} ({id}) downloaded or exported {count, number} files within {minutes, number} minutes.",
   "admin.alertText.requested": "{name} ({id}) requested organization data export {exportId}.",
-  "admin.alertText.updated": "{name} updated member {id} who holds organization role \"{role}\".",
+  "admin.alertText.updated": '{name} updated member {id} who holds organization role "{role}".',
   "admin.patrol.budget": "Current model spend is {percent, number, ::percent scale/0.01} of monthly budget.",
-  "admin.patrol.budgetDegraded": "Current model spend is {percent, number, ::percent scale/0.01} of monthly budget. {count, number} degraded provider(s).",
+  "admin.patrol.budgetDegraded":
+    "Current model spend is {percent, number, ::percent scale/0.01} of monthly budget. {count, number} degraded provider(s).",
   "admin.patrol.backups": "Recent verified backups",
   "admin.patrol.backupHeld": "Server is currently held after a restore; verify and release restore hold.",
   "admin.patrol.backupMissing": "No verified backup artifact found yet. Configure automated backups or run ows backup.",
@@ -254,7 +319,8 @@ export default {
   "admin.patrol.expiry": "TLS certificate expires in {days, number} days",
   "admin.patrol.date": "Certificate expires on {date, date, medium}.",
   "admin.patrol.disk": "Free disk capacity & growth projection",
-  "admin.patrol.growth": "Disk usage at {percent, number, ::percent scale/0.01}. Disk full in about {days, number} days at this rate.",
+  "admin.patrol.growth":
+    "Disk usage at {percent, number, ::percent scale/0.01}. Disk full in about {days, number} days at this rate.",
   "admin.patrol.usage": "Disk usage at {percent, number, ::percent scale/0.01}.",
   "admin.patrol.full": "Disk full in about {days, number} days at this rate (projected {date, date, medium}).",
   "admin.patrol.days": "Disk full in about {days, number} days at this rate",
@@ -265,14 +331,18 @@ export default {
   "admin.patrol.sync": "Data sync & import pipelines",
   "admin.patrol.failures": "Data sync / flow failures ({flows, number} failed flows, {errors, number} sync errors)",
   "admin.patrol.models": "Model provider spend vs monthly budget",
-  "admin.patrol.degraded": "{count, number} model provider(s) degraded; monthly spend ${amount, number, ::.00} (no budget cap set).",
+  "admin.patrol.degraded":
+    "{count, number} model provider(s) degraded; monthly spend ${amount, number, ::.00} (no budget cap set).",
   "admin.patrol.uncapped": "Model spend this month: ${amount, number, ::.00} (no monthly budget cap configured).",
   "admin.patrol.budgetLow": "Model monthly budget nearing exhaustion",
-  "admin.patrol.budgetWarning": "Model spend at {percent, number, ::percent scale/0.01} of budget; exhaustion projected in about {days, number} days.",
+  "admin.patrol.budgetWarning":
+    "Model spend at {percent, number, ::percent scale/0.01} of budget; exhaustion projected in about {days, number} days.",
   "admin.patrol.budgetAlert": "Model spend reached {percent, number, ::percent scale/0.01} of budget",
   "admin.patrol.providerWarning": "{count, number} AI model provider connection(s) degraded",
-  "admin.patrol.diagnosis": "Secretary diagnosis is absent because no AI model is configured. Configure a model connection in Admin › Apps › AI models and policies to enable AI-assisted diagnosis; deterministic runbook checks remain available.",
-  "admin.patrol.result": "Runbook {skill}: {causes} ({failed, number} failed check(s); {count, number} confirmed remediation step(s) proposed).",
+  "admin.patrol.diagnosis":
+    "Secretary diagnosis is absent because no AI model is configured. Configure a model connection in Admin › Apps › AI models and policies to enable AI-assisted diagnosis; deterministic runbook checks remain available.",
+  "admin.patrol.result":
+    "Runbook {skill}: {causes} ({failed, number} failed check(s); {count, number} confirmed remediation step(s) proposed).",
   "admin.patrol.flowsOk": "No failed flow runs detected.",
   "admin.patrol.flowsFailed": "{count, number} failed flow run(s) detected.",
   "admin.patrol.syncOk": "All data sync pipelines healthy.",
@@ -288,74 +358,106 @@ export default {
   "admin.posture.value.configured": "Configured",
   "admin.posture.value.notConfigured": "Not configured",
   "admin.posture.auth.mfa.title": "Enforce 2-Step Verification or hardware security keys",
-  "admin.posture.auth.mfa.recommendation": "Require 2-Step Verification or hardware security keys for all members to block credential-stuffing and phishing attacks.",
+  "admin.posture.auth.mfa.recommendation":
+    "Require 2-Step Verification or hardware security keys for all members to block credential-stuffing and phishing attacks.",
   "admin.posture.auth.mfa.pass": "2-Step Verification is {step} and security keys are {keys}.",
-  "admin.posture.auth.mfa.fail": "Members can sign in with a password alone without a required second authentication factor.",
+  "admin.posture.auth.mfa.fail":
+    "Members can sign in with a password alone without a required second authentication factor.",
   "admin.posture.auth.mfa.current": "2-Step: {step}, Security keys: {keys}",
   "admin.posture.transport.https.title": "Require encrypted HTTPS/TLS connections",
-  "admin.posture.transport.https.recommendation": "Serve the workspace over HTTPS and enable Require encrypted connections so all sign-ins, API calls, and SCIM requests enforce TLS.",
+  "admin.posture.transport.https.recommendation":
+    "Serve the workspace over HTTPS and enable Require encrypted connections so all sign-ins, API calls, and SCIM requests enforce TLS.",
   "admin.posture.transport.https.pass": "HTTPS is active and unencrypted requests are refused with HSTS enabled.",
   "admin.posture.transport.https.off": "The organization does not currently enforce encrypted connections (TLS/HSTS).",
-  "admin.posture.transport.https.url": "Require encrypted connections is on, but the workspace address does not use HTTPS.",
+  "admin.posture.transport.https.url":
+    "Require encrypted connections is on, but the workspace address does not use HTTPS.",
   "admin.posture.transport.https.current": "Enforced: {enabled}, Deployment URL: {scheme}",
   "admin.posture.auth.password_policy.title": "Strengthen organization password policy",
-  "admin.posture.auth.password_policy.recommendation": "Set minimum password length to at least 12 characters, enforce strong passwords, and disallow password reuse.",
-  "admin.posture.auth.password_policy.pass": "Minimum length is {length, number} characters with strong password checks enabled and reuse blocked.",
-  "admin.posture.auth.password_policy.fail": "Minimum length is {length, number} characters (recommended at least 12). Strong checks: {strong}. Reuse: {reuse}.",
+  "admin.posture.auth.password_policy.recommendation":
+    "Set minimum password length to at least 12 characters, enforce strong passwords, and disallow password reuse.",
+  "admin.posture.auth.password_policy.pass":
+    "Minimum length is {length, number} characters with strong password checks enabled and reuse blocked.",
+  "admin.posture.auth.password_policy.fail":
+    "Minimum length is {length, number} characters (recommended at least 12). Strong checks: {strong}. Reuse: {reuse}.",
   "admin.posture.auth.password_policy.current": "Min length: {length, number}, Strong: {strong}, Reuse: {reuse}",
   "admin.posture.auth.sso.title": "Configure enterprise Single Sign-On (OIDC or SAML 2.0)",
-  "admin.posture.auth.sso.recommendation": "Connect Okta, Microsoft Entra ID, or Google Workspace via SAML 2.0 or OIDC in Single sign-on for centralized identity lifecycle control.",
-  "admin.posture.auth.sso.pass": "{count, plural, one {# organization SSO provider} other {# organization SSO providers}} enabled{deployment, select, yes { plus deployment OIDC} other {}}.",
-  "admin.posture.auth.sso.fail": "No external SAML 2.0 or OIDC identity provider is currently enabled for this organization.",
+  "admin.posture.auth.sso.recommendation":
+    "Connect Okta, Microsoft Entra ID, or Google Workspace via SAML 2.0 or OIDC in Single sign-on for centralized identity lifecycle control.",
+  "admin.posture.auth.sso.pass":
+    "{count, plural, one {# organization SSO provider} other {# organization SSO providers}} enabled{deployment, select, yes { plus deployment OIDC} other {}}.",
+  "admin.posture.auth.sso.fail":
+    "No external SAML 2.0 or OIDC identity provider is currently enabled for this organization.",
   "admin.posture.sharing.trusted_domains.title": "Restrict external sharing and guest invitations to trusted domains",
-  "admin.posture.sharing.trusted_domains.recommendation": "Turn on Trusted partner domains to prevent accidental data leakage to unapproved external domains.",
-  "admin.posture.sharing.trusted_domains.pass": "External sharing is restricted to verified and trusted partner domains ({count, number}).",
-  "admin.posture.sharing.trusted_domains.fail": "Members can share files, invite guests, and message any external domain.",
+  "admin.posture.sharing.trusted_domains.recommendation":
+    "Turn on Trusted partner domains to prevent accidental data leakage to unapproved external domains.",
+  "admin.posture.sharing.trusted_domains.pass":
+    "External sharing is restricted to verified and trusted partner domains ({count, number}).",
+  "admin.posture.sharing.trusted_domains.fail":
+    "Members can share files, invite guests, and message any external domain.",
   "admin.posture.sharing.trusted_domains.current": "Trusted domains only ({count, number} listed)",
   "admin.posture.sharing.trusted_domains.unrestricted": "Unrestricted external domains",
-  "admin.posture.directory.admin_hygiene.title": "Enforce least-privilege administrator roles and controlled join policy",
-  "admin.posture.directory.admin_hygiene.recommendation": "Keep join policy restricted to invitation or verified domain, and limit organization administrator roles to dedicated IT operators.",
-  "admin.posture.directory.admin_hygiene.pass": "Join policy: {policy}. Active administrators: {admins, number} of {members, number} active members.",
+  "admin.posture.directory.admin_hygiene.title":
+    "Enforce least-privilege administrator roles and controlled join policy",
+  "admin.posture.directory.admin_hygiene.recommendation":
+    "Keep join policy restricted to invitation or verified domain, and limit organization administrator roles to dedicated IT operators.",
+  "admin.posture.directory.admin_hygiene.pass":
+    "Join policy: {policy}. Active administrators: {admins, number} of {members, number} active members.",
   "admin.posture.directory.admin_hygiene.open": "Any authenticated account can join automatically.",
-  "admin.posture.directory.admin_hygiene.excess": "{admins, number} of {members, number} active members hold organization administrator privileges.",
+  "admin.posture.directory.admin_hygiene.excess":
+    "{admins, number} of {members, number} active members hold organization administrator privileges.",
   "admin.posture.directory.admin_hygiene.current": "Join policy: {policy}, Admins: {admins, number}/{members, number}",
   "admin.posture.auth.session_lifetime.title": "Bound web and connected-app session lifetimes",
-  "admin.posture.auth.session_lifetime.recommendation": "Shorten web session lifetime to 7 days (168 hours) or less and connected-app session lifetime to 24 hours or less.",
-  "admin.posture.auth.session_lifetime.pass": "Web sessions expire after {web, number}h and connected-app sessions after {apps, number}h.",
-  "admin.posture.auth.session_lifetime.fail": "Web session lifetime is {web, number}h (recommended up to 168h) and app session lifetime is {apps, number}h (recommended up to 24h).",
+  "admin.posture.auth.session_lifetime.recommendation":
+    "Shorten web session lifetime to 7 days (168 hours) or less and connected-app session lifetime to 24 hours or less.",
+  "admin.posture.auth.session_lifetime.pass":
+    "Web sessions expire after {web, number}h and connected-app sessions after {apps, number}h.",
+  "admin.posture.auth.session_lifetime.fail":
+    "Web session lifetime is {web, number}h (recommended up to 168h) and app session lifetime is {apps, number}h (recommended up to 24h).",
   "admin.posture.auth.session_lifetime.current": "Web: {web, number}h, Connected apps: {apps, number}h",
   "admin.posture.mail.security.title": "Verify Mail security filtering and SPF/DKIM/DMARC protection",
-  "admin.posture.mail.security.recommendation": "Keep spam filtering, malware scanning, and executable attachment blocking enabled, and verify SPF, DKIM, and DMARC records for all mail domains.",
-  "admin.posture.mail.security.pass": "Spam filtering, virus scanning, and executable attachment blocking are enabled{domains, plural, =0 {} other { (verified domains: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
-  "admin.posture.mail.security.fail": "Mail protection gaps detected (spam: {spam}, virus scan: {virus}, block executables: {block}).",
+  "admin.posture.mail.security.recommendation":
+    "Keep spam filtering, malware scanning, and executable attachment blocking enabled, and verify SPF, DKIM, and DMARC records for all mail domains.",
+  "admin.posture.mail.security.pass":
+    "Spam filtering, virus scanning, and executable attachment blocking are enabled{domains, plural, =0 {} other { (verified domains: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
+  "admin.posture.mail.security.fail":
+    "Mail protection gaps detected (spam: {spam}, virus scan: {virus}, block executables: {block}).",
   "admin.posture.mail.security.current": "Spam: {spam}, Virus: {virus}, Block executables: {block}",
   "admin.posture.governance.retention.title": "Configure data retention rules or legal holds",
-  "admin.posture.governance.retention.recommendation": "Define organization retention policies or legal holds in Admin > Security > Retention to meet compliance and discovery requirements.",
+  "admin.posture.governance.retention.recommendation":
+    "Define organization retention policies or legal holds in Admin > Security > Retention to meet compliance and discovery requirements.",
   "admin.posture.governance.retention.pass": "Retention rules: {rules, number}. Active legal holds: {holds, number}.",
   "admin.posture.governance.retention.fail": "No retention rules or legal holds are configured for this organization.",
   "admin.posture.governance.retention.current": "Rules: {rules, number}, Holds: {holds, number}",
   "admin.posture.directory.scim.title": "Automate user offboarding with inbound SCIM 2.0",
-  "admin.posture.directory.scim.recommendation": "Create a scoped SCIM 2.0 bearer token and connect Okta, Microsoft Entra ID, or Google Cloud Identity so deactivated employees lose sessions immediately.",
-  "admin.posture.directory.scim.pass": "{count, plural, one {# active SCIM 2.0 provisioning token} other {# active SCIM 2.0 provisioning tokens}} configured.",
-  "admin.posture.directory.scim.fail": "No inbound SCIM 2.0 provisioning token is active. Employee offboarding relies on manual suspension.",
+  "admin.posture.directory.scim.recommendation":
+    "Create a scoped SCIM 2.0 bearer token and connect Okta, Microsoft Entra ID, or Google Cloud Identity so deactivated employees lose sessions immediately.",
+  "admin.posture.directory.scim.pass":
+    "{count, plural, one {# active SCIM 2.0 provisioning token} other {# active SCIM 2.0 provisioning tokens}} configured.",
+  "admin.posture.directory.scim.fail":
+    "No inbound SCIM 2.0 provisioning token is active. Employee offboarding relies on manual suspension.",
   "admin.posture.directory.scim.current": "{count, plural, one {# active token} other {# active tokens}}",
   "admin.notify.patrol.queue_backlog": "Operational prediction ({severity}): task queue backlog",
   "admin.notify.patrol.queue_backlog.body": "Task queue backlog projected for {date}.",
   "admin.notify.incident.opened": "Operational incident ({severity}): {title}",
-  "admin.notify.incident.openedBody": "Component {component} — routed to holders of {privilege}. Open Admin Alert Center to diagnose.",
+  "admin.notify.incident.openedBody":
+    "Component {component} — routed to holders of {privilege}. Open Admin Alert Center to diagnose.",
   "admin.notify.patrol.prediction": "Operational prediction ({severity}): {title}",
   "admin.notify.patrol.predictionBody": "{summary}",
   "admin.notify.patrol.disk_full": "Operational prediction ({severity}): disk full in about {days, number} days",
   "admin.notify.patrol.certificate_expiry": "Operational prediction ({severity}): TLS certificate expiry approaching",
-  "admin.notify.patrol.budget_exhaustion": "Operational prediction ({severity}): model monthly budget nearing exhaustion",
+  "admin.notify.patrol.budget_exhaustion":
+    "Operational prediction ({severity}): model monthly budget nearing exhaustion",
   "admin.notify.patrol.disk_full.body": "Disk full in about {days, number} days at this rate (projected {date}).",
   "admin.notify.patrol.certificate_expiry.body": "TLS certificate expires in about {days, number} days ({date}).",
-  "admin.notify.patrol.budget_exhaustion.body": "Model spend at {percent, number, ::percent scale/0.01} of budget. Exhaustion projected in about {days, number} days.",
+  "admin.notify.patrol.budget_exhaustion.body":
+    "Model spend at {percent, number, ::percent scale/0.01} of budget. Exhaustion projected in about {days, number} days.",
   "admin.notify.emergencyStop.activated": "P0: Organization Emergency Stop activated",
-  "admin.notify.emergencyStop.activatedBody": "Activated by {actor}: {reason}. Proactive Workspace Agent wakes and automatic AIOps remediations are paused.",
+  "admin.notify.emergencyStop.activatedBody":
+    "Activated by {actor}: {reason}. Proactive Workspace Agent wakes and automatic AIOps remediations are paused.",
   "admin.notify.emergencyStop.lifted": "Organization Emergency Stop lifted",
   "admin.notify.emergencyStop.liftNote": " ({note})",
-  "admin.notify.emergencyStop.liftedBody": "Lifted by {actor}{note}. Proactive Workspace Agent wakes and AIOps patrols may resume.",
+  "admin.notify.emergencyStop.liftedBody":
+    "Lifted by {actor}{note}. Proactive Workspace Agent wakes and AIOps patrols may resume.",
   "admin.refusal.step": "This step is not part of the plan for this incident. Run the diagnosis again.",
   "admin.refusal.image": "This image is no longer available. Upload it again.",
 };

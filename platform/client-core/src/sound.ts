@@ -180,9 +180,39 @@ const CRYSTAL_SCORES: Record<WorkspaceSoundId, readonly NoteSpec[]> = {
     { freq: P.C6, at: 1.18, dur: 0.62, gain: 0.14, rich: true },
   ],
   "call-ringback": [
-    { freq: P.G4, at: 0, dur: 0.75, gain: 0.085, attack: 0.09, wave: "sine", filterStart: 1.8, filterEnd: 1.2, overtones: [] },
-    { freq: P.B4, at: 0, dur: 0.75, gain: 0.058, attack: 0.11, wave: "sine", filterStart: 1.8, filterEnd: 1.2, overtones: [] },
-    { freq: P.D5, at: 0.04, dur: 0.62, gain: 0.032, attack: 0.12, wave: "sine", filterStart: 1.8, filterEnd: 1.2, overtones: [] },
+    {
+      freq: P.G4,
+      at: 0,
+      dur: 0.75,
+      gain: 0.085,
+      attack: 0.09,
+      wave: "sine",
+      filterStart: 1.8,
+      filterEnd: 1.2,
+      overtones: [],
+    },
+    {
+      freq: P.B4,
+      at: 0,
+      dur: 0.75,
+      gain: 0.058,
+      attack: 0.11,
+      wave: "sine",
+      filterStart: 1.8,
+      filterEnd: 1.2,
+      overtones: [],
+    },
+    {
+      freq: P.D5,
+      at: 0.04,
+      dur: 0.62,
+      gain: 0.032,
+      attack: 0.12,
+      wave: "sine",
+      filterStart: 1.8,
+      filterEnd: 1.2,
+      overtones: [],
+    },
   ],
   "call-join": [
     { freq: P.C4, at: 0, dur: 0.52, gain: 0.085, wave: "sine", overtones: [] },
@@ -212,20 +242,44 @@ const CRYSTAL_SCORES: Record<WorkspaceSoundId, readonly NoteSpec[]> = {
   ],
   "call-knock": [
     {
-      freq: 420, freqEnd: 290, glide: 0.032, at: 0, dur: 0.075, gain: 0.2,
-      attack: 0.003, wave: "sine", filterStart: 2.2, filterEnd: 1.0,
+      freq: 420,
+      freqEnd: 290,
+      glide: 0.032,
+      at: 0,
+      dur: 0.075,
+      gain: 0.2,
+      attack: 0.003,
+      wave: "sine",
+      filterStart: 2.2,
+      filterEnd: 1.0,
       overtones: [{ ratio: 2.75, gain: 0.12, decayScale: 0.28 }],
     },
     {
-      freq: 480, freqEnd: 340, glide: 0.032, at: 0.145, dur: 0.075, gain: 0.23,
-      attack: 0.003, wave: "sine", filterStart: 2.2, filterEnd: 1.0,
+      freq: 480,
+      freqEnd: 340,
+      glide: 0.032,
+      at: 0.145,
+      dur: 0.075,
+      gain: 0.23,
+      attack: 0.003,
+      wave: "sine",
+      filterStart: 2.2,
+      filterEnd: 1.0,
       overtones: [{ ratio: 2.75, gain: 0.12, decayScale: 0.28 }],
     },
   ],
   "call-chat": [
     {
-      freq: 620, freqEnd: 940, glide: 0.048, at: 0, dur: 0.14, gain: 0.13,
-      attack: 0.005, wave: "sine", filterStart: 3.5, filterEnd: 2.0,
+      freq: 620,
+      freqEnd: 940,
+      glide: 0.048,
+      at: 0,
+      dur: 0.14,
+      gain: 0.13,
+      attack: 0.005,
+      wave: "sine",
+      filterStart: 3.5,
+      filterEnd: 2.0,
       overtones: [{ ratio: 2, gain: 0.1, decayScale: 0.35 }],
     },
   ],
@@ -300,13 +354,27 @@ const MARIMBA_SCORES: Record<WorkspaceSoundId, readonly NoteSpec[]> = {
   ],
   "call-knock": [
     {
-      freq: 340, freqEnd: 230, glide: 0.03, at: 0, dur: 0.075, gain: 0.22,
-      attack: 0.003, filterStart: 2.1, filterEnd: 1.0,
+      freq: 340,
+      freqEnd: 230,
+      glide: 0.03,
+      at: 0,
+      dur: 0.075,
+      gain: 0.22,
+      attack: 0.003,
+      filterStart: 2.1,
+      filterEnd: 1.0,
       overtones: [{ ratio: 3.1, gain: 0.13, decayScale: 0.22 }],
     },
     {
-      freq: 390, freqEnd: 270, glide: 0.03, at: 0.15, dur: 0.075, gain: 0.24,
-      attack: 0.003, filterStart: 2.1, filterEnd: 1.0,
+      freq: 390,
+      freqEnd: 270,
+      glide: 0.03,
+      at: 0.15,
+      dur: 0.075,
+      gain: 0.24,
+      attack: 0.003,
+      filterStart: 2.1,
+      filterEnd: 1.0,
       overtones: [{ ratio: 3.1, gain: 0.13, decayScale: 0.22 }],
     },
   ],
@@ -356,9 +424,39 @@ const RHODES_SCORES: Record<WorkspaceSoundId, readonly NoteSpec[]> = {
     { freq: P.D6, at: 1.38, dur: 0.64, gain: 0.13, rich: true },
   ],
   "call-ringback": [
-    { freq: P.D4, at: 0, dur: 0.82, gain: 0.085, attack: 0.1, wave: "sine", filterStart: 1.9, filterEnd: 1.2, overtones: [] },
-    { freq: P.Fs4, at: 0.02, dur: 0.8, gain: 0.065, attack: 0.12, wave: "sine", filterStart: 1.9, filterEnd: 1.2, overtones: [] },
-    { freq: P.A4, at: 0.05, dur: 0.76, gain: 0.048, attack: 0.14, wave: "sine", filterStart: 1.9, filterEnd: 1.2, overtones: [] },
+    {
+      freq: P.D4,
+      at: 0,
+      dur: 0.82,
+      gain: 0.085,
+      attack: 0.1,
+      wave: "sine",
+      filterStart: 1.9,
+      filterEnd: 1.2,
+      overtones: [],
+    },
+    {
+      freq: P.Fs4,
+      at: 0.02,
+      dur: 0.8,
+      gain: 0.065,
+      attack: 0.12,
+      wave: "sine",
+      filterStart: 1.9,
+      filterEnd: 1.2,
+      overtones: [],
+    },
+    {
+      freq: P.A4,
+      at: 0.05,
+      dur: 0.76,
+      gain: 0.048,
+      attack: 0.14,
+      wave: "sine",
+      filterStart: 1.9,
+      filterEnd: 1.2,
+      overtones: [],
+    },
   ],
   "call-join": [
     { freq: P.D4, at: 0, dur: 0.62, gain: 0.09, wave: "sine", overtones: [] },
@@ -387,13 +485,29 @@ const RHODES_SCORES: Record<WorkspaceSoundId, readonly NoteSpec[]> = {
   ],
   "call-knock": [
     {
-      freq: 370, freqEnd: 260, glide: 0.035, at: 0, dur: 0.085, gain: 0.19,
-      attack: 0.004, wave: "sine", filterStart: 2.0, filterEnd: 1.0,
+      freq: 370,
+      freqEnd: 260,
+      glide: 0.035,
+      at: 0,
+      dur: 0.085,
+      gain: 0.19,
+      attack: 0.004,
+      wave: "sine",
+      filterStart: 2.0,
+      filterEnd: 1.0,
       overtones: [{ ratio: 2.5, gain: 0.11, decayScale: 0.28 }],
     },
     {
-      freq: 440, freqEnd: 310, glide: 0.035, at: 0.15, dur: 0.085, gain: 0.21,
-      attack: 0.004, wave: "sine", filterStart: 2.0, filterEnd: 1.0,
+      freq: 440,
+      freqEnd: 310,
+      glide: 0.035,
+      at: 0.15,
+      dur: 0.085,
+      gain: 0.21,
+      attack: 0.004,
+      wave: "sine",
+      filterStart: 2.0,
+      filterEnd: 1.0,
       overtones: [{ ratio: 2.5, gain: 0.11, decayScale: 0.28 }],
     },
   ],
@@ -482,7 +596,9 @@ export function setSoundChannelEnabled(channel: SoundChannel, enabled: boolean):
 
 export function subscribeSoundChannel(channel: SoundChannel, listener: () => void): () => void {
   channelListeners[channel].add(listener);
-  return () => { channelListeners[channel].delete(listener); };
+  return () => {
+    channelListeners[channel].delete(listener);
+  };
 }
 
 function resolveAudioContextCtor(): (new () => AudioContext) | undefined {
@@ -499,9 +615,10 @@ function ensureRig(): AudioRig | undefined {
   if (!Ctor) return undefined;
   try {
     const context = new Ctor();
-    const canProcess = typeof context.createBiquadFilter === "function"
-      && typeof context.createDelay === "function"
-      && typeof context.createDynamicsCompressor === "function";
+    const canProcess =
+      typeof context.createBiquadFilter === "function" &&
+      typeof context.createDelay === "function" &&
+      typeof context.createDynamicsCompressor === "function";
 
     if (!canProcess) {
       sharedRig = { context, dryBus: context.destination };
@@ -587,7 +704,11 @@ function scheduleNote(rig: AudioRig, note: NoteSpec, timbre: PackTimbre): void {
     osc.type = wave;
     if (osc.detune && typeof osc.detune.value === "number") osc.detune.value = cents;
     osc.frequency.setValueAtTime(note.freq, start);
-    if (note.freqEnd && note.freqEnd !== note.freq && typeof osc.frequency.exponentialRampToValueAtTime === "function") {
+    if (
+      note.freqEnd &&
+      note.freqEnd !== note.freq &&
+      typeof osc.frequency.exponentialRampToValueAtTime === "function"
+    ) {
       osc.frequency.exponentialRampToValueAtTime(note.freqEnd, start + (note.glide ?? note.dur * 0.5));
     }
     if (detunes.length > 1) {
@@ -610,7 +731,11 @@ function scheduleNote(rig: AudioRig, note: NoteSpec, timbre: PackTimbre): void {
     const osc = context.createOscillator();
     osc.type = "sine";
     osc.frequency.setValueAtTime(ovFreq, start);
-    if (note.freqEnd && note.freqEnd !== note.freq && typeof osc.frequency.exponentialRampToValueAtTime === "function") {
+    if (
+      note.freqEnd &&
+      note.freqEnd !== note.freq &&
+      typeof osc.frequency.exponentialRampToValueAtTime === "function"
+    ) {
       osc.frequency.exponentialRampToValueAtTime(note.freqEnd * overtone.ratio, start + (note.glide ?? ovDur));
     }
     const ovGain = context.createGain();
@@ -658,11 +783,14 @@ export function playWorkspaceSound(id: WorkspaceSoundId, packOverride?: SoundPac
       return true;
     }
     if (typeof rig.context.resume === "function") {
-      void rig.context.resume().then(() => {
-        if (rig.context.state === "running" && (packOverride || channelEnabled[channel])) {
-          scheduleScore(rig, id, pack);
-        }
-      }, () => undefined);
+      void rig.context.resume().then(
+        () => {
+          if (rig.context.state === "running" && (packOverride || channelEnabled[channel])) {
+            scheduleScore(rig, id, pack);
+          }
+        },
+        () => undefined,
+      );
       return true;
     }
     return false;
@@ -690,12 +818,20 @@ export function startWorkspaceSoundLoop(id: LoopingSoundId, packOverride?: Sound
         playedSinceUnlock = true;
         scheduleScore(rig, id, pack);
       } else if (typeof rig.context.resume === "function") {
-        void rig.context.resume().then(() => {
-          if (!stopped && !playedSinceUnlock && rig.context.state === "running" && (packOverride || channelEnabled[channel])) {
-            playedSinceUnlock = true;
-            scheduleScore(rig, id, pack);
-          }
-        }, () => undefined);
+        void rig.context.resume().then(
+          () => {
+            if (
+              !stopped &&
+              !playedSinceUnlock &&
+              rig.context.state === "running" &&
+              (packOverride || channelEnabled[channel])
+            ) {
+              playedSinceUnlock = true;
+              scheduleScore(rig, id, pack);
+            }
+          },
+          () => undefined,
+        );
       }
     } catch {
       // Never block call UI if audio hardware is unavailable.

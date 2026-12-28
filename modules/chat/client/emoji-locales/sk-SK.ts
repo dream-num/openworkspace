@@ -1573,7 +1573,7 @@ export default {
   "🆑": "tlačidlo CL",
   "🆒": "tlačidlo COOL",
   "🆓": "tlačidlo FREE",
-  "ℹ️": "informácie",
+  ℹ️: "informácie",
   "🆔": "tlačidlo ID",
   "Ⓜ️": "písmeno M v kruhu",
   "🆕": "tlačidlo NEW",

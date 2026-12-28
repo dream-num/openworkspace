@@ -80,10 +80,12 @@ export function memoryProcessStandards(): ProcessStandardsRepository {
     async listImports(workspaceId, filter = {}) {
       const limit = Math.max(1, Math.min(filter.limit ?? 100, 500));
       return [...imports.values()]
-        .filter((row) =>
-          row.workspaceId === workspaceId
-          && (!filter.format || row.format === filter.format)
-          && (!filter.processId || row.processId === filter.processId))
+        .filter(
+          (row) =>
+            row.workspaceId === workspaceId &&
+            (!filter.format || row.format === filter.format) &&
+            (!filter.processId || row.processId === filter.processId),
+        )
         .sort((a, b) => b.importedAt - a.importedAt || a.id.localeCompare(b.id))
         .slice(0, limit)
         .map(clone);
@@ -103,12 +105,14 @@ export function memoryProcessStandards(): ProcessStandardsRepository {
     async listImportedCases(workspaceId, filter = {}) {
       const limit = Math.max(1, Math.min(filter.limit ?? 200, 2000));
       return [...cases.values()]
-        .filter((row) =>
-          row.workspaceId === workspaceId
-          && (!filter.importId || row.importId === filter.importId)
-          && (!filter.processId || row.processId === filter.processId)
-          && (!filter.outcomeStatus || row.outcomeStatus === filter.outcomeStatus)
-          && (!filter.departmentId || row.departmentId === filter.departmentId))
+        .filter(
+          (row) =>
+            row.workspaceId === workspaceId &&
+            (!filter.importId || row.importId === filter.importId) &&
+            (!filter.processId || row.processId === filter.processId) &&
+            (!filter.outcomeStatus || row.outcomeStatus === filter.outcomeStatus) &&
+            (!filter.departmentId || row.departmentId === filter.departmentId),
+        )
         .sort((a, b) => (b.endedAt ?? b.startedAt ?? 0) - (a.endedAt ?? a.startedAt ?? 0) || a.id.localeCompare(b.id))
         .slice(0, limit)
         .map(clone);

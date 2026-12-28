@@ -1,8 +1,10 @@
 import type { CapabilityAct } from "./capability.ts";
 import type { ExecutionContext } from "./context.ts";
-import { errorBodySchema, type ErrorGuidance } from "./errors.ts";
+import { errorBodySchema } from "./errors.ts";
+import type { ErrorGuidance } from "./errors.ts";
 import type { EventDefinition } from "./event.ts";
-import { resourceRefSchema, type ResourceRef, type ResourceUse } from "./resource.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef, ResourceUse } from "./resource.ts";
 
 /*
  * Tasks: work that runs apart from the request that asked for it (decision 0016, decision 0021). A task waits in
@@ -47,17 +49,43 @@ export interface TaskReach {
 
 const id = { type: "string", minLength: 1 };
 export const taskReachSchema = {
-  type: "object", additionalProperties: false, required: ["capability", "channel", "items", "uses", "targets"],
+  type: "object",
+  additionalProperties: false,
+  required: ["capability", "channel", "items", "uses", "targets"],
   properties: {
-    capability: id, confirmedInput: { type: "string" }, confirmedAct: { type: "string" }, exceptedRule: { type: "string" }, trust: { type: "string" }, channel: { enum: ["page", "http", "mcp", "cli", "automation"] },
-    operation: { type: "object", additionalProperties: false, required: ["key", "fingerprint"],
-      properties: { key: { type: "string" }, fingerprint: { type: "string" }, idempotencyKey: { type: "string" } } },
+    capability: id,
+    confirmedInput: { type: "string" },
+    confirmedAct: { type: "string" },
+    exceptedRule: { type: "string" },
+    trust: { type: "string" },
+    channel: { enum: ["page", "http", "mcp", "cli", "automation"] },
+    operation: {
+      type: "object",
+      additionalProperties: false,
+      required: ["key", "fingerprint"],
+      properties: { key: { type: "string" }, fingerprint: { type: "string" }, idempotencyKey: { type: "string" } },
+    },
     conditions: { type: "object", additionalProperties: { type: "boolean" } },
-    acts: { type: "array", items: { type: "object", additionalProperties: false, required: ["act", "resource"],
-      properties: { act: { type: "string" }, resource: { type: "string" } } } },
-    items: { type: "array", items: id }, targets: { type: "array", items: resourceRefSchema },
-    uses: { type: "array", items: { type: "object", additionalProperties: false, required: ["resource", "action"],
-      properties: { resource: resourceRefSchema, action: id } } },
+    acts: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["act", "resource"],
+        properties: { act: { type: "string" }, resource: { type: "string" } },
+      },
+    },
+    items: { type: "array", items: id },
+    targets: { type: "array", items: resourceRefSchema },
+    uses: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["resource", "action"],
+        properties: { resource: resourceRefSchema, action: id },
+      },
+    },
   },
 };
 
@@ -102,12 +130,19 @@ export interface TaskHandle {
 }
 
 const taskEvent = (verb: string, description: string, more: Record<string, unknown> = {}): EventDefinition => ({
-  type: `workspace.task.${verb}`, version: 1, description, resource: "workspace.task",
+  type: `workspace.task.${verb}`,
+  version: 1,
+  description,
+  resource: "workspace.task",
   data: {
-    type: "object", required: ["id", "kind", "state"],
+    type: "object",
+    required: ["id", "kind", "state"],
     properties: {
-      id: { type: "string" }, kind: { type: "string" }, state: { type: "string" },
-      capability: { type: "string", description: "The capability it ran, for a task a capability answered with." }, ...more,
+      id: { type: "string" },
+      kind: { type: "string" },
+      state: { type: "string" },
+      capability: { type: "string", description: "The capability it ran, for a task a capability answered with." },
+      ...more,
     },
   },
 });

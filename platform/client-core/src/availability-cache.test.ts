@@ -8,10 +8,13 @@ const ready = (id: string) => ({ id, availability: { state: "ready" as const } }
 test("CAP-06: checks share one bounded batch and refresh only when requested", async () => {
   let time = 0;
   const reads: string[][] = [];
-  const cache = createAvailabilityCache(async ids => {
-    reads.push(ids);
-    return ids.filter(id => id !== "notes.note.hidden").map(ready);
-  }, () => time);
+  const cache = createAvailabilityCache(
+    async (ids) => {
+      reads.push(ids);
+      return ids.filter((id) => id !== "notes.note.hidden").map(ready);
+    },
+    () => time,
+  );
   const id = "notes.note.list";
   const hidden = "notes.note.hidden";
   const first = cache.read(id);
@@ -28,13 +31,16 @@ test("CAP-06: checks share one bounded batch and refresh only when requested", a
   await cache.read(id, true);
   assert.deepEqual(reads, [[id, hidden], [id], [id]]);
   await Promise.all(Array.from({ length: MAX_AVAILABILITY_IDS + 1 }, (_, i) => cache.read("notes.note.item" + i)));
-  assert.deepEqual(reads.slice(3).map(group => group.length), [MAX_AVAILABILITY_IDS, 1]);
+  assert.deepEqual(
+    reads.slice(3).map((group) => group.length),
+    [MAX_AVAILABILITY_IDS, 1],
+  );
 });
 
 test("CAP-06: clearing the session discards a late reply without disturbing the new caller", async () => {
   const id = "notes.note.list";
   let reads = 0;
-  const cache = createAvailabilityCache(async () => ++reads === 1 ? [ready(id)] : []);
+  const cache = createAvailabilityCache(async () => (++reads === 1 ? [ready(id)] : []));
   const old = cache.read(id);
   await Promise.resolve();
   cache.clear();
@@ -64,7 +70,9 @@ test("CAP-06: reopening a disabled action sees newly configured features without
   for (const state of ["not_configured", "not_enabled", "unsupported"] as const) {
     let reads = 0;
     const id = "notes.note.list";
-    const cache = createAvailabilityCache(async () => ++reads === 1 ? [{ id, availability: { state } }] : [ready(id)]);
+    const cache = createAvailabilityCache(async () =>
+      ++reads === 1 ? [{ id, availability: { state } }] : [ready(id)],
+    );
     assert.deepEqual(await cache.read(id), { state });
     assert.deepEqual(await cache.read(id), { state: "ready" });
     assert.deepEqual(await cache.read(id), { state: "ready" });

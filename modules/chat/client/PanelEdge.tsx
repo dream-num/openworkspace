@@ -27,6 +27,19 @@ function draw(width: number | undefined, edge: HTMLElement, byHand: boolean) {
 export function PanelEdge({ storage }: { storage: ChatStorage }) {
   const t = useT();
   const [width, setWidth] = useState(storage.panelWidth.get);
-  return <Splitter className="ch-panel-edge" label={t("workspace.panelResize")} width={width} onWidth={next => { setWidth(next); storage.panelWidth.set(next); }}
-    panel={edge => edge.nextElementSibling} room={conversationOf} limits={limits} draw={draw}/>;
+  return (
+    <Splitter
+      className="ch-panel-edge"
+      label={t("workspace.panelResize")}
+      width={width}
+      onWidth={(next) => {
+        setWidth(next);
+        storage.panelWidth.set(next);
+      }}
+      panel={(edge) => edge.nextElementSibling}
+      room={conversationOf}
+      limits={limits}
+      draw={draw}
+    />
+  );
 }

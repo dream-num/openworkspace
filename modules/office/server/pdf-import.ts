@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import { ImageSourceType, UniverInstanceType } from "@univerjs/core";
 import { transformSnapshotToPdfData } from "@univerjs-pro/collaboration";
 import { ExchangeFormat, importBufferToSnapshot } from "@univerjs-pro/exchange-node";
+import type { IPdfUnitData } from "@univerjs-pro/pdfs";
 // Registers the PDF converter adapter when this helper is imported directly (e.g., in unit tests).
 import "@univerjs-pro/exchange-node/pdf";
-import type { IPdfUnitData } from "@univerjs-pro/pdfs";
+import { ImageSourceType, UniverInstanceType } from "@univerjs/core";
 
 /**
  * Stores one converted PDF artifact (decoded image, page raster, source PDF, raw stream, or embedded font) as a part
@@ -91,7 +91,8 @@ export async function inlinePdfStreamsToParts(
   const streams = unit.document.assets.streams;
   const attachmentNames = new Map<string, string>();
   for (const attachment of Object.values(unit.document.assets.attachments ?? {})) {
-    if (attachment?.streamAssetId && attachment.fileName) attachmentNames.set(attachment.streamAssetId, attachment.fileName);
+    if (attachment?.streamAssetId && attachment.fileName)
+      attachmentNames.set(attachment.streamAssetId, attachment.fileName);
   }
 
   let moved = 0;
@@ -102,8 +103,9 @@ export async function inlinePdfStreamsToParts(
     if (!raw.byteLength) continue;
     const bytes = new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
     const mediaType = stream.mimeType || "application/octet-stream";
-    const fileName = attachmentNames.get(streamId)
-      ?? (streamId === unit.sourceDocumentRef?.assetId ? (unit.sourceDocumentRef.fileName ?? unit.name) : streamId);
+    const fileName =
+      attachmentNames.get(streamId) ??
+      (streamId === unit.sourceDocumentRef?.assetId ? (unit.sourceDocumentRef.fileName ?? unit.name) : streamId);
     const partName = await putPart(bytes, mediaType, fileName);
     if (!partName) continue;
     const checksum = createHash("sha256").update(bytes).digest("hex");
@@ -132,7 +134,8 @@ export async function inlinePdfStreamsToParts(
   }
   for (const page of unit.document.pages ?? []) {
     if (!page?.id) continue;
-    const rasterId = page.rasterAssetId ?? Object.keys(bindings).find((key) => key.endsWith(`_node_decoded_raster_${page.id}`));
+    const rasterId =
+      page.rasterAssetId ?? Object.keys(bindings).find((key) => key.endsWith(`_node_decoded_raster_${page.id}`));
     const raster = rasterId ? bindings[rasterId] : undefined;
     if (raster && !bindings[page.id]) bindings[page.id] = { ...raster };
   }

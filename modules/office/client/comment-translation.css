@@ -5,9 +5,17 @@
   white-space: nowrap;
 }
 [data-comment-menu] .office-comment-translate button:hover,
-[data-comment-menu] .office-comment-translate button[aria-expanded="true"] { background: var(--ow-color-state-hover-variant); }
-[data-comment-menu] .office-comment-translate > button[aria-expanded] { display: grid; place-items: center; padding-inline: 4px; }
-[dir="rtl"] .office-comment-translate > button svg { transform: scaleX(-1); }
+[data-comment-menu] .office-comment-translate button[aria-expanded="true"] {
+  background: var(--ow-color-state-hover-variant);
+}
+[data-comment-menu] .office-comment-translate > button[aria-expanded] {
+  display: grid;
+  place-items: center;
+  padding-inline: 4px;
+}
+[dir="rtl"] .office-comment-translate > button svg {
+  transform: scaleX(-1);
+}
 .office-comment-languages {
   position: fixed;
   inset: auto;
@@ -26,8 +34,13 @@
   box-shadow: var(--ow-elevation-control);
 }
 @supports not selector(:popover-open) {
-  .office-comment-languages { position: static; grid-column: 1 / -1; }
-  .office-comment-languages[data-open="false"] { display: none; }
+  .office-comment-languages {
+    position: static;
+    grid-column: 1 / -1;
+  }
+  .office-comment-languages[data-open="false"] {
+    display: none;
+  }
 }
 .office-comment-translation {
   margin-block: 6px;
@@ -54,8 +67,16 @@
   color: inherit;
   cursor: pointer;
 }
-.office-comment-translation button:hover { background: var(--ow-color-state-hover); }
-.office-comment-translation > span { display: block; white-space: pre-wrap; }
+.office-comment-translation button:hover {
+  background: var(--ow-color-state-hover);
+}
+.office-comment-translation > span {
+  display: block;
+  white-space: pre-wrap;
+}
 @media (pointer: coarse) {
-  .office-comment-translate button, .office-comment-translation button { min-height: 44px; }
+  .office-comment-translate button,
+  .office-comment-translation button {
+    min-height: 44px;
+  }
 }

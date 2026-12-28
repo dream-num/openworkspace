@@ -1,4 +1,5 @@
-import { routes, type ServerStatus } from "@open-workspace/core/api";
+import { routes } from "@open-workspace/core/api";
+import type { ServerStatus } from "@open-workspace/core/api";
 import { CLIENT_META } from "@open-workspace/core/client-line";
 
 /*
@@ -7,7 +8,15 @@ import { CLIENT_META } from "@open-workspace/core/client-line";
  * offers what a module provides once the server reports that module. What the two sides say to each other is
  * written once, in platform/core/src/api.ts.
  */
-export { CONTENT_KIND, CONTENT_REVISION, COVER_CROP, COVER_REVISION, coverTargetFor, routes, type ServerStatus } from "@open-workspace/core/api";
+export {
+  CONTENT_KIND,
+  CONTENT_REVISION,
+  COVER_CROP,
+  COVER_REVISION,
+  coverTargetFor,
+  routes,
+  type ServerStatus,
+} from "@open-workspace/core/api";
 
 /** The routes the Univer exchange clients call, as the Server SDK's File and Exchange Endpoints serve them. */
 export function exchangeEndpoints(origin = window.location.origin) {
@@ -26,14 +35,16 @@ export function exchangeEndpoints(origin = window.location.origin) {
  * Such an answer counts as no server, so the page neither trusts it nor trips over it.
  */
 const understood = (answer: unknown) =>
-  typeof (answer as ServerStatus | null)?.modules === "object" ? answer as ServerStatus : undefined;
+  typeof (answer as ServerStatus | null)?.modules === "object" ? (answer as ServerStatus) : undefined;
 
 let pending: Promise<ServerStatus | undefined> | undefined;
 let publishedOrigin: string | undefined;
 
 /** The workspace's own address where the desktop client serves the page from this computer, and `undefined` elsewhere. */
-export const behindClient: string | undefined = typeof document === "undefined"
-  ? undefined : document.querySelector?.<HTMLMetaElement>(`meta[name="${CLIENT_META}"]`)?.content || undefined;
+export const behindClient: string | undefined =
+  typeof document === "undefined"
+    ? undefined
+    : document.querySelector?.<HTMLMetaElement>(`meta[name="${CLIENT_META}"]`)?.content || undefined;
 
 /** Share links and callbacks use the workspace address. API calls and browser proofs stay on the current page. */
 export function workspaceOrigin(): string {
@@ -48,8 +59,8 @@ export function workspaceLink(path: string) {
 export function serverStatus(refresh = false) {
   if (!pending || refresh) {
     pending = fetch(window.location.origin + routes.status, { cache: "no-store" })
-      .then(async (response) => response.ok ? understood(await response.json()) : undefined)
-      .then(status => {
+      .then(async (response) => (response.ok ? understood(await response.json()) : undefined))
+      .then((status) => {
         if (status) publishedOrigin = status.workspaceOrigin;
         return status;
       })

@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { openAdminPage } from "./support/admin";
 import { LLM_STUB_KEY, startLlmStub } from "./support/llm-stub.mjs";
 import { clearAttention, SERVER } from "./support/workspace";
@@ -15,8 +16,13 @@ import { clearAttention, SERVER } from "./support/workspace";
  */
 
 let llm: Awaited<ReturnType<typeof startLlmStub>>;
-test.beforeAll(async () => { llm = await startLlmStub(); });
-test.afterAll(async ({ request }) => { await clean(request); await llm.close(); });
+test.beforeAll(async () => {
+  llm = await startLlmStub();
+});
+test.afterAll(async ({ request }) => {
+  await clean(request);
+  await llm.close();
+});
 test.beforeEach(async ({ request }) => {
   await clean(request);
   await clearAttention(request);
@@ -30,7 +36,10 @@ async function capability(request: APIRequestContext, id: string, input: object 
 const managedSettings = ["models.policy.privateData", "models.voice.tidy"];
 
 async function clean(request: APIRequestContext) {
-  for (const setting of (await capability(request, "admin.setting.list", { scope: "organization" })).body as { key: string; own?: { version: number; value?: unknown } }[]) {
+  for (const setting of (await capability(request, "admin.setting.list", { scope: "organization" })).body as {
+    key: string;
+    own?: { version: number; value?: unknown };
+  }[]) {
     if (managedSettings.includes(setting.key) && setting.own?.value !== undefined) {
       await capability(request, "admin.setting.change", { key: setting.key, expectedVersion: setting.own.version });
     }
@@ -38,14 +47,30 @@ async function clean(request: APIRequestContext) {
   for (const connection of (await capability(request, "models.connection.list")).body as { id: string }[]) {
     await capability(request, "models.connection.remove", { id: connection.id });
   }
-  for (const feature of ((await capability(request, "models.feature.list")).body.features ?? []) as { id: string; enabled: boolean; version: number }[]) {
+  for (const feature of ((await capability(request, "models.feature.list")).body.features ?? []) as {
+    id: string;
+    enabled: boolean;
+    version: number;
+  }[]) {
     if (feature.enabled) {
       await capability(request, "models.feature.disable", { feature: feature.id, expectedVersion: feature.version });
     }
   }
-  for (const use of ((await capability(request, "models.use.list")).body.uses ?? []) as { id: string; enabled: boolean; model?: object; fallbacks: object[]; version: number }[]) {
+  for (const use of ((await capability(request, "models.use.list")).body.uses ?? []) as {
+    id: string;
+    enabled: boolean;
+    model?: object;
+    fallbacks: object[];
+    version: number;
+  }[]) {
     if (!use.enabled || use.model || use.fallbacks.length) {
-      await capability(request, "models.use.update", { use: use.id, expectedVersion: use.version, enabled: true, model: null, fallbacks: [] });
+      await capability(request, "models.use.update", {
+        use: use.id,
+        expectedVersion: use.version,
+        enabled: true,
+        model: null,
+        fallbacks: [],
+      });
     }
   }
 }
@@ -58,10 +83,13 @@ async function openAiModels(page: Page) {
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 
-test("self-hosted services/llm connection discovers models, runs fast and private-only uses offline, and never exposes its key (AI-08)", async ({ page, request }) => {
+test("self-hosted services/llm connection discovers models, runs fast and private-only uses offline, and never exposes its key (AI-08)", async ({
+  page,
+  request,
+}) => {
   // The shared workspace can report an outside connection incident while the model defaults are being edited.
   const incident = page.getByRole("region", { name: /^Operational incident \(P1\): Outside connection/ });
-  await page.addLocatorHandler(incident, card => card.getByRole("button", { name: "Dismiss", exact: true }).click());
+  await page.addLocatorHandler(incident, (card) => card.getByRole("button", { name: "Dismiss", exact: true }).click());
   await openAiModels(page);
   await tab(page, "Connections").click();
   await page.getByRole("button", { name: "Add connection" }).click();
@@ -95,7 +123,11 @@ test("self-hosted services/llm connection discovers models, runs fast and privat
 
   // Roles tab: assign self-hosted models to roles, then enable features on Features tab.
   await tab(page, "Roles").click();
-  for (const [roleName, model] of [["Fast model", "qwen2.5-0.5b-instruct"], ["Main model", "qwen2.5-0.5b-instruct"], ["Embeddings", "nomic-embed-text-v1.5"]]) {
+  for (const [roleName, model] of [
+    ["Fast model", "qwen2.5-0.5b-instruct"],
+    ["Main model", "qwen2.5-0.5b-instruct"],
+    ["Embeddings", "nomic-embed-text-v1.5"],
+  ]) {
     await page.getByRole("button", { name: `Change ${roleName}` }).click();
     const editRole = page.getByRole("dialog", { name: `Change ${roleName}` });
     await editRole.getByLabel("Primary model").selectOption({ label: `${model} · Local LLM` });
@@ -106,12 +138,18 @@ test("self-hosted services/llm connection discovers models, runs fast and privat
 
   const tidyingRow = page.locator("tbody tr[data-feature='models.tidying']");
   await tidyingRow.getByRole("switch", { name: "Turn on Tidying what was said" }).click();
-  await page.getByRole("dialog", { name: "Turn on Tidying what was said" }).getByRole("button", { name: "Turn on", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Turn on Tidying what was said" })
+    .getByRole("button", { name: "Turn on", exact: true })
+    .click();
   await expect(tidyingRow).toContainText("Ready");
 
   const docsRow = page.locator("tbody tr[data-feature='modelsfixture.documents']");
   await docsRow.getByRole("switch", { name: "Turn on Test document summaries" }).click();
-  await page.getByRole("dialog", { name: "Turn on Test document summaries" }).getByRole("button", { name: "Turn on", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Turn on Test document summaries" })
+    .getByRole("button", { name: "Turn on", exact: true })
+    .click();
   await expect(docsRow).toContainText("Ready");
 
   // Policies tab: restrict Documents to private connections only.
@@ -120,8 +158,12 @@ test("self-hosted services/llm connection discovers models, runs fast and privat
   await expect(page.getByRole("checkbox", { name: "Documents" })).toBeChecked();
 
   // Enable voice tidying for the fixture voice use and verify fast use + private document use work offline.
-  const tidySetting = ((await capability(request, "admin.setting.list", { scope: "organization" })).body as { key: string; own?: { version: number } }[])
-    .find((entry) => entry.key === "models.voice.tidy");
+  const tidySetting = (
+    (await capability(request, "admin.setting.list", { scope: "organization" })).body as {
+      key: string;
+      own?: { version: number };
+    }[]
+  ).find((entry) => entry.key === "models.voice.tidy");
   const changed = await capability(request, "admin.setting.change", {
     key: "models.voice.tidy",
     value: ["modelsfixture.voice"],
@@ -168,7 +210,10 @@ test("self-hosted services/llm connection discovers models, runs fast and privat
   await manualDialog.getByRole("button", { name: "Add", exact: true }).click();
   await expect(manualDialog).toBeHidden();
 
-  const manualRow = page.getByRole("table", { name: "Connections" }).getByRole("row").filter({ hasText: "Internal Ollama" });
+  const manualRow = page
+    .getByRole("table", { name: "Connections" })
+    .getByRole("row")
+    .filter({ hasText: "Internal Ollama" });
   await expect(manualRow).toContainText("Stays in the company");
   await expect(manualRow).toContainText("Not set");
 

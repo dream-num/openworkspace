@@ -1,9 +1,12 @@
-import type { IChangeset } from "@univerjs-pro/collaboration";
-import { type CollaborationController, CollaborationStatus, getLocalCacheKey, type ILocalCacheService, type IUnitCacheData } from "@univerjs-pro/collaboration-client";
-import { type IMutationInfo, type LocaleService, toDisposable, type UniverInstanceType } from "@univerjs/core";
-import type { IMessageService } from "@univerjs/ui";
 import { behindClient } from "@open-workspace/client-core/server";
-import { CLIENT_LINE, CLIENT_NAME, type FromClient, type ToClient } from "@open-workspace/core/client-line";
+import { CLIENT_LINE, CLIENT_NAME } from "@open-workspace/core/client-line";
+import type { FromClient, ToClient } from "@open-workspace/core/client-line";
+import type { IChangeset } from "@univerjs-pro/collaboration";
+import { CollaborationStatus, getLocalCacheKey } from "@univerjs-pro/collaboration-client";
+import type { CollaborationController, ILocalCacheService, IUnitCacheData } from "@univerjs-pro/collaboration-client";
+import { toDisposable } from "@univerjs/core";
+import type { IMutationInfo, LocaleService, UniverInstanceType } from "@univerjs/core";
+import type { IMessageService } from "@univerjs/ui";
 import { EMPTY, switchMap } from "rxjs";
 
 /*
@@ -21,9 +24,11 @@ let number = 0;
 const waits = new Map<number, { good(answer: FromClient): void; bad(error: Error): void }>();
 
 function connect(): Promise<WebSocket> {
-  return line ??= new Promise((good, bad) => {
+  return (line ??= new Promise((good, bad) => {
     const name = new URLSearchParams(window.location.search).get(CLIENT_NAME) ?? "";
-    const socket = new WebSocket(`${window.location.origin.replace(/^http/, "ws")}${CLIENT_LINE}?${CLIENT_NAME}=${encodeURIComponent(name)}`);
+    const socket = new WebSocket(
+      `${window.location.origin.replace(/^http/, "ws")}${CLIENT_LINE}?${CLIENT_NAME}=${encodeURIComponent(name)}`,
+    );
     socket.onopen = () => good(socket);
     socket.onmessage = (event) => {
       const answer = JSON.parse(String(event.data)) as FromClient;
@@ -38,7 +43,7 @@ function connect(): Promise<WebSocket> {
       waits.clear();
       setTimeout(() => void connect().catch(() => undefined), RETRY);
     };
-  });
+  }));
 }
 /** Says something until the client has heard it. Saying it twice does nothing twice. */
 async function ask(message: ToClient): Promise<FromClient> {
@@ -51,7 +56,9 @@ async function ask(message: ToClient): Promise<FromClient> {
         socket.send(JSON.stringify({ ...message, n }));
       });
       if (answer.ok) return answer;
-    } catch { /* The line is opened again. */ }
+    } catch {
+      /* The line is opened again. */
+    }
     await pause(RETRY);
   }
 }
@@ -61,19 +68,27 @@ const unsent = new Map<string, IUnitCacheData | null>();
 let changes: { unit: string; revision: number; change: object }[] = [];
 let writes: Promise<void> | undefined;
 function write(): Promise<void> {
-  return writes ??= Promise.resolve().then(async () => {
-    while (unsent.size || changes.length) {
-      const now = { changes, unsent: [...unsent].map(([slot, record]) => ({ slot, record })) };
-      changes = [];
-      unsent.clear();
-      await ask(now);
-    }
-  }).finally(() => { writes = undefined; });
+  return (writes ??= Promise.resolve()
+    .then(async () => {
+      while (unsent.size || changes.length) {
+        const now = { changes, unsent: [...unsent].map(([slot, record]) => ({ slot, record })) };
+        changes = [];
+        unsent.clear();
+        await ask(now);
+      }
+    })
+    .finally(() => {
+      writes = undefined;
+    }));
 }
 
 /** What of the SDK's services it needs: which version a document has here, and who works in it. */
-interface Revisions { getCurrentRevOfUnit(unit: string): number }
-interface People { getCurrentUser(): { userID: string } | undefined }
+interface Revisions {
+  getCurrentRevOfUnit(unit: string): number;
+}
+interface People {
+  getCurrentUser(): { userID: string } | undefined;
+}
 
 export class ClientStore implements ILocalCacheService {
   readonly saveTaskMap = new Map<string, number>();
@@ -92,7 +107,9 @@ export class ClientStore implements ILocalCacheService {
     const self = this.people.getCurrentUser()?.userID;
     return user === undefined || (Boolean(user) && (!self || user === self));
   }
-  get isOn() { return !this.off; }
+  get isOn() {
+    return !this.off;
+  }
   private async put(unit: string, record: IUnitCacheData | null) {
     const key = getLocalCacheKey(unit);
     const whose = getLocalCacheKey(unit, this.people.getCurrentUser()?.userID);
@@ -102,7 +119,8 @@ export class ClientStore implements ILocalCacheService {
       await write();
     } finally {
       const left = (this.saveTaskMap.get(whose) ?? 1) - 1;
-      if (left) this.saveTaskMap.set(whose, left); else this.saveTaskMap.delete(whose);
+      if (left) this.saveTaskMap.set(whose, left);
+      else this.saveTaskMap.delete(whose);
     }
   }
 
@@ -121,23 +139,48 @@ export class ClientStore implements ILocalCacheService {
   async clearOfflineData(unit: string, user?: string | null) {
     if (this.isOwn(user)) await this.put(unit, null);
   }
-  updateOfflineData(unit: string, type: UniverInstanceType, awaitingChangeset: IChangeset | null | undefined, mutations: IMutationInfo[], user?: string | null) {
+  updateOfflineData(
+    unit: string,
+    type: UniverInstanceType,
+    awaitingChangeset: IChangeset | null | undefined,
+    mutations: IMutationInfo[],
+    user?: string | null,
+  ) {
     if (this.off || !this.isOwn(user)) return;
     const userId = this.people.getCurrentUser()?.userID;
-    void this.put(unit, { unitID: unit, userId, type, rev: this.revisions.getCurrentRevOfUnit(unit), awaitingChangeset, mutations });
+    void this.put(unit, {
+      unitID: unit,
+      userId,
+      type,
+      rev: this.revisions.getCurrentRevOfUnit(unit),
+      awaitingChangeset,
+      mutations,
+    });
   }
   /** What a conflict leaves is a draft on the workspace, which the editor shell keeps (Editor.tsx). */
-  async backupOfflineData() { /* Nothing more to do. */ }
-  disableLocalCache() { this.off = true; }
-  enableLocalCache() { this.off = false; }
-  async exhaustSavingTask() { while (writes) await writes; }
+  async backupOfflineData() {
+    /* Nothing more to do. */
+  }
+  disableLocalCache() {
+    this.off = true;
+  }
+  enableLocalCache() {
+    this.off = false;
+  }
+  async exhaustSavingTask() {
+    while (writes) await writes;
+  }
 }
 
 /** The editor's head says that there is no connection and where the changes are. The SDK would say it at each try. */
 export function quietRetries(messages: IMessageService, texts: LocaleService) {
   const show = messages.show.bind(messages);
-  messages.show = (message) => ["will-retry", "connection-failed"].some((id) => message.content === texts.t(`collaboration-client-ui.session.${id}`))
-    ? toDisposable(() => undefined) : show(message);
+  messages.show = (message) =>
+    ["will-retry", "connection-failed"].some(
+      (id) => message.content === texts.t(`collaboration-client-ui.session.${id}`),
+    )
+      ? toDisposable(() => undefined)
+      : show(message);
 }
 
 /**
@@ -152,11 +195,15 @@ export function tellClient(controller: CollaborationController, unit: string, ke
     if (!keeps) return;
     if (status !== CollaborationStatus.SYNCED || controller.hasWritePending(unit)) return;
     // What another window left, such as one of two that were open when the computer went down, is sent after this one's.
-    void ask({ more: unit }).then(({ more }) => { if (more && !controller.hasWritePending(unit)) window.location.reload(); });
+    void ask({ more: unit }).then(({ more }) => {
+      if (more && !controller.hasWritePending(unit)) window.location.reload();
+    });
   });
   if (!keeps) return;
   entity$.pipe(switchMap((entity) => entity?.session.event$ ?? EMPTY)).subscribe((event) => {
-    const data = ("data" in event ? event.data : undefined) as unknown as (Partial<IChangeset> & { changesets?: Partial<IChangeset>[] }) | undefined;
+    const data = ("data" in event ? event.data : undefined) as unknown as
+      | (Partial<IChangeset> & { changesets?: Partial<IChangeset>[] })
+      | undefined;
     for (const change of data?.changesets ?? [data]) {
       if (change?.revision && change.mutations?.length) changes.push({ unit, revision: change.revision, change });
     }

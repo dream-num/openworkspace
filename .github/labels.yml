@@ -81,7 +81,11 @@
 - { name: "area:contacts", color: "c8e6c9", description: "modules/contacts" }
 - { name: "area:media", color: "c8e6c9", description: "modules/media" }
 - { name: "area:protocols", color: "ffe0b2", description: "protocols/http, protocols/mcp, protocols/ag-ui" }
-- { name: "area:connectors", color: "ffe0b2", description: "connectors/storage, connectors/nextcloud, connectors/slack, connectors/feishu, connectors/dingtalk, connectors/discord, connectors/teams, connectors/google-chat, connectors/chat-webhooks" }
+- {
+    name: "area:connectors",
+    color: "ffe0b2",
+    description: "connectors/storage, connectors/nextcloud, connectors/slack, connectors/feishu, connectors/dingtalk, connectors/discord, connectors/teams, connectors/google-chat, connectors/chat-webhooks",
+  }
 - { name: "area:interfaces", color: "ffe0b2", description: "interfaces/" }
 - { name: "area:web", color: "ffe0b2", description: "apps/web" }
 - { name: "area:api", color: "ffe0b2", description: "apps/api, apps/worker, apps/collab" }
@@ -94,7 +98,19 @@
 # Agent: at most one, on a package's issue; only that agent starts the package.
 - { name: "agent:lead", color: "5319e7", description: "Taken by the lead agent, who works through sub-agents" }
 - { name: "agent:1", color: "0e8a16", description: "Taken by Agent 1: Drive, Office, storage, Sites, several machines" }
-- { name: "agent:2", color: "1d76db", description: "Taken by Agent 2: Chat, calls and Meet, Mail, people, notifications" }
+- {
+    name: "agent:2",
+    color: "1d76db",
+    description: "Taken by Agent 2: Chat, calls and Meet, Mail, people, notifications",
+  }
 - { name: "agent:3", color: "d93f0b", description: "Taken by Agent 3: localization, interface, Flows, calendar" }
-- { name: "agent:4", color: "006b75", description: "Taken by Agent 4: parallel lane for anchors, extraction and decisions" }
-- { name: "agent:5", color: "7057ff", description: "Taken by Agent 5: parallel lane for stances and decision-trace datasets" }
+- {
+    name: "agent:4",
+    color: "006b75",
+    description: "Taken by Agent 4: parallel lane for anchors, extraction and decisions",
+  }
+- {
+    name: "agent:5",
+    color: "7057ff",
+    description: "Taken by Agent 5: parallel lane for stances and decision-trace datasets",
+  }

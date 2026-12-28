@@ -9,13 +9,28 @@ type VoiceFixture = { said: Said[]; speaking: boolean };
  */
 export async function deviceVoices(page: Page, voices: Voice[]) {
   await page.addInitScript((voices) => {
-    type Utterance = { text: string; voice: { name: string; localService: boolean } | null; lang: string; onend: (() => void) | null; onerror: ((event: { error: string }) => void) | null };
+    type Utterance = {
+      text: string;
+      voice: { name: string; localService: boolean } | null;
+      lang: string;
+      onend: (() => void) | null;
+      onerror: ((event: { error: string }) => void) | null;
+    };
     const fixture: { said: Said[]; speaking: boolean; current?: Utterance } = { said: [], speaking: false };
     const synthesis = {
-      get speaking() { return fixture.speaking; }, pending: false, paused: false,
+      get speaking() {
+        return fixture.speaking;
+      },
+      pending: false,
+      paused: false,
       getVoices: () => voices.map((voice) => ({ voiceURI: voice.name, default: false, ...voice })),
       speak(utterance: Utterance) {
-        fixture.said.push({ text: utterance.text, voice: utterance.voice?.name, local: utterance.voice?.localService, lang: utterance.lang });
+        fixture.said.push({
+          text: utterance.text,
+          voice: utterance.voice?.name,
+          local: utterance.voice?.localService,
+          lang: utterance.lang,
+        });
         fixture.current = utterance;
         fixture.speaking = true;
       },
@@ -25,12 +40,32 @@ export async function deviceVoices(page: Page, voices: Voice[]) {
         fixture.speaking = false;
         if (utterance) setTimeout(() => utterance.onerror?.({ error: "canceled" }), 0);
       },
-      pause() {}, resume() {}, addEventListener() {}, removeEventListener() {},
+      pause() {},
+      resume() {},
+      addEventListener() {},
+      removeEventListener() {},
     };
-    class FixtureUtterance { text: string; voice = null; lang = ""; onend = null; onerror = null; constructor(text: string) { this.text = text; } }
+    class FixtureUtterance {
+      text: string;
+      voice = null;
+      lang = "";
+      onend = null;
+      onerror = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
     Object.defineProperty(window, "speechSynthesis", { configurable: true, value: synthesis });
-    Object.defineProperty(window, "SpeechSynthesisUtterance", { configurable: true, writable: true, value: FixtureUtterance });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      configurable: true,
+      writable: true,
+      value: FixtureUtterance,
+    });
     Object.defineProperty(window, "fixtureVoice", { value: fixture });
   }, voices);
 }
-export const voiceFixture = (page: Page) => page.evaluate(() => { const { said, speaking } = (window as unknown as { fixtureVoice: VoiceFixture }).fixtureVoice; return { said, speaking }; });
+export const voiceFixture = (page: Page) =>
+  page.evaluate(() => {
+    const { said, speaking } = (window as unknown as { fixtureVoice: VoiceFixture }).fixtureVoice;
+    return { said, speaking };
+  });

@@ -1,10 +1,12 @@
 import { lazy, Suspense } from "react";
-import { LoadingBar } from "./ui/LoadingBar";
 import { dismissAttentionSnackbar, useAttentionSnackbar, useOpenAttentionDetailId } from "./attention";
-import { loadSkinPart } from "./interface";
 import { useT } from "./i18n";
+import { loadSkinPart } from "./interface";
+import { LoadingBar } from "./ui/LoadingBar";
 
-const AttentionDetailPanel = lazy(() => Promise.all([import("./AttentionDetailPanel"), loadSkinPart("panels")]).then(([mod]) => mod));
+const AttentionDetailPanel = lazy(() =>
+  Promise.all([import("./AttentionDetailPanel"), loadSkinPart("panels")]).then(([mod]) => mod),
+);
 
 /**
  * Mounts the shared Attention Detail Panel (lazy-loaded only when opened) and
@@ -15,23 +17,31 @@ export function AttentionHost() {
   const openId = useOpenAttentionDetailId();
   const snackbar = useAttentionSnackbar();
 
-  return <>
-    {openId && <Suspense fallback={<LoadingBar placement="dialog"/>}>
-      <AttentionDetailPanel id={openId}/>
-    </Suspense>}
-    {snackbar && <div className="at-snackbar" role="status" aria-live="polite" data-testid="attention-snackbar">
-      <span>{snackbar.text}</span>
-      {snackbar.onUndo && <button
-        type="button"
-        className="at-snackbar-undo"
-        onClick={() => {
-          const fn = snackbar.onUndo;
-          dismissAttentionSnackbar();
-          void fn?.();
-        }}
-      >
-        {snackbar.undoLabel ?? t("workspace.attention.undo")}
-      </button>}
-    </div>}
-  </>;
+  return (
+    <>
+      {openId && (
+        <Suspense fallback={<LoadingBar placement="dialog" />}>
+          <AttentionDetailPanel id={openId} />
+        </Suspense>
+      )}
+      {snackbar && (
+        <output className="at-snackbar" data-testid="attention-snackbar">
+          <span>{snackbar.text}</span>
+          {snackbar.onUndo && (
+            <button
+              type="button"
+              className="at-snackbar-undo"
+              onClick={() => {
+                const fn = snackbar.onUndo;
+                dismissAttentionSnackbar();
+                void fn?.();
+              }}
+            >
+              {snackbar.undoLabel ?? t("workspace.attention.undo")}
+            </button>
+          )}
+        </output>
+      )}
+    </>
+  );
 }

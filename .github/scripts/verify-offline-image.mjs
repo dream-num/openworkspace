@@ -1,9 +1,16 @@
 import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
 
-const origin = "http://localhost:3010", api = origin + "/workspace-api/";
+const origin = "http://localhost:3010",
+  api = origin + "/workspace-api/";
 for (let attempt = 0; attempt < 60; attempt++) {
-  if (await fetch(api + "health/ready").then(response => response.ok, () => false)) break;
+  if (
+    await fetch(api + "health/ready").then(
+      (response) => response.ok,
+      () => false,
+    )
+  )
+    break;
   await wait(1000);
 }
 assert.equal((await fetch(api + "health/ready")).status, 200);
@@ -12,7 +19,9 @@ assert.equal(page.status, 200);
 assert.match(await page.text(), /<title>Open Workspace<\/title>/);
 async function invoke(name, input) {
   const response = await fetch(api + "capabilities/" + name, {
-    method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(input),
+    method: "POST",
+    headers: { origin, "content-type": "application/json" },
+    body: JSON.stringify(input),
   });
   assert.equal(response.status, 200, name);
   return response.json();
@@ -25,6 +34,6 @@ if (!expected) {
   console.log(id);
 } else {
   const files = await invoke("drive.file.list", {});
-  assert.equal(files.find(file => file.id === expected)?.name, name);
+  assert.equal(files.find((file) => file.id === expected)?.name, name);
   console.log("The offline replacement retained the original Drive folder.");
 }

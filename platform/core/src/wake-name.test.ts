@@ -15,7 +15,16 @@ test("addressedTask matches a direct address at the start of a clause in English
   assert.equal(addressedTask("", "Hello everyone"), undefined);
   assert.equal(addressedTask("A.B", "AxB open the slides"), undefined);
   assert.equal(addressedTask("A.B", "A.B, open the slides"), "open the slides");
-  assert.equal(addressedTask("\u5c0f\u5b87", "\u5c0f\u5b87\uff0c\u5e2e\u6211\u8bb0\u5f55\u4e00\u4e0b"), "\u5e2e\u6211\u8bb0\u5f55\u4e00\u4e0b");
-  assert.equal(addressedTask("\u5c0f\u5b87", "\u5c0f\u5b87\u8bf7\u56de\u7b54\u8fd9\u4e2a\u95ee\u9898"), "\u8bf7\u56de\u7b54\u8fd9\u4e2a\u95ee\u9898");
-  assert.equal(addressedTask("\u5c0f\u5b87", "\u90a3\u662f\u5c0f\u5b87\u6628\u5929\u53d1\u7684\u6587\u4ef6\u3002"), undefined);
+  assert.equal(
+    addressedTask("\u5c0f\u5b87", "\u5c0f\u5b87\uff0c\u5e2e\u6211\u8bb0\u5f55\u4e00\u4e0b"),
+    "\u5e2e\u6211\u8bb0\u5f55\u4e00\u4e0b",
+  );
+  assert.equal(
+    addressedTask("\u5c0f\u5b87", "\u5c0f\u5b87\u8bf7\u56de\u7b54\u8fd9\u4e2a\u95ee\u9898"),
+    "\u8bf7\u56de\u7b54\u8fd9\u4e2a\u95ee\u9898",
+  );
+  assert.equal(
+    addressedTask("\u5c0f\u5b87", "\u90a3\u662f\u5c0f\u5b87\u6628\u5929\u53d1\u7684\u6587\u4ef6\u3002"),
+    undefined,
+  );
 });

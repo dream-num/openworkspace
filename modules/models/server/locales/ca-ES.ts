@@ -1,20 +1,34 @@
 export default {
-  "models.connect.key": "El proveïdor ha rebutjat la clau (401). No s’ha desat res. Comprova la clau d’API i torna-ho a provar.",
-  "models.connect.denied": "El proveïdor ha denegat l’accés (403). No s’ha desat res. Comprova si la clau permet fer servir aquest model.",
-  "models.connect.limit": "El proveïdor limita la freqüència de les sol·licituds (429). No s’ha desat res. Torna-ho a provar més tard.",
-  "models.connect.status": "El proveïdor ha retornat el codi HTTP {status}. No s’ha desat res. Comprova l’adreça de l’API i l’accés al model.",
-  "models.connect.failed": "No s’ha pogut verificar la connexió al model. No s’ha desat res. Comprova l’adreça de l’API i la xarxa i torna-ho a provar.",
-  "models.connect.noChat": "{provider} no ofereix cap model de xat. No s’ha desat res. Tria un altre proveïdor o afegeix la connexió manualment.",
-  "models.connect.noAnswer": "{model} ha retornat una resposta buida. No s’ha desat res. Prova un altre proveïdor o afegeix la connexió manualment.",
+  "models.connect.key":
+    "El proveïdor ha rebutjat la clau (401). No s’ha desat res. Comprova la clau d’API i torna-ho a provar.",
+  "models.connect.denied":
+    "El proveïdor ha denegat l’accés (403). No s’ha desat res. Comprova si la clau permet fer servir aquest model.",
+  "models.connect.limit":
+    "El proveïdor limita la freqüència de les sol·licituds (429). No s’ha desat res. Torna-ho a provar més tard.",
+  "models.connect.status":
+    "El proveïdor ha retornat el codi HTTP {status}. No s’ha desat res. Comprova l’adreça de l’API i l’accés al model.",
+  "models.connect.failed":
+    "No s’ha pogut verificar la connexió al model. No s’ha desat res. Comprova l’adreça de l’API i la xarxa i torna-ho a provar.",
+  "models.connect.noChat":
+    "{provider} no ofereix cap model de xat. No s’ha desat res. Tria un altre proveïdor o afegeix la connexió manualment.",
+  "models.connect.noAnswer":
+    "{model} ha retornat una resposta buida. No s’ha desat res. Prova un altre proveïdor o afegeix la connexió manualment.",
   "models.feature.allOff": "Tots els usos de {name} estan desactivats.",
   "models.feature.changed": "Les recomanacions han canviat. Revisa de nou les funcions d’IA disponibles.",
-  "models.feature.noModel": "No s’ha triat cap model compatible amb {name}. Un administrador pot triar-ne un a Administració › Aplicacions › Models i polítiques d’IA › Funcions.",
-  "models.feature.off": "{name} està desactivat a la teva organització. Un administrador pot activar-ho a Administració › Aplicacions › Models i polítiques d’IA › Funcions.",
-  "models.feature.queues": "Aquest servidor no processa les cues (WORKSPACE_WORKER està desactivat). Els models es criden des d’aquestes cues.",
-  "models.feature.withheld": "Aquest desplegament no ofereix {name}. Els administradors poden oferir-ho traient {id} de {setting}.",
-  "models.learning.erasure.notify.body": "Una persona ha demanat que se suprimeixin les seves dades d’aprenentatge. Versions exportades afectades: {count, number} ({releases}). Les versions futures exclouran aquestes dades. Cal tornar a entrenar els models externs que les han utilitzat.",
-  "models.learning.erasure.notify.title": "La supressió de dades d’aprenentatge afecta les versions exportades de conjunts de dades",
-  "models.learning.proposal.flow.body": "Has executat «{label}» cada {weekday} durant {count, number} setmanes seguides. Revisa i accepta la proposta a «Les teves dades d’aprenentatge» per crear l’esborrany d’un flux programat.",
+  "models.feature.noModel":
+    "No s’ha triat cap model compatible amb {name}. Un administrador pot triar-ne un a Administració › Aplicacions › Models i polítiques d’IA › Funcions.",
+  "models.feature.off":
+    "{name} està desactivat a la teva organització. Un administrador pot activar-ho a Administració › Aplicacions › Models i polítiques d’IA › Funcions.",
+  "models.feature.queues":
+    "Aquest servidor no processa les cues (WORKSPACE_WORKER està desactivat). Els models es criden des d’aquestes cues.",
+  "models.feature.withheld":
+    "Aquest desplegament no ofereix {name}. Els administradors poden oferir-ho traient {id} de {setting}.",
+  "models.learning.erasure.notify.body":
+    "Una persona ha demanat que se suprimeixin les seves dades d’aprenentatge. Versions exportades afectades: {count, number} ({releases}). Les versions futures exclouran aquestes dades. Cal tornar a entrenar els models externs que les han utilitzat.",
+  "models.learning.erasure.notify.title":
+    "La supressió de dades d’aprenentatge afecta les versions exportades de conjunts de dades",
+  "models.learning.proposal.flow.body":
+    "Has executat «{label}» cada {weekday} durant {count, number} setmanes seguides. Revisa i accepta la proposta a «Les teves dades d’aprenentatge» per crear l’esborrany d’un flux programat.",
   "models.learning.proposal.flow.friday": "divendres",
   "models.learning.proposal.flow.monday": "dilluns",
   "models.learning.proposal.flow.saturday": "dissabte",
@@ -23,11 +37,14 @@ export default {
   "models.learning.proposal.flow.title": "Prepares «{label}» cada {weekday}. Vols crear un flux?",
   "models.learning.proposal.flow.tuesday": "dimarts",
   "models.learning.proposal.flow.wednesday": "dimecres",
-  "models.member.denied": "No es pot accedir al model personal. Revisa la política de l’organització o torna a obrir la configuració.",
+  "models.member.denied":
+    "No es pot accedir al model personal. Revisa la política de l’organització o torna a obrir la configuració.",
   "models.member.failed": "No s’ha pogut verificar el model personal o connectar-hi. Comprova la clau i el model.",
-  "models.provider.degraded.body": "Els proveïdors de models per a {use} no estan disponibles ara mateix. Les regles habituals es continuen executant sense models d’IA.",
+  "models.provider.degraded.body":
+    "Els proveïdors de models per a {use} no estan disponibles ara mateix. Les regles habituals es continuen executant sense models d’IA.",
   "models.provider.degraded.title": "Model d’IA no disponible. Només s’apliquen les regles",
-  "models.release.guardrail.breach.body": "S’ha superat un límit de procés o d’atenció i s’ha revertit tot el desplegament del departament. Consulta l’historial de versions d’IA per veure’n els detalls.",
+  "models.release.guardrail.breach.body":
+    "S’ha superat un límit de procés o d’atenció i s’ha revertit tot el desplegament del departament. Consulta l’historial de versions d’IA per veure’n els detalls.",
   "models.release.guardrail.breach.title": "P0: S’ha revertit automàticament la versió d’IA {release}",
   "models.refusal.choice": "Ja no pots triar {model}. Tria un altre model.",
   "models.refusal.evaluateFirst": "Avalua aquest model abans de promoure’l.",
@@ -36,7 +53,10 @@ export default {
   "models.learning.erasure.open": "Obre les dades d’aprenentatge",
   "models.release.open": "Obre les versions d’IA",
   "models.provider.open": "Obre les connexions d’IA",
-  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Taxa d’èxit al primer intent} overdueShare {Proporció de retards} discardRate {Taxa de descart} cardConfirmRate {Taxa de confirmació de targetes} escalationRate {Taxa d’escalat P0} detailOpenRate {Taxa d’obertura de detalls} badFeedbackRate {Percentatge de «Dolent»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (límit {limit, number, ::percent .#})",
-  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Durada del cicle en minuts} costPerCase {Cost per cas en USD} satisfaction {Puntuació de satisfacció} throughput {Casos per persona i setmana} p0Alerts {Alertes P0 per persona i dia} timeToDecision {Temps fins a la decisió en minuts} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (límit {limit, number})",
-  "models.refusal.replayBudget": "Aquesta repetició costaria uns {cost} i queden {left} del pressupost de repeticions d’aquest mes. Un administrador pot augmentar-lo.",
+  "models.release.guardrail.breach.share":
+    "{measure, select, firstPassYield {Taxa d’èxit al primer intent} overdueShare {Proporció de retards} discardRate {Taxa de descart} cardConfirmRate {Taxa de confirmació de targetes} escalationRate {Taxa d’escalat P0} detailOpenRate {Taxa d’obertura de detalls} badFeedbackRate {Percentatge de «Dolent»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (límit {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number":
+    "{measure, select, cycleTime {Durada del cicle en minuts} costPerCase {Cost per cas en USD} satisfaction {Puntuació de satisfacció} throughput {Casos per persona i setmana} p0Alerts {Alertes P0 per persona i dia} timeToDecision {Temps fins a la decisió en minuts} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (límit {limit, number})",
+  "models.refusal.replayBudget":
+    "Aquesta repetició costaria uns {cost} i queden {left} del pressupost de repeticions d’aquest mes. Un administrador pot augmentar-lo.",
 };

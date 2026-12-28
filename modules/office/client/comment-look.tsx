@@ -1,27 +1,40 @@
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
-import {
-  DefaultUserInfo, DesktopSidebarService, ISidebarService, USER_INFO_COMPONENT, useDependency,
-  type ISidebarMethodOptions, type IUniverUIConfig, type IUserInfoProps,
-} from "@univerjs/ui";
-import type { FUniver } from "@univerjs/core/facade";
-import {
-  THREAD_COMMENT_EDITOR_COMPONENT, THREAD_COMMENT_HEADER_COMPONENT, THREAD_COMMENT_LINK_COMPONENT, ThreadCommentEditor,
-  type IThreadCommentEditorInstance, type IThreadCommentEditorProps, type IThreadCommentHeaderProps,
-} from "@univerjs/thread-comment-ui";
-import { ThreadCommentModel } from "@univerjs/thread-comment";
-import { OFFICE_MENTION_WITHOUT_NOTIFYING } from "@open-workspace/core/office-mention";
-import { CustomRangeType, LocaleService, type ILanguagePack, type Univer } from "@univerjs/core";
+import { translateText, useT } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
-import { translateText, useT, type Locale } from "@open-workspace/client-core/i18n";
-import { MentionChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { readCard } from "@open-workspace/client-core/people/directory";
-import { ChevronDown, ChevronUp } from "@open-workspace/client-core/ui/icons";
-import { CommentPermalink } from "./comment-permalink";
+import { MentionChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { Avatar } from "@open-workspace/client-core/PersonAvatar";
-import { CommentLink, CommentLinkDraft, markCommentLinks } from "./comment-links";
-import { quietReply } from "./mention-preference";
-import { commentTime } from "./comment-time";
+import { ChevronDown, ChevronUp } from "@open-workspace/client-core/ui/icons";
+import { OFFICE_MENTION_WITHOUT_NOTIFYING } from "@open-workspace/core/office-mention";
+import { CustomRangeType, LocaleService } from "@univerjs/core";
+import type { ILanguagePack, Univer } from "@univerjs/core";
+import type { FUniver } from "@univerjs/core/facade";
+import { ThreadCommentModel } from "@univerjs/thread-comment";
+import {
+  THREAD_COMMENT_EDITOR_COMPONENT,
+  THREAD_COMMENT_HEADER_COMPONENT,
+  THREAD_COMMENT_LINK_COMPONENT,
+  ThreadCommentEditor,
+} from "@univerjs/thread-comment-ui";
+import type {
+  IThreadCommentEditorInstance,
+  IThreadCommentEditorProps,
+  IThreadCommentHeaderProps,
+} from "@univerjs/thread-comment-ui";
+import {
+  DefaultUserInfo,
+  DesktopSidebarService,
+  ISidebarService,
+  USER_INFO_COMPONENT,
+  useDependency,
+} from "@univerjs/ui";
+import type { ISidebarMethodOptions, IUniverUIConfig, IUserInfoProps } from "@univerjs/ui";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { univerLocale } from "./commands";
+import { CommentLink, CommentLinkDraft, markCommentLinks } from "./comment-links";
+import { CommentPermalink } from "./comment-permalink";
+import { commentTime } from "./comment-time";
+import { quietReply } from "./mention-preference";
 import "./comments.css";
 
 /*
@@ -33,25 +46,36 @@ import "./comments.css";
 export function commentTexts(locale: Locale): ILanguagePack {
   if (!/^(en|zh-CN)/.test(locale)) return {};
   const text = (id: string, english: string) => translateText(`office.comments.${id}`, english, locale);
-  const title = text("title", "Comments"), open = { addComment: text("insert", "Add comment"), openComments: title };
+  const title = text("title", "Comments"),
+    open = { addComment: text("insert", "Add comment"), openComments: title };
   return {
-    "docs-thread-comment-ui": { panel: { ...open, title } }, "sheets-thread-comment-ui": { menu: open, panel: { title } },
-    "slides-thread-comment-ui": open, "bases-thread-comment-ui": open, "boards-thread-comment-ui": open,
+    "docs-thread-comment-ui": { panel: { ...open, title } },
+    "sheets-thread-comment-ui": { menu: open, panel: { title } },
+    "slides-thread-comment-ui": open,
+    "bases-thread-comment-ui": open,
+    "boards-thread-comment-ui": open,
     "thread-comment-ui": {
       panel: {
-        title, empty: text("empty", "No comments yet"), reset: text("reset", "Clear filters"),
-        addComment: text("add", "Comment"), solved: text("resolved", "Resolved"),
+        title,
+        empty: text("empty", "No comments yet"),
+        reset: text("reset", "Clear filters"),
+        addComment: text("add", "Comment"),
+        solved: text("resolved", "Resolved"),
       },
       editor: { placeholder: text("placeholder", "Reply or add others with @"), reply: text("reply", "Reply") },
       item: {
-        markResolved: text("resolve", "Mark as resolved and hide discussion"), markUnresolved: text("reopen", "Re-open"),
-        delete: text("delete", "Delete"), more: text("more", "More options"),
+        markResolved: text("resolve", "Mark as resolved and hide discussion"),
+        markUnresolved: text("reopen", "Re-open"),
+        delete: text("delete", "Delete"),
+        more: text("more", "More options"),
       },
       filter: {
         sheet: { all: text("allSheets", "All sheets"), current: text("thisSheet", "This sheet") },
         status: {
-          all: text("allComments", "All comments"), resolved: text("resolved", "Resolved"),
-          unsolved: text("open", "Open"), concernMe: text("forYou", "For you"),
+          all: text("allComments", "All comments"),
+          resolved: text("resolved", "Resolved"),
+          unsolved: text("open", "Open"),
+          concernMe: text("forYou", "For you"),
         },
       },
     },
@@ -63,20 +87,26 @@ export function commentTexts(locale: Locale): ILanguagePack {
 class CommentSidebarService extends DesktopSidebarService {
   override open(options: ISidebarMethodOptions) {
     const title = options.header?.title;
-    if (title === "slides-thread-comment-ui.addComment" || title === "boards-thread-comment-ui.addComment"
-      || title === "bases-thread-comment-ui.addComment") {
+    if (
+      title === "slides-thread-comment-ui.addComment" ||
+      title === "boards-thread-comment-ui.addComment" ||
+      title === "bases-thread-comment-ui.addComment"
+    ) {
       return super.open({ ...options, header: { ...options.header, title: "thread-comment-ui.panel.title" } });
     }
     return super.open(options);
   }
 }
 
-export const commentSidebar: IUniverUIConfig["override"] = [[ISidebarService, { useClass: CommentSidebarService, lazy: true }]];
+export const commentSidebar: IUniverUIConfig["override"] = [
+  [ISidebarService, { useClass: CommentSidebarService, lazy: true }],
+];
 
 function CommentPerson(props: IUserInfoProps) {
   const { scene } = props.context;
-  if (scene === "comment-mention" && props.part === "name" && props.user.userId) return <MentionChip id={props.user.userId}/>;
-  return scene === "comment-author" ? <CommentAuthor {...props}/> : <DefaultUserInfo {...props}/>;
+  if (scene === "comment-mention" && props.part === "name" && props.user.userId)
+    return <MentionChip id={props.user.userId} />;
+  return scene === "comment-author" ? <CommentAuthor {...props} /> : <DefaultUserInfo {...props} />;
 }
 
 function CommentAuthor({ user, part, context }: IUserInfoProps) {
@@ -87,18 +117,42 @@ function CommentAuthor({ user, part, context }: IUserInfoProps) {
   useEffect(() => {
     if (part !== "avatar" || !id) return;
     let shown = true;
-    void readCard(id).then((card) => { if (shown) setPicture(card?.picture); });
-    return () => { shown = false; };
+    void readCard(id).then((card) => {
+      if (shown) setPicture(card?.picture);
+    });
+    return () => {
+      shown = false;
+    };
   }, [id, part]);
-  if (part === "avatar") return <PersonName id={id ?? ""} entry={{ name: user.name ?? "", picture: picture ?? user.avatar }} label={user.name} defer>
-    <Avatar user={{ id, name: user.name ?? "", picture: picture ?? user.avatar }} size={32}/>
-  </PersonName>;
-  const written = context.unitId && context.subUnitId && context.commentId
-    ? model.getComment(context.unitId, context.subUnitId, context.commentId)?.dT : undefined;
-  return <>
-    {id ? <PersonName id={id} entry={user.name ? { name: user.name } : undefined} className="office-comment-name"/> : <span className="office-comment-name">{user.name}</span>}
-    {written && <span className="office-comment-time">{commentTime(written, t("office.comments.today", { time: "{time}" }), displayFormats())}</span>}
-  </>;
+  if (part === "avatar")
+    return (
+      <PersonName
+        id={id ?? ""}
+        entry={{ name: user.name ?? "", picture: picture ?? user.avatar }}
+        label={user.name}
+        defer
+      >
+        <Avatar user={{ id, name: user.name ?? "", picture: picture ?? user.avatar }} size={32} />
+      </PersonName>
+    );
+  const written =
+    context.unitId && context.subUnitId && context.commentId
+      ? model.getComment(context.unitId, context.subUnitId, context.commentId)?.dT
+      : undefined;
+  return (
+    <>
+      {id ? (
+        <PersonName id={id} entry={user.name ? { name: user.name } : undefined} className="office-comment-name" />
+      ) : (
+        <span className="office-comment-name">{user.name}</span>
+      )}
+      {written && (
+        <span className="office-comment-time">
+          {commentTime(written, t("office.comments.today", { time: "{time}" }), displayFormats())}
+        </span>
+      )}
+    </>
+  );
 }
 
 /** The SDK supplies each mounted draft's actual editor ID, including replies and edits. */
@@ -106,14 +160,21 @@ function registerCommentEditors(api: FUniver, univer: Univer) {
   const mounted = new Map<string, number>();
   const MentionEditor = forwardRef<IThreadCommentEditorInstance, IThreadCommentEditorProps>((props, ref) => {
     const editor = useRef<IThreadCommentEditorInstance>(null);
-    useImperativeHandle(ref, () => ({
-      reply(text) {
-        if (!quietReply(api)) return editor.current?.reply(text);
-        const customRanges = text.customRanges?.map((range) => range.rangeType === CustomRangeType.MENTION
-          ? { ...range, properties: { ...range.properties, [OFFICE_MENTION_WITHOUT_NOTIFYING]: true } } : range);
-        editor.current?.reply({ ...text, customRanges });
-      },
-    }), []);
+    useImperativeHandle(
+      ref,
+      () => ({
+        reply(text) {
+          if (!quietReply(api)) return editor.current?.reply(text);
+          const customRanges = text.customRanges?.map((range) =>
+            range.rangeType === CustomRangeType.MENTION
+              ? { ...range, properties: { ...range.properties, [OFFICE_MENTION_WITHOUT_NOTIFYING]: true } }
+              : range,
+          );
+          editor.current?.reply({ ...text, customRanges });
+        },
+      }),
+      [],
+    );
     useLayoutEffect(() => {
       const id = props.editorId;
       mounted.set(id, (mounted.get(id) ?? 0) + 1);
@@ -124,9 +185,17 @@ function registerCommentEditors(api: FUniver, univer: Univer) {
       };
     }, [props.editorId]);
     // Forward the complete native draft, including attachments, save callbacks and the addressed-reply ref.
-    return <CommentLinkDraft editorId={props.editorId} injector={univer.__getInjector()}>
-      <ThreadCommentEditor {...props} ref={editor} onSave={async (draft, isCurrentDraft) => props.onSave?.({ ...draft, text: markCommentLinks(draft.text) }, isCurrentDraft)}/>
-    </CommentLinkDraft>;
+    return (
+      <CommentLinkDraft editorId={props.editorId} injector={univer.__getInjector()}>
+        <ThreadCommentEditor
+          {...props}
+          ref={editor}
+          onSave={async (draft, isCurrentDraft) =>
+            props.onSave?.({ ...draft, text: markCommentLinks(draft.text) }, isCurrentDraft)
+          }
+        />
+      </CommentLinkDraft>
+    );
   });
   api.registerComponent(THREAD_COMMENT_EDITOR_COMPONENT, MentionEditor);
   return (id: string) => mounted.has(id);
@@ -134,14 +203,32 @@ function registerCommentEditors(api: FUniver, univer: Univer) {
 
 function CommentHeader({ onPrevious, onNext, ...target }: IThreadCommentHeaderProps) {
   const t = useT();
-  return <>
-    <button type="button" className="ow-comment-header-action" data-comment-prev aria-label={t("office.comments.previous")}
-      disabled={!onPrevious} onClick={onPrevious}><ChevronUp size={18}/></button>
-    <button type="button" className="ow-comment-header-action" data-comment-next aria-label={t("office.comments.next")}
-      disabled={!onNext} onClick={onNext}><ChevronDown size={18}/></button>
-    <span className="office-comment-divider" aria-hidden="true"/>
-    <CommentPermalink {...target}/>
-  </>;
+  return (
+    <>
+      <button
+        type="button"
+        className="ow-comment-header-action"
+        data-comment-prev
+        aria-label={t("office.comments.previous")}
+        disabled={!onPrevious}
+        onClick={onPrevious}
+      >
+        <ChevronUp size={18} />
+      </button>
+      <button
+        type="button"
+        className="ow-comment-header-action"
+        data-comment-next
+        aria-label={t("office.comments.next")}
+        disabled={!onNext}
+        onClick={onNext}
+      >
+        <ChevronDown size={18} />
+      </button>
+      <span className="office-comment-divider" aria-hidden="true" />
+      <CommentPermalink {...target} />
+    </>
+  );
 }
 
 /** Gives the comments the workspace's words, draws their authors the workspace's way and marks the side panel while it holds comments, for the stylesheet. */

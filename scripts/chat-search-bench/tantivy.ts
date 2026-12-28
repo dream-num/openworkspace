@@ -1,4 +1,5 @@
-import { createSearchEngine, type SearchDocument } from "../../engines/search/index.ts";
+import { createSearchEngine } from "../../engines/search/index.ts";
+import type { SearchDocument } from "../../engines/search/index.ts";
 
 export interface CandidateEvent {
   workspace: string;
@@ -37,11 +38,15 @@ export function createTantivyCandidateStore(directory: string, candidateBudgetMs
     while (publishing) await publishing;
     const request = operation();
     readers.add(request);
-    try { return await request; } finally { readers.delete(request); }
+    try {
+      return await request;
+    } finally {
+      readers.delete(request);
+    }
   }
   function batch(workspace: string) {
     let entries = pending.get(workspace);
-    if (!entries) pending.set(workspace, entries = new Map());
+    if (!entries) pending.set(workspace, (entries = new Map()));
     return entries;
   }
 
@@ -71,8 +76,14 @@ export function createTantivyCandidateStore(directory: string, candidateBudgetMs
       const resources = importing ? [] : [...entries.keys()];
       // A native reader can hold the old segment files or reopen meta.json during its replacement.
       // Finish active reads before publishing. New searches include the wait in their measured latency.
-      publishing = Promise.allSettled(readers).then(() => engine.applyBatch(workspace, { resources, documents, previous, checkpoint }));
-      try { await publishing; } finally { publishing = undefined; }
+      publishing = Promise.allSettled(readers).then(() =>
+        engine.applyBatch(workspace, { resources, documents, previous, checkpoint }),
+      );
+      try {
+        await publishing;
+      } finally {
+        publishing = undefined;
+      }
       pending.delete(workspace);
     }
     buffered = 0;
@@ -88,8 +99,10 @@ export function createTantivyCandidateStore(directory: string, candidateBudgetMs
       if (!Number.isSafeInteger(row.seq) || row.seq < 0) throw new Error("Invalid Chat provider sequence.");
       if (importing) {
         const last = importedThrough.get(row.workspace);
-        if (last === undefined && (await engine.stats(row.workspace)).docs > 0) throw new Error("Initial import needs an empty index.");
-        if (last !== undefined && row.seq <= last) throw new Error("Initial import needs rows in provider sequence order.");
+        if (last === undefined && (await engine.stats(row.workspace)).docs > 0)
+          throw new Error("Initial import needs an empty index.");
+        if (last !== undefined && row.seq <= last)
+          throw new Error("Initial import needs rows in provider sequence order.");
         importedThrough.set(row.workspace, row.seq);
       }
       const grams = [...trigrams(row.searchText)];
@@ -101,8 +114,17 @@ export function createTantivyCandidateStore(directory: string, candidateBudgetMs
       const pid = String(Number.MAX_SAFE_INTEGER - row.seq).padStart(16, "0");
       const resource = JSON.stringify([row.room, row.eventId]);
       batch(row.workspace).set(resource, {
-        pid, resource, revision: row.searchText, words: "", type: "event", module: "chat",
-        version: 1, updatedAt: row.seq, places: [row.room], aclTokens: grams, labels: [],
+        pid,
+        resource,
+        revision: row.searchText,
+        words: "",
+        type: "event",
+        module: "chat",
+        version: 1,
+        updatedAt: row.seq,
+        places: [row.room],
+        aclTokens: grams,
+        labels: [],
         entityIds: [row.room, row.eventId],
       });
       if (++buffered >= 16384) await flush();
@@ -111,14 +133,16 @@ export function createTantivyCandidateStore(directory: string, candidateBudgetMs
 
   return {
     /** Import a fresh database snapshot in ascending sequence order. Its unique event IDs need no replacements. */
-    append: (rows: readonly CandidateEvent[]) => serialize(async () => {
-      if (!importing) throw new Error("Initial import must precede incremental updates.");
-      await stage(rows);
-    }),
-    add: (rows: readonly CandidateEvent[]) => serialize(async () => {
-      await beginUpdates();
-      await stage(rows);
-    }),
+    append: (rows: readonly CandidateEvent[]) =>
+      serialize(async () => {
+        if (!importing) throw new Error("Initial import must precede incremental updates.");
+        await stage(rows);
+      }),
+    add: (rows: readonly CandidateEvent[]) =>
+      serialize(async () => {
+        await beginUpdates();
+        await stage(rows);
+      }),
     remove(workspace: string, room: string, eventId: string) {
       return serialize(async () => {
         await beginUpdates();
@@ -128,7 +152,13 @@ export function createTantivyCandidateStore(directory: string, candidateBudgetMs
     },
     commit: () => serialize(flush),
     stats: (workspace: string) => read(() => engine.stats(workspace)),
-    async searchProviderEvents(workspace: string, rooms: readonly string[], tokens: readonly string[], beforeSeq: number | undefined, limit: number): Promise<Hit[]> {
+    async searchProviderEvents(
+      workspace: string,
+      rooms: readonly string[],
+      tokens: readonly string[],
+      beforeSeq: number | undefined,
+      limit: number,
+    ): Promise<Hit[]> {
       if (!rooms.length || !tokens.length || limit <= 0) return [];
       const gram = selectGram(tokens);
       const result: Hit[] = [];
@@ -137,13 +167,22 @@ export function createTantivyCandidateStore(directory: string, candidateBudgetMs
       const deadline = performance.now() + candidateBudgetMs;
       for (;;) {
         if (!result.length && performance.now() >= deadline) throw new Error("Chat candidate time budget exhausted");
-        const hits = await read(() => engine.search(workspace, [], {
-          places: rooms, updatedTo: before, ...(gram !== undefined && { aclTokens: [gram] }),
-        }, size));
+        const hits = await read(() =>
+          engine.search(
+            workspace,
+            [],
+            {
+              places: rooms,
+              updatedTo: before,
+              ...(gram !== undefined && { aclTokens: [gram] }),
+            },
+            size,
+          ),
+        );
         for (const hit of hits) {
           const seq = Number.MAX_SAFE_INTEGER - Number(hit.pid);
           before = seq;
-          if (!tokens.every(token => hit.revision.includes(token))) continue;
+          if (!tokens.every((token) => hit.revision.includes(token))) continue;
           const [room, eventId] = hit.entityIds!;
           result.push({ room, eventId, seq });
           if (result.length === limit) return result;
@@ -152,7 +191,11 @@ export function createTantivyCandidateStore(directory: string, candidateBudgetMs
       }
     },
     async close() {
-      try { await serialize(flush); } finally { await engine.close(); }
+      try {
+        await serialize(flush);
+      } finally {
+        await engine.close();
+      }
     },
   };
 }

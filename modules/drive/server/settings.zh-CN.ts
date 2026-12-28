@@ -20,7 +20,8 @@ export default {
   },
   "files.allowPersonalMoveToSharedDrive": {
     label: "允许将个人文件移入共享云端硬盘",
-    description: "允许成员将“我的云端硬盘”中的文件和文件夹移入共享云端硬盘（所有权随之转移至共享云端硬盘）。关闭时仅允许复制，除非部门或群组例外允许。",
+    description:
+      "允许成员将“我的云端硬盘”中的文件和文件夹移入共享云端硬盘（所有权随之转移至共享云端硬盘）。关闭时仅允许复制，除非部门或群组例外允许。",
   },
   "files.sharedDriveMaxItems": {
     label: "单个共享云端硬盘最大项目数",
@@ -40,15 +41,18 @@ export default {
   },
   "files.maxPartMegabytes": {
     label: "文件的最大附属部分",
-    description: "文件在内容之外可拥有的单张图片或其他附属部分的最大大小，以 MB 为单位。默认 50，即 Google 表格可插入的最大图片。组织可以设得比部署更低，但不能更高。",
+    description:
+      "文件在内容之外可拥有的单张图片或其他附属部分的最大大小，以 MB 为单位。默认 50，即 Google 表格可插入的最大图片。组织可以设得比部署更低，但不能更高。",
   },
   "files.maxPartsPerFile": {
     label: "单个文件的附属部分数量上限",
-    description: "单个文件在内容之外最多可拥有多少张图片或其他附属部分。默认 15,000，即一个 Google 协作平台网站最多可包含的图片数。组织可以设得比部署更低，但不能更高。",
+    description:
+      "单个文件在内容之外最多可拥有多少张图片或其他附属部分。默认 15,000，即一个 Google 协作平台网站最多可包含的图片数。组织可以设得比部署更低，但不能更高。",
   },
   "files.newPartHours": {
     label: "新图片不会被释放空间移除的小时数",
-    description: "有人释放文件空间时，在此小时数内加入文件、且内容从未显示过的图片或其他附属部分会保留：它可能仍在写入文档的途中，例如来自一个断开连接的浏览器。内容曾显示、现已不再显示的图片可以立即释放。默认 24。",
+    description:
+      "有人释放文件空间时，在此小时数内加入文件、且内容从未显示过的图片或其他附属部分会保留：它可能仍在写入文档的途中，例如来自一个断开连接的浏览器。内容曾显示、现已不再显示的图片可以立即释放。默认 24。",
   },
   "files.allowFileCreation": {
     label: "允许创建和上传文件",
@@ -56,10 +60,12 @@ export default {
   },
   "files.allowedCreationKinds": {
     label: "允许新建的文件类型",
-    description: "允许成员新建或上传的文件类型列表：doc、smartdoc、sheet、slide、base、board、pdf、folder、upload。群组只能收紧组织的范围。",
+    description:
+      "允许成员新建或上传的文件类型列表：doc、smartdoc、sheet、slide、base、board、pdf、folder、upload。群组只能收紧组织的范围。",
   },
   "files.nearbyComputers": {
     label: "允许从附近的电脑获取文件",
-    description: "允许桌面客户端从同一网络内同事的电脑获取已同步的文件，而不必从服务器下载。每个人在自己的电脑上开启。每个文件都由服务器逐一许可，只给有权下载的人，传输全程加密。",
+    description:
+      "允许桌面客户端从同一网络内同事的电脑获取已同步的文件，而不必从服务器下载。每个人在自己的电脑上开启。每个文件都由服务器逐一许可，只给有权下载的人，传输全程加密。",
   },
 } satisfies Record<string, SettingTranslation>;

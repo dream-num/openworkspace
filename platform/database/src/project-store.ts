@@ -21,9 +21,11 @@ import type {
   StoredGoalReport,
   StoredGoalWatch,
 } from "@open-workspace/projects-server/project-repository";
+import { repositoryOf as pgRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * ADR 0117: Projects, Participants, Resource Bindings, Advisor Findings,
@@ -231,7 +233,8 @@ export const projectsMigrations: Migration[] = [
     removes: { since: "0.1.0" },
     dataMigration: {
       strategy: "copy-table",
-      description: "Copy every existing binding and its ID before replacing the single-file unique key with a revision-aware key.",
+      description:
+        "Copy every existing binding and its ID before replacing the single-file unique key with a revision-aware key.",
     },
     name: "projects: participant responsibilities and distinct native revision references",
     sqlite: migration862("INTEGER"),
@@ -245,8 +248,11 @@ export const projectsMigrations: Migration[] = [
   },
   { id: 887, name: "projects: personal views, portfolios and follows", sqlite: personalViews, postgres: personalViews },
   {
-    id: 888, name: "projects: separate progress, task history and Chat thread references",
-    sqlite: collaboration + `
+    id: 888,
+    name: "projects: separate progress, task history and Chat thread references",
+    sqlite:
+      collaboration +
+      `
       INSERT INTO project_progress SELECT workspace_id, id, 1, json_object(
         'pending', json('[]'),
         'updates', (SELECT json_group_array(json(value)) FROM json_each(plan_json, '$.posts') WHERE json_extract(value,'$.taskId') IS NULL),
@@ -256,7 +262,9 @@ export const projectsMigrations: Migration[] = [
       UPDATE project_preferences SET payload=json_set(payload, '$.pinnedTabs',
         (SELECT json_group_array(value) FROM json_each(payload,'$.pinnedTabs') WHERE value <> 'delivery'))
         WHERE EXISTS (SELECT 1 FROM json_each(payload,'$.pinnedTabs') WHERE value='delivery');`,
-    postgres: collaboration + `
+    postgres:
+      collaboration +
+      `
       INSERT INTO project_progress SELECT workspace_id, id, 1, jsonb_build_object(
         'pending', '[]'::jsonb,
         'updates', jsonb_path_query_array(plan_json::jsonb, '$.posts[*] ? (!exists(@.taskId))'),
@@ -299,7 +307,9 @@ interface GoalRow {
   version: number | string;
 }
 
-type SuggestionRow = Pick<GoalRow, "summary" | "id" | "title" | "owner_id" | "state" | "updated_at"> & { role: ProjectRole | null };
+type SuggestionRow = Pick<GoalRow, "summary" | "id" | "title" | "owner_id" | "state" | "updated_at"> & {
+  role: ProjectRole | null;
+};
 
 /** Keep the picker off archive snapshots and participant rosters. A cursor is
  * only an ordering boundary. The service still authorizes every returned id. */
@@ -312,7 +322,8 @@ function suggestionQuery(engine: "sqlite" | "postgres", workspace: string, page:
   }
   function inList(field: string, ids: string[]) {
     const values = bind(JSON.stringify(ids));
-    return pg ? `${field} IN (SELECT jsonb_array_elements_text(${values}::jsonb))`
+    return pg
+      ? `${field} IN (SELECT jsonb_array_elements_text(${values}::jsonb))`
       : `${field} IN (SELECT value FROM json_each(${values}))`;
   }
   const rank = page.recentIds.length
@@ -329,17 +340,18 @@ function suggestionQuery(engine: "sqlite" | "postgres", workspace: string, page:
     sql += " AND (" + visible.join(" OR ") + ")";
   }
   if (page.state) sql += " AND g.state = " + bind(page.state);
-  if (page.memberId) sql += ` AND (g.owner_id = ${bind(page.memberId)} OR EXISTS (
+  if (page.memberId)
+    sql += ` AND (g.owner_id = ${bind(page.memberId)} OR EXISTS (
     SELECT 1 FROM decision_goal_participants m WHERE m.workspace_id = g.workspace_id AND m.goal_id = g.id AND m.user_id = ${bind(page.memberId)}))`;
   const query = page.query;
   // SQLite lower() only folds ASCII letters. For other cased scripts the
   // service applies the same Unicode matcher to bounded pages on both engines.
-  if (query && !Array.from(query).some(c => c.charCodeAt(0) > 127 && c.toUpperCase() !== c.toLowerCase())) {
-    const match = (column: string) => pg
-      ? `strpos(lower(${column}), ${bind(query)}) > 0`
-      : `instr(lower(${column}), ${bind(query)}) > 0`;
+  if (query && !Array.from(query).some((c) => c.charCodeAt(0) > 127 && c.toUpperCase() !== c.toLowerCase())) {
+    const match = (column: string) =>
+      pg ? `strpos(lower(${column}), ${bind(query)}) > 0` : `instr(lower(${column}), ${bind(query)}) > 0`;
     if (page.cards) sql += ` AND (${match("g.title")} OR ${match("g.summary")})`;
-    else sql += ` AND (${match("g.title")} OR g.owner_id IN (SELECT m.user_id FROM memberships m
+    else
+      sql += ` AND (${match("g.title")} OR g.owner_id IN (SELECT m.user_id FROM memberships m
       JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ${bind(workspace)} AND ${match("u.name")}))`;
   }
   sql = "SELECT * FROM (" + sql + ") candidates";
@@ -347,8 +359,10 @@ function suggestionQuery(engine: "sqlite" | "postgres", workspace: string, page:
   if (after) {
     const index = page.recentIds.indexOf(after.id);
     const boundary = () => `(updated_at, id) < (${bind(after.updatedAt)}, ${bind(after.id)})`;
-    sql += index < 0 ? " WHERE priority = 6 AND " + boundary()
-      : ` WHERE priority > ${bind(index)} OR (priority = ${bind(index)} AND ${boundary()})`;
+    sql +=
+      index < 0
+        ? " WHERE priority = 6 AND " + boundary()
+        : ` WHERE priority > ${bind(index)} OR (priority = ${bind(index)} AND ${boundary()})`;
   }
   sql += " ORDER BY priority, updated_at DESC, id DESC LIMIT " + bind(page.limit);
   return { sql, params };
@@ -356,8 +370,12 @@ function suggestionQuery(engine: "sqlite" | "postgres", workspace: string, page:
 
 const toSuggestion = (row: SuggestionRow) => ({
   summary: row.summary,
-  id: row.id, title: row.title, state: row.state as ProjectState, ownerId: row.owner_id,
-  updatedAt: Number(row.updated_at), role: row.role ?? undefined,
+  id: row.id,
+  title: row.title,
+  state: row.state as ProjectState,
+  ownerId: row.owner_id,
+  updatedAt: Number(row.updated_at),
+  role: row.role ?? undefined,
 });
 
 interface ParticipantRow {
@@ -562,9 +580,7 @@ export function sqliteProjects(database: SqliteDatabase): ProjectsRepository {
   const listPartsStmt = sql(
     "SELECT * FROM decision_goal_participants WHERE workspace_id = ? AND goal_id = ? ORDER BY added_at ASC",
   );
-  const listPartsByUserStmt = sql(
-    "SELECT * FROM decision_goal_participants WHERE workspace_id = ? AND user_id = ?",
-  );
+  const listPartsByUserStmt = sql("SELECT * FROM decision_goal_participants WHERE workspace_id = ? AND user_id = ?");
   const upsertBindStmt = sql(
     `INSERT INTO decision_goal_bindings
       (id, workspace_id, goal_id, resource_type, resource_id, binding_role, title, pinned_revision, pinned_native_revision, added_by, added_at)
@@ -627,241 +643,431 @@ export function sqliteProjects(database: SqliteDatabase): ProjectsRepository {
     "SELECT * FROM decision_goal_reports WHERE workspace_id = ? AND resource_type = ? AND resource_id = ? ORDER BY created_at DESC LIMIT 1",
   );
 
-  return sqliteRepositoryOf<ProjectsRepository>(database, {
-    progress: (workspace, id) => {
-      const row = sql("SELECT version, payload FROM project_progress WHERE workspace_id=? AND project_id=?")
-        .get(workspace, id) as { version: number; payload: string } | undefined;
-      return row && { version: row.version, payload: row.payload };
-    },
-    saveProgress: (workspace, id, expected, payload) => {
-      const result = expected === 0
-        ? sql("INSERT INTO project_progress VALUES (?,?,1,?) ON CONFLICT DO NOTHING").run(workspace, id, payload)
-        : sql("UPDATE project_progress SET payload=?,version=version+1 WHERE workspace_id=? AND project_id=? AND version=?").run(payload, workspace, id, expected);
-      return Number(result.changes) === 1;
-    },
-    threads: (workspace, tasks) => {
-      const rows = sql("SELECT task_id AS taskId, conversation, root FROM project_task_threads WHERE workspace_id=? AND task_id IN (SELECT value FROM json_each(?))")
-        .all(workspace, JSON.stringify(tasks)) as unknown as { taskId: string; conversation: string; root: string }[];
-      return rows.map(({ taskId, conversation, root }) => ({ taskId, conversation, root }));
-    },
-    attachThread: (workspace, ref) => Number(sql("INSERT INTO project_task_threads VALUES (?,?,?,?) ON CONFLICT DO NOTHING")
-      .run(workspace, ref.taskId, ref.conversation, ref.root).changes) === 1,
-    personal: (workspace, user, scope) => sql("SELECT version, payload FROM project_preferences WHERE workspace_id=? AND user_id=? AND scope=?")
-      .get(workspace, user, scope) as { version: number; payload: string } | undefined,
-    savePersonal: (workspace, user, scope, expected, payload) => {
-      const result = expected === 0
-        ? sql("INSERT INTO project_preferences (workspace_id,user_id,scope,version,payload) VALUES (?,?,?,1,?) ON CONFLICT DO NOTHING").run(workspace, user, scope, payload)
-        : sql("UPDATE project_preferences SET payload=?,version=version+1 WHERE workspace_id=? AND user_id=? AND scope=? AND version=?").run(payload, workspace, user, scope, expected);
-      return Number(result.changes) === 1;
-    },
-    insertGoal: (goal, participants, bindings = []) => {
-      insertGoalStmt.run(
-        goal.id, goal.workspaceId, goal.title, goal.summary, goal.state, goal.ownerId, goal.deadlineAt,
-        goal.primaryDecisionId, goal.archiveSnapshotJson, goal.archivedBy, goal.archivedAt,
-        goal.createdBy, goal.createdAt, goal.updatedAt, goal.version, goal.plan ? JSON.stringify(goal.plan) : null,
-      );
-      for (const p of participants) {
-        insertPartStmt.run(p.workspaceId, p.projectId, p.userId, p.role, p.addedBy, p.addedAt, p.responsibility ?? null);
-      }
-      for (const b of bindings) {
-        upsertBindStmt.run(
-          b.id, b.workspaceId, b.projectId, b.resourceType, b.resourceId, b.bindingRole,
-          b.title, b.pinnedRevision, b.pinnedNativeRevision, b.addedBy, b.addedAt,
+  return sqliteRepositoryOf<ProjectsRepository>(
+    database,
+    {
+      progress: (workspace, id) => {
+        const row = sql("SELECT version, payload FROM project_progress WHERE workspace_id=? AND project_id=?").get(
+          workspace,
+          id,
+        ) as { version: number; payload: string } | undefined;
+        return row && { version: row.version, payload: row.payload };
+      },
+      saveProgress: (workspace, id, expected, payload) => {
+        const result =
+          expected === 0
+            ? sql("INSERT INTO project_progress VALUES (?,?,1,?) ON CONFLICT DO NOTHING").run(workspace, id, payload)
+            : sql(
+                "UPDATE project_progress SET payload=?,version=version+1 WHERE workspace_id=? AND project_id=? AND version=?",
+              ).run(payload, workspace, id, expected);
+        return Number(result.changes) === 1;
+      },
+      threads: (workspace, tasks) => {
+        const rows = sql(
+          "SELECT task_id AS taskId, conversation, root FROM project_task_threads WHERE workspace_id=? AND task_id IN (SELECT value FROM json_each(?))",
+        ).all(workspace, JSON.stringify(tasks)) as unknown as { taskId: string; conversation: string; root: string }[];
+        return rows.map(({ taskId, conversation, root }) => ({ taskId, conversation, root }));
+      },
+      attachThread: (workspace, ref) =>
+        Number(
+          sql("INSERT INTO project_task_threads VALUES (?,?,?,?) ON CONFLICT DO NOTHING").run(
+            workspace,
+            ref.taskId,
+            ref.conversation,
+            ref.root,
+          ).changes,
+        ) === 1,
+      personal: (workspace, user, scope) =>
+        sql("SELECT version, payload FROM project_preferences WHERE workspace_id=? AND user_id=? AND scope=?").get(
+          workspace,
+          user,
+          scope,
+        ) as { version: number; payload: string } | undefined,
+      savePersonal: (workspace, user, scope, expected, payload) => {
+        const result =
+          expected === 0
+            ? sql(
+                "INSERT INTO project_preferences (workspace_id,user_id,scope,version,payload) VALUES (?,?,?,1,?) ON CONFLICT DO NOTHING",
+              ).run(workspace, user, scope, payload)
+            : sql(
+                "UPDATE project_preferences SET payload=?,version=version+1 WHERE workspace_id=? AND user_id=? AND scope=? AND version=?",
+              ).run(payload, workspace, user, scope, expected);
+        return Number(result.changes) === 1;
+      },
+      insertGoal: (goal, participants, bindings = []) => {
+        insertGoalStmt.run(
+          goal.id,
+          goal.workspaceId,
+          goal.title,
+          goal.summary,
+          goal.state,
+          goal.ownerId,
+          goal.deadlineAt,
+          goal.primaryDecisionId,
+          goal.archiveSnapshotJson,
+          goal.archivedBy,
+          goal.archivedAt,
+          goal.createdBy,
+          goal.createdAt,
+          goal.updatedAt,
+          goal.version,
+          goal.plan ? JSON.stringify(goal.plan) : null,
         );
-      }
-      if (goal.primaryDecisionId) {
-        linkDecisionStmt.run(goal.id, goal.workspaceId, goal.primaryDecisionId);
-      }
+        for (const p of participants) {
+          insertPartStmt.run(
+            p.workspaceId,
+            p.projectId,
+            p.userId,
+            p.role,
+            p.addedBy,
+            p.addedAt,
+            p.responsibility ?? null,
+          );
+        }
+        for (const b of bindings) {
+          upsertBindStmt.run(
+            b.id,
+            b.workspaceId,
+            b.projectId,
+            b.resourceType,
+            b.resourceId,
+            b.bindingRole,
+            b.title,
+            b.pinnedRevision,
+            b.pinnedNativeRevision,
+            b.addedBy,
+            b.addedAt,
+          );
+        }
+        if (goal.primaryDecisionId) {
+          linkDecisionStmt.run(goal.id, goal.workspaceId, goal.primaryDecisionId);
+        }
+      },
+      getGoal: (workspaceId, projectId) => {
+        const row = getGoalStmt.get(workspaceId, projectId) as GoalRow | undefined;
+        return row ? toGoal(row) : undefined;
+      },
+      updateGoal: (goal, expectedVersion) => {
+        const current = getGoalStmt.get(goal.workspaceId, goal.id) as GoalRow | undefined;
+        if (!current) throw new Error("GOAL_NOT_FOUND");
+        const currentVer = Number(current.version);
+        if (expectedVersion !== undefined && currentVer !== expectedVersion) {
+          throw new Error(`GOAL_VERSION_CONFLICT:${currentVer}`);
+        }
+        const nextVersion = currentVer + 1;
+        updateGoalStmt.run(
+          goal.title,
+          goal.summary,
+          goal.state,
+          goal.deadlineAt,
+          goal.primaryDecisionId,
+          goal.archiveSnapshotJson,
+          goal.archivedBy,
+          goal.archivedAt,
+          goal.updatedAt,
+          nextVersion,
+          goal.ownerId,
+          goal.plan ? JSON.stringify(goal.plan) : null,
+          goal.workspaceId,
+          goal.id,
+        );
+        return { ...goal, version: nextVersion };
+      },
+      deleteArchivedGoal: (workspaceId, id, ownerId, version) => {
+        if (
+          !deleteArchivedStmt.run(
+            workspaceId,
+            id,
+            ownerId,
+            version,
+            workspaceId,
+            PROJECT_RESOURCE_TYPE,
+            id,
+            workspaceId,
+            projectScheduleId(id),
+            workspaceId,
+            projectScheduleId(id),
+          ).changes
+        )
+          return false;
+        detachDecisionsStmt.run(workspaceId, id);
+        return true;
+      },
+      suggestionPage: (workspaceId, page) => {
+        const { sql, params } = suggestionQuery("sqlite", workspaceId, page);
+        return (database.prepare(sql).all(...params) as SuggestionRow[]).map(toSuggestion);
+      },
+      listGoals: (workspaceId, filter) => {
+        const params: unknown[] = [workspaceId];
+        let query = "SELECT DISTINCT g.* FROM decision_goals g";
+        if (filter?.userId) {
+          query += " LEFT JOIN decision_goal_participants p ON p.workspace_id = g.workspace_id AND p.goal_id = g.id";
+        }
+        query += " WHERE g.workspace_id = ?";
+        if (filter?.state) {
+          query += " AND g.state = ?";
+          params.push(filter.state);
+        }
+        if (filter?.userId) {
+          query += " AND (g.owner_id = ? OR p.user_id = ?)";
+          params.push(filter.userId, filter.userId);
+        }
+        query += " ORDER BY g.updated_at DESC LIMIT ?";
+        params.push(filter?.limit ?? 100);
+        return (database.prepare(query).all(...params) as GoalRow[]).map(toGoal);
+      },
+      listParticipants: (workspaceId, projectId) =>
+        (listPartsStmt.all(workspaceId, projectId) as ParticipantRow[]).map(toParticipant),
+      listParticipantsByUser: (workspaceId, userId) =>
+        (listPartsByUserStmt.all(workspaceId, userId) as ParticipantRow[]).map(toParticipant),
+      replaceParticipants: (workspaceId, projectId, participants) => {
+        deletePartsStmt.run(workspaceId, projectId);
+        for (const p of participants) {
+          insertPartStmt.run(
+            p.workspaceId,
+            p.projectId,
+            p.userId,
+            p.role,
+            p.addedBy,
+            p.addedAt,
+            p.responsibility ?? null,
+          );
+        }
+      },
+      listBindings: (workspaceId, projectId) =>
+        (listBindsStmt.all(workspaceId, projectId) as BindingRow[]).map(toBinding),
+      findBindingsByResource: (workspaceId, resourceType, resourceId) =>
+        (findBindsByResStmt.all(workspaceId, resourceType, resourceId) as BindingRow[]).map(toBinding),
+      upsertBinding: (b) => {
+        upsertBindStmt.run(
+          b.id,
+          b.workspaceId,
+          b.projectId,
+          b.resourceType,
+          b.resourceId,
+          b.bindingRole,
+          b.title,
+          b.pinnedRevision,
+          b.pinnedNativeRevision,
+          b.addedBy,
+          b.addedAt,
+        );
+      },
+      deleteBinding: (workspaceId, projectId, resourceType, resourceId, bindingId) =>
+        deleteBindStmt.run(workspaceId, projectId, resourceType, resourceId, bindingId ?? null, bindingId ?? null)
+          .changes > 0,
+      linkDecision: (workspaceId, projectId, decisionId) => {
+        linkDecisionStmt.run(projectId, workspaceId, decisionId);
+      },
+      listLinkedDecisionIds: (workspaceId, projectId) =>
+        (listLinkedDecsStmt.all(workspaceId, projectId) as Array<{ id: string }>).map((r) => r.id),
+      findProjectIdForDecision: (workspaceId, decisionId) => {
+        const row = findGoalForDecStmt.get(workspaceId, decisionId) as { goal_id: string | null } | undefined;
+        return row?.goal_id ?? undefined;
+      },
+      insertFinding: (f) => {
+        insertFindingStmt.run(
+          f.id,
+          f.workspaceId,
+          f.projectId,
+          f.kind,
+          f.severity,
+          f.title,
+          f.summary,
+          f.anchorsJson,
+          f.status,
+          f.sourcePath,
+          f.resolvedBy,
+          f.resolvedAt,
+          f.createdAt,
+          f.updatedAt,
+        );
+      },
+      listFindings: (workspaceId, projectId, status) =>
+        (status
+          ? (listFindingsByStatusStmt.all(workspaceId, projectId, status) as FindingRow[])
+          : (listFindingsAllStmt.all(workspaceId, projectId) as FindingRow[])
+        ).map(toFinding),
+      updateFindingStatus: (workspaceId, findingId, status, actorId, at) => {
+        const resolvedBy = status === "open" ? null : actorId;
+        const resolvedAt = status === "open" ? null : at;
+        updateFindingStmt.run(status, resolvedBy, resolvedAt, at, workspaceId, findingId);
+        const row = getFindingStmt.get(workspaceId, findingId) as FindingRow | undefined;
+        return row ? toFinding(row) : undefined;
+      },
+      insertWatch: (w) => {
+        insertWatchStmt.run(
+          w.id,
+          w.workspaceId,
+          w.projectId,
+          w.decisionId,
+          w.kind,
+          w.targetJson,
+          w.conditionSummary,
+          w.status,
+          w.triggeredAt,
+          w.triggerDetailJson,
+          w.linkedReviewId,
+          w.createdBy,
+          w.createdAt,
+          w.updatedAt,
+        );
+      },
+      getWatch: (workspaceId, watchId) => {
+        const row = getWatchStmt.get(workspaceId, watchId) as WatchRow | undefined;
+        return row ? toWatch(row) : undefined;
+      },
+      listWatches: (workspaceId, filter) => {
+        const params: unknown[] = [workspaceId];
+        let query = "SELECT * FROM decision_goal_watches WHERE workspace_id = ?";
+        if (filter?.projectId) {
+          query += " AND goal_id = ?";
+          params.push(filter.projectId);
+        }
+        if (filter?.status) {
+          query += " AND status = ?";
+          params.push(filter.status);
+        }
+        query += " ORDER BY created_at DESC";
+        return (database.prepare(query).all(...params) as WatchRow[]).map(toWatch);
+      },
+      updateWatch: (w) => {
+        updateWatchStmt.run(
+          w.status,
+          w.triggeredAt,
+          w.triggerDetailJson,
+          w.linkedReviewId,
+          w.updatedAt,
+          w.workspaceId,
+          w.id,
+        );
+      },
+      insertReport: (r) => {
+        insertReportStmt.run(
+          r.id,
+          r.workspaceId,
+          r.projectId,
+          r.format,
+          r.resourceType,
+          r.resourceId,
+          r.title,
+          r.audience,
+          r.prompt,
+          r.companionReportIdsJson,
+          r.evidenceRefsJson,
+          r.generatedByKind,
+          r.href,
+          r.createdBy,
+          r.createdAt,
+        );
+      },
+      listReports: (workspaceId, projectId) =>
+        (listReportsStmt.all(workspaceId, projectId) as ReportRow[]).map(toReport),
+      findReportByResource: (workspaceId, resourceType, resourceId) => {
+        const row = findReportByResStmt.get(workspaceId, resourceType, resourceId) as ReportRow | undefined;
+        return row ? toReport(row) : undefined;
+      },
     },
-    getGoal: (workspaceId, projectId) => {
-      const row = getGoalStmt.get(workspaceId, projectId) as GoalRow | undefined;
-      return row ? toGoal(row) : undefined;
-    },
-    updateGoal: (goal, expectedVersion) => {
-      const current = getGoalStmt.get(goal.workspaceId, goal.id) as GoalRow | undefined;
-      if (!current) throw new Error("GOAL_NOT_FOUND");
-      const currentVer = Number(current.version);
-      if (expectedVersion !== undefined && currentVer !== expectedVersion) {
-        throw new Error(`GOAL_VERSION_CONFLICT:${currentVer}`);
-      }
-      const nextVersion = currentVer + 1;
-      updateGoalStmt.run(
-        goal.title, goal.summary, goal.state, goal.deadlineAt, goal.primaryDecisionId,
-        goal.archiveSnapshotJson, goal.archivedBy, goal.archivedAt, goal.updatedAt, nextVersion, goal.ownerId, goal.plan ? JSON.stringify(goal.plan) : null,
-        goal.workspaceId, goal.id,
-      );
-      return { ...goal, version: nextVersion };
-    },
-    deleteArchivedGoal: (workspaceId, id, ownerId, version) => {
-      if (!deleteArchivedStmt.run(workspaceId, id, ownerId, version, workspaceId, PROJECT_RESOURCE_TYPE, id,
-        workspaceId, projectScheduleId(id), workspaceId, projectScheduleId(id)).changes) return false;
-      detachDecisionsStmt.run(workspaceId, id);
-      return true;
-    },
-    suggestionPage: (workspaceId, page) => {
-      const { sql, params } = suggestionQuery("sqlite", workspaceId, page);
-      return (database.prepare(sql).all(...params) as SuggestionRow[]).map(toSuggestion);
-    },
-    listGoals: (workspaceId, filter) => {
-      const params: unknown[] = [workspaceId];
-      let query = "SELECT DISTINCT g.* FROM decision_goals g";
-      if (filter?.userId) {
-        query += " LEFT JOIN decision_goal_participants p ON p.workspace_id = g.workspace_id AND p.goal_id = g.id";
-      }
-      query += " WHERE g.workspace_id = ?";
-      if (filter?.state) {
-        query += " AND g.state = ?";
-        params.push(filter.state);
-      }
-      if (filter?.userId) {
-        query += " AND (g.owner_id = ? OR p.user_id = ?)";
-        params.push(filter.userId, filter.userId);
-      }
-      query += " ORDER BY g.updated_at DESC LIMIT ?";
-      params.push(filter?.limit ?? 100);
-      return (database.prepare(query).all(...params) as GoalRow[]).map(toGoal);
-    },
-    listParticipants: (workspaceId, projectId) =>
-      (listPartsStmt.all(workspaceId, projectId) as ParticipantRow[]).map(toParticipant),
-    listParticipantsByUser: (workspaceId, userId) =>
-      (listPartsByUserStmt.all(workspaceId, userId) as ParticipantRow[]).map(toParticipant),
-    replaceParticipants: (workspaceId, projectId, participants) => {
-      deletePartsStmt.run(workspaceId, projectId);
-      for (const p of participants) {
-        insertPartStmt.run(p.workspaceId, p.projectId, p.userId, p.role, p.addedBy, p.addedAt, p.responsibility ?? null);
-      }
-    },
-    listBindings: (workspaceId, projectId) =>
-      (listBindsStmt.all(workspaceId, projectId) as BindingRow[]).map(toBinding),
-    findBindingsByResource: (workspaceId, resourceType, resourceId) =>
-      (findBindsByResStmt.all(workspaceId, resourceType, resourceId) as BindingRow[]).map(toBinding),
-    upsertBinding: (b) => {
-      upsertBindStmt.run(
-        b.id, b.workspaceId, b.projectId, b.resourceType, b.resourceId, b.bindingRole,
-        b.title, b.pinnedRevision, b.pinnedNativeRevision, b.addedBy, b.addedAt,
-      );
-    },
-    deleteBinding: (workspaceId, projectId, resourceType, resourceId, bindingId) =>
-      deleteBindStmt.run(workspaceId, projectId, resourceType, resourceId, bindingId ?? null, bindingId ?? null).changes > 0,
-    linkDecision: (workspaceId, projectId, decisionId) => {
-      linkDecisionStmt.run(projectId, workspaceId, decisionId);
-    },
-    listLinkedDecisionIds: (workspaceId, projectId) =>
-      (listLinkedDecsStmt.all(workspaceId, projectId) as Array<{ id: string }>).map((r) => r.id),
-    findProjectIdForDecision: (workspaceId, decisionId) => {
-      const row = findGoalForDecStmt.get(workspaceId, decisionId) as { goal_id: string | null } | undefined;
-      return row?.goal_id ?? undefined;
-    },
-    insertFinding: (f) => {
-      insertFindingStmt.run(
-        f.id, f.workspaceId, f.projectId, f.kind, f.severity, f.title, f.summary,
-        f.anchorsJson, f.status, f.sourcePath, f.resolvedBy, f.resolvedAt, f.createdAt, f.updatedAt,
-      );
-    },
-    listFindings: (workspaceId, projectId, status) =>
-      (status
-        ? (listFindingsByStatusStmt.all(workspaceId, projectId, status) as FindingRow[])
-        : (listFindingsAllStmt.all(workspaceId, projectId) as FindingRow[])
-      ).map(toFinding),
-    updateFindingStatus: (workspaceId, findingId, status, actorId, at) => {
-      const resolvedBy = status === "open" ? null : actorId;
-      const resolvedAt = status === "open" ? null : at;
-      updateFindingStmt.run(status, resolvedBy, resolvedAt, at, workspaceId, findingId);
-      const row = getFindingStmt.get(workspaceId, findingId) as FindingRow | undefined;
-      return row ? toFinding(row) : undefined;
-    },
-    insertWatch: (w) => {
-      insertWatchStmt.run(
-        w.id, w.workspaceId, w.projectId, w.decisionId, w.kind, w.targetJson, w.conditionSummary,
-        w.status, w.triggeredAt, w.triggerDetailJson, w.linkedReviewId, w.createdBy, w.createdAt, w.updatedAt,
-      );
-    },
-    getWatch: (workspaceId, watchId) => {
-      const row = getWatchStmt.get(workspaceId, watchId) as WatchRow | undefined;
-      return row ? toWatch(row) : undefined;
-    },
-    listWatches: (workspaceId, filter) => {
-      const params: unknown[] = [workspaceId];
-      let query = "SELECT * FROM decision_goal_watches WHERE workspace_id = ?";
-      if (filter?.projectId) {
-        query += " AND goal_id = ?";
-        params.push(filter.projectId);
-      }
-      if (filter?.status) {
-        query += " AND status = ?";
-        params.push(filter.status);
-      }
-      query += " ORDER BY created_at DESC";
-      return (database.prepare(query).all(...params) as WatchRow[]).map(toWatch);
-    },
-    updateWatch: (w) => {
-      updateWatchStmt.run(
-        w.status, w.triggeredAt, w.triggerDetailJson, w.linkedReviewId, w.updatedAt, w.workspaceId, w.id,
-      );
-    },
-    insertReport: (r) => {
-      insertReportStmt.run(
-        r.id, r.workspaceId, r.projectId, r.format, r.resourceType, r.resourceId, r.title,
-        r.audience, r.prompt, r.companionReportIdsJson, r.evidenceRefsJson, r.generatedByKind,
-        r.href, r.createdBy, r.createdAt,
-      );
-    },
-    listReports: (workspaceId, projectId) =>
-      (listReportsStmt.all(workspaceId, projectId) as ReportRow[]).map(toReport),
-    findReportByResource: (workspaceId, resourceType, resourceId) => {
-      const row = findReportByResStmt.get(workspaceId, resourceType, resourceId) as ReportRow | undefined;
-      return row ? toReport(row) : undefined;
-    },
-  }, { joins: true });
+    { joins: true },
+  );
 }
 
 export function postgresProjects(database: PostgresDatabase): ProjectsRepository {
-  return pgRepositoryOf<ProjectsRepository>(database, {
-    progress: async (on, workspace, id) => (await on.query<{ version: number; payload: string }>(
-      "SELECT version, payload FROM project_progress WHERE workspace_id=$1 AND project_id=$2", [workspace, id],
-    )).rows[0],
-    saveProgress: async (on, workspace, id, expected, payload) => {
-      const result = expected === 0
-        ? await on.query("INSERT INTO project_progress VALUES ($1,$2,1,$3) ON CONFLICT DO NOTHING", [workspace, id, payload])
-        : await on.query("UPDATE project_progress SET payload=$1,version=version+1 WHERE workspace_id=$2 AND project_id=$3 AND version=$4", [payload, workspace, id, expected]);
-      return result.rowCount === 1;
-    },
-    threads: async (on, workspace, tasks) => (await on.query<{ taskId: string; conversation: string; root: string }>(
-      'SELECT task_id AS "taskId", conversation, root FROM project_task_threads WHERE workspace_id=$1 AND task_id=ANY($2::text[])', [workspace, tasks],
-    )).rows,
-    attachThread: async (on, workspace, ref) => (await on.query("INSERT INTO project_task_threads VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
-      [workspace, ref.taskId, ref.conversation, ref.root])).rowCount === 1,
-    personal: async (on, workspace, user, scope) => (await on.query<{ version: number; payload: string }>(
-      "SELECT version, payload FROM project_preferences WHERE workspace_id=$1 AND user_id=$2 AND scope=$3", [workspace, user, scope],
-    )).rows[0],
-    savePersonal: async (on, workspace, user, scope, expected, payload) => {
-      const result = expected === 0
-        ? await on.query("INSERT INTO project_preferences (workspace_id,user_id,scope,version,payload) VALUES ($1,$2,$3,1,$4) ON CONFLICT DO NOTHING", [workspace, user, scope, payload])
-        : await on.query("UPDATE project_preferences SET payload=$4,version=version+1 WHERE workspace_id=$1 AND user_id=$2 AND scope=$3 AND version=$5", [workspace, user, scope, payload, expected]);
-      return result.rowCount === 1;
-    },
-    insertGoal: async (on, goal, participants, bindings = []) => {
-      await on.query(
-        `INSERT INTO decision_goals
+  return pgRepositoryOf<ProjectsRepository>(
+    database,
+    {
+      progress: async (on, workspace, id) =>
+        (
+          await on.query<{ version: number; payload: string }>(
+            "SELECT version, payload FROM project_progress WHERE workspace_id=$1 AND project_id=$2",
+            [workspace, id],
+          )
+        ).rows[0],
+      saveProgress: async (on, workspace, id, expected, payload) => {
+        const result =
+          expected === 0
+            ? await on.query("INSERT INTO project_progress VALUES ($1,$2,1,$3) ON CONFLICT DO NOTHING", [
+                workspace,
+                id,
+                payload,
+              ])
+            : await on.query(
+                "UPDATE project_progress SET payload=$1,version=version+1 WHERE workspace_id=$2 AND project_id=$3 AND version=$4",
+                [payload, workspace, id, expected],
+              );
+        return result.rowCount === 1;
+      },
+      threads: async (on, workspace, tasks) =>
+        (
+          await on.query<{ taskId: string; conversation: string; root: string }>(
+            'SELECT task_id AS "taskId", conversation, root FROM project_task_threads WHERE workspace_id=$1 AND task_id=ANY($2::text[])',
+            [workspace, tasks],
+          )
+        ).rows,
+      attachThread: async (on, workspace, ref) =>
+        (
+          await on.query("INSERT INTO project_task_threads VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING", [
+            workspace,
+            ref.taskId,
+            ref.conversation,
+            ref.root,
+          ])
+        ).rowCount === 1,
+      personal: async (on, workspace, user, scope) =>
+        (
+          await on.query<{ version: number; payload: string }>(
+            "SELECT version, payload FROM project_preferences WHERE workspace_id=$1 AND user_id=$2 AND scope=$3",
+            [workspace, user, scope],
+          )
+        ).rows[0],
+      savePersonal: async (on, workspace, user, scope, expected, payload) => {
+        const result =
+          expected === 0
+            ? await on.query(
+                "INSERT INTO project_preferences (workspace_id,user_id,scope,version,payload) VALUES ($1,$2,$3,1,$4) ON CONFLICT DO NOTHING",
+                [workspace, user, scope, payload],
+              )
+            : await on.query(
+                "UPDATE project_preferences SET payload=$4,version=version+1 WHERE workspace_id=$1 AND user_id=$2 AND scope=$3 AND version=$5",
+                [workspace, user, scope, payload, expected],
+              );
+        return result.rowCount === 1;
+      },
+      insertGoal: async (on, goal, participants, bindings = []) => {
+        await on.query(
+          `INSERT INTO decision_goals
           (id, workspace_id, title, summary, state, owner_id, deadline_at, primary_decision_id,
            archive_snapshot_json, archived_by, archived_at, created_by, created_at, updated_at, version, plan_json)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
-        [
-          goal.id, goal.workspaceId, goal.title, goal.summary, goal.state, goal.ownerId, goal.deadlineAt,
-          goal.primaryDecisionId, goal.archiveSnapshotJson, goal.archivedBy, goal.archivedAt,
-          goal.createdBy, goal.createdAt, goal.updatedAt, goal.version, goal.plan ? JSON.stringify(goal.plan) : null,
-        ],
-      );
-      for (const p of participants) {
-        await on.query(
-          `INSERT INTO decision_goal_participants (workspace_id, goal_id, user_id, role, added_by, added_at, responsibility)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-          [p.workspaceId, p.projectId, p.userId, p.role, p.addedBy, p.addedAt, p.responsibility ?? null],
+          [
+            goal.id,
+            goal.workspaceId,
+            goal.title,
+            goal.summary,
+            goal.state,
+            goal.ownerId,
+            goal.deadlineAt,
+            goal.primaryDecisionId,
+            goal.archiveSnapshotJson,
+            goal.archivedBy,
+            goal.archivedAt,
+            goal.createdBy,
+            goal.createdAt,
+            goal.updatedAt,
+            goal.version,
+            goal.plan ? JSON.stringify(goal.plan) : null,
+          ],
         );
-      }
-      for (const b of bindings) {
-        await on.query(
-          `INSERT INTO decision_goal_bindings
+        for (const p of participants) {
+          await on.query(
+            `INSERT INTO decision_goal_participants (workspace_id, goal_id, user_id, role, added_by, added_at, responsibility)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [p.workspaceId, p.projectId, p.userId, p.role, p.addedBy, p.addedAt, p.responsibility ?? null],
+          );
+        }
+        for (const b of bindings) {
+          await on.query(
+            `INSERT INTO decision_goal_bindings
             (id, workspace_id, goal_id, resource_type, resource_id, binding_role, title, pinned_revision, pinned_native_revision, added_by, added_at)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
            ON CONFLICT (workspace_id, goal_id, resource_type, resource_id, (COALESCE(pinned_native_revision, 0)), (COALESCE(pinned_revision, ''))) DO UPDATE SET
@@ -869,133 +1075,158 @@ export function postgresProjects(database: PostgresDatabase): ProjectsRepository
             title = COALESCE(EXCLUDED.title, decision_goal_bindings.title),
             pinned_revision = COALESCE(EXCLUDED.pinned_revision, decision_goal_bindings.pinned_revision),
             pinned_native_revision = COALESCE(EXCLUDED.pinned_native_revision, decision_goal_bindings.pinned_native_revision)`,
-          [
-            b.id, b.workspaceId, b.projectId, b.resourceType, b.resourceId, b.bindingRole,
-            b.title, b.pinnedRevision, b.pinnedNativeRevision, b.addedBy, b.addedAt,
-          ],
+            [
+              b.id,
+              b.workspaceId,
+              b.projectId,
+              b.resourceType,
+              b.resourceId,
+              b.bindingRole,
+              b.title,
+              b.pinnedRevision,
+              b.pinnedNativeRevision,
+              b.addedBy,
+              b.addedAt,
+            ],
+          );
+        }
+        if (goal.primaryDecisionId) {
+          await on.query("UPDATE decisions SET goal_id = $1 WHERE workspace_id = $2 AND id = $3", [
+            goal.id,
+            goal.workspaceId,
+            goal.primaryDecisionId,
+          ]);
+        }
+      },
+      getGoal: async (on, workspaceId, projectId) => {
+        const res = await on.query<GoalRow>("SELECT * FROM decision_goals WHERE workspace_id = $1 AND id = $2", [
+          workspaceId,
+          projectId,
+        ]);
+        return res.rows[0] ? toGoal(res.rows[0]) : undefined;
+      },
+      updateGoal: async (on, goal, expectedVersion) => {
+        const currentRes = await on.query<GoalRow>(
+          "SELECT * FROM decision_goals WHERE workspace_id = $1 AND id = $2 FOR UPDATE",
+          [goal.workspaceId, goal.id],
         );
-      }
-      if (goal.primaryDecisionId) {
-        await on.query(
-          "UPDATE decisions SET goal_id = $1 WHERE workspace_id = $2 AND id = $3",
-          [goal.id, goal.workspaceId, goal.primaryDecisionId],
-        );
-      }
-    },
-    getGoal: async (on, workspaceId, projectId) => {
-      const res = await on.query<GoalRow>(
-        "SELECT * FROM decision_goals WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, projectId],
-      );
-      return res.rows[0] ? toGoal(res.rows[0]) : undefined;
-    },
-    updateGoal: async (on, goal, expectedVersion) => {
-      const currentRes = await on.query<GoalRow>(
-        "SELECT * FROM decision_goals WHERE workspace_id = $1 AND id = $2 FOR UPDATE",
-        [goal.workspaceId, goal.id],
-      );
-      const current = currentRes.rows[0];
-      if (!current) throw new Error("GOAL_NOT_FOUND");
-      const currentVer = Number(current.version);
-      if (expectedVersion !== undefined && currentVer !== expectedVersion) {
-        throw new Error(`GOAL_VERSION_CONFLICT:${currentVer}`);
-      }
-      const nextVersion = currentVer + 1;
-      const updated = await on.query(
-        `UPDATE decision_goals
+        const current = currentRes.rows[0];
+        if (!current) throw new Error("GOAL_NOT_FOUND");
+        const currentVer = Number(current.version);
+        if (expectedVersion !== undefined && currentVer !== expectedVersion) {
+          throw new Error(`GOAL_VERSION_CONFLICT:${currentVer}`);
+        }
+        const nextVersion = currentVer + 1;
+        const updated = await on.query(
+          `UPDATE decision_goals
          SET title = $1, summary = $2, state = $3, deadline_at = $4, primary_decision_id = $5,
              archive_snapshot_json = $6, archived_by = $7, archived_at = $8, updated_at = $9, version = $10, owner_id = $11, plan_json = $12
          WHERE workspace_id = $13 AND id = $14 AND version = $15`,
-        [
-          goal.title, goal.summary, goal.state, goal.deadlineAt, goal.primaryDecisionId,
-          goal.archiveSnapshotJson, goal.archivedBy, goal.archivedAt, goal.updatedAt, nextVersion, goal.ownerId, goal.plan ? JSON.stringify(goal.plan) : null,
-          goal.workspaceId, goal.id, currentVer,
-        ],
-      );
-      if (!updated.rowCount) throw new Error(`GOAL_VERSION_CONFLICT:${nextVersion}`);
-      return { ...goal, version: nextVersion };
-    },
-    deleteArchivedGoal: async (on, workspaceId, id, ownerId, version) => {
-      const result = await on.query(
-        `DELETE FROM decision_goals WHERE workspace_id = $1 AND id = $2 AND owner_id = $3 AND version = $4 AND state = 'archived'
+          [
+            goal.title,
+            goal.summary,
+            goal.state,
+            goal.deadlineAt,
+            goal.primaryDecisionId,
+            goal.archiveSnapshotJson,
+            goal.archivedBy,
+            goal.archivedAt,
+            goal.updatedAt,
+            nextVersion,
+            goal.ownerId,
+            goal.plan ? JSON.stringify(goal.plan) : null,
+            goal.workspaceId,
+            goal.id,
+            currentVer,
+          ],
+        );
+        if (!updated.rowCount) throw new Error(`GOAL_VERSION_CONFLICT:${nextVersion}`);
+        return { ...goal, version: nextVersion };
+      },
+      deleteArchivedGoal: async (on, workspaceId, id, ownerId, version) => {
+        const result = await on.query(
+          `DELETE FROM decision_goals WHERE workspace_id = $1 AND id = $2 AND owner_id = $3 AND version = $4 AND state = 'archived'
          AND NOT EXISTS (SELECT 1 FROM decision_goal_bindings WHERE workspace_id = $1 AND resource_type = $5 AND resource_id = $2)
          AND NOT EXISTS (SELECT 1 FROM calendar_events WHERE workspace_id = $1 AND calendar_id = $6)
          AND NOT EXISTS (SELECT 1 FROM todos WHERE workspace_id = $1 AND list_id = $6)`,
-        [workspaceId, id, ownerId, version, PROJECT_RESOURCE_TYPE, projectScheduleId(id)],
-      );
-      if (!result.rowCount) return false;
-      await on.query("UPDATE decisions SET goal_id = NULL WHERE workspace_id = $1 AND goal_id = $2", [workspaceId, id]);
-      return true;
-    },
-    suggestionPage: async (on, workspaceId, page) => {
-      const { sql, params } = suggestionQuery("postgres", workspaceId, page);
-      return (await on.query<SuggestionRow>(sql, params)).rows.map(toSuggestion);
-    },
-    listGoals: async (on, workspaceId, filter) => {
-      const params: unknown[] = [workspaceId];
-      let idx = 2;
-      let query = "SELECT DISTINCT g.* FROM decision_goals g";
-      if (filter?.userId) {
-        query += " LEFT JOIN decision_goal_participants p ON p.workspace_id = g.workspace_id AND p.goal_id = g.id";
-      }
-      query += " WHERE g.workspace_id = $1";
-      if (filter?.state) {
-        query += ` AND g.state = $${idx++}`;
-        params.push(filter.state);
-      }
-      if (filter?.userId) {
-        query += ` AND (g.owner_id = $${idx++} OR p.user_id = $${idx++})`;
-        params.push(filter.userId, filter.userId);
-      }
-      query += ` ORDER BY g.updated_at DESC LIMIT $${idx}`;
-      params.push(filter?.limit ?? 100);
-      const res = await on.query<GoalRow>(query, params);
-      return res.rows.map(toGoal);
-    },
-    listParticipants: async (on, workspaceId, projectId) => {
-      const res = await on.query<ParticipantRow>(
-        "SELECT * FROM decision_goal_participants WHERE workspace_id = $1 AND goal_id = $2 ORDER BY added_at ASC",
-        [workspaceId, projectId],
-      );
-      return res.rows.map(toParticipant);
-    },
-    listParticipantsByUser: async (on, workspaceId, userId) => {
-      const res = await on.query<ParticipantRow>(
-        "SELECT * FROM decision_goal_participants WHERE workspace_id = $1 AND user_id = $2",
-        [workspaceId, userId],
-      );
-      return res.rows.map(toParticipant);
-    },
-    replaceParticipants: async (on, workspaceId, projectId, participants) => {
-      await on.query(
-        "DELETE FROM decision_goal_participants WHERE workspace_id = $1 AND goal_id = $2",
-        [workspaceId, projectId],
-      );
-      for (const p of participants) {
-        await on.query(
-          `INSERT INTO decision_goal_participants (workspace_id, goal_id, user_id, role, added_by, added_at, responsibility)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-          [p.workspaceId, p.projectId, p.userId, p.role, p.addedBy, p.addedAt, p.responsibility ?? null],
+          [workspaceId, id, ownerId, version, PROJECT_RESOURCE_TYPE, projectScheduleId(id)],
         );
-      }
-    },
-    listBindings: async (on, workspaceId, projectId) => {
-      const res = await on.query<BindingRow>(
-        "SELECT * FROM decision_goal_bindings WHERE workspace_id = $1 AND goal_id = $2 ORDER BY added_at ASC",
-        [workspaceId, projectId],
-      );
-      return res.rows.map(toBinding);
-    },
-    findBindingsByResource: async (on, workspaceId, resourceType, resourceId) => {
-      const res = await on.query<BindingRow>(
-        "SELECT * FROM decision_goal_bindings WHERE workspace_id = $1 AND resource_type = $2 AND resource_id = $3",
-        [workspaceId, resourceType, resourceId],
-      );
-      return res.rows.map(toBinding);
-    },
-    upsertBinding: async (on, b) => {
-      await on.query(
-        `INSERT INTO decision_goal_bindings
+        if (!result.rowCount) return false;
+        await on.query("UPDATE decisions SET goal_id = NULL WHERE workspace_id = $1 AND goal_id = $2", [
+          workspaceId,
+          id,
+        ]);
+        return true;
+      },
+      suggestionPage: async (on, workspaceId, page) => {
+        const { sql, params } = suggestionQuery("postgres", workspaceId, page);
+        return (await on.query<SuggestionRow>(sql, params)).rows.map(toSuggestion);
+      },
+      listGoals: async (on, workspaceId, filter) => {
+        const params: unknown[] = [workspaceId];
+        let idx = 2;
+        let query = "SELECT DISTINCT g.* FROM decision_goals g";
+        if (filter?.userId) {
+          query += " LEFT JOIN decision_goal_participants p ON p.workspace_id = g.workspace_id AND p.goal_id = g.id";
+        }
+        query += " WHERE g.workspace_id = $1";
+        if (filter?.state) {
+          query += ` AND g.state = $${idx++}`;
+          params.push(filter.state);
+        }
+        if (filter?.userId) {
+          query += ` AND (g.owner_id = $${idx++} OR p.user_id = $${idx++})`;
+          params.push(filter.userId, filter.userId);
+        }
+        query += ` ORDER BY g.updated_at DESC LIMIT $${idx}`;
+        params.push(filter?.limit ?? 100);
+        const res = await on.query<GoalRow>(query, params);
+        return res.rows.map(toGoal);
+      },
+      listParticipants: async (on, workspaceId, projectId) => {
+        const res = await on.query<ParticipantRow>(
+          "SELECT * FROM decision_goal_participants WHERE workspace_id = $1 AND goal_id = $2 ORDER BY added_at ASC",
+          [workspaceId, projectId],
+        );
+        return res.rows.map(toParticipant);
+      },
+      listParticipantsByUser: async (on, workspaceId, userId) => {
+        const res = await on.query<ParticipantRow>(
+          "SELECT * FROM decision_goal_participants WHERE workspace_id = $1 AND user_id = $2",
+          [workspaceId, userId],
+        );
+        return res.rows.map(toParticipant);
+      },
+      replaceParticipants: async (on, workspaceId, projectId, participants) => {
+        await on.query("DELETE FROM decision_goal_participants WHERE workspace_id = $1 AND goal_id = $2", [
+          workspaceId,
+          projectId,
+        ]);
+        for (const p of participants) {
+          await on.query(
+            `INSERT INTO decision_goal_participants (workspace_id, goal_id, user_id, role, added_by, added_at, responsibility)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [p.workspaceId, p.projectId, p.userId, p.role, p.addedBy, p.addedAt, p.responsibility ?? null],
+          );
+        }
+      },
+      listBindings: async (on, workspaceId, projectId) => {
+        const res = await on.query<BindingRow>(
+          "SELECT * FROM decision_goal_bindings WHERE workspace_id = $1 AND goal_id = $2 ORDER BY added_at ASC",
+          [workspaceId, projectId],
+        );
+        return res.rows.map(toBinding);
+      },
+      findBindingsByResource: async (on, workspaceId, resourceType, resourceId) => {
+        const res = await on.query<BindingRow>(
+          "SELECT * FROM decision_goal_bindings WHERE workspace_id = $1 AND resource_type = $2 AND resource_id = $3",
+          [workspaceId, resourceType, resourceId],
+        );
+        return res.rows.map(toBinding);
+      },
+      upsertBinding: async (on, b) => {
+        await on.query(
+          `INSERT INTO decision_goal_bindings
           (id, workspace_id, goal_id, resource_type, resource_id, binding_role, title, pinned_revision, pinned_native_revision, added_by, added_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
          ON CONFLICT (workspace_id, goal_id, resource_type, resource_id, (COALESCE(pinned_native_revision, 0)), (COALESCE(pinned_revision, ''))) DO UPDATE SET
@@ -1005,142 +1236,190 @@ export function postgresProjects(database: PostgresDatabase): ProjectsRepository
           pinned_native_revision = COALESCE(EXCLUDED.pinned_native_revision, decision_goal_bindings.pinned_native_revision),
           added_by = EXCLUDED.added_by,
           added_at = EXCLUDED.added_at`,
-        [
-          b.id, b.workspaceId, b.projectId, b.resourceType, b.resourceId, b.bindingRole,
-          b.title, b.pinnedRevision, b.pinnedNativeRevision, b.addedBy, b.addedAt,
-        ],
-      );
-    },
-    deleteBinding: async (on, workspaceId, projectId, resourceType, resourceId, bindingId) => {
-      const res = await on.query(
-        "DELETE FROM decision_goal_bindings WHERE workspace_id = $1 AND goal_id = $2 AND resource_type = $3 AND resource_id = $4 AND ($5::text IS NULL OR id = $5)",
-        [workspaceId, projectId, resourceType, resourceId, bindingId ?? null],
-      );
-      return (res.rowCount ?? 0) > 0;
-    },
-    linkDecision: async (on, workspaceId, projectId, decisionId) => {
-      await on.query(
-        "UPDATE decisions SET goal_id = $1 WHERE workspace_id = $2 AND id = $3",
-        [projectId, workspaceId, decisionId],
-      );
-    },
-    listLinkedDecisionIds: async (on, workspaceId, projectId) => {
-      const res = await on.query<{ id: string }>(
-        "SELECT id FROM decisions WHERE workspace_id = $1 AND goal_id = $2",
-        [workspaceId, projectId],
-      );
-      return res.rows.map((r) => r.id);
-    },
-    findProjectIdForDecision: async (on, workspaceId, decisionId) => {
-      const res = await on.query<{ goal_id: string | null }>(
-        "SELECT goal_id FROM decisions WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, decisionId],
-      );
-      return res.rows[0]?.goal_id ?? undefined;
-    },
-    insertFinding: async (on, f) => {
-      await on.query(
-        `INSERT INTO decision_goal_advisor_findings
+          [
+            b.id,
+            b.workspaceId,
+            b.projectId,
+            b.resourceType,
+            b.resourceId,
+            b.bindingRole,
+            b.title,
+            b.pinnedRevision,
+            b.pinnedNativeRevision,
+            b.addedBy,
+            b.addedAt,
+          ],
+        );
+      },
+      deleteBinding: async (on, workspaceId, projectId, resourceType, resourceId, bindingId) => {
+        const res = await on.query(
+          "DELETE FROM decision_goal_bindings WHERE workspace_id = $1 AND goal_id = $2 AND resource_type = $3 AND resource_id = $4 AND ($5::text IS NULL OR id = $5)",
+          [workspaceId, projectId, resourceType, resourceId, bindingId ?? null],
+        );
+        return (res.rowCount ?? 0) > 0;
+      },
+      linkDecision: async (on, workspaceId, projectId, decisionId) => {
+        await on.query("UPDATE decisions SET goal_id = $1 WHERE workspace_id = $2 AND id = $3", [
+          projectId,
+          workspaceId,
+          decisionId,
+        ]);
+      },
+      listLinkedDecisionIds: async (on, workspaceId, projectId) => {
+        const res = await on.query<{ id: string }>(
+          "SELECT id FROM decisions WHERE workspace_id = $1 AND goal_id = $2",
+          [workspaceId, projectId],
+        );
+        return res.rows.map((r) => r.id);
+      },
+      findProjectIdForDecision: async (on, workspaceId, decisionId) => {
+        const res = await on.query<{ goal_id: string | null }>(
+          "SELECT goal_id FROM decisions WHERE workspace_id = $1 AND id = $2",
+          [workspaceId, decisionId],
+        );
+        return res.rows[0]?.goal_id ?? undefined;
+      },
+      insertFinding: async (on, f) => {
+        await on.query(
+          `INSERT INTO decision_goal_advisor_findings
           (id, workspace_id, goal_id, kind, severity, title, summary, anchors_json, status, source_path, resolved_by, resolved_at, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-        [
-          f.id, f.workspaceId, f.projectId, f.kind, f.severity, f.title, f.summary,
-          f.anchorsJson, f.status, f.sourcePath, f.resolvedBy, f.resolvedAt, f.createdAt, f.updatedAt,
-        ],
-      );
-    },
-    listFindings: async (on, workspaceId, projectId, status) => {
-      const res = status
-        ? await on.query<FindingRow>(
-            "SELECT * FROM decision_goal_advisor_findings WHERE workspace_id = $1 AND goal_id = $2 AND status = $3 ORDER BY created_at DESC",
-            [workspaceId, projectId, status],
-          )
-        : await on.query<FindingRow>(
-            "SELECT * FROM decision_goal_advisor_findings WHERE workspace_id = $1 AND goal_id = $2 ORDER BY created_at DESC",
-            [workspaceId, projectId],
-          );
-      return res.rows.map(toFinding);
-    },
-    updateFindingStatus: async (on, workspaceId, findingId, status, actorId, at) => {
-      const resolvedBy = status === "open" ? null : actorId;
-      const resolvedAt = status === "open" ? null : at;
-      await on.query(
-        "UPDATE decision_goal_advisor_findings SET status = $1, resolved_by = $2, resolved_at = $3, updated_at = $4 WHERE workspace_id = $5 AND id = $6",
-        [status, resolvedBy, resolvedAt, at, workspaceId, findingId],
-      );
-      const res = await on.query<FindingRow>(
-        "SELECT * FROM decision_goal_advisor_findings WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, findingId],
-      );
-      return res.rows[0] ? toFinding(res.rows[0]) : undefined;
-    },
-    insertWatch: async (on, w) => {
-      await on.query(
-        `INSERT INTO decision_goal_watches
+          [
+            f.id,
+            f.workspaceId,
+            f.projectId,
+            f.kind,
+            f.severity,
+            f.title,
+            f.summary,
+            f.anchorsJson,
+            f.status,
+            f.sourcePath,
+            f.resolvedBy,
+            f.resolvedAt,
+            f.createdAt,
+            f.updatedAt,
+          ],
+        );
+      },
+      listFindings: async (on, workspaceId, projectId, status) => {
+        const res = status
+          ? await on.query<FindingRow>(
+              "SELECT * FROM decision_goal_advisor_findings WHERE workspace_id = $1 AND goal_id = $2 AND status = $3 ORDER BY created_at DESC",
+              [workspaceId, projectId, status],
+            )
+          : await on.query<FindingRow>(
+              "SELECT * FROM decision_goal_advisor_findings WHERE workspace_id = $1 AND goal_id = $2 ORDER BY created_at DESC",
+              [workspaceId, projectId],
+            );
+        return res.rows.map(toFinding);
+      },
+      updateFindingStatus: async (on, workspaceId, findingId, status, actorId, at) => {
+        const resolvedBy = status === "open" ? null : actorId;
+        const resolvedAt = status === "open" ? null : at;
+        await on.query(
+          "UPDATE decision_goal_advisor_findings SET status = $1, resolved_by = $2, resolved_at = $3, updated_at = $4 WHERE workspace_id = $5 AND id = $6",
+          [status, resolvedBy, resolvedAt, at, workspaceId, findingId],
+        );
+        const res = await on.query<FindingRow>(
+          "SELECT * FROM decision_goal_advisor_findings WHERE workspace_id = $1 AND id = $2",
+          [workspaceId, findingId],
+        );
+        return res.rows[0] ? toFinding(res.rows[0]) : undefined;
+      },
+      insertWatch: async (on, w) => {
+        await on.query(
+          `INSERT INTO decision_goal_watches
           (id, workspace_id, goal_id, decision_id, kind, target_json, condition_summary, status, triggered_at, trigger_detail_json, linked_review_id, created_by, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-        [
-          w.id, w.workspaceId, w.projectId, w.decisionId, w.kind, w.targetJson, w.conditionSummary,
-          w.status, w.triggeredAt, w.triggerDetailJson, w.linkedReviewId, w.createdBy, w.createdAt, w.updatedAt,
-        ],
-      );
-    },
-    getWatch: async (on, workspaceId, watchId) => {
-      const res = await on.query<WatchRow>(
-        "SELECT * FROM decision_goal_watches WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, watchId],
-      );
-      return res.rows[0] ? toWatch(res.rows[0]) : undefined;
-    },
-    listWatches: async (on, workspaceId, filter) => {
-      const params: unknown[] = [workspaceId];
-      let idx = 2;
-      let query = "SELECT * FROM decision_goal_watches WHERE workspace_id = $1";
-      if (filter?.projectId) {
-        query += ` AND goal_id = $${idx++}`;
-        params.push(filter.projectId);
-      }
-      if (filter?.status) {
-        query += ` AND status = $${idx++}`;
-        params.push(filter.status);
-      }
-      query += " ORDER BY created_at DESC";
-      const res = await on.query<WatchRow>(query, params);
-      return res.rows.map(toWatch);
-    },
-    updateWatch: async (on, w) => {
-      await on.query(
-        `UPDATE decision_goal_watches
+          [
+            w.id,
+            w.workspaceId,
+            w.projectId,
+            w.decisionId,
+            w.kind,
+            w.targetJson,
+            w.conditionSummary,
+            w.status,
+            w.triggeredAt,
+            w.triggerDetailJson,
+            w.linkedReviewId,
+            w.createdBy,
+            w.createdAt,
+            w.updatedAt,
+          ],
+        );
+      },
+      getWatch: async (on, workspaceId, watchId) => {
+        const res = await on.query<WatchRow>(
+          "SELECT * FROM decision_goal_watches WHERE workspace_id = $1 AND id = $2",
+          [workspaceId, watchId],
+        );
+        return res.rows[0] ? toWatch(res.rows[0]) : undefined;
+      },
+      listWatches: async (on, workspaceId, filter) => {
+        const params: unknown[] = [workspaceId];
+        let idx = 2;
+        let query = "SELECT * FROM decision_goal_watches WHERE workspace_id = $1";
+        if (filter?.projectId) {
+          query += ` AND goal_id = $${idx++}`;
+          params.push(filter.projectId);
+        }
+        if (filter?.status) {
+          query += ` AND status = $${idx++}`;
+          params.push(filter.status);
+        }
+        query += " ORDER BY created_at DESC";
+        const res = await on.query<WatchRow>(query, params);
+        return res.rows.map(toWatch);
+      },
+      updateWatch: async (on, w) => {
+        await on.query(
+          `UPDATE decision_goal_watches
          SET status = $1, triggered_at = $2, trigger_detail_json = $3, linked_review_id = $4, updated_at = $5
          WHERE workspace_id = $6 AND id = $7`,
-        [w.status, w.triggeredAt, w.triggerDetailJson, w.linkedReviewId, w.updatedAt, w.workspaceId, w.id],
-      );
-    },
-    insertReport: async (on, r) => {
-      await on.query(
-        `INSERT INTO decision_goal_reports
+          [w.status, w.triggeredAt, w.triggerDetailJson, w.linkedReviewId, w.updatedAt, w.workspaceId, w.id],
+        );
+      },
+      insertReport: async (on, r) => {
+        await on.query(
+          `INSERT INTO decision_goal_reports
           (id, workspace_id, goal_id, format, resource_type, resource_id, title, audience, prompt, companion_report_ids_json, evidence_refs_json, generated_by_kind, href, created_by, created_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
-        [
-          r.id, r.workspaceId, r.projectId, r.format, r.resourceType, r.resourceId, r.title,
-          r.audience, r.prompt, r.companionReportIdsJson, r.evidenceRefsJson, r.generatedByKind,
-          r.href, r.createdBy, r.createdAt,
-        ],
-      );
+          [
+            r.id,
+            r.workspaceId,
+            r.projectId,
+            r.format,
+            r.resourceType,
+            r.resourceId,
+            r.title,
+            r.audience,
+            r.prompt,
+            r.companionReportIdsJson,
+            r.evidenceRefsJson,
+            r.generatedByKind,
+            r.href,
+            r.createdBy,
+            r.createdAt,
+          ],
+        );
+      },
+      listReports: async (on, workspaceId, projectId) => {
+        const res = await on.query<ReportRow>(
+          "SELECT * FROM decision_goal_reports WHERE workspace_id = $1 AND goal_id = $2 ORDER BY created_at DESC",
+          [workspaceId, projectId],
+        );
+        return res.rows.map(toReport);
+      },
+      findReportByResource: async (on, workspaceId, resourceType, resourceId) => {
+        const res = await on.query<ReportRow>(
+          "SELECT * FROM decision_goal_reports WHERE workspace_id = $1 AND resource_type = $2 AND resource_id = $3 ORDER BY created_at DESC LIMIT 1",
+          [workspaceId, resourceType, resourceId],
+        );
+        return res.rows[0] ? toReport(res.rows[0]) : undefined;
+      },
     },
-    listReports: async (on, workspaceId, projectId) => {
-      const res = await on.query<ReportRow>(
-        "SELECT * FROM decision_goal_reports WHERE workspace_id = $1 AND goal_id = $2 ORDER BY created_at DESC",
-        [workspaceId, projectId],
-      );
-      return res.rows.map(toReport);
-    },
-    findReportByResource: async (on, workspaceId, resourceType, resourceId) => {
-      const res = await on.query<ReportRow>(
-        "SELECT * FROM decision_goal_reports WHERE workspace_id = $1 AND resource_type = $2 AND resource_id = $3 ORDER BY created_at DESC LIMIT 1",
-        [workspaceId, resourceType, resourceId],
-      );
-      return res.rows[0] ? toReport(res.rows[0]) : undefined;
-    },
-  }, { joins: true });
+    { joins: true },
+  );
 }

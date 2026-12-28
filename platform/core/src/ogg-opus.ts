@@ -19,7 +19,8 @@ import { opusPacketMs } from "./call-voice-service.ts";
  */
 
 const CAPTURE = [0x4f, 0x67, 0x67, 0x53];
-const HEAD = "OpusHead", TAGS = "OpusTags";
+const HEAD = "OpusHead",
+  TAGS = "OpusTags";
 /** The longest stream the reader takes: what a provider's transcription API accepts as one file. */
 export const OGG_OPUS_MAX_BYTES = 25_000_000;
 /** How many packets the writer puts on a page: a second of the usual 20 ms. */
@@ -64,7 +65,10 @@ function page(serial: number, sequence: number, flags: number, granule: number, 
   bytes[26] = lacing.length;
   bytes.set(lacing, 27);
   let at = 27 + lacing.length;
-  for (const packet of packets) { bytes.set(packet, at); at += packet.byteLength; }
+  for (const packet of packets) {
+    bytes.set(packet, at);
+    at += packet.byteLength;
+  }
   view.setUint32(22, crc(bytes), true);
   return bytes;
 }
@@ -73,7 +77,10 @@ function page(serial: number, sequence: number, flags: number, granule: number, 
  * Wraps Opus packets, in their order, as an Ogg Opus stream, and says how long they last. Nothing is skipped at the
  * start: a call's packets are taken from the middle of a stream, and what comes before a voice is already silence.
  */
-export function writeOggOpus(packets: readonly Uint8Array[], options: { serial?: number; vendor?: string } = {}): { bytes: Uint8Array; durationMs: number } {
+export function writeOggOpus(
+  packets: readonly Uint8Array[],
+  options: { serial?: number; vendor?: string } = {},
+): { bytes: Uint8Array; durationMs: number } {
   if (!packets.length) throw new RangeError("An Ogg Opus stream holds at least one packet.");
   const serial = (options.serial ?? 1) >>> 0;
   // The first packet's own first byte says whether it is stereo; a decoder plays either as either.
@@ -90,8 +97,14 @@ export function writeOggOpus(packets: readonly Uint8Array[], options: { serial?:
   tags.set(vendor, 12);
 
   const pages = [page(serial, 0, 0x02, 0, [head]), page(serial, 1, 0, 0, [tags])];
-  let samples = 0, onPage: Uint8Array[] = [], segments = 0;
-  const flush = (last: boolean) => { pages.push(page(serial, pages.length, last ? 0x04 : 0, samples, onPage)); onPage = []; segments = 0; };
+  let samples = 0,
+    onPage: Uint8Array[] = [],
+    segments = 0;
+  const flush = (last: boolean) => {
+    pages.push(page(serial, pages.length, last ? 0x04 : 0, samples, onPage));
+    onPage = [];
+    segments = 0;
+  };
   packets.forEach((packet, index) => {
     const ms = opusPacketMs(packet);
     if (ms === undefined) throw new RangeError("Packet " + index + " is no Opus packet.");
@@ -105,7 +118,10 @@ export function writeOggOpus(packets: readonly Uint8Array[], options: { serial?:
   flush(true);
   const bytes = new Uint8Array(pages.reduce((sum, each) => sum + each.byteLength, 0));
   let at = 0;
-  for (const each of pages) { bytes.set(each, at); at += each.byteLength; }
+  for (const each of pages) {
+    bytes.set(each, at);
+    at += each.byteLength;
+  }
   return { bytes, durationMs: samples / SAMPLES_PER_MS };
 }
 
@@ -137,26 +153,40 @@ const longer = (ms: number) => `The stream lasts longer than ${ms / 1000} second
  * longer than `maxDurationMs`, or than `OGG_OPUS_MAX_DURATION_MS` without it or past it: what a caller will not take
  * is not read to its end.
  */
-export function readOggOpus(bytes: Uint8Array, options: { maxDurationMs?: number } = {}): OggOpusStream | { problem: string } {
-  if (bytes.byteLength > OGG_OPUS_MAX_BYTES) return { problem: "An Ogg Opus stream holds at most " + OGG_OPUS_MAX_BYTES + " bytes." };
+export function readOggOpus(
+  bytes: Uint8Array,
+  options: { maxDurationMs?: number } = {},
+): OggOpusStream | { problem: string } {
+  if (bytes.byteLength > OGG_OPUS_MAX_BYTES)
+    return { problem: "An Ogg Opus stream holds at most " + OGG_OPUS_MAX_BYTES + " bytes." };
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const named = (packet: Uint8Array, name: string) => packet.byteLength >= 8 && ascii(name).every((byte, index) => packet[index] === byte);
+  const named = (packet: Uint8Array, name: string) =>
+    packet.byteLength >= 8 && ascii(name).every((byte, index) => packet[index] === byte);
   const audio: Uint8Array[] = [];
-  let head: Uint8Array | undefined, tags = false, channels = 0, preSkip = 0, samples = 0;
+  let head: Uint8Array | undefined,
+    tags = false,
+    channels = 0,
+    preSkip = 0,
+    samples = 0;
   // The samples past which the stream is longer than the caller takes, with room for what a player skips at the start.
   const ceiling = Math.min(options.maxDurationMs ?? OGG_OPUS_MAX_DURATION_MS, OGG_OPUS_MAX_DURATION_MS);
   const most = ceiling * SAMPLES_PER_MS + 0xffff;
   /** Takes one packet in its place: the identification header, the comment header, then audio. A problem ends the reading. */
   function take(packet: Uint8Array): string | undefined {
     if (!head) {
-      if (!named(packet, HEAD) || packet.byteLength < 19 || packet[8] >> 4 !== 0) return "The stream starts with an OpusHead of version 1.";
+      if (!named(packet, HEAD) || packet.byteLength < 19 || packet[8] >> 4 !== 0)
+        return "The stream starts with an OpusHead of version 1.";
       channels = packet[9];
       preSkip = new DataView(packet.buffer, packet.byteOffset, packet.byteLength).getUint16(10, true);
-      if (channels < 1 || channels > 2 || packet[18] !== 0) return "The stream holds one or two channels in one Opus stream.";
+      if (channels < 1 || channels > 2 || packet[18] !== 0)
+        return "The stream holds one or two channels in one Opus stream.";
       head = packet;
       return undefined;
     }
-    if (!tags) { tags = true; return named(packet, TAGS) ? undefined : "An OpusTags packet follows the OpusHead."; }
+    if (!tags) {
+      tags = true;
+      return named(packet, TAGS) ? undefined : "An OpusTags packet follows the OpusHead.";
+    }
     const ms = opusPacketMs(packet);
     if (ms === undefined) return "The stream holds bytes that are no Opus packet.";
     samples += ms * SAMPLES_PER_MS;
@@ -164,12 +194,20 @@ export function readOggOpus(bytes: Uint8Array, options: { maxDurationMs?: number
     audio.push(packet);
     return undefined;
   }
-  let at = 0, serial: number | undefined, sequence = 0, granule = 0n, ended = false;
-  let pending: Uint8Array[] = [], pendingBytes = 0;
+  let at = 0,
+    serial: number | undefined,
+    sequence = 0,
+    granule = 0n,
+    ended = false;
+  let pending: Uint8Array[] = [],
+    pendingBytes = 0;
   while (at < bytes.byteLength) {
     if (ended) return { problem: "Bytes follow the stream's last page." };
-    if (at + 27 > bytes.byteLength || CAPTURE.some((byte, index) => bytes[at + index] !== byte) || bytes[at + 4] !== 0) return { problem: "An Ogg page starts with OggS and version 0." };
-    const flags = bytes[at + 5], count = bytes[at + 26], table = at + 27;
+    if (at + 27 > bytes.byteLength || CAPTURE.some((byte, index) => bytes[at + index] !== byte) || bytes[at + 4] !== 0)
+      return { problem: "An Ogg page starts with OggS and version 0." };
+    const flags = bytes[at + 5],
+      count = bytes[at + 26],
+      table = at + 27;
     if (table + count > bytes.byteLength) return { problem: "An Ogg page is cut short." };
     let body = 0;
     for (let index = 0; index < count; index++) body += bytes[table + index];
@@ -187,7 +225,8 @@ export function readOggOpus(bytes: Uint8Array, options: { maxDurationMs?: number
     if (!!(flags & 0x01) !== pending.length > 0) return { problem: "A packet that goes on over pages is broken." };
     const position = view.getBigUint64(at + 6, true);
     if (position !== 0xffffffffffffffffn) granule = position;
-    let offset = table + count, start = offset;
+    let offset = table + count,
+      start = offset;
     for (let index = 0; index < count; index++) {
       const length = bytes[table + index];
       offset += length;
@@ -198,12 +237,16 @@ export function readOggOpus(bytes: Uint8Array, options: { maxDurationMs?: number
         pending.push(part);
         packet = new Uint8Array(pendingBytes + part.byteLength);
         let to = 0;
-        for (const each of pending) { packet.set(each, to); to += each.byteLength; }
+        for (const each of pending) {
+          packet.set(each, to);
+          to += each.byteLength;
+        }
         pending = [];
         pendingBytes = 0;
       }
       // A header may be longer than an Opus packet; audio may not.
-      if (head && tags && packet.byteLength > OPUS_PACKET_MAX_BYTES) return { problem: "The stream holds bytes that are no Opus packet." };
+      if (head && tags && packet.byteLength > OPUS_PACKET_MAX_BYTES)
+        return { problem: "The stream holds bytes that are no Opus packet." };
       const problem = take(packet);
       if (problem) return { problem };
       start = offset;
@@ -211,7 +254,8 @@ export function readOggOpus(bytes: Uint8Array, options: { maxDurationMs?: number
     if (start < offset) {
       pending.push(bytes.subarray(start, offset));
       pendingBytes += offset - start;
-      if (head && tags && pendingBytes > OPUS_PACKET_MAX_BYTES) return { problem: "The stream holds bytes that are no Opus packet." };
+      if (head && tags && pendingBytes > OPUS_PACKET_MAX_BYTES)
+        return { problem: "The stream holds bytes that are no Opus packet." };
     }
     ended = (flags & 0x04) !== 0;
     at = end;

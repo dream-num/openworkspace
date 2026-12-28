@@ -1,13 +1,15 @@
-import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Check, Hand, Play } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { computeTimekeeping, type MeetingAgendaView } from "@open-workspace/core/call-agenda";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
+import { computeTimekeeping } from "@open-workspace/core/call-agenda";
+import type { MeetingAgendaView } from "@open-workspace/core/call-agenda";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 /*
  * Meeting agenda pill and side panel (MA5; requirements-agent-host, AGH-140 to AGH-147, HAT-42 to HAT-46;
@@ -27,12 +29,18 @@ function formatClock(seconds: number): string {
 export function useCallAgenda(which: { call?: string; meeting?: string } | undefined, tick?: unknown) {
   const [view, setView] = useState<MeetingAgendaView>();
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const call = which?.call, meeting = which?.meeting;
+  const call = which?.call,
+    meeting = which?.meeting;
 
   const read = useCallback(() => {
     if (!call && !meeting) return;
-    void callCapability<MeetingAgendaView>("meet.agenda.get", call ? { call } : { meeting })
-      .then((next) => { setView(next); setNowMs(Date.now()); }, () => setView(undefined));
+    void callCapability<MeetingAgendaView>("meet.agenda.get", call ? { call } : { meeting }).then(
+      (loaded) => {
+        setView(loaded);
+        setNowMs(Date.now());
+      },
+      () => setView(undefined),
+    );
   }, [call, meeting]);
 
   useEffect(read, [read, tick]);
@@ -46,15 +54,21 @@ export function useCallAgenda(which: { call?: string; meeting?: string } | undef
     return () => window.clearInterval(timer);
   }, [active]);
 
-  const liveTimekeeping = view
-    ? computeTimekeeping(view.agenda, Math.max(nowMs, view.timekeeping.now))
-    : undefined;
+  const liveTimekeeping = view ? computeTimekeeping(view.agenda, Math.max(nowMs, view.timekeeping.now)) : undefined;
 
   return { view, timekeeping: liveTimekeeping ?? view?.timekeeping, refresh: read };
 }
 
 /** Compact stage status pill showing the current agenda item and time left for every participant (AGH-140). */
-export function AgendaPill({ view, timekeeping, onOpen }: { view?: MeetingAgendaView; timekeeping?: MeetingAgendaView["timekeeping"]; onOpen(): void }) {
+export function AgendaPill({
+  view,
+  timekeeping,
+  onOpen,
+}: {
+  view?: MeetingAgendaView;
+  timekeeping?: MeetingAgendaView["timekeeping"];
+  onOpen(): void;
+}) {
   const t = useT();
   if (!view) return null;
   const { agenda } = view;
@@ -63,26 +77,45 @@ export function AgendaPill({ view, timekeeping, onOpen }: { view?: MeetingAgenda
   if (!current && agenda.phase !== "closing") return null;
 
   const tk = timekeeping ?? view.timekeeping;
-  const timeText = current && tk.remainingSeconds !== undefined
-    ? tk.remainingSeconds < 0
-      ? t("meet.agenda.timeOver", { time: formatClock(tk.remainingSeconds) })
-      : t("meet.agenda.timeLeft", { time: formatClock(tk.remainingSeconds) })
-    : undefined;
+  const timeText =
+    current && tk.remainingSeconds !== undefined
+      ? tk.remainingSeconds < 0
+        ? t("meet.agenda.timeOver", { time: formatClock(tk.remainingSeconds) })
+        : t("meet.agenda.timeLeft", { time: formatClock(tk.remainingSeconds) })
+      : undefined;
   const stateClass = tk.overrun ? "overrun" : tk.warningReached ? "warn" : "";
 
   return (
-    <button type="button" className={`mc-agenda-pill ${stateClass}`} data-testid="agenda-pill" onClick={onOpen} aria-label={t("meet.panel.agenda")}>
+    <button
+      type="button"
+      className={`mc-agenda-pill ${stateClass}`}
+      data-testid="agenda-pill"
+      onClick={onOpen}
+      aria-label={t("meet.panel.agenda")}
+    >
       <span className="mc-agenda-step">
-        {current ? t("meet.agenda.progress", { current: currentIndex + 1, total: agenda.items.length }) : t("meet.agenda.phase.closing")}
+        {current
+          ? t("meet.agenda.progress", { current: currentIndex + 1, total: agenda.items.length })
+          : t("meet.agenda.phase.closing")}
       </span>
       <span className="mc-agenda-title">{current ? current.title : t("meet.agenda.closingTitle")}</span>
-      {timeText && <span className="mc-agenda-timer" data-testid="agenda-timer">{timeText}</span>}
+      {timeText && (
+        <span className="mc-agenda-timer" data-testid="agenda-timer">
+          {timeText}
+        </span>
+      )}
     </button>
   );
 }
 
 export function AgendaPanel({
-  call, view, timekeeping, host, isAppointer, hostingActive, refresh,
+  call,
+  view,
+  timekeeping,
+  host,
+  isAppointer,
+  hostingActive,
+  refresh,
 }: {
   call: string;
   view?: MeetingAgendaView;
@@ -96,7 +129,7 @@ export function AgendaPanel({
   const actions = usePendingAction();
   const busy = !!actions.pending;
   const [problem, setProblem] = useState<string>();
-  const [goalDraft, setGoalDraft] = useState("");
+  const [goalDraft, setGoalDraft] = useState(view?.agenda.goal ?? "");
   const [itemTitle, setItemTitle] = useState("");
   const [itemMinutes, setItemMinutes] = useState("10");
   const [parkText, setParkText] = useState("");
@@ -106,22 +139,29 @@ export function AgendaPanel({
   const [decideConfirmed, setDecideConfirmed] = useState(true);
   const [instruction, setInstruction] = useState("");
 
-  useEffect(() => {
+  const [agendaGoal, setAgendaGoal] = useState(view?.agenda.goal);
+  if (agendaGoal !== view?.agenda.goal) {
+    setAgendaGoal(view?.agenda.goal);
     setGoalDraft(view?.agenda.goal ?? "");
-  }, [view?.agenda.goal]);
+  }
 
-  const run = (work: () => Promise<unknown>, key = "agenda") => actions.run(key, async () => {
-    setProblem(undefined);
-    try {
-      await work();
-      refresh();
-    } catch (error) {
-      setProblem(errorText(error));
-    }
-  });
+  const run = (work: () => Promise<unknown>, key = "agenda") =>
+    actions.run(key, async () => {
+      setProblem(undefined);
+      try {
+        await work();
+        refresh();
+      } catch (error) {
+        setProblem(errorText(error));
+      }
+    });
 
   if (!view) {
-    return <div className="ma-panel"><LoadingBar placement="list" label={t("meet.agenda.loading")}/></div>;
+    return (
+      <div className="ma-panel">
+        <LoadingBar placement="list" label={t("meet.agenda.loading")} />
+      </div>
+    );
   }
 
   const { agenda, hands, missing } = view;
@@ -142,7 +182,9 @@ export function AgendaPanel({
     const minutes = Math.max(1, Math.min(480, Number.parseInt(itemMinutes, 10) || 10));
     const items = [
       ...agenda.items.map((item) => ({
-        id: item.id, title: item.title, minutes: item.minutes,
+        id: item.id,
+        title: item.title,
+        minutes: item.minutes,
         ...(item.owner ? { owner: item.owner } : {}),
         ...(item.ownerName ? { ownerName: item.ownerName } : {}),
         ...(item.notes ? { notes: item.notes } : {}),
@@ -167,13 +209,15 @@ export function AgendaPanel({
     if (!text) return;
     setDecideText("");
     setDecideDate("");
-    void run(() => callCapability("meet.agenda.decide", {
-      call,
-      kind: decideKind,
-      text,
-      ...(decideKind === "action" && decideDate ? { dueDate: decideDate } : {}),
-      confirmed: decideConfirmed,
-    }));
+    void run(() =>
+      callCapability("meet.agenda.decide", {
+        call,
+        kind: decideKind,
+        text,
+        ...(decideKind === "action" && decideDate ? { dueDate: decideDate } : {}),
+        confirmed: decideConfirmed,
+      }),
+    );
   };
 
   const sendInstruction = (event: FormEvent) => {
@@ -186,7 +230,11 @@ export function AgendaPanel({
 
   return (
     <div className="ma-panel" data-testid="agenda-panel">
-      {problem && <p className="ma-error" role="alert">{problem}</p>}
+      {problem && (
+        <p className="ma-error" role="alert">
+          {problem}
+        </p>
+      )}
 
       {/* Meeting goal */}
       <section className="ma-section">
@@ -203,7 +251,9 @@ export function AgendaPanel({
               placeholder={t("meet.agenda.goalPlaceholder")}
               aria-label={t("meet.agenda.goalHeading")}
             />
-            <button type="submit" className="ma-btn-tonal" disabled={busy}>{t("meet.agenda.save")}</button>
+            <button type="submit" className="ma-btn-tonal" disabled={busy}>
+              {t("meet.agenda.save")}
+            </button>
           </form>
         ) : (
           <p className="ma-goal-text">{agenda.goal || t("meet.agenda.noGoal")}</p>
@@ -212,9 +262,14 @@ export function AgendaPanel({
 
       {/* Current item & timekeeping */}
       {current && (
-        <section className={`ma-current ${tk.overrun ? "overrun" : tk.warningReached ? "warn" : ""}`} data-testid="agenda-current">
+        <section
+          className={`ma-current ${tk.overrun ? "overrun" : tk.warningReached ? "warn" : ""}`}
+          data-testid="agenda-current"
+        >
           <div className="ma-current-head">
-            <span className="ma-step-chip">{t("meet.agenda.progress", { current: currentIndex + 1, total: agenda.items.length })}</span>
+            <span className="ma-step-chip">
+              {t("meet.agenda.progress", { current: currentIndex + 1, total: agenda.items.length })}
+            </span>
             {tk.remainingSeconds !== undefined && (
               <span className="ma-time-badge">
                 {tk.remainingSeconds < 0
@@ -224,19 +279,51 @@ export function AgendaPanel({
             )}
           </div>
           <strong className="ma-current-title">{current.title}</strong>
-          {current.ownerName && <small className="ma-meta">{t("meet.agenda.owner", { name: current.ownerName })}</small>}
-          <div className="ma-bar" aria-hidden="true"><span style={{ width: `${pct}%` }}/></div>
-          {tk.overrun && <p className="ma-alert-note" role="status">{t("meet.agenda.overrunNotice")}</p>}
-          {!tk.overrun && tk.warningReached && <p className="ma-alert-note" role="status">{t("meet.agenda.warningNotice")}</p>}
+          {current.ownerName && (
+            <small className="ma-meta">{t("meet.agenda.owner", { name: current.ownerName })}</small>
+          )}
+          <div className="ma-bar" aria-hidden="true">
+            <span style={{ width: `${pct}%` }} />
+          </div>
+          {tk.overrun && (
+            <p className="ma-alert-note">
+              <output>{t("meet.agenda.overrunNotice")}</output>
+            </p>
+          )}
+          {!tk.overrun && tk.warningReached && (
+            <p className="ma-alert-note">
+              <output>{t("meet.agenda.warningNotice")}</output>
+            </p>
+          )}
           {host && (
             <div className="ma-actions">
-              <button type="button" className="ma-btn-primary" disabled={busy} onClick={() => void run(() => callCapability("meet.agenda.advance", { call, action: "next" }))}>
-                <Play size={16}/>{t("meet.agenda.nextItem")}
+              <button
+                type="button"
+                className="ma-btn-primary"
+                disabled={busy}
+                onClick={() => void run(() => callCapability("meet.agenda.advance", { call, action: "next" }))}
+              >
+                <Play size={16} />
+                {t("meet.agenda.nextItem")}
               </button>
-              <button type="button" className="ma-btn-outline" disabled={busy} onClick={() => void run(() => callCapability("meet.agenda.update", { call, extend: { itemId: current.id, addMinutes: 5 } }))}>
+              <button
+                type="button"
+                className="ma-btn-outline"
+                disabled={busy}
+                onClick={() =>
+                  void run(() =>
+                    callCapability("meet.agenda.update", { call, extend: { itemId: current.id, addMinutes: 5 } }),
+                  )
+                }
+              >
                 {t("meet.agenda.extendFive")}
               </button>
-              <button type="button" className="ma-btn-outline" disabled={busy} onClick={() => void run(() => callCapability("meet.agenda.advance", { call, action: "closing" }))}>
+              <button
+                type="button"
+                className="ma-btn-outline"
+                disabled={busy}
+                onClick={() => void run(() => callCapability("meet.agenda.advance", { call, action: "closing" }))}
+              >
                 {t("meet.agenda.moveClosing")}
               </button>
             </div>
@@ -248,13 +335,25 @@ export function AgendaPanel({
       {host && !current && (
         <div className="ma-actions">
           {agenda.phase === "planned" && agenda.items.length > 0 && (
-            <button type="button" className="ma-btn-primary" disabled={busy} onClick={() => void run(() => callCapability("meet.agenda.advance", { call, action: "open" }))}>
-              <Play size={16}/>{t("meet.agenda.start")}
+            <button
+              type="button"
+              className="ma-btn-primary"
+              disabled={busy}
+              onClick={() => void run(() => callCapability("meet.agenda.advance", { call, action: "open" }))}
+            >
+              <Play size={16} />
+              {t("meet.agenda.start")}
             </button>
           )}
           {agenda.phase === "closing" && (
-            <button type="button" className="ma-btn-primary" disabled={busy} onClick={() => void run(() => callCapability("meet.agenda.advance", { call, action: "close" }))}>
-              <Check size={16}/>{t("meet.agenda.finish")}
+            <button
+              type="button"
+              className="ma-btn-primary"
+              disabled={busy}
+              onClick={() => void run(() => callCapability("meet.agenda.advance", { call, action: "close" }))}
+            >
+              <Check size={16} />
+              {t("meet.agenda.finish")}
             </button>
           )}
         </div>
@@ -274,7 +373,9 @@ export function AgendaPanel({
           <h3>{t("meet.agenda.previousHeading")}</h3>
           {agenda.previousOpen.decisions.length > 0 && (
             <ul className="ma-simple-list">
-              {agenda.previousOpen.decisions.map((text, index) => <li key={`pd-${index}`}>{text}</li>)}
+              {agenda.previousOpen.decisions.map((text, index) => (
+                <li key={`pd-${index}`}>{text}</li>
+              ))}
             </ul>
           )}
           {agenda.previousOpen.actions.length > 0 && (
@@ -352,19 +453,30 @@ export function AgendaPanel({
               onChange={(event) => setItemMinutes(event.target.value)}
               aria-label={t("meet.agenda.minutesLabel")}
             />
-            <button type="submit" className="ma-btn-tonal" disabled={busy || !itemTitle.trim()}>{t("meet.agenda.add")}</button>
+            <button type="submit" className="ma-btn-tonal" disabled={busy || !itemTitle.trim()}>
+              {t("meet.agenda.add")}
+            </button>
           </form>
         )}
 
         {host && agenda.items.length > 0 && (
           <form className="ma-decide-form" onSubmit={recordOutcome}>
             <div className="ma-decide-row">
-              <SelectControl value={decideKind} onChange={(event) => setDecideKind(event.target.value as "decision" | "action")} aria-label={t("meet.agenda.outcomeKind")}>
+              <SelectControl
+                value={decideKind}
+                onChange={(event) => setDecideKind(event.target.value as "decision" | "action")}
+                aria-label={t("meet.agenda.outcomeKind")}
+              >
                 <option value="decision">{t("meet.agenda.kind.decision")}</option>
                 <option value="action">{t("meet.agenda.kind.action")}</option>
               </SelectControl>
               {decideKind === "action" && (
-                <input type="date" value={decideDate} onChange={(event) => setDecideDate(event.target.value)} aria-label={t("meet.agenda.dueDateLabel")}/>
+                <input
+                  type="date"
+                  value={decideDate}
+                  onChange={(event) => setDecideDate(event.target.value)}
+                  aria-label={t("meet.agenda.dueDateLabel")}
+                />
               )}
             </div>
             <input
@@ -376,10 +488,16 @@ export function AgendaPanel({
             />
             <div className="ma-decide-row">
               <label className="ma-check">
-                <input type="checkbox" checked={decideConfirmed} onChange={(event) => setDecideConfirmed(event.target.checked)}/>
+                <input
+                  type="checkbox"
+                  checked={decideConfirmed}
+                  onChange={(event) => setDecideConfirmed(event.target.checked)}
+                />
                 <span>{t("meet.agenda.confirmed")}</span>
               </label>
-              <button type="submit" className="ma-btn-tonal" disabled={busy || !decideText.trim()}>{t("meet.agenda.record")}</button>
+              <button type="submit" className="ma-btn-tonal" disabled={busy || !decideText.trim()}>
+                {t("meet.agenda.record")}
+              </button>
             </div>
           </form>
         )}
@@ -390,8 +508,14 @@ export function AgendaPanel({
         <div className="ma-section-head">
           <h3>{t("meet.agenda.handsHeading", { count: hands.length })}</h3>
           {host && hands.length > 0 && (
-            <button type="button" className="ma-btn-tonal" disabled={busy} onClick={() => void run(() => callCapability("meet.hand.next", { call }))}>
-              <Hand size={16}/>{t("meet.agenda.callNext")}
+            <button
+              type="button"
+              className="ma-btn-tonal"
+              disabled={busy}
+              onClick={() => void run(() => callCapability("meet.hand.next", { call }))}
+            >
+              <Hand size={16} />
+              {t("meet.agenda.callNext")}
             </button>
           )}
         </div>
@@ -433,7 +557,9 @@ export function AgendaPanel({
               placeholder={t("meet.agenda.parkPlaceholder")}
               aria-label={t("meet.agenda.parkPlaceholder")}
             />
-            <button type="submit" className="ma-btn-tonal" disabled={busy || !parkText.trim()}>{t("meet.agenda.park")}</button>
+            <button type="submit" className="ma-btn-tonal" disabled={busy || !parkText.trim()}>
+              {t("meet.agenda.park")}
+            </button>
           </form>
         )}
       </section>
@@ -450,7 +576,9 @@ export function AgendaPanel({
               placeholder={t("meet.agenda.instructPlaceholder")}
               aria-label={t("meet.agenda.instructPlaceholder")}
             />
-            <button type="submit" className="ma-btn-primary" {...actions.button("instruct", !instruction.trim())}>{t("meet.agenda.send")}</button>
+            <button type="submit" className="ma-btn-primary" {...actions.button("instruct", !instruction.trim())}>
+              {t("meet.agenda.send")}
+            </button>
           </form>
         </section>
       )}

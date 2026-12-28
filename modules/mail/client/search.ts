@@ -10,7 +10,14 @@ import type { MailFolder, MailSearch } from "@open-workspace/mail-contracts";
 
 export type SearchQuery = Omit<MailSearch, "limit" | "position">;
 
-const folders: Record<string, MailFolder> = { inbox: "inbox", sent: "sent", drafts: "drafts", draft: "drafts", anywhere: "all", all: "all" };
+const folders: Record<string, MailFolder> = {
+  inbox: "inbox",
+  sent: "sent",
+  drafts: "drafts",
+  draft: "drafts",
+  anywhere: "all",
+  all: "all",
+};
 
 /** A date as Gmail writes it in a search, 2024/01/31 or 2024-01-31, as the start of that day here. */
 function dayOf(value: string, zone: string): number | undefined {
@@ -29,27 +36,43 @@ export function parseSearch(input: string, zone: string): SearchQuery {
   const tokens = input.match(/-?[a-z]+:(?:"[^"]*"|\([^)]*\)|\S+)|"[^"]*"|\S+/gi) ?? [];
   for (const token of tokens) {
     const match = /^(-?)([a-z]+):(.*)$/i.exec(token);
-    const value = match?.[3].replace(/^"(.*)"$|^\((.*)\)$/, (_whole, quoted?: string, grouped?: string) => quoted ?? grouped ?? "").trim() ?? "";
+    const value =
+      match?.[3]
+        .replace(/^"(.*)"$|^\((.*)\)$/, (_whole, quoted?: string, grouped?: string) => quoted ?? grouped ?? "")
+        .trim() ?? "";
     const operator = match?.[2].toLowerCase();
-    if (operator === "from" || operator === "to" || operator === "subject" || operator === "body") { if (value) query[operator] = value; continue; }
+    if (operator === "from" || operator === "to" || operator === "subject" || operator === "body") {
+      if (value) query[operator] = value;
+      continue;
+    }
     if (operator === "after" || operator === "before") {
       const time = dayOf(value, zone);
-      if (time !== undefined) { query[operator] = time; continue; }
+      if (time !== undefined) {
+        query[operator] = time;
+        continue;
+      }
     }
-    if (operator === "has" && value.toLowerCase() === "attachment") { query.hasAttachment = match![1] !== "-"; continue; }
-    if (operator === "in" && folders[value.toLowerCase()]) { query.folder = folders[value.toLowerCase()]; continue; }
+    if (operator === "has" && value.toLowerCase() === "attachment") {
+      query.hasAttachment = match![1] !== "-";
+      continue;
+    }
+    if (operator === "in" && folders[value.toLowerCase()]) {
+      query.folder = folders[value.toLowerCase()];
+      continue;
+    }
     words.push(token.replace(/^"(.*)"$/, "$1"));
   }
   if (words.length) query.text = words.join(" ");
   return query;
 }
 
-const quote = (value: string) => /\s/.test(value) ? `(${value})` : value;
+const quote = (value: string) => (/\s/.test(value) ? `(${value})` : value);
 
 /** Writes a query back as the search box shows it, so that the options and the box say the same. */
 export function searchText(query: SearchQuery, zone: string): string {
   const parts: string[] = [];
-  for (const key of ["from", "to", "subject", "body"] as const) if (query[key]?.trim()) parts.push(`${key}:${quote(query[key]!.trim())}`);
+  for (const key of ["from", "to", "subject", "body"] as const)
+    if (query[key]?.trim()) parts.push(`${key}:${quote(query[key]!.trim())}`);
   if (query.after !== undefined) parts.push(`after:${dayText(query.after, zone)}`);
   if (query.before !== undefined) parts.push(`before:${dayText(query.before, zone)}`);
   if (query.hasAttachment !== undefined) parts.push(`${query.hasAttachment ? "" : "-"}has:attachment`);
@@ -59,4 +82,5 @@ export function searchText(query: SearchQuery, zone: string): string {
 }
 
 /** Whether a query asks anything beyond where to look. */
-export const asksSomething = (query: SearchQuery) => Object.entries(query).some(([key, value]) => key !== "folder" && value !== undefined && value !== "");
+export const asksSomething = (query: SearchQuery) =>
+  Object.entries(query).some(([key, value]) => key !== "folder" && value !== undefined && value !== "");

@@ -108,9 +108,17 @@
       "preview": "./preview.svg",
       "defaultPalette": "default",
       "palettes": [
-        { "id": "default", "label": "Default", "swatch": "#0b57d0", "darkSwatch": "#a8c7fa" }
+        {
+          "id": "default",
+          "label": "Default",
+          "swatch": "#0b57d0",
+          "darkSwatch": "#a8c7fa"
+        }
       ],
-      "themeColor": { "light": "#f8fafd", "dark": "#131314" }
+      "themeColor": {
+        "light": "#f8fafd",
+        "dark": "#131314"
+      }
     }
   },
   "dependencies": {

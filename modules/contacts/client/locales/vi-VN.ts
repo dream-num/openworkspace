@@ -7,7 +7,8 @@ export default {
   "contacts.address": "Dòng địa chỉ",
   "contacts.admin.allOrg": "Toàn bộ tổ chức",
   "contacts.admin.ask": "Hỏi thư ký của tôi",
-  "contacts.admin.askPrompt": "Giúp tôi sắp xếp các liên hệ bên ngoài dùng chung. Hỏi tôi về danh sách và đối tượng được xem, kiểm tra mục trùng lặp rồi cho tôi xem trước. Hãy chờ tôi xác nhận trước khi thêm bất kỳ mục nào.",
+  "contacts.admin.askPrompt":
+    "Giúp tôi sắp xếp các liên hệ bên ngoài dùng chung. Hỏi tôi về danh sách và đối tượng được xem, kiểm tra mục trùng lặp rồi cho tôi xem trước. Hãy chờ tôi xác nhận trước khi thêm bất kỳ mục nào.",
   "contacts.admin.contacts.external.name": "Danh bạ",
   "contacts.admin.create": "Thêm liên hệ bên ngoài",
   "contacts.admin.csv": "Nhập CSV",
@@ -17,7 +18,8 @@ export default {
   "contacts.admin.csvDone": "Đã thêm {count} liên hệ và bỏ qua {duplicates} mục trùng lặp.",
   "contacts.admin.csvFile": "Tệp CSV",
   "contacts.admin.csvInvalid": "Kiểm tra tiêu đề cột CSV, thông tin liên hệ và kích thước tệp rồi thử lại.",
-  "contacts.admin.csvLimit": "Chọn tệp CSV của Danh bạ Google hoặc Outlook có tối đa 500 liên hệ và không quá 512 KiB. Xác nhận ai có thể xem danh bạ trước khi nhập.",
+  "contacts.admin.csvLimit":
+    "Chọn tệp CSV của Danh bạ Google hoặc Outlook có tối đa 500 liên hệ và không quá 512 KiB. Xác nhận ai có thể xem danh bạ trước khi nhập.",
   "contacts.admin.csvPreview": "Xem trước dữ liệu nhập",
   "contacts.admin.csvSummary": "Sẽ thêm {count} liên hệ và bỏ qua {duplicates} mục trùng lặp. Hiển thị tối đa năm mục.",
   "contacts.admin.delete": "Xóa liên hệ bên ngoài",
@@ -25,7 +27,8 @@ export default {
   "contacts.admin.deleted": "Đã xóa liên hệ bên ngoài dùng chung.",
   "contacts.admin.departments": "Phòng ban có thể xem (bỏ chọn tất cả để cả tổ chức có thể xem)",
   "contacts.admin.edit": "Chỉnh sửa liên hệ bên ngoài",
-  "contacts.admin.lead": "Quản lý liên hệ bên ngoài (nhà cung cấp, đối tác, khách hàng) mà cả tổ chức có thể sử dụng trong PeoplePicker và Danh bạ.",
+  "contacts.admin.lead":
+    "Quản lý liên hệ bên ngoài (nhà cung cấp, đối tác, khách hàng) mà cả tổ chức có thể sử dụng trong PeoplePicker và Danh bạ.",
   "contacts.admin.moreContacts": "Tải thêm liên hệ",
   "contacts.admin.saved": "Đã lưu liên hệ bên ngoài dùng chung.",
   "contacts.admin.title": "Liên hệ bên ngoài dùng chung",
@@ -132,7 +135,8 @@ export default {
   "contacts.match": "Trường trùng khớp: {fields}",
   "contacts.merge": "Hợp nhất liên hệ",
   "contacts.mergeAll": "Hợp nhất tất cả",
-  "contacts.mergeConfirm": "Giữ {name} và hợp nhất {duplicate} vào mục này? Thông tin và nguồn của cả hai liên hệ sẽ được giữ lại.",
+  "contacts.mergeConfirm":
+    "Giữ {name} và hợp nhất {duplicate} vào mục này? Thông tin và nguồn của cả hai liên hệ sẽ được giữ lại.",
   "contacts.mergeFix.empty": "Không tìm thấy liên hệ trùng lặp.",
   "contacts.mergeFix.merge": "Hợp nhất",
   "contacts.mergeFix.title": "Hợp nhất và sửa",
@@ -201,5 +205,5 @@ export default {
   "contacts.undo": "Hoàn tác",
   "contacts.vcard": "vCard đã nhập",
   "contacts.video": "Video",
-  "contacts.year": "Năm (không bắt buộc)"
+  "contacts.year": "Năm (không bắt buộc)",
 };

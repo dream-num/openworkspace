@@ -27,9 +27,12 @@ test("the row window and full-result reductions use only projected values and a 
 });
 
 test("sums preserve fractional units across cancellation and scientific notation", () => {
-  const sum = (values: number[]) => selectRows(values.map(amount => ({ amount })),
-    { columnNames: ["amount"], rowCount: values.length, sampleRows: [] },
-    { aggregate: { operation: "sum", column: "amount" } }).aggregate?.value;
+  const sum = (values: number[]) =>
+    selectRows(
+      values.map((amount) => ({ amount })),
+      { columnNames: ["amount"], rowCount: values.length, sampleRows: [] },
+      { aggregate: { operation: "sum", column: "amount" } },
+    ).aggregate?.value;
   assert.equal(sum([0.1, 0.2]), 0.3);
   assert.equal(sum([99999999999999, 0.01, -99999999999999]), 0.01);
   assert.equal(sum([-1e-7, 3e-7]), 2e-7);

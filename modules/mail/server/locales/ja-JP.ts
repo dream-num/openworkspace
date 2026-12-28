@@ -1,13 +1,16 @@
 export default {
-  "mail.accounts.application": "組織の {provider} アプリが未設定です。管理者が［管理コンソール › アプリ › メール］で設定できます。",
+  "mail.accounts.application":
+    "組織の {provider} アプリが未設定です。管理者が［管理コンソール › アプリ › メール］で設定できます。",
   "mail.accounts.disabled": "組織の管理者が外部メール アカウントを無効にしています。",
-  "mail.accounts.imap": "組織ではまだ IMAP サーバーが許可されていません。管理者が［管理コンソール › アプリ › メール］で指定できます。",
+  "mail.accounts.imap":
+    "組織ではまだ IMAP サーバーが許可されていません。管理者が［管理コンソール › アプリ › メール］で指定できます。",
   "mail.accounts.providerDisabled": "組織ではここでのメールボックスの接続を許可していません。",
   "mail.accounts.secrets": "このサーバーは暗号化されたシークレットを保存しません。",
   "mail.delivery.gmail": "Gmail はメール受け付け後の処理結果を通知しません。",
   "mail.delivery.imap": "SMTP で確認できるのはサーバーがメールを受け付けたことだけで、その後の結果はわかりません。",
   "mail.delivery.microsoft": "Microsoft Graph はメール受け付け後の処理結果を通知しません。",
-  "mail.delivery.missingRecord": "このメールの配信記録はありません。ワークスペースから送信されていないか、組織の配信記録の保存期間を過ぎています。",
+  "mail.delivery.missingRecord":
+    "このメールの配信記録はありません。ワークスペースから送信されていないか、組織の配信記録の保存期間を過ぎています。",
   "mail.gateway.connected": "{host}:{port} ({security}) に接続しました。",
   "mail.gateway.failed": "設定したゲートウェイに SMTP 接続できませんでした。",
   "mail.gateway.hostedOnly": "この組織のメールサーバーでホストされているドメインを選択してください。",
@@ -17,16 +20,20 @@ export default {
   "mail.import.notify.started": "{actor} さんがメールボックスのコピーを開始しました。",
   "mail.outbound.problem.credentials": "標準メールサーバーのアドレス に認証情報を埋め込むことはできません。",
   "mail.outbound.problem.empty": "標準メールサーバーのアドレス を空にすることはできません。",
-  "mail.outbound.problem.local": "ローカルテストはこのマシンでのみ待ち受けます。127.0.0.1、localhost または unix:// ソケットを使用してください。",
+  "mail.outbound.problem.local":
+    "ローカルテストはこのマシンでのみ待ち受けます。127.0.0.1、localhost または unix:// ソケットを使用してください。",
   "mail.outbound.problem.noAnswer": "組織の標準メールサーバーが応答しません: {detail}",
-  "mail.outbound.problem.noServer": "組織にメールサーバーがありません。管理者は［管理コンソール › アプリ › メール］で標準メールサービスを設定できます。",
+  "mail.outbound.problem.noServer":
+    "組織にメールサーバーがありません。管理者は［管理コンソール › アプリ › メール］で標準メールサービスを設定できます。",
   "mail.outbound.problem.notReady": "標準メールサーバーが準備未完了と報告しました。",
   "mail.outbound.problem.protocol": "標準メールサーバーには unix://、HTTP、HTTPS で接続できます。",
   "mail.outbound.problem.remote": "別のマシンのインスタンスには HTTPS または unix:// ソケットで接続します。",
-  "mail.outbound.problem.socket": "unix:// 形式のメールサーバーのアドレスには unix:///var/run/open-workspace-mail.sock のようなソケットの絶対パスを指定してください。",
+  "mail.outbound.problem.socket":
+    "unix:// 形式のメールサーバーのアドレスには unix:///var/run/open-workspace-mail.sock のようなソケットの絶対パスを指定してください。",
   "mail.outbound.problem.space": "標準メールサーバーのアドレス に空白文字は使えません。",
   "mail.outbound.problem.syntax": "標準メールサーバーのアドレス が無効です。",
-  "mail.outbound.problem.unset": "メールサーバーのアドレスが未設定です。管理者は［管理コンソール › アプリ › メール］で設定できます。",
+  "mail.outbound.problem.unset":
+    "メールサーバーのアドレスが未設定です。管理者は［管理コンソール › アプリ › メール］で設定できます。",
   "mail.sync.arrival": "新着メールがあります。",
   "mail.welcome.guide": "スタートガイドを読む",
   "mail.welcome.hello": "あなたのワークスペース エージェントです。",
@@ -34,11 +41,14 @@ export default {
   "mail.welcome.people": "同僚を探す",
   "mail.welcome.phone": "スマートフォンでワークスペースを開く",
   "mail.welcome.subject": "Open Workspace へようこそ",
-  "mail.welcome.work": "管理者がモデルを接続したら、「エージェント」を開いてください。アップロードしたファイルの読み取りや今週の予定の整理、チームへの招待文の作成をお手伝いします。",
+  "mail.welcome.work":
+    "管理者がモデルを接続したら、「エージェント」を開いてください。アップロードしたファイルの読み取りや今週の予定の整理、チームへの招待文の作成をお手伝いします。",
   "mail.refusal.notConnected": "メールボックス {address} は接続されていません。",
-  "mail.refusal.gmailShared": "Gmail では、共有されているメールボックスの一覧を取得できません。メールボックスのアドレスを入力してください。",
+  "mail.refusal.gmailShared":
+    "Gmail では、共有されているメールボックスの一覧を取得できません。メールボックスのアドレスを入力してください。",
   "mail.refusal.mailbox": "メールボックス {address} を使う権限がありません。",
   "mail.refusal.draft": "このメールは下書きではありません。",
   "mail.refusal.shared": "共有メールボックス {address} はありません。",
-  "mail.refusal.noMailbox": "このユーザーは、組織のメールサーバーにまだメールボックスを持っていません。先に割り当ててください。",
+  "mail.refusal.noMailbox":
+    "このユーザーは、組織のメールサーバーにまだメールボックスを持っていません。先に割り当ててください。",
 };

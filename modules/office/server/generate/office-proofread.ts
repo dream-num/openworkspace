@@ -1,8 +1,8 @@
 import { preservesFigures } from "@open-workspace/server-core/models";
-import { formatCell, parseRangeBounds } from "./sheets-ai.ts";
-import type { ProofreadCategory, ProofreadSuggestion } from "./docs-ai.ts";
 import type { Cell } from "../tools/sheets.ts";
 import type { PresentationView } from "../tools/slides.ts";
+import type { ProofreadCategory, ProofreadSuggestion } from "./docs-ai.ts";
+import { formatCell, parseRangeBounds } from "./sheets-ai.ts";
 
 export interface SheetTextEntry {
   cell: string;
@@ -34,7 +34,9 @@ const HAS_WORD_CHARS = /[\p{L}]/u;
 /** Extracts non-formula, non-numeric text cells with A1 coordinates from a `readSheet` view. */
 export function extractSheetTextEntries(values: Cell[][], rangeRef: string | undefined): SheetTextEntry[] {
   if (!values.length) return [];
-  const origin = rangeRef ? parseRangeBounds(rangeRef) : { top: 0, left: 0, bottom: values.length - 1, right: (values[0]?.length ?? 1) - 1 };
+  const origin = rangeRef
+    ? parseRangeBounds(rangeRef)
+    : { top: 0, left: 0, bottom: values.length - 1, right: (values[0]?.length ?? 1) - 1 };
   const entries: SheetTextEntry[] = [];
   for (let r = 0; r < values.length && entries.length < MAX_PROOFREAD_CELLS; r++) {
     const row = values[r] ?? [];
@@ -94,7 +96,12 @@ export function extractSlideTextEntries(deck: PresentationView, slideId?: string
     }
     const notes = slide.notes?.trim();
     if (notes && HAS_WORD_CHARS.test(notes)) {
-      entries.push({ slideId: slide.id, slideNumber: slide.number, elementId: SLIDE_NOTES_ELEMENT_ID, text: slide.notes! });
+      entries.push({
+        slideId: slide.id,
+        slideNumber: slide.number,
+        elementId: SLIDE_NOTES_ELEMENT_ID,
+        text: slide.notes!,
+      });
     }
   }
   return entries;

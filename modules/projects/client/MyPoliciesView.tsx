@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { FileText, Lock, ShieldCheck } from "@open-workspace/client-core/ui/icons";
-import { policiesApi, type PolicyAnswerResult, type PolicyView } from "./policy-api";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { policiesApi } from "./policy-api";
+import type { PolicyAnswerResult, PolicyView } from "./policy-api";
 
 /*
  * BP84-Lite — "My policies" View (DEC-BP-080 to 082, DEC-BP-AT-26 to 28).
@@ -39,28 +42,35 @@ export function MyPoliciesView({ locale, initialPolicyId }: MyPoliciesViewProps)
   const [answering, setAnswering] = useState(false);
   const [answerResult, setAnswerResult] = useState<PolicyAnswerResult | null>(null);
 
-  const loadPolicies = useCallback(async (dateFilter?: string) => {
-    setLoading(true);
-    setError("");
-    try {
-      const effectiveDate = dateFilter !== undefined ? dateFilter : asOfDate;
-      const res = await policiesApi.mine(effectiveDate ? { asOf: effectiveDate } : {});
-      setPolicies(res.policies);
-      setSelectedId((prev) => {
-        if (initialPolicyId && res.policies.some((p) => p.id === initialPolicyId)) return initialPolicyId;
-        if (prev && res.policies.some((p) => p.id === prev)) return prev;
-        return res.policies[0]?.id ?? null;
-      });
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [asOfDate]);
+  const loadPolicies = useCallback(
+    async (dateFilter?: string) => {
+      setLoading(true);
+      setError("");
+      try {
+        const effectiveDate = dateFilter !== undefined ? dateFilter : asOfDate;
+        const res = await policiesApi.mine(effectiveDate ? { asOf: effectiveDate } : {});
+        setPolicies(res.policies);
+        setSelectedId((prev) => {
+          if (initialPolicyId && res.policies.some((p) => p.id === initialPolicyId)) return initialPolicyId;
+          if (prev && res.policies.some((p) => p.id === prev)) return prev;
+          return res.policies[0]?.id ?? null;
+        });
+      } catch (err) {
+        setError(errorText(err));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [asOfDate],
+  );
 
-  useEffect(() => {
-    void loadPolicies();
-  }, [loadPolicies]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadPolicies();
+      }),
+    [loadPolicies],
+  );
 
   async function handleSelectPolicy(policy: PolicyView) {
     setSelectedId(policy.id);
@@ -153,9 +163,14 @@ export function MyPoliciesView({ locale, initialPolicyId }: MyPoliciesViewProps)
         </div>
       </form>
 
-      {error && <p className="dc-error" role="alert">{error}</p>}
+      {error && (
+        <p className="dc-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {answerResult && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The policy answer groups a result heading and supporting details. Output only permits phrasing content.
         <div className="dc-policy-answer-card" role="status" data-testid="policy-date-answer">
           <div className="dc-policy-answer-head">
             <ShieldCheck size={16} aria-hidden />
@@ -175,51 +190,53 @@ export function MyPoliciesView({ locale, initialPolicyId }: MyPoliciesViewProps)
       )}
 
       {loading ? (
-        <LoadingBar label={t("projects.policies.loading")}/>
+        <LoadingBar label={t("projects.policies.loading")} />
       ) : policies.length === 0 ? (
-        <p className="dc-empty" data-testid="policies-empty-state">{t("projects.policies.empty")}</p>
+        <p className="dc-empty" data-testid="policies-empty-state">
+          {t("projects.policies.empty")}
+        </p>
       ) : (
         <div className="dc-policy-grid">
-          <div className="dc-policy-list" role="list" data-testid="my-policies-list">
+          <ul className="dc-policy-list" data-testid="my-policies-list">
             {policies.map((policy) => (
-              <button
-                key={policy.id}
-                type="button"
-                role="listitem"
-                data-testid={`policy-card-${policy.slug}`}
-                className={selected?.id === policy.id ? "dc-policy-card dc-policy-card-active" : "dc-policy-card"}
-                onClick={() => void handleSelectPolicy(policy)}
-              >
-                <div className="dc-policy-card-head">
-                  <span className="dc-policy-card-title">{policy.title}</span>
-                  <div className="dc-policy-card-badges">
-                    <span className="dc-policy-version-chip" data-testid={`policy-version-${policy.slug}`}>
-                      {t("projects.policies.versionBadge", { version: policy.versionNumber })}
-                    </span>
-                    {policy.updatedSinceLastOpened && (
-                      <span className="dc-policy-updated-pill" data-testid={`policy-updated-${policy.slug}`}>
-                        {t("projects.policies.updatedPill")}
+              <li key={policy.id}>
+                <button
+                  type="button"
+                  data-testid={`policy-card-${policy.slug}`}
+                  className={selected?.id === policy.id ? "dc-policy-card dc-policy-card-active" : "dc-policy-card"}
+                  onClick={() => void handleSelectPolicy(policy)}
+                >
+                  <div className="dc-policy-card-head">
+                    <span className="dc-policy-card-title">{policy.title}</span>
+                    <div className="dc-policy-card-badges">
+                      <span className="dc-policy-version-chip" data-testid={`policy-version-${policy.slug}`}>
+                        {t("projects.policies.versionBadge", { version: policy.versionNumber })}
                       </span>
-                    )}
+                      {policy.updatedSinceLastOpened && (
+                        <span className="dc-policy-updated-pill" data-testid={`policy-updated-${policy.slug}`}>
+                          {t("projects.policies.updatedPill")}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <p className="dc-policy-card-summary">{policy.summary}</p>
-                <div className="dc-policy-card-meta">
-                  <span>
-                    <Lock size={14} aria-hidden />{" "}
-                    {t("projects.policies.effectiveFromLabel", {
-                      date: formatDateOnly(policy.effectiveFrom, locale),
-                    })}
-                  </span>
-                  <span>
-                    {policy.departmentIds.length === 0
-                      ? t("projects.policies.scopeOrgWide")
-                      : t("projects.policies.scopeDepartment")}
-                  </span>
-                </div>
-              </button>
+                  <p className="dc-policy-card-summary">{policy.summary}</p>
+                  <div className="dc-policy-card-meta">
+                    <span>
+                      <Lock size={14} aria-hidden />{" "}
+                      {t("projects.policies.effectiveFromLabel", {
+                        date: formatDateOnly(policy.effectiveFrom, locale),
+                      })}
+                    </span>
+                    <span>
+                      {policy.departmentIds.length === 0
+                        ? t("projects.policies.scopeOrgWide")
+                        : t("projects.policies.scopeDepartment")}
+                    </span>
+                  </div>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
 
           {selected && (
             <article className="dc-policy-detail" data-testid="policy-detail-card">
@@ -240,14 +257,15 @@ export function MyPoliciesView({ locale, initialPolicyId }: MyPoliciesViewProps)
                     href={`#/drive/file/${encodeURIComponent(selected.driveFileId)}`}
                     data-testid="policy-drive-file-link"
                   >
-                    <FileText size={14} aria-hidden />{" "}
-                    {t("projects.policies.openLockedFile")}
+                    <FileText size={14} aria-hidden /> {t("projects.policies.openLockedFile")}
                     {selected.pinnedFileVersion ? ` (v${selected.pinnedFileVersion})` : ""}
                   </a>
                 )}
               </header>
 
-              <p className="dc-policy-detail-rules" data-testid="policy-detail-rules">{selected.rulesText}</p>
+              <p className="dc-policy-detail-rules" data-testid="policy-detail-rules">
+                {selected.rulesText}
+              </p>
 
               {Object.keys(selected.policyLimits).length > 0 && (
                 <div className="dc-policy-limits" data-testid="policy-detail-limits">

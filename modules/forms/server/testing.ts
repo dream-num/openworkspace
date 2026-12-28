@@ -9,7 +9,16 @@ import type { FormsRepository, StoredForm, StoredFormResponse } from "./reposito
 
 export function formsRepositoryTests(
   name: string,
-  create: () => Promise<{ repo: FormsRepository; seedFiles?: (ids: { formFileId: string; baseFileId: string; sheetFileId: string; uploadFileId: string }) => Promise<void>; close?: () => Promise<void> }>,
+  create: () => Promise<{
+    repo: FormsRepository;
+    seedFiles?: (ids: {
+      formFileId: string;
+      baseFileId: string;
+      sheetFileId: string;
+      uploadFileId: string;
+    }) => Promise<void>;
+    close?: () => Promise<void>;
+  }>,
 ) {
   test(`${name}: form CRUD, response dedup, rate limits, single-use challenges, uploads, and sheet sync state`, async () => {
     const env = await create();
@@ -34,7 +43,17 @@ export function formsRepositoryTests(
         description: "Tell us what you think",
         theme: defaultTheme(),
         sections: [{ id: "s1", title: "Main", order: 0, nextAction: { kind: "submit" } }],
-        questions: [{ id: "q1", sectionId: "s1", order: 0, type: "short_answer", title: "Name", required: true, baseFieldId: "fld-1" }],
+        questions: [
+          {
+            id: "q1",
+            sectionId: "s1",
+            order: 0,
+            type: "short_answer",
+            title: "Name",
+            required: true,
+            baseFieldId: "fld-1",
+          },
+        ],
         quizConfig: defaultQuizConfig(),
         publishing: defaultPublishing(),
         postSubmit: defaultPostSubmit(),
@@ -56,7 +75,10 @@ export function formsRepositoryTests(
 
       // Optimistic concurrency update
       assert.equal(await repo.updateForm({ ...form, title: "Stale", version: 2 }, 99), false);
-      assert.equal(await repo.updateForm({ ...form, title: "Updated Title", version: 2, updatedAt: now + 10 }, 1), true);
+      assert.equal(
+        await repo.updateForm({ ...form, title: "Updated Title", version: 2, updatedAt: now + 10 }, 1),
+        true,
+      );
       assert.equal((await repo.getForm("default", "form-1"))?.title, "Updated Title");
 
       // Dedup keys
@@ -65,10 +87,23 @@ export function formsRepositoryTests(
 
       // Responses + unique dedupHash enforcement (multiple NULL dedupHash allowed; duplicate non-NULL refused!)
       const r1: StoredFormResponse = {
-        id: "resp-1", workspaceId: "default", formId: "form-1", baseRecordId: "rec-1",
-        respondentUserId: null, dedupHash: "hmac-user-1", respondentInputEmail: null,
-        scoreEarned: null, scorePossible: null, gradeStatus: "none", gradeReleasedAt: null,
-        manualGrades: {}, answers: { q1: "Anon 1" }, recordLocked: false, version: 1, createdAt: now + 1, updatedAt: now + 1,
+        id: "resp-1",
+        workspaceId: "default",
+        formId: "form-1",
+        baseRecordId: "rec-1",
+        respondentUserId: null,
+        dedupHash: "hmac-user-1",
+        respondentInputEmail: null,
+        scoreEarned: null,
+        scorePossible: null,
+        gradeStatus: "none",
+        gradeReleasedAt: null,
+        manualGrades: {},
+        answers: { q1: "Anon 1" },
+        recordLocked: false,
+        version: 1,
+        createdAt: now + 1,
+        updatedAt: now + 1,
       };
       assert.equal(await repo.createResponse(r1), true);
       assert.equal(await repo.hasResponseByDedupHash("default", "form-1", "hmac-user-1"), true);
@@ -76,8 +111,22 @@ export function formsRepositoryTests(
       assert.equal(await repo.createResponse({ ...r1, id: "resp-dup", baseRecordId: "rec-dup" }), false);
 
       // Two responses with NULL dedupHash both succeed!
-      const r2: StoredFormResponse = { ...r1, id: "resp-2", baseRecordId: "rec-2", respondentUserId: "bob", dedupHash: null, createdAt: now + 2 };
-      const r3: StoredFormResponse = { ...r1, id: "resp-3", baseRecordId: "rec-3", respondentUserId: "bob", dedupHash: null, createdAt: now + 3 };
+      const r2: StoredFormResponse = {
+        ...r1,
+        id: "resp-2",
+        baseRecordId: "rec-2",
+        respondentUserId: "bob",
+        dedupHash: null,
+        createdAt: now + 2,
+      };
+      const r3: StoredFormResponse = {
+        ...r1,
+        id: "resp-3",
+        baseRecordId: "rec-3",
+        respondentUserId: "bob",
+        dedupHash: null,
+        createdAt: now + 3,
+      };
       assert.equal(await repo.createResponse(r2), true);
       assert.equal(await repo.createResponse(r3), true);
       assert.equal(await repo.countResponses("default", "form-1"), 3);
@@ -103,8 +152,13 @@ export function formsRepositoryTests(
 
       // Single-use local challenges
       await repo.createChallenge({
-        workspaceId: "default", nonce: "n-1", formId: "form-1", clientHash: "ip:abc",
-        expectedAnswer: "14", expiresAt: now + 60_000, usedAt: null,
+        workspaceId: "default",
+        nonce: "n-1",
+        formId: "form-1",
+        clientHash: "ip:abc",
+        expectedAnswer: "14",
+        expiresAt: now + 60_000,
+        usedAt: null,
       });
       const storedCh = await repo.getChallenge("default", "n-1");
       assert.equal(storedCh?.expectedAnswer, "14");
@@ -116,9 +170,18 @@ export function formsRepositoryTests(
 
       // Uploads tracking
       await repo.createUpload({
-        id: "up-1", workspaceId: "default", formId: "form-1", responseId: null, questionId: "q1",
-        driveFileId: ids.uploadFileId, fileName: "doc.pdf", mediaType: "application/pdf",
-        sizeBytes: 1024, scanStatus: "clean", uploadedBy: "bob", createdAt: now,
+        id: "up-1",
+        workspaceId: "default",
+        formId: "form-1",
+        responseId: null,
+        questionId: "q1",
+        driveFileId: ids.uploadFileId,
+        fileName: "doc.pdf",
+        mediaType: "application/pdf",
+        sizeBytes: 1024,
+        scanStatus: "clean",
+        uploadedBy: "bob",
+        createdAt: now,
       });
       await repo.linkUploadsToResponse("default", "form-1", ["up-1"], "resp-2");
       assert.equal((await repo.getUpload("default", "up-1"))?.responseId, "resp-2");
@@ -126,8 +189,12 @@ export function formsRepositoryTests(
 
       // Sheet sync state
       await repo.putSheetSyncState({
-        workspaceId: "default", formId: "form-1", sheetFileId: ids.sheetFileId,
-        lastSyncedAt: now + 100, syncedCount: 3, rowMap: { "resp-1": 2, "resp-2": 3, "resp-3": 4 },
+        workspaceId: "default",
+        formId: "form-1",
+        sheetFileId: ids.sheetFileId,
+        lastSyncedAt: now + 100,
+        syncedCount: 3,
+        rowMap: { "resp-1": 2, "resp-2": 3, "resp-3": 4 },
       });
       assert.equal((await repo.getSheetSyncState("default", "form-1"))?.syncedCount, 3);
 

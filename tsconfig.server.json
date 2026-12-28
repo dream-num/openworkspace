@@ -12,5 +12,15 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["platform/core", "platform/intl", "platform/server-core", "platform/database", "modules/*/server", "protocols", "connectors", "apps/api", "apps/cli"]
+  "include": [
+    "platform/core",
+    "platform/intl",
+    "platform/server-core",
+    "platform/database",
+    "modules/*/server",
+    "protocols",
+    "connectors",
+    "apps/api",
+    "apps/cli"
+  ]
 }

@@ -1,9 +1,14 @@
-import {
-  fromDirectoryEntry, type AddressBookCard, type AddressBookEntry, type DirectoryBrowseFilter, type DirectoryBrowseResult,
+import { fromDirectoryEntry } from "@open-workspace/core/address-book";
+import type {
+  AddressBookCard,
+  AddressBookEntry,
+  DirectoryBrowseFilter,
+  DirectoryBrowseResult,
 } from "@open-workspace/core/address-book";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { ancestorIdsOf, formatDepartmentPath } from "@open-workspace/core/departments";
-import { DEFAULT_DIRECTORY_VISIBLE_FIELDS, directorySettingKeys, type DirectoryAdminSettings } from "@open-workspace/core/directory-admin";
+import { DEFAULT_DIRECTORY_VISIBLE_FIELDS, directorySettingKeys } from "@open-workspace/core/directory-admin";
+import type { DirectoryAdminSettings } from "@open-workspace/core/directory-admin";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Member } from "@open-workspace/core/organization";
 import type { GroupCardMember } from "@open-workspace/core/people";
@@ -13,8 +18,10 @@ import type { AddressBookDirectoryPort } from "@open-workspace/server-core/addre
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { activeAdminScopesFor, coveredDepartmentIds, isOrgAdmin } from "./admin-scopes.ts";
 import { visibleDepartmentIdsFor } from "./departments.ts";
-import { groupSight, peopleDirectory, visibleDirectoryGroups, type DirectorySources } from "./people.ts";
-import { directoryCandidates, type OrganizationRepository } from "./repository.ts";
+import { groupSight, peopleDirectory, visibleDirectoryGroups } from "./people.ts";
+import type { DirectorySources } from "./people.ts";
+import { directoryCandidates } from "./repository.ts";
+import type { OrganizationRepository } from "./repository.ts";
 
 /*
  * Visibility-enforced organization directory port for BP50 (CNT-001, CNT-004, CNT-007):
@@ -52,7 +59,8 @@ export function createAddressBookDirectory(options: {
       configuration.value<string[]>(directorySettingKeys.visibleFields, at),
     ]);
     const sharing = rawSharing === "disabled" || rawSharing === false ? "disabled" : "enabled";
-    const externalSharing = rawExternal === "none" || rawExternal === "all_contacts" ? rawExternal : "organization_users";
+    const externalSharing =
+      rawExternal === "none" || rawExternal === "all_contacts" ? rawExternal : "organization_users";
     const visibleFields = Array.isArray(rawVisible) ? rawVisible : [...DEFAULT_DIRECTORY_VISIBLE_FIELDS];
     return {
       workspace,
@@ -85,7 +93,7 @@ export function createAddressBookDirectory(options: {
       activeAdminScopesFor(repository, context.workspace, context.actor.id),
     ]);
     const visibleDepts = await visibleDepartmentIdsFor(repository, configuration, context, allDepts);
-    const byId = new Map(allDepts.map(d => [d.id, d]));
+    const byId = new Map(allDepts.map((d) => [d.id, d]));
     const allowed = new Set<string>();
     const addWithAncestors = (deptId: string | null) => {
       if (!deptId) return;
@@ -107,15 +115,15 @@ export function createAddressBookDirectory(options: {
     allDepts: Awaited<ReturnType<OrganizationRepository["departments"]>>,
     visibleDepts: Set<string> | undefined,
   ) {
-    const byId = new Map(allDepts.map(d => [d.id, d]));
+    const byId = new Map(allDepts.map((d) => [d.id, d]));
     const displayPaths = new Map<string, string>();
     const visibleList: { id: string; name: string; displayPath: string }[] = [];
     for (const d of allDepts) {
       if (d.state !== "active") continue;
       if (visibleDepts && !visibleDepts.has(d.id)) continue;
       const names = ancestorIdsOf(d.path)
-        .filter(id => !visibleDepts || visibleDepts.has(id))
-        .map(id => byId.get(id)?.name ?? id);
+        .filter((id) => !visibleDepts || visibleDepts.has(id))
+        .map((id) => byId.get(id)?.name ?? id);
       const displayPath = formatDepartmentPath(names);
       displayPaths.set(d.id, displayPath);
       visibleList.push({ id: d.id, name: d.name, displayPath });
@@ -134,8 +142,10 @@ export function createAddressBookDirectory(options: {
     if (userId === actorId) return true;
     const dm = memberDepts.get(userId);
     if (!dm) return false;
-    return (dm.primaryDepartmentId !== null && visibleDepts.has(dm.primaryDepartmentId))
-      || dm.secondaryDepartmentIds.some(d => visibleDepts.has(d));
+    return (
+      (dm.primaryDepartmentId !== null && visibleDepts.has(dm.primaryDepartmentId)) ||
+      dm.secondaryDepartmentIds.some((d) => visibleDepts.has(d))
+    );
   }
 
   function memberToEntry(
@@ -144,8 +154,10 @@ export function createAddressBookDirectory(options: {
     displayPaths: Map<string, string>,
     visibility?: { fullView: boolean; visibleFields?: Set<string> },
   ): AddressBookEntry {
-    const showTitle = !visibility || visibility.fullView || !visibility.visibleFields || visibility.visibleFields.has("title");
-    const showDepartment = !visibility || visibility.fullView || !visibility.visibleFields || visibility.visibleFields.has("department");
+    const showTitle =
+      !visibility || visibility.fullView || !visibility.visibleFields || visibility.visibleFields.has("title");
+    const showDepartment =
+      !visibility || visibility.fullView || !visibility.visibleFields || visibility.visibleFields.has("department");
     const primaryDeptId = memberDepts.get(member.userId)?.primaryDepartmentId ?? undefined;
     const visibleDeptPath = primaryDeptId ? displayPaths.get(primaryDeptId) : undefined;
     return {
@@ -157,20 +169,32 @@ export function createAddressBookDirectory(options: {
       ...(member.picture ? { picture: member.picture } : {}),
       ...(member.reading ? { reading: member.reading } : {}),
       ...(member.title && showTitle ? { title: member.title } : {}),
-      ...(primaryDeptId && visibleDeptPath && showDepartment ? { departmentId: primaryDeptId, departmentPath: visibleDeptPath } : {}),
+      ...(primaryDeptId && visibleDeptPath && showDepartment
+        ? { departmentId: primaryDeptId, departmentPath: visibleDeptPath }
+        : {}),
       ...(member.role === "guest" ? { guest: true as const } : {}),
       rank: "directory",
     };
   }
 
-  function matchesQuery(entry: Pick<AddressBookEntry, "name" | "reading" | "email" | "title" | "departmentPath">, query: string, locale: string): boolean {
+  function matchesQuery(
+    entry: Pick<AddressBookEntry, "name" | "reading" | "email" | "title" | "departmentPath">,
+    query: string,
+    locale: string,
+  ): boolean {
     const phrase = query.trim();
     if (!phrase) return true;
     const direct = fold(phrase);
-    const values = [entry.name, entry.reading ?? "", entry.email ?? "", entry.title ?? "", entry.departmentPath ?? ""].filter(Boolean);
-    if (values.some(v => fold(v).includes(direct))) return true;
+    const values = [
+      entry.name,
+      entry.reading ?? "",
+      entry.email ?? "",
+      entry.title ?? "",
+      entry.departmentPath ?? "",
+    ].filter(Boolean);
+    if (values.some((v) => fold(v).includes(direct))) return true;
     const q = searchQuery(phrase);
-    return Boolean(q.match(values.map(v => indexText("dir", v, contentLanguage(v, locale)))));
+    return Boolean(q.match(values.map((v) => indexText("dir", v, contentLanguage(v, locale)))));
   }
 
   async function browse(context: ExecutionContext, filter: DirectoryBrowseFilter): Promise<DirectoryBrowseResult> {
@@ -200,7 +224,7 @@ export function createAddressBookDirectory(options: {
     const groups = await visibleDirectoryGroups(repository, context, visibleDepts);
 
     if (filter.departmentId) {
-      const dept = allDepts.find(d => d.id === filter.departmentId && d.state === "active");
+      const dept = allDepts.find((d) => d.id === filter.departmentId && d.state === "active");
       if (!dept || (visibleDepts && !visibleDepts.has(dept.id))) {
         throw new WorkspaceError("not_found", "Department not found.");
       }
@@ -208,10 +232,10 @@ export function createAddressBookDirectory(options: {
 
     let groupMemberUserIds: Set<string> | undefined;
     if (filter.groupId) {
-      const targetGroup = groups.find(g => g.id === filter.groupId);
+      const targetGroup = groups.find((g) => g.id === filter.groupId);
       if (!targetGroup) throw new WorkspaceError("not_found", "Group not found.");
       const sees = await sightOfGroups(context);
-      if (!await sees.members(targetGroup.id)) {
+      if (!(await sees.members(targetGroup.id))) {
         throw new WorkspaceError("forbidden", "You do not have permission to view members of this group.");
       }
       groupMemberUserIds = new Set<string>();
@@ -230,26 +254,31 @@ export function createAddressBookDirectory(options: {
 
     let deptFilterSet: Set<string> | undefined;
     if (filter.departmentId) {
-      const root = allDepts.find(d => d.id === filter.departmentId)!;
+      const root = allDepts.find((d) => d.id === filter.departmentId)!;
       const includeDescendants = filter.includeDescendants ?? true;
       deptFilterSet = new Set(
         allDepts
-          .filter(d => d.state === "active"
-            && (includeDescendants ? (d.path === root.path || d.path.startsWith(root.path + "/")) : d.id === root.id)
-            && (!visibleDepts || visibleDepts.has(d.id)))
-          .map(d => d.id),
+          .filter(
+            (d) =>
+              d.state === "active" &&
+              (includeDescendants ? d.path === root.path || d.path.startsWith(root.path + "/") : d.id === root.id) &&
+              (!visibleDepts || visibleDepts.has(d.id)),
+          )
+          .map((d) => d.id),
       );
     }
 
-    const active = allMembers.filter(m => m.state === "active" && m.role !== "guest");
+    const active = allMembers.filter((m) => m.state === "active" && m.role !== "guest");
     const entries: AddressBookEntry[] = [];
     for (const member of active) {
       if (memberHiddenFrom(member, context)) continue;
       if (!memberVisibleUnder(member.userId, context.actor.id, visibleDepts, allMemberDepts)) continue;
       if (deptFilterSet) {
         const dm = allMemberDepts.get(member.userId);
-        const inTarget = dm && ((dm.primaryDepartmentId !== null && deptFilterSet.has(dm.primaryDepartmentId))
-          || dm.secondaryDepartmentIds.some(id => deptFilterSet!.has(id)));
+        const inTarget =
+          dm &&
+          ((dm.primaryDepartmentId !== null && deptFilterSet.has(dm.primaryDepartmentId)) ||
+            dm.secondaryDepartmentIds.some((id) => deptFilterSet!.has(id)));
         if (!inTarget) continue;
       }
       if (groupMemberUserIds && !groupMemberUserIds.has(member.userId)) continue;
@@ -265,28 +294,34 @@ export function createAddressBookDirectory(options: {
     entries.sort((a, b) => collator.compare(a.name, b.name) || a.id.localeCompare(b.id));
 
     const limit = Math.min(Math.max(1, filter.limit ?? 50), 100);
-    const offset = filter.after ? entries.findIndex(e => e.id === filter.after) + 1 : 0;
-    if (filter.after && !offset) throw new WorkspaceError("invalid_input", "This page cursor is no longer in your search.");
+    const offset = filter.after ? entries.findIndex((e) => e.id === filter.after) + 1 : 0;
+    if (filter.after && !offset)
+      throw new WorkspaceError("invalid_input", "This page cursor is no longer in your search.");
     const page = entries.slice(offset, offset + limit);
 
     return {
       entries: page,
       departments,
-      groups: groups.filter(g => g.kind !== "department").map(g => ({ id: g.id, name: g.name, ...(g.email ? { email: g.email } : {}), memberCount: g.memberCount })),
+      groups: groups
+        .filter((g) => g.kind !== "department")
+        .map((g) => ({ id: g.id, name: g.name, ...(g.email ? { email: g.email } : {}), memberCount: g.memberCount })),
       directoryRestricted,
       ...(offset + page.length < entries.length ? { next: page.at(-1)!.id } : {}),
     };
   }
 
-  async function search(context: ExecutionContext, input: {
-    query?: string;
-    includePeople?: boolean;
-    includeGroups?: boolean;
-    includeAgents?: boolean;
-    among?: string[];
-    recent?: string[];
-    limit?: number;
-  }): Promise<{ entries: AddressBookEntry[]; more: boolean }> {
+  async function search(
+    context: ExecutionContext,
+    input: {
+      query?: string;
+      includePeople?: boolean;
+      includeGroups?: boolean;
+      includeAgents?: boolean;
+      among?: string[];
+      recent?: string[];
+      limit?: number;
+    },
+  ): Promise<{ entries: AddressBookEntry[]; more: boolean }> {
     const locale = context.localization?.uiLocale ?? "en-US";
     const query = (input.query ?? "").trim();
     const limit = Math.min(Math.max(1, input.limit ?? 20), 50);
@@ -294,7 +329,10 @@ export function createAddressBookDirectory(options: {
 
     if (isGuest) {
       if (!input.includePeople) return { entries: [], more: false };
-      const res = await dir.search({ query, kinds: ["person"], among: input.among, recent: input.recent, limit }, context);
+      const res = await dir.search(
+        { query, kinds: ["person"], among: input.among, recent: input.recent, limit },
+        context,
+      );
       return { entries: res.results.map(fromDirectoryEntry), more: res.more };
     }
 
@@ -312,15 +350,19 @@ export function createAddressBookDirectory(options: {
     const { displayPaths } = buildDepartmentPaths(allDepts, visibleDepts);
     // Department paths are derived here. A path match may include members whose own fields do not match.
     const filter = input.includePeople ? directoryCandidates(query) : undefined;
-    const pathMatches = filter && [...displayPaths.values()].some(name => matchesQuery({ name }, query, locale));
+    const pathMatches = filter && [...displayPaths.values()].some((name) => matchesQuery({ name }, query, locale));
     const candidates = pathMatches ? undefined : filter;
     const allMembers = input.includePeople ? await repository.members(context.workspace, undefined, candidates) : [];
-    const allMemberDepts = allMembers.length && (visibleDepts || displayPaths.size)
-      ? await repository.allMemberDepartments(context.workspace, candidates ? allMembers.map(m => m.userId) : undefined)
-      : new Map();
+    const allMemberDepts =
+      allMembers.length && (visibleDepts || displayPaths.size)
+        ? await repository.allMemberDepartments(
+            context.workspace,
+            candidates ? allMembers.map((m) => m.userId) : undefined,
+          )
+        : new Map();
 
     const collator = intlTextProvider.collator(locale, { usage: "sort", sensitivity: "base" });
-    const priority = (entry: AddressBookEntry) => entry.rank === "place" ? 0 : entry.rank === "recent" ? 1 : 2;
+    const priority = (entry: AddressBookEntry) => (entry.rank === "place" ? 0 : entry.rank === "recent" ? 1 : 2);
     const compare = (a: AddressBookEntry, b: AddressBookEntry) =>
       priority(a) - priority(b) || collator.compare(a.name, b.name) || a.id.localeCompare(b.id);
     const results: AddressBookEntry[] = [];
@@ -328,7 +370,11 @@ export function createAddressBookDirectory(options: {
       for (const member of allMembers) {
         if (member.state !== "active") continue;
         if (memberHiddenFrom(member, context)) continue;
-        if (member.role !== "guest" && !memberVisibleUnder(member.userId, context.actor.id, visibleDepts, allMemberDepts)) continue;
+        if (
+          member.role !== "guest" &&
+          !memberVisibleUnder(member.userId, context.actor.id, visibleDepts, allMemberDepts)
+        )
+          continue;
         const entry = memberToEntry(member, allMemberDepts, displayPaths, {
           fullView: orgAdmin || member.userId === context.actor.id,
           visibleFields,
@@ -362,10 +408,11 @@ export function createAddressBookDirectory(options: {
 
     if (input.includeAgents) {
       const agentSearch = await dir.search({ query, kinds: ["agent"], limit }, context);
-      const owners = agentSearch.results.flatMap(entry => entry.of ? [entry.of] : []);
+      const owners = agentSearch.results.flatMap((entry) => (entry.of ? [entry.of] : []));
       const ownerDepts = visibleDepts ? await repository.allMemberDepartments(context.workspace, owners) : undefined;
       for (const entry of agentSearch.results) {
-        if (entry.of && ownerDepts && !memberVisibleUnder(entry.of, context.actor.id, visibleDepts, ownerDepts)) continue;
+        if (entry.of && ownerDepts && !memberVisibleUnder(entry.of, context.actor.id, visibleDepts, ownerDepts))
+          continue;
         results.push(fromDirectoryEntry(entry));
       }
     }
@@ -384,7 +431,11 @@ export function createAddressBookDirectory(options: {
     const out: GroupCardMember[] = [];
     for (const m of members) {
       if (m.kind === "person") {
-        if (visibleDepts !== undefined && memberDepts && !memberVisibleUnder(m.id, actorId, visibleDepts, memberDepts)) {
+        if (
+          visibleDepts !== undefined &&
+          memberDepts &&
+          !memberVisibleUnder(m.id, actorId, visibleDepts, memberDepts)
+        ) {
           continue;
         }
         out.push(m);
@@ -410,12 +461,14 @@ export function createAddressBookDirectory(options: {
     const rules = isGuest ? undefined : await loadDirectoryRules(context.workspace);
     const sharingDisabled = !isGuest && !orgAdmin && rules?.sharing === "disabled";
     const visibleDepts = isGuest || sharingDisabled ? new Set<string>() : await visibleDepartmentIds(context);
-    const allowedGroupIds = isGuest || sharingDisabled
-      ? new Set<string>()
-      : new Set((await visibleDirectoryGroups(repository, context, visibleDepts)).map(g => g.id));
-    const memberDepts = !isGuest && !sharingDisabled && visibleDepts !== undefined
-      ? await repository.allMemberDepartments(context.workspace)
-      : undefined;
+    const allowedGroupIds =
+      isGuest || sharingDisabled
+        ? new Set<string>()
+        : new Set((await visibleDirectoryGroups(repository, context, visibleDepts)).map((g) => g.id));
+    const memberDepts =
+      !isGuest && !sharingDisabled && visibleDepts !== undefined
+        ? await repository.allMemberDepartments(context.workspace)
+        : undefined;
 
     const out: AddressBookCard[] = [];
     for (const card of people) {
@@ -433,17 +486,30 @@ export function createAddressBookDirectory(options: {
       }
       if (card.kind === "agent") {
         if (isGuest) continue;
-        if (visibleDepts !== undefined && memberDepts && card.of && card.ofState !== "departed" && card.ofState !== "erased" && !memberVisibleUnder(card.of, context.actor.id, visibleDepts, memberDepts)) {
+        if (
+          visibleDepts !== undefined &&
+          memberDepts &&
+          card.of &&
+          card.ofState !== "departed" &&
+          card.ofState !== "erased" &&
+          !memberVisibleUnder(card.of, context.actor.id, visibleDepts, memberDepts)
+        ) {
           continue;
         }
         out.push({ ...card, source: "agent" });
         continue;
       }
       // Person card: enforce directoryVisibility for active members and strip non-discoverable / hidden groups.
-      if (!isGuest && visibleDepts !== undefined && memberDepts && card.memberState !== "departed" && card.memberState !== "erased") {
+      if (
+        !isGuest &&
+        visibleDepts !== undefined &&
+        memberDepts &&
+        card.memberState !== "departed" &&
+        card.memberState !== "erased"
+      ) {
         if (!memberVisibleUnder(card.id, context.actor.id, visibleDepts, memberDepts)) continue;
       }
-      const visibleGroups = card.groups ? card.groups.filter(g => allowedGroupIds.has(g.id)) : undefined;
+      const visibleGroups = card.groups ? card.groups.filter((g) => allowedGroupIds.has(g.id)) : undefined;
       out.push({
         ...card,
         ...(visibleGroups !== undefined ? { groups: visibleGroups } : {}),
@@ -464,13 +530,21 @@ export function createAddressBookDirectory(options: {
       repository.members(context.workspace, undefined, { emails: [...wanted] }),
       visibleDepartmentIds(context),
     ]);
-    const memberDepts = visibleDepts !== undefined
-      ? await repository.allMemberDepartments(context.workspace, all.map(member => member.userId))
-      : undefined;
+    const memberDepts =
+      visibleDepts !== undefined
+        ? await repository.allMemberDepartments(
+            context.workspace,
+            all.map((member) => member.userId),
+          )
+        : undefined;
     for (const m of all) {
       if (m.state !== "active" || m.role === "guest" || !m.email) continue;
       if (memberHiddenFrom(m, context)) continue;
-      if (visibleDepts !== undefined && memberDepts && !memberVisibleUnder(m.userId, context.actor.id, visibleDepts, memberDepts)) {
+      if (
+        visibleDepts !== undefined &&
+        memberDepts &&
+        !memberVisibleUnder(m.userId, context.actor.id, visibleDepts, memberDepts)
+      ) {
         continue;
       }
       const key = fold(m.email);

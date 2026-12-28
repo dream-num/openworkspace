@@ -1,4 +1,5 @@
-import { documentCount, type PendingChangeComputedFacts } from "@open-workspace/core/pending-changes";
+import { documentCount } from "@open-workspace/core/pending-changes";
+import type { PendingChangeComputedFacts } from "@open-workspace/core/pending-changes";
 import type { MessageParams } from "@open-workspace/intl/messages";
 
 type Translate = (id: string, params?: MessageParams) => string;

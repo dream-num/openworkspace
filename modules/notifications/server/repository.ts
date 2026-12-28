@@ -1,5 +1,17 @@
 import type { AttentionDecidedVia, AttentionLevel, AttentionState } from "@open-workspace/core/attention";
-import type { CommentNotificationLevel, EditNotificationLevel, NoticeAudience, NoticeChannel, NotificationBucket, NotificationSource, NotificationCall, NotificationRequest, NotificationText, NotificationUrgency, PushService } from "@open-workspace/core/notification";
+import type {
+  CommentNotificationLevel,
+  EditNotificationLevel,
+  NoticeAudience,
+  NoticeChannel,
+  NotificationBucket,
+  NotificationSource,
+  NotificationCall,
+  NotificationRequest,
+  NotificationText,
+  NotificationUrgency,
+  PushService,
+} from "@open-workspace/core/notification";
 import { token } from "@open-workspace/server-core/module";
 
 /*
@@ -74,8 +86,15 @@ export interface StoredPendingMention {
    * `quiet`: written by rows held before alerts stopped carrying the person's choice, and read as `alert`.
    */
   origin: {
-    actor: { id: string; name: string; kind: "person" | "agent" | "service" | "system" }; requestId: string; correlationId?: string; causationId?: string; replaces?: boolean;
-    alert?: boolean; otherwise?: NotificationRequest; undone?: boolean; quiet?: boolean;
+    actor: { id: string; name: string; kind: "person" | "agent" | "service" | "system" };
+    requestId: string;
+    correlationId?: string;
+    causationId?: string;
+    replaces?: boolean;
+    alert?: boolean;
+    otherwise?: NotificationRequest;
+    undone?: boolean;
+    quiet?: boolean;
   };
   /** `held` until the delay ends; then `told`, or `dropped` with why. */
   state: "held" | "told" | "dropped";
@@ -246,7 +265,15 @@ export interface StoredAttentionPreferences {
   updatedAt: number;
 }
 
-export type AttentionMetricEventType = "created" | "presented" | "opened" | "decided" | "snoozed" | "dismissed" | "expired" | "escalated";
+export type AttentionMetricEventType =
+  | "created"
+  | "presented"
+  | "opened"
+  | "decided"
+  | "snoozed"
+  | "dismissed"
+  | "expired"
+  | "escalated";
 
 export interface StoredAttentionMetricEvent {
   workspaceId: string;
@@ -300,18 +327,36 @@ export interface NotificationsRepository {
    * Removes unread entries under the key by default. Stopping a call also removes read ringing entries. An entry of
    * the `except` category stays: a held mention's telling takes what was told of the place before, not itself (MN1).
    */
-  withdraw(workspace: string, key: string, users?: string[], selection?: "unread" | "all", except?: string): Promise<StoredNotification[]>;
+  withdraw(
+    workspace: string,
+    key: string,
+    users?: string[],
+    selection?: "unread" | "all",
+    except?: string,
+  ): Promise<StoredNotification[]>;
   /** Removes an organization's notifications from before `before`, with their deliveries; answers how many. */
   sweep(workspace: string, before: number): Promise<number>;
 
   preferences(workspace: string, user: string): Promise<StoredPreference[]>;
   putPreference(preference: StoredPreference): Promise<void>;
 
-  resourceSubscription(workspace: string, user: string, resource: { type: string; id: string }): Promise<StoredResourceSubscription | undefined>;
+  resourceSubscription(
+    workspace: string,
+    user: string,
+    resource: { type: string; id: string },
+  ): Promise<StoredResourceSubscription | undefined>;
   putResourceSubscription(subscription: StoredResourceSubscription): Promise<void>;
   deleteResourceSubscription(workspace: string, user: string, resource: { type: string; id: string }): Promise<void>;
-  listUserResourceSubscriptions(workspace: string, user: string, resourceType?: string): Promise<StoredResourceSubscription[]>;
-  listResourceSubscribers(workspace: string, resource: { type: string; id: string }, kind: "comments" | "edits"): Promise<string[]>;
+  listUserResourceSubscriptions(
+    workspace: string,
+    user: string,
+    resourceType?: string,
+  ): Promise<StoredResourceSubscription[]>;
+  listResourceSubscribers(
+    workspace: string,
+    resource: { type: string; id: string },
+    kind: "comments" | "edits",
+  ): Promise<string[]>;
 
   /** A person's devices, oldest first, revoked ones included. */
   devices(workspace: string, user: string): Promise<StoredDevice[]>;
@@ -347,7 +392,17 @@ export interface NotificationsRepository {
    * Ends a held mention as told or dropped; with `unclaimed`, only while telling has not begun. Answers whether it
    * did: a mention that is not held, or is being told when `unclaimed` is asked, stays as it is.
    */
-  settleMention(workspace: string, id: string, end: { state: "told" | "dropped"; reason?: StoredPendingMention["reason"]; at: number; order?: number; unclaimed?: boolean }): Promise<boolean>;
+  settleMention(
+    workspace: string,
+    id: string,
+    end: {
+      state: "told" | "dropped";
+      reason?: StoredPendingMention["reason"];
+      at: number;
+      order?: number;
+      unclaimed?: boolean;
+    },
+  ): Promise<boolean>;
   /** Forgets what ended before `settledBefore`, and what is still held though it was due before `dueBefore`; answers how many. */
   sweepMentions(settledBefore: number, dueBefore: number): Promise<number>;
 
@@ -366,13 +421,22 @@ export interface NotificationsRepository {
   getAttentionItem(workspace: string, id: string): Promise<StoredAttentionItem | undefined>;
   listAttentionItems(workspace: string, userId: string, filter?: AttentionItemFilter): Promise<StoredAttentionItem[]>;
   /** Lists open P0 items needing escalation check plus snoozed items past snoozeUntil. */
-  listEscalationCandidates(workspace: string | undefined, nowMs: number, limit?: number): Promise<StoredAttentionItem[]>;
+  listEscalationCandidates(
+    workspace: string | undefined,
+    nowMs: number,
+    limit?: number,
+  ): Promise<StoredAttentionItem[]>;
   /** Lists undigested P3 items and collapsed-unseen items for a user. */
   listDigestCandidates(workspace: string, userId: string): Promise<StoredAttentionItem[]>;
   /** Lists distinct (workspaceId, userId) pairs that currently have undigested P3 or collapsed-unseen items. */
   listDigestPendingUsers(workspace?: string, limit?: number): Promise<{ workspaceId: string; userId: string }[]>;
   /** Counts P0 items created for a person within [dayStartMs, dayEndMs). */
-  countP0ForDay(workspace: string, userId: string, dayStartMs: number, dayEndMs: number): Promise<{ count: number; kinds: string[] }>;
+  countP0ForDay(
+    workspace: string,
+    userId: string,
+    dayStartMs: number,
+    dayEndMs: number,
+  ): Promise<{ count: number; kinds: string[] }>;
 
   addAttentionHistory(entry: StoredAttentionHistory): Promise<void>;
   listAttentionHistory(workspace: string, itemId: string): Promise<StoredAttentionHistory[]>;
@@ -381,13 +445,27 @@ export interface NotificationsRepository {
   putAttentionPreferences(prefs: StoredAttentionPreferences): Promise<void>;
 
   addAttentionMetricEvent(entry: StoredAttentionMetricEvent): Promise<void>;
-  listAttentionMetricEvents(workspace: string, filter: { from: number; to: number; departmentId?: string; kind?: string }): Promise<StoredAttentionMetricEvent[]>;
+  listAttentionMetricEvents(
+    workspace: string,
+    filter: { from: number; to: number; departmentId?: string; kind?: string },
+  ): Promise<StoredAttentionMetricEvent[]>;
 
   upsertP0CapAlert(alert: StoredP0CapAlert): Promise<void>;
-  listP0CapAlerts(workspace: string, filter?: { unacknowledgedOnly?: boolean; limit?: number }): Promise<StoredP0CapAlert[]>;
-  acknowledgeP0CapAlert(workspace: string, id: string, actorId: string, at: number): Promise<StoredP0CapAlert | undefined>;
+  listP0CapAlerts(
+    workspace: string,
+    filter?: { unacknowledgedOnly?: boolean; limit?: number },
+  ): Promise<StoredP0CapAlert[]>;
+  acknowledgeP0CapAlert(
+    workspace: string,
+    id: string,
+    actorId: string,
+    at: number,
+  ): Promise<StoredP0CapAlert | undefined>;
 
   atomically<T>(change: (store: NotificationsRepository) => Promise<T>): Promise<T>;
 }
 
-export const NOTIFICATIONS_REPOSITORY = token<NotificationsRepository>("notifications.repository", "where notifications, people's choices and their devices are kept");
+export const NOTIFICATIONS_REPOSITORY = token<NotificationsRepository>(
+  "notifications.repository",
+  "where notifications, people's choices and their devices are kept",
+);

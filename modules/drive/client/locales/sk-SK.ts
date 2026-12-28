@@ -4,7 +4,8 @@ export default {
   "drive.approvals.category": "Kategória činností",
   "drive.approvals.unclassified": "Nezaradené",
   "drive.approvals.categoryLabel": "Kategória činností · {name}",
-  "drive.approvals.categoriesUnavailable": "Kategórie sa nepodarilo načítať. O schválenie môžete požiadať aj bez kategórie.",
+  "drive.approvals.categoriesUnavailable":
+    "Kategórie sa nepodarilo načítať. O schválenie môžete požiadať aj bez kategórie.",
   "drive.review.fitContent": "Prispôsobiť obsahu",
   "drive.review.nextSlide": "Ďalšia snímka",
   "drive.review.previousSlide": "Predchádzajúca snímka",
@@ -42,7 +43,8 @@ export default {
   "drive.setup.samplesCreate": "Vytvoriť vzorové súbory",
   "drive.setup.samplesCreating": "Vytvárajú sa súbory…",
   "drive.setup.sampleGuide": "Úvodná príručka",
-  "drive.setup.sampleSnapshot": "Tento kontrolný zoznam je snímka. Pri ukladaní aktualizácie server nevie overiť, kto ho môže zobraziť.",
+  "drive.setup.sampleSnapshot":
+    "Tento kontrolný zoznam je snímka. Pri ukladaní aktualizácie server nevie overiť, kto ho môže zobraziť.",
   "drive.setup.samplePaused": "Automatické aktualizácie tohto zoznamu sú pozastavené.",
   "drive.setup.sampleAdminSteps": "Zobraziť aktuálne kroky v správe",
   "drive.setup.sampleChecklist": "Hárok s kontrolným zoznamom nastavenia",
@@ -69,7 +71,8 @@ export default {
   "drive.adminFiles.choosePerson": "Vybrať osobu",
   "drive.adminFiles.created": "Dátum vytvorenia",
   "drive.adminFiles.details": "O súbore",
-  "drive.adminFiles.detailsLead": "Tu nájdete údaje o súbore a ľuďoch s prístupom. Obsah je skrytý a správa súboru vám k nemu nedáva prístup.",
+  "drive.adminFiles.detailsLead":
+    "Tu nájdete údaje o súbore a ľuďoch s prístupom. Obsah je skrytý a správa súboru vám k nemu nedáva prístup.",
   "drive.adminFiles.everyone": "Všetci v organizácii",
   "drive.adminFiles.excludedBy.drive": "zdieľaný disk to nepovoľuje",
   "drive.adminFiles.excludedBy.folder": "priečinok to nepovoľuje",
@@ -81,7 +84,8 @@ export default {
   "drive.adminFiles.from.policy": "Pravidlá vašej organizácie",
   "drive.adminFiles.fromFolder": "Nadradený priečinok",
   "drive.adminFiles.inTrash": "V koši",
-  "drive.adminFiles.lead": "Vyhľadajte ľubovoľný súbor, priečinok alebo zdieľaný disk organizácie bez ohľadu na vlastníka. Bez otvorenia položky môžete skontrolovať prístup a nastavenia, meniť a zamykať nastavenia, odobrať prístup a previesť vlastníctvo. Zobrazenia aj zmeny sa zaznamenávajú do denníka auditu.",
+  "drive.adminFiles.lead":
+    "Vyhľadajte ľubovoľný súbor, priečinok alebo zdieľaný disk organizácie bez ohľadu na vlastníka. Bez otvorenia položky môžete skontrolovať prístup a nastavenia, meniť a zamykať nastavenia, odobrať prístup a previesť vlastníctvo. Zobrazenia aj zmeny sa zaznamenávajú do denníka auditu.",
   "drive.adminFiles.location": "Umiestnenie",
   "drive.adminFiles.lock": "Zamknúť",
   "drive.adminFiles.lockName": "Zamknúť „{setting}“",
@@ -118,7 +122,8 @@ export default {
   "drive.adminFiles.top": "Na najvyššej úrovni súborov vlastníka",
   "drive.adminFiles.transfer": "Previesť vlastníctvo",
   "drive.adminFiles.transferButton": "Previesť",
-  "drive.adminFiles.transferLead": "Pre súbory, ktorých vlastník odišiel alebo je nedostupný. Súbor získa nový vlastník. Pôvodný ho môže upravovať, kým je členom organizácie. Vlastníci položiek v priečinku sa nezmenia.",
+  "drive.adminFiles.transferLead":
+    "Pre súbory, ktorých vlastník odišiel alebo je nedostupný. Súbor získa nový vlastník. Pôvodný ho môže upravovať, kým je členom organizácie. Vlastníci položiek v priečinku sa nezmenia.",
   "drive.adminFiles.type": "Typ",
   "drive.adminFiles.unlock": "Odomknúť",
   "drive.adminFiles.value": "Povolené pre",
@@ -160,7 +165,8 @@ export default {
   "drive.filterDrivesByName": "Filtrovať podľa názvu",
   "drive.fileUpload": "Nahrať súbor",
   "drive.fileUploaded": "Súbor bol nahraný",
-  "drive.filesAreStoredInThisBrowser": "Súbory sa ukladajú v tomto prehliadači. Limit určuje priestor, ktorý prehliadač povolí tejto lokalite.",
+  "drive.filesAreStoredInThisBrowser":
+    "Súbory sa ukladajú v tomto prehliadači. Limit určuje priestor, ktorý prehliadač povolí tejto lokalite.",
   "drive.filesOthersShareAppearHere": "Tu sa zobrazia súbory a priečinky, ktoré s vami zdieľajú ostatní.",
   "drive.filesUploaded": "{count, plural, one {Nahraný # súbor} few {Nahrané # súbory} other {Nahraných # súborov}}",
   "drive.folder": "Priečinok",
@@ -172,11 +178,15 @@ export default {
   "drive.gridLayout": "Zobrazenie mriežky",
   "drive.quickGuide": "Stručný sprievodca Diskom",
   "drive.help": "Pomoc",
-  "drive.itemsDeletedForever": "{count, plural, one {Natrvalo odstránená # položka} few {Natrvalo odstránené # položky} other {Natrvalo odstránených # položiek}}",
-  "drive.itemsMoved": "{count, plural, one {Presunutá # položka} few {Presunuté # položky} other {Presunutých # položiek}}",
+  "drive.itemsDeletedForever":
+    "{count, plural, one {Natrvalo odstránená # položka} few {Natrvalo odstránené # položky} other {Natrvalo odstránených # položiek}}",
+  "drive.itemsMoved":
+    "{count, plural, one {Presunutá # položka} few {Presunuté # položky} other {Presunutých # položiek}}",
   "drive.itemsMovedToTheTrashAppear": "Položky presunuté do koša sa tu zobrazujú, kým ich natrvalo neodstránite.",
-  "drive.itemsMovedToTrash": "{count, plural, one {Do koša bola presunutá # položka} few {Do koša boli presunuté # položky} other {Do koša bolo presunutých # položiek}}",
-  "drive.itemsRestored": "{count, plural, one {Obnovená # položka} few {Obnovené # položky} other {Obnovených # položiek}}",
+  "drive.itemsMovedToTrash":
+    "{count, plural, one {Do koša bola presunutá # položka} few {Do koša boli presunuté # položky} other {Do koša bolo presunutých # položiek}}",
+  "drive.itemsRestored":
+    "{count, plural, one {Obnovená # položka} few {Obnovené # položky} other {Obnovených # položiek}}",
   "drive.itemsStayInTheTrashUntil": "Položky zostanú v koši, kým ich natrvalo neodstránite.",
   "drive.last30Days": "Posledných 30 dní",
   "drive.last7Days": "Posledných 7 dní",
@@ -252,13 +262,15 @@ export default {
   "drive.askAccess.nothing": "Nie je tu súbor, ku ktorému možno žiadať prístup.",
   "drive.askAccess.already": "Prístup už máte. Ak chcete otvoriť súbor, znova načítajte stránku.",
   "drive.askAccess.failed": "Žiadosť sa nepodarilo odoslať. Skúste to znova.",
-  "drive.sharingNeedsTheServer": "Zdieľanie vyžaduje server pracovného priestoru. K súborom v tomto prehliadači máte prístup len vy.",
+  "drive.sharingNeedsTheServer":
+    "Zdieľanie vyžaduje server pracovného priestoru. K súborom v tomto prehliadači máte prístup len vy.",
   "drive.notificationSettings": "Nastavenia upozornení",
   "drive.notificationSettingsSaved": "Nastavenia upozornení boli uložené",
   "drive.someoneElse": "Niekto iný",
   "drive.sort": "Zoradiť",
   "drive.starred": "S hviezdičkou",
-  "drive.startTheWorkspaceServerPnpmServe": "Ak chcete použiť túto funkciu, spustite server pracovného priestoru (pnpm serve)",
+  "drive.startTheWorkspaceServerPnpmServe":
+    "Ak chcete použiť túto funkciu, spustite server pracovného priestoru (pnpm serve)",
   "drive.storageUsed": "Využité {used} z {quota}",
   "drive.suggestedFiles": "Navrhované súbory",
   "drive.thePreviewShowsTheBeginningOf": "Náhľad zobrazuje začiatok súboru. Ak chcete vidieť zvyšok, stiahnite si ho.",
@@ -323,7 +335,8 @@ export default {
   "drive.protected": "Chránené. Dá sa otvoriť len v schválenom prehliadači",
   "drive.askForThisBrowser": "Požiadať o otvorenie v tomto prehliadači",
   "drive.protected.title": "Chránené súbory",
-  "drive.protected.lead": "Obsah chránených zdieľaných diskov, priečinkov a súborov sa otvára iba v prehliadačoch povolených schvaľovateľom. Bezpečnostný kľúč alebo zámok zariadenia sa pravidelne overuje. Aplikácie, agenti a príkazový riadok k obsahu nemajú prístup. Názvy zostávajú v zoznamoch.",
+  "drive.protected.lead":
+    "Obsah chránených zdieľaných diskov, priečinkov a súborov sa otvára iba v prehliadačoch povolených schvaľovateľom. Bezpečnostný kľúč alebo zámok zariadenia sa pravidelne overuje. Aplikácie, agenti a príkazový riadok k obsahu nemajú prístup. Názvy zostávajú v zoznamoch.",
   "drive.protected.places": "Chránené umiestnenia",
   "drive.protected.place": "Zdieľaný disk, priečinok alebo tabuľka",
   "drive.protected.choose": "Vybrať…",
@@ -388,7 +401,8 @@ export default {
   "drive.labels.fieldType.date": "Dátum",
   "drive.labels.fieldType.boolean": "Áno / Nie",
   "drive.labels.admin.title": "Klasifikačné štítky",
-  "drive.labels.admin.lead": "Nastavte štítky organizácie a polia s typom, ktoré môžu členovia priradiť k súborom na Disku a filtrovať podľa nich.",
+  "drive.labels.admin.lead":
+    "Nastavte štítky organizácie a polia s typom, ktoré môžu členovia priradiť k súborom na Disku a filtrovať podľa nich.",
   "drive.labels.admin.createHeading": "Nový klasifikačný štítok",
   "drive.labels.admin.editHeading": "Upraviť klasifikačný štítok",
   "drive.labels.admin.name": "Názov štítka",
@@ -433,7 +447,8 @@ export default {
   "drive.storage.appMail": "Pošta: {size}",
   "drive.storage.appChat": "Čet: {size}",
   "drive.storage.appMeet": "Stretnutia: {size}",
-  "drive.storage.poolSummary": "Spoločné úložisko organizácie: využité {used} z {total} pre {seats} licencovaných miest.",
+  "drive.storage.poolSummary":
+    "Spoločné úložisko organizácie: využité {used} z {total} pre {seats} licencovaných miest.",
   "drive.teamDrives.storageSummary": "Využité: {used} · Počet položiek: {items}",
   "drive.teamDrives.storageWithLimit": "Využité: {used} z {limit} · Počet položiek: {items}",
   "drive.teamDrives.storageAndLimits": "Úložisko a limity",
@@ -465,7 +480,8 @@ export default {
   "drive.space.nothing": "Miesto sa neuvoľnilo, súbor teraz používa všetky obrázky.",
   "drive.space.confirmTitle": "Uvoľniť {size}?",
   "drive.space.confirmCurrent": "Aktuálny obsah zostane nezmenený.",
-  "drive.space.confirmVersions": "V starších verziách sa tieto obrázky budú zobrazovať ako odstránené aj po obnovení verzie, vrátení odstránenia alebo prilepení predtým vystrihnutého obrázka.",
+  "drive.space.confirmVersions":
+    "V starších verziách sa tieto obrázky budú zobrazovať ako odstránené aj po obnovení verzie, vrátení odstránenia alebo prilepení predtým vystrihnutého obrázka.",
   "drive.space.confirmForGood": "Túto akciu nemožno vrátiť späť.",
   "drive.approvals.heading": "Schválenia a história verzií",
   "drive.approvals.requestAction": "Požiadať o schválenie",
@@ -561,7 +577,8 @@ export default {
   "drive.teamDrives.governance.ownerDeptNone": "Žiadne (celá organizácia)",
   "drive.teamDrives.governance.defaultAudience": "Používatelia s automatickým prístupom",
   "drive.teamDrives.governance.audience.none": "Iba po schválení alebo priamom pozvaní",
-  "drive.teamDrives.governance.audience.members": "Všetci členovia organizácie, noví členovia získajú prístup automaticky",
+  "drive.teamDrives.governance.audience.members":
+    "Všetci členovia organizácie, noví členovia získajú prístup automaticky",
   "drive.teamDrives.governance.audience.departments": "Vybrané oddelenia a ich pododdelenia",
   "drive.teamDrives.governance.selectDepartments": "Oddelenia s automatickým prístupom",
   "drive.teamDrives.governance.noDepartments": "V organizácii nie sú nastavené aktívne oddelenia.",
@@ -578,7 +595,8 @@ export default {
   "drive.teamDrives.governance.addApproverPlaceholder": "Vyhľadať osoby na pridanie ako schvaľovateľov…",
   "drive.teamDrives.governance.removeApprover": "Odobrať {name} zo schvaľovateľov",
   "drive.teamDrives.governance.requiredApprovals": "Požadované schválenia (N)",
-  "drive.teamDrives.governance.accessQuorumHint": "Prístup sa povolí po schválení od {count, plural, one {# oprávnenej osoby} other {# rôznych oprávnených osôb}}.",
+  "drive.teamDrives.governance.accessQuorumHint":
+    "Prístup sa povolí po schválení od {count, plural, one {# oprávnenej osoby} other {# rôznych oprávnených osôb}}.",
   "drive.teamDrives.governance.allowCrossDepartment": "Povoliť žiadosti o prístup medzi oddeleniami",
   "drive.teamDrives.governance.allowCrossOrganization": "Povoliť žiadosti o prístup medzi organizáciami",
   "drive.teamDrives.governance.crossOrgGuestsHint": "Zapnite aj možnosť „Povoliť hostí organizácie“.",
@@ -586,7 +604,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "Povoliť členom odosielať koncepty na zverejnenie",
   "drive.teamDrives.governance.publishApproverSource": "Zdroj schvaľovateľov zverejnenia",
   "drive.teamDrives.governance.publishRequiredApprovals": "Potrebné schválenia na publikovanie (N)",
-  "drive.teamDrives.governance.publishQuorumHint": "Súbory sa zverejnia na tomto zdieľanom disku po schválení od {count, plural, one {# oprávnenej osoby} other {# rôznych oprávnených osôb}}.",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "Súbory sa zverejnia na tomto zdieľanom disku po schválení od {count, plural, one {# oprávnenej osoby} other {# rôznych oprávnených osôb}}.",
   "drive.teamDrives.governance.defaultLabel": "Predvolený klasifikačný štítok",
   "drive.teamDrives.governance.defaultLabelNone": "Žiadne",
   "drive.teamDrives.governance.lockOnPublish": "Automaticky zamknúť zverejnené súbory iba na čítanie",
@@ -598,7 +617,8 @@ export default {
   "drive.publish.empty": "Žiadny zdieľaný disk teraz neprijíma žiadosti o riadené publikovanie.",
   "drive.publish.targetDrive": "Cieľový zdieľaný disk",
   "drive.publish.selectDrivePlaceholder": "Vyberte zdieľaný disk…",
-  "drive.publish.requiredApprovals": "Pred zverejnením je potrebný súhlas od {count, plural, one {# osoby} other {# rôznych osôb}}.",
+  "drive.publish.requiredApprovals":
+    "Pred zverejnením je potrebný súhlas od {count, plural, one {# osoby} other {# rôznych osôb}}.",
   "drive.publish.autoLockOn": "Zverejnené súbory sa automaticky zamknú iba na čítanie.",
   "drive.publish.autoLockOff": "Zverejnené súbory možno naďalej upravovať podľa povolení disku.",
   "drive.publish.notEnabledHint": "Riadené publikovanie je vypnuté v nastaveniach správy disku.",
@@ -615,7 +635,8 @@ export default {
   "drive.aiDisclosure.containsAi": "Obsahuje obsah vytvorený pomocou AI",
   "drive.aiDisclosure.means": "Súbor obsahuje metaúdaje C2PA alebo GB 45438 o pôvode obsahu vytvoreného pomocou AI.",
   "drive.preview.originalBadge": "{format} · Originál · Iba na čítanie",
-  "drive.preview.originalTooltip": "Náhľad originálu iba na čítanie. Pri úprave sa vytvorí samostatná kópia na spoluprácu bez zmeny originálu.",
+  "drive.preview.originalTooltip":
+    "Náhľad originálu iba na čítanie. Pri úprave sa vytvorí samostatná kópia na spoluprácu bez zmeny originálu.",
   "drive.preview.edit": "Upraviť",
   "drive.preview.editWithApp": "Upraviť v {app}",
   "drive.preview.editOptions": "Ďalšie aplikácie na úpravy",
@@ -626,7 +647,8 @@ export default {
   "drive.preview.openOriginal": "Náhľad originálu (iba na čítanie)",
   "drive.preview.editAsCopy": "Upraviť v {app} (vytvoriť kópiu)",
   "drive.copyDialog.title": "Vytvoriť upraviteľnú kópiu?",
-  "drive.copyDialog.body": "Pôvodný súbor „{name}“ zostane nezmenený. Na novej karte sa v aplikácii {app} otvorí kópia na úpravy.",
+  "drive.copyDialog.body":
+    "Pôvodný súbor „{name}“ zostane nezmenený. Na novej karte sa v aplikácii {app} otvorí kópia na úpravy.",
   "drive.copyDialog.nameLabel": "Názov kópie",
   "drive.copyDialog.appLabel": "Otvoriť v aplikácii",
   "drive.copyDialog.confirm": "Vytvoriť a upraviť kópiu",
@@ -707,14 +729,17 @@ export default {
   "drive.desk.sample.launch": "Prezentácia k spusteniu",
   "drive.desk.sample.person": "Mei Tan",
   "drive.desk.sample.report": "Správa zo záťažového testu",
-  "drive.desk.sample.reportText": "Stabilných 1 240 požiadaviek za sekundu, o 18 % viac ako v predchádzajúcej verzii.\nVýsledok\nMožno spustiť podľa plánu. V špičke sa využívalo 81 % pripojení.",
+  "drive.desk.sample.reportText":
+    "Stabilných 1 240 požiadaviek za sekundu, o 18 % viac ako v predchádzajúcej verzii.\nVýsledok\nMožno spustiť podľa plánu. V špičke sa využívalo 81 % pripojení.",
   "drive.desk.sample.scope": "Rozsah vydania",
-  "drive.desk.sample.scopeText": "Toto vydanie prináša tri veci. Zvyšok sa presúva na január.\nČo sa zaradí\nPlatba: všetky tri spôsoby platby fungujú, chýbajú už len texty na stránke vrátenia peňazí.\nDomovská stránka: nadpis je určený, obrázok čaká na dizajn.\nOffline vyrovnávacia pamäť: v slabej sieti sa otvorí za 1,1 sekundy namiesto 4,2.",
+  "drive.desk.sample.scopeText":
+    "Toto vydanie prináša tri veci. Zvyšok sa presúva na január.\nČo sa zaradí\nPlatba: všetky tri spôsoby platby fungujú, chýbajú už len texty na stránke vrátenia peňazí.\nDomovská stránka: nadpis je určený, obrázok čaká na dizajn.\nOffline vyrovnávacia pamäť: v slabej sieti sa otvorí za 1,1 sekundy namiesto 4,2.",
   "drive.desk.sample.suppliers": "Dodávatelia",
   "drive.desk.sample.walk": "Prechod domovskou stránkou",
   "drive.desk.star": "Pridať hviezdičku: {name}",
   "drive.desk.unstar": "Odstrániť hviezdičku: {name}",
-  "drive.widget.recent.description": "Súbor na pokračovanie alebo naposledy upravované ako stránky, ktoré môžete otvoriť, označiť hviezdičkou a premenovať.",
+  "drive.widget.recent.description":
+    "Súbor na pokračovanie alebo naposledy upravované ako stránky, ktoré môžete otvoriť, označiť hviezdičkou a premenovať.",
   "drive.widget.recent.label": "Nedávne súbory",
   "drive.public.readOnly": "Verejné zobrazenie textu · Iba na čítanie",
   "drive.public.limited": "Príliš veľa pokusov. Skúste to znova neskôr.",
@@ -728,5 +753,5 @@ export default {
   "drive.adminFiles.setting.download": "Sťahovanie",
   "drive.adminFiles.setting.export": "Export",
   "drive.adminFiles.setting.print": "Tlač",
-  "drive.adminFiles.setting.duplicate": "Vytváranie kópií"
+  "drive.adminFiles.setting.duplicate": "Vytváranie kópií",
 };

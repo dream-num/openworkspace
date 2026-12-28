@@ -62,12 +62,14 @@ export const policiesApi = {
     return callCapability<{ asOf: string; policies: PolicyView[] }>("projects.policy.mine", input);
   },
 
-  inForce(input: {
-    asOf?: string;
-    slug?: string;
-    departmentId?: string;
-    query?: string;
-  } = {}): Promise<{ asOf: string; policies: PolicyView[] }> {
+  inForce(
+    input: {
+      asOf?: string;
+      slug?: string;
+      departmentId?: string;
+      query?: string;
+    } = {},
+  ): Promise<{ asOf: string; policies: PolicyView[] }> {
     return callCapability<{ asOf: string; policies: PolicyView[] }>("projects.policy.inForce", input);
   },
 

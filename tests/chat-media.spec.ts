@@ -3,7 +3,8 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ConversationView } from "@open-workspace/chat-contracts";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page, Request, Response } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, visit } from "./support/accounts";
 import { makeMinimalPdf } from "./support/pdf";
 
@@ -42,20 +43,23 @@ async function expectNoHorizontalOverflow(page: Page, label: string) {
 
 /** Creates a genuine PNG image in the browser canvas so thumbnailing and <img> rendering work reliably. */
 async function createPngBytes(page: Page, width = 320, height = 200, color = "#1a73e8"): Promise<number[]> {
-  return page.evaluate(async ({ width, height, color }) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = color;
-    ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(24, 24, width - 48, height - 48);
-    ctx.fillStyle = "#1f1f1f";
-    ctx.fillRect(48, 60, width - 96, 28);
-    const blob = await new Promise<Blob>((resolve) => canvas.toBlob((out) => resolve(out!), "image/png"));
-    return [...new Uint8Array(await blob.arrayBuffer())];
-  }, { width, height, color });
+  return page.evaluate(
+    async ({ width, height, color }) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(24, 24, width - 48, height - 48);
+      ctx.fillStyle = "#1f1f1f";
+      ctx.fillRect(48, 60, width - 96, 28);
+      const blob = await new Promise<Blob>((resolve) => canvas.toBlob((out) => resolve(out!), "image/png"));
+      return [...new Uint8Array(await blob.arrayBuffer())];
+    },
+    { width, height, color },
+  );
 }
 
 /**
@@ -69,13 +73,30 @@ function buildSeekableVideoFixture(): { name: string; mimeType: string; bytes: B
   try {
     // Standard MP4 (moov after mdat) forces Chromium to issue real non-zero-offset HTTP 206 Range requests
     // to fetch metadata and seek without downloading the full video over fast loopback.
-    execFileSync("ffmpeg", [
-      "-y", "-v", "error",
-      "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=24:duration=14",
-      "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
-      "-b:v", "1500k", "-g", "24",
-      outPath,
-    ], { stdio: "pipe" });
+    execFileSync(
+      "ffmpeg",
+      [
+        "-y",
+        "-v",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "testsrc2=size=640x360:rate=24:duration=14",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "ultrafast",
+        "-pix_fmt",
+        "yuv420p",
+        "-b:v",
+        "1500k",
+        "-g",
+        "24",
+        outPath,
+      ],
+      { stdio: "pipe" },
+    );
     const bytes = readFileSync(outPath);
     return { name: "seekable-demo.mp4", mimeType: "video/mp4", bytes, large: bytes.byteLength > 200_000 };
   } catch {
@@ -92,20 +113,23 @@ async function dispatchComposerDrag(
   files: { name: string; type: string; bytes: number[] }[],
   phase: "over" | "drop",
 ) {
-  await page.evaluate(({ files, phase }) => {
-    const target = document.querySelector(".ch-composer");
-    if (!target) throw new Error("Missing .ch-composer");
-    const dt = new DataTransfer();
-    for (const file of files) {
-      dt.items.add(new File([new Uint8Array(file.bytes)], file.name, { type: file.type }));
-    }
-    if (phase === "over") {
-      target.dispatchEvent(new DragEvent("dragenter", { bubbles: true, cancelable: true, dataTransfer: dt }));
-      target.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: dt }));
-    } else {
-      target.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt }));
-    }
-  }, { files, phase });
+  await page.evaluate(
+    ({ files, phase }) => {
+      const target = document.querySelector(".ch-composer");
+      if (!target) throw new Error("Missing .ch-composer");
+      const dt = new DataTransfer();
+      for (const file of files) {
+        dt.items.add(new File([new Uint8Array(file.bytes)], file.name, { type: file.type }));
+      }
+      if (phase === "over") {
+        target.dispatchEvent(new DragEvent("dragenter", { bubbles: true, cancelable: true, dataTransfer: dt }));
+        target.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: dt }));
+      } else {
+        target.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt }));
+      }
+    },
+    { files, phase },
+  );
 }
 
 test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, CHAT-AT-152)", () => {
@@ -122,11 +146,16 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
     await closeAccounts(accounts ?? []);
   });
 
-  test("CHAT-AT-151: preview local files and Drive documents without sending or changing the draft", async ({}, info) => {
+  test("CHAT-AT-151: preview local files and Drive documents without sending or changing the draft", async () => {
+    const info = test.info();
     test.setTimeout(180_000);
     const [, ada] = accounts;
     const name = `Budget ${Date.now()}`;
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name, people: [ids.grace] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name,
+      people: [ids.grace],
+    });
     try {
       const sheet = await make(ada, "sheet", name);
       await openConversation(ada, room.id);
@@ -134,7 +163,9 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await box.fill("Check these files before sending");
       const before = ada.url();
       const queue = ada.getByRole("list", { name: "Queued attachments" });
-      await ada.locator('input[type="file"][aria-label="Upload from device"]').setInputFiles("tests/fixtures/prices.xlsx");
+      await ada
+        .locator('input[type="file"][aria-label="Upload from device"]')
+        .setInputFiles("tests/fixtures/prices.xlsx");
       await ada.getByRole("button", { name: "Add", exact: true }).click();
       await ada.getByRole("button", { name: "Add from Drive" }).click();
       const picker = ada.getByRole("dialog", { name: "Add from Drive" });
@@ -146,17 +177,23 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
         const loading = preview.getByRole("progressbar");
         const resume = Promise.withResolvers<void>();
         const resource = file === name ? api(`files/${sheet}/content`) : "**/sheet-*.js";
-        await ada.route(resource, async route => {
-          await resume.promise;
-          await route.continue();
-        }, { times: 1 });
+        await ada.route(
+          resource,
+          async (route) => {
+            await resume.promise;
+            await route.continue();
+          },
+          { times: 1 },
+        );
         try {
           await button.press("Enter");
           await expect(loading).toBeVisible();
           const stage = await preview.locator(".ch-file-stage").boundingBox();
           expect(await loading.boundingBox()).toEqual({ ...stage, height: 3 });
           await info.attach(file + " loading", { body: await ada.screenshot(), contentType: "image/png" });
-        } finally { resume.resolve(); }
+        } finally {
+          resume.resolve();
+        }
         await expect(preview.locator(".ch-preview-office")).toHaveAttribute("data-state", "ready", { timeout: 45_000 });
         await expect(loading).toHaveCount(0);
         await expect(preview.locator('canvas[id^="univer-sheet-main-canvas_"]')).toBeVisible();
@@ -169,7 +206,10 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       expect((await ada.request.patch(api(`files/${sheet}`), { data: { watermark: "Draft" } })).ok()).toBe(true);
       const reads: string[] = [];
       const content = api(`files/${sheet}/content`);
-      await ada.route(content, route => { reads.push(route.request().url()); return route.abort(); });
+      await ada.route(content, (route) => {
+        reads.push(route.request().url());
+        return route.abort();
+      });
       await queue.getByRole("button", { name: `Preview ${name}` }).click();
       const restricted = ada.getByRole("dialog", { name, exact: true });
       await expect(restricted).toContainText("No preview available");
@@ -178,12 +218,16 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       expect(reads).toHaveLength(0);
       await ada.keyboard.press("Escape");
       await ada.unroute(content);
-      await dispatchComposerDrag(ada, [
-        { name: "notes.txt", type: "text/plain", bytes: [...Buffer.from("Review this text")] },
-        { name: "report.pdf", type: "application/octet-stream", bytes: [...makeMinimalPdf(["Report"])] },
-        { name: "invalid.pdf", type: "text/html", bytes: [...Buffer.from("<h1>Not a PDF</h1>")] },
-        { name: "clip.ogg", type: "audio/ogg", bytes: [...readFileSync("tests/support/silent-microphone.ogg")] },
-      ], "drop");
+      await dispatchComposerDrag(
+        ada,
+        [
+          { name: "notes.txt", type: "text/plain", bytes: [...Buffer.from("Review this text")] },
+          { name: "report.pdf", type: "application/octet-stream", bytes: [...makeMinimalPdf(["Report"])] },
+          { name: "invalid.pdf", type: "text/html", bytes: [...Buffer.from("<h1>Not a PDF</h1>")] },
+          { name: "clip.ogg", type: "audio/ogg", bytes: [...readFileSync("tests/support/silent-microphone.ogg")] },
+        ],
+        "drop",
+      );
       await queue.getByRole("button", { name: "Preview report.pdf" }).click();
       const pdf = ada.getByRole("dialog", { name: "report.pdf" });
       await expect(pdf.locator("iframe")).toHaveAttribute("src", /^blob:/);
@@ -221,28 +265,40 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
     }
   });
 
-  test("CHAT-AT-151: mixed paste is one edit and draft uploads stay private until sent", async ({}, info) => {
+  test("CHAT-AT-151: mixed paste is one edit and draft uploads stay private until sent", async () => {
+    const info = test.info();
     test.setTimeout(150_000);
     const [, ada, grace] = accounts;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
-      kind: "space", name: `Mixed paste ${Date.now()}`, people: [ids.grace],
+      kind: "space",
+      name: `Mixed paste ${Date.now()}`,
+      people: [ids.grace],
     });
     const name = `Orbit-${Date.now()}.txt`;
-    const files = async () => (await (await ada.request.get(api("files"))).json() as { name: string }[]).filter(file => file.name === name);
+    const files = async () =>
+      ((await (await ada.request.get(api("files"))).json()) as { name: string }[]).filter((file) => file.name === name);
     try {
       await openConversation(ada, room.id);
       const box = ada.getByRole("textbox", { name: "Message", exact: true });
       const queue = ada.getByRole("list", { name: "Queued attachments" });
       const paste = async () => {
         await box.focus();
-        await box.evaluate((element, { image, name }) => {
-          const data = new DataTransfer();
-          data.setData("text/plain", "Orbit briefing");
-          data.setData("text/html", "<p><strong>Orbit</strong> briefing</p><img src='cid:chart'><script>bad()</script>");
-          data.items.add(new File([new Uint8Array(image)], "chart.png", { type: "image/png" }));
-          data.items.add(new File(["Agenda"], name, { type: "text/plain" }));
-          element.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }));
-        }, { image: await createPngBytes(ada), name });
+        await box.evaluate(
+          (element, { image, name }) => {
+            const data = new DataTransfer();
+            data.setData("text/plain", "Orbit briefing");
+            data.setData(
+              "text/html",
+              "<p><strong>Orbit</strong> briefing</p><img src='cid:chart'><script>bad()</script>",
+            );
+            data.items.add(new File([new Uint8Array(image)], "chart.png", { type: "image/png" }));
+            data.items.add(new File(["Agenda"], name, { type: "text/plain" }));
+            element.dispatchEvent(
+              new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }),
+            );
+          },
+          { image: await createPngBytes(ada), name },
+        );
         await expect(queue.locator(".ready.ch-queue-item")).toHaveCount(2);
         await expect(box.locator("strong")).toHaveText("Orbit");
         await expect(box).not.toContainText("bad()");
@@ -271,15 +327,21 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       // The server commits the restored picture but the browser never receives that response.
       // Retrying must use its original session, even though the local File is gone.
       let completed = "";
-      await ada.route("**/workspace-api/uploads/*", async route => {
-        completed = route.request().url();
-        expect((await route.fetch()).status()).toBe(200);
-        await route.abort("failed");
-      }, { times: 1 });
+      await ada.route(
+        "**/workspace-api/uploads/*",
+        async (route) => {
+          completed = route.request().url();
+          expect((await route.fetch()).status()).toBe(200);
+          await route.abort("failed");
+        },
+        { times: 1 },
+      );
       await ada.getByRole("button", { name: "Send message", exact: true }).click();
       const retry = queue.getByRole("button", { name: "Retry uploading chart.png" });
       await expect(retry).toBeVisible();
-      const replay = ada.waitForResponse(response => response.url() === completed && response.request().method() === "PATCH");
+      const replay = ada.waitForResponse(
+        (response) => response.url() === completed && response.request().method() === "PATCH",
+      );
       await retry.click();
       expect((await replay).status()).toBe(200);
       await expect(queue.locator(".ready.ch-queue-item")).toHaveCount(2);
@@ -295,15 +357,21 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
     }
   });
 
-  test("CHAT-AT-151: Office bitmap choices, safe images, attachment limits and audio playback", async ({}, info) => {
+  test("CHAT-AT-151: Office bitmap choices, safe images, attachment limits and audio playback", async () => {
+    const info = test.info();
     test.setTimeout(150_000);
     const [, ada, grace] = accounts;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
-      kind: "space", name: `Sheet paste ${Date.now()}`, people: [ids.grace],
+      kind: "space",
+      name: `Sheet paste ${Date.now()}`,
+      people: [ids.grace],
     });
     const tracker = "https://example.invalid/clipboard-image";
     let requests = 0;
-    await ada.route(tracker, route => { requests++; return route.abort(); });
+    await ada.route(tracker, (route) => {
+      requests++;
+      return route.abort();
+    });
     try {
       await openConversation(ada, room.id);
       const box = ada.getByRole("textbox", { name: "Message", exact: true });
@@ -312,28 +380,44 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       const audio = Array.from(readFileSync(new URL("./support/silent-microphone.ogg", import.meta.url)));
       const paste = async (kind: "excess" | "inline-excess" | "html" | "sheet" | "sound") => {
         await box.focus();
-        await box.evaluate((element, { image, audio, tracker, kind }) => {
-          const data = new DataTransfer();
-          if (kind === "excess") {
-            data.setData("text/plain", "do not split");
-            for (let i = 0; i < 21; i++) data.items.add(new File(["sample"], i + ".txt"));
-          } else if (kind === "inline-excess") {
-            data.setData("text/plain", "reject the whole batch");
-            data.setData("text/html", Array.from({ length: 21 }, (_, i) =>
-              `<img src="data:image/png;base64,${btoa(String.fromCharCode(...image, i))}">`).join(""));
-          } else if (kind === "html") {
-            const source = "data:image/png;base64," + btoa(String.fromCharCode(...image));
-            data.setData("text/html", `<img src="cid:diagram"><img src="${tracker}"><img src="${source}"><img src="${source}"><div style="display:none"><img src="${source} "></div>`);
-            data.items.add(new File([new Uint8Array(image)], "diagram.png", { type: "image/png" }));
-          } else if (kind === "sheet") {
-            data.setData("text/plain", "Orbit\tDate\tRatio\r\nDelta\t\t45%\r\nAlpha\tToday\t\r\n");
-            data.setData("text/html", "<table><tr><th>Orbit</th><th>Date</th><th>Ratio</th></tr><tr><td>Delta</td><td></td><td>45%</td></tr><tr><td>Alpha</td><td>Today</td><td></td></tr></table>");
-            data.items.add(new File([new Uint8Array(image)], "image.png", { type: "image/png" }));
-          } else {
-            data.items.add(new File([new Uint8Array(audio)], "Orbit.ogg", { type: "audio/ogg" }));
-          }
-          element.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }));
-        }, { kind, image, audio, tracker });
+        await box.evaluate(
+          (element, { image, audio, tracker, kind }) => {
+            const data = new DataTransfer();
+            if (kind === "excess") {
+              data.setData("text/plain", "do not split");
+              for (let i = 0; i < 21; i++) data.items.add(new File(["sample"], i + ".txt"));
+            } else if (kind === "inline-excess") {
+              data.setData("text/plain", "reject the whole batch");
+              data.setData(
+                "text/html",
+                Array.from(
+                  { length: 21 },
+                  (_, i) => `<img src="data:image/png;base64,${btoa(String.fromCharCode(...image, i))}">`,
+                ).join(""),
+              );
+            } else if (kind === "html") {
+              const source = "data:image/png;base64," + btoa(String.fromCharCode(...image));
+              data.setData(
+                "text/html",
+                `<img src="cid:diagram"><img src="${tracker}"><img src="${source}"><img src="${source}"><div style="display:none"><img src="${source} "></div>`,
+              );
+              data.items.add(new File([new Uint8Array(image)], "diagram.png", { type: "image/png" }));
+            } else if (kind === "sheet") {
+              data.setData("text/plain", "Orbit\tDate\tRatio\r\nDelta\t\t45%\r\nAlpha\tToday\t\r\n");
+              data.setData(
+                "text/html",
+                "<table><tr><th>Orbit</th><th>Date</th><th>Ratio</th></tr><tr><td>Delta</td><td></td><td>45%</td></tr><tr><td>Alpha</td><td>Today</td><td></td></tr></table>",
+              );
+              data.items.add(new File([new Uint8Array(image)], "image.png", { type: "image/png" }));
+            } else {
+              data.items.add(new File([new Uint8Array(audio)], "Orbit.ogg", { type: "audio/ogg" }));
+            }
+            element.dispatchEvent(
+              new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }),
+            );
+          },
+          { kind, image, audio, tracker },
+        );
       };
       await paste("excess");
       await expect(ada.getByText(/Attach up to 20 files/)).toBeVisible();
@@ -382,7 +466,7 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(cells).toHaveText(["Orbit", "Date", "Ratio", "Delta", "", "45%", "Alpha", "Today", ""]);
       const player = timeline(grace).locator("audio");
       await expect(player).toHaveAttribute("preload", "none");
-      await player.evaluate(element => (element as HTMLAudioElement).play());
+      await player.evaluate((element) => (element as HTMLAudioElement).play());
       await grace.screenshot({ path: info.outputPath("sheet-and-audio.png"), animations: "disabled" });
       await expectNoHorizontalOverflow(grace, "table and audio");
     } finally {
@@ -420,11 +504,19 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
           const body = route.request().postDataJSON() as { name?: string } | null;
           if (body?.name === retryName && retryAttempts === 0) {
             retryAttempts += 1;
-            await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ message: "Simulated transient upload error" }) });
+            await route.fulfill({
+              status: 500,
+              contentType: "application/json",
+              body: JSON.stringify({ message: "Simulated transient upload error" }),
+            });
             return;
           }
           if (body?.name === removeName) {
-            await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ message: "Simulated permanent upload error" }) });
+            await route.fulfill({
+              status: 500,
+              contentType: "application/json",
+              body: JSON.stringify({ message: "Simulated permanent upload error" }),
+            });
             return;
           }
         }
@@ -463,7 +555,11 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       const sendButton = ada.getByRole("button", { name: "Send message", exact: true });
       await expect(sendButton).toBeDisabled();
       await box.press("Enter");
-      await expect(ada.getByRole("alert").filter({ hasText: "Wait for uploads to finish or remove failed attachments before sending." })).toBeVisible();
+      await expect(
+        ada
+          .getByRole("alert")
+          .filter({ hasText: "Wait for uploads to finish or remove failed attachments before sending." }),
+      ).toBeVisible();
       await expect(message(timeline(ada), draftText)).toHaveCount(0);
 
       // Measure desktop composer queue geometry.
@@ -509,14 +605,20 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
 
       // Verify uploaded files landed in the conversation's Drive upload folder.
       const { folder } = await call<{ folder: string }>(ada, "chat.upload.prepare", { conversation: room.id });
-      const driveFiles = await (await ada.request.get(api("files"))).json() as { id: string; name: string; parentId: string | null }[];
+      const driveFiles = (await (await ada.request.get(api("files"))).json()) as {
+        id: string;
+        name: string;
+        parentId: string | null;
+      }[];
       const inFolder = driveFiles.filter((file) => file.parentId === folder).map((file) => file.name);
       expect(inFolder).toEqual(expect.arrayContaining([alphaName, retryName, expect.stringMatching(/^Pasted image/)]));
       expect(inFolder).not.toContain(removeName);
 
       // Grace sees all 3 attachments as authorized cards.
       await openConversation(grace, room.id);
-      await expect(message(timeline(grace), draftText).getByRole("group", { name: `File: ${alphaName}` })).toBeVisible();
+      await expect(
+        message(timeline(grace), draftText).getByRole("group", { name: `File: ${alphaName}` }),
+      ).toBeVisible();
     } finally {
       await ada.unroute(filesRoute).catch(() => {});
       await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
@@ -539,21 +641,35 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
     try {
       // Seed filler messages above and below so the timeline has genuine scroll range.
       for (let index = 1; index <= 14; index += 1) {
-        await call(ada, "chat.message.send", { conversation: room.id, text: `Earlier context message #${index} (${stamp})` });
+        await call(ada, "chat.message.send", {
+          conversation: room.id,
+          text: `Earlier context message #${index} (${stamp})`,
+        });
       }
 
       await openConversation(ada, room.id);
-      await dispatchComposerDrag(ada, [
-        { name: imageName, type: "image/png", bytes: pngBytes },
-        { name: textName, type: "text/plain", bytes: [...Buffer.from(`Spec body ${stamp}`)] },
-      ], "drop");
+      await dispatchComposerDrag(
+        ada,
+        [
+          { name: imageName, type: "image/png", bytes: pngBytes },
+          { name: textName, type: "text/plain", bytes: [...Buffer.from(`Spec body ${stamp}`)] },
+        ],
+        "drop",
+      );
       const queue = ada.getByRole("list", { name: "Queued attachments" });
-      await expect(queue.locator(`[data-file-name="${imageName}"]`)).toHaveAttribute("data-upload-state", "ready", { timeout: 15_000 });
-      await expect(queue.locator(`[data-file-name="${textName}"]`)).toHaveAttribute("data-upload-state", "ready", { timeout: 15_000 });
+      await expect(queue.locator(`[data-file-name="${imageName}"]`)).toHaveAttribute("data-upload-state", "ready", {
+        timeout: 15_000,
+      });
+      await expect(queue.locator(`[data-file-name="${textName}"]`)).toHaveAttribute("data-upload-state", "ready", {
+        timeout: 15_000,
+      });
 
       // Editing the first image must not move it behind the other attachments.
       await queue.getByRole("button", { name: `View image ${imageName}` }).click();
-      await ada.getByRole("dialog", { name: `Image viewer: ${imageName}` }).getByRole("button", { name: "Edit", exact: true }).click();
+      await ada
+        .getByRole("dialog", { name: `Image viewer: ${imageName}` })
+        .getByRole("button", { name: "Edit", exact: true })
+        .click();
       await ada.getByTestId("image-annotator").getByRole("button", { name: "Done" }).click();
       await expect(queue.locator(".ch-queue-item.ready")).toHaveCount(2);
       await expect(queue.locator(".ch-queue-name")).toHaveText([imageName, textName]);
@@ -567,7 +683,10 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(message(timeline(ada), anchorText)).toBeVisible({ timeout: 15_000 });
 
       for (let index = 1; index <= 14; index += 1) {
-        await call(ada, "chat.message.send", { conversation: room.id, text: `Follow-up discussion #${index} (${stamp})` });
+        await call(ada, "chat.message.send", {
+          conversation: room.id,
+          text: `Follow-up discussion #${index} (${stamp})`,
+        });
       }
 
       // Open in Grace's desktop browser, scroll to the image message in the middle of the timeline.
@@ -652,7 +771,10 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(lightbox).toBeVisible();
       const mobileCloseBox = await lightbox.getByRole("button", { name: "Close image viewer" }).boundingBox();
       const mobileZoomInBox = await lightbox.getByRole("button", { name: "Zoom in" }).boundingBox();
-      console.log("[chat-media] lightbox buttons (390x844):", JSON.stringify({ close: mobileCloseBox, zoomIn: mobileZoomInBox }));
+      console.log(
+        "[chat-media] lightbox buttons (390x844):",
+        JSON.stringify({ close: mobileCloseBox, zoomIn: mobileZoomInBox }),
+      );
       expect(mobileCloseBox!.width).toBeGreaterThanOrEqual(44);
       expect(mobileCloseBox!.height).toBeGreaterThanOrEqual(44);
       expect(mobileZoomInBox!.width).toBeGreaterThanOrEqual(44);
@@ -700,25 +822,35 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
     try {
       // Upload valid seekable video, non-range test video, corrupt video, and image through the ordinary composer.
       await openConversation(ada, room.id);
-      await dispatchComposerDrag(ada, [
-        { name: videoName, type: fixture.mimeType, bytes: [...fixture.bytes] },
-        { name: nonRangeName, type: fixture.mimeType, bytes: [...fixture.bytes] },
-        { name: corruptName, type: "video/mp4", bytes: [...Buffer.from("not-a-valid-video-stream-at-all")] },
-        { name: secretImageName, type: "image/png", bytes: secretImgBytes },
-      ], "drop");
+      await dispatchComposerDrag(
+        ada,
+        [
+          { name: videoName, type: fixture.mimeType, bytes: [...fixture.bytes] },
+          { name: nonRangeName, type: fixture.mimeType, bytes: [...fixture.bytes] },
+          { name: corruptName, type: "video/mp4", bytes: [...Buffer.from("not-a-valid-video-stream-at-all")] },
+          { name: secretImageName, type: "image/png", bytes: secretImgBytes },
+        ],
+        "drop",
+      );
       const queue = ada.getByRole("list", { name: "Queued attachments" });
       for (const name of [videoName, nonRangeName, corruptName, secretImageName]) {
-        await expect(queue.locator(`[data-file-name="${name}"]`)).toHaveAttribute("data-upload-state", "ready", { timeout: 30_000 });
+        await expect(queue.locator(`[data-file-name="${name}"]`)).toHaveAttribute("data-upload-state", "ready", {
+          timeout: 30_000,
+        });
       }
       const draftVideo = queue.locator(`[data-file-name="${videoName}"]`);
       await expect(draftVideo.getByText(videoName, { exact: true })).toBeVisible();
       await draftVideo.getByRole("button", { name: `Play video ${videoName}` }).click();
       const preview = ada.getByRole("dialog", { name: videoName });
-      await expect.poll(() => preview.locator("video").evaluate(video => video.videoWidth)).toBeGreaterThan(0);
+      await expect.poll(() => preview.locator("video").evaluate((video) => video.videoWidth)).toBeGreaterThan(0);
       await expect(preview.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
       const player = await preview.locator("video").elementHandle();
       await preview.getByRole("button", { name: "Close video player" }).click();
-      await expect.poll(() => player.evaluate(video => video instanceof HTMLVideoElement && video.paused && !video.hasAttribute("src"))).toBe(true);
+      await expect
+        .poll(() =>
+          player.evaluate((video) => video instanceof HTMLVideoElement && video.paused && !video.hasAttribute("src")),
+        )
+        .toBe(true);
       await player.dispose();
       const msgText = `Video showcase ${stamp}`;
       await ada.getByRole("textbox", { name: "Message", exact: true }).fill(msgText);
@@ -729,9 +861,9 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await expect(message(timeline(ada), msgText)).toBeVisible({ timeout: 15_000 });
 
       // Look up Drive file ids from the sent message so we can track exact /content requests.
-      const listed = await call<{ messages: { id: string; text: string; files: { id: string; name?: string; preview?: string }[] }[] }>(
-        ada, "chat.message.list", { conversation: room.id },
-      );
+      const listed = await call<{
+        messages: { id: string; text: string; files: { id: string; name?: string; preview?: string }[] }[];
+      }>(ada, "chat.message.list", { conversation: room.id });
       const sent = listed.messages.find((entry) => entry.text === msgText)!;
       const videoId = sent.files.find((file) => file.name === videoName)!.id;
       const nonRangeId = sent.files.find((file) => file.name === nonRangeName)!.id;
@@ -740,12 +872,12 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       // Track ALL requests & responses to the video's /content endpoint in Grace's browser.
       const videoRequests: { url: string; range: string | null }[] = [];
       const videoResponses: { status: number; contentRange: string | null; contentLength: number }[] = [];
-      const onRequest = (req: import("@playwright/test").Request) => {
+      const onRequest = (req: Request) => {
         if (req.url().includes(`/workspace-api/files/${videoId}/content`)) {
           videoRequests.push({ url: req.url(), range: req.headers()["range"] ?? null });
         }
       };
-      const onResponse = (res: import("@playwright/test").Response) => {
+      const onResponse = (res: Response) => {
         if (res.url().includes(`/workspace-api/files/${videoId}/content`)) {
           videoResponses.push({
             status: res.status(),
@@ -788,26 +920,66 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
         await expect(videoEl).toBeVisible();
 
         // Wait for metadata, then seek near the end to trigger HTTP 206 Partial Content byte range.
-        const duration = await videoEl.evaluate((el: HTMLVideoElement) => new Promise<number>((resolve, reject) => {
-          if (el.readyState >= 1 && Number.isFinite(el.duration) && el.duration > 0) { resolve(el.duration); return; }
-          const timer = window.setTimeout(() => reject(new Error("Timed out waiting for video metadata")), 15_000);
-          el.addEventListener("loadedmetadata", () => { window.clearTimeout(timer); resolve(el.duration); }, { once: true });
-          el.addEventListener("error", () => { window.clearTimeout(timer); reject(new Error(`Video error: ${el.error?.code}`)); }, { once: true });
-        }));
+        const duration = await videoEl.evaluate(
+          (el: HTMLVideoElement) =>
+            new Promise<number>((resolve, reject) => {
+              if (el.readyState >= 1 && Number.isFinite(el.duration) && el.duration > 0) {
+                resolve(el.duration);
+                return;
+              }
+              const timer = window.setTimeout(() => reject(new Error("Timed out waiting for video metadata")), 15_000);
+              el.addEventListener(
+                "loadedmetadata",
+                () => {
+                  window.clearTimeout(timer);
+                  resolve(el.duration);
+                },
+                { once: true },
+              );
+              el.addEventListener(
+                "error",
+                () => {
+                  window.clearTimeout(timer);
+                  reject(new Error(`Video error: ${el.error?.code}`));
+                },
+                { once: true },
+              );
+            }),
+        );
         expect(duration).toBeGreaterThan(2);
 
         const targetTime = Math.min(duration - 1, Math.max(2, duration * 0.85));
-        const seekedTime = await videoEl.evaluate((el: HTMLVideoElement, seekTo: number) => new Promise<number>((resolve, reject) => {
-          const timer = window.setTimeout(() => reject(new Error("Timed out waiting for video seek")), 15_000);
-          el.addEventListener("seeked", () => { window.clearTimeout(timer); resolve(el.currentTime); }, { once: true });
-          el.currentTime = seekTo;
-        }), targetTime);
+        const seekedTime = await videoEl.evaluate(
+          (el: HTMLVideoElement, seekTo: number) =>
+            new Promise<number>((resolve, reject) => {
+              const timer = window.setTimeout(() => reject(new Error("Timed out waiting for video seek")), 15_000);
+              el.addEventListener(
+                "seeked",
+                () => {
+                  window.clearTimeout(timer);
+                  resolve(el.currentTime);
+                },
+                { once: true },
+              );
+              el.currentTime = seekTo;
+            }),
+          targetTime,
+        );
         expect(Math.abs(seekedTime - targetTime)).toBeLessThan(1.5);
 
         // Verify HTTP 206 Partial Content Range requests were issued by <video> and seek transferred < full size.
-        await expect.poll(() => videoResponses.some((entry) => entry.status === 206 && Boolean(entry.contentRange) && entry.contentLength > 1)).toBe(true);
+        await expect
+          .poll(() =>
+            videoResponses.some(
+              (entry) => entry.status === 206 && Boolean(entry.contentRange) && entry.contentLength > 1,
+            ),
+          )
+          .toBe(true);
         const media206s = videoResponses.filter((entry) => entry.status === 206 && entry.contentLength > 1);
-        console.log("[chat-media] video 206 responses:", JSON.stringify({ fullSize: fixture.bytes.byteLength, count: media206s.length, responses: videoResponses }));
+        console.log(
+          "[chat-media] video 206 responses:",
+          JSON.stringify({ fullSize: fixture.bytes.byteLength, count: media206s.length, responses: videoResponses }),
+        );
         expect(media206s.length).toBeGreaterThanOrEqual(1);
         if (fixture.large) {
           // Seeking issues a real non-zero-offset HTTP 206 Partial Content response with transferred bytes < full size.
@@ -871,8 +1043,11 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
         await call(ada, "drive.access.revoke", { id: videoId, subject: { kind: "chat.conversation", id: room.id } });
 
         const revokedRequests: string[] = [];
-        const trackRevoked = (req: import("@playwright/test").Request) => {
-          if (req.url().includes(`/workspace-api/files/${imageId}/content`) || req.url().includes(`/workspace-api/files/${videoId}/content`)) {
+        const trackRevoked = (req: Request) => {
+          if (
+            req.url().includes(`/workspace-api/files/${imageId}/content`) ||
+            req.url().includes(`/workspace-api/files/${videoId}/content`)
+          ) {
             revokedRequests.push(req.url());
           }
         };

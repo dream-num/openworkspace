@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
-import { createServer, type IncomingMessage } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
-import { after, before, test, type TestContext } from "node:test";
-import { API, type Session } from "@open-workspace/core/api";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { passageAnchorHref, toWebAnnotationTarget } from "@open-workspace/core/anchors";
+import { API } from "@open-workspace/core/api";
+import type { Session } from "@open-workspace/core/api";
 import { toolName } from "@open-workspace/core/capability";
 import { isPassageAnchor } from "@open-workspace/core/knowledge";
 import {
@@ -16,13 +19,16 @@ import {
   parseTraceparent,
   TRACE_REFS_DRIVERS_EVENTS,
   TRACEPARENT_HEADER,
-  type DeclaredProcessDriver,
-  type TraceSummaryEntry,
-  type UnifiedTraceTimeline,
+} from "@open-workspace/core/trace-propagation";
+import type {
+  DeclaredProcessDriver,
+  TraceSummaryEntry,
+  UnifiedTraceTimeline,
 } from "@open-workspace/core/trace-propagation";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP78 — Distributed Trace Propagation (Y.1), Payload-Free ExternalRecordReference & Final
@@ -112,7 +118,7 @@ async function setupServer(context: TestContext, engine: "sqlite" | "postgres") 
   );
 
   const callHttp = (id: string, input: object = {}, headers: Headers = {}) => harness.capability(id, input, headers);
-  const okHttp = async <T,>(id: string, input: object = {}, headers: Headers = {}): Promise<T> => {
+  const okHttp = async <T>(id: string, input: object = {}, headers: Headers = {}): Promise<T> => {
     const res = await harness.capability(id, input, headers);
     assert.equal(res.status, 200, `${id} failed (${res.status}): ${JSON.stringify(res.body)}`);
     return res.body as T;
@@ -122,7 +128,7 @@ async function setupServer(context: TestContext, engine: "sqlite" | "postgres") 
     const parsed = res.body as { result?: { content?: { text: string }[]; isError?: boolean }; error?: unknown };
     return { status: res.status, raw: parsed };
   };
-  const okMcp = async <T,>(capId: string, args: object = {}, headers: Headers = {}): Promise<T> => {
+  const okMcp = async <T>(capId: string, args: object = {}, headers: Headers = {}): Promise<T> => {
     const { status, raw } = await callMcp(toolName(capId), args, headers);
     assert.equal(status, 200, `MCP ${capId} HTTP status ${status}: ${JSON.stringify(raw)}`);
     assert.equal(raw.error, undefined, `MCP ${capId} protocol error: ${JSON.stringify(raw.error)}`);
@@ -209,7 +215,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Create a manual flow for Grace: Read CRM opportunity -> Ask Grace for approval -> Write proposal back to CRM
     const flowDef = {
-      document: { dsl: "1.0.0", namespace: "default", name: "crm-discount-proposal", version: "1.0.0", title: "CRM Proposal Flow" },
+      document: {
+        dsl: "1.0.0",
+        namespace: "default",
+        name: "crm-discount-proposal",
+        version: "1.0.0",
+        title: "CRM Proposal Flow",
+      },
       do: [
         {
           readOpportunity: {
@@ -245,11 +257,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       { definition: flowDef },
       grace,
     );
-    await okHttp(
-      "automation.flow.turnon",
-      { id: createdFlow.id, revision: createdFlow.draftRevision },
-      grace,
-    );
+    await okHttp("automation.flow.turnon", { id: createdFlow.id, revision: createdFlow.draftRevision }, grace);
 
     // Run the flow as Grace
     const startedRun = await okHttp<{ run: string }>(
@@ -260,24 +268,32 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const runId = startedRun.run;
 
     // Wait for step 1 (CRM read) to complete and step 2 (ownerApproval) to pause as waiting
-    const pendingDecision = await waitFor(async () => {
-      const list = await okHttp<{ id: string; run: string }[]>("automation.decision.list", {}, grace);
-      return list.find((d) => d.run === runId);
-    }, 30_000, "pending approval decision");
+    const pendingDecision = await waitFor(
+      async () => {
+        const list = await okHttp<{ id: string; run: string }[]>("automation.decision.list", {}, grace);
+        return list.find((d) => d.run === runId);
+      },
+      30_000,
+      "pending approval decision",
+    );
 
     // Approve the owner waiting step
     await okHttp("automation.decision.answer", { id: pendingDecision.id, approved: true }, grace);
 
     // Wait for step 3 (CRM write-back) to complete and run to finish as `done`
-    const doneRun = await waitFor(async () => {
-      const r = await okHttp<{ id: string; state: string; correlationId?: string }>(
-        "automation.run.get",
-        { id: runId },
-        grace,
-      );
-      if (r.state === "failed") throw new Error(`Flow run failed unexpectedly: ${JSON.stringify(r)}`);
-      return r.state === "done" ? r : undefined;
-    }, 30_000, "completed flow run");
+    const doneRun = await waitFor(
+      async () => {
+        const r = await okHttp<{ id: string; state: string; correlationId?: string }>(
+          "automation.run.get",
+          { id: runId },
+          grace,
+        );
+        if (r.state === "failed") throw new Error(`Flow run failed unexpectedly: ${JSON.stringify(r)}`);
+        return r.state === "done" ? r : undefined;
+      },
+      30_000,
+      "completed flow run",
+    );
     assert.equal(doneRun.state, "done");
 
     // Verify the mock CRM received BOTH the read AND write-back requests with IDENTICAL W3C traceId and correlation header!
@@ -295,34 +311,53 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const parsedWriteTp = parseTraceparent(writeTpRaw);
     assert.ok(parsedReadTp, `Invalid read traceparent: ${readTpRaw}`);
     assert.ok(parsedWriteTp, `Invalid write traceparent: ${writeTpRaw}`);
-    assert.equal(parsedReadTp.traceId, parsedWriteTp.traceId, "CRM read and write-back MUST share the exact same W3C traceId!");
+    assert.equal(
+      parsedReadTp.traceId,
+      parsedWriteTp.traceId,
+      "CRM read and write-back MUST share the exact same W3C traceId!",
+    );
     assert.notEqual(parsedReadTp.parentId, parsedWriteTp.parentId, "Each outbound hop must use a fresh child spanId");
     assert.equal(readCorr, writeCorr, "CRM read and write-back MUST share X-Open-Workspace-Correlation");
     assert.equal(parsedReadTp.traceId, deriveTraceId(readCorr));
 
     // Use Grace's flow run as the trace's permission boundary.
-    const erp = await okHttp<{ id: string }>("automation.flow.create", { definition: {
-      document: { dsl: "1.0.0", namespace: "default", name: "erp-order", version: "1.0.0", title: "ERP order" }, do: [],
-    } }, grace);
+    const erp = await okHttp<{ id: string }>(
+      "automation.flow.create",
+      {
+        definition: {
+          document: { dsl: "1.0.0", namespace: "default", name: "erp-order", version: "1.0.0", title: "ERP order" },
+          do: [],
+        },
+      },
+      grace,
+    );
     const nowMs = Date.now();
-    await okHttp("automation.stages.record", {
-      correlationId: readCorr,
-      flowRunId: runId,
-      stepKey: "draft-proposal",
-      stageTimeClass: "model_processing",
-      durationMs: 1400,
-      startedAt: nowMs - 6000,
-      endedAt: nowMs - 4600,
-    }, ada);
-    await okHttp("automation.stages.record", {
-      correlationId: readCorr,
-      flowRunId: runId,
-      stepKey: "owner-wait",
-      stageTimeClass: "waiting_for_person",
-      durationMs: 3200,
-      startedAt: nowMs - 4600,
-      endedAt: nowMs - 1400,
-    }, ada);
+    await okHttp(
+      "automation.stages.record",
+      {
+        correlationId: readCorr,
+        flowRunId: runId,
+        stepKey: "draft-proposal",
+        stageTimeClass: "model_processing",
+        durationMs: 1400,
+        startedAt: nowMs - 6000,
+        endedAt: nowMs - 4600,
+      },
+      ada,
+    );
+    await okHttp(
+      "automation.stages.record",
+      {
+        correlationId: readCorr,
+        flowRunId: runId,
+        stepKey: "owner-wait",
+        stageTimeClass: "waiting_for_person",
+        durationMs: 3200,
+        startedAt: nowMs - 4600,
+        endedAt: nowMs - 1400,
+      },
+      ada,
+    );
 
     // -----------------------------------------------------------------------
     // 3. Y.4 ExternalRecordReference (payload-free) & FINAL `outsideRecord` Anchor Kind
@@ -414,7 +449,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
       graceMcp,
     );
     assert.equal(refreshedRef.lastSeenStatus, "Approved by Customer");
-    assert.equal(refreshedRef.statusAsOfText, "Approved by Customer — status as of 2026-12-09T10:15:00.000Z, from Acme CRM");
+    assert.equal(
+      refreshedRef.statusAsOfText,
+      "Approved by Customer — status as of 2026-12-09T10:15:00.000Z, from Acme CRM",
+    );
 
     // Resolve `outsideRecord` anchor: Grace (authorized) -> exact; Bob (no connection access) -> unavailable/unreadable!
     const graceResolved = await okMcp<{
@@ -444,10 +482,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Bob gets uniform 404 on direct get by ID (same as nonexistent ID — zero existence oracle!) and empty list
     const bobGetRef = await callHttp(AUTOMATION_EXTERNAL_REF_CAPABILITIES.get, { id: upsertedRef.id }, bob);
-    const bobGetNonexistent = await callHttp(AUTOMATION_EXTERNAL_REF_CAPABILITIES.get, { id: "nonexistent-ref-id" }, bob);
+    const bobGetNonexistent = await callHttp(
+      AUTOMATION_EXTERNAL_REF_CAPABILITIES.get,
+      { id: "nonexistent-ref-id" },
+      bob,
+    );
     assert.equal(bobGetRef.status, 404);
     assert.equal(bobGetNonexistent.status, 404);
-    assert.deepEqual(bobGetRef.body, bobGetNonexistent.body, "Direct get by ID MUST return uniform 404 without existence oracle");
+    assert.deepEqual(
+      bobGetRef.body,
+      bobGetNonexistent.body,
+      "Direct get by ID MUST return uniform 404 without existence oracle",
+    );
     const bobListRefs = await okHttp<{ items: unknown[] }>(AUTOMATION_EXTERNAL_REF_CAPABILITIES.list, {}, bob);
     assert.equal(bobListRefs.items.length, 0);
 
@@ -498,13 +544,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.equal(bobTimelineByTrace.status, 404, "Unauthorized traceId query MUST return uniform 404");
     assert.equal(bobTimelineNonexistent.status, 404);
-    assert.deepEqual(bobTimelineByTrace.body, bobTimelineNonexistent.body, "Secret vs nonexistent traceId MUST be indistinguishable");
-
-    const bobTimelineByCorr = await callHttp(
-      AUTOMATION_TRACE_CAPABILITIES.timeline,
-      { correlationId: readCorr },
-      bob,
+    assert.deepEqual(
+      bobTimelineByTrace.body,
+      bobTimelineNonexistent.body,
+      "Secret vs nonexistent traceId MUST be indistinguishable",
     );
+
+    const bobTimelineByCorr = await callHttp(AUTOMATION_TRACE_CAPABILITIES.timeline, { correlationId: readCorr }, bob);
     const bobTimelineBadCorr = await callHttp(
       AUTOMATION_TRACE_CAPABILITIES.timeline,
       { correlationId: "nonexistent-correlation-xyz" },
@@ -513,18 +559,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(bobTimelineByCorr.status, 404);
     assert.deepEqual(bobTimelineByCorr.body, bobTimelineBadCorr.body);
 
-    const bobTimelineByRun = await callHttp(
-      AUTOMATION_TRACE_CAPABILITIES.timeline,
-      { flowRunId: runId },
-      bob,
-    );
+    const bobTimelineByRun = await callHttp(AUTOMATION_TRACE_CAPABILITIES.timeline, { flowRunId: runId }, bob);
     assert.equal(bobTimelineByRun.status, 403);
 
-    const bobTraceList = await okHttp<{ traces: TraceSummaryEntry[] }>(
-      AUTOMATION_TRACE_CAPABILITIES.list,
-      {},
-      bob,
-    );
+    const bobTraceList = await okHttp<{ traces: TraceSummaryEntry[] }>(AUTOMATION_TRACE_CAPABILITIES.list, {}, bob);
     assert.equal(bobTraceList.traces.length, 0, "Unauthorized caller MUST NOT see private traces in trace.list");
 
     // Non-admin Grace cannot query incident traces
@@ -570,11 +608,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
 
     // Wait for CloudEvents webhook delivery and verify BOTH HTTP headers and CloudEvents JSON `traceparent` extension!
-    const ceDelivery = await waitFor(async () => {
-      return capturedRequests.find(
-        (r) => r.url === "/webhooks/cloudevents" && r.body.includes("PO-777"),
-      );
-    }, 30_000, "CloudEvents webhook delivery");
+    const ceDelivery = await waitFor(
+      async () => {
+        return capturedRequests.find((r) => r.url === "/webhooks/cloudevents" && r.body.includes("PO-777"));
+      },
+      30_000,
+      "CloudEvents webhook delivery",
+    );
 
     const ceHeaderTp = parseTraceparent(String(ceDelivery.headers[TRACEPARENT_HEADER] ?? ""));
     assert.ok(ceHeaderTp, "CloudEvents delivery MUST carry W3C traceparent HTTP header");
@@ -732,10 +772,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const allOutbox = await harness.database.work.outbox.list({ workspace: "default", limit: 500 });
     const outboxTypes = new Set(allOutbox.map((ev) => ev.type));
     assert.ok(outboxTypes.has(TRACE_REFS_DRIVERS_EVENTS.spanRecorded), "Expected automation.trace.spanRecorded event");
-    assert.ok(outboxTypes.has(TRACE_REFS_DRIVERS_EVENTS.externalRefObserved), "Expected automation.externalRef.observed event");
-    assert.ok(outboxTypes.has(TRACE_REFS_DRIVERS_EVENTS.driverHandoverCompleted), "Expected automation.driver.handoverCompleted event");
+    assert.ok(
+      outboxTypes.has(TRACE_REFS_DRIVERS_EVENTS.externalRefObserved),
+      "Expected automation.externalRef.observed event",
+    );
+    assert.ok(
+      outboxTypes.has(TRACE_REFS_DRIVERS_EVENTS.driverHandoverCompleted),
+      "Expected automation.driver.handoverCompleted event",
+    );
     const matchingHandovers = allOutbox.filter(
-      (ev) => ev.type === TRACE_REFS_DRIVERS_EVENTS.driverHandoverCompleted && (ev.data as { id?: string }).id === erpDriver.id,
+      (ev) =>
+        ev.type === TRACE_REFS_DRIVERS_EVENTS.driverHandoverCompleted &&
+        (ev.data as { id?: string }).id === erpDriver.id,
     );
     assert.equal(matchingHandovers.length, 1, "Handover completion event MUST be emitted strictly once!");
 
@@ -757,18 +805,19 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // 7. Adversarial Security & Hardening Regressions (Review Findings #1-#9)
     // -----------------------------------------------------------------------
     const carol = await harness.person("carol", "member", "default"); // read-only informed on decision
-    const dave = await harness.person("dave", "member", "default");   // consulted on decision (cannot declare/report driver)
+    const dave = await harness.person("dave", "member", "default"); // consulted on decision (cannot declare/report driver)
     const autoAdmin = await harness.person("eve", "member", "default"); // delegated automation admin (NO incident/decision bypass!)
     const bobId = await getUserId(bob);
-    const carolId = await getUserId(carol);
-    const daveId = await getUserId(dave);
+    await getUserId(carol);
+    await getUserId(dave);
     const autoAdminId = await getUserId(autoAdmin);
 
     const delegatedAutoRole = await okHttp<{ id: string }>(
       "admin.role.create",
       {
         name: "Delegated Automation Only Admin",
-        description: "Holds automation.flows.manage and automation.connections.manage without incident or decision bypass",
+        description:
+          "Holds automation.flows.manage and automation.connections.manage without incident or decision bypass",
         privileges: ["automation.flows.manage", "automation.connections.manage"],
       },
       ada,
@@ -833,9 +882,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const richDecision = { id: "historical-renewal" };
     const sharedDecRef = { id: "prior-ref-500" };
     await harness.database.crossSystemTraces.upsertExternalReference({
-      ...sharedDecRef, workspaceId: "default", connectionId: sharedConn.id, systemName: "CRM",
-      recordId: "REN-500", recordType: "record", displayLabel: "Enterprise Renewal 500", lastSeenStatus: "Draft",
-      decisionId: richDecision.id, createdBy: graceId, createdAt: nowMs, updatedAt: nowMs,
+      ...sharedDecRef,
+      workspaceId: "default",
+      connectionId: sharedConn.id,
+      systemName: "CRM",
+      recordId: "REN-500",
+      recordType: "record",
+      displayLabel: "Enterprise Renewal 500",
+      lastSeenStatus: "Draft",
+      decisionId: richDecision.id,
+      createdBy: graceId,
+      createdAt: nowMs,
+      updatedAt: nowMs,
     });
     // Bob (sharedConn user, NOT on richDecision) cannot overwrite by natural key OR by id!
     const bobNaturalOverwrite = await callHttp(
@@ -848,10 +906,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
       bob,
     );
     assert.equal(bobNaturalOverwrite.status, 403, "Natural-key upsert over unreadable decision ref MUST fail closed");
-    assert.equal((await callHttp(AUTOMATION_EXTERNAL_REF_CAPABILITIES.get, { id: sharedDecRef.id }, carol)).status, 404);
+    assert.equal(
+      (await callHttp(AUTOMATION_EXTERNAL_REF_CAPABILITIES.get, { id: sharedDecRef.id }, carol)).status,
+      404,
+    );
     const carolWriteRef = await callHttp(
       AUTOMATION_EXTERNAL_REF_CAPABILITIES.upsert,
-      { connectionId: sharedConn.id, recordId: "REN-500", displayLabel: "Carol Informed Overwrite", decisionId: richDecision.id },
+      {
+        connectionId: sharedConn.id,
+        recordId: "REN-500",
+        displayLabel: "Carol Informed Overwrite",
+        decisionId: richDecision.id,
+      },
       carol,
     );
     assert.equal(carolWriteRef.status, 403, "Read-only informed member MUST NOT upsert decision-linked externalRef");
@@ -863,12 +929,32 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(carolRefreshRef.status, 404, "Refresh must hide the unavailable reference just like get");
 
     // Finding #4 + #5 (HIGH): Delegated automation admin (`autoAdmin`) CANNOT bypass private decision ACLs OR incident ACLs!
-    const autoAdminDecRef = await callHttp(AUTOMATION_EXTERNAL_REF_CAPABILITIES.get, { id: sharedDecRef.id }, autoAdmin);
+    const autoAdminDecRef = await callHttp(
+      AUTOMATION_EXTERNAL_REF_CAPABILITIES.get,
+      { id: sharedDecRef.id },
+      autoAdmin,
+    );
     assert.equal(autoAdminDecRef.status, 404, "Automation admin MUST NOT bypass private decision ACL on externalRef");
-    const autoAdminDecTrace = await callHttp(AUTOMATION_TRACE_CAPABILITIES.timeline, { decisionId: richDecision.id }, autoAdmin);
-    assert.equal(autoAdminDecTrace.status, 403, "Automation admin MUST NOT bypass private decision ACL on trace.timeline");
-    const autoAdminIncidentTrace = await callHttp(AUTOMATION_TRACE_CAPABILITIES.timeline, { incidentId: "inc-secret-42" }, autoAdmin);
-    assert.equal(autoAdminIncidentTrace.status, 403, "Automation admin without incident privilege MUST NOT query incidentId traces");
+    const autoAdminDecTrace = await callHttp(
+      AUTOMATION_TRACE_CAPABILITIES.timeline,
+      { decisionId: richDecision.id },
+      autoAdmin,
+    );
+    assert.equal(
+      autoAdminDecTrace.status,
+      403,
+      "Automation admin MUST NOT bypass private decision ACL on trace.timeline",
+    );
+    const autoAdminIncidentTrace = await callHttp(
+      AUTOMATION_TRACE_CAPABILITIES.timeline,
+      { incidentId: "inc-secret-42" },
+      autoAdmin,
+    );
+    assert.equal(
+      autoAdminIncidentTrace.status,
+      403,
+      "Automation admin without incident privilege MUST NOT query incidentId traces",
+    );
 
     // Finding #4 (HIGH): Strip `stages[].metadata.aiopsIncidentId` from non-incident callers & Finding #2: redactedSpanCount === 0!
     const stripCorr = "corr-strip-aiops-1";
@@ -889,28 +975,43 @@ for (const engine of ["sqlite", "postgres"] as const) {
       endedAt: nowMs - 1900,
       durationMs: 100,
     });
-    await okHttp("automation.stages.record", {
-      correlationId: stripCorr,
-      flowRunId: runId,
-      stepKey: "outside-failure-step",
-      stageTimeClass: "outside_call",
-      failureClass: "outside_error",
-      durationMs: 450,
-      startedAt: nowMs - 1800,
-      endedAt: nowMs - 1350,
-      metadata: { aiopsIncidentId: "inc-secret-42", visibleTag: "kept" },
-    }, ada);
+    await okHttp(
+      "automation.stages.record",
+      {
+        correlationId: stripCorr,
+        flowRunId: runId,
+        stepKey: "outside-failure-step",
+        stageTimeClass: "outside_call",
+        failureClass: "outside_error",
+        durationMs: 450,
+        startedAt: nowMs - 1800,
+        endedAt: nowMs - 1350,
+        metadata: { aiopsIncidentId: "inc-secret-42", visibleTag: "kept" },
+      },
+      ada,
+    );
     const graceStripTimeline = await okHttp<UnifiedTraceTimeline>(
       AUTOMATION_TRACE_CAPABILITIES.timeline,
       { flowRunId: runId, correlationId: stripCorr },
       grace,
     );
-    assert.equal(graceStripTimeline.summary.redactedSpanCount, 0, "Non-unrestricted caller MUST NOT see raw redactedSpanCount");
-    assert.equal(graceStripTimeline.spans.some((s) => s.channel === "incident"), false);
-    const failureStage = graceStripTimeline.stages.find(row => row.stepKey === "outside-failure-step");
+    assert.equal(
+      graceStripTimeline.summary.redactedSpanCount,
+      0,
+      "Non-unrestricted caller MUST NOT see raw redactedSpanCount",
+    );
+    assert.equal(
+      graceStripTimeline.spans.some((s) => s.channel === "incident"),
+      false,
+    );
+    const failureStage = graceStripTimeline.stages.find((row) => row.stepKey === "outside-failure-step");
     assert.ok(failureStage);
     assert.equal(failureStage.metadata?.visibleTag, "kept");
-    assert.equal(failureStage.metadata?.aiopsIncidentId, undefined, "aiopsIncidentId MUST be stripped for non-incident callers");
+    assert.equal(
+      failureStage.metadata?.aiopsIncidentId,
+      undefined,
+      "aiopsIncidentId MUST be stripped for non-incident callers",
+    );
 
     // Finding #3 (HIGH): Personal / private assistant spans on a shared connector are isolated to their actor!
     const personalTraceId = "77777777777777777777777777777777";
@@ -1014,9 +1115,20 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Bob's own flow + driver to test cross-user traceId theft & forged decisionId/flowRunId in reportHandover
     const bobFlowDef = {
       document: { dsl: "1.0.0", namespace: "default", name: "bob-erp-flow", version: "1.0.0", title: "Bob ERP Flow" },
-      do: [{ readBob: { call: "automation.connection.call:1@default", with: { connection: bobConn.id, operation: "opportunity.get" } } }],
+      do: [
+        {
+          readBob: {
+            call: "automation.connection.call:1@default",
+            with: { connection: bobConn.id, operation: "opportunity.get" },
+          },
+        },
+      ],
     };
-    const bobFlow = await okHttp<{ id: string; draftRevision: number }>("automation.flow.create", { definition: bobFlowDef }, bob);
+    const bobFlow = await okHttp<{ id: string; draftRevision: number }>(
+      "automation.flow.create",
+      { definition: bobFlowDef },
+      bob,
+    );
     await okHttp("automation.flow.turnon", { id: bobFlow.id, revision: bobFlow.draftRevision }, bob);
     const bobDriver = await okHttp<DeclaredProcessDriver>(
       AUTOMATION_DRIVER_CAPABILITIES.declare,
@@ -1026,21 +1138,40 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Forged decisionId / flowRunId / invalid traceparent / invalid correlationId MUST be rejected
     assert.equal(
-      (await callHttp(AUTOMATION_DRIVER_CAPABILITIES.reportHandover, { id: bobDriver.id, decisionId: richDecision.id }, bob)).status,
+      (
+        await callHttp(
+          AUTOMATION_DRIVER_CAPABILITIES.reportHandover,
+          { id: bobDriver.id, decisionId: richDecision.id },
+          bob,
+        )
+      ).status,
       403,
       "reportHandover MUST reject unauthorized decisionId",
     );
     assert.equal(
-      (await callHttp(AUTOMATION_DRIVER_CAPABILITIES.reportHandover, { id: bobDriver.id, flowRunId: runId }, bob)).status,
+      (await callHttp(AUTOMATION_DRIVER_CAPABILITIES.reportHandover, { id: bobDriver.id, flowRunId: runId }, bob))
+        .status,
       403,
       "reportHandover MUST reject unauthorized flowRunId",
     );
     assert.equal(
-      (await callHttp(AUTOMATION_DRIVER_CAPABILITIES.reportHandover, { id: bobDriver.id, traceparent: "not-a-valid-traceparent" }, bob)).status,
+      (
+        await callHttp(
+          AUTOMATION_DRIVER_CAPABILITIES.reportHandover,
+          { id: bobDriver.id, traceparent: "not-a-valid-traceparent" },
+          bob,
+        )
+      ).status,
       400,
     );
     assert.equal(
-      (await callHttp(AUTOMATION_DRIVER_CAPABILITIES.reportHandover, { id: bobDriver.id, correlationId: "bad spaces" }, bob)).status,
+      (
+        await callHttp(
+          AUTOMATION_DRIVER_CAPABILITIES.reportHandover,
+          { id: bobDriver.id, correlationId: "bad spaces" },
+          bob,
+        )
+      ).status,
       400,
     );
 
@@ -1053,8 +1184,21 @@ for (const engine of ["sqlite", "postgres"] as const) {
       "automation.flow.create",
       {
         definition: {
-          document: { dsl: "1.0.0", namespace: "default", name: "single-hop-inbound", version: "1.0.0", title: "Single Hop Inbound" },
-          do: [{ readOnce: { call: "automation.connection.call:1@default", with: { connection: crmConnId, operation: "opportunity.get", body: { tag: "inbound-test" } } } }],
+          document: {
+            dsl: "1.0.0",
+            namespace: "default",
+            name: "single-hop-inbound",
+            version: "1.0.0",
+            title: "Single Hop Inbound",
+          },
+          do: [
+            {
+              readOnce: {
+                call: "automation.connection.call:1@default",
+                with: { connection: crmConnId, operation: "opportunity.get", body: { tag: "inbound-test" } },
+              },
+            },
+          ],
         },
       },
       grace,
@@ -1066,12 +1210,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
       { id: singleHopFlow.id, mode: "live" },
       { ...grace, [TRACEPARENT_HEADER]: explicitInboundTp, [CORRELATION_HEADER]: explicitCorr },
     );
-    await waitFor(async () => {
-      const r = await okHttp<{ state: string }>("automation.run.get", { id: inboundRun.run }, grace);
-      if (r.state === "failed") throw new Error("Single-hop inbound flow failed");
-      return r.state === "done" ? r : undefined;
-    }, 30_000, "single-hop inbound flow completion");
-    const inboundCrmCalls = capturedRequests.slice(reqCountBefore).filter((r) => r.url.startsWith("/crm/opportunities"));
+    await waitFor(
+      async () => {
+        const r = await okHttp<{ state: string }>("automation.run.get", { id: inboundRun.run }, grace);
+        if (r.state === "failed") throw new Error("Single-hop inbound flow failed");
+        return r.state === "done" ? r : undefined;
+      },
+      30_000,
+      "single-hop inbound flow completion",
+    );
+    const inboundCrmCalls = capturedRequests
+      .slice(reqCountBefore)
+      .filter((r) => r.url.startsWith("/crm/opportunities"));
     assert.ok(inboundCrmCalls.length >= 1, "Expected outbound CRM call from async worker");
     const asyncOutboundTp = parseTraceparent(String(inboundCrmCalls[0].headers[TRACEPARENT_HEADER] ?? ""));
     assert.equal(
@@ -1105,32 +1255,51 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.equal(disabledResolve.resolution.status, "unavailable");
     assert.equal(disabledResolve.resolution.reason, "unreadable");
-    assert.equal((await callHttp(AUTOMATION_EXTERNAL_REF_CAPABILITIES.get, { id: sharedDecRef.id }, grace)).status, 404);
+    assert.equal(
+      (await callHttp(AUTOMATION_EXTERNAL_REF_CAPABILITIES.get, { id: sharedDecRef.id }, grace)).status,
+      404,
+    );
 
     // Finding #8 (MEDIUM): `listSpans(..., { order: "desc" })` returns newest spans first & `trace.list` returns newest trace first!
     const newestSpans = await harness.database.crossSystemTraces.listSpans("default", { order: "desc", limit: 3 });
     assert.ok(newestSpans.length >= 2);
     assert.ok(newestSpans[0].startedAt >= newestSpans[1].startedAt, "order: 'desc' MUST return newest spans first");
-    const graceLatestTraces = await okHttp<{ traces: TraceSummaryEntry[] }>(AUTOMATION_TRACE_CAPABILITIES.list, { limit: 10 }, grace);
+    const graceLatestTraces = await okHttp<{ traces: TraceSummaryEntry[] }>(
+      AUTOMATION_TRACE_CAPABILITIES.list,
+      { limit: 10 },
+      grace,
+    );
     assert.ok(graceLatestTraces.traces.length >= 2);
     assert.ok(graceLatestTraces.traces[0].startedAt >= graceLatestTraces.traces[1].startedAt);
 
     // Finding #9 (LOW): `externalRef.upsert` & `refreshStatus` reject invalid correlationId characters!
     assert.equal(
-      (await callHttp(AUTOMATION_EXTERNAL_REF_CAPABILITIES.upsert, {
-        connectionId: crmConnId,
-        recordId: "OPP-BAD-CORR",
-        displayLabel: "Bad Correlation",
-        correlationId: "invalid spaces\r\n",
-      }, grace)).status,
+      (
+        await callHttp(
+          AUTOMATION_EXTERNAL_REF_CAPABILITIES.upsert,
+          {
+            connectionId: crmConnId,
+            recordId: "OPP-BAD-CORR",
+            displayLabel: "Bad Correlation",
+            correlationId: "invalid spaces\r\n",
+          },
+          grace,
+        )
+      ).status,
       400,
     );
     assert.equal(
-      (await callHttp(AUTOMATION_EXTERNAL_REF_CAPABILITIES.refreshStatus, {
-        id: upsertedRef.id,
-        lastSeenStatus: "Checked",
-        correlationId: "invalid spaces",
-      }, grace)).status,
+      (
+        await callHttp(
+          AUTOMATION_EXTERNAL_REF_CAPABILITIES.refreshStatus,
+          {
+            id: upsertedRef.id,
+            lastSeenStatus: "Checked",
+            correlationId: "invalid spaces",
+          },
+          grace,
+        )
+      ).status,
       400,
     );
   });

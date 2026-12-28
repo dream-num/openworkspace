@@ -5,7 +5,12 @@ import { interfaceLanguages } from "@open-workspace/core/localization";
 import { spaceMeetingPlanner } from "./space-meetings.ts";
 
 const ctx: ExecutionContext = {
-  workspace: "default", role: "member", actor: { id: "ada", name: "Ada", kind: "person" }, scopes: ["read"], channel: "http", requestId: "r1",
+  workspace: "default",
+  role: "member",
+  actor: { id: "ada", name: "Ada", kind: "person" },
+  scopes: ["read"],
+  channel: "http",
+  requestId: "r1",
 };
 
 test("spaceMeetingPlanner finds up to three common openings across time zones without reading event titles", async () => {
@@ -16,7 +21,11 @@ test("spaceMeetingPlanner finds up to three common openings across time zones wi
     durationMinutes: 30,
     people: [
       { person: "ada", timeZone: "America/New_York", busy: [] },
-      { person: "carol", timeZone: "Europe/London", busy: [{ start: Date.parse("2026-12-07T14:00:00Z"), end: Date.parse("2026-12-07T14:30:00Z") }] },
+      {
+        person: "carol",
+        timeZone: "Europe/London",
+        busy: [{ start: Date.parse("2026-12-07T14:00:00Z"), end: Date.parse("2026-12-07T14:30:00Z") }],
+      },
     ],
   });
   assert.equal(slots.length, 3);
@@ -35,11 +44,12 @@ test("spaceMeetingPlanner drafts agenda using model when ready and falls back cl
   const withModel = spaceMeetingPlanner({
     models: {
       available: async () => ({ state: "ready" }),
-      generate: async () => ({
-        text: "",
-        output: { title: "Launch checklist sync", agenda: ["Confirm rollout blockers", "Assign owners"] },
-        usage: { inputTokens: 10, outputTokens: 10 },
-      }) as never,
+      generate: async () =>
+        ({
+          text: "",
+          output: { title: "Launch checklist sync", agenda: ["Confirm rollout blockers", "Assign owners"] },
+          usage: { inputTokens: 10, outputTokens: 10 },
+        }) as never,
     },
   });
   const modelDraft = await withModel.draftAgenda(ctx, {
@@ -71,19 +81,22 @@ test("meeting agenda generation sends the resolved language and formats separate
   const planner = spaceMeetingPlanner({
     models: {
       available: async () => ({ state: "ready" }),
-      generate: async input => {
+      generate: async (input) => {
         const payload = JSON.parse(String(input.messages[1].content));
         assert.equal(payload.language, "fr-FR");
         assert.equal(payload.languageName, "Français");
         return {
-          text: "", usage: { inputTokens: 10, outputTokens: 12 },
+          text: "",
+          usage: { inputTokens: 10, outputTokens: 12 },
           output: { title: "Test", agenda: ["• Tester OpenAI", "Confirmer Microsoft Teams pour OW-204"] },
         } as never;
       },
     },
   });
   const draft = await planner.draftAgenda(ctx, {
-    language: "fr", title: "Univer", messages: [{ author: "Ada", text: "QA" }],
+    language: "fr",
+    title: "Univer",
+    messages: [{ author: "Ada", text: "QA" }],
   });
   assert.equal(draft.title, "Univer");
   assert.equal(draft.agenda, "• Tester OpenAI\n• Confirmer Microsoft Teams pour OW-204");

@@ -7,7 +7,8 @@ export default {
   "chat.agentInactive.title": "請查看聊天室中不活躍的成員",
   "chat.agentLimit.body": "代理程式已達聊天室主動發訊上限。待答的問題留給成員回覆。",
   "chat.agentLimit.title": "聊天室代理程式已暫停主動回覆",
-  "chat.agentStopped.appointerLeft": "指派 {agent} 的人已離開或不再是管理員，因此 {agent} 已停止在聊天室中運作。其他管理員可以指派代理程式。",
+  "chat.agentStopped.appointerLeft":
+    "指派 {agent} 的人已離開或不再是管理員，因此 {agent} 已停止在聊天室中運作。其他管理員可以指派代理程式。",
   "chat.agentStopped.expired": "{agent} 在聊天室中的任期已結束。管理員可以重新指派代理程式。",
   "chat.agentStopped.other": "{agent} 不再於聊天室中執行動作。管理員可以重新指派代理程式。",
   "chat.agentStopped.stopped": "{agent} 已停止運作，不再於聊天室中執行動作。管理員可以重新指派代理程式。",
@@ -137,7 +138,8 @@ export default {
   "chat.tasks.finish": "完成後請加上 ✅ 表情或回覆「{reply}」。",
   "chat.tasks.late": "逾期提醒 {mention}：「{title}」已逾期。",
   "chat.tasks.overdue": "已逾期",
-  "chat.tasks.proposed": "已為 {owner} 提議待辦事項「{title}」。{owner} 確認後，這項待辦事項就會顯示在聊天室的工作看板中。",
+  "chat.tasks.proposed":
+    "已為 {owner} 提議待辦事項「{title}」。{owner} 確認後，這項待辦事項就會顯示在聊天室的工作看板中。",
   "chat.tasks.reply": "完成",
   "chat.tasks.weekly": "未完成工作 · {period}",
   "chat.todoReminder.before": "提醒：「{title}」即將到期",

@@ -14,7 +14,10 @@ import { SERVER, startEmpty } from "./support/workspace";
  *      BPMN 2.0 (displaying the explicit partial-export notice & omitted features list).
  */
 
-test("BP80: Admin exports for process analysis tools (OCEL 2.0, XES, partial BPMN 2.0) and imports process logs & BPMN diagrams in plain-language UI", async ({ page, request }) => {
+test("BP80: Admin exports for process analysis tools (OCEL 2.0, XES, partial BPMN 2.0) and imports process logs & BPMN diagrams in plain-language UI", async ({
+  page,
+  request,
+}) => {
   await startEmpty({ request });
   const api = async (id: string, input: object) => {
     const res = await request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data: input });
@@ -23,13 +26,13 @@ test("BP80: Admin exports for process analysis tools (OCEL 2.0, XES, partial BPM
   };
 
   // Seed a stub model connection so the Reporting › Processes page is accessible (matches BP59 E2E).
-  const stubConn = await api("models.connection.create", {
+  const stubConn = (await api("models.connection.create", {
     preset: "self-hosted",
     name: "BP80 Standards E2E Stub",
     address: "http://127.0.0.1:1/v1",
     models: ["stub-chat"],
     private: true,
-  }) as { id: string };
+  })) as { id: string };
 
   try {
     // BP93: Enable `ai.operations` (default OFF) so Admin › Reporting › Processes is accessible.
@@ -75,7 +78,10 @@ test("BP80: Admin exports for process analysis tools (OCEL 2.0, XES, partial BPM
           id: "e2",
           type: "Approve Payment",
           time: "2026-11-10T12:00:00.000Z",
-          attributes: [{ name: "role", value: "Controller" }, { name: "outcome_status", value: "completed_in_business_terms" }],
+          attributes: [
+            { name: "role", value: "Controller" },
+            { name: "outcome_status", value: "completed_in_business_terms" },
+          ],
           relationships: [{ objectId: "case:inv-100", qualifier: "belongs_to_case" }],
         },
       ],
@@ -91,8 +97,12 @@ test("BP80: Admin exports for process analysis tools (OCEL 2.0, XES, partial BPM
     await expect(importResult).toBeVisible();
     await expect(importResult).toContainText("Accounts Payable Q4");
     await expect(importResult).toContainText("1 case, 2 events");
-    await expect(importSection.getByTestId("process-standards-imports-table")).toContainText("ap-invoices-q4.ocel.json");
-    await expect(importSection.getByTestId("process-standards-imports-table")).toContainText("Object-centric activity log (OCEL 2.0 JSON)");
+    await expect(importSection.getByTestId("process-standards-imports-table")).toContainText(
+      "ap-invoices-q4.ocel.json",
+    );
+    await expect(importSection.getByTestId("process-standards-imports-table")).toContainText(
+      "Object-centric activity log (OCEL 2.0 JSON)",
+    );
 
     // 2. Import a BPMN 2.0 process diagram via the UI
     const sampleBpmn = `<?xml version="1.0" encoding="UTF-8"?>
@@ -142,7 +152,13 @@ test("BP80: Admin exports for process analysis tools (OCEL 2.0, XES, partial BPM
     await expect(partialNotice).toContainText(/Partial diagram export/i);
     await expect(partialNotice).toContainText(/process_slo_thresholds/i);
   } finally {
-    await request.post(`${SERVER}/workspace-api/capabilities/admin.featureSuites.set`, { data: { suiteId: "ai.operations", enabled: false } }).catch(() => undefined);
-    await request.post(`${SERVER}/workspace-api/capabilities/models.connection.remove`, { data: { id: stubConn.id } }).catch(() => undefined);
+    await request
+      .post(`${SERVER}/workspace-api/capabilities/admin.featureSuites.set`, {
+        data: { suiteId: "ai.operations", enabled: false },
+      })
+      .catch(() => undefined);
+    await request
+      .post(`${SERVER}/workspace-api/capabilities/models.connection.remove`, { data: { id: stubConn.id } })
+      .catch(() => undefined);
   }
 });

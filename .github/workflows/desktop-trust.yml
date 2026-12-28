@@ -25,8 +25,8 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-24.04, host: Ubuntu }
-          - { os: ubuntu-24.04, host: Fedora, container: 'fedora:44' }
-          - { os: macos-15, host: 'macOS SSL policy' }
+          - { os: ubuntu-24.04, host: Fedora, container: "fedora:44" }
+          - { os: macos-15, host: "macOS SSL policy" }
           - { os: windows-2025, host: Windows }
     name: Desktop trust on ${{ matrix.host }}
     runs-on: ${{ matrix.os }}

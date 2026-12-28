@@ -1,25 +1,14 @@
-import type { Univer } from "@univerjs/core";
 import { getBoardElementRenderObjectKey } from "@univerjs-pro/boards-ui";
 import { buildDrawingOKey } from "@univerjs-pro/slides-ui";
-import { getDrawingShapeKeyByDrawingSearch } from "@univerjs/drawing";
+import type { Univer } from "@univerjs/core";
 import { VIEWPORT_KEY as DOCS_VIEWPORT_KEY } from "@univerjs/docs-ui";
-import {
-  IRenderManagerService,
-  Rect,
-  SHEET_VIEWPORT_KEY,
-  type IRender,
-  type Scene,
-} from "@univerjs/engine-render";
-import {
-  UNIT_TYPE_BASE,
-  UNIT_TYPE_BOARD,
-  UNIT_TYPE_DOC,
-  UNIT_TYPE_SHEET,
-  UNIT_TYPE_SLIDE,
-  type UnitType,
-} from "../unit-types.js";
-import type { ComparisonSide, ComparisonTone } from "./document-decoration.js";
+import { getDrawingShapeKeyByDrawingSearch } from "@univerjs/drawing";
+import { IRenderManagerService, Rect, SHEET_VIEWPORT_KEY } from "@univerjs/engine-render";
+import type { IRender, Scene } from "@univerjs/engine-render";
 import type { UnitStructuralDiffItem } from "../shared/structural-diff.js";
+import { UNIT_TYPE_BASE, UNIT_TYPE_BOARD, UNIT_TYPE_DOC, UNIT_TYPE_SHEET, UNIT_TYPE_SLIDE } from "../unit-types.js";
+import type { UnitType } from "../unit-types.js";
+import type { ComparisonSide, ComparisonTone } from "./document-decoration.js";
 
 interface HighlightBounds {
   readonly left: number;
@@ -116,12 +105,7 @@ export function createNativeComparisonHighlightController(input: {
   const refresh = async (): Promise<void> => {
     const ownGeneration = ++generation;
     clear();
-    const render = await waitForRenderUnit(
-      renderManager,
-      input.unitId,
-      ownGeneration,
-      () => generation,
-    );
+    const render = await waitForRenderUnit(renderManager, input.unitId, ownGeneration, () => generation);
     if (render === null || ownGeneration !== generation) return;
     if (input.unitType === UNIT_TYPE_SLIDE && observedScene !== render.scene) {
       sceneTransformSubscription?.unsubscribe();
@@ -135,9 +119,7 @@ export function createNativeComparisonHighlightController(input: {
       if (ownGeneration !== generation) return;
       clear();
       bindings = targets.map((target) => {
-        const style = target.emphasized
-          ? EMPHASIZED_TONE_STYLE[target.tone]
-          : TONE_STYLE[target.tone];
+        const style = target.emphasized ? EMPHASIZED_TONE_STYLE[target.tone] : TONE_STYLE[target.tone];
         const shape = new Rect(`comparison-highlight-${input.side}-${target.id}`, {
           ...target.bounds,
           fill:
@@ -258,9 +240,7 @@ function resolveObjectTargets(
         outlineOnly:
           item.kind === "update" &&
           item.changes.length > 0 &&
-          item.changes.every(
-            (change) => change.valueType === "geometry" || change.valueType === "position",
-          ),
+          item.changes.every((change) => change.valueType === "geometry" || change.valueType === "position"),
       },
     ];
   });
@@ -341,10 +321,7 @@ function objectKeyForItem(
       unitId,
     });
   }
-  if (
-    unitType === UNIT_TYPE_DOC &&
-    ["drawing", "doc-chart", "doc-shape-resource"].includes(item.entityType)
-  ) {
+  if (unitType === UNIT_TYPE_DOC && ["drawing", "doc-chart", "doc-shape-resource"].includes(item.entityType)) {
     return getDrawingShapeKeyByDrawingSearch({ drawingId, subUnitId: unitId, unitId });
   }
   const slideId = item.category.startsWith("slide-element:")
@@ -415,10 +392,7 @@ async function buildBaseTargets(
   });
 }
 
-function toneForSide(
-  item: UnitStructuralDiffItem,
-  side: ComparisonSide,
-): ComparisonTone | undefined {
+function toneForSide(item: UnitStructuralDiffItem, side: ComparisonSide): ComparisonTone | undefined {
   if (item.kind === "update") return "update";
   if (item.kind === "delete" && side === "left") return "delete";
   if (item.kind === "insert" && side === "right") return "insert";
@@ -440,19 +414,13 @@ async function waitForRenderUnit(
   return null;
 }
 
-async function waitForBaseComponent(
-  scene: Scene,
-  mainComponent: unknown,
-): Promise<BaseCanvasComponent | null> {
+async function waitForBaseComponent(scene: Scene, mainComponent: unknown): Promise<BaseCanvasComponent | null> {
   for (let attempt = 0; attempt < 120; attempt += 1) {
     const object =
       scene.getObject("bases-ui.canvas-render-component") ??
       scene.getAllObjects().find((candidate) => isBaseCanvasComponent(candidate)) ??
       mainComponent;
-    if (
-      isBaseCanvasComponent(object) &&
-      getBaseCanvasController(object).getHitRegions().length > 0
-    ) {
+    if (isBaseCanvasComponent(object) && getBaseCanvasController(object).getHitRegions().length > 0) {
       return object;
     }
     await nextFrame();
@@ -465,8 +433,7 @@ function isBaseCanvasComponent(value: unknown): value is BaseCanvasComponent {
   const candidate = value as Partial<BaseCanvasComponent>;
   return (
     typeof candidate.getRealBound === "function" &&
-    (typeof candidate.getController === "function" ||
-      typeof candidate._controller?.getHitRegions === "function")
+    (typeof candidate.getController === "function" || typeof candidate._controller?.getHitRegions === "function")
   );
 }
 

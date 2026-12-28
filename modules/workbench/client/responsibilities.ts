@@ -1,5 +1,6 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { filePath } from "@open-workspace/client-core/shell";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import type { AdminMeResult } from "@open-workspace/core/admin-roles";
@@ -11,8 +12,19 @@ import type { ProjectRecord } from "@open-workspace/core/projects";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
 import type { SharedAgents } from "@open-workspace/core/service-account";
 
-export const managementSources = ["requests", "agents", "groups", "chat", "calendar", "drive", "approvals", "flows", "projects", "admin"] as const;
-export type ManagementSource = typeof managementSources[number];
+export const managementSources = [
+  "requests",
+  "agents",
+  "groups",
+  "chat",
+  "calendar",
+  "drive",
+  "approvals",
+  "flows",
+  "projects",
+  "admin",
+] as const;
+export type ManagementSource = (typeof managementSources)[number];
 export interface Duty {
   title: string;
   href: string;
@@ -30,23 +42,45 @@ export interface Duties {
 export type ManagementData = Partial<Record<ManagementSource, Duties | null>>;
 
 interface Room {
-  id: string; kind: string; role: string; name: string; people: { id: string; name?: string }[];
+  id: string;
+  kind: string;
+  role: string;
+  name: string;
+  people: { id: string; name?: string }[];
   may: { manageRoles: { allowed: boolean } };
 }
 interface TeamCalendar {
-  id: string; name: string; primary: boolean; access: string; kind?: string; organization: string; owner: { id: string };
+  id: string;
+  name: string;
+  primary: boolean;
+  access: string;
+  kind?: string;
+  organization: string;
+  owner: { id: string };
 }
-interface Flow { id: string; name: string; owner: { id: string }; canEdit?: boolean }
+interface Flow {
+  id: string;
+  name: string;
+  owner: { id: string };
+  canEdit?: boolean;
+}
 const encode = encodeURIComponent;
 
 /** Whether a group this person looks after has people or posts waiting for them. */
-export const groupsWaiting = (groups: readonly GroupDetail[]) => groups.some(group => (group.myRole === "manager" || group.myRole === "owner")
-  && Boolean(group.pendingJoinRequestsCount || group.pendingModerationCount));
+export const groupsWaiting = (groups: readonly GroupDetail[]) =>
+  groups.some(
+    (group) =>
+      (group.myRole === "manager" || group.myRole === "owner") &&
+      Boolean(group.pendingJoinRequestsCount || group.pendingModerationCount),
+  );
 
 export async function pendingAccess(signal: AbortSignal) {
-  const requests = await callCapability<WorkspaceRequest[]>("workspace.request.list",
-    { role: "decider", states: ["waiting"], limit: 200 }, { signal });
-  const pending = requests.filter(request => request.kind === "access" && request.mayDecide);
+  const requests = await callCapability<WorkspaceRequest[]>(
+    "workspace.request.list",
+    { role: "decider", states: ["waiting"], limit: 200 },
+    { signal },
+  );
+  const pending = requests.filter((request) => request.kind === "access" && request.mayDecide);
   return { pending, limited: requests.length === 200 };
 }
 
@@ -56,11 +90,16 @@ export function managementReaders(me: string, files: WorkspaceFile[], signal: Ab
   return {
     async requests() {
       const { pending, limited } = await pendingAccess(signal);
-      return { rows: [], more: limited ? "#/requests" : undefined,
-        attention: pending.map(request => ({
-          title: request.resource?.name || request.asker.name, detail: request.resource?.name ? request.asker.name : undefined,
-          role: "review", href: "#/requests/" + encode(request.id),
-        })) };
+      return {
+        rows: [],
+        more: limited ? "#/requests" : undefined,
+        attention: pending.map((request) => ({
+          title: request.resource?.name || request.asker.name,
+          detail: request.resource?.name ? request.asker.name : undefined,
+          role: "review",
+          href: "#/requests/" + encode(request.id),
+        })),
+      };
     },
     async agents() {
       const { accounts } = await capability<SharedAgents>("identity.sharedagent.list");
@@ -74,7 +113,7 @@ export function managementReaders(me: string, files: WorkspaceFile[], signal: Ab
           rows.push({ ...item, role: "maintainer" });
         }
       }
-      return { rows, attention, managesAgents: accounts.some(agent => agent.canManage) };
+      return { rows, attention, managesAgents: accounts.some((agent) => agent.canManage) };
     },
     async groups() {
       const groups = await capability<GroupDetail[]>("organization.group.browse", { filter: "my_groups" });
@@ -85,50 +124,114 @@ export function managementReaders(me: string, files: WorkspaceFile[], signal: Ab
         const href = "#/groups/" + encode(group.id);
         const title = group.name;
         rows.push({ title, href: href + "/settings", role: group.myRole, detail: group.email });
-        if (group.pendingJoinRequestsCount) attention.push({ title, role: "join", href: href + "/members", count: group.pendingJoinRequestsCount });
-        if (group.pendingModerationCount) attention.push({ title, role: "moderate", href: href + "/moderation", count: group.pendingModerationCount });
+        if (group.pendingJoinRequestsCount)
+          attention.push({ title, role: "join", href: href + "/members", count: group.pendingJoinRequestsCount });
+        if (group.pendingModerationCount)
+          attention.push({ title, role: "moderate", href: href + "/moderation", count: group.pendingModerationCount });
       }
       return { rows, attention };
     },
     async chat() {
       const rooms = await capability<Room[]>("chat.conversation.list");
-      return { rows: rooms.filter(room => (room.kind === "group" || room.kind === "space") && room.role === "manager")
-        .map(room => ({
-          title: room.name || room.people.filter(person => person.id !== me).map(person => person.name).filter(Boolean).join(", ") || untitled,
-          href: "#" + conversationRoute(room.id) + "?manage=members", role: room.may.manageRoles.allowed ? "owner" : "manager",
-        })) };
+      return {
+        rows: rooms
+          .filter((room) => (room.kind === "group" || room.kind === "space") && room.role === "manager")
+          .map((room) => ({
+            title:
+              room.name ||
+              room.people
+                .filter((person) => person.id !== me)
+                .map((person) => person.name)
+                .filter(Boolean)
+                .join(", ") ||
+              untitled,
+            href: "#" + conversationRoute(room.id) + "?manage=members",
+            role: room.may.manageRoles.allowed ? "owner" : "manager",
+          })),
+      };
     },
     async calendar() {
       const calendars = await capability<TeamCalendar[]>("calendar.calendar.list");
-      return { rows: calendars.filter(item => !item.primary && item.access === "manage"
-        && (item.kind === "team" || item.organization === "read" || item.owner.id !== me))
-        .map(item => ({ title: item.name, href: "#/calendar?manage=" + encode(item.id), role: item.owner.id === me ? "owner" : "manager" })) };
+      return {
+        rows: calendars
+          .filter(
+            (item) =>
+              !item.primary &&
+              item.access === "manage" &&
+              (item.kind === "team" || item.organization === "read" || item.owner.id !== me),
+          )
+          .map((item) => ({
+            title: item.name,
+            href: "#/calendar?manage=" + encode(item.id),
+            role: item.owner.id === me ? "owner" : "manager",
+          })),
+      };
     },
     async drive() {
       const trash = trashedIds(files);
-      return { rows: files.filter(file => file.kind === "project" && file.driveId === file.id && !trash.has(file.id) && can(file, "canManageAccess"))
-        .map(file => ({ title: file.name, href: filePath(file) + "?manage=members", role: "manager" })) };
+      return {
+        rows: files
+          .filter(
+            (file) =>
+              file.kind === "project" &&
+              file.driveId === file.id &&
+              !trash.has(file.id) &&
+              can(file, "canManageAccess"),
+          )
+          .map((file) => ({ title: file.name, href: filePath(file) + "?manage=members", role: "manager" })),
+      };
     },
     async approvals() {
-      const { templates } = await capability<{ templates: ApprovalTemplateView[] }>("approvals.template.list", { includeAll: true });
-      return { rows: templates.filter(template => template.canEdit && template.status !== "archived")
-        .map(template => ({ title: template.name, href: "#/approvals/templates?edit=" + encode(template.id), role: "manager" })) };
+      const { templates } = await capability<{ templates: ApprovalTemplateView[] }>("approvals.template.list", {
+        includeAll: true,
+      });
+      return {
+        rows: templates
+          .filter((template) => template.canEdit && template.status !== "archived")
+          .map((template) => ({
+            title: template.name,
+            href: "#/approvals/templates?edit=" + encode(template.id),
+            role: "manager",
+          })),
+      };
     },
     async flows() {
       const flows = await capability<Flow[]>("automation.flow.list", { format: "document" });
-      return { rows: flows.filter(flow => flow.canEdit)
-        .map(flow => ({ title: flow.name, href: "#/flows/f/" + encode(flow.id), role: flow.owner.id === me ? "owner" : "editor" })) };
+      return {
+        rows: flows
+          .filter((flow) => flow.canEdit)
+          .map((flow) => ({
+            title: flow.name,
+            href: "#/flows/f/" + encode(flow.id),
+            role: flow.owner.id === me ? "owner" : "editor",
+          })),
+      };
     },
     async projects() {
-      const { goals } = await capability<{ goals: ProjectRecord[] }>("projects.project.list", { state: "active", scope: "mine", limit: 200 });
-      return { rows: goals.filter(goal => goal.canManage)
-        .map(goal => ({ title: goal.title, href: "#/projects/p/" + encode(goal.id), role: goal.ownerId === me ? "owner" : "manager" })),
-        more: goals.length === 200 ? "#/projects" : undefined };
+      const { goals } = await capability<{ goals: ProjectRecord[] }>("projects.project.list", {
+        state: "active",
+        scope: "mine",
+        limit: 200,
+      });
+      return {
+        rows: goals
+          .filter((goal) => goal.canManage)
+          .map((goal) => ({
+            title: goal.title,
+            href: "#/projects/p/" + encode(goal.id),
+            role: goal.ownerId === me ? "owner" : "manager",
+          })),
+        more: goals.length === 200 ? "#/projects" : undefined,
+      };
     },
     async admin() {
       const access = await capability<AdminMeResult>("admin.me");
       if (!access.hasAnyAdminAccess) return { rows: [] };
-      const mayAssign = access.isUnrestrictedAdmin || access.privileges.some(id => id === adminPrivilegeIds.adminRolesManage || id === adminPrivilegeIds.adminScopesManage);
+      const mayAssign =
+        access.isUnrestrictedAdmin ||
+        access.privileges.some(
+          (id) => id === adminPrivilegeIds.adminRolesManage || id === adminPrivilegeIds.adminScopesManage,
+        );
       const admin = mayAssign ? "#/admin/p/console.roles/person/" + encode(me) : "#/admin";
       return { admin, rows: [] };
     },

@@ -1,24 +1,47 @@
-import { createHash, createPublicKey, randomBytes, randomUUID, timingSafeEqual, verify, type KeyObject } from "node:crypto";
-import type { TransportRequest } from "@open-workspace/server-core/transport";
+import { createHash, createPublicKey, randomBytes, randomUUID, timingSafeEqual, verify } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import type { Principal, Scope, User } from "@open-workspace/core/api";
 import type { OrganizationAgentProfile } from "@open-workspace/core/agent-face";
+import type { Principal, Scope, User } from "@open-workspace/core/api";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import {
-  CLIENT_ASSERTION_TYPE, SERVICE_ACCOUNT_RESOURCE, SHARED_AGENT, serviceAccountCapabilities, serviceAccountEvents, serviceKeyAlgorithms, serviceScopes,
-  type IssuedCredential, type ServiceAccount, type ServiceAccountIssue, type ServiceCredential, type ServiceKeyAlgorithm, type ServiceScope,
+  CLIENT_ASSERTION_TYPE,
+  SERVICE_ACCOUNT_RESOURCE,
+  SHARED_AGENT,
+  serviceAccountCapabilities,
+  serviceAccountEvents,
+  serviceKeyAlgorithms,
+  serviceScopes,
+} from "@open-workspace/core/service-account";
+import type {
+  IssuedCredential,
+  ServiceAccount,
+  ServiceAccountIssue,
+  ServiceCredential,
+  ServiceKeyAlgorithm,
+  ServiceScope,
 } from "@open-workspace/core/service-account";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
+import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
+import type { TransportRequest } from "@open-workspace/server-core/transport";
+import type {
+  AppClient,
+  AppGrant,
+  AppsRepository,
+  ServiceAccountEntry,
+  StoredServiceAccount,
+  StoredServiceCredential,
+  TokenHolder,
+} from "./apps-repository.ts";
 import { addressKey, attemptLimits, Blocked } from "./attempts.ts";
-import type { AppClient, AppGrant, AppsRepository, ServiceAccountEntry, StoredServiceAccount, StoredServiceCredential, TokenHolder } from "./apps-repository.ts";
 
 /*
  * Service accounts (K6, decision 0056, AGF-031): an organization's own callers, and the OAuth client credentials
@@ -61,21 +84,50 @@ const NO_SECRET = sha256(random());
  * The settings of service accounts. The overlap is the organization's; the limits on attempts are the deployment's,
  * since an attempt is counted before anyone knows which organization it is for.
  */
-export const serviceAccountSettings: ConfigDefinition[] = [{
-  // Stripe's key rolling offers the old key up to 7 days and suggests 24 hours; Google Cloud keeps old keys until deleted.
-  key: "identity.credentialOverlapHours", version: 1, type: "integer", label: "Overlap when a service account's credential is rotated",
-  description: "How many hours a service account's previous credentials keep working after it is given a new one, at most. A rotation may ask for less, never more. 0 ends them at once.",
-  default: 24, minimum: 0, maximum: 168, scopes: ["organization"], narrows: true, effect: "live",
-}, {
-  // Microsoft Entra smart lockout: 10 failed attempts, then 60 seconds, growing with each further failure.
-  key: "identity.credentialAttempts", version: 1, type: "integer", label: "Failed sign-in attempts before an account is slowed",
-  description: "How many times in a row a person's password or code, or a service account's credential, may be given wrongly before further attempts are refused for a while. An address is allowed ten times as many.",
-  default: 10, minimum: 1, maximum: 100, scopes: [], effect: "live",
-}, {
-  key: "identity.credentialLockoutSeconds", version: 1, type: "integer", label: "First delay after too many failed attempts",
-  description: "How many seconds attempts are refused once a password, a code or a service account's credential was given wrongly too often. Each further failure doubles the delay, up to 15 minutes.",
-  default: 60, minimum: 1, maximum: 900, scopes: [], effect: "live",
-}];
+export const serviceAccountSettings: ConfigDefinition[] = [
+  {
+    // Stripe's key rolling offers the old key up to 7 days and suggests 24 hours; Google Cloud keeps old keys until deleted.
+    key: "identity.credentialOverlapHours",
+    version: 1,
+    type: "integer",
+    label: "Overlap when a service account's credential is rotated",
+    description:
+      "How many hours a service account's previous credentials keep working after it is given a new one, at most. A rotation may ask for less, never more. 0 ends them at once.",
+    default: 24,
+    minimum: 0,
+    maximum: 168,
+    scopes: ["organization"],
+    narrows: true,
+    effect: "live",
+  },
+  {
+    // Microsoft Entra smart lockout: 10 failed attempts, then 60 seconds, growing with each further failure.
+    key: "identity.credentialAttempts",
+    version: 1,
+    type: "integer",
+    label: "Failed sign-in attempts before an account is slowed",
+    description:
+      "How many times in a row a person's password or code, or a service account's credential, may be given wrongly before further attempts are refused for a while. An address is allowed ten times as many.",
+    default: 10,
+    minimum: 1,
+    maximum: 100,
+    scopes: [],
+    effect: "live",
+  },
+  {
+    key: "identity.credentialLockoutSeconds",
+    version: 1,
+    type: "integer",
+    label: "First delay after too many failed attempts",
+    description:
+      "How many seconds attempts are refused once a password, a code or a service account's credential was given wrongly too often. Each further failure doubles the delay, up to 15 minutes.",
+    default: 60,
+    minimum: 1,
+    maximum: 900,
+    scopes: [],
+    effect: "live",
+  },
+];
 
 /** An OAuth error answer of the token endpoint (RFC 6749, section 5.2). */
 export class CredentialsError extends Error {
@@ -95,16 +147,30 @@ export class CredentialsError extends Error {
 /** The public half of a key as it is kept: only the members that make it, so that nothing else rides along. */
 export function publicKeyOf(value: unknown): { jwk: Record<string, string>; algorithm: ServiceKeyAlgorithm } {
   const refuse = (message: string) => new WorkspaceError("invalid_input", message);
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw refuse("publicKey is a JSON Web Key: an object with kty, crv and the key's public members.");
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw refuse("publicKey is a JSON Web Key: an object with kty, crv and the key's public members.");
   const given = value as Record<string, unknown>;
   // A private key must never be kept, and whoever sent one should know it is now spent.
-  if ("d" in given || "p" in given || "q" in given || "k" in given) throw refuse("That is a private key. Register only the public half, and make a new key: this one has left its owner.");
-  const text = (name: string) => typeof given[name] === "string" && /^[\w-]{1,200}$/.test(given[name] as string) ? given[name] as string : undefined;
+  if ("d" in given || "p" in given || "q" in given || "k" in given)
+    throw refuse(
+      "That is a private key. Register only the public half, and make a new key: this one has left its owner.",
+    );
+  const text = (name: string) =>
+    typeof given[name] === "string" && /^[\w-]{1,200}$/.test(given[name] as string)
+      ? (given[name] as string)
+      : undefined;
   let jwk: Record<string, string> | undefined;
   let algorithm: ServiceKeyAlgorithm | undefined;
-  if (given.kty === "OKP" && given.crv === "Ed25519" && text("x")) { jwk = { kty: "OKP", crv: "Ed25519", x: text("x")! }; algorithm = "EdDSA"; }
-  if (given.kty === "EC" && given.crv === "P-256" && text("x") && text("y")) { jwk = { kty: "EC", crv: "P-256", x: text("x")!, y: text("y")! }; algorithm = "ES256"; }
-  if (!jwk || !algorithm) throw refuse("The key must be an Ed25519 key (kty OKP, crv Ed25519, x) or a P-256 key (kty EC, crv P-256, x, y).");
+  if (given.kty === "OKP" && given.crv === "Ed25519" && text("x")) {
+    jwk = { kty: "OKP", crv: "Ed25519", x: text("x")! };
+    algorithm = "EdDSA";
+  }
+  if (given.kty === "EC" && given.crv === "P-256" && text("x") && text("y")) {
+    jwk = { kty: "EC", crv: "P-256", x: text("x")!, y: text("y")! };
+    algorithm = "ES256";
+  }
+  if (!jwk || !algorithm)
+    throw refuse("The key must be an Ed25519 key (kty OKP, crv Ed25519, x) or a P-256 key (kty EC, crv P-256, x, y).");
   try {
     createPublicKey({ key: jwk, format: "jwk" });
   } catch {
@@ -114,7 +180,11 @@ export function publicKeyOf(value: unknown): { jwk: Record<string, string>; algo
 }
 
 const decoded = (part: string): unknown => {
-  try { return JSON.parse(Buffer.from(part, "base64url").toString("utf8")); } catch { return undefined; }
+  try {
+    return JSON.parse(Buffer.from(part, "base64url").toString("utf8"));
+  } catch {
+    return undefined;
+  }
 };
 
 /**
@@ -122,18 +192,26 @@ const decoded = (part: string): unknown => {
  * assertion's choice, the issuer and the subject are the account, the audience is this server, and it is fresh.
  * Answers the credential that signed it with the assertion's id and end, or `undefined`.
  */
-export function verifiedAssertion(assertion: string, clientId: string, audiences: string[], keys: StoredServiceCredential[], now: number):
-  { credential: StoredServiceCredential; id: string; expiresAt: number } | undefined {
+export function verifiedAssertion(
+  assertion: string,
+  clientId: string,
+  audiences: string[],
+  keys: StoredServiceCredential[],
+  now: number,
+): { credential: StoredServiceCredential; id: string; expiresAt: number } | undefined {
   const parts = assertion.split(".");
   if (parts.length !== 3 || assertion.length > 4096) return undefined;
   const header = decoded(parts[0]) as { alg?: unknown; kid?: unknown } | undefined;
-  const claims = decoded(parts[1]) as { iss?: unknown; sub?: unknown; aud?: unknown; exp?: unknown; nbf?: unknown; iat?: unknown; jti?: unknown } | undefined;
+  const claims = decoded(parts[1]) as
+    | { iss?: unknown; sub?: unknown; aud?: unknown; exp?: unknown; nbf?: unknown; iat?: unknown; jti?: unknown }
+    | undefined;
   if (!header || !claims || typeof header !== "object" || typeof claims !== "object") return undefined;
   if (!(serviceKeyAlgorithms as readonly unknown[]).includes(header.alg)) return undefined;
   if (claims.iss !== clientId || claims.sub !== clientId) return undefined;
   const audience = [claims.aud].flat();
   if (!audience.some((entry) => typeof entry === "string" && audiences.includes(entry))) return undefined;
-  if (typeof claims.exp !== "number" || typeof claims.jti !== "string" || !claims.jti || claims.jti.length > 200) return undefined;
+  if (typeof claims.exp !== "number" || typeof claims.jti !== "string" || !claims.jti || claims.jti.length > 200)
+    return undefined;
   const expiresAt = claims.exp * 1000;
   if (expiresAt <= now - CLOCK_SKEW || expiresAt > now + ASSERTION_LIFE + CLOCK_SKEW) return undefined;
   if (typeof claims.nbf === "number" && claims.nbf * 1000 > now + CLOCK_SKEW) return undefined;
@@ -144,11 +222,20 @@ export function verifiedAssertion(assertion: string, clientId: string, audiences
     if (credential.kind !== "key" || !credential.publicKey || credential.algorithm !== header.alg) continue;
     if (typeof header.kid === "string" && header.kid !== credential.id) continue;
     let key: KeyObject;
-    try { key = createPublicKey({ key: JSON.parse(credential.publicKey), format: "jwk" }); } catch { continue; }
+    try {
+      key = createPublicKey({ key: JSON.parse(credential.publicKey), format: "jwk" });
+    } catch {
+      continue;
+    }
     let good = false;
     try {
-      good = credential.algorithm === "EdDSA" ? verify(null, signed, key, signature) : verify("sha256", signed, { key, dsaEncoding: "ieee-p1363" }, signature);
-    } catch { good = false; }
+      good =
+        credential.algorithm === "EdDSA"
+          ? verify(null, signed, key, signature)
+          : verify("sha256", signed, { key, dsaEncoding: "ieee-p1363" }, signature);
+    } catch {
+      good = false;
+    }
     if (good) return { credential, id: claims.jti, expiresAt };
   }
   return undefined;
@@ -164,11 +251,13 @@ export function basicCredentials(header: string | undefined): { id: string; secr
   try {
     const part = (value: string) => decodeURIComponent(value.replaceAll("+", " "));
     return { id: part(text.slice(0, at)), secret: part(text.slice(at + 1)) };
-  } catch { return undefined; }
+  } catch {
+    return undefined;
+  }
 }
 
 export interface ServiceAccountsOptions {
-  authorization?: () => import("@open-workspace/server-core/authorization").Authorization | undefined;
+  authorization?: () => Authorization | undefined;
   repository: AppsRepository;
   memberships: Memberships;
   configuration?: ConfigurationService;
@@ -197,18 +286,33 @@ export function serviceAccounts(options: ServiceAccountsOptions) {
    * The principal of a service account now: `null` once it is disabled or its standing was taken away. It is in its
    * own organization and no other, with a guest's standing there unless administration was given and is open.
    */
-  async function standing(grant: AppGrant, client: AppClient, user: User, service: NonNullable<TokenHolder["service"]>): Promise<Principal | null> {
+  async function standing(
+    grant: AppGrant,
+    client: AppClient,
+    user: User,
+    service: NonNullable<TokenHolder["service"]>,
+  ): Promise<Principal | null> {
     if (grant.revokedAt || service.state !== "active") return null;
     const scopes: Scope[] = (["read", "write"] as const).filter((scope) => grant.scopes.includes(scope));
-    const administration = grant.scopes.includes("administer") && await administrationOpen(grant.workspace);
+    const administration = grant.scopes.includes("administer") && (await administrationOpen(grant.workspace));
     return {
-      user: { id: user.id, name: user.name }, kind: "service", scopes,
+      user: { id: user.id, name: user.name },
+      kind: "service",
+      scopes,
       workspace: { id: grant.workspace, name: service.workspaceName, role: administration ? "admin" : "guest" },
-      via: { client: client.id, name: client.name, grant: grant.id, ...(administration ? { administer: true as const } : {}) },
+      via: {
+        client: client.id,
+        name: client.name,
+        grant: grant.id,
+        ...(administration ? { administer: true as const } : {}),
+      },
     };
   }
   /** Whether the organization opens administration to programs (`workspace.mcpAdministration`, decision 0024). */
-  const administrationOpen = async (workspace: string) => await configuration?.value<boolean>("workspace.mcpAdministration", { organization: workspace }).catch(() => false) === true;
+  const administrationOpen = async (workspace: string) =>
+    (await configuration
+      ?.value<boolean>("workspace.mcpAdministration", { organization: workspace })
+      .catch(() => false)) === true;
 
   /* ---- the client credentials grant ---- */
 
@@ -228,36 +332,66 @@ export function serviceAccounts(options: ServiceAccountsOptions) {
   /** Counts a failed attempt under the account and the address. Answers whether the account's is blocked now. */
   const failed = (clientId: string, address: string, now: number) => limits.fail(accountKey(clientId), address, now);
 
-  async function record(account: ServiceAccountEntry, outcome: "done" | "forbidden" | "rate_limited", requestId: string, now: number) {
-    await audit?.add({
-      id: randomUUID(), workspace: account.workspace, at: now, actor: { id: account.id, name: account.name, kind: "service" }, channel: "http",
-      capability: SERVICE_TOKEN_AUDIT, outcome, requestId,
-      operation: { service: "identity", resource: { workspace: account.workspace, type: SERVICE_ACCOUNT_RESOURCE, id: account.id } },
-    // The answer was given either way; a record that could not be written does not undo it.
-    }).catch(() => undefined);
+  async function record(
+    account: ServiceAccountEntry,
+    outcome: "done" | "forbidden" | "rate_limited",
+    requestId: string,
+    now: number,
+  ) {
+    await audit
+      ?.add({
+        id: randomUUID(),
+        workspace: account.workspace,
+        at: now,
+        actor: { id: account.id, name: account.name, kind: "service" },
+        channel: "http",
+        capability: SERVICE_TOKEN_AUDIT,
+        outcome,
+        requestId,
+        operation: {
+          service: "identity",
+          resource: { workspace: account.workspace, type: SERVICE_ACCOUNT_RESOURCE, id: account.id },
+        },
+        // The answer was given either way; a record that could not be written does not undo it.
+      })
+      .catch(() => undefined);
   }
 
   /**
    * The token endpoint's `client_credentials` grant. The client proves itself with HTTP Basic or with `client_id` and
    * `client_secret` in the form, or with a signed assertion. The token is for the scopes the account has.
    */
-  async function exchange(body: Record<string, string | undefined>, request: { authorization?: string; address: string; id: string; raw?: TransportRequest }) {
+  async function exchange(
+    body: Record<string, string | undefined>,
+    request: { authorization?: string; address: string; id: string; raw?: TransportRequest },
+  ) {
     const now = clock();
     const basic = basicCredentials(request.authorization);
     const assertion = body.client_assertion_type === CLIENT_ASSERTION_TYPE ? body.client_assertion : undefined;
     // An assertion names its client itself; reading that name trusts nothing, since the signature is checked below.
-    const named = assertion ? (decoded(assertion.split(".")[1] ?? "") as { sub?: unknown } | undefined)?.sub : undefined;
+    const named = assertion
+      ? (decoded(assertion.split(".")[1] ?? "") as { sub?: unknown } | undefined)?.sub
+      : undefined;
     const clientId = basic?.id ?? body.client_id ?? (typeof named === "string" ? named : undefined);
     const secret = basic?.secret ?? body.client_secret;
     if (!clientId || clientId.length > 200 || (!secret && !assertion) || (secret && assertion)) {
-      throw new CredentialsError("invalid_client", "A service account signs in with its client_id and either its secret or a signed assertion.", 401);
+      throw new CredentialsError(
+        "invalid_client",
+        "A service account signs in with its client_id and either its secret or a signed assertion.",
+        401,
+      );
     }
-    if (body.client_id && body.client_id !== clientId) throw new CredentialsError("invalid_client", "client_id does not match the credential.", 401);
+    if (body.client_id && body.client_id !== clientId)
+      throw new CredentialsError("invalid_client", "client_id does not match the credential.", 401);
     const keys = [accountKey(clientId), addressKey(request.address)];
     await admitAttempt(keys, now);
 
     const account = await repository.serviceAccount(clientId);
-    const credentials = account ? (await repository.serviceCredentials(account.id)).filter((entry) => !entry.revokedAt && (entry.expiresAt === undefined || entry.expiresAt > now)) : [];
+    const credentials = account
+      ? (await repository.serviceCredentials(account.id)).filter(
+          (entry) => !entry.revokedAt && (entry.expiresAt === undefined || entry.expiresAt > now),
+        )
+      : [];
     let credential: StoredServiceCredential | undefined;
     if (secret !== undefined) {
       // Every candidate is compared, in constant time each, and an unknown account is compared with nothing at the same cost.
@@ -271,7 +405,11 @@ export function serviceAccounts(options: ServiceAccountsOptions) {
     } else if (assertion) {
       const verified = verifiedAssertion(assertion, clientId, options.audiences, credentials, now);
       // An assertion is good once: its id is remembered until it runs out (RFC 7523, section 3, point 7).
-      if (verified && await repository.useAssertion(hash(`${clientId}\n${verified.id}`), verified.expiresAt + CLOCK_SKEW)) credential = verified.credential;
+      if (
+        verified &&
+        (await repository.useAssertion(hash(`${clientId}\n${verified.id}`), verified.expiresAt + CLOCK_SKEW))
+      )
+        credential = verified.credential;
     }
     if (!account || !credential || account.state !== "active") {
       const blocked = await failed(clientId, request.address, now);
@@ -288,10 +426,14 @@ export function serviceAccounts(options: ServiceAccountsOptions) {
       }
       throw error;
     }
-    const asked = body.scope === undefined || body.scope === "" ? undefined : [...new Set(body.scope.split(" ").filter(Boolean))];
+    const asked =
+      body.scope === undefined || body.scope === "" ? undefined : [...new Set(body.scope.split(" ").filter(Boolean))];
     if (asked && !asked.every((scope) => account.scopes.includes(scope))) {
       await record(account, "forbidden", request.id, now);
-      throw new CredentialsError("invalid_scope", `This service account was given: ${account.scopes.join(", ") || "no scopes"}. It cannot ask for more.`);
+      throw new CredentialsError(
+        "invalid_scope",
+        `This service account was given: ${account.scopes.join(", ") || "no scopes"}. It cannot ask for more.`,
+      );
     }
     await limits.clear(accountKey(clientId));
     const access = random();
@@ -302,49 +444,86 @@ export function serviceAccounts(options: ServiceAccountsOptions) {
     await repository.touchServiceCredential(credential.id, now);
     await record(account, "done", request.id, now);
     return {
-      access_token: access, token_type: "Bearer", expires_in: Math.max(1, Math.floor((expiresAt - now) / 1000)),
+      access_token: access,
+      token_type: "Bearer",
+      expires_in: Math.max(1, Math.floor((expiresAt - now) / 1000)),
       // The token is for what the account has, whatever part of it was asked for (RFC 6749, section 3.3).
-      scope: account.scopes.join(" "), organization_id: account.workspace, organization_name: account.workspaceName,
+      scope: account.scopes.join(" "),
+      organization_id: account.workspace,
+      organization_name: account.workspaceName,
     };
   }
 
   /* ---- the capabilities ---- */
 
   const listed = (credential: StoredServiceCredential): ServiceCredential => ({
-    id: credential.id, kind: credential.kind, ...(credential.algorithm ? { algorithm: credential.algorithm as ServiceKeyAlgorithm } : {}), createdAt: credential.createdAt,
-    ...(credential.expiresAt !== undefined ? { expiresAt: credential.expiresAt } : {}), ...(credential.usedAt !== undefined ? { usedAt: credential.usedAt } : {}),
+    id: credential.id,
+    kind: credential.kind,
+    ...(credential.algorithm ? { algorithm: credential.algorithm as ServiceKeyAlgorithm } : {}),
+    createdAt: credential.createdAt,
+    ...(credential.expiresAt !== undefined ? { expiresAt: credential.expiresAt } : {}),
+    ...(credential.usedAt !== undefined ? { usedAt: credential.usedAt } : {}),
   });
   async function shown(account: ServiceAccountEntry, store: AppsRepository, now: number): Promise<ServiceAccount> {
-    const credentials = (await store.serviceCredentials(account.id)).filter((entry) => entry.expiresAt === undefined || entry.expiresAt > now);
+    const credentials = (await store.serviceCredentials(account.id)).filter(
+      (entry) => entry.expiresAt === undefined || entry.expiresAt > now,
+    );
     return {
       ...(account.departmentId && { departmentId: account.departmentId }),
-      id: account.id, name: account.name, purpose: account.purpose, responsible: { id: account.responsible, name: account.responsibleName },
+      id: account.id,
+      name: account.name,
+      purpose: account.purpose,
+      responsible: { id: account.responsible, name: account.responsibleName },
       ...(account.agentProfile && { agentProfile: account.agentProfile }),
       scopes: serviceScopes.filter((scope) => account.scopes.includes(scope)),
-      administers: account.scopes.includes("administer") && await administrationOpen(account.workspace),
-      state: account.state, version: account.version, createdAt: account.createdAt, ...(account.usedAt !== undefined ? { usedAt: account.usedAt } : {}),
+      administers: account.scopes.includes("administer") && (await administrationOpen(account.workspace)),
+      state: account.state,
+      version: account.version,
+      createdAt: account.createdAt,
+      ...(account.usedAt !== undefined ? { usedAt: account.usedAt } : {}),
       credentials: credentials.map(listed),
     };
   }
   /** A new credential for an account: a secret of the server's making, or the public half of the program's key. */
-  function minted(account: string, by: string, now: number, publicKey: unknown): { stored: StoredServiceCredential; issued: IssuedCredential } {
+  function minted(
+    account: string,
+    by: string,
+    now: number,
+    publicKey: unknown,
+  ): { stored: StoredServiceCredential; issued: IssuedCredential } {
     const id = randomUUID();
     if (publicKey !== undefined) {
       const { jwk, algorithm } = publicKeyOf(publicKey);
       return {
-        stored: { id, accountId: account, kind: "key", publicKey: JSON.stringify(jwk), algorithm, createdBy: by, createdAt: now },
+        stored: {
+          id,
+          accountId: account,
+          kind: "key",
+          publicKey: JSON.stringify(jwk),
+          algorithm,
+          createdBy: by,
+          createdAt: now,
+        },
         issued: { id, kind: "key", algorithm, createdAt: now },
       };
     }
     const secret = `ows_${random()}`;
-    return { stored: { id, accountId: account, kind: "secret", secretHash: hash(secret), createdBy: by, createdAt: now }, issued: { id, kind: "secret", createdAt: now, secret } };
+    return {
+      stored: { id, accountId: account, kind: "secret", secretHash: hash(secret), createdBy: by, createdAt: now },
+      issued: { id, kind: "secret", createdAt: now, secret },
+    };
   }
 
   const administering = (context: ExecutionContext) => {
-    if (!administers(context.role) && !context.scopes.includes("admin")) throw new WorkspaceError("forbidden", "Only the organization's administrators manage its service accounts.");
+    if (!administers(context.role) && !context.scopes.includes("admin"))
+      throw new WorkspaceError("forbidden", "Only the organization's administrators manage its service accounts.");
     // A service account that could make, widen or re-key service accounts would hold whatever it chose to give itself.
     if (context.actor.agent) throw new WorkspaceError("forbidden", "A personal agent cannot manage service accounts.");
-    if (context.actor.kind === "service") throw new WorkspaceError("forbidden", "A service account cannot manage service accounts. An administrator does that.");
+    if (context.actor.kind === "service")
+      throw new WorkspaceError(
+        "forbidden",
+        "A service account cannot manage service accounts. An administrator does that.",
+      );
   };
   const scopesOf = (value: unknown, fallback: ServiceScope[]): ServiceScope[] => {
     if (value === undefined) return fallback;
@@ -352,23 +531,31 @@ export function serviceAccounts(options: ServiceAccountsOptions) {
     return serviceScopes.filter((scope) => asked.includes(scope));
   };
   async function answering(store: AppsRepository, workspace: string, userId: string) {
-    if (await store.serviceAccount(userId)) throw new WorkspaceError("invalid_input", "A person answers for a service account, not another service account.");
+    if (await store.serviceAccount(userId))
+      throw new WorkspaceError("invalid_input", "A person answers for a service account, not another service account.");
     const read = () => memberships.of(userId);
     const active = await (memberships.withTransactionReads?.(read) ?? read());
-    if (!active.some(entry => entry.id === workspace && entry.role !== "guest")) {
-      throw new WorkspaceError("invalid_input", "Whoever answers for a service account must be an active member of this organization.");
+    if (!active.some((entry) => entry.id === workspace && entry.role !== "guest")) {
+      throw new WorkspaceError(
+        "invalid_input",
+        "Whoever answers for a service account must be an active member of this organization.",
+      );
     }
   }
   async function owned(store: AppsRepository, context: ExecutionContext, id: string) {
     const account = await store.serviceAccount(id);
     // An account of another organization is not there, as for anyone outside it (AGF-032).
-    if (!account || account.workspace !== context.workspace) throw new WorkspaceError("not_found", "There is no such service account in this organization.");
+    if (!account || account.workspace !== context.workspace)
+      throw new WorkspaceError("not_found", "There is no such service account in this organization.");
     return account;
   }
   const publish = async (context: ExecutionContext, type: string, account: string, data: Record<string, unknown>) => {
     await events?.publish(context, type, { account, ...data }, { subject: account });
   };
-  const capability = <Input,>(definition: Capability["definition"], run: (input: Input, context: ExecutionContext) => unknown): Capability => ({ definition, run: run as Capability["run"] });
+  const capability = <Input>(
+    definition: Capability["definition"],
+    run: (input: Input, context: ExecutionContext) => unknown,
+  ): Capability => ({ definition, run: run as Capability["run"] });
   const trimmed = (value: string, what: string) => {
     const text = value.trim();
     if (!text) throw new WorkspaceError("invalid_input", `${what} is needed.`);
@@ -382,80 +569,145 @@ export function serviceAccounts(options: ServiceAccountsOptions) {
       const accounts = await repository.serviceAccountsIn(context.workspace);
       return { accounts: await Promise.all(accounts.map((account) => shown(account, repository, now))) };
     }),
-    capability<{ name: string; purpose: string; responsible: string; scopes?: string[]; publicKey?: unknown }>(serviceAccountCapabilities.create, async (input, context) => {
-      administering(context);
-      const now = clock();
-      const id = randomUUID();
-      const { stored, issued } = minted(id, context.actor.id, now, input.publicKey);
-      const account: StoredServiceAccount = {
-        id, workspace: context.workspace, name: trimmed(input.name, "A name"), purpose: trimmed(input.purpose, "What it is for"), responsible: input.responsible,
-        // Reading and writing unless said otherwise; administration only when it is asked for by name.
-        scopes: scopesOf(input.scopes, ["read", "write"]), grantId: randomUUID(), state: "active", version: 1, createdBy: context.actor.id, createdAt: now,
-      };
-      return repository.atomically(async (store): Promise<ServiceAccountIssue> => {
-        await answering(store, context.workspace, input.responsible);
-        await store.createServiceAccount(account);
-        await store.putServiceCredential(stored);
-        await publish(context, serviceAccountEvents.created.type, id, { credential: stored.id });
-        return { account: await shown((await store.serviceAccount(id))!, store, now), credential: issued, tokenEndpoint: options.tokenEndpoint };
-      });
-    }),
-    capability<{ id: string; expectedVersion: number; name?: string; purpose?: string; agentProfile?: OrganizationAgentProfile | null; responsible?: string; scopes?: string[]; state?: "active" | "disabled" }>(
-      serviceAccountCapabilities.update, async (input, context) => {
+    capability<{ name: string; purpose: string; responsible: string; scopes?: string[]; publicKey?: unknown }>(
+      serviceAccountCapabilities.create,
+      async (input, context) => {
         administering(context);
         const now = clock();
-        return repository.atomically(async (store) => {
-          const current = await owned(store, context, input.id);
-          const next: StoredServiceAccount = {
-            ...current, name: input.name === undefined ? current.name : trimmed(input.name, "A name"),
-            agentProfile: input.agentProfile === undefined ? current.agentProfile : input.agentProfile ?? undefined,
-            purpose: input.purpose === undefined ? current.purpose : trimmed(input.purpose, "What it is for"),
-            responsible: input.responsible ?? current.responsible, scopes: scopesOf(input.scopes, current.scopes as ServiceScope[]), state: input.state ?? current.state,
+        const id = randomUUID();
+        const { stored, issued } = minted(id, context.actor.id, now, input.publicKey);
+        const account: StoredServiceAccount = {
+          id,
+          workspace: context.workspace,
+          name: trimmed(input.name, "A name"),
+          purpose: trimmed(input.purpose, "What it is for"),
+          responsible: input.responsible,
+          // Reading and writing unless said otherwise; administration only when it is asked for by name.
+          scopes: scopesOf(input.scopes, ["read", "write"]),
+          grantId: randomUUID(),
+          state: "active",
+          version: 1,
+          createdBy: context.actor.id,
+          createdAt: now,
+        };
+        return repository.atomically(async (store): Promise<ServiceAccountIssue> => {
+          await answering(store, context.workspace, input.responsible);
+          await store.createServiceAccount(account);
+          await store.putServiceCredential(stored);
+          await publish(context, serviceAccountEvents.created.type, id, { credential: stored.id });
+          return {
+            account: await shown((await store.serviceAccount(id))!, store, now),
+            credential: issued,
+            tokenEndpoint: options.tokenEndpoint,
           };
-          if (input.responsible !== undefined || input.state === "active") await answering(store, context.workspace, next.responsible);
-          const fields: string[] = (["name", "purpose", "responsible", "state"] as const).filter((field) => next[field] !== current[field]);
-          if (!isDeepStrictEqual(next.agentProfile, current.agentProfile)) fields.push("agentProfile");
-          const scoped = next.scopes.join(" ") !== serviceScopes.filter((scope) => current.scopes.includes(scope)).join(" ");
-          if (!fields.length && !scoped) {
-            if (current.version !== input.expectedVersion) throw new WorkspaceError("conflict", "Someone changed this service account after you opened it. Reload to see their change.");
-            return shown(current, store, now);
-          }
-          if (!await store.updateServiceAccount(next, input.expectedVersion)) throw new WorkspaceError("conflict", "Someone changed this service account after you opened it. Reload to see their change.");
-          // Security can also transfer an existing service. A promoted maintainer must not
-          // regain their old editor grant after a later transfer.
-          if (next.responsible !== current.responsible) {
-            await options.authorization?.()?.withdrawAssignments?.(context, SHARED_AGENT, next.responsible, current.id);
-          }
-          // Disabled, or given less: the tokens it holds were made for what it had, so they end and it asks again.
-          if (next.state === "disabled" || scoped) await store.revokeTokensOf(current.grantId, now);
-          await publish(context, serviceAccountEvents.changed.type, current.id, { fields: [...fields, ...(scoped ? ["scopes"] : [])] });
-          return shown((await store.serviceAccount(current.id))!, store, now);
         });
-      }),
-    capability<{ id: string; overlapSeconds?: number; publicKey?: unknown }>(serviceAccountCapabilities.rotate, async (input, context) => {
+      },
+    ),
+    capability<{
+      id: string;
+      expectedVersion: number;
+      name?: string;
+      purpose?: string;
+      agentProfile?: OrganizationAgentProfile | null;
+      responsible?: string;
+      scopes?: string[];
+      state?: "active" | "disabled";
+    }>(serviceAccountCapabilities.update, async (input, context) => {
       administering(context);
       const now = clock();
-      const longest = Math.max(0, await setting("identity.credentialOverlapHours", 24, { organization: context.workspace })) * 60 * 60 * 1000;
-      const asked = input.overlapSeconds === undefined ? longest : input.overlapSeconds * 1000;
-      if (asked > longest) throw new WorkspaceError("invalid_input", `The previous credentials may keep working for at most ${longest / 1000} seconds in this organization.`);
-      return repository.atomically(async (store): Promise<ServiceAccountIssue> => {
-        const account = await owned(store, context, input.id);
-        const { stored, issued } = minted(account.id, context.actor.id, now, input.publicKey);
-        const previousValidUntil = now + asked;
-        await store.putServiceCredential(stored);
-        await store.expireServiceCredentials(account.id, stored.id, previousValidUntil);
-        await publish(context, serviceAccountEvents.rotated.type, account.id, { credential: stored.id, previousValidUntil });
-        return { account: await shown(account, store, now), credential: issued, tokenEndpoint: options.tokenEndpoint, previousValidUntil };
+      return repository.atomically(async (store) => {
+        const current = await owned(store, context, input.id);
+        const next: StoredServiceAccount = {
+          ...current,
+          name: input.name === undefined ? current.name : trimmed(input.name, "A name"),
+          agentProfile: input.agentProfile === undefined ? current.agentProfile : (input.agentProfile ?? undefined),
+          purpose: input.purpose === undefined ? current.purpose : trimmed(input.purpose, "What it is for"),
+          responsible: input.responsible ?? current.responsible,
+          scopes: scopesOf(input.scopes, current.scopes as ServiceScope[]),
+          state: input.state ?? current.state,
+        };
+        if (input.responsible !== undefined || input.state === "active")
+          await answering(store, context.workspace, next.responsible);
+        const fields: string[] = (["name", "purpose", "responsible", "state"] as const).filter(
+          (field) => next[field] !== current[field],
+        );
+        if (!isDeepStrictEqual(next.agentProfile, current.agentProfile)) fields.push("agentProfile");
+        const scoped =
+          next.scopes.join(" ") !== serviceScopes.filter((scope) => current.scopes.includes(scope)).join(" ");
+        if (!fields.length && !scoped) {
+          if (current.version !== input.expectedVersion)
+            throw new WorkspaceError(
+              "conflict",
+              "Someone changed this service account after you opened it. Reload to see their change.",
+            );
+          return shown(current, store, now);
+        }
+        if (!(await store.updateServiceAccount(next, input.expectedVersion)))
+          throw new WorkspaceError(
+            "conflict",
+            "Someone changed this service account after you opened it. Reload to see their change.",
+          );
+        // Security can also transfer an existing service. A promoted maintainer must not
+        // regain their old editor grant after a later transfer.
+        if (next.responsible !== current.responsible) {
+          await options.authorization?.()?.withdrawAssignments?.(context, SHARED_AGENT, next.responsible, current.id);
+        }
+        // Disabled, or given less: the tokens it holds were made for what it had, so they end and it asks again.
+        if (next.state === "disabled" || scoped) await store.revokeTokensOf(current.grantId, now);
+        await publish(context, serviceAccountEvents.changed.type, current.id, {
+          fields: [...fields, ...(scoped ? ["scopes"] : [])],
+        });
+        return shown((await store.serviceAccount(current.id))!, store, now);
       });
     }),
+    capability<{ id: string; overlapSeconds?: number; publicKey?: unknown }>(
+      serviceAccountCapabilities.rotate,
+      async (input, context) => {
+        administering(context);
+        const now = clock();
+        const longest =
+          Math.max(0, await setting("identity.credentialOverlapHours", 24, { organization: context.workspace })) *
+          60 *
+          60 *
+          1000;
+        const asked = input.overlapSeconds === undefined ? longest : input.overlapSeconds * 1000;
+        if (asked > longest)
+          throw new WorkspaceError(
+            "invalid_input",
+            `The previous credentials may keep working for at most ${longest / 1000} seconds in this organization.`,
+          );
+        return repository.atomically(async (store): Promise<ServiceAccountIssue> => {
+          const account = await owned(store, context, input.id);
+          const { stored, issued } = minted(account.id, context.actor.id, now, input.publicKey);
+          const previousValidUntil = now + asked;
+          await store.putServiceCredential(stored);
+          await store.expireServiceCredentials(account.id, stored.id, previousValidUntil);
+          await publish(context, serviceAccountEvents.rotated.type, account.id, {
+            credential: stored.id,
+            previousValidUntil,
+          });
+          return {
+            account: await shown(account, store, now),
+            credential: issued,
+            tokenEndpoint: options.tokenEndpoint,
+            previousValidUntil,
+          };
+        });
+      },
+    ),
     capability<{ id: string; credential?: string }>(serviceAccountCapabilities.revoke, async (input, context) => {
       administering(context);
       const now = clock();
       return repository.atomically(async (store) => {
         const account = await owned(store, context, input.id);
         const revoked = await store.revokeServiceCredentials(account.id, input.credential, now);
-        if (input.credential && !revoked.length) throw new WorkspaceError("not_found", "This service account has no such credential, or it was revoked already.");
-        if (revoked.length) await publish(context, serviceAccountEvents.revoked.type, account.id, { credentials: revoked });
+        if (input.credential && !revoked.length)
+          throw new WorkspaceError(
+            "not_found",
+            "This service account has no such credential, or it was revoked already.",
+          );
+        if (revoked.length)
+          await publish(context, serviceAccountEvents.revoked.type, account.id, { credentials: revoked });
         return { revoked: revoked.length };
       });
     }),
@@ -465,17 +717,31 @@ export function serviceAccounts(options: ServiceAccountsOptions) {
   const port: ServiceAccounts = {
     async of(id) {
       const account = await repository.serviceAccount(id);
-      return account && { id: account.id, workspace: account.workspace, name: account.name, responsible: account.responsible, scopes: (["read", "write"] as const).filter(scope => account.scopes.includes(scope)), active: account.state === "active",
-        ...(account.agentProfile && { agentProfile: account.agentProfile }) };
+      return (
+        account && {
+          id: account.id,
+          workspace: account.workspace,
+          name: account.name,
+          responsible: account.responsible,
+          scopes: (["read", "write"] as const).filter((scope) => account.scopes.includes(scope)),
+          active: account.state === "active",
+          ...(account.agentProfile && { agentProfile: account.agentProfile }),
+        }
+      );
     },
     async homeSpaces(workspace) {
-      return (await repository.serviceAccountsIn(workspace)).flatMap(account =>
-        account.state === "active" && account.agentProfile?.homeSpace ? [{ account: account.id, conversation: account.agentProfile.homeSpace }] : []);
+      return (await repository.serviceAccountsIn(workspace)).flatMap((account) =>
+        account.state === "active" && account.agentProfile?.homeSpace
+          ? [{ account: account.id, conversation: account.agentProfile.homeSpace }]
+          : [],
+      );
     },
     async people(workspace, ids) {
       if (!ids.length) return [];
       const wanted = new Set(ids);
-      return (await repository.serviceAccountsIn(workspace)).filter((account) => wanted.has(account.id)).map((account) => ({ id: account.id, name: account.name }));
+      return (await repository.serviceAccountsIn(workspace))
+        .filter((account) => wanted.has(account.id))
+        .map((account) => ({ id: account.id, name: account.name }));
     },
     async active(workspace) {
       return (await repository.serviceAccountsIn(workspace))

@@ -1,19 +1,25 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test } from "@playwright/test";
-import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";
 import { searchCluster } from "../apps/api/src/testing-opensearch.ts";
+import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";
 
-test("an administrator verifies the search connection, watches synchronization and returns to local search", async ({ page }) => {
+test("an administrator verifies the search connection, watches synchronization and returns to local search", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   const cluster = await searchCluster();
   const site = await freshServer(CORE + ",files,drive,office,exchange,knowledge", "embedded");
   const recognition = createServer((req, res) => {
-    const configured = req.method === "GET" && req.url?.startsWith("/documentintelligence/documentModels/prebuilt-read?") &&
+    const configured =
+      req.method === "GET" &&
+      req.url?.startsWith("/documentintelligence/documentModels/prebuilt-read?") &&
       req.headers["ocp-apim-subscription-key"] === "fixture-recognition-key";
-    res.writeHead(configured ? 200 : 403, { "Content-Type": "application/json" }).end(JSON.stringify({ modelId: configured ? "prebuilt-read" : undefined }));
+    res
+      .writeHead(configured ? 200 : 403, { "Content-Type": "application/json" })
+      .end(JSON.stringify({ modelId: configured ? "prebuilt-read" : undefined }));
   });
-  await new Promise<void>(resolve => recognition.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => recognition.listen(0, "127.0.0.1", resolve));
   const region = (name: string) => page.getByRole("region", { name, exact: true });
   async function setting(name: string, value: string | boolean) {
     const control = region(name);
@@ -28,8 +34,13 @@ test("an administrator verifies the search connection, watches synchronization a
     await expect(control.locator(".ad-value")).not.toHaveText(previous);
   }
   async function call(name: string, data: object) {
-    const response = await page.request.post(site.origin + "/workspace-api/capabilities/" + name, { data, headers: { origin: site.origin } });
-    const body = await response.json(); expect(response.status(), name + " " + JSON.stringify(body)).toBe(200); return body;
+    const response = await page.request.post(site.origin + "/workspace-api/capabilities/" + name, {
+      data,
+      headers: { origin: site.origin },
+    });
+    const body = await response.json();
+    expect(response.status(), name + " " + JSON.stringify(body)).toBe(200);
+    return body;
   }
   try {
     await page.goto(site.link);
@@ -48,24 +59,31 @@ test("an administrator verifies the search connection, watches synchronization a
     await expect(ocr.getByRole("columnheader", { name: "Overall accuracy" })).toBeVisible();
     await expect(ocr.getByRole("row").filter({ hasText: "Small" })).toContainText("81.3%");
     const { uiLocale, formatLocale } = (await call("localization.preferences.get", {})).preferences;
-    const saved = await call("localization.preferences.update", { changes: {
-      uiLocale: { value: "ja-JP", expectedVersion: uiLocale.version },
-      formatLocale: { value: "de-DE", expectedVersion: formatLocale.version },
-    } });
+    const saved = await call("localization.preferences.update", {
+      changes: {
+        uiLocale: { value: "ja-JP", expectedVersion: uiLocale.version },
+        formatLocale: { value: "de-DE", expectedVersion: formatLocale.version },
+      },
+    });
     await page.reload();
     const localized = region("スキャン文書と画像の認識");
     await expect(localized.getByRole("rowheader")).toHaveText(["Tiny", "Small", "Medium"]);
     await expect(localized.getByRole("row").filter({ hasText: "Small" })).toContainText("81,3 %");
     await expect(localized.getByRole("row").filter({ hasText: "Medium" })).toContainText("1.400");
     await expect(localized).toContainText("Xeon 8350C");
-    await call("localization.preferences.reset", { expectedVersions: {
-      uiLocale: saved.preferences.uiLocale.version, formatLocale: saved.preferences.formatLocale.version,
-    } });
+    await call("localization.preferences.reset", {
+      expectedVersions: {
+        uiLocale: saved.preferences.uiLocale.version,
+        formatLocale: saved.preferences.formatLocale.version,
+      },
+    });
     await page.reload();
     await setting("Local OCR model", "medium");
     await expect(region("Local OCR model").locator(".ad-value")).toHaveText("Medium");
     await ocr.getByRole("button", { name: "Test OCR connection" }).click();
-    await expect(ocr.getByRole("status")).toHaveText("The selected model has no local service configured on this machine.");
+    await expect(ocr.getByRole("status")).toHaveText(
+      "The selected model has no local service configured on this machine.",
+    );
     await test.info().attach("local-OCR", { body: await ocr.screenshot(), contentType: "image/png" });
     await setting("OCR mode", "remote");
     await expect(region("Local OCR model")).toHaveCount(0);
@@ -92,7 +110,11 @@ test("an administrator verifies the search connection, watches synchronization a
     await connection.getByRole("button", { name: "Test OpenSearch connection" }).click();
     await expect(connection.getByRole("status")).toHaveText("The cluster indexed, found and removed a test record.");
     expect(cluster.docs.size).toBe(0);
-    const file = await call("office.document.create", { name: "Routing briefing", kind: "doc", text: "Jasperite warehouse route" });
+    const file = await call("office.document.create", {
+      name: "Routing briefing",
+      kind: "doc",
+      text: "Jasperite warehouse route",
+    });
     await setting("Use OpenSearch for keyword searches", true);
     await expect.poll(() => cluster.docs.size).toBeGreaterThan(0);
     await expect(async () => {
@@ -100,7 +122,9 @@ test("an administrator verifies the search connection, watches synchronization a
       await expect(connection).toContainText("The OpenSearch index is synchronized.", { timeout: 1000 });
     }).toPass({ timeout: 10000 });
     expect((await call("knowledge.search", { query: "Jasperite" })).passages[0].resource.id).toBe(file.id);
-    await test.info().attach("configured-search-index", { body: await connection.screenshot(), contentType: "image/png" });
+    await test
+      .info()
+      .attach("configured-search-index", { body: await connection.screenshot(), contentType: "image/png" });
     await setting("Use OpenSearch for keyword searches", false);
     await connection.getByRole("button", { name: "Refresh index status" }).click();
     await expect(connection).toContainText(/local Tantivy index|Local keyword searches use the workspace database/);
@@ -117,5 +141,9 @@ test("an administrator verifies the search connection, watches synchronization a
     await test.info().attach("drive-content-search", { body: await sources.screenshot(), contentType: "image/png" });
     await citation.click();
     await expect(page).toHaveURL(new RegExp("#/file/" + file.id));
-  } finally { await site.stop(); await cluster.close(); await new Promise<void>(done => recognition.close(() => done())); }
+  } finally {
+    await site.stop();
+    await cluster.close();
+    await new Promise<void>((done) => recognition.close(() => done()));
+  }
 });

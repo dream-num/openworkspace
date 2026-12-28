@@ -1,27 +1,52 @@
-import { texts, type Text } from "./texts.ts";
 import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
-  ancestorIdsOf, CSV_IMPORT_MAX_BYTES, CSV_IMPORT_MAX_ROWS, departmentDepth, departmentEvents, departmentIdPath,
-  formatDepartmentPath, isDescendantPath, mapScimEnterpriseUser, normalizeDepartmentCode, normalizeDepartmentName,
-  parseDepartmentPath, PROFILE_FIELD_MAX, rewriteSubtreePath, type CsvDepartmentImportResult,
-  type CsvImportDepartmentChange, type CsvImportIssue, type CsvImportMemberChange, type Department,
-  type DepartmentPath, type MemberProfileFields, type ScimEnterpriseUserInput,
+  ancestorIdsOf,
+  CSV_IMPORT_MAX_BYTES,
+  CSV_IMPORT_MAX_ROWS,
+  departmentDepth,
+  departmentEvents,
+  departmentIdPath,
+  formatDepartmentPath,
+  isDescendantPath,
+  mapScimEnterpriseUser,
+  normalizeDepartmentCode,
+  normalizeDepartmentName,
+  parseDepartmentPath,
+  PROFILE_FIELD_MAX,
+  rewriteSubtreePath,
+} from "@open-workspace/core/departments";
+import type {
+  CsvDepartmentImportResult,
+  CsvImportDepartmentChange,
+  CsvImportIssue,
+  CsvImportMemberChange,
+  Department,
+  DepartmentPath,
+  MemberProfileFields,
+  ScimEnterpriseUserInput,
 } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, type Member } from "@open-workspace/core/organization";
+import { administers } from "@open-workspace/core/organization";
+import type { Member } from "@open-workspace/core/organization";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import {
-  activeAdminScopesFor, isOrgAdmin, matchDepartmentAdmin, matchDepartmentMoveAdmin, matchMemberAdmin,
+  activeAdminScopesFor,
+  isOrgAdmin,
+  matchDepartmentAdmin,
+  matchDepartmentMoveAdmin,
+  matchMemberAdmin,
   privilegesOnDepartment,
 } from "./admin-scopes.ts";
 import { departmentRoster, displayPathsMap, syncDepartmentGroups, syncLinkedChatSpaces } from "./department-sync.ts";
 import { syncDynamicGroups } from "./dynamic-groups.ts";
 import type { MemberNews } from "./index.ts";
 import type { OrganizationRepository } from "./repository.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * CSV dry-run department & member import (DEP-026, DAT-12) and SCIM 2.0 enterprise user mapping (DEP-027, DAT-12).
@@ -81,7 +106,11 @@ export function parseCsvRows(raw: string, t?: Text): string[][] {
       index += 1;
     }
   }
-  if (inQuotes) throw new WorkspaceError("invalid_input", t?.("organization.parse.unterminated") ?? "Malformed CSV: unterminated quoted field.");
+  if (inQuotes)
+    throw new WorkspaceError(
+      "invalid_input",
+      t?.("organization.parse.unterminated") ?? "Malformed CSV: unterminated quoted field.",
+    );
   if (cell.length > 0 || row.length > 0) {
     row.push(cell);
     rows.push(row);
@@ -90,7 +119,10 @@ export function parseCsvRows(raw: string, t?: Text): string[][] {
 }
 
 function normalizeHeader(name: string): string {
-  return name.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
 }
 
 function checkFormula(t: Text, value: string, row: number, column: string, errors: CsvImportIssue[]): boolean {
@@ -133,7 +165,20 @@ export async function runCsvDepartmentImport(options: {
   dryRun: boolean;
   scimOwned?: boolean;
 }): Promise<CsvDepartmentImportResult> {
-  const { repository, configuration, events, memberNews, chatSpaces, depthLimit, now, log, context, csv, dryRun, scimOwned } = options;
+  const {
+    repository,
+    configuration,
+    events,
+    memberNews,
+    chatSpaces,
+    depthLimit,
+    now,
+    log,
+    context,
+    csv,
+    dryRun,
+    scimOwned,
+  } = options;
   const t = await texts(context);
 
   if (Buffer.byteLength(csv, "utf8") > CSV_IMPORT_MAX_BYTES) {
@@ -146,7 +191,10 @@ export async function runCsvDepartmentImport(options: {
   }
   const dataRows = parsedRows.slice(1);
   if (dataRows.length > CSV_IMPORT_MAX_ROWS) {
-    throw new WorkspaceError("invalid_input", t("organization.departmentCsv.rows", { rows: dataRows.length, limit: CSV_IMPORT_MAX_ROWS }));
+    throw new WorkspaceError(
+      "invalid_input",
+      t("organization.departmentCsv.rows", { rows: dataRows.length, limit: CSV_IMPORT_MAX_ROWS }),
+    );
   }
 
   const headers = parsedRows[0].map(normalizeHeader);
@@ -170,28 +218,42 @@ export async function runCsvDepartmentImport(options: {
   const idxCostCenter = colIndex(["cost_center"]);
 
   if (idxDeptPath === -1 && idxEmail === -1 && idxUserId === -1) {
-    throw new WorkspaceError(
-      "invalid_input",
-      t("organization.departmentCsv.header"),
-    );
+    throw new WorkspaceError("invalid_input", t("organization.departmentCsv.header"));
   }
 
   const cellAt = (row: string[], index: number): string => (index >= 0 && index < row.length ? row[index].trim() : "");
   const limit = await depthLimit(context.workspace);
   const orgAdmin = isOrgAdmin(context);
 
-  const planAndOptionallyApply = async (store: OrganizationRepository, apply: boolean): Promise<{
+  const planAndOptionallyApply = async (
+    store: OrganizationRepository,
+    apply: boolean,
+  ): Promise<{
     result: CsvDepartmentImportResult;
     touchedDeptIds: string[];
     notifyKeys: string[];
   }> => {
-    const { allDepartments: existingDepts, allMembers, memberDeptMap } = await departmentRoster(store, context.workspace);
+    const {
+      allDepartments: existingDepts,
+      allMembers,
+      memberDeptMap,
+    } = await departmentRoster(store, context.workspace);
 
     const working = new Map<string, WorkingDept>(
-      existingDepts.map((dept) => [dept.id, {
-        id: dept.id, parentId: dept.parentId, name: dept.name, code: dept.code,
-        sortOrder: dept.sortOrder, path: dept.path, state: dept.state, version: dept.version, isNew: false,
-      }]),
+      existingDepts.map((dept) => [
+        dept.id,
+        {
+          id: dept.id,
+          parentId: dept.parentId,
+          name: dept.name,
+          code: dept.code,
+          sortOrder: dept.sortOrder,
+          path: dept.path,
+          state: dept.state,
+          version: dept.version,
+          isNew: false,
+        },
+      ]),
     );
 
     const displayPathOf = (deptId: string): DepartmentPath => {
@@ -313,7 +375,9 @@ export async function runCsvDepartmentImport(options: {
             }
             if (!orgAdmin && !existing.isNew) {
               const targetAsDept = existingDepts.find((d) => d.id === existing!.id);
-              const matched = targetAsDept ? await matchDepartmentMoveAdmin(store, context.workspace, context.actor.id, targetAsDept, parentId) : undefined;
+              const matched = targetAsDept
+                ? await matchDepartmentMoveAdmin(store, context.workspace, context.actor.id, targetAsDept, parentId)
+                : undefined;
               if (!matched) {
                 errors.push({
                   row: rowNum,
@@ -364,7 +428,13 @@ export async function runCsvDepartmentImport(options: {
 
           if (existing.name !== segment) {
             if (!orgAdmin && !existing.isNew) {
-              const matched = await matchDepartmentAdmin(store, context.workspace, context.actor.id, existing.id, "departments.manage");
+              const matched = await matchDepartmentAdmin(
+                store,
+                context.workspace,
+                context.actor.id,
+                existing.id,
+                "departments.manage",
+              );
               if (!matched) {
                 errors.push({
                   row: rowNum,
@@ -391,7 +461,13 @@ export async function runCsvDepartmentImport(options: {
 
           if (leafSortOrder !== undefined && existing.sortOrder !== leafSortOrder) {
             if (!orgAdmin && !existing.isNew) {
-              const matched = await matchDepartmentAdmin(store, context.workspace, context.actor.id, existing.id, "departments.manage");
+              const matched = await matchDepartmentAdmin(
+                store,
+                context.workspace,
+                context.actor.id,
+                existing.id,
+                "departments.manage",
+              );
               if (!matched) {
                 errors.push({
                   row: rowNum,
@@ -408,34 +484,60 @@ export async function runCsvDepartmentImport(options: {
 
           if (moved) {
             deptOps.push({
-              action: "move", id: existing.id, parentId: existing.parentId, name: existing.name,
-              code: existing.code, sortOrder: existing.sortOrder, path: existing.path,
-              previousParentId, previousPath,
+              action: "move",
+              id: existing.id,
+              parentId: existing.parentId,
+              name: existing.name,
+              code: existing.code,
+              sortOrder: existing.sortOrder,
+              path: existing.path,
+              previousParentId,
+              previousPath,
             });
             if (updated) {
               deptOps.push({
-                action: "update", id: existing.id, parentId: existing.parentId, name: existing.name,
-                code: existing.code, sortOrder: existing.sortOrder, path: existing.path,
+                action: "update",
+                id: existing.id,
+                parentId: existing.parentId,
+                name: existing.name,
+                code: existing.code,
+                sortOrder: existing.sortOrder,
+                path: existing.path,
               });
             }
             const change: CsvImportDepartmentChange = {
-              row: rowNum, action: "move", displayPath: segmentPath, departmentId: existing.id,
-              ...(existing.code ? { code: existing.code } : {}), previousPath: previousDisplayPath,
+              row: rowNum,
+              action: "move",
+              displayPath: segmentPath,
+              departmentId: existing.id,
+              ...(existing.code ? { code: existing.code } : {}),
+              previousPath: previousDisplayPath,
             };
             plannedDeptById.set(existing.id, change);
           } else if (updated) {
             deptOps.push({
-              action: "update", id: existing.id, parentId: existing.parentId, name: existing.name,
-              code: existing.code, sortOrder: existing.sortOrder, path: existing.path,
+              action: "update",
+              id: existing.id,
+              parentId: existing.parentId,
+              name: existing.name,
+              code: existing.code,
+              sortOrder: existing.sortOrder,
+              path: existing.path,
             });
             const change: CsvImportDepartmentChange = {
-              row: rowNum, action: "update", displayPath: segmentPath, departmentId: existing.id,
+              row: rowNum,
+              action: "update",
+              displayPath: segmentPath,
+              departmentId: existing.id,
               ...(existing.code ? { code: existing.code } : {}),
             };
             plannedDeptById.set(existing.id, change);
           } else if (!plannedDeptById.has(existing.id)) {
             plannedDeptById.set(existing.id, {
-              row: rowNum, action: "unchanged", displayPath: segmentPath, departmentId: existing.id,
+              row: rowNum,
+              action: "unchanged",
+              displayPath: segmentPath,
+              departmentId: existing.id,
               ...(existing.code ? { code: existing.code } : {}),
             });
           }
@@ -459,7 +561,13 @@ export async function runCsvDepartmentImport(options: {
               return undefined;
             }
             if (!orgAdmin && !existing.isNew) {
-              const matched = await matchDepartmentAdmin(store, context.workspace, context.actor.id, existing.id, "departments.manage");
+              const matched = await matchDepartmentAdmin(
+                store,
+                context.workspace,
+                context.actor.id,
+                existing.id,
+                "departments.manage",
+              );
               if (!matched) {
                 errors.push({
                   row: rowNum,
@@ -475,7 +583,13 @@ export async function runCsvDepartmentImport(options: {
           }
           if (isLeaf && leafSortOrder !== undefined && existing.sortOrder !== leafSortOrder) {
             if (!orgAdmin && !existing.isNew) {
-              const matched = await matchDepartmentAdmin(store, context.workspace, context.actor.id, existing.id, "departments.manage");
+              const matched = await matchDepartmentAdmin(
+                store,
+                context.workspace,
+                context.actor.id,
+                existing.id,
+                "departments.manage",
+              );
               if (!matched) {
                 errors.push({
                   row: rowNum,
@@ -491,16 +605,27 @@ export async function runCsvDepartmentImport(options: {
           }
           if (changed) {
             deptOps.push({
-              action: "update", id: existing.id, parentId: existing.parentId, name: existing.name,
-              code: existing.code, sortOrder: existing.sortOrder, path: existing.path,
+              action: "update",
+              id: existing.id,
+              parentId: existing.parentId,
+              name: existing.name,
+              code: existing.code,
+              sortOrder: existing.sortOrder,
+              path: existing.path,
             });
             plannedDeptById.set(existing.id, {
-              row: rowNum, action: "update", displayPath: segmentPath, departmentId: existing.id,
+              row: rowNum,
+              action: "update",
+              displayPath: segmentPath,
+              departmentId: existing.id,
               ...(existing.code ? { code: existing.code } : {}),
             });
           } else if (!plannedDeptById.has(existing.id)) {
             plannedDeptById.set(existing.id, {
-              row: rowNum, action: "unchanged", displayPath: segmentPath, departmentId: existing.id,
+              row: rowNum,
+              action: "unchanged",
+              displayPath: segmentPath,
+              departmentId: existing.id,
               ...(existing.code ? { code: existing.code } : {}),
             });
           }
@@ -516,7 +641,14 @@ export async function runCsvDepartmentImport(options: {
             ? [...ancestorIdsOf(parent.path)].reverse().find((ancId) => !working.get(ancId)?.isNew)
             : undefined;
           const matched = ancestorInDb
-            ? await matchDepartmentAdmin(store, context.workspace, context.actor.id, ancestorInDb, "departments.manage", { requireDescendants: true })
+            ? await matchDepartmentAdmin(
+                store,
+                context.workspace,
+                context.actor.id,
+                ancestorInDb,
+                "departments.manage",
+                { requireDescendants: true },
+              )
             : undefined;
           if (!matched) {
             errors.push({
@@ -544,11 +676,19 @@ export async function runCsvDepartmentImport(options: {
         };
         working.set(newId, created);
         deptOps.push({
-          action: "create", id: created.id, parentId: created.parentId, name: created.name,
-          code: created.code, sortOrder: created.sortOrder, path: created.path,
+          action: "create",
+          id: created.id,
+          parentId: created.parentId,
+          name: created.name,
+          code: created.code,
+          sortOrder: created.sortOrder,
+          path: created.path,
         });
         plannedDeptById.set(created.id, {
-          row: rowNum, action: "create", displayPath: segmentPath, departmentId: created.id,
+          row: rowNum,
+          action: "create",
+          displayPath: segmentPath,
+          departmentId: created.id,
           ...(created.code ? { code: created.code } : {}),
         });
         parent = created;
@@ -590,7 +730,9 @@ export async function runCsvDepartmentImport(options: {
         cleanCode = normalizeDepartmentCode(rawCode);
         if (!cleanCode) {
           errors.push({
-            row: rowNum, column: "department_code", code: "invalid_code",
+            row: rowNum,
+            column: "department_code",
+            code: "invalid_code",
             message: t("organization.departmentCsv.code", { row: rowNum, code: rawCode }),
           });
           continue;
@@ -601,7 +743,9 @@ export async function runCsvDepartmentImport(options: {
       if (rawSortOrder) {
         if (!/^-?\d+$/.test(rawSortOrder)) {
           errors.push({
-            row: rowNum, column: "sort_order", code: "invalid_sort_order",
+            row: rowNum,
+            column: "sort_order",
+            code: "invalid_sort_order",
             message: t("organization.departmentCsv.order", { row: rowNum, order: rawSortOrder }),
           });
           continue;
@@ -618,14 +762,22 @@ export async function runCsvDepartmentImport(options: {
       const secondaryDepts: WorkingDept[] = [];
       if (rawSecondary) {
         if (!checkFormula(t, rawSecondary, rowNum, "secondary_departments", errors)) continue;
-        const parts = rawSecondary.split(";").map((part) => part.trim()).filter(Boolean);
+        const parts = rawSecondary
+          .split(";")
+          .map((part) => part.trim())
+          .filter(Boolean);
         let secondaryOk = true;
         for (const secPath of parts) {
           const ensured = await ensurePath(rowNum, secPath);
-          if (!ensured) { secondaryOk = false; break; }
+          if (!ensured) {
+            secondaryOk = false;
+            break;
+          }
           if (primaryDept && ensured.id === primaryDept.id) {
             warnings.push({
-              row: rowNum, column: "secondary_departments", code: "duplicate_primary_secondary",
+              row: rowNum,
+              column: "secondary_departments",
+              code: "duplicate_primary_secondary",
               message: t("organization.departmentCsv.secondary", { row: rowNum, path: secPath }),
             });
             continue;
@@ -638,7 +790,11 @@ export async function runCsvDepartmentImport(options: {
       // If no member identifier is supplied, this is a department-only row.
       if (!rawEmail && !rawUserId) {
         if (!rawDeptPath) {
-          warnings.push({ row: rowNum, code: "empty_row", message: t("organization.departmentCsv.skipped", { row: rowNum }) });
+          warnings.push({
+            row: rowNum,
+            code: "empty_row",
+            message: t("organization.departmentCsv.skipped", { row: rowNum }),
+          });
         }
         continue;
       }
@@ -650,18 +806,23 @@ export async function runCsvDepartmentImport(options: {
       if (rawEmployeeId && !checkFormula(t, rawEmployeeId, rowNum, "employee_id", errors)) continue;
       if (rawCostCenter && !checkFormula(t, rawCostCenter, rowNum, "cost_center", errors)) continue;
 
-      const member = (rawUserId ? membersById.get(rawUserId) : undefined)
-        ?? (rawEmail ? membersByEmail.get(rawEmail.toLowerCase()) : undefined);
+      const member =
+        (rawUserId ? membersById.get(rawUserId) : undefined) ??
+        (rawEmail ? membersByEmail.get(rawEmail.toLowerCase()) : undefined);
       if (!member) {
         errors.push({
-          row: rowNum, column: rawUserId ? "user_id" : "email", code: "member_not_found",
+          row: rowNum,
+          column: rawUserId ? "user_id" : "email",
+          code: "member_not_found",
           message: t("organization.departmentCsv.missing", { row: rowNum, member: rawUserId || rawEmail }),
         });
         continue;
       }
       if (member.state !== "active" || member.role === "guest") {
         errors.push({
-          row: rowNum, column: rawUserId ? "user_id" : "email", code: "member_ineligible",
+          row: rowNum,
+          column: rawUserId ? "user_id" : "email",
+          code: "member_ineligible",
           message: t("organization.departmentCsv.inactive", { row: rowNum, member: member.email ?? member.userId }),
         });
         continue;
@@ -669,8 +830,13 @@ export async function runCsvDepartmentImport(options: {
 
       if (seenMemberRows.has(member.userId)) {
         warnings.push({
-          row: rowNum, code: "duplicate_member_row",
-          message: t("organization.departmentCsv.repeat", { row: rowNum, member: member.email ?? member.userId, previous: seenMemberRows.get(member.userId)! }),
+          row: rowNum,
+          code: "duplicate_member_row",
+          message: t("organization.departmentCsv.repeat", {
+            row: rowNum,
+            member: member.email ?? member.userId,
+            previous: seenMemberRows.get(member.userId)!,
+          }),
         });
       }
       seenMemberRows.set(member.userId, rowNum);
@@ -678,21 +844,36 @@ export async function runCsvDepartmentImport(options: {
       const profile: MemberProfileFields = {};
       if (idxTitle !== -1) {
         if (rawTitle.length > PROFILE_FIELD_MAX) {
-          errors.push({ row: rowNum, column: "title", code: "too_long", message: t("organization.departmentCsv.title", { row: rowNum, limit: PROFILE_FIELD_MAX }) });
+          errors.push({
+            row: rowNum,
+            column: "title",
+            code: "too_long",
+            message: t("organization.departmentCsv.title", { row: rowNum, limit: PROFILE_FIELD_MAX }),
+          });
           continue;
         }
         if (rawTitle) profile.title = rawTitle;
       }
       if (idxEmployeeId !== -1) {
         if (rawEmployeeId.length > PROFILE_FIELD_MAX) {
-          errors.push({ row: rowNum, column: "employee_id", code: "too_long", message: t("organization.departmentCsv.employee", { row: rowNum, limit: PROFILE_FIELD_MAX }) });
+          errors.push({
+            row: rowNum,
+            column: "employee_id",
+            code: "too_long",
+            message: t("organization.departmentCsv.employee", { row: rowNum, limit: PROFILE_FIELD_MAX }),
+          });
           continue;
         }
         if (rawEmployeeId) profile.employeeId = rawEmployeeId;
       }
       if (idxCostCenter !== -1) {
         if (rawCostCenter.length > PROFILE_FIELD_MAX) {
-          errors.push({ row: rowNum, column: "cost_center", code: "too_long", message: t("organization.departmentCsv.cost", { row: rowNum, limit: PROFILE_FIELD_MAX }) });
+          errors.push({
+            row: rowNum,
+            column: "cost_center",
+            code: "too_long",
+            message: t("organization.departmentCsv.cost", { row: rowNum, limit: PROFILE_FIELD_MAX }),
+          });
           continue;
         }
         if (rawCostCenter) profile.costCenter = rawCostCenter;
@@ -703,7 +884,9 @@ export async function runCsvDepartmentImport(options: {
         const existingPrimary = memberDeptMap.get(member.userId)?.primaryDepartmentId;
         if (!existingPrimary) {
           errors.push({
-            row: rowNum, column: "secondary_departments", code: "missing_primary",
+            row: rowNum,
+            column: "secondary_departments",
+            code: "missing_primary",
             message: t("organization.departmentCsv.primary", { row: rowNum, member: member.email ?? member.userId }),
           });
           continue;
@@ -735,19 +918,24 @@ export async function runCsvDepartmentImport(options: {
 
     for (const pm of dedupedMembers.values()) {
       if (pm.managerRaw) {
-        const mgr = membersById.get(pm.managerRaw)
-          ?? membersByEmail.get(pm.managerRaw.toLowerCase())
-          ?? plannedEmployeeIds.get(pm.managerRaw.toLowerCase());
+        const mgr =
+          membersById.get(pm.managerRaw) ??
+          membersByEmail.get(pm.managerRaw.toLowerCase()) ??
+          plannedEmployeeIds.get(pm.managerRaw.toLowerCase());
         if (!mgr || mgr.state !== "active" || mgr.role === "guest") {
           errors.push({
-            row: pm.row, column: "manager", code: "manager_not_found",
+            row: pm.row,
+            column: "manager",
+            code: "manager_not_found",
             message: t("organization.departmentCsv.manager", { row: pm.row, manager: pm.managerRaw }),
           });
           continue;
         }
         if (mgr.userId === pm.member.userId) {
           errors.push({
-            row: pm.row, column: "manager", code: "self_manager",
+            row: pm.row,
+            column: "manager",
+            code: "self_manager",
             message: t("organization.departmentCsv.self", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
           });
           continue;
@@ -765,8 +953,13 @@ export async function runCsvDepartmentImport(options: {
       while (cursor) {
         if (visited.has(cursor)) {
           errors.push({
-            row: pm.row, column: "manager", code: "reporting_cycle",
-            message: t("organization.departmentCsv.reportCycle", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
+            row: pm.row,
+            column: "manager",
+            code: "reporting_cycle",
+            message: t("organization.departmentCsv.reportCycle", {
+              row: pm.row,
+              member: pm.member.email ?? pm.member.userId,
+            }),
           });
           break;
         }
@@ -780,29 +973,40 @@ export async function runCsvDepartmentImport(options: {
       row: number;
       userId: string;
       email?: string;
-      setDepartments?: { primaryDepartmentId: string | null; secondaryDepartmentIds: string[]; previousPrimary: string | null; previousSecondary: string[] };
+      setDepartments?: {
+        primaryDepartmentId: string | null;
+        secondaryDepartmentIds: string[];
+        previousPrimary: string | null;
+        previousSecondary: string[];
+      };
       profilePatch?: MemberProfileFields;
       fieldsChanged: string[];
     }
     const memberApplies: MemberApply[] = [];
 
     for (const pm of dedupedMembers.values()) {
-      const currentDept = memberDeptMap.get(pm.member.userId) ?? { primaryDepartmentId: null, secondaryDepartmentIds: [] };
-      const nextPrimary = pm.primaryDepartmentId !== undefined ? pm.primaryDepartmentId : currentDept.primaryDepartmentId;
-      const nextSecondary = pm.secondaryDepartmentIds !== undefined
-        ? pm.secondaryDepartmentIds.filter((id) => id !== nextPrimary)
-        : currentDept.secondaryDepartmentIds.filter((id) => id !== nextPrimary);
+      const currentDept = memberDeptMap.get(pm.member.userId) ?? {
+        primaryDepartmentId: null,
+        secondaryDepartmentIds: [],
+      };
+      const nextPrimary =
+        pm.primaryDepartmentId !== undefined ? pm.primaryDepartmentId : currentDept.primaryDepartmentId;
+      const nextSecondary =
+        pm.secondaryDepartmentIds !== undefined
+          ? pm.secondaryDepartmentIds.filter((id) => id !== nextPrimary)
+          : currentDept.secondaryDepartmentIds.filter((id) => id !== nextPrimary);
 
-      const deptChanged = pm.departmentsSpecified && (
-        nextPrimary !== currentDept.primaryDepartmentId
-        || nextSecondary.join("\u0000") !== currentDept.secondaryDepartmentIds.join("\u0000")
-      );
+      const deptChanged =
+        pm.departmentsSpecified &&
+        (nextPrimary !== currentDept.primaryDepartmentId ||
+          nextSecondary.join("\u0000") !== currentDept.secondaryDepartmentIds.join("\u0000"));
 
       const profilePatch: MemberProfileFields = {};
       const fieldsChanged: string[] = [];
       if (deptChanged) {
         if (nextPrimary !== currentDept.primaryDepartmentId) fieldsChanged.push("primaryDepartment");
-        if (nextSecondary.join("\u0000") !== currentDept.secondaryDepartmentIds.join("\u0000")) fieldsChanged.push("secondaryDepartments");
+        if (nextSecondary.join("\u0000") !== currentDept.secondaryDepartmentIds.join("\u0000"))
+          fieldsChanged.push("secondaryDepartments");
       }
       if ("title" in pm.profile && pm.profile.title !== (pm.member.title ?? null)) {
         profilePatch.title = pm.profile.title;
@@ -824,42 +1028,64 @@ export async function runCsvDepartmentImport(options: {
       if (!orgAdmin && fieldsChanged.length > 0) {
         if (administers(pm.member.role)) {
           errors.push({
-            row: pm.row, code: "forbidden",
+            row: pm.row,
+            code: "forbidden",
             message: t("organization.departmentCsv.admin", { row: pm.row }),
           });
           continue;
         }
         if (deptChanged) {
           const curMatch = currentDept.primaryDepartmentId
-            ? await matchDepartmentAdmin(store, context.workspace, context.actor.id, currentDept.primaryDepartmentId, "departments.membership")
+            ? await matchDepartmentAdmin(
+                store,
+                context.workspace,
+                context.actor.id,
+                currentDept.primaryDepartmentId,
+                "departments.membership",
+              )
             : undefined;
           if (!curMatch) {
             errors.push({
-              row: pm.row, code: "forbidden",
-              message: t("organization.departmentCsv.memberMove", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
+              row: pm.row,
+              code: "forbidden",
+              message: t("organization.departmentCsv.memberMove", {
+                row: pm.row,
+                member: pm.member.email ?? pm.member.userId,
+              }),
             });
             continue;
           }
           if (!nextPrimary) {
             errors.push({
-              row: pm.row, code: "forbidden",
+              row: pm.row,
+              code: "forbidden",
               message: t("organization.departmentCsv.remove", { row: pm.row }),
             });
             continue;
           }
           const nextPrimaryWorking = working.get(nextPrimary);
           const nextPrimaryIsNew = nextPrimaryWorking?.isNew === true;
-          const targetAncestor = [...ancestorIdsOf(nextPrimaryWorking?.path ?? "")].reverse().find((id) => !working.get(id)?.isNew);
+          const targetAncestor = [...ancestorIdsOf(nextPrimaryWorking?.path ?? "")]
+            .reverse()
+            .find((id) => !working.get(id)?.isNew);
           const nextMatch = targetAncestor
             ? await matchDepartmentAdmin(
-                store, context.workspace, context.actor.id, targetAncestor, "departments.membership",
+                store,
+                context.workspace,
+                context.actor.id,
+                targetAncestor,
+                "departments.membership",
                 nextPrimaryIsNew ? { requireDescendants: true } : undefined,
               )
             : undefined;
           if (!nextMatch) {
             errors.push({
-              row: pm.row, code: "forbidden",
-              message: t("organization.departmentCsv.memberMove", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
+              row: pm.row,
+              code: "forbidden",
+              message: t("organization.departmentCsv.memberMove", {
+                row: pm.row,
+                member: pm.member.email ?? pm.member.userId,
+              }),
             });
             continue;
           }
@@ -874,8 +1100,12 @@ export async function runCsvDepartmentImport(options: {
             const targetAnchorDept = targetAncestor ? dbById.get(targetAncestor) : undefined;
             if (!oldDept || !targetAnchorDept) {
               errors.push({
-                row: pm.row, code: "forbidden",
-                message: t("organization.departmentCsv.memberMove", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
+                row: pm.row,
+                code: "forbidden",
+                message: t("organization.departmentCsv.memberMove", {
+                  row: pm.row,
+                  member: pm.member.email ?? pm.member.userId,
+                }),
               });
               continue;
             }
@@ -886,7 +1116,9 @@ export async function runCsvDepartmentImport(options: {
                     scope.scopes.some((target) => {
                       if (!target.includeDescendants) return false;
                       const root = dbById.get(target.departmentId);
-                      return Boolean(root && root.state === "active" && isDescendantPath(targetAnchorDept.path, root.path));
+                      return Boolean(
+                        root && root.state === "active" && isDescendantPath(targetAnchorDept.path, root.path),
+                      );
                     })
                       ? scope.privileges
                       : [],
@@ -895,12 +1127,19 @@ export async function runCsvDepartmentImport(options: {
               : privilegesOnDepartment(callerScopes, targetAnchorDept, dbById);
             let escalates = false;
             for (const priv of newPrivs) {
-              if (!oldPrivs.has(priv)) { escalates = true; break; }
+              if (!oldPrivs.has(priv)) {
+                escalates = true;
+                break;
+              }
             }
             if (escalates) {
               errors.push({
-                row: pm.row, code: "forbidden",
-                message: t("organization.departmentCsv.broader", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
+                row: pm.row,
+                code: "forbidden",
+                message: t("organization.departmentCsv.broader", {
+                  row: pm.row,
+                  member: pm.member.email ?? pm.member.userId,
+                }),
               });
               continue;
             }
@@ -911,16 +1150,23 @@ export async function runCsvDepartmentImport(options: {
             if (!currentDept.secondaryDepartmentIds.includes(secId)) {
               const secWorking = working.get(secId);
               const secIsNew = secWorking?.isNew === true;
-              const secAnchor = [...ancestorIdsOf(secWorking?.path ?? "")].reverse().find((id) => !working.get(id)?.isNew);
+              const secAnchor = [...ancestorIdsOf(secWorking?.path ?? "")]
+                .reverse()
+                .find((id) => !working.get(id)?.isNew);
               const secMatch = secAnchor
                 ? await matchDepartmentAdmin(
-                    store, context.workspace, context.actor.id, secAnchor, "departments.membership",
+                    store,
+                    context.workspace,
+                    context.actor.id,
+                    secAnchor,
+                    "departments.membership",
                     secIsNew ? { requireDescendants: true } : undefined,
                   )
                 : undefined;
               if (!secMatch) {
                 errors.push({
-                  row: pm.row, code: "forbidden",
+                  row: pm.row,
+                  code: "forbidden",
                   message: t("organization.departmentCsv.add", { row: pm.row }),
                 });
                 secondaryForbidden = true;
@@ -931,10 +1177,17 @@ export async function runCsvDepartmentImport(options: {
           if (secondaryForbidden) continue;
           for (const oldSecId of currentDept.secondaryDepartmentIds) {
             if (!nextSecondary.includes(oldSecId)) {
-              const secMatch = await matchDepartmentAdmin(store, context.workspace, context.actor.id, oldSecId, "departments.membership");
+              const secMatch = await matchDepartmentAdmin(
+                store,
+                context.workspace,
+                context.actor.id,
+                oldSecId,
+                "departments.membership",
+              );
               if (!secMatch) {
                 errors.push({
-                  row: pm.row, code: "forbidden",
+                  row: pm.row,
+                  code: "forbidden",
                   message: t("organization.departmentCsv.removeSecondary", { row: pm.row }),
                 });
                 secondaryForbidden = true;
@@ -945,11 +1198,21 @@ export async function runCsvDepartmentImport(options: {
           if (secondaryForbidden) continue;
         }
         if (Object.keys(profilePatch).length > 0) {
-          const profMatch = await matchMemberAdmin(store, context.workspace, context.actor.id, pm.member.userId, "people.manage");
+          const profMatch = await matchMemberAdmin(
+            store,
+            context.workspace,
+            context.actor.id,
+            pm.member.userId,
+            "people.manage",
+          );
           if (!profMatch) {
             errors.push({
-              row: pm.row, code: "forbidden",
-              message: t("organization.departmentCsv.profile", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
+              row: pm.row,
+              code: "forbidden",
+              message: t("organization.departmentCsv.profile", {
+                row: pm.row,
+                member: pm.member.email ?? pm.member.userId,
+              }),
             });
             continue;
           }
@@ -962,7 +1225,9 @@ export async function runCsvDepartmentImport(options: {
         userId: pm.member.userId,
         ...(pm.member.email ? { email: pm.member.email } : {}),
         ...(pm.departmentsSpecified ? { primaryDepartmentPath: nextPrimary ? displayPathOf(nextPrimary) : null } : {}),
-        ...(pm.secondaryDepartmentIds !== undefined ? { secondaryDepartmentPaths: nextSecondary.map((id) => displayPathOf(id)) } : {}),
+        ...(pm.secondaryDepartmentIds !== undefined
+          ? { secondaryDepartmentPaths: nextSecondary.map((id) => displayPathOf(id)) }
+          : {}),
         fieldsChanged,
       });
 
@@ -971,14 +1236,16 @@ export async function runCsvDepartmentImport(options: {
           row: pm.row,
           userId: pm.member.userId,
           email: pm.member.email,
-          ...(deptChanged ? {
-            setDepartments: {
-              primaryDepartmentId: nextPrimary,
-              secondaryDepartmentIds: nextSecondary,
-              previousPrimary: currentDept.primaryDepartmentId,
-              previousSecondary: currentDept.secondaryDepartmentIds,
-            },
-          } : {}),
+          ...(deptChanged
+            ? {
+                setDepartments: {
+                  primaryDepartmentId: nextPrimary,
+                  secondaryDepartmentIds: nextSecondary,
+                  previousPrimary: currentDept.primaryDepartmentId,
+                  previousSecondary: currentDept.secondaryDepartmentIds,
+                },
+              }
+            : {}),
           ...(Object.keys(profilePatch).length > 0 ? { profilePatch } : {}),
           fieldsChanged,
         });
@@ -1020,36 +1287,81 @@ export async function runCsvDepartmentImport(options: {
 
     if (apply) {
       if (errors.length > 0) {
-        throw new WorkspaceError("invalid_input", t("organization.departmentCsv.refused", { count: errors.length, first: errors[0].message }), {
-          detail: { errors: errors.map((issue) => ({ row: issue.row, code: issue.code, message: issue.message, ...(issue.column ? { column: issue.column } : {}) })) },
-        });
+        throw new WorkspaceError(
+          "invalid_input",
+          t("organization.departmentCsv.refused", { count: errors.length, first: errors[0].message }),
+          {
+            detail: {
+              errors: errors.map((issue) => ({
+                row: issue.row,
+                code: issue.code,
+                message: issue.message,
+                ...(issue.column ? { column: issue.column } : {}),
+              })),
+            },
+          },
+        );
       }
       const at = now();
       for (const op of deptOps) {
         touchedDeptIds.add(op.id);
         if (op.action === "create") {
           await store.createDepartment({
-            id: op.id, workspaceId: context.workspace, parentId: op.parentId, name: op.name,
-            ...(op.code ? { code: op.code } : {}), sortOrder: op.sortOrder, path: op.path,
-            state: "active", createdAt: at, updatedAt: at, version: 1,
+            id: op.id,
+            workspaceId: context.workspace,
+            parentId: op.parentId,
+            name: op.name,
+            ...(op.code ? { code: op.code } : {}),
+            sortOrder: op.sortOrder,
+            path: op.path,
+            state: "active",
+            createdAt: at,
+            updatedAt: at,
+            version: 1,
           });
-          await events?.publish(context, departmentEvents.created.type, {
-            departmentId: op.id, parentId: op.parentId, name: op.name,
-            ...(op.code ? { code: op.code } : {}), path: op.path, sortOrder: op.sortOrder, version: 1,
-          }, { subject: op.id });
+          await events?.publish(
+            context,
+            departmentEvents.created.type,
+            {
+              departmentId: op.id,
+              parentId: op.parentId,
+              name: op.name,
+              ...(op.code ? { code: op.code } : {}),
+              path: op.path,
+              sortOrder: op.sortOrder,
+              version: 1,
+            },
+            { subject: op.id },
+          );
         } else if (op.action === "move") {
           const current = await store.department(context.workspace, op.id);
           if (!current) continue;
           const affectedIds = await store.moveDepartmentSubtree(
-            context.workspace, op.id, op.parentId, op.sortOrder, current.path, op.path, at,
+            context.workspace,
+            op.id,
+            op.parentId,
+            op.sortOrder,
+            current.path,
+            op.path,
+            at,
           );
           for (const id of affectedIds) touchedDeptIds.add(id);
           if (current.parentId) touchedDeptIds.add(current.parentId);
           if (op.parentId) touchedDeptIds.add(op.parentId);
-          await events?.publish(context, departmentEvents.moved.type, {
-            departmentId: op.id, previousParentId: current.parentId, parentId: op.parentId,
-            previousPath: current.path, path: op.path, affectedDepartmentIds: affectedIds, version: current.version + 1,
-          }, { subject: op.id });
+          await events?.publish(
+            context,
+            departmentEvents.moved.type,
+            {
+              departmentId: op.id,
+              previousParentId: current.parentId,
+              parentId: op.parentId,
+              previousPath: current.path,
+              path: op.path,
+              affectedDepartmentIds: affectedIds,
+              version: current.version + 1,
+            },
+            { subject: op.id },
+          );
         } else if (op.action === "update") {
           const current = await store.department(context.workspace, op.id);
           if (!current) continue;
@@ -1060,19 +1372,30 @@ export async function runCsvDepartmentImport(options: {
           if (fields.length) {
             const nextVersion = current.version + 1;
             await store.updateDepartment(context.workspace, op.id, {
-              name: op.name, code: op.code, sortOrder: op.sortOrder, state: current.state, updatedAt: at, version: nextVersion,
+              name: op.name,
+              code: op.code,
+              sortOrder: op.sortOrder,
+              state: current.state,
+              updatedAt: at,
+              version: nextVersion,
             });
             if (fields.includes("name")) {
               const subtree = await store.departmentSubtree(context.workspace, current.path);
               for (const entry of subtree) touchedDeptIds.add(entry.id);
             }
-            await events?.publish(context, departmentEvents.changed.type, {
-              departmentId: op.id, fields,
-              ...(fields.includes("name") ? { name: op.name } : {}),
-              ...(fields.includes("code") ? { code: op.code ?? null } : {}),
-              ...(fields.includes("sortOrder") ? { sortOrder: op.sortOrder } : {}),
-              version: nextVersion,
-            }, { subject: op.id });
+            await events?.publish(
+              context,
+              departmentEvents.changed.type,
+              {
+                departmentId: op.id,
+                fields,
+                ...(fields.includes("name") ? { name: op.name } : {}),
+                ...(fields.includes("code") ? { code: op.code ?? null } : {}),
+                ...(fields.includes("sortOrder") ? { sortOrder: op.sortOrder } : {}),
+                version: nextVersion,
+              },
+              { subject: op.id },
+            );
           }
         }
       }
@@ -1080,7 +1403,13 @@ export async function runCsvDepartmentImport(options: {
       for (const ma of memberApplies) {
         if (ma.setDepartments) {
           const { primaryDepartmentId, secondaryDepartmentIds, previousPrimary, previousSecondary } = ma.setDepartments;
-          await store.setMemberDepartments(context.workspace, ma.userId, primaryDepartmentId, secondaryDepartmentIds, at);
+          await store.setMemberDepartments(
+            context.workspace,
+            ma.userId,
+            primaryDepartmentId,
+            secondaryDepartmentIds,
+            at,
+          );
           for (const id of [primaryDepartmentId, previousPrimary, ...secondaryDepartmentIds, ...previousSecondary]) {
             if (id) touchedDeptIds.add(id);
           }
@@ -1125,7 +1454,14 @@ export async function runCsvDepartmentImport(options: {
         const scopes = await activeAdminScopesFor(store, context.workspace, context.actor.id);
         const first = scopes[0];
         if (first && first.scopes[0]) {
-          noteAudit(context, { adminScope: { scopeId: first.id, role: first.role, departmentId: first.scopes[0].departmentId, includeDescendants: first.scopes[0].includeDescendants } });
+          noteAudit(context, {
+            adminScope: {
+              scopeId: first.id,
+              role: first.role,
+              departmentId: first.scopes[0].departmentId,
+              includeDescendants: first.scopes[0].includeDescendants,
+            },
+          });
         }
       }
     }
@@ -1151,7 +1487,9 @@ export async function runCsvDepartmentImport(options: {
     return result;
   }
 
-  const { result, touchedDeptIds, notifyKeys } = await repository.atomically((store) => planAndOptionallyApply(store, true));
+  const { result, touchedDeptIds, notifyKeys } = await repository.atomically((store) =>
+    planAndOptionallyApply(store, true),
+  );
   if (notifyKeys.length) configuration?.notifyChanged(context.workspace, notifyKeys);
   if (touchedDeptIds.length) {
     await syncLinkedChatSpaces({ repository, chatSpaces, context, touchedDepartmentIds: touchedDeptIds, log });
@@ -1176,8 +1514,15 @@ export async function applyScimEnterpriseUser(options: {
   context: ExecutionContext;
   userId: string;
   input: ScimEnterpriseUserInput | Record<string, unknown>;
-}): Promise<{ primaryDepartmentId: string | null; managerId: string | null; title?: string; employeeId?: string; costCenter?: string }> {
-  const { repository, configuration, events, memberNews, chatSpaces, depthLimit, now, log, context, userId, input } = options;
+}): Promise<{
+  primaryDepartmentId: string | null;
+  managerId: string | null;
+  title?: string;
+  employeeId?: string;
+  costCenter?: string;
+}> {
+  const { repository, configuration, events, memberNews, chatSpaces, depthLimit, now, log, context, userId, input } =
+    options;
   const mapped = mapScimEnterpriseUser(input);
   const limit = await depthLimit(context.workspace);
   const at = now();
@@ -1186,7 +1531,10 @@ export async function applyScimEnterpriseUser(options: {
     const member = await store.member(context.workspace, userId);
     if (!member) throw new WorkspaceError("not_found", "That person is not a member of this organization.");
     if (member.state !== "active" || member.role === "guest") {
-      throw new WorkspaceError("invalid_input", "SCIM enterprise attributes can only be applied to active non-guest members.");
+      throw new WorkspaceError(
+        "invalid_input",
+        "SCIM enterprise attributes can only be applied to active non-guest members.",
+      );
     }
 
     const touchedDeptIds = new Set<string>();
@@ -1196,16 +1544,25 @@ export async function applyScimEnterpriseUser(options: {
 
     if (mapped.departmentSegments.length > 0) {
       if (mapped.departmentSegments.length > limit) {
-        throw new WorkspaceError("conflict", `SCIM department path "${mapped.departmentPath}" exceeds depth limit ${limit}.`);
+        throw new WorkspaceError(
+          "conflict",
+          `SCIM department path "${mapped.departmentPath}" exceeds depth limit ${limit}.`,
+        );
       }
       const allDepts = await store.departments(context.workspace, { includeArchived: true });
       const activeByParentAndName = (parentId: string | null, name: string): Department | undefined =>
-        allDepts.find((d) => d.state === "active" && d.parentId === parentId && d.name.toLowerCase() === name.toLowerCase());
+        allDepts.find(
+          (d) => d.state === "active" && d.parentId === parentId && d.name.toLowerCase() === name.toLowerCase(),
+        );
 
       let parent: Department | undefined;
       for (let i = 0; i < mapped.departmentSegments.length; i++) {
         const segment = normalizeDepartmentName(mapped.departmentSegments[i]);
-        if (!segment) throw new WorkspaceError("invalid_input", `Invalid SCIM department segment "${mapped.departmentSegments[i]}".`);
+        if (!segment)
+          throw new WorkspaceError(
+            "invalid_input",
+            `Invalid SCIM department segment "${mapped.departmentSegments[i]}".`,
+          );
         const isLeaf = i === mapped.departmentSegments.length - 1;
         const parentId = parent?.id ?? null;
 
@@ -1213,7 +1570,10 @@ export async function applyScimEnterpriseUser(options: {
         if (isLeaf && mapped.departmentCode) {
           const byCode = allDepts.find((d) => d.code === mapped.departmentCode);
           if (byCode && byCode.state !== "active") {
-            throw new WorkspaceError("conflict", `SCIM department code "${mapped.departmentCode}" belongs to an archived department.`);
+            throw new WorkspaceError(
+              "conflict",
+              `SCIM department code "${mapped.departmentCode}" belongs to an archived department.`,
+            );
           }
           node = byCode;
         }
@@ -1222,17 +1582,35 @@ export async function applyScimEnterpriseUser(options: {
           const id = randomUUID();
           const path = departmentIdPath(parent?.path, id);
           const created: Department = {
-            id, workspaceId: context.workspace, parentId, name: segment,
+            id,
+            workspaceId: context.workspace,
+            parentId,
+            name: segment,
             ...(isLeaf && mapped.departmentCode ? { code: mapped.departmentCode } : {}),
-            sortOrder: 0, path, state: "active", createdAt: at, updatedAt: at, version: 1,
+            sortOrder: 0,
+            path,
+            state: "active",
+            createdAt: at,
+            updatedAt: at,
+            version: 1,
           };
           await store.createDepartment(created);
           allDepts.push(created);
           touchedDeptIds.add(id);
-          await events?.publish(context, departmentEvents.created.type, {
-            departmentId: id, parentId, name: segment,
-            ...(created.code ? { code: created.code } : {}), path, sortOrder: 0, version: 1,
-          }, { subject: id });
+          await events?.publish(
+            context,
+            departmentEvents.created.type,
+            {
+              departmentId: id,
+              parentId,
+              name: segment,
+              ...(created.code ? { code: created.code } : {}),
+              path,
+              sortOrder: 0,
+              version: 1,
+            },
+            { subject: id },
+          );
           node = created;
         }
         parent = node;
@@ -1266,11 +1644,15 @@ export async function applyScimEnterpriseUser(options: {
         const allMembers = await store.members(context.workspace);
         const byId = new Map(allMembers.map((m) => [m.userId, m]));
         const refLower = mapped.managerRef.toLowerCase();
-        const mgr = byId.get(mapped.managerRef)
-          ?? allMembers.find((m) => m.email?.toLowerCase() === refLower)
-          ?? allMembers.find((m) => m.employeeId?.toLowerCase() === refLower);
+        const mgr =
+          byId.get(mapped.managerRef) ??
+          allMembers.find((m) => m.email?.toLowerCase() === refLower) ??
+          allMembers.find((m) => m.employeeId?.toLowerCase() === refLower);
         if (!mgr || mgr.state !== "active" || mgr.role === "guest") {
-          throw new WorkspaceError("not_found", `SCIM manager "${mapped.managerRef}" was not found as an active non-guest member.`);
+          throw new WorkspaceError(
+            "not_found",
+            `SCIM manager "${mapped.managerRef}" was not found as an active non-guest member.`,
+          );
         }
         if (mgr.userId === userId) {
           throw new WorkspaceError("conflict", "A member cannot be assigned as their own manager.");
@@ -1278,7 +1660,8 @@ export async function applyScimEnterpriseUser(options: {
         const visited = new Set<string>([userId]);
         let cursor: string | undefined = mgr.userId;
         while (cursor) {
-          if (visited.has(cursor)) throw new WorkspaceError("conflict", "Assigning this manager would create a reporting cycle.");
+          if (visited.has(cursor))
+            throw new WorkspaceError("conflict", "Assigning this manager would create a reporting cycle.");
           visited.add(cursor);
           cursor = byId.get(cursor)?.managerId;
         }

@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "Dati di {name}",
   "sites.dashboard.create": "Crea e collega un foglio di esempio",
   "sites.dashboard.retry": "Riprova a collegare il foglio creato",
-  "sites.dashboard.growth": "Scegli giorno (YYYY-MM-DD), canale, visite e attivazioni. Usa numeri non negativi. Il pannello somma le righe per giorno.",
-  "sites.dashboard.revenue": "Scegli mese (YYYY-MM), canale, vendite e rimborsi. Usa importi non negativi in USD. I ricavi netti mensili sono le vendite meno i rimborsi.",
+  "sites.dashboard.growth":
+    "Scegli giorno (YYYY-MM-DD), canale, visite e attivazioni. Usa numeri non negativi. Il pannello somma le righe per giorno.",
+  "sites.dashboard.revenue":
+    "Scegli mese (YYYY-MM), canale, vendite e rimborsi. Usa importi non negativi in USD. I ricavi netti mensili sono le vendite meno i rimborsi.",
   "sites.dashboard.day": "Giorno",
   "sites.dashboard.month": "Mese",
   "sites.dashboard.channel": "Canale",
@@ -18,22 +20,27 @@ export default {
   "sites.admin.previousPeople": "Membri precedenti",
   "sites.admin.nextPeople": "Membri successivi",
   "sites.buildWithAi": "Crea con l’IA",
-  "sites.buildPrompt": "Aiutami a creare un sito web. Chiedimi prima informazioni su pubblico, obiettivi e pagine, poi crea una bozza che possa vedere in anteprima prima di pubblicare.",
+  "sites.buildPrompt":
+    "Aiutami a creare un sito web. Chiedimi prima informazioni su pubblico, obiettivi e pagine, poi crea una bozza che possa vedere in anteprima prima di pubblicare.",
   "sites.accept": "Accetta",
   "sites.addItem": "Aggiungi elemento",
-  "sites.addressStays": "Il sito si apre a questo indirizzo, che resta lo stesso anche dopo le successive pubblicazioni.",
+  "sites.addressStays":
+    "Il sito si apre a questo indirizzo, che resta lo stesso anche dopo le successive pubblicazioni.",
   "sites.admin.aGroup": "Gruppo",
   "sites.admin.aPerson": "Persona",
   "sites.admin.addGroup": "Aggiungi un gruppo",
   "sites.admin.addPerson": "Aggiungi una persona",
   "sites.admin.audience": "Destinatari",
-  "sites.admin.audienceHint": "La pagina iniziale aziendale pubblicata può essere aperta a tutta l’organizzazione, a gruppi o a persone indicate. Gli ospiti vanno indicati singolarmente.",
-  "sites.admin.audienceNone": "Ancora nessuno. Possono aprirla solo gli addetti alla pubblicazione e i membri del Drive condiviso.",
+  "sites.admin.audienceHint":
+    "La pagina iniziale aziendale pubblicata può essere aperta a tutta l’organizzazione, a gruppi o a persone indicate. Gli ospiti vanno indicati singolarmente.",
+  "sites.admin.audienceNone":
+    "Ancora nessuno. Possono aprirla solo gli addetti alla pubblicazione e i membri del Drive condiviso.",
   "sites.admin.change": "Modifica",
   "sites.admin.current": "Pagina iniziale aziendale attuale",
   "sites.admin.designate": "Designa",
   "sites.admin.designateAnother": "Designa un altro sito",
-  "sites.admin.designateHint": "Il sito designato passa a un Drive condiviso e diventa proprietà dell’organizzazione. Chi l’ha creato mantiene solo i permessi che concedi. Nome, logo, navigazione, pubblico, addetti alla pubblicazione e indirizzo restano invariati.",
+  "sites.admin.designateHint":
+    "Il sito designato passa a un Drive condiviso e diventa proprietà dell’organizzazione. Chi l’ha creato mantiene solo i permessi che concedi. Nome, logo, navigazione, pubblico, addetti alla pubblicazione e indirizzo restano invariati.",
   "sites.admin.designateNamed": "Designa «{name}»",
   "sites.admin.designatedBy": "Designato da {name}",
   "sites.admin.everyone": "Tutte le persone dell’organizzazione",
@@ -48,7 +55,8 @@ export default {
   "sites.admin.kind.page": "Una pagina del sito",
   "sites.admin.kind.url": "Un indirizzo web",
   "sites.admin.label": "Etichetta",
-  "sites.admin.lead": "La pagina iniziale aziendale è un sito dell’organizzazione. L’area di lavoro mostra la versione pubblicata a un indirizzo dedicato, sotto un’intestazione con logo e navigazione.",
+  "sites.admin.lead":
+    "La pagina iniziale aziendale è un sito dell’organizzazione. L’area di lavoro mostra la versione pubblicata a un indirizzo dedicato, sotto un’intestazione con logo e navigazione.",
   "sites.admin.leadsTo.file": "File di Drive: {value}",
   "sites.admin.leadsTo.page": "Pagina: {value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -56,12 +64,14 @@ export default {
   "sites.admin.logoHint": "Immagine PNG, JPEG, WebP o GIF di massimo {size} KB.",
   "sites.admin.logoTooLarge": "L’immagine supera {size} KB. Scegline una più piccola.",
   "sites.admin.look": "Nome, logo e colori",
-  "sites.admin.lookHint": "Elementi dell’intestazione della pagina iniziale aziendale. Le pagine ricevono colori e logo senza modifiche al codice HTML.",
+  "sites.admin.lookHint":
+    "Elementi dell’intestazione della pagina iniziale aziendale. Le pagine ricevono colori e logo senza modifiche al codice HTML.",
   "sites.admin.moveDown": "Sposta in basso l’elemento {number}",
   "sites.admin.moveUp": "Sposta in alto l’elemento {number}",
   "sites.admin.name": "Nome",
   "sites.admin.navigation": "Navigazione",
-  "sites.admin.navigationHint": "Link dell’intestazione in ordine. Le modifiche sono subito visibili senza ripubblicare il sito.",
+  "sites.admin.navigationHint":
+    "Link dell’intestazione in ordine. Le modifiche sono subito visibili senza ripubblicare il sito.",
   "sites.admin.noNavigation": "Ancora nessun link",
   "sites.admin.noSites": "Nessun sito con questo nome. Creane uno in Siti e designalo qui.",
   "sites.admin.notDesignated": "Ancora nessuna pagina iniziale aziendale",
@@ -73,7 +83,8 @@ export default {
   "sites.admin.placeholder.url": "https://",
   "sites.admin.primary": "Colore principale",
   "sites.admin.publishers": "Addetti alla pubblicazione",
-  "sites.admin.publishersHint": "Persone e gruppi che possono vedere la bozza in anteprima, pubblicare una versione e ripristinarne una precedente.",
+  "sites.admin.publishersHint":
+    "Persone e gruppi che possono vedere la bozza in anteprima, pubblicare una versione e ripristinarne una precedente.",
   "sites.admin.publishersNone": "Ancora nessuno. Solo i gestori del Drive condiviso possono pubblicare.",
   "sites.admin.release": "Versione {number}, pubblicata il {when}",
   "sites.admin.remove": "Rimuovi",
@@ -84,8 +95,10 @@ export default {
   "sites.admin.save": "Salva",
   "sites.admin.site": "Home aziendale",
   "sites.admin.siteGone": "Sito non più esistente",
-  "sites.admin.siteHint": "Scegli un sito creato in Siti e salvato nel Drive dell’organizzazione. La versione pubblicata diventerà la pagina iniziale aziendale. Puoi cercarlo per nome.",
-  "sites.admin.siteUnavailable": "Il sito è nel cestino o è stato eliminato. Ripristinalo in Drive o designane un altro.",
+  "sites.admin.siteHint":
+    "Scegli un sito creato in Siti e salvato nel Drive dell’organizzazione. La versione pubblicata diventerà la pagina iniziale aziendale. Puoi cercarlo per nome.",
+  "sites.admin.siteUnavailable":
+    "Il sito è nel cestino o è stato eliminato. Ripristinalo in Drive o designane un altro.",
   "sites.admin.sitesFound": "Siti trovati",
   "sites.admin.surface": "Sfondo dell’intestazione",
   "sites.admin.title": "Siti",
@@ -109,7 +122,8 @@ export default {
   "sites.bound.inForm": "Nel modulo",
   "sites.bound.manage": "Dati dei fogli di lavoro",
   "sites.bound.name": "Nome nella pagina",
-  "sites.bound.nameHint": "Inizia con una lettera e usa minuscole, cifre e trattini. La pagina dichiara l’elenco e il modulo con questo nome.",
+  "sites.bound.nameHint":
+    "Inizia con una lettera e usa minuscole, cifre e trattini. La pagina dichiara l’elenco e il modulo con questo nome.",
   "sites.bound.namedRange": "{name} ({range}), intervallo denominato",
   "sites.bound.noHeaders": "La prima riga è vuota. Deve contenere le intestazioni delle colonne.",
   "sites.bound.none": "Questo sito non mostra dati da fogli di lavoro.",
@@ -123,9 +137,11 @@ export default {
   "sites.bound.problem.table": "La tabella collegata è stata eliminata. Collegala di nuovo.",
   "sites.bound.publishAnyway": "Pubblica comunque",
   "sites.bound.range": "Intervallo",
-  "sites.bound.rangeHint": "La prima riga contiene le intestazioni. L’intervallo viene salvato con un nome affinché i dati restino al suo interno quando inserisci righe sopra.",
+  "sites.bound.rangeHint":
+    "La prima riga contiene le intestazioni. L’intervallo viene salvato con un nome affinché i dati restino al suo interno quando inserisci righe sopra.",
   "sites.bound.readColumns": "Leggi colonne",
-  "sites.bound.readersNote": "I visitatori vedono e aggiungono dati con i propri permessi sul foglio. Condividere il sito non condivide il foglio.",
+  "sites.bound.readersNote":
+    "I visitatori vedono e aggiungono dati con i propri permessi sul foglio. Condividere il sito non condivide il foglio.",
   "sites.bound.removeName": "Rimuovi {name}",
   "sites.bound.role.none": "Fuori dal modulo",
   "sites.bound.role.required": "Obbligatorio",
@@ -145,20 +161,23 @@ export default {
   "sites.bound.table": "{name} ({range}), tabella",
   "sites.bound.target": "Dati",
   "sites.bound.text.cannotDownload": "Non hai l’autorizzazione per scaricare questi dati.",
-  "sites.bound.text.cannotSubmit": "Puoi vedere i dati. Per aggiungere un record, chiedi al proprietario del foglio il permesso di modificarlo.",
+  "sites.bound.text.cannotSubmit":
+    "Puoi vedere i dati. Per aggiungere un record, chiedi al proprietario del foglio il permesso di modificarlo.",
   "sites.bound.text.download": "Scarica",
   "sites.bound.text.downloadAll": "Scarica tutti i record dell’elenco in formato CSV",
   "sites.bound.text.downloaded": "Record scaricati: {records}",
   "sites.bound.text.empty": "Qui non c’è ancora nulla.",
   "sites.bound.text.next": "Avanti",
-  "sites.bound.text.noAccess": "Puoi aprire la pagina, ma il foglio con i dati non è condiviso con te. Chiedi l’accesso al proprietario.",
+  "sites.bound.text.noAccess":
+    "Puoi aprire la pagina, ma il foglio con i dati non è condiviso con te. Chiedi l’accesso al proprietario.",
   "sites.bound.text.previous": "Indietro",
   "sites.bound.text.range": "{from}–{to} di {total}",
   "sites.bound.text.sending": "Invio in corso…",
   "sites.bound.text.submit": "Invia",
   "sites.bound.text.submitted": "Salvato. Il tuo record è stato aggiunto.",
   "sites.bound.text.trying": "Calcolo in corso…",
-  "sites.bound.text.unavailable": "Questa parte della pagina non è disponibile. Gli editor del sito devono ricollegarla al foglio.",
+  "sites.bound.text.unavailable":
+    "Questa parte della pagina non è disponibile. Gli editor del sito devono ricollegarla al foglio.",
   "sites.bound.text.unsaved": "Non salvato. Con questi valori il record sarebbe:",
   "sites.bound.title": "Mostra dati da un foglio",
   "sites.bound.type": "Tipo",
@@ -173,12 +192,14 @@ export default {
   "sites.byVia": "{name} tramite {via}",
   "sites.cancel": "Annulla",
   "sites.cannotOpen": "Impossibile aprire questo sito",
-  "sites.cannotPublish": "Puoi modificare il sito ma non pubblicarlo. Il proprietario può consentire agli editor di pubblicare in Condividi › Impostazioni.",
+  "sites.cannotPublish":
+    "Puoi modificare il sito ma non pubblicarlo. Il proprietario può consentire agli editor di pubblicare in Condividi › Impostazioni.",
   "sites.changedElsewhere": "La bozza è stata modificata altrove. L’ultima modifica non è stata salvata.",
   "sites.company.backToFiles": "Vai a Drive",
   "sites.company.navigation": "Home aziendale",
   "sites.company.needAccess": "Devi avere accesso",
-  "sites.company.needAccessHint": "La pagina iniziale aziendale è riservata alle persone scelte dagli amministratori dell’organizzazione. Chiedi a uno di loro di aggiungerti.",
+  "sites.company.needAccessHint":
+    "La pagina iniziale aziendale è riservata alle persone scelte dagli amministratori dell’organizzazione. Chiedi a uno di loro di aggiungerti.",
   "sites.company.none": "Ancora nessuna pagina iniziale aziendale",
   "sites.company.noneHint": "Gli amministratori dell’organizzazione non hanno designato una pagina iniziale aziendale.",
   "sites.company.notPublished": "Non è stato ancora pubblicato nulla",
@@ -244,8 +265,10 @@ export default {
   "sites.notPublishedYet": "Non ancora pubblicato",
   "sites.notSaved": "Non salvato",
   "sites.opening": "Apertura in corso…",
-  "sites.starterPreview": "Anteprima del modello. Per vedere le modifiche in anteprima, collegare dati in tempo reale o pubblicare, chiedi all’amministratore di impostare WORKSPACE_SITES_ORIGIN.",
-  "sites.originRequired": "Per vedere in anteprima o pubblicare questo sito, chiedi all’amministratore di configurare un nome host separato per Siti (WORKSPACE_SITES_ORIGIN).",
+  "sites.starterPreview":
+    "Anteprima del modello. Per vedere le modifiche in anteprima, collegare dati in tempo reale o pubblicare, chiedi all’amministratore di impostare WORKSPACE_SITES_ORIGIN.",
+  "sites.originRequired":
+    "Per vedere in anteprima o pubblicare questo sito, chiedi all’amministratore di configurare un nome host separato per Siti (WORKSPACE_SITES_ORIGIN).",
   "sites.page": "Pagina",
   "sites.pageActions": "Azioni per «{page}»",
   "sites.pageLabel": "Pagina",
@@ -287,7 +310,8 @@ export default {
   "sites.settingsBanner": "Banner degli annunci",
   "sites.settingsBrand": "Aspetto",
   "sites.settingsLanguages": "Lingue",
-  "sites.languagesHint": "I visitatori vedono il sito nella lingua scelta qui, altrimenti nella propria se disponibile o in quella predefinita. La tua lingua non influisce sulla loro.",
+  "sites.languagesHint":
+    "I visitatori vedono il sito nella lingua scelta qui, altrimenti nella propria se disponibile o in quella predefinita. La tua lingua non influisce sulla loro.",
   "sites.languagesSupported": "Lingue di scrittura delle pagine",
   "sites.languagesDefault": "Lingua predefinita",
   "sites.languagesRouting": "Pagine in altre lingue",
@@ -309,7 +333,8 @@ export default {
   "sites.share.manage": "Gestisci",
   "sites.share.noPublishedPeople": "Nessuno è stato aggiunto per nome.",
   "sites.share.onlyAdded": "Solo le persone aggiunte possono aprire la bozza",
-  "sites.share.onlyNamed": "{count, plural, =0 {Solo gli editor del sito possono visualizzarlo} one {# persona o gruppo aggiunto può visualizzarlo} other {# persone o gruppi aggiunti possono visualizzarlo}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {Solo gli editor del sito possono visualizzarlo} one {# persona o gruppo aggiunto può visualizzarlo} other {# persone o gruppi aggiunti possono visualizzarlo}}",
   "sites.share.onlyOwners": "Solo i proprietari del sito possono modificare questa impostazione.",
   "sites.share.organizationEdits": "Chiunque nell’organizzazione può modificare la bozza",
   "sites.share.organizationViews": "Chiunque nell’organizzazione può vedere il sito pubblicato",
@@ -363,8 +388,10 @@ export default {
   "sites.customDomainHint": "Punta un record DNS CNAME del dominio a questo server dell’area di lavoro.",
   "sites.analyticsIdLabel": "ID misurazione di Analytics",
   "sites.analyticsIdPlaceholder": "G-XXXXXXXXXX",
-  "sites.analyticsHint": "Il contatore integrato registra automaticamente le visualizzazioni senza cookie, nel rispetto della privacy.",
-  "sites.analyticsTotalViews": "Visualizzazioni {days, plural, one {nell’ultimo giorno} other {negli ultimi # giorni}}: {count}",
+  "sites.analyticsHint":
+    "Il contatore integrato registra automaticamente le visualizzazioni senza cookie, nel rispetto della privacy.",
+  "sites.analyticsTotalViews":
+    "Visualizzazioni {days, plural, one {nell’ultimo giorno} other {negli ultimi # giorni}}: {count}",
   "sites.analyticsPageViews": "Visualizzazioni: {count}",
   "sites.banner.region": "Annuncio del sito",
   "sites.banner.enable": "Mostra il banner degli annunci sopra il sito pubblicato",
@@ -415,9 +442,10 @@ export default {
   "sites.template.site.launch.subtitle": "Prodotto",
   "sites.admin.sites.settings.name": "Siti",
   "sites.app.company.name": "Pagina iniziale aziendale",
-  "sites.app.sites.description": "Crea un sito da un modello o con l’IA, modificalo insieme al team e visualizzalo in anteprima prima di pubblicarlo.",
+  "sites.app.sites.description":
+    "Crea un sito da un modello o con l’IA, modificalo insieme al team e visualizzalo in anteprima prima di pubblicarlo.",
   "sites.app.sites.name": "Siti",
   "sites.kind.site.label": "Sito",
   "sites.kind.site.plural": "Siti",
-  "sites.kind.site.title": "Sito senza titolo"
+  "sites.kind.site.title": "Sito senza titolo",
 };

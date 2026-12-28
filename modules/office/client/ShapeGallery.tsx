@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import type { ShapeTypeEnum } from "@univerjs-pro/engine-shape";
+import { ShapePickerPanel, shapeTypeOptions } from "@univerjs-pro/shape-editor-ui";
+import type { ShapeGroupEnum } from "@univerjs-pro/shape-editor-ui";
 import type { Injector } from "@univerjs/core";
 import { connectInjector } from "@univerjs/ui";
-import { ShapePickerPanel, shapeTypeOptions, type ShapeGroupEnum } from "@univerjs-pro/shape-editor-ui";
-import type { ShapeTypeEnum } from "@univerjs-pro/engine-shape";
+import { useMemo } from "react";
 import "./pickers.css";
 
 export interface SelectedShape {
@@ -19,7 +20,13 @@ const nonTextBoxOptions = shapeTypeOptions.filter((option) => !option.horizontal
  * Renders Univer Pro's full categorized shape gallery (`ShapePickerPanel`) inside the workspace menu bar's
  * submenu popup, bound to the active editor's DI injector so category names follow the editor's locale.
  */
-export function ShapeGallery({ injector, excludeGroups, excludeTextBoxes, onSelect, onClose }: {
+export function ShapeGallery({
+  injector,
+  excludeGroups,
+  excludeTextBoxes,
+  onSelect,
+  onClose,
+}: {
   injector: Injector;
   excludeGroups?: ShapeGroupEnum[];
   excludeTextBoxes?: boolean;
@@ -27,15 +34,19 @@ export function ShapeGallery({ injector, excludeGroups, excludeTextBoxes, onSele
   onClose: () => void;
 }) {
   const ConnectedPanel = useMemo(() => connectInjector(ShapePickerPanel, injector), [injector]);
-  return <div className="office-shape-gallery" onMouseDown={(event) => event.stopPropagation()}>
-    <ConnectedPanel
-      excludeGroups={excludeGroups}
-      options={excludeTextBoxes ? nonTextBoxOptions : undefined}
-      scrollContainer="parent"
-      onShapeClick={(shape) => {
-        onClose();
-        onSelect(shape as SelectedShape);
-      }}
-    />
-  </div>;
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Keep pointer presses inside the SDK picker from closing its parent menu.
+    <div className="office-shape-gallery" onMouseDown={(event) => event.stopPropagation()}>
+      {/* oxlint-disable-next-line react/static-components -- The SDK binds this panel once per injector and useMemo retains its identity. */}
+      <ConnectedPanel
+        excludeGroups={excludeGroups}
+        options={excludeTextBoxes ? nonTextBoxOptions : undefined}
+        scrollContainer="parent"
+        onShapeClick={(shape) => {
+          onClose();
+          onSelect(shape as SelectedShape);
+        }}
+      />
+    </div>
+  );
 }

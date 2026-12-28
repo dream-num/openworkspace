@@ -1,32 +1,78 @@
 /** Live events shared by the private Chat and call controls. */
 export { agentProfileChanged } from "@open-workspace/core/agent-activity";
 export const conversationChanged = "copilot.agent.conversation.changed";
-export const meetingPreviewSourceChanges = ["calendar.event.updated", "calendar.event.deleted", "chat.message.edited", "chat.message.removed"];
+export const meetingPreviewSourceChanges = [
+  "calendar.event.updated",
+  "calendar.event.deleted",
+  "chat.message.edited",
+  "chat.message.removed",
+];
 export const copilotRunStarted = "copilot.run.started";
 export const copilotSessionRemoved = "copilot.session.removed";
 /** Source changes that refresh the employee's private secretary conversation. */
-export const secretarySourceChanges = ["mail.message.sent", "mail.message.arrived", "mail.message.moved", "files.file.changed", "chat.message.created", "chat.message.edited", "chat.message.removed", "chat.member.removed", "chat.preference.changed", "chat.conversation.deleted"];
+export const secretarySourceChanges = [
+  "mail.message.sent",
+  "mail.message.arrived",
+  "mail.message.moved",
+  "files.file.changed",
+  "chat.message.created",
+  "chat.message.edited",
+  "chat.message.removed",
+  "chat.member.removed",
+  "chat.preference.changed",
+  "chat.conversation.deleted",
+];
 
 /** A private conversation with the signed-in person's Workspace Agent. */
 export const highlightSources = ["direct", "mention", "thread"] as const;
 export const highlightFormats = ["todo", "doc", "sheet", "slide"] as const;
 export type HighlightFormat = (typeof highlightFormats)[number];
 export type HighlightSource = (typeof highlightSources)[number];
-export interface HighlightPreferences { sources: HighlightSource[]; minutes: number; version: number }
-export interface ChatHighlight { author: string; excerpt: string; route: string; reason: HighlightSource }
+export interface HighlightPreferences {
+  sources: HighlightSource[];
+  minutes: number;
+  version: number;
+}
+export interface ChatHighlight {
+  author: string;
+  excerpt: string;
+  route: string;
+  reason: HighlightSource;
+}
 
 /** Destinations offered for an employee's private notice. Each module owns its own submission. */
 export const stepOperations = {
-  sheet: "office.document.create", slide: "office.document.create",
-  task: "todos.item.create", meeting: "calendar.event.create", chat: "chat.conversation.create", mail: "mail.draft.save",
-  update: "copilot.agent.project.stage", report: "office.document.create", contract: "office.document.create", approval: "approvals.request.create",
-  project: "projects.project.create", flow: "copilot.schedule.create", site: "sites.project.create", form: "forms.form.create",
+  sheet: "office.document.create",
+  slide: "office.document.create",
+  task: "todos.item.create",
+  meeting: "calendar.event.create",
+  chat: "chat.conversation.create",
+  mail: "mail.draft.save",
+  update: "copilot.agent.project.stage",
+  report: "office.document.create",
+  contract: "office.document.create",
+  approval: "approvals.request.create",
+  project: "projects.project.create",
+  flow: "copilot.schedule.create",
+  site: "sites.project.create",
+  form: "forms.form.create",
 } as const;
 
 export type NoticeStep = keyof typeof stepOperations;
 export const noticeSteps = Object.keys(stepOperations) as NoticeStep[];
 
-export const projectAlertKinds = ["deadline", "missed", "overdue", "today", "conflict", "overlap", "behind", "approaching", "milestone", "unplanned"] as const;
+export const projectAlertKinds = [
+  "deadline",
+  "missed",
+  "overdue",
+  "today",
+  "conflict",
+  "overlap",
+  "behind",
+  "approaching",
+  "milestone",
+  "unplanned",
+] as const;
 export interface ProjectSlot {
   projectId: string;
   taskId: string;
@@ -56,7 +102,13 @@ export interface AgentNotice {
   highlightRevision?: string;
   highlightOutputs?: { id: string; format: HighlightFormat }[];
   minutes?: {
-    recording: string; points: string[]; topics?: string[]; disagreements?: string[]; questions?: string[]; proposed?: string[]; unassigned?: string[];
+    recording: string;
+    points: string[];
+    topics?: string[];
+    disagreements?: string[];
+    questions?: string[];
+    proposed?: string[];
+    unassigned?: string[];
     todos?: { id: string; title: string; due?: string; pending?: boolean }[];
     file?: string;
     create?: { summary: string; expectedRevision: number };
@@ -72,14 +124,47 @@ export interface AgentNotice {
     link: string;
     file?: string;
   };
-  preparation?: { event: string; recurrenceId: string; start: string; points: { text: string; route: string }[]; file?: string };
+  preparation?: {
+    event: string;
+    recurrenceId: string;
+    start: string;
+    points: { text: string; route: string }[];
+    file?: string;
+  };
   todo?: { id: string; title: string };
   dueGroup?: string;
   agenda?: ProjectSlot[];
-  projects?: { id: string; title: string; items: ProjectAlert[]; followUp?: boolean; routine?: string; steps?: NoticeStep[]; delegated?: boolean; reminder?: string; dueGroups?: string[] }[];
+  projects?: {
+    id: string;
+    title: string;
+    items: ProjectAlert[];
+    followUp?: boolean;
+    routine?: string;
+    steps?: NoticeStep[];
+    delegated?: boolean;
+    reminder?: string;
+    dueGroups?: string[];
+  }[];
   report?: { id: string; name: string };
-  followup?: { mailbox: string; message: string; item: string; subject: string; excerpt: string; recipients: string[]; reply?: string };
-  attendeeNotes?: { id: string; call: string; meeting?: string; meetingTitle?: string; agentName: string; summary: string; spokeUpdate: boolean; itemCount: number };
+  followup?: {
+    mailbox: string;
+    message: string;
+    item: string;
+    subject: string;
+    excerpt: string;
+    recipients: string[];
+    reply?: string;
+  };
+  attendeeNotes?: {
+    id: string;
+    call: string;
+    meeting?: string;
+    meetingTitle?: string;
+    agentName: string;
+    summary: string;
+    spokeUpdate: boolean;
+    itemCount: number;
+  };
   request?: string;
 }
 

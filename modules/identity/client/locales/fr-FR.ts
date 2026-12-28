@@ -2,15 +2,19 @@ export default {
   "identity.request.admin.open": "Ouvrir la console",
   "identity.request.admin.verify": "Vérifier le résultat et clôturer",
   "identity.request.admin.verified": "Résultat vérifié",
-  "identity.request.admin.effect": "Effectuez la modification dans la console. La clôture vérifie le résultat sans accorder de droits.",
+  "identity.request.admin.effect":
+    "Effectuez la modification dans la console. La clôture vérifie le résultat sans accorder de droits.",
   "identity.request.admin.notice": "Sélectionner l’annonce distribuée",
-  "identity.transport.solo": "La règle exige des comptes de l’espace. Configurez HTTPS et les appareils de confiance sur le serveur.",
+  "identity.transport.solo":
+    "La règle exige des comptes de l’espace. Configurez HTTPS et les appareils de confiance sur le serveur.",
   "identity.transport.browser": "Navigateur · {protocol}",
-  "identity.transport.recheck": "Impossible de confirmer la règle actuelle. Vérifiez de nouveau la connexion administrateur avant de réessayer.",
+  "identity.transport.recheck":
+    "Impossible de confirmer la règle actuelle. Vérifiez de nouveau la connexion administrateur avant de réessayer.",
   "identity.transport.verify": "Tester la connexion administrateur",
   "identity.transport.verified": "HTTPS vérifié",
   "identity.transport.blocked": "Aucun accès HTTPS vérifié",
-  "identity.transport.reconnect": "Gardez cette page ouverte. Reconnectez-vous avec l’adresse HTTPS fournie par l’administrateur et vérifiez cette page avant d’imposer HTTPS.",
+  "identity.transport.reconnect":
+    "Gardez cette page ouverte. Reconnectez-vous avec l’adresse HTTPS fournie par l’administrateur et vérifiez cette page avant d’imposer HTTPS.",
   "identity.transport.certificates": "HTTPS et appareils de confiance",
   "identity.transport.enable": "Imposer HTTPS à cette organisation",
   "identity.transport.disable": "Autoriser les connexions non chiffrées",
@@ -20,8 +24,10 @@ export default {
   "identity.request.definition.approve": "Approuver et publier",
   "identity.request.definition.approved": "Publié",
   "identity.request.definition.back": "Centre d’approbation",
-  "identity.request.definition.effect": "L’approbation publie ces modifications dans toute l’organisation. Les droits d’accès aux enregistrements sous-jacents restent inchangés.",
-  "identity.request.definition.pending": "En attente de l’examen d’un administrateur de l’organisation. La définition actuelle reste en vigueur.",
+  "identity.request.definition.effect":
+    "L’approbation publie ces modifications dans toute l’organisation. Les droits d’accès aux enregistrements sous-jacents restent inchangés.",
+  "identity.request.definition.pending":
+    "En attente de l’examen d’un administrateur de l’organisation. La définition actuelle reste en vigueur.",
   "identity.request.definition.done": "Publié dans toute l’organisation. Les droits d’accès restent inchangés.",
   "identity.request.definition.ended": "Cette demande n’a pas modifié la définition métier de l’organisation.",
   "identity.request.definition.description": "Définition métier",
@@ -32,7 +38,8 @@ export default {
   "identity.request.definition.after": "Après",
   "identity.request.definition.reason": "Motif de la modification",
   "identity.request.definition.empty": "Aucun",
-  "identity.request.definition.missing": "Impossible de charger les modifications. Rouvrez la demande pour les examiner.",
+  "identity.request.definition.missing":
+    "Impossible de charger les modifications. Rouvrez la demande pour les examiner.",
   "identity.request.definition.base": "Version {version}",
   "identity.request.state.declined": "Refusé",
   "identity.request.file.confirmDecline": "Confirmer le refus",
@@ -47,12 +54,14 @@ export default {
   "identity.shared.needsOwner": "Transfert nécessaire",
   "identity.shared.maintainer": "Responsable de la maintenance",
   "identity.shared.removeAction": "Supprimer",
-  "identity.shared.removeHint": "L’accès direct à la maintenance de {name} sera retiré. Les autorisations du service et de l’organisation resteront en vigueur.",
+  "identity.shared.removeHint":
+    "L’accès direct à la maintenance de {name} sera retiré. Les autorisations du service et de l’organisation resteront en vigueur.",
   "identity.shared.discard": "Ignorer les modifications ?",
   "identity.shared.discardAction": "Ignorer",
   "identity.shared.unsaved": "Vos modifications de ce profil ne sont pas enregistrées.",
   "identity.shared.saveFirst": "Enregistrez ou annulez les modifications du profil avant de changer les accès.",
-  "identity.shared.lead": "Gérez les comptes de service dont vous avez la charge. Votre agent personnel, ses conversations et ses autorisations restent distincts.",
+  "identity.shared.lead":
+    "Gérez les comptes de service dont vous avez la charge. Votre agent personnel, ses conversations et ses autorisations restent distincts.",
   "identity.shared.root": "Organisation",
   "identity.shared.unit": "Rattachement",
   "identity.shared.create": "Créer un agent partagé",
@@ -63,8 +72,10 @@ export default {
   "identity.shared.transfer": "Transférer la responsabilité",
   "identity.shared.remove": "Supprimer {name}",
   "identity.shared.pick": "Rechercher des membres de l’organisation",
-  "identity.shared.application": "Un compte de service sans clé de connexion sera créé. Accordez séparément l’accès aux fichiers et aux espaces.",
-  "identity.shared.access": "La maintenance ne donne pas accès aux identifiants, aux fichiers ni aux workflows. Gérez chaque ressource là où elle est partagée.",
+  "identity.shared.application":
+    "Un compte de service sans clé de connexion sera créé. Accordez séparément l’accès aux fichiers et aux espaces.",
+  "identity.shared.access":
+    "La maintenance ne donne pas accès aux identifiants, aux fichiers ni aux workflows. Gérez chaque ressource là où elle est partagée.",
   "identity.shared.unavailable": "Service indisponible",
   "identity.shared.spaceUnavailable": "Espace actuel indisponible",
   "identity.shared.inactive": "Le compte du responsable est inactif. Transférez la responsabilité à un membre actif.",
@@ -78,7 +89,8 @@ export default {
   "identity.shared.precise": "Précis",
   "identity.shared.direct": "Direct",
   "identity.shared.saved": "Modifications enregistrées",
-  "identity.shared.warn": "Transférer la responsabilité à {name} ? L’ancien responsable perdra ses droits de propriétaire.",
+  "identity.shared.warn":
+    "Transférer la responsabilité à {name} ? L’ancien responsable perdra ses droits de propriétaire.",
   "identity.shared.stop": "Désactiver {name} ? Ses appels et ses identifiants actifs ne fonctionneront plus.",
   "identity.shared.other": "Choisir une autre personne",
   "identity.shared.filter": "Rechercher un agent ou un service",
@@ -87,13 +99,16 @@ export default {
   "identity.shared.noSpace": "Aucun espace principal",
   "identity.shared.missing": "Vous n’avez plus accès à cet agent.",
   "identity.apps.off": "Gestion des accès aux applications indisponible",
-  "identity.apps.offHint": "Cet espace de travail ne prend pas en charge l’autorisation des applications. Demandez à votre administrateur de vérifier les paramètres de déploiement.",
-  "identity.sa.unavailable": "Les comptes de service permettent aux programmes d’agir au nom de votre organisation. Demandez au responsable du déploiement de vérifier que les comptes d’organisation et la gestion des comptes de service sont activés. Les administrateurs pourront alors créer des comptes de service ici.",
+  "identity.apps.offHint":
+    "Cet espace de travail ne prend pas en charge l’autorisation des applications. Demandez à votre administrateur de vérifier les paramètres de déploiement.",
+  "identity.sa.unavailable":
+    "Les comptes de service permettent aux programmes d’agir au nom de votre organisation. Demandez au responsable du déploiement de vérifier que les comptes d’organisation et la gestion des comptes de service sont activés. Les administrateurs pourront alors créer des comptes de service ici.",
   "identity.apps.checkFailed": "Impossible de vérifier les contrôles d’accès disponibles.",
   "identity.apps.retry": "Réessayer",
   "identity.apps.access": "Accès",
   "identity.apps.accessOf": "Accès de {app}",
-  "identity.apps.allowedToolsetsHint": "Noms de modules ou de jeux d’outils séparés par des virgules (ex. : drive, office). Laissez vide pour tout autoriser.",
+  "identity.apps.allowedToolsetsHint":
+    "Noms de modules ou de jeux d’outils séparés par des virgules (ex. : drive, office). Laissez vide pour tout autoriser.",
   "identity.apps.allowedToolsetsLabel": "Jeux d’outils autorisés",
   "identity.apps.allowedToolsetsPlaceholder": "drive, office",
   "identity.apps.app": "Application",
@@ -104,15 +119,18 @@ export default {
   "identity.apps.audienceRestricted": "Uniquement les personnes, groupes ou services sélectionnés",
   "identity.apps.audienceUsers": "ID des utilisateurs autorisés (séparés par des virgules)",
   "identity.apps.blocked": "Bloqué",
-  "identity.apps.blockedLabelsHint": "Noms ou ID des étiquettes de confidentialité que l’application ou l’agent externe ne peut ni lire ni répertorier, séparés par des virgules.",
+  "identity.apps.blockedLabelsHint":
+    "Noms ou ID des étiquettes de confidentialité que l’application ou l’agent externe ne peut ni lire ni répertorier, séparés par des virgules.",
   "identity.apps.blockedLabelsLabel": "Étiquettes de confidentialité bloquées",
   "identity.apps.blockedLabelsPlaceholder": "Confidentiel, Restreint",
   "identity.apps.editRules": "Modifier les règles",
   "identity.apps.editRulesOf": "Modifier les règles de {app}",
-  "identity.apps.lead": "Applications auxquelles les membres de l’organisation ont donné accès à leur compte. Une application de confiance reste utilisable même si l’organisation n’autorise que ces applications. Une application bloquée cesse immédiatement de fonctionner pour tout le monde.",
+  "identity.apps.lead":
+    "Applications auxquelles les membres de l’organisation ont donné accès à leur compte. Une application de confiance reste utilisable même si l’organisation n’autorise que ces applications. Une application bloquée cesse immédiatement de fonctionner pour tout le monde.",
   "identity.apps.none": "Personne dans votre organisation n’a encore accordé d’accès à une application.",
   "identity.apps.people": "Nombre d’utilisateurs",
-  "identity.apps.readOnlyHint": "Retire les autorisations d’écriture et d’administration et refuse toute opération autre que la lecture.",
+  "identity.apps.readOnlyHint":
+    "Retire les autorisations d’écriture et d’administration et refuse toute opération autre que la lecture.",
   "identity.apps.readOnlyLabel": "Accès en lecture seule",
   "identity.apps.registered": "Enregistrée",
   "identity.apps.ruleAudienceScoped": "Public limité ({count})",
@@ -130,8 +148,10 @@ export default {
   "identity.agents.recentActs": "Activité récente auditée",
   "identity.sa.actions": "Actions",
   "identity.sa.active": "Actif",
-  "identity.sa.administerClosed": "Les droits d’administration sont inactifs, car votre organisation n’a pas autorisé l’administration par des programmes.",
-  "identity.sa.administerNote": "S’applique uniquement si l’organisation autorise l’administration par des programmes (administration via MCP).",
+  "identity.sa.administerClosed":
+    "Les droits d’administration sont inactifs, car votre organisation n’a pas autorisé l’administration par des programmes.",
+  "identity.sa.administerNote":
+    "S’applique uniquement si l’organisation autorise l’administration par des programmes (administration via MCP).",
   "identity.sa.cancel": "Annuler",
   "identity.sa.chooseResponsible": "Choisir un membre",
   "identity.sa.clientId": "ID client",
@@ -152,13 +172,17 @@ export default {
   "identity.sa.editTitle": "Modifier {name}",
   "identity.sa.enable": "Activer",
   "identity.sa.enableOf": "Activer {name}",
-  "identity.sa.howToSignIn": "Le programme demande un jeton au point de terminaison de jetons avec grant_type=client_credentials, puis l’utilise pour appeler l’API, MCP ou la ligne de commande. Un jeton est valable une heure.",
+  "identity.sa.howToSignIn":
+    "Le programme demande un jeton au point de terminaison de jetons avec grant_type=client_credentials, puis l’utilise pour appeler l’API, MCP ou la ligne de commande. Un jeton est valable une heure.",
   "identity.sa.issuedTitle": "Identifiant de {name}",
   "identity.sa.key": "Paire de clés",
-  "identity.sa.keyNote": "Le programme conserve une clé privée et se connecte avec une assertion signée. Seule la clé publique est enregistrée ici.",
-  "identity.sa.keyRegistered": "La clé publique est enregistrée. Le programme se connecte avec une assertion signée à l’aide de sa clé privée.",
+  "identity.sa.keyNote":
+    "Le programme conserve une clé privée et se connecte avec une assertion signée. Seule la clé publique est enregistrée ici.",
+  "identity.sa.keyRegistered":
+    "La clé publique est enregistrée. Le programme se connecte avec une assertion signée à l’aide de sa clé privée.",
   "identity.sa.lastCalled": "Dernier appel",
-  "identity.sa.lead": "Un compte de service permet à un programme d’agir pour l’organisation et non pour une personne. Il n’occupe aucune place de membre, ne peut pas se connecter à la page et n’accède qu’aux ressources qui lui sont expressément attribuées.",
+  "identity.sa.lead":
+    "Un compte de service permet à un programme d’agir pour l’organisation et non pour une personne. Il n’occupe aucune place de membre, ne peut pas se connecter à la page et n’accède qu’aux ressources qui lui sont expressément attribuées.",
   "identity.sa.loading": "Chargement…",
   "identity.sa.may": "Autorisations",
   "identity.sa.name": "Nom",
@@ -174,15 +198,18 @@ export default {
   "identity.sa.publicKey": "Clé publique (JSON Web Key)",
   "identity.sa.publicKeyInvalid": "Ce contenu n’est pas au format JSON. Collez la clé publique au format JSON Web Key.",
   "identity.sa.purpose": "Usage",
-  "identity.sa.reachLead": "Ressources pour lesquelles un rôle a été attribué directement à ce compte de service. Ajoutez ou retirez un rôle dans les paramètres de partage du fichier ou du dossier.",
+  "identity.sa.reachLead":
+    "Ressources pour lesquelles un rôle a été attribué directement à ce compte de service. Ajoutez ou retirez un rôle dans les paramètres de partage du fichier ou du dossier.",
   "identity.sa.reachNone": "Aucune autorisation n’a encore été accordée. Le compte n’a donc accès à rien.",
-  "identity.sa.reachNote": "Un compte de service n’a accès à rien tant qu’un rôle ne lui a pas été attribué directement sur un fichier, un dossier ou une autre ressource.",
+  "identity.sa.reachNote":
+    "Un compte de service n’a accès à rien tant qu’un rôle ne lui a pas été attribué directement sur un fichier, un dossier ou une autre ressource.",
   "identity.sa.reachOf": "Ressources accessibles à {name}",
   "identity.sa.reachTitle": "Ressources accessibles à {name}",
   "identity.sa.resource": "Ressource",
   "identity.sa.responsible": "Responsable",
   "identity.sa.revoke": "Révoquer les identifiants",
-  "identity.sa.revokeNotice": "Tous les identifiants de {name} et les jetons générés avec eux cessent immédiatement de fonctionner. Les autorisations restent en place. Lancez une rotation pour créer un nouvel identifiant.",
+  "identity.sa.revokeNotice":
+    "Tous les identifiants de {name} et les jetons générés avec eux cessent immédiatement de fonctionner. Les autorisations restent en place. Lancez une rotation pour créer un nouvel identifiant.",
   "identity.sa.revokeOf": "Révoquer les identifiants de {name}",
   "identity.sa.revokeTitle": "Révoquer les identifiants de {name} ?",
   "identity.sa.role.commenter": "Commentateur",
@@ -191,8 +218,10 @@ export default {
   "identity.sa.role.viewer": "Lecteur",
   "identity.sa.roleGiven": "Rôle",
   "identity.sa.rotate": "Renouveler l’identifiant",
-  "identity.sa.rotateAlready": "Un ancien identifiant reste valable jusqu’au {date}, sans dépasser la durée choisie ci-dessous.",
-  "identity.sa.rotateLead": "Le compte de service reçoit un nouvel identifiant. Les identifiants actuels restent valables pour la durée choisie, puis expirent.",
+  "identity.sa.rotateAlready":
+    "Un ancien identifiant reste valable jusqu’au {date}, sans dépasser la durée choisie ci-dessous.",
+  "identity.sa.rotateLead":
+    "Le compte de service reçoit un nouvel identifiant. Les identifiants actuels restent valables pour la durée choisie, puis expirent.",
   "identity.sa.rotateOf": "Renouveler l’identifiant de {name}",
   "identity.sa.rotateTitle": "Renouveler l’identifiant de {name}",
   "identity.sa.save": "Enregistrer",
@@ -201,7 +230,8 @@ export default {
   "identity.sa.scopeWrite": "Écriture",
   "identity.sa.secret": "Secret",
   "identity.sa.secretNote": "L’espace de travail génère un secret et ne l’affiche qu’une fois.",
-  "identity.sa.secretOnce": "Copiez le secret maintenant. Il ne s’affiche qu’une fois. L’espace de travail n’en conserve que le hachage et ne pourra plus l’afficher.",
+  "identity.sa.secretOnce":
+    "Copiez le secret maintenant. Il ne s’affiche qu’une fois. L’espace de travail n’en conserve que le hachage et ne pourra plus l’afficher.",
   "identity.sa.state": "Statut",
   "identity.sa.title": "Comptes de service",
   "identity.sa.tokenEndpoint": "Point de terminaison de jetons",
@@ -228,12 +258,16 @@ export default {
   "identity.platformSetup.setupFor": "Configurer {platform}",
   "identity.platformSetup.nameApp": "Nommer l’application",
   "identity.platformSetup.appName": "Nom de l’application",
-  "identity.platformSetup.installationLater": "Une fois la configuration générée, saisissez « {field} » avec les identifiants.",
-  "identity.platformSetup.addressLater": "L’adresse de requête s’affichera ici après la saisie de « {field} » ci-dessous.",
+  "identity.platformSetup.installationLater":
+    "Une fois la configuration générée, saisissez « {field} » avec les identifiants.",
+  "identity.platformSetup.addressLater":
+    "L’adresse de requête s’affichera ici après la saisie de « {field} » ci-dessous.",
   "identity.platformSetup.create": "Générer la configuration",
   "identity.platformSetup.configuration": "Configuration de l’application",
-  "identity.platformSetup.copyInstructions": "Créez l’application sur la plateforme avec ce manifeste. Si la plateforme demande une URL d’événements, copiez l’adresse de requête.",
-  "identity.platformSetup.privateChannelMessages": "Recevez les messages des canaux privés {platform} associés. Appliquez les autorisations mises à jour dans {platform} avant d’associer un canal.",
+  "identity.platformSetup.copyInstructions":
+    "Créez l’application sur la plateforme avec ce manifeste. Si la plateforme demande une URL d’événements, copiez l’adresse de requête.",
+  "identity.platformSetup.privateChannelMessages":
+    "Recevez les messages des canaux privés {platform} associés. Appliquez les autorisations mises à jour dans {platform} avant d’associer un canal.",
   "identity.platformSetup.manifest": "Manifeste de l’application",
   "identity.platformSetup.address": "Adresse de requête",
   "identity.platformSetup.copyOf": "Copier {label}",
@@ -282,22 +316,29 @@ export default {
   "identity.platformCredential.discord.botToken": "Bot Token",
   "identity.platformCredential.discord.guildIds": "ID des serveurs",
   "identity.platformSetup.connectedNow": "Connecté",
-  "identity.platformSetup.note.public_bot": "Toute personne connaissant l’adresse du bot peut l’ajouter à son serveur. Désactivez « Public Bot » dans les paramètres de développement de la plateforme. Cette installation ne répond que sur les serveurs indiqués.",
-  "identity.platformSetup.keptConnection": "{platform} utilise une connexion maintenue ouverte par les processus de travail de l’espace de travail. Cette installation n’a donc pas d’adresse de requête.",
+  "identity.platformSetup.note.public_bot":
+    "Toute personne connaissant l’adresse du bot peut l’ajouter à son serveur. Désactivez « Public Bot » dans les paramètres de développement de la plateforme. Cette installation ne répond que sur les serveurs indiqués.",
+  "identity.platformSetup.keptConnection":
+    "{platform} utilise une connexion maintenue ouverte par les processus de travail de l’espace de travail. Cette installation n’a donc pas d’adresse de requête.",
   "identity.platformSetup.connection": "Connexion",
   "identity.platformSetup.connected": "Connecté depuis {time}",
   "identity.platformSetup.reconnecting": "Reconnexion : {reason}",
   "identity.platformSetup.connectionOff": "Connexion fermée lorsque l’installation ne reçoit pas de messages",
   "identity.platformSetup.reason.starting": "un processus de travail ouvre la connexion.",
-  "identity.platformSetup.reason.unheld": "aucun processus de travail ne maintient la connexion. Un processus l’ouvre ou prend le relais peu après l’arrêt du précédent.",
+  "identity.platformSetup.reason.unheld":
+    "aucun processus de travail ne maintient la connexion. Un processus l’ouvre ou prend le relais peu après l’arrêt du précédent.",
   "identity.platformSetup.reason.dropped": "la connexion a été fermée et se rouvre.",
   "identity.platformSetup.reason.unreachable": "la plateforme est inaccessible.",
-  "identity.platformSetup.reason.intents": "la plateforme a refusé les données que la connexion demande à recevoir. Vérifiez les paramètres du bot sur la plateforme.",
+  "identity.platformSetup.reason.intents":
+    "la plateforme a refusé les données que la connexion demande à recevoir. Vérifiez les paramètres du bot sur la plateforme.",
   "identity.platformSetup.reason.rate_limited": "la plateforme demande de patienter.",
-  "identity.platformSetup.reason.session_limit": "la limite quotidienne de nouvelles connexions de la plateforme est atteinte.",
-  "identity.platformSetup.reason.another_application": "le jeton du bot appartient à une autre application que celle de cette installation.",
+  "identity.platformSetup.reason.session_limit":
+    "la limite quotidienne de nouvelles connexions de la plateforme est atteinte.",
+  "identity.platformSetup.reason.another_application":
+    "le jeton du bot appartient à une autre application que celle de cette installation.",
   "identity.platformSetup.reason.rejected": "la plateforme a refusé la connexion.",
-  "identity.platformSetup.identifyOnSave": "Lorsque vous enregistrez les identifiants, {platform} fournit l’ID utilisateur du bot.",
+  "identity.platformSetup.identifyOnSave":
+    "Lorsque vous enregistrez les identifiants, {platform} fournit l’ID utilisateur du bot.",
   "identity.platformSetup.setTo": "Défini : {value}",
   "identity.platformSetup.turnOn": "Activer",
   "identity.platformSetup.set": "Défini",
@@ -315,14 +356,18 @@ export default {
   "identity.platformSetup.turnOff": "Désactiver",
   "identity.platformSetup.remove": "Supprimer",
   "identity.platformSetup.removeNamed": "Supprimer « {name} » ?",
-  "identity.platformSetup.removeNote": "La suppression de cette installation efface ses identifiants et les envois enregistrés. Son adresse de requête ne recevra plus d’événements.",
+  "identity.platformSetup.removeNote":
+    "La suppression de cette installation efface ses identifiants et les envois enregistrés. Son adresse de requête ne recevra plus d’événements.",
   "identity.platformSetup.cancel": "Annuler",
   "identity.platformSetup.loading": "Chargement des plateformes de chat…",
   "identity.platformSetup.missing": "Cette installation ou cette plateforme est indisponible.",
-  "identity.platformSetup.loadError": "Impossible de charger les plateformes de chat. Vérifiez que vous disposez des droits d’administration et réessayez.",
-  "identity.platformSetup.publicUrl": "Avant de créer une installation, configurez l’adresse HTTPS publique de l’espace de travail.",
+  "identity.platformSetup.loadError":
+    "Impossible de charger les plateformes de chat. Vérifiez que vous disposez des droits d’administration et réessayez.",
+  "identity.platformSetup.publicUrl":
+    "Avant de créer une installation, configurez l’adresse HTTPS publique de l’espace de travail.",
   "identity.platformSetup.conflict": "Cet ID d’installation de plateforme est déjà enregistré.",
-  "identity.platformSetup.createError": "Impossible de créer l’installation. Vérifiez le nom de l’application et l’ID d’installation, puis réessayez.",
+  "identity.platformSetup.createError":
+    "Impossible de créer l’installation. Vérifiez le nom de l’application et l’ID d’installation, puis réessayez.",
   "identity.platformSetup.updateError": "Impossible de mettre à jour l’installation. Actualisez son état et réessayez.",
   "identity.platformSetup.removeError": "Impossible de supprimer l’installation. Réessayez.",
   "identity.platformSetup.enterValue": "Saisissez une valeur avant d’enregistrer.",
@@ -330,38 +375,52 @@ export default {
   "identity.connect.vscode": "VS Code · .vscode/mcp.json",
   "identity.connect.claudeCode": "Claude Code · terminal",
   "identity.connect.address": "Adresse",
-  "identity.connect.cliLead": "Pour les agents de programmation, les scripts et la CI qui exécutent des commandes. La ligne de commande ne conserve aucune liste d’outils dans le contexte de l’agent et n’affiche l’aide que sur demande.",
+  "identity.connect.cliLead":
+    "Pour les agents de programmation, les scripts et la CI qui exécutent des commandes. La ligne de commande ne conserve aucune liste d’outils dans le contexte de l’agent et n’affiche l’aide que sur demande.",
   "identity.connect.cliTitle": "Avec la ligne de commande",
   "identity.connect.copyFailed": "Échec de la copie. Sélectionnez le texte et copiez-le manuellement.",
   "identity.connect.copied": "Copié",
   "identity.connect.copy": "Copier",
   "identity.connect.copyOf": "Copier {what}",
   "identity.connect.fromCopy": "Se connecter depuis une copie du dépôt",
-  "identity.connect.deviceCode": "Ouvrez le lien affiché dans le terminal, saisissez le code et confirmez l’organisation. Cette commande demande un accès en lecture. Pour modifier des fichiers, reconnectez-vous avec --scope \"read write\".",
-  "identity.connect.localCli": "Aucune connexion requise. Exécutez la commande ci-dessous dans un terminal déconnecté des autres espaces de travail. Dans PowerShell, attribuez d’abord l’adresse de l’espace de travail à $env:WORKSPACE_SERVER, puis exécutez pnpm cli skills get core.",
+  "identity.connect.deviceCode":
+    'Ouvrez le lien affiché dans le terminal, saisissez le code et confirmez l’organisation. Cette commande demande un accès en lecture. Pour modifier des fichiers, reconnectez-vous avec --scope "read write".',
+  "identity.connect.localCli":
+    "Aucune connexion requise. Exécutez la commande ci-dessous dans un terminal déconnecté des autres espaces de travail. Dans PowerShell, attribuez d’abord l’adresse de l’espace de travail à $env:WORKSPACE_SERVER, puis exécutez pnpm cli skills get core.",
   "identity.connect.install": "Installer",
-  "identity.connect.installLater": "L’outil en ligne de commande n’est pas encore publié dans le registre public. Utilisez Node.js 24.7.0 ou version ultérieure et pnpm dans le dépôt dream-num/openworkspace. Exécutez pnpm install --frozen-lockfile une fois, puis utilisez pnpm cli.",
+  "identity.connect.installLater":
+    "L’outil en ligne de commande n’est pas encore publié dans le registre public. Utilisez Node.js 24.7.0 ou version ultérieure et pnpm dans le dépôt dream-num/openworkspace. Exécutez pnpm install --frozen-lockfile une fois, puis utilisez pnpm cli.",
   "identity.connect.lead": "Connectez un assistant via MCP ou exécutez la CLI dans un terminal.",
-  "identity.connect.mcpLead": "Indiquez cette adresse à votre assistant, y compris dans une application de chat ou sur un téléphone. Aucune installation nécessaire.",
+  "identity.connect.mcpLead":
+    "Indiquez cette adresse à votre assistant, y compris dans une application de chat ou sur un téléphone. Aucune installation nécessaire.",
   "identity.connect.mcpTitle": "Avec MCP",
-  "identity.connect.noTokens": "Cet espace de travail n’a pas de comptes. Aucune application ne détient donc de jeton pour cet espace.",
+  "identity.connect.noTokens":
+    "Cet espace de travail n’a pas de comptes. Aucune application ne détient donc de jeton pour cet espace.",
   "identity.connect.scopes": "Autorisations demandées",
   "identity.connect.signIn": "Connexion",
-  "identity.connect.signInAccounts": "L’assistant ouvre une page de cet espace de travail où vous vous connectez une fois pour accorder les autorisations demandées :",
-  "identity.connect.signInLocal": "Cet espace de travail n’a pas de comptes. Les assistants de cet ordinateur se connectent sans authentification, et l’adresse répond uniquement sur cet ordinateur.",
+  "identity.connect.signInAccounts":
+    "L’assistant ouvre une page de cet espace de travail où vous vous connectez une fois pour accorder les autorisations demandées :",
+  "identity.connect.signInLocal":
+    "Cet espace de travail n’a pas de comptes. Les assistants de cet ordinateur se connectent sans authentification, et l’adresse répond uniquement sur cet ordinateur.",
   "identity.connect.skills": "Compétences",
-  "identity.connect.skillsLead": "L’espace de travail fournit aux agents des instructions adaptées à la version de ce serveur. Chaque agent les lit avant sa première modification.",
+  "identity.connect.skillsLead":
+    "L’espace de travail fournit aux agents des instructions adaptées à la version de ce serveur. Chaque agent les lit avant sa première modification.",
   "identity.connect.title": "Paramètres MCP / CLI",
   "identity.connect.tools": "Outils répertoriés",
-  "identity.connect.toolAccess": "Sélectionner tous les outils ne modifie que la liste. Les outils utilisables par l’assistant dépendent des autorisations de votre compte, des accès que vous accordez et des paramètres de votre organisation.",
+  "identity.connect.toolAccess":
+    "Sélectionner tous les outils ne modifie que la liste. Les outils utilisables par l’assistant dépendent des autorisations de votre compte, des accès que vous accordez et des paramètres de votre organisation.",
   "identity.connect.toolsAll": "Tous les outils",
   "identity.connect.toolsCore": "Outils de base : fichiers, documents et feuilles de calcul (recommandé)",
   "identity.security.title": "Connexion et sécurité",
-  "identity.security.lead": "Choisissez comment vous connecter à Open Workspace. La clé d’accès est la méthode la plus sûre. Vous pouvez ajouter une seconde étape au mot de passe.",
-  "identity.security.notOwn": "Ce compte n’a ni mot de passe ni clé d’accès propres à cet espace. Il utilise un autre moyen de connexion, par exemple celui de votre organisation.",
-  "identity.security.boundTo": "Votre compte est associé à {provider}. Votre organisation peut vous demander de vous y connecter.",
+  "identity.security.lead":
+    "Choisissez comment vous connecter à Open Workspace. La clé d’accès est la méthode la plus sûre. Vous pouvez ajouter une seconde étape au mot de passe.",
+  "identity.security.notOwn":
+    "Ce compte n’a ni mot de passe ni clé d’accès propres à cet espace. Il utilise un autre moyen de connexion, par exemple celui de votre organisation.",
+  "identity.security.boundTo":
+    "Votre compte est associé à {provider}. Votre organisation peut vous demander de vous y connecter.",
   "identity.security.passkeys": "Clés d’accès",
-  "identity.security.passkeysLead": "Les clés d’accès permettent d’utiliser votre empreinte, votre visage ou le verrouillage d’écran. Donnez à chacune le nom de son appareil.",
+  "identity.security.passkeysLead":
+    "Les clés d’accès permettent d’utiliser votre empreinte, votre visage ou le verrouillage d’écran. Donnez à chacune le nom de son appareil.",
   "identity.security.passkeyName": "Nom",
   "identity.security.save": "Enregistrer",
   "identity.security.cancel": "Annuler",
@@ -387,24 +446,29 @@ export default {
   "identity.security.twoStep": "Validation en deux étapes",
   "identity.security.twoStepOn": "Activée depuis le {date}. Codes de secours restants : {count}.",
   "identity.security.twoStepOff": "Désactivée. Ajoutez un code d’application d’authentification à votre mot de passe.",
-  "identity.security.twoStepNeedsPassword": "La validation en deux étapes concerne le mot de passe. Une clé d’accès suffit à elle seule.",
+  "identity.security.twoStepNeedsPassword":
+    "La validation en deux étapes concerne le mot de passe. Une clé d’accès suffit à elle seule.",
   "identity.security.setUp": "Configurer",
   "identity.security.turnOn": "Activer",
   "identity.security.turnOff": "Désactiver",
-  "identity.security.scanLead": "Ajoutez cette clé à votre application d’authentification ou ouvrez-la dans l’application, puis saisissez le code affiché.",
+  "identity.security.scanLead":
+    "Ajoutez cette clé à votre application d’authentification ou ouvrez-la dans l’application, puis saisissez le code affiché.",
   "identity.security.setupKey": "Clé de configuration",
   "identity.security.openInApp": "Ouvrir dans l’application d’authentification",
   "identity.security.backupCodes": "Codes de secours",
-  "identity.security.backupCodesLead": "Gardez ces codes en lieu sûr. Si vous perdez votre téléphone, chacun permet une connexion. Ils ne seront plus affichés.",
+  "identity.security.backupCodesLead":
+    "Gardez ces codes en lieu sûr. Si vous perdez votre téléphone, chacun permet une connexion. Ils ne seront plus affichés.",
   "identity.sso.title": "Applications Web et mobiles",
   "identity.sso.heading": "Applications utilisant Open Workspace pour la connexion",
   "identity.sso.add": "Ajouter une application",
-  "identity.sso.lead": "Les membres de l’organisation peuvent se connecter à d’autres outils de l’entreprise avec leur compte Open Workspace via OpenID Connect. Ajoutez chaque outil ici en indiquant ses adresses de redirection et les seules données qu’il peut recevoir. Seuls les membres actifs de votre organisation peuvent s’y connecter.",
+  "identity.sso.lead":
+    "Les membres de l’organisation peuvent se connecter à d’autres outils de l’entreprise avec leur compte Open Workspace via OpenID Connect. Ajoutez chaque outil ici en indiquant ses adresses de redirection et les seules données qu’il peut recevoir. Seuls les membres actifs de votre organisation peuvent s’y connecter.",
   "identity.sso.issuer": "Émetteur à configurer dans chaque outil : {issuer}",
   "identity.sso.none": "Aucune application n’utilise encore Open Workspace pour la connexion.",
   "identity.sso.name": "Nom",
   "identity.sso.receives": "Données reçues",
-  "identity.sso.receivesNote": "En plus de l’identité de la personne, l’application ne reçoit que les données ci-dessous et seulement si elle les demande.",
+  "identity.sso.receivesNote":
+    "En plus de l’identité de la personne, l’application ne reçoit que les données ci-dessous et seulement si elle les demande.",
   "identity.sso.people": "Utilisateurs",
   "identity.sso.lastSignIn": "Dernière connexion",
   "identity.sso.onlyWho": "Identité de la personne uniquement",
@@ -412,9 +476,11 @@ export default {
   "identity.sso.claimEmail": "Adresse e-mail",
   "identity.sso.claimGroups": "Groupes dont la personne est membre",
   "identity.sso.public": "Application publique",
-  "identity.sso.publicNote": "Pour une application exécutée dans un navigateur ou sur un appareil, qui ne peut pas conserver de secret. La vérification repose uniquement sur PKCE.",
+  "identity.sso.publicNote":
+    "Pour une application exécutée dans un navigateur ou sur un appareil, qui ne peut pas conserver de secret. La vérification repose uniquement sur PKCE.",
   "identity.sso.confidential": "Serveur avec secret client",
-  "identity.sso.confidentialNote": "Pour un outil qui s’exécute sur un serveur et y conserve le secret client. Option recommandée.",
+  "identity.sso.confidentialNote":
+    "Pour un outil qui s’exécute sur un serveur et y conserve le secret client. Option recommandée.",
   "identity.sso.kind": "Type d’application",
   "identity.sso.on": "Ressource",
   "identity.sso.off": "Désactivé",
@@ -425,33 +491,43 @@ export default {
   "identity.sso.rotate": "Nouveau secret",
   "identity.sso.rotateOf": "Nouveau secret pour {name}",
   "identity.sso.rotateTitle": "Créer un nouveau secret pour {name} ?",
-  "identity.sso.rotateNotice": "{name} recevra un nouveau secret client et le secret actuel sera immédiatement invalidé. Saisissez aussitôt le nouveau secret dans l’outil.",
+  "identity.sso.rotateNotice":
+    "{name} recevra un nouveau secret client et le secret actuel sera immédiatement invalidé. Saisissez aussitôt le nouveau secret dans l’outil.",
   "identity.sso.remove": "Supprimer",
   "identity.sso.removeOf": "Supprimer {name}",
   "identity.sso.removeTitle": "Supprimer « {name} » ?",
-  "identity.sso.removeNotice": "Personne ne pourra plus se connecter via {name}. Les autorisations accordées par les utilisateurs seront supprimées. Si vous ajoutez à nouveau cet outil, il recevra un nouvel ID client.",
+  "identity.sso.removeNotice":
+    "Personne ne pourra plus se connecter via {name}. Les autorisations accordées par les utilisateurs seront supprimées. Si vous ajoutez à nouveau cet outil, il recevra un nouvel ID client.",
   "identity.sso.homePage": "Page d’accueil (facultatif)",
   "identity.sso.redirectUris": "Adresses de redirection après connexion, une par ligne",
   "identity.sso.logoutUris": "Adresses de redirection après déconnexion, une par ligne (facultatif)",
-  "identity.sso.addressesNote": "Chaque adresse doit correspondre exactement. Utilisez HTTPS, ou HTTP avec 127.0.0.1 ou localhost pour un outil sur la même machine.",
+  "identity.sso.addressesNote":
+    "Chaque adresse doit correspondre exactement. Utilisez HTTPS, ou HTTP avec 127.0.0.1 ou localhost pour un outil sur la même machine.",
   "identity.sso.issuedTitle": "Configurer {name}",
-  "identity.sso.secretOnce": "Copiez le secret client maintenant. Il ne s’affiche qu’une fois. L’espace de travail n’en conserve que le hachage et ne pourra plus l’afficher.",
+  "identity.sso.secretOnce":
+    "Copiez le secret client maintenant. Il ne s’affiche qu’une fois. L’espace de travail n’en conserve que le hachage et ne pourra plus l’afficher.",
   "identity.sso.publicIssued": "Cette application ne conserve pas de secret. Indiquez-lui l’ID client et l’émetteur.",
   "identity.sso.issuerLabel": "Émetteur",
-  "identity.sso.howToConfigure": "Dans l’outil, sélectionnez OpenID Connect, saisissez l’émetteur, l’ID client et le secret, puis demandez les portées openid, profile, email ou groups. L’outil trouve les autres informations à l’adresse /.well-known/openid-configuration de l’émetteur.",
+  "identity.sso.howToConfigure":
+    "Dans l’outil, sélectionnez OpenID Connect, saisissez l’émetteur, l’ID client et le secret, puis demandez les portées openid, profile, email ou groups. L’outil trouve les autres informations à l’adresse /.well-known/openid-configuration de l’émetteur.",
   "identity.browsers.title": "Navigateurs pour les fichiers protégés",
-  "identity.browsers.lead": "Les fichiers protégés s’ouvrent uniquement dans les navigateurs validés par un approbateur. Chaque navigateur fait une demande unique avec votre clé de sécurité ou le verrouillage de votre appareil, puis renouvelle la vérification de temps à autre.",
+  "identity.browsers.lead":
+    "Les fichiers protégés s’ouvrent uniquement dans les navigateurs validés par un approbateur. Chaque navigateur fait une demande unique avec votre clé de sécurité ou le verrouillage de votre appareil, puis renouvelle la vérification de temps à autre.",
   "identity.browsers.askTitle": "Demander à ouvrir les fichiers protégés dans ce navigateur",
-  "identity.browsers.askLead": "{count, plural, one {Un emplacement protégé demande} other {# emplacements protégés demandent}} l’approbation de ce navigateur. Utilisez votre clé de sécurité ou le verrouillage de votre appareil pour la vérification. Un approbateur validera ensuite le navigateur.",
+  "identity.browsers.askLead":
+    "{count, plural, one {Un emplacement protégé demande} other {# emplacements protégés demandent}} l’approbation de ce navigateur. Utilisez votre clé de sécurité ou le verrouillage de votre appareil pour la vérification. Un approbateur validera ensuite le navigateur.",
   "identity.browsers.ask": "Demander l’approbation",
   "identity.browsers.asked": "Demande envoyée. Un approbateur validera ce navigateur.",
-  "identity.browsers.noAuthenticator": "Ce navigateur ne permet pas d’utiliser une clé de sécurité ni le verrouillage de l’appareil. Il ne peut donc pas être approuvé.",
-  "identity.browsers.unavailable": "Les navigateurs pour fichiers protégés ne sont pas disponibles dans cet espace de travail.",
+  "identity.browsers.noAuthenticator":
+    "Ce navigateur ne permet pas d’utiliser une clé de sécurité ni le verrouillage de l’appareil. Il ne peut donc pas être approuvé.",
+  "identity.browsers.unavailable":
+    "Les navigateurs pour fichiers protégés ne sont pas disponibles dans cet espace de travail.",
   "identity.browsers.none": "Aucun de vos navigateurs n’a demandé à ouvrir des fichiers protégés.",
   "identity.browsers.generic": "Navigateur",
   "identity.browsers.unknownSystem": "Système inconnu",
   "identity.browsers.noKey": "Ce navigateur n’a pas encore de clé.",
-  "identity.browsers.revokeNeedsAuthenticator": "Pour révoquer un navigateur, utilisez un authentificateur déjà enregistré.",
+  "identity.browsers.revokeNeedsAuthenticator":
+    "Pour révoquer un navigateur, utilisez un authentificateur déjà enregistré.",
   "identity.browsers.serverError": "Le serveur de l’espace de travail a renvoyé une erreur (HTTP {status}).",
   "identity.browsers.failed": "Impossible de vérifier le navigateur. Réessayez.",
   "identity.browsers.name": "{name} sur {system}",
@@ -468,7 +544,8 @@ export default {
   "identity.browsers.revoke": "Se déconnecter",
   "identity.browsers.revokeOf": "Déconnecter {name} sur {system}",
   "identity.browsers.revokedNow": "Déconnexion effectuée. Ce navigateur ne peut plus ouvrir de fichiers protégés.",
-  "identity.browsers.howToAsk": "Pour faire approuver ce navigateur, ouvrez ici un fichier protégé. Vous pourrez alors envoyer une demande.",
+  "identity.browsers.howToAsk":
+    "Pour faire approuver ce navigateur, ouvrez ici un fichier protégé. Vous pourrez alors envoyer une demande.",
   "identity.platformLink.title": "Associer votre compte de chat",
   "identity.platformLink.review": "Vérifier les comptes à associer",
   "identity.platformLink.speaker": "Compte de chat",
@@ -481,9 +558,12 @@ export default {
   "identity.platformLink.declined": "Accès refusé. Vous pouvez fermer cette page.",
   "identity.platformLink.loading": "Vérification du lien…",
   "identity.platformLink.done": "Votre compte de chat est associé. Vous pouvez revenir à la conversation.",
-  "identity.platformLink.unavailable": "Ce lien a déjà été utilisé, a expiré ou n’est pas disponible dans cette organisation. Mentionnez à nouveau l’application pour obtenir un nouveau lien.",
-  "identity.platformLink.changed": "Votre compte ou les accès demandés ont changé. Rechargez cette page pour les vérifier de nouveau.",
-  "identity.platformLink.failed": "L’espace de travail n’a pas pu vérifier le lien. Rechargez cette page pour réessayer.",
+  "identity.platformLink.unavailable":
+    "Ce lien a déjà été utilisé, a expiré ou n’est pas disponible dans cette organisation. Mentionnez à nouveau l’application pour obtenir un nouveau lien.",
+  "identity.platformLink.changed":
+    "Votre compte ou les accès demandés ont changé. Rechargez cette page pour les vérifier de nouveau.",
+  "identity.platformLink.failed":
+    "L’espace de travail n’a pas pu vérifier le lien. Rechargez cette page pour réessayer.",
   "identity.platformTask.title": "Tâche",
   "identity.platformTask.namedTitle": "Tâche avec {name}",
   "identity.platformTask.mention": "Votre mention",
@@ -506,17 +586,20 @@ export default {
   "identity.platformTask.loading": "Chargement de la tâche…",
   "identity.platformTask.missing": "Tâche introuvable.",
   "identity.platformTask.loadFailed": "Impossible de charger la tâche. Rechargez la page pour réessayer.",
-  "identity.platformTask.answerUnavailable": "Votre agent ne peut pas recevoir votre réponse pour le moment. Réessayez plus tard.",
+  "identity.platformTask.answerUnavailable":
+    "Votre agent ne peut pas recevoir votre réponse pour le moment. Réessayez plus tard.",
   "identity.platformTask.answerChanged": "La question a changé. Relisez-la avant de répondre.",
   "identity.platformTask.actionFailed": "Impossible de mettre à jour la tâche. Vérifiez son état et réessayez.",
   "identity.platformTask.input": "Contenu à utiliser",
   "identity.platformTask.answer": "Réponse de votre agent",
-  "identity.platformTask.private": "Votre agent vous a répondu ici en privé. Les autres participants ne verront cette réponse que si vous la publiez.",
+  "identity.platformTask.private":
+    "Votre agent vous a répondu ici en privé. Les autres participants ne verront cette réponse que si vous la publiez.",
   "identity.platformTask.post": "Publier dans la conversation",
   "identity.platformTask.posted": "Publication de votre réponse dans la conversation.",
   "identity.request.heading": "Demandes",
   "identity.request.loading": "Chargement…",
-  "identity.request.missing": "Cette demande n’existe pas ou vous n’êtes pas autorisé à la consulter ou à statuer dessus.",
+  "identity.request.missing":
+    "Cette demande n’existe pas ou vous n’êtes pas autorisé à la consulter ou à statuer dessus.",
   "identity.request.loadFailed": "Échec du chargement. Rechargez la page pour réessayer.",
   "identity.request.actionFailed": "L’opération a échoué. Vérifiez l’état de la demande et réessayez.",
   "identity.request.all": "Toutes les demandes",
@@ -539,10 +622,12 @@ export default {
   "identity.request.title.exception": "{who} demande une exception à une règle",
   "identity.request.title.grant": "{who} demande une autorisation",
   "identity.request.title.plan": "{who} vous demande d’approuver un plan",
-  "identity.request.title.access": "{who} demande à {access, select, edit {modifier} comment {commenter} other {ouvrir}} {named, select, yes {« {name} »} other {un fichier}}",
+  "identity.request.title.access":
+    "{who} demande à {access, select, edit {modifier} comment {commenter} other {ouvrir}} {named, select, yes {« {name} »} other {un fichier}}",
   "identity.request.message": "Son message",
   "identity.request.reply.body": "Réponse à envoyer",
-  "identity.request.reply.revise": "Ouvrez le chat privé avec l’assistant pour raccourcir cette réponse et redemander l’approbation.",
+  "identity.request.reply.revise":
+    "Ouvrez le chat privé avec l’assistant pour raccourcir cette réponse et redemander l’approbation.",
   "identity.request.openFile": "Ouvrir le fichier",
   "identity.request.fact.for": "Pour le compte de",
   "identity.request.fact.resource": "Ressource",
@@ -556,20 +641,28 @@ export default {
   "identity.request.mail.preview": "Aperçu de l’e-mail",
   "identity.request.mail.noSubject": "(Sans objet)",
   "identity.request.meeting.highlights": "Points clés de la réunion à envoyer",
-  "identity.request.meeting.unavailable": "Le texte approuvé est indisponible. Rouvrez le compte rendu pour demander la révision de la version actuelle.",
+  "identity.request.meeting.unavailable":
+    "Le texte approuvé est indisponible. Rouvrez le compte rendu pour demander la révision de la version actuelle.",
   "identity.request.mail.body": "Corps de l’e-mail",
   "identity.request.mail.empty": "(Message vide)",
-  "identity.request.mail.unavailable": "Impossible d’afficher l’e-mail complet. Rechargez la demande. Si l’aperçu reste indisponible, demandez à l’expéditeur de renvoyer la demande.",
-  "identity.request.decider.taskOwner": "Le responsable désigné de la tâche ou, si le poste est vacant, les administrateurs actuels de l’organisation",
+  "identity.request.mail.unavailable":
+    "Impossible d’afficher l’e-mail complet. Rechargez la demande. Si l’aperçu reste indisponible, demandez à l’expéditeur de renvoyer la demande.",
+  "identity.request.decider.taskOwner":
+    "Le responsable désigné de la tâche ou, si le poste est vacant, les administrateurs actuels de l’organisation",
   "identity.request.fact.guests": "Invités",
-  "identity.request.calendar.title": "{who} souhaite {action, select, create {planifier} update {modifier} other {annuler}} un événement",
-  "identity.request.calendar.approve": "Approuver {action, select, create {la planification} update {les modifications} other {l’annulation}}",
-  "identity.request.calendar.effect": "Après approbation, {action, select, create {cet événement sera ajouté à l’agenda.} update {les modifications affichées seront appliquées à cet événement.} other {cet événement sera annulé.}} Toute modification de la demande nécessite une nouvelle approbation.",
+  "identity.request.calendar.title":
+    "{who} souhaite {action, select, create {planifier} update {modifier} other {annuler}} un événement",
+  "identity.request.calendar.approve":
+    "Approuver {action, select, create {la planification} update {les modifications} other {l’annulation}}",
+  "identity.request.calendar.effect":
+    "Après approbation, {action, select, create {cet événement sera ajouté à l’agenda.} update {les modifications affichées seront appliquées à cet événement.} other {cet événement sera annulé.}} Toute modification de la demande nécessite une nouvelle approbation.",
   "identity.request.calendar.untitled": "Événement sans titre",
   "identity.request.calendar.scope": "S’applique à",
-  "identity.request.calendar.scopeValue": "{scope, select, this {Cette occurrence uniquement} following {Cette occurrence et les suivantes} other {Toutes les occurrences}}",
+  "identity.request.calendar.scopeValue":
+    "{scope, select, this {Cette occurrence uniquement} following {Cette occurrence et les suivantes} other {Toutes les occurrences}}",
   "identity.request.fact.review": "Motif de l’approbation requise",
-  "identity.request.organizationReview": "Cette tâche de l’organisation nécessite une décision de la personne chargée de son examen.",
+  "identity.request.organizationReview":
+    "Cette tâche de l’organisation nécessite une décision de la personne chargée de son examen.",
   "identity.request.calendar.name": "Agenda",
   "identity.request.calendar.event": "Événement",
   "identity.request.calendar.current": "Heure actuelle",
@@ -591,10 +684,12 @@ export default {
   "identity.request.file.version": "Version",
   "identity.request.file.due": "Échéance de l’examen",
   "identity.request.file.approve": "Approuver cette version",
-  "identity.request.file.effect": "Votre décision s’applique à cette version. Le fichier sera verrouillé une fois toutes les approbations requises obtenues.",
+  "identity.request.file.effect":
+    "Votre décision s’applique à cette version. Le fichier sera verrouillé une fois toutes les approbations requises obtenues.",
   "identity.request.fact.targetVersion": "Version à modifier",
   "identity.request.fact.rule": "Règle",
-  "identity.request.fact.ruleLevel": "{rule}, {level, select, deployment {définie au niveau du déploiement} organization {définie par l’organisation} group {définie par un groupe} person {définie par vous} other {par défaut}}",
+  "identity.request.fact.ruleLevel":
+    "{rule}, {level, select, deployment {définie au niveau du déploiement} organization {définie par l’organisation} group {définie par un groupe} person {définie par vous} other {par défaut}}",
   "identity.request.fact.deciders": "Qui décide",
   "identity.request.fact.until": "En attente jusqu’au",
   "identity.request.fact.decidedBy": "Décision prise par",
@@ -610,12 +705,16 @@ export default {
   "identity.request.state.approved": "Approuvé",
   "identity.request.state.lapsed": "Personne ne s’est prononcé à temps. La demande a expiré.",
   "identity.request.state.cancelled": "Demande retirée",
-  "identity.request.effect.confirmation": "L’approbation autorise une seule exécution de cette action. Toute modification nécessite une nouvelle approbation.",
-  "identity.request.effect.mail": "L’approbation envoie une fois l’e-mail ci-dessus. Toute modification du contenu ou des destinataires nécessite une nouvelle approbation.",
-  "identity.request.effect.exception": "L’approbation autorise une seule exécution de cette action par dérogation à la règle.",
+  "identity.request.effect.confirmation":
+    "L’approbation autorise une seule exécution de cette action. Toute modification nécessite une nouvelle approbation.",
+  "identity.request.effect.mail":
+    "L’approbation envoie une fois l’e-mail ci-dessus. Toute modification du contenu ou des destinataires nécessite une nouvelle approbation.",
+  "identity.request.effect.exception":
+    "L’approbation autorise une seule exécution de cette action par dérogation à la règle.",
   "identity.request.effect.grant": "L’approbation accorde l’autorisation demandée.",
   "identity.request.effect.access": "L’approbation partage le fichier avec les demandeurs à ce niveau d’accès.",
-  "identity.request.effect.plan": "L’approbation autorise l’exécution de chaque action une fois, dans cet ordre et en votre nom. Toute autre action nécessite une nouvelle approbation.",
+  "identity.request.effect.plan":
+    "L’approbation autorise l’exécution de chaque action une fois, dans cet ordre et en votre nom. Toute autre action nécessite une nouvelle approbation.",
   "identity.request.plan.acts": "Actions prévues",
   "identity.request.plan.why": "Motif : {why}",
   "identity.request.plan.on": "Sur {type} {id}",
@@ -627,10 +726,13 @@ export default {
   "identity.request.approve.mail": "Approuver l’envoi à {count, plural, =1 {{recipient}} other {# destinataires}}",
   "identity.request.approve.once.to": "Autoriser cet envoi unique à {recipients}",
   "identity.request.approve.plan": "Autoriser {count, plural, =1 {cette action} other {ces # actions}}",
-  "identity.request.approve.access": "Autoriser {who} à {access, select, edit {modifier} comment {commenter} other {ouvrir}} le fichier",
+  "identity.request.approve.access":
+    "Autoriser {who} à {access, select, edit {modifier} comment {commenter} other {ouvrir}} le fichier",
   "identity.agents.title": "Autorisations et approbations",
-  "identity.agents.lead": "Choisissez ce que les assistants et les applications connectées peuvent faire en votre nom et quand ils doivent demander votre approbation.",
-  "identity.agents.noAccounts": "Cet espace de travail n’a pas de comptes. Tous les programmes de cet ordinateur agissent en votre nom sans connexion. Seul votre propre agent est donc identifiable ici.",
+  "identity.agents.lead":
+    "Choisissez ce que les assistants et les applications connectées peuvent faire en votre nom et quand ils doivent demander votre approbation.",
+  "identity.agents.noAccounts":
+    "Cet espace de travail n’a pas de comptes. Tous les programmes de cet ordinateur agissent en votre nom sans connexion. Seul votre propre agent est donc identifiable ici.",
   "identity.agents.loading": "Chargement…",
   "identity.agents.tab.activity": "Journal d’activité",
   "identity.agents.none": "Aucun agent ni aucune application n’agit encore en votre nom.",
@@ -642,19 +744,23 @@ export default {
   "identity.agents.state.active": "Actif",
   "identity.agents.state.paused": "En pause",
   "identity.agents.state.suspended": "Suspendu",
-  "identity.agents.pausedSince": "Le chat et les tâches en arrière-plan sont en pause depuis le {date}. Vous pouvez toujours consulter les actions passées dans le journal d’activité.",
+  "identity.agents.pausedSince":
+    "Le chat et les tâches en arrière-plan sont en pause depuis le {date}. Vous pouvez toujours consulter les actions passées dans le journal d’activité.",
   "identity.agents.suspended": "Suspendu tant que vous n’êtes pas membre actif de cette organisation.",
   "identity.agents.insideMay": "Votre agent utilise vos droits d’accès dans les limites des règles ci-dessous.",
-  "identity.agents.pauseEffect": "La mise en pause de {agent} désactive le chat et les tâches en arrière-plan et met fin aux mandats en cours.",
+  "identity.agents.pauseEffect":
+    "La mise en pause de {agent} désactive le chat et les tâches en arrière-plan et met fin aux mandats en cours.",
   "identity.agents.pauseOf": "Mettre {agent} en pause",
   "identity.agents.resumeOf": "Réactiver {agent}",
   "identity.agents.elsewhere": "Passez à {organization} pour modifier ce paramètre.",
   "identity.agents.granted": "Connexion établie le {date}",
   "identity.agents.lastUsed": "Dernière utilisation le {date}",
   "identity.agents.neverUsed": "Pas encore utilisé",
-  "identity.agents.signInOnly": "L’application vous identifie à la connexion. Elle ne peut effectuer aucune action dans l’espace de travail.",
+  "identity.agents.signInOnly":
+    "L’application vous identifie à la connexion. Elle ne peut effectuer aucune action dans l’espace de travail.",
   "identity.agents.itemsOf": "Actions autorisées pour {agent}",
-  "identity.agents.noItems": "Aucune action n’est possible pour le moment, car toutes les autorisations ont expiré ou ont été révoquées.",
+  "identity.agents.noItems":
+    "Aucune action n’est possible pour le moment, car toutes les autorisations ont expiré ou ont été révoquées.",
   "identity.agents.everything": "Toutes les opérations de lecture et d’écriture autorisées pour votre compte",
   "identity.agents.everythingRead": "Lire tout ce que votre compte peut lire",
   "identity.agents.toward.organization": "Uniquement pour les membres de cette organisation",
@@ -665,13 +771,17 @@ export default {
   "identity.agents.ends": "Expire le {date}",
   "identity.agents.untilRevoked": "Jusqu’à révocation de votre part",
   "identity.agents.appointments": "Mandats",
-  "identity.agents.appointmentsLead": "Pour chaque réunion ou espace, voyez ce que votre agent fait en votre nom sans demander, ce qui exige votre accord et ce qu’il ne fait jamais. La révocation d’un mandat prend effet dès l’action suivante.",
+  "identity.agents.appointmentsLead":
+    "Pour chaque réunion ou espace, voyez ce que votre agent fait en votre nom sans demander, ce qui exige votre accord et ce qu’il ne fait jamais. La révocation d’un mandat prend effet dès l’action suivante.",
   "identity.agents.appointmentsEnded": "{count, plural, one {# mandat terminé} other {# mandats terminés}}",
-  "identity.agents.appointment.title": "{role, select, host {Anime} attendee {Participe à votre place à} spaceAgent {Gère} other {Agit dans}} {place}",
+  "identity.agents.appointment.title":
+    "{role, select, host {Anime} attendee {Participe à votre place à} spaceAgent {Gère} other {Agit dans}} {place}",
   "identity.agents.appointment.place.rtc.call": "une réunion",
   "identity.agents.appointment.place.chat.conversation": "un espace de discussion",
-  "identity.agents.appointment.source": "Mandat {source, select, consent {confié par vous} administrator {confié par un administrateur} other {établi par une règle}}",
-  "identity.agents.appointment.ended": "Terminé le {date} : {reason, select, stopped {mandat révoqué} expired {mandat expiré} place_ended {réunion ou espace terminé} appointer_left {la personne à l’origine du mandat n’est plus habilitée} agent_paused {votre agent a été mis en pause} removed {votre agent a été retiré} replaced {mandat remplacé par un autre} other {mandat terminé}}",
+  "identity.agents.appointment.source":
+    "Mandat {source, select, consent {confié par vous} administrator {confié par un administrateur} other {établi par une règle}}",
+  "identity.agents.appointment.ended":
+    "Terminé le {date} : {reason, select, stopped {mandat révoqué} expired {mandat expiré} place_ended {réunion ou espace terminé} appointer_left {la personne à l’origine du mandat n’est plus habilitée} agent_paused {votre agent a été mis en pause} removed {votre agent a été retiré} replaced {mandat remplacé par un autre} other {mandat terminé}}",
   "identity.agents.appointment.free": "Sans demander : {acts}",
   "identity.agents.appointment.ask": "Demande d’abord : {acts}",
   "identity.agents.appointment.never": "Jamais : {acts}",
@@ -683,27 +793,32 @@ export default {
   "identity.agents.narrow": "Restreindre",
   "identity.agents.narrowOf": "Restreindre pour {agent} dans {organization} : {what}",
   "identity.agents.narrowTitle": "Restreindre cette autorisation",
-  "identity.agents.narrowLead": "Vous pouvez uniquement réduire sa portée. Pour l’élargir, l’application vous redemandera votre accord.",
+  "identity.agents.narrowLead":
+    "Vous pouvez uniquement réduire sa portée. Pour l’élargir, l’application vous redemandera votre accord.",
   "identity.agents.narrowActs": "Actions à conserver",
   "identity.agents.narrowEnd": "Date de fin",
   "identity.agents.narrowConfirm": "Me demander avant chaque utilisation",
   "identity.agents.save": "Enregistrer",
   "identity.agents.cancel": "Annuler",
-  "identity.agents.ended": "{count, plural, one {# autorisation expirée ou retirée} other {# autorisations expirées ou retirées}}",
+  "identity.agents.ended":
+    "{count, plural, one {# autorisation expirée ou retirée} other {# autorisations expirées ou retirées}}",
   "identity.agents.takenBack": "Retiré le {date}",
   "identity.agents.expired": "Expiré le {date}",
   "identity.agents.disconnect": "Déconnecter",
   "identity.agents.trustedUntil": "Approuvé jusqu’à {time}",
-  "identity.agents.trustedLead": "Vous avez accordé votre confiance au terminal utilisé pour la connexion. D’ici là, les actions soumises à confirmation, comme la suppression définitive ou l’envoi hors de l’espace de travail, s’exécuteront sans vous demander votre accord. Les interdictions restent en vigueur.",
+  "identity.agents.trustedLead":
+    "Vous avez accordé votre confiance au terminal utilisé pour la connexion. D’ici là, les actions soumises à confirmation, comme la suppression définitive ou l’envoi hors de l’espace de travail, s’exécuteront sans vous demander votre accord. Les interdictions restent en vigueur.",
   "identity.agents.stopTrusting": "Ne plus faire confiance",
   "identity.agents.stopTrustingOf": "Ne plus faire confiance au terminal de {agent} dans {organization}",
-  "identity.agents.step.trusted": "Action effectuée sans confirmation, car vous avez accordé votre confiance au terminal d’origine.",
+  "identity.agents.step.trusted":
+    "Action effectuée sans confirmation, car vous avez accordé votre confiance au terminal d’origine.",
   "identity.agents.disconnectOfIn": "Déconnecter {agent} dans {organization}",
   "identity.agents.activityOf": "Activité de {agent}",
   "identity.agents.filterRules": "Filtrer les règles",
   "identity.agents.noRules": "Aucune règle ne correspond à votre recherche.",
   "identity.agents.rules": "Règles pour vos agents",
-  "identity.agents.rulesLead": "Ces règles s’appliquent à tous les agents et applications qui agissent en votre nom dans {organization}. La règle la plus stricte prévaut.",
+  "identity.agents.rulesLead":
+    "Ces règles s’appliquent à tous les agents et applications qui agissent en votre nom dans {organization}. La règle la plus stricte prévaut.",
   "identity.agents.effect.none": "Lecture",
   "identity.agents.effect.write": "Modifications dans l’espace de travail",
   "identity.agents.effect.external": "Actions ayant un effet hors de l’espace de travail",
@@ -730,10 +845,12 @@ export default {
   "identity.agents.task.organization": "{when}, {agent} a effectué cette action au nom de l’organisation : {what}.",
   "identity.agents.task.andMore": "{what} et {count, plural, one {# autre étape} other {# autres étapes}}",
   "identity.agents.task.done": "{count, plural, =1 {Terminé.} other {# étapes terminées.}}",
-  "identity.agents.task.waiting": "{count, plural, one {# étape attend une réponse.} other {# étapes attendent une réponse.}}",
+  "identity.agents.task.waiting":
+    "{count, plural, one {# étape attend une réponse.} other {# étapes attendent une réponse.}}",
   "identity.agents.task.refused": "{count, plural, one {# étape refusée.} other {# étapes refusées.}}",
   "identity.agents.task.failed": "{count, plural, one {# étape a échoué.} other {# étapes ont échoué.}}",
-  "identity.agents.task.decided": "{count, plural, one {# décision prise} other {# décisions prises}} sans exécuter d’action.",
+  "identity.agents.task.decided":
+    "{count, plural, one {# décision prise} other {# décisions prises}} sans exécuter d’action.",
   "identity.agents.task.running": "Toujours en cours.",
   "identity.agents.state.done": "Terminé",
   "identity.agents.state.waiting": "En attente",
@@ -773,14 +890,17 @@ export default {
   "identity.agents.step.recipients": "À {names}",
   "identity.agents.step.outside": "Via la connexion {connection}",
   "identity.agents.step.revision": "Version {revision}",
-  "identity.agents.step.attempts": "Les {count} enregistrements correspondent à plusieurs tentatives d’une seule action, pas à {count} actions distinctes.",
+  "identity.agents.step.attempts":
+    "Les {count} enregistrements correspondent à plusieurs tentatives d’une seule action, pas à {count} actions distinctes.",
   "identity.agents.step.queued": "Exécuté en tant que tâche {task}",
   "identity.agents.step.queuedState": "Exécuté en tant que tâche {task}. État actuel : {state}",
-  "identity.agents.step.request": "En attente de la demande {request}. Répondez sur la page de traitement des demandes.",
+  "identity.agents.step.request":
+    "En attente de la demande {request}. Répondez sur la page de traitement des demandes.",
   "identity.agents.step.rule": "Règle {rule}, {level}",
   "identity.agents.step.why.sign_in": "L’agent n’était pas connecté.",
   "identity.agents.step.why.approve_yourself": "Vous n’avez pas autorisé cette action.",
-  "identity.agents.step.why.ask_resource_owner": "Vous n’avez pas accès à ce contenu. Son propriétaire peut vous accorder l’accès.",
+  "identity.agents.step.why.ask_resource_owner":
+    "Vous n’avez pas accès à ce contenu. Son propriétaire peut vous accorder l’accès.",
   "identity.agents.step.why.ask_admin": "Un administrateur doit autoriser cette action.",
   "identity.agents.step.why.forbidden_by_policy": "Une règle interdit cette action.",
   "identity.agents.step.why.not_enabled": "Cette fonction est désactivée pour l’organisation.",
@@ -795,16 +915,20 @@ export default {
   "identity.agents.sa.activityOf": "Activité de {name}",
   "identity.agents.sa.none": "Ce compte de service n’a encore effectué aucune action.",
   "identity.connect.agentsTitle": "Actions autorisées pour vos assistants",
-  "identity.connect.agentsLead": "Vérifiez les accès de chaque assistant ou application, modifiez ses autorisations ou déconnectez-le.",
+  "identity.connect.agentsLead":
+    "Vérifiez les accès de chaque assistant ou application, modifiez ses autorisations ou déconnectez-le.",
   "identity.connect.agentsOpen": "Autorisations et approbations",
   "identity.agents.scopes": "Autorisations de ses jetons : {scopes}",
   "identity.agents.step.sources": "L’agent a consulté {count, plural, one {# source} other {# sources}} pour décider.",
   "identity.agents.unnamed": "une ressource que vous ne pouvez pas voir ici",
-  "identity.agents.activityIn": "Actions de vos agents en votre nom dans {organization}. Changez d’organisation dans le menu du compte pour consulter une autre activité.",
+  "identity.agents.activityIn":
+    "Actions de vos agents en votre nom dans {organization}. Changez d’organisation dans le menu du compte pour consulter une autre activité.",
   "identity.agents.step.resource": "Ressource",
-  "identity.platformSetup.lead": "Connectez les services de chat de votre entreprise. Un webhook publie dans une seule conversation. Une application installée sur le compte de l’entreprise peut publier dans plusieurs conversations et recevoir des mentions.",
+  "identity.platformSetup.lead":
+    "Connectez les services de chat de votre entreprise. Un webhook publie dans une seule conversation. Une application installée sur le compte de l’entreprise peut publier dans plusieurs conversations et recevoir des mentions.",
   "identity.platformTarget.title": "Destinations",
-  "identity.platformTarget.lead": "Conversations des plateformes de chat auxquelles les membres peuvent envoyer des messages. Seuls les noms s’affichent, jamais les adresses ou les ID.",
+  "identity.platformTarget.lead":
+    "Conversations des plateformes de chat auxquelles les membres peuvent envoyer des messages. Seuls les noms s’affichent, jamais les adresses ou les ID.",
   "identity.platformTarget.addWebhook": "Ajouter un webhook",
   "identity.platformTarget.addConversation": "Ajouter une conversation depuis une application",
   "identity.platformTarget.empty": "Votre organisation n’a aucune destination de chat.",
@@ -818,26 +942,35 @@ export default {
   "identity.platformTarget.audience.groups": "Membres des groupes choisis",
   "identity.platformTarget.audience.rules": "Règles de conversation uniquement",
   "identity.platformTarget.audience.groupsNamed": "Membres de {groups}",
-  "identity.platformTarget.guestsNever": "Les invités ne peuvent jamais envoyer de messages hors de l’espace de travail.",
+  "identity.platformTarget.guestsNever":
+    "Les invités ne peuvent jamais envoyer de messages hors de l’espace de travail.",
   "identity.platformTarget.notTested": "Non testé",
   "identity.platformTarget.sentAt": "Envoyé à {time}",
   "identity.platformTarget.failedAt": "Échec de l’envoi à {time} : {reason}",
-  "identity.platformTarget.why.not_in_conversation": "L’application ne fait pas partie de la conversation. Ajoutez-la, puis réessayez.",
+  "identity.platformTarget.why.not_in_conversation":
+    "L’application ne fait pas partie de la conversation. Ajoutez-la, puis réessayez.",
   "identity.platformTarget.why.may_not_post": "La plateforme ne l’autorise pas à publier dans cette conversation.",
   "identity.platformTarget.why.removed": "Le webhook ou la conversation a été supprimé de la plateforme.",
   "identity.platformTarget.why.credentials_refused": "La plateforme a refusé les identifiants.",
-  "identity.platformTarget.why.rate_limited": "La plateforme a limité la fréquence d’envoi. Patientez un instant et réessayez.",
+  "identity.platformTarget.why.rate_limited":
+    "La plateforme a limité la fréquence d’envoi. Patientez un instant et réessayez.",
   "identity.platformTarget.why.connection_off": "L’application installée est désactivée ou n’est pas encore prête.",
   "identity.platformTarget.why.unreachable": "Impossible de joindre la plateforme.",
   "identity.platformTarget.audience.rulesNamed": "Règles créées par les membres de {groups}",
-  "identity.platformTarget.audience.ruleGroups": "Les membres des groupes choisis peuvent créer des règles pour cette destination. Sans sélection, tous les membres le peuvent.",
-  "identity.platformTarget.why.missing_permission": "Il manque une autorisation à l’application. Mettez à jour ses niveaux d’accès sur la plateforme, puis réinstallez-la.",
-  "identity.platformTarget.why.not_allowed": "L’expéditeur n’est plus autorisé à envoyer des messages à cette destination.",
-  "identity.platformTarget.why.unknown": "La livraison n’a pas pu être confirmée. Vérifiez la conversation d’origine avant de continuer.",
+  "identity.platformTarget.audience.ruleGroups":
+    "Les membres des groupes choisis peuvent créer des règles pour cette destination. Sans sélection, tous les membres le peuvent.",
+  "identity.platformTarget.why.missing_permission":
+    "Il manque une autorisation à l’application. Mettez à jour ses niveaux d’accès sur la plateforme, puis réinstallez-la.",
+  "identity.platformTarget.why.not_allowed":
+    "L’expéditeur n’est plus autorisé à envoyer des messages à cette destination.",
+  "identity.platformTarget.why.unknown":
+    "La livraison n’a pas pu être confirmée. Vérifiez la conversation d’origine avant de continuer.",
   "identity.platformTarget.secret.signingSecret": "Secret de signature",
-  "identity.platformTarget.webhookLead": "Collez l’adresse du webhook entrant fournie par la plateforme et nommez la conversation de destination. Un webhook peut uniquement envoyer des messages.",
+  "identity.platformTarget.webhookLead":
+    "Collez l’adresse du webhook entrant fournie par la plateforme et nommez la conversation de destination. Un webhook peut uniquement envoyer des messages.",
   "identity.platformTarget.address": "Adresse du webhook",
-  "identity.platformTarget.addressNote": "Cette adresse est confidentielle. Elle ne sera plus affichée, ni pour vous ni pour personne d’autre.",
+  "identity.platformTarget.addressNote":
+    "Cette adresse est confidentielle. Elle ne sera plus affichée, ni pour vous ni pour personne d’autre.",
   "identity.platformTarget.secretRequired": "{name}",
   "identity.platformTarget.secretOptional": "{name} (si le webhook vérifie les signatures)",
   "identity.platformTarget.conversationName": "Nom de la conversation",
@@ -855,34 +988,46 @@ export default {
   "identity.platformTarget.addNamed": "Ajouter {name}",
   "identity.platformTarget.test": "Tester",
   "identity.platformTarget.sendTest": "Envoyer un message de test",
-  "identity.platformTarget.scopeNote.googlechat": "Google exige l’autorisation de gestion des espaces pour indiquer si un espace est privé. OWS utilise cet identifiant uniquement en lecture.",
+  "identity.platformTarget.scopeNote.googlechat":
+    "Google exige l’autorisation de gestion des espaces pour indiquer si un espace est privé. OWS utilise cet identifiant uniquement en lecture.",
   "identity.platformTarget.privateText": "Recevoir les messages texte d’un espace privé",
   "identity.platformTarget.requiresPairing": "Association d’espace requise",
-  "identity.platformTarget.sourceWhy.not_allowed": "Choisissez un espace de l’organisation configurée, accessible uniquement sur invitation et fermé aux utilisateurs externes.",
-  "identity.platformTarget.sourceWhy.unknown": "Le fournisseur n’a pas pu confirmer l’accès. Vérifiez cette installation et réessayez.",
+  "identity.platformTarget.sourceWhy.not_allowed":
+    "Choisissez un espace de l’organisation configurée, accessible uniquement sur invitation et fermé aux utilisateurs externes.",
+  "identity.platformTarget.sourceWhy.unknown":
+    "Le fournisseur n’a pas pu confirmer l’accès. Vérifiez cette installation et réessayez.",
   "identity.platformTarget.sourceTitle": "Source d’événements d’un espace privé",
   "identity.platformTarget.writeTitle": "Envoi dans ce canal privé",
-  "identity.platformTarget.write.off": "La réception peut fonctionner seule. Activez l’envoi par le bot dans ce canal pour permettre aux gestionnaires d’espace de créer des règles de texte bidirectionnelles.",
-  "identity.platformTarget.write.waiting": "Dans {platform}, créez une publication principale dans ce canal privé. Mentionnez le bot installé, puis collez cette commande. Elle expire dans 15 minutes.",
-  "identity.platformTarget.write.received": "Une activité du bot a été reçue. Comparez-la à la publication d’origine du canal et envoyez un message de test pour activer ce routage.",
-  "identity.platformTarget.write.checking": "Un envoi de test a été tenté. Vérifiez à nouveau l’accusé de réception. OWS ne renvoie rien tant que le résultat est inconnu.",
-  "identity.platformTarget.write.ready": "La publication de test du bot a été vérifiée dans ce canal privé. Un gestionnaire d’espace OWS peut désormais activer le texte bidirectionnel en créant une règle.",
+  "identity.platformTarget.write.off":
+    "La réception peut fonctionner seule. Activez l’envoi par le bot dans ce canal pour permettre aux gestionnaires d’espace de créer des règles de texte bidirectionnelles.",
+  "identity.platformTarget.write.waiting":
+    "Dans {platform}, créez une publication principale dans ce canal privé. Mentionnez le bot installé, puis collez cette commande. Elle expire dans 15 minutes.",
+  "identity.platformTarget.write.received":
+    "Une activité du bot a été reçue. Comparez-la à la publication d’origine du canal et envoyez un message de test pour activer ce routage.",
+  "identity.platformTarget.write.checking":
+    "Un envoi de test a été tenté. Vérifiez à nouveau l’accusé de réception. OWS ne renvoie rien tant que le résultat est inconnu.",
+  "identity.platformTarget.write.ready":
+    "La publication de test du bot a été vérifiée dans ce canal privé. Un gestionnaire d’espace OWS peut désormais activer le texte bidirectionnel en créant une règle.",
   "identity.platformTarget.write.expired": "La commande de configuration a expiré. Lancez une nouvelle vérification.",
   "identity.platformTarget.writeBegin": "Configurer l’envoi par le bot",
   "identity.platformTarget.writeCheck": "Envoyer le test et activer",
   "identity.platformTarget.writeRefresh": "Vérifier l’accusé de réception",
   "identity.platformTarget.writeDisable": "Désactiver l’envoi par le bot",
   "identity.platformTarget.writeUpdate": "Vérifier l’activité du bot",
-  "identity.platformTarget.writeError": "Impossible de vérifier le canal privé, l’appartenance à l’entreprise et le message d’origine du bot. Vérifiez l’installation et les autorisations, puis réessayez.",
+  "identity.platformTarget.writeError":
+    "Impossible de vérifier le canal privé, l’appartenance à l’entreprise et le message d’origine du bot. Vérifiez l’installation et les autorisations, puis réessayez.",
   "identity.platformTarget.sourceCheck": "Vérifier l’accès en lecture",
-  "identity.platformTarget.sourceScopes": "L’administrateur de la plateforme doit approuver ces autorisations et ajouter l’application à cet espace privé.",
-  "identity.platformTarget.sourceReady": "L’application peut lire cet espace privé et ses événements. Un gestionnaire peut l’associer à un espace OWS.",
+  "identity.platformTarget.sourceScopes":
+    "L’administrateur de la plateforme doit approuver ces autorisations et ajouter l’application à cet espace privé.",
+  "identity.platformTarget.sourceReady":
+    "L’application peut lire cet espace privé et ses événements. Un gestionnaire peut l’associer à un espace OWS.",
   "identity.platformTarget.testNote": "Publie un bref message reconnaissable par les participants.",
   "identity.platformTarget.sent": "Message de test envoyé.",
   "identity.platformTarget.notSent": "Non envoyé : {reason}",
   "identity.platformTarget.canTitle": "Actions possibles",
   "identity.platformTarget.webhookCan": "Un webhook envoie uniquement des messages à sa conversation.",
-  "identity.platformTarget.appCan": "Actions prises en charge par l’application de la plateforme dans cette conversation.",
+  "identity.platformTarget.appCan":
+    "Actions prises en charge par l’application de la plateforme dans cette conversation.",
   "identity.platformTarget.can.post": "Envoyer des messages",
   "identity.platformTarget.can.threadReply": "Répondre dans les fils",
   "identity.platformTarget.can.edit": "Modifier les messages envoyés",
@@ -896,11 +1041,15 @@ export default {
   "identity.platformTarget.setHidden": "Défini, ne sera plus affiché",
   "identity.platformTarget.replace": "Remplacer",
   "identity.platformTarget.saveAudience": "Enregistrer",
-  "identity.platformTarget.removeNote": "Plus personne ne pourra envoyer de messages dans cette conversation depuis l’espace de travail. L’adresse et les secrets du webhook seront supprimés.",
+  "identity.platformTarget.removeNote":
+    "Plus personne ne pourra envoyer de messages dans cette conversation depuis l’espace de travail. L’adresse et les secrets du webhook seront supprimés.",
   "identity.platformTarget.missing": "Cette destination n’est pas disponible.",
-  "identity.platformTarget.error.invalid": "Vérifiez votre saisie. L’adresse doit être celle du webhook de la plateforme et le lien doit mener à une conversation accessible à l’application.",
-  "identity.platformTarget.error.conflict": "Une autre destination porte ce nom ou mène à la même conversation. Donnez à celle-ci un nom qui la distingue.",
-  "identity.platformTarget.error.unsupported": "L’application de cette plateforme ne prend pas en charge cette fonction.",
+  "identity.platformTarget.error.invalid":
+    "Vérifiez votre saisie. L’adresse doit être celle du webhook de la plateforme et le lien doit mener à une conversation accessible à l’application.",
+  "identity.platformTarget.error.conflict":
+    "Une autre destination porte ce nom ou mène à la même conversation. Donnez à celle-ci un nom qui la distingue.",
+  "identity.platformTarget.error.unsupported":
+    "L’application de cette plateforme ne prend pas en charge cette fonction.",
   "identity.platformTarget.error.unavailable": "La plateforme n’a pas répondu. Réessayez.",
   "identity.platformTarget.error.missing": "L’installation ou la destination n’existe plus. Actualisez la page.",
   "identity.platformTarget.error.create": "Impossible d’ajouter la destination. Réessayez.",
@@ -913,23 +1062,29 @@ export default {
   "identity.sessions.hours": "{count, plural, one {# heure} other {# heures}}",
   "identity.sessions.days": "{count, plural, one {# jour} other {# jours}}",
   "identity.sessions.web.title": "Gestion des sessions de l’espace de travail",
-  "identity.sessions.web.lead": "Durée de connexion à l’espace de travail dans un navigateur avant une nouvelle authentification. Sur tous les appareils, une session trop ancienne est fermée à la requête suivante.",
+  "identity.sessions.web.lead":
+    "Durée de connexion à l’espace de travail dans un navigateur avant une nouvelle authentification. Sur tous les appareils, une session trop ancienne est fermée à la requête suivante.",
   "identity.sessions.web.label": "Durée de la session Web",
   "identity.sessions.apps.title": "Applications et programmes connectés",
-  "identity.sessions.apps.lead": "Durée avant de devoir se reconnecter dans une application, un assistant ou une ligne de commande associés. Ensuite, les jetons sont refusés et l’application demande une nouvelle connexion. Les autorisations restent valides. Les comptes de service utilisant leurs propres identifiants ne sont pas concernés.",
+  "identity.sessions.apps.lead":
+    "Durée avant de devoir se reconnecter dans une application, un assistant ou une ligne de commande associés. Ensuite, les jetons sont refusés et l’application demande une nouvelle connexion. Les autorisations restent valides. Les comptes de service utilisant leurs propres identifiants ne sont pas concernés.",
   "identity.sessions.apps.scope": "S’applique à",
   "identity.sessions.apps.scope.administration": "Applications ayant des droits d’administration",
   "identity.sessions.apps.scope.all": "Toutes les applications connectées",
-  "identity.sessions.apps.scopeNote": "Les autres applications suivent la durée des sessions Web. Un terminal de confiance conserve sa propre limite, sauf s’il dispose de droits d’administration.",
+  "identity.sessions.apps.scopeNote":
+    "Les autres applications suivent la durée des sessions Web. Un terminal de confiance conserve sa propre limite, sauf s’il dispose de droits d’administration.",
   "identity.sessions.apps.label": "Fréquence de reconnexion",
   "identity.sessions.apps.exempt": "Exempter les applications de confiance",
-  "identity.sessions.apps.exemptNote": "Les applications marquées comme fiables dans le contrôle d’accès des applications restent actives jusqu’à la fin de leur autorisation.",
+  "identity.sessions.apps.exemptNote":
+    "Les applications marquées comme fiables dans le contrôle d’accès des applications restent actives jusqu’à la fin de leur autorisation.",
   "identity.sessions.members.title": "Appareils connectés",
-  "identity.sessions.members.lead": "Consultez les connexions d’un membre à cette organisation. Déconnectez-le d’un navigateur ou de tous les navigateurs et applications associés à cette organisation. Les sessions des autres organisations ne sont ni affichées ni modifiées. Le membre peut se reconnecter aussitôt. Pour l’en empêcher, suspendez-le ou retirez-le dans Utilisateurs.",
+  "identity.sessions.members.lead":
+    "Consultez les connexions d’un membre à cette organisation. Déconnectez-le d’un navigateur ou de tous les navigateurs et applications associés à cette organisation. Les sessions des autres organisations ne sont ni affichées ni modifiées. Le membre peut se reconnecter aussitôt. Pour l’en empêcher, suspendez-le ou retirez-le dans Utilisateurs.",
   "identity.sessions.members.member": "Membre",
   "identity.sessions.members.choose": "Choisir un membre",
   "identity.sessions.members.none": "{name} n’est connecté à cette organisation sur aucun appareil.",
-  "identity.sessions.members.nothingToEnd": "Aucune session ou application connectée à déconnecter pour {name} dans cette organisation.",
+  "identity.sessions.members.nothingToEnd":
+    "Aucune session ou application connectée à déconnecter pour {name} dans cette organisation.",
   "identity.sessions.members.tableOf": "Sessions de {name}",
   "identity.sessions.members.device": "Appareil",
   "identity.sessions.members.signedIn": "Connexion",
@@ -938,73 +1093,93 @@ export default {
   "identity.sessions.members.signOut": "Se déconnecter",
   "identity.sessions.members.signOutOf": "Déconnecter {name} de {device}",
   "identity.sessions.members.signOutAll": "Déconnecter de cette organisation",
-  "identity.sessions.members.apps": "{count, plural, =0 {Aucune application connectée} one {# application connectée} other {# applications connectées}} dans cette organisation.",
+  "identity.sessions.members.apps":
+    "{count, plural, =0 {Aucune application connectée} one {# application connectée} other {# applications connectées}} dans cette organisation.",
   "identity.sessions.members.allTitle": "Déconnecter {name} de cette organisation ?",
-  "identity.sessions.members.allNotice": "{name} devra se reconnecter dans chaque navigateur utilisé pour cette organisation. Les sessions antérieures d’une autre organisation ne permettront plus de basculer vers celle-ci. Les applications associées ici et leurs tâches en attente s’arrêtent jusqu’à la prochaine connexion. Leurs autorisations restent valides. Les sessions des autres organisations ne changent pas.",
+  "identity.sessions.members.allNotice":
+    "{name} devra se reconnecter dans chaque navigateur utilisé pour cette organisation. Les sessions antérieures d’une autre organisation ne permettront plus de basculer vers celle-ci. Les applications associées ici et leurs tâches en attente s’arrêtent jusqu’à la prochaine connexion. Leurs autorisations restent valides. Les sessions des autres organisations ne changent pas.",
   "identity.sessions.deviceOn": "{browser} sur {system}",
   "identity.sessions.deviceUnknown": "Appareil inconnu",
   "identity.sessions.endedOne": "La session de {name} a été fermée sur cet appareil.",
-  "identity.sessions.endedAll": "Déconnexion de {name} de cette organisation : {sessions, plural, one {# session} other {# sessions}} et {apps, plural, one {# application} other {# applications}}.",
+  "identity.sessions.endedAll":
+    "Déconnexion de {name} de cette organisation : {sessions, plural, one {# session} other {# sessions}} et {apps, plural, one {# application} other {# applications}}.",
   "identity.auth.title": "Authentification",
   "identity.auth.saved": "Enregistré. La modification s’appliquera à la prochaine requête de chaque utilisateur.",
   "identity.auth.twoStep": "Validation en deux étapes",
-  "identity.auth.twoStepLead": "Demandez aux membres utilisant un mot de passe de l’espace de travail une seconde validation par code d’une application d’authentification ou clé d’accès. Si nécessaire, ils devront la configurer avant toute autre action à la prochaine connexion. Les membres qui passent par le service de connexion de l’entreprise ne sont pas concernés.",
+  "identity.auth.twoStepLead":
+    "Demandez aux membres utilisant un mot de passe de l’espace de travail une seconde validation par code d’une application d’authentification ou clé d’accès. Si nécessaire, ils devront la configurer avant toute autre action à la prochaine connexion. Les membres qui passent par le service de connexion de l’entreprise ne sont pas concernés.",
   "identity.auth.enforcement": "Application obligatoire",
   "identity.auth.off": "Désactivé",
   "identity.auth.required": "Activé",
   "identity.auth.asOrganization": "Comme l’organisation",
   "identity.auth.from": "Date d’activation",
-  "identity.auth.fromNote": "Laissez vide pour appliquer immédiatement. Les membres ne seront pas sollicités avant cette date.",
+  "identity.auth.fromNote":
+    "Laissez vide pour appliquer immédiatement. Les membres ne seront pas sollicités avant cette date.",
   "identity.auth.enrollment": "Délai d’inscription des nouveaux utilisateurs",
-  "identity.auth.enrollmentNote": "Délai accordé aux nouveaux membres entre la création du compte et l’application de ces exigences.",
+  "identity.auth.enrollmentNote":
+    "Délai accordé aux nouveaux membres entre la création du compte et l’application de ces exigences.",
   "identity.auth.none": "Aucun",
   "identity.auth.keys": "Clés de sécurité",
-  "identity.auth.keysLead": "Exigez une clé de sécurité, c’est-à-dire une clé d’accès que l’authentificateur indique comme impossible à sauvegarder ou synchroniser. Un mot de passe, un code ou une clé synchronisée ne suffit plus. Ce réglage vise en général un groupe qui en a besoin.",
+  "identity.auth.keysLead":
+    "Exigez une clé de sécurité, c’est-à-dire une clé d’accès que l’authentificateur indique comme impossible à sauvegarder ou synchroniser. Un mot de passe, un code ou une clé synchronisée ne suffit plus. Ce réglage vise en général un groupe qui en a besoin.",
   "identity.auth.keyRequired": "Exiger une clé de sécurité",
   "identity.auth.groups": "Groupes",
-  "identity.auth.groupsLead": "Un groupe peut imposer des exigences plus strictes que l’organisation, jamais plus souples. Chaque membre doit satisfaire aux exigences de tous ses groupes.",
+  "identity.auth.groupsLead":
+    "Un groupe peut imposer des exigences plus strictes que l’organisation, jamais plus souples. Chaque membre doit satisfaire aux exigences de tous ses groupes.",
   "identity.auth.group": "Groupe",
   "identity.auth.chooseGroup": "Choisir un groupe",
   "identity.auth.noGroups": "Cette organisation n’a pas encore de groupes. Créez-en dans Annuaire › Groupes.",
   "identity.auth.groupTwoStep": "Validation en deux étapes pour {group}",
   "identity.auth.groupKey": "Clé de sécurité pour {group}",
   "identity.auth.help": "Aider un membre bloqué",
-  "identity.auth.helpLead": "Pour les membres qui ont perdu leur application d’authentification et leurs codes de secours. La seconde étape est désactivée et toutes leurs sessions sont fermées. Si elle est obligatoire, ils la reconfigurent à la prochaine connexion. Aucun code n’est affiché et personne n’est connecté.",
+  "identity.auth.helpLead":
+    "Pour les membres qui ont perdu leur application d’authentification et leurs codes de secours. La seconde étape est désactivée et toutes leurs sessions sont fermées. Si elle est obligatoire, ils la reconfigurent à la prochaine connexion. Aucun code n’est affiché et personne n’est connecté.",
   "identity.auth.reset": "Désactiver la validation en deux étapes",
   "identity.auth.pickMember": "Choisissez d’abord un membre.",
   "identity.auth.resetTitle": "Désactiver la validation en deux étapes pour {name} ?",
-  "identity.auth.resetNotice": "La clé de l’application d’authentification et les codes de secours seront supprimés. Toutes les sessions seront fermées, y compris dans les applications. Les clés d’accès seront conservées. Vérifiez d’abord que la demande émane bien du membre.",
-  "identity.auth.resetDone": "La validation en deux étapes a été désactivée pour {name} et ses sessions ont été fermées.",
+  "identity.auth.resetNotice":
+    "La clé de l’application d’authentification et les codes de secours seront supprimés. Toutes les sessions seront fermées, y compris dans les applications. Les clés d’accès seront conservées. Vérifiez d’abord que la demande émane bien du membre.",
+  "identity.auth.resetDone":
+    "La validation en deux étapes a été désactivée pour {name} et ses sessions ont été fermées.",
   "identity.auth.resetNone": "La validation en deux étapes n’était pas activée pour {name}. Aucune modification.",
   "identity.auth.exempt": "Exempter {group} de la validation en deux étapes",
-  "identity.auth.exemptNote": "Comme dans Google Workspace, les paramètres du groupe priment sur ceux de l’organisation. Ses membres sont dispensés de la seconde étape même si l’organisation l’exige. Une clé de sécurité reste obligatoire si elle est exigée.",
+  "identity.auth.exemptNote":
+    "Comme dans Google Workspace, les paramètres du groupe priment sur ceux de l’organisation. Ses membres sont dispensés de la seconde étape même si l’organisation l’exige. Une clé de sécurité reste obligatoire si elle est exigée.",
   "identity.auth.passkeys": "Clés d’accès",
   "identity.auth.noPasskeys": "Ce membre n’a pas de clé d’accès.",
   "identity.auth.isKey": "Clé de sécurité",
   "identity.auth.isPasskey": "Clé d’accès",
   "identity.auth.removePasskey": "Supprimer",
   "identity.auth.removeTitle": "Supprimer la clé d’accès « {name} » ?",
-  "identity.auth.removeNotice": "Cette clé ne permettra plus de se connecter. Toutes les sessions seront fermées, y compris dans les applications. Si une clé de sécurité est obligatoire, le membre devra en ajouter une autre à la prochaine connexion. Si c’était son seul moyen d’accès, fournissez-lui un lien de récupération. Vérifiez d’abord que la demande émane bien du membre.",
-  "identity.auth.passkeyRemoved": "La clé d’accès « {name} » de {member} a été supprimée et ses sessions ont été fermées.",
+  "identity.auth.removeNotice":
+    "Cette clé ne permettra plus de se connecter. Toutes les sessions seront fermées, y compris dans les applications. Si une clé de sécurité est obligatoire, le membre devra en ajouter une autre à la prochaine connexion. Si c’était son seul moyen d’accès, fournissez-lui un lien de récupération. Vérifiez d’abord que la demande émane bien du membre.",
+  "identity.auth.passkeyRemoved":
+    "La clé d’accès « {name} » de {member} a été supprimée et ses sessions ont été fermées.",
   "identity.auth.keylessTitle": "Exiger des clés de sécurité pour tout le monde ?",
-  "identity.auth.keylessNotice": "{count, plural, one {Cet administrateur n’a pas de clé de sécurité} other {Ces administrateurs n’ont pas de clé de sécurité}} : {names}. Une fois la clé obligatoire, seul l’écran d’ajout sera accessible. En cas de perte, un autre administrateur devra supprimer la clé.",
+  "identity.auth.keylessNotice":
+    "{count, plural, one {Cet administrateur n’a pas de clé de sécurité} other {Ces administrateurs n’ont pas de clé de sécurité}} : {names}. Une fois la clé obligatoire, seul l’écran d’ajout sera accessible. En cas de perte, un autre administrateur devra supprimer la clé.",
   "identity.auth.requireAnyway": "Exiger quand même",
   "identity.passwords.title": "Gestion des mots de passe",
-  "identity.passwords.saved": "Enregistré. La modification s’appliquera à la prochaine connexion ou au prochain changement de mot de passe de chaque membre.",
+  "identity.passwords.saved":
+    "Enregistré. La modification s’appliquera à la prochaine connexion ou au prochain changement de mot de passe de chaque membre.",
   "identity.passwords.policy": "Règle relative aux mots de passe",
-  "identity.passwords.policyLead": "S’applique aux membres utilisant un mot de passe de l’espace de travail. Ceux qui utilisent le service de connexion de l’entreprise ne sont pas concernés. Si un membre appartient à plusieurs organisations, la règle la plus stricte s’applique.",
+  "identity.passwords.policyLead":
+    "S’applique aux membres utilisant un mot de passe de l’espace de travail. Ceux qui utilisent le service de connexion de l’entreprise ne sont pas concernés. Si un membre appartient à plusieurs organisations, la règle la plus stricte s’applique.",
   "identity.passwords.minLength": "Longueur minimale",
   "identity.passwords.maxLength": "Longueur maximale",
   "identity.passwords.lengthNote": "Entre 8 et 128 caractères, 8 par défaut.",
   "identity.passwords.saveLengths": "Enregistrer les longueurs",
   "identity.passwords.reuse": "Autoriser la réutilisation des mots de passe",
-  "identity.passwords.reuseNote": "Si cette option est désactivée, aucun des mots de passe mémorisés ci-dessous ne peut être réutilisé.",
+  "identity.passwords.reuseNote":
+    "Si cette option est désactivée, aucun des mots de passe mémorisés ci-dessous ne peut être réutilisé.",
   "identity.passwords.expiry": "Expiration",
   "identity.passwords.never": "N’expire jamais",
   "identity.passwords.enforce": "Appliquer la règle à la prochaine connexion",
-  "identity.passwords.enforceNote": "Les membres dont le mot de passe n’est pas conforme doivent le modifier en premier à la prochaine connexion. Sinon, la règle ne s’applique qu’au prochain changement de mot de passe.",
+  "identity.passwords.enforceNote":
+    "Les membres dont le mot de passe n’est pas conforme doivent le modifier en premier à la prochaine connexion. Sinon, la règle ne s’applique qu’au prochain changement de mot de passe.",
   "identity.passwords.report": "Rapport sur les mots de passe",
-  "identity.passwords.reportLead": "Vérifiez la conformité à la règle des membres utilisant un mot de passe de l’espace de travail. Les mots de passe ne sont jamais affichés ni conservés en clair.",
+  "identity.passwords.reportLead":
+    "Vérifiez la conformité à la règle des membres utilisant un mot de passe de l’espace de travail. Les mots de passe ne sont jamais affichés ni conservés en clair.",
   "identity.passwords.none": "Aucun membre de cette organisation n’utilise de mot de passe de l’espace de travail.",
   "identity.passwords.member": "Membre",
   "identity.passwords.lengthColumn": "Longueur",
@@ -1020,39 +1195,50 @@ export default {
   "identity.passwords.on": "Activé",
   "identity.passwords.off": "Désactivé",
   "identity.passwords.strong": "Exiger un mot de passe fort",
-  "identity.passwords.strongNote": "Les mots de passe courants, faciles à deviner ou composés du nom ou de l’adresse du membre sont refusés, quelle que soit leur longueur.",
+  "identity.passwords.strongNote":
+    "Les mots de passe courants, faciles à deviner ou composés du nom ou de l’adresse du membre sont refusés, quelle que soit leur longueur.",
   "identity.passwords.history": "Mots de passe mémorisés",
-  "identity.passwords.historyCount": "{count, plural, =1 {Le mot de passe actuel} other {Les # derniers mots de passe}}",
+  "identity.passwords.historyCount":
+    "{count, plural, =1 {Le mot de passe actuel} other {Les # derniers mots de passe}}",
   "identity.transport.title": "Connexions chiffrées",
   "identity.transport.saved": "Enregistré. Prend effet à la prochaine requête.",
   "identity.transport.policy": "Règle de transport",
-  "identity.transport.policyLead": "Exiger TLS pour chaque connexion, demande de jeton OAuth et appel d’API de cette organisation.",
+  "identity.transport.policyLead":
+    "Exiger TLS pour chaque connexion, demande de jeton OAuth et appel d’API de cette organisation.",
   "identity.transport.require": "Exiger des connexions chiffrées (HTTPS)",
-  "identity.transport.requireNote": "Si cette option est activée, les requêtes HTTP non chiffrées sont refusées avec le motif et les réponses chiffrées incluent Strict-Transport-Security. Derrière un proxy inverse, X-Forwarded-Proto n’est pris en compte que pour les pairs de WORKSPACE_TRUSTED_PROXIES.",
+  "identity.transport.requireNote":
+    "Si cette option est activée, les requêtes HTTP non chiffrées sont refusées avec le motif et les réponses chiffrées incluent Strict-Transport-Security. Derrière un proxy inverse, X-Forwarded-Proto n’est pris en compte que pour les pairs de WORKSPACE_TRUSTED_PROXIES.",
   "identity.transport.posture": "Connexion actuelle et proxys de confiance",
-  "identity.transport.postureLead": "Chemin suivi par cette requête jusqu’au serveur de l’espace de travail et proxys inverses de confiance pour ce déploiement.",
+  "identity.transport.postureLead":
+    "Chemin suivi par cette requête jusqu’au serveur de l’espace de travail et proxys inverses de confiance pour ce déploiement.",
   "identity.transport.current": "Requête actuelle",
   "identity.transport.via.tls": "Chiffrée (TLS direct)",
   "identity.transport.via.trusted_proxy": "Chiffrée (HTTPS via un proxy de confiance)",
   "identity.transport.via.none": "Non chiffrée (HTTP en clair)",
   "identity.transport.proxies": "Proxys de confiance",
-  "identity.transport.noProxies": "Aucun proxy configuré. Les en-têtes X-Forwarded-Proto ne sont pas considérés comme fiables.",
+  "identity.transport.noProxies":
+    "Aucun proxy configuré. Les en-têtes X-Forwarded-Proto ne sont pas considérés comme fiables.",
   "identity.sso.discoveryUrl": "URL de découverte OpenID Connect",
   "identity.sso.template": "Préréglage du catalogue d’applications (facultatif)",
   "identity.sso.templateCustom": "Application OIDC personnalisée",
   "identity.ssoPage.title": "Authentification unique",
-  "identity.ssoPage.lead": "Configurez l’authentification unique dans les deux sens. Les membres peuvent se connecter via le fournisseur d’identité OpenID Connect ou SAML 2.0 de l’entreprise et accéder aux autres outils de l’entreprise avec leur compte Open Workspace.",
+  "identity.ssoPage.lead":
+    "Configurez l’authentification unique dans les deux sens. Les membres peuvent se connecter via le fournisseur d’identité OpenID Connect ou SAML 2.0 de l’entreprise et accéder aux autres outils de l’entreprise avec leur compte Open Workspace.",
   "identity.ssoPage.providersHeading": "Fournisseurs d’identité de l’entreprise",
-  "identity.ssoPage.providersLead": "Les membres se connectent via un fournisseur d’identité externe OpenID Connect ou SAML 2.0 associé à leur domaine de messagerie.",
+  "identity.ssoPage.providersLead":
+    "Les membres se connectent via un fournisseur d’identité externe OpenID Connect ou SAML 2.0 associé à leur domaine de messagerie.",
   "identity.ssoPage.addProvider": "Ajouter un fournisseur d’identité",
   "identity.ssoPage.noneProviders": "Aucun fournisseur d’identité externe n’est configuré pour cette organisation.",
   "identity.ssoPage.protocol": "Protocole",
   "identity.ssoPage.protocolSaml": "SAML 2.0",
-  "identity.ssoPage.protocolSamlNote": "Fournisseur de services léger (HTTP-Redirect AuthnRequest, HTTP-POST ACS avec vérification de signature X.509).",
+  "identity.ssoPage.protocolSamlNote":
+    "Fournisseur de services léger (HTTP-Redirect AuthnRequest, HTTP-POST ACS avec vérification de signature X.509).",
   "identity.ssoPage.protocolOidc": "OpenID Connect",
-  "identity.ssoPage.protocolOidcNote": "Flux de code d’autorisation avec PKCE auprès de l’émetteur OIDC de votre entreprise.",
+  "identity.ssoPage.protocolOidcNote":
+    "Flux de code d’autorisation avec PKCE auprès de l’émetteur OIDC de votre entreprise.",
   "identity.ssoPage.domains": "Domaines de messagerie",
-  "identity.ssoPage.domainsNote": "Domaines séparés par des virgules (par exemple acme.example). Seules les adresses vérifiées de ces domaines sont acceptées.",
+  "identity.ssoPage.domainsNote":
+    "Domaines séparés par des virgules (par exemple acme.example). Seules les adresses vérifiées de ces domaines sont acceptées.",
   "identity.ssoPage.configuration": "Configuration",
   "identity.ssoPage.secretSet": "Secret client scellé",
   "identity.ssoPage.publicClient": "Client public (PKCE)",
@@ -1060,8 +1246,10 @@ export default {
   "identity.ssoPage.setup": "Informations de configuration",
   "identity.ssoPage.setupOf": "Informations de configuration de {name}",
   "identity.ssoPage.setupTitle": "Configuration du fournisseur de services pour {name}",
-  "identity.ssoPage.samlSetupLead": "Copiez ces valeurs du fournisseur de services dans la console du fournisseur d’identité SAML 2.0 ou importez le fichier XML de métadonnées.",
-  "identity.ssoPage.oidcSetupLead": "Enregistrez cette adresse de redirection auprès de votre fournisseur d’identité OpenID Connect.",
+  "identity.ssoPage.samlSetupLead":
+    "Copiez ces valeurs du fournisseur de services dans la console du fournisseur d’identité SAML 2.0 ou importez le fichier XML de métadonnées.",
+  "identity.ssoPage.oidcSetupLead":
+    "Enregistrez cette adresse de redirection auprès de votre fournisseur d’identité OpenID Connect.",
   "identity.ssoPage.spEntityId": "ID d’entité du SP",
   "identity.ssoPage.acsUrl": "URL du service de consommation des assertions (ACS)",
   "identity.ssoPage.metadataUrl": "URL du fichier XML de métadonnées du SP",
@@ -1076,7 +1264,8 @@ export default {
   "identity.ssoPage.certificate": "Certificat de signature X.509 de l’IdP (PEM)",
   "identity.ssoPage.certKeepHint": "Laissez vide pour conserver le certificat actuel",
   "identity.ssoPage.enableNow": "Activer la connexion via ce fournisseur",
-  "identity.ssoPage.removeProviderNotice": "Le fournisseur {name} et tout secret client scellé seront supprimés. Les membres ne pourront plus se connecter via ce fournisseur.",
+  "identity.ssoPage.removeProviderNotice":
+    "Le fournisseur {name} et tout secret client scellé seront supprimés. Les membres ne pourront plus se connecter via ce fournisseur.",
   "identity.ssoPage.domainsPlaceholder": "acme.example",
   "identity.ssoPage.issuerPlaceholder": "https://idp.acme.example",
   "identity.ssoPage.idpEntityPlaceholder": "https://idp.acme.example/metadata",
@@ -1088,15 +1277,19 @@ export default {
   "identity.agents.filterAll": "Toute l’activité",
   "identity.agents.filterPlaces": "Réunions et espaces",
   "identity.scim.title": "Provisionnement SCIM",
-  "identity.scim.lead": "Connectez Okta, Microsoft Entra ID ou Google Cloud Identity via SCIM 2.0 pour provisionner automatiquement les utilisateurs, services et groupes et révoquer immédiatement les sessions des comptes désactivés.",
+  "identity.scim.lead":
+    "Connectez Okta, Microsoft Entra ID ou Google Cloud Identity via SCIM 2.0 pour provisionner automatiquement les utilisateurs, services et groupes et révoquer immédiatement les sessions des comptes désactivés.",
   "identity.scim.endpointHeading": "Point de terminaison SCIM 2.0",
-  "identity.scim.endpointLead": "Dans les paramètres de provisionnement SCIM 2.0 de votre fournisseur d’identité, indiquez cette URL de base et un jeton Bearer limité à votre organisation.",
+  "identity.scim.endpointLead":
+    "Dans les paramètres de provisionnement SCIM 2.0 de votre fournisseur d’identité, indiquez cette URL de base et un jeton Bearer limité à votre organisation.",
   "identity.scim.baseUrlLabel": "URL de base SCIM 2.0",
-  "identity.scim.idpGuide": "Points de terminaison pris en charge : /ServiceProviderConfig, /Schemas, /ResourceTypes, /Users (avec l’extension Enterprise User pour department, costCenter, employeeNumber, manager) et /Groups. Compatible avec Okta, Microsoft Entra ID et Google Cloud Identity.",
+  "identity.scim.idpGuide":
+    "Points de terminaison pris en charge : /ServiceProviderConfig, /Schemas, /ResourceTypes, /Users (avec l’extension Enterprise User pour department, costCenter, employeeNumber, manager) et /Groups. Compatible avec Okta, Microsoft Entra ID et Google Cloud Identity.",
   "identity.scim.copy": "Copier",
   "identity.scim.copied": "Copié",
   "identity.scim.tokensHeading": "Jetons Bearer",
-  "identity.scim.tokensLead": "Chaque jeton est réservé à cette organisation et ne s’affiche qu’une fois, à sa création. Seule son empreinte SHA-256 avec sel est conservée.",
+  "identity.scim.tokensLead":
+    "Chaque jeton est réservé à cette organisation et ne s’affiche qu’une fois, à sa création. Seule son empreinte SHA-256 avec sel est conservée.",
   "identity.scim.createToken": "Créer un jeton SCIM",
   "identity.scim.none": "Aucun jeton Bearer SCIM pour le moment.",
   "identity.scim.colName": "Nom",
@@ -1115,18 +1308,24 @@ export default {
   "identity.scim.tokenNameLabel": "Nom du jeton",
   "identity.scim.tokenNamePlaceholder": "Okta en production",
   "identity.scim.expiresDaysLabel": "Durée de validité en jours (facultatif)",
-  "identity.scim.expiresDaysHint": "Laissez ce champ vide pour un jeton sans expiration ou saisissez une durée de 1 à 730 jours.",
+  "identity.scim.expiresDaysHint":
+    "Laissez ce champ vide pour un jeton sans expiration ou saisissez une durée de 1 à 730 jours.",
   "identity.scim.issuedTitle": "Jeton SCIM pour {name}",
-  "identity.scim.issuedOnceWarning": "Copiez ce jeton Bearer maintenant. Il ne s’affiche qu’une fois et vous ne pourrez plus le récupérer après avoir fermé cette boîte de dialogue.",
+  "identity.scim.issuedOnceWarning":
+    "Copiez ce jeton Bearer maintenant. Il ne s’affiche qu’une fois et vous ne pourrez plus le récupérer après avoir fermé cette boîte de dialogue.",
   "identity.scim.bearerTokenLabel": "Jeton Bearer SCIM",
   "identity.scim.revokeTitle": "Révoquer {name} ?",
-  "identity.scim.revokeNotice": "La révocation de {name} bloque immédiatement toutes les requêtes SCIM 2.0 utilisant ce jeton.",
+  "identity.scim.revokeNotice":
+    "La révocation de {name} bloque immédiatement toutes les requêtes SCIM 2.0 utilisant ce jeton.",
   "identity.scim.deptOwnershipHeading": "Gestion de l’arborescence des services",
-  "identity.scim.deptOwnershipLead": "Si cette option est activée avec un jeton SCIM actif, le provisionnement SCIM entrant fait autorité pour l’arborescence des services. Il est alors impossible de créer, modifier, déplacer ou archiver des services manuellement.",
+  "identity.scim.deptOwnershipLead":
+    "Si cette option est activée avec un jeton SCIM actif, le provisionnement SCIM entrant fait autorité pour l’arborescence des services. Il est alors impossible de créer, modifier, déplacer ou archiver des services manuellement.",
   "identity.scim.ownsDepartmentTreeLabel": "Confier la gestion de l’arborescence des services à SCIM",
-  "identity.scim.ownsDepartmentTreeNeedsToken": "Le verrouillage prend effet dès qu’au moins un jeton Bearer SCIM actif est configuré ci-dessous.",
+  "identity.scim.ownsDepartmentTreeNeedsToken":
+    "Le verrouillage prend effet dès qu’au moins un jeton Bearer SCIM actif est configuré ci-dessous.",
   "identity.agents.tab.pending": "Modifications en attente",
-  "identity.agents.pending.lead": "Les modifications préparées par vos agents externes ou l’Agent de l’espace de travail attendent votre validation avant de prendre effet.",
+  "identity.agents.pending.lead":
+    "Les modifications préparées par vos agents externes ou l’Agent de l’espace de travail attendent votre validation avant de prendre effet.",
   "identity.agents.pending.empty": "Aucune modification en attente de vérification.",
   "identity.agents.pending.viewDetails": "Voir les détails",
   "identity.agents.pending.hideDetails": "Masquer les détails",
@@ -1136,7 +1335,8 @@ export default {
   "identity.agents.pending.undo": "Annuler",
   "identity.agents.pending.openToConfirm": "Ouvrez d’abord les détails pour confirmer cette modification.",
   "identity.agents.pending.cannotUndo": "Impossible d’annuler après confirmation.",
-  "identity.agents.pending.conflict": "Le fichier a été modifié depuis la préparation de ce changement. Vérifiez les détails avant de confirmer.",
+  "identity.agents.pending.conflict":
+    "Le fichier a été modifié depuis la préparation de ce changement. Vérifiez les détails avant de confirmer.",
   "identity.agents.pending.confirmedNotice": "Modification confirmée et appliquée.",
   "identity.agents.pending.discardedNotice": "Modification en attente abandonnée.",
   "identity.agents.pending.undoneNotice": "Modification annulée.",
@@ -1159,28 +1359,39 @@ export default {
   "identity.admin.identity.sso.name": "Authentification unique",
   "identity.admin.identity.scim.name": "Provisionnement SCIM",
   "identity.setup.administrator.title": "Administrateur et organisation",
-  "identity.setup.administrator.description": "Définissez l’administrateur de l’espace de travail, son mode de connexion ainsi que le nom, la langue, les formats et le fuseau horaire de l’organisation.",
+  "identity.setup.administrator.description":
+    "Définissez l’administrateur de l’espace de travail, son mode de connexion ainsi que le nom, la langue, les formats et le fuseau horaire de l’organisation.",
   "identity.platformSetup.choose": "Choisir la plateforme",
   "identity.platformSetup.createApp": "Créer l’application",
   "identity.platformSetup.enterCredentials": "Saisir les identifiants",
   "identity.platformSetup.verify": "Vérifier la connexion",
   "identity.platformSetup.progress": "Progression de la configuration du bot",
   "identity.platformSetup.prepare": "Avant de connecter {platform}",
-  "identity.platformSetup.workspace": "Choisissez un espace de travail où vous pouvez installer des applications ou demander une approbation.",
-  "identity.platformSetup.slackPrepare": "Générez d’abord la configuration ici. À l’étape suivante, utilisez le manifeste pour créer une application Slack ou mettre à jour une application existante.",
-  "identity.platformSetup.feishuPrepare": "Récupérez l’App ID et l’App Secret sous Credentials & Basic Info. Saisissez-les ici à l’étape suivante.",
-  "identity.platformSetup.network": "Maintenez un processus de travail actif avec un accès sortant HTTPS et WebSocket. Les membres doivent pouvoir ouvrir l’URL de l’espace de travail.",
-  "identity.platformSetup.callbackHelp": "Choisissez cette option lorsque la plateforme peut joindre votre point de terminaison HTTPS public.",
+  "identity.platformSetup.workspace":
+    "Choisissez un espace de travail où vous pouvez installer des applications ou demander une approbation.",
+  "identity.platformSetup.slackPrepare":
+    "Générez d’abord la configuration ici. À l’étape suivante, utilisez le manifeste pour créer une application Slack ou mettre à jour une application existante.",
+  "identity.platformSetup.feishuPrepare":
+    "Récupérez l’App ID et l’App Secret sous Credentials & Basic Info. Saisissez-les ici à l’étape suivante.",
+  "identity.platformSetup.network":
+    "Maintenez un processus de travail actif avec un accès sortant HTTPS et WebSocket. Les membres doivent pouvoir ouvrir l’URL de l’espace de travail.",
+  "identity.platformSetup.callbackHelp":
+    "Choisissez cette option lorsque la plateforme peut joindre votre point de terminaison HTTPS public.",
   "identity.platformSetup.import": "Importer dans Slack",
-  "identity.platformSetup.slackKeys": "Récupérez le Bot User OAuth Token (xoxb-) dans OAuth & Permissions après avoir installé l’application.",
-  "identity.platformSetup.feishuKeys": "Copiez l’App ID et l’App Secret depuis Credentials & Basic Info pour la même application personnalisée.",
-  "identity.platformSetup.secretHint": "L’enregistrement vérifie l’identité du bot une fois les identifiants requis renseignés. Les secrets enregistrés ne sont plus affichés par la suite.",
+  "identity.platformSetup.slackKeys":
+    "Récupérez le Bot User OAuth Token (xoxb-) dans OAuth & Permissions après avoir installé l’application.",
+  "identity.platformSetup.feishuKeys":
+    "Copiez l’App ID et l’App Secret depuis Credentials & Basic Info pour la même application personnalisée.",
+  "identity.platformSetup.secretHint":
+    "L’enregistrement vérifie l’identité du bot une fois les identifiants requis renseignés. Les secrets enregistrés ne sont plus affichés par la suite.",
   "identity.platformSetup.apply": "Demander les autorisations",
-  "identity.platformSetup.applyHint": "Sous Permissions, sélectionnez les autorisations du locataire et recherchez chaque code ci-dessous. Soumettez pour approbation si nécessaire.",
+  "identity.platformSetup.applyHint":
+    "Sous Permissions, sélectionnez les autorisations du locataire et recherchez chaque code ci-dessous. Soumettez pour approbation si nécessaire.",
   "identity.platformSetup.tenantScopes": "Autorisations du locataire ({count})",
   "identity.platformSetup.botScopes": "Portées du jeton du bot ({count})",
   "identity.platformSetup.events": "Abonnements aux événements",
-  "identity.platformSetup.slackEvents": "Dans Event Subscriptions, activez les événements et cochez Subscribe to bot events. Laissez Socket Mode activé.",
+  "identity.platformSetup.slackEvents":
+    "Dans Event Subscriptions, activez les événements et cochez Subscribe to bot events. Laissez Socket Mode activé.",
   "identity.platformSetup.viewManifest": "Afficher le JSON de configuration",
   "identity.platformSetup.mentions": "Lire les mentions du bot",
   "identity.platformSetup.direct": "Lire les messages envoyés directement au bot",
@@ -1198,49 +1409,75 @@ export default {
   "identity.platformSetup.checkedAt": "État vérifié à {time}",
   "identity.platformSetup.checking": "Vérification…",
   "identity.platformSetup.confirm": "Vérifier la réception des événements",
-  "identity.platformSetup.worker": "En attente du processus de travail. Vérifiez l’état de la connexion ci-dessus et actualisez après avoir résolu tout problème.",
-  "identity.platformSetup.verifyAddress": "En attente de la vérification de cette URL de requête par la plateforme. Enregistrez l’URL dans la console développeur.",
-  "identity.platformSetup.transportReady": "La connexion est vérifiée. Vérifiez les abonnements aux événements, puis testez un message dans l’application.",
-  "identity.platformSetup.manual": "Vérifiez la réponse dans l’application de chat. Cette page n’envoie pas de message de test.",
-  "identity.platformSetup.testInvite": "Envoyez un message direct à {app}, ou invitez-la dans un groupe interne et mentionnez-la avec @.",
-  "identity.platformSetup.testLink": "Lors de la première utilisation, suivez le lien privé, connectez-vous à l’espace de travail et autorisez les réponses.",
-  "identity.platformSetup.testReply": "Envoyez un autre message et vérifiez la réponse. Les réponses basées sur les données de l’espace de travail restent privées tant que vous ne les partagez pas.",
-  "identity.platformSetup.testHelp": "Aucun lien reçu ? Vérifiez le public cible et les événements de l’application. Aucune réponse après l’association ? Vérifiez le modèle de chat de l’espace de travail.",
+  "identity.platformSetup.worker":
+    "En attente du processus de travail. Vérifiez l’état de la connexion ci-dessus et actualisez après avoir résolu tout problème.",
+  "identity.platformSetup.verifyAddress":
+    "En attente de la vérification de cette URL de requête par la plateforme. Enregistrez l’URL dans la console développeur.",
+  "identity.platformSetup.transportReady":
+    "La connexion est vérifiée. Vérifiez les abonnements aux événements, puis testez un message dans l’application.",
+  "identity.platformSetup.manual":
+    "Vérifiez la réponse dans l’application de chat. Cette page n’envoie pas de message de test.",
+  "identity.platformSetup.testInvite":
+    "Envoyez un message direct à {app}, ou invitez-la dans un groupe interne et mentionnez-la avec @.",
+  "identity.platformSetup.testLink":
+    "Lors de la première utilisation, suivez le lien privé, connectez-vous à l’espace de travail et autorisez les réponses.",
+  "identity.platformSetup.testReply":
+    "Envoyez un autre message et vérifiez la réponse. Les réponses basées sur les données de l’espace de travail restent privées tant que vous ne les partagez pas.",
+  "identity.platformSetup.testHelp":
+    "Aucun lien reçu ? Vérifiez le public cible et les événements de l’application. Aucune réponse après l’association ? Vérifiez le modèle de chat de l’espace de travail.",
   "identity.platformSetup.details": "Fonctionnalités et identifiants",
   "identity.platformSetup.both": "Connexion persistante ou rappel HTTPS",
   "identity.platformSetup.transport": "Mode de connexion",
   "identity.platformSetup.socket": "Connexion persistante",
   "identity.platformSetup.callback": "Rappel HTTPS",
-  "identity.platformSetup.socketHint": "Recommandé pour les réseaux privés. Aucune URL de rappel publique n’est nécessaire.",
-  "identity.platformSetup.callbackHint": "Définissez WORKSPACE_URL sur l’adresse HTTPS publique de votre espace de travail avant de générer la configuration.",
+  "identity.platformSetup.socketHint":
+    "Recommandé pour les réseaux privés. Aucune URL de rappel publique n’est nécessaire.",
+  "identity.platformSetup.callbackHint":
+    "Définissez WORKSPACE_URL sur l’adresse HTTPS publique de votre espace de travail avant de générer la configuration.",
   "identity.platformSetup.change": "Changer de mode de connexion",
-  "identity.platformSetup.switchNote": "Cela arrête la connexion actuelle et efface les identifiants propres à ce mode. Les identifiants partagés et les comptes associés sont conservés. Mettez également à jour les paramètres de l’application sur la plateforme.",
+  "identity.platformSetup.switchNote":
+    "Cela arrête la connexion actuelle et efface les identifiants propres à ce mode. Les identifiants partagés et les comptes associés sont conservés. Mettez également à jour les paramètres de l’application sur la plateforme.",
   "identity.platformSetup.connecting": "En attente d’une connexion",
   "identity.platformSetup.console": "Ouvrir la console développeur {platform}",
-  "identity.platformSetup.teamHint": "Ouvrez Slack dans un navigateur et copiez le segment T… depuis app.slack.com/client/T…/C….",
-  "identity.platformSetup.slackApp": "Choisissez Create New App → From a manifest. Sélectionnez l’espace de travail correspondant et collez le JSON. Pour une application existante, mettez à jour App Manifest.",
-  "identity.platformSetup.slackSocket": "Activez Socket Mode. Dans Basic Information → App-Level Tokens, générez un jeton avec cette portée.",
-  "identity.platformSetup.slackCallback": "Désactivez Socket Mode. Enregistrez d’abord ici le Signing Secret depuis Basic Information avant de vérifier l’URL de requête dans Event Subscriptions.",
-  "identity.platformSetup.slackInstall": "Vérifiez les autorisations du bot, puis installez ou réinstallez l’application. Demandez l’approbation d’un administrateur Slack si vous y êtes invité.",
-  "identity.platformSetup.feishuApp": "Créez une application personnalisée dans la console développeur. Sous Add features, activez Bot.",
-  "identity.platformSetup.feishuSubscribe": "Dans Events & Callbacks, sélectionnez la connexion persistante et ajoutez ces événements.",
-  "identity.platformSetup.feishuSocket": "Une fois la connexion établie, allez dans Events & Callbacks, choisissez la connexion persistante et ajoutez ces événements.",
-  "identity.platformSetup.feishuCallback": "Enregistrez d’abord ici le Verification Token et l’Encrypt Key. Dans Events & Callbacks, saisissez l’URL de requête générée et ajoutez ces événements.",
-  "identity.platformSetup.feishuInstall": "Créez une version, définissez qui peut utiliser l’application et soumettez-la pour publication.",
+  "identity.platformSetup.teamHint":
+    "Ouvrez Slack dans un navigateur et copiez le segment T… depuis app.slack.com/client/T…/C….",
+  "identity.platformSetup.slackApp":
+    "Choisissez Create New App → From a manifest. Sélectionnez l’espace de travail correspondant et collez le JSON. Pour une application existante, mettez à jour App Manifest.",
+  "identity.platformSetup.slackSocket":
+    "Activez Socket Mode. Dans Basic Information → App-Level Tokens, générez un jeton avec cette portée.",
+  "identity.platformSetup.slackCallback":
+    "Désactivez Socket Mode. Enregistrez d’abord ici le Signing Secret depuis Basic Information avant de vérifier l’URL de requête dans Event Subscriptions.",
+  "identity.platformSetup.slackInstall":
+    "Vérifiez les autorisations du bot, puis installez ou réinstallez l’application. Demandez l’approbation d’un administrateur Slack si vous y êtes invité.",
+  "identity.platformSetup.feishuApp":
+    "Créez une application personnalisée dans la console développeur. Sous Add features, activez Bot.",
+  "identity.platformSetup.feishuSubscribe":
+    "Dans Events & Callbacks, sélectionnez la connexion persistante et ajoutez ces événements.",
+  "identity.platformSetup.feishuSocket":
+    "Une fois la connexion établie, allez dans Events & Callbacks, choisissez la connexion persistante et ajoutez ces événements.",
+  "identity.platformSetup.feishuCallback":
+    "Enregistrez d’abord ici le Verification Token et l’Encrypt Key. Dans Events & Callbacks, saisissez l’URL de requête générée et ajoutez ces événements.",
+  "identity.platformSetup.feishuInstall":
+    "Créez une version, définissez qui peut utiliser l’application et soumettez-la pour publication.",
   "identity.platformSetup.tryBot": "Tester dans le chat",
   "identity.platformSetup.reference": "Vérifier les autorisations et les événements ({count} portées du bot)",
-  "identity.platformSetup.checkCredentials": "Vérifiez que les identifiants de l’application et du bot appartiennent à l’espace de travail sélectionné, puis réessayez.",
+  "identity.platformSetup.checkCredentials":
+    "Vérifiez que les identifiants de l’application et du bot appartiennent à l’espace de travail sélectionné, puis réessayez.",
   "identity.platformCredential.slack.appToken": "Jeton d’application (xapp-)",
   "identity.platformLink.accounts": "Comptes de chat associés",
-  "identity.platformLink.start": "Pour associer un compte, envoyez un message au bot de votre organisation ou mentionnez-le dans un canal interne. Ouvrez le lien à usage unique qui n’est envoyé qu’à vous. S’il a expiré, redemandez au bot.",
+  "identity.platformLink.start":
+    "Pour associer un compte, envoyez un message au bot de votre organisation ou mentionnez-le dans un canal interne. Ouvrez le lien à usage unique qui n’est envoyé qu’à vous. S’il a expiré, redemandez au bot.",
   "identity.platformLink.remove": "Dissocier",
-  "identity.platformLink.stop": "Ce compte de chat perdra l’accès à votre agent. Mentionnez de nouveau le bot pour le reconnecter.",
+  "identity.platformLink.stop":
+    "Ce compte de chat perdra l’accès à votre agent. Mentionnez de nouveau le bot pour le reconnecter.",
   "identity.platformLink.confirmRemove": "Confirmer la dissociation",
-  "identity.platformLink.privacy": "Autorisez le bot à répondre à vos messages directs et aux mentions dans les groupes. Votre agent utilise vos autorisations d’espace de travail. Les réponses basées sur les données de l’espace de travail restent privées tant que vous ne choisissez pas de les partager.",
-  "identity.platformLink.next": "Renvoyez votre demande. Dans un groupe, mentionnez le bot à chaque fois. Utilisez le lien privé de la tâche pour examiner les actions ou partager une réponse.",
+  "identity.platformLink.privacy":
+    "Autorisez le bot à répondre à vos messages directs et aux mentions dans les groupes. Votre agent utilise vos autorisations d’espace de travail. Les réponses basées sur les données de l’espace de travail restent privées tant que vous ne choisissez pas de les partager.",
+  "identity.platformLink.next":
+    "Renvoyez votre demande. Dans un groupe, mentionnez le bot à chaque fois. Utilisez le lien privé de la tâche pour examiner les actions ou partager une réponse.",
   "identity.platformLink.manage": "Gérer les comptes de chat dans Mes agents",
   "identity.platformName.dingtalk": "DingTalk",
   "identity.platformTask.kept": "Vous avez conservé cette réponse en privé.",
   "identity.platformTask.review": "Vérifier avant de partager",
-  "identity.platformTask.keep": "Garder privé"
+  "identity.platformTask.keep": "Garder privé",
 };

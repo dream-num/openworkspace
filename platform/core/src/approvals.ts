@@ -1,26 +1,28 @@
-import { validationMessages } from "./form-validation.ts";
-import { FALLBACK_CURRENCY } from "./localization.ts";
 import type { EventDefinition } from "./event.ts";
-import type { ApprovalLimit } from "./org-roles.ts";
+import { validationMessages } from "./form-validation.ts";
 import {
   evaluateFormPath,
   formQuestionTypes,
   isEmptyAnswer,
   validateFormStructure,
   validateQuestionAnswer,
-  type CurrencyAnswer,
-  type FormAnswers,
-  type FormAnswerValue,
-  type FormChoiceOption,
-  type FormLineItemColumn,
-  type FormQuestion,
-  type FormQuestionType,
-  type FormQuestionValidation,
-  type FormSection,
-  type FormTheme,
-  type LineItemsAnswer,
-  type ValidationIssue,
 } from "./forms.ts";
+import type {
+  CurrencyAnswer,
+  FormAnswers,
+  FormAnswerValue,
+  FormChoiceOption,
+  FormLineItemColumn,
+  FormQuestion,
+  FormQuestionType,
+  FormQuestionValidation,
+  FormSection,
+  FormTheme,
+  LineItemsAnswer,
+  ValidationIssue,
+} from "./forms.ts";
+import { FALLBACK_CURRENCY } from "./localization.ts";
+import type { ApprovalLimit } from "./org-roles.ts";
 
 export {
   evaluateFormPath,
@@ -407,7 +409,14 @@ export interface ApprovalDesignReview {
   limitChanges?: ApprovalLimitProposal[];
   limitChecks?: { nodeId: string; label: string; maximum: ApprovalLimit }[];
   /** Only the effective amounts for this simulation, without administrative policy records. */
-  effectiveLimits?: { roleId: string; roleName: string; approvalLimit: ApprovalLimit; source: "template" | "general"; holders: string[]; version?: number }[];
+  effectiveLimits?: {
+    roleId: string;
+    roleName: string;
+    approvalLimit: ApprovalLimit;
+    source: "template" | "general";
+    holders: string[];
+    version?: number;
+  }[];
   canManageLimits?: boolean;
   questions?: string[];
   reviewKey?: string;
@@ -462,11 +471,30 @@ export interface ApprovalTemplateView {
   requestCurrency?: string;
 }
 
-export const approvalCategoryIcons = ["folder", "people", "money", "cart", "office", "shield", "travel", "project", "key", "tag"] as const;
-export type ApprovalCategoryIcon = typeof approvalCategoryIcons[number];
+export const approvalCategoryIcons = [
+  "folder",
+  "people",
+  "money",
+  "cart",
+  "office",
+  "shield",
+  "travel",
+  "project",
+  "key",
+  "tag",
+] as const;
+export type ApprovalCategoryIcon = (typeof approvalCategoryIcons)[number];
 export const defaultApprovalCategories = {
-  general: "folder", hr: "people", finance: "money", procurement: "cart", administration: "office",
-  legal: "shield", travel: "travel", project: "project", it: "key", other: "tag",
+  general: "folder",
+  hr: "people",
+  finance: "money",
+  procurement: "cart",
+  administration: "office",
+  legal: "shield",
+  travel: "travel",
+  project: "project",
+  it: "key",
+  other: "tag",
 } as const satisfies Record<string, ApprovalCategoryIcon>;
 
 export interface ApprovalClassification {
@@ -741,7 +769,10 @@ export function normalizeSpecialCases(input?: Partial<ApprovalSpecialCasesConfig
   return {
     approverIsSubmitter: input.approverIsSubmitter ?? base.approverIsSubmitter,
     // Older stored templates used ask_again for a separate decision at each step.
-    duplicateApprover: String(input.duplicateApprover) === "ask_again" ? "require_each" : input.duplicateApprover ?? base.duplicateApprover,
+    duplicateApprover:
+      String(input.duplicateApprover) === "ask_again"
+        ? "require_each"
+        : (input.duplicateApprover ?? base.duplicateApprover),
     noApproverFound: input.noApproverFound ?? base.noApproverFound,
     timeouts: {
       remindAfterHours:
@@ -752,7 +783,10 @@ export function normalizeSpecialCases(input?: Partial<ApprovalSpecialCasesConfig
         typeof input.timeouts?.escalateAfterHours === "number" && input.timeouts.escalateAfterHours > 0
           ? input.timeouts.escalateAfterHours
           : base.timeouts.escalateAfterHours,
-      action: String(input.timeouts?.action) === "escalate_template_admins" ? "reassign_template_admins" : input.timeouts?.action ?? base.timeouts.action,
+      action:
+        String(input.timeouts?.action) === "escalate_template_admins"
+          ? "reassign_template_admins"
+          : (input.timeouts?.action ?? base.timeouts.action),
       source: input.timeouts?.source?.trim() || base.timeouts.source,
     },
     awayDelegate: {
@@ -760,7 +794,8 @@ export function normalizeSpecialCases(input?: Partial<ApprovalSpecialCasesConfig
       checkCalendarOoo: input.awayDelegate?.checkCalendarOoo ?? base.awayDelegate.checkCalendarOoo,
     },
     separationOfDuties: {
-      enforceRoleConflicts: input.separationOfDuties?.enforceRoleConflicts ?? base.separationOfDuties.enforceRoleConflicts,
+      enforceRoleConflicts:
+        input.separationOfDuties?.enforceRoleConflicts ?? base.separationOfDuties.enforceRoleConflicts,
       blockSubmitterAsApprover: true, // Hard invariant: nobody ever approves their own request.
     },
   };
@@ -787,11 +822,7 @@ export function toCanonicalFormQuestionType(type: ApprovalFieldType): FormQuesti
 /** Normalizes legacy `string[]` or BP56 `FormChoiceOption[]` into canonical `FormChoiceOption[]`. */
 export function normalizeFieldOptions(options?: (string | FormChoiceOption)[]): FormChoiceOption[] | undefined {
   if (!options?.length) return undefined;
-  return options.map((opt, idx) =>
-    typeof opt === "string"
-      ? { id: `opt_${idx + 1}`, label: opt }
-      : opt,
-  );
+  return options.map((opt, idx) => (typeof opt === "string" ? { id: `opt_${idx + 1}`, label: opt } : opt));
 }
 
 /** Returns the effective list of `ApprovalFormField` entries whether the schema used `fields` or BP56 `questions`. */
@@ -825,16 +856,26 @@ export function approvalFormFieldsOf(schema: ApprovalFormSchema): ApprovalFormFi
     ...(q.lineItemColumns ? { columns: q.lineItemColumns, lineItemColumns: q.lineItemColumns } : {}),
     ...(q.lineItemQuantityColumn ? { lineItemQuantityColumn: q.lineItemQuantityColumn } : {}),
     ...(q.lineItemUnitPriceColumn ? { lineItemUnitPriceColumn: q.lineItemUnitPriceColumn } : {}),
-    ...(q.lineItemAmountColumn ? { lineItemAmountColumn: q.lineItemAmountColumn, sumColumnId: q.lineItemAmountColumn } : {}),
+    ...(q.lineItemAmountColumn
+      ? { lineItemAmountColumn: q.lineItemAmountColumn, sumColumnId: q.lineItemAmountColumn }
+      : {}),
     ...(q.lineItemCurrency ? { lineItemCurrency: q.lineItemCurrency } : {}),
-    ...(q.validation ? { validation: q.validation, ...(q.validation.min !== undefined ? { min: q.validation.min } : {}), ...(q.validation.max !== undefined ? { max: q.validation.max } : {}) } : {}),
+    ...(q.validation
+      ? {
+          validation: q.validation,
+          ...(q.validation.min !== undefined ? { min: q.validation.min } : {}),
+          ...(q.validation.max !== undefined ? { max: q.validation.max } : {}),
+        }
+      : {}),
   }));
 }
 
 /** Converts an `ApprovalFormSchema` into the canonical shared BP56 `{ sections, questions, theme }` representation. */
-export function toSharedFormDefinition(
-  schema: ApprovalFormSchema,
-): { sections: FormSection[]; questions: FormQuestion[]; theme?: FormTheme } {
+export function toSharedFormDefinition(schema: ApprovalFormSchema): {
+  sections: FormSection[];
+  questions: FormQuestion[];
+  theme?: FormTheme;
+} {
   const sections: FormSection[] = schema.sections?.length
     ? schema.sections
     : [{ id: "sec-default", title: "", order: 0, nextAction: { kind: "submit" } }];
@@ -907,13 +948,17 @@ export function approvalAmountFields(fields: ApprovalFormField[], current?: stri
     if (field.type === "number" || field.type === "currency") choices.push(field);
     if (field.type !== "line_items") continue;
     if (!field.totalFieldId || current === field.id) choices.push(field);
-    else if (!fields.some(other => other.id === field.totalFieldId)) choices.push({ ...field, id: field.totalFieldId });
+    else if (!fields.some((other) => other.id === field.totalFieldId))
+      choices.push({ ...field, id: field.totalFieldId });
   }
   return choices;
 }
 
 /** Validates an approval form schema's structure (sections, branch targets, safe regex patterns, duplicate IDs, URLs). */
-export function validateApprovalFormStructure(schema: ApprovalFormSchema, explain?: Parameters<typeof validateFormStructure>[1]): ValidationIssue[] {
+export function validateApprovalFormStructure(
+  schema: ApprovalFormSchema,
+  explain?: Parameters<typeof validateFormStructure>[1],
+): ValidationIssue[] {
   const shared = toSharedFormDefinition(schema);
   return validateFormStructure(shared, explain);
 }
@@ -925,7 +970,10 @@ export function validateApprovalFormStructure(schema: ApprovalFormSchema, explai
 
 /** Whether a form has an amount in it, and so a currency that amount is in. */
 export function asksForMoney(schema: ApprovalFormSchema): boolean {
-  return Boolean(schema.amountFieldId) || approvalFormFieldsOf(schema).some((field) => field.type === "currency" || field.type === "line_items");
+  return (
+    Boolean(schema.amountFieldId) ||
+    approvalFormFieldsOf(schema).some((field) => field.type === "currency" || field.type === "line_items")
+  );
 }
 
 /** A new form with the currency its amounts start in. One that names a currency, or asks for no money, stays as it is. */
@@ -937,11 +985,18 @@ export function formInCurrency(schema: ApprovalFormSchema, currency: string): Ap
  * A changed form with the currency its amounts were in, where the change names none: a program that sends the fields
  * alone does not turn a saved amount's yuan into dollars. One saved without a currency was in USD all along, and stays so.
  */
-export function changedFormInCurrency(schema: ApprovalFormSchema, saved: ApprovalFormSchema, currency: string): ApprovalFormSchema {
+export function changedFormInCurrency(
+  schema: ApprovalFormSchema,
+  saved: ApprovalFormSchema,
+  currency: string,
+): ApprovalFormSchema {
   if (!asksForMoney(saved)) return formInCurrency(schema, currency);
   const tables = new Map(approvalFormFieldsOf(saved).map((field) => [field.id, field.lineItemCurrency]));
   const fields = approvalFormFieldsOf(schema).map((field) =>
-    field.type === "line_items" && !field.lineItemCurrency && tables.get(field.id) ? { ...field, lineItemCurrency: tables.get(field.id) } : field);
+    field.type === "line_items" && !field.lineItemCurrency && tables.get(field.id)
+      ? { ...field, lineItemCurrency: tables.get(field.id) }
+      : field,
+  );
   const kept = saved.defaultCurrency?.trim();
   return kept ? formInCurrency({ ...schema, fields }, kept) : { ...schema, fields };
 }
@@ -949,18 +1004,26 @@ export function changedFormInCurrency(schema: ApprovalFormSchema, saved: Approva
 const choiceTypes: readonly ApprovalFieldType[] = ["single_select", "dropdown", "multiple_choice"];
 function currencyChoices(schema: ApprovalFormSchema) {
   const field = approvalFormFieldsOf(schema).find((item) => item.id === schema.currencyFieldId);
-  return field && choiceTypes.includes(field.type) ? { fieldId: field.id, options: normalizeFieldOptions(field.options) ?? [] } : undefined;
+  return field && choiceTypes.includes(field.type)
+    ? { fieldId: field.id, options: normalizeFieldOptions(field.options) ?? [] }
+    : undefined;
 }
 
 /** The form's currency question with the option that is `currency`, or nothing when the form does not offer it. */
-export function currencyChoice(schema: ApprovalFormSchema, currency: string): { fieldId: string; label: string } | undefined {
+export function currencyChoice(
+  schema: ApprovalFormSchema,
+  currency: string,
+): { fieldId: string; label: string } | undefined {
   const choices = currencyChoices(schema);
   const option = choices?.options.find(({ label }) => label.trim().toUpperCase() === currency);
   return choices && option && { fieldId: choices.fieldId, label: option.label };
 }
 
 /** The limits a request's route is compared with, by the currencies they are in. */
-export interface RouteLimits { chainSpec: ApprovalChainSpec; currencies: readonly string[] }
+export interface RouteLimits {
+  chainSpec: ApprovalChainSpec;
+  currencies: readonly string[];
+}
 
 /**
  * The currency a new request starts in where people choose one: the template's own, else the organization's. A template
@@ -977,19 +1040,30 @@ export function startCurrency(schema: ApprovalFormSchema, currency: string, rout
   const stops = route?.currencies.length ? limitStops(route.chainSpec.nodes) : [];
   if (!stops.length || !options.length) return usual;
   /** How many of the limits' currencies a request in this one is compared with, at the step that knows the fewest. */
-  const reach = (code: string) => Math.min(...stops.map(({ currency: unit = code, exchangeRates }) =>
-    convertCurrencyAmount(1, code, unit, exchangeRates) === undefined ? 0
-      : route!.currencies.filter((limit) => convertCurrencyAmount(1, limit, unit, exchangeRates) !== undefined).length));
-  const whole = [usual, currency, ...options].filter((code) => options.includes(code)).find((code) => reach(code) === route!.currencies.length);
+  const reach = (code: string) =>
+    Math.min(
+      ...stops.map(({ currency: unit = code, exchangeRates }) =>
+        convertCurrencyAmount(1, code, unit, exchangeRates) === undefined
+          ? 0
+          : route!.currencies.filter((limit) => convertCurrencyAmount(1, limit, unit, exchangeRates) !== undefined)
+              .length,
+      ),
+    );
+  const whole = [usual, currency, ...options]
+    .filter((code) => options.includes(code))
+    .find((code) => reach(code) === route!.currencies.length);
   if (whole) return whole;
-  const furthest = [FALLBACK_CURRENCY, ...options].filter((code) => options.includes(code)).reduce((best, code) => reach(code) > reach(best) ? code : best);
+  const furthest = [FALLBACK_CURRENCY, ...options]
+    .filter((code) => options.includes(code))
+    .reduce((best, code) => (reach(code) > reach(best) ? code : best));
   return reach(furthest) ? furthest : usual;
 }
 
 type LimitStop = Extract<ApprovalChainStopRule, { kind: "until_approval_limit" }>;
 function limitStops(nodes: ApprovalChainNode[]): LimitStop[] {
   return nodes.flatMap((node) => {
-    if (node.kind === "branch") return [...node.branches.flatMap(({ steps }) => limitStops(steps)), ...limitStops(node.defaultSteps ?? [])];
+    if (node.kind === "branch")
+      return [...node.branches.flatMap(({ steps }) => limitStops(steps)), ...limitStops(node.defaultSteps ?? [])];
     const rule = approvalAmountRule(node.target);
     return rule ? [rule] : [];
   });
@@ -1000,7 +1074,9 @@ export function approvalAmountSample(schema: ApprovalFormSchema, amount: number,
   const id = schema.amountFieldId!;
   const values: Record<string, unknown> = {};
   if (currency && schema.currencyFieldId) values[schema.currencyFieldId] = currency;
-  const items = approvalFormFieldsOf(schema).find(field => field.type === "line_items" && (field.totalFieldId === id || field.id === id));
+  const items = approvalFormFieldsOf(schema).find(
+    (field) => field.type === "line_items" && (field.totalFieldId === id || field.id === id),
+  );
   if (items) {
     const row: Record<string, string | number> = {
       [items.lineItemAmountColumn ?? items.sumColumnId ?? "amount"]: amount,
@@ -1020,7 +1096,11 @@ export function approvalAmountSample(schema: ApprovalFormSchema, amount: number,
  * answer was given and stays empty, a question on a section these answers skip is not asked, and a form that does not
  * offer the currency decides itself what a missing answer means.
  */
-export function answersInCurrency(schema: ApprovalFormSchema, values: Record<string, unknown>, currency: string): Record<string, unknown> {
+export function answersInCurrency(
+  schema: ApprovalFormSchema,
+  values: Record<string, unknown>,
+  currency: string,
+): Record<string, unknown> {
   const choice = currencyChoice(schema, currency);
   if (!choice || Object.hasOwn(values, choice.fieldId)) return values;
   const { reachableQuestionIds } = evaluateFormPath(toSharedFormDefinition(schema), values as FormAnswers);
@@ -1050,7 +1130,14 @@ export function validateAndComputeFormValues(
   schema: ApprovalFormSchema,
   rawValues: Record<string, unknown>,
   locale?: string,
-): { fieldErrors: { fieldId: string; message: string }[]; values: Record<string, unknown>; errors: string[]; amount?: number; currency?: string; visitedSectionIds?: string[] } {
+): {
+  fieldErrors: { fieldId: string; message: string }[];
+  values: Record<string, unknown>;
+  errors: string[];
+  amount?: number;
+  currency?: string;
+  visitedSectionIds?: string[];
+} {
   const fields = approvalFormFieldsOf(schema);
   const declaredFieldIds = new Set(fields.map((f) => f.id));
   // Strictly construct `values` from declared schema field IDs so undeclared keys cannot shadow `contextData`
@@ -1155,7 +1242,7 @@ export function validateAndComputeFormValues(
 
     // Enforce non-negative currency default when min is omitted or >= 0 (matches BP55 DoA safety invariant).
     const effectiveQuestion: FormQuestion =
-      question.type === "currency" && (question.validation?.min === undefined)
+      question.type === "currency" && question.validation?.min === undefined
         ? { ...question, validation: { ...question.validation, min: 0 } }
         : question;
 
@@ -1203,7 +1290,9 @@ export function validateAndComputeFormValues(
     }
   }
   const currency =
-    (schema.currencyFieldId && typeof values[schema.currencyFieldId] === "string" && String(values[schema.currencyFieldId]).trim()) ||
+    (schema.currencyFieldId &&
+      typeof values[schema.currencyFieldId] === "string" &&
+      String(values[schema.currencyFieldId]).trim()) ||
     amountCurrency ||
     schema.defaultCurrency ||
     "USD";
@@ -1244,8 +1333,10 @@ export function evaluateCondition(
   depth = 0,
 ): boolean {
   if (depth > MAX_APPROVAL_CHAIN_DEPTH) return false;
-  if (expr.kind === "and") return expr.conditions.every((child) => evaluateCondition(child, values, contextData, depth + 1));
-  if (expr.kind === "or") return expr.conditions.some((child) => evaluateCondition(child, values, contextData, depth + 1));
+  if (expr.kind === "and")
+    return expr.conditions.every((child) => evaluateCondition(child, values, contextData, depth + 1));
+  if (expr.kind === "or")
+    return expr.conditions.some((child) => evaluateCondition(child, values, contextData, depth + 1));
   if (expr.kind === "not") return !evaluateCondition(expr.condition, values, contextData, depth + 1);
 
   const actual = expr.field.startsWith("$")
@@ -1280,10 +1371,15 @@ export function evaluateCondition(
       return a !== undefined && b !== undefined && a <= b;
     }
     case "in":
-      return Array.isArray(expected) && expected.some((item) => item === actual || String(item).toLowerCase() === String(actual ?? "").toLowerCase());
+      return (
+        Array.isArray(expected) &&
+        expected.some((item) => item === actual || String(item).toLowerCase() === String(actual ?? "").toLowerCase())
+      );
     case "contains":
       if (Array.isArray(actual)) return actual.includes(expected);
-      return String(actual ?? "").toLowerCase().includes(String(expected ?? "").toLowerCase());
+      return String(actual ?? "")
+        .toLowerCase()
+        .includes(String(expected ?? "").toLowerCase());
     default:
       return false;
   }
@@ -1350,14 +1446,25 @@ export interface ApprovalStarterTemplate {
 }
 
 function simpleStarter(
-  preset: Pick<ApprovalStarterTemplate, "slug" | "name" | "nameZh" | "description" | "descriptionZh" | "category" | "formSchema">,
+  preset: Pick<
+    ApprovalStarterTemplate,
+    "slug" | "name" | "nameZh" | "description" | "descriptionZh" | "category" | "formSchema"
+  >,
 ): ApprovalStarterTemplate {
   return {
     ...preset,
     simple: true,
     chainSpec: {
       showUpcomingProgress: true,
-      nodes: [{ id: "manager", kind: "step", label: "Manager review", mode: "any_one", target: { kind: "manager", level: 1 } }],
+      nodes: [
+        {
+          id: "manager",
+          kind: "step",
+          label: "Manager review",
+          mode: "any_one",
+          target: { kind: "manager", level: 1 },
+        },
+      ],
     },
     specialCases: defaultSpecialCases(),
   };
@@ -1365,47 +1472,89 @@ function simpleStarter(
 
 const explanation: ApprovalFormField = { id: "reason", label: "Details", type: "paragraph", required: true };
 const estimate: ApprovalFormField = { id: "amount", label: "Amount", type: "number", required: true, min: 0.01 };
-const unit: ApprovalFormField = { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP", "JPY"] };
+const unit: ApprovalFormField = {
+  id: "currency",
+  label: "Currency",
+  type: "single_select",
+  required: true,
+  options: ["USD", "CNY", "EUR", "GBP", "JPY"],
+};
 
 /** Single-step forms and configurable Discover starters share the same versioned engine. */
 export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
   simpleStarter({
-    slug: "simple-memo", category: "general", name: "General request", nameZh: "通用签报",
-    description: "Write a proposal and attach supporting documents.", descriptionZh: "撰写签报正文，按需附上文档或关联审批单。",
+    slug: "simple-memo",
+    category: "general",
+    name: "General request",
+    nameZh: "通用签报",
+    description: "Write a proposal and attach supporting documents.",
+    descriptionZh: "撰写签报正文，按需附上文档或关联审批单。",
     formSchema: { fields: [{ ...explanation, label: "Proposal" }] },
   }),
   simpleStarter({
-    slug: "simple-leave", category: "hr", name: "Time off", nameZh: "简易请假",
-    description: "Choose dates and arrange cover while you are away.", descriptionZh: "填写休假日期，可指定审批代理人。",
-    formSchema: { leaveDates: { start: "startDate", end: "endDate" }, fields: [
-      { id: "startDate", label: "Start date", type: "date", required: true },
-      { id: "endDate", label: "End date", type: "date", required: true },
-      { ...explanation, label: "Handover notes", required: false },
-    ] },
+    slug: "simple-leave",
+    category: "hr",
+    name: "Time off",
+    nameZh: "简易请假",
+    description: "Choose dates and arrange cover while you are away.",
+    descriptionZh: "填写休假日期，可指定审批代理人。",
+    formSchema: {
+      leaveDates: { start: "startDate", end: "endDate" },
+      fields: [
+        { id: "startDate", label: "Start date", type: "date", required: true },
+        { id: "endDate", label: "End date", type: "date", required: true },
+        { ...explanation, label: "Handover notes", required: false },
+      ],
+    },
   }),
   simpleStarter({
-    slug: "simple-expenses", category: "finance", name: "Reimbursement", nameZh: "简易报销",
-    description: "Submit one total with receipts.", descriptionZh: "填写报销总额和事由，附上票据。",
+    slug: "simple-expenses",
+    category: "finance",
+    name: "Reimbursement",
+    nameZh: "简易报销",
+    description: "Submit one total with receipts.",
+    descriptionZh: "填写报销总额和事由，附上票据。",
     formSchema: { fields: [estimate, unit, explanation], amountFieldId: "amount", currencyFieldId: "currency" },
   }),
   simpleStarter({
-    slug: "simple-purchase", category: "procurement", name: "Purchase", nameZh: "简易采购",
-    description: "Explain what you need and the estimated cost.", descriptionZh: "说明采购需求和预估金额。",
-    formSchema: { fields: [{ ...explanation, label: "Purchase details" }, estimate, unit], amountFieldId: "amount", currencyFieldId: "currency" },
+    slug: "simple-purchase",
+    category: "procurement",
+    name: "Purchase",
+    nameZh: "简易采购",
+    description: "Explain what you need and the estimated cost.",
+    descriptionZh: "说明采购需求和预估金额。",
+    formSchema: {
+      fields: [{ ...explanation, label: "Purchase details" }, estimate, unit],
+      amountFieldId: "amount",
+      currencyFieldId: "currency",
+    },
   }),
   {
     slug: "expense-claim",
     name: "Expense claim",
     nameZh: "费用报销",
-    description: "Reimburse business expenses with itemized lines and server-computed totals. Claims over 10,000 route to the department head after manager review.",
+    description:
+      "Reimburse business expenses with itemized lines and server-computed totals. Claims over 10,000 route to the department head after manager review.",
     descriptionZh: "包含明细行和服务端自动汇总金额的费用报销申请。超过 10,000 的申请在直属主管审批后由部门负责人审批。",
     category: "finance",
     formSchema: {
       amountFieldId: "totalAmount",
       currencyFieldId: "currency",
       fields: [
-        { id: "title", label: "Expense title", type: "short_text", required: true, placeholder: "Q4 client travel reimbursement" },
-        { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP", "JPY"] },
+        {
+          id: "title",
+          label: "Expense title",
+          type: "short_text",
+          required: true,
+          placeholder: "Q4 client travel reimbursement",
+        },
+        {
+          id: "currency",
+          label: "Currency",
+          type: "single_select",
+          required: true,
+          options: ["USD", "CNY", "EUR", "GBP", "JPY"],
+        },
         {
           id: "items",
           label: "Expense line items",
@@ -1420,14 +1569,26 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
             { id: "amount", label: "Amount", type: "currency", required: true },
           ],
         },
-        { id: "totalAmount", label: "Total amount", type: "currency", readOnly: true, description: "Automatically calculated by the server from line items." },
+        {
+          id: "totalAmount",
+          label: "Total amount",
+          type: "currency",
+          readOnly: true,
+          description: "Automatically calculated by the server from line items.",
+        },
         { id: "costCenter", label: "Cost center", type: "short_text" },
         { id: "notes", label: "Business justification", type: "paragraph" },
       ],
     },
     chainSpec: {
       nodes: [
-        { id: "step-manager", kind: "step", label: "Direct manager review", mode: "any_one", target: { kind: "manager", level: 1 } },
+        {
+          id: "step-manager",
+          kind: "step",
+          label: "Direct manager review",
+          mode: "any_one",
+          target: { kind: "manager", level: 1 },
+        },
         {
           id: "branch-high-value",
           kind: "branch",
@@ -1458,13 +1619,20 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
     slug: "leave-request",
     name: "Leave request",
     nameZh: "请假申请",
-    description: "Request annual, sick, personal, or parental leave. Extended leave over 5 days escalates to the department head.",
+    description:
+      "Request annual, sick, personal, or parental leave. Extended leave over 5 days escalates to the department head.",
     descriptionZh: "申请年假、病假、事假或育儿假。超过 5 天的休假自动升级至部门负责人审批。",
     category: "hr",
     formSchema: {
       leaveDates: { start: "startDate", end: "endDate" },
       fields: [
-        { id: "leaveType", label: "Leave type", type: "single_select", required: true, options: ["Annual", "Sick", "Personal", "Parental", "Other"] },
+        {
+          id: "leaveType",
+          label: "Leave type",
+          type: "single_select",
+          required: true,
+          options: ["Annual", "Sick", "Personal", "Parental", "Other"],
+        },
         { id: "startDate", label: "Start date", type: "date", required: true },
         { id: "endDate", label: "End date", type: "date", required: true },
         { id: "days", label: "Total days", type: "number", required: true, min: 0.5, max: 365 },
@@ -1473,7 +1641,13 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
     },
     chainSpec: {
       nodes: [
-        { id: "step-manager", kind: "step", label: "Direct manager approval", mode: "any_one", target: { kind: "manager", level: 1 } },
+        {
+          id: "step-manager",
+          kind: "step",
+          label: "Direct manager approval",
+          mode: "any_one",
+          target: { kind: "manager", level: 1 },
+        },
         {
           id: "branch-long-leave",
           kind: "branch",
@@ -1484,7 +1658,13 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
               label: "More than 5 days",
               when: { kind: "leaf", field: "days", op: "gt", value: 5 },
               steps: [
-                { id: "step-dept-head", kind: "step", label: "Department head approval", mode: "any_one", target: { kind: "department_head" } },
+                {
+                  id: "step-dept-head",
+                  kind: "step",
+                  label: "Department head approval",
+                  mode: "any_one",
+                  target: { kind: "department_head" },
+                },
               ],
             },
           ],
@@ -1498,7 +1678,8 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
     slug: "business-trip",
     name: "Business trip",
     nameZh: "出差申请",
-    description: "Pre-approve travel itinerary and estimated budget. Trips above 5,000 require department head approval.",
+    description:
+      "Pre-approve travel itinerary and estimated budget. Trips above 5,000 require department head approval.",
     descriptionZh: "提前审批出差行程与预计费用。预计费用超过 5,000 时需部门负责人审批。",
     category: "travel",
     formSchema: {
@@ -1508,14 +1689,26 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
         { id: "destination", label: "Destination", type: "short_text", required: true },
         { id: "startDate", label: "Departure date", type: "date", required: true },
         { id: "endDate", label: "Return date", type: "date", required: true },
-        { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP", "JPY"] },
+        {
+          id: "currency",
+          label: "Currency",
+          type: "single_select",
+          required: true,
+          options: ["USD", "CNY", "EUR", "GBP", "JPY"],
+        },
         { id: "estimatedCost", label: "Estimated cost", type: "currency", required: true, min: 0 },
         { id: "purpose", label: "Trip purpose", type: "paragraph", required: true },
       ],
     },
     chainSpec: {
       nodes: [
-        { id: "step-manager", kind: "step", label: "Direct manager approval", mode: "any_one", target: { kind: "manager", level: 1 } },
+        {
+          id: "step-manager",
+          kind: "step",
+          label: "Direct manager approval",
+          mode: "any_one",
+          target: { kind: "manager", level: 1 },
+        },
         {
           id: "branch-trip-cost",
           kind: "branch",
@@ -1526,7 +1719,13 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
               label: "Estimated cost over 5,000",
               when: { kind: "leaf", field: "estimatedCost", op: "gt", value: 5000 },
               steps: [
-                { id: "step-dept-head", kind: "step", label: "Department head sign-off", mode: "any_one", target: { kind: "department_head" } },
+                {
+                  id: "step-dept-head",
+                  kind: "step",
+                  label: "Department head sign-off",
+                  mode: "any_one",
+                  target: { kind: "department_head" },
+                },
               ],
             },
           ],
@@ -1540,16 +1739,30 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
     slug: "purchase-request",
     name: "Purchase request",
     nameZh: "采购申请",
-    description: "Procure goods or software with itemized pricing and Delegation of Authority (DoA) approval-limit escalation up the reporting line.",
-    descriptionZh: "带明细清单与授权审批额度（DoA）自动逐级路由的采购申请，自动查找具有足够审批额度的主管或角色负责人。",
+    description:
+      "Procure goods or software with itemized pricing and Delegation of Authority (DoA) approval-limit escalation up the reporting line.",
+    descriptionZh:
+      "带明细清单与授权审批额度（DoA）自动逐级路由的采购申请，自动查找具有足够审批额度的主管或角色负责人。",
     category: "procurement",
     formSchema: {
       amountFieldId: "totalAmount",
       currencyFieldId: "currency",
       fields: [
         { id: "vendor", label: "Vendor name", type: "short_text", required: true },
-        { id: "category", label: "Purchase category", type: "single_select", required: true, options: ["Software", "Hardware", "Services", "Office supplies", "Other"] },
-        { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP", "JPY"] },
+        {
+          id: "category",
+          label: "Purchase category",
+          type: "single_select",
+          required: true,
+          options: ["Software", "Hardware", "Services", "Office supplies", "Other"],
+        },
+        {
+          id: "currency",
+          label: "Currency",
+          type: "single_select",
+          required: true,
+          options: ["USD", "CNY", "EUR", "GBP", "JPY"],
+        },
         {
           id: "items",
           label: "Purchase items",
@@ -1595,8 +1808,20 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
       currencyFieldId: "currency",
       fields: [
         { id: "counterparty", label: "Counterparty", type: "short_text", required: true },
-        { id: "contractType", label: "Contract type", type: "single_select", required: true, options: ["MSA", "NDA", "Order Form", "DPA", "Vendor Agreement"] },
-        { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP", "JPY"] },
+        {
+          id: "contractType",
+          label: "Contract type",
+          type: "single_select",
+          required: true,
+          options: ["MSA", "NDA", "Order Form", "DPA", "Vendor Agreement"],
+        },
+        {
+          id: "currency",
+          label: "Currency",
+          type: "single_select",
+          required: true,
+          options: ["USD", "CNY", "EUR", "GBP", "JPY"],
+        },
         { id: "contractValue", label: "Contract value", type: "currency", required: true, min: 0 },
         { id: "effectiveDate", label: "Effective date", type: "date", required: true },
         { id: "summary", label: "Key terms & risk summary", type: "paragraph", required: true },
@@ -1604,8 +1829,20 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
     },
     chainSpec: {
       nodes: [
-        { id: "step-manager", kind: "step", label: "Direct manager review", mode: "any_one", target: { kind: "manager", level: 1 } },
-        { id: "step-dept-head", kind: "step", label: "Department head review", mode: "all", target: { kind: "department_head" } },
+        {
+          id: "step-manager",
+          kind: "step",
+          label: "Direct manager review",
+          mode: "any_one",
+          target: { kind: "manager", level: 1 },
+        },
+        {
+          id: "step-dept-head",
+          kind: "step",
+          label: "Department head review",
+          mode: "all",
+          target: { kind: "department_head" },
+        },
       ],
     },
     specialCases: defaultSpecialCases(),
@@ -1615,22 +1852,43 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
 /** Declared outbox events for `modules/approvals` (C.5). */
 export const approvalsEvents = {
   limitChanged: {
-    type: "approvals.limit.changed", version: 1, resource: APPROVAL_TEMPLATE_RESOURCE,
+    type: "approvals.limit.changed",
+    version: 1,
+    resource: APPROVAL_TEMPLATE_RESOURCE,
     description: "An administrator set or removed a role's approval limit for one template.",
     data: {
-      type: "object" as const, additionalProperties: false, required: ["templateId", "roleId", "version", "removed"],
-      properties: { templateId: { type: "string" }, roleId: { type: "string" }, version: { type: "integer" }, removed: { type: "boolean" } },
+      type: "object" as const,
+      additionalProperties: false,
+      required: ["templateId", "roleId", "version", "removed"],
+      properties: {
+        templateId: { type: "string" },
+        roleId: { type: "string" },
+        version: { type: "integer" },
+        removed: { type: "boolean" },
+      },
     },
   },
   categoryChanged: {
-    type: "approvals.category.changed", version: 1, resource: APPROVAL_TEMPLATE_RESOURCE,
+    type: "approvals.category.changed",
+    version: 1,
+    resource: APPROVAL_TEMPLATE_RESOURCE,
     description: "An administrator changed the organization approval category catalog.",
-    data: { type: "object" as const, required: ["id", "action"], properties: { id: { type: "string" }, action: { type: "string" } } },
+    data: {
+      type: "object" as const,
+      required: ["id", "action"],
+      properties: { id: { type: "string" }, action: { type: "string" } },
+    },
   },
   reportChanged: {
-    type: "approvals.report.changed", version: 1, resource: APPROVAL_DELEGATE_RESOURCE,
+    type: "approvals.report.changed",
+    version: 1,
+    resource: APPROVAL_DELEGATE_RESOURCE,
     description: "A person saved or removed a private approval report or digest subscription.",
-    data: { type: "object" as const, required: ["id", "action"], properties: { id: { type: "string" }, action: { type: "string" } } },
+    data: {
+      type: "object" as const,
+      required: ["id", "action"],
+      properties: { id: { type: "string" }, action: { type: "string" } },
+    },
   },
   requestCreated: {
     type: "approvals.request.created",
@@ -1666,7 +1924,11 @@ export const approvalsEvents = {
         stepId: { type: "string", description: "Active step id." },
         stepOrder: { type: "integer", description: "Zero-based order of the assigned step." },
         stepLabel: { type: "string", description: "Human-readable label of the step." },
-        assignedUserIds: { type: "array", items: { type: "string" }, description: "Approver user ids assigned to this step." },
+        assignedUserIds: {
+          type: "array",
+          items: { type: "string" },
+          description: "Approver user ids assigned to this step.",
+        },
         dueAt: { type: ["integer", "null"], description: "Optional due timestamp in ms." },
       },
     },
@@ -1685,7 +1947,10 @@ export const approvalsEvents = {
         stepId: { type: "string", description: "Step id on which the decision was recorded." },
         decision: { type: "string", enum: ["approved", "declined"], description: "Decision recorded by the approver." },
         decidedBy: { type: "string", description: "User id who recorded the decision." },
-        onBehalfOfUserId: { type: ["string", "null"], description: "Original approver user id when decided by an away delegate." },
+        onBehalfOfUserId: {
+          type: ["string", "null"],
+          description: "Original approver user id when decided by an away delegate.",
+        },
         comment: { type: ["string", "null"], description: "Optional comment left by the approver." },
         status: { type: "string", description: "Request status after applying the decision." },
       },
@@ -1737,7 +2002,11 @@ export const approvalsEvents = {
       properties: {
         requestId: { type: "string", description: "Approval request id." },
         templateId: { type: ["string", "null"], description: "Template id when created from an approval template." },
-        outcome: { type: "string", enum: ["approved", "declined", "expired"], description: "Terminal outcome of the approval request." },
+        outcome: {
+          type: "string",
+          enum: ["approved", "declined", "expired"],
+          description: "Terminal outcome of the approval request.",
+        },
         requesterId: { type: "string", description: "User id of the requester." },
         completedAt: { type: "integer", description: "Completion timestamp in ms." },
       },
@@ -1757,7 +2026,10 @@ export const approvalsEvents = {
         slug: { type: "string", description: "Stable template slug." },
         name: { type: "string", description: "Template display name." },
         versionNumber: { type: "integer", description: "Published immutable version number." },
-        scopeDepartmentId: { type: ["string", "null"], description: "Department scope id when published by a department administrator, or null for org-wide." },
+        scopeDepartmentId: {
+          type: ["string", "null"],
+          description: "Department scope id when published by a department administrator, or null for org-wide.",
+        },
         publishedBy: { type: "string", description: "Administrator user id who published this version." },
       },
     },

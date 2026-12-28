@@ -35,7 +35,8 @@ export default {
   "workspace.prose.expand": "展开编辑器",
   "workspace.prose.collapse": "返回表单",
   ...actions,
-  "workspace.learning.notice": "为帮助组织改进工作流程，Open Workspace 默认只记录 AI 使用的结构化信号，包括功能标识、业务对象类型、采纳、修改或拒绝的结果以及时间。只有管理员为你的部门和应用启用内容采集后，才会采集提示词、草稿、修改或文档内容。你可以随时退出采集或请求删除数据。",
+  "workspace.learning.notice":
+    "为帮助组织改进工作流程，Open Workspace 默认只记录 AI 使用的结构化信号，包括功能标识、业务对象类型、采纳、修改或拒绝的结果以及时间。只有管理员为你的部门和应用启用内容采集后，才会采集提示词、草稿、修改或文档内容。你可以随时退出采集或请求删除数据。",
   "workspace.learning.eraseTitle": "删除学习数据？",
   "workspace.learning.eraseBody": "原始学习记录将立即删除，后续数据集也会排除你的数据。此操作无法撤销。",
   "workspace.learning.erase": "删除数据",
@@ -345,7 +346,8 @@ export default {
   "workspace.editor.otherPeople": "此文件中的其他协作者",
   "workspace.firstDay.findColleague": "查找同事",
   "workspace.firstDay.guide": "Open Workspace 入门指南",
-  "workspace.firstDay.guideText": "你可以在云端硬盘中找到文件。打开文件即可编辑，点击“共享”即可邀请同事协作。打开智能体可查看建议，并决定让它执行哪些操作。",
+  "workspace.firstDay.guideText":
+    "你可以在云端硬盘中找到文件。打开文件即可编辑，点击“共享”即可邀请同事协作。打开智能体可查看建议，并决定让它执行哪些操作。",
   "workspace.firstDay.unavailable": "当前工作区无法打开此链接。",
   "workspace.editorActions": "更多操作",
   "workspace.embedConflict": "文件已更改。请重新加载以打开最新版本。",
@@ -521,7 +523,8 @@ export default {
   "workspace.consentDone": "您已登录",
   "workspace.consentIn": "在 {name} 中",
   "workspace.consentOrganization": "组织",
-  "workspace.consentOrganizationOnly": "{app} 只会在 {organization} 中工作。若要在您的其他组织中使用它，请在那里另行允许。",
+  "workspace.consentOrganizationOnly":
+    "{app} 只会在 {organization} 中工作。若要在您的其他组织中使用它，请在那里另行允许。",
   "workspace.grantDuration": "时长",
   "workspace.grantNotice": "此应用只能在您的权限范围内执行您在下方选择的操作。您可以随时在自己的账号中撤销每一项授权。",
   "workspace.grantSelect": "选择 {app} 可以访问的内容",
@@ -543,7 +546,8 @@ export default {
   "workspace.grantAllowDays": "允许{action}，有效期为 {count} 天",
   "workspace.grantAllowUntilRevoked": "允许{action}，直至撤销",
   "workspace.grantEverything": "允许 {app} 在{organization}中对您能访问的一切内容执行上述权限涵盖的全部操作",
-  "workspace.grantEverythingWarning": "这项授权范围很广。{app} 没有指明具体内容，因此不会再次询问：在有效期内，它可以在所有应用中读取、更改、发送和删除上述权限涵盖的任何内容。取消勾选后，{app} 仍会连接，但没有任何访问权限，需要时必须逐项向您申请。",
+  "workspace.grantEverythingWarning":
+    "这项授权范围很广。{app} 没有指明具体内容，因此不会再次询问：在有效期内，它可以在所有应用中读取、更改、发送和删除上述权限涵盖的任何内容。取消勾选后，{app} 仍会连接，但没有任何访问权限，需要时必须逐项向您申请。",
   "workspace.grantEverythingAction": "上述权限涵盖的全部操作",
   "workspace.grantConnectOnly": "仅连接，不授予访问权限",
   "workspace.grantAct.reach": "{form, select, other {浏览{resource}}}",
@@ -631,7 +635,8 @@ export default {
   "workspace.consentRead": "查看您的文件及其内容，以及您组织的通讯录",
   "workspace.consentTrust": "请确认您信任 {app}。您随时可以在账号中查看并移除它的访问权限。",
   "workspace.trustTerminal": "信任此终端",
-  "workspace.trustTerminalHelp": "在您信任期间，{app} 会直接执行原本需要先征求您同意的操作，例如永久删除或向工作区外发送。贵组织禁止的操作仍然禁止。您随时可以在“权限与审批”中停止信任。",
+  "workspace.trustTerminalHelp":
+    "在您信任期间，{app} 会直接执行原本需要先征求您同意的操作，例如永久删除或向工作区外发送。贵组织禁止的操作仍然禁止。您随时可以在“权限与审批”中停止信任。",
   "workspace.trustFor": "时长",
   "workspace.trust.PT1H": "1 小时",
   "workspace.trust.PT8H": "8 小时",
@@ -787,7 +792,8 @@ export default {
   "workspace.noKindsYet": "还没有{noun}",
   "workspace.noMatchingKinds": "没有匹配的{noun}",
   "workspace.noOrganization": "您还不属于任何组织",
-  "workspace.noOrganizationLead": "您已登录，但这个工作区中还没有任何组织将您列为成员。请让管理员邀请您登录时使用的邮箱地址。",
+  "workspace.noOrganizationLead":
+    "您已登录，但这个工作区中还没有任何组织将您列为成员。请让管理员邀请您登录时使用的邮箱地址。",
   "workspace.notSupportedByTheInstalledEditor": "当前安装的编辑器还不支持",
   "workspace.oK": "确定",
   "workspace.offline": "离线",
@@ -879,8 +885,10 @@ export default {
   "workspace.public.warning": "替换后原链接立即失效。",
   "workspace.public.failed": "请检查文件权限、可见文本、密码和有效期。",
   "workspace.share.generalAccess": "一般访问权限",
-  "workspace.share.inviteAsGuestBlockedDomain": "{name}（{email}）不是工作区成员，且 {domain} 不在组织的受信任合作域名列表中。请先在“管理 › 安全 › 受信任域名”中添加 {domain}，再将其邀请为访客。",
-  "workspace.share.inviteAsGuestFirst": "请先邀请为访客：{name}（{email}）尚未加入此工作区。请先将其邀请为访客（须符合组织的受信任域名策略），然后再共享此文件。",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "{name}（{email}）不是工作区成员，且 {domain} 不在组织的受信任合作域名列表中。请先在“管理 › 安全 › 受信任域名”中添加 {domain}，再将其邀请为访客。",
+  "workspace.share.inviteAsGuestFirst":
+    "请先邀请为访客：{name}（{email}）尚未加入此工作区。请先将其邀请为访客（须符合组织的受信任域名策略），然后再共享此文件。",
   "workspace.share.limitedByDrive": "受共享云端硬盘设置限制",
   "workspace.share.limitedByFolder": "受“{name}”限制",
   "workspace.share.limitedByPolicy": "受你的组织政策限制",
@@ -911,8 +919,10 @@ export default {
   "workspace.share.parts": "管理受保护的内容",
   "workspace.share.ask": "请秘书解释权限",
   "workspace.share.help": "权限说明",
-  "workspace.share.helpText": "「编辑者及以上」包括编辑者和管理者。复制内容指复制选中的文字或单元格，下载、导出、打印和创建副本针对整份文件。允许邀请协作者不会同时授予更改这些设置的权限。",
-  "workspace.share.askPrompt": "@sharing-permissions 请检查这个文件的访问权限。谁能复制内容、下载文件或邀请协作者？请解释限制原因，只给建议，不修改权限或发送消息。",
+  "workspace.share.helpText":
+    "「编辑者及以上」包括编辑者和管理者。复制内容指复制选中的文字或单元格，下载、导出、打印和创建副本针对整份文件。允许邀请协作者不会同时授予更改这些设置的权限。",
+  "workspace.share.askPrompt":
+    "@sharing-permissions 请检查这个文件的访问权限。谁能复制内容、下载文件或邀请协作者？请解释限制原因，只给建议，不修改权限或发送消息。",
   "workspace.share.collaboration": "邀请与成员可见性",
   "workspace.share.settingsHint": "选择每项操作所需的最低角色。更改后立即生效。",
   "workspace.share.setting.collaborators_invite": "谁可以邀请协作者",
@@ -995,7 +1005,8 @@ export default {
   "workspace.viewOnlyMeans": "你可以查看此文件，但不能更改。请向所有者申请编辑权限。",
   "workspace.waitingInvitations": "等待您处理的邀请",
   "workspace.whereFilesAreSaved": "文件保存位置",
-  "workspace.wordExcelAndPowerPointFilesBecome": "上传 Word、Excel 和 PowerPoint 文件时直接转换为可编辑的文件。不开启时按原样保存，之后可以随时用编辑器打开。",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "上传 Word、Excel 和 PowerPoint 文件时直接转换为可编辑的文件。不开启时按原样保存，之后可以随时用编辑器打开。",
   "workspace.yourBrowserBlockedAccessToThe": "浏览器阻止了对剪贴板的访问。请使用键盘快捷键进行剪切、复制和粘贴。",
   "workspace.account.passkeyCancelled": "未使用通行密钥。请重试，或改用密码。",
   "workspace.account.wrong": "密码错误。请重试，或点击“忘记了密码？”进行重置。",
@@ -1043,7 +1054,8 @@ export default {
   "workspace.owed.openInApp": "在身份验证器应用中打开",
   "workspace.owed.turnOn": "开启",
   "workspace.owed.codesTitle": "您的备用验证码",
-  "workspace.owed.codesLead": "请将这些验证码保存在安全的地方。如果丢失身份验证器，每个验证码可用于登录一次。它们只显示这一次。",
+  "workspace.owed.codesLead":
+    "请将这些验证码保存在安全的地方。如果丢失身份验证器，每个验证码可用于登录一次。它们只显示这一次。",
   "workspace.owed.continue": "继续",
   "workspace.owed.presentLead": "{organization} 要求使用两步验证。请输入身份验证器应用中的验证码，或一个备用验证码。",
   "workspace.owed.signInWithPasskey": "{organization} 要求使用两步验证。您的账号有通行密钥：请用它重新登录。",
@@ -1160,7 +1172,8 @@ export default {
   "workspace.onboarding.profileTitle": "完善你的个人资料",
   "workspace.onboarding.profileLead": "设置你在 {organization} 中展示给同事的头像和名称，之后随时可在账号菜单中修改。",
   "workspace.onboarding.guestBadge": "访客身份",
-  "workspace.onboarding.guestHint": "你以外部访客身份加入 {organization}。确认你在协作中显示的资料后，即可直接进入工作区。",
+  "workspace.onboarding.guestHint":
+    "你以外部访客身份加入 {organization}。确认你在协作中显示的资料后，即可直接进入工作区。",
   "workspace.onboarding.photoHint": "支持 PNG、JPEG、GIF 或 WebP（最大 2 MiB），上传时自动居中裁剪为正方形。",
   "workspace.onboarding.emailLabel": "工作邮箱",
   "workspace.onboarding.jobTitle": "职位 / 头衔（可选）",
@@ -1241,7 +1254,8 @@ export default {
   "workspace.mention.willNotifyMany": "{count, plural, other {# 人}}将在 {seconds, plural, other {# 秒}}后收到通知",
   "workspace.mention.undo": "撤销",
   "workspace.mention.undone": "已撤销，未通知任何人。",
-  "workspace.mention.undoneDelivered": "{count, plural, one {已撤销。{name}不会收到提及通知，但仍可看到这条消息。} other {已撤销。不会发送提及通知，但对方仍可看到这条消息。}}",
+  "workspace.mention.undoneDelivered":
+    "{count, plural, one {已撤销。{name}不会收到提及通知，但仍可看到这条消息。} other {已撤销。不会发送提及通知，但对方仍可看到这条消息。}}",
   "workspace.mention.undoKeys": "按 {keys} 撤销",
   "workspace.mention.tooLate": "来不及撤销：对方已收到通知。",
   "workspace.recipients.me": "我",
@@ -1260,10 +1274,13 @@ export default {
   "workspace.draft.label": "您的草稿",
   "workspace.draft.keptTitle": "您的更改已保存为草稿",
   "workspace.draft.unsavedTitle": "无法保存您的更改",
-  "workspace.draft.conflictText": "您编辑期间此文件已在其他地方被更改，因此无法保存您最近的更改。这些更改已作为草稿保存在文件旁边，只有您可以看到。",
+  "workspace.draft.conflictText":
+    "您编辑期间此文件已在其他地方被更改，因此无法保存您最近的更改。这些更改已作为草稿保存在文件旁边，只有您可以看到。",
   "workspace.draft.failedText": "保存一直失败，因此您最近的更改已作为草稿保存在文件旁边，只有您可以看到。",
-  "workspace.draft.pendingText": "您的更改尚未保存到服务器。此标签页会保留这些更改并继续尝试；在保存完成之前请不要关闭它。",
-  "workspace.draft.protectedText": "此文件受保护，因此您的更改不会保存在任何地方：既不在此浏览器中，也不在服务器上。请先记下您所做的更改，然后再继续处理当前的文件。",
+  "workspace.draft.pendingText":
+    "您的更改尚未保存到服务器。此标签页会保留这些更改并继续尝试；在保存完成之前请不要关闭它。",
+  "workspace.draft.protectedText":
+    "此文件受保护，因此您的更改不会保存在任何地方：既不在此浏览器中，也不在服务器上。请先记下您所做的更改，然后再继续处理当前的文件。",
   "workspace.draft.localText": "无法在此浏览器中保存您的更改。请下载这些更改以保留它们，然后再继续处理当前的文件。",
   "workspace.draft.compare": "比较",
   "workspace.draft.compareLabel": "您的草稿与文件的比较",
@@ -1275,7 +1292,8 @@ export default {
   "workspace.draft.theirs": "文件中的当前内容",
   "workspace.draft.mine": "您草稿中的内容",
   "workspace.draft.download": "下载我的更改",
-  "workspace.draft.downloadNotAllowed": "此文件的设置不允许您下载。您的草稿会一直保留，直到您保留文件的当前内容或将您的更改保留为副本。",
+  "workspace.draft.downloadNotAllowed":
+    "此文件的设置不允许您下载。您的草稿会一直保留，直到您保留文件的当前内容或将您的更改保留为副本。",
   "workspace.draft.keepMine": "将我的更改保留为副本",
   "workspace.draft.copyNeedsServer": "服务器保存您的草稿后可用",
   "workspace.draft.later": "稍后",
@@ -1291,15 +1309,18 @@ export default {
   "workspace.setup.progress": "已完成 {done} / {total}",
   "workspace.setup.track.workspace": "工作区",
   "workspace.setup.track.personal": "你的智能体",
-  "workspace.setup.insecureMedia": "浏览器在这个地址会阻止使用摄像头和麦克风。如需使用，请通过受信任的 HTTPS 地址打开工作区。",
+  "workspace.setup.insecureMedia":
+    "浏览器在这个地址会阻止使用摄像头和麦克风。如需使用，请通过受信任的 HTTPS 地址打开工作区。",
   "workspace.setup.insecureMediaLink": "配置本地 HTTPS 信任与手机扫码安装",
   "workspace.setup.opening": "正在打开设置…",
   "workspace.setup.unavailable": "无法连接设置。请确认工作区服务器正在运行，然后重新加载。",
   "workspace.setup.resume": "继续初始化",
-  "workspace.setup.resumeLead": "回到最初的标签页继续，或在下方粘贴服务启动时生成的完整链接。重复打开链接不会让它失效。",
+  "workspace.setup.resumeLead":
+    "回到最初的标签页继续，或在下方粘贴服务启动时生成的完整链接。重复打开链接不会让它失效。",
   "workspace.setup.fullLink": "完整的初始化链接",
   "workspace.setup.invalidLink": "请粘贴本服务的完整链接，包含 #/setup/ 后面的部分。",
-  "workspace.setup.linkRejected": "服务器已拒绝此链接。请回到提交管理员信息的标签页继续，或使用服务启动时生成的最新链接。",
+  "workspace.setup.linkRejected":
+    "服务器已拒绝此链接。请回到提交管理员信息的标签页继续，或使用服务启动时生成的最新链接。",
   "workspace.setup.continue": "继续设置",
   "workspace.setup.signIn": "登录以继续设置",
   "workspace.setup.notAdministrator": "只有工作区管理员可以进行设置。",
@@ -1368,7 +1389,8 @@ export default {
   "workspace.templates.organizationEmpty": "尚未为此产品发布任何组织模板。",
   "workspace.creationDisabled": "你的组织已关闭新建文件功能。",
   "workspace.import.stepUpload": "选择导出归档或文件",
-  "workspace.import.lead": "从 Google Takeout、飞书、钉钉或任意文件夹导入文档、日历（.ics）和通讯录（.vcf、.csv、.xlsx）。每次导入均先执行预演检查，确认后再加入后台队列。",
+  "workspace.import.lead":
+    "从 Google Takeout、飞书、钉钉或任意文件夹导入文档、日历（.ics）和通讯录（.vcf、.csv、.xlsx）。每次导入均先执行预演检查，确认后再加入后台队列。",
   "workspace.import.sourceLabel": "来源格式",
   "workspace.import.source.auto": "自动识别",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -1514,9 +1536,11 @@ export default {
   "workspace.emergencyStop.detail": "在管理员解除前，所有主动智能体唤醒和自动 AIOps 运维操作均已暂停。",
   "workspace.emergencyStop.manage": "前往管理控制台处理",
   "workspace.aiDisclosure.activeText": "AI 生成文本",
-  "workspace.aiDisclosure.activeTextMeans": "包含 AI 撰写的文本。人工编辑后界面标记将清除，但溯源记录会保留在历史与导出文件中。",
+  "workspace.aiDisclosure.activeTextMeans":
+    "包含 AI 撰写的文本。人工编辑后界面标记将清除，但溯源记录会保留在历史与导出文件中。",
   "workspace.aiDisclosure.editedHistory": "AI 辅助（已人工编辑）",
-  "workspace.aiDisclosure.editedHistoryMeans": "此文档曾包含 AI 生成文本，已由人工编辑。溯源元数据保留在历史记录和导出文件中。",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "此文档曾包含 AI 生成文本，已由人工编辑。溯源元数据保留在历史记录和导出文件中。",
   "workspace.aiDisclosure.containsAi": "包含 AI 生成内容",
   "workspace.aiDisclosure.containsAiMeans": "此文档包含带有 C2PA / GB 45438 标识元数据的 AI 生成媒体。",
   "workspace.feedback.controlsLabel": "评价此 AI 输出",
@@ -1560,7 +1584,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "总结此文件",
   "workspace.resourceCard.restricted": "你没有访问权限",
   "workspace.parts.refusedTitle": "此文件包含受保护的部分",
-  "workspace.parts.refused": "创建副本或下载，会让你无权更改的部分脱离保护。你可以申请这些部分的权限，或请有权限的人代为操作。",
+  "workspace.parts.refused":
+    "创建副本或下载，会让你无权更改的部分脱离保护。你可以申请这些部分的权限，或请有权限的人代为操作。",
   "workspace.parts.list": "你无权更改的受保护部分",
   "workspace.parts.unnamed": "未命名的受保护部分",
   "workspace.parts.ask": "申请权限",
@@ -1601,7 +1626,8 @@ export default {
   "workspace.account.section.help": "帮助与反馈",
   "workspace.productFeedback.menuEntry": "发送反馈",
   "workspace.productFeedback.title": "发送反馈",
-  "workspace.productFeedback.lead": "提交问题报告、体验建议或改进想法。除非你主动勾选附带姓名，否则不会发送任何个人数据。",
+  "workspace.productFeedback.lead":
+    "提交问题报告、体验建议或改进想法。除非你主动勾选附带姓名，否则不会发送任何个人数据。",
   "workspace.productFeedback.category": "分类",
   "workspace.productFeedback.category.bug": "问题反馈",
   "workspace.productFeedback.category.suggestion": "功能建议",
@@ -1642,8 +1668,10 @@ export default {
   "workspace.help.title": "帮助中心",
   "workspace.help.gettingStartedMenu": "新手入门指南",
   "workspace.help.heroTitle": "了解 Open Workspace",
-  "workspace.help.heroLead": "了解项目、秘书、待处理变更、注意力、自动化流程和功能套件。按清单完成首次登录或工作区设置。",
-  "workspace.help.modelFreeNote": "当前处于无模型模式 — 所有核心协作、决策、流程与导出功能均无需配置 AI 模型即可完整使用。",
+  "workspace.help.heroLead":
+    "了解项目、秘书、待处理变更、注意力、自动化流程和功能套件。按清单完成首次登录或工作区设置。",
+  "workspace.help.modelFreeNote":
+    "当前处于无模型模式 — 所有核心协作、决策、流程与导出功能均无需配置 AI 模型即可完整使用。",
   "workspace.help.searchPlaceholder": "搜索核心概念、指南或功能…",
   "workspace.help.filterLabel": "按角色筛选指南",
   "workspace.help.filter.all": "全部",
@@ -1663,32 +1691,39 @@ export default {
   "workspace.help.concept.projects.keywords": "项目 文件 版本 汇报 审批 工作流 日历 复盘",
   "workspace.help.concept.projects.action": "打开项目",
   "workspace.help.concept.secretary.title": "个人秘书与 AI 披露",
-  "workspace.help.concept.secretary.summary": "在组织接入 AI 模型后，个人秘书可协助整理简报与起草内容，并清晰标注 AI 披露标识与静默反馈入口。",
+  "workspace.help.concept.secretary.summary":
+    "在组织接入 AI 模型后，个人秘书可协助整理简报与起草内容，并清晰标注 AI 披露标识与静默反馈入口。",
   "workspace.help.concept.secretary.bullet.0": "AI 生成内容附带显式标识与溯源记录，同事始终清楚哪些内容由 AI 起草。",
-  "workspace.help.concept.secretary.bullet.1": "未配置模型？Open Workspace 在无模型模式下同样完整可用，不会出现冗余 AI 入口。",
+  "workspace.help.concept.secretary.bullet.1":
+    "未配置模型？Open Workspace 在无模型模式下同样完整可用，不会出现冗余 AI 入口。",
   "workspace.help.concept.secretary.keywords": "秘书 助手 智能体 披露 标识 反馈 无模型 secretary copilot ai disclosure",
   "workspace.help.concept.secretary.action": "打开助手",
   "workspace.help.concept.pendingChanges.title": "待处理变更与审批",
-  "workspace.help.concept.pendingChanges.summary": "智能体在修改共享文档或写入外部系统前会先提出变更建议，确保最终控制权始终掌握在人手中。",
+  "workspace.help.concept.pendingChanges.summary":
+    "智能体在修改共享文档或写入外部系统前会先提出变更建议，确保最终控制权始终掌握在人手中。",
   "workspace.help.concept.pendingChanges.bullet.0": "确认前可查看准确变更内容与来源依据，随时批准或要求修改。",
   "workspace.help.concept.pendingChanges.bullet.1": "正式审批遵循组织角色、授权委托与职责分离规则。",
   "workspace.help.concept.pendingChanges.keywords": "待处理变更 审批 提案 复核 确认 pending changes approvals",
   "workspace.help.concept.pendingChanges.action": "打开审批",
   "workspace.help.concept.attention.title": "注意力与每日简报",
-  "workspace.help.concept.attention.summary": "按优先级分流提醒，让真正紧急的决策清晰可见，同时把常规动态汇总呈现，减少打扰。",
+  "workspace.help.concept.attention.summary":
+    "按优先级分流提醒，让真正紧急的决策清晰可见，同时把常规动态汇总呈现，减少打扰。",
   "workspace.help.concept.attention.bullet.0": "通知按 P0（立即）、P1（当日）、P2（定时汇总）分级，并支持免打扰时段。",
   "workspace.help.concept.attention.bullet.1": "可设置代理人与升级规则，休假期间关键事项也不会停滞。",
   "workspace.help.concept.attention.keywords": "注意力 每日简报 通知 免打扰 代理 升级 attention daily brief p0 p1 p2",
   "workspace.help.concept.attention.action": "打开偏好设置",
   "workspace.help.concept.flows.title": "自动化流程与外部连接",
-  "workspace.help.concept.flows.summary": "通过可靠的工作流连接 CRM、ERP 等外部系统，内置连接健康检测、熔断器与开放流程标准。",
+  "workspace.help.concept.flows.summary":
+    "通过可靠的工作流连接 CRM、ERP 等外部系统，内置连接健康检测、熔断器与开放流程标准。",
   "workspace.help.concept.flows.bullet.0": "接收 CloudEvents 1.0 Webhook、安全回写结果，并跨系统保留统一追踪链路。",
   "workspace.help.concept.flows.bullet.1": "无需配置 AI 模型即可将完整决策与流程轨迹导出为 OCEL 2.0 JSON 或 SQLite。",
   "workspace.help.concept.flows.keywords": "流程 自动化 外部连接 健康 熔断器 追踪 flows webhook ocel cloudevents",
   "workspace.help.concept.flows.action": "打开自动化流程",
   "workspace.help.concept.featureSuites.title": "功能套件与生效政策",
-  "workspace.help.concept.featureSuites.summary": "默认呈现清爽的日常工作区，待团队需要时再按需开启决策治理、生效政策、AI 运维或证据提取。",
-  "workspace.help.concept.featureSuites.bullet.0": "在“管理控制台 › 账号 › 功能套件”中统一管理 8 个标准套件，自动维护依赖关系。",
+  "workspace.help.concept.featureSuites.summary":
+    "默认呈现清爽的日常工作区，待团队需要时再按需开启决策治理、生效政策、AI 运维或证据提取。",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "在“管理控制台 › 账号 › 功能套件”中统一管理 8 个标准套件，自动维护依赖关系。",
   "workspace.help.concept.featureSuites.bullet.1": "依赖 AI 模型的套件在未配置模型时会自动隐藏。",
   "workspace.help.concept.featureSuites.keywords": "功能套件 政策 治理 管理 按需开启 feature suites policies",
   "workspace.help.concept.featureSuites.action": "打开功能套件",
@@ -1701,7 +1736,8 @@ export default {
   "workspace.help.memberGuide.step.attention.title": "检查注意力与免打扰设置",
   "workspace.help.memberGuide.step.attention.desc": "确认通知偏好，确保 P0 重要事项及时触达、日常消息保持安静。",
   "workspace.help.memberGuide.step.decision.title": "将消息添加到项目",
-  "workspace.help.memberGuide.step.decision.desc": "先找到一个你可以编辑的项目。然后在聊天或邮件中打开消息菜单，选择“添加到项目”。",
+  "workspace.help.memberGuide.step.decision.desc":
+    "先找到一个你可以编辑的项目。然后在聊天或邮件中打开消息菜单，选择“添加到项目”。",
   "workspace.help.memberGuide.step.personalize.title": "设置界面语言与起始页",
   "workspace.help.memberGuide.step.personalize.desc": "选择界面语言，并设置登录后默认打开的页面。",
   "workspace.help.memberGuide.step.feedback.title": "试试发送反馈",

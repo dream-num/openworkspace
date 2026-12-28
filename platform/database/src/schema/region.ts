@@ -1,4 +1,9 @@
-import type { AssignmentRecord, DepartmentRegionRecord, MigrationRecord, RegionRecord } from "@open-workspace/region-server/repository";
+import type {
+  AssignmentRecord,
+  DepartmentRegionRecord,
+  MigrationRecord,
+  RegionRecord,
+} from "@open-workspace/region-server/repository";
 import type { Migration } from "./migration.ts";
 
 /*
@@ -59,53 +64,135 @@ const departmentAssignmentsTable = (big: string) => `
 
 /** G9's one step: the region module's tables. An addition: existing rows are untouched and need no move. */
 export const regionMigration: Migration = {
-  id: 168, name: "regions, the region an organization belongs to, and moves between regions",
-  sqlite: tables("INTEGER"), postgres: tables("BIGINT"),
+  id: 168,
+  name: "regions, the region an organization belongs to, and moves between regions",
+  sqlite: tables("INTEGER"),
+  postgres: tables("BIGINT"),
 };
 export const regionDepartmentMigration: Migration = {
-  id: 576, name: "department-level data region assignments",
-  sqlite: departmentAssignmentsTable("INTEGER"), postgres: departmentAssignmentsTable("BIGINT"),
+  id: 576,
+  name: "department-level data region assignments",
+  sqlite: departmentAssignmentsTable("INTEGER"),
+  postgres: departmentAssignmentsTable("BIGINT"),
 };
 export const regionMigrations: Migration[] = [regionMigration, regionDepartmentMigration];
-export const regionTables = ["region_regions", "region_assignments", "region_migrations", "region_department_assignments"] as const;
+export const regionTables = [
+  "region_regions",
+  "region_assignments",
+  "region_migrations",
+  "region_department_assignments",
+] as const;
 
 const ended = (state: string) => state === "completed" || state === "failed" || state === "cancelled";
 
-export interface RegionRow { id: string; name: string; place: string | null; storage: string; processing: string; version: number | string; registered_at: number | string; changed_at: number | string; changed_by: string }
-export const regionValues = (region: RegionRecord) =>
-  [region.id, region.name, region.place ?? null, JSON.stringify(region.storage), JSON.stringify(region.processing), region.version, region.registeredAt, region.changedAt, JSON.stringify(region.changedBy)];
+export interface RegionRow {
+  id: string;
+  name: string;
+  place: string | null;
+  storage: string;
+  processing: string;
+  version: number | string;
+  registered_at: number | string;
+  changed_at: number | string;
+  changed_by: string;
+}
+export const regionValues = (region: RegionRecord) => [
+  region.id,
+  region.name,
+  region.place ?? null,
+  JSON.stringify(region.storage),
+  JSON.stringify(region.processing),
+  region.version,
+  region.registeredAt,
+  region.changedAt,
+  JSON.stringify(region.changedBy),
+];
 export const regionRow = (row: RegionRow): RegionRecord => ({
-  id: row.id, name: row.name, ...(row.place !== null ? { place: row.place } : {}), storage: JSON.parse(row.storage), processing: JSON.parse(row.processing),
-  version: Number(row.version), registeredAt: Number(row.registered_at), changedAt: Number(row.changed_at), changedBy: JSON.parse(row.changed_by),
+  id: row.id,
+  name: row.name,
+  ...(row.place !== null ? { place: row.place } : {}),
+  storage: JSON.parse(row.storage),
+  processing: JSON.parse(row.processing),
+  version: Number(row.version),
+  registeredAt: Number(row.registered_at),
+  changedAt: Number(row.changed_at),
+  changedBy: JSON.parse(row.changed_by),
 });
 
-export interface AssignmentRow { workspace_id: string; region_id: string; version: number | string; assigned_at: number | string; assigned_by: string; migration_id: string | null }
-export const assignmentValues = (assignment: AssignmentRecord) =>
-  [assignment.workspace, assignment.region, assignment.version, assignment.assignedAt, JSON.stringify(assignment.assignedBy), assignment.migration ?? null];
+export interface AssignmentRow {
+  workspace_id: string;
+  region_id: string;
+  version: number | string;
+  assigned_at: number | string;
+  assigned_by: string;
+  migration_id: string | null;
+}
+export const assignmentValues = (assignment: AssignmentRecord) => [
+  assignment.workspace,
+  assignment.region,
+  assignment.version,
+  assignment.assignedAt,
+  JSON.stringify(assignment.assignedBy),
+  assignment.migration ?? null,
+];
 export const assignmentRow = (row: AssignmentRow): AssignmentRecord => ({
-  workspace: row.workspace_id, region: row.region_id, version: Number(row.version), assignedAt: Number(row.assigned_at), assignedBy: JSON.parse(row.assigned_by),
+  workspace: row.workspace_id,
+  region: row.region_id,
+  version: Number(row.version),
+  assignedAt: Number(row.assigned_at),
+  assignedBy: JSON.parse(row.assigned_by),
   ...(row.migration_id !== null ? { migration: row.migration_id } : {}),
 });
 
-export interface MigrationRow { workspace_id: string; id: string; source_region: string; target_region: string; state: string; active: number | string; requested_at: number | string; record: string }
+export interface MigrationRow {
+  workspace_id: string;
+  id: string;
+  source_region: string;
+  target_region: string;
+  state: string;
+  active: number | string;
+  requested_at: number | string;
+  record: string;
+}
 /** The columns are what is asked by; the record holds everything else, and is read back with the columns over it. */
 export function migrationValues(migration: MigrationRecord) {
   const { id, workspace, source, target, state, requestedAt, ...rest } = migration;
   return [workspace, id, source, target, state, ended(state) ? 0 : 1, requestedAt, JSON.stringify(rest)];
 }
 export const migrationRow = (row: MigrationRow): MigrationRecord => ({
-  ...JSON.parse(row.record) as Omit<MigrationRecord, "id" | "workspace" | "source" | "target" | "state" | "requestedAt">,
-  id: row.id, workspace: row.workspace_id, source: row.source_region, target: row.target_region, state: row.state as MigrationRecord["state"], requestedAt: Number(row.requested_at),
+  ...(JSON.parse(row.record) as Omit<
+    MigrationRecord,
+    "id" | "workspace" | "source" | "target" | "state" | "requestedAt"
+  >),
+  id: row.id,
+  workspace: row.workspace_id,
+  source: row.source_region,
+  target: row.target_region,
+  state: row.state as MigrationRecord["state"],
+  requestedAt: Number(row.requested_at),
 });
 
 export interface DepartmentRegionRow {
-  workspace_id: string; department_id: string; region_id: string; assigned_at: number | string; assigned_by: string; note: string | null;
+  workspace_id: string;
+  department_id: string;
+  region_id: string;
+  assigned_at: number | string;
+  assigned_by: string;
+  note: string | null;
 }
 export const departmentRegionValues = (entry: DepartmentRegionRecord) => [
-  entry.workspace, entry.departmentId, entry.region, entry.assignedAt, JSON.stringify(entry.assignedBy), entry.note ?? null,
+  entry.workspace,
+  entry.departmentId,
+  entry.region,
+  entry.assignedAt,
+  JSON.stringify(entry.assignedBy),
+  entry.note ?? null,
 ];
 export const departmentRegionRow = (row: DepartmentRegionRow): DepartmentRegionRecord => ({
-  workspace: row.workspace_id, departmentId: row.department_id, region: row.region_id,
-  assignedAt: Number(row.assigned_at), assignedBy: JSON.parse(row.assigned_by),
+  workspace: row.workspace_id,
+  departmentId: row.department_id,
+  region: row.region_id,
+  assignedAt: Number(row.assigned_at),
+  assignedBy: JSON.parse(row.assigned_by),
   ...(row.note !== null ? { note: row.note } : {}),
 });

@@ -135,5 +135,5 @@ export default {
   "projects.notify.policyUpdated": "政策已更新：{title}（v{version}）",
   "projects.notify.policyUpdatedBody": "自 {effectiveFrom} 起生效：{summary}",
   "projects.availability.guest": "訪客無法使用工作區的專案流程。",
-  "projects.availability.service": "服務帳戶無法使用成員的專案流程。"
+  "projects.availability.service": "服務帳戶無法使用成員的專案流程。",
 };

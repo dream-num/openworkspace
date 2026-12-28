@@ -13,7 +13,8 @@ export default {
   "notifications.admin.alertAcked": "Đã xác nhận cảnh báo giới hạn P0.",
   "notifications.admin.capAlertsEmpty": "Chưa ghi nhận cảnh báo vượt giới hạn P0.",
   "notifications.admin.capAlertsHeading": "Cảnh báo vượt giới hạn P0",
-  "notifications.admin.capAlertsLead": "Cảnh báo xuất hiện mỗi khi có người nhận số mục P0 vượt giới hạn trong ngày để quản trị viên có thể siết chặt tiêu chí P0.",
+  "notifications.admin.capAlertsLead":
+    "Cảnh báo xuất hiện mỗi khi có người nhận số mục P0 vượt giới hạn trong ngày để quản trị viên có thể siết chặt tiêu chí P0.",
   "notifications.admin.cardCollapseSeconds": "Thời gian mặc định tự thu gọn thẻ tính bằng giây (5–300)",
   "notifications.admin.cardsEnabled": "Hiện thẻ ở góc dưới bên phải trang",
   "notifications.admin.cardsNote": "Nếu tắt, không ai thấy thẻ. Mọi thông báo vẫn nằm trong chuông và trên điện thoại.",
@@ -41,10 +42,12 @@ export default {
   "notifications.admin.mentionDelayNote": "Gmail mặc định cho phép hoàn tác gửi trong 5 giây và tối đa 30 giây.",
   "notifications.admin.mentionDelaySeconds": "Độ trễ thông báo nhắc tên tính bằng giây (0–{most}, 0 là báo ngay)",
   "notifications.admin.mentionsHeading": "Lượt nhắc và thẻ",
-  "notifications.admin.mentionsLead": "Thông báo nhắc tên được gửi trễ để người gửi có thể hoàn tác. Sau đó thông báo hiện trong chuông và dưới dạng thẻ nếu đã bật thẻ.",
+  "notifications.admin.mentionsLead":
+    "Thông báo nhắc tên được gửi trễ để người gửi có thể hoàn tác. Sau đó thông báo hiện trong chuông và dưới dạng thẻ nếu đã bật thẻ.",
   "notifications.admin.metricsEmpty": "Chưa ghi nhận chỉ số tổng hợp nào về lời nhắc.",
   "notifications.admin.metricsHeading": "Chỉ số tổng hợp về lời nhắc",
-  "notifications.admin.metricsLead": "Chỉ hiển thị số liệu tổng hợp theo phòng ban và loại trong 30 ngày qua. Các nhóm dưới quy mô tối thiểu ({min}) luôn bị ẩn.",
+  "notifications.admin.metricsLead":
+    "Chỉ hiển thị số liệu tổng hợp theo phòng ban và loại trong 30 ngày qua. Các nhóm dưới quy mô tối thiểu ({min}) luôn bị ẩn.",
   "notifications.admin.notifications.push.name": "Thông báo đẩy di động",
   "notifications.admin.notifications.settings.name": "Thông báo",
   "notifications.admin.orgUnassigned": "Toàn tổ chức",
@@ -54,23 +57,28 @@ export default {
   "notifications.admin.p0DailyCap": "Giới hạn gián đoạn P0 mỗi ngày (1–50)",
   "notifications.admin.p0EscalationMinutes": "Khoảng thời gian chuyển cấp P0 tính bằng phút (1–240)",
   "notifications.admin.policyHeading": "Chính sách nhắc",
-  "notifications.admin.policyLead": "Đặt giới hạn gián đoạn P0 hằng ngày, thời gian chuyển cấp và mặc định tự thu gọn thẻ. Bạn có thể đổi mức ưu tiên theo loại.",
+  "notifications.admin.policyLead":
+    "Đặt giới hạn gián đoạn P0 hằng ngày, thời gian chuyển cấp và mặc định tự thu gọn thẻ. Bạn có thể đổi mức ưu tiên theo loại.",
   "notifications.admin.policySaved": "Đã lưu chính sách nhắc.",
   "notifications.admin.retry": "Thử lại",
   "notifications.admin.runSweep": "Chạy kiểm tra chuyển cấp",
   "notifications.admin.save": "Lưu",
   "notifications.admin.suppressedCohort": "Dưới {count} người",
-  "notifications.admin.sweepDone": "Đã kiểm tra xong. Gửi lại: {repushed}, chuyển cấp: {escalated}, kích hoạt lại: {woken}, hết hạn: {expired}.",
+  "notifications.admin.sweepDone":
+    "Đã kiểm tra xong. Gửi lại: {repushed}, chuyển cấp: {escalated}, kích hoạt lại: {woken}, hết hạn: {expired}.",
   "notifications.admin.tabs.alerts": "Cảnh báo giới hạn",
-  "notifications.admin.tabs.alertsHelp": "Xem lại các giới hạn hằng ngày mà thành viên đã đạt, sau đó xác nhận cảnh báo.",
+  "notifications.admin.tabs.alertsHelp":
+    "Xem lại các giới hạn hằng ngày mà thành viên đã đạt, sau đó xác nhận cảnh báo.",
   "notifications.admin.tabs.attention": "Mức ưu tiên",
-  "notifications.admin.tabs.attentionHelp": "Đặt giới hạn làm gián đoạn hằng ngày và quy tắc chuyển cấp cho từng loại thông báo.",
+  "notifications.admin.tabs.attentionHelp":
+    "Đặt giới hạn làm gián đoạn hằng ngày và quy tắc chuyển cấp cho từng loại thông báo.",
   "notifications.admin.tabs.general": "Gửi",
   "notifications.admin.tabs.generalHelp": "Chọn cách gửi lượt nhắc, thẻ cần chú ý và email thông báo.",
   "notifications.admin.tabs.metrics": "Chỉ số",
   "notifications.admin.tabs.metricsHelp": "Xem cách tổ chức xử lý thông báo và tốc độ phản hồi của mọi người.",
   "notifications.admin.tabs.push": "Thông báo đẩy di động",
-  "notifications.admin.tabs.pushHelp": "Thông báo đẩy yêu cầu cài ứng dụng và đăng ký thiết bị. Chỉ thiết lập các dịch vụ gửi mà ứng dụng sử dụng.",
+  "notifications.admin.tabs.pushHelp":
+    "Thông báo đẩy yêu cầu cài ứng dụng và đăng ký thiết bị. Chỉ thiết lập các dịch vụ gửi mà ứng dụng sử dụng.",
   "notifications.admin.title": "Thông báo và lời nhắc",
   "notifications.admin.unacknowledged": "Chưa xác nhận",
   "notifications.admin.useDefault": "Mặc định của mô-đun",
@@ -80,7 +88,8 @@ export default {
   "notifications.apps.app": "Ứng dụng",
   "notifications.apps.inApp": "Trong danh sách",
   "notifications.apps.inAppFor": "{app}: trong danh sách",
-  "notifications.apps.note": "Nếu tắt ứng dụng trong danh sách, bạn sẽ không nhận được thông báo từ ứng dụng đó ở đây hay trên điện thoại.",
+  "notifications.apps.note":
+    "Nếu tắt ứng dụng trong danh sách, bạn sẽ không nhận được thông báo từ ứng dụng đó ở đây hay trên điện thoại.",
   "notifications.apps.push": "Trên điện thoại của tôi",
   "notifications.apps.pushFor": "{app}: trên điện thoại của tôi",
   "notifications.apps.pushNeedsList": "Trước tiên hãy bật ứng dụng trong danh sách.",
@@ -91,26 +100,32 @@ export default {
   "notifications.attention.addDigestTimeLabel": "Thêm giờ tổng hợp",
   "notifications.attention.allKinds": "Tất cả loại",
   "notifications.attention.allowP0OutsideHours": "Cho phép P0 làm gián đoạn ngoài giờ làm việc",
-  "notifications.attention.allowP0OutsideHoursHint": "Mặc định tắt. Bật để các mục P0 khẩn cấp có thể làm bạn gián đoạn ngoài giờ làm việc trong lịch.",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "Mặc định tắt. Bật để các mục P0 khẩn cấp có thể làm bạn gián đoạn ngoài giờ làm việc trong lịch.",
   "notifications.attention.buildDigest": "Tạo bản tổng hợp",
   "notifications.attention.cannotUndo": "Không thể hoàn tác sau khi xác nhận.",
   "notifications.attention.cardCollapseSeconds": "Thời gian tự thu gọn thẻ (giây)",
-  "notifications.attention.cardCollapseSecondsHint": "Thẻ P1/P2 chưa tương tác sẽ thu vào biểu tượng chuông sau thời gian đã đặt (5–300 giây). P0 không bao giờ tự thu gọn.",
+  "notifications.attention.cardCollapseSecondsHint":
+    "Thẻ P1/P2 chưa tương tác sẽ thu vào biểu tượng chuông sau thời gian đã đặt (5–300 giây). P0 không bao giờ tự thu gọn.",
   "notifications.attention.contentTriggered": "Do nội dung kích hoạt",
   "notifications.attention.delegateClear": "Xóa người nhận thay",
   "notifications.attention.delegateCurrent": "Người nhận thay hiện tại: {name}",
   "notifications.attention.delegateHeading": "Người nhận thay khi vắng mặt và khi chuyển cấp",
-  "notifications.attention.delegateHint": "Đồng nghiệp thay bạn nhận các mục P0 chuyển cấp hoặc thông báo khi bạn vắng mặt.",
+  "notifications.attention.delegateHint":
+    "Đồng nghiệp thay bạn nhận các mục P0 chuyển cấp hoặc thông báo khi bạn vắng mặt.",
   "notifications.attention.delegatePickerLabel": "Chọn người nhận thông báo thay",
   "notifications.attention.delegatePlaceholder": "Tìm đồng nghiệp…",
   "notifications.attention.desktopKinds": "Các loại thông báo bổ sung trên màn hình",
-  "notifications.attention.desktopKindsHint": "Mục P0 tự thông báo trên màn hình. Chọn các loại khác bạn cũng muốn thấy trên màn hình.",
+  "notifications.attention.desktopKindsHint":
+    "Mục P0 tự thông báo trên màn hình. Chọn các loại khác bạn cũng muốn thấy trên màn hình.",
   "notifications.attention.digestCreated": "Đã tạo bản tổng hợp gồm {count} mục.",
   "notifications.attention.digestEmpty": "Không có mục thông tin hoặc mục thu gọn nào đang chờ tổng hợp.",
   "notifications.attention.digestMail": "Gửi bản tổng hợp qua email",
-  "notifications.attention.digestMailHint": "Nhận thêm qua email bản tổng hợp theo lịch gồm các mục P3 và mục đã thu gọn.",
+  "notifications.attention.digestMailHint":
+    "Nhận thêm qua email bản tổng hợp theo lịch gồm các mục P3 và mục đã thu gọn.",
   "notifications.attention.digestTimes": "Lịch tổng hợp",
-  "notifications.attention.digestTimesHint": "Giờ địa phương khi các mục P3 và mục đã thu gọn được gộp thành bản tổng hợp.",
+  "notifications.attention.digestTimesHint":
+    "Giờ địa phương khi các mục P3 và mục đã thu gọn được gộp thành bản tổng hợp.",
   "notifications.attention.dismiss": "Bỏ qua",
   "notifications.attention.externalContent": "Nội dung bên ngoài",
   "notifications.attention.factsCellsDeleted": "Ô đã xóa: {count}",
@@ -168,10 +183,14 @@ export default {
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
   "notifications.desk.day.allQuiet": "{count, plural, other {Cả # thông báo chỉ vào danh sách}}",
-  "notifications.desk.day.app": "{app}: {count, plural, other {# làm gián đoạn bạn}}, {quiet, plural, other {# chỉ vào danh sách}}. Mở thông báo của ứng dụng",
-  "notifications.desk.day.chart": "Hôm nay theo giờ: {total, plural, other {# thông báo}}, {count, plural, other {# làm gián đoạn bạn}}",
-  "notifications.desk.day.hour": "{hour}: {count, plural, other {# làm gián đoạn bạn}}, {quiet, plural, other {# chỉ vào danh sách}}",
-  "notifications.desk.day.interrupted": "{count, plural, =0 {Hôm nay bạn không bị làm gián đoạn} other {Đã làm gián đoạn bạn # lần}}",
+  "notifications.desk.day.app":
+    "{app}: {count, plural, other {# làm gián đoạn bạn}}, {quiet, plural, other {# chỉ vào danh sách}}. Mở thông báo của ứng dụng",
+  "notifications.desk.day.chart":
+    "Hôm nay theo giờ: {total, plural, other {# thông báo}}, {count, plural, other {# làm gián đoạn bạn}}",
+  "notifications.desk.day.hour":
+    "{hour}: {count, plural, other {# làm gián đoạn bạn}}, {quiet, plural, other {# chỉ vào danh sách}}",
+  "notifications.desk.day.interrupted":
+    "{count, plural, =0 {Hôm nay bạn không bị làm gián đoạn} other {Đã làm gián đoạn bạn # lần}}",
   "notifications.desk.day.listOnly": "Chỉ vào danh sách",
   "notifications.desk.day.loud": "Làm gián đoạn bạn",
   "notifications.desk.day.means": "Hiện dưới dạng thẻ hoặc được đẩy đến điện thoại của bạn",
@@ -180,8 +199,10 @@ export default {
   "notifications.desk.day.requests": "Yêu cầu",
   "notifications.desk.day.silence": "Chỉ gửi vào danh sách",
   "notifications.desk.day.silenced": "Từ nay {kind} chỉ vào danh sách",
-  "notifications.desk.day.suggest": "{kind} đã làm gián đoạn bạn {count, plural, other {# lần}}, và bạn đã bỏ qua {ignored} lần",
-  "notifications.desk.day.suggestAll": "{kind} đã làm gián đoạn bạn {count, plural, other {# lần}}, và bạn đã bỏ qua tất cả",
+  "notifications.desk.day.suggest":
+    "{kind} đã làm gián đoạn bạn {count, plural, other {# lần}}, và bạn đã bỏ qua {ignored} lần",
+  "notifications.desk.day.suggestAll":
+    "{kind} đã làm gián đoạn bạn {count, plural, other {# lần}}, và bạn đã bỏ qua tất cả",
   "notifications.desk.day.times": "{count, plural, other {lần gián đoạn}}",
   "notifications.desk.day.total": "{count, plural, other {# thông báo}} hôm nay",
   "notifications.desk.decided": "{action}: {title}",
@@ -214,7 +235,8 @@ export default {
   "notifications.desk.sample.person": "Li Wei",
   "notifications.desk.sample.quote": "Gửi báo giá cho Globex ngay bây giờ?",
   "notifications.desk.sample.quoteLabel": "Tổng tiền báo giá",
-  "notifications.desk.sample.quoteText": "Tác nhân của bạn đề xuất gửi phiên bản 3. Báo giá sẽ ra ngoài công ty và không thể lấy lại.",
+  "notifications.desk.sample.quoteText":
+    "Tác nhân của bạn đề xuất gửi phiên bản 3. Báo giá sẽ ra ngoài công ty và không thể lấy lại.",
   "notifications.desk.sample.sales": "Bán hàng",
   "notifications.desk.sample.send": "Có, gửi",
   "notifications.desk.sample.use": "Dùng bản này",
@@ -222,13 +244,16 @@ export default {
   "notifications.desk.snoozed": "Nhắc lại {when}",
   "notifications.desk.waiting": "{count, plural, other {# quyết định đang chờ bạn}}",
   "notifications.desktop.ask": "Trình duyệt sẽ hỏi bạn có cho phép trang web này hiển thị thông báo không.",
-  "notifications.desktop.blocked": "Trình duyệt chặn thông báo từ trang web này. Trước tiên hãy cho phép trong phần cài đặt trang web của trình duyệt.",
+  "notifications.desktop.blocked":
+    "Trình duyệt chặn thông báo từ trang web này. Trước tiên hãy cho phép trong phần cài đặt trang web của trình duyệt.",
   "notifications.desktop.label": "Hiện thông báo trên màn hình",
-  "notifications.desktop.note": "Trình duyệt này hiển thị từng thông báo mới trong khi không gian làm việc đang mở tại đây.",
+  "notifications.desktop.note":
+    "Trình duyệt này hiển thị từng thông báo mới trong khi không gian làm việc đang mở tại đây.",
   "notifications.desktop.title": "Thông báo trên màn hình",
   "notifications.desktop.unsupported": "Trình duyệt này không thể hiện thông báo trên màn hình.",
   "notifications.devices.none": "Chưa đăng ký điện thoại nào.",
-  "notifications.devices.note": "Khi bạn đăng nhập, ứng dụng di động sẽ đăng ký điện thoại đang dùng. Điện thoại bị xóa không nhận thông báo cho đến khi ứng dụng đăng ký lại.",
+  "notifications.devices.note":
+    "Khi bạn đăng nhập, ứng dụng di động sẽ đăng ký điện thoại đang dùng. Điện thoại bị xóa không nhận thông báo cho đến khi ứng dụng đăng ký lại.",
   "notifications.devices.remove": "Xóa",
   "notifications.devices.removeNamed": "Xóa {name}",
   "notifications.devices.revoked.grant": "ứng dụng không còn quyền truy cập tài khoản của bạn",
@@ -241,7 +266,8 @@ export default {
   "notifications.dismissed": "Đã bỏ qua thông báo",
   "notifications.feedError": "Không thể tải thông báo.",
   "notifications.files.none": "Chưa có tệp nào dùng cài đặt thông báo tùy chỉnh.",
-  "notifications.files.note": "Tài liệu, bảng tính và tệp khác mà bạn đã tùy chỉnh thông báo về bình luận hoặc chỉnh sửa.",
+  "notifications.files.note":
+    "Tài liệu, bảng tính và tệp khác mà bạn đã tùy chỉnh thông báo về bình luận hoặc chỉnh sửa.",
   "notifications.files.reset": "Đặt lại về mặc định",
   "notifications.files.resetDone": "Đã đặt lại cài đặt thông báo của tệp về mặc định.",
   "notifications.files.summary": "Bình luận: {comments} · Chỉnh sửa: {edits}",
@@ -269,9 +295,12 @@ export default {
   "notifications.push.gateway.rejected": "Cổng từ chối thông tin xác thực hoặc giao thức. Hãy kiểm tra cấu hình.",
   "notifications.push.gateway.unavailable": "Cổng đang bận hoặc không truy cập được. Hãy thử lại.",
   "notifications.push.gatewayCheck": "Kiểm tra cổng cuộc gọi",
-  "notifications.push.gatewayMissing": "Đã bật cuộc gọi qua nhà sản xuất nhưng thiếu URL cổng hoặc mã thông báo Bearer.",
-  "notifications.push.gatewayOff": "Cuộc gọi qua nhà sản xuất dùng thông báo đẩy thông thường. Bật cổng riêng cho các kênh cuộc gọi gốc đã duyệt.",
-  "notifications.push.gatewayOn": "Cuộc gọi qua nhà sản xuất dùng cổng riêng. Hãy kiểm tra kênh cuộc gọi gốc trên từng điện thoại.",
+  "notifications.push.gatewayMissing":
+    "Đã bật cuộc gọi qua nhà sản xuất nhưng thiếu URL cổng hoặc mã thông báo Bearer.",
+  "notifications.push.gatewayOff":
+    "Cuộc gọi qua nhà sản xuất dùng thông báo đẩy thông thường. Bật cổng riêng cho các kênh cuộc gọi gốc đã duyệt.",
+  "notifications.push.gatewayOn":
+    "Cuộc gọi qua nhà sản xuất dùng cổng riêng. Hãy kiểm tra kênh cuộc gọi gốc trên từng điện thoại.",
   "notifications.push.less": "Ẩn dịch vụ không dùng",
   "notifications.push.missing": "Chưa đầy đủ",
   "notifications.push.more": "Hiển thị dịch vụ Android khác",
@@ -283,10 +312,12 @@ export default {
   "notifications.push.receipt.gone": "Đăng ký thiết bị đã hết hạn",
   "notifications.push.receipt.pending": "Chờ xác nhận từ nhà cung cấp",
   "notifications.push.refresh": "Làm mới kết quả",
-  "notifications.push.statusNote": "Trạng thái thông tin xác thực cho biết nhà cung cấp nào đã có đủ thiết lập bắt buộc. Hãy gửi thử để kiểm tra kết nối.",
+  "notifications.push.statusNote":
+    "Trạng thái thông tin xác thực cho biết nhà cung cấp nào đã có đủ thiết lập bắt buộc. Hãy gửi thử để kiểm tra kết nối.",
   "notifications.push.testHeading": "Gửi thử đến điện thoại của bạn",
   "notifications.push.testNotCreated": "Bật thông báo thử trong ứng dụng ở phần cài đặt thông báo rồi thử lại.",
-  "notifications.push.testNote": "Tiến trình nền ghi lại phản hồi của từng nhà cung cấp. Kiểm tra việc nhận thông báo và cách xử lý cuộc gọi đến trên điện thoại.",
+  "notifications.push.testNote":
+    "Tiến trình nền ghi lại phản hồi của từng nhà cung cấp. Kiểm tra việc nhận thông báo và cách xử lý cuộc gọi đến trên điện thoại.",
   "notifications.push.title": "Thông báo đẩy di động",
   "notifications.restore": "Khôi phục",
   "notifications.restoreFailed": "Không thể khôi phục thông báo. Kiểm tra mục Đã bỏ qua rồi thử lại.",
@@ -308,8 +339,10 @@ export default {
   "notifications.title": "Thông báo",
   "notifications.unread": "Chưa đọc",
   "notifications.unreadOnly": "Chưa đọc",
-  "notifications.widget.decisions.description": "Những việc chờ bạn quyết định: con số then chốt, câu hỏi và các nút để quyết định ngay tại đây.",
+  "notifications.widget.decisions.description":
+    "Những việc chờ bạn quyết định: con số then chốt, câu hỏi và các nút để quyết định ngay tại đây.",
   "notifications.widget.decisions.label": "Quyết định",
-  "notifications.widget.statistics.description": "Hôm nay thông báo làm gián đoạn bạn bao nhiêu lần, theo giờ và theo ứng dụng, kèm một gợi ý để yên tĩnh hơn.",
-  "notifications.widget.statistics.label": "Thống kê thông báo"
+  "notifications.widget.statistics.description":
+    "Hôm nay thông báo làm gián đoạn bạn bao nhiêu lần, theo giờ và theo ứng dụng, kèm một gợi ý để yên tĩnh hơn.",
+  "notifications.widget.statistics.label": "Thống kê thông báo",
 };

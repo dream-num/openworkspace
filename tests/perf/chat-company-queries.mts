@@ -1,7 +1,8 @@
 import type { TestContext } from "node:test";
+import type * as NativeClientModule from "../../platform/database/src/testing/native-client.mts";
 import { countPostgresCalls } from "./postgres-calls.mts";
 
-type NativeCounts = typeof import("../../platform/database/src/testing/native-client.mts").transportCounts;
+type NativeCounts = typeof NativeClientModule.transportCounts;
 export type QueryTiming = { completed: number; elapsed: number };
 type Counter = { read(): number; timing?(): QueryTiming };
 

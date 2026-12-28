@@ -4,7 +4,10 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { cameraBudget, cameraUplink, economyRecovery, watchCameraUplink } from "./camera-uplink.ts";
 
 function samples() {
-  let time = 0, packets = 0, frames = 0, delay = 0;
+  let time = 0,
+    packets = 0,
+    frames = 0,
+    delay = 0;
   return (queueMs = 1, idle = false) => {
     time++;
     if (!idle) {
@@ -15,14 +18,21 @@ function samples() {
     return {
       captured: time * 30,
       thumbnail: { id: "low", timestamp: time * 1000, packetsSent: time * 5, totalPacketSendDelay: time * 0.005 },
-      main: { id: "hd", timestamp: time * 1000, packetsSent: packets, totalPacketSendDelay: delay,
-        framesEncoded: frames, qualityLimitationReason: idle ? "bandwidth" : "none" },
+      main: {
+        id: "hd",
+        timestamp: time * 1000,
+        packetsSent: packets,
+        totalPacketSendDelay: delay,
+        framesEncoded: frames,
+        qualityLimitationReason: idle ? "bandwidth" : "none",
+      },
     };
   };
 }
 
 test("a transient send queue is ignored and sustained pressure releases only HD until departures stabilize", () => {
-  const next = samples(), decide = cameraUplink(3);
+  const next = samples(),
+    decide = cameraUplink(3);
   for (const ms of [0, 150, 5, 150]) assert.equal(decide(next(ms), false), undefined);
   assert.equal(decide(next(150), false), 0);
   assert.equal(decide(next(1, true), true), undefined);
@@ -32,7 +42,8 @@ test("a transient send queue is ignored and sustained pressure releases only HD 
 });
 
 test("a stuck high layer gets one staggered probe until five healthy samples permit another", () => {
-  const next = samples(), decide = cameraUplink(2);
+  const next = samples(),
+    decide = cameraUplink(2);
   decide(next(), false);
   for (let i = 0; i < 4; i++) assert.equal(decide(next(0, true), false), undefined);
   assert.equal(decide(next(0, true), false), 0);
@@ -44,7 +55,8 @@ test("a stuck high layer gets one staggered probe until five healthy samples per
 });
 
 test("missing capture, counter resets and a replaced source never authorize a layer change", () => {
-  const next = samples(), decide = cameraUplink(2);
+  const next = samples(),
+    decide = cameraUplink(2);
   for (let i = 0; i < 8; i++) {
     const row = next(150);
     assert.equal(decide({ ...row, captured: undefined }, false), undefined);
@@ -57,21 +69,33 @@ test("missing capture, counter resets and a replaced source never authorize a la
   }
 });
 
-test("the watcher matches negotiated RIDs, never resumes a paused producer and stops with its owner", async t => {
+test("the watcher matches negotiated RIDs, never resumes a paused producer and stops with its owner", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const actions: number[] = [];
   const next = samples();
-  let close: (() => void) | undefined, requests = 0;
+  let close: (() => void) | undefined,
+    requests = 0;
   const camera = {
     rtpParameters: { encodings: [{ rid: "low" }, { rid: "high" }] },
-    observer: { once(_event: string, callback: () => void) { close = callback; } },
-    paused: false, closed: false, track: { muted: false },
-    async setMaxSpatialLayer(layer: number) { actions.push(layer); },
+    observer: {
+      once(_event: string, callback: () => void) {
+        close = callback;
+      },
+    },
+    paused: false,
+    closed: false,
+    track: { muted: false },
+    async setMaxSpatialLayer(layer: number) {
+      actions.push(layer);
+    },
     async getStats() {
       requests++;
       const sample = next(requests <= 3 ? 150 : 1);
       const base = { type: "outbound-rtp", kind: "video", mediaSourceId: "capture" };
-      const reports = [{ ...base, ...sample.main, rid: "high" }, { ...base, ...sample.thumbnail, rid: "low" }];
+      const reports = [
+        { ...base, ...sample.main, rid: "high" },
+        { ...base, ...sample.thumbnail, rid: "low" },
+      ];
       return { values: () => reports, get: () => ({ frames: sample.captured }) };
     },
   };
@@ -79,7 +103,7 @@ test("the watcher matches negotiated RIDs, never resumes a paused producer and s
   async function advance(count: number) {
     for (let i = 0; i < count; i++) {
       t.mock.timers.tick(1000);
-      await new Promise(resolve => setImmediate(resolve));
+      await new Promise((resolve) => setImmediate(resolve));
     }
   }
   await advance(3);
@@ -97,7 +121,8 @@ test("the watcher matches negotiated RIDs, never resumes a paused producer and s
 });
 
 test("a dormant encoding waits for a clear path and gets one more probe only after bandwidth returns", () => {
-  const next = samples(), decide = cameraUplink(3);
+  const next = samples(),
+    decide = cameraUplink(3);
   const read = (available: number, roundTripMs = 2, limited = false) =>
     decide({ ...next(1, true), available, roundTripMs }, limited);
   for (let i = 0; i < 9; i++) assert.equal(read(400_000, 150), undefined);
@@ -113,7 +138,8 @@ test("a dormant encoding waits for a clear path and gets one more probe only aft
 });
 
 test("a disabled high RID may disappear while the thumbnail still proves the queue has drained", () => {
-  const next = samples(), decide = cameraUplink(2);
+  const next = samples(),
+    decide = cameraUplink(2);
   decide(next(), false);
   decide(next(110), false);
   assert.equal(decide(next(110), false), 0);
@@ -123,15 +149,21 @@ test("a disabled high RID may disappear while the thumbnail still proves the que
   for (let i = 0; i < 10; i++) assert.equal(decide(low(), false), undefined);
 });
 
-test("a native Chrome sender holds only the negotiated main RID without renegotiating or losing its cap", async t => {
+test("a native Chrome sender holds only the negotiated main RID without renegotiating or losing its cap", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
-  const next = samples(), changes: boolean[] = [];
+  const next = samples(),
+    changes: boolean[] = [];
   let active = true;
   const camera = {
     rtpParameters: { encodings: [{ rid: "low" }, { rid: "high" }] },
     observer: { once() {} },
     rtpSender: {
-      getParameters: () => ({ encodings: [{ rid: "high", active, maxBitrate: 1_500_000 }, { rid: "low", active: true }] }),
+      getParameters: () => ({
+        encodings: [
+          { rid: "high", active, maxBitrate: 1_500_000 },
+          { rid: "low", active: true },
+        ],
+      }),
       async setParameters({ encodings }: RTCRtpSendParameters) {
         assert.deepEqual(encodings[1], { rid: "low", active: true });
         assert.equal(encodings[0].maxBitrate, 1_500_000);
@@ -143,14 +175,16 @@ test("a native Chrome sender holds only the negotiated main RID without renegoti
       const sample = next(1, true);
       const base = { type: "outbound-rtp", kind: "video", mediaSourceId: "capture" };
       const reports = [{ ...base, ...sample.thumbnail, rid: "low" }];
-      return { values: () => active ? [...reports, { ...base, ...sample.main, rid: "high" }] : reports,
-        get: () => ({ frames: sample.captured }) };
+      return {
+        values: () => (active ? [...reports, { ...base, ...sample.main, rid: "high" }] : reports),
+        get: () => ({ frames: sample.captured }),
+      };
     },
   };
   const controller = watchCameraUplink(camera as unknown as Parameters<typeof watchCameraUplink>[0], () => 0);
   for (let i = 0; i < 7; i++) {
     t.mock.timers.tick(1000);
-    await new Promise(resolve => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
     assert.equal(controller?.limited, i === 5);
   }
   assert.deepEqual(changes, [false, true]);
@@ -185,7 +219,8 @@ test("fresh feedback delay blocks upgrades and a transient bandwidth dip preserv
 });
 
 test("an unsuccessful trial can retry without reaching the uncapped rate and doubles its cooldown", () => {
-  const next = samples(), recover = economyRecovery(3);
+  const next = samples(),
+    recover = economyRecovery(3);
   const trials: number[] = [];
   for (let i = 1; i <= 100; i++) {
     if (recover(2, { ...next(), available: 490_000, roundTripMs: 3 })) trials.push(i);
@@ -194,12 +229,17 @@ test("an unsuccessful trial can retry without reaching the uncapped rate and dou
 });
 
 test("an economy trial needs consecutive prompt departures and cannot loop at low bandwidth", () => {
-  const next = samples(), recover = economyRecovery(3);
+  const next = samples(),
+    recover = economyRecovery(3);
   const tick = (level = 2, available = 520_000, roundTripMs = 10, delay = 1) =>
     recover(level, { ...next(delay), available, roundTripMs });
   for (let i = 0; i < 10; i++) assert.equal(tick(2, 400_000), false);
-  for (const interrupted of [() => tick(2, 520_000, 100), () => tick(2, 520_000, 10, 80),
-    () => recover(2), () => recover(2, { ...next(1, true), available: 520_000, roundTripMs: 1 })]) {
+  for (const interrupted of [
+    () => tick(2, 520_000, 100),
+    () => tick(2, 520_000, 10, 80),
+    () => recover(2),
+    () => recover(2, { ...next(1, true), available: 520_000, roundTripMs: 1 }),
+  ]) {
     assert.equal(tick(), false);
     assert.equal(tick(), false);
     assert.equal(interrupted(), false);
@@ -214,7 +254,7 @@ test("an economy trial needs consecutive prompt departures and cannot loop at lo
   assert.equal(tick(), true);
 });
 
-test("the native sender restores the original caps and leaves the second encoding and microphone alone", async t => {
+test("the native sender restores the original caps and leaves the second encoding and microphone alone", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const next = samples();
   let available = 340_000;
@@ -226,14 +266,26 @@ test("the native sender restores the original caps and leaves the second encodin
     observer: { once() {} },
     rtpSender: {
       getParameters: () => ({ encodings: structuredClone(writes.at(-1) ?? [original, thumbnail]) }),
-      async setParameters({ encodings }: RTCRtpSendParameters) { writes.push(encodings); },
+      async setParameters({ encodings }: RTCRtpSendParameters) {
+        writes.push(encodings);
+      },
     },
     async getStats() {
       const sample = next();
       const base = { type: "outbound-rtp", kind: "video", mediaSourceId: "capture", transportId: "transport" };
-      const rows = [{ ...base, ...sample.thumbnail, rid: "low" }, { ...base, ...sample.main, rid: "high" }];
-      return { values: () => rows, get: (key: string) => key === "transport" ? { selectedCandidatePairId: "pair" }
-        : key === "pair" ? { availableOutgoingBitrate: available, currentRoundTripTime: 0.001 } : { frames: sample.captured } };
+      const rows = [
+        { ...base, ...sample.thumbnail, rid: "low" },
+        { ...base, ...sample.main, rid: "high" },
+      ];
+      return {
+        values: () => rows,
+        get: (key: string) =>
+          key === "transport"
+            ? { selectedCandidatePairId: "pair" }
+            : key === "pair"
+              ? { availableOutgoingBitrate: available, currentRoundTripTime: 0.001 }
+              : { frames: sample.captured },
+      };
     },
   };
   const controller = watchCameraUplink(camera as unknown as Parameters<typeof watchCameraUplink>[0], () => 0);
@@ -242,9 +294,15 @@ test("the native sender restores the original caps and leaves the second encodin
     t.mock.timers.tick(1000);
     await nextTurn();
   }
-  assert.deepEqual(writes.map(([row]) => [row.maxFramerate, row.maxBitrate, row.scaleResolutionDownBy]), [
-    [22, 780_000, 1], [15, 350_000, 2], [22, 780_000, 1], [30, 1_500_000, 1],
-  ]);
+  assert.deepEqual(
+    writes.map(([row]) => [row.maxFramerate, row.maxBitrate, row.scaleResolutionDownBy]),
+    [
+      [22, 780_000, 1],
+      [15, 350_000, 2],
+      [22, 780_000, 1],
+      [30, 1_500_000, 1],
+    ],
+  );
   for (const [, low] of writes) assert.deepEqual(low, thumbnail);
   assert.deepEqual(writes.at(-1)?.[0], original);
   // A brief estimate dip during an economy trial must not immediately force another resize.

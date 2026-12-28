@@ -1,29 +1,39 @@
-import { Fragment, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
-import { ProjectChip } from "./ProjectMentions";
-import { serializePrompt, type Mention, type PromptToken } from "./project-references";
-import { SkillChip } from "./SkillChip";
 import { ProductIcon } from "@open-workspace/client-core/shell";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import type { ClipboardEvent, KeyboardEvent } from "react";
+import { serializePrompt } from "./project-references";
+import type { Mention, PromptToken } from "./project-references";
+import { ProjectChip } from "./ProjectMentions";
+import { SkillChip } from "./SkillChip";
 
-interface Draft { text: string; tokens: PromptToken[] }
-interface Edit extends Draft { caret: number }
+interface Draft {
+  text: string;
+  tokens: PromptToken[];
+}
+interface Edit extends Draft {
+  caret: number;
+}
 
 function splice(draft: Draft, start: number, end: number, value: string, mention?: Mention): Edit {
-  const before = draft.tokens.filter(token => token.end <= start);
-  const after = draft.tokens.filter(token => token.start >= end);
-  const caret = start + value.length, shift = caret - end;
+  const before = draft.tokens.filter((token) => token.end <= start);
+  const after = draft.tokens.filter((token) => token.start >= end);
+  const caret = start + value.length,
+    shift = caret - end;
   if (mention) before.push({ start, end: caret, ...mention });
   return {
     text: draft.text.slice(0, start) + value + draft.text.slice(end),
-    tokens: before.concat(after.map(token => ({ ...token, start: token.start + shift, end: token.end + shift }))),
+    tokens: before.concat(after.map((token) => ({ ...token, start: token.start + shift, end: token.end + shift }))),
     caret,
   };
 }
 
 // Preserve untouched chips when voice input edits the plain prompt.
 function changed(draft: Draft, text: string) {
-  let start = 0, tail = 0;
+  let start = 0,
+    tail = 0;
   while (start < draft.text.length && draft.text[start] === text[start]) start++;
-  while (tail < Math.min(text.length, draft.text.length) - start && draft.text.at(-1 - tail) === text.at(-1 - tail)) tail++;
+  while (tail < Math.min(text.length, draft.text.length) - start && draft.text.at(-1 - tail) === text.at(-1 - tail))
+    tail++;
   return splice(draft, start, draft.text.length - tail, text.slice(start, text.length - tail));
 }
 
@@ -67,7 +77,8 @@ export function usePromptDraft(onEdit: (text: string) => void) {
   const field = useRef<HTMLTextAreaElement>(null);
   const editor = useRef<HTMLDivElement>(null);
   const pending = useRef<number | undefined>(undefined);
-  const undo = useRef<Edit[]>([]), redo = useRef<Edit[]>([]);
+  const undo = useRef<Edit[]>([]),
+    redo = useRef<Edit[]>([]);
   const typing = useRef<number | undefined>(undefined);
   const focus = () => (editor.current ?? field.current)?.focus();
 
@@ -80,7 +91,7 @@ export function usePromptDraft(onEdit: (text: string) => void) {
   }
   function fillIfEmpty(text: string) {
     // Restoring a scoped draft and receiving an app starter can happen in the same render.
-    set(current => current.text ? current : { text, tokens: [] });
+    set((current) => (current.text ? current : { text, tokens: [] }));
   }
   function apply(edit: Edit) {
     pending.current = edit.caret;
@@ -116,7 +127,8 @@ export function usePromptDraft(onEdit: (text: string) => void) {
     apply(next);
   }
   function history(back: boolean) {
-    const from = back ? undo : redo, to = back ? redo : undo;
+    const from = back ? undo : redo,
+      to = back ? redo : undo;
     const edit = from.current.pop();
     if (!edit) return false;
     to.current.push({ ...draft, caret });
@@ -139,7 +151,7 @@ export function usePromptDraft(onEdit: (text: string) => void) {
     if (arrow && (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey)) return false;
     if (!arrow && event.key !== "Backspace" && event.key !== "Delete") return false;
     const back = event.key === "Backspace" || event.key === "ArrowLeft";
-    const token = draft.tokens.find(slot => (back ? slot.end : slot.start) === input.selectionStart);
+    const token = draft.tokens.find((slot) => (back ? slot.end : slot.start) === input.selectionStart);
     if (!token) return false;
     event.preventDefault();
     // Firefox can leave the caret stuck after a non-editable chip at the start of the field.
@@ -154,7 +166,11 @@ export function usePromptDraft(onEdit: (text: string) => void) {
   function typed(input: HTMLTextAreaElement) {
     // Plain drafts keep the browser's native editing and history until a chip is inserted.
     if (undo.current.length || redo.current.length)
-      remember(caret, input.selectionStart, input.value.length === draft.text.length + 1 && input.selectionStart === caret + 1);
+      remember(
+        caret,
+        input.selectionStart,
+        input.value.length === draft.text.length + 1 && input.selectionStart === caret + 1,
+      );
     set({ text: input.value, tokens: [] });
     setCaret(input.selectionStart);
     onEdit(input.value);
@@ -169,13 +185,46 @@ export function usePromptDraft(onEdit: (text: string) => void) {
     const { tokens } = text === draft.text ? draft : changed(draft, text);
     return serializePrompt(text, tokens);
   }
-  return { ...draft, field, editor, caret, setCaret, focus, reset, fillIfEmpty, update, serialized, serialize: (text?: string) => serialized(text).text, replace, history, keys, typed };
+  return {
+    ...draft,
+    field,
+    editor,
+    caret,
+    setCaret,
+    focus,
+    reset,
+    fillIfEmpty,
+    update,
+    serialized,
+    serialize: (text?: string) => serialized(text).text,
+    replace,
+    history,
+    keys,
+    typed,
+  };
 }
 
 /** Keep the plain textarea as the shared voice input's selection mirror, as in the Chat composer. */
-export function PromptField({ draft, label, suggestion, disabled, controls, selected, onKeyDown, onPaste, onBlur }: {
-  draft: ReturnType<typeof usePromptDraft>; label: string; suggestion?: string; disabled: boolean; controls?: string; selected?: string;
-  onKeyDown(event: KeyboardEvent<HTMLElement>): void; onPaste(event: ClipboardEvent<HTMLElement>): void; onBlur(): void;
+export function PromptField({
+  draft,
+  label,
+  suggestion,
+  disabled,
+  controls,
+  selected,
+  onKeyDown,
+  onPaste,
+  onBlur,
+}: {
+  draft: ReturnType<typeof usePromptDraft>;
+  label: string;
+  suggestion?: string;
+  disabled: boolean;
+  controls?: string;
+  selected?: string;
+  onKeyDown(event: KeyboardEvent<HTMLElement>): void;
+  onPaste(event: ClipboardEvent<HTMLElement>): void;
+  onBlur(): void;
 }) {
   const { text, tokens, editor, field, replace, history, setCaret } = draft;
   const ime = useRef<{ start: number; end: number } | undefined>(undefined);
@@ -186,73 +235,123 @@ export function PromptField({ draft, label, suggestion, disabled, controls, sele
     function before(event: InputEvent) {
       if (event.isComposing || ime.current || !event.cancelable || !root) return;
       event.preventDefault();
-      if (event.inputType === "historyUndo" || event.inputType === "historyRedo") return void history(event.inputType === "historyUndo");
+      if (event.inputType === "historyUndo" || event.inputType === "historyRedo")
+        return void history(event.inputType === "historyUndo");
       const selection = window.getSelection();
       const target = event.getTargetRanges()[0] ?? (selection?.rangeCount ? selection.getRangeAt(0) : undefined);
       if (!target) return;
       const start = offset(root, target.startContainer, target.startOffset);
       const end = offset(root, target.endContainer, target.endOffset);
       if (event.inputType.startsWith("delete")) replace(start, end, "");
-      else if (event.inputType === "insertLineBreak" || event.inputType === "insertParagraph") replace(start, end, "\n");
+      else if (event.inputType === "insertLineBreak" || event.inputType === "insertParagraph")
+        replace(start, end, "\n");
       else if (event.data !== null) replace(start, end, event.data);
     }
     root.addEventListener("beforeinput", before);
     return () => root.removeEventListener("beforeinput", before);
   }, [editor, replace, history]);
-  const props = { "aria-label": label, "aria-controls": controls, "aria-activedescendant": selected,
-    "aria-keyshortcuts": suggestion ? "ArrowRight" : undefined, "aria-autocomplete": "list" as const, onKeyDown, onBlur };
-  return <>
-    {tokens.length > 0 && <div key={revision} {...props} ref={editor} className="cp-prompt-field" role="textbox" aria-multiline="true"
-      aria-placeholder={suggestion} data-placeholder={suggestion}
-      aria-disabled={disabled} contentEditable={!disabled} suppressContentEditableWarning
-      onSelect={event => {
-        const selection = window.getSelection(), root = event.currentTarget;
-        if (ime.current || !selection?.rangeCount || !root.contains(selection.anchorNode) || !root.contains(selection.focusNode)) return;
-        const range = selection.getRangeAt(0);
-        const start = offset(root, range.startContainer, range.startOffset), end = offset(root, range.endContainer, range.endOffset);
-        field.current?.setSelectionRange(start, end);
-        setCaret(start);
-      }}
-      onPaste={event => {
-        onPaste(event);
-        const input = field.current;
-        if (!event.defaultPrevented && input) {
-          event.preventDefault();
-          const value = event.clipboardData.getData("text/plain");
-          if (value) replace(input.selectionStart, input.selectionEnd, value);
-        }
-      }}
-      onCompositionStart={() => {
-        const input = field.current!;
-        ime.current = { start: input.selectionStart, end: input.selectionEnd };
-        onBlur();
-      }}
-      onCompositionEnd={event => {
-        const range = ime.current;
-        ime.current = undefined;
-        // An IME can leave untracked text nodes beside the non-editable span. Commit its text only once.
-        reset(value => value + 1);
-        if (range) replace(range.start, range.end, event.data);
-      }}>
-      {tokens.map((token, index) => {
-        const { start, end } = token;
-        const from = tokens[index - 1]?.end ?? 0;
-        const mention = text.slice(start, end - 1).trimStart();
-        return <Fragment key={start}>
-          {start > from && <span>{text.slice(from, start)}</span>}
-          <span contentEditable={false} data-mention={token.kind}>
-            {text[start] === " " && " "}{token.kind === "app"
-              ? <span className="cp-inline-app"><ProductIcon kind={token.app} size={16} menu/><span>{mention.slice(1)}</span></span>
-              : token.kind === "project"
-              ? <ProjectChip mention={mention}/>
-              : <SkillChip mention={mention}/>}{" "}
-          </span>
-        </Fragment>;
-      })}
-      {tokens.at(-1)!.end < text.length && <span>{text.slice(tokens.at(-1)!.end)}</span>}
-      {text.endsWith("\n") && <br/>}
-    </div>}
-    <textarea {...props} hidden={tokens.length > 0} ref={field} rows={1} value={text} disabled={disabled} placeholder={suggestion || label}
-      onChange={event => draft.typed(event.target)} onPaste={onPaste} onSelect={event => setCaret(event.currentTarget.selectionStart)}/>
-  </>;
+  const props = {
+    "aria-label": label,
+    "aria-controls": controls,
+    "aria-activedescendant": selected,
+    "aria-keyshortcuts": suggestion ? "ArrowRight" : undefined,
+    "aria-autocomplete": "list" as const,
+    onKeyDown,
+    onBlur,
+  };
+  return (
+    <>
+      {tokens.length > 0 && (
+        <div
+          key={revision}
+          {...props}
+          ref={editor}
+          className="cp-prompt-field"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Inline formatting and selection ranges need a contenteditable host with textbox semantics.
+          role="textbox"
+          aria-multiline="true"
+          aria-placeholder={suggestion}
+          data-placeholder={suggestion}
+          aria-disabled={disabled}
+          contentEditable={!disabled}
+          suppressContentEditableWarning
+          onSelect={(event) => {
+            const selection = window.getSelection(),
+              root = event.currentTarget;
+            if (
+              ime.current ||
+              !selection?.rangeCount ||
+              !root.contains(selection.anchorNode) ||
+              !root.contains(selection.focusNode)
+            )
+              return;
+            const range = selection.getRangeAt(0);
+            const start = offset(root, range.startContainer, range.startOffset),
+              end = offset(root, range.endContainer, range.endOffset);
+            field.current?.setSelectionRange(start, end);
+            setCaret(start);
+          }}
+          onPaste={(event) => {
+            onPaste(event);
+            const input = field.current;
+            if (!event.defaultPrevented && input) {
+              event.preventDefault();
+              const value = event.clipboardData.getData("text/plain");
+              if (value) replace(input.selectionStart, input.selectionEnd, value);
+            }
+          }}
+          onCompositionStart={() => {
+            const input = field.current!;
+            ime.current = { start: input.selectionStart, end: input.selectionEnd };
+            onBlur();
+          }}
+          onCompositionEnd={(event) => {
+            const range = ime.current;
+            ime.current = undefined;
+            // An IME can leave untracked text nodes beside the non-editable span. Commit its text only once.
+            reset((value) => value + 1);
+            if (range) replace(range.start, range.end, event.data);
+          }}
+        >
+          {tokens.map((token, index) => {
+            const { start, end } = token;
+            const from = tokens[index - 1]?.end ?? 0;
+            const mention = text.slice(start, end - 1).trimStart();
+            return (
+              <Fragment key={start}>
+                {start > from && <span>{text.slice(from, start)}</span>}
+                <span contentEditable={false} data-mention={token.kind}>
+                  {text[start] === " " && " "}
+                  {token.kind === "app" ? (
+                    <span className="cp-inline-app">
+                      <ProductIcon kind={token.app} size={16} menu />
+                      <span>{mention.slice(1)}</span>
+                    </span>
+                  ) : token.kind === "project" ? (
+                    <ProjectChip mention={mention} />
+                  ) : (
+                    <SkillChip mention={mention} />
+                  )}{" "}
+                </span>
+              </Fragment>
+            );
+          })}
+          {tokens.at(-1)!.end < text.length && <span>{text.slice(tokens.at(-1)!.end)}</span>}
+          {text.endsWith("\n") && <br />}
+        </div>
+      )}
+      <textarea
+        {...props}
+        hidden={tokens.length > 0}
+        ref={field}
+        rows={1}
+        value={text}
+        disabled={disabled}
+        placeholder={suggestion || label}
+        onChange={(event) => draft.typed(event.target)}
+        onPaste={onPaste}
+        onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
+      />
+    </>
+  );
 }

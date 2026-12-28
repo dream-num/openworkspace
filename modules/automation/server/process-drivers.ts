@@ -3,7 +3,8 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { externalRecordSchema, type ExternalRecordReference } from "@open-workspace/core/resource";
+import { externalRecordSchema } from "@open-workspace/core/resource";
+import type { ExternalRecordReference } from "@open-workspace/core/resource";
 import {
   AUTOMATION_DRIVER_CAPABILITIES,
   declaredProcessDriverSchema,
@@ -15,28 +16,27 @@ import {
   parseTraceparent,
   sanitizeCorrelationId,
   TRACE_REFS_DRIVERS_EVENTS,
-  type DeclaredProcessDriver,
-  type DriverKind,
-  type DriverRetryPolicy,
-  type DriverTargetKind,
-  type HandoverPointSpec,
-  type HandoverState,
+} from "@open-workspace/core/trace-propagation";
+import type {
+  DeclaredProcessDriver,
+  DriverKind,
+  DriverRetryPolicy,
+  DriverTargetKind,
+  HandoverPointSpec,
+  HandoverState,
 } from "@open-workspace/core/trace-propagation";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
+import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import {
   memoryCrossSystemTraces,
   recordCrossSystemSpan,
   resolveOutboundTrace,
-  type CrossSystemTracesRepository,
 } from "@open-workspace/server-core/trace-propagation";
-import {
-  canAccessConnectionLive,
-  hasConnectionsAdminPrivilege,
-} from "./knowledge-outside-record-anchor.ts";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
+import { canAccessConnectionLive, hasConnectionsAdminPrivilege } from "./knowledge-outside-record-anchor.ts";
 import type { AutomationRepository } from "./repository.ts";
 
 /*
@@ -62,7 +62,8 @@ export const processDriverEvents: readonly EventDefinition[] = [
     type: TRACE_REFS_DRIVERS_EVENTS.driverHandoverCompleted,
     version: 1,
     resource: "automation.flow",
-    description: "Open Workspace completed its declared part of a cross-system process and reported handover completion once at the declared ending point.",
+    description:
+      "Open Workspace completed its declared part of a cross-system process and reported handover completion once at the declared ending point.",
     data: {
       type: "object",
       additionalProperties: false,
@@ -146,7 +147,8 @@ function assertNonGuest(context: ExecutionContext): void {
 
 export function createProcessDriversService(options: ProcessDriversServiceOptions) {
   const repository = options.repository ?? memoryCrossSystemTraces();
-  const { automationRepository, events, adminPrivileges, memberships, decisions, flowsVisible, flowsEditable } = options;
+  const { automationRepository, events, adminPrivileges, memberships, decisions, flowsVisible, flowsEditable } =
+    options;
   const now = options.now ?? Date.now;
   const accessDeps = { automationRepository, adminPrivileges, memberships, decisions };
 
@@ -216,12 +218,18 @@ export function createProcessDriversService(options: ProcessDriversServiceOption
     if (!targetId) throw new WorkspaceError("invalid_input", "targetId is required.");
 
     if (!(await canAccessTarget(context, input.targetKind, targetId, "write"))) {
-      throw new WorkspaceError("forbidden", `You do not have permission to declare a process driver for ${input.targetKind} "${targetId}".`);
+      throw new WorkspaceError(
+        "forbidden",
+        `You do not have permission to declare a process driver for ${input.targetKind} "${targetId}".`,
+      );
     }
 
     const connectionId = input.connectionId?.trim() || undefined;
     if (connectionId && !(await canAccessConnectionLive(context, connectionId, accessDeps))) {
-      throw new WorkspaceError("forbidden", `You do not have permission to bind connection "${connectionId}" to this process driver.`);
+      throw new WorkspaceError(
+        "forbidden",
+        `You do not have permission to bind connection "${connectionId}" to this process driver.`,
+      );
     }
 
     const driverSystemName = input.driverSystemName?.trim() || undefined;
@@ -230,10 +238,10 @@ export function createProcessDriversService(options: ProcessDriversServiceOption
         throw new WorkspaceError("invalid_input", "driverSystemName is required when driverKind is outside_system.");
       }
       if (
-        input.retryPolicy
-        && ((input.retryPolicy.maxRetries ?? 0) > 0
-          || (input.retryPolicy.timeoutMs ?? 0) > 0
-          || (input.retryPolicy.backoffMs ?? 0) > 0)
+        input.retryPolicy &&
+        ((input.retryPolicy.maxRetries ?? 0) > 0 ||
+          (input.retryPolicy.timeoutMs ?? 0) > 0 ||
+          (input.retryPolicy.backoffMs ?? 0) > 0)
       ) {
         throw new WorkspaceError(
           "invalid_input",
@@ -331,7 +339,10 @@ export function createProcessDriversService(options: ProcessDriversServiceOption
     if (input.traceparent !== undefined && input.traceparent.trim().length > 0) {
       const parsed = parseTraceparent(input.traceparent);
       if (!parsed) {
-        throw new WorkspaceError("invalid_input", "traceparent must be a valid W3C traceparent (00-<32hex>-<16hex>-<2hex>).");
+        throw new WorkspaceError(
+          "invalid_input",
+          "traceparent must be a valid W3C traceparent (00-<32hex>-<16hex>-<2hex>).",
+        );
       }
       explicitTraceparent = parsed.raw;
     }
@@ -393,33 +404,38 @@ export function createProcessDriversService(options: ProcessDriversServiceOption
     }
     if (outcome.transitioned) {
       const channel = outcome.driver.endHandover?.kind === "cloudevent" ? "cloudevents" : "webhook";
-      await recordCrossSystemSpan(repository, events, { ...context, correlationId: trace.correlationId, traceparent: trace.traceparent }, {
-        traceId: trace.traceId,
-        spanId: trace.spanId,
-        ...(trace.parentSpanId ? { parentSpanId: trace.parentSpanId } : {}),
-        correlationId: trace.correlationId,
-        traceparent: trace.traceparent,
-        direction: "outbound",
-        channel,
-        operationName: outcome.driver.endHandover?.name ?? `driver.handover.${outcome.driver.targetKind}`,
-        ...(outcome.driver.connectionId ? { connectionId: outcome.driver.connectionId } : {}),
-        ...(linkedDecisionId ? { decisionId: linkedDecisionId } : {}),
-        ...(linkedFlowRunId ? { flowRunId: linkedFlowRunId } : {}),
-        stageTimeClass: "outside_call",
-        status: "ok",
-        startedAt: at,
-        endedAt: at,
-        durationMs: 0,
-        ...(input.externalRecords?.[0] ? { externalRecord: input.externalRecords[0] } : {}),
-        sourceResourceType: outcome.driver.targetKind === "decision_action" ? "projects.decision" : "automation.flow",
-        sourceResourceId: outcome.driver.targetId,
-        metadata: {
-          driverId: outcome.driver.id,
-          driverKind: outcome.driver.driverKind,
-          ...(outcome.driver.driverSystemName ? { driverSystemName: outcome.driver.driverSystemName } : {}),
-          reportedOnce: true,
+      await recordCrossSystemSpan(
+        repository,
+        events,
+        { ...context, correlationId: trace.correlationId, traceparent: trace.traceparent },
+        {
+          traceId: trace.traceId,
+          spanId: trace.spanId,
+          ...(trace.parentSpanId ? { parentSpanId: trace.parentSpanId } : {}),
+          correlationId: trace.correlationId,
+          traceparent: trace.traceparent,
+          direction: "outbound",
+          channel,
+          operationName: outcome.driver.endHandover?.name ?? `driver.handover.${outcome.driver.targetKind}`,
+          ...(outcome.driver.connectionId ? { connectionId: outcome.driver.connectionId } : {}),
+          ...(linkedDecisionId ? { decisionId: linkedDecisionId } : {}),
+          ...(linkedFlowRunId ? { flowRunId: linkedFlowRunId } : {}),
+          stageTimeClass: "outside_call",
+          status: "ok",
+          startedAt: at,
+          endedAt: at,
+          durationMs: 0,
+          ...(input.externalRecords?.[0] ? { externalRecord: input.externalRecords[0] } : {}),
+          sourceResourceType: outcome.driver.targetKind === "decision_action" ? "projects.decision" : "automation.flow",
+          sourceResourceId: outcome.driver.targetId,
+          metadata: {
+            driverId: outcome.driver.id,
+            driverKind: outcome.driver.driverKind,
+            ...(outcome.driver.driverSystemName ? { driverSystemName: outcome.driver.driverSystemName } : {}),
+            reportedOnce: true,
+          },
         },
-      });
+      );
       await events.publish(
         { ...context, correlationId: trace.correlationId, traceparent: trace.traceparent },
         TRACE_REFS_DRIVERS_EVENTS.driverHandoverCompleted,
@@ -454,147 +470,257 @@ export function createProcessDriversService(options: ProcessDriversServiceOption
     };
   }
 
-  const capability = <Input,>(definition: CapabilityDefinition, run: (input: Input, context: ExecutionContext) => unknown): Capability => ({
+  const capability = <Input>(
+    definition: CapabilityDefinition,
+    run: (input: Input, context: ExecutionContext) => unknown,
+  ): Capability => ({
     definition,
     run: run as Capability["run"],
   });
 
   const capabilities: Capability[] = [
-    capability<DeclareDriverInput>({
-      id: AUTOMATION_DRIVER_CAPABILITIES.declare,
-      version: 1,
-      module: "automation",
-      kind: "command",
-      effect: "write",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      execution: "inline",
-      requires: { scopes: ["write"] },
-      acts: [{ act: "edit", resource: "automation.flow" }],
-      description: "Declares whether a flow, sub-flow, or decision action is driven by Open Workspace or by a named outside system, together with explicit starting and ending handover contracts and retry ownership rules.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["targetKind", "targetId", "driverKind"],
-        properties: {
-          targetKind: { type: "string", enum: [...DRIVER_TARGET_KINDS], description: "Target process boundary kind: flow, subflow, or decision_action." },
-          targetId: { type: "string", minLength: 1, maxLength: 200, description: "ID of the flow, sub-flow, or decision action." },
-          driverKind: { type: "string", enum: [...DRIVER_KINDS], description: "Process driver ownership: workspace or outside_system." },
-          driverSystemName: { type: "string", minLength: 1, maxLength: 200, description: "Name of the driving outside system (required when driverKind is outside_system)." },
-          connectionId: { type: "string", minLength: 1, maxLength: 200, description: "Optional outside connection ID associated with the driving system." },
-          startHandover: handoverPointSpecSchema,
-          endHandover: handoverPointSpecSchema,
-          retryPolicy: driverRetryPolicySchema,
+    capability<DeclareDriverInput>(
+      {
+        id: AUTOMATION_DRIVER_CAPABILITIES.declare,
+        version: 1,
+        module: "automation",
+        kind: "command",
+        effect: "write",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        execution: "inline",
+        requires: { scopes: ["write"] },
+        acts: [{ act: "edit", resource: "automation.flow" }],
+        description:
+          "Declares whether a flow, sub-flow, or decision action is driven by Open Workspace or by a named outside system, together with explicit starting and ending handover contracts and retry ownership rules.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["targetKind", "targetId", "driverKind"],
+          properties: {
+            targetKind: {
+              type: "string",
+              enum: [...DRIVER_TARGET_KINDS],
+              description: "Target process boundary kind: flow, subflow, or decision_action.",
+            },
+            targetId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "ID of the flow, sub-flow, or decision action.",
+            },
+            driverKind: {
+              type: "string",
+              enum: [...DRIVER_KINDS],
+              description: "Process driver ownership: workspace or outside_system.",
+            },
+            driverSystemName: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Name of the driving outside system (required when driverKind is outside_system).",
+            },
+            connectionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional outside connection ID associated with the driving system.",
+            },
+            startHandover: handoverPointSpecSchema,
+            endHandover: handoverPointSpecSchema,
+            retryPolicy: driverRetryPolicySchema,
+          },
         },
+        output: declaredProcessDriverSchema,
       },
-      output: declaredProcessDriverSchema,
-    }, (input, context) => declare(context, input)),
+      (input, context) => declare(context, input),
+    ),
 
-    capability<GetDriverInput>({
-      id: AUTOMATION_DRIVER_CAPABILITIES.get,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      execution: "inline",
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.flow" }],
-      description: "Reads one declared process driver and its starting/ending handover points and completion state by driver ID or by targetKind and targetId under live caller access checks.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          id: { type: "string", minLength: 1, maxLength: 200, description: "Declared process driver ID." },
-          targetKind: { type: "string", enum: [...DRIVER_TARGET_KINDS], description: "Target kind when resolving by target." },
-          targetId: { type: "string", minLength: 1, maxLength: 200, description: "Target ID when resolving by target." },
+    capability<GetDriverInput>(
+      {
+        id: AUTOMATION_DRIVER_CAPABILITIES.get,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        execution: "inline",
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.flow" }],
+        description:
+          "Reads one declared process driver and its starting/ending handover points and completion state by driver ID or by targetKind and targetId under live caller access checks.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            id: { type: "string", minLength: 1, maxLength: 200, description: "Declared process driver ID." },
+            targetKind: {
+              type: "string",
+              enum: [...DRIVER_TARGET_KINDS],
+              description: "Target kind when resolving by target.",
+            },
+            targetId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Target ID when resolving by target.",
+            },
+          },
         },
+        output: declaredProcessDriverSchema,
       },
-      output: declaredProcessDriverSchema,
-    }, (input, context) => get(context, input)),
+      (input, context) => get(context, input),
+    ),
 
-    capability<ListDriversInput>({
-      id: AUTOMATION_DRIVER_CAPABILITIES.list,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      execution: "inline",
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.flow" }],
-      description: "Lists declared process drivers and handover states filtered by target kind, driver kind, connection, or handover state, strictly restricted to targets the caller may read.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          targetKind: { type: "string", enum: [...DRIVER_TARGET_KINDS], description: "Filter by target kind." },
-          targetId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by target ID." },
-          driverKind: { type: "string", enum: [...DRIVER_KINDS], description: "Filter by workspace or outside_system driver." },
-          handoverState: { type: "string", enum: [...HANDOVER_STATES], description: "Filter by handover completion state." },
-          connectionId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by associated connection ID." },
-          limit: { type: "integer", minimum: 1, maximum: 500, description: "Maximum drivers to return (default 500)." },
+    capability<ListDriversInput>(
+      {
+        id: AUTOMATION_DRIVER_CAPABILITIES.list,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        execution: "inline",
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.flow" }],
+        description:
+          "Lists declared process drivers and handover states filtered by target kind, driver kind, connection, or handover state, strictly restricted to targets the caller may read.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            targetKind: { type: "string", enum: [...DRIVER_TARGET_KINDS], description: "Filter by target kind." },
+            targetId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by target ID." },
+            driverKind: {
+              type: "string",
+              enum: [...DRIVER_KINDS],
+              description: "Filter by workspace or outside_system driver.",
+            },
+            handoverState: {
+              type: "string",
+              enum: [...HANDOVER_STATES],
+              description: "Filter by handover completion state.",
+            },
+            connectionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Filter by associated connection ID.",
+            },
+            limit: {
+              type: "integer",
+              minimum: 1,
+              maximum: 500,
+              description: "Maximum drivers to return (default 500).",
+            },
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["items"],
+          properties: {
+            items: { type: "array", items: declaredProcessDriverSchema },
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["items"],
-        properties: {
-          items: { type: "array", items: declaredProcessDriverSchema },
-        },
-      },
-    }, (input, context) => list(context, input)),
+      (input, context) => list(context, input),
+    ),
 
-    capability<ReportHandoverInput>({
-      id: AUTOMATION_DRIVER_CAPABILITIES.reportHandover,
-      version: 1,
-      module: "automation",
-      kind: "command",
-      effect: "write",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      execution: "inline",
-      requires: { scopes: ["write"] },
-      acts: [{ act: "edit", resource: "automation.flow" }],
-      description: "Reports completion strictly once at a declared ending handover point using atomic compare-and-set to prevent duplicate callbacks, and refuses retry or timeout scheduling on outside-system driven processes.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          id: { type: "string", minLength: 1, maxLength: 200, description: "Declared process driver ID." },
-          targetKind: { type: "string", enum: [...DRIVER_TARGET_KINDS], description: "Target kind when resolving by target." },
-          targetId: { type: "string", minLength: 1, maxLength: 200, description: "Target ID when resolving by target." },
-          action: { type: "string", enum: ["complete", "retry", "timeout"], description: "Handover action (complete reports once; retry and timeout are refused on outside_system drivers)." },
-          correlationId: { type: "string", minLength: 1, maxLength: 200, description: "Correlation ID linking the handover completion span to the cross-system trace." },
-          traceparent: { type: "string", minLength: 1, maxLength: 128, description: "Optional W3C traceparent header carried across the handover boundary." },
-          decisionId: { type: "string", minLength: 1, maxLength: 200, description: "Optional decision ID included in the completion handover." },
-          flowRunId: { type: "string", minLength: 1, maxLength: 200, description: "Optional flow run ID completing its delegated workspace stage." },
-          receipt: { ...freeObj, description: "Structured completion receipt payload handed back at the ending handover point." },
-          externalRecords: { type: "array", items: externalRecordSchema, description: "Optional payload-free external record references touched during the delegated stage." },
+    capability<ReportHandoverInput>(
+      {
+        id: AUTOMATION_DRIVER_CAPABILITIES.reportHandover,
+        version: 1,
+        module: "automation",
+        kind: "command",
+        effect: "write",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        execution: "inline",
+        requires: { scopes: ["write"] },
+        acts: [{ act: "edit", resource: "automation.flow" }],
+        description:
+          "Reports completion strictly once at a declared ending handover point using atomic compare-and-set to prevent duplicate callbacks, and refuses retry or timeout scheduling on outside-system driven processes.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            id: { type: "string", minLength: 1, maxLength: 200, description: "Declared process driver ID." },
+            targetKind: {
+              type: "string",
+              enum: [...DRIVER_TARGET_KINDS],
+              description: "Target kind when resolving by target.",
+            },
+            targetId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Target ID when resolving by target.",
+            },
+            action: {
+              type: "string",
+              enum: ["complete", "retry", "timeout"],
+              description:
+                "Handover action (complete reports once; retry and timeout are refused on outside_system drivers).",
+            },
+            correlationId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Correlation ID linking the handover completion span to the cross-system trace.",
+            },
+            traceparent: {
+              type: "string",
+              minLength: 1,
+              maxLength: 128,
+              description: "Optional W3C traceparent header carried across the handover boundary.",
+            },
+            decisionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional decision ID included in the completion handover.",
+            },
+            flowRunId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional flow run ID completing its delegated workspace stage.",
+            },
+            receipt: {
+              ...freeObj,
+              description: "Structured completion receipt payload handed back at the ending handover point.",
+            },
+            externalRecords: {
+              type: "array",
+              items: externalRecordSchema,
+              description: "Optional payload-free external record references touched during the delegated stage.",
+            },
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["driver", "reported", "duplicateSuppressed", "retriesScheduled", "timeoutsScheduled"],
+          properties: {
+            driver: declaredProcessDriverSchema,
+            reported: { type: "boolean" },
+            duplicateSuppressed: { type: "boolean" },
+            retriesScheduled: nonNegInt,
+            timeoutsScheduled: nonNegInt,
+            correlationId: nonempty,
+            traceparent: nonempty,
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["driver", "reported", "duplicateSuppressed", "retriesScheduled", "timeoutsScheduled"],
-        properties: {
-          driver: declaredProcessDriverSchema,
-          reported: { type: "boolean" },
-          duplicateSuppressed: { type: "boolean" },
-          retriesScheduled: nonNegInt,
-          timeoutsScheduled: nonNegInt,
-          correlationId: nonempty,
-          traceparent: nonempty,
-        },
-      },
-    }, (input, context) => reportHandover(context, input)),
+      (input, context) => reportHandover(context, input),
+    ),
   ];
 
   return {

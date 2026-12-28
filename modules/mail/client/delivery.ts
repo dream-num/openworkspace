@@ -14,5 +14,7 @@ export function deliveryDetail(t: ReturnType<typeof useT>, record: DeliveryRecor
     record.tries ? t("mail.read.tries", { count: record.tries }) : "",
     record.nextAt ? t("mail.read.nextTry", { time: when(record.nextAt) }) : "",
     record.host && record.status !== "delivered" ? t("mail.read.answeredBy", { host: record.host }) : "",
-  ].filter(Boolean).join(" · ");
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }

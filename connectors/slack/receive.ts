@@ -1,7 +1,8 @@
 import type { PlatformDelivery, PlatformEvent, PlatformPrivateMessage } from "@open-workspace/core/chat-platform";
 import { parseSlackStanceAction } from "./stances.ts";
 
-const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 const id = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 
 export const directChannel = (value: unknown) => typeof value === "string" && /^D[A-Z0-9]+$/.test(value);
@@ -77,7 +78,9 @@ export function readSlack(delivery: PlatformDelivery, botUserId?: string): Platf
   const value = envelope(delivery);
   if (!value) return { kind: "ignored", reason: "unreadable" };
   if (value.type === "url_verification") {
-    return id(value.challenge) ? { kind: "challenge", challenge: value.challenge } : { kind: "ignored", reason: "incomplete" };
+    return id(value.challenge)
+      ? { kind: "challenge", challenge: value.challenge }
+      : { kind: "ignored", reason: "incomplete" };
   }
   if (value.type === "block_actions") {
     if (!botUserId) return { kind: "ignored", reason: "incomplete" };
@@ -95,17 +98,23 @@ export function readSlack(delivery: PlatformDelivery, botUserId?: string): Platf
     if (!user || !id(user.id)) return { kind: "ignored", reason: "incomplete" };
     if (user.id === botUserId) return { kind: "ignored", reason: "from_a_bot" };
     const deliveryId = blockActionFeedbackDeliveryId(value);
-    if (!deliveryId || !channel || !id(channel.id) || !msg || !id(msg.ts)) return { kind: "ignored", reason: "incomplete" };
+    if (!deliveryId || !channel || !id(channel.id) || !msg || !id(msg.ts))
+      return { kind: "ignored", reason: "incomplete" };
     const actions = Array.isArray(value.actions) ? value.actions.filter(record) : [];
     const parsedStance = parseSlackStanceAction(value, botUserId);
     if (parsedStance) {
       return { kind: "stance", stance: parsedStance };
     }
-    const feedbackAction = actions.find((a) => a.block_id === "ow_feedback" || a.action_id === "ow_feedback_good" || a.action_id === "ow_feedback_bad");
+    const feedbackAction = actions.find(
+      (a) => a.block_id === "ow_feedback" || a.action_id === "ow_feedback_good" || a.action_id === "ow_feedback_bad",
+    );
     if (!feedbackAction) return { kind: "ignored", reason: "not_a_mention" };
-    const verdict = feedbackAction.action_id === "ow_feedback_good" || feedbackAction.value === "good"
-      ? "good"
-      : (feedbackAction.action_id === "ow_feedback_bad" || feedbackAction.value === "bad" ? "bad" : undefined);
+    const verdict =
+      feedbackAction.action_id === "ow_feedback_good" || feedbackAction.value === "good"
+        ? "good"
+        : feedbackAction.action_id === "ow_feedback_bad" || feedbackAction.value === "bad"
+          ? "bad"
+          : undefined;
     if (!verdict) return { kind: "ignored", reason: "not_a_mention" };
     return {
       kind: "feedback",
@@ -133,7 +142,8 @@ export function readSlack(delivery: PlatformDelivery, botUserId?: string): Platf
     if (!id(event.user)) return { kind: "ignored", reason: "incomplete" };
     const workspace = event.user_team === undefined ? installation : event.user_team;
     if (!id(installation) || !id(workspace)) return { kind: "ignored", reason: "incomplete" };
-    if (workspace !== installation || (event.team !== undefined && event.team !== installation)) return { kind: "ignored", reason: "outside_installation" };
+    if (workspace !== installation || (event.team !== undefined && event.team !== installation))
+      return { kind: "ignored", reason: "outside_installation" };
     const item = record(event.item) ? event.item : undefined;
     if (!item || item.type !== "message" || !id(item.channel) || !id(item.ts) || !id(deliveryId)) {
       return { kind: "ignored", reason: "incomplete" };
@@ -151,7 +161,11 @@ export function readSlack(delivery: PlatformDelivery, botUserId?: string): Platf
       },
     };
   }
-  const direct = event.type === "message" && event.channel_type === "im" && directChannel(event.channel) && event.subtype === undefined;
+  const direct =
+    event.type === "message" &&
+    event.channel_type === "im" &&
+    directChannel(event.channel) &&
+    event.subtype === undefined;
   if (!direct && event.type !== "app_mention") return { kind: "ignored", reason: "not_a_mention" };
   if (!botUserId) return { kind: "ignored", reason: "incomplete" };
   if (value.is_ext_shared_channel === true) return { kind: "ignored", reason: "outside_installation" };
@@ -163,50 +177,93 @@ export function readSlack(delivery: PlatformDelivery, botUserId?: string): Platf
   // holds only the installing team's people, and a shared one was refused above, so absence means the installation.
   const workspace = event.user_team === undefined ? installation : event.user_team;
   if (!id(installation) || !id(workspace)) return { kind: "ignored", reason: "incomplete" };
-  if (workspace !== installation || (event.team !== undefined && event.team !== installation)) return { kind: "ignored", reason: "outside_installation" };
+  if (workspace !== installation || (event.team !== undefined && event.team !== installation))
+    return { kind: "ignored", reason: "outside_installation" };
   if (value.is_ext_shared_channel !== undefined && typeof value.is_ext_shared_channel !== "boolean") {
     return { kind: "ignored", reason: "incomplete" };
   }
   const thread = event.thread_ts === undefined ? event.ts : event.thread_ts;
   const time = sentAt(event.ts);
-  if (!id(deliveryId) || !id(event.user) || !id(event.channel) || !id(thread) || time === undefined || typeof event.text !== "string") {
+  if (
+    !id(deliveryId) ||
+    !id(event.user) ||
+    !id(event.channel) ||
+    !id(thread) ||
+    time === undefined ||
+    typeof event.text !== "string"
+  ) {
     return { kind: "ignored", reason: "incomplete" };
   }
-  return { kind: "mention", mention: {
-    installation, speaker: { platform: "slack", workspace, user: event.user }, text: event.text,
-    conversation: event.channel, thread, deliveryId, sentAt: time, ...(direct && { directMessage: true }),
-  } };
+  return {
+    kind: "mention",
+    mention: {
+      installation,
+      speaker: { platform: "slack", workspace, user: event.user },
+      text: event.text,
+      conversation: event.channel,
+      thread,
+      deliveryId,
+      sentAt: time,
+      ...(direct && { directMessage: true }),
+    },
+  };
 }
 
 const messageStamp = (value: unknown): value is string => typeof value === "string" && /^\d{1,12}\.\d{6}$/.test(value);
 
 /** Only signed human private posts, their own edits, and Slack's tombstones enter a paired channel. */
-export function readSlackPrivateMessage(delivery: PlatformDelivery, botUserId?: string): PlatformPrivateMessage | undefined {
+export function readSlackPrivateMessage(
+  delivery: PlatformDelivery,
+  botUserId?: string,
+): PlatformPrivateMessage | undefined {
   const body = envelope(delivery);
-  if (!botUserId || body?.type !== "event_callback" || body.is_ext_shared_channel !== false || !id(body.event_id)) return;
-  const team = body.team_id, event = body.event;
-  if (!id(team) || !/^T[A-Z0-9]+$/.test(team) || !record(event) || event.type !== "message" || !id(event.channel) || !/^[CG][A-Z0-9]+$/.test(event.channel)) return;
+  if (!botUserId || body?.type !== "event_callback" || body.is_ext_shared_channel !== false || !id(body.event_id))
+    return;
+  const team = body.team_id,
+    event = body.event;
+  if (
+    !id(team) ||
+    !/^T[A-Z0-9]+$/.test(team) ||
+    !record(event) ||
+    event.type !== "message" ||
+    !id(event.channel) ||
+    !/^[CG][A-Z0-9]+$/.test(event.channel)
+  )
+    return;
   const changing = event.subtype === "message_changed" || event.subtype === "message_deleted";
   // Slack's hidden revision events may omit channel_type. The saved private target is checked live for every write.
   if (event.channel_type !== "group" && !(changing && event.channel_type === undefined)) return;
-  if (event.team !== undefined && event.team !== team || event.user_team !== undefined && event.user_team !== team) return;
+  if ((event.team !== undefined && event.team !== team) || (event.user_team !== undefined && event.user_team !== team))
+    return;
   const address = { installation: team, conversation: event.channel };
   if (event.subtype === "message_deleted") {
-    const original = event.deleted_ts, revision = event.event_ts ?? event.ts;
+    const original = event.deleted_ts,
+      revision = event.event_ts ?? event.ts;
     if (!messageStamp(original) || !messageStamp(revision) || !id(event.channel)) return;
     const sequence = Number(revision.replace(".", ""));
     if (!Number.isSafeInteger(sequence) || sequence <= Number(original.replace(".", ""))) return;
     return { ...address, message: original, change: "remove", sequence, sentAt: Math.floor(sequence / 1000), text: "" };
   }
   const post = changing ? event.message : event;
-  if (!record(post) || ["subtype", "bot_id", "app_id", "hidden", "files", "attachments"].some(key => key in post)) return;
-  if (post.user_team !== undefined && post.user_team !== team || post.team !== undefined && post.team !== team) return;
+  if (!record(post) || ["subtype", "bot_id", "app_id", "hidden", "files", "attachments"].some((key) => key in post))
+    return;
+  if ((post.user_team !== undefined && post.user_team !== team) || (post.team !== undefined && post.team !== team))
+    return;
   if (!id(post.user) || !/^[UW][A-Z0-9]+$/.test(post.user) || post.user === botUserId) return;
   if (typeof post.text !== "string" || !post.text.trim() || !messageStamp(post.ts)) return;
   const thread = post.thread_ts;
-  if (thread !== undefined && (!messageStamp(thread) || BigInt(thread.replace(".", "")) > BigInt(post.ts.replace(".", "")))) return;
-  const common = { ...address, message: post.ts, ...(thread && thread !== post.ts && { thread }),
-    speaker: { platform: "slack", workspace: team, user: post.user }, text: post.text };
+  if (
+    thread !== undefined &&
+    (!messageStamp(thread) || BigInt(thread.replace(".", "")) > BigInt(post.ts.replace(".", "")))
+  )
+    return;
+  const common = {
+    ...address,
+    message: post.ts,
+    ...(thread && thread !== post.ts && { thread }),
+    speaker: { platform: "slack", workspace: team, user: post.user },
+    text: post.text,
+  };
   if (!changing) {
     const time = sentAt(post.ts);
     if (time !== undefined && !("edited" in post)) return { ...common, sentAt: time };

@@ -1,14 +1,14 @@
-import type { ScheduleChange } from "@open-workspace/core/projects";
-import type { GuestPermissions } from "@open-workspace/calendar-contracts/event";
-import type { OccurrenceTimeChoice } from "@open-workspace/calendar-contracts/coexistence";
-import type { GoogleChange, GoogleDate } from "./providers/google-meetings.ts";
 import type { AppointmentSchedule, BookingAnswer, DescriptionLine } from "@open-workspace/calendar-contracts/booking";
+import type { OccurrenceTimeChoice } from "@open-workspace/calendar-contracts/coexistence";
+import type { GuestPermissions } from "@open-workspace/calendar-contracts/event";
 import type { CalendarEventAgenda } from "@open-workspace/core/call-agenda";
 import type { TimeZoneId } from "@open-workspace/core/localization";
+import type { ScheduleChange } from "@open-workspace/core/projects";
 import type { BusinessCalendarRules } from "@open-workspace/intl/business";
 import type { CalendarComponent, CalendarProperty } from "@open-workspace/intl/icalendar";
 import type { EventSeries } from "@open-workspace/intl/recurrence";
 import { token } from "@open-workspace/server-core/module";
+import type { GoogleChange, GoogleDate } from "./providers/google-meetings.ts";
 
 /*
  * Where business calendars are kept (GLB-033). A calendar is the organization's; each time its rules are saved a
@@ -17,7 +17,10 @@ import { token } from "@open-workspace/server-core/module";
  */
 
 /** Whose working time a calendar says: the organization's, one person's own hours, or a resource's, such as a room's. */
-export type CalendarOwner = { kind: "organization" } | { kind: "person"; id: string } | { kind: "resource"; id: string };
+export type CalendarOwner =
+  | { kind: "organization" }
+  | { kind: "person"; id: string }
+  | { kind: "resource"; id: string };
 
 export interface BusinessCalendarRecord {
   id: string;
@@ -156,7 +159,13 @@ export interface CalendarRecord {
   /** Personal calendar vs shared team calendar (BP34). */
   kind?: CalendarKind;
   /** Private mirror. Its selected outside calendar cannot change while the mirror is connected. */
-  googleSync?: { accountId: string; label: string; enabled: boolean; cursor?: string; conflicts?: GoogleSeriesConflict[] };
+  googleSync?: {
+    accountId: string;
+    label: string;
+    enabled: boolean;
+    cursor?: string;
+    conflicts?: GoogleSeriesConflict[];
+  };
   organization: OrganizationAccess;
   version: number;
   createdAt: number;
@@ -185,19 +194,24 @@ export interface EventRecord {
   mailSource?: EventMailSource;
   /** Display-only outside identities never grant access to a workspace calendar. */
   googleMeeting?: {
-    organizer: boolean; joinUrl?: string; guestsIncomplete?: boolean;
+    organizer: boolean;
+    joinUrl?: string;
+    guestsIncomplete?: boolean;
     guests: { email: string; name?: string; response: string; self?: boolean }[];
-    instances?: Record<string, {
-      id: string;
-      etag?: string;
-      cancelled?: boolean;
-      guests?: { email: string; response: string; self?: boolean }[];
-      /** Only these addresses can be removed by editing an occurrence's extra guests. */
-      extraEmails?: string[];
-      guestsIncomplete?: boolean;
-      location?: string;
-      joinUrl?: string;
-    }>;
+    instances?: Record<
+      string,
+      {
+        id: string;
+        etag?: string;
+        cancelled?: boolean;
+        guests?: { email: string; response: string; self?: boolean }[];
+        /** Only these addresses can be removed by editing an occurrence's extra guests. */
+        extraEmails?: string[];
+        guestsIncomplete?: boolean;
+        location?: string;
+        joinUrl?: string;
+      }
+    >;
   };
   /** The people invited, by id. Being invited lets a person see the event, and nothing it links (COM-07). */
   attendees: string[];
@@ -252,22 +266,47 @@ export interface EventResponseRecord {
 }
 
 /** Everyone an event invites: to all of it, or to one of its occurrences. Kept as its attendees so their invitations are found. */
-export const inviteesOf = (event: Pick<EventRecord, "attendees" | "occurrences">): string[] =>
-  [...new Set([...event.attendees, ...(event.occurrences ?? []).flatMap((entry) => entry.attendees)])];
+export const inviteesOf = (event: Pick<EventRecord, "attendees" | "occurrences">): string[] => [
+  ...new Set([...event.attendees, ...(event.occurrences ?? []).flatMap((entry) => entry.attendees)]),
+];
 
-export interface AppointmentScheduleRecord extends AppointmentSchedule { workspace: string; owner: string }
+export interface AppointmentScheduleRecord extends AppointmentSchedule {
+  workspace: string;
+  owner: string;
+}
 /** A request and private guest link both select one booking. The secret sent by mail is stored only as a digest here. */
 export interface GuestAppointmentRecord {
-  id: string; workspace: string; calendar: string; schedule: string; scheduleVersion: number; publicId: string; requestId: string; manageHash: string;
-  start: string; end: string; title: string; timeZone: string; name: string; email: string; bufferMinutes: number;
+  id: string;
+  workspace: string;
+  calendar: string;
+  schedule: string;
+  scheduleVersion: number;
+  publicId: string;
+  requestId: string;
+  manageHash: string;
+  start: string;
+  end: string;
+  title: string;
+  timeZone: string;
+  name: string;
+  email: string;
+  bufferMinutes: number;
   answers?: BookingAnswer[];
   description?: string;
   reminderMinutes?: number[];
-  event: string; meeting?: string; meetingCode?: string; organizerEmail?: string; cancelled: boolean;
+  event: string;
+  meeting?: string;
+  meetingCode?: string;
+  organizerEmail?: string;
+  cancelled: boolean;
 }
 
 /** The lead belongs only to the person who selected it. Each new selection invalidates older queued work. */
-export interface EventReminder { person: string; minutes: number; selection: string }
+export interface EventReminder {
+  person: string;
+  minutes: number;
+  selection: string;
+}
 
 export interface CalendarRepository {
   listForIndex(workspace: string, after: string, limit: number): Promise<string[]>;
@@ -304,7 +343,11 @@ export interface CalendarRepository {
   putBusinessCalendar(calendar: BusinessCalendarRecord): Promise<void>;
   /** Adds a version, unless the calendar has that one already: answers whether it was added. A version is never replaced. */
   addBusinessCalendarVersion(version: BusinessCalendarVersion): Promise<boolean>;
-  businessCalendarVersion(workspace: string, calendar: string, version: number): Promise<BusinessCalendarVersion | undefined>;
+  businessCalendarVersion(
+    workspace: string,
+    calendar: string,
+    version: number,
+  ): Promise<BusinessCalendarVersion | undefined>;
   /** A calendar's versions, newest first. */
   businessCalendarVersions(workspace: string, calendar: string): Promise<BusinessCalendarVersion[]>;
   publishedSchedules(workspace: string): Promise<AppointmentScheduleRecord[]>;
@@ -352,4 +395,7 @@ export interface CalendarRepository {
   putMailImport(record: MailImportRecord): Promise<void>;
 }
 
-export const CALENDAR_REPOSITORY = token<CalendarRepository>("calendar.repository", "where calendars, their events, and business calendars with their versions are kept");
+export const CALENDAR_REPOSITORY = token<CalendarRepository>(
+  "calendar.repository",
+  "where calendars, their events, and business calendars with their versions are kept",
+);

@@ -5,4 +5,8 @@ export interface EmojiCatalog {
   available(workspace: string, value: string): Promise<boolean>;
 }
 
-export const EMOJI_CATALOG = token<EmojiCatalog>("emoji.catalog", "checks availability of image emoji in a workspace", "on-use");
+export const EMOJI_CATALOG = token<EmojiCatalog>(
+  "emoji.catalog",
+  "checks availability of image emoji in a workspace",
+  "on-use",
+);

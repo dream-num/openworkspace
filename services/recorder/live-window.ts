@@ -8,23 +8,27 @@ function boxes(data: Buffer) {
   for (let offset = 0; offset < data.length;) {
     const length = data.readUInt32BE(offset);
     if (length < 8 || length > data.length - offset) throw new Error("Invalid MP4 box length");
-    result.push({ type: data.toString("ascii", offset + 4, offset + 8), bytes: data.subarray(offset, offset + length) });
+    result.push({
+      type: data.toString("ascii", offset + 4, offset + 8),
+      bytes: data.subarray(offset, offset + length),
+    });
     offset += length;
   }
   return result;
 }
 
 function child(data: Buffer, type: string) {
-  const found = boxes(data.subarray(8)).find(box => box.type === type);
+  const found = boxes(data.subarray(8)).find((box) => box.type === type);
   if (!found) throw new Error("Missing MP4 box " + type);
   return found.bytes;
 }
 
 function videoClock(movie: Buffer) {
-  for (const track of boxes(movie.subarray(8)).filter(box => box.type === "trak")) {
+  for (const track of boxes(movie.subarray(8)).filter((box) => box.type === "trak")) {
     const media = child(track.bytes, "mdia");
     if (child(media, "hdlr").toString("ascii", 16, 20) !== "vide") continue;
-    const header = child(track.bytes, "tkhd"), timing = child(media, "mdhd");
+    const header = child(track.bytes, "tkhd"),
+      timing = child(media, "mdhd");
     const id = header.readUInt32BE(header[8] === 1 ? 28 : 20);
     const scale = timing.readUInt32BE(timing[8] === 1 ? 28 : 20);
     if (scale && id) return { id, scale };
@@ -33,7 +37,7 @@ function videoClock(movie: Buffer) {
 }
 
 function timestamp(fragment: Buffer, clock: ReturnType<typeof videoClock>) {
-  for (const track of boxes(fragment.subarray(8)).filter(box => box.type === "traf")) {
+  for (const track of boxes(fragment.subarray(8)).filter((box) => box.type === "traf")) {
     if (child(track.bytes, "tfhd").readUInt32BE(12) !== clock.id) continue;
     const time = child(track.bytes, "tfdt");
     const ticks = time[8] === 1 ? Number(time.readBigUInt64BE(12)) : time.readUInt32BE(12);
@@ -46,7 +50,8 @@ export function createLiveWindow(publish?: (range: { first: number; end: number 
   const segments: { name: string; duration: number; bytes: Buffer }[] = [];
   let init: Buffer | undefined, clock: ReturnType<typeof videoClock> | undefined;
   let pending: { start: number; bytes: Buffer } | undefined;
-  let sequence = 0, closed = false;
+  let sequence = 0,
+    closed = false;
   function close() {
     if (closed) return;
     closed = true;
@@ -65,7 +70,8 @@ export function createLiveWindow(publish?: (range: { first: number; end: number 
       at = 2;
     }
     for (; at < parts.length; at += 2) {
-      const header = parts[at], body = parts[at + 1];
+      const header = parts[at],
+        body = parts[at + 1];
       if (header.type !== "moof" || body?.type !== "mdat") throw new Error("Incomplete MP4 fragment");
       const start = timestamp(header.bytes, clock!);
       // Derive EXTINF from the next decode timestamp. Recorder callbacks can carry several fragments.
@@ -85,16 +91,26 @@ export function createLiveWindow(publish?: (range: { first: number; end: number 
       try {
         append(data);
         if (sequence !== previous) publish?.({ first: sequence - segments.length, end: sequence });
-      } catch (error) { close(); throw error; }
+      } catch (error) {
+        close();
+        throw error;
+      }
     },
     read(name: string) {
       if (closed || !segments.length) return;
       if (name === "init.mp4") return init;
-      if (name !== "index.m3u8") return segments.find(entry => entry.name === name)?.bytes;
-      return Buffer.from([
-        "#EXTM3U", "#EXT-X-VERSION:7", "#EXT-X-TARGETDURATION:4", "#EXT-X-MEDIA-SEQUENCE:" + (sequence - segments.length),
-        '#EXT-X-MAP:URI="init.mp4"', ...segments.flatMap(segment => ["#EXTINF:" + segment.duration.toFixed(6) + ",", segment.name]), "",
-      ].join("\n"));
+      if (name !== "index.m3u8") return segments.find((entry) => entry.name === name)?.bytes;
+      return Buffer.from(
+        [
+          "#EXTM3U",
+          "#EXT-X-VERSION:7",
+          "#EXT-X-TARGETDURATION:4",
+          "#EXT-X-MEDIA-SEQUENCE:" + (sequence - segments.length),
+          '#EXT-X-MAP:URI="init.mp4"',
+          ...segments.flatMap((segment) => ["#EXTINF:" + segment.duration.toFixed(6) + ",", segment.name]),
+          "",
+        ].join("\n"),
+      );
     },
   };
 }

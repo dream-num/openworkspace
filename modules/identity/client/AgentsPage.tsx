@@ -1,33 +1,45 @@
-import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { displayDate } from "@open-workspace/client-core/model";
-import { Suspense, useCallback, useEffect, useState } from "react";
-import type { OAuthClientPolicyRules } from "@open-workspace/core/api";
-import { agentProfileChanged, type AgentItemView, type AgentList, type AgentRuleView, type AgentView } from "@open-workspace/core/agent-activity";
-import {
-  DRIVE_FILE_TARGET_KIND,
-  pendingChangeCapabilities as pcIds,
-  type PendingChangeView,
-} from "@open-workspace/core/pending-changes";
-import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import { hasWorkspaceAccounts, sessionScope, useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
-import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
+import { appById, turnedOff } from "@open-workspace/client-core/apps";
+import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { attentionFacts } from "@open-workspace/client-core/attention";
 import { callCapability, capabilityLabel } from "@open-workspace/client-core/capabilities";
-import { useAssistantAvailable } from "@open-workspace/client-core/panels";
+import { useMinute } from "@open-workspace/client-core/desk";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
+import { displayDate } from "@open-workspace/client-core/model";
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { embedded, UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import {
+  Check,
+  CirclePause,
+  ExternalLink,
+  History,
+  KeyRound,
+  Lock,
+  Play,
+  ShieldCheck,
+  X,
+} from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Check, CirclePause, ExternalLink, History, KeyRound, Lock, Play, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import { ActivityList, type ReadTasks } from "./AgentActivity";
-import { LinkedChatAccounts } from "./LinkedChatAccounts";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
+import { agentProfileChanged } from "@open-workspace/core/agent-activity";
+import type { AgentItemView, AgentList, AgentRuleView, AgentView } from "@open-workspace/core/agent-activity";
+import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
+import type { OAuthClientPolicyRules } from "@open-workspace/core/api";
+import { DRIVE_FILE_TARGET_KIND, pendingChangeCapabilities as pcIds } from "@open-workspace/core/pending-changes";
+import type { PendingChangeView } from "@open-workspace/core/pending-changes";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { ActivityList } from "./AgentActivity";
+import type { ReadTasks } from "./AgentActivity";
 import { Appointments } from "./Appointments";
+import { LinkedChatAccounts } from "./LinkedChatAccounts";
 import "./connect.css";
 import { SharedAgentPanel } from "./SharedAgents";
 import "./agents.css";
@@ -53,13 +65,18 @@ const isScopeWide = (item: AgentItemView) => item.resource.kind === EVERYTHING &
 /** What an item allows, in words: its acts on the resource it names, on every one of a kind, or on everything. */
 function itemPhrase(t: Translate, locale: string, item: AgentItemView, writes: boolean): string {
   // The item for all a token's scopes cover allows no more than those scopes do.
-  if (isScopeWide(item) && item.acts.includes(EVERYTHING)) return t(writes ? "identity.agents.everything" : "identity.agents.everythingRead");
+  if (isScopeWide(item) && item.acts.includes(EVERYTHING))
+    return t(writes ? "identity.agents.everything" : "identity.agents.everythingRead");
   const { kind, id } = item.resource;
   const every = `workspace.grantEvery.${kind}`;
   // A resource this page cannot name is never shown by its kind's code: the kind and id are in the row's details.
-  const resource = item.resourceName ? embedded(item.resourceName)
-    : id ? t("identity.agents.unnamed")
-    : t(every) !== every ? t(every) : t("workspace.grantAllResources");
+  const resource = item.resourceName
+    ? embedded(item.resourceName)
+    : id
+      ? t("identity.agents.unnamed")
+      : t(every) !== every
+        ? t(every)
+        : t("workspace.grantAllResources");
   const phrases = item.acts.map((act) => {
     const key = `workspace.grantAct.${act}`;
     const text = t(key, { form: "row", resource });
@@ -68,81 +85,220 @@ function itemPhrase(t: Translate, locale: string, item: AgentItemView, writes: b
   return new Intl.ListFormat(locale, { type: "conjunction" }).format(phrases);
 }
 
-const standing = (item: AgentItemView, now: number) => item.revokedAt === undefined && (item.expiresAt === undefined || item.expiresAt > now);
-const dayOf = (time: number) => { const date = new Date(time); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`; };
+const standing = (item: AgentItemView, now: number) =>
+  item.revokedAt === undefined && (item.expiresAt === undefined || item.expiresAt > now);
+const dayOf = (time: number) => {
+  const date = new Date(time);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+};
 
 /** Narrowing one permission: fewer acts, an earlier end, or asking before each use. It can only be made smaller. */
-function Narrow({ item, phrase, onClose, onDone }: { item: AgentItemView; phrase: string; onClose(): void; onDone(): void }) {
+function Narrow({
+  clock,
+  item,
+  phrase,
+  onClose,
+  onDone,
+}: {
+  clock: number;
+  item: AgentItemView;
+  phrase: string;
+  onClose(): void;
+  onDone(): void;
+}) {
   const t = useT();
   const [acts, setActs] = useState(item.acts);
   const [end, setEnd] = useState(item.expiresAt === undefined ? "" : dayOf(item.expiresAt));
   const [confirm, setConfirm] = useState(item.confirm);
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
-  const label = (act: string) => { const key = `workspace.grantAct.${act}`; const text = t(key, { form: "row", resource: "" }).trim(); return text === key ? act : text; };
+  const label = (act: string) => {
+    const key = `workspace.grantAct.${act}`;
+    const text = t(key, { form: "row", resource: "" }).trim();
+    return text === key ? act : text;
+  };
   async function save() {
     setBusy(true);
     setFailure("");
     // The end of the chosen day, and never later than the permission already ends.
     const chosen = end ? new Date(`${end}T23:59:59`).getTime() : undefined;
-    const expiresAt = chosen === undefined ? undefined : item.expiresAt === undefined ? chosen : Math.min(chosen, item.expiresAt);
+    const expiresAt =
+      chosen === undefined ? undefined : item.expiresAt === undefined ? chosen : Math.min(chosen, item.expiresAt);
     try {
       await callCapability("identity.app.grant.narrow", {
-        id: item.id, ...(acts.length !== item.acts.length ? { acts } : {}), ...(expiresAt !== undefined && expiresAt !== item.expiresAt ? { expiresAt } : {}), ...(confirm && !item.confirm ? { confirm: true } : {}),
+        id: item.id,
+        ...(acts.length !== item.acts.length ? { acts } : {}),
+        ...(expiresAt !== undefined && expiresAt !== item.expiresAt ? { expiresAt } : {}),
+        ...(confirm && !item.confirm ? { confirm: true } : {}),
       });
       onDone();
-    } catch (error) { setFailure(errorText(error)); setBusy(false); }
+    } catch (error) {
+      setFailure(errorText(error));
+      setBusy(false);
+    }
   }
-  return <Modal className="file-dialog ma-dialog" labelledBy="ma-narrow-title" onClose={onClose}>
-    <h2 id="ma-narrow-title">{t("identity.agents.narrowTitle")}</h2>
-    <p><UserText>{phrase}</UserText></p>
-    <p className="ma-note">{t("identity.agents.narrowLead")}</p>
-    {item.acts.length > 1 && <fieldset className="ma-fieldset">
-      <legend>{t("identity.agents.narrowActs")}</legend>
-      {item.acts.map((act) => <label key={act} className="ma-check">
-        <input type="checkbox" checked={acts.includes(act)} disabled={busy || (acts.length === 1 && acts.includes(act))}
-          onChange={(event) => setActs(event.target.checked ? item.acts.filter((each) => each === act || acts.includes(each)) : acts.filter((each) => each !== act))}/>
-        {label(act)}
-      </label>)}
-    </fieldset>}
-    <label className="ma-field">{t("identity.agents.narrowEnd")}
-      <input type="date" value={end} min={dayOf(Date.now())} max={item.expiresAt === undefined ? undefined : dayOf(item.expiresAt)} disabled={busy} onChange={(event) => setEnd(event.target.value)}/>
-    </label>
-    <label className="ma-check"><input type="checkbox" checked={confirm} disabled={busy || item.confirm} onChange={(event) => setConfirm(event.target.checked)}/>{t("identity.agents.narrowConfirm")}</label>
-    {failure && <p className="error" role="alert">{t(failure)}</p>}
-    <div className="dialog-actions">
-      <button type="button" className="text-button" onClick={onClose}>{t("identity.agents.cancel")}</button>
-      <button type="button" className="primary" disabled={busy} onClick={() => void save()}>{t("identity.agents.save")}</button>
-    </div>
-  </Modal>;
+  return (
+    <Modal className="file-dialog ma-dialog" labelledBy="ma-narrow-title" onClose={onClose}>
+      <h2 id="ma-narrow-title">{t("identity.agents.narrowTitle")}</h2>
+      <p>
+        <UserText>{phrase}</UserText>
+      </p>
+      <p className="ma-note">{t("identity.agents.narrowLead")}</p>
+      {item.acts.length > 1 && (
+        <fieldset className="ma-fieldset">
+          <legend>{t("identity.agents.narrowActs")}</legend>
+          {item.acts.map((act) => (
+            <label key={act} className="ma-check">
+              <input
+                type="checkbox"
+                checked={acts.includes(act)}
+                disabled={busy || (acts.length === 1 && acts.includes(act))}
+                onChange={(event) =>
+                  setActs(
+                    event.target.checked
+                      ? item.acts.filter((each) => each === act || acts.includes(each))
+                      : acts.filter((each) => each !== act),
+                  )
+                }
+              />
+              {label(act)}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <label className="ma-field">
+        {t("identity.agents.narrowEnd")}
+        <input
+          type="date"
+          value={end}
+          min={dayOf(clock)}
+          max={item.expiresAt === undefined ? undefined : dayOf(item.expiresAt)}
+          disabled={busy}
+          onChange={(event) => setEnd(event.target.value)}
+        />
+      </label>
+      <label className="ma-check">
+        <input
+          type="checkbox"
+          checked={confirm}
+          disabled={busy || item.confirm}
+          onChange={(event) => setConfirm(event.target.checked)}
+        />
+        {t("identity.agents.narrowConfirm")}
+      </label>
+      {failure && (
+        <p className="error" role="alert">
+          {t(failure)}
+        </p>
+      )}
+      <div className="dialog-actions">
+        <button type="button" className="text-button" onClick={onClose}>
+          {t("identity.agents.cancel")}
+        </button>
+        <button type="button" className="primary" disabled={busy} onClick={() => void save()}>
+          {t("identity.agents.save")}
+        </button>
+      </div>
+    </Modal>
+  );
 }
 
-function Item({ item, agent, here, organization, onChange, attempt }: { item: AgentItemView; agent: AgentView; here: boolean; organization: string; onChange(): void; attempt(work: () => Promise<unknown>): void }) {
+function Item({
+  clock,
+  item,
+  agent,
+  here,
+  organization,
+  onChange,
+  attempt,
+}: {
+  clock: number;
+  item: AgentItemView;
+  agent: AgentView;
+  here: boolean;
+  organization: string;
+  onChange(): void;
+  attempt(work: () => Promise<unknown>): void;
+}) {
   const t = useT();
   const locale = useLocale();
   const [narrowing, setNarrowing] = useState(false);
   const date = (value: number) => displayDate(value, locale, { dateStyle: "medium" });
   const phrase = itemPhrase(t, locale, item, Boolean(agent.scopes?.includes("write")));
-  const live = standing(item, Date.now());
-  const granter = item.source === "consent" ? item.grantedByName && t("identity.agents.grantedBy", { name: embedded(item.grantedByName) }) : t(`identity.agents.source.${item.source}`);
-  const ends = item.revokedAt !== undefined ? t("identity.agents.takenBack", { date: date(item.revokedAt) })
-    : item.expiresAt === undefined ? t("identity.agents.untilRevoked")
-    : item.expiresAt <= Date.now() ? t("identity.agents.expired", { date: date(item.expiresAt) }) : t("identity.agents.ends", { date: date(item.expiresAt) });
-  return <li className="ma-item">
-    <div>
-      <strong><UserText>{phrase}</UserText></strong>
-      {item.audience && <span>{item.audience === "organization" ? t("identity.agents.toward.organization") : t("identity.agents.toward.recipients", { names: item.audience.map(embedded).join(", ") })}</span>}
-      <span>{[granter, ends, item.usedAt ? t("identity.agents.lastUsed", { date: date(item.usedAt) }) : t("identity.agents.neverUsed")].filter(Boolean).join(" · ")}</span>
-      {item.confirm && <span>{t("identity.agents.confirms")}</span>}
-      {!item.resourceName && !isScopeWide(item) && <span className="ma-code">{[item.resource.kind, item.resource.id].filter(Boolean).join(" · ")}</span>}
-    </div>
-    {live && here && <div className="ma-item-actions">
-      <button type="button" className="text-button" aria-label={t("identity.agents.narrowOf", { agent: embedded(agent.name), organization, what: phrase })} onClick={() => setNarrowing(true)}>{t("identity.agents.narrow")}</button>
-      <button type="button" className="text-button" aria-label={t("identity.agents.takeBackOf", { agent: embedded(agent.name), organization, what: phrase })}
-        onClick={() => attempt(() => callCapability("identity.app.grant.revoke", { id: item.id }))}>{t("identity.agents.takeBack")}</button>
-    </div>}
-    {narrowing && <Narrow item={item} phrase={phrase} onClose={() => setNarrowing(false)} onDone={() => { setNarrowing(false); onChange(); }}/>}
-  </li>;
+  const live = standing(item, clock);
+  const granter =
+    item.source === "consent"
+      ? item.grantedByName && t("identity.agents.grantedBy", { name: embedded(item.grantedByName) })
+      : t(`identity.agents.source.${item.source}`);
+  const ends =
+    item.revokedAt !== undefined
+      ? t("identity.agents.takenBack", { date: date(item.revokedAt) })
+      : item.expiresAt === undefined
+        ? t("identity.agents.untilRevoked")
+        : item.expiresAt <= clock
+          ? t("identity.agents.expired", { date: date(item.expiresAt) })
+          : t("identity.agents.ends", { date: date(item.expiresAt) });
+  return (
+    <li className="ma-item">
+      <div>
+        <strong>
+          <UserText>{phrase}</UserText>
+        </strong>
+        {item.audience && (
+          <span>
+            {item.audience === "organization"
+              ? t("identity.agents.toward.organization")
+              : t("identity.agents.toward.recipients", { names: item.audience.map(embedded).join(", ") })}
+          </span>
+        )}
+        <span>
+          {[
+            granter,
+            ends,
+            item.usedAt ? t("identity.agents.lastUsed", { date: date(item.usedAt) }) : t("identity.agents.neverUsed"),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+        {item.confirm && <span>{t("identity.agents.confirms")}</span>}
+        {!item.resourceName && !isScopeWide(item) && (
+          <span className="ma-code">{[item.resource.kind, item.resource.id].filter(Boolean).join(" · ")}</span>
+        )}
+      </div>
+      {live && here && (
+        <div className="ma-item-actions">
+          <button
+            type="button"
+            className="text-button"
+            aria-label={t("identity.agents.narrowOf", { agent: embedded(agent.name), organization, what: phrase })}
+            onClick={() => setNarrowing(true)}
+          >
+            {t("identity.agents.narrow")}
+          </button>
+          <button
+            type="button"
+            className="text-button"
+            aria-label={t("identity.agents.takeBackOf", { agent: embedded(agent.name), organization, what: phrase })}
+            onClick={() => attempt(() => callCapability("identity.app.grant.revoke", { id: item.id }))}
+          >
+            {t("identity.agents.takeBack")}
+          </button>
+        </div>
+      )}
+      {narrowing && (
+        <Narrow
+          clock={clock}
+          item={item}
+          phrase={phrase}
+          onClose={() => setNarrowing(false)}
+          onDone={() => {
+            setNarrowing(false);
+            onChange();
+          }}
+        />
+      )}
+    </li>
+  );
 }
 
 interface ConnectedAppDetail {
@@ -152,7 +308,15 @@ interface ConnectedAppDetail {
   recentActs?: { at: number; capability: string; outcome: string; resource?: string }[];
 }
 
-function AgentCard({ agent, detail, here, onChange, attempt }: {
+function AgentCard({
+  clock,
+  agent,
+  detail,
+  here,
+  onChange,
+  attempt,
+}: {
+  clock: number;
   agent: AgentView;
   detail?: ConnectedAppDetail;
   here: boolean;
@@ -164,98 +328,263 @@ function AgentCard({ agent, detail, here, onChange, attempt }: {
   const session = useSession();
   const date = (value: number) => displayDate(value, locale, { dateStyle: "medium" });
   const title = `ma-${agent.kind}-${agent.grant ?? agent.id}`;
-  const now = Date.now();
+  const now = clock;
   const live = agent.items.filter((item) => standing(item, now));
   const ended = agent.items.filter((item) => !standing(item, now));
   const name = embedded(agent.name);
   const organization = agent.workspaceName ?? agent.workspace;
-  const kind = agent.kind === "inside" ? "identity.agents.insideKind" : agent.signIn ? "identity.agents.signInKind" : "identity.agents.appKind";
+  const kind =
+    agent.kind === "inside"
+      ? "identity.agents.insideKind"
+      : agent.signIn
+        ? "identity.agents.signInKind"
+        : "identity.agents.appKind";
   const user = session?.principal?.user;
-  const owner: AgentOwnerBadge | undefined = agent.owner ?? (
-    agent.kind === "service"
+  const owner: AgentOwnerBadge | undefined =
+    agent.owner ??
+    (agent.kind === "service"
       ? { kind: "organization", ...(agent.workspaceName ? { name: agent.workspaceName } : {}) }
       : agent.kind === "inside" && user
         ? { kind: "person", id: user.id, name: user.name, ...(user.picture ? { picture: user.picture } : {}) }
-        : undefined
+        : undefined);
+  const activity = here && (
+    <Button icon={History} href={`#/agents/activity/${encodeURIComponent(agent.id)}`}>
+      {t("identity.agents.activityOf", { agent: name })}
+    </Button>
   );
-  const activity = here && <Button icon={History} href={`#/agents/activity/${encodeURIComponent(agent.id)}`}>{t("identity.agents.activityOf", { agent: name })}</Button>;
   const elsewhere = !here && <p className="ma-note">{t("identity.agents.elsewhere", { organization })}</p>;
   // A token's coarse scopes, and for a sign-in app the details it was shared: who the person is, the name, the address, the groups.
-  const signInScope: Record<string, string> = { openid: "workspace.appKnowsYou", profile: "workspace.appSeesProfile", email: "workspace.appSeesEmail", groups: "workspace.appSeesGroups" };
-  const scope = (name: string) => t(signInScope[name] ?? (name === "read" ? "workspace.appCanRead" : name === "write" ? "workspace.appCanWrite" : "workspace.appCanAdminister"));
-  return <section className="ca-card ma-agent" aria-labelledby={agent.kind === "inside" ? `${title} ${title}-organization` : title}>
-    <header>
-      {agent.kind === "app" ? <KeyRound size={24}/>
-        : <AgentAvatar agentId={agent.id} agentName={agent.name} face={agent.face} size={32}
-          state={agent.state === "suspended" ? "blocked" : agent.state === "paused" ? "waiting" : agent.work?.state === "working" ? "working" : "idle"}
-          still={agent.state !== "active"} owner={owner}/>}
-      <div>
-        <h2 id={title}><UserText>{agent.name}</UserText></h2>
-        <p id={`${title}-organization`}>{t(kind)} · {t("identity.agents.inOrganization", { organization })}</p>
-      </div>
-      <span className="ma-chip" data-state={agent.state}>{t(`identity.agents.state.${agent.state}`)}</span>
-    </header>
-    {agent.kind === "inside" && <div className="ca-row">
-      <p>{agent.state === "paused" && agent.pausedAt !== undefined ? t("identity.agents.pausedSince", { date: date(agent.pausedAt) }) : agent.state === "suspended" ? t("identity.agents.suspended") : t("identity.agents.insideMay")}</p>
-      {here && agent.pausable && agent.state === "active" && <p className="ma-note">{t("identity.agents.pauseEffect", { agent: name })}</p>}
-      {here && <div className="ma-controls">
-        {activity}
-        {agent.pausable && agent.state !== "suspended" && (agent.state === "paused"
-          ? <Button variant="outlined" icon={Play} onClick={() => attempt(() => callCapability("identity.agent.resume"))}>{t("identity.agents.resumeOf", { agent: name })}</Button>
-          : <Button variant="outlined" icon={CirclePause} onClick={() => attempt(() => callCapability("identity.agent.pause"))}>{t("identity.agents.pauseOf", { agent: name })}</Button>)}
-      </div>}
-      {elsewhere}
-    </div>}
-    {agent.kind === "app" && <>
-      <div className="ca-row">
-        <p className="ma-note">{[agent.grantedAt !== undefined && t("identity.agents.granted", { date: date(agent.grantedAt) }), agent.usedAt ? t("identity.agents.lastUsed", { date: date(agent.usedAt) }) : t("identity.agents.neverUsed")].filter(Boolean).join(" · ")}</p>
-        {agent.scopes?.length ? <p className="ma-note">{t("identity.agents.scopes", { scopes: agent.scopes.map(scope).join(" · ") })}</p> : null}
-        {detail?.rules && <p className="ma-note">
-          {[
-            detail.rules.readOnly ? t("identity.apps.ruleReadOnly") : "",
-            detail.rules.allowedToolsets?.length ? t("identity.apps.ruleToolsets", { list: detail.rules.allowedToolsets.join(", ") }) : "",
-            detail.rules.blockedSensitivityLabels?.length ? t("identity.apps.ruleBlockedLabels", { list: detail.rules.blockedSensitivityLabels.join(", ") }) : "",
-          ].filter(Boolean).join(" · ")}
-        </p>}
-        {detail?.recentActs && detail.recentActs.length > 0 && <div className="ma-recent-acts">
-          <p className="ma-note"><strong>{t("identity.agents.recentActs")}</strong></p>
-          <ul className="ma-items">
-            {detail.recentActs.slice(0, 5).map((act, index) => <li key={`${act.at}:${act.capability}:${index}`} className="ma-item">
-              <div>
-                <details><summary>{capabilityLabel(t, act.capability)} · {t(act.outcome === "done" ? "identity.agents.state.done"
-                  : act.outcome === "forbidden" ? "identity.agents.state.refused" : "identity.agents.state.failed")} · {date(act.at)}</summary>
-                  <code>{act.capability} · {act.outcome}</code>
-                </details>
+  const signInScope: Record<string, string> = {
+    openid: "workspace.appKnowsYou",
+    profile: "workspace.appSeesProfile",
+    email: "workspace.appSeesEmail",
+    groups: "workspace.appSeesGroups",
+  };
+  const scope = (name: string) =>
+    t(
+      signInScope[name] ??
+        (name === "read"
+          ? "workspace.appCanRead"
+          : name === "write"
+            ? "workspace.appCanWrite"
+            : "workspace.appCanAdminister"),
+    );
+  return (
+    <section
+      className="ca-card ma-agent"
+      aria-labelledby={agent.kind === "inside" ? `${title} ${title}-organization` : title}
+    >
+      <header>
+        {agent.kind === "app" ? (
+          <KeyRound size={24} />
+        ) : (
+          <AgentAvatar
+            agentId={agent.id}
+            agentName={agent.name}
+            face={agent.face}
+            size={32}
+            state={
+              agent.state === "suspended"
+                ? "blocked"
+                : agent.state === "paused"
+                  ? "waiting"
+                  : agent.work?.state === "working"
+                    ? "working"
+                    : "idle"
+            }
+            still={agent.state !== "active"}
+            owner={owner}
+          />
+        )}
+        <div>
+          <h2 id={title}>
+            <UserText>{agent.name}</UserText>
+          </h2>
+          <p id={`${title}-organization`}>
+            {t(kind)} · {t("identity.agents.inOrganization", { organization })}
+          </p>
+        </div>
+        <span className="ma-chip" data-state={agent.state}>
+          {t(`identity.agents.state.${agent.state}`)}
+        </span>
+      </header>
+      {agent.kind === "inside" && (
+        <div className="ca-row">
+          <p>
+            {agent.state === "paused" && agent.pausedAt !== undefined
+              ? t("identity.agents.pausedSince", { date: date(agent.pausedAt) })
+              : agent.state === "suspended"
+                ? t("identity.agents.suspended")
+                : t("identity.agents.insideMay")}
+          </p>
+          {here && agent.pausable && agent.state === "active" && (
+            <p className="ma-note">{t("identity.agents.pauseEffect", { agent: name })}</p>
+          )}
+          {here && (
+            <div className="ma-controls">
+              {activity}
+              {agent.pausable &&
+                agent.state !== "suspended" &&
+                (agent.state === "paused" ? (
+                  <Button
+                    variant="outlined"
+                    icon={Play}
+                    onClick={() => attempt(() => callCapability("identity.agent.resume"))}
+                  >
+                    {t("identity.agents.resumeOf", { agent: name })}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outlined"
+                    icon={CirclePause}
+                    onClick={() => attempt(() => callCapability("identity.agent.pause"))}
+                  >
+                    {t("identity.agents.pauseOf", { agent: name })}
+                  </Button>
+                ))}
+            </div>
+          )}
+          {elsewhere}
+        </div>
+      )}
+      {agent.kind === "app" && (
+        <>
+          <div className="ca-row">
+            <p className="ma-note">
+              {[
+                agent.grantedAt !== undefined && t("identity.agents.granted", { date: date(agent.grantedAt) }),
+                agent.usedAt
+                  ? t("identity.agents.lastUsed", { date: date(agent.usedAt) })
+                  : t("identity.agents.neverUsed"),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            {agent.scopes?.length ? (
+              <p className="ma-note">{t("identity.agents.scopes", { scopes: agent.scopes.map(scope).join(" · ") })}</p>
+            ) : null}
+            {detail?.rules && (
+              <p className="ma-note">
+                {[
+                  detail.rules.readOnly ? t("identity.apps.ruleReadOnly") : "",
+                  detail.rules.allowedToolsets?.length
+                    ? t("identity.apps.ruleToolsets", { list: detail.rules.allowedToolsets.join(", ") })
+                    : "",
+                  detail.rules.blockedSensitivityLabels?.length
+                    ? t("identity.apps.ruleBlockedLabels", { list: detail.rules.blockedSensitivityLabels.join(", ") })
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            )}
+            {detail?.recentActs && detail.recentActs.length > 0 && (
+              <div className="ma-recent-acts">
+                <p className="ma-note">
+                  <strong>{t("identity.agents.recentActs")}</strong>
+                </p>
+                <ul className="ma-items">
+                  {detail.recentActs.slice(0, 5).map((act, index) => (
+                    <li key={`${act.at}:${act.capability}:${index}`} className="ma-item">
+                      <div>
+                        <details>
+                          <summary>
+                            {capabilityLabel(t, act.capability)} ·{" "}
+                            {t(
+                              act.outcome === "done"
+                                ? "identity.agents.state.done"
+                                : act.outcome === "forbidden"
+                                  ? "identity.agents.state.refused"
+                                  : "identity.agents.state.failed",
+                            )}{" "}
+                            · {date(act.at)}
+                          </summary>
+                          <code>
+                            {act.capability} · {act.outcome}
+                          </code>
+                        </details>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </li>)}
-          </ul>
-        </div>}
-        {agent.signIn && <p>{t("identity.agents.signInOnly")}</p>}
-        {!agent.signIn && !live.length && <p>{t("identity.agents.noItems")}</p>}
-      </div>
-      {agent.trustedUntil !== undefined && <div className="ca-row ma-trusted">
-        <p><strong>{t("identity.agents.trustedUntil", { time: displayDate(agent.trustedUntil, locale, { dateStyle: "medium", timeStyle: "short" }) })}</strong></p>
-        <p className="ma-note">{t("identity.agents.trustedLead")}</p>
-        {here && <div className="ma-actions">
-          <button type="button" className="secondary" aria-label={t("identity.agents.stopTrustingOf", { agent: name, organization })}
-            onClick={() => attempt(() => callCapability("identity.app.trust.end", { grant: agent.grant }))}>{t("identity.agents.stopTrusting")}</button>
-        </div>}
-      </div>}
-      {live.length > 0 && <ul className="ma-items" aria-label={t("identity.agents.itemsOf", { agent: name })}>
-        {live.map((item) => <Item key={item.id} item={item} agent={agent} here={here} organization={organization} onChange={onChange} attempt={attempt}/>)}
-      </ul>}
-      {ended.length > 0 && <details className="ca-row ma-ended">
-        <summary>{t("identity.agents.ended", { count: ended.length })}</summary>
-        <ul className="ma-items">{ended.map((item) => <Item key={item.id} item={item} agent={agent} here={here} organization={organization} onChange={onChange} attempt={attempt}/>)}</ul>
-      </details>}
-      <div className="ca-row ma-controls">
-        {activity || elsewhere}
-        <Button aria-label={t("identity.agents.disconnectOfIn", { agent: name, organization })}
-          onClick={() => attempt(() => callCapability("identity.app.revoke", { grant: agent.grant }))}>{t("identity.agents.disconnect")}</Button>
-      </div>
-    </>}
-    {here && agent.kind === "service" && <div className="ca-row">{activity}</div>}
-  </section>;
+            )}
+            {agent.signIn && <p>{t("identity.agents.signInOnly")}</p>}
+            {!agent.signIn && !live.length && <p>{t("identity.agents.noItems")}</p>}
+          </div>
+          {agent.trustedUntil !== undefined && (
+            <div className="ca-row ma-trusted">
+              <p>
+                <strong>
+                  {t("identity.agents.trustedUntil", {
+                    time: displayDate(agent.trustedUntil, locale, { dateStyle: "medium", timeStyle: "short" }),
+                  })}
+                </strong>
+              </p>
+              <p className="ma-note">{t("identity.agents.trustedLead")}</p>
+              {here && (
+                <div className="ma-actions">
+                  <button
+                    type="button"
+                    className="secondary"
+                    aria-label={t("identity.agents.stopTrustingOf", { agent: name, organization })}
+                    onClick={() => attempt(() => callCapability("identity.app.trust.end", { grant: agent.grant }))}
+                  >
+                    {t("identity.agents.stopTrusting")}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          {live.length > 0 && (
+            <ul className="ma-items" aria-label={t("identity.agents.itemsOf", { agent: name })}>
+              {live.map((item) => (
+                <Item
+                  clock={clock}
+                  key={item.id}
+                  item={item}
+                  agent={agent}
+                  here={here}
+                  organization={organization}
+                  onChange={onChange}
+                  attempt={attempt}
+                />
+              ))}
+            </ul>
+          )}
+          {ended.length > 0 && (
+            <details className="ca-row ma-ended">
+              <summary>{t("identity.agents.ended", { count: ended.length })}</summary>
+              <ul className="ma-items">
+                {ended.map((item) => (
+                  <Item
+                    clock={clock}
+                    key={item.id}
+                    item={item}
+                    agent={agent}
+                    here={here}
+                    organization={organization}
+                    onChange={onChange}
+                    attempt={attempt}
+                  />
+                ))}
+              </ul>
+            </details>
+          )}
+          <div className="ca-row ma-controls">
+            {activity || elsewhere}
+            <Button
+              aria-label={t("identity.agents.disconnectOfIn", { agent: name, organization })}
+              onClick={() => attempt(() => callCapability("identity.app.revoke", { grant: agent.grant }))}
+            >
+              {t("identity.agents.disconnect")}
+            </Button>
+          </div>
+        </>
+      )}
+      {here && agent.kind === "service" && <div className="ca-row">{activity}</div>}
+    </section>
+  );
 }
 
 function Rules({ rules, organization }: { rules: AgentRuleView[]; organization: string }) {
@@ -263,40 +592,68 @@ function Rules({ rules, organization }: { rules: AgentRuleView[]; organization: 
   const [filter, setFilter] = useState("");
   const query = filter.trim().toLowerCase();
   // Future policies can still show their supplied label and value before a translation is available.
-  const said = (key: string, raw: string) => { const text = t(key); return text === key ? raw : text; };
+  const said = (key: string, raw: string) => {
+    const text = t(key);
+    return text === key ? raw : text;
+  };
   const value = (rule: AgentRuleView) => {
     if (typeof rule.value === "boolean") return t(rule.value ? "identity.agents.rule.on" : "identity.agents.rule.off");
     if (rule.value === "never" || rule.value === "free") return t(`copilot.adminControls.ruling.${rule.value}`);
     return said(`copilot.rules.value.${rule.value}`, said(`identity.agents.rule.${rule.value}`, rule.value));
   };
-  const rows = rules.map(rule => ({
-    rule,
-    label: rule.key.startsWith("copilot.")
-      ? said(`copilot.rule.${rule.key.slice("copilot.".length)}`, rule.label)
-      : said(`identity.agents.effect.${rule.key}`, rule.label),
-    setting: value(rule),
-    source: said(`identity.agents.level.${rule.level}`, rule.level),
-  })).filter(row => [row.label, row.setting, row.source].some(text => text.toLowerCase().includes(query)));
-  return <section className="ca-card" aria-labelledby="ma-rules">
-    <header className="ma-rule-head">
-      <ShieldCheck size={20}/>
-      <div>
-        <h2 id="ma-rules">{t("identity.agents.rules")}</h2>
-        <p>{t("identity.agents.rulesLead", { organization })}</p>
-      </div>
-      <TextField type="search" value={filter} placeholder={t("identity.agents.filterRules")} aria-label={t("identity.agents.filterRules")}
-        onChange={event => setFilter(event.target.value)} onKeyDown={event => { if (event.key === "Escape") setFilter(""); }}/>
-    </header>
-    {query && !rows.length && <p className="ca-row ma-empty" role="status">{t("identity.agents.noRules")}</p>}
-    <ul className="ma-rules" aria-label={t("identity.agents.rules")}>
-      {rows.map(({ rule, label, setting, source }) => <li key={rule.key}>
-        <strong>{label}</strong>
-        <span>{setting}</span>
-        <span>{source}</span>
-        {rule.locked && <span className="ma-locked"><Lock size={16}/>{rule.locked.reason ? t("identity.agents.lockedWhy", { reason: rule.locked.reason }) : t("identity.agents.locked")}</span>}
-      </li>)}
-    </ul>
-  </section>;
+  const rows = rules
+    .map((rule) => ({
+      rule,
+      label: rule.key.startsWith("copilot.")
+        ? said(`copilot.rule.${rule.key.slice("copilot.".length)}`, rule.label)
+        : said(`identity.agents.effect.${rule.key}`, rule.label),
+      setting: value(rule),
+      source: said(`identity.agents.level.${rule.level}`, rule.level),
+    }))
+    .filter((row) => [row.label, row.setting, row.source].some((text) => text.toLowerCase().includes(query)));
+  return (
+    <section className="ca-card" aria-labelledby="ma-rules">
+      <header className="ma-rule-head">
+        <ShieldCheck size={20} />
+        <div>
+          <h2 id="ma-rules">{t("identity.agents.rules")}</h2>
+          <p>{t("identity.agents.rulesLead", { organization })}</p>
+        </div>
+        <TextField
+          type="search"
+          value={filter}
+          placeholder={t("identity.agents.filterRules")}
+          aria-label={t("identity.agents.filterRules")}
+          onChange={(event) => setFilter(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setFilter("");
+          }}
+        />
+      </header>
+      {query && !rows.length && (
+        <p className="ca-row ma-empty">
+          <output>{t("identity.agents.noRules")}</output>
+        </p>
+      )}
+      <ul className="ma-rules" aria-label={t("identity.agents.rules")}>
+        {rows.map(({ rule, label, setting, source }) => (
+          <li key={rule.key}>
+            <strong>{label}</strong>
+            <span>{setting}</span>
+            <span>{source}</span>
+            {rule.locked && (
+              <span className="ma-locked">
+                <Lock size={16} />
+                {rule.locked.reason
+                  ? t("identity.agents.lockedWhy", { reason: rule.locked.reason })
+                  : t("identity.agents.locked")}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 /**
@@ -327,133 +684,223 @@ function PendingChangesTab({ scope }: { scope?: string }) {
     }
   }, [scope]);
 
-  useEffect(() => {
-    if (!scope) return;
-    void load();
-  }, [load, scope]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!scope) return;
+        void load();
+      }),
+    [load, scope],
+  );
 
-  const runAction = (key: string, work: () => Promise<void>, successMessage?: string) => actions.run(key, async () => {
-    setFailure("");
-    setStatusMsg("");
-    try {
-      await work();
-      if (successMessage) setStatusMsg(successMessage);
-      await load();
-    } catch (error) {
-      setFailure(errorText(error));
-    }
-  });
-
-  const openDetails = (item: PendingChangeView) => runAction("details:" + item.id, async () => {
-    if (!item.detailOpenedAt && (item.status === "pending" || item.status === "changes_requested")) {
-      await callCapability(pcIds.markOpened, { id: item.id });
-    }
-    setExpandedId((prev) => prev === item.id ? undefined : item.id);
-  });
-
-  const confirmItem = (item: PendingChangeView, fromCard: boolean) => runAction("confirm:" + item.id, async () => {
-    const res = await callCapability<{ status: "confirmed" | "conflict"; conflictMessage?: string }>(pcIds.confirm, {
-      id: item.id,
-      fromCard,
+  const runAction = (key: string, work: () => Promise<void>, successMessage?: string) =>
+    actions.run(key, async () => {
+      setFailure("");
+      setStatusMsg("");
+      try {
+        await work();
+        if (successMessage) setStatusMsg(successMessage);
+        await load();
+      } catch (error) {
+        setFailure(errorText(error));
+      }
     });
-    if (res.status === "conflict") {
-      setExpandedId(item.id);
-      throw new Error(res.conflictMessage || t("identity.agents.pending.conflict"));
-    }
-  }, t("identity.agents.pending.confirmedNotice"));
 
-  const discardItem = (item: PendingChangeView) => runAction("discard:" + item.id, async () => {
-    await callCapability(pcIds.discard, { id: item.id });
-  }, t("identity.agents.pending.discardedNotice"));
+  const openDetails = (item: PendingChangeView) =>
+    runAction("details:" + item.id, async () => {
+      if (!item.detailOpenedAt && (item.status === "pending" || item.status === "changes_requested")) {
+        await callCapability(pcIds.markOpened, { id: item.id });
+      }
+      setExpandedId((prev) => (prev === item.id ? undefined : item.id));
+    });
 
-  const undoItem = (item: PendingChangeView) => runAction("undo:" + item.id, async () => {
-    await callCapability(pcIds.undo, { id: item.id, kind: "pending_change" });
-  }, t("identity.agents.pending.undoneNotice"));
+  const confirmItem = (item: PendingChangeView, fromCard: boolean) =>
+    runAction(
+      "confirm:" + item.id,
+      async () => {
+        const res = await callCapability<{ status: "confirmed" | "conflict"; conflictMessage?: string }>(
+          pcIds.confirm,
+          {
+            id: item.id,
+            fromCard,
+          },
+        );
+        if (res.status === "conflict") {
+          setExpandedId(item.id);
+          throw new Error(res.conflictMessage || t("identity.agents.pending.conflict"));
+        }
+      },
+      t("identity.agents.pending.confirmedNotice"),
+    );
+
+  const discardItem = (item: PendingChangeView) =>
+    runAction(
+      "discard:" + item.id,
+      async () => {
+        await callCapability(pcIds.discard, { id: item.id });
+      },
+      t("identity.agents.pending.discardedNotice"),
+    );
+
+  const undoItem = (item: PendingChangeView) =>
+    runAction(
+      "undo:" + item.id,
+      async () => {
+        await callCapability(pcIds.undo, { id: item.id, kind: "pending_change" });
+      },
+      t("identity.agents.pending.undoneNotice"),
+    );
 
   const activeItems = (items ?? []).filter((item) => item.status === "pending" || item.status === "changes_requested");
-  const undoableConfirmed = (items ?? []).filter((item) => item.status === "confirmed" && item.canUndo && !item.undoneAt).slice(0, 5);
+  const undoableConfirmed = (items ?? [])
+    .filter((item) => item.status === "confirmed" && item.canUndo && !item.undoneAt)
+    .slice(0, 5);
 
-  return <section className="ca-card" aria-labelledby="ma-pending" data-testid="agents-pending-changes">
-    <header>
-      <ShieldCheck size={24}/>
-      <div>
-        <h2 id="ma-pending">{t("identity.agents.tab.pending")}</h2>
-        <p>{t("identity.agents.pending.lead")}</p>
-      </div>
-    </header>
-    {failure && <p className="ca-error" role="alert">{failure}</p>}
-    {statusMsg && <p className="ca-row" role="status">{statusMsg}</p>}
-    {!items && !failure && <LoadingBar label={t("identity.agents.loading")}/>}
-    {items && !failure && activeItems.length === 0 && undoableConfirmed.length === 0 && (
-      <p className="ca-row ma-empty">{t("identity.agents.pending.empty")}</p>
-    )}
-    {activeItems.length > 0 && <ul className="ma-items" aria-label={t("identity.agents.tab.pending")}>
-      {activeItems.map((item) => {
-        const isExpanded = expandedId === item.id;
-        const canConfirmCard = !item.requiresDetailReview || item.detailOpenedAt !== undefined;
-        return <li key={item.id} className="ma-item" data-pending-id={item.id} data-priority={item.priority}>
-          <div>
-            <strong><UserText>{item.summary}</UserText></strong>
-            {item.targetLabel && <span><UserText>{item.targetLabel}</UserText></span>}
-            {item.computedFacts.summaryLines.length > 0 && <span>{attentionFacts(t, item.computedFacts).join(" · ")}</span>}
-            {typeof item.computedFacts.cellsRemoved === "number" && item.computedFacts.cellsRemoved > 0 && (
-              <span>{t("identity.agents.pending.cellsRemoved", { count: item.computedFacts.cellsRemoved })}</span>
-            )}
-            {item.computedFacts.reachesExternal && <span>{t("identity.agents.pending.reachesExternal")}</span>}
-            {!item.canUndo && <span>{t("identity.agents.pending.cannotUndo")}</span>}
-            {item.requiresDetailReview && !item.detailOpenedAt && (
-              <span>{t("identity.agents.pending.openToConfirm")}</span>
-            )}
-            {isExpanded && <div className="ma-pending-detail" data-testid={`agents-pending-detail-${item.id}`}>
-              {item.requireDetailReasons.length > 0 && <p>{item.requireDetailReasons.join(" · ")}</p>}
-              {item.targetKind === DRIVE_FILE_TARGET_KIND && item.targetId && (
-                <p>
-                  <a className="ma-link" href={`#/file/${encodeURIComponent(item.targetId)}`}>
-                    <ExternalLink size={16}/>{t("identity.agents.pending.openFile")}
-                  </a>
-                </p>
-              )}
-              {item.conflictMessage && (
-                <p className="ca-error" role="alert">{item.conflictMessage}</p>
-              )}
-            </div>}
-          </div>
-          <div className="ma-item-actions">
-            <button type="button" className="text-button" {...actions.button("details:" + item.id)} data-testid={`agents-pending-details-${item.id}`} onClick={() => void openDetails(item)}>
-              {isExpanded ? t("identity.agents.pending.hideDetails") : t("identity.agents.pending.viewDetails")}
-            </button>
-            {(isExpanded || canConfirmCard) && (
-              <button type="button" className="primary" {...actions.button("confirm:" + item.id)} data-testid={`agents-pending-confirm-${item.id}`} onClick={() => void confirmItem(item, !isExpanded && !item.detailOpenedAt)}>
-                <Check size={16}/>{t("identity.agents.pending.confirm")}
-              </button>
-            )}
-            <button type="button" className="text-button" {...actions.button("discard:" + item.id)} data-testid={`agents-pending-discard-${item.id}`} onClick={() => void discardItem(item)}>
-              <X size={16}/>{t("identity.agents.pending.discard")}
-            </button>
-          </div>
-        </li>;
-      })}
-    </ul>}
-    {undoableConfirmed.length > 0 && <>
-      <h3 className="ca-row">{t("identity.agents.pending.recentConfirmed")}</h3>
-      <ul className="ma-items">
-        {undoableConfirmed.map((item) => <li key={item.id} className="ma-item" data-confirmed-pending-id={item.id}>
-          <div>
-            <strong><UserText>{item.summary}</UserText></strong>
-            {item.targetLabel && <span><UserText>{item.targetLabel}</UserText></span>}
-          </div>
-          <div className="ma-item-actions">
-            <button type="button" className="text-button" {...actions.button("undo:" + item.id)} data-testid={`agents-pending-undo-${item.id}`} onClick={() => void undoItem(item)}>
-              {t("identity.agents.pending.undo")}
-            </button>
-          </div>
-        </li>)}
-      </ul>
-    </>}
-  </section>;
+  return (
+    <section className="ca-card" aria-labelledby="ma-pending" data-testid="agents-pending-changes">
+      <header>
+        <ShieldCheck size={24} />
+        <div>
+          <h2 id="ma-pending">{t("identity.agents.tab.pending")}</h2>
+          <p>{t("identity.agents.pending.lead")}</p>
+        </div>
+      </header>
+      {failure && (
+        <p className="ca-error" role="alert">
+          {failure}
+        </p>
+      )}
+      {statusMsg && (
+        <p className="ca-row">
+          <output>{statusMsg}</output>
+        </p>
+      )}
+      {!items && !failure && <LoadingBar label={t("identity.agents.loading")} />}
+      {items && !failure && activeItems.length === 0 && undoableConfirmed.length === 0 && (
+        <p className="ca-row ma-empty">{t("identity.agents.pending.empty")}</p>
+      )}
+      {activeItems.length > 0 && (
+        <ul className="ma-items" aria-label={t("identity.agents.tab.pending")}>
+          {activeItems.map((item) => {
+            const isExpanded = expandedId === item.id;
+            const canConfirmCard = !item.requiresDetailReview || item.detailOpenedAt !== undefined;
+            return (
+              <li key={item.id} className="ma-item" data-pending-id={item.id} data-priority={item.priority}>
+                <div>
+                  <strong>
+                    <UserText>{item.summary}</UserText>
+                  </strong>
+                  {item.targetLabel && (
+                    <span>
+                      <UserText>{item.targetLabel}</UserText>
+                    </span>
+                  )}
+                  {item.computedFacts.summaryLines.length > 0 && (
+                    <span>{attentionFacts(t, item.computedFacts).join(" · ")}</span>
+                  )}
+                  {typeof item.computedFacts.cellsRemoved === "number" && item.computedFacts.cellsRemoved > 0 && (
+                    <span>{t("identity.agents.pending.cellsRemoved", { count: item.computedFacts.cellsRemoved })}</span>
+                  )}
+                  {item.computedFacts.reachesExternal && <span>{t("identity.agents.pending.reachesExternal")}</span>}
+                  {!item.canUndo && <span>{t("identity.agents.pending.cannotUndo")}</span>}
+                  {item.requiresDetailReview && !item.detailOpenedAt && (
+                    <span>{t("identity.agents.pending.openToConfirm")}</span>
+                  )}
+                  {isExpanded && (
+                    <div className="ma-pending-detail" data-testid={`agents-pending-detail-${item.id}`}>
+                      {item.requireDetailReasons.length > 0 && <p>{item.requireDetailReasons.join(" · ")}</p>}
+                      {item.targetKind === DRIVE_FILE_TARGET_KIND && item.targetId && (
+                        <p>
+                          <a className="ma-link" href={`#/file/${encodeURIComponent(item.targetId)}`}>
+                            <ExternalLink size={16} />
+                            {t("identity.agents.pending.openFile")}
+                          </a>
+                        </p>
+                      )}
+                      {item.conflictMessage && (
+                        <p className="ca-error" role="alert">
+                          {item.conflictMessage}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <div className="ma-item-actions">
+                  <button
+                    type="button"
+                    className="text-button"
+                    {...actions.button("details:" + item.id)}
+                    data-testid={`agents-pending-details-${item.id}`}
+                    onClick={() => void openDetails(item)}
+                  >
+                    {isExpanded ? t("identity.agents.pending.hideDetails") : t("identity.agents.pending.viewDetails")}
+                  </button>
+                  {(isExpanded || canConfirmCard) && (
+                    <button
+                      type="button"
+                      className="primary"
+                      {...actions.button("confirm:" + item.id)}
+                      data-testid={`agents-pending-confirm-${item.id}`}
+                      onClick={() => void confirmItem(item, !isExpanded && !item.detailOpenedAt)}
+                    >
+                      <Check size={16} />
+                      {t("identity.agents.pending.confirm")}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="text-button"
+                    {...actions.button("discard:" + item.id)}
+                    data-testid={`agents-pending-discard-${item.id}`}
+                    onClick={() => void discardItem(item)}
+                  >
+                    <X size={16} />
+                    {t("identity.agents.pending.discard")}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {undoableConfirmed.length > 0 && (
+        <>
+          <h3 className="ca-row">{t("identity.agents.pending.recentConfirmed")}</h3>
+          <ul className="ma-items">
+            {undoableConfirmed.map((item) => (
+              <li key={item.id} className="ma-item" data-confirmed-pending-id={item.id}>
+                <div>
+                  <strong>
+                    <UserText>{item.summary}</UserText>
+                  </strong>
+                  {item.targetLabel && (
+                    <span>
+                      <UserText>{item.targetLabel}</UserText>
+                    </span>
+                  )}
+                </div>
+                <div className="ma-item-actions">
+                  <button
+                    type="button"
+                    className="text-button"
+                    {...actions.button("undo:" + item.id)}
+                    data-testid={`agents-pending-undo-${item.id}`}
+                    onClick={() => void undoItem(item)}
+                  >
+                    {t("identity.agents.pending.undo")}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
 }
 
 export default function AgentsPage({ app, route }: AppPageProps) {
+  const clock = useMinute();
   const assistantAvailable = useAssistantAvailable();
   const t = useT();
   const who = useSession();
@@ -462,14 +909,25 @@ export default function AgentsPage({ app, route }: AppPageProps) {
   const current = who?.principal?.workspace;
   const [, , place = "", chosen = ""] = route.split("/");
   const showShared = withAccounts && current && current.role !== "guest";
-  const tab = place === "shared" && showShared ? "shared" : place === "activity" ? "activity" : place === "pending" ? "pending" : "permissions";
+  const tab =
+    place === "shared" && showShared
+      ? "shared"
+      : place === "activity"
+        ? "activity"
+        : place === "pending"
+          ? "pending"
+          : "permissions";
   const agent = chosen ? decodeURIComponent(chosen) : "";
-  const [answer, setAnswer] = useState<{ scope: string; list: AgentList; appDetails: Map<string, ConnectedAppDetail> }>();
+  const [answer, setAnswer] = useState<{
+    scope: string;
+    list: AgentList;
+    appDetails: Map<string, ConnectedAppDetail>;
+  }>();
   const list = answer?.scope === scope ? answer?.list : undefined;
   const appDetails = answer?.scope === scope ? answer?.appDetails : undefined;
   const [revision, setRevision] = useState(0);
   const [failure, setFailure] = useState("");
-  const load = useCallback(() => setRevision(value => value + 1), []);
+  const load = useCallback(() => setRevision((value) => value + 1), []);
   useLiveEvents([agentProfileChanged], load, load);
   useEffect(() => {
     if (!scope || tab === "shared" || tab === "pending") return;
@@ -477,63 +935,150 @@ export default function AgentsPage({ app, route }: AppPageProps) {
     Promise.all([
       callCapability<AgentList>("identity.agent.list"),
       callCapability<ConnectedAppDetail[]>("identity.app.list").catch(() => []),
-    ]).then(([found, details]) => {
-      if (active) {
-        setAnswer({ scope, list: found, appDetails: new Map(details.map((item) => [item.grant, item])) });
-        setFailure("");
-      }
-    }, (error: unknown) => { if (active) { setAnswer(undefined); setFailure(errorText(error)); } });
+    ])
+      .then(([found, details]) => {
+        if (active) {
+          setAnswer({ scope, list: found, appDetails: new Map(details.map((item) => [item.grant, item])) });
+          setFailure("");
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setAnswer(undefined);
+          setFailure(errorText(error));
+        }
+      });
     window.addEventListener("focus", load);
-    return () => { active = false; window.removeEventListener("focus", load); };
+    return () => {
+      active = false;
+      window.removeEventListener("focus", load);
+    };
   }, [scope, revision, load, tab]);
   const attempt = (work: () => Promise<unknown>) => {
     setFailure("");
     void work().then(load, (error: unknown) => setFailure(errorText(error)));
   };
   // The organization the person works in comes first: there they can change things.
-  const agents = [...list?.agents ?? []].sort((left, right) => Number(right.workspace === current?.id) - Number(left.workspace === current?.id));
+  const agents = [...(list?.agents ?? [])].sort(
+    (left, right) => Number(right.workspace === current?.id) - Number(left.workspace === current?.id),
+  );
   const here = agents.filter((entry) => entry.workspace === current?.id && !entry.signIn);
   const assistant = appById("agent");
-  const Permissions = assistant?.account?.(current) && !turnedOff(assistant, who?.servicesOff)
-    ? assistant.embeddedPages?.permissions : undefined;
-  const read = useCallback<ReadTasks>((input) => callCapability("identity.activity.list", { ...input, ...(agent ? { agent } : {}) }), [agent]);
-  return <div className="ph ca-shell">
-    <ProductBar app={app}/>
-    <main className="ac-page ca-page ma-page">
-      <h1>{t(tab === "shared" ? "identity.shared.title" : tab === "activity" ? "identity.agents.tab.activity"
-        : tab === "pending" ? "identity.agents.tab.pending" : "identity.agents.title")}</h1>
-      {tab === "permissions" && <p className="ac-lead">
-        {t("identity.agents.lead")}{" "}
-        <a className="ma-link" href={assistantAvailable && current?.role !== "guest" ? "#/copilot/approvals" : "#/agents/pending"}>
-          {t("identity.agents.tab.pending")}
-        </a>
-      </p>}
-      {tab === "permissions" && !withAccounts && <p className="ma-note ma-local">{t("identity.agents.noAccounts")}</p>}
-      {failure && tab !== "shared" && <p className="ca-error" role="alert">{t(failure)}</p>}
-      {tab === "shared" && <SharedAgentPanel key={scope} selected={agent}/>}
-      {tab === "permissions" && <>
-        {!list && !failure && <LoadingBar label={t("identity.agents.loading")}/>}
-        {list && !agents.length && <p className="ca-row">{t("identity.agents.none")} {withAccounts && <a className="ma-link" href="#/connect">{t("identity.agents.connectOne")}</a>}</p>}
-        {agents.map((entry) => <AgentCard key={`${entry.kind}:${entry.grant ?? entry.id}:${entry.workspace}`} agent={entry}
-          detail={entry.grant ? appDetails?.get(entry.grant) : undefined} here={entry.workspace === current?.id} onChange={load} attempt={attempt}/>)}
-        {list && current && <LinkedChatAccounts key={scope} revision={revision} onChange={load}/>}
-        {list && <Appointments revision={revision} attempt={attempt}/>}
-        {list && (Permissions
-          ? <Suspense fallback={<LoadingBar/>}><Permissions base="/agents" route={route}/></Suspense>
-          : <Rules rules={list.rules} organization={current?.name ?? ""}/>)}
-      </>}
-      {tab === "activity" && <section className="ca-card" aria-label={t("identity.agents.tab.activity")}>
-        <header className="ma-activity-head"><History size={24}/><div><p>{t("identity.agents.activityIn", { organization: current?.name ?? "" })}</p></div>
-          {(here.length > 1 || agent) && <label className="ma-filter">{t("identity.agents.activity.agent")}
-            <SelectControl value={agent} onChange={(event) => { location.hash = `#/agents/activity${event.target.value ? `/${encodeURIComponent(event.target.value)}` : ""}`; }}>
-              <option value="">{t("identity.agents.activity.all")}</option>
-              {here.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-            </SelectControl>
-          </label>}
-        </header>
-        <ActivityList read={read} undo empty={t("identity.agents.activity.none")} label={t("identity.agents.tab.activity")}/>
-      </section>}
-      {tab === "pending" && <PendingChangesTab key={scope} scope={scope}/>}
-    </main>
-  </div>;
+  const Permissions =
+    assistant?.account?.(current) && !turnedOff(assistant, who?.servicesOff)
+      ? assistant.embeddedPages?.permissions
+      : undefined;
+  const read = useCallback<ReadTasks>(
+    (input) => callCapability("identity.activity.list", { ...input, ...(agent ? { agent } : {}) }),
+    [agent],
+  );
+  return (
+    <div className="ph ca-shell">
+      <ProductBar app={app} />
+      <main className="ac-page ca-page ma-page">
+        <h1>
+          {t(
+            tab === "shared"
+              ? "identity.shared.title"
+              : tab === "activity"
+                ? "identity.agents.tab.activity"
+                : tab === "pending"
+                  ? "identity.agents.tab.pending"
+                  : "identity.agents.title",
+          )}
+        </h1>
+        {tab === "permissions" && (
+          <p className="ac-lead">
+            {t("identity.agents.lead")}{" "}
+            <a
+              className="ma-link"
+              href={assistantAvailable && current?.role !== "guest" ? "#/copilot/approvals" : "#/agents/pending"}
+            >
+              {t("identity.agents.tab.pending")}
+            </a>
+          </p>
+        )}
+        {tab === "permissions" && !withAccounts && (
+          <p className="ma-note ma-local">{t("identity.agents.noAccounts")}</p>
+        )}
+        {failure && tab !== "shared" && (
+          <p className="ca-error" role="alert">
+            {t(failure)}
+          </p>
+        )}
+        {tab === "shared" && <SharedAgentPanel key={scope} selected={agent} />}
+        {tab === "permissions" && (
+          <>
+            {!list && !failure && <LoadingBar label={t("identity.agents.loading")} />}
+            {list && !agents.length && (
+              <p className="ca-row">
+                {t("identity.agents.none")}{" "}
+                {withAccounts && (
+                  <a className="ma-link" href="#/connect">
+                    {t("identity.agents.connectOne")}
+                  </a>
+                )}
+              </p>
+            )}
+            {agents.map((entry) => (
+              <AgentCard
+                clock={clock}
+                key={`${entry.kind}:${entry.grant ?? entry.id}:${entry.workspace}`}
+                agent={entry}
+                detail={entry.grant ? appDetails?.get(entry.grant) : undefined}
+                here={entry.workspace === current?.id}
+                onChange={load}
+                attempt={attempt}
+              />
+            ))}
+            {list && current && <LinkedChatAccounts key={scope} revision={revision} onChange={load} />}
+            {list && <Appointments revision={revision} attempt={attempt} />}
+            {list &&
+              (Permissions ? (
+                <Suspense fallback={<LoadingBar />}>
+                  <Permissions base="/agents" route={route} />
+                </Suspense>
+              ) : (
+                <Rules rules={list.rules} organization={current?.name ?? ""} />
+              ))}
+          </>
+        )}
+        {tab === "activity" && (
+          <section className="ca-card" aria-label={t("identity.agents.tab.activity")}>
+            <header className="ma-activity-head">
+              <History size={24} />
+              <div>
+                <p>{t("identity.agents.activityIn", { organization: current?.name ?? "" })}</p>
+              </div>
+              {(here.length > 1 || agent) && (
+                <label className="ma-filter">
+                  {t("identity.agents.activity.agent")}
+                  <SelectControl
+                    value={agent}
+                    onChange={(event) => {
+                      location.hash = `#/agents/activity${event.target.value ? `/${encodeURIComponent(event.target.value)}` : ""}`;
+                    }}
+                  >
+                    <option value="">{t("identity.agents.activity.all")}</option>
+                    {here.map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {entry.name}
+                      </option>
+                    ))}
+                  </SelectControl>
+                </label>
+              )}
+            </header>
+            <ActivityList
+              read={read}
+              undo
+              empty={t("identity.agents.activity.none")}
+              label={t("identity.agents.tab.activity")}
+            />
+          </section>
+        )}
+        {tab === "pending" && <PendingChangesTab key={scope} scope={scope} />}
+      </main>
+    </div>
+  );
 }

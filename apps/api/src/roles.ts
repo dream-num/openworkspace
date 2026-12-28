@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
-import type { FastifyInstance } from "fastify";
 import { LIVE_ROUTE } from "@open-workspace/core/live";
-import type { ProcessRole } from "@open-workspace/server-core/config";
 import { collaborationOf } from "@open-workspace/server-core/cluster/gateway";
+import type { ProcessRole } from "@open-workspace/server-core/config";
+import type { FastifyInstance } from "fastify";
 
 /*
  * What a process answers when it runs `api`, `live` or `collab` apart (N5; docs/design/cluster.md, section 3). Every process
@@ -26,10 +26,13 @@ export function keepToRoles(app: FastifyInstance, roles: readonly ProcessRole[],
       if (path.split("?", 1)[0] === LIVE_ROUTE) return undefined;
       return "The live process only accepts the live channel.";
     }
-    if (liveDedicated && path.split("?", 1)[0] === LIVE_ROUTE) return "Use a dedicated live process for this connection.";
+    if (liveDedicated && path.split("?", 1)[0] === LIVE_ROUTE)
+      return "Use a dedicated live process for this connection.";
     const collaboration = Boolean(collaborationOf(path));
-    if (collaboration && !collab) return "This process runs api without collab: collaboration's requests go to a process that runs collab.";
-    if (!collaboration && !api) return "This process runs collab without api: the workspace's requests go to a process that runs api.";
+    if (collaboration && !collab)
+      return "This process runs api without collab: collaboration's requests go to a process that runs collab.";
+    if (!collaboration && !api)
+      return "This process runs collab without api: the workspace's requests go to a process that runs api.";
     return undefined;
   };
   if (api && collab && !liveDedicated) return;
@@ -46,7 +49,9 @@ export function keepToRoles(app: FastifyInstance, roles: readonly ProcessRole[],
     if (event === "request" || event === "upgrade") {
       const why = refusal((input[0] as IncomingMessage).url ?? "/");
       if (why && event === "request") {
-        (input[1] as ServerResponse).writeHead(421, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify({ code: "unavailable", message: why }));
+        (input[1] as ServerResponse)
+          .writeHead(421, { "content-type": "application/json", "cache-control": "no-store" })
+          .end(JSON.stringify({ code: "unavailable", message: why }));
         return true;
       }
       if (why) {
@@ -54,6 +59,10 @@ export function keepToRoles(app: FastifyInstance, roles: readonly ProcessRole[],
         return true;
       }
     }
-    return (emit as (this: typeof server, event: string | symbol, ...rest: unknown[]) => boolean).call(this, event, ...input);
+    return (emit as (this: typeof server, event: string | symbol, ...rest: unknown[]) => boolean).call(
+      this,
+      event,
+      ...input,
+    );
   } as typeof server.emit;
 }

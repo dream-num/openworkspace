@@ -45,13 +45,16 @@ export default {
   "chat.admin.tabs.style": "سبک پیام‌ها",
   "chat.admin.tabs.styleHelp": "ظاهر پیام‌ها و اینکه افراد خودشان می‌توانند انتخاب کنند یا نه را تعیین کنید.",
   "chat.admin.tabs.spaces": "گفتگوها",
-  "chat.admin.tabs.spacesHelp": "گفتگویی را باز کنید تا اعضایش بارگیری شوند و نقش‌ها را مدیریت کنید. محتوای پیام‌ها خصوصی می‌ماند.",
+  "chat.admin.tabs.spacesHelp":
+    "گفتگویی را باز کنید تا اعضایش بارگیری شوند و نقش‌ها را مدیریت کنید. محتوای پیام‌ها خصوصی می‌ماند.",
   "chat.admin.tabs.connections": "اتصال‌های خارجی",
-  "chat.admin.tabs.connectionsHelp": "پلتفرم‌های گپ را متصل کنید، سپس مشخص کنید کدام گفتگوها می‌توانند پیام‌ها را به آن‌ها بفرستند.",
+  "chat.admin.tabs.connectionsHelp":
+    "پلتفرم‌های گپ را متصل کنید، سپس مشخص کنید کدام گفتگوها می‌توانند پیام‌ها را به آن‌ها بفرستند.",
   "chat.admin.tabs.emoji": "شکلک",
   "chat.admin.tabs.emojiHelp": "شکلک‌های سفارشی سازمان را بازبینی و مدیریت کنید.",
   "chat.admin.tabs.service": "سرویس گپ",
-  "chat.admin.tabs.serviceHelp": "وضعیت سرویس و فضای ذخیره‌سازی را بررسی کنید. هنگام استفاده از گپ داخلی، استفاده از Matrix اختیاری است.",
+  "chat.admin.tabs.serviceHelp":
+    "وضعیت سرویس و فضای ذخیره‌سازی را بررسی کنید. هنگام استفاده از گپ داخلی، استفاده از Matrix اختیاری است.",
   "chat.sources.direct": "مستقیماً اضافه شده",
   "chat.sources.group": "از طریق {name}",
   "chat.sources.hidden": "از طریق گروه",
@@ -74,7 +77,8 @@ export default {
   "chat.board.empty": "منبع دیگری برای پیشنهاد وجود ندارد.",
   "chat.board.link": "پیوند (https://…)",
   "chat.board.post": "اشتراک‌گذاری و سنجاق کردن",
-  "chat.board.disclose": "پیوندهای جدید و فایل‌های درایو در این گفتگو ارسال و سنجاق می‌شوند. دسترسی به فایل‌ها تغییر نمی‌کند.",
+  "chat.board.disclose":
+    "پیوندهای جدید و فایل‌های درایو در این گفتگو ارسال و سنجاق می‌شوند. دسترسی به فایل‌ها تغییر نمی‌کند.",
   "chat.board.retry": "در گپ به اشتراک گذاشته شد. دوباره برای سنجاق کردن تلاش کنید.",
   "chat.board.pin": "سنجاق کردن منبع",
   "chat.board.invalid": "پیوند http یا https وارد کنید.",
@@ -114,7 +118,8 @@ export default {
   "chat.rules.incomingDirection": "{source} ← {target}",
   "chat.rules.sourceHeader": "در حال دریافت از {targets}",
   "chat.rules.receivePrivateText": "پیام‌های متنی جدید این کانال خصوصی {platform} نیز در این فضا دریافت شوند",
-  "chat.rules.receivingPrivateText": "پیام‌های جدید گفتگوی خصوصی پیوندخورده همراه نام نویسندهٔ اصلی در این فضا نمایش داده می‌شوند.",
+  "chat.rules.receivingPrivateText":
+    "پیام‌های جدید گفتگوی خصوصی پیوندخورده همراه نام نویسندهٔ اصلی در این فضا نمایش داده می‌شوند.",
   "chat.rules.title": "بازارسال خودکار",
   "chat.rules.direction": "{source} → {target}",
   "chat.rules.state.active": "در حال بازارسال پیام‌های جدید",
@@ -171,7 +176,8 @@ export default {
   "chat.forward.sent": "تحویل شد",
   "chat.forward.queued": "در صف ارسال",
   "chat.forward.refused": "تحویل ممکن نبود",
-  "chat.forward.refusal.textLimit": "طول پیام به‌همراه پیوندهای فایل از حد مجاز این مقصد بیشتر است. یادداشت را کوتاه کنید یا مقصد دیگری برگزینید.",
+  "chat.forward.refusal.textLimit":
+    "طول پیام به‌همراه پیوندهای فایل از حد مجاز این مقصد بیشتر است. یادداشت را کوتاه کنید یا مقصد دیگری برگزینید.",
   "chat.forward.refusal.encrypted": "پیام‌های رمزگذاری‌شده را فقط داخل فضای کاری می‌توان بازفرستاد.",
   "chat.forward.refusal.guest": "مهمان‌ها فقط می‌توانند پیام‌ها را داخل فضای کاری بازبفرستند.",
   "chat.forward.refusal.platform": "این پیام را فقط می‌توان به پلتفرم اصلی آن بازگرداند.",
@@ -186,16 +192,19 @@ export default {
   "chat.spaceQuestion.unavailable": "این عامل دیگر در این فضا در دسترس نیست.",
   "chat.spaceQuestion.home": "پرسش از عامل سازمان",
   "chat.spaceQuestion.prompt": "پرسش شما",
-  "chat.spaceQuestion.private": "فقط شما این پاسخ را می‌بینید. پاسخ از فایل‌های اشتراک‌گذاری‌شده در اینجا که هم فضا و هم عامل اجازهٔ خواندنشان را دارند استفاده می‌کند.",
+  "chat.spaceQuestion.private":
+    "فقط شما این پاسخ را می‌بینید. پاسخ از فایل‌های اشتراک‌گذاری‌شده در اینجا که هم فضا و هم عامل اجازهٔ خواندنشان را دارند استفاده می‌کند.",
   "chat.spaceQuestion.ask": "پرسیدن",
   "chat.spaceQuestion.empty": "در فایل‌های مشترکی که می‌توانم بخوانم پاسخی پیدا نکردم.",
   "chat.spaceQuestion.source": "باز کردن فایل منبع",
   "chat.spaceQuestion.withMessages": "پرسش از {name} دربارهٔ این فضا",
-  "chat.spaceQuestion.messagesPrivate": "فقط شما این پاسخ را می‌بینید. پاسخ می‌تواند از فایل‌های مشترک و پیام‌هایی نقل قول کند که همهٔ اعضای فعلی فضا می‌بینند.",
+  "chat.spaceQuestion.messagesPrivate":
+    "فقط شما این پاسخ را می‌بینید. پاسخ می‌تواند از فایل‌های مشترک و پیام‌هایی نقل قول کند که همهٔ اعضای فعلی فضا می‌بینند.",
   "chat.spaceQuestion.messagesEmpty": "در فایل‌های مشترک یا پیام‌های این فضا پاسخی پیدا نکردم.",
   "chat.spaceQuestion.message": "باز کردن پیام اصلی",
   "chat.spaceQuestion.extractTopics": "گنجاندن پیام‌های این فضا در استخراج موضوعات دانش",
-  "chat.spaceQuestion.allowMessages": "اجازه به عامل سازمان برای نقل‌قول از پیام‌هایی که همهٔ اعضای فعلی فضا می‌توانند بخوانند",
+  "chat.spaceQuestion.allowMessages":
+    "اجازه به عامل سازمان برای نقل‌قول از پیام‌هایی که همهٔ اعضای فعلی فضا می‌توانند بخوانند",
   "chat.appLabel": "برنامه",
   "chat.task.details": "جزئیات کار",
   "chat.task.open": "باز کردن کار",
@@ -235,9 +244,11 @@ export default {
   "chat.receipts.personal": "هرکس خودش انتخاب کند",
   "chat.receipts.on": "همیشه روشن",
   "chat.receipts.off": "همیشه خاموش",
-  "chat.receipts.forcedOn": "سازمان شما رسید خواندن را الزامی کرده است. هرکس که پیام گروه را ببیند، می‌تواند بفهمد شما آن را خوانده‌اید.",
+  "chat.receipts.forcedOn":
+    "سازمان شما رسید خواندن را الزامی کرده است. هرکس که پیام گروه را ببیند، می‌تواند بفهمد شما آن را خوانده‌اید.",
   "chat.receipts.forcedOff": "سازمان شما رسید خواندن را غیرفعال کرده است.",
-  "chat.receipts.hint": "به طرف مقابل اطلاع دهید که پیامش را خوانده‌اید. در گروه‌ها هرکس که پیام را ببیند، می‌تواند بفهمد شما آن را خوانده‌اید.",
+  "chat.receipts.hint":
+    "به طرف مقابل اطلاع دهید که پیامش را خوانده‌اید. در گروه‌ها هرکس که پیام را ببیند، می‌تواند بفهمد شما آن را خوانده‌اید.",
   "chat.receipts.read": "خوانده‌شده",
   "chat.receipts.pending": "هنوز رسید خواندن وجود ندارد",
   "chat.receipts.count": "{count, number} نفر خوانده‌اند",
@@ -253,7 +264,8 @@ export default {
   "chat.settings.fromDeployment": "برای این فضای کاری تنظیم شده است.",
   "chat.settings.fromOrganization": "سازمان شما تنظیم کرده است.",
   "chat.settings.fromYou": "شما تنظیم کرده‌اید.",
-  "chat.settings.locked": "{level, select, deployment {برای این فضای کاری قفل شده است: {reason}} other {سازمان شما قفل کرده است: {reason}}}",
+  "chat.settings.locked":
+    "{level, select, deployment {برای این فضای کاری قفل شده است: {reason}} other {سازمان شما قفل کرده است: {reason}}}",
   "chat.accessRole": "دسترسی",
   "chat.add": "افزودن",
   "chat.addButton": "افزودن",
@@ -263,7 +275,8 @@ export default {
   "chat.addPeopleField": "افزودن افراد با نام یا ایمیل",
   "chat.addReaction": "افزودن واکنش",
   "chat.addingGuests": "در حال افزودن افرادی از خارج سازمان هستید. آن‌ها برچسب «خارجی» خواهند داشت.",
-  "chat.inviteExternalFirst": "{name} ({email}) هنوز عضو این فضای کاری نیست. پیش از شروع گفتگو ابتدا او را به‌عنوان مهمان دعوت کنید.",
+  "chat.inviteExternalFirst":
+    "{name} ({email}) هنوز عضو این فضای کاری نیست. پیش از شروع گفتگو ابتدا او را به‌عنوان مهمان دعوت کنید.",
   "chat.adminActivity": "آخرین فعالیت",
   "chat.adminBackup": "آخرین پشتیبان‌گیری",
   "chat.adminConversations": "گفتگوها",
@@ -273,7 +286,8 @@ export default {
   "chat.adminGroup": "گفتگوی گروهی",
   "chat.adminHolds": "محتوای ذخیره‌شده",
   "chat.adminKind": "نوع",
-  "chat.adminLead": "سرور پیام، گفتگوهای سازمان و اعضای هر گفتگو در اینجا نمایش داده می‌شوند. محتوای پیام‌ها نمایش داده نمی‌شود.",
+  "chat.adminLead":
+    "سرور پیام، گفتگوهای سازمان و اعضای هر گفتگو در اینجا نمایش داده می‌شوند. محتوای پیام‌ها نمایش داده نمی‌شود.",
   "chat.adminMembers": "اعضا",
   "chat.adminName": "نام",
   "chat.adminNoBackup": "هنوز ثبت نشده است",
@@ -312,7 +326,8 @@ export default {
   "chat.cancel": "لغو",
   "chat.cannotOpen": "نمی‌توانید این گفتگو را باز کنید",
   "chat.cannotOpenFile": "{count, number} نفر نمی‌توانند {name} را باز کنند: {people}",
-  "chat.cannotShare": "نمی‌توانید این فایل‌ها را به اشتراک بگذارید. افرادی که نمی‌توانند آن‌ها را باز کنند پیام نداشتن دسترسی را می‌بینند.",
+  "chat.cannotShare":
+    "نمی‌توانید این فایل‌ها را به اشتراک بگذارید. افرادی که نمی‌توانند آن‌ها را باز کنند پیام نداشتن دسترسی را می‌بینند.",
   "chat.clearSearch": "پاک کردن جستجو",
   "chat.close": "بستن",
   "chat.closeThread": "بستن رشته‌گفتگو",
@@ -327,15 +342,18 @@ export default {
   "chat.dm.delete": "حذف گفتگو",
   "chat.dm.confirmDelete": "حذف",
   "chat.dm.deleteTitle": "این گفتگو حذف شود؟",
-  "chat.dm.deleteHint": "با حذف گفتگو با {name}، این گفتگو برای همیشه از سابقهٔ شما پاک می‌شود. طرف مقابل همچنان می‌تواند آن را ببیند.",
+  "chat.dm.deleteHint":
+    "با حذف گفتگو با {name}، این گفتگو برای همیشه از سابقهٔ شما پاک می‌شود. طرف مقابل همچنان می‌تواند آن را ببیند.",
   "chat.dm.blockTitle": "مسدود کردن {name}",
-  "chat.dm.blockHint": "{name} دیگر نمی‌تواند برایتان پیام مستقیم بفرستد. پیام‌های او در فضاها و گروه‌های مشترک از شما پنهان می‌شوند. او همچنان می‌تواند نوشته‌های شما را در آنجا بخواند.",
+  "chat.dm.blockHint":
+    "{name} دیگر نمی‌تواند برایتان پیام مستقیم بفرستد. پیام‌های او در فضاها و گروه‌های مشترک از شما پنهان می‌شوند. او همچنان می‌تواند نوشته‌های شما را در آنجا بخواند.",
   "chat.dm.blocked": "شما {name} را مسدود کردید.",
   "chat.dm.hiddenPost": "پیام فرد مسدودشده",
   "chat.dm.showPost": "نمایش پیام",
   "chat.why.directUnavailable": "پیام مستقیم در دسترس نیست.",
   "chat.deleteSpace": "حذف فضا",
-  "chat.deleteText": "همه دسترسی به فضا و پیام‌های آن را از دست می‌دهند. فایل‌های ارسال‌شده در درایو مالکانشان باقی می‌مانند.",
+  "chat.deleteText":
+    "همه دسترسی به فضا و پیام‌های آن را از دست می‌دهند. فایل‌های ارسال‌شده در درایو مالکانشان باقی می‌مانند.",
   "chat.deleteTitle": "«{name}» حذف شود؟",
   "chat.privateAgent": "عامل شما",
   "chat.agents": "عامل‌ها",
@@ -369,7 +387,8 @@ export default {
   "chat.emoji.upload": "بارگذاری شکلک",
   "chat.emoji.file": "انتخاب تصویر شکلک",
   "chat.emoji.name": "نام شکلک",
-  "chat.emoji.hint": "PNG، GIF، WebP یا JPEG تا ۲۵۶ کیلوبایت و ۱۰۲۴ × ۱۰۲۴. از ۲ تا ۳۲ حرف کوچک، رقم یا زیرخط استفاده کنید.",
+  "chat.emoji.hint":
+    "PNG، GIF، WebP یا JPEG تا ۲۵۶ کیلوبایت و ۱۰۲۴ × ۱۰۲۴. از ۲ تا ۳۲ حرف کوچک، رقم یا زیرخط استفاده کنید.",
   "chat.emoji.pending": "در انتظار بازبینی",
   "chat.emoji.requiresReview": "مدیر تصویر بارگذاری‌شده را بازبینی می‌کند.",
   "chat.emoji.approve": "تأیید",
@@ -646,7 +665,8 @@ export default {
   "chat.shared.viewer": "امکان مشاهده",
   "chat.shared.editor": "امکان ویرایش",
   "chat.digest.title": "خلاصه",
-  "chat.digest.means": "تصمیم‌ها، پرسش‌های بی‌پاسخ، فایل‌های جدید و موارد اقدام، هرکدام با پیوند به رشته‌گفتگوی مربوط. اگر خبری نباشد، خلاصه‌ای ایجاد نمی‌شود.",
+  "chat.digest.means":
+    "تصمیم‌ها، پرسش‌های بی‌پاسخ، فایل‌های جدید و موارد اقدام، هرکدام با پیوند به رشته‌گفتگوی مربوط. اگر خبری نباشد، خلاصه‌ای ایجاد نمی‌شود.",
   "chat.digest.frequency": "تناوب",
   "chat.digest.off": "خاموش",
   "chat.digest.daily": "روزانه",
@@ -658,7 +678,8 @@ export default {
   "chat.digest.is.weekly": "برای این فضا خلاصهٔ هفتگی تنظیم شده است.",
   "chat.digest.none": "برای این فضا خلاصه‌ای تنظیم نشده است.",
   "chat.digest.goes.posted": "ساعت {time} ({zone}) در فضا منتشر می‌شود.",
-  "chat.digest.goes.private": "ساعت {time} ({zone}) خصوصی برای اعضای متقاضی ارسال می‌شود. تنها در صورت فعال بودن حالت مدیریت‌شده منتشر می‌شود.",
+  "chat.digest.goes.private":
+    "ساعت {time} ({zone}) خصوصی برای اعضای متقاضی ارسال می‌شود. تنها در صورت فعال بودن حالت مدیریت‌شده منتشر می‌شود.",
   "chat.digest.subscribe": "ارسال خصوصی خلاصه برای من",
   "chat.digest.subscribeMeans": "از محتوایی تهیه می‌شود که اجازهٔ خواندن آن را دارید. فقط شما آن را می‌بینید.",
   "chat.digest.mine": "خلاصهٔ شما · {period}",
@@ -706,7 +727,8 @@ export default {
   "chat.voice.noTranscript": "ایجاد رونوشت ممکن نبود.",
   "chat.voice.nothing": "صدایی ضبط نشد.",
   "chat.voice.pause": "مکث",
-  "chat.voice.permission": "میکروفون مسدود است. از نوار نشانی مرورگر دسترسی به میکروفون را برای این سایت مجاز کنید و دوباره ضبط کنید.",
+  "chat.voice.permission":
+    "میکروفون مسدود است. از نوار نشانی مرورگر دسترسی به میکروفون را برای این سایت مجاز کنید و دوباره ضبط کنید.",
   "chat.voice.play": "پخش پیام صوتی",
   "chat.voice.record": "ضبط پیام صوتی",
   "chat.voice.recorded": "ضبط انجام شد. ابتدا گوش دهید، سپس ارسال یا دوباره ضبط کنید.",
@@ -751,7 +773,8 @@ export default {
   "chat.spaceAgent.fallback": "دستیار گروه",
   "chat.spaceAgent.dedicated": "ویژهٔ این فضا",
   "chat.spaceAgent.sharedHint": "فقط از محتوای مشترک استفاده می‌کند. با تغییر مدیران باقی می‌ماند.",
-  "chat.spaceAgent.personalHint": "از عامل شما استفاده می‌کند. اگر خارج شوید یا نقش مدیریت را از دست بدهید، متوقف می‌شود.",
+  "chat.spaceAgent.personalHint":
+    "از عامل شما استفاده می‌کند. اگر خارج شوید یا نقش مدیریت را از دست بدهید، متوقف می‌شود.",
   "chat.spaceAgent.organizationHint": "در فضاهای تأییدشدهٔ سازمان شما در دسترس است.",
   "chat.spaceAgent.behavior": "مهارت‌ها و لحن",
   "chat.spaceAgent.startMode": "عامل در ابتدا فقط هنگام اشاره به آن پاسخ می‌دهد.",
@@ -783,12 +806,14 @@ export default {
   "chat.spaceAgent.instructionsPlaceholder": "راهنمای اختیاری مدیریت این فضا (فقط دستورالعمل)",
   "chat.spaceAgent.skillSecurityNote": "مهارت‌ها و دستورها هرگز دسترسی عامل را افزایش نمی‌دهند.",
   "chat.spaceAgent.sources": "منابع",
-  "chat.spaceAgent.sourcesMeans": "منابعی که عامل می‌تواند افزون بر پیام‌ها و فایل‌های این فضا به کار ببرد. از منبعی که برخی اعضا نمی‌توانند باز کنند به‌صورت عمومی استفاده نمی‌شود.",
+  "chat.spaceAgent.sourcesMeans":
+    "منابعی که عامل می‌تواند افزون بر پیام‌ها و فایل‌های این فضا به کار ببرد. از منبعی که برخی اعضا نمی‌توانند باز کنند به‌صورت عمومی استفاده نمی‌شود.",
   "chat.spaceAgent.noSources": "جز این فضا منبع دیگری وجود ندارد.",
   "chat.spaceAgent.addSource": "افزودن از درایو",
   "chat.spaceAgent.removeSource": "حذف {name}",
   "chat.spaceAgent.sourceRestricted": "منبعی که نمی‌توانید باز کنید",
-  "chat.spaceAgent.unreadableBy": "{count, plural, =0 {همهٔ اعضا می‌توانند آن را باز کنند} other {چون # عضو نمی‌توانند آن را باز کنند، به‌صورت عمومی استفاده نمی‌شود}}",
+  "chat.spaceAgent.unreadableBy":
+    "{count, plural, =0 {همهٔ اعضا می‌توانند آن را باز کنند} other {چون # عضو نمی‌توانند آن را باز کنند، به‌صورت عمومی استفاده نمی‌شود}}",
   "chat.spaceAgent.appointedBy": "تعیین‌شده توسط {name}",
   "chat.spaceAgent.whom": "از {name} یا مدیر دیگری در این فضا بپرسید.",
   "chat.spaceAgent.until": "این مأموریت تا {date} اعتبار دارد.",
@@ -797,18 +822,24 @@ export default {
   "chat.spaceAgent.save": "ذخیره",
   "chat.spaceAgent.stop": "توقف عامل",
   "chat.spaceAgent.stopTitle": "{name} متوقف شود؟",
-  "chat.spaceAgent.stopText": "دیگر در این فضا فعالیت نخواهد کرد. پیام‌های قبلی آن باقی می‌مانند و مدیر می‌تواند دوباره عاملی تعیین کند.",
+  "chat.spaceAgent.stopText":
+    "دیگر در این فضا فعالیت نخواهد کرد. پیام‌های قبلی آن باقی می‌مانند و مدیر می‌تواند دوباره عاملی تعیین کند.",
   "chat.spaceAgent.mention": "عامل این فضا",
-  "chat.notice.agentAppointed": "{by} عامل {agent} را برای این فضا تعیین کرد. عامل هنگامی عمل می‌کند که عضوی به آن اشاره کند.",
-  "chat.notice.agentManaged": "{by} حالت مدیریت‌شده را روشن کرد. حالا {agent} حتی بدون اشاره به آن هم پاسخ می‌دهد و وظایفش را انجام می‌دهد.",
+  "chat.notice.agentAppointed":
+    "{by} عامل {agent} را برای این فضا تعیین کرد. عامل هنگامی عمل می‌کند که عضوی به آن اشاره کند.",
+  "chat.notice.agentManaged":
+    "{by} حالت مدیریت‌شده را روشن کرد. حالا {agent} حتی بدون اشاره به آن هم پاسخ می‌دهد و وظایفش را انجام می‌دهد.",
   "chat.notice.agentMentioned": "{by} حالت مدیریت‌شده را خاموش کرد. {agent} فقط وقتی عضوی به آن اشاره کند عمل می‌کند.",
   "chat.notice.agentStoppedBy": "{by} عامل {agent} را متوقف کرد. دیگر در این فضا فعالیت نمی‌کند.",
-  "chat.notice.agentStopped": "{agent} دیگر در این فضا فعالیت نمی‌کند.{reason, select, appointer_left { شخص تعیین‌کننده فضا را ترک کرده یا دیگر مدیر نیست.} expired { مهلت مأموریت پایان یافته است.} agent_paused { عامل موقتاً متوقف شده است.} removed { سازمان مدیریت این فضا را پس گرفت.} other {}}",
+  "chat.notice.agentStopped":
+    "{agent} دیگر در این فضا فعالیت نمی‌کند.{reason, select, appointer_left { شخص تعیین‌کننده فضا را ترک کرده یا دیگر مدیر نیست.} expired { مهلت مأموریت پایان یافته است.} agent_paused { عامل موقتاً متوقف شده است.} removed { سازمان مدیریت این فضا را پس گرفت.} other {}}",
   "chat.notice.agentName": "{agent} · {whose}",
   "chat.why.agentEncrypted": "فضای رمزگذاری‌شده عامل ندارد، چون فضای کاری نمی‌تواند پیام‌ها را برای آن بخواند.",
   "chat.why.agentsNotInstalled": "عامل‌های فضاها در این فضای کاری نصب نشده‌اند.",
-  "chat.why.agentsOff": "عامل‌های فضاها یا قابلیت هوش مصنوعی لازم برای آن‌ها در سازمان شما غیرفعال است. مدیر می‌تواند آن‌ها را در بخش مدیریت فعال کند.",
-  "chat.why.agentsNoModel": "مدلی برای عامل‌های فضاها انتخاب نشده است. مدیر می‌تواند در «مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی» مدلی انتخاب کند.",
+  "chat.why.agentsOff":
+    "عامل‌های فضاها یا قابلیت هوش مصنوعی لازم برای آن‌ها در سازمان شما غیرفعال است. مدیر می‌تواند آن‌ها را در بخش مدیریت فعال کند.",
+  "chat.why.agentsNoModel":
+    "مدلی برای عامل‌های فضاها انتخاب نشده است. مدیر می‌تواند در «مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی» مدلی انتخاب کند.",
   "chat.why.agentsUnavailable": "عامل‌های فضاها اکنون در دسترس نیستند. کمی بعد دوباره تلاش کنید.",
   "chat.answer.feedback": "آیا این پاسخ درست بود؟",
   "chat.answer.helpful": "مفید",
@@ -818,7 +849,8 @@ export default {
   "chat.thread.resolve": "حل کردن",
   "chat.thread.resolved": "حل‌شده",
   "chat.spaceAgent.contacts": "مسئول پاسخ‌گویی به هر موضوع",
-  "chat.spaceAgent.contactsMeans": "اگر در منابع پاسخی به پرسش مربوط به این موضوع نباشد، عامل به‌جای حدس زدن یک بار از این شخص نام می‌برد.",
+  "chat.spaceAgent.contactsMeans":
+    "اگر در منابع پاسخی به پرسش مربوط به این موضوع نباشد، عامل به‌جای حدس زدن یک بار از این شخص نام می‌برد.",
   "chat.spaceAgent.topic": "موضوع",
   "chat.spaceAgent.person": "شخص",
   "chat.spaceAgent.addContact": "افزودن موضوع",
@@ -838,7 +870,8 @@ export default {
   "chat.tooLong": "تعداد نویسه‌های پیام از حد مجاز بیشتر می‌شود.",
   "chat.tasks.new": "ایجاد کار",
   "chat.tasks.spaceHint": "همهٔ اعضای این فضا می‌توانند این کار را ببینند.",
-  "chat.tasks.invitationHint": "تا دریافت پاسخ، کار خصوصی است. پس از پذیرش یا رد آن از سوی مسئول، همهٔ اعضای فضا می‌توانند آن را ببینند.",
+  "chat.tasks.invitationHint":
+    "تا دریافت پاسخ، کار خصوصی است. پس از پذیرش یا رد آن از سوی مسئول، همهٔ اعضای فضا می‌توانند آن را ببینند.",
   "chat.tasks.personalHint": "این کار بدون انتشار در گپ، در «کارهای من» ذخیره می‌شود.",
   "chat.tasks.column": "عنوان",
   "chat.tasks.notes": "جزئیات",
@@ -888,7 +921,8 @@ export default {
   "chat.todoReminder.card": "یادآوری کار",
   "chat.meeting.arrange": "هماهنگی جلسه",
   "chat.meeting.arrangeTitle": "هماهنگی جلسه",
-  "chat.meeting.arrangeMeans": "عامل فضا فقط وضعیت آزاد یا مشغول بودن و ساعت کاری اعضا را بررسی می‌کند و هرگز عنوان رویدادها را نمی‌خواند. سپس حداکثر سه زمان را برای رأی‌گیری پیشنهاد می‌دهد.",
+  "chat.meeting.arrangeMeans":
+    "عامل فضا فقط وضعیت آزاد یا مشغول بودن و ساعت کاری اعضا را بررسی می‌کند و هرگز عنوان رویدادها را نمی‌خواند. سپس حداکثر سه زمان را برای رأی‌گیری پیشنهاد می‌دهد.",
   "chat.meeting.titleField": "عنوان جلسه",
   "chat.meeting.titlePlaceholder": "مثلاً هماهنگی عرضه در سه‌ماههٔ چهارم",
   "chat.meeting.duration": "مدت",
@@ -911,7 +945,8 @@ export default {
   "chat.meeting.reviewMinutes": "بازبینی صورت‌جلسه پیش از انتشار",
   "chat.meeting.minutesAccess": "دسترسی اعضای فضا به صورت‌جلسه",
   "chat.joinApproval": "نیاز به تأیید مدیر برای پیوستن",
-  "chat.joinApprovalMeans": "اعضایی که این فضا را می‌بینند درخواست پیوستن می‌دهند و هر مدیری می‌تواند دربارهٔ آن تصمیم بگیرد.",
+  "chat.joinApprovalMeans":
+    "اعضایی که این فضا را می‌بینند درخواست پیوستن می‌دهند و هر مدیری می‌تواند دربارهٔ آن تصمیم بگیرد.",
   "chat.requestToJoin": "درخواست پیوستن",
   "chat.joinRequested": "درخواست ارسال شد",
   "chat.pins": "پیام‌های سنجاق‌شده",
@@ -920,7 +955,8 @@ export default {
   "chat.pin.unpin": "برداشتن سنجاق",
   "chat.pin.byAgent": "سنجاق‌شده توسط عامل",
   "chat.spaceAgent.rules": "قواعد فضا و خوشامدگویی",
-  "chat.spaceAgent.rulesMeans": "این قواعد هنگام خوشامدگویی به اعضای جدید نمایش داده می‌شوند و برای گزارش خصوصی تخلف‌ها به مدیران بررسی می‌شوند.",
+  "chat.spaceAgent.rulesMeans":
+    "این قواعد هنگام خوشامدگویی به اعضای جدید نمایش داده می‌شوند و برای گزارش خصوصی تخلف‌ها به مدیران بررسی می‌شوند.",
   "chat.spaceAgent.ruleItem": "قاعدهٔ {index}",
   "chat.spaceAgent.rulePlaceholder": "قاعده‌ای روشن برای این فضا بنویسید",
   "chat.spaceAgent.addRule": "افزودن قاعده",
@@ -930,7 +966,8 @@ export default {
   "chat.spaceAgent.welcomeStart": "از کجا شروع کنیم",
   "chat.spaceAgent.welcomeStartPlaceholder": "پیوندهای مهم یا گام‌های نخست برای اعضای جدید",
   "chat.spaceAgent.actRules": "قواعد حالت مدیریت‌شده",
-  "chat.spaceAgent.actRulesMeans": "برای هر کار مشخص کنید عامل آن را مستقیم انجام دهد، به مدیران پیشنهاد دهد یا هرگز انجام ندهد.",
+  "chat.spaceAgent.actRulesMeans":
+    "برای هر کار مشخص کنید عامل آن را مستقیم انجام دهد، به مدیران پیشنهاد دهد یا هرگز انجام ندهد.",
   "chat.spaceAgent.noPersonalDrive": "عامل اختصاصی درایو شخصی برای ذخیرهٔ گزارش تصمیم‌ها ندارد.",
   "chat.spaceAgent.actNeverLocked": "عامل هرگز انجام نمی‌دهد",
   "chat.spaceAgent.ruling.free": "انجام",
@@ -944,7 +981,8 @@ export default {
   "chat.spaceAgent.act.chat_member_remove": "حذف عضو",
   "chat.spaceAgent.act.chat_conversation_update": "تغییر تنظیمات فضا",
   "chat.governance.title": "مدیریت فضا",
-  "chat.governance.means": "فقط مدیران می‌بینند. درخواست‌های پیوستن، پیشنهادهای عامل، گزارش‌های تخلف و اعضای غیرفعال را بررسی کنید.",
+  "chat.governance.means":
+    "فقط مدیران می‌بینند. درخواست‌های پیوستن، پیشنهادهای عامل، گزارش‌های تخلف و اعضای غیرفعال را بررسی کنید.",
   "chat.governance.proposals": "پیشنهادها و درخواست‌های پیوستن در انتظار بررسی",
   "chat.governance.noProposals": "هیچ پیشنهاد یا درخواست پیوستنی در انتظار بررسی نیست.",
   "chat.governance.joinFrom": "درخواست پیوستن از {name}",
@@ -1002,7 +1040,8 @@ export default {
   "chat.survey.descriptionField": "توضیح (اختیاری)",
   "chat.survey.descriptionPlaceholder": "توضیحات برای اعضایی که به پرسش‌نامه پاسخ می‌دهند",
   "chat.survey.anonymous": "پرسش‌نامهٔ ناشناس",
-  "chat.survey.anonymousMeans": "پاسخ‌ها بدون نام پاسخ‌دهندگان یا زمان ثبت ذخیره می‌شوند تا هیچ‌کس، حتی مدیران، نتواند پاسخی را به عضوی نسبت دهد.",
+  "chat.survey.anonymousMeans":
+    "پاسخ‌ها بدون نام پاسخ‌دهندگان یا زمان ثبت ذخیره می‌شوند تا هیچ‌کس، حتی مدیران، نتواند پاسخی را به عضوی نسبت دهد.",
   "chat.survey.anonymousNotice": "این پرسش‌نامه ناشناس است. پاسخ‌ها بدون نام شما یا زمان ارسال ذخیره می‌شوند.",
   "chat.survey.questionNumber": "پرسش {number}",
   "chat.survey.questionPrompt": "متن پرسش {number}",
@@ -1027,7 +1066,8 @@ export default {
   "chat.survey.submitAnswer": "ارسال خصوصی",
   "chat.survey.noTextAnswers": "پاسخ نوشتاری وجود ندارد.",
   "chat.spaceMemory.title": "حافظهٔ فضا",
-  "chat.spaceMemory.intro": "یادداشت‌های مشترک برگرفته از محتوایی که همهٔ اعضای فضا می‌توانند بخوانند. این یادداشت‌ها جدا از حافظهٔ شخصی هر فرد نگهداری می‌شوند و با تعیین عامل مدیر دیگر باقی می‌مانند.",
+  "chat.spaceMemory.intro":
+    "یادداشت‌های مشترک برگرفته از محتوایی که همهٔ اعضای فضا می‌توانند بخوانند. این یادداشت‌ها جدا از حافظهٔ شخصی هر فرد نگهداری می‌شوند و با تعیین عامل مدیر دیگر باقی می‌مانند.",
   "chat.spaceMemory.empty": "هنوز چیزی در حافظهٔ این فضا ذخیره نشده است.",
   "chat.spaceMemory.categoryLabel": "دسته",
   "chat.spaceMemory.category.decision": "تصمیم",
@@ -1068,10 +1108,13 @@ export default {
   "chat.invitations.from": "دعوت از سوی {name}",
   "chat.invitations.accept": "پذیرفتن",
   "chat.invitations.decline": "رد",
-  "chat.offline.banner": "آفلاین هستید. پیش‌نویس‌ها و پیام‌ها در این دستگاه ذخیره شده‌اند و پس از اتصال دوباره خودکار ارسال می‌شوند.",
-  "chat.offline.queued": "آفلاین هستید. {count, number} پیام در صف این دستگاه است و پس از اتصال دوباره خودکار ارسال می‌شود.",
+  "chat.offline.banner":
+    "آفلاین هستید. پیش‌نویس‌ها و پیام‌ها در این دستگاه ذخیره شده‌اند و پس از اتصال دوباره خودکار ارسال می‌شوند.",
+  "chat.offline.queued":
+    "آفلاین هستید. {count, number} پیام در صف این دستگاه است و پس از اتصال دوباره خودکار ارسال می‌شود.",
   "chat.policy.title": "خط‌مشی‌های گپ",
-  "chat.policy.lead": "پیش‌فرض‌های سازمان را برای سابقهٔ گفتگوها، انقضای خودکار پیام‌ها از طریق رابط نگهداری، پذیرش دعوت‌ها، پیام‌ها و فضاهای بیرونی، محدودیت اشتراک‌گذاری فایل و برنامه‌های شخص ثالث گپ تنظیم کنید.",
+  "chat.policy.lead":
+    "پیش‌فرض‌های سازمان را برای سابقهٔ گفتگوها، انقضای خودکار پیام‌ها از طریق رابط نگهداری، پذیرش دعوت‌ها، پیام‌ها و فضاهای بیرونی، محدودیت اشتراک‌گذاری فایل و برنامه‌های شخص ثالث گپ تنظیم کنید.",
   "chat.policy.saved": "خط‌مشی‌های گپ ذخیره شدند.",
   "chat.policy.saving": "در حال ذخیره…",
   "chat.policy.save": "ذخیرهٔ خط‌مشی‌ها",
@@ -1102,15 +1145,19 @@ export default {
   "chat.policy.appsOff": "مسدود کردن برنامه‌های شخص ثالث گپ",
   "chat.policy.thirdPartyAppsAllowlist": "شناسهٔ برنامه‌های شخص ثالث مورد اعتماد",
   "chat.policy.thirdPartyAppsAllowlistHint": "شناسهٔ اتصال‌دهنده‌ها یا برنامه‌ها با ویرگول انگلیسی جدا شود",
-  "chat.policy.trustedDomainsActive": "محدودیت دامنه‌های شرکای مورد اعتماد در سراسر سازمان فعال است و برای گپ هم اعمال می‌شود.",
-  "chat.policy.identityTrustedAppsActive": "در «امنیت › کنترل دسترسی برنامه‌ها»، دسترسی به سازمان به برنامه‌های مورد اعتماد محدود شده است.",
+  "chat.policy.trustedDomainsActive":
+    "محدودیت دامنه‌های شرکای مورد اعتماد در سراسر سازمان فعال است و برای گپ هم اعمال می‌شود.",
+  "chat.policy.identityTrustedAppsActive":
+    "در «امنیت › کنترل دسترسی برنامه‌ها»، دسترسی به سازمان به برنامه‌های مورد اعتماد محدود شده است.",
   "chat.policy.previewSweep": "پیش‌نمایش پاک‌سازی پیام‌های منقضی‌شده",
   "chat.policy.runSweep": "پاک‌سازی فوری پیام‌های منقضی‌شده",
   "chat.policy.confirmSweepPrompt": "پیام‌های واجد شرایط که مشمول نگهداری قانونی نیستند برای همیشه حذف شوند؟",
   "chat.policy.confirmSweep": "تأیید پاک‌سازی پیام‌های منقضی‌شده",
   "chat.policy.openRetention": "مدیریت قواعد و الزامات قانونی نگهداری",
-  "chat.policy.sweepPreviewResult": "پیش‌نمایش. بررسی‌شده: {checked}، در نوبت حذف: {removed}، نگهداری به حکم قانون: {holds}، نگهداری طبق قواعد: {rules}.",
-  "chat.policy.sweepResult": "پاک‌سازی انجام شد. بررسی‌شده: {checked}، حذف‌شده: {removed}، نگهداری به حکم قانون: {holds}، نگهداری طبق قواعد: {rules}.",
+  "chat.policy.sweepPreviewResult":
+    "پیش‌نمایش. بررسی‌شده: {checked}، در نوبت حذف: {removed}، نگهداری به حکم قانون: {holds}، نگهداری طبق قواعد: {rules}.",
+  "chat.policy.sweepResult":
+    "پاک‌سازی انجام شد. بررسی‌شده: {checked}، حذف‌شده: {removed}، نگهداری به حکم قانون: {holds}، نگهداری طبق قواعد: {rules}.",
   "chat.approvalCard.card": "کارت درخواست تأیید",
   "chat.approvalCard.approve": "تأیید",
   "chat.approvalCard.decline": "رد",
@@ -1122,7 +1169,8 @@ export default {
   "chat.approvalCard.status.withdrawn": "پس گرفته شد",
   "chat.approvalCard.status.expired": "منقضی شد",
   "chat.aiDisclosure.containsAi": "حاوی محتوای تولیدشده با هوش مصنوعی",
-  "chat.aiDisclosure.fileMeans": "این فایل حاوی فراداده C2PA یا GB 45438 درباره منشأ محتوای تولیدشده با هوش مصنوعی است.",
+  "chat.aiDisclosure.fileMeans":
+    "این فایل حاوی فراداده C2PA یا GB 45438 درباره منشأ محتوای تولیدشده با هوش مصنوعی است.",
   "chat.personAction.common": "گفتگوهای مشترک",
   "chat.personAction.viewCommon": "مشاهدهٔ گفتگوها",
   "chat.common.empty": "هنوز گفتگوی مشترکی ندارید",
@@ -1132,7 +1180,8 @@ export default {
   "chat.personAction.viewHistory": "مشاهدهٔ سابقهٔ گفتگو",
   "chat.formerMember": "عضو پیشین",
   "chat.deletedUser": "کاربر حذف‌شده",
-  "chat.readonly.departed": "{name} سازمان را ترک کرده است. می‌توانید سابقهٔ گفتگو را ببینید اما دیگر نمی‌توانید پیام بفرستید.",
+  "chat.readonly.departed":
+    "{name} سازمان را ترک کرده است. می‌توانید سابقهٔ گفتگو را ببینید اما دیگر نمی‌توانید پیام بفرستید.",
   "chat.readonly.erased": "حساب این کاربر حذف شده است. می‌توانید سابقهٔ گفتگو را ببینید اما دیگر نمی‌توانید پیام بفرستید.",
   "chat.recall": "پس گرفتن",
   "chat.recalledBy": "{name} پیامی را پس گرفت",
@@ -1145,9 +1194,11 @@ export default {
   "chat.bridgeWarning.dismiss": "بستن اعلان پس گرفتن پیام",
   "chat.policy.takeBack.title": "پس گرفتن و حذف پیام‌ها",
   "chat.policy.takeBack.removeLabel": "حذف (مانند Google Chat)",
-  "chat.policy.takeBack.removeMeans": "فرستندگان هر زمان می‌توانند پیام‌های خود را حذف کنند. دیگران «پیام حذف شد» را می‌بینند.",
+  "chat.policy.takeBack.removeMeans":
+    "فرستندگان هر زمان می‌توانند پیام‌های خود را حذف کنند. دیگران «پیام حذف شد» را می‌بینند.",
   "chat.policy.takeBack.recallLabel": "پس گرفتن (مانند WeChat، Feishu و DingTalk)",
-  "chat.policy.takeBack.recallMeans": "فرستندگان می‌توانند در مهلت تعیین‌شده پیام را پس بگیرند. همه می‌بینند چه کسی پیام را پس گرفته است. پس از پایان مهلت، پیام‌ها باقی می‌مانند.",
+  "chat.policy.takeBack.recallMeans":
+    "فرستندگان می‌توانند در مهلت تعیین‌شده پیام را پس بگیرند. همه می‌بینند چه کسی پیام را پس گرفته است. پس از پایان مهلت، پیام‌ها باقی می‌مانند.",
   "chat.policy.takeBack.windowLabel": "مهلت پس گرفتن",
   "chat.policy.takeBack.windowUnit": "واحد مهلت پس گرفتن",
   "chat.policy.takeBack.unitMinutes": "دقیقه",
@@ -1156,11 +1207,15 @@ export default {
   "chat.policy.takeBack.windowHint": "بین ۲ دقیقه و ۷ روز (پیش‌فرض ۲۴ ساعت).",
   "chat.policy.takeBack.reeditLabel": "فرستندگان بتوانند متن پس‌گرفته‌شده را دوباره ویرایش کنند",
   "chat.policy.takeBack.reeditMinutesLabel": "مهلت ویرایش دوباره (دقیقه، از ۱ تا ۶۰)",
-  "chat.policy.takeBack.note": "مدیران فضا همچنان می‌توانند هر پیامی را در هر زمان حذف کنند. قوانین نگهداری و الزامات حفظ قانونی داده‌ها دربارهٔ پیام‌های پس‌گرفته‌شده هم اجرا می‌شوند. این تغییر از اکنون اعمال می‌شود.",
+  "chat.policy.takeBack.note":
+    "مدیران فضا همچنان می‌توانند هر پیامی را در هر زمان حذف کنند. قوانین نگهداری و الزامات حفظ قانونی داده‌ها دربارهٔ پیام‌های پس‌گرفته‌شده هم اجرا می‌شوند. این تغییر از اکنون اعمال می‌شود.",
   "chat.policy.takeBack.helpSummary": "دربارهٔ حالت‌های حذف و پس گرفتن",
-  "chat.policy.takeBack.helpModes": "حالت حذف مانند Google Chat است. فرستندگان هر زمان می‌توانند پیام‌های خود را حذف کنند و دیگران «پیام حذف شد» را می‌بینند. حالت پس گرفتن مانند WeChat، Feishu و DingTalk است. فرستندگان فقط در مهلت تعیین‌شده می‌توانند پیام را پس بگیرند و همه می‌بینند چه کسی آن را پس گرفته است. تغییر حالت اثری بر پیام‌های قبلی ندارد.",
-  "chat.policy.takeBack.helpDefaults": "مقادیر پیش‌فرض از روال معمول محیط کار پیروی می‌کنند. ۲۴ ساعت (۱٬۴۴۰ دقیقه) برابر با پیش‌فرض سازمان‌ها در Feishu است. حداقل ۲ دقیقه و مهلت ۵ دقیقه‌ای ویرایش دوباره مانند WeChat است. حداکثر مهلت ۷ روز (۱۰٬۰۸۰ دقیقه) است.",
-  "chat.policy.takeBack.helpGuide": "برای آشنایی با نگهداری داده‌ها، حفظ قانونی و نحوهٔ پس گرفتن پیام در پل‌های بین پلتفرم‌ها، راهنمای مدیر گفتگو را ببینید.",
+  "chat.policy.takeBack.helpModes":
+    "حالت حذف مانند Google Chat است. فرستندگان هر زمان می‌توانند پیام‌های خود را حذف کنند و دیگران «پیام حذف شد» را می‌بینند. حالت پس گرفتن مانند WeChat، Feishu و DingTalk است. فرستندگان فقط در مهلت تعیین‌شده می‌توانند پیام را پس بگیرند و همه می‌بینند چه کسی آن را پس گرفته است. تغییر حالت اثری بر پیام‌های قبلی ندارد.",
+  "chat.policy.takeBack.helpDefaults":
+    "مقادیر پیش‌فرض از روال معمول محیط کار پیروی می‌کنند. ۲۴ ساعت (۱٬۴۴۰ دقیقه) برابر با پیش‌فرض سازمان‌ها در Feishu است. حداقل ۲ دقیقه و مهلت ۵ دقیقه‌ای ویرایش دوباره مانند WeChat است. حداکثر مهلت ۷ روز (۱۰٬۰۸۰ دقیقه) است.",
+  "chat.policy.takeBack.helpGuide":
+    "برای آشنایی با نگهداری داده‌ها، حفظ قانونی و نحوهٔ پس گرفتن پیام در پل‌های بین پلتفرم‌ها، راهنمای مدیر گفتگو را ببینید.",
   "chat.dropFilesHint": "فایل‌ها را برای پیوست کردن رها کنید",
   "chat.attachmentsQueue": "پیوست‌های در صف",
   "chat.upload.ready": "آماده",
@@ -1184,7 +1239,8 @@ export default {
   "chat.media.playVideo": "پخش ویدیوی {name}",
   "chat.media.closeVideo": "بستن پخش‌کنندهٔ ویدیو",
   "chat.media.videoError": "این ویدیو در این مرورگر پخش نمی‌شود.",
-  "chat.media.videoNoRange": "در این منبع ویدیو نمی‌توان به موقعیت دیگری رفت. برای دسترسی به همهٔ قابلیت‌های پخش، ویدیو را در Drive باز کنید.",
+  "chat.media.videoNoRange":
+    "در این منبع ویدیو نمی‌توان به موقعیت دیگری رفت. برای دسترسی به همهٔ قابلیت‌های پخش، ویدیو را در Drive باز کنید.",
   "chat.pinned": "سنجاق‌شده",
   "chat.pin": "سنجاق کردن",
   "chat.pinConversation": "سنجاق کردن گفتگو",
@@ -1198,7 +1254,8 @@ export default {
   "chat.searchType.file": "فایل‌ها",
   "chat.clearHistory.action": "پاک کردن سابقهٔ گفتگوی من",
   "chat.clearHistory.title": "سابقهٔ «{name}» پاک شود؟",
-  "chat.clearHistory.text": "فقط سابقهٔ این گفتگو که برای شما قابل مشاهده است از همهٔ دستگاه‌هایتان پاک می‌شود. سابقهٔ دیگر اعضا باقی می‌ماند و پیام‌های جدید طبق معمول نمایش داده می‌شوند.",
+  "chat.clearHistory.text":
+    "فقط سابقهٔ این گفتگو که برای شما قابل مشاهده است از همهٔ دستگاه‌هایتان پاک می‌شود. سابقهٔ دیگر اعضا باقی می‌ماند و پیام‌های جدید طبق معمول نمایش داده می‌شوند.",
   "chat.clearHistory.confirm": "پاک کردن سابقه",
   "chat.edit.disabled": "سازمان شما اجازهٔ ویرایش پیام‌های ارسال‌شده را نمی‌دهد.",
   "chat.edit.expiredMinutes": "تا {count, number} دقیقه پس از ارسال می‌توانید پیام را ویرایش کنید",
@@ -1213,16 +1270,19 @@ export default {
   "chat.policy.windows.editWindowMinutes": "مهلت ویرایش (دقیقه، ۰ = نامحدود، حداکثر ۱۰٬۰۸۰)",
   "chat.policy.windows.deleteEnabled": "فرستندگان بتوانند پیام‌های ارسال‌شده را حذف کنند",
   "chat.policy.windows.deleteWindowMinutes": "مهلت حذف (دقیقه، ۰ = نامحدود، حداکثر ۱۰٬۰۸۰)",
-  "chat.policy.windows.note": "مدیران فضا و سازمان همچنان می‌توانند پیام‌های سایر اعضا را بدون محدودیت زمانی مدیریت کنند.",
+  "chat.policy.windows.note":
+    "مدیران فضا و سازمان همچنان می‌توانند پیام‌های سایر اعضا را بدون محدودیت زمانی مدیریت کنند.",
   "chat.why.ephemeral": "این اقدام در گفتگوهای موقت با متن ساده در دسترس نیست.",
   "chat.why.ephemeralOff": "سازمان شما گفتگوهای موقت را غیرفعال کرده است.",
   "chat.why.ephemeralEnded": "این گفتگوی موقت پایان یافته است.",
   "chat.why.notEphemeral": "فقط گفتگوهای موقت را می‌توان برای هر دو طرف پایان داد.",
-  "chat.notice.ephemeralTimer": "{by} تنظیم کرد که پیام‌های بعدی {read} پس از خواندن (و اگر خوانده نشوند پس از {unread}) ناپدید شوند",
+  "chat.notice.ephemeralTimer":
+    "{by} تنظیم کرد که پیام‌های بعدی {read} پس از خواندن (و اگر خوانده نشوند پس از {unread}) ناپدید شوند",
   "chat.notice.ephemeralEnded": "{by} این گفتگوی موقت را برای هر دو طرف پایان داد",
   "chat.ephemeral.start": "شروع گفتگوی موقت",
   "chat.ephemeral.dialogTitle": "شروع گفتگوی موقت",
-  "chat.ephemeral.dialogLead": "گفتگویی دونفره با متن ساده و جدا از پیام‌های مستقیم معمول شما. پیام‌ها پس از خواندن یا در صورت خوانده نشدن به‌طور خودکار ناپدید می‌شوند.",
+  "chat.ephemeral.dialogLead":
+    "گفتگویی دونفره با متن ساده و جدا از پیام‌های مستقیم معمول شما. پیام‌ها پس از خواندن یا در صورت خوانده نشدن به‌طور خودکار ناپدید می‌شوند.",
   "chat.ephemeral.personLabel": "گیرنده",
   "chat.ephemeral.readTimerLabel": "ناپدید شدن پس از خواندن (ثانیه)",
   "chat.ephemeral.unreadLifetimeLabel": "ناپدید شدن در صورت خوانده نشدن (ثانیه)",
@@ -1234,14 +1294,17 @@ export default {
   "chat.ephemeral.notificationBody": "پیام ناپدیدشوندهٔ جدید",
   "chat.ephemeral.bannerTimers": "{read} پس از خواندن ناپدید می‌شود · اگر خوانده نشود پس از {unread}.",
   "chat.ephemeral.bannerEndRights": "هر یک از طرفین می‌تواند گفتگو را برای هر دو نفر پایان دهد.",
-  "chat.ephemeral.bannerLimits": "پیام‌های ناپدیدشونده جلوی گرفتن عکس از صفحه یا تهیهٔ نسخهٔ پشتیبان را نمی‌گیرند و متن کپی‌شدهٔ قبلی را پاک نمی‌کنند.",
+  "chat.ephemeral.bannerLimits":
+    "پیام‌های ناپدیدشونده جلوی گرفتن عکس از صفحه یا تهیهٔ نسخهٔ پشتیبان را نمی‌گیرند و متن کپی‌شدهٔ قبلی را پاک نمی‌کنند.",
   "chat.ephemeral.endedBanner": "این گفتگوی موقت برای هر دو طرف پایان یافته است. دیگر نمی‌توان پیام فرستاد.",
   "chat.ephemeral.timersAction": "زمان‌سنج‌ها",
   "chat.ephemeral.timersTitle": "به‌روزرسانی زمان‌سنج پیام‌های ناپدیدشونده",
-  "chat.ephemeral.timersNote": "تغییرات فقط برای پیام‌های بعدی اعمال می‌شوند. زمان ناپدید شدن پیام‌های موجود تغییر نمی‌کند.",
+  "chat.ephemeral.timersNote":
+    "تغییرات فقط برای پیام‌های بعدی اعمال می‌شوند. زمان ناپدید شدن پیام‌های موجود تغییر نمی‌کند.",
   "chat.ephemeral.endAction": "پایان برای هر دو طرف",
   "chat.ephemeral.endTitle": "گفتگوی موقت برای هر دو طرف پایان یابد؟",
-  "chat.ephemeral.endText": "با پایان گفتگو، ارسال پیام‌های بیشتر بلافاصله متوقف می‌شود و پیام‌های این نشست برای هر دو طرف حذف می‌شوند. پیام‌های مستقیم معمول شما با {name} تغییر نمی‌کند.",
+  "chat.ephemeral.endText":
+    "با پایان گفتگو، ارسال پیام‌های بیشتر بلافاصله متوقف می‌شود و پیام‌های این نشست برای هر دو طرف حذف می‌شوند. پیام‌های مستقیم معمول شما با {name} تغییر نمی‌کند.",
   "chat.ephemeral.countdownRead": "تا {remaining} دیگر ناپدید می‌شود",
   "chat.ephemeral.countdownUnread": "خوانده‌نشده · {remaining} باقی مانده",
   "chat.ephemeral.plainTextPlaceholder": "برای {name} پیامی ناپدیدشونده با متن ساده بنویسید",
@@ -1257,7 +1320,8 @@ export default {
   "chat.policy.ephemeral.minUnread": "کمترین مدت نگهداری پیام خوانده‌نشده (ثانیه)",
   "chat.policy.ephemeral.defaultUnread": "مدت پیش‌فرض نگهداری پیام خوانده‌نشده (ثانیه)",
   "chat.policy.ephemeral.maxUnread": "بیشترین مدت نگهداری پیام خوانده‌نشده (ثانیه)",
-  "chat.policy.ephemeral.note": "به‌طور پیش‌فرض خاموش است. گفتگوهای موقت از پیام‌های مستقیم عادی جدا هستند، فقط متن ساده می‌پذیرند و همواره الزامات جاری حفظ قانونی داده‌ها و قوانین نگهداری را رعایت می‌کنند.",
+  "chat.policy.ephemeral.note":
+    "به‌طور پیش‌فرض خاموش است. گفتگوهای موقت از پیام‌های مستقیم عادی جدا هستند، فقط متن ساده می‌پذیرند و همواره الزامات جاری حفظ قانونی داده‌ها و قوانین نگهداری را رعایت می‌کنند.",
   "chat.useAsEvidence": "افزودن به پروژه…",
   "chat.removeLinkPreview": "حذف پیش‌نمایش پیوند",
   "chat.preview.card": "[{kind}] {title}",
@@ -1302,7 +1366,8 @@ export default {
   "chat.linkPreview.card": "پیش‌نمایش پیوند: {title}",
   "chat.linkPreview.remove": "حذف پیش‌نمایش پیوند",
   "chat.settings.outsideLinkPreviews": "پیش‌نمایش پیوندهای خارجی که می‌فرستم",
-  "chat.settings.outsideLinkPreviewsHint": "برای پیوندهای خارجی https که می‌فرستید کارت پیش‌نمایش نشان دهید. اگر این گزینه خاموش باشد فقط پیوندها نمایش داده می‌شوند.",
+  "chat.settings.outsideLinkPreviewsHint":
+    "برای پیوندهای خارجی https که می‌فرستید کارت پیش‌نمایش نشان دهید. اگر این گزینه خاموش باشد فقط پیوندها نمایش داده می‌شوند.",
   "chat.style.title": "سبک پیام‌ها",
   "chat.style.help": "ظاهر پیام‌ها برای شما، در مرورگر و در برنامهٔ دسکتاپ.",
   "chat.style.preset": "سبک",
@@ -1335,7 +1400,8 @@ export default {
   "chat.style.compactHint": "نام‌ها فقط در گروه‌ها. زمان با اشاره به پیام.",
   "chat.style.locked": "سازمان شما سبک پیام‌ها را تعیین می‌کند.",
   "chat.style.kept": "سبک خودتان نگه داشته می‌شود و وقتی دوباره بتوانید انتخاب کنید برمی‌گردد.",
-  "chat.style.from": "{level, select, person {سبک خودتان.} group {برای گروه شما تنظیم شده است.} department {بخش شما تنظیم کرده است.} organization {سازمان شما تنظیم کرده است.} deployment {برای این فضای کاری تنظیم شده است.} other {از ظاهر فضای کاری پیروی می‌کند.}}",
+  "chat.style.from":
+    "{level, select, person {سبک خودتان.} group {برای گروه شما تنظیم شده است.} department {بخش شما تنظیم کرده است.} organization {سازمان شما تنظیم کرده است.} deployment {برای این فضای کاری تنظیم شده است.} other {از ظاهر فضای کاری پیروی می‌کند.}}",
   "chat.style.reset": "استفاده از سبک پیش‌فرض",
   "chat.style.preview": "پیش‌نمایش یک گفتگوی گروهی",
   "chat.style.sampleName": "مایا لین",
@@ -1351,7 +1417,8 @@ export default {
   "chat.style.admin.personal": "اجازه به افراد برای انتخاب سبک خودشان",
   "chat.style.admin.personalHint": "اگر خاموش باشد، همهٔ افراد مشمول سبک بالا را می‌بینند.",
   "chat.style.admin.personalDefault": "روشن است، مگر آنکه خاموشش کنید.",
-  "chat.style.admin.from": "{level, select, here {همین‌جا تنظیم شده است.} group {از یک گروه به ارث رسیده است.} department {از بخش بالاتر به ارث رسیده است.} organization {از سازمان به ارث رسیده است.} deployment {برای این فضای کاری تنظیم شده است.} other {از ظاهر فضای کاری پیروی می‌کند.}}",
+  "chat.style.admin.from":
+    "{level, select, here {همین‌جا تنظیم شده است.} group {از یک گروه به ارث رسیده است.} department {از بخش بالاتر به ارث رسیده است.} organization {از سازمان به ارث رسیده است.} deployment {برای این فضای کاری تنظیم شده است.} other {از ظاهر فضای کاری پیروی می‌کند.}}",
   "chat.style.admin.inherit": "به‌ارث‌بردن",
   "chat.style.admin.inheritStyle": "به‌ارث‌بردن سبک پیام‌ها",
   "chat.style.admin.inheritPersonal": "به‌ارث‌بردن اجازهٔ انتخاب سبک",
@@ -1361,7 +1428,8 @@ export default {
   "chat.policy.linkPreviews.withGuests": "اجازهٔ پیش‌نمایش پیوندهای خارجی در گفتگو با مهمانان",
   "chat.policy.linkPreviews.cacheMinutes": "مدت نگهداری پیش‌نمایش در حافظهٔ پنهان (دقیقه، ۰ برای غیرفعال کردن)",
   "chat.policy.linkPreviews.blockedDomains": "دامنه‌های مسدود برای پیش‌نمایش پیوند",
-  "chat.policy.linkPreviews.allowedDomains": "دامنه‌های مجاز برای پیش‌نمایش پیوند (اگر خالی باشد همهٔ دامنه‌های مسدودنشده مجازند)",
+  "chat.policy.linkPreviews.allowedDomains":
+    "دامنه‌های مجاز برای پیش‌نمایش پیوند (اگر خالی باشد همهٔ دامنه‌های مسدودنشده مجازند)",
   "chat.policy.linkPreviews.domainsHint": "example.com, docs.partner.org",
   "chat.deleteMessage": "حذف",
   "chat.linkCopied": "پیوند کپی شد",
@@ -1461,7 +1529,8 @@ export default {
   "chat.desk.file": "«{name}» را هم‌رسانی کرد",
   "chat.desk.files": "هم‌رسانی‌شده در اینجا",
   "chat.desk.headline": "{count, plural, one {# گفتگو پیام جدید دارد} other {# گفتگو پیام جدید دارند}}",
-  "chat.desk.latest": "{count, plural, =0 {{name}: {text}} one {# گفتگوی خوانده‌نشده. {name}: {text}} other {# گفتگوی خوانده‌نشده. {name}: {text}}}",
+  "chat.desk.latest":
+    "{count, plural, =0 {{name}: {text}} one {# گفتگوی خوانده‌نشده. {name}: {text}} other {# گفتگوی خوانده‌نشده. {name}: {text}}}",
   "chat.desk.like": "واکنش 👍",
   "chat.desk.liked": "👍 برای {name} ارسال شد",
   "chat.desk.lines": "آخرین پیام‌ها با {name}",
@@ -1503,5 +1572,5 @@ export default {
   "chat.secretary.invalidPost": "منشی شما نتوانست کارت را بسازد. دوباره درخواست کنید.",
   "chat.widget.messages.description": "آنچه دیگران برایتان نوشته‌اند، برای هر نفر یک حباب، با امکان پاسخ در همان‌جا.",
   "chat.widget.messages.label": "گپ",
-  "chat.shared.commenter": "امکان نظر دادن"
+  "chat.shared.commenter": "امکان نظر دادن",
 };

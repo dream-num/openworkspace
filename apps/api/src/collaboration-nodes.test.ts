@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
-import { request as httpRequest } from "node:http";
 import { mkdtempSync, rmSync } from "node:fs";
+import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { BUS_RETRY_SECONDS, createBusNetwork } from "@open-workspace/server-core/bus";
-import { accountsServer, suitePostgres, type Headers } from "./testing.ts";
+import { accountsServer, suitePostgres } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Collaboration on several machines (N4; docs/design/cluster.md, sections 6 and 14). Servers that share one database
@@ -27,18 +29,32 @@ const WORKER = { WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50" }
 type Server = Awaited<ReturnType<typeof accountsServer>>;
 
 /** A request to a server's own listener, where the Univer Server SDK's routes are, as a browser sends it. */
-function raw(port: number, method: string, path: string, headers: Headers): Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: any }> {
+function raw(
+  port: number,
+  method: string,
+  path: string,
+  headers: Headers,
+): Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: any }> {
   return new Promise((resolve, reject) => {
-    const sent = httpRequest({ host: "127.0.0.1", port, method, path, headers: { host: "127.0.0.1:4999", ...headers } }, (response) => {
-      let text = "";
-      response.setEncoding("utf8");
-      response.on("data", (chunk) => { text += chunk; });
-      response.on("end", () => {
-        let body: unknown = text;
-        try { body = JSON.parse(text); } catch { /* Not JSON. */ }
-        resolve({ status: response.statusCode ?? 0, headers: response.headers, body });
-      });
-    });
+    const sent = httpRequest(
+      { host: "127.0.0.1", port, method, path, headers: { host: "127.0.0.1:4999", ...headers } },
+      (response) => {
+        let text = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk) => {
+          text += chunk;
+        });
+        response.on("end", () => {
+          let body: unknown = text;
+          try {
+            body = JSON.parse(text);
+          } catch {
+            /* Not JSON. */
+          }
+          resolve({ status: response.statusCode ?? 0, headers: response.headers, body });
+        });
+      },
+    );
     sent.on("error", reject);
     sent.end();
   });
@@ -48,11 +64,26 @@ function raw(port: number, method: string, path: string, headers: Headers): Prom
 function upgradeStatus(port: number, path: string, headers: Headers): Promise<number> {
   return new Promise((resolve, reject) => {
     const sent = httpRequest({
-      host: "127.0.0.1", port, path,
-      headers: { host: "127.0.0.1:4999", connection: "Upgrade", upgrade: "websocket", "sec-websocket-version": "13", "sec-websocket-key": "dGhlIHNhbXBsZSBub25jZQ==", ...headers },
+      host: "127.0.0.1",
+      port,
+      path,
+      headers: {
+        host: "127.0.0.1:4999",
+        connection: "Upgrade",
+        upgrade: "websocket",
+        "sec-websocket-version": "13",
+        "sec-websocket-key": "dGhlIHNhbXBsZSBub25jZQ==",
+        ...headers,
+      },
     });
-    sent.on("response", (response) => { resolve(response.statusCode ?? 0); response.resume(); });
-    sent.on("upgrade", (response, socket) => { socket.destroy(); resolve(response.statusCode ?? 101); });
+    sent.on("response", (response) => {
+      resolve(response.statusCode ?? 0);
+      response.resume();
+    });
+    sent.on("upgrade", (response, socket) => {
+      socket.destroy();
+      resolve(response.statusCode ?? 101);
+    });
     sent.on("error", reject);
     sent.end();
   });
@@ -72,9 +103,14 @@ async function ticket(server: Server, who: Headers, unit: string) {
 
 /** A collaboration session, as the editors' client opens it: the WebSocket with its ticket, HELLO, then JOIN of the unit. */
 async function session(t: TestContext, server: Server, who: Headers, unit: string, sessionTicket: string) {
-  const socket = new WebSocket(`ws://127.0.0.1:${port(server)}/universer-api/comb/connect?unitID=${encodeURIComponent(unit)}&sessionTicket=${encodeURIComponent(sessionTicket)}`, { headers: who } as never);
+  const socket = new WebSocket(
+    `ws://127.0.0.1:${port(server)}/universer-api/comb/connect?unitID=${encodeURIComponent(unit)}&sessionTicket=${encodeURIComponent(sessionTicket)}`,
+    { headers: who } as never,
+  );
   const received: any[] = [];
-  socket.onmessage = (message) => { received.push(JSON.parse(String(message.data))); };
+  socket.onmessage = (message) => {
+    received.push(JSON.parse(String(message.data)));
+  };
   await new Promise<void>((resolve, reject) => {
     socket.onopen = () => resolve();
     socket.onerror = () => reject(new Error("The collaboration session did not open."));
@@ -93,8 +129,10 @@ async function session(t: TestContext, server: Server, who: Headers, unit: strin
   await until("JOIN", () => received.some((message) => message.cmd === 2));
   const joined = received.find((message) => message.cmd === 2);
   /** The revisions of the changesets this session was sent as they were committed. */
-  const revisions = () => received.flatMap((message) => message.cmd === 6 && message.collaMsg?.newCsEvent?.cs
-    ? [Number(message.collaMsg.newCsEvent.cs.revision)] : []);
+  const revisions = () =>
+    received.flatMap((message) =>
+      message.cmd === 6 && message.collaMsg?.newCsEvent?.cs ? [Number(message.collaMsg.newCsEvent.cs.revision)] : [],
+    );
   return { joined, received, revisions, until, closed: () => socket.readyState === WebSocket.CLOSED };
 }
 
@@ -103,11 +141,20 @@ async function people(server: Server) {
   const ada = await server.person("ada", "owner");
   const grace = await server.person("grace", "member");
   const alan = await server.person("alan", "member");
-  const made = await server.call("POST", "/workspace-api/files", { kind: "sheet", name: "Budget", parentId: null }, ada);
+  const made = await server.call(
+    "POST",
+    "/workspace-api/files",
+    { kind: "sheet", name: "Budget", parentId: null },
+    ada,
+  );
   assert.equal(made.status, 201, JSON.stringify(made.body));
   const id = made.body.id as string;
   for (const user of ["grace", "alan"]) {
-    const granted = await server.capability("drive.access.grant", { id, subject: { kind: "user", id: user }, role: "editor" }, ada);
+    const granted = await server.capability(
+      "drive.access.grant",
+      { id, subject: { kind: "user", id: user }, role: "editor" },
+      ada,
+    );
     assert.equal(granted.status, 200, JSON.stringify(granted.body));
   }
   assert.equal((await server.call("POST", `/workspace-api/files/${id}/unit`, {}, ada)).status, 200);
@@ -123,7 +170,8 @@ const read = async (server: Server, who: Headers, id: string, range: string) => 
   assert.equal(answer.status, 200, JSON.stringify(answer.body));
   return answer.body.values as unknown[][];
 };
-const revisionOf = async (server: Server, who: Headers, id: string) => (await server.call("POST", `/workspace-api/files/${id}/unit`, {}, who)).body.revision as number;
+const revisionOf = async (server: Server, who: Headers, id: string) =>
+  (await server.call("POST", `/workspace-api/files/${id}/unit`, {}, who)).body.revision as number;
 
 const testPostgres = suitePostgres();
 
@@ -147,11 +195,21 @@ for (const database of ["sqlite", "postgres"] as const) {
     const refused = await raw(port(machine), "GET", ticketPath(id), ada);
     assert.equal(refused.status, 503, JSON.stringify(refused.body));
     assert.equal(refused.headers["retry-after"], String(BUS_RETRY_SECONDS));
-    assert.deepEqual([refused.body.code, refused.body.retryable, refused.body.retryAfter], ["unavailable", true, BUS_RETRY_SECONDS]);
+    assert.deepEqual(
+      [refused.body.code, refused.body.retryable, refused.body.retryAfter],
+      ["unavailable", true, BUS_RETRY_SECONDS],
+    );
     assert.match(refused.body.message, /Nothing that was saved is lost/);
     const kept = await ticket(machine, ada, id).catch(() => undefined);
     assert.equal(kept, undefined);
-    assert.equal(await upgradeStatus(port(machine), `/universer-api/comb/connect?unitID=${id}&sessionTicket=anything-at-all-here`, ada), 503);
+    assert.equal(
+      await upgradeStatus(
+        port(machine),
+        `/universer-api/comb/connect?unitID=${id}&sessionTicket=anything-at-all-here`,
+        ada,
+      ),
+      503,
+    );
     // What was open goes on, and what is committed meanwhile is kept.
     await write(machine, ada, id, "A2", "During");
     assert.equal(await revisionOf(machine, ada, id), before + 1);
@@ -171,9 +229,18 @@ test("CL-01: two collab machines share session tickets, three people edit one sh
   const pg = await testPostgres();
   const data = mkdtempSync(join(tmpdir(), "workspace-collab-nodes-"));
   t.after(() => rmSync(data, { recursive: true, force: true }));
-  const variables = { WORKSPACE_DATA: data, WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database(), WORKSPACE_MODULES: MODULES, ...WORKER };
+  const variables = {
+    WORKSPACE_DATA: data,
+    WORKSPACE_DATABASE: "postgres",
+    WORKSPACE_DATABASE_URL: await pg.database(),
+    WORKSPACE_MODULES: MODULES,
+    ...WORKER,
+  };
   // accountsServer reads its supplied environment. A licensed qualification must reach both real SDK endpoints.
-  const issued = process.env.UNIVER_LICENSE || process.env.UNIVER_LICENSE_KEY ? { UNIVER_LICENSE: process.env.UNIVER_LICENSE ?? "", UNIVER_LICENSE_KEY: process.env.UNIVER_LICENSE_KEY ?? "" } : {};
+  const issued =
+    process.env.UNIVER_LICENSE || process.env.UNIVER_LICENSE_KEY
+      ? { UNIVER_LICENSE: process.env.UNIVER_LICENSE ?? "", UNIVER_LICENSE_KEY: process.env.UNIVER_LICENSE_KEY ?? "" }
+      : {};
   Object.assign(variables, issued);
   const network = createBusNetwork();
   const first = await accountsServer(t, variables, undefined, { bus: network.connect() });
@@ -187,18 +254,34 @@ test("CL-01: two collab machines share session tickets, three people edit one sh
   await first.database.accounts.claimAdministrator("olga@example.com", "olga");
   const state = await second.capability("exchange.collaboration.get", {}, olga);
   assert.equal(state.status, 200, JSON.stringify(state.body));
-  assert.equal((await second.capability("exchange.collaboration.get", {}, ada)).status, 403, "an organization's owner does not administer the deployment");
+  assert.equal(
+    (await second.capability("exchange.collaboration.get", {}, ada)).status,
+    403,
+    "an organization's owner does not administer the deployment",
+  );
   const several = state.body.mode === "several";
-  if (issued.UNIVER_LICENSE || issued.UNIVER_LICENSE_KEY) assert.equal(several, true, "the supplied qualification license must enable SDK pub/sub on both machines");
+  if (issued.UNIVER_LICENSE || issued.UNIVER_LICENSE_KEY)
+    assert.equal(several, true, "the supplied qualification license must enable SDK pub/sub on both machines");
   assert.ok(several || state.body.mode === "refused", JSON.stringify(state.body));
   const notes = await first.server.notes();
-  assert.equal(notes.some((note) => note.includes("needs a Univer license for several nodes") && note.includes("ows license set")), !several);
+  assert.equal(
+    notes.some((note) => note.includes("needs a Univer license for several nodes") && note.includes("ows license set")),
+    !several,
+  );
 
   // A ticket handed out by one machine opens a session on the other, once.
   const handed = await ticket(first, grace, id);
   const graceOnSecond = await session(t, second, grace, id, handed);
   assert.ok(graceOnSecond.joined);
-  assert.notEqual(await upgradeStatus(port(first), `/universer-api/comb/connect?unitID=${id}&sessionTicket=${encodeURIComponent(handed)}`, grace), 101, "a ticket opens one session");
+  assert.notEqual(
+    await upgradeStatus(
+      port(first),
+      `/universer-api/comb/connect?unitID=${id}&sessionTicket=${encodeURIComponent(handed)}`,
+      grace,
+    ),
+    101,
+    "a ticket opens one session",
+  );
   const alanOnFirst = await session(t, first, alan, id, await ticket(second, alan, id));
 
   // Three people change the sheet, through either machine; every change is confirmed in order.
@@ -214,12 +297,29 @@ test("CL-01: two collab machines share session tickets, three people edit one sh
   // fetches what it missed: nothing confirmed is lost either way.
   const all = [start + 1, start + 2, start + 3];
   if (several) {
-    for (const each of [graceOnSecond, alanOnFirst]) await each.until("every change, from both machines", () => all.every((revision) => each.revisions().includes(revision)));
+    for (const each of [graceOnSecond, alanOnFirst])
+      await each.until("every change, from both machines", () =>
+        all.every((revision) => each.revisions().includes(revision)),
+      );
   }
-  for (const each of [graceOnSecond, alanOnFirst]) assert.ok(each.revisions().every((revision) => all.includes(revision)), JSON.stringify(each.revisions()));
-  const missing = await raw(port(first), "GET", `/universer-api/snapshot/2/unit/${id}/fetchmissing?from=${start}&to=${start + 3}`, alan);
+  for (const each of [graceOnSecond, alanOnFirst])
+    assert.ok(
+      each.revisions().every((revision) => all.includes(revision)),
+      JSON.stringify(each.revisions()),
+    );
+  const missing = await raw(
+    port(first),
+    "GET",
+    `/universer-api/snapshot/2/unit/${id}/fetchmissing?from=${start}&to=${start + 3}`,
+    alan,
+  );
   assert.equal(missing.status, 200, JSON.stringify(missing.body).slice(0, 500));
-  for (const revision of all) assert.match(JSON.stringify(missing.body), new RegExp(`"revision":${revision}\\b`), `revision ${revision} among what a client fetches`);
+  for (const revision of all)
+    assert.match(
+      JSON.stringify(missing.body),
+      new RegExp(`"revision":${revision}\\b`),
+      `revision ${revision} among what a client fetches`,
+    );
 
   // One machine stops: it ends the sessions it held, whose editors reconnect to the other; editing goes on there,
   // and nothing confirmed is lost.

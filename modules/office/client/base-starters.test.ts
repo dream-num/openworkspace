@@ -8,7 +8,7 @@ test("localized smart tables keep record choices, filters, views and report bind
   const english = await loadBaseTexts("en-US");
   for (const { tag } of interfaceLanguages) {
     const text = await loadBaseTexts(tag);
-    for (const id of Object.keys(english).filter(id => id !== "views")) {
+    for (const id of Object.keys(english).filter((id) => id !== "views")) {
       const label = tag + " " + id;
       const sample = baseCollection(id, english)!;
       const collection = baseCollection(id, text)!;
@@ -21,15 +21,23 @@ test("localized smart tables keep record choices, filters, views and report bind
       for (const date of dates ?? []) assert.equal(columns.find(([key]) => key === date)?.[2], "date", label);
       const [, field, value] = focus;
       const fieldIndex = columns.findIndex(([key]) => key === field);
-      assert.ok(fieldIndex >= 0 && rows.some(row => row[fieldIndex + 1] === value), label);
+      assert.ok(fieldIndex >= 0 && rows.some((row) => row[fieldIndex + 1] === value), label);
       for (const [i, [key, , type]] of columns.entries()) {
         assert.equal(key, sample.columns[i][0], label);
         if (typeof type === "object") {
           const options = Object.values(type);
-          assert.ok(options.every((option, j) => option && options.indexOf(option) === j), label);
+          assert.ok(
+            options.every((option, j) => option && options.indexOf(option) === j),
+            label,
+          );
           for (const row of rows) assert.ok(Object.hasOwn(type, String(row[i + 1])), label);
         }
-        if (type !== "text") assert.deepEqual(rows.map(row => row[i + 1]), sample.rows.map(row => row[i + 1]), label);
+        if (type !== "text")
+          assert.deepEqual(
+            rows.map((row) => row[i + 1]),
+            sample.rows.map((row) => row[i + 1]),
+            label,
+          );
       }
       if (!report) continue;
       for (const [i, [, expression]] of report[2].entries()) {
@@ -42,7 +50,10 @@ test("localized smart tables keep record choices, filters, views and report bind
       }
       for (const [, category, metric] of [report[3], report[4]]) {
         assert.equal(typeof columns.find(([key]) => key === category)?.[2], "object", label);
-        assert.ok(columns.some(([key, , type]) => key === metric && (type === "currency" || type === "number")), label);
+        assert.ok(
+          columns.some(([key, , type]) => key === metric && (type === "currency" || type === "number")),
+          label,
+        );
       }
     }
   }

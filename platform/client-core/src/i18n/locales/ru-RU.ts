@@ -7,14 +7,16 @@ export default {
   "workspace.desktop.for.windows.aarch64": "Windows на Arm",
   "workspace.desktop.for.windows.x86_64": "Windows",
   "workspace.desktop.get": "Скачать приложение для компьютера",
-  "workspace.desktop.getLead": "{product} в отдельном приложении: ваши сообщения, файлы, календарь и звонки, а также всё новое, даже когда браузер закрыт.",
+  "workspace.desktop.getLead":
+    "{product} в отдельном приложении: ваши сообщения, файлы, календарь и звонки, а также всё новое, даже когда браузер закрыт.",
   "workspace.desktop.install": "Скачайте приложение, откройте файл и следуйте указаниям системы",
   "workspace.desktop.installed": "Уже установлено? Откройте приложение",
   "workspace.desktop.none": "В этой рабочей области пока нет приложения для компьютера. Обратитесь к администратору.",
   "workspace.desktop.others": "Для других компьютеров",
   "workspace.desktop.signsIn": "После запуска подключите его здесь в один клик",
   "workspace.desktop.asLong": "Сеанс приложения завершится одновременно с этим сеансом",
-  "workspace.desktop.asYou": "Приложение может делать от вашего имени всё, что вы можете делать здесь, и показывает ваши уведомления",
+  "workspace.desktop.asYou":
+    "Приложение может делать от вашего имени всё, что вы можете делать здесь, и показывает ваши уведомления",
   "workspace.desktop.backToApp": "Можно закрыть эту страницу и вернуться в приложение.",
   "workspace.desktop.changed": "После открытия этой страницы сменился аккаунт или организация. Обновите страницу.",
   "workspace.desktop.computer": "Компьютер",
@@ -22,15 +24,18 @@ export default {
   "workspace.desktop.connected": "Этот компьютер подключён",
   "workspace.desktop.connectLead": "Приложение {product} для компьютера запрашивает вход от вашего имени.",
   "workspace.desktop.connectTitle": "Подключить этот компьютер?",
-  "workspace.desktop.encryption": "В вашей организации требуется зашифрованное соединение. Откройте рабочую область по адресу HTTPS и повторите попытку.",
+  "workspace.desktop.encryption":
+    "В вашей организации требуется зашифрованное соединение. Откройте рабочую область по адресу HTTPS и повторите попытку.",
   "workspace.desktop.failed": "Не удалось подключить компьютер. Повторите попытку.",
   "workspace.desktop.incomplete": "Этот адрес неполный. Начните заново из приложения для компьютера.",
   "workspace.desktop.noOrganization": "Вы пока не состоите ни в одной организации, поэтому подключаться не к чему.",
   "workspace.desktop.notConnected": "Этот компьютер не был подключён",
   "workspace.desktop.off": "В вашей организации не разрешено приложение для компьютера.",
-  "workspace.desktop.onlyYours": "Подключайте компьютер, только если вы сами отправили этот запрос из приложения на своём компьютере.",
+  "workspace.desktop.onlyYours":
+    "Подключайте компьютер, только если вы сами отправили этот запрос из приложения на своём компьютере.",
   "workspace.desktop.open": "Открыть в приложении для компьютера",
-  "workspace.desktop.opening": "Открываем приложение для компьютера. Если ничего не открылось, оно не установлено на этом компьютере.",
+  "workspace.desktop.opening":
+    "Открываем приложение для компьютера. Если ничего не открылось, оно не установлено на этом компьютере.",
   "workspace.desktop.tooMany": "Слишком много попыток. Подождите минуту и попробуйте снова.",
   "workspace.capability.projects.progress.draft": "Подготовить черновик отчёта о ходе проекта",
   "workspace.capability.projects.progress.get": "Читать опубликованные отчёты о ходе проекта",
@@ -202,7 +207,8 @@ export default {
   "workspace.capability.admin.task.list": "Вывести список фоновых задач",
   "workspace.capability.admin.task.retry": "Повторить фоновую задачу",
   "workspace.capability.admin.whoCan": "Найти администраторов с нужным разрешением",
-  "workspace.capability.approvals.agent.delegation.list": "Вывести список полномочий на согласование, переданных агентам",
+  "workspace.capability.approvals.agent.delegation.list":
+    "Вывести список полномочий на согласование, переданных агентам",
   "workspace.capability.approvals.agent.delegation.set": "Настроить передачу агенту полномочий на согласование",
   "workspace.capability.approvals.approver.add": "Добавить согласующего",
   "workspace.capability.approvals.delegate.get": "Просмотреть заместителя согласующего",
@@ -347,7 +353,8 @@ export default {
   "workspace.capability.automation.flow.turnon": "Включить процесс",
   "workspace.capability.automation.flow.update": "Обновить процесс",
   "workspace.capability.automation.function.list": "Вывести список действий процесса",
-  "workspace.capability.automation.health.configureSteward": "Назначить ответственного за работоспособность подключения",
+  "workspace.capability.automation.health.configureSteward":
+    "Назначить ответственного за работоспособность подключения",
   "workspace.capability.automation.health.get": "Просмотреть состояние подключения",
   "workspace.capability.automation.health.list": "Проверить работоспособность внешнего подключения",
   "workspace.capability.automation.health.probe": "Проверить подключение пробным запросом",
@@ -361,7 +368,8 @@ export default {
   "workspace.capability.automation.outcomes.record": "Записать результат процесса",
   "workspace.capability.automation.outcomes.summary": "Просмотреть статистику результатов процесса",
   "workspace.capability.automation.outsideAgents.telemetry.record": "Записать данные об использовании внешних агентов",
-  "workspace.capability.automation.outsideAgents.telemetry.summary": "Просмотреть сводку об использовании внешних агентов",
+  "workspace.capability.automation.outsideAgents.telemetry.summary":
+    "Просмотреть сводку об использовании внешних агентов",
   "workspace.capability.automation.run.cancel": "Отменить запуск процесса",
   "workspace.capability.automation.run.get": "Просмотреть запуск процесса",
   "workspace.capability.automation.run.list": "Вывести список запусков процесса",
@@ -1402,7 +1410,8 @@ export default {
   "workspace.capability.nextcloud.account.disconnect": "Отключить учётную запись Nextcloud",
   "workspace.capability.nextcloud.account.get": "Просмотреть учётную запись Nextcloud",
   "workspace.capability.notifications.attention.act": "Выполнить действие по уведомлению",
-  "workspace.capability.notifications.attention.capalert.ack": "Подтвердить получение предупреждения о лимите уведомлений",
+  "workspace.capability.notifications.attention.capalert.ack":
+    "Подтвердить получение предупреждения о лимите уведомлений",
   "workspace.capability.notifications.attention.capalerts": "Просмотреть предупреждения о лимите уведомлений",
   "workspace.capability.notifications.attention.collapse": "Свернуть уведомление",
   "workspace.capability.notifications.attention.create": "Создать уведомление",
@@ -1596,7 +1605,8 @@ export default {
   "workspace.capability.organization.invitation.enter": "Перейти к месту назначения в приглашении",
   "workspace.capability.organization.invitation.list": "Вывести список приглашений",
   "workspace.capability.organization.invitation.revoke": "Отозвать приглашение",
-  "workspace.capability.organization.member.customattribute.list": "Вывести список пользовательских атрибутов участников",
+  "workspace.capability.organization.member.customattribute.list":
+    "Вывести список пользовательских атрибутов участников",
   "workspace.capability.organization.member.customattribute.set": "Задать пользовательский атрибут участника",
   "workspace.capability.organization.member.departments.set": "Задать отделы участника",
   "workspace.capability.organization.member.erase": "Стереть данные участника",
@@ -1803,9 +1813,11 @@ export default {
   "workspace.capability.workspace.task.cancel": "Отменить задачу рабочего пространства",
   "workspace.capability.workspace.task.get": "Просмотреть задачу рабочего пространства",
   "workspace.capability.workspace.task.list": "Вывести список задач рабочего пространства",
-  "workspace.learning.notice": "Чтобы помочь вашей организации улучшить рабочие процессы, Open Workspace по умолчанию записывает только структурные данные об использовании ИИ (идентификаторы функций, типы объектов онтологии, результаты принятия, изменения или отклонения и временные показатели). Запросы, черновики, правки и содержимое документов не собираются, пока администратор не включит сбор содержимого для вашего отдела и приложения. Вы можете в любой момент отказаться от участия или запросить удаление данных.",
+  "workspace.learning.notice":
+    "Чтобы помочь вашей организации улучшить рабочие процессы, Open Workspace по умолчанию записывает только структурные данные об использовании ИИ (идентификаторы функций, типы объектов онтологии, результаты принятия, изменения или отклонения и временные показатели). Запросы, черновики, правки и содержимое документов не собираются, пока администратор не включит сбор содержимого для вашего отдела и приложения. Вы можете в любой момент отказаться от участия или запросить удаление данных.",
   "workspace.learning.eraseTitle": "Стереть данные обучения?",
-  "workspace.learning.eraseBody": "Исходные записи для обучения будут немедленно удалены и исключены из будущих наборов данных. Это действие нельзя отменить.",
+  "workspace.learning.eraseBody":
+    "Исходные записи для обучения будут немедленно удалены и исключены из будущих наборов данных. Это действие нельзя отменить.",
   "workspace.learning.erase": "Стереть данные",
   "workspace.date.choose": "Выбрать дату",
   "workspace.time.choose": "Выбрать время",
@@ -1948,9 +1960,11 @@ export default {
   "workspace.search.fields.comment": "Комментарии",
   "workspace.comments": "Комментарии",
   "workspace.fileNotifications.comments.all": "Все комментарии",
-  "workspace.fileNotifications.comments.all.hint": "Вы будете получать уведомления обо всех новых комментариях и ответах",
+  "workspace.fileNotifications.comments.all.hint":
+    "Вы будете получать уведомления обо всех новых комментариях и ответах",
   "workspace.fileNotifications.comments.yours": "Комментарии для вас",
-  "workspace.fileNotifications.comments.yours.hint": "Вы получите уведомления об @упоминаниях и ответах на ваши комментарии",
+  "workspace.fileNotifications.comments.yours.hint":
+    "Вы получите уведомления об @упоминаниях и ответах на ваши комментарии",
   "workspace.fileNotifications.comments.none": "Нет",
   "workspace.fileNotifications.edits.none": "Нет",
   "workspace.fileNotifications.comments.none.hint": "Вы не будете получать уведомления о комментариях в этом файле",
@@ -2032,7 +2046,8 @@ export default {
   "workspace.attention.defaultText.noUndoConfirmed": "После подтверждения отмена невозможна.",
   "workspace.attention.defaultText.undoDocument": "Подтверждённые изменения в документе можно отменить за один шаг.",
   "workspace.attention.defaultText.reopenDecision": "Если условия изменятся, принятые решения можно пересмотреть.",
-  "workspace.attention.defaultText.expiredDraft": "Черновики с истёкшим сроком действия восстановить нельзя. При необходимости попросите агента создать новый черновик.",
+  "workspace.attention.defaultText.expiredDraft":
+    "Черновики с истёкшим сроком действия восстановить нельзя. При необходимости попросите агента создать новый черновик.",
   "workspace.attention.factType.request": "Запрос",
   "workspace.attention.factType.document": "Документ",
   "workspace.interface.createDoc": "Документ",
@@ -2083,7 +2098,8 @@ export default {
   "workspace.history.retry": "Повторить",
   "workspace.resourceCard.retry": "Повторить",
   "workspace.search.tryAgain": "Попробуйте другое ключевое слово или уберите фильтр.",
-  "workspace.search.hint": "Введите ключевое слово для поиска по приложениям или выберите тип файла для просмотра Диска.",
+  "workspace.search.hint":
+    "Введите ключевое слово для поиска по приложениям или выберите тип файла для просмотра Диска.",
   "workspace.search.close": "Закрыть",
   "workspace.close": "Закрыть",
   "workspace.picker.close": "Закрыть",
@@ -2138,7 +2154,8 @@ export default {
   "workspace.editor.otherPeople": "Другие пользователи в файле",
   "workspace.firstDay.findColleague": "Найти коллегу",
   "workspace.firstDay.guide": "Начало работы с Open Workspace",
-  "workspace.firstDay.guideText": "Ваши файлы хранятся на Диске. Откройте файл для работы или нажмите «Поделиться», чтобы пригласить кого-нибудь. Откройте агента и изучите его предложения. Вы сами решаете, какие из них он выполнит.",
+  "workspace.firstDay.guideText":
+    "Ваши файлы хранятся на Диске. Откройте файл для работы или нажмите «Поделиться», чтобы пригласить кого-нибудь. Откройте агента и изучите его предложения. Вы сами решаете, какие из них он выполнит.",
   "workspace.firstDay.unavailable": "Эта ссылка недоступна в вашей рабочей области.",
   "workspace.editorActions": "Другие действия",
   "workspace.embedConflict": "Файл изменился. Загрузите его заново, чтобы открыть последнюю версию.",
@@ -2191,18 +2208,22 @@ export default {
   "workspace.voice.reviewed": "Расшифровка готова к проверке",
   "workspace.voice.limit": "Достигнут лимит времени голосового ввода. Проверьте расшифровку перед отправкой.",
   "workspace.voice.cancelled": "Голосовой ввод отменён",
-  "workspace.voice.permission": "Доступ к микрофону запрещён. Разрешите его в настройках этого сайта в браузере и повторите попытку.",
+  "workspace.voice.permission":
+    "Доступ к микрофону запрещён. Разрешите его в настройках этого сайта в браузере и повторите попытку.",
   "workspace.voice.microphone": "Микрофон недоступен. Подключите его и повторите попытку.",
   "workspace.voice.interrupted": "Микрофон отключился. Вы можете проверить распознанные слова.",
   "workspace.voice.connection": "Соединение прервано. Вы можете проверить распознанные слова.",
   "workspace.voice.unavailable": "Голосовой ввод недоступен.",
-  "workspace.voice.deviceFailed": "Браузеру не удалось распознать речь на этом устройстве. Вы можете проверить распознанные слова.",
-  "workspace.voice.packNeeded": "Распознавание речи для языка «{language}» ещё не установлено на этом устройстве. Скачайте его в настройках голосового ввода.",
+  "workspace.voice.deviceFailed":
+    "Браузеру не удалось распознать речь на этом устройстве. Вы можете проверить распознанные слова.",
+  "workspace.voice.packNeeded":
+    "Распознавание речи для языка «{language}» ещё не установлено на этом устройстве. Скачайте его в настройках голосового ввода.",
   "workspace.voice.install": "Скачать распознавание речи для языка «{language}»",
   "workspace.voice.installing": "Загрузка распознавания речи для языка «{language}»",
   "workspace.voice.installFailed": "Загрузка не завершена. Повторите попытку.",
   "workspace.accessRemoved": "У вас больше нет доступа к этому файлу",
-  "workspace.accessRemovedHint": "Владелец или управляющий изменил список тех, кто может открыть файл. Запросите у него доступ, чтобы продолжить работу.",
+  "workspace.accessRemovedHint":
+    "Владелец или управляющий изменил список тех, кто может открыть файл. Запросите у него доступ, чтобы продолжить работу.",
   "workspace.localUser": "Локальный пользователь",
   "workspace.account": "Аккаунт",
   "workspace.actionsForName": "Действия для {name}",
@@ -2250,7 +2271,8 @@ export default {
   "workspace.pauseDurationHours": "{count, plural, one {# час} few {# часа} many {# часов} other {# часа}}",
   "workspace.doNotDisturb": "Не беспокоить",
   "workspace.doNotDisturbOn": "Включён режим «Не беспокоить»",
-  "workspace.quiet.hint": "Приостановите показ всплывающих окон и push-уведомлений рабочей области. Сообщения останутся доступны, а ассистент продолжит работу.",
+  "workspace.quiet.hint":
+    "Приостановите показ всплывающих окон и push-уведомлений рабочей области. Сообщения останутся доступны, а ассистент продолжит работу.",
   "workspace.quiet.minutesLeft": "Осталось около {minutes} мин",
   "workspace.quiet.hoursLeft": "Осталось около {hours} ч",
   "workspace.quiet.hoursMinutesLeft": "Осталось около {hours} ч {minutes} мин",
@@ -2264,14 +2286,16 @@ export default {
   "workspace.quiet.update": "Обновить",
   "workspace.resumeNotifications": "Возобновить уведомления",
   "workspace.quiet.endManual": "Завершить ручную паузу",
-  "workspace.quiet.focus": "В календаре назначено время для сосредоточенной работы. Уведомления приостановлены до {time}.",
+  "workspace.quiet.focus":
+    "В календаре назначено время для сосредоточенной работы. Уведомления приостановлены до {time}.",
   "workspace.quiet.manual": "Приостановлено вручную до {time}.",
   "workspace.cancel": "Отмена",
   "workspace.share.cancel": "Отмена",
   "workspace.annotator.cancel": "Отмена",
   "workspace.clearSearch": "Очистить поиск",
   "workspace.commentOnly": "Только комментарии",
-  "workspace.commentOnlyMeans": "Вы можете просматривать и комментировать файл, но не изменять его. Запросите у владельца права на редактирование.",
+  "workspace.commentOnlyMeans":
+    "Вы можете просматривать и комментировать файл, но не изменять его. Запросите у владельца права на редактирование.",
   "workspace.connectADevice": "Подключить устройство",
   "workspace.connecting": "Попытка подключения…",
   "workspace.keptHere": "Нет подключения, изменения хранятся на этом компьютере",
@@ -2283,9 +2307,11 @@ export default {
   "workspace.consentDeclined": "Доступ не предоставлен",
   "workspace.consentDone": "Вы вошли в аккаунт",
   "workspace.consentIn": "В организации «{name}»",
-  "workspace.consentOrganizationOnly": "Приложение {app} будет работать только в организации «{organization}». Для использования в другой вашей организации предоставьте доступ и там.",
+  "workspace.consentOrganizationOnly":
+    "Приложение {app} будет работать только в организации «{organization}». Для использования в другой вашей организации предоставьте доступ и там.",
   "workspace.grantDuration": "Срок действия",
-  "workspace.grantNotice": "Приложение сможет выполнять только выбранные ниже действия в пределах ваших прав. Позднее в аккаунте можно отозвать каждое разрешение отдельно.",
+  "workspace.grantNotice":
+    "Приложение сможет выполнять только выбранные ниже действия в пределах ваших прав. Позднее в аккаунте можно отозвать каждое разрешение отдельно.",
   "workspace.grantSelect": "Выберите, к чему предоставить доступ приложению {app}",
   "workspace.grantSelectAll": "Выбрать все",
   "workspace.grantDetails": "Посмотреть сведения о доступе",
@@ -2300,12 +2326,16 @@ export default {
   "workspace.grantEvery.drive.file": "все доступные файлы",
   "workspace.grantEvery.drive.folder": "все доступные папки",
   "workspace.grantAllResources": "все доступные ресурсы этого типа",
-  "workspace.grantAllowItems": "Разрешить {count, plural, one {# действие} few {# действия} many {# действий} other {# действия}}",
+  "workspace.grantAllowItems":
+    "Разрешить {count, plural, one {# действие} few {# действия} many {# действий} other {# действия}}",
   "workspace.grantAllowOnce": "Разрешить один раз: {action}",
-  "workspace.grantAllowDays": "Разрешить на {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}: {action}",
+  "workspace.grantAllowDays":
+    "Разрешить на {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}: {action}",
   "workspace.grantAllowUntilRevoked": "Разрешить до отзыва: {action}",
-  "workspace.grantEverything": "Разрешить приложению {app} все указанные выше действия со всеми доступными вам ресурсами в организации «{organization}»",
-  "workspace.grantEverythingWarning": "Это широкие полномочия. Приложение {app} не указало конкретных объектов и не будет запрашивать подтверждение повторно. Пока действует разрешение, оно сможет во всех приложениях читать, изменять, отправлять и удалять всё, на что распространяются эти права. Снимите флажок, чтобы подключить {app} без доступа. Тогда оно будет запрашивать доступ к каждому нужному объекту отдельно.",
+  "workspace.grantEverything":
+    "Разрешить приложению {app} все указанные выше действия со всеми доступными вам ресурсами в организации «{organization}»",
+  "workspace.grantEverythingWarning":
+    "Это широкие полномочия. Приложение {app} не указало конкретных объектов и не будет запрашивать подтверждение повторно. Пока действует разрешение, оно сможет во всех приложениях читать, изменять, отправлять и удалять всё, на что распространяются эти права. Снимите флажок, чтобы подключить {app} без доступа. Тогда оно будет запрашивать доступ к каждому нужному объекту отдельно.",
   "workspace.grantEverythingAction": "все действия в рамках этих разрешений",
   "workspace.grantConnectOnly": "Подключить без доступа",
   "workspace.grantAct.reach": "{form, select, other {Просмотреть {resource}}}",
@@ -2363,13 +2393,15 @@ export default {
   "workspace.grantAct.resume": "{form, select, other {Возобновить {resource}}}",
   "workspace.grantAct.cancel": "{form, select, other {Отменить {resource}}}",
   "workspace.grantAct.use_connection": "{form, select, other {Использовать {resource}}}",
-  "workspace.grantAct.send_external": "{form, select, other {Отправить данные за пределы рабочей области через {resource}}}",
+  "workspace.grantAct.send_external":
+    "{form, select, other {Отправить данные за пределы рабочей области через {resource}}}",
   "workspace.grantAct.call_paid": "{form, select, other {Использовать {resource} за плату}}",
   "workspace.grantAct.connect": "{form, select, other {Подключить {resource}}}",
   "workspace.grantAct.disconnect": "{form, select, other {Отключить {resource}}}",
   "workspace.grantAct.test_connection": "{form, select, other {Проверить подключение к «{resource}»}}",
   "workspace.grantAct.verify_domain": "{form, select, other {Подтвердить право собственности на {resource}}}",
-  "workspace.grantAct.issue_recovery_link": "{form, select, other {Создать ссылку для восстановления ресурса «{resource}»}}",
+  "workspace.grantAct.issue_recovery_link":
+    "{form, select, other {Создать ссылку для восстановления ресурса «{resource}»}}",
   "workspace.grantAct.rotate": "{form, select, other {Заменить учётные данные для ресурса «{resource}»}}",
   "workspace.grantAct.approve": "{form, select, other {Одобрить {resource}}}",
   "workspace.grantAct.decline": "{form, select, other {Отклонить {resource}}}",
@@ -2390,9 +2422,11 @@ export default {
   "workspace.grantRecipients": "Получатели: {names}",
   "workspace.grantConfirm": "Подтверждать каждое использование",
   "workspace.consentRead": "Просматривать ваши файлы, их содержимое и справочник организации",
-  "workspace.consentTrust": "Убедитесь, что доверяете приложению {app}. Проверить и отозвать доступ можно в любое время в аккаунте.",
+  "workspace.consentTrust":
+    "Убедитесь, что доверяете приложению {app}. Проверить и отозвать доступ можно в любое время в аккаунте.",
   "workspace.trustTerminal": "Доверять этому терминалу",
-  "workspace.trustTerminalHelp": "Пока вы доверяете терминалу, приложение {app} без запроса выполняет действия, обычно требующие подтверждения, например удаление навсегда или отправку за пределы рабочей области. Запреты организации остаются в силе. Отозвать доверие можно в любое время в разделе «Разрешения и подтверждения».",
+  "workspace.trustTerminalHelp":
+    "Пока вы доверяете терминалу, приложение {app} без запроса выполняет действия, обычно требующие подтверждения, например удаление навсегда или отправку за пределы рабочей области. Запреты организации остаются в силе. Отозвать доверие можно в любое время в разделе «Разрешения и подтверждения».",
   "workspace.trustFor": "На срок",
   "workspace.trust.PT1H": "1 час",
   "workspace.trust.PT8H": "8 часов",
@@ -2406,14 +2440,17 @@ export default {
   "workspace.consentGroups": "Просматривать список ваших групп в организации «{name}»",
   "workspace.consentOpenid": "Узнавать, кто вы в {product}",
   "workspace.consentProfile": "Просматривать ваше имя и фото профиля",
-  "workspace.consentSignInAgain": "Для входа в приложение {app} сначала нужно повторно войти в аккаунт. Затем вы вернётесь сюда.",
-  "workspace.consentSignInOnly": "Приложение {app} добавили администраторы организации «{organization}». Войти могут только её участники.",
+  "workspace.consentSignInAgain":
+    "Для входа в приложение {app} сначала нужно повторно войти в аккаунт. Затем вы вернётесь сюда.",
+  "workspace.consentSignInOnly":
+    "Приложение {app} добавили администраторы организации «{organization}». Войти могут только её участники.",
   "workspace.consentSignInTo": "Войти в {app}",
   "workspace.consentSigningIn": "Вход в {app}…",
   "workspace.consentWillShare": "{product} передаст приложению {app} следующие данные:",
   "workspace.endSessionFailed": "Не удалось выйти из аккаунта. Повторите попытку.",
   "workspace.endSessionLead": "Одно из приложений, в которое вы вошли, запросило выход и из {product}.",
-  "workspace.endSessionNote": "Если выйти здесь, сеанс {product} в этом браузере завершится. Сеансы в других приложениях останутся активными.",
+  "workspace.endSessionNote":
+    "Если выйти здесь, сеанс {product} в этом браузере завершится. Сеансы в других приложениях останутся активными.",
   "workspace.endSessionSignOut": "Выйти",
   "workspace.signOut": "Выйти",
   "workspace.owed.signOut": "Выйти",
@@ -2459,8 +2496,10 @@ export default {
   "workspace.fileName": "Имя файла",
   "workspace.fileUnavailable": "Файл недоступен",
   "workspace.fileWillBeDeleted": "Объект «{name}» будет удалён навсегда. Восстановить его не получится.",
-  "workspace.filesOwnedByOtherPeopleAppear": "Когда рабочая область подключится к серверу, здесь появятся файлы других пользователей.",
-  "workspace.folderWillBeDeleted": "Объект «{name}» и всё его содержимое будут удалены навсегда. Восстановить их не получится.",
+  "workspace.filesOwnedByOtherPeopleAppear":
+    "Когда рабочая область подключится к серверу, здесь появятся файлы других пользователей.",
+  "workspace.folderWillBeDeleted":
+    "Объект «{name}» и всё его содержимое будут удалены навсегда. Восстановить их не получится.",
   "workspace.gridView": "Сетка",
   "workspace.helpFeedback": "Справка и отзывы",
   "workspace.hideAllTemplates": "Скрыть все шаблоны",
@@ -2476,7 +2515,8 @@ export default {
   "workspace.importing": "Импорт…",
   "workspace.invitationTo": "Приглашение в {name}",
   "workspace.invitedBy": "{name} приглашает вас в {organization}.",
-  "workspace.itemsWillBeDeleted": "{count, plural, one {# объект будет удалён навсегда без возможности восстановления.} few {# объекта будут удалены навсегда без возможности восстановления.} many {# объектов будут удалены навсегда без возможности восстановления.} other {# объекта будут удалены навсегда без возможности восстановления.}}",
+  "workspace.itemsWillBeDeleted":
+    "{count, plural, one {# объект будет удалён навсегда без возможности восстановления.} few {# объекта будут удалены навсегда без возможности восстановления.} many {# объектов будут удалены навсегда без возможности восстановления.} other {# объекта будут удалены навсегда без возможности восстановления.}}",
   "workspace.join": "Присоединиться",
   "workspace.kind.folder.label": "Папка",
   "workspace.picker.path": "Папка",
@@ -2514,7 +2554,8 @@ export default {
   "workspace.moreOptions": "Другие параметры",
   "workspace.moreOptions2": "другие параметры",
   "workspace.move": "Переместить",
-  "workspace.moveItems": "{count, plural, one {Переместить # элемент} few {Переместить # элемента} many {Переместить # элементов} other {Переместить # элемента}}",
+  "workspace.moveItems":
+    "{count, plural, one {Переместить # элемент} few {Переместить # элемента} many {Переместить # элементов} other {Переместить # элемента}}",
   "workspace.moveName": "Переместить «{name}»",
   "workspace.movedToTrash": "Перемещено в корзину",
   "workspace.myFiles": "Мои файлы",
@@ -2532,7 +2573,8 @@ export default {
   "workspace.noKindsYet": "Пока нет файлов типа «{lowerNoun}»",
   "workspace.noMatchingKinds": "Нет совпадений для «{lowerNoun}»",
   "workspace.noOrganization": "Вы ещё не состоите в организации",
-  "workspace.noOrganizationLead": "Вы вошли в аккаунт, но не состоите ни в одной организации этой рабочей области. Попросите администратора отправить приглашение на адрес, с которым вы вошли.",
+  "workspace.noOrganizationLead":
+    "Вы вошли в аккаунт, но не состоите ни в одной организации этой рабочей области. Попросите администратора отправить приглашение на адрес, с которым вы вошли.",
   "workspace.notSupportedByTheInstalledEditor": "Установленный редактор пока не поддерживает эту функцию",
   "workspace.offline": "Не в сети",
   "workspace.openAFile": "Открыть файл",
@@ -2550,16 +2592,21 @@ export default {
   "workspace.owner.others": "Я не владелец",
   "workspace.place.local.kept": "Сохранено на устройстве",
   "workspace.place.local.name": "Локальная рабочая область",
-  "workspace.place.local.note": "Файлы этой рабочей области хранятся на этом устройстве и открываются без подключения к сети.",
-  "workspace.unavailable.kept": "Файлы, которые вы здесь открываете, хранятся на этом компьютере. Это можно изменить в настройках.",
-  "workspace.unavailable.local": "Файлы этой рабочей области хранятся на этом устройстве и открываются без подключения к сети.",
+  "workspace.place.local.note":
+    "Файлы этой рабочей области хранятся на этом устройстве и открываются без подключения к сети.",
+  "workspace.unavailable.kept":
+    "Файлы, которые вы здесь открываете, хранятся на этом компьютере. Это можно изменить в настройках.",
+  "workspace.unavailable.local":
+    "Файлы этой рабочей области хранятся на этом устройстве и открываются без подключения к сети.",
   "workspace.place.local.saved": "Сохранено локально",
   "workspace.place.server.kept": "Хранится на сервере",
   "workspace.place.server.name": "Сервер рабочей области",
-  "workspace.place.server.note": "Файлы хранятся на сервере рабочей области и открываются в любом браузере, у которого есть доступ к серверу.",
+  "workspace.place.server.note":
+    "Файлы хранятся на сервере рабочей области и открываются в любом браузере, у которого есть доступ к серверу.",
   "workspace.place.server.saved": "Сохранено на Диске",
   "workspace.planned.notYet": "Пока недоступно",
-  "workspace.planned.note": "Место в рабочей области зарезервировано, но функция ещё не реализована. Здесь не хранятся данные.",
+  "workspace.planned.note":
+    "Место в рабочей области зарезервировано, но функция ещё не реализована. Здесь не хранятся данные.",
   "workspace.planned.title": "Скоро появится {app}",
   "workspace.productHome": "Главная страница {name}",
   "workspace.productMenu": "Меню {name}",
@@ -2568,9 +2615,11 @@ export default {
   "workspace.removeStar": "Снять отметку",
   "workspace.rename": "Переименовать",
   "workspace.retrySave": "Повторить сохранение",
-  "workspace.coversUnconfigured": "Показаны значки файлов. Администратор развёртывания может подключить дополнительный сервис обложек.",
+  "workspace.coversUnconfigured":
+    "Показаны значки файлов. Администратор развёртывания может подключить дополнительный сервис обложек.",
   "workspace.coversUnavailable": "Сервис обложек недоступен. До восстановления работы отображаются значки файлов.",
-  "workspace.runPnpmBuildRenderOnceAnd": "Сервису обложек нужна страница рендеринга. Соберите её командой pnpm build:render.",
+  "workspace.runPnpmBuildRenderOnceAnd":
+    "Сервису обложек нужна страница рендеринга. Соберите её командой pnpm build:render.",
   "workspace.searchResults": "Результаты поиска",
   "workspace.picker.results": "Результаты поиска",
   "workspace.searchShortcut": "Нажмите / или {key}, чтобы найти файлы на странице.",
@@ -2589,10 +2638,14 @@ export default {
   "workspace.share.aFolder": "папка",
   "workspace.share.addPeopleAndGroups": "Добавить пользователей и группы",
   "workspace.share.anyoneInAudience": "Все в {name}",
-  "workspace.share.anyoneInOrganization.commenter": "Все участники организации, у которых есть ссылка, могут комментировать",
-  "workspace.share.anyoneInOrganization.editor": "Все участники организации, у которых есть ссылка, могут редактировать",
-  "workspace.share.anyoneInOrganization.manager": "Все участники организации, у которых есть ссылка, могут управлять ресурсом",
-  "workspace.share.anyoneInOrganization.viewer": "Все участники организации, у которых есть ссылка, могут просматривать ресурс",
+  "workspace.share.anyoneInOrganization.commenter":
+    "Все участники организации, у которых есть ссылка, могут комментировать",
+  "workspace.share.anyoneInOrganization.editor":
+    "Все участники организации, у которых есть ссылка, могут редактировать",
+  "workspace.share.anyoneInOrganization.manager":
+    "Все участники организации, у которых есть ссылка, могут управлять ресурсом",
+  "workspace.share.anyoneInOrganization.viewer":
+    "Все участники организации, у которых есть ссылка, могут просматривать ресурс",
   "workspace.share.atLeast.commenter": "От комментаторов и выше",
   "workspace.share.atLeast.editor": "От редакторов и выше",
   "workspace.share.atLeast.manager": "Только управляющие",
@@ -2607,8 +2660,10 @@ export default {
   "workspace.share.fromFolder": "От «{name}»",
   "workspace.share.generalAccess": "Общий доступ",
   "workspace.share.help": "Справка",
-  "workspace.share.inviteAsGuestBlockedDomain": "Пользователь {name} ({email}) не входит в рабочую область, а {domain} отсутствует в списке доверенных доменов партнёров организации. Прежде чем пригласить пользователя в качестве гостя, добавьте {domain} в разделе «Администрирование › Безопасность › Доверенные домены».",
-  "workspace.share.inviteAsGuestFirst": "Сначала отправьте гостевое приглашение. Пользователь {name} ({email}) ещё не состоит в этой рабочей области. Прежде чем открыть доступ к файлу, пригласите пользователя в качестве гостя с учётом правил организации для доверенных доменов.",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "Пользователь {name} ({email}) не входит в рабочую область, а {domain} отсутствует в списке доверенных доменов партнёров организации. Прежде чем пригласить пользователя в качестве гостя, добавьте {domain} в разделе «Администрирование › Безопасность › Доверенные домены».",
+  "workspace.share.inviteAsGuestFirst":
+    "Сначала отправьте гостевое приглашение. Пользователь {name} ({email}) ещё не состоит в этой рабочей области. Прежде чем открыть доступ к файлу, пригласите пользователя в качестве гостя с учётом правил организации для доверенных доменов.",
   "workspace.share.limitedByDrive": "Ограничено настройками общего диска",
   "workspace.share.limitedByFolder": "Ограничено настройками «{name}»",
   "workspace.share.limitedByPolicy": "Ограничено правилами вашей организации",
@@ -2648,39 +2703,50 @@ export default {
   "workspace.brand.pillar.context": "Общий контекст ИИ",
   "workspace.brand.pillar.record": "Решения и журнал аудита",
   "workspace.brand.pillar.sovereign": "На вашем сервере, под вашим контролем",
-  "workspace.brand.positioning": "Единое пространство, где ваша команда и ИИ-агенты работают вместе, на вашей собственной инфраструктуре.",
+  "workspace.brand.positioning":
+    "Единое пространство, где ваша команда и ИИ-агенты работают вместе, на вашей собственной инфраструктуре.",
   "workspace.brand.showcaseLabel": "О продукте {product}",
   "workspace.signIn": "Войти",
   "workspace.signInError.denied": "Вход отменён.",
   "workspace.signInError.failed": "Не удалось войти. Повторите попытку.",
-  "workspace.signInError.notAllowed": "У этого аккаунта нет доступа к рабочей области. Обратитесь за доступом к администратору.",
+  "workspace.signInError.notAllowed":
+    "У этого аккаунта нет доступа к рабочей области. Обратитесь за доступом к администратору.",
   "workspace.sort.modified": "Последнее изменение",
   "workspace.sort.modifiedByMe": "Последнее изменение мной",
   "workspace.sort.opened": "Последнее открытие мной",
   "workspace.sort.title": "Название",
   "workspace.sortOptions": "Параметры сортировки",
   "workspace.startANewKind": "Создать: {lowerNoun}",
-  "workspace.startTheWorkspaceServerPnpmServe": "Запустите сервер рабочей области (pnpm serve), чтобы увидеть обложки, созданные по содержимому файлов.",
+  "workspace.startTheWorkspaceServerPnpmServe":
+    "Запустите сервер рабочей области (pnpm serve), чтобы увидеть обложки, созданные по содержимому файлов.",
   "workspace.switchOrganization": "Сменить организацию",
   "workspace.templateGallery": "Галерея шаблонов",
   "workspace.theAppThatOpensThisFile": "Приложение для открытия этого файла не установлено",
-  "workspace.theFileCouldNotBeExported": "Не удалось экспортировать файл. Убедитесь, что сервер рабочей области запущен и квота экспорта не исчерпана.",
-  "workspace.theFileCouldNotBeImported": "Не удалось импортировать файл. Проверьте его формат и убедитесь, что сервер рабочей области запущен.",
-  "workspace.theWorkspaceServerDrawsAFiles": "После редактирования и закрытия файла сервер рабочей области создаёт обложку на основе сохранённого содержимого.",
-  "workspace.theWorkspaceServerNeedsChromeChromium": "Сервису обложек нужен Chrome или Chromium для создания обложек файлов.",
+  "workspace.theFileCouldNotBeExported":
+    "Не удалось экспортировать файл. Убедитесь, что сервер рабочей области запущен и квота экспорта не исчерпана.",
+  "workspace.theFileCouldNotBeImported":
+    "Не удалось импортировать файл. Проверьте его формат и убедитесь, что сервер рабочей области запущен.",
+  "workspace.theWorkspaceServerDrawsAFiles":
+    "После редактирования и закрытия файла сервер рабочей области создаёт обложку на основе сохранённого содержимого.",
+  "workspace.theWorkspaceServerNeedsChromeChromium":
+    "Сервису обложек нужен Chrome или Chromium для создания обложек файлов.",
   "workspace.thisActionIsUnavailableForThe": "Это действие недоступно для выбранных объектов.",
-  "workspace.thisWorkspaceHasNoAccountsEveryone": "В этой рабочей области нет аккаунтов. Все, кто её открывает, работают от имени одного пользователя.",
+  "workspace.thisWorkspaceHasNoAccountsEveryone":
+    "В этой рабочей области нет аккаунтов. Все, кто её открывает, работают от имени одного пользователя.",
   "workspace.thisWorkspaceHasNoWayOf": "В этой рабочей области не настроен ни один способ входа.",
   "workspace.toContinueToOpenWorkspace": "чтобы перейти в {product}",
   "workspace.panelLoading": "Открытие панели…",
   "workspace.panelLoadFailed": "Не удалось загрузить панель.",
-  "workspace.panelReloadRequired": "Не удалось загрузить панель. Сохраните изменения и обновите страницу, чтобы повторить попытку.",
+  "workspace.panelReloadRequired":
+    "Не удалось загрузить панель. Сохраните изменения и обновите страницу, чтобы повторить попытку.",
   "workspace.panelResize": "Изменить размер боковой панели",
   "workspace.tryAgain": "Попробовать снова",
-  "workspace.unavailable.agent": "Эта страница используется приложением. Для выполнения действия откройте документ самостоятельно.",
+  "workspace.unavailable.agent":
+    "Эта страница используется приложением. Для выполнения действия откройте документ самостоятельно.",
   "workspace.unavailable.files": "Доступно в списке файлов",
   "workspace.unavailable.offline": "Для этого запустите сервер рабочей области (pnpm serve)",
-  "workspace.unavailable.organization": "В вашей организации эта функция недоступна. Администратор может включить её в разделе «Администрирование».",
+  "workspace.unavailable.organization":
+    "В вашей организации эта функция недоступна. Администратор может включить её в разделе «Администрирование».",
   "workspace.unavailable.pageless": "Доступно в формате без страниц",
   "workspace.unavailable.pages": "Доступно в документах с разбивкой на страницы",
   "workspace.unavailable.planned": "Запланировано на более поздний этап",
@@ -2693,20 +2759,25 @@ export default {
   "workspace.upload.image": "Изображение {type}",
   "workspace.upload.video": "Видео {type}",
   "workspace.versionHistory": "История версий",
-  "workspace.viewOnlyMeans": "Вы можете просматривать файл, но не изменять его. Запросите у владельца права на редактирование.",
+  "workspace.viewOnlyMeans":
+    "Вы можете просматривать файл, но не изменять его. Запросите у владельца права на редактирование.",
   "workspace.waitingInvitations": "Приглашения, ожидающие вашего ответа",
   "workspace.whereFilesAreSaved": "Место хранения файлов",
-  "workspace.wordExcelAndPowerPointFilesBecome": "При загрузке файлы Word, Excel и PowerPoint преобразуются в формат редакторов. В противном случае они сохраняют исходный формат, и их можно открыть в редакторе позже.",
-  "workspace.yourBrowserBlockedAccessToThe": "Браузер заблокировал доступ к буферу обмена. Чтобы вырезать, копировать и вставлять, используйте сочетания клавиш.",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "При загрузке файлы Word, Excel и PowerPoint преобразуются в формат редакторов. В противном случае они сохраняют исходный формат, и их можно открыть в редакторе позже.",
+  "workspace.yourBrowserBlockedAccessToThe":
+    "Браузер заблокировал доступ к буферу обмена. Чтобы вырезать, копировать и вставлять, используйте сочетания клавиш.",
   "workspace.account.passkeyCancelled": "Ключ доступа не использован. Повторите попытку или введите пароль.",
   "workspace.account.wrong": "Неверный пароль. Повторите попытку или нажмите «Забыли пароль?», чтобы сбросить его.",
   "workspace.account.slowDown": "Слишком много попыток. Подождите несколько минут и попробуйте снова.",
   "workspace.account.provider": "В вашей организации для входа используется {provider}. Продолжите через {provider}.",
   "workspace.account.used": "Ссылка уже использована, отозвана или устарела. Запросите новую ссылку.",
   "workspace.account.exists": "Аккаунт с этим адресом уже существует. Войдите в него.",
-  "workspace.account.passwordShort": "Пароль короче, чем требует ваша организация. Сочетание нескольких слов легко запомнить.",
+  "workspace.account.passwordShort":
+    "Пароль короче, чем требует ваша организация. Сочетание нескольких слов легко запомнить.",
   "workspace.account.passwordLong": "Пароль длиннее, чем допускает ваша организация.",
-  "workspace.account.passwordCommon": "Пароль слишком распространён. Выберите тот, который другим будет трудно угадать.",
+  "workspace.account.passwordCommon":
+    "Пароль слишком распространён. Выберите тот, который другим будет трудно угадать.",
   "workspace.account.passwordPersonal": "Не используйте в качестве пароля своё имя или адрес электронной почты.",
   "workspace.account.enterEmail": "Введите действительный адрес электронной почты.",
   "workspace.account.email": "Электронная почта",
@@ -2725,11 +2796,14 @@ export default {
   "workspace.account.forgotPassword": "Забыли пароль?",
   "workspace.account.twoStep": "Двухэтапная аутентификация",
   "workspace.owed.twoStepTitle": "Включить двухэтапную аутентификацию",
-  "workspace.owed.twoStepLead": "В организации «{organization}» обязательна двухэтапная аутентификация. Чтобы продолжить, добавьте ключ доступа или настройте приложение-аутентификатор.",
+  "workspace.owed.twoStepLead":
+    "В организации «{organization}» обязательна двухэтапная аутентификация. Чтобы продолжить, добавьте ключ доступа или настройте приложение-аутентификатор.",
   "workspace.owed.keyTitle": "Добавить электронный ключ",
   "workspace.owed.addKey": "Добавить электронный ключ",
-  "workspace.owed.keyLead": "В организации «{organization}» для входа нужен электронный ключ. Добавьте его, чтобы продолжить.",
-  "workspace.owed.keyNote": "Используйте физический электронный ключ. Ключ доступа, который телефон или компьютер синхронизирует с другими устройствами, не подойдёт.",
+  "workspace.owed.keyLead":
+    "В организации «{organization}» для входа нужен электронный ключ. Добавьте его, чтобы продолжить.",
+  "workspace.owed.keyNote":
+    "Используйте физический электронный ключ. Ключ доступа, который телефон или компьютер синхронизирует с другими устройствами, не подойдёт.",
   "workspace.owed.addPasskey": "Добавить ключ доступа",
   "workspace.owed.useApp": "Использовать приложение для аутентификации",
   "workspace.owed.noPasskeysHere": "В этом браузере нельзя создавать ключи доступа.",
@@ -2737,33 +2811,45 @@ export default {
   "workspace.owed.keyName": "Электронный ключ",
   "workspace.owed.passkeyFailed": "Ключ не добавлен. Повторите попытку или используйте другой ключ.",
   "workspace.owed.appTitle": "Настроить приложение-аутентификатор",
-  "workspace.owed.appLead": "Добавьте ключ в приложение-аутентификатор и введите шестизначный код, который в нём появится.",
+  "workspace.owed.appLead":
+    "Добавьте ключ в приложение-аутентификатор и введите шестизначный код, который в нём появится.",
   "workspace.owed.setupKey": "Ключ настройки",
   "workspace.owed.openInApp": "Открыть в приложении-аутентификаторе",
   "workspace.owed.codesTitle": "Ваши резервные коды",
-  "workspace.owed.codesLead": "Храните эти коды в надёжном месте. Если вы потеряете доступ к аутентификатору, каждый код позволит войти один раз. Коды показываются только сейчас.",
+  "workspace.owed.codesLead":
+    "Храните эти коды в надёжном месте. Если вы потеряете доступ к аутентификатору, каждый код позволит войти один раз. Коды показываются только сейчас.",
   "workspace.owed.continue": "Продолжить",
   "workspace.account.continue": "Продолжить",
   "workspace.onboarding.continue": "Продолжить",
-  "workspace.owed.presentLead": "В организации «{organization}» обязательна двухэтапная аутентификация. Введите код из приложения-аутентификатора или один из резервных кодов.",
-  "workspace.owed.signInWithPasskey": "В организации «{organization}» обязательна двухэтапная аутентификация. Войдите снова с помощью ключа доступа вашего аккаунта.",
-  "workspace.owed.signInWithKey": "Для входа в организацию «{organization}» нужен электронный ключ. Войдите снова с помощью ключа, добавленного в ваш аккаунт.",
+  "workspace.owed.presentLead":
+    "В организации «{organization}» обязательна двухэтапная аутентификация. Введите код из приложения-аутентификатора или один из резервных кодов.",
+  "workspace.owed.signInWithPasskey":
+    "В организации «{organization}» обязательна двухэтапная аутентификация. Войдите снова с помощью ключа доступа вашего аккаунта.",
+  "workspace.owed.signInWithKey":
+    "Для входа в организацию «{organization}» нужен электронный ключ. Войдите снова с помощью ключа, добавленного в ваш аккаунт.",
   "workspace.owed.signInAgain": "Войти снова",
   "workspace.owed.changeTitle": "Измените пароль",
-  "workspace.owed.changeExpired": "Срок действия пароля истёк. Организация «{organization}» просит задать новый пароль, чтобы продолжить.",
-  "workspace.owed.changePolicy": "Организация «{organization}» изменила требования к паролям, и ваш пароль им больше не соответствует. Чтобы продолжить, задайте новый пароль.",
+  "workspace.owed.changeExpired":
+    "Срок действия пароля истёк. Организация «{organization}» просит задать новый пароль, чтобы продолжить.",
+  "workspace.owed.changePolicy":
+    "Организация «{organization}» изменила требования к паролям, и ваш пароль им больше не соответствует. Чтобы продолжить, задайте новый пароль.",
   "workspace.owed.currentPassword": "Текущий пароль",
   "workspace.owed.newPassword": "Новый пароль",
   "workspace.owed.changePassword": "Изменить пароль",
-  "workspace.owed.signInAgainReason": "В вашем аккаунте есть более надёжный способ входа, чем тот, который вы использовали в этом сеансе. Войдите снова с его помощью.",
+  "workspace.owed.signInAgainReason":
+    "В вашем аккаунте есть более надёжный способ входа, чем тот, который вы использовали в этом сеансе. Войдите снова с его помощью.",
   "workspace.account.passwordReused": "Вы уже использовали этот пароль. Выберите новый.",
-  "workspace.account.twoStepLead": "Введите шестизначный код из приложения-аутентификатора или один из резервных кодов.",
+  "workspace.account.twoStepLead":
+    "Введите шестизначный код из приложения-аутентификатора или один из резервных кодов.",
   "workspace.account.enterCode": "Введите код",
   "workspace.account.recovery": "Восстановление аккаунта",
-  "workspace.account.recoveryLead": "Получите по электронной почте одноразовую ссылку для входа, чтобы добавить ключ доступа или задать новый пароль.",
+  "workspace.account.recoveryLead":
+    "Получите по электронной почте одноразовую ссылку для входа, чтобы добавить ключ доступа или задать новый пароль.",
   "workspace.account.sendLink": "Отправить ссылку",
-  "workspace.account.linkOnItsWay": "Если с этим адресом связан аккаунт, скоро придёт ссылка. Она действует недолго и только один раз.",
-  "workspace.account.noMail": "Из этой рабочей области нельзя отправлять письма. Запросите ссылку для восстановления у администратора организации.",
+  "workspace.account.linkOnItsWay":
+    "Если с этим адресом связан аккаунт, скоро придёт ссылка. Она действует недолго и только один раз.",
+  "workspace.account.noMail":
+    "Из этой рабочей области нельзя отправлять письма. Запросите ссылку для восстановления у администратора организации.",
   "workspace.account.openingLink": "Открытие ссылки…",
   "workspace.account.linkEnded": "Ссылка не работает",
   "workspace.account.toSignIn": "Перейти ко входу",
@@ -2776,23 +2862,28 @@ export default {
   "workspace.account.invitedLead": "{name} приглашает вас в {product}. Создайте аккаунт, чтобы присоединиться.",
   "workspace.account.setupLead": "Вы первый администратор рабочей области. Создайте аккаунт, чтобы начать работу.",
   "workspace.account.signedInAlready": "Вы уже вошли. Эта ссылка предназначена для нового аккаунта.",
-  "workspace.account.signInToJoin": "У вас есть аккаунт с этим адресом. Войдите и снова откройте ссылку, чтобы присоединиться.",
+  "workspace.account.signInToJoin":
+    "У вас есть аккаунт с этим адресом. Войдите и снова откройте ссылку, чтобы присоединиться.",
   "workspace.account.enterName": "Введите имя.",
   "workspace.account.passwordsDiffer": "Пароли не совпадают. Повторите попытку.",
   "workspace.account.firstPasskey": "Первый ключ доступа",
   "workspace.account.yourName": "Ваше имя",
   "workspace.account.createPassword": "Создать пароль",
-  "workspace.account.passwordHint": "Используйте не менее 8 символов или столько, сколько требует ваша организация. Сочетание нескольких слов легко запомнить.",
-  "workspace.account.passkeyLead": "Ключ доступа позволяет войти по отпечатку пальца, лицу или с помощью блокировки экрана. Ничего не нужно запоминать, а ключ нельзя выманить с помощью фишинга.",
+  "workspace.account.passwordHint":
+    "Используйте не менее 8 символов или столько, сколько требует ваша организация. Сочетание нескольких слов легко запомнить.",
+  "workspace.account.passkeyLead":
+    "Ключ доступа позволяет войти по отпечатку пальца, лицу или с помощью блокировки экрана. Ничего не нужно запоминать, а ключ нельзя выманить с помощью фишинга.",
   "workspace.account.usePasskeyInstead": "Использовать ключ доступа вместо пароля",
   "workspace.account.usePasswordInstead": "Использовать пароль вместо ключа",
   "workspace.account.createAccount": "Создать аккаунт",
   "workspace.account.createPasskey": "Создать ключ доступа",
   "workspace.account.recoverTitle": "Восстановить доступ к аккаунту",
-  "workspace.account.recoverLead": "Здравствуйте, {name}! По этой ссылке можно войти один раз. Затем добавьте ключ доступа или задайте новый пароль.",
+  "workspace.account.recoverLead":
+    "Здравствуйте, {name}! По этой ссылке можно войти один раз. Затем добавьте ключ доступа или задайте новый пароль.",
   "workspace.account.activateAccount": "Активировать новый аккаунт",
   "workspace.account.activateTitle": "Активируйте аккаунт",
-  "workspace.account.activateLookupLead": "Введите рабочий адрес электронной почты и код активации из 8 символов, полученный от администратора.",
+  "workspace.account.activateLookupLead":
+    "Введите рабочий адрес электронной почты и код активации из 8 символов, полученный от администратора.",
   "workspace.account.activationCode": "Код активации",
   "workspace.account.enterActivationCode": "Введите код активации из 8 символов.",
   "workspace.account.activateJoinTitle": "Активировать аккаунт {organization}",
@@ -2854,9 +2945,11 @@ export default {
   "workspace.onboarding.step.agent": "Знакомство с агентом",
   "workspace.onboarding.step.skills": "Работа и навыки",
   "workspace.onboarding.profileTitle": "Настроить профиль",
-  "workspace.onboarding.profileLead": "Выберите, как вас увидят коллеги в {organization}. Изменить профиль можно в меню аккаунта в любое время.",
+  "workspace.onboarding.profileLead":
+    "Выберите, как вас увидят коллеги в {organization}. Изменить профиль можно в меню аккаунта в любое время.",
   "workspace.onboarding.guestBadge": "Гостевой доступ",
-  "workspace.onboarding.guestHint": "Вы присоединились к организации «{organization}» как внешний гость. Проверьте, как вас будут видеть коллеги, и войдите в рабочую область.",
+  "workspace.onboarding.guestHint":
+    "Вы присоединились к организации «{organization}» как внешний гость. Проверьте, как вас будут видеть коллеги, и войдите в рабочую область.",
   "workspace.onboarding.photoHint": "PNG, JPEG, GIF или WebP до 2 MiB. Автоматическая обрезка до квадрата.",
   "workspace.onboarding.emailLabel": "Рабочая почта",
   "workspace.onboarding.jobTitle": "Должность (необязательно)",
@@ -2864,7 +2957,8 @@ export default {
   "workspace.onboarding.skipForNow": "Пока пропустить",
   "workspace.onboarding.saveAndEnter": "Сохранить и войти в рабочую область",
   "workspace.onboarding.readyTitle": "Всё готово к началу работы",
-  "workspace.onboarding.readyLead": "Личная настройка для организации «{organization}» завершена. В любой момент вы можете открыть профиль через меню аккаунта.",
+  "workspace.onboarding.readyLead":
+    "Личная настройка для организации «{organization}» завершена. В любой момент вы можете открыть профиль через меню аккаунта.",
   "workspace.onboarding.organizationSkillsHint": "Рекомендации для вас в {organization}:",
   "workspace.people.agentOf": "Агент пользователя {name}",
   "workspace.people.formerAgentOf": "Бывший агент пользователя {name} · Неактивен",
@@ -2874,7 +2968,8 @@ export default {
   "workspace.people.formerMember": "Бывший участник",
   "workspace.people.deletedUser": "Удалённый пользователь",
   "workspace.people.departedOn": "Дата ухода: {date}",
-  "workspace.people.members": "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
+  "workspace.people.members":
+    "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
   "workspace.people.guest": "Гость",
   "workspace.account.role.guest": "Гость",
   "workspace.people.people": "Люди",
@@ -2897,7 +2992,8 @@ export default {
   "workspace.people.source.external": "Внешний",
   "workspace.people.source.label": "Ярлык",
   "workspace.people.source.role": "Роль в организации",
-  "workspace.people.labelContacts": "{count, plural, one {# контакт} few {# контакта} many {# контактов} other {# контакта}}",
+  "workspace.people.labelContacts":
+    "{count, plural, one {# контакт} few {# контакта} many {# контактов} other {# контакта}}",
   "workspace.people.organization": "Организация: {organization}",
   "workspace.people.company": "Компания: {company}",
   "workspace.people.phone": "Телефон: {phone}",
@@ -2919,7 +3015,8 @@ export default {
   "workspace.people.department": "Отдел: {department}",
   "workspace.people.reportsTo": "Руководитель: {manager}",
   "workspace.people.team": "Команда",
-  "workspace.people.directReports": "{count, plural, one {# прямой подчинённый} few {# прямых подчинённых} many {# прямых подчинённых} other {# прямых подчинённых}}",
+  "workspace.people.directReports":
+    "{count, plural, one {# прямой подчинённый} few {# прямых подчинённых} many {# прямых подчинённых} other {# прямых подчинённых}}",
   "workspace.people.copyEmail": "Скопировать адрес электронной почты",
   "workspace.people.copied": "Скопировано",
   "workspace.people.unknown": "Неизвестный пользователь",
@@ -2932,14 +3029,17 @@ export default {
   "workspace.people.moreMembers": "И другие участники",
   "workspace.people.manageInAdmin": "Управлять в разделе «Администрирование»",
   "workspace.emergencyStop.manage": "Управлять в разделе «Администрирование»",
-  "workspace.mention.willNotifyOne": "{name} получит уведомление через {seconds, plural, one {# секунду} few {# секунды} many {# секунд} other {# секунды}}",
-  "workspace.mention.willNotifyMany": "Через {seconds, plural, one {# секунду} few {# секунды} many {# секунд} other {# секунды}} уведомление {count, plural, one {получит # человек} few {получат # человека} many {получат # человек} other {получат # человека}}",
+  "workspace.mention.willNotifyOne":
+    "{name} получит уведомление через {seconds, plural, one {# секунду} few {# секунды} many {# секунд} other {# секунды}}",
+  "workspace.mention.willNotifyMany":
+    "Через {seconds, plural, one {# секунду} few {# секунды} many {# секунд} other {# секунды}} уведомление {count, plural, one {получит # человек} few {получат # человека} many {получат # человек} other {получат # человека}}",
   "workspace.mention.undo": "Отменить",
   "workspace.attention.undo": "Отменить",
   "workspace.productFeedback.undo": "Отменить",
   "workspace.annotator.undo": "Отменить",
   "workspace.mention.undone": "Отменено. Никто не получил уведомления.",
-  "workspace.mention.undoneDelivered": "Отменено. {count, plural, =1 {{name} не получит уведомление об упоминании, но сможет увидеть сообщение.} other {Никто не получит уведомление об упоминании, но сообщение останется видимым.}}",
+  "workspace.mention.undoneDelivered":
+    "Отменено. {count, plural, =1 {{name} не получит уведомление об упоминании, но сможет увидеть сообщение.} other {Никто не получит уведомление об упоминании, но сообщение останется видимым.}}",
   "workspace.mention.undoKeys": "Отменить с помощью {keys}",
   "workspace.mention.tooLate": "Отменить уже нельзя. Уведомление отправлено.",
   "workspace.recipients.me": "Я",
@@ -2948,8 +3048,10 @@ export default {
   "workspace.recipients.outsidePeople": "Внешние пользователи",
   "workspace.recipients.meDetail": "{name} · Ваша беседа с собой в Чате",
   "workspace.recipients.meOn": "Я на платформе {platform}",
-  "workspace.recipients.space": "Пространство · {count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
-  "workspace.recipients.group": "Групповая беседа · {count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
+  "workspace.recipients.space":
+    "Пространство · {count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
+  "workspace.recipients.group":
+    "Групповая беседа · {count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
   "workspace.recipients.outsideOn": "Внешняя беседа на платформе {platform}",
   "workspace.recipients.encrypted": "Беседа зашифрована, поэтому сообщения остаются в рабочей области.",
   "workspace.recipients.failed": "Сейчас не удаётся найти получателей. Повторите попытку.",
@@ -2957,11 +3059,16 @@ export default {
   "workspace.draft.label": "Ваш черновик",
   "workspace.draft.keptTitle": "Изменения сохранены в черновике",
   "workspace.draft.unsavedTitle": "Не удалось сохранить ваши изменения",
-  "workspace.draft.conflictText": "Пока вы редактировали файл, его изменили в другом месте. Поэтому последние изменения не удалось сохранить. Они находятся рядом с файлом в черновике, который видите только вы.",
-  "workspace.draft.failedText": "После нескольких неудачных попыток сохранить файл последние изменения помещены в черновик рядом с файлом. Этот черновик видите только вы.",
-  "workspace.draft.pendingText": "Изменения ещё не сохранены на сервере. Они остаются в этой вкладке, которая продолжает попытки сохранения. Не закрывайте её до завершения сохранения.",
-  "workspace.draft.protectedText": "Файл защищён. Ваши изменения нигде не сохранены, ни в браузере, ни на сервере. Запишите их, прежде чем продолжить работу с текущей версией файла.",
-  "workspace.draft.localText": "Не удалось сохранить изменения в этом браузере. Скачайте их, чтобы не потерять, затем продолжите работу с текущей версией файла.",
+  "workspace.draft.conflictText":
+    "Пока вы редактировали файл, его изменили в другом месте. Поэтому последние изменения не удалось сохранить. Они находятся рядом с файлом в черновике, который видите только вы.",
+  "workspace.draft.failedText":
+    "После нескольких неудачных попыток сохранить файл последние изменения помещены в черновик рядом с файлом. Этот черновик видите только вы.",
+  "workspace.draft.pendingText":
+    "Изменения ещё не сохранены на сервере. Они остаются в этой вкладке, которая продолжает попытки сохранения. Не закрывайте её до завершения сохранения.",
+  "workspace.draft.protectedText":
+    "Файл защищён. Ваши изменения нигде не сохранены, ни в браузере, ни на сервере. Запишите их, прежде чем продолжить работу с текущей версией файла.",
+  "workspace.draft.localText":
+    "Не удалось сохранить изменения в этом браузере. Скачайте их, чтобы не потерять, затем продолжите работу с текущей версией файла.",
   "workspace.draft.compare": "Сравнить",
   "workspace.draft.compareLabel": "Сравнение черновика с файлом",
   "workspace.draft.comparing": "Сравнение…",
@@ -2972,7 +3079,8 @@ export default {
   "workspace.draft.theirs": "Сейчас в файле",
   "workspace.draft.mine": "В вашем черновике",
   "workspace.draft.download": "Скачать мои изменения",
-  "workspace.draft.downloadNotAllowed": "Настройки файла запрещают скачивание. Черновик останется, пока вы не решите оставить файл как есть или сохранить свои изменения в копии.",
+  "workspace.draft.downloadNotAllowed":
+    "Настройки файла запрещают скачивание. Черновик останется, пока вы не решите оставить файл как есть или сохранить свои изменения в копии.",
   "workspace.draft.keepMine": "Сохранить мою версию как копию",
   "workspace.draft.copyNeedsServer": "Доступно после получения черновика сервером",
   "workspace.draft.later": "Позже",
@@ -2981,7 +3089,8 @@ export default {
   "workspace.attention.later": "Позже",
   "workspace.interface.later": "Позже",
   "workspace.draft.keepTheirs": "Оставить их версию",
-  "workspace.draft.offered": "У вас есть черновик этого файла от {time}, созданный, когда не удалось сохранить изменения.",
+  "workspace.draft.offered":
+    "У вас есть черновик этого файла от {time}, созданный, когда не удалось сохранить изменения.",
   "workspace.draft.review": "Проверить",
   "workspace.draft.copyName": "{name} (мои изменения)",
   "workspace.setup.tabSteps": "Шаги",
@@ -2991,35 +3100,43 @@ export default {
   "workspace.setup.progress": "Выполнено {done} из {total}",
   "workspace.setup.track.workspace": "Рабочая область",
   "workspace.setup.track.personal": "Ваш агент",
-  "workspace.setup.insecureMedia": "Браузер блокирует камеру и микрофон по этому адресу. Чтобы использовать их, откройте рабочую область через доверенное HTTPS-соединение.",
+  "workspace.setup.insecureMedia":
+    "Браузер блокирует камеру и микрофон по этому адресу. Чтобы использовать их, откройте рабочую область через доверенное HTTPS-соединение.",
   "workspace.setup.insecureMediaLink": "Настроить доверие к локальному HTTPS и QR-код для телефона",
   "workspace.setup.opening": "Открытие настроек…",
-  "workspace.setup.unavailable": "Настройка недоступна. Проверьте, работает ли сервер рабочей области, и обновите страницу.",
+  "workspace.setup.unavailable":
+    "Настройка недоступна. Проверьте, работает ли сервер рабочей области, и обновите страницу.",
   "workspace.setup.resume": "Возобновить настройку",
-  "workspace.setup.resumeLead": "Вернитесь на исходную вкладку или вставьте ниже полную ссылку, показанную при запуске сервера. При повторном открытии ссылка останется действительной.",
+  "workspace.setup.resumeLead":
+    "Вернитесь на исходную вкладку или вставьте ниже полную ссылку, показанную при запуске сервера. При повторном открытии ссылка останется действительной.",
   "workspace.setup.fullLink": "Полная ссылка для настройки",
   "workspace.setup.invalidLink": "Вставьте полную ссылку на сервер, включая часть после #/setup/.",
-  "workspace.setup.linkRejected": "Сервер больше не принимает эту ссылку. Продолжите на вкладке, где вы отправили форму администратора, или используйте последнюю ссылку из сообщения о запуске сервера.",
+  "workspace.setup.linkRejected":
+    "Сервер больше не принимает эту ссылку. Продолжите на вкладке, где вы отправили форму администратора, или используйте последнюю ссылку из сообщения о запуске сервера.",
   "workspace.setup.continue": "Продолжить настройку",
   "workspace.setup.signIn": "Войдите, чтобы продолжить настройку",
   "workspace.setup.notAdministrator": "Настройка доступна только администраторам рабочей области.",
   "workspace.setup.finishedTitle": "Рабочая область готова",
   "workspace.setup.finishedLead": "Все шаги выполнены.",
-  "workspace.setup.leftLead": "Отложено шагов: {count}. Вверху раздела «Администрирование» перечислены эти шаги и то, что зависит от каждого из них.",
+  "workspace.setup.leftLead":
+    "Отложено шагов: {count}. Вверху раздела «Администрирование» перечислены эти шаги и то, что зависит от каждого из них.",
   "workspace.setup.open": "Открыть рабочую область",
   "workspace.setup.personalize": "Настроить профиль и агента",
   "workspace.setup.personalizeProfile": "Настроить профиль",
-  "workspace.setup.byCapabilities": "Выполните этот шаг в разделе «Администрирование» или из программы с помощью следующих функций:",
+  "workspace.setup.byCapabilities":
+    "Выполните этот шаг в разделе «Администрирование» или из программы с помощью следующих функций:",
   "workspace.setup.state.todo": "К выполнению",
   "workspace.setup.state.waiting": "Ожидание",
   "workspace.setup.administrator.title": "Администратор и организация",
-  "workspace.setup.administrator.lead": "Вы будете управлять этой рабочей областью. Выберите способ входа и укажите название организации.",
+  "workspace.setup.administrator.lead":
+    "Вы будете управлять этой рабочей областью. Выберите способ входа и укажите название организации.",
   "workspace.setup.administrator.email": "Ваша электронная почта",
   "workspace.setup.administrator.organization": "Название организации",
   "workspace.setup.administrator.enterEmail": "Введите адрес электронной почты для входа.",
   "workspace.setup.administrator.enterOrganization": "Введите название организации.",
   "workspace.setup.personal.language": "Язык интерфейса",
-  "workspace.setup.personal.saveFailed": "Аккаунт готов. Не удалось сохранить язык интерфейса. Повторите попытку или измените язык позже в меню аккаунта.",
+  "workspace.setup.personal.saveFailed":
+    "Аккаунт готов. Не удалось сохранить язык интерфейса. Повторите попытку или измените язык позже в меню аккаунта.",
   "workspace.setup.administrator.wayIn": "Аккаунт {email} создан. Для завершения выберите способ входа.",
   "workspace.sso.companySso": "Войти через корпоративный SSO",
   "workspace.sso.noneForDomain": "Для этого домена не настроен поставщик единого входа.",
@@ -3063,7 +3180,8 @@ export default {
   "workspace.templates.organizationEmpty": "Для этого продукта пока не опубликованы шаблоны организации.",
   "workspace.creationDisabled": "В вашей организации отключено создание файлов.",
   "workspace.import.stepUpload": "Выбрать архив экспорта или файлы",
-  "workspace.import.lead": "Импортируйте файлы, календари (.ics) и контакты (.vcf, .csv, .xlsx) из Google Takeout, Feishu, DingTalk или любой папки. Перед добавлением в очередь выполняется пробный импорт с предварительным просмотром.",
+  "workspace.import.lead":
+    "Импортируйте файлы, календари (.ics) и контакты (.vcf, .csv, .xlsx) из Google Takeout, Feishu, DingTalk или любой папки. Перед добавлением в очередь выполняется пробный импорт с предварительным просмотром.",
   "workspace.import.sourceLabel": "Исходный формат",
   "workspace.import.source.auto": "Определять автоматически",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -3077,7 +3195,8 @@ export default {
   "workspace.import.filePickerLabel": "Архив экспорта (.zip) или файлы",
   "workspace.import.selectedSummary": "Выбрано файлов: {count} ({size})",
   "workspace.import.convertOffice": "Преобразовать файлы Office (.docx, .xlsx, .pptx) для встроенных редакторов",
-  "workspace.import.chatExcludedNote": "Файлы истории чатов никогда не импортируются. В предварительном просмотре пробного импорта они отмечаются как пропущенные.",
+  "workspace.import.chatExcludedNote":
+    "Файлы истории чатов никогда не импортируются. В предварительном просмотре пробного импорта они отмечаются как пропущенные.",
   "workspace.import.pickFilesFirst": "Перед пробным импортом выберите архив .zip или хотя бы один файл.",
   "workspace.import.archiveTooLarge": "Размер выбранного архива .zip превышает предел {limit}.",
   "workspace.import.fileTooLarge": "Размер файла «{name}» превышает предел для одного файла ({limit}).",
@@ -3109,7 +3228,8 @@ export default {
   "workspace.import.itemStatus.skipped": "Пропущено",
   "workspace.import.statSucceeded": "Успешно",
   "workspace.import.itemStatus.succeeded": "Успешно",
-  "workspace.import.quotaExceededFallback": "При импорте одного или нескольких файлов из архива будет превышена квота хранилища.",
+  "workspace.import.quotaExceededFallback":
+    "При импорте одного или нескольких файлов из архива будет превышена квота хранилища.",
   "workspace.import.startQueuedImport": "Запустить импорт из очереди",
   "workspace.import.cancelPreview": "Отменить предпросмотр",
   "workspace.import.cancelJob": "Отменить импорт",
@@ -3176,7 +3296,8 @@ export default {
   "workspace.attention.canUndoHint": "Это действие можно отменить в уведомлении о подтверждении.",
   "workspace.attention.provenanceInitiation": "Запуск: {initiation}",
   "workspace.attention.contentTriggeredBadge": "Вызвано содержимым",
-  "workspace.attention.outsideOrgWarning": "Действие вызвано содержимым извне организации. Внимательно проверьте его перед подтверждением.",
+  "workspace.attention.outsideOrgWarning":
+    "Действие вызвано содержимым извне организации. Внимательно проверьте его перед подтверждением.",
   "workspace.attention.askChanges": "Запросить изменения",
   "workspace.attention.askChangesPlaceholder": "Опишите нужные изменения…",
   "workspace.attention.sendChanges": "Отправить замечания по доработке",
@@ -3199,13 +3320,17 @@ export default {
   "workspace.attention.snoozed": "Напоминание отложено.",
   "workspace.attention.dismissed": "Элемент скрыт.",
   "workspace.emergencyStop.active": "Аварийная остановка активна",
-  "workspace.emergencyStop.detail": "Все проактивные запуски агентов и автоматические действия AIOps приостановлены, пока администратор не снимет аварийную остановку.",
+  "workspace.emergencyStop.detail":
+    "Все проактивные запуски агентов и автоматические действия AIOps приостановлены, пока администратор не снимет аварийную остановку.",
   "workspace.aiDisclosure.activeText": "Текст, созданный ИИ",
-  "workspace.aiDisclosure.activeTextMeans": "Содержит текст, написанный ИИ. После редактирования метка исчезнет, а сведения о происхождении сохранятся в истории.",
+  "workspace.aiDisclosure.activeTextMeans":
+    "Содержит текст, написанный ИИ. После редактирования метка исчезнет, а сведения о происхождении сохранятся в истории.",
   "workspace.aiDisclosure.editedHistory": "С помощью ИИ (изменено)",
-  "workspace.aiDisclosure.editedHistoryMeans": "Изначально в документе был текст, созданный ИИ и позднее изменённый человеком. Сведения о происхождении остаются в истории и при экспорте.",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "Изначально в документе был текст, созданный ИИ и позднее изменённый человеком. Сведения о происхождении остаются в истории и при экспорте.",
   "workspace.aiDisclosure.containsAi": "Содержит материалы, созданные ИИ",
-  "workspace.aiDisclosure.containsAiMeans": "В документ встроены созданные ИИ медиафайлы с метаданными о происхождении C2PA / GB 45438.",
+  "workspace.aiDisclosure.containsAiMeans":
+    "В документ встроены созданные ИИ медиафайлы с метаданными о происхождении C2PA / GB 45438.",
   "workspace.feedback.controlsLabel": "Оценить результат работы ИИ",
   "workspace.feedback.good": "Хорошо",
   "workspace.feedback.bad": "Плохо",
@@ -3241,7 +3366,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "Составить сводку по файлу",
   "workspace.resourceCard.restricted": "У вас нет доступа",
   "workspace.parts.refusedTitle": "В этом файле есть защищённые части",
-  "workspace.parts.refused": "При копировании или скачивании части, которые вы не можете изменять, лишатся защиты. Запросите доступ к ним или обратитесь к тому, у кого он есть.",
+  "workspace.parts.refused":
+    "При копировании или скачивании части, которые вы не можете изменять, лишатся защиты. Запросите доступ к ним или обратитесь к тому, у кого он есть.",
   "workspace.parts.list": "Защищённые части, которые нельзя изменять",
   "workspace.parts.unnamed": "Защищённая часть без названия",
   "workspace.parts.ask": "Запросить доступ",
@@ -3278,7 +3404,8 @@ export default {
   "workspace.productFeedback.menuEntry": "Отправить отзыв",
   "workspace.productFeedback.title": "Отправить отзыв",
   "workspace.productFeedback.submit": "Отправить отзыв",
-  "workspace.productFeedback.lead": "Сообщите об ошибке, оцените удобство использования или оставьте предложение. Персональные данные отправляются только в том случае, если вы решите указать имя.",
+  "workspace.productFeedback.lead":
+    "Сообщите об ошибке, оцените удобство использования или оставьте предложение. Персональные данные отправляются только в том случае, если вы решите указать имя.",
   "workspace.productFeedback.category": "Категория",
   "workspace.productFeedback.category.bug": "Сообщение об ошибке",
   "workspace.productFeedback.category.suggestion": "Предложение",
@@ -3292,7 +3419,8 @@ export default {
   "workspace.productFeedback.editorTools": "Инструменты разметки снимка экрана",
   "workspace.productFeedback.toolRedact": "Закрасить",
   "workspace.productFeedback.toolHighlight": "Выделить",
-  "workspace.productFeedback.canvasHint": "Проведите по области предпросмотра, чтобы закрасить конфиденциальные сведения чёрным или выделить участок.",
+  "workspace.productFeedback.canvasHint":
+    "Проведите по области предпросмотра, чтобы закрасить конфиденциальные сведения чёрным или выделить участок.",
   "workspace.productFeedback.screenshotEditedBadge": "Изменено",
   "workspace.productFeedback.includeReporter": "Указать имя, чтобы администраторы могли связаться со мной",
   "workspace.productFeedback.whatWillBeSent": "Что будет отправлено",
@@ -3303,87 +3431,130 @@ export default {
   "workspace.productFeedback.privacyScreenshotOff": "Не приложен",
   "workspace.productFeedback.privacyDisplay": "Параметры отображения",
   "workspace.productFeedback.privacyPersonalData": "Персональные данные",
-  "workspace.productFeedback.privacyPersonalNone": "Нет, анонимно (без ID пользователя, адреса почты, имени и данных сеанса)",
-  "workspace.productFeedback.privacyPersonalOptIn": "Ваш ID пользователя и отображаемое имя в рабочей области (с вашего согласия)",
+  "workspace.productFeedback.privacyPersonalNone":
+    "Нет, анонимно (без ID пользователя, адреса почты, имени и данных сеанса)",
+  "workspace.productFeedback.privacyPersonalOptIn":
+    "Ваш ID пользователя и отображаемое имя в рабочей области (с вашего согласия)",
   "workspace.productFeedback.sending": "Отправка…",
   "workspace.productFeedback.sentTitle": "Отзыв отправлен",
   "workspace.productFeedback.sentLead": "Ваше обращение зарегистрировано с меткой «feedback».",
   "workspace.productFeedback.sentAnonymous": "Отправлено анонимно, без персональных данных.",
-  "workspace.productFeedback.sentWithReporter": "Ваше имя указано, чтобы администраторы рабочей области могли связаться с вами.",
+  "workspace.productFeedback.sentWithReporter":
+    "Ваше имя указано, чтобы администраторы рабочей области могли связаться с вами.",
   "workspace.help.title": "Справочный центр",
   "workspace.help.gettingStartedMenu": "Руководство для начинающих",
   "workspace.help.heroTitle": "Как работает Open Workspace",
-  "workspace.help.heroLead": "Изучите проекты, личного секретаря, ожидающие изменения, вопросы, требующие внимания, процессы и наборы функций. Контрольные списки помогут начать работу или настроить рабочую область.",
-  "workspace.help.modelFreeNote": "Активен режим без модели. Все основные функции совместной работы, принятия решений, процессов и экспорта доступны без подключения модели ИИ.",
+  "workspace.help.heroLead":
+    "Изучите проекты, личного секретаря, ожидающие изменения, вопросы, требующие внимания, процессы и наборы функций. Контрольные списки помогут начать работу или настроить рабочую область.",
+  "workspace.help.modelFreeNote":
+    "Активен режим без модели. Все основные функции совместной работы, принятия решений, процессов и экспорта доступны без подключения модели ИИ.",
   "workspace.help.searchPlaceholder": "Поиск понятий, руководств и функций…",
   "workspace.help.filterLabel": "Отфильтровать руководства по аудитории",
   "workspace.help.filter.admin": "Администраторы",
   "workspace.help.audience.admin": "Администраторы",
   "workspace.help.conceptsHeading": "Основные понятия",
-  "workspace.help.conceptsLead": "Начните с шести основных элементов, которые связывают повседневную работу с долгосрочными решениями организации.",
-  "workspace.help.noResults": "Руководства по запросу «{query}» не найдены. Попробуйте «Проекты», «Внимание», «Процессы» или «Наборы функций».",
+  "workspace.help.conceptsLead":
+    "Начните с шести основных элементов, которые связывают повседневную работу с долгосрочными решениями организации.",
+  "workspace.help.noResults":
+    "Руководства по запросу «{query}» не найдены. Попробуйте «Проекты», «Внимание», «Процессы» или «Наборы функций».",
   "workspace.help.open": "Открыть",
-  "workspace.help.concept.projects.summary": "Собирайте материалы, координируйте работу участников, отслеживайте согласования и готовьте обзор.",
-  "workspace.help.concept.projects.bullet.0": "При создании проекта выберите архивный проект, чтобы увидеть список подготовительных шагов.",
-  "workspace.help.concept.projects.bullet.1": "Выберите версию файла или добавьте беседу из исходного приложения. Действуют исходные права доступа.",
+  "workspace.help.concept.projects.summary":
+    "Собирайте материалы, координируйте работу участников, отслеживайте согласования и готовьте обзор.",
+  "workspace.help.concept.projects.bullet.0":
+    "При создании проекта выберите архивный проект, чтобы увидеть список подготовительных шагов.",
+  "workspace.help.concept.projects.bullet.1":
+    "Выберите версию файла или добавьте беседу из исходного приложения. Действуют исходные права доступа.",
   "workspace.help.concept.projects.keywords": "проект файл версия отчёт согласование рабочий процесс календарь обзор",
   "workspace.help.concept.projects.action": "Открыть проекты",
   "workspace.help.concept.secretary.title": "Личный секретарь и отметки об использовании ИИ",
-  "workspace.help.concept.secretary.summary": "Когда организация подключит модель ИИ, личный секретарь поможет готовить сводки и черновики с понятными отметками об использовании ИИ и ненавязчивым сбором отзывов.",
-  "workspace.help.concept.secretary.bullet.0": "Фрагменты, созданные ИИ, имеют видимые метки и сведения о происхождении, чтобы коллеги всегда знали, что написал ИИ.",
-  "workspace.help.concept.secretary.bullet.1": "Модель не настроена? Open Workspace работает полностью без модели и без отвлекающих уведомлений об ИИ.",
-  "workspace.help.concept.secretary.keywords": "секретарь Copilot агент ИИ раскрытие метки ненавязчивые отзывы без модели",
+  "workspace.help.concept.secretary.summary":
+    "Когда организация подключит модель ИИ, личный секретарь поможет готовить сводки и черновики с понятными отметками об использовании ИИ и ненавязчивым сбором отзывов.",
+  "workspace.help.concept.secretary.bullet.0":
+    "Фрагменты, созданные ИИ, имеют видимые метки и сведения о происхождении, чтобы коллеги всегда знали, что написал ИИ.",
+  "workspace.help.concept.secretary.bullet.1":
+    "Модель не настроена? Open Workspace работает полностью без модели и без отвлекающих уведомлений об ИИ.",
+  "workspace.help.concept.secretary.keywords":
+    "секретарь Copilot агент ИИ раскрытие метки ненавязчивые отзывы без модели",
   "workspace.help.concept.secretary.action": "Открыть ассистента",
   "workspace.help.concept.pendingChanges.title": "Ожидающие изменения и согласования",
-  "workspace.help.concept.pendingChanges.summary": "Прежде чем изменить общие документы или внешние системы, агенты предлагают правки и действия. Решение остаётся за людьми.",
-  "workspace.help.concept.pendingChanges.bullet.0": "Проверьте точные различия и происхождение изменений перед подтверждением или запросом доработки.",
-  "workspace.help.concept.pendingChanges.bullet.1": "Официальные согласования учитывают роли, правила делегирования и разделение обязанностей в организации.",
-  "workspace.help.concept.pendingChanges.keywords": "ожидающие изменения согласования предложение проверка подтвердить рабочее дерево агент",
+  "workspace.help.concept.pendingChanges.summary":
+    "Прежде чем изменить общие документы или внешние системы, агенты предлагают правки и действия. Решение остаётся за людьми.",
+  "workspace.help.concept.pendingChanges.bullet.0":
+    "Проверьте точные различия и происхождение изменений перед подтверждением или запросом доработки.",
+  "workspace.help.concept.pendingChanges.bullet.1":
+    "Официальные согласования учитывают роли, правила делегирования и разделение обязанностей в организации.",
+  "workspace.help.concept.pendingChanges.keywords":
+    "ожидающие изменения согласования предложение проверка подтвердить рабочее дерево агент",
   "workspace.help.concept.pendingChanges.action": "Открыть согласования",
   "workspace.help.concept.attention.title": "Внимание и ежедневная сводка",
-  "workspace.help.concept.attention.summary": "Сортировка по приоритету выделяет срочные решения и объединяет повседневные обновления, чтобы они не отвлекали.",
-  "workspace.help.concept.attention.bullet.0": "Приоритеты вопросов: P0 (сразу), P1 (в тот же день) и P2 (в общей сводке). Можно задать часы тишины.",
-  "workspace.help.concept.attention.bullet.1": "Назначьте заместителей и настройте порядок эскалации, чтобы срочные вопросы решались и в ваше отсутствие.",
-  "workspace.help.concept.attention.keywords": "внимание ежедневная сводка уведомления P0 P1 P2 часы тишины заместитель эскалация",
+  "workspace.help.concept.attention.summary":
+    "Сортировка по приоритету выделяет срочные решения и объединяет повседневные обновления, чтобы они не отвлекали.",
+  "workspace.help.concept.attention.bullet.0":
+    "Приоритеты вопросов: P0 (сразу), P1 (в тот же день) и P2 (в общей сводке). Можно задать часы тишины.",
+  "workspace.help.concept.attention.bullet.1":
+    "Назначьте заместителей и настройте порядок эскалации, чтобы срочные вопросы решались и в ваше отсутствие.",
+  "workspace.help.concept.attention.keywords":
+    "внимание ежедневная сводка уведомления P0 P1 P2 часы тишины заместитель эскалация",
   "workspace.help.concept.attention.action": "Открыть настройки",
   "workspace.help.concept.flows.title": "Процессы и внешние подключения",
-  "workspace.help.concept.flows.summary": "Подключайте CRM, ERP и внешние инструменты через устойчивые процессы с проверкой состояния каждого подключения, автоматическими выключателями и открытыми стандартами процессов.",
-  "workspace.help.concept.flows.bullet.0": "Принимайте вебхуки CloudEvents 1.0, безопасно записывайте результаты обратно и отслеживайте единую трассировку в разных системах.",
-  "workspace.help.concept.flows.bullet.1": "Экспортируйте полные трассировки процессов в формате OCEL 2.0 JSON или SQLite без модели ИИ.",
-  "workspace.help.concept.flows.keywords": "процессы автоматизация внешние подключения вебхук состояние выключатель OCEL CloudEvents трассировка",
+  "workspace.help.concept.flows.summary":
+    "Подключайте CRM, ERP и внешние инструменты через устойчивые процессы с проверкой состояния каждого подключения, автоматическими выключателями и открытыми стандартами процессов.",
+  "workspace.help.concept.flows.bullet.0":
+    "Принимайте вебхуки CloudEvents 1.0, безопасно записывайте результаты обратно и отслеживайте единую трассировку в разных системах.",
+  "workspace.help.concept.flows.bullet.1":
+    "Экспортируйте полные трассировки процессов в формате OCEL 2.0 JSON или SQLite без модели ИИ.",
+  "workspace.help.concept.flows.keywords":
+    "процессы автоматизация внешние подключения вебхук состояние выключатель OCEL CloudEvents трассировка",
   "workspace.help.concept.flows.action": "Открыть процессы",
   "workspace.help.concept.featureSuites.title": "Наборы функций и правила",
-  "workspace.help.concept.featureSuites.summary": "Начните с простой рабочей области для повседневных задач. Когда команда будет готова, включите расширенное управление, действующие политики, операции ИИ или извлечение доказательств.",
-  "workspace.help.concept.featureSuites.bullet.0": "Управляйте всеми 8 стандартными наборами в разделе «Администрирование › Аккаунт › Наборы функций». Зависимости проверяются автоматически.",
-  "workspace.help.concept.featureSuites.bullet.1": "Наборы, для которых нужна модель ИИ, автоматически скрыты до включения подключения к модели.",
-  "workspace.help.concept.featureSuites.keywords": "наборы функций правила управление администрирование поэтапное включение модель",
+  "workspace.help.concept.featureSuites.summary":
+    "Начните с простой рабочей области для повседневных задач. Когда команда будет готова, включите расширенное управление, действующие политики, операции ИИ или извлечение доказательств.",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "Управляйте всеми 8 стандартными наборами в разделе «Администрирование › Аккаунт › Наборы функций». Зависимости проверяются автоматически.",
+  "workspace.help.concept.featureSuites.bullet.1":
+    "Наборы, для которых нужна модель ИИ, автоматически скрыты до включения подключения к модели.",
+  "workspace.help.concept.featureSuites.keywords":
+    "наборы функций правила управление администрирование поэтапное включение модель",
   "workspace.help.concept.featureSuites.action": "Открыть наборы функций",
   "workspace.help.guidesHeading": "Контрольные списки для начала работы",
-  "workspace.help.guidesLead": "Интерактивные пошаговые руководства сохраняются в этом браузере. Всплывающие окна не мешают работе.",
+  "workspace.help.guidesLead":
+    "Интерактивные пошаговые руководства сохраняются в этом браузере. Всплывающие окна не мешают работе.",
   "workspace.help.memberGuide.title": "Первый вход для участников",
   "workspace.help.memberGuide.lead": "Пять простых шагов, чтобы освоиться в Open Workspace.",
   "workspace.help.memberGuide.step.drive.title": "Знакомство с Диском и Office",
-  "workspace.help.memberGuide.step.drive.desc": "Откройте «Мои файлы» или общий диск и создайте документ, электронную таблицу, слайд или умную таблицу.",
+  "workspace.help.memberGuide.step.drive.desc":
+    "Откройте «Мои файлы» или общий диск и создайте документ, электронную таблицу, слайд или умную таблицу.",
   "workspace.help.memberGuide.step.attention.title": "Проверить раздел «Внимание» и часы тишины",
-  "workspace.help.memberGuide.step.attention.desc": "Проверьте настройки уведомлений, чтобы получать оповещения P0 и не отвлекаться на обычные события.",
+  "workspace.help.memberGuide.step.attention.desc":
+    "Проверьте настройки уведомлений, чтобы получать оповещения P0 и не отвлекаться на обычные события.",
   "workspace.help.memberGuide.step.decision.title": "Добавить сообщение в проект",
-  "workspace.help.memberGuide.step.decision.desc": "Найдите проект, который можете редактировать. В Чате или Почте откройте меню сообщения и выберите «Добавить в проект».",
+  "workspace.help.memberGuide.step.decision.desc":
+    "Найдите проект, который можете редактировать. В Чате или Почте откройте меню сообщения и выберите «Добавить в проект».",
   "workspace.help.memberGuide.step.personalize.title": "Настроить язык и начальную страницу",
-  "workspace.help.memberGuide.step.personalize.desc": "Выберите язык интерфейса и страницу, которая будет открываться первой после входа.",
+  "workspace.help.memberGuide.step.personalize.desc":
+    "Выберите язык интерфейса и страницу, которая будет открываться первой после входа.",
   "workspace.help.memberGuide.step.feedback.title": "Попробовать функцию «Отправить отзыв»",
-  "workspace.help.memberGuide.step.feedback.desc": "В любой момент сообщите о проблеме или отправьте предложение через меню аккаунта. При желании приложите скриншоты, скрыв конфиденциальные данные.",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "В любой момент сообщите о проблеме или отправьте предложение через меню аккаунта. При желании приложите скриншоты, скрыв конфиденциальные данные.",
   "workspace.help.adminGuide.title": "Руководство по начальной настройке (для администраторов)",
   "workspace.help.adminGuide.lead": "Пять этапов запуска четырёхнедельной пробной версии для команды.",
   "workspace.help.adminGuide.step.suites.title": "Проверить наборы функций",
-  "workspace.help.adminGuide.step.suites.desc": "Проверьте настройки в разделе «Администрирование › Аккаунт › Наборы функций». Оставьте расширенные наборы выключенными, пока они не понадобятся командам.",
+  "workspace.help.adminGuide.step.suites.desc":
+    "Проверьте настройки в разделе «Администрирование › Аккаунт › Наборы функций». Оставьте расширенные наборы выключенными, пока они не понадобятся командам.",
   "workspace.help.adminGuide.step.models.title": "Подключить модель ИИ (необязательно)",
-  "workspace.help.adminGuide.step.models.desc": "При желании подключите модель или пройдите весь пробный период без моделей и настройки ИИ.",
+  "workspace.help.adminGuide.step.models.desc":
+    "При желании подключите модель или пройдите весь пробный период без моделей и настройки ИИ.",
   "workspace.help.adminGuide.step.people.title": "Пригласить участников и организовать отделы",
-  "workspace.help.adminGuide.step.people.desc": "Добавьте участников команды, настройте отделы и проверьте делегированные роли администратора.",
-  "workspace.help.adminGuide.step.connections.title": "Подключить внешние сервисы и настроить совместную работу календарей",
-  "workspace.help.adminGuide.step.connections.desc": "Настройте вебхуки, приложения MCP или совместную работу с внешними календарями для имеющихся инструментов.",
-  "workspace.help.adminGuide.step.trial.title": "Начать пробный период для команды и пройти контрольный список быстрого старта",
-  "workspace.help.adminGuide.step.trial.desc": "Откройте контрольный список быстрого старта рабочей области и завершите оставшиеся шаги настройки.",
+  "workspace.help.adminGuide.step.people.desc":
+    "Добавьте участников команды, настройте отделы и проверьте делегированные роли администратора.",
+  "workspace.help.adminGuide.step.connections.title":
+    "Подключить внешние сервисы и настроить совместную работу календарей",
+  "workspace.help.adminGuide.step.connections.desc":
+    "Настройте вебхуки, приложения MCP или совместную работу с внешними календарями для имеющихся инструментов.",
+  "workspace.help.adminGuide.step.trial.title":
+    "Начать пробный период для команды и пройти контрольный список быстрого старта",
+  "workspace.help.adminGuide.step.trial.desc":
+    "Откройте контрольный список быстрого старта рабочей области и завершите оставшиеся шаги настройки.",
   "workspace.annotator.title": "Изменить изображение",
   "workspace.annotator.tools": "Инструменты",
   "workspace.annotator.tool.crop": "Обрезать",
@@ -3392,12 +3563,14 @@ export default {
   "workspace.annotator.tool.pen": "Перо",
   "workspace.annotator.tool.text": "Текст",
   "workspace.annotator.tool.mosaic": "Мозаика",
-  "workspace.annotator.hint.crop": "Выделите нужную часть изображения перетаскиванием. Чтобы оставить всё изображение, щёлкните один раз.",
+  "workspace.annotator.hint.crop":
+    "Выделите нужную часть изображения перетаскиванием. Чтобы оставить всё изображение, щёлкните один раз.",
   "workspace.annotator.hint.rectangle": "Перетащите указатель, чтобы нарисовать прямоугольник.",
   "workspace.annotator.hint.arrow": "Перетащите указатель от начала стрелки к её острию.",
   "workspace.annotator.hint.pen": "Перемещайте указатель с зажатой кнопкой, чтобы рисовать.",
   "workspace.annotator.hint.text": "Щёлкните в нужном месте, введите текст и нажмите Enter.",
-  "workspace.annotator.hint.mosaic": "Проведите по тому, что нужно скрыть. Восстановить эти данные из изображения будет нельзя.",
+  "workspace.annotator.hint.mosaic":
+    "Проведите по тому, что нужно скрыть. Восстановить эти данные из изображения будет нельзя.",
   "workspace.annotator.color": "Цвет",
   "workspace.annotator.color.red": "Красный",
   "workspace.annotator.color.yellow": "Жёлтый",
@@ -3422,7 +3595,8 @@ export default {
   "workspace.picker.protected": "Файл защищён. Откройте его в разрешённом браузере",
   "workspace.picker.already": "Уже добавлено",
   "workspace.picker.limitReached": "Можно добавить не более {limit, plural, one {# файла} other {# файлов}}",
-  "workspace.picker.notUploaded": "Можно добавить не более {limit, plural, one {# файла} other {# файлов}}. Не загружено: {count, plural, one {# файл} few {# файла} many {# файлов} other {# файла}}.",
+  "workspace.picker.notUploaded":
+    "Можно добавить не более {limit, plural, one {# файла} other {# файлов}}. Не загружено: {count, plural, one {# файл} few {# файла} many {# файлов} other {# файла}}.",
   "workspace.picker.oneOnly": "Можно добавить только один файл. Загружен только первый.",
   "workspace.picker.dropHere": "Перетащите файл сюда",
   "workspace.picker.browse": "Обзор",
@@ -3461,7 +3635,8 @@ export default {
   "workspace.appearance.palette.slack.emerald": "Изумрудный",
   "workspace.appearance.palette.slack.plum": "Сливовый",
   "workspace.appearance.paletteLocked": "Заблокировано",
-  "workspace.interface.packChanged": "Организация выбрала интерфейс {pack}. Когда будете готовы, перезагрузите страницу для применения нового макета.",
+  "workspace.interface.packChanged":
+    "Организация выбрала интерфейс {pack}. Когда будете готовы, перезагрузите страницу для применения нового макета.",
   "workspace.interface.reloadNow": "Перезагрузить сейчас",
   "workspace.interface.toggleRail": "Показать или скрыть панель навигации",
   "workspace.interface.workspaceNav": "Навигация по рабочей области",
@@ -3503,7 +3678,8 @@ export default {
   "workspace.send.note": "Добавить сообщение (необязательно)",
   "workspace.send.permission": "Что может делать получатель",
   "workspace.send.reply": "Только заполнение",
-  "workspace.send.restricted": "Отвечать может только аудитория, указанная при публикации. Доступ к ответам не добавляется.",
+  "workspace.send.restricted":
+    "Отвечать может только аудитория, указанная при публикации. Доступ к ответам не добавляется.",
   "workspace.send.unpublished": "Чтобы отправить ссылку для ответа, опубликуйте форму и включите приём ответов.",
   "workspace.send.follow": "Доступ зависит от участия в чате. Более широкие права сохраняются.",
   "workspace.send.submit": "Отправить",
@@ -3522,14 +3698,18 @@ export default {
   "workspace.send.unknownChat": "Чат · {id}",
   "workspace.send.sameHint": "Отправить карточку файла без предоставления доступа.",
   "workspace.send.commentHint": "Чтение и комментирование без изменения содержимого.",
-  "workspace.send.many": "{count, plural, one {# получатель} few {# получателя} many {# получателей} other {# получателя}}",
-  "workspace.send.sentCount": "Отправлено {count, plural, one {# получателю} few {# получателям} many {# получателям} other {# получателя}}.",
+  "workspace.send.many":
+    "{count, plural, one {# получатель} few {# получателя} many {# получателей} other {# получателя}}",
+  "workspace.send.sentCount":
+    "Отправлено {count, plural, one {# получателю} few {# получателям} many {# получателям} other {# получателя}}.",
   "workspace.send.partial": "Отправлено: {count}. Повторите попытку только для оставшихся получателей.",
   "workspace.send.remove": "Удалить {name}",
   "workspace.send.viewHint": "Открытие и чтение файла.",
   "workspace.send.editHint": "Изменение содержимого этого файла.",
-  "workspace.send.manageBase": "Эти права распространяются на всю таблицу ответов. Укажите, кто может отвечать, в разделе «Публикация».",
-  "workspace.send.directGrant": "Это изменяет только доступ. Используйте параметры общего доступа, чтобы отправить сообщение или подготовить черновик письма.",
+  "workspace.send.manageBase":
+    "Эти права распространяются на всю таблицу ответов. Укажите, кто может отвечать, в разделе «Публикация».",
+  "workspace.send.directGrant":
+    "Это изменяет только доступ. Используйте параметры общего доступа, чтобы отправить сообщение или подготовить черновик письма.",
   "workspace.send.chat": "Отправить в чат",
   "workspace.send.email": "Отправить по электронной почте",
   "workspace.send.options": "Параметры общего доступа",
@@ -3537,7 +3717,8 @@ export default {
   "workspace.public.enabled": "Активна",
   "workspace.public.stopped": "Неактивна",
   "workspace.public.title": "Публичная ссылка · Только чтение",
-  "workspace.public.explain": "Любой, у кого есть ссылка, может читать видимый текст без входа в систему. Сохранение новой редакции делает ссылку недействительной — скопируйте её перед закрытием.",
+  "workspace.public.explain":
+    "Любой, у кого есть ссылка, может читать видимый текст без входа в систему. Сохранение новой редакции делает ссылку недействительной — скопируйте её перед закрытием.",
   "workspace.public.disabled": "В вашей организации публичные ссылки отключены.",
   "workspace.public.active": "Истекает {date}",
   "workspace.public.inactive": "Неактивна · {date}",
@@ -3556,8 +3737,10 @@ export default {
   "workspace.share.directoryHint": "Поиск по имени, электронной почте, группе, отделу или роли в организации",
   "workspace.share.parts": "Управление защищёнными частями",
   "workspace.share.ask": "Спросить Copilot о доступе",
-  "workspace.share.helpText": "Категория «От редакторов и выше» включает редакторов и управляющих. Копирование содержимого относится к выделенному тексту или ячейкам. Скачивание, экспорт, печать и создание копии применяются ко всему файлу. Приглашение пользователей не даёт права изменять эти настройки.",
-  "workspace.share.askPrompt": "@sharing-permissions Проверь доступ к этому файлу. Кто может копировать содержимое, скачивать файл или приглашать пользователей? Объясни все ограничения. Только предложи изменения — не меняй права доступа и ничего не отправляй.",
+  "workspace.share.helpText":
+    "Категория «От редакторов и выше» включает редакторов и управляющих. Копирование содержимого относится к выделенному тексту или ячейкам. Скачивание, экспорт, печать и создание копии применяются ко всему файлу. Приглашение пользователей не даёт права изменять эти настройки.",
+  "workspace.share.askPrompt":
+    "@sharing-permissions Проверь доступ к этому файлу. Кто может копировать содержимое, скачивать файл или приглашать пользователей? Объясни все ограничения. Только предложи изменения — не меняй права доступа и ничего не отправляй.",
   "workspace.share.collaboration": "Совместный доступ и видимость",
   "workspace.share.settingsHint": "Выберите минимальную роль для каждого действия. Изменения вступают в силу сразу.",
   "workspace.share.setting.collaborators_invite": "Кто может приглашать других пользователей",
@@ -3569,7 +3752,8 @@ export default {
   "workspace.share.setting.duplicate": "Кто может создавать копии",
   "workspace.share.outputs": "Настроить ограничения для отдельных действий",
   "workspace.share.outputHint": "Каждое действие можно ограничить строже, чем общее ограничение выше.",
-  "workspace.share.outputCount": "Дополнительные ограничения для {count, plural, one {# действия} few {# действий} many {# действий} other {# действия}}",
+  "workspace.share.outputCount":
+    "Дополнительные ограничения для {count, plural, one {# действия} few {# действий} many {# действий} other {# действия}}",
   "workspace.share.setting.take_out": "Кто может скачивать, экспортировать, печатать или создавать копии",
   "workspace.capability.drive.publiclink.get": "Проверить публичную ссылку на файл",
   "workspace.capability.drive.publiclink.create": "Создать публичную ссылку на файл",

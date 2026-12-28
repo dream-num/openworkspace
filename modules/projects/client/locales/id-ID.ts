@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "Permintaan baru",
   "projects.pulse.linked": "Tugas tertaut",
   "projects.pulse.structure": "Gunakan ulang tata letak proyek",
-  "projects.pulse.structureHelp": "Salin tahap, definisi bidang, tata letak tampilan, dan tonggak. Orang, file, persetujuan, filter, komentar, dan tugas tetap di proyek asli.",
+  "projects.pulse.structureHelp":
+    "Salin tahap, definisi bidang, tata letak tampilan, dan tonggak. Orang, file, persetujuan, filter, komentar, dan tugas tetap di proyek asli.",
   "projects.pulse.relative": "Geser tonggak agar berakhir pada",
   "projects.pulse.blank": "Mulai dari awal",
   "projects.pulse.select": "Pilih proyek",
@@ -26,10 +27,12 @@ export default {
   "projects.pulse.work": "Pekerjaan",
   "projects.pulse.overlap": "Tugas tumpang tindih",
   "projects.pulse.duration": "Jam terencana",
-  "projects.pulse.unique": "Setiap tugas dihitung sekali dalam pilihan ini. Waktu terencana tidak mencakup pekerjaan yang belum dijadwalkan.",
+  "projects.pulse.unique":
+    "Setiap tugas dihitung sekali dalam pilihan ini. Waktu terencana tidak mencakup pekerjaan yang belum dijadwalkan.",
   "projects.pulse.scope": "Proyek dalam grup ini",
   "projects.pulse.link": "Ringkasan tim",
-  "projects.pulse.shared": "Mencakup proyek ini dan dependensi proyek yang terlihat. Membagikan tautan ini mempertahankan izin yang ada.",
+  "projects.pulse.shared":
+    "Mencakup proyek ini dan dependensi proyek yang terlihat. Membagikan tautan ini mempertahankan izin yang ada.",
   "projects.pulse.copy": "Salin tautan",
   "projects.pulse.copied": "Tautan disalin",
   "projects.pulse.downstream": "Tugas dependen",
@@ -41,7 +44,8 @@ export default {
   "projects.pulse.search": "Cari di proyek-proyek ini",
   "projects.pulse.projects": "Proyek",
   "projects.pulse.details": "Lihat tugas",
-  "projects.pulse.loadHelp": "Total jam terencana di seluruh tugas terbuka, termasuk interval yang tumpang tindih. Bukan perkiraan kapasitas.",
+  "projects.pulse.loadHelp":
+    "Total jam terencana di seluruh tugas terbuka, termasuk interval yang tumpang tindih. Bukan perkiraan kapasitas.",
   "projects.work.inWeek": "Dalam 7 hari ke depan",
   "projects.work.today": "Hari ini",
   "projects.work.link": "Salin tautan tugas",
@@ -62,14 +66,17 @@ export default {
   "projects.work.requiredFields": "Wajib saat masuk",
   "projects.work.preview": "Pratinjau",
   "projects.work.unsaved": "Tersedia perubahan yang lebih baru. Periksa nilai terbaru sebelum mencoba lagi.",
-  "projects.work.pasteInvalid": "Periksa baris {row, number}, kolom {column, number}. Tidak ada perubahan yang disimpan.",
+  "projects.work.pasteInvalid":
+    "Periksa baris {row, number}, kolom {column, number}. Tidak ada perubahan yang disimpan.",
   "projects.collab.only": "Hanya pembaruan yang dipublikasikan",
-  "projects.collab.teamHint": "Anggota grup mendapatkan akses untuk mengedit proyek dan dapat diberi tugas. Chat dan email bersifat opsional.",
+  "projects.collab.teamHint":
+    "Anggota grup mendapatkan akses untuk mengedit proyek dan dapat diberi tugas. Chat dan email bersifat opsional.",
   "projects.collab.team": "Tim pelaksana",
   "projects.collab.direct": "Hanya peserta langsung",
   "projects.collab.room": "Ruang diskusi",
   "projects.collab.choose": "Pilih ruang",
-  "projects.collab.accessHint": "Pilih grup editor untuk penugasan. Memilih ruang yang ditautkan tidak akan menambahkan siapa pun ke Chat.",
+  "projects.collab.accessHint":
+    "Pilih grup editor untuk penugasan. Memilih ruang yang ditautkan tidak akan menambahkan siapa pun ke Chat.",
   "projects.collab.progress": "Progres proyek",
   "projects.collab.facts": "Selesai {done} dari {total} · Terbuka {open} · Terlambat {late}",
   "projects.collab.waiting": "Menunggu tugas sebelumnya · {count}",
@@ -84,7 +91,8 @@ export default {
   "projects.collab.auto": "Ringkasan otomatis pribadi",
   "projects.collab.since": "Selesai sejak terakhir dibagikan · {done}",
   "projects.collab.shared": "Progres yang dibagikan",
-  "projects.collab.audience": "Semua pembaca proyek akan melihat teks Anda. Tugas yang dicentang akan dikeluarkan dari antrean. Diskusi tetap tersimpan di Chat.",
+  "projects.collab.audience":
+    "Semua pembaca proyek akan melihat teks Anda. Tugas yang dicentang akan dikeluarkan dari antrean. Diskusi tetap tersimpan di Chat.",
   "projects.collab.assist": "Buat draf dengan AI",
   "projects.collab.publish": "Konfirmasi dan bagikan",
   "projects.collab.latest": "Tampilkan yang terbaru saja",
@@ -92,9 +100,11 @@ export default {
   "projects.collab.submit": "Kirim pembaruan",
   "projects.collab.withdraw": "Tarik kembali pembaruan",
   "projects.collab.queued": "Telah dikirim kepada pemimpin proyek untuk ditinjau. Belum ada yang dipublikasikan.",
-  "projects.collab.noRoom": "Tidak ada ruang diskusi yang dapat diakses. Anda tetap dapat mengajukan tugas ini untuk ditinjau.",
+  "projects.collab.noRoom":
+    "Tidak ada ruang diskusi yang dapat diakses. Anda tetap dapat mengajukan tugas ini untuk ditinjau.",
   "projects.collab.history": "Riwayat aktivitas",
-  "projects.collab.first": "Balasan pertama akan membuat tautan tugas di {room}. Semua orang di ruang tersebut dapat membaca diskusi.",
+  "projects.collab.first":
+    "Balasan pertama akan membuat tautan tugas di {room}. Semua orang di ruang tersebut dapat membaca diskusi.",
   "projects.collab.visible": "Balasan dapat dilihat oleh semua orang di {room}.",
   "projects.updates.compose": "Bagikan progres",
   "projects.updates.noUpdates": "Belum ada progres yang dibagikan.",
@@ -119,7 +129,8 @@ export default {
   "projects.updates.flow": "Buat draf nonaktif di Studio",
   "projects.updates.weekly": "Susun laporan mingguan",
   "projects.updates.suggest": "Sarankan tugas",
-  "projects.updates.sources": "AI membaca percakapan grup tertaut, kutipan dan tindakan rapat opsional. Periksa judul sebelum menambahkan.",
+  "projects.updates.sources":
+    "AI membaca percakapan grup tertaut, kutipan dan tindakan rapat opsional. Periksa judul sebelum menambahkan.",
   "projects.updates.minutes": "Tautan notulen (opsional)",
   "projects.work.personal": "Hanya saya",
   "projects.work.pasteError": "Periksa nilai yang ditempel dan jumlah baris yang terlihat.",
@@ -323,7 +334,8 @@ export default {
   "projects.graph.precedes": "Mendahului",
   "projects.graph.requested": "Meminta",
   "projects.graph.mentions": "Kemungkinan penyebutan",
-  "projects.graph.hint": "Garis putus-putus menunjukkan kecocokan judul dalam kutipan yang dapat dibaca. Buka kutipan untuk memeriksa.",
+  "projects.graph.hint":
+    "Garis putus-putus menunjukkan kecocokan judul dalam kutipan yang dapat dibaca. Buka kutipan untuk memeriksa.",
   "projects.graph.mode": "Tampilan relasi",
   "projects.graph.evidence": "Lihat bukti",
   "projects.plan.from": "Mulai",
@@ -419,7 +431,8 @@ export default {
   "projects.graph.arrange": "Menata graf…",
   "projects.review.share": "Tinjau dan bagikan",
   "projects.review.shareTitle": "Bagikan dokumen tinjauan",
-  "projects.review.check": "Buka dokumen untuk memeriksa teks dan kutipan. Hapus informasi yang tidak boleh dilihat pembaca.",
+  "projects.review.check":
+    "Buka dokumen untuk memeriksa teks dan kutipan. Hapus informasi yang tidak boleh dilihat pembaca.",
   "projects.review.access": "Hanya dokumen ini yang dibagikan. Proyek dan sumbernya tetap memiliki izin sendiri.",
   "projects.review.audience": "Pilih pembaca",
   "projects.review.cannotShare": "Dokumen tidak tersedia atau Anda tidak memiliki izin membagikannya.",
@@ -432,7 +445,8 @@ export default {
   "projects.graph.actual": "Waktu semula",
   "projects.graph.earlier": "Satu jam lebih awal",
   "projects.graph.later": "Satu jam lebih lambat",
-  "projects.graph.overlap": "Tumpang tindih terhitung dari {start} hingga {end}. Periksa kapasitas sebelum menyimpulkan ada konflik.",
+  "projects.graph.overlap":
+    "Tumpang tindih terhitung dari {start} hingga {end}. Periksa kapasitas sebelum menyimpulkan ada konflik.",
   "projects.graph.separate": "Tidak ada tumpang tindih di antara pemesanan yang terlihat.",
   "projects.nav.graph": "Graf relasi",
   "projects.graph.map": "Graf",
@@ -504,7 +518,8 @@ export default {
   "projects.scope.event": "Pilih acara",
   "projects.scope.calendar": "Seluruh kalender",
   "projects.scope.eventHelp": "Tautkan satu acara. Memilih acara berulang menyertakan seluruh rangkaian.",
-  "projects.scope.calendarHelp": "Tampilkan acara saat ini dan mendatang dari kalender ini. Setiap orang hanya melihat acara yang dapat dibuka.",
+  "projects.scope.calendarHelp":
+    "Tampilkan acara saat ini dan mendatang dari kalender ini. Setiap orang hanya melihat acara yang dapat dibuka.",
   "projects.summary.tasks": "Status tugas",
   "projects.summary.approvals": "Menunggu persetujuan",
   "projects.summary.activity": "Komunikasi",
@@ -524,9 +539,11 @@ export default {
   "projects.summary.channelCount": "{count, number} catatan rapat tertaut",
   "projects.summary.manageSchedule": "Kelola jadwal",
   "projects.secretary.start": "Rencanakan dengan sekretaris",
-  "projects.secretary.prompt": "Bantu saya memulai proyek. Tanyakan tujuan saya, lalu cari proyek arsip serupa yang dapat saya akses. Usulkan judul, peserta, daftar persiapan, dan alur kerja yang berguna. Tampilkan usulan sebelum membuat proyek atau mengundang siapa pun.",
+  "projects.secretary.prompt":
+    "Bantu saya memulai proyek. Tanyakan tujuan saya, lalu cari proyek arsip serupa yang dapat saya akses. Usulkan judul, peserta, daftar persiapan, dan alur kerja yang berguna. Tampilkan usulan sebelum membuat proyek atau mengundang siapa pun.",
   "projects.secretary.workflow": "Tanya sekretaris",
-  "projects.secretary.flowPrompt": "Bantu saya merencanakan alur kerja proyek ini. Tanyakan pemicu, langkah, dan penerima. Periksa referensi dan izin sebelum membuat draf nonaktif di Studio. Izinkan saya meninjaunya sebelum aktivasi.",
+  "projects.secretary.flowPrompt":
+    "Bantu saya merencanakan alur kerja proyek ini. Tanyakan pemicu, langkah, dan penerima. Periksa referensi dan izin sebelum membuat draf nonaktif di Studio. Izinkan saya meninjaunya sebelum aktivasi.",
   "projects.watchTarget": "Kapan mengingatkan saya",
   "projects.watchChanges": "Saat {name} berubah",
   "projects.watchTime": "Pada waktu tertentu",
@@ -539,7 +556,8 @@ export default {
   "projects.month.today": "Hari ini",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "Riwayat acara",
-  "projects.schedule.scope": "Tinjau acara yang terlihat sejak ditautkan. Pilih hari atau waktu pengiriman laporan atau permintaan persetujuan. Waktu menunjukkan kapan Kalender mencatat perubahan. Tampilan ini hanya baca.",
+  "projects.schedule.scope":
+    "Tinjau acara yang terlihat sejak ditautkan. Pilih hari atau waktu pengiriman laporan atau permintaan persetujuan. Waktu menunjukkan kapan Kalender mencatat perubahan. Tampilan ini hanya baca.",
   "projects.schedule.day": "Pada akhir",
   "projects.schedule.moment": "Pengajuan laporan atau permintaan persetujuan",
   "projects.schedule.all": "Semua perubahan",
@@ -551,7 +569,8 @@ export default {
   "projects.schedule.unavailable": "Riwayat tidak tersedia. Perubahan acara lokal dicatat saat Pengetahuan aktif.",
   "projects.workspace.members": "Semua orang di organisasi",
   "projects.workspace.shareManager": "Administrator",
-  "projects.workspace.allNotice": "Semua orang di organisasi Anda dapat melihat proyek ini. File, percakapan, dan persetujuan tetap memiliki izin sendiri.",
+  "projects.workspace.allNotice":
+    "Semua orang di organisasi Anda dapat melihat proyek ini. File, percakapan, dan persetujuan tetap memiliki izin sendiri.",
   "projects.nav.overview": "Ringkasan",
   "projects.nav.communication": "Komunikasi",
   "projects.nav.people": "Akses dan berbagi",
@@ -617,15 +636,19 @@ export default {
   "projects.head.docHint": "Bagikan pembaruan tertulis",
   "projects.head.progressQuestion": "Bagaimana kemajuannya?",
   "projects.head.reviewQuestion": "Apa yang kita pelajari?",
-  "projects.head.reviewLead": "Bandingkan hasil dengan tujuan awal, jelaskan selisihnya, dan putuskan perubahan berikutnya.",
+  "projects.head.reviewLead":
+    "Bandingkan hasil dengan tujuan awal, jelaskan selisihnya, dan putuskan perubahan berikutnya.",
   "projects.head.fallbackTitle": "Templat disimpan",
-  "projects.head.fallback": "AI gagal membuat draf yang dapat digunakan. Kami menyimpan templat dari catatan proyek. Percobaan berikutnya membuat file terpisah.",
+  "projects.head.fallback":
+    "AI gagal membuat draf yang dapat digunakan. Kami menyimpan templat dari catatan proyek. Percobaan berikutnya membuat file terpisah.",
   "projects.head.retry": "Coba lagi dengan AI",
   "projects.retro.ai": "Dengan bantuan AI",
   "projects.retro.template": "Templat",
-  "projects.head.reviewTemplate": "AI belum disiapkan. Dokumen akan memuat catatan Anda dan rekaman proyek yang dapat diakses.",
+  "projects.head.reviewTemplate":
+    "AI belum disiapkan. Dokumen akan memuat catatan Anda dan rekaman proyek yang dapat diakses.",
   "projects.head.archiveTitle": "Arsipkan “{name}”?",
-  "projects.head.archiveBody": "Proyek menjadi hanya baca. Anda dapat membukanya lagi dari Arsip. File dan persetujuan tertaut tetap di aplikasi asal.",
+  "projects.head.archiveBody":
+    "Proyek menjadi hanya baca. Anda dapat membukanya lagi dari Arsip. File dan persetujuan tertaut tetap di aplikasi asal.",
   "projects.head.archiveCounts": "{tasks, number} tugas belum selesai · {issues, number} temuan terbuka",
   "projects.head.archiveNote": "Catatan arsip (opsional)",
   "projects.head.archiveHint": "Catat hasil atau alasan penutupan",
@@ -646,8 +669,10 @@ export default {
   "projects.head.memberList": "Tim proyek",
   "projects.head.dismiss": "Tutup",
   "projects.head.saveFailed": "Gagal memuat akses. Coba lagi.",
-  "projects.head.retention": "Membuat laporan menjaga tautan sumber tersimpan dan mencegah penghapusan permanen proyek.",
-  "projects.head.protected": "Laporan atau persetujuan menjaga tautan sumber tersimpan dan mencegah penghapusan permanen proyek.",
+  "projects.head.retention":
+    "Membuat laporan menjaga tautan sumber tersimpan dan mencegah penghapusan permanen proyek.",
+  "projects.head.protected":
+    "Laporan atau persetujuan menjaga tautan sumber tersimpan dan mencegah penghapusan permanen proyek.",
   "projects.links.owner": "Pemilik",
   "projects.links.state": "Status",
   "projects.links.deadline": "Tenggat",
@@ -667,7 +692,8 @@ export default {
   "projects.links.copySuccess": "Draf nonaktif ditautkan ke Otomatisasi.",
   "projects.links.flowHint": "Menautkan alur kerja mempertahankan pemicu dan pengaturannya. Kelola di Studio.",
   "projects.links.referenceHint": "Pilih proyek arsip untuk melihat daftar periksa. Buat hanya tugas yang diperlukan.",
-  "projects.links.relatedHint": "Proyek ini bergantung pada proyek tertaut. Masing-masing tetap memiliki jadwal dan pengaturan akses sendiri.",
+  "projects.links.relatedHint":
+    "Proyek ini bergantung pada proyek tertaut. Masing-masing tetap memiliki jadwal dan pengaturan akses sendiri.",
   "projects.links.historyPeople": "Peserta terdahulu",
   "projects.links.workflows": "Alur kerja yang dapat digunakan kembali",
   "projects.links.off": "Alur kerja ini nonaktif.",
@@ -693,7 +719,8 @@ export default {
   "projects.approval.center": "Pusat persetujuan",
   "projects.approval.link": "Tautkan permintaan yang ada",
   "projects.approval.start": "Mulai persetujuan",
-  "projects.approval.empty": "Belum ada permintaan persetujuan tertaut. Setiap permintaan mengikuti templat dan alurnya sendiri.",
+  "projects.approval.empty":
+    "Belum ada permintaan persetujuan tertaut. Setiap permintaan mengikuti templat dan alurnya sendiri.",
   "projects.approval.unavailable": "Formulir persetujuan tidak tersedia.",
   "projects.approval.earlier": "Rujuk persetujuan sebelumnya",
   "projects.approval.pickEarlier": "Pilih permintaan yang disetujui",
@@ -704,8 +731,10 @@ export default {
   "projects.approval.stamped": "Versi Drive {version} · Disetujui",
   "projects.approval.version": "Versi Drive {version}",
   "projects.approval.unmapped": "Tidak ada versi Drive yang cocok",
-  "projects.approval.filesHelp": "Hanya versi yang dicentang dirujuk. Akses file tidak berubah. Pastikan peninjau dapat membuka file.",
-  "projects.approval.changed": "Sumber terpilih berubah atau tidak tersedia. Buka kembali formulir untuk memeriksa pilihan.",
+  "projects.approval.filesHelp":
+    "Hanya versi yang dicentang dirujuk. Akses file tidak berubah. Pastikan peninjau dapat membuka file.",
+  "projects.approval.changed":
+    "Sumber terpilih berubah atau tidak tersedia. Buka kembali formulir untuk memeriksa pilihan.",
   "projects.approval.state.pending": "Tertunda",
   "projects.approval.state.returned": "Dikembalikan untuk revisi",
   "projects.approval.state.approved": "Disetujui",
@@ -734,7 +763,8 @@ export default {
   "projects.team.noGroups": "Tidak ada grup lain yang tersedia",
   "projects.team.create": "Buat grup proyek",
   "projects.team.name": "Nama grup",
-  "projects.team.initial": "Grup pribadi ini dimulai dengan {count, number} pemangku kepentingan. Perubahan proyek selanjutnya tidak mengubah keanggotaan grup.",
+  "projects.team.initial":
+    "Grup pribadi ini dimulai dengan {count, number} pemangku kepentingan. Perubahan proyek selanjutnya tidak mengubah keanggotaan grup.",
   "projects.team.chat": "Buat ruang Chat dan sinkronkan anggota grup",
   "projects.team.mail": "Aktifkan email grup",
   "projects.team.address": "Alamat email grup (opsional)",
@@ -745,13 +775,17 @@ export default {
   "projects.team.abridged": "Ringkasan harian",
   "projects.team.none": "Tanpa email",
   "projects.team.notify": "Kirim pesan sambutan ke grup",
-  "projects.team.welcome": "Selamat datang di {name}. Gunakan grup ini untuk membahas proyek dan berbagi kabar terbaru.",
+  "projects.team.welcome":
+    "Selamat datang di {name}. Gunakan grup ini untuk membahas proyek dan berbagi kabar terbaru.",
   "projects.team.restricted": "Grup tidak tersedia atau dibatasi",
   "projects.team.members": "{count, number} anggota",
-  "projects.team.duplicate": "Grup yang terlihat sudah memakai nama atau email ini. Tautkan grup itu atau pilih nama dan alamat lain.",
-  "projects.team.linkFailed": "Grup {name} telah dibuat. Gunakan Tautkan grup yang ada untuk menghubungkannya ke proyek ini.",
+  "projects.team.duplicate":
+    "Grup yang terlihat sudah memakai nama atau email ini. Tautkan grup itu atau pilih nama dan alamat lain.",
+  "projects.team.linkFailed":
+    "Grup {name} telah dibuat. Gunakan Tautkan grup yang ada untuk menghubungkannya ke proyek ini.",
   "projects.team.chatFailed": "Grup dibuat. Periksa ruang Chat di setelan grup sebelum mencoba lagi.",
-  "projects.team.notificationFailed": "Grup dibuat. Periksa diskusi grup untuk melihat apakah pesan sambutan sudah dikirim.",
+  "projects.team.notificationFailed":
+    "Grup dibuat. Periksa diskusi grup untuk melihat apakah pesan sambutan sudah dikirim.",
   "projects.added": "Ditambahkan {date}",
   "projects.saved": "Versi terbaru disimpan {date}",
   "projects.accessNote": "Menautkan file mempertahankan izin yang ada.",
@@ -765,7 +799,8 @@ export default {
   "projects.context.choose": "Pilih proyek",
   "projects.context.change": "Ganti proyek",
   "projects.communication.saved": "Ditambahkan ke Komunikasi di {project}.",
-  "projects.communication.privacy": "Hanya teks yang terlihat di sini yang disimpan. Anggota proyek perlu akses ke sumber asli untuk melihatnya. Lampiran dan pesan lain dikecualikan.",
+  "projects.communication.privacy":
+    "Hanya teks yang terlihat di sini yang disimpan. Anggota proyek perlu akses ke sumber asli untuk melihatnya. Lampiran dan pesan lain dikecualikan.",
   "projects.communication.noText": "Pilih pesan atau komentar berisi teks.",
   "projects.communication.none": "Tidak ada proyek aktif yang bisa Anda tambahi.",
   "projects.communication.browse": "Buka proyek",
@@ -802,10 +837,13 @@ export default {
   "projects.panel.add.reference": "Pilih proyek terdahulu",
   "projects.panel.add.flow": "Tautkan alur kerja",
   "projects.panel.empty.progress": "Tidak ada tugas, kalender, atau acara tertaut.",
-  "projects.panel.empty.communication": "Pilih Tambahkan ke proyek pada pesan chat, paragraf email, atau komentar dokumen untuk menyimpan kutipan di sini.",
-  "projects.panel.empty.related": "Tidak ada dependensi tertaut. Setiap proyek tetap memiliki jadwal dan pengaturan akses sendiri.",
+  "projects.panel.empty.communication":
+    "Pilih Tambahkan ke proyek pada pesan chat, paragraf email, atau komentar dokumen untuk menyimpan kutipan di sini.",
+  "projects.panel.empty.related":
+    "Tidak ada dependensi tertaut. Setiap proyek tetap memiliki jadwal dan pengaturan akses sendiri.",
   "projects.panel.empty.automation": "Tidak ada alur kerja tertaut. Penautan tidak mengubah setelan dan pemicu.",
-  "projects.panel.empty.reference": "Pilih proyek arsip untuk melihat daftar persiapan dan alur kerja yang dapat digunakan kembali.",
+  "projects.panel.empty.reference":
+    "Pilih proyek arsip untuk melihat daftar persiapan dan alur kerja yang dapat digunakan kembali.",
   "projects.panel.status.active": "Sedang berlangsung",
   "projects.panel.status.archived": "Diarsipkan",
   "projects.panel.status.cancelled": "Dibatalkan",
@@ -847,13 +885,16 @@ export default {
   "projects.panel.check.approvals": "Pastikan tahap persetujuan dan penanda tangan",
   "projects.panel.check.flows": "Tinjau alur kerja dan pemicu",
   "projects.panel.precedent": "Jumlah sebelumnya · {count}",
-  "projects.panel.noCopy": "Gunakan jumlah ini untuk perencanaan. Orang, konten pribadi, dan izin tetap di proyek asal.",
-  "projects.panel.flowCopyNotice": "Salinan awalnya nonaktif. Periksa tiap langkah, penerima, dan sumber daya di Studio sebelum mengaktifkan.",
+  "projects.panel.noCopy":
+    "Gunakan jumlah ini untuk perencanaan. Orang, konten pribadi, dan izin tetap di proyek asal.",
+  "projects.panel.flowCopyNotice":
+    "Salinan awalnya nonaktif. Periksa tiap langkah, penerima, dan sumber daya di Studio sebelum mengaktifkan.",
   "projects.panel.copyFlow": "Salin sebagai draf nonaktif",
   "projects.panel.flowName": "{project} · {flow}",
   "projects.panel.archiveNote": "Catatan arsip · {note}",
   "projects.panel.notes": "Poin untuk tinjauan",
-  "projects.panel.notesHint": "Apa yang berubah, apa yang berhasil, dan apa yang perlu dilakukan berbeda oleh tim berikutnya?",
+  "projects.panel.notesHint":
+    "Apa yang berubah, apa yang berhasil, dan apa yang perlu dilakukan berbeda oleh tim berikutnya?",
   "projects.panel.generate": "Susun draf tinjauan",
   "projects.panel.openDraft": "Buka draf tinjauan",
   "projects.panel.reports": "Laporan kemajuan dan tinjauan proyek",
@@ -932,7 +973,8 @@ export default {
   "projects.editorBar.working": "Memproses…",
   "projects.editorBar.attachedChain": "Lihat sumber ({count})",
   "projects.editorBar.drawerHeading": "Sumber laporan",
-  "projects.editorBar.drawerLead": "Sumber terbuka di tab baru. File yang disematkan terbuka di versi yang dikutip dalam laporan.",
+  "projects.editorBar.drawerLead":
+    "Sumber terbuka di tab baru. File yang disematkan terbuka di versi yang dikutip dalam laporan.",
   "projects.editorBar.openGoalFromReport": "Buka proyek",
   "projects.editorBar.noEvidenceRefs": "Tidak ada rujukan bukti terverifikasi pada laporan ini.",
   "projects.editorBar.jumpToSource": "Lihat sumber",
@@ -980,7 +1022,8 @@ export default {
   "projects.workspace.watchDateLabel": "Waktu pengingat",
   "projects.workspace.addWatchSubmit": "Simpan pengingat",
   "projects.workspace.reportsHeading": "Buat laporan progres",
-  "projects.workspace.reportsLead": "Beri tahu tim tentang pekerjaan yang selesai, persetujuan yang tertunda, dan langkah berikutnya.",
+  "projects.workspace.reportsLead":
+    "Beri tahu tim tentang pekerjaan yang selesai, persetujuan yang tertunda, dan langkah berikutnya.",
   "projects.workspace.reportAudiencePlaceholder": "Misalnya, tim peluncuran",
   "projects.workspace.reportPromptPlaceholder": "Misalnya, fokus pada hambatan",
   "projects.workspace.generating": "Membuat…",
@@ -995,7 +1038,8 @@ export default {
   "projects.workspace.evidenceRefsCount": "{count, number} sumber terverifikasi",
   "projects.workspace.shareButton": "Bagikan",
   "projects.workspace.shareHeading": "Bagikan proyek",
-  "projects.workspace.shareLead": "Akses berlaku untuk proyek ini. File, pesan, dan persetujuan tetap memiliki izin masing-masing.",
+  "projects.workspace.shareLead":
+    "Akses berlaku untuk proyek ini. File, pesan, dan persetujuan tetap memiliki izin masing-masing.",
   "projects.workspace.shareTabUser": "Orang",
   "projects.workspace.shareTabGroup": "Grup",
   "projects.workspace.shareTabDepartment": "Departemen",
@@ -1029,7 +1073,8 @@ export default {
   "projects.workspace.reportPromptLabel": "Fokus atau petunjuk (opsional)",
   "projects.workspace.accessButton": "Akses",
   "projects.app.projects.name": "Proyek",
-  "projects.app.projects.description": "Atur pekerjaan, berkolaborasi, ajukan persetujuan, dan tinjau hasil dalam satu proyek.",
+  "projects.app.projects.description":
+    "Atur pekerjaan, berkolaborasi, ajukan persetujuan, dan tinjau hasil dalam satu proyek.",
   "projects.desk.allReached": "Semua tonggak tercapai",
   "projects.desk.date": "Tanggal",
   "projects.desk.deadline": "Tenggat {date}",
@@ -1070,6 +1115,7 @@ export default {
   "projects.desk.tasksDone": "Semua tugas selesai",
   "projects.desk.tasksLeft": "{count, plural, other {# tugas tersisa}}",
   "projects.desk.today": "Hari ini",
-  "projects.widget.progress.description": "Sejauh mana proyek Anda, posisi masing-masing, dan tonggaknya untuk tiga bulan ke depan.",
-  "projects.widget.progress.label": "Proyek"
+  "projects.widget.progress.description":
+    "Sejauh mana proyek Anda, posisi masing-masing, dan tonggaknya untuk tiga bulan ke depan.",
+  "projects.widget.progress.label": "Proyek",
 };

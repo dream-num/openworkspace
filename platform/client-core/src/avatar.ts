@@ -1,9 +1,5 @@
-import {
-  AVATAR_MAX_BASE64_LENGTH,
-  avatarMediaTypes,
-  type AvatarMediaType,
-  type ProfileView,
-} from "@open-workspace/core/accounts";
+import { AVATAR_MAX_BASE64_LENGTH, avatarMediaTypes } from "@open-workspace/core/accounts";
+import type { AvatarMediaType, ProfileView } from "@open-workspace/core/accounts";
 import type { User } from "@open-workspace/core/api";
 
 export const PROFILE_ENDPOINT = "/workspace-api/identity/profile";
@@ -22,7 +18,7 @@ export async function fetchSelfProfile(fallback?: User): Promise<ProfileState> {
   try {
     const response = await fetch(window.location.origin + PROFILE_ENDPOINT, { cache: "no-store" });
     if (!response.ok) throw new Error(response.statusText);
-    return await response.json() as ProfileState;
+    return (await response.json()) as ProfileState;
   } catch (error) {
     if (!fallback) throw error;
     return {

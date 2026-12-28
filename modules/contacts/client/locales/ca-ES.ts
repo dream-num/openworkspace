@@ -7,7 +7,8 @@ export default {
   "contacts.address": "Línies d’adreça",
   "contacts.admin.allOrg": "Tota l’organització",
   "contacts.admin.ask": "Pregunta al meu assistent",
-  "contacts.admin.askPrompt": "Ajuda’m a organitzar els contactes externs compartits. Demana’m la llista i qui la podrà veure, comprova si hi ha duplicats i mostra’m una previsualització. Espera que ho confirmi abans d’afegir res.",
+  "contacts.admin.askPrompt":
+    "Ajuda’m a organitzar els contactes externs compartits. Demana’m la llista i qui la podrà veure, comprova si hi ha duplicats i mostra’m una previsualització. Espera que ho confirmi abans d’afegir res.",
   "contacts.admin.contacts.external.name": "Contactes",
   "contacts.admin.create": "Afegeix un contacte extern",
   "contacts.admin.csv": "Importa CSV",
@@ -16,16 +17,20 @@ export default {
   "contacts.admin.csvConfirm": "Confirma la importació",
   "contacts.admin.csvDone": "Contactes afegits: {count}. Duplicats omesos: {duplicates}.",
   "contacts.admin.csvFile": "Fitxer CSV",
-  "contacts.admin.csvInvalid": "Comprova les capçaleres del CSV, les dades de contacte i la mida del fitxer i torna-ho a provar.",
-  "contacts.admin.csvLimit": "Tria un fitxer CSV de Contactes de Google o Outlook de fins a 500 contactes i 512 KiB. Confirma qui podrà veure els contactes abans d’importar-los.",
+  "contacts.admin.csvInvalid":
+    "Comprova les capçaleres del CSV, les dades de contacte i la mida del fitxer i torna-ho a provar.",
+  "contacts.admin.csvLimit":
+    "Tria un fitxer CSV de Contactes de Google o Outlook de fins a 500 contactes i 512 KiB. Confirma qui podrà veure els contactes abans d’importar-los.",
   "contacts.admin.csvPreview": "Previsualitza la importació",
-  "contacts.admin.csvSummary": "S’afegiran {count} contactes i s’ometran {duplicates} duplicats. Es mostren fins a cinc entrades.",
+  "contacts.admin.csvSummary":
+    "S’afegiran {count} contactes i s’ometran {duplicates} duplicats. Es mostren fins a cinc entrades.",
   "contacts.admin.delete": "Suprimeix el contacte extern",
   "contacts.admin.deleteConfirm": "Vols suprimir el contacte extern compartit «{name}»?",
   "contacts.admin.deleted": "S’ha suprimit el contacte extern compartit.",
   "contacts.admin.departments": "Visible per a aquests departaments (no en marquis cap per a tota l’organització)",
   "contacts.admin.edit": "Edita el contacte extern",
-  "contacts.admin.lead": "Gestiona els contactes externs (proveïdors, socis i clients) disponibles per a tota l’organització a PeoplePicker i Contactes.",
+  "contacts.admin.lead":
+    "Gestiona els contactes externs (proveïdors, socis i clients) disponibles per a tota l’organització a PeoplePicker i Contactes.",
   "contacts.admin.moreContacts": "Carrega més contactes",
   "contacts.admin.saved": "S’ha desat el contacte extern compartit.",
   "contacts.admin.title": "Contactes externs compartits",
@@ -38,7 +43,8 @@ export default {
   "contacts.cancel": "Cancel·la",
   "contacts.carddav.copied": "S’ha copiat l’URL",
   "contacts.carddav.copy": "Copia l’URL",
-  "contacts.carddav.lead": "Connecta Contactes d’Apple, Thunderbird o DAVx⁵ per a Android per sincronitzar els contactes personals.",
+  "contacts.carddav.lead":
+    "Connecta Contactes d’Apple, Thunderbird o DAVx⁵ per a Android per sincronitzar els contactes personals.",
   "contacts.carddav.title": "Sincronització CardDAV",
   "contacts.carddav.url": "URL del servidor CardDAV",
   "contacts.carddavSource": "CardDAV",
@@ -69,7 +75,8 @@ export default {
   "contacts.directory.empty": "No s’han trobat membres al directori",
   "contacts.directory.group": "Grup",
   "contacts.directory.includeDescendants": "i subdepartaments",
-  "contacts.directory.restricted": "L’administrador ha limitat la consulta del directori als departaments als quals tens accés.",
+  "contacts.directory.restricted":
+    "L’administrador ha limitat la consulta del directori als departaments als quals tens accés.",
   "contacts.directory.title": "Directori",
   "contacts.discard": "Descarta els canvis",
   "contacts.discardTitle": "Vols descartar els canvis sense desar?",
@@ -113,7 +120,8 @@ export default {
   "contacts.importFormatCsv": "Google / Outlook CSV",
   "contacts.importFormatVcard": "vCard (.vcf)",
   "contacts.imported": "Contactes importats: {created}. Ja existents: {existing}.",
-  "contacts.importedCsv": "Importats des del CSV: {created}. Existents: {existing}. Etiquetes creades: {labelsCreated}.",
+  "contacts.importedCsv":
+    "Importats des del CSV: {created}. Existents: {existing}. Etiquetes creades: {labelsCreated}.",
   "contacts.jobTitle": "Càrrec",
   "contacts.keepEditing": "Continua editant",
   "contacts.labels.assign": "Etiquetes",
@@ -132,7 +140,8 @@ export default {
   "contacts.match": "Camps coincidents: {fields}",
   "contacts.merge": "Combina els contactes",
   "contacts.mergeAll": "Combina-ho tot",
-  "contacts.mergeConfirm": "Vols conservar {name} i combinar-hi {duplicate}? Es mantindran les dades i els orígens dels dos contactes.",
+  "contacts.mergeConfirm":
+    "Vols conservar {name} i combinar-hi {duplicate}? Es mantindran les dades i els orígens dels dos contactes.",
   "contacts.mergeFix.empty": "No s’han trobat contactes duplicats.",
   "contacts.mergeFix.merge": "Combina",
   "contacts.mergeFix.title": "Combina i corregeix",
@@ -165,7 +174,8 @@ export default {
   "contacts.preview": "Mostra la targeta de contacte de {name}",
   "contacts.print": "Imprimeix",
   "contacts.purge": "Suprimeix definitivament",
-  "contacts.purgeConfirm": "Vols suprimir permanentment els contactes seleccionats ({count})? Aquesta acció no es pot desfer.",
+  "contacts.purgeConfirm":
+    "Vols suprimir permanentment els contactes seleccionats ({count})? Aquesta acció no es pot desfer.",
   "contacts.purged": "S’han suprimit permanentment els contactes.",
   "contacts.quickLookup.label": "Cerca ràpida a tot l’espai de treball",
   "contacts.quickLookup.placeholder": "Ves a una persona, contacte, contacte extern o etiqueta…",
@@ -195,11 +205,12 @@ export default {
   "contacts.title": "Els meus contactes",
   "contacts.titleCompany": "Càrrec i empresa",
   "contacts.trash": "Paperera",
-  "contacts.trashConfirm": "Vols moure els contactes seleccionats ({count}) a la paperera? Tindràs 30 dies per recuperar-los.",
+  "contacts.trashConfirm":
+    "Vols moure els contactes seleccionats ({count}) a la paperera? Tindràs 30 dies per recuperar-los.",
   "contacts.trashEmpty": "La paperera és buida",
   "contacts.unavailable": "Aquesta acció requereix un servei activat i un destinatari accessible.",
   "contacts.undo": "Desfés",
   "contacts.vcard": "vCard importada",
   "contacts.video": "Vídeo",
-  "contacts.year": "Any (opcional)"
+  "contacts.year": "Any (opcional)",
 };

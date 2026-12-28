@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { routes } from "@open-workspace/core/api";
-import { sessionCapabilities, sessionEvents, type MemberSession } from "@open-workspace/core/session-control";
+import { sessionCapabilities, sessionEvents } from "@open-workspace/core/session-control";
+import type { MemberSession } from "@open-workspace/core/session-control";
 import { ssoAppCapabilities } from "@open-workspace/core/sign-in-service";
-import { accountsServerOn, bearer, PAGE, type Headers } from "./testing.ts";
+import { accountsServerOn, bearer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Session control (BP18), through HTTP and MCP, on SQLite and on PostgreSQL.
@@ -24,8 +27,10 @@ type Engine = "sqlite" | "postgres";
 const HOUR = 3_600_000;
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const form = { "content-type": "application/x-www-form-urlencoded" };
-const CHROME = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-const PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+const CHROME =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const PHONE =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
 
 async function on(context: TestContext, engine: Engine) {
   const server = await accountsServerOn(context, engine);
@@ -38,7 +43,8 @@ async function on(context: TestContext, engine: Engine) {
     if (workspace) await database.accounts.setSessionWorkspace(hash(token), workspace);
     return { cookie: `ow_session=${token}`, origin: PAGE };
   }
-  const who = async (headers: Headers) => (await call("GET", routes.session, undefined, headers)).body.principal?.user.id as string | undefined;
+  const who = async (headers: Headers) =>
+    (await call("GET", routes.session, undefined, headers)).body.principal?.user.id as string | undefined;
   /** An MCP tool's answer as JSON, or its refusal. */
   const tool = async (name: string, input: object, headers: Headers) => {
     const answer = await mcp("tools/call", { name: name.replaceAll(".", "_"), arguments: input }, headers);
@@ -46,13 +52,24 @@ async function on(context: TestContext, engine: Engine) {
     if (!result) return { status: answer.status, refused: true, body: answer.body };
     const text = (result.content as { text: string }[]).map((part) => part.text).join("");
     let body: unknown = text;
-    try { body = JSON.parse(text); } catch { /* A refusal may be plain text. */ }
+    try {
+      body = JSON.parse(text);
+    } catch {
+      /* A refusal may be plain text. */
+    }
     return { status: answer.status, refused: Boolean(result.isError), body: result.structuredContent ?? body };
   };
   /** Changes an organization setting against the version it stands at. */
   async function set(key: string, value: number | boolean | string, admin: Headers) {
-    const listed = (await capability("admin.setting.list", { scope: "organization" }, admin)).body as { key: string; own?: { version: number } }[];
-    const changed = await capability("admin.setting.change", { key, value, expectedVersion: listed.find((entry) => entry.key === key)?.own?.version ?? 0 }, admin);
+    const listed = (await capability("admin.setting.list", { scope: "organization" }, admin)).body as {
+      key: string;
+      own?: { version: number };
+    }[];
+    const changed = await capability(
+      "admin.setting.change",
+      { key, value, expectedVersion: listed.find((entry) => entry.key === key)?.own?.version ?? 0 },
+      admin,
+    );
     assert.equal(changed.status, 200, JSON.stringify(changed.body));
   }
   /** Tokens of `grant` whose person signed in `hoursAgo`, as a refresh chain that old holds them. */
@@ -60,12 +77,35 @@ async function on(context: TestContext, engine: Engine) {
     const access = randomBytes(24).toString("base64url");
     const refresh = randomBytes(24).toString("base64url");
     const now = Date.now();
-    await database.apps.putToken(hash(access), grantId, "access", now, now + HOUR, undefined, trust, now - hoursAgo * HOUR);
-    await database.apps.putToken(hash(refresh), grantId, "refresh", now, now + 24 * HOUR, undefined, trust, now - hoursAgo * HOUR);
+    await database.apps.putToken(
+      hash(access),
+      grantId,
+      "access",
+      now,
+      now + HOUR,
+      undefined,
+      trust,
+      now - hoursAgo * HOUR,
+    );
+    await database.apps.putToken(
+      hash(refresh),
+      grantId,
+      "refresh",
+      now,
+      now + 24 * HOUR,
+      undefined,
+      trust,
+      now - hoursAgo * HOUR,
+    );
     return { access, refresh, headers: bearer(access) };
   }
   const refreshed = (client: string, refresh: string) =>
-    call("POST", "/workspace-api/oauth/token", new URLSearchParams({ grant_type: "refresh_token", refresh_token: refresh, client_id: client }).toString(), form);
+    call(
+      "POST",
+      "/workspace-api/oauth/token",
+      new URLSearchParams({ grant_type: "refresh_token", refresh_token: refresh, client_id: client }).toString(),
+      form,
+    );
   return { ...server, session, who, tool, set, aged, refreshed };
 }
 
@@ -73,7 +113,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
   const where = engine === "sqlite" ? "SQLite" : "PostgreSQL";
 
   test(`ADT-01 on ${where}: a shorter web session ends the sessions older than it, on every device, and no others`, async (context) => {
-    const { call, capability, person, organization, database, session, who, set, app, tool } = await on(context, engine);
+    const { call, capability, person, organization, database, session, who, set, app, tool } = await on(
+      context,
+      engine,
+    );
     const hedy = await person("hedy", "admin");
     await person("ada", "member");
     await organization("elsewhere", "Elsewhere Inc.");
@@ -87,8 +130,21 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Over MCP too: the administrator's own app changes the length once the organization opens administration to apps.
     const console = await app("Console", hedy, "read write administer");
-    assert.equal((await capability("admin.setting.change", { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 }, hedy)).status, 200);
-    const changed = await tool("admin.setting.change", { key: "identity.sessionMaxHours", value: 2, expectedVersion: 0 }, console.headers);
+    assert.equal(
+      (
+        await capability(
+          "admin.setting.change",
+          { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 },
+          hedy,
+        )
+      ).status,
+      200,
+    );
+    const changed = await tool(
+      "admin.setting.change",
+      { key: "identity.sessionMaxHours", value: 2, expectedVersion: 0 },
+      console.headers,
+    );
     assert.equal(changed.refused, false, JSON.stringify(changed.body));
     // Both devices signed in three hours ago are nobody now, on the page's own route, a file route and a capability.
     assert.equal(await who(laptop), undefined);
@@ -108,9 +164,36 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await database.accounts.sessionsOf("ada", Date.now())).length, 2);
 
     // The bounds are an hour and 30 days, and only an administrator changes them.
-    assert.equal((await capability("admin.setting.change", { key: "identity.sessionMaxHours", value: 0, expectedVersion: 2 }, hedy)).status, 400);
-    assert.equal((await capability("admin.setting.change", { key: "identity.sessionMaxHours", value: 721, expectedVersion: 2 }, hedy)).status, 400);
-    assert.equal((await capability("admin.setting.change", { key: "identity.sessionMaxHours", value: 1, expectedVersion: 2 }, young)).status, 403);
+    assert.equal(
+      (
+        await capability(
+          "admin.setting.change",
+          { key: "identity.sessionMaxHours", value: 0, expectedVersion: 2 },
+          hedy,
+        )
+      ).status,
+      400,
+    );
+    assert.equal(
+      (
+        await capability(
+          "admin.setting.change",
+          { key: "identity.sessionMaxHours", value: 721, expectedVersion: 2 },
+          hedy,
+        )
+      ).status,
+      400,
+    );
+    assert.equal(
+      (
+        await capability(
+          "admin.setting.change",
+          { key: "identity.sessionMaxHours", value: 1, expectedVersion: 2 },
+          young,
+        )
+      ).status,
+      403,
+    );
   });
 
   test(`ADT-02 on ${where}: connected apps sign in again as often as the organization asks, over HTTP and MCP`, async (context) => {
@@ -119,7 +202,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const ada = await person("ada", "member");
     const notes = await app("Notes", ada, "read write");
     const grant = (await database.apps.grantOf("default", "ada", notes.client))!;
-    const reaches = async (headers: Headers) => [(await capability("drive.file.list", {}, headers)).status, (await mcp("tools/list", {}, headers)).status];
+    const reaches = async (headers: Headers) => [
+      (await capability("drive.file.list", {}, headers)).status,
+      (await mcp("tools/list", {}, headers)).status,
+    ];
 
     // A sign-in carries its time through a refresh: refreshing never makes it younger.
     const first = (await database.apps.token(hash(notes.tokens.access_token)))!.signedInAt!;
@@ -184,7 +270,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(await reaches((await aged(terminalGrant.id, 7, trust.id)).headers), [200, 200]);
 
     // Trusted apps are exempt only where the organization says so, and only while it trusts them.
-    assert.equal((await capability("identity.client.policy", { id: notes.client, policy: "trusted" }, hedy)).status, 200);
+    assert.equal(
+      (await capability("identity.client.policy", { id: notes.client, policy: "trusted" }, hedy)).status,
+      200,
+    );
     assert.equal((await capability("drive.file.list", {}, ten.headers)).status, 401);
     await set("identity.appSessionTrustedExempt", true, hedy);
     assert.equal((await capability("drive.file.list", {}, ten.headers)).status, 200);
@@ -198,10 +287,21 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // A service account signs in with its own credential and is no person's session: the shortest setting leaves it be.
     await set("identity.appSessionMaxHours", 1, hedy);
-    const made = await capability("identity.serviceaccount.create", { name: "Nightly export", purpose: "Exports the reports every night", responsible: "hedy" }, hedy);
+    const made = await capability(
+      "identity.serviceaccount.create",
+      { name: "Nightly export", purpose: "Exports the reports every night", responsible: "hedy" },
+      hedy,
+    );
     assert.equal(made.status, 200, JSON.stringify(made.body));
-    const basic = Buffer.from(`${encodeURIComponent(made.body.account.id)}:${encodeURIComponent(made.body.credential.secret)}`).toString("base64");
-    const signedIn = await call("POST", "/workspace-api/oauth/token", new URLSearchParams({ grant_type: "client_credentials" }).toString(), { ...form, authorization: `Basic ${basic}` });
+    const basic = Buffer.from(
+      `${encodeURIComponent(made.body.account.id)}:${encodeURIComponent(made.body.credential.secret)}`,
+    ).toString("base64");
+    const signedIn = await call(
+      "POST",
+      "/workspace-api/oauth/token",
+      new URLSearchParams({ grant_type: "client_credentials" }).toString(),
+      { ...form, authorization: `Basic ${basic}` },
+    );
     assert.equal(signedIn.status, 200, JSON.stringify(signedIn.body));
     const service = (await database.apps.token(hash(signedIn.body.access_token)))!;
     assert.equal(service.signedInAt, undefined);
@@ -209,7 +309,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
   });
 
   test(`ADT-03 on ${where}: an administrator signs a member out of one device, then of the organization, and of nothing beyond it`, async (context) => {
-    const { call, capability, person, organization, app, database, mcp, session, who, tool, refreshed, confirm, aged } = await on(context, engine);
+    const { call, capability, person, organization, app, database, mcp, session, who, tool, refreshed, confirm, aged } =
+      await on(context, engine);
     const hedy = await person("hedy", "admin");
     const olga = await person("olga", "owner");
     await person("ada", "member");
@@ -234,10 +335,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const assistant = await app("Assistant", laptop, "read write");
     assert.equal((await capability("drive.file.list", {}, assistant.headers)).status, 200);
     // The assistant opens a file in its WebView: a session that holds no token of the app.
-    const file = (await capability("office.document.create", { kind: "sheet", name: "Field report" }, laptop)).body as { id: string };
+    const file = (await capability("office.document.create", { kind: "sheet", name: "Field report" }, laptop)).body as {
+      id: string;
+    };
     const opened = await capability("identity.embed.session.create", { fileId: file.id }, assistant.headers);
     assert.equal(opened.status, 200, JSON.stringify(opened.body));
-    const webView = { ...bearer(opened.body.token as string), "x-workspace-embed-audience": opened.body.audience as string };
+    const webView = {
+      ...bearer(opened.body.token as string),
+      "x-workspace-embed-audience": opened.body.audience as string,
+    };
     assert.equal((await call("GET", "/workspace-api/embed/session", undefined, webView)).status, 200);
 
     // Only an administrator of her organization sees where she is signed in to it. Nobody is told a token.
@@ -245,7 +351,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await capability(sessionCapabilities.list.id, { user: "ada" }, laptop)).status, 403);
     assert.equal((await capability(sessionCapabilities.end.id, { user: "ada", all: true }, grace)).status, 403);
     assert.equal((await capability(sessionCapabilities.list.id, { user: "nobody" }, hedy)).status, 404);
-    assert.equal((await capability(sessionCapabilities.list.id, { user: "mallory" }, hedy)).status, 404, "someone of another organization alone");
+    assert.equal(
+      (await capability(sessionCapabilities.list.id, { user: "mallory" }, hedy)).status,
+      404,
+      "someone of another organization alone",
+    );
     // A guest is nobody's to list or sign out, and answers as nobody does.
     assert.equal(await who(gus), "gus");
     assert.equal((await capability(sessionCapabilities.list.id, { user: "gus" }, hedy)).status, 404);
@@ -255,8 +365,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
     for (const id of [sessionCapabilities.list.id, sessionCapabilities.end.id]) {
       const input = id === sessionCapabilities.end.id ? { all: true } : {};
       assert.equal((await capability(id, { user: "olga", ...input }, hedy)).status, 403, `${id} on an owner`);
-      assert.equal((await capability(id, { user: "root", ...input }, hedy)).status, 403, `${id} on a deployment administrator`);
-      assert.equal((await capability(id, { user: "root", ...input }, olga)).status, 403, `${id} on a deployment administrator, by an owner`);
+      assert.equal(
+        (await capability(id, { user: "root", ...input }, hedy)).status,
+        403,
+        `${id} on a deployment administrator`,
+      );
+      assert.equal(
+        (await capability(id, { user: "root", ...input }, olga)).status,
+        403,
+        `${id} on a deployment administrator, by an owner`,
+      );
     }
     assert.equal(await who(olga), "olga");
     assert.equal(await who(root), "root");
@@ -276,10 +394,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(listed.status, 200, JSON.stringify(listed.body));
     const sessions = listed.body.sessions as MemberSession[];
     // The tablet works in another organization: it is that organization's, and is not shown here.
-    assert.deepEqual(sessions.map((entry) => entry.device), ["Safari on iOS", "Chrome on macOS"]);
+    assert.deepEqual(
+      sessions.map((entry) => entry.device),
+      ["Safari on iOS", "Chrome on macOS"],
+    );
     assert.equal(listed.body.apps, 1);
     const kept = (await database.accounts.sessionsOf("ada", Date.now())).map((entry) => entry.id);
-    for (const secret of [...kept, laptop.cookie.split("=")[1], phone.cookie.split("=")[1]]) assert.equal(JSON.stringify(listed.body).includes(secret), false);
+    for (const secret of [...kept, laptop.cookie.split("=")[1], phone.cookie.split("=")[1]])
+      assert.equal(JSON.stringify(listed.body).includes(secret), false);
     assert.ok(sessions.every((entry) => entry.endsAt > Date.now() && entry.signedInAt < Date.now()));
     // Mallory sees the tablet alone, and what its browser called itself is not passed on.
     const theirs = await capability(sessionCapabilities.list.id, { user: "ada" }, mallory);
@@ -291,7 +413,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // One of session and all, never both and never neither.
     assert.equal((await capability(sessionCapabilities.end.id, { user: "ada" }, hedy)).status, 400);
-    assert.equal((await capability(sessionCapabilities.end.id, { user: "ada", session: sessions[0].id, all: true }, hedy)).status, 400);
+    assert.equal(
+      (await capability(sessionCapabilities.end.id, { user: "ada", session: sessions[0].id, all: true }, hedy)).status,
+      400,
+    );
 
     // The phone is signed out: it is asked to sign in, the laptop and the assistant go on.
     const one = await capability(sessionCapabilities.end.id, { user: "ada", session: sessions[0].id }, hedy);
@@ -300,9 +425,20 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(await who(laptop), "ada");
     assert.equal((await capability("drive.file.list", {}, assistant.headers)).status, 200);
     // Ending it again ends nothing more; a name that is no session's, and one of another organization's, end nothing.
-    assert.deepEqual((await capability(sessionCapabilities.end.id, { user: "ada", session: sessions[0].id }, hedy)).body, { sessions: 0, apps: 0 });
-    assert.deepEqual((await capability(sessionCapabilities.end.id, { user: "ada", session: kept[1] }, hedy)).body, { sessions: 0, apps: 0 }, "the id a session is kept under does not name it");
-    assert.deepEqual((await capability(sessionCapabilities.end.id, { user: "ada", session: theirs.body.sessions[0].id }, hedy)).body, { sessions: 0, apps: 0 }, "another organization's session is not this one's to end");
+    assert.deepEqual(
+      (await capability(sessionCapabilities.end.id, { user: "ada", session: sessions[0].id }, hedy)).body,
+      { sessions: 0, apps: 0 },
+    );
+    assert.deepEqual(
+      (await capability(sessionCapabilities.end.id, { user: "ada", session: kept[1] }, hedy)).body,
+      { sessions: 0, apps: 0 },
+      "the id a session is kept under does not name it",
+    );
+    assert.deepEqual(
+      (await capability(sessionCapabilities.end.id, { user: "ada", session: theirs.body.sessions[0].id }, hedy)).body,
+      { sessions: 0, apps: 0 },
+      "another organization's session is not this one's to end",
+    );
     assert.equal(await who(laptop), "ada");
     assert.equal(await who(tablet), "ada");
 
@@ -311,12 +447,27 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const closed = await tool(sessionCapabilities.end.id, { user: "ada", all: true }, console.headers);
     assert.equal(closed.refused, true);
     assert.equal(await who(laptop), "ada");
-    assert.equal((await capability("admin.setting.change", { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 }, hedy)).status, 200);
+    assert.equal(
+      (
+        await capability(
+          "admin.setting.change",
+          { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 },
+          hedy,
+        )
+      ).status,
+      200,
+    );
     const viaMcp = await tool(sessionCapabilities.list.id, { user: "ada" }, console.headers);
     assert.equal(viaMcp.refused, false, JSON.stringify(viaMcp.body));
-    assert.deepEqual((viaMcp.body as { sessions: MemberSession[] }).sessions.map((entry) => entry.device), ["Chrome on macOS"]);
+    assert.deepEqual(
+      (viaMcp.body as { sessions: MemberSession[] }).sessions.map((entry) => entry.device),
+      ["Chrome on macOS"],
+    );
     // A member's app is never an administrator's: Ada's assistant cannot sign anyone out.
-    assert.equal((await tool(sessionCapabilities.end.id, { user: "grace", all: true }, assistant.headers)).refused, true);
+    assert.equal(
+      (await tool(sessionCapabilities.end.id, { user: "grace", all: true }, assistant.headers)).refused,
+      true,
+    );
     assert.equal(await who(grace), "grace");
 
     // Out of the organization: the laptop, the assistant's tokens and its WebView. Her grant stands for when she signs it in again.
@@ -333,7 +484,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await mcp("tools/list", {}, assistant.headers)).status, 401);
     const late = await refreshed(assistant.client, assistant.tokens.refresh_token);
     assert.deepEqual([late.status, late.body.error], [400, "invalid_grant"]);
-    assert.notEqual((await call("GET", "/workspace-api/embed/session", undefined, webView)).status, 200, "the WebView's session stood on the sign-in that ended");
+    assert.notEqual(
+      (await call("GET", "/workspace-api/embed/session", undefined, webView)).status,
+      200,
+      "the WebView's session stood on the sign-in that ended",
+    );
     const grant = (await database.apps.grantOf("default", "ada", assistant.client))!;
     assert.equal(grant.revokedAt, undefined);
     // What a refresh that was under way would mint afterwards carries the old sign-in's time, and is ended with it.
@@ -362,30 +517,65 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await database.apps.grantOf("default", "ada", assistant.client))!.id, grant.id);
 
     // A suspended member is still the organization's: their sessions here are listed, as none, and ended.
-    assert.equal((await capability("organization.member.update", { userId: "grace", state: "suspended" }, hedy)).status, 200);
+    assert.equal(
+      (await capability("organization.member.update", { userId: "grace", state: "suspended" }, hedy)).status,
+      200,
+    );
     const suspended = await capability(sessionCapabilities.list.id, { user: "grace" }, hedy);
     assert.deepEqual([suspended.status, suspended.body.sessions], [200, []]);
     assert.equal((await capability(sessionCapabilities.end.id, { user: "grace", all: true }, hedy)).status, 200);
 
     // The audit names the administrator and the member for each sign-out and each look, and the refusals too.
-    const records = (await capability("admin.audit.list", { capability: sessionCapabilities.end.id, resource: "ada" }, hedy)).body as
-      { actor: { id: string }; outcome: string; channel: string; operation?: { ending?: string; resource?: { type: string; id: string } } }[];
+    const records = (
+      await capability("admin.audit.list", { capability: sessionCapabilities.end.id, resource: "ada" }, hedy)
+    ).body as {
+      actor: { id: string };
+      outcome: string;
+      channel: string;
+      operation?: { ending?: string; resource?: { type: string; id: string } };
+    }[];
     const done = records.filter((record) => record.outcome === "done");
     assert.equal(done.length, 5);
-    assert.ok(done.every((record) => record.actor.id === "hedy" && record.operation?.resource?.type === "identity.account"));
+    assert.ok(
+      done.every((record) => record.actor.id === "hedy" && record.operation?.resource?.type === "identity.account"),
+    );
     assert.deepEqual([...new Set(done.map((record) => record.channel))].sort(), ["http", "mcp"]);
     // It says whether one session ended or she was signed out of the organization.
-    assert.deepEqual(done.map((record) => record.operation?.ending).sort(), ["organization", "session", "session", "session", "session"]);
-    const all = (await capability("admin.audit.list", { capability: sessionCapabilities.end.id }, hedy)).body as { actor: { id: string }; outcome: string }[];
+    assert.deepEqual(done.map((record) => record.operation?.ending).sort(), [
+      "organization",
+      "session",
+      "session",
+      "session",
+      "session",
+    ]);
+    const all = (await capability("admin.audit.list", { capability: sessionCapabilities.end.id }, hedy)).body as {
+      actor: { id: string };
+      outcome: string;
+    }[];
     assert.ok(all.some((record) => record.actor.id === "grace" && record.outcome === "forbidden"));
-    const looks = (await capability("admin.audit.list", { capability: sessionCapabilities.list.id, resource: "ada" }, hedy)).body as { actor: { id: string } }[];
+    const looks = (
+      await capability("admin.audit.list", { capability: sessionCapabilities.list.id, resource: "ada" }, hedy)
+    ).body as { actor: { id: string } }[];
     assert.ok(looks.length >= 2 && looks.every((record) => record.actor.id === "hedy"));
     // And each is the declared event, which names the member and counts, never a session.
-    const events = ((await capability("admin.event.list", { type: sessionEvents.ended.type, limit: 100 }, hedy)).body as { subject: string; data: Record<string, unknown> }[]).filter((event) => event.subject === "ada");
-    assert.deepEqual(events.map((event) => event.data).sort((a, b) => Number(a.sessions) - Number(b.sessions) || Number(a.apps) - Number(b.apps)), [
-      { user: "ada", sessions: 0, apps: 0, all: false }, { user: "ada", sessions: 0, apps: 0, all: false }, { user: "ada", sessions: 0, apps: 0, all: false },
-      { user: "ada", sessions: 1, apps: 0, all: false }, { user: "ada", sessions: 1, apps: 1, all: true },
-    ]);
+    const events = (
+      (await capability("admin.event.list", { type: sessionEvents.ended.type, limit: 100 }, hedy)).body as {
+        subject: string;
+        data: Record<string, unknown>;
+      }[]
+    ).filter((event) => event.subject === "ada");
+    assert.deepEqual(
+      events
+        .map((event) => event.data)
+        .sort((a, b) => Number(a.sessions) - Number(b.sessions) || Number(a.apps) - Number(b.apps)),
+      [
+        { user: "ada", sessions: 0, apps: 0, all: false },
+        { user: "ada", sessions: 0, apps: 0, all: false },
+        { user: "ada", sessions: 0, apps: 0, all: false },
+        { user: "ada", sessions: 1, apps: 0, all: false },
+        { user: "ada", sessions: 1, apps: 1, all: true },
+      ],
+    );
   });
 
   test(`ADT-03 on ${where}: a session older than the sign-out signs the member back in nowhere in that organization`, async (context) => {
@@ -398,49 +588,119 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const laptop = await session("ada", 1, CHROME, "default");
     const tablet = await session("ada", 3, CHROME, "elsewhere");
     const formed = (values: Record<string, string>) => [new URLSearchParams(values).toString(), form] as const;
-    const page = (location: string) => Object.fromEntries(new URLSearchParams(new URL(location).hash.slice("#/authorize?".length)));
-    const ask = (request: Record<string, string>, who: Headers) => call("POST", "/workspace-api/oauth/request", { ...request, workspace: "default" }, who);
+    const page = (location: string) =>
+      Object.fromEntries(new URLSearchParams(new URL(location).hash.slice("#/authorize?".length)));
+    const ask = (request: Record<string, string>, who: Headers) =>
+      call("POST", "/workspace-api/oauth/request", { ...request, workspace: "default" }, who);
     async function approve(request: Record<string, string>, who: Headers) {
       const asked = await ask(request, who);
       assert.equal(asked.status, 200, JSON.stringify(asked.body));
-      return call("POST", "/workspace-api/oauth/consent", { ...request, approve: true, account: asked.body.person.id, workspace: asked.body.workspace.id }, who);
+      return call(
+        "POST",
+        "/workspace-api/oauth/consent",
+        { ...request, approve: true, account: asked.body.person.id, workspace: asked.body.workspace.id },
+        who,
+      );
     }
     const verifier = randomBytes(32).toString("base64url");
     const challenge = createHash("sha256").update(verifier).digest("base64url");
-    const authorize = (client: string, redirect: string, scope: string, extra: Record<string, string> = {}, who: Headers = {}) => call("GET", `/workspace-api/oauth/authorize?${new URLSearchParams({
-      response_type: "code", client_id: client, redirect_uri: redirect, scope, state: "s", nonce: "n", code_challenge: challenge, code_challenge_method: "S256", ...extra })}`, undefined, who);
-    const exchange = (client: string, redirect: string, code: string) => call("POST", "/workspace-api/oauth/token",
-      ...formed({ grant_type: "authorization_code", code, redirect_uri: redirect, code_verifier: verifier, client_id: client }));
+    const authorize = (
+      client: string,
+      redirect: string,
+      scope: string,
+      extra: Record<string, string> = {},
+      who: Headers = {},
+    ) =>
+      call(
+        "GET",
+        `/workspace-api/oauth/authorize?${new URLSearchParams({
+          response_type: "code",
+          client_id: client,
+          redirect_uri: redirect,
+          scope,
+          state: "s",
+          nonce: "n",
+          code_challenge: challenge,
+          code_challenge_method: "S256",
+          ...extra,
+        })}`,
+        undefined,
+        who,
+      );
+    const exchange = (client: string, redirect: string, code: string) =>
+      call(
+        "POST",
+        "/workspace-api/oauth/token",
+        ...formed({
+          grant_type: "authorization_code",
+          code,
+          redirect_uri: redirect,
+          code_verifier: verifier,
+          client_id: client,
+        }),
+      );
 
     // An app in a browser, a program with a device code, and a tool that signs the organization's members in.
     const notes = "http://127.0.0.1:7777/cb";
-    const browserApp = (await call("POST", "/workspace-api/oauth/register", { client_name: "Notes", redirect_uris: [notes], grant_types: ["authorization_code", "refresh_token"] })).body.client_id as string;
-    const program = (await call("POST", "/workspace-api/oauth/register", { client_name: "Terminal", grant_types: ["urn:ietf:params:oauth:grant-type:device_code", "refresh_token"] })).body.client_id as string;
+    const browserApp = (
+      await call("POST", "/workspace-api/oauth/register", {
+        client_name: "Notes",
+        redirect_uris: [notes],
+        grant_types: ["authorization_code", "refresh_token"],
+      })
+    ).body.client_id as string;
+    const program = (
+      await call("POST", "/workspace-api/oauth/register", {
+        client_name: "Terminal",
+        grant_types: ["urn:ietf:params:oauth:grant-type:device_code", "refresh_token"],
+      })
+    ).body.client_id as string;
     const wiki = "https://wiki.example.com/callback";
-    const made = await capability(ssoAppCapabilities.create.id, { name: "Wiki", redirectUris: [wiki], kind: "public" }, hedy);
+    const made = await capability(
+      ssoAppCapabilities.create.id,
+      { name: "Wiki", redirectUris: [wiki], kind: "public" },
+      hedy,
+    );
     assert.equal(made.status, 200, JSON.stringify(made.body));
     const tool = made.body.app.id as string;
 
     // Before the sign-out: Ada allows the tool, and the tablet, working elsewhere, gets a code for it without asking.
-    const allowed = await approve(page(String((await authorize(tool, wiki, "openid profile")).headers.location)), laptop);
+    const allowed = await approve(
+      page(String((await authorize(tool, wiki, "openid profile")).headers.location)),
+      laptop,
+    );
     const beforeCode = new URL(allowed.body.redirect as string).searchParams.get("code")!;
-    const silent = new URL(String((await authorize(tool, wiki, "openid profile", { prompt: "none" }, tablet)).headers.location));
+    const silent = new URL(
+      String((await authorize(tool, wiki, "openid profile", { prompt: "none" }, tablet)).headers.location),
+    );
     assert.ok(silent.searchParams.get("code"), silent.href);
     // A program asks for a device code, which nobody has approved yet.
-    const device = (await call("POST", "/workspace-api/oauth/device", ...formed({ client_id: program, scope: "read write" }))).body;
+    const device = (
+      await call("POST", "/workspace-api/oauth/device", ...formed({ client_id: program, scope: "read write" }))
+    ).body;
 
     assert.equal((await capability(sessionCapabilities.end.id, { user: "ada", all: true }, hedy)).status, 200);
 
     // The tablet's session began before the sign-out: it approves nothing in the organization that signed her out.
     const deviceAsk = await ask({ userCode: device.user_code }, tablet);
     assert.deepEqual([deviceAsk.status, deviceAsk.body.code], [401, "login_required"], JSON.stringify(deviceAsk.body));
-    const consented = await call("POST", "/workspace-api/oauth/consent", { userCode: device.user_code, approve: true, account: "ada", workspace: "default" }, tablet);
+    const consented = await call(
+      "POST",
+      "/workspace-api/oauth/consent",
+      { userCode: device.user_code, approve: true, account: "ada", workspace: "default" },
+      tablet,
+    );
     assert.equal(consented.status, 401);
-    const browserAsk = await ask(page(String((await authorize(browserApp, notes, "read write")).headers.location)), tablet);
+    const browserAsk = await ask(
+      page(String((await authorize(browserApp, notes, "read write")).headers.location)),
+      tablet,
+    );
     assert.deepEqual([browserAsk.status, browserAsk.body.code], [401, "login_required"]);
     const toolAsk = await ask(page(String((await authorize(tool, wiki, "openid profile")).headers.location)), tablet);
     assert.deepEqual([toolAsk.status, toolAsk.body.code], [401, "login_required"]);
-    const quiet = new URL(String((await authorize(tool, wiki, "openid profile", { prompt: "none" }, tablet)).headers.location));
+    const quiet = new URL(
+      String((await authorize(tool, wiki, "openid profile", { prompt: "none" }, tablet)).headers.location),
+    );
     assert.deepEqual([quiet.searchParams.get("error"), quiet.searchParams.get("code")], ["login_required", null]);
     // The tool's code from before the sign-out, and the one the tablet got silently, are no sign-in any more.
     for (const code of [beforeCode, silent.searchParams.get("code")!]) {
@@ -460,7 +720,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const fresh = await session("ada", 0, CHROME, "default");
     const approved = await approve({ userCode: device.user_code }, fresh);
     assert.equal(approved.status, 200, JSON.stringify(approved.body));
-    const tokens = await call("POST", "/workspace-api/oauth/token", ...formed({ grant_type: "urn:ietf:params:oauth:grant-type:device_code", client_id: program, device_code: device.device_code }));
+    const tokens = await call(
+      "POST",
+      "/workspace-api/oauth/token",
+      ...formed({
+        grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+        client_id: program,
+        device_code: device.device_code,
+      }),
+    );
     assert.equal(tokens.status, 200, JSON.stringify(tokens.body));
     assert.equal((await capability("drive.file.list", {}, bearer(tokens.body.access_token))).status, 200);
     assert.equal((await refreshed(program, tokens.body.refresh_token)).status, 200);
@@ -477,19 +745,39 @@ for (const engine of ["sqlite", "postgres"] as const) {
     for (let round = 0; round < 24; round += 1) {
       const delay = (ms: number) => new Promise((done) => setTimeout(done, ms));
       const [minted, ended] = await Promise.all([
-        (async () => { await delay(round % 4); return refreshed(assistant.client, refresh); })(),
-        (async () => { await delay((round + 2) % 5); return capability(sessionCapabilities.end.id, { user: "ada", all: true }, hedy); })(),
+        (async () => {
+          await delay(round % 4);
+          return refreshed(assistant.client, refresh);
+        })(),
+        (async () => {
+          await delay((round + 2) % 5);
+          return capability(sessionCapabilities.end.id, { user: "ada", all: true }, hedy);
+        })(),
       ]);
       assert.equal(ended.status, 200, JSON.stringify(ended.body));
       // Whatever the refresh answered, nothing it gave works once the sign-out has answered.
       if (minted.status === 200) {
-        assert.equal((await capability("drive.file.list", {}, bearer(minted.body.access_token))).status, 401, `round ${round}: the access token minted during the sign-out`);
+        assert.equal(
+          (await capability("drive.file.list", {}, bearer(minted.body.access_token))).status,
+          401,
+          `round ${round}: the access token minted during the sign-out`,
+        );
         assert.equal((await mcp("tools/list", {}, bearer(minted.body.access_token))).status, 401);
-        assert.equal((await refreshed(assistant.client, minted.body.refresh_token)).status, 400, `round ${round}: its refresh token`);
+        assert.equal(
+          (await refreshed(assistant.client, minted.body.refresh_token)).status,
+          400,
+          `round ${round}: its refresh token`,
+        );
       }
       // She signs the assistant in again for the next round, after the sign-out's own moment.
       await delay(3);
-      const next = await app("Assistant", await session("ada", 0, CHROME, "default"), "read write", undefined, assistant.client);
+      const next = await app(
+        "Assistant",
+        await session("ada", 0, CHROME, "default"),
+        "read write",
+        undefined,
+        assistant.client,
+      );
       assert.equal((await capability("drive.file.list", {}, next.headers)).status, 200);
       refresh = next.tokens.refresh_token as string;
     }

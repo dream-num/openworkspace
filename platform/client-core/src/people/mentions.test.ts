@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { editDraft, insideMention, mentionQueryAt, mentionRefs, mentionRuns, pickMention, type MentionDraft } from "./mentions.ts";
+import { editDraft, insideMention, mentionQueryAt, mentionRefs, mentionRuns, pickMention } from "./mentions.ts";
+import type { MentionDraft } from "./mentions.ts";
 
 const empty: MentionDraft = { text: "", picked: [] };
 const resource = { workspace: "default", type: "chat.conversation", id: "c1" };
@@ -26,10 +27,12 @@ test("picking replaces the question with the name, a space after it, and a menti
   const end = pickMention(editDraft(empty, "@bo"), 0, 3, { kind: "person", id: "bob", name: "Bob" });
   assert.equal(end.draft.text, "@Bob ");
   assert.equal(end.caret, 5);
-  assert.deepEqual(mentionRefs(end.draft, resource, { kind: "message", id: "m1" }), [{ kind: "person", id: "bob", resource, anchor: { kind: "message", id: "m1" } }]);
+  assert.deepEqual(mentionRefs(end.draft, resource, { kind: "message", id: "m1" }), [
+    { kind: "person", id: "bob", resource, anchor: { kind: "message", id: "m1" } },
+  ]);
 });
 
-test("PAT-06: \"@Bob\" typed or pasted without picking is no mention", () => {
+test('PAT-06: "@Bob" typed or pasted without picking is no mention', () => {
   const pasted = editDraft(empty, "Thanks @Bob for this");
   assert.deepEqual(pasted.picked, []);
   assert.deepEqual(mentionRefs(pasted, resource), []);
@@ -40,16 +43,41 @@ test("editing elsewhere moves mentions along; editing inside a name undoes its m
   assert.equal(draft.text, "@Grace and @bo");
   draft = pickMention(draft, 11, 14, { kind: "group", id: "g1", name: "Growth" }).draft;
   assert.equal(draft.text, "@Grace and @Growth ");
-  assert.deepEqual(draft.picked.map(({ id, start }) => [id, start]), [["grace", 0], ["g1", 11]]);
+  assert.deepEqual(
+    draft.picked.map(({ id, start }) => [id, start]),
+    [
+      ["grace", 0],
+      ["g1", 11],
+    ],
+  );
   const earlier = editDraft(draft, "Hi @Grace and @Growth ");
-  assert.deepEqual(earlier.picked.map(({ id, start }) => [id, start]), [["grace", 3], ["g1", 14]]);
+  assert.deepEqual(
+    earlier.picked.map(({ id, start }) => [id, start]),
+    [
+      ["grace", 3],
+      ["g1", 14],
+    ],
+  );
   assert.equal(insideMention(earlier, 5), true);
   assert.equal(insideMention(earlier, 3), false);
   const broken = editDraft(earlier, "Hi @Graxce and @Growth ");
-  assert.deepEqual(broken.picked.map(({ id, start }) => [id, start]), [["g1", 15]]);
+  assert.deepEqual(
+    broken.picked.map(({ id, start }) => [id, start]),
+    [["g1", 15]],
+  );
   const after = editDraft(broken, "Hi @Graxce and @Growth team");
-  assert.deepEqual(after.picked.map(({ id }) => id), ["g1"]);
-  assert.deepEqual(mentionRuns(after).map((run) => "text" in run ? run.text : `<${run.mention.id}>`), ["Hi @Graxce and ", "<g1>", " team"]);
-  const twice = pickMention(after, after.text.length, after.text.length, { kind: "group", id: "g1", name: "Growth" }).draft;
+  assert.deepEqual(
+    after.picked.map(({ id }) => id),
+    ["g1"],
+  );
+  assert.deepEqual(
+    mentionRuns(after).map((run) => ("text" in run ? run.text : `<${run.mention.id}>`)),
+    ["Hi @Graxce and ", "<g1>", " team"],
+  );
+  const twice = pickMention(after, after.text.length, after.text.length, {
+    kind: "group",
+    id: "g1",
+    name: "Growth",
+  }).draft;
   assert.equal(mentionRefs(twice, resource).length, 1, "the same one named twice is one mention");
 });

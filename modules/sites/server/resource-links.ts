@@ -1,15 +1,8 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type {
-  ResolvedCard,
-  ResolvedCardReader,
-  ResourceLinkDeclaration,
-} from "@open-workspace/core/resource-links";
-import { PUBLISHED_SITE } from "@open-workspace/sites-contracts";
+import type { ResolvedCard, ResolvedCardReader, ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import type {
-  ResourceLinkModuleResolver,
-  ResourceLinkResolveItem,
-} from "@open-workspace/server-core/resource-links";
+import type { ResourceLinkModuleResolver, ResourceLinkResolveItem } from "@open-workspace/server-core/resource-links";
+import { PUBLISHED_SITE } from "@open-workspace/sites-contracts";
 import type { SiteAccessService } from "./access.ts";
 import type { SitesRepository } from "./repository.ts";
 
@@ -62,7 +55,10 @@ export function sitesResourceLinkResolver(options: {
 
   return {
     declaration: sitesResourceLinks,
-    async resolve(context: ExecutionContext, items: readonly ResourceLinkResolveItem[]): Promise<readonly ResolvedCard[]> {
+    async resolve(
+      context: ExecutionContext,
+      items: readonly ResourceLinkResolveItem[],
+    ): Promise<readonly ResolvedCard[]> {
       const results: ResolvedCard[] = [];
       for (const item of items) {
         if (item.ref.type !== PUBLISHED_SITE && item.ref.type !== "sites.page") {
@@ -102,9 +98,10 @@ export function sitesResourceLinkResolver(options: {
 
         const ownerId = entry.accessOwner ?? entry.owner ?? project?.createdBy.id ?? "unknown";
         const ownerPerson = (await memberships?.people(context.workspace, [ownerId]).catch(() => []))?.[0];
-        const ownerName = ownerPerson?.name ?? (project?.createdBy.id === ownerId ? project.createdBy.name : undefined) ?? ownerId;
+        const ownerName =
+          ownerPerson?.name ?? (project?.createdBy.id === ownerId ? project.createdBy.name : undefined) ?? ownerId;
         const reader: ResolvedCardReader = {
-          role: perms.canManage ? "manager" : (perms.canEdit || perms.canPublish) ? "editor" : "viewer",
+          role: perms.canManage ? "manager" : perms.canEdit || perms.canPublish ? "editor" : "viewer",
           canShare: perms.canShare,
           canManage: perms.canManage,
         };

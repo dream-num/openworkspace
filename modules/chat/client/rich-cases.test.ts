@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 import type { InlineMark } from "@open-workspace/chat-contracts/text";
-import { changeRich, readRich, styleAt, styled, toggleMark, writeRich, type RichDraft } from "./rich-draft.ts";
-import { breakLine, formatLines, lineFormat, type LineFormat } from "./rich-lines.ts";
+import { changeRich, readRich, styleAt, styled, toggleMark, writeRich } from "./rich-draft.ts";
+import type { RichDraft } from "./rich-draft.ts";
+import { breakLine, formatLines, lineFormat } from "./rich-lines.ts";
+import type { LineFormat } from "./rich-lines.ts";
 
 /*
  * What is written and formatted in the composer, step by step: what the field shows and what is sent. The desktop
@@ -15,7 +17,8 @@ type Step = { start: number; end: number } & (
   | { mark: InlineMark }
   | { line: LineFormat }
   | { break: "hard" | "soft" }
-  | { write: string });
+  | { write: string }
+);
 interface Shown {
   /** What is sent. */
   sent: string;
@@ -26,7 +29,12 @@ interface Shown {
   chosen: [start: number, end: number];
   line: LineFormat | null;
 }
-interface Case { name: string; text: string; steps?: Step[]; shown?: Shown[] }
+interface Case {
+  name: string;
+  text: string;
+  steps?: Step[];
+  shown?: Shown[];
+}
 
 const file = new URL("./rich-cases.json", import.meta.url);
 const cases = JSON.parse(readFileSync(file, "utf8")) as Case[];
@@ -38,7 +46,14 @@ function shown(draft: RichDraft, start: number, end: number): Shown {
     if (last && last[1] === at && last[2] === style) last[1]++;
     else if (style) looks.push([at, at + 1, style]);
   }
-  return { sent: writeRich(draft).text, text: draft.text, looks, styled: styled(draft), chosen: [start, end], line: lineFormat(draft, start) ?? null };
+  return {
+    sent: writeRich(draft).text,
+    text: draft.text,
+    looks,
+    styled: styled(draft),
+    chosen: [start, end],
+    line: lineFormat(draft, start) ?? null,
+  };
 }
 
 function read(one: Case): Shown[] {
@@ -54,7 +69,13 @@ function read(one: Case): Shown[] {
       next = broken.next;
       start = end = broken.caret;
     } else {
-      next = changeRich(draft, start, end, step.write, Array<string>(step.write.length).fill(styleAt(draft, start, end)));
+      next = changeRich(
+        draft,
+        start,
+        end,
+        step.write,
+        Array<string>(step.write.length).fill(styleAt(draft, start, end)),
+      );
       start = end = start + step.write.length;
     }
     draft = readRich(writeRich(next));
@@ -68,6 +89,7 @@ if (process.argv.includes("--write")) {
   writeFileSync(file, `[\n${cases.map((one) => JSON.stringify({ ...one, shown: read(one) })).join(",\n")}\n]\n`);
 } else {
   for (const one of cases) {
-    test(`a draft is edited as the desktop client expects it: ${one.name}`, () => assert.deepEqual(read(one), one.shown));
+    test(`a draft is edited as the desktop client expects it: ${one.name}`, () =>
+      assert.deepEqual(read(one), one.shown));
   }
 }

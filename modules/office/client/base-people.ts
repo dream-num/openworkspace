@@ -1,7 +1,8 @@
-import type { IBasePeopleOption, IBasePeopleProvider, IBasePeopleSearchRequest } from "@univerjs-pro/bases-ui";
 import type { AvatarStyle } from "@open-workspace/core/accounts";
 import { memberPicture } from "@open-workspace/core/member-portraits";
-import { SEARCH_LIMIT, type DirectoryEntry, type PeopleSearchInput, type PeopleSearchResult } from "@open-workspace/core/people";
+import { SEARCH_LIMIT } from "@open-workspace/core/people";
+import type { DirectoryEntry, PeopleSearchInput, PeopleSearchResult } from "@open-workspace/core/people";
+import type { IBasePeopleOption, IBasePeopleProvider, IBasePeopleSearchRequest } from "@univerjs-pro/bases-ui";
 
 type Kind = IBasePeopleSearchRequest["kind"];
 type Search = (input: PeopleSearchInput, signal?: AbortSignal) => Promise<PeopleSearchResult>;
@@ -10,7 +11,12 @@ const CACHE_LIFE = 60_000;
 const CACHE_LIMIT = 1000;
 
 /** One viewer and editor only. Never copy directory entries into the Base snapshot. */
-export function basePeopleProvider(search: Search, recent: () => string[], guest: string, style: AvatarStyle = "portraits"): IBasePeopleProvider {
+export function basePeopleProvider(
+  search: Search,
+  recent: () => string[],
+  guest: string,
+  style: AvatarStyle = "portraits",
+): IBasePeopleProvider {
   function option(entry: DirectoryEntry): IBasePeopleOption {
     const name = entry.guest ? `${entry.name} · ${guest}` : entry.name;
     const avatar = entry.kind === "person" ? memberPicture(entry.id, entry.picture, style) : undefined;
@@ -32,7 +38,9 @@ export function basePeopleProvider(search: Search, recent: () => string[], guest
       if (batch?.ids === ids) batch = undefined;
       try {
         const page = await search({ kinds: [kind], ids, limit: ids.length });
-        const visible = new Map(page.results.filter(entry => entry.kind === kind).map(entry => [entry.id, option(entry)]));
+        const visible = new Map(
+          page.results.filter((entry) => entry.kind === kind).map((entry) => [entry.id, option(entry)]),
+        );
         for (const key of ids) {
           // A search may have returned a newer label while this batch was in flight.
           const newer = cache.get(key)?.value;
@@ -71,12 +79,18 @@ export function basePeopleProvider(search: Search, recent: () => string[], guest
   return {
     async searchPeople({ kind, query, limit, offset, signal }) {
       signal?.throwIfAborted();
-      const page = await search({
-        kinds: [kind], query: query.trim().slice(0, 200), limit: Math.min(SEARCH_LIMIT, limit), offset,
-        ...(kind === "person" ? { recent: recent() } : {}),
-      }, signal);
+      const page = await search(
+        {
+          kinds: [kind],
+          query: query.trim().slice(0, 200),
+          limit: Math.min(SEARCH_LIMIT, limit),
+          offset,
+          ...(kind === "person" ? { recent: recent() } : {}),
+        },
+        signal,
+      );
       signal?.throwIfAborted();
-      const options = page.results.filter(entry => entry.kind === kind).map(option);
+      const options = page.results.filter((entry) => entry.kind === kind).map(option);
       for (const item of options) byKind[kind].remember(item.id, item);
       return { options, more: page.more };
     },

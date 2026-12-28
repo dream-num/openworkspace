@@ -7,7 +7,8 @@ export default {
   "contacts.address": "Linhas de endereço",
   "contacts.admin.allOrg": "Toda a organização",
   "contacts.admin.ask": "Perguntar ao meu assistente",
-  "contacts.admin.askPrompt": "Ajude-me a organizar os contatos externos compartilhados. Peça a lista e quem poderá vê-la, verifique se há duplicados e mostre uma prévia. Aguarde minha confirmação antes de adicionar qualquer coisa.",
+  "contacts.admin.askPrompt":
+    "Ajude-me a organizar os contatos externos compartilhados. Peça a lista e quem poderá vê-la, verifique se há duplicados e mostre uma prévia. Aguarde minha confirmação antes de adicionar qualquer coisa.",
   "contacts.admin.contacts.external.name": "Contatos",
   "contacts.admin.create": "Adicionar contato externo",
   "contacts.admin.csv": "Importar CSV",
@@ -16,16 +17,20 @@ export default {
   "contacts.admin.csvConfirm": "Confirmar importação",
   "contacts.admin.csvDone": "Contatos adicionados: {count}. Duplicados ignorados: {duplicates}.",
   "contacts.admin.csvFile": "Arquivo CSV",
-  "contacts.admin.csvInvalid": "Verifique os cabeçalhos do CSV, os dados dos contatos e o tamanho do arquivo e tente novamente.",
-  "contacts.admin.csvLimit": "Escolha um arquivo CSV do Google Contatos ou Outlook com até 500 contatos e 512 KiB. Antes de importar, confirme quem poderá ver os contatos.",
+  "contacts.admin.csvInvalid":
+    "Verifique os cabeçalhos do CSV, os dados dos contatos e o tamanho do arquivo e tente novamente.",
+  "contacts.admin.csvLimit":
+    "Escolha um arquivo CSV do Google Contatos ou Outlook com até 500 contatos e 512 KiB. Antes de importar, confirme quem poderá ver os contatos.",
   "contacts.admin.csvPreview": "Visualizar importação",
-  "contacts.admin.csvSummary": "Contatos a adicionar: {count}. Duplicados a ignorar: {duplicates}. Até cinco entradas são exibidas.",
+  "contacts.admin.csvSummary":
+    "Contatos a adicionar: {count}. Duplicados a ignorar: {duplicates}. Até cinco entradas são exibidas.",
   "contacts.admin.delete": "Excluir contato externo",
   "contacts.admin.deleteConfirm": "Excluir o contato externo compartilhado “{name}”?",
   "contacts.admin.deleted": "Contato externo compartilhado excluído.",
   "contacts.admin.departments": "Visível para estes departamentos (deixe todos desmarcados para toda a organização)",
   "contacts.admin.edit": "Editar contato externo",
-  "contacts.admin.lead": "Gerencie contatos externos (fornecedores, parceiros e clientes) disponíveis para toda a organização no PeoplePicker e em Contatos.",
+  "contacts.admin.lead":
+    "Gerencie contatos externos (fornecedores, parceiros e clientes) disponíveis para toda a organização no PeoplePicker e em Contatos.",
   "contacts.admin.moreContacts": "Carregar mais contatos",
   "contacts.admin.saved": "Contato externo compartilhado salvo.",
   "contacts.admin.title": "Contatos externos compartilhados",
@@ -38,7 +43,8 @@ export default {
   "contacts.cancel": "Cancelar",
   "contacts.carddav.copied": "URL copiado",
   "contacts.carddav.copy": "Copiar URL",
-  "contacts.carddav.lead": "Conecte o app Contatos da Apple, o Thunderbird ou o DAVx⁵ para Android para sincronizar seus contatos pessoais.",
+  "contacts.carddav.lead":
+    "Conecte o app Contatos da Apple, o Thunderbird ou o DAVx⁵ para Android para sincronizar seus contatos pessoais.",
   "contacts.carddav.title": "Sincronização CardDAV",
   "contacts.carddav.url": "URL do servidor CardDAV",
   "contacts.carddavSource": "CardDAV",
@@ -69,7 +75,8 @@ export default {
   "contacts.directory.empty": "Nenhum membro encontrado no diretório",
   "contacts.directory.group": "Grupo",
   "contacts.directory.includeDescendants": "e subdepartamentos",
-  "contacts.directory.restricted": "O administrador limitou a consulta ao diretório aos departamentos aos quais você tem acesso.",
+  "contacts.directory.restricted":
+    "O administrador limitou a consulta ao diretório aos departamentos aos quais você tem acesso.",
   "contacts.directory.title": "Diretório",
   "contacts.discard": "Descartar alterações",
   "contacts.discardTitle": "Descartar alterações não salvas?",
@@ -132,7 +139,8 @@ export default {
   "contacts.match": "Campos correspondentes: {fields}",
   "contacts.merge": "Mesclar contatos",
   "contacts.mergeAll": "Mesclar tudo",
-  "contacts.mergeConfirm": "Manter {name} e mesclar {duplicate} com esta entrada? Os dados e as origens dos dois contatos serão mantidos.",
+  "contacts.mergeConfirm":
+    "Manter {name} e mesclar {duplicate} com esta entrada? Os dados e as origens dos dois contatos serão mantidos.",
   "contacts.mergeFix.empty": "Nenhum contato duplicado encontrado.",
   "contacts.mergeFix.merge": "Mesclar",
   "contacts.mergeFix.title": "Mesclar e corrigir",
@@ -165,7 +173,8 @@ export default {
   "contacts.preview": "Ver cartão de contato de {name}",
   "contacts.print": "Imprimir",
   "contacts.purge": "Excluir definitivamente",
-  "contacts.purgeConfirm": "Excluir permanentemente os contatos selecionados ({count})? Não é possível desfazer esta ação.",
+  "contacts.purgeConfirm":
+    "Excluir permanentemente os contatos selecionados ({count})? Não é possível desfazer esta ação.",
   "contacts.purged": "Contatos excluídos permanentemente.",
   "contacts.quickLookup.label": "Pesquisa rápida em todo o espaço de trabalho",
   "contacts.quickLookup.placeholder": "Ir para uma pessoa, contato, contato externo ou marcador…",
@@ -195,11 +204,12 @@ export default {
   "contacts.title": "Meus contatos",
   "contacts.titleCompany": "Cargo e empresa",
   "contacts.trash": "Lixeira",
-  "contacts.trashConfirm": "Mover os contatos selecionados ({count}) para a lixeira? Você pode recuperá-los em até 30 dias.",
+  "contacts.trashConfirm":
+    "Mover os contatos selecionados ({count}) para a lixeira? Você pode recuperá-los em até 30 dias.",
   "contacts.trashEmpty": "A lixeira está vazia",
   "contacts.unavailable": "Esta ação requer um serviço ativado e um destinatário acessível.",
   "contacts.undo": "Desfazer",
   "contacts.vcard": "vCard importado",
   "contacts.video": "Vídeo",
-  "contacts.year": "Ano (opcional)"
+  "contacts.year": "Ano (opcional)",
 };

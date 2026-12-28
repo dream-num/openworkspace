@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { busChannels, type Bus } from "./bus.ts";
+import { busChannels } from "./bus.ts";
+import type { Bus } from "./bus.ts";
 
 /*
  * Notices that something cached changed (N3; docs/design/cluster.md, section 5, rule 5). A machine that keeps a copy
@@ -37,20 +38,34 @@ export interface Notices {
   close(): void;
 }
 
-interface Message { from: string; topic: string; key: string }
+interface Message {
+  from: string;
+  topic: string;
+  key: string;
+}
 
 export function createNotices(bus: Bus, options: { node?: string; log?(error: unknown): void } = {}): Notices {
   const node = options.node ?? randomUUID();
   const handlers = new Map<string, Set<NoticeHandler>>();
   const tell = (topic: string, key: string | undefined) => {
-    for (const handler of [...handlers.get(topic) ?? []]) {
-      try { handler(key); } catch (error) { options.log?.(error); }
+    for (const handler of Array.from(handlers.get(topic) ?? [])) {
+      try {
+        handler(key);
+      } catch (error) {
+        options.log?.(error);
+      }
     }
   };
-  const tellAll = () => { for (const topic of handlers.keys()) tell(topic, undefined); };
+  const tellAll = () => {
+    for (const topic of handlers.keys()) tell(topic, undefined);
+  };
   const stopReading = bus.subscribe(busChannels.notices, (text) => {
     let message: Message;
-    try { message = JSON.parse(text) as Message; } catch { return; }
+    try {
+      message = JSON.parse(text) as Message;
+    } catch {
+      return;
+    }
     if (message.from === node || typeof message.topic !== "string" || typeof message.key !== "string") return;
     tell(message.topic, message.key);
   });
@@ -58,12 +73,17 @@ export function createNotices(bus: Bus, options: { node?: string; log?(error: un
   return {
     notify(topic, key) {
       tell(topic, key);
-      if (bus.shared) void bus.publish(busChannels.notices, JSON.stringify({ from: node, topic, key } satisfies Message)).catch((error: unknown) => options.log?.(error));
+      if (bus.shared)
+        void bus
+          .publish(busChannels.notices, JSON.stringify({ from: node, topic, key } satisfies Message))
+          .catch((error: unknown) => options.log?.(error));
     },
     on(topic, handler) {
       const set = handlers.get(topic) ?? handlers.set(topic, new Set()).get(topic)!;
       set.add(handler);
-      return () => { set.delete(handler); };
+      return () => {
+        set.delete(handler);
+      };
     },
     reliable: () => !bus.shared || bus.state() === "up",
     close() {
@@ -139,7 +159,9 @@ export function createCache<T>(options: {
       entries.set(key, { value, at });
       if (entries.size > maxEntries) entries.delete(entries.keys().next().value!);
       // What failed is read again next time.
-      value.catch(() => { if (entries.get(key)?.value === value) entries.delete(key); });
+      value.catch(() => {
+        if (entries.get(key)?.value === value) entries.delete(key);
+      });
       return value;
     },
     drop,

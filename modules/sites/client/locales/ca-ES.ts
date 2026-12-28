@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "Dades de {name}",
   "sites.dashboard.create": "Crea i enllaça un full de càlcul d’exemple",
   "sites.dashboard.retry": "Torna a enllaçar el full creat",
-  "sites.dashboard.growth": "Tria el dia (YYYY-MM-DD), el canal, les visites i les activacions. Fes servir nombres no negatius. El tauler suma les files per dia.",
-  "sites.dashboard.revenue": "Tria el mes (YYYY-MM), el canal, les vendes i els reemborsaments. Fes servir imports no negatius en USD. Els ingressos nets mensuals són les vendes menys els reemborsaments.",
+  "sites.dashboard.growth":
+    "Tria el dia (YYYY-MM-DD), el canal, les visites i les activacions. Fes servir nombres no negatius. El tauler suma les files per dia.",
+  "sites.dashboard.revenue":
+    "Tria el mes (YYYY-MM), el canal, les vendes i els reemborsaments. Fes servir imports no negatius en USD. Els ingressos nets mensuals són les vendes menys els reemborsaments.",
   "sites.dashboard.day": "Dia",
   "sites.dashboard.month": "Mes",
   "sites.dashboard.channel": "Canal",
@@ -18,7 +20,8 @@ export default {
   "sites.admin.previousPeople": "Membres anteriors",
   "sites.admin.nextPeople": "Membres següents",
   "sites.buildWithAi": "Crea amb IA",
-  "sites.buildPrompt": "Ajuda’m a crear un lloc web. Pregunta’m primer pel públic, els objectius i les pàgines. Després crea un esborrany que pugui revisar abans de publicar-lo.",
+  "sites.buildPrompt":
+    "Ajuda’m a crear un lloc web. Pregunta’m primer pel públic, els objectius i les pàgines. Després crea un esborrany que pugui revisar abans de publicar-lo.",
   "sites.accept": "Accepta",
   "sites.addItem": "Afegeix un element",
   "sites.addressStays": "El lloc web s’obre en aquesta adreça. Es manté en tornar a publicar-lo.",
@@ -27,18 +30,22 @@ export default {
   "sites.admin.addGroup": "Afegeix un grup",
   "sites.admin.addPerson": "Afegeix una persona",
   "sites.admin.audience": "Públic",
-  "sites.admin.audienceHint": "La pàgina d’inici publicada es pot obrir a tota l’organització, grups o persones concretes. Els convidats només la veuen si se’ls designa individualment.",
-  "sites.admin.audienceNone": "Encara ningú. Només la poden obrir els qui publiquen i els membres de la unitat compartida.",
+  "sites.admin.audienceHint":
+    "La pàgina d’inici publicada es pot obrir a tota l’organització, grups o persones concretes. Els convidats només la veuen si se’ls designa individualment.",
+  "sites.admin.audienceNone":
+    "Encara ningú. Només la poden obrir els qui publiquen i els membres de la unitat compartida.",
   "sites.admin.change": "Canvia",
   "sites.admin.current": "Pàgina d’inici actual de l’empresa",
   "sites.admin.designate": "Designa",
   "sites.admin.designateAnother": "Designa un altre lloc web",
-  "sites.admin.designateHint": "El lloc designat es mou a una unitat compartida i passa a ser de l’organització. Qui l’ha creat només conserva els permisos que li donis. Es mantenen el nom, el logotip, la navegació, el públic, els responsables de publicació i l’adreça.",
+  "sites.admin.designateHint":
+    "El lloc designat es mou a una unitat compartida i passa a ser de l’organització. Qui l’ha creat només conserva els permisos que li donis. Es mantenen el nom, el logotip, la navegació, el públic, els responsables de publicació i l’adreça.",
   "sites.admin.designateNamed": "Designa «{name}»",
   "sites.admin.designatedBy": "Designat per {name}",
   "sites.admin.everyone": "Tothom de l’organització",
   "sites.admin.everyoneHint": "Tota l’organització, excepte els convidats",
-  "sites.admin.fileHint": "Per a un fitxer de Drive, enganxa’n l’enllaç o l’ID. Qui no el pugui obrir no veurà l’element.",
+  "sites.admin.fileHint":
+    "Per a un fitxer de Drive, enganxa’n l’enllaç o l’ID. Qui no el pugui obrir no veurà l’element.",
   "sites.admin.findSite": "Cerca un lloc web per nom",
   "sites.admin.inDrive": "A la unitat compartida «{drive}»",
   "sites.admin.itemKind": "Tipus de destinació de l’element {number}",
@@ -48,7 +55,8 @@ export default {
   "sites.admin.kind.page": "Una pàgina del lloc web",
   "sites.admin.kind.url": "Una adreça web",
   "sites.admin.label": "Etiqueta",
-  "sites.admin.lead": "La pàgina d’inici de l’empresa és un lloc de l’organització. L’espai de treball mostra la versió publicada en una adreça pròpia, sota una capçalera amb el logotip i la navegació.",
+  "sites.admin.lead":
+    "La pàgina d’inici de l’empresa és un lloc de l’organització. L’espai de treball mostra la versió publicada en una adreça pròpia, sota una capçalera amb el logotip i la navegació.",
   "sites.admin.leadsTo.file": "Fitxer de Drive: {value}",
   "sites.admin.leadsTo.page": "Pàgina: {value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -56,12 +64,14 @@ export default {
   "sites.admin.logoHint": "Imatge PNG, JPEG, WebP o GIF de fins a {size} KB.",
   "sites.admin.logoTooLarge": "La imatge supera els {size} KB. Tria’n una de més petita.",
   "sites.admin.look": "Nom, logotip i colors",
-  "sites.admin.lookHint": "Elements de la capçalera de la pàgina d’inici de l’empresa. Les pàgines reben els colors i el logotip sense canvis a l’HTML.",
+  "sites.admin.lookHint":
+    "Elements de la capçalera de la pàgina d’inici de l’empresa. Les pàgines reben els colors i el logotip sense canvis a l’HTML.",
   "sites.admin.moveDown": "Mou l’element {number} avall",
   "sites.admin.moveUp": "Mou l’element {number} amunt",
   "sites.admin.name": "Nom",
   "sites.admin.navigation": "Navegació",
-  "sites.admin.navigationHint": "Enllaços de la capçalera en ordre. Els canvis es mostren de seguida sense tornar a publicar el lloc.",
+  "sites.admin.navigationHint":
+    "Enllaços de la capçalera en ordre. Els canvis es mostren de seguida sense tornar a publicar el lloc.",
   "sites.admin.noNavigation": "Encara no hi ha enllaços",
   "sites.admin.noSites": "No hi ha cap lloc amb aquest nom. Crea’l a Llocs web i designa’l aquí.",
   "sites.admin.notDesignated": "Encara no hi ha pàgina d’inici de l’empresa",
@@ -73,7 +83,8 @@ export default {
   "sites.admin.placeholder.url": "https://",
   "sites.admin.primary": "Color principal",
   "sites.admin.publishers": "Responsables de publicació",
-  "sites.admin.publishersHint": "Persones i grups que poden previsualitzar l’esborrany, publicar una versió i restaurar-ne una d’anterior.",
+  "sites.admin.publishersHint":
+    "Persones i grups que poden previsualitzar l’esborrany, publicar una versió i restaurar-ne una d’anterior.",
   "sites.admin.publishersNone": "Encara ningú. Només poden publicar els gestors de la unitat compartida.",
   "sites.admin.release": "Versió {number}, publicada el {when}",
   "sites.admin.remove": "Suprimeix",
@@ -84,7 +95,8 @@ export default {
   "sites.admin.save": "Desa",
   "sites.admin.site": "Inici de l’empresa",
   "sites.admin.siteGone": "Lloc web que ja no existeix",
-  "sites.admin.siteHint": "Tria un lloc creat a Llocs web i desat al Drive de l’organització. La versió publicada serà la pàgina d’inici de l’empresa. Pots cercar-lo per nom.",
+  "sites.admin.siteHint":
+    "Tria un lloc creat a Llocs web i desat al Drive de l’organització. La versió publicada serà la pàgina d’inici de l’empresa. Pots cercar-lo per nom.",
   "sites.admin.siteUnavailable": "El lloc és a la paperera o s’ha suprimit. Restaura’l a Drive o designa’n un altre.",
   "sites.admin.sitesFound": "Llocs web trobats",
   "sites.admin.surface": "Fons de la capçalera",
@@ -109,7 +121,8 @@ export default {
   "sites.bound.inForm": "Al formulari",
   "sites.bound.manage": "Dades de fulls de càlcul",
   "sites.bound.name": "Nom a la pàgina",
-  "sites.bound.nameHint": "Comença amb una lletra i usa minúscules, dígits i guionets. La pàgina declara la llista i el formulari amb aquest nom.",
+  "sites.bound.nameHint":
+    "Comença amb una lletra i usa minúscules, dígits i guionets. La pàgina declara la llista i el formulari amb aquest nom.",
   "sites.bound.namedRange": "{name} ({range}), interval amb nom",
   "sites.bound.noHeaders": "La primera fila és buida. Ha de contenir les capçaleres de les columnes.",
   "sites.bound.none": "Aquest lloc no mostra dades de fulls de càlcul.",
@@ -123,9 +136,11 @@ export default {
   "sites.bound.problem.table": "S’ha suprimit la taula enllaçada. Torna-la a enllaçar.",
   "sites.bound.publishAnyway": "Publica igualment",
   "sites.bound.range": "Interval",
-  "sites.bound.rangeHint": "La primera fila conté les capçaleres. L’interval es desa amb nom perquè les dades hi continuïn en inserir files al damunt.",
+  "sites.bound.rangeHint":
+    "La primera fila conté les capçaleres. L’interval es desa amb nom perquè les dades hi continuïn en inserir files al damunt.",
   "sites.bound.readColumns": "Llegeix les columnes",
-  "sites.bound.readersNote": "Els visitants veuen i afegeixen dades segons els seus permisos al full de càlcul. Compartir el lloc no comparteix el full.",
+  "sites.bound.readersNote":
+    "Els visitants veuen i afegeixen dades segons els seus permisos al full de càlcul. Compartir el lloc no comparteix el full.",
   "sites.bound.removeName": "Suprimeix {name}",
   "sites.bound.role.none": "Fora del formulari",
   "sites.bound.role.required": "Obligatori",
@@ -145,20 +160,23 @@ export default {
   "sites.bound.table": "{name} ({range}), taula",
   "sites.bound.target": "Dades",
   "sites.bound.text.cannotDownload": "No tens permís per baixar aquestes dades.",
-  "sites.bound.text.cannotSubmit": "Pots veure les dades. Per afegir un registre, demana al propietari del full permís per editar-lo.",
+  "sites.bound.text.cannotSubmit":
+    "Pots veure les dades. Per afegir un registre, demana al propietari del full permís per editar-lo.",
   "sites.bound.text.download": "Baixa",
   "sites.bound.text.downloadAll": "Baixa tots els registres de la llista en CSV",
   "sites.bound.text.downloaded": "Registres baixats: {records}",
   "sites.bound.text.empty": "Encara no hi ha res aquí.",
   "sites.bound.text.next": "Següent",
-  "sites.bound.text.noAccess": "Pots obrir la pàgina, però no s’ha compartit amb tu el full que conté les dades. Demana accés al propietari.",
+  "sites.bound.text.noAccess":
+    "Pots obrir la pàgina, però no s’ha compartit amb tu el full que conté les dades. Demana accés al propietari.",
   "sites.bound.text.previous": "Anterior",
   "sites.bound.text.range": "{from}–{to} de {total}",
   "sites.bound.text.sending": "S’està enviant…",
   "sites.bound.text.submit": "Envia",
   "sites.bound.text.submitted": "S’ha desat. S’ha afegit el teu registre.",
   "sites.bound.text.trying": "S’està calculant…",
-  "sites.bound.text.unavailable": "Aquesta part de la pàgina no està disponible. Els editors del lloc l’han de tornar a enllaçar amb el full.",
+  "sites.bound.text.unavailable":
+    "Aquesta part de la pàgina no està disponible. Els editors del lloc l’han de tornar a enllaçar amb el full.",
   "sites.bound.text.unsaved": "Sense desar. Amb aquests valors, el registre seria:",
   "sites.bound.title": "Mostra dades d’un full",
   "sites.bound.type": "Tipus",
@@ -173,12 +191,14 @@ export default {
   "sites.byVia": "{name} mitjançant {via}",
   "sites.cancel": "Cancel·la",
   "sites.cannotOpen": "No es pot obrir aquest lloc",
-  "sites.cannotPublish": "Pots editar el lloc, però no publicar-lo. El propietari pot permetre que els editors publiquin a Comparteix › Configuració.",
+  "sites.cannotPublish":
+    "Pots editar el lloc, però no publicar-lo. El propietari pot permetre que els editors publiquin a Comparteix › Configuració.",
   "sites.changedElsewhere": "L’esborrany ha canviat en un altre lloc. No s’ha desat el teu últim canvi.",
   "sites.company.backToFiles": "Ves a Drive",
   "sites.company.navigation": "Inici de l’empresa",
   "sites.company.needAccess": "Necessites accés",
-  "sites.company.needAccessHint": "La pàgina d’inici de l’empresa és per a qui triïn els administradors de l’organització. Demana a un d’ells que t’hi afegeixi.",
+  "sites.company.needAccessHint":
+    "La pàgina d’inici de l’empresa és per a qui triïn els administradors de l’organització. Demana a un d’ells que t’hi afegeixi.",
   "sites.company.none": "Encara no hi ha pàgina d’inici de l’empresa",
   "sites.company.noneHint": "Els administradors de l’organització no han designat la pàgina d’inici de l’empresa.",
   "sites.company.notPublished": "Encara no s’ha publicat res",
@@ -244,8 +264,10 @@ export default {
   "sites.notPublishedYet": "Encara no publicat",
   "sites.notSaved": "Sense desar",
   "sites.opening": "S’està obrint…",
-  "sites.starterPreview": "Previsualització de la plantilla. Per veure els canvis, connectar dades en directe o publicar, demana a l’administrador que configuri WORKSPACE_SITES_ORIGIN.",
-  "sites.originRequired": "Per previsualitzar o publicar aquest lloc, demana a l’administrador que configuri un nom d’amfitrió diferent per a Llocs web (WORKSPACE_SITES_ORIGIN).",
+  "sites.starterPreview":
+    "Previsualització de la plantilla. Per veure els canvis, connectar dades en directe o publicar, demana a l’administrador que configuri WORKSPACE_SITES_ORIGIN.",
+  "sites.originRequired":
+    "Per previsualitzar o publicar aquest lloc, demana a l’administrador que configuri un nom d’amfitrió diferent per a Llocs web (WORKSPACE_SITES_ORIGIN).",
   "sites.page": "Pàgina",
   "sites.pageActions": "Accions de «{page}»",
   "sites.pageLabel": "Pàgina",
@@ -287,7 +309,8 @@ export default {
   "sites.settingsBanner": "Bàner d’anunci",
   "sites.settingsBrand": "Aspecte",
   "sites.settingsLanguages": "Idiomes",
-  "sites.languagesHint": "Els visitants veuen el lloc en l’idioma que triïn aquí. Si no, s’utilitza el seu si està disponible o el predeterminat. El teu idioma no hi influeix.",
+  "sites.languagesHint":
+    "Els visitants veuen el lloc en l’idioma que triïn aquí. Si no, s’utilitza el seu si està disponible o el predeterminat. El teu idioma no hi influeix.",
   "sites.languagesSupported": "Idiomes en què s’han escrit les pàgines",
   "sites.languagesDefault": "Idioma predeterminat",
   "sites.languagesRouting": "Pàgines en altres idiomes",
@@ -309,7 +332,8 @@ export default {
   "sites.share.manage": "Gestiona",
   "sites.share.noPublishedPeople": "No s’ha afegit ningú pel nom.",
   "sites.share.onlyAdded": "Només les persones afegides poden obrir l’esborrany",
-  "sites.share.onlyNamed": "{count, plural, =0 {Només els editors del lloc el poden veure} one {# persona o grup afegit el pot veure} other {# persones o grups afegits el poden veure}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {Només els editors del lloc el poden veure} one {# persona o grup afegit el pot veure} other {# persones o grups afegits el poden veure}}",
   "sites.share.onlyOwners": "Només els propietaris del lloc poden canviar-ho.",
   "sites.share.organizationEdits": "Qualsevol persona d’aquesta organització pot editar l’esborrany",
   "sites.share.organizationViews": "Qualsevol persona d’aquesta organització pot veure el lloc publicat",
@@ -363,7 +387,8 @@ export default {
   "sites.customDomainHint": "Apunta un registre DNS CNAME del domini a aquest servidor de l’espai de treball.",
   "sites.analyticsIdLabel": "ID de mesurament d’Analytics",
   "sites.analyticsIdPlaceholder": "G-XXXXXXXXXX",
-  "sites.analyticsHint": "El comptador integrat registra les visites automàticament sense galetes i respecta la privadesa.",
+  "sites.analyticsHint":
+    "El comptador integrat registra les visites automàticament sense galetes i respecta la privadesa.",
   "sites.analyticsTotalViews": "Visites {days, plural, one {el darrer dia} other {els darrers # dies}}: {count}",
   "sites.analyticsPageViews": "Visites: {count}",
   "sites.banner.region": "Anunci del lloc",
@@ -415,9 +440,10 @@ export default {
   "sites.template.site.launch.subtitle": "Producte",
   "sites.admin.sites.settings.name": "Llocs web",
   "sites.app.company.name": "Pàgina d'inici de l'empresa",
-  "sites.app.sites.description": "Crea un lloc web amb una plantilla o amb IA, edita’l en equip i previsualitza’l abans de publicar-lo.",
+  "sites.app.sites.description":
+    "Crea un lloc web amb una plantilla o amb IA, edita’l en equip i previsualitza’l abans de publicar-lo.",
   "sites.app.sites.name": "Llocs web",
   "sites.kind.site.label": "Lloc web",
   "sites.kind.site.plural": "Llocs web",
-  "sites.kind.site.title": "Lloc web sense títol"
+  "sites.kind.site.title": "Lloc web sense títol",
 };

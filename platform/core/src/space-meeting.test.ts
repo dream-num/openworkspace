@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asksToArrangeMeeting, draftAgendaFromMessages, findCommonSlots, parseMeetingRequest, type PersonAvailability } from "./space-meeting.ts";
+import {
+  asksToArrangeMeeting,
+  draftAgendaFromMessages,
+  findCommonSlots,
+  parseMeetingRequest,
+} from "./space-meeting.ts";
+import type { PersonAvailability } from "./space-meeting.ts";
 
 const iso = (value: string) => Date.parse(value);
 
@@ -10,13 +16,29 @@ test("findCommonSlots finds three free slots inside everyone's working hours acr
   // Carol & Dana are in Europe/London (UTC+0, working 09:00-17:00 = 09:00-17:00 UTC).
   // Overlap of working hours is 14:00-17:00 UTC (09:00-12:00 NY, 14:00-17:00 London).
   const people: PersonAvailability[] = [
-    { person: "ada", timeZone: "America/New_York", busy: [{ start: iso("2026-12-07T14:00:00Z"), end: iso("2026-12-07T15:00:00Z") }] },
-    { person: "bob", timeZone: "America/New_York", busy: [{ start: iso("2026-12-08T14:00:00Z"), end: iso("2026-12-08T14:30:00Z") }] },
-    { person: "carol", timeZone: "Europe/London", busy: [{ start: iso("2026-12-07T15:00:00Z"), end: iso("2026-12-07T15:30:00Z") }] },
+    {
+      person: "ada",
+      timeZone: "America/New_York",
+      busy: [{ start: iso("2026-12-07T14:00:00Z"), end: iso("2026-12-07T15:00:00Z") }],
+    },
+    {
+      person: "bob",
+      timeZone: "America/New_York",
+      busy: [{ start: iso("2026-12-08T14:00:00Z"), end: iso("2026-12-08T14:30:00Z") }],
+    },
+    {
+      person: "carol",
+      timeZone: "Europe/London",
+      busy: [{ start: iso("2026-12-07T15:00:00Z"), end: iso("2026-12-07T15:30:00Z") }],
+    },
     { person: "dana", timeZone: "Europe/London", busy: [] },
   ];
   const slots = findCommonSlots({
-    from: iso("2026-12-07T00:00:00Z"), to: iso("2026-12-11T23:59:00Z"), durationMinutes: 30, people, referenceZone: "America/New_York",
+    from: iso("2026-12-07T00:00:00Z"),
+    to: iso("2026-12-11T23:59:00Z"),
+    durationMinutes: 30,
+    people,
+    referenceZone: "America/New_York",
   });
   assert.equal(slots.length, 3);
   // Day 1 (Mon): 14:00-15:00 Ada busy, 15:00-15:30 Carol busy -> first common opening is 15:30-16:00 UTC.
@@ -30,9 +52,20 @@ test("findCommonSlots finds three free slots inside everyone's working hours acr
 test("findCommonSlots fills remaining slots on the same day when only one working day fits", () => {
   const people: PersonAvailability[] = [
     { person: "ada", timeZone: "UTC", workingDays: [1], hours: [{ start: "10:00", end: "12:00" }], busy: [] },
-    { person: "bob", timeZone: "UTC", workingDays: [1], hours: [{ start: "10:00", end: "12:00" }], busy: [{ start: iso("2026-12-07T10:30:00Z"), end: iso("2026-12-07T11:00:00Z") }] },
+    {
+      person: "bob",
+      timeZone: "UTC",
+      workingDays: [1],
+      hours: [{ start: "10:00", end: "12:00" }],
+      busy: [{ start: iso("2026-12-07T10:30:00Z"), end: iso("2026-12-07T11:00:00Z") }],
+    },
   ];
-  const slots = findCommonSlots({ from: iso("2026-12-07T00:00:00Z"), to: iso("2026-12-10T00:00:00Z"), durationMinutes: 30, people });
+  const slots = findCommonSlots({
+    from: iso("2026-12-07T00:00:00Z"),
+    to: iso("2026-12-10T00:00:00Z"),
+    durationMinutes: 30,
+    people,
+  });
   assert.deepEqual(slots, [
     { start: "2026-12-07T10:00:00.000Z", end: "2026-12-07T10:30:00.000Z" },
     { start: "2026-12-07T11:00:00.000Z", end: "2026-12-07T11:30:00.000Z" },
@@ -45,7 +78,12 @@ test("findCommonSlots returns empty when working hours never overlap", () => {
     { person: "ada", timeZone: "UTC", hours: [{ start: "09:00", end: "12:00" }], busy: [] },
     { person: "bob", timeZone: "UTC", hours: [{ start: "13:00", end: "17:00" }], busy: [] },
   ];
-  const slots = findCommonSlots({ from: iso("2026-12-07T00:00:00Z"), to: iso("2026-12-11T00:00:00Z"), durationMinutes: 30, people });
+  const slots = findCommonSlots({
+    from: iso("2026-12-07T00:00:00Z"),
+    to: iso("2026-12-11T00:00:00Z"),
+    durationMinutes: 30,
+    people,
+  });
   assert.deepEqual(slots, []);
 });
 

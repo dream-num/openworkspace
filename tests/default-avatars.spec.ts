@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { openAccountSettings } from "./support/workspace";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run";
+import { openAccountSettings } from "./support/workspace";
 
 test("member portraits follow the directory policy and uploaded photos take precedence", async ({ page }, testInfo) => {
   test.setTimeout(150_000);
@@ -8,7 +8,10 @@ test("member portraits follow the directory policy and uploaded photos take prec
   const settings = `${server.origin}/#/admin/p/organization.directorySettings`;
   const users = `${server.origin}/#/admin/p/organization.users`;
   const call = async (id: string, data: object) => {
-    const response = await page.request.post(`${server.origin}/workspace-api/capabilities/${id}`, { data, headers: { origin: server.origin } });
+    const response = await page.request.post(`${server.origin}/workspace-api/capabilities/${id}`, {
+      data,
+      headers: { origin: server.origin },
+    });
     expect(response.ok(), await response.text()).toBe(true);
   };
   try {
@@ -24,7 +27,9 @@ test("member portraits follow the directory policy and uploaded photos take prec
     const jo = page.getByRole("row", { name: /Jo Park/ });
     await expect(jo.locator("img.pp-avatar")).toHaveAttribute("src", /\/avatars\/(avatarly|fluent)\/\d+\.webp$/);
     const portrait = await jo.locator("img.pp-avatar").getAttribute("src");
-    await expect.poll(() => jo.locator("img.pp-avatar").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect
+      .poll(() => jo.locator("img.pp-avatar").evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
     await page.screenshot({ path: testInfo.outputPath("directory-portraits.png") });
 
     const editProfile = async () => {
@@ -38,7 +43,10 @@ test("member portraits follow the directory policy and uploaded photos take prec
     const gallery = editor.getByRole("group", { name: "Choose a portrait" });
     await expect(gallery.getByRole("button")).toHaveCount(24);
     await gallery.getByRole("button", { name: "Short blonde hair and a black turtleneck" }).click();
-    await expect(gallery.getByRole("button", { pressed: true })).toHaveAttribute("title", "Short blonde hair and a black turtleneck");
+    await expect(gallery.getByRole("button", { pressed: true })).toHaveAttribute(
+      "title",
+      "Short blonde hair and a black turtleneck",
+    );
     await expect(editor.getByRole("status")).toHaveText("Profile updated");
     await editor.screenshot({ path: testInfo.outputPath("choose-portrait.png") });
     await page.goto(users);
@@ -73,7 +81,9 @@ test("member portraits follow the directory policy and uploaded photos take prec
     await expect(ada.locator("img.pp-avatar")).toHaveAttribute("src", "/avatars/fluent/129.webp");
     await editProfile();
     await editor.getByLabel("Upload photo").setInputFiles({
-      name: "profile.webp", mimeType: "image/webp", buffer: await (await page.request.get(`${server.origin}/avatars/avatarly/21.webp`)).body(),
+      name: "profile.webp",
+      mimeType: "image/webp",
+      buffer: await (await page.request.get(`${server.origin}/avatars/avatarly/21.webp`)).body(),
     });
     await expect(editor.getByRole("status")).toHaveText("Profile updated");
     await page.goto(users);
@@ -92,22 +102,37 @@ test("member portraits follow the directory policy and uploaded photos take prec
     await page.goto(users);
     await expect(jo.locator("img.pp-avatar")).toHaveAttribute("src", portrait!);
 
-    const preferences = await page.request.post(`${server.origin}/workspace-api/capabilities/localization.preferences.get`, { data: {} });
-    const { preferences: { uiLocale } } = await preferences.json();
-    await call("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: uiLocale.version } } });
+    const preferences = await page.request.post(
+      `${server.origin}/workspace-api/capabilities/localization.preferences.get`,
+      { data: {} },
+    );
+    const {
+      preferences: { uiLocale },
+    } = await preferences.json();
+    await call("localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: uiLocale.version } },
+    });
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-    await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
+    await page
+      .getByRole("button", { name: /Ada Lovelace/ })
+      .first()
+      .click();
     await page.locator(".account-panel").getByRole("link", { name: "设置", exact: true }).click();
     const profile = page.getByRole("region", { name: "编辑个人资料" });
     await profile.getByRole("button", { name: "选择虚拟头像" }).click();
     await expect(profile.getByRole("button", { name: "职场人物（24）" })).toBeVisible();
     await profile.screenshot({ path: testInfo.outputPath("team-zh.png") });
-    for (const [label, file] of [["办公室职员（15）", "office-zh.png"], ["技术人员（15）", "tech-zh.png"]]) {
+    for (const [label, file] of [
+      ["办公室职员（15）", "office-zh.png"],
+      ["技术人员（15）", "tech-zh.png"],
+    ]) {
       await profile.getByRole("button", { name: label }).click();
       const images = profile.getByRole("group", { name: "选择虚拟头像" }).locator("img");
       await expect(images).toHaveCount(15);
-      await expect.poll(() => images.evaluateAll(nodes => nodes.every(img => (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
+      await expect
+        .poll(() => images.evaluateAll((nodes) => nodes.every((img) => (img as HTMLImageElement).naturalWidth > 0)))
+        .toBe(true);
       await profile.screenshot({ path: testInfo.outputPath(file) });
     }
     await page.goto(settings);

@@ -11,24 +11,21 @@ interface SharedProps {
 }
 
 export type IconButtonProps =
-  | (SharedProps & { href?: undefined; ref?: Ref<HTMLButtonElement> } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof SharedProps | "ref">)
-  | (SharedProps & { href: string; type?: never; ref?: Ref<HTMLAnchorElement> } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof SharedProps | "href" | "ref">);
+  | (SharedProps & { href?: undefined; ref?: Ref<HTMLButtonElement> } & Omit<
+        ButtonHTMLAttributes<HTMLButtonElement>,
+        keyof SharedProps | "ref"
+      >)
+  | (SharedProps & { href: string; type?: never; ref?: Ref<HTMLAnchorElement> } & Omit<
+        AnchorHTMLAttributes<HTMLAnchorElement>,
+        keyof SharedProps | "href" | "ref"
+      >);
 
 /**
  * Shared icon-only action control (U7a). Always carries an accessible label and title; styled by the active pack via
  * `.ow-ui-icon-btn`.
  */
 export function IconButton(props: IconButtonProps) {
-  const {
-    icon: Icon,
-    label,
-    size = "md",
-    active,
-    disabled,
-    className = "",
-    title,
-    ...rest
-  } = props;
+  const { icon: Icon, label, size = "md", active, disabled, className = "", title, ...rest } = props;
   const iconSize = size === "sm" ? 18 : 24;
   const cls = `ow-ui-icon-btn ${className}`.trim();
   const common = {
@@ -46,23 +43,29 @@ export function IconButton(props: IconButtonProps) {
         ref={ref}
         href={disabled ? undefined : href}
         aria-disabled={disabled ? true : undefined}
-        onClick={disabled ? (event) => { event.preventDefault(); } : onClick}
+        onClick={
+          disabled
+            ? (event) => {
+                event.preventDefault();
+              }
+            : onClick
+        }
         {...common}
       >
-        <Icon size={iconSize} filled={active} aria-hidden/>
+        <Icon size={iconSize} filled={active} aria-hidden />
       </a>
     );
   }
-  const { type = "button", ref, ...buttonRest } = rest as Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof SharedProps | "ref"> & { ref?: Ref<HTMLButtonElement> };
+  const {
+    type = "button",
+    ref,
+    ...buttonRest
+  } = rest as Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof SharedProps | "ref"> & {
+    ref?: Ref<HTMLButtonElement>;
+  };
   return (
-    <button
-      {...buttonRest}
-      ref={ref}
-      type={type}
-      disabled={disabled}
-      {...common}
-    >
-      <Icon size={iconSize} filled={active} aria-hidden/>
+    <button {...buttonRest} ref={ref} type={type} disabled={disabled} {...common}>
+      <Icon size={iconSize} filled={active} aria-hidden />
     </button>
   );
 }

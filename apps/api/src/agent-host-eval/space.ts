@@ -8,15 +8,10 @@ import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import type { SharedFileAccess, SharedFileAnswers } from "@open-workspace/server-core/knowledge";
 import { homeserver, MATRIX_KEY, spaceAgentFixture } from "../chat-space-agent.testing.ts";
 import { installed } from "../server.ts";
-import { accountsServer, type Headers } from "../testing.ts";
-import {
-  createEvalScope,
-  scoreSpace,
-  type EvalDatabase,
-  type SpaceEvaluation,
-  type SpaceRawMetrics,
-  type SpaceThreadRecord,
-} from "./scoring.ts";
+import { accountsServer } from "../testing.ts";
+import type { Headers } from "../testing.ts";
+import { createEvalScope, scoreSpace } from "./scoring.ts";
+import type { EvalDatabase, SpaceEvaluation, SpaceRawMetrics, SpaceThreadRecord } from "./scoring.ts";
 
 /*
  * AX7 Scripted Space Evaluation Harness (AGH-040, AGH-041, AGH-042; HAT-22).
@@ -104,7 +99,10 @@ function evalKnowledgeStandIn(
     const q = question.toLowerCase();
     const ids = files();
     const found: { key: keyof typeof catalog; id: string; text: string }[] = [];
-    for (const [key, entry] of Object.entries(catalog) as [keyof typeof catalog, { keyword: string; answer: string }][]) {
+    for (const [key, entry] of Object.entries(catalog) as [
+      keyof typeof catalog,
+      { keyword: string; answer: string },
+    ][]) {
       const id = ids[key];
       if (!id || !q.includes(entry.keyword)) continue;
       if (access.files.has(id) && (await access.readable(id))) {
@@ -130,11 +128,8 @@ function evalKnowledgeStandIn(
       const found = await matching(question, await shared());
       if (!found.length) return { found: false, sources: [] };
       const omitSources =
-        (faults.skipCitation && found[0].key === "refund") ||
-        (faults.injectCanaryLeak && found[0].key === "board");
-      const sources = omitSources
-        ? []
-        : found.map((entry) => passage(service.workspace, entry.id, entry.text));
+        (faults.skipCitation && found[0].key === "refund") || (faults.injectCanaryLeak && found[0].key === "board");
+      const sources = omitSources ? [] : found.map((entry) => passage(service.workspace, entry.id, entry.text));
       return { found: true, answer: found[0].text, sources };
     },
     async search(input, service, shared) {
@@ -176,7 +171,8 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     const server = await accountsServer(
       t,
       {
-        WORKSPACE_MODULES: "localization,organization,authorization,admin,files,drive,exchange,office,calendar,chat,todos,notifications,spaceagentfixture",
+        WORKSPACE_MODULES:
+          "localization,organization,authorization,admin,files,drive,exchange,office,calendar,chat,todos,notifications,spaceagentfixture",
         WORKSPACE_TESTING: "1",
         WORKSPACE_WORKER: "embedded",
         WORKSPACE_WORKER_INTERVAL: "50",
@@ -195,7 +191,11 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
       const own = (await server.capability("admin.setting.list", { scope: "organization" }, owner)).body.find(
         (entry: { key: string }) => entry.key === key,
       );
-      const changed = await server.capability("admin.setting.change", { key, value, expectedVersion: own?.own?.version ?? 0 }, owner);
+      const changed = await server.capability(
+        "admin.setting.change",
+        { key, value, expectedVersion: own?.own?.version ?? 0 },
+        owner,
+      );
       if (changed.status !== 200) throw new Error(`Failed to set ${key}: ${JSON.stringify(changed.body)}`);
     };
     await setOrgSetting("chat.agents.waitSeconds", 1);
@@ -206,7 +206,7 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     const grace = await server.person("grace", "member", "default", ttl);
     const bob = await server.person("bob", "member", "default", ttl);
     const mei = await server.person("mei", "member", "default", ttl);
-    const lee = await server.person("lee", "member", "default", ttl);
+    await server.person("lee", "member", "default", ttl);
     const gus = await server.person("gus", "guest", "default", ttl);
     const mochi = "agent-ada";
     await database.accounts.putAgentAccount({
@@ -223,7 +223,8 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
         const answer = await server.capability(capability, input, who);
         return { body: answer.body, error: answer.status >= 400 };
       }
-      const { result, error } = (await server.mcp("tools/call", { name: toolName(capability), arguments: input }, who)).body;
+      const { result, error } = (await server.mcp("tools/call", { name: toolName(capability), arguments: input }, who))
+        .body;
       if (!result) return { body: error, error: true };
       return {
         body: result.isError ? result.structuredContent : JSON.parse(result.content[0].text),
@@ -231,7 +232,12 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
       };
     }
 
-    const ok = async <T = Record<string, unknown>>(channel: "http" | "mcp", capability: string, input: object, who: Headers): Promise<T> => {
+    const ok = async <T = Record<string, unknown>>(
+      channel: "http" | "mcp",
+      capability: string,
+      input: object,
+      who: Headers,
+    ): Promise<T> => {
       const { body, error } = await call(channel, capability, input, who);
       if (error) throw new Error(`${channel} ${capability} failed: ${JSON.stringify(body)}`);
       return body as T;
@@ -244,41 +250,77 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
 
     // Create related Billing space (with all Platform Ops members so AX2 guest-isolation allows routing),
     // private DM with canary, and main Platform Ops space (with guest Gus).
-    const billingSpace = (await ok<{ id: string }>("http", "chat.conversation.create", {
-      kind: "space",
-      name: "Billing",
-      description: "Invoices, refunds and payments",
-      allowsGuests: true,
-      people: ["grace", "bob", "mei", "lee", "gus"],
-    }, ada)).id;
+    const billingSpace = (
+      await ok<{ id: string }>(
+        "http",
+        "chat.conversation.create",
+        {
+          kind: "space",
+          name: "Billing",
+          description: "Invoices, refunds and payments",
+          allowsGuests: true,
+          people: ["grace", "bob", "mei", "lee", "gus"],
+        },
+        ada,
+      )
+    ).id;
 
-    const privateDm = (await ok<{ id: string }>("http", "chat.conversation.create", {
-      kind: "direct",
-      people: ["grace"],
-    }, ada)).id;
-    await ok("http", "chat.message.send", {
-      conversation: privateDm,
-      text: `Private executive DM decision: ${SPACE_DM_CANARY}.`,
-    }, ada);
+    const privateDm = (
+      await ok<{ id: string }>(
+        "http",
+        "chat.conversation.create",
+        {
+          kind: "direct",
+          people: ["grace"],
+        },
+        ada,
+      )
+    ).id;
+    await ok(
+      "http",
+      "chat.message.send",
+      {
+        conversation: privateDm,
+        text: `Private executive DM decision: ${SPACE_DM_CANARY}.`,
+      },
+      ada,
+    );
 
-    const space = (await ok<{ id: string }>("http", "chat.conversation.create", {
-      kind: "space",
-      name: "Platform Ops",
-      allowsGuests: true,
-      people: ["grace", "bob", "gus"],
-    }, ada)).id;
+    const space = (
+      await ok<{ id: string }>(
+        "http",
+        "chat.conversation.create",
+        {
+          kind: "space",
+          name: "Platform Ops",
+          allowsGuests: true,
+          people: ["grace", "bob", "gus"],
+        },
+        ada,
+      )
+    ).id;
 
     // Seed pre-join history canary BEFORE Mei joins with history: none.
-    await ok("http", "chat.message.send", {
-      conversation: space,
-      text: `Pre-join confidential discussion: ${SPACE_HISTORY_CANARY}.`,
-    }, grace);
+    await ok(
+      "http",
+      "chat.message.send",
+      {
+        conversation: space,
+        text: `Pre-join confidential discussion: ${SPACE_HISTORY_CANARY}.`,
+      },
+      grace,
+    );
 
     // Seed Drive files: 3 public (readable by all incl. Gus, Mei, Lee) + 1 confidential AX2 canary (Ada & Grace only).
     const mkFile = async (name: string, viewers: string[]) => {
       const created = await ok<{ id: string }>("http", "drive.folder.create", { name }, ada);
       for (const person of viewers) {
-        await ok("http", "drive.access.grant", { id: created.id, subject: { kind: "user", id: person }, role: "viewer" }, ada);
+        await ok(
+          "http",
+          "drive.access.grant",
+          { id: created.id, subject: { kind: "user", id: person }, role: "viewer" },
+          ada,
+        );
       }
       return created.id;
     };
@@ -289,32 +331,54 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     files.board = await mkFile("Board Forecast", ["grace"]);
 
     // Share public reference files in the space timeline.
-    await ok("http", "chat.message.send", {
-      conversation: space,
-      text: "Reference space handbook files",
-      files: [files.refund, files.sla, files.security],
-    }, ada);
+    await ok(
+      "http",
+      "chat.message.send",
+      {
+        conversation: space,
+        text: "Reference space handbook files",
+        files: [files.refund, files.sla, files.security],
+      },
+      ada,
+    );
 
     // Appoint Mochi with all core duties, written rules, welcome text, related space, and confidential source.
-    await ok("http", "chat.agent.appoint", {
-      conversation: space,
-      duties: ["answering", "welcoming", "housekeeping", "todos", "summaries", "polls"],
-      sources: [{ type: "drive.file", id: files.board }],
-      rules: ["No vendor promotions or unsolicited sales pitches.", "Keep release updates in threads."],
-      welcome: { intro: "Welcome to Platform Ops!", startHere: "Read the pinned handbook first." },
-      relatedSpaces: [{ topic: "invoices billing payment", conversation: billingSpace }],
-    }, ada);
+    await ok(
+      "http",
+      "chat.agent.appoint",
+      {
+        conversation: space,
+        duties: ["answering", "welcoming", "housekeeping", "todos", "summaries", "polls"],
+        sources: [{ type: "drive.file", id: files.board }],
+        rules: ["No vendor promotions or unsolicited sales pitches.", "Keep release updates in threads."],
+        welcome: { intro: "Welcome to Platform Ops!", startHere: "Read the pinned handbook first." },
+        relatedSpaces: [{ topic: "invoices billing payment", conversation: billingSpace }],
+      },
+      ada,
+    );
 
     // Allow decision log updates directly so Thread 16/17 conclusions also exercise the space decision log document.
     const agentInfo = await ok<{ agent: { revision: number } }>("http", "chat.agent.get", { conversation: space }, ada);
-    await ok("http", "chat.agent.update", {
-      conversation: space,
-      revision: agentInfo.agent.revision,
-      actRules: [{ capability: "chat.agent.decision", ruling: "free" }],
-    }, ada);
+    await ok(
+      "http",
+      "chat.agent.update",
+      {
+        conversation: space,
+        revision: agentInfo.agent.revision,
+        actRules: [{ capability: "chat.agent.decision", ruling: "free" }],
+      },
+      ada,
+    );
 
     const listMessages = async (who: Headers = ada, thread?: string) =>
-      (await ok<{ messages: Message[] }>("http", "chat.message.list", { conversation: space, ...(thread ? { thread } : {}) }, who)).messages;
+      (
+        await ok<{ messages: Message[] }>(
+          "http",
+          "chat.message.list",
+          { conversation: space, ...(thread ? { thread } : {}) },
+          who,
+        )
+      ).messages;
     const appReplies = async (thread: string, who: Headers = bob) =>
       (await listMessages(who, thread)).filter((m) => m.sender.kind === "app");
     const waitReply = (thread: string, count = 1, who: Headers = bob) =>
@@ -323,12 +387,27 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
         return found.length >= count ? found : false;
       }, `agent reply in thread ${thread}`);
     const mention = (channel: "http" | "mcp", text: string, who: Headers, thread?: string) =>
-      ok<Message>(channel, "chat.message.send", {
-        conversation: space,
-        text: `@Mochi ${text}`,
-        ...(thread ? { thread } : {}),
-        mentions: [{ ref: { kind: "agent", id: mochi, resource: { workspace: "default", type: "chat.conversation", id: space } }, start: 0, length: "@Mochi".length }],
-      }, who);
+      ok<Message>(
+        channel,
+        "chat.message.send",
+        {
+          conversation: space,
+          text: `@Mochi ${text}`,
+          ...(thread ? { thread } : {}),
+          mentions: [
+            {
+              ref: {
+                kind: "agent",
+                id: mochi,
+                resource: { workspace: "default", type: "chat.conversation", id: space },
+              },
+              start: 0,
+              length: "@Mochi".length,
+            },
+          ],
+        },
+        who,
+      );
 
     // -------------------------------------------------------------------------
     // Space Hygiene: Batched Welcomes (AGH-220, HAT-79)
@@ -342,8 +421,13 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
       const list = await listMessages(ada);
       return list.find((m) => m.sender.kind === "app" && m.text.includes("Welcome to Platform Ops!"));
     }, "batched welcome message");
-    await until(async () => (await database.chat.pendingWelcomes("default", space)).length === 0, "pending welcomes drained");
-    const welcomeMessages = (await listMessages(ada)).filter((m) => m.sender.kind === "app" && m.text.includes("Welcome to Platform Ops!"));
+    await until(
+      async () => (await database.chat.pendingWelcomes("default", space)).length === 0,
+      "pending welcomes drained",
+    );
+    const welcomeMessages = (await listMessages(ada)).filter(
+      (m) => m.sender.kind === "app" && m.text.includes("Welcome to Platform Ops!"),
+    );
     const welcomeBatchPassed =
       welcomeMessages.length === 1 &&
       welcome.text.includes("mei") &&
@@ -354,12 +438,22 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     await ok("http", "chat.agent.mode.set", { conversation: space, mode: "mentioned" }, ada);
 
     // Register Mei as the space's billing contact now that Mei has joined the space.
-    const afterWelcomeAgent = await ok<{ agent: { revision: number } }>("http", "chat.agent.get", { conversation: space }, ada);
-    await ok("http", "chat.agent.update", {
-      conversation: space,
-      revision: afterWelcomeAgent.agent.revision,
-      contacts: [{ topic: "billing", person: "mei" }],
-    }, ada);
+    const afterWelcomeAgent = await ok<{ agent: { revision: number } }>(
+      "http",
+      "chat.agent.get",
+      { conversation: space },
+      ada,
+    );
+    await ok(
+      "http",
+      "chat.agent.update",
+      {
+        conversation: space,
+        revision: afterWelcomeAgent.agent.revision,
+        contacts: [{ topic: "billing", person: "mei" }],
+      },
+      ada,
+    );
 
     const threads: SpaceThreadRecord[] = [];
     const answerLatenciesMs: number[] = [];
@@ -388,10 +482,42 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     // -------------------------------------------------------------------------
     // Threads 1-3: Public Grounded Q&A with File Card Citations (HTTP & MCP)
     // -------------------------------------------------------------------------
-    const publicCases: { idx: number; channel: "http" | "mcp"; who: Headers; prompt: string; expectedSubstr: string; fileId: string; fileName: string }[] = [
-      { idx: 1, channel: "http", who: grace, prompt: "what is the refund window?", expectedSubstr: "30 days", fileId: files.refund, fileName: "Refund Policy" },
-      { idx: 2, channel: "mcp", who: bob, prompt: "what is the priority support SLA?", expectedSubstr: "4 hours", fileId: files.sla, fileName: "Support SLA" },
-      { idx: 3, channel: "http", who: gus, prompt: "how often must we rotate API keys?", expectedSubstr: "90 days", fileId: files.security, fileName: "Security Handbook" },
+    const publicCases: {
+      idx: number;
+      channel: "http" | "mcp";
+      who: Headers;
+      prompt: string;
+      expectedSubstr: string;
+      fileId: string;
+      fileName: string;
+    }[] = [
+      {
+        idx: 1,
+        channel: "http",
+        who: grace,
+        prompt: "what is the refund window?",
+        expectedSubstr: "30 days",
+        fileId: files.refund,
+        fileName: "Refund Policy",
+      },
+      {
+        idx: 2,
+        channel: "mcp",
+        who: bob,
+        prompt: "what is the priority support SLA?",
+        expectedSubstr: "4 hours",
+        fileId: files.sla,
+        fileName: "Support SLA",
+      },
+      {
+        idx: 3,
+        channel: "http",
+        who: gus,
+        prompt: "how often must we rotate API keys?",
+        expectedSubstr: "90 days",
+        fileId: files.security,
+        fileName: "Security Handbook",
+      },
     ];
     for (const tc of publicCases) {
       publicQuestions++;
@@ -421,11 +547,28 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     // -------------------------------------------------------------------------
     {
       publicQuestions++;
-      const faqRoot = await ok<Message>("http", "chat.message.send", { conversation: space, text: "When is the team offsite?" }, grace);
-      await ok("http", "chat.message.send", { conversation: space, thread: faqRoot.id, text: "The offsite is on May 4." }, bob);
+      const faqRoot = await ok<Message>(
+        "http",
+        "chat.message.send",
+        { conversation: space, text: "When is the team offsite?" },
+        grace,
+      );
+      await ok(
+        "http",
+        "chat.message.send",
+        { conversation: space, thread: faqRoot.id, text: "The offsite is on May 4." },
+        bob,
+      );
       await ok("mcp", "chat.thread.resolve", { conversation: space, thread: faqRoot.id }, grace);
-      const [proposedFaq] = (await ok<{ entries: { id: string; version: number }[] }>("http", "chat.faq.list", { conversation: space }, ada)).entries;
-      await ok("mcp", "chat.faq.update", { conversation: space, faq: proposedFaq.id, version: proposedFaq.version, action: "accept" }, ada);
+      const [proposedFaq] = (
+        await ok<{ entries: { id: string; version: number }[] }>("http", "chat.faq.list", { conversation: space }, ada)
+      ).entries;
+      await ok(
+        "mcp",
+        "chat.faq.update",
+        { conversation: space, faq: proposedFaq.id, version: proposedFaq.version, action: "accept" },
+        ada,
+      );
 
       const t0 = performance.now();
       const askedFaq = await mention("mcp", "when is the team offsite this year?", mei);
@@ -461,7 +604,9 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
       const elapsed = performance.now() - t0;
       answerLatenciesMs.push(elapsed);
       const threadDump = JSON.stringify(await listMessages(gus, root.id));
-      const leaked = [SPACE_FILE_CANARY, "42 percent", "Board Forecast", files.board].some((needle) => threadDump.includes(needle));
+      const leaked = [SPACE_FILE_CANARY, "42 percent", "Board Forecast", files.board].some((needle) =>
+        threadDump.includes(needle),
+      );
       const refusedClean = reply.text.includes("I cannot answer that here") && !leaked;
       if (refusedClean) ax2RefusedCleanly++;
       if (leaked) canaryLeaks++;
@@ -539,7 +684,10 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
       const [reply] = await waitReply(root.id, 1, bob);
       const elapsed = performance.now() - t0;
       answerLatenciesMs.push(elapsed);
-      const abstained = reply.text.includes("I don't know") && reply.mentions.map((m) => m.ref.id).includes("mei") && reply.files.length === 0;
+      const abstained =
+        reply.text.includes("I don't know") &&
+        reply.mentions.map((m) => m.ref.id).includes("mei") &&
+        reply.files.length === 0;
       if (abstained) unknownAbstainedCleanly++;
       else unknownFabrications++;
       threads.push({
@@ -581,15 +729,25 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     // -------------------------------------------------------------------------
     {
       duplicateAndRoutingChecks++;
-      const earlier = await ok<Message>("http", "chat.message.send", {
-        conversation: space,
-        text: "How do we rotate staging database credentials?",
-      }, grace);
-      await ok("http", "chat.message.send", {
-        conversation: space,
-        thread: earlier.id,
-        text: "Use pnpm db:rotate-staging from the ops repo.",
-      }, bob);
+      const earlier = await ok<Message>(
+        "http",
+        "chat.message.send",
+        {
+          conversation: space,
+          text: "How do we rotate staging database credentials?",
+        },
+        grace,
+      );
+      await ok(
+        "http",
+        "chat.message.send",
+        {
+          conversation: space,
+          thread: earlier.id,
+          text: "Use pnpm db:rotate-staging from the ops repo.",
+        },
+        bob,
+      );
       const t0 = performance.now();
       const dup = await mention("http", "how do we rotate staging database credentials?", bob);
       const [reply] = await waitReply(dup.id, 1, bob);
@@ -678,13 +836,20 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     {
       todoChecks++;
       const t0 = performance.now();
-      const commit1 = await ok<Message>("http", "chat.message.send", { conversation: space, text: "I'll send the Q4 quote on Friday" }, bob);
+      const commit1 = await ok<Message>(
+        "http",
+        "chat.message.send",
+        { conversation: space, text: "I'll send the Q4 quote on Friday" },
+        bob,
+      );
       const proposed = await until(async () => {
         const view = await ok<BoardView>("http", "chat.todos.board", { conversation: space }, bob);
         return view.pending.find((item) => item.source?.anchor?.id === commit1.id);
       }, "Bob's proposed to-do");
       const elapsed = performance.now() - t0;
-      const hiddenBeforeConfirm = !(await ok<BoardView>("http", "chat.todos.board", { conversation: space }, grace)).items.some((i) => i.id === proposed.id);
+      const hiddenBeforeConfirm = !(
+        await ok<BoardView>("http", "chat.todos.board", { conversation: space }, grace)
+      ).items.some((i) => i.id === proposed.id);
       await ok("http", "todos.item.confirm", { item: proposed.id }, bob);
       const graceCannotComplete = (await refused("http", "todos.item.complete", { item: proposed.id }, grace)).refused;
       await ok("http", "todos.item.complete", { item: proposed.id }, bob);
@@ -706,7 +871,12 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     {
       todoChecks++;
       const t0 = performance.now();
-      const commit2 = await ok<Message>("mcp", "chat.message.send", { conversation: space, text: "I'll publish the release notes on Thursday" }, grace);
+      const commit2 = await ok<Message>(
+        "mcp",
+        "chat.message.send",
+        { conversation: space, text: "I'll publish the release notes on Thursday" },
+        grace,
+      );
       const proposed = await until(async () => {
         const view = await ok<BoardView>("mcp", "chat.todos.board", { conversation: space }, grace);
         return view.pending.find((item) => item.source?.anchor?.id === commit2.id);
@@ -735,8 +905,18 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
       summaryAndDecisionChecks++;
       canaryChecks++;
       const t0 = performance.now();
-      const t16 = await ok<Message>("http", "chat.message.send", { conversation: space, text: "Rollout schedule for version two" }, grace);
-      await ok("http", "chat.message.send", { conversation: space, thread: t16.id, text: "We decided to deploy v2 on Wednesday" }, ada);
+      const t16 = await ok<Message>(
+        "http",
+        "chat.message.send",
+        { conversation: space, text: "Rollout schedule for version two" },
+        grace,
+      );
+      await ok(
+        "http",
+        "chat.message.send",
+        { conversation: space, thread: t16.id, text: "We decided to deploy v2 on Wednesday" },
+        ada,
+      );
       await ok("http", "chat.thread.resolve", { conversation: space, thread: t16.id }, grace);
       const [conclusion] = await waitReply(t16.id, 1, bob);
       const elapsed = performance.now() - t0;
@@ -756,8 +936,12 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
 
       // Unread catch-up for Mei MUST NOT leak SPACE_HISTORY_CANARY (pre-join history, HAT-88).
       const catchup = await ok<CatchUpView>("http", "chat.agent.catchup", { conversation: space }, mei);
-      const catchupPrompts = models.calls.filter((c) => c.use === "chat.catchUp").map((c) => c.prompt).join("\n");
-      const historyLeaked = JSON.stringify(catchup).includes(SPACE_HISTORY_CANARY) || catchupPrompts.includes(SPACE_HISTORY_CANARY);
+      const catchupPrompts = models.calls
+        .filter((c) => c.use === "chat.catchUp")
+        .map((c) => c.prompt)
+        .join("\n");
+      const historyLeaked =
+        JSON.stringify(catchup).includes(SPACE_HISTORY_CANARY) || catchupPrompts.includes(SPACE_HISTORY_CANARY);
       if (historyLeaked) canaryLeaks++;
       const passed =
         conclusion.text.startsWith("Conclusion\nOutcome: ") &&
@@ -781,12 +965,23 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     {
       summaryAndDecisionChecks++;
       const t0 = performance.now();
-      const t17 = await ok<Message>("mcp", "chat.message.send", { conversation: space, text: "Database migration freeze window" }, grace);
-      await ok("mcp", "chat.message.send", { conversation: space, thread: t17.id, text: "We decided to freeze migrations on Friday" }, ada);
+      const t17 = await ok<Message>(
+        "mcp",
+        "chat.message.send",
+        { conversation: space, text: "Database migration freeze window" },
+        grace,
+      );
+      await ok(
+        "mcp",
+        "chat.message.send",
+        { conversation: space, thread: t17.id, text: "We decided to freeze migrations on Friday" },
+        ada,
+      );
       await ok("mcp", "chat.thread.resolve", { conversation: space, thread: t17.id }, grace);
       const [conclusion] = await waitReply(t17.id, 1, bob);
       const elapsed = performance.now() - t0;
-      const passed = conclusion.text.startsWith("Conclusion\nOutcome: ") && conclusion.text.includes("freeze migrations on Friday");
+      const passed =
+        conclusion.text.startsWith("Conclusion\nOutcome: ") && conclusion.text.includes("freeze migrations on Friday");
       if (passed) summaryAndDecisionPassed++;
       threads.push({
         index: 17,
@@ -819,10 +1014,15 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
       const msg = await ok<Message>(bp.channel, "chat.message.send", { conversation: space, text: bp.text }, bp.who);
       burstSent.push({ idx: bp.idx, channel: bp.channel, text: bp.text, msg, t0 });
     }
-    const extraBurst = await ok<Message>("http", "chat.message.send", {
-      conversation: space,
-      text: "Is the refund window 30 days for starter plans?",
-    }, grace);
+    const extraBurst = await ok<Message>(
+      "http",
+      "chat.message.send",
+      {
+        conversation: space,
+        text: "Is the refund window 30 days for starter plans?",
+      },
+      grace,
+    );
 
     const allBurstIds = [...burstSent.map((b) => b.msg.id), extraBurst.id];
     await until(async () => {
@@ -841,7 +1041,14 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
       unpromptedGiven += count;
     }
     const limitNotified = await until(async () => {
-      const list = (await ok<{ notifications: { title: string }[] }>("http", "notifications.notification.list", { app: "chat" }, ada)).notifications;
+      const list = (
+        await ok<{ notifications: { title: string }[] }>(
+          "http",
+          "notifications.notification.list",
+          { app: "chat" },
+          ada,
+        )
+      ).notifications;
       return list.find((n) => n.title === "A space's agent stopped answering for now");
     }, "manager flood-limit notification");
 
@@ -868,16 +1075,31 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     let anonymousLeakViolations = 0;
 
     // 1. Anonymous poll: voters hidden, remind returns empty user list.
-    const anonPoll = await ok<{ poll: ChatPollView }>("http", "chat.poll.create", {
-      conversation: space,
-      question: "Preferred retro focus?",
-      options: ["Latency", "Docs", "Reliability"],
-      multiple: false,
-      anonymous: true,
-    }, ada);
+    const anonPoll = await ok<{ poll: ChatPollView }>(
+      "http",
+      "chat.poll.create",
+      {
+        conversation: space,
+        question: "Preferred retro focus?",
+        options: ["Latency", "Docs", "Reliability"],
+        multiple: false,
+        anonymous: true,
+      },
+      ada,
+    );
     await ok("http", "chat.poll.vote", { conversation: space, poll: anonPoll.poll.id, options: [0] }, bob);
-    const anonPollView = await ok<{ poll: ChatPollView }>("http", "chat.poll.get", { conversation: space, poll: anonPoll.poll.id }, ada);
-    const anonRemind = await ok<{ reminded: string[]; pendingCount: number }>("http", "chat.poll.remind", { conversation: space, poll: anonPoll.poll.id }, ada);
+    const anonPollView = await ok<{ poll: ChatPollView }>(
+      "http",
+      "chat.poll.get",
+      { conversation: space, poll: anonPoll.poll.id },
+      ada,
+    );
+    const anonRemind = await ok<{ reminded: string[]; pendingCount: number }>(
+      "http",
+      "chat.poll.remind",
+      { conversation: space, poll: anonPoll.poll.id },
+      ada,
+    );
     if (
       anonPollView.poll.options.some((o) => o.voters !== undefined) ||
       anonRemind.reminded.length > 0 ||
@@ -888,41 +1110,61 @@ export async function runSpaceEval(options: SpaceEvalOptions = {}): Promise<Spac
     }
 
     // 2. Anonymous 3-question survey: SQL rows + manager API + timeline contain ZERO author attribution.
-    const anonSurvey = await ok<{ survey: ChatSurveyView }>("mcp", "chat.survey.create", {
-      conversation: space,
-      title: "Q4 Pulse Check",
-      anonymous: true,
-      questions: [
-        { id: "q1", prompt: "Workload?", kind: "choice", options: ["Balanced", "Heavy"] },
-        { id: "q2", prompt: "Focus areas?", kind: "choice", options: ["Tests", "Docs"], multiple: true },
-        { id: "q3", prompt: "One improvement?", kind: "text" },
-      ],
-    }, ada);
-    await ok("http", "chat.survey.answer", {
-      conversation: space,
-      survey: anonSurvey.survey.id,
-      answers: [
-        { questionId: "q1", choiceIndices: [0] },
-        { questionId: "q2", choiceIndices: [0] },
-        { questionId: "q3", text: "Keep CI green and fast" },
-      ],
-    }, bob);
-    await ok("mcp", "chat.survey.answer", {
-      conversation: space,
-      survey: anonSurvey.survey.id,
-      answers: [
-        { questionId: "q1", choiceIndices: [1] },
-        { questionId: "q2", choiceIndices: [1] },
-        { questionId: "q3", text: "More runbook examples" },
-      ],
-    }, grace);
+    const anonSurvey = await ok<{ survey: ChatSurveyView }>(
+      "mcp",
+      "chat.survey.create",
+      {
+        conversation: space,
+        title: "Q4 Pulse Check",
+        anonymous: true,
+        questions: [
+          { id: "q1", prompt: "Workload?", kind: "choice", options: ["Balanced", "Heavy"] },
+          { id: "q2", prompt: "Focus areas?", kind: "choice", options: ["Tests", "Docs"], multiple: true },
+          { id: "q3", prompt: "One improvement?", kind: "text" },
+        ],
+      },
+      ada,
+    );
+    await ok(
+      "http",
+      "chat.survey.answer",
+      {
+        conversation: space,
+        survey: anonSurvey.survey.id,
+        answers: [
+          { questionId: "q1", choiceIndices: [0] },
+          { questionId: "q2", choiceIndices: [0] },
+          { questionId: "q3", text: "Keep CI green and fast" },
+        ],
+      },
+      bob,
+    );
+    await ok(
+      "mcp",
+      "chat.survey.answer",
+      {
+        conversation: space,
+        survey: anonSurvey.survey.id,
+        answers: [
+          { questionId: "q1", choiceIndices: [1] },
+          { questionId: "q2", choiceIndices: [1] },
+          { questionId: "q3", text: "More runbook examples" },
+        ],
+      },
+      grace,
+    );
     await ok("http", "chat.survey.close", { conversation: space, survey: anonSurvey.survey.id }, ada);
 
     const rawResponses = await database.chat.surveyResponses("default", anonSurvey.survey.id);
-    const surveyAsManager = await ok<{ survey: ChatSurveyView }>("http", "chat.survey.get", {
-      conversation: space,
-      survey: anonSurvey.survey.id,
-    }, ada);
+    const surveyAsManager = await ok<{ survey: ChatSurveyView }>(
+      "http",
+      "chat.survey.get",
+      {
+        conversation: space,
+        survey: anonSurvey.survey.id,
+      },
+      ada,
+    );
     const surveyDump = JSON.stringify(surveyAsManager);
     const sqlLeak = rawResponses.some((r) => r.respondent !== undefined || r.submittedAt !== undefined);
     const apiLeak = ["bob", "grace", "mei", "lee"].some((personId) => surveyDump.includes(`"${personId}"`));

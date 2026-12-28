@@ -1,17 +1,42 @@
-import type { KnowledgeFilters, KnowledgePassage, NotebookCitation, NotebookNoteKind, NotebookSourceKind, OntologyMapping, OntologyMappingState } from "@open-workspace/core/knowledge";
+import type {
+  KnowledgeFilters,
+  KnowledgePassage,
+  NotebookCitation,
+  NotebookNoteKind,
+  NotebookSourceKind,
+  OntologyMapping,
+  OntologyMappingState,
+} from "@open-workspace/core/knowledge";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { token } from "@open-workspace/server-core/module";
 
 /** Only vectors produced by the same connection, model and dimension may be compared. */
-export interface PassageVector { connection: string; model: string; values: number[] }
-export interface IndexedPassage { passage: KnowledgePassage; words: string[]; vector?: PassageVector }
+export interface PassageVector {
+  connection: string;
+  model: string;
+  values: number[];
+}
+export interface IndexedPassage {
+  passage: KnowledgePassage;
+  words: string[];
+  vector?: PassageVector;
+}
 /** An entity of the graph: a resource or a principal, with the ontology type it was stated as. */
-export interface GraphEntity { id: string; type: string; resource?: ResourceRef; principal?: string; passage?: string; quote?: string }
+export interface GraphEntity {
+  id: string;
+  type: string;
+  resource?: ResourceRef;
+  principal?: string;
+  passage?: string;
+  quote?: string;
+}
 export interface ObservationEvidence {
   passage: Pick<KnowledgePassage, "id" | "anchor" | "revision">;
   confidence: number;
 }
-type Provenance = { origin: "module"; evidence?: Pick<ObservationEvidence, "passage"> } | { origin: "model"; evidence: ObservationEvidence };
+type Provenance =
+  | { origin: "module"; evidence?: Pick<ObservationEvidence, "passage"> }
+  | { origin: "model"; evidence: ObservationEvidence };
 export interface FactTemporalMeta {
   factKey?: string;
   validFrom?: number;
@@ -24,9 +49,16 @@ export interface FactTemporalMeta {
   conflictGroupId?: string;
   inConflict?: boolean;
 }
-export type GraphFact = { id: string; type: string; from: GraphEntity; to: GraphEntity; module: string } & Provenance & FactTemporalMeta;
+export type GraphFact = { id: string; type: string; from: GraphEntity; to: GraphEntity; module: string } & Provenance &
+  FactTemporalMeta;
 export type GraphSource = { resource: ResourceRef; module: string } & Provenance & FactTemporalMeta;
-export interface GraphRelation { id: string; type: string; from: string; to: string; sources: GraphSource[] }
+export interface GraphRelation {
+  id: string;
+  type: string;
+  from: string;
+  to: string;
+  sources: GraphSource[];
+}
 
 export interface StoredBitemporalFact {
   id: string;
@@ -43,7 +75,12 @@ export interface StoredBitemporalFact {
   sourceResource: ResourceRef;
   sourceModule: string;
   origin: "module" | "model";
-  evidence?: { passage?: Pick<KnowledgePassage, "id" | "anchor" | "revision">; quote?: string; confidence?: number; subjectName?: string };
+  evidence?: {
+    passage?: Pick<KnowledgePassage, "id" | "anchor" | "revision">;
+    quote?: string;
+    confidence?: number;
+    subjectName?: string;
+  };
   sourceTime?: number;
   validFrom: number;
   validTo: number | null;
@@ -130,8 +167,14 @@ export interface ResourceIndex {
   citedFacts?: GraphFact[];
 }
 
-export interface CandidateCursor { score: number; id: string }
-export interface IndexCandidate { passage: KnowledgePassage; cursor: CandidateCursor }
+export interface CandidateCursor {
+  score: number;
+  id: string;
+}
+export interface IndexCandidate {
+  passage: KnowledgePassage;
+  cursor: CandidateCursor;
+}
 export interface IndexQuery extends Pick<KnowledgeFilters, "field" | "person" | "from" | "to"> {
   workspace: string;
   words: string[];
@@ -154,15 +197,34 @@ export interface IndexQuery extends Pick<KnowledgeFilters, "field" | "person" | 
 }
 
 /** Administration may disable a whole source module or a place within that module in one organization. */
-export interface IndexScope { workspace: string; module: string; place?: ResourceRef }
+export interface IndexScope {
+  workspace: string;
+  module: string;
+  place?: ResourceRef;
+}
 
-export interface SearchCheckpoint { version: number; key: string }
+export interface SearchCheckpoint {
+  version: number;
+  key: string;
+}
 /** A local replica must physically purge old postings before acknowledging a marked publication. */
-export type SearchChange = SearchCheckpoint & ({ aclOnly: true; resource: ResourceRef; purge?: never } | { aclOnly?: false; purge?: true });
-export interface SearchEntities { resource: ResourceRef; entityIds: string[]; entityTypes: string[] }
+export type SearchChange = SearchCheckpoint &
+  ({ aclOnly: true; resource: ResourceRef; purge?: never } | { aclOnly?: false; purge?: true });
+export interface SearchEntities {
+  resource: ResourceRef;
+  entityIds: string[];
+  entityTypes: string[];
+}
 export interface SearchExport extends SearchEntities {
-  id: string; revision: string; words: string; module: string; type: string;
-  places: ResourceRef[]; field: string; persons: string[]; updatedAt: number;
+  id: string;
+  revision: string;
+  words: string;
+  module: string;
+  type: string;
+  places: ResourceRef[];
+  field: string;
+  persons: string[];
+  updatedAt: number;
 }
 
 export interface StoredNotebook {
@@ -204,7 +266,13 @@ export interface StoredNotebookNote {
 
 export interface KnowledgeRepository {
   /** Durable OCR polling receipt. Neither uploaded bytes nor extracted text is stored in it. */
-  claimOcr(workspace: string, id: string, version: string, owner: string, now: number): Promise<{ claimed: boolean; operation?: string }>;
+  claimOcr(
+    workspace: string,
+    id: string,
+    version: string,
+    owner: string,
+    now: number,
+  ): Promise<{ claimed: boolean; operation?: string }>;
   recordOcr(workspace: string, id: string, version: string, owner: string, operation: string): Promise<boolean>;
   forgetOcr(workspace: string, id: string, version: string, operation: string): Promise<void>;
   searchCheckpoint(workspace: string, target: string): Promise<SearchCheckpoint>;
@@ -217,14 +285,52 @@ export interface KnowledgeRepository {
   searchExport(workspace: string, key: string, after: string, limit: number): Promise<SearchExport[]>;
   /** Complete small originals together. An oversized page falls back to per-original cursors. */
   searchExportPage?(workspace: string, keys: readonly string[]): Promise<Map<string, SearchExport[]> | undefined>;
-  saveSearchCheckpoint(workspace: string, target: string, previous: SearchCheckpoint, next: SearchCheckpoint): Promise<void>;
-  searchPassages(workspace: string, ids: string[], scope?: Pick<IndexQuery, "module" | "type" | "place" | "about" | "entityType" | "field" | "person" | "from" | "to" | "resources" | "includePlace" | "entities">): Promise<{ passage: KnowledgePassage; words: string; module: string }[]>;
+  saveSearchCheckpoint(
+    workspace: string,
+    target: string,
+    previous: SearchCheckpoint,
+    next: SearchCheckpoint,
+  ): Promise<void>;
+  searchPassages(
+    workspace: string,
+    ids: string[],
+    scope?: Pick<
+      IndexQuery,
+      | "module"
+      | "type"
+      | "place"
+      | "about"
+      | "entityType"
+      | "field"
+      | "person"
+      | "from"
+      | "to"
+      | "resources"
+      | "includePlace"
+      | "entities"
+    >,
+  ): Promise<{ passage: KnowledgePassage; words: string; module: string }[]>;
   hiddenContributions(workspace: string, relations: string[]): Promise<string[]>;
-  setContribution(workspace: string, person: string, personEntity: string, relation: string, hidden: boolean, onChange: () => Promise<void>): Promise<void>;
+  setContribution(
+    workspace: string,
+    person: string,
+    personEntity: string,
+    relation: string,
+    hidden: boolean,
+    onChange: () => Promise<void>,
+  ): Promise<void>;
   mappingState(workspace: string): Promise<OntologyMappingState>;
-  publishedMappings(workspace: string, version?: number): Promise<{ version: number; mappings: OntologyMapping[] } | undefined>;
-  writeMappings(workspace: string, expectedRevision: number, mappings: OntologyMapping[], publish: boolean,
-    onWrite: (revision: number, topics: Pick<KnowledgeRepository, "entities" | "topicObservations">) => Promise<void>): Promise<number>;
+  publishedMappings(
+    workspace: string,
+    version?: number,
+  ): Promise<{ version: number; mappings: OntologyMapping[] } | undefined>;
+  writeMappings(
+    workspace: string,
+    expectedRevision: number,
+    mappings: OntologyMapping[],
+    publish: boolean,
+    onWrite: (revision: number, topics: Pick<KnowledgeRepository, "entities" | "topicObservations">) => Promise<void>,
+  ): Promise<number>;
   /** Existing organizations, for initial indexing after installing the module over an older database. */
   workspaceIds(): Promise<string[]>;
   /** Reserve before reading the source. A slow, older read cannot replace data published by a later one. */
@@ -252,11 +358,15 @@ export interface KnowledgeRepository {
   lexicalResources?(query: IndexQuery): Promise<{ resource: ResourceRef; revision?: string }[]>;
   /** Disabling a scope removes its indexed passages atomically, including their vectors, and the facts taken from its resources. */
   scopeState(scope: IndexScope): Promise<{ enabled: boolean; version: number }>;
-  setEnabled(scope: IndexScope, enabled: boolean, options?: {
-    expectedVersion: number;
-    /** Publish the change or schedule recovery in the same transaction as discarding indexed content. */
-    onChanged(version: number): Promise<void>;
-  }): Promise<void>;
+  setEnabled(
+    scope: IndexScope,
+    enabled: boolean,
+    options?: {
+      expectedVersion: number;
+      /** Publish the change or schedule recovery in the same transaction as discarding indexed content. */
+      onChanged(version: number): Promise<void>;
+    },
+  ): Promise<void>;
   /** Whether the module and all the places containing this resource allow indexing. */
   enabled(workspace: string, module: string, places: readonly ResourceRef[]): Promise<boolean>;
   /*
@@ -266,30 +376,71 @@ export interface KnowledgeRepository {
   /** These entities, in no particular order; an id nothing states is left out. */
   entities(workspace: string, ids: readonly string[]): Promise<GraphEntity[]>;
   /** Unfiltered model topic links. A consumer must check the source revision and caller before counting or showing any row. */
-  topicObservations(workspace: string, label: string | undefined, after: { label: string; id: string }, limit: number): Promise<{ label: string; relation: GraphRelation }[]>;
+  topicObservations(
+    workspace: string,
+    label: string | undefined,
+    after: { label: string; id: string },
+    limit: number,
+  ): Promise<{ label: string; relation: GraphRelation }[]>;
   /** The entities these resources are. */
   entitiesOf(workspace: string, resources: readonly ResourceRef[]): Promise<GraphEntity[]>;
   /**
    * The relations any of these entities is an end of, by id ascending, each with all its sources. `types` keeps only
    * relations of those types. Optional `validAt`/`knownAt` filter provenance intervals bitemporally. No count is returned.
    */
-  relationsOf(workspace: string, entities: readonly string[], options: { types?: readonly string[]; after?: string; limit: number; validAt?: number; knownAt?: number }): Promise<GraphRelation[]>;
+  relationsOf(
+    workspace: string,
+    entities: readonly string[],
+    options: { types?: readonly string[]; after?: string; limit: number; validAt?: number; knownAt?: number },
+  ): Promise<GraphRelation[]>;
   /** Bitemporal facts, historical passage versions, conflict queue, and physical person erasure (BP68 U.1–U.7). */
   insertFact?(fact: StoredBitemporalFact): Promise<void>;
   getFact?(workspace: string, id: string): Promise<StoredBitemporalFact | undefined>;
   listFacts?(workspace: string, filter?: StoredFactQuery): Promise<StoredBitemporalFact[]>;
   /** Same ordering and limit as one listFacts query per distinct source, in input order. */
-  factsBySources?(workspace: string, sources: readonly ResourceRef[], validAt: number, knownAt: number, perSource: number): Promise<StoredBitemporalFact[]>;
+  factsBySources?(
+    workspace: string,
+    sources: readonly ResourceRef[],
+    validAt: number,
+    knownAt: number,
+    perSource: number,
+  ): Promise<StoredBitemporalFact[]>;
   supersedeFacts?(workspace: string, ids: readonly string[], supersededAt: number): Promise<void>;
-  updateFactConflict?(workspace: string, ids: readonly string[], conflictGroupId: string | null, inConflict: boolean): Promise<void>;
+  updateFactConflict?(
+    workspace: string,
+    ids: readonly string[],
+    conflictGroupId: string | null,
+    inConflict: boolean,
+  ): Promise<void>;
   getConflict?(workspace: string, id: string): Promise<StoredKnowledgeConflict | undefined>;
   findOpenConflict?(workspace: string, factKey: string): Promise<StoredKnowledgeConflict | undefined>;
   saveConflict?(conflict: StoredKnowledgeConflict): Promise<void>;
-  listConflicts?(workspace: string, filter?: { status?: "open" | "resolved" | "all"; entityType?: string; assignedToOwnerId?: string; factKey?: string; limit?: number }): Promise<StoredKnowledgeConflict[]>;
-  searchPassageVersions?(query: IndexQuery & { validAt: number; knownAt: number }): Promise<{ passages: KnowledgePassage[]; purgedResources: ResourceRef[] }>;
-  purgePassageVersion?(workspace: string, resource: ResourceRef, documentVersion: string, purgedAt: number): Promise<number>;
+  listConflicts?(
+    workspace: string,
+    filter?: {
+      status?: "open" | "resolved" | "all";
+      entityType?: string;
+      assignedToOwnerId?: string;
+      factKey?: string;
+      limit?: number;
+    },
+  ): Promise<StoredKnowledgeConflict[]>;
+  searchPassageVersions?(
+    query: IndexQuery & { validAt: number; knownAt: number },
+  ): Promise<{ passages: KnowledgePassage[]; purgedResources: ResourceRef[] }>;
+  purgePassageVersion?(
+    workspace: string,
+    resource: ResourceRef,
+    documentVersion: string,
+    purgedAt: number,
+  ): Promise<number>;
   listPassageVersions?(workspace: string, resource: ResourceRef): Promise<StoredPassageVersion[]>;
-  erasePersonFacts?(workspace: string, userId: string, personEntityId: string, extraPersonKeys?: readonly string[]): Promise<{
+  erasePersonFacts?(
+    workspace: string,
+    userId: string,
+    personEntityId: string,
+    extraPersonKeys?: readonly string[],
+  ): Promise<{
     /** Internal index invalidations. Never include them in the public response or audit. */
     erasedPassageIds: string[];
     factsDeleted: number;
@@ -303,14 +454,45 @@ export interface KnowledgeRepository {
   /** Indexed passages located in a workspace place (e.g., a Chat space or Drive folder); caller must verify live access. */
   placePassages(workspace: string, place: ResourceRef, limit: number): Promise<KnowledgePassage[]>;
   /** Research notebooks (BP35): strictly scoped to workspace and owner. */
-  listNotebooks(workspace: string, owner: string): Promise<(StoredNotebook & { sourceCount: number; noteCount: number })[]>;
-  getNotebook(workspace: string, owner: string, id: string): Promise<{ notebook: StoredNotebook; sources: StoredNotebookSource[]; notes: StoredNotebookNote[] } | undefined>;
+  listNotebooks(
+    workspace: string,
+    owner: string,
+  ): Promise<(StoredNotebook & { sourceCount: number; noteCount: number })[]>;
+  getNotebook(
+    workspace: string,
+    owner: string,
+    id: string,
+  ): Promise<{ notebook: StoredNotebook; sources: StoredNotebookSource[]; notes: StoredNotebookNote[] } | undefined>;
   createNotebook(notebook: StoredNotebook, onWrite?: () => Promise<void>): Promise<void>;
-  updateNotebook(workspace: string, owner: string, id: string, patch: { title?: string; description?: string; updatedAt: number }, expectedVersion?: number, onWrite?: (notebook: StoredNotebook) => Promise<void>): Promise<StoredNotebook | undefined>;
+  updateNotebook(
+    workspace: string,
+    owner: string,
+    id: string,
+    patch: { title?: string; description?: string; updatedAt: number },
+    expectedVersion?: number,
+    onWrite?: (notebook: StoredNotebook) => Promise<void>,
+  ): Promise<StoredNotebook | undefined>;
   deleteNotebook(workspace: string, owner: string, id: string, onWrite?: () => Promise<void>): Promise<boolean>;
-  addNotebookSource(source: StoredNotebookSource, owner: string, updatedAt: number, onWrite?: () => Promise<void>): Promise<boolean>;
-  removeNotebookSource(workspace: string, owner: string, notebookId: string, sourceId: string, updatedAt: number, onWrite?: () => Promise<void>): Promise<boolean>;
-  addNotebookNote(note: StoredNotebookNote, owner: string, updatedAt: number, onWrite?: () => Promise<void>): Promise<boolean>;
+  addNotebookSource(
+    source: StoredNotebookSource,
+    owner: string,
+    updatedAt: number,
+    onWrite?: () => Promise<void>,
+  ): Promise<boolean>;
+  removeNotebookSource(
+    workspace: string,
+    owner: string,
+    notebookId: string,
+    sourceId: string,
+    updatedAt: number,
+    onWrite?: () => Promise<void>,
+  ): Promise<boolean>;
+  addNotebookNote(
+    note: StoredNotebookNote,
+    owner: string,
+    updatedAt: number,
+    onWrite?: () => Promise<void>,
+  ): Promise<boolean>;
 }
 
 export const KNOWLEDGE_REPOSITORY = token<KnowledgeRepository>("knowledge.repository", "the workspace content index");

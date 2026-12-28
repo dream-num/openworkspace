@@ -1,19 +1,22 @@
-import { texts } from "./texts.ts";
 import { createHash, createHmac, randomUUID } from "node:crypto";
-import { callOver, type ListeningState } from "@open-workspace/core/call";
+import { callOver } from "@open-workspace/core/call";
+import type { ListeningState } from "@open-workspace/core/call";
 import type { Caption, LiveTranscriptSource } from "@open-workspace/core/call-agent";
 import type { CallVoiceNode, VoiceFormat } from "@open-workspace/core/call-voice-service";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { exitAddressAllowed, loopbackAddress, type MediaSrtpParameters } from "@open-workspace/core/media-service";
-import type { CallExits, CallTrack } from "@open-workspace/server-core/call-exits";
+import { exitAddressAllowed, loopbackAddress } from "@open-workspace/core/media-service";
+import type { MediaSrtpParameters } from "@open-workspace/core/media-service";
 import type { CallHearing, CallHearingSession, Heard } from "@open-workspace/server-core/call-agents";
+import type { CallExits, CallTrack } from "@open-workspace/server-core/call-exits";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { callView, listeningViews } from "./call-service.ts";
-import { CallVoiceError, callVoiceClient, type CallVoiceClient } from "./call-voice-client.ts";
+import { CallVoiceError, callVoiceClient } from "./call-voice-client.ts";
+import type { CallVoiceClient } from "./call-voice-client.ts";
 import type { Captions } from "./captions.ts";
 import type { RtcRepository } from "./repository.ts";
+import { texts } from "./texts.ts";
 
 /*
  * Hearing a call (MA2; AGH-110 to AGH-114, AGH-304; docs/design/agent-host.md, sections 2 to 4 and 7). The holding of a
@@ -78,7 +81,20 @@ interface Track {
 
 const idOf = (...parts: string[]) => createHash("sha256").update(parts.join("\n")).digest("base64url").slice(0, 32);
 
-export function createHearing({ repository, exits, configuration, captions, part, mediaConfigured, onChange, poke, wake, settle, log, now = Date.now }: HearingOptions) {
+export function createHearing({
+  repository,
+  exits,
+  configuration,
+  captions,
+  part,
+  mediaConfigured,
+  onChange,
+  poke,
+  wake,
+  settle,
+  log,
+  now = Date.now,
+}: HearingOptions) {
   async function client(): Promise<CallVoiceClient | undefined> {
     const url = await configuration.value<string>("rtc.callVoiceUrl");
     const secret = await configuration.secret("rtc.callVoiceSecret");
@@ -91,16 +107,22 @@ export function createHearing({ repository, exits, configuration, captions, part
   async function listeningAgents(store: RtcRepository, workspace: string, call: string) {
     const rows = await store.listening(workspace, call);
     if (!rows.length) return [];
-    const agents = new Set((await store.callAgents(workspace, call)).filter((agent) => agent.leftAt === undefined).map((agent) => agent.participant));
+    const agents = new Set(
+      (await store.callAgents(workspace, call))
+        .filter((agent) => agent.leftAt === undefined)
+        .map((agent) => agent.participant),
+    );
     return rows.filter((row) => agents.has(row.participant));
   }
   /** Whether anything needs the call heard now: someone admitted reads captions, interprets speech, or an agent hears the room. */
   async function needed(store: RtcRepository, workspace: string, call: string) {
     const found = await store.call(workspace, call);
     if (!found || callOver(found.state)) return false;
-    return (await listeningAgents(store, workspace, call)).length > 0
-      || await captions.read(store, workspace, call)
-      || await captions.interpreting(store, workspace, call);
+    return (
+      (await listeningAgents(store, workspace, call)).length > 0 ||
+      (await captions.read(store, workspace, call)) ||
+      (await captions.interpreting(store, workspace, call))
+    );
   }
 
   /** The tracks that are heard: people's microphones in the call now, never any agent's track (AGH-026, AGH-027). */
@@ -118,22 +140,37 @@ export function createHearing({ repository, exits, configuration, captions, part
       ...endpoints.filter((endpoint) => endpoint.clientKind === "agent").map((endpoint) => endpoint.id),
       ...callAgents.map((agent) => agent.endpoint),
     ]);
-    return tracks.filter((track) =>
-      track.source === "microphone" && track.kind === "audio"
-      && !agentParticipants.has(track.participant) && !agentEndpoints.has(track.endpoint),
+    return tracks.filter(
+      (track) =>
+        track.source === "microphone" &&
+        track.kind === "audio" &&
+        !agentParticipants.has(track.participant) &&
+        !agentEndpoints.has(track.endpoint),
     );
   }
 
   /** The kept live transcript source while an active hosting agent is taking notes (AGH-114). */
-  async function keptSource(store: RtcRepository, workspace: string, call: string): Promise<LiveTranscriptSource | undefined> {
+  async function keptSource(
+    store: RtcRepository,
+    workspace: string,
+    call: string,
+  ): Promise<LiveTranscriptSource | undefined> {
     const record = await store.call(workspace, call);
     if (!record || callOver(record.state)) return undefined;
     const rows = await store.listening(workspace, call);
     const noting = rows.find((row) => row.notes);
     if (!noting) return undefined;
-    const agent = (await store.callAgents(workspace, call)).find((each) => each.participant === noting.participant && each.leftAt === undefined);
+    const agent = (await store.callAgents(workspace, call)).find(
+      (each) => each.participant === noting.participant && each.leftAt === undefined,
+    );
     if (!agent || agent.role !== "host") return undefined;
-    return { call, origin: { type: record.originType, id: record.originId }, owner: agent.person, delegation: agent.delegation, startedAt: noting.since };
+    return {
+      call,
+      origin: { type: record.originType, id: record.originId },
+      owner: agent.person,
+      delegation: agent.delegation,
+      startedAt: noting.since,
+    };
   }
 
   /**
@@ -141,9 +178,10 @@ export function createHearing({ repository, exits, configuration, captions, part
    * (`rtc.callVoiceUrl` and `rtc.callVoiceSecret`), a recognition part is registered, and a media service is configured.
    */
   async function available(context: Pick<ExecutionContext, "localization"> = {}): Promise<Availability> {
-    if (!await client()) return { state: "not_configured", reason: (await texts(context))("rtc.hearing.voice") };
+    if (!(await client())) return { state: "not_configured", reason: (await texts(context))("rtc.hearing.voice") };
     if (!part()) return { state: "not_configured", reason: (await texts(context))("rtc.hearing.transcription") };
-    if (mediaConfigured && !await mediaConfigured()) return { state: "not_configured", reason: (await texts(context))("rtc.hearing.media") };
+    if (mediaConfigured && !(await mediaConfigured()))
+      return { state: "not_configured", reason: (await texts(context))("rtc.hearing.media") };
     return { state: "ready" };
   }
 
@@ -158,44 +196,86 @@ export function createHearing({ repository, exits, configuration, captions, part
     const recognition = part();
     if (!recognition) throw new WorkspaceError("not_configured", (await texts(context))("rtc.hearing.transcription"));
     const media = await exits.tracks(context.workspace, call);
-    if (!media) throw new WorkspaceError("not_configured", "This workspace has no media service, so a call has no audio to hear.");
+    if (!media)
+      throw new WorkspaceError(
+        "not_configured",
+        "This workspace has no media service, so a call has no audio to hear.",
+      );
     if (media.over) throw new WorkspaceError("not_found", "This call is over.");
-    if (media.encryption === "end-to-end") throw new WorkspaceError("forbidden", "This call is encrypted end to end: no server can hear it.");
+    if (media.encryption === "end-to-end")
+      throw new WorkspaceError("forbidden", "This call is encrypted end to end: no server can hear it.");
     const count = (await microphones(context.workspace, call, media.tracks)).length;
     let node: CallVoiceNode;
-    try { node = await voice.call("node.describe", {}); } catch { throw new WorkspaceError("unavailable", "The call voice service cannot be reached right now."); }
+    try {
+      node = await voice.call("node.describe", {});
+    } catch {
+      throw new WorkspaceError("unavailable", "The call voice service cannot be reached right now.");
+    }
     if (node.capacity.tracks - node.tracks < count || node.capacity.sessions <= node.sessions) {
-      throw new WorkspaceError("unavailable", `The call voice service has no room to hear this call's ${count} microphones now. Nothing was turned on.`);
+      throw new WorkspaceError(
+        "unavailable",
+        `The call voice service has no room to hear this call's ${count} microphones now. Nothing was turned on.`,
+      );
     }
     const ready = await recognition.ready(context, count);
     if (!ready.ready) throw new WorkspaceError("unavailable", ready.reason);
   }
 
-  const pause = (ms: number, signal: AbortSignal) => new Promise<void>((resolve) => {
-    if (signal.aborted) return resolve();
-    const timer = setTimeout(done, ms);
-    timer.unref();
-    function done() { clearTimeout(timer); signal.removeEventListener("abort", done); resolve(); }
-    signal.addEventListener("abort", done, { once: true });
-  });
+  const pause = (ms: number, signal: AbortSignal) =>
+    new Promise<void>((resolve) => {
+      if (signal.aborted) return resolve();
+      const timer = setTimeout(done, ms);
+      timer.unref();
+      function done() {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", done);
+        resolve();
+      }
+      signal.addEventListener("abort", done, { once: true });
+    });
 
   /**
    * What the holding of a call's voice session carries: the call heard while anything needs it, and nothing else.
    * Runs until `signal` aborts, starting hearing when it becomes needed and ending it when it no longer is.
    */
-  async function carry({ workspace, call, fence, signal }: { workspace: string; call: string; fence: number; signal: AbortSignal }) {
+  async function carry({
+    workspace,
+    call,
+    fence,
+    signal,
+  }: {
+    workspace: string;
+    call: string;
+    fence: number;
+    signal: AbortSignal;
+  }) {
     while (!signal.aborted) {
-      if (await needed(repository, workspace, call).catch((error) => { log(error, "Reading whether a call is heard failed"); return false; })) {
+      if (
+        await needed(repository, workspace, call).catch((error) => {
+          log(error, "Reading whether a call is heard failed");
+          return false;
+        })
+      ) {
         const ending = new AbortController();
         const watching = (async () => {
           while (!signal.aborted && !ending.signal.aborted) {
             await pause(FOLLOW_MS, AbortSignal.any([signal, ending.signal]));
-            if (!signal.aborted && !ending.signal.aborted && !await needed(repository, workspace, call).catch(() => true)) ending.abort("not_needed");
+            if (
+              !signal.aborted &&
+              !ending.signal.aborted &&
+              !(await needed(repository, workspace, call).catch(() => true))
+            )
+              ending.abort("not_needed");
           }
         })();
-        try { await hear(workspace, call, fence, AbortSignal.any([signal, ending.signal])); }
-        catch (error) { if (!signal.aborted && !ending.signal.aborted) log(error, "Hearing a call failed; it is tried again"); }
-        finally { ending.abort("ended"); await watching; }
+        try {
+          await hear(workspace, call, fence, AbortSignal.any([signal, ending.signal]));
+        } catch (error) {
+          if (!signal.aborted && !ending.signal.aborted) log(error, "Hearing a call failed; it is tried again");
+        } finally {
+          ending.abort("ended");
+          await watching;
+        }
       }
       await pause(FOLLOW_MS, signal);
     }
@@ -203,7 +283,8 @@ export function createHearing({ repository, exits, configuration, captions, part
 
   /** One time of hearing a call at one media epoch, until `signal` aborts, the call's media is placed again or the stream ends. */
   async function hear(workspace: string, call: string, fence: number, signal: AbortSignal) {
-    const recognition = part(), voice = await client();
+    const recognition = part(),
+      voice = await client();
     const record = await repository.call(workspace, call);
     if (!recognition || !voice || !record || callOver(record.state)) return;
     const media = await exits.tracks(workspace, call);
@@ -212,10 +293,17 @@ export function createHearing({ repository, exits, configuration, captions, part
     const sessionId = idOf("call-voice", workspace, call, String(epoch));
     // A fresh endpoint for this time's exits: those of a time before, in a process that died, end with their lease.
     const endpoint = `voice:${randomUUID()}`;
-    const allowed = async (ip: string) => exitAddressAllowed(ip, await configuration.value<string[]>("rtc.callVoiceAddresses") ?? []);
-    const secret = await configuration.secret("rtc.callVoiceSecret") ?? "";
-    const srtpFor = (operation: string): MediaSrtpParameters =>
-      ({ cryptoSuite: "AES_CM_128_HMAC_SHA1_80", keyBase64: createHmac("sha256", secret).update("open-workspace-call-voice-srtp\n" + operation).digest().subarray(0, 30).toString("base64") });
+    const allowed = async (ip: string) =>
+      exitAddressAllowed(ip, (await configuration.value<string[]>("rtc.callVoiceAddresses")) ?? []);
+    const secret = (await configuration.secret("rtc.callVoiceSecret")) ?? "";
+    const srtpFor = (operation: string): MediaSrtpParameters => ({
+      cryptoSuite: "AES_CM_128_HMAC_SHA1_80",
+      keyBase64: createHmac("sha256", secret)
+        .update("open-workspace-call-voice-srtp\n" + operation)
+        .digest()
+        .subarray(0, 30)
+        .toString("base64"),
+    });
 
     // What was heard before, in a process that died or a time that ended, is not taken up again: the session starts anew.
     await voice.call("session.close", { sessionId }).catch(() => undefined);
@@ -232,14 +320,20 @@ export function createHearing({ repository, exits, configuration, captions, part
     // No track is opened before the part said how it hears, or a moment passed: a track opened as Opus and opened
     // again as PCM would lose what was said in between.
     let chosen!: () => void;
-    const formatChosen = new Promise<void>((resolve) => { chosen = resolve; setTimeout(resolve, FORMAT_WAIT_MS).unref(); });
+    const formatChosen = new Promise<void>((resolve) => {
+      chosen = resolve;
+      setTimeout(resolve, FORMAT_WAIT_MS).unref();
+    });
 
     // What is heard, for the one part that recognizes it, dropped past its backlog rather than kept.
     const backlog: Heard[] = [];
     let wake: (() => void) | undefined;
     let dropped = 0;
     const give = (heard: Heard) => {
-      if (backlog.length >= HEARD_BACKLOG) { dropped++; return; }
+      if (backlog.length >= HEARD_BACKLOG) {
+        dropped++;
+        return;
+      }
       backlog.push(heard);
       wake?.();
     };
@@ -253,31 +347,59 @@ export function createHearing({ repository, exits, configuration, captions, part
       ]);
       if (participant?.kind === "agent" || sourceEndpoint?.clientKind === "agent") return;
       const trackId = idOf("track", source.id, as);
-      const track: Track = { source: source.id, participant: source.participant, format: as, trackId, state: "opening" };
+      const track: Track = {
+        source: source.id,
+        participant: source.participant,
+        format: as,
+        trackId,
+        state: "opening",
+      };
       tracks.set(source.id, track);
       try {
-        const added = await voice!.call("track.add", { operationId: trackId, sessionId, trackId, participant: source.participant, format: as });
+        const added = await voice!.call("track.add", {
+          operationId: trackId,
+          sessionId,
+          trackId,
+          participant: source.participant,
+          format: as,
+        });
         track.number = added.track;
         byNumber.set(added.track, track);
-        if (!await allowed(added.target.ip)) {
+        if (!(await allowed(added.target.ip))) {
           track.state = "failed";
-          return log(undefined, "The call voice service asked for a track at an address this deployment does not allow; nothing was sent there.");
+          return log(
+            undefined,
+            "The call voice service asked for a track at an address this deployment does not allow; nothing was sent there.",
+          );
         }
         const srtp = loopbackAddress(added.target.ip) ? undefined : srtpFor(`${endpoint}\n${trackId}`);
-        const exit = await exits.open(workspace, call, { recorder: endpoint, track: source.id, mediaEpoch: epoch, operationId: idOf("exit", endpoint, trackId), target: added.target, ...(srtp ? { srtp } : {}) });
+        const exit = await exits.open(workspace, call, {
+          recorder: endpoint,
+          track: source.id,
+          mediaEpoch: epoch,
+          operationId: idOf("exit", endpoint, trackId),
+          target: added.target,
+          ...(srtp ? { srtp } : {}),
+        });
         track.exit = exit.exit;
         if (srtp && !exit.sendSrtp) {
           track.state = "failed";
           return log(undefined, "The media service did not give its SRTP sender parameters for a heard track.");
         }
-        await voice!.call("track.start", { sessionId, trackId, rtpParameters: exit.rtpParameters, ...(exit.sendSrtp ? { srtp: exit.sendSrtp } : {}) });
+        await voice!.call("track.start", {
+          sessionId,
+          trackId,
+          rtpParameters: exit.rtpParameters,
+          ...(exit.sendSrtp ? { srtp: exit.sendSrtp } : {}),
+        });
         // Media flows only now, once the service listens, so that a word's beginning is not lost.
         await exits.resume(workspace, call, endpoint, epoch, exit.exit);
         track.state = "receiving";
         give({ type: "track", participant: source.participant, track: source.id, open: true });
       } catch (error) {
         track.state = "failed";
-        if (!(isWorkspaceError(error) && error.code === "not_found")) log(error, "Sending a microphone to the call voice service failed; it is tried again");
+        if (!(isWorkspaceError(error) && error.code === "not_found"))
+          log(error, "Sending a microphone to the call voice service failed; it is tried again");
         tracks.delete(source.id);
       }
     }
@@ -295,7 +417,7 @@ export function createHearing({ repository, exits, configuration, captions, part
       const now = await exits.tracks(workspace, call);
       if (!now || now.over || now.mediaEpoch !== epoch) return false;
       const wanted = new Map((await microphones(workspace, call, now.tracks)).map((track) => [track.id, track]));
-      for (const track of [...tracks.values()]) if (!wanted.has(track.source)) await close(track, "unpublished");
+      for (const track of Array.from(tracks.values())) if (!wanted.has(track.source)) await close(track, "unpublished");
       for (const [id, source] of wanted) {
         const known = tracks.get(id);
         if (known && known.format === format && known.state !== "failed") continue;
@@ -303,17 +425,26 @@ export function createHearing({ repository, exits, configuration, captions, part
         if (signal.aborted) break;
         await open(source, format);
       }
-      await exits.renew(workspace, call, endpoint, epoch, EXIT_LEASE_SECONDS).catch((error) => log(error, "Renewing heard tracks' exits failed"));
+      await exits
+        .renew(workspace, call, endpoint, epoch, EXIT_LEASE_SECONDS)
+        .catch((error) => log(error, "Renewing heard tracks' exits failed"));
       return true;
     }
-    const followOnce = () => following ??= follow().finally(() => { following = undefined; });
+    const followOnce = () =>
+      (following ??= follow().finally(() => {
+        following = undefined;
+      }));
 
     let currentKept = await keptSource(repository, workspace, call);
     const session: CallHearingSession = {
-      workspace, call: callView(record), fence, signal,
+      workspace,
+      call: callView(record),
+      fence,
+      signal,
       timed() {},
       async hearIn(next) {
-        if (!node.hears.includes(next)) throw new WorkspaceError("unsupported", "The call voice service hears tracks as Opus only: it has no codec.");
+        if (!node.hears.includes(next))
+          throw new WorkspaceError("unsupported", "The call voice service hears tracks as Opus only: it has no codec.");
         const changed = next !== format;
         format = next;
         chosen();
@@ -325,8 +456,13 @@ export function createHearing({ repository, exits, configuration, captions, part
       async *heard() {
         while (!signal.aborted) {
           const next = backlog.shift();
-          if (next) { yield next; continue; }
-          await new Promise<void>((resolve) => { wake = resolve; });
+          if (next) {
+            yield next;
+            continue;
+          }
+          await new Promise<void>((resolve) => {
+            wake = resolve;
+          });
           wake = undefined;
         }
       },
@@ -338,11 +474,17 @@ export function createHearing({ repository, exits, configuration, captions, part
     };
 
     let followsChanges = false;
-    const stopFollowing = onChange((changedWorkspace, changedCall) => { if (followsChanges && changedWorkspace === workspace && changedCall === call) void followOnce().catch(() => false); });
+    const stopFollowing = onChange((changedWorkspace, changedCall) => {
+      if (followsChanges && changedWorkspace === workspace && changedCall === call)
+        void followOnce().catch(() => false);
+    });
     const running = (async () => {
       while (!signal.aborted) {
-        try { await recognition.run(session); }
-        catch (error) { if (!signal.aborted) log(error, "Recognizing a call's speech failed; it is started again"); }
+        try {
+          await recognition.run(session);
+        } catch (error) {
+          if (!signal.aborted) log(error, "Recognizing a call's speech failed; it is started again");
+        }
         await pause(FOLLOW_MS, signal);
       }
     })();
@@ -353,14 +495,29 @@ export function createHearing({ repository, exits, configuration, captions, part
           const track = byNumber.get(item.frame.stream);
           if (!track) continue;
           const { frame } = item;
-          give({ type: "audio", participant: track.participant, track: track.source, format: frame.format, payload: frame.payload, timestamp: frame.timestamp,
-            ...(frame.level === undefined ? {} : { level: frame.level }), voice: frame.voice });
+          give({
+            type: "audio",
+            participant: track.participant,
+            track: track.source,
+            format: frame.format,
+            payload: frame.payload,
+            timestamp: frame.timestamp,
+            ...(frame.level === undefined ? {} : { level: frame.level }),
+            voice: frame.voice,
+          });
           continue;
         }
         const { message } = item;
         if (message.type === "voice") {
           const track = byNumber.get(message.track);
-          if (track) give({ type: "voice", participant: track.participant, track: track.source, speaking: message.speaking, at: message.atMs });
+          if (track)
+            give({
+              type: "voice",
+              participant: track.participant,
+              track: track.source,
+              speaking: message.speaking,
+              at: message.atMs,
+            });
         } else if (message.type === "track.closed") {
           const track = byNumber.get(message.track);
           if (!track) continue;
@@ -380,10 +537,19 @@ export function createHearing({ repository, exits, configuration, captions, part
     })();
 
     try {
-      await Promise.race([formatChosen, new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true }))]);
+      await Promise.race([
+        formatChosen,
+        new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true })),
+      ]);
       followsChanges = true;
       while (!outer.aborted && stream.open) {
-        if (!await followOnce().catch((error) => { log(error, "Following a call's microphones failed"); return true; })) break;
+        if (
+          !(await followOnce().catch((error) => {
+            log(error, "Following a call's microphones failed");
+            return true;
+          }))
+        )
+          break;
         await pause(FOLLOW_MS, signal);
       }
     } finally {
@@ -391,23 +557,45 @@ export function createHearing({ repository, exits, configuration, captions, part
       stopFollowing();
       stream.close("ended");
       const reason = await listening;
-      if (dropped) log(undefined, `${dropped} pieces of heard audio were dropped: the recognition part did not keep up (${reason}).`);
+      if (dropped)
+        log(
+          undefined,
+          `${dropped} pieces of heard audio were dropped: the recognition part did not keep up (${reason}).`,
+        );
       // Nothing more is sent anywhere: the exits close, and the service's session with its ports.
-      await Promise.all([...tracks.values()].map((track) => track.exit ? exits.close(workspace, call, endpoint, epoch, track.exit).catch(() => undefined) : undefined));
+      await Promise.all(
+        [...tracks.values()].map((track) =>
+          track.exit ? exits.close(workspace, call, endpoint, epoch, track.exit).catch(() => undefined) : undefined,
+        ),
+      );
       tracks.clear();
-      await voice.call("session.close", { sessionId }).catch((error) => { if (!(error instanceof CallVoiceError)) throw error; });
+      await voice.call("session.close", { sessionId }).catch((error) => {
+        if (!(error instanceof CallVoiceError)) throw error;
+      });
       wake?.();
       await running;
     }
   }
 
   /** Turns an appointed agent's room hearing on or off, notifying every participant in the call (AGH-110, AGH-111). */
-  async function setListening(context: ExecutionContext, call: string, delegation: string, on: boolean, notes?: boolean, options?: { allowGuests?: boolean }): Promise<ListeningState[]> {
+  async function setListening(
+    context: ExecutionContext,
+    call: string,
+    delegation: string,
+    on: boolean,
+    notes?: boolean,
+    options?: { allowGuests?: boolean },
+  ): Promise<ListeningState[]> {
     const checkGuests = async (store: RtcRepository) => {
       if (options?.allowGuests !== false) return;
       const participants = await store.participants(context.workspace, call);
-      if (participants.some((each) => each.admission === "admitted" && each.kind !== "agent" && each.role === "guest")) {
-        throw new WorkspaceError("forbidden", "Your organization does not let agents hear a meeting while a guest is present.");
+      if (
+        participants.some((each) => each.admission === "admitted" && each.kind !== "agent" && each.role === "guest")
+      ) {
+        throw new WorkspaceError(
+          "forbidden",
+          "Your organization does not let agents hear a meeting while a guest is present.",
+        );
       }
     };
     if (on) {
@@ -415,7 +603,8 @@ export function createHearing({ repository, exits, configuration, captions, part
         const found = await store.call(context.workspace, call);
         if (!found || callOver(found.state)) throw new WorkspaceError("conflict", "This call has ended.");
         const agent = await store.callAgent(context.workspace, call, delegation);
-        if (!agent || agent.leftAt !== undefined) throw new WorkspaceError("not_found", "This agent is not in the call.");
+        if (!agent || agent.leftAt !== undefined)
+          throw new WorkspaceError("not_found", "This agent is not in the call.");
         await checkGuests(store);
         return needed(store, context.workspace, call);
       });
@@ -429,10 +618,15 @@ export function createHearing({ repository, exits, configuration, captions, part
       if (!agent || agent.leftAt !== undefined) throw new WorkspaceError("not_found", "This agent is not in the call.");
       if (on) {
         await checkGuests(store);
-        const existing = (await store.listening(context.workspace, call)).find((row) => row.participant === agent.participant);
+        const existing = (await store.listening(context.workspace, call)).find(
+          (row) => row.participant === agent.participant,
+        );
         const takingNotes = agent.role === "host" && Boolean(notes);
         await store.putListening({
-          workspace: context.workspace, call, participant: agent.participant, delegation,
+          workspace: context.workspace,
+          call,
+          participant: agent.participant,
+          delegation,
           by: existing?.by ?? (agent.role === "attendee" ? agent.person : context.actor.id),
           // Do not carry a listening-only interval into the retained transcript.
           since: existing && existing.notes === takingNotes ? existing.since : now(),
@@ -457,7 +651,11 @@ export function createHearing({ repository, exits, configuration, captions, part
   }
 
   /** Drops queued voice audio at the call voice service immediately from the calling process (AGH-302). */
-  async function clearVoice(workspace: string, call: string, hold?: boolean): Promise<{ utterance?: string; playedMs: number }> {
+  async function clearVoice(
+    workspace: string,
+    call: string,
+    hold?: boolean,
+  ): Promise<{ utterance?: string; playedMs: number }> {
     const voice = await client();
     if (!voice) return { playedMs: 0 };
     const record = await repository.call(workspace, call);
@@ -465,7 +663,10 @@ export function createHearing({ repository, exits, configuration, captions, part
     const sessionId = idOf("call-voice", workspace, call, String(record.mediaEpoch));
     try {
       const result = await voice.call("voice.clear", { sessionId, ...(hold !== undefined ? { hold } : {}) });
-      return { ...(result.utterance !== undefined ? { utterance: String(result.utterance) } : {}), playedMs: result.playedMs };
+      return {
+        ...(result.utterance !== undefined ? { utterance: String(result.utterance) } : {}),
+        playedMs: result.playedMs,
+      };
     } catch (error) {
       if (error instanceof CallVoiceError && error.code === "not_found") return { playedMs: 0 };
       throw error;

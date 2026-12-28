@@ -145,7 +145,8 @@ export default {
   "approvals.error.scope": "你的獲授權管理範圍不包括部門「{scopeDepartmentId}」。",
   "approvals.error.duplicateSlug": "已有 slug 為「{slug}」的審批範本。",
   "approvals.error.currency": "授權貨幣（{expectedCurrency}）與申請貨幣（{reqCurrency}）不符。",
-  "approvals.error.exceeded": "申請金額（{reqAmount} {reqCurrency}）超過代理程式授權限額（{maxAmount} {expectedCurrency}）。",
+  "approvals.error.exceeded":
+    "申請金額（{reqAmount} {reqCurrency}）超過代理程式授權限額（{maxAmount} {expectedCurrency}）。",
   "approvals.error.agentDenied": "除非已就此審批範本明確授權，否則代理程式不得批准或拒絕申請。",
   "approvals.error.sod": "你已批准角色衝突的步驟，按職責分離規則無法決定此步驟{reason}。",
   "approvals.error.sodAdd": "因職責分離衝突而無法新增審批人（{reason}）。",
@@ -180,11 +181,13 @@ export default {
   "approvals.route.exchange": "步驟「{step}」：未設定匯率，無法將申請金額由 {from} 換算為 DoA 貨幣 {to}。",
   "approvals.route.covered": "{step}（符合 DoA 權限）",
   "approvals.route.manager": "{step}（第 {level} 級主管）",
-  "approvals.route.limit": "審批限額 {amount} {currency}（{covers, select, yes {可涵蓋} other {低於}} {required} {unit}）",
+  "approvals.route.limit":
+    "審批限額 {amount} {currency}（{covers, select, yes {可涵蓋} other {低於}} {required} {unit}）",
   "approvals.route.escalate": "無 DoA 審批限額，將 {required} {unit} 上報",
   "approvals.route.authority": "{role}（DoA 權限）",
   "approvals.route.roleCovers": "DoA 角色限額 {amount} {currency} 可涵蓋 {required} {unit}",
-  "approvals.route.compare": "步驟「{step}」：缺少匯率，無法比較 {amount} {from} 與以 {currencies} 計價的 DoA 角色限額。",
+  "approvals.route.compare":
+    "步驟「{step}」：缺少匯率，無法比較 {amount} {from} 與以 {currencies} 計價的 DoA 角色限額。",
   "approvals.route.noLimit": "審批流程中無人具備最少 {required} {unit} 的 DoA 限額。",
   "approvals.route.roleLimit": "角色限額 {amount} {currency}",
   "approvals.route.noHolder": "按 DoA 角色逐級上報後，仍未找到限額最少為 {required} {unit} 的有效角色持有人。",
@@ -221,7 +224,8 @@ export default {
   "approvals.summary.duplicate": "已成功自動通過重複審批人的步驟。",
   "approvals.summary.separation": "已阻止自行審批，並通過職責分離檢查。",
   "approvals.summary.default": "審批",
-  "approvals.summary.description": "{requester} 提交了{template}「{title}」，狀態為{status}，已完成 {completed, number}/{count, number} 個步驟{hasAmount, select, yes {，總額為 {amount}} other {}}{waiting, select, yes {，等待「{step}」} other {}}。",
+  "approvals.summary.description":
+    "{requester} 提交了{template}「{title}」，狀態為{status}，已完成 {completed, number}/{count, number} 個步驟{hasAmount, select, yes {，總額為 {amount}} other {}}{waiting, select, yes {，等待「{step}」} other {}}。",
   "approvals.summary.confirm": "已檢閱「{title}」。請確認：{risk}",
   "approvals.summary.complete": "已檢閱「{title}」，表單欄位與政策檢查看來均已完成。",
   "approvals.summary.notice": "秘書可以提供摘要和提醒。除非已就此範本明確授權，否則批准或拒絕仍須由本人決定。",
@@ -235,7 +239,8 @@ export default {
   "approvals.notify.assigned": "待你審批：{title}（{step}）",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "你收到審批副本：{title}",
-  "approvals.notify.completed": "審批結果：{outcome, select, approved {已批准} declined {已拒絕} returned {已退回} expired {已過期} withdrawn {已撤回} other {已處理}} · {title}",
+  "approvals.notify.completed":
+    "審批結果：{outcome, select, approved {已批准} declined {已拒絕} returned {已退回} expired {已過期} withdrawn {已撤回} other {已處理}} · {title}",
   "approvals.notify.returned": "審批已退回修改：{title}",
-  "approvals.notify.reminder": "審批提醒：「{title}」（{step}）待你處理"
+  "approvals.notify.reminder": "審批提醒：「{title}」（{step}）待你處理",
 };

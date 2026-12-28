@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { parseDevArgs, resolveDevEnv } from "./dev.mjs";
 import {
   browserOpenCommand,
   detectPrivateIpv4,
@@ -30,7 +31,6 @@ import {
   stripAnsi,
   trustFormatForPlatform,
 } from "./start.mjs";
-import { parseDevArgs, resolveDevEnv } from "./dev.mjs";
 
 /* scripts/start.mjs and scripts/dev.mjs: one-command startup helpers and argument/env resolution. */
 
@@ -279,7 +279,9 @@ test("extractSetupUrl, extractViteLocalUrl, and stripAnsi parse server and Vite 
   assert.equal(extractSetupUrl("Workspace server is running at http://127.0.0.1:3010"), undefined);
 
   assert.equal(
-    extractViteLocalUrl("  \x1b[32m➜\x1b[39m  \x1b[1mLocal\x1b[22m:   \x1b[36mhttp://localhost:\x1b[1m5173\x1b[22m/\x1b[39m"),
+    extractViteLocalUrl(
+      "  \x1b[32m➜\x1b[39m  \x1b[1mLocal\x1b[22m:   \x1b[36mhttp://localhost:\x1b[1m5173\x1b[22m/\x1b[39m",
+    ),
     "http://localhost:5173/",
   );
   assert.equal(extractViteLocalUrl("  ➜  Network: use --host to expose"), undefined);
@@ -293,15 +295,18 @@ test("formatBanner renders uncluttered summary with and without first-run setup 
     database: "sqlite",
     data: ".data",
   });
-  assert.equal(firstRun, [
-    "============================================================",
-    "  Open Workspace is ready",
-    "  Local:      http://127.0.0.1:3010",
-    "  Setup link: http://127.0.0.1:3010/#/setup/tok123",
-    "  Mode:       accounts (multi-user) · SQLite (.data)",
-    "  Stop:       Press Ctrl+C",
-    "============================================================",
-  ].join("\n"));
+  assert.equal(
+    firstRun,
+    [
+      "============================================================",
+      "  Open Workspace is ready",
+      "  Local:      http://127.0.0.1:3010",
+      "  Setup link: http://127.0.0.1:3010/#/setup/tok123",
+      "  Mode:       accounts (multi-user) · SQLite (.data)",
+      "  Stop:       Press Ctrl+C",
+      "============================================================",
+    ].join("\n"),
+  );
 
   const returningLocal = formatBanner({
     url: "http://127.0.0.1:3010",
@@ -333,7 +338,10 @@ test("local startup suggests LAN access without advertising a second sign-in ori
   assert.match(formatBanner({ ...summary, suggestion, roles: ["api", "collab"] }), /LAN collaboration/);
   assert.doesNotMatch(formatBanner({ ...summary, suggestion, roles: ["api"] }), /Network:/);
   for (const role of ["worker", "exchange", "collab"]) {
-    assert.doesNotMatch(formatBanner({ ...summary, suggestion, roles: [role], setupUrl: summary.url }), /Local:|Network:|Setup link:|URL:/);
+    assert.doesNotMatch(
+      formatBanner({ ...summary, suggestion, roles: [role], setupUrl: summary.url }),
+      /Local:|Network:|Setup link:|URL:/,
+    );
   }
   const shared = resolveStartEnv({ env: { HOST: "0.0.0.0" }, port: 3014, lanIp: ip });
   assert.equal(shared.env.WORKSPACE_URL, "http://" + ip + ":3014");
@@ -355,9 +363,18 @@ test("formatHelp, browserOpenCommand, and freshDataDir produce clean platform va
   assert.match(help, /--dev/);
   assert.ok(help.split("\n").length <= 22);
 
-  assert.deepEqual(browserOpenCommand("http://127.0.0.1:3010", "darwin"), { command: "open", args: ["http://127.0.0.1:3010"] });
-  assert.deepEqual(browserOpenCommand("http://127.0.0.1:3010", "linux"), { command: "xdg-open", args: ["http://127.0.0.1:3010"] });
-  assert.deepEqual(browserOpenCommand("http://127.0.0.1:3010", "win32"), { command: "cmd", args: ["/c", "start", "", "http://127.0.0.1:3010"] });
+  assert.deepEqual(browserOpenCommand("http://127.0.0.1:3010", "darwin"), {
+    command: "open",
+    args: ["http://127.0.0.1:3010"],
+  });
+  assert.deepEqual(browserOpenCommand("http://127.0.0.1:3010", "linux"), {
+    command: "xdg-open",
+    args: ["http://127.0.0.1:3010"],
+  });
+  assert.deepEqual(browserOpenCommand("http://127.0.0.1:3010", "win32"), {
+    command: "cmd",
+    args: ["/c", "start", "", "http://127.0.0.1:3010"],
+  });
 
   const fixed = new Date("2026-12-08T06:05:01.000Z");
   assert.equal(freshDataDir(".data", fixed), join(".data", "fresh-20261208-060501"));
@@ -447,25 +464,34 @@ test("isPrivateIpv4 and detectPrivateIpv4 prefer physical LAN interfaces over vi
   assert.equal(isPrivateIpv4("127.0.0.1"), false);
   assert.equal(isPrivateIpv4("8.8.8.8"), false);
 
-  assert.equal(detectPrivateIpv4({
-    lo0: [{ address: "127.0.0.1", family: "IPv4", internal: true }],
-    utun3: [{ address: "10.99.0.2", family: "IPv4", internal: false }],
-    docker0: [{ address: "172.17.0.1", family: "IPv4", internal: false }],
-    en0: [
-      { address: "fe80::1", family: "IPv6", internal: false },
-      { address: "192.168.31.20", family: "IPv4", internal: false },
-    ],
-  }), "192.168.31.20");
+  assert.equal(
+    detectPrivateIpv4({
+      lo0: [{ address: "127.0.0.1", family: "IPv4", internal: true }],
+      utun3: [{ address: "10.99.0.2", family: "IPv4", internal: false }],
+      docker0: [{ address: "172.17.0.1", family: "IPv4", internal: false }],
+      en0: [
+        { address: "fe80::1", family: "IPv6", internal: false },
+        { address: "192.168.31.20", family: "IPv4", internal: false },
+      ],
+    }),
+    "192.168.31.20",
+  );
 
   // Falls back to virtual private IPv4 when no physical LAN interface exists.
-  assert.equal(detectPrivateIpv4({
-    utun0: [{ address: "10.8.0.5", family: "IPv4", internal: false }],
-  }), "10.8.0.5");
+  assert.equal(
+    detectPrivateIpv4({
+      utun0: [{ address: "10.8.0.5", family: "IPv4", internal: false }],
+    }),
+    "10.8.0.5",
+  );
 
-  assert.equal(detectPrivateIpv4({
-    lo: [{ address: "127.0.0.1", family: "IPv4", internal: true }],
-    eth0: [{ address: "203.0.113.10", family: "IPv4", internal: false }],
-  }), undefined);
+  assert.equal(
+    detectPrivateIpv4({
+      lo: [{ address: "127.0.0.1", family: "IPv4", internal: true }],
+      eth0: [{ address: "203.0.113.10", family: "IPv4", internal: false }],
+    }),
+    undefined,
+  );
 });
 
 test("resolveStartEnv and formatBanner support LAN HTTPS with loopback backend and trust status", () => {
@@ -508,7 +534,10 @@ test("trustFormatForPlatform, localTrustCommand, and isRootTrustedLocally handle
   assert.equal(trustFormatForPlatform("win32"), "ps1");
   assert.equal(trustFormatForPlatform("linux"), "sh");
 
-  assert.deepEqual(localTrustCommand("darwin", "/tmp/trust.command"), { command: "bash", args: ["/tmp/trust.command"] });
+  assert.deepEqual(localTrustCommand("darwin", "/tmp/trust.command"), {
+    command: "bash",
+    args: ["/tmp/trust.command"],
+  });
   assert.deepEqual(localTrustCommand("linux", "/tmp/trust.sh"), { command: "sh", args: ["/tmp/trust.sh"] });
   assert.deepEqual(localTrustCommand("win32", "C:\\temp\\trust.ps1", { elevated: true }), {
     command: "powershell.exe",
@@ -520,37 +549,50 @@ test("trustFormatForPlatform, localTrustCommand, and isRootTrustedLocally handle
   assert.match(winUac.args.at(-1), /O''Neil/);
 
   // macOS trust check requires presence in System.keychain AND explicit trust settings.
-  assert.equal(isRootTrustedLocally({
-    sha1: "AABBCC",
-    fingerprint: "11:22",
-    platform: "darwin",
-    run: (_cmd, args) => ({ status: 0, stdout: args[0] === "find-certificate" ? "SHA-1 hash: AABBCC" : "Cert 1: AABBCC" }),
-  }), true);
-  assert.equal(isRootTrustedLocally({
-    sha1: "AABBCC",
-    fingerprint: "11:22",
-    platform: "darwin",
-    run: (_cmd, args) => ({ status: 0, stdout: args[0] === "find-certificate" ? "SHA-1 hash: AABBCC" : "" }),
-  }), false);
+  assert.equal(
+    isRootTrustedLocally({
+      sha1: "AABBCC",
+      fingerprint: "11:22",
+      platform: "darwin",
+      run: (_cmd, args) => ({
+        status: 0,
+        stdout: args[0] === "find-certificate" ? "SHA-1 hash: AABBCC" : "Cert 1: AABBCC",
+      }),
+    }),
+    true,
+  );
+  assert.equal(
+    isRootTrustedLocally({
+      sha1: "AABBCC",
+      fingerprint: "11:22",
+      platform: "darwin",
+      run: (_cmd, args) => ({ status: 0, stdout: args[0] === "find-certificate" ? "SHA-1 hash: AABBCC" : "" }),
+    }),
+    false,
+  );
 
   // Windows trust check delegates to `certutil.exe -verifystore Root <sha1>`.
-  assert.equal(isRootTrustedLocally({
-    sha1: "AABBCC",
-    fingerprint: "11:22",
-    platform: "win32",
-    run: (cmd, args) => ({ status: cmd === "certutil.exe" && args[0] === "-verifystore" && args[2] === "AABBCC" ? 0 : 1 }),
-  }), true);
+  assert.equal(
+    isRootTrustedLocally({
+      sha1: "AABBCC",
+      fingerprint: "11:22",
+      platform: "win32",
+      run: (cmd, args) => ({
+        status: cmd === "certutil.exe" && args[0] === "-verifystore" && args[2] === "AABBCC" ? 0 : 1,
+      }),
+    }),
+    true,
+  );
 });
 
 test("scripts/lan-https-setup.ts initializes local CA idempotently and emits verified scripts for macOS, Windows, and Linux", (context) => {
   const dir = mkdtempSync(join(tmpdir(), "start-lan-https-"));
   context.after(() => rmSync(dir, { recursive: true, force: true }));
   const helper = fileURLToPath(new URL("./lan-https-setup.ts", import.meta.url));
-  const callHelper = (args) => spawnSync(
-    process.execPath,
-    ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", helper, ...args],
-    { encoding: "utf8" },
-  );
+  const callHelper = (args) =>
+    spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", helper, ...args], {
+      encoding: "utf8",
+    });
 
   const first = callHelper(["init", "--data", dir, "--ip", "192.168.77.20"]);
   assert.equal(first.status, 0, first.stderr);
@@ -588,13 +630,16 @@ test("scripts/lan-https-setup.ts initializes local CA idempotently and emits ver
   // Linux trust detection verifies the installed PEM against the enrolled SHA-256 fingerprint.
   const rootBytes = readFileSync(parsed.rootPemPath);
   const expectedShort = parsed.fingerprint.replaceAll(":", "").toLowerCase().slice(0, 12);
-  assert.equal(isRootTrustedLocally({
-    sha1: parsed.sha1,
-    fingerprint: parsed.fingerprint,
-    platform: "linux",
-    exists: (p) => p.endsWith(`open-workspace-${expectedShort}.crt`),
-    readFile: () => rootBytes,
-  }), true);
+  assert.equal(
+    isRootTrustedLocally({
+      sha1: parsed.sha1,
+      fingerprint: parsed.fingerprint,
+      platform: "linux",
+      exists: (p) => p.endsWith(`open-workspace-${expectedShort}.crt`),
+      readFile: () => rootBytes,
+    }),
+    true,
+  );
 });
 
 test("shouldStartCompanions, ensureLocalServiceSecrets, resolveStartFeatures, and formatServicesSummary work cleanly", (context) => {
@@ -602,13 +647,43 @@ test("shouldStartCompanions, ensureLocalServiceSecrets, resolveStartFeatures, an
   context.after(() => rmSync(dir, { recursive: true, force: true }));
 
   // Default: both Meet companions enabled unless skipped or externally configured.
-  assert.deepEqual(shouldStartCompanions({ args: parseStartArgs([]), env: {}, envFile: {} }), { media: true, callVoice: true });
-  assert.deepEqual(shouldStartCompanions({ args: parseStartArgs(["--minimal"]), env: {}, envFile: {} }), { media: false, callVoice: false });
-  assert.deepEqual(shouldStartCompanions({ args: parseStartArgs(["--no-media"]), env: {}, envFile: {} }), { media: false, callVoice: false });
-  assert.deepEqual(shouldStartCompanions({ args: parseStartArgs([]), env: { WORKSPACE_LOCAL_COMPANIONS: "off" }, envFile: {} }), { media: false, callVoice: false });
-  assert.deepEqual(shouldStartCompanions({ args: parseStartArgs([]), env: { WORKSPACE_ROLES: "worker" }, envFile: {} }), { media: false, callVoice: false });
-  assert.deepEqual(shouldStartCompanions({ args: parseStartArgs([]), env: {}, envFile: { WORKSPACE_RTC_MEDIA_URL: "http://127.0.0.1:9000" } }), { media: false, callVoice: true });
-  assert.deepEqual(shouldStartCompanions({ args: parseStartArgs([]), env: {}, envFile: {}, selectedFeatures: new Set(["identity", "drive", "chat"]) }), { media: false, callVoice: false });
+  assert.deepEqual(shouldStartCompanions({ args: parseStartArgs([]), env: {}, envFile: {} }), {
+    media: true,
+    callVoice: true,
+  });
+  assert.deepEqual(shouldStartCompanions({ args: parseStartArgs(["--minimal"]), env: {}, envFile: {} }), {
+    media: false,
+    callVoice: false,
+  });
+  assert.deepEqual(shouldStartCompanions({ args: parseStartArgs(["--no-media"]), env: {}, envFile: {} }), {
+    media: false,
+    callVoice: false,
+  });
+  assert.deepEqual(
+    shouldStartCompanions({ args: parseStartArgs([]), env: { WORKSPACE_LOCAL_COMPANIONS: "off" }, envFile: {} }),
+    { media: false, callVoice: false },
+  );
+  assert.deepEqual(
+    shouldStartCompanions({ args: parseStartArgs([]), env: { WORKSPACE_ROLES: "worker" }, envFile: {} }),
+    { media: false, callVoice: false },
+  );
+  assert.deepEqual(
+    shouldStartCompanions({
+      args: parseStartArgs([]),
+      env: {},
+      envFile: { WORKSPACE_RTC_MEDIA_URL: "http://127.0.0.1:9000" },
+    }),
+    { media: false, callVoice: true },
+  );
+  assert.deepEqual(
+    shouldStartCompanions({
+      args: parseStartArgs([]),
+      env: {},
+      envFile: {},
+      selectedFeatures: new Set(["identity", "drive", "chat"]),
+    }),
+    { media: false, callVoice: false },
+  );
 
   // Local secrets persist deterministically across restarts and meet 32-byte minimum.
   const firstSecrets = ensureLocalServiceSecrets(dir);
@@ -634,7 +709,11 @@ test("shouldStartCompanions, ensureLocalServiceSecrets, resolveStartFeatures, an
   });
   assert.equal(withCompanions.env.WORKSPACE_MODULES, "files,chat");
   assert.equal(withCompanions.env.WORKSPACE_RTC_MEDIA_URL, "http://127.0.0.1:3030");
-  assert.equal("WORKSPACE_RTC_GRANT_KEY" in withCompanions.env, false, "explicit .env.local grant key is never overwritten");
+  assert.equal(
+    "WORKSPACE_RTC_GRANT_KEY" in withCompanions.env,
+    false,
+    "explicit .env.local grant key is never overwritten",
+  );
 
   // Feature resolution validates unknown names and computes core + dependencies cleanly.
   const repoRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -648,9 +727,24 @@ test("shouldStartCompanions, ensureLocalServiceSecrets, resolveStartFeatures, an
   assert.throws(() => resolveStartFeatures(repoRoot, { only: ["nonexistent"] }), /Unknown feature: nonexistent/);
 
   // Banner services summary formats cleanly.
-  assert.equal(formatServicesSummary({ chatIncluded: true, meetIncluded: true, mediaReady: true, callVoiceReady: true }), "Chat (built-in) · Meet media & voice (ready)");
-  assert.equal(formatServicesSummary({ chatIncluded: true, meetIncluded: true, mediaReady: true, callVoiceReady: true, coversStatus: "ready" }), "Chat (built-in) · Meet media & voice (ready) · Covers (ready)");
-  assert.equal(formatServicesSummary({ chatIncluded: true, matrixConfigured: true, meetIncluded: true, minimal: true }), "Chat (Matrix) · Meet media (skipped)");
+  assert.equal(
+    formatServicesSummary({ chatIncluded: true, meetIncluded: true, mediaReady: true, callVoiceReady: true }),
+    "Chat (built-in) · Meet media & voice (ready)",
+  );
+  assert.equal(
+    formatServicesSummary({
+      chatIncluded: true,
+      meetIncluded: true,
+      mediaReady: true,
+      callVoiceReady: true,
+      coversStatus: "ready",
+    }),
+    "Chat (built-in) · Meet media & voice (ready) · Covers (ready)",
+  );
+  assert.equal(
+    formatServicesSummary({ chatIncluded: true, matrixConfigured: true, meetIncluded: true, minimal: true }),
+    "Chat (Matrix) · Meet media (skipped)",
+  );
   const bannerWithServices = formatBanner({
     url: "http://127.0.0.1:3010",
     auth: "accounts",
@@ -666,12 +760,26 @@ test("the recorder follows feature and role selection, respects external setting
     shouldStartRecorder({ args: parseStartArgs(argv), env, selectedFeatures: new Set(features), settings });
   assert.equal(enabled([]), true);
   for (const flag of ["--no-recorder", "--minimal", "--no-media", "--dev"]) assert.equal(enabled([flag]), false);
-  for (const env of [{ WORKSPACE_ROLES: "worker" }, { WORKSPACE_LOCAL_RECORDER: "off" }, { WORKSPACE_LOCAL_COMPANIONS: "off" },
-    { WORKSPACE_RECORDING_URL: "http://external" }, { WORKSPACE_RECORDING_SECRET: "external" }, { WORKSPACE_MODULES: "rtc" }]) {
+  for (const env of [
+    { WORKSPACE_ROLES: "worker" },
+    { WORKSPACE_LOCAL_RECORDER: "off" },
+    { WORKSPACE_LOCAL_COMPANIONS: "off" },
+    { WORKSPACE_RECORDING_URL: "http://external" },
+    { WORKSPACE_RECORDING_SECRET: "external" },
+    { WORKSPACE_MODULES: "rtc" },
+  ]) {
     assert.equal(enabled([], env), false);
   }
   assert.equal(enabled([], {}, { "recording.recorderUrl": "http://external" }), false);
   assert.equal(enabled([], {}, {}, ["rtc"]), false);
-  assert.equal(shouldStartCompanions({ args: parseStartArgs(["--no-recorder"]), env: {}, envFile: {}, selectedFeatures: new Set(["rtc"]) }).media, true);
+  assert.equal(
+    shouldStartCompanions({
+      args: parseStartArgs(["--no-recorder"]),
+      env: {},
+      envFile: {},
+      selectedFeatures: new Set(["rtc"]),
+    }).media,
+    true,
+  );
   assert.match(formatServicesSummary({ recorderReady: true }), /Recorder \(ready\)/);
 });

@@ -10,12 +10,19 @@
  */
 
 interface DocumentPictureInPicture {
-  requestWindow(options?: { width?: number; height?: number; disallowReturnToOpener?: boolean; preferInitialWindowPlacement?: boolean }): Promise<Window>;
+  requestWindow(options?: {
+    width?: number;
+    height?: number;
+    disallowReturnToOpener?: boolean;
+    preferInitialWindowPlacement?: boolean;
+  }): Promise<Window>;
   readonly window: Window | null;
 }
 
 const api = (): DocumentPictureInPicture | undefined =>
-  typeof window === "undefined" ? undefined : (window as unknown as { documentPictureInPicture?: DocumentPictureInPicture }).documentPictureInPicture;
+  typeof window === "undefined"
+    ? undefined
+    : (window as unknown as { documentPictureInPicture?: DocumentPictureInPicture }).documentPictureInPicture;
 
 export type FloatingProblem = "unsupported" | "refused";
 
@@ -37,9 +44,11 @@ export const floatingWindow = (): Window | undefined => api()?.window ?? undefin
 /** Copies what the page is styled by into the floating window's document. */
 function dress(target: Document) {
   for (const name of target.documentElement.getAttributeNames()) target.documentElement.removeAttribute(name);
-  for (const attribute of [...document.documentElement.attributes]) target.documentElement.setAttribute(attribute.name, attribute.value);
-  for (const attribute of [...document.body.attributes]) if (attribute.name !== "style") target.body.setAttribute(attribute.name, attribute.value);
-  for (const sheet of [...document.styleSheets]) {
+  for (const attribute of Array.from(document.documentElement.attributes))
+    target.documentElement.setAttribute(attribute.name, attribute.value);
+  for (const attribute of Array.from(document.body.attributes))
+    if (attribute.name !== "style") target.body.setAttribute(attribute.name, attribute.value);
+  for (const sheet of Array.from(document.styleSheets)) {
     try {
       const style = target.createElement("style");
       style.textContent = [...sheet.cssRules].map((rule) => rule.cssText).join("\n");
@@ -60,7 +69,10 @@ function dress(target: Document) {
  * Opens the floating window, or answers why not. The browser opens one only right after the person acted on the page,
  * or from its own automatic request (`whenAutomatic`); otherwise it refuses.
  */
-export async function openFloating(size: { width: number; height: number }): Promise<Floating | { problem: FloatingProblem }> {
+export async function openFloating(size: {
+  width: number;
+  height: number;
+}): Promise<Floating | { problem: FloatingProblem }> {
   const pictureInPicture = api();
   if (!pictureInPicture) return { problem: "unsupported" };
   let opened: Window;
@@ -73,8 +85,13 @@ export async function openFloating(size: { width: number; height: number }): Pro
   opened.document.title = document.title;
   // The window says when it goes away; a browser that closes it without a word is noticed within a second.
   const closed = new Promise<void>((resolve) => {
-    const gone = () => { clearInterval(look); resolve(); };
-    const look = setInterval(() => { if (opened.closed) gone(); }, 1000);
+    const gone = () => {
+      clearInterval(look);
+      resolve();
+    };
+    const look = setInterval(() => {
+      if (opened.closed) gone();
+    }, 1000);
     opened.addEventListener("pagehide", gone, { once: true });
   });
   return { window: opened, document: opened.document, close: () => opened.close(), closed };
@@ -95,5 +112,11 @@ export function whenAutomatic(handler: () => void): () => void {
     // A browser that does not know the action has no automatic picture-in-picture.
     return () => {};
   }
-  return () => { try { session.setActionHandler(action, null); } catch { /* Gone with the browser's support. */ } };
+  return () => {
+    try {
+      session.setActionHandler(action, null);
+    } catch {
+      /* Gone with the browser's support. */
+    }
+  };
 }

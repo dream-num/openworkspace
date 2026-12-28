@@ -1,8 +1,10 @@
-import { request as httpRequest, type IncomingHttpHeaders, type IncomingMessage } from "node:http";
+import { request as httpRequest } from "node:http";
+import type { IncomingHttpHeaders, IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { addressForm, guardedLookup, refusedAddress, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
+import { addressForm, guardedLookup, refusedAddress } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 
 /*
  * The requests the workspace makes to a Nextcloud server (W11). The address is one an organization's administrator
@@ -51,46 +53,76 @@ export type Transport = (outgoing: Outgoing) => Promise<Incoming>;
 /** The server did not answer in a way that can be used: out of reach, refused by the address rules, too slow, cut off. */
 const unreachable = (message: string) => new WorkspaceError("unavailable", message, { retryable: true });
 
-export const send: Transport = (outgoing) => new Promise((resolve, reject) => {
-  let url: URL;
-  try {
-    url = addressForm(outgoing.url, outgoing.rules);
-  } catch (error) {
-    reject(error);
-    return;
-  }
-  const host = url.hostname.replace(/^\[(.*)\]$/, "$1");
-  const refused = isIP(host) ? refusedAddress(host, outgoing.rules) : undefined;
-  if (refused) { reject(new WorkspaceError("not_configured", `Nextcloud's address cannot be used: ${refused}`)); return; }
-  const timeoutMs = outgoing.timeoutMs ?? ANSWER_TIMEOUT;
-  const slow = () => unreachable(`Nextcloud did not answer within ${Math.round(timeoutMs / 1000)} seconds.`);
-  const made = (url.protocol === "https:" ? httpsRequest : httpRequest)(url, {
-    method: outgoing.method, lookup: guardedLookup(outgoing.rules), timeout: timeoutMs, signal: outgoing.signal,
-    headers: { ...outgoing.headers, ...(outgoing.body !== undefined ? { "content-length": String(Buffer.byteLength(outgoing.body)) } : {}), "user-agent": "OpenWorkspace-Nextcloud/1.0" },
-  }, (response) => {
-    clearTimeout(waiting);
-    // From here the socket's own timeout ends a transfer that stops moving.
-    resolve({ status: response.statusCode ?? 0, headers: response.headers, body: response, drop: () => { response.destroy(); } });
+export const send: Transport = (outgoing) =>
+  new Promise((resolve, reject) => {
+    let url: URL;
+    try {
+      url = addressForm(outgoing.url, outgoing.rules);
+    } catch (error) {
+      reject(error);
+      return;
+    }
+    const host = url.hostname.replace(/^\[(.*)\]$/, "$1");
+    const refused = isIP(host) ? refusedAddress(host, outgoing.rules) : undefined;
+    if (refused) {
+      reject(new WorkspaceError("not_configured", `Nextcloud's address cannot be used: ${refused}`));
+      return;
+    }
+    const timeoutMs = outgoing.timeoutMs ?? ANSWER_TIMEOUT;
+    const slow = () => unreachable(`Nextcloud did not answer within ${Math.round(timeoutMs / 1000)} seconds.`);
+    const made = (url.protocol === "https:" ? httpsRequest : httpRequest)(
+      url,
+      {
+        method: outgoing.method,
+        lookup: guardedLookup(outgoing.rules),
+        timeout: timeoutMs,
+        signal: outgoing.signal,
+        headers: {
+          ...outgoing.headers,
+          ...(outgoing.body !== undefined ? { "content-length": String(Buffer.byteLength(outgoing.body)) } : {}),
+          "user-agent": "OpenWorkspace-Nextcloud/1.0",
+        },
+      },
+      (response) => {
+        clearTimeout(waiting);
+        // From here the socket's own timeout ends a transfer that stops moving.
+        resolve({
+          status: response.statusCode ?? 0,
+          headers: response.headers,
+          body: response,
+          drop: () => {
+            response.destroy();
+          },
+        });
+      },
+    );
+    // The answer must start in time whatever the socket is doing.
+    const waiting = setTimeout(() => made.destroy(slow()), timeoutMs);
+    made.on("timeout", () => made.destroy(slow()));
+    made.on("error", (error: NodeJS.ErrnoException) => {
+      clearTimeout(waiting);
+      if (error instanceof WorkspaceError) reject(error);
+      else if (error.code === "EREFUSEDADDRESS")
+        reject(new WorkspaceError("not_configured", `Nextcloud's address cannot be used: ${error.message}`));
+      else if (error.name === "AbortError") reject(unreachable("The request to Nextcloud was given up."));
+      // The reason is the system's code alone: an error's own text may repeat the address or what was sent.
+      else reject(unreachable(`Nextcloud could not be reached${error.code ? ` (${error.code})` : ""}.`));
+    });
+    made.end(outgoing.body);
   });
-  // The answer must start in time whatever the socket is doing.
-  const waiting = setTimeout(() => made.destroy(slow()), timeoutMs);
-  made.on("timeout", () => made.destroy(slow()));
-  made.on("error", (error: NodeJS.ErrnoException) => {
-    clearTimeout(waiting);
-    if (error instanceof WorkspaceError) reject(error);
-    else if (error.code === "EREFUSEDADDRESS") reject(new WorkspaceError("not_configured", `Nextcloud's address cannot be used: ${error.message}`));
-    else if (error.name === "AbortError") reject(unreachable("The request to Nextcloud was given up."));
-    // The reason is the system's code alone: an error's own text may repeat the address or what was sent.
-    else reject(unreachable(`Nextcloud could not be reached${error.code ? ` (${error.code})` : ""}.`));
-  });
-  made.end(outgoing.body);
-});
 
 /** A description's whole text, or a refusal when it is larger than `limit`. */
 export async function textOf(incoming: Incoming, limit = DESCRIPTION_LIMIT): Promise<string> {
   const announced = Number(incoming.headers["content-length"]);
-  const tooLarge = () => new WorkspaceError("unavailable", `Nextcloud's answer is larger than ${Math.round(limit / 1024 / 1024)} MB, the most that is read of a description.`);
-  if (Number.isFinite(announced) && announced > limit) { incoming.drop(); throw tooLarge(); }
+  const tooLarge = () =>
+    new WorkspaceError(
+      "unavailable",
+      `Nextcloud's answer is larger than ${Math.round(limit / 1024 / 1024)} MB, the most that is read of a description.`,
+    );
+  if (Number.isFinite(announced) && announced > limit) {
+    incoming.drop();
+    throw tooLarge();
+  }
   const chunks: Buffer[] = [];
   let read = 0;
   try {
@@ -112,7 +144,11 @@ export async function* bytesOf(incoming: Incoming, limit: number, name: string):
   try {
     for await (const chunk of incoming.body as AsyncIterable<Buffer>) {
       read += chunk.length;
-      if (read > limit) throw new WorkspaceError("invalid_input", `${name} is larger than ${Math.floor(limit / 1024 / 1024)} MB, the largest file this workspace opens.`);
+      if (read > limit)
+        throw new WorkspaceError(
+          "invalid_input",
+          `${name} is larger than ${Math.floor(limit / 1024 / 1024)} MB, the largest file this workspace opens.`,
+        );
       yield chunk;
     }
   } catch (error) {

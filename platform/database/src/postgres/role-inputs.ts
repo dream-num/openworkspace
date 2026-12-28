@@ -30,10 +30,10 @@ export function roleInputs<R extends string>(primary: Queryable, source: Source)
     const key = JSON.stringify(scope);
     const retain = on === primary && users.length <= maxMembers;
     const known = retain ? cache.get(key) : undefined;
-    if (known && users.every(user => known.roles.has(user))) {
+    if (known && users.every((user) => known.roles.has(user))) {
       // A hit sends only the scope. A lost broker notice or stale local
       // entry cannot authorize a reader without the matching primary proof.
-      if (await prove(workspace, source, room) === known.revision) {
+      if ((await prove(workspace, source, room)) === known.revision) {
         const result = new Map<string, R>();
         for (const user of users) result.set(user, known.roles.get(user)!);
         return result;

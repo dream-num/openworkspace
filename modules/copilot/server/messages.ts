@@ -12,16 +12,22 @@ export default {
   "copilot.starter.unset": "Not set",
   "copilot.starter.more": "{count} more records in the sources checked.",
   "copilot.starter.empty": "No matching items in the records checked.",
-  "copilot.starter.noSettings": "No organization settings could be verified for this page. Select a setting for details.",
+  "copilot.starter.noSettings":
+    "No organization settings could be verified for this page. Select a setting for details.",
   "copilot.starter.unavailable": "Could not check {sources}.",
   "copilot.adminReview.ownership": "Domains · Verify ownership using DNS. This does not add a trusted partner.",
-  "copilot.adminReview.shortcut": "Hiding a shortcut only changes your view. Disabling a service affects everyone. Which home screen or sidebar do you mean? Nothing has changed.",
-  "copilot.adminReview.urgency": "The audience determines who gets a notice. Urgency can wake phones. It does not confirm receipt. Nothing was sent.",
-  "copilot.adminReview.indexHelp": "Open the original file with your own account. If access is denied, ask its owner. If it opens, check whether the source is indexed and up to date. No rebuild was started.",
+  "copilot.adminReview.shortcut":
+    "Hiding a shortcut only changes your view. Disabling a service affects everyone. Which home screen or sidebar do you mean? Nothing has changed.",
+  "copilot.adminReview.urgency":
+    "The audience determines who gets a notice. Urgency can wake phones. It does not confirm receipt. Nothing was sent.",
+  "copilot.adminReview.indexHelp":
+    "Open the original file with your own account. If access is denied, ask its owner. If it opens, check whether the source is indexed and up to date. No rebuild was started.",
   "copilot.adminReview.myNotifications": "My notification settings",
-  "copilot.adminReview.signIn": "Sign in to your mailbox yourself using its official app or website. Never share your password or verification codes in chat.",
+  "copilot.adminReview.signIn":
+    "Sign in to your mailbox yourself using its official app or website. Never share your password or verification codes in chat.",
   "copilot.adminReview.ask": "Ask an administrator",
-  "copilot.adminReview.preview": "Send only this summary to one administrator of this organization? Chat and files stay private. {summary}",
+  "copilot.adminReview.preview":
+    "Send only this summary to one administrator of this organization? Chat and files stay private. {summary}",
   "copilot.adminReview.unverified": "The result cannot be verified yet. Check the current state in Admin.",
   "copilot.adminReview.task.notice": "Send an urgent notice to the entire organization",
   "copilot.adminReview.task.office": "Disable Document tools for this organization",
@@ -30,45 +36,66 @@ export default {
   "copilot.adminReview.task.domains": "Restrict external collaboration to trusted domains",
   "copilot.adminReview.task.transport": "Require HTTPS for this organization",
   "copilot.adminReview.required": "Review and submit this change yourself in Admin.",
-  "copilot.adminReview.contact": "An authorized administrator must review this request. Contact one in your organization. Nothing was sent or changed.",
-  "copilot.adminReview.unavailable": "This workspace does not offer the required administration tools. Nothing changed.",
+  "copilot.adminReview.contact":
+    "An authorized administrator must review this request. Contact one in your organization. Nothing was sent or changed.",
+  "copilot.adminReview.unavailable":
+    "This workspace does not offer the required administration tools. Nothing changed.",
   "copilot.adminReview.open": "Review in Admin",
-  "copilot.adminReview.notice": "Notices · Choose the audience, delivery channels and urgency. Sending cannot be undone. No notice was sent.",
-  "copilot.adminReview.service": "Apps · Disabling a service affects everyone in the current organization. Check dependencies and running tasks first. No service changed.",
-  "copilot.adminReview.suite": "Feature suites · Review linked changes and model requirements for this organization. No suite changed.",
-  "copilot.adminReview.domains": "Trusted domains · Test a domain before restricting file sharing, guest invitations and external messages. The number affected is unknown. No rule changed.",
-  "copilot.adminReview.transport": "Encrypted connections · Requiring HTTPS may lock administrators out. Verify the current connection first. The policy is unchanged.",
-  "copilot.adminReview.account": "Accounts and sign-in policies · Find sign-in or directory sync settings by task. Review each change separately. Nothing changed.",
-  "copilot.adminReview.attention": "Notification priorities · Select an app and type. P0 sends urgent alerts. No organization overrides changed.",
-  "copilot.adminReview.knowledge": "Knowledge · Select a source, check indexing and search for a phrase you can read. A full rebuild affects the organization. No rebuild started.",
-  "copilot.adminReview.scim": "SCIM · Taking control of the department tree disables manual edits. Check provisioning before changing ownership.",
-  "copilot.adminReview.certificate": "HTTPS and device trust · Check the certificate and address before requiring HTTPS.",
+  "copilot.adminReview.notice":
+    "Notices · Choose the audience, delivery channels and urgency. Sending cannot be undone. No notice was sent.",
+  "copilot.adminReview.service":
+    "Apps · Disabling a service affects everyone in the current organization. Check dependencies and running tasks first. No service changed.",
+  "copilot.adminReview.suite":
+    "Feature suites · Review linked changes and model requirements for this organization. No suite changed.",
+  "copilot.adminReview.domains":
+    "Trusted domains · Test a domain before restricting file sharing, guest invitations and external messages. The number affected is unknown. No rule changed.",
+  "copilot.adminReview.transport":
+    "Encrypted connections · Requiring HTTPS may lock administrators out. Verify the current connection first. The policy is unchanged.",
+  "copilot.adminReview.account":
+    "Accounts and sign-in policies · Find sign-in or directory sync settings by task. Review each change separately. Nothing changed.",
+  "copilot.adminReview.attention":
+    "Notification priorities · Select an app and type. P0 sends urgent alerts. No organization overrides changed.",
+  "copilot.adminReview.knowledge":
+    "Knowledge · Select a source, check indexing and search for a phrase you can read. A full rebuild affects the organization. No rebuild started.",
+  "copilot.adminReview.scim":
+    "SCIM · Taking control of the department tree disables manual edits. Check provisioning before changing ownership.",
+  "copilot.adminReview.certificate":
+    "HTTPS and device trust · Check the certificate and address before requiring HTTPS.",
   "copilot.source.scheduled": "Hold off until the result is confirmed. “{plan}” is a schedule.\n{rule}",
   "copilot.source.taskDone": "The task “{title}” is marked complete. The task requirement is met.",
   "copilot.source.approved": "“{title}” is approved. The approval requirement is met.",
-  "copilot.source.separate": "The records name different subjects. Check each separately before applying a condition to another subject.",
+  "copilot.source.separate":
+    "The records name different subjects. Check each separately before applying a condition to another subject.",
   "copilot.source.scope": "Check the requirements and the current record within one project before proceeding.",
   "copilot.source.alternative": "I could not verify a qualifying alternative. Confirm which condition has been met.",
   "copilot.source.requestedPeriod": "The periods differ. Obtain comparable figures for {period} before ranking them.",
-  "copilot.source.taskOpen": "Hold off. The task “{title}” is still open. Verify the work and mark the task complete first.",
+  "copilot.source.taskOpen":
+    "Hold off. The task “{title}” is still open. Verify the work and mark the task complete first.",
   "copilot.source.approvalOpen": "Hold off. “{title}” has no recorded approval. Check the request before proceeding.",
   "copilot.source.ambiguous": "Several records share that name. Confirm which one applies before proceeding.",
   "copilot.source.verify": "The evidence does not establish “{condition}”. Verify this prerequisite first.",
   "copilot.source.revision": "Revision #{revision}",
-  "copilot.source.period": "The selected sources do not establish the figure for {subject} for {period}. Obtain the actual figure. An average from a different period cannot replace it.",
+  "copilot.source.period":
+    "The selected sources do not establish the figure for {subject} for {period}. Obtain the actual figure. An average from a different period cannot replace it.",
   "copilot.source.periods": "The figures cover different periods. Matching data is needed to compare them.",
   "copilot.source.gap": "There is not enough evidence to decide.",
   "copilot.source.units": "The units differ. No common basis for conversion could be verified.",
-  "copilot.source.watch": "The source for “{alias}” mentions “{state}”, flagged by your organization for review. Check the current status before proceeding.",
-  "copilot.source.pending": "The records do not yet establish that all requirements have been met. Confirm the outstanding conditions before proceeding.",
+  "copilot.source.watch":
+    "The source for “{alias}” mentions “{state}”, flagged by your organization for review. Check the current status before proceeding.",
+  "copilot.source.pending":
+    "The records do not yet establish that all requirements have been met. Confirm the outstanding conditions before proceeding.",
   "copilot.source.year": "The date does not specify a year. Confirm it before comparing dates.",
-  "copilot.source.outside": "The date {estimate} falls {days} days after the window ends on {end}. Check the current arrangement before drawing a conclusion.",
-  "copilot.source.window": "The forecast date {estimate} is {days} days after the end of the required window on {end}. The outcome remains uncertain. Confirm any change before relying on it.",
+  "copilot.source.outside":
+    "The date {estimate} falls {days} days after the window ends on {end}. Check the current arrangement before drawing a conclusion.",
+  "copilot.source.window":
+    "The forecast date {estimate} is {days} days after the end of the required window on {end}. The outcome remains uncertain. Confirm any change before relying on it.",
   "copilot.source.forecast": "The outcome is still uncertain. The estimate needs confirmation.",
   "copilot.source.delta": " The projected difference is {delta}.",
   "copilot.source.unverified": "I could not verify the answer against the selected sources. See the excerpts below.",
-  "copilot.output.memoryNotSaved": "This is not saved in my memory, so I will not follow it later. You can add it in Settings, under Memory.",
-  "copilot.output.memoryOff": "My memory is turned off, so this is not saved and I will not follow it later. Where your organization allows it, you can turn memory on in Settings, under Memory.",
+  "copilot.output.memoryNotSaved":
+    "This is not saved in my memory, so I will not follow it later. You can add it in Settings, under Memory.",
+  "copilot.output.memoryOff":
+    "My memory is turned off, so this is not saved and I will not follow it later. Where your organization allows it, you can turn memory on in Settings, under Memory.",
   "copilot.highlights.name": "Chat highlights — {author}",
   "copilot.highlights.author": "Sender",
   "copilot.highlights.message": "Message",
@@ -81,17 +108,22 @@ export default {
   "copilot.meeting.discuss": "Discuss {title}",
   "copilot.meeting.next": "Review the thread’s open questions and agree on next steps",
   "copilot.call.withheld": "I cannot answer that here.",
-  "copilot.call.unknown": "I don't know — none of the meeting's sources answer that. Would you like me to note this as an open question for the minutes?",
-  "copilot.call.privateUnknown": "I don't have a source that both you and the host can read to answer that. For your own files and mail, ask your own Workspace Agent.",
-  "copilot.call.budget": "This meeting's agent budget has been reached. Model replies have stopped for this call. Captions and host controls continue.",
-  "copilot.call.limit": "Unprompted remarks paused for this hour after reaching the call limit. Address the agent by name if you need a reply.",
+  "copilot.call.unknown":
+    "I don't know — none of the meeting's sources answer that. Would you like me to note this as an open question for the minutes?",
+  "copilot.call.privateUnknown":
+    "I don't have a source that both you and the host can read to answer that. For your own files and mail, ask your own Workspace Agent.",
+  "copilot.call.budget":
+    "This meeting's agent budget has been reached. Model replies have stopped for this call. Captions and host controls continue.",
+  "copilot.call.limit":
+    "Unprompted remarks paused for this hour after reaching the call limit. Address the agent by name if you need a reply.",
   "copilot.call.decisions": "Last decisions: {items}",
   "copilot.call.openItems": "Open action items: {items}",
   "copilot.call.parked": "Parked items: {items}",
   "copilot.call.notes": "Series notes: {items}",
   "copilot.firstHour.name": "My first day with my Workspace Agent",
   "copilot.firstHour.title": "Save “My first day with my Workspace Agent” in My files",
-  "copilot.firstHour.text": "You turned on proactive help in this workspace. Open Requests to review, approve or decline proposals. Open Permissions & approvals to review activity and undo supported actions.",
+  "copilot.firstHour.text":
+    "You turned on proactive help in this workspace. Open Requests to review, approve or decline proposals. Open Permissions & approvals to review activity and undo supported actions.",
   "copilot.firstHour.why": "You turned on proactive help. Keep a private note of where to review your agent’s work.",
   "copilot.firstHour.star": "Star “{name}”",
   "copilot.firstHour.starUpload": "Star the uploaded file",
@@ -99,7 +131,8 @@ export default {
   "copilot.firstHour.partner": "Choose our first next step together",
   "copilot.firstHour.partnerReason": "Your invited colleague has arrived. Create a to-do you can both follow.",
   "copilot.skill.shared": "{owner} shared this skill with you. Make a copy to turn on your own.",
-  "copilot.skill.disabled": "The organization switched people's own skills off. They cannot be used until an administrator turns them on again.",
+  "copilot.skill.disabled":
+    "The organization switched people's own skills off. They cannot be used until an administrator turns them on again.",
   "copilot.skill.cannotEnable": "The organization switched people's own skills off, so this skill cannot be turned on.",
   "copilot.invalidSkill.frontmatter": "A SKILL.md starts with its frontmatter between --- lines.",
   "copilot.invalidSkill.name": "A skill needs a name.",
@@ -130,23 +163,34 @@ export default {
   "copilot.policy.value.off": "Off",
   // What the agent's rules say of one act, for people: the rule's key and raw value go beside it, for programs.
   "copilot.policy.basis": "“{rule}” is “{value}”, set by the {level}{locked, select, yes { and locked} other {}}.",
-  "copilot.policy.asks": "{effect, select, external {It reaches outside the workspace. } destructive {It cannot be undone. } other {}}The agent asks first. {basis}",
+  "copilot.policy.asks":
+    "{effect, select, external {It reaches outside the workspace. } destructive {It cannot be undone. } other {}}The agent asks first. {basis}",
   "copilot.policy.forbids": "The agent’s rules forbid this. {basis} Do not try it again.",
-  "copilot.policy.explains": "{decision, select, allowed {The agent may call it.} ask {The agent asks its person first.} other {The agent may not call it.}} {basis}",
-  "copilot.policy.refuses": "{what, select, appointing {Agents may not be appointed to this role here.} hearing {Agents may not hear meetings here.} guests {Agents may not hear meetings while guests are present.} managed {Space agents may not run in managed mode here.} other {Organization agents may not be appointed to spaces here.}} {basis}",
+  "copilot.policy.explains":
+    "{decision, select, allowed {The agent may call it.} ask {The agent asks its person first.} other {The agent may not call it.}} {basis}",
+  "copilot.policy.refuses":
+    "{what, select, appointing {Agents may not be appointed to this role here.} hearing {Agents may not hear meetings here.} guests {Agents may not hear meetings while guests are present.} managed {Space agents may not run in managed mode here.} other {Organization agents may not be appointed to spaces here.}} {basis}",
   "copilot.minutes.mentionedOwner": "{task} (name mentioned: {name})",
   "copilot.minutes.mentionedTime": "{task} (timing mentioned: {time})",
   "copilot.minutes.mentionedOwnerTime": "{task} (name mentioned: {name}, timing mentioned: {time})",
-  "copilot.output.circular": "The total in row {row}, column {column} includes itself. No file was saved. Count rows from 1 including headers, correct the ranges and retry.",
-  "copilot.output.exists": "Already saved as file {id}. Read and correct that file in place. Use a different name only for a separate deliverable.",
-  "copilot.output.incompleteCall": "The last tool request was incomplete and did not run. Check the previous steps before continuing.",
+  "copilot.output.circular":
+    "The total in row {row}, column {column} includes itself. No file was saved. Count rows from 1 including headers, correct the ranges and retry.",
+  "copilot.output.exists":
+    "Already saved as file {id}. Read and correct that file in place. Use a different name only for a separate deliverable.",
+  "copilot.output.incompleteCall":
+    "The last tool request was incomplete and did not run. Check the previous steps before continuing.",
   "copilot.output.unverified": "A draft was saved. I reached the limit before I could verify all requested changes.",
   "copilot.output.editNotSaved": "I couldn't verify a saved edit. Check the selected passage and try again.",
-  "copilot.output.reviewDraft": "The edit is in a draft. The original is unchanged. Compare the versions in Pending changes before you decide.",
-  "copilot.output.reviewRequired": "This file requires review but the organization has worktrees off. No change was saved. Stop editing this file. Do not retry through another tool, change settings or create a copy. Report the blocked edit separately from any successful changes.",
-  "copilot.output.newSite": "A new site was requested. Use sites_project_create and edit only the ID it returns in this run.",
-  "copilot.output.creating": "Creation is in progress. Wait for its result. Use a different name only for a separate deliverable.",
-  "copilot.flow.auditUnavailable": "This unattended flow cannot read the administration audit log or request an administration plan. No audit records were read.",
+  "copilot.output.reviewDraft":
+    "The edit is in a draft. The original is unchanged. Compare the versions in Pending changes before you decide.",
+  "copilot.output.reviewRequired":
+    "This file requires review but the organization has worktrees off. No change was saved. Stop editing this file. Do not retry through another tool, change settings or create a copy. Report the blocked edit separately from any successful changes.",
+  "copilot.output.newSite":
+    "A new site was requested. Use sites_project_create and edit only the ID it returns in this run.",
+  "copilot.output.creating":
+    "Creation is in progress. Wait for its result. Use a different name only for a separate deliverable.",
+  "copilot.flow.auditUnavailable":
+    "This unattended flow cannot read the administration audit log or request an administration plan. No audit records were read.",
   "copilot.lookup.drive": "Drive",
   "copilot.lookup.mail": "Mail",
   "copilot.lookup.chat": "Chat",
@@ -160,24 +204,29 @@ export default {
   "copilot.lookup.emptyCell": "The requested cell is empty.",
   "copilot.lookup.rateLimited": "The search service has reached its request limit. Try again later.",
   "copilot.lookup.operation": "The workspace operation failed.",
-  "copilot.lookup.clockComparison": "Comparing local clock readings on {date}, the source time of {point} {same, select, true {matches} other {differs from}} the calendar start of {start}. It {inside, select, true {falls within} other {is outside}} the calendar slot of {start}–{end} ({zone}).",
+  "copilot.lookup.clockComparison":
+    "Comparing local clock readings on {date}, the source time of {point} {same, select, true {matches} other {differs from}} the calendar start of {start}. It {inside, select, true {falls within} other {is outside}} the calendar slot of {start}–{end} ({zone}).",
   "copilot.lookup.unverified": "I could not verify this from the records available to you.",
   "copilot.lookup.sources": "Could not verify every requested search.",
   "copilot.lookup.cells": "The requested cells could not be verified. Check the sheet and range.",
   "copilot.lookup.partial": "The result could not be read completely. Select a smaller range.",
   "copilot.lookup.incomplete": "The assistant could not finish using the selected content.",
-  "copilot.chat.turnLimit": "I reached the model call limit for this reply ({limit, number}). Review the steps above before asking me to continue.",
-  "copilot.chat.repeated": "I stopped to avoid repeating the same operation. Check the completed steps before continuing.",
+  "copilot.chat.turnLimit":
+    "I reached the model call limit for this reply ({limit, number}). Review the steps above before asking me to continue.",
+  "copilot.chat.repeated":
+    "I stopped to avoid repeating the same operation. Check the completed steps before continuing.",
   "copilot.lookup.empty": "No matching records.",
   "copilot.flow.inspectTitle": "Inspect related work for a possible blocker",
-  "copilot.flow.inspectReason": "An open task may need your attention. Run this manually to inspect related work you can still access. It makes no changes.",
+  "copilot.flow.inspectReason":
+    "An open task may need your attention. Run this manually to inspect related work you can still access. It makes no changes.",
   "copilot.context.unavailable": "The pinned source is no longer available.",
   "copilot.history.fileSummary": "File summary · {name}",
   "copilot.history.chatSummary": "Chat summary · {name}",
   "copilot.history.threadSummary": "Thread summary · {name}",
   "copilot.history.unreadSummary": "Unread summary · {name}",
   "copilot.history.chatWithDocuments": "Chat and Docs summary · {name}",
-  "copilot.attachment.noText": "No readable text was found in this file. Check the OCR settings for scans or provide a copy with selectable text.",
+  "copilot.attachment.noText":
+    "No readable text was found in this file. Check the OCR settings for scans or provide a copy with selectable text.",
   "copilot.flow.queued": "The flow was queued. Check its progress in Studio under Activity.",
   "copilot.flow.version": "The flow did not start. Select the active manual version in Studio and try again.",
   "copilot.flow.inputs": "The flow did not start. Please provide or confirm the required fields ({fields}).",
@@ -216,9 +265,11 @@ export default {
   "copilot.notify.pendingChange.cellsRemoved": "{count, plural, one {# cell removed} other {# cells removed}}",
   "copilot.notify.pendingChange.formulasChanged": "{count, plural, one {# formula changed} other {# formulas changed}}",
   "copilot.notify.pendingChange.tablesDeleted": "{count, plural, one {# table removed} other {# tables removed}}",
-  "copilot.notify.pendingChange.paragraphsRemoved": "{count, plural, one {# paragraph removed} other {# paragraphs removed}}",
+  "copilot.notify.pendingChange.paragraphsRemoved":
+    "{count, plural, one {# paragraph removed} other {# paragraphs removed}}",
   "copilot.notify.pendingChange.paragraphsAdded": "{count, plural, one {# paragraph added} other {# paragraphs added}}",
-  "copilot.notify.pendingChange.paragraphsChanged": "{count, plural, one {# paragraph changed} other {# paragraphs changed}}",
+  "copilot.notify.pendingChange.paragraphsChanged":
+    "{count, plural, one {# paragraph changed} other {# paragraphs changed}}",
   "copilot.notify.pendingChange.slidesRemoved": "{count, plural, one {# slide removed} other {# slides removed}}",
   "copilot.notify.pendingChange.slidesAdded": "{count, plural, one {# slide added} other {# slides added}}",
   "copilot.notify.pendingChange.slidesChanged": "{count, plural, one {# slide changed} other {# slides changed}}",
@@ -226,7 +277,8 @@ export default {
   "copilot.notify.pendingChange.rowsAdded": "{count, plural, one {# row added} other {# rows added}}",
   "copilot.notify.pendingChange.rowsChanged": "{count, plural, one {# row changed} other {# rows changed}}",
   "copilot.notify.pendingChange.review": "Compare the draft with the original before merging.",
-  "copilot.notify.pendingChange.request.recipients": "Recipients: {names}{more, plural, =0 {} other { (+{more, number} more)}}",
+  "copilot.notify.pendingChange.request.recipients":
+    "Recipients: {names}{more, plural, =0 {} other { (+{more, number} more)}}",
   "copilot.notify.pendingChange.request.external": "Reaches outside organization",
   "copilot.notify.pendingChange.request.externalNames": "Reaches outside organization ({names})",
   "copilot.notify.pendingChange.request.amounts": "Amounts: {amounts}",
@@ -243,7 +295,8 @@ export default {
   "copilot.notify.feedback.reason.tone_or_style": "Tone or style",
   "copilot.notify.feedback.reason.other": "Other",
   "copilot.notify.feedback.spike.title": "AI feedback spike on {target}",
-  "copilot.notify.feedback.spike.body": "Bad feedback on {target} doubled in the past 7 days ({rate} vs {baseline} baseline). Main reasons: {reasons}. Captured examples: {examples}.",
+  "copilot.notify.feedback.spike.body":
+    "Bad feedback on {target} doubled in the past 7 days ({rate} vs {baseline} baseline). Main reasons: {reasons}. Captured examples: {examples}.",
   "copilot.notify.feedback.resolved.title": "AI quality update",
   "copilot.notify.feedback.resolved.body": "{summary}",
   "copilot.briefing.calendar": "Calendar",
@@ -260,7 +313,8 @@ export default {
   "copilot.briefing.from": "From {sender}",
   "copilot.briefing.recent": "Recent message",
   "copilot.briefing.file": "Workspace file",
-  "copilot.briefing.summary": "Daily briefing for {day}: {count, plural, one {# highlight} other {# highlights}} across {apps}.",
+  "copilot.briefing.summary":
+    "Daily briefing for {day}: {count, plural, one {# highlight} other {# highlights}} across {apps}.",
   "copilot.briefing.clear": "Daily briefing for {day}: your schedule and workspace inbox are clear.",
   "copilot.briefing.intro": "Here is your workspace briefing for {day}.",
   "copilot.briefing.item": "{app}: {title}. {detail}.",
@@ -279,7 +333,8 @@ export default {
   "copilot.research.sources": "Sources",
   "copilot.research.via": "via {connection} · {operation} · args {args}",
   "copilot.secretary.shareMinutes": "Send meeting highlights to attendees",
-  "copilot.secretary.reviewMinutes": "Review the actual attendees and the exact text. Each recipient will receive one workspace notification.",
+  "copilot.secretary.reviewMinutes":
+    "Review the actual attendees and the exact text. Each recipient will receive one workspace notification.",
   "copilot.secretary.daily": "Daily report",
   "copilot.secretary.everyDay": "Every day",
   "copilot.secretary.workingDays": "My Calendar working days",
@@ -290,7 +345,8 @@ export default {
   "copilot.secretary.calendar": "On my calendar",
   "copilot.secretary.approved": "My requests approved this week · {count, number}{more, select, yes {+} other {}}",
   "copilot.secretary.partial": "Only the latest {limit, number} approved requests were checked.",
-  "copilot.secretary.unverified": "No completed tasks or approved requests verified. Add any confirmed deliverables and their sources.",
+  "copilot.secretary.unverified":
+    "No completed tasks or approved requests verified. Add any confirmed deliverables and their sources.",
   "copilot.secretary.reference": "Supporting context",
   "copilot.secretary.unavailable": "Approval records unavailable",
   "copilot.secretary.decisions": "Meeting decisions",
@@ -299,7 +355,8 @@ export default {
   "copilot.secretary.none": "None",
   "copilot.secretary.reply": "Reply to {recipients}",
   "copilot.secretary.review": "Review the reply you prepared.",
-  "copilot.secretary.shorten": "This reply is too long to display in full for approval. Shorten it here and select Review before sending again.",
+  "copilot.secretary.shorten":
+    "This reply is too long to display in full for approval. Shorten it here and select Review before sending again.",
   "copilot.meetingPrep.brief": "Meeting preparation",
   "copilot.meetingPrep.agenda": "Agenda",
   "copilot.meetingPrep.decisions": "Previous decisions",
@@ -314,21 +371,25 @@ export default {
   "copilot.meetingPrep.follow": "Check on {title}",
   "copilot.meetingPrep.milestone": "Next milestone {title}",
   "copilot.meetingPrep.due": "Review milestone {title}",
-  "copilot.refusal.proactive": "Your agent is not allowed to work on its own. Turn that on before you turn on a scheduled action.",
+  "copilot.refusal.proactive":
+    "Your agent is not allowed to work on its own. Turn that on before you turn on a scheduled action.",
   "copilot.refusal.tool": "Your agent may not use one of these tools. {reason}",
   "copilot.refusal.memory": "Your agent’s memory is turned off, so it keeps no notes.",
   "copilot.notify.feedback.open": "Open AI feedback",
   "copilot.notify.feedback.output": "Open output {id}",
   "copilot.notify.feedback.resolved.reason": "Shown once, because you reported a problem with an AI answer.",
-  "copilot.device.refused.person": "Only you yourself can use the agents on your computers, and only as a member of the organization.",
+  "copilot.device.refused.person":
+    "Only you yourself can use the agents on your computers, and only as a member of the organization.",
   "copilot.device.refused.rule": "Your organization does not allow this agent on people’s own computers.",
   "copilot.device.refused.permission": "Your organization does not allow this permission.",
   "copilot.device.refused.unknown": "This agent is no longer connected.",
   "copilot.device.refused.there": "This can only be allowed on the computer itself.",
   "copilot.device.refused.choice": "The agent does not offer this model, effort or speed.",
   "copilot.device.refused.many": "You cannot connect more agents. Remove one first.",
-  "copilot.device.refused.remote": "{name} on {device} takes questions only from that computer. To ask from elsewhere, allow it in Settings there.",
-  "copilot.device.refused.attachments": "Files cannot be given to this agent. Your organization lets it have only what you type.",
+  "copilot.device.refused.remote":
+    "{name} on {device} takes questions only from that computer. To ask from elsewhere, allow it in Settings there.",
+  "copilot.device.refused.attachments":
+    "Files cannot be given to this agent. Your organization lets it have only what you type.",
   "copilot.device.refused.handover": "No agent on one of your computers is ready to take work from your assistant.",
   "copilot.device.refused.hold": "This question can no longer be answered for the whole conversation.",
   "copilot.device.refused.administrator": "Only administrators can see which versions are in use.",
@@ -344,7 +405,8 @@ export default {
   "copilot.device.unserved": "The workspace was restarted, so {name} stopped. Ask again.",
   "copilot.device.ask.hand": "Hand this work to {name} on {device}? {title}",
   "copilot.device.ask.command": "{name} on {device} wants to run: {title}",
-  "copilot.device.ask.outside": "{name} on {device} wants to run this with network access and your sign-ins on that computer: {title}",
+  "copilot.device.ask.outside":
+    "{name} on {device} wants to run this with network access and your sign-ins on that computer: {title}",
   "copilot.device.ask.edit": "{name} on {device} wants to change: {title}",
   "copilot.device.ask.read": "{name} on {device} wants to read: {title}",
   "copilot.device.ask.fetch": "{name} on {device} wants to open: {title}",

@@ -1,12 +1,18 @@
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLiveEvents } from "@open-workspace/client-core/live";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import type { Desk } from "@open-workspace/core/desk";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** What a person decides about their desk, saved together. */
 export type DeskLook = Pick<Desk, "widgets" | "backdrop" | "picture" | "pictureVersion" | "glass">;
 /** A picture is named only while the desk stands on it: the server remembers it, and does not ask again whether it can be read. */
-const asked = ({ widgets, backdrop, picture, glass }: DeskLook) => ({ widgets, backdrop, glass, ...(backdrop === "own" && { picture }) });
+const asked = ({ widgets, backdrop, picture, glass }: DeskLook) => ({
+  widgets,
+  backdrop,
+  glass,
+  ...(backdrop === "own" && { picture }),
+});
 /** `changed`: another window or the person's agent was first, and the desk now shows theirs. `followed`: they changed it, and nothing was lost. */
 export type DeskNews = "changed" | "failed" | "followed";
 
@@ -18,10 +24,18 @@ export function useDesk(report: (news: DeskNews) => void) {
   const [desk, setDesk] = useState<Desk | null>();
   const [holding, setHolding] = useState(false);
   const [saveState, setSaveState] = useState<"saving" | "saved">();
-  const now = useRef<{ saved?: Desk; want?: DeskLook | "default"; saving: boolean; held: boolean; seen: number; gone: boolean }>(
-    { saving: false, held: false, seen: 0, gone: false });
+  const now = useRef<{
+    saved?: Desk;
+    want?: DeskLook | "default";
+    saving: boolean;
+    held: boolean;
+    seen: number;
+    gone: boolean;
+  }>({ saving: false, held: false, seen: 0, gone: false });
   const tell = useRef(report);
-  tell.current = report;
+  useLayoutEffect(() => {
+    tell.current = report;
+  }, [report]);
 
   const read = useCallback(async () => {
     const at = now.current;
@@ -38,7 +52,7 @@ export function useDesk(report: (news: DeskNews) => void) {
       at.saved = saved;
       setDesk(saved);
     } catch {
-      if (!at.gone) setDesk(current => current ?? null);
+      if (!at.gone) setDesk((current) => current ?? null);
     }
   }, []);
 
@@ -53,9 +67,10 @@ export function useDesk(report: (news: DeskNews) => void) {
       const expectedVersion = at.saved.version;
       at.want = undefined;
       try {
-        at.saved = want === "default"
-          ? await callCapability<Desk>("workbench.desk.restore", { version: 0, expectedVersion })
-          : await callCapability<Desk>("workbench.desk.update", { ...asked(want), expectedVersion });
+        at.saved =
+          want === "default"
+            ? await callCapability<Desk>("workbench.desk.restore", { version: 0, expectedVersion })
+            : await callCapability<Desk>("workbench.desk.update", { ...asked(want), expectedVersion });
       } catch (error) {
         at.want = undefined;
         problem = error instanceof CapabilityRefusal && error.code === "conflict" ? "changed" : "failed";
@@ -73,36 +88,57 @@ export function useDesk(report: (news: DeskNews) => void) {
     else if (at.saved && !at.held) setDesk(at.saved);
   }, [read]);
 
-  useEffect(() => {
-    const at = now.current;
-    at.gone = false;
-    void read();
-    return () => { at.gone = true; };
-  }, [read]);
-  useLiveEvents(["workbench.desk.changed"], event => {
-    const { version } = event.data as { version: number };
-    const at = now.current;
-    at.seen = version;
-    if (!at.saving && !at.held && version !== at.saved?.version) void read();
-  }, () => void read());
-
-  return useMemo(() => ({
-    desk, holding, saveState, retry: () => { setDesk(undefined); void read(); },
-    set({ widgets, backdrop, picture, pictureVersion, glass }: DeskLook) {
-      now.current.want = { widgets, backdrop, picture, glass };
-      setDesk(current => current && { ...current, widgets, backdrop, picture, pictureVersion, glass, isDefault: false });
-      void save();
-    },
-    reset() {
-      now.current.want = "default";
-      void save();
-    },
-    /** While a widget is held, the desk under it stays as it is. */
-    hold(held: boolean) {
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const at = now.current;
+        at.gone = false;
+        void read();
+        return () => {
+          at.gone = true;
+        };
+      }),
+    [read],
+  );
+  useLiveEvents(
+    ["workbench.desk.changed"],
+    (event) => {
+      const { version } = event.data as { version: number };
       const at = now.current;
-      at.held = held;
-      setHolding(held);
-      if (!held && !at.saving && !at.want && at.seen > (at.saved?.version ?? 0)) void read();
+      at.seen = version;
+      if (!at.saving && !at.held && version !== at.saved?.version) void read();
     },
-  }), [desk, holding, saveState, read, save]);
+    () => void read(),
+  );
+
+  return useMemo(
+    () => ({
+      desk,
+      holding,
+      saveState,
+      retry: () => {
+        setDesk(undefined);
+        void read();
+      },
+      set({ widgets, backdrop, picture, pictureVersion, glass }: DeskLook) {
+        now.current.want = { widgets, backdrop, picture, glass };
+        setDesk(
+          (current) => current && { ...current, widgets, backdrop, picture, pictureVersion, glass, isDefault: false },
+        );
+        void save();
+      },
+      reset() {
+        now.current.want = "default";
+        void save();
+      },
+      /** While a widget is held, the desk under it stays as it is. */
+      hold(held: boolean) {
+        const at = now.current;
+        at.held = held;
+        setHolding(held);
+        if (!held && !at.saving && !at.want && at.seen > (at.saved?.version ?? 0)) void read();
+      },
+    }),
+    [desk, holding, saveState, read, save],
+  );
 }

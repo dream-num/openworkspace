@@ -1,14 +1,31 @@
 import { AsyncResource } from "node:async_hooks";
-import type { ConfigDefinition, ConfigLayer, ConfigScope, ConfigValue, EffectiveSetting, GroupExceptionOrder, StoredSettingState } from "@open-workspace/core/configuration";
+import type {
+  ConfigDefinition,
+  ConfigLayer,
+  ConfigScope,
+  ConfigValue,
+  EffectiveSetting,
+  GroupExceptionOrder,
+  StoredSettingState,
+} from "@open-workspace/core/configuration";
 import { configScopes } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { noticeTopics, settingNotice, type Notices } from "../bus/notices.ts";
+import { noticeTopics, settingNotice } from "../bus/notices.ts";
+import type { Notices } from "../bus/notices.ts";
 import { token } from "../module.ts";
 import type { DeploymentValues } from "./loader.ts";
-import type { ConfigPlaces, ConfigRepository, SettingChange, StoredExceptionOrder, StoredSetting } from "./repository.ts";
-import { isSecretReference, type SecretStore } from "./secrets.ts";
-import { check, narrowable, within, type ServerConfigDefinition } from "./values.ts";
+import type {
+  ConfigPlaces,
+  ConfigRepository,
+  SettingChange,
+  StoredExceptionOrder,
+  StoredSetting,
+} from "./repository.ts";
+import { isSecretReference } from "./secrets.ts";
+import type { SecretStore } from "./secrets.ts";
+import { check, narrowable, within } from "./values.ts";
+import type { ServerConfigDefinition } from "./values.ts";
 
 /*
  * The configuration service (CFG-01 to CFG-07; BP51 Step B, decision 0074). Each setting is resolved on its own,
@@ -21,7 +38,13 @@ import { check, narrowable, within, type ServerConfigDefinition } from "./values
  */
 
 /** The places a setting is resolved for. A layer whose place is not given is passed over. */
-export interface ConfigContext { organization?: string; installation?: string; department?: string; group?: string; user?: string }
+export interface ConfigContext {
+  organization?: string;
+  installation?: string;
+  department?: string;
+  group?: string;
+  user?: string;
+}
 
 export interface ChangeRequest {
   /** The new value; `undefined` removes the place's own value, so that it inherits again. */
@@ -43,8 +66,17 @@ export interface ConfigReader {
   stored(key: string, scope: ConfigScope, at: ConfigContext): Promise<StoredSettingState>;
 }
 
-interface ChangedSetting { key: string; state: StoredSettingState }
-type ChangeListener = (scope: ConfigScope, at: ConfigContext, settings: ChangedSetting[], reader: ConfigReader, context?: ExecutionContext) => Promise<void>;
+interface ChangedSetting {
+  key: string;
+  state: StoredSettingState;
+}
+type ChangeListener = (
+  scope: ConfigScope,
+  at: ConfigContext,
+  settings: ChangedSetting[],
+  reader: ConfigReader,
+  context?: ExecutionContext,
+) => Promise<void>;
 
 export interface ExceptionOrderRequest {
   groupIds: string[];
@@ -62,14 +94,36 @@ export interface ConfigurationService extends ConfigReader {
   /** Read one snapshot across the supplied places. A restricted reader accepts only the named keys. */
   snapshot(at: ConfigContext, keys?: readonly string[]): Promise<ConfigReader>;
   /** Checks a change as `change` would and says what it would bring about, without keeping it. */
-  preview(key: string, scope: ConfigScope, at: ConfigContext, request: ChangeRequest, evaluateAt?: ConfigContext): Promise<EffectiveSetting>;
+  preview(
+    key: string,
+    scope: ConfigScope,
+    at: ConfigContext,
+    request: ChangeRequest,
+    evaluateAt?: ConfigContext,
+  ): Promise<EffectiveSetting>;
   /** A module may resolve its setting against the same projected membership as the stored trace. */
-  inspectMember?(key: string, at: ConfigContext, projection: { departments: string[]; groups: string[] },
-    resolve?: (reader: ConfigReader) => Promise<EffectiveSetting>): Promise<{
-    effective: EffectiveSetting; trace: { layer: string; value?: unknown; lock?: string; departmentId?: string; groups?: string[] }[];
+  inspectMember?(
+    key: string,
+    at: ConfigContext,
+    projection: { departments: string[]; groups: string[] },
+    resolve?: (reader: ConfigReader) => Promise<EffectiveSetting>,
+  ): Promise<{
+    effective: EffectiveSetting;
+    trace: { layer: string; value?: unknown; lock?: string; departmentId?: string; groups?: string[] }[];
   }>;
-  change(key: string, scope: ConfigScope, at: ConfigContext, request: ChangeRequest, context?: ExecutionContext): Promise<StoredSettingState>;
-  changeMany(scope: ConfigScope, at: ConfigContext, requests: ReadonlyArray<ChangeRequest & { key: string }>, context?: ExecutionContext): Promise<ChangedSetting[]>;
+  change(
+    key: string,
+    scope: ConfigScope,
+    at: ConfigContext,
+    request: ChangeRequest,
+    context?: ExecutionContext,
+  ): Promise<StoredSettingState>;
+  changeMany(
+    scope: ConfigScope,
+    at: ConfigContext,
+    requests: ReadonlyArray<ChangeRequest & { key: string }>,
+    context?: ExecutionContext,
+  ): Promise<ChangedSetting[]>;
   /** Validate and publish a module's changes while its configuration transaction is still open. */
   onChange(module: string, listener: ChangeListener): void;
   history(key: string, scope: ConfigScope, at: ConfigContext): Promise<StoredSettingState[]>;
@@ -87,7 +141,10 @@ export interface ConfigurationService extends ConfigReader {
   unknownVariables(): string[];
 }
 
-export const CONFIGURATION = token<ConfigurationService>("workspace.configuration", "the settings of the deployment, its organizations and its people");
+export const CONFIGURATION = token<ConfigurationService>(
+  "workspace.configuration",
+  "the settings of the deployment, its organizations and its people",
+);
 
 /** The places a call is made from: its workspace, which is the organization until W4 brings more, and its person. */
 export const placesOf = (workspace: string, user?: string): ConfigContext => ({ organization: workspace, user });
@@ -96,17 +153,35 @@ export const placesOf = (workspace: string, user?: string): ConfigContext => ({ 
 // Installation-only profiles (such as TURN credentials) keep their own explicit identifiers.
 export const deploymentSettings = { installation: "deployment" };
 export function deploymentChoice(definition: ConfigDefinition) {
-  return definition.deploymentChoice === true && definition.type === "enum" && definition.scopes.length === 1 && definition.scopes[0] === "installation";
+  return (
+    definition.deploymentChoice === true &&
+    definition.type === "enum" &&
+    definition.scopes.length === 1 &&
+    definition.scopes[0] === "installation"
+  );
 }
 export function deploymentSwitch(definition: ConfigDefinition) {
-  return definition.type === "boolean" && definition.narrows && definition.scopes.includes("installation") && definition.scopes.includes("organization");
+  return (
+    definition.type === "boolean" &&
+    definition.narrows &&
+    definition.scopes.includes("installation") &&
+    definition.scopes.includes("organization")
+  );
 }
 
 const layerOf: Record<ConfigScope, ConfigLayer> = {
-  installation: "installation", organization: "organization", department: "department", group: "group", user: "user",
+  installation: "installation",
+  organization: "organization",
+  department: "department",
+  group: "group",
+  user: "user",
 };
 const scopeNames: Record<ConfigScope, string> = {
-  installation: "an installation", organization: "an organization", department: "a department", group: "a group", user: "a person",
+  installation: "an installation",
+  organization: "an organization",
+  department: "a department",
+  group: "a group",
+  user: "a person",
 };
 
 function withDepartmentScope(definition: ServerConfigDefinition): ServerConfigDefinition {
@@ -124,7 +199,11 @@ export function createConfiguration(options: {
   /** Resolves all groups a user belongs to (directly or nested) in an organization. */
   groupsOf?: (organization: string, user: string, transactional: boolean) => Promise<string[]>;
   /** Resolves the ordered ancestor department id chain (root to leaf) for a department or a member's primary department. */
-  departmentChainOf?: (organization: string, target: { department?: string; user?: string }, transactional: boolean) => Promise<string[]>;
+  departmentChainOf?: (
+    organization: string,
+    target: { department?: string; user?: string },
+    transactional: boolean,
+  ) => Promise<string[]>;
   /** When this server started: a restart setting changed after it is pending. */
   startedAt?: number;
   now?: () => number;
@@ -143,7 +222,12 @@ export function createConfiguration(options: {
    * behind it, as the events' listeners do (events/bus.ts): once it runs, the change has committed.
    */
   const tellOnceCommitted = AsyncResource.bind((organization: string | undefined, keys: readonly string[]) => {
-    void repository.atomically(async () => undefined).then(() => tell(organization, keys), () => tell(organization, keys));
+    void repository
+      .atomically(async () => undefined)
+      .then(
+        () => tell(organization, keys),
+        () => tell(organization, keys),
+      );
   });
   const now = options.now ?? Date.now;
   const startedAt = options.startedAt ?? now();
@@ -153,14 +237,30 @@ export function createConfiguration(options: {
   for (const raw of options.definitions) {
     const definition = withDepartmentScope(raw);
     if (byKey.has(definition.key)) problems.push(`${definition.key} is declared twice.`);
-    if (definition.narrows && !narrowable(definition)) problems.push(`${definition.key} cannot be a limit: only switches, numbers, ordered enums and lists narrow.`);
-    if (definition.floor && !narrowable(definition)) problems.push(`${definition.key} cannot be a safety floor: only switches, numbers, ordered enums and lists narrow.`);
-    if (definition.type === "secret" && (definition.narrows || definition.floor)) problems.push(`${definition.key} is a secret and cannot be a limit.`);
+    if (definition.narrows && !narrowable(definition))
+      problems.push(`${definition.key} cannot be a limit: only switches, numbers, ordered enums and lists narrow.`);
+    if (definition.floor && !narrowable(definition))
+      problems.push(
+        `${definition.key} cannot be a safety floor: only switches, numbers, ordered enums and lists narrow.`,
+      );
+    if (definition.type === "secret" && (definition.narrows || definition.floor))
+      problems.push(`${definition.key} is a secret and cannot be a limit.`);
     try {
-      byKey.set(definition.key, definition.default === undefined ? definition : { ...definition, default: check(definition, definition.default) });
-    } catch (error) { problems.push(`The default of ${(error as Error).message}`); }
+      byKey.set(
+        definition.key,
+        definition.default === undefined
+          ? definition
+          : { ...definition, default: check(definition, definition.default) },
+      );
+    } catch (error) {
+      problems.push(`The default of ${(error as Error).message}`);
+    }
   }
-  if (problems.length) throw new WorkspaceError("invalid_input", `The settings the modules declare are not all right:\n  ${problems.join("\n  ")}`);
+  if (problems.length)
+    throw new WorkspaceError(
+      "invalid_input",
+      `The settings the modules declare are not all right:\n  ${problems.join("\n  ")}`,
+    );
 
   const known = (key: string) => {
     const definition = byKey.get(key);
@@ -170,20 +270,29 @@ export function createConfiguration(options: {
   const placeOf = (scope: ConfigScope, at: ConfigContext, definition?: ConfigDefinition) => {
     const id = at[scope];
     if (!id) throw new WorkspaceError("invalid_input", `A change for ${scopeNames[scope]} names which one.`);
-    if (scope === "group" || scope === "department" || (scope === "user" && (definition?.scopes.includes("group") || definition?.scopes.includes("department")))) {
+    if (
+      scope === "group" ||
+      scope === "department" ||
+      (scope === "user" && (definition?.scopes.includes("group") || definition?.scopes.includes("department")))
+    ) {
       if (!at.organization) throw new WorkspaceError("invalid_input", `A ${scope} setting needs its organization.`);
       return JSON.stringify([at.organization, id]);
     }
     return id;
   };
   const groupsAt = async (at: ConfigContext, transactional: boolean): Promise<string[]> => {
-    if (at.user && at.organization) return [...new Set(await options.groupsOf?.(at.organization, at.user, transactional) ?? [])].sort();
+    if (at.user && at.organization)
+      return [...new Set((await options.groupsOf?.(at.organization, at.user, transactional)) ?? [])].sort();
     return at.group ? [at.group] : [];
   };
   const departmentsAt = async (at: ConfigContext, transactional: boolean): Promise<string[]> => {
     if (!at.organization || (!at.department && !at.user)) return [];
     if (options.departmentChainOf) {
-      const chain = await options.departmentChainOf(at.organization, { department: at.department, user: at.user }, transactional);
+      const chain = await options.departmentChainOf(
+        at.organization,
+        { department: at.department, user: at.user },
+        transactional,
+      );
       return [...new Set(chain)];
     }
     return at.department ? [at.department] : [];
@@ -210,14 +319,21 @@ export function createConfiguration(options: {
     const value = JSON.parse(stored.value) as ConfigValue;
     // A value kept before the definition changed is read only if it still fits.
     if (definition.type === "secret") return isSecretReference(value) ? value : undefined;
-    try { return check(definition, value); } catch { return undefined; }
+    try {
+      return check(definition, value);
+    } catch {
+      return undefined;
+    }
   };
   const state = (definition: ServerConfigDefinition, stored: StoredSetting | undefined): StoredSettingState => {
     if (!stored) return { version: 0 };
     const value = parse(definition, stored);
     return {
       ...(definition.type === "secret" ? { set: value !== undefined } : { value }),
-      version: stored.version, lock: stored.lock ?? undefined, changedBy: stored.changedBy, changedAt: stored.changedAt,
+      version: stored.version,
+      lock: stored.lock ?? undefined,
+      changedBy: stored.changedBy,
+      changedAt: stored.changedAt,
     };
   };
 
@@ -225,7 +341,12 @@ export function createConfiguration(options: {
   // Keep their previous value and version as a fallback. Every later write, including a reset, is organization-specific.
   async function ownValue(store: Reader, definition: ConfigDefinition, scope: ConfigScope, at: ConfigContext) {
     const stored = await store.get(scope, placeOf(scope, at, definition), definition.key);
-    if (stored || scope !== "user" || (!definition.scopes.includes("group") && !definition.scopes.includes("department"))) return stored;
+    if (
+      stored ||
+      scope !== "user" ||
+      (!definition.scopes.includes("group") && !definition.scopes.includes("department"))
+    )
+      return stored;
     return store.get("user", at.user!, definition.key);
   }
 
@@ -260,11 +381,21 @@ export function createConfiguration(options: {
             walk = idx >= 0 ? chain.slice(0, idx) : [];
           }
           for (const id of walk) {
-            const saved = await store.get("department", placeOf("department", { ...at, department: id }), definition.key);
+            const saved = await store.get(
+              "department",
+              placeOf("department", { ...at, department: id }),
+              definition.key,
+            );
             if (!saved) continue;
             const value = parse(definition, saved);
             if (value !== undefined || saved.lock) {
-              found.push({ layer: "department", departmentId: id, value, lock: saved.lock ?? undefined, changedAt: saved.changedAt });
+              found.push({
+                layer: "department",
+                departmentId: id,
+                value,
+                lock: saved.lock ?? undefined,
+                changedAt: saved.changedAt,
+              });
             }
           }
         }
@@ -287,11 +418,20 @@ export function createConfiguration(options: {
         if (!storedGroups.length) continue;
 
         const group: LayerValue = { layer: "group", groups: [] };
-        const withValue = storedGroups.filter((entry): entry is { id: string; value: ConfigValue; lock?: string; changedAt: number } => entry.value !== undefined);
-        const order = !definition.floor && at.organization ? (await orderLookup(at.organization, definition.key))?.groupIds ?? [] : [];
+        const withValue = storedGroups.filter(
+          (entry): entry is { id: string; value: ConfigValue; lock?: string; changedAt: number } =>
+            entry.value !== undefined,
+        );
+        const order =
+          !definition.floor && at.organization
+            ? ((await orderLookup(at.organization, definition.key))?.groupIds ?? [])
+            : [];
 
         group.candidates = storedGroups.map(({ id, value, lock }) => ({
-          id, value, lock, rank: order.includes(id) ? order.indexOf(id) + 1 : undefined,
+          id,
+          value,
+          lock,
+          rank: order.includes(id) ? order.indexOf(id) + 1 : undefined,
         }));
         if (!definition.floor && order.length > 0 && withValue.length > 0) {
           let winner: { id: string; value: ConfigValue; lock?: string; changedAt: number } | undefined;
@@ -316,7 +456,11 @@ export function createConfiguration(options: {
         }
 
         if (group.value === undefined && withValue.length > 0) {
-          if (definition.floor || definition.narrows || (definition.restrictiveUnorderedGroups && narrowable(definition))) {
+          if (
+            definition.floor ||
+            definition.narrows ||
+            (definition.restrictiveUnorderedGroups && narrowable(definition))
+          ) {
             for (const entry of withValue) {
               if (Array.isArray(group.value) && Array.isArray(entry.value)) {
                 group.value = group.value.filter((item) => (entry.value as string[]).includes(item));
@@ -350,12 +494,24 @@ export function createConfiguration(options: {
       if (!at[scope]) continue;
       const stored = await ownValue(store, definition, scope, at);
       if (!stored) continue;
-      found.push({ layer: layerOf[scope], value: parse(definition, stored), lock: stored.lock ?? undefined, changedAt: stored.changedAt });
+      found.push({
+        layer: layerOf[scope],
+        value: parse(definition, stored),
+        lock: stored.lock ?? undefined,
+        changedAt: stored.changedAt,
+      });
     }
     return found;
   }
 
-  function combine(definition: ServerConfigDefinition, found: LayerValue[]): { effective: EffectiveSetting; hardDeploymentCeiling?: { layer: ConfigLayer; value: ConfigValue }; changedAt?: number } {
+  function combine(
+    definition: ServerConfigDefinition,
+    found: LayerValue[],
+  ): {
+    effective: EffectiveSetting;
+    hardDeploymentCeiling?: { layer: ConfigLayer; value: ConfigValue };
+    changedAt?: number;
+  } {
     let effective: EffectiveSetting = { key: definition.key, source: "default" };
     let current: ConfigValue | undefined;
     let hardDeploymentCeiling: { layer: ConfigLayer; value: ConfigValue } | undefined;
@@ -363,7 +519,11 @@ export function createConfiguration(options: {
     for (const entry of found) {
       const value = entry.value;
       if (value !== undefined) {
-        const deploymentLayer = entry.layer === "default" || entry.layer === "file" || entry.layer === "environment" || entry.layer === "installation";
+        const deploymentLayer =
+          entry.layer === "default" ||
+          entry.layer === "file" ||
+          entry.layer === "environment" ||
+          entry.layer === "installation";
         if (entry.layer === "file" || entry.layer === "environment" || entry.layer === "installation") {
           hardDeploymentCeiling = { layer: entry.layer, value };
         }
@@ -440,43 +600,69 @@ export function createConfiguration(options: {
     }
     if (definition.type === "secret") effective = { ...effective, set: current !== undefined };
     else if (current !== undefined) effective = { ...effective, value: current };
-    if (definition.effect === "restart" && changedAt !== undefined && changedAt > startedAt) effective = { ...effective, pending: true };
+    if (definition.effect === "restart" && changedAt !== undefined && changedAt > startedAt)
+      effective = { ...effective, pending: true };
     return { effective, hardDeploymentCeiling, changedAt };
   }
 
-  async function plan(key: string, scope: ConfigScope, at: ConfigContext, request: ChangeRequest, store = repository, transactional = false) {
+  async function plan(
+    key: string,
+    scope: ConfigScope,
+    at: ConfigContext,
+    request: ChangeRequest,
+    store = repository,
+    transactional = false,
+  ) {
     const definition = known(key);
     if (!definition.scopes.includes(scope)) {
-      throw new WorkspaceError("forbidden", definition.scopes.length
-        ? `${key} cannot be set for ${scopeNames[scope]}; it can be set for ${definition.scopes.map((name) => scopeNames[name]).join(" or ")}.`
-        : `${key} is the deployment's, set in its environment; Admin does not change it.`);
+      throw new WorkspaceError(
+        "forbidden",
+        definition.scopes.length
+          ? `${key} cannot be set for ${scopeNames[scope]}; it can be set for ${definition.scopes.map((name) => scopeNames[name]).join(" or ")}.`
+          : `${key} is the deployment's, set in its environment; Admin does not change it.`,
+      );
     }
     const id = placeOf(scope, at, definition);
     const orderLookup: OrderLookup = (org, settingKey) => store.exceptionOrder(org, settingKey);
-    const { effective: above, hardDeploymentCeiling } = combine(definition, await layers(definition, at, scope, store, groupsAt, departmentsAt, orderLookup, transactional));
-    if (above.locked) throw new WorkspaceError("forbidden", `${key} is locked by the ${above.locked.by}: ${above.locked.reason}`);
+    const { effective: above, hardDeploymentCeiling } = combine(
+      definition,
+      await layers(definition, at, scope, store, groupsAt, departmentsAt, orderLookup, transactional),
+    );
+    if (above.locked)
+      throw new WorkspaceError("forbidden", `${key} is locked by the ${above.locked.by}: ${above.locked.reason}`);
     let value: ConfigValue | undefined;
     if (request.value !== undefined) {
       value = check(definition, request.value);
       if (definition.floor) {
-        const orgMayLoosenDefault = scope === "organization" && definition.organizationMayLoosenDefault && !hardDeploymentCeiling;
+        const orgMayLoosenDefault =
+          scope === "organization" && definition.organizationMayLoosenDefault && !hardDeploymentCeiling;
         if (!orgMayLoosenDefault && above.value !== undefined && !within(definition, above.value, value)) {
-          throw new WorkspaceError("forbidden", `${key} is a safety floor and may only be made stricter here: the ${above.source} allows ${JSON.stringify(above.value)}.`);
+          throw new WorkspaceError(
+            "forbidden",
+            `${key} is a safety floor and may only be made stricter here: the ${above.source} allows ${JSON.stringify(above.value)}.`,
+          );
         }
       } else if (definition.narrows) {
         if (scope === "department" || scope === "group") {
           if (hardDeploymentCeiling && !within(definition, hardDeploymentCeiling.value, value)) {
-            throw new WorkspaceError("forbidden", `${key} may only be made stricter here: the ${hardDeploymentCeiling.layer} allows ${JSON.stringify(hardDeploymentCeiling.value)}.`);
+            throw new WorkspaceError(
+              "forbidden",
+              `${key} may only be made stricter here: the ${hardDeploymentCeiling.layer} allows ${JSON.stringify(hardDeploymentCeiling.value)}.`,
+            );
           }
         } else {
           const optIn = scope === "installation" && deploymentSwitch(definition) && above.source === "default";
           if (!optIn && above.value !== undefined && !within(definition, above.value, value)) {
-            throw new WorkspaceError("forbidden", `${key} may only be made stricter here: the ${above.source} allows ${JSON.stringify(above.value)}.`);
+            throw new WorkspaceError(
+              "forbidden",
+              `${key} may only be made stricter here: the ${above.source} allows ${JSON.stringify(above.value)}.`,
+            );
           }
         }
       }
     }
-    if (request.lock !== undefined && request.lock !== null && !request.lock.trim()) throw new WorkspaceError("invalid_input", "A lock says why.");
+    if (request.lock !== undefined && request.lock !== null && !request.lock.trim())
+      throw new WorkspaceError("invalid_input", "A lock says why.");
     return { definition, id, value };
   }
 
@@ -489,17 +675,26 @@ export function createConfiguration(options: {
   ): ConfigReader => ({
     async resolve(key, at = {}, below) {
       const definition = known(key);
-      const { effective, changedAt: scheduleChangedAt } = combine(definition, await layers(definition, at, below, store, lookup, deptLookup, orderLookup, transactional));
+      const { effective, changedAt: scheduleChangedAt } = combine(
+        definition,
+        await layers(definition, at, below, store, lookup, deptLookup, orderLookup, transactional),
+      );
       if (definition.defaultFrom && effective.value === undefined) {
         const end = below ?? (definition.scopes.includes("user") ? undefined : "user");
         const other = known(definition.defaultFrom.key);
-        const { effective: from } = combine(other, await layers(other, at, end, store, lookup, deptLookup, orderLookup, transactional));
+        const { effective: from } = combine(
+          other,
+          await layers(other, at, end, store, lookup, deptLookup, orderLookup, transactional),
+        );
         // Its source stays "default", because nobody chose it: a value saved at any place stops it from following.
         return from.value === undefined ? effective : { ...effective, value: definition.defaultFrom.value(from.value) };
       }
       if (!definition.repeatInterval) return effective;
       const fallback = known(definition.repeatInterval.fallbackMinutes);
-      const { effective: minutes, changedAt: minutesChangedAt } = combine(fallback, await layers(fallback, at, below, store, lookup, deptLookup, orderLookup, transactional));
+      const { effective: minutes, changedAt: minutesChangedAt } = combine(
+        fallback,
+        await layers(fallback, at, below, store, lookup, deptLookup, orderLookup, transactional),
+      );
       if (typeof minutes.value !== "number") return effective;
 
       const buildFallback = (): EffectiveSetting => {
@@ -533,10 +728,11 @@ export function createConfiguration(options: {
       };
       const schedRank = layerRank[effective.source] ?? 0;
       const minRank = layerRank[minutes.source] ?? 0;
-      const needsChain = effective.source === "department"
-        || minutes.source === "department"
-        || effective.locked?.by === "department"
-        || minutes.locked?.by === "department";
+      const needsChain =
+        effective.source === "department" ||
+        minutes.source === "department" ||
+        effective.locked?.by === "department" ||
+        minutes.locked?.by === "department";
       const chain = needsChain ? await deptLookup(at, transactional) : [];
 
       const lockBeats = (
@@ -571,10 +767,10 @@ export function createConfiguration(options: {
         if (sLockRank < mLockRank) return effective;
         if (mLockRank < sLockRank) return buildFallback();
         if (
-          effective.locked!.by === "department"
-          && effective.locked!.departmentId
-          && minutes.locked!.departmentId
-          && effective.locked!.departmentId !== minutes.locked!.departmentId
+          effective.locked!.by === "department" &&
+          effective.locked!.departmentId &&
+          minutes.locked!.departmentId &&
+          effective.locked!.departmentId !== minutes.locked!.departmentId
         ) {
           const sIdx = chain.indexOf(effective.locked!.departmentId);
           const mIdx = chain.indexOf(minutes.locked!.departmentId);
@@ -588,7 +784,12 @@ export function createConfiguration(options: {
 
       if (minRank > schedRank) return buildFallback();
       if (minRank < schedRank) return effective;
-      if (minutes.source === "department" && minutes.sourceDepartment && effective.sourceDepartment && minutes.sourceDepartment !== effective.sourceDepartment) {
+      if (
+        minutes.source === "department" &&
+        minutes.sourceDepartment &&
+        effective.sourceDepartment &&
+        minutes.sourceDepartment !== effective.sourceDepartment
+      ) {
         const minDeptIdx = chain.indexOf(minutes.sourceDepartment);
         const schedDeptIdx = chain.indexOf(effective.sourceDepartment);
         if (minDeptIdx > schedDeptIdx) return buildFallback();
@@ -603,45 +804,74 @@ export function createConfiguration(options: {
     },
   });
 
-  const publicDefinition = ({ normalize: _normalize, minimumItems: _minimumItems, retainResetVersion: _retainResetVersion, organizationMayLoosenDefault: _organizationMayLoosenDefault, defaultFrom: _defaultFrom, ...definition }: ServerConfigDefinition): ConfigDefinition => definition;
+  const publicDefinition = ({
+    normalize: _normalize,
+    minimumItems: _minimumItems,
+    retainResetVersion: _retainResetVersion,
+    organizationMayLoosenDefault: _organizationMayLoosenDefault,
+    defaultFrom: _defaultFrom,
+    ...definition
+  }: ServerConfigDefinition): ConfigDefinition => definition;
   const service: ConfigurationService = {
     ...readerOf(repository),
     definitions: () => [...byKey.values()].map(publicDefinition),
-    definition: (key) => { const definition = byKey.get(key); return definition && publicDefinition(definition); },
+    definition: (key) => {
+      const definition = byKey.get(key);
+      return definition && publicDefinition(definition);
+    },
     async snapshot(at, keys) {
       // A single listAt statement already gives a consistent snapshot for settings independent of membership.
       const allowed = keys && new Set(keys);
-      const definitions = keys ? keys.flatMap(key => {
-        const definition = known(key);
-        const other = definition.defaultFrom?.key ?? definition.repeatInterval?.fallbackMinutes;
-        return other ? [definition, known(other)] : [definition];
-      }) : [...byKey.values()];
-      const hasGroup = definitions.some(d => d.scopes.includes("group"));
-      const hasDept = definitions.some(d => d.scopes.includes("department"));
+      const definitions = keys
+        ? keys.flatMap((key) => {
+            const definition = known(key);
+            const other = definition.defaultFrom?.key ?? definition.repeatInterval?.fallbackMinutes;
+            return other ? [definition, known(other)] : [definition];
+          })
+        : [...byKey.values()];
+      const hasGroup = definitions.some((d) => d.scopes.includes("group"));
+      const hasDept = definitions.some((d) => d.scopes.includes("department"));
       const full = hasGroup || hasDept;
 
       const read = async (store: Pick<ConfigRepository, "listAt" | "listExceptionOrders">) => {
         const groups = hasGroup ? await groupsAt(at, true) : [];
         const depts = hasDept ? await departmentsAt(at, true) : [];
         const places: ConfigPlaces = { organization: at.organization, installation: at.installation, user: at.user };
-        if (at.installation !== deploymentSettings.installation && definitions.some(definition => deploymentSwitch(definition) || deploymentChoice(definition))) {
-          places.installation = at.installation ? [at.installation, deploymentSettings.installation] : deploymentSettings.installation;
+        if (
+          at.installation !== deploymentSettings.installation &&
+          definitions.some((definition) => deploymentSwitch(definition) || deploymentChoice(definition))
+        ) {
+          places.installation = at.installation
+            ? [at.installation, deploymentSettings.installation]
+            : deploymentSettings.installation;
         }
         if (depts.length) places.department = depts.map((id) => placeOf("department", { ...at, department: id }));
         if (groups.length) places.group = groups.map((id) => placeOf("group", { ...at, group: id }));
         if (at.organization && at.user) places.user = [at.user, JSON.stringify([at.organization, at.user])];
         const [stored, orders] = await Promise.all([
           store.listAt(places),
-          at.organization && hasGroup ? store.listExceptionOrders(at.organization) : Promise.resolve([] as StoredExceptionOrder[]),
+          at.organization && hasGroup
+            ? store.listExceptionOrders(at.organization)
+            : Promise.resolve([] as StoredExceptionOrder[]),
         ]);
         const idOf = (scope: ConfigScope, id: string, key: string) => JSON.stringify([scope, id, key]);
         const entries = new Map(stored.map((entry) => [idOf(entry.scope, entry.scopeId, entry.key), entry]));
         const orderMap = new Map(orders.map((entry) => [entry.key, entry]));
         return readerOf(
-          { async get(scope, id, key) { return entries.get(idOf(scope, id, key)); } },
-          async (target) => target.organization === at.organization && target.user === at.user && target.group === at.group ? groups : [],
-          async (target) => target.organization === at.organization && target.user === at.user && target.department === at.department ? depts : [],
-          async (org, key) => org === at.organization ? orderMap.get(key) : undefined,
+          {
+            async get(scope, id, key) {
+              return entries.get(idOf(scope, id, key));
+            },
+          },
+          async (target) =>
+            target.organization === at.organization && target.user === at.user && target.group === at.group
+              ? groups
+              : [],
+          async (target) =>
+            target.organization === at.organization && target.user === at.user && target.department === at.department
+              ? depts
+              : [],
+          async (org, key) => (org === at.organization ? orderMap.get(key) : undefined),
         );
       };
       const reader = full
@@ -652,13 +882,20 @@ export function createConfiguration(options: {
         if (!allowed.has(key)) throw new Error(`Setting ${key} was not requested in this snapshot.`);
       };
       return {
-        async resolve(key, at, below) { check(key); return reader.resolve(key, at, below); },
-        async stored(key, scope, at) { check(key); return reader.stored(key, scope, at); },
+        async resolve(key, at, below) {
+          check(key);
+          return reader.resolve(key, at, below);
+        },
+        async stored(key, scope, at) {
+          check(key);
+          return reader.stored(key, scope, at);
+        },
       };
     },
     async value(key, at = {}) {
       const definition = known(key);
-      if (definition.type === "secret") throw new WorkspaceError("invalid_input", `${key} is a secret: read it with secret().`);
+      if (definition.type === "secret")
+        throw new WorkspaceError("invalid_input", `${key} is a secret: read it with secret().`);
       return (await service.resolve(key, at)).value as never;
     },
     async secret(key, at = {}) {
@@ -668,7 +905,9 @@ export function createConfiguration(options: {
       const last = [...found].reverse().find((entry) => entry.value !== undefined);
       if (!last) return undefined;
       // The deployment's secrets come from its environment as they are; the stored ones are references.
-      return last.layer === "file" || last.layer === "environment" ? String(last.value) : secrets.read(String(last.value));
+      return last.layer === "file" || last.layer === "environment"
+        ? String(last.value)
+        : secrets.read(String(last.value));
     },
     async inspectMember(key, at, projection, resolve) {
       const definition = known(key);
@@ -684,12 +923,24 @@ export function createConfiguration(options: {
       const { id, definition, value } = await plan(key, scope, at, request);
       const current = await ownValue(repository, definition, scope, at);
       const proposed: StoredSetting = {
-        scope, scopeId: id, key, value: value === undefined ? null : JSON.stringify(definition.type === "secret" ? "secret:00000000-0000-0000-0000-000000000000" : value),
-        lock: request.lock === undefined ? current?.lock ?? null : request.lock,
-        changedAt: now(), changedBy: request.actor, version: (current?.version ?? 0) + 1,
+        scope,
+        scopeId: id,
+        key,
+        value:
+          value === undefined
+            ? null
+            : JSON.stringify(definition.type === "secret" ? "secret:00000000-0000-0000-0000-000000000000" : value),
+        lock: request.lock === undefined ? (current?.lock ?? null) : request.lock,
+        changedAt: now(),
+        changedBy: request.actor,
+        version: (current?.version ?? 0) + 1,
       };
-      return readerOf({ get: (layer, target, setting) => layer === scope && target === id && setting === key
-        ? Promise.resolve(proposed) : repository.get(layer, target, setting) }).resolve(key, evaluateAt ?? at);
+      return readerOf({
+        get: (layer, target, setting) =>
+          layer === scope && target === id && setting === key
+            ? Promise.resolve(proposed)
+            : repository.get(layer, target, setting),
+      }).resolve(key, evaluateAt ?? at);
     },
     async change(key, scope, at, request, context) {
       const [changed] = await service.changeMany(scope, at, [{ ...request, key }], context);
@@ -710,17 +961,39 @@ export function createConfiguration(options: {
           const current = await ownValue(store, definition, scope, at);
           const version = current?.version ?? 0;
           if (version !== request.expectedVersion) {
-            throw new WorkspaceError("conflict", `${key} was changed by someone else since it was read (version ${version}, read at ${request.expectedVersion}). Read it again before saving.`);
+            throw new WorkspaceError(
+              "conflict",
+              `${key} was changed by someone else since it was read (version ${version}, read at ${request.expectedVersion}). Read it again before saving.`,
+            );
           }
           let json: string | null = null;
           if (value !== undefined) {
             // A secret is sealed under the reference the place had, as its next version, or under a new one.
             const previous = current?.value ? JSON.parse(current.value) : undefined;
-            json = JSON.stringify(definition.type === "secret" ? await secrets.write(String(value), isSecretReference(previous) ? previous : undefined, store) : value);
+            json = JSON.stringify(
+              definition.type === "secret"
+                ? await secrets.write(String(value), isSecretReference(previous) ? previous : undefined, store)
+                : value,
+            );
           }
-          const lock = request.lock === undefined ? current?.lock ?? null : request.lock;
-          const change: SettingChange = { scope, scopeId: id, key, value: json, lock, version: version + 1, changedBy: request.actor, changedAt: now() };
-          if (json === null && lock === null && !definition.retainResetVersion && !definition.scopes.includes("group") && !definition.scopes.includes("department")) {
+          const lock = request.lock === undefined ? (current?.lock ?? null) : request.lock;
+          const change: SettingChange = {
+            scope,
+            scopeId: id,
+            key,
+            value: json,
+            lock,
+            version: version + 1,
+            changedBy: request.actor,
+            changedAt: now(),
+          };
+          if (
+            json === null &&
+            lock === null &&
+            !definition.retainResetVersion &&
+            !definition.scopes.includes("group") &&
+            !definition.scopes.includes("department")
+          ) {
             await store.remove(scope, id, key);
           } else {
             await store.put(change);
@@ -733,7 +1006,8 @@ export function createConfiguration(options: {
         const orderLookup: OrderLookup = (org, settingKey) => store.exceptionOrder(org, settingKey);
         for (const [module, listener] of listeners) {
           const own = changed.filter(({ key }) => key.startsWith(`${module}.`));
-          if (own.length) await listener(scope, at, own, readerOf(store, groupsAt, departmentsAt, orderLookup, true), context);
+          if (own.length)
+            await listener(scope, at, own, readerOf(store, groupsAt, departmentsAt, orderLookup, true), context);
         }
         return changed;
       });
@@ -747,7 +1021,8 @@ export function createConfiguration(options: {
     async history(key, scope, at) {
       const definition = known(key);
       const own = await repository.history(scope, placeOf(scope, at, definition), key);
-      if (scope !== "user" || (!definition.scopes.includes("group") && !definition.scopes.includes("department"))) return own.map((change) => state(definition, change));
+      if (scope !== "user" || (!definition.scopes.includes("group") && !definition.scopes.includes("department")))
+        return own.map((change) => state(definition, change));
       // Once this organization has its own override, its history branches from the global user's earlier history.
       const first = own.at(-1);
       const legacy = await repository.history("user", at.user!, key);
@@ -761,7 +1036,13 @@ export function createConfiguration(options: {
       }
       const stored = await repository.exceptionOrder(organization, key);
       return stored
-        ? { key, groupIds: [...stored.groupIds], version: stored.version, updatedBy: stored.updatedBy, updatedAt: stored.updatedAt }
+        ? {
+            key,
+            groupIds: [...stored.groupIds],
+            version: stored.version,
+            updatedBy: stored.updatedBy,
+            updatedAt: stored.updatedAt,
+          }
         : { key, groupIds: [], version: 0 };
     },
     async setExceptionOrder(organization, key, request) {
@@ -781,7 +1062,10 @@ export function createConfiguration(options: {
         const current = await store.exceptionOrder(organization, key);
         const version = current?.version ?? 0;
         if (request.expectedVersion !== undefined && version !== request.expectedVersion) {
-          throw new WorkspaceError("conflict", `The exception order for ${key} was changed since it was read (version ${version}, read at ${request.expectedVersion}).`);
+          throw new WorkspaceError(
+            "conflict",
+            `The exception order for ${key} was changed since it was read (version ${version}, read at ${request.expectedVersion}).`,
+          );
         }
         const next: StoredExceptionOrder = {
           workspaceId: organization,
@@ -819,7 +1103,9 @@ export function createConfiguration(options: {
       if (!departmentIds.length) return [];
       const scopeIds = [...new Set(departmentIds)].map((id) => JSON.stringify([organization, id]));
       const rows = await repository.listAt({ department: scopeIds });
-      return [...new Set(rows.filter((entry) => entry.value !== null || entry.lock !== null).map((entry) => entry.key))].sort();
+      return [
+        ...new Set(rows.filter((entry) => entry.value !== null || entry.lock !== null).map((entry) => entry.key)),
+      ].sort();
     },
     notifyChanged(organization, keys) {
       if (!notices || !keys.length) return;

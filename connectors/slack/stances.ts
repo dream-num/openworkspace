@@ -3,10 +3,12 @@ import {
   encodePlatformStanceValue,
   PLATFORM_STANCE_BUTTONS,
   platformStanceFooter,
-  type PlatformReplyTarget,
-  type PlatformRequest,
-  type PlatformStanceAction,
-  type PlatformStanceProposalPrompt,
+} from "@open-workspace/core/chat-platform";
+import type {
+  PlatformReplyTarget,
+  PlatformRequest,
+  PlatformStanceAction,
+  PlatformStanceProposalPrompt,
 } from "@open-workspace/core/chat-platform";
 import { slackOrigin } from "./requests.ts";
 
@@ -19,8 +21,7 @@ import { slackOrigin } from "./requests.ts";
  * Emoji reactions NEVER parse as stances.
  */
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
 export function buildSlackStanceBlocks(prompt: PlatformStanceProposalPrompt): Record<string, unknown>[] {
@@ -96,9 +97,7 @@ export function parseSlackStanceAction(payload: unknown, botUserId?: string): Pl
 
   const actions = Array.isArray(payload.actions) ? payload.actions.filter(isRecord) : [];
   const stanceAction = actions.find(
-    (a) =>
-      a.block_id === "ow_stance" ||
-      (typeof a.action_id === "string" && a.action_id.startsWith("ow_stance_")),
+    (a) => a.block_id === "ow_stance" || (typeof a.action_id === "string" && a.action_id.startsWith("ow_stance_")),
   );
   if (!stanceAction) return undefined;
 
@@ -118,11 +117,19 @@ export function parseSlackStanceAction(payload: unknown, botUserId?: string): Pl
   let questionText = decoded.questionText;
   if (isRecord(payload.state) && isRecord(payload.state.values)) {
     const condBlock = payload.state.values.ow_stance_condition;
-    if (isRecord(condBlock) && isRecord(condBlock.ow_stance_condition_input) && nonEmpty(condBlock.ow_stance_condition_input.value)) {
+    if (
+      isRecord(condBlock) &&
+      isRecord(condBlock.ow_stance_condition_input) &&
+      nonEmpty(condBlock.ow_stance_condition_input.value)
+    ) {
       conditionText = condBlock.ow_stance_condition_input.value.trim();
     }
     const qBlock = payload.state.values.ow_stance_question;
-    if (isRecord(qBlock) && isRecord(qBlock.ow_stance_question_input) && nonEmpty(qBlock.ow_stance_question_input.value)) {
+    if (
+      isRecord(qBlock) &&
+      isRecord(qBlock.ow_stance_question_input) &&
+      nonEmpty(qBlock.ow_stance_question_input.value)
+    ) {
       questionText = qBlock.ow_stance_question_input.value.trim();
     }
   }

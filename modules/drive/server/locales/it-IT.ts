@@ -12,5 +12,5 @@ export default {
   "drive.creation.kind.folder": "Cartella",
   "drive.creation.kind.upload": "Caricamento di file",
   "drive.nearby.off": "La tua organizzazione non consente di prendere file dai computer vicini.",
-  "drive.approvals.categoryUnavailable": "Le categorie aziendali non sono disponibili. Rimuovi la categoria e riprova."
+  "drive.approvals.categoryUnavailable": "Le categorie aziendali non sono disponibili. Rimuovi la categoria e riprova.",
 };

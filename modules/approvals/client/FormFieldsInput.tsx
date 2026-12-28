@@ -1,25 +1,28 @@
-import { FormattedTextEditor } from "@open-workspace/client-core/ui/FormattedText";
-import { displayMoney } from "@open-workspace/client-core/localization";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayMoney } from "@open-workspace/client-core/localization";
+import { DepartmentPicker } from "@open-workspace/client-core/people/DepartmentPicker";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
+import { FormattedTextEditor } from "@open-workspace/client-core/ui/FormattedText";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { ChevronLeft, ChevronRight, Plus, Star, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { starterChoice } from "@open-workspace/core/approval-starters";
 import {
   approvalFormFieldsOf,
   normalizeFieldOptions,
   toSharedFormDefinition,
   validateAndComputeFormValues,
-  type ApprovalFormField,
-  type ApprovalFormSchema,
 } from "@open-workspace/core/approvals";
-import { nextSectionFrom, orderedSectionsOf, type CurrencyAnswer, type FileUploadAnswerItem, type FormAnswers, type LineItemsAnswer } from "@open-workspace/core/forms";
-import { starterChoice } from "@open-workspace/core/approval-starters";
+import type { ApprovalFormField, ApprovalFormSchema } from "@open-workspace/core/approvals";
+import { nextSectionFrom, orderedSectionsOf } from "@open-workspace/core/forms";
+import type { CurrencyAnswer, FileUploadAnswerItem, FormAnswers, LineItemsAnswer } from "@open-workspace/core/forms";
+import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { approvalsApi } from "./api";
+import type { DepartmentOption } from "./api";
 import { AttachFiles } from "./ApprovalMaterials";
-import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { DepartmentPicker } from "@open-workspace/client-core/people/DepartmentPicker";
 import { DateField } from "./DateField";
-import { approvalsApi, type DepartmentOption } from "./api";
 
 interface FormFieldsInputProps {
   schema: ApprovalFormSchema;
@@ -34,13 +37,21 @@ interface FormFieldsInputProps {
 function ChoiceGrid({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="ap-table-scroll">
-      <table className="ap-table" aria-label={label}>{children}</table>
+      <table className="ap-table" aria-label={label}>
+        {children}
+      </table>
     </div>
   );
 }
 
 export function FormFieldsInput({
-  schema, values, onChange, disabled, templateSlug = "", fieldErrors = [], submitted,
+  schema,
+  values,
+  onChange,
+  disabled,
+  templateSlug = "",
+  fieldErrors = [],
+  submitted,
 }: FormFieldsInputProps) {
   const locale = useLocale();
   const [touched, setTouched] = useState<string[]>([]);
@@ -55,9 +66,9 @@ export function FormFieldsInput({
   const [personLabels, setPersonLabels] = useState<Record<string, string>>({});
   const [otherInputs, setOtherInputs] = useState<Record<string, string>>({});
 
-  useEffect(() => {
+  if (useInputsChanged(schema)) {
     setSectionStack([0]);
-  }, [schema]);
+  }
 
   useEffect(() => {
     if (!fields.some((f) => f.type === "department")) return;
@@ -120,9 +131,7 @@ export function FormFieldsInput({
 
   const currentSectionQuestions = useMemo(() => {
     if (!currentSection) return [];
-    return shared.questions
-      .filter((q) => q.sectionId === currentSection.id)
-      .sort((a, b) => a.order - b.order);
+    return shared.questions.filter((q) => q.sectionId === currentSection.id).sort((a, b) => a.order - b.order);
   }, [shared.questions, currentSection]);
 
   const stepDecision = useMemo(() => {
@@ -137,13 +146,17 @@ export function FormFieldsInput({
     if (field.type === "line_items") {
       const selected = schema.currencyFieldId && values[schema.currencyFieldId];
       const selectedCurrency = typeof selected === "string" && selected ? selected : undefined;
-      const columns = field.lineItemColumns ?? field.columns ?? [
-        { id: "description", label: t("approvals.form.lineDescription"), type: "text" as const, required: true },
-        { id: "quantity", label: t("approvals.form.lineQty"), type: "number" as const, required: true },
-        { id: "unitPrice", label: t("approvals.form.lineUnitPrice"), type: "currency" as const, required: true },
-      ];
-      const monetary = field.lineItemCurrency || columns.some(column => column.type === "currency") ||
-        schema.amountFieldId === field.id || (field.totalFieldId && schema.amountFieldId === field.totalFieldId);
+      const columns = field.lineItemColumns ??
+        field.columns ?? [
+          { id: "description", label: t("approvals.form.lineDescription"), type: "text" as const, required: true },
+          { id: "quantity", label: t("approvals.form.lineQty"), type: "number" as const, required: true },
+          { id: "unitPrice", label: t("approvals.form.lineUnitPrice"), type: "currency" as const, required: true },
+        ];
+      const monetary =
+        field.lineItemCurrency ||
+        columns.some((column) => column.type === "currency") ||
+        schema.amountFieldId === field.id ||
+        (field.totalFieldId && schema.amountFieldId === field.totalFieldId);
       const isObjectValue = Boolean(val && typeof val === "object" && !Array.isArray(val) && "rows" in val);
       const rows: Record<string, unknown>[] = Array.isArray(val)
         ? (val as Record<string, unknown>[])
@@ -159,7 +172,11 @@ export function FormFieldsInput({
             : undefined;
       const emitRows = (nextRows: Record<string, unknown>[]) => {
         if (isObjectValue || (field.lineItemColumns && !field.columns)) {
-          setField(field.id, { rows: nextRows, total: 0, ...(field.lineItemCurrency ? { currency: field.lineItemCurrency } : {}) });
+          setField(field.id, {
+            rows: nextRows,
+            total: 0,
+            ...(field.lineItemCurrency ? { currency: field.lineItemCurrency } : {}),
+          });
         } else {
           setField(field.id, nextRows);
         }
@@ -202,7 +219,11 @@ export function FormFieldsInput({
                       value={row[col.id] === undefined || row[col.id] === null ? "" : String(row[col.id])}
                       disabled={disabled}
                       onChange={(e) =>
-                        updateCell(idx, col.id, isNum ? (e.target.value === "" ? "" : Number(e.target.value)) : e.target.value)
+                        updateCell(
+                          idx,
+                          col.id,
+                          isNum ? (e.target.value === "" ? "" : Number(e.target.value)) : e.target.value,
+                        )
                       }
                     />
                   </label>
@@ -221,7 +242,10 @@ export function FormFieldsInput({
           {monetary && typeof lineTotal === "number" && (
             <small className="ap-muted">
               {t("approvals.preview.total", {
-                amount: displayMoney(lineTotal, field.lineItemCurrency ?? selectedCurrency ?? schema.defaultCurrency ?? "USD"),
+                amount: displayMoney(
+                  lineTotal,
+                  field.lineItemCurrency ?? selectedCurrency ?? schema.defaultCurrency ?? "USD",
+                ),
               })}
             </small>
           )}
@@ -230,12 +254,22 @@ export function FormFieldsInput({
     }
 
     if (field.type === "paragraph") {
-      return <div key={field.id} className="ap-field">
-        <span>{field.label}{field.required ? " *" : ""}</span>
-        <FormattedTextEditor label={field.label} value={typeof val === "string" ? val : ""}
-          placeholder={field.placeholder} disabled={disabled || field.readOnly} onChange={text => setField(field.id, text)}/>
-        {field.description && <small className="ap-muted">{field.description}</small>}
-      </div>;
+      return (
+        <div key={field.id} className="ap-field">
+          <span>
+            {field.label}
+            {field.required ? " *" : ""}
+          </span>
+          <FormattedTextEditor
+            label={field.label}
+            value={typeof val === "string" ? val : ""}
+            placeholder={field.placeholder}
+            disabled={disabled || field.readOnly}
+            onChange={(text) => setField(field.id, text)}
+          />
+          {field.description && <small className="ap-muted">{field.description}</small>}
+        </div>
+      );
     }
 
     if (field.type === "multiple_choice") {
@@ -298,7 +332,9 @@ export function FormFieldsInput({
       const strVal = typeof val === "string" ? val : "";
       const optionLabels = options.map((o) => o.label);
       const isCustomOther = Boolean(field.allowOther && strVal && !optionLabels.includes(strVal));
-      const selectValue = isCustomOther ? "__other__" : (strVal || (field.type === "single_select" ? (options[0]?.label ?? "") : ""));
+      const selectValue = isCustomOther
+        ? "__other__"
+        : strVal || (field.type === "single_select" ? (options[0]?.label ?? "") : "");
       return (
         <div key={field.id} className="ap-field">
           <label className="ap-field">
@@ -366,9 +402,7 @@ export function FormFieldsInput({
                   checked={selected.includes(opt.label)}
                   disabled={disabled || field.readOnly}
                   onChange={(e) => {
-                    const next = e.target.checked
-                      ? [...selected, opt.label]
-                      : selected.filter((x) => x !== opt.label);
+                    const next = e.target.checked ? [...selected, opt.label] : selected.filter((x) => x !== opt.label);
                     setField(field.id, next);
                   }}
                 />
@@ -485,8 +519,12 @@ export function FormFieldsInput({
           <ChoiceGrid label={field.label}>
             <thead>
               <tr>
-                <th />
-                {cols.map((c) => <th scope="col" key={c.id}>{c.label}</th>)}
+                <th scope="col" aria-label={field.label} />
+                {cols.map((c) => (
+                  <th scope="col" key={c.id}>
+                    {c.label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -517,7 +555,10 @@ export function FormFieldsInput({
     if (field.type === "checkbox_grid") {
       const rows = field.gridRows ?? [];
       const cols = field.gridColumns ?? [];
-      const map = (typeof val === "object" && val !== null && !Array.isArray(val) ? val : {}) as Record<string, string[]>;
+      const map = (typeof val === "object" && val !== null && !Array.isArray(val) ? val : {}) as Record<
+        string,
+        string[]
+      >;
       return (
         <div key={field.id} className="ap-field">
           <span>
@@ -527,8 +568,12 @@ export function FormFieldsInput({
           <ChoiceGrid label={field.label}>
             <thead>
               <tr>
-                <th />
-                {cols.map((c) => <th scope="col" key={c.id}>{c.label}</th>)}
+                <th scope="col" aria-label={field.label} />
+                {cols.map((c) => (
+                  <th scope="col" key={c.id}>
+                    {c.label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -608,10 +653,18 @@ export function FormFieldsInput({
       const currentDept = typeof val === "string" ? val : "";
       return (
         <div key={field.id} className="ap-field">
-          <span>{field.label}{field.required ? " *" : ""}</span>
-          <DepartmentPicker items={departments} label={field.label} ids={currentDept ? [currentDept] : []}
-            disabled={disabled || field.readOnly} empty={field.placeholder ?? t("approvals.form.selectDepartment")}
-            onChange={ids => setField(field.id, ids[0] ?? "")}/>
+          <span>
+            {field.label}
+            {field.required ? " *" : ""}
+          </span>
+          <DepartmentPicker
+            items={departments}
+            label={field.label}
+            ids={currentDept ? [currentDept] : []}
+            disabled={disabled || field.readOnly}
+            empty={field.placeholder ?? t("approvals.form.selectDepartment")}
+            onChange={(ids) => setField(field.id, ids[0] ?? "")}
+          />
           {field.description && <small className="ap-muted">{field.description}</small>}
         </div>
       );
@@ -619,26 +672,51 @@ export function FormFieldsInput({
 
     if (field.type === "file_upload" || field.type === "file") {
       // A saved legacy file field may still contain a single Drive id.
-      const items: FileUploadAnswerItem[] = typeof val === "string" && val
-        ? [{ driveFileId: val, uploadId: val, fileName: val, mediaType: "application/octet-stream", sizeBytes: 0 }]
-        : Array.isArray(val) ? val : [];
+      const items: FileUploadAnswerItem[] =
+        typeof val === "string" && val
+          ? [{ driveFileId: val, uploadId: val, fileName: val, mediaType: "application/octet-stream", sizeBytes: 0 }]
+          : Array.isArray(val)
+            ? val
+            : [];
       return (
         <div key={field.id} className="ap-field">
           <span>
             {field.label}
             {field.required ? " *" : ""}
           </span>
-          {items.map((item, index) => <div className="am-row" key={item.driveFileId}>
-            <span>{item.fileName}</span>
-            <IconButton icon={X} label={t("approvals.materials.remove", { name: item.fileName })}
-              disabled={disabled || field.readOnly} onClick={() => setField(field.id, items.filter((_, i) => i !== index))}/>
-          </div>)}
-          <AttachFiles already={items.map(item => item.driveFileId)} disabled={disabled || field.readOnly}
+          {items.map((item, index) => (
+            <div className="am-row" key={item.driveFileId}>
+              <span>{item.fileName}</span>
+              <IconButton
+                icon={X}
+                label={t("approvals.materials.remove", { name: item.fileName })}
+                disabled={disabled || field.readOnly}
+                onClick={() =>
+                  setField(
+                    field.id,
+                    items.filter((_, i) => i !== index),
+                  )
+                }
+              />
+            </div>
+          ))}
+          <AttachFiles
+            already={items.map((item) => item.driveFileId)}
+            disabled={disabled || field.readOnly}
             limit={field.validation?.maxFiles ?? 5}
-            onPick={files => setField(field.id, [...items, ...files.map(file => ({
-              uploadId: file.id, driveFileId: file.id, fileName: file.name,
-              mediaType: file.mediaType || "application/octet-stream", sizeBytes: file.size ?? 0,
-            }))])}/>
+            onPick={(files) =>
+              setField(field.id, [
+                ...items,
+                ...files.map((file) => ({
+                  uploadId: file.id,
+                  driveFileId: file.id,
+                  fileName: file.name,
+                  mediaType: file.mediaType || "application/octet-stream",
+                  sizeBytes: file.size ?? 0,
+                })),
+              ])
+            }
+          />
           {field.description && <small className="ap-muted">{field.description}</small>}
         </div>
       );
@@ -731,7 +809,9 @@ export function FormFieldsInput({
       {isMultiSection && currentSection && (
         <div className="ap-section-box ap-section-tonal">
           <div className="ap-row" style={{ justifyContent: "space-between" }}>
-            <strong>{currentSection.title || t("approvals.form.sectionFallback", { num: String(currentIdx + 1) })}</strong>
+            <strong>
+              {currentSection.title || t("approvals.form.sectionFallback", { num: String(currentIdx + 1) })}
+            </strong>
             <span className="ap-pill">
               {t("approvals.form.sectionProgress", { current: String(currentIdx + 1), total: String(sections.length) })}
             </span>
@@ -741,23 +821,36 @@ export function FormFieldsInput({
       )}
 
       {visibleFields.map((field) => {
-        const errors = submitted || touched.includes(field.id) ? fieldErrors.filter(error => error.fieldId === field.id) : [];
+        const errors =
+          submitted || touched.includes(field.id) ? fieldErrors.filter((error) => error.fieldId === field.id) : [];
         return (
-          <div key={field.id} data-invalid={errors.length > 0 || undefined} onBlur={(event) => {
-            // Inserting an error between pointer-down and click can move the action out from under the pointer.
-            if (event.relatedTarget instanceof HTMLButtonElement) return;
-            if (!event.currentTarget.contains(event.relatedTarget)) {
-              setTouched(previous => previous.includes(field.id) ? previous : [...previous, field.id]);
-            }
-          }}>
+          <div
+            key={field.id}
+            data-invalid={errors.length > 0 || undefined}
+            onBlur={(event) => {
+              // Inserting an error between pointer-down and click can move the action out from under the pointer.
+              if (event.relatedTarget instanceof HTMLButtonElement) return;
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                setTouched((previous) => (previous.includes(field.id) ? previous : [...previous, field.id]));
+              }
+            }}
+          >
             {renderField(field)}
-            {errors.map(({ message }, index) => <div key={index} role="alert" className="ap-error">{message}</div>)}
+            {errors.map(({ message }, index) => (
+              <div key={index} role="alert" className="ap-error">
+                {message}
+              </div>
+            ))}
           </div>
         );
       })}
-      {submitted && isMultiSection && fieldErrors.some(error => !visibleFields.some(field => field.id === error.fieldId)) && (
-        <p className="ap-error" role="alert">{t("approvals.preview.otherSection")}</p>
-      )}
+      {submitted &&
+        isMultiSection &&
+        fieldErrors.some((error) => !visibleFields.some((field) => field.id === error.fieldId)) && (
+          <p className="ap-error" role="alert">
+            {t("approvals.preview.otherSection")}
+          </p>
+        )}
 
       {isMultiSection && (
         <div className="ap-row" style={{ justifyContent: "space-between", marginTop: 4 }}>

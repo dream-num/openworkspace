@@ -22,11 +22,11 @@ export type ToClient =
   /** Whether something else waits for this document that no page has. */
   | { more: string }
   | {
-    /** Changes of a document as the workspace said them. */
-    changes?: { unit: string; revision: number; change: object }[];
-    /** What waits in a place, or `null` where nothing does any more. */
-    unsent?: { slot: string; record: UnsentRecord | null }[];
-  };
+      /** Changes of a document as the workspace said them. */
+      changes?: { unit: string; revision: number; change: object }[];
+      /** What waits in a place, or `null` where nothing does any more. */
+      unsent?: { slot: string; record: UnsentRecord | null }[];
+    };
 export interface FromClient {
   n: number;
   /** Whether it is on the computer now. */

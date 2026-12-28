@@ -1,9 +1,9 @@
+import { token } from "@open-workspace/server-core/module";
 import type { ICommentDatabaseAdapter } from "@univerjs-pro/collaboration-comment-service";
 import type { IFileBlobStore, IFileDatabaseAdapter } from "@univerjs-pro/collaboration-file-service";
 import type { IHistoryDatabaseAdapter } from "@univerjs-pro/collaboration-history-service";
 import type { IDatabaseAdapter } from "@univerjs-pro/collaboration-service";
 import type { IWorktreeDatabaseAdapter } from "@univerjs-pro/collaboration-worktree-service";
-import { token } from "@open-workspace/server-core/module";
 
 /*
  * Where the Univer Server SDK keeps the documents it collaborates on, the index of their versions, their comments
@@ -33,4 +33,7 @@ export interface CollaborationStorage {
   notes?: string[];
 }
 
-export const COLLABORATION_STORAGE = token<CollaborationStorage>("exchange.collaboration-storage", "where the Univer Server SDK keeps documents and file records");
+export const COLLABORATION_STORAGE = token<CollaborationStorage>(
+  "exchange.collaboration-storage",
+  "where the Univer Server SDK keeps documents and file records",
+);

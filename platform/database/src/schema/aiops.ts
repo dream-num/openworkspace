@@ -93,11 +93,36 @@ const migration664 = () => `
 `;
 
 export const aiopsMigrations: Migration[] = [
-  { id: 660, name: "admin: correlated operational incidents (BP63 Part O)", sqlite: migration660("INTEGER"), postgres: migration660("BIGINT") },
-  { id: 661, name: "admin: operations runbook effectiveness stats (BP63 Part O)", sqlite: migration661("INTEGER"), postgres: migration661("BIGINT") },
-  { id: 662, name: "admin: daily patrol runs and predictions (BP63 Part O)", sqlite: migration662("INTEGER"), postgres: migration662("BIGINT") },
-  { id: 663, name: "admin: organization-wide emergency stop state (BP63 Part O)", sqlite: migration663("INTEGER"), postgres: migration663("BIGINT") },
-  { id: 664, name: "admin: incident privilege routing recipients and index (BP63 Part O)", sqlite: migration664(), postgres: migration664() },
+  {
+    id: 660,
+    name: "admin: correlated operational incidents (BP63 Part O)",
+    sqlite: migration660("INTEGER"),
+    postgres: migration660("BIGINT"),
+  },
+  {
+    id: 661,
+    name: "admin: operations runbook effectiveness stats (BP63 Part O)",
+    sqlite: migration661("INTEGER"),
+    postgres: migration661("BIGINT"),
+  },
+  {
+    id: 662,
+    name: "admin: daily patrol runs and predictions (BP63 Part O)",
+    sqlite: migration662("INTEGER"),
+    postgres: migration662("BIGINT"),
+  },
+  {
+    id: 663,
+    name: "admin: organization-wide emergency stop state (BP63 Part O)",
+    sqlite: migration663("INTEGER"),
+    postgres: migration663("BIGINT"),
+  },
+  {
+    id: 664,
+    name: "admin: incident privilege routing recipients and index (BP63 Part O)",
+    sqlite: migration664(),
+    postgres: migration664(),
+  },
 ];
 
 export const aiopsTables = [

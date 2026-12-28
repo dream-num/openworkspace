@@ -80,7 +80,7 @@ export const arSAUnitComparisonViewerMessages = {
     emptyText: "(فارغ)",
     noActiveSheet: "لا توجد ورقة نشطة",
     noCompareData: "لا توجد بيانات للمقارنة",
-    row: (index) => `الصف`,
+    row: (_index) => `الصف`,
     styles: "الأنماط",
     workbookRoot: "مصنف",
     titles: {

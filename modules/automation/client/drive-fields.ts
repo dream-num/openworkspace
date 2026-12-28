@@ -1,13 +1,29 @@
+import { driveTargets } from "@open-workspace/automation-contracts/action-inputs";
+import type { DriveTarget } from "@open-workspace/automation-contracts/action-inputs";
+import type { FilePickerOptions } from "@open-workspace/core/file-sending";
 import { isContainer } from "@open-workspace/core/files";
 import { fileIdInRoute } from "@open-workspace/core/navigation";
-import type { FilePickerOptions } from "@open-workspace/core/file-sending";
-import { driveTargets, type DriveTarget } from "@open-workspace/automation-contracts/action-inputs";
-export { driveAttachments, driveTarget, driveTargets, type DriveTarget } from "@open-workspace/automation-contracts/action-inputs";
+export {
+  driveAttachments,
+  driveTarget,
+  driveTargets,
+  type DriveTarget,
+} from "@open-workspace/automation-contracts/action-inputs";
 
 const labels: Record<string, string> = {
-  sources: "sources", sourceFiles: "sources", sourceFileId: "source", source: "source", sample: "sample",
-  files: "files", ids: "files", fileIds: "files", selectedFileIds: "files", attachments: "attachments",
-  destinationFolderId: "destination", targetFolderId: "destination", supersedesFileId: "supersedes",
+  sources: "sources",
+  sourceFiles: "sources",
+  sourceFileId: "source",
+  source: "source",
+  sample: "sample",
+  files: "files",
+  ids: "files",
+  fileIds: "files",
+  selectedFileIds: "files",
+  attachments: "attachments",
+  destinationFolderId: "destination",
+  targetFolderId: "destination",
+  supersedesFileId: "supersedes",
 };
 
 /** Field, card and validation message all name the same resource, including actions with several file inputs. */

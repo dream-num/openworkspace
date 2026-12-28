@@ -94,7 +94,8 @@ export default {
   "drive.adminFiles.from.policy": "组织的政策",
   "drive.adminFiles.fromFolder": "上层文件夹",
   "drive.adminFiles.inTrash": "在回收站中",
-  "drive.adminFiles.lead": "查找组织中的任意文件、文件夹或共享云端硬盘，无论所有者是谁。你可以查看谁有访问权限和它的设置，更改并锁定设置，移除某人的访问权限，以及把它转交给其他所有者，而无需打开它。你查看和更改的内容都会记录在审核日志中。",
+  "drive.adminFiles.lead":
+    "查找组织中的任意文件、文件夹或共享云端硬盘，无论所有者是谁。你可以查看谁有访问权限和它的设置，更改并锁定设置，移除某人的访问权限，以及把它转交给其他所有者，而无需打开它。你查看和更改的内容都会记录在审核日志中。",
   "drive.adminFiles.location": "位置",
   "drive.adminFiles.lock": "锁定",
   "drive.adminFiles.lockName": "锁定“{setting}”",
@@ -136,7 +137,8 @@ export default {
   "drive.adminFiles.top": "位于所有者文件的顶层",
   "drive.adminFiles.transfer": "转移所有权",
   "drive.adminFiles.transferButton": "转移",
-  "drive.adminFiles.transferLead": "用于所有者已离开或无法联系的文件。新所有者会获得它；原所有者只要仍属于组织，就可以继续编辑。文件夹里的内容仍归各自的所有者。",
+  "drive.adminFiles.transferLead":
+    "用于所有者已离开或无法联系的文件。新所有者会获得它；原所有者只要仍属于组织，就可以继续编辑。文件夹里的内容仍归各自的所有者。",
   "drive.adminFiles.type": "类型",
   "drive.adminFiles.unlock": "解除锁定",
   "drive.adminFiles.value": "允许",
@@ -345,7 +347,8 @@ export default {
   "drive.protected": "受保护：只能在已批准的浏览器中打开",
   "drive.askForThisBrowser": "申请在此浏览器中打开",
   "drive.protected.title": "受保护的文件",
-  "drive.protected.lead": "受保护的共享云端硬盘、文件夹或文件中的内容只能在审批人批准的浏览器中打开，并且会不时重新验证安全密钥或设备锁。应用、代理和命令行无法获取这些内容；名称仍会显示在列表中。",
+  "drive.protected.lead":
+    "受保护的共享云端硬盘、文件夹或文件中的内容只能在审批人批准的浏览器中打开，并且会不时重新验证安全密钥或设备锁。应用、代理和命令行无法获取这些内容；名称仍会显示在列表中。",
   "drive.protected.places": "受保护的位置",
   "drive.protected.place": "共享云端硬盘、文件夹或表格",
   "drive.protected.choose": "请选择…",
@@ -488,7 +491,8 @@ export default {
   "drive.space.nothing": "没有释放任何空间：文件现在使用着它的所有图片。",
   "drive.space.confirmTitle": "释放 {size}？",
   "drive.space.confirmCurrent": "当前内容完全不变。",
-  "drive.space.confirmVersions": "旧版本会将这些图片显示为已移除；恢复旧版本、撤消对图片的删除或粘贴之前剪切的图片时也是如此。",
+  "drive.space.confirmVersions":
+    "旧版本会将这些图片显示为已移除；恢复旧版本、撤消对图片的删除或粘贴之前剪切的图片时也是如此。",
   "drive.space.confirmForGood": "此操作无法撤消。",
   "drive.approvals.heading": "审批与版本历史",
   "drive.approvals.requestAction": "发起审批",
@@ -724,11 +728,13 @@ export default {
   "drive.desk.makeOne": "新建{kind}",
   "drive.desk.sample.person": "陈琳",
   "drive.desk.sample.scope": "发布候选范围",
-  "drive.desk.sample.scopeText": "这一版只放三件事，其余挪到一月。\n放进来的\n结账改版：三种付款方式都已经走通，还差退款页的文案。\n新版首页：标题已定，等设计确认首屏图片。\n离线缓存：弱网下打开时间从 4.2 秒降到 1.1 秒。",
+  "drive.desk.sample.scopeText":
+    "这一版只放三件事，其余挪到一月。\n放进来的\n结账改版：三种付款方式都已经走通，还差退款页的文案。\n新版首页：标题已定，等设计确认首屏图片。\n离线缓存：弱网下打开时间从 4.2 秒降到 1.1 秒。",
   "drive.desk.sample.budget": "Q1 预算",
   "drive.desk.sample.launch": "上线宣讲",
   "drive.desk.sample.report": "压测报告",
-  "drive.desk.sample.reportText": "吞吐稳定在每秒 1,240 次，比上一版高 18%。\n结论\n可以按计划放量。峰值时连接池占用到 81%。",
+  "drive.desk.sample.reportText":
+    "吞吐稳定在每秒 1,240 次，比上一版高 18%。\n结论\n可以按计划放量。峰值时连接池占用到 81%。",
   "drive.desk.sample.walk": "首页改版走查",
   "drive.desk.sample.suppliers": "供应商名录",
 } satisfies Record<string, string>;

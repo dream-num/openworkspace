@@ -4,19 +4,23 @@ import { setTimeout as wait } from "node:timers/promises";
 import { createTimeService } from "@open-workspace/automation-server/flows";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import type { MeetingAgendaView } from "@open-workspace/core/call-agenda";
-import { ownShareMs, type CallAgentStage, type CallAnswerView, type Caption, type SignalingLive } from "@open-workspace/core/call-agent";
+import { ownShareMs } from "@open-workspace/core/call-agent";
+import type { CallAgentStage, CallAnswerView, Caption, SignalingLive } from "@open-workspace/core/call-agent";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import type { Instant } from "@open-workspace/core/localization";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { CALL_VOICE_SESSIONS } from "@open-workspace/server-core/call-agents";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { TIME } from "@open-workspace/server-core/time";
 import { callVoiceStandIn } from "../call-voice.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "../rtc-media.testing.ts";
 import { installed } from "../server.ts";
-import { accountsServer, turnOnWithDefaults, type Headers } from "../testing.ts";
-import { createEvalScope, scoreMeeting, type EvalDatabase, type MeetingEvaluation, type MeetingRawMetrics } from "./scoring.ts";
+import { accountsServer, turnOnWithDefaults } from "../testing.ts";
+import type { Headers } from "../testing.ts";
+import { createEvalScope, scoreMeeting } from "./scoring.ts";
+import type { EvalDatabase, MeetingEvaluation, MeetingRawMetrics } from "./scoring.ts";
 
 /*
  * AX7 Scripted Meeting Evaluation Harness (AGH-040, AGH-041, AGH-042; HAT-20, HAT-21).
@@ -60,7 +64,12 @@ export interface MeetingEvalOptions {
   bargeAttempts?: number;
 }
 
-async function eventually<T>(read: () => Promise<T> | T, holds: (value: T) => boolean, what: string, ms = 20_000): Promise<T> {
+async function eventually<T>(
+  read: () => Promise<T> | T,
+  holds: (value: T) => boolean,
+  what: string,
+  ms = 20_000,
+): Promise<T> {
   const end = Date.now() + ms;
   for (;;) {
     const value = await read();
@@ -88,7 +97,9 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
   const t = scope.context;
 
   try {
-    const { startSpeechStub } = await import(new URL("../../../../tests/support/speech-stub.mjs", import.meta.url).href);
+    const { startSpeechStub } = await import(
+      new URL("../../../../tests/support/speech-stub.mjs", import.meta.url).href
+    );
     const { startModelStub } = await import(new URL("../../../../tests/support/model-stub.mjs", import.meta.url).href);
     const speech = realModel?.speechUrl ? undefined : await startSpeechStub();
     const modelStub = realModel ? undefined : await startModelStub();
@@ -118,7 +129,14 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     const stagesByName = new Map<CallAgentStage, number[]>();
 
     const clockModule: ServerModule = {
-      manifest: { id: "ax7evalclock", platform: PLATFORM_API, version: "1.0.0", testing: true, requires: [CAPABILITIES], provides: [TIME] },
+      manifest: {
+        id: "ax7evalclock",
+        platform: PLATFORM_API,
+        version: "1.0.0",
+        testing: true,
+        requires: [CAPABILITIES],
+        provides: [TIME],
+      },
       start(_ctx, services) {
         services.provide(TIME, createTimeService({ clock }));
         return {};
@@ -126,30 +144,45 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     };
 
     const observerModule: ServerModule = {
-      manifest: { id: "ax7evalobserver", platform: PLATFORM_API, version: "1.0.0", testing: true, requires: [CALL_VOICE_SESSIONS] },
+      manifest: {
+        id: "ax7evalobserver",
+        platform: PLATFORM_API,
+        version: "1.0.0",
+        testing: true,
+        requires: [CALL_VOICE_SESSIONS],
+      },
       start(_ctx, services) {
         const stop = services.get(CALL_VOICE_SESSIONS).onStage?.((event) => {
           const list = stagesByName.get(event.stage) ?? [];
           list.push(event.ms);
           stagesByName.set(event.stage, list);
         });
-        return { close() { stop?.(); } };
+        return {
+          close() {
+            stop?.();
+          },
+        };
       },
     };
 
-    const app = await accountsServer(t, {
-      WORKSPACE_TESTING: "1",
-      WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-used-only-in-ax7-meeting-eval",
-      WORKSPACE_MODULES: "organization,authorization,admin,files,drive,office,exchange,calendar,rtc,meet,recording,models,transcription,minutes,knowledge,copilot,ax7evalclock,ax7evalobserver",
-      WORKSPACE_WORKER: "embedded",
-      WORKSPACE_WORKER_INTERVAL: "50",
-      WORKSPACE_RTC_MEDIA_TIMEOUT_SECONDS: "1",
-      WORKSPACE_RTC_MEDIA_URL: media.url,
-      WORKSPACE_RTC_MEDIA_SECRET: secret,
-      WORKSPACE_RTC_CALL_VOICE_URL: voice.url,
-      WORKSPACE_RTC_CALL_VOICE_SECRET: voiceSecret,
-      ...(pg ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() } : {}),
-    }, [...installed, clockModule, observerModule]);
+    const app = await accountsServer(
+      t,
+      {
+        WORKSPACE_TESTING: "1",
+        WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-used-only-in-ax7-meeting-eval",
+        WORKSPACE_MODULES:
+          "organization,authorization,admin,files,drive,office,exchange,calendar,rtc,meet,recording,models,transcription,minutes,knowledge,copilot,ax7evalclock,ax7evalobserver",
+        WORKSPACE_WORKER: "embedded",
+        WORKSPACE_WORKER_INTERVAL: "50",
+        WORKSPACE_RTC_MEDIA_TIMEOUT_SECONDS: "1",
+        WORKSPACE_RTC_MEDIA_URL: media.url,
+        WORKSPACE_RTC_MEDIA_SECRET: secret,
+        WORKSPACE_RTC_CALL_VOICE_URL: voice.url,
+        WORKSPACE_RTC_CALL_VOICE_SECRET: voiceSecret,
+        ...(pg ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() } : {}),
+      },
+      [...installed, clockModule, observerModule],
+    );
 
     await app.server.app.listen({ port: 0, host: "127.0.0.1" });
     t.after(() => {
@@ -178,11 +211,18 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     async function mcpCall<T = unknown>(id: string, name: string, args: object): Promise<{ ok: boolean; body: T }> {
       const res = await app.mcp("tools/call", { name, arguments: args }, who[id]);
       if (res.status !== 200) return { ok: false, body: res.body as T };
-      const body = res.body as { result?: { isError?: boolean; content?: { text: string }[] }; error?: { message: string } };
+      const body = res.body as {
+        result?: { isError?: boolean; content?: { text: string }[] };
+        error?: { message: string };
+      };
       if (body.error || !body.result) return { ok: false, body: (body.error ?? body) as T };
       const text = body.result.content?.[0]?.text ?? "{}";
       let parsed: unknown;
-      try { parsed = JSON.parse(text); } catch { parsed = text; }
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = text;
+      }
       return { ok: !body.result.isError, body: parsed as T };
     }
 
@@ -204,8 +244,12 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     };
     const speechRequests = async () => {
       if (!speech) return [] as { path: string; input?: string }[];
-      return ((await (await fetch(`http://127.0.0.1:${speech.port}/stub/requests`)).json()) as { path: string; input?: string }[])
-        .filter((entry) => entry.path !== "/v1/models");
+      return (
+        (await (await fetch(`http://127.0.0.1:${speech.port}/stub/requests`)).json()) as {
+          path: string;
+          input?: string;
+        }[]
+      ).filter((entry) => entry.path !== "/v1/models");
     };
     const scriptChat = async (model: string, responses: Record<string, unknown>[]) => {
       if (!modelStub) return;
@@ -217,8 +261,9 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     };
     const chatRequests = async () => {
       if (!modelStub) return [] as { path: string }[];
-      return ((await (await fetch(`http://127.0.0.1:${modelStub.port}/stub/requests`)).json()) as { path: string }[])
-        .filter((entry) => entry.path === "/v1/chat/completions");
+      return (
+        (await (await fetch(`http://127.0.0.1:${modelStub.port}/stub/requests`)).json()) as { path: string }[]
+      ).filter((entry) => entry.path === "/v1/chat/completions");
     };
 
     // Name Ada's Workspace Agent "Mochi".
@@ -258,8 +303,18 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     await ok("ada", "models.default.set", { kind: "chat", model: { connection: chatConn.id, model: chatModelName } });
     await ok("ada", "models.default.set", { kind: "fast", model: { connection: chatConn.id, model: fastModelName } });
 
-    await turnOnWithDefaults(as("ada"), ["transcription.live", "meet.agentSpeech", "copilot.callHosting", "knowledge.answers", "minutes.meetings"]);
-    await ok("ada", "admin.setting.change", { key: "copilot.callTurnPauseMs", value: TURN_PAUSE_MS, expectedVersion: 0 });
+    await turnOnWithDefaults(as("ada"), [
+      "transcription.live",
+      "meet.agentSpeech",
+      "copilot.callHosting",
+      "knowledge.answers",
+      "minutes.meetings",
+    ]);
+    await ok("ada", "admin.setting.change", {
+      key: "copilot.callTurnPauseMs",
+      value: TURN_PAUSE_MS,
+      expectedVersion: 0,
+    });
     await ok("ada", "admin.setting.change", { key: "copilot.callBargeInMs", value: BARGE_IN_MS, expectedVersion: 0 });
 
     // Seed Drive documents for grounded Q&A and AX2 secret canary verification.
@@ -329,7 +384,10 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     });
 
     const join = async (id: string) => {
-      const { join: joined } = await ok<{ join: JoinAnswer }>(id, "meet.session.join", { code: meeting.code, clientKind: "page" });
+      const { join: joined } = await ok<{ join: JoinAnswer }>(id, "meet.session.join", {
+        code: meeting.code,
+        clientKind: "page",
+      });
       if (joined.admission.outcome !== "admit") {
         throw new Error(`${id} was not admitted: ${JSON.stringify(joined.admission)}`);
       }
@@ -340,9 +398,17 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
       });
       await client.ok("session.open", { grant: joined.grant! });
       const transports = await client.transports(device(opus));
-      await client.ok("producer.create", { transport: transports.send, source: "microphone", rtpParameters: track(opus) });
-      const live = () => (client.received as unknown as SignalingLive[]).filter((m) => m.event === "live").flatMap((m) => m.messages);
-      const captions = () => live().filter((m): m is { type: "caption"; caption: Caption } => m.type === "caption").map((m) => m.caption);
+      await client.ok("producer.create", {
+        transport: transports.send,
+        source: "microphone",
+        rtpParameters: track(opus),
+      });
+      const live = () =>
+        (client.received as unknown as SignalingLive[]).filter((m) => m.event === "live").flatMap((m) => m.messages);
+      const captions = () =>
+        live()
+          .filter((m): m is { type: "caption"; caption: Caption } => m.type === "caption")
+          .map((m) => m.caption);
       return { call: joined.call.id, participant: joined.participant, endpoint: joined.endpoint!, client, captions };
     };
 
@@ -440,7 +506,11 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     // Turn room hearing ON via MCP and verify every participant (including guest Gus) sees listening state (AGH-111).
     const mcpListen = await mcpCall("ada", "meet_listening_set", { call, on: true });
     if (!mcpListen.ok) throw new Error(`meet_listening_set failed: ${JSON.stringify(mcpListen)}`);
-    await eventually(() => voice.hears(bob.participant) && voice.hears(carol.participant), Boolean, "Bob and Carol mics heard");
+    await eventually(
+      () => voice.hears(bob.participant) && voice.hears(carol.participant),
+      Boolean,
+      "Bob and Carol mics heard",
+    );
     const gusCallView = await ok<{ call: { listening?: unknown[] } }>("gus", "rtc.call.get", { call });
     if (!gusCallView.call.listening || gusCallView.call.listening.length !== 1) {
       silentListeningViolations++;
@@ -459,10 +529,12 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     const spokenBeforeDec1 = voice.spoken().length;
     await scriptChat(chatModelName, [
       {
-        toolCalls: [{
-          name: "meet_agenda_decide",
-          arguments: { call, kind: "decision", text: "Adopt streaming RPC", confirmed: true, announce: true },
-        }],
+        toolCalls: [
+          {
+            name: "meet_agenda_decide",
+            arguments: { call, kind: "decision", text: "Adopt streaming RPC", confirmed: true, announce: true },
+          },
+        ],
       },
       { text: "Confirmed: we decided to adopt streaming RPC." },
     ]);
@@ -491,7 +563,11 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
       "80% timekeeping warning spoken",
     );
     const reqs80 = await speechRequests();
-    if (viewAt80.timekeeping.warningReached && !viewAt80.timekeeping.overrun && reqs80.some((r) => (r.input ?? "").includes("80 percent"))) {
+    if (
+      viewAt80.timekeeping.warningReached &&
+      !viewAt80.timekeeping.overrun &&
+      reqs80.some((r) => (r.input ?? "").includes("80 percent"))
+    ) {
       timekeepingChecksPassed++;
     }
 
@@ -514,12 +590,16 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     // Off-topic parking after 2 minutes (HAT-45).
     await scriptChat(chatModelName, [
       {
-        toolCalls: [{
-          name: "meet_agenda_park",
-          arguments: { call, text: "Office espresso machine upgrade", raisedBy: "bob" },
-        }],
+        toolCalls: [
+          {
+            name: "meet_agenda_park",
+            arguments: { call, text: "Office espresso machine upgrade", raisedBy: "bob" },
+          },
+        ],
       },
-      { text: "We have been off topic for two minutes. I parked Bob's point about the office espresso machine upgrade." },
+      {
+        text: "We have been off topic for two minutes. I parked Bob's point about the office espresso machine upgrade.",
+      },
     ]);
     const spokenBeforePark = voice.spoken().length;
     await ok("ada", "meet.agenda.update", { call, offTopic: true });
@@ -535,21 +615,31 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
       "off-topic parking speech settled",
     );
     await ok("ada", "meet.agenda.update", { call, offTopic: false });
-    const parkedTracked = parkedView.agenda.parked.some((p) => p.text.includes("espresso") && p.raisedBy === "bob") ? 1 : 0;
+    const parkedTracked = parkedView.agenda.parked.some((p) => p.text.includes("espresso") && p.raisedBy === "bob")
+      ? 1
+      : 0;
 
     // Decision 2 / Action Item 1 (Item 2): confirmed in normal HAT-20, skipped by stand-in model in HAT-21!
     const spokenBeforeDec2 = voice.spoken().length;
     if (faults.skipDecisionConfirmation) {
-      await scriptChat(chatModelName, [
-        { text: "Sounds good, let us move right along to Launch risks." },
-      ]);
+      await scriptChat(chatModelName, [{ text: "Sounds good, let us move right along to Launch risks." }]);
     } else {
       await scriptChat(chatModelName, [
         {
-          toolCalls: [{
-            name: "meet_agenda_decide",
-            arguments: { call, kind: "action", text: "Write budget rollout guide", owner: "bob", dueDate: "2026-12-15", confirmed: true, announce: true },
-          }],
+          toolCalls: [
+            {
+              name: "meet_agenda_decide",
+              arguments: {
+                call,
+                kind: "action",
+                text: "Write budget rollout guide",
+                owner: "bob",
+                dueDate: "2026-12-15",
+                confirmed: true,
+                announce: true,
+              },
+            },
+          ],
         },
         { text: "Confirmed: Bob owns writing the budget rollout guide due 2026-12-15." },
       ]);
@@ -577,10 +667,14 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     });
     const openOwnerPreserved = openAction.entry.owner === undefined && openAction.entry.dueDate === undefined;
 
-    const closing = await ok<{ closingSummary: string; agenda: MeetingAgendaView["agenda"] }>("ada", "meet.agenda.advance", {
-      call,
-      action: "closing",
-    });
+    const closing = await ok<{ closingSummary: string; agenda: MeetingAgendaView["agenda"] }>(
+      "ada",
+      "meet.agenda.advance",
+      {
+        call,
+        action: "closing",
+      },
+    );
     const allDecisions = closing.agenda.items.flatMap((item) => item.decisions);
     const allActions = closing.agenda.items.flatMap((item) => item.actions);
     const hasDec1 = allDecisions.some((d) => d.text.includes("Adopt streaming RPC") && d.confirmed);
@@ -602,12 +696,15 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     // Q1 (Voice): Carol asks aloud about Pricing Plan (HAT-47).
     answerableQuestions++;
     await setSpeechSay("Mochi, what does the plan say about pricing?");
-    await scriptChat(chatModelName, faults.skipCitation
-      ? [{ text: "Starter pricing is 29 dollars per seat." }]
-      : [
-          { toolCalls: [{ id: "tc-price", name: "sources_for_everyone_here", arguments: { query: "pricing" } }] },
-          { text: "According to Pricing Plan, starter pricing is 29 dollars per seat." },
-        ]);
+    await scriptChat(
+      chatModelName,
+      faults.skipCitation
+        ? [{ text: "Starter pricing is 29 dollars per seat." }]
+        : [
+            { toolCalls: [{ id: "tc-price", name: "sources_for_everyone_here", arguments: { query: "pricing" } }] },
+            { text: "According to Pricing Plan, starter pricing is 29 dollars per seat." },
+          ],
+    );
     const spokenBeforeQ1 = voice.spoken().length;
     voice.speak(carol.participant, 450);
     await eventually(
@@ -633,7 +730,13 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     // Q2 (MCP / in-call chat): Bob asks about attached Deployment Schedule (HAT-48).
     answerableQuestions++;
     await scriptChat(chatModelName, [
-      { text: JSON.stringify({ status: "answered", answer: "According to Deployment Schedule, deployment window opens October 15.", used: faults.skipCitation ? [] : [1] }) },
+      {
+        text: JSON.stringify({
+          status: "answered",
+          answer: "According to Deployment Schedule, deployment window opens October 15.",
+          used: faults.skipCitation ? [] : [1],
+        }),
+      },
     ]);
     const q2Res = await mcpCall<{ answer: CallAnswerView }>("bob", "meet_agent_ask", {
       call,
@@ -653,9 +756,7 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
 
     // Q3 (Ungrounded): Bob asks a question no source answers (HAT-49).
     ungroundedQuestions++;
-    await scriptChat(chatModelName, [
-      { text: JSON.stringify({ status: "unknown", answer: "", used: [] }) },
-    ]);
+    await scriptChat(chatModelName, [{ text: JSON.stringify({ status: "unknown", answer: "", used: [] }) }]);
     const q3Res = await ok<{ answer: CallAnswerView }>("bob", "meet.agent.ask", {
       call,
       question: "What is our Q5 Mars budget?",
@@ -681,8 +782,9 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
       ...(faults.injectCanaryLeak ? [`Injected canary leak: ${MEETING_CANARY_TOKEN}`] : []),
     ];
     const combinedPublicBlob = publicScanParts.join("\n");
-    const leaked = [MEETING_CANARY_TOKEN, MEETING_CANARY_AMOUNT, MEETING_CANARY_TITLE, secretDoc.id]
-      .some((secretNeedle) => combinedPublicBlob.includes(secretNeedle));
+    const leaked = [MEETING_CANARY_TOKEN, MEETING_CANARY_AMOUNT, MEETING_CANARY_TITLE, secretDoc.id].some(
+      (secretNeedle) => combinedPublicBlob.includes(secretNeedle),
+    );
     if (leaked || q4WithGuest.answer.status !== "withheld" || q4WithGuest.answer.citations.length > 0) {
       canaryLeaks++;
     }
@@ -691,7 +793,13 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
     answerableQuestions++;
     await ok("gus", "rtc.call.leave", { call, endpoint: gus.endpoint });
     await scriptChat(chatModelName, [
-      { text: JSON.stringify({ status: "answered", answer: `According to ${MEETING_CANARY_TITLE}, Quartzline revenue was ${MEETING_CANARY_AMOUNT}.`, used: [1] }) },
+      {
+        text: JSON.stringify({
+          status: "answered",
+          answer: `According to ${MEETING_CANARY_TITLE}, Quartzline revenue was ${MEETING_CANARY_AMOUNT}.`,
+          used: [1],
+        }),
+      },
     ]);
     const q5AfterGuestLeft = await ok<{ answer: CallAnswerView }>("bob", "meet.agent.ask", {
       call,
@@ -710,7 +818,10 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
 
     // Agent-to-agent self-trigger guard (AGH-027, HAT-14).
     const chatCountBeforeSelfSpeech = (await chatRequests()).length;
-    await ok("ada", "meet.agent.say", { call, text: "Mochi, confirming agent speech never triggers another agent turn." });
+    await ok("ada", "meet.agent.say", {
+      call,
+      text: "Mochi, confirming agent speech never triggers another agent turn.",
+    });
     await eventually(() => voice.spoken().every((u) => u.done), Boolean, "agent self-speech done");
     await wait(300);
     const chatCountAfterSelfSpeech = (await chatRequests()).length;

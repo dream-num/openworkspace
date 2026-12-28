@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { NAVIGATION_SEPARATOR, navigationGroups, placeNavigation, type NavigationEntry } from "@open-workspace/client-core/navigation";
+import { NAVIGATION_SEPARATOR, navigationGroups, placeNavigation } from "@open-workspace/client-core/navigation";
+import type { NavigationEntry } from "@open-workspace/client-core/navigation";
 import { navigation } from "./navigation.ts";
 
 test("Slack rail starts with Chat Home, Files, Mail, Calendar, Meet, Flows, Forms, Sites, Contacts (omitting Admin & Office docs)", () => {
@@ -23,10 +24,17 @@ test("Slack rail starts with Chat Home, Files, Mail, Calendar, Meet, Flows, Form
   const placed = placeNavigation(navigation("rail", entries), entries);
   assert.deepEqual(placed.problems, []);
   assert.deepEqual(
-    placed.entries.map((entry) => entry === NAVIGATION_SEPARATOR ? NAVIGATION_SEPARATOR : entry.id),
+    placed.entries.map((entry) => (entry === NAVIGATION_SEPARATOR ? NAVIGATION_SEPARATOR : entry.id)),
     [
-      "app:chat", "app:drive", "app:mail", "app:calendar",
-      "app:meet", "app:flows", "app:forms", "app:sites", "app:contacts",
+      "app:chat",
+      "app:drive",
+      "app:mail",
+      "app:calendar",
+      "app:meet",
+      "app:flows",
+      "app:forms",
+      "app:sites",
+      "app:contacts",
     ],
   );
 });
@@ -60,9 +68,16 @@ test("Slack More offers Admin when permitted, overflow tools and org links", () 
     { id: "app:admin", type: "app", group: "footer" },
     { id: "link:0", type: "link" },
   ];
-  const groups = navigationGroups(placeNavigation(navigation("launcher", entries), entries).entries)
-    .map((group) => group.map((entry) => entry.id));
-  assert.deepEqual(groups, [["app:groups", "app:tasks"], ["app:doc", "app:sheet"], ["app:approvals", "app:projects"], ["app:admin"], ["link:0"]]);
+  const groups = navigationGroups(placeNavigation(navigation("launcher", entries), entries).entries).map((group) =>
+    group.map((entry) => entry.id),
+  );
+  assert.deepEqual(groups, [
+    ["app:groups", "app:tasks"],
+    ["app:doc", "app:sheet"],
+    ["app:approvals", "app:projects"],
+    ["app:admin"],
+    ["link:0"],
+  ]);
 });
 
 test("Slack Files sidebar holds places of Drive alone", () => {
@@ -76,8 +91,9 @@ test("Slack Files sidebar holds places of Drive alone", () => {
     { id: "view:trash", type: "view" },
     { id: "view:storage", type: "view" },
   ];
-  const groups = navigationGroups(placeNavigation(navigation("files", entries), entries).entries)
-    .map((group) => group.map((entry) => entry.id));
+  const groups = navigationGroups(placeNavigation(navigation("files", entries), entries).entries).map((group) =>
+    group.map((entry) => entry.id),
+  );
   assert.deepEqual(groups, [
     ["view:home", "view:projects", "view:files"],
     ["view:shared", "view:recent", "view:starred"],

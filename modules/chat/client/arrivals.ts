@@ -5,9 +5,10 @@ export type HistoryGap = { after: number; before: number };
 
 /** A deep link can be years away from the live tail. Keep both ends without
  * replaying the intervening history through the foreground arrival cursor. */
-export async function linkedPage<Message extends { position: number }, Page extends { messages: Message[]; newer: boolean; older: boolean; firstPosition: number }>(
-  load: (around?: string) => Promise<Page>, target?: string,
-): Promise<Page & { gap?: HistoryGap }> {
+export async function linkedPage<
+  Message extends { position: number },
+  Page extends { messages: Message[]; newer: boolean; older: boolean; firstPosition: number },
+>(load: (around?: string) => Promise<Page>, target?: string): Promise<Page & { gap?: HistoryGap }> {
   const page = await load(target);
   const last = page.messages.at(-1);
   if (!target || !page.newer || !last) return page;
@@ -16,7 +17,7 @@ export async function linkedPage<Message extends { position: number }, Page exte
   if (tail.firstPosition !== page.firstPosition) return tail;
   const first = tail.messages[0];
   const gap = first && first.position > last.position ? { after: last.position, before: first.position } : undefined;
-  const earlier = first ? page.messages.filter(row => row.position < first.position) : page.messages;
+  const earlier = first ? page.messages.filter((row) => row.position < first.position) : page.messages;
   return { ...tail, older: page.older, gap, messages: earlier.concat(tail.messages) };
 }
 
@@ -87,13 +88,25 @@ export function timelineArrivals<Message extends { id: string; position: number 
   }
 
   function scheduleReceipt() {
-    if (!closed && !readingSummary && !marking && !manual && !receiptTimer && receipt && receipt.position > acknowledged && options.canRead()) {
-      receiptTimer = setTimeout(() => {
-        marking = markLatest().finally(() => {
-          marking = undefined;
-          scheduleReceipt();
-        });
-      }, receiptRetry || (performance.now() < busyUntil ? BUSY_RECEIPT_MS : 200));
+    if (
+      !closed &&
+      !readingSummary &&
+      !marking &&
+      !manual &&
+      !receiptTimer &&
+      receipt &&
+      receipt.position > acknowledged &&
+      options.canRead()
+    ) {
+      receiptTimer = setTimeout(
+        () => {
+          marking = markLatest().finally(() => {
+            marking = undefined;
+            scheduleReceipt();
+          });
+        },
+        receiptRetry || (performance.now() < busyUntil ? BUSY_RECEIPT_MS : 200),
+      );
     }
   }
   async function markLatest() {
@@ -194,7 +207,11 @@ export function timelineArrivals<Message extends { id: string; position: number 
 }
 
 /** The final row intersecting a scroller, using the ordered timeline's row bounds. */
-export function lastReached<Message>(messages: Message[], viewport: { top: number; bottom: number }, bounds: (message: Message) => { top: number; bottom: number } | undefined) {
+export function lastReached<Message>(
+  messages: Message[],
+  viewport: { top: number; bottom: number },
+  bounds: (message: Message) => { top: number; bottom: number } | undefined,
+) {
   if (viewport.bottom <= viewport.top) return;
   let low = 0;
   let high = messages.length;
@@ -232,7 +249,14 @@ export function threadSummaries(refresh: (root: string) => Promise<void>) {
     }
   }
   return {
-    changed(root: string) { pending.add(root); schedule(); },
-    stop() { stopped = true; clearTimeout(timer); pending.clear(); },
+    changed(root: string) {
+      pending.add(root);
+      schedule();
+    },
+    stop() {
+      stopped = true;
+      clearTimeout(timer);
+      pending.clear();
+    },
   };
 }

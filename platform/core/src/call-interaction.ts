@@ -187,14 +187,19 @@ export const isReactionEmoji = (value: string): value is ReactionEmoji =>
 /* ---- JSON Schemas (flat, MCP-safe: no top-level oneOf/anyOf/allOf) ---- */
 
 const id = { type: "string", minLength: 1, maxLength: 64 } as const;
-const callIdSchema = { ...id, description: "The call's id, from meet.session.join, rtc.call.list or an rtc event." } as const;
+const callIdSchema = {
+  ...id,
+  description: "The call's id, from meet.session.join, rtc.call.list or an rtc event.",
+} as const;
 const personRefSchema = {
-  type: "object", required: ["id", "name"],
+  type: "object",
+  required: ["id", "name"],
   properties: { id: { type: "string" }, name: { type: "string" } },
 } as const;
 
 export const pollOptionViewSchema = {
-  type: "object", required: ["id", "text"],
+  type: "object",
+  required: ["id", "text"],
   properties: {
     id: { type: "string" },
     text: { type: "string" },
@@ -205,7 +210,8 @@ export const pollOptionViewSchema = {
 } as const satisfies JsonSchema;
 
 export const quizSummarySchema = {
-  type: "object", required: ["totalResponses", "correctCount", "accuracy"],
+  type: "object",
+  required: ["totalResponses", "correctCount", "accuracy"],
   properties: {
     totalResponses: { type: "integer", minimum: 0 },
     correctCount: { type: "integer", minimum: 0 },
@@ -213,8 +219,14 @@ export const quizSummarySchema = {
     scores: {
       type: "array",
       items: {
-        type: "object", required: ["userId", "name", "correct", "score"],
-        properties: { userId: { type: "string" }, name: { type: "string" }, correct: { type: "boolean" }, score: { type: "integer", minimum: 0, maximum: 100 } },
+        type: "object",
+        required: ["userId", "name", "correct", "score"],
+        properties: {
+          userId: { type: "string" },
+          name: { type: "string" },
+          correct: { type: "boolean" },
+          score: { type: "integer", minimum: 0, maximum: 100 },
+        },
       },
     },
   },
@@ -222,7 +234,21 @@ export const quizSummarySchema = {
 
 export const pollViewSchema = {
   type: "object",
-  required: ["id", "call", "kind", "question", "options", "multipleChoice", "anonymous", "showResults", "state", "totalVotes", "hasVoted", "createdBy", "createdAt"],
+  required: [
+    "id",
+    "call",
+    "kind",
+    "question",
+    "options",
+    "multipleChoice",
+    "anonymous",
+    "showResults",
+    "state",
+    "totalVotes",
+    "hasVoted",
+    "createdBy",
+    "createdAt",
+  ],
   properties: {
     id: { type: "string" },
     call: { type: "string" },
@@ -265,7 +291,9 @@ export const questionViewSchema = {
 } as const satisfies JsonSchema;
 
 export const callReactionSchema = {
-  type: "object", required: ["id", "emoji", "at"], additionalProperties: false,
+  type: "object",
+  required: ["id", "emoji", "at"],
+  additionalProperties: false,
   properties: {
     id,
     emoji: { enum: [...REACTION_EMOJIS] },
@@ -275,7 +303,8 @@ export const callReactionSchema = {
 } as const satisfies JsonSchema;
 
 export const reactionSummarySchema = {
-  type: "object", required: ["enabled", "windowSeconds", "total", "counts"],
+  type: "object",
+  required: ["enabled", "windowSeconds", "total", "counts"],
   properties: {
     enabled: { type: "boolean" },
     windowSeconds: { type: "integer", minimum: 1 },
@@ -286,26 +315,30 @@ export const reactionSummarySchema = {
 } as const satisfies JsonSchema;
 
 export const breakoutRoomViewSchema = {
-  type: "object", required: ["id", "name", "participants"],
+  type: "object",
+  required: ["id", "name", "participants"],
   properties: {
     id: { type: "string" },
     name: { type: "string" },
     callId: { type: "string" },
     participants: { type: "array", items: personRefSchema },
     help: {
-      type: "object", required: ["requestedAt", "by"],
+      type: "object",
+      required: ["requestedAt", "by"],
       properties: { requestedAt: { type: "integer" }, by: personRefSchema, message: { type: "string" } },
     },
   },
 } as const satisfies JsonSchema;
 
 export const breakoutBroadcastViewSchema = {
-  type: "object", required: ["id", "text", "by", "at"],
+  type: "object",
+  required: ["id", "text", "by", "at"],
   properties: { id: { type: "string" }, text: { type: "string" }, by: personRefSchema, at: { type: "integer" } },
 } as const satisfies JsonSchema;
 
 export const breakoutSessionViewSchema = {
-  type: "object", required: ["call", "state", "rooms", "broadcasts", "countdownSeconds", "inCountdown"],
+  type: "object",
+  required: ["call", "state", "rooms", "broadcasts", "countdownSeconds", "inCountdown"],
   properties: {
     call: { type: "string" },
     state: { enum: [...breakoutStates] },
@@ -323,52 +356,97 @@ export const breakoutSessionViewSchema = {
 
 /* ---- Capability Definitions (AGH-045) ---- */
 
-const base = { channels: ["http", "mcp", "cli", "automation"], openWorld: false, module: "meet", version: 1, execution: "inline" } as const;
+const base = {
+  channels: ["http", "mcp", "cli", "automation"],
+  openWorld: false,
+  module: "meet",
+  version: 1,
+  execution: "inline",
+} as const;
 const write = { ...base, kind: "command", effect: "write", requires: { scopes: ["write"] } } as const;
 const read = { ...base, kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] } } as const;
 
 const hostAct: CapabilityAct[] = [{ act: "host", resource: "rtc.call", target: "call", reaches: ["people"] }];
-const participateAct: CapabilityAct[] = [{ act: "participate", resource: "rtc.call", target: "call", reaches: ["people"] }];
+const participateAct: CapabilityAct[] = [
+  { act: "participate", resource: "rtc.call", target: "call", reaches: ["people"] },
+];
 const readAct: CapabilityAct[] = [{ act: "read", resource: "rtc.call", target: "call" }];
 
 export const interactionCapabilities = {
   pollCreate: {
-    ...write, id: "meet.poll.create", idempotent: false, acts: hostAct,
-    description: "Creates and opens a poll or quick quiz in a running call, as a host, co-host or appointed hosting agent. Supports 2 to 10 options, single or multiple choice, named or anonymous voting, and for quick quizzes (kind: \"quiz\") one or more correct option indices whose answers and score summary reveal on close.",
+    ...write,
+    id: "meet.poll.create",
+    idempotent: false,
+    acts: hostAct,
+    description:
+      'Creates and opens a poll or quick quiz in a running call, as a host, co-host or appointed hosting agent. Supports 2 to 10 options, single or multiple choice, named or anonymous voting, and for quick quizzes (kind: "quiz") one or more correct option indices whose answers and score summary reveal on close.',
     input: {
-      type: "object", required: ["call", "question", "options"], additionalProperties: false,
+      type: "object",
+      required: ["call", "question", "options"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         kind: { enum: [...pollKinds], description: "poll (default) or quiz." },
-        question: { type: "string", minLength: 1, maxLength: INTERACTION_LIMITS.maxPollQuestionLength, description: "The poll or quiz question." },
+        question: {
+          type: "string",
+          minLength: 1,
+          maxLength: INTERACTION_LIMITS.maxPollQuestionLength,
+          description: "The poll or quiz question.",
+        },
         options: {
-          type: "array", minItems: INTERACTION_LIMITS.minPollOptions, maxItems: INTERACTION_LIMITS.maxPollOptions,
+          type: "array",
+          minItems: INTERACTION_LIMITS.minPollOptions,
+          maxItems: INTERACTION_LIMITS.maxPollOptions,
           items: { type: "string", minLength: 1, maxLength: INTERACTION_LIMITS.maxPollOptionLength },
           description: "Between 2 and 10 answer choices.",
         },
-        multipleChoice: { type: "boolean", description: "True to allow choosing several options; false (default) for one choice." },
-        anonymous: { type: "boolean", description: "True so no voter identity is stored with ballots or shown in results or quiz scores." },
-        showResults: { type: "boolean", description: "Whether vote counts are visible to everyone while the poll is open (default true for polls, false for quizzes)." },
+        multipleChoice: {
+          type: "boolean",
+          description: "True to allow choosing several options; false (default) for one choice.",
+        },
+        anonymous: {
+          type: "boolean",
+          description: "True so no voter identity is stored with ballots or shown in results or quiz scores.",
+        },
+        showResults: {
+          type: "boolean",
+          description:
+            "Whether vote counts are visible to everyone while the poll is open (default true for polls, false for quizzes).",
+        },
         correctOptions: {
-          type: "array", minItems: 1, maxItems: INTERACTION_LIMITS.maxPollOptions,
+          type: "array",
+          minItems: 1,
+          maxItems: INTERACTION_LIMITS.maxPollOptions,
           items: { type: "integer", minimum: 0, maximum: INTERACTION_LIMITS.maxPollOptions - 1 },
           description: "Required for quizzes: 0-based indices into options naming the right answer(s).",
         },
-        explanation: { type: "string", maxLength: INTERACTION_LIMITS.maxQuizExplanationLength, description: "Optional explanation revealed when a quiz closes." },
+        explanation: {
+          type: "string",
+          maxLength: INTERACTION_LIMITS.maxQuizExplanationLength,
+          description: "Optional explanation revealed when a quiz closes.",
+        },
       },
     },
     output: { type: "object", required: ["poll"], properties: { poll: pollViewSchema } },
   },
   pollVote: {
-    ...write, id: "meet.poll.vote", idempotent: false, acts: participateAct,
-    description: "Submits one vote or quiz answer in an open poll of a call you are admitted to. Each participant votes once per poll; anonymous polls store no voter identity with the ballot.",
+    ...write,
+    id: "meet.poll.vote",
+    idempotent: false,
+    acts: participateAct,
+    description:
+      "Submits one vote or quiz answer in an open poll of a call you are admitted to. Each participant votes once per poll; anonymous polls store no voter identity with the ballot.",
     input: {
-      type: "object", required: ["call", "poll", "options"], additionalProperties: false,
+      type: "object",
+      required: ["call", "poll", "options"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         poll: { ...id, description: "The poll or quiz id." },
         options: {
-          type: "array", minItems: 1, maxItems: INTERACTION_LIMITS.maxPollOptions,
+          type: "array",
+          minItems: 1,
+          maxItems: INTERACTION_LIMITS.maxPollOptions,
           items: id,
           description: "Selected option id(s) from the poll.",
         },
@@ -377,10 +455,16 @@ export const interactionCapabilities = {
     output: { type: "object", required: ["poll"], properties: { poll: pollViewSchema } },
   },
   pollClose: {
-    ...write, id: "meet.poll.close", idempotent: true, acts: hostAct,
-    description: "Closes a poll or quick quiz in a call, as a host, co-host or appointed hosting agent, revealing results (and for quizzes, the correct answers and score summary without leaking individual answers when anonymous).",
+    ...write,
+    id: "meet.poll.close",
+    idempotent: true,
+    acts: hostAct,
+    description:
+      "Closes a poll or quick quiz in a call, as a host, co-host or appointed hosting agent, revealing results (and for quizzes, the correct answers and score summary without leaking individual answers when anonymous).",
     input: {
-      type: "object", required: ["call", "poll"], additionalProperties: false,
+      type: "object",
+      required: ["call", "poll"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         poll: { ...id, description: "The poll or quiz id." },
@@ -390,10 +474,15 @@ export const interactionCapabilities = {
     output: { type: "object", required: ["poll"], properties: { poll: pollViewSchema } },
   },
   pollGet: {
-    ...read, id: "meet.poll.get", acts: readAct,
-    description: "Reads one poll/quiz or lists all polls and quizzes in a call you are or were part of. Anonymous polls never include voter identities; open quizzes hide correct answers from non-hosts.",
+    ...read,
+    id: "meet.poll.get",
+    acts: readAct,
+    description:
+      "Reads one poll/quiz or lists all polls and quizzes in a call you are or were part of. Anonymous polls never include voter identities; open quizzes hide correct answers from non-hosts.",
     input: {
-      type: "object", required: ["call"], additionalProperties: false,
+      type: "object",
+      required: ["call"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         poll: { ...id, description: "Optional poll or quiz id to fetch a single item." },
@@ -401,42 +490,68 @@ export const interactionCapabilities = {
       },
     },
     output: {
-      type: "object", required: ["polls"],
+      type: "object",
+      required: ["polls"],
       properties: { poll: pollViewSchema, polls: { type: "array", items: pollViewSchema } },
     },
   },
 
   questionSubmit: {
-    ...write, id: "meet.question.submit", idempotent: false, acts: participateAct,
-    description: "Submits a named or anonymous question to the call's Q&A queue as an admitted participant, returning the created question item.",
+    ...write,
+    id: "meet.question.submit",
+    idempotent: false,
+    acts: participateAct,
+    description:
+      "Submits a named or anonymous question to the call's Q&A queue as an admitted participant, returning the created question item.",
     input: {
-      type: "object", required: ["call", "text"], additionalProperties: false,
+      type: "object",
+      required: ["call", "text"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
-        text: { type: "string", minLength: 1, maxLength: INTERACTION_LIMITS.maxQuestionLength, description: "The question text." },
+        text: {
+          type: "string",
+          minLength: 1,
+          maxLength: INTERACTION_LIMITS.maxQuestionLength,
+          description: "The question text.",
+        },
         anonymous: { type: "boolean", description: "True to omit the submitter's name from the Q&A queue." },
       },
     },
     output: { type: "object", required: ["question"], properties: { question: questionViewSchema } },
   },
   questionList: {
-    ...read, id: "meet.question.list", acts: readAct,
-    description: "Lists questions in a call's Q&A queue sorted by upvotes and time (default: popular). Non-hosts do not see hidden questions.",
+    ...read,
+    id: "meet.question.list",
+    acts: readAct,
+    description:
+      "Lists questions in a call's Q&A queue sorted by upvotes and time (default: popular). Non-hosts do not see hidden questions.",
     input: {
-      type: "object", required: ["call"], additionalProperties: false,
+      type: "object",
+      required: ["call"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         state: { enum: ["all", ...questionStates], description: "Optional state filter (default all visible)." },
         sort: { enum: [...questionSorts], description: "popular (upvotes desc, oldest first), oldest, or newest." },
       },
     },
-    output: { type: "object", required: ["questions"], properties: { questions: { type: "array", items: questionViewSchema } } },
+    output: {
+      type: "object",
+      required: ["questions"],
+      properties: { questions: { type: "array", items: questionViewSchema } },
+    },
   },
   questionVote: {
-    ...write, id: "meet.question.vote", idempotent: true, acts: participateAct,
+    ...write,
+    id: "meet.question.vote",
+    idempotent: true,
+    acts: participateAct,
     description: "Upvotes or removes your upvote on a question in a call's Q&A queue, as an admitted participant.",
     input: {
-      type: "object", required: ["call", "question"], additionalProperties: false,
+      type: "object",
+      required: ["call", "question"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         question: { ...id, description: "The question id." },
@@ -446,24 +561,40 @@ export const interactionCapabilities = {
     output: { type: "object", required: ["question"], properties: { question: questionViewSchema } },
   },
   questionAnswer: {
-    ...write, id: "meet.question.answer", idempotent: true, acts: hostAct,
-    description: "Marks a question in the Q&A queue as answered, optionally recording an answer or assigning it to a participant, as a host, co-host or appointed hosting agent.",
+    ...write,
+    id: "meet.question.answer",
+    idempotent: true,
+    acts: hostAct,
+    description:
+      "Marks a question in the Q&A queue as answered, optionally recording an answer or assigning it to a participant, as a host, co-host or appointed hosting agent.",
     input: {
-      type: "object", required: ["call", "question"], additionalProperties: false,
+      type: "object",
+      required: ["call", "question"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         question: { ...id, description: "The question id." },
-        answer: { type: "string", maxLength: INTERACTION_LIMITS.maxAnswerLength, description: "Optional written answer." },
+        answer: {
+          type: "string",
+          maxLength: INTERACTION_LIMITS.maxAnswerLength,
+          description: "Optional written answer.",
+        },
         assignedTo: { ...id, description: "Optional participant user id to whom the question was handed." },
       },
     },
     output: { type: "object", required: ["question"], properties: { question: questionViewSchema } },
   },
   questionHide: {
-    ...write, id: "meet.question.hide", idempotent: true, acts: hostAct,
-    description: "Hides (dismisses) or restores a question in a call's Q&A queue, as a host, co-host or appointed hosting agent.",
+    ...write,
+    id: "meet.question.hide",
+    idempotent: true,
+    acts: hostAct,
+    description:
+      "Hides (dismisses) or restores a question in a call's Q&A queue, as a host, co-host or appointed hosting agent.",
     input: {
-      type: "object", required: ["call", "question"], additionalProperties: false,
+      type: "object",
+      required: ["call", "question"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         question: { ...id, description: "The question id." },
@@ -474,11 +605,16 @@ export const interactionCapabilities = {
   },
 
   reactionSend: {
-    ...write, id: "meet.reaction.send", idempotent: false,
+    ...write,
+    id: "meet.reaction.send",
+    idempotent: false,
     acts: [{ act: "react", resource: "rtc.call", target: "call", reaches: ["people"] }],
-    description: "Sends an ephemeral emoji reaction from the allowed set to everyone in a running call, rate-limited and off the business event bus. Refused when the host has turned reactions off.",
+    description:
+      "Sends an ephemeral emoji reaction from the allowed set to everyone in a running call, rate-limited and off the business event bus. Refused when the host has turned reactions off.",
     input: {
-      type: "object", required: ["call", "emoji"], additionalProperties: false,
+      type: "object",
+      required: ["call", "emoji"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         emoji: { enum: [...REACTION_EMOJIS], description: "One of the allowed reaction emojis." },
@@ -487,10 +623,15 @@ export const interactionCapabilities = {
     output: { type: "object", required: ["reaction"], properties: { reaction: callReactionSchema } },
   },
   reactionSet: {
-    ...write, id: "meet.reaction.set", idempotent: true, acts: hostAct,
+    ...write,
+    id: "meet.reaction.set",
+    idempotent: true,
+    acts: hostAct,
     description: "Turns emoji reactions on or off for a call, as a host, co-host or appointed hosting agent.",
     input: {
-      type: "object", required: ["call", "enabled"], additionalProperties: false,
+      type: "object",
+      required: ["call", "enabled"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         enabled: { type: "boolean", description: "True to allow reactions, false to disable them." },
@@ -499,48 +640,86 @@ export const interactionCapabilities = {
     output: { type: "object", required: ["enabled"], properties: { enabled: { type: "boolean" } } },
   },
   reactionSummary: {
-    ...read, id: "meet.reaction.summary", acts: readAct,
-    description: "Reads whether reactions are enabled and the aggregate emoji reaction counts in a recent time window. Never reveals who reacted to an agent (AGH-163).",
+    ...read,
+    id: "meet.reaction.summary",
+    acts: readAct,
+    description:
+      "Reads whether reactions are enabled and the aggregate emoji reaction counts in a recent time window. Never reveals who reacted to an agent (AGH-163).",
     input: {
-      type: "object", required: ["call"], additionalProperties: false,
+      type: "object",
+      required: ["call"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
-        windowSeconds: { type: "integer", minimum: 1, maximum: INTERACTION_LIMITS.reactionMaxWindowSeconds, description: "Lookback window in seconds (default 60)." },
+        windowSeconds: {
+          type: "integer",
+          minimum: 1,
+          maximum: INTERACTION_LIMITS.reactionMaxWindowSeconds,
+          description: "Lookback window in seconds (default 60).",
+        },
       },
     },
     output: reactionSummarySchema,
   },
 
   breakoutCreate: {
-    ...write, id: "meet.breakout.create", idempotent: false, acts: hostAct,
-    description: "Creates up to 100 breakout rooms for a running call (optionally auto-splitting admitted participants at random), as a host, co-host or appointed hosting agent.",
+    ...write,
+    id: "meet.breakout.create",
+    idempotent: false,
+    acts: hostAct,
+    description:
+      "Creates up to 100 breakout rooms for a running call (optionally auto-splitting admitted participants at random), as a host, co-host or appointed hosting agent.",
     input: {
-      type: "object", required: ["call"], additionalProperties: false,
+      type: "object",
+      required: ["call"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
-        count: { type: "integer", minimum: 1, maximum: INTERACTION_LIMITS.maxBreakoutRooms, description: "Number of rooms to create (1 to 100)." },
+        count: {
+          type: "integer",
+          minimum: 1,
+          maximum: INTERACTION_LIMITS.maxBreakoutRooms,
+          description: "Number of rooms to create (1 to 100).",
+        },
         names: {
-          type: "array", minItems: 1, maxItems: INTERACTION_LIMITS.maxBreakoutRooms,
+          type: "array",
+          minItems: 1,
+          maxItems: INTERACTION_LIMITS.maxBreakoutRooms,
           items: { type: "string", minLength: 1, maxLength: INTERACTION_LIMITS.maxBreakoutNameLength },
           description: "Optional explicit room names; overrides count when provided.",
         },
-        shuffle: { type: "boolean", description: "True to randomly auto-split admitted participants across the rooms." },
-        includeHosts: { type: "boolean", description: "When shuffling, whether to include hosts/co-hosts in random assignment (default false)." },
+        shuffle: {
+          type: "boolean",
+          description: "True to randomly auto-split admitted participants across the rooms.",
+        },
+        includeHosts: {
+          type: "boolean",
+          description: "When shuffling, whether to include hosts/co-hosts in random assignment (default false).",
+        },
       },
     },
     output: { type: "object", required: ["breakout"], properties: { breakout: breakoutSessionViewSchema } },
   },
   breakoutAssign: {
-    ...write, id: "meet.breakout.assign", idempotent: true, acts: hostAct,
-    description: "Assigns admitted call participants to breakout rooms by hand or at random (shuffle), as a host, co-host or appointed hosting agent.",
+    ...write,
+    id: "meet.breakout.assign",
+    idempotent: true,
+    acts: hostAct,
+    description:
+      "Assigns admitted call participants to breakout rooms by hand or at random (shuffle), as a host, co-host or appointed hosting agent.",
     input: {
-      type: "object", required: ["call"], additionalProperties: false,
+      type: "object",
+      required: ["call"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         assignments: {
-          type: "array", maxItems: INTERACTION_LIMITS.maxBreakoutRooms,
+          type: "array",
+          maxItems: INTERACTION_LIMITS.maxBreakoutRooms,
           items: {
-            type: "object", required: ["room", "users"], additionalProperties: false,
+            type: "object",
+            required: ["room", "users"],
+            additionalProperties: false,
             properties: {
               room: id,
               users: { type: "array", maxItems: 500, items: id },
@@ -548,67 +727,129 @@ export const interactionCapabilities = {
           },
           description: "Room-to-user-id assignments; each user is placed in at most one room.",
         },
-        shuffle: { type: "boolean", description: "True to randomly redistribute admitted participants across existing rooms." },
-        includeHosts: { type: "boolean", description: "When shuffling, whether to include hosts/co-hosts (default false)." },
+        shuffle: {
+          type: "boolean",
+          description: "True to randomly redistribute admitted participants across existing rooms.",
+        },
+        includeHosts: {
+          type: "boolean",
+          description: "When shuffling, whether to include hosts/co-hosts (default false).",
+        },
       },
     },
     output: { type: "object", required: ["breakout"], properties: { breakout: breakoutSessionViewSchema } },
   },
   breakoutOpen: {
-    ...write, id: "meet.breakout.open", idempotent: true, acts: hostAct,
-    description: "Opens breakout rooms as live RTC calls with an optional timer and 30-second countdown, as a host, co-host or appointed hosting agent.",
+    ...write,
+    id: "meet.breakout.open",
+    idempotent: true,
+    acts: hostAct,
+    description:
+      "Opens breakout rooms as live RTC calls with an optional timer and 30-second countdown, as a host, co-host or appointed hosting agent.",
     input: {
-      type: "object", required: ["call"], additionalProperties: false,
+      type: "object",
+      required: ["call"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
-        durationSeconds: { type: "integer", minimum: 1, maximum: INTERACTION_LIMITS.maxBreakoutDurationSeconds, description: "Optional timer length in seconds." },
-        countdownSeconds: { type: "integer", minimum: 0, maximum: INTERACTION_LIMITS.maxCountdownSeconds, description: "Countdown warning before closing in seconds (default 30)." },
+        durationSeconds: {
+          type: "integer",
+          minimum: 1,
+          maximum: INTERACTION_LIMITS.maxBreakoutDurationSeconds,
+          description: "Optional timer length in seconds.",
+        },
+        countdownSeconds: {
+          type: "integer",
+          minimum: 0,
+          maximum: INTERACTION_LIMITS.maxCountdownSeconds,
+          description: "Countdown warning before closing in seconds (default 30).",
+        },
       },
     },
     output: { type: "object", required: ["breakout"], properties: { breakout: breakoutSessionViewSchema } },
   },
   breakoutBroadcast: {
-    ...write, id: "meet.breakout.broadcast", idempotent: false, acts: hostAct,
-    description: "Broadcasts a message to all open breakout rooms in a call, as a host, co-host or appointed hosting agent.",
+    ...write,
+    id: "meet.breakout.broadcast",
+    idempotent: false,
+    acts: hostAct,
+    description:
+      "Broadcasts a message to all open breakout rooms in a call, as a host, co-host or appointed hosting agent.",
     input: {
-      type: "object", required: ["call", "text"], additionalProperties: false,
+      type: "object",
+      required: ["call", "text"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
-        text: { type: "string", minLength: 1, maxLength: INTERACTION_LIMITS.maxBroadcastLength, description: "Message shown to all breakout rooms." },
+        text: {
+          type: "string",
+          minLength: 1,
+          maxLength: INTERACTION_LIMITS.maxBroadcastLength,
+          description: "Message shown to all breakout rooms.",
+        },
       },
     },
-    output: { type: "object", required: ["broadcast", "breakout"], properties: { broadcast: breakoutBroadcastViewSchema, breakout: breakoutSessionViewSchema } },
+    output: {
+      type: "object",
+      required: ["broadcast", "breakout"],
+      properties: { broadcast: breakoutBroadcastViewSchema, breakout: breakoutSessionViewSchema },
+    },
   },
   breakoutHelp: {
-    ...write, id: "meet.breakout.help", idempotent: false, acts: participateAct,
+    ...write,
+    id: "meet.breakout.help",
+    idempotent: false,
+    acts: participateAct,
     description: "Calls the host for help from an open breakout room, as a participant assigned to that room.",
     input: {
-      type: "object", required: ["call", "room"], additionalProperties: false,
+      type: "object",
+      required: ["call", "room"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
         room: { ...id, description: "The breakout room id." },
-        message: { type: "string", maxLength: INTERACTION_LIMITS.maxHelpMessageLength, description: "Optional note explaining what help is needed." },
+        message: {
+          type: "string",
+          maxLength: INTERACTION_LIMITS.maxHelpMessageLength,
+          description: "Optional note explaining what help is needed.",
+        },
       },
     },
     output: { type: "object", required: ["breakout"], properties: { breakout: breakoutSessionViewSchema } },
   },
   breakoutClose: {
-    ...write, id: "meet.breakout.close", idempotent: true, acts: hostAct,
-    description: "Closes all breakout rooms (immediately or after a countdown), ends their breakout calls and returns everyone cleanly to the main call, as a host, co-host or appointed hosting agent.",
+    ...write,
+    id: "meet.breakout.close",
+    idempotent: true,
+    acts: hostAct,
+    description:
+      "Closes all breakout rooms (immediately or after a countdown), ends their breakout calls and returns everyone cleanly to the main call, as a host, co-host or appointed hosting agent.",
     input: {
-      type: "object", required: ["call"], additionalProperties: false,
+      type: "object",
+      required: ["call"],
+      additionalProperties: false,
       properties: {
         call: callIdSchema,
-        countdownSeconds: { type: "integer", minimum: 0, maximum: INTERACTION_LIMITS.maxCountdownSeconds, description: "Optional countdown before closing; 0 or omitted closes immediately." },
+        countdownSeconds: {
+          type: "integer",
+          minimum: 0,
+          maximum: INTERACTION_LIMITS.maxCountdownSeconds,
+          description: "Optional countdown before closing; 0 or omitted closes immediately.",
+        },
       },
     },
     output: { type: "object", required: ["breakout"], properties: { breakout: breakoutSessionViewSchema } },
   },
   breakoutGet: {
-    ...read, id: "meet.breakout.get", acts: readAct,
-    description: "Reads the current breakout rooms, assignments, timer countdown, help requests and broadcasts for a call.",
+    ...read,
+    id: "meet.breakout.get",
+    acts: readAct,
+    description:
+      "Reads the current breakout rooms, assignments, timer countdown, help requests and broadcasts for a call.",
     input: {
-      type: "object", required: ["call"], additionalProperties: false,
+      type: "object",
+      required: ["call"],
+      additionalProperties: false,
       properties: { call: callIdSchema },
     },
     output: { type: "object", required: ["breakout"], properties: { breakout: breakoutSessionViewSchema } },
@@ -618,41 +859,66 @@ export const interactionCapabilities = {
 /* ---- Declared Events (AGH-046) — Reactions intentionally stay off the business bus ---- */
 
 const callRef = { type: "string", description: "The call's id; read it with rtc.call.get." } as const;
-const event = (type: string, description: string, properties: Record<string, unknown>): EventDefinition =>
-  ({ type, version: 1, description, resource: "rtc.call", data: { type: "object", required: ["call"], properties: { call: callRef, ...properties } } });
+const event = (type: string, description: string, properties: Record<string, unknown>): EventDefinition => ({
+  type,
+  version: 1,
+  description,
+  resource: "rtc.call",
+  data: { type: "object", required: ["call"], properties: { call: callRef, ...properties } },
+});
 
 export const interactionEvents: EventDefinition[] = [
   event("meet.poll.opened", "A poll or quick quiz was opened in a call; read it with meet.poll.get.", {
-    poll: { type: "string" }, kind: { type: "string", enum: [...pollKinds] }, by: { type: "string" },
+    poll: { type: "string" },
+    kind: { type: "string", enum: [...pollKinds] },
+    by: { type: "string" },
   }),
   event("meet.poll.voted", "A vote or quiz answer was recorded in a call poll (carries no voter identity).", {
-    poll: { type: "string" }, totalVotes: { type: "integer" },
+    poll: { type: "string" },
+    totalVotes: { type: "integer" },
   }),
   event("meet.poll.closed", "A poll or quick quiz was closed in a call; read its results with meet.poll.get.", {
-    poll: { type: "string" }, kind: { type: "string", enum: [...pollKinds] }, totalVotes: { type: "integer" }, by: { type: "string" },
+    poll: { type: "string" },
+    kind: { type: "string", enum: [...pollKinds] },
+    totalVotes: { type: "integer" },
+    by: { type: "string" },
   }),
   event("meet.question.submitted", "A question was submitted to a call's Q&A queue.", {
     question: { type: "string" },
   }),
   event("meet.question.voted", "A question's upvote count changed in a call's Q&A queue.", {
-    question: { type: "string" }, upvotes: { type: "integer" },
+    question: { type: "string" },
+    upvotes: { type: "integer" },
   }),
   event("meet.question.answered", "A question in a call's Q&A queue was marked answered.", {
-    question: { type: "string" }, by: { type: "string" }, assignedTo: { type: "string" },
+    question: { type: "string" },
+    by: { type: "string" },
+    assignedTo: { type: "string" },
   }),
   event("meet.question.hidden", "A question in a call's Q&A queue was hidden or restored by a host.", {
-    question: { type: "string" }, hidden: { type: "boolean" }, by: { type: "string" },
+    question: { type: "string" },
+    hidden: { type: "boolean" },
+    by: { type: "string" },
   }),
   event("meet.breakout.opened", "Breakout rooms were opened for a call.", {
-    rooms: { type: "integer" }, endsAt: { type: "integer" }, countdownSeconds: { type: "integer" }, by: { type: "string" },
+    rooms: { type: "integer" },
+    endsAt: { type: "integer" },
+    countdownSeconds: { type: "integer" },
+    by: { type: "string" },
   }),
   event("meet.breakout.closed", "Breakout rooms were closed and participants returned to the main call.", {
-    rooms: { type: "integer" }, by: { type: "string" },
+    rooms: { type: "integer" },
+    by: { type: "string" },
   }),
   event("meet.breakout.help", "A breakout room called the host for help.", {
-    room: { type: "string" }, by: { type: "string" }, name: { type: "string" }, message: { type: "string" },
+    room: { type: "string" },
+    by: { type: "string" },
+    name: { type: "string" },
+    message: { type: "string" },
   }),
   event("meet.breakout.broadcast", "A host broadcast a message to all breakout rooms in a call.", {
-    broadcast: { type: "string" }, text: { type: "string" }, by: { type: "string" },
+    broadcast: { type: "string" },
+    text: { type: "string" },
+    by: { type: "string" },
   }),
 ];

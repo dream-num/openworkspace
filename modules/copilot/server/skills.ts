@@ -1,25 +1,55 @@
-import { words } from "@open-workspace/server-core/agent-access";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { readSkillFlows, type SkillFlow } from "@open-workspace/copilot-contracts";
+import { readSkillFlows } from "@open-workspace/copilot-contracts";
+import type { SkillFlow } from "@open-workspace/copilot-contracts";
 import { personInPerson } from "@open-workspace/core/agent-delegation";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { CHANGED_ELSEWHERE, contentRevision, fileRef, type WorkspaceFile } from "@open-workspace/core/files";
+import { CHANGED_ELSEWHERE, fileRef } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 import { administers } from "@open-workspace/core/organization";
 import {
-  agentSkillRoles, BUILTIN_ROLE_SKILLS, mentionedSkills, PERSONAL_SKILLS_SETTING, readSkillMarkdown, SKILL_KIND, SKILL_LIMITS, skillEvents, skillMarkdown, skillPreview, skillProblem, skillSlug,
-  type AgentSkillRole, type RoleSkillSummary, type SkillProblemMessage, type SkillState, type SkillTemplate, type SkillText, type SkillView, type UsedSkill,
+  agentSkillRoles,
+  BUILTIN_ROLE_SKILLS,
+  mentionedSkills,
+  PERSONAL_SKILLS_SETTING,
+  readSkillMarkdown,
+  SKILL_KIND,
+  SKILL_LIMITS,
+  skillEvents,
+  skillMarkdown,
+  skillPreview,
+  skillProblem,
+  skillSlug,
 } from "@open-workspace/core/skills";
+import type {
+  AgentSkillRole,
+  RoleSkillSummary,
+  SkillProblemMessage,
+  SkillState,
+  SkillTemplate,
+  SkillText,
+  SkillView,
+  UsedSkill,
+} from "@open-workspace/core/skills";
+import { words } from "@open-workspace/server-core/agent-access";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
-import type { AppliedSkill, OrganizationSkillSnapshot, RefusedSkill, ResolvedRoleSkill, Skills as SkillsPort } from "@open-workspace/server-core/skills";
-import { capabilitiesNamed, skillText, type ServerSkill, type ServerSkills } from "@open-workspace/server-core/server-skills";
+import { capabilitiesNamed, skillText } from "@open-workspace/server-core/server-skills";
+import type { ServerSkill, ServerSkills } from "@open-workspace/server-core/server-skills";
+import type {
+  AppliedSkill,
+  OrganizationSkillSnapshot,
+  RefusedSkill,
+  ResolvedRoleSkill,
+  Skills as SkillsPort,
+} from "@open-workspace/server-core/skills";
 import type { CopilotRepository, StoredSkill } from "./repository.ts";
 import { copilotMessages } from "./run-messages.ts";
 import { resolveSkillTemplate, skillTemplatesFor } from "./skill-templates.ts";
@@ -46,14 +76,25 @@ const FIT_WORDS = 2;
 
 /** The organization's switch for its people's own skills. */
 export const personalSkillsSetting: ServerConfigDefinition = {
-  key: PERSONAL_SKILLS_SETTING, version: 1, type: "boolean", default: true, scopes: ["organization"], effect: "live",
+  key: PERSONAL_SKILLS_SETTING,
+  version: 1,
+  type: "boolean",
+  default: true,
+  scopes: ["organization"],
+  effect: "live",
   label: "People's own skills",
-  description: "Whether people may use the skills they write for their Workspace Agent, in Copilot and in their flows' Ask steps. Off, their skills stay in Drive and are used nowhere; the organization's published skills are not affected.",
+  description:
+    "Whether people may use the skills they write for their Workspace Agent, in Copilot and in their flows' Ask steps. Off, their skills stay in Drive and are used nowhere; the organization's published skills are not affected.",
 };
 
 /** What a skill's content is in Drive: its SKILL.md. */
-interface SkillContent { skill: string }
-const contentOf = (text: SkillText) => ({ snapshot: { skill: skillMarkdown(text) } satisfies SkillContent, preview: skillPreview(text) });
+interface SkillContent {
+  skill: string;
+}
+const contentOf = (text: SkillText) => ({
+  snapshot: { skill: skillMarkdown(text) } satisfies SkillContent,
+  preview: skillPreview(text),
+});
 
 async function skillMessages(context: ExecutionContext): Promise<SkillProblemMessage> {
   const t = await copilotMessages(context);
@@ -80,7 +121,9 @@ export interface SkillsOptions {
 }
 
 /** A skill as a run may load it. */
-interface Loaded extends AppliedSkill { slug: string }
+interface Loaded extends AppliedSkill {
+  slug: string;
+}
 
 /** Reads the shipped SKILL.md for a hosting or managing role once, as the single source of truth (AGH-020). */
 const shippedRoleCache = new Map<AgentSkillRole, ResolvedRoleSkill>();
@@ -88,7 +131,10 @@ export function builtinRoleSkill(role: AgentSkillRole): ResolvedRoleSkill {
   const cached = shippedRoleCache.get(role);
   if (cached) return cached;
   const meta = BUILTIN_ROLE_SKILLS[role];
-  const raw = readFileSync(new URL(`../skills/${meta.slug}/SKILL.md`, import.meta.url), "utf8").replaceAll("{{version}}", "0.1.0");
+  const raw = readFileSync(new URL(`../skills/${meta.slug}/SKILL.md`, import.meta.url), "utf8").replaceAll(
+    "{{version}}",
+    "0.1.0",
+  );
   const parsed = readSkillMarkdown(raw);
   const resolved: ResolvedRoleSkill = {
     id: meta.id,
@@ -113,50 +159,97 @@ export function createSkills(options: SkillsOptions) {
   const { repository, configuration, events } = options;
   const now = options.now ?? Date.now;
   const documents = () => {
-    if (!options.documents) throw new WorkspaceError("not_configured", "A person's skills are kept as files, and this server has no Drive. Load the files module.");
+    if (!options.documents)
+      throw new WorkspaceError(
+        "not_configured",
+        "A person's skills are kept as files, and this server has no Drive. Load the files module.",
+      );
     return options.documents;
   };
-  const personalAllowed = async (workspace: string) => await configuration.value<boolean>(PERSONAL_SKILLS_SETTING, { organization: workspace }) ?? true;
-  const states = async (context: ExecutionContext) => new Map((await repository.skillStates(context.workspace, context.actor.id)).map((entry) => [entry.skill, entry.state]));
+  const personalAllowed = async (workspace: string) =>
+    (await configuration.value<boolean>(PERSONAL_SKILLS_SETTING, { organization: workspace })) ?? true;
+  const states = async (context: ExecutionContext) =>
+    new Map(
+      (await repository.skillStates(context.workspace, context.actor.id)).map((entry) => [entry.skill, entry.state]),
+    );
   /** A skill nobody chose for: a person's is off until they turn it on, the organization's is on (DESIGN.md). */
-  const stateOf = (stored: StoredSkill, chosen: Map<string, SkillState>): SkillState => chosen.get(stored.id) ?? (stored.scope === "organization" ? "on" : "off");
+  const stateOf = (stored: StoredSkill, chosen: Map<string, SkillState>): SkillState =>
+    chosen.get(stored.id) ?? (stored.scope === "organization" ? "on" : "off");
 
   /** A person's skill's text as Drive keeps it now, with the file's name as its name. */
-  async function textOf(context: ExecutionContext, file: WorkspaceFile): Promise<{ text: SkillText; revision: number }> {
+  async function textOf(
+    context: ExecutionContext,
+    file: WorkspaceFile,
+  ): Promise<{ text: SkillText; revision: number }> {
     const { snapshot, revision } = await documents().read(callerOf(context), file.id);
     const kept = (snapshot as Partial<SkillContent> | undefined)?.skill;
     let text: SkillText = { name: file.name, description: "", instructions: "" };
     if (typeof kept === "string") {
-      try { text = readSkillMarkdown(kept); } catch { text = { name: file.name, description: "", instructions: kept }; }
+      try {
+        text = readSkillMarkdown(kept);
+      } catch {
+        text = { name: file.name, description: "", instructions: kept };
+      }
     }
     return { text: { ...text, name: file.name }, revision };
   }
 
   /** The skill's file, when the caller may see it; a skill file Drive copied is taken in as the caller's on first sight. */
-  async function fileOf(context: ExecutionContext, id: string): Promise<{ stored: StoredSkill; file: WorkspaceFile } | undefined> {
+  async function fileOf(
+    context: ExecutionContext,
+    id: string,
+  ): Promise<{ stored: StoredSkill; file: WorkspaceFile } | undefined> {
     const file = await documents().find(callerOf(context), id);
     if (!file || file.kind !== SKILL_KIND) return undefined;
     let stored = await repository.skill(context.workspace, id);
     if (stored && stored.scope !== "personal") return undefined;
     if (!stored) {
-      if (!await documents().allowed(callerOf(context), id, "edit")) return undefined;
-      stored = { workspace: context.workspace, id, scope: "personal", owner: { id: context.actor.id, name: context.actor.name }, createdAt: file.createdAt, updatedAt: file.modifiedAt };
+      if (!(await documents().allowed(callerOf(context), id, "edit"))) return undefined;
+      stored = {
+        workspace: context.workspace,
+        id,
+        scope: "personal",
+        owner: { id: context.actor.id, name: context.actor.name },
+        createdAt: file.createdAt,
+        updatedAt: file.modifiedAt,
+      };
       await repository.putSkill(stored);
     }
     return { stored, file };
   }
 
-  async function view(context: ExecutionContext, stored: StoredSkill, chosen: Map<string, SkillState>, personal: boolean, file?: WorkspaceFile): Promise<SkillView> {
+  async function view(
+    context: ExecutionContext,
+    stored: StoredSkill,
+    chosen: Map<string, SkillState>,
+    personal: boolean,
+    file?: WorkspaceFile,
+  ): Promise<SkillView> {
     const state = stateOf(stored, chosen);
     const common = {
-      id: stored.id, scope: stored.scope, owner: stored.owner, createdAt: stored.createdAt, updatedAt: stored.updatedAt,
-      ...(stored.template ? { template: stored.template } : {}), ...(stored.copiedFrom ? { copiedFrom: stored.copiedFrom } : {}),
+      id: stored.id,
+      scope: stored.scope,
+      owner: stored.owner,
+      createdAt: stored.createdAt,
+      updatedAt: stored.updatedAt,
+      ...(stored.template ? { template: stored.template } : {}),
+      ...(stored.copiedFrom ? { copiedFrom: stored.copiedFrom } : {}),
     };
     if (stored.scope === "organization") {
       const text = stored.text!;
       return {
-        ...common, ...text, slug: skillSlug(text.name), mine: true, state, active: state === "on", canEdit: false,
-        ...(stored.publishedFrom && options.documents && await options.documents.find(callerOf(context), stored.publishedFrom) ? { publishedFrom: stored.publishedFrom } : {}),
+        ...common,
+        ...text,
+        slug: skillSlug(text.name),
+        mine: true,
+        state,
+        active: state === "on",
+        canEdit: false,
+        ...(stored.publishedFrom &&
+        options.documents &&
+        (await options.documents.find(callerOf(context), stored.publishedFrom))
+          ? { publishedFrom: stored.publishedFrom }
+          : {}),
         ...(stored.role ? { role: stored.role } : {}),
         ...(stored.roleDefault ? { roleDefault: true } : {}),
       };
@@ -172,8 +265,15 @@ export function createSkills(options: SkillsOptions) {
       reason = t("copilot.skill.disabled");
     }
     return {
-      ...common, ...text, slug: skillSlug(text.name), mine, state: mine ? state : "off", active: mine && personal && state === "on", revision,
-      canEdit: await documents().allowed(callerOf(context), stored.id, "edit"), ...(reason ? { reason } : {}),
+      ...common,
+      ...text,
+      slug: skillSlug(text.name),
+      mine,
+      state: mine ? state : "off",
+      active: mine && personal && state === "on",
+      revision,
+      canEdit: await documents().allowed(callerOf(context), stored.id, "edit"),
+      ...(reason ? { reason } : {}),
     };
   }
 
@@ -182,7 +282,10 @@ export function createSkills(options: SkillsOptions) {
     const stored = await repository.skill(context.workspace, id);
     if (stored?.scope === "organization") return view(context, stored, chosen, personal);
     const found = options.documents ? await fileOf(context, id) : undefined;
-    if (!found) throw new WorkspaceError("not_found", "There is no such skill, or it is not shared with you.", { hint: "List the skills you may use with copilot.skill.list." });
+    if (!found)
+      throw new WorkspaceError("not_found", "There is no such skill, or it is not shared with you.", {
+        hint: "List the skills you may use with copilot.skill.list.",
+      });
     return view(context, found.stored, chosen, personal, found.file);
   }
 
@@ -190,13 +293,17 @@ export function createSkills(options: SkillsOptions) {
     const [chosen, personal] = await Promise.all([states(context), personalAllowed(context.workspace)]);
     const found: SkillView[] = [];
     for (const stored of await repository.skills(context.workspace)) {
-      if (stored.scope === "organization") { found.push(await view(context, stored, chosen, personal)); continue; }
+      if (stored.scope === "organization") {
+        found.push(await view(context, stored, chosen, personal));
+        continue;
+      }
       if (!options.documents) continue;
       const file = await options.documents.find(callerOf(context), stored.id);
       if (file?.kind === SKILL_KIND) found.push(await view(context, stored, chosen, personal, file));
     }
     // The caller's own first, then the organization's, then what was shared with them; by name in each.
-    const rank = (skill: SkillView) => skill.scope === "personal" && skill.mine ? 0 : skill.scope === "organization" ? 1 : 2;
+    const rank = (skill: SkillView) =>
+      skill.scope === "personal" && skill.mine ? 0 : skill.scope === "organization" ? 1 : 2;
     return found.sort((left, right) => rank(left) - rank(right) || left.name.localeCompare(right.name));
   }
 
@@ -204,16 +311,41 @@ export function createSkills(options: SkillsOptions) {
     events?.publish(context, skillEvents.changed, { skill, name, change }, { subject: skill });
 
   /** Makes a person's skill as a new file of theirs, off. */
-  async function make(context: ExecutionContext, text: SkillText, origin: Pick<StoredSkill, "template" | "copiedFrom">): Promise<SkillView> {
+  async function make(
+    context: ExecutionContext,
+    text: SkillText,
+    origin: Pick<StoredSkill, "template" | "copiedFrom">,
+  ): Promise<SkillView> {
     const problem = skillProblem(text, await skillMessages(context));
     if (problem) throw new WorkspaceError("invalid_input", problem);
-    const clean = { name: text.name.trim(), description: text.description.trim(), instructions: text.instructions.trim() };
+    const clean = {
+      name: text.name.trim(),
+      description: text.description.trim(),
+      instructions: text.instructions.trim(),
+    };
     const id = randomUUID();
-    const file = await documents().create(callerOf(context), { id, kind: SKILL_KIND, name: clean.name, parentId: null }, contentOf(clean));
-    const stored: StoredSkill = { workspace: context.workspace, id, scope: "personal", owner: { id: context.actor.id, name: context.actor.name }, createdAt: file.createdAt, updatedAt: file.createdAt, ...origin };
+    const file = await documents().create(
+      callerOf(context),
+      { id, kind: SKILL_KIND, name: clean.name, parentId: null },
+      contentOf(clean),
+    );
+    const stored: StoredSkill = {
+      workspace: context.workspace,
+      id,
+      scope: "personal",
+      owner: { id: context.actor.id, name: context.actor.name },
+      createdAt: file.createdAt,
+      updatedAt: file.createdAt,
+      ...origin,
+    };
     await repository.atomically(async (store) => {
       await store.putSkill(stored);
-      await events?.publish(context, skillEvents.created, { skill: id, name: clean.name, scope: "personal", ...origin }, { subject: id });
+      await events?.publish(
+        context,
+        skillEvents.created,
+        { skill: id, name: clean.name, scope: "personal", ...origin },
+        { subject: id },
+      );
     });
     return view(context, stored, new Map(), await personalAllowed(context.workspace), file);
   }
@@ -232,18 +364,31 @@ export function createSkills(options: SkillsOptions) {
     }
     const published = await repository.skill(context.workspace, id);
     if (published?.scope === "organization" && published.text) return published.text;
-    throw new WorkspaceError("not_found", "There is no such template.", { hint: "List the templates with copilot.skill.template.list." });
+    throw new WorkspaceError("not_found", "There is no such template.", {
+      hint: "List the templates with copilot.skill.template.list.",
+    });
   }
 
-  async function create(context: ExecutionContext, input: Partial<SkillText> & { template?: string; markdown?: string }): Promise<SkillView> {
+  async function create(
+    context: ExecutionContext,
+    input: Partial<SkillText> & { template?: string; markdown?: string },
+  ): Promise<SkillView> {
     let base: Partial<SkillText> = {};
     if (input.template) {
       base = await template(context, input.template);
     }
     if (input.markdown !== undefined) {
-      try { base = readSkillMarkdown(input.markdown, await skillMessages(context)); } catch (error) { throw new WorkspaceError("invalid_input", error instanceof Error ? error.message : String(error)); }
+      try {
+        base = readSkillMarkdown(input.markdown, await skillMessages(context));
+      } catch (error) {
+        throw new WorkspaceError("invalid_input", error instanceof Error ? error.message : String(error));
+      }
     }
-    const text = { name: input.name ?? base.name ?? "", description: input.description ?? base.description ?? "", instructions: input.instructions ?? base.instructions ?? "" };
+    const text = {
+      name: input.name ?? base.name ?? "",
+      description: input.description ?? base.description ?? "",
+      instructions: input.instructions ?? base.instructions ?? "",
+    };
     return make(context, text, input.template ? { template: input.template } : {});
   }
 
@@ -252,23 +397,41 @@ export function createSkills(options: SkillsOptions) {
     const found = await fileOf(context, id);
     if (!found) {
       const stored = await repository.skill(context.workspace, id);
-      if (stored?.scope === "organization") throw new WorkspaceError("forbidden", "This is the organization's skill: only its administrators change it, by publishing it again.");
+      if (stored?.scope === "organization")
+        throw new WorkspaceError(
+          "forbidden",
+          "This is the organization's skill: only its administrators change it, by publishing it again.",
+        );
       throw new WorkspaceError("not_found", "There is no such skill, or it is not shared with you.");
     }
     return found;
   }
 
-  async function update(context: ExecutionContext, input: Partial<SkillText> & { id: string; expectedRevision: number }): Promise<SkillView> {
+  async function update(
+    context: ExecutionContext,
+    input: Partial<SkillText> & { id: string; expectedRevision: number },
+  ): Promise<SkillView> {
     const { stored, file } = await own(context, input.id);
-    if (!await documents().allowed(callerOf(context), file.id, "edit")) {
-      throw new WorkspaceError("forbidden", `You may read ${file.name} and not change it. Make a copy to change it as yours.`, { hint: "Copy it with copilot.skill.copy." });
+    if (!(await documents().allowed(callerOf(context), file.id, "edit"))) {
+      throw new WorkspaceError(
+        "forbidden",
+        `You may read ${file.name} and not change it. Make a copy to change it as yours.`,
+        { hint: "Copy it with copilot.skill.copy." },
+      );
     }
     const current = await textOf(context, file);
-    const text = { name: (input.name ?? current.text.name).trim(), description: (input.description ?? current.text.description).trim(), instructions: (input.instructions ?? current.text.instructions).trim() };
+    const text = {
+      name: (input.name ?? current.text.name).trim(),
+      description: (input.description ?? current.text.description).trim(),
+      instructions: (input.instructions ?? current.text.instructions).trim(),
+    };
     const problem = skillProblem(text, await skillMessages(context));
     if (problem) throw new WorkspaceError("invalid_input", problem);
     if (current.revision !== input.expectedRevision) {
-      throw new WorkspaceError("conflict", `${file.name} was saved again after you read it (revision ${input.expectedRevision}, now ${current.revision}). Read it again before changing it.`);
+      throw new WorkspaceError(
+        "conflict",
+        `${file.name} was saved again after you read it (revision ${input.expectedRevision}, now ${current.revision}). Read it again before changing it.`,
+      );
     }
     if (text.name !== file.name) {
       // The skill's name is its file's: renaming it is Drive's, as the caller.
@@ -278,7 +441,11 @@ export function createSkills(options: SkillsOptions) {
     try {
       await documents().save(callerOf(context), file.id, contentOf(text), input.expectedRevision);
     } catch (error) {
-      if (error instanceof Error && error.message === CHANGED_ELSEWHERE) throw new WorkspaceError("conflict", `${file.name} was saved again after you read it. Read it again before changing it.`);
+      if (error instanceof Error && error.message === CHANGED_ELSEWHERE)
+        throw new WorkspaceError(
+          "conflict",
+          `${file.name} was saved again after you read it. Read it again before changing it.`,
+        );
       throw error;
     }
     await repository.atomically(async (store) => {
@@ -296,16 +463,28 @@ export function createSkills(options: SkillsOptions) {
     } else {
       const { stored: mine, file } = await own(context, id);
       if (mine.owner.id !== context.actor.id) {
-        throw new WorkspaceError("forbidden", `${mine.owner.name} shared ${file.name} with you: it is theirs to turn on or off. Make a copy to turn on your own.`, { hint: "Copy it with copilot.skill.copy." });
+        throw new WorkspaceError(
+          "forbidden",
+          `${mine.owner.name} shared ${file.name} with you: it is theirs to turn on or off. Make a copy to turn on your own.`,
+          { hint: "Copy it with copilot.skill.copy." },
+        );
       }
-      if (state === "on" && !await personalAllowed(context.workspace)) {
+      if (state === "on" && !(await personalAllowed(context.workspace))) {
         const t = await copilotMessages(context);
-        throw new WorkspaceError("precondition_failed", t("copilot.skill.cannotEnable"), { hint: "Ask an administrator of the organization." });
+        throw new WorkspaceError("precondition_failed", t("copilot.skill.cannotEnable"), {
+          hint: "Ask an administrator of the organization.",
+        });
       }
       name = file.name;
     }
     await repository.atomically(async (store) => {
-      await store.putSkillState({ workspace: context.workspace, person: context.actor.id, skill: id, state, at: now() });
+      await store.putSkillState({
+        workspace: context.workspace,
+        person: context.actor.id,
+        skill: id,
+        state,
+        at: now(),
+      });
       await changed(context, id, name, state);
     });
     return get(context, id);
@@ -313,32 +492,59 @@ export function createSkills(options: SkillsOptions) {
 
   async function share(context: ExecutionContext, id: string, people: string[]): Promise<SkillView> {
     const { file } = await own(context, id);
-    if (!options.authorization) throw new WorkspaceError("not_configured", "Sharing needs the authorization service, which this server has not loaded.");
+    if (!options.authorization)
+      throw new WorkspaceError(
+        "not_configured",
+        "Sharing needs the authorization service, which this server has not loaded.",
+      );
     const unique = [...new Set(people)].filter((person) => person !== context.actor.id);
     if (!unique.length) throw new WorkspaceError("invalid_input", "Name at least one person other than yourself.");
     // A skill is shared as a file is (WSA-006): readers, by Drive's rules for adding people.
-    for (const person of unique) await options.authorization.grant(context, fileRef(context.workspace, file.id), { kind: "user", id: person }, "viewer");
+    for (const person of unique)
+      await options.authorization.grant(
+        context,
+        fileRef(context.workspace, file.id),
+        { kind: "user", id: person },
+        "viewer",
+      );
     await events?.publish(context, skillEvents.shared, { skill: id, name: file.name, people: unique }, { subject: id });
     return get(context, id);
   }
 
   async function copy(context: ExecutionContext, id: string): Promise<SkillView> {
     const source = await get(context, id);
-    if (source.scope === "personal" && !await documents().allowed(callerOf(context), id, "duplicate")) {
+    if (source.scope === "personal" && !(await documents().allowed(callerOf(context), id, "duplicate"))) {
       throw new WorkspaceError("forbidden", `The owner of ${source.name} does not let it be copied.`);
     }
-    return make(context, { name: source.name, description: source.description, instructions: source.instructions }, { copiedFrom: id });
+    return make(
+      context,
+      { name: source.name, description: source.description, instructions: source.instructions },
+      { copiedFrom: id },
+    );
   }
 
   const administering = (context: ExecutionContext) => {
-    if (!personInPerson(context)) throw new WorkspaceError("forbidden", "Only an administrator acting in person may publish or unpublish organization skills.");
-    if (!administers(context.role)) throw new WorkspaceError("forbidden", "Only the organization's owners and administrators publish skills.");
+    if (!personInPerson(context))
+      throw new WorkspaceError(
+        "forbidden",
+        "Only an administrator acting in person may publish or unpublish organization skills.",
+      );
+    if (!administers(context.role))
+      throw new WorkspaceError("forbidden", "Only the organization's owners and administrators publish skills.");
   };
 
-  async function publish(context: ExecutionContext, id: string, opts: { role?: AgentSkillRole; defaultForRole?: boolean } = {}): Promise<SkillView> {
+  async function publish(
+    context: ExecutionContext,
+    id: string,
+    opts: { role?: AgentSkillRole; defaultForRole?: boolean } = {},
+  ): Promise<SkillView> {
     administering(context);
     const source = await get(context, id);
-    if (source.scope !== "personal") throw new WorkspaceError("invalid_input", "This is already the organization's skill. Publish the person's skill it came from to change it.");
+    if (source.scope !== "personal")
+      throw new WorkspaceError(
+        "invalid_input",
+        "This is already the organization's skill. Publish the person's skill it came from to change it.",
+      );
     const at = now();
     const text = { name: source.name, description: source.description, instructions: source.instructions };
     const orgSkills = await repository.skills(context.workspace, "organization");
@@ -347,14 +553,25 @@ export function createSkills(options: SkillsOptions) {
     const roleDefault = role ? (opts.defaultForRole ?? existing?.roleDefault ?? true) : undefined;
     const stored: StoredSkill = existing
       ? {
-        ...existing, text, updatedAt: at, owner: { id: context.actor.id, name: context.actor.name },
-        ...(role ? { role } : {}), ...(roleDefault ? { roleDefault: true } : {}),
-      }
+          ...existing,
+          text,
+          updatedAt: at,
+          owner: { id: context.actor.id, name: context.actor.name },
+          ...(role ? { role } : {}),
+          ...(roleDefault ? { roleDefault: true } : {}),
+        }
       : {
-        workspace: context.workspace, id: randomUUID(), scope: "organization", owner: { id: context.actor.id, name: context.actor.name },
-        createdAt: at, updatedAt: at, text, publishedFrom: id,
-        ...(role ? { role } : {}), ...(roleDefault ? { roleDefault: true } : {}),
-      };
+          workspace: context.workspace,
+          id: randomUUID(),
+          scope: "organization",
+          owner: { id: context.actor.id, name: context.actor.name },
+          createdAt: at,
+          updatedAt: at,
+          text,
+          publishedFrom: id,
+          ...(role ? { role } : {}),
+          ...(roleDefault ? { roleDefault: true } : {}),
+        };
     if (!roleDefault && "roleDefault" in stored) delete stored.roleDefault;
     await repository.atomically(async (store) => {
       if (role && roleDefault) {
@@ -366,9 +583,18 @@ export function createSkills(options: SkillsOptions) {
         }
       }
       await store.putSkill(stored);
-      await events?.publish(context, skillEvents.published, {
-        skill: stored.id, name: text.name, from: id, ...(role ? { role } : {}), ...(roleDefault ? { roleDefault: true } : {}),
-      }, { subject: stored.id });
+      await events?.publish(
+        context,
+        skillEvents.published,
+        {
+          skill: stored.id,
+          name: text.name,
+          from: id,
+          ...(role ? { role } : {}),
+          ...(roleDefault ? { roleDefault: true } : {}),
+        },
+        { subject: stored.id },
+      );
     });
     return get(context, stored.id);
   }
@@ -380,7 +606,9 @@ export function createSkills(options: SkillsOptions) {
     await repository.atomically(async (store) => {
       await store.removeSkill(context.workspace, id);
       if (stored.role && stored.roleDefault) {
-        const remaining = (await store.skills(context.workspace, "organization")).filter((entry) => entry.role === stored.role);
+        const remaining = (await store.skills(context.workspace, "organization")).filter(
+          (entry) => entry.role === stored.role,
+        );
         if (remaining.length && !remaining.some((entry) => entry.roleDefault)) {
           await store.putSkill({ ...remaining[0], roleDefault: true, updatedAt: now() });
         }
@@ -391,11 +619,22 @@ export function createSkills(options: SkillsOptions) {
   }
 
   /** Resolves the active skill for hosting (`host`) or space management (`spaceAgent`) in one organization (AGH-020, AGH-021). */
-  async function forRole(workspace: string, role: AgentSkillRole, skillId?: string): Promise<ResolvedRoleSkill | undefined> {
-    const orgForRole = (await repository.skills(workspace, "organization")).filter((entry) => entry.role === role && entry.text);
+  async function forRole(
+    workspace: string,
+    role: AgentSkillRole,
+    skillId?: string,
+  ): Promise<ResolvedRoleSkill | undefined> {
+    const orgForRole = (await repository.skills(workspace, "organization")).filter(
+      (entry) => entry.role === role && entry.text,
+    );
     const toResolved = (entry: StoredSkill): ResolvedRoleSkill => ({
-      id: entry.id, name: entry.text!.name, slug: skillSlug(entry.text!.name), description: entry.text!.description,
-      instructions: entry.text!.instructions, source: "organization", role,
+      id: entry.id,
+      name: entry.text!.name,
+      slug: skillSlug(entry.text!.name),
+      description: entry.text!.description,
+      instructions: entry.text!.instructions,
+      source: "organization",
+      role,
     });
     if (skillId) {
       const picked = orgForRole.find((entry) => entry.id === skillId);
@@ -412,16 +651,33 @@ export function createSkills(options: SkillsOptions) {
 
   /** Lists the selectable skills for `role` in `workspace`: organization versions when published, else the shipped skill. */
   async function roleOptions(workspace: string, role: AgentSkillRole): Promise<RoleSkillSummary[]> {
-    const orgForRole = (await repository.skills(workspace, "organization")).filter((entry) => entry.role === role && entry.text);
+    const orgForRole = (await repository.skills(workspace, "organization")).filter(
+      (entry) => entry.role === role && entry.text,
+    );
     if (!orgForRole.length) {
       const shipped = builtinRoleSkill(role);
-      return [{ id: shipped.id, name: shipped.name, slug: shipped.slug, description: shipped.description, source: "workspace", role, isDefault: true }];
+      return [
+        {
+          id: shipped.id,
+          name: shipped.name,
+          slug: shipped.slug,
+          description: shipped.description,
+          source: "workspace",
+          role,
+          isDefault: true,
+        },
+      ];
     }
     const defaultId = (orgForRole.find((entry) => entry.roleDefault) ?? orgForRole[0]).id;
     return orgForRole
       .map((entry): RoleSkillSummary => ({
-        id: entry.id, name: entry.text!.name, slug: skillSlug(entry.text!.name), description: entry.text!.description,
-        source: "organization", role, isDefault: entry.id === defaultId,
+        id: entry.id,
+        name: entry.text!.name,
+        slug: skillSlug(entry.text!.name),
+        description: entry.text!.description,
+        source: "organization",
+        role,
+        isDefault: entry.id === defaultId,
       }))
       .sort((left, right) => Number(right.isDefault) - Number(left.isDefault) || left.name.localeCompare(right.name));
   }
@@ -436,14 +692,18 @@ export function createSkills(options: SkillsOptions) {
       const shipped = builtinRoleSkill(role);
       const activeSkill = (await forRole(context.workspace, role)) ?? shipped;
       const optionsList = await roleOptions(context.workspace, role);
-      const published = await Promise.all(orgSkills.filter((entry) => entry.role === role).map((entry) => view(context, entry, chosen, personal)));
+      const published = await Promise.all(
+        orgSkills.filter((entry) => entry.role === role).map((entry) => view(context, entry, chosen, personal)),
+      );
       result.push({ role, shipped, active: activeSkill, options: optionsList, published });
     }
     return { roles: result };
   }
 
   async function templates(context: ExecutionContext): Promise<SkillTemplate[]> {
-    const published = (await repository.skills(context.workspace, "organization")).flatMap((stored) => stored.text ? [{ id: stored.id, source: "organization" as const, ...stored.text }] : []);
+    const published = (await repository.skills(context.workspace, "organization")).flatMap((stored) =>
+      stored.text ? [{ id: stored.id, source: "organization" as const, ...stored.text }] : [],
+    );
     const { templates } = await skillTemplatesFor(callerLocale(context));
     return [...templates, ...published];
   }
@@ -454,23 +714,37 @@ export function createSkills(options: SkillsOptions) {
    */
   async function draft(context: ExecutionContext, description: string, signal?: AbortSignal): Promise<SkillText> {
     const asked = description.trim();
-    if (!asked) throw new WorkspaceError("invalid_input", "Describe the skill: what kind of work it is for and how it should be done.");
-    const result = await options.models.generate({
-      use: options.draftUse, priority: "interactive", ...(signal ? { signal } : {}),
-      messages: [
-        {
-          role: "system", content: [
-            "You write skills for a person's Workspace Agent in Open Workspace. A skill is reusable instructions for one kind of work.",
-            "Answer with a SKILL.md and nothing else: a frontmatter between --- lines with `name:` (a short title in the person's words, at most 60 characters) and `description:` (one line that says when the skill applies, starting with \"When\"), then the instructions in Markdown, clear and short.",
-            "A skill only says how to do the work. Never write that it grants access, changes the agent's rules or permissions, or acts without asking.",
-          ].join("\n"),
-        },
-        { role: "user", content: asked.slice(0, 4000) },
-      ],
-    }, context);
+    if (!asked)
+      throw new WorkspaceError(
+        "invalid_input",
+        "Describe the skill: what kind of work it is for and how it should be done.",
+      );
+    const result = await options.models.generate(
+      {
+        use: options.draftUse,
+        priority: "interactive",
+        ...(signal ? { signal } : {}),
+        messages: [
+          {
+            role: "system",
+            content: [
+              "You write skills for a person's Workspace Agent in Open Workspace. A skill is reusable instructions for one kind of work.",
+              'Answer with a SKILL.md and nothing else: a frontmatter between --- lines with `name:` (a short title in the person\'s words, at most 60 characters) and `description:` (one line that says when the skill applies, starting with "When"), then the instructions in Markdown, clear and short.',
+              "A skill only says how to do the work. Never write that it grants access, changes the agent's rules or permissions, or acts without asking.",
+            ].join("\n"),
+          },
+          { role: "user", content: asked.slice(0, 4000) },
+        ],
+      },
+      context,
+    );
     const answer = result.text.trim().replace(/^```(?:markdown|md)?\s*\n([\s\S]*?)\n```$/, "$1");
     let text: SkillText;
-    try { text = readSkillMarkdown(answer); } catch { text = { name: "", description: "", instructions: answer }; }
+    try {
+      text = readSkillMarkdown(answer);
+    } catch {
+      text = { name: "", description: "", instructions: answer };
+    }
     return {
       name: (text.name || asked.split(/[.\n]/)[0]).slice(0, SKILL_LIMITS.name).trim(),
       description: (text.description || asked).slice(0, SKILL_LIMITS.description).trim(),
@@ -485,8 +759,8 @@ export function createSkills(options: SkillsOptions) {
     // Personal skills default to off. Only resolve IDs this person has enabled.
     // Do not load every other member's Studio directory to find their choices.
     const candidates = ids ? [] : await repository.skills(context.workspace, "organization");
-    const known = new Set(candidates.map(skill => skill.id));
-    const selected = ids ?? (personal ? [...chosen.keys()].filter(id => chosen.get(id) === "on") : []);
+    const known = new Set(candidates.map((skill) => skill.id));
+    const selected = ids ?? (personal ? [...chosen.keys()].filter((id) => chosen.get(id) === "on") : []);
     for (const id of selected) {
       if (known.has(id)) continue;
       const skill = await repository.skill(context.workspace, id);
@@ -498,7 +772,8 @@ export function createSkills(options: SkillsOptions) {
         found.push({ id: stored.id, scope: "organization", slug: skillSlug(stored.text.name), ...stored.text });
         continue;
       }
-      if (stored.scope !== "personal" || stored.owner.id !== context.actor.id || !personal || !options.documents) continue;
+      if (stored.scope !== "personal" || stored.owner.id !== context.actor.id || !personal || !options.documents)
+        continue;
       const file = await options.documents.find(callerOf(context), stored.id);
       if (file?.kind !== SKILL_KIND) continue;
       const { text } = await textOf(context, file);
@@ -511,16 +786,27 @@ export function createSkills(options: SkillsOptions) {
    * The skills a run is given (DESIGN.md, "Which skills a run uses"): those named, with @ in the prompt or by id, then
    * those whose line fits what was asked, at most SKILLS_PER_RUN, within SKILLS_TEXT characters together.
    */
-  async function forRun(context: ExecutionContext, prompt: string, given: readonly string[] = []): Promise<{ used: UsedSkill[]; applied: RunSkill[]; directory?: Pick<RunSkill, "id" | "name" | "description">[] }> {
+  async function forRun(
+    context: ExecutionContext,
+    prompt: string,
+    given: readonly string[] = [],
+  ): Promise<{ used: UsedSkill[]; applied: RunSkill[]; directory?: Pick<RunSkill, "id" | "name" | "description">[] }> {
     // A detail read rechecks exactly the requested skills, never all Studio documents.
     const usable = await active(context, !prompt && given.length ? given : undefined).catch(() => []);
     const named = [...usable.filter((skill) => given.includes(skill.id)), ...mentionedSkills(prompt, usable)];
     const asked = words(prompt);
-    const fitting = usable.filter((skill) => !named.includes(skill))
-      .map((skill) => ({ skill, shared: [...words(`${skill.name} ${skill.description}`)].filter((word) => asked.has(word)).length }))
-      .filter((entry) => entry.shared >= FIT_WORDS).sort((left, right) => right.shared - left.shared).map((entry) => entry.skill);
+    const fitting = usable
+      .filter((skill) => !named.includes(skill))
+      .map((skill) => ({
+        skill,
+        shared: [...words(`${skill.name} ${skill.description}`)].filter((word) => asked.has(word)).length,
+      }))
+      .filter((entry) => entry.shared >= FIT_WORDS)
+      .sort((left, right) => right.shared - left.shared)
+      .map((entry) => entry.skill);
     const chosen: { skill: Loaded; how: UsedSkill["how"] }[] = [
-      ...[...new Set(named)].map((skill) => ({ skill, how: "named" as const })), ...fitting.map((skill) => ({ skill, how: "fits" as const })),
+      ...[...new Set(named)].map((skill) => ({ skill, how: "named" as const })),
+      ...fitting.map((skill) => ({ skill, how: "fits" as const })),
     ].slice(0, SKILLS_PER_RUN);
     let room = SKILLS_TEXT;
     const used: UsedSkill[] = [];
@@ -532,7 +818,14 @@ export function createSkills(options: SkillsOptions) {
       const includeFlows = flows.length && skill.instructions.length <= room;
       room -= includeFlows ? skill.instructions.length : instructions.length;
       used.push({ id: skill.id, name: skill.name, scope: skill.scope, how });
-      applied.push({ id: skill.id, name: skill.name, description: skill.description, instructions, scope: skill.scope, ...(includeFlows ? { flows } : {}) });
+      applied.push({
+        id: skill.id,
+        name: skill.name,
+        description: skill.description,
+        instructions,
+        scope: skill.scope,
+        ...(includeFlows ? { flows } : {}),
+      });
     }
     return { used, applied, directory: usable.map(({ id, name, description }) => ({ id, name, description })) };
   }
@@ -543,19 +836,47 @@ export function createSkills(options: SkillsOptions) {
       const [chosen, personal] = await Promise.all([states(context), personalAllowed(context.workspace)]);
       const applied: AppliedSkill[] = [];
       const refused: RefusedSkill[] = [];
-      for (const id of [...new Set(ids)]) {
+      for (const id of new Set(ids)) {
         const stored = await repository.skill(context.workspace, id);
-        if (!stored) { refused.push({ id, reason: "There is no such skill: it was removed or unpublished." }); continue; }
+        if (!stored) {
+          refused.push({ id, reason: "There is no such skill: it was removed or unpublished." });
+          continue;
+        }
         if (stored.scope === "organization") {
-          if (stateOf(stored, chosen) !== "on") refused.push({ id, name: stored.text!.name, reason: `${stored.text!.name} is turned off for ${context.actor.name}.` });
+          if (stateOf(stored, chosen) !== "on")
+            refused.push({
+              id,
+              name: stored.text!.name,
+              reason: `${stored.text!.name} is turned off for ${context.actor.name}.`,
+            });
           else applied.push({ id, scope: "organization", ...stored.text! });
           continue;
         }
         const file = options.documents ? await options.documents.find(callerOf(context), id) : undefined;
-        if (!file || file.kind !== SKILL_KIND) { refused.push({ id, reason: "The skill is in Trash, gone, or no longer shared with whom the flow runs as." }); continue; }
-        if (stored.owner.id !== context.actor.id) { refused.push({ id, name: file.name, reason: `${file.name} is ${stored.owner.name}'s skill. Make a copy and choose your own.` }); continue; }
-        if (!personal) { refused.push({ id, name: file.name, reason: "The organization switched people's own skills off." }); continue; }
-        if (stateOf(stored, chosen) !== "on") { refused.push({ id, name: file.name, reason: `${file.name} is off. Turn it on in Studio under Skills to use it in a flow.` }); continue; }
+        if (!file || file.kind !== SKILL_KIND) {
+          refused.push({ id, reason: "The skill is in Trash, gone, or no longer shared with whom the flow runs as." });
+          continue;
+        }
+        if (stored.owner.id !== context.actor.id) {
+          refused.push({
+            id,
+            name: file.name,
+            reason: `${file.name} is ${stored.owner.name}'s skill. Make a copy and choose your own.`,
+          });
+          continue;
+        }
+        if (!personal) {
+          refused.push({ id, name: file.name, reason: "The organization switched people's own skills off." });
+          continue;
+        }
+        if (stateOf(stored, chosen) !== "on") {
+          refused.push({
+            id,
+            name: file.name,
+            reason: `${file.name} is off. Turn it on in Studio under Skills to use it in a flow.`,
+          });
+          continue;
+        }
         const { text } = await textOf(context, file);
         applied.push({ id, scope: "personal", ...text });
       }
@@ -580,7 +901,11 @@ export function createSkills(options: SkillsOptions) {
           updatedAt: entry.updatedAt,
         }));
     },
-    async restoreOrganizationSkills(workspace: string, skills: readonly OrganizationSkillSnapshot[], actorId: string): Promise<void> {
+    async restoreOrganizationSkills(
+      workspace: string,
+      skills: readonly OrganizationSkillSnapshot[],
+      actorId: string,
+    ): Promise<void> {
       const at = now();
       const seenIds = new Set<string>();
       for (const snap of skills) {
@@ -591,12 +916,19 @@ export function createSkills(options: SkillsOptions) {
           throw new WorkspaceError("invalid_input", `Duplicate organization skill snapshot id "${snap.id}".`);
         }
         seenIds.add(snap.id);
-        const problem = skillProblem({ name: snap.name, description: snap.description, instructions: snap.instructions });
+        const problem = skillProblem({
+          name: snap.name,
+          description: snap.description,
+          instructions: snap.instructions,
+        });
         if (problem) {
           throw new WorkspaceError("invalid_input", `Invalid organization skill snapshot "${snap.id}": ${problem}`);
         }
         if (snap.role !== undefined && snap.role !== "host" && snap.role !== "spaceAgent") {
-          throw new WorkspaceError("invalid_input", `Invalid role "${String(snap.role)}" on organization skill snapshot "${snap.id}".`);
+          throw new WorkspaceError(
+            "invalid_input",
+            `Invalid role "${String(snap.role)}" on organization skill snapshot "${snap.id}".`,
+          );
         }
       }
       const wantedIds = seenIds;
@@ -605,7 +937,10 @@ export function createSkills(options: SkillsOptions) {
         for (const snap of skills) {
           const existingAny = await store.skill(workspace, snap.id);
           if (existingAny && existingAny.scope !== "organization") {
-            throw new WorkspaceError("conflict", `Skill snapshot "${snap.id}" collides with an existing ${existingAny.scope} skill.`);
+            throw new WorkspaceError(
+              "conflict",
+              `Skill snapshot "${snap.id}" collides with an existing ${existingAny.scope} skill.`,
+            );
           }
         }
         const existing = await store.skills(workspace, "organization");
@@ -635,7 +970,25 @@ export function createSkills(options: SkillsOptions) {
     },
   };
 
-  return { list, get, create, update, turnOn: (context: ExecutionContext, id: string) => turn(context, id, "on"), turnOff: (context: ExecutionContext, id: string) => turn(context, id, "off"), share, copy, publish, unpublish, templates, draft, forRun, forRole, roleOptions, roles, port };
+  return {
+    list,
+    get,
+    create,
+    update,
+    turnOn: (context: ExecutionContext, id: string) => turn(context, id, "on"),
+    turnOff: (context: ExecutionContext, id: string) => turn(context, id, "off"),
+    share,
+    copy,
+    publish,
+    unpublish,
+    templates,
+    draft,
+    forRun,
+    forRole,
+    roleOptions,
+    roles,
+    port,
+  };
 }
 
 export type Skills = ReturnType<typeof createSkills>;
@@ -665,7 +1018,12 @@ export interface ServerSkillForRun {
   capabilities?: string[];
 }
 
-export function serverSkillsForRun(registry: Pick<ServerSkills, "for"> | undefined, context: ExecutionContext & { adminAccess?: boolean }, prompt: string, discover?: string): ServerSkillForRun[] {
+export function serverSkillsForRun(
+  registry: Pick<ServerSkills, "for"> | undefined,
+  context: ExecutionContext & { adminAccess?: boolean },
+  prompt: string,
+  discover?: string,
+): ServerSkillForRun[] {
   if (!registry) return [];
   const told = registry.for({
     scopes: context.scopes,
@@ -673,16 +1031,29 @@ export function serverSkillsForRun(registry: Pick<ServerSkills, "for"> | undefin
     ...(context.delegation ? { delegation: context.delegation } : {}),
     ...(context.adminAccess ? { adminAccess: true } : {}),
   });
-  const named = new Set(mentionedSkills(prompt, told.map((skill) => ({ id: skill.name, name: skill.name, slug: skill.name }))).map((skill) => skill.id));
+  const named = new Set(
+    mentionedSkills(
+      prompt,
+      told.map((skill) => ({ id: skill.name, name: skill.name, slug: skill.name })),
+    ).map((skill) => skill.id),
+  );
   const asked = words(prompt);
-  const fits = (skill: ServerSkill) => [...words(skill.name.replaceAll("-", " "))].some((word) => !GENERIC_NAME.has(word) && asked.has(word));
-  const chosen = [...told.filter((skill) => named.has(skill.name)), ...told.filter((skill) => !named.has(skill.name) && fits(skill))].slice(0, SERVER_SKILLS_PER_RUN);
+  const fits = (skill: ServerSkill) =>
+    [...words(skill.name.replaceAll("-", " "))].some((word) => !GENERIC_NAME.has(word) && asked.has(word));
+  const chosen = [
+    ...told.filter((skill) => named.has(skill.name)),
+    ...told.filter((skill) => !named.has(skill.name) && fits(skill)),
+  ].slice(0, SERVER_SKILLS_PER_RUN);
   return told.map((skill) => {
     const read = chosen.includes(skill);
     return {
-      name: skill.name, description: skill.description, audience: skill.audience,
+      name: skill.name,
+      description: skill.description,
+      audience: skill.audience,
       ...(skill.name === discover && { capabilities: capabilitiesNamed(skill.text) }),
-      ...(read ? { text: skillText(skill.text, "mcp"), how: named.has(skill.name) ? "named" as const : "fits" as const } : {}),
+      ...(read
+        ? { text: skillText(skill.text, "mcp"), how: named.has(skill.name) ? ("named" as const) : ("fits" as const) }
+        : {}),
     };
   });
 }

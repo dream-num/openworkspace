@@ -1,10 +1,13 @@
-import type { SheetTexts } from "./sheet-texts.ts";
 import { integer, percent, sheetLayout } from "./sheet-layout.ts";
+import type { SheetTexts } from "./sheet-texts.ts";
 
 const widths = [18, 175, 120, 120, 120, 120, 120, 120, 120, 18];
 
 export function event(t: SheetTexts["event"]) {
-  const wine = "#722239", moss = "#414f22", leaf = "#e9eedc", paper = "#fff4ea";
+  const wine = "#722239",
+    moss = "#414f22",
+    leaf = "#e9eedc",
+    paper = "#fff4ea";
   const grid = sheetLayout("USD", wine, widths);
   const { put, band, stat, rowHeight, heading, table, charts } = grid;
   const budget = t.budget;
@@ -18,9 +21,25 @@ export function event(t: SheetTexts["event"]) {
   band(4, 2, 3, t.breakdown, wine);
   band(4, 5, 3, t.comparison, moss);
   charts.push(
-    { type: "Donut", range: "B15:C22", position: "B5", width: 413, height: 239, legend: true,
-      colors: [wine, moss, "#bf8758", "#98ac66", "#e2c195", "#bc6774", "#564c3b"] },
-    { type: "Bar", range: "B15:D22", position: "E5", width: 358, height: 239, fields: [2, 1], colors: ["#a5b376", wine], legend: true },
+    {
+      type: "Donut",
+      range: "B15:C22",
+      position: "B5",
+      width: 413,
+      height: 239,
+      legend: true,
+      colors: [wine, moss, "#bf8758", "#98ac66", "#e2c195", "#bc6774", "#564c3b"],
+    },
+    {
+      type: "Bar",
+      range: "B15:D22",
+      position: "E5",
+      width: 358,
+      height: 239,
+      fields: [2, 1],
+      colors: ["#a5b376", wine],
+      legend: true,
+    },
   );
   rowHeight(5, 30);
   stat(6, 8, budget, "=SUM(D16:D22)", leaf, moss);
@@ -32,23 +51,49 @@ export function event(t: SheetTexts["event"]) {
   band(13, 6, 3, t.perGuest, leaf, moss);
   put(13, 9, '=IFERROR(H9/E13,"")', { fill: paper, color: wine, bold: true, format: "#,##0.00" });
   rowHeight(14, 10);
-  heading(15, [t.category, actual, budget, t.units, t.price, left,
-    t.share, t.used], moss);
-  const lines = [t.venue, t.catering, t.lighting,
-    t.signage, t.security, t.print, t.transport];
-  const costs = [[4500, 2, 2120], [3600, 360, 9], [1600, 12, 146], [1200, 14, 68], [1300, 6, 180], [900, 400, 1.75], [850, 4, 195]];
+  heading(15, [t.category, actual, budget, t.units, t.price, left, t.share, t.used], moss);
+  const lines = [t.venue, t.catering, t.lighting, t.signage, t.security, t.print, t.transport];
+  const costs = [
+    [4500, 2, 2120],
+    [3600, 360, 9],
+    [1600, 12, 146],
+    [1200, 14, 68],
+    [1300, 6, 180],
+    [900, 400, 1.75],
+    [850, 4, 195],
+  ];
   costs.forEach(([planned, units, price], i) => {
     const r = 16 + i;
-    table(r, [lines[i], `=E${r}*F${r}`, planned, units, price, `=D${r}-C${r}`, `=IFERROR(C${r}/H$9,"")`, `=IFERROR(C${r}/D${r},"")`], "#f9faf5", {
-      3: { fill: paper, color: wine, bold: true }, 6: { format: "#,##0.00" }, 7: { fill: leaf, color: moss },
-      8: { format: percent }, 9: { format: percent, fill: paper, color: wine },
-    });
+    table(
+      r,
+      [
+        lines[i],
+        `=E${r}*F${r}`,
+        planned,
+        units,
+        price,
+        `=D${r}-C${r}`,
+        `=IFERROR(C${r}/H$9,"")`,
+        `=IFERROR(C${r}/D${r},"")`,
+      ],
+      "#f9faf5",
+      {
+        3: { fill: paper, color: wine, bold: true },
+        6: { format: "#,##0.00" },
+        7: { fill: leaf, color: moss },
+        8: { format: percent },
+        9: { format: percent, fill: paper, color: wine },
+      },
+    );
   });
   return grid;
 }
 
 export function reconcile(t: SheetTexts["reconcile"]) {
-  const ink = "#183655", sky = "#d9edf6", salmon = "#ffe7df", red = "#81362d";
+  const ink = "#183655",
+    sky = "#d9edf6",
+    salmon = "#ffe7df",
+    red = "#81362d";
   const grid = sheetLayout("USD", ink, widths);
   const { band, stat, put, rowHeight, heading, table, charts } = grid;
   const planned = t.planned;
@@ -73,24 +118,50 @@ export function reconcile(t: SheetTexts["reconcile"]) {
     { type: "Donut", range: "B16:D22", position: "F8", width: 477, height: 243, fields: [2], colors, legend: true },
   );
   rowHeight(15, 10);
-  heading(16, [t.category, planned, actual, diff, t.planShare, t.actualShare,
-    t.reference, t.check], ink);
-  const lines = [t.rent, t.software, t.transport,
-    t.supplies, t.travel, t.insurance];
-  const payments = [[4100, 4100], [2750, 3420], [2100, 1940], [1580, 1580], [1870, 2440], [1260, 1260]];
+  heading(16, [t.category, planned, actual, diff, t.planShare, t.actualShare, t.reference, t.check], ink);
+  const lines = [t.rent, t.software, t.transport, t.supplies, t.travel, t.insurance];
+  const payments = [
+    [4100, 4100],
+    [2750, 3420],
+    [2100, 1940],
+    [1580, 1580],
+    [1870, 2440],
+    [1260, 1260],
+  ];
   payments.forEach(([plan, paid], i) => {
     const r = i + 17;
-    table(r, [lines[i], plan, paid, `=D${r}-C${r}`, `=IFERROR(C${r}/B$5,"")`, `=IFERROR(D${r}/D$5,"")`,
-      `PV-${6021 + i}`, `=IF(E${r}=0,"✓","≠")`], "#f4f9fc", {
-      3: { fill: sky, color: ink }, 4: { fill: salmon, color: red }, 5: { bold: true }, 6: { format: percent },
-      7: { format: percent }, 9: { format: undefined, size: 14, bold: true, color: ink },
-    });
+    table(
+      r,
+      [
+        lines[i],
+        plan,
+        paid,
+        `=D${r}-C${r}`,
+        `=IFERROR(C${r}/B$5,"")`,
+        `=IFERROR(D${r}/D$5,"")`,
+        `PV-${6021 + i}`,
+        `=IF(E${r}=0,"✓","≠")`,
+      ],
+      "#f4f9fc",
+      {
+        3: { fill: sky, color: ink },
+        4: { fill: salmon, color: red },
+        5: { bold: true },
+        6: { format: percent },
+        7: { format: percent },
+        9: { format: undefined, size: 14, bold: true, color: ink },
+      },
+    );
   });
   put(24, 2, t.legend, { fill: sky, color: ink, align: "left" }, 8);
   return grid;
 }
 export function wallet(t: SheetTexts["wallet"]) {
-  const berry = "#773b52", lilac = "#ece8fb", rose = "#fae1e6", aqua = "#dcf0f4", mint = "#e3f2e5";
+  const berry = "#773b52",
+    lilac = "#ece8fb",
+    rose = "#fae1e6",
+    aqua = "#dcf0f4",
+    mint = "#e3f2e5";
   const grid = sheetLayout("USD", berry, widths);
   const { band, stat, put, rowHeight, heading, table, charts } = grid;
   const income = t.income;
@@ -108,8 +179,15 @@ export function wallet(t: SheetTexts["wallet"]) {
   rowHeight(6, 10);
   band(7, 2, 4, t.breakdown, lilac, "#483c82");
   band(7, 6, 4, t.goals, aqua, "#1b5564");
-  charts.push({ type: "Donut", range: "B26:C29", position: "B8", width: 533, height: 194, legend: true,
-    colors: ["#d68799", "#8576cb", "#64afbb"] });
+  charts.push({
+    type: "Donut",
+    range: "B26:C29",
+    position: "B8",
+    width: 533,
+    height: 194,
+    legend: true,
+    colors: ["#d68799", "#8576cb", "#64afbb"],
+  });
   const goals = [t.emergency, t.travel, t.education];
   goals.forEach((_, i) => {
     const row = 8 + i * 2;
@@ -117,21 +195,42 @@ export function wallet(t: SheetTexts["wallet"]) {
     put(row, 7, `=G${i + 17}`, { fill: aqua, format: integer });
     put(row, 8, `=H${i + 17}`, { fill: aqua, format: integer });
     put(row, 9, `=I${i + 17}`, { fill: aqua, format: percent, color: "#483c82", bold: true });
-    put(row + 1, 6, `=REPT("●",ROUND(MIN(1,MAX(0,N(I${row})))*28,0))`, { align: "left", color: "#558d98", size: 11 }, 4);
+    put(
+      row + 1,
+      6,
+      `=REPT("●",ROUND(MIN(1,MAX(0,N(I${row})))*28,0))`,
+      { align: "left", color: "#558d98", size: 11 },
+      4,
+    );
   });
   band(14, 6, 4, t.progressHeader, lilac, "#483c82", 10);
   rowHeight(15, 10);
-  heading(16, [income, t.amount, spend, t.amount, saved, t.saved,
-    t.target, t.progress], berry);
+  heading(16, [income, t.amount, spend, t.amount, saved, t.saved, t.target, t.progress], berry);
   const salaries = [t.salary, t.contract, t.interest];
-  const items = [t.housing, t.food, t.transport, t.utilities,
-    t.insurance, t.leisure, t.fitness];
+  const items = [t.housing, t.food, t.transport, t.utilities, t.insurance, t.leisure, t.fitness];
   items.forEach((label, i) => {
     const r = 17 + i;
-    table(r, [salaries[i] ?? "", [5100, 680, 48][i] ?? "", label, [1690, 584, 182, 210, 154, 310, 115][i], goals[i] ?? "",
-      [860, 420, 270][i] ?? "", [900, 650, 400][i] ?? "", `=IFERROR(G${r}/H${r},"")`], "#fff9fa", {
-      2: { fill: mint }, 4: { fill: rose }, 6: { fill: lilac }, 8: { fill: aqua }, 9: { format: percent, color: berry },
-    });
+    table(
+      r,
+      [
+        salaries[i] ?? "",
+        [5100, 680, 48][i] ?? "",
+        label,
+        [1690, 584, 182, 210, 154, 310, 115][i],
+        goals[i] ?? "",
+        [860, 420, 270][i] ?? "",
+        [900, 650, 400][i] ?? "",
+        `=IFERROR(G${r}/H${r},"")`,
+      ],
+      "#fff9fa",
+      {
+        2: { fill: mint },
+        4: { fill: rose },
+        6: { fill: lilac },
+        8: { fill: aqua },
+        9: { format: percent, color: berry },
+      },
+    );
   });
   band(25, 2, 8, t.hint, rose, berry, 10);
   heading(26, [t.category, t.amount], berry);

@@ -1,6 +1,8 @@
+import { emptyFileQuery, formatFileQuery, parseFileQuery } from "@open-workspace/core/file-query";
+import type { FileQuery } from "@open-workspace/core/file-query";
 import { addDays } from "@open-workspace/intl/time";
-import { openDB, type DBSchema } from "idb";
-import { emptyFileQuery, formatFileQuery, parseFileQuery, type FileQuery } from "@open-workspace/core/file-query";
+import { openDB } from "idb";
+import type { DBSchema } from "idb";
 
 /*
  * Drive's search on the page (DS1): the address of a search, the date presets of the Modified filter, the person's
@@ -9,14 +11,15 @@ import { emptyFileQuery, formatFileQuery, parseFileQuery, type FileQuery } from 
  */
 
 /** Filters display the last included day. Drive's before: operator excludes its date. */
-export const lastIncludedDay = (before?: string) => before ? addDays(before, -1) : "";
+export const lastIncludedDay = (before?: string) => (before ? addDays(before, -1) : "");
 
 export function modifiedRange(after: string, through: string): Pick<FileQuery, "after" | "before"> {
   return { after: after || undefined, before: through ? addDays(through, 1) : undefined };
 }
 
 /** The page of results, as Google Drive keeps its search in the address (`/drive/search?q=`). */
-export const searchHref = (query: FileQuery) => `#/search?${new URLSearchParams({ q: formatFileQuery(query) }).toString()}`;
+export const searchHref = (query: FileQuery) =>
+  `#/search?${new URLSearchParams({ q: formatFileQuery(query) }).toString()}`;
 
 /** The query an address holds, or undefined when it is no search. */
 export function searchOf(route: string): FileQuery | undefined {
@@ -33,14 +36,16 @@ export function typedOver(line: string, current: FileQuery = emptyFileQuery()): 
   const typed = parseFileQuery(line);
   const merged: FileQuery = { ...current, words: typed.words, title: typed.title };
   for (const [key, value] of Object.entries(typed) as [keyof FileQuery, unknown][]) {
-    if (key !== "words" && key !== "title" && value !== undefined) (merged as unknown as Record<string, unknown>)[key] = value;
+    if (key !== "words" && key !== "title" && value !== undefined)
+      (merged as unknown as Record<string, unknown>)[key] = value;
   }
   if (typed.owner && !typed.notOwner) delete merged.notOwner;
   return merged;
 }
 
 /** What the search box shows of a query: its words. The filters are shown as chips. */
-export const wordsText = (query: FileQuery) => formatFileQuery({ ...emptyFileQuery(), words: query.words, title: query.title });
+export const wordsText = (query: FileQuery) =>
+  formatFileQuery({ ...emptyFileQuery(), words: query.words, title: query.title });
 
 /* ---- days ---- */
 
@@ -70,10 +75,12 @@ export function presetRange(preset: ModifiedPreset, now = new Date()): Pick<File
 /** Which preset a query's days are, or `custom` for other days, or undefined for none. */
 export function presetOf(query: FileQuery, now = new Date()): ModifiedPreset | "custom" | undefined {
   if (!query.after && !query.before) return undefined;
-  return modifiedPresets.find((preset) => {
-    const range = presetRange(preset, now);
-    return range.after === query.after && range.before === query.before;
-  }) ?? "custom";
+  return (
+    modifiedPresets.find((preset) => {
+      const range = presetRange(preset, now);
+      return range.after === query.after && range.before === query.before;
+    }) ?? "custom"
+  );
 }
 
 /* ---- recent searches ---- */
@@ -86,14 +93,15 @@ interface SearchDB extends DBSchema {
   excludedSources: { key: string; value: string[] };
 }
 
-const open = () => openDB<SearchDB>("open-workspace-drive-search", 1, {
-  upgrade(db) {
-    db.createObjectStore("recent");
-    db.createObjectStore("excludedSources");
-  },
-});
+const open = () =>
+  openDB<SearchDB>("open-workspace-drive-search", 1, {
+    upgrade(db) {
+      db.createObjectStore("recent");
+      db.createObjectStore("excludedSources");
+    },
+  });
 let connection: ReturnType<typeof open> | undefined;
-const database = () => connection ??= open();
+const database = () => (connection ??= open());
 
 // Only remove a legacy scope after its IndexedDB transaction commits. Preserve other users on this browser.
 function legacySearches(scope: string, remove = false): string[] {
@@ -106,8 +114,10 @@ function legacySearches(scope: string, remove = false): string[] {
       if (Object.keys(kept).length) localStorage.setItem(RECENT, JSON.stringify(kept));
       else localStorage.removeItem(RECENT);
     }
-    return lines.filter(line => typeof line === "string").slice(0, KEPT);
-  } catch { return []; }
+    return lines.filter((line) => typeof line === "string").slice(0, KEPT);
+  } catch {
+    return [];
+  }
 }
 
 /** Read and edit one account's query lines in a single transaction, including across tabs. */
@@ -116,24 +126,26 @@ export async function recentSearches(scope: string, edit?: (items: string[]) => 
   try {
     const db = await database();
     const tx = db.transaction("recent", "readwrite");
-    const saved = await tx.store.get(scope) ?? previous;
+    const saved = (await tx.store.get(scope)) ?? previous;
     const next = edit ? edit(saved).slice(0, KEPT) : saved;
     if (edit || previous.length) await tx.store.put(next, scope);
     await tx.done;
     if (previous.length) legacySearches(scope, true);
     return next;
-  } catch { return previous; }
+  } catch {
+    return previous;
+  }
 }
 
 export function rememberSearch(scope: string, line: string) {
   const text = line.trim();
-  if (text) void recentSearches(scope, items => [text, ...items.filter(item => item !== text)]);
+  if (text) void recentSearches(scope, (items) => [text, ...items.filter((item) => item !== text)]);
 }
 
 export async function excludedSources(scope: string, next?: string[]) {
   const db = await database();
   if (next) await db.put("excludedSources", next, scope);
-  return next ?? await db.get("excludedSources", scope) ?? [];
+  return next ?? (await db.get("excludedSources", scope)) ?? [];
 }
 
 /* ---- relevance ---- */
@@ -163,7 +175,7 @@ export function highlighted(name: string, asked: string, locale?: string): [stri
     lower += folded;
     for (let offset = 0; offset < folded.length; offset++) charOf.push(index);
   }
-  const marks = new Array<boolean>(chars.length).fill(false);
+  const marks = Array.from({ length: chars.length }, () => false);
   for (const word of words) {
     for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + word.length)) {
       for (let pos = at; pos < at + word.length; pos++) marks[charOf[pos]] = true;

@@ -1,14 +1,17 @@
-import { lazy } from "react";
-import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { isContainer, isTrashed } from "@open-workspace/client-core/model";
 import { File, HardDrive, History } from "@open-workspace/client-core/ui/icons";
+import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
+import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
+import { lazy } from "react";
 import { drivePages } from "./pages";
 
-registerMessages("drive", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "drive",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 /**
  * Drive is the home app: the file manager most visits start on. Its page loads on demand like every other app's, so
@@ -21,13 +24,7 @@ const DRIVE_FOLDER_TYPE = ["drive", "folder"].join(".");
 
 const driveResourceLinks: ResourceLinkDeclaration = {
   module: "drive",
-  patterns: [
-    "/d/:file",
-    "#/file/:file",
-    "#/open/:file",
-    "#/drive/folder/:folder",
-    "#/folder/:folder",
-  ],
+  patterns: ["/d/:file", "#/file/:file", "#/open/:file", "#/drive/folder/:folder", "#/folder/:folder"],
   types: [FILE_RESOURCE_TYPE, DRIVE_FOLDER_TYPE],
   patternTypes: {
     "/d/:file": FILE_RESOURCE_TYPE,
@@ -40,7 +37,10 @@ const driveResourceLinks: ResourceLinkDeclaration = {
 
 export const drive: AppManifest = {
   id: "drive",
-  notificationFeed: { sources: [{ app: "drive" }, { app: "office" }, { app: "requests", category: "file_access" }], Actions: lazy(() => import("./DriveActions")) },
+  notificationFeed: {
+    sources: [{ app: "drive" }, { app: "office" }, { app: "requests", category: "file_access" }],
+    Actions: lazy(() => import("./DriveActions")),
+  },
   name: "Drive",
   color: "#1a73e8",
   icon: HardDrive,
@@ -51,8 +51,8 @@ export const drive: AppManifest = {
   downloadArchive: async (files, versions) => (await import("./download")).downloadArchive(files, versions),
   draftUploads: {
     stage: async (...args) => (await import("./resumable")).stageUpload(...args),
-    finish: async upload => (await import("./resumable")).finishUpload(upload),
-    discard: async upload => (await import("./resumable")).discardUpload(upload),
+    finish: async (upload) => (await import("./resumable")).finishUpload(upload),
+    discard: async (upload) => (await import("./resumable")).discardUpload(upload),
   },
   home: true,
   // The desk already holds several blues; Drive's widget stands on a teal of its own.
@@ -66,12 +66,22 @@ export const drive: AppManifest = {
     const parts = route.split("/");
     const page = parts[1] === "drive" && parts[2] === "folder" ? "folder" : (parts[1] ?? "");
     const id = parts[1] === "drive" && parts[2] === "folder" ? parts[3] : parts[2];
-    const here = page === "folder" || page === "project"
-      ? files.find((file) => file.id === id && isContainer(file.kind) && !isTrashed(files, file)) : undefined;
+    const here =
+      page === "folder" || page === "project"
+        ? files.find((file) => file.id === id && isContainer(file.kind) && !isTrashed(files, file))
+        : undefined;
     return here?.name ?? t(drivePages[page as keyof typeof drivePages] ?? "drive.page.home");
   },
-  kinds: [{
-    id: "upload", label: "File", plural: "Uploads", title: "Untitled file", color: "#6e617f", icon: File,
-    View: lazy(() => import("./Preview")), creatable: false,
-  }],
+  kinds: [
+    {
+      id: "upload",
+      label: "File",
+      plural: "Uploads",
+      title: "Untitled file",
+      color: "#6e617f",
+      icon: File,
+      View: lazy(() => import("./Preview")),
+      creatable: false,
+    },
+  ],
 };

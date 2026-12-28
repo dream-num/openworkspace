@@ -8,7 +8,8 @@ export default {
   "chat.paste.picture": "画像として貼り付け",
   "chat.paste.missing": "一部の内容を貼り付けられませんでした。不足している画像をデバイスから追加してください。",
   "chat.pastedFile": "貼り付けたファイル",
-  "chat.upload.interrupted": "アップロードが中断されたか、期限が切れました。ファイルを削除してからもう一度追加してください。",
+  "chat.upload.interrupted":
+    "アップロードが中断されたか、期限が切れました。ファイルを削除してからもう一度追加してください。",
   "chat.upload.save": "「{name}」をドライブに保存",
   "chat.upload.private": "{size} · 自分のみ",
   "chat.upload.restored": "{size} · 保存してプレビュー",
@@ -47,11 +48,13 @@ export default {
   "chat.admin.tabs.spaces": "会話",
   "chat.admin.tabs.spacesHelp": "会話を開くとメンバーを読み込み、ロールを管理できます。メッセージの内容は非公開です。",
   "chat.admin.tabs.connections": "外部接続",
-  "chat.admin.tabs.connectionsHelp": "チャット プラットフォームを接続し、どの会話からそこにメッセージを転送できるかを管理します。",
+  "chat.admin.tabs.connectionsHelp":
+    "チャット プラットフォームを接続し、どの会話からそこにメッセージを転送できるかを管理します。",
   "chat.admin.tabs.emoji": "絵文字",
   "chat.admin.tabs.emojiHelp": "組織のカスタム絵文字を審査、管理します。",
   "chat.admin.tabs.service": "チャット サービス",
-  "chat.admin.tabs.serviceHelp": "サービスの稼働状況とストレージを確認します。組み込みチャットを使用する場合、Matrix は任意です。",
+  "chat.admin.tabs.serviceHelp":
+    "サービスの稼働状況とストレージを確認します。組み込みチャットを使用する場合、Matrix は任意です。",
   "chat.sources.direct": "直接追加",
   "chat.sources.group": "{name} 経由",
   "chat.sources.hidden": "グループ経由",
@@ -74,7 +77,8 @@ export default {
   "chat.board.empty": "ほかにおすすめのリソースはありません。",
   "chat.board.link": "リンク（https://…）",
   "chat.board.post": "共有して固定",
-  "chat.board.disclose": "新しいリンクやドライブのファイルはこの会話に送信され、固定されます。ファイルのアクセス権は変わりません。",
+  "chat.board.disclose":
+    "新しいリンクやドライブのファイルはこの会話に送信され、固定されます。ファイルのアクセス権は変わりません。",
   "chat.board.retry": "チャットで共有しました。もう一度固定をお試しください。",
   "chat.board.pin": "リソースを固定",
   "chat.board.invalid": "http または https のリンクを入力してください。",
@@ -114,7 +118,8 @@ export default {
   "chat.rules.incomingDirection": "{source} ← {target}",
   "chat.rules.sourceHeader": "{targets} から受信中",
   "chat.rules.receivePrivateText": "この {platform} の非公開チャンネルの新しいテキスト メッセージもこのスペースで受信",
-  "chat.rules.receivingPrivateText": "ペア設定された非公開の会話の新しい投稿が、元の投稿者名とともにこのスペースに表示されます。",
+  "chat.rules.receivingPrivateText":
+    "ペア設定された非公開の会話の新しい投稿が、元の投稿者名とともにこのスペースに表示されます。",
   "chat.rules.title": "自動転送",
   "chat.rules.direction": "{source} → {target}",
   "chat.rules.state.active": "新着メッセージを転送中",
@@ -171,7 +176,8 @@ export default {
   "chat.forward.sent": "配信済み",
   "chat.forward.queued": "配信待ち",
   "chat.forward.refused": "配信できませんでした",
-  "chat.forward.refusal.textLimit": "メッセージとファイルへのリンクの合計が転送先の上限を超えています。メモを短くするか、別の転送先を選択してください。",
+  "chat.forward.refusal.textLimit":
+    "メッセージとファイルへのリンクの合計が転送先の上限を超えています。メモを短くするか、別の転送先を選択してください。",
   "chat.forward.refusal.encrypted": "暗号化されたメッセージはワークスペース内でのみ転送できます。",
   "chat.forward.refusal.guest": "ゲストはワークスペース内でのみ転送できます。",
   "chat.forward.refusal.platform": "このメッセージは元のプラットフォームにのみ転送できます。",
@@ -186,12 +192,14 @@ export default {
   "chat.spaceQuestion.unavailable": "このスペースではこのエージェントを利用できなくなりました。",
   "chat.spaceQuestion.home": "組織のエージェントに質問",
   "chat.spaceQuestion.prompt": "質問内容",
-  "chat.spaceQuestion.private": "回答は自分だけに表示されます。ここで共有されたファイルのうち、スペースとエージェントの両方が読めるものを使用します。",
+  "chat.spaceQuestion.private":
+    "回答は自分だけに表示されます。ここで共有されたファイルのうち、スペースとエージェントの両方が読めるものを使用します。",
   "chat.spaceQuestion.ask": "質問する",
   "chat.spaceQuestion.empty": "読み取れる共有ファイルの中に回答が見つかりませんでした。",
   "chat.spaceQuestion.source": "参照元ファイルを開く",
   "chat.spaceQuestion.withMessages": "このスペースについて {name} に質問",
-  "chat.spaceQuestion.messagesPrivate": "回答は自分だけに表示されます。現在のスペース メンバー全員が閲覧できる共有ファイルやメッセージを引用することがあります。",
+  "chat.spaceQuestion.messagesPrivate":
+    "回答は自分だけに表示されます。現在のスペース メンバー全員が閲覧できる共有ファイルやメッセージを引用することがあります。",
   "chat.spaceQuestion.messagesEmpty": "このスペースの共有ファイルやメッセージに回答が見つかりませんでした。",
   "chat.spaceQuestion.message": "元のメッセージを開く",
   "chat.spaceQuestion.extractTopics": "ナレッジのトピック抽出にこのスペースのメッセージを含める",
@@ -235,9 +243,11 @@ export default {
   "chat.receipts.personal": "各自で選択できるようにする",
   "chat.receipts.on": "常にオン",
   "chat.receipts.off": "常にオフ",
-  "chat.receipts.forcedOn": "組織により開封確認が必須になっています。グループのメッセージを閲覧できる全員に、あなたが読んだことが伝わります。",
+  "chat.receipts.forcedOn":
+    "組織により開封確認が必須になっています。グループのメッセージを閲覧できる全員に、あなたが読んだことが伝わります。",
   "chat.receipts.forcedOff": "組織が開封確認をオフにしています。",
-  "chat.receipts.hint": "メッセージを読んだことを相手に知らせます。グループではそのメッセージを閲覧できる全員に、あなたが読んだことが伝わります。",
+  "chat.receipts.hint":
+    "メッセージを読んだことを相手に知らせます。グループではそのメッセージを閲覧できる全員に、あなたが読んだことが伝わります。",
   "chat.receipts.read": "既読",
   "chat.receipts.pending": "開封確認はまだありません",
   "chat.receipts.count": "{count, number} 人が既読",
@@ -253,7 +263,8 @@ export default {
   "chat.settings.fromDeployment": "このワークスペース全体に設定されています。",
   "chat.settings.fromOrganization": "組織によって設定されています。",
   "chat.settings.fromYou": "自分で設定しました。",
-  "chat.settings.locked": "{level, select, deployment {このワークスペースでロックされています：{reason}} other {組織によりロックされています：{reason}}}",
+  "chat.settings.locked":
+    "{level, select, deployment {このワークスペースでロックされています：{reason}} other {組織によりロックされています：{reason}}}",
   "chat.accessRole": "アクセス権",
   "chat.add": "追加",
   "chat.addButton": "追加",
@@ -263,7 +274,8 @@ export default {
   "chat.addPeopleField": "名前またはメールアドレスでユーザーを追加",
   "chat.addReaction": "リアクションを追加",
   "chat.addingGuests": "組織外のユーザーを追加しようとしています。「外部」と表示されます。",
-  "chat.inviteExternalFirst": "{name}（{email}）はこのワークスペースのメンバーではありません。チャットを始める前にゲストとして招待してください。",
+  "chat.inviteExternalFirst":
+    "{name}（{email}）はこのワークスペースのメンバーではありません。チャットを始める前にゲストとして招待してください。",
   "chat.adminActivity": "最終アクティビティ",
   "chat.adminBackup": "前回のバックアップ",
   "chat.adminConversations": "会話",
@@ -273,7 +285,8 @@ export default {
   "chat.adminGroup": "グループでの会話",
   "chat.adminHolds": "保存内容",
   "chat.adminKind": "種類",
-  "chat.adminLead": "メッセージ サーバーと、組織内の会話および参加メンバーを表示します。メッセージの内容は表示されません。",
+  "chat.adminLead":
+    "メッセージ サーバーと、組織内の会話および参加メンバーを表示します。メッセージの内容は表示されません。",
   "chat.adminMembers": "メンバー",
   "chat.adminName": "名前",
   "chat.adminNoBackup": "未記録",
@@ -312,7 +325,8 @@ export default {
   "chat.cancel": "キャンセル",
   "chat.cannotOpen": "この会話を開くことはできません",
   "chat.cannotOpenFile": "{count, number} 人が「{name}」を開けません：{people}",
-  "chat.cannotShare": "これらのファイルを共有する権限がありません。ファイルを開けない人には、アクセス権がないことが表示されます。",
+  "chat.cannotShare":
+    "これらのファイルを共有する権限がありません。ファイルを開けない人には、アクセス権がないことが表示されます。",
   "chat.clearSearch": "検索をクリア",
   "chat.close": "閉じる",
   "chat.closeThread": "スレッドを閉じる",
@@ -327,15 +341,18 @@ export default {
   "chat.dm.delete": "会話を削除",
   "chat.dm.confirmDelete": "削除",
   "chat.dm.deleteTitle": "この会話を削除しますか？",
-  "chat.dm.deleteHint": "{name} との会話を削除すると、自分の履歴から完全に消去されます。相手は引き続き会話を見ることができます。",
+  "chat.dm.deleteHint":
+    "{name} との会話を削除すると、自分の履歴から完全に消去されます。相手は引き続き会話を見ることができます。",
   "chat.dm.blockTitle": "{name} をブロック",
-  "chat.dm.blockHint": "{name} はあなたにダイレクトメッセージを送れなくなります。共通のスペースやグループでの相手のメッセージは非表示になりますが、相手は引き続きあなたの投稿を読めます。",
+  "chat.dm.blockHint":
+    "{name} はあなたにダイレクトメッセージを送れなくなります。共通のスペースやグループでの相手のメッセージは非表示になりますが、相手は引き続きあなたの投稿を読めます。",
   "chat.dm.blocked": "{name} をブロックしました。",
   "chat.dm.hiddenPost": "ブロックしたユーザーからのメッセージ",
   "chat.dm.showPost": "メッセージを表示",
   "chat.why.directUnavailable": "ダイレクトメッセージは利用できません。",
   "chat.deleteSpace": "スペースを削除",
-  "chat.deleteText": "全員がこのスペースとメッセージにアクセスできなくなります。送信したファイルは所有者のドライブに残ります。",
+  "chat.deleteText":
+    "全員がこのスペースとメッセージにアクセスできなくなります。送信したファイルは所有者のドライブに残ります。",
   "chat.deleteTitle": "「{name}」を削除しますか？",
   "chat.privateAgent": "自分のエージェント",
   "chat.agents": "エージェント",
@@ -369,7 +386,8 @@ export default {
   "chat.emoji.upload": "絵文字をアップロード",
   "chat.emoji.file": "絵文字用の画像を選択",
   "chat.emoji.name": "絵文字の名前",
-  "chat.emoji.hint": "PNG、GIF、WebP、JPEG のいずれかで、最大 256 KB、1024 × 1024 まで。名前には英小文字、数字、アンダースコアを 2～32 文字使用します。",
+  "chat.emoji.hint":
+    "PNG、GIF、WebP、JPEG のいずれかで、最大 256 KB、1024 × 1024 まで。名前には英小文字、数字、アンダースコアを 2～32 文字使用します。",
   "chat.emoji.pending": "審査待ち",
   "chat.emoji.requiresReview": "アップロードした画像は管理者が審査します。",
   "chat.emoji.approve": "承認",
@@ -531,7 +549,8 @@ export default {
   "chat.notOnServer": "このワークスペースサーバーにチャット機能はありません。",
   "chat.notSent": "未送信",
   "chat.notSetUp": "チャットが未設定です",
-  "chat.notSetUpHint": "組織のチャット用メッセージサーバーが未設定です。管理者が「管理 › アプリ › チャット」で設定できます。",
+  "chat.notSetUpHint":
+    "組織のチャット用メッセージサーバーが未設定です。管理者が「管理 › アプリ › チャット」で設定できます。",
   "chat.notice.added": "{people}（{count} 人）が追加され、{history}を閲覧できます",
   "chat.notice.created": "{name} さんがこの会話を作成しました",
   "chat.notice.guestsOff": "{by} さんがゲストを無効にしました",
@@ -646,7 +665,8 @@ export default {
   "chat.shared.viewer": "閲覧可",
   "chat.shared.editor": "編集可",
   "chat.digest.title": "ダイジェスト",
-  "chat.digest.means": "決定事項、未解決の質問、新しいファイル、対応事項を、それぞれのスレッドへのリンク付きでまとめます。該当する内容がない場合は作成されません。",
+  "chat.digest.means":
+    "決定事項、未解決の質問、新しいファイル、対応事項を、それぞれのスレッドへのリンク付きでまとめます。該当する内容がない場合は作成されません。",
   "chat.digest.frequency": "頻度",
   "chat.digest.off": "オフ",
   "chat.digest.daily": "毎日",
@@ -658,7 +678,8 @@ export default {
   "chat.digest.is.weekly": "このスペースでは毎週のダイジェストが設定されています。",
   "chat.digest.none": "このスペースにダイジェストは設定されていません。",
   "chat.digest.goes.posted": "{time}（{zone}）にスペースに投稿されます。",
-  "chat.digest.goes.private": "希望するメンバーに {time}（{zone}）に個別送信されます。投稿されるのは管理モードがオンの間だけです。",
+  "chat.digest.goes.private":
+    "希望するメンバーに {time}（{zone}）に個別送信されます。投稿されるのは管理モードがオンの間だけです。",
   "chat.digest.subscribe": "ダイジェストを自分に個別送信する",
   "chat.digest.subscribeMeans": "閲覧権限のある内容から作成され、自分だけが閲覧できます。",
   "chat.digest.mine": "あなたのダイジェスト · {period}",
@@ -706,7 +727,8 @@ export default {
   "chat.voice.noTranscript": "文字起こしができませんでした。",
   "chat.voice.nothing": "何も録音されませんでした。",
   "chat.voice.pause": "一時停止",
-  "chat.voice.permission": "マイクがブロックされています。ブラウザのアドレスバーでこのサイトのマイクの使用を許可し、録音し直してください。",
+  "chat.voice.permission":
+    "マイクがブロックされています。ブラウザのアドレスバーでこのサイトのマイクの使用を許可し、録音し直してください。",
   "chat.voice.play": "音声メッセージを再生",
   "chat.voice.record": "音声メッセージを録音",
   "chat.voice.recorded": "録音しました。内容を確認してから送信するか、録音し直してください。",
@@ -783,12 +805,14 @@ export default {
   "chat.spaceAgent.instructionsPlaceholder": "このスペースの管理方法に関する補足（任意、指示のみ）",
   "chat.spaceAgent.skillSecurityNote": "スキルや指示でエージェントの権限が広がることはありません。",
   "chat.spaceAgent.sources": "情報源",
-  "chat.spaceAgent.sourcesMeans": "このスペースのメッセージやファイル以外に、エージェントが利用できる情報源です。閲覧できないメンバーがいる情報源は公開の場では使用しません。",
+  "chat.spaceAgent.sourcesMeans":
+    "このスペースのメッセージやファイル以外に、エージェントが利用できる情報源です。閲覧できないメンバーがいる情報源は公開の場では使用しません。",
   "chat.spaceAgent.noSources": "このスペース以外の情報源はありません。",
   "chat.spaceAgent.addSource": "ドライブから追加",
   "chat.spaceAgent.removeSource": "{name} を削除",
   "chat.spaceAgent.sourceRestricted": "自分が開けない情報源",
-  "chat.spaceAgent.unreadableBy": "{count, plural, =0 {すべてのメンバーが開けます} other {# 人のメンバーが開けないため、公開の場では使用しません}}",
+  "chat.spaceAgent.unreadableBy":
+    "{count, plural, =0 {すべてのメンバーが開けます} other {# 人のメンバーが開けないため、公開の場では使用しません}}",
   "chat.spaceAgent.appointedBy": "{name} さんが委任",
   "chat.spaceAgent.whom": "詳しくは {name} さんか、このスペースの他の管理者にお問い合わせください。",
   "chat.spaceAgent.until": "委任は {date} まで有効です。",
@@ -797,19 +821,28 @@ export default {
   "chat.spaceAgent.save": "保存",
   "chat.spaceAgent.stop": "エージェントを停止",
   "chat.spaceAgent.stopTitle": "{name} を停止しますか？",
-  "chat.spaceAgent.stopText": "このスペースでの動作を停止します。過去のメッセージは残り、管理者は再びエージェントを委任できます。",
+  "chat.spaceAgent.stopText":
+    "このスペースでの動作を停止します。過去のメッセージは残り、管理者は再びエージェントを委任できます。",
   "chat.spaceAgent.mention": "このスペースのエージェント",
-  "chat.notice.agentAppointed": "{by} さんがこのスペースに {agent} を任命しました。メンバーからメンションされたときに動作します。",
-  "chat.notice.agentManaged": "{by} さんが管理モードをオンにしました。{agent} はメンションされなくても質問に答え、担当業務を行います。",
-  "chat.notice.agentMentioned": "{by} さんが管理モードをオフにしました。{agent} はメンバーからメンションされたときだけ動作します。",
+  "chat.notice.agentAppointed":
+    "{by} さんがこのスペースに {agent} を任命しました。メンバーからメンションされたときに動作します。",
+  "chat.notice.agentManaged":
+    "{by} さんが管理モードをオンにしました。{agent} はメンションされなくても質問に答え、担当業務を行います。",
+  "chat.notice.agentMentioned":
+    "{by} さんが管理モードをオフにしました。{agent} はメンバーからメンションされたときだけ動作します。",
   "chat.notice.agentStoppedBy": "{by} さんが {agent} を停止しました。このスペースではもう動作しません。",
-  "chat.notice.agentStopped": "{agent} はこのスペースでの動作を終了しました。{reason, select, appointer_left {委任した人が退室したか、管理者でなくなりました。} expired {委任期限が切れました。} agent_paused {一時停止されました。} removed {組織がこのスペースの管理権を取り戻しました。} other {}}",
+  "chat.notice.agentStopped":
+    "{agent} はこのスペースでの動作を終了しました。{reason, select, appointer_left {委任した人が退室したか、管理者でなくなりました。} expired {委任期限が切れました。} agent_paused {一時停止されました。} removed {組織がこのスペースの管理権を取り戻しました。} other {}}",
   "chat.notice.agentName": "{agent} · {whose}",
-  "chat.why.agentEncrypted": "暗号化されたスペースではワークスペースが内容を読み取れないため、エージェントを使えません。",
+  "chat.why.agentEncrypted":
+    "暗号化されたスペースではワークスペースが内容を読み取れないため、エージェントを使えません。",
   "chat.why.agentsNotInstalled": "このワークスペースにはスペース用のエージェントがインストールされていません。",
-  "chat.why.agentsOff": "組織がスペース用エージェントまたは必要な AI 機能を無効にしています。管理者は管理画面で有効にできます。",
-  "chat.why.agentsNoModel": "スペース用エージェントのモデルが未選択です。管理者は [管理] › [アプリ] › [AI モデルとポリシー] で選択できます。",
-  "chat.why.agentsUnavailable": "現在、スペース用のエージェントを利用できません。しばらくしてからもう一度お試しください。",
+  "chat.why.agentsOff":
+    "組織がスペース用エージェントまたは必要な AI 機能を無効にしています。管理者は管理画面で有効にできます。",
+  "chat.why.agentsNoModel":
+    "スペース用エージェントのモデルが未選択です。管理者は [管理] › [アプリ] › [AI モデルとポリシー] で選択できます。",
+  "chat.why.agentsUnavailable":
+    "現在、スペース用のエージェントを利用できません。しばらくしてからもう一度お試しください。",
   "chat.answer.feedback": "この回答は正しかったですか？",
   "chat.answer.helpful": "役に立った",
   "chat.answer.wrong": "誤り",
@@ -818,7 +851,8 @@ export default {
   "chat.thread.resolve": "解決済みにする",
   "chat.thread.resolved": "解決済み",
   "chat.spaceAgent.contacts": "トピック別の担当者",
-  "chat.spaceAgent.contactsMeans": "情報源にそのトピックの回答がない場合、エージェントは推測せず、この担当者の名前を 1 回示します。",
+  "chat.spaceAgent.contactsMeans":
+    "情報源にそのトピックの回答がない場合、エージェントは推測せず、この担当者の名前を 1 回示します。",
   "chat.spaceAgent.topic": "トピック",
   "chat.spaceAgent.person": "担当者",
   "chat.spaceAgent.addContact": "トピックを追加",
@@ -838,7 +872,8 @@ export default {
   "chat.tooLong": "メッセージが文字数の上限を超えます。",
   "chat.tasks.new": "タスクを作成",
   "chat.tasks.spaceHint": "このスペースの全員がこのタスクを閲覧できます。",
-  "chat.tasks.invitationHint": "回答待ちの間は当事者にのみ表示されます。担当者が承諾または辞退すると、スペースの全員がタスクを閲覧できます。",
+  "chat.tasks.invitationHint":
+    "回答待ちの間は当事者にのみ表示されます。担当者が承諾または辞退すると、スペースの全員がタスクを閲覧できます。",
   "chat.tasks.personalHint": "このタスクはチャットに投稿されず、マイタスクに保存されます。",
   "chat.tasks.column": "タイトル",
   "chat.tasks.notes": "詳細",
@@ -888,7 +923,8 @@ export default {
   "chat.todoReminder.card": "タスクのリマインダー",
   "chat.meeting.arrange": "会議を設定",
   "chat.meeting.arrangeTitle": "会議を設定",
-  "chat.meeting.arrangeMeans": "スペースのエージェントはメンバーの空き時間と勤務時間のみを確認し、最大 3 つの候補を投票にかけます。予定のタイトルは読み取りません。",
+  "chat.meeting.arrangeMeans":
+    "スペースのエージェントはメンバーの空き時間と勤務時間のみを確認し、最大 3 つの候補を投票にかけます。予定のタイトルは読み取りません。",
   "chat.meeting.titleField": "会議のタイトル",
   "chat.meeting.titlePlaceholder": "例：第 4 四半期リリースの打ち合わせ",
   "chat.meeting.duration": "期間",
@@ -930,7 +966,8 @@ export default {
   "chat.spaceAgent.welcomeStart": "はじめに",
   "chat.spaceAgent.welcomeStartPlaceholder": "新メンバー向けの重要なリンクや最初の手順",
   "chat.spaceAgent.actRules": "管理モードのルール",
-  "chat.spaceAgent.actRulesMeans": "操作ごとに、エージェントが直接実行するか、管理者に提案するか、実行しないかを選びます。",
+  "chat.spaceAgent.actRulesMeans":
+    "操作ごとに、エージェントが直接実行するか、管理者に提案するか、実行しないかを選びます。",
   "chat.spaceAgent.noPersonalDrive": "専用エージェントには決定ログを保存する個人用ドライブがありません。",
   "chat.spaceAgent.actNeverLocked": "エージェントは実行不可",
   "chat.spaceAgent.ruling.free": "実行",
@@ -944,7 +981,8 @@ export default {
   "chat.spaceAgent.act.chat_member_remove": "メンバーを削除",
   "chat.spaceAgent.act.chat_conversation_update": "スペースの設定を変更",
   "chat.governance.title": "スペースの運営",
-  "chat.governance.means": "管理者にのみ表示されます。参加申請、エージェントの提案、違反報告、活動のないメンバーを確認できます。",
+  "chat.governance.means":
+    "管理者にのみ表示されます。参加申請、エージェントの提案、違反報告、活動のないメンバーを確認できます。",
   "chat.governance.proposals": "未処理の提案と参加申請",
   "chat.governance.noProposals": "未処理の提案や参加申請はありません。",
   "chat.governance.joinFrom": "{name} さんからの参加申請",
@@ -961,7 +999,8 @@ export default {
   "chat.governance.inactive": "活動のないメンバー（{days} 日以上）",
   "chat.governance.noInactive": "活動のないメンバーに関する提案はありません。",
   "chat.governance.scanInactive": "活動のないメンバーを検索",
-  "chat.governance.needsHousekeeping": "活動のないメンバーを検索するには、担当業務の「スペースの整理」をオンにしてください。",
+  "chat.governance.needsHousekeeping":
+    "活動のないメンバーを検索するには、担当業務の「スペースの整理」をオンにしてください。",
   "chat.governance.inactiveFor": "{days} 日間活動なし",
   "chat.governance.removeMember": "メンバーを削除",
   "chat.poll.create": "アンケートを作成",
@@ -1002,7 +1041,8 @@ export default {
   "chat.survey.descriptionField": "説明（任意）",
   "chat.survey.descriptionPlaceholder": "回答するメンバーへの背景説明",
   "chat.survey.anonymous": "匿名調査",
-  "chat.survey.anonymousMeans": "回答は回答者の名前や送信時刻を記録せずに保存されるため、管理者を含めて誰も回答者を特定できません。",
+  "chat.survey.anonymousMeans":
+    "回答は回答者の名前や送信時刻を記録せずに保存されるため、管理者を含めて誰も回答者を特定できません。",
   "chat.survey.anonymousNotice": "この調査は匿名です。回答に名前や送信時刻は記録されません。",
   "chat.survey.questionNumber": "質問 {number}",
   "chat.survey.questionPrompt": "質問 {number} の内容",
@@ -1027,7 +1067,8 @@ export default {
   "chat.survey.submitAnswer": "非公開で送信",
   "chat.survey.noTextAnswers": "記述式の回答はありません。",
   "chat.spaceMemory.title": "スペースのメモリ",
-  "chat.spaceMemory.intro": "全員が読める内容をもとに、このスペース用に保存された共有メモです。個人のメモリとは別に保管され、別の管理者のエージェントに交代しても残ります。",
+  "chat.spaceMemory.intro":
+    "全員が読める内容をもとに、このスペース用に保存された共有メモです。個人のメモリとは別に保管され、別の管理者のエージェントに交代しても残ります。",
   "chat.spaceMemory.empty": "このスペースのメモリにはまだ何もありません。",
   "chat.spaceMemory.categoryLabel": "カテゴリ",
   "chat.spaceMemory.category.decision": "決定事項",
@@ -1048,7 +1089,8 @@ export default {
   "chat.spaceMemory.forget": "忘れる",
   "chat.spaceMemory.clear": "スペースのメモリを消去",
   "chat.why.adminsOnly": "この操作は組織の管理者だけが行えます。",
-  "chat.why.externalMessagingOff": "組織外のユーザーとのダイレクトメッセージやグループメッセージは組織で許可されていません。",
+  "chat.why.externalMessagingOff":
+    "組織外のユーザーとのダイレクトメッセージやグループメッセージは組織で許可されていません。",
   "chat.why.externalSpacesOff": "組織では外部メンバーが参加するスペースを許可していません。",
   "chat.why.fileSharingOff": "組織がチャットでのファイル共有を無効にしています。",
   "chat.why.fileSharingExternalOff": "組織では外部ユーザーが参加する会話でのファイル共有を許可していません。",
@@ -1069,9 +1111,11 @@ export default {
   "chat.invitations.accept": "承認",
   "chat.invitations.decline": "拒否",
   "chat.offline.banner": "オフラインです。下書きとメッセージはこのデバイスに保存され、再接続時に自動で送信されます。",
-  "chat.offline.queued": "オフラインです。このデバイスで送信待ちのメッセージ {count, number} 件は、再接続時に自動で送信されます。",
+  "chat.offline.queued":
+    "オフラインです。このデバイスで送信待ちのメッセージ {count, number} 件は、再接続時に自動で送信されます。",
   "chat.policy.title": "チャットのポリシー",
-  "chat.policy.lead": "組織の既定の設定を管理します。会話履歴、保持ポートによるメッセージの自動失効、招待の承諾、外部とのメッセージやスペース、ファイル共有の制限、サードパーティ製チャットアプリが対象です。",
+  "chat.policy.lead":
+    "組織の既定の設定を管理します。会話履歴、保持ポートによるメッセージの自動失効、招待の承諾、外部とのメッセージやスペース、ファイル共有の制限、サードパーティ製チャットアプリが対象です。",
   "chat.policy.saved": "チャットのポリシーを保存しました。",
   "chat.policy.saving": "保存中…",
   "chat.policy.save": "ポリシーを保存",
@@ -1102,15 +1146,19 @@ export default {
   "chat.policy.appsOff": "サードパーティ製チャットアプリをブロック",
   "chat.policy.thirdPartyAppsAllowlist": "信頼できるサードパーティ製アプリの ID",
   "chat.policy.thirdPartyAppsAllowlistHint": "コネクタまたはアプリの ID を半角カンマで区切って入力",
-  "chat.policy.trustedDomainsActive": "組織全体で信頼できるパートナーのドメインのみに制限されています。チャットにもこの制限が適用されます。",
-  "chat.policy.identityTrustedAppsActive": "[セキュリティ] › [アプリのアクセス制御] で、組織のアクセスを信頼できるアプリのみに制限しています。",
+  "chat.policy.trustedDomainsActive":
+    "組織全体で信頼できるパートナーのドメインのみに制限されています。チャットにもこの制限が適用されます。",
+  "chat.policy.identityTrustedAppsActive":
+    "[セキュリティ] › [アプリのアクセス制御] で、組織のアクセスを信頼できるアプリのみに制限しています。",
   "chat.policy.previewSweep": "期限切れメッセージの削除をプレビュー",
   "chat.policy.runSweep": "期限切れメッセージを今すぐ削除",
   "chat.policy.confirmSweepPrompt": "対象のメッセージのうち、法的保全の対象外のものを完全に削除しますか？",
   "chat.policy.confirmSweep": "期限切れメッセージの削除を確認",
   "chat.policy.openRetention": "保持ルールと法的保全を管理",
-  "chat.policy.sweepPreviewResult": "プレビュー：対象候補 {checked} 件を確認。削除予定 {removed} 件、法的保全により保持 {holds} 件、保持ルールにより保持 {rules} 件。",
-  "chat.policy.sweepResult": "削除完了：対象候補 {checked} 件を確認。削除済み {removed} 件、法的保全により保持 {holds} 件、保持ルールにより保持 {rules} 件。",
+  "chat.policy.sweepPreviewResult":
+    "プレビュー：対象候補 {checked} 件を確認。削除予定 {removed} 件、法的保全により保持 {holds} 件、保持ルールにより保持 {rules} 件。",
+  "chat.policy.sweepResult":
+    "削除完了：対象候補 {checked} 件を確認。削除済み {removed} 件、法的保全により保持 {holds} 件、保持ルールにより保持 {rules} 件。",
   "chat.approvalCard.card": "承認リクエストカード",
   "chat.approvalCard.approve": "承認",
   "chat.approvalCard.decline": "拒否",
@@ -1122,7 +1170,8 @@ export default {
   "chat.approvalCard.status.withdrawn": "取り下げ済み",
   "chat.approvalCard.status.expired": "期限切れ",
   "chat.aiDisclosure.containsAi": "AI 生成コンテンツを含む",
-  "chat.aiDisclosure.fileMeans": "このファイルには、AI 生成コンテンツの出所を示す C2PA または GB 45438 のメタデータが含まれています。",
+  "chat.aiDisclosure.fileMeans":
+    "このファイルには、AI 生成コンテンツの出所を示す C2PA または GB 45438 のメタデータが含まれています。",
   "chat.personAction.common": "共通のチャット",
   "chat.personAction.viewCommon": "チャットを表示",
   "chat.common.empty": "共通のチャットはまだありません",
@@ -1133,7 +1182,8 @@ export default {
   "chat.formerMember": "元メンバー",
   "chat.deletedUser": "削除されたユーザー",
   "chat.readonly.departed": "{name} さんは組織を離れました。チャット履歴は表示できますが、メッセージは送信できません。",
-  "chat.readonly.erased": "このユーザーのアカウントは削除されました。チャット履歴は表示できますが、メッセージは送信できません。",
+  "chat.readonly.erased":
+    "このユーザーのアカウントは削除されました。チャット履歴は表示できますが、メッセージは送信できません。",
   "chat.recall": "送信を取り消す",
   "chat.recalledBy": "{name} さんがメッセージの送信を取り消しました",
   "chat.youRecalled": "メッセージの送信を取り消しました",
@@ -1145,9 +1195,11 @@ export default {
   "chat.bridgeWarning.dismiss": "送信取り消しの通知を閉じる",
   "chat.policy.takeBack.title": "メッセージの送信取り消しと削除",
   "chat.policy.takeBack.removeLabel": "削除（Google Chat と同様）",
-  "chat.policy.takeBack.removeMeans": "送信者は自分のメッセージをいつでも削除できます。他のユーザーには「メッセージが削除されました」と表示されます。",
+  "chat.policy.takeBack.removeMeans":
+    "送信者は自分のメッセージをいつでも削除できます。他のユーザーには「メッセージが削除されました」と表示されます。",
   "chat.policy.takeBack.recallLabel": "送信取り消し（WeChat、Feishu、DingTalk と同様）",
-  "chat.policy.takeBack.recallMeans": "送信者は制限時間内に送信を取り消せます。誰が取り消したかは全員に表示されます。制限時間を過ぎるとメッセージは残ります。",
+  "chat.policy.takeBack.recallMeans":
+    "送信者は制限時間内に送信を取り消せます。誰が取り消したかは全員に表示されます。制限時間を過ぎるとメッセージは残ります。",
   "chat.policy.takeBack.windowLabel": "送信取り消しの制限時間",
   "chat.policy.takeBack.windowUnit": "送信取り消しの制限時間の単位",
   "chat.policy.takeBack.unitMinutes": "分",
@@ -1156,17 +1208,22 @@ export default {
   "chat.policy.takeBack.windowHint": "2 分～7 日の範囲で設定します（既定値は 24 時間）。",
   "chat.policy.takeBack.reeditLabel": "送信を取り消したテキストの再編集を送信者に許可する",
   "chat.policy.takeBack.reeditMinutesLabel": "再編集の制限時間（分、1～60）",
-  "chat.policy.takeBack.note": "スペースの管理者は引き続きいつでも任意のメッセージを削除できます。送信を取り消したメッセージにも保持ルールと訴訟ホールドが適用されます。変更は今から有効になります。",
+  "chat.policy.takeBack.note":
+    "スペースの管理者は引き続きいつでも任意のメッセージを削除できます。送信を取り消したメッセージにも保持ルールと訴訟ホールドが適用されます。変更は今から有効になります。",
   "chat.policy.takeBack.helpSummary": "削除と送信取り消しのモードについて",
-  "chat.policy.takeBack.helpModes": "「削除」は Google Chat と同じ方式です。送信者はいつでも自分のメッセージを削除でき、他のユーザーには「メッセージが削除されました」と表示されます。「送信取り消し」は WeChat、Feishu、DingTalk と同じ方式です。制限時間内のみ取り消すことができ、誰が取り消したかは全員に表示されます。モードを切り替えても以前のメッセージは変わりません。",
-  "chat.policy.takeBack.helpDefaults": "既定値は一般的な職場の慣例に沿っています。24 時間（1,440 分）は Feishu の組織の既定値と同じで、最短の 2 分と再編集可能な 5 分は WeChat と同じです。最長は 7 日（10,080 分）です。",
-  "chat.policy.takeBack.helpGuide": "保持、訴訟ホールド、プラットフォーム間ブリッジでの送信取り消しについては、チャット管理者ガイドをご覧ください。",
+  "chat.policy.takeBack.helpModes":
+    "「削除」は Google Chat と同じ方式です。送信者はいつでも自分のメッセージを削除でき、他のユーザーには「メッセージが削除されました」と表示されます。「送信取り消し」は WeChat、Feishu、DingTalk と同じ方式です。制限時間内のみ取り消すことができ、誰が取り消したかは全員に表示されます。モードを切り替えても以前のメッセージは変わりません。",
+  "chat.policy.takeBack.helpDefaults":
+    "既定値は一般的な職場の慣例に沿っています。24 時間（1,440 分）は Feishu の組織の既定値と同じで、最短の 2 分と再編集可能な 5 分は WeChat と同じです。最長は 7 日（10,080 分）です。",
+  "chat.policy.takeBack.helpGuide":
+    "保持、訴訟ホールド、プラットフォーム間ブリッジでの送信取り消しについては、チャット管理者ガイドをご覧ください。",
   "chat.dropFilesHint": "ファイルをドロップして添付",
   "chat.attachmentsQueue": "待機中の添付ファイル",
   "chat.upload.ready": "準備完了",
   "chat.upload.failed": "アップロードに失敗しました",
   "chat.upload.retryAttachment": "{name} のアップロードを再試行",
-  "chat.upload.waitBeforeSend": "アップロードが完了するまで待つか、アップロードに失敗した添付ファイルを削除してから送信してください。",
+  "chat.upload.waitBeforeSend":
+    "アップロードが完了するまで待つか、アップロードに失敗した添付ファイルを削除してから送信してください。",
   "chat.attachment.unavailable": "この会話には現在、これ以上ファイルを添付できません。",
   "chat.media.preview": "{name} をプレビュー",
   "chat.media.edit": "編集",
@@ -1184,7 +1241,8 @@ export default {
   "chat.media.playVideo": "動画 {name} を再生",
   "chat.media.closeVideo": "動画プレーヤーを閉じる",
   "chat.media.videoError": "このブラウザではこの動画を再生できません。",
-  "chat.media.videoNoRange": "この動画ソースでは再生位置を変更できません。すべての再生機能を使用するにはドライブで開いてください。",
+  "chat.media.videoNoRange":
+    "この動画ソースでは再生位置を変更できません。すべての再生機能を使用するにはドライブで開いてください。",
   "chat.pinned": "固定済み",
   "chat.pin": "固定",
   "chat.pinConversation": "会話を固定",
@@ -1198,7 +1256,8 @@ export default {
   "chat.searchType.file": "ファイル",
   "chat.clearHistory.action": "自分のチャット履歴を消去",
   "chat.clearHistory.title": "「{name}」の履歴を消去しますか？",
-  "chat.clearHistory.text": "すべてのデバイスで、この会話の自分に表示される履歴のみを消去します。他のメンバーの履歴は残り、その後の新しいメッセージは通常どおり表示されます。",
+  "chat.clearHistory.text":
+    "すべてのデバイスで、この会話の自分に表示される履歴のみを消去します。他のメンバーの履歴は残り、その後の新しいメッセージは通常どおり表示されます。",
   "chat.clearHistory.confirm": "履歴を消去",
   "chat.edit.disabled": "組織では送信済みメッセージの編集が許可されていません。",
   "chat.edit.expiredMinutes": "送信後 {count, number} 分以内であればメッセージを編集できます",
@@ -1213,16 +1272,19 @@ export default {
   "chat.policy.windows.editWindowMinutes": "編集の制限時間（分、0 は無制限、最大 10080）",
   "chat.policy.windows.deleteEnabled": "送信者に送信済みメッセージの削除を許可する",
   "chat.policy.windows.deleteWindowMinutes": "削除の制限時間（分、0 は無制限、最大 10080）",
-  "chat.policy.windows.note": "スペースの管理者と組織の管理者は、引き続き時間制限なしで他のメンバーのメッセージを管理できます。",
+  "chat.policy.windows.note":
+    "スペースの管理者と組織の管理者は、引き続き時間制限なしで他のメンバーのメッセージを管理できます。",
   "chat.why.ephemeral": "メッセージが消えるプレーンテキストの会話ではこの操作はできません。",
   "chat.why.ephemeralOff": "組織がメッセージの消える会話を無効にしています。",
   "chat.why.ephemeralEnded": "このメッセージが消える会話は終了しました。",
   "chat.why.notEphemeral": "双方の会話を同時に終了できるのは、メッセージが消える会話のみです。",
-  "chat.notice.ephemeralTimer": "{by} さんが今後のメッセージを既読後 {read}（未読の場合は {unread}）で消えるように設定しました",
+  "chat.notice.ephemeralTimer":
+    "{by} さんが今後のメッセージを既読後 {read}（未読の場合は {unread}）で消えるように設定しました",
   "chat.notice.ephemeralEnded": "{by} さんがこのメッセージの消える会話を双方で終了しました",
   "chat.ephemeral.start": "メッセージが消えるチャットを開始",
   "chat.ephemeral.dialogTitle": "メッセージが消えるチャットを開始",
-  "chat.ephemeral.dialogLead": "通常のダイレクト メッセージとは別の、プレーンテキスト専用の 1 対 1 の会話です。メッセージは既読後も未読のままでも自動的に消えます。",
+  "chat.ephemeral.dialogLead":
+    "通常のダイレクト メッセージとは別の、プレーンテキスト専用の 1 対 1 の会話です。メッセージは既読後も未読のままでも自動的に消えます。",
   "chat.ephemeral.personLabel": "宛先",
   "chat.ephemeral.readTimerLabel": "既読後に消えるまでの時間（秒）",
   "chat.ephemeral.unreadLifetimeLabel": "未読のまま消えるまでの時間（秒）",
@@ -1234,14 +1296,16 @@ export default {
   "chat.ephemeral.notificationBody": "新しい自動で消えるメッセージ",
   "chat.ephemeral.bannerTimers": "既読後 {read} で消去・未読の場合は {unread} で消去。",
   "chat.ephemeral.bannerEndRights": "どちらの参加者も双方のチャットを終了できます。",
-  "chat.ephemeral.bannerLimits": "メッセージが消えても、スクリーンショットやバックアップを防いだり、コピー済みのテキストを消したりすることはできません。",
+  "chat.ephemeral.bannerLimits":
+    "メッセージが消えても、スクリーンショットやバックアップを防いだり、コピー済みのテキストを消したりすることはできません。",
   "chat.ephemeral.endedBanner": "このメッセージが消える会話は双方で終了しました。これ以上メッセージを送信できません。",
   "chat.ephemeral.timersAction": "タイマー",
   "chat.ephemeral.timersTitle": "メッセージの消去タイマーを更新",
   "chat.ephemeral.timersNote": "変更は今後のメッセージにのみ適用されます。既存のメッセージが消える時刻は変わりません。",
   "chat.ephemeral.endAction": "双方で終了",
   "chat.ephemeral.endTitle": "メッセージが消えるチャットを双方で終了しますか？",
-  "chat.ephemeral.endText": "会話を終了すると、双方がすぐにメッセージを送信できなくなり、この会話のメッセージは双方から削除されます。{name} さんとの通常のダイレクト メッセージには影響しません。",
+  "chat.ephemeral.endText":
+    "会話を終了すると、双方がすぐにメッセージを送信できなくなり、この会話のメッセージは双方から削除されます。{name} さんとの通常のダイレクト メッセージには影響しません。",
   "chat.ephemeral.countdownRead": "あと {remaining} で消去",
   "chat.ephemeral.countdownUnread": "未読 · 残り {remaining}",
   "chat.ephemeral.plainTextPlaceholder": "{name} さんに自動で消えるプレーンテキストのメッセージを書く",
@@ -1257,7 +1321,8 @@ export default {
   "chat.policy.ephemeral.minUnread": "未読メッセージの最短保持時間（秒）",
   "chat.policy.ephemeral.defaultUnread": "未読メッセージの既定の保持時間（秒）",
   "chat.policy.ephemeral.maxUnread": "未読メッセージの最長保持時間（秒）",
-  "chat.policy.ephemeral.note": "既定では無効です。メッセージが消える会話は通常のダイレクト メッセージとは別で、プレーンテキストのみ使えます。有効な訴訟ホールドと保持ルールは常に適用されます。",
+  "chat.policy.ephemeral.note":
+    "既定では無効です。メッセージが消える会話は通常のダイレクト メッセージとは別で、プレーンテキストのみ使えます。有効な訴訟ホールドと保持ルールは常に適用されます。",
   "chat.useAsEvidence": "プロジェクトに追加…",
   "chat.removeLinkPreview": "リンクのプレビューを削除",
   "chat.preview.card": "[{kind}] {title}",
@@ -1302,7 +1367,8 @@ export default {
   "chat.linkPreview.card": "リンクのプレビュー: {title}",
   "chat.linkPreview.remove": "リンクのプレビューを削除",
   "chat.settings.outsideLinkPreviews": "送信した外部リンクをプレビューする",
-  "chat.settings.outsideLinkPreviewsHint": "送信した外部 https リンクのプレビュー カードを表示します。オフにするとリンクのみが表示されます。",
+  "chat.settings.outsideLinkPreviewsHint":
+    "送信した外部 https リンクのプレビュー カードを表示します。オフにするとリンクのみが表示されます。",
   "chat.style.title": "メッセージのスタイル",
   "chat.style.help": "ブラウザとデスクトップ アプリでのメッセージの見え方です。",
   "chat.style.preset": "スタイル",
@@ -1335,7 +1401,8 @@ export default {
   "chat.style.compactHint": "名前はグループのみ。時刻はカーソルを合わせると表示されます。",
   "chat.style.locked": "メッセージのスタイルは組織によって設定されています。",
   "chat.style.kept": "ご自身のスタイルは保存されており、再び選択できるようになると元に戻ります。",
-  "chat.style.from": "{level, select, person {ご自身のスタイルです。} group {グループに設定されています。} department {部門によって設定されています。} organization {組織によって設定されています。} deployment {このワークスペース全体に設定されています。} other {ワークスペースのインターフェースに従います。}}",
+  "chat.style.from":
+    "{level, select, person {ご自身のスタイルです。} group {グループに設定されています。} department {部門によって設定されています。} organization {組織によって設定されています。} deployment {このワークスペース全体に設定されています。} other {ワークスペースのインターフェースに従います。}}",
   "chat.style.reset": "デフォルトのスタイルを使用",
   "chat.style.preview": "グループの会話のプレビュー",
   "chat.style.sampleName": "林 舞",
@@ -1351,7 +1418,8 @@ export default {
   "chat.style.admin.personal": "ユーザーが自分のスタイルを選択できるようにする",
   "chat.style.admin.personalHint": "オフにすると、対象のユーザー全員に上のスタイルが適用されます。",
   "chat.style.admin.personalDefault": "オフにしない限りオンです。",
-  "chat.style.admin.from": "{level, select, here {ここで設定されています。} group {グループから継承されています。} department {上位の部門から継承されています。} organization {組織から継承されています。} deployment {このワークスペース全体に設定されています。} other {ワークスペースのインターフェースに従います。}}",
+  "chat.style.admin.from":
+    "{level, select, here {ここで設定されています。} group {グループから継承されています。} department {上位の部門から継承されています。} organization {組織から継承されています。} deployment {このワークスペース全体に設定されています。} other {ワークスペースのインターフェースに従います。}}",
   "chat.style.admin.inherit": "継承",
   "chat.style.admin.inheritStyle": "メッセージのスタイルを継承",
   "chat.style.admin.inheritPersonal": "スタイル選択の可否を継承",
@@ -1361,7 +1429,8 @@ export default {
   "chat.policy.linkPreviews.withGuests": "ゲストが参加する会話で外部リンクのプレビューを許可する",
   "chat.policy.linkPreviews.cacheMinutes": "プレビューのキャッシュ期間（分、0 で無効）",
   "chat.policy.linkPreviews.blockedDomains": "リンクのプレビューをブロックするドメイン",
-  "chat.policy.linkPreviews.allowedDomains": "リンクのプレビューを許可するドメイン（空欄の場合はブロックされていないすべてのドメイン）",
+  "chat.policy.linkPreviews.allowedDomains":
+    "リンクのプレビューを許可するドメイン（空欄の場合はブロックされていないすべてのドメイン）",
   "chat.policy.linkPreviews.domainsHint": "example.com, docs.partner.org",
   "chat.deleteMessage": "削除",
   "chat.linkCopied": "リンクをコピーしました",
@@ -1503,5 +1572,5 @@ export default {
   "chat.secretary.invalidPost": "秘書がカードを作成できませんでした。もう一度依頼してください。",
   "chat.widget.messages.description": "受け取ったメッセージを相手ごとの吹き出しで表示し、その場で返信できます。",
   "chat.widget.messages.label": "チャット",
-  "chat.shared.commenter": "コメント可"
+  "chat.shared.commenter": "コメント可",
 };

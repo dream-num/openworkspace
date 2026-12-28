@@ -43,7 +43,10 @@ export interface FontSet {
   faces: FontFace[];
 }
 
-export interface FontManifest { version: 1; sets: FontSet[] }
+export interface FontManifest {
+  version: 1;
+  sets: FontSet[];
+}
 
 const SCRIPT = /^[A-Z][a-z]{3}$/;
 const WEIGHT = /^[1-9]\d{0,2}( [1-9]\d{0,2})?$/;
@@ -58,8 +61,11 @@ const formats = ["woff2", "woff", "truetype", "opentype"];
  * on another origin, a path that climbs out of its directory, a set without a license or a version.
  */
 export function parseFontManifest(value: unknown): FontManifest {
-  const refuse = (where: string, why: string): never => { throw new WorkspaceError("invalid_input", `The font manifest is not valid at ${where}: ${why}`); };
-  const text = (input: unknown, where: string) => (typeof input === "string" && input.trim() ? input.trim() : refuse(where, "a text is needed."));
+  const refuse = (where: string, why: string): never => {
+    throw new WorkspaceError("invalid_input", `The font manifest is not valid at ${where}: ${why}`);
+  };
+  const text = (input: unknown, where: string) =>
+    typeof input === "string" && input.trim() ? input.trim() : refuse(where, "a text is needed.");
   const root = value as { version?: unknown; sets?: unknown };
   if (!root || typeof root !== "object") refuse("the top", "an object is needed.");
   if (root.version !== 1) refuse("version", "this workspace reads version 1.");
@@ -69,26 +75,51 @@ export function parseFontManifest(value: unknown): FontManifest {
     if (!set || typeof set !== "object") refuse(at, "an object is needed.");
     const family = text(set.family, `${at}.family`);
     if (!FAMILY.test(family)) refuse(`${at}.family`, "a family name is letters, digits, spaces, dots and hyphens.");
-    const scripts = Array.isArray(set.scripts) && set.scripts.length ? set.scripts as unknown[] : refuse(`${at}.scripts`, "at least one script is needed.");
-    for (const script of scripts) if (typeof script !== "string" || !SCRIPT.test(script)) refuse(`${at}.scripts`, `"${String(script)}" is not an ISO 15924 script code such as Hans or Arab.`);
+    const scripts =
+      Array.isArray(set.scripts) && set.scripts.length
+        ? (set.scripts as unknown[])
+        : refuse(`${at}.scripts`, "at least one script is needed.");
+    for (const script of scripts)
+      if (typeof script !== "string" || !SCRIPT.test(script))
+        refuse(`${at}.scripts`, `"${String(script)}" is not an ISO 15924 script code such as Hans or Arab.`);
     const role = set.role ?? "sans";
     if (role !== "sans" && role !== "serif" && role !== "mono") refuse(`${at}.role`, "sans, serif or mono.");
-    const faces = Array.isArray(set.faces) && set.faces.length ? set.faces as Record<string, unknown>[] : refuse(`${at}.faces`, "at least one file is needed.");
+    const faces =
+      Array.isArray(set.faces) && set.faces.length
+        ? (set.faces as Record<string, unknown>[])
+        : refuse(`${at}.faces`, "at least one file is needed.");
     return {
-      family, scripts: scripts as string[], role: role as FontSet["role"],
-      version: text(set.version, `${at}.version`), license: text(set.license, `${at}.license`),
+      family,
+      scripts: scripts as string[],
+      role: role as FontSet["role"],
+      version: text(set.version, `${at}.version`),
+      license: text(set.license, `${at}.license`),
       ...(set.source === undefined ? {} : { source: text(set.source, `${at}.source`) }),
       faces: faces.map((face, faceIndex): FontFace => {
         const where = `${at}.faces[${faceIndex}]`;
         if (!face || typeof face !== "object") refuse(where, "an object is needed.");
         const src = text(face.src, `${where}.src`);
-        if (!PATH.test(src) || src.split("/").includes("..")) refuse(`${where}.src`, "a font file lies beside the manifest or on the same origin: a plain path, with no scheme, no host and no \"..\".");
-        const format = formats.includes(face.format as string) ? face.format as FontFace["format"] : refuse(`${where}.format`, `one of ${formats.join(", ")}.`);
-        if (face.weight !== undefined && (typeof face.weight !== "string" || !WEIGHT.test(face.weight))) refuse(`${where}.weight`, "a weight such as \"400\", or a range such as \"100 900\".");
-        if (face.style !== undefined && face.style !== "normal" && face.style !== "italic") refuse(`${where}.style`, "normal or italic.");
-        if (face.unicodeRange !== undefined && (typeof face.unicodeRange !== "string" || !RANGE.test(face.unicodeRange))) refuse(`${where}.unicodeRange`, "ranges as CSS writes them, such as \"U+4E00-9FFF, U+3000-303F\".");
+        if (!PATH.test(src) || src.split("/").includes(".."))
+          refuse(
+            `${where}.src`,
+            'a font file lies beside the manifest or on the same origin: a plain path, with no scheme, no host and no "..".',
+          );
+        const format = formats.includes(face.format as string)
+          ? (face.format as FontFace["format"])
+          : refuse(`${where}.format`, `one of ${formats.join(", ")}.`);
+        if (face.weight !== undefined && (typeof face.weight !== "string" || !WEIGHT.test(face.weight)))
+          refuse(`${where}.weight`, 'a weight such as "400", or a range such as "100 900".');
+        if (face.style !== undefined && face.style !== "normal" && face.style !== "italic")
+          refuse(`${where}.style`, "normal or italic.");
+        if (
+          face.unicodeRange !== undefined &&
+          (typeof face.unicodeRange !== "string" || !RANGE.test(face.unicodeRange))
+        )
+          refuse(`${where}.unicodeRange`, 'ranges as CSS writes them, such as "U+4E00-9FFF, U+3000-303F".');
         return {
-          src, format, ...(face.weight === undefined ? {} : { weight: face.weight as string }),
+          src,
+          format,
+          ...(face.weight === undefined ? {} : { weight: face.weight as string }),
           ...(face.style === undefined ? {} : { style: face.style as FontFace["style"] }),
           ...(face.unicodeRange === undefined ? {} : { unicodeRange: face.unicodeRange as string }),
         };
@@ -115,7 +146,11 @@ const HAN_SCRIPTS = ["Hans", "Hant", "Jpan", "Kore"];
 
 /** The script a language is written in, or `undefined` for a tag that is not one. */
 export function scriptOf(locale: LocaleTag): ScriptCode | undefined {
-  try { return new Intl.Locale(locale).maximize().script; } catch { return undefined; }
+  try {
+    return new Intl.Locale(locale).maximize().script;
+  } catch {
+    return undefined;
+  }
 }
 
 const CONTENT: [ScriptCode, RegExp][] = [
@@ -130,7 +165,7 @@ const CONTENT: [ScriptCode, RegExp][] = [
  * in is the reader's languages' to say (`scriptOrder`).
  */
 export function scriptsIn(text: string): ScriptCode[] {
-  if (/^[\u0000-\u024F]*$/.test(text)) return [];
+  if (!/[\u0250-\uffff]/.test(text)) return [];
   return CONTENT.filter(([, pattern]) => pattern.test(text)).map(([script]) => script);
 }
 
@@ -140,7 +175,9 @@ export function scriptsIn(text: string): ScriptCode[] {
  */
 export function scriptOrder(languages: readonly LocaleTag[], also: readonly ScriptCode[] = []): ScriptCode[] {
   const order: ScriptCode[] = [];
-  const add = (script: ScriptCode | undefined) => { if (script && script !== "Latn" && script !== "Hani" && !order.includes(script)) order.push(script); };
+  const add = (script: ScriptCode | undefined) => {
+    if (script && script !== "Latn" && script !== "Hani" && !order.includes(script)) order.push(script);
+  };
   languages.forEach((language) => add(scriptOf(language)));
   const han = also.includes("Hani") || order.some((script) => HAN_SCRIPTS.includes(script));
   also.forEach(add);
@@ -152,14 +189,23 @@ export function scriptOrder(languages: readonly LocaleTag[], also: readonly Scri
  * The families a reader's text falls back to after the interface's own, in order: for each script of `scripts`, the
  * deployment's sets and then the system's fonts. Sets for code are left out unless `role` is `mono`.
  */
-export function fontStack(scripts: readonly ScriptCode[], manifest?: FontManifest, role: "sans" | "serif" | "mono" = "sans"): string[] {
+export function fontStack(
+  scripts: readonly ScriptCode[],
+  manifest?: FontManifest,
+  role: "sans" | "serif" | "mono" = "sans",
+): string[] {
   const families: string[] = [];
-  const add = (family: string) => { if (!families.includes(family)) families.push(family); };
+  const add = (family: string) => {
+    if (!families.includes(family)) families.push(family);
+  };
   const setsFor = (script: ScriptCode) => (manifest?.sets ?? []).filter((set) => set.scripts.includes(script));
   for (const script of scripts) {
     const sets = setsFor(script);
     // The role asked for first; a script with no set of that role is still better drawn by another than not at all.
-    [...sets.filter((set) => (set.role ?? "sans") === role), ...sets.filter((set) => (set.role ?? "sans") !== role && (set.role ?? "sans") !== "mono")].forEach((set) => add(set.family));
+    [
+      ...sets.filter((set) => (set.role ?? "sans") === role),
+      ...sets.filter((set) => (set.role ?? "sans") !== role && (set.role ?? "sans") !== "mono"),
+    ].forEach((set) => add(set.family));
     (systemFonts[script] ?? []).forEach(add);
   }
   return families;
@@ -175,8 +221,12 @@ export const cssFamilies = (families: readonly string[]) => families.map(quoted)
  * browser looks for a character the named families lack.
  */
 export function withFallbacks(stack: string, extra: readonly string[]): string {
-  const generic = /^(system-ui|ui-[a-z-]+|sans-serif|serif|monospace|cursive|fantasy|emoji|math|fangsong|-apple-system|BlinkMacSystemFont)$/;
-  const named = stack.split(",").map((family) => family.trim()).filter(Boolean);
+  const generic =
+    /^(system-ui|ui-[a-z-]+|sans-serif|serif|monospace|cursive|fantasy|emoji|math|fangsong|-apple-system|BlinkMacSystemFont)$/;
+  const named = stack
+    .split(",")
+    .map((family) => family.trim())
+    .filter(Boolean);
   const first = named.findIndex((family) => generic.test(family));
   const own = new Set(named.map((family) => family.replace(/^["']|["']$/g, "")));
   const added = extra.filter((family) => !own.has(family)).map(quoted);
@@ -189,16 +239,33 @@ export function withFallbacks(stack: string, extra: readonly string[]): string {
  */
 export function fontFaceRules(manifest: FontManifest, base: string, scripts?: readonly ScriptCode[]): string {
   const directory = base.endsWith("/") ? base : `${base}/`;
-  return manifest.sets.filter((set) => !scripts || set.scripts.some((script) => scripts.includes(script))).flatMap((set) => set.faces.map((face) => [
-    "@font-face {", ` font-family: ${quoted(set.family)};`,
-    ` src: url("${face.src.startsWith("/") ? face.src : directory + face.src}") format("${face.format}");`,
-    ` font-weight: ${face.weight ?? "400"};`, ` font-style: ${face.style ?? "normal"};`,
-    // The text shows at once in a system font and changes when the file is here; a page is never blank for a font.
-    " font-display: swap;", ...(face.unicodeRange ? [` unicode-range: ${face.unicodeRange};`] : []), "}",
-  ].join("\n"))).join("\n");
+  return manifest.sets
+    .filter((set) => !scripts || set.scripts.some((script) => scripts.includes(script)))
+    .flatMap((set) =>
+      set.faces.map((face) =>
+        [
+          "@font-face {",
+          ` font-family: ${quoted(set.family)};`,
+          ` src: url("${face.src.startsWith("/") ? face.src : directory + face.src}") format("${face.format}");`,
+          ` font-weight: ${face.weight ?? "400"};`,
+          ` font-style: ${face.style ?? "normal"};`,
+          // The text shows at once in a system font and changes when the file is here; a page is never blank for a font.
+          " font-display: swap;",
+          ...(face.unicodeRange ? [` unicode-range: ${face.unicodeRange};`] : []),
+          "}",
+        ].join("\n"),
+      ),
+    )
+    .join("\n");
 }
 
 /** What the dependency inventory and an export's record need of each set: no more than what the manifest says. */
 export function fontInventory(manifest: FontManifest) {
-  return manifest.sets.map(({ family, scripts, version, license, source }) => ({ family, scripts: [...scripts], version, license, ...(source ? { source } : {}) }));
+  return manifest.sets.map(({ family, scripts, version, license, source }) => ({
+    family,
+    scripts: [...scripts],
+    version,
+    license,
+    ...(source ? { source } : {}),
+  }));
 }

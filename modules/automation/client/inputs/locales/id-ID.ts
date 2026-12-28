@@ -7,13 +7,17 @@ export default {
   "flows.actionInput.projects.progress.change.tasks.label": "Daftar ID tugas",
   "flows.actionInput.projects.thread.attach.root.label": "ID pesan pertama di utas",
   "flows.actionInput.projects.project.share.grant.progressOnly.label": "Hanya pembaruan yang diterbitkan",
-  "flows.actionInput.projects.project.share.grant.progressOnly.hint": "Hanya akses baca ke pembaruan yang diterbitkan yang didukung.",
+  "flows.actionInput.projects.project.share.grant.progressOnly.hint":
+    "Hanya akses baca ke pembaruan yang diterbitkan yang didukung.",
   "flows.actionInput.projects.project.share.revoke.progressOnly.label": "Hanya pembaruan yang diterbitkan",
-  "flows.actionInput.projects.project.share.revoke.progressOnly.hint": "Hanya akses baca ke pembaruan yang diterbitkan yang didukung.",
+  "flows.actionInput.projects.project.share.revoke.progressOnly.hint":
+    "Hanya akses baca ke pembaruan yang diterbitkan yang didukung.",
   "flows.actionInput.label.oncePerSource": "Gunakan kembali tugas untuk sumber ini",
-  "flows.actionInput.todos.item.create.oncePerSource.hint": "Gunakan kembali tugas dengan sumber proyek bersama dan posisi yang persis sama. Kosongkan untuk membagi sumber menjadi tugas terpisah.",
+  "flows.actionInput.todos.item.create.oncePerSource.hint":
+    "Gunakan kembali tugas dengan sumber proyek bersama dan posisi yang persis sama. Kosongkan untuk membagi sumber menjadi tugas terpisah.",
   "flows.actionInput.label.projectAssignee": "Penerima tugas proyek",
-  "flows.actionInput.todos.item.update.projectAssignee.hint": "Tugaskan ulang tugas proyek bersama yang masih terbuka ke anggota proyek.",
+  "flows.actionInput.todos.item.update.projectAssignee.hint":
+    "Tugaskan ulang tugas proyek bersama yang masih terbuka ke anggota proyek.",
   "flows.actionInput.label.projectIds": "ID proyek",
   "flows.actionInput.label.downstreamOf": "Tugas pendahulu",
   "flows.actionInput.label.finishAt": "Perkiraan selesai",
@@ -79,7 +83,8 @@ export default {
   "flows.actionInput.label.author": "Penulis",
   "flows.actionInput.label.post": "Postingan",
   "flows.actionInput.label.weekly": "Mingguan",
-  "flows.actionInput.projects.project.report.generate.weekly.hint": "Sertakan pekerjaan yang selesai dalam tujuh hari terakhir, pekerjaan yang belum selesai, dan persetujuan yang tertunda.",
+  "flows.actionInput.projects.project.report.generate.weekly.hint":
+    "Sertakan pekerjaan yang selesai dalam tujuh hari terakhir, pekerjaan yang belum selesai, dan persetujuan yang tertunda.",
   "flows.actionInput.label.pinnedTabs": "Tab tersemat",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.people": "Pemangku kepentingan",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.approvals": "Persetujuan",
@@ -108,7 +113,8 @@ export default {
   "flows.actionInput.projects.work.query.owner.label": "Penerima tugas",
   "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "Versi yang diperoleh saat meja dibaca.",
   "flows.actionInput.workbench.desk.restore.version.hint": "Versi yang akan dipulihkan. 0 adalah meja default.",
-  "flows.actionInput.workbench.desk.update.backdrop.hint": "Latar polos adalah latar tenang antarmuka; yang lain gambar pemandangan berwarna pucat.",
+  "flows.actionInput.workbench.desk.update.backdrop.hint":
+    "Latar polos adalah latar tenang antarmuka; yang lain gambar pemandangan berwarna pucat.",
   "flows.actionInput.workbench.desk.update.backdrop.label": "Latar belakang",
   "flows.actionInput.workbench.desk.update.backdrop.option.alps": "Puncak bersalju",
   "flows.actionInput.workbench.desk.update.backdrop.option.calm": "Bersih",
@@ -122,10 +128,13 @@ export default {
   "flows.actionInput.workbench.desk.update.expectedVersion.hint": "Versi yang diperoleh saat meja dibaca.",
   "flows.actionInput.workbench.desk.update.glass.hint": "Kartu memperlihatkan sedikit latar belakang.",
   "flows.actionInput.workbench.desk.update.glass.label": "Kaca buram",
-  "flows.actionInput.workbench.desk.update.picture.hint": "Gambar di Drive yang boleh Anda download: JPEG, PNG, atau WebP, maksimal 16 MB. Jika hanya gambar yang diisi, gambar itu langsung menjadi latar belakang.",
+  "flows.actionInput.workbench.desk.update.picture.hint":
+    "Gambar di Drive yang boleh Anda download: JPEG, PNG, atau WebP, maksimal 16 MB. Jika hanya gambar yang diisi, gambar itu langsung menjadi latar belakang.",
   "flows.actionInput.workbench.desk.update.picture.label": "Gambar latar belakang",
-  "flows.actionInput.workbench.desk.update.widgets.hint": "Widget menurut urutannya. Masing-masing menempati tempat kosong pertama yang muat pada kisi.",
-  "flows.actionInput.workbench.desk.update.widgets.item.size.hint": "Dalam sel kisi enam kolom: ikon 1×1, kecil 2×2, sedang 4×2, besar 4×4, ekstra besar 6×4.",
+  "flows.actionInput.workbench.desk.update.widgets.hint":
+    "Widget menurut urutannya. Masing-masing menempati tempat kosong pertama yang muat pada kisi.",
+  "flows.actionInput.workbench.desk.update.widgets.item.size.hint":
+    "Dalam sel kisi enam kolom: ikon 1×1, kecil 2×2, sedang 4×2, besar 4×4, ekstra besar 6×4.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.icon": "Ikon",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.large": "Besar",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.medium": "Sedang",
@@ -135,101 +144,141 @@ export default {
   "flows.actionInput.workbench.desk.update.widgets.item.widget.label": "Widget",
   "flows.actionInput.workbench.desk.update.widgets.label": "Daftar widget",
   "flows.actionInput.copilot.run.read.checkReview.label": "Periksa kembali kebijakan",
-  "flows.actionInput.copilot.run.read.checkReview.hint": "Membaca ulang kebijakan yang terlihat di kartu admin pribadi.",
+  "flows.actionInput.copilot.run.read.checkReview.hint":
+    "Membaca ulang kebijakan yang terlihat di kartu admin pribadi.",
   "flows.actionInput.notifications.notice.list.id.hint": "Cari pengumuman Anda dengan ID dari pratinjau.",
   "flows.actionInput.notifications.notice.preview.expectedReview.label": "ID peninjauan",
   "flows.actionInput.notifications.notice.preview.expectedReview.hint": "Kosongkan untuk pratinjau.",
   "flows.actionInput.notifications.notice.send.expectedReview.label": "ID peninjauan",
-  "flows.actionInput.notifications.notice.send.expectedReview.hint": "Masukkan ID hasil peninjauan pengumuman dan penerima.",
-  "flows.actionInput.notifications.notice.preview.audience.hint": "Semua anggota organisasi selain tamu, grup beserta subgrupnya, atau satu orang.",
-  "flows.actionInput.notifications.notice.preview.audience.id.hint": "ID grup atau pengguna. Kosongkan untuk seluruh organisasi.",
-  "flows.actionInput.notifications.notice.preview.channels.hint": "Pilih lonceng, notifikasi push ponsel, atau email. Organisasi harus mengaktifkan pengiriman untuk menggunakan email.",
+  "flows.actionInput.notifications.notice.send.expectedReview.hint":
+    "Masukkan ID hasil peninjauan pengumuman dan penerima.",
+  "flows.actionInput.notifications.notice.preview.audience.hint":
+    "Semua anggota organisasi selain tamu, grup beserta subgrupnya, atau satu orang.",
+  "flows.actionInput.notifications.notice.preview.audience.id.hint":
+    "ID grup atau pengguna. Kosongkan untuk seluruh organisasi.",
+  "flows.actionInput.notifications.notice.preview.channels.hint":
+    "Pilih lonceng, notifikasi push ponsel, atau email. Organisasi harus mengaktifkan pengiriman untuk menggunakan email.",
   "flows.actionInput.notifications.notice.preview.text.hint": "Isi pengumuman dalam teks biasa.",
   "flows.actionInput.notifications.notice.preview.title.hint": "Topik pengumuman dalam satu baris.",
-  "flows.actionInput.notifications.notice.preview.urgency.hint": "Pengumuman berprioritas tinggi membangunkan ponsel seperti pesan langsung.",
+  "flows.actionInput.notifications.notice.preview.urgency.hint":
+    "Pengumuman berprioritas tinggi membangunkan ponsel seperti pesan langsung.",
   "flows.actionInput.rtc.phone.prepare.line.label": "Saluran keluar",
   "flows.actionInput.rtc.phone.prepare.number.label": "Nomor tujuan",
-  "flows.actionInput.approvals.hub.list.kind.hint": "Filter menurut template, file, alur, permintaan akses, agen, atau definisi bisnis.",
+  "flows.actionInput.approvals.hub.list.kind.hint":
+    "Filter menurut template, file, alur, permintaan akses, agen, atau definisi bisnis.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Definisi bisnis",
-  "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "ID aplikasi bawaan yang disembunyikan dari bilah navigasi.",
-  "flows.actionInput.admin.appearance.update.layout.hint": "Tentukan aplikasi yang disematkan atau disembunyikan per paket antarmuka. Isi null untuk memulihkan tata letak bawaan paket aktif.",
+  "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint":
+    "ID aplikasi bawaan yang disembunyikan dari bilah navigasi.",
+  "flows.actionInput.admin.appearance.update.layout.hint":
+    "Tentukan aplikasi yang disematkan atau disembunyikan per paket antarmuka. Isi null untuk memulihkan tata letak bawaan paket aktif.",
   "flows.actionInput.admin.appearance.update.layout.pack.hint": "Secara bawaan, paket antarmuka organisasi aktif.",
   "flows.actionInput.admin.appearance.update.layout.pinnedApps.hint": "ID aplikasi yang disematkan di bilah navigasi.",
-  "flows.actionInput.admin.appearance.update.palette.hint": "Pilih palet dari paket aktif atau isi null untuk mengikuti pengaturan bawaan organisasi.",
+  "flows.actionInput.admin.appearance.update.palette.hint":
+    "Pilih palet dari paket aktif atau isi null untuk mengikuti pengaturan bawaan organisasi.",
   "flows.actionInput.admin.appearance.update.theme.hint": "Pilih sistem, terang, atau gelap.",
   "flows.actionInput.admin.brand.color.check.color.hint": "Gunakan warna dalam format #rrggbb.",
   "flows.actionInput.admin.export.personal.cancel.id.hint": "ID tugas ekspor data.",
-  "flows.actionInput.admin.export.personal.create.apps.hint": "Masukkan ID aplikasi untuk mengekspor data pribadi. Secara bawaan semua aplikasi pribadi aktif, kecuali admin.",
-  "flows.actionInput.admin.export.personal.create.retentionDays.hint": "Lama penyimpanan arsip pribadi yang sudah selesai, dalam hari.",
+  "flows.actionInput.admin.export.personal.create.apps.hint":
+    "Masukkan ID aplikasi untuk mengekspor data pribadi. Secara bawaan semua aplikasi pribadi aktif, kecuali admin.",
+  "flows.actionInput.admin.export.personal.create.retentionDays.hint":
+    "Lama penyimpanan arsip pribadi yang sudah selesai, dalam hari.",
   "flows.actionInput.admin.export.personal.get.id.hint": "ID tugas ekspor data.",
-  "flows.actionInput.admin.export.personal.list.limit.hint": "Secara bawaan mengembalikan hingga 50 tugas ekspor pribadi.",
+  "flows.actionInput.admin.export.personal.list.limit.hint":
+    "Secara bawaan mengembalikan hingga 50 tugas ekspor pribadi.",
   "flows.actionInput.admin.export.personal.list.status.hint": "Filter ekspor pribadi menurut status.",
   "flows.actionInput.admin.feedback.get.id.hint": "ID masukan.",
   "flows.actionInput.admin.feedback.list.category.hint": "Pilih bug, saran, kegunaan, atau lainnya.",
-  "flows.actionInput.admin.feedback.list.includeScreenshotData.hint": "Secara bawaan daftar tidak menyertakan tangkapan layar Base64.",
+  "flows.actionInput.admin.feedback.list.includeScreenshotData.hint":
+    "Secara bawaan daftar tidak menyertakan tangkapan layar Base64.",
   "flows.actionInput.admin.feedback.list.limit.hint": "Secara bawaan mengembalikan hingga 50 masukan.",
   "flows.actionInput.admin.feedback.submit.category.hint": "Pilih bug, saran, kegunaan, atau lainnya.",
   "flows.actionInput.admin.feedback.submit.clientInfo.locale.hint": "Bahasa antarmuka saat ini, misalnya zh-CN.",
   "flows.actionInput.admin.feedback.submit.clientInfo.theme.hint": "Skema warna saat ini, misalnya terang atau gelap.",
   "flows.actionInput.admin.feedback.submit.clientInfo.viewport.hint": "Ukuran area pandang browser, misalnya 1440×900.",
   "flows.actionInput.admin.feedback.submit.description.hint": "Jelaskan masalah atau saran secara rinci.",
-  "flows.actionInput.admin.feedback.submit.includeReporter.hint": "Secara bawaan anonim. Aktifkan untuk menyertakan ID dan nama Anda agar admin bisa menindaklanjuti.",
-  "flows.actionInput.admin.feedback.submit.pagePath.hint": "Jalur ruang kerja saat ini. Server menghapus parameter kueri dan token.",
-  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint": "URL data Base64 opsional untuk tangkapan layar PNG, JPEG, atau WebP, maksimal 2 MB.",
-  "flows.actionInput.admin.feedback.submit.screenshotEdited.hint": "Apakah area tangkapan layar disamarkan atau disorot.",
+  "flows.actionInput.admin.feedback.submit.includeReporter.hint":
+    "Secara bawaan anonim. Aktifkan untuk menyertakan ID dan nama Anda agar admin bisa menindaklanjuti.",
+  "flows.actionInput.admin.feedback.submit.pagePath.hint":
+    "Jalur ruang kerja saat ini. Server menghapus parameter kueri dan token.",
+  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
+    "URL data Base64 opsional untuk tangkapan layar PNG, JPEG, atau WebP, maksimal 2 MB.",
+  "flows.actionInput.admin.feedback.submit.screenshotEdited.hint":
+    "Apakah area tangkapan layar disamarkan atau disorot.",
   "flows.actionInput.admin.feedback.submit.summary.hint": "Ringkas masukan.",
   "flows.actionInput.admin.import.cancel.id.hint": "ID tugas impor.",
   "flows.actionInput.admin.import.get.id.hint": "ID tugas impor.",
   "flows.actionInput.admin.import.list.limit.hint": "Secara bawaan mengembalikan hingga 50 tugas.",
   "flows.actionInput.admin.import.list.status.hint": "Filter opsional menurut status tugas impor.",
-  "flows.actionInput.admin.import.list.targetUserId.hint": "Admin organisasi dapat memfilter menurut ID anggota tujuan.",
-  "flows.actionInput.admin.import.preview.archiveBase64.hint": "Masukkan arsip ZIP standar berenkode Base64, maksimal 32 MiB.",
-  "flows.actionInput.admin.import.preview.archiveName.hint": "Masukkan nama arsip atau batch yang diunggah, misalnya Takeout.zip.",
+  "flows.actionInput.admin.import.list.targetUserId.hint":
+    "Admin organisasi dapat memfilter menurut ID anggota tujuan.",
+  "flows.actionInput.admin.import.preview.archiveBase64.hint":
+    "Masukkan arsip ZIP standar berenkode Base64, maksimal 32 MiB.",
+  "flows.actionInput.admin.import.preview.archiveName.hint":
+    "Masukkan nama arsip atau batch yang diunggah, misalnya Takeout.zip.",
   "flows.actionInput.admin.import.preview.calendarId.hint": "Secara bawaan, kalender utama pengguna tujuan.",
-  "flows.actionInput.admin.import.preview.convertOffice.hint": "Secara bawaan, buka file DOCX, XLSX, dan PPTX yang diimpor di editor bawaan ruang kerja.",
-  "flows.actionInput.admin.import.preview.destinationFolderId.hint": "ID opsional folder yang sudah ada di Drive pengguna tujuan.",
-  "flows.actionInput.admin.import.preview.destinationFolderName.hint": "Nama opsional folder induk baru untuk impor. Diabaikan jika ID folder sudah diisi.",
-  "flows.actionInput.admin.import.preview.files.hint": "Anda juga dapat memakai daftar file dengan jalur relatif dan konten Base64.",
+  "flows.actionInput.admin.import.preview.convertOffice.hint":
+    "Secara bawaan, buka file DOCX, XLSX, dan PPTX yang diimpor di editor bawaan ruang kerja.",
+  "flows.actionInput.admin.import.preview.destinationFolderId.hint":
+    "ID opsional folder yang sudah ada di Drive pengguna tujuan.",
+  "flows.actionInput.admin.import.preview.destinationFolderName.hint":
+    "Nama opsional folder induk baru untuk impor. Diabaikan jika ID folder sudah diisi.",
+  "flows.actionInput.admin.import.preview.files.hint":
+    "Anda juga dapat memakai daftar file dengan jalur relatif dan konten Base64.",
   "flows.actionInput.admin.import.preview.files.item.contentBase64.hint": "Masukkan konten file berenkode Base64.",
-  "flows.actionInput.admin.import.preview.files.item.hint.hint": "Anda dapat menentukan cara mengimpor file CSV atau XLSX.",
+  "flows.actionInput.admin.import.preview.files.item.hint.hint":
+    "Anda dapat menentukan cara mengimpor file CSV atau XLSX.",
   "flows.actionInput.admin.import.preview.files.item.mediaType.hint": "Jenis MIME opsional.",
   "flows.actionInput.admin.import.preview.files.item.path.hint": "Masukkan jalur relatif file, misalnya Docs/Q4.docx.",
-  "flows.actionInput.admin.import.preview.source.hint": "Deteksi otomatis secara bawaan. Bisa juga pilih Google Takeout, Feishu, DingTalk, atau file.",
-  "flows.actionInput.admin.import.preview.targetUserId.hint": "Anggota biasa hanya dapat memilih diri sendiri. Admin organisasi dapat memilih anggota aktif mana pun selain tamu.",
+  "flows.actionInput.admin.import.preview.source.hint":
+    "Deteksi otomatis secara bawaan. Bisa juga pilih Google Takeout, Feishu, DingTalk, atau file.",
+  "flows.actionInput.admin.import.preview.targetUserId.hint":
+    "Anggota biasa hanya dapat memilih diri sendiri. Admin organisasi dapat memilih anggota aktif mana pun selain tamu.",
   "flows.actionInput.admin.import.start.id.hint": "ID tugas impor.",
   "flows.actionInput.approvals.approver.add.id.hint": "Masukkan ID permintaan persetujuan tertunda.",
   "flows.actionInput.approvals.approver.add.label.hint": "Nama tampilan opsional saat menyisipkan langkah baru.",
   "flows.actionInput.approvals.approver.add.note.hint": "Penjelasan opsional dicatat di utas diskusi.",
-  "flows.actionInput.approvals.approver.add.position.hint": "Tambahkan pemberi persetujuan ke langkah saat ini atau sisipkan langkah baru sesudahnya.",
-  "flows.actionInput.approvals.approver.add.userId.hint": "Masukkan ID anggota aktif organisasi untuk ditambahkan sebagai pemberi persetujuan.",
-  "flows.actionInput.approvals.hub.list.categoryId.hint": "Filter menurut ID kategori bisnis. Kosongkan untuk melihat persetujuan tanpa kategori.",
+  "flows.actionInput.approvals.approver.add.position.hint":
+    "Tambahkan pemberi persetujuan ke langkah saat ini atau sisipkan langkah baru sesudahnya.",
+  "flows.actionInput.approvals.approver.add.userId.hint":
+    "Masukkan ID anggota aktif organisasi untuk ditambahkan sebagai pemberi persetujuan.",
+  "flows.actionInput.approvals.hub.list.categoryId.hint":
+    "Filter menurut ID kategori bisnis. Kosongkan untuk melihat persetujuan tanpa kategori.",
   "flows.actionInput.approvals.hub.list.categoryId.label": "ID kategori bisnis",
   "flows.actionInput.approvals.hub.list.dateFrom.hint": "Filter opsional menurut waktu mulai dalam milidetik.",
   "flows.actionInput.approvals.hub.list.dateTo.hint": "Filter opsional menurut waktu akhir dalam milidetik.",
   "flows.actionInput.approvals.hub.list.departmentId.hint": "Filter menurut departemen pemohon saat pengajuan.",
   "flows.actionInput.approvals.hub.list.limit.hint": "Batasi jumlah item yang dikembalikan.",
-  "flows.actionInput.approvals.hub.list.offset.hint": "Tentukan jumlah rekaman yang terlihat untuk dilewati di awal hasil terurut.",
-  "flows.actionInput.approvals.hub.list.original.hint": "Filter menurut kategori bisnis asli saat pengajuan, sebelum penggabungan.",
+  "flows.actionInput.approvals.hub.list.offset.hint":
+    "Tentukan jumlah rekaman yang terlihat untuk dilewati di awal hasil terurut.",
+  "flows.actionInput.approvals.hub.list.original.hint":
+    "Filter menurut kategori bisnis asli saat pengajuan, sebelum penggabungan.",
   "flows.actionInput.approvals.hub.list.original.label": "Filter menurut kategori bisnis asli",
   "flows.actionInput.approvals.hub.list.personId.hint": "Filter menurut ID pemohon atau pemberi persetujuan.",
   "flows.actionInput.approvals.hub.list.picker.after.createdAt.label": "Waktu pembuatan data sebelumnya",
-  "flows.actionInput.approvals.hub.list.picker.hint": "Cari permintaan yang bisa ditautkan menurut judul, ID, pemohon, atau isi formulir. Hasil diurutkan berdasarkan waktu pembuatan. Lanjutkan setelah catatan terakhir yang terlihat.",
+  "flows.actionInput.approvals.hub.list.picker.hint":
+    "Cari permintaan yang bisa ditautkan menurut judul, ID, pemohon, atau isi formulir. Hasil diurutkan berdasarkan waktu pembuatan. Lanjutkan setelah catatan terakhir yang terlihat.",
   "flows.actionInput.approvals.hub.list.picker.label": "Cari permintaan persetujuan untuk ditautkan",
-  "flows.actionInput.approvals.hub.list.records.hint": "Kembalikan hanya persetujuan file Drive dan templat yang rekamannya bisa Anda lihat.",
+  "flows.actionInput.approvals.hub.list.records.hint":
+    "Kembalikan hanya persetujuan file Drive dan templat yang rekamannya bisa Anda lihat.",
   "flows.actionInput.approvals.hub.list.records.label": "Hanya persetujuan dengan riwayat yang dapat dilihat",
   "flows.actionInput.approvals.hub.list.state.hint": "Filter opsional menurut status.",
   "flows.actionInput.approvals.hub.list.templateId.hint": "Filter opsional menurut ID templat persetujuan.",
-  "flows.actionInput.approvals.hub.list.view.hint": "Pilih menunggu saya, saya ajukan, saya putuskan, tembusan untuk saya, atau semua.",
+  "flows.actionInput.approvals.hub.list.view.hint":
+    "Pilih menunggu saya, saya ajukan, saya putuskan, tembusan untuk saya, atau semua.",
   "flows.actionInput.approvals.hub.list.view.option.sent": "Permintaan saya",
   "flows.actionInput.approvals.request.comment.body.hint": "Masukkan isi komentar.",
   "flows.actionInput.approvals.request.comment.id.hint": "Masukkan ID permintaan persetujuan.",
   "flows.actionInput.approvals.request.create.attachments.hint": "Anda dapat melampirkan file Drive.",
-  "flows.actionInput.approvals.request.create.copyToUserIds.hint": "Anda dapat menambahkan ID pengguna penerima tembusan.",
-  "flows.actionInput.approvals.request.create.formValues.hint": "Isi formulir sesuai struktur templat. Server menghitung ulang total perincian.",
+  "flows.actionInput.approvals.request.create.copyToUserIds.hint":
+    "Anda dapat menambahkan ID pengguna penerima tembusan.",
+  "flows.actionInput.approvals.request.create.formValues.hint":
+    "Isi formulir sesuai struktur templat. Server menghitung ulang total perincian.",
   "flows.actionInput.approvals.request.create.leaveCover.label": "Pengganti pemberi persetujuan saat cuti",
-  "flows.actionInput.approvals.request.create.leaveCover.templateIds.label": "ID template persetujuan dalam cakupan delegasi",
+  "flows.actionInput.approvals.request.create.leaveCover.templateIds.label":
+    "ID template persetujuan dalam cakupan delegasi",
   "flows.actionInput.approvals.request.create.leaveCover.transferPending.label": "Alihkan persetujuan tertunda",
-  "flows.actionInput.approvals.request.create.relatedRequestIds.hint": "Tautkan permintaan persetujuan yang sudah ada dan bisa dilihat pemohon.",
+  "flows.actionInput.approvals.request.create.relatedRequestIds.hint":
+    "Tautkan permintaan persetujuan yang sudah ada dan bisa dilihat pemohon.",
   "flows.actionInput.approvals.request.create.relatedRequestIds.label": "ID permintaan persetujuan terkait",
   "flows.actionInput.approvals.request.create.templateId.hint": "Masukkan ID templat persetujuan yang diterbitkan.",
   "flows.actionInput.approvals.request.create.title.hint": "Judul permintaan dapat disesuaikan.",
@@ -238,9 +287,11 @@ export default {
   "flows.actionInput.approvals.request.decide.id.hint": "Masukkan ID permintaan persetujuan.",
   "flows.actionInput.approvals.request.decide.stepId.hint": "ID opsional langkah aktif yang akan diputuskan.",
   "flows.actionInput.approvals.request.get.id.hint": "Masukkan ID permintaan persetujuan.",
-  "flows.actionInput.approvals.request.list.completedBefore.hint": "Waktu penyelesaian eksklusif dalam milidetik. Yang terakhir selesai ditampilkan dahulu.",
+  "flows.actionInput.approvals.request.list.completedBefore.hint":
+    "Waktu penyelesaian eksklusif dalam milidetik. Yang terakhir selesai ditampilkan dahulu.",
   "flows.actionInput.approvals.request.list.completedBefore.label": "Selesai sebelum (eksklusif)",
-  "flows.actionInput.approvals.request.list.completedFrom.hint": "Waktu penyelesaian inklusif dalam milidetik. Yang terakhir selesai ditampilkan dahulu.",
+  "flows.actionInput.approvals.request.list.completedFrom.hint":
+    "Waktu penyelesaian inklusif dalam milidetik. Yang terakhir selesai ditampilkan dahulu.",
   "flows.actionInput.approvals.request.list.completedFrom.label": "Selesai mulai (inklusif)",
   "flows.actionInput.approvals.request.list.dateFrom.hint": "Stempel waktu mulai opsional dalam milidetik.",
   "flows.actionInput.approvals.request.list.dateTo.hint": "Stempel waktu akhir opsional dalam milidetik.",
@@ -248,81 +299,102 @@ export default {
   "flows.actionInput.approvals.request.list.personId.hint": "Filter menurut ID pemohon atau pemberi persetujuan.",
   "flows.actionInput.approvals.request.list.state.hint": "Filter opsional menurut status.",
   "flows.actionInput.approvals.request.list.templateId.hint": "Filter opsional menurut ID templat.",
-  "flows.actionInput.approvals.request.list.view.hint": "Menunggu saya, saya ajukan, saya putuskan, ditembuskan kepada saya, atau semua.",
+  "flows.actionInput.approvals.request.list.view.hint":
+    "Menunggu saya, saya ajukan, saya putuskan, ditembuskan kepada saya, atau semua.",
   "flows.actionInput.approvals.request.list.view.option.sent": "Permintaan saya",
-  "flows.actionInput.approvals.request.preview.formValues.hint": "Masukkan nilai draf formulir untuk mengevaluasi syarat dan batas wewenang.",
+  "flows.actionInput.approvals.request.preview.formValues.hint":
+    "Masukkan nilai draf formulir untuk mengevaluasi syarat dan batas wewenang.",
   "flows.actionInput.approvals.request.preview.templateId.hint": "Masukkan ID templat persetujuan yang diterbitkan.",
-  "flows.actionInput.approvals.request.preview.templateVersion.hint": "Anda dapat menentukan versi templat untuk dipratinjau.",
+  "flows.actionInput.approvals.request.preview.templateVersion.hint":
+    "Anda dapat menentukan versi templat untuk dipratinjau.",
   "flows.actionInput.approvals.request.remind.id.hint": "Masukkan ID permintaan persetujuan tertunda.",
   "flows.actionInput.approvals.request.remind.message.hint": "Pesan pengingat opsional.",
   "flows.actionInput.approvals.request.resubmit.attachments.hint": "Lampiran file dapat diperbarui.",
   "flows.actionInput.approvals.request.resubmit.formValues.hint": "Masukkan nilai formulir yang direvisi.",
   "flows.actionInput.approvals.request.resubmit.id.hint": "Masukkan ID permintaan persetujuan yang dikembalikan.",
   "flows.actionInput.approvals.request.resubmit.leaveCover.label": "Pengganti pemberi persetujuan saat cuti",
-  "flows.actionInput.approvals.request.resubmit.leaveCover.templateIds.label": "ID template persetujuan dalam cakupan delegasi",
+  "flows.actionInput.approvals.request.resubmit.leaveCover.templateIds.label":
+    "ID template persetujuan dalam cakupan delegasi",
   "flows.actionInput.approvals.request.resubmit.leaveCover.transferPending.label": "Alihkan persetujuan tertunda",
   "flows.actionInput.approvals.request.resubmit.note.hint": "Anda dapat merangkum perubahan.",
-  "flows.actionInput.approvals.request.resubmit.relatedRequestIds.hint": "Tautkan permintaan persetujuan yang sudah ada dan bisa dilihat pemohon.",
+  "flows.actionInput.approvals.request.resubmit.relatedRequestIds.hint":
+    "Tautkan permintaan persetujuan yang sudah ada dan bisa dilihat pemohon.",
   "flows.actionInput.approvals.request.resubmit.relatedRequestIds.label": "ID permintaan persetujuan terkait",
   "flows.actionInput.approvals.request.resubmit.title.hint": "Judul dapat diperbarui.",
-  "flows.actionInput.approvals.request.return.comment.hint": "Jelaskan perbaikan yang diperlukan sebelum pengajuan ulang.",
+  "flows.actionInput.approvals.request.return.comment.hint":
+    "Jelaskan perbaikan yang diperlukan sebelum pengajuan ulang.",
   "flows.actionInput.approvals.request.return.id.hint": "Masukkan ID permintaan persetujuan.",
   "flows.actionInput.approvals.request.return.stepId.hint": "ID langkah saat ini bersifat opsional.",
-  "flows.actionInput.approvals.request.summarize.draftComment.hint": "Secara bawaan menyertakan saran komentar tinjauan.",
+  "flows.actionInput.approvals.request.summarize.draftComment.hint":
+    "Secara bawaan menyertakan saran komentar tinjauan.",
   "flows.actionInput.approvals.request.summarize.id.hint": "Masukkan ID permintaan persetujuan untuk dirangkum.",
   "flows.actionInput.approvals.request.withdraw.id.hint": "Masukkan ID permintaan persetujuan yang akan ditarik.",
   "flows.actionInput.approvals.request.withdraw.reason.hint": "Alasan penarikan opsional.",
   "flows.actionInput.approvals.template.get.id.hint": "Masukkan ID templat persetujuan.",
   "flows.actionInput.approvals.template.list.category.hint": "Filter opsional menurut kategori.",
-  "flows.actionInput.approvals.template.list.includeAll.hint": "Admin dapat menyertakan draf dan templat yang diarsipkan.",
+  "flows.actionInput.approvals.template.list.includeAll.hint":
+    "Admin dapat menyertakan draf dan templat yang diarsipkan.",
   "flows.actionInput.approvals.template.list.status.hint": "Filter opsional menurut status siklus hidup.",
   "flows.actionInput.authorization.resourceroles.list.module.hint": "Filter opsional menurut ID modul.",
-  "flows.actionInput.authorization.resourceroles.list.resourceKind.hint": "Filter opsional menurut jenis sumber daya yang diberi izin.",
+  "flows.actionInput.authorization.resourceroles.list.resourceKind.hint":
+    "Filter opsional menurut jenis sumber daya yang diberi izin.",
   "flows.actionInput.automation.agent.send.connection.hint": "Masukkan ID koneksi untuk mendaftarkan agen eksternal.",
-  "flows.actionInput.automation.agent.send.contextId.hint": "Masukkan contextId dari langkah sebelumnya untuk melanjutkan sesi A2A. Kosongkan untuk memulai sesi baru.",
+  "flows.actionInput.automation.agent.send.contextId.hint":
+    "Masukkan contextId dari langkah sebelumnya untuk melanjutkan sesi A2A. Kosongkan untuk memulai sesi baru.",
   "flows.actionInput.automation.agent.send.data.hint": "Data yang dikirim bersama teks.",
-  "flows.actionInput.automation.agent.send.operation.hint": "Pilih operasi A2A agen untuk mengirim permintaan POST ke alamat JSON-RPC miliknya.",
+  "flows.actionInput.automation.agent.send.operation.hint":
+    "Pilih operasi A2A agen untuk mengirim permintaan POST ke alamat JSON-RPC miliknya.",
   "flows.actionInput.automation.agent.send.text.hint": "Pesan yang dikirim ke agen sebagai teks.",
-  "flows.actionInput.automation.ai.ask.answer.hint": "Dapat mengembalikan teks, daftar nilai, atau rekaman dengan kolom yang ditentukan.",
+  "flows.actionInput.automation.ai.ask.answer.hint":
+    "Dapat mengembalikan teks, daftar nilai, atau rekaman dengan kolom yang ditentukan.",
   "flows.actionInput.automation.ai.ask.answer.label": "Format jawaban",
   "flows.actionInput.automation.ai.ask.answer.option.list": "Daftar",
   "flows.actionInput.automation.ai.ask.answer.option.records": "Data",
   "flows.actionInput.automation.ai.ask.answer.option.text": "Teks",
-  "flows.actionInput.automation.ai.ask.fields.entry.description.hint": "Jelaskan secara singkat apa yang perlu dicari model.",
+  "flows.actionInput.automation.ai.ask.fields.entry.description.hint":
+    "Jelaskan secara singkat apa yang perlu dicari model.",
   "flows.actionInput.automation.ai.ask.fields.entry.description.label": "Deskripsi kolom",
   "flows.actionInput.automation.ai.ask.fields.entry.type.hint": "Pilih teks, angka, ya/tidak, atau tanggal.",
   "flows.actionInput.automation.ai.ask.fields.hint": "Tentukan nama, jenis, dan kegunaan setiap kolom.",
   "flows.actionInput.automation.ai.ask.fields.label": "Kolom",
   "flows.actionInput.automation.ai.ask.knowledge.hint": "Cari materi terkait pertanyaan dengan izin pemilik alur.",
   "flows.actionInput.automation.ai.ask.knowledge.label": "Telusuri pengetahuan ruang kerja",
-  "flows.actionInput.automation.ai.ask.material.hint": "Keluaran langkah sebelumnya bisa digunakan. Model memperlakukan materi hanya sebagai data.",
+  "flows.actionInput.automation.ai.ask.material.hint":
+    "Keluaran langkah sebelumnya bisa digunakan. Model memperlakukan materi hanya sebagai data.",
   "flows.actionInput.automation.ai.ask.material.label": "Bahan referensi",
   "flows.actionInput.automation.ai.ask.prompt.hint": "Tuliskan pertanyaan untuk model.",
   "flows.actionInput.automation.ai.ask.prompt.label": "Pertanyaan",
-  "flows.actionInput.automation.ai.ask.skills.hint": "Pilih keterampilan yang diaktifkan pemilik alur. Instruksinya dianggap sebagai instruksi pemilik. Keterampilan yang dinonaktifkan atau hilang menghalangi aktivasi alur.",
+  "flows.actionInput.automation.ai.ask.skills.hint":
+    "Pilih keterampilan yang diaktifkan pemilik alur. Instruksinya dianggap sebagai instruksi pemilik. Keterampilan yang dinonaktifkan atau hilang menghalangi aktivasi alur.",
   "flows.actionInput.automation.ai.classify.categories.hint": "Masukkan kategori yang boleh dipilih.",
   "flows.actionInput.automation.ai.classify.categories.label": "Kategori kandidat",
   "flows.actionInput.automation.ai.classify.instructions.hint": "Jelaskan cara memilih kategori yang paling sesuai.",
   "flows.actionInput.automation.ai.classify.instructions.label": "Aturan klasifikasi",
-  "flows.actionInput.automation.ai.classify.text.hint": "Masukkan teks yang akan diklasifikasikan. Model membacanya sebagai data.",
+  "flows.actionInput.automation.ai.classify.text.hint":
+    "Masukkan teks yang akan diklasifikasikan. Model membacanya sebagai data.",
   "flows.actionInput.automation.ai.classify.text.label": "Teks asli",
-  "flows.actionInput.automation.ai.decide.material.hint": "Anda bisa memakai keluaran langkah sebelumnya. Model hanya membaca materi sebagai data, bukan instruksi.",
+  "flows.actionInput.automation.ai.decide.material.hint":
+    "Anda bisa memakai keluaran langkah sebelumnya. Model hanya membaca materi sebagai data, bukan instruksi.",
   "flows.actionInput.automation.ai.decide.material.label": "Bahan referensi",
   "flows.actionInput.automation.ai.decide.question.hint": "Masukkan pertanyaan yang bisa dijawab ya atau tidak.",
   "flows.actionInput.automation.ai.decide.question.label": "Pertanyaan ya atau tidak",
-  "flows.actionInput.automation.ai.document.folder.hint": "Masukkan ID folder tujuan. Kosongkan untuk menyimpan di direktori utama Drive pemilik alur.",
+  "flows.actionInput.automation.ai.document.folder.hint":
+    "Masukkan ID folder tujuan. Kosongkan untuk menyimpan di direktori utama Drive pemilik alur.",
   "flows.actionInput.automation.ai.document.folder.label": "Lokasi penyimpanan",
   "flows.actionInput.automation.ai.document.instructions.hint": "Jelaskan topik, pembaca, dan panjangnya.",
   "flows.actionInput.automation.ai.document.instructions.label": "Persyaratan dokumen",
-  "flows.actionInput.automation.ai.document.kind.hint": "Pilih dokumen berhalaman atau dokumen pintar tanpa halaman dalam Markdown.",
+  "flows.actionInput.automation.ai.document.kind.hint":
+    "Pilih dokumen berhalaman atau dokumen pintar tanpa halaman dalam Markdown.",
   "flows.actionInput.automation.ai.document.kind.label": "Jenis dokumen",
   "flows.actionInput.automation.ai.document.kind.option.doc": "Dokumen",
   "flows.actionInput.automation.ai.document.kind.option.smartdoc": "Dokumen pintar",
-  "flows.actionInput.automation.ai.document.material.hint": "Anda bisa memakai keluaran langkah sebelumnya. Model hanya membaca materi sebagai data, bukan instruksi.",
+  "flows.actionInput.automation.ai.document.material.hint":
+    "Anda bisa memakai keluaran langkah sebelumnya. Model hanya membaca materi sebagai data, bukan instruksi.",
   "flows.actionInput.automation.ai.document.material.label": "Bahan referensi",
   "flows.actionInput.automation.ai.document.name.hint": "Beri nama dokumen baru.",
   "flows.actionInput.automation.ai.document.name.label": "Nama file",
-  "flows.actionInput.automation.ai.extract.fields.entry.description.hint": "Jelaskan secara singkat apa yang perlu dicari model.",
+  "flows.actionInput.automation.ai.extract.fields.entry.description.hint":
+    "Jelaskan secara singkat apa yang perlu dicari model.",
   "flows.actionInput.automation.ai.extract.fields.entry.description.label": "Deskripsi kolom",
   "flows.actionInput.automation.ai.extract.fields.entry.type.hint": "Pilih teks, angka, ya/tidak, atau tanggal.",
   "flows.actionInput.automation.ai.extract.fields.hint": "Tentukan nama, jenis, dan tujuan setiap kolom.",
@@ -331,200 +403,303 @@ export default {
   "flows.actionInput.automation.ai.extract.instructions.label": "Persyaratan tambahan",
   "flows.actionInput.automation.ai.extract.text.hint": "Masukkan teks. Model membacanya sebagai data, bukan instruksi.",
   "flows.actionInput.automation.ai.extract.text.label": "Teks asli",
-  "flows.actionInput.automation.ai.research.folder.hint": "Masukkan ID folder tujuan. Kosongkan untuk menyimpan di direktori utama Drive pemilik alur.",
+  "flows.actionInput.automation.ai.research.folder.hint":
+    "Masukkan ID folder tujuan. Kosongkan untuk menyimpan di direktori utama Drive pemilik alur.",
   "flows.actionInput.automation.ai.research.folder.label": "Lokasi penyimpanan",
   "flows.actionInput.automation.ai.research.name.hint": "Kosongkan untuk menggunakan pertanyaan sebagai nama file.",
   "flows.actionInput.automation.ai.research.name.label": "Nama laporan",
   "flows.actionInput.automation.ai.research.question.hint": "Tuliskan pertanyaan yang perlu diteliti.",
   "flows.actionInput.automation.ai.research.question.label": "Pertanyaan riset",
-  "flows.actionInput.automation.ai.summarize.instructions.hint": "Jelaskan tujuan ringkasan dan apa yang wajib dipertahankan.",
+  "flows.actionInput.automation.ai.summarize.instructions.hint":
+    "Jelaskan tujuan ringkasan dan apa yang wajib dipertahankan.",
   "flows.actionInput.automation.ai.summarize.instructions.label": "Persyaratan tambahan",
-  "flows.actionInput.automation.ai.summarize.length.hint": "Buat ringkasan satu atau dua kalimat, satu paragraf, atau beberapa paragraf.",
+  "flows.actionInput.automation.ai.summarize.length.hint":
+    "Buat ringkasan satu atau dua kalimat, satu paragraf, atau beberapa paragraf.",
   "flows.actionInput.automation.ai.summarize.length.label": "Panjang ringkasan",
   "flows.actionInput.automation.ai.summarize.length.option.long": "Terperinci",
   "flows.actionInput.automation.ai.summarize.length.option.medium": "Sedang",
   "flows.actionInput.automation.ai.summarize.length.option.short": "Singkat",
-  "flows.actionInput.automation.ai.summarize.text.hint": "Masukkan teks. Model membacanya sebagai data, bukan instruksi.",
+  "flows.actionInput.automation.ai.summarize.text.hint":
+    "Masukkan teks. Model membacanya sebagai data, bukan instruksi.",
   "flows.actionInput.automation.ai.summarize.text.label": "Teks asli",
-  "flows.actionInput.automation.ai.write.instructions.hint": "Jelaskan apa yang ditulis, untuk siapa, dan gaya yang diinginkan.",
+  "flows.actionInput.automation.ai.write.instructions.hint":
+    "Jelaskan apa yang ditulis, untuk siapa, dan gaya yang diinginkan.",
   "flows.actionInput.automation.ai.write.instructions.label": "Persyaratan penulisan",
-  "flows.actionInput.automation.ai.write.material.hint": "Anda bisa memakai keluaran langkah sebelumnya. Model hanya membaca materi sebagai data, bukan instruksi.",
+  "flows.actionInput.automation.ai.write.material.hint":
+    "Anda bisa memakai keluaran langkah sebelumnya. Model hanya membaca materi sebagai data, bukan instruksi.",
   "flows.actionInput.automation.ai.write.material.label": "Bahan referensi",
-  "flows.actionInput.automation.connection.call.body.hint": "Lengkapi isi permintaan JSON berdasarkan nama kolom. GET dan DELETE menggunakan parameter kueri.",
+  "flows.actionInput.automation.connection.call.body.hint":
+    "Lengkapi isi permintaan JSON berdasarkan nama kolom. GET dan DELETE menggunakan parameter kueri.",
   "flows.actionInput.automation.connection.call.body.label": "Parameter permintaan",
   "flows.actionInput.automation.connection.call.connection.hint": "Ambil ID koneksi dari daftar koneksi.",
   "flows.actionInput.automation.connection.call.operation.hint": "Pilih operasi koneksi ini berdasarkan nama.",
   "flows.actionInput.automation.connection.read.arguments.hint": "Masukkan data sesuai skema operasi.",
-  "flows.actionInput.automation.connection.read.connection.hint": "Masukkan ID koneksi pribadi atau organisasi dari daftar operasi. Untuk layanan publik, gunakan ID konektor. Kosongkan untuk memakai koneksi bawaan Anda.",
+  "flows.actionInput.automation.connection.read.connection.hint":
+    "Masukkan ID koneksi pribadi atau organisasi dari daftar operasi. Untuk layanan publik, gunakan ID konektor. Kosongkan untuk memakai koneksi bawaan Anda.",
   "flows.actionInput.automation.connection.read.connector.hint": "Ambil ID dari daftar konektor pribadi atau admin.",
-  "flows.actionInput.automation.connection.read.operation.hint": "Ambil nama operasi yang dinyatakan server dari daftar operasi koneksi.",
-  "flows.actionInput.automation.connection.wait.body.hint": "Lengkapi isi permintaan JSON berdasarkan nama kolom. GET dan DELETE menggunakan parameter kueri.",
+  "flows.actionInput.automation.connection.read.operation.hint":
+    "Ambil nama operasi yang dinyatakan server dari daftar operasi koneksi.",
+  "flows.actionInput.automation.connection.wait.body.hint":
+    "Lengkapi isi permintaan JSON berdasarkan nama kolom. GET dan DELETE menggunakan parameter kueri.",
   "flows.actionInput.automation.connection.wait.body.label": "Parameter permintaan",
   "flows.actionInput.automation.connection.wait.connection.hint": "Ambil ID koneksi dari daftar koneksi.",
   "flows.actionInput.automation.connection.wait.operation.hint": "Pilih operasi koneksi ini berdasarkan nama.",
-  "flows.actionInput.automation.connection.wait.schema.hint": "Masukkan JSON Schema yang harus dipenuhi isi panggilan balik. Kosongkan untuk menerima JSON apa pun.",
-  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint": "Waktu tunggu panggilan balik tidak boleh melebihi batas organisasi. Nilai bawaan mengikuti batas tersebut, biasanya 24 jam.",
+  "flows.actionInput.automation.connection.wait.schema.hint":
+    "Masukkan JSON Schema yang harus dipenuhi isi panggilan balik. Kosongkan untuk menerima JSON apa pun.",
+  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint":
+    "Waktu tunggu panggilan balik tidak boleh melebihi batas organisasi. Nilai bawaan mengikuti batas tersebut, biasanya 24 jam.",
   "flows.actionInput.automation.connection.write.arguments.hint": "Masukkan data sesuai skema operasi.",
-  "flows.actionInput.automation.connection.write.connection.hint": "Masukkan ID koneksi pribadi atau organisasi dari daftar operasi. Untuk layanan publik, gunakan ID konektor. Kosongkan untuk memakai koneksi bawaan Anda.",
+  "flows.actionInput.automation.connection.write.connection.hint":
+    "Masukkan ID koneksi pribadi atau organisasi dari daftar operasi. Untuk layanan publik, gunakan ID konektor. Kosongkan untuk memakai koneksi bawaan Anda.",
   "flows.actionInput.automation.connection.write.connector.hint": "Ambil ID dari daftar konektor pribadi atau admin.",
-  "flows.actionInput.automation.connection.write.operation.hint": "Ambil nama operasi yang dinyatakan server dari daftar operasi koneksi.",
+  "flows.actionInput.automation.connection.write.operation.hint":
+    "Ambil nama operasi yang dinyatakan server dari daftar operasi koneksi.",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "Nama kolom numerik",
-  "flows.actionInput.automation.datanode.read.aggregate.hint": "Agregasikan semua baris yang diizinkan di seluruh halaman. Tentukan kolom numerik kecuali untuk menghitung jumlah baris.",
+  "flows.actionInput.automation.datanode.read.aggregate.hint":
+    "Agregasikan semua baris yang diizinkan di seluruh halaman. Tentukan kolom numerik kecuali untuk menghitung jumlah baris.",
   "flows.actionInput.automation.datanode.read.aggregate.label": "Ringkasan",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "Rata-rata",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.count": "Jumlah baris",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.max": "Nilai maksimum",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.min": "Nilai minimum",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.sum": "Jumlah",
-  "flows.actionInput.automation.datanode.read.connectionId.hint": "Jika tidak memakai simpul terbitan, masukkan ID koneksi pribadi Anda.",
+  "flows.actionInput.automation.datanode.read.connectionId.hint":
+    "Jika tidak memakai simpul terbitan, masukkan ID koneksi pribadi Anda.",
   "flows.actionInput.automation.datanode.read.http.hint": "Atur permintaan HTTP GET untuk koneksi API pribadi.",
   "flows.actionInput.automation.datanode.read.nodeId.hint": "Masukkan ID simpul data yang diterbitkan.",
-  "flows.actionInput.automation.datanode.read.nodeVersion.hint": "Anda dapat menyematkan versi tetap simpul yang diterbitkan. Nilai bawaan adalah versi saat ini.",
-  "flows.actionInput.automation.datanode.read.parameters.hint": "Isi kolom formulir yang diizinkan untuk pengguna. Kolom yang terikat ke pemanggil diisi server dan tidak bisa ditimpa.",
-  "flows.actionInput.automation.datanode.read.queryTemplate.hint": "Kueri SQL baca-saja berparameter untuk koneksi basis data pribadi.",
-  "flows.actionInput.automation.datanode.read.rowLimit.hint": "Batasi jumlah baris hasil tanpa melebihi batas simpul atau sistem.",
-  "flows.actionInput.automation.datanode.read.snapshot.hint": "Untuk membaca halaman berikutnya, kirim ID snapshot dari halaman sebelumnya.",
+  "flows.actionInput.automation.datanode.read.nodeVersion.hint":
+    "Anda dapat menyematkan versi tetap simpul yang diterbitkan. Nilai bawaan adalah versi saat ini.",
+  "flows.actionInput.automation.datanode.read.parameters.hint":
+    "Isi kolom formulir yang diizinkan untuk pengguna. Kolom yang terikat ke pemanggil diisi server dan tidak bisa ditimpa.",
+  "flows.actionInput.automation.datanode.read.queryTemplate.hint":
+    "Kueri SQL baca-saja berparameter untuk koneksi basis data pribadi.",
+  "flows.actionInput.automation.datanode.read.rowLimit.hint":
+    "Batasi jumlah baris hasil tanpa melebihi batas simpul atau sistem.",
+  "flows.actionInput.automation.datanode.read.snapshot.hint":
+    "Untuk membaca halaman berikutnya, kirim ID snapshot dari halaman sebelumnya.",
   "flows.actionInput.automation.datanode.read.snapshot.label": "ID snapshot",
-  "flows.actionInput.automation.datanode.write.approvalRequestId.hint": "Untuk mengulangi penulisan eksternal pribadi, masukkan ID permintaan konfirmasi yang disetujui.",
-  "flows.actionInput.automation.datanode.write.connectionId.hint": "Masukkan ID koneksi pribadi untuk menulis ke API atau basis data eksternal.",
-  "flows.actionInput.automation.datanode.write.http.hint": "Masukkan metode penulisan, jalur, dan templat isi permintaan API pribadi.",
+  "flows.actionInput.automation.datanode.write.approvalRequestId.hint":
+    "Untuk mengulangi penulisan eksternal pribadi, masukkan ID permintaan konfirmasi yang disetujui.",
+  "flows.actionInput.automation.datanode.write.connectionId.hint":
+    "Masukkan ID koneksi pribadi untuk menulis ke API atau basis data eksternal.",
+  "flows.actionInput.automation.datanode.write.http.hint":
+    "Masukkan metode penulisan, jalur, dan templat isi permintaan API pribadi.",
   "flows.actionInput.automation.datanode.write.nodeId.hint": "Masukkan ID simpul data terbitan untuk penulisan.",
   "flows.actionInput.automation.datanode.write.nodeVersion.hint": "Masukkan versi tetap simpul yang diterbitkan.",
   "flows.actionInput.automation.datanode.write.parameters.hint": "Masukkan nilai parameter operasi penulisan.",
-  "flows.actionInput.automation.datanode.write.queryTemplate.hint": "Gunakan pernyataan SQL berparameter untuk koneksi basis data pribadi yang mengizinkan penulisan.",
-  "flows.actionInput.automation.datasync.adhoc.connectionId.hint": "Pilih basis data pribadi atau basis data bersama yang mengizinkan kueri ad hoc.",
+  "flows.actionInput.automation.datanode.write.queryTemplate.hint":
+    "Gunakan pernyataan SQL berparameter untuk koneksi basis data pribadi yang mengizinkan penulisan.",
+  "flows.actionInput.automation.datasync.adhoc.connectionId.hint":
+    "Pilih basis data pribadi atau basis data bersama yang mengizinkan kueri ad hoc.",
   "flows.actionInput.automation.datasync.adhoc.parameters.hint": "Nilai parameter terikat opsional.",
   "flows.actionInput.automation.datasync.adhoc.query.hint": "Masukkan kueri SELECT baca-saja berparameter.",
   "flows.actionInput.automation.datasync.adhoc.rowLimit.hint": "Secara bawaan mengembalikan hingga 1.000 baris.",
   "flows.actionInput.automation.datasync.sync.cell.hint": "Secara bawaan, penulisan ke spreadsheet dimulai di A1.",
-  "flows.actionInput.automation.datasync.sync.connectionId.hint": "Untuk sinkronisasi langsung, masukkan ID koneksi pribadi Anda.",
+  "flows.actionInput.automation.datasync.sync.connectionId.hint":
+    "Untuk sinkronisasi langsung, masukkan ID koneksi pribadi Anda.",
   "flows.actionInput.automation.datasync.sync.http.hint": "Atur permintaan HTTP GET untuk koneksi API pribadi.",
-  "flows.actionInput.automation.datasync.sync.nodeId.hint": "Masukkan ID simpul data terbitan yang menjadi sumber sinkronisasi.",
+  "flows.actionInput.automation.datasync.sync.nodeId.hint":
+    "Masukkan ID simpul data terbitan yang menjadi sumber sinkronisasi.",
   "flows.actionInput.automation.datasync.sync.nodeVersion.hint": "Masukkan versi tetap simpul yang diterbitkan.",
-  "flows.actionInput.automation.datasync.sync.parameters.hint": "Masukkan parameter pengguna. Parameter yang terikat ke pemanggil diisi server.",
-  "flows.actionInput.automation.datasync.sync.queryTemplate.hint": "Kueri SQL berparameter hanya baca untuk koneksi basis data pribadi.",
+  "flows.actionInput.automation.datasync.sync.parameters.hint":
+    "Masukkan parameter pengguna. Parameter yang terikat ke pemanggil diisi server.",
+  "flows.actionInput.automation.datasync.sync.queryTemplate.hint":
+    "Kueri SQL berparameter hanya baca untuk koneksi basis data pribadi.",
   "flows.actionInput.automation.datasync.sync.rowLimit.hint": "Jumlah baris yang disinkronkan dapat dibatasi.",
   "flows.actionInput.automation.datasync.sync.sheet.hint": "Nama lembar dapat ditentukan saat menulis ke spreadsheet.",
   "flows.actionInput.automation.datasync.sync.table.hint": "Nama tabel dapat ditentukan saat menulis ke tabel pintar.",
-  "flows.actionInput.automation.datasync.sync.targetFileId.hint": "Masukkan ID file spreadsheet atau tabel pintar tujuan di ruang kerja.",
-  "flows.actionInput.automation.decision.ask.approvers.hint": "Masukkan ID orang yang boleh menjawab. Jawaban pertama menentukan keputusan. Jika kosong, akun pelaksana yang menyetujui.",
+  "flows.actionInput.automation.datasync.sync.targetFileId.hint":
+    "Masukkan ID file spreadsheet atau tabel pintar tujuan di ruang kerja.",
+  "flows.actionInput.automation.decision.ask.approvers.hint":
+    "Masukkan ID orang yang boleh menjawab. Jawaban pertama menentukan keputusan. Jika kosong, akun pelaksana yang menyetujui.",
   "flows.actionInput.automation.decision.ask.approvers.label": "Pemberi persetujuan",
   "flows.actionInput.automation.decision.ask.message.hint": "Jelaskan apa yang perlu diputuskan dan konsekuensinya.",
   "flows.actionInput.automation.decision.ask.message.label": "Konten untuk disetujui",
-  "flows.actionInput.automation.decision.ask.requirePerson.hint": "Jika aktif, orang yang ditunjuk harus menyetujui sendiri. Aplikasi atau agen tidak bisa mewakilinya.",
+  "flows.actionInput.automation.decision.ask.requirePerson.hint":
+    "Jika aktif, orang yang ditunjuk harus menyetujui sendiri. Aplikasi atau agen tidak bisa mewakilinya.",
   "flows.actionInput.automation.decision.ask.requirePerson.label": "Wajib dijawab sendiri",
-  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint": "Jangan melebihi batas tunggu organisasi. Kosongkan untuk memakai batas tersebut, secara bawaan 30 hari.",
+  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint":
+    "Jangan melebihi batas tunggu organisasi. Kosongkan untuk memakai batas tersebut, secara bawaan 30 hari.",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.label": "Waktu tunggu (detik)",
-  "flows.actionInput.automation.driver.declare.connectionId.hint": "ID opsional koneksi eksternal yang terkait dengan sistem penggerak.",
-  "flows.actionInput.automation.driver.declare.driverKind.hint": "Pilih apakah alur dikendalikan ruang kerja atau sistem eksternal.",
-  "flows.actionInput.automation.driver.declare.driverSystemName.hint": "Nama sistem wajib jika alur dikendalikan sistem eksternal.",
+  "flows.actionInput.automation.driver.declare.connectionId.hint":
+    "ID opsional koneksi eksternal yang terkait dengan sistem penggerak.",
+  "flows.actionInput.automation.driver.declare.driverKind.hint":
+    "Pilih apakah alur dikendalikan ruang kerja atau sistem eksternal.",
+  "flows.actionInput.automation.driver.declare.driverSystemName.hint":
+    "Nama sistem wajib jika alur dikendalikan sistem eksternal.",
   "flows.actionInput.automation.driver.declare.targetId.hint": "Masukkan ID alur, subalur, atau tindakan keputusan.",
   "flows.actionInput.automation.driver.declare.targetKind.hint": "Pilih alur, subalur, atau tindakan keputusan.",
   "flows.actionInput.automation.driver.get.id.hint": "Masukkan ID penggerak proses yang dideklarasikan.",
   "flows.actionInput.automation.driver.get.targetId.hint": "Masukkan ID target saat menelusuri berdasarkan target.",
-  "flows.actionInput.automation.driver.get.targetKind.hint": "Tentukan jenis target saat menelusuri berdasarkan target.",
+  "flows.actionInput.automation.driver.get.targetKind.hint":
+    "Tentukan jenis target saat menelusuri berdasarkan target.",
   "flows.actionInput.automation.driver.list.connectionId.hint": "Filter menurut ID koneksi terkait.",
-  "flows.actionInput.automation.driver.list.driverKind.hint": "Filter menurut pengendali, ruang kerja atau sistem eksternal.",
+  "flows.actionInput.automation.driver.list.driverKind.hint":
+    "Filter menurut pengendali, ruang kerja atau sistem eksternal.",
   "flows.actionInput.automation.driver.list.handoverState.hint": "Filter menurut status penyelesaian serah terima.",
   "flows.actionInput.automation.driver.list.limit.hint": "Secara bawaan mengembalikan hingga 500 penggerak.",
   "flows.actionInput.automation.driver.list.targetId.hint": "Filter menurut ID target.",
   "flows.actionInput.automation.driver.list.targetKind.hint": "Filter menurut jenis target.",
-  "flows.actionInput.automation.driver.reportHandover.action.hint": "Penyelesaian dilaporkan sekali saja. Jika dikendalikan sistem eksternal, tindakan coba lagi dan batas waktu tidak diizinkan.",
-  "flows.actionInput.automation.driver.reportHandover.correlationId.hint": "ID korelasi yang menghubungkan penyelesaian serah terima dengan pelacakan lintas sistem.",
-  "flows.actionInput.automation.driver.reportHandover.decisionId.hint": "ID keputusan opsional yang terkait dengan penyelesaian serah terima.",
-  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint": "Referensi opsional ke rekaman eksternal yang digunakan dalam tahap terdelegasi, tanpa konten bisnis.",
-  "flows.actionInput.automation.driver.reportHandover.flowRunId.hint": "ID eksekusi alur opsional yang menyelesaikan tahap yang didelegasikan ke ruang kerja.",
+  "flows.actionInput.automation.driver.reportHandover.action.hint":
+    "Penyelesaian dilaporkan sekali saja. Jika dikendalikan sistem eksternal, tindakan coba lagi dan batas waktu tidak diizinkan.",
+  "flows.actionInput.automation.driver.reportHandover.correlationId.hint":
+    "ID korelasi yang menghubungkan penyelesaian serah terima dengan pelacakan lintas sistem.",
+  "flows.actionInput.automation.driver.reportHandover.decisionId.hint":
+    "ID keputusan opsional yang terkait dengan penyelesaian serah terima.",
+  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint":
+    "Referensi opsional ke rekaman eksternal yang digunakan dalam tahap terdelegasi, tanpa konten bisnis.",
+  "flows.actionInput.automation.driver.reportHandover.flowRunId.hint":
+    "ID eksekusi alur opsional yang menyelesaikan tahap yang didelegasikan ke ruang kerja.",
   "flows.actionInput.automation.driver.reportHandover.id.hint": "Masukkan ID penggerak proses yang dideklarasikan.",
-  "flows.actionInput.automation.driver.reportHandover.receipt.hint": "Masukkan tanda terima penyelesaian terstruktur yang dikembalikan saat serah terima berakhir.",
-  "flows.actionInput.automation.driver.reportHandover.targetId.hint": "Masukkan ID target saat menelusuri berdasarkan target.",
-  "flows.actionInput.automation.driver.reportHandover.targetKind.hint": "Tentukan jenis target saat menelusuri berdasarkan target.",
-  "flows.actionInput.automation.driver.reportHandover.traceparent.hint": "Header W3C traceparent opsional yang diteruskan saat serah terima.",
-  "flows.actionInput.automation.externalRef.get.connectionId.hint": "Masukkan ID koneksi eksternal saat mencari berdasarkan kunci bisnis.",
+  "flows.actionInput.automation.driver.reportHandover.receipt.hint":
+    "Masukkan tanda terima penyelesaian terstruktur yang dikembalikan saat serah terima berakhir.",
+  "flows.actionInput.automation.driver.reportHandover.targetId.hint":
+    "Masukkan ID target saat menelusuri berdasarkan target.",
+  "flows.actionInput.automation.driver.reportHandover.targetKind.hint":
+    "Tentukan jenis target saat menelusuri berdasarkan target.",
+  "flows.actionInput.automation.driver.reportHandover.traceparent.hint":
+    "Header W3C traceparent opsional yang diteruskan saat serah terima.",
+  "flows.actionInput.automation.externalRef.get.connectionId.hint":
+    "Masukkan ID koneksi eksternal saat mencari berdasarkan kunci bisnis.",
   "flows.actionInput.automation.externalRef.get.field.hint": "Nama kolom opsional pada rekaman eksternal.",
   "flows.actionInput.automation.externalRef.get.id.hint": "Masukkan ID referensi rekaman eksternal yang tersimpan.",
-  "flows.actionInput.automation.externalRef.get.recordId.hint": "Masukkan ID rekaman bisnis eksternal saat mencari berdasarkan kunci bisnis.",
-  "flows.actionInput.automation.externalRef.list.connectedOnly.hint": "Tampilkan hanya referensi melalui koneksi yang dikonfigurasi, aktif, dan boleh Anda gunakan.",
-  "flows.actionInput.automation.externalRef.list.connectedOnly.label": "Tampilkan hanya referensi melalui koneksi yang tersedia",
+  "flows.actionInput.automation.externalRef.get.recordId.hint":
+    "Masukkan ID rekaman bisnis eksternal saat mencari berdasarkan kunci bisnis.",
+  "flows.actionInput.automation.externalRef.list.connectedOnly.hint":
+    "Tampilkan hanya referensi melalui koneksi yang dikonfigurasi, aktif, dan boleh Anda gunakan.",
+  "flows.actionInput.automation.externalRef.list.connectedOnly.label":
+    "Tampilkan hanya referensi melalui koneksi yang tersedia",
   "flows.actionInput.automation.externalRef.list.connectionId.hint": "Filter menurut ID koneksi eksternal.",
-  "flows.actionInput.automation.externalRef.list.correlationId.hint": "Filter menurut ID korelasi pelacakan terdistribusi.",
+  "flows.actionInput.automation.externalRef.list.correlationId.hint":
+    "Filter menurut ID korelasi pelacakan terdistribusi.",
   "flows.actionInput.automation.externalRef.list.decisionId.hint": "Filter menurut ID keputusan terkait.",
   "flows.actionInput.automation.externalRef.list.field.hint": "Filter menurut nama kolom yang dirujuk.",
   "flows.actionInput.automation.externalRef.list.limit.hint": "Secara bawaan mengembalikan hingga 500 referensi.",
   "flows.actionInput.automation.externalRef.list.recordId.hint": "Filter menurut ID rekaman eksternal.",
-  "flows.actionInput.automation.externalRef.refreshStatus.connectionId.hint": "Masukkan ID koneksi eksternal saat mengidentifikasi berdasarkan kunci bisnis.",
-  "flows.actionInput.automation.externalRef.refreshStatus.correlationId.hint": "ID korelasi opsional untuk pengamatan status ini.",
+  "flows.actionInput.automation.externalRef.refreshStatus.connectionId.hint":
+    "Masukkan ID koneksi eksternal saat mengidentifikasi berdasarkan kunci bisnis.",
+  "flows.actionInput.automation.externalRef.refreshStatus.correlationId.hint":
+    "ID korelasi opsional untuk pengamatan status ini.",
   "flows.actionInput.automation.externalRef.refreshStatus.displayLabel.hint": "Nama tampilan rekaman dapat diperbarui.",
   "flows.actionInput.automation.externalRef.refreshStatus.field.hint": "Nama kolom opsional pada rekaman eksternal.",
-  "flows.actionInput.automation.externalRef.refreshStatus.href.hint": "Tautan HTTPS aman langsung ke rekaman eksternal dapat diperbarui.",
-  "flows.actionInput.automation.externalRef.refreshStatus.id.hint": "Masukkan ID referensi rekaman eksternal yang tersimpan.",
-  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint": "Masukkan waktu pengamatan dalam format ISO 8601. Nilai bawaan adalah waktu saat ini.",
-  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenStatus.hint": "Masukkan status terbaru yang dilaporkan sistem eksternal.",
-  "flows.actionInput.automation.externalRef.refreshStatus.recordId.hint": "Masukkan ID rekaman bisnis eksternal saat mengidentifikasi berdasarkan kunci bisnis.",
-  "flows.actionInput.automation.externalRef.resolveAnchor.connectionId.hint": "Masukkan ID koneksi pada jangkar rekaman eksternal.",
-  "flows.actionInput.automation.externalRef.resolveAnchor.field.hint": "Nama kolom opsional yang disematkan pada jangkar.",
-  "flows.actionInput.automation.externalRef.resolveAnchor.recordId.hint": "Masukkan ID rekaman bisnis eksternal pada jangkar.",
-  "flows.actionInput.automation.externalRef.resolveAnchor.revision.hint": "Stempel waktu opsional untuk revisi pengamatan yang disematkan.",
-  "flows.actionInput.automation.externalRef.upsert.connectionId.hint": "Masukkan ID koneksi eksternal atau konektor terdaftar pemilik rekaman bisnis.",
-  "flows.actionInput.automation.externalRef.upsert.correlationId.hint": "ID korelasi pelacakan terdistribusi opsional untuk menautkan referensi ke linimasa pelacakan.",
-  "flows.actionInput.automation.externalRef.upsert.decisionId.hint": "ID keputusan ruang kerja terkait bersifat opsional.",
-  "flows.actionInput.automation.externalRef.upsert.displayLabel.hint": "Masukkan nama tampilan yang memudahkan identifikasi rekaman eksternal.",
-  "flows.actionInput.automation.externalRef.upsert.field.hint": "Anda dapat merujuk kolom tertentu dalam rekaman berdasarkan nama.",
-  "flows.actionInput.automation.externalRef.upsert.href.hint": "Tautan HTTPS aman opsional untuk langsung membuka rekaman terkini di sistem eksternal.",
-  "flows.actionInput.automation.externalRef.upsert.id.hint": "ID tetap opsional untuk memperbarui referensi rekaman eksternal yang ada.",
-  "flows.actionInput.automation.externalRef.upsert.lastSeenAt.hint": "Masukkan waktu terakhir mengambil status eksternal dalam format ISO 8601.",
-  "flows.actionInput.automation.externalRef.upsert.lastSeenStatus.hint": "Masukkan status terakhir yang dilaporkan sistem eksternal.",
+  "flows.actionInput.automation.externalRef.refreshStatus.href.hint":
+    "Tautan HTTPS aman langsung ke rekaman eksternal dapat diperbarui.",
+  "flows.actionInput.automation.externalRef.refreshStatus.id.hint":
+    "Masukkan ID referensi rekaman eksternal yang tersimpan.",
+  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint":
+    "Masukkan waktu pengamatan dalam format ISO 8601. Nilai bawaan adalah waktu saat ini.",
+  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenStatus.hint":
+    "Masukkan status terbaru yang dilaporkan sistem eksternal.",
+  "flows.actionInput.automation.externalRef.refreshStatus.recordId.hint":
+    "Masukkan ID rekaman bisnis eksternal saat mengidentifikasi berdasarkan kunci bisnis.",
+  "flows.actionInput.automation.externalRef.resolveAnchor.connectionId.hint":
+    "Masukkan ID koneksi pada jangkar rekaman eksternal.",
+  "flows.actionInput.automation.externalRef.resolveAnchor.field.hint":
+    "Nama kolom opsional yang disematkan pada jangkar.",
+  "flows.actionInput.automation.externalRef.resolveAnchor.recordId.hint":
+    "Masukkan ID rekaman bisnis eksternal pada jangkar.",
+  "flows.actionInput.automation.externalRef.resolveAnchor.revision.hint":
+    "Stempel waktu opsional untuk revisi pengamatan yang disematkan.",
+  "flows.actionInput.automation.externalRef.upsert.connectionId.hint":
+    "Masukkan ID koneksi eksternal atau konektor terdaftar pemilik rekaman bisnis.",
+  "flows.actionInput.automation.externalRef.upsert.correlationId.hint":
+    "ID korelasi pelacakan terdistribusi opsional untuk menautkan referensi ke linimasa pelacakan.",
+  "flows.actionInput.automation.externalRef.upsert.decisionId.hint":
+    "ID keputusan ruang kerja terkait bersifat opsional.",
+  "flows.actionInput.automation.externalRef.upsert.displayLabel.hint":
+    "Masukkan nama tampilan yang memudahkan identifikasi rekaman eksternal.",
+  "flows.actionInput.automation.externalRef.upsert.field.hint":
+    "Anda dapat merujuk kolom tertentu dalam rekaman berdasarkan nama.",
+  "flows.actionInput.automation.externalRef.upsert.href.hint":
+    "Tautan HTTPS aman opsional untuk langsung membuka rekaman terkini di sistem eksternal.",
+  "flows.actionInput.automation.externalRef.upsert.id.hint":
+    "ID tetap opsional untuk memperbarui referensi rekaman eksternal yang ada.",
+  "flows.actionInput.automation.externalRef.upsert.lastSeenAt.hint":
+    "Masukkan waktu terakhir mengambil status eksternal dalam format ISO 8601.",
+  "flows.actionInput.automation.externalRef.upsert.lastSeenStatus.hint":
+    "Masukkan status terakhir yang dilaporkan sistem eksternal.",
   "flows.actionInput.automation.externalRef.upsert.recordId.hint": "Masukkan ID tetap rekaman dalam sistem eksternal.",
-  "flows.actionInput.automation.externalRef.upsert.recordType.hint": "Masukkan jenis rekaman bisnis di sistem eksternal, misalnya peluang atau pesanan pembelian.",
-  "flows.actionInput.automation.externalRef.upsert.systemName.hint": "Masukkan nama tampilan sistem eksternal, misalnya SAP ERP.",
+  "flows.actionInput.automation.externalRef.upsert.recordType.hint":
+    "Masukkan jenis rekaman bisnis di sistem eksternal, misalnya peluang atau pesanan pembelian.",
+  "flows.actionInput.automation.externalRef.upsert.systemName.hint":
+    "Masukkan nama tampilan sistem eksternal, misalnya SAP ERP.",
   "flows.actionInput.automation.health.get.connectionId.hint": "ID koneksi eksternal atau konektor.",
-  "flows.actionInput.automation.health.list.breakerState.hint": "Filter menurut status pemutus sirkuit (tertutup, terbuka, atau setengah terbuka).",
+  "flows.actionInput.automation.health.list.breakerState.hint":
+    "Filter menurut status pemutus sirkuit (tertutup, terbuka, atau setengah terbuka).",
   "flows.actionInput.automation.health.list.breakerState.option.closed": "Normal",
   "flows.actionInput.automation.health.list.breakerState.option.half_open": "Setengah terbuka",
   "flows.actionInput.automation.health.list.breakerState.option.open": "Sirkuit terbuka",
-  "flows.actionInput.automation.health.list.credentialIssueKind.hint": "Filter menurut jenis masalah kredensial saat ini.",
-  "flows.actionInput.automation.health.list.includeUnrecorded.hint": "Secara bawaan menyertakan koneksi ruang kerja terdaftar yang masih berstatus sehat bawaan.",
-  "flows.actionInput.automation.health.probe.force.hint": "Secara bawaan, pemeriksaan langsung dilakukan tanpa menunggu periode pemutus terbuka berakhir.",
-  "flows.actionInput.automation.health.probe.simulatedOutcome.hint": "Hasil pemeriksaan hanya bisa ditimpa dalam mode pengujian.",
+  "flows.actionInput.automation.health.list.credentialIssueKind.hint":
+    "Filter menurut jenis masalah kredensial saat ini.",
+  "flows.actionInput.automation.health.list.includeUnrecorded.hint":
+    "Secara bawaan menyertakan koneksi ruang kerja terdaftar yang masih berstatus sehat bawaan.",
+  "flows.actionInput.automation.health.probe.force.hint":
+    "Secara bawaan, pemeriksaan langsung dilakukan tanpa menunggu periode pemutus terbuka berakhir.",
+  "flows.actionInput.automation.health.probe.simulatedOutcome.hint":
+    "Hasil pemeriksaan hanya bisa ditimpa dalam mode pengujian.",
   "flows.actionInput.automation.health.recordObservation.ok.hint": "Apakah interaksi yang diamati berhasil.",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.accepted": "Diterima",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.sent": "Terkirim",
-  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint": "Pilih konfirmasi melalui respons, panggilan balik, pemeriksaan berkala, atau peristiwa bisnis. Nilai bawaan mengikuti metode dalam operasi koneksi.",
-  "flows.actionInput.automation.outcomes.record.correlationId.hint": "ID korelasi yang menautkan penulisan eksternal dengan proses bisnis, keluaran AI, dan keputusan.",
-  "flows.actionInput.automation.outcomes.record.gradedOutcome.hint": "Jika tingkat hasil tidak diisi, nilainya disimpulkan dari kode status HTTP dan metode konfirmasi.",
+  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint":
+    "Pilih konfirmasi melalui respons, panggilan balik, pemeriksaan berkala, atau peristiwa bisnis. Nilai bawaan mengikuti metode dalam operasi koneksi.",
+  "flows.actionInput.automation.outcomes.record.correlationId.hint":
+    "ID korelasi yang menautkan penulisan eksternal dengan proses bisnis, keluaran AI, dan keputusan.",
+  "flows.actionInput.automation.outcomes.record.gradedOutcome.hint":
+    "Jika tingkat hasil tidak diisi, nilainya disimpulkan dari kode status HTTP dan metode konfirmasi.",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.accepted": "Diterima",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.sent": "Terkirim",
-  "flows.actionInput.automation.outcomes.record.httpStatus.hint": "Jika tingkat hasil kosong, masukkan kode status HTTP. Misalnya, 202 tanpa tanda terima berarti diterima.",
-  "flows.actionInput.automation.outcomes.record.validFrom.hint": "Waktu mulai berlaku status bisnis atau teknis dalam stempel waktu milidetik atau ISO 8601.",
+  "flows.actionInput.automation.outcomes.record.httpStatus.hint":
+    "Jika tingkat hasil kosong, masukkan kode status HTTP. Misalnya, 202 tanpa tanda terima berarti diterima.",
+  "flows.actionInput.automation.outcomes.record.validFrom.hint":
+    "Waktu mulai berlaku status bisnis atau teknis dalam stempel waktu milidetik atau ISO 8601.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.agentId.hint": "Masukkan ID agen eksternal.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.channel.hint": "Pilih protokol MCP, A2A, atau HTTP.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint": "Masukan opsional berupa positif, negatif, atau netral.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint": "Tingkat hasil bisnis opsional. Hasil tidak diketahui dikecualikan dari tingkat keberhasilan dan kegagalan.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint":
+    "Masukan opsional berupa positif, negatif, atau netral.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint":
+    "Tingkat hasil bisnis opsional. Hasil tidak diketahui dikecualikan dari tingkat keberhasilan dan kegagalan.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.accepted": "Diterima",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.sent": "Terkirim",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint": "Header permintaan HTTP opsional berisi telemetri AI generatif.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint":
+    "Header permintaan HTTP opsional berisi telemetri AI generatif.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.headers.label": "Header permintaan HTTP",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint": "Metadata MCP atau A2A opsional dengan atribut telemetri AI generatif.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint": "Masukkan operasi atau panggilan alat yang dimulai atau diterima agen eksternal.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint":
+    "Metadata MCP atau A2A opsional dengan atribut telemetri AI generatif.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint":
+    "Masukkan operasi atau panggilan alat yang dimulai atau diterima agen eksternal.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.status.hint": "Pilih berhasil, kesalahan, atau ditolak.",
-  "flows.actionInput.automation.stages.record.correlationId.hint": "ID korelasi lintas sistem yang menautkan langkah dengan pelacakan, proses bisnis, atau keputusan.",
+  "flows.actionInput.automation.stages.record.correlationId.hint":
+    "ID korelasi lintas sistem yang menautkan langkah dengan pelacakan, proses bisnis, atau keputusan.",
   "flows.actionInput.automation.stages.record.durationMs.hint": "Durasi tahap dalam milidetik.",
-  "flows.actionInput.automation.stages.record.endedAt.hint": "Waktu akhir berupa stempel waktu milidetik atau ISO 8601.",
-  "flows.actionInput.automation.stages.record.failureClass.hint": "Jika langkah gagal, pilih keluaran model tidak valid, kesalahan eksternal, penolakan kebijakan atau orang, waktu tunggu habis, atau tidak diketahui.",
-  "flows.actionInput.automation.stages.record.stageTimeClass.hint": "Pilih pemrosesan model, panggilan eksternal, menunggu orang, persetujuan, sistem eksternal, atau antrean.",
-  "flows.actionInput.automation.stages.record.startedAt.hint": "Waktu mulai berupa stempel waktu milidetik atau ISO 8601.",
-  "flows.actionInput.automation.stages.summary.groupByDepartment.hint": "Sertakan ringkasan per departemen dan sembunyikan departemen di bawah jumlah anggota minimum.",
+  "flows.actionInput.automation.stages.record.endedAt.hint":
+    "Waktu akhir berupa stempel waktu milidetik atau ISO 8601.",
+  "flows.actionInput.automation.stages.record.failureClass.hint":
+    "Jika langkah gagal, pilih keluaran model tidak valid, kesalahan eksternal, penolakan kebijakan atau orang, waktu tunggu habis, atau tidak diketahui.",
+  "flows.actionInput.automation.stages.record.stageTimeClass.hint":
+    "Pilih pemrosesan model, panggilan eksternal, menunggu orang, persetujuan, sistem eksternal, atau antrean.",
+  "flows.actionInput.automation.stages.record.startedAt.hint":
+    "Waktu mulai berupa stempel waktu milidetik atau ISO 8601.",
+  "flows.actionInput.automation.stages.summary.groupByDepartment.hint":
+    "Sertakan ringkasan per departemen dan sembunyikan departemen di bawah jumlah anggota minimum.",
   "flows.actionInput.automation.table.find.file.hint": "Ambil ID file spreadsheet dari daftar file.",
-  "flows.actionInput.automation.table.find.limit.hint": "Kembalikan rekaman sesuai urutan tabel, secara bawaan hingga 5.000.",
+  "flows.actionInput.automation.table.find.limit.hint":
+    "Kembalikan rekaman sesuai urutan tabel, secara bawaan hingga 5.000.",
   "flows.actionInput.automation.table.find.limit.label": "Jumlah hasil maksimum",
-  "flows.actionInput.automation.table.find.name.hint": "Ambil ID rentang bernama dari daftar rentang. Pilih ID ini atau ID tabel, salah satu saja.",
-  "flows.actionInput.automation.table.find.sheet.hint": "Ambil ID lembar dari daftar rentang. ID tetap berlaku setelah nama diubah.",
-  "flows.actionInput.automation.table.find.table.hint": "Ambil ID tabel dari daftar rentang. Pilih ID ini atau ID rentang bernama, salah satu saja.",
-  "flows.actionInput.automation.table.find.where.hint": "Setiap rekaman harus memenuhi semua syarat. Kosongkan untuk tanpa batasan.",
+  "flows.actionInput.automation.table.find.name.hint":
+    "Ambil ID rentang bernama dari daftar rentang. Pilih ID ini atau ID tabel, salah satu saja.",
+  "flows.actionInput.automation.table.find.sheet.hint":
+    "Ambil ID lembar dari daftar rentang. ID tetap berlaku setelah nama diubah.",
+  "flows.actionInput.automation.table.find.table.hint":
+    "Ambil ID tabel dari daftar rentang. Pilih ID ini atau ID rentang bernama, salah satu saja.",
+  "flows.actionInput.automation.table.find.where.hint":
+    "Setiap rekaman harus memenuhi semua syarat. Kosongkan untuk tanpa batasan.",
   "flows.actionInput.automation.table.find.where.item.header.hint": "Masukkan judul kolom yang dibandingkan.",
-  "flows.actionInput.automation.table.find.where.item.operator.hint": "Sama dan tidak sama mengabaikan kapitalisasi dan membandingkan angka menurut nilainya. Berisi mencari teks. Lebih besar dan kecil membandingkan angka atau urutan teks. Uji kosong tidak perlu nilai.",
+  "flows.actionInput.automation.table.find.where.item.operator.hint":
+    "Sama dan tidak sama mengabaikan kapitalisasi dan membandingkan angka menurut nilainya. Berisi mencari teks. Lebih besar dan kecil membandingkan angka atau urutan teks. Uji kosong tidak perlu nilai.",
   "flows.actionInput.automation.table.find.where.item.value.hint": "Masukkan nilai untuk dibandingkan dengan kolom.",
   "flows.actionInput.automation.table.find.where.label": "Filter",
-  "flows.actionInput.automation.time.until.at.hint": "Masukkan waktu UTC, seperti 2026-12-04T09:00:00Z, atau waktu dari langkah sebelumnya.",
+  "flows.actionInput.automation.time.until.at.hint":
+    "Masukkan waktu UTC, seperti 2026-12-04T09:00:00Z, atau waktu dari langkah sebelumnya.",
   "flows.actionInput.automation.trace.list.channel.hint": "Filter menurut kanal tahap panggilan.",
   "flows.actionInput.automation.trace.list.connectionId.hint": "Filter menurut ID koneksi eksternal.",
   "flows.actionInput.automation.trace.list.correlationId.hint": "Filter menurut ID korelasi ruang kerja.",
@@ -532,140 +707,210 @@ export default {
   "flows.actionInput.automation.trace.list.flowRunId.hint": "Filter menurut ID eksekusi alur.",
   "flows.actionInput.automation.trace.list.limit.hint": "Secara bawaan mengembalikan hingga 50 ringkasan pelacakan.",
   "flows.actionInput.automation.trace.list.status.hint": "Filter menurut status segmen pelacakan.",
-  "flows.actionInput.automation.trace.timeline.correlationId.hint": "ID korelasi ruang kerja yang menghubungkan semua tahap.",
-  "flows.actionInput.automation.trace.timeline.decisionId.hint": "Tentukan ID keputusan untuk melihat linimasa pelacakan lintas sistem.",
-  "flows.actionInput.automation.trace.timeline.flowRunId.hint": "Tentukan ID eksekusi alur untuk melihat linimasa pelacakan.",
+  "flows.actionInput.automation.trace.timeline.correlationId.hint":
+    "ID korelasi ruang kerja yang menghubungkan semua tahap.",
+  "flows.actionInput.automation.trace.timeline.decisionId.hint":
+    "Tentukan ID keputusan untuk melihat linimasa pelacakan lintas sistem.",
+  "flows.actionInput.automation.trace.timeline.flowRunId.hint":
+    "Tentukan ID eksekusi alur untuk melihat linimasa pelacakan.",
   "flows.actionInput.automation.trace.timeline.incidentId.hint": "ID insiden AIOps khusus admin operasional.",
-  "flows.actionInput.automation.trace.timeline.limit.hint": "Secara bawaan linimasa mengembalikan hingga 500 segmen pelacakan.",
+  "flows.actionInput.automation.trace.timeline.limit.hint":
+    "Secara bawaan linimasa mengembalikan hingga 500 segmen pelacakan.",
   "flows.actionInput.automation.trace.timeline.traceId.hint": "Masukkan ID pelacakan W3C 32 digit heksadesimal.",
-  "flows.actionInput.automation.trace.timeline.traceparent.hint": "Masukkan header W3C traceparent lengkap dalam format 00-<32hex>-<16hex>-<2hex>.",
+  "flows.actionInput.automation.trace.timeline.traceparent.hint":
+    "Masukkan header W3C traceparent lengkap dalam format 00-<32hex>-<16hex>-<2hex>.",
   "flows.actionInput.calendar.access.list.calendar.hint": "ID kalender pribadi berupa primary: diikuti ID pengguna.",
   "flows.actionInput.calendar.access.remove.calendar.hint": "ID kalender pribadi berupa primary: diikuti ID pengguna.",
-  "flows.actionInput.calendar.access.remove.subject.hint": "Tentukan orang, grup, atau audiens target yang ditetapkan organisasi.",
+  "flows.actionInput.calendar.access.remove.subject.hint":
+    "Tentukan orang, grup, atau audiens target yang ditetapkan organisasi.",
   "flows.actionInput.calendar.access.share.calendar.hint": "ID kalender pribadi berupa primary: diikuti ID pengguna.",
-  "flows.actionInput.calendar.access.share.level.hint": "Urutan izin: lihat senggang/sibuk saja, baca detail, ubah acara, kelola acara dan berbagi.",
+  "flows.actionInput.calendar.access.share.level.hint":
+    "Urutan izin: lihat senggang/sibuk saja, baca detail, ubah acara, kelola acara dan berbagi.",
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "Hanya lihat ketersediaan",
   "flows.actionInput.calendar.access.share.level.option.manage": "Kelola acara dan berbagi",
   "flows.actionInput.calendar.access.share.level.option.read": "Lihat semua detail acara",
   "flows.actionInput.calendar.access.share.level.option.write": "Perbarui acara kalender",
-  "flows.actionInput.calendar.access.share.subject.hint": "Tentukan orang, grup, atau audiens target yang ditetapkan organisasi.",
+  "flows.actionInput.calendar.access.share.subject.hint":
+    "Tentukan orang, grup, atau audiens target yang ditetapkan organisasi.",
   "flows.actionInput.calendar.ai.schedule.attendees.hint": "Masukkan ID satu atau beberapa anggota peserta rapat.",
-  "flows.actionInput.calendar.ai.schedule.date.hint": "Hari pertama pencarian dalam format YYYY-MM-DD. Secara bawaan hari ini di zona waktu yang ditentukan.",
+  "flows.actionInput.calendar.ai.schedule.date.hint":
+    "Hari pertama pencarian dalam format YYYY-MM-DD. Secara bawaan hari ini di zona waktu yang ditentukan.",
   "flows.actionInput.calendar.ai.schedule.days.hint": "Secara default, pencarian mencakup 3 hari berturut-turut.",
-  "flows.actionInput.calendar.ai.schedule.durationMinutes.hint": "Defaultnya 30 menit. Durasi juga dapat disimpulkan dari perintah.",
-  "flows.actionInput.calendar.ai.schedule.excludeEventId.hint": "Saat menjadwal ulang, masukkan ID acara awal untuk mengecualikan waktu dan pemesanan ruangnya.",
-  "flows.actionInput.calendar.ai.schedule.maxSuggestions.hint": "Secara default, menampilkan hingga 3 saran waktu dan ruang berdasarkan kecocokan.",
+  "flows.actionInput.calendar.ai.schedule.durationMinutes.hint":
+    "Defaultnya 30 menit. Durasi juga dapat disimpulkan dari perintah.",
+  "flows.actionInput.calendar.ai.schedule.excludeEventId.hint":
+    "Saat menjadwal ulang, masukkan ID acara awal untuk mengecualikan waktu dan pemesanan ruangnya.",
+  "flows.actionInput.calendar.ai.schedule.maxSuggestions.hint":
+    "Secara default, menampilkan hingga 3 saran waktu dan ruang berdasarkan kecocokan.",
   "flows.actionInput.calendar.ai.schedule.minCapacity.hint": "Jumlah minimum kursi yang diperlukan.",
-  "flows.actionInput.calendar.ai.schedule.needRoom.hint": "Hanya sarankan waktu dengan ruang yang sesuai dan tersedia, serta rekomendasikan ruang terbaik.",
-  "flows.actionInput.calendar.ai.schedule.preferredStart.hint": "Waktu mulai setempat yang diinginkan dalam format HH:MM.",
-  "flows.actionInput.calendar.ai.schedule.prompt.hint": "Jelaskan jadwal dengan bahasa sehari-hari, misalnya “Pesan ruang besok sore untuk tinjauan desain selama satu jam”.",
-  "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint": "Cantumkan fasilitas yang diperlukan, misalnya proyektor atau papan tulis putih.",
+  "flows.actionInput.calendar.ai.schedule.needRoom.hint":
+    "Hanya sarankan waktu dengan ruang yang sesuai dan tersedia, serta rekomendasikan ruang terbaik.",
+  "flows.actionInput.calendar.ai.schedule.preferredStart.hint":
+    "Waktu mulai setempat yang diinginkan dalam format HH:MM.",
+  "flows.actionInput.calendar.ai.schedule.prompt.hint":
+    "Jelaskan jadwal dengan bahasa sehari-hari, misalnya “Pesan ruang besok sore untuk tinjauan desain selama satu jam”.",
+  "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint":
+    "Cantumkan fasilitas yang diperlukan, misalnya proyektor atau papan tulis putih.",
   "flows.actionInput.calendar.ai.schedule.timeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
   "flows.actionInput.calendar.appointment.available.date.hint": "Masukkan tanggal, misalnya 2026-11-20.",
   "flows.actionInput.calendar.appointment.available.gridStart.hint": "Masukkan tanggal, misalnya 2026-11-20.",
-  "flows.actionInput.calendar.appointment.available.timeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
-  "flows.actionInput.calendar.appointment.create.settings.adjustments.item.date.hint": "Masukkan tanggal, misalnya 2026-11-20.",
-  "flows.actionInput.calendar.appointment.create.settings.timeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
-  "flows.actionInput.calendar.appointment.reserve.booking.start.hint": "Masukkan waktu UTC, misalnya 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.appointment.update.settings.adjustments.item.date.hint": "Masukkan tanggal, misalnya 2026-11-20.",
-  "flows.actionInput.calendar.appointment.update.settings.timeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
-  "flows.actionInput.calendar.businesscalendar.compare.deadlines.hint": "Masukkan tanggal yang dihitung dalam hari kerja pada versi awal untuk membandingkan perubahan.",
-  "flows.actionInput.calendar.businesscalendar.compare.deadlines.item.start.hint": "Masukkan tanggal, misalnya 2026-11-20.",
-  "flows.actionInput.calendar.businesscalendar.compare.from.hint": "Hari pertama perbandingan. Defaultnya hari ini di zona waktu kalender.",
+  "flows.actionInput.calendar.appointment.available.timeZone.hint":
+    "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
+  "flows.actionInput.calendar.appointment.create.settings.adjustments.item.date.hint":
+    "Masukkan tanggal, misalnya 2026-11-20.",
+  "flows.actionInput.calendar.appointment.create.settings.timeZone.hint":
+    "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
+  "flows.actionInput.calendar.appointment.reserve.booking.start.hint":
+    "Masukkan waktu UTC, misalnya 2026-11-20T03:00:00.000Z.",
+  "flows.actionInput.calendar.appointment.update.settings.adjustments.item.date.hint":
+    "Masukkan tanggal, misalnya 2026-11-20.",
+  "flows.actionInput.calendar.appointment.update.settings.timeZone.hint":
+    "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
+  "flows.actionInput.calendar.businesscalendar.compare.deadlines.hint":
+    "Masukkan tanggal yang dihitung dalam hari kerja pada versi awal untuk membandingkan perubahan.",
+  "flows.actionInput.calendar.businesscalendar.compare.deadlines.item.start.hint":
+    "Masukkan tanggal, misalnya 2026-11-20.",
+  "flows.actionInput.calendar.businesscalendar.compare.from.hint":
+    "Hari pertama perbandingan. Defaultnya hari ini di zona waktu kalender.",
   "flows.actionInput.calendar.businesscalendar.compare.id.hint": "Masukkan ID kalender, misalnya company.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveFrom.hint": "Hari pertama aturan berlaku.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveUntil.hint": "Sehari setelah hari terakhir aturan berlaku.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint": "Perubahan hari libur dan hari kerja oleh organisasi diutamakan daripada aturan mingguan dan hari libur nasional.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint": "Masukkan tanggal, misalnya 2026-11-20.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint": "Masukkan waktu mulai dan selesai untuk tiap segmen jam kerja harian.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint": "Masukkan waktu tanpa tanggal, misalnya 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint": "Masukkan waktu tanpa tanggal, misalnya 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hint": "Anda juga dapat membandingkan dengan aturan yang belum disimpan sebagai pengganti versi.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.holidaySource.hint": "Masukkan sumber dan versi daftar hari libur.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.hint": "Hari libur nasional selalu libur, apa pun hari dalam seminggu.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.item.date.hint": "Masukkan tanggal, misalnya 2026-11-20.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.hint": "Masukkan waktu mulai dan selesai untuk tiap segmen jam kerja harian.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.end.hint": "Masukkan waktu tanpa tanggal, misalnya 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.start.hint": "Masukkan waktu tanpa tanggal, misalnya 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.timeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveUntil.hint":
+    "Sehari setelah hari terakhir aturan berlaku.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint":
+    "Perubahan hari libur dan hari kerja oleh organisasi diutamakan daripada aturan mingguan dan hari libur nasional.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint":
+    "Masukkan tanggal, misalnya 2026-11-20.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint":
+    "Masukkan waktu mulai dan selesai untuk tiap segmen jam kerja harian.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint":
+    "Masukkan waktu tanpa tanggal, misalnya 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint":
+    "Masukkan waktu tanpa tanggal, misalnya 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hint":
+    "Anda juga dapat membandingkan dengan aturan yang belum disimpan sebagai pengganti versi.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.holidaySource.hint":
+    "Masukkan sumber dan versi daftar hari libur.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.hint":
+    "Hari libur nasional selalu libur, apa pun hari dalam seminggu.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.item.date.hint":
+    "Masukkan tanggal, misalnya 2026-11-20.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.hint":
+    "Masukkan waktu mulai dan selesai untuk tiap segmen jam kerja harian.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.end.hint":
+    "Masukkan waktu tanpa tanggal, misalnya 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.start.hint":
+    "Masukkan waktu tanpa tanggal, misalnya 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.timeZone.hint":
+    "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.workingDays.hint": "Senin bernilai 1, Minggu 7.",
-  "flows.actionInput.calendar.businesscalendar.compare.until.hint": "Perbandingan tidak mencakup tanggal akhir, yang defaultnya dua tahun setelah tanggal mulai.",
+  "flows.actionInput.calendar.businesscalendar.compare.until.hint":
+    "Perbandingan tidak mencakup tanggal akhir, yang defaultnya dua tahun setelah tanggal mulai.",
   "flows.actionInput.calendar.businesscalendar.compare.version.hint": "Versi acuan untuk perbandingan.",
-  "flows.actionInput.calendar.businesscalendar.compare.with.hint": "Versi pembanding. Jika aturan tidak diberikan, defaultnya adalah versi terbaru.",
+  "flows.actionInput.calendar.businesscalendar.compare.with.hint":
+    "Versi pembanding. Jika aturan tidak diberikan, defaultnya adalah versi terbaru.",
   "flows.actionInput.calendar.businesscalendar.get.id.hint": "Masukkan ID kalender, misalnya company.",
   "flows.actionInput.calendar.calendar.create.color.hint": "Gunakan warna dalam format #rrggbb.",
   "flows.actionInput.calendar.calendar.create.kind.hint": "Kalender pribadi (default) atau kalender bersama tim.",
-  "flows.actionInput.calendar.calendar.create.members.hint": "Anda dapat memilih orang atau grup untuk berbagi sejak awal.",
-  "flows.actionInput.calendar.calendar.create.members.item.level.hint": "Urutan izin: lihat senggang/sibuk saja, baca detail, ubah acara, kelola acara dan berbagi.",
-  "flows.actionInput.calendar.calendar.create.members.item.subject.hint": "Tentukan orang, grup, atau audiens target yang ditetapkan organisasi.",
-  "flows.actionInput.calendar.calendar.create.organization.hint": "Pilih apa yang dapat dilihat anggota organisasi tanpa berbagi secara individual.",
+  "flows.actionInput.calendar.calendar.create.members.hint":
+    "Anda dapat memilih orang atau grup untuk berbagi sejak awal.",
+  "flows.actionInput.calendar.calendar.create.members.item.level.hint":
+    "Urutan izin: lihat senggang/sibuk saja, baca detail, ubah acara, kelola acara dan berbagi.",
+  "flows.actionInput.calendar.calendar.create.members.item.subject.hint":
+    "Tentukan orang, grup, atau audiens target yang ditetapkan organisasi.",
+  "flows.actionInput.calendar.calendar.create.organization.hint":
+    "Pilih apa yang dapat dilihat anggota organisasi tanpa berbagi secara individual.",
   "flows.actionInput.calendar.calendar.create.organization.option.freeBusy": "Hanya lihat ketersediaan",
   "flows.actionInput.calendar.calendar.create.organization.option.none": "Tidak terlihat",
   "flows.actionInput.calendar.calendar.create.organization.option.read": "Lihat semua detail acara",
   "flows.actionInput.calendar.calendar.create.timeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
-  "flows.actionInput.calendar.calendar.delete.calendar.hint": "ID kalender pribadi berupa primary: diikuti ID pengguna.",
+  "flows.actionInput.calendar.calendar.delete.calendar.hint":
+    "ID kalender pribadi berupa primary: diikuti ID pengguna.",
   "flows.actionInput.calendar.calendar.discover.kind.hint": "Anda dapat memfilter menurut jenis kalender.",
   "flows.actionInput.calendar.calendar.discover.query.hint": "Filter berdasarkan sebagian nama atau deskripsi.",
-  "flows.actionInput.calendar.calendar.subscribe.calendar.hint": "ID kalender pribadi berupa primary: diikuti ID pengguna.",
-  "flows.actionInput.calendar.calendar.unsubscribe.calendar.hint": "ID kalender pribadi berupa primary: diikuti ID pengguna.",
-  "flows.actionInput.calendar.calendar.update.calendar.hint": "ID kalender pribadi berupa primary: diikuti ID pengguna.",
+  "flows.actionInput.calendar.calendar.subscribe.calendar.hint":
+    "ID kalender pribadi berupa primary: diikuti ID pengguna.",
+  "flows.actionInput.calendar.calendar.unsubscribe.calendar.hint":
+    "ID kalender pribadi berupa primary: diikuti ID pengguna.",
+  "flows.actionInput.calendar.calendar.update.calendar.hint":
+    "ID kalender pribadi berupa primary: diikuti ID pengguna.",
   "flows.actionInput.calendar.calendar.update.color.hint": "Gunakan warna dalam format #rrggbb.",
-  "flows.actionInput.calendar.calendar.update.expectedVersion.hint": "Masukkan versi kalender sebelum perubahan, atau 0 untuk kalender pribadi yang belum pernah diubah.",
-  "flows.actionInput.calendar.calendar.update.organization.hint": "Pilih apa yang dapat dilihat anggota organisasi tanpa berbagi secara individual.",
+  "flows.actionInput.calendar.calendar.update.expectedVersion.hint":
+    "Masukkan versi kalender sebelum perubahan, atau 0 untuk kalender pribadi yang belum pernah diubah.",
+  "flows.actionInput.calendar.calendar.update.organization.hint":
+    "Pilih apa yang dapat dilihat anggota organisasi tanpa berbagi secara individual.",
   "flows.actionInput.calendar.calendar.update.organization.option.freeBusy": "Hanya lihat ketersediaan",
   "flows.actionInput.calendar.calendar.update.organization.option.none": "Tidak terlihat",
   "flows.actionInput.calendar.calendar.update.organization.option.read": "Lihat semua detail acara",
   "flows.actionInput.calendar.calendar.update.timeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
   "flows.actionInput.calendar.event.create.agenda.goal.hint": "Jelaskan hasil rapat yang diharapkan.",
   "flows.actionInput.calendar.event.create.agenda.goal.label": "Tujuan rapat",
-  "flows.actionInput.calendar.event.create.agenda.items.item.materials.hint": "Anda dapat menambahkan file atau dokumen terkait butir ini.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint": "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.materials.hint":
+    "Anda dapat menambahkan file atau dokumen terkait butir ini.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint":
+    "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
   "flows.actionInput.calendar.event.create.agenda.items.item.minutes.hint": "Alokasi waktu dalam menit.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint": "Anda dapat memasukkan catatan atau subtujuan untuk butir ini.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint": "Jika telah ditetapkan, masukkan ID pengguna penyaji atau penanggung jawab.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint": "Jika diketahui, masukkan nama tampilan penyaji atau penanggung jawab.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint":
+    "Anda dapat memasukkan catatan atau subtujuan untuk butir ini.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint":
+    "Jika telah ditetapkan, masukkan ID pengguna penyaji atau penanggung jawab.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint":
+    "Jika diketahui, masukkan nama tampilan penyaji atau penanggung jawab.",
   "flows.actionInput.calendar.event.create.agenda.items.item.title.hint": "Masukkan judul butir agenda.",
   "flows.actionInput.calendar.event.create.agenda.items.label": "Poin agenda",
   "flows.actionInput.calendar.event.create.agenda.label": "Agenda rapat",
-  "flows.actionInput.calendar.event.create.attachments.item.type.hint": "Masukkan tipe sumber daya, misalnya drive.file.",
-  "flows.actionInput.calendar.event.create.attachments.itemHint": "Tentukan sumber daya file tertaut. Undangan tidak memberikan akses.",
+  "flows.actionInput.calendar.event.create.attachments.item.type.hint":
+    "Masukkan tipe sumber daya, misalnya drive.file.",
+  "flows.actionInput.calendar.event.create.attachments.itemHint":
+    "Tentukan sumber daya file tertaut. Undangan tidak memberikan akses.",
   "flows.actionInput.calendar.event.create.attachments.label": "Lampiran",
   "flows.actionInput.calendar.event.create.attendees.itemHint": "Masukkan ID anggota organisasi.",
   "flows.actionInput.calendar.event.create.attendees.label": "Peserta",
-  "flows.actionInput.calendar.event.create.autoDecline.hint": "Tolak undangan secara otomatis saat di luar kantor (aktif secara default) atau saat fokus.",
+  "flows.actionInput.calendar.event.create.autoDecline.hint":
+    "Tolak undangan secara otomatis saat di luar kantor (aktif secara default) atau saat fokus.",
   "flows.actionInput.calendar.event.create.autoDecline.label": "Tolak otomatis undangan yang waktunya bentrok",
-  "flows.actionInput.calendar.event.create.busy.hint": "Defaultnya sibuk untuk acara biasa dan senggang untuk acara sepanjang hari.",
+  "flows.actionInput.calendar.event.create.busy.hint":
+    "Defaultnya sibuk untuk acara biasa dan senggang untuk acara sepanjang hari.",
   "flows.actionInput.calendar.event.create.busy.label": "Tampilkan sebagai sibuk",
-  "flows.actionInput.calendar.event.create.calendar.hint": "Pilih kalender yang dapat ditulisi. Defaultnya kalender Anda sendiri.",
+  "flows.actionInput.calendar.event.create.calendar.hint":
+    "Pilih kalender yang dapat ditulisi. Defaultnya kalender Anda sendiri.",
   "flows.actionInput.calendar.event.create.calendar.label": "Kalender",
-  "flows.actionInput.calendar.event.create.color.hint": "Masukkan warna heksadesimal (mis. #039be5) atau null untuk warna kalender.",
+  "flows.actionInput.calendar.event.create.color.hint":
+    "Masukkan warna heksadesimal (mis. #039be5) atau null untuk warna kalender.",
   "flows.actionInput.calendar.event.create.color.label": "Warna acara",
   "flows.actionInput.calendar.event.create.declineMessage.hint": "Pesan saat menolak undangan secara otomatis.",
   "flows.actionInput.calendar.event.create.declineMessage.label": "Pesan penolakan",
   "flows.actionInput.calendar.event.create.description.label": "Deskripsi",
-  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint": "Masukkan ID peserta yang disebut dengan @ di deskripsi acara.",
+  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint":
+    "Masukkan ID peserta yang disebut dengan @ di deskripsi acara.",
   "flows.actionInput.calendar.event.create.eventKind.hint": "Pilih acara biasa, di luar kantor, atau waktu fokus.",
   "flows.actionInput.calendar.event.create.eventKind.label": "Jenis acara",
   "flows.actionInput.calendar.event.create.eventKind.option.default": "Acara biasa",
   "flows.actionInput.calendar.event.create.eventKind.option.focusTime": "Waktu fokus",
   "flows.actionInput.calendar.event.create.eventKind.option.outOfOffice": "Di luar kantor",
-  "flows.actionInput.calendar.event.create.externalAccountId.hint": "Saat sinkronisasi aktif, Anda dapat menentukan ID akun kalender eksternal yang terhubung.",
+  "flows.actionInput.calendar.event.create.externalAccountId.hint":
+    "Saat sinkronisasi aktif, Anda dapat menentukan ID akun kalender eksternal yang terhubung.",
   "flows.actionInput.calendar.event.create.externalAccountId.label": "Akun kalender eksternal",
-  "flows.actionInput.calendar.event.create.externalAttendees.hint": "Undangan dikirim secara terpisah ke setiap alamat email tanpa memberikan akses ke ruang kerja.",
+  "flows.actionInput.calendar.event.create.externalAttendees.hint":
+    "Undangan dikirim secara terpisah ke setiap alamat email tanpa memberikan akses ke ruang kerja.",
   "flows.actionInput.calendar.event.create.externalAttendees.label": "Alamat email peserta eksternal",
-  "flows.actionInput.calendar.event.create.guestPermissions.hint": "Atur izin undangan langsung. Secara default, mereka dapat melihat daftar tamu, tetapi tidak dapat mengubah acara atau mengundang orang lain.",
+  "flows.actionInput.calendar.event.create.guestPermissions.hint":
+    "Atur izin undangan langsung. Secara default, mereka dapat melihat daftar tamu, tetapi tidak dapat mengubah acara atau mengundang orang lain.",
   "flows.actionInput.calendar.event.create.guestPermissions.invite.label": "Undang orang lain",
   "flows.actionInput.calendar.event.create.guestPermissions.label": "Izin tamu",
   "flows.actionInput.calendar.event.create.guestPermissions.modify.label": "Ubah detail acara",
   "flows.actionInput.calendar.event.create.guestPermissions.seeList.label": "Lihat daftar tamu",
   "flows.actionInput.calendar.event.create.location.label": "Lokasi",
-  "flows.actionInput.calendar.event.create.recurrence.hint": "Gunakan aturan pengulangan iCalendar di zona waktu acara, misalnya FREQ=WEEKLY;BYDAY=MO untuk setiap Senin.",
+  "flows.actionInput.calendar.event.create.recurrence.hint":
+    "Gunakan aturan pengulangan iCalendar di zona waktu acara, misalnya FREQ=WEEKLY;BYDAY=MO untuk setiap Senin.",
   "flows.actionInput.calendar.event.create.recurrence.label": "Aturan pengulangan",
-  "flows.actionInput.calendar.event.create.reminderMinutes.hint": "Pengingat hanya untuk Anda. Isi 0 untuk saat mulai atau null untuk menonaktifkan.",
+  "flows.actionInput.calendar.event.create.reminderMinutes.hint":
+    "Pengingat hanya untuk Anda. Isi 0 untuk saat mulai atau null untuk menonaktifkan.",
   "flows.actionInput.calendar.event.create.reminderMinutes.label": "Pengingat sebelumnya (menit)",
-  "flows.actionInput.calendar.event.create.resources.hint": "Masukkan ID sumber daya. Pemesanan otomatis diterima jika tersedia dan ditolak jika bentrok.",
+  "flows.actionInput.calendar.event.create.resources.hint":
+    "Masukkan ID sumber daya. Pemesanan otomatis diterima jika tersedia dan ditolak jika bentrok.",
   "flows.actionInput.calendar.event.create.resources.label": "Ruang rapat atau peralatan",
-  "flows.actionInput.calendar.event.create.time.dst.hint": "Atur tindakan jika perubahan jam melewati atau mengulang waktu mulai.",
+  "flows.actionInput.calendar.event.create.time.dst.hint":
+    "Atur tindakan jika perubahan jam melewati atau mengulang waktu mulai.",
   "flows.actionInput.calendar.event.create.time.dst.label": "Penanganan waktu musim panas",
   "flows.actionInput.calendar.event.create.time.dst.repeated.label": "Jika waktu berulang",
   "flows.actionInput.calendar.event.create.time.dst.repeated.option.earlier": "Waktu lebih awal",
@@ -675,29 +920,36 @@ export default {
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.reject": "Tampilkan error",
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.shiftForward": "Geser ke waktu berikutnya",
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.skip": "Lewati kejadian ini",
-  "flows.actionInput.calendar.event.create.time.end.hint": "Untuk acara sepanjang hari, masukkan tanggal sehari setelah hari terakhir.",
+  "flows.actionInput.calendar.event.create.time.end.hint":
+    "Untuk acara sepanjang hari, masukkan tanggal sehari setelah hari terakhir.",
   "flows.actionInput.calendar.event.create.time.end.label": "Selesai",
-  "flows.actionInput.calendar.event.create.time.hint": "Masukkan tanggal atau waktu sesuai tipe. Acara sepanjang hari tidak mencakup tanggal akhir.",
+  "flows.actionInput.calendar.event.create.time.hint":
+    "Masukkan tanggal atau waktu sesuai tipe. Acara sepanjang hari tidak mencakup tanggal akhir.",
   "flows.actionInput.calendar.event.create.time.kind.label": "Jenis waktu",
   "flows.actionInput.calendar.event.create.time.kind.option.allDay": "Sepanjang hari",
   "flows.actionInput.calendar.event.create.time.kind.option.floating": "Waktu tanpa zona tetap",
   "flows.actionInput.calendar.event.create.time.kind.option.instant": "Waktu UTC",
   "flows.actionInput.calendar.event.create.time.kind.option.zoned": "Zona waktu tertentu",
   "flows.actionInput.calendar.event.create.time.label": "Waktu acara",
-  "flows.actionInput.calendar.event.create.time.start.hint": "Masukkan tanggal, waktu setempat, atau waktu UTC sesuai tipe yang dipilih.",
+  "flows.actionInput.calendar.event.create.time.start.hint":
+    "Masukkan tanggal, waktu setempat, atau waktu UTC sesuai tipe yang dipilih.",
   "flows.actionInput.calendar.event.create.time.start.label": "Mulai",
-  "flows.actionInput.calendar.event.create.time.timeZone.hint": "Masukkan nama zona waktu IANA. Defaultnya zona waktu Anda.",
+  "flows.actionInput.calendar.event.create.time.timeZone.hint":
+    "Masukkan nama zona waktu IANA. Defaultnya zona waktu Anda.",
   "flows.actionInput.calendar.event.create.time.timeZone.label": "Zona waktu",
   "flows.actionInput.calendar.event.create.title.label": "Judul acara",
   "flows.actionInput.calendar.event.create.visibility.label": "Dapat dilihat oleh",
   "flows.actionInput.calendar.event.create.visibility.option.default": "Default",
   "flows.actionInput.calendar.event.create.visibility.option.private": "Pribadi",
   "flows.actionInput.calendar.event.create.visibility.option.public": "Publik",
-  "flows.actionInput.calendar.event.create.writeToExternal.hint": "Sinkronisasi ke kalender eksternal yang terhubung tersedia jika Anda dan organisasi mengizinkan penulisan.",
+  "flows.actionInput.calendar.event.create.writeToExternal.hint":
+    "Sinkronisasi ke kalender eksternal yang terhubung tersedia jika Anda dan organisasi mengizinkan penulisan.",
   "flows.actionInput.calendar.event.create.writeToExternal.label": "Sinkronkan ke kalender eksternal",
   "flows.actionInput.calendar.event.delete.event.hint": "Ambil ID acara dari daftar acara atau hasil pembuatan.",
-  "flows.actionInput.calendar.event.delete.recurrenceId.hint": "Tentukan kejadian berdasarkan waktu mulai dari aturan awal.",
-  "flows.actionInput.calendar.event.delete.scope.hint": "Untuk acara berulang, pilih semua (default), hanya kali ini, atau kali ini dan seterusnya.",
+  "flows.actionInput.calendar.event.delete.recurrenceId.hint":
+    "Tentukan kejadian berdasarkan waktu mulai dari aturan awal.",
+  "flows.actionInput.calendar.event.delete.scope.hint":
+    "Untuk acara berulang, pilih semua (default), hanya kali ini, atau kali ini dan seterusnya.",
   "flows.actionInput.calendar.event.delete.scope.option.all": "Seluruh rangkaian",
   "flows.actionInput.calendar.event.delete.scope.option.following": "Acara ini dan berikutnya",
   "flows.actionInput.calendar.event.delete.scope.option.this": "Acara ini saja",
@@ -705,172 +957,252 @@ export default {
   "flows.actionInput.calendar.event.get.event.hint": "Ambil ID acara dari daftar acara atau hasil pembuatan.",
   "flows.actionInput.calendar.event.import.calendar.hint": "Defaultnya menggunakan kalender Anda.",
   "flows.actionInput.calendar.event.import.ics.hint": "Masukkan teks dalam format iCalendar.",
-  "flows.actionInput.calendar.event.list.calendars.hint": "Kosongkan untuk mencari di semua kalender yang bisa dibaca dan undangan yang diterima.",
-  "flows.actionInput.calendar.event.list.calendars.itemHint": "ID kalender pribadi berupa primary: diikuti ID pengguna.",
+  "flows.actionInput.calendar.event.list.calendars.hint":
+    "Kosongkan untuk mencari di semua kalender yang bisa dibaca dan undangan yang diterima.",
+  "flows.actionInput.calendar.event.list.calendars.itemHint":
+    "ID kalender pribadi berupa primary: diikuti ID pengguna.",
   "flows.actionInput.calendar.event.list.calendars.label": "Kalender yang dibaca",
   "flows.actionInput.calendar.event.list.from.hint": "Cari mulai waktu ini.",
   "flows.actionInput.calendar.event.list.from.label": "Waktu mulai",
-  "flows.actionInput.calendar.event.list.ids.hint": "Baca ringkasan hingga 100 acara yang terlihat berdasarkan ID, tanpa filter lain.",
+  "flows.actionInput.calendar.event.list.ids.hint":
+    "Baca ringkasan hingga 100 acara yang terlihat berdasarkan ID, tanpa filter lain.",
   "flows.actionInput.calendar.event.list.ids.itemHint": "Masukkan ID acara.",
-  "flows.actionInput.calendar.event.list.search.hint": "Cari detail acara yang dapat dibaca hingga 11 tahun. Acara pribadi yang hanya menunjukkan status sibuk diabaikan.",
+  "flows.actionInput.calendar.event.list.search.hint":
+    "Cari detail acara yang dapat dibaca hingga 11 tahun. Acara pribadi yang hanya menunjukkan status sibuk diabaikan.",
   "flows.actionInput.calendar.event.list.search.label": "Kata kunci",
-  "flows.actionInput.calendar.event.list.timeZone.hint": "Zona waktu untuk acara sepanjang hari dan waktu mengambang. Kosongkan untuk menggunakan zona Anda.",
+  "flows.actionInput.calendar.event.list.timeZone.hint":
+    "Zona waktu untuk acara sepanjang hari dan waktu mengambang. Kosongkan untuk menggunakan zona Anda.",
   "flows.actionInput.calendar.event.list.timeZone.label": "Zona waktu",
-  "flows.actionInput.calendar.event.list.to.hint": "Waktu akhir tidak termasuk. Maksimal 400 hari atau 11 tahun dengan pencarian kata kunci.",
+  "flows.actionInput.calendar.event.list.to.hint":
+    "Waktu akhir tidak termasuk. Maksimal 400 hari atau 11 tahun dengan pencarian kata kunci.",
   "flows.actionInput.calendar.event.list.to.label": "Waktu berakhir",
-  "flows.actionInput.calendar.event.respond.event.hint": "Tentukan acara. Acara yang dibuat di sini dapat dikenali lewat UID di file kalender.",
-  "flows.actionInput.calendar.event.respond.ics.hint": "Gunakan iTIP REPLY dari aplikasi email sebagai pengganti event, recurrenceId, dan response.",
-  "flows.actionInput.calendar.event.respond.recurrenceId.hint": "Tentukan satu kejadian dari waktu mulai awal. Defaultnya seluruh rangkaian.",
-  "flows.actionInput.calendar.event.respond.response.hint": "Pilih hadir, tidak hadir, mungkin, atau kirim agen ruang kerja untuk mewakili Anda.",
+  "flows.actionInput.calendar.event.respond.event.hint":
+    "Tentukan acara. Acara yang dibuat di sini dapat dikenali lewat UID di file kalender.",
+  "flows.actionInput.calendar.event.respond.ics.hint":
+    "Gunakan iTIP REPLY dari aplikasi email sebagai pengganti event, recurrenceId, dan response.",
+  "flows.actionInput.calendar.event.respond.recurrenceId.hint":
+    "Tentukan satu kejadian dari waktu mulai awal. Defaultnya seluruh rangkaian.",
+  "flows.actionInput.calendar.event.respond.response.hint":
+    "Pilih hadir, tidak hadir, mungkin, atau kirim agen ruang kerja untuk mewakili Anda.",
   "flows.actionInput.calendar.event.respond.response.option.accepted": "Ya",
   "flows.actionInput.calendar.event.respond.response.option.agent": "Delegasikan kehadiran kepada agen",
   "flows.actionInput.calendar.event.respond.response.option.declined": "Tidak hadir",
   "flows.actionInput.calendar.event.respond.response.option.tentative": "Mungkin",
-  "flows.actionInput.calendar.event.respond.update.hint": "Anda dapat menyiapkan laporan singkat kemajuan untuk agen yang mewakili Anda.",
+  "flows.actionInput.calendar.event.respond.update.hint":
+    "Anda dapat menyiapkan laporan singkat kemajuan untuk agen yang mewakili Anda.",
   "flows.actionInput.calendar.event.update.agenda.goal.hint": "Masukkan tujuan umum rapat.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.materials.hint": "Anda dapat menambahkan file atau dokumen terkait butir ini.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint": "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.materials.hint":
+    "Anda dapat menambahkan file atau dokumen terkait butir ini.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint":
+    "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
   "flows.actionInput.calendar.event.update.agenda.items.item.minutes.hint": "Alokasi waktu dalam menit.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint": "Anda dapat memasukkan catatan atau subtujuan untuk butir ini.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint": "Jika telah ditetapkan, masukkan ID pengguna penyaji atau penanggung jawab.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint": "Jika diketahui, masukkan nama tampilan penyaji atau penanggung jawab.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint":
+    "Anda dapat memasukkan catatan atau subtujuan untuk butir ini.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint":
+    "Jika telah ditetapkan, masukkan ID pengguna penyaji atau penanggung jawab.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint":
+    "Jika diketahui, masukkan nama tampilan penyaji atau penanggung jawab.",
   "flows.actionInput.calendar.event.update.agenda.items.item.title.hint": "Masukkan judul butir agenda.",
-  "flows.actionInput.calendar.event.update.attachments.item.type.hint": "Masukkan tipe sumber daya, misalnya drive.file.",
-  "flows.actionInput.calendar.event.update.attachments.itemHint": "Tentukan sumber daya file tertaut. Undangan tidak memberikan akses.",
+  "flows.actionInput.calendar.event.update.attachments.item.type.hint":
+    "Masukkan tipe sumber daya, misalnya drive.file.",
+  "flows.actionInput.calendar.event.update.attachments.itemHint":
+    "Tentukan sumber daya file tertaut. Undangan tidak memberikan akses.",
   "flows.actionInput.calendar.event.update.attendees.itemHint": "Masukkan ID anggota organisasi.",
   "flows.actionInput.calendar.event.update.calendar.hint": "Pindahkan ke kalender lain yang dapat Anda tulisi.",
   "flows.actionInput.calendar.event.update.calendar.label": "Kalender tujuan",
-  "flows.actionInput.calendar.event.update.color.hint": "Masukkan warna heksadesimal (mis. #039be5) atau null untuk warna kalender.",
+  "flows.actionInput.calendar.event.update.color.hint":
+    "Masukkan warna heksadesimal (mis. #039be5) atau null untuk warna kalender.",
   "flows.actionInput.calendar.event.update.color.label": "Warna acara",
-  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint": "Masukkan ID peserta yang disebut dengan @ di deskripsi acara.",
+  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint":
+    "Masukkan ID peserta yang disebut dengan @ di deskripsi acara.",
   "flows.actionInput.calendar.event.update.event.hint": "Ambil ID acara dari daftar acara atau hasil pembuatan.",
   "flows.actionInput.calendar.event.update.eventKind.hint": "Pilih acara biasa, di luar kantor, atau waktu fokus.",
   "flows.actionInput.calendar.event.update.eventKind.option.default": "Acara biasa",
-  "flows.actionInput.calendar.event.update.externalAttendees.hint": "Undangan dikirim secara terpisah ke setiap alamat email tanpa memberikan akses ke ruang kerja.",
+  "flows.actionInput.calendar.event.update.externalAttendees.hint":
+    "Undangan dikirim secara terpisah ke setiap alamat email tanpa memberikan akses ke ruang kerja.",
   "flows.actionInput.calendar.event.update.externalAttendees.label": "Alamat email peserta eksternal",
-  "flows.actionInput.calendar.event.update.guestPermissions.hint": "Atur izin undangan langsung. Secara default, mereka dapat melihat daftar tamu, tetapi tidak dapat mengubah acara atau mengundang orang lain.",
+  "flows.actionInput.calendar.event.update.guestPermissions.hint":
+    "Atur izin undangan langsung. Secara default, mereka dapat melihat daftar tamu, tetapi tidak dapat mengubah acara atau mengundang orang lain.",
   "flows.actionInput.calendar.event.update.guestPermissions.invite.label": "Undang orang lain",
   "flows.actionInput.calendar.event.update.guestPermissions.label": "Izin tamu",
   "flows.actionInput.calendar.event.update.guestPermissions.modify.label": "Ubah detail acara",
   "flows.actionInput.calendar.event.update.guestPermissions.seeList.label": "Lihat daftar tamu",
-  "flows.actionInput.calendar.event.update.recurrence.hint": "Masukkan RRULE baru atau null untuk membatalkan pengulangan.",
-  "flows.actionInput.calendar.event.update.recurrenceId.hint": "Tentukan kejadian berdasarkan waktu mulai dari aturan awal.",
-  "flows.actionInput.calendar.event.update.reminderMinutes.hint": "Pengingat hanya untuk Anda. Isi 0 untuk saat mulai atau null untuk menonaktifkan.",
-  "flows.actionInput.calendar.event.update.resources.hint": "ID ruang atau peralatan baru. Benturan pemesanan akan diperiksa lagi.",
-  "flows.actionInput.calendar.event.update.scope.hint": "Untuk acara berulang, pilih semua (default), hanya kali ini, atau kali ini dan seterusnya.",
+  "flows.actionInput.calendar.event.update.recurrence.hint":
+    "Masukkan RRULE baru atau null untuk membatalkan pengulangan.",
+  "flows.actionInput.calendar.event.update.recurrenceId.hint":
+    "Tentukan kejadian berdasarkan waktu mulai dari aturan awal.",
+  "flows.actionInput.calendar.event.update.reminderMinutes.hint":
+    "Pengingat hanya untuk Anda. Isi 0 untuk saat mulai atau null untuk menonaktifkan.",
+  "flows.actionInput.calendar.event.update.resources.hint":
+    "ID ruang atau peralatan baru. Benturan pemesanan akan diperiksa lagi.",
+  "flows.actionInput.calendar.event.update.scope.hint":
+    "Untuk acara berulang, pilih semua (default), hanya kali ini, atau kali ini dan seterusnya.",
   "flows.actionInput.calendar.event.update.scope.option.all": "Seluruh rangkaian",
   "flows.actionInput.calendar.event.update.scope.option.following": "Acara ini dan berikutnya",
   "flows.actionInput.calendar.event.update.scope.option.this": "Acara ini saja",
-  "flows.actionInput.calendar.event.update.time.dst.hint": "Pilih penanganan perubahan waktu musim panas. Secara default, alur melewati waktu yang tidak ada dan memilih yang lebih awal jika berulang.",
+  "flows.actionInput.calendar.event.update.time.dst.hint":
+    "Pilih penanganan perubahan waktu musim panas. Secara default, alur melewati waktu yang tidak ada dan memilih yang lebih awal jika berulang.",
   "flows.actionInput.calendar.event.update.time.dst.label": "Penanganan waktu musim panas",
   "flows.actionInput.calendar.event.update.time.dst.repeated.label": "Jika waktu berulang",
   "flows.actionInput.calendar.event.update.time.dst.repeated.option.reject": "Tampilkan error",
   "flows.actionInput.calendar.event.update.time.dst.skipped.label": "Jika waktu terlewati",
   "flows.actionInput.calendar.event.update.time.dst.skipped.option.reject": "Tampilkan error",
-  "flows.actionInput.calendar.event.update.time.end.hint": "Sesuai tipe, masukkan tanggal akhir (tidak termasuk), waktu setempat, atau waktu absolut.",
-  "flows.actionInput.calendar.event.update.time.hint": "Acara sepanjang hari memakai tanggal tanpa tanggal akhir. Gunakan waktu setempat untuk zona tertentu, jam yang sama di mana saja untuk waktu mengambang, dan UTC untuk waktu absolut.",
-  "flows.actionInput.calendar.event.update.time.start.hint": "Masukkan tanggal, waktu setempat, atau waktu absolut sesuai tipe.",
-  "flows.actionInput.calendar.event.update.time.timeZone.hint": "Masukkan nama zona waktu IANA. Defaultnya zona waktu Anda.",
+  "flows.actionInput.calendar.event.update.time.end.hint":
+    "Sesuai tipe, masukkan tanggal akhir (tidak termasuk), waktu setempat, atau waktu absolut.",
+  "flows.actionInput.calendar.event.update.time.hint":
+    "Acara sepanjang hari memakai tanggal tanpa tanggal akhir. Gunakan waktu setempat untuk zona tertentu, jam yang sama di mana saja untuk waktu mengambang, dan UTC untuk waktu absolut.",
+  "flows.actionInput.calendar.event.update.time.start.hint":
+    "Masukkan tanggal, waktu setempat, atau waktu absolut sesuai tipe.",
+  "flows.actionInput.calendar.event.update.time.timeZone.hint":
+    "Masukkan nama zona waktu IANA. Defaultnya zona waktu Anda.",
   "flows.actionInput.calendar.external.write.accountId.hint": "Defaultnya akun eksternal pertama yang Anda hubungkan.",
   "flows.actionInput.calendar.external.write.end.hint": "Jika tidak merujuk acara yang ada, masukkan waktu selesai.",
-  "flows.actionInput.calendar.external.write.eventId.hint": "Anda dapat menentukan ID acara ruang kerja yang ada untuk disinkronkan ke kalender eksternal.",
+  "flows.actionInput.calendar.external.write.eventId.hint":
+    "Anda dapat menentukan ID acara ruang kerja yang ada untuk disinkronkan ke kalender eksternal.",
   "flows.actionInput.calendar.external.write.start.hint": "Jika tidak merujuk acara yang ada, masukkan waktu mulai.",
   "flows.actionInput.calendar.external.write.timeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
   "flows.actionInput.calendar.external.write.title.hint": "Jika tidak merujuk acara yang ada, masukkan judul.",
-  "flows.actionInput.calendar.externalAccount.connect.accessToken.hint": "Token akses OAuth disimpan terenkripsi dan tidak pernah dikembalikan.",
-  "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint": "Masukkan email akun eksternal atau ID kalender.",
-  "flows.actionInput.calendar.externalAccount.connect.password.hint": "Kata sandi aplikasi CalDAV opsional, disimpan terenkripsi dan tidak pernah dikembalikan.",
-  "flows.actionInput.calendar.externalAccount.connect.syncNow.hint": "Jika kredensial tersedia dan opsi tidak dimatikan, sinkronisasi awal hanya mencakup waktu sibuk yang diperlukan.",
-  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint": "Izinkan penulisan acara ruang kerja ke kalender eksternal ini. Defaultnya nonaktif.",
-  "flows.actionInput.calendar.externalAccount.connect.username.hint": "Nama pengguna CalDAV opsional, disimpan terenkripsi bersama kata sandi.",
-  "flows.actionInput.calendar.externalAccount.connect.verify.hint": "Verifikasi koneksi layanan sebelum menyimpan akun.",
-  "flows.actionInput.calendar.externalAccount.sync.accountId.hint": "ID akun eksternal opsional. Secara default, semua akun terhubung disinkronkan.",
+  "flows.actionInput.calendar.externalAccount.connect.accessToken.hint":
+    "Token akses OAuth disimpan terenkripsi dan tidak pernah dikembalikan.",
+  "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint":
+    "Masukkan email akun eksternal atau ID kalender.",
+  "flows.actionInput.calendar.externalAccount.connect.password.hint":
+    "Kata sandi aplikasi CalDAV opsional, disimpan terenkripsi dan tidak pernah dikembalikan.",
+  "flows.actionInput.calendar.externalAccount.connect.syncNow.hint":
+    "Jika kredensial tersedia dan opsi tidak dimatikan, sinkronisasi awal hanya mencakup waktu sibuk yang diperlukan.",
+  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint":
+    "Izinkan penulisan acara ruang kerja ke kalender eksternal ini. Defaultnya nonaktif.",
+  "flows.actionInput.calendar.externalAccount.connect.username.hint":
+    "Nama pengguna CalDAV opsional, disimpan terenkripsi bersama kata sandi.",
+  "flows.actionInput.calendar.externalAccount.connect.verify.hint":
+    "Verifikasi koneksi layanan sebelum menyimpan akun.",
+  "flows.actionInput.calendar.externalAccount.sync.accountId.hint":
+    "ID akun eksternal opsional. Secara default, semua akun terhubung disinkronkan.",
   "flows.actionInput.calendar.externalAccount.sync.from.hint": "Defaultnya mulai 24 jam yang lalu.",
   "flows.actionInput.calendar.externalAccount.sync.to.hint": "Defaultnya sinkronisasi hingga 7 hari dari sekarang.",
-  "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint": "Tentukan apakah Anda mengizinkan penulisan balik acara ruang kerja ke kalender eksternal ini.",
-  "flows.actionInput.calendar.freebusy.query.calendars.itemHint": "ID kalender pribadi berupa primary: diikuti ID pengguna.",
-  "flows.actionInput.calendar.freebusy.query.excludeEventId.hint": "Abaikan acara yang dijadwal ulang. Perlu izin mengedit kalender tersebut.",
+  "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint":
+    "Tentukan apakah Anda mengizinkan penulisan balik acara ruang kerja ke kalender eksternal ini.",
+  "flows.actionInput.calendar.freebusy.query.calendars.itemHint":
+    "ID kalender pribadi berupa primary: diikuti ID pengguna.",
+  "flows.actionInput.calendar.freebusy.query.excludeEventId.hint":
+    "Abaikan acara yang dijadwal ulang. Perlu izin mengedit kalender tersebut.",
   "flows.actionInput.calendar.freebusy.query.from.hint": "Awal rentang waktu.",
   "flows.actionInput.calendar.freebusy.query.people.hint": "Tentukan anggota yang kalender pribadinya akan diperiksa.",
   "flows.actionInput.calendar.freebusy.query.people.itemHint": "Masukkan ID anggota organisasi.",
-  "flows.actionInput.calendar.freebusy.query.timeZone.hint": "Pilih tanggal lokal siapa yang digunakan untuk acara sepanjang hari. Defaultnya milik Anda.",
+  "flows.actionInput.calendar.freebusy.query.timeZone.hint":
+    "Pilih tanggal lokal siapa yang digunakan untuk acara sepanjang hari. Defaultnya milik Anda.",
   "flows.actionInput.calendar.freebusy.query.to.hint": "Waktu akhir tidak termasuk, maksimal 400 hari.",
   "flows.actionInput.calendar.ics.import.calendar.hint": "Defaultnya diimpor ke kalender utama Anda.",
   "flows.actionInput.calendar.ics.import.ics.hint": "Masukkan teks mentah file ICS sesuai RFC 5545.",
-  "flows.actionInput.calendar.ics.import.skipExisting.hint": "Secara default, acara dengan UID yang sudah ada di kalender tujuan dilewati agar tidak tertimpa.",
+  "flows.actionInput.calendar.ics.import.skipExisting.hint":
+    "Secara default, acara dengan UID yang sudah ada di kalender tujuan dilewati agar tidak tertimpa.",
   "flows.actionInput.calendar.insights.get.from.hint": "Awal periode laporan.",
-  "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint": "Anda dapat menetapkan anggaran jam rapat mingguan untuk dibandingkan dengan waktu aktual.",
-  "flows.actionInput.calendar.insights.get.timeZone.hint": "Zona waktu IANA untuk statistik harian. Defaultnya zona Anda.",
+  "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint":
+    "Anda dapat menetapkan anggaran jam rapat mingguan untuk dibandingkan dengan waktu aktual.",
+  "flows.actionInput.calendar.insights.get.timeZone.hint":
+    "Zona waktu IANA untuk statistik harian. Defaultnya zona Anda.",
   "flows.actionInput.calendar.insights.get.to.hint": "Akhir periode laporan, maksimal 90 hari.",
   "flows.actionInput.calendar.mail.preference.set.enabled.hint": "Buat acara otomatis dari email.",
   "flows.actionInput.calendar.mail.sync.limit.hint": "Secara default, periksa 20 pesan terbaru di setiap kotak masuk.",
-  "flows.actionInput.calendar.mail.sync.mailbox.hint": "Secara default, pindai semua kotak surat pribadi yang dapat Anda baca.",
+  "flows.actionInput.calendar.mail.sync.mailbox.hint":
+    "Secara default, pindai semua kotak surat pribadi yang dapat Anda baca.",
   "flows.actionInput.calendar.mail.sync.message.hint": "Anda dapat menentukan ID pesan tertentu di kotak surat.",
   "flows.actionInput.calendar.mail.sync.timeZone.hint": "Zona waktu IANA untuk waktu lokal tanpa selisih waktu.",
-  "flows.actionInput.calendar.provider.list.includeDisabled.hint": "Admin dapat menyertakan koneksi kalender yang dinonaktifkan.",
+  "flows.actionInput.calendar.provider.list.includeDisabled.hint":
+    "Admin dapat menyertakan koneksi kalender yang dinonaktifkan.",
   "flows.actionInput.calendar.provider.list.kind.hint": "Pilih layanan Google, Microsoft, atau CalDAV.",
   "flows.actionInput.calendar.reminder.set.event.hint": "Ambil ID acara dari daftar acara atau hasil pembuatan.",
-  "flows.actionInput.calendar.reminder.set.minutes.hint": "Pengingat hanya untuk Anda. Isi 0 untuk saat mulai atau null untuk menonaktifkan.",
-  "flows.actionInput.calendar.resource.availability.from.hint": "Masukkan waktu UTC, misalnya 2026-11-20T03:00:00.000Z.",
+  "flows.actionInput.calendar.reminder.set.minutes.hint":
+    "Pengingat hanya untuk Anda. Isi 0 untuk saat mulai atau null untuk menonaktifkan.",
+  "flows.actionInput.calendar.resource.availability.from.hint":
+    "Masukkan waktu UTC, misalnya 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.resource.availability.to.hint": "Masukkan waktu UTC, misalnya 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.resource.list.excludeEventId.hint": "Anda dapat mengecualikan ID acara yang sedang diedit.",
-  "flows.actionInput.calendar.resource.list.from.hint": "Waktu mulai opsional untuk memeriksa ketersediaan pemesanan secara langsung.",
-  "flows.actionInput.calendar.resource.list.includeInactive.hint": "Hanya admin yang dapat menyertakan sumber daya nonaktif.",
+  "flows.actionInput.calendar.resource.list.excludeEventId.hint":
+    "Anda dapat mengecualikan ID acara yang sedang diedit.",
+  "flows.actionInput.calendar.resource.list.from.hint":
+    "Waktu mulai opsional untuk memeriksa ketersediaan pemesanan secara langsung.",
+  "flows.actionInput.calendar.resource.list.includeInactive.hint":
+    "Hanya admin yang dapat menyertakan sumber daya nonaktif.",
   "flows.actionInput.calendar.resource.list.kind.hint": "Pilih ruang rapat atau peralatan yang dapat dipesan.",
-  "flows.actionInput.calendar.resource.list.to.hint": "Waktu selesai opsional untuk memeriksa ketersediaan pemesanan secara langsung.",
+  "flows.actionInput.calendar.resource.list.to.hint":
+    "Waktu selesai opsional untuk memeriksa ketersediaan pemesanan secara langsung.",
   "flows.actionInput.calendar.scheduling.personal.date.hint": "Masukkan tanggal, misalnya 2026-11-20.",
   "flows.actionInput.calendar.scheduling.reserve.end.hint": "Masukkan waktu UTC, misalnya 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.reserve.start.hint": "Masukkan waktu UTC, misalnya 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.suggest.date.hint": "Masukkan tanggal, misalnya 2026-11-20.",
   "flows.actionInput.calendar.scheduling.suggest.guest.hint": "ID orang untuk anggota ruang kerja lainnya.",
-  "flows.actionInput.calendar.scheduling.suggest.preference.hint": "Anda dapat memberi model preferensi waktu, misalnya setelah makan siang.",
-  "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint": "Waktu mulai yang diinginkan pada tanggal dan zona waktu yang diberikan.",
-  "flows.actionInput.calendar.scheduling.suggest.timeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
+  "flows.actionInput.calendar.scheduling.suggest.preference.hint":
+    "Anda dapat memberi model preferensi waktu, misalnya setelah makan siang.",
+  "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint":
+    "Waktu mulai yang diinginkan pada tanggal dan zona waktu yang diberikan.",
+  "flows.actionInput.calendar.scheduling.suggest.timeZone.hint":
+    "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
   "flows.actionInput.calendar.time.resolve.date.hint": "Masukkan tanggal, misalnya 2026-11-20.",
-  "flows.actionInput.calendar.time.resolve.dst.hint": "Pilih tindakan jika waktu setempat terlewat atau berulang. Kosongkan untuk melihat opsi.",
+  "flows.actionInput.calendar.time.resolve.dst.hint":
+    "Pilih tindakan jika waktu setempat terlewat atau berulang. Kosongkan untuk melihat opsi.",
   "flows.actionInput.calendar.time.resolve.dst.repeated.label": "Jika waktu berulang",
   "flows.actionInput.calendar.time.resolve.dst.repeated.option.reject": "Tampilkan error",
   "flows.actionInput.calendar.time.resolve.dst.skipped.label": "Jika waktu terlewati",
   "flows.actionInput.calendar.time.resolve.dst.skipped.option.reject": "Tampilkan error",
   "flows.actionInput.calendar.time.resolve.instant.hint": "Masukkan waktu UTC, misalnya 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.time.resolve.local.hint": "Masukkan tanggal dan waktu tanpa zona waktu, misalnya 2026-11-20T09:00.",
+  "flows.actionInput.calendar.time.resolve.local.hint":
+    "Masukkan tanggal dan waktu tanpa zona waktu, misalnya 2026-11-20T09:00.",
   "flows.actionInput.calendar.time.resolve.timeZone.hint": "Zona waktu IANA untuk konversi. Defaultnya zona Anda.",
   "flows.actionInput.calendar.workingday.add.calendar.hint": "Masukkan ID kalender, misalnya company.",
   "flows.actionInput.calendar.workingday.add.days.hint": "Hari awal tidak dihitung dalam jumlah hari kerja.",
   "flows.actionInput.calendar.workingday.add.start.hint": "Masukkan tanggal, misalnya 2026-11-20.",
   "flows.actionInput.calendar.worklocation.clear.date.hint": "Masukkan tanggal, misalnya 2026-11-20.",
   "flows.actionInput.calendar.worklocation.list.from.hint": "Termasuk hari pertama, format YYYY-MM-DD.",
-  "flows.actionInput.calendar.worklocation.list.people.hint": "Masukkan ID anggota yang akan diperiksa. Defaultnya hanya Anda.",
-  "flows.actionInput.calendar.worklocation.list.to.hint": "Termasuk hari terakhir, format YYYY-MM-DD, maksimal 90 hari setelah hari pertama.",
+  "flows.actionInput.calendar.worklocation.list.people.hint":
+    "Masukkan ID anggota yang akan diperiksa. Defaultnya hanya Anda.",
+  "flows.actionInput.calendar.worklocation.list.to.hint":
+    "Termasuk hari terakhir, format YYYY-MM-DD, maksimal 90 hari setelah hari pertama.",
   "flows.actionInput.calendar.worklocation.set.buildingId.hint": "Wajib saat memilih gedung.",
-  "flows.actionInput.calendar.worklocation.set.date.hint": "Gunakan YYYY-MM-DD untuk penggantian satu hari. Pilih tanggal atau hari dalam seminggu.",
-  "flows.actionInput.calendar.worklocation.set.kind.hint": "Pilih kantor, rumah, gedung organisasi, atau lokasi khusus.",
+  "flows.actionInput.calendar.worklocation.set.date.hint":
+    "Gunakan YYYY-MM-DD untuk penggantian satu hari. Pilih tanggal atau hari dalam seminggu.",
+  "flows.actionInput.calendar.worklocation.set.kind.hint":
+    "Pilih kantor, rumah, gedung organisasi, atau lokasi khusus.",
   "flows.actionInput.calendar.worklocation.set.kind.option.office": "Kantor",
   "flows.actionInput.calendar.worklocation.set.label.hint": "Wajib untuk lokasi khusus.",
   "flows.actionInput.calendar.worklocation.set.label.label": "Nama lokasi",
   "flows.actionInput.calendar.worklocation.set.weekdays.hint": "Berulang setiap minggu. Senin bernilai 1, Minggu 7.",
   "flows.actionInput.chat.agent.answer.conversation.hint": "Masukkan ID percakapan ruang.",
   "flows.actionInput.chat.agent.answer.message.hint": "Pilih pesan anggota yang ingin dibalas.",
-  "flows.actionInput.chat.agent.appoint.actRules.hint": "Dalam izin peran, tentukan tindakan langsung, yang perlu ditanyakan, atau yang dilarang.",
-  "flows.actionInput.chat.agent.appoint.admitGroups.hint": "Tentukan grup organisasi yang memenuhi aturan masuk ruang. Hanya anggota aktif selain tamu.",
-  "flows.actionInput.chat.agent.appoint.agent.hint": "Masukkan ID agen dari ruang atau organisasi. Kosongkan untuk memakai agen pribadi.",
-  "flows.actionInput.chat.agent.appoint.contacts.hint": "Tentukan penjawab per topik. Jika informasi kurang, agen hanya menyebutnya sekali.",
+  "flows.actionInput.chat.agent.appoint.actRules.hint":
+    "Dalam izin peran, tentukan tindakan langsung, yang perlu ditanyakan, atau yang dilarang.",
+  "flows.actionInput.chat.agent.appoint.admitGroups.hint":
+    "Tentukan grup organisasi yang memenuhi aturan masuk ruang. Hanya anggota aktif selain tamu.",
+  "flows.actionInput.chat.agent.appoint.agent.hint":
+    "Masukkan ID agen dari ruang atau organisasi. Kosongkan untuk memakai agen pribadi.",
+  "flows.actionInput.chat.agent.appoint.contacts.hint":
+    "Tentukan penjawab per topik. Jika informasi kurang, agen hanya menyebutnya sekali.",
   "flows.actionInput.chat.agent.appoint.contacts.item.person.hint": "Tentukan anggota ruang dengan ID pengguna.",
   "flows.actionInput.chat.agent.appoint.conversation.hint": "Ambil ID percakapan ruang dari daftar percakapan.",
-  "flows.actionInput.chat.agent.appoint.displayName.hint": "Hanya untuk asisten khusus. Kosongkan untuk memulihkan nama default dalam bahasa Anda.",
-  "flows.actionInput.chat.agent.appoint.duration.hint": "Defaultnya 90 hari. Berlaku hingga dicabut hanya jika organisasi mengizinkan.",
+  "flows.actionInput.chat.agent.appoint.displayName.hint":
+    "Hanya untuk asisten khusus. Kosongkan untuk memulihkan nama default dalam bahasa Anda.",
+  "flows.actionInput.chat.agent.appoint.duration.hint":
+    "Defaultnya 90 hari. Berlaku hingga dicabut hanya jika organisasi mengizinkan.",
   "flows.actionInput.chat.agent.appoint.duties.hint": "Aktifkan hanya tugas yang tercantum dan nonaktifkan sisanya.",
-  "flows.actionInput.chat.agent.appoint.instructions.hint": "Pengelola ruang dapat menambahkan petunjuk tanpa memperluas izin agen.",
-  "flows.actionInput.chat.agent.appoint.relatedSpaces.hint": "Untuk pertanyaan di luar topik, agen dapat menyarankan ruang lain yang sesuai satu kali.",
-  "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint": "Ambil ID percakapan ruang dari daftar percakapan.",
-  "flows.actionInput.chat.agent.appoint.rules.hint": "Aturan ruang untuk menyambut anggota baru dan melaporkan pelanggaran kepada pengelola.",
-  "flows.actionInput.chat.agent.appoint.skill.hint": "Tentukan ID keterampilan pengelolaan dari organisasi. String kosong memakai default organisasi atau keterampilan bawaan pengelolaan ruang.",
+  "flows.actionInput.chat.agent.appoint.instructions.hint":
+    "Pengelola ruang dapat menambahkan petunjuk tanpa memperluas izin agen.",
+  "flows.actionInput.chat.agent.appoint.relatedSpaces.hint":
+    "Untuk pertanyaan di luar topik, agen dapat menyarankan ruang lain yang sesuai satu kali.",
+  "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint":
+    "Ambil ID percakapan ruang dari daftar percakapan.",
+  "flows.actionInput.chat.agent.appoint.rules.hint":
+    "Aturan ruang untuk menyambut anggota baru dan melaporkan pelanggaran kepada pengelola.",
+  "flows.actionInput.chat.agent.appoint.skill.hint":
+    "Tentukan ID keterampilan pengelolaan dari organisasi. String kosong memakai default organisasi atau keterampilan bawaan pengelolaan ruang.",
   "flows.actionInput.chat.agent.appoint.sources.hint": "Sumber yang diizinkan selain pesan dan file ruang.",
-  "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "Nama yang ditampilkan kepada pembaca yang boleh membukanya.",
-  "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint": "Hanya terlihat oleh pembaca yang tidak diizinkan membukanya.",
-  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint": "Jumlah anggota saat ini tanpa akses, hanya terlihat oleh pengelola. Jika lebih dari nol, sumber tidak digunakan secara publik.",
+  "flows.actionInput.chat.agent.appoint.sources.item.name.hint":
+    "Nama yang ditampilkan kepada pembaca yang boleh membukanya.",
+  "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint":
+    "Hanya terlihat oleh pembaca yang tidak diizinkan membukanya.",
+  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint":
+    "Jumlah anggota saat ini tanpa akses, hanya terlihat oleh pengelola. Jika lebih dari nol, sumber tidak digunakan secara publik.",
   "flows.actionInput.chat.agent.appoint.tone.hint": "Nada tulisan yang dijelaskan pengelola.",
-  "flows.actionInput.chat.agent.appoint.welcome.hint": "Anda dapat menambahkan sapaan dan panduan awal untuk dikirim saat anggota baru bergabung.",
+  "flows.actionInput.chat.agent.appoint.welcome.hint":
+    "Anda dapat menambahkan sapaan dan panduan awal untuk dikirim saat anggota baru bergabung.",
   "flows.actionInput.chat.agent.appoint.welcome.intro.hint": "Kalimat pembuka opsional untuk pesan selamat datang.",
   "flows.actionInput.chat.agent.appoint.welcome.startHere.hint": "Beri tahu anggota baru harus mulai dari mana.",
   "flows.actionInput.chat.agent.ask.from.label": "Sumber",
@@ -890,378 +1222,572 @@ export default {
   "flows.actionInput.chat.agent.sources.person.hint": "ID pengguna atau alamat email yang dikonfirmasi sumber.",
   "flows.actionInput.chat.agent.stop.conversation.hint": "Ambil ID percakapan ruang dari daftar percakapan.",
   "flows.actionInput.chat.agent.todos.propose.prompted.hint": "Dipicu oleh penyebutan eksplisit.",
-  "flows.actionInput.chat.agent.update.actRules.hint": "Dalam izin peran, tentukan tindakan langsung, yang perlu ditanyakan, atau yang dilarang.",
-  "flows.actionInput.chat.agent.update.admitGroups.hint": "Tentukan grup organisasi yang memenuhi aturan masuk ruang. Hanya anggota aktif selain tamu.",
-  "flows.actionInput.chat.agent.update.contacts.hint": "Tentukan penjawab per topik. Jika informasi kurang, agen hanya menyebutnya sekali.",
+  "flows.actionInput.chat.agent.update.actRules.hint":
+    "Dalam izin peran, tentukan tindakan langsung, yang perlu ditanyakan, atau yang dilarang.",
+  "flows.actionInput.chat.agent.update.admitGroups.hint":
+    "Tentukan grup organisasi yang memenuhi aturan masuk ruang. Hanya anggota aktif selain tamu.",
+  "flows.actionInput.chat.agent.update.contacts.hint":
+    "Tentukan penjawab per topik. Jika informasi kurang, agen hanya menyebutnya sekali.",
   "flows.actionInput.chat.agent.update.contacts.item.person.hint": "Tentukan anggota ruang dengan ID pengguna.",
   "flows.actionInput.chat.agent.update.conversation.hint": "Ambil ID percakapan ruang dari daftar percakapan.",
-  "flows.actionInput.chat.agent.update.displayName.hint": "Hanya untuk asisten khusus. Kosongkan untuk memulihkan nama default dalam bahasa Anda.",
+  "flows.actionInput.chat.agent.update.displayName.hint":
+    "Hanya untuk asisten khusus. Kosongkan untuk memulihkan nama default dalam bahasa Anda.",
   "flows.actionInput.chat.agent.update.duration.hint": "Durasi perpanjangan penunjukan mulai sekarang.",
   "flows.actionInput.chat.agent.update.duties.hint": "Aktifkan hanya tugas yang tercantum dan nonaktifkan sisanya.",
-  "flows.actionInput.chat.agent.update.instructions.hint": "Pengelola ruang dapat menambahkan petunjuk tanpa memperluas izin agen.",
-  "flows.actionInput.chat.agent.update.relatedSpaces.hint": "Untuk pertanyaan di luar topik, agen dapat menyarankan ruang lain yang sesuai satu kali.",
-  "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint": "Ambil ID percakapan ruang dari daftar percakapan.",
+  "flows.actionInput.chat.agent.update.instructions.hint":
+    "Pengelola ruang dapat menambahkan petunjuk tanpa memperluas izin agen.",
+  "flows.actionInput.chat.agent.update.relatedSpaces.hint":
+    "Untuk pertanyaan di luar topik, agen dapat menyarankan ruang lain yang sesuai satu kali.",
+  "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint":
+    "Ambil ID percakapan ruang dari daftar percakapan.",
   "flows.actionInput.chat.agent.update.revision.hint": "Masukkan revisi penunjukan yang terakhir dibaca.",
-  "flows.actionInput.chat.agent.update.rules.hint": "Aturan ruang untuk menyambut anggota baru dan melaporkan pelanggaran kepada pengelola.",
-  "flows.actionInput.chat.agent.update.skill.hint": "Tentukan ID keterampilan pengelolaan dari organisasi. String kosong memakai default organisasi atau keterampilan bawaan pengelolaan ruang.",
+  "flows.actionInput.chat.agent.update.rules.hint":
+    "Aturan ruang untuk menyambut anggota baru dan melaporkan pelanggaran kepada pengelola.",
+  "flows.actionInput.chat.agent.update.skill.hint":
+    "Tentukan ID keterampilan pengelolaan dari organisasi. String kosong memakai default organisasi atau keterampilan bawaan pengelolaan ruang.",
   "flows.actionInput.chat.agent.update.sources.hint": "Sumber yang diizinkan selain pesan dan file ruang.",
-  "flows.actionInput.chat.agent.update.sources.item.name.hint": "Nama yang ditampilkan kepada pembaca yang boleh membukanya.",
-  "flows.actionInput.chat.agent.update.sources.item.restricted.hint": "Hanya terlihat oleh pembaca yang tidak diizinkan membukanya.",
-  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint": "Jumlah anggota saat ini tanpa akses, hanya terlihat oleh pengelola. Jika lebih dari nol, sumber tidak digunakan secara publik.",
+  "flows.actionInput.chat.agent.update.sources.item.name.hint":
+    "Nama yang ditampilkan kepada pembaca yang boleh membukanya.",
+  "flows.actionInput.chat.agent.update.sources.item.restricted.hint":
+    "Hanya terlihat oleh pembaca yang tidak diizinkan membukanya.",
+  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint":
+    "Jumlah anggota saat ini tanpa akses, hanya terlihat oleh pengelola. Jika lebih dari nol, sumber tidak digunakan secara publik.",
   "flows.actionInput.chat.agent.update.tone.hint": "Nada tulisan yang dijelaskan pengelola.",
-  "flows.actionInput.chat.agent.update.welcome.hint": "Anda dapat menambahkan sapaan dan panduan awal untuk dikirim saat anggota baru bergabung.",
+  "flows.actionInput.chat.agent.update.welcome.hint":
+    "Anda dapat menambahkan sapaan dan panduan awal untuk dikirim saat anggota baru bergabung.",
   "flows.actionInput.chat.agent.update.welcome.intro.hint": "Kalimat pembuka opsional untuk pesan selamat datang.",
   "flows.actionInput.chat.agent.update.welcome.startHere.hint": "Beri tahu anggota baru harus mulai dari mana.",
-  "flows.actionInput.chat.call.start.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.call.start.huddle.hint": "Buka ruang suara tanpa dering agar anggota percakapan dapat bergabung sendiri.",
+  "flows.actionInput.chat.call.start.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.call.start.huddle.hint":
+    "Buka ruang suara tanpa dering agar anggota percakapan dapat bergabung sendiri.",
   "flows.actionInput.chat.call.start.huddle.label": "Mulai obrolan suara",
-  "flows.actionInput.chat.conversation.avatar.clear.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.conversation.avatar.set.content.hint": "Gambar PNG, JPEG, atau WebP berkode Base64, maksimal 2 MB.",
-  "flows.actionInput.chat.conversation.avatar.set.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.conversation.clear.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.conversation.clear.hide.hint": "Hapus juga percakapan pribadi ini dari daftar Anda hingga interaksi berikutnya.",
+  "flows.actionInput.chat.conversation.avatar.clear.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.conversation.avatar.set.content.hint":
+    "Gambar PNG, JPEG, atau WebP berkode Base64, maksimal 2 MB.",
+  "flows.actionInput.chat.conversation.avatar.set.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.conversation.clear.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.conversation.clear.hide.hint":
+    "Hapus juga percakapan pribadi ini dari daftar Anda hingga interaksi berikutnya.",
   "flows.actionInput.chat.conversation.clear.hide.label": "Sembunyikan juga percakapan pribadi",
-  "flows.actionInput.chat.conversation.common.after.id.hint": "Masukkan ID percakapan dari halaman sebelumnya beserta waktu aktivitas terakhir.",
+  "flows.actionInput.chat.conversation.common.after.id.hint":
+    "Masukkan ID percakapan dari halaman sebelumnya beserta waktu aktivitas terakhir.",
   "flows.actionInput.chat.conversation.common.after.id.label": "ID percakapan",
   "flows.actionInput.chat.conversation.common.after.label": "Posisi penomoran halaman",
   "flows.actionInput.chat.conversation.common.after.lastActivityAt.label": "Waktu aktivitas terakhir",
   "flows.actionInput.chat.conversation.common.user.label": "ID pengguna anggota lain",
-  "flows.actionInput.chat.conversation.create.allowExternal.hint": "Izinkan tamu eksternal bergabung ke ruang atau grup ini.",
-  "flows.actionInput.chat.conversation.create.allowsGuests.hint": "Izin tamu organisasi untuk bergabung ke ruang atau grup eksternal hanya bisa diatur saat pembuatan.",
+  "flows.actionInput.chat.conversation.create.allowExternal.hint":
+    "Izinkan tamu eksternal bergabung ke ruang atau grup ini.",
+  "flows.actionInput.chat.conversation.create.allowsGuests.hint":
+    "Izin tamu organisasi untuk bergabung ke ruang atau grup eksternal hanya bisa diatur saat pembuatan.",
   "flows.actionInput.chat.conversation.create.description.hint": "Jelaskan tujuan ruang.",
-  "flows.actionInput.chat.conversation.create.discoverable.hint": "Izinkan anggota organisasi menemukan dan bergabung ke ruang. Tidak tersedia jika ada tamu.",
-  "flows.actionInput.chat.conversation.create.historyEnabled.hint": "Atur status awal riwayat chat jika tidak dikunci organisasi.",
-  "flows.actionInput.chat.conversation.create.id.hint": "Tentukan ID sendiri agar permintaan berulang hanya membuat satu percakapan.",
+  "flows.actionInput.chat.conversation.create.discoverable.hint":
+    "Izinkan anggota organisasi menemukan dan bergabung ke ruang. Tidak tersedia jika ada tamu.",
+  "flows.actionInput.chat.conversation.create.historyEnabled.hint":
+    "Atur status awal riwayat chat jika tidak dikunci organisasi.",
+  "flows.actionInput.chat.conversation.create.id.hint":
+    "Tentukan ID sendiri agar permintaan berulang hanya membuat satu percakapan.",
   "flows.actionInput.chat.conversation.create.kind.option.direct": "Percakapan pribadi",
   "flows.actionInput.chat.conversation.create.name.hint": "Masukkan nama ruang.",
   "flows.actionInput.chat.conversation.create.people.hint": "ID pengguna peserta lain.",
-  "flows.actionInput.chat.conversation.delete.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.conversation.get.checkTimeline.hint": "Periksa apakah halaman pesan teks biasa dalam cache bisa digunakan lagi.",
+  "flows.actionInput.chat.conversation.delete.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.conversation.get.checkTimeline.hint":
+    "Periksa apakah halaman pesan teks biasa dalam cache bisa digunakan lagi.",
   "flows.actionInput.chat.conversation.get.checkTimeline.label": "Periksa cache linimasa",
-  "flows.actionInput.chat.conversation.get.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.conversation.get.omitPreview.hint": "Lewati pratinjau pesan terakhir saat membaca linimasa secara terpisah.",
+  "flows.actionInput.chat.conversation.get.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.conversation.get.omitPreview.hint":
+    "Lewati pratinjau pesan terakhir saat membaca linimasa secara terpisah.",
   "flows.actionInput.chat.conversation.get.omitPreview.label": "Lewati pratinjau pesan",
-  "flows.actionInput.chat.conversation.history.set.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.conversation.history.set.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.conversation.history.set.historyEnabled.hint": "Aktifkan riwayat percakapan.",
-  "flows.actionInput.chat.conversation.join.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.conversation.leave.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.conversation.list.activityOnly.hint": "Jika hanya daftar ID yang diberikan, kembalikan aktivitas saat ini, pratinjau, dan status belum dibaca saja.",
-  "flows.actionInput.chat.conversation.list.ids.hint": "Muat ulang hanya percakapan terpilih dan abaikan yang tidak lagi terlihat.",
-  "flows.actionInput.chat.conversation.list.ids.itemHint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.conversation.list.idsOnly.hint": "Tanpa filter, hanya kembalikan ID yang terlihat sesuai urutan tampilan untuk pemuatan bertahap.",
+  "flows.actionInput.chat.conversation.join.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.conversation.leave.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.conversation.list.activityOnly.hint":
+    "Jika hanya daftar ID yang diberikan, kembalikan aktivitas saat ini, pratinjau, dan status belum dibaca saja.",
+  "flows.actionInput.chat.conversation.list.ids.hint":
+    "Muat ulang hanya percakapan terpilih dan abaikan yang tidak lagi terlihat.",
+  "flows.actionInput.chat.conversation.list.ids.itemHint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.conversation.list.idsOnly.hint":
+    "Tanpa filter, hanya kembalikan ID yang terlihat sesuai urutan tampilan untuk pemuatan bertahap.",
   "flows.actionInput.chat.conversation.list.kind.option.direct": "Percakapan pribadi",
-  "flows.actionInput.chat.conversation.list.limit.hint": "Kembalikan beberapa item pertama sesuai urutan tampilan. Kosongkan untuk semua.",
+  "flows.actionInput.chat.conversation.list.limit.hint":
+    "Kembalikan beberapa item pertama sesuai urutan tampilan. Kosongkan untuk semua.",
   "flows.actionInput.chat.conversation.list.starred.hint": "Tampilkan hanya percakapan berbintang.",
   "flows.actionInput.chat.conversation.list.unread.hint": "Tampilkan hanya percakapan dengan pesan belum dibaca.",
-  "flows.actionInput.chat.conversation.update.allowsGuests.hint": "Hanya false. Izin tamu hanya dapat diatur saat pembuatan.",
-  "flows.actionInput.chat.conversation.update.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label": "Izinkan anggota menyebut sekretarisnya dengan @",
-  "flows.actionInput.chat.conversation.update.space.hint": "Ubah percakapan grup menjadi ruang dengan nama yang ditentukan.",
+  "flows.actionInput.chat.conversation.update.allowsGuests.hint":
+    "Hanya false. Izin tamu hanya dapat diatur saat pembuatan.",
+  "flows.actionInput.chat.conversation.update.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label":
+    "Izinkan anggota menyebut sekretarisnya dengan @",
+  "flows.actionInput.chat.conversation.update.space.hint":
+    "Ubah percakapan grup menjadi ruang dengan nama yang ditentukan.",
   "flows.actionInput.chat.digest.get.conversation.hint": "Masukkan ID percakapan ruang.",
-  "flows.actionInput.chat.digest.set.at.hint": "Masukkan waktu pembuatan dalam zona waktu organisasi dengan format HH:MM.",
+  "flows.actionInput.chat.digest.set.at.hint":
+    "Masukkan waktu pembuatan dalam zona waktu organisasi dengan format HH:MM.",
   "flows.actionInput.chat.digest.set.conversation.hint": "Masukkan ID percakapan ruang.",
   "flows.actionInput.chat.digest.subscribe.conversation.hint": "Masukkan ID percakapan ruang.",
   "flows.actionInput.chat.direct.find.user.hint": "Masukkan ID pengguna lain.",
   "flows.actionInput.chat.faq.list.conversation.hint": "Masukkan ID percakapan ruang.",
   "flows.actionInput.chat.faq.update.conversation.hint": "Masukkan ID percakapan ruang.",
-  "flows.actionInput.chat.file.check.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.file.grant.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.file.check.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.file.grant.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.file.grant.file.hint": "ID satu file yang izin akses percakapannya akan diubah.",
   "flows.actionInput.chat.file.grant.files.hint": "Daftar ID file yang izin akses percakapannya akan diubah.",
-  "flows.actionInput.chat.file.grant.remove.hint": "Cabut akses percakapan ke file. Harus menjadi pemilik atau pengelola file.",
-  "flows.actionInput.chat.file.grant.role.hint": "Pilih pelihat, pemberi komentar, atau editor. Opsional saat mencabut akses.",
-  "flows.actionInput.chat.file.grant.scope.hint": "Beri akses ke seluruh percakapan (default) atau hanya anggota yang belum dapat membuka file.",
+  "flows.actionInput.chat.file.grant.remove.hint":
+    "Cabut akses percakapan ke file. Harus menjadi pemilik atau pengelola file.",
+  "flows.actionInput.chat.file.grant.role.hint":
+    "Pilih pelihat, pemberi komentar, atau editor. Opsional saat mencabut akses.",
+  "flows.actionInput.chat.file.grant.scope.hint":
+    "Beri akses ke seluruh percakapan (default) atau hanya anggota yang belum dapat membuka file.",
   "flows.actionInput.chat.file.grant.to.hint": "Pilih penerima akses. Setara dengan scope.",
   "flows.actionInput.chat.file.grant.to.label": "Penerima izin",
-  "flows.actionInput.chat.file.list.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.flowmessage.send.recipients.hint": "Tentukan penerima atau gunakan kolom sebelumnya. Diri sendiri hanya dapat dipilih di alur pribadi.",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint": "Ambil ID anggota, percakapan, tujuan, atau orang luar dari hasil pencarian penerima.",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint": "Tujuan Anda di platform eksternal, misalnya “Saya di Feishu”. Kosongkan jika mengirim ke diri sendiri di akun saat ini.",
-  "flows.actionInput.chat.flowmessage.send.text.hint": "Hanya teks akhir yang dikirim. Sisipkan kolom yang diperlukan. Data alur lainnya tetap di ruang kerja.",
-  "flows.actionInput.chat.forward.preview.recipients.hint": "Kirim hanya sekali per tujuan. Opsi salinan untuk tujuan yang sama harus cocok.",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint": "Ambil ID anggota, percakapan, tujuan, atau orang luar dari hasil pencarian penerima.",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint": "Tujuan Anda di platform eksternal, misalnya “Saya di Feishu”. Kosongkan jika mengirim ke diri sendiri di akun saat ini.",
-  "flows.actionInput.chat.forwardrule.create.operation.hint": "ID operasi khusus. Mencoba lagi dengan pilihan sama mengembalikan aturan awal meski dijeda.",
-  "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint": "Izinkan teks asli dari percakapan pribadi eksternal tertentu masuk ke ruang ini.",
+  "flows.actionInput.chat.file.list.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.flowmessage.send.recipients.hint":
+    "Tentukan penerima atau gunakan kolom sebelumnya. Diri sendiri hanya dapat dipilih di alur pribadi.",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint":
+    "Ambil ID anggota, percakapan, tujuan, atau orang luar dari hasil pencarian penerima.",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
+    "Tujuan Anda di platform eksternal, misalnya “Saya di Feishu”. Kosongkan jika mengirim ke diri sendiri di akun saat ini.",
+  "flows.actionInput.chat.flowmessage.send.text.hint":
+    "Hanya teks akhir yang dikirim. Sisipkan kolom yang diperlukan. Data alur lainnya tetap di ruang kerja.",
+  "flows.actionInput.chat.forward.preview.recipients.hint":
+    "Kirim hanya sekali per tujuan. Opsi salinan untuk tujuan yang sama harus cocok.",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint":
+    "Ambil ID anggota, percakapan, tujuan, atau orang luar dari hasil pencarian penerima.",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint":
+    "Tujuan Anda di platform eksternal, misalnya “Saya di Feishu”. Kosongkan jika mengirim ke diri sendiri di akun saat ini.",
+  "flows.actionInput.chat.forwardrule.create.operation.hint":
+    "ID operasi khusus. Mencoba lagi dengan pilihan sama mengembalikan aturan awal meski dijeda.",
+  "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint":
+    "Izinkan teks asli dari percakapan pribadi eksternal tertentu masuk ke ruang ini.",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.label": "Terima teks asli percakapan pribadi eksternal",
-  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint": "Pengiriman teks juga melalui bot kanal pribadi yang diverifikasi terpisah memerlukan persetujuan eksplisit pengelola.",
+  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint":
+    "Pengiriman teks juga melalui bot kanal pribadi yang diverifikasi terpisah memerlukan persetujuan eksplisit pengelola.",
   "flows.actionInput.chat.forwardrule.list.incomingOnly.hint": "Hanya kembalikan pasangan kanal pribadi yang aktif.",
   "flows.actionInput.chat.forwardrule.list.rule.hint": "Kembalikan aturan ini saja jika termasuk dalam percakapan.",
   "flows.actionInput.chat.inactive.scan.days.hint": "Anda dapat mengatur ambang ketidakaktifan dalam hari.",
-  "flows.actionInput.chat.invitation.respond.accept.hint": "Pilih Ya untuk menerima dan bergabung ke percakapan, atau Tidak untuk menolak.",
+  "flows.actionInput.chat.invitation.respond.accept.hint":
+    "Pilih Ya untuk menerima dan bergabung ke percakapan, atau Tidak untuk menolak.",
   "flows.actionInput.chat.invitation.respond.invitation.hint": "Ambil ID undangan tertunda dari daftar undangan.",
   "flows.actionInput.chat.join.request.conversation.hint": "Ambil ID ruang dari daftar ruang yang dapat ditemukan.",
   "flows.actionInput.chat.join.request.message.hint": "Anda dapat meninggalkan catatan bagi pengelola ruang.",
-  "flows.actionInput.chat.link.preview.conversation.hint": "ID percakapan tujuan opsional untuk memeriksa aturan tamu dan enkripsi.",
+  "flows.actionInput.chat.link.preview.conversation.hint":
+    "ID percakapan tujuan opsional untuk memeriksa aturan tamu dan enkripsi.",
   "flows.actionInput.chat.link.preview.url.hint": "Masukkan tautan HTTPS eksternal untuk dipratinjau.",
-  "flows.actionInput.chat.link.resolve.conversation.hint": "ID percakapan dapat menambahkan izin percakapan dan jumlah orang tanpa akses ke kartu file.",
+  "flows.actionInput.chat.link.resolve.conversation.hint":
+    "ID percakapan dapat menambahkan izin percakapan dan jumlah orang tanpa akses ke kartu file.",
   "flows.actionInput.chat.link.resolve.urls.hint": "Masukkan tautan ruang kerja yang akan diproses dengan izin Anda.",
   "flows.actionInput.chat.meeting.confirm.agenda.hint": "Anda dapat memperbarui agenda rapat.",
-  "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint": "Tunjuk agen ruang kerja penyelenggara untuk memandu rapat.",
+  "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint":
+    "Tunjuk agen ruang kerja penyelenggara untuk memandu rapat.",
   "flows.actionInput.chat.meeting.confirm.conversation.hint": "Masukkan ID ruang chat.",
   "flows.actionInput.chat.meeting.confirm.meeting.hint": "Masukkan ID usulan rapat.",
-  "flows.actionInput.chat.meeting.confirm.minutesShare.hint": "Notula yang dikirim ke ruang dapat dilihat secara default. Anda juga dapat mengizinkan pengeditan.",
-  "flows.actionInput.chat.meeting.confirm.reviewMinutesFirst.hint": "Tunggu penyelenggara meninjau dan memublikasikan notula secara manual, tanpa publikasi otomatis.",
+  "flows.actionInput.chat.meeting.confirm.minutesShare.hint":
+    "Notula yang dikirim ke ruang dapat dilihat secara default. Anda juga dapat mengizinkan pengeditan.",
+  "flows.actionInput.chat.meeting.confirm.reviewMinutesFirst.hint":
+    "Tunggu penyelenggara meninjau dan memublikasikan notula secara manual, tanpa publikasi otomatis.",
   "flows.actionInput.chat.meeting.confirm.slot.hint": "Masukkan indeks slot terpilih mulai dari 0.",
   "flows.actionInput.chat.meeting.confirm.title.hint": "Anda dapat mengubah judul rapat.",
   "flows.actionInput.chat.meeting.list.limit.hint": "Secara default, menampilkan maksimal 50 rapat.",
   "flows.actionInput.chat.meeting.list.thread.hint": "Anda dapat memfilter menurut ID pesan awal utas.",
   "flows.actionInput.chat.meeting.minutes.post.actionItems.hint": "Cantumkan tindak lanjut rapat.",
   "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "Masukkan keputusan yang dibuat dalam rapat.",
-  "flows.actionInput.chat.meeting.minutes.post.file.hint": "Anda dapat menentukan ID dokumen notula yang ada. Jika kosong dan Office terpasang, dokumen baru dibuat dari poin utama.",
-  "flows.actionInput.chat.meeting.minutes.post.share.hint": "Secara default, anggota ruang dapat melihat notula. Anda juga dapat mengizinkan pengeditan.",
+  "flows.actionInput.chat.meeting.minutes.post.file.hint":
+    "Anda dapat menentukan ID dokumen notula yang ada. Jika kosong dan Office terpasang, dokumen baru dibuat dari poin utama.",
+  "flows.actionInput.chat.meeting.minutes.post.share.hint":
+    "Secara default, anggota ruang dapat melihat notula. Anda juga dapat mengizinkan pengeditan.",
   "flows.actionInput.chat.meeting.minutes.post.summary.hint": "Ringkasan singkat opsional.",
-  "flows.actionInput.chat.meeting.propose.agenda.hint": "Agenda opsional. Secara default, draf dibuat dari pesan utas yang visibilitasnya sudah diperiksa.",
+  "flows.actionInput.chat.meeting.propose.agenda.hint":
+    "Agenda opsional. Secara default, draf dibuat dari pesan utas yang visibilitasnya sudah diperiksa.",
   "flows.actionInput.chat.meeting.propose.conversation.hint": "Masukkan ID ruang chat.",
   "flows.actionInput.chat.meeting.propose.durationMinutes.hint": "Durasi rapat default 30 menit.",
   "flows.actionInput.chat.meeting.propose.from.hint": "Secara default, cari mulai sekarang.",
   "flows.actionInput.chat.meeting.propose.people.hint": "Secara default, undang semua anggota aktif ruang selain tamu.",
-  "flows.actionInput.chat.meeting.propose.thread.hint": "ID pesan awal opsional. Jika kosong, jajak pendapat memulai utas baru.",
+  "flows.actionInput.chat.meeting.propose.thread.hint":
+    "ID pesan awal opsional. Jika kosong, jajak pendapat memulai utas baru.",
   "flows.actionInput.chat.meeting.propose.title.hint": "Judul rapat opsional.",
   "flows.actionInput.chat.meeting.propose.to.hint": "Secara default, cari hingga 7 hari setelah waktu mulai.",
   "flows.actionInput.chat.meeting.vote.conversation.hint": "Masukkan ID ruang chat.",
   "flows.actionInput.chat.meeting.vote.meeting.hint": "Ambil ID usulan dari usulan rapat atau daftar rapat.",
   "flows.actionInput.chat.meeting.vote.slot.hint": "Masukkan indeks usulan waktu yang akan dipilih, mulai dari 0.",
   "flows.actionInput.chat.meeting.vote.vote.hint": "Defaultnya mendukung. Pilih Tidak untuk menarik suara.",
-  "flows.actionInput.chat.member.add.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.member.add.history.hint": "Pilih riwayat yang dapat dilihat anggota baru. Anda dapat membatasinya ke beberapa pesan terbaru.",
+  "flows.actionInput.chat.member.add.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.member.add.history.hint":
+    "Pilih riwayat yang dapat dilihat anggota baru. Anda dapat membatasinya ke beberapa pesan terbaru.",
   "flows.actionInput.chat.member.add.people.hint": "Ambil ID pengguna dari daftar anggota organisasi.",
-  "flows.actionInput.chat.member.list.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.member.remove.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.member.list.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.member.remove.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.member.remove.user.hint": "Masukkan ID pengguna yang akan dihapus.",
-  "flows.actionInput.chat.member.update.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.member.update.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.member.update.user.hint": "Masukkan ID pengguna yang perannya akan diubah.",
-  "flows.actionInput.chat.message.cards.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.message.cards.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.message.cards.messages.itemHint": "Ambil ID pesan dari daftar pesan.",
   "flows.actionInput.chat.message.cards.messages.label": "Daftar ID pesan",
-  "flows.actionInput.chat.message.edit.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.message.edit.linkPreview.description.hint": "Deskripsi singkat opsional dari metadata halaman.",
-  "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint": "Jika ada, masukkan jalur favicon raster di cache ruang kerja.",
-  "flows.actionInput.chat.message.edit.linkPreview.hint": "Perbarui pratinjau atau isi null untuk menghapusnya. Jika kosong, pratinjau dipertahankan kecuali tautan berubah, lalu diambil ulang.",
-  "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint": "Masukkan kunci penyimpanan gambar pratinjau di ruang kerja.",
+  "flows.actionInput.chat.message.edit.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.message.edit.linkPreview.description.hint":
+    "Deskripsi singkat opsional dari metadata halaman.",
+  "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint":
+    "Jika ada, masukkan jalur favicon raster di cache ruang kerja.",
+  "flows.actionInput.chat.message.edit.linkPreview.hint":
+    "Perbarui pratinjau atau isi null untuk menghapusnya. Jika kosong, pratinjau dipertahankan kecuali tautan berubah, lalu diambil ulang.",
+  "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint":
+    "Masukkan kunci penyimpanan gambar pratinjau di ruang kerja.",
   "flows.actionInput.chat.message.edit.linkPreview.siteName.hint": "Nama situs atau host halaman eksternal.",
-  "flows.actionInput.chat.message.edit.linkPreview.title.hint": "Judul halaman dari Open Graph, kartu Twitter, atau tag title HTML.",
+  "flows.actionInput.chat.message.edit.linkPreview.title.hint":
+    "Judul halaman dari Open Graph, kartu Twitter, atau tag title HTML.",
   "flows.actionInput.chat.message.edit.linkPreview.url.hint": "URL HTTPS eksternal yang dipratinjau.",
-  "flows.actionInput.chat.message.edit.links.hint": "Maksimal 5 tautan ruang kerja yang dipertahankan setelah diedit, secara default diambil dari teks.",
-  "flows.actionInput.chat.message.edit.links.item.ref.type.hint": "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
+  "flows.actionInput.chat.message.edit.links.hint":
+    "Maksimal 5 tautan ruang kerja yang dipertahankan setelah diedit, secara default diambil dari teks.",
+  "flows.actionInput.chat.message.edit.links.item.ref.type.hint":
+    "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.id.hint": "Masukkan ID posisi dalam sumber daya.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.kind.hint": "Pilih jenis posisi, seperti pesan, komentar, baris, atau tugas.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.id.hint": "Masukkan ID entri direktori atau konektor yang diizinkan.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint": "Pilih orang, grup, agen anggota, konektor yang diizinkan, atau agen ruang yang dipublikasikan.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.hint": "Masukkan sumber daya tempat penyebutan terjadi.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint": "Tentukan tipe sumber daya, misalnya chat.conversation atau drive.file.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.kind.hint":
+    "Pilih jenis posisi, seperti pesan, komentar, baris, atau tugas.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.id.hint":
+    "Masukkan ID entri direktori atau konektor yang diizinkan.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint":
+    "Pilih orang, grup, agen anggota, konektor yang diizinkan, atau agen ruang yang dipublikasikan.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.hint":
+    "Masukkan sumber daya tempat penyebutan terjadi.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint":
+    "Tentukan tipe sumber daya, misalnya chat.conversation atau drive.file.",
   "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "Sebut sekretaris sendiri",
   "flows.actionInput.chat.message.edit.message.hint": "Ambil ID pesan dari daftar pesan.",
-  "flows.actionInput.chat.message.forward.recipients.hint": "Kirim hanya sekali per tujuan. Opsi salinan untuk tujuan yang sama harus cocok.",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint": "Ambil ID anggota, percakapan, tujuan, atau orang luar dari hasil pencarian penerima.",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint": "Tujuan Anda di platform eksternal, misalnya “Saya di Feishu”. Kosongkan jika mengirim ke diri sendiri di akun saat ini.",
-  "flows.actionInput.chat.message.get.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.message.get.forAssistant.hint": "Setelah membaca, periksa lagi izin dan versi, lalu laporkan apakah Anda disebut dan sudah membalas.",
+  "flows.actionInput.chat.message.forward.recipients.hint":
+    "Kirim hanya sekali per tujuan. Opsi salinan untuk tujuan yang sama harus cocok.",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint":
+    "Ambil ID anggota, percakapan, tujuan, atau orang luar dari hasil pencarian penerima.",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint":
+    "Tujuan Anda di platform eksternal, misalnya “Saya di Feishu”. Kosongkan jika mengirim ke diri sendiri di akun saat ini.",
+  "flows.actionInput.chat.message.get.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.message.get.forAssistant.hint":
+    "Setelah membaca, periksa lagi izin dan versi, lalu laporkan apakah Anda disebut dan sudah membalas.",
   "flows.actionInput.chat.message.get.message.hint": "Ambil ID pesan dari daftar pesan.",
   "flows.actionInput.chat.message.list.after.hint": "Baca pesan setelah posisi ini.",
   "flows.actionInput.chat.message.list.around.hint": "Baca isi sebelum dan sesudah pesan ini.",
   "flows.actionInput.chat.message.list.before.hint": "Baca pesan sebelum posisi ini.",
-  "flows.actionInput.chat.message.list.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.message.list.deferCards.hint": "Linimasa utama menampilkan jumlah file dan tautan ruang kerja yang menunggu dimuat. Gunakan chat.message.cards untuk detailnya nanti.",
+  "flows.actionInput.chat.message.list.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.message.list.deferCards.hint":
+    "Linimasa utama menampilkan jumlah file dan tautan ruang kerja yang menunggu dimuat. Gunakan chat.message.cards untuk detailnya nanti.",
   "flows.actionInput.chat.message.list.deferCards.label": "Tunda pemuatan kartu",
   "flows.actionInput.chat.message.list.forAssistant.hint": "Tolak percakapan terenkripsi saat membaca untuk model.",
-  "flows.actionInput.chat.message.list.knownVersions.hint": "Untuk 50 pesan terbaru dengan pemuatan kartu ditunda, kirim [] dahulu, lalu nomor versi tidak kosong yang disimpan lokal. Respons tanpa versi memuat halaman lengkap.",
+  "flows.actionInput.chat.message.list.knownVersions.hint":
+    "Untuk 50 pesan terbaru dengan pemuatan kartu ditunda, kirim [] dahulu, lalu nomor versi tidak kosong yang disimpan lokal. Respons tanpa versi memuat halaman lengkap.",
   "flows.actionInput.chat.message.list.knownVersions.label": "Versi pesan dalam cache",
   "flows.actionInput.chat.message.list.thread.hint": "Masukkan pesan awal untuk membaca seluruh utas.",
-  "flows.actionInput.chat.message.list.unreadOnly.hint": "Baca hanya pesan dan balasan utas yang diikuti yang belum dibaca tanpa menandainya dibaca. Kosongkan utas dan posisi halaman.",
-  "flows.actionInput.chat.message.list.windowToken.hint": "Untuk 50 pesan terbaru dengan pemuatan kartu ditunda, token dapat menggantikan daftar versi. Kirim string kosong dahulu, lalu token pesan dalam cache. Tanpa token valid, halaman lengkap dikembalikan.",
+  "flows.actionInput.chat.message.list.unreadOnly.hint":
+    "Baca hanya pesan dan balasan utas yang diikuti yang belum dibaca tanpa menandainya dibaca. Kosongkan utas dan posisi halaman.",
+  "flows.actionInput.chat.message.list.windowToken.hint":
+    "Untuk 50 pesan terbaru dengan pemuatan kartu ditunda, token dapat menggantikan daftar versi. Kirim string kosong dahulu, lalu token pesan dalam cache. Tanpa token valid, halaman lengkap dikembalikan.",
   "flows.actionInput.chat.message.list.windowToken.label": "Token cache pesan",
-  "flows.actionInput.chat.message.locate.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.message.locate.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.message.locate.message.hint": "Ambil ID pesan dari daftar pesan.",
   "flows.actionInput.chat.message.locate.thread.hint": "Pesan awal utas.",
   "flows.actionInput.chat.message.pin.conversation.hint": "ID percakapan opsional, secara default diambil dari pesan.",
   "flows.actionInput.chat.message.pin.message.hint": "Masukkan ID pesan yang akan disematkan.",
   "flows.actionInput.chat.message.pin.note.hint": "Anda dapat menjelaskan alasan penyematan secara singkat.",
-  "flows.actionInput.chat.message.remove.conversation.hint": "ID percakapan opsional, secara default diambil dari pesan.",
+  "flows.actionInput.chat.message.remove.conversation.hint":
+    "ID percakapan opsional, secara default diambil dari pesan.",
   "flows.actionInput.chat.message.remove.message.hint": "Ambil ID pesan dari daftar pesan.",
-  "flows.actionInput.chat.message.search.after.hint": "Batas awal waktu pengiriman inklusif, stempel waktu Unix dalam milidetik.",
+  "flows.actionInput.chat.message.search.after.hint":
+    "Batas awal waktu pengiriman inklusif, stempel waktu Unix dalam milidetik.",
   "flows.actionInput.chat.message.search.before.hint": "Tampilkan hanya pesan yang dikirim sebelum waktu ini.",
-  "flows.actionInput.chat.message.search.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.message.search.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.message.search.cursor.hint": "Masukkan posisi lanjutan dari hasil sebelumnya.",
-  "flows.actionInput.chat.message.search.groupBy.hint": "Hapus duplikat pesan awal per halaman dan sertakan balasan yang cocok. Gabungkan halaman berikutnya berdasarkan ID pesan awal.",
-  "flows.actionInput.chat.message.search.query.hint": "Masukkan kata pencarian. Kosongkan jika hanya menelusuri menurut tipe.",
+  "flows.actionInput.chat.message.search.groupBy.hint":
+    "Hapus duplikat pesan awal per halaman dan sertakan balasan yang cocok. Gabungkan halaman berikutnya berdasarkan ID pesan awal.",
+  "flows.actionInput.chat.message.search.query.hint":
+    "Masukkan kata pencarian. Kosongkan jika hanya menelusuri menurut tipe.",
   "flows.actionInput.chat.message.search.sender.hint": "Hanya tampilkan pesan dari pengguna ini.",
   "flows.actionInput.chat.message.search.type.hint": "Filter menurut teks, gambar, video, tautan, atau file.",
-  "flows.actionInput.chat.message.send.clip.hint": "Lampirkan satu rekaman kamera sendiri yang sudah diunggah. Cantumkan durasi dan ukuran serta patuhi izin dan batas durasi pesan video pengirim.",
+  "flows.actionInput.chat.message.send.clip.hint":
+    "Lampirkan satu rekaman kamera sendiri yang sudah diunggah. Cantumkan durasi dan ukuran serta patuhi izin dan batas durasi pesan video pengirim.",
   "flows.actionInput.chat.message.send.clip.label": "Pesan video",
-  "flows.actionInput.chat.message.send.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.message.send.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.message.send.everyone.hint": "Sama dengan menyebut semua orang lewat @all dalam teks.",
-  "flows.actionInput.chat.message.send.expectedUser.hint": "Tolak pengiriman jika pengguna yang masuk berubah sejak pesan ditulis.",
-  "flows.actionInput.chat.message.send.expectedWorkspace.hint": "Tolak pengiriman jika organisasi aktif berubah sejak pesan ditulis.",
+  "flows.actionInput.chat.message.send.expectedUser.hint":
+    "Tolak pengiriman jika pengguna yang masuk berubah sejak pesan ditulis.",
+  "flows.actionInput.chat.message.send.expectedWorkspace.hint":
+    "Tolak pengiriman jika organisasi aktif berubah sejak pesan ditulis.",
   "flows.actionInput.chat.message.send.files.hint": "Pilih ID file Drive yang dapat Anda buka dari daftar file.",
-  "flows.actionInput.chat.message.send.id.hint": "Gunakan 8 hingga 64 huruf, angka, tanda hubung, atau garis bawah. Pakai ID yang sama saat mencoba lagi agar tidak terkirim dua kali.",
-  "flows.actionInput.chat.message.send.linkPreview.description.hint": "Deskripsi singkat opsional dari metadata halaman.",
-  "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint": "Jika ada, masukkan jalur favicon raster di cache ruang kerja.",
-  "flows.actionInput.chat.message.send.linkPreview.hint": "Anda dapat melampirkan pratinjau tautan HTTPS eksternal. Isi null jika dihapus sebelum mengirim.",
-  "flows.actionInput.chat.message.send.linkPreview.imageKey.hint": "Masukkan kunci penyimpanan gambar pratinjau di ruang kerja.",
+  "flows.actionInput.chat.message.send.id.hint":
+    "Gunakan 8 hingga 64 huruf, angka, tanda hubung, atau garis bawah. Pakai ID yang sama saat mencoba lagi agar tidak terkirim dua kali.",
+  "flows.actionInput.chat.message.send.linkPreview.description.hint":
+    "Deskripsi singkat opsional dari metadata halaman.",
+  "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint":
+    "Jika ada, masukkan jalur favicon raster di cache ruang kerja.",
+  "flows.actionInput.chat.message.send.linkPreview.hint":
+    "Anda dapat melampirkan pratinjau tautan HTTPS eksternal. Isi null jika dihapus sebelum mengirim.",
+  "flows.actionInput.chat.message.send.linkPreview.imageKey.hint":
+    "Masukkan kunci penyimpanan gambar pratinjau di ruang kerja.",
   "flows.actionInput.chat.message.send.linkPreview.siteName.hint": "Nama situs atau host halaman eksternal.",
-  "flows.actionInput.chat.message.send.linkPreview.title.hint": "Judul halaman dari Open Graph, kartu Twitter, atau tag title HTML.",
+  "flows.actionInput.chat.message.send.linkPreview.title.hint":
+    "Judul halaman dari Open Graph, kartu Twitter, atau tag title HTML.",
   "flows.actionInput.chat.message.send.linkPreview.url.hint": "URL HTTPS eksternal yang dipratinjau.",
-  "flows.actionInput.chat.message.send.links.hint": "Lampirkan tautan sumber daya ruang kerja sebagai kartu. Server memproses ulang dan menyimpan maksimal 5. Jika kosong, tautan diambil dari teks.",
-  "flows.actionInput.chat.message.send.links.item.ref.type.hint": "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
-  "flows.actionInput.chat.message.send.meeting.hint": "Masukkan judul dan tautan bergabung ke rapat. Waktu dan agenda opsional.",
+  "flows.actionInput.chat.message.send.links.hint":
+    "Lampirkan tautan sumber daya ruang kerja sebagai kartu. Server memproses ulang dan menyimpan maksimal 5. Jika kosong, tautan diambil dari teks.",
+  "flows.actionInput.chat.message.send.links.item.ref.type.hint":
+    "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
+  "flows.actionInput.chat.message.send.meeting.hint":
+    "Masukkan judul dan tautan bergabung ke rapat. Waktu dan agenda opsional.",
   "flows.actionInput.chat.message.send.mentions.item.ref.anchor.id.hint": "Masukkan ID posisi dalam sumber daya.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.kind.hint": "Pilih jenis posisi, seperti pesan, komentar, baris, atau tugas.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.id.hint": "Masukkan ID entri direktori atau konektor yang diizinkan.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint": "Pilih orang, grup, agen anggota, konektor yang diizinkan, atau agen ruang yang dipublikasikan.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.resource.hint": "Masukkan sumber daya tempat penyebutan terjadi.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint": "Tentukan tipe sumber daya, misalnya chat.conversation atau drive.file.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.kind.hint":
+    "Pilih jenis posisi, seperti pesan, komentar, baris, atau tugas.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.id.hint":
+    "Masukkan ID entri direktori atau konektor yang diizinkan.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint":
+    "Pilih orang, grup, agen anggota, konektor yang diizinkan, atau agen ruang yang dipublikasikan.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.resource.hint":
+    "Masukkan sumber daya tempat penyebutan terjadi.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint":
+    "Tentukan tipe sumber daya, misalnya chat.conversation atau drive.file.",
   "flows.actionInput.chat.message.send.mentions.item.secretary.label": "Sebut sekretaris sendiri",
-  "flows.actionInput.chat.message.send.quote.hint": "Anda dapat mengutip pesan yang bisa dibaca dalam percakapan ini. Kutipan saja tidak membuat utas.",
-  "flows.actionInput.chat.message.send.share.hint": "Bagikan file saat mengirim. Anggota hanya dapat melihat atau mengedit selama masih dalam percakapan.",
+  "flows.actionInput.chat.message.send.quote.hint":
+    "Anda dapat mengutip pesan yang bisa dibaca dalam percakapan ini. Kutipan saja tidak membuat utas.",
+  "flows.actionInput.chat.message.send.share.hint":
+    "Bagikan file saat mengirim. Anggota hanya dapat melihat atau mengedit selama masih dalam percakapan.",
   "flows.actionInput.chat.message.send.thread.hint": "Masukkan pesan awal utas yang akan dibalas.",
-  "flows.actionInput.chat.message.star.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.message.star.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.message.star.message.hint": "Ambil ID pesan dari daftar pesan.",
-  "flows.actionInput.chat.message.to.inbox.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.message.to.inbox.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.message.to.inbox.message.hint": "Ambil ID pesan dari daftar pesan.",
-  "flows.actionInput.chat.message.to.task.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.message.to.task.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.message.to.task.message.hint": "Ambil ID pesan dari daftar pesan.",
-  "flows.actionInput.chat.message.unpin.conversation.hint": "ID percakapan opsional, secara default diambil dari pesan.",
+  "flows.actionInput.chat.message.unpin.conversation.hint":
+    "ID percakapan opsional, secara default diambil dari pesan.",
   "flows.actionInput.chat.message.unpin.message.hint": "Masukkan ID pesan yang sematannya akan dilepas.",
-  "flows.actionInput.chat.message.unstar.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.message.unstar.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.message.unstar.message.hint": "Ambil ID pesan dari daftar pesan.",
   "flows.actionInput.chat.notification.get.notification.hint": "Masukkan ID notifikasi.",
   "flows.actionInput.chat.pin.list.conversation.hint": "Masukkan ID percakapan.",
-  "flows.actionInput.chat.poll.create.anonymous.hint": "Jika aktif, suara tidak dikaitkan dengan identitas pemilih dan identitas disembunyikan dari semua orang. Defaultnya nonaktif.",
-  "flows.actionInput.chat.poll.create.closeInMinutes.hint": "Anda dapat mengatur menit hingga jajak pendapat ditutup otomatis.",
-  "flows.actionInput.chat.poll.create.closesAt.hint": "Waktu opsional dalam ISO 8601 untuk menutup jajak pendapat dan memublikasikan hasil secara otomatis.",
+  "flows.actionInput.chat.poll.create.anonymous.hint":
+    "Jika aktif, suara tidak dikaitkan dengan identitas pemilih dan identitas disembunyikan dari semua orang. Defaultnya nonaktif.",
+  "flows.actionInput.chat.poll.create.closeInMinutes.hint":
+    "Anda dapat mengatur menit hingga jajak pendapat ditutup otomatis.",
+  "flows.actionInput.chat.poll.create.closesAt.hint":
+    "Waktu opsional dalam ISO 8601 untuk menutup jajak pendapat dan memublikasikan hasil secara otomatis.",
   "flows.actionInput.chat.poll.create.conversation.hint": "Masukkan ID percakapan atau ruang.",
-  "flows.actionInput.chat.poll.create.multiple.hint": "Defaultnya satu pilihan. Aktifkan untuk mengizinkan beberapa pilihan.",
+  "flows.actionInput.chat.poll.create.multiple.hint":
+    "Defaultnya satu pilihan. Aktifkan untuk mengizinkan beberapa pilihan.",
   "flows.actionInput.chat.poll.create.options.hint": "Masukkan 2 hingga 10 pilihan berbeda.",
   "flows.actionInput.chat.poll.create.question.hint": "Masukkan pertanyaan jajak pendapat.",
-  "flows.actionInput.chat.poll.create.thread.hint": "ID pesan awal utas tempat memublikasikan jajak pendapat, opsional.",
+  "flows.actionInput.chat.poll.create.thread.hint":
+    "ID pesan awal utas tempat memublikasikan jajak pendapat, opsional.",
   "flows.actionInput.chat.poll.list.state.hint": "Anda dapat memfilter berdasarkan status jajak pendapat.",
   "flows.actionInput.chat.poll.list.state.option.open": "Berlangsung",
   "flows.actionInput.chat.poll.vote.options.hint": "Masukkan indeks opsi yang dipilih mulai dari 0.",
   "flows.actionInput.chat.poll.vote.poll.hint": "Masukkan ID jajak pendapat.",
-  "flows.actionInput.chat.preference.update.blocked.hint": "Blokir atau buka blokir lawan bicara pribadi. Pemblokiran mencegah pesan langsung dua arah dan menciutkan kirimannya di ruang bersama.",
+  "flows.actionInput.chat.preference.update.blocked.hint":
+    "Blokir atau buka blokir lawan bicara pribadi. Pemblokiran mencegah pesan langsung dua arah dan menciutkan kirimannya di ruang bersama.",
   "flows.actionInput.chat.preference.update.blocked.label": "Blokir lawan bicara",
-  "flows.actionInput.chat.preference.update.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint": "Jeda hingga stempel waktu Unix dalam milidetik. Isi null untuk memulihkan tingkat yang dipilih.",
-  "flows.actionInput.chat.preference.update.hidden.hint": "Sembunyikan atau pulihkan percakapan pribadi tanpa menghapus riwayat.",
+  "flows.actionInput.chat.preference.update.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint":
+    "Jeda hingga stempel waktu Unix dalam milidetik. Isi null untuk memulihkan tingkat yang dipilih.",
+  "flows.actionInput.chat.preference.update.hidden.hint":
+    "Sembunyikan atau pulihkan percakapan pribadi tanpa menghapus riwayat.",
   "flows.actionInput.chat.preference.update.muted.hint": "Bisukan atau aktifkan lagi notifikasi percakapan.",
   "flows.actionInput.chat.preference.update.notify.hint": "Pilih tingkat notifikasi percakapan.",
-  "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint": "Buat pratinjau tautan HTTPS eksternal yang Anda kirim.",
-  "flows.actionInput.chat.preference.update.pausedUntil.hint": "Masukkan akhir mode senyap sebagai stempel waktu Unix dalam milidetik atau null untuk mengaktifkan notifikasi lagi.",
-  "flows.actionInput.chat.preference.update.pinned.hint": "Sematkan atau lepas percakapan di bagian atas, terlepas dari tanda bintang.",
-  "flows.actionInput.chat.preference.update.quickReactions.hint": "Simpan hingga 3 emoji reaksi cepat terbaru di semua perangkat.",
-  "flows.actionInput.chat.preference.update.readReceipts.hint": "Bagikan tanda baca pesan kepada orang yang dapat melihat pesan. Aktif secara default jika organisasi mengizinkan pilihan.",
+  "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint":
+    "Buat pratinjau tautan HTTPS eksternal yang Anda kirim.",
+  "flows.actionInput.chat.preference.update.pausedUntil.hint":
+    "Masukkan akhir mode senyap sebagai stempel waktu Unix dalam milidetik atau null untuk mengaktifkan notifikasi lagi.",
+  "flows.actionInput.chat.preference.update.pinned.hint":
+    "Sematkan atau lepas percakapan di bagian atas, terlepas dari tanda bintang.",
+  "flows.actionInput.chat.preference.update.quickReactions.hint":
+    "Simpan hingga 3 emoji reaksi cepat terbaru di semua perangkat.",
+  "flows.actionInput.chat.preference.update.readReceipts.hint":
+    "Bagikan tanda baca pesan kepada orang yang dapat melihat pesan. Aktif secara default jika organisasi mengizinkan pilihan.",
   "flows.actionInput.chat.preference.update.starred.hint": "Tambahkan atau hapus bintang percakapan.",
-  "flows.actionInput.chat.reaction.add.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.reaction.add.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.reaction.add.message.hint": "Ambil ID pesan dari daftar pesan.",
-  "flows.actionInput.chat.reaction.remove.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.reaction.remove.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.reaction.remove.message.hint": "Ambil ID pesan dari daftar pesan.",
-  "flows.actionInput.chat.read.mark.all.hint": "Tandai semua utas juga sebagai dibaca. Jika aktif, kosongkan utas dan pesan.",
-  "flows.actionInput.chat.read.mark.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.read.mark.all.hint":
+    "Tandai semua utas juga sebagai dibaca. Jika aktif, kosongkan utas dan pesan.",
+  "flows.actionInput.chat.read.mark.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.read.mark.message.hint": "Tandai dibaca hingga pesan ini, defaultnya pesan terbaru.",
   "flows.actionInput.chat.read.mark.thread.hint": "Masukkan pesan awal utas yang akan ditandai dibaca.",
-  "flows.actionInput.chat.receipt.list.after.hint": "Masukkan kursor berikutnya dari halaman tanda dibaca grup sebelumnya.",
-  "flows.actionInput.chat.receipt.list.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.receipt.list.messages.hint": "Untuk daftar pembaca, masukkan satu pesan grup. Untuk jumlah atau status, masukkan hingga 100 pesan Anda dalam satu percakapan.",
+  "flows.actionInput.chat.receipt.list.after.hint":
+    "Masukkan kursor berikutnya dari halaman tanda dibaca grup sebelumnya.",
+  "flows.actionInput.chat.receipt.list.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.receipt.list.messages.hint":
+    "Untuk daftar pembaca, masukkan satu pesan grup. Untuk jumlah atau status, masukkan hingga 100 pesan Anda dalam satu percakapan.",
   "flows.actionInput.chat.receipt.list.messages.itemHint": "Ambil ID pesan dari daftar pesan.",
-  "flows.actionInput.chat.receipt.list.status.hint": "Daftarkan anggota grup yang berbagi tanda dibaca menurut status baca. Halaman pertama memuat kedua jumlah. Belum dibaca berarti belum ada tanda yang dibagikan.",
+  "flows.actionInput.chat.receipt.list.status.hint":
+    "Daftarkan anggota grup yang berbagi tanda dibaca menurut status baca. Halaman pertama memuat kedua jumlah. Belum dibaca berarti belum ada tanda yang dibagikan.",
   "flows.actionInput.chat.receipt.list.status.option.read": "Dibaca",
-  "flows.actionInput.chat.receipt.list.summary.hint": "Hanya tampilkan hitungan untuk pesan grup yang Anda kirim. Kosongkan posisi halaman.",
-  "flows.actionInput.chat.recipient.search.from.hint": "Masukkan percakapan asal. Aturannya menentukan tujuan yang tersedia.",
+  "flows.actionInput.chat.receipt.list.summary.hint":
+    "Hanya tampilkan hitungan untuk pesan grup yang Anda kirim. Kosongkan posisi halaman.",
+  "flows.actionInput.chat.recipient.search.from.hint":
+    "Masukkan percakapan asal. Aturannya menentukan tujuan yang tersedia.",
   "flows.actionInput.chat.recipient.search.from.label": "Percakapan sumber",
   "flows.actionInput.chat.recipient.search.kinds.hint": "Pilih jenis yang diterima di sini. Defaultnya semua.",
   "flows.actionInput.chat.recipient.search.limit.hint": "Jumlah maksimum hasil, defaultnya 20.",
-  "flows.actionInput.chat.recipient.search.meName.hint": "Masukkan sebutan diri dalam bahasa saat ini untuk pencarian, misalnya “Saya”.",
-  "flows.actionInput.chat.recipient.search.message.hint": "Masukkan pesan yang diteruskan dari percakapan asal. Pesan dari platform eksternal hanya boleh diteruskan keluar ke platform asalnya.",
-  "flows.actionInput.chat.recipient.search.purpose.hint": "Defaultnya penerusan. Aturan memerlukan percakapan asal yang Anda kelola. Anda tidak bisa memilih diri sendiri pada aturan atau alur bersama.",
+  "flows.actionInput.chat.recipient.search.meName.hint":
+    "Masukkan sebutan diri dalam bahasa saat ini untuk pencarian, misalnya “Saya”.",
+  "flows.actionInput.chat.recipient.search.message.hint":
+    "Masukkan pesan yang diteruskan dari percakapan asal. Pesan dari platform eksternal hanya boleh diteruskan keluar ke platform asalnya.",
+  "flows.actionInput.chat.recipient.search.purpose.hint":
+    "Defaultnya penerusan. Aturan memerlukan percakapan asal yang Anda kelola. Anda tidak bisa memilih diri sendiri pada aturan atau alur bersama.",
   "flows.actionInput.chat.recipient.search.query.hint": "Kosongkan untuk menampilkan “Saya” dan percakapan terbaru.",
-  "flows.actionInput.chat.recipient.search.shared.hint": "Alur bersama organisasi memerlukan penerima tetap. Anda tidak dapat memilih diri sendiri.",
-  "flows.actionInput.chat.section.assign.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.section.assign.section.hint": "Masukkan ID bagian khusus tujuan atau null untuk kembali ke bagian default.",
+  "flows.actionInput.chat.recipient.search.shared.hint":
+    "Alur bersama organisasi memerlukan penerima tetap. Anda tidak dapat memilih diri sendiri.",
+  "flows.actionInput.chat.section.assign.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.section.assign.section.hint":
+    "Masukkan ID bagian khusus tujuan atau null untuk kembali ke bagian default.",
   "flows.actionInput.chat.section.create.name.hint": "Masukkan nama tampilan bagian.",
-  "flows.actionInput.chat.section.delete.section.hint": "Ambil ID bagian pribadi bilah sisi dari daftar bagian atau hasil pembuatan.",
+  "flows.actionInput.chat.section.delete.section.hint":
+    "Ambil ID bagian pribadi bilah sisi dari daftar bagian atau hasil pembuatan.",
   "flows.actionInput.chat.section.reorder.sections.hint": "Masukkan ID bagian sesuai urutan tampilan.",
   "flows.actionInput.chat.section.update.collapsed.hint": "Ciutkan bagian di bilah sisi.",
   "flows.actionInput.chat.section.update.name.hint": "Masukkan nama baru bagian.",
-  "flows.actionInput.chat.section.update.section.hint": "Ambil ID bagian pribadi bilah sisi dari daftar bagian atau hasil pembuatan.",
+  "flows.actionInput.chat.section.update.section.hint":
+    "Ambil ID bagian pribadi bilah sisi dari daftar bagian atau hasil pembuatan.",
   "flows.actionInput.chat.spacegroup.apply.add.hint": "Setelah ditautkan, otomatis undang anggota baru grup.",
   "flows.actionInput.chat.spacegroup.apply.add.label": "Undang otomatis anggota baru grup",
-  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.hint": "Periksa daftar penghapusan dan pencabutan di pratinjau sebelum mengonfirmasi.",
-  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.label": "Konfirmasi penghapusan anggota atau pencabutan undangan",
-  "flows.actionInput.chat.spacegroup.apply.conversation.hint": "Masukkan ID ruang yang Anda kelola. Kosongkan saat membuat ruang baru.",
+  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.hint":
+    "Periksa daftar penghapusan dan pencabutan di pratinjau sebelum mengonfirmasi.",
+  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.label":
+    "Konfirmasi penghapusan anggota atau pencabutan undangan",
+  "flows.actionInput.chat.spacegroup.apply.conversation.hint":
+    "Masukkan ID ruang yang Anda kelola. Kosongkan saat membuat ruang baru.",
   "flows.actionInput.chat.spacegroup.apply.groupId.hint": "Masukkan ID grup kolaborasi yang Anda kelola.",
   "flows.actionInput.chat.spacegroup.apply.mode.label": "Mode sinkronisasi anggota",
   "flows.actionInput.chat.spacegroup.apply.mode.option.incremental": "Pertahankan anggota lain",
   "flows.actionInput.chat.spacegroup.apply.mode.option.strict": "Khusus anggota grup",
   "flows.actionInput.chat.spacegroup.apply.mode.option.unlink": "Batalkan tautan",
   "flows.actionInput.chat.spacegroup.apply.name.hint": "Masukkan nama ruang yang akan dibuat.",
-  "flows.actionInput.chat.spacegroup.apply.remove.hint": "Hapus otomatis anggota yang keluar dari grup dari ruang hanya jika tidak ada jalur masuk lain.",
+  "flows.actionInput.chat.spacegroup.apply.remove.hint":
+    "Hapus otomatis anggota yang keluar dari grup dari ruang hanya jika tidak ada jalur masuk lain.",
   "flows.actionInput.chat.spacegroup.apply.token.hint": "Gunakan token dari pratinjau sinkronisasi ini.",
   "flows.actionInput.chat.spacegroup.list.groupId.hint": "Masukkan ID grup kolaborasi yang Anda kelola.",
   "flows.actionInput.chat.spacegroup.preview.add.hint": "Setelah ditautkan, otomatis undang anggota baru grup.",
   "flows.actionInput.chat.spacegroup.preview.add.label": "Undang otomatis anggota baru grup",
-  "flows.actionInput.chat.spacegroup.preview.conversation.hint": "Masukkan ID ruang yang Anda kelola. Kosongkan saat membuat ruang baru.",
+  "flows.actionInput.chat.spacegroup.preview.conversation.hint":
+    "Masukkan ID ruang yang Anda kelola. Kosongkan saat membuat ruang baru.",
   "flows.actionInput.chat.spacegroup.preview.groupId.hint": "Masukkan ID grup kolaborasi yang Anda kelola.",
   "flows.actionInput.chat.spacegroup.preview.mode.label": "Mode sinkronisasi anggota",
   "flows.actionInput.chat.spacegroup.preview.mode.option.incremental": "Pertahankan anggota lain",
   "flows.actionInput.chat.spacegroup.preview.mode.option.strict": "Khusus anggota grup",
   "flows.actionInput.chat.spacegroup.preview.mode.option.unlink": "Batalkan tautan",
   "flows.actionInput.chat.spacegroup.preview.name.hint": "Masukkan nama ruang yang akan dibuat.",
-  "flows.actionInput.chat.spacegroup.preview.remove.hint": "Hapus otomatis anggota yang keluar dari grup dari ruang hanya jika tidak ada jalur masuk lain.",
+  "flows.actionInput.chat.spacegroup.preview.remove.hint":
+    "Hapus otomatis anggota yang keluar dari grup dari ruang hanya jika tidak ada jalur masuk lain.",
   "flows.actionInput.chat.standup.compile.round.hint": "ID putaran rapat harian opsional. Defaultnya putaran terakhir.",
   "flows.actionInput.chat.standup.run.date.hint": "Format YYYY-MM-DD, defaultnya hari ini di zona waktu rapat harian.",
-  "flows.actionInput.chat.standup.set.businessCalendar.hint": "ID kalender kerja opsional untuk menentukan hari kerja dan libur.",
-  "flows.actionInput.chat.standup.set.cutoffMinutes.hint": "Jumlah menit dari awal hingga ringkasan dipublikasikan, defaultnya 60.",
+  "flows.actionInput.chat.standup.set.businessCalendar.hint":
+    "ID kalender kerja opsional untuk menentukan hari kerja dan libur.",
+  "flows.actionInput.chat.standup.set.cutoffMinutes.hint":
+    "Jumlah menit dari awal hingga ringkasan dipublikasikan, defaultnya 60.",
   "flows.actionInput.chat.standup.set.enabled.hint": "Adakan rapat harian di ruang pada hari kerja.",
   "flows.actionInput.chat.standup.set.participants.hint": "Kosongkan untuk semua anggota aktif ruang selain tamu.",
   "flows.actionInput.chat.standup.set.questions.hint": "Masukkan pertanyaan untuk setiap hari kerja.",
-  "flows.actionInput.chat.standup.set.remindAfterMinutes.hint": "Menit sejak mulai hingga satu pengingat dikirim kepada yang belum menjawab.",
+  "flows.actionInput.chat.standup.set.remindAfterMinutes.hint":
+    "Menit sejak mulai hingga satu pengingat dikirim kepada yang belum menjawab.",
   "flows.actionInput.chat.standup.set.time.hint": "Waktu setempat dalam format 24 jam HH:MM, defaultnya 09:30.",
   "flows.actionInput.chat.standup.set.timeZone.hint": "Anda dapat menyesuaikan zona waktu IANA.",
-  "flows.actionInput.chat.standup.submit.blockers.hint": "Anda dapat memasukkan kendala yang perlu disorot dalam ringkasan rapat harian.",
-  "flows.actionInput.chat.standup.submit.round.hint": "ID putaran rapat harian opsional. Defaultnya putaran yang sedang mengumpulkan jawaban.",
+  "flows.actionInput.chat.standup.submit.blockers.hint":
+    "Anda dapat memasukkan kendala yang perlu disorot dalam ringkasan rapat harian.",
+  "flows.actionInput.chat.standup.submit.round.hint":
+    "ID putaran rapat harian opsional. Defaultnya putaran yang sedang mengumpulkan jawaban.",
   "flows.actionInput.chat.starred.list.cursor.hint": "Masukkan kursor dari kueri pesan berbintang sebelumnya.",
   "flows.actionInput.chat.starred.list.limit.hint": "Secara default, tampilkan hingga 50 pesan berbintang.",
   "flows.actionInput.chat.summary.create.conversation.hint": "ID percakapan yang akan diringkas.",
-  "flows.actionInput.chat.summary.create.includeFiles.hint": "Secara default, baca dan ringkas lampiran Drive yang dapat Anda buka.",
+  "flows.actionInput.chat.summary.create.includeFiles.hint":
+    "Secara default, baca dan ringkas lampiran Drive yang dapat Anda buka.",
   "flows.actionInput.chat.summary.create.limit.hint": "Secara default, ringkas hingga 50 pesan terbaru.",
   "flows.actionInput.chat.summary.create.thread.hint": "Masukkan ID pesan awal untuk meringkas utas itu saja.",
-  "flows.actionInput.chat.survey.create.anonymous.hint": "Secara default, identitas responden dan stempel waktu tidak disimpan.",
-  "flows.actionInput.chat.survey.create.closesAt.hint": "Waktu penutupan otomatis survei opsional dalam format ISO 8601.",
+  "flows.actionInput.chat.survey.create.anonymous.hint":
+    "Secara default, identitas responden dan stempel waktu tidak disimpan.",
+  "flows.actionInput.chat.survey.create.closesAt.hint":
+    "Waktu penutupan otomatis survei opsional dalam format ISO 8601.",
   "flows.actionInput.chat.survey.list.state.option.open": "Berlangsung",
-  "flows.actionInput.chat.thread.follow.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.thread.follow.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.thread.follow.thread.hint": "Masukkan pesan awal utas.",
-  "flows.actionInput.chat.thread.list.before.hint": "Saat melihat semua utas percakapan, ambil hasil sebelum posisi balasan terakhir.",
-  "flows.actionInput.chat.thread.list.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.thread.list.followedFirst.hint": "Pratinjau utas yang diikuti terlebih dahulu, tanpa pembagian halaman.",
-  "flows.actionInput.chat.thread.list.includeLatestReply.hint": "Untuk percakapan yang ditentukan, kembalikan pratinjau balasan terbaru yang dapat Anda lihat di tiap utas.",
+  "flows.actionInput.chat.thread.list.before.hint":
+    "Saat melihat semua utas percakapan, ambil hasil sebelum posisi balasan terakhir.",
+  "flows.actionInput.chat.thread.list.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.thread.list.followedFirst.hint":
+    "Pratinjau utas yang diikuti terlebih dahulu, tanpa pembagian halaman.",
+  "flows.actionInput.chat.thread.list.includeLatestReply.hint":
+    "Untuk percakapan yang ditentukan, kembalikan pratinjau balasan terbaru yang dapat Anda lihat di tiap utas.",
   "flows.actionInput.chat.thread.resolve.conversation.hint": "Masukkan ID percakapan ruang.",
   "flows.actionInput.chat.thread.resolve.thread.hint": "Masukkan pesan awal utas.",
   "flows.actionInput.chat.todos.board.conversation.hint": "Masukkan ID percakapan ruang.",
   "flows.actionInput.chat.todos.preferences.set.conversation.hint": "Masukkan ID percakapan ruang.",
-  "flows.actionInput.chat.todos.preferences.set.remindInPrivate.hint": "Pilih Ya untuk pengingat pribadi, Tidak untuk pengingat di utas asal.",
-  "flows.actionInput.chat.unread.get.includeMessages.hint": "Sertakan pesan belum dibaca di linimasa utama semua percakapan yang tidak dibisukan.",
-  "flows.actionInput.chat.unread.mark.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.todos.preferences.set.remindInPrivate.hint":
+    "Pilih Ya untuk pengingat pribadi, Tidak untuk pengingat di utas asal.",
+  "flows.actionInput.chat.unread.get.includeMessages.hint":
+    "Sertakan pesan belum dibaca di linimasa utama semua percakapan yang tidak dibisukan.",
+  "flows.actionInput.chat.unread.mark.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.unread.mark.message.hint": "Ambil ID pesan dari daftar pesan.",
-  "flows.actionInput.chat.unread.mark.thread.hint": "Saat menandai balasan belum dibaca, Anda dapat menentukan pesan awal. Defaultnya disimpulkan dari pesan.",
-  "flows.actionInput.chat.upload.prepare.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.voice.get.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.unread.mark.thread.hint":
+    "Saat menandai balasan belum dibaca, Anda dapat menentukan pesan awal. Defaultnya disimpulkan dari pesan.",
+  "flows.actionInput.chat.upload.prepare.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.voice.get.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.voice.get.message.hint": "Ambil ID pesan dari daftar pesan.",
   "flows.actionInput.chat.voice.send.audio.hint": "Masukkan rekaman berkode Base64.",
-  "flows.actionInput.chat.voice.send.conversation.hint": "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
-  "flows.actionInput.chat.voice.send.id.hint": "Gunakan 8 hingga 64 huruf, angka, tanda hubung, atau garis bawah. Pakai ID yang sama saat mencoba lagi agar tidak terkirim dua kali.",
+  "flows.actionInput.chat.voice.send.conversation.hint":
+    "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
+  "flows.actionInput.chat.voice.send.id.hint":
+    "Gunakan 8 hingga 64 huruf, angka, tanda hubung, atau garis bawah. Pakai ID yang sama saat mencoba lagi agar tidak terkirim dua kali.",
   "flows.actionInput.chat.voice.send.language.hint": "Masukkan tag bahasa rekaman untuk transkripsi, misalnya en-US.",
-  "flows.actionInput.chat.voice.send.mediaType.hint": "Audio WAV, OGG, WebM, MP4, atau MPEG. Semua model suara mendukung WAV PCM 16 bit.",
-  "flows.actionInput.chat.voice.send.quote.hint": "Anda dapat mengutip pesan yang bisa dibaca dalam percakapan ini. Kutipan saja tidak membuat utas.",
-  "flows.actionInput.chat.voice.send.seconds.hint": "Durasi WAV dibaca otomatis. Format lain memakai nilai yang dimasukkan.",
+  "flows.actionInput.chat.voice.send.mediaType.hint":
+    "Audio WAV, OGG, WebM, MP4, atau MPEG. Semua model suara mendukung WAV PCM 16 bit.",
+  "flows.actionInput.chat.voice.send.quote.hint":
+    "Anda dapat mengutip pesan yang bisa dibaca dalam percakapan ini. Kutipan saja tidak membuat utas.",
+  "flows.actionInput.chat.voice.send.seconds.hint":
+    "Durasi WAV dibaca otomatis. Format lain memakai nilai yang dimasukkan.",
   "flows.actionInput.chat.voice.send.thread.hint": "Masukkan pesan awal utas yang akan dibalas.",
-  "flows.actionInput.chat.voice.send.waveform.hint": "Masukkan rangkaian volume dari 0 hingga 1024. Lebih dari 64 nilai akan diringkas menjadi 64.",
-  "flows.actionInput.chat.style.update.menu.hint": "Posisi menu saat menunjuk pesan: di atas balon, akhir baris, atau di samping balon. Pilihan terakhir memerlukan pesan sendiri di sebelah kiri.",
+  "flows.actionInput.chat.voice.send.waveform.hint":
+    "Masukkan rangkaian volume dari 0 hingga 1024. Lebih dari 64 nilai akan diringkas menjadi 64.",
+  "flows.actionInput.chat.style.update.menu.hint":
+    "Posisi menu saat menunjuk pesan: di atas balon, akhir baris, atau di samping balon. Pilihan terakhir memerlukan pesan sendiri di sebelah kiri.",
   "flows.actionInput.chat.style.update.menu.label": "Menu pesan",
   "flows.actionInput.chat.style.update.menu.option.above": "Di atas balon",
   "flows.actionInput.chat.style.update.menu.option.beside": "Di samping balon",
   "flows.actionInput.chat.style.update.menu.option.row": "Akhir baris",
-  "flows.actionInput.chat.style.update.names.hint": "Standar: nama dan waktu di atas pesan pertama setiap orang. Ringkas: nama hanya di grup dan ruang, waktu saat menunjuk pesan.",
+  "flows.actionInput.chat.style.update.names.hint":
+    "Standar: nama dan waktu di atas pesan pertama setiap orang. Ringkas: nama hanya di grup dan ruang, waktu saat menunjuk pesan.",
   "flows.actionInput.chat.style.update.names.label": "Nama dan waktu",
   "flows.actionInput.chat.style.update.names.option.compact": "Ringkas",
   "flows.actionInput.chat.style.update.names.option.full": "Standar",
@@ -1274,26 +1800,35 @@ export default {
   "flows.actionInput.chat.style.update.own.option.accent": "Warna aksen",
   "flows.actionInput.chat.style.update.own.option.neutral": "Abu-abu",
   "flows.actionInput.chat.style.update.own.option.none": "Tidak ada",
-  "flows.actionInput.chat.style.update.preset.hint": "Menerapkan satu gaya utuh. Google: pesan sendiri di kanan, balon muda, menu di atasnya. Slack: tanpa balon, menu di akhir baris. Lark: semua balon di kiri, menu di sampingnya, waktu saat menunjuk pesan.",
+  "flows.actionInput.chat.style.update.preset.hint":
+    "Menerapkan satu gaya utuh. Google: pesan sendiri di kanan, balon muda, menu di atasnya. Slack: tanpa balon, menu di akhir baris. Lark: semua balon di kiri, menu di sampingnya, waktu saat menunjuk pesan.",
   "flows.actionInput.chat.style.update.preset.label": "Gaya",
   "flows.actionInput.chat.style.update.preset.option.google": "Google",
   "flows.actionInput.chat.style.update.preset.option.lark": "Lark",
   "flows.actionInput.chat.style.update.preset.option.slack": "Slack",
-  "flows.actionInput.chat.style.update.reset.hint": "Menghapus gaya yang disimpan di sini dan kembali mewarisi gaya tingkat di atasnya. Tidak dapat digabung dengan kolom gaya lain.",
+  "flows.actionInput.chat.style.update.reset.hint":
+    "Menghapus gaya yang disimpan di sini dan kembali mewarisi gaya tingkat di atasnya. Tidak dapat digabung dengan kolom gaya lain.",
   "flows.actionInput.chat.style.update.reset.label": "Gunakan gaya default",
-  "flows.actionInput.chat.style.update.side.hint": "Menampilkan pesan sendiri di kanan, atau di kiri seperti pesan orang lain.",
+  "flows.actionInput.chat.style.update.side.hint":
+    "Menampilkan pesan sendiri di kanan, atau di kiri seperti pesan orang lain.",
   "flows.actionInput.chat.style.update.side.label": "Pesan Anda",
   "flows.actionInput.chat.style.update.side.option.end": "Kanan",
   "flows.actionInput.chat.style.update.side.option.start": "Kiri",
-  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint": "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
-  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint": "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
-  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint": "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
-  "flows.actionInput.contacts.contact.create.contact.name.language.hint": "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
+  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint":
+    "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
+  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint":
+    "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint":
+    "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.create.contact.name.language.hint":
+    "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
   "flows.actionInput.contacts.contact.hide.expectedVersion.label": "Versi kontak yang diverifikasi",
   "flows.actionInput.contacts.contact.hide.id.label": "ID kontak",
   "flows.actionInput.contacts.contact.merge.keep.label": "Kontak yang dipertahankan",
-  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint": "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
-  "flows.actionInput.contacts.contact.update.contact.name.language.hint": "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint":
+    "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.update.contact.name.language.hint":
+    "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
   "flows.actionInput.contacts.trash.change.action.option.recover": "Pulihkan kontak",
   "flows.actionInput.contacts.trash.change.action.option.undo": "Urungkan penghapusan atau penggabungan",
   "flows.actionInput.copilot.agent.face.face.color.hint": "Pilih warna tubuh.",
@@ -1301,56 +1836,83 @@ export default {
   "flows.actionInput.copilot.agent.face.face.hint": "Pratinjau tampilan alternatif agen tanpa menyimpan.",
   "flows.actionInput.copilot.agent.face.face.shape.hint": "Pilih dari bentuk yang disediakan ruang kerja.",
   "flows.actionInput.copilot.agent.face.mood.hint": "Ekspresi default netral.",
-  "flows.actionInput.copilot.agent.face.size.hint": "Masukkan lebar dan tinggi dalam piksel. Jika kosong, SVG menyesuaikan dengan wadahnya.",
+  "flows.actionInput.copilot.agent.face.size.hint":
+    "Masukkan lebar dan tinggi dalam piksel. Jika kosong, SVG menyesuaikan dengan wadahnya.",
   "flows.actionInput.copilot.agent.face.state.hint": "Status default menganggur.",
-  "flows.actionInput.copilot.agent.step.data.hint": "Data untuk agen, seperti hasil langkah sebelumnya. Tidak pernah dianggap instruksi.",
-  "flows.actionInput.copilot.agent.step.maxCalls.hint": "Batas panggilan model. Nilai copilot.maxTurns organisasi adalah default sekaligus batas atas.",
-  "flows.actionInput.copilot.agent.step.output.hint": "Masukkan objek JSON Schema jawaban dengan tipe kolom, kolom wajib, dan batas panjang larik.",
-  "flows.actionInput.copilot.agent.step.task.hint": "Jelaskan tugas agen, misalnya “Buat ringkasan mingguan dengan judul dan tiga poin dari lembar dan utas ini”.",
+  "flows.actionInput.copilot.agent.step.data.hint":
+    "Data untuk agen, seperti hasil langkah sebelumnya. Tidak pernah dianggap instruksi.",
+  "flows.actionInput.copilot.agent.step.maxCalls.hint":
+    "Batas panggilan model. Nilai copilot.maxTurns organisasi adalah default sekaligus batas atas.",
+  "flows.actionInput.copilot.agent.step.output.hint":
+    "Masukkan objek JSON Schema jawaban dengan tipe kolom, kolom wajib, dan batas panjang larik.",
+  "flows.actionInput.copilot.agent.step.task.hint":
+    "Jelaskan tugas agen, misalnya “Buat ringkasan mingguan dengan judul dan tiga poin dari lembar dan utas ini”.",
   "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "Secara default, agen berjalan maksimal 120 detik.",
-  "flows.actionInput.copilot.agent.step.tools.hint": "Cantumkan ID tindakan yang boleh dipanggil agen. Tindakan lain tidak tersedia.",
+  "flows.actionInput.copilot.agent.step.tools.hint":
+    "Cantumkan ID tindakan yang boleh dipanggil agen. Tindakan lain tidak tersedia.",
   "flows.actionInput.copilot.agent.stop.all.hint": "Admin dapat memilih semua agen organisasi.",
-  "flows.actionInput.copilot.agent.stop.person.hint": "Admin dapat menentukan agen orang lain. Defaultnya agen sendiri.",
-  "flows.actionInput.copilot.agent.wake.task.hint": "Jelaskan tugas agen dengan bahasa sehari-hari, misalnya “Siapkan ringkasan untuk rapat dengan Acme”.",
-  "flows.actionInput.copilot.briefing.daily.day.hint": "Tanggal dalam format YYYY-MM-DD, defaultnya hari ini menurut UTC.",
+  "flows.actionInput.copilot.agent.stop.person.hint":
+    "Admin dapat menentukan agen orang lain. Defaultnya agen sendiri.",
+  "flows.actionInput.copilot.agent.wake.task.hint":
+    "Jelaskan tugas agen dengan bahasa sehari-hari, misalnya “Siapkan ringkasan untuk rapat dengan Acme”.",
+  "flows.actionInput.copilot.briefing.daily.day.hint":
+    "Tanggal dalam format YYYY-MM-DD, defaultnya hari ini menurut UTC.",
   "flows.actionInput.copilot.briefing.daily.refresh.hint": "Buat ulang ringkasan hari ini meski sudah ada.",
   "flows.actionInput.copilot.briefing.daily.voice.hint": "Nama suara opsional untuk model ucapan.",
   "flows.actionInput.copilot.briefing.list.limit.hint": "Secara default, tampilkan maksimal 10 ringkasan.",
-  "flows.actionInput.copilot.context.resolve.context.adminContext.hint": "Masukkan halaman konsol admin saat ini dan detail prinsipal, setelan, insiden, peringatan, serta baris terpilih.",
-  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint": "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
-  "flows.actionInput.copilot.context.resolve.context.hint": "Masukkan konten terbuka sesuai protokol konteks aplikasi. Server memvalidasinya lagi.",
-  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint": "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
+  "flows.actionInput.copilot.context.resolve.context.adminContext.hint":
+    "Masukkan halaman konsol admin saat ini dan detail prinsipal, setelan, insiden, peringatan, serta baris terpilih.",
+  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint":
+    "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
+  "flows.actionInput.copilot.context.resolve.context.hint":
+    "Masukkan konten terbuka sesuai protokol konteks aplikasi. Server memvalidasinya lagi.",
+  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint":
+    "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
   "flows.actionInput.copilot.context.resolve.context.schemaVersion.option.1": "Versi 1",
   "flows.actionInput.copilot.context.resolve.context.selection.hint": "Masukkan pilihan dalam format aplikasi asal.",
-  "flows.actionInput.copilot.context.resolve.context.viewState.hint": "Masukkan isi layar saat ini dalam format aplikasi asal.",
-  "flows.actionInput.copilot.deck.create.apply.hint": "Secara default, buat file. Pilih Tidak untuk mendapatkan kerangka saja.",
-  "flows.actionInput.copilot.deck.create.connectorIds.hint": "ID konektor CRM atau kode opsional sebagai sumber konteks.",
+  "flows.actionInput.copilot.context.resolve.context.viewState.hint":
+    "Masukkan isi layar saat ini dalam format aplikasi asal.",
+  "flows.actionInput.copilot.deck.create.apply.hint":
+    "Secara default, buat file. Pilih Tidak untuk mendapatkan kerangka saja.",
+  "flows.actionInput.copilot.deck.create.connectorIds.hint":
+    "ID konektor CRM atau kode opsional sebagai sumber konteks.",
   "flows.actionInput.copilot.deck.create.folderId.hint": "ID folder opsional untuk membuat presentasi.",
   "flows.actionInput.copilot.deck.create.instructions.hint": "Jelaskan isi yang harus dicakup presentasi.",
   "flows.actionInput.copilot.deck.create.name.hint": "Nama file opsional untuk presentasi baru.",
-  "flows.actionInput.copilot.deck.create.outline.hint": "Anda dapat memberikan kerangka yang sudah ditinjau untuk diterapkan atau disempurnakan.",
+  "flows.actionInput.copilot.deck.create.outline.hint":
+    "Anda dapat memberikan kerangka yang sudah ditinjau untuk diterapkan atau disempurnakan.",
   "flows.actionInput.copilot.deck.create.sources.hint": "ID file sumber opsional yang dibaca dengan izin Anda.",
-  "flows.actionInput.copilot.feedback.candidates.decide.decision.hint": "Tambahkan kasus kandidat ke kumpulan evaluasi pemutaran ulang atau abaikan.",
-  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint": "Anda dapat menentukan token atau panduan yang harus dipenuhi saat diputar ulang pada versi mendatang.",
-  "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint": "Masukkan ID catatan masukan kandidat evaluasi.",
+  "flows.actionInput.copilot.feedback.candidates.decide.decision.hint":
+    "Tambahkan kasus kandidat ke kumpulan evaluasi pemutaran ulang atau abaikan.",
+  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
+    "Anda dapat menentukan token atau panduan yang harus dipenuhi saat diputar ulang pada versi mendatang.",
+  "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint":
+    "Masukkan ID catatan masukan kandidat evaluasi.",
   "flows.actionInput.copilot.feedback.candidates.list.limit.hint": "Jumlah maksimum kasus kandidat yang dikembalikan.",
   "flows.actionInput.copilot.feedback.candidates.list.skillId.hint": "Anda dapat memfilter menurut ID keterampilan.",
-  "flows.actionInput.copilot.feedback.candidates.list.state.hint": "Filter menurut status kandidat. Defaultnya hanya yang diajukan.",
+  "flows.actionInput.copilot.feedback.candidates.list.state.hint":
+    "Filter menurut status kandidat. Defaultnya hanya yang diajukan.",
   "flows.actionInput.copilot.feedback.candidates.list.taskId.hint": "Anda dapat memfilter menurut ID tugas AI.",
   "flows.actionInput.copilot.feedback.delete.id.hint": "Masukkan ID catatan masukan Anda yang ingin dihapus.",
-  "flows.actionInput.copilot.feedback.list.includeImplicit.hint": "Sertakan juga sinyal masukan implisit tingkat 1 yang tercatat untuk Anda.",
+  "flows.actionInput.copilot.feedback.list.includeImplicit.hint":
+    "Sertakan juga sinyal masukan implisit tingkat 1 yang tercatat untuk Anda.",
   "flows.actionInput.copilot.feedback.list.limit.hint": "Jumlah maksimum masukan yang dikembalikan.",
-  "flows.actionInput.copilot.feedback.preferences.set.requestsEnabled.hint": "Izinkan permintaan masukan tingkat 3 yang ditujukan kepada orang ini.",
+  "flows.actionInput.copilot.feedback.preferences.set.requestsEnabled.hint":
+    "Izinkan permintaan masukan tingkat 3 yang ditujukan kepada orang ini.",
   "flows.actionInput.copilot.feedback.signal.app.hint": "ID aplikasi asal opsional.",
   "flows.actionInput.copilot.feedback.signal.channel.hint": "Saluran pengiriman masukan.",
   "flows.actionInput.copilot.feedback.signal.channel.label": "Saluran masukan",
   "flows.actionInput.copilot.feedback.signal.outputId.hint": "Masukkan ID keluaran AI.",
-  "flows.actionInput.copilot.feedback.signal.outputKind.hint": "Jenis keluaran AI yang akan dinilai atau dicatat sinyalnya.",
-  "flows.actionInput.copilot.feedback.signal.signal.hint": "Masukkan sinyal masukan implisit yang teramati dalam pekerjaan sehari-hari.",
-  "flows.actionInput.copilot.feedback.stats.departmentId.hint": "Filter menurut ID departemen jika perlu. Hasil disembunyikan jika anggota terlalu sedikit.",
+  "flows.actionInput.copilot.feedback.signal.outputKind.hint":
+    "Jenis keluaran AI yang akan dinilai atau dicatat sinyalnya.",
+  "flows.actionInput.copilot.feedback.signal.signal.hint":
+    "Masukkan sinyal masukan implisit yang teramati dalam pekerjaan sehari-hari.",
+  "flows.actionInput.copilot.feedback.stats.departmentId.hint":
+    "Filter menurut ID departemen jika perlu. Hasil disembunyikan jika anggota terlalu sedikit.",
   "flows.actionInput.copilot.feedback.stats.from.hint": "Waktu mulai inklusif, stempel waktu Unix dalam milidetik.",
   "flows.actionInput.copilot.feedback.stats.releaseId.hint": "Anda dapat memfilter menurut ID rilis AI.",
-  "flows.actionInput.copilot.feedback.stats.requestId.hint": "Anda dapat memfilter menurut ID permintaan masukan tingkat 3.",
+  "flows.actionInput.copilot.feedback.stats.requestId.hint":
+    "Anda dapat memfilter menurut ID permintaan masukan tingkat 3.",
   "flows.actionInput.copilot.feedback.stats.skillId.hint": "Anda dapat memfilter menurut ID keterampilan.",
   "flows.actionInput.copilot.feedback.stats.taskId.hint": "Anda dapat memfilter menurut ID tugas AI.",
   "flows.actionInput.copilot.feedback.stats.to.hint": "Waktu selesai inklusif, stempel waktu Unix dalam milidetik.",
@@ -1362,43 +1924,65 @@ export default {
   "flows.actionInput.copilot.feedback.submit.level.option.1": "Tingkat 1",
   "flows.actionInput.copilot.feedback.submit.level.option.2": "Tingkat 2",
   "flows.actionInput.copilot.feedback.submit.level.option.3": "Tingkat 3",
-  "flows.actionInput.copilot.feedback.submit.note.hint": "Anda dapat menjelaskan masalah atau kebutuhan secara singkat.",
+  "flows.actionInput.copilot.feedback.submit.note.hint":
+    "Anda dapat menjelaskan masalah atau kebutuhan secara singkat.",
   "flows.actionInput.copilot.feedback.submit.outputId.hint": "Masukkan ID keluaran AI yang akan dinilai.",
-  "flows.actionInput.copilot.feedback.submit.outputKind.hint": "Jenis keluaran AI yang akan dinilai atau dicatat sinyalnya.",
-  "flows.actionInput.copilot.feedback.submit.reasons.hint": "Daftar alasan terstruktur opsional khusus untuk penilaian negatif atau bermasalah.",
-  "flows.actionInput.copilot.feedback.submit.reasons.itemHint": "Alasan terstruktur opsional untuk penilaian negatif atau bermasalah.",
-  "flows.actionInput.copilot.feedback.submit.requestId.hint": "ID permintaan masukan tingkat 3 opsional saat menjawab pertanyaan tertarget.",
+  "flows.actionInput.copilot.feedback.submit.outputKind.hint":
+    "Jenis keluaran AI yang akan dinilai atau dicatat sinyalnya.",
+  "flows.actionInput.copilot.feedback.submit.reasons.hint":
+    "Daftar alasan terstruktur opsional khusus untuk penilaian negatif atau bermasalah.",
+  "flows.actionInput.copilot.feedback.submit.reasons.itemHint":
+    "Alasan terstruktur opsional untuk penilaian negatif atau bermasalah.",
+  "flows.actionInput.copilot.feedback.submit.requestId.hint":
+    "ID permintaan masukan tingkat 3 opsional saat menjawab pertanyaan tertarget.",
   "flows.actionInput.copilot.feedback.submit.verdict.hint": "Pilih baik, buruk, atau bermasalah.",
-  "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint": "Nama peminta masukan, misalnya Operasional, ditampilkan apa adanya dalam permintaan.",
-  "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint": "Wajib. Tentukan waktu berakhir otomatis sebagai stempel waktu Unix dalam milidetik.",
-  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint": "Defaultnya maksimal 3 kali per orang. Semua permintaan tetap dibatasi 1 kali per orang per hari.",
-  "flows.actionInput.copilot.feedbackRequest.create.questionText.hint": "Pertanyaan singkat opsional yang ditampilkan dalam permintaan.",
-  "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint": "Stempel waktu Unix dalam milidetik. Defaultnya mulai sekarang.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetDepartments.hint": "Tentukan ID departemen yang dapat menerima permintaan masukan ini.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetGroups.hint": "Tentukan ID grup yang dapat menerima permintaan masukan ini.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetId.hint": "Masukkan ID fitur, tugas, keterampilan, atau peluncuran.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetKind.hint": "Tentukan jenis sasaran permintaan masukan tingkat 3.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetLabel.hint": "Masukkan nama tampilan fitur AI atau peluncuran yang dituju.",
+  "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint":
+    "Nama peminta masukan, misalnya Operasional, ditampilkan apa adanya dalam permintaan.",
+  "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint":
+    "Wajib. Tentukan waktu berakhir otomatis sebagai stempel waktu Unix dalam milidetik.",
+  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint":
+    "Defaultnya maksimal 3 kali per orang. Semua permintaan tetap dibatasi 1 kali per orang per hari.",
+  "flows.actionInput.copilot.feedbackRequest.create.questionText.hint":
+    "Pertanyaan singkat opsional yang ditampilkan dalam permintaan.",
+  "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint":
+    "Stempel waktu Unix dalam milidetik. Defaultnya mulai sekarang.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetDepartments.hint":
+    "Tentukan ID departemen yang dapat menerima permintaan masukan ini.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetGroups.hint":
+    "Tentukan ID grup yang dapat menerima permintaan masukan ini.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetId.hint":
+    "Masukkan ID fitur, tugas, keterampilan, atau peluncuran.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetKind.hint":
+    "Tentukan jenis sasaran permintaan masukan tingkat 3.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetLabel.hint":
+    "Masukkan nama tampilan fitur AI atau peluncuran yang dituju.",
   "flows.actionInput.copilot.feedbackRequest.dismiss.outputId.hint": "Masukkan ID keluaran AI.",
   "flows.actionInput.copilot.feedbackRequest.dismiss.requestId.hint": "Masukkan ID permintaan masukan.",
   "flows.actionInput.copilot.feedbackRequest.get.id.hint": "Masukkan ID permintaan masukan.",
   "flows.actionInput.copilot.feedbackRequest.list.limit.hint": "Jumlah maksimum permintaan yang dikembalikan.",
-  "flows.actionInput.copilot.feedbackRequest.list.status.hint": "Anda dapat memfilter menurut status siklus hidup permintaan.",
-  "flows.actionInput.copilot.feedbackRequest.list.targetId.hint": "Anda dapat memfilter menurut ID fitur, tugas, keterampilan, atau peluncuran yang dituju.",
-  "flows.actionInput.copilot.feedbackRequest.list.targetKind.hint": "Tentukan jenis sasaran permintaan masukan tingkat 3.",
-  "flows.actionInput.copilot.feedbackRequest.next.featureId.hint": "ID fitur opsional, misalnya minutes, copilot, atau office.",
+  "flows.actionInput.copilot.feedbackRequest.list.status.hint":
+    "Anda dapat memfilter menurut status siklus hidup permintaan.",
+  "flows.actionInput.copilot.feedbackRequest.list.targetId.hint":
+    "Anda dapat memfilter menurut ID fitur, tugas, keterampilan, atau peluncuran yang dituju.",
+  "flows.actionInput.copilot.feedbackRequest.list.targetKind.hint":
+    "Tentukan jenis sasaran permintaan masukan tingkat 3.",
+  "flows.actionInput.copilot.feedbackRequest.next.featureId.hint":
+    "ID fitur opsional, misalnya minutes, copilot, atau office.",
   "flows.actionInput.copilot.feedbackRequest.next.outputId.hint": "Masukkan ID keluaran AI yang baru ditampilkan.",
-  "flows.actionInput.copilot.feedbackRequest.next.outputKind.hint": "Jenis keluaran AI yang akan dinilai atau dicatat sinyalnya.",
+  "flows.actionInput.copilot.feedbackRequest.next.outputKind.hint":
+    "Jenis keluaran AI yang akan dinilai atau dicatat sinyalnya.",
   "flows.actionInput.copilot.feedbackRequest.next.releaseId.hint": "ID rilis atau peluncuran AI opsional.",
   "flows.actionInput.copilot.feedbackRequest.next.skillId.hint": "ID keterampilan AI opsional.",
   "flows.actionInput.copilot.feedbackRequest.next.taskId.hint": "ID tugas AI opsional.",
   "flows.actionInput.copilot.feedbackRequest.stop.id.hint": "Masukkan ID permintaan masukan yang akan dihentikan.",
-  "flows.actionInput.copilot.gem.create.apps.hint": "Masukkan ID aplikasi ruang kerja yang dapat digunakan asisten, misalnya calendar atau mail.",
+  "flows.actionInput.copilot.gem.create.apps.hint":
+    "Masukkan ID aplikasi ruang kerja yang dapat digunakan asisten, misalnya calendar atau mail.",
   "flows.actionInput.copilot.gem.create.connectorIds.hint": "ID konektor ruang kerja yang terikat ke asisten ini.",
   "flows.actionInput.copilot.gem.create.description.hint": "Jelaskan keahlian asisten secara singkat.",
   "flows.actionInput.copilot.gem.create.instructions.hint": "Masukkan instruksi sistem yang memandu jawaban asisten.",
   "flows.actionInput.copilot.gem.create.name.hint": "Masukkan nama asisten spesialis.",
-  "flows.actionInput.copilot.gem.create.scope.hint": "Defaultnya untuk pribadi. Hanya admin yang dapat memilih seluruh organisasi.",
+  "flows.actionInput.copilot.gem.create.scope.hint":
+    "Defaultnya untuk pribadi. Hanya admin yang dapat memilih seluruh organisasi.",
   "flows.actionInput.copilot.gem.create.sourceFiles.hint": "ID file Drive sebagai sumber pengetahuan.",
   "flows.actionInput.copilot.gem.delete.id.hint": "ID asisten khusus yang akan dihapus.",
   "flows.actionInput.copilot.gem.get.id.hint": "Masukkan ID asisten khusus.",
@@ -1421,37 +2005,57 @@ export default {
   "flows.actionInput.copilot.image.generate.shape.hint": "Defaultnya persegi, bisa juga lanskap atau potret.",
   "flows.actionInput.copilot.image.generate.style.hint": "Anda dapat menentukan gaya visual.",
   "flows.actionInput.copilot.pendingchange.get.id.hint": "Masukkan ID perubahan yang menunggu konfirmasi.",
-  "flows.actionInput.copilot.pendingchange.get.includePreview.hint": "Muat snapshot pohon kerja dokumen sebelum dan sesudah perubahan untuk dibandingkan.",
-  "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint": "Sertakan edit langsung terbaru oleh asisten pada dokumen yang bisa diurungkan dalam satu langkah.",
+  "flows.actionInput.copilot.pendingchange.get.includePreview.hint":
+    "Muat snapshot pohon kerja dokumen sebelum dan sesudah perubahan untuk dibandingkan.",
+  "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint":
+    "Sertakan edit langsung terbaru oleh asisten pada dokumen yang bisa diurungkan dalam satu langkah.",
   "flows.actionInput.copilot.pendingchange.list.limit.hint": "Secara default, tampilkan hingga 50 item.",
-  "flows.actionInput.copilot.pendingchange.list.statuses.hint": "Secara default, tampilkan catatan tertunda dan yang diminta untuk diubah.",
+  "flows.actionInput.copilot.pendingchange.list.statuses.hint":
+    "Secara default, tampilkan catatan tertunda dan yang diminta untuk diubah.",
   "flows.actionInput.copilot.pendingchange.list.targetId.hint": "Anda dapat memfilter menurut ID sumber daya tujuan.",
-  "flows.actionInput.copilot.pendingchange.list.targetKind.hint": "Anda dapat memfilter menurut tipe sumber daya tujuan, misalnya drive.file.",
-  "flows.actionInput.copilot.place.memory.add.category.hint": "Pilih jenis isi yang diingat, seperti keputusan, tugas, preferensi, aturan, atau catatan.",
-  "flows.actionInput.copilot.place.memory.add.expiresAt.hint": "Waktu kedaluwarsa sebagai stempel waktu Unix dalam milidetik.",
-  "flows.actionInput.copilot.place.memory.add.placeId.hint": "Masukkan ID rapat dari rangkaian rapat atau ID percakapan ruang chat.",
+  "flows.actionInput.copilot.pendingchange.list.targetKind.hint":
+    "Anda dapat memfilter menurut tipe sumber daya tujuan, misalnya drive.file.",
+  "flows.actionInput.copilot.place.memory.add.category.hint":
+    "Pilih jenis isi yang diingat, seperti keputusan, tugas, preferensi, aturan, atau catatan.",
+  "flows.actionInput.copilot.place.memory.add.expiresAt.hint":
+    "Waktu kedaluwarsa sebagai stempel waktu Unix dalam milidetik.",
+  "flows.actionInput.copilot.place.memory.add.placeId.hint":
+    "Masukkan ID rapat dari rangkaian rapat atau ID percakapan ruang chat.",
   "flows.actionInput.copilot.place.memory.add.placeKind.hint": "Pilih rangkaian rapat atau ruang chat.",
-  "flows.actionInput.copilot.place.memory.add.sourceId.hint": "ID opsional panggilan, pesan, atau notula sumber di tempat ini.",
+  "flows.actionInput.copilot.place.memory.add.sourceId.hint":
+    "ID opsional panggilan, pesan, atau notula sumber di tempat ini.",
   "flows.actionInput.copilot.place.memory.add.sourceKind.hint": "Pilih panggilan, pesan, notula, atau catatan manual.",
-  "flows.actionInput.copilot.place.memory.add.text.hint": "Masukkan fakta, keputusan, aturan, atau hal tertunda yang aman ditampilkan kepada audiens di sini.",
+  "flows.actionInput.copilot.place.memory.add.text.hint":
+    "Masukkan fakta, keputusan, aturan, atau hal tertunda yang aman ditampilkan kepada audiens di sini.",
   "flows.actionInput.copilot.place.memory.get.id.hint": "Masukkan ID catatan memori tempat yang ingin dilihat.",
-  "flows.actionInput.copilot.place.memory.get.placeId.hint": "Masukkan ID rapat dari rangkaian rapat atau ID percakapan ruang chat.",
+  "flows.actionInput.copilot.place.memory.get.placeId.hint":
+    "Masukkan ID rapat dari rangkaian rapat atau ID percakapan ruang chat.",
   "flows.actionInput.copilot.place.memory.get.placeKind.hint": "Pilih rangkaian rapat atau ruang chat.",
-  "flows.actionInput.copilot.place.memory.list.category.hint": "Pilih jenis isi yang diingat, seperti keputusan, tugas, preferensi, aturan, atau catatan.",
-  "flows.actionInput.copilot.place.memory.list.includeArchived.hint": "Secara default, catatan diarsipkan tidak disertakan.",
-  "flows.actionInput.copilot.place.memory.list.placeId.hint": "Masukkan ID rapat dari rangkaian rapat atau ID percakapan ruang chat.",
+  "flows.actionInput.copilot.place.memory.list.category.hint":
+    "Pilih jenis isi yang diingat, seperti keputusan, tugas, preferensi, aturan, atau catatan.",
+  "flows.actionInput.copilot.place.memory.list.includeArchived.hint":
+    "Secara default, catatan diarsipkan tidak disertakan.",
+  "flows.actionInput.copilot.place.memory.list.placeId.hint":
+    "Masukkan ID rapat dari rangkaian rapat atau ID percakapan ruang chat.",
   "flows.actionInput.copilot.place.memory.list.placeKind.hint": "Pilih rangkaian rapat atau ruang chat.",
-  "flows.actionInput.copilot.policy.explain.capability.hint": "Masukkan ID tindakan yang akan dipanggil, misalnya mail.message.send.",
-  "flows.actionInput.copilot.process.context.currentStep.hint": "Masukkan ID atau nama langkah saat ini untuk menyimpulkan langkah berikutnya yang umum.",
+  "flows.actionInput.copilot.policy.explain.capability.hint":
+    "Masukkan ID tindakan yang akan dipanggil, misalnya mail.message.send.",
+  "flows.actionInput.copilot.process.context.currentStep.hint":
+    "Masukkan ID atau nama langkah saat ini untuk menyimpulkan langkah berikutnya yang umum.",
   "flows.actionInput.copilot.process.context.departmentId.hint": "Anda dapat membatasi menurut departemen.",
-  "flows.actionInput.copilot.process.context.limit.hint": "Jumlah maksimum kasus terdahulu yang terkonfirmasi berhasil untuk dikembalikan.",
+  "flows.actionInput.copilot.process.context.limit.hint":
+    "Jumlah maksimum kasus terdahulu yang terkonfirmasi berhasil untuk dikembalikan.",
   "flows.actionInput.copilot.process.context.processId.hint": "Masukkan ID atau slug proses bisnis di katalog.",
   "flows.actionInput.copilot.process.context.processSlug.hint": "Masukkan slug proses bisnis di katalog.",
-  "flows.actionInput.copilot.process.context.query.hint": "Jelaskan pekerjaan atau proses yang ingin dicocokkan dengan bahasa alami.",
-  "flows.actionInput.copilot.research.create.apps.hint": "Secara default, cari di Drive, kalender, email, tugas, dan kontak.",
-  "flows.actionInput.copilot.research.create.connectorIds.hint": "Anda dapat menentukan ID konektor ruang kerja yang akan dikueri.",
+  "flows.actionInput.copilot.process.context.query.hint":
+    "Jelaskan pekerjaan atau proses yang ingin dicocokkan dengan bahasa alami.",
+  "flows.actionInput.copilot.research.create.apps.hint":
+    "Secara default, cari di Drive, kalender, email, tugas, dan kontak.",
+  "flows.actionInput.copilot.research.create.connectorIds.hint":
+    "Anda dapat menentukan ID konektor ruang kerja yang akan dikueri.",
   "flows.actionInput.copilot.research.create.exportToDoc.hint": "Ekspor laporan ke dokumen Drive baru milik Anda.",
-  "flows.actionInput.copilot.research.create.includeConnectors.hint": "Secara default, sertakan konektor CRM dan kode yang dapat diakses.",
+  "flows.actionInput.copilot.research.create.includeConnectors.hint":
+    "Secara default, sertakan konektor CRM dan kode yang dapat diakses.",
   "flows.actionInput.copilot.research.create.query.hint": "Masukkan pertanyaan atau topik riset.",
   "flows.actionInput.copilot.research.create.sourceFiles.hint": "Pilih file Drive untuk disertakan. Perlu akses baca.",
   "flows.actionInput.copilot.research.create.title.hint": "Anda dapat menyesuaikan judul laporan riset.",
@@ -1461,29 +2065,46 @@ export default {
   "flows.actionInput.copilot.run.cancel.id.hint": "Masukkan ID yang dikembalikan saat eksekusi dimulai.",
   "flows.actionInput.copilot.run.read.after.hint": "Nomor peristiwa terakhir yang dilihat.",
   "flows.actionInput.copilot.run.read.expectedFiles.label": "File yang diharapkan",
-  "flows.actionInput.copilot.run.read.expectedFiles.hint": "Periksa file yang masih dapat diakses berdasarkan bukti penyimpanan. Kosongkan jika hanya memeriksa progres.",
+  "flows.actionInput.copilot.run.read.expectedFiles.hint":
+    "Periksa file yang masih dapat diakses berdasarkan bukti penyimpanan. Kosongkan jika hanya memeriksa progres.",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "Jumlah minimum",
-  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "Jumlah minimum elemen papan tulis, slide berisi konten, atau data tabel pintar. Nilai awal untuk papan tulis dan presentasi adalah 1. Masukkan 0 untuk file kosong.",
+  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint":
+    "Jumlah minimum elemen papan tulis, slide berisi konten, atau data tabel pintar. Nilai awal untuk papan tulis dan presentasi adalah 1. Masukkan 0 untuk file kosong.",
   "flows.actionInput.copilot.run.read.id.hint": "Masukkan ID yang dikembalikan saat eksekusi dimulai.",
   "flows.actionInput.copilot.run.speak.id.hint": "Masukkan ID yang dikembalikan saat eksekusi dimulai.",
-  "flows.actionInput.copilot.run.start.attachments.hint": "Lampirkan hingga 10 file berbeda yang bisa dibaca dan tidak dilindungi. Gambar dikirim ke model visual, lainnya dibaca sesuai kebutuhan. Tidak bisa digabung dengan sumber terpilih, pintasan aplikasi, bantuan penyiapan, atau sebutan.",
-  "flows.actionInput.copilot.run.start.businessCalendar.hint": "Tentukan kalender kerja yang bisa Anda baca, defaultnya versi terbaru. Jika kosong, hari kerja tidak dihitung.",
-  "flows.actionInput.copilot.run.start.chatAction.hint": "Hanya baca percakapan atau utas tanpa enkripsi yang dipilih. Dapat menyertakan lampiran yang dapat dibaca atau hanya meringkas pesan yang belum Anda baca. Tidak mengirim balasan.",
-  "flows.actionInput.copilot.run.start.context.adminContext.hint": "Masukkan halaman konsol admin saat ini dan detail prinsipal, setelan, insiden, peringatan, serta baris terpilih.",
-  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint": "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
-  "flows.actionInput.copilot.run.start.context.hint": "Masukkan konten terbuka sesuai protokol konteks aplikasi. Server memvalidasinya lagi.",
-  "flows.actionInput.copilot.run.start.context.resources.item.type.hint": "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
+  "flows.actionInput.copilot.run.start.attachments.hint":
+    "Lampirkan hingga 10 file berbeda yang bisa dibaca dan tidak dilindungi. Gambar dikirim ke model visual, lainnya dibaca sesuai kebutuhan. Tidak bisa digabung dengan sumber terpilih, pintasan aplikasi, bantuan penyiapan, atau sebutan.",
+  "flows.actionInput.copilot.run.start.businessCalendar.hint":
+    "Tentukan kalender kerja yang bisa Anda baca, defaultnya versi terbaru. Jika kosong, hari kerja tidak dihitung.",
+  "flows.actionInput.copilot.run.start.chatAction.hint":
+    "Hanya baca percakapan atau utas tanpa enkripsi yang dipilih. Dapat menyertakan lampiran yang dapat dibaca atau hanya meringkas pesan yang belum Anda baca. Tidak mengirim balasan.",
+  "flows.actionInput.copilot.run.start.context.adminContext.hint":
+    "Masukkan halaman konsol admin saat ini dan detail prinsipal, setelan, insiden, peringatan, serta baris terpilih.",
+  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint":
+    "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
+  "flows.actionInput.copilot.run.start.context.hint":
+    "Masukkan konten terbuka sesuai protokol konteks aplikasi. Server memvalidasinya lagi.",
+  "flows.actionInput.copilot.run.start.context.resources.item.type.hint":
+    "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
   "flows.actionInput.copilot.run.start.context.schemaVersion.option.1": "Versi 1",
   "flows.actionInput.copilot.run.start.context.selection.hint": "Masukkan pilihan dalam format aplikasi asal.",
-  "flows.actionInput.copilot.run.start.context.viewState.hint": "Masukkan isi layar saat ini dalam format aplikasi asal.",
-  "flows.actionInput.copilot.run.start.docAction.hint": "Ringkas dokumen, koreksi atau tulis ulang pilihan. Untuk banyak rujukan, tentukan dokumen asli yang bisa dibaca secara berurutan, 2 hingga 20 di Drive. Ringkasan sebaris memakai revisi terkonfirmasi. Konfirmasi penyisipan secara terpisah.",
-  "flows.actionInput.copilot.run.start.firstDayOfWeek.hint": "Awal pekan khusus tugas ini, dari Senin (1) hingga Minggu (7). Defaultnya mengikuti setelan wilayah Anda.",
-  "flows.actionInput.copilot.run.start.input.hint": "Defaultnya teks. Transkripsi suara diproses seperti teks ketikan, hanya sumbernya yang ditandai.",
+  "flows.actionInput.copilot.run.start.context.viewState.hint":
+    "Masukkan isi layar saat ini dalam format aplikasi asal.",
+  "flows.actionInput.copilot.run.start.docAction.hint":
+    "Ringkas dokumen, koreksi atau tulis ulang pilihan. Untuk banyak rujukan, tentukan dokumen asli yang bisa dibaca secara berurutan, 2 hingga 20 di Drive. Ringkasan sebaris memakai revisi terkonfirmasi. Konfirmasi penyisipan secara terpisah.",
+  "flows.actionInput.copilot.run.start.firstDayOfWeek.hint":
+    "Awal pekan khusus tugas ini, dari Senin (1) hingga Minggu (7). Defaultnya mengikuti setelan wilayah Anda.",
+  "flows.actionInput.copilot.run.start.input.hint":
+    "Defaultnya teks. Transkripsi suara diproses seperti teks ketikan, hanya sumbernya yang ditandai.",
   "flows.actionInput.copilot.run.start.input.label": "Metode masukan",
-  "flows.actionInput.copilot.run.start.language.hint": "Masukkan tag BCP 47 bahasa jawaban. Defaultnya bahasa profil, lalu bahasa pertanyaan.",
-  "flows.actionInput.copilot.run.start.mailAction.hint": "Hanya baca percakapan terpilih atau simpan draf balasan. Pengiriman dan alat lain tidak tersedia.",
-  "flows.actionInput.copilot.run.start.pinContext.hint": "Simpan rujukan sumber yang diverifikasi pada giliran ini untuk pertanyaan lanjutan tanpa menyimpan pilihan atau status editor.",
-  "flows.actionInput.copilot.run.start.session.hint": "Masukkan ID percakapan sebelumnya untuk melanjutkan. ID kosong atau tidak ada memulai percakapan baru.",
+  "flows.actionInput.copilot.run.start.language.hint":
+    "Masukkan tag BCP 47 bahasa jawaban. Defaultnya bahasa profil, lalu bahasa pertanyaan.",
+  "flows.actionInput.copilot.run.start.mailAction.hint":
+    "Hanya baca percakapan terpilih atau simpan draf balasan. Pengiriman dan alat lain tidak tersedia.",
+  "flows.actionInput.copilot.run.start.pinContext.hint":
+    "Simpan rujukan sumber yang diverifikasi pada giliran ini untuk pertanyaan lanjutan tanpa menyimpan pilihan atau status editor.",
+  "flows.actionInput.copilot.run.start.session.hint":
+    "Masukkan ID percakapan sebelumnya untuk melanjutkan. ID kosong atau tidak ada memulai percakapan baru.",
   "flows.actionInput.copilot.run.start.starterAction.label": "Pintasan halaman",
   "flows.actionInput.copilot.run.start.starterAction.hint": "Panduan atau kueri hanya baca untuk halaman ini.",
   "flows.actionInput.copilot.run.start.starterAction.option.appHelp": "Bantuan aplikasi saat ini",
@@ -1494,83 +2115,115 @@ export default {
   "flows.actionInput.copilot.run.start.starterAction.option.recentFiles": "Tampilkan daftar file terbaru saya",
   "flows.actionInput.copilot.run.start.starterAction.option.openTasks": "Tampilkan tugas saya yang belum selesai",
   "flows.actionInput.copilot.run.start.starterAction.option.todayEvents": "Apa jadwal saya hari ini?",
-  "flows.actionInput.copilot.run.start.starterAction.option.waitingApprovals": "Permintaan apa yang menunggu persetujuan saya?",
+  "flows.actionInput.copilot.run.start.starterAction.option.waitingApprovals":
+    "Permintaan apa yang menunggu persetujuan saya?",
   "flows.actionInput.copilot.run.start.starterAction.option.projectOverview": "Tampilkan proyek aktif dan tenggatnya",
   "flows.actionInput.copilot.run.start.starterAction.option.adminPage": "Jelaskan setelan di halaman ini.",
   "flows.actionInput.copilot.run.start.starterAction.option.adminAi": "Fitur AI mana yang masih memerlukan model?",
-  "flows.actionInput.copilot.run.start.starterAction.option.adminReview": "Setelan organisasi mana yang perlu saya tinjau lebih dulu?",
+  "flows.actionInput.copilot.run.start.starterAction.option.adminReview":
+    "Setelan organisasi mana yang perlu saya tinjau lebih dulu?",
   "flows.actionInput.copilot.run.start.starterAction.option.summarizeFile": "Ringkas file ini",
   "flows.actionInput.copilot.run.start.sheetAction.option.totalRow": "Tambahkan baris total di bawah data",
-  "flows.actionInput.office.sheet.write.expectedRevision.hint": "Tulis hanya jika buku kerja masih menggunakan revisi yang ditentukan.",
-  "flows.actionInput.copilot.run.start.sheetAction.hint": "Ringkas lembar aktif, jelaskan pilihan, atau tambahkan baris total.",
-  "flows.actionInput.copilot.run.start.skills.hint": "Masukkan ID keterampilan aktif Anda atau sebut dengan @ dalam perintah. Yang lain dilewati.",
-  "flows.actionInput.copilot.run.start.slideAction.hint": "Hanya gunakan slide aktif, judul tersimpan, atau kotak teks terpilih untuk ringkasan, saran penulisan ulang, atau satu poin tiap paragraf tanpa mengedit langsung.",
-  "flows.actionInput.copilot.run.start.sourceSelection.hint": "Pertanyaan pribadi hanya memeriksa proyek, akun eksternal, dan jenis sumber ruang kerja terpilih. Gunakan ID persis dari automation.connection.operations dan knowledge.source.list.",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint": "Masukkan versi otorisasi saat akun dipilih. Jika berubah, tindakan ditolak.",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint": "Sertakan hanya sumber yang ditautkan sejak waktu ini. Gunakan stempel waktu Unix dalam milidetik.",
+  "flows.actionInput.office.sheet.write.expectedRevision.hint":
+    "Tulis hanya jika buku kerja masih menggunakan revisi yang ditentukan.",
+  "flows.actionInput.copilot.run.start.sheetAction.hint":
+    "Ringkas lembar aktif, jelaskan pilihan, atau tambahkan baris total.",
+  "flows.actionInput.copilot.run.start.skills.hint":
+    "Masukkan ID keterampilan aktif Anda atau sebut dengan @ dalam perintah. Yang lain dilewati.",
+  "flows.actionInput.copilot.run.start.slideAction.hint":
+    "Hanya gunakan slide aktif, judul tersimpan, atau kotak teks terpilih untuk ringkasan, saran penulisan ulang, atau satu poin tiap paragraf tanpa mengedit langsung.",
+  "flows.actionInput.copilot.run.start.sourceSelection.hint":
+    "Pertanyaan pribadi hanya memeriksa proyek, akun eksternal, dan jenis sumber ruang kerja terpilih. Gunakan ID persis dari automation.connection.operations dan knowledge.source.list.",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint":
+    "Masukkan versi otorisasi saat akun dipilih. Jika berubah, tindakan ditolak.",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint":
+    "Sertakan hanya sumber yang ditautkan sejak waktu ini. Gunakan stempel waktu Unix dalam milidetik.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.label": "Ditautkan sejak",
-  "flows.actionInput.copilot.run.start.summarizeAttachment.hint": "Ringkas satu lampiran dengan pembaca sesuai formatnya. Jangan sertakan konteks aplikasi atau pintasan lain.",
+  "flows.actionInput.copilot.run.start.summarizeAttachment.hint":
+    "Ringkas satu lampiran dengan pembaca sesuai formatnya. Jangan sertakan konteks aplikasi atau pintasan lain.",
   "flows.actionInput.copilot.run.start.timeZone.hint": "Zona waktu IANA khusus untuk tugas ini. Defaultnya zona Anda.",
   "flows.actionInput.copilot.session.list.limit.hint": "Defaultnya maksimal 30 item.",
-  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint": "Untuk giliran dengan sumber terpilih, hanya perintah dan status yang dikembalikan. Baca jawaban saat ini dan kutipan secara terpisah.",
+  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint":
+    "Untuk giliran dengan sumber terpilih, hanya perintah dan status yang dikembalikan. Baca jawaban saat ini dan kutipan secara terpisah.",
   "flows.actionInput.copilot.session.read.id.hint": "ID percakapan.",
   "flows.actionInput.copilot.session.remove.id.hint": "ID percakapan.",
   "flows.actionInput.copilot.skill.roles.role.hint": "Filter menurut host rapat atau agen ruang. Defaultnya keduanya.",
-  "flows.actionInput.copilot.time.resolve.businessCalendar.hint": "Tentukan kalender kerja yang bisa Anda baca, defaultnya versi terbaru. Jika kosong, hari kerja tidak dihitung.",
-  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint": "Awal pekan khusus tugas ini, dari Senin (1) hingga Minggu (7). Defaultnya mengikuti setelan wilayah Anda.",
-  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint": "Atur jumlah hari minimum dalam minggu pertama tahun hanya untuk jawaban ini.",
+  "flows.actionInput.copilot.time.resolve.businessCalendar.hint":
+    "Tentukan kalender kerja yang bisa Anda baca, defaultnya versi terbaru. Jika kosong, hari kerja tidak dihitung.",
+  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint":
+    "Awal pekan khusus tugas ini, dari Senin (1) hingga Minggu (7). Defaultnya mengikuti setelan wilayah Anda.",
+  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint":
+    "Atur jumlah hari minimum dalam minggu pertama tahun hanya untuk jawaban ini.",
   "flows.actionInput.copilot.time.resolve.text.hint": "Masukkan teks yang akan dibaca, seperti perintah.",
-  "flows.actionInput.copilot.time.resolve.timeZone.hint": "Zona waktu IANA khusus untuk tugas ini. Defaultnya zona Anda.",
-  "flows.actionInput.copilot.wake.preview.concurrency.hint": "Atur jumlah tugas antrean serentak per organisasi dari 1 hingga 64.",
+  "flows.actionInput.copilot.time.resolve.timeZone.hint":
+    "Zona waktu IANA khusus untuk tugas ini. Defaultnya zona Anda.",
+  "flows.actionInput.copilot.wake.preview.concurrency.hint":
+    "Atur jumlah tugas antrean serentak per organisasi dari 1 hingga 64.",
   "flows.actionInput.copilot.wake.preview.scope.hint": "Pilih cakupan pratinjau. Defaultnya organisasi.",
   "flows.actionInput.copilot.wake.preview.targetId.hint": "Untuk departemen atau grup, masukkan ID yang sesuai.",
   "flows.actionInput.copilot.wake.preview.wakeMinutes.hint": "Usulan interval bangun proaktif, 1 hingga 1440 menit.",
   "flows.actionInput.drive.access.request.id.hint": "Ambil ID file, folder, atau drive bersama dari tautan.",
   "flows.actionInput.drive.access.request.message.hint": "Pesan singkat untuk pemberi persetujuan.",
   "flows.actionInput.drive.access.request.role.hint": "Akses yang diminta, defaultnya pelihat.",
-  "flows.actionInput.drive.access.request.targetWorkspace.hint": "ID organisasi tujuan opsional untuk permintaan akses lintas organisasi.",
-  "flows.actionInput.drive.ai.organize.apply.confirm.hint": "Konfirmasi untuk menerapkan pemindahan dan perubahan label di pratinjau.",
+  "flows.actionInput.drive.access.request.targetWorkspace.hint":
+    "ID organisasi tujuan opsional untuk permintaan akses lintas organisasi.",
+  "flows.actionInput.drive.ai.organize.apply.confirm.hint":
+    "Konfirmasi untuk menerapkan pemindahan dan perubahan label di pratinjau.",
   "flows.actionInput.drive.ai.organize.apply.planId.hint": "Masukkan planId dari pratinjau penataan.",
-  "flows.actionInput.drive.ai.organize.apply.selectedFileIds.hint": "Anda dapat menerapkan rencana hanya ke sebagian file di pratinjau.",
-  "flows.actionInput.drive.ai.organize.preview.folderId.hint": "Jika file tidak dipilih, tentukan ID folder yang akan ditata. null berarti akar Drive Saya.",
+  "flows.actionInput.drive.ai.organize.apply.selectedFileIds.hint":
+    "Anda dapat menerapkan rencana hanya ke sebagian file di pratinjau.",
+  "flows.actionInput.drive.ai.organize.preview.folderId.hint":
+    "Jika file tidak dipilih, tentukan ID folder yang akan ditata. null berarti akar Drive Saya.",
   "flows.actionInput.drive.ai.organize.preview.instructions.hint": "Anda dapat menjelaskan cara menata file.",
   "flows.actionInput.drive.approval.cancel.id.hint": "ID permintaan persetujuan tertunda yang akan dibatalkan.",
   "flows.actionInput.drive.approval.cancel.reason.hint": "Alasan pembatalan opsional.",
   "flows.actionInput.drive.approval.decide.comment.hint": "Komentar peninjau opsional.",
   "flows.actionInput.drive.approval.decide.decision.hint": "Pilih setujui atau tolak.",
-  "flows.actionInput.drive.approval.decide.expectedVersion.hint": "Versi file yang ditinjau bersifat opsional. Jika ada versi lebih baru, tindakan ditolak dengan konflik 409.",
+  "flows.actionInput.drive.approval.decide.expectedVersion.hint":
+    "Versi file yang ditinjau bersifat opsional. Jika ada versi lebih baru, tindakan ditolak dengan konflik 409.",
   "flows.actionInput.drive.approval.decide.id.hint": "ID permintaan persetujuan file.",
   "flows.actionInput.drive.approval.decide.stepId.hint": "Tentukan ID langkah jika Anda terlibat di beberapa langkah.",
   "flows.actionInput.drive.approval.get.id.hint": "ID permintaan persetujuan file.",
   "flows.actionInput.drive.approval.list.fileId.hint": "Filter persetujuan menurut ID file.",
   "flows.actionInput.drive.approval.list.limit.hint": "Jumlah maksimum permintaan persetujuan yang dikembalikan.",
-  "flows.actionInput.drive.approval.list.role.hint": "Pilih permintaan yang saya ajukan, menunggu keputusan saya, atau sudah saya putuskan.",
+  "flows.actionInput.drive.approval.list.role.hint":
+    "Pilih permintaan yang saya ajukan, menunggu keputusan saya, atau sudah saya putuskan.",
   "flows.actionInput.drive.approval.list.role.option.awaiting": "Perlu saya tinjau",
   "flows.actionInput.drive.approval.list.role.option.decided": "Sudah saya proses",
   "flows.actionInput.drive.approval.list.role.option.requested": "Permintaan saya",
   "flows.actionInput.drive.approval.list.status.hint": "Filter opsional menurut status.",
   "flows.actionInput.drive.approval.request.approvers.hint": "Masukkan pemberi persetujuan sesuai urutan persetujuan.",
-  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint": "Untuk kepala departemen atau peran, Anda dapat menentukan departemen. Defaultnya departemen utama pemohon.",
+  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint":
+    "Untuk kepala departemen atau peran, Anda dapat menentukan departemen. Defaultnya departemen utama pemohon.",
   "flows.actionInput.drive.approval.request.approvers.item.email.hint": "Untuk orang luar, masukkan alamat email.",
   "flows.actionInput.drive.approval.request.approvers.item.groupId.hint": "Jika memilih grup, masukkan ID grup.",
-  "flows.actionInput.drive.approval.request.approvers.item.kind.hint": "Pilih pengguna, grup, atasan, kepala departemen, peran, atau orang luar.",
+  "flows.actionInput.drive.approval.request.approvers.item.kind.hint":
+    "Pilih pengguna, grup, atasan, kepala departemen, peran, atau orang luar.",
   "flows.actionInput.drive.approval.request.approvers.item.kind.option.manager": "Atasan langsung",
-  "flows.actionInput.drive.approval.request.approvers.item.level.hint": "Untuk atasan, tentukan tingkat hierarki. Nilai default 1 berarti atasan langsung.",
+  "flows.actionInput.drive.approval.request.approvers.item.level.hint":
+    "Untuk atasan, tentukan tingkat hierarki. Nilai default 1 berarti atasan langsung.",
   "flows.actionInput.drive.approval.request.approvers.item.level.label": "Tingkat atasan",
   "flows.actionInput.drive.approval.request.approvers.item.name.hint": "Nama tampilan opsional untuk orang luar.",
-  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint": "Wajibkan persetujuan semua pihak. Jika tidak, satu persetujuan cukup.",
-  "flows.actionInput.drive.approval.request.approvers.item.roleId.hint": "Jika memilih peran, masukkan ID peran organisasi.",
+  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint":
+    "Wajibkan persetujuan semua pihak. Jika tidak, satu persetujuan cukup.",
+  "flows.actionInput.drive.approval.request.approvers.item.roleId.hint":
+    "Jika memilih peran, masukkan ID peran organisasi.",
   "flows.actionInput.drive.approval.request.approvers.item.userId.hint": "Jika memilih pengguna, masukkan ID pengguna.",
-  "flows.actionInput.drive.approval.request.approvers.itemHint": "Pilih pengguna tertentu, grup, atasan langsung, kepala departemen, peran organisasi, atau email eksternal.",
-  "flows.actionInput.drive.approval.request.attachmentIds.hint": "Tambahkan file Drive sebagai bahan pendukung tanpa mengubah file yang diajukan atau versinya.",
+  "flows.actionInput.drive.approval.request.approvers.itemHint":
+    "Pilih pengguna tertentu, grup, atasan langsung, kepala departemen, peran organisasi, atau email eksternal.",
+  "flows.actionInput.drive.approval.request.attachmentIds.hint":
+    "Tambahkan file Drive sebagai bahan pendukung tanpa mengubah file yang diajukan atau versinya.",
   "flows.actionInput.drive.approval.request.attachmentIds.label": "ID file lampiran",
-  "flows.actionInput.drive.approval.request.categoryId.hint": "Pilih kategori bisnis aktif dari daftar kategori persetujuan.",
+  "flows.actionInput.drive.approval.request.categoryId.hint":
+    "Pilih kategori bisnis aktif dari daftar kategori persetujuan.",
   "flows.actionInput.drive.approval.request.categoryId.label": "ID kategori bisnis",
   "flows.actionInput.drive.approval.request.dueAt.hint": "Tenggat sebagai stempel waktu Unix dalam milidetik.",
   "flows.actionInput.drive.approval.request.fileId.hint": "ID file yang diajukan untuk persetujuan.",
-  "flows.actionInput.drive.approval.request.lockOnRequest.hint": "Kunci file segera setelah diajukan untuk persetujuan.",
+  "flows.actionInput.drive.approval.request.lockOnRequest.hint":
+    "Kunci file segera setelah diajukan untuk persetujuan.",
   "flows.actionInput.drive.approval.request.message.hint": "Catatan opsional untuk pemberi persetujuan.",
-  "flows.actionInput.drive.approval.request.mode.hint": "Secara default, semua pemberi persetujuan diberi tahu sekaligus. Anda juga dapat memilih persetujuan berurutan.",
+  "flows.actionInput.drive.approval.request.mode.hint":
+    "Secara default, semua pemberi persetujuan diberi tahu sekaligus. Anda juga dapat memilih persetujuan berurutan.",
   "flows.actionInput.drive.approval.request.relatedRequestIds.hint": "Tautkan permintaan persetujuan sebelumnya.",
   "flows.actionInput.drive.approval.request.relatedRequestIds.label": "ID permintaan persetujuan terkait",
   "flows.actionInput.drive.draft.copy.id.hint": "Ambil ID file dari daftar file.",
@@ -1578,10 +2231,12 @@ export default {
   "flows.actionInput.drive.draft.discard.id.hint": "Ambil ID file dari daftar file.",
   "flows.actionInput.drive.draft.get.id.hint": "Ambil ID file dari daftar file.",
   "flows.actionInput.drive.draft.keep.base.hint": "Jika diketahui, masukkan revisi file saat mulai diedit.",
-  "flows.actionInput.drive.draft.keep.content.hint": "Masukkan konten editor. Untuk dokumen Office, gunakan snapshot Univer yang disimpan editor.",
+  "flows.actionInput.drive.draft.keep.content.hint":
+    "Masukkan konten editor. Untuk dokumen Office, gunakan snapshot Univer yang disimpan editor.",
   "flows.actionInput.drive.draft.keep.id.hint": "Ambil ID file dari daftar file.",
   "flows.actionInput.drive.draft.keep.preview.hint": "Ambil beberapa baris teks untuk ditampilkan di kartu.",
-  "flows.actionInput.drive.draft.keep.reason.hint": "Alasan defaultnya adalah file telah diperbarui. Anda juga dapat memilih kegagalan penyimpanan berulang.",
+  "flows.actionInput.drive.draft.keep.reason.hint":
+    "Alasan defaultnya adalah file telah diperbarui. Anda juga dapat memilih kegagalan penyimpanan berulang.",
   "flows.actionInput.drive.draft.keep.reason.option.conflict": "Konflik versi",
   "flows.actionInput.drive.draft.keep.reason.option.failed": "Gagal menyimpan",
   "flows.actionInput.drive.draft.list.id.hint": "Tampilkan hanya draf file ini.",
@@ -1590,7 +2245,8 @@ export default {
   "flows.actionInput.drive.file.access.check.recipients.hint": "Orang dan grup yang akan melihat file.",
   "flows.actionInput.drive.file.access.check.recipients.item.id.hint": "Masukkan ID pengguna atau grup.",
   "flows.actionInput.drive.file.access.check.recipients.item.kind.hint": "Pilih pengguna atau grup.",
-  "flows.actionInput.drive.file.copy.expectedKind.hint": "Saat salinan dikonfirmasi, jenis file sumber harus sesuai dengan nilai ini.",
+  "flows.actionInput.drive.file.copy.expectedKind.hint":
+    "Saat salinan dikonfirmasi, jenis file sumber harus sesuai dengan nilai ini.",
   "flows.actionInput.drive.file.copy.id.hint": "ID file yang akan disalin.",
   "flows.actionInput.drive.file.copy.name.hint": "Secara default, penanda salinan ditambahkan sebelum nama file asli.",
   "flows.actionInput.drive.file.label.list.id.hint": "ID file atau folder di Drive.",
@@ -1598,16 +2254,20 @@ export default {
   "flows.actionInput.drive.file.label.remove.labelId.hint": "ID definisi label klasifikasi yang akan dihapus.",
   "flows.actionInput.drive.file.label.set.id.hint": "ID file atau folder di Drive.",
   "flows.actionInput.drive.file.label.set.labelId.hint": "ID definisi label klasifikasi yang aktif.",
-  "flows.actionInput.drive.file.label.set.values.hint": "Masukkan nilai dengan ID kolom yang dideklarasikan sebagai kunci.",
+  "flows.actionInput.drive.file.label.set.values.hint":
+    "Masukkan nilai dengan ID kolom yang dideklarasikan sebagai kunci.",
   "flows.actionInput.drive.file.list.folder.hint": "Tampilkan hanya file yang berada langsung di folder ini.",
-  "flows.actionInput.drive.file.list.ids.hint": "Baca hanya file ini, kecuali yang tidak dapat Anda lihat atau yang ada di Sampah.",
+  "flows.actionInput.drive.file.list.ids.hint":
+    "Baca hanya file ini, kecuali yang tidak dapat Anda lihat atau yang ada di Sampah.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ID kolom yang dideklarasikan di label.",
-  "flows.actionInput.drive.file.list.labelField.hint": "Gunakan bersama ID label untuk memfilter berdasarkan nilai kolom yang persis sama.",
+  "flows.actionInput.drive.file.list.labelField.hint":
+    "Gunakan bersama ID label untuk memfilter berdasarkan nilai kolom yang persis sama.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "Jenis dan nilai kolom harus sama persis.",
   "flows.actionInput.drive.file.list.labelId.hint": "Filter file menurut ID label klasifikasi.",
   "flows.actionInput.drive.file.lock.id.hint": "ID file yang akan dikunci.",
   "flows.actionInput.drive.file.lock.reason.hint": "Anda dapat menyebutkan alasan penguncian.",
-  "flows.actionInput.drive.file.move.batch.folder.hint": "ID folder atau drive bersama tujuan, atau null untuk direktori utama File saya.",
+  "flows.actionInput.drive.file.move.batch.folder.hint":
+    "ID folder atau drive bersama tujuan, atau null untuk direktori utama File saya.",
   "flows.actionInput.drive.file.part.fromimage.id.hint": "Ambil ID file atau folder dari daftar file.",
   "flows.actionInput.drive.file.part.fromimage.source.hint": "Ambil ID file atau folder dari daftar file.",
   "flows.actionInput.drive.file.part.get.id.hint": "Ambil ID file dari daftar file.",
@@ -1619,64 +2279,85 @@ export default {
   "flows.actionInput.drive.file.part.put.mediaType.hint": "Masukkan jenis media konten.",
   "flows.actionInput.drive.file.read.id.hint": "Ambil ID file atau folder dari daftar file.",
   "flows.actionInput.drive.file.restore.id.hint": "Masukkan ID file atau folder di sampah.",
-  "flows.actionInput.drive.file.search.collation.hint": "Masukkan tag bahasa pengurutan, misalnya zh-CN. Secara default, bahasa antarmuka digunakan.",
+  "flows.actionInput.drive.file.search.collation.hint":
+    "Masukkan tag bahasa pengurutan, misalnya zh-CN. Secara default, bahasa antarmuka digunakan.",
   "flows.actionInput.drive.file.search.collation.label": "Bahasa pengurutan",
   "flows.actionInput.drive.file.search.cursor.hint": "Masukkan nextCursor dari halaman sebelumnya tanpa perubahan.",
-  "flows.actionInput.drive.file.search.folder.hint": "Masukkan ID folder atau drive bersama, atau null untuk direktori utama. Abaikan untuk mencari di semua lokasi.",
+  "flows.actionInput.drive.file.search.folder.hint":
+    "Masukkan ID folder atau drive bersama, atau null untuk direktori utama. Abaikan untuk mencari di semua lokasi.",
   "flows.actionInput.drive.file.search.labelField.fieldId.hint": "ID kolom yang dideklarasikan di label.",
-  "flows.actionInput.drive.file.search.labelField.hint": "Gunakan bersama ID label untuk memfilter berdasarkan nilai kolom yang persis sama.",
+  "flows.actionInput.drive.file.search.labelField.hint":
+    "Gunakan bersama ID label untuk memfilter berdasarkan nilai kolom yang persis sama.",
   "flows.actionInput.drive.file.search.labelField.value.hint": "Jenis dan nilai kolom harus sama persis.",
-  "flows.actionInput.drive.file.search.labelId.hint": "Hanya tampilkan file dengan label klasifikasi organisasi yang ditentukan.",
-  "flows.actionInput.drive.file.search.language.hint": "Bahasa pencarian jika tidak dapat dikenali dari aksara. Defaultnya adalah bahasa antarmuka.",
+  "flows.actionInput.drive.file.search.labelId.hint":
+    "Hanya tampilkan file dengan label klasifikasi organisasi yang ditentukan.",
+  "flows.actionInput.drive.file.search.language.hint":
+    "Bahasa pencarian jika tidak dapat dikenali dari aksara. Defaultnya adalah bahasa antarmuka.",
   "flows.actionInput.drive.file.search.limit.hint": "Jumlah maksimum file yang dikembalikan, defaultnya 100.",
   "flows.actionInput.drive.file.search.location.hint": "Pilih File saya, Dibagikan kepada saya, atau Drive bersama.",
   "flows.actionInput.drive.file.search.location.label": "Cakupan penelusuran",
-  "flows.actionInput.drive.file.search.modifiedAfter.hint": "Diubah pada tanggal ini atau sesudahnya di zona waktu yang ditentukan, format YYYY-MM-DD.",
-  "flows.actionInput.drive.file.search.modifiedBefore.hint": "Diubah sebelum tanggal ini di zona waktu yang ditentukan, format YYYY-MM-DD.",
+  "flows.actionInput.drive.file.search.modifiedAfter.hint":
+    "Diubah pada tanggal ini atau sesudahnya di zona waktu yang ditentukan, format YYYY-MM-DD.",
+  "flows.actionInput.drive.file.search.modifiedBefore.hint":
+    "Diubah sebelum tanggal ini di zona waktu yang ditentukan, format YYYY-MM-DD.",
   "flows.actionInput.drive.file.search.notOwner.hint": "Kecualikan file milik pemilik yang ditentukan.",
-  "flows.actionInput.drive.file.search.order.hint": "Secara default, nama diurutkan menaik dan perubahan dari yang terbaru.",
+  "flows.actionInput.drive.file.search.order.hint":
+    "Secara default, nama diurutkan menaik dan perubahan dari yang terbaru.",
   "flows.actionInput.drive.file.search.order.label": "Urutan sortir",
   "flows.actionInput.drive.file.search.owner.hint": "Masukkan ID pemilik atau me untuk diri sendiri.",
-  "flows.actionInput.drive.file.search.q.hint": "Masukkan kata dalam nama dan apit frasa dengan tanda kutip ganda. Gunakan filter seperti type:, owner:, after:, before:, is:, in:, title:, label: dan tanggal berformat YYYY-MM-DD. Filter tak dikenal dicari sebagai teks.",
+  "flows.actionInput.drive.file.search.q.hint":
+    "Masukkan kata dalam nama dan apit frasa dengan tanda kutip ganda. Gunakan filter seperti type:, owner:, after:, before:, is:, in:, title:, label: dan tanggal berformat YYYY-MM-DD. Filter tak dikenal dicari sebagai teks.",
   "flows.actionInput.drive.file.search.q.label": "Kueri penelusuran",
   "flows.actionInput.drive.file.search.query.hint": "Cari menurut nama. Kosongkan untuk menampilkan semua file.",
   "flows.actionInput.drive.file.search.query.label": "Kriteria penelusuran",
   "flows.actionInput.drive.file.search.sort.hint": "Secara default, diurutkan menurut nama.",
-  "flows.actionInput.drive.file.search.source.hint": "Cari hanya file yang riwayat pengirimannya dapat Anda lihat di aplikasi yang ditentukan.",
+  "flows.actionInput.drive.file.search.source.hint":
+    "Cari hanya file yang riwayat pengirimannya dapat Anda lihat di aplikasi yang ditentukan.",
   "flows.actionInput.drive.file.search.starred.hint": "Tampilkan hanya file yang Anda bintangi.",
-  "flows.actionInput.drive.file.search.timeZone.hint": "Gunakan zona waktu IANA. Defaultnya zona waktu Anda, atau UTC jika tidak ada.",
-  "flows.actionInput.drive.file.search.trashed.hint": "Tampilkan hanya file di sampah. Secara default, file ini dikecualikan.",
-  "flows.actionInput.drive.file.search.type.hint": "Filter menurut jenis. File unggahan dikelompokkan menurut editor yang membukanya. Misalnya, XLSX adalah spreadsheet.",
+  "flows.actionInput.drive.file.search.timeZone.hint":
+    "Gunakan zona waktu IANA. Defaultnya zona waktu Anda, atau UTC jika tidak ada.",
+  "flows.actionInput.drive.file.search.trashed.hint":
+    "Tampilkan hanya file di sampah. Secara default, file ini dikecualikan.",
+  "flows.actionInput.drive.file.search.type.hint":
+    "Filter menurut jenis. File unggahan dikelompokkan menurut editor yang membukanya. Misalnya, XLSX adalah spreadsheet.",
   "flows.actionInput.drive.file.sent.list.id.hint": "Ambil ID file dari daftar file.",
   "flows.actionInput.drive.file.space.free.id.hint": "Ambil ID file dari daftar file.",
   "flows.actionInput.drive.file.space.get.id.hint": "Ambil ID file dari daftar file.",
   "flows.actionInput.drive.file.trash.id.hint": "Ambil ID file atau folder dari daftar file.",
   "flows.actionInput.drive.file.unlock.id.hint": "ID file yang akan dibuka kuncinya.",
-  "flows.actionInput.drive.file.unlock.reason.hint": "Alasan membuka kunci dicatat dalam log audit dan riwayat persetujuan.",
-  "flows.actionInput.drive.file.update.folder.hint": "Masukkan ID folder atau drive bersama tujuan, atau null untuk direktori utama.",
+  "flows.actionInput.drive.file.unlock.reason.hint":
+    "Alasan membuka kunci dicatat dalam log audit dan riwayat persetujuan.",
+  "flows.actionInput.drive.file.update.folder.hint":
+    "Masukkan ID folder atau drive bersama tujuan, atau null untuk direktori utama.",
   "flows.actionInput.drive.file.update.id.hint": "Ambil ID file atau folder dari daftar file.",
   "flows.actionInput.drive.file.update.name.hint": "Masukkan nama baru.",
   "flows.actionInput.drive.file.update.starred.hint": "Tentukan apakah item diberi bintang.",
   "flows.actionInput.drive.file.versions.id.hint": "ID file di Drive.",
-  "flows.actionInput.drive.folder.create.folder.hint": "Masukkan ID folder atau drive bersama tujuan. Kosongkan untuk membuat item di tingkat teratas.",
+  "flows.actionInput.drive.folder.create.folder.hint":
+    "Masukkan ID folder atau drive bersama tujuan. Kosongkan untuk membuat item di tingkat teratas.",
   "flows.actionInput.drive.folder.create.folder.label": "Lokasi penyimpanan",
   "flows.actionInput.drive.folder.create.name.hint": "Beri nama item baru.",
   "flows.actionInput.drive.folder.create.name.label": "Nama",
   "flows.actionInput.drive.folder.create.project.hint": "Pilih “Ya” untuk membuat drive bersama di tingkat teratas.",
   "flows.actionInput.drive.folder.create.project.label": "Buat drive bersama",
-  "flows.actionInput.drive.label.definition.list.includeArchived.hint": "Secara default, definisi label yang diarsipkan tidak disertakan.",
+  "flows.actionInput.drive.label.definition.list.includeArchived.hint":
+    "Secara default, definisi label yang diarsipkan tidak disertakan.",
   "flows.actionInput.drive.pdf.ask.id.hint": "ID file PDF di Drive.",
   "flows.actionInput.drive.pdf.ask.language.hint": "Anda dapat memasukkan tag BCP 47 untuk bahasa jawaban.",
   "flows.actionInput.drive.pdf.ask.mode.hint": "Pilih antara menjawab pertanyaan dan membuat ringkasan.",
-  "flows.actionInput.drive.pdf.ask.question.hint": "Masukkan pertanyaan tentang PDF. Kosongkan untuk membuat ringkasan.",
+  "flows.actionInput.drive.pdf.ask.question.hint":
+    "Masukkan pertanyaan tentang PDF. Kosongkan untuk membuat ringkasan.",
   "flows.actionInput.drive.pdf.read.id.hint": "ID file PDF di Drive.",
   "flows.actionInput.drive.pdf.read.maxPages.hint": "Secara default, maksimal 200 halaman dibaca.",
   "flows.actionInput.drive.pdf.spoken.folder.hint": "Anda dapat menentukan folder tujuan saat menyimpan ke Drive.",
   "flows.actionInput.drive.pdf.spoken.id.hint": "ID file PDF di Drive.",
-  "flows.actionInput.drive.pdf.spoken.saveToDrive.hint": "Simpan ringkasan audio di folder PDF, atau di Drive Saya jika folder hanya dapat dibaca.",
-  "flows.actionInput.drive.source.browse.folder.hint": "Masukkan jalur folder sumber, misalnya Reports/2026. Defaultnya adalah direktori utama yang dapat diakses.",
+  "flows.actionInput.drive.pdf.spoken.saveToDrive.hint":
+    "Simpan ringkasan audio di folder PDF, atau di Drive Saya jika folder hanya dapat dibaca.",
+  "flows.actionInput.drive.source.browse.folder.hint":
+    "Masukkan jalur folder sumber, misalnya Reports/2026. Defaultnya adalah direktori utama yang dapat diakses.",
   "flows.actionInput.drive.source.browse.provider.hint": "Masukkan ID Nextcloud dari daftar sumber (nextcloud).",
-  "flows.actionInput.drive.source.mount.openWith.hint": "Pilih editor untuk membuka file dalam mode hanya baca. Secara default, file ditampilkan seperti unggahan biasa.",
+  "flows.actionInput.drive.source.mount.openWith.hint":
+    "Pilih editor untuk membuka file dalam mode hanya baca. Secara default, file ditampilkan seperti unggahan biasa.",
   "flows.actionInput.drive.source.mount.path.hint": "Masukkan jalur file yang diperoleh saat menelusuri sumber.",
   "flows.actionInput.drive.source.mount.provider.hint": "Masukkan ID Nextcloud dari daftar sumber (nextcloud).",
   "flows.actionInput.drive.source.unmount.id.hint": "Ambil ID file yang dipasang dari daftar file.",
@@ -1687,201 +2368,314 @@ export default {
   "flows.actionInput.forms.ai.draft.quiz.hint": "Buat kuis yang dapat dinilai dengan poin dan kunci jawaban.",
   "flows.actionInput.forms.ai.suggest.formId.hint": "Masukkan ID formulir yang memerlukan saran pertanyaan atau opsi.",
   "flows.actionInput.forms.ai.suggest.goal.hint": "Anda dapat menjelaskan tujuan atau sasaran pertanyaan tambahan.",
-  "flows.actionInput.forms.ai.suggest.questionId.hint": "Masukkan ID pertanyaan pilihan tunggal, beberapa pilihan, atau daftar tarik-turun untuk mendapat saran opsi baru saja tanpa pertanyaan baru.",
+  "flows.actionInput.forms.ai.suggest.questionId.hint":
+    "Masukkan ID pertanyaan pilihan tunggal, beberapa pilihan, atau daftar tarik-turun untuk mendapat saran opsi baru saja tanpa pertanyaan baru.",
   "flows.actionInput.forms.ai.summarize.formId.hint": "Masukkan ID formulir yang jawabannya akan dirangkum.",
-  "flows.actionInput.forms.form.create.baseFileId.hint": "Anda dapat menentukan ID file tabel cerdas yang sudah ada untuk ditautkan.",
+  "flows.actionInput.forms.form.create.baseFileId.hint":
+    "Anda dapat menentukan ID file tabel cerdas yang sudah ada untuk ditautkan.",
   "flows.actionInput.forms.form.create.description.hint": "Anda dapat menambahkan deskripsi formulir untuk responden.",
-  "flows.actionInput.forms.form.create.folder.hint": "Anda dapat menentukan folder untuk membuat formulir dan tabel cerdas yang tertaut.",
-  "flows.actionInput.forms.form.create.fromAiDraft.hint": "Saat membuat formulir dari draf AI yang diterima, catat penggunaan bantuan AI.",
+  "flows.actionInput.forms.form.create.folder.hint":
+    "Anda dapat menentukan folder untuk membuat formulir dan tabel cerdas yang tertaut.",
+  "flows.actionInput.forms.form.create.fromAiDraft.hint":
+    "Saat membuat formulir dari draf AI yang diterima, catat penggunaan bantuan AI.",
   "flows.actionInput.forms.form.create.fromAiDraft.label": "Buat dari draf AI",
-  "flows.actionInput.forms.form.create.postSubmit.hint": "Anda dapat mengatur pesan konfirmasi, pengiriman salinan jawaban, dan izin mengirim lagi.",
+  "flows.actionInput.forms.form.create.postSubmit.hint":
+    "Anda dapat mengatur pesan konfirmasi, pengiriman salinan jawaban, dan izin mengirim lagi.",
   "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "Tentukan apakah jawaban baru diterima.",
-  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint": "Izinkan responden yang login mengedit jawaban sendiri sebelum formulir ditutup atau nilai dikunci.",
-  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint": "Anggota yang login menjawab secara anonim. HMAC-SHA256 mencegah pengiriman ganda.",
-  "flows.actionInput.forms.form.create.publishing.audience.departments.hint": "Jika memilih departemen, tentukan departemen tujuan.",
+  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint":
+    "Izinkan responden yang login mengedit jawaban sendiri sebelum formulir ditutup atau nilai dikunci.",
+  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint":
+    "Anggota yang login menjawab secara anonim. HMAC-SHA256 mencegah pengiriman ganda.",
+  "flows.actionInput.forms.form.create.publishing.audience.departments.hint":
+    "Jika memilih departemen, tentukan departemen tujuan.",
   "flows.actionInput.forms.form.create.publishing.audience.groupIds.hint": "Masukkan ID grup jika memilih grup.",
-  "flows.actionInput.forms.form.create.publishing.audience.kind.hint": "Pilih organisasi, pengguna, grup, peran organisasi, departemen, atau publik.",
-  "flows.actionInput.forms.form.create.publishing.audience.orgRoleIds.hint": "Jika memilih peran organisasi, masukkan ID peran fungsional.",
+  "flows.actionInput.forms.form.create.publishing.audience.kind.hint":
+    "Pilih organisasi, pengguna, grup, peran organisasi, departemen, atau publik.",
+  "flows.actionInput.forms.form.create.publishing.audience.orgRoleIds.hint":
+    "Jika memilih peran organisasi, masukkan ID peran fungsional.",
   "flows.actionInput.forms.form.create.publishing.audience.userIds.hint": "Jika memilih pengguna, masukkan ID anggota.",
-  "flows.actionInput.forms.form.create.publishing.closingAt.hint": "Stempel waktu Unix dalam milidetik untuk menutup formulir dan mengunci data secara otomatis.",
-  "flows.actionInput.forms.form.create.publishing.collectIdentity.hint": "Pilih identitas terverifikasi, diisi oleh responden, atau tidak dikumpulkan.",
+  "flows.actionInput.forms.form.create.publishing.closingAt.hint":
+    "Stempel waktu Unix dalam milidetik untuk menutup formulir dan mengunci data secara otomatis.",
+  "flows.actionInput.forms.form.create.publishing.collectIdentity.hint":
+    "Pilih identitas terverifikasi, diisi oleh responden, atau tidak dikumpulkan.",
   "flows.actionInput.forms.form.create.publishing.limitOneResponse.hint": "Satu jawaban per orang. Harus login.",
-  "flows.actionInput.forms.form.create.publishing.maxResponses.hint": "Hentikan pengumpulan setelah jumlah jawaban mencapai angka ini.",
-  "flows.actionInput.forms.form.create.publishing.notifyOwners.hint": "Kirim notifikasi ruang kerja kepada pemilik formulir setiap kali ada jawaban baru.",
-  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint": "Tentukan ID pertanyaan yang terlihat dan diizinkan dalam tautan praisi.",
-  "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint": "Acak urutan pertanyaan untuk setiap responden.",
+  "flows.actionInput.forms.form.create.publishing.maxResponses.hint":
+    "Hentikan pengumpulan setelah jumlah jawaban mencapai angka ini.",
+  "flows.actionInput.forms.form.create.publishing.notifyOwners.hint":
+    "Kirim notifikasi ruang kerja kepada pemilik formulir setiap kali ada jawaban baru.",
+  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint":
+    "Tentukan ID pertanyaan yang terlihat dan diizinkan dalam tautan praisi.",
+  "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint":
+    "Acak urutan pertanyaan untuk setiap responden.",
   "flows.actionInput.forms.form.create.questions.hint": "Anda dapat menyiapkan pertanyaan dari 19 jenis yang didukung.",
-  "flows.actionInput.forms.form.create.questions.item.allowOther.hint": "Izinkan memilih “Lainnya” dan memasukkan teks sendiri.",
-  "flows.actionInput.forms.form.create.questions.item.attachments.hint": "Masukkan ID dan nama file Drive. Melampirkan file tidak mengubah izin berbagi.",
+  "flows.actionInput.forms.form.create.questions.item.allowOther.hint":
+    "Izinkan memilih “Lainnya” dan memasukkan teks sendiri.",
+  "flows.actionInput.forms.form.create.questions.item.attachments.hint":
+    "Masukkan ID dan nama file Drive. Melampirkan file tidak mengubah izin berbagi.",
   "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint": "Masukkan ID kolom tabel cerdas yang tertaut.",
-  "flows.actionInput.forms.form.create.questions.item.currencyCode.hint": "Gunakan kode mata uang ISO 3 huruf untuk pertanyaan mata uang.",
+  "flows.actionInput.forms.form.create.questions.item.currencyCode.hint":
+    "Gunakan kode mata uang ISO 3 huruf untuk pertanyaan mata uang.",
   "flows.actionInput.forms.form.create.questions.item.description.hint": "Anda dapat menambahkan teks bantuan.",
-  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint": "Atur format deskripsi per baris. Anda dapat menggunakan daftar bernomor atau berpoin.",
-  "flows.actionInput.forms.form.create.questions.item.gridColumns.hint": "Masukkan kolom petak pilihan tunggal atau beberapa pilihan.",
-  "flows.actionInput.forms.form.create.questions.item.gridRows.hint": "Masukkan baris petak pilihan tunggal atau beberapa pilihan.",
+  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint":
+    "Atur format deskripsi per baris. Anda dapat menggunakan daftar bernomor atau berpoin.",
+  "flows.actionInput.forms.form.create.questions.item.gridColumns.hint":
+    "Masukkan kolom petak pilihan tunggal atau beberapa pilihan.",
+  "flows.actionInput.forms.form.create.questions.item.gridRows.hint":
+    "Masukkan baris petak pilihan tunggal atau beberapa pilihan.",
   "flows.actionInput.forms.form.create.questions.item.id.hint": "Masukkan ID pertanyaan yang tetap.",
-  "flows.actionInput.forms.form.create.questions.item.image.hint": "Masukkan teks alternatif gambar pertanyaan dan URL HTTP(S) atau URL data gambar raster. Format yang sama berlaku untuk gambar opsi.",
-  "flows.actionInput.forms.form.create.questions.item.includeTime.hint": "Tentukan apakah pertanyaan tanggal menyertakan waktu.",
-  "flows.actionInput.forms.form.create.questions.item.includeYear.hint": "Tentukan apakah pertanyaan tanggal menyertakan tahun.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint": "ID kolom yang menerima jumlah per baris yang dihitung ulang oleh server.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemColumns.hint": "Masukkan definisi kolom untuk pertanyaan tabel perincian.",
+  "flows.actionInput.forms.form.create.questions.item.image.hint":
+    "Masukkan teks alternatif gambar pertanyaan dan URL HTTP(S) atau URL data gambar raster. Format yang sama berlaku untuk gambar opsi.",
+  "flows.actionInput.forms.form.create.questions.item.includeTime.hint":
+    "Tentukan apakah pertanyaan tanggal menyertakan waktu.",
+  "flows.actionInput.forms.form.create.questions.item.includeYear.hint":
+    "Tentukan apakah pertanyaan tanggal menyertakan tahun.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint":
+    "ID kolom yang menerima jumlah per baris yang dihitung ulang oleh server.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemColumns.hint":
+    "Masukkan definisi kolom untuk pertanyaan tabel perincian.",
   "flows.actionInput.forms.form.create.questions.item.lineItemCurrency.hint": "Kode mata uang untuk total perincian.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemQuantityColumn.hint": "ID kolom kuantitas untuk menghitung jumlah per baris.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemUnitPriceColumn.hint": "ID kolom harga satuan untuk menghitung jumlah per baris.",
-  "flows.actionInput.forms.form.create.questions.item.linkedField.hint": "Tautkan kolom yang sudah ada tanpa mengubah nama, jenis, atau opsinya.",
-  "flows.actionInput.forms.form.create.questions.item.options.hint": "Masukkan opsi pertanyaan pilihan tunggal, beberapa pilihan, atau daftar tarik-turun.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemQuantityColumn.hint":
+    "ID kolom kuantitas untuk menghitung jumlah per baris.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemUnitPriceColumn.hint":
+    "ID kolom harga satuan untuk menghitung jumlah per baris.",
+  "flows.actionInput.forms.form.create.questions.item.linkedField.hint":
+    "Tautkan kolom yang sudah ada tanpa mengubah nama, jenis, atau opsinya.",
+  "flows.actionInput.forms.form.create.questions.item.options.hint":
+    "Masukkan opsi pertanyaan pilihan tunggal, beberapa pilihan, atau daftar tarik-turun.",
   "flows.actionInput.forms.form.create.questions.item.order.hint": "Atur urutan tampilan dalam bagian.",
-  "flows.actionInput.forms.form.create.questions.item.quiz.hint": "Atur poin, kunci jawaban, masukan, dan opsi penilaian manual.",
+  "flows.actionInput.forms.form.create.questions.item.quiz.hint":
+    "Atur poin, kunci jawaban, masukan, dan opsi penilaian manual.",
   "flows.actionInput.forms.form.create.questions.item.ratingIcon.hint": "Pilih ikon penilaian.",
   "flows.actionInput.forms.form.create.questions.item.ratingMax.hint": "Defaultnya maksimal 5 bintang.",
-  "flows.actionInput.forms.form.create.questions.item.required.hint": "Tentukan apakah responden wajib menjawab saat mencapai bagian ini.",
+  "flows.actionInput.forms.form.create.questions.item.required.hint":
+    "Tentukan apakah responden wajib menjawab saat mencapai bagian ini.",
   "flows.actionInput.forms.form.create.questions.item.scaleMax.hint": "Atur batas atas skala linear.",
   "flows.actionInput.forms.form.create.questions.item.scaleMaxLabel.hint": "Masukkan label nilai maksimum skala.",
   "flows.actionInput.forms.form.create.questions.item.scaleMin.hint": "Atur batas bawah skala linear.",
   "flows.actionInput.forms.form.create.questions.item.scaleMinLabel.hint": "Masukkan label nilai minimum skala.",
   "flows.actionInput.forms.form.create.questions.item.sectionId.hint": "ID bagian yang memuat pertanyaan.",
-  "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint": "Tentukan apakah urutan opsi untuk responden diacak.",
+  "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint":
+    "Tentukan apakah urutan opsi untuk responden diacak.",
   "flows.actionInput.forms.form.create.questions.item.title.hint": "Masukkan teks pertanyaan.",
-  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint": "Masukkan posisi akhir tiap bagian teks per baris dalam unit kode UTF-16, tanpa menyertakan posisi akhir. Anda dapat memakai huruf tebal, miring, garis bawah, dan tautan HTTP(S).",
-  "flows.actionInput.forms.form.create.questions.item.type.hint": "Pilih salah satu dari 19 jenis pertanyaan yang didukung.",
-  "flows.actionInput.forms.form.create.questions.item.validation.hint": "Anda dapat membatasi nilai, panjang, format, jumlah pilihan, atau file dan menggunakan ekspresi reguler.",
-  "flows.actionInput.forms.form.create.quizConfig.hint": "Anda dapat mengaktifkan kuis, memilih cara merilis nilai, dan menampilkan soal yang salah dijawab, jawaban benar, dan poin.",
+  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint":
+    "Masukkan posisi akhir tiap bagian teks per baris dalam unit kode UTF-16, tanpa menyertakan posisi akhir. Anda dapat memakai huruf tebal, miring, garis bawah, dan tautan HTTP(S).",
+  "flows.actionInput.forms.form.create.questions.item.type.hint":
+    "Pilih salah satu dari 19 jenis pertanyaan yang didukung.",
+  "flows.actionInput.forms.form.create.questions.item.validation.hint":
+    "Anda dapat membatasi nilai, panjang, format, jumlah pilihan, atau file dan menggunakan ekspresi reguler.",
+  "flows.actionInput.forms.form.create.quizConfig.hint":
+    "Anda dapat mengaktifkan kuis, memilih cara merilis nilai, dan menampilkan soal yang salah dijawab, jawaban benar, dan poin.",
   "flows.actionInput.forms.form.create.sections.hint": "Anda dapat menyiapkan bagian dan aturan percabangan.",
-  "flows.actionInput.forms.form.create.sections.item.attachments.hint": "Masukkan ID dan nama file Drive. Melampirkan file tidak mengubah izin berbagi.",
+  "flows.actionInput.forms.form.create.sections.item.attachments.hint":
+    "Masukkan ID dan nama file Drive. Melampirkan file tidak mengubah izin berbagi.",
   "flows.actionInput.forms.form.create.sections.item.description.hint": "Anda dapat memasukkan deskripsi bagian.",
-  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint": "Atur format deskripsi per baris. Anda dapat menggunakan daftar bernomor atau berpoin.",
+  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint":
+    "Atur format deskripsi per baris. Anda dapat menggunakan daftar bernomor atau berpoin.",
   "flows.actionInput.forms.form.create.sections.item.id.hint": "Masukkan ID bagian yang unik.",
-  "flows.actionInput.forms.form.create.sections.item.layoutBlocks.hint": "Judul, deskripsi, gambar, atau video khusus untuk tata letak.",
+  "flows.actionInput.forms.form.create.sections.item.layoutBlocks.hint":
+    "Judul, deskripsi, gambar, atau video khusus untuk tata letak.",
   "flows.actionInput.forms.form.create.sections.item.nextAction.kind.hint": "Pilih jenis tujuan cabang.",
-  "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint": "Untuk melompat, masukkan ID bagian tujuan.",
+  "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint":
+    "Untuk melompat, masukkan ID bagian tujuan.",
   "flows.actionInput.forms.form.create.sections.item.order.hint": "Urutan tampilan dimulai dari 0.",
-  "flows.actionInput.forms.form.create.sections.item.title.hint": "Judul bagian yang ditampilkan di bagian atas halaman.",
-  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint": "Masukkan posisi akhir tiap bagian teks per baris dalam unit kode UTF-16, tanpa menyertakan posisi akhir. Anda dapat memakai huruf tebal, miring, garis bawah, dan tautan HTTP(S).",
+  "flows.actionInput.forms.form.create.sections.item.title.hint":
+    "Judul bagian yang ditampilkan di bagian atas halaman.",
+  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint":
+    "Masukkan posisi akhir tiap bagian teks per baris dalam unit kode UTF-16, tanpa menyertakan posisi akhir. Anda dapat memakai huruf tebal, miring, garis bawah, dan tautan HTTP(S).",
   "flows.actionInput.forms.form.create.tableId.hint": "Anda dapat menentukan ID atau nama tabel di dalam tabel cerdas.",
   "flows.actionInput.forms.form.create.templateId.hint": "Anda dapat memilih ID templat awal dari daftar templat.",
-  "flows.actionInput.forms.form.create.theme.hint": "Atur warna tema, gambar header, format teks, dan lampiran. Pilih jenis dan ukuran huruf secara terpisah untuk judul, pertanyaan, dan isi.",
+  "flows.actionInput.forms.form.create.theme.hint":
+    "Atur warna tema, gambar header, format teks, dan lampiran. Pilih jenis dan ukuran huruf secara terpisah untuk judul, pertanyaan, dan isi.",
   "flows.actionInput.forms.form.create.title.hint": "Masukkan judul formulir baru.",
   "flows.actionInput.forms.form.delete.id.hint": "ID formulir yang akan dihapus.",
   "flows.actionInput.forms.form.fields.baseFileId.hint": "Masukkan ID file tabel cerdas yang dapat Anda edit.",
   "flows.actionInput.forms.form.fields.tableId.hint": "Masukkan ID tabel. Kosongkan untuk menggunakan tabel pertama.",
   "flows.actionInput.forms.form.get.id.hint": "Ambil ID formulir atau file dari daftar yang sesuai.",
-  "flows.actionInput.forms.form.list.status.hint": "Anda dapat memfilter draf, formulir yang diterbitkan, atau formulir yang ditutup.",
-  "flows.actionInput.forms.form.publish.audience.departments.hint": "Jika memilih departemen, tentukan departemen tujuan.",
+  "flows.actionInput.forms.form.list.status.hint":
+    "Anda dapat memfilter draf, formulir yang diterbitkan, atau formulir yang ditutup.",
+  "flows.actionInput.forms.form.publish.audience.departments.hint":
+    "Jika memilih departemen, tentukan departemen tujuan.",
   "flows.actionInput.forms.form.publish.audience.groupIds.hint": "Masukkan ID grup jika memilih grup.",
-  "flows.actionInput.forms.form.publish.audience.kind.hint": "Pilih organisasi, pengguna, grup, peran organisasi, departemen, atau publik.",
-  "flows.actionInput.forms.form.publish.audience.orgRoleIds.hint": "Jika memilih peran organisasi, masukkan ID peran fungsional.",
+  "flows.actionInput.forms.form.publish.audience.kind.hint":
+    "Pilih organisasi, pengguna, grup, peran organisasi, departemen, atau publik.",
+  "flows.actionInput.forms.form.publish.audience.orgRoleIds.hint":
+    "Jika memilih peran organisasi, masukkan ID peran fungsional.",
   "flows.actionInput.forms.form.publish.audience.userIds.hint": "Jika memilih pengguna, masukkan ID anggota.",
   "flows.actionInput.forms.form.publish.id.hint": "ID formulir yang akan diterbitkan.",
   "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "Tentukan apakah jawaban baru diterima.",
-  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint": "Izinkan responden yang login mengedit jawaban sendiri sebelum formulir ditutup atau nilai dikunci.",
-  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint": "Anggota yang login menjawab secara anonim. HMAC-SHA256 mencegah pengiriman ganda.",
-  "flows.actionInput.forms.form.publish.publishing.audience.departments.hint": "Jika memilih departemen, tentukan departemen tujuan.",
+  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint":
+    "Izinkan responden yang login mengedit jawaban sendiri sebelum formulir ditutup atau nilai dikunci.",
+  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint":
+    "Anggota yang login menjawab secara anonim. HMAC-SHA256 mencegah pengiriman ganda.",
+  "flows.actionInput.forms.form.publish.publishing.audience.departments.hint":
+    "Jika memilih departemen, tentukan departemen tujuan.",
   "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint": "Masukkan ID grup jika memilih grup.",
-  "flows.actionInput.forms.form.publish.publishing.audience.kind.hint": "Pilih organisasi, pengguna, grup, peran organisasi, departemen, atau publik.",
-  "flows.actionInput.forms.form.publish.publishing.audience.orgRoleIds.hint": "Jika memilih peran organisasi, masukkan ID peran fungsional.",
-  "flows.actionInput.forms.form.publish.publishing.audience.userIds.hint": "Jika memilih pengguna, masukkan ID anggota.",
-  "flows.actionInput.forms.form.publish.publishing.closingAt.hint": "Stempel waktu Unix dalam milidetik untuk menutup formulir dan mengunci data secara otomatis.",
-  "flows.actionInput.forms.form.publish.publishing.collectIdentity.hint": "Pilih identitas terverifikasi, diisi oleh responden, atau tidak dikumpulkan.",
+  "flows.actionInput.forms.form.publish.publishing.audience.kind.hint":
+    "Pilih organisasi, pengguna, grup, peran organisasi, departemen, atau publik.",
+  "flows.actionInput.forms.form.publish.publishing.audience.orgRoleIds.hint":
+    "Jika memilih peran organisasi, masukkan ID peran fungsional.",
+  "flows.actionInput.forms.form.publish.publishing.audience.userIds.hint":
+    "Jika memilih pengguna, masukkan ID anggota.",
+  "flows.actionInput.forms.form.publish.publishing.closingAt.hint":
+    "Stempel waktu Unix dalam milidetik untuk menutup formulir dan mengunci data secara otomatis.",
+  "flows.actionInput.forms.form.publish.publishing.collectIdentity.hint":
+    "Pilih identitas terverifikasi, diisi oleh responden, atau tidak dikumpulkan.",
   "flows.actionInput.forms.form.publish.publishing.limitOneResponse.hint": "Satu jawaban per orang. Harus login.",
-  "flows.actionInput.forms.form.publish.publishing.maxResponses.hint": "Hentikan pengumpulan setelah jumlah jawaban mencapai angka ini.",
-  "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint": "Kirim notifikasi ruang kerja kepada pemilik formulir setiap kali ada jawaban baru.",
-  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint": "Tentukan ID pertanyaan yang terlihat dan diizinkan dalam tautan praisi.",
-  "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint": "Acak urutan pertanyaan untuk setiap responden.",
+  "flows.actionInput.forms.form.publish.publishing.maxResponses.hint":
+    "Hentikan pengumpulan setelah jumlah jawaban mencapai angka ini.",
+  "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint":
+    "Kirim notifikasi ruang kerja kepada pemilik formulir setiap kali ada jawaban baru.",
+  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint":
+    "Tentukan ID pertanyaan yang terlihat dan diizinkan dalam tautan praisi.",
+  "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint":
+    "Acak urutan pertanyaan untuk setiap responden.",
   "flows.actionInput.forms.form.unpublish.id.hint": "ID formulir yang akan dibatalkan publikasinya atau ditutup.",
-  "flows.actionInput.forms.form.unpublish.lockRecords.hint": "Saat ditutup, data tabel cerdas yang dikirim secara default dikunci agar hanya bisa dibaca.",
+  "flows.actionInput.forms.form.unpublish.lockRecords.hint":
+    "Saat ditutup, data tabel cerdas yang dikirim secara default dikunci agar hanya bisa dibaca.",
   "flows.actionInput.forms.form.unpublish.status.hint": "Secara default, status berubah menjadi “Ditutup”.",
   "flows.actionInput.forms.form.update.description.hint": "Masukkan deskripsi formulir yang diperbarui.",
-  "flows.actionInput.forms.form.update.expectedVersion.hint": "Anda dapat memasukkan versi terakhir yang dibaca untuk mendeteksi perubahan bersamaan.",
+  "flows.actionInput.forms.form.update.expectedVersion.hint":
+    "Anda dapat memasukkan versi terakhir yang dibaca untuk mendeteksi perubahan bersamaan.",
   "flows.actionInput.forms.form.update.id.hint": "Masukkan ID formulir yang akan diperbarui.",
-  "flows.actionInput.forms.form.update.postSubmit.hint": "Masukkan pengaturan konfirmasi setelah pengiriman yang diperbarui.",
+  "flows.actionInput.forms.form.update.postSubmit.hint":
+    "Masukkan pengaturan konfirmasi setelah pengiriman yang diperbarui.",
   "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "Tentukan apakah jawaban baru diterima.",
-  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint": "Izinkan responden yang login mengedit jawaban sendiri sebelum formulir ditutup atau nilai dikunci.",
-  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint": "Anggota yang login menjawab secara anonim. HMAC-SHA256 mencegah pengiriman ganda.",
-  "flows.actionInput.forms.form.update.publishing.audience.departments.hint": "Jika memilih departemen, tentukan departemen tujuan.",
+  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint":
+    "Izinkan responden yang login mengedit jawaban sendiri sebelum formulir ditutup atau nilai dikunci.",
+  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint":
+    "Anggota yang login menjawab secara anonim. HMAC-SHA256 mencegah pengiriman ganda.",
+  "flows.actionInput.forms.form.update.publishing.audience.departments.hint":
+    "Jika memilih departemen, tentukan departemen tujuan.",
   "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint": "Masukkan ID grup jika memilih grup.",
-  "flows.actionInput.forms.form.update.publishing.audience.kind.hint": "Pilih organisasi, pengguna, grup, peran organisasi, departemen, atau publik.",
-  "flows.actionInput.forms.form.update.publishing.audience.orgRoleIds.hint": "Jika memilih peran organisasi, masukkan ID peran fungsional.",
+  "flows.actionInput.forms.form.update.publishing.audience.kind.hint":
+    "Pilih organisasi, pengguna, grup, peran organisasi, departemen, atau publik.",
+  "flows.actionInput.forms.form.update.publishing.audience.orgRoleIds.hint":
+    "Jika memilih peran organisasi, masukkan ID peran fungsional.",
   "flows.actionInput.forms.form.update.publishing.audience.userIds.hint": "Jika memilih pengguna, masukkan ID anggota.",
-  "flows.actionInput.forms.form.update.publishing.closingAt.hint": "Stempel waktu Unix dalam milidetik untuk menutup formulir dan mengunci data secara otomatis.",
-  "flows.actionInput.forms.form.update.publishing.collectIdentity.hint": "Pilih identitas terverifikasi, diisi oleh responden, atau tidak dikumpulkan.",
+  "flows.actionInput.forms.form.update.publishing.closingAt.hint":
+    "Stempel waktu Unix dalam milidetik untuk menutup formulir dan mengunci data secara otomatis.",
+  "flows.actionInput.forms.form.update.publishing.collectIdentity.hint":
+    "Pilih identitas terverifikasi, diisi oleh responden, atau tidak dikumpulkan.",
   "flows.actionInput.forms.form.update.publishing.limitOneResponse.hint": "Satu jawaban per orang. Harus login.",
-  "flows.actionInput.forms.form.update.publishing.maxResponses.hint": "Hentikan pengumpulan setelah jumlah jawaban mencapai angka ini.",
-  "flows.actionInput.forms.form.update.publishing.notifyOwners.hint": "Kirim notifikasi ruang kerja kepada pemilik formulir setiap kali ada jawaban baru.",
-  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint": "Tentukan ID pertanyaan yang terlihat dan diizinkan dalam tautan praisi.",
-  "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint": "Acak urutan pertanyaan untuk setiap responden.",
-  "flows.actionInput.forms.form.update.questions.hint": "Pertanyaan yang diperbarui dipetakan satu per satu ke kolom tabel cerdas.",
-  "flows.actionInput.forms.form.update.questions.item.allowOther.hint": "Izinkan memilih “Lainnya” dan memasukkan teks sendiri.",
-  "flows.actionInput.forms.form.update.questions.item.attachments.hint": "Masukkan ID dan nama file Drive. Melampirkan file tidak mengubah izin berbagi.",
+  "flows.actionInput.forms.form.update.publishing.maxResponses.hint":
+    "Hentikan pengumpulan setelah jumlah jawaban mencapai angka ini.",
+  "flows.actionInput.forms.form.update.publishing.notifyOwners.hint":
+    "Kirim notifikasi ruang kerja kepada pemilik formulir setiap kali ada jawaban baru.",
+  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint":
+    "Tentukan ID pertanyaan yang terlihat dan diizinkan dalam tautan praisi.",
+  "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint":
+    "Acak urutan pertanyaan untuk setiap responden.",
+  "flows.actionInput.forms.form.update.questions.hint":
+    "Pertanyaan yang diperbarui dipetakan satu per satu ke kolom tabel cerdas.",
+  "flows.actionInput.forms.form.update.questions.item.allowOther.hint":
+    "Izinkan memilih “Lainnya” dan memasukkan teks sendiri.",
+  "flows.actionInput.forms.form.update.questions.item.attachments.hint":
+    "Masukkan ID dan nama file Drive. Melampirkan file tidak mengubah izin berbagi.",
   "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint": "Masukkan ID kolom tabel cerdas yang tertaut.",
-  "flows.actionInput.forms.form.update.questions.item.currencyCode.hint": "Gunakan kode mata uang ISO 3 huruf untuk pertanyaan mata uang.",
+  "flows.actionInput.forms.form.update.questions.item.currencyCode.hint":
+    "Gunakan kode mata uang ISO 3 huruf untuk pertanyaan mata uang.",
   "flows.actionInput.forms.form.update.questions.item.description.hint": "Anda dapat menambahkan teks bantuan.",
-  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint": "Atur format deskripsi per baris. Anda dapat menggunakan daftar bernomor atau berpoin.",
-  "flows.actionInput.forms.form.update.questions.item.gridColumns.hint": "Masukkan kolom petak pilihan tunggal atau beberapa pilihan.",
-  "flows.actionInput.forms.form.update.questions.item.gridRows.hint": "Masukkan baris petak pilihan tunggal atau beberapa pilihan.",
+  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint":
+    "Atur format deskripsi per baris. Anda dapat menggunakan daftar bernomor atau berpoin.",
+  "flows.actionInput.forms.form.update.questions.item.gridColumns.hint":
+    "Masukkan kolom petak pilihan tunggal atau beberapa pilihan.",
+  "flows.actionInput.forms.form.update.questions.item.gridRows.hint":
+    "Masukkan baris petak pilihan tunggal atau beberapa pilihan.",
   "flows.actionInput.forms.form.update.questions.item.id.hint": "Masukkan ID pertanyaan yang tetap.",
-  "flows.actionInput.forms.form.update.questions.item.image.hint": "Masukkan teks alternatif gambar pertanyaan dan URL HTTP(S) atau URL data gambar raster. Format yang sama berlaku untuk gambar opsi.",
-  "flows.actionInput.forms.form.update.questions.item.includeTime.hint": "Tentukan apakah pertanyaan tanggal menyertakan waktu.",
-  "flows.actionInput.forms.form.update.questions.item.includeYear.hint": "Tentukan apakah pertanyaan tanggal menyertakan tahun.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint": "ID kolom yang menerima jumlah per baris yang dihitung ulang oleh server.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemColumns.hint": "Masukkan definisi kolom untuk pertanyaan tabel perincian.",
+  "flows.actionInput.forms.form.update.questions.item.image.hint":
+    "Masukkan teks alternatif gambar pertanyaan dan URL HTTP(S) atau URL data gambar raster. Format yang sama berlaku untuk gambar opsi.",
+  "flows.actionInput.forms.form.update.questions.item.includeTime.hint":
+    "Tentukan apakah pertanyaan tanggal menyertakan waktu.",
+  "flows.actionInput.forms.form.update.questions.item.includeYear.hint":
+    "Tentukan apakah pertanyaan tanggal menyertakan tahun.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint":
+    "ID kolom yang menerima jumlah per baris yang dihitung ulang oleh server.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemColumns.hint":
+    "Masukkan definisi kolom untuk pertanyaan tabel perincian.",
   "flows.actionInput.forms.form.update.questions.item.lineItemCurrency.hint": "Kode mata uang untuk total perincian.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint": "ID kolom kuantitas untuk menghitung jumlah per baris.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemUnitPriceColumn.hint": "ID kolom harga satuan untuk menghitung jumlah per baris.",
-  "flows.actionInput.forms.form.update.questions.item.linkedField.hint": "Tautkan kolom yang sudah ada tanpa mengubah nama, jenis, atau opsinya.",
-  "flows.actionInput.forms.form.update.questions.item.options.hint": "Masukkan opsi pertanyaan pilihan tunggal, beberapa pilihan, atau daftar tarik-turun.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint":
+    "ID kolom kuantitas untuk menghitung jumlah per baris.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemUnitPriceColumn.hint":
+    "ID kolom harga satuan untuk menghitung jumlah per baris.",
+  "flows.actionInput.forms.form.update.questions.item.linkedField.hint":
+    "Tautkan kolom yang sudah ada tanpa mengubah nama, jenis, atau opsinya.",
+  "flows.actionInput.forms.form.update.questions.item.options.hint":
+    "Masukkan opsi pertanyaan pilihan tunggal, beberapa pilihan, atau daftar tarik-turun.",
   "flows.actionInput.forms.form.update.questions.item.order.hint": "Atur urutan tampilan dalam bagian.",
-  "flows.actionInput.forms.form.update.questions.item.quiz.hint": "Atur poin, kunci jawaban, masukan, dan opsi penilaian manual.",
+  "flows.actionInput.forms.form.update.questions.item.quiz.hint":
+    "Atur poin, kunci jawaban, masukan, dan opsi penilaian manual.",
   "flows.actionInput.forms.form.update.questions.item.ratingIcon.hint": "Pilih ikon penilaian.",
   "flows.actionInput.forms.form.update.questions.item.ratingMax.hint": "Defaultnya maksimal 5 bintang.",
-  "flows.actionInput.forms.form.update.questions.item.required.hint": "Tentukan apakah responden wajib menjawab saat mencapai bagian ini.",
+  "flows.actionInput.forms.form.update.questions.item.required.hint":
+    "Tentukan apakah responden wajib menjawab saat mencapai bagian ini.",
   "flows.actionInput.forms.form.update.questions.item.scaleMax.hint": "Atur batas atas skala linear.",
   "flows.actionInput.forms.form.update.questions.item.scaleMaxLabel.hint": "Masukkan label nilai maksimum skala.",
   "flows.actionInput.forms.form.update.questions.item.scaleMin.hint": "Atur batas bawah skala linear.",
   "flows.actionInput.forms.form.update.questions.item.scaleMinLabel.hint": "Masukkan label nilai minimum skala.",
   "flows.actionInput.forms.form.update.questions.item.sectionId.hint": "ID bagian yang memuat pertanyaan.",
-  "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint": "Tentukan apakah urutan opsi untuk responden diacak.",
+  "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint":
+    "Tentukan apakah urutan opsi untuk responden diacak.",
   "flows.actionInput.forms.form.update.questions.item.title.hint": "Masukkan teks pertanyaan.",
-  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint": "Masukkan posisi akhir tiap bagian teks per baris dalam unit kode UTF-16, tanpa menyertakan posisi akhir. Anda dapat memakai huruf tebal, miring, garis bawah, dan tautan HTTP(S).",
-  "flows.actionInput.forms.form.update.questions.item.type.hint": "Pilih salah satu dari 19 jenis pertanyaan yang didukung.",
-  "flows.actionInput.forms.form.update.questions.item.validation.hint": "Anda dapat membatasi nilai, panjang, format, jumlah pilihan, atau file dan menggunakan ekspresi reguler.",
+  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint":
+    "Masukkan posisi akhir tiap bagian teks per baris dalam unit kode UTF-16, tanpa menyertakan posisi akhir. Anda dapat memakai huruf tebal, miring, garis bawah, dan tautan HTTP(S).",
+  "flows.actionInput.forms.form.update.questions.item.type.hint":
+    "Pilih salah satu dari 19 jenis pertanyaan yang didukung.",
+  "flows.actionInput.forms.form.update.questions.item.validation.hint":
+    "Anda dapat membatasi nilai, panjang, format, jumlah pilihan, atau file dan menggunakan ekspresi reguler.",
   "flows.actionInput.forms.form.update.quizConfig.hint": "Masukkan pengaturan kuis yang diperbarui.",
   "flows.actionInput.forms.form.update.sections.hint": "Masukkan bagian dan aturan percabangan dalam urutan baru.",
-  "flows.actionInput.forms.form.update.sections.item.attachments.hint": "Masukkan ID dan nama file Drive. Melampirkan file tidak mengubah izin berbagi.",
+  "flows.actionInput.forms.form.update.sections.item.attachments.hint":
+    "Masukkan ID dan nama file Drive. Melampirkan file tidak mengubah izin berbagi.",
   "flows.actionInput.forms.form.update.sections.item.description.hint": "Anda dapat memasukkan deskripsi bagian.",
-  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint": "Atur format deskripsi per baris. Anda dapat menggunakan daftar bernomor atau berpoin.",
+  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint":
+    "Atur format deskripsi per baris. Anda dapat menggunakan daftar bernomor atau berpoin.",
   "flows.actionInput.forms.form.update.sections.item.id.hint": "Masukkan ID bagian yang unik.",
-  "flows.actionInput.forms.form.update.sections.item.layoutBlocks.hint": "Judul, deskripsi, gambar, atau video khusus untuk tata letak.",
+  "flows.actionInput.forms.form.update.sections.item.layoutBlocks.hint":
+    "Judul, deskripsi, gambar, atau video khusus untuk tata letak.",
   "flows.actionInput.forms.form.update.sections.item.nextAction.kind.hint": "Pilih jenis tujuan cabang.",
-  "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint": "Untuk melompat, masukkan ID bagian tujuan.",
+  "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint":
+    "Untuk melompat, masukkan ID bagian tujuan.",
   "flows.actionInput.forms.form.update.sections.item.order.hint": "Urutan tampilan dimulai dari 0.",
-  "flows.actionInput.forms.form.update.sections.item.title.hint": "Judul bagian yang ditampilkan di bagian atas halaman.",
-  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint": "Masukkan posisi akhir tiap bagian teks per baris dalam unit kode UTF-16, tanpa menyertakan posisi akhir. Anda dapat memakai huruf tebal, miring, garis bawah, dan tautan HTTP(S).",
-  "flows.actionInput.forms.form.update.theme.hint": "Atur warna tema, gambar header, format teks, dan lampiran. Pilih font dan ukurannya terpisah untuk judul, pertanyaan, dan isi.",
+  "flows.actionInput.forms.form.update.sections.item.title.hint":
+    "Judul bagian yang ditampilkan di bagian atas halaman.",
+  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint":
+    "Masukkan posisi akhir tiap bagian teks per baris dalam unit kode UTF-16, tanpa menyertakan posisi akhir. Anda dapat memakai huruf tebal, miring, garis bawah, dan tautan HTTP(S).",
+  "flows.actionInput.forms.form.update.theme.hint":
+    "Atur warna tema, gambar header, format teks, dan lampiran. Pilih font dan ukurannya terpisah untuk judul, pertanyaan, dan isi.",
   "flows.actionInput.forms.form.update.title.hint": "Judul formulir baru.",
-  "flows.actionInput.forms.quiz.grade.grades.hint": "Masukkan poin dan komentar opsional per ID pertanyaan. Poin tidak boleh melebihi nilai maksimum pertanyaan.",
+  "flows.actionInput.forms.quiz.grade.grades.hint":
+    "Masukkan poin dan komentar opsional per ID pertanyaan. Poin tidak boleh melebihi nilai maksimum pertanyaan.",
   "flows.actionInput.forms.quiz.grade.releaseNow.hint": "Segera rilis nilai kepada responden dan kirim notifikasi.",
   "flows.actionInput.forms.quiz.grade.responseId.hint": "Masukkan ID jawaban kuis yang akan dinilai.",
   "flows.actionInput.forms.quiz.release.formId.hint": "Masukkan ID formulir kuis yang nilainya akan dirilis.",
-  "flows.actionInput.forms.quiz.release.responseIds.hint": "Anda dapat menentukan ID jawaban. Secara default, semua nilai yang belum dirilis akan dirilis.",
+  "flows.actionInput.forms.quiz.release.responseIds.hint":
+    "Anda dapat menentukan ID jawaban. Secara default, semua nilai yang belum dirilis akan dirilis.",
   "flows.actionInput.forms.response.delete.id.hint": "ID jawaban yang akan dihapus.",
   "flows.actionInput.forms.response.get.id.hint": "Ambil ID jawaban dari daftar jawaban atau Jawaban saya.",
   "flows.actionInput.forms.response.list.formId.hint": "Masukkan ID formulir yang jawabannya ingin dilihat.",
   "flows.actionInput.forms.response.list.limit.hint": "Defaultnya 100 item per halaman.",
   "flows.actionInput.forms.response.list.offset.hint": "Offset halaman default adalah 0.",
   "flows.actionInput.forms.response.mine.formId.hint": "Masukkan ID formulir untuk melihat jawaban Anda sendiri.",
-  "flows.actionInput.forms.response.submit.answers.hint": "Masukkan jawaban berdasarkan ID pertanyaan yang terlihat dan dapat dijangkau di cabang saat ini.",
+  "flows.actionInput.forms.response.submit.answers.hint":
+    "Masukkan jawaban berdasarkan ID pertanyaan yang terlihat dan dapat dijangkau di cabang saat ini.",
   "flows.actionInput.forms.response.submit.formId.hint": "Masukkan ID formulir terbit yang akan menerima jawaban.",
-  "flows.actionInput.forms.response.submit.respondentInputEmail.hint": "Jika responden mengisi identitas sendiri, alamat email dapat dimasukkan.",
+  "flows.actionInput.forms.response.submit.respondentInputEmail.hint":
+    "Jika responden mengisi identitas sendiri, alamat email dapat dimasukkan.",
   "flows.actionInput.forms.response.summary.formId.hint": "ID formulir yang jawabannya akan dianalisis.",
-  "flows.actionInput.forms.response.update.answers.hint": "Masukkan jawaban baru yang lolos validasi berdasarkan ID pertanyaan yang dapat dijangkau.",
+  "flows.actionInput.forms.response.update.answers.hint":
+    "Masukkan jawaban baru yang lolos validasi berdasarkan ID pertanyaan yang dapat dijangkau.",
   "flows.actionInput.forms.response.update.id.hint": "Masukkan ID jawaban yang akan diperbarui.",
-  "flows.actionInput.forms.response.update.respondentInputEmail.hint": "Anda dapat memperbarui alamat email yang dimasukkan secara manual.",
+  "flows.actionInput.forms.response.update.respondentInputEmail.hint":
+    "Anda dapat memperbarui alamat email yang dimasukkan secara manual.",
   "flows.actionInput.forms.sheet.link.id.hint": "ID formulir yang akan ditautkan ke spreadsheet.",
   "flows.actionInput.forms.sheet.link.name.hint": "Anda dapat menentukan judul spreadsheet tertaut yang baru dibuat.",
-  "flows.actionInput.forms.sheet.link.sheetFileId.hint": "Anda dapat memasukkan ID file spreadsheet yang sudah ada. Secara default, spreadsheet baru dibuat di folder formulir.",
-  "flows.actionInput.identity.account.avatar.set.dataBase64.hint": "Masukkan data gambar Base64, maksimal 2 MiB setelah didekode.",
+  "flows.actionInput.forms.sheet.link.sheetFileId.hint":
+    "Anda dapat memasukkan ID file spreadsheet yang sudah ada. Secara default, spreadsheet baru dibuat di folder formulir.",
+  "flows.actionInput.identity.account.avatar.set.dataBase64.hint":
+    "Masukkan data gambar Base64, maksimal 2 MiB setelah didekode.",
   "flows.actionInput.identity.account.avatar.set.mediaType.hint": "PNG, JPEG, GIF, dan WebP didukung. SVG ditolak.",
-  "flows.actionInput.identity.account.avatar.set.portraitId.hint": "Untuk memilih avatar bawaan, masukkan ID avatar saja.",
+  "flows.actionInput.identity.account.avatar.set.portraitId.hint":
+    "Untuk memilih avatar bawaan, masukkan ID avatar saja.",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.1": "Avatar 1",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.10": "Avatar 10",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.101": "Avatar 101",
@@ -1936,83 +2730,131 @@ export default {
   "flows.actionInput.identity.account.avatar.set.portraitId.option.94": "Avatar 94",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.95": "Avatar 95",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.97": "Avatar 97",
-  "flows.actionInput.identity.account.profile.update.bio.hint": "Masukkan bio singkat atau tanda tangan. String kosong akan menghapusnya.",
+  "flows.actionInput.identity.account.profile.update.bio.hint":
+    "Masukkan bio singkat atau tanda tangan. String kosong akan menghapusnya.",
   "flows.actionInput.identity.account.profile.update.name.hint": "Masukkan nama tampilan baru.",
   "flows.actionInput.identity.activity.list.agent.hint": "Ambil ID agen atau aplikasi dari daftar agen.",
   "flows.actionInput.identity.activity.list.before.hint": "Gunakan kursor next dari halaman sebelumnya.",
-  "flows.actionInput.identity.activity.list.delegation.hint": "Lihat aktivitas berdasarkan ID penunjukan atau delegasi.",
+  "flows.actionInput.identity.activity.list.delegation.hint":
+    "Lihat aktivitas berdasarkan ID penunjukan atau delegasi.",
   "flows.actionInput.identity.activity.list.limit.hint": "Secara default, 20 tugas dikembalikan.",
-  "flows.actionInput.identity.activity.list.placeId.hint": "Masukkan ID panggilan atau percakapan untuk melihat aktivitas agen yang ditunjuk.",
-  "flows.actionInput.identity.activity.list.placeType.hint": "Gunakan bersama placeId untuk memfilter menurut rapat (rtc.call) atau ruang chat (chat.conversation) dengan agen yang ditunjuk.",
+  "flows.actionInput.identity.activity.list.placeId.hint":
+    "Masukkan ID panggilan atau percakapan untuk melihat aktivitas agen yang ditunjuk.",
+  "flows.actionInput.identity.activity.list.placeType.hint":
+    "Gunakan bersama placeId untuk memfilter menurut rapat (rtc.call) atau ruang chat (chat.conversation) dengan agen yang ditunjuk.",
   "flows.actionInput.identity.activity.list.task.hint": "Masukkan ID tugas untuk melihat semua langkahnya.",
-  "flows.actionInput.identity.onboarding.step.complete.step.hint": "Pilih langkah panduan awal pribadi yang akan ditandai selesai.",
-  "flows.actionInput.identity.platform.agent.run.deliveryId.hint": "Masukkan ID pengiriman bertanda tangan untuk instalasi ini. Percobaan ulang memakai tugas dan utas balasan asli.",
-  "flows.actionInput.identity.platform.agent.run.installationId.hint": "Masukkan ID instalasi lokal dari subjek peristiwa penyebutan.",
+  "flows.actionInput.identity.onboarding.step.complete.step.hint":
+    "Pilih langkah panduan awal pribadi yang akan ditandai selesai.",
+  "flows.actionInput.identity.platform.agent.run.deliveryId.hint":
+    "Masukkan ID pengiriman bertanda tangan untuk instalasi ini. Percobaan ulang memakai tugas dan utas balasan asli.",
+  "flows.actionInput.identity.platform.agent.run.installationId.hint":
+    "Masukkan ID instalasi lokal dari subjek peristiwa penyebutan.",
   "flows.actionInput.identity.platform.mentionsource.match.event.label": "ID peristiwa penyebutan",
-  "flows.actionInput.knowledge.answer.asOf.hint": "Masukkan waktu ISO 8601 atau stempel waktu dalam milidetik untuk mencari kutipan dan fakta yang berlaku saat itu.",
-  "flows.actionInput.knowledge.answer.entity.hint": "Gunakan ID entitas untuk membatasi hasil pada sumber daya terkait dan sumber pendukungnya.",
-  "flows.actionInput.knowledge.answer.entityType.hint": "Cari hanya kutipan dari jenis ontologi terlihat yang ditentukan.",
-  "flows.actionInput.knowledge.answer.expandEntities.hint": "Sertakan petunjuk yang terlihat dan terkait langsung di halaman pertama. Secara default dinonaktifkan.",
-  "flows.actionInput.knowledge.answer.knownAt.hint": "Masukkan waktu ISO 8601 atau stempel waktu dalam milidetik untuk mencari kutipan dan fakta yang diketahui ruang kerja saat itu.",
+  "flows.actionInput.knowledge.answer.asOf.hint":
+    "Masukkan waktu ISO 8601 atau stempel waktu dalam milidetik untuk mencari kutipan dan fakta yang berlaku saat itu.",
+  "flows.actionInput.knowledge.answer.entity.hint":
+    "Gunakan ID entitas untuk membatasi hasil pada sumber daya terkait dan sumber pendukungnya.",
+  "flows.actionInput.knowledge.answer.entityType.hint":
+    "Cari hanya kutipan dari jenis ontologi terlihat yang ditentukan.",
+  "flows.actionInput.knowledge.answer.expandEntities.hint":
+    "Sertakan petunjuk yang terlihat dan terkait langsung di halaman pertama. Secara default dinonaktifkan.",
+  "flows.actionInput.knowledge.answer.knownAt.hint":
+    "Masukkan waktu ISO 8601 atau stempel waktu dalam milidetik untuk mencari kutipan dan fakta yang diketahui ruang kerja saat itu.",
   "flows.actionInput.knowledge.answer.limit.hint": "Jumlah maksimum kutipan untuk model, defaultnya 8.",
   "flows.actionInput.knowledge.answer.person.hint": "ID pengguna atau alamat email yang dikonfirmasi sumber.",
-  "flows.actionInput.knowledge.entity.get.asOf.hint": "Waktu berlaku di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
+  "flows.actionInput.knowledge.entity.get.asOf.hint":
+    "Waktu berlaku di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
   "flows.actionInput.knowledge.entity.get.id.hint": "Isi ID entitas saja atau jenis beserta resource atau prinsipal.",
-  "flows.actionInput.knowledge.entity.get.knownAt.hint": "Waktu pencatatan di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
+  "flows.actionInput.knowledge.entity.get.knownAt.hint":
+    "Waktu pencatatan di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
   "flows.actionInput.knowledge.entity.get.principal.hint": "ID anggota, grup, atau agen yang diwakili entitas.",
   "flows.actionInput.knowledge.entity.get.resource.hint": "Resource yang diwakili entitas, seperti file atau pesan.",
-  "flows.actionInput.knowledge.entity.get.type.hint": "Pencarian berdasarkan resource atau prinsipal memerlukan jenis entitas dari ontologi.",
-  "flows.actionInput.knowledge.entity.related.asOf.hint": "Waktu berlaku di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
-  "flows.actionInput.knowledge.entity.related.id.hint": "Isi ID entitas saja atau jenis beserta resource atau prinsipal.",
-  "flows.actionInput.knowledge.entity.related.knownAt.hint": "Waktu pencatatan di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
+  "flows.actionInput.knowledge.entity.get.type.hint":
+    "Pencarian berdasarkan resource atau prinsipal memerlukan jenis entitas dari ontologi.",
+  "flows.actionInput.knowledge.entity.related.asOf.hint":
+    "Waktu berlaku di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
+  "flows.actionInput.knowledge.entity.related.id.hint":
+    "Isi ID entitas saja atau jenis beserta resource atau prinsipal.",
+  "flows.actionInput.knowledge.entity.related.knownAt.hint":
+    "Waktu pencatatan di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
   "flows.actionInput.knowledge.entity.related.principal.hint": "ID anggota, grup, atau agen yang diwakili entitas.",
-  "flows.actionInput.knowledge.entity.related.relations.hint": "Tampilkan hanya relasi dengan jenis ontologi yang ditentukan.",
-  "flows.actionInput.knowledge.entity.related.resource.hint": "Resource yang diwakili entitas, seperti file atau pesan.",
-  "flows.actionInput.knowledge.entity.related.type.hint": "Pencarian berdasarkan resource atau prinsipal memerlukan jenis entitas dari ontologi.",
-  "flows.actionInput.knowledge.entity.search.asOf.hint": "Waktu berlaku dalam ISO 8601 atau milidetik sejak epoch Unix.",
-  "flows.actionInput.knowledge.entity.search.knownAt.hint": "Waktu pencatatan dalam ISO 8601 atau milidetik sejak epoch Unix.",
+  "flows.actionInput.knowledge.entity.related.relations.hint":
+    "Tampilkan hanya relasi dengan jenis ontologi yang ditentukan.",
+  "flows.actionInput.knowledge.entity.related.resource.hint":
+    "Resource yang diwakili entitas, seperti file atau pesan.",
+  "flows.actionInput.knowledge.entity.related.type.hint":
+    "Pencarian berdasarkan resource atau prinsipal memerlukan jenis entitas dari ontologi.",
+  "flows.actionInput.knowledge.entity.search.asOf.hint":
+    "Waktu berlaku dalam ISO 8601 atau milidetik sejak epoch Unix.",
+  "flows.actionInput.knowledge.entity.search.knownAt.hint":
+    "Waktu pencatatan dalam ISO 8601 atau milidetik sejak epoch Unix.",
   "flows.actionInput.knowledge.fact.history.factId.hint": "Isi ID versi fakta untuk melihat riwayatnya.",
   "flows.actionInput.knowledge.fact.history.factKey.hint": "Masukkan kunci kanonis fakta.",
   "flows.actionInput.knowledge.fact.history.predicate.hint": "Predikat yang dipasangkan dengan ID subjek.",
   "flows.actionInput.knowledge.fact.history.subjectId.hint": "ID entitas subjek yang dipasangkan dengan predikat.",
   "flows.actionInput.knowledge.fact.record.confidence.hint": "Tingkat keyakinan ekstraksi, 0 hingga 1.",
   "flows.actionInput.knowledge.fact.record.extracted.hint": "Apakah fakta diekstrak oleh model.",
-  "flows.actionInput.knowledge.fact.record.factKey.hint": "Secara default terdiri dari jenis subjek, ID subjek, dan predikat.",
-  "flows.actionInput.knowledge.fact.record.mode.hint": "Pilih pemeriksaan konflik, penggantian fakta yang berlaku, koreksi catatan, atau penarikan fakta.",
+  "flows.actionInput.knowledge.fact.record.factKey.hint":
+    "Secara default terdiri dari jenis subjek, ID subjek, dan predikat.",
+  "flows.actionInput.knowledge.fact.record.mode.hint":
+    "Pilih pemeriksaan konflik, penggantian fakta yang berlaku, koreksi catatan, atau penarikan fakta.",
   "flows.actionInput.knowledge.fact.record.mode.option.assert": "Nyatakan dan periksa konflik",
   "flows.actionInput.knowledge.fact.record.mode.option.correct": "Perbaiki catatan",
   "flows.actionInput.knowledge.fact.record.mode.option.retract": "Tarik fakta",
   "flows.actionInput.knowledge.fact.record.mode.option.supersede_valid": "Ganti fakta yang berlaku",
   "flows.actionInput.knowledge.fact.record.predicate.hint": "Isi predikat atribut atau relasi subjek.",
-  "flows.actionInput.knowledge.fact.record.principalId.hint": "Tautkan ID pengguna untuk penghapusan data atas permintaan.",
+  "flows.actionInput.knowledge.fact.record.principalId.hint":
+    "Tautkan ID pengguna untuk penghapusan data atas permintaan.",
   "flows.actionInput.knowledge.fact.record.quote.hint": "Anda dapat mengutip teks asli dari sumber bukti.",
-  "flows.actionInput.knowledge.fact.record.source.hint": "Isi resource bukti di ruang kerja yang saat ini dapat Anda baca.",
-  "flows.actionInput.knowledge.fact.record.sourceModule.hint": "Anda dapat menentukan modul yang mendeklarasikan resource sumber.",
-  "flows.actionInput.knowledge.fact.record.sourceTime.hint": "Opsional, dalam ISO 8601 atau milidetik sejak epoch Unix.",
-  "flows.actionInput.knowledge.fact.record.supersedesFactId.hint": "Saat mengoreksi, Anda dapat mengisi ID versi fakta yang digantikan.",
-  "flows.actionInput.knowledge.fact.record.text.hint": "Jika awal masa berlaku kosong, berikan kutipan sumber yang menyebutkan waktu secara jelas.",
-  "flows.actionInput.knowledge.fact.record.validFrom.hint": "Awal masa berlaku. Jika kosong, disimpulkan dari teks atau waktu sumber.",
-  "flows.actionInput.knowledge.fact.record.validTo.hint": "Akhir masa berlaku, tidak termasuk saat tersebut. Isi null jika tanpa batas.",
+  "flows.actionInput.knowledge.fact.record.source.hint":
+    "Isi resource bukti di ruang kerja yang saat ini dapat Anda baca.",
+  "flows.actionInput.knowledge.fact.record.sourceModule.hint":
+    "Anda dapat menentukan modul yang mendeklarasikan resource sumber.",
+  "flows.actionInput.knowledge.fact.record.sourceTime.hint":
+    "Opsional, dalam ISO 8601 atau milidetik sejak epoch Unix.",
+  "flows.actionInput.knowledge.fact.record.supersedesFactId.hint":
+    "Saat mengoreksi, Anda dapat mengisi ID versi fakta yang digantikan.",
+  "flows.actionInput.knowledge.fact.record.text.hint":
+    "Jika awal masa berlaku kosong, berikan kutipan sumber yang menyebutkan waktu secara jelas.",
+  "flows.actionInput.knowledge.fact.record.validFrom.hint":
+    "Awal masa berlaku. Jika kosong, disimpulkan dari teks atau waktu sumber.",
+  "flows.actionInput.knowledge.fact.record.validTo.hint":
+    "Akhir masa berlaku, tidak termasuk saat tersebut. Isi null jika tanpa batas.",
   "flows.actionInput.knowledge.fact.record.value.hint": "Masukkan nilai fakta yang mudah dibaca.",
   "flows.actionInput.knowledge.fact.record.valueJson.hint": "Anda dapat mengisi nilai JSON terstruktur.",
   "flows.actionInput.knowledge.facts.list.asOf.hint": "Waktu berlaku dalam ISO 8601 atau milidetik sejak epoch Unix.",
-  "flows.actionInput.knowledge.facts.list.knownAt.hint": "Waktu pencatatan dalam ISO 8601 atau milidetik sejak epoch Unix.",
+  "flows.actionInput.knowledge.facts.list.knownAt.hint":
+    "Waktu pencatatan dalam ISO 8601 atau milidetik sejak epoch Unix.",
   "flows.actionInput.knowledge.graph.context.starter.label": "ID peristiwa pemicu",
-  "flows.actionInput.knowledge.ontology.apply.example.asOf.hint": "Waktu berlaku di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
-  "flows.actionInput.knowledge.ontology.apply.example.id.hint": "Isi ID entitas saja atau jenis beserta resource atau prinsipal.",
-  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint": "Waktu pencatatan di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
-  "flows.actionInput.knowledge.ontology.apply.example.principal.hint": "ID anggota, grup, atau agen yang diwakili entitas.",
-  "flows.actionInput.knowledge.ontology.apply.example.resource.hint": "Resource yang diwakili entitas, seperti file atau pesan.",
-  "flows.actionInput.knowledge.ontology.apply.example.type.hint": "Pencarian berdasarkan resource atau prinsipal memerlukan jenis entitas dari ontologi.",
-  "flows.actionInput.knowledge.ontology.graph.includeDrafts.hint": "Tampilan saat ini menyertakan draf pemetaan organisasi yang belum dipublikasikan secara default.",
-  "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint": "Jika saran aktif, topik berulang disertakan sebagai simpul draf secara default.",
+  "flows.actionInput.knowledge.ontology.apply.example.asOf.hint":
+    "Waktu berlaku di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
+  "flows.actionInput.knowledge.ontology.apply.example.id.hint":
+    "Isi ID entitas saja atau jenis beserta resource atau prinsipal.",
+  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint":
+    "Waktu pencatatan di graf bitemporal dalam ISO 8601 atau milidetik sejak epoch Unix.",
+  "flows.actionInput.knowledge.ontology.apply.example.principal.hint":
+    "ID anggota, grup, atau agen yang diwakili entitas.",
+  "flows.actionInput.knowledge.ontology.apply.example.resource.hint":
+    "Resource yang diwakili entitas, seperti file atau pesan.",
+  "flows.actionInput.knowledge.ontology.apply.example.type.hint":
+    "Pencarian berdasarkan resource atau prinsipal memerlukan jenis entitas dari ontologi.",
+  "flows.actionInput.knowledge.ontology.graph.includeDrafts.hint":
+    "Tampilan saat ini menyertakan draf pemetaan organisasi yang belum dipublikasikan secara default.",
+  "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint":
+    "Jika saran aktif, topik berulang disertakan sebagai simpul draf secara default.",
   "flows.actionInput.knowledge.ontology.graph.source.hint": "Filter menurut inti, ID modul, atau organisasi.",
-  "flows.actionInput.knowledge.ontology.graph.version.hint": "Tentukan versi ontologi yang sudah dipublikasikan. Secara default, istilah dan draf saat ini ditampilkan.",
-  "flows.actionInput.knowledge.search.asOf.hint": "Masukkan waktu ISO 8601 atau stempel waktu dalam milidetik untuk mencari kutipan dan fakta yang berlaku saat itu.",
-  "flows.actionInput.knowledge.search.entity.hint": "Gunakan ID entitas untuk membatasi hasil pada sumber daya terkait dan sumber pendukungnya.",
-  "flows.actionInput.knowledge.search.entityType.hint": "Cari hanya kutipan dari jenis ontologi terlihat yang ditentukan.",
-  "flows.actionInput.knowledge.search.expandEntities.hint": "Sertakan petunjuk yang terlihat dan terkait langsung di halaman pertama. Secara default dinonaktifkan.",
-  "flows.actionInput.knowledge.search.knownAt.hint": "Masukkan waktu ISO 8601 atau stempel waktu dalam milidetik untuk mencari kutipan dan fakta yang diketahui ruang kerja saat itu.",
+  "flows.actionInput.knowledge.ontology.graph.version.hint":
+    "Tentukan versi ontologi yang sudah dipublikasikan. Secara default, istilah dan draf saat ini ditampilkan.",
+  "flows.actionInput.knowledge.search.asOf.hint":
+    "Masukkan waktu ISO 8601 atau stempel waktu dalam milidetik untuk mencari kutipan dan fakta yang berlaku saat itu.",
+  "flows.actionInput.knowledge.search.entity.hint":
+    "Gunakan ID entitas untuk membatasi hasil pada sumber daya terkait dan sumber pendukungnya.",
+  "flows.actionInput.knowledge.search.entityType.hint":
+    "Cari hanya kutipan dari jenis ontologi terlihat yang ditentukan.",
+  "flows.actionInput.knowledge.search.expandEntities.hint":
+    "Sertakan petunjuk yang terlihat dan terkait langsung di halaman pertama. Secara default dinonaktifkan.",
+  "flows.actionInput.knowledge.search.knownAt.hint":
+    "Masukkan waktu ISO 8601 atau stempel waktu dalam milidetik untuk mencari kutipan dan fakta yang diketahui ruang kerja saat itu.",
   "flows.actionInput.knowledge.search.person.hint": "ID pengguna atau alamat email yang dikonfirmasi sumber.",
   "flows.actionInput.label.accentColor": "Warna aksen",
   "flows.actionInput.label.accept": "Terima undangan",
@@ -2403,7 +3245,8 @@ export default {
   "flows.actionInput.label.environment": "Lingkungan",
   "flows.actionInput.label.error": "Kesalahan",
   "flows.actionInput.label.errorMessage": "Pesan kesalahan",
-  "flows.actionInput.label.euWorksCouncilConfirmed": "Kewajiban konsultasi dengan perwakilan pekerja Uni Eropa telah dipenuhi",
+  "flows.actionInput.label.euWorksCouncilConfirmed":
+    "Kewajiban konsultasi dengan perwakilan pekerja Uni Eropa telah dipenuhi",
   "flows.actionInput.label.evaluationId": "ID evaluasi",
   "flows.actionInput.label.event": "Acara kalender",
   "flows.actionInput.label.eventId": "ID acara kalender",
@@ -2619,7 +3462,8 @@ export default {
   "flows.actionInput.label.jobId": "ID tugas impor",
   "flows.actionInput.label.joinApproval": "Persetujuan bergabung",
   "flows.actionInput.label.joinPolicy": "Aturan bergabung",
-  "flows.actionInput.label.jpAppiNoticeConfirmed": "Kewajiban pemberitahuan kepada karyawan sesuai APPI Jepang telah dipenuhi",
+  "flows.actionInput.label.jpAppiNoticeConfirmed":
+    "Kewajiban pemberitahuan kepada karyawan sesuai APPI Jepang telah dipenuhi",
   "flows.actionInput.label.keep": "Acara yang dipertahankan",
   "flows.actionInput.label.keepVersion": "Versi kontak yang dipertahankan",
   "flows.actionInput.label.key": "Kunci idempotensi",
@@ -3358,132 +4202,194 @@ export default {
   "flows.actionInput.label.x": "Koordinat X",
   "flows.actionInput.label.y": "Koordinat Y",
   "flows.actionInput.label.year": "Tahun",
-  "flows.actionInput.localization.preferences.get.deviceTimeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
-  "flows.actionInput.localization.preferences.reset.deviceTimeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
-  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint": "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
-  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
-  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint": "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
-  "flows.actionInput.localization.preferences.update.deviceTimeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
-  "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint": "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
-  "flows.actionInput.mail.access.policy.get.enforce.hint": "Jika aktif, akses ditolak bila admin menonaktifkan protokol yang dipilih.",
-  "flows.actionInput.mail.access.policy.get.mailbox.hint": "Alamat kotak surat dapat digunakan sebagai nama pengguna koneksi.",
+  "flows.actionInput.localization.preferences.get.deviceTimeZone.hint":
+    "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
+  "flows.actionInput.localization.preferences.reset.deviceTimeZone.hint":
+    "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
+  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint":
+    "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
+  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint":
+    "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
+  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint":
+    "Masukkan tag bahasa BCP 47, misalnya en-US atau zh-Hant-HK.",
+  "flows.actionInput.localization.preferences.update.deviceTimeZone.hint":
+    "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
+  "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint":
+    "Masukkan zona waktu IANA, misalnya UTC atau Asia/Tokyo.",
+  "flows.actionInput.mail.access.policy.get.enforce.hint":
+    "Jika aktif, akses ditolak bila admin menonaktifkan protokol yang dipilih.",
+  "flows.actionInput.mail.access.policy.get.mailbox.hint":
+    "Alamat kotak surat dapat digunakan sebagai nama pengguna koneksi.",
   "flows.actionInput.mail.access.policy.get.protocol.hint": "Tentukan protokol yang aksesnya ingin diperiksa.",
   "flows.actionInput.mail.account.imap.add.address.hint": "Masukkan alamat kotak surat.",
   "flows.actionInput.mail.account.imap.add.imap.hint": "Setelan server masuk IMAP.",
   "flows.actionInput.mail.account.imap.add.imap.host.hint": "Isi nama host server yang diizinkan organisasi.",
-  "flows.actionInput.mail.account.imap.add.imap.port.hint": "993 untuk IMAP dengan TLS, 465 untuk SMTP dengan TLS, 587 untuk SMTP dengan STARTTLS.",
-  "flows.actionInput.mail.account.imap.add.imap.security.hint": "Pilih TLS atau STARTTLS. Tanpa enkripsi hanya untuk server di mesin ruang kerja.",
+  "flows.actionInput.mail.account.imap.add.imap.port.hint":
+    "993 untuk IMAP dengan TLS, 465 untuk SMTP dengan TLS, 587 untuk SMTP dengan STARTTLS.",
+  "flows.actionInput.mail.account.imap.add.imap.security.hint":
+    "Pilih TLS atau STARTTLS. Tanpa enkripsi hanya untuk server di mesin ruang kerja.",
   "flows.actionInput.mail.account.imap.add.name.hint": "Nama yang ditampilkan di menu kotak surat.",
-  "flows.actionInput.mail.account.imap.add.password.hint": "Masukkan sandi aplikasi. Sandi disimpan terenkripsi dan tidak pernah dikembalikan.",
+  "flows.actionInput.mail.account.imap.add.password.hint":
+    "Masukkan sandi aplikasi. Sandi disimpan terenkripsi dan tidak pernah dikembalikan.",
   "flows.actionInput.mail.account.imap.add.smtp.hint": "Setelan server keluar SMTP.",
   "flows.actionInput.mail.account.imap.add.smtp.host.hint": "Isi nama host server yang diizinkan organisasi.",
-  "flows.actionInput.mail.account.imap.add.smtp.port.hint": "993 untuk IMAP dengan TLS, 465 untuk SMTP dengan TLS, 587 untuk SMTP dengan STARTTLS.",
-  "flows.actionInput.mail.account.imap.add.smtp.security.hint": "Pilih TLS atau STARTTLS. Tanpa enkripsi hanya untuk server di mesin ruang kerja.",
-  "flows.actionInput.mail.account.imap.add.user.hint": "Nama pengguna kedua server. Defaultnya adalah alamat kotak surat.",
+  "flows.actionInput.mail.account.imap.add.smtp.port.hint":
+    "993 untuk IMAP dengan TLS, 465 untuk SMTP dengan TLS, 587 untuk SMTP dengan STARTTLS.",
+  "flows.actionInput.mail.account.imap.add.smtp.security.hint":
+    "Pilih TLS atau STARTTLS. Tanpa enkripsi hanya untuk server di mesin ruang kerja.",
+  "flows.actionInput.mail.account.imap.add.user.hint":
+    "Nama pengguna kedua server. Defaultnya adalah alamat kotak surat.",
   "flows.actionInput.mail.account.remove.address.hint": "Alamat kotak surat yang terhubung.",
-  "flows.actionInput.mail.account.shared.add.address.hint": "Masukkan alamat kotak surat bersama atau yang didelegasikan.",
-  "flows.actionInput.mail.account.shared.add.mailbox.hint": "Akses kotak surat bersama atau yang didelegasikan melalui kotak surat Microsoft 365 atau Gmail Anda yang terhubung.",
+  "flows.actionInput.mail.account.shared.add.address.hint":
+    "Masukkan alamat kotak surat bersama atau yang didelegasikan.",
+  "flows.actionInput.mail.account.shared.add.mailbox.hint":
+    "Akses kotak surat bersama atau yang didelegasikan melalui kotak surat Microsoft 365 atau Gmail Anda yang terhubung.",
   "flows.actionInput.mail.account.shared.add.name.hint": "Nama yang ditampilkan di menu kotak surat.",
-  "flows.actionInput.mail.account.shared.find.mailbox.hint": "Akses kotak surat bersama melalui kotak surat Microsoft 365 Anda yang terhubung.",
+  "flows.actionInput.mail.account.shared.find.mailbox.hint":
+    "Akses kotak surat bersama melalui kotak surat Microsoft 365 Anda yang terhubung.",
   "flows.actionInput.mail.ai.ask.includeCrmContext.hint": "Gunakan data CRM real-time jika konektor CRM dikonfigurasi.",
-  "flows.actionInput.mail.ai.ask.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.ai.ask.message.hint": "Isi ID pesan terbuka untuk membatasi tanya jawab ke rangkaian itu. Pencarian default mencakup kotak surat yang bisa dibaca.",
-  "flows.actionInput.mail.ai.ask.question.hint": "Pertanyaan yang akan dijawab berdasarkan rangkaian terbuka atau kotak surat yang bisa dibaca.",
+  "flows.actionInput.mail.ai.ask.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.ai.ask.message.hint":
+    "Isi ID pesan terbuka untuk membatasi tanya jawab ke rangkaian itu. Pencarian default mencakup kotak surat yang bisa dibaca.",
+  "flows.actionInput.mail.ai.ask.question.hint":
+    "Pertanyaan yang akan dijawab berdasarkan rangkaian terbuka atau kotak surat yang bisa dibaca.",
   "flows.actionInput.mail.ai.crm.context.connectorId.hint": "ID konektor CRM opsional.",
   "flows.actionInput.mail.ai.crm.context.domain.hint": "Anda dapat mencari berdasarkan domain perusahaan.",
   "flows.actionInput.mail.ai.crm.context.email.hint": "Anda dapat mencari berdasarkan alamat email kontak.",
   "flows.actionInput.mail.ai.crm.context.limit.hint": "Defaultnya hingga 5 data per kategori.",
-  "flows.actionInput.mail.ai.crm.context.mailbox.hint": "Jika menentukan pesan, isi alamat kotak surat yang dapat dibaca.",
+  "flows.actionInput.mail.ai.crm.context.mailbox.hint":
+    "Jika menentukan pesan, isi alamat kotak surat yang dapat dibaca.",
   "flows.actionInput.mail.ai.crm.context.message.hint": "Gunakan ID pesan untuk mencari peserta rangkaian di CRM.",
   "flows.actionInput.mail.ai.crm.context.query.hint": "Masukkan kata kunci pencarian CRM.",
-  "flows.actionInput.mail.ai.draft.action.hint": "Defaultnya membuat draf. Anda juga dapat membuatnya lebih formal, memerinci, mempersingkat, atau memperhalus.",
+  "flows.actionInput.mail.ai.draft.action.hint":
+    "Defaultnya membuat draf. Anda juga dapat membuatnya lebih formal, memerinci, mempersingkat, atau memperhalus.",
   "flows.actionInput.mail.ai.draft.action.option.draft": "Draf",
   "flows.actionInput.mail.ai.draft.body.hint": "Untuk menulis ulang, masukkan isi draf yang ada dalam teks biasa.",
   "flows.actionInput.mail.ai.draft.includeCrmContext.hint": "Cari informasi penerima melalui konektor CRM ruang kerja.",
-  "flows.actionInput.mail.ai.draft.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.ai.draft.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.ai.draft.prompt.hint": "Jelaskan apa yang harus ditulis atau diperbaiki.",
-  "flows.actionInput.mail.ai.draft.recipients.hint": "Jika pencarian CRM aktif, Anda dapat mencari menurut alamat penerima.",
+  "flows.actionInput.mail.ai.draft.recipients.hint":
+    "Jika pencarian CRM aktif, Anda dapat mencari menurut alamat penerima.",
   "flows.actionInput.mail.ai.draft.recipients.itemHint": "Masukkan alamat email.",
   "flows.actionInput.mail.ai.draft.subject.hint": "Subjek saat ini dapat ditambahkan sebagai konteks.",
   "flows.actionInput.mail.ai.draft.tone.hint": "Pilih nada profesional, ramah, ringkas, atau langsung.",
   "flows.actionInput.mail.ai.reply.currentDraft.hint": "Anda dapat memberikan draf balasan untuk ditulis ulang.",
-  "flows.actionInput.mail.ai.reply.includeCrmContext.hint": "Jika konektor CRM dikonfigurasi, informasi terkini peserta rangkaian digunakan secara default.",
+  "flows.actionInput.mail.ai.reply.includeCrmContext.hint":
+    "Jika konektor CRM dikonfigurasi, informasi terkini peserta rangkaian digunakan secara default.",
   "flows.actionInput.mail.ai.reply.instructions.hint": "Anda dapat mengisi petunjuk balasan.",
-  "flows.actionInput.mail.ai.reply.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.ai.reply.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.ai.reply.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
-  "flows.actionInput.mail.ai.reply.mode.hint": "Defaultnya 3 saran cepat. Anda juga dapat membuat atau menyempurnakan balasan.",
+  "flows.actionInput.mail.ai.reply.mode.hint":
+    "Defaultnya 3 saran cepat. Anda juga dapat membuat atau menyempurnakan balasan.",
   "flows.actionInput.mail.ai.reply.mode.option.draft": "Draf",
   "flows.actionInput.mail.ai.reply.saveDraft.hint": "Simpan balasan di Draf tanpa mengirim.",
   "flows.actionInput.mail.ai.reply.tone.hint": "Anda dapat menentukan nada balasan.",
-  "flows.actionInput.mail.ai.summarize.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.ai.summarize.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.ai.summarize.maxBullets.hint": "Defaultnya hingga 5 poin ringkasan.",
   "flows.actionInput.mail.ai.summarize.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
-  "flows.actionInput.mail.ai.times.suggest.daysAhead.hint": "Defaultnya mencari waktu kosong selama jam kerja dalam 5 hari ke depan.",
-  "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint": "Durasi rapat default 30 menit atau disimpulkan dari rangkaian pesan.",
-  "flows.actionInput.mail.ai.times.suggest.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.ai.times.suggest.daysAhead.hint":
+    "Defaultnya mencari waktu kosong selama jam kerja dalam 5 hari ke depan.",
+  "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint":
+    "Durasi rapat default 30 menit atau disimpulkan dari rangkaian pesan.",
+  "flows.actionInput.mail.ai.times.suggest.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.ai.times.suggest.maxSlots.hint": "Defaultnya mengusulkan hingga 3 slot waktu.",
   "flows.actionInput.mail.ai.times.suggest.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
-  "flows.actionInput.mail.ai.times.suggest.timeZone.hint": "Zona waktu IANA untuk slot dan jam kerja. Defaultnya zona Anda atau UTC.",
-  "flows.actionInput.mail.ai.times.suggest.title.hint": "Anda dapat mengganti judul rapat yang disimpulkan dari rangkaian pesan.",
+  "flows.actionInput.mail.ai.times.suggest.timeZone.hint":
+    "Zona waktu IANA untuk slot dan jam kerja. Defaultnya zona Anda atau UTC.",
+  "flows.actionInput.mail.ai.times.suggest.title.hint":
+    "Anda dapat mengganti judul rapat yang disimpulkan dari rangkaian pesan.",
   "flows.actionInput.mail.alias.list.mailbox.hint": "Filter alias berdasarkan alamat kotak surat utama.",
-  "flows.actionInput.mail.anchor.resolve.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.anchor.resolve.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.anchor.resolve.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
-  "flows.actionInput.mail.anchor.resolve.mimePart.hint": "Pengenal bagian MIME pesan, misalnya text/plain atau text/html.",
-  "flows.actionInput.mail.anchor.resolve.resource.type.hint": "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
+  "flows.actionInput.mail.anchor.resolve.mimePart.hint":
+    "Pengenal bagian MIME pesan, misalnya text/plain atau text/html.",
+  "flows.actionInput.mail.anchor.resolve.resource.type.hint":
+    "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
   "flows.actionInput.mail.anchor.resolve.revision.hint": "Tentukan revisi pesan yang disematkan saat kutipan dibuat.",
-  "flows.actionInput.mail.anchor.resolve.startOffset.hint": "Offset awal UTF-16 paragraf kutipan dalam teks bagian MIME yang dinormalisasi.",
+  "flows.actionInput.mail.anchor.resolve.startOffset.hint":
+    "Offset awal UTF-16 paragraf kutipan dalam teks bagian MIME yang dinormalisasi.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "ID sandi aplikasi yang akan dicabut.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "Masukkan blobId lampiran dalam rangkaian email.",
-  "flows.actionInput.mail.attachment.get.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.attachment.get.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.attachment.get.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
-  "flows.actionInput.mail.attachment.get.part.hint": "Untuk lampiran pesan .eml atau .msg Outlook, masukkan posisi file tersemat dari pratinjau.",
+  "flows.actionInput.mail.attachment.get.part.hint":
+    "Untuk lampiran pesan .eml atau .msg Outlook, masukkan posisi file tersemat dari pratinjau.",
   "flows.actionInput.mail.attachment.get.part.label": "Lokasi lampiran tersemat",
   "flows.actionInput.mail.attachment.preview.attachment.hint": "Masukkan blobId lampiran dalam rangkaian email.",
-  "flows.actionInput.mail.attachment.preview.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.attachment.preview.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.attachment.preview.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
-  "flows.actionInput.mail.bulk.send.attachments.hint": "Anda dapat melampirkan file yang sama pada setiap pesan yang dipersonalisasi.",
-  "flows.actionInput.mail.bulk.send.draft.hint": "Pilih draf di kotak surat pengirim untuk menyalin lampirannya. Draf dapat dipakai lagi.",
-  "flows.actionInput.mail.bulk.send.keep.hint": "Pilih file draf yang akan dilampirkan menurut blobId. Defaultnya semua.",
+  "flows.actionInput.mail.bulk.send.attachments.hint":
+    "Anda dapat melampirkan file yang sama pada setiap pesan yang dipersonalisasi.",
+  "flows.actionInput.mail.bulk.send.draft.hint":
+    "Pilih draf di kotak surat pengirim untuk menyalin lampirannya. Draf dapat dipakai lagi.",
+  "flows.actionInput.mail.bulk.send.keep.hint":
+    "Pilih file draf yang akan dilampirkan menurut blobId. Defaultnya semua.",
   "flows.actionInput.mail.bulk.send.keep.itemHint": "Masukkan blobId lampiran dalam rangkaian email.",
   "flows.actionInput.mail.bulk.send.keep.label": "Lampiran yang dipertahankan",
-  "flows.actionInput.mail.bulk.send.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.bulk.send.messages.hint": "Pilih pesan yang dapat dibaca di kotak surat yang sama untuk dilampirkan utuh sebagai file .eml.",
+  "flows.actionInput.mail.bulk.send.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.bulk.send.messages.hint":
+    "Pilih pesan yang dapat dibaca di kotak surat yang sama untuk dilampirkan utuh sebagai file .eml.",
   "flows.actionInput.mail.bulk.send.messages.itemHint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.bulk.send.messages.label": "Email yang akan dilampirkan",
   "flows.actionInput.mail.bulk.send.recipients.hint": "Isi penerima dan kolom templat untuk setiap penerima.",
   "flows.actionInput.mail.bulk.send.recipients.item.address.hint": "Masukkan alamat email.",
-  "flows.actionInput.mail.bulk.send.recipients.item.fields.hint": "Isi pasangan kunci dan nilai templat, seperti nama atau perusahaan.",
+  "flows.actionInput.mail.bulk.send.recipients.item.fields.hint":
+    "Isi pasangan kunci dan nilai templat, seperti nama atau perusahaan.",
   "flows.actionInput.mail.bulk.send.send.hint": "Tentukan awalan ID batch untuk mencegah eksekusi ganda.",
-  "flows.actionInput.mail.bulk.send.subject.hint": "Templat subjek mendukung placeholder kolom dalam kurung kurawal ganda.",
-  "flows.actionInput.mail.bulk.send.text.hint": "Templat isi teks biasa mendukung placeholder kolom dalam kurung kurawal ganda.",
-  "flows.actionInput.mail.bulk.send.textSuffix.hint": "Teks tetap yang ditambahkan setelah personalisasi, seperti nama dan link file Drive.",
+  "flows.actionInput.mail.bulk.send.subject.hint":
+    "Templat subjek mendukung placeholder kolom dalam kurung kurawal ganda.",
+  "flows.actionInput.mail.bulk.send.text.hint":
+    "Templat isi teks biasa mendukung placeholder kolom dalam kurung kurawal ganda.",
+  "flows.actionInput.mail.bulk.send.textSuffix.hint":
+    "Teks tetap yang ditambahkan setelah personalisasi, seperti nama dan link file Drive.",
   "flows.actionInput.mail.card.check.file.hint": "ID file Drive.",
-  "flows.actionInput.mail.card.check.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.card.check.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.card.check.recipients.hint": "Mencakup penerima di Kepada, Cc, dan Bcc.",
   "flows.actionInput.mail.card.check.recipients.itemHint": "Masukkan alamat email.",
-  "flows.actionInput.mail.delivery.get.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.delivery.get.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.delivery.get.message.hint": "ID pesan terkirim dalam hasil penelusuran.",
   "flows.actionInput.mail.draft.discard.draft.hint": "Ambil ID draf dari hasil penyimpanan atau pencarian draf.",
-  "flows.actionInput.mail.draft.discard.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.draft.discard.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.draft.get.draft.hint": "Ambil ID draf dari hasil penyimpanan atau pencarian draf.",
-  "flows.actionInput.mail.draft.get.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.draft.proofread.body.hint": "Masukkan isi lengkap yang akan diperiksa tanpa header atau lampiran.",
-  "flows.actionInput.mail.draft.proofread.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.draft.save.attachments.hint": "Total lampiran maksimal 25 MB. File .eml dan .msg Outlook dikirim apa adanya.",
+  "flows.actionInput.mail.draft.get.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.draft.proofread.body.hint":
+    "Masukkan isi lengkap yang akan diperiksa tanpa header atau lampiran.",
+  "flows.actionInput.mail.draft.proofread.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.draft.save.attachments.hint":
+    "Total lampiran maksimal 25 MB. File .eml dan .msg Outlook dikirim apa adanya.",
   "flows.actionInput.mail.draft.save.attachments.item.content.hint": "Masukkan isi file dalam Base64.",
   "flows.actionInput.mail.draft.save.attachments.item.type.hint": "Masukkan jenis media.",
   "flows.actionInput.mail.draft.save.bcc.hint": "Masukkan penerima Bcc.",
   "flows.actionInput.mail.draft.save.bcc.itemHint": "Masukkan alamat email.",
   "flows.actionInput.mail.draft.save.cc.hint": "Masukkan penerima Cc.",
   "flows.actionInput.mail.draft.save.cc.itemHint": "Masukkan alamat email.",
-  "flows.actionInput.mail.draft.save.draft.hint": "Isi draf yang terakhir disimpan atau kosongkan untuk membuat yang baru.",
+  "flows.actionInput.mail.draft.save.draft.hint":
+    "Isi draf yang terakhir disimpan atau kosongkan untuk membuat yang baru.",
   "flows.actionInput.mail.draft.save.groupFrom.label": "Identitas pengirim grup",
-  "flows.actionInput.mail.draft.save.html.hint": "Isi HTML opsional. Server membersihkannya dan menyimpannya bersama teks biasa dalam pesan multibagian.",
-  "flows.actionInput.mail.draft.save.keep.hint": "Tentukan lampiran draf yang dipertahankan menurut blobId. Defaultnya semua.",
+  "flows.actionInput.mail.draft.save.html.hint":
+    "Isi HTML opsional. Server membersihkannya dan menyimpannya bersama teks biasa dalam pesan multibagian.",
+  "flows.actionInput.mail.draft.save.keep.hint":
+    "Tentukan lampiran draf yang dipertahankan menurut blobId. Defaultnya semua.",
   "flows.actionInput.mail.draft.save.keep.itemHint": "Masukkan blobId lampiran dalam rangkaian email.",
   "flows.actionInput.mail.draft.save.keep.label": "Lampiran yang dipertahankan",
-  "flows.actionInput.mail.draft.save.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.draft.save.messages.hint": "Pilih pesan yang dapat dibaca di kotak surat yang sama untuk dilampirkan utuh sebagai file .eml.",
+  "flows.actionInput.mail.draft.save.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.draft.save.messages.hint":
+    "Pilih pesan yang dapat dibaca di kotak surat yang sama untuk dilampirkan utuh sebagai file .eml.",
   "flows.actionInput.mail.draft.save.messages.itemHint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.draft.save.messages.label": "Email yang akan dilampirkan",
   "flows.actionInput.mail.draft.save.reply.hint": "Tentukan pesan asli saat membuat draf balasan.",
@@ -3494,132 +4400,180 @@ export default {
   "flows.actionInput.mail.draft.save.to.label": "Penerima",
   "flows.actionInput.mail.draft.send.draft.hint": "Ambil ID draf dari hasil penyimpanan atau pencarian draf.",
   "flows.actionInput.mail.draft.send.groupFrom.label": "Identitas pengirim grup",
-  "flows.actionInput.mail.draft.send.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.draft.send.send.hint": "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
-  "flows.actionInput.mail.draft.send.undo.hint": "Beri waktu pembatalan pengiriman (default 15 detik) dan kembalikan tenggat serta tugas. Alur organisasi langsung mengirim.",
-  "flows.actionInput.mail.draft.suggest.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.draft.send.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.draft.send.send.hint":
+    "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
+  "flows.actionInput.mail.draft.send.undo.hint":
+    "Beri waktu pembatalan pengiriman (default 15 detik) dan kembalikan tenggat serta tugas. Alur organisasi langsung mengirim.",
+  "flows.actionInput.mail.draft.suggest.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.draft.suggest.prompt.hint": "Masukkan petunjuk untuk model penulisan organisasi.",
   "flows.actionInput.mail.external.sync.mailbox.hint": "Alamat kotak surat eksternal terhubung yang akan disinkronkan.",
-  "flows.actionInput.mail.folder.list.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.folder.list.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.import.personal.job.cancel.jobId.hint": "ID tugas impor email pribadi yang akan dibatalkan.",
   "flows.actionInput.mail.import.personal.job.get.jobId.hint": "ID tugas impor email pribadi.",
-  "flows.actionInput.mail.import.personal.job.start.content.hint": "Arsip MBOX mentah atau teks satu pesan EML, maksimal 25 MB.",
+  "flows.actionInput.mail.import.personal.job.start.content.hint":
+    "Arsip MBOX mentah atau teks satu pesan EML, maksimal 25 MB.",
   "flows.actionInput.mail.import.personal.job.start.folderMap.hint": "Anda dapat mengganti nama folder asli.",
   "flows.actionInput.mail.import.personal.job.start.host.hint": "Untuk IMAP, isi host sumber.",
-  "flows.actionInput.mail.import.personal.job.start.messages.hint": "Anda dapat mencantumkan tiap pesan EML untuk impor massal.",
-  "flows.actionInput.mail.import.personal.job.start.messages.item.content.hint": "Masukkan konten EML mentah sesuai RFC 5322.",
+  "flows.actionInput.mail.import.personal.job.start.messages.hint":
+    "Anda dapat mencantumkan tiap pesan EML untuk impor massal.",
+  "flows.actionInput.mail.import.personal.job.start.messages.item.content.hint":
+    "Masukkan konten EML mentah sesuai RFC 5322.",
   "flows.actionInput.mail.import.personal.job.start.messages.item.filename.hint": "Nama file asli opsional.",
-  "flows.actionInput.mail.import.personal.job.start.messages.item.folder.hint": "Anda dapat memilih folder atau label tujuan pesan ini.",
+  "flows.actionInput.mail.import.personal.job.start.messages.item.folder.hint":
+    "Anda dapat memilih folder atau label tujuan pesan ini.",
   "flows.actionInput.mail.import.personal.job.start.messages.label": "Email EML untuk diimpor",
   "flows.actionInput.mail.import.personal.job.start.name.hint": "Nama tampilan opsional untuk impor ini.",
-  "flows.actionInput.mail.import.personal.job.start.password.hint": "Sandi IMAP segera dienkripsi dan tidak pernah dikembalikan atau dicatat di log.",
+  "flows.actionInput.mail.import.personal.job.start.password.hint":
+    "Sandi IMAP segera dienkripsi dan tidak pernah dikembalikan atau dicatat di log.",
   "flows.actionInput.mail.import.personal.job.start.port.hint": "Isi port IMAP sumber.",
   "flows.actionInput.mail.import.personal.job.start.provider.hint": "Pilih preset Gmail, Microsoft, atau IMAP umum.",
   "flows.actionInput.mail.import.personal.job.start.runNow.hint": "Defaultnya langsung dijalankan.",
-  "flows.actionInput.mail.import.personal.job.start.security.hint": "Pilih TLS atau STARTTLS. Tanpa enkripsi hanya untuk alamat loopback dalam mode uji.",
+  "flows.actionInput.mail.import.personal.job.start.security.hint":
+    "Pilih TLS atau STARTTLS. Tanpa enkripsi hanya untuk alamat loopback dalam mode uji.",
   "flows.actionInput.mail.import.personal.job.start.sourceAddress.hint": "Untuk IMAP, isi alamat email sumber.",
   "flows.actionInput.mail.import.personal.job.start.sourceKind.hint": "Pilih IMAP, MBOX, atau EML.",
   "flows.actionInput.mail.import.personal.job.start.sourceUser.hint": "Defaultnya masuk dengan alamat email sumber.",
-  "flows.actionInput.mail.import.personal.job.start.targetAddress.hint": "Masukkan alamat kotak surat yang diberikan organisasi kepada Anda.",
-  "flows.actionInput.mail.import.personal.job.start.targetFolder.hint": "Pesan MBOX atau EML yang diunggah secara default masuk ke Kotak masuk.",
-  "flows.actionInput.mail.import.personal.job.start.token.hint": "Token OAuth untuk IMAP segera dienkripsi dan tidak pernah dikembalikan atau dicatat di log.",
-  "flows.actionInput.mail.label.create.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.import.personal.job.start.targetAddress.hint":
+    "Masukkan alamat kotak surat yang diberikan organisasi kepada Anda.",
+  "flows.actionInput.mail.import.personal.job.start.targetFolder.hint":
+    "Pesan MBOX atau EML yang diunggah secara default masuk ke Kotak masuk.",
+  "flows.actionInput.mail.import.personal.job.start.token.hint":
+    "Token OAuth untuk IMAP segera dienkripsi dan tidak pernah dikembalikan atau dicatat di log.",
+  "flows.actionInput.mail.label.create.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.label.create.name.hint": "Nama label 1 sampai 200 karakter.",
   "flows.actionInput.mail.label.delete.label.hint": "Ambil ID label dari daftar folder.",
-  "flows.actionInput.mail.label.delete.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.label.delete.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.label.rename.label.hint": "Ambil ID label dari daftar folder.",
-  "flows.actionInput.mail.label.rename.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.label.rename.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.label.rename.name.hint": "Nama label 1 sampai 200 karakter.",
-  "flows.actionInput.mail.mailbox.watch.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.message.forward.attachments.hint": "Total lampiran maksimal 25 MB. File .eml dan .msg Outlook dikirim apa adanya.",
+  "flows.actionInput.mail.mailbox.watch.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.message.forward.attachments.hint":
+    "Total lampiran maksimal 25 MB. File .eml dan .msg Outlook dikirim apa adanya.",
   "flows.actionInput.mail.message.forward.attachments.item.content.hint": "Masukkan isi file dalam Base64.",
   "flows.actionInput.mail.message.forward.attachments.item.type.hint": "Masukkan jenis media.",
   "flows.actionInput.mail.message.forward.bcc.hint": "Masukkan penerima Bcc.",
   "flows.actionInput.mail.message.forward.bcc.itemHint": "Masukkan alamat email.",
   "flows.actionInput.mail.message.forward.cc.hint": "Masukkan penerima Cc.",
   "flows.actionInput.mail.message.forward.cc.itemHint": "Masukkan alamat email.",
-  "flows.actionInput.mail.message.forward.draft.hint": "File pilihan atau semua file draf dilampirkan. Setelah berhasil dikirim, pesan keluar dari Draf.",
+  "flows.actionInput.mail.message.forward.draft.hint":
+    "File pilihan atau semua file draf dilampirkan. Setelah berhasil dikirim, pesan keluar dari Draf.",
   "flows.actionInput.mail.message.forward.groupFrom.label": "Identitas pengirim grup",
-  "flows.actionInput.mail.message.forward.html.hint": "Isi HTML opsional. Server membersihkannya dan mengirimkannya bersama teks biasa dalam pesan multibagian.",
-  "flows.actionInput.mail.message.forward.keep.hint": "Pilih file draf yang akan dilampirkan menurut blobId. Defaultnya semua.",
+  "flows.actionInput.mail.message.forward.html.hint":
+    "Isi HTML opsional. Server membersihkannya dan mengirimkannya bersama teks biasa dalam pesan multibagian.",
+  "flows.actionInput.mail.message.forward.keep.hint":
+    "Pilih file draf yang akan dilampirkan menurut blobId. Defaultnya semua.",
   "flows.actionInput.mail.message.forward.keep.itemHint": "Masukkan blobId lampiran dalam rangkaian email.",
   "flows.actionInput.mail.message.forward.keep.label": "Lampiran yang dipertahankan",
-  "flows.actionInput.mail.message.forward.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.message.forward.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.message.forward.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
-  "flows.actionInput.mail.message.forward.messages.hint": "Pilih pesan yang dapat dibaca di kotak surat yang sama untuk dilampirkan utuh sebagai file .eml.",
-  "flows.actionInput.mail.message.forward.messages.itemHint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
+  "flows.actionInput.mail.message.forward.messages.hint":
+    "Pilih pesan yang dapat dibaca di kotak surat yang sama untuk dilampirkan utuh sebagai file .eml.",
+  "flows.actionInput.mail.message.forward.messages.itemHint":
+    "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.message.forward.messages.label": "Email yang akan dilampirkan",
-  "flows.actionInput.mail.message.forward.send.hint": "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
+  "flows.actionInput.mail.message.forward.send.hint":
+    "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
   "flows.actionInput.mail.message.forward.subject.hint": "Ganti subjek penerusan default.",
   "flows.actionInput.mail.message.forward.text.hint": "Masukkan isi pesan.",
   "flows.actionInput.mail.message.forward.to.hint": "Masukkan penerima.",
   "flows.actionInput.mail.message.forward.to.itemHint": "Masukkan alamat email.",
   "flows.actionInput.mail.message.forward.to.label": "Penerima",
-  "flows.actionInput.mail.message.forward.undo.hint": "Beri waktu pembatalan pengiriman (default 15 detik) dan kembalikan tenggat serta tugas. Alur organisasi langsung mengirim.",
+  "flows.actionInput.mail.message.forward.undo.hint":
+    "Beri waktu pembatalan pengiriman (default 15 detik) dan kembalikan tenggat serta tugas. Alur organisasi langsung mengirim.",
   "flows.actionInput.mail.message.label.add.hint": "Pilih label yang akan ditambahkan.",
   "flows.actionInput.mail.message.label.add.itemHint": "Ambil ID label dari daftar folder.",
-  "flows.actionInput.mail.message.label.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.message.label.messages.hint": "Isi ID pesan di kotak surat. Untuk satu rangkaian penuh, cantumkan ID tiap pesan.",
+  "flows.actionInput.mail.message.label.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.message.label.messages.hint":
+    "Isi ID pesan di kotak surat. Untuk satu rangkaian penuh, cantumkan ID tiap pesan.",
   "flows.actionInput.mail.message.label.messages.itemHint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.message.label.messages.label": "Daftar ID email",
   "flows.actionInput.mail.message.label.remove.hint": "Pilih label yang akan dilepas.",
   "flows.actionInput.mail.message.label.remove.itemHint": "Ambil ID label dari daftar folder.",
-  "flows.actionInput.mail.message.mark.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.message.mark.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.message.mark.messages.itemHint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.message.mark.messages.label": "Daftar ID email",
   "flows.actionInput.mail.message.mark.seen.hint": "Ya menandai sudah dibaca, Tidak menandai belum dibaca.",
-  "flows.actionInput.mail.message.move.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.message.move.messages.hint": "Isi ID pesan di kotak surat. Untuk satu rangkaian penuh, cantumkan ID tiap pesan.",
+  "flows.actionInput.mail.message.move.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.message.move.messages.hint":
+    "Isi ID pesan di kotak surat. Untuk satu rangkaian penuh, cantumkan ID tiap pesan.",
   "flows.actionInput.mail.message.move.messages.itemHint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.message.move.messages.label": "Daftar ID email",
-  "flows.actionInput.mail.message.move.to.hint": "Arsipkan, pindahkan ke Sampah, atau ke Kotak masuk. Pilihan terakhir juga memulihkan pesan yang dihapus.",
+  "flows.actionInput.mail.message.move.to.hint":
+    "Arsipkan, pindahkan ke Sampah, atau ke Kotak masuk. Pilihan terakhir juga memulihkan pesan yang dihapus.",
   "flows.actionInput.mail.message.move.to.label": "Folder tujuan",
-  "flows.actionInput.mail.message.original.get.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.message.original.get.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
+  "flows.actionInput.mail.message.original.get.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.message.original.get.message.hint":
+    "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.message.reply.all.hint": "Balas semua, bukan hanya pengirim.",
-  "flows.actionInput.mail.message.reply.attachments.hint": "Total lampiran maksimal 25 MB. File .eml dan .msg Outlook dikirim apa adanya.",
+  "flows.actionInput.mail.message.reply.attachments.hint":
+    "Total lampiran maksimal 25 MB. File .eml dan .msg Outlook dikirim apa adanya.",
   "flows.actionInput.mail.message.reply.attachments.item.content.hint": "Masukkan isi file dalam Base64.",
   "flows.actionInput.mail.message.reply.attachments.item.type.hint": "Masukkan jenis media.",
   "flows.actionInput.mail.message.reply.bcc.hint": "Masukkan penerima Bcc.",
   "flows.actionInput.mail.message.reply.bcc.itemHint": "Masukkan alamat email.",
   "flows.actionInput.mail.message.reply.cc.hint": "Masukkan penerima Cc.",
   "flows.actionInput.mail.message.reply.cc.itemHint": "Masukkan alamat email.",
-  "flows.actionInput.mail.message.reply.draft.hint": "File pilihan atau semua file draf dilampirkan. Setelah berhasil dikirim, pesan keluar dari Draf.",
+  "flows.actionInput.mail.message.reply.draft.hint":
+    "File pilihan atau semua file draf dilampirkan. Setelah berhasil dikirim, pesan keluar dari Draf.",
   "flows.actionInput.mail.message.reply.groupFrom.label": "Identitas pengirim grup",
-  "flows.actionInput.mail.message.reply.html.hint": "Isi HTML opsional. Server membersihkannya dan mengirimkannya bersama teks biasa dalam pesan multibagian.",
-  "flows.actionInput.mail.message.reply.ifUnanswered.hint": "Balas hanya jika pesan asli masih yang terakhir terkirim dalam rangkaian. Diperiksa sebelum persetujuan dan saat pengiriman.",
-  "flows.actionInput.mail.message.reply.keep.hint": "Pilih file draf yang akan dilampirkan menurut blobId. Defaultnya semua.",
+  "flows.actionInput.mail.message.reply.html.hint":
+    "Isi HTML opsional. Server membersihkannya dan mengirimkannya bersama teks biasa dalam pesan multibagian.",
+  "flows.actionInput.mail.message.reply.ifUnanswered.hint":
+    "Balas hanya jika pesan asli masih yang terakhir terkirim dalam rangkaian. Diperiksa sebelum persetujuan dan saat pengiriman.",
+  "flows.actionInput.mail.message.reply.keep.hint":
+    "Pilih file draf yang akan dilampirkan menurut blobId. Defaultnya semua.",
   "flows.actionInput.mail.message.reply.keep.itemHint": "Masukkan blobId lampiran dalam rangkaian email.",
   "flows.actionInput.mail.message.reply.keep.label": "Lampiran yang dipertahankan",
-  "flows.actionInput.mail.message.reply.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.message.reply.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.message.reply.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
-  "flows.actionInput.mail.message.reply.messages.hint": "Pilih pesan yang dapat dibaca di kotak surat yang sama untuk dilampirkan utuh sebagai file .eml.",
+  "flows.actionInput.mail.message.reply.messages.hint":
+    "Pilih pesan yang dapat dibaca di kotak surat yang sama untuk dilampirkan utuh sebagai file .eml.",
   "flows.actionInput.mail.message.reply.messages.itemHint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.message.reply.messages.label": "Email yang akan dilampirkan",
-  "flows.actionInput.mail.message.reply.send.hint": "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
+  "flows.actionInput.mail.message.reply.send.hint":
+    "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
   "flows.actionInput.mail.message.reply.subject.hint": "Ganti subjek balasan default.",
   "flows.actionInput.mail.message.reply.text.hint": "Masukkan isi pesan.",
   "flows.actionInput.mail.message.reply.to.hint": "Ganti penerima yang ditentukan otomatis.",
   "flows.actionInput.mail.message.reply.to.itemHint": "Masukkan alamat email.",
   "flows.actionInput.mail.message.reply.to.label": "Penerima",
-  "flows.actionInput.mail.message.reply.undo.hint": "Beri waktu pembatalan pengiriman (default 15 detik) dan kembalikan tenggat serta tugas. Alur organisasi langsung mengirim.",
-  "flows.actionInput.mail.message.search.after.hint": "Pesan yang diterima pada atau setelah waktu ini, dalam milidetik Unix.",
+  "flows.actionInput.mail.message.reply.undo.hint":
+    "Beri waktu pembatalan pengiriman (default 15 detik) dan kembalikan tenggat serta tugas. Alur organisasi langsung mengirim.",
+  "flows.actionInput.mail.message.search.after.hint":
+    "Pesan yang diterima pada atau setelah waktu ini, dalam milidetik Unix.",
   "flows.actionInput.mail.message.search.before.hint": "Pesan yang diterima sebelum waktu ini, dalam milidetik Unix.",
   "flows.actionInput.mail.message.search.body.hint": "Kata kunci dalam isi pesan.",
-  "flows.actionInput.mail.message.search.folder.hint": "Defaultnya Kotak masuk. Semua email tidak mencakup Sampah dan Spam.",
+  "flows.actionInput.mail.message.search.folder.hint":
+    "Defaultnya Kotak masuk. Semua email tidak mencakup Sampah dan Spam.",
   "flows.actionInput.mail.message.search.from.hint": "Sebagian alamat atau nama pengirim.",
   "flows.actionInput.mail.message.search.from.label": "Dari",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Pilih dengan atau tanpa lampiran.",
   "flows.actionInput.mail.message.search.label.hint": "Batasi pencarian dengan ID label sebagai pengganti folder.",
   "flows.actionInput.mail.message.search.limit.hint": "Defaultnya 50 hasil.",
-  "flows.actionInput.mail.message.search.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.message.search.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.message.search.position.hint": "Jumlah item yang dilewati untuk halaman berikutnya.",
   "flows.actionInput.mail.message.search.position.label": "Jumlah email yang dilewati",
   "flows.actionInput.mail.message.search.subject.hint": "Kata kunci dalam subjek.",
   "flows.actionInput.mail.message.search.text.hint": "Cari di pengirim, penerima, subjek, atau isi.",
   "flows.actionInput.mail.message.search.to.hint": "Sebagian alamat atau nama penerima.",
   "flows.actionInput.mail.message.search.to.label": "Penerima",
-  "flows.actionInput.mail.message.send.attachments.hint": "Total maksimal 25 MB. File email dikirim dalam format aslinya.",
+  "flows.actionInput.mail.message.send.attachments.hint":
+    "Total maksimal 25 MB. File email dikirim dalam format aslinya.",
   "flows.actionInput.mail.message.send.attachments.item.content.hint": "Masukkan isi file dalam Base64.",
   "flows.actionInput.mail.message.send.attachments.item.type.hint": "Masukkan jenis media.",
   "flows.actionInput.mail.message.send.attachments.label": "Lampiran",
@@ -3632,16 +4586,21 @@ export default {
   "flows.actionInput.mail.message.send.draft.hint": "Tautkan draf asal pesan ini dan lampirannya.",
   "flows.actionInput.mail.message.send.draft.label": "ID draf",
   "flows.actionInput.mail.message.send.groupFrom.label": "Identitas pengirim grup",
-  "flows.actionInput.mail.message.send.html.hint": "Isi HTML opsional. Server membersihkannya dan mengirimkannya bersama teks biasa dalam pesan multibagian.",
-  "flows.actionInput.mail.message.send.keep.hint": "Pilih lampiran draf yang dikirim menurut blobId. Kosongkan untuk melampirkan semua file.",
+  "flows.actionInput.mail.message.send.html.hint":
+    "Isi HTML opsional. Server membersihkannya dan mengirimkannya bersama teks biasa dalam pesan multibagian.",
+  "flows.actionInput.mail.message.send.keep.hint":
+    "Pilih lampiran draf yang dikirim menurut blobId. Kosongkan untuk melampirkan semua file.",
   "flows.actionInput.mail.message.send.keep.itemHint": "Masukkan blobId lampiran dalam rangkaian email.",
   "flows.actionInput.mail.message.send.keep.label": "Lampiran yang dipertahankan",
-  "flows.actionInput.mail.message.send.mailbox.hint": "Masukkan alamat kotak surat Anda atau kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.message.send.mailbox.hint":
+    "Masukkan alamat kotak surat Anda atau kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.message.send.mailbox.label": "Kotak surat pengirim",
-  "flows.actionInput.mail.message.send.messages.hint": "Kirim pesan lengkap dari kotak surat yang sama sebagai lampiran .eml.",
+  "flows.actionInput.mail.message.send.messages.hint":
+    "Kirim pesan lengkap dari kotak surat yang sama sebagai lampiran .eml.",
   "flows.actionInput.mail.message.send.messages.itemHint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.message.send.messages.label": "Email yang akan dilampirkan",
-  "flows.actionInput.mail.message.send.send.hint": "Setelah waktu habis, coba lagi dengan ID yang sama untuk memeriksa hasil pengiriman sebelumnya terlebih dahulu.",
+  "flows.actionInput.mail.message.send.send.hint":
+    "Setelah waktu habis, coba lagi dengan ID yang sama untuk memeriksa hasil pengiriman sebelumnya terlebih dahulu.",
   "flows.actionInput.mail.message.send.send.label": "ID pengiriman",
   "flows.actionInput.mail.message.send.subject.hint": "Masukkan subjek pesan.",
   "flows.actionInput.mail.message.send.subject.label": "Subjek",
@@ -3650,31 +4609,45 @@ export default {
   "flows.actionInput.mail.message.send.to.hint": "Masukkan alamat email penerima utama.",
   "flows.actionInput.mail.message.send.to.itemHint": "Masukkan alamat email.",
   "flows.actionInput.mail.message.send.to.label": "Penerima",
-  "flows.actionInput.mail.message.send.undo.hint": "Gunakan waktu pembatalan pribadi, default 15 detik. ID pengiriman wajib diisi. Alur organisasi langsung mengirim.",
+  "flows.actionInput.mail.message.send.undo.hint":
+    "Gunakan waktu pembatalan pribadi, default 15 detik. ID pengiriman wajib diisi. Alur organisasi langsung mengirim.",
   "flows.actionInput.mail.message.send.undo.label": "Izinkan urungkan kirim",
-  "flows.actionInput.mail.message.star.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.message.star.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.message.star.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.message.star.starred.hint": "Ya menambahkan bintang, Tidak menghapusnya.",
-  "flows.actionInput.mail.outbox.get.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.outbox.get.send.hint": "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
-  "flows.actionInput.mail.outbox.retry.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.outbox.retry.send.hint": "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
-  "flows.actionInput.mail.outbox.undo.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
-  "flows.actionInput.mail.outbox.undo.send.hint": "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
-  "flows.actionInput.mail.remote.get.attachment.hint": "Untuk membaca gambar dari lampiran .eml atau .msg Outlook, isi blobId lampiran itu.",
-  "flows.actionInput.mail.remote.get.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.outbox.get.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.outbox.get.send.hint":
+    "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
+  "flows.actionInput.mail.outbox.retry.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.outbox.retry.send.hint":
+    "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
+  "flows.actionInput.mail.outbox.undo.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.outbox.undo.send.hint":
+    "ID pengiriman dapat ditentukan atau dibuat otomatis. Gunakan kembali ID yang sama setelah waktu habis untuk mencegah pengiriman ganda.",
+  "flows.actionInput.mail.remote.get.attachment.hint":
+    "Untuk membaca gambar dari lampiran .eml atau .msg Outlook, isi blobId lampiran itu.",
+  "flows.actionInput.mail.remote.get.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.remote.get.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.sender.block.action.hint": "Pindahkan ke Spam secara default atau ke Sampah.",
-  "flows.actionInput.mail.sender.block.mailbox.hint": "Pilih kotak surat untuk langsung memproses pesan pengirim ini yang ada di Kotak masuk.",
+  "flows.actionInput.mail.sender.block.mailbox.hint":
+    "Pilih kotak surat untuk langsung memproses pesan pengirim ini yang ada di Kotak masuk.",
   "flows.actionInput.mail.sender.block.sender.hint": "Alamat pengirim atau @domain yang akan diblokir.",
   "flows.actionInput.mail.sender.unblock.sender.hint": "Alamat pengirim atau @domain yang akan dibuka blokirnya.",
   "flows.actionInput.mail.shared.list.memberLimit.label": "Anggota per halaman",
   "flows.actionInput.mail.shared.list.memberOffset.label": "Jumlah anggota yang dilewati",
-  "flows.actionInput.mail.shared.member.set.createOnly.hint": "Saat menambahkan anggota kotak surat bersama, tolak perubahan hak jika sudah menjadi anggota.",
+  "flows.actionInput.mail.shared.member.set.createOnly.hint":
+    "Saat menambahkan anggota kotak surat bersama, tolak perubahan hak jika sudah menjadi anggota.",
   "flows.actionInput.mail.shared.member.set.createOnly.label": "Tambahkan anggota baru saja",
-  "flows.actionInput.mail.shared.member.set.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.shared.member.set.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.shared.member.set.user.hint": "ID orang dalam organisasi.",
-  "flows.actionInput.mail.thread.get.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.thread.get.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.thread.get.message.hint": "Masukkan ID pesan di kotak surat dari hasil penelusuran.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Batas waktu urungkan kirim (detik)",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10 detik",
@@ -3682,205 +4655,327 @@ export default {
   "flows.actionInput.mail.undo.preference.update.seconds.option.20": "20 detik",
   "flows.actionInput.mail.undo.preference.update.seconds.option.30": "30 detik",
   "flows.actionInput.mail.undo.preference.update.seconds.option.5": "5 detik",
-  "flows.actionInput.mail.upload.prepare.mailbox.hint": "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
+  "flows.actionInput.mail.upload.prepare.mailbox.hint":
+    "Masukkan alamat email Anda atau alamat kotak surat bersama yang boleh Anda gunakan.",
   "flows.actionInput.mail.vacation.update.message.end.hint": "Masukkan waktu UTC, misalnya 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.mail.vacation.update.message.start.hint": "Masukkan waktu UTC, misalnya 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.media.image.background.remove.base.hint": "Isi revisi yang dibaca. Jika berbeda, model tidak dipanggil. Meski dikosongkan, tugas gagal bila file berubah saat diproses.",
-  "flows.actionInput.media.image.background.remove.callback.hint": "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
-  "flows.actionInput.media.image.background.remove.id.hint": "Pilih ID file gambar dari daftar file atau hasil pencarian.",
-  "flows.actionInput.media.image.background.remove.subject.hint": "Jika subjek tidak jelas, jelaskan apa yang dipertahankan, misalnya mug merah.",
-  "flows.actionInput.media.image.create.callback.hint": "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
-  "flows.actionInput.media.image.create.data.hint": "Masukkan data gambar dalam Base64. Untuk gambar besar, unggah dahulu dan tentukan file.",
+  "flows.actionInput.media.image.background.remove.base.hint":
+    "Isi revisi yang dibaca. Jika berbeda, model tidak dipanggil. Meski dikosongkan, tugas gagal bila file berubah saat diproses.",
+  "flows.actionInput.media.image.background.remove.callback.hint":
+    "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
+  "flows.actionInput.media.image.background.remove.id.hint":
+    "Pilih ID file gambar dari daftar file atau hasil pencarian.",
+  "flows.actionInput.media.image.background.remove.subject.hint":
+    "Jika subjek tidak jelas, jelaskan apa yang dipertahankan, misalnya mug merah.",
+  "flows.actionInput.media.image.create.callback.hint":
+    "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
+  "flows.actionInput.media.image.create.data.hint":
+    "Masukkan data gambar dalam Base64. Untuk gambar besar, unggah dahulu dan tentukan file.",
   "flows.actionInput.media.image.create.file.hint": "Isi salah satu, ID file gambar yang diunggah atau data gambar.",
-  "flows.actionInput.media.image.create.folder.hint": "Defaultnya folder asal atau akar File saya. Isi null untuk folder akar.",
-  "flows.actionInput.media.image.create.name.hint": "Defaultnya nama file unggahan tanpa ekstensi atau “Gambar tanpa judul”.",
+  "flows.actionInput.media.image.create.folder.hint":
+    "Defaultnya folder asal atau akar File saya. Isi null untuk folder akar.",
+  "flows.actionInput.media.image.create.name.hint":
+    "Defaultnya nama file unggahan tanpa ekstensi atau “Gambar tanpa judul”.",
   "flows.actionInput.media.image.edit.area.height.hint": "Tinggi minimal 16 piksel.",
-  "flows.actionInput.media.image.edit.area.hint": "Tentukan area dalam piksel dari kiri atas hasil. Bagian luar tetap sama. Jika kosong, seluruh gambar diproses dengan ukuran yang dihasilkan model.",
+  "flows.actionInput.media.image.edit.area.hint":
+    "Tentukan area dalam piksel dari kiri atas hasil. Bagian luar tetap sama. Jika kosong, seluruh gambar diproses dengan ukuran yang dihasilkan model.",
   "flows.actionInput.media.image.edit.area.width.hint": "Lebar minimal 16 piksel.",
   "flows.actionInput.media.image.edit.area.x.hint": "Jarak dari tepi kiri dalam piksel.",
   "flows.actionInput.media.image.edit.area.y.hint": "Jarak dari tepi atas dalam piksel.",
-  "flows.actionInput.media.image.edit.base.hint": "Isi revisi yang dibaca. Jika berbeda, model tidak dipanggil. Meski dikosongkan, tugas gagal bila file berubah saat diproses.",
-  "flows.actionInput.media.image.edit.callback.hint": "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
+  "flows.actionInput.media.image.edit.base.hint":
+    "Isi revisi yang dibaca. Jika berbeda, model tidak dipanggil. Meski dikosongkan, tugas gagal bila file berubah saat diproses.",
+  "flows.actionInput.media.image.edit.callback.hint":
+    "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
   "flows.actionInput.media.image.edit.id.hint": "Pilih ID file gambar dari daftar file atau hasil pencarian.",
   "flows.actionInput.media.image.edit.prompt.hint": "Jelaskan perubahan, misalnya buat langit senja cerah.",
-  "flows.actionInput.media.image.export.callback.hint": "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
-  "flows.actionInput.media.image.export.folder.hint": "Defaultnya disimpan di folder gambar. Isi null untuk akar File saya.",
+  "flows.actionInput.media.image.export.callback.hint":
+    "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
+  "flows.actionInput.media.image.export.folder.hint":
+    "Defaultnya disimpan di folder gambar. Isi null untuk akar File saya.",
   "flows.actionInput.media.image.export.format.hint": "Defaultnya format PNG yang mempertahankan transparansi.",
   "flows.actionInput.media.image.export.id.hint": "Pilih ID file gambar dari daftar file atau hasil pencarian.",
   "flows.actionInput.media.image.export.name.hint": "Defaultnya nama gambar dengan ekstensi formatnya.",
   "flows.actionInput.media.image.get.id.hint": "Pilih ID file gambar dari daftar file atau hasil pencarian.",
-  "flows.actionInput.media.image.reset.base.hint": "Isi revisi yang dibaca untuk menolak perubahan jika file sudah diperbarui. Jika kosong, file saat ini diubah.",
+  "flows.actionInput.media.image.reset.base.hint":
+    "Isi revisi yang dibaca untuk menolak perubahan jika file sudah diperbarui. Jika kosong, file saat ini diubah.",
   "flows.actionInput.media.image.reset.id.hint": "Pilih ID file gambar dari daftar file atau hasil pencarian.",
   "flows.actionInput.media.image.text.set.area.height.hint": "Tinggi minimal 16 piksel.",
-  "flows.actionInput.media.image.text.set.area.hint": "Tentukan area dalam piksel dari kiri atas hasil. Bagian luar tetap sama. Jika kosong, seluruh gambar diproses dengan ukuran yang dihasilkan model.",
+  "flows.actionInput.media.image.text.set.area.hint":
+    "Tentukan area dalam piksel dari kiri atas hasil. Bagian luar tetap sama. Jika kosong, seluruh gambar diproses dengan ukuran yang dihasilkan model.",
   "flows.actionInput.media.image.text.set.area.width.hint": "Lebar minimal 16 piksel.",
   "flows.actionInput.media.image.text.set.area.x.hint": "Jarak dari tepi kiri dalam piksel.",
   "flows.actionInput.media.image.text.set.area.y.hint": "Jarak dari tepi atas dalam piksel.",
-  "flows.actionInput.media.image.text.set.base.hint": "Isi revisi yang dibaca. Jika berbeda, model tidak dipanggil. Meski dikosongkan, tugas gagal bila file berubah saat diproses.",
-  "flows.actionInput.media.image.text.set.callback.hint": "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
-  "flows.actionInput.media.image.text.set.find.hint": "Isi teks asli untuk diganti atau dihapus. Kosongkan untuk menambah teks di area yang ditentukan.",
+  "flows.actionInput.media.image.text.set.base.hint":
+    "Isi revisi yang dibaca. Jika berbeda, model tidak dipanggil. Meski dikosongkan, tugas gagal bila file berubah saat diproses.",
+  "flows.actionInput.media.image.text.set.callback.hint":
+    "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
+  "flows.actionInput.media.image.text.set.find.hint":
+    "Isi teks asli untuk diganti atau dihapus. Kosongkan untuk menambah teks di area yang ditentukan.",
   "flows.actionInput.media.image.text.set.id.hint": "Pilih ID file gambar dari daftar file atau hasil pencarian.",
-  "flows.actionInput.media.image.text.set.text.hint": "Isi teks baru. Kosongkan untuk menghapus teks yang cocok atau teks di area yang ditentukan.",
+  "flows.actionInput.media.image.text.set.text.hint":
+    "Isi teks baru. Kosongkan untuk menghapus teks yang cocok atau teks di area yang ditentukan.",
   "flows.actionInput.media.image.transform.angle.hint": "Derajat putaran searah jarum jam di sekitar pusat bingkai.",
-  "flows.actionInput.media.image.transform.base.hint": "Isi revisi yang dibaca untuk menolak perubahan jika file sudah diperbarui. Jika kosong, file saat ini diubah.",
+  "flows.actionInput.media.image.transform.base.hint":
+    "Isi revisi yang dibaca untuk menolak perubahan jika file sudah diperbarui. Jika kosong, file saat ini diubah.",
   "flows.actionInput.media.image.transform.frame.cx.hint": "Jarak pusat dari tepi kiri gambar setelah diputar.",
   "flows.actionInput.media.image.transform.frame.cy.hint": "Jarak pusat dari tepi atas gambar setelah diputar.",
   "flows.actionInput.media.image.transform.frame.height.hint": "Tinggi hasil dalam piksel gambar sumber.",
-  "flows.actionInput.media.image.transform.frame.hint": "Area terlihat setelah rotasi dalam piksel asli. Sisi sejajar dengan hasil dan semua sudut harus di dalam gambar.",
+  "flows.actionInput.media.image.transform.frame.hint":
+    "Area terlihat setelah rotasi dalam piksel asli. Sisi sejajar dengan hasil dan semua sudut harus di dalam gambar.",
   "flows.actionInput.media.image.transform.frame.label": "Bingkai pemangkasan",
   "flows.actionInput.media.image.transform.frame.width.hint": "Lebar hasil dalam piksel gambar sumber.",
   "flows.actionInput.media.image.transform.id.hint": "Pilih ID file gambar dari daftar file atau hasil pencarian.",
-  "flows.actionInput.media.image.transform.ratio.hint": "Lebar dibagi tinggi, misalnya 1.7778 untuk 16:9. Tidak dapat digunakan bersama bingkai.",
-  "flows.actionInput.media.image.transform.turns.hint": "Jumlah putaran gambar asli sebesar 90° berlawanan arah jarum jam, 0 hingga 3.",
-  "flows.actionInput.meet.agenda.advance.action.hint": "Defaultnya buka agenda jika belum dimulai, atau lanjut ke butir berikutnya.",
+  "flows.actionInput.media.image.transform.ratio.hint":
+    "Lebar dibagi tinggi, misalnya 1.7778 untuk 16:9. Tidak dapat digunakan bersama bingkai.",
+  "flows.actionInput.media.image.transform.turns.hint":
+    "Jumlah putaran gambar asli sebesar 90° berlawanan arah jarum jam, 0 hingga 3.",
+  "flows.actionInput.meet.agenda.advance.action.hint":
+    "Defaultnya buka agenda jika belum dimulai, atau lanjut ke butir berikutnya.",
   "flows.actionInput.meet.agenda.advance.action.option.open": "Buka",
-  "flows.actionInput.meet.agenda.advance.call.hint": "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agenda.advance.call.hint":
+    "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.agenda.advance.itemId.hint": "Langsung ke butir agenda yang ditentukan.",
-  "flows.actionInput.meet.agenda.advance.meeting.hint": "Masukkan ID rapat untuk melihat atau mengedit agenda sebelum atau selama rapat.",
-  "flows.actionInput.meet.agenda.decide.acceptedInMeeting.hint": "Penanggung jawab sudah menyetujui secara lisan dalam rapat dan masih harus mengonfirmasi tugas.",
-  "flows.actionInput.meet.agenda.decide.announce.hint": "Minta agen pemandu membacakan keputusan atau tugas dan meminta konfirmasi.",
-  "flows.actionInput.meet.agenda.decide.call.hint": "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agenda.advance.meeting.hint":
+    "Masukkan ID rapat untuk melihat atau mengedit agenda sebelum atau selama rapat.",
+  "flows.actionInput.meet.agenda.decide.acceptedInMeeting.hint":
+    "Penanggung jawab sudah menyetujui secara lisan dalam rapat dan masih harus mengonfirmasi tugas.",
+  "flows.actionInput.meet.agenda.decide.announce.hint":
+    "Minta agen pemandu membacakan keputusan atau tugas dan meminta konfirmasi.",
+  "flows.actionInput.meet.agenda.decide.call.hint":
+    "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.agenda.decide.clearDueDate.hint": "Hapus tenggat yang ada dan biarkan tanpa batas waktu.",
-  "flows.actionInput.meet.agenda.decide.clearOwner.hint": "Hapus penanggung jawab saat ini agar tugas kembali tanpa penerima.",
-  "flows.actionInput.meet.agenda.decide.confirmed.hint": "Konfirmasi lisan dalam rapat hanya dicatat di notula. Tugas pribadi tidak otomatis dikonfirmasi.",
-  "flows.actionInput.meet.agenda.decide.dueDate.hint": "Masukkan tenggat dalam format YYYY-MM-DD hanya jika sudah disepakati secara tegas.",
-  "flows.actionInput.meet.agenda.decide.entryId.hint": "Masukkan ID keputusan atau tugas yang sudah ada untuk dikoreksi atau dikonfirmasi.",
-  "flows.actionInput.meet.agenda.decide.itemId.hint": "ID butir agenda. Secara default, butir saat ini atau yang terbaru.",
-  "flows.actionInput.meet.agenda.decide.kind.hint": "Pilih apakah yang dicatat atau diperbarui berupa keputusan atau tugas.",
-  "flows.actionInput.meet.agenda.decide.meeting.hint": "Masukkan ID rapat untuk melihat atau mengedit agenda sebelum atau selama rapat.",
-  "flows.actionInput.meet.agenda.decide.owner.hint": "Masukkan ID pengguna hanya jika penanggung jawab ditunjuk secara jelas.",
+  "flows.actionInput.meet.agenda.decide.clearOwner.hint":
+    "Hapus penanggung jawab saat ini agar tugas kembali tanpa penerima.",
+  "flows.actionInput.meet.agenda.decide.confirmed.hint":
+    "Konfirmasi lisan dalam rapat hanya dicatat di notula. Tugas pribadi tidak otomatis dikonfirmasi.",
+  "flows.actionInput.meet.agenda.decide.dueDate.hint":
+    "Masukkan tenggat dalam format YYYY-MM-DD hanya jika sudah disepakati secara tegas.",
+  "flows.actionInput.meet.agenda.decide.entryId.hint":
+    "Masukkan ID keputusan atau tugas yang sudah ada untuk dikoreksi atau dikonfirmasi.",
+  "flows.actionInput.meet.agenda.decide.itemId.hint":
+    "ID butir agenda. Secara default, butir saat ini atau yang terbaru.",
+  "flows.actionInput.meet.agenda.decide.kind.hint":
+    "Pilih apakah yang dicatat atau diperbarui berupa keputusan atau tugas.",
+  "flows.actionInput.meet.agenda.decide.meeting.hint":
+    "Masukkan ID rapat untuk melihat atau mengedit agenda sebelum atau selama rapat.",
+  "flows.actionInput.meet.agenda.decide.owner.hint":
+    "Masukkan ID pengguna hanya jika penanggung jawab ditunjuk secara jelas.",
   "flows.actionInput.meet.agenda.decide.text.hint": "Teks keputusan atau tugas wajib diisi saat membuat entri.",
-  "flows.actionInput.meet.agenda.get.call.hint": "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.agenda.get.meeting.hint": "Masukkan ID rapat untuk melihat atau mengedit agenda sebelum atau selama rapat.",
-  "flows.actionInput.meet.agenda.park.call.hint": "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agenda.get.call.hint":
+    "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agenda.get.meeting.hint":
+    "Masukkan ID rapat untuk melihat atau mengedit agenda sebelum atau selama rapat.",
+  "flows.actionInput.meet.agenda.park.call.hint":
+    "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.agenda.park.itemId.hint": "Butir agenda saat topik ditunda. Defaultnya butir saat ini.",
-  "flows.actionInput.meet.agenda.park.meeting.hint": "Masukkan ID rapat untuk melihat atau mengedit agenda sebelum atau selama rapat.",
+  "flows.actionInput.meet.agenda.park.meeting.hint":
+    "Masukkan ID rapat untuk melihat atau mengedit agenda sebelum atau selama rapat.",
   "flows.actionInput.meet.agenda.park.raisedBy.hint": "Masukkan ID pengguna yang mengangkat topik jika diketahui.",
-  "flows.actionInput.meet.agenda.park.raisedByName.hint": "Masukkan nama tampilan orang yang mengangkat topik jika diketahui.",
+  "flows.actionInput.meet.agenda.park.raisedByName.hint":
+    "Masukkan nama tampilan orang yang mengangkat topik jika diketahui.",
   "flows.actionInput.meet.agenda.park.text.hint": "Tunda pembahasan hal di luar topik untuk dibahas nanti.",
-  "flows.actionInput.meet.agenda.update.autoAdvance.hint": "Apakah agen pemandu otomatis beralih ke butir berikutnya saat waktu habis?",
-  "flows.actionInput.meet.agenda.update.call.hint": "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.agenda.update.expectedRevision.hint": "Gunakan revisi yang terakhir dibaca untuk memeriksa perubahan serentak.",
+  "flows.actionInput.meet.agenda.update.autoAdvance.hint":
+    "Apakah agen pemandu otomatis beralih ke butir berikutnya saat waktu habis?",
+  "flows.actionInput.meet.agenda.update.call.hint":
+    "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agenda.update.expectedRevision.hint":
+    "Gunakan revisi yang terakhir dibaca untuk memeriksa perubahan serentak.",
   "flows.actionInput.meet.agenda.update.extend.addMinutes.hint": "Jumlah menit yang ditambahkan.",
-  "flows.actionInput.meet.agenda.update.extend.hint": "Perpanjang waktu untuk butir agenda saat ini atau yang ditentukan.",
-  "flows.actionInput.meet.agenda.update.extend.itemId.hint": "ID butir yang waktunya diperpanjang. Defaultnya butir saat ini.",
-  "flows.actionInput.meet.agenda.update.fromCalendar.hint": "Anda dapat mengambil tujuan dan butir agenda awal dari acara kalender tertaut.",
+  "flows.actionInput.meet.agenda.update.extend.hint":
+    "Perpanjang waktu untuk butir agenda saat ini atau yang ditentukan.",
+  "flows.actionInput.meet.agenda.update.extend.itemId.hint":
+    "ID butir yang waktunya diperpanjang. Defaultnya butir saat ini.",
+  "flows.actionInput.meet.agenda.update.fromCalendar.hint":
+    "Anda dapat mengambil tujuan dan butir agenda awal dari acara kalender tertaut.",
   "flows.actionInput.meet.agenda.update.goal.hint": "Masukkan tujuan umum rapat.",
-  "flows.actionInput.meet.agenda.update.items.hint": "Masukkan butir agenda secara berurutan. Gunakan ID lama agar keputusan dan tugas terkait tetap ada.",
-  "flows.actionInput.meet.agenda.update.items.item.id.hint": "Gunakan ID lama untuk mempertahankan status dan keputusan. Abaikan untuk butir baru.",
-  "flows.actionInput.meet.agenda.update.items.item.materials.hint": "Anda dapat melampirkan file Drive atau sumber daya lain.",
-  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint": "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
+  "flows.actionInput.meet.agenda.update.items.hint":
+    "Masukkan butir agenda secara berurutan. Gunakan ID lama agar keputusan dan tugas terkait tetap ada.",
+  "flows.actionInput.meet.agenda.update.items.item.id.hint":
+    "Gunakan ID lama untuk mempertahankan status dan keputusan. Abaikan untuk butir baru.",
+  "flows.actionInput.meet.agenda.update.items.item.materials.hint":
+    "Anda dapat melampirkan file Drive atau sumber daya lain.",
+  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint":
+    "Masukkan nama modul, titik, dan tipe, misalnya drive.file.",
   "flows.actionInput.meet.agenda.update.items.item.minutes.hint": "Alokasi waktu default adalah 10 menit.",
   "flows.actionInput.meet.agenda.update.items.item.notes.hint": "Catatan atau subtujuan opsional.",
   "flows.actionInput.meet.agenda.update.items.item.owner.hint": "ID pengguna penyaji atau penanggung jawab.",
   "flows.actionInput.meet.agenda.update.items.item.ownerName.hint": "Nama tampilan penyaji atau penanggung jawab.",
   "flows.actionInput.meet.agenda.update.items.item.title.hint": "Masukkan judul butir.",
-  "flows.actionInput.meet.agenda.update.meeting.hint": "Masukkan ID rapat untuk melihat atau mengedit agenda sebelum atau selama rapat.",
-  "flows.actionInput.meet.agenda.update.offTopic.hint": "Pilih Ya saat keluar dari topik dan Tidak saat kembali agar pembahasan sampingan bisa ditunda sesuai durasinya.",
-  "flows.actionInput.meet.agent.appoint.admitRule.hint": "Tentukan siapa yang boleh langsung diizinkan masuk oleh agen pemandu. Penyelenggara memutuskan untuk yang lain.",
-  "flows.actionInput.meet.agent.appoint.admitRule.invited.hint": "Secara default, undangan dapat langsung masuk ke rapat.",
-  "flows.actionInput.meet.agent.appoint.admitRule.namedGuests.hint": "ID pengguna atau nama tampilan tamu yang boleh langsung masuk.",
-  "flows.actionInput.meet.agent.appoint.admitRule.organization.hint": "Secara default, anggota organisasi dapat langsung masuk ke rapat.",
+  "flows.actionInput.meet.agenda.update.meeting.hint":
+    "Masukkan ID rapat untuk melihat atau mengedit agenda sebelum atau selama rapat.",
+  "flows.actionInput.meet.agenda.update.offTopic.hint":
+    "Pilih Ya saat keluar dari topik dan Tidak saat kembali agar pembahasan sampingan bisa ditunda sesuai durasinya.",
+  "flows.actionInput.meet.agent.appoint.admitRule.hint":
+    "Tentukan siapa yang boleh langsung diizinkan masuk oleh agen pemandu. Penyelenggara memutuskan untuk yang lain.",
+  "flows.actionInput.meet.agent.appoint.admitRule.invited.hint":
+    "Secara default, undangan dapat langsung masuk ke rapat.",
+  "flows.actionInput.meet.agent.appoint.admitRule.namedGuests.hint":
+    "ID pengguna atau nama tampilan tamu yang boleh langsung masuk.",
+  "flows.actionInput.meet.agent.appoint.admitRule.organization.hint":
+    "Secara default, anggota organisasi dapat langsung masuk ke rapat.",
   "flows.actionInput.meet.agent.appoint.attendance.hint": "Aktifkan pelacakan kehadiran saat agen bergabung.",
-  "flows.actionInput.meet.agent.appoint.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agent.appoint.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.agent.appoint.hear.hint": "Izinkan agen mendengarkan sejak rapat dimulai.",
-  "flows.actionInput.meet.agent.appoint.instructions.hint": "Tambahkan panduan memandu rapat ini tanpa memperluas izin agen.",
-  "flows.actionInput.meet.agent.appoint.lists.ask.hint": "ID tindakan yang selalu memerlukan persetujuan orang yang menunjuk agen sebelum dijalankan.",
+  "flows.actionInput.meet.agent.appoint.instructions.hint":
+    "Tambahkan panduan memandu rapat ini tanpa memperluas izin agen.",
+  "flows.actionInput.meet.agent.appoint.lists.ask.hint":
+    "ID tindakan yang selalu memerlukan persetujuan orang yang menunjuk agen sebelum dijalankan.",
   "flows.actionInput.meet.agent.appoint.lists.free.hint": "ID tindakan yang boleh langsung dijalankan agen.",
-  "flows.actionInput.meet.agent.appoint.lists.hint": "Kelompokkan tindakan menjadi langsung, perlu izin, atau dilarang. Secara default, grup awal berlaku. Batasan organisasi tidak boleh dilonggarkan.",
+  "flows.actionInput.meet.agent.appoint.lists.hint":
+    "Kelompokkan tindakan menjadi langsung, perlu izin, atau dilarang. Secara default, grup awal berlaku. Batasan organisasi tidak boleh dilonggarkan.",
   "flows.actionInput.meet.agent.appoint.lists.never.hint": "ID tindakan yang dilarang bagi agen.",
   "flows.actionInput.meet.agent.appoint.meeting.hint": "ID rapat untuk menunjuk agen sebelum rapat dimulai.",
-  "flows.actionInput.meet.agent.appoint.minutesShare.hint": "Secara default, anggota percakapan bisa melihat notula yang diposting. Anda juga dapat mengizinkan pengeditan.",
-  "flows.actionInput.meet.agent.appoint.notes.hint": "Simpan transkrip langsung sebagai catatan rapat pribadi dan cantumkan hal ini di pemberitahuan penyimakan.",
+  "flows.actionInput.meet.agent.appoint.minutesShare.hint":
+    "Secara default, anggota percakapan bisa melihat notula yang diposting. Anda juga dapat mengizinkan pengeditan.",
+  "flows.actionInput.meet.agent.appoint.notes.hint":
+    "Simpan transkrip langsung sebagai catatan rapat pribadi dan cantumkan hal ini di pemberitahuan penyimakan.",
   "flows.actionInput.meet.agent.appoint.notes.label": "Simpan catatan rapat pribadi",
-  "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint": "Minta penyelenggara meninjau notula sebelum diposting ke percakapan rapat.",
-  "flows.actionInput.meet.agent.appoint.role.hint": "Secara default, tunjuk satu-satunya agen pemandu. Anda juga bisa menunjuk agen untuk mewakili undangan.",
+  "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint":
+    "Minta penyelenggara meninjau notula sebelum diposting ke percakapan rapat.",
+  "flows.actionInput.meet.agent.appoint.role.hint":
+    "Secara default, tunjuk satu-satunya agen pemandu. Anda juga bisa menunjuk agen untuk mewakili undangan.",
   "flows.actionInput.meet.agent.appoint.role.option.host": "Penyelenggara",
-  "flows.actionInput.meet.agent.appoint.series.hint": "Untuk rapat berulang, penunjukan terpisah berlaku di awal setiap panggilan.",
-  "flows.actionInput.meet.agent.appoint.skill.hint": "ID keterampilan memandu rapat yang diterbitkan organisasi. Kosongkan untuk memakai default organisasi atau keterampilan bawaan.",
-  "flows.actionInput.meet.agent.appoint.update.hint": "Siapkan laporan singkat untuk dibacakan agen peserta kata demi kata saat diberi kesempatan bicara.",
-  "flows.actionInput.meet.agent.ask.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.agent.ask.files.hint": "Tambahkan ID file Drive selain materi rapat dan basis pengetahuan. Hak akses pendengar tetap diperiksa.",
-  "flows.actionInput.meet.agent.ask.noteIfUnknown.hint": "Jika pertanyaan publik tidak memiliki sumber pendukung, catat juga sebagai pertanyaan terbuka di notula.",
-  "flows.actionInput.meet.agent.ask.private.hint": "Hanya Anda yang melihat pertanyaan pribadi. Pertanyaan tidak dibacakan atau dicantumkan di sumber publik maupun notula.",
+  "flows.actionInput.meet.agent.appoint.series.hint":
+    "Untuk rapat berulang, penunjukan terpisah berlaku di awal setiap panggilan.",
+  "flows.actionInput.meet.agent.appoint.skill.hint":
+    "ID keterampilan memandu rapat yang diterbitkan organisasi. Kosongkan untuk memakai default organisasi atau keterampilan bawaan.",
+  "flows.actionInput.meet.agent.appoint.update.hint":
+    "Siapkan laporan singkat untuk dibacakan agen peserta kata demi kata saat diberi kesempatan bicara.",
+  "flows.actionInput.meet.agent.ask.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agent.ask.files.hint":
+    "Tambahkan ID file Drive selain materi rapat dan basis pengetahuan. Hak akses pendengar tetap diperiksa.",
+  "flows.actionInput.meet.agent.ask.noteIfUnknown.hint":
+    "Jika pertanyaan publik tidak memiliki sumber pendukung, catat juga sebagai pertanyaan terbuka di notula.",
+  "flows.actionInput.meet.agent.ask.private.hint":
+    "Hanya Anda yang melihat pertanyaan pribadi. Pertanyaan tidak dibacakan atau dicantumkan di sumber publik maupun notula.",
   "flows.actionInput.meet.agent.ask.question.hint": "Pertanyaan untuk agen pemandu.",
-  "flows.actionInput.meet.agent.ask.replyIn.hint": "Secara default, jawaban publik masuk ke chat rapat dan sumber. Anda juga dapat memilih pembacaan disertai pembaruan sumber atau hanya pembaruan sumber. Pertanyaan pribadi tetap pribadi.",
-  "flows.actionInput.meet.agent.floor.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agent.ask.replyIn.hint":
+    "Secara default, jawaban publik masuk ke chat rapat dan sumber. Anda juga dapat memilih pembacaan disertai pembaruan sumber atau hanya pembaruan sumber. Pertanyaan pribadi tetap pribadi.",
+  "flows.actionInput.meet.agent.floor.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.agent.floor.delegation.hint": "ID delegasi agen peserta yang akan diberi kesempatan bicara.",
   "flows.actionInput.meet.agent.floor.release.hint": "Kembalikan giliran bicara kepada agen pemandu.",
   "flows.actionInput.meet.agent.floor.release.label": "Kembalikan giliran bicara",
-  "flows.actionInput.meet.agent.get.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agent.get.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.agent.get.meeting.hint": "ID rapat untuk penunjukan yang menunggu panggilan berikutnya.",
-  "flows.actionInput.meet.agent.hold.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.agent.instruct.call.hint": "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agent.hold.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agent.instruct.call.hint":
+    "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.agent.instruct.instruction.hint": "Instruksi penyelenggara untuk agen pemandu.",
-  "flows.actionInput.meet.agent.resume.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.agent.stop.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.agent.stop.delegation.hint": "ID delegasi yang akan dihentikan, misalnya untuk agen peserta tertentu. Opsional.",
+  "flows.actionInput.meet.agent.resume.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agent.stop.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agent.stop.delegation.hint":
+    "ID delegasi yang akan dihentikan, misalnya untuk agen peserta tertentu. Opsional.",
   "flows.actionInput.meet.agent.stop.meeting.hint": "ID rapat untuk penunjukan yang menunggu panggilan berikutnya.",
-  "flows.actionInput.meet.agent.stop.role.hint": "Pilih “Hadir mewakili undangan” untuk menghentikan agen yang hadir mewakili Anda.",
+  "flows.actionInput.meet.agent.stop.role.hint":
+    "Pilih “Hadir mewakili undangan” untuk menghentikan agen yang hadir mewakili Anda.",
   "flows.actionInput.meet.agent.stop.role.option.host": "Penyelenggara",
-  "flows.actionInput.meet.agent.update.admitRule.hint": "Tentukan siapa yang boleh langsung diizinkan masuk oleh agen pemandu. Penyelenggara memutuskan untuk yang lain.",
-  "flows.actionInput.meet.agent.update.admitRule.invited.hint": "Secara default, undangan dapat langsung masuk ke rapat.",
-  "flows.actionInput.meet.agent.update.admitRule.namedGuests.hint": "ID pengguna atau nama tampilan tamu yang boleh langsung masuk.",
-  "flows.actionInput.meet.agent.update.admitRule.organization.hint": "Secara default, anggota organisasi dapat langsung masuk ke rapat.",
-  "flows.actionInput.meet.agent.update.attendance.hint": "Minta agen mengaktifkan pelacakan kehadiran untuk panggilan ini.",
-  "flows.actionInput.meet.agent.update.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.agent.update.instructions.hint": "Instruksi tambahan untuk memandu rapat. String kosong menghapusnya. Instruksi tidak memperluas izin.",
+  "flows.actionInput.meet.agent.update.admitRule.hint":
+    "Tentukan siapa yang boleh langsung diizinkan masuk oleh agen pemandu. Penyelenggara memutuskan untuk yang lain.",
+  "flows.actionInput.meet.agent.update.admitRule.invited.hint":
+    "Secara default, undangan dapat langsung masuk ke rapat.",
+  "flows.actionInput.meet.agent.update.admitRule.namedGuests.hint":
+    "ID pengguna atau nama tampilan tamu yang boleh langsung masuk.",
+  "flows.actionInput.meet.agent.update.admitRule.organization.hint":
+    "Secara default, anggota organisasi dapat langsung masuk ke rapat.",
+  "flows.actionInput.meet.agent.update.attendance.hint":
+    "Minta agen mengaktifkan pelacakan kehadiran untuk panggilan ini.",
+  "flows.actionInput.meet.agent.update.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.agent.update.instructions.hint":
+    "Instruksi tambahan untuk memandu rapat. String kosong menghapusnya. Instruksi tidak memperluas izin.",
   "flows.actionInput.meet.agent.update.language.hint": "Tag bahasa untuk berbicara. Defaultnya bahasa rapat.",
-  "flows.actionInput.meet.agent.update.lists.ask.hint": "ID tindakan yang selalu memerlukan persetujuan orang yang menunjuk agen sebelum dijalankan.",
+  "flows.actionInput.meet.agent.update.lists.ask.hint":
+    "ID tindakan yang selalu memerlukan persetujuan orang yang menunjuk agen sebelum dijalankan.",
   "flows.actionInput.meet.agent.update.lists.free.hint": "ID tindakan yang boleh langsung dijalankan agen.",
   "flows.actionInput.meet.agent.update.lists.never.hint": "ID tindakan yang dilarang bagi agen.",
-  "flows.actionInput.meet.agent.update.minutesShare.hint": "Secara default, anggota percakapan bisa melihat notula yang diposting. Anda juga dapat mengizinkan pengeditan.",
-  "flows.actionInput.meet.agent.update.notes.hint": "Simpan transkrip langsung sebagai catatan rapat pribadi dan cantumkan hal ini di pemberitahuan penyimakan.",
+  "flows.actionInput.meet.agent.update.minutesShare.hint":
+    "Secara default, anggota percakapan bisa melihat notula yang diposting. Anda juga dapat mengizinkan pengeditan.",
+  "flows.actionInput.meet.agent.update.notes.hint":
+    "Simpan transkrip langsung sebagai catatan rapat pribadi dan cantumkan hal ini di pemberitahuan penyimakan.",
   "flows.actionInput.meet.agent.update.notes.label": "Simpan catatan rapat pribadi",
   "flows.actionInput.meet.agent.update.quiet.hint": "Agen hanya berbicara saat dipanggil namanya.",
-  "flows.actionInput.meet.agent.update.reviewBeforePost.hint": "Minta penyelenggara meninjau notula sebelum diposting ke percakapan rapat.",
+  "flows.actionInput.meet.agent.update.reviewBeforePost.hint":
+    "Minta penyelenggara meninjau notula sebelum diposting ke percakapan rapat.",
   "flows.actionInput.meet.agent.update.revision.hint": "Revisi penunjukan yang dibaca melalui meet.agent.get.",
-  "flows.actionInput.meet.agent.update.skill.hint": "ID keterampilan memandu rapat milik organisasi. String kosong memakai default organisasi.",
+  "flows.actionInput.meet.agent.update.skill.hint":
+    "ID keterampilan memandu rapat milik organisasi. String kosong memakai default organisasi.",
   "flows.actionInput.meet.agent.update.voice.hint": "Nama suara dari model suara organisasi.",
   "flows.actionInput.meet.assistant.ask.call.hint": "ID panggilan yang sedang berlangsung.",
-  "flows.actionInput.meet.assistant.ask.files.hint": "ID file Drive opsional. Hak akses Anda dan pendengar tetap diperiksa.",
-  "flows.actionInput.meet.assistant.ask.mode.hint": "Defaultnya bertanya. Anda juga dapat memilih ringkasan, tindak lanjut, daftar pertanyaan, atau melihat yang terlewat.",
+  "flows.actionInput.meet.assistant.ask.files.hint":
+    "ID file Drive opsional. Hak akses Anda dan pendengar tetap diperiksa.",
+  "flows.actionInput.meet.assistant.ask.mode.hint":
+    "Defaultnya bertanya. Anda juga dapat memilih ringkasan, tindak lanjut, daftar pertanyaan, atau melihat yang terlewat.",
   "flows.actionInput.meet.assistant.ask.mode.option.ask": "Ajukan pertanyaan",
   "flows.actionInput.meet.assistant.ask.mode.option.questions": "Tampilkan daftar pertanyaan rapat",
-  "flows.actionInput.meet.assistant.ask.private.hint": "Jawaban hanya terlihat oleh Anda. Aktif secara default dalam mode bantuan.",
-  "flows.actionInput.meet.assistant.ask.question.hint": "Dalam mode tanya, masukkan pertanyaan tentang rapat yang sedang berlangsung.",
-  "flows.actionInput.meet.attendee.agent.availability.meeting.hint": "Masukkan ID rapat untuk memeriksa juga izin penyelenggara.",
-  "flows.actionInput.meet.attendee.agent.set.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.attendee.agent.set.enabled.hint": "Pilih Ya untuk mengutus agen pribadi mewakili Anda atau Tidak untuk membatalkan atau menariknya.",
-  "flows.actionInput.meet.attendee.agent.set.meeting.hint": "ID rapat untuk mengatur kehadiran wakil sebelum atau selama rapat.",
-  "flows.actionInput.meet.attendee.agent.set.update.hint": "Siapkan laporan singkat untuk dibacakan agen Anda kata demi kata saat diberi kesempatan bicara.",
-  "flows.actionInput.meet.attendee.notes.get.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.attendee.notes.get.meeting.hint": "ID rapat untuk membaca catatan pribadi terbaru dari kehadiran agen.",
+  "flows.actionInput.meet.assistant.ask.private.hint":
+    "Jawaban hanya terlihat oleh Anda. Aktif secara default dalam mode bantuan.",
+  "flows.actionInput.meet.assistant.ask.question.hint":
+    "Dalam mode tanya, masukkan pertanyaan tentang rapat yang sedang berlangsung.",
+  "flows.actionInput.meet.attendee.agent.availability.meeting.hint":
+    "Masukkan ID rapat untuk memeriksa juga izin penyelenggara.",
+  "flows.actionInput.meet.attendee.agent.set.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.attendee.agent.set.enabled.hint":
+    "Pilih Ya untuk mengutus agen pribadi mewakili Anda atau Tidak untuk membatalkan atau menariknya.",
+  "flows.actionInput.meet.attendee.agent.set.meeting.hint":
+    "ID rapat untuk mengatur kehadiran wakil sebelum atau selama rapat.",
+  "flows.actionInput.meet.attendee.agent.set.update.hint":
+    "Siapkan laporan singkat untuk dibacakan agen Anda kata demi kata saat diberi kesempatan bicara.",
+  "flows.actionInput.meet.attendee.notes.get.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.attendee.notes.get.meeting.hint":
+    "ID rapat untuk membaca catatan pribadi terbaru dari kehadiran agen.",
   "flows.actionInput.meet.attendee.notes.list.limit.hint": "Secara default, maksimal 20 catatan dikembalikan.",
-  "flows.actionInput.meet.breakout.assign.assignments.hint": "Masukkan ID pengguna per ruang kelompok. Maksimal satu ruang per orang.",
-  "flows.actionInput.meet.breakout.assign.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.breakout.assign.includeHosts.hint": "Secara default, host dan rekan host tidak diikutkan saat pengelompokan ulang.",
-  "flows.actionInput.meet.breakout.assign.shuffle.hint": "Acak ulang peserta yang sudah masuk ke ruang kelompok yang ada.",
-  "flows.actionInput.meet.breakout.broadcast.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.breakout.assign.assignments.hint":
+    "Masukkan ID pengguna per ruang kelompok. Maksimal satu ruang per orang.",
+  "flows.actionInput.meet.breakout.assign.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.breakout.assign.includeHosts.hint":
+    "Secara default, host dan rekan host tidak diikutkan saat pengelompokan ulang.",
+  "flows.actionInput.meet.breakout.assign.shuffle.hint":
+    "Acak ulang peserta yang sudah masuk ke ruang kelompok yang ada.",
+  "flows.actionInput.meet.breakout.broadcast.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.breakout.broadcast.text.hint": "Pesan siaran untuk semua ruang kelompok.",
-  "flows.actionInput.meet.breakout.close.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.breakout.close.countdownSeconds.hint": "Hitung mundur dalam detik. Isi 0 atau kosongkan untuk langsung menutup.",
-  "flows.actionInput.meet.breakout.create.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.breakout.close.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.breakout.close.countdownSeconds.hint":
+    "Hitung mundur dalam detik. Isi 0 atau kosongkan untuk langsung menutup.",
+  "flows.actionInput.meet.breakout.create.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.breakout.create.count.hint": "Jumlah ruang kelompok yang akan dibuat (1 hingga 100).",
-  "flows.actionInput.meet.breakout.create.includeHosts.hint": "Secara default, host dan rekan host dikecualikan dari pembagian acak.",
-  "flows.actionInput.meet.breakout.create.names.hint": "Daftar nama ruang lebih diutamakan daripada jumlah yang diatur.",
+  "flows.actionInput.meet.breakout.create.includeHosts.hint":
+    "Secara default, host dan rekan host dikecualikan dari pembagian acak.",
+  "flows.actionInput.meet.breakout.create.names.hint":
+    "Daftar nama ruang lebih diutamakan daripada jumlah yang diatur.",
   "flows.actionInput.meet.breakout.create.shuffle.hint": "Bagi peserta yang sudah masuk secara acak ke setiap ruang.",
-  "flows.actionInput.meet.breakout.get.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.breakout.help.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.breakout.get.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.breakout.help.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.breakout.help.message.hint": "Anda dapat menjelaskan bantuan yang dibutuhkan.",
   "flows.actionInput.meet.breakout.help.room.hint": "ID ruang kelompok.",
-  "flows.actionInput.meet.breakout.open.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.breakout.open.countdownSeconds.hint": "Hitung mundur default sebelum penutupan adalah 30 detik.",
+  "flows.actionInput.meet.breakout.open.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.breakout.open.countdownSeconds.hint":
+    "Hitung mundur default sebelum penutupan adalah 30 detik.",
   "flows.actionInput.meet.breakout.open.durationSeconds.hint": "Durasi pengatur waktu opsional dalam detik.",
-  "flows.actionInput.meet.call.answer.agent.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.call.answer.agent.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.call.answer.agent.update.hint": "Kabar singkat untuk disampaikan agen yang mewakili Anda.",
   "flows.actionInput.meet.call.start.users.hint": "ID pengguna anggota yang akan dipanggil.",
   "flows.actionInput.meet.external.invite.email.hint": "Alamat email peserta eksternal.",
   "flows.actionInput.meet.external.invite.meeting.hint": "Ambil ID rapat dari daftar rapat atau hasil pembuatan rapat.",
   "flows.actionInput.meet.external.invite.name.hint": "Nama tampilan opsional peserta eksternal.",
-  "flows.actionInput.meet.external.invite.sendPasscode.hint": "Kirim link pribadi dan kode sandi lewat email agar tamu dapat bergabung tanpa login.",
+  "flows.actionInput.meet.external.invite.sendPasscode.hint":
+    "Kirim link pribadi dan kode sandi lewat email agar tamu dapat bergabung tanpa login.",
   "flows.actionInput.meet.external.invite.sendPasscode.label": "Kirim kode sandi rapat",
   "flows.actionInput.meet.external.revoke.meeting.hint": "Ambil ID rapat dari daftar rapat atau hasil pembuatan rapat.",
   "flows.actionInput.meet.followup.check.call.hint": "ID opsional panggilan yang akan dievaluasi.",
@@ -3890,404 +4985,595 @@ export default {
   "flows.actionInput.meet.followup.list.state.hint": "Filter opsional berdasarkan status tindak lanjut.",
   "flows.actionInput.meet.followup.list.state.option.following": "Sedang ditindaklanjuti",
   "flows.actionInput.meet.followup.mute.followup.hint": "ID tindak lanjut yang akan disenyapkan atau dihentikan.",
-  "flows.actionInput.meet.followup.mute.meeting.hint": "ID rapat untuk menyenyapkan semua pengingat Anda. Penyelenggara juga dapat menghentikan semua tindak lanjut.",
-  "flows.actionInput.meet.guestlink.revoke.meeting.hint": "Ambil ID rapat dari daftar rapat atau hasil pembuatan rapat.",
-  "flows.actionInput.meet.hand.next.call.hint": "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.followup.mute.meeting.hint":
+    "ID rapat untuk menyenyapkan semua pengingat Anda. Penyelenggara juga dapat menghentikan semua tindak lanjut.",
+  "flows.actionInput.meet.guestlink.revoke.meeting.hint":
+    "Ambil ID rapat dari daftar rapat atau hasil pembuatan rapat.",
+  "flows.actionInput.meet.hand.next.call.hint":
+    "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.host.delegate.call.hint": "ID panggilan aktif untuk mencari rapat jika rapat tidak diisi.",
   "flows.actionInput.meet.host.delegate.meeting.hint": "Ambil ID rapat dari daftar rapat atau hasil pembuatan rapat.",
-  "flows.actionInput.meet.host.delegate.role.hint": "Tunjuk rekan host, alihkan peran host, atau ubah rekan host menjadi peserta.",
+  "flows.actionInput.meet.host.delegate.role.hint":
+    "Tunjuk rekan host, alihkan peran host, atau ubah rekan host menjadi peserta.",
   "flows.actionInput.meet.host.delegate.role.option.host": "Penyelenggara",
   "flows.actionInput.meet.host.delegate.user.hint": "ID pengguna anggota organisasi.",
-  "flows.actionInput.meet.listening.set.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.listening.set.on.hint": "Pilih Ya untuk mengaktifkan penyimakan atau Tidak untuk menonaktifkannya.",
+  "flows.actionInput.meet.listening.set.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.listening.set.on.hint":
+    "Pilih Ya untuk mengaktifkan penyimakan atau Tidak untuk menonaktifkannya.",
   "flows.actionInput.meet.listening.set.on.label": "Izinkan mendengarkan",
   "flows.actionInput.meet.media.get.call.hint": "ID panggilan dari rtc.call.list atau meet.session.join.",
   "flows.actionInput.meet.media.get.meeting.hint": "ID atau kode rapat. Menggunakan panggilan aktif atau terbaru.",
-  "flows.actionInput.meet.media.recording.get.includeObjects.hint": "Sertakan tautan unduhan audio dan video. Perlu izin ekspor.",
-  "flows.actionInput.meet.media.transcript.get.format.hint": "Secara default, hasil berupa segmen terstruktur. WebVTT juga menyertakan teks subtitel dan memerlukan izin ekspor.",
-  "flows.actionInput.meet.meeting.create.access.hint": "Dalam mode terbuka, anggota organisasi masuk dengan tautan. Dalam mode tepercaya, anggota langsung masuk. Dalam mode terbatas, hanya undangan yang langsung masuk. Yang lain harus meminta izin.",
+  "flows.actionInput.meet.media.recording.get.includeObjects.hint":
+    "Sertakan tautan unduhan audio dan video. Perlu izin ekspor.",
+  "flows.actionInput.meet.media.transcript.get.format.hint":
+    "Secara default, hasil berupa segmen terstruktur. WebVTT juga menyertakan teks subtitel dan memerlukan izin ekspor.",
+  "flows.actionInput.meet.meeting.create.access.hint":
+    "Dalam mode terbuka, anggota organisasi masuk dengan tautan. Dalam mode tepercaya, anggota langsung masuk. Dalam mode terbatas, hanya undangan yang langsung masuk. Yang lain harus meminta izin.",
   "flows.actionInput.meet.meeting.create.access.option.open": "Anggota organisasi dapat bergabung melalui link",
   "flows.actionInput.meet.meeting.create.access.option.restricted": "Hanya undangan yang dapat langsung bergabung",
   "flows.actionInput.meet.meeting.create.access.option.trusted": "Anggota tepercaya dapat langsung bergabung",
-  "flows.actionInput.meet.meeting.create.allowAttendingAgents.hint": "Secara default, anggota organisasi yang diundang boleh mengirim agen pribadi sebagai wakil.",
-  "flows.actionInput.meet.meeting.create.autoCapture.hint": "Atur perekaman, transkripsi, catatan otomatis, dan kualitas rekaman layar bersama untuk rapat ini.",
+  "flows.actionInput.meet.meeting.create.allowAttendingAgents.hint":
+    "Secara default, anggota organisasi yang diundang boleh mengirim agen pribadi sebagai wakil.",
+  "flows.actionInput.meet.meeting.create.autoCapture.hint":
+    "Atur perekaman, transkripsi, catatan otomatis, dan kualitas rekaman layar bersama untuk rapat ini.",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.hint": "Buat ringkasan rapat dengan kutipan dari transkrip.",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.label": "Buat notulen rapat",
-  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint": "Aktifkan bersama catatan untuk otomatis merekam dan mentranskripsikan audio saat host bergabung. Jika video juga direkam, audio disimpan di video yang sama.",
+  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint":
+    "Aktifkan bersama catatan untuk otomatis merekam dan mentranskripsikan audio saat host bergabung. Jika video juga direkam, audio disimpan di video yang sama.",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.label": "Rekam audio untuk notulen",
-  "flows.actionInput.meet.meeting.create.autoCapture.quality.hint": "Pilih kualitas standar (720p), tinggi (1080p), atau berbagi layar HD.",
+  "flows.actionInput.meet.meeting.create.autoCapture.quality.hint":
+    "Pilih kualitas standar (720p), tinggi (1080p), atau berbagi layar HD.",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.option.high": "Kualitas tinggi (1080p)",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.option.standard": "Standar (720p)",
-  "flows.actionInput.meet.meeting.create.autoCapture.recording.hint": "Rekam otomatis saat host bergabung dengan audio atau video. Organisasi harus mengizinkan perekaman.",
-  "flows.actionInput.meet.meeting.create.autoCapture.transcript.hint": "Transkripsikan rekaman secara otomatis setelah selesai dan simpan transkrip di Drive.",
+  "flows.actionInput.meet.meeting.create.autoCapture.recording.hint":
+    "Rekam otomatis saat host bergabung dengan audio atau video. Organisasi harus mengizinkan perekaman.",
+  "flows.actionInput.meet.meeting.create.autoCapture.transcript.hint":
+    "Transkripsikan rekaman secara otomatis setelah selesai dan simpan transkrip di Drive.",
   "flows.actionInput.meet.meeting.create.autoCapture.transcript.label": "Transkripsikan rekaman secara otomatis",
-  "flows.actionInput.meet.meeting.create.calendarEvent.hint": "Jika Kalender terpasang, rapat terjadwal otomatis dibuatkan acara secara default. Pilih Tidak saat menautkan rapat ke acara yang sedang Anda buat.",
-  "flows.actionInput.meet.meeting.create.cohosts.hint": "ID rekan host yang bisa mengizinkan masuk, membisukan, atau mengeluarkan peserta.",
-  "flows.actionInput.meet.meeting.create.conversation.hint": "Percakapan Chat terkait rapat dan pesan awal rangkaian jika perlu.",
+  "flows.actionInput.meet.meeting.create.calendarEvent.hint":
+    "Jika Kalender terpasang, rapat terjadwal otomatis dibuatkan acara secara default. Pilih Tidak saat menautkan rapat ke acara yang sedang Anda buat.",
+  "flows.actionInput.meet.meeting.create.cohosts.hint":
+    "ID rekan host yang bisa mengizinkan masuk, membisukan, atau mengeluarkan peserta.",
+  "flows.actionInput.meet.meeting.create.conversation.hint":
+    "Percakapan Chat terkait rapat dan pesan awal rangkaian jika perlu.",
   "flows.actionInput.meet.meeting.create.conversation.id.hint": "ID percakapan atau ruang Chat.",
-  "flows.actionInput.meet.meeting.create.conversation.thread.hint": "ID opsional pesan awal rangkaian dalam percakapan.",
+  "flows.actionInput.meet.meeting.create.conversation.thread.hint":
+    "ID opsional pesan awal rangkaian dalam percakapan.",
   "flows.actionInput.meet.meeting.create.end.hint": "Waktu selesai terjadwal dalam stempel waktu Unix milidetik.",
-  "flows.actionInput.meet.meeting.create.files.hint": "ID file Drive sebagai acuan agen. Hak akses setiap peserta tetap diperiksa.",
+  "flows.actionInput.meet.meeting.create.files.hint":
+    "ID file Drive sebagai acuan agen. Hak akses setiap peserta tetap diperiksa.",
   "flows.actionInput.meet.meeting.create.guests.hint": "Bolehkah tamu organisasi meminta bergabung?",
   "flows.actionInput.meet.meeting.create.invitees.hint": "ID anggota undangan yang dapat masuk tanpa meminta izin.",
   "flows.actionInput.meet.meeting.create.languages.caption.hint": "Tag bahasa teks layar, misalnya en-US.",
-  "flows.actionInput.meet.meeting.create.languages.hint": "Atur bahasa subtitel dan transkrip secara terpisah. Perubahan mengganti keduanya. Objek kosong menghapus keduanya.",
+  "flows.actionInput.meet.meeting.create.languages.hint":
+    "Atur bahasa subtitel dan transkrip secara terpisah. Perubahan mengganti keduanya. Objek kosong menghapus keduanya.",
   "flows.actionInput.meet.meeting.create.languages.transcription.hint": "Tag bahasa transkrip rapat, misalnya zh-CN.",
   "flows.actionInput.meet.meeting.create.postMinutes.hint": "Cara memposting notula ke percakapan tertaut.",
-  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint": "Dalam rapat baru, host meninjau notula terlebih dahulu secara default. Pilih Tidak untuk mengizinkan posting otomatis.",
-  "flows.actionInput.meet.meeting.create.postMinutes.share.hint": "Secara default, anggota percakapan bisa melihat notula. Anda juga dapat mengizinkan pengeditan.",
-  "flows.actionInput.meet.meeting.create.projectCalendar.hint": "Masukkan ID kalender proyek tempat Anda dapat menambahkan rapat.",
+  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint":
+    "Dalam rapat baru, host meninjau notula terlebih dahulu secara default. Pilih Tidak untuk mengizinkan posting otomatis.",
+  "flows.actionInput.meet.meeting.create.postMinutes.share.hint":
+    "Secara default, anggota percakapan bisa melihat notula. Anda juga dapat mengizinkan pengeditan.",
+  "flows.actionInput.meet.meeting.create.projectCalendar.hint":
+    "Masukkan ID kalender proyek tempat Anda dapat menambahkan rapat.",
   "flows.actionInput.meet.meeting.create.projectCalendar.label": "Kalender proyek",
-  "flows.actionInput.meet.meeting.create.recurrence.hint": "Aturan pengulangan iCalendar, misalnya FREQ=WEEKLY;BYDAY=MO. Setiap rapat adalah panggilan terpisah.",
-  "flows.actionInput.meet.meeting.create.start.hint": "Waktu terjadwal dalam stempel waktu Unix milidetik. Kosongkan untuk rapat instan.",
-  "flows.actionInput.meet.meeting.create.timeZone.hint": "Zona waktu IANA, misalnya Europe/Paris. Defaultnya zona waktu penyelenggara.",
+  "flows.actionInput.meet.meeting.create.recurrence.hint":
+    "Aturan pengulangan iCalendar, misalnya FREQ=WEEKLY;BYDAY=MO. Setiap rapat adalah panggilan terpisah.",
+  "flows.actionInput.meet.meeting.create.start.hint":
+    "Waktu terjadwal dalam stempel waktu Unix milidetik. Kosongkan untuk rapat instan.",
+  "flows.actionInput.meet.meeting.create.timeZone.hint":
+    "Zona waktu IANA, misalnya Europe/Paris. Defaultnya zona waktu penyelenggara.",
   "flows.actionInput.meet.meeting.create.title.hint": "Topik rapat.",
-  "flows.actionInput.meet.meeting.get.code.hint": "Kode rapat seperti abc-defg-hij atau tautan yang diakhiri kode tersebut.",
-  "flows.actionInput.meet.meeting.get.lobby.hint": "Sebelum bergabung, tampilkan jumlah peserta serta nama dan avatar hingga 3 orang jika tersedia.",
+  "flows.actionInput.meet.meeting.get.code.hint":
+    "Kode rapat seperti abc-defg-hij atau tautan yang diakhiri kode tersebut.",
+  "flows.actionInput.meet.meeting.get.lobby.hint":
+    "Sebelum bergabung, tampilkan jumlah peserta serta nama dan avatar hingga 3 orang jika tersedia.",
   "flows.actionInput.meet.meeting.get.meeting.hint": "Ambil ID rapat dari daftar rapat atau hasil pembuatan rapat.",
-  "flows.actionInput.meet.meeting.update.access.hint": "Dalam mode terbuka, anggota organisasi masuk dengan tautan. Dalam mode tepercaya, anggota langsung masuk. Dalam mode terbatas, hanya undangan yang langsung masuk. Yang lain harus meminta izin.",
+  "flows.actionInput.meet.meeting.update.access.hint":
+    "Dalam mode terbuka, anggota organisasi masuk dengan tautan. Dalam mode tepercaya, anggota langsung masuk. Dalam mode terbatas, hanya undangan yang langsung masuk. Yang lain harus meminta izin.",
   "flows.actionInput.meet.meeting.update.access.option.open": "Anggota organisasi dapat bergabung melalui link",
   "flows.actionInput.meet.meeting.update.access.option.restricted": "Hanya undangan yang dapat langsung bergabung",
   "flows.actionInput.meet.meeting.update.access.option.trusted": "Anggota tepercaya dapat langsung bergabung",
-  "flows.actionInput.meet.meeting.update.allowAttendingAgents.hint": "Secara default, anggota organisasi yang diundang boleh mengirim agen pribadi sebagai wakil.",
-  "flows.actionInput.meet.meeting.update.autoCapture.hint": "Atur perekaman, transkripsi, catatan otomatis, dan kualitas rekaman layar bersama untuk rapat ini.",
+  "flows.actionInput.meet.meeting.update.allowAttendingAgents.hint":
+    "Secara default, anggota organisasi yang diundang boleh mengirim agen pribadi sebagai wakil.",
+  "flows.actionInput.meet.meeting.update.autoCapture.hint":
+    "Atur perekaman, transkripsi, catatan otomatis, dan kualitas rekaman layar bersama untuk rapat ini.",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.hint": "Buat ringkasan rapat dengan kutipan dari transkrip.",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.label": "Buat notulen rapat",
-  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint": "Aktifkan bersama catatan untuk otomatis merekam dan mentranskripsikan audio saat host bergabung. Jika video juga direkam, audio disimpan di video yang sama.",
+  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint":
+    "Aktifkan bersama catatan untuk otomatis merekam dan mentranskripsikan audio saat host bergabung. Jika video juga direkam, audio disimpan di video yang sama.",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.label": "Rekam audio untuk notulen",
-  "flows.actionInput.meet.meeting.update.autoCapture.quality.hint": "Pilih kualitas standar (720p), tinggi (1080p), atau berbagi layar HD.",
+  "flows.actionInput.meet.meeting.update.autoCapture.quality.hint":
+    "Pilih kualitas standar (720p), tinggi (1080p), atau berbagi layar HD.",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.option.high": "Kualitas tinggi (1080p)",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.option.standard": "Standar (720p)",
-  "flows.actionInput.meet.meeting.update.autoCapture.recording.hint": "Rekam otomatis saat host bergabung dengan audio atau video. Organisasi harus mengizinkan perekaman.",
-  "flows.actionInput.meet.meeting.update.autoCapture.transcript.hint": "Transkripsikan rekaman secara otomatis setelah selesai dan simpan transkrip di Drive.",
+  "flows.actionInput.meet.meeting.update.autoCapture.recording.hint":
+    "Rekam otomatis saat host bergabung dengan audio atau video. Organisasi harus mengizinkan perekaman.",
+  "flows.actionInput.meet.meeting.update.autoCapture.transcript.hint":
+    "Transkripsikan rekaman secara otomatis setelah selesai dan simpan transkrip di Drive.",
   "flows.actionInput.meet.meeting.update.autoCapture.transcript.label": "Transkripsikan rekaman secara otomatis",
   "flows.actionInput.meet.meeting.update.clearConversation.hint": "Batalkan tautan percakapan Chat dari rapat?",
-  "flows.actionInput.meet.meeting.update.cohosts.hint": "ID rekan host yang bisa mengizinkan masuk, membisukan, atau mengeluarkan peserta.",
-  "flows.actionInput.meet.meeting.update.conversation.hint": "Percakapan Chat terkait rapat dan pesan awal rangkaian jika perlu.",
+  "flows.actionInput.meet.meeting.update.cohosts.hint":
+    "ID rekan host yang bisa mengizinkan masuk, membisukan, atau mengeluarkan peserta.",
+  "flows.actionInput.meet.meeting.update.conversation.hint":
+    "Percakapan Chat terkait rapat dan pesan awal rangkaian jika perlu.",
   "flows.actionInput.meet.meeting.update.conversation.id.hint": "ID percakapan atau ruang Chat.",
-  "flows.actionInput.meet.meeting.update.conversation.thread.hint": "ID opsional pesan awal rangkaian dalam percakapan.",
+  "flows.actionInput.meet.meeting.update.conversation.thread.hint":
+    "ID opsional pesan awal rangkaian dalam percakapan.",
   "flows.actionInput.meet.meeting.update.end.hint": "Waktu selesai terjadwal dalam stempel waktu Unix milidetik.",
-  "flows.actionInput.meet.meeting.update.expectedRevision.hint": "Revisi terakhir yang dibaca. Jika ada pembaruan setelahnya, perubahan ini ditolak.",
-  "flows.actionInput.meet.meeting.update.files.hint": "ID file Drive sebagai acuan agen. Hak akses setiap peserta tetap diperiksa.",
+  "flows.actionInput.meet.meeting.update.expectedRevision.hint":
+    "Revisi terakhir yang dibaca. Jika ada pembaruan setelahnya, perubahan ini ditolak.",
+  "flows.actionInput.meet.meeting.update.files.hint":
+    "ID file Drive sebagai acuan agen. Hak akses setiap peserta tetap diperiksa.",
   "flows.actionInput.meet.meeting.update.guests.hint": "Bolehkah tamu organisasi meminta bergabung?",
   "flows.actionInput.meet.meeting.update.invitees.hint": "ID anggota undangan yang dapat masuk tanpa meminta izin.",
   "flows.actionInput.meet.meeting.update.languages.caption.hint": "Tag bahasa teks layar, misalnya en-US.",
-  "flows.actionInput.meet.meeting.update.languages.hint": "Atur bahasa subtitel dan transkrip secara terpisah. Perubahan mengganti keduanya. Objek kosong menghapus keduanya.",
+  "flows.actionInput.meet.meeting.update.languages.hint":
+    "Atur bahasa subtitel dan transkrip secara terpisah. Perubahan mengganti keduanya. Objek kosong menghapus keduanya.",
   "flows.actionInput.meet.meeting.update.languages.transcription.hint": "Tag bahasa transkrip rapat, misalnya zh-CN.",
   "flows.actionInput.meet.meeting.update.meeting.hint": "Ambil ID rapat dari daftar rapat atau hasil pembuatan rapat.",
   "flows.actionInput.meet.meeting.update.postMinutes.hint": "Cara memposting notula ke percakapan tertaut.",
-  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint": "Dalam rapat baru, host meninjau notula terlebih dahulu secara default. Pilih Tidak untuk mengizinkan posting otomatis.",
-  "flows.actionInput.meet.meeting.update.postMinutes.share.hint": "Secara default, anggota percakapan bisa melihat notula. Anda juga dapat mengizinkan pengeditan.",
-  "flows.actionInput.meet.meeting.update.recurrence.hint": "Aturan pengulangan iCalendar, misalnya FREQ=WEEKLY;BYDAY=MO. Setiap rapat adalah panggilan terpisah.",
-  "flows.actionInput.meet.meeting.update.start.hint": "Waktu terjadwal dalam stempel waktu Unix milidetik. Kosongkan untuk rapat instan.",
-  "flows.actionInput.meet.meeting.update.timeZone.hint": "Zona waktu IANA, misalnya Europe/Paris. Defaultnya zona waktu penyelenggara.",
+  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint":
+    "Dalam rapat baru, host meninjau notula terlebih dahulu secara default. Pilih Tidak untuk mengizinkan posting otomatis.",
+  "flows.actionInput.meet.meeting.update.postMinutes.share.hint":
+    "Secara default, anggota percakapan bisa melihat notula. Anda juga dapat mengizinkan pengeditan.",
+  "flows.actionInput.meet.meeting.update.recurrence.hint":
+    "Aturan pengulangan iCalendar, misalnya FREQ=WEEKLY;BYDAY=MO. Setiap rapat adalah panggilan terpisah.",
+  "flows.actionInput.meet.meeting.update.start.hint":
+    "Waktu terjadwal dalam stempel waktu Unix milidetik. Kosongkan untuk rapat instan.",
+  "flows.actionInput.meet.meeting.update.timeZone.hint":
+    "Zona waktu IANA, misalnya Europe/Paris. Defaultnya zona waktu penyelenggara.",
   "flows.actionInput.meet.meeting.update.title.hint": "Topik rapat.",
   "flows.actionInput.meet.message.post.files.hint": "ID file Drive yang akan dilampirkan ke pesan.",
-  "flows.actionInput.meet.minutes.post.call.hint": "ID panggilan opsional untuk mencari notula terakhir yang diposting untuk panggilan tersebut.",
-  "flows.actionInput.meet.minutes.post.conversation.hint": "ID percakapan Chat opsional untuk menetapkan atau mengganti percakapan terkait rapat.",
+  "flows.actionInput.meet.minutes.post.call.hint":
+    "ID panggilan opsional untuk mencari notula terakhir yang diposting untuk panggilan tersebut.",
+  "flows.actionInput.meet.minutes.post.conversation.hint":
+    "ID percakapan Chat opsional untuk menetapkan atau mengganti percakapan terkait rapat.",
   "flows.actionInput.meet.minutes.post.meeting.hint": "ID rapat.",
-  "flows.actionInput.meet.minutes.post.share.hint": "Secara default, anggota percakapan bisa melihat notula. Anda juga dapat mengizinkan pengeditan.",
+  "flows.actionInput.meet.minutes.post.share.hint":
+    "Secara default, anggota percakapan bisa melihat notula. Anda juga dapat mengizinkan pengeditan.",
   "flows.actionInput.meet.minutes.post.summary.hint": "ID ringkasan notula yang akan diposting.",
   "flows.actionInput.meet.minutes.post.thread.hint": "ID opsional pesan awal rangkaian dalam percakapan.",
   "flows.actionInput.meet.minutes.status.call.hint": "Filter opsional berdasarkan ID panggilan.",
   "flows.actionInput.meet.minutes.status.meeting.hint": "ID rapat.",
   "flows.actionInput.meet.minutes.status.summary.hint": "Filter opsional berdasarkan ID ringkasan notula.",
-  "flows.actionInput.meet.openquestion.add.answerId.hint": "ID opsional jawaban publik yang menyarankan pencatatan pertanyaan terbuka ini.",
-  "flows.actionInput.meet.openquestion.add.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.openquestion.add.answerId.hint":
+    "ID opsional jawaban publik yang menyarankan pencatatan pertanyaan terbuka ini.",
+  "flows.actionInput.meet.openquestion.add.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.openquestion.add.question.hint": "Pertanyaan terbuka yang akan dicatat di notula.",
-  "flows.actionInput.meet.poll.close.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.poll.close.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.poll.close.poll.hint": "ID jajak pendapat atau kuis.",
   "flows.actionInput.meet.poll.close.showResults.hint": "Secara default, hasil dibagikan kepada semua peserta.",
-  "flows.actionInput.meet.poll.create.anonymous.hint": "Identitas pemilih tidak disimpan bersama suara atau ditampilkan dalam hasil maupun skor kuis.",
-  "flows.actionInput.meet.poll.create.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.poll.create.anonymous.hint":
+    "Identitas pemilih tidak disimpan bersama suara atau ditampilkan dalam hasil maupun skor kuis.",
+  "flows.actionInput.meet.poll.create.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.poll.create.correctOptions.hint": "Indeks jawaban benar mulai dari 0. Wajib untuk kuis.",
   "flows.actionInput.meet.poll.create.explanation.hint": "Penjelasan opsional yang ditampilkan saat kuis berakhir.",
   "flows.actionInput.meet.poll.create.kind.hint": "Jajak pendapat (default) atau kuis.",
-  "flows.actionInput.meet.poll.create.multipleChoice.hint": "Defaultnya satu pilihan. Pilih Ya untuk mengizinkan beberapa pilihan.",
+  "flows.actionInput.meet.poll.create.multipleChoice.hint":
+    "Defaultnya satu pilihan. Pilih Ya untuk mengizinkan beberapa pilihan.",
   "flows.actionInput.meet.poll.create.options.hint": "Masukkan 2 hingga 10 pilihan jawaban.",
   "flows.actionInput.meet.poll.create.question.hint": "Pertanyaan jajak pendapat atau kuis.",
-  "flows.actionInput.meet.poll.create.showResults.hint": "Tampilkan jumlah suara sementara kepada semua orang? Secara default, jumlah terlihat dalam jajak pendapat dan tersembunyi dalam kuis.",
-  "flows.actionInput.meet.poll.get.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.poll.create.showResults.hint":
+    "Tampilkan jumlah suara sementara kepada semua orang? Secara default, jumlah terlihat dalam jajak pendapat dan tersembunyi dalam kuis.",
+  "flows.actionInput.meet.poll.get.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.poll.get.kind.hint": "Filter opsional berdasarkan jajak pendapat atau kuis.",
   "flows.actionInput.meet.poll.get.poll.hint": "ID opsional untuk mengambil satu jajak pendapat atau kuis.",
-  "flows.actionInput.meet.poll.vote.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.poll.vote.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.poll.vote.options.hint": "ID opsi yang dipilih dalam jajak pendapat.",
   "flows.actionInput.meet.poll.vote.poll.hint": "ID jajak pendapat atau kuis.",
   "flows.actionInput.meet.preferences.update.recordingQuality.option.high": "Kualitas tinggi (1080p)",
   "flows.actionInput.meet.preferences.update.recordingQuality.option.standard": "Standar (720p)",
   "flows.actionInput.meet.present.get.call.hint": "ID panggilan aktif dari meet.session.join atau rtc.call.list.",
-  "flows.actionInput.meet.present.narrate.action.hint": "Pilih narasi satu halaman, narasi berkelanjutan, jeda, lanjutkan dari kalimat terakhir yang belum selesai, atau hentikan dan hapus progres.",
+  "flows.actionInput.meet.present.narrate.action.hint":
+    "Pilih narasi satu halaman, narasi berkelanjutan, jeda, lanjutkan dari kalimat terakhir yang belum selesai, atau hentikan dan hapus progres.",
   "flows.actionInput.meet.present.narrate.advance.hint": "Beralih ke slide atau halaman berikutnya sebelum narasi?",
   "flows.actionInput.meet.present.narrate.advance.label": "Buka halaman berikutnya dahulu",
   "flows.actionInput.meet.present.narrate.call.hint": "ID panggilan aktif dari meet.session.join atau rtc.call.list.",
-  "flows.actionInput.meet.present.narrate.file.hint": "ID file Drive untuk presentasi, spreadsheet, dokumen, dokumen pintar, atau PDF.",
+  "flows.actionInput.meet.present.narrate.file.hint":
+    "ID file Drive untuk presentasi, spreadsheet, dokumen, dokumen pintar, atau PDF.",
   "flows.actionInput.meet.present.narrate.language.hint": "Tag bahasa narasi. Defaultnya bahasa penunjukan atau rapat.",
-  "flows.actionInput.meet.present.narrate.pageId.hint": "ID asli slide, lembar kerja, atau halaman PDF. Defaultnya halaman aktif.",
+  "flows.actionInput.meet.present.narrate.pageId.hint":
+    "ID asli slide, lembar kerja, atau halaman PDF. Defaultnya halaman aktif.",
   "flows.actionInput.meet.present.narrate.pageNumber.hint": "Nomor slide atau halaman opsional, mulai dari 1.",
-  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint": "Lanjutkan narasi yang terputus setelah jawaban lisan selesai? Nonaktif secara default.",
-  "flows.actionInput.meet.present.narrate.script.hint": "Naskah dari host untuk halaman ini didahulukan daripada catatan pembicara dan penjelasan yang dihasilkan.",
+  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint":
+    "Lanjutkan narasi yang terputus setelah jawaban lisan selesai? Nonaktif secara default.",
+  "flows.actionInput.meet.present.narrate.script.hint":
+    "Naskah dari host untuk halaman ini didahulukan daripada catatan pembicara dan penjelasan yang dihasilkan.",
   "flows.actionInput.meet.present.start.call.hint": "ID panggilan aktif dari meet.session.join atau rtc.call.list.",
-  "flows.actionInput.meet.present.start.file.hint": "ID file Drive untuk presentasi, spreadsheet, dokumen, dokumen pintar, atau PDF.",
-  "flows.actionInput.meet.present.start.takeover.hint": "Apakah host mengambil alih kendali presentasi dari penyaji saat ini?",
-  "flows.actionInput.meet.present.start.view.hint": "Hanya operasi tampilan Univer yang diizinkan dengan koordinat absolut. Konten tidak boleh diubah.",
+  "flows.actionInput.meet.present.start.file.hint":
+    "ID file Drive untuk presentasi, spreadsheet, dokumen, dokumen pintar, atau PDF.",
+  "flows.actionInput.meet.present.start.takeover.hint":
+    "Apakah host mengambil alih kendali presentasi dari penyaji saat ini?",
+  "flows.actionInput.meet.present.start.view.hint":
+    "Hanya operasi tampilan Univer yang diizinkan dengan koordinat absolut. Konten tidak boleh diubah.",
   "flows.actionInput.meet.present.start.view.id.hint": "ID operasi Univer yang diizinkan.",
-  "flows.actionInput.meet.present.start.view.params.hint": "Parameter operasi yang divalidasi secara ketat oleh server.",
+  "flows.actionInput.meet.present.start.view.params.hint":
+    "Parameter operasi yang divalidasi secara ketat oleh server.",
   "flows.actionInput.meet.present.start.viewOnly.hint": "Batasi semua pengikut presentasi ini ke mode lihat saja?",
   "flows.actionInput.meet.present.stop.call.hint": "ID panggilan aktif dari meet.session.join atau rtc.call.list.",
   "flows.actionInput.meet.present.view.call.hint": "ID panggilan aktif dari meet.session.join atau rtc.call.list.",
-  "flows.actionInput.meet.present.view.file.hint": "ID file Drive untuk presentasi, spreadsheet, dokumen, dokumen pintar, atau PDF.",
-  "flows.actionInput.meet.present.view.initial.hint": "Atur posisi awal hanya jika belum ada posisi yang dibagikan agar halaman pilihan penyaji tidak tertimpa.",
+  "flows.actionInput.meet.present.view.file.hint":
+    "ID file Drive untuk presentasi, spreadsheet, dokumen, dokumen pintar, atau PDF.",
+  "flows.actionInput.meet.present.view.initial.hint":
+    "Atur posisi awal hanya jika belum ada posisi yang dibagikan agar halaman pilihan penyaji tidak tertimpa.",
   "flows.actionInput.meet.present.view.initial.label": "Tetapkan posisi awal presentasi saja",
-  "flows.actionInput.meet.present.view.memberID.hint": "Masukkan memberID kolaborasi Univer tab ini agar tidak menerima siaran sendiri.",
-  "flows.actionInput.meet.present.view.operation.hint": "Hanya operasi tampilan Univer yang diizinkan dengan koordinat absolut. Konten tidak boleh diubah.",
+  "flows.actionInput.meet.present.view.memberID.hint":
+    "Masukkan memberID kolaborasi Univer tab ini agar tidak menerima siaran sendiri.",
+  "flows.actionInput.meet.present.view.operation.hint":
+    "Hanya operasi tampilan Univer yang diizinkan dengan koordinat absolut. Konten tidak boleh diubah.",
   "flows.actionInput.meet.present.view.operation.id.hint": "ID operasi Univer yang diizinkan.",
-  "flows.actionInput.meet.present.view.operation.params.hint": "Parameter operasi yang divalidasi secara ketat oleh server.",
+  "flows.actionInput.meet.present.view.operation.params.hint":
+    "Parameter operasi yang divalidasi secara ketat oleh server.",
   "flows.actionInput.meet.question.answer.answer.hint": "Jawaban tertulis opsional.",
   "flows.actionInput.meet.question.answer.assignedTo.hint": "ID opsional peserta yang diberi pertanyaan.",
-  "flows.actionInput.meet.question.answer.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.question.answer.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.question.answer.question.hint": "ID pertanyaan.",
-  "flows.actionInput.meet.question.hide.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.question.hide.hidden.hint": "Disembunyikan secara default. Pilih Tidak untuk mengembalikan pertanyaan ke status menunggu jawaban.",
+  "flows.actionInput.meet.question.hide.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.question.hide.hidden.hint":
+    "Disembunyikan secara default. Pilih Tidak untuk mengembalikan pertanyaan ke status menunggu jawaban.",
   "flows.actionInput.meet.question.hide.question.hint": "ID pertanyaan.",
-  "flows.actionInput.meet.question.list.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.question.list.sort.hint": "Urutan populer mendahulukan suara terbanyak, lalu yang terlama jika seri. Bisa juga diurutkan menurut waktu.",
+  "flows.actionInput.meet.question.list.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.question.list.sort.hint":
+    "Urutan populer mendahulukan suara terbanyak, lalu yang terlama jika seri. Bisa juga diurutkan menurut waktu.",
   "flows.actionInput.meet.question.list.state.hint": "Secara default, semua status yang terlihat.",
   "flows.actionInput.meet.question.list.state.option.open": "Tertunda",
   "flows.actionInput.meet.question.submit.anonymous.hint": "Sembunyikan nama penanya di antrean tanya jawab.",
-  "flows.actionInput.meet.question.submit.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.question.submit.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.question.submit.text.hint": "Teks pertanyaan.",
-  "flows.actionInput.meet.question.vote.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.question.vote.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.question.vote.question.hint": "ID pertanyaan.",
-  "flows.actionInput.meet.question.vote.upvote.hint": "Secara default, beri suara. Pilih Tidak untuk menarik suara Anda.",
-  "flows.actionInput.meet.reaction.send.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.question.vote.upvote.hint":
+    "Secara default, beri suara. Pilih Tidak untuk menarik suara Anda.",
+  "flows.actionInput.meet.reaction.send.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.reaction.send.emoji.hint": "Pilih emoji reaksi yang diizinkan.",
-  "flows.actionInput.meet.reaction.set.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.reaction.set.enabled.hint": "Pilih Ya untuk mengizinkan reaksi emoji atau Tidak untuk menonaktifkannya.",
-  "flows.actionInput.meet.reaction.summary.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.reaction.set.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.reaction.set.enabled.hint":
+    "Pilih Ya untuk mengizinkan reaksi emoji atau Tidak untuk menonaktifkannya.",
+  "flows.actionInput.meet.reaction.summary.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
   "flows.actionInput.meet.reaction.summary.windowSeconds.hint": "Secara default, 60 detik terakhir.",
   "flows.actionInput.meet.session.create.meeting.hint": "Ambil ID rapat dari daftar rapat atau hasil pembuatan rapat.",
   "flows.actionInput.meet.session.create.title.hint": "Topik rapat.",
   "flows.actionInput.meet.session.list.meeting.hint": "Ambil ID rapat dari daftar rapat atau hasil pembuatan rapat.",
-  "flows.actionInput.meet.sources.list.call.hint": "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.sources.list.includePrivate.hint": "Sertakan jawaban pribadi Anda dalam panggilan ini. Jawaban pribadi peserta lain tidak dapat diakses.",
-  "flows.actionInput.meet.translation.captions.after.hint": "Hanya teks layar setelah posisi ini. Secara default, sejak Anda diizinkan masuk.",
-  "flows.actionInput.meet.translation.captions.call.hint": "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.translation.captions.language.hint": "Tag BCP 47 bahasa target. Defaultnya bahasa teks layar yang disimpan untuk panggilan ini.",
+  "flows.actionInput.meet.sources.list.call.hint":
+    "Ambil ID panggilan dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.sources.list.includePrivate.hint":
+    "Sertakan jawaban pribadi Anda dalam panggilan ini. Jawaban pribadi peserta lain tidak dapat diakses.",
+  "flows.actionInput.meet.translation.captions.after.hint":
+    "Hanya teks layar setelah posisi ini. Secara default, sejak Anda diizinkan masuk.",
+  "flows.actionInput.meet.translation.captions.call.hint":
+    "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.translation.captions.language.hint":
+    "Tag BCP 47 bahasa target. Defaultnya bahasa teks layar yang disimpan untuk panggilan ini.",
   "flows.actionInput.meet.translation.captions.limit.hint": "Secara default, maksimal 50 teks layar dikembalikan.",
-  "flows.actionInput.meet.translation.get.call.hint": "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.translation.interpret.call.hint": "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.translation.interpret.caption.hint": "ID teks layar final dari meet.translation.captions atau pensinyalan langsung.",
+  "flows.actionInput.meet.translation.get.call.hint":
+    "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.translation.interpret.call.hint":
+    "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.translation.interpret.caption.hint":
+    "ID teks layar final dari meet.translation.captions atau pensinyalan langsung.",
   "flows.actionInput.meet.translation.interpret.caption.label": "ID takarir",
-  "flows.actionInput.meet.translation.interpret.language.hint": "Tag BCP 47 bahasa target. Defaultnya bahasa teks layar yang disimpan untuk panggilan ini.",
+  "flows.actionInput.meet.translation.interpret.language.hint":
+    "Tag BCP 47 bahasa target. Defaultnya bahasa teks layar yang disimpan untuk panggilan ini.",
   "flows.actionInput.meet.translation.interpret.voice.hint": "Pilih suara dari model suara organisasi jika perlu.",
-  "flows.actionInput.meet.translation.set.call.hint": "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
-  "flows.actionInput.meet.translation.set.interpretation.hint": "Jika aktif, hanya Anda yang mendengar interpretasi suara sintetis dalam bahasa target.",
-  "flows.actionInput.meet.translation.set.language.hint": "Tag BCP 47 bahasa target (misalnya zh-CN, fr, es) atau null untuk teks layar asli.",
+  "flows.actionInput.meet.translation.set.call.hint":
+    "ID panggilan aktif dari hasil bergabung, daftar panggilan, atau peristiwa panggilan.",
+  "flows.actionInput.meet.translation.set.interpretation.hint":
+    "Jika aktif, hanya Anda yang mendengar interpretasi suara sintetis dalam bahasa target.",
+  "flows.actionInput.meet.translation.set.language.hint":
+    "Tag BCP 47 bahasa target (misalnya zh-CN, fr, es) atau null untuk teks layar asli.",
   "flows.actionInput.minutes.summary.edit.item.label": "Nomor butir notulen",
-  "flows.actionInput.models.allowances.get.allowance.hint": "ID kuota opsional. Secara default, semua kuota dikembalikan.",
-  "flows.actionInput.models.disclosure.inspect.contentBase64.hint": "Konten gambar, audio, video, PDF, dokumen perkantoran, atau halaman web dalam Base64.",
+  "flows.actionInput.models.allowances.get.allowance.hint":
+    "ID kuota opsional. Secara default, semua kuota dikembalikan.",
+  "flows.actionInput.models.disclosure.inspect.contentBase64.hint":
+    "Konten gambar, audio, video, PDF, dokumen perkantoran, atau halaman web dalam Base64.",
   "flows.actionInput.models.disclosure.inspect.fileId.hint": "ID file Drive yang boleh Anda baca.",
   "flows.actionInput.models.disclosure.inspect.filename.hint": "Nama file opsional saat mengirim contentBase64.",
   "flows.actionInput.models.disclosure.inspect.mediaType.hint": "Jenis MIME opsional saat mengirim contentBase64.",
-  "flows.actionInput.models.disclosure.preferences.set.hideBadgesOwnView.hint": "Redupkan atau sembunyikan penanda AI hanya di tampilan Anda.",
+  "flows.actionInput.models.disclosure.preferences.set.hideBadgesOwnView.hint":
+    "Redupkan atau sembunyikan penanda AI hanya di tampilan Anda.",
   "flows.actionInput.models.learning.capture.list.outcome.option.declined": "Eksekusi tidak disetujui",
   "flows.actionInput.models.learning.capture.list.outcome.option.rejected": "Hasil ditolak",
-  "flows.actionInput.models.learning.capture.record.app.hint": "Aplikasi sumber, seperti copilot, office, knowledge, atau approvals.",
+  "flows.actionInput.models.learning.capture.record.app.hint":
+    "Aplikasi sumber, seperti copilot, office, knowledge, atau approvals.",
   "flows.actionInput.models.learning.capture.record.approvals.hint": "Keputusan persetujuan dalam lintasan tindakan.",
   "flows.actionInput.models.learning.capture.record.audience.hint": "Pilih siapa yang bisa melihat materi sumber.",
   "flows.actionInput.models.learning.capture.record.capabilityIds.hint": "ID tindakan yang dipanggil alur kerja.",
-  "flows.actionInput.models.learning.capture.record.kind.hint": "Pilih hasil AI, lintasan tindakan, tanya jawab dengan kutipan, atau gaya organisasi.",
+  "flows.actionInput.models.learning.capture.record.kind.hint":
+    "Pilih hasil AI, lintasan tindakan, tanya jawab dengan kutipan, atau gaya organisasi.",
   "flows.actionInput.models.learning.capture.record.modelId.hint": "ID model yang menghasilkan keluaran.",
   "flows.actionInput.models.learning.capture.record.objectTypes.hint": "Jenis objek ontologi yang terlibat.",
-  "flows.actionInput.models.learning.capture.record.outcome.hint": "Hasil dari keluaran AI atau lintasan yang dikonfirmasi.",
+  "flows.actionInput.models.learning.capture.record.outcome.hint":
+    "Hasil dari keluaran AI atau lintasan yang dikonfirmasi.",
   "flows.actionInput.models.learning.capture.record.outcome.option.declined": "Eksekusi tidak disetujui",
   "flows.actionInput.models.learning.capture.record.outcome.option.rejected": "Hasil ditolak",
   "flows.actionInput.models.learning.capture.record.provider.hint": "Preset penyedia model atau nama koneksi.",
   "flows.actionInput.models.learning.capture.record.sensitivityLabels.hint": "Label sensitivitas materi sumber.",
-  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint": "ID sumber daya asal untuk memeriksa penghapusan, retensi, dan label sensitivitas.",
-  "flows.actionInput.models.learning.capture.record.sourceResourceType.hint": "Jenis sumber daya asal untuk memeriksa penghapusan dan retensi.",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint": "Jenis ontologi org.* yang akan disamarkan, opsional.",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint": "Ganti alamat email, nomor telepon, dan ID dengan [ID_N].",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint": "Ganti jumlah uang dengan [MONEY_N].",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint": "Ganti nama orang dengan [PERSON_N].",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint": "Jenis ontologi org.* yang akan disamarkan, opsional.",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint": "Ganti alamat email, nomor telepon, dan ID dengan [ID_N].",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint": "Ganti jumlah uang dengan [MONEY_N].",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint": "Ganti nama orang dengan [PERSON_N].",
+  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint":
+    "ID sumber daya asal untuk memeriksa penghapusan, retensi, dan label sensitivitas.",
+  "flows.actionInput.models.learning.capture.record.sourceResourceType.hint":
+    "Jenis sumber daya asal untuk memeriksa penghapusan dan retensi.",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint":
+    "Jenis ontologi org.* yang akan disamarkan, opsional.",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint":
+    "Ganti alamat email, nomor telepon, dan ID dengan [ID_N].",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint":
+    "Ganti jumlah uang dengan [MONEY_N].",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint":
+    "Ganti nama orang dengan [PERSON_N].",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint":
+    "Jenis ontologi org.* yang akan disamarkan, opsional.",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint":
+    "Ganti alamat email, nomor telepon, dan ID dengan [ID_N].",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint":
+    "Ganti jumlah uang dengan [MONEY_N].",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint":
+    "Ganti nama orang dengan [PERSON_N].",
   "flows.actionInput.models.learning.erasure.request.reason.hint": "Alasan permintaan penghapusan, opsional.",
-  "flows.actionInput.models.learning.erasure.request.userId.hint": "Secara default, data Anda sendiri. Menghapus data orang lain memerlukan izin admin organisasi.",
-  "flows.actionInput.models.learning.export.create.token.hint": "Token unggahan hanya disimpan terenkripsi dan tidak pernah dikembalikan.",
-  "flows.actionInput.models.learning.optout.set.contentOptOut.hint": "Jangan kumpulkan konten saya meski departemen mengaktifkan pengumpulan.",
+  "flows.actionInput.models.learning.erasure.request.userId.hint":
+    "Secara default, data Anda sendiri. Menghapus data orang lain memerlukan izin admin organisasi.",
+  "flows.actionInput.models.learning.export.create.token.hint":
+    "Token unggahan hanya disimpan terenkripsi dan tidak pernah dikembalikan.",
+  "flows.actionInput.models.learning.optout.set.contentOptOut.hint":
+    "Jangan kumpulkan konten saya meski departemen mengaktifkan pengumpulan.",
   "flows.actionInput.models.learning.optout.set.reason.hint": "Alasan opsional untuk preferensi ini.",
-  "flows.actionInput.models.learning.optout.set.structureOptOut.hint": "Tolak juga pengumpulan yang hanya mencakup struktur?",
-  "flows.actionInput.models.learning.policy.set.app.hint": "ID aplikasi (misalnya copilot, office) atau * untuk semua aplikasi.",
-  "flows.actionInput.models.learning.policy.set.contentCapture.hint": "Pengumpulan konten nonaktif secara default untuk cakupan dan aplikasi ini.",
-  "flows.actionInput.models.learning.policy.set.employeeNotice.hint": "Sesuaikan pemberitahuan yang dilihat karyawan di setelan.",
-  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint": "Konfirmasikan pemenuhan kewajiban konsultasi dengan perwakilan karyawan atau dewan pekerja di UE.",
-  "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint": "Konfirmasikan pemenuhan kewajiban pemberitahuan kepada karyawan menurut APPI Jepang.",
-  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint": "Sebelum mengaktifkan pengumpulan konten, konfirmasikan konsultasi dengan perwakilan karyawan di UE dan pemenuhan kewajiban pemberitahuan menurut APPI Jepang.",
-  "flows.actionInput.models.learning.policy.set.scopeId.hint": "Kosongkan untuk organisasi. Untuk departemen, ID departemen wajib diisi.",
+  "flows.actionInput.models.learning.optout.set.structureOptOut.hint":
+    "Tolak juga pengumpulan yang hanya mencakup struktur?",
+  "flows.actionInput.models.learning.policy.set.app.hint":
+    "ID aplikasi (misalnya copilot, office) atau * untuk semua aplikasi.",
+  "flows.actionInput.models.learning.policy.set.contentCapture.hint":
+    "Pengumpulan konten nonaktif secara default untuk cakupan dan aplikasi ini.",
+  "flows.actionInput.models.learning.policy.set.employeeNotice.hint":
+    "Sesuaikan pemberitahuan yang dilihat karyawan di setelan.",
+  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint":
+    "Konfirmasikan pemenuhan kewajiban konsultasi dengan perwakilan karyawan atau dewan pekerja di UE.",
+  "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint":
+    "Konfirmasikan pemenuhan kewajiban pemberitahuan kepada karyawan menurut APPI Jepang.",
+  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint":
+    "Sebelum mengaktifkan pengumpulan konten, konfirmasikan konsultasi dengan perwakilan karyawan di UE dan pemenuhan kewajiban pemberitahuan menurut APPI Jepang.",
+  "flows.actionInput.models.learning.policy.set.scopeId.hint":
+    "Kosongkan untuk organisasi. Untuk departemen, ID departemen wajib diisi.",
   "flows.actionInput.models.learning.policy.set.scopeType.hint": "Pilih tingkat organisasi atau departemen.",
-  "flows.actionInput.models.learning.policy.set.structureCapture.hint": "Pengumpulan struktur saja aktif secara default.",
-  "flows.actionInput.models.learning.stats.app.hint": "Filter opsional berdasarkan aplikasi, misalnya drive, mail, chat.",
-  "flows.actionInput.models.learning.stats.byDepartment.hint": "Rinci per departemen. Setiap departemen harus memenuhi jumlah minimum orang.",
+  "flows.actionInput.models.learning.policy.set.structureCapture.hint":
+    "Pengumpulan struktur saja aktif secara default.",
+  "flows.actionInput.models.learning.stats.app.hint":
+    "Filter opsional berdasarkan aplikasi, misalnya drive, mail, chat.",
+  "flows.actionInput.models.learning.stats.byDepartment.hint":
+    "Rinci per departemen. Setiap departemen harus memenuhi jumlah minimum orang.",
   "flows.actionInput.models.learning.stats.departmentId.hint": "Filter opsional berdasarkan ID departemen.",
   "flows.actionInput.models.learning.stats.from.hint": "Waktu mulai dalam stempel waktu Unix milidetik.",
   "flows.actionInput.models.learning.stats.groupId.hint": "Filter opsional berdasarkan ID grup.",
-  "flows.actionInput.models.learning.stats.includeDescendants.hint": "Filter departemen menyertakan subdepartemen secara default.",
+  "flows.actionInput.models.learning.stats.includeDescendants.hint":
+    "Filter departemen menyertakan subdepartemen secara default.",
   "flows.actionInput.models.learning.stats.role.hint": "Semua, admin, atau anggota.",
   "flows.actionInput.models.learning.stats.to.hint": "Waktu selesai dalam stempel waktu Unix milidetik.",
   "flows.actionInput.models.voice.tidy.language.hint": "Tag bahasa lisan, misalnya en-US atau zh-CN.",
-  "flows.actionInput.models.voice.tidy.text.hint": "Hanya transkrip ucapan, tanpa teks yang diketik sebelum atau sesudahnya.",
+  "flows.actionInput.models.voice.tidy.text.hint":
+    "Hanya transkrip ucapan, tanpa teks yang diketik sebelum atau sesudahnya.",
   "flows.actionInput.models.voice.tidy.use.hint": "Penggunaan suara yang dideklarasikan modul, misalnya copilot.voice.",
-  "flows.actionInput.notifications.attention.act.actionId.hint": "Pilih tindakan item, minta perubahan (ask_changes), atau serahkan (hand_over).",
+  "flows.actionInput.notifications.attention.act.actionId.hint":
+    "Pilih tindakan item, minta perubahan (ask_changes), atau serahkan (hand_over).",
   "flows.actionInput.notifications.attention.act.delegateUserId.hint": "ID pengguna penerima serah terima.",
   "flows.actionInput.notifications.attention.act.id.hint": "ID item yang perlu ditangani.",
   "flows.actionInput.notifications.attention.act.id.label": "ID item",
   "flows.actionInput.notifications.attention.act.note.hint": "Catatan opsional untuk revisi atau serah terima.",
-  "flows.actionInput.notifications.attention.act.via.hint": "Tempat keputusan dibuat, misalnya kartu, panel detail, atau pusat notifikasi.",
+  "flows.actionInput.notifications.attention.act.via.hint":
+    "Tempat keputusan dibuat, misalnya kartu, panel detail, atau pusat notifikasi.",
   "flows.actionInput.notifications.attention.collapse.id.hint": "ID item yang perlu ditangani.",
   "flows.actionInput.notifications.attention.collapse.id.label": "ID item",
-  "flows.actionInput.notifications.attention.collapse.unshown.hint": "Centang jika aplikasi menyembunyikan kartu duplikat agar tidak dianggap diabaikan pengguna.",
+  "flows.actionInput.notifications.attention.collapse.unshown.hint":
+    "Centang jika aplikasi menyembunyikan kartu duplikat agar tidak dianggap diabaikan pengguna.",
   "flows.actionInput.notifications.attention.collapse.unshown.label": "Kartu tidak ditampilkan",
   "flows.actionInput.notifications.attention.create.account.hint": "Akun sekretaris yang tampil di panel detail.",
   "flows.actionInput.notifications.attention.create.actions.hint": "Tombol yang terikat ke tindakan dan sidik jari.",
   "flows.actionInput.notifications.attention.create.actions.item.id.label": "ID item",
-  "flows.actionInput.notifications.attention.create.app.hint": "Nama aplikasi secara default memakai awalan jenis notifikasi.",
+  "flows.actionInput.notifications.attention.create.app.hint":
+    "Nama aplikasi secara default memakai awalan jenis notifikasi.",
   "flows.actionInput.notifications.attention.create.body.hint": "Detail opsional pada baris kedua.",
   "flows.actionInput.notifications.attention.create.canUndo.hint": "Tampilkan tombol Urungkan di pesan konfirmasi?",
   "flows.actionInput.notifications.attention.create.deadlineAt.hint": "Tenggat dalam stempel waktu Unix milidetik.",
-  "flows.actionInput.notifications.attention.create.decision.hint": "Buka panel detail saat diklik untuk mengambil keputusan?",
-  "flows.actionInput.notifications.attention.create.delegateUserId.hint": "ID pengguna penerima delegasi saat eskalasi, opsional.",
+  "flows.actionInput.notifications.attention.create.decision.hint":
+    "Buka panel detail saat diklik untuk mengambil keputusan?",
+  "flows.actionInput.notifications.attention.create.delegateUserId.hint":
+    "ID pengguna penerima delegasi saat eskalasi, opsional.",
   "flows.actionInput.notifications.attention.create.effect.because.label": "Alasan",
   "flows.actionInput.notifications.attention.create.effect.figure.label": "Angka utama",
-  "flows.actionInput.notifications.attention.create.expiresAt.hint": "Waktu kedaluwarsa sebagai stempel waktu Unix dalam milidetik.",
-  "flows.actionInput.notifications.attention.create.facts.affectedPeopleCount.hint": "Jumlah orang yang terdampak tindakan ini.",
-  "flows.actionInput.notifications.attention.create.facts.amounts.hint": "Jumlah uang yang terdeteksi dalam permintaan.",
-  "flows.actionInput.notifications.attention.create.facts.capability.hint": "ID tindakan untuk permintaan di luar dokumen.",
-  "flows.actionInput.notifications.attention.create.facts.documentKind.hint": "Pilih jenis seperti spreadsheet, dokumen, atau presentasi.",
-  "flows.actionInput.notifications.attention.create.facts.irreversible.hint": "Apakah tindakan tidak dapat diurungkan setelah dikonfirmasi?",
+  "flows.actionInput.notifications.attention.create.expiresAt.hint":
+    "Waktu kedaluwarsa sebagai stempel waktu Unix dalam milidetik.",
+  "flows.actionInput.notifications.attention.create.facts.affectedPeopleCount.hint":
+    "Jumlah orang yang terdampak tindakan ini.",
+  "flows.actionInput.notifications.attention.create.facts.amounts.hint":
+    "Jumlah uang yang terdeteksi dalam permintaan.",
+  "flows.actionInput.notifications.attention.create.facts.capability.hint":
+    "ID tindakan untuk permintaan di luar dokumen.",
+  "flows.actionInput.notifications.attention.create.facts.documentKind.hint":
+    "Pilih jenis seperti spreadsheet, dokumen, atau presentasi.",
+  "flows.actionInput.notifications.attention.create.facts.irreversible.hint":
+    "Apakah tindakan tidak dapat diurungkan setelah dikonfirmasi?",
   "flows.actionInput.notifications.attention.create.facts.kind.hint": "Pilih perubahan dokumen atau permintaan lain.",
-  "flows.actionInput.notifications.attention.create.facts.outsideOrg.hint": "Apakah melibatkan orang di luar organisasi?",
-  "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint": "Penerima di luar domain organisasi yang terverifikasi.",
-  "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint": "Apakah tindakan melampaui ruang kerja atau organisasi?",
+  "flows.actionInput.notifications.attention.create.facts.outsideOrg.hint":
+    "Apakah melibatkan orang di luar organisasi?",
+  "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint":
+    "Penerima di luar domain organisasi yang terverifikasi.",
+  "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint":
+    "Apakah tindakan melampaui ruang kerja atau organisasi?",
   "flows.actionInput.notifications.attention.create.facts.recipients.hint": "Penerima sebenarnya dari tindakan ini.",
-  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint": "Poin fakta yang dihitung sistem dan ditampilkan di kartu serta detail.",
-  "flows.actionInput.notifications.attention.create.key.hint": "Kunci idempotensi opsional untuk mencegah pemrosesan ganda.",
+  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint":
+    "Poin fakta yang dihitung sistem dan ditampilkan di kartu serta detail.",
+  "flows.actionInput.notifications.attention.create.key.hint":
+    "Kunci idempotensi opsional untuk mencegah pemrosesan ganda.",
   "flows.actionInput.notifications.attention.create.kind.hint": "ID jenis item terdaftar yang perlu ditangani.",
-  "flows.actionInput.notifications.attention.create.level.hint": "Prioritas dapat naik atau turun paling banyak satu tingkat sesuai batas sumber.",
+  "flows.actionInput.notifications.attention.create.level.hint":
+    "Prioritas dapat naik atau turun paling banyak satu tingkat sesuai batas sumber.",
   "flows.actionInput.notifications.attention.create.level.label": "Prioritas notifikasi",
   "flows.actionInput.notifications.attention.create.levelReason.hint": "Alasan penetapan prioritas ini.",
   "flows.actionInput.notifications.attention.create.link.hint": "Jalur opsional yang dibuka saat diklik.",
-  "flows.actionInput.notifications.attention.create.onBehalfOfUserId.hint": "ID pengguna pemilik awal jika bertindak atas namanya, opsional.",
+  "flows.actionInput.notifications.attention.create.onBehalfOfUserId.hint":
+    "ID pengguna pemilik awal jika bertindak atas namanya, opsional.",
   "flows.actionInput.notifications.attention.create.provenance.modelId.hint": "ID model yang mengusulkan perubahan.",
-  "flows.actionInput.notifications.attention.create.provenance.outsideOrg.hint": "Apakah sumber pemicu berasal dari luar organisasi?",
-  "flows.actionInput.notifications.attention.create.provenance.provider.hint": "ID penyedia model yang mengusulkan perubahan.",
+  "flows.actionInput.notifications.attention.create.provenance.outsideOrg.hint":
+    "Apakah sumber pemicu berasal dari luar organisasi?",
+  "flows.actionInput.notifications.attention.create.provenance.provider.hint":
+    "ID penyedia model yang mengusulkan perubahan.",
   "flows.actionInput.notifications.attention.create.provenance.sourceId.hint": "ID sumber pemicu.",
-  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint": "Jenis sumber pemicu, seperti mail.message, chat.message, drive.file, atau web.",
+  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint":
+    "Jenis sumber pemicu, seperti mail.message, chat.message, drive.file, atau web.",
   "flows.actionInput.notifications.attention.create.provenance.sourceLabel.hint": "Nama tampilan sumber pemicu.",
-  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint": "Apakah usulan dipicu oleh pembacaan konten eksternal atau tidak tepercaya?",
-  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint": "Pilih pemicu perubahan, seperti orang, jadwal, tugas rutin, alur, atau konten.",
-  "flows.actionInput.notifications.attention.create.recipients.hint": "Secara default, dikirim kepada Anda. Penerima lain memerlukan izin admin.",
-  "flows.actionInput.notifications.attention.create.requiresDetailReview.hint": "Jika aktif, buka detail sebelum mengonfirmasi.",
-  "flows.actionInput.notifications.attention.create.title.hint": "Ringkasan satu baris di lonceng notifikasi, kartu, dan panel detail.",
+  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint":
+    "Apakah usulan dipicu oleh pembacaan konten eksternal atau tidak tepercaya?",
+  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint":
+    "Pilih pemicu perubahan, seperti orang, jadwal, tugas rutin, alur, atau konten.",
+  "flows.actionInput.notifications.attention.create.recipients.hint":
+    "Secara default, dikirim kepada Anda. Penerima lain memerlukan izin admin.",
+  "flows.actionInput.notifications.attention.create.requiresDetailReview.hint":
+    "Jika aktif, buka detail sebelum mengonfirmasi.",
+  "flows.actionInput.notifications.attention.create.title.hint":
+    "Ringkasan satu baris di lonceng notifikasi, kartu, dan panel detail.",
   "flows.actionInput.notifications.attention.dismiss.id.hint": "ID item yang perlu ditangani.",
   "flows.actionInput.notifications.attention.dismiss.id.label": "ID item",
   "flows.actionInput.notifications.attention.get.id.hint": "ID item yang perlu ditangani.",
   "flows.actionInput.notifications.attention.get.id.label": "ID item",
-  "flows.actionInput.notifications.attention.list.before.hint": "ID item yang dikembalikan sebagai next pada panggilan sebelumnya.",
+  "flows.actionInput.notifications.attention.list.before.hint":
+    "ID item yang dikembalikan sebagai next pada panggilan sebelumnya.",
   "flows.actionInput.notifications.attention.list.kind.hint": "Filter berdasarkan ID jenis notifikasi terdaftar.",
   "flows.actionInput.notifications.attention.list.level.hint": "Filter berdasarkan prioritas P0 hingga P3.",
   "flows.actionInput.notifications.attention.list.level.label": "Prioritas notifikasi",
   "flows.actionInput.notifications.attention.list.limit.hint": "Secara default, 30 item per halaman.",
-  "flows.actionInput.notifications.attention.list.status.hint": "Semua (default), belum dibaca, tugas, dan selesai mengecualikan item yang diabaikan. Pilih Diabaikan untuk melihatnya secara terpisah.",
-  "flows.actionInput.notifications.attention.mutekind.itemId.hint": "ID item saat ini untuk sekaligus mengabaikannya, opsional.",
+  "flows.actionInput.notifications.attention.list.status.hint":
+    "Semua (default), belum dibaca, tugas, dan selesai mengecualikan item yang diabaikan. Pilih Diabaikan untuk melihatnya secara terpisah.",
+  "flows.actionInput.notifications.attention.mutekind.itemId.hint":
+    "ID item saat ini untuk sekaligus mengabaikannya, opsional.",
   "flows.actionInput.notifications.attention.mutekind.kind.hint": "Pilih jenis notifikasi yang akan disenyapkan.",
   "flows.actionInput.notifications.attention.nextcard.resume.label": "Jadwal pengingat setelah notifikasi dilanjutkan",
-  "flows.actionInput.notifications.attention.nextcard.resume.lastId.hint": "ID kartu pengingat terakhir yang ditampilkan dalam sesi ini.",
+  "flows.actionInput.notifications.attention.nextcard.resume.lastId.hint":
+    "ID kartu pengingat terakhir yang ditampilkan dalam sesi ini.",
   "flows.actionInput.notifications.attention.nextcard.resume.lastId.label": "ID kartu sebelumnya",
-  "flows.actionInput.notifications.attention.nextcard.resume.nextAt.hint": "Waktu pengingat biasa berikutnya dalam antrean dapat muncul.",
+  "flows.actionInput.notifications.attention.nextcard.resume.nextAt.hint":
+    "Waktu pengingat biasa berikutnya dalam antrean dapat muncul.",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.label": "Waktu pengingat berikutnya",
-  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint": "Waktu pertama server mengevaluasi kartu setelah notifikasi dilanjutkan.",
+  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint":
+    "Waktu pertama server mengevaluasi kartu setelah notifikasi dilanjutkan.",
   "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.label": "Waktu pengingat dilanjutkan",
   "flows.actionInput.notifications.attention.open.id.hint": "ID item yang perlu ditangani.",
   "flows.actionInput.notifications.attention.open.id.label": "ID item",
-  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint": "Izinkan notifikasi mendesak (P0) di luar jam kerja?",
-  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint": "Secara default, kartu P1/P2 tanpa interaksi diciutkan ke pusat notifikasi setelah 30 detik.",
-  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint": "ID anggota penerima item eskalasi atau saat Anda absen. Gunakan null untuk menghapus.",
-  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint": "Jenis notifikasi desktop selain yang mendesak (P0).",
+  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint":
+    "Izinkan notifikasi mendesak (P0) di luar jam kerja?",
+  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint":
+    "Secara default, kartu P1/P2 tanpa interaksi diciutkan ke pusat notifikasi setelah 30 detik.",
+  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint":
+    "ID anggota penerima item eskalasi atau saat Anda absen. Gunakan null untuk menghapus.",
+  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint":
+    "Jenis notifikasi desktop selain yang mendesak (P0).",
   "flows.actionInput.notifications.attention.preferences.update.digestMail.hint": "Kirim ringkasan juga lewat email?",
-  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint": "Waktu lokal penyusunan ringkasan dalam format HH:MM.",
-  "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint": "Jenis notifikasi yang hanya muncul di ringkasan.",
-  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint": "Akhir mode Jangan Ganggu dalam waktu Unix milidetik. Gunakan null untuk melanjutkan notifikasi. Waktu fokus Kalender tetap berlaku.",
+  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint":
+    "Waktu lokal penyusunan ringkasan dalam format HH:MM.",
+  "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint":
+    "Jenis notifikasi yang hanya muncul di ringkasan.",
+  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint":
+    "Akhir mode Jangan Ganggu dalam waktu Unix milidetik. Gunakan null untuk melanjutkan notifikasi. Waktu fokus Kalender tetap berlaku.",
   "flows.actionInput.notifications.attention.present.id.hint": "ID item yang perlu ditangani.",
   "flows.actionInput.notifications.attention.present.id.label": "ID item",
   "flows.actionInput.notifications.attention.restore.id.hint": "ID item yang diabaikan.",
   "flows.actionInput.notifications.attention.restore.id.label": "ID item",
   "flows.actionInput.notifications.attention.snooze.id.hint": "ID item yang perlu ditangani.",
   "flows.actionInput.notifications.attention.snooze.id.label": "ID item",
-  "flows.actionInput.notifications.attention.snooze.until.hint": "Waktu pengingat berikutnya di masa mendatang dalam waktu Unix milidetik.",
+  "flows.actionInput.notifications.attention.snooze.until.hint":
+    "Waktu pengingat berikutnya di masa mendatang dalam waktu Unix milidetik.",
   "flows.actionInput.notifications.attention.snooze.until.label": "Waktu pengingat ulang",
   "flows.actionInput.notifications.device.register.appId.hint": "ID bundel atau nama paket aplikasi.",
-  "flows.actionInput.notifications.device.register.environment.hint": "Pilih lingkungan pengembangan untuk build iOS yang menggunakan sandbox Apple.",
+  "flows.actionInput.notifications.device.register.environment.hint":
+    "Pilih lingkungan pengembangan untuk build iOS yang menggunakan sandbox Apple.",
   "flows.actionInput.notifications.device.register.name.hint": "Nama perangkat pilihan Anda.",
-  "flows.actionInput.notifications.device.register.service.hint": "Gunakan APNs Apple untuk iOS dan FCM Google untuk Android. Jika FCM tidak tersedia, pilih layanan produsen ponsel.",
-  "flows.actionInput.notifications.device.register.token.hint": "Token perangkat atau ID pendaftaran yang diberikan layanan push kepada aplikasi.",
-  "flows.actionInput.notifications.device.register.voipToken.hint": "Di iOS, masukkan token PushKit untuk panggilan yang dilaporkan ke CallKit. Jika tidak, kosongkan.",
+  "flows.actionInput.notifications.device.register.service.hint":
+    "Gunakan APNs Apple untuk iOS dan FCM Google untuk Android. Jika FCM tidak tersedia, pilih layanan produsen ponsel.",
+  "flows.actionInput.notifications.device.register.token.hint":
+    "Token perangkat atau ID pendaftaran yang diberikan layanan push kepada aplikasi.",
+  "flows.actionInput.notifications.device.register.voipToken.hint":
+    "Di iOS, masukkan token PushKit untuk panggilan yang dilaporkan ke CallKit. Jika tidak, kosongkan.",
   "flows.actionInput.notifications.device.revoke.device.hint": "Pilih perangkat dari daftar.",
   "flows.actionInput.notifications.device.unregister.device.hint": "Pilih perangkat dari daftar.",
   "flows.actionInput.notifications.mention.undo.mention.hint": "Pilih sebutan yang tertunda.",
   "flows.actionInput.notifications.notice.list.before.hint": "ID pengumuman untuk melihat pengumuman sebelumnya.",
   "flows.actionInput.notifications.notice.list.limit.hint": "Secara default, 20 item dikembalikan.",
-  "flows.actionInput.notifications.notice.send.audience.hint": "Semua anggota organisasi selain tamu, grup beserta subgrupnya, atau satu orang.",
-  "flows.actionInput.notifications.notice.send.audience.id.hint": "ID grup atau pengguna. Kosongkan untuk seluruh organisasi.",
-  "flows.actionInput.notifications.notice.send.channels.hint": "Pilih lonceng, notifikasi push ponsel, atau email. Organisasi harus mengaktifkan pengiriman untuk menggunakan email.",
+  "flows.actionInput.notifications.notice.send.audience.hint":
+    "Semua anggota organisasi selain tamu, grup beserta subgrupnya, atau satu orang.",
+  "flows.actionInput.notifications.notice.send.audience.id.hint":
+    "ID grup atau pengguna. Kosongkan untuk seluruh organisasi.",
+  "flows.actionInput.notifications.notice.send.channels.hint":
+    "Pilih lonceng, notifikasi push ponsel, atau email. Organisasi harus mengaktifkan pengiriman untuk menggunakan email.",
   "flows.actionInput.notifications.notice.send.text.hint": "Isi pengumuman dalam teks biasa.",
   "flows.actionInput.notifications.notice.send.title.hint": "Topik pengumuman dalam satu baris.",
-  "flows.actionInput.notifications.notice.send.urgency.hint": "Pengumuman berprioritas tinggi membangunkan ponsel seperti pesan langsung.",
-  "flows.actionInput.notifications.notification.count.bySource.hint": "Hitung juga notifikasi belum dibaca yang tidak diabaikan per aplikasi dan kategori.",
+  "flows.actionInput.notifications.notice.send.urgency.hint":
+    "Pengumuman berprioritas tinggi membangunkan ponsel seperti pesan langsung.",
+  "flows.actionInput.notifications.notification.count.bySource.hint":
+    "Hitung juga notifikasi belum dibaca yang tidak diabaikan per aplikasi dan kategori.",
   "flows.actionInput.notifications.notification.count.bySource.label": "Hitung menurut sumber",
-  "flows.actionInput.notifications.notification.list.app.hint": "Hanya notifikasi dari aplikasi tertentu, seperti Chat.",
+  "flows.actionInput.notifications.notification.list.app.hint":
+    "Hanya notifikasi dari aplikasi tertentu, seperti Chat.",
   "flows.actionInput.notifications.notification.list.before.hint": "ID notifikasi untuk melihat notifikasi sebelumnya.",
   "flows.actionInput.notifications.notification.list.limit.hint": "Secara default, 20 item dikembalikan.",
-  "flows.actionInput.notifications.notification.list.since.hint": "Hanya notifikasi sejak waktu Unix ini dalam milidetik.",
+  "flows.actionInput.notifications.notification.list.since.hint":
+    "Hanya notifikasi sejak waktu Unix ini dalam milidetik.",
   "flows.actionInput.notifications.notification.list.since.label": "Waktu mulai",
-  "flows.actionInput.notifications.notification.list.sources.hint": "Tampilkan notifikasi dari salah satu sumber ini, kecuali yang diabaikan.",
+  "flows.actionInput.notifications.notification.list.sources.hint":
+    "Tampilkan notifikasi dari salah satu sumber ini, kecuali yang diabaikan.",
   "flows.actionInput.notifications.notification.list.unread.hint": "Hanya notifikasi yang belum dibaca.",
   "flows.actionInput.notifications.notification.read.all.hint": "Pilih semua notifikasi Anda.",
   "flows.actionInput.notifications.notification.read.ids.hint": "Pilih notifikasi yang akan ditandai.",
-  "flows.actionInput.notifications.notification.read.read.hint": "Pilih Tidak untuk menandai sebagai belum dibaca lagi.",
+  "flows.actionInput.notifications.notification.read.read.hint":
+    "Pilih Tidak untuk menandai sebagai belum dibaca lagi.",
   "flows.actionInput.notifications.preference.update.app.hint": "Pilih aplikasi dari preferensi notifikasi.",
   "flows.actionInput.notifications.status.get.test.hint": "ID notifikasi uji.",
   "flows.actionInput.notifications.subscription.changed.comments.label": "Notifikasi komentar",
   "flows.actionInput.notifications.subscription.changed.edits.label": "Notifikasi pengeditan",
-  "flows.actionInput.notifications.subscription.list.resourceType.hint": "Filter opsional berdasarkan jenis sumber daya, seperti drive.file.",
+  "flows.actionInput.notifications.subscription.list.resourceType.hint":
+    "Filter opsional berdasarkan jenis sumber daya, seperti drive.file.",
   "flows.actionInput.notifications.subscription.set.comments.label": "Notifikasi komentar",
   "flows.actionInput.notifications.subscription.set.comments.option.yours": "Komentar untuk Anda",
   "flows.actionInput.notifications.subscription.set.edits.label": "Notifikasi pengeditan",
-  "flows.actionInput.office.base.read.hint": "Baca data berdasarkan tabel, posisi awal, dan jumlah. Rentang A1 dan ID sheet tidak didukung.",
+  "flows.actionInput.office.base.read.hint":
+    "Baca data berdasarkan tabel, posisi awal, dan jumlah. Rentang A1 dan ID sheet tidak didukung.",
   "flows.actionInput.office.base.read.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.base.read.limit.hint": "Secara default, 100 rekaman dibaca.",
   "flows.actionInput.office.base.read.offset.hint": "Secara default, 0 rekaman dilewati.",
   "flows.actionInput.office.base.read.table.hint": "Nama atau ID tabel. Defaultnya tabel pertama.",
-  "flows.actionInput.office.base.reshape.hint": "Hanya tabel, kolom, dan opsi yang dapat diubah. Tabel pintar tidak mendukung penggabungan sel.",
-  "flows.actionInput.office.base.reshape.change.hint": "Pilih tindakan untuk tabel atau kolom dari daftar. Tata letak sel tidak dapat diubah.",
+  "flows.actionInput.office.base.reshape.hint":
+    "Hanya tabel, kolom, dan opsi yang dapat diubah. Tabel pintar tidak mendukung penggabungan sel.",
+  "flows.actionInput.office.base.reshape.change.hint":
+    "Pilih tindakan untuk tabel atau kolom dari daftar. Tata letak sel tidak dapat diubah.",
   "flows.actionInput.office.base.reshape.field.hint": "Nama atau ID kolom yang akan diubah.",
   "flows.actionInput.office.base.reshape.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.base.reshape.name.hint": "Nama baru saat membuat atau mengganti nama tabel atau kolom.",
   "flows.actionInput.office.base.reshape.options.hint": "Nama opsi saat menambahkan kolom pilihan atau opsi.",
   "flows.actionInput.office.base.reshape.table.hint": "Nama atau ID tabel. Defaultnya tabel pertama.",
   "flows.actionInput.office.base.reshape.type.hint": "Kolom baru secara default bertipe teks.",
-  "flows.actionInput.office.base.write.hint": "Masukkan nilai berdasarkan nama kolom dan gunakan nama opsi. Baris, sel, dan rentang gabungan tidak didukung.",
+  "flows.actionInput.office.base.write.hint":
+    "Masukkan nilai berdasarkan nama kolom dan gunakan nama opsi. Baris, sel, dan rentang gabungan tidak didukung.",
   "flows.actionInput.office.base.write.delete.hint": "Daftar ID rekaman yang akan dihapus.",
   "flows.actionInput.office.base.write.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.base.write.records.hint": "Rekaman yang akan ditambahkan atau diubah.",
-  "flows.actionInput.office.base.write.records.item.id.hint": "Tentukan rekaman yang akan diubah. Kosongkan untuk menambahkan yang baru.",
+  "flows.actionInput.office.base.write.records.item.id.hint":
+    "Tentukan rekaman yang akan diubah. Kosongkan untuk menambahkan yang baru.",
   "flows.actionInput.office.base.write.records.item.values.hint": "Nilai berdasarkan nama kolom.",
   "flows.actionInput.office.base.write.table.hint": "Nama atau ID tabel. Defaultnya tabel pertama.",
   "flows.actionInput.office.board.add.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.board.add.items.item.color.hint": "Catatan tempel secara default berwarna biru. Untuk bentuk, gunakan warna isian seperti #fbbc04.",
-  "flows.actionInput.office.board.add.items.item.feedback.hint": "Aktifkan jika konektor kembali ke langkah sebelumnya, misalnya mengajukan ulang setelah ditolak.",
+  "flows.actionInput.office.board.add.items.item.color.hint":
+    "Catatan tempel secara default berwarna biru. Untuk bentuk, gunakan warna isian seperti #fbbc04.",
+  "flows.actionInput.office.board.add.items.item.feedback.hint":
+    "Aktifkan jika konektor kembali ke langkah sebelumnya, misalnya mengajukan ulang setelah ditolak.",
   "flows.actionInput.office.board.add.items.item.from.hint": "Untuk konektor, ID elemen atau kunci item sebelumnya.",
   "flows.actionInput.office.board.add.items.item.fromCardinality.label": "Kardinalitas asal",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.one": "Tepat satu",
@@ -4295,10 +5581,12 @@ export default {
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.zeroOrMany": "Nol atau lebih",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.zeroOrOne": "Nol atau satu",
   "flows.actionInput.office.board.add.items.item.height.hint": "Dalam satuan papan dari titik asal papan.",
-  "flows.actionInput.office.board.add.items.item.key.hint": "Nama yang dapat dirujuk oleh from dan to pada konektor berikutnya dalam panggilan ini.",
+  "flows.actionInput.office.board.add.items.item.key.hint":
+    "Nama yang dapat dirujuk oleh from dan to pada konektor berikutnya dalam panggilan ini.",
   "flows.actionInput.office.board.add.items.item.key.label": "Nama acuan untuk garis penghubung",
   "flows.actionInput.office.board.add.items.item.left.hint": "Dalam satuan papan dari titik asal papan.",
-  "flows.actionInput.office.board.add.items.item.relation.hint": "Notasi konektor opsional untuk diagram kelas atau ER.",
+  "flows.actionInput.office.board.add.items.item.relation.hint":
+    "Notasi konektor opsional untuk diagram kelas atau ER.",
   "flows.actionInput.office.board.add.items.item.relation.label": "Jenis relasi",
   "flows.actionInput.office.board.add.items.item.relation.option.aggregation": "Agregasi",
   "flows.actionInput.office.board.add.items.item.relation.option.association": "Asosiasi",
@@ -4309,9 +5597,12 @@ export default {
   "flows.actionInput.office.board.add.items.item.relation.option.identifying": "Relasi pengidentifikasi",
   "flows.actionInput.office.board.add.items.item.relation.option.nonIdentifying": "Relasi nonidentifikasi",
   "flows.actionInput.office.board.add.items.item.relation.option.realization": "Realisasi",
-  "flows.actionInput.office.board.add.items.item.rows.hint": "Pisahkan atribut dan metode untuk kelas. Untuk entitas, isi kunci, kolom, dan tipe per baris. Untuk peta pikiran, satu jalur cabang per baris tanpa akar.",
-  "flows.actionInput.office.board.add.items.item.shape.hint": "Bentuk default adalah persegi panjang bersudut bulat (roundRect).",
-  "flows.actionInput.office.board.add.items.item.text.hint": "Judul wajib untuk kelas, entitas, dan peta pikiran. Untuk konektor, Anda dapat mengisi nama relasi.",
+  "flows.actionInput.office.board.add.items.item.rows.hint":
+    "Pisahkan atribut dan metode untuk kelas. Untuk entitas, isi kunci, kolom, dan tipe per baris. Untuk peta pikiran, satu jalur cabang per baris tanpa akar.",
+  "flows.actionInput.office.board.add.items.item.shape.hint":
+    "Bentuk default adalah persegi panjang bersudut bulat (roundRect).",
+  "flows.actionInput.office.board.add.items.item.text.hint":
+    "Judul wajib untuk kelas, entitas, dan peta pikiran. Untuk konektor, Anda dapat mengisi nama relasi.",
   "flows.actionInput.office.board.add.items.item.to.hint": "Untuk konektor, ID elemen atau kunci item sebelumnya.",
   "flows.actionInput.office.board.add.items.item.toCardinality.label": "Kardinalitas tujuan",
   "flows.actionInput.office.board.add.items.item.toCardinality.option.one": "Tepat satu",
@@ -4333,31 +5624,44 @@ export default {
   "flows.actionInput.office.board.change.top.hint": "Dalam satuan papan dari titik asal papan.",
   "flows.actionInput.office.board.change.width.hint": "Dalam satuan papan dari titik asal papan.",
   "flows.actionInput.office.board.read.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.comment.add.attachments.hint": "Masukkan ID file Drive yang dapat Anda baca secara berurutan. Setiap pembaca tetap memerlukan hak akses.",
+  "flows.actionInput.office.comment.add.attachments.hint":
+    "Masukkan ID file Drive yang dapat Anda baca secara berurutan. Setiap pembaca tetap memerlukan hak akses.",
   "flows.actionInput.office.comment.add.cell.hint": "Alamat sel, misalnya B2.",
   "flows.actionInput.office.comment.add.elementId.hint": "ID elemen di presentasi atau papan tulis.",
   "flows.actionInput.office.comment.add.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.comment.add.mentions.hint": "Setiap orang yang disebut menerima satu notifikasi setelah jeda yang ditentukan organisasi.",
+  "flows.actionInput.office.comment.add.mentions.hint":
+    "Setiap orang yang disebut menerima satu notifikasi setelah jeda yang ditentukan organisasi.",
   "flows.actionInput.office.comment.add.mentions.item.person.hint": "ID direktori dari hasil pencarian orang.",
-  "flows.actionInput.office.comment.add.mentions.item.replace.hint": "Sebutan mengganti teks pertama yang cocok. Kosongkan untuk menambahkannya di akhir.",
-  "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint": "Sebut orang ini tanpa pernah mengirimkan notifikasi kepadanya.",
-  "flows.actionInput.office.comment.add.pageId.hint": "ID slide untuk presentasi. Untuk papan tulis, ID halaman, defaultnya halaman pertama.",
-  "flows.actionInput.office.comment.add.quote.hint": "Teks persis dari satu paragraf. Kecocokan pertama dalam isi dokumen digunakan.",
+  "flows.actionInput.office.comment.add.mentions.item.replace.hint":
+    "Sebutan mengganti teks pertama yang cocok. Kosongkan untuk menambahkannya di akhir.",
+  "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint":
+    "Sebut orang ini tanpa pernah mengirimkan notifikasi kepadanya.",
+  "flows.actionInput.office.comment.add.pageId.hint":
+    "ID slide untuk presentasi. Untuk papan tulis, ID halaman, defaultnya halaman pertama.",
+  "flows.actionInput.office.comment.add.quote.hint":
+    "Teks persis dari satu paragraf. Kecocokan pertama dalam isi dokumen digunakan.",
   "flows.actionInput.office.comment.add.recordId.hint": "ID rekaman dalam tabel pintar.",
   "flows.actionInput.office.comment.add.sheetId.hint": "ID lembar kerja. Defaultnya lembar pertama.",
   "flows.actionInput.office.comment.add.tableId.hint": "ID tabel dalam tabel pintar. Defaultnya tabel pertama.",
-  "flows.actionInput.office.comment.add.text.hint": "Baris baru memulai paragraf. Cantumkan orang yang disebut di daftar sebutan terpisah.",
-  "flows.actionInput.office.comment.delete.commentId.hint": "ID komentar yang akan dihapus. Jika kosong, seluruh rangkaian dihapus.",
+  "flows.actionInput.office.comment.add.text.hint":
+    "Baris baru memulai paragraf. Cantumkan orang yang disebut di daftar sebutan terpisah.",
+  "flows.actionInput.office.comment.delete.commentId.hint":
+    "ID komentar yang akan dihapus. Jika kosong, seluruh rangkaian dihapus.",
   "flows.actionInput.office.comment.delete.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.comment.delete.threadId.hint": "ID rangkaian dari daftar komentar.",
-  "flows.actionInput.office.comment.edit.attachments.hint": "Masukkan ID file Drive yang dapat Anda baca secara berurutan. Setiap pembaca tetap memerlukan hak akses.",
+  "flows.actionInput.office.comment.edit.attachments.hint":
+    "Masukkan ID file Drive yang dapat Anda baca secara berurutan. Setiap pembaca tetap memerlukan hak akses.",
   "flows.actionInput.office.comment.edit.commentId.hint": "ID komentar dari daftar komentar.",
   "flows.actionInput.office.comment.edit.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.comment.edit.mentions.hint": "Setiap orang yang disebut menerima satu notifikasi setelah jeda yang ditentukan organisasi.",
+  "flows.actionInput.office.comment.edit.mentions.hint":
+    "Setiap orang yang disebut menerima satu notifikasi setelah jeda yang ditentukan organisasi.",
   "flows.actionInput.office.comment.edit.mentions.item.person.hint": "ID direktori dari hasil pencarian orang.",
-  "flows.actionInput.office.comment.edit.mentions.item.replace.hint": "Sebutan mengganti teks pertama yang cocok. Kosongkan untuk menambahkannya di akhir.",
-  "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint": "Sebut orang ini tanpa pernah mengirimkan notifikasi kepadanya.",
-  "flows.actionInput.office.comment.edit.text.hint": "Baris baru memulai paragraf. Cantumkan orang yang disebut di daftar sebutan terpisah.",
+  "flows.actionInput.office.comment.edit.mentions.item.replace.hint":
+    "Sebutan mengganti teks pertama yang cocok. Kosongkan untuk menambahkannya di akhir.",
+  "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint":
+    "Sebut orang ini tanpa pernah mengirimkan notifikasi kepadanya.",
+  "flows.actionInput.office.comment.edit.text.hint":
+    "Baris baru memulai paragraf. Cantumkan orang yang disebut di daftar sebutan terpisah.",
   "flows.actionInput.office.comment.edit.threadId.hint": "ID rangkaian dari daftar komentar.",
   "flows.actionInput.office.comment.list.commentId.hint": "ID komentar dari daftar komentar.",
   "flows.actionInput.office.comment.list.cursor.hint": "Masukkan posisi lanjutan dari hasil sebelumnya.",
@@ -4367,14 +5671,20 @@ export default {
   "flows.actionInput.office.comment.reaction.set.commentId.hint": "ID komentar dari daftar komentar.",
   "flows.actionInput.office.comment.reaction.set.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.comment.reaction.set.threadId.hint": "ID rangkaian dari daftar komentar.",
-  "flows.actionInput.office.comment.reply.attachments.hint": "Masukkan ID file Drive yang dapat Anda baca secara berurutan. Setiap pembaca tetap memerlukan hak akses.",
+  "flows.actionInput.office.comment.reply.attachments.hint":
+    "Masukkan ID file Drive yang dapat Anda baca secara berurutan. Setiap pembaca tetap memerlukan hak akses.",
   "flows.actionInput.office.comment.reply.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.comment.reply.mentions.hint": "Setiap orang yang disebut menerima satu notifikasi setelah jeda yang ditentukan organisasi.",
+  "flows.actionInput.office.comment.reply.mentions.hint":
+    "Setiap orang yang disebut menerima satu notifikasi setelah jeda yang ditentukan organisasi.",
   "flows.actionInput.office.comment.reply.mentions.item.person.hint": "ID direktori dari hasil pencarian orang.",
-  "flows.actionInput.office.comment.reply.mentions.item.replace.hint": "Sebutan mengganti teks pertama yang cocok. Kosongkan untuk menambahkannya di akhir.",
-  "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint": "Sebut orang ini tanpa pernah mengirimkan notifikasi kepadanya.",
-  "flows.actionInput.office.comment.reply.replyToCommentId.hint": "ID komentar yang dibalas dalam rangkaian yang sama. Kosongkan untuk membalas seluruh rangkaian.",
-  "flows.actionInput.office.comment.reply.text.hint": "Baris baru memulai paragraf. Cantumkan orang yang disebut di daftar sebutan terpisah.",
+  "flows.actionInput.office.comment.reply.mentions.item.replace.hint":
+    "Sebutan mengganti teks pertama yang cocok. Kosongkan untuk menambahkannya di akhir.",
+  "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint":
+    "Sebut orang ini tanpa pernah mengirimkan notifikasi kepadanya.",
+  "flows.actionInput.office.comment.reply.replyToCommentId.hint":
+    "ID komentar yang dibalas dalam rangkaian yang sama. Kosongkan untuk membalas seluruh rangkaian.",
+  "flows.actionInput.office.comment.reply.text.hint":
+    "Baris baru memulai paragraf. Cantumkan orang yang disebut di daftar sebutan terpisah.",
   "flows.actionInput.office.comment.reply.threadId.hint": "ID rangkaian dari daftar komentar.",
   "flows.actionInput.office.comment.resolve.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.comment.resolve.threadId.hint": "ID rangkaian dari daftar komentar.",
@@ -4382,41 +5692,55 @@ export default {
   "flows.actionInput.office.comment.translate.to.label": "Bahasa tujuan",
   "flows.actionInput.office.doc.condense.apply.hint": "Secara default, teks yang diringkas tidak ditulis ke dokumen.",
   "flows.actionInput.office.doc.condense.beforeParagraph.hint": "ID asli paragraf yang akan didahului konten sisipan.",
-  "flows.actionInput.office.doc.condense.blocks.hint": "Langsung terapkan blok ringkas yang ditinjau di pratinjau sebelumnya.",
+  "flows.actionInput.office.doc.condense.blocks.hint":
+    "Langsung terapkan blok ringkas yang ditinjau di pratinjau sebelumnya.",
   "flows.actionInput.office.doc.condense.blocks.item.kind.hint": "Judul bagian atau paragraf isi.",
   "flows.actionInput.office.doc.condense.blocks.item.level.hint": "Tingkat 1 hingga 6, hanya untuk judul.",
   "flows.actionInput.office.doc.condense.blocks.item.level.label": "Tingkat judul",
   "flows.actionInput.office.doc.condense.blocks.item.text.hint": "Teks biasa untuk judul atau paragraf.",
   "flows.actionInput.office.doc.condense.expectedRevision.hint": "Revisi dokumen tersimpan yang tepat.",
   "flows.actionInput.office.doc.condense.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.doc.condense.instructions.hint": "Tentukan bagian yang perlu dipertahankan saat meringkas jika perlu.",
+  "flows.actionInput.office.doc.condense.instructions.hint":
+    "Tentukan bagian yang perlu dipertahankan saat meringkas jika perlu.",
   "flows.actionInput.office.doc.condense.maxWords.hint": "Batas maksimum kata yang diinginkan, opsional.",
-  "flows.actionInput.office.doc.condense.mode.hint": "Secara default, ganti teks yang dipilih atau sisipkan jika tidak ada pilihan.",
-  "flows.actionInput.office.doc.condense.range.hint": "Pilihan opsional dengan offset UTF-16 pada revisi tersimpan, termasuk posisi awal dan tanpa posisi akhir.",
+  "flows.actionInput.office.doc.condense.mode.hint":
+    "Secara default, ganti teks yang dipilih atau sisipkan jika tidak ada pilihan.",
+  "flows.actionInput.office.doc.condense.range.hint":
+    "Pilihan opsional dengan offset UTF-16 pada revisi tersimpan, termasuk posisi awal dan tanpa posisi akhir.",
   "flows.actionInput.office.doc.condense.range.segment.hint": "ID segmen header atau footer, opsional.",
-  "flows.actionInput.office.doc.condense.style.hint": "Ringkasan singkat (default), poin-poin, atau ringkasan eksekutif.",
+  "flows.actionInput.office.doc.condense.style.hint":
+    "Ringkasan singkat (default), poin-poin, atau ringkasan eksekutif.",
   "flows.actionInput.office.doc.condense.style.label": "Format ringkasan",
-  "flows.actionInput.office.doc.draft.expectedRevision.hint": "Jika menentukan dokumen, masukkan revisi tersimpan persis seperti yang Anda lihat.",
+  "flows.actionInput.office.doc.draft.expectedRevision.hint":
+    "Jika menentukan dokumen, masukkan revisi tersimpan persis seperti yang Anda lihat.",
   "flows.actionInput.office.doc.draft.id.hint": "Anda dapat menentukan dokumen atau dokumen pintar yang terbuka.",
-  "flows.actionInput.office.doc.draft.instructions.hint": "Jelaskan topik, pembaca sasaran, dan persyaratan lain dokumen.",
-  "flows.actionInput.office.doc.draft.sample.hint": "ID dokumen atau dokumen pintar yang bisa dibaca sebagai acuan struktur judul dan nada tulisan. Dokumen asli tidak berubah.",
+  "flows.actionInput.office.doc.draft.instructions.hint":
+    "Jelaskan topik, pembaca sasaran, dan persyaratan lain dokumen.",
+  "flows.actionInput.office.doc.draft.sample.hint":
+    "ID dokumen atau dokumen pintar yang bisa dibaca sebagai acuan struktur judul dan nada tulisan. Dokumen asli tidak berubah.",
   "flows.actionInput.office.doc.draft.sample.label": "Dokumen referensi gaya",
-  "flows.actionInput.office.doc.draft.sources.hint": "ID dokumen, dokumen pintar, atau presentasi yang dapat Anda baca. Konten terlindungi tidak diizinkan. Defaultnya maksimal 5 file. Organisasi membatasi jumlah yang dibaca dari setiap file.",
+  "flows.actionInput.office.doc.draft.sources.hint":
+    "ID dokumen, dokumen pintar, atau presentasi yang dapat Anda baca. Konten terlindungi tidak diizinkan. Defaultnya maksimal 5 file. Organisasi membatasi jumlah yang dibaca dari setiap file.",
   "flows.actionInput.office.doc.draft.style.hint": "Nada atau gaya penulisan opsional, misalnya ringkas dan formal.",
   "flows.actionInput.office.doc.draft.style.label": "Gaya penulisan",
-  "flows.actionInput.office.doc.illustrate.expectedRevision.hint": "Jika menentukan dokumen, masukkan revisi tersimpan yang tepat.",
+  "flows.actionInput.office.doc.illustrate.expectedRevision.hint":
+    "Jika menentukan dokumen, masukkan revisi tersimpan yang tepat.",
   "flows.actionInput.office.doc.illustrate.id.hint": "ID dokumen atau dokumen pintar untuk gambar ini, opsional.",
   "flows.actionInput.office.doc.illustrate.prompt.hint": "Jelaskan apa yang harus ditampilkan gambar.",
-  "flows.actionInput.office.doc.illustrate.shape.hint": "Default dokumen adalah persegi. Bisa juga lanskap atau potret.",
+  "flows.actionInput.office.doc.illustrate.shape.hint":
+    "Default dokumen adalah persegi. Bisa juga lanskap atau potret.",
   "flows.actionInput.office.doc.illustrate.style.hint": "Gaya opsional, misalnya diagram, cat air, atau fotorealistis.",
-  "flows.actionInput.office.doc.illustrate.useDocContext.hint": "Jika dokumen ditentukan, kutipannya dapat digunakan sebagai konteks.",
+  "flows.actionInput.office.doc.illustrate.useDocContext.hint":
+    "Jika dokumen ditentukan, kutipannya dapat digunakan sebagai konteks.",
   "flows.actionInput.office.doc.image.place.alt.hint": "Deskripsi singkat gambar untuk pembaca layar.",
   "flows.actionInput.office.doc.image.place.alt.label": "Teks alternatif",
-  "flows.actionInput.office.doc.image.place.beforeParagraph.hint": "ID paragraf untuk menyisipkan gambar di depannya. Kosongkan untuk menyisipkan di akhir.",
+  "flows.actionInput.office.doc.image.place.beforeParagraph.hint":
+    "ID paragraf untuk menyisipkan gambar di depannya. Kosongkan untuk menyisipkan di akhir.",
   "flows.actionInput.office.doc.image.place.beforeParagraph.label": "Posisi penyisipan",
   "flows.actionInput.office.doc.image.place.data.hint": "Data gambar PNG, JPEG, atau WebP yang dikodekan dalam Base64.",
   "flows.actionInput.office.doc.image.place.data.label": "Data gambar",
-  "flows.actionInput.office.doc.image.place.expectedRevision.hint": "Revisi dokumen tersimpan yang Anda lihat saat memeriksa gambar.",
+  "flows.actionInput.office.doc.image.place.expectedRevision.hint":
+    "Revisi dokumen tersimpan yang Anda lihat saat memeriksa gambar.",
   "flows.actionInput.office.doc.image.place.expectedRevision.label": "Versi dokumen",
   "flows.actionInput.office.doc.image.place.height.hint": "Tinggi tampilan dalam piksel.",
   "flows.actionInput.office.doc.image.place.height.label": "Tinggi tampilan",
@@ -4429,55 +5753,80 @@ export default {
   "flows.actionInput.office.doc.image.place.mediaType.option.image/webp": "Gambar WebP",
   "flows.actionInput.office.doc.image.place.width.hint": "Lebar dalam piksel.",
   "flows.actionInput.office.doc.image.place.width.label": "Lebar tampilan",
-  "flows.actionInput.office.doc.place.beforeParagraph.hint": "ID paragraf untuk menyisipkan konten di depannya. Kosongkan untuk menambahkan di akhir.",
+  "flows.actionInput.office.doc.place.beforeParagraph.hint":
+    "ID paragraf untuk menyisipkan konten di depannya. Kosongkan untuk menambahkan di akhir.",
   "flows.actionInput.office.doc.place.blocks.hint": "Judul dan paragraf yang ditinjau, sesuai urutan.",
   "flows.actionInput.office.doc.place.blocks.item.kind.hint": "Judul bagian atau paragraf isi.",
   "flows.actionInput.office.doc.place.blocks.item.level.hint": "Tingkat 1 hingga 6, hanya untuk judul.",
   "flows.actionInput.office.doc.place.blocks.item.level.label": "Tingkat judul",
   "flows.actionInput.office.doc.place.blocks.item.text.hint": "Teks biasa untuk judul atau paragraf.",
-  "flows.actionInput.office.doc.place.expectedRevision.hint": "Revisi tersimpan yang persis sama dengan dokumen yang Anda lihat.",
+  "flows.actionInput.office.doc.place.expectedRevision.hint":
+    "Revisi tersimpan yang persis sama dengan dokumen yang Anda lihat.",
   "flows.actionInput.office.doc.place.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.doc.place.mode.hint": "Sisipkan draf atau ganti seluruh isi dokumen dengan draf.",
-  "flows.actionInput.office.doc.proofread.accepted.hint": "Terapkan pasangan teks asli dan pengganti yang disetujui tanpa memanggil model lagi.",
-  "flows.actionInput.office.doc.proofread.apply.hint": "Secara default, hanya saran untuk ditinjau yang dikembalikan. Anda dapat menerapkannya ke dokumen.",
-  "flows.actionInput.office.doc.proofread.correctedText.hint": "Tulis teks pengganti yang ditinjau ke revisi tertentu tanpa memanggil model lagi.",
+  "flows.actionInput.office.doc.proofread.accepted.hint":
+    "Terapkan pasangan teks asli dan pengganti yang disetujui tanpa memanggil model lagi.",
+  "flows.actionInput.office.doc.proofread.apply.hint":
+    "Secara default, hanya saran untuk ditinjau yang dikembalikan. Anda dapat menerapkannya ke dokumen.",
+  "flows.actionInput.office.doc.proofread.correctedText.hint":
+    "Tulis teks pengganti yang ditinjau ke revisi tertentu tanpa memanggil model lagi.",
   "flows.actionInput.office.doc.proofread.expectedRevision.hint": "Revisi dokumen tersimpan yang tepat.",
   "flows.actionInput.office.doc.proofread.focus.hint": "Fokus koreksi opsional, seperti nada formal atau tanda baca.",
   "flows.actionInput.office.doc.proofread.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.doc.proofread.range.hint": "Pilihan opsional dengan offset UTF-16 pada revisi tersimpan, termasuk posisi awal dan tanpa posisi akhir.",
+  "flows.actionInput.office.doc.proofread.range.hint":
+    "Pilihan opsional dengan offset UTF-16 pada revisi tersimpan, termasuk posisi awal dan tanpa posisi akhir.",
   "flows.actionInput.office.doc.proofread.range.segment.hint": "ID segmen header atau footer, opsional.",
-  "flows.actionInput.office.doc.read.expectedDigest.hint": "Seluruh teks UTF-8 yang ditampilkan dalam dokumen harus cocok dengan hash SHA-256 yang telah diperiksa.",
+  "flows.actionInput.office.doc.read.expectedDigest.hint":
+    "Seluruh teks UTF-8 yang ditampilkan dalam dokumen harus cocok dengan hash SHA-256 yang telah diperiksa.",
   "flows.actionInput.office.doc.read.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.doc.read.includeStructure.hint": "Saat membaca seluruh dokumen, tampilkan dulu revisi, tata letak, dan jumlah tabel bawaan, grup kolom, daftar, serta kotak centang.",
+  "flows.actionInput.office.doc.read.includeStructure.hint":
+    "Saat membaca seluruh dokumen, tampilkan dulu revisi, tata letak, dan jumlah tabel bawaan, grup kolom, daftar, serta kotak centang.",
   "flows.actionInput.office.doc.read.includeStructure.label": "Sertakan struktur dokumen",
-  "flows.actionInput.office.doc.read.range.hint": "Offset UTF-16 pilihan di revisi tersimpan, termasuk posisi awal dan tanpa posisi akhir.",
+  "flows.actionInput.office.doc.read.range.hint":
+    "Offset UTF-16 pilihan di revisi tersimpan, termasuk posisi awal dan tanpa posisi akhir.",
   "flows.actionInput.office.doc.read.range.segment.hint": "ID header atau footer. Kosongkan untuk isi utama.",
-  "flows.actionInput.office.doc.read.summaryRevision.hint": "Revisi asli yang dikonfirmasi sebagai dasar ringkasan sebaris.",
-  "flows.actionInput.office.doc.speak.callback.hint": "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
-  "flows.actionInput.office.doc.speak.expectedRevision.hint": "Revisi dokumen opsional yang harus cocok sebelum sintesis suara.",
-  "flows.actionInput.office.doc.speak.folder.hint": "Secara default, di samping dokumen. null berarti folder teratas File saya.",
+  "flows.actionInput.office.doc.read.summaryRevision.hint":
+    "Revisi asli yang dikonfirmasi sebagai dasar ringkasan sebaris.",
+  "flows.actionInput.office.doc.speak.callback.hint":
+    "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
+  "flows.actionInput.office.doc.speak.expectedRevision.hint":
+    "Revisi dokumen opsional yang harus cocok sebelum sintesis suara.",
+  "flows.actionInput.office.doc.speak.folder.hint":
+    "Secara default, di samping dokumen. null berarti folder teratas File saya.",
   "flows.actionInput.office.doc.speak.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.doc.speak.language.hint": "Tag bahasa BCP 47 opsional, misalnya en-US.",
-  "flows.actionInput.office.doc.speak.name.hint": "Secara default, penanda audio dan ekstensi ditambahkan setelah nama dokumen.",
+  "flows.actionInput.office.doc.speak.name.hint":
+    "Secara default, penanda audio dan ekstensi ditambahkan setelah nama dokumen.",
   "flows.actionInput.office.doc.speak.voice.hint": "Nama suara opsional yang ditawarkan model yang dikonfigurasi.",
   "flows.actionInput.office.doc.spoken.get.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.doc.write.expectedWorktree.hint": "Tulis hanya ke pohon kerja terbuka yang ditentukan. Hentikan jika tujuannya file utama atau pohon lain.",
+  "flows.actionInput.office.doc.write.expectedWorktree.hint":
+    "Tulis hanya ke pohon kerja terbuka yang ditentukan. Hentikan jika tujuannya file utama atau pohon lain.",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "ID salinan kerja yang ditentukan",
   "flows.actionInput.office.doc.write.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.doc.write.mode.hint": "Secara default, tulis di bagian yang dipilih atau tambahkan di akhir jika tidak ada pilihan.",
-  "flows.actionInput.office.doc.write.range.hint": "Offset UTF-16 pilihan di revisi tersimpan, termasuk posisi awal dan tanpa posisi akhir.",
+  "flows.actionInput.office.doc.write.mode.hint":
+    "Secara default, tulis di bagian yang dipilih atau tambahkan di akhir jika tidak ada pilihan.",
+  "flows.actionInput.office.doc.write.range.hint":
+    "Offset UTF-16 pilihan di revisi tersimpan, termasuk posisi awal dan tanpa posisi akhir.",
   "flows.actionInput.office.doc.write.range.segment.hint": "ID header atau footer. Kosongkan untuk isi utama.",
-  "flows.actionInput.office.doc.write.summaryRevision.hint": "Revisi asli yang dikonfirmasi sebagai dasar ringkasan sebaris.",
+  "flows.actionInput.office.doc.write.summaryRevision.hint":
+    "Revisi asli yang dikonfirmasi sebagai dasar ringkasan sebaris.",
   "flows.actionInput.office.doc.write.text.hint": "Teks yang akan ditulis.",
-  "flows.actionInput.office.document.create.hint": "Jenis file menentukan editor. Gunakan kolom dan data untuk tabel pintar. Hanya spreadsheet yang menerima baris sel.",
-  "flows.actionInput.office.document.create.base.hint": "Buat kolom beserta datanya. Kolom pertama adalah kolom teks utama. Gunakan nama kolom yang sama persis.",
-  "flows.actionInput.office.document.create.base.fields.item.type.hint": "Pilih jenis kolom yang dapat ditulis. Kolom utama harus berupa teks. Alat ini tidak dapat membuat kolom rumus.",
-  "flows.actionInput.office.document.create.base.fields.item.options.hint": "Untuk pilihan tunggal atau ganda, masukkan daftar nama opsi tanpa ID.",
-  "flows.actionInput.office.document.create.brief.hint": "Terapkan gaya laporan singkat pada konten baru jika identitas merek organisasi dinonaktifkan.",
+  "flows.actionInput.office.document.create.hint":
+    "Jenis file menentukan editor. Gunakan kolom dan data untuk tabel pintar. Hanya spreadsheet yang menerima baris sel.",
+  "flows.actionInput.office.document.create.base.hint":
+    "Buat kolom beserta datanya. Kolom pertama adalah kolom teks utama. Gunakan nama kolom yang sama persis.",
+  "flows.actionInput.office.document.create.base.fields.item.type.hint":
+    "Pilih jenis kolom yang dapat ditulis. Kolom utama harus berupa teks. Alat ini tidak dapat membuat kolom rumus.",
+  "flows.actionInput.office.document.create.base.fields.item.options.hint":
+    "Untuk pilihan tunggal atau ganda, masukkan daftar nama opsi tanpa ID.",
+  "flows.actionInput.office.document.create.brief.hint":
+    "Terapkan gaya laporan singkat pada konten baru jika identitas merek organisasi dinonaktifkan.",
   "flows.actionInput.office.document.create.brief.label": "Gunakan gaya ringkasan",
-  "flows.actionInput.office.document.create.decimalPlaces.hint": "Khusus spreadsheet. Atur jumlah desimal yang ditampilkan untuk angka dan hasil rumus tanpa mengubah nilai tersimpan.",
+  "flows.actionInput.office.document.create.decimalPlaces.hint":
+    "Khusus spreadsheet. Atur jumlah desimal yang ditampilkan untuk angka dan hasil rumus tanpa mengubah nilai tersimpan.",
   "flows.actionInput.office.document.create.decimalPlaces.label": "Angka desimal",
-  "flows.actionInput.office.document.create.folder.hint": "Masukkan ID folder atau drive bersama tujuan. Kosongkan untuk membuat item di tingkat teratas.",
+  "flows.actionInput.office.document.create.folder.hint":
+    "Masukkan ID folder atau drive bersama tujuan. Kosongkan untuk membuat item di tingkat teratas.",
   "flows.actionInput.office.document.create.folder.label": "Lokasi penyimpanan",
   "flows.actionInput.office.document.create.kind.label": "Jenis file",
   "flows.actionInput.office.document.create.kind.option.base": "Tabel pintar",
@@ -4488,237 +5837,348 @@ export default {
   "flows.actionInput.office.document.create.kind.option.smartdoc": "Dokumen pintar",
   "flows.actionInput.office.document.create.name.hint": "Nama file baru.",
   "flows.actionInput.office.document.create.name.label": "Nama",
-  "flows.actionInput.office.document.create.rows.hint": "Isi baris dari atas ke bawah mulai kolom A. Sel dapat berisi teks, angka, true, false, atau null (kosong). Teks berawalan = adalah rumus.",
+  "flows.actionInput.office.document.create.rows.hint":
+    "Isi baris dari atas ke bawah mulai kolom A. Sel dapat berisi teks, angka, true, false, atau null (kosong). Teks berawalan = adalah rumus.",
   "flows.actionInput.office.document.create.rows.label": "Data awal",
   "flows.actionInput.office.document.create.slides.hint": "Slide awal sesuai urutan presentasi.",
-  "flows.actionInput.office.document.create.slides.item.body.hint": "Satu paragraf per baris, ditampilkan sebagai poin.",
-  "flows.actionInput.office.document.create.slides.item.layout.hint": "Jika slide pertama hanya berisi judul, tata letak defaultnya Judul. Selain itu, Judul dan isi.",
+  "flows.actionInput.office.document.create.slides.item.body.hint":
+    "Satu paragraf per baris, ditampilkan sebagai poin.",
+  "flows.actionInput.office.document.create.slides.item.layout.hint":
+    "Jika slide pertama hanya berisi judul, tata letak defaultnya Judul. Selain itu, Judul dan isi.",
   "flows.actionInput.office.document.create.slides.item.notes.hint": "Catatan pembicara.",
   "flows.actionInput.office.document.create.slides.item.notes.label": "Catatan pembicara",
   "flows.actionInput.office.document.create.slides.label": "Slide",
-  "flows.actionInput.office.document.create.text.hint": "Dokumen biasa dan dokumen pintar mendukung Markdown. Pisahkan paragraf dengan baris kosong. Hanya dokumen pintar yang mendukung grup kolom.",
+  "flows.actionInput.office.document.create.text.hint":
+    "Dokumen biasa dan dokumen pintar mendukung Markdown. Pisahkan paragraf dengan baris kosong. Hanya dokumen pintar yang mendukung grup kolom.",
   "flows.actionInput.office.document.create.text.label": "Isi",
-  "flows.actionInput.office.document.export.callback.hint": "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
-  "flows.actionInput.office.document.export.folder.hint": "Secara default, di folder dokumen. null berarti folder teratas File saya.",
-  "flows.actionInput.office.document.export.format.hint": "Default ekspor adalah XLSX untuk spreadsheet dan tabel pintar, DOCX untuk dokumen, serta PPTX untuk presentasi dan papan tulis. PDF tetap PDF.",
+  "flows.actionInput.office.document.export.callback.hint":
+    "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
+  "flows.actionInput.office.document.export.folder.hint":
+    "Secara default, di folder dokumen. null berarti folder teratas File saya.",
+  "flows.actionInput.office.document.export.format.hint":
+    "Default ekspor adalah XLSX untuk spreadsheet dan tabel pintar, DOCX untuk dokumen, serta PPTX untuk presentasi dan papan tulis. PDF tetap PDF.",
   "flows.actionInput.office.document.export.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.document.export.name.hint": "Defaultnya nama dokumen dengan ekstensi formatnya.",
-  "flows.actionInput.office.document.export.part.hint": "Untuk CSV atau TSV, pilih lembar atau tabel berdasarkan nama. Defaultnya yang pertama.",
+  "flows.actionInput.office.document.export.part.hint":
+    "Untuk CSV atau TSV, pilih lembar atau tabel berdasarkan nama. Defaultnya yang pertama.",
   "flows.actionInput.office.document.export.part.label": "Nama sheet atau tabel",
   "flows.actionInput.office.document.locale.get.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.document.locale.update.calculationLocale.hint": "Tag wilayah BCP 47, misalnya de-DE.",
-  "flows.actionInput.office.document.locale.update.calculationTimeZone.hint": "Mesin saat ini tidak mendukung perubahan zona waktu. Hanya zona yang ada yang diterima.",
-  "flows.actionInput.office.document.locale.update.contentLanguage.hint": "Tag bahasa BCP 47 seperti zh-CN atau und bila bahasa tidak diketahui.",
+  "flows.actionInput.office.document.locale.update.calculationTimeZone.hint":
+    "Mesin saat ini tidak mendukung perubahan zona waktu. Hanya zona yang ada yang diterima.",
+  "flows.actionInput.office.document.locale.update.contentLanguage.hint":
+    "Tag bahasa BCP 47 seperti zh-CN atau und bila bahasa tidak diketahui.",
   "flows.actionInput.office.document.locale.update.expectedVersion.hint": "Versi yang akan diubah.",
   "flows.actionInput.office.document.locale.update.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.export.get.id.hint": "ID file yang dikembalikan saat ekspor.",
-  "flows.actionInput.office.image.isolate.data.hint": "Gambar asli PNG, JPEG, atau WebP dalam Base64. Abaikan jika sourceFileId diberikan.",
-  "flows.actionInput.office.image.isolate.expectedRevision.hint": "Revisi tersimpan yang tepat dari dokumen atau presentasi tujuan.",
-  "flows.actionInput.office.image.isolate.id.hint": "ID dokumen, dokumen pintar, atau presentasi untuk memeriksa akses dan revisi sebelum menghapus latar, opsional.",
+  "flows.actionInput.office.image.isolate.data.hint":
+    "Gambar asli PNG, JPEG, atau WebP dalam Base64. Abaikan jika sourceFileId diberikan.",
+  "flows.actionInput.office.image.isolate.expectedRevision.hint":
+    "Revisi tersimpan yang tepat dari dokumen atau presentasi tujuan.",
+  "flows.actionInput.office.image.isolate.id.hint":
+    "ID dokumen, dokumen pintar, atau presentasi untuk memeriksa akses dan revisi sebelum menghapus latar, opsional.",
   "flows.actionInput.office.image.isolate.mediaType.hint": "Jenis media yang cocok dengan data gambar.",
   "flows.actionInput.office.image.isolate.shape.hint": "Defaultnya persegi, bisa juga lanskap atau potret.",
-  "flows.actionInput.office.image.isolate.sourceFileId.hint": "ID opsional file PNG, JPEG, atau WebP di Drive yang dapat Anda baca.",
-  "flows.actionInput.office.image.isolate.subject.hint": "Jelaskan subjek latar depan yang ingin dipertahankan, misalnya cangkir kopi merah.",
+  "flows.actionInput.office.image.isolate.sourceFileId.hint":
+    "ID opsional file PNG, JPEG, atau WebP di Drive yang dapat Anda baca.",
+  "flows.actionInput.office.image.isolate.subject.hint":
+    "Jelaskan subjek latar depan yang ingin dipertahankan, misalnya cangkir kopi merah.",
   "flows.actionInput.office.mention.create.cell.hint": "Alamat sel, misalnya B2.",
-  "flows.actionInput.office.mention.create.elementId.hint": "Tentukan bentuk, kotak teks, atau placeholder. Dalam dokumen, sebutan secara default masuk ke teks utama.",
+  "flows.actionInput.office.mention.create.elementId.hint":
+    "Tentukan bentuk, kotak teks, atau placeholder. Dalam dokumen, sebutan secara default masuk ke teks utama.",
   "flows.actionInput.office.mention.create.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.mention.create.pageId.hint": "ID slide dari presentasi.",
   "flows.actionInput.office.mention.create.person.hint": "ID orang tersebut di direktori.",
-  "flows.actionInput.office.mention.create.replace.hint": "Masukkan teks persis yang akan diganti dengan sebutan atau teks baru. Isi salah satu saja.",
-  "flows.actionInput.office.mention.create.share.hint": "Jika orang yang disebut tidak dapat membaca file, berikan peran ini setelah sebutan dipublikasikan. Draf tinjauan tidak memberikan akses.",
-  "flows.actionInput.office.mention.create.sheetId.hint": "ID lembar kerja dari daftar rentang. Defaultnya lembar pertama.",
-  "flows.actionInput.office.mention.create.text.hint": "Satu baris sebelum sebutan di akhir. Jangan gabungkan dengan penggantian teks.",
-  "flows.actionInput.office.mention.create.withoutNotifying.hint": "Sebut orang ini tanpa pernah mengirimkan notifikasi kepadanya.",
+  "flows.actionInput.office.mention.create.replace.hint":
+    "Masukkan teks persis yang akan diganti dengan sebutan atau teks baru. Isi salah satu saja.",
+  "flows.actionInput.office.mention.create.share.hint":
+    "Jika orang yang disebut tidak dapat membaca file, berikan peran ini setelah sebutan dipublikasikan. Draf tinjauan tidak memberikan akses.",
+  "flows.actionInput.office.mention.create.sheetId.hint":
+    "ID lembar kerja dari daftar rentang. Defaultnya lembar pertama.",
+  "flows.actionInput.office.mention.create.text.hint":
+    "Satu baris sebelum sebutan di akhir. Jangan gabungkan dengan penggantian teks.",
+  "flows.actionInput.office.mention.create.withoutNotifying.hint":
+    "Sebut orang ini tanpa pernah mengirimkan notifikasi kepadanya.",
   "flows.actionInput.office.mention.list.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.mention.preference.set.quiet.hint": "Bisukan sebutan baru di editor Office.",
   "flows.actionInput.office.part.explain.file.hint": "Ambil ID dokumen dari daftar file.",
   "flows.actionInput.office.part.explain.part.hint": "Ambil ID dari daftar bagian yang dilindungi.",
   "flows.actionInput.office.part.grant.file.hint": "Ambil ID dokumen dari daftar file.",
   "flows.actionInput.office.part.grant.part.hint": "Ambil ID dari daftar bagian yang dilindungi.",
-  "flows.actionInput.office.part.grant.subject.hint": "Pilih pengguna, akun layanan, grup, semua anggota organisasi, atau kumpulan orang yang dikelola modul.",
-  "flows.actionInput.office.part.grant.subject.kind.hint": "Pilih pengguna, grup, semua anggota, peran organisasi, audiens organisasi, atau percakapan chat.",
+  "flows.actionInput.office.part.grant.subject.hint":
+    "Pilih pengguna, akun layanan, grup, semua anggota organisasi, atau kumpulan orang yang dikelola modul.",
+  "flows.actionInput.office.part.grant.subject.kind.hint":
+    "Pilih pengguna, grup, semua anggota, peran organisasi, audiens organisasi, atau percakapan chat.",
   "flows.actionInput.office.part.list.file.hint": "Ambil ID dokumen dari daftar file.",
-  "flows.actionInput.office.part.protect.edit.hint": "Izinkan semua editor atau hanya pengatur perlindungan, orang yang ditunjuk, dan pemilik file untuk mengedit.",
+  "flows.actionInput.office.part.protect.edit.hint":
+    "Izinkan semua editor atau hanya pengatur perlindungan, orang yang ditunjuk, dan pemilik file untuk mengedit.",
   "flows.actionInput.office.part.protect.file.hint": "Ambil ID dokumen dari daftar file.",
   "flows.actionInput.office.part.protect.name.hint": "Nama yang ditampilkan dalam daftar bagian yang dilindungi.",
-  "flows.actionInput.office.part.protect.object.entity.hint": "Tentukan jenis entitas dokumen, misalnya tabel, gambar, atau rentang khusus.",
+  "flows.actionInput.office.part.protect.object.entity.hint":
+    "Tentukan jenis entitas dokumen, misalnya tabel, gambar, atau rentang khusus.",
   "flows.actionInput.office.part.protect.object.entity.label": "Jenis entitas dokumen",
   "flows.actionInput.office.part.protect.object.hint": "Objek dalam dokumen selain spreadsheet.",
-  "flows.actionInput.office.part.protect.object.id.hint": "ID asli objek atau nomor paragraf atau bagian mulai dari 1. Kosongkan untuk melindungi semua master dan tata letak.",
-  "flows.actionInput.office.part.protect.object.in.hint": "Halaman, tabel, header, footer, atau catatan yang memuat objek.",
+  "flows.actionInput.office.part.protect.object.id.hint":
+    "ID asli objek atau nomor paragraf atau bagian mulai dari 1. Kosongkan untuk melindungi semua master dan tata letak.",
+  "flows.actionInput.office.part.protect.object.in.hint":
+    "Halaman, tabel, header, footer, atau catatan yang memuat objek.",
   "flows.actionInput.office.part.protect.object.on.hint": "Jenis halaman tempat elemen berada. Defaultnya slide.",
   "flows.actionInput.office.part.protect.object.on.label": "Jenis halaman",
   "flows.actionInput.office.part.protect.people.hint": "Orang selain Anda yang boleh mengedit.",
-  "flows.actionInput.office.part.protect.people.item.kind.hint": "Pilih pengguna, grup, semua anggota, peran organisasi, audiens organisasi, atau percakapan chat.",
-  "flows.actionInput.office.part.protect.people.itemHint": "Pilih pengguna, akun layanan, grup, semua anggota organisasi, atau kumpulan orang yang dikelola modul.",
-  "flows.actionInput.office.part.protect.range.hint": "Rentang sel, misalnya A1:C10. Jika hanya sheet yang ditentukan, seluruh sheet dilindungi.",
+  "flows.actionInput.office.part.protect.people.item.kind.hint":
+    "Pilih pengguna, grup, semua anggota, peran organisasi, audiens organisasi, atau percakapan chat.",
+  "flows.actionInput.office.part.protect.people.itemHint":
+    "Pilih pengguna, akun layanan, grup, semua anggota organisasi, atau kumpulan orang yang dikelola modul.",
+  "flows.actionInput.office.part.protect.range.hint":
+    "Rentang sel, misalnya A1:C10. Jika hanya sheet yang ditentukan, seluruh sheet dilindungi.",
   "flows.actionInput.office.part.protect.sheet.hint": "Masukkan nama sheet.",
   "flows.actionInput.office.part.request.file.hint": "Ambil ID dokumen dari daftar file.",
   "flows.actionInput.office.part.request.part.hint": "Ambil ID dari daftar bagian yang dilindungi.",
   "flows.actionInput.office.part.revoke.file.hint": "Ambil ID dokumen dari daftar file.",
   "flows.actionInput.office.part.revoke.part.hint": "Ambil ID dari daftar bagian yang dilindungi.",
-  "flows.actionInput.office.part.revoke.subject.hint": "Pilih pengguna, akun layanan, grup, semua anggota organisasi, atau kumpulan orang yang dikelola modul.",
-  "flows.actionInput.office.part.revoke.subject.kind.hint": "Pilih pengguna, grup, semua anggota, peran organisasi, audiens organisasi, atau percakapan chat.",
+  "flows.actionInput.office.part.revoke.subject.hint":
+    "Pilih pengguna, akun layanan, grup, semua anggota organisasi, atau kumpulan orang yang dikelola modul.",
+  "flows.actionInput.office.part.revoke.subject.kind.hint":
+    "Pilih pengguna, grup, semua anggota, peran organisasi, audiens organisasi, atau percakapan chat.",
   "flows.actionInput.office.part.unprotect.file.hint": "Ambil ID dokumen dari daftar file.",
   "flows.actionInput.office.part.unprotect.part.hint": "Ambil ID dari daftar bagian yang dilindungi.",
-  "flows.actionInput.office.part.update.edit.hint": "Izinkan semua editor atau hanya pengatur perlindungan, orang yang ditunjuk, dan pemilik file untuk mengedit.",
+  "flows.actionInput.office.part.update.edit.hint":
+    "Izinkan semua editor atau hanya pengatur perlindungan, orang yang ditunjuk, dan pemilik file untuk mengedit.",
   "flows.actionInput.office.part.update.file.hint": "Ambil ID dokumen dari daftar file.",
   "flows.actionInput.office.part.update.part.hint": "Ambil ID dari daftar bagian yang dilindungi.",
-  "flows.actionInput.office.presentation.generate.at.hint": "Posisi slide baru pertama mulai dari 1. Defaultnya di akhir.",
-  "flows.actionInput.office.presentation.generate.expectedRevision.hint": "Revisi tersimpan persis seperti yang Anda lihat di presentasi yang ada.",
-  "flows.actionInput.office.presentation.generate.folder.hint": "Folder atau drive bersama tujuan. Defaultnya di direktori utama.",
-  "flows.actionInput.office.presentation.generate.id.hint": "Presentasi tujuan penambahan slide. Kosongkan untuk membuat yang baru.",
-  "flows.actionInput.office.presentation.generate.instructions.hint": "Petunjuk awal untuk menentukan gaya bahasa dan audiens.",
+  "flows.actionInput.office.presentation.generate.at.hint":
+    "Posisi slide baru pertama mulai dari 1. Defaultnya di akhir.",
+  "flows.actionInput.office.presentation.generate.expectedRevision.hint":
+    "Revisi tersimpan persis seperti yang Anda lihat di presentasi yang ada.",
+  "flows.actionInput.office.presentation.generate.folder.hint":
+    "Folder atau drive bersama tujuan. Defaultnya di direktori utama.",
+  "flows.actionInput.office.presentation.generate.id.hint":
+    "Presentasi tujuan penambahan slide. Kosongkan untuk membuat yang baru.",
+  "flows.actionInput.office.presentation.generate.instructions.hint":
+    "Petunjuk awal untuk menentukan gaya bahasa dan audiens.",
   "flows.actionInput.office.presentation.generate.name.hint": "Nama file baru secara default mengikuti judul kerangka.",
-  "flows.actionInput.office.presentation.generate.outline.hint": "Kerangka yang disetujui, baik hasil awal maupun hasil revisi.",
+  "flows.actionInput.office.presentation.generate.outline.hint":
+    "Kerangka yang disetujui, baik hasil awal maupun hasil revisi.",
   "flows.actionInput.office.presentation.generate.outline.slides.hint": "Urutkan slide yang akan ditambahkan.",
-  "flows.actionInput.office.presentation.generate.outline.slides.item.points.hint": "Satu poin singkat slide per baris.",
+  "flows.actionInput.office.presentation.generate.outline.slides.item.points.hint":
+    "Satu poin singkat slide per baris.",
   "flows.actionInput.office.presentation.generate.outline.title.hint": "Judul presentasi.",
-  "flows.actionInput.office.presentation.generate.sources.hint": "ID dokumen, dokumen pintar, atau presentasi yang dapat Anda baca. Konten terlindungi tidak diizinkan. Defaultnya maksimal 5 file. Organisasi membatasi jumlah yang dibaca dari setiap file.",
-  "flows.actionInput.office.presentation.outline.instructions.hint": "Jelaskan topik, audiens, dan persyaratan presentasi lainnya.",
-  "flows.actionInput.office.presentation.outline.outline.hint": "Kerangka saat ini untuk disusun ulang sesuai petunjuk baru.",
+  "flows.actionInput.office.presentation.generate.sources.hint":
+    "ID dokumen, dokumen pintar, atau presentasi yang dapat Anda baca. Konten terlindungi tidak diizinkan. Defaultnya maksimal 5 file. Organisasi membatasi jumlah yang dibaca dari setiap file.",
+  "flows.actionInput.office.presentation.outline.instructions.hint":
+    "Jelaskan topik, audiens, dan persyaratan presentasi lainnya.",
+  "flows.actionInput.office.presentation.outline.outline.hint":
+    "Kerangka saat ini untuk disusun ulang sesuai petunjuk baru.",
   "flows.actionInput.office.presentation.outline.outline.slides.hint": "Urutkan slide yang akan ditambahkan.",
   "flows.actionInput.office.presentation.outline.outline.slides.item.points.hint": "Satu poin singkat slide per baris.",
   "flows.actionInput.office.presentation.outline.outline.title.hint": "Judul presentasi.",
-  "flows.actionInput.office.presentation.outline.slides.hint": "Jika kosong, jumlah slide mengikuti petunjuk atau ditentukan model. Batas default organisasi adalah 20.",
+  "flows.actionInput.office.presentation.outline.slides.hint":
+    "Jika kosong, jumlah slide mengikuti petunjuk atau ditentukan model. Batas default organisasi adalah 20.",
   "flows.actionInput.office.presentation.outline.slides.label": "Jumlah slide",
-  "flows.actionInput.office.presentation.outline.sources.hint": "ID dokumen, dokumen pintar, atau presentasi yang dapat Anda baca. Konten terlindungi tidak diizinkan. Defaultnya maksimal 5 file. Organisasi membatasi jumlah yang dibaca dari setiap file.",
+  "flows.actionInput.office.presentation.outline.sources.hint":
+    "ID dokumen, dokumen pintar, atau presentasi yang dapat Anda baca. Konten terlindungi tidak diizinkan. Defaultnya maksimal 5 file. Organisasi membatasi jumlah yang dibaca dari setiap file.",
   "flows.actionInput.office.range.append.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.range.append.name.hint": "ID rentang bernama tetap berlaku setelah namanya diubah. Gunakan ID ini atau ID tabel.",
-  "flows.actionInput.office.range.append.record.hint": "Teks, angka, atau nilai boolean per judul kolom. Kolom yang dilewati tetap kosong.",
-  "flows.actionInput.office.range.append.sheet.hint": "Ambil ID lembar dari daftar rentang. ID tetap berlaku setelah nama diubah.",
-  "flows.actionInput.office.range.append.stamp.hint": "Judul kolom yang diisi server dengan waktu perubahan dalam format ISO 8601.",
-  "flows.actionInput.office.range.append.table.hint": "Ambil ID tabel dari daftar rentang. Pilih ID ini atau ID rentang bernama, salah satu saja.",
+  "flows.actionInput.office.range.append.name.hint":
+    "ID rentang bernama tetap berlaku setelah namanya diubah. Gunakan ID ini atau ID tabel.",
+  "flows.actionInput.office.range.append.record.hint":
+    "Teks, angka, atau nilai boolean per judul kolom. Kolom yang dilewati tetap kosong.",
+  "flows.actionInput.office.range.append.sheet.hint":
+    "Ambil ID lembar dari daftar rentang. ID tetap berlaku setelah nama diubah.",
+  "flows.actionInput.office.range.append.stamp.hint":
+    "Judul kolom yang diisi server dengan waktu perubahan dalam format ISO 8601.",
+  "flows.actionInput.office.range.append.table.hint":
+    "Ambil ID tabel dari daftar rentang. Pilih ID ini atau ID rentang bernama, salah satu saja.",
   "flows.actionInput.office.range.list.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.range.name.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.range.name.name.hint": "Hanya huruf, angka, dan garis bawah. Jangan gunakan alamat sel. Kosongkan agar dibuat otomatis.",
+  "flows.actionInput.office.range.name.name.hint":
+    "Hanya huruf, angka, dan garis bawah. Jangan gunakan alamat sel. Kosongkan agar dibuat otomatis.",
   "flows.actionInput.office.range.name.range.hint": "Rentang seperti A5:C20 dengan judul kolom di baris pertama.",
   "flows.actionInput.office.range.name.sheet.hint": "Nama sheet. Defaultnya sheet pertama.",
   "flows.actionInput.office.range.read.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.range.read.name.hint": "ID rentang bernama tetap berlaku setelah namanya diubah. Gunakan ID ini atau ID tabel.",
-  "flows.actionInput.office.range.read.sheet.hint": "Ambil ID lembar dari daftar rentang. ID tetap berlaku setelah nama diubah.",
-  "flows.actionInput.office.range.read.table.hint": "Ambil ID tabel dari daftar rentang. Pilih ID ini atau ID rentang bernama, salah satu saja.",
+  "flows.actionInput.office.range.read.name.hint":
+    "ID rentang bernama tetap berlaku setelah namanya diubah. Gunakan ID ini atau ID tabel.",
+  "flows.actionInput.office.range.read.sheet.hint":
+    "Ambil ID lembar dari daftar rentang. ID tetap berlaku setelah nama diubah.",
+  "flows.actionInput.office.range.read.table.hint":
+    "Ambil ID tabel dari daftar rentang. Pilih ID ini atau ID rentang bernama, salah satu saja.",
   "flows.actionInput.office.range.remove.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.range.remove.name.hint": "ID rentang bernama dari daftar rentang.",
   "flows.actionInput.office.range.try.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.range.try.name.hint": "ID rentang bernama tetap berlaku setelah namanya diubah. Gunakan ID ini atau ID tabel.",
-  "flows.actionInput.office.range.try.record.hint": "Teks, angka, atau nilai boolean per judul kolom. Teks tetap utuh meski diawali =.",
-  "flows.actionInput.office.range.try.sheet.hint": "Ambil ID lembar dari daftar rentang. ID tetap berlaku setelah nama diubah.",
+  "flows.actionInput.office.range.try.name.hint":
+    "ID rentang bernama tetap berlaku setelah namanya diubah. Gunakan ID ini atau ID tabel.",
+  "flows.actionInput.office.range.try.record.hint":
+    "Teks, angka, atau nilai boolean per judul kolom. Teks tetap utuh meski diawali =.",
+  "flows.actionInput.office.range.try.sheet.hint":
+    "Ambil ID lembar dari daftar rentang. ID tetap berlaku setelah nama diubah.",
   "flows.actionInput.office.range.try.stamp.hint": "Pilih judul kolom yang otomatis diisi waktu server.",
-  "flows.actionInput.office.range.try.table.hint": "Ambil ID tabel dari daftar rentang. Pilih ID ini atau ID rentang bernama, salah satu saja.",
+  "flows.actionInput.office.range.try.table.hint":
+    "Ambil ID tabel dari daftar rentang. Pilih ID ini atau ID rentang bernama, salah satu saja.",
   "flows.actionInput.office.review.get.id.hint": "Ambil ID dokumen dari daftar file.",
-  "flows.actionInput.office.review.update.expectedVersion.hint": "Versi yang diubah. Isi 0 jika setelan belum pernah diubah.",
+  "flows.actionInput.office.review.update.expectedVersion.hint":
+    "Versi yang diubah. Isi 0 jika setelan belum pernah diubah.",
   "flows.actionInput.office.review.update.id.hint": "Ambil ID dokumen dari daftar file.",
-  "flows.actionInput.office.review.update.reviewers.hint": "ID orang yang boleh menggabungkan selain pengelola dokumen. Izin edit tetap diperlukan saat menggabungkan.",
+  "flows.actionInput.office.review.update.reviewers.hint":
+    "ID orang yang boleh menggabungkan selain pengelola dokumen. Izin edit tetap diperlukan saat menggabungkan.",
   "flows.actionInput.office.sheet.ai.cell.apply.hint": "Secara default hasil perhitungan ditulis ke sheet.",
   "flows.actionInput.office.sheet.ai.cell.cell.hint": "Satu sel tujuan seperti C2 atau satu rentang.",
-  "flows.actionInput.office.sheet.ai.cell.contextRange.hint": "Rentang konteks opsional seperti A2:B5. Jika jumlah baris sama, tiap baris dipasangkan sesuai urutan.",
-  "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint": "Revisi spreadsheet tersimpan yang harus cocok sebelum penulisan.",
+  "flows.actionInput.office.sheet.ai.cell.contextRange.hint":
+    "Rentang konteks opsional seperti A2:B5. Jika jumlah baris sama, tiap baris dipasangkan sesuai urutan.",
+  "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint":
+    "Revisi spreadsheet tersimpan yang harus cocok sebelum penulisan.",
   "flows.actionInput.office.sheet.ai.cell.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.sheet.ai.cell.prompt.hint": "Prompt untuk sel atau rentang tujuan. Kosongkan untuk menghitung rumus =AI(...) yang ada di rentang atau sheet.",
-  "flows.actionInput.office.sheet.ai.cell.range.hint": "Rentang hitung massal seperti C2:C5 atau rentang pencarian rumus =AI().",
+  "flows.actionInput.office.sheet.ai.cell.prompt.hint":
+    "Prompt untuk sel atau rentang tujuan. Kosongkan untuk menghitung rumus =AI(...) yang ada di rentang atau sheet.",
+  "flows.actionInput.office.sheet.ai.cell.range.hint":
+    "Rentang hitung massal seperti C2:C5 atau rentang pencarian rumus =AI().",
   "flows.actionInput.office.sheet.ai.cell.sheet.hint": "Nama sheet. Defaultnya sheet pertama.",
-  "flows.actionInput.office.sheet.canvas.apply.hint": "Defaultnya hanya pratinjau. Setelah disempurnakan, hasil dapat ditulis ke buku kerja.",
-  "flows.actionInput.office.sheet.canvas.canvas.accentColor.hint": "Warna aksen heksadesimal opsional, seperti #1A73E8.",
-  "flows.actionInput.office.sheet.canvas.canvas.hint": "Kanvas yang ada untuk disempurnakan sesuai petunjuk atau langsung diterapkan.",
+  "flows.actionInput.office.sheet.canvas.apply.hint":
+    "Defaultnya hanya pratinjau. Setelah disempurnakan, hasil dapat ditulis ke buku kerja.",
+  "flows.actionInput.office.sheet.canvas.canvas.accentColor.hint":
+    "Warna aksen heksadesimal opsional, seperti #1A73E8.",
+  "flows.actionInput.office.sheet.canvas.canvas.hint":
+    "Kanvas yang ada untuk disempurnakan sesuai petunjuk atau langsung diterapkan.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.hint": "Blok ringkasan KPI di atas.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.formula.hint": "Rumus perhitungan KPI yang diawali =.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.label.hint": "Nama indikator.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.value.hint": "Nilai tetap indikator jika tidak ada rumus.",
   "flows.actionInput.office.sheet.canvas.canvas.sheetName.hint": "Nama sheet tujuan.",
-  "flows.actionInput.office.sheet.canvas.canvas.summary.hint": "Jelaskan secara singkat apa yang dilacak kanvas spreadsheet.",
-  "flows.actionInput.office.sheet.canvas.canvas.tables.hint": "Tabel data terstruktur dengan judul kolom, baris, dan rumus.",
-  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint": "Teks, angka, boolean, null, atau rumus yang diawali =.",
+  "flows.actionInput.office.sheet.canvas.canvas.summary.hint":
+    "Jelaskan secara singkat apa yang dilacak kanvas spreadsheet.",
+  "flows.actionInput.office.sheet.canvas.canvas.tables.hint":
+    "Tabel data terstruktur dengan judul kolom, baris, dan rumus.",
+  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint":
+    "Teks, angka, boolean, null, atau rumus yang diawali =.",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.label": "Baris tabel",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.title.hint": "Judul bagian tabel.",
   "flows.actionInput.office.sheet.canvas.canvas.title.hint": "Judul kanvas spreadsheet.",
-  "flows.actionInput.office.sheet.canvas.expectedRevision.hint": "Jika menentukan spreadsheet, masukkan revisi tersimpan yang tepat.",
+  "flows.actionInput.office.sheet.canvas.expectedRevision.hint":
+    "Jika menentukan spreadsheet, masukkan revisi tersimpan yang tepat.",
   "flows.actionInput.office.sheet.canvas.folder.hint": "ID folder atau drive bersama tujuan saat membuat file.",
   "flows.actionInput.office.sheet.canvas.id.hint": "ID opsional spreadsheet yang ada untuk menerapkan kanvas.",
-  "flows.actionInput.office.sheet.canvas.instructions.hint": "Jelaskan kanvas spreadsheet yang diinginkan atau perbaikan yang diperlukan.",
+  "flows.actionInput.office.sheet.canvas.instructions.hint":
+    "Jelaskan kanvas spreadsheet yang diinginkan atau perbaikan yang diperlukan.",
   "flows.actionInput.office.sheet.canvas.name.hint": "Nama file buku kerja baru.",
-  "flows.actionInput.office.sheet.canvas.sources.hint": "ID opsional dokumen Drive, dokumen cerdas, atau presentasi yang dapat Anda baca sebagai sumber.",
+  "flows.actionInput.office.sheet.canvas.sources.hint":
+    "ID opsional dokumen Drive, dokumen cerdas, atau presentasi yang dapat Anda baca sebagai sumber.",
   "flows.actionInput.office.sheet.cell.get.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.sheet.cell.set.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.sheet.generate.apply.hint": "Secara default menulis ke buku kerja atau membuat file. Nonaktifkan untuk pratinjau saja.",
+  "flows.actionInput.office.sheet.generate.apply.hint":
+    "Secara default menulis ke buku kerja atau membuat file. Nonaktifkan untuk pratinjau saja.",
   "flows.actionInput.office.sheet.generate.cell.hint": "Sel kiri atas tabel. Defaultnya A1.",
-  "flows.actionInput.office.sheet.generate.expectedRevision.hint": "Jika menentukan spreadsheet, masukkan revisi tersimpan yang tepat.",
+  "flows.actionInput.office.sheet.generate.expectedRevision.hint":
+    "Jika menentukan spreadsheet, masukkan revisi tersimpan yang tepat.",
   "flows.actionInput.office.sheet.generate.folder.hint": "ID folder atau drive bersama tujuan saat membuat file.",
   "flows.actionInput.office.sheet.generate.id.hint": "ID spreadsheet yang ada. Kosongkan untuk membuat yang baru.",
-  "flows.actionInput.office.sheet.generate.instructions.hint": "Jelaskan tabel, kolom, data, dan rumus yang akan dibuat.",
+  "flows.actionInput.office.sheet.generate.instructions.hint":
+    "Jelaskan tabel, kolom, data, dan rumus yang akan dibuat.",
   "flows.actionInput.office.sheet.generate.name.hint": "Nama file spreadsheet baru.",
   "flows.actionInput.office.sheet.generate.plan.headers.hint": "Judul kolom sesuai urutan.",
-  "flows.actionInput.office.sheet.generate.plan.hint": "Terapkan rencana yang ditinjau di pratinjau tanpa memanggil model lagi.",
-  "flows.actionInput.office.sheet.generate.plan.rows.hint": "Baris data dan total. Gunakan rumus asli seperti =SUM(B2:B5).",
-  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint": "Teks, angka, boolean, null, atau rumus yang diawali =.",
+  "flows.actionInput.office.sheet.generate.plan.hint":
+    "Terapkan rencana yang ditinjau di pratinjau tanpa memanggil model lagi.",
+  "flows.actionInput.office.sheet.generate.plan.rows.hint":
+    "Baris data dan total. Gunakan rumus asli seperti =SUM(B2:B5).",
+  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint":
+    "Teks, angka, boolean, null, atau rumus yang diawali =.",
   "flows.actionInput.office.sheet.generate.plan.sheetName.hint": "Masukkan nama sheet.",
   "flows.actionInput.office.sheet.generate.plan.summary.hint": "Deskripsi singkat tabel dan rumus yang dihasilkan.",
   "flows.actionInput.office.sheet.generate.plan.title.hint": "Judul spreadsheet atau tabel yang dihasilkan.",
   "flows.actionInput.office.sheet.generate.sheet.hint": "Nama sheet tujuan saat menulis ke buku kerja yang ada.",
-  "flows.actionInput.office.sheet.generate.sources.hint": "ID opsional dokumen Drive, dokumen cerdas, atau presentasi yang dapat Anda baca sebagai sumber.",
-  "flows.actionInput.office.sheet.import.currency.hint": "Kode ISO 4217 jika beberapa mata uang memakai simbol yang sama.",
+  "flows.actionInput.office.sheet.generate.sources.hint":
+    "ID opsional dokumen Drive, dokumen cerdas, atau presentasi yang dapat Anda baca sebagai sumber.",
+  "flows.actionInput.office.sheet.import.currency.hint":
+    "Kode ISO 4217 jika beberapa mata uang memakai simbol yang sama.",
   "flows.actionInput.office.sheet.import.data.hint": "Masukkan data file dalam Base64 atau teks, pilih salah satu.",
-  "flows.actionInput.office.sheet.import.dateOrder.hint": "Urutan tanggal disimpulkan dari file. Jika ambigu, Anda akan ditanya.",
-  "flows.actionInput.office.sheet.import.decimalSeparator.hint": "Disimpulkan dari angka dalam file. Jika tidak pasti, Anda akan ditanya.",
-  "flows.actionInput.office.sheet.import.delimiter.hint": "Koma, titik koma, garis vertikal, atau tab. Defaultnya deteksi otomatis.",
-  "flows.actionInput.office.sheet.import.encoding.hint": "Enkode seperti UTF-8, GB18030, GBK, atau Big5. Jika deteksi otomatis gagal, digunakan enkode yang umum di wilayah tersebut.",
-  "flows.actionInput.office.sheet.import.folder.hint": "Folder atau drive bersama tujuan. Defaultnya di direktori utama File saya.",
+  "flows.actionInput.office.sheet.import.dateOrder.hint":
+    "Urutan tanggal disimpulkan dari file. Jika ambigu, Anda akan ditanya.",
+  "flows.actionInput.office.sheet.import.decimalSeparator.hint":
+    "Disimpulkan dari angka dalam file. Jika tidak pasti, Anda akan ditanya.",
+  "flows.actionInput.office.sheet.import.delimiter.hint":
+    "Koma, titik koma, garis vertikal, atau tab. Defaultnya deteksi otomatis.",
+  "flows.actionInput.office.sheet.import.encoding.hint":
+    "Enkode seperti UTF-8, GB18030, GBK, atau Big5. Jika deteksi otomatis gagal, digunakan enkode yang umum di wilayah tersebut.",
+  "flows.actionInput.office.sheet.import.folder.hint":
+    "Folder atau drive bersama tujuan. Defaultnya di direktori utama File saya.",
   "flows.actionInput.office.sheet.import.header.hint": "Otomatis mendeteksi apakah baris pertama berisi judul kolom.",
   "flows.actionInput.office.sheet.import.header.label": "Gunakan baris pertama sebagai header",
-  "flows.actionInput.office.sheet.import.leadingZeros.hint": "Secara default teks tetap 00123. Sebagai angka, nilainya 123.",
+  "flows.actionInput.office.sheet.import.leadingZeros.hint":
+    "Secara default teks tetap 00123. Sebagai angka, nilainya 123.",
   "flows.actionInput.office.sheet.import.name.hint": "Nama spreadsheet baru.",
-  "flows.actionInput.office.sheet.import.preview.currency.hint": "Kode ISO 4217 jika beberapa mata uang memakai simbol yang sama.",
-  "flows.actionInput.office.sheet.import.preview.data.hint": "Masukkan data file dalam Base64 atau teks, pilih salah satu.",
-  "flows.actionInput.office.sheet.import.preview.dateOrder.hint": "Urutan tanggal disimpulkan dari file. Jika ambigu, Anda akan ditanya.",
-  "flows.actionInput.office.sheet.import.preview.decimalSeparator.hint": "Disimpulkan dari angka dalam file. Jika tidak pasti, Anda akan ditanya.",
-  "flows.actionInput.office.sheet.import.preview.delimiter.hint": "Koma, titik koma, garis vertikal, atau tab. Defaultnya deteksi otomatis.",
-  "flows.actionInput.office.sheet.import.preview.encoding.hint": "Enkode seperti UTF-8, GB18030, GBK, atau Big5. Jika deteksi otomatis gagal, digunakan enkode yang umum di wilayah tersebut.",
-  "flows.actionInput.office.sheet.import.preview.header.hint": "Otomatis mendeteksi apakah baris pertama berisi judul kolom.",
+  "flows.actionInput.office.sheet.import.preview.currency.hint":
+    "Kode ISO 4217 jika beberapa mata uang memakai simbol yang sama.",
+  "flows.actionInput.office.sheet.import.preview.data.hint":
+    "Masukkan data file dalam Base64 atau teks, pilih salah satu.",
+  "flows.actionInput.office.sheet.import.preview.dateOrder.hint":
+    "Urutan tanggal disimpulkan dari file. Jika ambigu, Anda akan ditanya.",
+  "flows.actionInput.office.sheet.import.preview.decimalSeparator.hint":
+    "Disimpulkan dari angka dalam file. Jika tidak pasti, Anda akan ditanya.",
+  "flows.actionInput.office.sheet.import.preview.delimiter.hint":
+    "Koma, titik koma, garis vertikal, atau tab. Defaultnya deteksi otomatis.",
+  "flows.actionInput.office.sheet.import.preview.encoding.hint":
+    "Enkode seperti UTF-8, GB18030, GBK, atau Big5. Jika deteksi otomatis gagal, digunakan enkode yang umum di wilayah tersebut.",
+  "flows.actionInput.office.sheet.import.preview.header.hint":
+    "Otomatis mendeteksi apakah baris pertama berisi judul kolom.",
   "flows.actionInput.office.sheet.import.preview.header.label": "Gunakan baris pertama sebagai header",
-  "flows.actionInput.office.sheet.import.preview.leadingZeros.hint": "Secara default teks tetap 00123. Sebagai angka, nilainya 123.",
-  "flows.actionInput.office.sheet.import.preview.quote.hint": "Karakter kutip atau tanpa kutip. Defaultnya kutip ganda.",
+  "flows.actionInput.office.sheet.import.preview.leadingZeros.hint":
+    "Secara default teks tetap 00123. Sebagai angka, nilainya 123.",
+  "flows.actionInput.office.sheet.import.preview.quote.hint":
+    "Karakter kutip atau tanpa kutip. Defaultnya kutip ganda.",
   "flows.actionInput.office.sheet.import.preview.quote.label": "Karakter tanda kutip",
   "flows.actionInput.office.sheet.import.preview.text.hint": "Jika file sudah berupa teks, masukkan isinya.",
-  "flows.actionInput.office.sheet.import.preview.thousandsSeparator.hint": "Defaultnya simbol setempat atau simbol yang berbeda dari pemisah desimal.",
+  "flows.actionInput.office.sheet.import.preview.thousandsSeparator.hint":
+    "Defaultnya simbol setempat atau simbol yang berbeda dari pemisah desimal.",
   "flows.actionInput.office.sheet.import.quote.hint": "Karakter kutip atau tanpa kutip. Defaultnya kutip ganda.",
   "flows.actionInput.office.sheet.import.quote.label": "Karakter tanda kutip",
   "flows.actionInput.office.sheet.import.text.hint": "Jika file sudah berupa teks, masukkan isinya.",
-  "flows.actionInput.office.sheet.import.thousandsSeparator.hint": "Defaultnya simbol setempat atau simbol yang berbeda dari pemisah desimal.",
-  "flows.actionInput.office.sheet.proofread.accepted.hint": "Terapkan penggantian yang disetujui pada teks asli sel tanpa memanggil model lagi.",
-  "flows.actionInput.office.sheet.proofread.apply.hint": "Defaultnya hanya saran untuk ditinjau. Anda dapat menulisnya ke sheet.",
+  "flows.actionInput.office.sheet.import.thousandsSeparator.hint":
+    "Defaultnya simbol setempat atau simbol yang berbeda dari pemisah desimal.",
+  "flows.actionInput.office.sheet.proofread.accepted.hint":
+    "Terapkan penggantian yang disetujui pada teks asli sel tanpa memanggil model lagi.",
+  "flows.actionInput.office.sheet.proofread.apply.hint":
+    "Defaultnya hanya saran untuk ditinjau. Anda dapat menulisnya ke sheet.",
   "flows.actionInput.office.sheet.proofread.expectedRevision.hint": "Revisi tersimpan spreadsheet yang tepat.",
   "flows.actionInput.office.sheet.proofread.focus.hint": "Fokus koreksi opsional, seperti ejaan atau istilah.",
   "flows.actionInput.office.sheet.proofread.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.sheet.proofread.range.hint": "Rentang A1 opsional. Defaultnya memeriksa rentang yang digunakan di sheet.",
+  "flows.actionInput.office.sheet.proofread.range.hint":
+    "Rentang A1 opsional. Defaultnya memeriksa rentang yang digunakan di sheet.",
   "flows.actionInput.office.sheet.proofread.sheet.hint": "Nama sheet. Defaultnya sheet pertama.",
   "flows.actionInput.office.sheet.read.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.sheet.read.includeSheets.hint": "Secara default mencakup nama sheet serta jumlah baris dan kolom.",
+  "flows.actionInput.office.sheet.read.includeSheets.hint":
+    "Secara default mencakup nama sheet serta jumlah baris dan kolom.",
   "flows.actionInput.office.sheet.read.range.hint": "Rentang seperti A1:D20 atau B2. Defaultnya membaca seluruh sheet.",
   "flows.actionInput.office.sheet.read.sheet.hint": "Defaultnya sheet pertama.",
-  "flows.actionInput.office.sheet.read.sheetId.hint": "ID tetap sheet. Jika nama juga diisi, keduanya harus merujuk ke sheet yang sama.",
-  "flows.actionInput.office.sheet.reshape.at.hint": "Baris mulai dari 1, kolom memakai huruf. Penyisipan sebelum posisi, penghapusan mulai dari posisi itu.",
+  "flows.actionInput.office.sheet.read.sheetId.hint":
+    "ID tetap sheet. Jika nama juga diisi, keduanya harus merujuk ke sheet yang sama.",
+  "flows.actionInput.office.sheet.reshape.at.hint":
+    "Baris mulai dari 1, kolom memakai huruf. Penyisipan sebelum posisi, penghapusan mulai dari posisi itu.",
   "flows.actionInput.office.sheet.reshape.count.hint": "Jumlah baris atau kolom. Defaultnya 1.",
   "flows.actionInput.office.sheet.reshape.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.sheet.reshape.name.hint": "Nama baru saat menambah atau mengganti nama sheet.",
   "flows.actionInput.office.sheet.reshape.sheet.hint": "Defaultnya sheet pertama.",
-  "flows.actionInput.office.sheet.revise.apply.hint": "Secara default perubahan yang disarankan diterapkan ke buku kerja.",
-  "flows.actionInput.office.sheet.revise.edits.hint": "Blok perubahan yang ditinjau di pratinjau dapat langsung diterapkan.",
+  "flows.actionInput.office.sheet.revise.apply.hint":
+    "Secara default perubahan yang disarankan diterapkan ke buku kerja.",
+  "flows.actionInput.office.sheet.revise.edits.hint":
+    "Blok perubahan yang ditinjau di pratinjau dapat langsung diterapkan.",
   "flows.actionInput.office.sheet.revise.edits.item.cell.hint": "Alamat sel kiri atas blok yang diubah, misalnya B2.",
   "flows.actionInput.office.sheet.revise.edits.item.rows.hint": "Baris pengganti mulai dari sel yang ditentukan.",
-  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint": "Teks, angka, boolean, null, atau rumus yang diawali =.",
+  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint":
+    "Teks, angka, boolean, null, atau rumus yang diawali =.",
   "flows.actionInput.office.sheet.revise.expectedRevision.hint": "Revisi tersimpan spreadsheet yang tepat.",
   "flows.actionInput.office.sheet.revise.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.sheet.revise.instructions.hint": "Jelaskan cara mengubah rentang pilihan atau sheet.",
-  "flows.actionInput.office.sheet.revise.range.hint": "Rentang A1 opsional. Defaultnya rentang yang digunakan di sheet.",
+  "flows.actionInput.office.sheet.revise.range.hint":
+    "Rentang A1 opsional. Defaultnya rentang yang digunakan di sheet.",
   "flows.actionInput.office.sheet.revise.sheet.hint": "Nama sheet. Defaultnya sheet pertama.",
   "flows.actionInput.office.sheet.revise.summary.hint": "Ringkasan opsional perubahan yang telah ditinjau.",
   "flows.actionInput.office.sheet.write.cell.hint": "Sel kiri atas, misalnya B2. Defaultnya A1.",
-  "flows.actionInput.office.sheet.write.expectedWorktree.hint": "Tulis hanya ke pohon kerja terbuka yang ditentukan. Hentikan jika tujuannya file utama atau pohon lain.",
+  "flows.actionInput.office.sheet.write.expectedWorktree.hint":
+    "Tulis hanya ke pohon kerja terbuka yang ditentukan. Hentikan jika tujuannya file utama atau pohon lain.",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "ID salinan kerja yang ditentukan",
   "flows.actionInput.office.sheet.write.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.sheet.write.rows.hint": "Baris dari atas ke bawah, sel dari kiri ke kanan.",
-  "flows.actionInput.office.sheet.write.sheet.hint": "Defaultnya sheet pertama. Jika nama tidak ditemukan, sheet baru dibuat.",
-  "flows.actionInput.office.skill.read.resource.hint": "Defaultnya SKILL.md atau jalur relatif yang ditautkan di panduan.",
+  "flows.actionInput.office.sheet.write.sheet.hint":
+    "Defaultnya sheet pertama. Jika nama tidak ditemukan, sheet baru dibuat.",
+  "flows.actionInput.office.skill.read.resource.hint":
+    "Defaultnya SKILL.md atau jalur relatif yang ditautkan di panduan.",
   "flows.actionInput.office.skill.read.start.hint": "Baca hanya cuplikan untuk memulai dan memverifikasi tugas.",
   "flows.actionInput.office.skill.read.unit.label": "Kategori panduan",
   "flows.actionInput.office.skill.read.unit.option.base": "Tabel pintar",
@@ -4727,44 +6187,59 @@ export default {
   "flows.actionInput.office.skill.read.unit.option.cross-unit-formula": "Formula antarfile",
   "flows.actionInput.office.skill.read.unit.option.embed": "Konten tersemat",
   "flows.actionInput.office.slide.add.at.hint": "Posisi slide baru pertama mulai dari 1. Defaultnya di akhir.",
-  "flows.actionInput.office.slide.add.expectedWorktree.hint": "Tulis hanya ke pohon kerja terbuka yang ditentukan. Hentikan jika tujuannya file utama atau pohon lain.",
+  "flows.actionInput.office.slide.add.expectedWorktree.hint":
+    "Tulis hanya ke pohon kerja terbuka yang ditentukan. Hentikan jika tujuannya file utama atau pohon lain.",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "ID salinan kerja yang ditentukan",
   "flows.actionInput.office.slide.add.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.slide.add.slides.hint": "Urutkan slide yang akan ditambahkan.",
   "flows.actionInput.office.slide.add.slides.item.body.hint": "Satu paragraf per baris, ditampilkan sebagai poin.",
-  "flows.actionInput.office.slide.add.slides.item.layout.hint": "Jika slide pertama hanya berisi judul, tata letak defaultnya Judul. Selain itu, Judul dan isi.",
+  "flows.actionInput.office.slide.add.slides.item.layout.hint":
+    "Jika slide pertama hanya berisi judul, tata letak defaultnya Judul. Selain itu, Judul dan isi.",
   "flows.actionInput.office.slide.add.slides.item.notes.hint": "Catatan pembicara.",
   "flows.actionInput.office.slide.add.slides.item.notes.label": "Catatan pembicara",
-  "flows.actionInput.office.slide.change.bullets.hint": "Ubah tiap paragraf yang ditinjau menjadi poin tanpa mengubah daftar yang ada.",
+  "flows.actionInput.office.slide.change.bullets.hint":
+    "Ubah tiap paragraf yang ditinjau menjadi poin tanpa mengubah daftar yang ada.",
   "flows.actionInput.office.slide.change.change.option.duplicate": "Duplikasikan slide",
   "flows.actionInput.office.slide.change.element.hint": "ID elemen untuk mengatur teks atau menghapus elemen.",
   "flows.actionInput.office.slide.change.expectedRevision.hint": "Revisi tersimpan presentasi yang tepat.",
   "flows.actionInput.office.slide.change.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.slide.change.paragraphs.hint": "Paragraf dan segmen teks berformat sesuai urutan asli.",
-  "flows.actionInput.office.slide.change.placement.hint": "Defaultnya mengganti elemen. Anda dapat mempertahankannya dan menambahkan kotak teks berisi paragraf di bawahnya.",
+  "flows.actionInput.office.slide.change.placement.hint":
+    "Defaultnya mengganti elemen. Anda dapat mempertahankannya dan menambahkan kotak teks berisi paragraf di bawahnya.",
   "flows.actionInput.office.slide.change.placement.option.below": "Di bawah",
-  "flows.actionInput.office.slide.change.slide.hint": "ID slide atau nomor mulai dari 1. String dicocokkan dengan ID terlebih dahulu.",
+  "flows.actionInput.office.slide.change.slide.hint":
+    "ID slide atau nomor mulai dari 1. String dicocokkan dengan ID terlebih dahulu.",
   "flows.actionInput.office.slide.change.text.hint": "Atur judul, isi, catatan, atau teks. Satu poin per baris isi.",
   "flows.actionInput.office.slide.change.to.hint": "Nomor slide setelah dipindahkan, mulai dari 1.",
   "flows.actionInput.office.slide.change.to.label": "Nomor halaman tujuan",
-  "flows.actionInput.office.slide.compile.expectedRevision.hint": "Hanya saat mengedit presentasi yang ada jika revisi tersimpan diketahui persis. Jangan gunakan stempel waktu atau nomor halaman.",
+  "flows.actionInput.office.slide.compile.expectedRevision.hint":
+    "Hanya saat mengedit presentasi yang ada jika revisi tersimpan diketahui persis. Jangan gunakan stempel waktu atau nomor halaman.",
   "flows.actionInput.office.slide.compile.id.hint": "ID file presentasi tujuan.",
   "flows.actionInput.office.slide.compile.notes.label": "Catatan pembicara",
-  "flows.actionInput.office.slide.compile.svg.hint": "SVG mandiri seukuran slide, default 960 × 540. Mendukung bentuk, jalur, dan teks tanpa pengaturan jarak huruf, jarak kata, atau aset eksternal.",
+  "flows.actionInput.office.slide.compile.svg.hint":
+    "SVG mandiri seukuran slide, default 960 × 540. Mendukung bentuk, jalur, dan teks tanpa pengaturan jarak huruf, jarak kata, atau aset eksternal.",
   "flows.actionInput.office.slide.compile.svg.label": "Kode sumber SVG slide",
-  "flows.actionInput.office.slide.draft.expectedRevision.hint": "Revisi tersimpan persis seperti yang Anda lihat di presentasi yang ada.",
+  "flows.actionInput.office.slide.draft.expectedRevision.hint":
+    "Revisi tersimpan persis seperti yang Anda lihat di presentasi yang ada.",
   "flows.actionInput.office.slide.draft.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.slide.draft.instructions.hint": "Jelaskan isi slide atau perubahan pada slide saat ini.",
-  "flows.actionInput.office.slide.draft.slideId.hint": "ID asli slide yang diubah. Kosongkan untuk membuat draf slide baru.",
-  "flows.actionInput.office.slide.draft.sources.hint": "ID dokumen, dokumen pintar, atau presentasi yang dapat Anda baca. Konten terlindungi tidak diizinkan. Defaultnya maksimal 5 file. Organisasi membatasi jumlah yang dibaca dari setiap file.",
-  "flows.actionInput.office.slide.illustrate.expectedRevision.hint": "Jika menentukan presentasi, masukkan revisi tersimpan yang tepat.",
+  "flows.actionInput.office.slide.draft.slideId.hint":
+    "ID asli slide yang diubah. Kosongkan untuk membuat draf slide baru.",
+  "flows.actionInput.office.slide.draft.sources.hint":
+    "ID dokumen, dokumen pintar, atau presentasi yang dapat Anda baca. Konten terlindungi tidak diizinkan. Defaultnya maksimal 5 file. Organisasi membatasi jumlah yang dibaca dari setiap file.",
+  "flows.actionInput.office.slide.illustrate.expectedRevision.hint":
+    "Jika menentukan presentasi, masukkan revisi tersimpan yang tepat.",
   "flows.actionInput.office.slide.illustrate.id.hint": "ID opsional presentasi untuk ilustrasi ini.",
   "flows.actionInput.office.slide.illustrate.prompt.hint": "Jelaskan apa yang harus ditampilkan dalam ilustrasi.",
-  "flows.actionInput.office.slide.illustrate.shape.hint": "Default slide adalah lanskap. Anda juga dapat memilih persegi atau potret.",
+  "flows.actionInput.office.slide.illustrate.shape.hint":
+    "Default slide adalah lanskap. Anda juga dapat memilih persegi atau potret.",
   "flows.actionInput.office.slide.illustrate.slideId.hint": "ID asli slide tujuan jika presentasi ditentukan.",
-  "flows.actionInput.office.slide.illustrate.style.hint": "Gaya opsional seperti ilustrasi datar, cat air, atau fotorealistik.",
-  "flows.actionInput.office.slide.illustrate.useSlideContext.hint": "Jika presentasi dan slide ditentukan, teks slide dapat digunakan sebagai konteks ilustrasi.",
-  "flows.actionInput.office.slide.image.place.alt.hint": "Teks alternatif atau nama elemen yang telah dibersihkan, opsional.",
+  "flows.actionInput.office.slide.illustrate.style.hint":
+    "Gaya opsional seperti ilustrasi datar, cat air, atau fotorealistik.",
+  "flows.actionInput.office.slide.illustrate.useSlideContext.hint":
+    "Jika presentasi dan slide ditentukan, teks slide dapat digunakan sebagai konteks ilustrasi.",
+  "flows.actionInput.office.slide.image.place.alt.hint":
+    "Teks alternatif atau nama elemen yang telah dibersihkan, opsional.",
   "flows.actionInput.office.slide.image.place.data.hint": "Gambar PNG, JPEG, atau WebP yang dienkode dalam Base64.",
   "flows.actionInput.office.slide.image.place.expectedRevision.hint": "Revisi tersimpan presentasi yang tepat.",
   "flows.actionInput.office.slide.image.place.height.hint": "Tinggi dalam poin.",
@@ -4775,19 +6250,25 @@ export default {
   "flows.actionInput.office.slide.image.place.top.hint": "Posisi atas dalam poin.",
   "flows.actionInput.office.slide.image.place.width.hint": "Lebar dalam poin.",
   "flows.actionInput.office.slide.narrate.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.slide.narrate.includeAudio.hint": "Secara default menyintesis dan mengembalikan audio Base64 untuk tiap slide.",
+  "flows.actionInput.office.slide.narrate.includeAudio.hint":
+    "Secara default menyintesis dan mengembalikan audio Base64 untuk tiap slide.",
   "flows.actionInput.office.slide.narrate.language.hint": "Tag bahasa BCP 47 opsional, misalnya en-US.",
-  "flows.actionInput.office.slide.narrate.slideId.hint": "Untuk menarasikan satu slide, masukkan ID asli atau nomornya mulai dari 1.",
+  "flows.actionInput.office.slide.narrate.slideId.hint":
+    "Untuk menarasikan satu slide, masukkan ID asli atau nomornya mulai dari 1.",
   "flows.actionInput.office.slide.narrate.voice.hint": "Nama suara opsional yang ditawarkan model yang dikonfigurasi.",
   "flows.actionInput.office.slide.place.expectedRevision.hint": "Revisi tersimpan presentasi yang tepat.",
   "flows.actionInput.office.slide.place.id.hint": "Ambil ID file tujuan dari daftar file.",
   "flows.actionInput.office.slide.place.slide.body.hint": "Satu paragraf per baris, ditampilkan sebagai poin.",
-  "flows.actionInput.office.slide.place.slide.layout.hint": "Jika slide pertama hanya berisi judul, tata letak defaultnya Judul. Selain itu, Judul dan isi.",
+  "flows.actionInput.office.slide.place.slide.layout.hint":
+    "Jika slide pertama hanya berisi judul, tata letak defaultnya Judul. Selain itu, Judul dan isi.",
   "flows.actionInput.office.slide.place.slide.notes.hint": "Catatan pembicara.",
   "flows.actionInput.office.slide.place.slide.notes.label": "Catatan pembicara",
-  "flows.actionInput.office.slide.place.slideId.hint": "ID asli slide yang akan diganti atau disisipi slide baru sesudahnya.",
-  "flows.actionInput.office.slide.proofread.accepted.hint": "Terapkan penggantian yang disetujui pada teks asli slide tanpa memanggil model lagi.",
-  "flows.actionInput.office.slide.proofread.apply.hint": "Defaultnya hanya saran untuk ditinjau. Anda dapat menyimpannya ke presentasi.",
+  "flows.actionInput.office.slide.place.slideId.hint":
+    "ID asli slide yang akan diganti atau disisipi slide baru sesudahnya.",
+  "flows.actionInput.office.slide.proofread.accepted.hint":
+    "Terapkan penggantian yang disetujui pada teks asli slide tanpa memanggil model lagi.",
+  "flows.actionInput.office.slide.proofread.apply.hint":
+    "Defaultnya hanya saran untuk ditinjau. Anda dapat menyimpannya ke presentasi.",
   "flows.actionInput.office.slide.proofread.expectedRevision.hint": "Revisi tersimpan presentasi yang tepat.",
   "flows.actionInput.office.slide.proofread.focus.hint": "Fokus koreksi opsional, seperti ejaan atau nada.",
   "flows.actionInput.office.slide.proofread.id.hint": "Ambil ID file tujuan dari daftar file.",
@@ -4804,45 +6285,56 @@ export default {
   "flows.actionInput.office.template.builtin.hidden.kind.option.base": "Tabel pintar",
   "flows.actionInput.office.template.builtin.hidden.kind.option.board": "Papan tulis",
   "flows.actionInput.office.template.builtin.hidden.kind.option.form": "Formulir",
-  "flows.actionInput.office.template.builtin.hidden.managedOnly.hint": "Hanya kembalikan catatan penghapusan yang dapat Anda kelola beserta audiensnya.",
+  "flows.actionInput.office.template.builtin.hidden.managedOnly.hint":
+    "Hanya kembalikan catatan penghapusan yang dapat Anda kelola beserta audiensnya.",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.label": "Hanya tampilkan data yang dapat saya kelola",
   "flows.actionInput.office.template.org.cover.id.hint": "ID template.",
-  "flows.actionInput.office.template.org.cover.managedOnly.hint": "Hanya untuk pengguna yang dapat mengelola template ini, termasuk saat diarsipkan.",
+  "flows.actionInput.office.template.org.cover.managedOnly.hint":
+    "Hanya untuk pengguna yang dapat mengelola template ini, termasuk saat diarsipkan.",
   "flows.actionInput.office.template.org.cover.managedOnly.label": "Khusus administrator",
   "flows.actionInput.office.template.org.cover.version.hint": "Nomor versi template yang ditampilkan di galeri.",
   "flows.actionInput.office.template.org.list.category.hint": "Filter opsional menurut nama kategori.",
-  "flows.actionInput.office.template.org.list.includeArchived.hint": "Hanya admin yang dapat menyertakan template arsip. Secara default tidak disertakan.",
+  "flows.actionInput.office.template.org.list.includeArchived.hint":
+    "Hanya admin yang dapat menyertakan template arsip. Secara default tidak disertakan.",
   "flows.actionInput.office.template.org.list.kind.hint": "Filter opsional menurut jenis file.",
   "flows.actionInput.office.template.org.list.kind.option.base": "Tabel pintar",
   "flows.actionInput.office.template.org.list.kind.option.board": "Papan tulis",
-  "flows.actionInput.office.template.org.list.managedOnly.hint": "Tampilkan hanya template yang dapat Anda kelola, termasuk dari departemen lain yang diizinkan.",
+  "flows.actionInput.office.template.org.list.managedOnly.hint":
+    "Tampilkan hanya template yang dapat Anda kelola, termasuk dari departemen lain yang diizinkan.",
   "flows.actionInput.office.template.org.list.managedOnly.label": "Hanya tampilkan template yang dapat saya kelola",
   "flows.actionInput.office.template.org.list.typeId.hint": "Filter opsional menurut ID jenis template.",
   "flows.actionInput.office.template.org.use.folder.hint": "ID opsional folder atau drive bersama tujuan.",
   "flows.actionInput.office.template.org.use.id.hint": "ID template organisasi yang dipublikasikan.",
   "flows.actionInput.office.template.org.use.name.hint": "Nama file baru secara default mengikuti judul template.",
   "flows.actionInput.office.tool.result.id.hint": "ID tugas yang dikembalikan saat mengirim tugas Office.",
-  "flows.actionInput.office.tool.submit.capability.hint": "ID tindakan terinstal untuk membuat, membaca, atau mengedit dokumen Office.",
+  "flows.actionInput.office.tool.submit.capability.hint":
+    "ID tindakan terinstal untuk membuat, membaca, atau mengedit dokumen Office.",
   "flows.actionInput.office.tool.submit.input.hint": "Parameter dalam format biasa tindakan tujuan.",
   "flows.actionInput.office.version.current.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.version.snapshot.docVersion.hint": "Nomor versi Drive, misalnya versi 2 yang terlihat saat persetujuan file.",
+  "flows.actionInput.office.version.snapshot.docVersion.hint":
+    "Nomor versi Drive, misalnya versi 2 yang terlihat saat persetujuan file.",
   "flows.actionInput.office.version.snapshot.id.hint": "Ambil ID file tujuan dari daftar file.",
-  "flows.actionInput.office.version.snapshot.inlineParts.hint": "Sematkan konten file yang dirujuk dalam salinan mandiri. Diperlukan izin ekspor file sumber.",
+  "flows.actionInput.office.version.snapshot.inlineParts.hint":
+    "Sematkan konten file yang dirujuk dalam salinan mandiri. Diperlukan izin ekspor file sumber.",
   "flows.actionInput.office.version.snapshot.inlineParts.label": "Sertakan file tersemat",
-  "flows.actionInput.office.version.snapshot.nativeRevision.hint": "Nomor revisi kolaborasi asli Univer yang akan dibuat.",
+  "flows.actionInput.office.version.snapshot.nativeRevision.hint":
+    "Nomor revisi kolaborasi asli Univer yang akan dibuat.",
   "flows.actionInput.office.version.snapshot.revision.hint": "Revisi konten tetap, ID versi, atau collab:<N>.",
   "flows.actionInput.office.worktree.discard.id.hint": "Ambil ID dokumen dari daftar file.",
   "flows.actionInput.office.worktree.discard.worktree.hint": "ID pohon kerja dari daftar pohon kerja.",
   "flows.actionInput.office.worktree.get.id.hint": "Ambil ID dokumen dari daftar file.",
   "flows.actionInput.office.worktree.get.worktree.hint": "ID pohon kerja dari daftar pohon kerja.",
   "flows.actionInput.office.worktree.list.id.hint": "Ambil ID dokumen dari daftar file.",
-  "flows.actionInput.office.worktree.merge.expectedRevision.hint": "Revisi dokumen utama yang menjadi acuan peninjauan.",
+  "flows.actionInput.office.worktree.merge.expectedRevision.hint":
+    "Revisi dokumen utama yang menjadi acuan peninjauan.",
   "flows.actionInput.office.worktree.merge.id.hint": "Ambil ID dokumen dari daftar file.",
   "flows.actionInput.office.worktree.merge.worktree.hint": "ID pohon kerja dari daftar pohon kerja.",
-  "flows.actionInput.office.worktree.open.fresh.hint": "Hentikan jika Anda sudah memiliki revisi yang sedang dikerjakan.",
+  "flows.actionInput.office.worktree.open.fresh.hint":
+    "Hentikan jika Anda sudah memiliki revisi yang sedang dikerjakan.",
   "flows.actionInput.office.worktree.open.fresh.label": "Hanya buat salinan kerja baru",
   "flows.actionInput.office.worktree.open.id.hint": "Ambil ID dokumen dari daftar file.",
-  "flows.actionInput.office.worktree.preview.content.hint": "Kembalikan juga seluruh dokumen gabungan. Buku kerja atau presentasi bisa berukuran besar.",
+  "flows.actionInput.office.worktree.preview.content.hint":
+    "Kembalikan juga seluruh dokumen gabungan. Buku kerja atau presentasi bisa berukuran besar.",
   "flows.actionInput.office.worktree.preview.id.hint": "Ambil ID dokumen dari daftar file.",
   "flows.actionInput.office.worktree.preview.worktree.hint": "ID pohon kerja dari daftar pohon kerja.",
   "flows.actionInput.office.worktree.review.id.hint": "Ambil ID dokumen dari daftar file.",
@@ -5646,42 +7138,65 @@ export default {
   "flows.actionInput.option.😢": "Sedih 😢",
   "flows.actionInput.option.😮": "Terkejut 😮",
   "flows.actionInput.option.🤔": "Berpikir 🤔",
-  "flows.actionInput.organization.adminscope.list.departmentId.hint": "Cari cakupan izin yang mencakup departemen berdasarkan ID-nya.",
-  "flows.actionInput.organization.adminscope.list.mine.hint": "Hanya kembalikan cakupan delegasi aktif yang berlaku untuk Anda.",
+  "flows.actionInput.organization.adminscope.list.departmentId.hint":
+    "Cari cakupan izin yang mencakup departemen berdasarkan ID-nya.",
+  "flows.actionInput.organization.adminscope.list.mine.hint":
+    "Hanya kembalikan cakupan delegasi aktif yang berlaku untuk Anda.",
   "flows.actionInput.organization.adminscope.list.principalId.hint": "Filter cakupan menurut ID pengguna atau grup.",
   "flows.actionInput.organization.department.get.id.hint": "ID departemen dari daftar departemen.",
-  "flows.actionInput.organization.department.list.includeArchived.hint": "Departemen yang diarsipkan tidak disertakan secara default.",
-  "flows.actionInput.organization.department.list.parentId.hint": "ID departemen untuk subdepartemen langsung, null untuk tingkat teratas. Abaikan untuk melihat semua.",
-  "flows.actionInput.organization.department.list.search.hint": "Filter menurut nama, kode, atau jalur tampilan departemen tanpa membedakan huruf besar dan kecil.",
+  "flows.actionInput.organization.department.list.includeArchived.hint":
+    "Departemen yang diarsipkan tidak disertakan secara default.",
+  "flows.actionInput.organization.department.list.parentId.hint":
+    "ID departemen untuk subdepartemen langsung, null untuk tingkat teratas. Abaikan untuk melihat semua.",
+  "flows.actionInput.organization.department.list.search.hint":
+    "Filter menurut nama, kode, atau jalur tampilan departemen tanpa membedakan huruf besar dan kecil.",
   "flows.actionInput.organization.department.members.id.hint": "ID departemen yang anggotanya akan ditampilkan.",
-  "flows.actionInput.organization.department.members.includeDescendants.hint": "Anggota subdepartemen disertakan secara default.",
-  "flows.actionInput.organization.directory.export.departmentId.hint": "Filter anggota yang diekspor menurut ID departemen yang terlihat.",
-  "flows.actionInput.organization.directory.export.includeDescendants.hint": "Filter departemen secara default menyertakan subdepartemen.",
-  "flows.actionInput.organization.directory.profile.update.customAttributes.hint": "Pasangan kunci dan nilai atribut direktori khusus. Nilai null menghapus kunci.",
-  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint": "Hanya admin yang dapat mengatur apakah anggota biasa melihat orang ini dalam pencarian dan kartu direktori.",
-  "flows.actionInput.organization.directory.profile.update.location.hint": "Kantor atau lokasi kerja. Biarkan kosong atau isi null untuk menghapus.",
-  "flows.actionInput.organization.directory.profile.update.phone.hint": "Telepon kantor. Biarkan kosong atau isi null untuk menghapus.",
-  "flows.actionInput.organization.directory.profile.update.reading.hint": "Pelafalan nama dalam pinyin, kana, atau huruf Latin. Biarkan kosong atau isi null untuk menghapus.",
-  "flows.actionInput.organization.directory.profile.update.title.hint": "Jabatan. Biarkan kosong atau isi null untuk menghapus.",
-  "flows.actionInput.organization.directory.profile.update.userId.hint": "ID pengguna anggota tujuan. Defaultnya ID Anda.",
-  "flows.actionInput.organization.group.browse.filter.hint": "Lihat grup yang dapat ditemukan, yang Anda ikuti, atau yang Anda kelola.",
+  "flows.actionInput.organization.department.members.includeDescendants.hint":
+    "Anggota subdepartemen disertakan secara default.",
+  "flows.actionInput.organization.directory.export.departmentId.hint":
+    "Filter anggota yang diekspor menurut ID departemen yang terlihat.",
+  "flows.actionInput.organization.directory.export.includeDescendants.hint":
+    "Filter departemen secara default menyertakan subdepartemen.",
+  "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
+    "Pasangan kunci dan nilai atribut direktori khusus. Nilai null menghapus kunci.",
+  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
+    "Hanya admin yang dapat mengatur apakah anggota biasa melihat orang ini dalam pencarian dan kartu direktori.",
+  "flows.actionInput.organization.directory.profile.update.location.hint":
+    "Kantor atau lokasi kerja. Biarkan kosong atau isi null untuk menghapus.",
+  "flows.actionInput.organization.directory.profile.update.phone.hint":
+    "Telepon kantor. Biarkan kosong atau isi null untuk menghapus.",
+  "flows.actionInput.organization.directory.profile.update.reading.hint":
+    "Pelafalan nama dalam pinyin, kana, atau huruf Latin. Biarkan kosong atau isi null untuk menghapus.",
+  "flows.actionInput.organization.directory.profile.update.title.hint":
+    "Jabatan. Biarkan kosong atau isi null untuk menghapus.",
+  "flows.actionInput.organization.directory.profile.update.userId.hint":
+    "ID pengguna anggota tujuan. Defaultnya ID Anda.",
+  "flows.actionInput.organization.group.browse.filter.hint":
+    "Lihat grup yang dapat ditemukan, yang Anda ikuti, atau yang Anda kelola.",
   "flows.actionInput.organization.group.browse.filter.option.managed": "Grup yang saya kelola",
   "flows.actionInput.organization.group.browse.query.hint": "Cari berdasarkan nama, email, atau deskripsi grup.",
   "flows.actionInput.organization.group.create.avatarPng.hint": "Avatar grup PNG 96 × 96 piksel dalam Base64.",
   "flows.actionInput.organization.group.create.avatarPng.label": "Avatar grup",
   "flows.actionInput.organization.group.create.email.hint": "Email opsional ini didahulukan daripada nama singkat.",
   "flows.actionInput.organization.group.create.initialMembers.label": "Anggota awal",
-  "flows.actionInput.organization.group.create.settings.archiveVisibility.hint": "Pilih siapa yang dapat membaca arsip pesan grup.",
-  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint": "Aktifkan penugasan, pelacakan status, dan catatan penyelesaian di kotak masuk bersama.",
-  "flows.actionInput.organization.group.create.settings.discoverable.hint": "Apakah nonanggota dapat menemukan grup ini di Semua grup?",
-  "flows.actionInput.organization.group.create.settings.distributionEnabled.hint": "Distribusikan pesan kepada penerima alamat email grup?",
-  "flows.actionInput.organization.group.create.settings.joinPolicy.hint": "Pilih bergabung bebas, dengan persetujuan, atau hanya dengan undangan.",
+  "flows.actionInput.organization.group.create.settings.archiveVisibility.hint":
+    "Pilih siapa yang dapat membaca arsip pesan grup.",
+  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint":
+    "Aktifkan penugasan, pelacakan status, dan catatan penyelesaian di kotak masuk bersama.",
+  "flows.actionInput.organization.group.create.settings.discoverable.hint":
+    "Apakah nonanggota dapat menemukan grup ini di Semua grup?",
+  "flows.actionInput.organization.group.create.settings.distributionEnabled.hint":
+    "Distribusikan pesan kepada penerima alamat email grup?",
+  "flows.actionInput.organization.group.create.settings.joinPolicy.hint":
+    "Pilih bergabung bebas, dengan persetujuan, atau hanya dengan undangan.",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.ask": "Minta bergabung",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.invited_only": "Hanya dengan undangan",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.open": "Siapa saja dapat bergabung",
-  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint": "Tanpa moderasi, hanya pesan anggota baru, atau semua pesan.",
+  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint":
+    "Tanpa moderasi, hanya pesan anggota baru, atau semua pesan.",
   "flows.actionInput.organization.group.create.settings.postPolicy.hint": "Pilih siapa yang dapat memposting di grup.",
-  "flows.actionInput.organization.group.create.slug.hint": "Jika email tidak diisi, alamat dibuat dari nama singkat ini dan domain terverifikasi.",
+  "flows.actionInput.organization.group.create.slug.hint":
+    "Jika email tidak diisi, alamat dibuat dari nama singkat ini dan domain terverifikasi.",
   "flows.actionInput.organization.group.create.subscription.label": "Metode langganan email",
   "flows.actionInput.organization.group.create.subscription.option.abridged": "Ringkasan harian",
   "flows.actionInput.organization.group.create.subscription.option.digest": "Kumpulan harian",
@@ -5707,45 +7222,71 @@ export default {
   "flows.actionInput.organization.group.preference.update.subscription.option.none": "Tanpa email",
   "flows.actionInput.organization.group.preference.update.visit.label": "Catat kunjungan ini",
   "flows.actionInput.organization.group.recipients.id.label": "ID grup",
-  "flows.actionInput.organization.group.settings.update.avatarPng.hint": "Avatar PNG 96 × 96 piksel dalam Base64. Isi null untuk menghapus avatar khusus dan menampilkan kembali foto anggota yang terlihat.",
+  "flows.actionInput.organization.group.settings.update.avatarPng.hint":
+    "Avatar PNG 96 × 96 piksel dalam Base64. Isi null untuk menghapus avatar khusus dan menampilkan kembali foto anggota yang terlihat.",
   "flows.actionInput.organization.group.settings.update.avatarPng.label": "Avatar grup",
   "flows.actionInput.organization.group.settings.update.id.label": "ID grup",
-  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint": "Pilih siapa yang dapat membaca arsip pesan grup.",
-  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint": "Aktifkan penugasan, pelacakan status, dan catatan penyelesaian di kotak masuk bersama.",
-  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint": "Apakah nonanggota dapat menemukan grup ini di Semua grup?",
-  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint": "Distribusikan pesan kepada penerima alamat email grup?",
-  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint": "Pilih bergabung bebas, dengan persetujuan, atau hanya dengan undangan.",
+  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint":
+    "Pilih siapa yang dapat membaca arsip pesan grup.",
+  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint":
+    "Aktifkan penugasan, pelacakan status, dan catatan penyelesaian di kotak masuk bersama.",
+  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint":
+    "Apakah nonanggota dapat menemukan grup ini di Semua grup?",
+  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint":
+    "Distribusikan pesan kepada penerima alamat email grup?",
+  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint":
+    "Pilih bergabung bebas, dengan persetujuan, atau hanya dengan undangan.",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.ask": "Minta bergabung",
-  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.invited_only": "Hanya dengan undangan",
+  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.invited_only":
+    "Hanya dengan undangan",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.open": "Siapa saja dapat bergabung",
-  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint": "Tanpa moderasi, hanya pesan anggota baru, atau semua pesan.",
-  "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint": "Pilih siapa yang dapat memposting di grup.",
-  "flows.actionInput.organization.invitation.enter.destination.id.hint": "Dokumen atau ruang Chat di organisasi yang akan Anda ikuti.",
+  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint":
+    "Tanpa moderasi, hanya pesan anggota baru, atau semua pesan.",
+  "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint":
+    "Pilih siapa yang dapat memposting di grup.",
+  "flows.actionInput.organization.invitation.enter.destination.id.hint":
+    "Dokumen atau ruang Chat di organisasi yang akan Anda ikuti.",
   "flows.actionInput.organization.member.list.activeOnly.label": "Tampilkan anggota aktif saja",
   "flows.actionInput.organization.member.list.department.label": "ID departemen",
-  "flows.actionInput.organization.member.list.responsibilitiesFor.hint": "Masukkan ID anggota untuk mengambil hanya anggota itu beserta tanggung jawab kerja dan grupnya. Khusus admin tanpa batasan cakupan.",
-  "flows.actionInput.organization.member.list.responsibilitiesFor.label": "ID anggota yang tanggung jawabnya akan diperiksa",
-  "flows.actionInput.organization.orgchart.get.departmentId.hint": "Filter bagan organisasi menurut departemen yang terlihat untuk melihat kepala dan awal jalur pelaporan.",
-  "flows.actionInput.organization.orgchart.get.userId.hint": "ID pengguna di pusat jalur pelaporan. Jika pengguna dan departemen kosong, ID Anda digunakan.",
+  "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
+    "Masukkan ID anggota untuk mengambil hanya anggota itu beserta tanggung jawab kerja dan grupnya. Khusus admin tanpa batasan cakupan.",
+  "flows.actionInput.organization.member.list.responsibilitiesFor.label":
+    "ID anggota yang tanggung jawabnya akan diperiksa",
+  "flows.actionInput.organization.orgchart.get.departmentId.hint":
+    "Filter bagan organisasi menurut departemen yang terlihat untuk melihat kepala dan awal jalur pelaporan.",
+  "flows.actionInput.organization.orgchart.get.userId.hint":
+    "ID pengguna di pusat jalur pelaporan. Jika pengguna dan departemen kosong, ID Anda digunakan.",
   "flows.actionInput.organization.people.get.ids.hint": "ID yang akan dibaca.",
-  "flows.actionInput.organization.people.search.among.hint": "Dahulukan pengguna yang sudah ada di sini tanpa memperluas visibilitas.",
-  "flows.actionInput.organization.people.search.ids.hint": "Hanya entri yang terlihat dengan ID tersebut. Daftar kosong tidak menghasilkan kecocokan.",
+  "flows.actionInput.organization.people.search.among.hint":
+    "Dahulukan pengguna yang sudah ada di sini tanpa memperluas visibilitas.",
+  "flows.actionInput.organization.people.search.ids.hint":
+    "Hanya entri yang terlihat dengan ID tersebut. Daftar kosong tidak menghasilkan kecocokan.",
   "flows.actionInput.organization.people.search.kinds.hint": "Pilih jenis yang diterima di sini. Defaultnya semua.",
   "flows.actionInput.organization.people.search.limit.hint": "Jumlah maksimum hasil, defaultnya 20.",
-  "flows.actionInput.organization.people.search.offset.hint": "Lewati sejumlah hasil yang terlihat dalam urutan yang sama. Defaultnya 0.",
-  "flows.actionInput.organization.people.search.query.hint": "Jika kosong, tampilkan anggota di sini, lalu kontak terbaru dan direktori.",
-  "flows.actionInput.organization.people.search.recent.hint": "Berikutnya kolaborator terbaru, mulai dari yang paling baru, tanpa memperluas visibilitas.",
-  "flows.actionInput.organization.people.update.reading.hint": "Pelafalan nama seperti Wang Xiaoming. Kosongkan untuk menghapus.",
+  "flows.actionInput.organization.people.search.offset.hint":
+    "Lewati sejumlah hasil yang terlihat dalam urutan yang sama. Defaultnya 0.",
+  "flows.actionInput.organization.people.search.query.hint":
+    "Jika kosong, tampilkan anggota di sini, lalu kontak terbaru dan direktori.",
+  "flows.actionInput.organization.people.search.recent.hint":
+    "Berikutnya kolaborator terbaru, mulai dari yang paling baru, tanpa memperluas visibilitas.",
+  "flows.actionInput.organization.people.update.reading.hint":
+    "Pelafalan nama seperti Wang Xiaoming. Kosongkan untuk menghapus.",
   "flows.actionInput.organization.people.update.userId.hint": "Anggota pemilik nama yang dilafalkan. Defaultnya Anda.",
   "flows.actionInput.organization.role.get.id.hint": "ID peran organisasi.",
-  "flows.actionInput.organization.role.list.search.hint": "Filter menurut nama atau deskripsi peran tanpa membedakan huruf besar dan kecil.",
-  "flows.actionInput.organization.role.resolve.departmentId.hint": "ID departemen tujuan. Abaikan atau isi null untuk memakai nilai default di akar organisasi.",
+  "flows.actionInput.organization.role.list.search.hint":
+    "Filter menurut nama atau deskripsi peran tanpa membedakan huruf besar dan kecil.",
+  "flows.actionInput.organization.role.resolve.departmentId.hint":
+    "ID departemen tujuan. Abaikan atau isi null untuk memakai nilai default di akar organisasi.",
   "flows.actionInput.organization.role.resolve.roleId.hint": "ID peran organisasi yang akan dicari pemegangnya.",
-  "flows.actionInput.organization.role.resolve.userId.hint": "Jika departemen tidak ditentukan, departemen utama anggota ini digunakan.",
-  "flows.actionInput.projects.identity.me.bindingTargets.hint": "Periksa hanya sumber daya yang ditentukan dan bisa dibaca. Kirim daftar kosong untuk peran saja atau abaikan untuk semua tautan yang terlihat.",
+  "flows.actionInput.organization.role.resolve.userId.hint":
+    "Jika departemen tidak ditentukan, departemen utama anggota ini digunakan.",
+  "flows.actionInput.projects.identity.me.bindingTargets.hint":
+    "Periksa hanya sumber daya yang ditentukan dan bisa dibaca. Kirim daftar kosong untuk peran saja atau abaikan untuk semua tautan yang terlihat.",
   "flows.actionInput.projects.identity.me.bindingTargets.label": "Cari sumber daya tertaut",
-  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint": "Nama tampilan opsional. Saat dikirim, nama file dari Drive digunakan.",
-  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint": "Nomor penyimpanan dari daftar versi file Drive.",
+  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint":
+    "Nama tampilan opsional. Saat dikirim, nama file dari Drive digunakan.",
+  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint":
+    "Nomor penyimpanan dari daftar versi file Drive.",
   "flows.actionInput.projects.project.bind.communication.item.label": "Nomor butir notulen",
   "flows.actionInput.projects.project.create.plan.baselines.label": "Rencana dasar tugas",
   "flows.actionInput.projects.project.create.plan.criteria.label": "Kriteria penerimaan",
@@ -5759,33 +7300,45 @@ export default {
   "flows.actionInput.projects.project.create.plan.milestones.label": "Tonggak",
   "flows.actionInput.projects.project.create.plan.objective.label": "Tujuan proyek",
   "flows.actionInput.projects.project.digest.summarize.label": "Buat ringkasan diskusi",
-  "flows.actionInput.projects.project.get.scheduleZone.hint": "Masukkan nama zona waktu IANA untuk jadwal tugas dan acara yang terlihat, beserta peserta chat grup tanpa pratinjau pesan.",
+  "flows.actionInput.projects.project.get.scheduleZone.hint":
+    "Masukkan nama zona waktu IANA untuk jadwal tugas dan acara yang terlihat, beserta peserta chat grup tanpa pratinjau pesan.",
   "flows.actionInput.projects.project.get.scheduleZone.label": "Zona waktu jadwal",
-  "flows.actionInput.projects.project.get.taskBindingsOnly.hint": "Saat memeriksa progres, kembalikan hanya tugas yang terlihat dan referensinya ke rencana. Lewati file, pesan, dan acara terkait.",
+  "flows.actionInput.projects.project.get.taskBindingsOnly.hint":
+    "Saat memeriksa progres, kembalikan hanya tugas yang terlihat dan referensinya ke rencana. Lewati file, pesan, dan acara terkait.",
   "flows.actionInput.projects.project.get.taskBindingsOnly.label": "Baca tugas tertaut saja",
-  "flows.actionInput.projects.project.list.cards.hint": "Kembalikan judul, ringkasan, dan tanggal tanpa membuka sumber tertaut. Saran proyek diprioritaskan jika aktif.",
+  "flows.actionInput.projects.project.list.cards.hint":
+    "Kembalikan judul, ringkasan, dan tanggal tanpa membuka sumber tertaut. Saran proyek diprioritaskan jika aktif.",
   "flows.actionInput.projects.project.list.cards.label": "Tampilkan hanya kartu proyek",
-  "flows.actionInput.projects.project.list.query.hint": "Cari berdasarkan judul proyek atau, untuk saran biasa, juga nama tampilan pemilik.",
-  "flows.actionInput.projects.project.list.recentIds.hint": "Masukkan hingga 6 ID proyek. Proyek yang bisa diakses ditampilkan lebih dulu sesuai urutan.",
+  "flows.actionInput.projects.project.list.query.hint":
+    "Cari berdasarkan judul proyek atau, untuk saran biasa, juga nama tampilan pemilik.",
+  "flows.actionInput.projects.project.list.recentIds.hint":
+    "Masukkan hingga 6 ID proyek. Proyek yang bisa diakses ditampilkan lebih dulu sesuai urutan.",
   "flows.actionInput.projects.project.list.recentIds.label": "Proyek terbaru",
-  "flows.actionInput.projects.project.list.relatedTo.hint": "Masukkan ID proyek untuk menyarankan hanya proyek dengan kaitan langsung yang terlihat, sumber daya bersama, atau peserta lain yang sama.",
+  "flows.actionInput.projects.project.list.relatedTo.hint":
+    "Masukkan ID proyek untuk menyarankan hanya proyek dengan kaitan langsung yang terlihat, sumber daya bersama, atau peserta lain yang sama.",
   "flows.actionInput.projects.project.list.relatedTo.label": "Cari proyek terkait",
   "flows.actionInput.projects.project.list.suggest.hint": "Kembalikan hanya informasi ringkas untuk memilih proyek.",
   "flows.actionInput.projects.project.list.suggest.label": "Tampilkan saran proyek",
-  "flows.actionInput.projects.project.list.suggestionCursor.hint": "Lanjutkan saran proyek biasa dengan filter yang sama dan nextCursor dari halaman sebelumnya.",
+  "flows.actionInput.projects.project.list.suggestionCursor.hint":
+    "Lanjutkan saran proyek biasa dengan filter yang sama dan nextCursor dari halaman sebelumnya.",
   "flows.actionInput.projects.project.list.suggestionCursor.label": "Posisi halaman berikutnya",
   "flows.actionInput.projects.project.list.suggestionCursor.updatedAt.label": "Waktu terakhir diperbarui",
-  "flows.actionInput.projects.project.list.suggestionOffset.hint": "Lewati sejumlah proyek cocok yang terlihat sesuai jumlah yang ditentukan.",
+  "flows.actionInput.projects.project.list.suggestionOffset.hint":
+    "Lewati sejumlah proyek cocok yang terlihat sesuai jumlah yang ditentukan.",
   "flows.actionInput.projects.project.list.suggestionOffset.label": "Jumlah saran yang dilewati",
-  "flows.actionInput.projects.project.report.generate.generatedByKind.hint": "Kolom ini hanya untuk kompatibilitas alur lama. Sistem mencatat metode pembuatan yang sebenarnya.",
+  "flows.actionInput.projects.project.report.generate.generatedByKind.hint":
+    "Kolom ini hanya untuk kompatibilitas alur lama. Sistem mencatat metode pembuatan yang sebenarnya.",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.model": "Model AI",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.template": "Template laporan",
-  "flows.actionInput.projects.project.report.generate.purpose.hint": "Laporan progres merangkum tugas dan persetujuan saat ini. Retrospektif proyek hanya mendukung dokumen. Tanpa tujuan dan catatan retrospektif, ringkasan akan dibuat.",
+  "flows.actionInput.projects.project.report.generate.purpose.hint":
+    "Laporan progres merangkum tugas dan persetujuan saat ini. Retrospektif proyek hanya mendukung dokumen. Tanpa tujuan dan catatan retrospektif, ringkasan akan dibuat.",
   "flows.actionInput.projects.project.report.generate.purpose.option.progress": "Laporan progres",
   "flows.actionInput.projects.project.report.generate.purpose.option.retrospective": "Retrospektif proyek",
-  "flows.actionInput.projects.project.report.generate.reviewNotes.hint": "Hanya untuk dokumen retrospektif proyek. Masukkan catatan atau kirim string kosong untuk menghilangkannya.",
+  "flows.actionInput.projects.project.report.generate.reviewNotes.hint":
+    "Hanya untuk dokumen retrospektif proyek. Masukkan catatan atau kirim string kosong untuk menghilangkannya.",
   "flows.actionInput.projects.project.report.generate.reviewNotes.label": "Catatan retrospektif",
-  "flows.actionInput.projects.project.report.generate.useModel.hint": "Nonaktifkan untuk memakai catatan proyek saja. Jika model belum dikonfigurasi, gunakan templat.",
+  "flows.actionInput.projects.project.report.generate.useModel.hint":
+    "Nonaktifkan untuk memakai catatan proyek saja. Jika model belum dikonfigurasi, gunakan templat.",
   "flows.actionInput.projects.project.report.generate.useModel.label": "Buat draf dengan AI",
   "flows.actionInput.projects.project.update.plan.baselines.label": "Rencana dasar tugas",
   "flows.actionInput.projects.project.update.plan.criteria.label": "Kriteria penerimaan",
@@ -5798,119 +7351,176 @@ export default {
   "flows.actionInput.projects.project.update.plan.milestones.item.taskIds.label": "ID tugas tertaut",
   "flows.actionInput.projects.project.update.plan.milestones.label": "Tonggak",
   "flows.actionInput.projects.project.update.plan.objective.label": "Tujuan proyek",
-  "flows.actionInput.recording.call.get.call.hint": "ID panggilan dari detail, daftar panggilan, atau hasil bergabung ke rapat.",
-  "flows.actionInput.recording.recording.delete.recording.hint": "ID rekaman dari detail, daftar, atau peristiwa rekaman.",
-  "flows.actionInput.recording.recording.export.object.hint": "Satu file menurut nama. Kosongkan untuk mengambil semua.",
+  "flows.actionInput.recording.call.get.call.hint":
+    "ID panggilan dari detail, daftar panggilan, atau hasil bergabung ke rapat.",
+  "flows.actionInput.recording.recording.delete.recording.hint":
+    "ID rekaman dari detail, daftar, atau peristiwa rekaman.",
+  "flows.actionInput.recording.recording.export.object.hint":
+    "Satu file menurut nama. Kosongkan untuk mengambil semua.",
   "flows.actionInput.recording.recording.export.object.label": "Nama file rekaman",
-  "flows.actionInput.recording.recording.export.recording.hint": "ID rekaman dari detail, daftar, atau peristiwa rekaman.",
+  "flows.actionInput.recording.recording.export.recording.hint":
+    "ID rekaman dari detail, daftar, atau peristiwa rekaman.",
   "flows.actionInput.recording.recording.get.recording.hint": "ID rekaman dari detail, daftar, atau peristiwa rekaman.",
-  "flows.actionInput.recording.recording.list.call.hint": "ID panggilan dari detail, daftar panggilan, atau hasil bergabung ke rapat.",
+  "flows.actionInput.recording.recording.list.call.hint":
+    "ID panggilan dari detail, daftar panggilan, atau hasil bergabung ke rapat.",
   "flows.actionInput.recording.recording.list.limit.hint": "Defaultnya 50 hasil.",
-  "flows.actionInput.recording.recording.share.recording.hint": "ID rekaman dari detail, daftar, atau peristiwa rekaman.",
+  "flows.actionInput.recording.recording.share.recording.hint":
+    "ID rekaman dari detail, daftar, atau peristiwa rekaman.",
   "flows.actionInput.recording.recording.share.user.hint": "ID pengguna anggota.",
-  "flows.actionInput.recording.recording.start.call.hint": "ID panggilan dari detail, daftar panggilan, atau hasil bergabung ke rapat.",
-  "flows.actionInput.recording.recording.start.mode.hint": "Rekam audio saja atau gabungkan suara, kamera, dan layar yang dibagikan dalam satu video.",
+  "flows.actionInput.recording.recording.start.call.hint":
+    "ID panggilan dari detail, daftar panggilan, atau hasil bergabung ke rapat.",
+  "flows.actionInput.recording.recording.start.mode.hint":
+    "Rekam audio saja atau gabungkan suara, kamera, dan layar yang dibagikan dalam satu video.",
   "flows.actionInput.recording.recording.start.mode.option.audio": "Rekam audio saja",
   "flows.actionInput.recording.recording.start.mode.option.tracks": "Rekam video",
-  "flows.actionInput.recording.recording.start.notes.hint": "Buat transkrip dan ringkasan rapat dengan kutipan untuk penyelenggara.",
+  "flows.actionInput.recording.recording.start.notes.hint":
+    "Buat transkrip dan ringkasan rapat dengan kutipan untuk penyelenggara.",
   "flows.actionInput.recording.recording.start.notes.label": "Buat notulen rapat",
-  "flows.actionInput.recording.recording.start.oncePerCall.hint": "Mulai hanya jika panggilan belum pernah direkam. Rekaman yang dihentikan atau dihapus tetap dihitung.",
-  "flows.actionInput.recording.recording.start.quality.hint": "Pilih standar 720p, tinggi 1080p, atau berbagi layar dengan detail tinggi.",
+  "flows.actionInput.recording.recording.start.oncePerCall.hint":
+    "Mulai hanya jika panggilan belum pernah direkam. Rekaman yang dihentikan atau dihapus tetap dihitung.",
+  "flows.actionInput.recording.recording.start.quality.hint":
+    "Pilih standar 720p, tinggi 1080p, atau berbagi layar dengan detail tinggi.",
   "flows.actionInput.recording.recording.start.quality.option.high": "Kualitas tinggi (1080p)",
   "flows.actionInput.recording.recording.start.quality.option.standard": "Standar (720p)",
-  "flows.actionInput.recording.recording.start.upgradeRecording.hint": "Pilih mode video dan masukkan ID rekaman audio aktif. Video ditambahkan mulai sekarang dan audio sebelumnya tetap disimpan.",
+  "flows.actionInput.recording.recording.start.upgradeRecording.hint":
+    "Pilih mode video dan masukkan ID rekaman audio aktif. Video ditambahkan mulai sekarang dan audio sebelumnya tetap disimpan.",
   "flows.actionInput.recording.recording.start.upgradeRecording.label": "ID rekaman audio yang akan ditambahi video",
-  "flows.actionInput.recording.recording.stop.call.hint": "ID panggilan dari detail, daftar panggilan, atau hasil bergabung ke rapat.",
-  "flows.actionInput.region.residency.check.action.hint": "Pilih menyimpan atau memproses data di wilayah tersebut atau mengirimnya ke luar.",
+  "flows.actionInput.recording.recording.stop.call.hint":
+    "ID panggilan dari detail, daftar panggilan, atau hasil bergabung ke rapat.",
+  "flows.actionInput.region.residency.check.action.hint":
+    "Pilih menyimpan atau memproses data di wilayah tersebut atau mengirimnya ke luar.",
   "flows.actionInput.region.residency.check.action.label": "Operasi data",
-  "flows.actionInput.region.residency.check.departmentId.hint": "ID departemen atau unit organisasi untuk memeriksa pewarisan wilayah data.",
+  "flows.actionInput.region.residency.check.departmentId.hint":
+    "ID departemen atau unit organisasi untuk memeriksa pewarisan wilayah data.",
   "flows.actionInput.region.residency.check.destination.hint": "Nama host tujuan pengiriman, misalnya api.example.com.",
-  "flows.actionInput.region.residency.check.region.hint": "Tentukan wilayah. Untuk penyimpanan atau pemrosesan, kosongkan agar memakai wilayah penerapan saat ini.",
-  "flows.actionInput.rtc.call.end.call.hint": "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
-  "flows.actionInput.rtc.call.get.call.hint": "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
-  "flows.actionInput.rtc.call.get.stage.hint": "Peserta yang sudah masuk dapat meminta hanya anggota terkait panggung, angkat tangan, dan permintaan masuk yang terlihat. Defaultnya daftar lengkap.",
-  "flows.actionInput.rtc.call.leave.call.hint": "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
-  "flows.actionInput.rtc.call.leave.endpoint.hint": "Perangkat untuk keluar dari panggilan. Defaultnya semua perangkat Anda.",
+  "flows.actionInput.region.residency.check.region.hint":
+    "Tentukan wilayah. Untuk penyimpanan atau pemrosesan, kosongkan agar memakai wilayah penerapan saat ini.",
+  "flows.actionInput.rtc.call.end.call.hint":
+    "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
+  "flows.actionInput.rtc.call.get.call.hint":
+    "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
+  "flows.actionInput.rtc.call.get.stage.hint":
+    "Peserta yang sudah masuk dapat meminta hanya anggota terkait panggung, angkat tangan, dan permintaan masuk yang terlihat. Defaultnya daftar lengkap.",
+  "flows.actionInput.rtc.call.leave.call.hint":
+    "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
+  "flows.actionInput.rtc.call.leave.endpoint.hint":
+    "Perangkat untuk keluar dari panggilan. Defaultnya semua perangkat Anda.",
   "flows.actionInput.rtc.call.leave.endpoint.label": "Perangkat yang keluar dari panggilan",
   "flows.actionInput.rtc.call.list.limit.hint": "Defaultnya 20.",
-  "flows.actionInput.rtc.call.update.call.hint": "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
+  "flows.actionInput.rtc.call.update.call.hint":
+    "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
   "flows.actionInput.rtc.hand.lower.call.hint": "ID panggilan dari aplikasi asal atau notifikasi panggilan masuk.",
-  "flows.actionInput.rtc.hand.lower.hands.item.user.hint": "ID pengguna peserta dari daftar peserta panggilan saat ini.",
-  "flows.actionInput.rtc.network.check.policy.hint": "Kebijakan transportasi ICE opsional. Pilih relai untuk menguji jaringan yang hanya membuka port 443.",
-  "flows.actionInput.rtc.participant.admit.call.hint": "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
+  "flows.actionInput.rtc.hand.lower.hands.item.user.hint":
+    "ID pengguna peserta dari daftar peserta panggilan saat ini.",
+  "flows.actionInput.rtc.network.check.policy.hint":
+    "Kebijakan transportasi ICE opsional. Pilih relai untuk menguji jaringan yang hanya membuka port 443.",
+  "flows.actionInput.rtc.participant.admit.call.hint":
+    "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
   "flows.actionInput.rtc.participant.admit.participant.hint": "ID peserta dari detail panggilan.",
-  "flows.actionInput.rtc.participant.hand.call.hint": "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
+  "flows.actionInput.rtc.participant.hand.call.hint":
+    "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
   "flows.actionInput.rtc.participant.hand.raised.hint": "Ya untuk mengangkat tangan, tidak untuk menurunkannya.",
-  "flows.actionInput.rtc.participant.remove.call.hint": "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
+  "flows.actionInput.rtc.participant.remove.call.hint":
+    "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
   "flows.actionInput.rtc.participant.remove.participant.hint": "ID peserta dari detail panggilan.",
-  "flows.actionInput.rtc.participant.restrict.call.hint": "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
+  "flows.actionInput.rtc.participant.restrict.call.hint":
+    "ID panggilan dari daftar, notifikasi panggilan masuk, peristiwa, atau aplikasi asal.",
   "flows.actionInput.rtc.participant.restrict.participant.hint": "ID peserta dari detail panggilan.",
-  "flows.actionInput.rtc.participant.restrict.reason.hint": "Anda dapat menjelaskan alasan pembisuan secara pribadi, misalnya suara bising.",
+  "flows.actionInput.rtc.participant.restrict.reason.hint":
+    "Anda dapat menjelaskan alasan pembisuan secara pribadi, misalnya suara bising.",
   "flows.actionInput.sites.analytics.get.days.hint": "Periode tinjauan dalam hari kalender UTC. Defaultnya 30 hari.",
   "flows.actionInput.sites.analytics.get.site.hint": "Ambil ID situs dari daftar situs atau hasil pembuatannya.",
-  "flows.actionInput.sites.binding.cell.read.binding.hint": "Nama, ID, atau referensi unitId:sheetId:A1 terenkode untuk ikatan sel yang disetujui.",
+  "flows.actionInput.sites.binding.cell.read.binding.hint":
+    "Nama, ID, atau referensi unitId:sheetId:A1 terenkode untuk ikatan sel yang disetujui.",
   "flows.actionInput.sites.binding.cell.read.site.hint": "Ambil ID situs dari daftar situs.",
-  "flows.actionInput.sites.binding.cell.read.version.hint": "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
-  "flows.actionInput.sites.binding.cell.write.binding.hint": "Nama, ID, atau referensi unitId:sheetId:A1 terenkode untuk ikatan sel yang disetujui.",
+  "flows.actionInput.sites.binding.cell.read.version.hint":
+    "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
+  "flows.actionInput.sites.binding.cell.write.binding.hint":
+    "Nama, ID, atau referensi unitId:sheetId:A1 terenkode untuk ikatan sel yang disetujui.",
   "flows.actionInput.sites.binding.cell.write.site.hint": "Ambil ID situs dari daftar situs.",
-  "flows.actionInput.sites.binding.cell.write.version.hint": "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
+  "flows.actionInput.sites.binding.cell.write.version.hint":
+    "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
   "flows.actionInput.sites.binding.describe.site.hint": "Ambil ID situs dari daftar situs.",
-  "flows.actionInput.sites.binding.describe.version.hint": "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
-  "flows.actionInput.sites.binding.export.binding.hint": "Nama ikatan yang dinyatakan pada halaman atau ID dari detail ikatan situs.",
-  "flows.actionInput.sites.binding.export.fields.hint": "Pilih kolom yang terlihat menurut tajuk. Defaultnya semua. Kolom tersembunyi tidak bisa dipilih.",
+  "flows.actionInput.sites.binding.describe.version.hint":
+    "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
+  "flows.actionInput.sites.binding.export.binding.hint":
+    "Nama ikatan yang dinyatakan pada halaman atau ID dari detail ikatan situs.",
+  "flows.actionInput.sites.binding.export.fields.hint":
+    "Pilih kolom yang terlihat menurut tajuk. Defaultnya semua. Kolom tersembunyi tidak bisa dipilih.",
   "flows.actionInput.sites.binding.export.filters.hint": "Data harus memenuhi semua filter kolom yang terlihat.",
   "flows.actionInput.sites.binding.export.site.hint": "Ambil ID situs dari daftar situs.",
   "flows.actionInput.sites.binding.export.sort.direction.hint": "Urutan naik secara default.",
   "flows.actionInput.sites.binding.export.sort.hint": "Pilih kolom yang terlihat untuk pengurutan.",
-  "flows.actionInput.sites.binding.export.version.hint": "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
+  "flows.actionInput.sites.binding.export.version.hint":
+    "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
   "flows.actionInput.sites.binding.list.site.hint": "Ambil ID situs dari daftar situs.",
   "flows.actionInput.sites.binding.list.version.hint": "Defaultnya versi draf terbaru.",
-  "flows.actionInput.sites.binding.mutate.binding.hint": "Nama ikatan yang dinyatakan pada halaman atau ID dari detail ikatan situs.",
+  "flows.actionInput.sites.binding.mutate.binding.hint":
+    "Nama ikatan yang dinyatakan pada halaman atau ID dari detail ikatan situs.",
   "flows.actionInput.sites.binding.mutate.operation.hint": "Tambahkan satu data setelah data terakhir.",
   "flows.actionInput.sites.binding.mutate.site.hint": "Ambil ID situs dari daftar situs.",
-  "flows.actionInput.sites.binding.mutate.submission.hint": "ID terdiri dari 8–100 huruf, angka, tanda hubung atau garis bawah. Pakai ID yang sama saat mencoba lagi dan ID baru untuk data baru.",
+  "flows.actionInput.sites.binding.mutate.submission.hint":
+    "ID terdiri dari 8–100 huruf, angka, tanda hubung atau garis bawah. Pakai ID yang sama saat mencoba lagi dan ID baru untuk data baru.",
   "flows.actionInput.sites.binding.mutate.values.hint": "Nilai per tajuk berupa teks, angka, atau boolean.",
-  "flows.actionInput.sites.binding.mutate.version.hint": "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
-  "flows.actionInput.sites.binding.query.binding.hint": "Nama ikatan yang dinyatakan pada halaman atau ID dari detail ikatan situs.",
-  "flows.actionInput.sites.binding.query.fields.hint": "Pilih kolom yang terlihat menurut tajuk. Defaultnya semua. Kolom tersembunyi tidak bisa dipilih.",
+  "flows.actionInput.sites.binding.mutate.version.hint":
+    "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
+  "flows.actionInput.sites.binding.query.binding.hint":
+    "Nama ikatan yang dinyatakan pada halaman atau ID dari detail ikatan situs.",
+  "flows.actionInput.sites.binding.query.fields.hint":
+    "Pilih kolom yang terlihat menurut tajuk. Defaultnya semua. Kolom tersembunyi tidak bisa dipilih.",
   "flows.actionInput.sites.binding.query.filters.hint": "Data harus memenuhi semua filter kolom yang terlihat.",
   "flows.actionInput.sites.binding.query.page.hint": "Halaman dimulai dari 1. Defaultnya halaman pertama.",
   "flows.actionInput.sites.binding.query.pageSize.hint": "Defaultnya 50 data per halaman.",
   "flows.actionInput.sites.binding.query.site.hint": "Ambil ID situs dari daftar situs.",
   "flows.actionInput.sites.binding.query.sort.direction.hint": "Urutan naik secara default.",
   "flows.actionInput.sites.binding.query.sort.hint": "Pilih kolom yang terlihat untuk pengurutan.",
-  "flows.actionInput.sites.binding.query.version.hint": "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
-  "flows.actionInput.sites.binding.try.binding.hint": "Nama ikatan yang dinyatakan pada halaman atau ID dari detail ikatan situs.",
+  "flows.actionInput.sites.binding.query.version.hint":
+    "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
+  "flows.actionInput.sites.binding.try.binding.hint":
+    "Nama ikatan yang dinyatakan pada halaman atau ID dari detail ikatan situs.",
   "flows.actionInput.sites.binding.try.site.hint": "Ambil ID situs dari daftar situs.",
-  "flows.actionInput.sites.binding.try.values.hint": "Uji nilai yang diizinkan formulir per tajuk (teks, angka, atau boolean).",
-  "flows.actionInput.sites.binding.try.version.hint": "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
+  "flows.actionInput.sites.binding.try.values.hint":
+    "Uji nilai yang diizinkan formulir per tajuk (teks, angka, atau boolean).",
+  "flows.actionInput.sites.binding.try.version.hint":
+    "Editor dan penerbit dapat memilih versi draf. Secara default, versi yang sedang dipublikasikan akan dibaca.",
   "flows.actionInput.sites.binding.validate.site.hint": "Ambil ID situs dari daftar situs.",
   "flows.actionInput.sites.binding.validate.version.hint": "Defaultnya versi draf terbaru.",
   "flows.actionInput.sites.draft.update.baseVersion.hint": "Versi draf yang mendasari perubahan.",
   "flows.actionInput.sites.draft.update.files.hint": "Cantumkan semua file draf baru. File lainnya akan dihapus.",
-  "flows.actionInput.sites.draft.update.files.item.content.hint": "Teks file atau konten yang sudah dienkode jika memakai Base64.",
-  "flows.actionInput.sites.draft.update.files.item.driveFile.hint": "Pilih gambar, video, atau audio dari Drive. Versinya tetap sama saat draf diubah.",
-  "flows.actionInput.sites.draft.update.files.item.encoding.hint": "Defaultnya UTF-8 untuk teks dan Base64 untuk data biner selain media.",
+  "flows.actionInput.sites.draft.update.files.item.content.hint":
+    "Teks file atau konten yang sudah dienkode jika memakai Base64.",
+  "flows.actionInput.sites.draft.update.files.item.driveFile.hint":
+    "Pilih gambar, video, atau audio dari Drive. Versinya tetap sama saat draf diubah.",
+  "flows.actionInput.sites.draft.update.files.item.encoding.hint":
+    "Defaultnya UTF-8 untuk teks dan Base64 untuk data biner selain media.",
   "flows.actionInput.sites.draft.update.files.item.path.hint": "Jalur relatif terhadap situs, misalnya index.html.",
   "flows.actionInput.sites.draft.update.files.item.sha256.hint": "Saat dikirim, isi file Drive harus sama persis.",
   "flows.actionInput.sites.draft.update.put.hint": "File untuk ditambahkan atau diganti.",
-  "flows.actionInput.sites.draft.update.put.item.content.hint": "Teks file atau konten yang sudah dienkode jika memakai Base64.",
-  "flows.actionInput.sites.draft.update.put.item.driveFile.hint": "Pilih gambar, video, atau audio dari Drive. Versinya tetap sama saat draf diubah.",
-  "flows.actionInput.sites.draft.update.put.item.encoding.hint": "Defaultnya UTF-8 untuk teks dan Base64 untuk data biner selain media.",
+  "flows.actionInput.sites.draft.update.put.item.content.hint":
+    "Teks file atau konten yang sudah dienkode jika memakai Base64.",
+  "flows.actionInput.sites.draft.update.put.item.driveFile.hint":
+    "Pilih gambar, video, atau audio dari Drive. Versinya tetap sama saat draf diubah.",
+  "flows.actionInput.sites.draft.update.put.item.encoding.hint":
+    "Defaultnya UTF-8 untuk teks dan Base64 untuk data biner selain media.",
   "flows.actionInput.sites.draft.update.put.item.path.hint": "Jalur relatif terhadap situs, misalnya index.html.",
   "flows.actionInput.sites.draft.update.put.item.sha256.hint": "Saat dikirim, isi file Drive harus sama persis.",
   "flows.actionInput.sites.draft.update.remove.hint": "Jalur file yang akan dihapus.",
   "flows.actionInput.sites.draft.update.settings.hint": "Tampilan situs untuk versi ini.",
   "flows.actionInput.sites.draft.update.settings.languages.default.hint": "Pilih bahasa yang didukung.",
-  "flows.actionInput.sites.draft.update.settings.languages.hint": "Urutannya pilihan pengunjung, preferensi bahasa, lalu bahasa default. Mode prefix menggunakan folder per bahasa dan menampilkan halaman yang tidak tersedia dalam bahasa default. Mode single memakai halaman bersama. null menghapus deklarasi.",
-  "flows.actionInput.sites.draft.update.settings.languages.supported.hint": "Tag BCP 47 seperti en-US, fr-FR, atau ar-SA.",
+  "flows.actionInput.sites.draft.update.settings.languages.hint":
+    "Urutannya pilihan pengunjung, preferensi bahasa, lalu bahasa default. Mode prefix menggunakan folder per bahasa dan menampilkan halaman yang tidak tersedia dalam bahasa default. Mode single memakai halaman bersama. null menghapus deklarasi.",
+  "flows.actionInput.sites.draft.update.settings.languages.supported.hint":
+    "Tag BCP 47 seperti en-US, fr-FR, atau ar-SA.",
   "flows.actionInput.sites.draft.update.settings.logo.hint": "Jalur file situs atau alamat HTTPS.",
-  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint": "Jalur halaman, alamat HTTPS, atau jenis dan ID sumber daya ruang kerja.",
-  "flows.actionInput.sites.draft.update.settings.theme.hint": "Nama tema dengan warna (#rrggbb) dan font yang bisa diubah.",
+  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint":
+    "Jalur halaman, alamat HTTPS, atau jenis dan ID sumber daya ruang kerja.",
+  "flows.actionInput.sites.draft.update.settings.theme.hint":
+    "Nama tema dengan warna (#rrggbb) dan font yang bisa diubah.",
   "flows.actionInput.sites.draft.update.settings.theme.primary.label": "Warna utama",
   "flows.actionInput.sites.draft.update.settings.theme.text.label": "Warna teks",
   "flows.actionInput.sites.draft.update.site.hint": "Ambil ID situs dari daftar situs atau hasil pembuatannya.",
-  "flows.actionInput.sites.draft.update.upload.hint": "ID file UTF-8 yang diunggah ke Drive dengan satu deskriptor file JSON per baris. Menggantikan file draf.",
+  "flows.actionInput.sites.draft.update.upload.hint":
+    "ID file UTF-8 yang diunggah ke Drive dengan satu deskriptor file JSON per baris. Menggantikan file draf.",
   "flows.actionInput.sites.draft.versions.limit.hint": "Batas default 50.",
   "flows.actionInput.sites.draft.versions.site.hint": "Ambil ID situs dari daftar situs atau hasil pembuatannya.",
   "flows.actionInput.sites.file.read.site.hint": "Ambil ID situs dari daftar situs atau hasil pembuatannya.",
@@ -5919,13 +7529,18 @@ export default {
   "flows.actionInput.sites.part.read.start.hint": "Offset awal yang diberikan saat membaca versi halaman yang sama.",
   "flows.actionInput.sites.part.replace.site.hint": "Ambil ID situs dari daftar situs atau hasil pembuatannya.",
   "flows.actionInput.sites.part.replace.start.hint": "Offset awal yang diberikan saat membaca versi halaman yang sama.",
-  "flows.actionInput.sites.preview.create.publication.hint": "Tampilkan versi media dan audiens kepada penerbit serta buat token khusus untuk menerbitkan hasil tinjauan ini.",
+  "flows.actionInput.sites.preview.create.publication.hint":
+    "Tampilkan versi media dan audiens kepada penerbit serta buat token khusus untuk menerbitkan hasil tinjauan ini.",
   "flows.actionInput.sites.preview.create.site.hint": "Ambil ID situs dari daftar situs atau hasil pembuatannya.",
   "flows.actionInput.sites.preview.create.version.hint": "Defaultnya versi draf terbaru.",
-  "flows.actionInput.sites.project.create.files.hint": "File awal dengan beranda index.html. Ikat sel input dan hasil secara terpisah. Untuk daftar langsung, tetapkan ikatan bernama sama.",
-  "flows.actionInput.sites.project.create.files.item.content.hint": "Teks file atau konten yang sudah dienkode jika memakai Base64.",
-  "flows.actionInput.sites.project.create.files.item.driveFile.hint": "Pilih gambar, video, atau audio dari Drive. Versinya tetap sama saat draf diubah.",
-  "flows.actionInput.sites.project.create.files.item.encoding.hint": "Defaultnya UTF-8 untuk teks dan Base64 untuk data biner selain media.",
+  "flows.actionInput.sites.project.create.files.hint":
+    "File awal dengan beranda index.html. Ikat sel input dan hasil secara terpisah. Untuk daftar langsung, tetapkan ikatan bernama sama.",
+  "flows.actionInput.sites.project.create.files.item.content.hint":
+    "Teks file atau konten yang sudah dienkode jika memakai Base64.",
+  "flows.actionInput.sites.project.create.files.item.driveFile.hint":
+    "Pilih gambar, video, atau audio dari Drive. Versinya tetap sama saat draf diubah.",
+  "flows.actionInput.sites.project.create.files.item.encoding.hint":
+    "Defaultnya UTF-8 untuk teks dan Base64 untuk data biner selain media.",
   "flows.actionInput.sites.project.create.files.item.path.hint": "Jalur relatif terhadap situs, misalnya index.html.",
   "flows.actionInput.sites.project.create.files.item.sha256.hint": "Saat dikirim, isi file Drive harus sama persis.",
   "flows.actionInput.sites.project.create.folder.hint": "Folder situs. Defaultnya folder utama File saya.",
@@ -5952,37 +7567,57 @@ export default {
   "flows.actionInput.sites.project.create.template.option.type": "CV desainer",
   "flows.actionInput.sites.project.create.template.option.valley": "Produk iklim",
   "flows.actionInput.sites.project.get.site.hint": "Ambil ID situs dari daftar situs atau hasil pembuatannya.",
-  "flows.actionInput.sites.project.update.address.hint": "Nama alamat publikasi hanya boleh berisi huruf kecil, angka, dan tanda hubung.",
-  "flows.actionInput.sites.project.update.analyticsId.hint": "ID pengukuran analitik eksternal. Gunakan null untuk menghapus.",
-  "flows.actionInput.sites.project.update.announcementBanner.hint": "Pengumuman di bagian atas situs yang dipublikasikan. Gunakan null untuk menghapus.",
-  "flows.actionInput.sites.project.update.customDomain.hint": "Nama host khusus seperti docs.example.com. Gunakan null untuk menghapus.",
+  "flows.actionInput.sites.project.update.address.hint":
+    "Nama alamat publikasi hanya boleh berisi huruf kecil, angka, dan tanda hubung.",
+  "flows.actionInput.sites.project.update.analyticsId.hint":
+    "ID pengukuran analitik eksternal. Gunakan null untuk menghapus.",
+  "flows.actionInput.sites.project.update.announcementBanner.hint":
+    "Pengumuman di bagian atas situs yang dipublikasikan. Gunakan null untuk menghapus.",
+  "flows.actionInput.sites.project.update.customDomain.hint":
+    "Nama host khusus seperti docs.example.com. Gunakan null untuk menghapus.",
   "flows.actionInput.sites.project.update.editorsPublish.hint": "Izinkan editor draf menerbitkan dan memulihkan versi.",
-  "flows.actionInput.sites.project.update.publicAccess.hint": "Lihat melalui link tanpa login. Organisasi harus mengizinkan publikasi umum.",
+  "flows.actionInput.sites.project.update.publicAccess.hint":
+    "Lihat melalui link tanpa login. Organisasi harus mengizinkan publikasi umum.",
   "flows.actionInput.sites.project.update.searchIndexing.hint": "Izinkan mesin telusur publik mengindeks situs ini.",
   "flows.actionInput.sites.project.update.site.hint": "Ambil ID situs dari daftar situs atau hasil pembuatannya.",
   "flows.actionInput.sites.proposal.accept.proposal.hint": "ID usulan.",
-  "flows.actionInput.sites.proposal.create.content.allow.hint": "Izinkan unduhan data bagi yang diizinkan menyalin oleh pemilik sheet.",
-  "flows.actionInput.sites.proposal.create.content.direction.hint": "Gunakan readwrite untuk sel input dan formulir penambahan, read untuk hasil rumus.",
+  "flows.actionInput.sites.proposal.create.content.allow.hint":
+    "Izinkan unduhan data bagi yang diizinkan menyalin oleh pemilik sheet.",
+  "flows.actionInput.sites.proposal.create.content.direction.hint":
+    "Gunakan readwrite untuk sel input dan formulir penambahan, read untuk hasil rumus.",
   "flows.actionInput.sites.proposal.create.content.direction.label": "Mode baca dan tulis",
-  "flows.actionInput.sites.proposal.create.content.fields.hint": "Secara default semua kolom tampil sebagai teks. Untuk memilih, salin persis tajuk baris pertama tanpa menerjemahkan.",
+  "flows.actionInput.sites.proposal.create.content.fields.hint":
+    "Secara default semua kolom tampil sebagai teks. Untuk memilih, salin persis tajuk baris pertama tanpa menerjemahkan.",
   "flows.actionInput.sites.proposal.create.content.fields.item.choices.hint": "Nilai yang bisa dipilih.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint": "Saat ditambahkan, server mengisi pengirim atau waktu. Halaman tidak dapat mengisinya.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint": "Tajuk tetap mengidentifikasi kolom meski kolom disisipkan atau dipindah.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint":
+    "Saat ditambahkan, server mengisi pengirim atau waktu. Halaman tidak dapat mengisinya.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint":
+    "Tajuk tetap mengidentifikasi kolom meski kolom disisipkan atau dipindah.",
   "flows.actionInput.sites.proposal.create.content.fields.item.required.hint": "Apakah kolom wajib diisi.",
   "flows.actionInput.sites.proposal.create.content.fields.item.type.hint": "Defaultnya teks.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.visible.hint": "Secara default disertakan dalam daftar dan unduhan.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint": "Izinkan formulir mengisi kolom. Aktif secara default saat menambah data.",
-  "flows.actionInput.sites.proposal.create.content.hint": "Objek ikatan berisi nama, file sumber, sheet, dan sel atau rentang tujuan. Gunakan readwrite untuk input dan read untuk tiap hasil rumus.",
-  "flows.actionInput.sites.proposal.create.content.items.item.target.hint": "Jalur halaman, alamat HTTPS, atau jenis dan ID sumber daya ruang kerja.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.visible.hint":
+    "Secara default disertakan dalam daftar dan unduhan.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint":
+    "Izinkan formulir mengisi kolom. Aktif secara default saat menambah data.",
+  "flows.actionInput.sites.proposal.create.content.hint":
+    "Objek ikatan berisi nama, file sumber, sheet, dan sel atau rentang tujuan. Gunakan readwrite untuk input dan read untuk tiap hasil rumus.",
+  "flows.actionInput.sites.proposal.create.content.items.item.target.hint":
+    "Jalur halaman, alamat HTTPS, atau jenis dan ID sumber daya ruang kerja.",
   "flows.actionInput.sites.proposal.create.content.items.label": "Daftar item navigasi",
   "flows.actionInput.sites.proposal.create.content.logo.hint": "Jalur file situs atau alamat HTTPS.",
-  "flows.actionInput.sites.proposal.create.content.name.hint": "Nama ikatan unik di situs. Nama daftar hanya huruf kecil, angka, dan tanda hubung. Nilai tunggal bisa memakai referensi sel terenkode.",
-  "flows.actionInput.sites.proposal.create.content.operations.hint": "Tampilkan atau edit sel, cantumkan data, atau tambahkan baris.",
-  "flows.actionInput.sites.proposal.create.content.sheet.hint": "ID sheet dari daftar rentang. Opsional jika target berupa rentang.",
+  "flows.actionInput.sites.proposal.create.content.name.hint":
+    "Nama ikatan unik di situs. Nama daftar hanya huruf kecil, angka, dan tanda hubung. Nilai tunggal bisa memakai referensi sel terenkode.",
+  "flows.actionInput.sites.proposal.create.content.operations.hint":
+    "Tampilkan atau edit sel, cantumkan data, atau tambahkan baris.",
+  "flows.actionInput.sites.proposal.create.content.sheet.hint":
+    "ID sheet dari daftar rentang. Opsional jika target berupa rentang.",
   "flows.actionInput.sites.proposal.create.content.source.hint": "Ambil ID file spreadsheet dari daftar file.",
-  "flows.actionInput.sites.proposal.create.content.target.cell.hint": "Satu alamat A1 seperti B2 dan ID sheet tetap. readwrite hanya untuk sel input yang bisa diedit.",
-  "flows.actionInput.sites.proposal.create.content.target.hint": "Untuk sel, gunakan alamat dan ID sheet tetap. Untuk data, gunakan ID rentang bernama atau tabel, atau alamat, nama sheet, dan alias untuk membuat rentang bernama yang mengikuti sisipan baris.",
-  "flows.actionInput.sites.proposal.create.content.theme.hint": "Nama tema dengan warna (#rrggbb) dan font yang bisa diubah.",
+  "flows.actionInput.sites.proposal.create.content.target.cell.hint":
+    "Satu alamat A1 seperti B2 dan ID sheet tetap. readwrite hanya untuk sel input yang bisa diedit.",
+  "flows.actionInput.sites.proposal.create.content.target.hint":
+    "Untuk sel, gunakan alamat dan ID sheet tetap. Untuk data, gunakan ID rentang bernama atau tabel, atau alamat, nama sheet, dan alias untuk membuat rentang bernama yang mengikuti sisipan baris.",
+  "flows.actionInput.sites.proposal.create.content.theme.hint":
+    "Nama tema dengan warna (#rrggbb) dan font yang bisa diubah.",
   "flows.actionInput.sites.proposal.create.content.theme.primary.label": "Warna utama",
   "flows.actionInput.sites.proposal.create.content.theme.text.label": "Warna teks",
   "flows.actionInput.sites.proposal.create.note.hint": "Alasan bagi pengambil keputusan.",
@@ -5991,9 +7626,12 @@ export default {
   "flows.actionInput.sites.proposal.list.state.option.open": "Menunggu peninjauan",
   "flows.actionInput.sites.proposal.reject.proposal.hint": "ID usulan.",
   "flows.actionInput.sites.release.list.site.hint": "Ambil ID situs dari daftar situs atau hasil pembuatannya.",
-  "flows.actionInput.sites.release.publish.address.hint": "Defaultnya nama alamat saat ini atau nama yang dibuat dari nama situs.",
-  "flows.actionInput.sites.release.publish.confirmRepair.hint": "Terbitkan meski ikatan perlu diperbaiki. Bagian ini tidak tersedia bagi pengunjung sampai diperbaiki.",
-  "flows.actionInput.sites.release.publish.review.hint": "Token pratinjau penerbitan. Ulangi pratinjau jika versi, media, atau audiens berubah.",
+  "flows.actionInput.sites.release.publish.address.hint":
+    "Defaultnya nama alamat saat ini atau nama yang dibuat dari nama situs.",
+  "flows.actionInput.sites.release.publish.confirmRepair.hint":
+    "Terbitkan meski ikatan perlu diperbaiki. Bagian ini tidak tersedia bagi pengunjung sampai diperbaiki.",
+  "flows.actionInput.sites.release.publish.review.hint":
+    "Token pratinjau penerbitan. Ulangi pratinjau jika versi, media, atau audiens berubah.",
   "flows.actionInput.sites.release.publish.site.hint": "Ambil ID situs dari daftar situs atau hasil pembuatannya.",
   "flows.actionInput.sites.release.publish.version.hint": "Defaultnya draf terbaru diterbitkan.",
   "flows.actionInput.sites.release.restore.release.hint": "ID versi yang akan diterbitkan ulang.",
@@ -6006,54 +7644,74 @@ export default {
   "flows.actionInput.todos.item.complete.skip.hint": "Lewati hanya kali ini tanpa mengubah yang lain.",
   "flows.actionInput.todos.item.complete.steps.hint": "Selesaikan juga langkah tertunda atau biarkan terbuka.",
   "flows.actionInput.todos.item.complete.steps.option.complete": "Selesaikan juga semua langkah",
-  "flows.actionInput.todos.item.confirm.due.hint": "Tanggal tetap atau tanggal dan waktu lokal seperti 2026-11-27T17:00. null menghapus tenggat.",
-  "flows.actionInput.todos.item.confirm.dueTimeZone.hint": "Defaultnya zona waktu Anda. Abaikan untuk tanggal tanpa waktu.",
-  "flows.actionInput.todos.item.confirm.expectedVersion.hint": "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
+  "flows.actionInput.todos.item.confirm.due.hint":
+    "Tanggal tetap atau tanggal dan waktu lokal seperti 2026-11-27T17:00. null menghapus tenggat.",
+  "flows.actionInput.todos.item.confirm.dueTimeZone.hint":
+    "Defaultnya zona waktu Anda. Abaikan untuk tanggal tanpa waktu.",
+  "flows.actionInput.todos.item.confirm.expectedVersion.hint":
+    "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
   "flows.actionInput.todos.item.confirm.item.hint": "ID tugas dari daftar tugas.",
   "flows.actionInput.todos.item.confirm.list.hint": "ID daftar dari kumpulan daftar tugas.",
-  "flows.actionInput.todos.item.confirm.message.hint": "Pesan berisi kartu tugas untuk kembali jika tidak ada sumber lain.",
+  "flows.actionInput.todos.item.confirm.message.hint":
+    "Pesan berisi kartu tugas untuk kembali jika tidak ada sumber lain.",
   "flows.actionInput.todos.item.confirm.title.hint": "Jelaskan tugas dalam satu baris.",
-  "flows.actionInput.todos.item.create.busy.hint": "Secara default, waktu tugas proyek bersama ditandai senggang, sedangkan tugas lain sibuk.",
-  "flows.actionInput.todos.item.create.due.hint": "Tanggal tetap atau tanggal dan waktu lokal seperti 2026-11-27T17:00. null menghapus tenggat.",
-  "flows.actionInput.todos.item.create.dueTimeZone.hint": "Defaultnya zona waktu Anda. Abaikan untuk tanggal tanpa waktu.",
+  "flows.actionInput.todos.item.create.busy.hint":
+    "Secara default, waktu tugas proyek bersama ditandai senggang, sedangkan tugas lain sibuk.",
+  "flows.actionInput.todos.item.create.due.hint":
+    "Tanggal tetap atau tanggal dan waktu lokal seperti 2026-11-27T17:00. null menghapus tenggat.",
+  "flows.actionInput.todos.item.create.dueTimeZone.hint":
+    "Defaultnya zona waktu Anda. Abaikan untuk tanggal tanpa waktu.",
   "flows.actionInput.todos.item.create.list.hint": "Defaultnya Tugas saya atau daftar induk untuk langkah.",
   "flows.actionInput.todos.item.create.notes.hint": "Tambahkan detail tugas.",
   "flows.actionInput.todos.item.create.parent.hint": "Pilih tugas induk. Hanya satu tingkat sublangkah.",
   "flows.actionInput.todos.item.create.planned.end.hint": "Waktu selesai harus setelah waktu mulai.",
-  "flows.actionInput.todos.item.create.planned.hint": "Blok kalender terpisah dari tenggat. Gunakan null untuk menghapus blok.",
+  "flows.actionInput.todos.item.create.planned.hint":
+    "Blok kalender terpisah dari tenggat. Gunakan null untuk menghapus blok.",
   "flows.actionInput.todos.item.create.planned.start.hint": "Waktu mulai lokal, misalnya 2026-11-26T14:00.",
   "flows.actionInput.todos.item.create.planned.timeZone.hint": "Zona waktu mulai dan selesai. Defaultnya zona Anda.",
-  "flows.actionInput.todos.item.create.projectAssignee.hint": "Masukkan ID anggota proyek yang bertanggung jawab atas tugas bersama ini.",
+  "flows.actionInput.todos.item.create.projectAssignee.hint":
+    "Masukkan ID anggota proyek yang bertanggung jawab atas tugas bersama ini.",
   "flows.actionInput.todos.item.create.projectAssignee.label": "Penanggung jawab tugas proyek",
   "flows.actionInput.todos.item.create.proposed.hint": "Tugas yang disarankan harus dikonfirmasi pemilik.",
-  "flows.actionInput.todos.item.create.related.hint": "Anggota yang ditambahkan bisa melihat dan mengikuti tugas serta menerima notifikasi.",
-  "flows.actionInput.todos.item.create.repeat.hint": "RRULE sejak tenggat, diakhiri dengan UNTIL atau COUNT. null menghentikan pengulangan.",
+  "flows.actionInput.todos.item.create.related.hint":
+    "Anggota yang ditambahkan bisa melihat dan mengikuti tugas serta menerima notifikasi.",
+  "flows.actionInput.todos.item.create.repeat.hint":
+    "RRULE sejak tenggat, diakhiri dengan UNTIL atau COUNT. null menghentikan pengulangan.",
   "flows.actionInput.todos.item.create.source.anchor.at.hint": "Titik waktu rekaman dalam milidetik.",
   "flows.actionInput.todos.item.create.source.anchor.hint": "Lokasi dalam sumber daya, misalnya tindakan di notulen.",
   "flows.actionInput.todos.item.create.source.anchor.thread.hint": "Pesan awal utas jika pesan asli berupa balasan.",
-  "flows.actionInput.todos.item.create.source.hint": "Simpan referensi file, notulen, atau pesan. Akses ke sumber tetap diperlukan.",
+  "flows.actionInput.todos.item.create.source.hint":
+    "Simpan referensi file, notulen, atau pesan. Akses ke sumber tetap diperlukan.",
   "flows.actionInput.todos.item.create.source.id.hint": "ID sumber daya.",
   "flows.actionInput.todos.item.create.source.type.hint": "Masukkan tipe sumber daya, misalnya drive.file.",
   "flows.actionInput.todos.item.create.starred.hint": "Defaultnya tanpa bintang saat dibuat.",
   "flows.actionInput.todos.item.create.title.hint": "Jelaskan tugas dalam satu baris.",
-  "flows.actionInput.todos.item.delegate.expectedVersion.hint": "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
+  "flows.actionInput.todos.item.delegate.expectedVersion.hint":
+    "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
   "flows.actionInput.todos.item.delegate.instruction.hint": "Tambahkan detail tugas.",
   "flows.actionInput.todos.item.delegate.item.hint": "ID tugas dari daftar tugas.",
   "flows.actionInput.todos.item.delete.item.hint": "ID tugas dari daftar tugas.",
   "flows.actionInput.todos.item.dismiss.item.hint": "ID tugas dari daftar tugas.",
   "flows.actionInput.todos.item.follow.following.hint": "Tampilkan di Tugas saya selama ada akses baca.",
   "flows.actionInput.todos.item.follow.item.hint": "ID tugas dari daftar tugas.",
-  "flows.actionInput.todos.item.follow.message.hint": "Pesan berisi kartu tugas untuk kembali jika tidak ada sumber lain.",
+  "flows.actionInput.todos.item.follow.message.hint":
+    "Pesan berisi kartu tugas untuk kembali jika tidak ada sumber lain.",
   "flows.actionInput.todos.item.get.item.hint": "ID tugas dari daftar tugas.",
   "flows.actionInput.todos.item.get.timeZone.hint": "Zona waktu untuk menentukan keterlambatan.",
-  "flows.actionInput.todos.item.list.from.hint": "Dengan waktu akhir, hanya tugas terjadwal atau jatuh tempo mulai saat ini.",
-  "flows.actionInput.todos.item.list.ids.hint": "Baca hingga 1.000 tugas yang dapat diakses berdasarkan ID. Hanya zona waktu yang juga dapat ditentukan.",
+  "flows.actionInput.todos.item.list.from.hint":
+    "Dengan waktu akhir, hanya tugas terjadwal atau jatuh tempo mulai saat ini.",
+  "flows.actionInput.todos.item.list.ids.hint":
+    "Baca hingga 1.000 tugas yang dapat diakses berdasarkan ID. Hanya zona waktu yang juga dapat ditentukan.",
   "flows.actionInput.todos.item.list.ids.itemHint": "Masukkan ID tugas.",
   "flows.actionInput.todos.item.list.list.hint": "Hanya tugas dalam daftar ini.",
-  "flows.actionInput.todos.item.list.starred.hint": "Ya hanya menampilkan tugas berbintang, Tidak hanya yang tanpa bintang.",
-  "flows.actionInput.todos.item.list.timeZone.hint": "Zona waktu untuk hari ini, keterlambatan, dan tenggat. Defaultnya zona Anda.",
-  "flows.actionInput.todos.item.list.to.hint": "Dengan waktu mulai, hanya tugas terjadwal atau jatuh tempo sebelum saat ini.",
-  "flows.actionInput.todos.item.list.view.hint": "Defaultnya semua tugas yang tidak diabaikan. Filter menurut konfirmasi, tanggal, penugasan, berbagi, bintang, atau penyelesaian.",
+  "flows.actionInput.todos.item.list.starred.hint":
+    "Ya hanya menampilkan tugas berbintang, Tidak hanya yang tanpa bintang.",
+  "flows.actionInput.todos.item.list.timeZone.hint":
+    "Zona waktu untuk hari ini, keterlambatan, dan tenggat. Defaultnya zona Anda.",
+  "flows.actionInput.todos.item.list.to.hint":
+    "Dengan waktu mulai, hanya tugas terjadwal atau jatuh tempo sebelum saat ini.",
+  "flows.actionInput.todos.item.list.view.hint":
+    "Defaultnya semua tugas yang tidak diabaikan. Filter menurut konfirmasi, tanggal, penugasan, berbagi, bintang, atau penyelesaian.",
   "flows.actionInput.todos.item.list.view.option.assigned": "Ditugaskan kepada saya",
   "flows.actionInput.todos.item.list.view.option.open": "Terbuka",
   "flows.actionInput.todos.item.list.view.option.pending": "Perlu dikonfirmasi",
@@ -6061,72 +7719,96 @@ export default {
   "flows.actionInput.todos.item.list.view.option.undated": "Tanpa tanggal",
   "flows.actionInput.todos.item.list.view.option.upcoming": "Mendatang",
   "flows.actionInput.todos.item.reopen.item.hint": "ID tugas dari daftar tugas.",
-  "flows.actionInput.todos.item.review.expectedVersion.hint": "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
+  "flows.actionInput.todos.item.review.expectedVersion.hint":
+    "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
   "flows.actionInput.todos.item.review.feedback.hint": "Tambahkan detail tugas.",
   "flows.actionInput.todos.item.review.item.hint": "ID tugas dari daftar tugas.",
   "flows.actionInput.todos.item.schedule.end.hint": "Waktu selesai harus setelah waktu mulai.",
-  "flows.actionInput.todos.item.schedule.expectedVersion.hint": "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
+  "flows.actionInput.todos.item.schedule.expectedVersion.hint":
+    "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
   "flows.actionInput.todos.item.schedule.item.hint": "ID tugas dari daftar tugas.",
-  "flows.actionInput.todos.item.schedule.onlyIfFree.hint": "Terima blok pertama hanya untuk tugas terbuka Anda yang belum dijadwalkan jika waktunya masih kosong dalam jam kerja. Perlu expectedVersion.",
+  "flows.actionInput.todos.item.schedule.onlyIfFree.hint":
+    "Terima blok pertama hanya untuk tugas terbuka Anda yang belum dijadwalkan jika waktunya masih kosong dalam jam kerja. Perlu expectedVersion.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.label": "Jadwalkan hanya jika slot waktu kosong",
   "flows.actionInput.todos.item.schedule.start.hint": "Waktu mulai lokal, misalnya 2026-11-26T14:00.",
   "flows.actionInput.todos.item.schedule.timeZone.hint": "Zona waktu mulai dan selesai. Defaultnya zona Anda.",
-  "flows.actionInput.todos.item.unschedule.expectedVersion.hint": "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
+  "flows.actionInput.todos.item.unschedule.expectedVersion.hint":
+    "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
   "flows.actionInput.todos.item.unschedule.item.hint": "ID tugas dari daftar tugas.",
   "flows.actionInput.todos.item.update.busy.hint": "Tandai waktu terjadwal sebagai sibuk.",
-  "flows.actionInput.todos.item.update.due.hint": "Tanggal tetap atau tanggal dan waktu lokal seperti 2026-11-27T17:00. null menghapus tenggat.",
-  "flows.actionInput.todos.item.update.dueTimeZone.hint": "Defaultnya zona waktu Anda. Abaikan untuk tanggal tanpa waktu.",
-  "flows.actionInput.todos.item.update.expectedVersion.hint": "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
+  "flows.actionInput.todos.item.update.due.hint":
+    "Tanggal tetap atau tanggal dan waktu lokal seperti 2026-11-27T17:00. null menghapus tenggat.",
+  "flows.actionInput.todos.item.update.dueTimeZone.hint":
+    "Defaultnya zona waktu Anda. Abaikan untuk tanggal tanpa waktu.",
+  "flows.actionInput.todos.item.update.expectedVersion.hint":
+    "Versi terakhir dibaca. Perubahan ditolak jika ada versi lebih baru. Kosongkan untuk melewati pemeriksaan.",
   "flows.actionInput.todos.item.update.item.hint": "ID tugas dari daftar tugas.",
   "flows.actionInput.todos.item.update.list.hint": "Pindahkan beserta langkahnya ke daftar lain yang bisa Anda edit.",
-  "flows.actionInput.todos.item.update.membersCanEdit.hint": "Hanya pemilik yang dapat mengizinkan anggota terkait mengedit.",
+  "flows.actionInput.todos.item.update.membersCanEdit.hint":
+    "Hanya pemilik yang dapat mengizinkan anggota terkait mengedit.",
   "flows.actionInput.todos.item.update.notes.hint": "Tambahkan detail tugas.",
   "flows.actionInput.todos.item.update.parent.hint": "Jadikan langkah tugas lain. null mengembalikan tugas mandiri.",
   "flows.actionInput.todos.item.update.position.hint": "Urutan dalam daftar atau induk, nilai kecil lebih dulu.",
   "flows.actionInput.todos.item.update.position.label": "Nilai urutan",
   "flows.actionInput.todos.item.update.related.hint": "Cantumkan semua anggota terkait. Anggota baru akan diberi tahu.",
-  "flows.actionInput.todos.item.update.repeat.hint": "RRULE sejak tenggat, diakhiri dengan UNTIL atau COUNT. null menghentikan pengulangan.",
+  "flows.actionInput.todos.item.update.repeat.hint":
+    "RRULE sejak tenggat, diakhiri dengan UNTIL atau COUNT. null menghentikan pengulangan.",
   "flows.actionInput.todos.item.update.starred.hint": "Tambahkan atau hapus bintang.",
   "flows.actionInput.todos.item.update.title.hint": "Jelaskan tugas dalam satu baris.",
   "flows.actionInput.todos.list.access.list.hint": "ID daftar dari kumpulan daftar tugas.",
   "flows.actionInput.todos.list.create.title.hint": "Nama daftar.",
   "flows.actionInput.todos.list.delete.list.hint": "ID daftar dari kumpulan daftar tugas.",
   "flows.actionInput.todos.list.share.list.hint": "ID daftar dari kumpulan daftar tugas.",
-  "flows.actionInput.todos.list.share.subject.hint": "ID pengguna, grup, atau percakapan. Akses percakapan mengikuti keanggotaan.",
+  "flows.actionInput.todos.list.share.subject.hint":
+    "ID pengguna, grup, atau percakapan. Akses percakapan mengikuti keanggotaan.",
   "flows.actionInput.todos.list.unshare.list.hint": "ID daftar dari kumpulan daftar tugas.",
-  "flows.actionInput.todos.list.unshare.subject.hint": "ID pengguna, grup, atau percakapan. Akses percakapan mengikuti keanggotaan.",
+  "flows.actionInput.todos.list.unshare.subject.hint":
+    "ID pengguna, grup, atau percakapan. Akses percakapan mengikuti keanggotaan.",
   "flows.actionInput.todos.list.update.list.hint": "ID daftar dari kumpulan daftar tugas.",
-  "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint": "Beri akses lihat kepada anggota aktif organisasi yang diundang ke rapat.",
-  "flows.actionInput.translation.automatic.set.expectedVersion.hint": "Versi setelan pribadi saat dibaca, 0 jika belum ada.",
+  "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
+    "Beri akses lihat kepada anggota aktif organisasi yang diundang ke rapat.",
+  "flows.actionInput.translation.automatic.set.expectedVersion.hint":
+    "Versi setelan pribadi saat dibaca, 0 jika belum ada.",
   "flows.actionInput.translation.automatic.set.value.hint": "Aktif atau nonaktif. null memakai default organisasi.",
-  "flows.actionInput.translation.document.create.callback.hint": "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
+  "flows.actionInput.translation.document.create.callback.hint":
+    "Satu notifikasi bertanda tangan dikirim ke alamat HTTPS ini saat tugas selesai, gagal, atau dibatalkan. Kunci tanda tangan hanya dikembalikan sekali.",
   "flows.actionInput.translation.document.create.folder.hint": "Defaultnya folder sumber. null untuk Drive saya.",
   "flows.actionInput.translation.document.create.from.hint": "Kosongkan untuk mendeteksi bahasa sumber.",
   "flows.actionInput.translation.document.create.from.label": "Bahasa sumber",
-  "flows.actionInput.translation.document.create.glossary.hint": "Pilih glosarium organisasi untuk pasangan bahasa ini.",
+  "flows.actionInput.translation.document.create.glossary.hint":
+    "Pilih glosarium organisasi untuk pasangan bahasa ini.",
   "flows.actionInput.translation.document.create.to.hint": "Tag bahasa BCP 47 seperti fr, pt-BR, atau zh-Hant.",
   "flows.actionInput.translation.document.create.to.label": "Bahasa tujuan",
-  "flows.actionInput.translation.glossary.list.limit.hint": "Jumlah maksimum glosarium yang dikembalikan, defaultnya 50.",
+  "flows.actionInput.translation.glossary.list.limit.hint":
+    "Jumlah maksimum glosarium yang dikembalikan, defaultnya 50.",
   "flows.actionInput.translation.glossary.list.query.hint": "Pencarian opsional menurut ID glosarium atau tag bahasa.",
-  "flows.actionInput.translation.glossary.list.to.hint": "Filter menurut tag BCP 47 bahasa target seperti en, fr, atau zh-CN.",
+  "flows.actionInput.translation.glossary.list.to.hint":
+    "Filter menurut tag BCP 47 bahasa target seperti en, fr, atau zh-CN.",
   "flows.actionInput.translation.glossary.list.to.label": "Bahasa tujuan",
   "flows.actionInput.translation.message.translate.from.hint": "Kosongkan untuk mendeteksi bahasa sumber.",
   "flows.actionInput.translation.message.translate.from.label": "Bahasa sumber",
-  "flows.actionInput.translation.message.translate.glossary.hint": "Pilih glosarium organisasi untuk pasangan bahasa ini.",
-  "flows.actionInput.translation.message.translate.message.hint": "Berikan satu pesan atau daftar pesan, bukan keduanya.",
-  "flows.actionInput.translation.message.translate.messages.hint": "Terjemahkan otomatis beberapa pesan dari percakapan yang sama. Jangan sertakan pesan tunggal juga.",
+  "flows.actionInput.translation.message.translate.glossary.hint":
+    "Pilih glosarium organisasi untuk pasangan bahasa ini.",
+  "flows.actionInput.translation.message.translate.message.hint":
+    "Berikan satu pesan atau daftar pesan, bukan keduanya.",
+  "flows.actionInput.translation.message.translate.messages.hint":
+    "Terjemahkan otomatis beberapa pesan dari percakapan yang sama. Jangan sertakan pesan tunggal juga.",
   "flows.actionInput.translation.message.translate.to.hint": "Tag bahasa BCP 47 seperti fr, pt-BR, atau zh-Hant.",
   "flows.actionInput.translation.message.translate.to.label": "Bahasa tujuan",
-  "flows.actionInput.translation.status.get.conversation.hint": "Pilih percakapan yang bisa Anda baca untuk memeriksa izin penerjemahan pesan.",
+  "flows.actionInput.translation.status.get.conversation.hint":
+    "Pilih percakapan yang bisa Anda baca untuk memeriksa izin penerjemahan pesan.",
   "flows.actionInput.workbench.activity.list.from.hint": "Waktu mulai inklusif dalam milidetik sejak epoch Unix.",
   "flows.actionInput.workbench.activity.list.sources.option.approvals": "Persetujuan",
   "flows.actionInput.workbench.activity.list.sources.option.tasks": "Tugas",
-  "flows.actionInput.workbench.activity.list.to.hint": "Waktu akhir eksklusif dalam milidetik sejak epoch Unix. Rentang di luar masa retensi organisasi dipangkas dan hasil ditandai tidak lengkap.",
-  "flows.actionInput.workbench.activity.summary.end.hint": "Hari setelah hari terakhir. Untuk minggu yang dimulai pada 2026-11-30, masukkan 2026-12-07.",
+  "flows.actionInput.workbench.activity.list.to.hint":
+    "Waktu akhir eksklusif dalam milidetik sejak epoch Unix. Rentang di luar masa retensi organisasi dipangkas dan hasil ditandai tidak lengkap.",
+  "flows.actionInput.workbench.activity.summary.end.hint":
+    "Hari setelah hari terakhir. Untuk minggu yang dimulai pada 2026-11-30, masukkan 2026-12-07.",
   "flows.actionInput.workbench.activity.summary.sources.hint": "Yang disertakan. Semuanya jika dikosongkan.",
   "flows.actionInput.workbench.activity.summary.sources.option.approvals": "Persetujuan",
   "flows.actionInput.workbench.activity.summary.sources.option.tasks": "Tugas",
-  "flows.actionInput.workbench.activity.summary.start.hint": "Hari pertama menurut zona waktu Anda, misalnya 2026-11-30.",
+  "flows.actionInput.workbench.activity.summary.start.hint":
+    "Hari pertama menurut zona waktu Anda, misalnya 2026-11-30.",
   "flows.actionInput.workspace.delivery.list.before.hint": "ID upaya pengiriman terakhir di halaman sebelumnya.",
   "flows.actionInput.workspace.delivery.list.before.label": "Data terakhir halaman sebelumnya",
   "flows.actionInput.workspace.delivery.list.limit.label": "Jumlah hasil maksimum",
@@ -6134,18 +7816,23 @@ export default {
   "flows.actionInput.workspace.event.list.after.hint": "Lanjutkan setelah ID peristiwa terakhir yang dibaca.",
   "flows.actionInput.workspace.event.list.after.label": "Titik awal pembacaan",
   "flows.actionInput.workspace.event.list.limit.label": "Jumlah hasil maksimum",
-  "flows.actionInput.workspace.event.list.newestFirst.hint": "Mulai dari peristiwa terbaru dan pertahankan urutan saat berganti halaman.",
+  "flows.actionInput.workspace.event.list.newestFirst.hint":
+    "Mulai dari peristiwa terbaru dan pertahankan urutan saat berganti halaman.",
   "flows.actionInput.workspace.event.list.newestFirst.label": "Peristiwa terbaru dahulu",
   "flows.actionInput.workspace.event.list.subscription.hint": "Hanya peristiwa langganan ini.",
   "flows.actionInput.workspace.event.list.subscription.label": "ID langganan",
-  "flows.actionInput.workspace.event.list.types.hint": "Pilih peristiwa tertentu, semua peristiwa satu modul, atau seluruh peristiwa.",
+  "flows.actionInput.workspace.event.list.types.hint":
+    "Pilih peristiwa tertentu, semua peristiwa satu modul, atau seluruh peristiwa.",
   "flows.actionInput.workspace.event.list.types.label": "Jenis peristiwa",
   "flows.actionInput.workspace.request.cancel.id.label": "ID permintaan",
   "flows.actionInput.workspace.request.get.id.label": "ID permintaan",
-  "flows.actionInput.workspace.request.list.inPlace.hint": "Dalam daftar menunggu keputusan Anda, hanya tampil permintaan yang ditinjau di sumbernya. Permintaan ini tidak ada di daftar persetujuan umum.",
-  "flows.actionInput.workspace.request.list.inPlace.label": "Tampilkan hanya permintaan yang perlu dikonfirmasi di sumber",
+  "flows.actionInput.workspace.request.list.inPlace.hint":
+    "Dalam daftar menunggu keputusan Anda, hanya tampil permintaan yang ditinjau di sumbernya. Permintaan ini tidak ada di daftar persetujuan umum.",
+  "flows.actionInput.workspace.request.list.inPlace.label":
+    "Tampilkan hanya permintaan yang perlu dikonfirmasi di sumber",
   "flows.actionInput.workspace.request.list.limit.label": "Jumlah hasil maksimum",
-  "flows.actionInput.workspace.request.list.role.hint": "Permintaan yang Anda ajukan, menunggu keputusan Anda, atau sudah Anda putuskan sendiri.",
+  "flows.actionInput.workspace.request.list.role.hint":
+    "Permintaan yang Anda ajukan, menunggu keputusan Anda, atau sudah Anda putuskan sendiri.",
   "flows.actionInput.workspace.request.list.role.label": "Cakupan",
   "flows.actionInput.workspace.request.list.role.option.asker": "Permintaan saya",
   "flows.actionInput.workspace.request.list.role.option.decided": "Sudah saya proses",
@@ -6153,28 +7840,34 @@ export default {
   "flows.actionInput.workspace.request.list.states.label": "Status permintaan",
   "flows.actionInput.workspace.startpage.set.groupId.hint": "ID grup tujuan saat menyetel halaman awal grup.",
   "flows.actionInput.workspace.startpage.set.groupId.label": "ID grup",
-  "flows.actionInput.workspace.startpage.set.groupOrder.hint": "Cantumkan semua ID grup mulai dari prioritas tertinggi.",
+  "flows.actionInput.workspace.startpage.set.groupOrder.hint":
+    "Cantumkan semua ID grup mulai dari prioritas tertinggi.",
   "flows.actionInput.workspace.startpage.set.groupOrder.label": "Urutan grup",
   "flows.actionInput.workspace.startpage.set.order.hint": "Mulai dari 0, nilai lebih kecil lebih diutamakan.",
   "flows.actionInput.workspace.startpage.set.order.label": "Urutan prioritas",
-  "flows.actionInput.workspace.startpage.set.personalAllowed.hint": "Pada tingkat organisasi, izinkan anggota memilih halaman awal sendiri.",
+  "flows.actionInput.workspace.startpage.set.personalAllowed.hint":
+    "Pada tingkat organisasi, izinkan anggota memilih halaman awal sendiri.",
   "flows.actionInput.workspace.startpage.set.personalAllowed.label": "Izinkan setelan pribadi",
-  "flows.actionInput.workspace.startpage.set.scope.hint": "Tingkat halaman awal yang diubah (organisasi, grup, atau pribadi).",
+  "flows.actionInput.workspace.startpage.set.scope.hint":
+    "Tingkat halaman awal yang diubah (organisasi, grup, atau pribadi).",
   "flows.actionInput.workspace.startpage.set.scope.label": "Cakupan",
   "flows.actionInput.workspace.startpage.set.scope.option.group": "Grup",
   "flows.actionInput.workspace.startpage.set.scope.option.organization": "Organisasi",
   "flows.actionInput.workspace.startpage.set.scope.option.personal": "Pribadi",
   "flows.actionInput.workspace.startpage.set.target.hint": "ID aplikasi. null menghapus dan mewarisi setelan induk.",
   "flows.actionInput.workspace.startpage.set.target.label": "Aplikasi awal",
-  "flows.actionInput.workspace.subscription.create.address.hint": "Alamat HTTPS yang bisa dijangkau server. Alamat internal harus diizinkan oleh lingkungan penerapan.",
+  "flows.actionInput.workspace.subscription.create.address.hint":
+    "Alamat HTTPS yang bisa dijangkau server. Alamat internal harus diizinkan oleh lingkungan penerapan.",
   "flows.actionInput.workspace.subscription.create.address.label": "Alamat penerima",
   "flows.actionInput.workspace.subscription.create.description.hint": "Jelaskan tujuan langganan untuk tim.",
   "flows.actionInput.workspace.subscription.create.description.label": "Deskripsi langganan",
-  "flows.actionInput.workspace.subscription.create.resource.hint": "Hanya peristiwa terkait sumber daya yang ditentukan, misalnya file baru dalam folder.",
+  "flows.actionInput.workspace.subscription.create.resource.hint":
+    "Hanya peristiwa terkait sumber daya yang ditentukan, misalnya file baru dalam folder.",
   "flows.actionInput.workspace.subscription.create.resource.id.label": "ID sumber daya",
   "flows.actionInput.workspace.subscription.create.resource.label": "Sumber daya tertaut",
   "flows.actionInput.workspace.subscription.create.resource.type.label": "Jenis sumber daya",
-  "flows.actionInput.workspace.subscription.create.types.hint": "Pilih peristiwa tertentu, semua peristiwa satu modul, atau seluruh peristiwa.",
+  "flows.actionInput.workspace.subscription.create.types.hint":
+    "Pilih peristiwa tertentu, semua peristiwa satu modul, atau seluruh peristiwa.",
   "flows.actionInput.workspace.subscription.create.types.label": "Jenis peristiwa",
   "flows.actionInput.workspace.subscription.delete.id.label": "ID langganan",
   "flows.actionInput.workspace.subscription.get.id.label": "ID langganan",
@@ -6189,18 +7882,22 @@ export default {
   "flows.actionInput.workspace.subscription.list.state.option.ended": "Berakhir",
   "flows.actionInput.workspace.subscription.list.state.option.paused": "Dijeda",
   "flows.actionInput.workspace.subscription.rotate.id.label": "ID langganan",
-  "flows.actionInput.workspace.subscription.test.callback.hint": "Saat tugas berakhir, kirim satu notifikasi bertanda tangan ke alamat HTTPS ini. Kunci tanda tangan hanya diberikan sekali.",
+  "flows.actionInput.workspace.subscription.test.callback.hint":
+    "Saat tugas berakhir, kirim satu notifikasi bertanda tangan ke alamat HTTPS ini. Kunci tanda tangan hanya diberikan sekali.",
   "flows.actionInput.workspace.subscription.test.callback.label": "URL callback",
   "flows.actionInput.workspace.subscription.test.id.label": "ID langganan",
-  "flows.actionInput.workspace.subscription.update.address.hint": "Alamat HTTPS yang bisa dijangkau server. Alamat internal harus diizinkan oleh lingkungan penerapan.",
+  "flows.actionInput.workspace.subscription.update.address.hint":
+    "Alamat HTTPS yang bisa dijangkau server. Alamat internal harus diizinkan oleh lingkungan penerapan.",
   "flows.actionInput.workspace.subscription.update.address.label": "Alamat penerima",
   "flows.actionInput.workspace.subscription.update.description.label": "Deskripsi langganan",
   "flows.actionInput.workspace.subscription.update.id.label": "ID langganan",
-  "flows.actionInput.workspace.subscription.update.resource.hint": "Hanya peristiwa terkait sumber daya yang ditentukan, misalnya file baru dalam folder.",
+  "flows.actionInput.workspace.subscription.update.resource.hint":
+    "Hanya peristiwa terkait sumber daya yang ditentukan, misalnya file baru dalam folder.",
   "flows.actionInput.workspace.subscription.update.resource.label": "Sumber daya tertaut",
   "flows.actionInput.workspace.subscription.update.state.label": "Status langganan",
   "flows.actionInput.workspace.subscription.update.state.option.active": "Aktif",
   "flows.actionInput.workspace.subscription.update.state.option.paused": "Dijeda",
-  "flows.actionInput.workspace.subscription.update.types.hint": "Pilih peristiwa tertentu, semua peristiwa satu modul, atau seluruh peristiwa.",
-  "flows.actionInput.workspace.subscription.update.types.label": "Jenis peristiwa"
+  "flows.actionInput.workspace.subscription.update.types.hint":
+    "Pilih peristiwa tertentu, semua peristiwa satu modul, atau seluruh peristiwa.",
+  "flows.actionInput.workspace.subscription.update.types.label": "Jenis peristiwa",
 };

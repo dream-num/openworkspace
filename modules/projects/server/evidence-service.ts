@@ -1,29 +1,27 @@
 import { randomUUID } from "node:crypto";
-import { anchorQuoteOf, isPinnedAnchor, type PinnedAnchor } from "@open-workspace/core/anchors";
+import { anchorQuoteOf, isPinnedAnchor } from "@open-workspace/core/anchors";
+import type { PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  classifyRecommendationAdoption,
-  DECISION_EVENTS,
-  type DecisionScope,
-  type EvidenceAssertion,
-  type EvidenceExplanation,
-  type EvidenceItem,
-  type EvidenceKind,
-  type EvidenceProvenance,
-  type GradedOutcomeState,
-  type OutcomeStepState,
-  type ProvenanceActivity,
-  type StanceKind,
-} from "@open-workspace/core/project-records";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import {
-  normalizeAnchorQuote,
-  type PassageAnchor,
-  type PassageAnchorQuote,
-} from "@open-workspace/core/knowledge";
+import { normalizeAnchorQuote } from "@open-workspace/core/knowledge";
+import type { PassageAnchor, PassageAnchorQuote } from "@open-workspace/core/knowledge";
+import { classifyRecommendationAdoption, DECISION_EVENTS } from "@open-workspace/core/project-records";
+import type {
+  DecisionScope,
+  EvidenceAssertion,
+  EvidenceExplanation,
+  EvidenceItem,
+  EvidenceKind,
+  EvidenceProvenance,
+  GradedOutcomeState,
+  OutcomeStepState,
+  ProvenanceActivity,
+  StanceKind,
+} from "@open-workspace/core/project-records";
 import type { ExternalRecordReference, ResourceRef } from "@open-workspace/core/resource";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { Events } from "@open-workspace/server-core/events";
 import type {
   AddDecisionEvidenceInput,
   DecisionEvidenceListFilter,
@@ -31,12 +29,11 @@ import type {
   DecisionRightsPort,
   SetDecisionStanceInput,
 } from "@open-workspace/server-core/projects";
-import type { Events } from "@open-workspace/server-core/events";
-import {
-  materializeEvidenceItem,
-  type DecisionEvidenceRepository,
-  type StoredDecisionEvidence,
-  type StoredRecommendationLabel,
+import { materializeEvidenceItem } from "./evidence-repository.ts";
+import type {
+  DecisionEvidenceRepository,
+  StoredDecisionEvidence,
+  StoredRecommendationLabel,
 } from "./evidence-repository.ts";
 import type { ProjectRecordsRepository, StoredDecision, StoredDecisionOptionVersion } from "./repository.ts";
 
@@ -64,7 +61,11 @@ export interface DecisionEvidenceServiceOptions {
   decisionRights?: () => DecisionRightsPort | undefined;
   capabilities?: () => CapabilityRegistry | undefined;
   assertNotUnderLegalHold?: (context: ExecutionContext, decision: StoredDecision, action: string) => Promise<void>;
-  onEvidenceAdded?: (context: ExecutionContext, decision: StoredDecision, item: StoredDecisionEvidence) => Promise<void>;
+  onEvidenceAdded?: (
+    context: ExecutionContext,
+    decision: StoredDecision,
+    item: StoredDecisionEvidence,
+  ) => Promise<void>;
   now?: () => number;
 }
 
@@ -208,9 +209,9 @@ function isOutsideAgentContext(context: ExecutionContext): boolean {
 
 function callerAgentIdOf(context: ExecutionContext): string | undefined {
   return (
-    context.actor.agent?.id
-    ?? context.delegation?.client
-    ?? (isOutsideAgentContext(context) ? `mcp:${context.actor.id}` : undefined)
+    context.actor.agent?.id ??
+    context.delegation?.client ??
+    (isOutsideAgentContext(context) ? `mcp:${context.actor.id}` : undefined)
   );
 }
 
@@ -243,10 +244,10 @@ function assertHumanReviewer(context: ExecutionContext, action: string): void {
 
 function isParticipant(userId: string, d: StoredDecision): boolean {
   return (
-    d.ownerId === userId
-    || d.deciderIds.includes(userId)
-    || d.consultedIds.includes(userId)
-    || d.informedIds.includes(userId)
+    d.ownerId === userId ||
+    d.deciderIds.includes(userId) ||
+    d.consultedIds.includes(userId) ||
+    d.informedIds.includes(userId)
   );
 }
 
@@ -272,25 +273,40 @@ function canManageGovernance(context: ExecutionContext, d: StoredDecision): bool
 
 function sourceAnchorLabel(anchor: PassageAnchor): string {
   switch (anchor.kind) {
-    case "comment": return "comment";
+    case "comment":
+      return "comment";
     case "cell":
     case "range":
-    case "chart": return "spreadsheet cell";
+    case "chart":
+      return "spreadsheet cell";
     case "paragraph":
     case "page":
-    case "file": return "document";
-    case "slide": return "slide";
-    case "baseRecord": return "record";
-    case "boardElement": return "board item";
-    case "message": return "message";
-    case "mailPart": return "email";
-    case "minutes": return "meeting minutes";
-    case "transcriptSegment": return "transcript segment";
-    case "calendarEvent": return "calendar event";
-    case "task": return "task";
-    case "outsideRecord": return "outside record";
-    case "decision": return "decision";
-    case "source": return "source";
+    case "file":
+      return "document";
+    case "slide":
+      return "slide";
+    case "baseRecord":
+      return "record";
+    case "boardElement":
+      return "board item";
+    case "message":
+      return "message";
+    case "mailPart":
+      return "email";
+    case "minutes":
+      return "meeting minutes";
+    case "transcriptSegment":
+      return "transcript segment";
+    case "calendarEvent":
+      return "calendar event";
+    case "task":
+      return "task";
+    case "outsideRecord":
+      return "outside record";
+    case "decision":
+      return "decision";
+    case "source":
+      return "source";
   }
 }
 
@@ -345,13 +361,34 @@ export function redactPinnedAnchor(pinned: PinnedAnchor, workspaceId: string): P
       anchor = { kind: "message", conversation: "restricted" };
       break;
     case "minutes":
-      anchor = { kind: "minutes", item: 0, revision: 0, segmentId: "restricted", startMs: 0, endMs: 0, href: "#/meet/minutes/restricted" };
+      anchor = {
+        kind: "minutes",
+        item: 0,
+        revision: 0,
+        segmentId: "restricted",
+        startMs: 0,
+        endMs: 0,
+        href: "#/meet/minutes/restricted",
+      };
       break;
     case "mailPart":
-      anchor = { kind: "mailPart", mailboxId: "restricted", messageId: "restricted", mimePart: "restricted", startOffset: 0 };
+      anchor = {
+        kind: "mailPart",
+        mailboxId: "restricted",
+        messageId: "restricted",
+        mimePart: "restricted",
+        startOffset: 0,
+      };
       break;
     case "transcriptSegment":
-      anchor = { kind: "transcriptSegment", callId: "restricted", transcriptRevision: "restricted", segmentId: "restricted", startMs: 0, endMs: 0 };
+      anchor = {
+        kind: "transcriptSegment",
+        callId: "restricted",
+        transcriptRevision: "restricted",
+        segmentId: "restricted",
+        startMs: 0,
+        endMs: 0,
+      };
       break;
     case "calendarEvent":
       anchor = { kind: "calendarEvent", calendarId: "restricted", eventId: "restricted" };
@@ -549,8 +586,9 @@ function resolveOriginTerminalRow(
   if (knownAtMs !== undefined && curr.recordedAt > knownAtMs) return undefined;
   const seen = new Set<string>([curr.id]);
   while (true) {
-    const nextId = curr.supersededById
-      ?? (typeof curr.metadata?.replacedByStanceId === "string" ? curr.metadata.replacedByStanceId : undefined);
+    const nextId =
+      curr.supersededById ??
+      (typeof curr.metadata?.replacedByStanceId === "string" ? curr.metadata.replacedByStanceId : undefined);
     if (!nextId || seen.has(nextId)) break;
     const next = byId.get(nextId);
     if (!next) break;
@@ -620,8 +658,10 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
     if (!rights) return { canRead: false, canEdit: false };
     try {
       const rawAmount = d.fields?.amount;
-      const amount = typeof rawAmount === "number" && Number.isFinite(rawAmount) && rawAmount >= 0 ? rawAmount : undefined;
-      const currency = typeof d.fields?.currency === "string" && d.fields.currency.trim() ? d.fields.currency.trim() : undefined;
+      const amount =
+        typeof rawAmount === "number" && Number.isFinite(rawAmount) && rawAmount >= 0 ? rawAmount : undefined;
+      const currency =
+        typeof d.fields?.currency === "string" && d.fields.currency.trim() ? d.fields.currency.trim() : undefined;
       const resolved = await rights.whoDecides(context, {
         decisionTypeId: d.typeId,
         departmentId: d.departmentId,
@@ -702,9 +742,9 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
     // External record references carry no local workspace file ACL yet (BP78); require ALL THREE invariants
     // together so no caller can bypass local workspace ACLs by mixing `outsideRecord` or `resource.source` with a Drive/Chat/Mail ref.
     if (
-      pinned.anchor.kind === "outsideRecord"
-      && normalizedType === "outside.record"
-      && pinned.resource.source !== undefined
+      pinned.anchor.kind === "outsideRecord" &&
+      normalizedType === "outside.record" &&
+      pinned.resource.source !== undefined
     ) {
       return true;
     }
@@ -715,7 +755,10 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         await authorization.check(context, ref, "read");
         return true;
       } catch (error) {
-        if (isWorkspaceError(error) && (error.code === "not_found" || error.code === "forbidden" || error.code === "unauthenticated")) {
+        if (
+          isWorkspaceError(error) &&
+          (error.code === "not_found" || error.code === "forbidden" || error.code === "unauthenticated")
+        ) {
           return false;
         }
         return false;
@@ -772,7 +815,12 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         let resMessage: string | undefined;
         try {
           const parsed = JSON.parse(resourceId) as unknown;
-          if (Array.isArray(parsed) && parsed.length === 2 && typeof parsed[0] === "string" && typeof parsed[1] === "string") {
+          if (
+            Array.isArray(parsed) &&
+            parsed.length === 2 &&
+            typeof parsed[0] === "string" &&
+            typeof parsed[1] === "string"
+          ) {
             [resMailbox, resMessage] = parsed;
           }
         } catch {
@@ -781,8 +829,8 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         if (!resMailbox || !resMessage) return false;
         if (pinned.anchor.kind === "mailPart") {
           if (
-            resMailbox.trim().toLowerCase() !== pinned.anchor.mailboxId.trim().toLowerCase()
-            || resMessage !== pinned.anchor.messageId
+            resMailbox.trim().toLowerCase() !== pinned.anchor.mailboxId.trim().toLowerCase() ||
+            resMessage !== pinned.anchor.messageId
           ) {
             return false;
           }
@@ -938,11 +986,15 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
     if (!opt || opt.decisionId !== decisionId) {
       throw new WorkspaceError("invalid_input", `Option ${optionId} does not belong to decision ${decisionId}.`);
     }
-    const versions = (await projectRecordsRepository.listOptionVersions(workspaceId, decisionId))
-      .filter((v) => v.optionId === opt.id);
+    const versions = (await projectRecordsRepository.listOptionVersions(workspaceId, decisionId)).filter(
+      (v) => v.optionId === opt.id,
+    );
     const resolvedVersion = optionVersion ?? opt.currentVersion;
     if (!versions.some((v) => v.version === resolvedVersion)) {
-      throw new WorkspaceError("invalid_input", `Option version ${resolvedVersion} does not exist for option ${opt.id}.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Option version ${resolvedVersion} does not exist for option ${opt.id}.`,
+      );
     }
     return { optionId: opt.id, optionVersion: resolvedVersion };
   }
@@ -982,7 +1034,10 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
       throw new WorkspaceError(
         "invalid_input",
         "New evidence is stated or inferred. Someone confirms or rejects it afterwards.",
-        { hint: "Use `projects.evidence.confirm` on an inferred item.", hintCapabilities: ["projects.evidence.confirm"] },
+        {
+          hint: "Use `projects.evidence.confirm` on an inferred item.",
+          hintCapabilities: ["projects.evidence.confirm"],
+        },
       );
     }
 
@@ -990,19 +1045,19 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
     const isOutsideAgent = !isSystem && isOutsideAgentContext(context);
     const requestedActivity = input.provenance?.wasGeneratedBy;
     const isModelOrExtraction =
-      requestedActivity?.kind === "extraction_run"
-      || Boolean(requestedActivity?.modelId)
-      || Boolean(requestedActivity?.useId);
+      requestedActivity?.kind === "extraction_run" ||
+      Boolean(requestedActivity?.modelId) ||
+      Boolean(requestedActivity?.useId);
     const isOutsideProvenance = requestedActivity?.kind === "outside_agent";
 
-    const authorId = input.authorId?.trim()
-      || input.provenance?.wasAttributedTo?.trim()
-      || context.actor.id;
+    const authorId = input.authorId?.trim() || input.provenance?.wasAttributedTo?.trim() || context.actor.id;
 
     // Derive authorKind strictly from ExecutionContext for non-system callers.
     const authorKind: "person" | "agent" = isSystem
       ? (input.authorKind ?? "person")
-      : (context.actor.kind === "agent" && authorId === context.actor.id ? "agent" : "person");
+      : context.actor.kind === "agent" && authorId === context.actor.id
+        ? "agent"
+        : "person";
 
     let assertion: "stated" | "inferred";
     if (isModelOrExtraction || isOutsideAgent || isOutsideProvenance) {
@@ -1019,55 +1074,62 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
       assertion = "stated";
     }
 
-    const derivedFrom = uniqueStrings([
-      ...(input.provenance?.wasDerivedFrom ?? []),
-      ...(input.derivedFrom ?? []),
-    ]);
+    const derivedFrom = uniqueStrings([...(input.provenance?.wasDerivedFrom ?? []), ...(input.derivedFrom ?? [])]);
 
     const rawConfidence = input.confidence ?? input.provenance?.confidence;
-    const confidence = rawConfidence !== undefined
-      ? Math.max(0, Math.min(1, rawConfidence))
-      : (assertion === "inferred" ? 0.5 : undefined);
+    const confidence =
+      rawConfidence !== undefined
+        ? Math.max(0, Math.min(1, rawConfidence))
+        : assertion === "inferred"
+          ? 0.5
+          : undefined;
 
     // Derive provenance activity strictly from ExecutionContext for non-system callers.
     const agentId = isSystem
       ? requestedActivity?.agentId
-      : (context.actor.agent?.id
-        ?? context.delegation?.client
-        ?? (isOutsideAgent ? `mcp:${context.actor.id}` : undefined));
+      : (context.actor.agent?.id ??
+        context.delegation?.client ??
+        (isOutsideAgent ? `mcp:${context.actor.id}` : undefined));
 
     const activityKind: ProvenanceActivity["kind"] = isSystem
-      ? (isModelOrExtraction
+      ? isModelOrExtraction
         ? "extraction_run"
         : isOutsideProvenance
           ? "outside_agent"
-          : "person_act")
-      : (isOutsideAgent ? "outside_agent" : "person_act");
+          : "person_act"
+      : isOutsideAgent
+        ? "outside_agent"
+        : "person_act";
 
     const wasGeneratedBy: ProvenanceActivity = isSystem
       ? {
-        kind: activityKind,
-        ...(requestedActivity?.actorId ? { actorId: requestedActivity.actorId } : activityKind === "person_act" ? { actorId: context.actor.id } : {}),
-        ...(requestedActivity?.useId ? { useId: requestedActivity.useId } : {}),
-        ...(requestedActivity?.modelId ? { modelId: requestedActivity.modelId } : {}),
-        ...(requestedActivity?.releaseId ? { releaseId: requestedActivity.releaseId } : {}),
-        ...(agentId ? { agentId } : {}),
-        ...(requestedActivity?.delegationId ? { delegationId: requestedActivity.delegationId } : {}),
-        ...(requestedActivity?.sourcePlatform ? { sourcePlatform: requestedActivity.sourcePlatform } : {}),
-      }
+          kind: activityKind,
+          ...(requestedActivity?.actorId
+            ? { actorId: requestedActivity.actorId }
+            : activityKind === "person_act"
+              ? { actorId: context.actor.id }
+              : {}),
+          ...(requestedActivity?.useId ? { useId: requestedActivity.useId } : {}),
+          ...(requestedActivity?.modelId ? { modelId: requestedActivity.modelId } : {}),
+          ...(requestedActivity?.releaseId ? { releaseId: requestedActivity.releaseId } : {}),
+          ...(agentId ? { agentId } : {}),
+          ...(requestedActivity?.delegationId ? { delegationId: requestedActivity.delegationId } : {}),
+          ...(requestedActivity?.sourcePlatform ? { sourcePlatform: requestedActivity.sourcePlatform } : {}),
+        }
       : {
-        kind: activityKind,
-        ...(activityKind === "person_act" ? { actorId: context.actor.id } : {}),
-        ...(agentId ? { agentId } : {}),
-        ...(context.delegation?.grant ? { delegationId: context.delegation.grant } : {}),
-      };
+          kind: activityKind,
+          ...(activityKind === "person_act" ? { actorId: context.actor.id } : {}),
+          ...(agentId ? { agentId } : {}),
+          ...(context.delegation?.grant ? { delegationId: context.delegation.grant } : {}),
+        };
 
     const basis = uniqueStrings(input.basis);
-    const effectiveBasis = basis.length > 0
-      ? basis
-      : assertion === "inferred"
-        ? [`${input.anchor.resource.type}:${input.anchor.resource.id}`]
-        : undefined;
+    const effectiveBasis =
+      basis.length > 0
+        ? basis
+        : assertion === "inferred"
+          ? [`${input.anchor.resource.type}:${input.anchor.resource.id}`]
+          : undefined;
 
     const provenance: EvidenceProvenance = {
       wasAttributedTo: authorId,
@@ -1092,11 +1154,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
    * `outcome_step` evidence rows (E.6, BP77). Runs inside `projectRecordsRepository.atomically` to eliminate
    * lost updates and clears removed steps when outcome evidence is withdrawn or superseded.
    */
-  async function syncDecisionOutcomeSteps(
-    workspaceId: string,
-    decisionId: string,
-    stepKey: string,
-  ): Promise<void> {
+  async function syncDecisionOutcomeSteps(workspaceId: string, decisionId: string, stepKey: string): Promise<void> {
     const trimmedKey = stepKey.trim();
     if (!trimmedKey) return;
     const at = now();
@@ -1107,10 +1165,10 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
     });
     const matching = activeOutcomeRows.filter(
       (r) =>
-        r.outcomeStepKey === trimmedKey
-        && r.supersededAt === null
-        && !isWithdrawnRow(r, at, false)
-        && r.gradedOutcome !== undefined,
+        r.outcomeStepKey === trimmedKey &&
+        r.supersededAt === null &&
+        !isWithdrawnRow(r, at, false) &&
+        r.gradedOutcome !== undefined,
     );
     const latest = matching[matching.length - 1];
 
@@ -1252,11 +1310,11 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
 
     // E.2: Only auto-link `proposedByEvidenceId` for verified non-inferred proposal evidence while the decision is still pre-decision.
     if (
-      stored.kind === "proposal"
-      && stored.assertion === "stated"
-      && PRE_DECISION_STATES.has(decision.state)
-      && optionId
-      && optionVersion !== undefined
+      stored.kind === "proposal" &&
+      stored.assertion === "stated" &&
+      PRE_DECISION_STATES.has(decision.state) &&
+      optionId &&
+      optionVersion !== undefined
     ) {
       await projectRecordsRepository.atomically(async (store) => {
         const freshDecision = await store.getDecision(context.workspace, decision.id);
@@ -1293,10 +1351,16 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
     const decision = await requireEditableDecision(context, existing.decisionId);
     const at = now();
     if (existing.supersededAt !== null) {
-      throw new WorkspaceError("conflict", "This evidence version has already been superseded; update the current version instead.");
+      throw new WorkspaceError(
+        "conflict",
+        "This evidence version has already been superseded; update the current version instead.",
+      );
     }
     if (existing.assertion === "rejected") {
-      throw new WorkspaceError("conflict", "Rejected evidence cannot be updated or resurrected; record new evidence instead.");
+      throw new WorkspaceError(
+        "conflict",
+        "Rejected evidence cannot be updated or resurrected; record new evidence instead.",
+      );
     }
     if (isWithdrawnRow(existing, at, false)) {
       throw new WorkspaceError("conflict", "Withdrawn evidence cannot be updated; record new evidence instead.");
@@ -1305,15 +1369,14 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
     const isSystem = context.actor.kind === "system";
     const isOutside = !isSystem && isOutsideAgentContext(context);
     if (isOutside && (existing.assertion === "stated" || existing.assertion === "confirmed")) {
-      throw new WorkspaceError("forbidden", "An outside agent cannot overwrite or downgrade stated or confirmed human evidence.");
+      throw new WorkspaceError(
+        "forbidden",
+        "An outside agent cannot overwrite or downgrade stated or confirmed human evidence.",
+      );
     }
 
     // E.3: ONLY the person concerned may correct an evidence item representing their own position.
-    if (
-      !isSystem
-      && existing.kind === "position"
-      && existing.authorId !== context.actor.id
-    ) {
+    if (!isSystem && existing.kind === "position" && existing.authorId !== context.actor.id) {
       throw new WorkspaceError("forbidden", "Only the author of a position may correct their own position.");
     }
 
@@ -1322,7 +1385,10 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
       const { byId } = await loadDecisionEvidenceMap(context.workspace, decision.id);
       const existingReadable = await canReadEvidenceWithLineage(context, existing, byId, new Map());
       if (!existingReadable) {
-        throw new WorkspaceError("forbidden", "You do not have read permission on this evidence item's source or lineage.");
+        throw new WorkspaceError(
+          "forbidden",
+          "You do not have read permission on this evidence item's source or lineage.",
+        );
       }
     }
 
@@ -1349,32 +1415,35 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
     );
 
     const recordedAtIso = new Date(at).toISOString();
-    const nextValidFrom = input.validFrom !== undefined
-      ? (parseTimestampMs(input.validFrom, "validFrom") ?? existing.validFrom)
-      : existing.validFrom;
-    const nextValidTo = input.validTo === null
-      ? null
-      : input.validTo !== undefined
-        ? (parseTimestampMs(input.validTo, "validTo") ?? existing.validTo)
-        : existing.validTo;
+    const nextValidFrom =
+      input.validFrom !== undefined
+        ? (parseTimestampMs(input.validFrom, "validFrom") ?? existing.validFrom)
+        : existing.validFrom;
+    const nextValidTo =
+      input.validTo === null
+        ? null
+        : input.validTo !== undefined
+          ? (parseTimestampMs(input.validTo, "validTo") ?? existing.validTo)
+          : existing.validTo;
     if (nextValidTo !== null && nextValidTo < nextValidFrom) {
       throw new WorkspaceError("invalid_input", "validTo cannot be earlier than validFrom.");
     }
 
-    const nextQuote = input.quote !== undefined
-      ? normalizeAnchorQuote(input.quote)
-      : existing.quote ?? anchorQuoteOf(nextAnchor.anchor);
+    const nextQuote =
+      input.quote !== undefined
+        ? normalizeAnchorQuote(input.quote)
+        : (existing.quote ?? anchorQuoteOf(nextAnchor.anchor));
     const contentAltered =
-      input.summary !== undefined
-      || input.quote !== undefined
-      || input.conditions !== undefined
-      || input.stance !== undefined
-      || input.anchor !== undefined
-      || input.scope !== undefined
-      || input.optionId !== undefined
-      || input.optionVersion !== undefined
-      || input.outcomeStepKey !== undefined
-      || input.gradedOutcome !== undefined;
+      input.summary !== undefined ||
+      input.quote !== undefined ||
+      input.conditions !== undefined ||
+      input.stance !== undefined ||
+      input.anchor !== undefined ||
+      input.scope !== undefined ||
+      input.optionId !== undefined ||
+      input.optionVersion !== undefined ||
+      input.outcomeStepKey !== undefined ||
+      input.gradedOutcome !== undefined;
 
     let nextAssertion: EvidenceAssertion;
     if (isOutside) {
@@ -1394,16 +1463,11 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
       ...(input.derivedFrom ?? []),
     ]);
 
-    const nextConfidence = input.confidence !== undefined
-      ? Math.max(0, Math.min(1, input.confidence))
-      : existing.provenance.confidence;
+    const nextConfidence =
+      input.confidence !== undefined ? Math.max(0, Math.min(1, input.confidence)) : existing.provenance.confidence;
 
-    const nextConditions = input.conditions !== undefined
-      ? uniqueStrings(input.conditions)
-      : existing.conditions;
-    const nextBasis = input.basis !== undefined
-      ? uniqueStrings(input.basis)
-      : existing.basis;
+    const nextConditions = input.conditions !== undefined ? uniqueStrings(input.conditions) : existing.conditions;
+    const nextBasis = input.basis !== undefined ? uniqueStrings(input.basis) : existing.basis;
 
     const nextId = randomUUID();
     const nextRow: StoredDecisionEvidence = {
@@ -1431,10 +1495,10 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         ...existing.provenance,
         wasGeneratedBy: isOutside
           ? {
-            kind: "outside_agent",
-            agentId: context.actor.agent?.id ?? context.delegation?.client ?? `mcp:${context.actor.id}`,
-            ...(context.delegation?.grant ? { delegationId: context.delegation.grant } : {}),
-          }
+              kind: "outside_agent",
+              agentId: context.actor.agent?.id ?? context.delegation?.client ?? `mcp:${context.actor.id}`,
+              ...(context.delegation?.grant ? { delegationId: context.delegation.grant } : {}),
+            }
           : { kind: "person_act", actorId: context.actor.id },
         wasDerivedFrom: nextDerivedFrom,
         generatedAtTime: recordedAtIso,
@@ -1444,8 +1508,8 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
       summary: input.summary !== undefined ? input.summary.trim() : existing.summary,
       basis: nextBasis?.length ? nextBasis : undefined,
       metadata: {
-        ...(existing.metadata ?? {}),
-        ...(input.metadata ?? {}),
+        ...existing.metadata,
+        ...input.metadata,
         priorEvidenceId: existing.id,
       },
     };
@@ -1486,10 +1550,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
    * - Rejected items remain stored as `assertion: "rejected"` with record time (`rejectedAt`).
    * - Emits `projects.evidence.confirmed` on confirm, `projects.evidence.corrected` on reject.
    */
-  async function confirmEvidence(
-    context: ExecutionContext,
-    input: ConfirmEvidenceCommandInput,
-  ): Promise<EvidenceItem> {
+  async function confirmEvidence(context: ExecutionContext, input: ConfirmEvidenceCommandInput): Promise<EvidenceItem> {
     if (context.actor.kind !== "system") assertMemberAccess(context);
     assertHumanReviewer(context, "confirm or reject inferred evidence");
     if (input.decision !== "confirmed" && input.decision !== "rejected") {
@@ -1558,7 +1619,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         assertion: nextAssertion,
       },
       metadata: {
-        ...(existing.metadata ?? {}),
+        ...existing.metadata,
         priorEvidenceId: existing.id,
         ...(note ? { reviewNote: note } : {}),
       },
@@ -1626,10 +1687,10 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
 
     const isSystem = context.actor.kind === "system";
     if (
-      !isSystem
-      && isOutsideAgentContext(context)
-      && (existing.assertion === "stated" || existing.assertion === "confirmed")
-      && !isOwnDelegatedQuickStance(context, existing)
+      !isSystem &&
+      isOutsideAgentContext(context) &&
+      (existing.assertion === "stated" || existing.assertion === "confirmed") &&
+      !isOwnDelegatedQuickStance(context, existing)
     ) {
       throw new WorkspaceError("forbidden", "An outside agent cannot withdraw stated or confirmed human evidence.");
     }
@@ -1640,7 +1701,10 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
           throw new WorkspaceError("forbidden", "Only the author of a position may withdraw their own position.");
         }
       } else if (existing.authorId !== context.actor.id && !canManageGovernance(context, decision)) {
-        throw new WorkspaceError("forbidden", "Only the author, decision owner, or a named decider may withdraw this evidence.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only the author, decision owner, or a named decider may withdraw this evidence.",
+        );
       }
     }
 
@@ -1663,16 +1727,16 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
           ? existing.provenance.wasGeneratedBy
           : isOutsideAgentContext(context)
             ? {
-              kind: "outside_agent",
-              agentId: context.actor.agent?.id ?? context.delegation?.client ?? `mcp:${context.actor.id}`,
-              ...(context.delegation?.grant ? { delegationId: context.delegation.grant } : {}),
-            }
+                kind: "outside_agent",
+                agentId: context.actor.agent?.id ?? context.delegation?.client ?? `mcp:${context.actor.id}`,
+                ...(context.delegation?.grant ? { delegationId: context.delegation.grant } : {}),
+              }
             : { kind: "person_act", actorId: context.actor.id },
         wasDerivedFrom: uniqueStrings([...existing.provenance.wasDerivedFrom, existing.id]),
         generatedAtTime: recordedAtIso,
       },
       metadata: {
-        ...(existing.metadata ?? {}),
+        ...existing.metadata,
         withdrawn: true,
         withdrawnBy: context.actor.id,
         withdrawnAt: recordedAtIso,
@@ -1724,11 +1788,11 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
     const decision = await requireReadableDecision(context, input.decisionId);
     const asOfMs = parseTimestampMs(input.asOf, "asOf");
     const knownAtMs = parseTimestampMs(input.knownAt, "knownAt");
-    const kinds = input.kind
-      ? (Array.isArray(input.kind) ? input.kind : [input.kind])
-      : undefined;
+    const kinds = input.kind ? (Array.isArray(input.kind) ? input.kind : [input.kind]) : undefined;
     const assertions = input.assertion
-      ? (Array.isArray(input.assertion) ? input.assertion : [input.assertion])
+      ? Array.isArray(input.assertion)
+        ? input.assertion
+        : [input.assertion]
       : undefined;
 
     const currentMs = now();
@@ -1751,9 +1815,10 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
 
     // When neither `asOf` nor `includeSuperseded` nor `knownAt` is requested, hide explicitly withdrawn items
     // while retaining `rejected` items so rejections stay auditable in the live evidence list (E.3).
-    const activeRows = (!input.includeSuperseded && !historicalQuery)
-      ? filteredRows.filter((row) => !isWithdrawnRow(row, currentMs, false))
-      : filteredRows;
+    const activeRows =
+      !input.includeSuperseded && !historicalQuery
+        ? filteredRows.filter((row) => !isWithdrawnRow(row, currentMs, false))
+        : filteredRows;
 
     const { byId } = loadedMap;
     const sourceReadCache = new Map<string, boolean>();
@@ -1820,21 +1885,20 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
 
       // E.4 / E.14: Exclude origin groups whose root origin was withdrawn or rejected from active independent support.
       const rootInactive = isRootOriginInactive(rootOriginId, byId, referenceMs, historicalQuery, knownAtMs);
-      const groupCountsAsIndependent = !rootInactive
-        && bucket.some((e) => countsAsActiveIndependentSupport(e.raw, referenceMs, historicalQuery));
+      const groupCountsAsIndependent =
+        !rootInactive && bucket.some((e) => countsAsActiveIndependentSupport(e.raw, referenceMs, historicalQuery));
       if (groupCountsAsIndependent) {
         independentOrigins.add(rootOriginId);
       }
       // Exclude redacted items from `independentConfirmations` so hidden stances cannot leak a 1-bit agree vs disagree side-channel.
-      const groupHasConfirmation = !rootInactive
-        && bucket.some(
+      const groupHasConfirmation =
+        !rootInactive &&
+        bucket.some(
           (e) =>
-            !e.redacted
-            && countsAsActiveIndependentSupport(e.raw, referenceMs, historicalQuery)
-            && (
-              (e.raw.kind === "position" && (e.raw.stance === "agree" || e.raw.stance === "agree_with_conditions"))
-              || e.raw.kind === "outcome_step"
-            ),
+            !e.redacted &&
+            countsAsActiveIndependentSupport(e.raw, referenceMs, historicalQuery) &&
+            ((e.raw.kind === "position" && (e.raw.stance === "agree" || e.raw.stance === "agree_with_conditions")) ||
+              e.raw.kind === "outcome_step"),
         );
       if (groupHasConfirmation) {
         independentConfirmationOrigins.add(rootOriginId);
@@ -1896,10 +1960,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
    * root origin ID, restatement appearances, deduplicated independent count, basis, and PROV-O provenance,
    * redacting any item whose cited source the caller cannot currently read.
    */
-  async function explainEvidence(
-    context: ExecutionContext,
-    evidenceId: string,
-  ): Promise<EvidenceExplanation> {
+  async function explainEvidence(context: ExecutionContext, evidenceId: string): Promise<EvidenceExplanation> {
     if (context.actor.kind !== "system") assertMemberAccess(context);
     const target = await evidenceRepository.getEvidence(context.workspace, evidenceId);
     if (!target) {
@@ -1940,15 +2001,15 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
       }
       // Do not count origins whose root was withdrawn or rejected, and do not leak redacted stance matches.
       if (
-        !targetSanitized.redacted
-        && !rowSanitized.redacted
-        && !isRootOriginInactive(rowLineage.rootOriginId, byId, currentMs, false, undefined)
+        !targetSanitized.redacted &&
+        !rowSanitized.redacted &&
+        !isRootOriginInactive(rowLineage.rootOriginId, byId, currentMs, false, undefined)
       ) {
         const sameClaimScope =
-          row.kind === target.kind
-          && row.optionId === target.optionId
-          && row.optionVersion === target.optionVersion
-          && (target.stance === undefined || row.stance === target.stance);
+          row.kind === target.kind &&
+          row.optionId === target.optionId &&
+          row.optionVersion === target.optionVersion &&
+          (target.stance === undefined || row.stance === target.stance);
         if (sameClaimScope && countsAsActiveIndependentSupport(row, currentMs)) {
           independentRootsForClaim.add(rowLineage.rootOriginId);
         }
@@ -1983,20 +2044,13 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
    * Strictly scoped to `context.actor.id` ONLY on decisions the caller can currently read.
    * NEVER accepts another user's ID and NEVER exposes another person's positions across decisions.
    */
-  async function listMyInferredPositions(
-    context: ExecutionContext,
-    limit = 100,
-  ): Promise<MyInferredEvidenceEntry[]> {
+  async function listMyInferredPositions(context: ExecutionContext, limit = 100): Promise<MyInferredEvidenceEntry[]> {
     if (context.actor.kind !== "system") assertMemberAccess(context);
     const callerId = context.actor.id;
     const targetLimit = Math.min(Math.max(limit, 1), 200);
     // Fetch extra rows before filtering out withdrawn / unreadable decisions so the requested page size is met accurately.
     const fetchLimit = Math.min(Math.max(targetLimit * 5, 250), 1000);
-    const rows = await evidenceRepository.listInferredForAuthor(
-      context.workspace,
-      callerId,
-      fetchLimit,
-    );
+    const rows = await evidenceRepository.listInferredForAuthor(context.workspace, callerId, fetchLimit);
     const currentMs = now();
     const out: MyInferredEvidenceEntry[] = [];
     const sourceReadCache = new Map<string, boolean>();
@@ -2070,9 +2124,10 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         chosenOptionVersion,
       );
       const recVer = versions.find((v) => v.optionId === rec.optionId && v.version === rec.optionVersion);
-      const chosenVer = chosenOptionVersion !== null
-        ? versions.find((v) => v.optionId === chosenOptionId && v.version === chosenOptionVersion)
-        : undefined;
+      const chosenVer =
+        chosenOptionVersion !== null
+          ? versions.find((v) => v.optionId === chosenOptionId && v.version === chosenOptionVersion)
+          : undefined;
 
       const row: StoredRecommendationLabel = {
         id: randomUUID(),
@@ -2086,15 +2141,15 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         adoptionLabel: label,
         ...(label === "modified_then_adopted" && chosenOptionVersion !== null
           ? {
-            preferencePair: {
-              optionId: rec.optionId,
-              recommendedVersion: rec.optionVersion,
-              finalVersion: chosenOptionVersion,
-              ...(recVer?.summary ? { recommendedSummary: recVer.summary } : {}),
-              ...(chosenVer?.summary ? { finalSummary: chosenVer.summary } : {}),
-              ...(chosenVer?.proposedByEvidenceId ? { proposingEvidenceId: chosenVer.proposedByEvidenceId } : {}),
-            },
-          }
+              preferencePair: {
+                optionId: rec.optionId,
+                recommendedVersion: rec.optionVersion,
+                finalVersion: chosenOptionVersion,
+                ...(recVer?.summary ? { recommendedSummary: recVer.summary } : {}),
+                ...(chosenVer?.summary ? { finalSummary: chosenVer.summary } : {}),
+                ...(chosenVer?.proposedByEvidenceId ? { proposingEvidenceId: chosenVer.proposedByEvidenceId } : {}),
+              },
+            }
           : {}),
         byId: rec.by,
         byKind: rec.byKind ?? "person",
@@ -2108,10 +2163,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
     return saved;
   }
 
-  async function clearRecommendationLabelsForDecision(
-    workspaceId: string,
-    decisionId: string,
-  ): Promise<void> {
+  async function clearRecommendationLabelsForDecision(workspaceId: string, decisionId: string): Promise<void> {
     await evidenceRepository.deleteRecommendationLabels(workspaceId, decisionId);
   }
 
@@ -2142,7 +2194,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
       decisionId: string,
       filter?: DecisionEvidenceListFilter,
     ): Promise<EvidenceItem[]> {
-      const detailed = await listEvidenceDetailed(context, { ...(filter ?? {}), decisionId });
+      const detailed = await listEvidenceDetailed(context, { ...filter, decisionId });
       return detailed.items;
     },
 
@@ -2185,13 +2237,13 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         // Match ONLY this author's active quick-stance row for `(optionId, optionVersion)` — never clobber unrelated comments/inferences.
         const priorActive = existingRows.find(
           (r) =>
-            r.authorId === context.actor.id
-            && r.metadata?.quickStance === true
-            && r.optionId === optionId
-            && r.optionVersion === optionVersion
-            && r.supersededAt === null
-            && !isWithdrawnRow(r, at)
-            && r.assertion !== "rejected",
+            r.authorId === context.actor.id &&
+            r.metadata?.quickStance === true &&
+            r.optionId === optionId &&
+            r.optionVersion === optionVersion &&
+            r.supersededAt === null &&
+            !isWithdrawnRow(r, at) &&
+            r.assertion !== "rejected",
         );
 
         // Guard against an outside/delegated agent overwriting a human's own `person_act` stance
@@ -2277,7 +2329,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
               generatedAtTime: recordedAtIso,
             },
             metadata: {
-              ...(priorActive.metadata ?? {}),
+              ...priorActive.metadata,
               withdrawn: true,
               replacedByStanceId: nextId,
               priorEvidenceId: priorActive.id,
@@ -2323,11 +2375,11 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
       });
       const ownActive = rows.filter(
         (r) =>
-          r.authorId === context.actor.id
-          && r.metadata?.quickStance === true
-          && r.supersededAt === null
-          && !isWithdrawnRow(r, at)
-          && r.assertion !== "rejected",
+          r.authorId === context.actor.id &&
+          r.metadata?.quickStance === true &&
+          r.supersededAt === null &&
+          !isWithdrawnRow(r, at) &&
+          r.assertion !== "rejected",
       );
       for (const row of ownActive) {
         await withdrawEvidence(context, { evidenceId: row.id, reason: "Stance withdrawn by author." });
@@ -2368,7 +2420,7 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
         provenance: input.provenance,
         summary: input.summary,
         metadata: {
-          ...(input.metadata ?? {}),
+          ...input.metadata,
           ...(input.externalRecord ? { externalRecord: input.externalRecord } : {}),
         },
       });

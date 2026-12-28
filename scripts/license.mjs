@@ -17,14 +17,17 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MAX_ARCHIVE_BYTES = 256 * 1024;
 const MAX_ENTRIES = 32;
 const MAX_ENTRY_BYTES = 64 * 1024;
-const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
+const CONTROL_CHAR_RE = /[^\x20-\x7e\u0080-\uffff]/;
 const MANAGED_HEADER = "# Deployment Univer license (managed by pnpm license:set; gitignored)";
 const LICENSE_ENV_KEYS = new Set(["VITE_UNIVER_LICENSE", "UNIVER_LICENSE", "UNIVER_LICENSE_KEY"]);
 
 function isZip(bytes) {
-  return bytes.byteLength >= 22
-    && bytes[0] === 0x50 && bytes[1] === 0x4b
-    && ((bytes[2] === 0x03 && bytes[3] === 0x04) || (bytes[2] === 0x05 && bytes[3] === 0x06));
+  return (
+    bytes.byteLength >= 22 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    ((bytes[2] === 0x03 && bytes[3] === 0x04) || (bytes[2] === 0x05 && bytes[3] === 0x06))
+  );
 }
 
 function isOsJunk(rawName) {
@@ -50,7 +53,10 @@ function safeEntryBase(rawName) {
 
 /** Extracts license.txt and licenseKey.txt from a Univer-issued ZIP archive with strict bounds. */
 export function parseLicenseZip(bytes) {
-  const invalid = () => new Error("Supply a Univer license ZIP (license.txt and licenseKey.txt) or JSON with nonempty license and licenseKey strings.");
+  const invalid = () =>
+    new Error(
+      "Supply a Univer license ZIP (license.txt and licenseKey.txt) or JSON with nonempty license and licenseKey strings.",
+    );
   if (!(bytes instanceof Uint8Array) || bytes.byteLength < 22 || bytes.byteLength > MAX_ARCHIVE_BYTES) throw invalid();
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let eocd = -1;
@@ -67,7 +73,8 @@ export function parseLicenseZip(bytes) {
   const entryCount = view.getUint16(eocd + 10, true);
   const cdSize = view.getUint32(eocd + 12, true);
   const cdOffset = view.getUint32(eocd + 16, true);
-  if (disk !== 0 || cdDisk !== 0 || entryCount === 0 || entryCount > MAX_ENTRIES || cdOffset + cdSize > eocd) throw invalid();
+  if (disk !== 0 || cdDisk !== 0 || entryCount === 0 || entryCount > MAX_ENTRIES || cdOffset + cdSize > eocd)
+    throw invalid();
 
   let license;
   let licenseKey;
@@ -90,11 +97,16 @@ export function parseLicenseZip(bytes) {
 
     if (isOsJunk(name)) continue;
     let base;
-    try { base = safeEntryBase(name); } catch { throw invalid(); }
+    try {
+      base = safeEntryBase(name);
+    } catch {
+      throw invalid();
+    }
     if (!base) continue;
     const key = base.toLowerCase();
     if (key !== "license.txt" && key !== "licensekey.txt") continue;
-    if (uncompressedSize === 0 || uncompressedSize > MAX_ENTRY_BYTES || compressedSize > bytes.byteLength) throw invalid();
+    if (uncompressedSize === 0 || uncompressedSize > MAX_ENTRY_BYTES || compressedSize > bytes.byteLength)
+      throw invalid();
     if (localOffset + 30 > bytes.byteLength || view.getUint32(localOffset, true) !== 0x04034b50) throw invalid();
     const localNameLength = view.getUint16(localOffset + 26, true);
     const localExtraLength = view.getUint16(localOffset + 28, true);
@@ -135,14 +147,19 @@ export function parseLicenseInput(input) {
   if (input instanceof Uint8Array && isZip(input)) return parseLicenseZip(input);
   const text = input instanceof Uint8Array ? Buffer.from(input).toString("utf8") : String(input ?? "");
   let parsed;
-  try { parsed = JSON.parse(text); } catch { /* Do not echo secret input. */ }
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    /* Do not echo secret input. */
+  }
   const license = typeof parsed?.license === "string" ? parsed.license.trim() : "";
   const licenseKey = typeof parsed?.licenseKey === "string" ? parsed.licenseKey.trim() : "";
-  const browserLicense = typeof parsed?.browserLicense === "string" && parsed.browserLicense.trim()
-    ? parsed.browserLicense.trim()
-    : license;
+  const browserLicense =
+    typeof parsed?.browserLicense === "string" && parsed.browserLicense.trim() ? parsed.browserLicense.trim() : license;
   if (!license || !licenseKey || /[\r\n]/.test(license) || /[\r\n]/.test(licenseKey) || /[\r\n]/.test(browserLicense)) {
-    throw new Error("Supply a Univer license ZIP (license.txt and licenseKey.txt) or JSON with nonempty single-line license and licenseKey strings.");
+    throw new Error(
+      "Supply a Univer license ZIP (license.txt and licenseKey.txt) or JSON with nonempty single-line license and licenseKey strings.",
+    );
   }
   return { license, licenseKey, browserLicense };
 }
@@ -154,7 +171,14 @@ export async function readLicenseSource({ file, licenseFile, keyFile, browserLic
     const license = (await readFile(resolve(licenseFile), "utf8")).trim();
     const licenseKey = (await readFile(resolve(keyFile), "utf8")).trim();
     const browserLicense = browserLicenseFile ? (await readFile(resolve(browserLicenseFile), "utf8")).trim() : license;
-    if (!license || !licenseKey || !browserLicense || /[\r\n]/.test(license) || /[\r\n]/.test(licenseKey) || /[\r\n]/.test(browserLicense)) {
+    if (
+      !license ||
+      !licenseKey ||
+      !browserLicense ||
+      /[\r\n]/.test(license) ||
+      /[\r\n]/.test(licenseKey) ||
+      /[\r\n]/.test(browserLicense)
+    ) {
       throw new Error("License files must each contain a nonempty single-line value.");
     }
     return { license, licenseKey, browserLicense };
@@ -162,7 +186,11 @@ export async function readLicenseSource({ file, licenseFile, keyFile, browserLic
   if (file) {
     const target = resolve(file);
     let info;
-    try { info = await stat(target); } catch { throw new Error(`License path not found: ${file}`); }
+    try {
+      info = await stat(target);
+    } catch {
+      throw new Error(`License path not found: ${file}`);
+    }
     if (info.isDirectory()) {
       const licPath = join(target, "license.txt");
       const keyPath = join(target, "licenseKey.txt");
@@ -175,7 +203,8 @@ export async function readLicenseSource({ file, licenseFile, keyFile, browserLic
     const pair = parseLicenseInput(bytes);
     if (browserLicenseFile) {
       const customBrowser = (await readFile(resolve(browserLicenseFile), "utf8")).trim();
-      if (!customBrowser || /[\r\n]/.test(customBrowser)) throw new Error("Browser license file must contain a nonempty single-line value.");
+      if (!customBrowser || /[\r\n]/.test(customBrowser))
+        throw new Error("Browser license file must contain a nonempty single-line value.");
       pair.browserLicense = customBrowser;
     }
     return pair;
@@ -212,15 +241,17 @@ export async function writeEnvLicense(envFilePath, pair) {
     throw new Error("Refusing to write deployment license secrets into .env.example.");
   }
   let existing = "";
-  try { existing = await readFile(target, "utf8"); } catch (error) { if (error.code !== "ENOENT") throw error; }
-  const kept = existing
-    .split(/\r?\n/)
-    .filter((line) => {
-      const trimmed = line.trim();
-      if (trimmed === MANAGED_HEADER) return false;
-      const match = /^([A-Za-z_][A-Za-z0-9_]*)=/.exec(trimmed);
-      return !(match && LICENSE_ENV_KEYS.has(match[1]));
-    });
+  try {
+    existing = await readFile(target, "utf8");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  const kept = existing.split(/\r?\n/).filter((line) => {
+    const trimmed = line.trim();
+    if (trimmed === MANAGED_HEADER) return false;
+    const match = /^([A-Za-z_][A-Za-z0-9_]*)=/.exec(trimmed);
+    return !(match && LICENSE_ENV_KEYS.has(match[1]));
+  });
   while (kept.length && kept[kept.length - 1] === "") kept.pop();
   const block = [
     ...(kept.length ? [...kept, ""] : []),
@@ -241,14 +272,25 @@ export async function clearEnvLicense(envFilePath) {
     throw new Error("Refusing to modify .env.example.");
   }
   let existing;
-  try { existing = await readFile(target, "utf8"); } catch (error) { if (error.code === "ENOENT") return { changed: false, removedFile: false }; throw error; }
+  try {
+    existing = await readFile(target, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return { changed: false, removedFile: false };
+    throw error;
+  }
   const lines = existing.split(/\r?\n/);
   let changed = false;
   const kept = lines.filter((line) => {
     const trimmed = line.trim();
-    if (trimmed === MANAGED_HEADER) { changed = true; return false; }
+    if (trimmed === MANAGED_HEADER) {
+      changed = true;
+      return false;
+    }
     const match = /^([A-Za-z_][A-Za-z0-9_]*)=/.exec(trimmed);
-    if (match && LICENSE_ENV_KEYS.has(match[1])) { changed = true; return false; }
+    if (match && LICENSE_ENV_KEYS.has(match[1])) {
+      changed = true;
+      return false;
+    }
     return true;
   });
   if (!changed) return { changed: false, removedFile: false };
@@ -276,7 +318,8 @@ export async function verifyWithSdk(pair) {
   const { getExportQuota } = await import("@univerjs-pro/exchange-node");
   const { UniverCollabService } = await import("@univerjs-pro/collaboration-service");
   const { IConfigService, Univer } = await import("@univerjs/core");
-  const { getLicenseInfo, isFeatureAuthorized, LS_CONFIG_KEY, UniverLicensePlugin } = await import("@univerjs-pro/license");
+  const { getLicenseInfo, isFeatureAuthorized, LS_CONFIG_KEY, UniverLicensePlugin } =
+    await import("@univerjs-pro/license");
 
   let exportQuota;
   try {
@@ -367,7 +410,9 @@ export async function resolveActiveLicense({ root = ROOT, envFile = join(ROOT, "
     const browserLicense = parsed.VITE_UNIVER_LICENSE?.trim() || "";
     if (license || licenseKey || browserLicense) {
       if (Boolean(license) !== Boolean(licenseKey)) {
-        throw new Error(`${envFile} sets only one of UNIVER_LICENSE and UNIVER_LICENSE_KEY. Set both or run pnpm license:clear.`);
+        throw new Error(
+          `${envFile} sets only one of UNIVER_LICENSE and UNIVER_LICENSE_KEY. Set both or run pnpm license:clear.`,
+        );
       }
       const dev = await readBundledDevLicense(root);
       return {
@@ -388,7 +433,11 @@ export async function resolveActiveLicense({ root = ROOT, envFile = join(ROOT, "
       return { source: "data-dir", path: dataLicense, pair };
     }
   }
-  return { source: "development", path: join(root, "platform/server-core/src/license.ts"), pair: await readBundledDevLicense(root) };
+  return {
+    source: "development",
+    path: join(root, "platform/server-core/src/license.ts"),
+    pair: await readBundledDevLicense(root),
+  };
 }
 
 /** Parses CLI arguments for `scripts/license.mjs`. */
@@ -411,28 +460,82 @@ export function parseLicenseArgs(argv = []) {
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    if (arg === "-h" || arg === "--help") { options.help = true; continue; }
+    if (arg === "-h" || arg === "--help") {
+      options.help = true;
+      continue;
+    }
     if (!command && ["set", "status", "clear", "help"].includes(arg)) {
       command = arg;
       continue;
     }
-    if (arg === "--file" || arg === "-f") { options.file = args[++i]; continue; }
-    if (arg.startsWith("--file=")) { options.file = arg.slice("--file=".length); continue; }
-    if (arg === "--license-file") { options.licenseFile = args[++i]; continue; }
-    if (arg.startsWith("--license-file=")) { options.licenseFile = arg.slice("--license-file=".length); continue; }
-    if (arg === "--key-file") { options.keyFile = args[++i]; continue; }
-    if (arg.startsWith("--key-file=")) { options.keyFile = arg.slice("--key-file=".length); continue; }
-    if (arg === "--browser-license-file") { options.browserLicenseFile = args[++i]; continue; }
-    if (arg.startsWith("--browser-license-file=")) { options.browserLicenseFile = arg.slice("--browser-license-file=".length); continue; }
-    if (arg === "--target" || arg === "--dotenv") { options.envFile = args[++i]; continue; }
-    if (arg.startsWith("--target=")) { options.envFile = arg.slice("--target=".length); continue; }
-    if (arg.startsWith("--dotenv=")) { options.envFile = arg.slice("--dotenv=".length); continue; }
-    if (arg === "--data") { options.data = args[++i]; continue; }
-    if (arg.startsWith("--data=")) { options.data = arg.slice("--data=".length); continue; }
-    if (arg === "--stdin") { options.stdin = true; continue; }
-    if (arg === "--no-verify") { options.verify = false; continue; }
-    if (arg === "--build") { options.build = true; continue; }
-    if (arg === "--json") { options.json = true; continue; }
+    if (arg === "--file" || arg === "-f") {
+      options.file = args[++i];
+      continue;
+    }
+    if (arg.startsWith("--file=")) {
+      options.file = arg.slice("--file=".length);
+      continue;
+    }
+    if (arg === "--license-file") {
+      options.licenseFile = args[++i];
+      continue;
+    }
+    if (arg.startsWith("--license-file=")) {
+      options.licenseFile = arg.slice("--license-file=".length);
+      continue;
+    }
+    if (arg === "--key-file") {
+      options.keyFile = args[++i];
+      continue;
+    }
+    if (arg.startsWith("--key-file=")) {
+      options.keyFile = arg.slice("--key-file=".length);
+      continue;
+    }
+    if (arg === "--browser-license-file") {
+      options.browserLicenseFile = args[++i];
+      continue;
+    }
+    if (arg.startsWith("--browser-license-file=")) {
+      options.browserLicenseFile = arg.slice("--browser-license-file=".length);
+      continue;
+    }
+    if (arg === "--target" || arg === "--dotenv") {
+      options.envFile = args[++i];
+      continue;
+    }
+    if (arg.startsWith("--target=")) {
+      options.envFile = arg.slice("--target=".length);
+      continue;
+    }
+    if (arg.startsWith("--dotenv=")) {
+      options.envFile = arg.slice("--dotenv=".length);
+      continue;
+    }
+    if (arg === "--data") {
+      options.data = args[++i];
+      continue;
+    }
+    if (arg.startsWith("--data=")) {
+      options.data = arg.slice("--data=".length);
+      continue;
+    }
+    if (arg === "--stdin") {
+      options.stdin = true;
+      continue;
+    }
+    if (arg === "--no-verify") {
+      options.verify = false;
+      continue;
+    }
+    if (arg === "--build") {
+      options.build = true;
+      continue;
+    }
+    if (arg === "--json") {
+      options.json = true;
+      continue;
+    }
     if (!arg.startsWith("-") && !options.file && (command === "set" || !command)) {
       command ??= "set";
       options.file = arg;
@@ -470,7 +573,8 @@ export function formatHelp() {
 }
 
 function formatSummaryLine(report) {
-  const nodes = report.nodesLimit === null ? "unlimited nodes" : `${report.nodesLimit} node${report.nodesLimit === 1 ? "" : "s"}`;
+  const nodes =
+    report.nodesLimit === null ? "unlimited nodes" : `${report.nodesLimit} node${report.nodesLimit === 1 ? "" : "s"}`;
   const exportsText = report.exportLimit === null ? "unlimited exports" : `${report.exportLimit} exports/period`;
   const expiry = report.expiresAt ? `expires ${String(report.expiresAt).slice(0, 10)}` : "no expiry reported";
   const hostScope = report.browser.lanValid
@@ -530,7 +634,9 @@ async function main() {
     console.log(`Univer license (${active.source}: ${active.path})`);
     console.log(formatSummaryLine(report));
     if (distStale) {
-      console.log("  Note:     dist/ was built before .env.local changed. Run `pnpm build` (or `pnpm start --https --build`) to refresh static assets.");
+      console.log(
+        "  Note:     dist/ was built before .env.local changed. Run `pnpm build` (or `pnpm start --https --build`) to refresh static assets.",
+      );
     }
     return;
   }
@@ -550,7 +656,9 @@ async function main() {
       return;
     }
     if (envResult.changed || removedData) {
-      console.log("Removed deployment Univer license. The workspace will use the bundled localhost development license after restart.");
+      console.log(
+        "Removed deployment Univer license. The workspace will use the bundled localhost development license after restart.",
+      );
     } else {
       console.log("No deployment Univer license was configured.");
     }
@@ -568,7 +676,9 @@ async function main() {
     });
     const report = options.verify ? await verifyWithSdk(pair) : undefined;
     if (report && !report.valid) {
-      throw new Error(`Univer SDK rejected this license (status: ${report.status}). Existing configuration was left unchanged.`);
+      throw new Error(
+        `Univer SDK rejected this license (status: ${report.status}). Existing configuration was left unchanged.`,
+      );
     }
     const envTarget = await writeEnvLicense(options.envFile, pair);
     const dataTarget = options.data ? await writeDataLicense(options.data, pair) : undefined;
@@ -576,19 +686,29 @@ async function main() {
       await runPnpmBuild();
     }
     if (options.json) {
-      console.log(JSON.stringify({
-        saved: true,
-        envFile: envTarget,
-        ...(dataTarget ? { dataFile: dataTarget } : {}),
-        rebuilt: options.build,
-        ...(report ? { verification: report } : {}),
-      }, null, 2));
+      console.log(
+        JSON.stringify(
+          {
+            saved: true,
+            envFile: envTarget,
+            ...(dataTarget ? { dataFile: dataTarget } : {}),
+            rebuilt: options.build,
+            ...(report ? { verification: report } : {}),
+          },
+          null,
+          2,
+        ),
+      );
       return;
     }
-    console.log(`Saved Univer license to ${envTarget} (mode 0600, gitignored)${dataTarget ? ` and ${dataTarget}` : ""}.`);
+    console.log(
+      `Saved Univer license to ${envTarget} (mode 0600, gitignored)${dataTarget ? ` and ${dataTarget}` : ""}.`,
+    );
     if (report) console.log(formatSummaryLine(report));
     if (!options.build && existsSync(join(ROOT, "dist", "index.html"))) {
-      console.log("  Next:     Restart the server to apply. Pass --build (or run `pnpm start --https --build`) to refresh dist/.");
+      console.log(
+        "  Next:     Restart the server to apply. Pass --build (or run `pnpm start --https --build`) to refresh dist/.",
+      );
     } else if (!options.build) {
       console.log("  Next:     Start or restart the server (for example `pnpm start --https` or `pnpm dev`).");
     }

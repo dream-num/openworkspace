@@ -14,42 +14,85 @@ export const now = 1_800_000_000_000;
 export function encrypted(plain: string, key = encryptKey): string {
   const iv = randomBytes(16);
   const cipher = createCipheriv("aes-256-cbc", createHash("sha256").update(key).digest(), iv);
-  return JSON.stringify({ encrypt: Buffer.concat([iv, cipher.update(plain, "utf8"), cipher.final()]).toString("base64") });
+  return JSON.stringify({
+    encrypt: Buffer.concat([iv, cipher.update(plain, "utf8"), cipher.final()]).toString("base64"),
+  });
 }
 
 export function signature(rawBody: string, timestamp: string, nonce: string, key = encryptKey): string {
-  return createHash("sha256").update(timestamp + nonce + key).update(rawBody).digest("hex");
+  return createHash("sha256")
+    .update(timestamp + nonce + key)
+    .update(rawBody)
+    .digest("hex");
 }
 
 /** An event: encrypted, then signed over the encrypted body. Each call has its own IV and nonce, as a retry has. */
 export function signed(plain: string, timestamp = String(now / 1000), key = encryptKey): PlatformDelivery {
-  const rawBody = encrypted(plain, key), nonce = randomBytes(8).toString("hex");
-  return { headers: { "X-Lark-Request-Timestamp": timestamp, "X-Lark-Request-Nonce": nonce, "X-Lark-Signature": signature(rawBody, timestamp, nonce, key) }, rawBody };
+  const rawBody = encrypted(plain, key),
+    nonce = randomBytes(8).toString("hex");
+  return {
+    headers: {
+      "X-Lark-Request-Timestamp": timestamp,
+      "X-Lark-Request-Nonce": nonce,
+      "X-Lark-Signature": signature(rawBody, timestamp, nonce, key),
+    },
+    rawBody,
+  };
 }
 
 /** The request that checks the address: encrypted, with the Verification Token inside, and not signed. */
 export function challenge(value: string, key = encryptKey, token = verificationToken): PlatformDelivery {
-  return { headers: {}, rawBody: encrypted(JSON.stringify({ challenge: value, token, type: "url_verification" }), key) };
+  return {
+    headers: {},
+    rawBody: encrypted(JSON.stringify({ challenge: value, token, type: "url_verification" }), key),
+  };
 }
 
 export const botUserId = "ou_test_bot";
 export const tenant = "test-tenant";
 export const mention = {
   schema: "2.0",
-  header: { event_id: "test-event", event_type: "im.message.receive_v1", create_time: "1800000000200", token: verificationToken, app_id: appId, tenant_key: tenant },
+  header: {
+    event_id: "test-event",
+    event_type: "im.message.receive_v1",
+    create_time: "1800000000200",
+    token: verificationToken,
+    app_id: appId,
+    tenant_key: tenant,
+  },
   event: {
-    sender: { sender_id: { union_id: "on_test_speaker", open_id: "ou_test_speaker" }, sender_type: "user", tenant_key: tenant },
+    sender: {
+      sender_id: { union_id: "on_test_speaker", open_id: "ou_test_speaker" },
+      sender_type: "user",
+      tenant_key: tenant,
+    },
     message: {
-      message_id: "om_test_message", create_time: "1800000000123", update_time: "1800000000123", chat_id: "oc_test_chat", chat_type: "group",
-      message_type: "text", content: JSON.stringify({ text: "@_user_1 hello" }),
-      mentions: [{ key: "@_user_1", id: { union_id: "on_test_bot", open_id: botUserId }, mentioned_type: "bot", name: "Workspace", tenant_key: tenant }],
+      message_id: "om_test_message",
+      create_time: "1800000000123",
+      update_time: "1800000000123",
+      chat_id: "oc_test_chat",
+      chat_type: "group",
+      message_type: "text",
+      content: JSON.stringify({ text: "@_user_1 hello" }),
+      mentions: [
+        {
+          key: "@_user_1",
+          id: { union_id: "on_test_bot", open_id: botUserId },
+          mentioned_type: "bot",
+          name: "Workspace",
+          tenant_key: tenant,
+        },
+      ],
     },
   },
 };
 
 /** Reads a link's label back from the card's rich text, as Feishu shows it. */
 export function shownLabel(content: string): string {
-  return content.replace(/^\[/, "").replace(/\]\(\$urlVal\)$/, "").replace(/&#(\d+);/g, (_entity, code: string) => String.fromCharCode(Number(code)));
+  return content
+    .replace(/^\[/, "")
+    .replace(/\]\(\$urlVal\)$/, "")
+    .replace(/&#(\d+);/g, (_entity, code: string) => String.fromCharCode(Number(code)));
 }
 
 export { decodeFrame, encodeFrame } from "./frame.ts";

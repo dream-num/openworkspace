@@ -1,9 +1,6 @@
 import type { ReactElement } from "react";
-import type {
-  WorkbookCompareFxDiffPane,
-  WorkbookCompareFxDiffSegment,
-} from "./workbook-comparison-model.js";
 import { cn } from "../ui/cn.js";
+import type { WorkbookCompareFxDiffPane, WorkbookCompareFxDiffSegment } from "./workbook-comparison-model.js";
 
 export function WorkbookDiffFxStrip(input: {
   readonly activeCellLabel: string;
@@ -28,12 +25,12 @@ export function WorkbookDiffFxStrip(input: {
         <div className="min-w-0 flex-1 rounded-lg border border-border bg-card px-3 shadow-xs">
           <div
             className={cn(
-              "min-h-10 max-h-20 overflow-y-auto pr-1 text-left font-mono text-[11px] leading-snug text-foreground",
+              "max-h-20 min-h-10 overflow-y-auto pr-1 text-left font-mono text-[11px] leading-snug text-foreground",
               hasMultilineContent ? "py-2" : "flex items-center py-0",
             )}
             data-testid={`${input.pane}-workbook-diff-fx-text`}
           >
-            <span className="block min-w-0 whitespace-pre-wrap break-all">
+            <span className="block min-w-0 break-all whitespace-pre-wrap">
               {segments
                 ? segments.map((segment, index) => (
                     <span

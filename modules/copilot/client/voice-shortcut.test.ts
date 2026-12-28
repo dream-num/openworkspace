@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createVoiceHoldController, formatVoiceShortcut, shortcutFromKeyEvent, type KeyEventLike } from "./voice-shortcut.ts";
+import { createVoiceHoldController, formatVoiceShortcut, shortcutFromKeyEvent } from "./voice-shortcut.ts";
+import type { KeyEventLike } from "./voice-shortcut.ts";
 
 function key(overrides: Partial<KeyEventLike> & Pick<KeyEventLike, "code" | "key">): KeyEventLike {
   return {
@@ -44,8 +45,13 @@ test("hold controller ignores short taps under 220ms and normal modifier combos,
   const controller = createVoiceHoldController({
     getShortcut: () => "AltRight",
     canStart: () => true,
-    schedule: (fn) => { pending = fn; return 1 as unknown as ReturnType<typeof setTimeout>; },
-    clear: () => { pending = undefined; },
+    schedule: (fn) => {
+      pending = fn;
+      return 1 as unknown as ReturnType<typeof setTimeout>;
+    },
+    clear: () => {
+      pending = undefined;
+    },
     onStart: () => events.push("start"),
     onLock: () => events.push("lock"),
     onFinish: () => events.push("finish"),
@@ -86,8 +92,13 @@ test("hold controller supports Space hands-free lock, Enter finish, Escape cance
     getShortcut: () => "AltRight",
     canStart: () => ready,
     isStarting: () => starting,
-    schedule: (fn) => { pending = fn; return 1 as unknown as ReturnType<typeof setTimeout>; },
-    clear: () => { pending = undefined; },
+    schedule: (fn) => {
+      pending = fn;
+      return 1 as unknown as ReturnType<typeof setTimeout>;
+    },
+    clear: () => {
+      pending = undefined;
+    },
     onStart: () => events.push("start"),
     onLock: () => events.push("lock"),
     onFinish: () => events.push("finish"),
@@ -131,8 +142,13 @@ test("hold controller supports custom modifier combos like Alt+Space and ignores
   const controller = createVoiceHoldController({
     getShortcut: () => shortcut,
     canStart: () => true,
-    schedule: (fn) => { pending = fn; return 1 as unknown as ReturnType<typeof setTimeout>; },
-    clear: () => { pending = undefined; },
+    schedule: (fn) => {
+      pending = fn;
+      return 1 as unknown as ReturnType<typeof setTimeout>;
+    },
+    clear: () => {
+      pending = undefined;
+    },
     onStart: () => events.push("start"),
     onLock: () => events.push("lock"),
     onFinish: () => events.push("finish"),

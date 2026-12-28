@@ -1,34 +1,60 @@
-import { workspaceOrigin } from "@open-workspace/client-core/server";
-import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
+import {
+  CalendarDays,
+  Check,
+  Clock3,
+  Copy,
+  Keyboard,
+  ShieldCheck,
+  Video,
+  VideoCall,
+  X,
+} from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import { CalendarDays, Check, Clock3, Copy, Keyboard, ShieldCheck, Video, VideoCall, X } from "@open-workspace/client-core/ui/icons";
 import { meetingCodeOf } from "@open-workspace/core/meeting-code";
 import { createTimeService, dateOf, instant } from "@open-workspace/intl/time";
-import { meetingGuests, type EventDetails } from "./meeting-guests.ts";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { meetingGuests } from "./meeting-guests.ts";
+import type { EventDetails } from "./meeting-guests.ts";
 
 const time = createTimeService();
-interface Person { id: string; name: string; picture?: string }
+interface Person {
+  id: string;
+  name: string;
+  picture?: string;
+}
 interface Meeting {
-  host: Person; access: "open" | "trusted" | "restricted"; recurrence?: string;
-  code: string; title?: string; calendarEventId?: string; start?: number; end?: number;
+  host: Person;
+  access: "open" | "trusted" | "restricted";
+  recurrence?: string;
+  code: string;
+  title?: string;
+  calendarEventId?: string;
+  start?: number;
+  end?: number;
   occurrence?: { start: string; end?: string; local: string };
 }
 type Scheduled = Meeting & { title: string; start: number; calendarEventId: string };
-export interface Schedule { meetings?: Scheduled[]; error?: string }
+export interface Schedule {
+  meetings?: Scheduled[];
+  error?: string;
+}
 type Invite = { code: string; error?: never } | { error: string; code?: never };
 export type MeetAction = "new" | "join";
 
 const meetingLink = (code: string) => `${workspaceOrigin()}/#/meet/${code}`;
-const formatTime = (locale: string) => displayDateFormatter(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const formatTime = (locale: string) =>
+  displayDateFormatter(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 function upcoming(meetings: Meeting[]): Scheduled[] {
   const now = Date.now();
@@ -36,9 +62,19 @@ function upcoming(meetings: Meeting[]): Scheduled[] {
   for (const meeting of meetings) {
     if (!meeting.calendarEventId) continue;
     const start = meeting.occurrence ? Date.parse(meeting.occurrence.start) : meeting.start;
-    const end = meeting.occurrence ? (meeting.occurrence.end ? Date.parse(meeting.occurrence.end) : start) : meeting.end;
+    const end = meeting.occurrence
+      ? meeting.occurrence.end
+        ? Date.parse(meeting.occurrence.end)
+        : start
+      : meeting.end;
     if (start === undefined || (end ?? start) < now) continue;
-    scheduled.push({ ...meeting, calendarEventId: meeting.calendarEventId, title: meeting.title || meeting.code, start, end });
+    scheduled.push({
+      ...meeting,
+      calendarEventId: meeting.calendarEventId,
+      title: meeting.title || meeting.code,
+      start,
+      end,
+    });
   }
   return scheduled.sort((a, b) => a.start - b.start);
 }
@@ -46,52 +82,100 @@ function upcoming(meetings: Meeting[]): Scheduled[] {
 function JoinNow({ code }: { code: string }) {
   const t = useT();
   const off = useSession()?.servicesOff?.includes("rtc");
-  return <Button variant="filled" className="ml-filled" disabled={off} title={off ? t("mail.meet.off") : undefined}
-    onClick={() => { location.hash = "#/meet/" + code; }}>{t("mail.meet.now")}</Button>;
+  return (
+    <Button
+      variant="filled"
+      className="ml-filled"
+      disabled={off}
+      title={off ? t("mail.meet.off") : undefined}
+      onClick={() => {
+        location.hash = "#/meet/" + code;
+      }}
+    >
+      {t("mail.meet.now")}
+    </Button>
+  );
 }
 
 function MeetActions({ act }: { act(action: MeetAction): void }) {
   const t = useT();
   const off = useSession()?.servicesOff?.includes("rtc");
-  return <div className="ml-meet-actions">
-    <Button onClick={() => act("new")}><VideoCall size={20}/>{t("mail.meet.new")}</Button>
-    <Button onClick={() => act("join")} disabled={off} title={off ? t("mail.meet.off") : undefined}><Keyboard size={20}/>{t("mail.meet.join")}</Button>
-  </div>;
+  return (
+    <div className="ml-meet-actions">
+      <Button onClick={() => act("new")}>
+        <VideoCall size={20} />
+        {t("mail.meet.new")}
+      </Button>
+      <Button onClick={() => act("join")} disabled={off} title={off ? t("mail.meet.off") : undefined}>
+        <Keyboard size={20} />
+        {t("mail.meet.join")}
+      </Button>
+    </div>
+  );
 }
 
 export function useSchedule(enabled: boolean): Schedule {
   const [schedule, setSchedule] = useState<Schedule>({});
-  useEffect(() => {
-    if (!enabled) return;
-    let active = true;
-    setSchedule({});
-    void callCapability<{ meetings: Meeting[] }>("meet.meeting.list", {}).then(
-      result => { if (active) setSchedule({ meetings: upcoming(result.meetings) }); },
-      failure => { if (active) setSchedule({ error: errorText(failure) }); });
-    return () => { active = false; };
-  }, [enabled]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!enabled) return;
+        let active = true;
+        setSchedule({});
+        void callCapability<{ meetings: Meeting[] }>("meet.meeting.list", {}).then(
+          (result) => {
+            if (active) setSchedule({ meetings: upcoming(result.meetings) });
+          },
+          (failure) => {
+            if (active) setSchedule({ error: errorText(failure) });
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [enabled],
+  );
   return schedule;
 }
 
-export function MeetMenu({ view, schedule, select, act }: {
-  view?: string; schedule?: Schedule; select(code: string): void; act(action: MeetAction): void;
+export function MeetMenu({
+  view,
+  schedule,
+  select,
+  act,
+}: {
+  view?: string;
+  schedule?: Schedule;
+  select(code: string): void;
+  act(action: MeetAction): void;
 }) {
   const t = useT();
   const when = formatTime(useLocale());
   const preview = useSchedule(!schedule);
   const { meetings, error } = schedule ?? preview;
-  return <section className="ml-meet-menu">
-    <MeetActions act={act}/>
-    <h3>{t("mail.meet.mine")}</h3>
-    {error ? <p role="alert">{error}</p> : !meetings ? <LoadingBar label={t("mail.web.loading")}/>
-      : !meetings.length && <p>{t("mail.meet.empty")}</p>}
-    {meetings?.map(meeting => <div className="ml-meet-event" key={meeting.code}>
-      <Button aria-pressed={view === meeting.code} onClick={() => select(meeting.code)}>
-        <strong>{meeting.title}</strong><span>{when(meeting.start)}</span>
-      </Button>
-      <JoinNow code={meeting.code}/>
-    </div>)}
-  </section>;
+  return (
+    <section className="ml-meet-menu">
+      <MeetActions act={act} />
+      <h3>{t("mail.meet.mine")}</h3>
+      {error ? (
+        <p role="alert">{error}</p>
+      ) : !meetings ? (
+        <LoadingBar label={t("mail.web.loading")} />
+      ) : (
+        !meetings.length && <p>{t("mail.meet.empty")}</p>
+      )}
+      {meetings?.map((meeting) => (
+        <div className="ml-meet-event" key={meeting.code}>
+          <Button aria-pressed={view === meeting.code} onClick={() => select(meeting.code)}>
+            <strong>{meeting.title}</strong>
+            <span>{when(meeting.start)}</span>
+          </Button>
+          <JoinNow code={meeting.code} />
+        </div>
+      ))}
+    </section>
+  );
 }
 
 function CopyLink({ link }: { link: string }) {
@@ -103,7 +187,9 @@ function CopyLink({ link }: { link: string }) {
       await navigator.clipboard.writeText(link);
       setCopied(true);
       setFailed(false);
-    } catch { setFailed(true); }
+    } catch {
+      setFailed(true);
+    }
   }
   useEffect(() => {
     if (!copied) return;
@@ -112,12 +198,15 @@ function CopyLink({ link }: { link: string }) {
   }, [copied]);
   const Icon = copied ? Check : Copy;
   const label = copied ? t("mail.meet.copied") : t("mail.meet.copy");
-  return <>
-    <div className="ml-meet-link"><span>{link}</span>
-      <IconButton className="ml-round" label={label} icon={Icon} onClick={copy}/>
-    </div>
-    {failed && <p role="alert">{t("mail.meet.copyFailed")}</p>}
-  </>;
+  return (
+    <>
+      <div className="ml-meet-link">
+        <span>{link}</span>
+        <IconButton className="ml-round" label={label} icon={Icon} onClick={copy} />
+      </div>
+      {failed && <p role="alert">{t("mail.meet.copyFailed")}</p>}
+    </>
+  );
 }
 
 function MeetingDetails({ meeting, zone }: { meeting: Scheduled; zone: string }) {
@@ -129,8 +218,16 @@ function MeetingDetails({ meeting, zone }: { meeting: Scheduled; zone: string })
     let active = true;
     // Calendar can withhold the invitation. The meeting and its join link remain usable.
     void callCapability<EventDetails>("calendar.event.get", { event: calendarEventId }).then(
-      result => { if (active) setEvent(result); }, () => { if (active) setEvent(undefined); });
-    return () => { active = false; };
+      (result) => {
+        if (active) setEvent(result);
+      },
+      () => {
+        if (active) setEvent(undefined);
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, [calendarEventId]);
 
   const day = (at: number) => dateOf(time.toLocal(instant(at), zone));
@@ -140,56 +237,125 @@ function MeetingDetails({ meeting, zone }: { meeting: Scheduled; zone: string })
   if (meeting.recurrence && occurrence) calendar.set("start", occurrence.start);
   const guests = meetingGuests(time, event, host.id, occurrence);
 
-  return <article className="ml-meeting">
-    <header>
-      <div className="ml-meeting-date" aria-hidden="true">
-        <span>{displayDateFormatter(locale, { month: "short" })(start)}</span>
-        <strong>{displayDateFormatter(locale, { day: "numeric" })(start)}</strong>
-      </div>
-      <div className="ml-meeting-title"><h1>{meeting.title}</h1><p>{date(start)}</p></div>
-      <a href={`#/calendar/day/${day(start)}?${calendar}`}><CalendarDays size={18}/>{t("mail.meet.calendar")}</a>
-    </header>
-    <div className="ml-meeting-body">
-      <section>
-        <div className="ml-meeting-info"><Clock3 size={20}/><div>
-          <strong>{clock(start)}{end && end > start && <> – {day(start) !== day(end) && date(end) + " "}{clock(end)}</>}</strong>
-          <p>{end && end > start && <>{t("mail.meet.minutes", { count: Math.round((end - start) / 60000) })} · </>}{zone}</p>
-        </div></div>
-        <div className="ml-meeting-join">
-          <div><Video size={24}/><strong>{t("mail.meet.video")}</strong><JoinNow code={meeting.code}/></div>
-          <CopyLink link={meetingLink(meeting.code)}/>
+  return (
+    <article className="ml-meeting">
+      <header>
+        <div className="ml-meeting-date" aria-hidden="true">
+          <span>{displayDateFormatter(locale, { month: "short" })(start)}</span>
+          <strong>{displayDateFormatter(locale, { day: "numeric" })(start)}</strong>
         </div>
-        <div className="ml-meeting-info"><ShieldCheck size={20}/><div>
-          <strong>{t("mail.meet.access")}</strong><p>{t(`mail.meet.access.${meeting.access}`)}</p>
-        </div></div>
-        {event?.location && <><h2>{t("mail.meet.location")}</h2><p>{event.location}</p></>}
-        {event?.description && <><h2>{t("mail.meet.description")}</h2><p dir="auto">{event.description}</p></>}
-      </section>
-      <aside>
-        <h2>{t("mail.meet.organizer")}</h2>
-        <div className="ml-meeting-person"><PersonChip id={host.id} name={host.name} picture={host.picture} size={36}/></div>
-        {guests.length > 0 && <>
-          <h2>{t("mail.meet.invited", { count: guests.length })}</h2>
-          {guests.map(person => <div key={person.id} className="ml-meeting-person">
-            <PersonChip id={person.id} name={person.name} picture={person.picture} size={32}/>
-          </div>)}
-        </>}
-      </aside>
-    </div>
-  </article>;
+        <div className="ml-meeting-title">
+          <h1>{meeting.title}</h1>
+          <p>{date(start)}</p>
+        </div>
+        <a href={`#/calendar/day/${day(start)}?${calendar}`}>
+          <CalendarDays size={18} />
+          {t("mail.meet.calendar")}
+        </a>
+      </header>
+      <div className="ml-meeting-body">
+        <section>
+          <div className="ml-meeting-info">
+            <Clock3 size={20} />
+            <div>
+              <strong>
+                {clock(start)}
+                {end && end > start && (
+                  <>
+                    {" "}
+                    – {day(start) !== day(end) && date(end) + " "}
+                    {clock(end)}
+                  </>
+                )}
+              </strong>
+              <p>
+                {end && end > start && <>{t("mail.meet.minutes", { count: Math.round((end - start) / 60000) })} · </>}
+                {zone}
+              </p>
+            </div>
+          </div>
+          <div className="ml-meeting-join">
+            <div>
+              <Video size={24} />
+              <strong>{t("mail.meet.video")}</strong>
+              <JoinNow code={meeting.code} />
+            </div>
+            <CopyLink link={meetingLink(meeting.code)} />
+          </div>
+          <div className="ml-meeting-info">
+            <ShieldCheck size={20} />
+            <div>
+              <strong>{t("mail.meet.access")}</strong>
+              <p>{t(`mail.meet.access.${meeting.access}`)}</p>
+            </div>
+          </div>
+          {event?.location && (
+            <>
+              <h2>{t("mail.meet.location")}</h2>
+              <p>{event.location}</p>
+            </>
+          )}
+          {event?.description && (
+            <>
+              <h2>{t("mail.meet.description")}</h2>
+              <p dir="auto">{event.description}</p>
+            </>
+          )}
+        </section>
+        <aside>
+          <h2>{t("mail.meet.organizer")}</h2>
+          <div className="ml-meeting-person">
+            <PersonChip id={host.id} name={host.name} picture={host.picture} size={36} />
+          </div>
+          {guests.length > 0 && (
+            <>
+              <h2>{t("mail.meet.invited", { count: guests.length })}</h2>
+              {guests.map((person) => (
+                <div key={person.id} className="ml-meeting-person">
+                  <PersonChip id={person.id} name={person.name} picture={person.picture} size={32} />
+                </div>
+              ))}
+            </>
+          )}
+        </aside>
+      </div>
+    </article>
+  );
 }
 
-export function MeetPanel({ view, act, schedule, zone }: { view: string; act(action: MeetAction): void; schedule: Schedule; zone: string }) {
+export function MeetPanel({
+  view,
+  act,
+  schedule,
+  zone,
+}: {
+  view: string;
+  act(action: MeetAction): void;
+  schedule: Schedule;
+  zone: string;
+}) {
   const t = useT();
-  const selected = schedule.meetings?.find(item => item.code === view);
-  return <main className="ml-panel ml-meet-panel">
-    {selected ? <MeetingDetails key={selected.code} meeting={selected} zone={zone}/> : !schedule.meetings && !schedule.error
-      ? <LoadingBar label={t("mail.web.loading")}/> : <div className="ml-meet-home">
-      <Video size={48}/><h1>{t("mail.meet.home")}</h1>
-      {view !== "home" && <p role="status">{schedule.error ?? t("mail.meet.unavailable")}</p>}
-      <MeetActions act={act}/>
-    </div>}
-  </main>;
+  const selected = schedule.meetings?.find((item) => item.code === view);
+  return (
+    <main className="ml-panel ml-meet-panel">
+      {selected ? (
+        <MeetingDetails key={selected.code} meeting={selected} zone={zone} />
+      ) : !schedule.meetings && !schedule.error ? (
+        <LoadingBar label={t("mail.web.loading")} />
+      ) : (
+        <div className="ml-meet-home">
+          <Video size={48} />
+          <h1>{t("mail.meet.home")}</h1>
+          {view !== "home" && (
+            <p>
+              <output>{schedule.error ?? t("mail.meet.unavailable")}</output>
+            </p>
+          )}
+          <MeetActions act={act} />
+        </div>
+      )}
+    </main>
+  );
 }
 
 // Creation belongs to the click, never to mounting the preview or reopening the sidebar.
@@ -203,14 +369,27 @@ export function useMeetDialog() {
     setInvite(undefined);
     if (next !== "new") return;
     void callCapability<{ meeting: { code: string } }>("meet.meeting.create", {}).then(
-      ({ meeting }) => { if (id === request.current) setInvite({ code: meeting.code }); },
-      failure => { if (id === request.current) setInvite({ error: errorText(failure) }); });
+      ({ meeting }) => {
+        if (id === request.current) setInvite({ code: meeting.code });
+      },
+      (failure) => {
+        if (id === request.current) setInvite({ error: errorText(failure) });
+      },
+    );
   }
   return { action, invite, act };
 }
 
-export function MeetDialog({ action, invite, share, close }: {
-  action: MeetAction; invite?: Invite; share?: (link: string) => void; close(): void;
+export function MeetDialog({
+  action,
+  invite,
+  share,
+  close,
+}: {
+  action: MeetAction;
+  invite?: Invite;
+  share?: (link: string) => void;
+  close(): void;
 }) {
   const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -224,26 +403,66 @@ export function MeetDialog({ action, invite, share, close }: {
     // Close before React removes the dialog so the browser can restore focus to the trigger.
     return () => element?.close();
   }, []);
-  return <dialog ref={dialog} className="ml-dialog ml-meet-dialog" aria-labelledby="ml-meet-title" onCancel={close}>
-    <header><h2 id="ml-meet-title">{action === "join" ? t("mail.meet.join") : t("mail.meet.new")}</h2>
-      <IconButton className="ml-round" icon={X} onClick={close} label={t("mail.web.dismiss")}/>
-    </header>
-    {action === "join" ? <form onSubmit={event => {
-      event.preventDefault();
-      if (code) { close(); location.hash = "#/meet/" + code; }
-      else setInvalid(true);
-    }}>
-      <TextField aria-label={t("mail.meet.code")} placeholder={t("mail.meet.code")} value={value} aria-invalid={invalid}
-        onChange={event => { setValue(event.target.value); setInvalid(false); }}/>
-      {invalid && <p role="alert">{t("mail.meet.invalid")}</p>}
-      <footer><Button className="ml-text-button" onClick={close}>{t("mail.web.cancel")}</Button>
-        <Button type="submit" variant="filled" className="ml-filled" disabled={!value.trim()}>{t("mail.meet.enter")}</Button></footer>
-    </form> : invite?.code ? <>
-      <p>{t("mail.meet.share")}</p>
-      <CopyLink link={meetingLink(invite.code)}/>
-      <footer><Button className="ml-text-button" disabled={!share} title={!share ? t("mail.web.readOnly") : undefined}
-        onClick={() => { close(); share?.(meetingLink(invite.code)); }}>{t("mail.meet.send")}</Button>
-        <JoinNow code={invite.code}/></footer>
-    </> : invite?.error ? <p role="alert">{invite.error}</p> : <LoadingBar label={t("mail.web.loading")}/>}
-  </dialog>;
+  return (
+    <dialog ref={dialog} className="ml-dialog ml-meet-dialog" aria-labelledby="ml-meet-title" onCancel={close}>
+      <header>
+        <h2 id="ml-meet-title">{action === "join" ? t("mail.meet.join") : t("mail.meet.new")}</h2>
+        <IconButton className="ml-round" icon={X} onClick={close} label={t("mail.web.dismiss")} />
+      </header>
+      {action === "join" ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (code) {
+              close();
+              location.hash = "#/meet/" + code;
+            } else setInvalid(true);
+          }}
+        >
+          <TextField
+            aria-label={t("mail.meet.code")}
+            placeholder={t("mail.meet.code")}
+            value={value}
+            aria-invalid={invalid}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setInvalid(false);
+            }}
+          />
+          {invalid && <p role="alert">{t("mail.meet.invalid")}</p>}
+          <footer>
+            <Button className="ml-text-button" onClick={close}>
+              {t("mail.web.cancel")}
+            </Button>
+            <Button type="submit" variant="filled" className="ml-filled" disabled={!value.trim()}>
+              {t("mail.meet.enter")}
+            </Button>
+          </footer>
+        </form>
+      ) : invite?.code ? (
+        <>
+          <p>{t("mail.meet.share")}</p>
+          <CopyLink link={meetingLink(invite.code)} />
+          <footer>
+            <Button
+              className="ml-text-button"
+              disabled={!share}
+              title={!share ? t("mail.web.readOnly") : undefined}
+              onClick={() => {
+                close();
+                share?.(meetingLink(invite.code));
+              }}
+            >
+              {t("mail.meet.send")}
+            </Button>
+            <JoinNow code={invite.code} />
+          </footer>
+        </>
+      ) : invite?.error ? (
+        <p role="alert">{invite.error}</p>
+      ) : (
+        <LoadingBar label={t("mail.web.loading")} />
+      )}
+    </dialog>
+  );
 }

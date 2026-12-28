@@ -1,12 +1,47 @@
-import type { Events } from "@open-workspace/server-core/events";
-import type { AgentFace } from "@open-workspace/core/agent-face";
-import type { PrivateChannelAddress } from "@open-workspace/server-core/chat-targets";
-import type { ThreadListInput, DigestDelivery, DigestFrequency, DigestItem, SharedRole, ForwardRuleView, AnswerKept, ChatTaskState, ConversationKind, ConversationRole, HistoryGrant, MeetingCard, MessageClip, Notice, NotificationReason, NotifyLevel, OutsideLinkPreview, SearchMessageType, SpaceSettings, VoiceClip } from "@open-workspace/chat-contracts";
+import type {
+  ThreadListInput,
+  DigestDelivery,
+  DigestFrequency,
+  DigestItem,
+  SharedRole,
+  ForwardRuleView,
+  AnswerKept,
+  ChatTaskState,
+  ConversationKind,
+  ConversationRole,
+  HistoryGrant,
+  MeetingCard,
+  MessageClip,
+  Notice,
+  NotificationReason,
+  NotifyLevel,
+  OutsideLinkPreview,
+  SearchMessageType,
+  SpaceSettings,
+  VoiceClip,
+} from "@open-workspace/chat-contracts";
 import type { DelegatedAgent, DelegationEnd } from "@open-workspace/core/agent-delegation";
-import type { SpaceAgentContact, SpaceAgentDuty, SpaceAgentMode, SpaceAgentRoute, SpaceAgentSource, SpaceAgentWelcome } from "@open-workspace/core/space-agent";
+import type { AgentFace } from "@open-workspace/core/agent-face";
+import type { GroupSpaceSettings } from "@open-workspace/core/groups";
 import type { StoredResourceLink } from "@open-workspace/core/resource-links";
+import type {
+  SpaceAgentContact,
+  SpaceAgentDuty,
+  SpaceAgentMode,
+  SpaceAgentRoute,
+  SpaceAgentSource,
+  SpaceAgentWelcome,
+} from "@open-workspace/core/space-agent";
+import type {
+  ChatSurveyQuestion,
+  ChatSurveyQuestionSummary,
+  PollState,
+  StandupAnswerEntry,
+  StandupRoundState,
+} from "@open-workspace/core/space-async";
 import type { SpaceMeetingSlot, SpaceMeetingState } from "@open-workspace/core/space-meeting";
-import type { ChatSurveyQuestion, ChatSurveyQuestionSummary, PollState, StandupAnswerEntry, StandupRoundState } from "@open-workspace/core/space-async";
+import type { PrivateChannelAddress } from "@open-workspace/server-core/chat-targets";
+import type { Events } from "@open-workspace/server-core/events";
 import { token } from "@open-workspace/server-core/module";
 
 /*
@@ -28,7 +63,7 @@ export interface StoredSpaceGroups {
   workspace: string;
   conversation: string;
   revision: number;
-  links: (import("@open-workspace/core/groups").GroupSpaceSettings & { groupId: string; users: string[] })[];
+  links: (GroupSpaceSettings & { groupId: string; users: string[] })[];
   managed: string[];
   removing: string[];
 }
@@ -146,7 +181,10 @@ export interface StoredVoice extends VoiceClip {
 }
 
 /** Pending Matrix transactions contain only ids. Retention seals the row before looking up remote edits. */
-export interface EditState { retaining: boolean; pending: string[] }
+export interface EditState {
+  retaining: boolean;
+  pending: string[];
+}
 
 export interface StoredMessage {
   workspace: string;
@@ -159,7 +197,18 @@ export interface StoredMessage {
   thread: string;
   /** A person's id, or the connector's id when the app posted this message. */
   sender: string;
-  app?: { name: string; organizationAgent?: true; spaceAgent?: true; spaceFace?: AgentFace; personalFace?: AgentFace; platform?: string; requester: string; task?: string; state?: ChatTaskState; kept?: AnswerKept };
+  app?: {
+    name: string;
+    organizationAgent?: true;
+    spaceAgent?: true;
+    spaceFace?: AgentFace;
+    personalFace?: AgentFace;
+    platform?: string;
+    requester: string;
+    task?: string;
+    state?: ChatTaskState;
+    kept?: AnswerKept;
+  };
   /** Highest task state sequence projected from the provider. */
   stateSequence?: number;
   sentAt: number;
@@ -214,7 +263,15 @@ export interface StoredEmoji {
   blob: string;
 }
 
-export interface StoredReaction { workspace: string; conversation: string; message: string; user: string; emoji: string; eventId: string; at: number }
+export interface StoredReaction {
+  workspace: string;
+  conversation: string;
+  message: string;
+  user: string;
+  emoji: string;
+  eventId: string;
+  at: number;
+}
 export type ChatWriteScope =
   | { kind: "checkpoint" }
   | { kind: "stream"; transaction: string }
@@ -244,27 +301,97 @@ export interface PreparedPost {
   publications(added: Omit<StoredNotification, "position">[]): Parameters<PublishPosts>[0];
 }
 
-export function scopedWrite<T>(repository: ChatRepository, workspace: string, scope: ChatWriteScope, change: (store: ChatRepository) => Promise<T>) {
+export function scopedWrite<T>(
+  repository: ChatRepository,
+  workspace: string,
+  scope: ChatWriteScope,
+  change: (store: ChatRepository) => Promise<T>,
+) {
   return repository.scoped ? repository.scoped(workspace, scope, change) : repository.atomically(workspace, change);
 }
 
-export interface ReceiptShare { policy: string; revision: number; joined: number; floor: number }
-export interface ReadPosition { workspace: string; conversation: string; user: string; thread: string; position: number; at: number; markedUnread?: boolean }
-export interface StoredStarredMessage { workspace: string; personId: string; messageId: string; conversationId: string; starredAt: number }
-export interface Follow { workspace: string; conversation: string; thread: string; user: string; following: boolean; at: number }
-export interface StoredNotification {
-  workspace: string; id: string; user: string; conversation: string; thread: string; message: string; position: number;
-  reason: NotificationReason; at: number; readAt?: number;
+export interface ReceiptShare {
+  policy: string;
+  revision: number;
+  joined: number;
+  floor: number;
 }
-export interface ThreadStats { root: string; replies: number; lastAt: number; lastPosition: number; repliers: string[] }
-export interface ConversationDetails { hasThreads?: boolean; members: string[]; formerBlocked?: string[]; last?: StoredMessage; read?: ReadPosition }
-export interface UnreadCounts { conversation: string; unread: number; mentions: number; threadUnread: number }
-export interface ThreadUnread { root: string; unread: number; mentions: number }
+export interface ReadPosition {
+  workspace: string;
+  conversation: string;
+  user: string;
+  thread: string;
+  position: number;
+  at: number;
+  markedUnread?: boolean;
+}
+export interface StoredStarredMessage {
+  workspace: string;
+  personId: string;
+  messageId: string;
+  conversationId: string;
+  starredAt: number;
+}
+export interface Follow {
+  workspace: string;
+  conversation: string;
+  thread: string;
+  user: string;
+  following: boolean;
+  at: number;
+}
+export interface StoredNotification {
+  workspace: string;
+  id: string;
+  user: string;
+  conversation: string;
+  thread: string;
+  message: string;
+  position: number;
+  reason: NotificationReason;
+  at: number;
+  readAt?: number;
+}
+export interface ThreadStats {
+  root: string;
+  replies: number;
+  lastAt: number;
+  lastPosition: number;
+  repliers: string[];
+}
+export interface ConversationDetails {
+  hasThreads?: boolean;
+  members: string[];
+  formerBlocked?: string[];
+  last?: StoredMessage;
+  read?: ReadPosition;
+}
+export interface UnreadCounts {
+  conversation: string;
+  unread: number;
+  mentions: number;
+  threadUnread: number;
+}
+export interface ThreadUnread {
+  root: string;
+  unread: number;
+  mentions: number;
+}
 
 /** Minimal receipt retained for a forwarded message. The message body stays at its provider. */
-export interface ForwardOrigin { platform?: string; conversation: string; message: string; conversationName: string; authorName: string; sentAt: number }
+export interface ForwardOrigin {
+  platform?: string;
+  conversation: string;
+  message: string;
+  conversationName: string;
+  authorName: string;
+  sentAt: number;
+}
 export interface ForwardDelivery {
-  address: string; message?: string; task?: string; origin: ForwardOrigin;
+  address: string;
+  message?: string;
+  task?: string;
+  origin: ForwardOrigin;
 }
 /** One page of optional message data. Stars are private to the requesting person. */
 export interface MessageDetails {
@@ -289,7 +416,14 @@ export interface StoredForwardRule extends ForwardRuleView {
   flowAfter?: number;
   /** A paused rule converted with its Flow off may be resumed by its manager activating the Flow. */
   awaitingFlowEnable?: boolean;
-  pending?: { message: string; position: number; task?: string; flowEvent?: string; sourceRevision?: string; targets?: string[] };
+  pending?: {
+    message: string;
+    position: number;
+    task?: string;
+    flowEvent?: string;
+    sourceRevision?: string;
+    targets?: string[];
+  };
 }
 /**
  * What a space keeps about its agent (CA1; AGH-200, AGH-201). The appointment itself is a delegation the identity
@@ -337,43 +471,84 @@ export interface StoredSpaceAgent {
 }
 
 /** A message the space's agent posted without being mentioned, kept for the limits of managed mode (AGH-032, AGH-212). */
-export interface UnpromptedMessage { workspace: string; conversation: string; message: string; thread: string; at: number }
+export interface UnpromptedMessage {
+  workspace: string;
+  conversation: string;
+  message: string;
+  thread: string;
+  at: number;
+}
 
 /** A thread taken as done, by whoever started it or a manager (AGH-242); its root is the thread's id. */
-export interface ThreadResolution { workspace: string; conversation: string; thread: string; at: number; by: string }
+export interface ThreadResolution {
+  workspace: string;
+  conversation: string;
+  thread: string;
+  at: number;
+  by: string;
+}
 /**
  * A frequent question of a space (AGH-214): proposed by the agent from a resolved thread, kept once a manager accepts
  * it, edited or removed by the managers, and dropped with its thread. The words are the space's, written by people.
  */
 export interface StoredFaq {
-  workspace: string; conversation: string; id: string; state: "proposed" | "accepted"; thread: string;
-  question: string; answer: string; by: string; at: number; changedAt: number; changedBy?: string; version: number;
+  workspace: string;
+  conversation: string;
+  id: string;
+  state: "proposed" | "accepted";
+  thread: string;
+  question: string;
+  answer: string;
+  by: string;
+  at: number;
+  changedAt: number;
+  changedBy?: string;
+  version: number;
   /** The reply its answer was copied from, while no manager rewrote the answer: the entry goes when that reply is removed. */
   source?: string;
 }
 /** What a member said of the agent's answer: helpful or wrong; a manager's `corrected` ends a dispute (AGH-215). */
-export interface AnswerFeedback { workspace: string; conversation: string; message: string; user: string; verdict: "helpful" | "wrong" | "corrected"; at: number }
+export interface AnswerFeedback {
+  workspace: string;
+  conversation: string;
+  message: string;
+  user: string;
+  verdict: "helpful" | "wrong" | "corrected";
+  at: number;
+}
 
 /** A space's digest as its managers set it (AGH-241): kept with the space's agent, so it stays when an appointment ends. */
 export interface DigestSettings {
-  frequency: DigestFrequency; delivery: DigestDelivery; at: string;
+  frequency: DigestFrequency;
+  delivery: DigestDelivery;
+  at: string;
   /** The space's last position when it was set: the first digest covers what came after. */
   startsAfter: number;
-  changedBy: string; changedAt: number;
+  changedBy: string;
+  changedAt: number;
 }
 /** A digest made, posted (`reader` empty) or one member's own; one per reader and period. */
 export interface StoredDigest {
-  workspace: string; conversation: string; id: string; reader: string; period: string;
+  workspace: string;
+  conversation: string;
+  id: string;
+  reader: string;
+  period: string;
   /** The last position it covered: the next one starts after it. */
   through: number;
-  items: DigestItem[]; files: string[];
+  items: DigestItem[];
+  files: string[];
   /** The message it was posted as. */
   message?: string;
   at: number;
 }
 /** A decision the agent added to the space's decision log, once per thread (AGH-243). */
 export interface StoredDecision {
-  workspace: string; conversation: string; thread: string; file: string; text: string;
+  workspace: string;
+  conversation: string;
+  thread: string;
+  file: string;
+  text: string;
   /** Who decided, as the thread names them. */
   by?: string;
   /** Held for review: the addition went into the agent's worktree of the log (AGP-050). */
@@ -381,7 +556,12 @@ export interface StoredDecision {
   at: number;
 }
 /** A member who asked for the space's digest in private. */
-export interface DigestSubscriber { workspace: string; conversation: string; user: string; at: number }
+export interface DigestSubscriber {
+  workspace: string;
+  conversation: string;
+  user: string;
+  at: number;
+}
 
 /** A reminder posted (or sent privately) by the space agent for a space to-do (CA4, AGH-232). */
 export interface StoredTodoReminder {
@@ -453,21 +633,57 @@ export interface StoredSpaceMeeting {
 }
 
 /** A message pinned in a conversation (CHAT-014, AGH-224). */
-export interface StoredPin { workspace: string; conversation: string; message: string; pinnedBy: string; pinnedAt: number; note?: string; byAgent?: string }
+export interface StoredPin {
+  workspace: string;
+  conversation: string;
+  message: string;
+  pinnedBy: string;
+  pinnedAt: number;
+  note?: string;
+  byAgent?: string;
+}
 /** A member waiting to be welcomed together with others who joined within the batch window (AGH-220). */
-export interface PendingWelcome { workspace: string; conversation: string; user: string; joinedAt: number; batchId: string }
+export interface PendingWelcome {
+  workspace: string;
+  conversation: string;
+  user: string;
+  joinedAt: number;
+  batchId: string;
+}
 /** A rule violation flagged privately by the space agent to the space's managers (AGH-225). */
 export interface StoredFlag {
-  workspace: string; id: string; conversation: string; message: string; rule: string; reason: string;
-  state: "open" | "dismissed" | "acknowledged"; flaggedBy: string; flaggedAt: number; resolvedBy?: string; resolvedAt?: number;
+  workspace: string;
+  id: string;
+  conversation: string;
+  message: string;
+  rule: string;
+  reason: string;
+  state: "open" | "dismissed" | "acknowledged";
+  flaggedBy: string;
+  flaggedAt: number;
+  resolvedBy?: string;
+  resolvedAt?: number;
 }
 /** An inactive member proposed for removal to the space's managers (AGH-226). */
 export interface StoredInactiveProposal {
-  workspace: string; id: string; conversation: string; user: string; lastActiveAt: number; inactiveDays: number;
-  state: "proposed" | "removed" | "dismissed"; proposedBy: string; proposedAt: number; decidedBy?: string; decidedAt?: number;
+  workspace: string;
+  id: string;
+  conversation: string;
+  user: string;
+  lastActiveAt: number;
+  inactiveDays: number;
+  state: "proposed" | "removed" | "dismissed";
+  proposedBy: string;
+  proposedAt: number;
+  decidedBy?: string;
+  decidedAt?: number;
 }
 /** Each active member's latest post and read times in a conversation, for inactivity checks (AGH-226). */
-export interface MemberActivity { user: string; lastMessageAt: number; lastReadAt: number }
+export interface MemberActivity {
+  user: string;
+  lastMessageAt: number;
+  lastReadAt: number;
+}
 
 /** A poll in Chat (CA7; AGH-260). */
 export interface StoredPoll {
@@ -686,7 +902,12 @@ export interface ChatRepository {
   /** Records a to-do reminder once per (todo, kind, dueKey): answers false if already sent (AGH-232). */
   putTodoReminder(entry: StoredTodoReminder): Promise<boolean>;
   /** Looks up whether a reminder was already recorded for (todo, kind, dueKey). */
-  todoReminder(workspace: string, todo: string, kind: StoredTodoReminder["kind"], dueKey: string): Promise<StoredTodoReminder | undefined>;
+  todoReminder(
+    workspace: string,
+    todo: string,
+    kind: StoredTodoReminder["kind"],
+    dueKey: string,
+  ): Promise<StoredTodoReminder | undefined>;
   /** Finds the to-do reminder associated with a posted message id (for check-mark completion, AGH-234). */
   todoReminderByMessage(workspace: string, message: string): Promise<StoredTodoReminder | undefined>;
   /** Batch lookup of to-do reminders for a set of message ids (for rendering reminder cards). */
@@ -707,7 +928,12 @@ export interface ChatRepository {
   /** Space meetings whose poll message is among these message ids. */
   spaceMeetingsByMessages(workspace: string, messages: string[]): Promise<StoredSpaceMeeting[]>;
   /** Meetings proposed or arranged in a space (optionally one thread), newest first. */
-  spaceMeetings(workspace: string, conversation: string, thread?: string, limit?: number): Promise<StoredSpaceMeeting[]>;
+  spaceMeetings(
+    workspace: string,
+    conversation: string,
+    thread?: string,
+    limit?: number,
+  ): Promise<StoredSpaceMeeting[]>;
   putSpaceMeeting(entry: StoredSpaceMeeting): Promise<void>;
   /** Atomically updates a space meeting only if its stored version still equals `expectedVersion` (CAS). */
   swapSpaceMeeting(entry: StoredSpaceMeeting, expectedVersion: number): Promise<boolean>;
@@ -721,7 +947,13 @@ export interface ChatRepository {
   pollVotes(workspace: string, poll: string): Promise<StoredPollVote[]>;
   pollVotesByPolls(workspace: string, polls: string[]): Promise<StoredPollVote[]>;
   /** Replaces one user's votes in a NAMED poll. */
-  replacePollVotes(workspace: string, poll: string, user: string, optionIndices: number[], votedAt: number): Promise<void>;
+  replacePollVotes(
+    workspace: string,
+    poll: string,
+    user: string,
+    optionIndices: number[],
+    votedAt: number,
+  ): Promise<void>;
   /** Anonymous poll duplicate-prevention receipt (no timestamp, no option): returns false if already voted. */
   putPollReceipt(workspace: string, poll: string, user: string): Promise<boolean>;
   hasPollReceipt(workspace: string, poll: string, user: string): Promise<boolean>;
@@ -803,7 +1035,12 @@ export interface ChatRepository {
   incomingRule(workspace: string, address: PrivateChannelAddress): Promise<StoredForwardRule | undefined>;
   forwardingRule(workspace: string, id: string): Promise<StoredForwardRule | undefined>;
   forwardingSources(workspace: string, conversations: string[]): Promise<string[]>;
-  forwardingRules(workspace: string, source: string | undefined, after: string, limit: number): Promise<StoredForwardRule[]>;
+  forwardingRules(
+    workspace: string,
+    source: string | undefined,
+    after: string,
+    limit: number,
+  ): Promise<StoredForwardRule[]>;
   /** Read and write under the same organization's atomically fence. */
   putForwardingRule(entry: StoredForwardRule): Promise<void>;
   /** Binds a caller's operation once and returns the fingerprint the first writer claimed. */
@@ -818,8 +1055,13 @@ export interface ChatRepository {
    */
   atomically<T>(organization: string | readonly string[], change: (store: ChatRepository) => Promise<T>): Promise<T>;
   /** Commit independent plain posts in position order. Undefined requests a normal scoped write. */
-  orderedPost?(workspace: string, scope: PostScope, candidateLimit: number, prepare: (snapshot: PostSnapshot) => Promise<PreparedPost | undefined>,
-    publish: PublishPosts): Promise<{ message?: StoredMessage } | undefined>;
+  orderedPost?(
+    workspace: string,
+    scope: PostScope,
+    candidateLimit: number,
+    prepare: (snapshot: PostSnapshot) => Promise<PreparedPost | undefined>,
+    publish: PublishPosts,
+  ): Promise<{ message?: StoredMessage } | undefined>;
   /** Optional narrower transaction. Only plain projections, read acknowledgements and stream operations qualify. */
   scoped?<T>(workspace: string, scope: ChatWriteScope, change: (store: ChatRepository) => Promise<T>): Promise<T>;
 
@@ -846,17 +1088,43 @@ export interface ChatRepository {
   member(workspace: string, conversation: string, user: string): Promise<StoredMember | undefined>;
   /** The conversation and its member from the same read. A store may include the requested message from that room.
    * The caller must still check membership, the history floor and expiry before reading the body. */
-  conversationMembership(workspace: string, conversation: string, user: string, message?: string): Promise<{
-    conversation: StoredConversation; member: StoredMember; message?: StoredMessage;
-    /** Only set when the id is unused across this workspace, including other rooms. */
-    messageMissing?: true;
-  } | undefined>;
+  conversationMembership(
+    workspace: string,
+    conversation: string,
+    user: string,
+    message?: string,
+  ): Promise<
+    | {
+        conversation: StoredConversation;
+        member: StoredMember;
+        message?: StoredMessage;
+        /** Only set when the id is unused across this workspace, including other rooms. */
+        messageMissing?: true;
+      }
+    | undefined
+  >;
   /** Active shared rooms only, ordered by descending activity and ascending id. */
-  commonConversations(workspace: string, user: string, other: string, guest: boolean, after: { lastActivityAt: number; id: string } | undefined, limit: number): Promise<Pick<StoredConversation, "id" | "name" | "avatarKey" | "lastActivityAt">[]>;
+  commonConversations(
+    workspace: string,
+    user: string,
+    other: string,
+    guest: boolean,
+    after: { lastActivityAt: number; id: string } | undefined,
+    limit: number,
+  ): Promise<Pick<StoredConversation, "id" | "name" | "avatarKey" | "lastActivityAt">[]>;
   /** Bounded slices in join order for the default avatars on one page of rooms. */
-  avatarMemberIds(workspace: string, ids: readonly string[], offset: number, limit: number): Promise<Map<string, string[]>>;
+  avatarMemberIds(
+    workspace: string,
+    ids: readonly string[],
+    offset: number,
+    limit: number,
+  ): Promise<Map<string, string[]>>;
   /** The caller's active memberships in undeleted conversations, optionally limited to a page of conversation IDs. */
-  activeConversationMemberships(workspace: string, user: string, ids?: readonly string[]): Promise<{ conversation: StoredConversation; member: StoredMember }[]>;
+  activeConversationMemberships(
+    workspace: string,
+    user: string,
+    ids?: readonly string[],
+  ): Promise<{ conversation: StoredConversation; member: StoredMember }[]>;
   /** Everyone who was ever in the conversation, whatever their state now. */
   members(workspace: string, conversation: string): Promise<StoredMember[]>;
   /** Active member IDs. Conversation previews request join order, with ties broken by user ID. */
@@ -864,7 +1132,11 @@ export interface ChatRepository {
   /** Current roles of just the active readers in a live delivery. */
   readerRoles(workspace: string, conversation: string, users: string[]): Promise<Map<string, ConversationRole>>;
   /** Notification preferences for active members. With a selection, include those users and unmuted All subscribers. */
-  projectionMembers(workspace: string, conversation: string, selected?: string[]): Promise<Pick<StoredMember, "user" | "notify" | "muted" | "conversationPausedUntil">[]>;
+  projectionMembers(
+    workspace: string,
+    conversation: string,
+    selected?: string[],
+  ): Promise<Pick<StoredMember, "user" | "notify" | "muted" | "conversationPausedUntil">[]>;
   /** A person's memberships, whatever their state. */
   memberships(workspace: string, user: string): Promise<StoredMember[]>;
   putMember(entry: StoredMember): Promise<void>;
@@ -885,8 +1157,11 @@ export interface ChatRepository {
   /** Allocate and return the position while writing a plain post, activity and the author's read mark inside the transaction. */
   appendPlainMessage(entry: Omit<StoredMessage, "position">, at: number): Promise<number>;
   /** Combine a plain post and its bounded set of alert candidates under the same counter lock. */
-  appendWithNotifications?(entry: Omit<StoredMessage, "position">, at: number,
-    alerts: Pick<StoredNotification, "id" | "user" | "reason" | "at">[]): Promise<{ position: number; added: StoredNotification[] }>;
+  appendWithNotifications?(
+    entry: Omit<StoredMessage, "position">,
+    at: number,
+    alerts: Pick<StoredNotification, "id" | "user" | "reason" | "at">[],
+  ): Promise<{ position: number; added: StoredNotification[] }>;
   /** Adds or replaces a message, with its mentions and files. */
   putMessage(entry: StoredMessage): Promise<void>;
   /** Forgets messages for good, with their reactions, mentions, files and notifications: retention's work. */
@@ -895,18 +1170,60 @@ export interface ChatRepository {
    * The messages of the main timeline (`thread` "") or of a thread, from `from` on, before or after a position,
    * newest first or oldest first. When `now` is provided, messages whose `expiresAt <= now` are excluded.
    */
-  timeline(workspace: string, conversation: string, query: { thread: string; from: number; before?: number; after?: number; author?: string; limit: number; order: "asc" | "desc"; now?: number }): Promise<StoredMessage[]>;
+  timeline(
+    workspace: string,
+    conversation: string,
+    query: {
+      thread: string;
+      from: number;
+      before?: number;
+      after?: number;
+      author?: string;
+      limit: number;
+      order: "asc" | "desc";
+      now?: number;
+    },
+  ): Promise<StoredMessage[]>;
   /** A primary can rule out empty lookups for one visible page in a single snapshot. */
-  pageFeatures?(workspace: string, conversation: string, user: string, messages: string[]): Promise<{
-    replies: boolean; resolutions: boolean; follows: boolean; reactions: boolean; stars: boolean; meetings: boolean; forwards: boolean; polls: boolean; surveys: boolean;
+  pageFeatures?(
+    workspace: string,
+    conversation: string,
+    user: string,
+    messages: string[],
+  ): Promise<{
+    replies: boolean;
+    resolutions: boolean;
+    follows: boolean;
+    reactions: boolean;
+    stars: boolean;
+    meetings: boolean;
+    forwards: boolean;
+    polls: boolean;
+    surveys: boolean;
   }>;
   /** Visible roots ordered by their latest reply, after applying this reader's filters. */
-  threadRoots(workspace: string, user: string, conversation: string, from: number, now: number, options: ThreadListInput, limit: number): Promise<(StoredMessage & { latestReply?: StoredMessage })[]>;
+  threadRoots(
+    workspace: string,
+    user: string,
+    conversation: string,
+    from: number,
+    now: number,
+    options: ThreadListInput,
+    limit: number,
+  ): Promise<(StoredMessage & { latestReply?: StoredMessage })[]>;
   /** What each of these roots' threads holds from `from` on, not counting removed or expired replies. */
   threads(workspace: string, conversation: string, roots: string[], from: number, now?: number): Promise<ThreadStats[]>;
   /** Search page roots are unique within the workspace. Each keeps its conversation's readable floor. */
-  threadDetails(workspace: string, user: string, roots: { conversation: string; root: string; from: number }[], now: number): Promise<{
-    threads: ThreadStats[]; unread: ThreadUnread[]; follows: Follow[]; resolutions: ThreadResolution[];
+  threadDetails(
+    workspace: string,
+    user: string,
+    roots: { conversation: string; root: string; from: number }[],
+    now: number,
+  ): Promise<{
+    threads: ThreadStats[];
+    unread: ThreadUnread[];
+    follows: Follow[];
+    resolutions: ThreadResolution[];
   }>;
 
   /**
@@ -916,12 +1233,37 @@ export interface ChatRepository {
    */
   unread(workspace: string, user: string, now?: number, ids?: readonly string[]): Promise<UnreadCounts[]>;
   /** Read the marker, preview and exact unread counts together on a primary that supports grouped reads. */
-  activitySnapshot?(workspace: string, user: string, ids: readonly string[], at: number): Promise<{ details: Map<string, ConversationDetails>; unread: UnreadCounts[] }>;
+  activitySnapshot?(
+    workspace: string,
+    user: string,
+    ids: readonly string[],
+    at: number,
+  ): Promise<{ details: Map<string, ConversationDetails>; unread: UnreadCounts[] }>;
   /** Main read marks, ordered members and the first non-notice among the last three visible rows. */
-  conversationDetails(workspace: string, user: string, ids: readonly string[], now: number, includeMembers?: boolean): Promise<Map<string, ConversationDetails>>;
+  conversationDetails(
+    workspace: string,
+    user: string,
+    ids: readonly string[],
+    now: number,
+    includeMembers?: boolean,
+  ): Promise<Map<string, ConversationDetails>>;
   /** A Home row's unread timeline messages and followed thread replies in their original order. */
-  unreadMessages(workspace: string, user: string, conversation: string, from: number, limit: number, now?: number): Promise<StoredMessage[]>;
-  threadUnread(workspace: string, user: string, conversation: string, roots: string[], from: number, now?: number): Promise<ThreadUnread[]>;
+  unreadMessages(
+    workspace: string,
+    user: string,
+    conversation: string,
+    from: number,
+    limit: number,
+    now?: number,
+  ): Promise<StoredMessage[]>;
+  threadUnread(
+    workspace: string,
+    user: string,
+    conversation: string,
+    roots: string[],
+    from: number,
+    now?: number,
+  ): Promise<ThreadUnread[]>;
   reads(workspace: string, user: string, conversation: string): Promise<ReadPosition[]>;
   /** Moves a read position forward. Answers whether it moved. */
   putRead(entry: ReadPosition, share?: ReceiptShare): Promise<boolean>;
@@ -932,11 +1274,30 @@ export interface ChatRepository {
   receiptPreference(workspace: string, user: string): Promise<{ enabled: boolean; revision: number }>;
   setReceiptPreference(workspace: string, user: string, enabled: boolean): Promise<void>;
   /** Only shared ranges intersecting the requested page. Never return private positions. */
-  sharedReads(workspace: string, conversation: string, thread: string, policy: string, from: number, through: number, after: string, limit: number): Promise<{ user: string; from: number; through: number }[]>;
+  sharedReads(
+    workspace: string,
+    conversation: string,
+    thread: string,
+    policy: string,
+    from: number,
+    through: number,
+    after: string,
+    limit: number,
+  ): Promise<{ user: string; from: number; through: number }[]>;
   /** Classify eligible members by shared receipt only, including those with no read row. */
-  receiptAudience(workspace: string, conversation: string, query: {
-    thread: string; position: number; policy: string; personal: boolean; after: string; limit: number; read?: boolean;
-  }): Promise<{ user: string; read: boolean }[]>;
+  receiptAudience(
+    workspace: string,
+    conversation: string,
+    query: {
+      thread: string;
+      position: number;
+      policy: string;
+      personal: boolean;
+      after: string;
+      limit: number;
+      read?: boolean;
+    },
+  ): Promise<{ user: string; read: boolean }[]>;
   /** Sets a read position explicitly (allowing moving backward when marking as unread; CHAT-141). Answers whether it changed. */
   setRead(entry: ReadPosition): Promise<boolean>;
 
@@ -944,7 +1305,11 @@ export interface ChatRepository {
   starMessage(entry: StoredStarredMessage): Promise<boolean>;
   unstarMessage(workspace: string, personId: string, messageId: string): Promise<boolean>;
   starredMessageIds(workspace: string, personId: string, messageIds: readonly string[]): Promise<string[]>;
-  starredMessages(workspace: string, personId: string, query: { beforeAt?: number; beforeId?: string; limit: number }): Promise<StoredStarredMessage[]>;
+  starredMessages(
+    workspace: string,
+    personId: string,
+    query: { beforeAt?: number; beforeId?: string; limit: number },
+  ): Promise<StoredStarredMessage[]>;
 
   follows(workspace: string, user: string, conversation: string): Promise<Follow[]>;
   followers(workspace: string, conversation: string, thread: string): Promise<Follow[]>;
@@ -953,11 +1318,25 @@ export interface ChatRepository {
   followed(workspace: string, user: string, limit: number): Promise<Follow[]>;
 
   /** Newest addressed message with no later personal reply, once per accessible conversation/thread. */
-  awaitingReply(workspace: string, user: string, conversation: string | undefined, limit: number, now?: number): Promise<{ conversation: string; root: string; source: string }[]>;
+  awaitingReply(
+    workspace: string,
+    user: string,
+    conversation: string | undefined,
+    limit: number,
+    now?: number,
+  ): Promise<{ conversation: string; root: string; source: string }[]>;
   /** Messages that mention the person by id, newest first, across their conversations, not removed or expired. */
-  mentioning(workspace: string, user: string, query: { before?: number; limit: number; now?: number }): Promise<StoredMessage[]>;
+  mentioning(
+    workspace: string,
+    user: string,
+    query: { before?: number; limit: number; now?: number },
+  ): Promise<StoredMessage[]>;
   /** Messages with files in a conversation, newest first (CHAT-045). */
-  withFiles(workspace: string, conversation: string, query: { before?: number; from: number; limit: number; now?: number }): Promise<StoredMessage[]>;
+  withFiles(
+    workspace: string,
+    conversation: string,
+    query: { before?: number; from: number; limit: number; now?: number },
+  ): Promise<StoredMessage[]>;
 
   emojis(workspace: string, viewer: string, admin: boolean): Promise<StoredEmoji[]>;
   emoji(workspace: string, name: string): Promise<StoredEmoji | undefined>;
@@ -972,7 +1351,13 @@ export interface ChatRepository {
    * Holds back what marks a message as a mention for these people, the mention count and the Mentions view, until the
    * organization's delay has ended (MN1). The message itself is unread for them at once.
    */
-  holdMentionMarks(workspace: string, conversation: string, message: string, users: string[], at: number): Promise<void>;
+  holdMentionMarks(
+    workspace: string,
+    conversation: string,
+    message: string,
+    users: string[],
+    at: number,
+  ): Promise<void>;
   /** Shows the message as a mention for one person from now on; answers whether it was held back for them. */
   liftMentionMark(workspace: string, message: string, user: string): Promise<boolean>;
   /** Whether what marks the message as a mention for this person is still held back. */
@@ -981,9 +1366,20 @@ export interface ChatRepository {
   addNotifications(workspace: string, entries: StoredNotification[]): Promise<StoredNotification[]>;
   putNotification(entry: StoredNotification): Promise<void>;
   notification(workspace: string, id: string): Promise<StoredNotification | undefined>;
-  notifications(workspace: string, user: string, query: { before?: number; limit: number }): Promise<StoredNotification[]>;
+  notifications(
+    workspace: string,
+    user: string,
+    query: { before?: number; limit: number },
+  ): Promise<StoredNotification[]>;
   /** Marks read a person's notifications of a conversation's timeline or thread up to a position. */
-  readNotifications(workspace: string, user: string, conversation: string, thread: string, upTo: number, at: number): Promise<void>;
+  readNotifications(
+    workspace: string,
+    user: string,
+    conversation: string,
+    thread: string,
+    upTo: number,
+    at: number,
+  ): Promise<void>;
 
   pausedUntil(workspace: string, user: string): Promise<number | undefined>;
   putPause(workspace: string, user: string, until: number | undefined): Promise<void>;
@@ -992,18 +1388,27 @@ export interface ChatRepository {
   stream(workspace: string): Promise<string | undefined>;
   putStream(workspace: string, since: string, at: number): Promise<void>;
 
-
   /**
    * Messages in the organization's order after a position, of every conversation or of one: what the content index
    * reads when it starts and when a conversation goes. Removed messages and notices are included; the reader decides.
    */
   messagesAfter(workspace: string, position: number, limit: number, conversation?: string): Promise<StoredMessage[]>;
   /** Messages of direct and group conversations, or of spaces, written before a time: what retention removes. */
-  expired(workspace: string, kinds: ConversationKind[], before: number, limit: number, afterPosition?: number): Promise<StoredMessage[]>;
+  expired(
+    workspace: string,
+    kinds: ConversationKind[],
+    before: number,
+    limit: number,
+    afterPosition?: number,
+  ): Promise<StoredMessage[]>;
   /** Chat invitations for a user when `chat.autoAcceptInvitations` is off (CHT-BP-004). */
   invitationsForUser(workspace: string, user: string, state?: ChatInvitationState): Promise<StoredChatInvitation[]>;
   /** Chat invitations for a conversation (CHT-BP-004). */
-  invitationsForConversation(workspace: string, conversation: string, state?: ChatInvitationState): Promise<StoredChatInvitation[]>;
+  invitationsForConversation(
+    workspace: string,
+    conversation: string,
+    state?: ChatInvitationState,
+  ): Promise<StoredChatInvitation[]>;
   invitation(workspace: string, id: string): Promise<StoredChatInvitation | undefined>;
   putInvitation(entry: StoredChatInvitation): Promise<void>;
   stats(workspace: string): Promise<{ conversations: number; messages: number }>;
@@ -1013,12 +1418,24 @@ export interface ChatRepository {
   /** Inside the organization's transaction, assign a sequence once or return the previous send. */
   /** Standalone provider append. Concurrent retries return the original committed event. */
   orderedProviderMessage?: ChatRepository["appendProviderMessage"];
-  appendProviderMessage(entry: Omit<StoredProviderEvent, "seq" | "type"> & { txKey: string }): Promise<StoredProviderEvent>;
+  appendProviderMessage(
+    entry: Omit<StoredProviderEvent, "seq" | "type"> & { txKey: string },
+  ): Promise<StoredProviderEvent>;
   latestProviderSeq(workspace: string): Promise<number>;
   providerSearchHeads(): Promise<{ workspace: string; seq: number }[]>;
-  providerSearchChanges(workspace: string, after: number, limit: number): Promise<{
-    room: string; eventId: string; seq: number; searchText?: string; remove?: string;
-  }[]>;
+  providerSearchChanges(
+    workspace: string,
+    after: number,
+    limit: number,
+  ): Promise<
+    {
+      room: string;
+      eventId: string;
+      seq: number;
+      searchText?: string;
+      remove?: string;
+    }[]
+  >;
   providerEvent(workspace: string, eventId: string): Promise<StoredProviderEvent | undefined>;
   providerEventByTx(workspace: string, txKey: string): Promise<StoredProviderEvent | undefined>;
   putProviderEvent(entry: StoredProviderEvent): Promise<void>;
@@ -1027,7 +1444,13 @@ export interface ChatRepository {
   providerEventsByIds(workspace: string, room: string | string[], eventIds: string[]): Promise<StoredProviderEvent[]>;
   providerEdits(workspace: string, room: string, target: string): Promise<string[]>;
   providerEventsAfter(workspace: string, afterSeq: number, limit: number): Promise<StoredProviderEvent[]>;
-  searchProviderEvents(workspace: string, rooms: string[], tokens: string[], beforeSeq: number | undefined, limit: number): Promise<{ room: string; eventId: string; seq: number }[]>;
+  searchProviderEvents(
+    workspace: string,
+    rooms: string[],
+    tokens: string[],
+    beforeSeq: number | undefined,
+    limit: number,
+  ): Promise<{ room: string; eventId: string; seq: number }[]>;
   putProviderMedia(entry: StoredProviderMedia): Promise<void>;
   providerMedia(workspace: string, id: string): Promise<StoredProviderMedia | undefined>;
 
@@ -1038,12 +1461,46 @@ export interface ChatRepository {
   setPin(workspace: string, conversation: string, user: string, pinnedAt: number | null, at: number): Promise<void>;
   clearHistory(workspace: string, conversation: string, user: string, position: number, at: number): Promise<number>;
   dueForExpiry(workspace: string, now: number, limit: number): Promise<StoredMessage[]>;
-  triggerEphemeralRead(workspace: string, conversation: string, messageIds: string[], now: number, readSeconds: number): Promise<{ id: string; expiresAt: number; readTriggeredAt: number }[]>;
-  updateEphemeralTimer(workspace: string, conversation: string, config: StoredEphemeralConfig, at: number): Promise<void>;
+  triggerEphemeralRead(
+    workspace: string,
+    conversation: string,
+    messageIds: string[],
+    now: number,
+    readSeconds: number,
+  ): Promise<{ id: string; expiresAt: number; readTriggeredAt: number }[]>;
+  updateEphemeralTimer(
+    workspace: string,
+    conversation: string,
+    config: StoredEphemeralConfig,
+    at: number,
+  ): Promise<void>;
   endEphemeral(workspace: string, conversation: string, endedBy: string, endedAt: number): Promise<void>;
-  searchByType(workspace: string, filter: { conversations: string[]; floors: Record<string, number>; type: SearchMessageType; sender?: string; after?: number; before?: number; beforePosition?: number; now: number; limit: number }): Promise<StoredMessage[]>;
+  searchByType(
+    workspace: string,
+    filter: {
+      conversations: string[];
+      floors: Record<string, number>;
+      type: SearchMessageType;
+      sender?: string;
+      after?: number;
+      before?: number;
+      beforePosition?: number;
+      now: number;
+      limit: number;
+    },
+  ): Promise<StoredMessage[]>;
   unclassifiedMessages(workspace: string, limit: number): Promise<StoredMessage[]>;
-  setMessageClassifications(workspace: string, updates: { id: string; hasImage: boolean; hasVideo: boolean; hasLink: boolean; hasFile: boolean; classifiedAt: number }[]): Promise<void>;
+  setMessageClassifications(
+    workspace: string,
+    updates: {
+      id: string;
+      hasImage: boolean;
+      hasVideo: boolean;
+      hasLink: boolean;
+      hasFile: boolean;
+      classifiedAt: number;
+    }[],
+  ): Promise<void>;
 
   /** Per-organization outside link preview cache and blob reference counting (migration 776; CHAT-131 to CHAT-133). */
   linkPreviewCache(workspace: string, urlHash: string): Promise<StoredLinkPreviewCache | undefined>;
@@ -1058,8 +1515,17 @@ export interface ChatRepository {
   deleteSection(workspace: string, user: string, id: string): Promise<boolean>;
   reorderSections(workspace: string, user: string, orderedIds: string[], changedAt: number): Promise<void>;
   sectionItems(workspace: string, user: string): Promise<StoredChatSectionItem[]>;
-  setSectionItem(workspace: string, user: string, conversation: string, section: string | null, assignedAt: number): Promise<void>;
+  setSectionItem(
+    workspace: string,
+    user: string,
+    conversation: string,
+    section: string | null,
+    assignedAt: number,
+  ): Promise<void>;
 }
 
 /** The database layer answers it, and the server entry binds it. */
-export const CHAT_REPOSITORY = token<ChatRepository>("chat.repository", "where Chat keeps its conversations, members and the index of messages");
+export const CHAT_REPOSITORY = token<ChatRepository>(
+  "chat.repository",
+  "where Chat keeps its conversations, members and the index of messages",
+);

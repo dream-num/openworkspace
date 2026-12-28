@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "Datos de {name}",
   "sites.dashboard.create": "Crear y vincular una hoja de cálculo de ejemplo",
   "sites.dashboard.retry": "Volver a vincular la hoja creada",
-  "sites.dashboard.growth": "Elige día (YYYY-MM-DD), canal, visitas y activaciones. Usa números no negativos. El panel suma las filas por día.",
-  "sites.dashboard.revenue": "Elige mes (YYYY-MM), canal, ventas y reembolsos. Usa importes no negativos en USD. Los ingresos netos mensuales son las ventas menos los reembolsos.",
+  "sites.dashboard.growth":
+    "Elige día (YYYY-MM-DD), canal, visitas y activaciones. Usa números no negativos. El panel suma las filas por día.",
+  "sites.dashboard.revenue":
+    "Elige mes (YYYY-MM), canal, ventas y reembolsos. Usa importes no negativos en USD. Los ingresos netos mensuales son las ventas menos los reembolsos.",
   "sites.dashboard.day": "Día",
   "sites.dashboard.month": "Mes",
   "sites.dashboard.channel": "Canal",
@@ -18,7 +20,8 @@ export default {
   "sites.admin.previousPeople": "Miembros anteriores",
   "sites.admin.nextPeople": "Miembros siguientes",
   "sites.buildWithAi": "Crear con IA",
-  "sites.buildPrompt": "Ayúdame a crear un sitio web. Pregúntame primero por el público, los objetivos y las páginas. Después crea un borrador que pueda revisar antes de publicarlo.",
+  "sites.buildPrompt":
+    "Ayúdame a crear un sitio web. Pregúntame primero por el público, los objetivos y las páginas. Después crea un borrador que pueda revisar antes de publicarlo.",
   "sites.accept": "Aceptar",
   "sites.addItem": "Añadir elemento",
   "sites.addressStays": "Esta dirección permite abrir el sitio. Se mantiene al volver a publicarlo.",
@@ -27,18 +30,21 @@ export default {
   "sites.admin.addGroup": "Añadir un grupo",
   "sites.admin.addPerson": "Añadir una persona",
   "sites.admin.audience": "Audiencia",
-  "sites.admin.audienceHint": "La página de inicio publicada puede abrirse a toda la organización, a grupos o a personas concretas. Los invitados solo pueden verla si se les nombra.",
+  "sites.admin.audienceHint":
+    "La página de inicio publicada puede abrirse a toda la organización, a grupos o a personas concretas. Los invitados solo pueden verla si se les nombra.",
   "sites.admin.audienceNone": "Aún nadie. Solo pueden abrirla quienes publican y los miembros de la unidad compartida.",
   "sites.admin.change": "Cambiar",
   "sites.admin.current": "Página de inicio actual de la empresa",
   "sites.admin.designate": "Designar",
   "sites.admin.designateAnother": "Designar otro sitio",
-  "sites.admin.designateHint": "El sitio designado se mueve a una unidad compartida y pasa a ser de la organización. Quien lo creó solo conserva los permisos que le des. Se mantienen nombre, logotipo, navegación, público, responsables de publicación y dirección.",
+  "sites.admin.designateHint":
+    "El sitio designado se mueve a una unidad compartida y pasa a ser de la organización. Quien lo creó solo conserva los permisos que le des. Se mantienen nombre, logotipo, navegación, público, responsables de publicación y dirección.",
   "sites.admin.designateNamed": "Designar «{name}»",
   "sites.admin.designatedBy": "Designado por {name}",
   "sites.admin.everyone": "Todos los miembros de la organización",
   "sites.admin.everyoneHint": "Toda la organización, excepto invitados",
-  "sites.admin.fileHint": "Para un archivo de Drive, pega su enlace o ID. Quienes no puedan abrirlo no verán el elemento.",
+  "sites.admin.fileHint":
+    "Para un archivo de Drive, pega su enlace o ID. Quienes no puedan abrirlo no verán el elemento.",
   "sites.admin.findSite": "Buscar sitio por nombre",
   "sites.admin.inDrive": "En la unidad compartida «{drive}»",
   "sites.admin.itemKind": "Tipo de destino del elemento {number}",
@@ -48,7 +54,8 @@ export default {
   "sites.admin.kind.page": "Una página del sitio",
   "sites.admin.kind.url": "Una dirección web",
   "sites.admin.label": "Etiqueta",
-  "sites.admin.lead": "La página de inicio de la empresa es un sitio de la organización. El espacio de trabajo muestra la versión publicada en una dirección propia, bajo un encabezado con tu logotipo y navegación.",
+  "sites.admin.lead":
+    "La página de inicio de la empresa es un sitio de la organización. El espacio de trabajo muestra la versión publicada en una dirección propia, bajo un encabezado con tu logotipo y navegación.",
   "sites.admin.leadsTo.file": "Archivo de Drive: {value}",
   "sites.admin.leadsTo.page": "Página: {value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -56,12 +63,14 @@ export default {
   "sites.admin.logoHint": "Imagen PNG, JPEG, WebP o GIF de hasta {size} KB.",
   "sites.admin.logoTooLarge": "La imagen supera los {size} KB. Elige una más pequeña.",
   "sites.admin.look": "Nombre, logotipo y colores",
-  "sites.admin.lookHint": "Elementos del encabezado de la página de inicio de la empresa. Las páginas reciben los colores y el logotipo sin cambios en su HTML.",
+  "sites.admin.lookHint":
+    "Elementos del encabezado de la página de inicio de la empresa. Las páginas reciben los colores y el logotipo sin cambios en su HTML.",
   "sites.admin.moveDown": "Bajar el elemento {number}",
   "sites.admin.moveUp": "Subir el elemento {number}",
   "sites.admin.name": "Nombre",
   "sites.admin.navigation": "Navegación",
-  "sites.admin.navigationHint": "Enlaces del encabezado en orden. Los cambios se muestran al instante sin volver a publicar el sitio.",
+  "sites.admin.navigationHint":
+    "Enlaces del encabezado en orden. Los cambios se muestran al instante sin volver a publicar el sitio.",
   "sites.admin.noNavigation": "Aún no hay enlaces",
   "sites.admin.noSites": "No hay ningún sitio con ese nombre. Créalo en Sitios y desígnalo aquí.",
   "sites.admin.notDesignated": "Aún no hay página de inicio de la empresa",
@@ -73,7 +82,8 @@ export default {
   "sites.admin.placeholder.url": "https://",
   "sites.admin.primary": "Color principal",
   "sites.admin.publishers": "Responsables de publicación",
-  "sites.admin.publishersHint": "Personas y grupos que pueden previsualizar el borrador, publicar una versión y restaurar una anterior.",
+  "sites.admin.publishersHint":
+    "Personas y grupos que pueden previsualizar el borrador, publicar una versión y restaurar una anterior.",
   "sites.admin.publishersNone": "Aún nadie. Solo los administradores de la unidad compartida pueden publicar.",
   "sites.admin.release": "Versión {number}, publicada el {when}",
   "sites.admin.remove": "Quitar",
@@ -84,8 +94,10 @@ export default {
   "sites.admin.save": "Guardar",
   "sites.admin.site": "Inicio de la empresa",
   "sites.admin.siteGone": "Sitio que ya no existe",
-  "sites.admin.siteHint": "Elige un sitio creado en Sitios y guardado en Drive de la organización. Su versión publicada será la página de inicio de la empresa. Puedes buscar por nombre.",
-  "sites.admin.siteUnavailable": "Este sitio está en la papelera o se ha eliminado. Restáuralo en Drive o designa otro.",
+  "sites.admin.siteHint":
+    "Elige un sitio creado en Sitios y guardado en Drive de la organización. Su versión publicada será la página de inicio de la empresa. Puedes buscar por nombre.",
+  "sites.admin.siteUnavailable":
+    "Este sitio está en la papelera o se ha eliminado. Restáuralo en Drive o designa otro.",
   "sites.admin.sitesFound": "Sitios encontrados",
   "sites.admin.surface": "Fondo del encabezado",
   "sites.admin.title": "Sitios",
@@ -109,7 +121,8 @@ export default {
   "sites.bound.inForm": "En el formulario",
   "sites.bound.manage": "Datos de hojas de cálculo",
   "sites.bound.name": "Nombre en la página",
-  "sites.bound.nameHint": "Empieza por una letra y usa minúsculas, dígitos y guiones. La página declara su lista y su formulario con este nombre.",
+  "sites.bound.nameHint":
+    "Empieza por una letra y usa minúsculas, dígitos y guiones. La página declara su lista y su formulario con este nombre.",
   "sites.bound.namedRange": "{name} ({range}), intervalo con nombre",
   "sites.bound.noHeaders": "La primera fila está vacía. Debe contener los encabezados de las columnas.",
   "sites.bound.none": "Este sitio no muestra datos de hojas de cálculo.",
@@ -123,9 +136,11 @@ export default {
   "sites.bound.problem.table": "Se ha eliminado la tabla vinculada. Vuelve a vincularla.",
   "sites.bound.publishAnyway": "Publicar de todos modos",
   "sites.bound.range": "Intervalo",
-  "sites.bound.rangeHint": "La primera fila contiene los encabezados. El intervalo se guarda con nombre para que los datos sigan dentro al insertar filas encima.",
+  "sites.bound.rangeHint":
+    "La primera fila contiene los encabezados. El intervalo se guarda con nombre para que los datos sigan dentro al insertar filas encima.",
   "sites.bound.readColumns": "Leer columnas",
-  "sites.bound.readersNote": "Los visitantes ven y añaden datos con sus permisos sobre la hoja de cálculo. Compartir el sitio no comparte la hoja.",
+  "sites.bound.readersNote":
+    "Los visitantes ven y añaden datos con sus permisos sobre la hoja de cálculo. Compartir el sitio no comparte la hoja.",
   "sites.bound.removeName": "Quitar {name}",
   "sites.bound.role.none": "Fuera del formulario",
   "sites.bound.role.required": "Obligatorio",
@@ -145,20 +160,23 @@ export default {
   "sites.bound.table": "{name} ({range}), tabla",
   "sites.bound.target": "Datos",
   "sites.bound.text.cannotDownload": "No tienes permiso para descargar estos datos.",
-  "sites.bound.text.cannotSubmit": "Puedes ver los datos. Para añadir un registro, pide al propietario de la hoja permiso para editarla.",
+  "sites.bound.text.cannotSubmit":
+    "Puedes ver los datos. Para añadir un registro, pide al propietario de la hoja permiso para editarla.",
   "sites.bound.text.download": "Descargar",
   "sites.bound.text.downloadAll": "Descargar todos los registros de la lista en CSV",
   "sites.bound.text.downloaded": "Registros descargados: {records}",
   "sites.bound.text.empty": "Aún no hay nada aquí.",
   "sites.bound.text.next": "Siguiente",
-  "sites.bound.text.noAccess": "Puedes abrir la página, pero no se ha compartido contigo la hoja que contiene los datos. Solicita acceso al propietario.",
+  "sites.bound.text.noAccess":
+    "Puedes abrir la página, pero no se ha compartido contigo la hoja que contiene los datos. Solicita acceso al propietario.",
   "sites.bound.text.previous": "Anterior",
   "sites.bound.text.range": "{from}–{to} de {total}",
   "sites.bound.text.sending": "Enviando…",
   "sites.bound.text.submit": "Enviar",
   "sites.bound.text.submitted": "Guardado. Se ha añadido tu registro.",
   "sites.bound.text.trying": "Calculando…",
-  "sites.bound.text.unavailable": "Esta parte de la página no está disponible. Los editores del sitio deben volver a vincularla con su hoja.",
+  "sites.bound.text.unavailable":
+    "Esta parte de la página no está disponible. Los editores del sitio deben volver a vincularla con su hoja.",
   "sites.bound.text.unsaved": "Sin guardar. Con estos valores, el registro sería:",
   "sites.bound.title": "Mostrar datos de una hoja",
   "sites.bound.type": "Tipo",
@@ -173,16 +191,20 @@ export default {
   "sites.byVia": "{name} mediante {via}",
   "sites.cancel": "Cancelar",
   "sites.cannotOpen": "No se puede abrir este sitio",
-  "sites.cannotPublish": "Puedes editar el sitio, pero no publicarlo. El propietario puede permitir que los editores publiquen en Compartir › Configuración.",
+  "sites.cannotPublish":
+    "Puedes editar el sitio, pero no publicarlo. El propietario puede permitir que los editores publiquen en Compartir › Configuración.",
   "sites.changedElsewhere": "El borrador se modificó en otro lugar. No se guardó tu último cambio.",
   "sites.company.backToFiles": "Ir a Drive",
   "sites.company.navigation": "Inicio de la empresa",
   "sites.company.needAccess": "Necesitas acceso",
-  "sites.company.needAccessHint": "La página de inicio de la empresa está reservada a quienes elijan los administradores de la organización. Pide a uno que te añada.",
+  "sites.company.needAccessHint":
+    "La página de inicio de la empresa está reservada a quienes elijan los administradores de la organización. Pide a uno que te añada.",
   "sites.company.none": "Aún no hay página de inicio de la empresa",
-  "sites.company.noneHint": "Los administradores de la organización no han designado una página de inicio para la empresa.",
+  "sites.company.noneHint":
+    "Los administradores de la organización no han designado una página de inicio para la empresa.",
   "sites.company.notPublished": "Aún no se ha publicado nada",
-  "sites.company.notPublishedHint": "La página de inicio de la empresa aparecerá aquí cuando un responsable la publique.",
+  "sites.company.notPublishedHint":
+    "La página de inicio de la empresa aparecerá aquí cuando un responsable la publique.",
   "sites.company.setUp": "Configurar en Administración",
   "sites.copyPublishedLink": "Copiar enlace del sitio publicado",
   "sites.deletePage": "Eliminar",
@@ -244,8 +266,10 @@ export default {
   "sites.notPublishedYet": "Aún sin publicar",
   "sites.notSaved": "Sin guardar",
   "sites.opening": "Abriendo…",
-  "sites.starterPreview": "Vista previa de la plantilla. Para previsualizar cambios, conectar datos en directo o publicar, pide al administrador que configure WORKSPACE_SITES_ORIGIN.",
-  "sites.originRequired": "Para previsualizar o publicar este sitio, pide al administrador que configure un nombre de host independiente para Sitios (WORKSPACE_SITES_ORIGIN).",
+  "sites.starterPreview":
+    "Vista previa de la plantilla. Para previsualizar cambios, conectar datos en directo o publicar, pide al administrador que configure WORKSPACE_SITES_ORIGIN.",
+  "sites.originRequired":
+    "Para previsualizar o publicar este sitio, pide al administrador que configure un nombre de host independiente para Sitios (WORKSPACE_SITES_ORIGIN).",
   "sites.page": "Página",
   "sites.pageActions": "Acciones de «{page}»",
   "sites.pageLabel": "Página",
@@ -287,7 +311,8 @@ export default {
   "sites.settingsBanner": "Banner de aviso",
   "sites.settingsBrand": "Apariencia",
   "sites.settingsLanguages": "Idiomas",
-  "sites.languagesHint": "Los visitantes ven el sitio en el idioma que elijan aquí. Si no, se usa el suyo si está disponible o el predeterminado. Tu idioma no afecta al suyo.",
+  "sites.languagesHint":
+    "Los visitantes ven el sitio en el idioma que elijan aquí. Si no, se usa el suyo si está disponible o el predeterminado. Tu idioma no afecta al suyo.",
   "sites.languagesSupported": "Idiomas en que se han escrito las páginas",
   "sites.languagesDefault": "Idioma predeterminado",
   "sites.languagesRouting": "Páginas en otros idiomas",
@@ -309,7 +334,8 @@ export default {
   "sites.share.manage": "Gestionar",
   "sites.share.noPublishedPeople": "No se ha añadido a nadie por nombre.",
   "sites.share.onlyAdded": "Solo las personas añadidas pueden abrir el borrador",
-  "sites.share.onlyNamed": "{count, plural, =0 {Solo los editores del sitio pueden verlo} one {# persona o grupo añadido puede verlo} other {# personas o grupos añadidos pueden verlo}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {Solo los editores del sitio pueden verlo} one {# persona o grupo añadido puede verlo} other {# personas o grupos añadidos pueden verlo}}",
   "sites.share.onlyOwners": "Solo los propietarios del sitio pueden cambiar esto.",
   "sites.share.organizationEdits": "Cualquier persona de esta organización puede editar el borrador",
   "sites.share.organizationViews": "Cualquier persona de esta organización puede ver el sitio publicado",
@@ -363,7 +389,8 @@ export default {
   "sites.customDomainHint": "Apunta un registro DNS CNAME de tu dominio a este servidor del espacio de trabajo.",
   "sites.analyticsIdLabel": "ID de medición de Analytics",
   "sites.analyticsIdPlaceholder": "G-XXXXXXXXXX",
-  "sites.analyticsHint": "El contador integrado registra las visitas automáticamente sin cookies y protege la privacidad.",
+  "sites.analyticsHint":
+    "El contador integrado registra las visitas automáticamente sin cookies y protege la privacidad.",
   "sites.analyticsTotalViews": "Visitas {days, plural, one {en el último día} other {en los últimos # días}}: {count}",
   "sites.analyticsPageViews": "Visitas: {count}",
   "sites.banner.region": "Aviso del sitio",
@@ -415,9 +442,10 @@ export default {
   "sites.template.site.launch.subtitle": "Producto",
   "sites.admin.sites.settings.name": "Sitios",
   "sites.app.company.name": "Página de inicio de la empresa",
-  "sites.app.sites.description": "Crea un sitio web con una plantilla o con IA, edítalo en equipo y previsualízalo antes de publicarlo.",
+  "sites.app.sites.description":
+    "Crea un sitio web con una plantilla o con IA, edítalo en equipo y previsualízalo antes de publicarlo.",
   "sites.app.sites.name": "Sitios",
   "sites.kind.site.label": "Sitio",
   "sites.kind.site.plural": "Sitios",
-  "sites.kind.site.title": "Sitio sin título"
+  "sites.kind.site.title": "Sitio sin título",
 };

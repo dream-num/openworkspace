@@ -1,7 +1,8 @@
-import { browserRoutes, PROOF_HEADER, PROOF_NONCE_HEADER, PROOF_TYPE, type BrowserView, type JsonWebKeyLike } from "@open-workspace/core/protection";
-import type { PasskeyCreation, PasskeyRequest } from "@open-workspace/core/accounts";
-import { createPasskey, getPasskey } from "@open-workspace/client-core/own-account";
 import { translate } from "@open-workspace/client-core/i18n";
+import { createPasskey, getPasskey } from "@open-workspace/client-core/own-account";
+import type { PasskeyCreation, PasskeyRequest } from "@open-workspace/core/accounts";
+import { browserRoutes, PROOF_HEADER, PROOF_NONCE_HEADER, PROOF_TYPE } from "@open-workspace/core/protection";
+import type { BrowserView, JsonWebKeyLike } from "@open-workspace/core/protection";
 import { BrowserActionError } from "./browser-error";
 
 /*
@@ -20,7 +21,11 @@ const ENTRY = "key";
 /** Where the page notes, for the first script, that this browser has a key: its thumbprint only. */
 export const KEY_MARK = "ow-browser-key";
 
-interface Kept { privateKey: CryptoKey; jwk: JsonWebKeyLike; key: string }
+interface Kept {
+  privateKey: CryptoKey;
+  jwk: JsonWebKeyLike;
+  key: string;
+}
 
 function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -83,14 +88,18 @@ export async function forgetKey() {
 let nonce: { value: string; until: number } | undefined;
 async function currentNonce(): Promise<string> {
   if (nonce && nonce.until > Date.now() + 30_000) return nonce.value;
-  const response = await originalFetch(window.location.origin + browserRoutes.nonce, { cache: "no-store", credentials: "same-origin" });
-  const body = await response.json() as { nonce: string; expiresAt: number };
+  const response = await originalFetch(window.location.origin + browserRoutes.nonce, {
+    cache: "no-store",
+    credentials: "same-origin",
+  });
+  const body = (await response.json()) as { nonce: string; expiresAt: number };
   nonce = { value: response.headers.get(PROOF_NONCE_HEADER) ?? body.nonce, until: body.expiresAt };
   return nonce.value;
 }
 
 /** The fetch the page had before proofs were added, for the page's own requests here. */
-const originalFetch: typeof fetch = (globalThis as { __owOriginalFetch?: typeof fetch }).__owOriginalFetch ?? fetch.bind(globalThis);
+const originalFetch: typeof fetch =
+  (globalThis as { __owOriginalFetch?: typeof fetch }).__owOriginalFetch ?? fetch.bind(globalThis);
 
 /** A proof of this browser's key for one request. */
 export async function proof(method: string, url: string): Promise<string | undefined> {
@@ -98,10 +107,17 @@ export async function proof(method: string, url: string): Promise<string | undef
   if (!kept) return undefined;
   const address = new URL(url, window.location.origin);
   const head = `${encode({ typ: PROOF_TYPE, alg: "ES256", jwk: kept.jwk })}.${encode({
-    jti: base64url(crypto.getRandomValues(new Uint8Array(16))), htm: method.toUpperCase(), htu: `${address.origin}${address.pathname}`,
-    iat: Math.floor(Date.now() / 1000), nonce: await currentNonce(),
+    jti: base64url(crypto.getRandomValues(new Uint8Array(16))),
+    htm: method.toUpperCase(),
+    htu: `${address.origin}${address.pathname}`,
+    iat: Math.floor(Date.now() / 1000),
+    nonce: await currentNonce(),
   })}`;
-  const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, kept.privateKey, new TextEncoder().encode(head));
+  const signature = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    kept.privateKey,
+    new TextEncoder().encode(head),
+  );
   return `${head}.${base64url(signature)}`;
 }
 
@@ -110,8 +126,13 @@ async function call<T>(route: string, method: "GET" | "POST", body?: object, pro
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   const signed = proved ? await proof(method, url) : undefined;
   if (signed) headers[PROOF_HEADER] = signed;
-  const response = await originalFetch(url, { method, headers, credentials: "same-origin", ...(body ? { body: JSON.stringify(body) } : {}) });
-  const answer = await response.json().catch(() => ({})) as T & { message?: string };
+  const response = await originalFetch(url, {
+    method,
+    headers,
+    credentials: "same-origin",
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const answer = (await response.json().catch(() => ({}))) as T & { message?: string };
   if (!response.ok) {
     const message = translate("identity.browsers.serverError", undefined, { status: response.status });
     throw new BrowserActionError(message, { cause: answer.message });
@@ -121,28 +142,57 @@ async function call<T>(route: string, method: "GET" | "POST", body?: object, pro
 
 /** This browser as the server knows it from its proof, or null. */
 export async function currentBrowser(): Promise<BrowserView | null> {
-  if (!await stored()) return (await call<{ browser: BrowserView | null }>(browserRoutes.current, "GET")).browser;
+  if (!(await stored())) return (await call<{ browser: BrowserView | null }>(browserRoutes.current, "GET")).browser;
   return (await call<{ browser: BrowserView | null }>(browserRoutes.current, "GET", undefined, true)).browser;
 }
 
 /** What the browser calls itself, as a person reads it: its name and its system. */
 export function describe(): { name: string; system: string } {
   const agent = navigator.userAgent;
-  const name = /Edg\//.test(agent) ? "Edge" : /Firefox\//.test(agent) ? "Firefox" : /Chrome\//.test(agent) ? "Chrome" : /Safari\//.test(agent) ? "Safari" : translate("identity.browsers.generic");
-  const system = /Windows/.test(agent) ? "Windows" : /Mac OS X/.test(agent) ? "macOS" : /Android/.test(agent) ? "Android" : /iPhone|iPad/.test(agent) ? "iOS" : /Linux/.test(agent) ? "Linux" : translate("identity.browsers.unknownSystem");
+  const name = /Edg\//.test(agent)
+    ? "Edge"
+    : /Firefox\//.test(agent)
+      ? "Firefox"
+      : /Chrome\//.test(agent)
+        ? "Chrome"
+        : /Safari\//.test(agent)
+          ? "Safari"
+          : translate("identity.browsers.generic");
+  const system = /Windows/.test(agent)
+    ? "Windows"
+    : /Mac OS X/.test(agent)
+      ? "macOS"
+      : /Android/.test(agent)
+        ? "Android"
+        : /iPhone|iPad/.test(agent)
+          ? "iOS"
+          : /Linux/.test(agent)
+            ? "Linux"
+            : translate("identity.browsers.unknownSystem");
   return { name, system };
 }
 
 /** The WebAuthn answer to a challenge that names a key: a registered authenticator's, or a new one's. */
 async function answerFor(body: { jwk?: JsonWebKeyLike; key?: string }) {
-  const options = await call<{ key: string; get: PasskeyRequest; create?: PasskeyCreation }>(browserRoutes.challenge, "POST", body);
-  return options.create ? { attestation: await createPasskey(options.create) } : { assertion: await getPasskey(options.get) };
+  const options = await call<{ key: string; get: PasskeyRequest; create?: PasskeyCreation }>(
+    browserRoutes.challenge,
+    "POST",
+    body,
+  );
+  return options.create
+    ? { attestation: await createPasskey(options.create) }
+    : { assertion: await getPasskey(options.get) };
 }
 
 /** Asks for this browser to be approved for protected places, after one WebAuthn check that ties the person to its key. */
 export async function requestApproval(places: { type: string; id: string }[]): Promise<BrowserView> {
   const kept = await browserKey();
-  return call<BrowserView>(browserRoutes.request, "POST", { jwk: kept.jwk, ...describe(), places, ...await answerFor({ jwk: kept.jwk }) }, true);
+  return call<BrowserView>(
+    browserRoutes.request,
+    "POST",
+    { jwk: kept.jwk, ...describe(), places, ...(await answerFor({ jwk: kept.jwk })) },
+    true,
+  );
 }
 
 /** Verifies the person again in this browser (ENT-023). */

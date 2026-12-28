@@ -10,7 +10,10 @@ const sheet = (nativeRevision: number, value: number) => ({
   snapshot: { sheets: { s1: { name: "Quote", cellData: { 6: { 1: { v: value } } } } } },
 });
 const doc = (kind: string, nativeRevision: number, dataStream: string) => ({
-  fileId: pair.fileId, kind, nativeRevision, snapshot: { body: { dataStream } },
+  fileId: pair.fileId,
+  kind,
+  nativeRevision,
+  snapshot: { body: { dataStream } },
 });
 
 test("a linked revision and a later one show cell changes in the requested order", () => {
@@ -43,8 +46,12 @@ test("missing snapshots and unsupported file kinds are distinct from unchanged c
 
 test("each native comparison checks the corresponding unit shape", () => {
   for (const [kind, snapshot] of Object.entries({
-    doc: { body: { dataStream: "Text" } }, smartdoc: { body: { dataStream: "Text" } },
-    board: { pages: {} }, slide: { slides: {} }, base: { tables: {} }, sheet: { sheets: {} },
+    doc: { body: { dataStream: "Text" } },
+    smartdoc: { body: { dataStream: "Text" } },
+    board: { pages: {} },
+    slide: { slides: {} },
+    base: { tables: {} },
+    sheet: { sheets: {} },
   })) {
     const before = { ...sheet(3, 0), kind, snapshot };
     const after = { ...before, nativeRevision: 8 };

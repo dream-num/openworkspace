@@ -21,7 +21,8 @@ export default {
   "chat.standup.empty": "No stand-up updates were submitted today.",
   "chat.standup.blockers": "**Blockers**",
   "chat.standup.missing": "**Not checked in**: {names}",
-  "chat.tasks.proposed": "I proposed “{title}” for {owner}. It will appear on this space’s Tasks board once {owner} confirms it.",
+  "chat.tasks.proposed":
+    "I proposed “{title}” for {owner}. It will appear on this space’s Tasks board once {owner} confirms it.",
   "chat.tasks.before": "Reminder for {mention}: “{title}” is due soon.",
   "chat.tasks.late": "Overdue reminder for {mention}: “{title}” is overdue.",
   "chat.tasks.finish": "React with ✅ or reply “{reply}” when finished.",
@@ -30,8 +31,10 @@ export default {
   "chat.tasks.overdue": "Overdue",
   "chat.tasks.due": "Due: {date}",
   "chat.tasks.dueOverdue": "Overdue since {date}",
-  "chat.meeting.noSlots": "I could not find a common free time inside everyone's working hours in that window. Try a wider window or shorter duration.",
-  "chat.meeting.poll": "Proposed times for “{title}” ({minutes, number} min) — vote for what works and the organizer can confirm:",
+  "chat.meeting.noSlots":
+    "I could not find a common free time inside everyone's working hours in that window. Try a wider window or shorter duration.",
+  "chat.meeting.poll":
+    "Proposed times for “{title}” ({minutes, number} min) — vote for what works and the organizer can confirm:",
   "chat.meeting.confirmed": "Meeting confirmed: “{title}” on {when}.",
   "chat.meeting.link": "Meet link: {link}",
   "chat.meeting.reminder": "Reminder: “{title}” starts in {minutes, plural, one {# minute} other {# minutes}}.",
@@ -57,7 +60,8 @@ export default {
   "chat.approvalCard.message": "Approval requested: {title}\n{summary}\nOpen in Approvals: {link}",
   "chat.approvalCard.sender": "Approvals",
   "chat.decisionLog.title": "Decision log · {space}",
-  "chat.decisionLog.card": "The decision log of this space: each decision with its date, who decided and its thread. Members can edit it.",
+  "chat.decisionLog.card":
+    "The decision log of this space: each decision with its date, who decided and its thread. Members can edit it.",
   "chat.decisionLog.entry": "{date} · {decision}{hasAuthor, select, yes { · Decided by {by}} other {}} · {link}",
   "chat.welcome.greeting": "Welcome to {space}, {names}!",
   "chat.welcome.rules": "Space rules:",
@@ -102,17 +106,20 @@ export default {
   "chat.secretary.closes": "Closes in {minutes} min",
   "chat.secretary.failed": "Your secretary could not prepare this reply. Check access and try again.",
   "chat.secretary.invalidPost": "Your secretary could not create the card. Try asking again.",
-  "chat.server.notConfigured": "Chat has no message server in this organization. An administrator sets one in Admin › Apps › Chat.",
+  "chat.server.notConfigured":
+    "Chat has no message server in this organization. An administrator sets one in Admin › Apps › Chat.",
   "chat.summary.membership": "Your place in this space changed while the catch-up was made. Ask again.",
   "chat.summary.space": "A catch-up is offered in a space that is not encrypted, whose agent makes summaries.",
-  "chat.summary.duty": "This space's agent does not make summaries. A manager turns summaries on in the space's agent settings.",
+  "chat.summary.duty":
+    "This space's agent does not make summaries. A manager turns summaries on in the space's agent settings.",
   "chat.summary.models": "A catch-up needs the AI models service, which this server does not have.",
   "chat.summary.file": "Your access to an attached file changed while the catch-up was made. Ask again.",
   "chat.summary.access": "Your access to this conversation changed while the summary was being generated. Ask again.",
   "chat.summary.attachment": "Access to an attached file changed while the summary was being generated. Ask again.",
   "chat.summary.ephemeral": "Ephemeral conversations cannot be summarized on the server.",
   "chat.summary.encrypted": "Encrypted conversations cannot be summarized on the server.",
-  "chat.summary.conversation": "Summarizing conversations needs the AI models service, which this server does not have.",
+  "chat.summary.conversation":
+    "Summarizing conversations needs the AI models service, which this server does not have.",
   "chat.summary.digest": "Summaries need the AI models service, which this server does not have.",
   "chat.ruleStopped.title": "Chat forwarding stopped",
   "chat.ruleStopped.encrypted": "The source conversation is now encrypted.",
@@ -123,18 +130,23 @@ export default {
   "chat.ruleStopped.other": "Delivery was not confirmed. Check the destination before resuming.",
   "chat.spaceAgent.defaultName": "Group Assistant",
   "chat.agentStopped.title": "A space's agent stopped",
-  "chat.agentStopped.stopped": "{agent} was stopped and no longer acts in the space. A manager can appoint an agent again.",
-  "chat.agentStopped.appointerLeft": "{agent} no longer acts in the space: whoever appointed it left or is no longer a manager. Another manager can appoint an agent.",
+  "chat.agentStopped.stopped":
+    "{agent} was stopped and no longer acts in the space. A manager can appoint an agent again.",
+  "chat.agentStopped.appointerLeft":
+    "{agent} no longer acts in the space: whoever appointed it left or is no longer a manager. Another manager can appoint an agent.",
   "chat.agentStopped.expired": "{agent}'s appointment to the space ran out. A manager can appoint it again.",
   "chat.agentStopped.other": "{agent} no longer acts in the space. A manager can appoint an agent again.",
   "chat.digestReady.title": "Your digest of a space is ready",
   "chat.digestReady.body": "Open the space and its agent's digest to read it. Only you can see it.",
   "chat.faqProposed.title": "A frequent question is proposed",
-  "chat.faqProposed.body": "A space's agent proposes a resolved thread as a frequent question. Accept or remove it in the space's agent settings.",
+  "chat.faqProposed.body":
+    "A space's agent proposes a resolved thread as a frequent question. Accept or remove it in the space's agent settings.",
   "chat.agentDisputed.title": "An agent's answer is disputed",
-  "chat.agentDisputed.body": "A member marked an answer of a space's agent as wrong. Correct it in the thread, then mark it corrected.",
+  "chat.agentDisputed.body":
+    "A member marked an answer of a space's agent as wrong. Correct it in the thread, then mark it corrected.",
   "chat.agentLimit.title": "A space's agent stopped answering for now",
-  "chat.agentLimit.body": "It reached the most it may post by itself in the space. Questions waiting were left for people to answer.",
+  "chat.agentLimit.body":
+    "It reached the most it may post by itself in the space. Questions waiting were left for people to answer.",
   "chat.todoReminder.before": "Reminder: {title} is due soon",
   "chat.todoReminder.overdue": "Overdue: {title}",
   "chat.agentFlag.title": "A message may break a space rule",

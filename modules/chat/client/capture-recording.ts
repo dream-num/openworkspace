@@ -1,5 +1,7 @@
-import { captureSource, stopCapture, type CaptureProblem } from "@open-workspace/client-core/capture";
-import { SCREEN_BITS, startRecording, type ActiveRecording, type Recording } from "@open-workspace/client-core/recorder";
+import { captureSource, stopCapture } from "@open-workspace/client-core/capture";
+import type { CaptureProblem } from "@open-workspace/client-core/capture";
+import { SCREEN_BITS, startRecording } from "@open-workspace/client-core/recorder";
+import type { ActiveRecording, Recording } from "@open-workspace/client-core/recorder";
 import { conversationHref } from "./home-pane";
 
 /*
@@ -9,7 +11,11 @@ import { conversationHref } from "./home-pane";
  * sharing", it ends in a review: nothing is added to a message until the person says so.
  */
 
-export interface RecordingPlace { conversation: string; thread?: string; inHome?: boolean }
+export interface RecordingPlace {
+  conversation: string;
+  thread?: string;
+  inHome?: boolean;
+}
 
 export type ScreenRecordingState =
   | { phase: "idle" }
@@ -27,7 +33,9 @@ export interface ScreenRecordingOptions extends RecordingPlace {
   maxSeconds: number;
 }
 
-export type StartOutcome = { started: true; narrated: boolean } | { started: false; problem?: CaptureProblem | "recording" };
+export type StartOutcome =
+  | { started: true; narrated: boolean }
+  | { started: false; problem?: CaptureProblem | "recording" };
 
 export const COUNTDOWN_SECONDS = 3;
 
@@ -37,7 +45,9 @@ let pending: { picture: MediaStream; narration?: MediaStream; timer?: ReturnType
 const listeners = new Set<() => void>();
 // The places a composer is shown for now: where the recording's own panel is in view (CAP-003).
 const shown: RecordingPlace[] = [];
-const tell = () => { for (const listener of listeners) listener(); };
+const tell = () => {
+  for (const listener of listeners) listener();
+};
 
 function set(next: ScreenRecordingState) {
   if (state.phase === "review" && (next.phase !== "review" || next.url !== state.url)) URL.revokeObjectURL(state.url);
@@ -47,11 +57,20 @@ function set(next: ScreenRecordingState) {
 
 export const screenRecording = {
   state: () => state,
-  subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+  subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  },
 
   async start(options: ScreenRecordingOptions): Promise<StartOutcome> {
     if (state.phase !== "idle") return { started: false, problem: "recording" };
-    const place: RecordingPlace = { conversation: options.conversation, thread: options.thread, inHome: options.inHome };
+    const place: RecordingPlace = {
+      conversation: options.conversation,
+      thread: options.thread,
+      inHome: options.inHome,
+    };
     const starting = { phase: "starting", ...place } as const;
     set(starting);
     // Open the picker within the click. Waiting for microphone permission first can lose user activation.
@@ -72,14 +91,20 @@ export const screenRecording = {
       return { started: false, problem: "failed" };
     }
     // A cancelled microphone prompt or countdown must never revive a discarded capture.
-    const abandon = () => { if (pending?.picture === picture) screenRecording.discard(); };
+    const abandon = () => {
+      if (pending?.picture === picture) screenRecording.discard();
+    };
     pending = { picture };
     video.addEventListener("ended", abandon);
     let narration: MediaStream | undefined;
     if (options.narrate) {
       try {
-        narration = await navigator.mediaDevices?.getUserMedia?.({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-      } catch { /* The recording can continue without narration. */ }
+        narration = await navigator.mediaDevices?.getUserMedia?.({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        });
+      } catch {
+        /* The recording can continue without narration. */
+      }
       if (pending?.picture !== picture) {
         stopCapture(narration);
         return { started: false };
@@ -90,32 +115,62 @@ export const screenRecording = {
       clearInterval(pending?.timer);
       pending = undefined;
       active = startRecording(picture, narration ? [narration] : [], {
-        maxSeconds: options.maxSeconds, videoBitsPerSecond: SCREEN_BITS,
-        onTick: (seconds) => { if (state.phase === "recording") set({ ...state, seconds, paused: active?.paused() ?? false }); },
+        maxSeconds: options.maxSeconds,
+        videoBitsPerSecond: SCREEN_BITS,
+        onTick: (seconds) => {
+          if (state.phase === "recording") set({ ...state, seconds, paused: active?.paused() ?? false });
+        },
       });
       const mine = active;
-      set({ phase: "recording", seconds: 0, paused: false, maxSeconds: options.maxSeconds, narrated: Boolean(narration), ...place });
+      set({
+        phase: "recording",
+        seconds: 0,
+        paused: false,
+        maxSeconds: options.maxSeconds,
+        narrated: Boolean(narration),
+        ...place,
+      });
       void mine.done.then((recording) => {
         if (active !== mine) return;
         active = undefined;
-        if (!recording) { set({ phase: "failed", ...place }); return; }
-        set({ phase: "review", recording, url: URL.createObjectURL(recording.blob), atLimit: recording.seconds >= options.maxSeconds, ...place });
+        if (!recording) {
+          set({ phase: "failed", ...place });
+          return;
+        }
+        set({
+          phase: "review",
+          recording,
+          url: URL.createObjectURL(recording.blob),
+          atLimit: recording.seconds >= options.maxSeconds,
+          ...place,
+        });
       });
     };
     let left = COUNTDOWN_SECONDS;
     set({ phase: "countdown", left, ...place });
     pending.timer = setInterval(() => {
       left -= 1;
-      if (left > 0) { if (state.phase === "countdown") set({ ...state, left }); return; }
+      if (left > 0) {
+        if (state.phase === "countdown") set({ ...state, left });
+        return;
+      }
       video.removeEventListener("ended", abandon);
       begin();
     }, 1000);
     return { started: true, narrated: Boolean(narration) };
   },
 
-  pause() { active?.pause(); if (state.phase === "recording") set({ ...state, paused: true }); },
-  resume() { active?.resume(); if (state.phase === "recording") set({ ...state, paused: false }); },
-  stop() { void active?.stop(); },
+  pause() {
+    active?.pause();
+    if (state.phase === "recording") set({ ...state, paused: true });
+  },
+  resume() {
+    active?.resume();
+    if (state.phase === "recording") set({ ...state, paused: false });
+  },
+  stop() {
+    void active?.stop();
+  },
 
   /** Ends whatever there is and keeps nothing: a countdown, a recording, or one under review. */
   discard() {
@@ -143,10 +198,16 @@ export const screenRecording = {
   show(place: RecordingPlace): () => void {
     shown.push(place);
     tell();
-    return () => { const at = shown.indexOf(place); if (at >= 0) shown.splice(at, 1); tell(); };
+    return () => {
+      const at = shown.indexOf(place);
+      if (at >= 0) shown.splice(at, 1);
+      tell();
+    };
   },
   /** Whether the composer the recording belongs to is shown, so that its panel is in view. */
-  inView(): boolean { return state.phase !== "idle" && shown.some((place) => sameRecordingPlace(place, state as RecordingPlace)); },
+  inView(): boolean {
+    return state.phase !== "idle" && shown.some((place) => sameRecordingPlace(place, state as RecordingPlace));
+  },
 };
 
 /** Where a recording's conversation, or its thread, is. */
@@ -158,4 +219,5 @@ export function clock(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-export const sameRecordingPlace = (a: RecordingPlace, b: RecordingPlace) => a.conversation === b.conversation && (a.thread ?? "") === (b.thread ?? "");
+export const sameRecordingPlace = (a: RecordingPlace, b: RecordingPlace) =>
+  a.conversation === b.conversation && (a.thread ?? "") === (b.thread ?? "");

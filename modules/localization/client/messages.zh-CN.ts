@@ -13,7 +13,8 @@ export default {
   "localization.followDevice": "跟随此设备的时区",
   "localization.suggestion": "此设备建议使用 {values}。",
   "localization.useSuggestion": "使用设备建议",
-  "localization.locked": "{by, select, department {你的部门已锁定此设置。} group {群组政策已锁定此设置。} other {你的组织已锁定此设置。}}{reason}",
+  "localization.locked":
+    "{by, select, department {你的部门已锁定此设置。} group {群组政策已锁定此设置。} other {你的组织已锁定此设置。}}{reason}",
   "localization.inherit": "跟随组织",
   "localization.source.default": "继承自产品默认设置",
   "localization.source.language": "跟随界面语言",
@@ -32,7 +33,8 @@ export default {
   "localization.reload": "重新加载设置",
   "localization.admin.localization.packs.name": "语言包",
   "localization.packs.title": "语言包",
-  "localization.packs.lead": "贵组织为界面语言提供的自有文本，会优先于发行版自带的文本向成员显示。可以修改少量文本（例如产品名称），在部署管理语言包时也可以提供整个语言。",
+  "localization.packs.lead":
+    "贵组织为界面语言提供的自有文本，会优先于发行版自带的文本向成员显示。可以修改少量文本（例如产品名称），在部署管理语言包时也可以提供整个语言。",
   "localization.packs.loading": "正在加载语言包。",
   "localization.packs.mode.bundled": "内置模式下，组织可以修改已通过校审的语言的译文。",
   "localization.packs.mode.managed": "受管理模式下，组织还可以为待校审的语言发布译文。",
@@ -48,7 +50,8 @@ export default {
   "localization.packs.manage": "管理",
   "localization.packs.open": "管理{language}语言包",
   "localization.packs.needsManaged": "需要由部署管理语言包",
-  "localization.packs.languageLead": "在此发布的文本会以该语言优先于发行版自带的文本向贵组织成员显示。每条文本都保留其所依据的英文；发行版更改该英文后，这条文本将不再显示，直到更新为止。",
+  "localization.packs.languageLead":
+    "在此发布的文本会以该语言优先于发行版自带的文本向贵组织成员显示。每条文本都保留其所依据的英文；发行版更改该英文后，这条文本将不再显示，直到更新为止。",
   "localization.packs.coverage": "覆盖情况",
   "localization.packs.current": "版本 {version}，发布于 {when}",
   "localization.packs.notPublished": "贵组织尚未发布此语言的语言包。",
@@ -101,7 +104,8 @@ export default {
   "localization.packs.restoreVersion": "重新发布版本 {version}",
   "localization.learning.title": "AI 学习数据告知",
   "localization.learning.contentOn": "你所在部门已对以下应用开启内容采集：{apps}。",
-  "localization.learning.contentOff": "你所在部门未开启内容采集。除非你选择退出，否则仅收集不含内容的结构化工作流信号。",
+  "localization.learning.contentOff":
+    "你所在部门未开启内容采集。除非你选择退出，否则仅收集不含内容的结构化工作流信号。",
   "localization.learning.optOutContent": "退出用于模型训练的内容采集",
   "localization.learning.optOutStructure": "退出仅结构化工作流信号采集",
   "localization.learning.requestErasure": "删除我的学习数据",

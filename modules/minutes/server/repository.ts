@@ -13,9 +13,25 @@ export interface MeetingSummaryRecord extends MeetingSummary {
 }
 export interface MeetingSummaryStore {
   get(workspace: string, id: string): Promise<MeetingSummaryRecord | undefined>;
-  listForIndex(workspace: string, after: string | undefined, limit: number, transcript?: string, call?: string): Promise<string[]>;
-  forSource(workspace: string, owner: string, transcript: string, sourceRevision: number): Promise<MeetingSummaryRecord | undefined>;
-  previousSource(workspace: string, owner: string, transcript: string, sourceRevision: number): Promise<MeetingSummaryRecord | undefined>;
+  listForIndex(
+    workspace: string,
+    after: string | undefined,
+    limit: number,
+    transcript?: string,
+    call?: string,
+  ): Promise<string[]>;
+  forSource(
+    workspace: string,
+    owner: string,
+    transcript: string,
+    sourceRevision: number,
+  ): Promise<MeetingSummaryRecord | undefined>;
+  previousSource(
+    workspace: string,
+    owner: string,
+    transcript: string,
+    sourceRevision: number,
+  ): Promise<MeetingSummaryRecord | undefined>;
   add(record: MeetingSummaryRecord): Promise<boolean>;
   put(record: MeetingSummaryRecord, expectedRevision: number): Promise<boolean>;
   atomically<T>(work: (store: MeetingSummaryStore) => Promise<T>): Promise<T>;
@@ -24,4 +40,7 @@ export interface MeetingSummaryRepository extends MeetingSummaryStore {
   /** Fence the original sources and their authorization through the edit commit. */
   editAtomically<T>(work: (store: MeetingSummaryStore) => Promise<T>): Promise<T>;
 }
-export const MEETING_SUMMARIES = token<MeetingSummaryRepository>("minutes.repository", "private meeting summaries citing exact transcript revisions");
+export const MEETING_SUMMARIES = token<MeetingSummaryRepository>(
+  "minutes.repository",
+  "private meeting summaries citing exact transcript revisions",
+);

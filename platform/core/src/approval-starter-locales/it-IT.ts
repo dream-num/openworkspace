@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "Richiesta generica",
-    "description": "Scrivi una proposta e allega i documenti a supporto.",
+    name: "Richiesta generica",
+    description: "Scrivi una proposta e allega i documenti a supporto.",
     "field.reason": "Proposta",
-    "node.manager": "Revisione del responsabile"
+    "node.manager": "Revisione del responsabile",
   },
   "simple-leave": {
-    "name": "Permesso",
-    "description": "Scegli le date e organizza la sostituzione durante l’assenza.",
+    name: "Permesso",
+    description: "Scegli le date e organizza la sostituzione durante l’assenza.",
     "field.startDate": "Data di inizio",
     "field.endDate": "Data di fine",
     "field.reason": "Note per il passaggio di consegne",
-    "node.manager": "Revisione del responsabile"
+    "node.manager": "Revisione del responsabile",
   },
   "simple-expenses": {
-    "name": "Rimborso",
-    "description": "Invia il totale con le ricevute.",
+    name: "Rimborso",
+    description: "Invia il totale con le ricevute.",
     "field.reason": "Dettagli",
     "field.amount": "Importo",
     "field.currency": "Valuta",
-    "node.manager": "Revisione del responsabile"
+    "node.manager": "Revisione del responsabile",
   },
   "simple-purchase": {
-    "name": "Acquisto",
-    "description": "Descrivi cosa serve e il costo stimato.",
+    name: "Acquisto",
+    description: "Descrivi cosa serve e il costo stimato.",
     "field.reason": "Dettagli dell’acquisto",
     "field.amount": "Importo",
     "field.currency": "Valuta",
-    "node.manager": "Revisione del responsabile"
+    "node.manager": "Revisione del responsabile",
   },
   "expense-claim": {
-    "name": "Nota spese",
-    "description": "Elenca le spese aziendali da rimborsare. Il server calcola il totale. Oltre 10.000 la richiesta passa al capo reparto dopo la verifica del responsabile.",
+    name: "Nota spese",
+    description:
+      "Elenca le spese aziendali da rimborsare. Il server calcola il totale. Oltre 10.000 la richiesta passa al capo reparto dopo la verifica del responsabile.",
     "field.title": "Titolo della spesa",
     "field.title.placeholder": "Rimborso trasferte clienti del quarto trimestre",
     "field.currency": "Valuta",
@@ -49,11 +50,12 @@ export default {
     "node.branch-high-value.legacy": "Inoltro degli importi elevati alla finanza",
     "branch.over-10000": "Totale oltre 10.000",
     "node.step-finance-head": "Approvazione del capo reparto (oltre 10.000)",
-    "node.step-finance-head.legacy": "Approvazione finanziaria (oltre 10.000)"
+    "node.step-finance-head.legacy": "Approvazione finanziaria (oltre 10.000)",
   },
   "leave-request": {
-    "name": "Richiesta di permesso",
-    "description": "Richiedi ferie, malattia, permesso personale o congedo parentale. Oltre 5 giorni la richiesta passa al capo reparto.",
+    name: "Richiesta di permesso",
+    description:
+      "Richiedi ferie, malattia, permesso personale o congedo parentale. Oltre 5 giorni la richiesta passa al capo reparto.",
     "field.leaveType": "Tipo di permesso",
     "field.leaveType.option.0": "Ferie",
     "field.leaveType.option.1": "Malattia",
@@ -67,11 +69,12 @@ export default {
     "node.step-manager": "Approvazione del responsabile diretto",
     "node.branch-long-leave": "Inoltro dei congedi prolungati al livello superiore",
     "branch.over-5-days": "Più di 5 giorni",
-    "node.step-dept-head": "Approvazione del capo reparto"
+    "node.step-dept-head": "Approvazione del capo reparto",
   },
   "business-trip": {
-    "name": "Trasferta",
-    "description": "Fai approvare in anticipo itinerario e budget stimato. Oltre 5.000 serve l’approvazione del capo reparto.",
+    name: "Trasferta",
+    description:
+      "Fai approvare in anticipo itinerario e budget stimato. Oltre 5.000 serve l’approvazione del capo reparto.",
     "field.destination": "Destinazione",
     "field.startDate": "Data di partenza",
     "field.endDate": "Data di ritorno",
@@ -81,11 +84,12 @@ export default {
     "node.step-manager": "Approvazione del responsabile diretto",
     "node.branch-trip-cost": "Budget di viaggio elevato",
     "branch.over-5000": "Costo stimato oltre 5.000",
-    "node.step-dept-head": "Approvazione del capo reparto"
+    "node.step-dept-head": "Approvazione del capo reparto",
   },
   "purchase-request": {
-    "name": "Richiesta di acquisto",
-    "description": "Acquista beni o software con prezzi per voce e approvazione lungo la gerarchia in base ai limiti di delega (DoA).",
+    name: "Richiesta di acquisto",
+    description:
+      "Acquista beni o software con prezzi per voce e approvazione lungo la gerarchia in base ai limiti di delega (DoA).",
     "field.vendor": "Nome del fornitore",
     "field.category": "Categoria di acquisto",
     "field.category.option.0": "Software",
@@ -100,11 +104,11 @@ export default {
     "field.items.column.subtotal": "Subtotale",
     "field.totalAmount": "Importo totale dell’acquisto",
     "field.justification": "Motivazione aziendale",
-    "node.step-doa-chain": "Catena di approvazione DoA (fino a delega sufficiente)"
+    "node.step-doa-chain": "Catena di approvazione DoA (fino a delega sufficiente)",
   },
   "contract-review": {
-    "name": "Revisione del contratto",
-    "description": "Prima della firma il contratto passa al responsabile diretto e poi al capo reparto.",
+    name: "Revisione del contratto",
+    description: "Prima della firma il contratto passa al responsabile diretto e poi al capo reparto.",
     "field.counterparty": "Controparte",
     "field.contractType": "Tipo di contratto",
     "field.contractType.option.0": "MSA",
@@ -117,11 +121,11 @@ export default {
     "field.effectiveDate": "Data di decorrenza",
     "field.summary": "Clausole principali e sintesi dei rischi",
     "node.step-manager": "Verifica del responsabile diretto",
-    "node.step-dept-head": "Verifica del capo reparto"
+    "node.step-dept-head": "Verifica del capo reparto",
   },
   "engagement-signoff-discount": {
-    "name": "Approvazione di incarico e sconto",
-    "description": "Approva nuovi capitolati, impegni a prezzo fisso e sconti fuori listino prima dell’invio al cliente.",
+    name: "Approvazione di incarico e sconto",
+    description: "Approva nuovi capitolati, impegni a prezzo fisso e sconti fuori listino prima dell’invio al cliente.",
     "field.clientName": "Nome del cliente",
     "field.engagementTitle": "Titolo dell’incarico",
     "field.feeStructure": "Struttura tariffaria",
@@ -139,11 +143,12 @@ export default {
     "node.step-practice-lead": "Verifica del responsabile di settore",
     "node.branch-partner-signoff": "Inoltro al socio se sconto > 15% o valore > 50.000",
     "branch.partner-required": "Sconto > 15% o valore > 50.000",
-    "node.step-partner": "Approvazione del socio responsabile"
+    "node.step-partner": "Approvazione del socio responsabile",
   },
   "campaign-budget-release": {
-    "name": "Approvazione del budget della campagna e della pubblicazione esterna",
-    "description": "Approva budget pubblicitari, materiali creativi e comunicati stampa o post social prima del lancio esterno.",
+    name: "Approvazione del budget della campagna e della pubblicazione esterna",
+    description:
+      "Approva budget pubblicitari, materiali creativi e comunicati stampa o post social prima del lancio esterno.",
     "field.campaignName": "Titolo della campagna o pubblicazione",
     "field.channel": "Canale principale",
     "field.channel.option.0": "Ricerca a pagamento / social",
@@ -159,13 +164,15 @@ export default {
     "field.externalRelease.option.1": "No",
     "field.kpiAndBrief": "KPI obiettivo, pubblico e sintesi dei materiali",
     "node.step-campaign-lead": "Verifica del responsabile della campagna",
-    "node.branch-brand-director": "Approvazione del direttore del marchio per spese > 10.000 o pubblicazione di comunicati o loghi",
+    "node.branch-brand-director":
+      "Approvazione del direttore del marchio per spese > 10.000 o pubblicazione di comunicati o loghi",
     "branch.director-signoff": "Budget > 10.000 o comunicazione esterna",
-    "node.step-brand-director": "Approvazione del direttore del marchio"
+    "node.step-brand-director": "Approvazione del direttore del marchio",
   },
   "carrier-emergency-freight": {
-    "name": "Approvazione di nuovi vettori e trasporti urgenti",
-    "description": "Approva nuovi vettori o spese di trasporto urgente in aereo o camion dedicato oltre il budget standard della tratta.",
+    name: "Approvazione di nuovi vettori e trasporti urgenti",
+    description:
+      "Approva nuovi vettori o spese di trasporto urgente in aereo o camion dedicato oltre il budget standard della tratta.",
     "field.requestType": "Tipo di richiesta",
     "field.requestType.option.0": "Registrazione del vettore",
     "field.requestType.option.1": "Trasporto aereo urgente",
@@ -180,11 +187,12 @@ export default {
     "node.step-wh-supervisor": "Verifica del responsabile magazzino o spedizioni",
     "node.branch-sc-director": "Approvazione del direttore della logistica oltre 5.000 o per nuovo vettore",
     "branch.director-required": "Costo > 5.000 o nuovo vettore",
-    "node.step-sc-director": "Approvazione del direttore della logistica"
+    "node.step-sc-director": "Approvazione del direttore della logistica",
   },
   "variation-order-payment-cert": {
-    "name": "Ordine di variante e certificato di pagamento per avanzamento",
-    "description": "Dopo la verifica del computista, approva varianti e certificati di pagamento intermedio dei subappaltatori.",
+    name: "Ordine di variante e certificato di pagamento per avanzamento",
+    description:
+      "Dopo la verifica del computista, approva varianti e certificati di pagamento intermedio dei subappaltatori.",
     "field.projectCode": "Codice progetto / WBS",
     "field.certificateType": "Tipo di certificato",
     "field.certificateType.option.0": "Ordine di variante (VO)",
@@ -198,11 +206,12 @@ export default {
     "node.step-qs-review": "Verifica del computista capo o del capocantiere",
     "node.branch-project-director": "Approvazione del direttore del progetto oltre 25.000 o in caso di ritardo",
     "branch.director-approval": "Importo > 25.000 o ritardo > 0 giorni",
-    "node.step-project-director": "Approvazione del direttore del progetto"
+    "node.step-project-director": "Approvazione del direttore del progetto",
   },
   "medical-supply-requisition": {
-    "name": "Richiesta di forniture mediche",
-    "description": "Richiedi materiali di consumo clinici, vaccini o reagenti diagnostici con inoltro in base alla catena del freddo e all’urgenza.",
+    name: "Richiesta di forniture mediche",
+    description:
+      "Richiedi materiali di consumo clinici, vaccini o reagenti diagnostici con inoltro in base alla catena del freddo e all’urgenza.",
     "field.clinicUnit": "Unità clinica",
     "field.clinicUnit.option.0": "Cure primarie",
     "field.clinicUnit.option.1": "Assistenza infermieristica e procedure",
@@ -221,11 +230,12 @@ export default {
     "node.step-ops-manager": "Verifica della gestione clinica o farmacia",
     "node.branch-medical-director": "Approvazione del direttore sanitario oltre 3.000 o in emergenza",
     "branch.director-signoff": "Totale > 3.000 o emergenza",
-    "node.step-medical-director": "Approvazione del direttore sanitario"
+    "node.step-medical-director": "Approvazione del direttore sanitario",
   },
   "clinical-incident-review": {
-    "name": "Revisione di incidente clinico",
-    "description": "Registra incidenti clinici o mancati incidenti privi di dati identificativi e inoltrali alla direzione sanitaria e alla qualità.",
+    name: "Revisione di incidente clinico",
+    description:
+      "Registra incidenti clinici o mancati incidenti privi di dati identificativi e inoltrali alla direzione sanitaria e alla qualità.",
     "field.incidentDate": "Data dell’incidente",
     "field.severity": "Gravità",
     "field.severity.option.0": "Quasi incidente",
@@ -233,16 +243,18 @@ export default {
     "field.severity.option.2": "Moderato",
     "field.severity.option.3": "Critico / sentinella",
     "field.departmentUnit": "Area clinica",
-    "field.patientPrivacyCheck": "Confermi che il modulo non contiene informazioni sanitarie protette (PHI) identificabili?",
+    "field.patientPrivacyCheck":
+      "Confermi che il modulo non contiene informazioni sanitarie protette (PHI) identificabili?",
     "field.patientPrivacyCheck.option.0": "Sì, dati anonimizzati",
     "field.summary": "Sintesi anonima e contenimento immediato",
     "field.preventiveAction": "Aggiornamento preventivo proposto",
     "node.step-nurse-ops": "Verifica del responsabile dell’unità",
-    "node.step-med-director": "Chiusura della direzione sanitaria e qualità"
+    "node.step-med-director": "Chiusura della direzione sanitaria e qualità",
   },
   "course-launch-approval": {
-    "name": "Approvazione di un nuovo corso",
-    "description": "Esamina e approva programma, docenti e obiettivo di iscrizioni di un nuovo corso prima di aprire le ammissioni.",
+    name: "Approvazione di un nuovo corso",
+    description:
+      "Esamina e approva programma, docenti e obiettivo di iscrizioni di un nuovo corso prima di aprire le ammissioni.",
     "field.courseTitle": "Titolo del corso",
     "field.modality": "Modalità didattica",
     "field.modality.option.0": "In presenza",
@@ -254,11 +266,11 @@ export default {
     "field.instructorLead": "Docente principale",
     "field.syllabusSummary": "Risultati di apprendimento, durata e sintesi della valutazione",
     "node.step-faculty-lead": "Verifica del responsabile didattico",
-    "node.step-academic-dean": "Approvazione del preside accademico"
+    "node.step-academic-dean": "Approvazione del preside accademico",
   },
   "scholarship-refund-approval": {
-    "name": "Approvazione di borse di studio e rimborsi",
-    "description": "Approva borse per merito o necessità e rimborsi delle rette secondo il calendario dell’istituto.",
+    name: "Approvazione di borse di studio e rimborsi",
+    description: "Approva borse per merito o necessità e rimborsi delle rette secondo il calendario dell’istituto.",
     "field.requestKind": "Tipo di richiesta",
     "field.requestKind.option.0": "Borsa di merito",
     "field.requestKind.option.1": "Aiuto in base al reddito",
@@ -274,6 +286,6 @@ export default {
     "node.step-coordinator": "Verifica del coordinatore o dell’ufficio ammissioni",
     "node.branch-admissions-dean": "Inoltro oltre 1.000 o in caso di eccezione",
     "branch.escalate-high": "Importo > 1.000 o eccezione",
-    "node.step-dean-admissions": "Approvazione del responsabile ammissioni o del preside"
-  }
+    "node.step-dean-admissions": "Approvazione del responsabile ammissioni o del preside",
+  },
 };

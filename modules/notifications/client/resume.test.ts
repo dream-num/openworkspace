@@ -13,7 +13,10 @@ test("repeated polls preserve the original cutoff and never extend a pause betwe
   assert.deepEqual(back, { resumedAt: now, lastId: "first", nextAt: now + gap });
   assert.equal(resumedCard(back, { ...first, evaluatedAt: now + 1 }), back);
   assert.equal(resumedCard(back, { busy: false, waitingCount: 1 }), back);
-  assert.deepEqual(resumedCard(back, { ...first, item: { id: "fresh" }, evaluatedAt: now + 10 }),
-    { resumedAt: now, lastId: "fresh", nextAt: now + 10 + gap });
+  assert.deepEqual(resumedCard(back, { ...first, item: { id: "fresh" }, evaluatedAt: now + 10 }), {
+    resumedAt: now,
+    lastId: "fresh",
+    nextAt: now + 10 + gap,
+  });
   assert.equal(resumedCard(back, { busy: false, waitingCount: 0 }), undefined);
 });

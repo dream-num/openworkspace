@@ -1,6 +1,7 @@
-import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
+import { test, expect } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 import { clearAttention } from "./support/workspace";
 
 /*
@@ -11,15 +12,20 @@ import { clearAttention } from "./support/workspace";
  */
 
 type Occurrence = { event: string; title: string; recurring: boolean };
-const capability = async <T,>(request: APIRequestContext, id: string, input: object): Promise<T> => {
+const capability = async <T>(request: APIRequestContext, id: string, input: object): Promise<T> => {
   const response = await request.post(`/workspace-api/capabilities/${id}`, { data: input });
   expect(response.ok(), `${id}: ${await response.text()}`).toBe(true);
   return response.json() as Promise<T>;
 };
 /** Deletes every event the person has between two instants, so that a case finds its days empty. */
 async function clear(request: APIRequestContext, from: string, to: string) {
-  const { occurrences } = await capability<{ occurrences: Occurrence[] }>(request, "calendar.event.list", { from, to, timeZone: "UTC" });
-  for (const event of new Set(occurrences.map((occurrence) => occurrence.event))) await capability(request, "calendar.event.delete", { event });
+  const { occurrences } = await capability<{ occurrences: Occurrence[] }>(request, "calendar.event.list", {
+    from,
+    to,
+    timeZone: "UTC",
+  });
+  for (const event of new Set(occurrences.map((occurrence) => occurrence.event)))
+    await capability(request, "calendar.event.delete", { event });
 }
 const dialog = (page: Page, name: string) => page.getByRole("dialog", { name, exact: true });
 const snackbar = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text });
@@ -65,10 +71,16 @@ test("the week is laid out with Google Calendar's measures", async ({ page }) =>
   await expect(page.locator(".cal-month-row")).toHaveCount(5);
 });
 
-test("Calendar search keeps the original view, finds occurrences across years and opens their details", async ({ page, request }) => {
+test("Calendar search keeps the original view, finds occurrences across years and opens their details", async ({
+  page,
+  request,
+}) => {
   const record = await capability<{ id: string }>(request, "calendar.event.create", {
-    title: "Orion review", description: "Navigation acceptance", location: "Room Orion",
-    time: { kind: "allDay", start: "2028-04-17", end: "2028-04-18" }, recurrence: "FREQ=YEARLY;COUNT=2",
+    title: "Orion review",
+    description: "Navigation acceptance",
+    location: "Room Orion",
+    time: { kind: "allDay", start: "2028-04-17", end: "2028-04-18" },
+    recurrence: "FREQ=YEARLY;COUNT=2",
   });
   try {
     await page.goto("/#/calendar/month/2026-11-20");
@@ -196,7 +208,7 @@ test("dragging the quick-create header moves only the form and keeps the draft i
   const title = quick.getByLabel("Add title");
   await title.fill("Design review");
   await expect(header).toHaveCSS("height", "42px");
-  const background = await header.evaluate(element => getComputedStyle(element).backgroundColor);
+  const background = await header.evaluate((element) => getComputedStyle(element).backgroundColor);
   await header.hover();
   await expect(header).toHaveCSS("cursor", "move");
   await expect(header).not.toHaveCSS("background-color", background);
@@ -282,14 +294,20 @@ test("dock, undock and More options keep one draft and save the expanded event s
   await description.fill("Read the plan");
   await description.selectText();
   await form.getByRole("button", { name: "Bold", exact: true }).click();
-  const created = page.waitForResponse(response => response.url().endsWith("/calendar.event.create"));
+  const created = page.waitForResponse((response) => response.url().endsWith("/calendar.event.create"));
   await form.getByRole("button", { name: "Save", exact: true }).click();
   const response = await created;
   expect(response.ok(), await response.text()).toBe(true);
   const { id } = await response.json();
   expect(await capability(request, "calendar.event.get", { event: id })).toMatchObject({
-    title: "Project review", color: "#0b8043", visibility: "private", busy: false, location: "Studio",
-    guestPermissions: { modify: false, invite: true, seeList: false }, description: "Read the plan", descriptionLines: [{ runs: [{ text: "Read the plan", bold: true }] }],
+    title: "Project review",
+    color: "#0b8043",
+    visibility: "private",
+    busy: false,
+    location: "Studio",
+    guestPermissions: { modify: false, invite: true, seeList: false },
+    description: "Read the plan",
+    descriptionLines: [{ runs: [{ text: "Read the plan", bold: true }] }],
   });
   await page.getByRole("button", { name: /^Project review, / }).click();
   await expect(dialog(page, "Project review").locator("b")).toHaveText("Read the plan");
@@ -319,8 +337,15 @@ test("time grids offer working location and appointment scheduling for the selec
     const day = view === "day" ? "2026-11-18" : "2026-11-20";
     await page.locator(`.cal-column[data-day="${day}"]`).click({ position: { x: 20, y: 10 * 48 } });
     const tabs = quick.getByRole("tab");
-    await expect(tabs).toHaveText(["Event", "Task", "Out of office", "Focus time", "Working location", "Appointment schedule"]);
-    expect(await tabs.evaluateAll(items => items.every(item => item.offsetTop === items[0].offsetTop))).toBe(true);
+    await expect(tabs).toHaveText([
+      "Event",
+      "Task",
+      "Out of office",
+      "Focus time",
+      "Working location",
+      "Appointment schedule",
+    ]);
+    expect(await tabs.evaluateAll((items) => items.every((item) => item.offsetTop === items[0].offsetTop))).toBe(true);
     if (view === "fourDays") {
       await quick.getByRole("tab", { name: "Appointment schedule" }).click();
       await expect(dialog(page, "Create appointment schedule")).toBeVisible();
@@ -334,7 +359,9 @@ test("time grids offer working location and appointment scheduling for the selec
   }
 });
 
-test("drag-to-select multi-time and multi-day spans, move/resize timed events, and switch all 6 views with shortcuts", async ({ page }) => {
+test("drag-to-select multi-time and multi-day spans, move/resize timed events, and switch all 6 views with shortcuts", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/#/calendar/week/2026-11-20");
   await expect(page.getByRole("heading", { level: 1, name: "November 2026" })).toBeVisible();
@@ -418,7 +445,9 @@ test("drag-to-select multi-time and multi-day spans, move/resize timed events, a
   await expect(page.getByRole("main").getByRole("columnheader")).toHaveCount(7);
 });
 
-test("an event is made from the grid, opened, changed and deleted, and the dialog follows Google Calendar's", async ({ page }) => {
+test("an event is made from the grid, opened, changed and deleted, and the dialog follows Google Calendar's", async ({
+  page,
+}) => {
   await page.goto("/#/calendar/week/2026-11-20");
   await side(page).getByRole("button", { name: "Create", exact: true }).click();
   await side(page).getByRole("menuitem", { name: "Event", exact: true }).click();
@@ -504,11 +533,19 @@ test("a time the clocks skip is explained with its choices before the event is s
   await made.getByRole("button", { name: "Save", exact: true }).click();
   await expect(snackbar(page, "Event saved")).toBeVisible();
   await page.getByRole("button", { name: /^Night shift handover, / }).click();
-  await expect(dialog(page, "Night shift handover").getByText("Its start falls in the hour the clocks skip")).toBeVisible();
+  await expect(
+    dialog(page, "Night shift handover").getByText("Its start falls in the hour the clocks skip"),
+  ).toBeVisible();
 });
 
-test("an all-day event spans its days in the week and in the month, the same dates in any zone (GAT-14)", async ({ page, request }) => {
-  await capability(request, "calendar.event.create", { title: "Offsite", time: { kind: "allDay", start: "2026-11-18", end: "2026-11-21" } });
+test("an all-day event spans its days in the week and in the month, the same dates in any zone (GAT-14)", async ({
+  page,
+  request,
+}) => {
+  await capability(request, "calendar.event.create", {
+    title: "Offsite",
+    time: { kind: "allDay", start: "2026-11-18", end: "2026-11-21" },
+  });
   await page.goto("/#/calendar/week/2026-11-20");
   const bar = page.locator(".cal-allday").getByRole("button", { name: "Offsite, All day" });
   await expect(bar).toBeVisible();
@@ -534,7 +571,9 @@ test("on a phone the side column is a drawer over the grid", async ({ page }) =>
 });
 
 test.describe("with accounts", () => {
-  test("the availability card scrolls people independently and keeps dates and times aligned on phones", async ({ browser }) => {
+  test("the availability card scrolls people independently and keeps dates and times aligned on phones", async ({
+    browser,
+  }) => {
     const pages = await prepareAccounts(browser, "Grace Hopper", "Ada Lovelace");
     const [page] = pages;
     try {
@@ -554,45 +593,67 @@ test.describe("with accounts", () => {
       for (const width of [390, 320]) {
         await page.setViewportSize({ width, height: 844 });
         const fields = form.locator(".cal-event-times");
-        const [firstDate, firstTime, lastDate, lastTime] = await fields.locator("input").evaluateAll(inputs =>
-          inputs.map(input => input.getBoundingClientRect().toJSON()));
+        const [firstDate, firstTime, lastDate, lastTime] = await fields
+          .locator("input")
+          .evaluateAll((inputs) => inputs.map((input) => input.getBoundingClientRect().toJSON()));
         expect(firstDate.y).toBe(firstTime.y);
         expect(lastDate.y).toBe(lastTime.y);
         expect(firstDate.x).toBe(lastDate.x);
         expect(firstTime.x).toBe(lastTime.x);
-        expect(await fields.locator("input + span").evaluateAll(labels => labels.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
+        expect(
+          await fields
+            .locator("input + span")
+            .evaluateAll((labels) => labels.every((el) => el.scrollWidth <= el.clientWidth)),
+        ).toBe(true);
       }
       const viewport = form.locator(".ml-scroll");
       const gutter = form.locator(".ml-ruler");
       const left = (await gutter.boundingBox())!.x;
       const start = await form.getByLabel("Start time").inputValue();
       await form.getByRole("button", { name: "More participants" }).click();
-      await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(100);
+      await expect.poll(() => viewport.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
       expect((await gutter.boundingBox())!.x).toBe(left);
       await expect(form.getByLabel("Start time")).toHaveValue(start);
       await form.getByRole("button", { name: "Previous participants" }).click();
-      await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBe(0);
+      await expect.poll(() => viewport.evaluate((el) => el.scrollLeft)).toBe(0);
     } finally {
       await closeAccounts(pages);
     }
   });
 
-  test("a calendar shared for free and busy only shows when its owner is busy, never what with (AT-36)", async ({ browser }) => {
+  test("a calendar shared for free and busy only shows when its owner is busy, never what with (AT-36)", async ({
+    browser,
+  }) => {
     const pages = await prepareAccounts(browser, "Grace Hopper");
     const [hedy, grace] = pages;
     try {
       const stamp = Date.now().toString(36);
-      const [hers] = await call<{ id: string; version: number; owner: { id: string } }[]>(grace, "calendar.calendar.list");
+      const [hers] = await call<{ id: string; version: number; owner: { id: string } }[]>(
+        grace,
+        "calendar.calendar.list",
+      );
       const [mine] = await call<{ owner: { id: string } }[]>(hedy, "calendar.calendar.list");
       const made = await call<{ id: string }>(grace, "calendar.event.create", {
-        title: `Salary review ${stamp}`, description: "Numbers", time: { kind: "instant", start: "2027-03-03T12:00:00.000Z", end: "2027-03-03T13:00:00.000Z" },
+        title: `Salary review ${stamp}`,
+        description: "Numbers",
+        time: { kind: "instant", start: "2027-03-03T12:00:00.000Z", end: "2027-03-03T13:00:00.000Z" },
       });
       const now = (await call<{ version: number }[]>(grace, "calendar.calendar.list"))[0];
-      await call(grace, "calendar.calendar.update", { calendar: hers.id, expectedVersion: now.version, organization: "none" });
-      await call(grace, "calendar.access.share", { calendar: hers.id, subject: { kind: "user", id: mine.owner.id }, level: "freeBusy" });
+      await call(grace, "calendar.calendar.update", {
+        calendar: hers.id,
+        expectedVersion: now.version,
+        organization: "none",
+      });
+      await call(grace, "calendar.access.share", {
+        calendar: hers.id,
+        subject: { kind: "user", id: mine.owner.id },
+        level: "freeBusy",
+      });
       try {
         await visit(hedy, "#/calendar/week/2027-03-03");
-        await expect(side(hedy).getByRole("region", { name: "Other calendars" })).toContainText("See only free/busy (hide details)");
+        await expect(side(hedy).getByRole("region", { name: "Other calendars" })).toContainText(
+          "See only free/busy (hide details)",
+        );
         await expect(hedy.getByLabel("Grace Hopper is busy")).toBeVisible();
         await expect(hedy.locator("body")).not.toContainText(`Salary review ${stamp}`);
         // Searching for her shows the same, and nothing more.
@@ -600,8 +661,15 @@ test.describe("with accounts", () => {
         await hedy.getByRole("combobox", { name: "Search for people" }).press("Enter");
         await expect(side(hedy).getByRole("list", { name: "People shown" })).toContainText("Grace Hopper");
         await expect(hedy.locator("body")).not.toContainText("Numbers");
-        const search = { from: "2022-01-01T00:00:00Z", to: "2032-01-01T00:00:00Z", timeZone: "UTC", search: { words: stamp } };
-        expect((await call<{ occurrences: Occurrence[] }>(hedy, "calendar.event.list", search)).occurrences).toEqual([]);
+        const search = {
+          from: "2022-01-01T00:00:00Z",
+          to: "2032-01-01T00:00:00Z",
+          timeZone: "UTC",
+          search: { words: stamp },
+        };
+        expect((await call<{ occurrences: Occurrence[] }>(hedy, "calendar.event.list", search)).occurrences).toEqual(
+          [],
+        );
         await visit(hedy, "#/calendar/week/2027-03-03?create=meeting");
         const form = dialog(hedy, "New event");
         await form.getByLabel("Time zone", { exact: true }).selectOption("UTC");
@@ -618,7 +686,8 @@ test.describe("with accounts", () => {
         const band = form.locator(".ml-band");
         await band.scrollIntoViewIfNeeded();
         const bounds = (await band.boundingBox())!;
-        const x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2;
+        const x = bounds.x + bounds.width / 2,
+          y = bounds.y + bounds.height / 2;
         await hedy.mouse.move(x, y);
         await hedy.mouse.down();
         await hedy.mouse.move(x, y + 52, { steps: 6 });
@@ -632,12 +701,23 @@ test.describe("with accounts", () => {
         await expect(form.getByLabel("End time")).toHaveValue("13:30");
         await form.getByRole("button", { name: "Close", exact: true }).click();
         await call(grace, "calendar.event.update", { event: made.id, expectedVersion: 1, visibility: "private" });
-        await call(grace, "calendar.access.share", { calendar: hers.id, subject: { kind: "user", id: mine.owner.id }, level: "read" });
-        expect((await call<{ occurrences: Occurrence[] }>(hedy, "calendar.event.list", search)).occurrences).toEqual([]);
-        expect((await call<{ occurrences: Occurrence[] }>(grace, "calendar.event.list", search)).occurrences).toHaveLength(1);
+        await call(grace, "calendar.access.share", {
+          calendar: hers.id,
+          subject: { kind: "user", id: mine.owner.id },
+          level: "read",
+        });
+        expect((await call<{ occurrences: Occurrence[] }>(hedy, "calendar.event.list", search)).occurrences).toEqual(
+          [],
+        );
+        expect(
+          (await call<{ occurrences: Occurrence[] }>(grace, "calendar.event.list", search)).occurrences,
+        ).toHaveLength(1);
       } finally {
         await call(grace, "calendar.event.delete", { event: made.id });
-        await call(grace, "calendar.access.remove", { calendar: hers.id, subject: { kind: "user", id: mine.owner.id } });
+        await call(grace, "calendar.access.remove", {
+          calendar: hers.id,
+          subject: { kind: "user", id: mine.owner.id },
+        });
       }
     } finally {
       await closeAccounts(pages);
@@ -646,14 +726,18 @@ test.describe("with accounts", () => {
 });
 
 test.describe("with accounts, one occurrence", () => {
-  test("a guest invited to one occurrence of a repeating event sees that one alone and answers for it alone (G7)", async ({ browser }) => {
+  test("a guest invited to one occurrence of a repeating event sees that one alone and answers for it alone (G7)", async ({
+    browser,
+  }) => {
     const pages = await prepareAccounts(browser, "Grace Hopper");
     const [hedy, grace] = pages;
     try {
       const title = `Design review ${Date.now().toString(36)}`;
       const named = new RegExp(`^${title}, `);
       const made = await call<{ id: string }>(hedy, "calendar.event.create", {
-        title, time: { kind: "zoned", start: "2027-04-01T10:00", end: "2027-04-01T11:00", timeZone: "UTC" }, recurrence: "FREQ=WEEKLY;COUNT=3",
+        title,
+        time: { kind: "zoned", start: "2027-04-01T10:00", end: "2027-04-01T11:00", timeZone: "UTC" },
+        recurrence: "FREQ=WEEKLY;COUNT=3",
       });
       try {
         // Hedy adds Grace to the second occurrence only, as Google Calendar does with This event.
@@ -681,9 +765,16 @@ test.describe("with accounts, one occurrence", () => {
         await going.getByRole("button", { name: "Yes", exact: true }).click();
         await expect(going.getByRole("button", { name: "Yes", exact: true })).toHaveAttribute("aria-pressed", "true");
         await expect(grace.getByRole("dialog", { name: "RSVP to recurring event" })).toHaveCount(0);
-        const listed = await call<{ occurrences: { event: string; recurrenceId: string; response?: string }[] }>(grace, "calendar.event.list",
-          { from: "2027-03-29T00:00:00.000Z", to: "2027-04-26T00:00:00.000Z", timeZone: "UTC" });
-        expect(listed.occurrences.filter((entry) => entry.event === made.id).map((entry) => [entry.recurrenceId, entry.response])).toEqual([["2027-04-08T10:00:00", "accepted"]]);
+        const listed = await call<{ occurrences: { event: string; recurrenceId: string; response?: string }[] }>(
+          grace,
+          "calendar.event.list",
+          { from: "2027-03-29T00:00:00.000Z", to: "2027-04-26T00:00:00.000Z", timeZone: "UTC" },
+        );
+        expect(
+          listed.occurrences
+            .filter((entry) => entry.event === made.id)
+            .map((entry) => [entry.recurrenceId, entry.response]),
+        ).toEqual([["2027-04-08T10:00:00", "accepted"]]);
         // The week before holds nothing of it for her.
         await visit(grace, "#/calendar/week/2027-04-01");
         await expect(grace.getByRole("button", { name: "Next week" })).toBeVisible();
@@ -697,10 +788,14 @@ test.describe("with accounts, one occurrence", () => {
   });
 });
 
-test("an event planned in another time zone names its own time and zone in its details (G7)", async ({ page, request }) => {
+test("an event planned in another time zone names its own time and zone in its details (G7)", async ({
+  page,
+  request,
+}) => {
   // Kiritimati is UTC+14: no reader of these tests is on its clock. Noon there is 22:00 UTC the day before.
   await capability(request, "calendar.event.create", {
-    title: "Line Islands sync", time: { kind: "zoned", start: "2026-11-20T12:00", end: "2026-11-20T13:00", timeZone: "Pacific/Kiritimati" },
+    title: "Line Islands sync",
+    time: { kind: "zoned", start: "2026-11-20T12:00", end: "2026-11-20T13:00", timeZone: "Pacific/Kiritimati" },
   });
   await page.goto("/#/calendar/week/2026-11-20");
   await page.getByRole("button", { name: /^Line Islands sync, / }).click();
@@ -711,7 +806,10 @@ test("an event planned in another time zone names its own time and zone in its d
   await expect(own).toContainText("GMT+14");
 });
 
-test("an event attaches Open Meet video conferencing on save, opens the meeting, and removes it on edit without dropping other attachments", async ({ page, request }) => {
+test("an event attaches Open Meet video conferencing on save, opens the meeting, and removes it on edit without dropping other attachments", async ({
+  page,
+  request,
+}) => {
   const before = await capability<{ meetings: { id: string }[] }>(request, "meet.meeting.list", {});
   await page.goto("/#/calendar/week/2026-11-20");
 
@@ -754,18 +852,32 @@ test("an event attaches Open Meet video conferencing on save, opens the meeting,
   await expect(page.getByRole("button", { name: "Join now", exact: true })).toBeVisible();
 
   // Attach a Drive file to verify removing Open Meet preserves non-meeting attachments.
-  const { occurrences } = await capability<{ occurrences: Occurrence[] }>(request, "calendar.event.list", { from: "2026-11-19T00:00:00.000Z", to: "2026-11-22T00:00:00.000Z", timeZone: "UTC" });
+  const { occurrences } = await capability<{ occurrences: Occurrence[] }>(request, "calendar.event.list", {
+    from: "2026-11-19T00:00:00.000Z",
+    to: "2026-11-22T00:00:00.000Z",
+    timeZone: "UTC",
+  });
   const eventId = occurrences.find((entry) => entry.title === "Product sync")!.event;
-  const loaded = await capability<{ version: number; attachments: { type: string; id: string }[] }>(request, "calendar.event.get", { event: eventId });
+  const loaded = await capability<{ version: number; attachments: { type: string; id: string }[] }>(
+    request,
+    "calendar.event.get",
+    { event: eventId },
+  );
   const doc = await capability<{ id: string }>(request, "drive.folder.create", { name: `Sync notes ${Date.now()}` });
-  await capability(request, "calendar.event.update", { event: eventId, expectedVersion: loaded.version, attachments: [...loaded.attachments, { type: "drive.file", id: doc.id }] });
+  await capability(request, "calendar.event.update", {
+    event: eventId,
+    expectedVersion: loaded.version,
+    attachments: [...loaded.attachments, { type: "drive.file", id: doc.id }],
+  });
 
   // Edit the event to remove Open Meet conferencing; the Drive attachment stays.
   await page.goto("/#/calendar/week/2026-11-20");
   await page.getByRole("button", { name: /^Product sync, / }).click();
   const withBoth = dialog(page, "Product sync");
   await expect(withBoth.getByRole("link", { name: "Open meeting", exact: true })).toBeVisible();
-  await expect(withBoth.getByRole("list", { name: "Attachments" }).getByRole("link", { name: "Open file" })).toBeVisible();
+  await expect(
+    withBoth.getByRole("list", { name: "Attachments" }).getByRole("link", { name: "Open file" }),
+  ).toBeVisible();
   await withBoth.getByRole("button", { name: "Edit event" }).click();
   const editing = dialog(page, "Edit event");
   await expect(editing.getByText("Open Meet video conferencing")).toBeVisible();
@@ -777,7 +889,9 @@ test("an event attaches Open Meet video conferencing on save, opens the meeting,
   await page.getByRole("button", { name: /^Product sync, / }).click();
   const afterRemove = dialog(page, "Product sync");
   await expect(afterRemove.getByRole("link", { name: "Open meeting" })).toHaveCount(0);
-  await expect(afterRemove.getByRole("list", { name: "Attachments" }).getByRole("link", { name: "Open file" })).toBeVisible();
+  await expect(
+    afterRemove.getByRole("list", { name: "Attachments" }).getByRole("link", { name: "Open file" }),
+  ).toBeVisible();
 });
 
 test.describe("with accounts, default conferencing policy", () => {
@@ -844,11 +958,15 @@ test.describe("with accounts, default conferencing policy", () => {
       await optOutDialog.getByLabel("Add guests").press("Enter");
       await expect(optOutDialog.getByText("Open Meet video conferencing will be added when saved")).toBeVisible();
       await optOutDialog.getByRole("button", { name: "Remove video conferencing", exact: true }).click();
-      await expect(optOutDialog.getByRole("button", { name: "Add Open Meet video conferencing", exact: true })).toBeVisible();
+      await expect(
+        optOutDialog.getByRole("button", { name: "Add Open Meet video conferencing", exact: true }),
+      ).toBeVisible();
       await optOutDialog.getByLabel("Add guests").fill("Ada Lovelace");
       await optOutDialog.getByLabel("Add guests").press("Enter");
       await expect(optOutDialog.getByRole("list", { name: "Guests" })).toContainText("Ada Lovelace");
-      await expect(optOutDialog.getByRole("button", { name: "Add Open Meet video conferencing", exact: true })).toBeVisible();
+      await expect(
+        optOutDialog.getByRole("button", { name: "Add Open Meet video conferencing", exact: true }),
+      ).toBeVisible();
       await optOutDialog.getByRole("button", { name: "Save", exact: true }).click();
       await expect(snackbar(grace, "Event saved")).toBeVisible();
 
@@ -859,7 +977,9 @@ test.describe("with accounts, default conferencing policy", () => {
       await expect(optOutDetails.getByRole("link", { name: "Open meeting" })).toHaveCount(0);
 
       const { occurrences } = await call<{ occurrences: Occurrence[] }>(grace, "calendar.event.list", {
-        from: "2027-05-05T00:00:00.000Z", to: "2027-05-08T00:00:00.000Z", timeZone: "UTC",
+        from: "2027-05-05T00:00:00.000Z",
+        to: "2027-05-08T00:00:00.000Z",
+        timeZone: "UTC",
       });
       for (const title of [autoTitle, optOutTitle]) {
         const found = occurrences.find((entry) => entry.title === title);
@@ -867,7 +987,11 @@ test.describe("with accounts, default conferencing policy", () => {
       }
     } finally {
       for (const eventId of createdEvents) {
-        try { await call(grace, "calendar.event.delete", { event: eventId }); } catch { /* best-effort cleanup */ }
+        try {
+          await call(grace, "calendar.event.delete", { event: eventId });
+        } catch {
+          /* best-effort cleanup */
+        }
       }
       await closeAccounts(pages);
     }

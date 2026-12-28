@@ -31,14 +31,18 @@ const baseMigrations = () => [
   {
     id: 2,
     name: "projects with cascade",
-    sqlite: "CREATE TABLE projects (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, name TEXT NOT NULL)",
-    postgres: "CREATE TABLE projects (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, name TEXT NOT NULL)",
+    sqlite:
+      "CREATE TABLE projects (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, name TEXT NOT NULL)",
+    postgres:
+      "CREATE TABLE projects (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, name TEXT NOT NULL)",
   },
   {
     id: 3,
     name: "project items cascading through parent",
-    sqlite: "CREATE TABLE project_items (id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, workspace_id TEXT NOT NULL, title TEXT NOT NULL)",
-    postgres: "CREATE TABLE project_items (id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, workspace_id TEXT NOT NULL, title TEXT NOT NULL)",
+    sqlite:
+      "CREATE TABLE project_items (id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, workspace_id TEXT NOT NULL, title TEXT NOT NULL)",
+    postgres:
+      "CREATE TABLE project_items (id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, workspace_id TEXT NOT NULL, title TEXT NOT NULL)",
   },
 ];
 
@@ -66,7 +70,13 @@ test("checkMigrationDefinitions validates strictly unique ascending positive int
   const broken = [
     { id: 0, name: "", sqlite: "   ", postgres: "" },
     { id: 5, name: "bad removes", sqlite: "SELECT 1", postgres: "SELECT 1", removes: { since: "" } },
-    { id: 6, name: "bad dataMigration", sqlite: "SELECT 1", postgres: "SELECT 1", dataMigration: { strategy: "unknown", description: "short" } },
+    {
+      id: 6,
+      name: "bad dataMigration",
+      sqlite: "SELECT 1",
+      postgres: "SELECT 1",
+      dataMigration: { strategy: "unknown", description: "short" },
+    },
   ];
   const problems = checkMigrationDefinitions(broken).join("\n");
   assert.match(problems, /invalid id 0/);
@@ -105,10 +115,13 @@ test("cascade policy passes direct and transitive ON DELETE CASCADE and rejects 
   assert.match(failures.join("\n"), /table "orphan_logs" has a workspace_id column without a cascading foreign key/);
 
   // Explicit allowlist with descriptive reasons satisfies the policy.
-  assert.deepEqual(checkCascadePolicy(badInspection, {
-    broken_notes: "Explicitly retained until workspace purge runs its own cleanup step.",
-    orphan_logs: "Immutable append-only operational log purged by retention schedule.",
-  }), []);
+  assert.deepEqual(
+    checkCascadePolicy(badInspection, {
+      broken_notes: "Explicitly retained until workspace purge runs its own cleanup step.",
+      orphan_logs: "Immutable append-only operational log purged by retention schedule.",
+    }),
+    [],
+  );
 
   // Too-short allowlist reason and stale allowlist entry fail.
   const badAllowlist = checkCascadePolicy(clean, {
@@ -142,14 +155,17 @@ test("detectDestructiveDdl flags destructive operations and ignores comments and
     ALTER TABLE IF EXISTS ONLY legacy_items RENAME TO archived_items;
   `;
   const found = detectDestructiveDdl(destructiveSql);
-  assert.deepEqual(found.map((item) => `${item.kind}:${item.target}`), [
-    "DROP TABLE:legacy_cache",
-    "DROP COLUMN:old_flag",
-    "TRUNCATE TABLE:audit_scratch",
-    "RENAME COLUMN:title",
-    "RENAME COLUMN:subtitle",
-    "RENAME TABLE:legacy_items",
-  ]);
+  assert.deepEqual(
+    found.map((item) => `${item.kind}:${item.target}`),
+    [
+      "DROP TABLE:legacy_cache",
+      "DROP COLUMN:old_flag",
+      "TRUNCATE TABLE:audit_scratch",
+      "RENAME COLUMN:title",
+      "RENAME COLUMN:subtitle",
+      "RENAME TABLE:legacy_items",
+    ],
+  );
 });
 
 test("baseline compatibility enforces pre-release freedom, trial immutability + dataMigration guards, and frozen v1.0 DDL guards", () => {
@@ -171,13 +187,25 @@ test("baseline compatibility enforces pre-release freedom, trial immutability + 
   assert.equal(trial.migrations["1"].sqliteSha256, hashSql(v1Migrations[0].sqlite));
 
   // Trial mode refuses editing or removing a baselined migration, and refuses destructive DDL without dataMigration.
-  assert.match(checkBaselineCompatibility(editedPre, trial).join("\n"), /released migration 2.*SQLite SQL checksum drifted/);
-  assert.match(checkBaselineCompatibility(v1Migrations.filter((m) => m.id !== 3), trial).join("\n"), /released migration 3 .* was removed after trial baseline 0\.1\.0-trial/);
+  assert.match(
+    checkBaselineCompatibility(editedPre, trial).join("\n"),
+    /released migration 2.*SQLite SQL checksum drifted/,
+  );
+  assert.match(
+    checkBaselineCompatibility(
+      v1Migrations.filter((m) => m.id !== 3),
+      trial,
+    ).join("\n"),
+    /released migration 3 .* was removed after trial baseline 0\.1\.0-trial/,
+  );
   const unapprovedTrialDrop = [
     ...v1Migrations,
     { id: 4, name: "drop project items", sqlite: "DROP TABLE project_items", postgres: "DROP TABLE project_items" },
   ];
-  assert.match(checkBaselineCompatibility(unapprovedTrialDrop, trial).join("\n"), /without data-preservation metadata `dataMigration/);
+  assert.match(
+    checkBaselineCompatibility(unapprovedTrialDrop, trial).join("\n"),
+    /without data-preservation metadata `dataMigration/,
+  );
   const approvedTrialDrop = [
     ...v1Migrations,
     {
@@ -185,7 +213,10 @@ test("baseline compatibility enforces pre-release freedom, trial immutability + 
       name: "copy and drop project items",
       sqlite: "DROP TABLE project_items",
       postgres: "DROP TABLE project_items",
-      dataMigration: { strategy: "owner-approved-delete", description: "Owner approved dropping deprecated project_items table after moving items." },
+      dataMigration: {
+        strategy: "owner-approved-delete",
+        description: "Owner approved dropping deprecated project_items table after moving items.",
+      },
     },
   ];
   assert.deepEqual(checkBaselineCompatibility(approvedTrialDrop, trial), []);
@@ -210,24 +241,37 @@ test("baseline compatibility enforces pre-release freedom, trial immutability + 
   assert.deepEqual(checkBaselineCompatibility(additive, frozen), []);
 
   // Modified SQLite SQL checksum fails.
-  const editedSqlite = v1Migrations.map((m) => (m.id === 2 ? { ...m, sqlite: `${m.sqlite}; CREATE INDEX idx_p ON projects(name)` } : m));
-  assert.match(checkBaselineCompatibility(editedSqlite, frozen).join("\n"), /released migration 2.*SQLite SQL checksum drifted/);
+  const editedSqlite = v1Migrations.map((m) =>
+    m.id === 2 ? { ...m, sqlite: `${m.sqlite}; CREATE INDEX idx_p ON projects(name)` } : m,
+  );
+  assert.match(
+    checkBaselineCompatibility(editedSqlite, frozen).join("\n"),
+    /released migration 2.*SQLite SQL checksum drifted/,
+  );
 
   // Modified PostgreSQL SQL checksum fails.
-  const editedPostgres = v1Migrations.map((m) => (m.id === 2 ? { ...m, postgres: `${m.postgres}; CREATE INDEX idx_p ON projects(name)` } : m));
-  assert.match(checkBaselineCompatibility(editedPostgres, frozen).join("\n"), /released migration 2.*PostgreSQL SQL checksum drifted/);
+  const editedPostgres = v1Migrations.map((m) =>
+    m.id === 2 ? { ...m, postgres: `${m.postgres}; CREATE INDEX idx_p ON projects(name)` } : m,
+  );
+  assert.match(
+    checkBaselineCompatibility(editedPostgres, frozen).join("\n"),
+    /released migration 2.*PostgreSQL SQL checksum drifted/,
+  );
 
   // Removed released migration fails.
   const removed = v1Migrations.filter((m) => m.id !== 3);
-  assert.match(checkBaselineCompatibility(removed, frozen).join("\n"), /released migration 3 .* was removed after release 1\.0\.0/);
+  assert.match(
+    checkBaselineCompatibility(removed, frozen).join("\n"),
+    /released migration 3 .* was removed after release 1\.0\.0/,
+  );
 
   // Back-inserted migration below frozen watermark fails.
   const frozenHigh = { ...frozen, lastMigrationId: 10 };
-  const backInserted = [
-    ...v1Migrations,
-    { id: 5, name: "back inserted", sqlite: "SELECT 1", postgres: "SELECT 1" },
-  ];
-  assert.match(checkBaselineCompatibility(backInserted, frozenHigh).join("\n"), /at or below frozen release watermark 10/);
+  const backInserted = [...v1Migrations, { id: 5, name: "back inserted", sqlite: "SELECT 1", postgres: "SELECT 1" }];
+  assert.match(
+    checkBaselineCompatibility(backInserted, frozenHigh).join("\n"),
+    /at or below frozen release watermark 10/,
+  );
 
   // Unapproved destructive DDL in a new migration fails.
   const unapprovedDrop = [
@@ -239,7 +283,10 @@ test("baseline compatibility enforces pre-release freedom, trial immutability + 
       postgres: "DROP TABLE project_items",
     },
   ];
-  assert.match(checkBaselineCompatibility(unapprovedDrop, frozen).join("\n"), /executes destructive DDL .* without a two-release deprecation marker/);
+  assert.match(
+    checkBaselineCompatibility(unapprovedDrop, frozen).join("\n"),
+    /executes destructive DDL .* without a two-release deprecation marker/,
+  );
 
   // Approved two-release destructive DDL with `removes: { since }` passes.
   const approvedDrop = [
@@ -260,7 +307,11 @@ test("CLI --freeze writes a verifiable frozen baseline, rejects blank --release,
   context.after(() => rmSync(dir, { recursive: true, force: true }));
   const outPath = join(dir, "frozen-baseline.json");
 
-  const freezeOut = execFileSync(process.execPath, [...nodeArgs, scriptPath, "--freeze", "--release", "1.0.0", "--out", outPath], { encoding: "utf8" });
+  const freezeOut = execFileSync(
+    process.execPath,
+    [...nodeArgs, scriptPath, "--freeze", "--release", "1.0.0", "--out", outPath],
+    { encoding: "utf8" },
+  );
   assert.match(freezeOut, /Frozen migration stability baseline written/);
 
   const parsed = JSON.parse(readFileSync(outPath, "utf8"));
@@ -268,14 +319,28 @@ test("CLI --freeze writes a verifiable frozen baseline, rejects blank --release,
   assert.equal(parsed.release, "1.0.0");
   assert.ok(Object.keys(parsed.migrations).length >= 190);
 
-  const checkOut = execFileSync(process.execPath, [...nodeArgs, scriptPath, "--check", "--baseline", outPath], { encoding: "utf8" });
+  const checkOut = execFileSync(process.execPath, [...nodeArgs, scriptPath, "--check", "--baseline", outPath], {
+    encoding: "utf8",
+  });
   assert.match(checkOut, /Migrations verified \(frozen release 1\.0\.0\)/);
 
   // Blank or missing --release is rejected.
-  assert.throws(() => execFileSync(process.execPath, [...nodeArgs, scriptPath, "--freeze", "--release", "   ", "--out", outPath], { stdio: "pipe" }));
-  assert.throws(() => execFileSync(process.execPath, [...nodeArgs, scriptPath, "--freeze", "--release"], { stdio: "pipe" }));
+  assert.throws(() =>
+    execFileSync(process.execPath, [...nodeArgs, scriptPath, "--freeze", "--release", "   ", "--out", outPath], {
+      stdio: "pipe",
+    }),
+  );
+  assert.throws(() =>
+    execFileSync(process.execPath, [...nodeArgs, scriptPath, "--freeze", "--release"], { stdio: "pipe" }),
+  );
 
   // Freezing against a baseline missing cascadeAllowlist fails rather than auto-allowlisting.
   const emptyBaseline = join(dir, "empty.json");
-  assert.throws(() => execFileSync(process.execPath, [...nodeArgs, scriptPath, "--freeze", "--release", "1.0.0", "--baseline", emptyBaseline], { stdio: "pipe" }));
+  assert.throws(() =>
+    execFileSync(
+      process.execPath,
+      [...nodeArgs, scriptPath, "--freeze", "--release", "1.0.0", "--baseline", emptyBaseline],
+      { stdio: "pipe" },
+    ),
+  );
 });

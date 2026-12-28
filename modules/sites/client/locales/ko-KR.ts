@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "{name} 데이터",
   "sites.dashboard.create": "샘플 스프레드시트 만들기 및 연결",
   "sites.dashboard.retry": "생성된 스프레드시트 연결 재시도",
-  "sites.dashboard.growth": "날짜(YYYY-MM-DD), 채널, 방문 수, 활성화 수를 선택하세요. 0 이상의 수를 입력하세요. 대시보드에서 일별로 합산합니다.",
-  "sites.dashboard.revenue": "월(YYYY-MM), 채널, 매출, 환불액을 선택하세요. 금액은 0 이상의 USD 단위로 입력하세요. 월 순매출은 매출에서 환불액을 뺀 값입니다.",
+  "sites.dashboard.growth":
+    "날짜(YYYY-MM-DD), 채널, 방문 수, 활성화 수를 선택하세요. 0 이상의 수를 입력하세요. 대시보드에서 일별로 합산합니다.",
+  "sites.dashboard.revenue":
+    "월(YYYY-MM), 채널, 매출, 환불액을 선택하세요. 금액은 0 이상의 USD 단위로 입력하세요. 월 순매출은 매출에서 환불액을 뺀 값입니다.",
   "sites.dashboard.day": "일",
   "sites.dashboard.month": "월",
   "sites.dashboard.channel": "채널",
@@ -18,7 +20,8 @@ export default {
   "sites.admin.previousPeople": "이전 멤버",
   "sites.admin.nextPeople": "다음 멤버",
   "sites.buildWithAi": "AI로 사이트 만들기",
-  "sites.buildPrompt": "웹사이트 제작을 도와주세요. 먼저 대상, 목표, 필요한 페이지를 물어보고 게시 전에 미리 볼 수 있는 초안을 만들어 주세요.",
+  "sites.buildPrompt":
+    "웹사이트 제작을 도와주세요. 먼저 대상, 목표, 필요한 페이지를 물어보고 게시 전에 미리 볼 수 있는 초안을 만들어 주세요.",
   "sites.accept": "수락",
   "sites.addItem": "항목 추가",
   "sites.addressStays": "이 주소에서 사이트를 열 수 있습니다. 다시 게시해도 주소는 유지됩니다.",
@@ -27,18 +30,21 @@ export default {
   "sites.admin.addGroup": "그룹 추가",
   "sites.admin.addPerson": "사용자 추가",
   "sites.admin.audience": "공개 대상",
-  "sites.admin.audienceHint": "게시된 회사 홈페이지를 볼 대상을 조직 전체, 그룹 또는 지정된 사용자로 설정합니다. 게스트는 개별 지정된 경우에만 볼 수 있습니다.",
+  "sites.admin.audienceHint":
+    "게시된 회사 홈페이지를 볼 대상을 조직 전체, 그룹 또는 지정된 사용자로 설정합니다. 게스트는 개별 지정된 경우에만 볼 수 있습니다.",
   "sites.admin.audienceNone": "아직 지정한 사람이 없습니다. 게시자와 해당 공유 드라이브 구성원만 열 수 있습니다.",
   "sites.admin.change": "변경",
   "sites.admin.current": "현재 회사 홈페이지",
   "sites.admin.designate": "지정",
   "sites.admin.designateAnother": "다른 사이트 지정",
-  "sites.admin.designateHint": "지정하면 사이트가 공유 드라이브로 이동하여 조직 소유가 됩니다. 만든 사람은 부여받은 권한만 유지합니다. 이름, 로고, 탐색 메뉴, 공개 대상, 게시자, 주소는 그대로 유지됩니다.",
+  "sites.admin.designateHint":
+    "지정하면 사이트가 공유 드라이브로 이동하여 조직 소유가 됩니다. 만든 사람은 부여받은 권한만 유지합니다. 이름, 로고, 탐색 메뉴, 공개 대상, 게시자, 주소는 그대로 유지됩니다.",
   "sites.admin.designateNamed": "{name} 지정",
   "sites.admin.designatedBy": "{name}님이 지정함",
   "sites.admin.everyone": "조직의 모든 사용자",
   "sites.admin.everyoneHint": "게스트를 제외한 조직의 모든 사용자",
-  "sites.admin.fileHint": "드라이브 파일의 링크나 ID를 붙여넣으세요. 파일을 열 수 없는 사용자에게는 항목이 표시되지 않습니다.",
+  "sites.admin.fileHint":
+    "드라이브 파일의 링크나 ID를 붙여넣으세요. 파일을 열 수 없는 사용자에게는 항목이 표시되지 않습니다.",
   "sites.admin.findSite": "이름으로 사이트 찾기",
   "sites.admin.inDrive": "공유 드라이브 {drive}에 있음",
   "sites.admin.itemKind": "항목 {number}의 연결 대상 유형",
@@ -48,7 +54,8 @@ export default {
   "sites.admin.kind.page": "사이트 내 페이지",
   "sites.admin.kind.url": "웹 주소",
   "sites.admin.label": "라벨",
-  "sites.admin.lead": "회사 홈페이지는 조직이 소유하는 하나의 사이트입니다. 작업공간은 전용 주소에서 로고와 탐색 메뉴가 있는 헤더 아래에 게시된 버전을 표시합니다.",
+  "sites.admin.lead":
+    "회사 홈페이지는 조직이 소유하는 하나의 사이트입니다. 작업공간은 전용 주소에서 로고와 탐색 메뉴가 있는 헤더 아래에 게시된 버전을 표시합니다.",
   "sites.admin.leadsTo.file": "드라이브 파일: {value}",
   "sites.admin.leadsTo.page": "페이지: {value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -56,12 +63,14 @@ export default {
   "sites.admin.logoHint": "{size} KB 이하의 PNG, JPEG, WebP 또는 GIF 이미지.",
   "sites.admin.logoTooLarge": "이미지가 {size} KB보다 큽니다. 더 작은 이미지를 선택하세요.",
   "sites.admin.look": "이름, 로고 및 색상",
-  "sites.admin.lookHint": "회사 홈페이지 헤더에 표시할 내용입니다. 각 페이지에 색상과 로고가 전달되며 HTML은 바뀌지 않습니다.",
+  "sites.admin.lookHint":
+    "회사 홈페이지 헤더에 표시할 내용입니다. 각 페이지에 색상과 로고가 전달되며 HTML은 바뀌지 않습니다.",
   "sites.admin.moveDown": "항목 {number} 아래로 이동",
   "sites.admin.moveUp": "항목 {number} 위로 이동",
   "sites.admin.name": "이름",
   "sites.admin.navigation": "탐색",
-  "sites.admin.navigationHint": "헤더 링크가 순서대로 표시됩니다. 사이트를 다시 게시하지 않아도 변경 사항이 즉시 적용됩니다.",
+  "sites.admin.navigationHint":
+    "헤더 링크가 순서대로 표시됩니다. 사이트를 다시 게시하지 않아도 변경 사항이 즉시 적용됩니다.",
   "sites.admin.noNavigation": "아직 링크 없음",
   "sites.admin.noSites": "해당 이름의 사이트가 없습니다. 사이트 앱에서 만든 다음 여기에서 지정하세요.",
   "sites.admin.notDesignated": "아직 회사 홈페이지 없음",
@@ -84,8 +93,10 @@ export default {
   "sites.admin.save": "저장",
   "sites.admin.site": "회사 홈",
   "sites.admin.siteGone": "삭제된 사이트",
-  "sites.admin.siteHint": "사이트 앱에서 만들고 조직의 드라이브에 저장한 사이트를 선택하세요. 게시 버전이 회사 홈페이지가 됩니다. 이름으로 검색할 수 있습니다.",
-  "sites.admin.siteUnavailable": "이 사이트는 휴지통에 있거나 삭제되었습니다. 드라이브에서 복원하거나 다른 사이트를 지정하세요.",
+  "sites.admin.siteHint":
+    "사이트 앱에서 만들고 조직의 드라이브에 저장한 사이트를 선택하세요. 게시 버전이 회사 홈페이지가 됩니다. 이름으로 검색할 수 있습니다.",
+  "sites.admin.siteUnavailable":
+    "이 사이트는 휴지통에 있거나 삭제되었습니다. 드라이브에서 복원하거나 다른 사이트를 지정하세요.",
   "sites.admin.sitesFound": "검색된 사이트",
   "sites.admin.surface": "헤더 배경",
   "sites.admin.title": "사이트",
@@ -109,7 +120,8 @@ export default {
   "sites.bound.inForm": "양식에서",
   "sites.bound.manage": "스프레드시트 데이터",
   "sites.bound.name": "페이지 내 이름",
-  "sites.bound.nameHint": "영문 소문자로 시작하고 소문자, 숫자, 하이픈을 사용하세요. 페이지가 이 이름으로 목록과 양식을 선언합니다.",
+  "sites.bound.nameHint":
+    "영문 소문자로 시작하고 소문자, 숫자, 하이픈을 사용하세요. 페이지가 이 이름으로 목록과 양식을 선언합니다.",
   "sites.bound.namedRange": "{name}({range}), 이름이 지정된 범위",
   "sites.bound.noHeaders": "첫 행이 비어 있습니다. 첫 행에 열 머리글을 입력하세요.",
   "sites.bound.none": "이 사이트에는 스프레드시트 데이터가 표시되지 않습니다.",
@@ -123,9 +135,11 @@ export default {
   "sites.bound.problem.table": "바인딩된 표가 삭제되었습니다. 다시 바인딩하세요.",
   "sites.bound.publishAnyway": "그래도 게시",
   "sites.bound.range": "범위",
-  "sites.bound.rangeHint": "첫 행은 머리글입니다. 이름이 지정된 범위로 저장되므로 위에 행을 삽입해도 데이터가 범위 밖으로 밀리지 않습니다.",
+  "sites.bound.rangeHint":
+    "첫 행은 머리글입니다. 이름이 지정된 범위로 저장되므로 위에 행을 삽입해도 데이터가 범위 밖으로 밀리지 않습니다.",
   "sites.bound.readColumns": "열 읽기",
-  "sites.bound.readersNote": "방문자는 본인의 스프레드시트 권한으로 데이터를 보고 추가합니다. 사이트를 공유해도 스프레드시트는 공유되지 않습니다.",
+  "sites.bound.readersNote":
+    "방문자는 본인의 스프레드시트 권한으로 데이터를 보고 추가합니다. 사이트를 공유해도 스프레드시트는 공유되지 않습니다.",
   "sites.bound.removeName": "{name} 삭제",
   "sites.bound.role.none": "양식에서 제외",
   "sites.bound.role.required": "필수",
@@ -145,20 +159,23 @@ export default {
   "sites.bound.table": "{name}({range}), 표",
   "sites.bound.target": "데이터",
   "sites.bound.text.cannotDownload": "이 데이터를 다운로드할 권한이 없습니다.",
-  "sites.bound.text.cannotSubmit": "데이터를 볼 수 있습니다. 레코드를 추가하려면 시트 수정 권한이 필요합니다. 시트 소유자에게 요청하세요.",
+  "sites.bound.text.cannotSubmit":
+    "데이터를 볼 수 있습니다. 레코드를 추가하려면 시트 수정 권한이 필요합니다. 시트 소유자에게 요청하세요.",
   "sites.bound.text.download": "다운로드",
   "sites.bound.text.downloadAll": "목록의 모든 레코드를 CSV 파일로 다운로드",
   "sites.bound.text.downloaded": "레코드 {records}개 다운로드됨",
   "sites.bound.text.empty": "아직 내용이 없습니다.",
   "sites.bound.text.next": "다음",
-  "sites.bound.text.noAccess": "이 페이지를 열 수 있지만 데이터가 저장된 시트는 공유되지 않았습니다. 시트 소유자에게 액세스 권한을 요청하세요.",
+  "sites.bound.text.noAccess":
+    "이 페이지를 열 수 있지만 데이터가 저장된 시트는 공유되지 않았습니다. 시트 소유자에게 액세스 권한을 요청하세요.",
   "sites.bound.text.previous": "이전",
   "sites.bound.text.range": "총 {total}개 중 {from}~{to}",
   "sites.bound.text.sending": "보내는 중…",
   "sites.bound.text.submit": "제출",
   "sites.bound.text.submitted": "저장했습니다. 레코드가 추가되었습니다.",
   "sites.bound.text.trying": "계산 중…",
-  "sites.bound.text.unavailable": "페이지의 이 부분을 사용할 수 없습니다. 사이트 편집자가 시트에 다시 바인딩해야 합니다.",
+  "sites.bound.text.unavailable":
+    "페이지의 이 부분을 사용할 수 없습니다. 사이트 편집자가 시트에 다시 바인딩해야 합니다.",
   "sites.bound.text.unsaved": "저장되지 않았습니다. 이 값으로 만들 레코드:",
   "sites.bound.title": "스프레드시트 데이터 표시",
   "sites.bound.type": "유형",
@@ -173,12 +190,14 @@ export default {
   "sites.byVia": "{name}({via} 경유)",
   "sites.cancel": "취소",
   "sites.cannotOpen": "이 사이트를 열 수 없음",
-  "sites.cannotPublish": "사이트를 수정할 수 있지만 게시할 수 없습니다. 소유자가 공유 › 설정에서 편집자의 게시를 허용할 수 있습니다.",
+  "sites.cannotPublish":
+    "사이트를 수정할 수 있지만 게시할 수 없습니다. 소유자가 공유 › 설정에서 편집자의 게시를 허용할 수 있습니다.",
   "sites.changedElsewhere": "다른 곳에서 초안이 변경되어 마지막 수정 사항이 저장되지 않았습니다",
   "sites.company.backToFiles": "드라이브로 이동",
   "sites.company.navigation": "회사 홈",
   "sites.company.needAccess": "액세스 권한 필요",
-  "sites.company.needAccessHint": "회사 홈페이지는 조직 관리자가 지정한 사용자만 볼 수 있습니다. 관리자에게 추가를 요청하세요.",
+  "sites.company.needAccessHint":
+    "회사 홈페이지는 조직 관리자가 지정한 사용자만 볼 수 있습니다. 관리자에게 추가를 요청하세요.",
   "sites.company.none": "아직 회사 홈페이지 없음",
   "sites.company.noneHint": "조직 관리자가 아직 회사 홈페이지를 지정하지 않았습니다.",
   "sites.company.notPublished": "아직 게시된 내용 없음",
@@ -244,8 +263,10 @@ export default {
   "sites.notPublishedYet": "아직 게시되지 않음",
   "sites.notSaved": "저장되지 않음",
   "sites.opening": "여는 중…",
-  "sites.starterPreview": "템플릿 미리보기입니다. 수정 내용 미리보기, 실시간 데이터 연결 또는 게시를 위해 관리자에게 WORKSPACE_SITES_ORIGIN 설정을 요청하세요.",
-  "sites.originRequired": "사이트를 미리 보거나 게시하려면 관리자에게 별도의 사이트 호스트 이름(WORKSPACE_SITES_ORIGIN)을 설정해 달라고 요청하세요.",
+  "sites.starterPreview":
+    "템플릿 미리보기입니다. 수정 내용 미리보기, 실시간 데이터 연결 또는 게시를 위해 관리자에게 WORKSPACE_SITES_ORIGIN 설정을 요청하세요.",
+  "sites.originRequired":
+    "사이트를 미리 보거나 게시하려면 관리자에게 별도의 사이트 호스트 이름(WORKSPACE_SITES_ORIGIN)을 설정해 달라고 요청하세요.",
   "sites.page": "페이지",
   "sites.pageActions": "{page} 작업",
   "sites.pageLabel": "페이지",
@@ -287,7 +308,8 @@ export default {
   "sites.settingsBanner": "공지 배너",
   "sites.settingsBrand": "화면 모양",
   "sites.settingsLanguages": "언어",
-  "sites.languagesHint": "방문자가 여기서 선택한 언어로 사이트가 표시됩니다. 선택하지 않으면 지원되는 경우 방문자의 언어를, 아니면 기본 언어를 사용합니다. 내 언어 설정은 방문자에게 영향을 주지 않습니다.",
+  "sites.languagesHint":
+    "방문자가 여기서 선택한 언어로 사이트가 표시됩니다. 선택하지 않으면 지원되는 경우 방문자의 언어를, 아니면 기본 언어를 사용합니다. 내 언어 설정은 방문자에게 영향을 주지 않습니다.",
   "sites.languagesSupported": "페이지 작성 언어",
   "sites.languagesDefault": "기본 언어",
   "sites.languagesRouting": "다른 언어로 된 페이지",
@@ -309,7 +331,8 @@ export default {
   "sites.share.manage": "관리",
   "sites.share.noPublishedPeople": "개별 추가된 사용자가 없습니다.",
   "sites.share.onlyAdded": "추가된 사용자만 초안을 열 수 있음",
-  "sites.share.onlyNamed": "{count, plural, =0 {사이트 편집자만 볼 수 있습니다} other {추가된 사용자 또는 그룹 #개가 볼 수 있습니다}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {사이트 편집자만 볼 수 있습니다} other {추가된 사용자 또는 그룹 #개가 볼 수 있습니다}}",
   "sites.share.onlyOwners": "사이트 소유자만 변경할 수 있습니다.",
   "sites.share.organizationEdits": "조직의 모든 사용자가 초안을 수정할 수 있음",
   "sites.share.organizationViews": "조직의 모든 사용자가 게시된 사이트를 볼 수 있음",
@@ -419,5 +442,5 @@ export default {
   "sites.app.sites.name": "사이트",
   "sites.kind.site.label": "사이트",
   "sites.kind.site.plural": "사이트",
-  "sites.kind.site.title": "제목 없는 사이트"
+  "sites.kind.site.title": "제목 없는 사이트",
 };

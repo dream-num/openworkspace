@@ -65,17 +65,24 @@ const postgres = `
     FOR EACH STATEMENT EXECUTE FUNCTION knowledge_lexical_update();`;
 
 export const knowledgeFieldsMigration: Migration = {
-  id: 322, name: "passage search fields, current projection checkpoints and lexical rankings",
-  sqlite: metadata + `
+  id: 322,
+  name: "passage search fields, current projection checkpoints and lexical rankings",
+  sqlite:
+    metadata +
+    `
     CREATE TRIGGER knowledge_old_projection AFTER UPDATE OF search_version ON knowledge_resources WHEN NEW.projection_version<>NEW.search_version BEGIN
       UPDATE knowledge_resources SET source_checkpoint=NULL,passage_revision=NULL,passage_updated_at=NULL,term_counts=NULL
       WHERE workspace_id=NEW.workspace_id AND resource_key=NEW.resource_key;
     END;
     UPDATE knowledge_resources SET (passage_revision,passage_updated_at)=(SELECT json_extract(passage,'$.revision'),json_extract(passage,'$.updatedAt')
       FROM knowledge_passages p WHERE p.workspace_id=knowledge_resources.workspace_id AND p.resource_key=knowledge_resources.resource_key LIMIT 1);`,
-  postgres: signature + metadata + `
+  postgres:
+    signature +
+    metadata +
+    `
     UPDATE knowledge_resources m SET (passage_revision,passage_updated_at)=(SELECT passage::jsonb->>'revision',(passage::jsonb->>'updatedAt')::bigint
-      FROM knowledge_passages p WHERE p.workspace_id=m.workspace_id AND p.resource_key=m.resource_key LIMIT 1);` + postgres,
+      FROM knowledge_passages p WHERE p.workspace_id=m.workspace_id AND p.resource_key=m.resource_key LIMIT 1);` +
+    postgres,
 };
 
 // Knowledge words are already segmented by Intl.Segmenter and joined with spaces. Building tsvectors directly
@@ -107,7 +114,8 @@ const localeIndependentPostgres = `
   CREATE INDEX knowledge_words_search ON knowledge_passages USING gin(knowledge_words_vector(words));`;
 
 export const knowledgeLexicalTokensMigration: Migration = {
-  id: 440, name: "locale-independent lexical vectors for pre-tokenized knowledge words",
+  id: 440,
+  name: "locale-independent lexical vectors for pre-tokenized knowledge words",
   sqlite: "SELECT 1;",
   postgres: localeIndependentPostgres,
 };
@@ -127,13 +135,16 @@ const searchTargets = `
   CREATE INDEX knowledge_purge_versions ON knowledge_resources(workspace_id,purge_version,resource_key) WHERE purge_version>0;`;
 
 export const knowledgeTargetsMigration: Migration = {
-  id: 837, name: "independent keyword index checkpoints and resource access revisions",
-  sqlite: searchTargets, postgres: searchTargets,
+  id: 837,
+  name: "independent keyword index checkpoints and resource access revisions",
+  sqlite: searchTargets,
+  postgres: searchTargets,
 };
 
 // The GIN index covers known terms. Sources without a vocabulary still need a live check.
 export const knowledgeUnknownTermsMigration: Migration = {
-  id: 867, name: "index knowledge sources awaiting a vocabulary",
+  id: 867,
+  name: "index knowledge sources awaiting a vocabulary",
   sqlite: "SELECT 1;",
   postgres: `CREATE INDEX knowledge_unknown_terms ON knowledge_resources(workspace_id,module)
     WHERE module IS NOT NULL AND term_counts IS NULL;`,

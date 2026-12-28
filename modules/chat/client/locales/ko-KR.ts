@@ -47,11 +47,13 @@ export default {
   "chat.admin.tabs.spaces": "대화",
   "chat.admin.tabs.spacesHelp": "대화를 열어 멤버를 불러오고 역할을 관리하세요. 메시지 내용은 비공개로 유지됩니다.",
   "chat.admin.tabs.connections": "외부 연결",
-  "chat.admin.tabs.connectionsHelp": "채팅 플랫폼을 연결한 다음 해당 플랫폼으로 메시지를 전달할 수 있는 대화를 지정하세요.",
+  "chat.admin.tabs.connectionsHelp":
+    "채팅 플랫폼을 연결한 다음 해당 플랫폼으로 메시지를 전달할 수 있는 대화를 지정하세요.",
   "chat.admin.tabs.emoji": "이모티콘",
   "chat.admin.tabs.emojiHelp": "조직의 맞춤 이모티콘을 검토하고 관리합니다.",
   "chat.admin.tabs.service": "채팅 서비스",
-  "chat.admin.tabs.serviceHelp": "서비스 상태 및 저장용량을 확인하세요. 기본 제공 채팅에서는 Matrix를 선택적으로 사용할 수 있습니다.",
+  "chat.admin.tabs.serviceHelp":
+    "서비스 상태 및 저장용량을 확인하세요. 기본 제공 채팅에서는 Matrix를 선택적으로 사용할 수 있습니다.",
   "chat.sources.direct": "직접 추가됨",
   "chat.sources.group": "{name}을(를) 통해",
   "chat.sources.hidden": "그룹을 통해",
@@ -74,7 +76,8 @@ export default {
   "chat.board.empty": "더 이상 추천할 리소스가 없습니다.",
   "chat.board.link": "링크(https://…)",
   "chat.board.post": "공유 및 고정",
-  "chat.board.disclose": "새 링크와 드라이브 파일이 이 대화에 전송되고 고정됩니다. 파일 액세스 권한은 변경되지 않습니다.",
+  "chat.board.disclose":
+    "새 링크와 드라이브 파일이 이 대화에 전송되고 고정됩니다. 파일 액세스 권한은 변경되지 않습니다.",
   "chat.board.retry": "채팅에 공유되었습니다. 다시 고정해 보세요.",
   "chat.board.pin": "리소스 고정",
   "chat.board.invalid": "http 또는 https 링크를 입력하세요.",
@@ -171,7 +174,8 @@ export default {
   "chat.forward.sent": "전달됨",
   "chat.forward.queued": "전송 대기 중",
   "chat.forward.refused": "전송하지 못했습니다",
-  "chat.forward.refusal.textLimit": "전체 메시지와 파일 링크가 대상의 길이 제한을 초과합니다. 메모를 줄이거나 다른 대상을 선택하세요.",
+  "chat.forward.refusal.textLimit":
+    "전체 메시지와 파일 링크가 대상의 길이 제한을 초과합니다. 메모를 줄이거나 다른 대상을 선택하세요.",
   "chat.forward.refusal.encrypted": "암호화된 메시지는 워크스페이스 내에서만 전달할 수 있습니다.",
   "chat.forward.refusal.guest": "게스트는 워크스페이스 내에서만 전달할 수 있습니다.",
   "chat.forward.refusal.platform": "이 메시지는 원래 플랫폼으로만 다시 전달할 수 있습니다.",
@@ -186,12 +190,14 @@ export default {
   "chat.spaceQuestion.unavailable": "이 스페이스에서 더 이상 이 에이전트를 사용할 수 없습니다.",
   "chat.spaceQuestion.home": "조직 에이전트에게 질문",
   "chat.spaceQuestion.prompt": "내 질문",
-  "chat.spaceQuestion.private": "이 답변은 나에게만 표시됩니다. 여기에서 공유된 파일 중 스페이스와 에이전트가 모두 읽을 수 있는 파일을 사용합니다.",
+  "chat.spaceQuestion.private":
+    "이 답변은 나에게만 표시됩니다. 여기에서 공유된 파일 중 스페이스와 에이전트가 모두 읽을 수 있는 파일을 사용합니다.",
   "chat.spaceQuestion.ask": "질문하기",
   "chat.spaceQuestion.empty": "읽을 수 있는 공유 파일에서 답을 찾지 못했습니다.",
   "chat.spaceQuestion.source": "원본 파일 열기",
   "chat.spaceQuestion.withMessages": "이 스페이스에 대해 {name}에게 질문",
-  "chat.spaceQuestion.messagesPrivate": "이 답변은 나에게만 표시됩니다. 현재 모든 스페이스 멤버가 볼 수 있는 공유 파일 및 메시지를 인용할 수 있습니다.",
+  "chat.spaceQuestion.messagesPrivate":
+    "이 답변은 나에게만 표시됩니다. 현재 모든 스페이스 멤버가 볼 수 있는 공유 파일 및 메시지를 인용할 수 있습니다.",
   "chat.spaceQuestion.messagesEmpty": "이 스페이스의 공유 파일이나 메시지에서 답을 찾지 못했습니다.",
   "chat.spaceQuestion.message": "원본 메시지 열기",
   "chat.spaceQuestion.extractTopics": "지식 주제 추출에 이 스페이스의 메시지 포함",
@@ -235,9 +241,11 @@ export default {
   "chat.receipts.personal": "각 사용자가 직접 선택",
   "chat.receipts.on": "항상 사용",
   "chat.receipts.off": "항상 사용 안 함",
-  "chat.receipts.forcedOn": "조직에서 읽음 확인을 필수로 설정했습니다. 그룹 메시지를 볼 수 있는 모든 사용자가 내가 메시지를 읽었다는 사실을 알 수 있습니다.",
+  "chat.receipts.forcedOn":
+    "조직에서 읽음 확인을 필수로 설정했습니다. 그룹 메시지를 볼 수 있는 모든 사용자가 내가 메시지를 읽었다는 사실을 알 수 있습니다.",
   "chat.receipts.forcedOff": "조직에서 읽음 확인을 사용 중지했습니다.",
-  "chat.receipts.hint": "상대방에게 메시지를 읽었음을 알립니다. 그룹에서는 메시지를 볼 수 있는 모든 사용자가 내가 읽었다는 사실을 알 수 있습니다.",
+  "chat.receipts.hint":
+    "상대방에게 메시지를 읽었음을 알립니다. 그룹에서는 메시지를 볼 수 있는 모든 사용자가 내가 읽었다는 사실을 알 수 있습니다.",
   "chat.receipts.read": "읽음",
   "chat.receipts.pending": "아직 읽음 확인 없음",
   "chat.receipts.count": "{count, number}명이 읽음",
@@ -253,7 +261,8 @@ export default {
   "chat.settings.fromDeployment": "이 워크스페이스에 설정되어 있습니다.",
   "chat.settings.fromOrganization": "조직에서 설정했습니다.",
   "chat.settings.fromYou": "직접 설정했습니다.",
-  "chat.settings.locked": "{level, select, deployment {이 워크스페이스에서 잠김: {reason}} other {조직에서 잠금: {reason}}}",
+  "chat.settings.locked":
+    "{level, select, deployment {이 워크스페이스에서 잠김: {reason}} other {조직에서 잠금: {reason}}}",
   "chat.accessRole": "액세스 권한",
   "chat.add": "추가",
   "chat.addButton": "추가",
@@ -263,7 +272,8 @@ export default {
   "chat.addPeopleField": "이름 또는 이메일로 사용자 추가",
   "chat.addReaction": "반응 추가",
   "chat.addingGuests": "조직 외부 사용자를 추가하고 있습니다. 이들은 외부로 표시됩니다.",
-  "chat.inviteExternalFirst": "{name}님({email})은 아직 이 워크스페이스의 구성원이 아닙니다. 채팅을 시작하려면 먼저 게스트로 초대하세요.",
+  "chat.inviteExternalFirst":
+    "{name}님({email})은 아직 이 워크스페이스의 구성원이 아닙니다. 채팅을 시작하려면 먼저 게스트로 초대하세요.",
   "chat.adminActivity": "최근 활동",
   "chat.adminBackup": "마지막 백업",
   "chat.adminConversations": "대화",
@@ -327,15 +337,18 @@ export default {
   "chat.dm.delete": "대화 삭제",
   "chat.dm.confirmDelete": "삭제",
   "chat.dm.deleteTitle": "이 대화를 삭제하시겠습니까?",
-  "chat.dm.deleteHint": "{name}님과의 대화를 삭제하면 내 기록에서 영구적으로 삭제됩니다. 상대방은 여전히 대화를 볼 수 있습니다.",
+  "chat.dm.deleteHint":
+    "{name}님과의 대화를 삭제하면 내 기록에서 영구적으로 삭제됩니다. 상대방은 여전히 대화를 볼 수 있습니다.",
   "chat.dm.blockTitle": "{name} 차단",
-  "chat.dm.blockHint": "{name}님은 나에게 다이렉트 메시지를 보낼 수 없습니다. 함께 참여한 스페이스 및 그룹에서 상대방의 메시지는 나에게 표시되지 않지만 상대방은 내가 올린 글을 계속 읽을 수 있습니다.",
+  "chat.dm.blockHint":
+    "{name}님은 나에게 다이렉트 메시지를 보낼 수 없습니다. 함께 참여한 스페이스 및 그룹에서 상대방의 메시지는 나에게 표시되지 않지만 상대방은 내가 올린 글을 계속 읽을 수 있습니다.",
   "chat.dm.blocked": "{name}님을 차단했습니다.",
   "chat.dm.hiddenPost": "차단한 사용자의 메시지",
   "chat.dm.showPost": "메시지 표시",
   "chat.why.directUnavailable": "다이렉트 메시지를 사용할 수 없습니다.",
   "chat.deleteSpace": "스페이스 삭제",
-  "chat.deleteText": "모든 사용자가 이 스페이스와 메시지에 액세스할 수 없게 됩니다. 여기서 전송한 파일은 소유자의 드라이브에 남습니다.",
+  "chat.deleteText":
+    "모든 사용자가 이 스페이스와 메시지에 액세스할 수 없게 됩니다. 여기서 전송한 파일은 소유자의 드라이브에 남습니다.",
   "chat.deleteTitle": "{name}을(를) 삭제하시겠습니까?",
   "chat.privateAgent": "내 에이전트",
   "chat.agents": "에이전트",
@@ -369,14 +382,16 @@ export default {
   "chat.emoji.upload": "이모티콘 업로드",
   "chat.emoji.file": "이모티콘 이미지 선택",
   "chat.emoji.name": "이모티콘 이름",
-  "chat.emoji.hint": "PNG, GIF, WebP 또는 JPEG 형식으로 최대 256KB, 1024 × 1024까지 지원합니다. 영문 소문자, 숫자, 밑줄로 2~32자를 입력하세요.",
+  "chat.emoji.hint":
+    "PNG, GIF, WebP 또는 JPEG 형식으로 최대 256KB, 1024 × 1024까지 지원합니다. 영문 소문자, 숫자, 밑줄로 2~32자를 입력하세요.",
   "chat.emoji.pending": "검토 대기 중",
   "chat.emoji.requiresReview": "관리자가 업로드한 이미지를 검토합니다.",
   "chat.emoji.approve": "승인",
   "chat.emoji.reject": "거부",
   "chat.emoji.manage": "조직 이모티콘 관리",
   "chat.emoji.taken": "이미 예약된 이름입니다. 다른 이름을 사용해 보세요.",
-  "chat.emoji.removeConfirm": "메시지와 반응에서 :org_{name}: 이모티콘을 삭제하시겠습니까? 이름은 계속 예약되어 있습니다.",
+  "chat.emoji.removeConfirm":
+    "메시지와 반응에서 :org_{name}: 이모티콘을 삭제하시겠습니까? 이름은 계속 예약되어 있습니다.",
   "chat.emoji.unavailablePack": "조직 이모티콘을 불러오지 못했습니다.",
   "chat.emoji.search": "이모티콘 검색",
   "chat.emoji.tone": "피부색",
@@ -646,7 +661,8 @@ export default {
   "chat.shared.viewer": "보기 가능",
   "chat.shared.editor": "수정 가능",
   "chat.digest.title": "요약",
-  "chat.digest.means": "결정 사항, 미해결 질문, 새 파일, 작업 항목을 해당 대화목록 링크와 함께 정리합니다. 내용이 없으면 요약을 만들지 않습니다.",
+  "chat.digest.means":
+    "결정 사항, 미해결 질문, 새 파일, 작업 항목을 해당 대화목록 링크와 함께 정리합니다. 내용이 없으면 요약을 만들지 않습니다.",
   "chat.digest.frequency": "빈도",
   "chat.digest.off": "사용 안 함",
   "chat.digest.daily": "매일",
@@ -658,7 +674,8 @@ export default {
   "chat.digest.is.weekly": "이 스페이스에는 주간 요약이 설정되어 있습니다.",
   "chat.digest.none": "이 스페이스에는 요약이 설정되어 있지 않습니다.",
   "chat.digest.goes.posted": "{time}({zone})에 스페이스에 게시됩니다.",
-  "chat.digest.goes.private": "요청한 멤버에게 {time}({zone})에 비공개로 전송됩니다. 관리 모드가 켜져 있을 때만 게시됩니다.",
+  "chat.digest.goes.private":
+    "요청한 멤버에게 {time}({zone})에 비공개로 전송됩니다. 관리 모드가 켜져 있을 때만 게시됩니다.",
   "chat.digest.subscribe": "나에게 요약을 비공개로 보내기",
   "chat.digest.subscribeMeans": "내가 읽을 수 있는 내용으로만 작성되며 나에게만 표시됩니다.",
   "chat.digest.mine": "내 요약 · {period}",
@@ -706,7 +723,8 @@ export default {
   "chat.voice.noTranscript": "스크립트를 만들 수 없습니다.",
   "chat.voice.nothing": "녹음된 내용이 없습니다.",
   "chat.voice.pause": "일시중지",
-  "chat.voice.permission": "마이크가 차단되어 있습니다. 브라우저 주소 표시줄에서 이 사이트의 마이크 사용을 허용하고 다시 녹음하세요.",
+  "chat.voice.permission":
+    "마이크가 차단되어 있습니다. 브라우저 주소 표시줄에서 이 사이트의 마이크 사용을 허용하고 다시 녹음하세요.",
   "chat.voice.play": "음성 메시지 재생",
   "chat.voice.record": "음성 메시지 녹음",
   "chat.voice.recorded": "녹음했습니다. 듣고 나서 전송하거나 다시 녹음하세요.",
@@ -730,7 +748,8 @@ export default {
   "chat.why.managers": "스페이스 관리자만 이 작업을 할 수 있습니다.",
   "chat.why.noGuests": "게스트는 게스트 참여를 허용하는 스페이스에만 참여할 수 있습니다.",
   "chat.why.notSpace": "스페이스에서만 사용할 수 있습니다.",
-  "chat.why.spaceNoGuests": "이 스페이스는 게스트를 허용하지 않습니다. 게스트 허용 여부는 스페이스를 만들 때 선택합니다.",
+  "chat.why.spaceNoGuests":
+    "이 스페이스는 게스트를 허용하지 않습니다. 게스트 허용 여부는 스페이스를 만들 때 선택합니다.",
   "chat.why.voiceMessagesOff": "조직에서 음성 메시지를 사용 중지했습니다.",
   "chat.you": "나",
   "chat.youMark": "(나)",
@@ -783,12 +802,14 @@ export default {
   "chat.spaceAgent.instructionsPlaceholder": "스페이스 관리에 대한 추가 안내(선택사항, 지침만 제공)",
   "chat.spaceAgent.skillSecurityNote": "스킬과 지침으로 에이전트의 권한이 확대되는 일은 없습니다.",
   "chat.spaceAgent.sources": "출처",
-  "chat.spaceAgent.sourcesMeans": "이 스페이스의 메시지 및 파일 외에 에이전트가 사용할 수 있는 자료입니다. 일부 구성원이 열 수 없는 자료는 공개적으로 사용하지 않습니다.",
+  "chat.spaceAgent.sourcesMeans":
+    "이 스페이스의 메시지 및 파일 외에 에이전트가 사용할 수 있는 자료입니다. 일부 구성원이 열 수 없는 자료는 공개적으로 사용하지 않습니다.",
   "chat.spaceAgent.noSources": "이 스페이스 외에 다른 출처가 없습니다.",
   "chat.spaceAgent.addSource": "드라이브에서 추가",
   "chat.spaceAgent.removeSource": "{name} 삭제",
   "chat.spaceAgent.sourceRestricted": "내가 열 수 없는 출처",
-  "chat.spaceAgent.unreadableBy": "{count, plural, =0 {모든 구성원이 열 수 있음} other {구성원 #명이 열 수 없어 공개적으로 사용하지 않음}}",
+  "chat.spaceAgent.unreadableBy":
+    "{count, plural, =0 {모든 구성원이 열 수 있음} other {구성원 #명이 열 수 없어 공개적으로 사용하지 않음}}",
   "chat.spaceAgent.appointedBy": "{name} 님이 위임함",
   "chat.spaceAgent.whom": "궁금한 점은 {name} 님이나 이 스페이스의 다른 관리자에게 문의하세요.",
   "chat.spaceAgent.until": "위임은 {date}까지 유효합니다.",
@@ -797,18 +818,24 @@ export default {
   "chat.spaceAgent.save": "저장",
   "chat.spaceAgent.stop": "에이전트 중지",
   "chat.spaceAgent.stopTitle": "{name}을(를) 중지할까요?",
-  "chat.spaceAgent.stopText": "에이전트가 더 이상 이 스페이스에서 활동하지 않습니다. 이전 메시지는 유지되며 관리자는 에이전트를 다시 위임할 수 있습니다.",
+  "chat.spaceAgent.stopText":
+    "에이전트가 더 이상 이 스페이스에서 활동하지 않습니다. 이전 메시지는 유지되며 관리자는 에이전트를 다시 위임할 수 있습니다.",
   "chat.spaceAgent.mention": "이 스페이스의 에이전트",
   "chat.notice.agentAppointed": "{by} 님이 이 스페이스에 {agent}을(를) 지정했습니다. 구성원이 멘션할 때 작동합니다.",
-  "chat.notice.agentManaged": "{by} 님이 관리 모드를 켰습니다. 이제 {agent}은(는) 멘션되지 않아도 질문에 답하고 맡은 일을 합니다.",
+  "chat.notice.agentManaged":
+    "{by} 님이 관리 모드를 켰습니다. 이제 {agent}은(는) 멘션되지 않아도 질문에 답하고 맡은 일을 합니다.",
   "chat.notice.agentMentioned": "{by} 님이 관리 모드를 껐습니다. {agent}은(는) 구성원이 멘션할 때만 작동합니다.",
   "chat.notice.agentStoppedBy": "{by} 님이 {agent}을(를) 중지했습니다. 더 이상 이 스페이스에서 활동하지 않습니다.",
-  "chat.notice.agentStopped": "{agent}은(는) 더 이상 이 스페이스에서 활동하지 않습니다.{reason, select, appointer_left { 위임한 사람이 나갔거나 더 이상 관리자가 아닙니다.} expired { 위임 기간이 만료되었습니다.} agent_paused { 에이전트가 일시중지되었습니다.} removed { 조직에서 이 스페이스의 관리 권한을 회수했습니다.} other {}}",
+  "chat.notice.agentStopped":
+    "{agent}은(는) 더 이상 이 스페이스에서 활동하지 않습니다.{reason, select, appointer_left { 위임한 사람이 나갔거나 더 이상 관리자가 아닙니다.} expired { 위임 기간이 만료되었습니다.} agent_paused { 에이전트가 일시중지되었습니다.} removed { 조직에서 이 스페이스의 관리 권한을 회수했습니다.} other {}}",
   "chat.notice.agentName": "{agent} · {whose}",
-  "chat.why.agentEncrypted": "암호화된 스페이스에서는 워크스페이스가 에이전트를 위해 내용을 읽을 수 없어 에이전트를 사용할 수 없습니다.",
+  "chat.why.agentEncrypted":
+    "암호화된 스페이스에서는 워크스페이스가 에이전트를 위해 내용을 읽을 수 없어 에이전트를 사용할 수 없습니다.",
   "chat.why.agentsNotInstalled": "이 워크스페이스에 스페이스 에이전트가 설치되어 있지 않습니다.",
-  "chat.why.agentsOff": "조직에서 스페이스 에이전트 또는 필요한 AI 기능을 껐습니다. 관리자가 관리 콘솔에서 켤 수 있습니다.",
-  "chat.why.agentsNoModel": "스페이스 에이전트의 모델이 선택되지 않았습니다. 관리자가 관리 › 앱 › AI 모델 및 정책에서 선택할 수 있습니다.",
+  "chat.why.agentsOff":
+    "조직에서 스페이스 에이전트 또는 필요한 AI 기능을 껐습니다. 관리자가 관리 콘솔에서 켤 수 있습니다.",
+  "chat.why.agentsNoModel":
+    "스페이스 에이전트의 모델이 선택되지 않았습니다. 관리자가 관리 › 앱 › AI 모델 및 정책에서 선택할 수 있습니다.",
   "chat.why.agentsUnavailable": "지금은 스페이스 에이전트를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
   "chat.answer.feedback": "이 답변이 정확했나요?",
   "chat.answer.helpful": "도움이 됨",
@@ -818,7 +845,8 @@ export default {
   "chat.thread.resolve": "해결 처리",
   "chat.thread.resolved": "해결됨",
   "chat.spaceAgent.contacts": "주제별 담당자",
-  "chat.spaceAgent.contactsMeans": "해당 주제의 답을 자료에서 찾을 수 없으면 에이전트가 추측하지 않고 담당자를 한 번 언급합니다.",
+  "chat.spaceAgent.contactsMeans":
+    "해당 주제의 답을 자료에서 찾을 수 없으면 에이전트가 추측하지 않고 담당자를 한 번 언급합니다.",
   "chat.spaceAgent.topic": "주제",
   "chat.spaceAgent.person": "담당자",
   "chat.spaceAgent.addContact": "주제 추가",
@@ -838,7 +866,8 @@ export default {
   "chat.tooLong": "메시지의 글자 수가 한도를 초과합니다.",
   "chat.tasks.new": "작업 만들기",
   "chat.tasks.spaceHint": "이 스페이스의 모든 구성원이 작업을 볼 수 있습니다.",
-  "chat.tasks.invitationHint": "응답 대기 중에는 두 사람만 볼 수 있습니다. 담당자가 수락하거나 거절하면 스페이스의 모든 구성원에게 작업이 표시됩니다.",
+  "chat.tasks.invitationHint":
+    "응답 대기 중에는 두 사람만 볼 수 있습니다. 담당자가 수락하거나 거절하면 스페이스의 모든 구성원에게 작업이 표시됩니다.",
   "chat.tasks.personalHint": "이 작업은 채팅에 게시되지 않고 내 작업에 저장됩니다.",
   "chat.tasks.column": "제목",
   "chat.tasks.notes": "세부정보",
@@ -888,7 +917,8 @@ export default {
   "chat.todoReminder.card": "작업 알림",
   "chat.meeting.arrange": "회의 일정 잡기",
   "chat.meeting.arrangeTitle": "회의 일정 잡기",
-  "chat.meeting.arrangeMeans": "스페이스 에이전트는 구성원의 일정 제목은 읽지 않고 한가함/바쁨 상태와 근무 시간만 확인하여 최대 3개의 후보 시간으로 투표를 게시합니다.",
+  "chat.meeting.arrangeMeans":
+    "스페이스 에이전트는 구성원의 일정 제목은 읽지 않고 한가함/바쁨 상태와 근무 시간만 확인하여 최대 3개의 후보 시간으로 투표를 게시합니다.",
   "chat.meeting.titleField": "회의 제목",
   "chat.meeting.titlePlaceholder": "예: 4분기 출시 조율 회의",
   "chat.meeting.duration": "기간",
@@ -930,7 +960,8 @@ export default {
   "chat.spaceAgent.welcomeStart": "시작하기",
   "chat.spaceAgent.welcomeStartPlaceholder": "새 구성원을 위한 주요 링크 또는 시작 단계",
   "chat.spaceAgent.actRules": "관리 모드 규칙",
-  "chat.spaceAgent.actRulesMeans": "각 작업을 에이전트가 바로 실행할지, 관리자에게 제안할지, 아예 실행하지 않을지 선택하세요.",
+  "chat.spaceAgent.actRulesMeans":
+    "각 작업을 에이전트가 바로 실행할지, 관리자에게 제안할지, 아예 실행하지 않을지 선택하세요.",
   "chat.spaceAgent.noPersonalDrive": "전용 에이전트에는 결정 기록을 저장할 개인 드라이브가 없습니다.",
   "chat.spaceAgent.actNeverLocked": "에이전트 실행 금지",
   "chat.spaceAgent.ruling.free": "실행",
@@ -944,7 +975,8 @@ export default {
   "chat.spaceAgent.act.chat_member_remove": "구성원 삭제",
   "chat.spaceAgent.act.chat_conversation_update": "스페이스 설정 변경",
   "chat.governance.title": "스페이스 운영",
-  "chat.governance.means": "관리자만 볼 수 있습니다. 참여 요청, 에이전트 제안, 규칙 위반 신고, 비활성 구성원을 검토하세요.",
+  "chat.governance.means":
+    "관리자만 볼 수 있습니다. 참여 요청, 에이전트 제안, 규칙 위반 신고, 비활성 구성원을 검토하세요.",
   "chat.governance.proposals": "대기 중인 제안 및 참여 요청",
   "chat.governance.noProposals": "대기 중인 제안이나 참여 요청이 없습니다.",
   "chat.governance.joinFrom": "{name} 님의 참여 요청",
@@ -1002,7 +1034,8 @@ export default {
   "chat.survey.descriptionField": "설명(선택사항)",
   "chat.survey.descriptionPlaceholder": "설문에 응답하는 구성원을 위한 배경 설명",
   "chat.survey.anonymous": "익명 설문",
-  "chat.survey.anonymousMeans": "응답자의 이름이나 제출 시각을 저장하지 않으므로 관리자를 포함한 누구도 응답자를 추적할 수 없습니다.",
+  "chat.survey.anonymousMeans":
+    "응답자의 이름이나 제출 시각을 저장하지 않으므로 관리자를 포함한 누구도 응답자를 추적할 수 없습니다.",
   "chat.survey.anonymousNotice": "익명 설문입니다. 응답은 이름이나 제출 시각 없이 저장됩니다.",
   "chat.survey.questionNumber": "질문 {number}",
   "chat.survey.questionPrompt": "질문 {number} 내용",
@@ -1027,7 +1060,8 @@ export default {
   "chat.survey.submitAnswer": "비공개로 제출",
   "chat.survey.noTextAnswers": "서술형 응답이 없습니다.",
   "chat.spaceMemory.title": "스페이스 메모리",
-  "chat.spaceMemory.intro": "모든 구성원이 읽을 수 있는 내용으로 만든 스페이스 공유 메모입니다. 개인 메모리와 분리되어 저장되며 다른 관리자의 에이전트가 지정되어도 유지됩니다.",
+  "chat.spaceMemory.intro":
+    "모든 구성원이 읽을 수 있는 내용으로 만든 스페이스 공유 메모입니다. 개인 메모리와 분리되어 저장되며 다른 관리자의 에이전트가 지정되어도 유지됩니다.",
   "chat.spaceMemory.empty": "아직 이 스페이스에 저장된 메모리가 없습니다.",
   "chat.spaceMemory.categoryLabel": "카테고리",
   "chat.spaceMemory.category.decision": "결정",
@@ -1069,9 +1103,11 @@ export default {
   "chat.invitations.accept": "수락",
   "chat.invitations.decline": "거절",
   "chat.offline.banner": "오프라인 상태입니다. 초안과 메시지는 이 기기에 저장되며 다시 연결되면 자동으로 전송됩니다.",
-  "chat.offline.queued": "오프라인 상태입니다. 이 기기에서 전송 대기 중인 메시지 {count, number}개는 다시 연결되면 자동으로 전송됩니다.",
+  "chat.offline.queued":
+    "오프라인 상태입니다. 이 기기에서 전송 대기 중인 메시지 {count, number}개는 다시 연결되면 자동으로 전송됩니다.",
   "chat.policy.title": "채팅 정책",
-  "chat.policy.lead": "조직의 기본 대화 기록, 보관 포트를 통한 메시지 자동 만료, 초대 수락, 외부 메시지 및 스페이스, 파일 공유 제한, 서드 파티 채팅 앱을 설정합니다.",
+  "chat.policy.lead":
+    "조직의 기본 대화 기록, 보관 포트를 통한 메시지 자동 만료, 초대 수락, 외부 메시지 및 스페이스, 파일 공유 제한, 서드 파티 채팅 앱을 설정합니다.",
   "chat.policy.saved": "채팅 정책을 저장했습니다.",
   "chat.policy.saving": "저장 중…",
   "chat.policy.save": "정책 저장",
@@ -1103,14 +1139,17 @@ export default {
   "chat.policy.thirdPartyAppsAllowlist": "신뢰할 수 있는 서드 파티 앱 ID",
   "chat.policy.thirdPartyAppsAllowlistHint": "커넥터 또는 앱 ID를 쉼표로 구분",
   "chat.policy.trustedDomainsActive": "신뢰할 수 있는 파트너 도메인만 허용하는 조직 전체 제한이 채팅에도 적용됩니다.",
-  "chat.policy.identityTrustedAppsActive": "보안 › 앱 액세스 제어에서 조직의 앱 액세스를 신뢰할 수 있는 앱으로 제한했습니다.",
+  "chat.policy.identityTrustedAppsActive":
+    "보안 › 앱 액세스 제어에서 조직의 앱 액세스를 신뢰할 수 있는 앱으로 제한했습니다.",
   "chat.policy.previewSweep": "만료 메시지 정리 미리보기",
   "chat.policy.runSweep": "지금 만료 메시지 정리",
   "chat.policy.confirmSweepPrompt": "대상 메시지 중 법적 보존 조치가 적용되지 않는 메시지를 영구 삭제할까요?",
   "chat.policy.confirmSweep": "만료 메시지 정리 확인",
   "chat.policy.openRetention": "보관 규칙 및 법적 보존 조치 관리",
-  "chat.policy.sweepPreviewResult": "미리보기: 후보 {checked}개 확인. 삭제 예정 {removed}개, 법적 보존 {holds}개, 보관 규칙에 따라 유지 {rules}개.",
-  "chat.policy.sweepResult": "정리 완료: 후보 {checked}개 확인. 삭제 {removed}개, 법적 보존 {holds}개, 보관 규칙에 따라 유지 {rules}개.",
+  "chat.policy.sweepPreviewResult":
+    "미리보기: 후보 {checked}개 확인. 삭제 예정 {removed}개, 법적 보존 {holds}개, 보관 규칙에 따라 유지 {rules}개.",
+  "chat.policy.sweepResult":
+    "정리 완료: 후보 {checked}개 확인. 삭제 {removed}개, 법적 보존 {holds}개, 보관 규칙에 따라 유지 {rules}개.",
   "chat.approvalCard.card": "승인 요청 카드",
   "chat.approvalCard.approve": "승인",
   "chat.approvalCard.decline": "거절",
@@ -1122,7 +1161,8 @@ export default {
   "chat.approvalCard.status.withdrawn": "철회됨",
   "chat.approvalCard.status.expired": "만료됨",
   "chat.aiDisclosure.containsAi": "AI 생성 콘텐츠 포함",
-  "chat.aiDisclosure.fileMeans": "이 파일에는 AI 생성 콘텐츠의 출처를 나타내는 C2PA 또는 GB 45438 메타데이터가 포함되어 있습니다.",
+  "chat.aiDisclosure.fileMeans":
+    "이 파일에는 AI 생성 콘텐츠의 출처를 나타내는 C2PA 또는 GB 45438 메타데이터가 포함되어 있습니다.",
   "chat.personAction.common": "공통 채팅",
   "chat.personAction.viewCommon": "채팅 보기",
   "chat.common.empty": "아직 공통 채팅이 없습니다",
@@ -1133,7 +1173,8 @@ export default {
   "chat.formerMember": "이전 구성원",
   "chat.deletedUser": "삭제된 사용자",
   "chat.readonly.departed": "{name}님이 조직을 나갔습니다. 채팅 기록은 볼 수 있지만 더 이상 메시지를 보낼 수 없습니다.",
-  "chat.readonly.erased": "이 사용자의 계정이 삭제되었습니다. 채팅 기록은 볼 수 있지만 더 이상 메시지를 보낼 수 없습니다.",
+  "chat.readonly.erased":
+    "이 사용자의 계정이 삭제되었습니다. 채팅 기록은 볼 수 있지만 더 이상 메시지를 보낼 수 없습니다.",
   "chat.recall": "보내기 취소",
   "chat.recalledBy": "{name}님이 메시지 보내기를 취소했습니다",
   "chat.youRecalled": "메시지 보내기를 취소했습니다",
@@ -1145,9 +1186,11 @@ export default {
   "chat.bridgeWarning.dismiss": "보내기 취소 알림 닫기",
   "chat.policy.takeBack.title": "메시지 보내기 취소 및 삭제",
   "chat.policy.takeBack.removeLabel": "삭제(Google Chat 방식)",
-  "chat.policy.takeBack.removeMeans": "작성자는 언제든지 자신의 메시지를 삭제할 수 있습니다. 다른 사용자에게는 ‘메시지 삭제됨’이라고 표시됩니다.",
+  "chat.policy.takeBack.removeMeans":
+    "작성자는 언제든지 자신의 메시지를 삭제할 수 있습니다. 다른 사용자에게는 ‘메시지 삭제됨’이라고 표시됩니다.",
   "chat.policy.takeBack.recallLabel": "보내기 취소(WeChat, Feishu, DingTalk 방식)",
-  "chat.policy.takeBack.recallMeans": "작성자는 제한 시간 내에 보내기를 취소할 수 있습니다. 누가 취소했는지 모두에게 표시됩니다. 시간이 지나면 메시지는 그대로 유지됩니다.",
+  "chat.policy.takeBack.recallMeans":
+    "작성자는 제한 시간 내에 보내기를 취소할 수 있습니다. 누가 취소했는지 모두에게 표시됩니다. 시간이 지나면 메시지는 그대로 유지됩니다.",
   "chat.policy.takeBack.windowLabel": "보내기 취소 제한 시간",
   "chat.policy.takeBack.windowUnit": "보내기 취소 제한 시간 단위",
   "chat.policy.takeBack.unitMinutes": "분",
@@ -1156,11 +1199,15 @@ export default {
   "chat.policy.takeBack.windowHint": "2분~7일 사이로 설정하세요(기본값 24시간).",
   "chat.policy.takeBack.reeditLabel": "작성자가 보내기를 취소한 텍스트를 다시 수정하도록 허용",
   "chat.policy.takeBack.reeditMinutesLabel": "다시 수정할 수 있는 시간(분, 1~60)",
-  "chat.policy.takeBack.note": "스페이스 관리자는 계속해서 언제든지 모든 메시지를 삭제할 수 있습니다. 보내기를 취소한 메시지에도 보관 규칙과 법적 보존 조치가 적용됩니다. 변경사항은 지금부터 적용됩니다.",
+  "chat.policy.takeBack.note":
+    "스페이스 관리자는 계속해서 언제든지 모든 메시지를 삭제할 수 있습니다. 보내기를 취소한 메시지에도 보관 규칙과 법적 보존 조치가 적용됩니다. 변경사항은 지금부터 적용됩니다.",
   "chat.policy.takeBack.helpSummary": "삭제 및 보내기 취소 모드 정보",
-  "chat.policy.takeBack.helpModes": "삭제는 Google Chat과 같은 방식입니다. 작성자는 언제든지 자신의 메시지를 삭제할 수 있으며 다른 사용자에게는 ‘메시지 삭제됨’이라고 표시됩니다. 보내기 취소는 WeChat, Feishu, DingTalk과 같은 방식입니다. 작성자는 제한 시간 내에만 보내기를 취소할 수 있으며 누가 취소했는지 모두에게 표시됩니다. 모드를 바꿔도 이전 메시지는 변경되지 않습니다.",
-  "chat.policy.takeBack.helpDefaults": "기본값은 일반적인 업무 관행을 따릅니다. 24시간(1,440분)은 Feishu의 조직 기본값과 같고 최소 2분과 다시 수정할 수 있는 시간 5분은 WeChat과 같습니다. 최대 7일(10,080분)까지 설정할 수 있습니다.",
-  "chat.policy.takeBack.helpGuide": "보관, 법적 보존, 플랫폼 간 브리지에서의 보내기 취소에 대한 자세한 내용은 채팅 관리자 가이드를 참조하세요.",
+  "chat.policy.takeBack.helpModes":
+    "삭제는 Google Chat과 같은 방식입니다. 작성자는 언제든지 자신의 메시지를 삭제할 수 있으며 다른 사용자에게는 ‘메시지 삭제됨’이라고 표시됩니다. 보내기 취소는 WeChat, Feishu, DingTalk과 같은 방식입니다. 작성자는 제한 시간 내에만 보내기를 취소할 수 있으며 누가 취소했는지 모두에게 표시됩니다. 모드를 바꿔도 이전 메시지는 변경되지 않습니다.",
+  "chat.policy.takeBack.helpDefaults":
+    "기본값은 일반적인 업무 관행을 따릅니다. 24시간(1,440분)은 Feishu의 조직 기본값과 같고 최소 2분과 다시 수정할 수 있는 시간 5분은 WeChat과 같습니다. 최대 7일(10,080분)까지 설정할 수 있습니다.",
+  "chat.policy.takeBack.helpGuide":
+    "보관, 법적 보존, 플랫폼 간 브리지에서의 보내기 취소에 대한 자세한 내용은 채팅 관리자 가이드를 참조하세요.",
   "chat.dropFilesHint": "파일을 놓아 첨부",
   "chat.attachmentsQueue": "대기 중인 첨부파일",
   "chat.upload.ready": "준비됨",
@@ -1184,7 +1231,8 @@ export default {
   "chat.media.playVideo": "동영상 {name} 재생",
   "chat.media.closeVideo": "동영상 플레이어 닫기",
   "chat.media.videoError": "이 브라우저에서 이 동영상을 재생할 수 없습니다.",
-  "chat.media.videoNoRange": "이 동영상 소스에서는 재생 위치를 이동할 수 없습니다. 모든 재생 기능을 사용하려면 드라이브에서 여세요.",
+  "chat.media.videoNoRange":
+    "이 동영상 소스에서는 재생 위치를 이동할 수 없습니다. 모든 재생 기능을 사용하려면 드라이브에서 여세요.",
   "chat.pinned": "고정됨",
   "chat.pin": "고정",
   "chat.pinConversation": "대화 고정",
@@ -1198,7 +1246,8 @@ export default {
   "chat.searchType.file": "파일",
   "chat.clearHistory.action": "내 채팅 기록 지우기",
   "chat.clearHistory.title": "{name}의 기록을 지울까요?",
-  "chat.clearHistory.text": "모든 기기에서 본인에게 보이는 이 대화의 기록만 지워집니다. 다른 멤버의 기록은 유지되며 이후 새 메시지는 정상적으로 표시됩니다.",
+  "chat.clearHistory.text":
+    "모든 기기에서 본인에게 보이는 이 대화의 기록만 지워집니다. 다른 멤버의 기록은 유지되며 이후 새 메시지는 정상적으로 표시됩니다.",
   "chat.clearHistory.confirm": "기록 지우기",
   "chat.edit.disabled": "조직에서 보낸 메시지 수정을 허용하지 않습니다.",
   "chat.edit.expiredMinutes": "메시지를 보낸 후 {count, number}분 이내에 수정할 수 있습니다",
@@ -1213,16 +1262,19 @@ export default {
   "chat.policy.windows.editWindowMinutes": "수정 제한 시간(분, 0 = 무제한, 최대 10080)",
   "chat.policy.windows.deleteEnabled": "작성자가 보낸 메시지를 삭제하도록 허용",
   "chat.policy.windows.deleteWindowMinutes": "삭제 제한 시간(분, 0 = 무제한, 최대 10080)",
-  "chat.policy.windows.note": "스페이스 관리자와 조직 관리자는 계속해서 시간 제한 없이 다른 멤버의 메시지를 관리할 수 있습니다.",
+  "chat.policy.windows.note":
+    "스페이스 관리자와 조직 관리자는 계속해서 시간 제한 없이 다른 멤버의 메시지를 관리할 수 있습니다.",
   "chat.why.ephemeral": "메시지가 사라지는 일반 텍스트 대화에서는 이 작업을 사용할 수 없습니다.",
   "chat.why.ephemeralOff": "조직에서 메시지가 사라지는 대화를 사용 중지했습니다.",
   "chat.why.ephemeralEnded": "메시지가 사라지는 이 대화는 종료되었습니다.",
   "chat.why.notEphemeral": "메시지가 사라지는 대화만 양쪽에서 동시에 종료할 수 있습니다.",
-  "chat.notice.ephemeralTimer": "{by}님이 이후 메시지가 읽은 후 {read} 뒤에, 읽지 않으면 {unread} 뒤에 사라지도록 설정했습니다",
+  "chat.notice.ephemeralTimer":
+    "{by}님이 이후 메시지가 읽은 후 {read} 뒤에, 읽지 않으면 {unread} 뒤에 사라지도록 설정했습니다",
   "chat.notice.ephemeralEnded": "{by}님이 양쪽 모두의 메시지가 사라지는 대화를 종료했습니다",
   "chat.ephemeral.start": "메시지가 사라지는 채팅 시작",
   "chat.ephemeral.dialogTitle": "메시지가 사라지는 채팅 시작",
-  "chat.ephemeral.dialogLead": "일반 다이렉트 메시지와 별개의 일대일 일반 텍스트 대화입니다. 메시지는 읽은 후 또는 읽지 않은 채로 일정 시간이 지나면 자동으로 사라집니다.",
+  "chat.ephemeral.dialogLead":
+    "일반 다이렉트 메시지와 별개의 일대일 일반 텍스트 대화입니다. 메시지는 읽은 후 또는 읽지 않은 채로 일정 시간이 지나면 자동으로 사라집니다.",
   "chat.ephemeral.personLabel": "받는 사람",
   "chat.ephemeral.readTimerLabel": "읽은 후 사라지는 시간(초)",
   "chat.ephemeral.unreadLifetimeLabel": "읽지 않을 때 사라지는 시간(초)",
@@ -1234,14 +1286,17 @@ export default {
   "chat.ephemeral.notificationBody": "사라지는 새 메시지",
   "chat.ephemeral.bannerTimers": "읽은 후 {read} 뒤에 사라짐 · 읽지 않으면 {unread} 뒤에 사라짐",
   "chat.ephemeral.bannerEndRights": "참여자 중 누구나 양쪽의 채팅을 종료할 수 있습니다.",
-  "chat.ephemeral.bannerLimits": "메시지가 사라져도 스크린샷이나 백업을 막거나 이미 복사한 텍스트를 삭제할 수는 없습니다.",
-  "chat.ephemeral.endedBanner": "양쪽 모두에서 메시지가 사라지는 이 대화가 종료되었습니다. 더 이상 메시지를 보낼 수 없습니다.",
+  "chat.ephemeral.bannerLimits":
+    "메시지가 사라져도 스크린샷이나 백업을 막거나 이미 복사한 텍스트를 삭제할 수는 없습니다.",
+  "chat.ephemeral.endedBanner":
+    "양쪽 모두에서 메시지가 사라지는 이 대화가 종료되었습니다. 더 이상 메시지를 보낼 수 없습니다.",
   "chat.ephemeral.timersAction": "타이머",
   "chat.ephemeral.timersTitle": "메시지 자동 삭제 타이머 변경",
   "chat.ephemeral.timersNote": "변경사항은 이후 메시지에만 적용됩니다. 기존 메시지는 원래 예정된 시간에 사라집니다.",
   "chat.ephemeral.endAction": "양쪽 모두 종료",
   "chat.ephemeral.endTitle": "메시지가 사라지는 채팅을 양쪽 모두 종료할까요?",
-  "chat.ephemeral.endText": "이 대화를 종료하면 즉시 메시지를 더 이상 보낼 수 없으며 이 대화의 메시지가 양쪽에서 삭제됩니다. {name}님과 나눈 일반 다이렉트 메시지에는 영향이 없습니다.",
+  "chat.ephemeral.endText":
+    "이 대화를 종료하면 즉시 메시지를 더 이상 보낼 수 없으며 이 대화의 메시지가 양쪽에서 삭제됩니다. {name}님과 나눈 일반 다이렉트 메시지에는 영향이 없습니다.",
   "chat.ephemeral.countdownRead": "{remaining} 후 사라짐",
   "chat.ephemeral.countdownUnread": "읽지 않음 · {remaining} 남음",
   "chat.ephemeral.plainTextPlaceholder": "{name}님에게 보낼 사라지는 일반 텍스트 메시지 작성",
@@ -1257,7 +1312,8 @@ export default {
   "chat.policy.ephemeral.minUnread": "읽지 않은 메시지 최소 보관 시간(초)",
   "chat.policy.ephemeral.defaultUnread": "읽지 않은 메시지 기본 보관 시간(초)",
   "chat.policy.ephemeral.maxUnread": "읽지 않은 메시지 최대 보관 시간(초)",
-  "chat.policy.ephemeral.note": "기본적으로 꺼져 있습니다. 메시지가 사라지는 대화는 일반 다이렉트 메시지와 별개이며 일반 텍스트만 허용합니다. 유효한 법적 보존 조치와 보관 규칙이 항상 적용됩니다.",
+  "chat.policy.ephemeral.note":
+    "기본적으로 꺼져 있습니다. 메시지가 사라지는 대화는 일반 다이렉트 메시지와 별개이며 일반 텍스트만 허용합니다. 유효한 법적 보존 조치와 보관 규칙이 항상 적용됩니다.",
   "chat.useAsEvidence": "프로젝트에 추가…",
   "chat.removeLinkPreview": "링크 미리보기 삭제",
   "chat.preview.card": "[{kind}] {title}",
@@ -1302,7 +1358,8 @@ export default {
   "chat.linkPreview.card": "링크 미리보기: {title}",
   "chat.linkPreview.remove": "링크 미리보기 삭제",
   "chat.settings.outsideLinkPreviews": "내가 보내는 외부 링크 미리보기",
-  "chat.settings.outsideLinkPreviewsHint": "보내는 외부 https 링크의 미리보기 카드를 표시합니다. 끄면 링크만 표시됩니다.",
+  "chat.settings.outsideLinkPreviewsHint":
+    "보내는 외부 https 링크의 미리보기 카드를 표시합니다. 끄면 링크만 표시됩니다.",
   "chat.style.title": "메시지 스타일",
   "chat.style.help": "브라우저와 데스크톱 앱에서 메시지가 표시되는 방식입니다.",
   "chat.style.preset": "스타일",
@@ -1335,7 +1392,8 @@ export default {
   "chat.style.compactHint": "이름은 그룹에서만, 시간은 메시지를 가리킬 때 표시합니다.",
   "chat.style.locked": "조직에서 메시지 스타일을 설정합니다.",
   "chat.style.kept": "내 스타일은 보관되며 다시 선택할 수 있게 되면 돌아옵니다.",
-  "chat.style.from": "{level, select, person {내가 선택한 스타일입니다.} group {내 그룹에 설정되어 있습니다.} department {부서에서 설정했습니다.} organization {조직에서 설정했습니다.} deployment {이 워크스페이스에 설정되어 있습니다.} other {워크스페이스 인터페이스를 따릅니다.}}",
+  "chat.style.from":
+    "{level, select, person {내가 선택한 스타일입니다.} group {내 그룹에 설정되어 있습니다.} department {부서에서 설정했습니다.} organization {조직에서 설정했습니다.} deployment {이 워크스페이스에 설정되어 있습니다.} other {워크스페이스 인터페이스를 따릅니다.}}",
   "chat.style.reset": "기본 스타일 사용",
   "chat.style.preview": "그룹 대화 미리보기",
   "chat.style.sampleName": "임하나",
@@ -1351,7 +1409,8 @@ export default {
   "chat.style.admin.personal": "사용자가 직접 스타일을 선택하도록 허용",
   "chat.style.admin.personalHint": "사용 중지하면 적용 대상 모두에게 위 스타일이 표시됩니다.",
   "chat.style.admin.personalDefault": "사용 중지하지 않는 한 사용 설정됩니다.",
-  "chat.style.admin.from": "{level, select, here {여기에서 설정했습니다.} group {그룹에서 상속되었습니다.} department {상위 부서에서 상속되었습니다.} organization {조직에서 상속되었습니다.} deployment {이 워크스페이스에 설정되어 있습니다.} other {워크스페이스 인터페이스를 따릅니다.}}",
+  "chat.style.admin.from":
+    "{level, select, here {여기에서 설정했습니다.} group {그룹에서 상속되었습니다.} department {상위 부서에서 상속되었습니다.} organization {조직에서 상속되었습니다.} deployment {이 워크스페이스에 설정되어 있습니다.} other {워크스페이스 인터페이스를 따릅니다.}}",
   "chat.style.admin.inherit": "상속",
   "chat.style.admin.inheritStyle": "메시지 스타일 상속",
   "chat.style.admin.inheritPersonal": "스타일 선택 허용 여부 상속",
@@ -1503,5 +1562,5 @@ export default {
   "chat.secretary.invalidPost": "비서가 카드를 만들지 못했습니다. 다시 요청하세요.",
   "chat.widget.messages.description": "받은 메시지를 사람마다 말풍선 하나로 보여 주며, 그 자리에서 답장할 수 있습니다.",
   "chat.widget.messages.label": "채팅",
-  "chat.shared.commenter": "댓글 가능"
+  "chat.shared.commenter": "댓글 가능",
 };

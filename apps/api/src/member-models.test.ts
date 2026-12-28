@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
+import { accountsServer, turnOnWithDefaults } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const setting = "models.policy.memberKeys";
 const model = "grok-4.3";
@@ -13,10 +14,14 @@ interface State {
   active?: { ticket: string; preset: string; model: string };
 }
 
-test("personal model keys stay with one member, one policy revision and one explicit chat (AI-04, AI-06)", async t => {
+test("personal model keys stay with one member, one policy revision and one explicit chat (AI-04, AI-06)", async (t) => {
   const app = await accountsServer(t, {
-    WORKSPACE_MODULES: "files,drive,office,admin,organization,authorization,localization,notifications,models,automation,copilot",
-    WORKSPACE_DATABASE: "sqlite", WORKSPACE_TESTING: "1", WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50",
+    WORKSPACE_MODULES:
+      "files,drive,office,admin,organization,authorization,localization,notifications,models,automation,copilot",
+    WORKSPACE_DATABASE: "sqlite",
+    WORKSPACE_TESTING: "1",
+    WORKSPACE_WORKER: "embedded",
+    WORKSPACE_WORKER_INTERVAL: "50",
   });
   await app.database.accounts.addAdministrator("ada@example.com", Date.now());
   const owner = await app.person("ada", "owner");
@@ -34,7 +39,10 @@ test("personal model keys stay with one member, one policy revision and one expl
     if (String(target) === "https://enterprise.example/v1/models") return Response.json({ data: [{ id: "gpt-4.1" }] });
     calls++;
     assert.equal(init.redirect, "error");
-    assert.equal(init.headers && Object.entries(init.headers).find(([name]) => name.toLowerCase() === "authorization")?.[1], "Bearer " + key);
+    assert.equal(
+      init.headers && Object.entries(init.headers).find(([name]) => name.toLowerCase() === "authorization")?.[1],
+      "Bearer " + key,
+    );
     if (String(target) === "https://api.grok.com/v1/models") return Response.json({ data: [{ id: model }] });
     assert.equal(String(target), "https://api.grok.com/v1/chat/completions");
     const request = JSON.parse(String(init.body));
@@ -43,7 +51,10 @@ test("personal model keys stay with one member, one policy revision and one expl
     await held?.();
     if (broken) return Response.json({ error: { message: key } }, { status: 401 });
     return Response.json({
-      id: "chatcmpl-test", created: 1, model, object: "chat.completion",
+      id: "chatcmpl-test",
+      created: 1,
+      model,
+      object: "chat.completion",
       choices: [{ index: 0, message: { role: "assistant", content: "OK" }, finish_reason: "stop" }],
       usage: { prompt_tokens: 4, completion_tokens: 1, total_tokens: 5 },
     });
@@ -65,7 +76,11 @@ test("personal model keys stay with one member, one policy revision and one expl
   async function allow(value: string[]) {
     await ok("admin.setting.change", { key: setting, value, expectedVersion: version++ });
   }
-  const { id } = await ok<{ id: string }>("models.connection.create", { preset: "openai-compatible", address: "https://enterprise.example/v1", key: "enterprise" });
+  const { id } = await ok<{ id: string }>("models.connection.create", {
+    preset: "openai-compatible",
+    address: "https://enterprise.example/v1",
+    key: "enterprise",
+  });
   await ok("models.connection.test", { id });
   await ok("models.default.set", { kind: "chat", model: { connection: id, model: "gpt-4.1" } });
   const enable = () => turnOnWithDefaults((cap, input) => app.capability(cap, input, owner), ["copilot.assistant"]);
@@ -97,7 +112,10 @@ test("personal model keys stay with one member, one policy revision and one expl
   assert.equal(calls, count);
   assert.deepEqual(await ok("models.key.ask", input, member), { text: "OK" });
   assert.equal(requests.at(-1)?.tools, undefined);
-  assert.deepEqual(requests.at(-1)?.messages.map(m => m.role), ["system", "user"]);
+  assert.deepEqual(
+    requests.at(-1)?.messages.map((m) => m.role),
+    ["system", "user"],
+  );
   assert.equal(requests.at(-1)?.messages[1].content, marker);
   assert.doesNotMatch(JSON.stringify(requests), /grace|enterprise|default|workspace_skills/);
   broken = true;
@@ -116,12 +134,19 @@ test("personal model keys stay with one member, one policy revision and one expl
   const prompt = "Say OK.";
   await denied("copilot.personal.start", { memberTicket: custom, prompt, session: "enterprise-session" });
   await denied("copilot.personal.start", { memberTicket: custom, prompt, attachments: ["office"] });
-  const run = await ok<{ id: string; session: string }>("copilot.personal.start", { memberTicket: custom, prompt }, member);
-  await t.waitFor(async () => (await ok<{ run: { state: string } }>("copilot.run.read", { id: run.id }, member)).run.state === "done", { timeout: 10_000 });
+  const run = await ok<{ id: string; session: string }>(
+    "copilot.personal.start",
+    { memberTicket: custom, prompt },
+    member,
+  );
+  await t.waitFor(
+    async () => (await ok<{ run: { state: string } }>("copilot.run.read", { id: run.id }, member)).run.state === "done",
+    { timeout: 10_000 },
+  );
   await denied("copilot.run.start", { session: run.session, prompt });
-  const tools = requests.at(-1)?.tools?.map(tool => tool.function.name) ?? [];
+  const tools = requests.at(-1)?.tools?.map((tool) => tool.function.name) ?? [];
   assert.ok(tools.includes("drive_file_search"));
-  assert.ok(tools.every(name => /^drive_file_(list|search|read)$/.test(name)));
+  assert.ok(tools.every((name) => /^drive_file_(list|search|read)$/.test(name)));
   await ok("organization.group.member.remove", { id: group.id, kind: "user", member: "grace" });
   await denied("copilot.personal.start", { memberTicket: custom, prompt });
   await allow(["full", "everyone", "provider:grok"]);

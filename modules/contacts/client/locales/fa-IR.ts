@@ -7,7 +7,8 @@ export default {
   "contacts.address": "سطرهای نشانی",
   "contacts.admin.allOrg": "کل سازمان",
   "contacts.admin.ask": "پرسش از دستیار من",
-  "contacts.admin.askPrompt": "برای سامان‌دهی مخاطبان خارجی مشترک کمکم کن. فهرست و افراد مجاز به مشاهده را از من بپرس، موارد تکراری را بررسی کن و پیش‌نمایش نشان بده. قبل از افزودن هر مورد منتظر تأیید من بمان.",
+  "contacts.admin.askPrompt":
+    "برای سامان‌دهی مخاطبان خارجی مشترک کمکم کن. فهرست و افراد مجاز به مشاهده را از من بپرس، موارد تکراری را بررسی کن و پیش‌نمایش نشان بده. قبل از افزودن هر مورد منتظر تأیید من بمان.",
   "contacts.admin.contacts.external.name": "مخاطبین",
   "contacts.admin.create": "افزودن مخاطب بیرونی",
   "contacts.admin.csv": "درون‌ریزی CSV",
@@ -17,15 +18,18 @@ export default {
   "contacts.admin.csvDone": "{count} مخاطب اضافه و {duplicates} مورد تکراری نادیده گرفته شد.",
   "contacts.admin.csvFile": "فایل CSV",
   "contacts.admin.csvInvalid": "سرستون‌های CSV، مشخصات مخاطبان و حجم فایل را بررسی و دوباره تلاش کنید.",
-  "contacts.admin.csvLimit": "فایل CSV از Google Contacts یا Outlook با حداکثر ۵۰۰ مخاطب و حجم ۵۱۲ کیبی‌بایت انتخاب کنید. پیش از درون‌ریزی تأیید کنید چه کسانی می‌توانند مخاطبان را ببینند.",
+  "contacts.admin.csvLimit":
+    "فایل CSV از Google Contacts یا Outlook با حداکثر ۵۰۰ مخاطب و حجم ۵۱۲ کیبی‌بایت انتخاب کنید. پیش از درون‌ریزی تأیید کنید چه کسانی می‌توانند مخاطبان را ببینند.",
   "contacts.admin.csvPreview": "پیش‌نمایش درون‌ریزی",
-  "contacts.admin.csvSummary": "تعداد افزودنی‌ها: {count}، موارد تکراری نادیده‌گرفته‌شده: {duplicates}. حداکثر پنج مورد نمایش داده می‌شود.",
+  "contacts.admin.csvSummary":
+    "تعداد افزودنی‌ها: {count}، موارد تکراری نادیده‌گرفته‌شده: {duplicates}. حداکثر پنج مورد نمایش داده می‌شود.",
   "contacts.admin.delete": "حذف مخاطب بیرونی",
   "contacts.admin.deleteConfirm": "مخاطب بیرونی مشترک «{name}» حذف شود؟",
   "contacts.admin.deleted": "مخاطب بیرونی مشترک حذف شد.",
   "contacts.admin.departments": "بخش‌هایی که می‌توانند ببینند (برای کل سازمان هیچ گزینه‌ای را علامت نزنید)",
   "contacts.admin.edit": "ویرایش مخاطب بیرونی",
-  "contacts.admin.lead": "مخاطبان بیرونی (تأمین‌کنندگان، شرکا و مشتریان) در دسترس کل سازمان در PeoplePicker و مخاطبان را مدیریت کنید.",
+  "contacts.admin.lead":
+    "مخاطبان بیرونی (تأمین‌کنندگان، شرکا و مشتریان) در دسترس کل سازمان در PeoplePicker و مخاطبان را مدیریت کنید.",
   "contacts.admin.moreContacts": "بارگیری مخاطبان بیشتر",
   "contacts.admin.saved": "مخاطب بیرونی مشترک ذخیره شد.",
   "contacts.admin.title": "مخاطبان خارجی مشترک",
@@ -201,5 +205,5 @@ export default {
   "contacts.undo": "واگرد",
   "contacts.vcard": "‏vCard واردشده",
   "contacts.video": "ویدیو",
-  "contacts.year": "سال (اختیاری)"
+  "contacts.year": "سال (اختیاری)",
 };

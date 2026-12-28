@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { readConfig } from "@open-workspace/server-core/config";
 import { initializeLanHttps } from "@open-workspace/server-core/tls/lan";
-import { createMonitoring } from "./monitoring.ts";
 import { CONTENT_TYPE } from "./metrics.ts";
+import { createMonitoring } from "./monitoring.ts";
 import { accountsServer } from "./testing.ts";
 
 /*
@@ -27,13 +27,74 @@ const REPO_ROOT = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const MODULES = "organization,authorization,admin,files,drive,office,exchange";
 
 const PROMQL_KEYWORDS = new Set([
-  "and", "or", "unless", "by", "without", "on", "ignoring", "group_left", "group_right", "bool", "offset",
-  "sum", "min", "max", "avg", "group", "stddev", "stdvar", "count", "count_values", "bottomk", "topk", "quantile", "limitk", "limit_ratio",
-  "rate", "irate", "increase", "delta", "idelta", "deriv", "predict_linear", "resets", "changes",
-  "histogram_quantile", "histogram_count", "histogram_sum", "histogram_fraction",
-  "clamp", "clamp_min", "clamp_max", "abs", "ceil", "floor", "round", "sqrt", "exp", "ln", "log2", "log10",
-  "absent", "absent_over_time", "present_over_time", "avg_over_time", "min_over_time", "max_over_time", "sum_over_time", "count_over_time",
-  "scalar", "vector", "time", "timestamp", "label_replace", "label_join", "sort", "sort_desc", "inf", "nan",
+  "and",
+  "or",
+  "unless",
+  "by",
+  "without",
+  "on",
+  "ignoring",
+  "group_left",
+  "group_right",
+  "bool",
+  "offset",
+  "sum",
+  "min",
+  "max",
+  "avg",
+  "group",
+  "stddev",
+  "stdvar",
+  "count",
+  "count_values",
+  "bottomk",
+  "topk",
+  "quantile",
+  "limitk",
+  "limit_ratio",
+  "rate",
+  "irate",
+  "increase",
+  "delta",
+  "idelta",
+  "deriv",
+  "predict_linear",
+  "resets",
+  "changes",
+  "histogram_quantile",
+  "histogram_count",
+  "histogram_sum",
+  "histogram_fraction",
+  "clamp",
+  "clamp_min",
+  "clamp_max",
+  "abs",
+  "ceil",
+  "floor",
+  "round",
+  "sqrt",
+  "exp",
+  "ln",
+  "log2",
+  "log10",
+  "absent",
+  "absent_over_time",
+  "present_over_time",
+  "avg_over_time",
+  "min_over_time",
+  "max_over_time",
+  "sum_over_time",
+  "count_over_time",
+  "scalar",
+  "vector",
+  "time",
+  "timestamp",
+  "label_replace",
+  "label_join",
+  "sort",
+  "sort_desc",
+  "inf",
+  "nan",
 ]);
 
 /** Extracts every PromQL metric name referenced in an expression. */
@@ -76,7 +137,10 @@ function extractAlertExpressions(yamlText: string): { alerts: string[]; expressi
       const block: string[] = [];
       for (let j = i + 1; j < lines.length; j += 1) {
         const line = lines[j];
-        if (line.trim() === "") { block.push(""); continue; }
+        if (line.trim() === "") {
+          block.push("");
+          continue;
+        }
         const lineIndent = /^(\s*)/.exec(line)![1].length;
         if (lineIndent <= indent) break;
         block.push(line.trim());
@@ -97,7 +161,8 @@ function parsePrometheusExposition(text: string): {
 } {
   const families = new Map<string, string>();
   const emittedMetricNames = new Set<string>();
-  const sampleLine = /^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{((?:[a-zA-Z_][a-zA-Z0-9_]*="(?:\\.|[^"\\])*"(?:,[a-zA-Z_][a-zA-Z0-9_]*="(?:\\.|[^"\\])*")*)?)\})?\s+(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[+-]Inf|NaN)$/;
+  const sampleLine =
+    /^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{((?:[a-zA-Z_][a-zA-Z0-9_]*="(?:\\.|[^"\\])*"(?:,[a-zA-Z_][a-zA-Z0-9_]*="(?:\\.|[^"\\])*")*)?)\})?\s+(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[+-]Inf|NaN)$/;
   for (const line of text.split("\n")) {
     if (!line.trim()) continue;
     if (line.startsWith("# HELP ")) continue;
@@ -125,11 +190,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const pg = engine === "postgres" ? await startTestPostgres() : undefined;
     if (pg) t.after(() => pg.stop());
     const dbUrl = pg ? await pg.database() : undefined;
-    const stores: Record<string, string> = dbUrl ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: dbUrl } : {};
+    const stores: Record<string, string> = dbUrl
+      ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: dbUrl }
+      : {};
 
     // Start a tiny stand-in optional media service answering GET /health/ready.
     const mediaStub = createServer((req, res) => {
-      if (req.url === "/health/ready") res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ready: true }));
+      if (req.url === "/health/ready")
+        res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ready: true }));
       else res.writeHead(404).end();
     });
     await new Promise<void>((resolveReady) => mediaStub.listen(0, "127.0.0.1", () => resolveReady()));
@@ -152,22 +220,25 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Insert one undispatched outbox event aged 5 seconds to verify live outbox lag reporting.
     const fiveSecondsAgo = Date.now() - 5_000;
-    await ws.database.work.outbox.add({
-      specversion: "1.0",
-      id: randomUUID(),
-      source: "/workspaces/default/modules/workspace",
-      type: "workspace.task.ended",
-      typeversion: 1,
-      workspace: "default",
-      module: "workspace",
-      datacontenttype: "application/json",
-      actorid: "ada",
-      actorkind: "person",
-      time: new Date(fiveSecondsAgo).toISOString(),
-      requestid: "bp48-req",
-      correlationid: "bp48-corr",
-      data: { id: "t-1", queue: "capabilities", state: "done" },
-    }, fiveSecondsAgo);
+    await ws.database.work.outbox.add(
+      {
+        specversion: "1.0",
+        id: randomUUID(),
+        source: "/workspaces/default/modules/workspace",
+        type: "workspace.task.ended",
+        typeversion: 1,
+        workspace: "default",
+        module: "workspace",
+        datacontenttype: "application/json",
+        actorid: "ada",
+        actorkind: "person",
+        time: new Date(fiveSecondsAgo).toISOString(),
+        requestid: "bp48-req",
+        correlationid: "bp48-corr",
+        data: { id: "t-1", queue: "capabilities", state: "done" },
+      },
+      fiveSecondsAgo,
+    );
 
     // Create three callers: deployment admin, organization admin (non-deployment), and regular member.
     await ws.database.accounts.addAdministrator("ada@example.com", Date.now());
@@ -197,7 +268,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
       services: { covers: "not_configured", recording: "not_configured", media: "ready" },
     });
     const readyzRaw = JSON.stringify(readyz.body);
-    for (const leaked of [metricsToken, secretKey, dbUrl ?? "postgres://", `127.0.0.1:${mediaPort}`, "ada@example.com", "grace@example.com"]) {
+    for (const leaked of [
+      metricsToken,
+      secretKey,
+      dbUrl ?? "postgres://",
+      `127.0.0.1:${mediaPort}`,
+      "ada@example.com",
+      "grace@example.com",
+    ]) {
       assert.ok(!readyzRaw.includes(leaked), `/readyz must not leak ${leaked}`);
     }
 
@@ -223,7 +301,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     }
     assert.equal(snap.storage.kind, "local");
     assert.equal(snap.storage.state, "up");
-    assert.ok(snap.storage.disk && snap.storage.disk.totalBytes > 0 && snap.storage.disk.usageRatio >= 0 && snap.storage.disk.usageRatio <= 1);
+    assert.ok(
+      snap.storage.disk &&
+        snap.storage.disk.totalBytes > 0 &&
+        snap.storage.disk.usageRatio >= 0 &&
+        snap.storage.disk.usageRatio <= 1,
+    );
     assert.equal(snap.bus.kind, "memory");
     assert.equal(snap.bus.state, "up");
     assert.equal(snap.worker.state, "disabled");
@@ -233,17 +316,38 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(snap.tls.certificates.length, 1);
     assert.equal(snap.tls.certificates[0].source, "lan");
     assert.ok(snap.tls.certificates[0].expiresInSeconds > 80 * 86400);
-    assert.ok(snap.process.residentMemoryBytes > 0 && snap.process.heapUsedBytes > 0 && snap.process.heapTotalBytes > 0);
+    assert.ok(
+      snap.process.residentMemoryBytes > 0 && snap.process.heapUsedBytes > 0 && snap.process.heapTotalBytes > 0,
+    );
     assert.equal(snap.metricsEndpointEnabled, true);
     const snapRaw = JSON.stringify(snap);
-    for (const leaked of [metricsToken, secretKey, dbUrl ?? "postgres://", `127.0.0.1:${mediaPort}`, "ada@example.com"]) {
+    for (const leaked of [
+      metricsToken,
+      secretKey,
+      dbUrl ?? "postgres://",
+      `127.0.0.1:${mediaPort}`,
+      "ada@example.com",
+    ]) {
       assert.ok(!snapRaw.includes(leaked), `admin.monitoring.health.get must not leak ${leaked}`);
     }
 
     // Also verify admin.monitoring.health.get over MCP once administration over MCP is enabled.
-    assert.equal((await ws.capability("admin.setting.change", { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 }, deployAdmin)).status, 200);
+    assert.equal(
+      (
+        await ws.capability(
+          "admin.setting.change",
+          { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 },
+          deployAdmin,
+        )
+      ).status,
+      200,
+    );
     const adminApp = await ws.app("Monitoring CLI", deployAdmin, "read write administer");
-    const mcpAnswer = await ws.mcp("tools/call", { name: "admin_monitoring_health_get", arguments: {} }, adminApp.headers);
+    const mcpAnswer = await ws.mcp(
+      "tools/call",
+      { name: "admin_monitoring_health_get", arguments: {} },
+      adminApp.headers,
+    );
     assert.equal(mcpAnswer.status, 200);
     assert.equal(mcpAnswer.body.result.isError, undefined, JSON.stringify(mcpAnswer.body));
     const mcpSnap = JSON.parse(mcpAnswer.body.result.content[0].text);
@@ -251,9 +355,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(mcpSnap.database.engine, engine);
 
     // 4. Prometheus /metrics endpoint: auth enforcement, valid 0.0.4 syntax, required metrics, zero secrets/PII.
-    const metricsUrl = (await ws.server.notes()).map((note) => /Metrics for Prometheus at (http:\S+\/metrics)\./.exec(note)?.[1]).find(Boolean);
+    const metricsUrl = (await ws.server.notes())
+      .map((note) => /Metrics for Prometheus at (http:\S+\/metrics)\./.exec(note)?.[1])
+      .find(Boolean);
     assert.ok(metricsUrl, "server notes advertise the Prometheus listener URL");
-    assert.equal((await ws.call("GET", "/metrics", undefined, deployAdmin)).status, 404, "main API port does not expose /metrics");
+    assert.equal(
+      (await ws.call("GET", "/metrics", undefined, deployAdmin)).status,
+      404,
+      "main API port does not expose /metrics",
+    );
     assert.equal((await fetch(metricsUrl!)).status, 401);
     assert.equal((await fetch(metricsUrl!, { headers: { authorization: "Bearer wrong-token" } })).status, 401);
 
@@ -272,7 +382,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.match(metricsText, /^workspace_storage_disk_total_bytes \d+/m);
     assert.match(metricsText, /^workspace_storage_disk_used_bytes \d+/m);
     assert.match(metricsText, /^workspace_storage_disk_available_bytes \d+/m);
-    assert.match(metricsText, /^workspace_storage_disk_usage_ratio 0(?:\.\d+)?$|^workspace_storage_disk_usage_ratio 1$/m);
+    assert.match(
+      metricsText,
+      /^workspace_storage_disk_usage_ratio 0(?:\.\d+)?$|^workspace_storage_disk_usage_ratio 1$/m,
+    );
     assert.match(metricsText, /^workspace_outbox_undispatched [1-9]\d*$/m);
     assert.match(metricsText, /^workspace_outbox_lag_seconds [4-9]|^workspace_outbox_lag_seconds [1-9]\d+/m);
     assert.match(metricsText, /^workspace_tls_certificates_active 1$/m);
@@ -283,7 +396,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.match(metricsText, /^process_resident_memory_bytes \d+$/m);
 
     // No secrets, tokens, DB passwords, or user identifiers in Prometheus output.
-    for (const sensitive of [metricsToken, secretKey, dbUrl ?? "postgres://", "ada@example.com", "grace@example.com", "lin@example.com", deployAdmin.cookie.split("=")[1]]) {
+    for (const sensitive of [
+      metricsToken,
+      secretKey,
+      dbUrl ?? "postgres://",
+      "ada@example.com",
+      "grace@example.com",
+      "lin@example.com",
+      deployAdmin.cookie.split("=")[1],
+    ]) {
       assert.ok(!metricsText.includes(sensitive), `/metrics must not expose ${sensitive.slice(0, 10)}…`);
     }
 
@@ -307,19 +428,32 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const alertMetrics = new Set(alertExprs.flatMap(extractPromqlMetrics));
     assert.ok(alertMetrics.size >= 10, "expected alerts.yml to reference >= 10 distinct metrics");
     for (const metric of alertMetrics) {
-      assert.ok(emittedMetricNames.has(metric), `alerts.yml references metric "${metric}" which is not emitted by /metrics`);
+      assert.ok(
+        emittedMetricNames.has(metric),
+        `alerts.yml references metric "${metric}" which is not emitted by /metrics`,
+      );
     }
 
-    const dashboardJson = JSON.parse(readFileSync(resolve(REPO_ROOT, "deploy/monitoring/grafana-dashboard.json"), "utf8")) as {
+    const dashboardJson = JSON.parse(
+      readFileSync(resolve(REPO_ROOT, "deploy/monitoring/grafana-dashboard.json"), "utf8"),
+    ) as {
       title: string;
       panels: { type: string; targets?: { expr?: string }[] }[];
     };
     assert.ok(dashboardJson.title.includes("Open Workspace"));
-    const dashboardExprs = dashboardJson.panels.flatMap((panel) => (panel.targets ?? []).map((target) => target.expr).filter((expr): expr is string => Boolean(expr)));
-    assert.ok(dashboardExprs.length >= 15, `expected Grafana dashboard to have >= 15 queries, found ${dashboardExprs.length}`);
+    const dashboardExprs = dashboardJson.panels.flatMap((panel) =>
+      (panel.targets ?? []).map((target) => target.expr).filter((expr): expr is string => Boolean(expr)),
+    );
+    assert.ok(
+      dashboardExprs.length >= 15,
+      `expected Grafana dashboard to have >= 15 queries, found ${dashboardExprs.length}`,
+    );
     const dashboardMetrics = new Set(dashboardExprs.flatMap(extractPromqlMetrics));
     for (const metric of dashboardMetrics) {
-      assert.ok(emittedMetricNames.has(metric), `grafana-dashboard.json references metric "${metric}" which is not emitted by /metrics`);
+      assert.ok(
+        emittedMetricNames.has(metric),
+        `grafana-dashboard.json references metric "${metric}" which is not emitted by /metrics`,
+      );
     }
   });
 }
@@ -334,9 +468,13 @@ test("MON-001: readiness reports degraded 503 states cleanly when shutting down,
     isClosing: () => closing,
     isDraining: () => false,
     isHeld: () => false,
-    pingDatabase: async () => { if (!dbHealthy) throw new Error("postgres://secret@db.internal:5432/ws failed"); },
+    pingDatabase: async () => {
+      if (!dbHealthy) throw new Error("postgres://secret@db.internal:5432/ws failed");
+    },
     databasePool: () => undefined,
-    pingStorage: async () => { if (!storageHealthy) throw new Error("s3://secret-bucket unreachable"); },
+    pingStorage: async () => {
+      if (!storageHealthy) throw new Error("s3://secret-bucket unreachable");
+    },
     busState: () => "up",
     tasks: { counts: async () => [] },
     outbox: { stats: async () => ({ undispatched: 0 }), undispatched: async () => [] },

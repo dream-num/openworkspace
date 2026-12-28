@@ -4,14 +4,21 @@ import type { TextSelection } from "./mentions.ts";
 // A native editing position for each image. Genuine spaces are never expanded:
 // the offsets below belong only to images parsed from the canonical draft.
 export const emojiSpace = "\u3000";
-interface Slot { at: number; start: number; token: string }
+interface Slot {
+  at: number;
+  start: number;
+  token: string;
+}
 
-const literal = /\x60\x60\x60[\s\S]*?(?:\x60\x60\x60|$)|\x60[^\x60\n]*(?:\x60|$)|\[code\][\s\S]*?(?:\[\/code\]|$)|https?:\/\/\S+/gi;
+const literal =
+  /\x60\x60\x60[\s\S]*?(?:\x60\x60\x60|$)|\x60[^\x60\n]*(?:\x60|$)|\[code\][\s\S]*?(?:\[\/code\]|$)|https?:\/\/\S+/gi;
 
 export function emojiQuery(value: string, caret: number) {
   if (!value.includes(":")) return;
   const before = value.slice(0, caret);
-  const match = /(?:^|[\s([{:\p{Extended_Pictographic}\ufe0f\p{Script=Han}])(:[\p{L}\p{M}\p{N}\u200c_+-]{0,36})$/u.exec(before);
+  const match = /(?:^|[\s([{:\p{Extended_Pictographic}\ufe0f\p{Script=Han}])(:[\p{L}\p{M}\p{N}\u200c_+-]{0,36})$/u.exec(
+    before,
+  );
   if (!match) return;
   const start = caret - match[1].length;
   for (const range of before.matchAll(literal)) {
@@ -21,7 +28,10 @@ export function emojiQuery(value: string, caret: number) {
 }
 
 export function draftPattern(drawings: readonly string[]) {
-  return new RegExp(`${imageEmojiPattern.source}|(?<!\\u200d)(?:${drawings.join("|")})(?![\\u200d\\ufe0e\\ufe0f]|\\p{Emoji_Modifier}|\\p{Mark})`, "gu");
+  return new RegExp(
+    `${imageEmojiPattern.source}|(?<!\\u200d)(?:${drawings.join("|")})(?![\\u200d\\ufe0e\\ufe0f]|\\p{Emoji_Modifier}|\\p{Mark})`,
+    "gu",
+  );
 }
 
 export function emojiDraft(source: string, pattern = imageEmojiPattern) {
@@ -72,7 +82,12 @@ export function emojiDraft(source: string, pattern = imageEmojiPattern) {
     const limit = Math.min(caret, before?.start ?? caret, value.length);
     while (left < limit && value[left] === next[left]) left++;
     let tail = 0;
-    while (tail < value.length - left && tail < next.length - caret && value[value.length - 1 - tail] === next[next.length - 1 - tail]) tail++;
+    while (
+      tail < value.length - left &&
+      tail < next.length - caret &&
+      value[value.length - 1 - tail] === next[next.length - 1 - tail]
+    )
+      tail++;
     const prefix = source.slice(0, toSource(left));
     const text = prefix + next.slice(left, next.length - tail) + source.slice(toSource(value.length - tail));
     return { text, caret: prefix.length + caret - left, range };

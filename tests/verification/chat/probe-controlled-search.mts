@@ -11,9 +11,11 @@ type Cursor = { session: Session; term: string; from: string };
 
 const privateOrigin = Boolean(process.env.M1_PROBE_SOCKET);
 if (privateOrigin) {
-  await assert.rejects(fetch(base + "/_matrix/client/versions", { signal: AbortSignal.timeout(2000) }),
+  await assert.rejects(
+    fetch(base + "/_matrix/client/versions", { signal: AbortSignal.timeout(2000) }),
     (error) => error instanceof TypeError && (error.cause as NodeJS.ErrnoException)?.code === "ECONNREFUSED",
-    "the private homeserver must refuse its fixture TCP address");
+    "the private homeserver must refuse its fixture TCP address",
+  );
 }
 
 const suffix = randomBytes(4).toString("hex");
@@ -30,17 +32,26 @@ const recentHistorySize = 20;
 const pageSize = 7;
 
 async function createRoom(name: string) {
-  return passed(await matrix("POST", api + "/createRoom", owner, {
-    name, visibility: "private", preset: "private_chat",
-    initial_state: [{ type: "m.room.history_visibility", state_key: "", content: { history_visibility: "joined" } }],
-  }), "create room").room_id;
+  return passed(
+    await matrix("POST", api + "/createRoom", owner, {
+      name,
+      visibility: "private",
+      preset: "private_chat",
+      initial_state: [{ type: "m.room.history_visibility", state_key: "", content: { history_visibility: "joined" } }],
+    }),
+    "create room",
+  ).room_id;
 }
 
 async function send(target: string, body: string) {
   const txnId = randomBytes(12).toString("hex");
-  const sent = passed(await matrix("PUT", room(target) + "/send/m.room.message/" + txnId, owner, {
-    msgtype: "m.text", body,
-  }), "send a fixture message");
+  const sent = passed(
+    await matrix("PUT", room(target) + "/send/m.room.message/" + txnId, owner, {
+      msgtype: "m.text",
+      body,
+    }),
+    "send a fixture message",
+  );
   if (target === roomId) positions.set(sent.event_id, positions.size);
   return sent.event_id;
 }
@@ -83,9 +94,14 @@ async function readPage(firstEvent: number, term: string, from?: string) {
     visited.add(from);
     const path = api + "/search" + (from ? "?next_batch=" + encodeURIComponent(from) : "");
     // shortcut: one upstream event per page keeps the lookahead cursor simple. Batch and revalidate candidates for production.
-    const search = passed(await matrix("POST", path, owner, {
-      search_categories: { room_events: { search_term: term, order_by: "recent", filter: { rooms: [roomId], limit: 1 } } },
-    }), "search on the private homeserver connection").search_categories.room_events;
+    const search = passed(
+      await matrix("POST", path, owner, {
+        search_categories: {
+          room_events: { search_term: term, order_by: "recent", filter: { rooms: [roomId], limit: 1 } },
+        },
+      }),
+      "search on the private homeserver connection",
+    ).search_categories.room_events;
     assert.ok(search.results.length <= 1, "homeserver exceeded the fixture page limit");
     const event = search.results[0]?.result;
     if (event?.room_id === roomId) {
@@ -101,7 +117,9 @@ async function readPage(firstEvent: number, term: string, from?: string) {
 }
 
 function reply(response: ServerResponse, status: number, value: object) {
-  response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(value));
+  response
+    .writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" })
+    .end(JSON.stringify(value));
 }
 
 async function serve(request: IncomingMessage, response: ServerResponse) {
@@ -114,22 +132,27 @@ async function serve(request: IncomingMessage, response: ServerResponse) {
     if (body.length > 2048) return reply(response, 413, { error: "Request too large" });
   }
   let input;
-  try { input = JSON.parse(body); }
-  catch { return reply(response, 400, { error: "Invalid search" }); }
+  try {
+    input = JSON.parse(body);
+  } catch {
+    return reply(response, 400, { error: "Invalid search" });
+  }
   const { roomId: target, term, cursor } = input ?? {};
   if (typeof target !== "string" || typeof term !== "string" || !term.trim() || term.length > 100) {
     return reply(response, 400, { error: "Invalid search" });
   }
   const firstEvent = session.firstEvent;
-  if (firstEvent === undefined || !await canRead(session, target)) return reply(response, 404, { error: "Not found" });
+  if (firstEvent === undefined || !(await canRead(session, target)))
+    return reply(response, 404, { error: "Not found" });
   let from: string | undefined;
   if (cursor !== undefined) {
     const previous = cursors.get(cursor);
-    if (previous?.session !== session || previous.term !== term) return reply(response, 400, { error: "Invalid cursor" });
+    if (previous?.session !== session || previous.term !== term)
+      return reply(response, 400, { error: "Invalid cursor" });
     from = previous.from;
   }
   const { hits, resumeAt } = await readPage(firstEvent, term, from);
-  if (!await canRead(session, target)) return reply(response, 404, { error: "Not found" });
+  if (!(await canRead(session, target))) return reply(response, 404, { error: "Not found" });
   if (resumeAt === undefined) return reply(response, 200, { hits });
   const nextCursor = randomBytes(24).toString("hex");
   cursors.set(nextCursor, { session, term, from: resumeAt });
@@ -149,10 +172,18 @@ try {
   const address = ingress.address();
   assert.ok(address && typeof address !== "string");
   const browserBase = "http://127.0.0.1:" + address.port;
-  const query = async (token: string, term = "sharedhistory", cursor?: string, target = roomId, path = "/chat/search") => {
+  const query = async (
+    token: string,
+    term = "sharedhistory",
+    cursor?: string,
+    target = roomId,
+    path = "/chat/search",
+  ) => {
     const response = await fetch(browserBase + path, {
-      method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-      body: JSON.stringify({ roomId: target, term, cursor }), signal: AbortSignal.timeout(12000),
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ roomId: target, term, cursor }),
+      signal: AbortSignal.timeout(12000),
     });
     return { status: response.status, body: await response.json() };
   };
@@ -189,7 +220,11 @@ try {
   assert.deepEqual(none, []);
   assert.deepEqual(lastTwenty, earlierIds.slice(-recentHistorySize).reverse());
   assert.deepEqual(all, earlierIds.slice().reverse());
-  for (const [token, earlier] of [[noHistory, none], [recent, lastTwenty], [full, all]] as const) {
+  for (const [token, earlier] of [
+    [noHistory, none],
+    [recent, lastTwenty],
+    [full, all],
+  ] as const) {
     assert.deepEqual(await collect(token, "sharedhistory"), [...joinedIds.slice().reverse(), ...earlier]);
   }
   const hiddenBoundaryIds = earlierIds.slice(0, historySize - recentHistorySize);
@@ -197,13 +232,23 @@ try {
   assert.deepEqual(await collect(full, "boundarycase"), [...hiddenBoundaryIds, ...visibleBoundaryIds].reverse());
   const exactPage = await query(recent, "boundarycase");
   assert.equal(exactPage.status, 200);
-  assert.deepEqual(exactPage.body.hits.map((hit: Hit) => hit.eventId), visibleBoundaryIds.reverse());
-  assert.deepEqual(Object.keys(exactPage.body), ["hits"], "hidden matches must leave no cursor after an exactly full page");
+  assert.deepEqual(
+    exactPage.body.hits.map((hit: Hit) => hit.eventId),
+    visibleBoundaryIds.reverse(),
+  );
+  assert.deepEqual(
+    Object.keys(exactPage.body),
+    ["hits"],
+    "hidden matches must leave no cursor after an exactly full page",
+  );
   assert.equal((await query(outsider)).status, 404);
   assert.equal((await query(full, "sharedhistory", undefined, outsideRoomId)).status, 404);
   assert.equal((await query("unauthenticated")).status, 401);
   for (const path of [api + "/search", "/_matrix/client/r0/search"]) {
-    assert.equal((await query(sessions.get(noHistory)?.actor.access_token, "earlierhistory", undefined, roomId, path)).status, 404);
+    assert.equal(
+      (await query(sessions.get(noHistory)?.actor.access_token, "earlierhistory", undefined, roomId, path)).status,
+      404,
+    );
   }
 
   const first = await query(recent);
@@ -213,22 +258,27 @@ try {
   assert.equal((await query(recent, "earlierhistory", first.body.nextCursor)).status, 400);
   const revoked = sessions.get(recent);
   assert.ok(revoked);
-  passed(await matrix("POST", room(roomId) + "/kick", owner, { user_id: revoked.actor.user_id }), "revoke fixture membership");
+  passed(
+    await matrix("POST", room(roomId) + "/kick", owner, { user_id: revoked.actor.user_id }),
+    "revoke fixture membership",
+  );
   assert.equal((await query(recent, "sharedhistory", first.body.nextCursor)).status, 404);
 
-  console.log(JSON.stringify({
-    probe: "controlled-search",
-    visiblePreJoin: [none.length, lastTwenty.length, all.length],
-    visiblePostJoin: joinedIds.length,
-    upstreamCountExposed: false,
-    hiddenMatchesProducedCursor: false,
-    ingressRawSearchDenied: true,
-    unauthorizedRoomDenied: true,
-    cursorScopeEnforced: true,
-    revokedCursorDenied: true,
-    originTransport: privateOrigin ? "unix-socket" : "loopback-http",
-    originTcpRefused: privateOrigin,
-  }));
+  console.log(
+    JSON.stringify({
+      probe: "controlled-search",
+      visiblePreJoin: [none.length, lastTwenty.length, all.length],
+      visiblePostJoin: joinedIds.length,
+      upstreamCountExposed: false,
+      hiddenMatchesProducedCursor: false,
+      ingressRawSearchDenied: true,
+      unauthorizedRoomDenied: true,
+      cursorScopeEnforced: true,
+      revokedCursorDenied: true,
+      originTransport: privateOrigin ? "unix-socket" : "loopback-http",
+      originTcpRefused: privateOrigin,
+    }),
+  );
 } finally {
-  await new Promise<void>((resolve, reject) => ingress.close((error) => error ? reject(error) : resolve()));
+  await new Promise<void>((resolve, reject) => ingress.close((error) => (error ? reject(error) : resolve())));
 }

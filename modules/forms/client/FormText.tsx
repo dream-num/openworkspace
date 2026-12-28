@@ -1,8 +1,18 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
-import { Bold, Italic, Link, List, ListOrdered, RemoveFormatting, Underline } from "@open-workspace/client-core/ui/icons";
-import { isSafeHttpUrl, type FormFormat, type FormRun } from "@open-workspace/forms-contracts";
+import {
+  Bold,
+  Italic,
+  Link,
+  List,
+  ListOrdered,
+  RemoveFormatting,
+  Underline,
+} from "@open-workspace/client-core/ui/icons";
+import { isSafeHttpUrl } from "@open-workspace/forms-contracts";
+import type { FormFormat, FormRun } from "@open-workspace/forms-contracts";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 function inline(text: string, runs: FormRun[] = []) {
   let start = 0;
@@ -12,7 +22,12 @@ function inline(text: string, runs: FormRun[] = []) {
     if (run.bold) part = <b>{part}</b>;
     if (run.italic) part = <i>{part}</i>;
     if (run.underline) part = <u>{part}</u>;
-    if (run.link && isSafeHttpUrl(run.link)) part = <a href={run.link} target="_blank" rel="noreferrer">{part}</a>;
+    if (run.link && isSafeHttpUrl(run.link))
+      part = (
+        <a href={run.link} target="_blank" rel="noreferrer">
+          {part}
+        </a>
+      );
     content.push(<span key={start}>{part}</span>);
     start = run.end;
   }
@@ -134,8 +149,9 @@ export function TextField({ className, label, placeholder, value, format, disabl
       const selected = window.getSelection();
       if (!selected?.rangeCount || !editor.current?.contains(selected.getRangeAt(0).commonAncestorContainer)) return;
       range.current = selected.getRangeAt(0).cloneRange();
-      const pressed = ["bold", "italic", "underline", "insertOrderedList", "insertUnorderedList"]
-        .filter((command) => document.queryCommandState(command));
+      const pressed = ["bold", "italic", "underline", "insertOrderedList", "insertUnorderedList"].filter((command) =>
+        document.queryCommandState(command),
+      );
       if (anchor()) pressed.push("createLink");
       setActive(pressed);
     };
@@ -204,14 +220,30 @@ export function TextField({ className, label, placeholder, value, format, disabl
   }
 
   return (
-    <div className="fm-text-field" onFocus={() => setFocused(true)}
+    <div
+      className="fm-text-field"
+      onFocus={() => setFocused(true)}
       onBlur={(e) => {
         if (e.currentTarget.contains(e.relatedTarget)) return;
         if (!pressedOutside.current || e.relatedTarget?.closest(".fm-text-field")) setFocused(false);
-      }}>
-      <div key={initial.revision} ref={editor} role="textbox" aria-label={label} aria-multiline aria-readonly={disabled}
-        contentEditable={!disabled} suppressContentEditableWarning className={className} data-placeholder={placeholder}
-        onClick={(e) => { if ((e.target as Element).closest("a") && !disabled) e.preventDefault(); }}
+      }}
+    >
+      <div
+        key={initial.revision}
+        ref={editor}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The rich text editor uses contentEditable to preserve links and inline marks.
+        role="textbox"
+        tabIndex={disabled ? -1 : 0}
+        aria-label={label}
+        aria-multiline
+        aria-readonly={disabled}
+        contentEditable={!disabled}
+        suppressContentEditableWarning
+        className={className}
+        data-placeholder={placeholder}
+        onClick={(e) => {
+          if ((e.target as Element).closest("a") && !disabled) e.preventDefault();
+        }}
         onKeyDown={(e) => {
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
             e.preventDefault();
@@ -227,24 +259,51 @@ export function TextField({ className, label, placeholder, value, format, disabl
           const result = readText(e.currentTarget, lists);
           lastInput.current = result.text;
           onChange(result.text, result.format);
-        }}>{initial.content}</div>
+        }}
+      >
+        {initial.content}
+      </div>
       {focused && !disabled && (
         <div role="toolbar" aria-label={t("forms.format.tools")} className="fm-format">
-          {tools.map(([name, Icon, title]) => (!lists && name.startsWith("insert")) ? null : (
-            <button key={name} type="button" title={title} aria-label={title}
-              aria-pressed={name === "removeFormat" ? undefined : active.includes(name)}
-              onMouseDown={(e) => e.preventDefault()} onClick={() => command(name)}>
-              <Icon size={20} />
-            </button>
-          ))}
+          {tools.map(([name, Icon, title]) =>
+            !lists && name.startsWith("insert") ? null : (
+              <button
+                key={name}
+                type="button"
+                title={title}
+                aria-label={title}
+                aria-pressed={name === "removeFormat" ? undefined : active.includes(name)}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => command(name)}
+              >
+                <Icon size={20} />
+              </button>
+            ),
+          )}
         </div>
       )}
       {url !== null && (
-        <Dialog open title={t("forms.format.link")} closeLabel={t("forms.action.close")}
-          onOpenChange={() => { setUrl(null); restore(); }}
-          actions={<button type="button" className="fm-btn fm-btn-primary" disabled={!isSafeHttpUrl(url)}
-            onClick={() => command("createLink", url.trim())}>{t("forms.builder.insert")}</button>}>
-          <label className="fm-field">{t("forms.format.url")}
+        <Dialog
+          open
+          title={t("forms.format.link")}
+          closeLabel={t("forms.action.close")}
+          onOpenChange={() => {
+            setUrl(null);
+            restore();
+          }}
+          actions={
+            <button
+              type="button"
+              className="fm-btn fm-btn-primary"
+              disabled={!isSafeHttpUrl(url)}
+              onClick={() => command("createLink", url.trim())}
+            >
+              {t("forms.builder.insert")}
+            </button>
+          }
+        >
+          <label className="fm-field">
+            {t("forms.format.url")}
             <input className="fm-input" type="url" value={url} onChange={(e) => setUrl(e.target.value)} />
           </label>
           {url && !isSafeHttpUrl(url) && <span role="alert">{t("forms.builder.invalidUrl")}</span>}

@@ -18,13 +18,19 @@ function matches(pair: RevisionPair, revision: number, source: Revision) {
   const data = source.snapshot;
   if (!record(data) || !Number.isSafeInteger(revision) || revision < 1) return false;
   switch (pair.kind) {
-    case "sheet": return record(data.sheets);
+    case "sheet":
+      return record(data.sheets);
     case "doc":
-    case "smartdoc": return record(data.body) && typeof data.body.dataStream === "string";
-    case "slide": return record(data.slides);
-    case "board": return record(data.pages ?? data.slides);
-    case "base": return record(data.tables);
-    default: return false;
+    case "smartdoc":
+      return record(data.body) && typeof data.body.dataStream === "string";
+    case "slide":
+      return record(data.slides);
+    case "board":
+      return record(data.pages ?? data.slides);
+    case "base":
+      return record(data.tables);
+    default:
+      return false;
   }
 }
 
@@ -32,7 +38,8 @@ function matches(pair: RevisionPair, revision: number, source: Revision) {
 export function comparisonInput(pair: RevisionPair, before: Revision, after: Revision) {
   if (!matches(pair, pair.left, before) || !matches(pair, pair.right, after)) return;
   return {
-    fileId: pair.fileId, kind: pair.kind,
+    fileId: pair.fileId,
+    kind: pair.kind,
     left: { revision: pair.left, unitData: before.snapshot },
     right: { revision: pair.right, unitData: after.snapshot },
   };

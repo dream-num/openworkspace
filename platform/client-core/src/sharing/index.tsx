@@ -1,16 +1,17 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "../account";
-import { workspaceLink } from "../server";
-import { appById, kindById, turnedOff, type DeliveryItem } from "../apps";
+import { appById, kindById, turnedOff } from "../apps";
+import type { DeliveryItem } from "../apps";
 import { useT } from "../i18n";
 import type { WorkspaceFile } from "../model";
+import { workspaceLink } from "../server";
 import { errorText, Popover } from "../shell";
 import { sharingHere } from "../storage";
 import { ChevronDown, Link, Mail, MessageSquareText, UserPlus } from "../ui/icons";
 import "./button.css";
 
-const Dialog = lazy(() => import("./ShareDialog").then(module => ({ default: module.DeliveryDialog })));
+const Dialog = lazy(() => import("./ShareDialog").then((module) => ({ default: module.DeliveryDialog })));
 
 type Action = "manage" | "copy" | "chat" | "mail";
 type Target = WorkspaceFile | { resolve: () => Promise<DeliveryItem> };
@@ -34,11 +35,18 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
   const scope = session?.principal;
   const identity = scope?.workspace?.id + "/" + scope?.user.id;
   const current = useRef(identity);
-  useEffect(() => {
-    current.current = identity;
+  const [panelOwner, setPanelOwner] = useState(identity);
+  if (panelOwner !== identity) {
+    setPanelOwner(identity);
     setPanel(undefined);
     setNotice("");
-    return () => { current.current = ""; };
+  }
+  useEffect(() => {
+    current.current = identity;
+
+    return () => {
+      current.current = "";
+    };
   }, [identity]);
   useEffect(() => {
     if (!notice) return;
@@ -58,7 +66,11 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
     setNotice("");
     try {
       const resolve = resolver(target);
-      const item: DeliveryItem | undefined = resolve ? await resolve() : "id" in target ? { file: target, title: target.name } : undefined;
+      const item: DeliveryItem | undefined = resolve
+        ? await resolve()
+        : "id" in target
+          ? { file: target, title: target.name }
+          : undefined;
       if (!item || current.current !== identity) return;
       const { file, publication } = item;
       if (action === "manage" || action === "chat") {
@@ -88,7 +100,13 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
         return;
       }
       // Preparing a draft never grants rights. Mail checks the actual recipients before it sends.
-      await compose({ user: scope.user.id, workspace: scope.workspace.id, subject: item.title, text: link || "", file: publication ? undefined : file });
+      await compose({
+        user: scope.user.id,
+        workspace: scope.workspace.id,
+        subject: item.title,
+        text: link || "",
+        file: publication ? undefined : file,
+      });
     } catch (error) {
       setNotice(action === "copy" ? t("workspace.send.copyFailed") : errorText(error));
     } finally {
@@ -100,7 +118,11 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
   function actions(target: Target) {
     const server = sharingHere();
     const entry = (action: Action, label: string, Icon: typeof Link, disabled = false) => ({
-      id: "share." + action, label, icon: <Icon size={18}/>, disabled: disabled || busy, run: () => void open(action, target),
+      id: "share." + action,
+      label,
+      icon: <Icon size={18} />,
+      disabled: disabled || busy,
+      run: () => void open(action, target),
     });
     return [
       entry("copy", t(resolver(target) ? "workspace.send.copyReply" : "workspace.copyLink"), Link),
@@ -110,30 +132,66 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
     ];
   }
 
-  const renderOverlay = (onParts?: () => void) => <>
-    {panel && <Suspense fallback={null}>
-      <Dialog item={panel.item} mode={panel.mode} onParts={onParts} files={Array.isArray(files) ? files : panel.files} onClose={() => setPanel(undefined)}/>
-    </Suspense>}
-    {notice && createPortal(<div className="sh-feedback" role="status">{notice}</div>, document.body)}
-  </>;
+  const renderOverlay = (onParts?: () => void) => (
+    <>
+      {panel && (
+        <Suspense fallback={null}>
+          <Dialog
+            item={panel.item}
+            mode={panel.mode}
+            onParts={onParts}
+            files={Array.isArray(files) ? files : panel.files}
+            onClose={() => setPanel(undefined)}
+          />
+        </Suspense>
+      )}
+      {notice &&
+        createPortal(
+          <div className="sh-feedback">
+            <output>{notice}</output>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
   return { actions, open, renderOverlay, overlay: renderOverlay(), busy, isOpen: Boolean(panel) };
 }
 
 /** The primary button always opens access management. The arrow only opens shortcuts. */
-export function ShareButton({ sharing, target, compact, beforeOpen }: {
-  sharing: ReturnType<typeof useSharing>; target: Target; compact?: boolean; beforeOpen?: (open: () => void) => void;
+export function ShareButton({
+  sharing,
+  target,
+  compact,
+  beforeOpen,
+}: {
+  sharing: ReturnType<typeof useSharing>;
+  target: Target;
+  compact?: boolean;
+  beforeOpen?: (open: () => void) => void;
 }) {
   const t = useT();
-  const run = (open: () => void) => beforeOpen ? beforeOpen(open) : open();
-  return <span className={compact ? "sh-split sh-compact" : "sh-split"}>
-    <button type="button" className="sh-primary" aria-label={t("workspace.share")} disabled={sharing.busy || !sharingHere()}
-      title={t(sharingHere() ? "workspace.send.manage" : "workspace.availableOnceTheServerIsConnected")}
-      onClick={() => run(() => void sharing.open("manage", target))}>
-      <UserPlus size={18}/><span>{t("workspace.share")}</span>
-    </button>
-    <Popover className="sh-shortcuts" label={t("workspace.send.options")} icon={<ChevronDown size={18}/>}>
-      {sharing.actions(target).map(action => <button key={action.id} type="button" disabled={action.disabled}
-        onClick={() => run(action.run)}>{action.icon}{action.label}</button>)}
-    </Popover>
-  </span>;
+  const run = (open: () => void) => (beforeOpen ? beforeOpen(open) : open());
+  return (
+    <span className={compact ? "sh-split sh-compact" : "sh-split"}>
+      <button
+        type="button"
+        className="sh-primary"
+        aria-label={t("workspace.share")}
+        disabled={sharing.busy || !sharingHere()}
+        title={t(sharingHere() ? "workspace.send.manage" : "workspace.availableOnceTheServerIsConnected")}
+        onClick={() => run(() => void sharing.open("manage", target))}
+      >
+        <UserPlus size={18} />
+        <span>{t("workspace.share")}</span>
+      </button>
+      <Popover className="sh-shortcuts" label={t("workspace.send.options")} icon={<ChevronDown size={18} />}>
+        {sharing.actions(target).map((action) => (
+          <button key={action.id} type="button" disabled={action.disabled} onClick={() => run(action.run)}>
+            {action.icon}
+            {action.label}
+          </button>
+        ))}
+      </Popover>
+    </span>
+  );
 }

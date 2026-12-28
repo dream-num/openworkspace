@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { AudiencePrincipal } from "@open-workspace/core/audience";
-import type { AudienceSource } from "@open-workspace/server-core/audiences";
 import type { AgentAccounts } from "@open-workspace/server-core/agents";
+import type { AudienceSource } from "@open-workspace/server-core/audiences";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { RtcRepository } from "./repository.ts";
 
@@ -17,19 +17,30 @@ import type { RtcRepository } from "./repository.ts";
  *   guest: the audience service then finds that they are no member and lets nothing be read to the room.
  * - A call that ended, or that is not this organization's, has no audience.
  */
-export function callAudience(repository: Pick<RtcRepository, "call" | "participants">, memberships: Pick<Memberships, "roles"> | undefined, agents: Pick<AgentAccounts, "people"> | undefined): AudienceSource {
+export function callAudience(
+  repository: Pick<RtcRepository, "call" | "participants">,
+  memberships: Pick<Memberships, "roles"> | undefined,
+  agents: Pick<AgentAccounts, "people"> | undefined,
+): AudienceSource {
   return {
     place: "rtc.call",
     async present(workspace, place) {
       const call = await repository.call(workspace, place);
       if (!call || call.state === "ended" || call.state === "failed") return undefined;
-      const admitted = (await repository.participants(workspace, place)).filter((participant) => participant.admission === "admitted" && participant.leftAt === undefined);
+      const admitted = (await repository.participants(workspace, place)).filter(
+        (participant) => participant.admission === "admitted" && participant.leftAt === undefined,
+      );
       const users = [...new Set(admitted.map((participant) => participant.user))];
       // Which of them are agents' accounts, in one read.
-      const agentIds = new Set(agents && users.length ? (await agents.people(workspace, users)).map((agent) => agent.id) : []);
+      const agentIds = new Set(
+        agents && users.length ? (await agents.people(workspace, users)).map((agent) => agent.id) : [],
+      );
       const people = users.filter((user) => !agentIds.has(user));
       const roles = memberships?.roles ? await memberships.roles(workspace, people) : undefined;
-      const principals = people.map((id): AudiencePrincipal => ({ id, role: roles ? roles.get(id) ?? "guest" : "member" }));
+      const principals = people.map((id): AudiencePrincipal => ({
+        id,
+        role: roles ? (roles.get(id) ?? "guest") : "member",
+      }));
       const revision = createHash("sha256").update(JSON.stringify(people.slice().sort())).digest("base64url");
       return { workspace, place: { type: "rtc.call", id: place }, revision, principals };
     },

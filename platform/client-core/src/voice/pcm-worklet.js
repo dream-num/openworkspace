@@ -5,7 +5,7 @@ class VoicePcm extends AudioWorkletProcessor {
     this.samples = new Int16Array(640); // 40 ms
     this.used = 0;
     this.energy = 0;
-    this.port.onmessage = event => {
+    this.port.onmessage = (event) => {
       if (event.data === "stop") {
         this.flush();
         this.port.postMessage("stopped");

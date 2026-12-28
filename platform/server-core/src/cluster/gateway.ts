@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { Agent, createServer as createHttpServer, request as httpRequest, type IncomingHttpHeaders, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { Agent, createServer as createHttpServer, request as httpRequest } from "node:http";
+import type { IncomingHttpHeaders, IncomingMessage, Server, ServerResponse } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
 import type { Duplex } from "node:stream";
 import { API } from "@open-workspace/core/api";
@@ -72,7 +73,8 @@ function unitOf(url: URL) {
 export function hashRing(endpoints: readonly Endpoint[]) {
   const points: { at: number; endpoint: Endpoint }[] = [];
   for (const endpoint of endpoints) {
-    for (let index = 0; index < POINTS; index += 1) points.push({ at: hash(`${endpoint.node}/${endpoint.address}#${index}`), endpoint });
+    for (let index = 0; index < POINTS; index += 1)
+      points.push({ at: hash(`${endpoint.node}/${endpoint.address}#${index}`), endpoint });
   }
   points.sort((left, right) => left.at - right.at);
   return {
@@ -84,14 +86,18 @@ export function hashRing(endpoints: readonly Endpoint[]) {
       let high = points.length;
       while (low < high) {
         const middle = (low + high) >>> 1;
-        if (points[middle].at < at) low = middle + 1; else high = middle;
+        if (points[middle].at < at) low = middle + 1;
+        else high = middle;
       }
       const seen = new Set<string>();
       const ordered: Endpoint[] = [];
       for (let step = 0; step < points.length && ordered.length < endpoints.length; step += 1) {
         const { endpoint } = points[(low + step) % points.length];
         const id = `${endpoint.node}/${endpoint.address}`;
-        if (!seen.has(id)) { seen.add(id); ordered.push(endpoint); }
+        if (!seen.has(id)) {
+          seen.add(id);
+          ordered.push(endpoint);
+        }
       }
       return ordered;
     },
@@ -111,7 +117,17 @@ export function affinityOwners(endpoints: readonly Endpoint[], limit = endpoints
 const hash = (text: string) => createHash("md5").update(text).digest().readUInt32BE(0);
 
 /** Headers that belong to one connection and are not sent on (RFC 9110, section 7.6.1). */
-const hopByHop = new Set(["connection", "keep-alive", "proxy-connection", "proxy-authenticate", "proxy-authorization", "te", "trailer", "transfer-encoding", "upgrade"]);
+const hopByHop = new Set([
+  "connection",
+  "keep-alive",
+  "proxy-connection",
+  "proxy-authenticate",
+  "proxy-authorization",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+]);
 
 export interface GatewayOptions {
   /** Restrict the live route to the ready live pool even during an outage. */
@@ -140,7 +156,12 @@ export interface GatewayOptions {
   onError?(error: unknown): void;
 }
 
-export interface GatewayAnswer { role: GatewayRole; status: number; seconds: number; attempts: number }
+export interface GatewayAnswer {
+  role: GatewayRole;
+  status: number;
+  seconds: number;
+  attempts: number;
+}
 export type GatewayRole = "api" | "collab" | "live" | "gateway";
 
 /** What the gateway holds now, read when its metrics are scraped (N7). */
@@ -208,7 +229,10 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
   let reading: Promise<void> | undefined;
   let again = false;
   function reload(): Promise<void> {
-    if (reading) { again = true; return reading; }
+    if (reading) {
+      again = true;
+      return reading;
+    }
     reading = readRequested();
     return reading;
   }
@@ -218,7 +242,9 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
         again = false;
         await read();
       } while (again);
-    } finally { reading = undefined; }
+    } finally {
+      reading = undefined;
+    }
   }
   async function read() {
     try {
@@ -238,7 +264,9 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
   await reload();
   const timer = setInterval(() => void reload(), options.reloadMs ?? RELOAD_MS);
   timer.unref();
-  const unwatch = options.watch?.(() => { if (!closing) void reload(); });
+  const unwatch = options.watch?.(() => {
+    if (!closing) void reload();
+  });
 
   function roleOf(request: IncomingMessage): "api" | "collab" | "live" {
     const path = request.url ?? "/";
@@ -269,7 +297,7 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
       ordered = key ? apiRing.order(key) : rotate(routes.api);
       // Choose before forwarding. Never move an affinity owner or replay
       // an executed request. Equal pressure preserves round robin.
-      if (!key && route && ordered.length > 1 && ordered.every(endpoint => admission.observed(keyOf(endpoint)))) {
+      if (!key && route && ordered.length > 1 && ordered.every((endpoint) => admission.observed(keyOf(endpoint)))) {
         ordered.sort((a, b) => admission.pressure(keyOf(a), route) - admission.pressure(keyOf(b), route));
       }
     }
@@ -288,7 +316,9 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     const headers: IncomingHttpHeaders = {};
     for (const [name, value] of Object.entries(request.headers)) if (keep(name)) headers[name] = value;
     const from = request.socket.remoteAddress ?? "";
-    headers["x-forwarded-for"] = request.headers["x-forwarded-for"] ? `${request.headers["x-forwarded-for"]}, ${from}` : from;
+    headers["x-forwarded-for"] = request.headers["x-forwarded-for"]
+      ? `${request.headers["x-forwarded-for"]}, ${from}`
+      : from;
     headers["x-forwarded-proto"] = options.tls ? "https" : String(request.headers["x-forwarded-proto"] ?? "http");
     if (request.headers.host) headers["x-forwarded-host"] = request.headers.host;
     return headers;
@@ -296,11 +326,13 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
 
   const unavailable = (response: ServerResponse, message: string) => {
     if (response.headersSent) return response.destroy();
-    response.writeHead(503, { "content-type": "application/json", "retry-after": "1", "cache-control": "no-store" })
+    response
+      .writeHead(503, { "content-type": "application/json", "retry-after": "1", "cache-control": "no-store" })
       .end(JSON.stringify({ code: "unavailable", message }));
   };
 
-  const isHealth = (request: IncomingMessage) => request.method === "GET" && (request.url === gatewayHealth.live || request.url === gatewayHealth.ready);
+  const isHealth = (request: IncomingMessage) =>
+    request.method === "GET" && (request.url === gatewayHealth.live || request.url === gatewayHealth.ready);
 
   async function handle(request: IncomingMessage, response: ServerResponse, tally: { attempts: number }) {
     const path = request.url ?? "/";
@@ -308,9 +340,21 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
       const ready = !closing && routes.api.length > 0;
       const status = path === gatewayHealth.live || ready ? 200 : 503;
       response.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
-      return response.end(JSON.stringify(path === gatewayHealth.live ? { live: true } : ready ? { ready: true } : { ready: false, reason: closing ? "The gateway is shutting down." : "No machine of the cluster serves the API now." }));
+      return response.end(
+        JSON.stringify(
+          path === gatewayHealth.live
+            ? { live: true }
+            : ready
+              ? { ready: true }
+              : {
+                  ready: false,
+                  reason: closing ? "The gateway is shutting down." : "No machine of the cluster serves the API now.",
+                },
+        ),
+      );
     }
-    if (!routes.api.length && !routes.collab.length && !routes.live?.length) return unavailable(response, "No machine of the cluster can answer this now. Try again in a moment.");
+    if (!routes.api.length && !routes.collab.length && !routes.live?.length)
+      return unavailable(response, "No machine of the cluster can answer this now. Try again in a moment.");
     // A body that is kept can be sent again to another process when the first cannot take it.
     const length = Number(request.headers["content-length"] ?? 0);
     const bodiless = !request.headers["transfer-encoding"] && !length;
@@ -324,7 +368,8 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     const route = path.split("?", 1)[0];
     const limited = request.method === "POST" && replayable && route.startsWith(`${API}/capabilities/`);
     const tried = candidates(request, body, limited ? route : undefined);
-    if (!tried.length) return unavailable(response, "No machine of the cluster can answer this now. Try again in a moment.");
+    if (!tried.length)
+      return unavailable(response, "No machine of the cluster can answer this now. Try again in a moment.");
     const headers = forwardedHeaders(request, (name) => !hopByHop.has(name));
     for (const [index, endpoint] of tried.entries()) {
       const last = !replayable || index === tried.length - 1;
@@ -334,13 +379,30 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
         return;
       }
       if (release === false) {
-        response.writeHead(503, { "content-type": "application/json", "retry-after": "1", "cache-control": "no-store" })
-          .end(JSON.stringify({ code: "unavailable", message: "The server is busy. Try again shortly.", retryable: true, retryAfter: 1, admitted: false }));
+        response
+          .writeHead(503, { "content-type": "application/json", "retry-after": "1", "cache-control": "no-store" })
+          .end(
+            JSON.stringify({
+              code: "unavailable",
+              message: "The server is busy. Try again shortly.",
+              retryable: true,
+              retryAfter: 1,
+              admitted: false,
+            }),
+          );
         return;
       }
       tally.attempts += 1;
-      const outcome = await send(endpoint, request, response, headers, body, replayable ? undefined : request, last, limited)
-        .finally(() => release?.(response.headersSent && response.statusCode >= 200 && response.statusCode < 300));
+      const outcome = await send(
+        endpoint,
+        request,
+        response,
+        headers,
+        body,
+        replayable ? undefined : request,
+        last,
+        limited,
+      ).finally(() => release?.(response.headersSent && response.statusCode >= 200 && response.statusCode < 300));
       if (outcome === "done") return;
       passOver(endpoint);
       if (!replayable) return;
@@ -349,39 +411,76 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
   }
 
   /** Sends one request to one process. `retry` when it could not take it and another may. */
-  function send(endpoint: Endpoint, request: IncomingMessage, response: ServerResponse, headers: IncomingHttpHeaders, body: Buffer | undefined, stream: IncomingMessage | undefined, last: boolean, limited: boolean) {
+  function send(
+    endpoint: Endpoint,
+    request: IncomingMessage,
+    response: ServerResponse,
+    headers: IncomingHttpHeaders,
+    body: Buffer | undefined,
+    stream: IncomingMessage | undefined,
+    last: boolean,
+    limited: boolean,
+  ) {
     return new Promise<"done" | "retry">((resolve) => {
       const at = endpoint.address.lastIndexOf(":");
       let answered = false;
-      const upstream = httpRequest({
-        host: endpoint.address.slice(0, at).replace(/^\[|\]$/g, ""), port: Number(endpoint.address.slice(at + 1)), method: request.method, path: request.url,
-        headers: body ? { ...headers, "content-length": String(body.length) } : headers, agent: stream ? false : upstreamPool,
-      }, (answer) => {
-        if (limited && !closing && routes.api.some(api => keyOf(api) === keyOf(endpoint))) {
-          admission.observe(keyOf(endpoint), Number(answer.headers["x-workspace-window"]));
-        }
-        // A busy route is not a failed machine. Retrying every refusal on
-        // the next API would double traffic and break writer affinity.
-        if (answer.statusCode === 503 && answer.headers["x-workspace-admission"] !== "refused" && !last && (body || !stream)) {
-          answer.resume();
-          return resolve("retry");
-        }
-        answered = true;
-        const sent: Record<string, string | string[]> = {};
-        for (const [name, value] of Object.entries(answer.headers)) {
-          if (value !== undefined && !hopByHop.has(name) && name !== "x-workspace-window" && name !== "x-workspace-admission") sent[name] = value;
-        }
-        response.writeHead(answer.statusCode ?? 502, answer.statusMessage, sent);
-        answer.pipe(response);
-        answer.on("error", () => response.destroy());
-        response.on("close", () => { if (!answer.complete) upstream.destroy(); });
-        answer.on("end", () => resolve("done"));
-        answer.on("close", () => resolve("done"));
-      });
+      const upstream = httpRequest(
+        {
+          host: endpoint.address.slice(0, at).replace(/^\[|\]$/g, ""),
+          port: Number(endpoint.address.slice(at + 1)),
+          method: request.method,
+          path: request.url,
+          headers: body ? { ...headers, "content-length": String(body.length) } : headers,
+          agent: stream ? false : upstreamPool,
+        },
+        (answer) => {
+          if (limited && !closing && routes.api.some((api) => keyOf(api) === keyOf(endpoint))) {
+            admission.observe(keyOf(endpoint), Number(answer.headers["x-workspace-window"]));
+          }
+          // A busy route is not a failed machine. Retrying every refusal on
+          // the next API would double traffic and break writer affinity.
+          if (
+            answer.statusCode === 503 &&
+            answer.headers["x-workspace-admission"] !== "refused" &&
+            !last &&
+            (body || !stream)
+          ) {
+            answer.resume();
+            return resolve("retry");
+          }
+          answered = true;
+          const sent: Record<string, string | string[]> = {};
+          for (const [name, value] of Object.entries(answer.headers)) {
+            if (
+              value !== undefined &&
+              !hopByHop.has(name) &&
+              name !== "x-workspace-window" &&
+              name !== "x-workspace-admission"
+            )
+              sent[name] = value;
+          }
+          response.writeHead(answer.statusCode ?? 502, answer.statusMessage, sent);
+          answer.pipe(response);
+          answer.on("error", () => response.destroy());
+          response.on("close", () => {
+            if (!answer.complete) upstream.destroy();
+          });
+          answer.on("end", () => resolve("done"));
+          answer.on("close", () => resolve("done"));
+        },
+      );
       upstream.on("error", (error) => {
-        if (answered) { response.destroy(); return resolve("done"); }
+        if (answered) {
+          response.destroy();
+          return resolve("done");
+        }
         options.onError?.(error);
-        resolve(last ? (unavailable(response, "The machine that took this request stopped before it answered. Try again."), "done") : "retry");
+        resolve(
+          last
+            ? (unavailable(response, "The machine that took this request stopped before it answered. Try again."),
+              "done")
+            : "retry",
+        );
       });
       options.onForward?.(endpoint, request);
       if (stream) stream.pipe(upstream);
@@ -395,7 +494,10 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     socket.on("close", () => upgraded.delete(socket));
     socket.on("error", () => socket.destroy());
     const refuse = () => {
-      if (!socket.destroyed) socket.end("HTTP/1.1 503 Service Unavailable\r\nRetry-After: 1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+      if (!socket.destroyed)
+        socket.end(
+          "HTTP/1.1 503 Service Unavailable\r\nRetry-After: 1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+        );
     };
     if (closing) return refuse();
     const headers = forwardedHeaders(request, (name) => name !== "proxy-connection" && name !== "keep-alive");
@@ -407,18 +509,32 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
       let accepted = false;
       const joined = await new Promise<boolean>((resolve) => {
         const at = endpoint.address.lastIndexOf(":");
-        const upstream = httpRequest({ host: endpoint.address.slice(0, at).replace(/^\[|\]$/g, ""), port: Number(endpoint.address.slice(at + 1)), method: request.method, path: request.url, headers, agent: false });
+        const upstream = httpRequest({
+          host: endpoint.address.slice(0, at).replace(/^\[|\]$/g, ""),
+          port: Number(endpoint.address.slice(at + 1)),
+          method: request.method,
+          path: request.url,
+          headers,
+          agent: false,
+        });
         upstream.on("upgrade", (answer, upstreamSocket, upstreamHead) => {
           if (socket.destroyed) {
             upstreamSocket.destroy();
             return resolve(true);
           }
           accepted = true;
-          const role = pool.live?.includes(endpoint) ? "live" : pool.collab.includes(endpoint) && collaborationOf(request.url ?? "/") ? "collab" : "api";
+          const role = pool.live?.includes(endpoint)
+            ? "live"
+            : pool.collab.includes(endpoint) && collaborationOf(request.url ?? "/")
+              ? "collab"
+              : "api";
           sockets[role] += 1;
-          socket.once("close", () => { sockets[role] -= 1; });
+          socket.once("close", () => {
+            sockets[role] -= 1;
+          });
           const lines = [`HTTP/1.1 ${answer.statusCode} ${answer.statusMessage}`];
-          for (let index = 0; index < answer.rawHeaders.length; index += 2) lines.push(`${answer.rawHeaders[index]}: ${answer.rawHeaders[index + 1]}`);
+          for (let index = 0; index < answer.rawHeaders.length; index += 2)
+            lines.push(`${answer.rawHeaders[index]}: ${answer.rawHeaders[index + 1]}`);
           socket.write(`${lines.join("\r\n")}\r\n\r\n`);
           if (upstreamHead.length) socket.write(upstreamHead);
           if (head.length) upstreamSocket.write(head);
@@ -431,14 +547,21 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
         });
         // Refused before the upgrade, with an answer of its own: that answer is the client's.
         upstream.on("response", (answer) => {
-          if (answer.statusCode === 503) { answer.resume(); return resolve(false); }
+          if (answer.statusCode === 503) {
+            answer.resume();
+            return resolve(false);
+          }
           const lines = [`HTTP/1.1 ${answer.statusCode} ${answer.statusMessage}`];
-          for (let index = 0; index < answer.rawHeaders.length; index += 2) lines.push(`${answer.rawHeaders[index]}: ${answer.rawHeaders[index + 1]}`);
+          for (let index = 0; index < answer.rawHeaders.length; index += 2)
+            lines.push(`${answer.rawHeaders[index]}: ${answer.rawHeaders[index + 1]}`);
           socket.write(`${lines.join("\r\n")}\r\n\r\n`);
           answer.pipe(socket);
           resolve(true);
         });
-        upstream.on("error", (error) => { options.onError?.(error); resolve(false); });
+        upstream.on("error", (error) => {
+          options.onError?.(error);
+          resolve(false);
+        });
         options.onForward?.(endpoint, request);
         upstream.end();
       });
@@ -459,7 +582,12 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     inFlight += 1;
     response.once("close", () => {
       inFlight -= 1;
-      options.onAnswered?.({ role, status: response.headersSent ? response.statusCode : 0, seconds: (performance.now() - started) / 1000, attempts: tally.attempts });
+      options.onAnswered?.({
+        role,
+        status: response.headersSent ? response.statusCode : 0,
+        seconds: (performance.now() - started) / 1000,
+        attempts: tally.attempts,
+      });
     });
     handle(request, response, tally).catch((error: unknown) => {
       options.onError?.(error);
@@ -469,26 +597,42 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
   const tls = options.tls;
   const cert = tls && ("bundle" in tls ? tls.bundle : readFileSync(tls.certificate));
   const server: Server = tls
-    ? createHttpsServer({ cert, key: "bundle" in tls || tls.key === tls.certificate ? cert : readFileSync(tls.key) }, handler) as unknown as Server
+    ? (createHttpsServer(
+        { cert, key: "bundle" in tls || tls.key === tls.certificate ? cert : readFileSync(tls.key) },
+        handler,
+      ) as unknown as Server)
     : createHttpServer(handler);
-  server.on("upgrade", (request: IncomingMessage, socket: Duplex, head: Buffer) => void upgrade(request, socket, head).catch((error: unknown) => {
-    options.onError?.(error);
-    socket.destroy();
-  }));
+  server.on(
+    "upgrade",
+    (request: IncomingMessage, socket: Duplex, head: Buffer) =>
+      void upgrade(request, socket, head).catch((error: unknown) => {
+        options.onError?.(error);
+        socket.destroy();
+      }),
+  );
 
   return {
-    server, reload, current: () => routes,
+    server,
+    reload,
+    current: () => routes,
     stats() {
       const now = Date.now();
       const count = (list: Endpoint[]) => {
         const away = list.filter((endpoint) => (passedOver.get(keyOf(endpoint)) ?? 0) > now).length;
         return { routable: list.length - away, passedOver: away };
       };
-      return { routes: { api: count(routes.api), collab: count(routes.collab), live: count(routes.live ?? []) }, inFlight, sockets: { ...sockets }, rosterReadAt, closing };
+      return {
+        routes: { api: count(routes.api), collab: count(routes.collab), live: count(routes.live ?? []) },
+        inFlight,
+        sockets: { ...sockets },
+        rosterReadAt,
+        closing,
+      };
     },
-    listen: (port, host = "127.0.0.1") => new Promise<number>((resolve, reject) => {
-      server.once("error", reject).listen(port, host, () => resolve((server.address() as { port: number }).port));
-    }),
+    listen: (port, host = "127.0.0.1") =>
+      new Promise<number>((resolve, reject) => {
+        server.once("error", reject).listen(port, host, () => resolve((server.address() as { port: number }).port));
+      }),
     async close(graceMs = 30_000) {
       closing = true;
       admission.retain(new Set());
@@ -498,7 +642,12 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
       const closed = new Promise<void>((resolve) => server.close(() => resolve()));
       server.closeIdleConnections();
       let wait: NodeJS.Timeout | undefined;
-      await Promise.race([closed, new Promise<void>((resolve) => { wait = setTimeout(resolve, graceMs); })]);
+      await Promise.race([
+        closed,
+        new Promise<void>((resolve) => {
+          wait = setTimeout(resolve, graceMs);
+        }),
+      ]);
       clearTimeout(wait);
       server.closeAllConnections();
       for (const socket of upgraded) socket.destroy();

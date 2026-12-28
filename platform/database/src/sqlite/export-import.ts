@@ -9,16 +9,17 @@ import {
   insertExportImportItemValues,
   insertExportImportJob,
   insertExportImportJobValues,
-  type ExportImportItemRow,
-  type ExportImportJobRow,
 } from "../schema/export-import.ts";
+import type { ExportImportItemRow, ExportImportJobRow } from "../schema/export-import.ts";
 import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteExportImports(database: SqliteDatabase): ExportImportRepository {
   const insertJob = database.prepare(insertExportImportJob);
   const insertItem = database.prepare(insertExportImportItem);
   const selectJob = database.prepare("SELECT * FROM archive_import_jobs WHERE workspace_id = ? AND id = ?");
-  const selectItems = database.prepare("SELECT * FROM archive_import_items WHERE workspace_id = ? AND job_id = ? ORDER BY item_index ASC");
+  const selectItems = database.prepare(
+    "SELECT * FROM archive_import_items WHERE workspace_id = ? AND job_id = ? ORDER BY item_index ASC",
+  );
   const deleteJob = database.prepare("DELETE FROM archive_import_jobs WHERE workspace_id = ? AND id = ?");
   const selectExpiredPreviews = database.prepare(
     "SELECT * FROM archive_import_jobs WHERE status = 'preview' AND expires_at IS NOT NULL AND expires_at <= ? ORDER BY expires_at ASC, id ASC LIMIT ?",
@@ -56,12 +57,23 @@ export function sqliteExportImports(database: SqliteDatabase): ExportImportRepos
       const limit = options.limit ?? 50;
       const where = ["workspace_id = ?"];
       const values: unknown[] = [workspace];
-      if (options.requestedById) { where.push("requested_by_id = ?"); values.push(options.requestedById); }
-      if (options.targetUserId) { where.push("target_user_id = ?"); values.push(options.targetUserId); }
-      if (options.status) { where.push("status = ?"); values.push(options.status); }
-      const rows = database.prepare(
-        `SELECT * FROM archive_import_jobs WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`,
-      ).all(...values, limit) as ExportImportJobRow[];
+      if (options.requestedById) {
+        where.push("requested_by_id = ?");
+        values.push(options.requestedById);
+      }
+      if (options.targetUserId) {
+        where.push("target_user_id = ?");
+        values.push(options.targetUserId);
+      }
+      if (options.status) {
+        where.push("status = ?");
+        values.push(options.status);
+      }
+      const rows = database
+        .prepare(
+          `SELECT * FROM archive_import_jobs WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`,
+        )
+        .all(...values, limit) as ExportImportJobRow[];
       return rows.map(exportImportJobOf);
     },
     async updateJob(workspace, id, patch, options) {
@@ -87,9 +99,9 @@ export function sqliteExportImports(database: SqliteDatabase): ExportImportRepos
         params.push(options.expectedRequestedById);
       }
       const guardSql = guards.length ? ` AND ${guards.join(" AND ")}` : "";
-      const row = database.prepare(
-        `UPDATE archive_import_jobs SET ${setSql} WHERE workspace_id = ? AND id = ?${guardSql} RETURNING *`,
-      ).get(...params) as ExportImportJobRow | undefined;
+      const row = database
+        .prepare(`UPDATE archive_import_jobs SET ${setSql} WHERE workspace_id = ? AND id = ?${guardSql} RETURNING *`)
+        .get(...params) as ExportImportJobRow | undefined;
       return row ? exportImportJobOf(row) : undefined;
     },
     async listItems(workspace, jobId) {
@@ -99,9 +111,9 @@ export function sqliteExportImports(database: SqliteDatabase): ExportImportRepos
       const { columns, values } = buildExportImportItemPatch(patch);
       if (columns.length === 0) return;
       const setSql = columns.map((column) => `${column} = ?`).join(", ");
-      database.prepare(
-        `UPDATE archive_import_items SET ${setSql} WHERE workspace_id = ? AND job_id = ? AND id = ?`,
-      ).run(...values, workspace, jobId, itemId);
+      database
+        .prepare(`UPDATE archive_import_items SET ${setSql} WHERE workspace_id = ? AND job_id = ? AND id = ?`)
+        .run(...values, workspace, jobId, itemId);
     },
     async removeJob(workspace, id) {
       return deleteJob.run(workspace, id).changes > 0;

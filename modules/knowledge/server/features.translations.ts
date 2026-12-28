@@ -49,11 +49,13 @@ export default {
     },
     "knowledge.index": {
       name: "意味で検索",
-      description: "ファイルやメッセージの変更時に埋め込みモデルで文章を索引化し、意味に基づいて検索できるようにします。",
+      description:
+        "ファイルやメッセージの変更時に埋め込みモデルで文章を索引化し、意味に基づいて検索できるようにします。",
     },
     "knowledge.evidenceExtraction": {
       name: "有効化後の意思決定の根拠の抽出",
-      description: "有効化後に作成または変更された内容だけから意思決定の根拠を推測して提案します。過去の内容は遡って処理しません。",
+      description:
+        "有効化後に作成または変更された内容だけから意思決定の根拠を推測して提案します。過去の内容は遡って処理しません。",
     },
   },
   "ko-KR": {
@@ -67,53 +69,64 @@ export default {
     },
     "knowledge.index": {
       name: "의미로 검색",
-      description: "파일이나 메시지가 변경될 때 임베딩 모델로 각 구절을 색인하여 의미를 기반으로 검색할 수 있게 합니다.",
+      description:
+        "파일이나 메시지가 변경될 때 임베딩 모델로 각 구절을 색인하여 의미를 기반으로 검색할 수 있게 합니다.",
     },
     "knowledge.evidenceExtraction": {
       name: "활성화 이후의 의사 결정 근거 추출",
-      description: "활성화 후 새로 만들거나 수정한 내용에서만 의사 결정 근거를 추론해 제안합니다. 과거 콘텐츠를 소급 처리하지 않습니다.",
+      description:
+        "활성화 후 새로 만들거나 수정한 내용에서만 의사 결정 근거를 추론해 제안합니다. 과거 콘텐츠를 소급 처리하지 않습니다.",
     },
   },
   "fr-FR": {
     "knowledge.meetingFacts": {
       name: "Faits sourcés des réunions et discussions partagées",
-      description: "Extrait des observations avec citations à partir des sources activées séparément par l’organisation dans les paramètres des connaissances.",
+      description:
+        "Extrait des observations avec citations à partir des sources activées séparément par l’organisation dans les paramètres des connaissances.",
     },
     "knowledge.answers": {
       name: "Réponses issues de votre espace de travail",
-      description: "Répond à partir des passages accessibles à la personne qui pose la question. Envoie la question et ces passages.",
+      description:
+        "Répond à partir des passages accessibles à la personne qui pose la question. Envoie la question et ces passages.",
     },
     "knowledge.index": {
       name: "Recherche par sens",
-      description: "Indexe les passages des fichiers et messages à chaque modification avec un modèle de plongement pour permettre la recherche par sens.",
+      description:
+        "Indexe les passages des fichiers et messages à chaque modification avec un modèle de plongement pour permettre la recherche par sens.",
     },
     "knowledge.evidenceExtraction": {
       name: "Extraction des éléments de décision après activation",
-      description: "Suggère des éléments de décision déduits uniquement des contenus créés ou modifiés après activation, sans traitement rétroactif.",
+      description:
+        "Suggère des éléments de décision déduits uniquement des contenus créés ou modifiés après activation, sans traitement rétroactif.",
     },
   },
   "de-DE": {
     "knowledge.meetingFacts": {
       name: "Belegte Fakten aus Besprechungen und gemeinsamen Chats",
-      description: "Extrahiert Beobachtungen mit Quellenangaben aus den in den Wissenseinstellungen einzeln aktivierten Quellen der Organisation.",
+      description:
+        "Extrahiert Beobachtungen mit Quellenangaben aus den in den Wissenseinstellungen einzeln aktivierten Quellen der Organisation.",
     },
     "knowledge.answers": {
       name: "Antworten aus Ihrem Arbeitsbereich",
-      description: "Beantwortet Fragen anhand von Textstellen, die die fragende Person lesen darf. Sendet die Frage und diese Textstellen.",
+      description:
+        "Beantwortet Fragen anhand von Textstellen, die die fragende Person lesen darf. Sendet die Frage und diese Textstellen.",
     },
     "knowledge.index": {
       name: "Nach Bedeutung suchen",
-      description: "Indiziert Textstellen geänderter Dateien und Nachrichten mit einem Embedding-Modell, damit sie nach Bedeutung gefunden werden.",
+      description:
+        "Indiziert Textstellen geänderter Dateien und Nachrichten mit einem Embedding-Modell, damit sie nach Bedeutung gefunden werden.",
     },
     "knowledge.evidenceExtraction": {
       name: "Entscheidungsgrundlagen ab Aktivierung ermitteln",
-      description: "Schlägt abgeleitete Entscheidungsgrundlagen nur aus seit der Aktivierung erstellten oder geänderten Inhalten vor. Keine rückwirkende Auswertung.",
+      description:
+        "Schlägt abgeleitete Entscheidungsgrundlagen nur aus seit der Aktivierung erstellten oder geänderten Inhalten vor. Keine rückwirkende Auswertung.",
     },
   },
   "es-ES": {
     "knowledge.meetingFacts": {
       name: "Datos con citas de reuniones y chats compartidos",
-      description: "Extrae observaciones con citas de las fuentes que la organización activa por separado en los ajustes de conocimiento.",
+      description:
+        "Extrae observaciones con citas de las fuentes que la organización activa por separado en los ajustes de conocimiento.",
     },
     "knowledge.answers": {
       name: "Respuestas de tu espacio de trabajo",
@@ -121,17 +134,20 @@ export default {
     },
     "knowledge.index": {
       name: "Buscar por significado",
-      description: "Indexa los fragmentos de archivos y mensajes cuando cambian mediante un modelo de representaciones vectoriales para buscarlos por significado.",
+      description:
+        "Indexa los fragmentos de archivos y mensajes cuando cambian mediante un modelo de representaciones vectoriales para buscarlos por significado.",
     },
     "knowledge.evidenceExtraction": {
       name: "Extracción de fundamentos de decisiones desde la activación",
-      description: "Sugiere fundamentos de decisiones inferidos solo del contenido creado o modificado tras la activación, sin revisar el historial.",
+      description:
+        "Sugiere fundamentos de decisiones inferidos solo del contenido creado o modificado tras la activación, sin revisar el historial.",
     },
   },
   "ca-ES": {
     "knowledge.meetingFacts": {
       name: "Fets amb citacions de reunions i xats compartits",
-      description: "Extreu observacions amb citacions de les fonts que l’organització activa per separat a la configuració del coneixement.",
+      description:
+        "Extreu observacions amb citacions de les fonts que l’organització activa per separat a la configuració del coneixement.",
     },
     "knowledge.answers": {
       name: "Respostes de l’espai de treball",
@@ -139,17 +155,20 @@ export default {
     },
     "knowledge.index": {
       name: "Cerca per significat",
-      description: "Indexa els fragments dels fitxers i missatges quan canvien amb un model de representacions vectorials per cercar-los pel significat.",
+      description:
+        "Indexa els fragments dels fitxers i missatges quan canvien amb un model de representacions vectorials per cercar-los pel significat.",
     },
     "knowledge.evidenceExtraction": {
       name: "Extracció de fonaments de decisions des de l’activació",
-      description: "Suggereix fonaments de decisions inferits només del contingut creat o modificat després de l’activació, sense revisar l’historial.",
+      description:
+        "Suggereix fonaments de decisions inferits només del contingut creat o modificat després de l’activació, sense revisar l’historial.",
     },
   },
   "it-IT": {
     "knowledge.meetingFacts": {
       name: "Fatti con fonti da riunioni e chat condivise",
-      description: "Estrae osservazioni con citazioni dalle fonti abilitate singolarmente dall’organizzazione nelle impostazioni della conoscenza.",
+      description:
+        "Estrae osservazioni con citazioni dalle fonti abilitate singolarmente dall’organizzazione nelle impostazioni della conoscenza.",
     },
     "knowledge.answers": {
       name: "Risposte dall’area di lavoro",
@@ -157,17 +176,20 @@ export default {
     },
     "knowledge.index": {
       name: "Cerca per significato",
-      description: "Indicizza i passaggi dei file e dei messaggi modificati con un modello di embedding per la ricerca per significato.",
+      description:
+        "Indicizza i passaggi dei file e dei messaggi modificati con un modello di embedding per la ricerca per significato.",
     },
     "knowledge.evidenceExtraction": {
       name: "Estrazione delle basi decisionali dall’attivazione",
-      description: "Suggerisce basi decisionali dedotte solo dai contenuti creati o modificati dopo l’attivazione, senza elaborare lo storico.",
+      description:
+        "Suggerisce basi decisionali dedotte solo dai contenuti creati o modificati dopo l’attivazione, senza elaborare lo storico.",
     },
   },
   "pt-BR": {
     "knowledge.meetingFacts": {
       name: "Fatos com citações de reuniões e chats compartilhados",
-      description: "Extrai observações com citações das fontes ativadas individualmente pela organização nas configurações de conhecimento.",
+      description:
+        "Extrai observações com citações das fontes ativadas individualmente pela organização nas configurações de conhecimento.",
     },
     "knowledge.answers": {
       name: "Respostas do espaço de trabalho",
@@ -175,17 +197,20 @@ export default {
     },
     "knowledge.index": {
       name: "Pesquisar por significado",
-      description: "Indexa trechos de arquivos e mensagens conforme mudam com um modelo de incorporação vetorial para permitir a pesquisa por significado.",
+      description:
+        "Indexa trechos de arquivos e mensagens conforme mudam com um modelo de incorporação vetorial para permitir a pesquisa por significado.",
     },
     "knowledge.evidenceExtraction": {
       name: "Extração de fundamentos de decisões após a ativação",
-      description: "Sugere fundamentos de decisões inferidos apenas de conteúdos criados ou alterados após a ativação, sem processar o histórico.",
+      description:
+        "Sugere fundamentos de decisões inferidos apenas de conteúdos criados ou alterados após a ativação, sem processar o histórico.",
     },
   },
   "ru-RU": {
     "knowledge.meetingFacts": {
       name: "Факты со ссылками из встреч и общих чатов",
-      description: "Извлекает наблюдения со ссылками из источников, которые организация отдельно включила в настройках базы знаний.",
+      description:
+        "Извлекает наблюдения со ссылками из источников, которые организация отдельно включила в настройках базы знаний.",
     },
     "knowledge.answers": {
       name: "Ответы из вашего рабочего пространства",
@@ -193,17 +218,20 @@ export default {
     },
     "knowledge.index": {
       name: "Поиск по смыслу",
-      description: "При изменении файлов и сообщений индексирует их фрагменты с помощью модели векторных представлений для поиска по смыслу.",
+      description:
+        "При изменении файлов и сообщений индексирует их фрагменты с помощью модели векторных представлений для поиска по смыслу.",
     },
     "knowledge.evidenceExtraction": {
       name: "Извлечение оснований решений с момента включения",
-      description: "Предлагает возможные основания решений только по материалам, созданным или изменённым после включения. Не обрабатывает историю задним числом.",
+      description:
+        "Предлагает возможные основания решений только по материалам, созданным или изменённым после включения. Не обрабатывает историю задним числом.",
     },
   },
   "pl-PL": {
     "knowledge.meetingFacts": {
       name: "Fakty ze źródłami ze spotkań i wspólnych czatów",
-      description: "Wyodrębnia obserwacje z cytowaniami ze źródeł osobno włączonych przez organizację w ustawieniach wiedzy.",
+      description:
+        "Wyodrębnia obserwacje z cytowaniami ze źródeł osobno włączonych przez organizację w ustawieniach wiedzy.",
     },
     "knowledge.answers": {
       name: "Odpowiedzi z obszaru roboczego",
@@ -211,17 +239,20 @@ export default {
     },
     "knowledge.index": {
       name: "Wyszukiwanie według znaczenia",
-      description: "Po zmianie plików i wiadomości indeksuje ich fragmenty modelem osadzeń, aby można je było znaleźć według znaczenia.",
+      description:
+        "Po zmianie plików i wiadomości indeksuje ich fragmenty modelem osadzeń, aby można je było znaleźć według znaczenia.",
     },
     "knowledge.evidenceExtraction": {
       name: "Wyodrębnianie podstaw decyzji od włączenia",
-      description: "Sugeruje podstawy decyzji wywnioskowane wyłącznie z treści utworzonych lub zmienionych po włączeniu, bez przetwarzania historii.",
+      description:
+        "Sugeruje podstawy decyzji wywnioskowane wyłącznie z treści utworzonych lub zmienionych po włączeniu, bez przetwarzania historii.",
     },
   },
   "sk-SK": {
     "knowledge.meetingFacts": {
       name: "Fakty s citáciami zo stretnutí a zdieľaných četov",
-      description: "Získa pozorovania s citáciami zo zdrojov, ktoré organizácia samostatne povolila v nastaveniach znalostí.",
+      description:
+        "Získa pozorovania s citáciami zo zdrojov, ktoré organizácia samostatne povolila v nastaveniach znalostí.",
     },
     "knowledge.answers": {
       name: "Odpovede z pracovného priestoru",
@@ -229,17 +260,20 @@ export default {
     },
     "knowledge.index": {
       name: "Vyhľadávanie podľa významu",
-      description: "Pri zmene súborov a správ indexuje ich úryvky pomocou modelu vektorových reprezentácií na vyhľadávanie podľa významu.",
+      description:
+        "Pri zmene súborov a správ indexuje ich úryvky pomocou modelu vektorových reprezentácií na vyhľadávanie podľa významu.",
     },
     "knowledge.evidenceExtraction": {
       name: "Získavanie podkladov rozhodnutí od zapnutia",
-      description: "Navrhuje podklady rozhodnutí odvodené iba z obsahu vytvoreného alebo zmeneného po zapnutí. Históriu spätne nespracúva.",
+      description:
+        "Navrhuje podklady rozhodnutí odvodené iba z obsahu vytvoreného alebo zmeneného po zapnutí. Históriu spätne nespracúva.",
     },
   },
   "id-ID": {
     "knowledge.meetingFacts": {
       name: "Fakta dengan kutipan dari rapat dan chat bersama",
-      description: "Mengekstrak pengamatan beserta kutipan dari sumber yang diaktifkan satu per satu oleh organisasi di setelan pengetahuan.",
+      description:
+        "Mengekstrak pengamatan beserta kutipan dari sumber yang diaktifkan satu per satu oleh organisasi di setelan pengetahuan.",
     },
     "knowledge.answers": {
       name: "Jawaban dari ruang kerja Anda",
@@ -247,11 +281,13 @@ export default {
     },
     "knowledge.index": {
       name: "Cari berdasarkan makna",
-      description: "Mengindeks bagian file dan pesan saat berubah dengan model penyematan agar dapat dicari berdasarkan makna.",
+      description:
+        "Mengindeks bagian file dan pesan saat berubah dengan model penyematan agar dapat dicari berdasarkan makna.",
     },
     "knowledge.evidenceExtraction": {
       name: "Ekstraksi dasar keputusan sejak aktivasi",
-      description: "Menyarankan dasar keputusan yang disimpulkan hanya dari konten yang dibuat atau diubah setelah aktivasi, tanpa menelusuri riwayat.",
+      description:
+        "Menyarankan dasar keputusan yang disimpulkan hanya dari konten yang dibuat atau diubah setelah aktivasi, tanpa menelusuri riwayat.",
     },
   },
   "vi-VN": {
@@ -265,11 +301,13 @@ export default {
     },
     "knowledge.index": {
       name: "Tìm kiếm theo ngữ nghĩa",
-      description: "Dùng mô hình nhúng để lập chỉ mục các đoạn trong tệp và tin nhắn khi có thay đổi, giúp tìm kiếm theo ngữ nghĩa.",
+      description:
+        "Dùng mô hình nhúng để lập chỉ mục các đoạn trong tệp và tin nhắn khi có thay đổi, giúp tìm kiếm theo ngữ nghĩa.",
     },
     "knowledge.evidenceExtraction": {
       name: "Trích xuất căn cứ quyết định từ khi bật",
-      description: "Chỉ đề xuất căn cứ quyết định suy ra từ nội dung được tạo hoặc sửa sau khi bật, không truy xét nội dung cũ.",
+      description:
+        "Chỉ đề xuất căn cứ quyết định suy ra từ nội dung được tạo hoặc sửa sau khi bật, không truy xét nội dung cũ.",
     },
   },
   "ar-SA": {
@@ -287,7 +325,8 @@ export default {
     },
     "knowledge.evidenceExtraction": {
       name: "استخراج أسس القرارات من وقت التفعيل",
-      description: "يقترح أسسًا مستنتجة للقرارات من المحتوى الذي أُنشئ أو عُدّل بعد التفعيل فقط، دون معالجة السجل بأثر رجعي.",
+      description:
+        "يقترح أسسًا مستنتجة للقرارات من المحتوى الذي أُنشئ أو عُدّل بعد التفعيل فقط، دون معالجة السجل بأثر رجعي.",
     },
   },
   "fa-IR": {
@@ -301,11 +340,13 @@ export default {
     },
     "knowledge.index": {
       name: "جستجو بر اساس معنا",
-      description: "با تغییر فایل‌ها و پیام‌ها، بخش‌های آن‌ها را با مدل تعبیه نمایه‌سازی می‌کند تا بتوان آن‌ها را بر اساس معنا یافت.",
+      description:
+        "با تغییر فایل‌ها و پیام‌ها، بخش‌های آن‌ها را با مدل تعبیه نمایه‌سازی می‌کند تا بتوان آن‌ها را بر اساس معنا یافت.",
     },
     "knowledge.evidenceExtraction": {
       name: "استخراج مبانی تصمیم‌گیری از زمان فعال‌سازی",
-      description: "مبانی احتمالی تصمیم را فقط از محتوای ایجاد یا ویرایش‌شده پس از فعال‌سازی پیشنهاد می‌کند و محتوای پیشین را به‌صورت گذشته‌نگر پردازش نمی‌کند.",
+      description:
+        "مبانی احتمالی تصمیم را فقط از محتوای ایجاد یا ویرایش‌شده پس از فعال‌سازی پیشنهاد می‌کند و محتوای پیشین را به‌صورت گذشته‌نگر پردازش نمی‌کند.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

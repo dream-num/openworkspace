@@ -66,7 +66,15 @@ export type ChromeTool = { id: string; label: string; shortcut?: string } & (
    * `text` in place of the icon, or beside it where there are both. With `primary` its button does the usual thing, and
    * an arrow opens the list. `arrow` is the small triangle that stands beside some of the others.
    */
-  | { type: "menu"; icon?: string; text?: string; arrow?: true; primary?: true; layout?: ChromeLayout; panel?: ChromePanel }
+  | {
+      type: "menu";
+      icon?: string;
+      text?: string;
+      arrow?: true;
+      primary?: true;
+      layout?: ChromeLayout;
+      panel?: ChromePanel;
+    }
 );
 
 /** How a control stands at the selection. */
@@ -103,8 +111,25 @@ export type ChromeIcons = Record<string, string>;
 /** The icons of what no message names, as every frame has it: the star, the way to another folder, whether it is saved,
  *  the history, the comments, sharing, the search of the menus, and what hides them. */
 export const CHROME_OWN_ICONS = [
-  "Star", "StarFilled", "FolderInput", "CloudCheck", "CloudUpload", "CircleAlert", "Eye", "MessageSquareText", "History", "Lock", "UserPlus", "Link",
-  "Ellipsis", "Search", "ChevronUp", "ChevronDown", "Minus", "Plus", "Check",
+  "Star",
+  "StarFilled",
+  "FolderInput",
+  "CloudCheck",
+  "CloudUpload",
+  "CircleAlert",
+  "Eye",
+  "MessageSquareText",
+  "History",
+  "Lock",
+  "UserPlus",
+  "Link",
+  "Ellipsis",
+  "Search",
+  "ChevronUp",
+  "ChevronDown",
+  "Minus",
+  "Plus",
+  "Check",
 ] as const;
 
 /** What the page says. */
@@ -161,20 +186,59 @@ const place = (value: unknown): value is "menu" | "tool" => value === "menu" || 
 /** A command as it arrived, or nothing when it is none. A frame of the page's may send messages as well. */
 export function readChromeCommand(given: unknown): ChromeCommand | undefined {
   if (typeof given !== "object" || given === null) return undefined;
-  const { do: act, id, ask, in: where, text: words, value, item, rows, columns, x, name } = given as Record<string, unknown>;
+  const {
+    do: act,
+    id,
+    ask,
+    in: where,
+    text: words,
+    value,
+    item,
+    rows,
+    columns,
+    x,
+    name,
+  } = given as Record<string, unknown>;
   switch (act) {
-    case "say": case "star": case "move": case "share": case "link": case "history": case "comments": case "save":
+    case "say":
+    case "star":
+    case "move":
+    case "share":
+    case "link":
+    case "history":
+    case "comments":
+    case "save":
       return { do: act };
-    case "list": return count(ask, 0, Number.MAX_SAFE_INTEGER) && place(where) && text(id) ? { do: act, ask, in: where, id } : undefined;
-    case "find": return count(ask, 0, Number.MAX_SAFE_INTEGER) && text(words) ? { do: act, ask, text: words } : undefined;
-    case "run": case "press": case "reset": return text(id) ? { do: act, id } : undefined;
-    case "choose": return text(id) && text(value, 1000) ? { do: act, id, value } : undefined;
-    case "step": return text(id) && count(value, -1e6, 1e6) ? { do: act, id, value } : undefined;
-    case "pick": return text(id) && text(item) ? { do: act, id, item } : undefined;
-    case "table": return place(where) && text(id) && count(rows, 1, 100) && count(columns, 1, 100) && Number.isInteger(rows) && Number.isInteger(columns)
-      ? { do: act, in: where, id, rows, columns } : undefined;
-    case "panel": return place(where) && text(id) && count(x, 0, 20_000) ? { do: act, in: where, id, x } : undefined;
-    case "rename": return text(name, 2000) ? { do: act, name } : undefined;
-    default: return undefined;
+    case "list":
+      return count(ask, 0, Number.MAX_SAFE_INTEGER) && place(where) && text(id)
+        ? { do: act, ask, in: where, id }
+        : undefined;
+    case "find":
+      return count(ask, 0, Number.MAX_SAFE_INTEGER) && text(words) ? { do: act, ask, text: words } : undefined;
+    case "run":
+    case "press":
+    case "reset":
+      return text(id) ? { do: act, id } : undefined;
+    case "choose":
+      return text(id) && text(value, 1000) ? { do: act, id, value } : undefined;
+    case "step":
+      return text(id) && count(value, -1e6, 1e6) ? { do: act, id, value } : undefined;
+    case "pick":
+      return text(id) && text(item) ? { do: act, id, item } : undefined;
+    case "table":
+      return place(where) &&
+        text(id) &&
+        count(rows, 1, 100) &&
+        count(columns, 1, 100) &&
+        Number.isInteger(rows) &&
+        Number.isInteger(columns)
+        ? { do: act, in: where, id, rows, columns }
+        : undefined;
+    case "panel":
+      return place(where) && text(id) && count(x, 0, 20_000) ? { do: act, in: where, id, x } : undefined;
+    case "rename":
+      return text(name, 2000) ? { do: act, name } : undefined;
+    default:
+      return undefined;
   }
 }

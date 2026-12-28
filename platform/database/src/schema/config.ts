@@ -2,10 +2,11 @@ import type { Migration } from "./migration.ts";
 
 // Settings kept for organizations, installations and people, their history, and sealed secrets
 // (platform/server-core/src/config). A value is JSON as text; a secret's is the reference to it.
-export const configMigrations: Migration[] = [{
-  id: 3,
-  name: "config",
-  sqlite: `
+export const configMigrations: Migration[] = [
+  {
+    id: 3,
+    name: "config",
+    sqlite: `
     CREATE TABLE config_values (
       scope TEXT NOT NULL,
       scope_id TEXT NOT NULL,
@@ -36,7 +37,7 @@ export const configMigrations: Migration[] = [{
       changed_at INTEGER NOT NULL
     );
   `,
-  postgres: `
+    postgres: `
     CREATE TABLE config_values (
       scope TEXT NOT NULL,
       scope_id TEXT NOT NULL,
@@ -67,10 +68,11 @@ export const configMigrations: Migration[] = [{
       changed_at BIGINT NOT NULL
     );
   `,
-}, {
-  id: 475,
-  name: "per-setting group exception precedence order",
-  sqlite: `
+  },
+  {
+    id: 475,
+    name: "per-setting group exception precedence order",
+    sqlite: `
     CREATE TABLE config_exception_orders (
       workspace_id TEXT NOT NULL REFERENCES workspaces (id) ON DELETE CASCADE,
       key TEXT NOT NULL,
@@ -81,7 +83,7 @@ export const configMigrations: Migration[] = [{
       PRIMARY KEY (workspace_id, key)
     );
   `,
-  postgres: `
+    postgres: `
     CREATE TABLE config_exception_orders (
       workspace_id TEXT NOT NULL REFERENCES workspaces (id) ON DELETE CASCADE,
       key TEXT NOT NULL,
@@ -92,12 +94,25 @@ export const configMigrations: Migration[] = [{
       PRIMARY KEY (workspace_id, key)
     );
   `,
-}];
+  },
+];
 
 export interface SettingRow {
-  scope: string; scope_id: string; key: string; value: string | null; lock: string | null; version: number; changed_by: string; changed_at: number;
+  scope: string;
+  scope_id: string;
+  key: string;
+  value: string | null;
+  lock: string | null;
+  version: number;
+  changed_by: string;
+  changed_at: number;
 }
 
 export interface ExceptionOrderRow {
-  workspace_id: string; key: string; group_ids_json: string; updated_by: string; updated_at: number; version: number;
+  workspace_id: string;
+  key: string;
+  group_ids_json: string;
+  updated_by: string;
+  updated_at: number;
+  version: number;
 }

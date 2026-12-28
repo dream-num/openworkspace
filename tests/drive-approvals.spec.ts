@@ -12,7 +12,9 @@ import { captureApproval, expectBeside, expectReview } from "./support/approval-
  *     "Approved by … on …, version 2" permanently in Version history.
  */
 
-test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited unlock, and version history stamp", async ({ browser }) => {
+test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited unlock, and version history stamp", async ({
+  browser,
+}) => {
   test.slow();
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [hedy, ada, grace] = pages;
@@ -28,9 +30,24 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
 
     // Hedy creates a Sheet, writes initial data, and shares editor access with Ada (Approver 1) and Grace (Approver 2).
     sheetId = await make(hedy, "sheet", sheetName);
-    await call(hedy, "office.sheet.write", { id: sheetId, cell: "A1", rows: [["Item", "Cost"], ["Cloud", 500]] });
-    await call(hedy, "drive.access.grant", { id: sheetId, subject: { kind: "user", id: adaMember!.userId }, role: "editor" });
-    await call(hedy, "drive.access.grant", { id: sheetId, subject: { kind: "user", id: graceMember!.userId }, role: "editor" });
+    await call(hedy, "office.sheet.write", {
+      id: sheetId,
+      cell: "A1",
+      rows: [
+        ["Item", "Cost"],
+        ["Cloud", 500],
+      ],
+    });
+    await call(hedy, "drive.access.grant", {
+      id: sheetId,
+      subject: { kind: "user", id: adaMember!.userId },
+      role: "editor",
+    });
+    await call(hedy, "drive.access.grant", {
+      id: sheetId,
+      subject: { kind: "user", id: graceMember!.userId },
+      role: "editor",
+    });
 
     // Step 1: Hedy opens Drive, opens actions menu -> Request approval modal, adds Ada then Grace in sequential order.
     await visit(hedy, "#/files");
@@ -134,7 +151,11 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
 
     // Step 5: Ada re-approves Version 2, then Grace approves Version 2 -> completes & locks automatically!
     await visit(ada, "#/shared");
-    await ada.locator(".dr-item", { hasText: sheetName }).first().getByRole("button", { name: `Actions for ${sheetName}` }).click();
+    await ada
+      .locator(".dr-item", { hasText: sheetName })
+      .first()
+      .getByRole("button", { name: `Actions for ${sheetName}` })
+      .click();
     await ada.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await ada.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const adaV2Dialog = ada.getByRole("dialog");
@@ -145,7 +166,11 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     await adaV2Dialog.getByRole("button", { name: "Close" }).click();
 
     await visit(grace, "#/shared");
-    await grace.locator(".dr-item", { hasText: sheetName }).first().getByRole("button", { name: `Actions for ${sheetName}` }).click();
+    await grace
+      .locator(".dr-item", { hasText: sheetName })
+      .first()
+      .getByRole("button", { name: `Actions for ${sheetName}` })
+      .click();
     await grace.getByRole("menuitem", { name: "Information & approvals" }).hover();
     await grace.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const graceV2Dialog = grace.getByRole("dialog");
@@ -154,7 +179,9 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     await graceV2Dialog.getByRole("button", { name: "Approve", exact: true }).click();
     await grace.getByRole("button", { name: "Confirm approval" }).click();
     await expect(graceV2Dialog.getByText("Locked after approval")).toBeVisible();
-    await expect(graceV2Dialog.locator(".dr-approval-stamp").first()).toContainText(/Approved by Ada Lovelace, Grace Hopper on .*, version 2/);
+    await expect(graceV2Dialog.locator(".dr-approval-stamp").first()).toContainText(
+      /Approved by Ada Lovelace, Grace Hopper on .*, version 2/,
+    );
     await graceV2Dialog.getByRole("button", { name: "Close" }).click();
 
     // Step 6: Hedy sees the Locked badge in Drive, unlocks with an audited reason, then edits to Version 3.
@@ -193,7 +220,9 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     await expect(versionItems.filter({ hasText: "Version 3" })).toBeVisible();
     const v2Item = versionItems.filter({ hasText: "Version 2" });
     await expect(v2Item).toBeVisible();
-    await expect(v2Item.locator(".dr-approval-stamp")).toContainText(/Approved by Ada Lovelace, Grace Hopper on .*, version 2/);
+    await expect(v2Item.locator(".dr-approval-stamp")).toContainText(
+      /Approved by Ada Lovelace, Grace Hopper on .*, version 2/,
+    );
     await versionsDialog.getByRole("button", { name: "Close" }).click();
   } finally {
     if (sheetId) {
@@ -212,7 +241,8 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
   const id = await make(owner, "sheet", name);
   const supporting: string[] = [];
   try {
-    const revise = (amount: number) => call(owner, "office.sheet.write", { id, cell: "A1", rows: [["Travel", amount]] });
+    const revise = (amount: number) =>
+      call(owner, "office.sheet.write", { id, cell: "A1", rows: [["Travel", amount]] });
     await revise(1200);
     await visit(owner, "#/files");
     await owner.getByRole("button", { name: `Actions for ${name}` }).click();
@@ -272,7 +302,9 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     await expect(reviewer.getByText("Request declined.")).toBeVisible();
     await expect(item).toHaveCount(0);
     const result = await call<{ approvals: { status: string; versionNumber: number }[]; lock: { locked: boolean } }>(
-      owner, "drive.file.versions", { id },
+      owner,
+      "drive.file.versions",
+      { id },
     );
     expect(result.approvals).toHaveLength(1);
     expect(result.approvals[0]).toMatchObject({ status: "declined", versionNumber: 2 });
@@ -283,10 +315,15 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     supporting.push(await make(owner, "doc", "Travel policy"));
     supporting.push(await make(owner, "sheet", "Private forecast"));
     await call(owner, "drive.access.grant", {
-      id: supporting[0], subject: { kind: "user", id: await sessionUserId(reviewer) }, role: "viewer",
+      id: supporting[0],
+      subject: { kind: "user", id: await sessionUserId(reviewer) },
+      role: "viewer",
     });
     const next = await call<{ steps: { requestId: string }[] }>(owner, "drive.approval.request", {
-      fileId: id, approvers: [{ kind: "user", userId: await sessionUserId(reviewer) }], dueAt, attachmentIds: supporting,
+      fileId: id,
+      approvers: [{ kind: "user", userId: await sessionUserId(reviewer) }],
+      dueAt,
+      attachmentIds: supporting,
     });
     await visit(reviewer, `#/requests/${next.steps[0].requestId}`);
     const review = reviewer.locator(".rq-review");

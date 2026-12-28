@@ -31,18 +31,26 @@ function installFakeAudio(initialState: AudioContextState = "running") {
         type: "sine",
         detune: { value: 0 },
         frequency: {
-          setValueAtTime(value: number) { freq = value; },
+          setValueAtTime(value: number) {
+            freq = value;
+          },
           exponentialRampToValueAtTime() {},
         },
-        connect() { return {}; },
-        start() { frequencies.push(freq); },
+        connect() {
+          return {};
+        },
+        start() {
+          frequencies.push(freq);
+        },
         stop() {},
       };
     }
     createGain() {
       return {
         gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
-        connect() { return {}; },
+        connect() {
+          return {};
+        },
       };
     }
   }
@@ -53,8 +61,12 @@ function installFakeAudio(initialState: AudioContextState = "running") {
   const values: Record<string, string> = {};
   host.localStorage = {
     getItem: (key: string) => values[key] ?? null,
-    setItem: (key: string, value: string) => { values[key] = value; },
-    removeItem: (key: string) => { delete values[key]; },
+    setItem: (key: string, value: string) => {
+      values[key] = value;
+    },
+    removeItem: (key: string) => {
+      delete values[key];
+    },
   };
   resetVoiceAudioState();
   return {
@@ -100,7 +112,9 @@ describe("voice-sound", () => {
     cleanup = fake.restore;
 
     let notified = 0;
-    const stop = subscribeVoiceSound(() => { notified++; });
+    const stop = subscribeVoiceSound(() => {
+      notified++;
+    });
     setVoiceSoundEnabled(false);
     assert.equal(isVoiceSoundEnabled(), false);
     assert.equal(notified, 1);

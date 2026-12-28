@@ -29,7 +29,12 @@ function names(endpoints: Routes["api"]) {
   const safe = (text: string) => text.replace(/[^A-Za-z0-9_.-]/g, "-");
   return endpoints.map((endpoint) => {
     const twice = endpoints.filter((other) => other.name === endpoint.name).length > 1;
-    return { ...endpoint, label: safe(twice ? `${endpoint.name}-${endpoint.address.slice(endpoint.address.lastIndexOf(":") + 1)}` : endpoint.name) };
+    return {
+      ...endpoint,
+      label: safe(
+        twice ? `${endpoint.name}-${endpoint.address.slice(endpoint.address.lastIndexOf(":") + 1)}` : endpoint.name,
+      ),
+    };
   });
 }
 
@@ -42,8 +47,10 @@ export function nginxConfig(routes: Routes, options: BalancerOptions = {}): stri
   const at = options.at ?? new Date();
   // Collaboration falls back to the api processes, which run it too where the two roles share a process.
   const collab = routes.collab.length ? routes.collab : routes.api;
-  const server = (endpoint: { address: string; label: string }) => `    server ${endpoint.address} max_fails=1 fail_timeout=5s;  # ${endpoint.label}`;
-  const upstream = (endpoints: Routes["api"]) => endpoints.length ? names(endpoints).map(server) : ["    server 127.0.0.1:9 down;  # no process serves this now"];
+  const server = (endpoint: { address: string; label: string }) =>
+    `    server ${endpoint.address} max_fails=1 fail_timeout=5s;  # ${endpoint.label}`;
+  const upstream = (endpoints: Routes["api"]) =>
+    endpoints.length ? names(endpoints).map(server) : ["    server 127.0.0.1:9 down;  # no process serves this now"];
   const proxied = (upstreamName: string) => [
     `        proxy_pass http://${upstreamName};`,
     "        proxy_http_version 1.1;",
@@ -69,12 +76,20 @@ export function nginxConfig(routes: Routes, options: BalancerOptions = {}): stri
     "# The unit a request of collaboration is about, in its path or its query; else who asks, so that a session ticket",
     "# is presented where it was given.",
     "map $request_uri $workspace_unit {",
-    "    default \"$remote_addr$http_authorization\";",
-    "    \"~/(?:unit|object|history)/(?<unit>[A-Za-z0-9_-]+)\" $unit;",
-    "    \"~[?&]unitID=(?<query_unit>[A-Za-z0-9_-]+)\" $query_unit;",
+    '    default "$remote_addr$http_authorization";',
+    '    "~/(?:unit|object|history)/(?<unit>[A-Za-z0-9_-]+)" $unit;',
+    '    "~[?&]unitID=(?<query_unit>[A-Za-z0-9_-]+)" $query_unit;',
     "}",
     "",
-    ...(routes.live?.length ? ["upstream workspace_live {", "    least_conn;", ...upstream(routes.live), ...names(routes.api).map(entry => `    server ${entry.address} backup;  # ${entry.label}`), "}"] : []),
+    ...(routes.live?.length
+      ? [
+          "upstream workspace_live {",
+          "    least_conn;",
+          ...upstream(routes.live),
+          ...names(routes.api).map((entry) => `    server ${entry.address} backup;  # ${entry.label}`),
+          "}",
+        ]
+      : []),
     "upstream workspace_api {",
     ...upstream(routes.api),
     "    keepalive 32;",
@@ -107,9 +122,12 @@ export function nginxConfig(routes: Routes, options: BalancerOptions = {}): stri
 export function haproxyConfig(routes: Routes, options: BalancerOptions = {}): string {
   const at = options.at ?? new Date();
   const collab = routes.collab.length ? routes.collab : routes.api;
-  const servers = (endpoints: Routes["api"]) => endpoints.length
-    ? names(endpoints).map((endpoint) => `    server ${endpoint.label} ${endpoint.address} check inter 2s fall 2 rise 2`)
-    : ["    # No process serves this now."];
+  const servers = (endpoints: Routes["api"]) =>
+    endpoints.length
+      ? names(endpoints).map(
+          (endpoint) => `    server ${endpoint.label} ${endpoint.address} check inter 2s fall 2 rise 2`,
+        )
+      : ["    # No process serves this now."];
   const common = [
     "    option httpchk GET /workspace-api/health/ready",
     "    http-check expect status 200",
@@ -136,8 +154,18 @@ export function haproxyConfig(routes: Routes, options: BalancerOptions = {}): st
     "    use_backend workspace_collab if collaboration",
     ...(routes.live?.length ? [`    use_backend workspace_live if { path ${LIVE_ROUTE} }`] : []),
     "    default_backend workspace_api",
-    ...(routes.live?.length ? ["", "backend workspace_live", "    balance leastconn", ...common, ...servers(routes.live),
-      ...names(routes.api).map(entry => `    server fallback-${entry.label} ${entry.address} backup check inter 2s fall 2 rise 2`)] : []),
+    ...(routes.live?.length
+      ? [
+          "",
+          "backend workspace_live",
+          "    balance leastconn",
+          ...common,
+          ...servers(routes.live),
+          ...names(routes.api).map(
+            (entry) => `    server fallback-${entry.label} ${entry.address} backup check inter 2s fall 2 rise 2`,
+          ),
+        ]
+      : []),
     "",
     "backend workspace_api",
     "    balance roundrobin",
@@ -160,4 +188,5 @@ export function haproxyConfig(routes: Routes, options: BalancerOptions = {}): st
   ].join("\n");
 }
 
-export const balancerConfig = (kind: Balancer, routes: Routes, options?: BalancerOptions) => kind === "nginx" ? nginxConfig(routes, options) : haproxyConfig(routes, options);
+export const balancerConfig = (kind: Balancer, routes: Routes, options?: BalancerOptions) =>
+  kind === "nginx" ? nginxConfig(routes, options) : haproxyConfig(routes, options);

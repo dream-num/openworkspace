@@ -97,7 +97,12 @@ export interface RtcHearingRepository {
   captionPreference(workspace: string, call: string, participant: string): Promise<CaptionPreferenceRecord | undefined>;
   putCaptionPreference(preference: CaptionPreferenceRecord): Promise<void>;
 
-  captionTranslation(workspace: string, call: string, captionId: string, targetLanguage: string): Promise<CaptionTranslationRecord | undefined>;
+  captionTranslation(
+    workspace: string,
+    call: string,
+    captionId: string,
+    targetLanguage: string,
+  ): Promise<CaptionTranslationRecord | undefined>;
   putCaptionTranslation(translation: CaptionTranslationRecord): Promise<void>;
 
   listening(workspace: string, call: string): Promise<ListeningRecord[]>;

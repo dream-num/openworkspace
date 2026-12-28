@@ -1,5 +1,6 @@
 import { currentPack } from "../interface";
-import { arrange, arrangementOf, commandCatalog, type CommandCatalog } from "../ui/arrange";
+import { arrange, arrangementOf, commandCatalog } from "../ui/arrange";
+import type { CommandCatalog } from "../ui/arrange";
 import type { MenuGroup } from "../ui/menu";
 import type { ToolEntry } from "../ui/Toolbar";
 
@@ -13,7 +14,12 @@ const reported = new Set<string>();
  * holds every command as the editor declared it, for the search of the menus, so that a command the pack does not
  * place stays reachable.
  */
-export function arrangeEditor<C>(kind: string, menus: MenuGroup<C>[], toolbar: ToolEntry<C>[], actions: ToolEntry<C>[]) {
+export function arrangeEditor<C>(
+  kind: string,
+  menus: MenuGroup<C>[],
+  toolbar: ToolEntry<C>[],
+  actions: ToolEntry<C>[],
+) {
   const pack = currentPack();
   const choose = pack?.arrange?.editor;
   if (!pack || !choose) return { menus, searchable: menus, toolbar, actions };

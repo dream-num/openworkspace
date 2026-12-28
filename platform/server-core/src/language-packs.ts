@@ -7,7 +7,10 @@ import { token } from "./module.ts";
  * way in. A version is added and never changed, so a rollback is a new version and every version stays readable.
  */
 
-export interface StoredPack { version: LanguagePackVersion; entries: Record<string, PackEntry> }
+export interface StoredPack {
+  version: LanguagePackVersion;
+  entries: Record<string, PackEntry>;
+}
 
 export interface LanguagePackRepository {
   /** The newest version of each language the organization published a pack for. */
@@ -22,4 +25,7 @@ export interface LanguagePackRepository {
   add(workspace: string, pack: StoredPack): Promise<void>;
   atomically<T>(work: (repository: LanguagePackRepository) => Promise<T>): Promise<T>;
 }
-export const LANGUAGE_PACK_REPOSITORY = token<LanguagePackRepository>("localization.language-pack-repository", "the organizations' published language packs, by language and version");
+export const LANGUAGE_PACK_REPOSITORY = token<LanguagePackRepository>(
+  "localization.language-pack-repository",
+  "the organizations' published language packs, by language and version",
+);

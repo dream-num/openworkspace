@@ -1,7 +1,8 @@
 export default {
   "organization.trial.domain": "اختبار نطاق خارجي",
   "organization.trial.summary": "الشركاء الموثوقون {count} · النطاقات المؤكدة {own}",
-  "organization.trial.hint": "يُختبر هذا الشرط فقط. تبقى السياسات الأخرى وصلاحيات الوصول. لا تُرسل دعوات أو رسائل ولا يُحسب عدد المتأثرين.",
+  "organization.trial.hint":
+    "يُختبر هذا الشرط فقط. تبقى السياسات الأخرى وصلاحيات الوصول. لا تُرسل دعوات أو رسائل ولا يُحسب عدد المتأثرين.",
   "organization.trial.open": "دون قيود نطاق",
   "organization.trial.blocked": "محظور · لا تطابق",
   "organization.trial.verified": "مسموح · نطاق مؤكد",
@@ -17,7 +18,8 @@ export default {
   "organization.share.entry": "مشاركة العرض",
   "organization.share.title": "مشاركة حسابات العرض",
   "organization.share.people": "عدد الأعضاء {count}",
-  "organization.share.scope": "أرسل البيانات على انفراد لشخص تثق به. يحصل على صلاحيات عضو في {organization} لمدة 24 ساعة بما في ذلك المحادثات والملفات المشتركة. عند تفعيل الهاتف، تقتصر المكالمات على الأرقام الداخلية للمؤسسة.",
+  "organization.share.scope":
+    "أرسل البيانات على انفراد لشخص تثق به. يحصل على صلاحيات عضو في {organization} لمدة 24 ساعة بما في ذلك المحادثات والملفات المشتركة. عند تفعيل الهاتف، تقتصر المكالمات على الأرقام الداخلية للمؤسسة.",
   "organization.share.searchExtension": "البحث بالاسم أو الدور أو القسم أو التحويلة",
   "organization.share.search": "ابحث بالاسم أو الوظيفة أو القسم",
   "organization.share.noMatch": "لا توجد حسابات مطابقة.",
@@ -28,7 +30,8 @@ export default {
   "organization.share.copiedFor": "تم نسخ بيانات {name}. أرسلها على انفراد.",
   "organization.share.manualFor": "حدّد بيانات دخول {name} وانسخها",
   "organization.share.calls": "رقم تحويلتك {number}. بعد تسجيل الدخول، افتح المكالمات عبر {link}.",
-  "organization.share.details": "{organization} · {name}\nتسجيل الدخول {link}\nاسم المستخدم {username}\nكلمة المرور المؤقتة {password}\nينتهي الوصول في {date}",
+  "organization.share.details":
+    "{organization} · {name}\nتسجيل الدخول {link}\nاسم المستخدم {username}\nكلمة المرور المؤقتة {password}\nينتهي الوصول في {date}",
   "organization.share.showDetails": "عرض بيانات الدخول",
   "organization.share.hideDetails": "إخفاء بيانات الدخول",
   "organization.share.replace": "تظهر كلمة المرور مرة واحدة. ألغِ الوصول قبل المشاركة مجددًا.",
@@ -49,12 +52,16 @@ export default {
   "organization.seats.enable": "تحديد عدد الأعضاء",
   "organization.admin.privilegeModule.rtc": "المكالمات في الوقت الفعلي",
   "organization.admin.privilege.rtc.phone.manage.name": "هاتف الشركة",
-  "organization.admin.privilege.rtc.phone.manage.description": "يدير الأرقام الداخلية واتصالات SIP وأذونات إجراء المكالمات الصادرة في المؤسسة.",
+  "organization.admin.privilege.rtc.phone.manage.description":
+    "يدير الأرقام الداخلية واتصالات SIP وأذونات إجراء المكالمات الصادرة في المؤسسة.",
   "organization.previousStep": "رجوع",
-  "organization.adminscopes.eligibleGroups": "تظهر فقط المجموعات التي تُدار يدويًا. يجب أن يكون الانضمام إلى المجموعة وكل المجموعات المتداخلة فيها بدعوة فقط.",
+  "organization.adminscopes.eligibleGroups":
+    "تظهر فقط المجموعات التي تُدار يدويًا. يجب أن يكون الانضمام إلى المجموعة وكل المجموعات المتداخلة فيها بدعوة فقط.",
   "organization.adminscopes.groupRecipient": "مجموعة · {name}",
-  "organization.adminscopes.groupHelp": "سيحصل أعضاء هذه المجموعة على الأذونات التي تختارها في الخطوة التالية. راجع قائمة الأعضاء قبل الحفظ.",
-  "organization.adminscopes.scopeHelp": "اختر في الخطوة التالية ما يمكن لهذا الشخص إدارته. يقتصر دوره على نطاق الأقسام المحدد ولا يمنحه صلاحية الوصول إلى المؤسسة بأكملها.",
+  "organization.adminscopes.groupHelp":
+    "سيحصل أعضاء هذه المجموعة على الأذونات التي تختارها في الخطوة التالية. راجع قائمة الأعضاء قبل الحفظ.",
+  "organization.adminscopes.scopeHelp":
+    "اختر في الخطوة التالية ما يمكن لهذا الشخص إدارته. يقتصر دوره على نطاق الأقسام المحدد ولا يمنحه صلاحية الوصول إلى المؤسسة بأكملها.",
   "organization.adminscopes.selected": "أذونات القسم (المحددة: {count})",
   "organization.adminscopes.subtree": "يشمل الأقسام الفرعية",
   "organization.adminscopes.single": "هذا القسم فقط",
@@ -67,18 +74,23 @@ export default {
   "organization.groups.allSources": "كل مصادر العضوية",
   "organization.groups.filterSource": "فلترة المجموعات حسب مصدر العضوية",
   "organization.groups.departmentMail": "عنوان القائمة البريدية للقسم",
-  "organization.groups.departmentHelp": "تصل الرسائل إلى مناقشات مجموعات هذا القسم وأقسامه الفرعية. يتلقى الأعضاء البريد حسب اشتراكاتهم. لا يوجد صندوق وارد مشترك.",
+  "organization.groups.departmentHelp":
+    "تصل الرسائل إلى مناقشات مجموعات هذا القسم وأقسامه الفرعية. يتلقى الأعضاء البريد حسب اشتراكاتهم. لا يوجد صندوق وارد مشترك.",
   "organization.organizations.search": "البحث باسم المؤسسة",
   "organization.departments.removeManager": "إلغاء اختيار {name} مديرًا لمساحة الدردشة",
-  "organization.departments.managerHelp": "يمكن للمديرين إدارة الأعضاء والإعدادات في مساحة الدردشة هذه فقط. يمكنك اختيار أكثر من مدير.",
+  "organization.departments.managerHelp":
+    "يمكن للمديرين إدارة الأعضاء والإعدادات في مساحة الدردشة هذه فقط. يمكنك اختيار أكثر من مدير.",
   "organization.departments.adminsLimited": "لا تسمح لك صلاحياتك بعرض قائمة التعيينات الكاملة.",
-  "organization.departments.adminsHelp": "امنح أذونات محددة مثل إدارة الأعضاء أو سياسات القسم. يجب منح هذه الأذونات لرؤساء الأقسام ومديري مساحات الدردشة بشكل منفصل.",
+  "organization.departments.adminsHelp":
+    "امنح أذونات محددة مثل إدارة الأعضاء أو سياسات القسم. يجب منح هذه الأذونات لرؤساء الأقسام ومديري مساحات الدردشة بشكل منفصل.",
   "organization.departments.directColumn": "الأعضاء المباشرون",
   "organization.departments.manageAdmins": "مراجعة أدوار المشرفين",
   "organization.departments.noAdmins": "لم يُعيّن أي مشرف للقسم.",
   "organization.departments.addManagers": "مديرو مساحة الدردشة (اختياري، تم اختيار {count})",
-  "organization.departments.rolesHelp": "اختر «مزامنة الأعضاء» لنقل الملكية أو إضافة مديرين. أزل المديرين الحاليين في «الدردشة».",
-  "organization.departments.spaceRolesLead": "اختر مالكًا واحدًا. إذا كان على الأعضاء قبول الدعوة أولًا، فعيّن الأدوار بعد انضمامهم.",
+  "organization.departments.rolesHelp":
+    "اختر «مزامنة الأعضاء» لنقل الملكية أو إضافة مديرين. أزل المديرين الحاليين في «الدردشة».",
+  "organization.departments.spaceRolesLead":
+    "اختر مالكًا واحدًا. إذا كان على الأعضاء قبول الدعوة أولًا، فعيّن الأدوار بعد انضمامهم.",
   "organization.departments.chooseOwner": "اختيار مالك",
   "organization.adminroles.showAll": "عرض كل الصلاحيات",
   "organization.adminroles.review": "عرض المحدد فقط",
@@ -118,7 +130,8 @@ export default {
   "organization.accessReview.colRole": "أدوار النظام الأساسي والتطبيقات",
   "organization.accessReview.dimensions": "طريقة عرض مراجعة صلاحيات الوصول",
   "organization.accessReview.explanation": "سبب منح حق الوصول",
-  "organization.accessReview.explicit": "تحقّق ممن يمكنه الوصول إلى المورد وكيف حصل كل شخص على حق الوصول وما هو متاح للجميع.",
+  "organization.accessReview.explicit":
+    "تحقّق ممن يمكنه الوصول إلى المورد وكيف حصل كل شخص على حق الوصول وما هو متاح للجميع.",
   "organization.accessReview.exportCsv": "تصدير CSV",
   "organization.accessReview.exportJson": "تصدير بصيغة JSON",
   "organization.accessReview.filterResourceType": "تصفية حسب نوع المورد (اختياري)",
@@ -146,7 +159,8 @@ export default {
   "organization.accessReview.link.respond": "فتح النموذج العام وإرسال ردّ",
   "organization.accessReview.link.view": "عرض الموقع المنشور",
   "organization.accessReview.link.view_closed_form": "عرض النموذج فقط · تم إغلاق الردود",
-  "organization.accessReview.linkHint": "يمكن لأي شخص لديه الرابط استخدام الصفحة المنشورة. لا يمنح الرابط حق الوصول إلى الملفات المصدر أو الردود.",
+  "organization.accessReview.linkHint":
+    "يمكن لأي شخص لديه الرابط استخدام الصفحة المنشورة. لا يمنح الرابط حق الوصول إلى الملفات المصدر أو الردود.",
   "organization.accessReview.links": "روابط عامة",
   "organization.accessReview.more": "عرض المزيد ({count, number} من {total, number})",
   "organization.accessReview.no": "محظور",
@@ -211,9 +225,11 @@ export default {
   "organization.accessReview.yes": "مسموح",
   "organization.account.created": "تاريخ الإنشاء: {date}",
   "organization.account.groupMembers": "من يمكنه الاطّلاع على أعضاء المجموعة",
-  "organization.account.groupMembersLead": "يرى كل من يعثر على مجموعة اسمها ووصفها وعدد أعضائها. حدّد من يمكنه أيضًا رؤية قائمة الأعضاء. يستطيع مشرفو المؤسسة والمجموعة رؤيتها دائمًا.",
+  "organization.account.groupMembersLead":
+    "يرى كل من يعثر على مجموعة اسمها ووصفها وعدد أعضائها. حدّد من يمكنه أيضًا رؤية قائمة الأعضاء. يستطيع مشرفو المؤسسة والمجموعة رؤيتها دائمًا.",
   "organization.account.heads": "مسؤولو الأعمال في المؤسسة",
-  "organization.account.headsLead": "يمكن تحديد هؤلاء الأشخاص كموقّعين في نماذج الموافقة. لا يمنحهم هذا التعيين صلاحيات إشرافية.",
+  "organization.account.headsLead":
+    "يمكن تحديد هؤلاء الأشخاص كموقّعين في نماذج الموافقة. لا يمنحهم هذا التعيين صلاحيات إشرافية.",
   "organization.account.joining": "من يمكنه الانضمام",
   "organization.account.joiningLead": "يمكن للمدعوين الانضمام دائمًا. حدّد من يمكنه الانضمام أيضًا عند تسجيل الدخول.",
   "organization.account.lead": "اسم مؤسستك ومن يمكنه الانضمام إليها.",
@@ -223,14 +239,19 @@ export default {
   "organization.account.removeHead": "إزالة {name} من دور مسؤول الأعمال",
   "organization.account.title": "إعدادات الحساب",
   "organization.actions": "الإجراءات",
-  "organization.activation.batchLead": "أنشئ رموز تفعيل من 8 محارف للاستخدام مرة واحدة وروابط مباشرة للأعضاء الذين لم يفعّلوا حساباتهم وعددهم {count, number}.",
+  "organization.activation.batchLead":
+    "أنشئ رموز تفعيل من 8 محارف للاستخدام مرة واحدة وروابط مباشرة للأعضاء الذين لم يفعّلوا حساباتهم وعددهم {count, number}.",
   "organization.activation.batchTitle": "إصدار رموز التفعيل",
-  "organization.activation.copyMessageBody": "حسابك لدى «{organization}» ({email}) جاهز على Open Workspace.\n\nفعّله مباشرةً من خلال هذا الرابط للاستخدام مرة واحدة (صالح حتى {expires}):\n{link}\n\nأو اختر «تفعيل حساب جديد» في صفحة تسجيل الدخول وأدخل بريدك الإلكتروني مع الرمز التالي: {code}",
-  "organization.activation.emailFailed": "عدد رسائل التفعيل التي تعذّر إرسالها: {count, number}. شارك بيانات التفعيل أدناه مباشرةً مع كل عضو معنيّ.",
-  "organization.activation.emailPartial": "رسائل التفعيل المرسلة: {sent, number}. عدد الأعضاء الذين تعذّر إرسال الرسائل إليهم: {failed, number}. شارك رموزهم أو روابطهم معهم مباشرةً من القائمة أدناه.",
+  "organization.activation.copyMessageBody":
+    "حسابك لدى «{organization}» ({email}) جاهز على Open Workspace.\n\nفعّله مباشرةً من خلال هذا الرابط للاستخدام مرة واحدة (صالح حتى {expires}):\n{link}\n\nأو اختر «تفعيل حساب جديد» في صفحة تسجيل الدخول وأدخل بريدك الإلكتروني مع الرمز التالي: {code}",
+  "organization.activation.emailFailed":
+    "عدد رسائل التفعيل التي تعذّر إرسالها: {count, number}. شارك بيانات التفعيل أدناه مباشرةً مع كل عضو معنيّ.",
+  "organization.activation.emailPartial":
+    "رسائل التفعيل المرسلة: {sent, number}. عدد الأعضاء الذين تعذّر إرسال الرسائل إليهم: {failed, number}. شارك رموزهم أو روابطهم معهم مباشرةً من القائمة أدناه.",
   "organization.activation.emailSentCount": "عدد الأعضاء الذين أُرسلت إليهم رسائل التفعيل: {count, number}.",
   "organization.activation.emailSentOne": "أُرسلت رسالة التفعيل إلى {email}.",
-  "organization.activation.emailUnconfigured": "لم يتم إعداد البريد الصادر. شارك الرمز أو الرابط مباشرةً أو اضبط إعدادات إرسال البريد الإلكتروني.",
+  "organization.activation.emailUnconfigured":
+    "لم يتم إعداد البريد الصادر. شارك الرمز أو الرابط مباشرةً أو اضبط إعدادات إرسال البريد الإلكتروني.",
   "organization.activation.empIdCheckedBadge": "الرقم الوظيفي مطلوب",
   "organization.activation.existingHiddenHint": "لا تُحفظ الرموز مطلقًا بنص صريح. ألغِ رمزًا غير مستخدم أو أنشئ آخر أدناه.",
   "organization.activation.existingPending": "عدد رموز التفعيل بانتظار الاستخدام: {count, number}",
@@ -245,12 +266,15 @@ export default {
   "organization.activation.includeAlreadyIssued": "استبدال الرموز بانتظار الاستخدام أيضًا للأعضاء وعددهم {count, number}",
   "organization.activation.mailNotReadyHint": "أعدّ البريد الصادر لإرسال رسائل التفعيل تلقائيًا.",
   "organization.activation.permanent": "إعداد وصول دائم",
-  "organization.activation.permanentHint": "أدخل بريد الموظف وأرسل رابط التفعيل بشكل خاص. عند تعيين كلمة مرور أو مفتاح مرور ينتهي الوصول المؤقت ويبقى الحساب عند إزالة القالب.",
-  "organization.activation.memberLead": "أنشئ رمز تفعيل من 8 محارف للاستخدام مرة واحدة ورابطًا مباشرًا ليتمكن هذا العضو من إعداد مفتاح مرور أو كلمة مرور.",
+  "organization.activation.permanentHint":
+    "أدخل بريد الموظف وأرسل رابط التفعيل بشكل خاص. عند تعيين كلمة مرور أو مفتاح مرور ينتهي الوصول المؤقت ويبقى الحساب عند إزالة القالب.",
+  "organization.activation.memberLead":
+    "أنشئ رمز تفعيل من 8 محارف للاستخدام مرة واحدة ورابطًا مباشرًا ليتمكن هذا العضو من إعداد مفتاح مرور أو كلمة مرور.",
   "organization.activation.memberTitle": "رمز التفعيل للعضو {name}",
   "organization.activation.noEmployeeIdHint": "لم يُسجَّل رقم وظيفي لهذا العضو بعد.",
   "organization.activation.noneHaveEmployeeId": "لا يوجد رقم وظيفي مسجّل لأي من الأعضاء المحددين.",
-  "organization.activation.partialEmployeeIdWarning": "من بين الأعضاء المحددين وعددهم {total, number}، لا يملك {missing, number} رقمًا وظيفيًا. يقتصر التحقق على من لديهم رقم وظيفي.",
+  "organization.activation.partialEmployeeIdWarning":
+    "من بين الأعضاء المحددين وعددهم {total, number}، لا يملك {missing, number} رقمًا وظيفيًا. يقتصر التحقق على من لديهم رقم وظيفي.",
   "organization.activation.pendingRecordMeta": "تاريخ الإصدار {created} · تنتهي الصلاحية في {expires}",
   "organization.admin.console.roles.name": "أدوار المشرفين",
   "organization.admin.organization.accessReview.name": "مراجعة صلاحيات الوصول",
@@ -267,183 +291,270 @@ export default {
   "organization.admin.organization.trustedDomains.name": "النطاقات الموثوق بها",
   "organization.admin.organization.units.name": "الأقسام",
   "organization.admin.organization.users.name": "المستخدمون",
-  "organization.admin.privilege.admin.access.read.description": "يوضّح صلاحيات الوصول الفعلية إلى الموارد لأي عضو في المؤسسة ويحدّد أصحاب الامتيازات.",
+  "organization.admin.privilege.admin.access.read.description":
+    "يوضّح صلاحيات الوصول الفعلية إلى الموارد لأي عضو في المؤسسة ويحدّد أصحاب الامتيازات.",
   "organization.admin.privilege.admin.access.read.name": "توضيحات الوصول",
-  "organization.admin.privilege.admin.brand.manage.description": "يعرض اسم المؤسسة وشعاراتها وإعدادات هويتها البصرية ويحدّثها.",
+  "organization.admin.privilege.admin.brand.manage.description":
+    "يعرض اسم المؤسسة وشعاراتها وإعدادات هويتها البصرية ويحدّثها.",
   "organization.admin.privilege.admin.brand.manage.name": "الهوية البصرية لمساحة العمل",
-  "organization.admin.privilege.admin.emergencystop.manage.description": "يعرض حالة الإيقاف الطارئ للمؤسسة ويفعّله ويلغيه. يعلّق الإيقاف جميع عمليات التنشيط الاستباقي لوكلاء مساحة العمل والإصلاحات التلقائية عبر AIOps.",
+  "organization.admin.privilege.admin.emergencystop.manage.description":
+    "يعرض حالة الإيقاف الطارئ للمؤسسة ويفعّله ويلغيه. يعلّق الإيقاف جميع عمليات التنشيط الاستباقي لوكلاء مساحة العمل والإصلاحات التلقائية عبر AIOps.",
   "organization.admin.privilege.admin.emergencystop.manage.name": "الإيقاف الطارئ على مستوى المؤسسة",
-  "organization.admin.privilege.admin.events.read.description": "يفحص أحداث المؤسسة وقوائم انتظار المهام والمهام في الخلفية.",
+  "organization.admin.privilege.admin.events.read.description":
+    "يفحص أحداث المؤسسة وقوائم انتظار المهام والمهام في الخلفية.",
   "organization.admin.privilege.admin.events.read.name": "فحص الأحداث وقوائم الانتظار والمهام",
-  "organization.admin.privilege.admin.export.manage.description": "ينشئ عمليات تصدير بيانات المؤسسة ويراقبها ويلغيها ويحذفها ويدير إعدادات التصدير.",
+  "organization.admin.privilege.admin.export.manage.description":
+    "ينشئ عمليات تصدير بيانات المؤسسة ويراقبها ويلغيها ويحذفها ويدير إعدادات التصدير.",
   "organization.admin.privilege.admin.export.manage.name": "تصدير بيانات المؤسسة",
-  "organization.admin.privilege.admin.incidents.manage.description": "يفحص حوادث التشغيل ويربط بينها ويشخّصها ويعالجها ويحلّها ويُجري فحوص AIOps اليومية.",
+  "organization.admin.privilege.admin.incidents.manage.description":
+    "يفحص حوادث التشغيل ويربط بينها ويشخّصها ويعالجها ويحلّها ويُجري فحوص AIOps اليومية.",
   "organization.admin.privilege.admin.incidents.manage.name": "حوادث التشغيل والفحص اليومي",
-  "organization.admin.privilege.admin.indexing.manage.description": "يحدّد وحدات مساحة العمل ومواقعها التي تُفهرس للبحث وقاعدة المعرفة.",
+  "organization.admin.privilege.admin.indexing.manage.description":
+    "يحدّد وحدات مساحة العمل ومواقعها التي تُفهرس للبحث وقاعدة المعرفة.",
   "organization.admin.privilege.admin.indexing.manage.name": "فهرسة البحث والمعرفة",
-  "organization.admin.privilege.admin.interface.manage.description": "يعرض حزمة تخطيط واجهة المؤسسة ولوحة الألوان التلقائية ويحدّثهما.",
+  "organization.admin.privilege.admin.interface.manage.description":
+    "يعرض حزمة تخطيط واجهة المؤسسة ولوحة الألوان التلقائية ويحدّثهما.",
   "organization.admin.privilege.admin.interface.manage.name": "حزمة واجهة مساحة العمل",
   "organization.admin.privilege.admin.monitoring.read.description": "يعرض حالة سلامة النشر ومراقبته.",
   "organization.admin.privilege.admin.monitoring.read.name": "مراقبة سلامة النشر",
   "organization.admin.privilege.admin.projects.manage.description": "يدير إعدادات المشاريع وسياسات مساحة العمل.",
   "organization.admin.privilege.admin.projects.manage.name": "إعدادات المشاريع",
-  "organization.admin.privilege.admin.reports.read.description": "يقرأ تقارير الاعتماد والنشاط والاتجاهات للمؤسسة بأكملها أو للأقسام المسندة إليه.",
+  "organization.admin.privilege.admin.reports.read.description":
+    "يقرأ تقارير الاعتماد والنشاط والاتجاهات للمؤسسة بأكملها أو للأقسام المسندة إليه.",
   "organization.admin.privilege.admin.reports.read.name": "تقارير الإدارة وتحليلاتها",
-  "organization.admin.privilege.admin.retention.manage.description": "يضبط قواعد الاحتفاظ بالبيانات ويتحقق من حالة الاحتفاظ ويفرض أوامر الحفظ القانونية أو يرفعها.",
+  "organization.admin.privilege.admin.retention.manage.description":
+    "يضبط قواعد الاحتفاظ بالبيانات ويتحقق من حالة الاحتفاظ ويفرض أوامر الحفظ القانونية أو يرفعها.",
   "organization.admin.privilege.admin.retention.manage.name": "قواعد الاحتفاظ وأوامر الحفظ القانونية",
-  "organization.admin.privilege.admin.roles.manage.description": "يسرد الامتيازات وينشئ أدوار المشرف المخصّصة ويعدّلها ويسند أدوارًا محددة النطاق أو يلغيها ضمن حدود امتيازاته.",
+  "organization.admin.privilege.admin.roles.manage.description":
+    "يسرد الامتيازات وينشئ أدوار المشرف المخصّصة ويعدّلها ويسند أدوارًا محددة النطاق أو يلغيها ضمن حدود امتيازاته.",
   "organization.admin.privilege.admin.roles.manage.name": "أدوار المشرف وإسنادها",
-  "organization.admin.privilege.admin.security.manage.description": "يفحص مؤشرات حالة الأمان ويقيّم التنبيهات الأمنية ويسردها ويرتّب أولوياتها.",
+  "organization.admin.privilege.admin.security.manage.description":
+    "يفحص مؤشرات حالة الأمان ويقيّم التنبيهات الأمنية ويسردها ويرتّب أولوياتها.",
   "organization.admin.privilege.admin.security.manage.name": "التنبيهات وحالة الأمان",
-  "organization.admin.privilege.admin.settings.manage.description": "يعرض إعدادات سياسات المؤسسة والأقسام والمجموعات وأولوية استثناءات المجموعات ويعاينها ويحدّثها.",
+  "organization.admin.privilege.admin.settings.manage.description":
+    "يعرض إعدادات سياسات المؤسسة والأقسام والمجموعات وأولوية استثناءات المجموعات ويعاينها ويحدّثها.",
   "organization.admin.privilege.admin.settings.manage.name": "إعدادات المؤسسة واستثناءات السياسات",
-  "organization.admin.privilege.admin.setup.manage.description": "يفحص خطوات إعداد مساحة العمل ويؤجّلها ويتجاهلها ويعيد فتحها.",
+  "organization.admin.privilege.admin.setup.manage.description":
+    "يفحص خطوات إعداد مساحة العمل ويؤجّلها ويتجاهلها ويعيد فتحها.",
   "organization.admin.privilege.admin.setup.manage.name": "قائمة التحقق من الإعداد الأولي",
-  "organization.admin.privilege.admin.storage.manage.description": "يفحص استخدام المؤسسة والمستخدمين ومساحات التخزين المشتركة للسعة التخزينية ويضبط حدودها.",
+  "organization.admin.privilege.admin.storage.manage.description":
+    "يفحص استخدام المؤسسة والمستخدمين ومساحات التخزين المشتركة للسعة التخزينية ويضبط حدودها.",
   "organization.admin.privilege.admin.storage.manage.name": "حصص التخزين واستخدامها",
-  "organization.admin.privilege.admin.tasks.manage.description": "يسرد مهام الخلفية ويلغيها ويعيد محاولتها ويفحص قوائم انتظار المهام.",
+  "organization.admin.privilege.admin.tasks.manage.description":
+    "يسرد مهام الخلفية ويلغيها ويعيد محاولتها ويفحص قوائم انتظار المهام.",
   "organization.admin.privilege.admin.tasks.manage.name": "التحكم في مهام الخلفية",
-  "organization.admin.privilege.adminscopes.manage.description": "يمنح صلاحيات إدارة الأقسام المفوّضة ويلغيها في حدود صلاحياته وأقسامه.",
+  "organization.admin.privilege.adminscopes.manage.description":
+    "يمنح صلاحيات إدارة الأقسام المفوّضة ويلغيها في حدود صلاحياته وأقسامه.",
   "organization.admin.privilege.adminscopes.manage.name": "إعادة تفويض إدارة الأقسام",
-  "organization.admin.privilege.approvals.analytics.read.description": "يعرض إحصاءات الموافقات المجمّعة للمؤسسة أو للأقسام الطالبة المسندة إليه. لا يمنح حق الوصول إلى الطلبات الفردية.",
+  "organization.admin.privilege.approvals.analytics.read.description":
+    "يعرض إحصاءات الموافقات المجمّعة للمؤسسة أو للأقسام الطالبة المسندة إليه. لا يمنح حق الوصول إلى الطلبات الفردية.",
   "organization.admin.privilege.approvals.analytics.read.name": "تحليلات الموافقات",
-  "organization.admin.privilege.approvals.categories.manage.description": "يدير فئات الأعمال لموافقات Drive والموافقات المستندة إلى نماذج في المؤسسة بأكملها.",
+  "organization.admin.privilege.approvals.categories.manage.description":
+    "يدير فئات الأعمال لموافقات Drive والموافقات المستندة إلى نماذج في المؤسسة بأكملها.",
   "organization.admin.privilege.approvals.categories.manage.name": "فئات الموافقات",
-  "organization.admin.privilege.approvals.templates.manage.description": "ينشئ نماذج الموافقات ويعدّلها وينشرها ويؤرشفها، ويضبط مزامنة التقارير للقراءة فقط وينفّذ التنظيف وفق قواعد الاحتفاظ في المؤسسة أو الأقسام المحددة.",
+  "organization.admin.privilege.approvals.templates.manage.description":
+    "ينشئ نماذج الموافقات ويعدّلها وينشرها ويؤرشفها، ويضبط مزامنة التقارير للقراءة فقط وينفّذ التنظيف وفق قواعد الاحتفاظ في المؤسسة أو الأقسام المحددة.",
   "organization.admin.privilege.approvals.templates.manage.name": "نماذج الموافقات",
-  "organization.admin.privilege.audit.read.description": "يقرأ سجلات تدقيق مساحة العمل ومراجعات صلاحيات الوصول عبر التطبيقات ويصدّرها للمؤسسة بأكملها أو للأقسام المسندة إليه.",
+  "organization.admin.privilege.audit.read.description":
+    "يقرأ سجلات تدقيق مساحة العمل ومراجعات صلاحيات الوصول عبر التطبيقات ويصدّرها للمؤسسة بأكملها أو للأقسام المسندة إليه.",
   "organization.admin.privilege.audit.read.name": "سجلات التدقيق",
-  "organization.admin.privilege.authorization.decisionRights.manage.description": "يحدّد من يمكنه إنشاء المشاريع في المؤسسة.",
+  "organization.admin.privilege.authorization.decisionRights.manage.description":
+    "يحدّد من يمكنه إنشاء المشاريع في المؤسسة.",
   "organization.admin.privilege.authorization.decisionRights.manage.name": "سياسة إنشاء المشاريع",
-  "organization.admin.privilege.authorization.grants.read.description": "يسرد صلاحيات الوصول الممنوحة لموارد مساحة العمل لمراجعة الأمان والامتثال.",
+  "organization.admin.privilege.authorization.grants.read.description":
+    "يسرد صلاحيات الوصول الممنوحة لموارد مساحة العمل لمراجعة الأمان والامتثال.",
   "organization.admin.privilege.authorization.grants.read.name": "تدقيق صلاحيات الوصول الممنوحة",
-  "organization.admin.privilege.authorization.review.read.description": "يفحص مراجعات صلاحيات الوصول عبر التطبيقات ويصدّرها حسب الشخص أو المجموعة أو الدور في المؤسسة أو القسم أو دور المشرف.",
+  "organization.admin.privilege.authorization.review.read.description":
+    "يفحص مراجعات صلاحيات الوصول عبر التطبيقات ويصدّرها حسب الشخص أو المجموعة أو الدور في المؤسسة أو القسم أو دور المشرف.",
   "organization.admin.privilege.authorization.review.read.name": "مراجعة صلاحيات الوصول عبر التطبيقات",
-  "organization.admin.privilege.automation.connections.manage.description": "يدير اتصالات الأتمتة والموصّلات واتصالات البيانات وسياسات الاتصالات الشخصية وعُقد البيانات المنشورة وأذوناتها في المؤسسة.",
+  "organization.admin.privilege.automation.connections.manage.description":
+    "يدير اتصالات الأتمتة والموصّلات واتصالات البيانات وسياسات الاتصالات الشخصية وعُقد البيانات المنشورة وأذوناتها في المؤسسة.",
   "organization.admin.privilege.automation.connections.manage.name": "الاتصالات والموصّلات وعُقد البيانات",
-  "organization.admin.privilege.automation.flows.manage.description": "يراقب مسارات عمل المؤسسة ويوقفها مؤقتًا وينظّف سجل التشغيل ويدير مشغّلات Webhook الواردة وينشئ نماذج مزامنة البيانات ويبتّ في الموافقات الإدارية لمسارات العمل.",
+  "organization.admin.privilege.automation.flows.manage.description":
+    "يراقب مسارات عمل المؤسسة ويوقفها مؤقتًا وينظّف سجل التشغيل ويدير مشغّلات Webhook الواردة وينشئ نماذج مزامنة البيانات ويبتّ في الموافقات الإدارية لمسارات العمل.",
   "organization.admin.privilege.automation.flows.manage.name": "إدارة مسارات العمل وطلبات Webhook الواردة والموافقات",
-  "organization.admin.privilege.calendar.providers.manage.description": "يضبط موفّري التقويم الخارجيين (Google Calendar وMicrosoft 365 وCalDAV) ويحدّد ما إذا كان بإمكان الأعضاء إعادة كتابة أحداث مساحة العمل في التقويمات الخارجية.",
+  "organization.admin.privilege.calendar.providers.manage.description":
+    "يضبط موفّري التقويم الخارجيين (Google Calendar وMicrosoft 365 وCalDAV) ويحدّد ما إذا كان بإمكان الأعضاء إعادة كتابة أحداث مساحة العمل في التقويمات الخارجية.",
   "organization.admin.privilege.calendar.providers.manage.name": "موفّرو التقويم والتشغيل المتزامن",
-  "organization.admin.privilege.calendar.resources.manage.description": "ينشئ المباني وقاعات الاجتماعات والموارد وتقويمات العمل في المؤسسة ويعدّلها ويحذفها.",
+  "organization.admin.privilege.calendar.resources.manage.description":
+    "ينشئ المباني وقاعات الاجتماعات والموارد وتقويمات العمل في المؤسسة ويعدّلها ويحذفها.",
   "organization.admin.privilege.calendar.resources.manage.name": "موارد التقويم وتقويمات العمل",
-  "organization.admin.privilege.chat.policy.manage.description": "يعرض سياسات الدردشة ويحدّثها للمؤسسة أو الأقسام، وتشمل السجل التلقائي وانتهاء صلاحية الرسائل والمراسلة الخارجية ومشاركة الملفات وتطبيقات الجهات الخارجية.",
+  "organization.admin.privilege.chat.policy.manage.description":
+    "يعرض سياسات الدردشة ويحدّثها للمؤسسة أو الأقسام، وتشمل السجل التلقائي وانتهاء صلاحية الرسائل والمراسلة الخارجية ومشاركة الملفات وتطبيقات الجهات الخارجية.",
   "organization.admin.privilege.chat.policy.manage.name": "سياسات الدردشة وإعداداتها",
-  "organization.admin.privilege.chat.spaces.manage.description": "يسرد مساحات الدردشة في المؤسسة ويعدّلها ويزيلها، ويدير المشرفين عليها وناشري الإعلانات وروابط مساحات الأقسام ومراقبة إعادة التوجيه والتنظيف وفق قواعد الاحتفاظ.",
+  "organization.admin.privilege.chat.spaces.manage.description":
+    "يسرد مساحات الدردشة في المؤسسة ويعدّلها ويزيلها، ويدير المشرفين عليها وناشري الإعلانات وروابط مساحات الأقسام ومراقبة إعادة التوجيه والتنظيف وفق قواعد الاحتفاظ.",
   "organization.admin.privilege.chat.spaces.manage.name": "مساحات الدردشة والإشراف",
-  "organization.admin.privilege.contacts.external.manage.description": "ينشئ جهات الاتصال الخارجية في الدليل المشتركة مع المؤسسة بأكملها ويعدّلها ويحذفها.",
+  "organization.admin.privilege.contacts.external.manage.description":
+    "ينشئ جهات الاتصال الخارجية في الدليل المشتركة مع المؤسسة بأكملها ويعدّلها ويحذفها.",
   "organization.admin.privilege.contacts.external.manage.name": "جهات الاتصال الخارجية المشتركة",
-  "organization.admin.privilege.copilot.agents.manage.description": "يفحص وكلاء مساحة العمل في المؤسسة ويكمل إعدادهم ويراجع تنبيهات حقن التعليمات ويدير إعدادات Copilot.",
+  "organization.admin.privilege.copilot.agents.manage.description":
+    "يفحص وكلاء مساحة العمل في المؤسسة ويكمل إعدادهم ويراجع تنبيهات حقن التعليمات ويدير إعدادات Copilot.",
   "organization.admin.privilege.copilot.agents.manage.name": "إدارة وكلاء مساحة العمل",
   "organization.admin.privilege.copilot.skills.manage.description": "ينشر مهارات الوكلاء على مستوى المؤسسة ويلغي نشرها.",
   "organization.admin.privilege.copilot.skills.manage.name": "فهرس مهارات المؤسسة",
-  "organization.admin.privilege.departments.connections.description": "ينشئ اتصالات البيانات ويحدّثها ويختبرها ويحذفها وينشر عُقد البيانات ويحدّثها ويحذفها ويمنح حق الوصول إليها في الأقسام المعيّنة.",
+  "organization.admin.privilege.departments.connections.description":
+    "ينشئ اتصالات البيانات ويحدّثها ويختبرها ويحذفها وينشر عُقد البيانات ويحدّثها ويحذفها ويمنح حق الوصول إليها في الأقسام المعيّنة.",
   "organization.admin.privilege.departments.connections.name": "اتصالات بيانات الأقسام",
-  "organization.admin.privilege.departments.manage.description": "ينشئ الأقسام ويعيد تسميتها وينقلها ويؤرشفها ويستوردها ويدير ارتباطاتها بمساحات الدردشة.",
+  "organization.admin.privilege.departments.manage.description":
+    "ينشئ الأقسام ويعيد تسميتها وينقلها ويؤرشفها ويستوردها ويدير ارتباطاتها بمساحات الدردشة.",
   "organization.admin.privilege.departments.manage.name": "إدارة شجرة الأقسام",
-  "organization.admin.privilege.departments.membership.description": "يعيّن الأقسام الرئيسية والثانوية للأشخاص المشمولين بنطاقه ويحدّثها.",
+  "organization.admin.privilege.departments.membership.description":
+    "يعيّن الأقسام الرئيسية والثانوية للأشخاص المشمولين بنطاقه ويحدّثها.",
   "organization.admin.privilege.departments.membership.name": "تعيين أعضاء الأقسام",
-  "organization.admin.privilege.departments.nodeGrants.description": "يفوّض أعضاء الأقسام المعيّنة بالوصول إلى عُقد البيانات المنشورة في حدود صلاحياته.",
+  "organization.admin.privilege.departments.nodeGrants.description":
+    "يفوّض أعضاء الأقسام المعيّنة بالوصول إلى عُقد البيانات المنشورة في حدود صلاحياته.",
   "organization.admin.privilege.departments.nodeGrants.name": "أذونات عُقد بيانات الأقسام",
-  "organization.admin.privilege.drive.drives.manage.description": "يسرد مساحات التخزين المشتركة وعضوياتها وأدوارها وإعدادات الوصول إليها ويديرها.",
+  "organization.admin.privilege.drive.drives.manage.description":
+    "يسرد مساحات التخزين المشتركة وعضوياتها وأدوارها وإعدادات الوصول إليها ويديرها.",
   "organization.admin.privilege.drive.drives.manage.name": "إدارة مساحات التخزين المشتركة",
-  "organization.admin.privilege.drive.labels.manage.description": "ينشئ تعريفات تصنيفات الملفات وتسميات الحساسية في Drive ويعدّلها ويؤرشفها.",
+  "organization.admin.privilege.drive.labels.manage.description":
+    "ينشئ تعريفات تصنيفات الملفات وتسميات الحساسية في Drive ويعدّلها ويؤرشفها.",
   "organization.admin.privilege.drive.labels.manage.name": "تصنيفات الملفات في Drive",
-  "organization.admin.privilege.drive.sharing.manage.description": "يبحث في ملفات المؤسسة ويدير سياسات المشاركة والموافقة على الملفات في Drive وأذونات الوصول وينقل ملكية الملفات ويضمن توفّر ملفات البدء.",
+  "organization.admin.privilege.drive.sharing.manage.description":
+    "يبحث في ملفات المؤسسة ويدير سياسات المشاركة والموافقة على الملفات في Drive وأذونات الوصول وينقل ملكية الملفات ويضمن توفّر ملفات البدء.",
   "organization.admin.privilege.drive.sharing.manage.name": "المشاركة والموافقات وحوكمة الملفات في Drive",
-  "organization.admin.privilege.exchange.collaboration.read.description": "يفحص سلامة خدمة التعاون في المستندات وحالة تشغيلها.",
+  "organization.admin.privilege.exchange.collaboration.read.description":
+    "يفحص سلامة خدمة التعاون في المستندات وحالة تشغيلها.",
   "organization.admin.privilege.exchange.collaboration.read.name": "حالة تشغيل خدمة التعاون",
-  "organization.admin.privilege.exchange.license.manage.description": "يفحص ترخيص التعاون في Univer Pro ويضبطه على مستوى النشر.",
+  "organization.admin.privilege.exchange.license.manage.description":
+    "يفحص ترخيص التعاون في Univer Pro ويضبطه على مستوى النشر.",
   "organization.admin.privilege.exchange.license.manage.name": "ترخيص Office للنشر",
-  "organization.admin.privilege.forms.policy.manage.description": "يضبط سياسات النماذج للمؤسسة والأقسام والمجموعات، بما فيها النشر العام والردود المجهولة والتحميل الخارجي وحدود حجم الملفات والاحتفاظ بالردود.",
+  "organization.admin.privilege.forms.policy.manage.description":
+    "يضبط سياسات النماذج للمؤسسة والأقسام والمجموعات، بما فيها النشر العام والردود المجهولة والتحميل الخارجي وحدود حجم الملفات والاحتفاظ بالردود.",
   "organization.admin.privilege.forms.policy.manage.name": "حوكمة النماذج وسياساتها",
-  "organization.admin.privilege.groups.department.description": "يدير إعدادات مجموعات الأقسام وعضويتها ما لم يقفلها فريق تقنية المعلومات.",
+  "organization.admin.privilege.groups.department.description":
+    "يدير إعدادات مجموعات الأقسام وعضويتها ما لم يقفلها فريق تقنية المعلومات.",
   "organization.admin.privilege.groups.department.name": "إدارة مجموعات الأقسام",
-  "organization.admin.privilege.identity.activations.manage.description": "يصدر رموز وروابط تفعيل حسابات الأعضاء للاستخدام مرة واحدة ويسردها ويلغيها عند ضم الموظفين دفعة واحدة.",
+  "organization.admin.privilege.identity.activations.manage.description":
+    "يصدر رموز وروابط تفعيل حسابات الأعضاء للاستخدام مرة واحدة ويسردها ويلغيها عند ضم الموظفين دفعة واحدة.",
   "organization.admin.privilege.identity.activations.manage.name": "رموز تفعيل الحسابات",
-  "organization.admin.privilege.identity.apps.manage.description": "يدير التطبيقات المسجّلة وسياسات عملاء OAuth وأذونات المستخدمين وعمليات تثبيت منصات الدردشة والوجهات والجداول وإعدادات الهوية.",
+  "organization.admin.privilege.identity.apps.manage.description":
+    "يدير التطبيقات المسجّلة وسياسات عملاء OAuth وأذونات المستخدمين وعمليات تثبيت منصات الدردشة والوجهات والجداول وإعدادات الهوية.",
   "organization.admin.privilege.identity.apps.manage.name": "التطبيقات والأذونات ومنصات الدردشة",
-  "organization.admin.privilege.identity.scim.manage.description": "ينشئ رموز Bearer لتوفير حسابات الدليل عبر SCIM 2.0 ويسردها ويلغيها ويدير ملكية شجرة أقسام SCIM.",
+  "organization.admin.privilege.identity.scim.manage.description":
+    "ينشئ رموز Bearer لتوفير حسابات الدليل عبر SCIM 2.0 ويسردها ويلغيها ويدير ملكية شجرة أقسام SCIM.",
   "organization.admin.privilege.identity.scim.manage.name": "رموز توفير الحسابات عبر SCIM",
-  "organization.admin.privilege.identity.serviceaccounts.manage.description": "ينشئ حسابات الخدمة وبيانات الاعتماد في المؤسسة ويحدّثها ويدوّرها ويلغيها ويدقّقها.",
+  "organization.admin.privilege.identity.serviceaccounts.manage.description":
+    "ينشئ حسابات الخدمة وبيانات الاعتماد في المؤسسة ويحدّثها ويدوّرها ويلغيها ويدقّقها.",
   "organization.admin.privilege.identity.serviceaccounts.manage.name": "حسابات الخدمة",
-  "organization.admin.privilege.identity.sessions.manage.description": "يسرد الجلسات النشطة لأعضاء المؤسسة بأكملها أو للأعضاء غير المشرفين في الأقسام المسندة إليه وينهيها.",
+  "organization.admin.privilege.identity.sessions.manage.description":
+    "يسرد الجلسات النشطة لأعضاء المؤسسة بأكملها أو للأعضاء غير المشرفين في الأقسام المسندة إليه وينهيها.",
   "organization.admin.privilege.identity.sessions.manage.name": "التحكم في جلسات المستخدمين",
-  "organization.admin.privilege.identity.sharedagents.manage.description": "ينشئ الوكلاء المشتركين ويديرهم ويدير مسؤولي صيانتهم في الوحدات المسندة إليه دون الوصول إلى بيانات الاعتماد.",
+  "organization.admin.privilege.identity.sharedagents.manage.description":
+    "ينشئ الوكلاء المشتركين ويديرهم ويدير مسؤولي صيانتهم في الوحدات المسندة إليه دون الوصول إلى بيانات الاعتماد.",
   "organization.admin.privilege.identity.sharedagents.manage.name": "الوكلاء المشتركون",
-  "organization.admin.privilege.identity.sso.manage.description": "ينشئ موفّري هوية SSO وتطبيقات خدمة IdP للمؤسسة ويعدّلها ويزيلها ويدوّر بيانات اعتمادها.",
+  "organization.admin.privilege.identity.sso.manage.description":
+    "ينشئ موفّري هوية SSO وتطبيقات خدمة IdP للمؤسسة ويعدّلها ويزيلها ويدوّر بيانات اعتمادها.",
   "organization.admin.privilege.identity.sso.manage.name": "موفّرو SSO وتطبيقات SAML/OIDC",
-  "organization.admin.privilege.identity.transport.read.description": "يفحص حالة الاتصالات المشفّرة (HTTPS/TLS) وإعدادات الخوادم الوكيلة الموثوق بها في المؤسسة.",
+  "organization.admin.privilege.identity.transport.read.description":
+    "يفحص حالة الاتصالات المشفّرة (HTTPS/TLS) وإعدادات الخوادم الوكيلة الموثوق بها في المؤسسة.",
   "organization.admin.privilege.identity.transport.read.name": "حالة أمان النقل",
-  "organization.admin.privilege.knowledge.ontology.manage.description": "يعرض رسم أنطولوجيا المؤسسة ويضبط تعيينات أنطولوجيا المعرفة ويراجع تعارضات المعرفة ويحلّها ويمحو المعارف المتعلقة بشخص ويعاين استخراج الكيانات ويختبر اتصال OCR.",
+  "organization.admin.privilege.knowledge.ontology.manage.description":
+    "يعرض رسم أنطولوجيا المؤسسة ويضبط تعيينات أنطولوجيا المعرفة ويراجع تعارضات المعرفة ويحلّها ويمحو المعارف المتعلقة بشخص ويعاين استخراج الكيانات ويختبر اتصال OCR.",
   "organization.admin.privilege.knowledge.ontology.manage.name": "أنطولوجيا المعرفة والتعارضات وOCR",
-  "organization.admin.privilege.localization.packs.manage.description": "يتحقّق من حزم اللغات وينشرها ويعيدها إلى إصدارات سابقة ويدير مسارد الترجمة للمؤسسة.",
+  "organization.admin.privilege.localization.packs.manage.description":
+    "يتحقّق من حزم اللغات وينشرها ويعيدها إلى إصدارات سابقة ويدير مسارد الترجمة للمؤسسة.",
   "organization.admin.privilege.localization.packs.manage.name": "حزم اللغات ومسارد المصطلحات",
-  "organization.admin.privilege.mail.import.manage.description": "ينشئ مهام استيراد بريد المؤسسة ومصادر المزامنة الخارجية ويراقبها ويعيد محاولتها ويوقفها ويلغيها.",
+  "organization.admin.privilege.mail.import.manage.description":
+    "ينشئ مهام استيراد بريد المؤسسة ومصادر المزامنة الخارجية ويراقبها ويعيد محاولتها ويوقفها ويلغيها.",
   "organization.admin.privilege.mail.import.manage.name": "ترحيل البريد واستيراده",
-  "organization.admin.privilege.mail.mailboxes.manage.description": "ينشئ صناديق البريد ويدير الأسماء المستعارة والصناديق المشتركة وارتباطات الحسابات والاحتفاظ ويفصل الحسابات المتصلة.",
+  "organization.admin.privilege.mail.mailboxes.manage.description":
+    "ينشئ صناديق البريد ويدير الأسماء المستعارة والصناديق المشتركة وارتباطات الحسابات والاحتفاظ ويفصل الحسابات المتصلة.",
   "organization.admin.privilege.mail.mailboxes.manage.name": "صناديق البريد والأسماء المستعارة وصناديق البريد المشتركة",
-  "organization.admin.privilege.mail.policy.manage.description": "يدير بوابات البريد وقواعد المؤسسة وفحوص قابلية التسليم وسياسات الوصول والأمان والبريد الخارجي والبحث في عمليات التسليم وإعدادات البريد الوارد.",
+  "organization.admin.privilege.mail.policy.manage.description":
+    "يدير بوابات البريد وقواعد المؤسسة وفحوص قابلية التسليم وسياسات الوصول والأمان والبريد الخارجي والبحث في عمليات التسليم وإعدادات البريد الوارد.",
   "organization.admin.privilege.mail.policy.manage.name": "سياسات البريد وتوجيهه وقابلية تسليمه",
-  "organization.admin.privilege.models.assets.manage.description": "يسجّل النماذج المتخصصة المدرّبة والمحوّلات المملوكة للمؤسسة ويتحقق من تراخيصها ويرقّي هذه الأصول ويصدّرها ويوقف استخدامها.",
+  "organization.admin.privilege.models.assets.manage.description":
+    "يسجّل النماذج المتخصصة المدرّبة والمحوّلات المملوكة للمؤسسة ويتحقق من تراخيصها ويرقّي هذه الأصول ويصدّرها ويوقف استخدامها.",
   "organization.admin.privilege.models.assets.manage.name": "أصول النماذج المتخصصة المدرّبة",
-  "organization.admin.privilege.models.budget.manage.description": "يضبط أدوار النماذج وتعيين النماذج التلقائية والتوجيه حسب الاستخدام وتقارير استخدام النماذج وسياسات ميزانية الذكاء الاصطناعي.",
+  "organization.admin.privilege.models.budget.manage.description":
+    "يضبط أدوار النماذج وتعيين النماذج التلقائية والتوجيه حسب الاستخدام وتقارير استخدام النماذج وسياسات ميزانية الذكاء الاصطناعي.",
   "organization.admin.privilege.models.budget.manage.name": "سياسات نماذج الذكاء الاصطناعي وميزانياتها",
-  "organization.admin.privilege.models.connections.manage.description": "ينشئ اتصالات بموفري نماذج الذكاء الاصطناعي وإدخالات النماذج ويحدّثها ويختبرها ويزيلها.",
+  "organization.admin.privilege.models.connections.manage.description":
+    "ينشئ اتصالات بموفري نماذج الذكاء الاصطناعي وإدخالات النماذج ويحدّثها ويختبرها ويزيلها.",
   "organization.admin.privilege.models.connections.manage.name": "اتصالات نماذج الذكاء الاصطناعي",
-  "organization.admin.privilege.models.disclosure.manage.description": "يضبط سياسات وأنماط وسم المحتوى المولّد بالذكاء الاصطناعي وفق القوانين المحلية ويفحص بيانات المصدر الوصفية ويراجع سجلات تدقيق الإفصاح.",
+  "organization.admin.privilege.models.disclosure.manage.description":
+    "يضبط سياسات وأنماط وسم المحتوى المولّد بالذكاء الاصطناعي وفق القوانين المحلية ويفحص بيانات المصدر الوصفية ويراجع سجلات تدقيق الإفصاح.",
   "organization.admin.privilege.models.disclosure.manage.name": "الإفصاح عن محتوى الذكاء الاصطناعي ومصدره",
-  "organization.admin.privilege.models.features.manage.description": "يفعّل ميزات الذكاء الاصطناعي للمؤسسة ويعطّلها ويؤكد الاطّلاع عليها.",
+  "organization.admin.privilege.models.features.manage.description":
+    "يفعّل ميزات الذكاء الاصطناعي للمؤسسة ويعطّلها ويؤكد الاطّلاع عليها.",
   "organization.admin.privilege.models.features.manage.name": "حوكمة ميزات الذكاء الاصطناعي",
-  "organization.admin.privilege.models.learning.manage.description": "يضبط سياسات جمع بيانات التعلّم ويعدّ إصدارات مجموعات البيانات ويعتمدها ويصدّر حزم التدريب ويدير طلبات الملاحظات على مخرجات الذكاء الاصطناعي والمرشحين للتقييم ويراجع مقاييس الملاحظات المجمعة ويقيّم النماذج ويدير طرحها تدريجيًا.",
-  "organization.admin.privilege.models.learning.manage.name": "بيانات التعلّم والتقييمات والملاحظات على الذكاء الاصطناعي وطرح النماذج",
-  "organization.admin.privilege.models.process.manage.description": "يكتشف عمليات الأعمال ويسجّلها ويضبط أهداف SLO لها ويعرض خرائط العمليات ويستورد ويصدّر بيانات OCEL 2.0 وXES وBPMN 2.0 ويدير بطاقات مهام الذكاء الاصطناعي وتجاوزات النماذج المتخصصة.",
+  "organization.admin.privilege.models.learning.manage.description":
+    "يضبط سياسات جمع بيانات التعلّم ويعدّ إصدارات مجموعات البيانات ويعتمدها ويصدّر حزم التدريب ويدير طلبات الملاحظات على مخرجات الذكاء الاصطناعي والمرشحين للتقييم ويراجع مقاييس الملاحظات المجمعة ويقيّم النماذج ويدير طرحها تدريجيًا.",
+  "organization.admin.privilege.models.learning.manage.name":
+    "بيانات التعلّم والتقييمات والملاحظات على الذكاء الاصطناعي وطرح النماذج",
+  "organization.admin.privilege.models.process.manage.description":
+    "يكتشف عمليات الأعمال ويسجّلها ويضبط أهداف SLO لها ويعرض خرائط العمليات ويستورد ويصدّر بيانات OCEL 2.0 وXES وBPMN 2.0 ويدير بطاقات مهام الذكاء الاصطناعي وتجاوزات النماذج المتخصصة.",
   "organization.admin.privilege.models.process.manage.name": "دليل العمليات وأهداف SLO وبطاقات مهام الذكاء الاصطناعي",
-  "organization.admin.privilege.models.release.promote.description": "يقترح إصدارات إعدادات الذكاء الاصطناعي ويعيد التشغيل في بيئة اختبار معزولة ويدير الطرح حسب القسم وطرح A/B بضوابط وقائية ويعمّم الإصدارات على المؤسسة ويتراجع عن التغييرات.",
+  "organization.admin.privilege.models.release.promote.description":
+    "يقترح إصدارات إعدادات الذكاء الاصطناعي ويعيد التشغيل في بيئة اختبار معزولة ويدير الطرح حسب القسم وطرح A/B بضوابط وقائية ويعمّم الإصدارات على المؤسسة ويتراجع عن التغييرات.",
   "organization.admin.privilege.models.release.promote.name": "إصدار إعدادات الذكاء الاصطناعي وطرحها",
-  "organization.admin.privilege.models.trace.read.description": "يقرأ آثار استدعاءات النماذج المنقّحة تلقائيًا وفق الأنطولوجيا لتشخيص العمليات وتقييم المهام المتخصصة. يخضع الوصول للتدقيق ولا يُسمح بالاستعلام حسب الشخص.",
+  "organization.admin.privilege.models.trace.read.description":
+    "يقرأ آثار استدعاءات النماذج المنقّحة تلقائيًا وفق الأنطولوجيا لتشخيص العمليات وتقييم المهام المتخصصة. يخضع الوصول للتدقيق ولا يُسمح بالاستعلام حسب الشخص.",
   "organization.admin.privilege.models.trace.read.name": "فحص آثار استدعاءات الذكاء الاصطناعي المنقّحة",
-  "organization.admin.privilege.notifications.attention.admin.description": "يدير الحدود اليومية لتنبيهات P0 ووتيرة التصعيد ومقاييس الانتباه المجمّعة وتنبيهات ضبط حدود P0.",
+  "organization.admin.privilege.notifications.attention.admin.description":
+    "يدير الحدود اليومية لتنبيهات P0 ووتيرة التصعيد ومقاييس الانتباه المجمّعة وتنبيهات ضبط حدود P0.",
   "organization.admin.privilege.notifications.attention.admin.name": "وتيرة التنبيهات وضبطها",
-  "organization.admin.privilege.notifications.gateway.read.description": "يتحقق من الاتصال ببوابة الإشعارات الفورية للأجهزة الجوّالة على مستوى النشر.",
+  "organization.admin.privilege.notifications.gateway.read.description":
+    "يتحقق من الاتصال ببوابة الإشعارات الفورية للأجهزة الجوّالة على مستوى النشر.",
   "organization.admin.privilege.notifications.gateway.read.name": "تشخيص بوابة الإشعارات الفورية",
-  "organization.admin.privilege.office.library.manage.description": "يدير أنواع النماذج والنماذج في الأقسام المعيّنة أو على مستوى المؤسسة.",
+  "organization.admin.privilege.office.library.manage.description":
+    "يدير أنواع النماذج والنماذج في الأقسام المعيّنة أو على مستوى المؤسسة.",
   "organization.admin.privilege.office.library.manage.name": "مكتبة النماذج",
-  "organization.admin.privilege.office.templates.manage.description": "ينشر نماذج Office الخاصة بالمؤسسة ويعدّلها ويزيلها ويضبط الهوية التجارية التلقائية في Office.",
+  "organization.admin.privilege.office.templates.manage.description":
+    "ينشر نماذج Office الخاصة بالمؤسسة ويعدّلها ويزيلها ويضبط الهوية التجارية التلقائية في Office.",
   "organization.admin.privilege.office.templates.manage.name": "نماذج Office وهوية العلامة التجارية",
-  "organization.admin.privilege.office.worktrees.manage.description": "يفحص أشجار العمل القديمة ويتحقق من إجمالي مساحة التخزين التي تشغلها أشجار عمل المؤسسة.",
+  "organization.admin.privilege.office.worktrees.manage.description":
+    "يفحص أشجار العمل القديمة ويتحقق من إجمالي مساحة التخزين التي تشغلها أشجار عمل المؤسسة.",
   "organization.admin.privilege.office.worktrees.manage.name": "عمليات أشجار عمل Office",
-  "organization.admin.privilege.organization.directory.manage.description": "يدير إعدادات المؤسسة وحزم البدء لمساحة العمل وحدود المقاعد والنطاقات التي تم التحقق منها والسمات المخصّصة وإعدادات الدليل.",
+  "organization.admin.privilege.organization.directory.manage.description":
+    "يدير إعدادات المؤسسة وحزم البدء لمساحة العمل وحدود المقاعد والنطاقات التي تم التحقق منها والسمات المخصّصة وإعدادات الدليل.",
   "organization.admin.privilege.organization.directory.manage.name": "ملف المؤسسة ونطاقاتها ودليلها",
-  "organization.admin.privilege.organization.groups.manage.description": "ينشئ جميع مجموعات المؤسسة العادية والديناميكية وعضوياتها وجماهير المشاركة المستهدفة المحددة مسبقًا ويعدّلها ويحذفها ويعاينها ويديرها.",
+  "organization.admin.privilege.organization.groups.manage.description":
+    "ينشئ جميع مجموعات المؤسسة العادية والديناميكية وعضوياتها وجماهير المشاركة المستهدفة المحددة مسبقًا ويعدّلها ويحذفها ويعاينها ويديرها.",
   "organization.admin.privilege.organization.groups.manage.name": "مجموعات المؤسسة وجماهيرها المستهدفة",
-  "organization.admin.privilege.organization.privacy.manage.description": "يعرض ويضبط ضوابط الخصوصية على مستوى المؤسسة مثل الحد الأدنى لحجم المجموعة في لوحات بيانات الأفراد وتقاريرهم.",
+  "organization.admin.privilege.organization.privacy.manage.description":
+    "يعرض ويضبط ضوابط الخصوصية على مستوى المؤسسة مثل الحد الأدنى لحجم المجموعة في لوحات بيانات الأفراد وتقاريرهم.",
   "organization.admin.privilege.organization.privacy.manage.name": "حدود الخصوصية في المؤسسة",
-  "organization.admin.privilege.organization.roles.manage.description": "ينشئ الأدوار الوظيفية وحدود الموافقة وشاغلي الأدوار بالأقسام وعمليات استيراد CSV وقواعد التعارض في فصل المهام ويديرها.",
+  "organization.admin.privilege.organization.roles.manage.description":
+    "ينشئ الأدوار الوظيفية وحدود الموافقة وشاغلي الأدوار بالأقسام وعمليات استيراد CSV وقواعد التعارض في فصل المهام ويديرها.",
   "organization.admin.privilege.organization.roles.manage.name": "الأدوار الوظيفية للمؤسسة وفصل المهام (SoD)",
-  "organization.admin.privilege.organization.trusteddomains.manage.description": "يعرض نطاقات الشركاء التي تثق بها المؤسسة للتعاون الخارجي ويضيفها ويزيلها.",
+  "organization.admin.privilege.organization.trusteddomains.manage.description":
+    "يعرض نطاقات الشركاء التي تثق بها المؤسسة للتعاون الخارجي ويضيفها ويزيلها.",
   "organization.admin.privilege.organization.trusteddomains.manage.name": "نطاقات الشركاء الموثوق بها",
-  "organization.admin.privilege.outbound.mail.manage.description": "يفحص إعدادات مرسل رسائل المعاملات الصادرة ويرسل رسائل اختبار للتشخيص.",
+  "organization.admin.privilege.outbound.mail.manage.description":
+    "يفحص إعدادات مرسل رسائل المعاملات الصادرة ويرسل رسائل اختبار للتشخيص.",
   "organization.admin.privilege.outbound.mail.manage.name": "مرسل البريد الصادر",
-  "organization.admin.privilege.people.manage.description": "يحدّث ملفات الأعضاء ويدير الأدوار والتعليق والإزالة وإنهاء الخدمة وإعادة التوظيف ومحو البيانات ويستورد الأعضاء من CSV ويدير الدعوات على مستوى المؤسسة أو في الأقسام المعيّنة.",
+  "organization.admin.privilege.people.manage.description":
+    "يحدّث ملفات الأعضاء ويدير الأدوار والتعليق والإزالة وإنهاء الخدمة وإعادة التوظيف ومحو البيانات ويستورد الأعضاء من CSV ويدير الدعوات على مستوى المؤسسة أو في الأقسام المعيّنة.",
   "organization.admin.privilege.people.manage.name": "إدارة الأشخاص والأعضاء",
-  "organization.admin.privilege.projects.policies.draft.description": "يعدّ مسوداته الخاصة للأقسام المختارة دون صلاحية نشرها أو قراءة مسودات الآخرين الخاصة.",
+  "organization.admin.privilege.projects.policies.draft.description":
+    "يعدّ مسوداته الخاصة للأقسام المختارة دون صلاحية نشرها أو قراءة مسودات الآخرين الخاصة.",
   "organization.admin.privilege.projects.policies.draft.name": "مسودات سياسات الأقسام",
-  "organization.admin.privilege.region.operations.read.description": "يعرض حالة عمليات التخزين والنقل الإقليمية على مستوى النشر.",
+  "organization.admin.privilege.region.operations.read.description":
+    "يعرض حالة عمليات التخزين والنقل الإقليمية على مستوى النشر.",
   "organization.admin.privilege.region.operations.read.name": "تشخيص النشر الإقليمي",
-  "organization.admin.privilege.region.residency.manage.description": "يضبط مناطق البيانات واستثناءات إقامة البيانات حسب القسم وعمليات ترحيل المؤسسة بين المناطق.",
+  "organization.admin.privilege.region.residency.manage.description":
+    "يضبط مناطق البيانات واستثناءات إقامة البيانات حسب القسم وعمليات ترحيل المؤسسة بين المناطق.",
   "organization.admin.privilege.region.residency.manage.name": "مناطق البيانات وعمليات الترحيل",
-  "organization.admin.privilege.reports.read.description": "يعرض سجلات التدقيق وتقارير التبنّي والنشاط لأعضاء الأقسام المعيّنة.",
+  "organization.admin.privilege.reports.read.description":
+    "يعرض سجلات التدقيق وتقارير التبنّي والنشاط لأعضاء الأقسام المعيّنة.",
   "organization.admin.privilege.reports.read.name": "تدقيق الأقسام وتقاريرها",
-  "organization.admin.privilege.rtc.deployment.manage.description": "يفحص ترحيل RTC وخوادم TURN ويضبطها على مستوى النشر.",
+  "organization.admin.privilege.rtc.deployment.manage.description":
+    "يفحص ترحيل RTC وخوادم TURN ويضبطها على مستوى النشر.",
   "organization.admin.privilege.rtc.deployment.manage.name": "نشر RTC وTURN",
-  "organization.admin.privilege.settings.department.description": "يعرض إعدادات مستوى القسم غير المقفلة في الأقسام المعيّنة ويعاينها ويغيّرها.",
+  "organization.admin.privilege.settings.department.description":
+    "يعرض إعدادات مستوى القسم غير المقفلة في الأقسام المعيّنة ويعاينها ويغيّرها.",
   "organization.admin.privilege.settings.department.name": "إعدادات الأقسام غير المقفلة",
-  "organization.admin.privilege.sites.home.manage.description": "يحدّد الصفحة الرئيسية للشركة ويضبط الجمهور والتنقل والناشرين وإعدادات المواقع.",
+  "organization.admin.privilege.sites.home.manage.description":
+    "يحدّد الصفحة الرئيسية للشركة ويضبط الجمهور والتنقل والناشرين وإعدادات المواقع.",
   "organization.admin.privilege.sites.home.manage.name": "إدارة الصفحة الرئيسية للشركة والمواقع",
-  "organization.admin.privilege.workspace.deployment.manage.description": "يدير عُقد المجموعة ورموز الانضمام والتسجيل العام عبر HTTPS للنشر.",
+  "organization.admin.privilege.workspace.deployment.manage.description":
+    "يدير عُقد المجموعة ورموز الانضمام والتسجيل العام عبر HTTPS للنشر.",
   "organization.admin.privilege.workspace.deployment.manage.name": "النشر والمجموعة",
-  "organization.admin.privilege.workspace.services.manage.description": "يفعّل وحدات مساحة العمل الاختيارية للمؤسسة أو يعطّلها.",
+  "organization.admin.privilege.workspace.services.manage.description":
+    "يفعّل وحدات مساحة العمل الاختيارية للمؤسسة أو يعطّلها.",
   "organization.admin.privilege.workspace.services.manage.name": "خدمات مساحة العمل",
   "organization.admin.privilegeModule.admin": "وحدة تحكم المشرف",
   "organization.admin.privilegeModule.approvals": "الموافقات",
@@ -469,27 +580,37 @@ export default {
   "organization.admin.privilegeModule.region": "المناطق",
   "organization.admin.privilegeModule.sites": "المواقع",
   "organization.admin.privilegeModule.workspace": "مساحة العمل",
-  "organization.admin.role.audit_reader.description": "يقرأ سجلات التدقيق والاتجاهات وتقارير اعتماد التطبيقات وتقارير النشاط وأحداث مساحة العمل ويصدّرها دون تعديل الإعدادات.",
+  "organization.admin.role.audit_reader.description":
+    "يقرأ سجلات التدقيق والاتجاهات وتقارير اعتماد التطبيقات وتقارير النشاط وأحداث مساحة العمل ويصدّرها دون تعديل الإعدادات.",
   "organization.admin.role.audit_reader.name": "قارئ سجلات التدقيق",
-  "organization.admin.role.department_admin.description": "إدارة مفوّضة للقسم تشمل صلاحيات BP51 التسع القابلة للتقييد بالقسم وحقوق اتخاذ القرار فيه.",
+  "organization.admin.role.department_admin.description":
+    "إدارة مفوّضة للقسم تشمل صلاحيات BP51 التسع القابلة للتقييد بالقسم وحقوق اتخاذ القرار فيه.",
   "organization.admin.role.department_admin.name": "مشرف القسم",
-  "organization.admin.role.groups.description": "ينشئ مجموعات المؤسسة والعضويات وفئات المشاركة المحددة مسبقًا ويعدّلها ويحذفها ويديرها.",
+  "organization.admin.role.groups.description":
+    "ينشئ مجموعات المؤسسة والعضويات وفئات المشاركة المحددة مسبقًا ويعدّلها ويحذفها ويديرها.",
   "organization.admin.role.groups.name": "إدارة المجموعات",
-  "organization.admin.role.help_desk.description": "يساعد الأعضاء في إدارة الجلسات النشطة واستعادة إمكانية تسجيل الدخول وتحديث الملفات الشخصية.",
+  "organization.admin.role.help_desk.description":
+    "يساعد الأعضاء في إدارة الجلسات النشطة واستعادة إمكانية تسجيل الدخول وتحديث الملفات الشخصية.",
   "organization.admin.role.help_desk.name": "مكتب الدعم",
-  "organization.admin.role.security.description": "يدير حالة الأمان والتنبيهات وSSO وSCIM والنطاقات الموثوق بها والاحتفاظ بالبيانات وأوامر الحفظ القانونية والتطبيقات وحسابات الخدمة وتصدير البيانات وأدوار المشرف وسجلات التدقيق.",
+  "organization.admin.role.security.description":
+    "يدير حالة الأمان والتنبيهات وSSO وSCIM والنطاقات الموثوق بها والاحتفاظ بالبيانات وأوامر الحفظ القانونية والتطبيقات وحسابات الخدمة وتصدير البيانات وأدوار المشرف وسجلات التدقيق.",
   "organization.admin.role.security.name": "إدارة الأمان",
-  "organization.admin.role.services.description": "يضبط تطبيقات مساحة العمل وخدماتها، بما فيها Drive وOffice والدردشة والبريد والتقويم وجهات الاتصال والمواقع والأتمتة وCopilot والنماذج وقاعدة المعرفة والتوطين والمناطق.",
+  "organization.admin.role.services.description":
+    "يضبط تطبيقات مساحة العمل وخدماتها، بما فيها Drive وOffice والدردشة والبريد والتقويم وجهات الاتصال والمواقع والأتمتة وCopilot والنماذج وقاعدة المعرفة والتوطين والمناطق.",
   "organization.admin.role.services.name": "إدارة الخدمات",
-  "organization.admin.role.super_admin.description": "يملك جميع صلاحيات الإدارة على وحدات المؤسسة وإعداداتها وأدوارها وبياناتها.",
+  "organization.admin.role.super_admin.description":
+    "يملك جميع صلاحيات الإدارة على وحدات المؤسسة وإعداداتها وأدوارها وبياناتها.",
   "organization.admin.role.super_admin.name": "مشرف متميّز",
-  "organization.admin.role.user_management.description": "يدير أعضاء المؤسسة والدعوات والملفات الشخصية والأقسام وأدوار المؤسسة وإعدادات الدليل.",
+  "organization.admin.role.user_management.description":
+    "يدير أعضاء المؤسسة والدعوات والملفات الشخصية والأقسام وأدوار المؤسسة وإعدادات الدليل.",
   "organization.admin.role.user_management.name": "إدارة المستخدمين",
   "organization.adminroles.allPrivileges": "كل الصلاحيات",
   "organization.adminroles.assignments.assign": "إسناد دور مشرف",
-  "organization.adminroles.assignments.lead": "أسنِد أدوار مشرفين مُعدّة مسبقًا أو مخصّصة إلى أفراد أو مجموعات على مستوى المؤسسة أو لأقسام محدّدة.",
+  "organization.adminroles.assignments.lead":
+    "أسنِد أدوار مشرفين مُعدّة مسبقًا أو مخصّصة إلى أفراد أو مجموعات على مستوى المؤسسة أو لأقسام محدّدة.",
   "organization.adminroles.assignments.none": "لم تُسنَد بعد أدوار مشرفين بنطاق محدّد.",
-  "organization.adminroles.assignments.revokeLead": "سيُزال هذا الإسناد فقط. تبقى الأذونات الأخرى سارية ويُدوّن التغيير في سجل التدقيق.",
+  "organization.adminroles.assignments.revokeLead":
+    "سيُزال هذا الإسناد فقط. تبقى الأذونات الأخرى سارية ويُدوّن التغيير في سجل التدقيق.",
   "organization.adminroles.assignments.revokeTitle": "هل تريد إلغاء الدور المسند إلى {name}؟",
   "organization.adminroles.assignments.title": "إسنادات أدوار المشرفين",
   "organization.adminroles.create": "إنشاء دور مخصّص",
@@ -519,7 +640,8 @@ export default {
   "organization.adminscopes.chooseDepartment": "اختيار قسم",
   "organization.adminscopes.department": "نطاق القسم",
   "organization.adminscopes.departments": "نطاقات الأقسام",
-  "organization.adminscopes.lead": "فوِّض إدارة تقنية المعلومات لقسم وأقسامه الفرعية. لا يستطيع مشرفو القسم إدارة مشرفي المؤسسة أو عمليات القفل على مستوى المؤسسة.",
+  "organization.adminscopes.lead":
+    "فوِّض إدارة تقنية المعلومات لقسم وأقسامه الفرعية. لا يستطيع مشرفو القسم إدارة مشرفي المؤسسة أو عمليات القفل على مستوى المؤسسة.",
   "organization.adminscopes.none": "لم يتم تعيين مشرفي أقسام مفوّضين بعد.",
   "organization.adminscopes.only": "هذا القسم فقط",
   "organization.adminscopes.principal": "مشرف",
@@ -541,7 +663,8 @@ export default {
   "organization.adminscopes.revokeLead": "تتم إزالة الإسناد المحدد فورًا. تبقى الأذونات المباشرة والموروثة الأخرى سارية.",
   "organization.adminscopes.revokeTitle": "هل تريد إلغاء النطاق المفوّض إلى {name}؟",
   "organization.adminscopes.title": "مشرفو الأقسام المفوّضون",
-  "organization.app.groups.description": "تصفّح مجموعات المؤسسة والمناقشات وصناديق الوارد التعاونية وأدِر المجموعات التي تملكها.",
+  "organization.app.groups.description":
+    "تصفّح مجموعات المؤسسة والمناقشات وصناديق الوارد التعاونية وأدِر المجموعات التي تملكها.",
   "organization.app.groups.name": "المجموعات",
   "organization.audiences.andBelow": "والأقسام الفرعية",
   "organization.audiences.create": "إنشاء جمهور مستهدف",
@@ -551,7 +674,8 @@ export default {
   "organization.audiences.deleteTitle": "هل تريد حذف الجمهور المستهدف «{name}»؟",
   "organization.audiences.edit": "تعديل الجمهور المستهدف",
   "organization.audiences.entireOrg": "المؤسسة بأكملها",
-  "organization.audiences.lead": "جماهير مشاركة مسمّاة تتألّف من مجموعات أو أقسام، تظهر في مربعات حوار المشاركة في Drive والتقويم.",
+  "organization.audiences.lead":
+    "جماهير مشاركة مسمّاة تتألّف من مجموعات أو أقسام، تظهر في مربعات حوار المشاركة في Drive والتقويم.",
   "organization.audiences.members": "المجموعات والأقسام المشمولة",
   "organization.audiences.none": "لم يتم إنشاء أي جمهور مستهدف بعد.",
   "organization.audiences.recommendPreset": "العرض كخيار مُعدّ مسبقًا وموصى به في مربعات حوار المشاركة",
@@ -576,33 +700,40 @@ export default {
   "organization.csv.activation.downloadCsv": "تنزيل ملف CSV لتوزيع بيانات التفعيل لمرة واحدة",
   "organization.csv.activation.generateButton": "إنشاء روابط ورموز تفعيل للاستخدام مرة واحدة",
   "organization.csv.activation.generating": "جارٍ الإنشاء…",
-  "organization.csv.activation.lead": "أصدِر روابط تفعيل ورموزًا من 8 محارف للاستخدام مرة واحدة للأعضاء الجدد وعددهم {count, number}.",
-  "organization.csv.activation.manageInUsersHint": "يمكنك إعادة إصدار رموز التفعيل أو إلغاؤها لاحقًا في صفحة «المستخدمون».",
+  "organization.csv.activation.lead":
+    "أصدِر روابط تفعيل ورموزًا من 8 محارف للاستخدام مرة واحدة للأعضاء الجدد وعددهم {count, number}.",
+  "organization.csv.activation.manageInUsersHint":
+    "يمكنك إعادة إصدار رموز التفعيل أو إلغاؤها لاحقًا في صفحة «المستخدمون».",
   "organization.csv.activation.openUsers": "المؤسسة والأعضاء › المستخدمون",
   "organization.csv.activation.requireEmployeeId": "اشتراط التحقق من الرقم الوظيفي عند التفعيل",
-  "organization.csv.activation.securityWarning": "تظهر هذه البيانات مرة واحدة فقط. لا تُحفظ رموز التفعيل وروابطه على الخادم بنص صريح مطلقًا. قبل مغادرة الصفحة، نزّل ملف CSV للتوزيع أو انسخ البيانات إلى مكان آمن.",
+  "organization.csv.activation.securityWarning":
+    "تظهر هذه البيانات مرة واحدة فقط. لا تُحفظ رموز التفعيل وروابطه على الخادم بنص صريح مطلقًا. قبل مغادرة الصفحة، نزّل ملف CSV للتوزيع أو انسخ البيانات إلى مكان آمن.",
   "organization.csv.activation.sendEmail": "إرسال رسائل التفعيل تلقائيًا (عند إعداد البريد الإلكتروني)",
   "organization.csv.activation.title": "تفعيل حسابات الأعضاء المستوردين حديثًا",
   "organization.csv.adminOnly": "يمكن لمشرفي المؤسسة فقط تنفيذ الاستيراد المجمّع باستخدام CSV.",
   "organization.csv.appliedHeading": "تم تطبيق الاستيراد",
-  "organization.csv.appliedSummary": "الصفوف المعالَجة: {total, number}. تم الإنشاء: {created, number}، والتحديث: {updated, number}، والتعليق: {suspended, number}، وإعادة التفعيل: {reactivated, number}، والأخطاء: {errors, number}.",
+  "organization.csv.appliedSummary":
+    "الصفوف المعالَجة: {total, number}. تم الإنشاء: {created, number}، والتحديث: {updated, number}، والتعليق: {suspended, number}، وإعادة التفعيل: {reactivated, number}، والأخطاء: {errors, number}.",
   "organization.csv.applyButton": "تطبيق التغييرات ({count, number})",
   "organization.csv.backToUsers": "العودة إلى المستخدمين",
   "organization.csv.colAction": "الإجراء",
   "organization.csv.colDetails": "التغييرات / الخطأ",
   "organization.csv.colRow": "الصف",
-  "organization.csv.columnsHint": "الأعمدة المدعومة: email (مطلوب)، name، role، status، title، department (مثل /Engineering/Platform)، groups (مفصولة بفاصلة منقوطة)، employee_id، cost_center، manager_email.",
+  "organization.csv.columnsHint":
+    "الأعمدة المدعومة: email (مطلوب)، name، role، status، title، department (مثل /Engineering/Platform)، groups (مفصولة بفاصلة منقوطة)، employee_id، cost_center، manager_email.",
   "organization.csv.createDepartments": "إنشاء الأقسام الناقصة تلقائيًا",
   "organization.csv.createGroups": "إنشاء المجموعات الناقصة تلقائيًا",
   "organization.csv.downloadTemplate": "تنزيل نموذج CSV",
-  "organization.csv.lead": "حمِّل ملف CSV أو الصقه لإضافة أعضاء المؤسسة والمسميات الوظيفية والأقسام والمجموعات والأدوار والحالات أو تحديثها. نفّذ استيرادًا تجريبيًا لمعاينة التغييرات قبل تطبيقها.",
+  "organization.csv.lead":
+    "حمِّل ملف CSV أو الصقه لإضافة أعضاء المؤسسة والمسميات الوظيفية والأقسام والمجموعات والأدوار والحالات أو تحديثها. نفّذ استيرادًا تجريبيًا لمعاينة التغييرات قبل تطبيقها.",
   "organization.csv.loadSample": "تحميل نموذج CSV",
   "organization.csv.newDepartments": "الأقسام الجديدة: {list}.",
   "organization.csv.newGroups": "المجموعات الجديدة: {list}.",
   "organization.csv.pasteLabel": "محتوى CSV",
   "organization.csv.previewButton": "معاينة الاستيراد التجريبي",
   "organization.csv.previewHeading": "معاينة التشغيل التجريبي",
-  "organization.csv.previewSummary": "الصفوف في المعاينة: {total, number}. للإنشاء: {created, number}، للتحديث: {updated, number}، للتعليق: {suspended, number}، لإعادة التفعيل: {reactivated, number}، الأخطاء: {errors, number}. لم تُحفظ أي تغييرات بعد.",
+  "organization.csv.previewSummary":
+    "الصفوف في المعاينة: {total, number}. للإنشاء: {created, number}، للتحديث: {updated, number}، للتعليق: {suspended, number}، لإعادة التفعيل: {reactivated, number}، الأخطاء: {errors, number}. لم تُحفظ أي تغييرات بعد.",
   "organization.csv.readError": "تعذّرت قراءة ملف CSV المحدد.",
   "organization.csv.statCreated": "تم الإنشاء: {count, number}",
   "organization.csv.statErrors": "الأخطاء: {count, number}",
@@ -614,11 +745,13 @@ export default {
   "organization.csv.uploadFile": "اختيار ملف CSV",
   "organization.demo.audit": "وضع علامة للتدقيق",
   "organization.demo.booth": "جناح في مؤتمر",
-  "organization.demo.boothReason": "الفاتورة مرفقة، لكن المبلغ لا يزال يتجاوز حد 2,000 دولار الذي يستلزم موافقة الإدارة المالية.",
+  "organization.demo.boothReason":
+    "الفاتورة مرفقة، لكن المبلغ لا يزال يتجاوز حد 2,000 دولار الذي يستلزم موافقة الإدارة المالية.",
   "organization.demo.both": "تسجيل الأجرتين",
   "organization.demo.choose": "اختر ردّك",
   "organization.demo.contract": "عقد مؤسسي",
-  "organization.demo.contractReason": "تكفي قيمة العقد أو بند المسؤولية غير المحدودة وحده لطلب مراجعة مشتركة. وينطبق الشرطان على هذا العقد.",
+  "organization.demo.contractReason":
+    "تكفي قيمة العقد أو بند المسؤولية غير المحدودة وحده لطلب مراجعة مشتركة. وينطبق الشرطان على هذا العقد.",
   "organization.demo.current": "الحالي",
   "organization.demo.decisionHint": "الأدلة والمسؤول وموعد المراجعة التالية",
   "organization.demo.dinner": "عشاء مع عميل",
@@ -626,29 +759,34 @@ export default {
   "organization.demo.directChat": "محادثة فردية {number, number}",
   "organization.demo.doc": "قراءة المذكرة",
   "organization.demo.docHint": "الأدلة والمسؤولون وردّ العميل",
-  "organization.demo.evidence": "يتوقع فريق المبيعات البدء في أكتوبر، لكن الملحق الموقّع ينص على نوفمبر. ما الفرق في الربع الرابع إذا كان سعر المقعد 55 دولارًا شهريًا؟",
+  "organization.demo.evidence":
+    "يتوقع فريق المبيعات البدء في أكتوبر، لكن الملحق الموقّع ينص على نوفمبر. ما الفرق في الربع الرابع إذا كان سعر المقعد 55 دولارًا شهريًا؟",
   "organization.demo.finance": "موافقة الإدارة المالية",
   "organization.demo.heading": "Northstar Meridian · صندوق القرارات الواردة",
   "organization.demo.hide": "إخفاء الحالات",
   "organization.demo.hotel": "طلب تعويض تكاليف الفندق",
-  "organization.demo.hotelReason": "يتجاوز الطلب الحد المسموح لليلتين بمقدار 420 دولارًا. قارنه بالطلب EXP-0988 للتحقق من التكرار قبل أي دفعة.",
+  "organization.demo.hotelReason":
+    "يتجاوز الطلب الحد المسموح لليلتين بمقدار 420 دولارًا. قارنه بالطلب EXP-0988 للتحقق من التكرار قبل أي دفعة.",
   "organization.demo.impact": "فرق الفاتورة لشهر واحد",
   "organization.demo.inbox": "اختيار حالة",
   "organization.demo.invoice": "إصدار فاتورة أكتوبر",
   "organization.demo.joint": "مراجعة قانونية ومالية مشتركة",
-  "organization.demo.lead": "عدد الزملاء الافتراضيين: {people, number}، وعدد القرارات: {cases, number}. جرّب حالة دون إنشاء حسابات أو تغيير بيانات أو ربط نموذج.",
+  "organization.demo.lead":
+    "عدد الزملاء الافتراضيين: {people, number}، وعدد القرارات: {cases, number}. جرّب حالة دون إنشاء حسابات أو تغيير بيانات أو ربط نموذج.",
   "organization.demo.manage": "إدارة حزم البدء",
   "organization.demo.manager": "موافقة المدير",
   "organization.demo.match": "يتطابق مع نتيجة مراجعة الحالة",
   "organization.demo.modelHint": "غيّر F3 وقارن الإجماليين في E8 وG8",
   "organization.demo.nda": "اتفاقية عدم إفصاح متبادلة",
-  "organization.demo.ndaReason": "وافق المشتري على الصياغة القياسية. يمكن لفريق عمليات المبيعات معالجة الاتفاقية دون مراجعة مشتركة.",
+  "organization.demo.ndaReason":
+    "وافق المشتري على الصياغة القياسية. يمكن لفريق عمليات المبيعات معالجة الاتفاقية دون مراجعة مشتركة.",
   "organization.demo.next": "الحالة التالية",
   "organization.demo.november": "1 نوفمبر · الملحق الموقّع",
   "organization.demo.october": "1 أكتوبر · مسودة المبيعات",
   "organization.demo.open": "فتح الحالة",
   "organization.demo.outage": "تعطّل تسجيل الدخول",
-  "organization.demo.outageReason": "يتعذّر على فريق العميل بأكمله تسجيل الدخول. نبّه المهندس المناوب فورًا وأرفق وقت بدء العطل وعدد المستخدمين المتأثرين.",
+  "organization.demo.outageReason":
+    "يتعذّر على فريق العميل بأكمله تسجيل الدخول. نبّه المهندس المناوب فورًا وأرفق وقت بدء العطل وعدد المستخدمين المتأثرين.",
   "organization.demo.page": "تنبيه المهندس المناوب · P0",
   "organization.demo.preview": "معاينة حزمة Northstar",
   "organization.demo.previewMaterials": "معاينة ملفات الحالة",
@@ -661,8 +799,10 @@ export default {
   "organization.demo.recommendation": "عرض توصية الفريق",
   "organization.demo.reconcile": "التعليق للمراجعة",
   "organization.demo.renewal": "تجديد عقد Globex",
-  "organization.demo.renewalPrompt": "يريد فريق المبيعات إصدار فاتورة أكتوبر لشركة Globex بسعر 55 دولارًا للمقعد. هل يمكن إرسالها اليوم؟",
-  "organization.demo.renewalReason": "تكلفة 250 مقعدًا لشهر واحد هي {amount}. تبدأ مسودة المبيعات في أكتوبر، لكن الملحق الموقّع يحدد نوفمبر. اطلب من إدارتي الشؤون القانونية والمالية تأكيد تاريخ بدء الفوترة قبل إصدار الفاتورة.",
+  "organization.demo.renewalPrompt":
+    "يريد فريق المبيعات إصدار فاتورة أكتوبر لشركة Globex بسعر 55 دولارًا للمقعد. هل يمكن إرسالها اليوم؟",
+  "organization.demo.renewalReason":
+    "تكلفة 250 مقعدًا لشهر واحد هي {amount}. تبدأ مسودة المبيعات في أكتوبر، لكن الملحق الموقّع يحدد نوفمبر. اطلب من إدارتي الشؤون القانونية والمالية تأكيد تاريخ بدء الفوترة قبل إصدار الفاتورة.",
   "organization.demo.restart": "البدء من جديد",
   "organization.demo.reviewed": "تمت المراجعة",
   "organization.demo.sales": "مراجعة فريق عمليات المبيعات",
@@ -673,22 +813,26 @@ export default {
   "organization.demo.slideHint": "6 شرائح مع ملاحظات المتحدث",
   "organization.demo.start": "تجربة حالة",
   "organization.demo.suggest": "الإجراء الموصى به · {action}",
-  "organization.demo.teamCleanup": "سيُزال أيضًا الأعضاء التجريبيون وإشعارات محادثاتهم، وستُخفى رسائلك المباشرة وتغادر المحادثات ويُؤرشف المشروع. ستُحذف الاجتماعات وسير العمل بما فيها التعديلات. قد يُحتفظ بسجل المحادثات.",
+  "organization.demo.teamCleanup":
+    "سيُزال أيضًا الأعضاء التجريبيون وإشعارات محادثاتهم، وستُخفى رسائلك المباشرة وتغادر المحادثات ويُؤرشف المشروع. ستُحذف الاجتماعات وسير العمل بما فيها التعديلات. قد يُحتفظ بسجل المحادثات.",
   "organization.demo.teamDirect": "مراسلة {name}",
   "organization.demo.teamFlow": "مسودة سير عمل",
   "organization.demo.teamGroup": "محادثة جماعية",
   "organization.demo.teamHeading": "الانضمام إلى فريق Northstar",
-  "organization.demo.teamIntro": "شارك في نقاش فريق Northstar حول تجديد العقد أو اختر قطاعًا آخر. جرّب حالة لاستكشاف القرارات دون حفظ أي شيء.",
+  "organization.demo.teamIntro":
+    "شارك في نقاش فريق Northstar حول تجديد العقد أو اختر قطاعًا آخر. جرّب حالة لاستكشاف القرارات دون حفظ أي شيء.",
   "organization.demo.teamLead": "ينضم هؤلاء الموظفون وعددهم {count} كأعضاء.",
   "organization.demo.teamMeetings": "الاجتماعات",
   "organization.demo.teamMembers": "الأشخاص",
   "organization.demo.teamProject": "المشروع",
-  "organization.demo.teamRequirement": "لتجربة فريق، استخدم مؤسسة أنت عضوها الوحيد، مع تفعيل تطبيقات الدردشة وDrive وOffice المضمّنة وإيقاف مزامنة الدليل.",
+  "organization.demo.teamRequirement":
+    "لتجربة فريق، استخدم مؤسسة أنت عضوها الوحيد، مع تفعيل تطبيقات الدردشة وDrive وOffice المضمّنة وإيقاف مزامنة الدليل.",
   "organization.demo.teamSpace": "مناقشة الفريق",
   "organization.demo.teamStart": "فتح مساحة العمل النموذجية",
   "organization.demo.train": "تسجيل أجرة القطار فقط",
   "organization.demo.transit": "تكاليف التنقل في طوكيو",
-  "organization.demo.transitReason": "أجرة القطار وأجرة الحافلة مصروفان منفصلان. احتفظ بالبندين وبإجماليهما البالغ 60.50 دولارًا، واطلب التاريخ الناقص.",
+  "organization.demo.transitReason":
+    "أجرة القطار وأجرة الحافلة مصروفان منفصلان. احتفظ بالبندين وبإجماليهما البالغ 60.50 دولارًا، واطلب التاريخ الناقص.",
   "organization.demo.try": "جرّب السيناريوهين هنا. لن تتغيّر ملفاتك.",
   "organization.departments.addSub": "إضافة قسم فرعي",
   "organization.departments.addSubTitle": "إضافة قسم فرعي ضمن «{name}»",
@@ -697,11 +841,13 @@ export default {
   "organization.departments.appointHeads": "في هذه المزامنة، عيِّن رؤساء القسم الحاليين المنضمين إلى المساحة مديرين لها",
   "organization.departments.archive": "أرشفة",
   "organization.departments.archived": "مؤرشف",
-  "organization.departments.archiveLead": "يُحفظ سجل الأقسام المؤرشفة للتقارير وسجلات التدقيق. لا يمكن أرشفة قسم قبل نقل جميع أعضائه وأقسامه الفرعية النشطة إلى خارجه.",
+  "organization.departments.archiveLead":
+    "يُحفظ سجل الأقسام المؤرشفة للتقارير وسجلات التدقيق. لا يمكن أرشفة قسم قبل نقل جميع أعضائه وأقسامه الفرعية النشطة إلى خارجه.",
   "organization.departments.archiveTitle": "هل تريد أرشفة «{name}»؟",
   "organization.departments.assignMember": "تعيين عضو",
   "organization.departments.autoGroups": "مجموعات الأقسام التلقائية",
-  "organization.departments.autoGroupsLead": "مجموعات للقراءة فقط يديرها النظام ويزامنها مع عضوية القسم للمشاركة في Drive والتقويم والبريد.",
+  "organization.departments.autoGroupsLead":
+    "مجموعات للقراءة فقط يديرها النظام ويزامنها مع عضوية القسم للمشاركة في Drive والتقويم والبريد.",
   "organization.departments.autoSyncedBadge": "مزامنة تلقائية · للقراءة فقط",
   "organization.departments.changeOwner": "يفقد المالك السابق صلاحيات الإدارة ما لم يُحدّد مديرًا أيضًا.",
   "organization.departments.chatSpace": "مساحة دردشة القسم",
@@ -718,7 +864,8 @@ export default {
   "organization.departments.create": "إضافة قسم",
   "organization.departments.destinationParent": "القسم الرئيسي المستهدف",
   "organization.departments.details": "تفاصيل القسم",
-  "organization.departments.directCount": "{count, plural, zero {لا يوجد أعضاء مباشرون} one {عضو مباشر واحد} two {عضوان مباشران} few {# أعضاء مباشرين} many {# عضوًا مباشرًا} other {# عضو مباشر}}",
+  "organization.departments.directCount":
+    "{count, plural, zero {لا يوجد أعضاء مباشرون} one {عضو مباشر واحد} two {عضوان مباشران} few {# أعضاء مباشرين} many {# عضوًا مباشرًا} other {# عضو مباشر}}",
   "organization.departments.disconnectHelp": "هل تريد إيقاف مزامنة أعضاء «{name}»؟ ستبقى مساحة الدردشة الحالية.",
   "organization.departments.dropTopLevel": "أفلِت هنا للنقل إلى المستوى الأعلى",
   "organization.departments.edit": "تعديل",
@@ -730,13 +877,15 @@ export default {
   "organization.departments.groupDirect": "الأعضاء المباشرون فقط",
   "organization.departments.groupSubtree": "هذا القسم وأقسامه الفرعية",
   "organization.departments.heads": "رؤساء الأقسام",
-  "organization.departments.headsLead": "رئاسة القسم دور وظيفي يُستخدم في الهيكل التنظيمي والموافقات والإشعارات ولا يمنح صلاحيات إدارية.",
+  "organization.departments.headsLead":
+    "رئاسة القسم دور وظيفي يُستخدم في الهيكل التنظيمي والموافقات والإشعارات ولا يمنح صلاحيات إدارية.",
   "organization.departments.headsTitle": "رؤساء «{name}»",
   "organization.departments.importAction.create": "إنشاء",
   "organization.departments.importAction.move": "نقل",
   "organization.departments.importAction.unchanged": "بلا تغيير",
   "organization.departments.importAction.update": "تحديث",
-  "organization.departments.importApplied": "اكتمل الاستيراد. الأقسام المنشأة: {created, number}، المحدَّثة: {updated, number}، المنقولة: {moved, number}. الأعضاء المحدَّثون: {members, number}.",
+  "organization.departments.importApplied":
+    "اكتمل الاستيراد. الأقسام المنشأة: {created, number}، المحدَّثة: {updated, number}، المنقولة: {moved, number}. الأعضاء المحدَّثون: {members, number}.",
   "organization.departments.importApply": "تطبيق الاستيراد",
   "organization.departments.importChanges": "التغييرات المخطّط لها",
   "organization.departments.importCsv": "استيراد CSV",
@@ -744,14 +893,18 @@ export default {
   "organization.departments.importErrors": "أخطاء التحقّق",
   "organization.departments.importFile": "تحميل ملف CSV",
   "organization.departments.importInput": "محتوى CSV",
-  "organization.departments.importLead": "استخدِم مسارات بتنسيق Google مثل /Sales/East. نفّذ استيرادًا تجريبيًا لمعاينة التغييرات قبل تطبيقها.",
-  "organization.departments.importPlaceholder": "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,مسؤولة حسابات العملاء,bob@example.com,E-101,CC-20",
-  "organization.departments.importSummary": "معاينة تجريبية. الأقسام للإنشاء: {created, number}، للتحديث: {updated, number}، للنقل: {moved, number}، بلا تغيير: {unchanged, number}. الأعضاء للتحديث: {members, number}. الأخطاء: {errors, number}. التحذيرات: {warnings, number}.",
+  "organization.departments.importLead":
+    "استخدِم مسارات بتنسيق Google مثل /Sales/East. نفّذ استيرادًا تجريبيًا لمعاينة التغييرات قبل تطبيقها.",
+  "organization.departments.importPlaceholder":
+    "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,مسؤولة حسابات العملاء,bob@example.com,E-101,CC-20",
+  "organization.departments.importSummary":
+    "معاينة تجريبية. الأقسام للإنشاء: {created, number}، للتحديث: {updated, number}، للنقل: {moved, number}، بلا تغيير: {unchanged, number}. الأعضاء للتحديث: {members, number}. الأخطاء: {errors, number}. التحذيرات: {warnings, number}.",
   "organization.departments.importTitle": "استيراد الأقسام والأعضاء (CSV)",
   "organization.departments.importWarnings": "التحذيرات",
   "organization.departments.includeDescendants": "تضمين الأقسام الفرعية",
   "organization.departments.keepOwner": "الإبقاء على المالك الحالي",
-  "organization.departments.lead": "نظّم الأعضاء في شجرة أقسام. تتبع السياسات والإدارة المفوّضة القسم الرئيسي لكل عضو. وتنطبق الأقسام الثانوية على الدليل ومجموعات الأقسام.",
+  "organization.departments.lead":
+    "نظّم الأعضاء في شجرة أقسام. تتبع السياسات والإدارة المفوّضة القسم الرئيسي لكل عضو. وتنطبق الأقسام الثانوية على الدليل ومجموعات الأقسام.",
   "organization.departments.manageHeads": "إدارة رؤساء الأقسام",
   "organization.departments.manager": "المدير المباشر",
   "organization.departments.member": "عضو",
@@ -761,7 +914,8 @@ export default {
   "organization.departments.membership": "القسم",
   "organization.departments.memberTitle": "المسمّى الوظيفي",
   "organization.departments.move": "نقل",
-  "organization.departments.moveLead": "اختَر قسمًا رئيسيًا جديدًا. ستنتقل معه جميع الأقسام الفرعية وستُحدَّث المسارات في التسلسل الهرمي.",
+  "organization.departments.moveLead":
+    "اختَر قسمًا رئيسيًا جديدًا. ستنتقل معه جميع الأقسام الفرعية وستُحدَّث المسارات في التسلسل الهرمي.",
   "organization.departments.moveTitle": "نقل «{name}»",
   "organization.departments.noHeads": "لم يُعيَّن رؤساء للقسم.",
   "organization.departments.noManager": "بلا مدير",
@@ -810,11 +964,13 @@ export default {
   "organization.dirAdmin.attrVis.admins_only": "المشرفون فقط",
   "organization.dirAdmin.attrVis.organization": "ظاهر للمؤسسة",
   "organization.dirAdmin.avatarStyle.initials": "الأحرف الأولى من الاسم",
-  "organization.dirAdmin.avatarStyle.lead": "اختر ما يظهر للأعضاء الذين بلا صورة للملف الشخصي. يحتفظ كل عضو بالصورة الثلاثية الأبعاد نفسها في مساحة العمل بأكملها.",
+  "organization.dirAdmin.avatarStyle.lead":
+    "اختر ما يظهر للأعضاء الذين بلا صورة للملف الشخصي. يحتفظ كل عضو بالصورة الثلاثية الأبعاد نفسها في مساحة العمل بأكملها.",
   "organization.dirAdmin.avatarStyle.portraits": "صور شخصية ثلاثية الأبعاد",
   "organization.dirAdmin.avatarStyle.title": "الصورة الرمزية التلقائية للأعضاء",
   "organization.dirAdmin.departmentScope": "ظهور الأقسام في الدليل",
-  "organization.dirAdmin.departmentScopeLead": "اختَر الأقسام التي يمكن للأعضاء العاديين تصفّحها في الدليل والهيكل التنظيمي.",
+  "organization.dirAdmin.departmentScopeLead":
+    "اختَر الأقسام التي يمكن للأعضاء العاديين تصفّحها في الدليل والهيكل التنظيمي.",
   "organization.dirAdmin.deptScope.everyone": "جميع أقسام المؤسسة",
   "organization.dirAdmin.deptScope.own_and_descendants": "أقسام العضو وأقسامها الفرعية فقط",
   "organization.dirAdmin.deptScope.selected_departments": "الأقسام المحددة فقط",
@@ -826,8 +982,10 @@ export default {
   "organization.dirAdmin.external.none": "الاسم فقط",
   "organization.dirAdmin.external.none.lead": "إخفاء عناوين البريد الإلكتروني وحقول الملف الشخصي عن الضيوف.",
   "organization.dirAdmin.external.organization_users": "مستخدمو المؤسسة في المساحات المشتركة",
-  "organization.dirAdmin.external.organization_users.lead": "عرض الاسم والبريد الإلكتروني والمسمّى الوظيفي والقسم للمتعاونين.",
-  "organization.dirAdmin.externalLead": "حدّد تفاصيل الملف الشخصي التي يمكن للضيوف الخارجيين رؤيتها للأعضاء الذين يتعاونون معهم.",
+  "organization.dirAdmin.external.organization_users.lead":
+    "عرض الاسم والبريد الإلكتروني والمسمّى الوظيفي والقسم للمتعاونين.",
+  "organization.dirAdmin.externalLead":
+    "حدّد تفاصيل الملف الشخصي التي يمكن للضيوف الخارجيين رؤيتها للأعضاء الذين يتعاونون معهم.",
   "organization.dirAdmin.field.costCenter": "مركز التكلفة",
   "organization.dirAdmin.field.customAttributes": "سمات مخصّصة",
   "organization.dirAdmin.field.department": "القسم",
@@ -837,35 +995,43 @@ export default {
   "organization.dirAdmin.field.phone": "هاتف العمل",
   "organization.dirAdmin.field.reading": "نطق الاسم",
   "organization.dirAdmin.field.title": "المسمّى الوظيفي",
-  "organization.dirAdmin.identityEditing.avatarLead": "يمكن للأعضاء اختيار صورة شخصية مضمّنة أو تحميل صورة بتنسيق PNG أو JPEG أو GIF أو WebP. هذا الخيار مفعّل تلقائيًا.",
+  "organization.dirAdmin.identityEditing.avatarLead":
+    "يمكن للأعضاء اختيار صورة شخصية مضمّنة أو تحميل صورة بتنسيق PNG أو JPEG أو GIF أو WebP. هذا الخيار مفعّل تلقائيًا.",
   "organization.dirAdmin.identityEditing.avatarTitle": "صورة الملف الشخصي",
   "organization.dirAdmin.identityEditing.avatarToggle": "السماح للأعضاء بتحميل صورة الملف الشخصي أو تغييرها",
-  "organization.dirAdmin.identityEditing.lead": "حدّد ما إذا كان بإمكان أعضاء المؤسسة تعديل الاسم المعروض وصورة الملف الشخصي بأنفسهم.",
-  "organization.dirAdmin.identityEditing.nameLead": "عند إيقاف هذا الخيار، تظل الأسماء متزامنة مع دليل مؤسستك أو موفّر الدخول الموحّد (SSO).",
+  "organization.dirAdmin.identityEditing.lead":
+    "حدّد ما إذا كان بإمكان أعضاء المؤسسة تعديل الاسم المعروض وصورة الملف الشخصي بأنفسهم.",
+  "organization.dirAdmin.identityEditing.nameLead":
+    "عند إيقاف هذا الخيار، تظل الأسماء متزامنة مع دليل مؤسستك أو موفّر الدخول الموحّد (SSO).",
   "organization.dirAdmin.identityEditing.nameTitle": "الاسم المعروض",
   "organization.dirAdmin.identityEditing.nameToggle": "السماح للأعضاء بتعديل الاسم المعروض",
   "organization.dirAdmin.identityEditing.title": "تعديل بيانات هوية الحساب",
-  "organization.dirAdmin.lead": "أدِر مشاركة دليل الموظفين وما يظهر للضيوف الخارجيين وقواعد حقول الملف الشخصي وسمات الدليل المخصّصة.",
+  "organization.dirAdmin.lead":
+    "أدِر مشاركة دليل الموظفين وما يظهر للضيوف الخارجيين وقواعد حقول الملف الشخصي وسمات الدليل المخصّصة.",
   "organization.dirAdmin.no": "لا",
   "organization.dirAdmin.sharing": "مشاركة الدليل",
   "organization.dirAdmin.sharing.disabled": "غير مفعّل",
   "organization.dirAdmin.sharing.disabled.lead": "لا يمكن لغير المشرفين الاطّلاع إلا على بطاقاتهم في الدليل.",
   "organization.dirAdmin.sharing.enabled": "مفعّل",
-  "organization.dirAdmin.sharing.enabled.lead": "يمكن للأعضاء العثور على الزملاء النشطين والمجموعات والأقسام التي تسمح بها قواعد الظهور.",
+  "organization.dirAdmin.sharing.enabled.lead":
+    "يمكن للأعضاء العثور على الزملاء النشطين والمجموعات والأقسام التي تسمح بها قواعد الظهور.",
   "organization.dirAdmin.sharingLead": "حدّد ما إذا كان بإمكان الأعضاء غير المشرفين البحث في دليل المؤسسة وتصفّحه.",
   "organization.dirAdmin.title": "إعدادات الدليل",
   "organization.dirAdmin.visibleFields": "حقول الملف الشخصي الظاهرة",
   "organization.dirAdmin.visibleFieldsLead": "اختَر حقول الملف الشخصي التي تظهر لغير المشرفين في بطاقات الأعضاء بالدليل.",
   "organization.dirAdmin.yes": "نعم",
   "organization.domains.add": "إضافة نطاق",
-  "organization.domains.addLead": "أضِف نطاقًا تملكه مؤسستك مثل example.com. ستحصل على سجل TXT لإضافته إلى DNS الخاص بالنطاق.",
+  "organization.domains.addLead":
+    "أضِف نطاقًا تملكه مؤسستك مثل example.com. ستحصل على سجل TXT لإضافته إلى DNS الخاص بالنطاق.",
   "organization.domains.copy": "نسخ السجل",
   "organization.domains.domain": "النطاق",
-  "organization.domains.lead": "النطاقات التي تملكها مؤسستك. لإثبات ملكية نطاق، أضِف سجل TXT إلى DNS الخاص به. إذا سمحت إعدادات الحساب، يمكن لمن يملك عنوانًا تم التحقّق منه في نطاق تم إثبات ملكيته الانضمام.",
+  "organization.domains.lead":
+    "النطاقات التي تملكها مؤسستك. لإثبات ملكية نطاق، أضِف سجل TXT إلى DNS الخاص به. إذا سمحت إعدادات الحساب، يمكن لمن يملك عنوانًا تم التحقّق منه في نطاق تم إثبات ملكيته الانضمام.",
   "organization.domains.none": "ليست لدى مؤسستك أي نطاقات بعد.",
   "organization.domains.record": "سجل TXT",
   "organization.domains.remove": "إزالة",
-  "organization.domains.removeLead": "لن يتمكن أحد من الانضمام عبر هذا النطاق بعد الآن. وسيحتفظ الأعضاء الحاليون بعضويتهم.",
+  "organization.domains.removeLead":
+    "لن يتمكن أحد من الانضمام عبر هذا النطاق بعد الآن. وسيحتفظ الأعضاء الحاليون بعضويتهم.",
   "organization.domains.removeTitle": "هل تريد إزالة {domain}؟",
   "organization.domains.title": "النطاقات",
   "organization.domains.unverified": "لم يتم إثبات الملكية",
@@ -882,9 +1048,11 @@ export default {
   "organization.dynamic.attr.memberOf": "عضو في مجموعة",
   "organization.dynamic.attr.title": "المسمّى الوظيفي",
   "organization.dynamic.attribute": "السمة",
-  "organization.dynamic.cannotSwitchVisual": "لا يمكن تحويل هذا التعبير المتداخل إلى قاعدة مرئية من مستوى واحد. واصل التعديل في وضع «تعبير (CEL)».",
-  "organization.dynamic.celExample": "title == \"مدير المبيعات\" && department_and_below == \"dept-sales\"",
-  "organization.dynamic.celHint": "يمكنك استخدام == و!= وin [...] و.contains() و.startsWith() وhas() و&& و|| و! مع السمات التي لا يستطيع الأعضاء تعديلها بأنفسهم.",
+  "organization.dynamic.cannotSwitchVisual":
+    "لا يمكن تحويل هذا التعبير المتداخل إلى قاعدة مرئية من مستوى واحد. واصل التعديل في وضع «تعبير (CEL)».",
+  "organization.dynamic.celExample": 'title == "مدير المبيعات" && department_and_below == "dept-sales"',
+  "organization.dynamic.celHint":
+    "يمكنك استخدام == و!= وin [...] و.contains() و.startsWith() وhas() و&& و|| و! مع السمات التي لا يستطيع الأعضاء تعديلها بأنفسهم.",
   "organization.dynamic.celLabel": "تعبير القاعدة (CEL)",
   "organization.dynamic.chooseDepartment": "اختيار قسم…",
   "organization.dynamic.chooseGroup": "اختيار مجموعة…",
@@ -897,7 +1065,8 @@ export default {
   "organization.dynamic.editTitle": "تعديل قاعدة المجموعة الديناميكية",
   "organization.dynamic.expressionPreview": "تعبير القاعدة",
   "organization.dynamic.inPlaceholder": "قيم مفصولة بفواصل إنجليزية (,)",
-  "organization.dynamic.lead": "تُحدَّث العضوية تلقائيًا وفقًا لقواعد المجموعة وسمات الدليل التي لا يستطيع الأعضاء تعديلها بأنفسهم. لا يمكن تغيير العضوية يدويًا.",
+  "organization.dynamic.lead":
+    "تُحدَّث العضوية تلقائيًا وفقًا لقواعد المجموعة وسمات الدليل التي لا يستطيع الأعضاء تعديلها بأنفسهم. لا يمكن تغيير العضوية يدويًا.",
   "organization.dynamic.matchAll": "استيفاء جميع الشروط (AND)",
   "organization.dynamic.matchAny": "استيفاء شرط واحد على الأقل (OR)",
   "organization.dynamic.matchLogic": "منطق الشروط",
@@ -930,16 +1099,19 @@ export default {
   "organization.former.departmentTitle": "القسم والمسمى الوظيفي السابقان",
   "organization.former.erase": "محو البيانات الشخصية",
   "organization.former.eraseConfirm": "أفهم أن هوية هذا العضو السابق ستُحجب نهائيًا ولا يمكن التراجع عن هذا الإجراء",
-  "organization.former.eraseLead": "تُمحى نهائيًا بيانات العضو المؤرشفة في المؤسسة بأكملها، بما فيها الاسم والبريد الإلكتروني والصورة والمسمّى الوظيفي ومسار القسم. ستظهر عبارة «مستخدم محذوف» في السجلات السابقة. لا يمكن التراجع عن هذا الإجراء، ويُحظر ما دام العضو مشمولًا بأمر حفظ قانوني سارٍ.",
+  "organization.former.eraseLead":
+    "تُمحى نهائيًا بيانات العضو المؤرشفة في المؤسسة بأكملها، بما فيها الاسم والبريد الإلكتروني والصورة والمسمّى الوظيفي ومسار القسم. ستظهر عبارة «مستخدم محذوف» في السجلات السابقة. لا يمكن التراجع عن هذا الإجراء، ويُحظر ما دام العضو مشمولًا بأمر حفظ قانوني سارٍ.",
   "organization.former.eraseTitle": "هل تريد محو البيانات الشخصية للعضو {name} نهائيًا؟",
   "organization.former.none": "لم تتم أرشفة أي أعضاء سابقين بعد.",
   "organization.former.noneMatching": "لم يتم العثور على أعضاء سابقين يطابقون بحثك.",
   "organization.former.restore": "استعادة العضو",
   "organization.former.restoreLead": "يُستعاد هذا العضو السابق كعضو نشط بالدور المحدد ويشغل مقعدًا مرخّصًا عند الاقتضاء.",
   "organization.former.restoreTitle": "هل تريد استعادة {name}؟",
-  "organization.former.searchPlaceholder": "البحث عن الأعضاء السابقين بالاسم أو البريد الإلكتروني أو المسمى الوظيفي أو القسم",
+  "organization.former.searchPlaceholder":
+    "البحث عن الأعضاء السابقين بالاسم أو البريد الإلكتروني أو المسمى الوظيفي أو القسم",
   "organization.former.showAvatar": "عرض آخر صورة ملف شخصي للأعضاء السابقين",
-  "organization.former.showAvatarLead": "عند التفعيل، تظهر آخر صورة للأعضاء السابقين بتدرّج رمادي في الرسائل والمستندات وبطاقات الأشخاص السابقة. أوقف الخيار لعرض الأحرف الأولى من أسمائهم.",
+  "organization.former.showAvatarLead":
+    "عند التفعيل، تظهر آخر صورة للأعضاء السابقين بتدرّج رمادي في الرسائل والمستندات وبطاقات الأشخاص السابقة. أوقف الخيار لعرض الأحرف الأولى من أسمائهم.",
   "organization.former.title": "الأعضاء السابقون",
   "organization.grants.allow": "السماح بمزيد من التفويض ضمن النطاق المحدد",
   "organization.grants.business": "مسؤوليات العمل",
@@ -998,7 +1170,8 @@ export default {
   "organization.groups.app.joinRequests": "طلبات الانضمام المعلّقة",
   "organization.groups.app.leave": "مغادرة المجموعة",
   "organization.groups.app.leftNotice": "غادرت «{name}».",
-  "organization.groups.app.memberCount": "{count, plural, one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
+  "organization.groups.app.memberCount":
+    "{count, plural, one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
   "organization.groups.app.membershipSource": "مصدر العضوية",
   "organization.groups.app.message": "الرسالة",
   "organization.groups.app.newTopic": "محادثة جديدة",
@@ -1007,8 +1180,10 @@ export default {
   "organization.groups.app.open": "فتح",
   "organization.groups.app.pendingModerationNotice": "أُرسلت رسالتك للمراجعة.",
   "organization.groups.app.pendingRequest": "طلب معلّق",
-  "organization.groups.app.postCount": "{count, plural, zero {لا توجد منشورات} one {منشور واحد} two {منشوران} few {# منشورات} many {# منشورًا} other {# منشور}}",
-  "organization.groups.app.postedAndDistributed": "تم نشر المحادثة وإرسالها إلى {count, plural, zero {صفر من الأعضاء} one {عضو واحد} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}}.",
+  "organization.groups.app.postCount":
+    "{count, plural, zero {لا توجد منشورات} one {منشور واحد} two {منشوران} few {# منشورات} many {# منشورًا} other {# منشور}}",
+  "organization.groups.app.postedAndDistributed":
+    "تم نشر المحادثة وإرسالها إلى {count, plural, zero {صفر من الأعضاء} one {عضو واحد} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}}.",
   "organization.groups.app.postedNotice": "تم نشر المحادثة.",
   "organization.groups.app.postTopic": "نشر الرسالة",
   "organization.groups.app.reject": "رفض",
@@ -1054,10 +1229,12 @@ export default {
   "organization.groups.delivery": "تسليم البريد الإلكتروني",
   "organization.groups.department": "القسم",
   "organization.groups.departmentBadge": "القسم",
-  "organization.groups.departmentManaged": "تُزامَن هذه المجموعة تلقائيًا مع شجرة الأقسام. قائمة الأعضاء للقراءة فقط وتتحدّث عند الانضمام أو الانتقال أو المغادرة.",
+  "organization.groups.departmentManaged":
+    "تُزامَن هذه المجموعة تلقائيًا مع شجرة الأقسام. قائمة الأعضاء للقراءة فقط وتتحدّث عند الانضمام أو الانتقال أو المغادرة.",
   "organization.groups.departments": "مجموعات الأقسام",
   "organization.groups.disableMail": "هل تريد إيقاف القائمة البريدية؟",
-  "organization.groups.disableMailDetail": "سيُزال العنوان {address} من مجموعة القسم. لن يتلقّى الأعضاء بريد المجموعة عبر هذا العنوان بعد الآن.",
+  "organization.groups.disableMailDetail":
+    "سيُزال العنوان {address} من مجموعة القسم. لن يتلقّى الأعضاء بريد المجموعة عبر هذا العنوان بعد الآن.",
   "organization.groups.discard": "تجاهل",
   "organization.groups.discardMessage": "سيتم فقدان الموضوع والرسالة.",
   "organization.groups.discardTitle": "هل تريد تجاهل هذه المحادثة؟",
@@ -1081,9 +1258,12 @@ export default {
   "organization.groups.gone": "لم تعد هذه المجموعة موجودة.",
   "organization.groups.group": "مجموعة",
   "organization.groups.groupDetails": "تفاصيل المجموعة",
-  "organization.groups.guide.collaboration": "تُستخدم هذه المجموعات لمشاركة الملفات ودعوة الفرق والمناقشة عبر البريد الإلكتروني. يمكن للسياسة تقييد من يدير العضوية.",
-  "organization.groups.guide.departments": "تتبع العضوية توزيع الموظفين على الأقسام. فعِّل عنوانًا للقسم وأقسامه الفرعية للمراسلات والمناقشات.",
-  "organization.groups.guide.policy": "لا يرى هذه المجموعات إلا المشرفون. استخدمها لضبط استثناءات السياسات دون نشر قائمة بريدية أو جهة مشاركة.",
+  "organization.groups.guide.collaboration":
+    "تُستخدم هذه المجموعات لمشاركة الملفات ودعوة الفرق والمناقشة عبر البريد الإلكتروني. يمكن للسياسة تقييد من يدير العضوية.",
+  "organization.groups.guide.departments":
+    "تتبع العضوية توزيع الموظفين على الأقسام. فعِّل عنوانًا للقسم وأقسامه الفرعية للمراسلات والمناقشات.",
+  "organization.groups.guide.policy":
+    "لا يرى هذه المجموعات إلا المشرفون. استخدمها لضبط استثناءات السياسات دون نشر قائمة بريدية أو جهة مشاركة.",
   "organization.groups.inboxHint": "أسنِد المحادثات إلى الأعضاء وتابع حالتها ونتيجة معالجتها.",
   "organization.groups.initialSubscription": "اشتراك الأعضاء الجدد",
   "organization.groups.insertEmoji": "إدراج رمز تعبيري",
@@ -1104,7 +1284,8 @@ export default {
   "organization.groups.manual": "يدوي",
   "organization.groups.members": "الأعضاء",
   "organization.groups.membersCount": "الأعضاء ({count, number})",
-  "organization.groups.membershipLocked": "لا يحق إلا لمشرفي تقنية المعلومات إدارة العضوية لأن هذه المجموعة تخضع لاستثناءات سياسات تقنية المعلومات ({settings}).",
+  "organization.groups.membershipLocked":
+    "لا يحق إلا لمشرفي تقنية المعلومات إدارة العضوية لأن هذه المجموعة تخضع لاستثناءات سياسات تقنية المعلومات ({settings}).",
   "organization.groups.moderation.approved": "تمت الموافقة",
   "organization.groups.moderation.pending": "بانتظار المراجعة",
   "organization.groups.moderation.rejected": "مرفوض",
@@ -1143,7 +1324,8 @@ export default {
   "organization.groups.rejectRequest": "هل تريد رفض طلب {name}؟",
   "organization.groups.rejectTitle": "هل تريد رفض رسالة {name}؟",
   "organization.groups.remove": "إزالة من المجموعة",
-  "organization.groups.removeImpact": "قد يؤدي إلغاء هذه العضوية إلى سحب حق الوصول إلى الملفات والمساحات المشتركة مع «{group}».",
+  "organization.groups.removeImpact":
+    "قد يؤدي إلغاء هذه العضوية إلى سحب حق الوصول إلى الملفات والمساحات المشتركة مع «{group}».",
   "organization.groups.removeName": "إزالة {name} من المجموعة",
   "organization.groups.replyPlaceholder": "اكتب ردًا…",
   "organization.groups.replySent": "تم إرسال الردّ.",
@@ -1151,7 +1333,8 @@ export default {
   "organization.groups.requestImpact": "سيتم إغلاق طلب الانضمام إلى «{group}» هذا.",
   "organization.groups.resetAvatar": "استخدام صور الأعضاء",
   "organization.groups.resetFilters": "محو البحث والفلاتر",
-  "organization.groups.resultCount": "{count, plural, zero {لا توجد مجموعات} one {مجموعة واحدة} two {مجموعتان} few {# مجموعات} many {# مجموعة} other {# مجموعة}}",
+  "organization.groups.resultCount":
+    "{count, plural, zero {لا توجد مجموعات} one {مجموعة واحدة} two {مجموعتان} few {# مجموعات} many {# مجموعة} other {# مجموعة}}",
   "organization.groups.role.manager": "المشرف",
   "organization.groups.role.member": "عضو",
   "organization.groups.role.owner": "المالك",
@@ -1160,7 +1343,8 @@ export default {
   "organization.groups.searchTopics": "البحث في المحادثات",
   "organization.groups.section": "قسم المجموعة",
   "organization.groups.selectAll": "تحديد كل الاشتراكات",
-  "organization.groups.selected": "{count, plural, zero {لم يتم تحديد أي مجموعة} one {تم تحديد مجموعة واحدة} two {تم تحديد مجموعتين} few {تم تحديد # مجموعات} many {تم تحديد # مجموعة} other {تم تحديد # مجموعة}}",
+  "organization.groups.selected":
+    "{count, plural, zero {لم يتم تحديد أي مجموعة} one {تم تحديد مجموعة واحدة} two {تم تحديد مجموعتين} few {تم تحديد # مجموعات} many {تم تحديد # مجموعة} other {تم تحديد # مجموعة}}",
   "organization.groups.settings.archiveVisibility": "من يمكنه عرض المحادثات",
   "organization.groups.settings.collaborativeInbox": "تفعيل صندوق الوارد التعاوني",
   "organization.groups.settings.discoverable": "الإدراج في دليل كل المجموعات",
@@ -1177,20 +1361,24 @@ export default {
   "organization.groups.status.open": "مفتوح",
   "organization.groups.status.resolved": "تم الحلّ",
   "organization.groups.status.unassigned": "غير مسندة",
-  "organization.groups.subscribed": "{count, plural, zero {لم يتم تحديث اشتراكات أي مجموعة.} one {تم تحديث اشتراكات مجموعة واحدة.} two {تم تحديث اشتراكات مجموعتين.} few {تم تحديث اشتراكات # مجموعات.} other {تم تحديث اشتراكات # مجموعة.}}",
+  "organization.groups.subscribed":
+    "{count, plural, zero {لم يتم تحديث اشتراكات أي مجموعة.} one {تم تحديث اشتراكات مجموعة واحدة.} two {تم تحديث اشتراكات مجموعتين.} few {تم تحديث اشتراكات # مجموعات.} other {تم تحديث اشتراكات # مجموعة.}}",
   "organization.groups.subscription": "الاشتراك",
   "organization.groups.subscription.abridged": "ملخّص يومي",
   "organization.groups.subscription.digest": "تجميع يومي",
   "organization.groups.subscription.each": "كل رسالة",
   "organization.groups.subscription.none": "بلا بريد إلكتروني",
-  "organization.groups.subscriptionHint": "عند اختيار «بلا بريد إلكتروني»، تحتفظ بعضويتك في المجموعة وبحق الوصول إلى الملفات المشتركة.",
+  "organization.groups.subscriptionHint":
+    "عند اختيار «بلا بريد إلكتروني»، تحتفظ بعضويتك في المجموعة وبحق الوصول إلى الملفات المشتركة.",
   "organization.groups.sync": "مزامنة الأقسام",
   "organization.groups.title": "المجموعات",
   "organization.groups.transfer": "معاينة النقل",
-  "organization.groups.transferNote": "تشمل المعاينة العضويات وقيم السياسات وأذونات الموارد. تُراجع إسنادات أدوار المشرفين بشكل منفصل.",
+  "organization.groups.transferNote":
+    "تشمل المعاينة العضويات وقيم السياسات وأذونات الموارد. تُراجع إسنادات أدوار المشرفين بشكل منفصل.",
   "organization.groups.transferPartial": "لا يظهر سوى بعض أذونات الموارد.",
   "organization.groups.transferShort": "تغييرات العضوية: {groups, number} · تغييرات السياسة: {settings, number}",
-  "organization.groups.transferSummary": "تغييرات العضوية: {groups, number} · تغييرات السياسة: {settings, number} · تغييرات أدوار الموارد: {resources, number}",
+  "organization.groups.transferSummary":
+    "تغييرات العضوية: {groups, number} · تغييرات السياسة: {settings, number} · تغييرات أدوار الموارد: {resources, number}",
   "organization.groups.uploadAvatar": "تحميل صورة",
   "organization.groups.user": "المستخدم",
   "organization.groups.visited": "آخر زيارة",
@@ -1205,7 +1393,8 @@ export default {
   "organization.invitations.sent": "وقت الإرسال",
   "organization.invitations.title": "الدعوات",
   "organization.join.anyone": "كل من يمكنه تسجيل الدخول",
-  "organization.join.anyone.lead": "يصبح كل من يُسمح له بتسجيل الدخول إلى هذا النشر عضوًا. لا يختار هذا الخيار إلا مشرفو النشر.",
+  "organization.join.anyone.lead":
+    "يصبح كل من يُسمح له بتسجيل الدخول إلى هذا النشر عضوًا. لا يختار هذا الخيار إلا مشرفو النشر.",
   "organization.join.domain": "الأشخاص في نطاقاتك المثبَتة الملكية",
   "organization.join.domain.lead": "يصبح كل من يسجّل الدخول بعنوان تم التحقّق منه في أحد نطاقاتك المثبَتة الملكية عضوًا.",
   "organization.join.invitation": "المدعوون فقط",
@@ -1238,7 +1427,8 @@ export default {
   "organization.organizations.current": "المؤسسة الحالية",
   "organization.organizations.deploymentOnly": "لا يرى مؤسسات هذا النشر إلا مشرفوه.",
   "organization.organizations.failed": "تعذّر تبديل المؤسسة. أعِد تحميل الصفحة للتحقّق من إمكانية الوصول.",
-  "organization.organizations.lead": "كل مؤسسات هذا النشر. أنت المالك الأول لأي مؤسسة تنشئها، ويمكنك نقل ملكيتها بدعوة شخص آخر بصفته مالكًا.",
+  "organization.organizations.lead":
+    "كل مؤسسات هذا النشر. أنت المالك الأول لأي مؤسسة تنشئها، ويمكنك نقل ملكيتها بدعوة شخص آخر بصفته مالكًا.",
   "organization.organizations.members": "الأعضاء النشطون",
   "organization.organizations.noMembership": "لا توجد عضوية نشطة",
   "organization.organizations.open": "التبديل إلى هذه المؤسسة",
@@ -1253,11 +1443,13 @@ export default {
   "organization.orgchart.filterDepartment": "التصفية حسب القسم",
   "organization.orgchart.headBadge": "رئيس القسم",
   "organization.orgchart.jumpPerson": "عرض عضو",
-  "organization.orgchart.lead": "استكشف التسلسل الإداري والزملاء في المستوى نفسه والمرؤوسين المباشرين ورؤساء الأقسام في المؤسسة.",
+  "organization.orgchart.lead":
+    "استكشف التسلسل الإداري والزملاء في المستوى نفسه والمرؤوسين المباشرين ورؤساء الأقسام في المؤسسة.",
   "organization.orgchart.noDirectReports": "لا يوجد مرؤوسون مباشرون.",
   "organization.orgchart.peers": "الزملاء في المستوى نفسه",
   "organization.orgchart.reportingChain": "التسلسل الإداري",
-  "organization.orgchart.reportsCount": "{count, plural, zero {لا مرؤوسين مباشرين} one {مرؤوس مباشر واحد} two {مرؤوسان مباشران} few {# مرؤوسين مباشرين} many {# مرؤوسًا مباشرًا} other {# مرؤوس مباشر}}",
+  "organization.orgchart.reportsCount":
+    "{count, plural, zero {لا مرؤوسين مباشرين} one {مرؤوس مباشر واحد} two {مرؤوسان مباشران} few {# مرؤوسين مباشرين} many {# مرؤوسًا مباشرًا} other {# مرؤوس مباشر}}",
   "organization.orgchart.roots": "القيادة العليا",
   "organization.orgchart.selectedPerson": "العضو المحدد",
   "organization.orgchart.title": "الهيكل التنظيمي",
@@ -1268,32 +1460,38 @@ export default {
   "organization.orgRoles.csvApply": "تطبيق الاستيراد",
   "organization.orgRoles.csvImport": "استيراد CSV",
   "organization.orgRoles.csvLabel": "محتوى CSV",
-  "organization.orgRoles.csvLead": "الصق صفوف CSV بالأعمدة role وemail وdepartment_path (استخدم / للجذر) وscope (إما department_and_below أو department_only). تتحقّق المعاينة من فصل المهام قبل الحفظ.",
+  "organization.orgRoles.csvLead":
+    "الصق صفوف CSV بالأعمدة role وemail وdepartment_path (استخدم / للجذر) وscope (إما department_and_below أو department_only). تتحقّق المعاينة من فصل المهام قبل الحفظ.",
   "organization.orgRoles.csvPreview": "معاينة الاستيراد",
-  "organization.orgRoles.csvSummary": "الصفوف: {total, number} · للإسناد: {assigned, number} · بلا تغيير: {unchanged, number} · الأخطاء: {errors, number}",
+  "organization.orgRoles.csvSummary":
+    "الصفوف: {total, number} · للإسناد: {assigned, number} · بلا تغيير: {unchanged, number} · الأخطاء: {errors, number}",
   "organization.orgRoles.csvTitle": "استيراد شاغلي أدوار المؤسسة (CSV)",
   "organization.orgRoles.definitionsTitle": "تعريفات الأدوار",
   "organization.orgRoles.delete": "حذف",
-  "organization.orgRoles.deleteLead": "يؤدي حذف دور المؤسسة هذا إلى إزالة جميع إسناداته وقواعد التعارض الخاصة بفصل المهام (SoD).",
+  "organization.orgRoles.deleteLead":
+    "يؤدي حذف دور المؤسسة هذا إلى إزالة جميع إسناداته وقواعد التعارض الخاصة بفصل المهام (SoD).",
   "organization.orgRoles.deleteTitle": "هل تريد حذف دور المؤسسة «{name}»؟",
   "organization.orgRoles.department": "القسم",
   "organization.orgRoles.edit": "تعديل",
   "organization.orgRoles.editTitle": "تعديل دور المؤسسة «{name}»",
   "organization.orgRoles.holderPerson": "الشخص",
   "organization.orgRoles.holdersCount": "شاغلو الدور النشطون",
-  "organization.orgRoles.holdersLead": "عيّن شاغلي الدور لقسم محدّد مع توريثه للأقسام الفرعية أو بدونه، أو حدّدهم افتراضيًا على مستوى جذر المؤسسة.",
+  "organization.orgRoles.holdersLead":
+    "عيّن شاغلي الدور لقسم محدّد مع توريثه للأقسام الفرعية أو بدونه، أو حدّدهم افتراضيًا على مستوى جذر المؤسسة.",
   "organization.orgRoles.holdersNone": "لم يُعيَّن شاغلو الدور بعد.",
   "organization.orgRoles.holdersTitle": "شاغلو الأدوار حسب القسم",
   "organization.orgRoles.importAssign": "إسناد",
   "organization.orgRoles.inheritanceScope": "التوريث",
-  "organization.orgRoles.lead": "حدّد أدوارًا وظيفية مثل شريك المالية وشريك الموارد البشرية والشؤون القانونية والمشتريات. عيّن شاغليها حسب القسم مع التوريث وطبّق فصل المهام. استخدم الأدوار في مشاركة Drive وعُقد البيانات والموافقات.",
+  "organization.orgRoles.lead":
+    "حدّد أدوارًا وظيفية مثل شريك المالية وشريك الموارد البشرية والشؤون القانونية والمشتريات. عيّن شاغليها حسب القسم مع التوريث وطبّق فصل المهام. استخدم الأدوار في مشاركة Drive وعُقد البيانات والموافقات.",
   "organization.orgRoles.namePlaceholder": "مثال: شريك المالية",
   "organization.orgRoles.none": "لم تُحدّد أدوار وظيفية للمؤسسة بعد.",
   "organization.orgRoles.removeHolder": "إزالة",
   "organization.orgRoles.removeHolderLead": "سيفقد هذا الشخص فورًا حق الوصول إلى الموارد الممنوح عبر هذا الدور وحده.",
   "organization.orgRoles.removeHolderTitle": "هل تريد إزالة الدور المسند إلى {name}؟",
   "organization.orgRoles.resolveAction": "تحديد",
-  "organization.orgRoles.resolveLead": "تحقّق من شاغلي الدور النشطين في القسم حسب الإسناد المباشر أو أقرب قسم أعلى يورّث الدور أو الإعداد الافتراضي للجذر.",
+  "organization.orgRoles.resolveLead":
+    "تحقّق من شاغلي الدور النشطين في القسم حسب الإسناد المباشر أو أقرب قسم أعلى يورّث الدور أو الإعداد الافتراضي للجذر.",
   "organization.orgRoles.resolveNone": "لم يُعثر على شاغلين نشطين للدور في هذا القسم.",
   "organization.orgRoles.resolveResult": "{role} · {source} ({path})",
   "organization.orgRoles.resolveTitle": "اختبار تحديد شاغل الدور",
@@ -1315,10 +1513,12 @@ export default {
   "organization.orgRoles.source.none": "غير مسند",
   "organization.orgRoles.source.root_default": "الإعداد الافتراضي لجذر المؤسسة",
   "organization.orgRoles.title": "أدوار المؤسسة",
-  "organization.privacy.lead": "إخفاء المؤشرات المجمّعة في جميع لوحات بيانات الأفراد وتقاريرهم عندما يقل عدد أفراد المجموعة عن الحد المطلوب (القيمة التلقائية {defaultSize, number} والحد الأدنى المطلق {floor, number}).",
+  "organization.privacy.lead":
+    "إخفاء المؤشرات المجمّعة في جميع لوحات بيانات الأفراد وتقاريرهم عندما يقل عدد أفراد المجموعة عن الحد المطلوب (القيمة التلقائية {defaultSize, number} والحد الأدنى المطلق {floor, number}).",
   "organization.privacy.minimumGroupSize": "الحد الأدنى لحجم المجموعة",
   "organization.privacy.minimumGroupSizeLabel": "الحد الأدنى لعدد الأفراد في كل مجموعة",
-  "organization.privacy.minimumGroupSizeLead": "تخفي لوحات البيانات والتقارير النسب والأعداد وصفوف البيانات الأولية لأي مجموعة يقل عدد أفرادها بعد التصفية عن هذه القيمة. لا يمكن خفضها عن {floor, number}.",
+  "organization.privacy.minimumGroupSizeLead":
+    "تخفي لوحات البيانات والتقارير النسب والأعداد وصفوف البيانات الأولية لأي مجموعة يقل عدد أفرادها بعد التصفية عن هذه القيمة. لا يمكن خفضها عن {floor, number}.",
   "organization.privacy.title": "الخصوصية في تحليلات الأفراد",
   "organization.role": "الدور",
   "organization.role.admin": "مشرف",
@@ -1326,20 +1526,24 @@ export default {
   "organization.role.member": "عضو",
   "organization.role.owner": "المالك",
   "organization.roleOf": "دور {name}",
-  "organization.roles.admin": "دعوة الأشخاص وإزالتهم، وتغيير الأدوار الأدنى من المالك، وتعليق حسابات المستخدمين، وإدارة المجموعات والنطاقات، وتغيير إعدادات المؤسسة.",
-  "organization.roles.count": "{count, plural, zero {لا يوجد مستخدمون} one {مستخدم واحد} two {مستخدمان} few {# مستخدمين} other {# مستخدمًا}}",
+  "organization.roles.admin":
+    "دعوة الأشخاص وإزالتهم، وتغيير الأدوار الأدنى من المالك، وتعليق حسابات المستخدمين، وإدارة المجموعات والنطاقات، وتغيير إعدادات المؤسسة.",
+  "organization.roles.count":
+    "{count, plural, zero {لا يوجد مستخدمون} one {مستخدم واحد} two {مستخدمان} few {# مستخدمين} other {# مستخدمًا}}",
   "organization.roles.guest": "العمل على المحتوى الذي تمت مشاركته معهم. لا يرى الضيوف أفراد المؤسسة أو مجموعاتها.",
   "organization.roles.held": "شاغلو الدور",
   "organization.roles.lead": "أدوار المؤسسة ومن يشغلها. أسنِد الأدوار في «المؤسسة والأعضاء › المستخدمون».",
   "organization.roles.may": "الإجراءات المتاحة",
   "organization.roles.member": "إنشاء الملفات ومشاركتها في المؤسسة والاطّلاع على أفرادها ومجموعاتها.",
-  "organization.roles.owner": "تنفيذ جميع إجراءات المشرف وإضافة المالكين أو تغييرهم. تحتفظ المؤسسة دائمًا بمالك واحد على الأقل.",
+  "organization.roles.owner":
+    "تنفيذ جميع إجراءات المشرف وإضافة المالكين أو تغييرهم. تحتفظ المؤسسة دائمًا بمالك واحد على الأقل.",
   "organization.roles.title": "أدوار المشرفين",
   "organization.save": "حفظ",
   "organization.saved": "تم الحفظ",
   "organization.seats.available": "المتاح: {count, number}",
   "organization.seats.enforcement.hard": "حد صارم",
-  "organization.seats.enforcement.hard.lead": "عند بلوغ الحد، امنع دعوة الأعضاء من غير الضيوف أو استيرادهم أو إعادة تفعيلهم.",
+  "organization.seats.enforcement.hard.lead":
+    "عند بلوغ الحد، امنع دعوة الأعضاء من غير الضيوف أو استيرادهم أو إعادة تفعيلهم.",
   "organization.seats.enforcement.soft": "حد مرن",
   "organization.seats.enforcement.soft.lead": "السماح بتجاوز الحد مع عرض تنبيهات السعة وأحداثها.",
   "organization.seats.enforcementLabel": "وضع التطبيق",
@@ -1375,7 +1579,8 @@ export default {
   "organization.spaces.destination": "مساحة",
   "organization.spaces.existing": "ربط مساحة حالية",
   "organization.spaces.failed": "تعذّرت مزامنة الأعضاء. راجِع الإعدادات وأعِد المحاولة.",
-  "organization.spaces.history": "تسري سياسات الدعوات وسجل الدردشة على الأعضاء الجدد. يحتفظ الأعضاء الحاليون بحق الوصول إلى السجل.",
+  "organization.spaces.history":
+    "تسري سياسات الدعوات وسجل الدردشة على الأعضاء الجدد. يحتفظ الأعضاء الحاليون بحق الوصول إلى السجل.",
   "organization.spaces.incremental": "الإبقاء على الأعضاء الآخرين",
   "organization.spaces.incrementalHint": "سيُضاف أعضاء المجموعة الحاليون. وسيبقى من أُضيفوا مباشرةً أو عبر مجموعات أخرى.",
   "organization.spaces.inviting": "ستتم دعوتهم",
@@ -1388,7 +1593,8 @@ export default {
   "organization.spaces.new": "إنشاء مساحة جديدة",
   "organization.spaces.none": "عدم ربط مساحة",
   "organization.spaces.noOptions": "لا توجد مساحات أخرى متاحة. تظهر فقط المساحات التي تديرها وتسمح بالربط.",
-  "organization.spaces.pausedHint": "الإضافة التلقائية غير مفعّلة. إذا حفظت هذه الإعدادات، فلن يُضاف أعضاء المجموعة الجدد إلى هذه المساحة.",
+  "organization.spaces.pausedHint":
+    "الإضافة التلقائية غير مفعّلة. إذا حفظت هذه الإعدادات، فلن يُضاف أعضاء المجموعة الجدد إلى هذه المساحة.",
   "organization.spaces.preview": "معاينة التغييرات",
   "organization.spaces.remove": "إزالة من يغادرون هذه المجموعة ما لم تتم إضافتهم بطريقة أخرى",
   "organization.spaces.removing": "ستتم إزالتهم",
@@ -1396,10 +1602,12 @@ export default {
   "organization.spaces.reviewRemoval": "الأعضاء المراد إزالتهم أو الدعوات المراد إلغاؤها",
   "organization.spaces.reviewTitle": "المزامنة مع «{name}»",
   "organization.spaces.saved": "تم تحديث مزامنة المساحة",
-  "organization.spaces.sharedHint": "تستخدم مجموعات أخرى هذه المساحة أيضًا. سيبقى أعضاؤها ومن أُضيفوا مباشرةً. لا يمكن حصر المزامنة بهذه المجموعة.",
+  "organization.spaces.sharedHint":
+    "تستخدم مجموعات أخرى هذه المساحة أيضًا. سيبقى أعضاؤها ومن أُضيفوا مباشرةً. لا يمكن حصر المزامنة بهذه المجموعة.",
   "organization.spaces.stale": "تغيّرت قائمة الأعضاء. عايِن آخر التغييرات قبل التأكيد.",
   "organization.spaces.strict": "أعضاء المجموعة فقط",
-  "organization.spaces.strictHint": "سيتم استبدال قائمة أعضاء المساحة وإلغاء دعوات الأشخاص من خارج المجموعة. لن يتمكن من الانضمام إلا أعضاء المجموعة، ويجب أن تكون واحدًا منهم.",
+  "organization.spaces.strictHint":
+    "سيتم استبدال قائمة أعضاء المساحة وإلغاء دعوات الأشخاص من خارج المجموعة. لن يتمكن من الانضمام إلا أعضاء المجموعة، ويجب أن تكون واحدًا منهم.",
   "organization.spaces.title": "مساحات الدردشة",
   "organization.spaces.unlink": "إلغاء الربط",
   "organization.spaces.unlinked": "تم إلغاء ربط المساحة",
@@ -1413,7 +1621,8 @@ export default {
   "organization.starterPack.applyBlank": "البدء من الصفر",
   "organization.starterPack.applying": "جارٍ التطبيق…",
   "organization.starterPack.back": "العودة إلى البدء السريع",
-  "organization.starterPack.blankNote": "لا يضيف خيار «البدء من الصفر» أي شيء. تظل الحزم والملفات والأعضاء الحاليون في هذه المؤسسة.",
+  "organization.starterPack.blankNote":
+    "لا يضيف خيار «البدء من الصفر» أي شيء. تظل الحزم والملفات والأعضاء الحاليون في هذه المؤسسة.",
   "organization.starterPack.catalogLabel": "حزم البدء المتاحة",
   "organization.starterPack.category.all": "الكل",
   "organization.starterPack.category.demo": "عرض تجريبي كامل",
@@ -1421,16 +1630,20 @@ export default {
   "organization.starterPack.category.general": "عام",
   "organization.starterPack.category.industry": "القطاع",
   "organization.starterPack.category.operations": "العمليات والنمو",
-  "organization.starterPack.cleanup": "عدد العناصر التي تتتبّعها الحزمة: {count, number}. ستنتقل ملفاتها بكل تعديلاتها إلى المهملات. انسخ الملفات التي تحتاجها أولًا. ستتم أرشفة النماذج والأقسام الفارغة. ستبقى الأدوار المسندة والأقسام التي تضم أعضاء والملفات الأخرى.",
+  "organization.starterPack.cleanup":
+    "عدد العناصر التي تتتبّعها الحزمة: {count, number}. ستنتقل ملفاتها بكل تعديلاتها إلى المهملات. انسخ الملفات التي تحتاجها أولًا. ستتم أرشفة النماذج والأقسام الفارغة. ستبقى الأدوار المسندة والأقسام التي تضم أعضاء والملفات الأخرى.",
   "organization.starterPack.clearFilters": "محو الفلاتر",
   "organization.starterPack.component.approvals": "نماذج الموافقات",
   "organization.starterPack.component.approvals.lead": "تُنشر نماذج الموافقات الجاهزة ليتسنى تقديم الطلبات فورًا.",
   "organization.starterPack.component.departments": "الأقسام والأدوار",
-  "organization.starterPack.component.departments.lead": "هيكل أقسام وأدوار وظيفية للمؤسسة معدّة مسبقًا مع حدود موافقة اختيارية.",
+  "organization.starterPack.component.departments.lead":
+    "هيكل أقسام وأدوار وظيفية للمؤسسة معدّة مسبقًا مع حدود موافقة اختيارية.",
   "organization.starterPack.component.policiesDrive": "مساحة التخزين المشتركة للسياسات",
-  "organization.starterPack.component.policiesDrive.lead": "مساحة تخزين مشتركة تحتوي على وثائق السياسات الأساسية. يمكن لجميع الأعضاء قراءتها وللمشرفين تعديلها.",
+  "organization.starterPack.component.policiesDrive.lead":
+    "مساحة تخزين مشتركة تحتوي على وثائق السياسات الأساسية. يمكن لجميع الأعضاء قراءتها وللمشرفين تعديلها.",
   "organization.starterPack.component.samples": "ملفات نموذجية",
-  "organization.starterPack.component.samples.lead": "مستندات أو جداول بيانات أو عروض تقديمية قابلة للتعديل في «ملفاتي».",
+  "organization.starterPack.component.samples.lead":
+    "مستندات أو جداول بيانات أو عروض تقديمية قابلة للتعديل في «ملفاتي».",
   "organization.starterPack.component.skills": "مهارات المؤسسة",
   "organization.starterPack.component.skills.lead": "تُضاف مهارات المؤسسة المنشورة إلى دليل الترحيب بالأعضاء الجدد.",
   "organization.starterPack.componentsHeading": "اختيار المكوّنات المطلوب تضمينها",
@@ -1450,24 +1663,30 @@ export default {
   "organization.starterPack.local": "يتيح الوضع المحلي مؤسسة واحدة فقط. فعّل الحسابات لإنشاء المزيد.",
   "organization.starterPack.needsFiles": "يتطلب ملفات نموذجية",
   "organization.starterPack.new": "البدء في مؤسسة جديدة",
-  "organization.starterPack.newLead": "ستملك المؤسسة الجديدة التي ستبدأ بلا حزمة بدء. يمكنك العودة في أي وقت. لن يتم نسخ أي شيء أو حذفه.",
+  "organization.starterPack.newLead":
+    "ستملك المؤسسة الجديدة التي ستبدأ بلا حزمة بدء. يمكنك العودة في أي وقت. لن يتم نسخ أي شيء أو حذفه.",
   "organization.starterPack.noMatches": "لا توجد حزم بدء تطابق الفلتر الحالي.",
-  "organization.starterPack.people": "{count, plural, one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
+  "organization.starterPack.people":
+    "{count, plural, one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
   "organization.starterPack.preparingCovers": "جارٍ إعداد المعاينة {index, number} من {total, number}…",
-  "organization.starterPack.quickFiles": "أضف ملفات وأقسامًا وأدوارًا ومهارات ونماذج موافقة إلى «{name}». يمكنك إزالة الحزمة من وحدة تحكم المشرف.",
+  "organization.starterPack.quickFiles":
+    "أضف ملفات وأقسامًا وأدوارًا ومهارات ونماذج موافقة إلى «{name}». يمكنك إزالة الحزمة من وحدة تحكم المشرف.",
   "organization.starterPack.quickTeam": "إضافة {count} موظفًا ومحادثات وملفات إلى {name}.",
   "organization.starterPack.removeAction": "إزالة حزمة البدء",
   "organization.starterPack.removedNotice": "تمت إزالة حزمة البدء «{name}». يمكنك تطبيقها مجددًا أو اختيار حزمة أخرى.",
   "organization.starterPack.removing": "جارٍ الإزالة…",
-  "organization.starterPack.safetyNote": "أزِل الحزمة من «وحدة تحكم المشرف › الحساب › حزم البدء». قبل الإزالة، انسخ النماذج المعدّلة التي تريد الاحتفاظ بها.",
+  "organization.starterPack.safetyNote":
+    "أزِل الحزمة من «وحدة تحكم المشرف › الحساب › حزم البدء». قبل الإزالة، انسخ النماذج المعدّلة التي تريد الاحتفاظ بها.",
   "organization.starterPack.scope": "المؤسسة الحالية · {name}",
   "organization.starterPack.scopeBadge": "إعداد المؤسسة · اختياري ويمكن إزالته في أي وقت",
   "organization.starterPack.searchLabel": "البحث في حزم البدء",
   "organization.starterPack.searchPlaceholder": "البحث حسب القطاع أو الفريق أو سير العمل…",
   "organization.starterPack.showFiles": "عرض الملفات النموذجية",
   "organization.starterPack.statusApplied": "تم التطبيق",
-  "organization.starterPack.switch": "تنقّل بين المؤسسات التي تنتمي إليها من قائمة حسابك. تحتفظ كل مؤسسة ببياناتها الخاصة.",
-  "organization.starterPack.switchFailed": "تم إنشاء «{name}»، ولكن تعذّر الانتقال إليها. افتح «المؤسسات» للمحاولة مجددًا.",
+  "organization.starterPack.switch":
+    "تنقّل بين المؤسسات التي تنتمي إليها من قائمة حسابك. تحتفظ كل مؤسسة ببياناتها الخاصة.",
+  "organization.starterPack.switchFailed":
+    "تم إنشاء «{name}»، ولكن تعذّر الانتقال إليها. افتح «المؤسسات» للمحاولة مجددًا.",
   "organization.starterPack.target": "إضافة عناصر جديدة إلى «{name}» باللغة التالية: {language}.",
   "organization.starterPack.team": "فريق تجريبي",
   "organization.state.active": "نشط",
@@ -1476,19 +1695,24 @@ export default {
   "organization.status": "الحالة",
   "organization.trustedDomains.add": "إضافة نطاق موثوق به",
   "organization.trustedDomains.added": "تاريخ الإضافة",
-  "organization.trustedDomains.addLead": "أدخِل اسم النطاق الخارجي المسموح به عند تفعيل قصر التعامل على النطاقات الموثوق بها.",
+  "organization.trustedDomains.addLead":
+    "أدخِل اسم النطاق الخارجي المسموح به عند تفعيل قصر التعامل على النطاقات الموثوق بها.",
   "organization.trustedDomains.domain": "النطاق",
-  "organization.trustedDomains.lead": "اسمح بنطاقات الشركاء الخارجيين لمشاركة الملفات ودعوة الضيوف وإرسال رسائل خارجية.",
+  "organization.trustedDomains.lead":
+    "اسمح بنطاقات الشركاء الخارجيين لمشاركة الملفات ودعوة الضيوف وإرسال رسائل خارجية.",
   "organization.trustedDomains.list": "نطاقات الشركاء الموثوق بها",
   "organization.trustedDomains.none": "لا تتضمّن القائمة نطاقات شركاء موثوقًا بها بعد.",
   "organization.trustedDomains.note": "ملاحظة",
   "organization.trustedDomains.only": "حصر المشاركة الخارجية ودعوات الضيوف والرسائل الخارجية في النطاقات الموثوق بها",
-  "organization.trustedDomains.onlyNote": "عند التفعيل، يُسمح فقط بالعناوين ضمن النطاقات المثبَتة الملكية للمؤسسة والأعضاء الداخليين ونطاقات الشركاء المدرجة أدناه.",
+  "organization.trustedDomains.onlyNote":
+    "عند التفعيل، يُسمح فقط بالعناوين ضمن النطاقات المثبَتة الملكية للمؤسسة والأعضاء الداخليين ونطاقات الشركاء المدرجة أدناه.",
   "organization.trustedDomains.placeholder": "partner.example",
   "organization.trustedDomains.policy": "سياسة التعاون الخارجي",
-  "organization.trustedDomains.policyLead": "حدّد ما إذا كانت المشاركة الخارجية ودعوات الضيوف والرسائل الخارجية تقتصر على النطاقات الموثوق بها.",
+  "organization.trustedDomains.policyLead":
+    "حدّد ما إذا كانت المشاركة الخارجية ودعوات الضيوف والرسائل الخارجية تقتصر على النطاقات الموثوق بها.",
   "organization.trustedDomains.remove": "إزالة",
-  "organization.trustedDomains.removeLead": "عند تفعيل التقييد، ستُرفض عمليات مشاركة الملفات ودعوات الضيوف والرسائل الخارجية الجديدة إلى هذا النطاق. تبقى الأذونات والعضويات الحالية سارية حتى إلغائها.",
+  "organization.trustedDomains.removeLead":
+    "عند تفعيل التقييد، ستُرفض عمليات مشاركة الملفات ودعوات الضيوف والرسائل الخارجية الجديدة إلى هذا النطاق. تبقى الأذونات والعضويات الحالية سارية حتى إلغائها.",
   "organization.trustedDomains.removeTitle": "هل تريد إزالة {domain} من النطاقات الموثوق بها؟",
   "organization.trustedDomains.saved": "تم الحفظ. يسري من الطلب التالي.",
   "organization.trustedDomains.title": "النطاقات الموثوق بها",
@@ -1517,42 +1741,57 @@ export default {
   "organization.users.hideFromDirectory": "إخفاء هذا الشخص من نتائج بحث الدليل لغير المشرفين",
   "organization.users.invite": "دعوة مستخدم جديد",
   "organization.users.inviteByLink": "إنشاء رابط لمشاركته بدلًا من إرسال بريد إلكتروني",
-  "organization.users.inviteCopyMessageBody": "تلقّيت دعوة للانضمام إلى «{organization}» على Open Workspace ({email}).\n\nافتح الرابط التالي للاستخدام مرة واحدة لإعداد حسابك:\n{link}",
+  "organization.users.inviteCopyMessageBody":
+    "تلقّيت دعوة للانضمام إلى «{organization}» على Open Workspace ({email}).\n\nافتح الرابط التالي للاستخدام مرة واحدة لإعداد حسابك:\n{link}",
   "organization.users.inviteCreatedNotice": "أُنشئت دعوة للعنوان {email}.",
-  "organization.users.inviteLead": "من يسجّل الدخول بهذا العنوان بعد تحقّق موفّر تسجيل الدخول منه ينضم إلى المؤسسة بالدور الذي تختاره. تسري الدعوة لمدة 30 يومًا.",
-  "organization.users.inviteLinkLead": "أرسل هذا الرابط إلى الشخص المدعو. يعمل مرة واحدة لإنشاء حسابه ولن يظهر لك مرة أخرى.",
-  "organization.users.inviteLinkRenewedLead": "تم إنشاء رابط دعوة جديد للاستخدام مرة واحدة وإبطال الرابط السابق. أرسِل الرابط مباشرةً إلى الشخص المدعو. لن يظهر مجددًا.",
+  "organization.users.inviteLead":
+    "من يسجّل الدخول بهذا العنوان بعد تحقّق موفّر تسجيل الدخول منه ينضم إلى المؤسسة بالدور الذي تختاره. تسري الدعوة لمدة 30 يومًا.",
+  "organization.users.inviteLinkLead":
+    "أرسل هذا الرابط إلى الشخص المدعو. يعمل مرة واحدة لإنشاء حسابه ولن يظهر لك مرة أخرى.",
+  "organization.users.inviteLinkRenewedLead":
+    "تم إنشاء رابط دعوة جديد للاستخدام مرة واحدة وإبطال الرابط السابق. أرسِل الرابط مباشرةً إلى الشخص المدعو. لن يظهر مجددًا.",
   "organization.users.inviteLinkTitle": "مشاركة رابط الدعوة هذا",
-  "organization.users.inviteMailReady": "بريد مساحة العمل جاهز. ستُرسل دعوة تلقائيًا بالبريد الإلكتروني تتضمن رابط انضمام للاستخدام مرة واحدة.",
+  "organization.users.inviteMailReady":
+    "بريد مساحة العمل جاهز. ستُرسل دعوة تلقائيًا بالبريد الإلكتروني تتضمن رابط انضمام للاستخدام مرة واحدة.",
   "organization.users.inviteMailSetupHint": "أعدّ بريد مساحة العمل لإرسال الدعوات تلقائيًا.",
-  "organization.users.inviteNoMailSso": "لن يُرسَل أي بريد إلكتروني. سينضم الشخص المدعو تلقائيًا عند تسجيل الدخول عبر خدمة تسجيل الدخول في شركته.",
-  "organization.users.inviteNoMailWarning": "لم يتم إعداد بريد مساحة العمل، لذلك لن يُرسَل أي بريد إلكتروني. اختَر «إنشاء رابط لمشاركته» أو أعدّ إرسال البريد الإلكتروني أولًا.",
-  "organization.users.inviteOwnEmailLead": "يدعو هذا العنوان بالدور الذي تختاره. تسري الدعوة لمدة 30 يومًا. إذا تم إعداد بريد مساحة العمل، يُرسل رابط انضمام للاستخدام مرة واحدة تلقائيًا عبر البريد الإلكتروني.",
-  "organization.users.inviteOwnLinkLead": "ينشئ رابطًا يُستخدم مرة واحدة وصالحًا لمدة 30 يومًا. شاركه مباشرةً مع الشخص المدعو ليحدّد اسمه ومفتاح مرور أو كلمة مرور للانضمام.",
+  "organization.users.inviteNoMailSso":
+    "لن يُرسَل أي بريد إلكتروني. سينضم الشخص المدعو تلقائيًا عند تسجيل الدخول عبر خدمة تسجيل الدخول في شركته.",
+  "organization.users.inviteNoMailWarning":
+    "لم يتم إعداد بريد مساحة العمل، لذلك لن يُرسَل أي بريد إلكتروني. اختَر «إنشاء رابط لمشاركته» أو أعدّ إرسال البريد الإلكتروني أولًا.",
+  "organization.users.inviteOwnEmailLead":
+    "يدعو هذا العنوان بالدور الذي تختاره. تسري الدعوة لمدة 30 يومًا. إذا تم إعداد بريد مساحة العمل، يُرسل رابط انضمام للاستخدام مرة واحدة تلقائيًا عبر البريد الإلكتروني.",
+  "organization.users.inviteOwnLinkLead":
+    "ينشئ رابطًا يُستخدم مرة واحدة وصالحًا لمدة 30 يومًا. شاركه مباشرةً مع الشخص المدعو ليحدّد اسمه ومفتاح مرور أو كلمة مرور للانضمام.",
   "organization.users.inviteSentEmailNotice": "أُرسلت الدعوة بالبريد الإلكتروني إلى {email}.",
   "organization.users.issueBatchActivation": "إصدار رموز التفعيل",
   "organization.users.lastOwner": "مالك المجموعة النشط الوحيد",
-  "organization.users.lead": "أفراد مؤسستك. لا يمكن للمستخدم المعلّق العمل هنا لكنه يحتفظ بملفاته. وتُنهي إزالته عضويته وكل صلاحيات الوصول التي حصل عليها بفضلها.",
+  "organization.users.lead":
+    "أفراد مؤسستك. لا يمكن للمستخدم المعلّق العمل هنا لكنه يحتفظ بملفاته. وتُنهي إزالته عضويته وكل صلاحيات الوصول التي حصل عليها بفضلها.",
   "organization.users.link": "الرابط",
   "organization.users.markDeparted": "وضع علامة مغادرة المؤسسة",
   "organization.users.moreActions": "إجراءات أخرى تخص {name}",
   "organization.users.noneMatching": "لا يوجد مستخدمون يطابقون هذا الفلتر.",
-  "organization.users.offboardLead": "يسجّل مغادرة العضو وينهي جلساته النشطة ويلغي التفويضات لوكيله الشخصي ويحرّر مقعده المرخّص. يُحتفظ باسمه ونسخة من ملفه الشخصي في السجلات السابقة.",
+  "organization.users.offboardLead":
+    "يسجّل مغادرة العضو وينهي جلساته النشطة ويلغي التفويضات لوكيله الشخصي ويحرّر مقعده المرخّص. يُحتفظ باسمه ونسخة من ملفه الشخصي في السجلات السابقة.",
   "organization.users.offboardReason": "ملاحظة المغادرة (اختياري)",
   "organization.users.offboardReasonPlaceholder": "مثال: مغادرة الشركة، انتهاء العقد",
   "organization.users.offboardTitle": "هل تريد تسجيل مغادرة {name} للمؤسسة؟",
   "organization.users.pendingBannerLabel": "الحسابات بانتظار التفعيل",
-  "organization.users.pendingBannerLead": "أصدِر رموز وروابط تفعيل للاستخدام مرة واحدة حتى يتمكن الأعضاء الذين أُنشئت حساباتهم مسبقًا من إعداد مفتاح مرور أو كلمة مرور.",
+  "organization.users.pendingBannerLead":
+    "أصدِر رموز وروابط تفعيل للاستخدام مرة واحدة حتى يتمكن الأعضاء الذين أُنشئت حساباتهم مسبقًا من إعداد مفتاح مرور أو كلمة مرور.",
   "organization.users.pendingBannerTitle": "عدد الأعضاء الذين لم يفعّلوا حساباتهم بعد: {count, number}",
   "organization.users.reactivate": "إعادة التفعيل",
   "organization.users.reading": "النطق",
-  "organization.users.readingLead": "اكتب الاسم بالبينين أو الكانا أو الأحرف اللاتينية للبحث عنه حسب النطق والأحرف الأولى. اترك الحقل فارغًا لحذف النطق.",
+  "organization.users.readingLead":
+    "اكتب الاسم بالبينين أو الكانا أو الأحرف اللاتينية للبحث عنه حسب النطق والأحرف الأولى. اترك الحقل فارغًا لحذف النطق.",
   "organization.users.readingOf": "طريقة نطق {name}",
-  "organization.users.recoveryLead": "سلّم هذا الرابط إلى الشخص مباشرةً. يتيح له تسجيل الدخول مرة واحدة لإضافة مفتاح مرور أو اختيار كلمة مرور جديدة. لن يظهر الرابط مرة أخرى وسيُسجّل استخدامه في سجل التدقيق.",
+  "organization.users.recoveryLead":
+    "سلّم هذا الرابط إلى الشخص مباشرةً. يتيح له تسجيل الدخول مرة واحدة لإضافة مفتاح مرور أو اختيار كلمة مرور جديدة. لن يظهر الرابط مرة أخرى وسيُسجّل استخدامه في سجل التدقيق.",
   "organization.users.recoveryLink": "رابط الاسترداد",
   "organization.users.recoveryTitle": "رابط الاسترداد لـ {name}",
   "organization.users.remove": "إزالة من المؤسسة",
-  "organization.users.removeLead": "سيفقد الشخص كل صلاحيات الوصول التي منحتها له العضوية. وسيبقى حسابه والملفات التي يملكها هنا.",
+  "organization.users.removeLead":
+    "سيفقد الشخص كل صلاحيات الوصول التي منحتها له العضوية. وسيبقى حسابه والملفات التي يملكها هنا.",
   "organization.users.removeName": "إزالة {name} من المؤسسة",
   "organization.users.removeTitle": "هل تريد إزالة «{name}»؟",
   "organization.users.searchLabel": "تصفية المستخدمين حسب الاسم أو البريد الإلكتروني",
@@ -1569,14 +1808,19 @@ export default {
   "organization.users.thisOrganization": "مؤسستك",
   "organization.users.title": "المستخدمون",
   "organization.users.transferChoose": "اختيار عضو",
-  "organization.users.transferDrive": "Drive والمستندات: الملفات والمجلدات والمواقع ومسارات العمل ومساحات التخزين المشتركة التي يديرها الشخص بمفرده",
-  "organization.users.transferLead": "تبقى الروابط وإعدادات المشاركة كما هي وتنتقل إلى المالك الجديد. يُسجّل كل ملف منقول في سجل التدقيق. لا يمكن استرجاع النسخ التي سبق تنزيلها أو طباعتها.",
-  "organization.users.transferNotYours": "لا يسمح دورك الإداري بنقل الملفات. لتسليمها لشخص آخر، اطلب من مشرف المؤسسة نقلها قبل إزالة هذا الشخص.",
-  "organization.users.transferred": "اكتمل النقل. الملفات: {files, number}، ومساحات التخزين المشتركة: {drives, number}.",
-  "organization.users.transferredMore": "تم أيضًا نقل مسارات عمل أو عناصر أخرى عددها {count, number}. تبقى المسارات التي كانت تعمل باسم المالك السابق متوقفة حتى يفعّلها المالك الجديد.",
+  "organization.users.transferDrive":
+    "Drive والمستندات: الملفات والمجلدات والمواقع ومسارات العمل ومساحات التخزين المشتركة التي يديرها الشخص بمفرده",
+  "organization.users.transferLead":
+    "تبقى الروابط وإعدادات المشاركة كما هي وتنتقل إلى المالك الجديد. يُسجّل كل ملف منقول في سجل التدقيق. لا يمكن استرجاع النسخ التي سبق تنزيلها أو طباعتها.",
+  "organization.users.transferNotYours":
+    "لا يسمح دورك الإداري بنقل الملفات. لتسليمها لشخص آخر، اطلب من مشرف المؤسسة نقلها قبل إزالة هذا الشخص.",
+  "organization.users.transferred":
+    "اكتمل النقل. الملفات: {files, number}، ومساحات التخزين المشتركة: {drives, number}.",
+  "organization.users.transferredMore":
+    "تم أيضًا نقل مسارات عمل أو عناصر أخرى عددها {count, number}. تبقى المسارات التي كانت تعمل باسم المالك السابق متوقفة حتى يفعّلها المالك الجديد.",
   "organization.users.transferTitle": "نقل البيانات",
   "organization.users.transferTo": "نقل إلى",
   "organization.users.viewTabs": "طرق عرض أعضاء الدليل",
   "organization.users.workspaceMail": "بريد مساحة العمل",
-  "organization.you": "أنت"
+  "organization.you": "أنت",
 };

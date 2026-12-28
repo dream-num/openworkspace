@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { call, closeAccounts, prepareAccounts, sessionUserId, visit, workTogetherInNewOrganization } from "./support/accounts";
+import {
+  call,
+  closeAccounts,
+  prepareAccounts,
+  sessionUserId,
+  visit,
+  workTogetherInNewOrganization,
+} from "./support/accounts";
 
 test("shared agents are separate from personal settings and access ends on revocation", async ({ browser }) => {
   const pages = await prepareAccounts(browser, "Grace Hopper");
@@ -12,16 +19,25 @@ test("shared agents are separate from personal settings and access ends on revoc
     const panel = admin.getByRole("region", { name: "Shared agents", exact: true });
     await panel.getByRole("button", { name: "Create shared agent" }).click();
     await panel.getByRole("combobox", { name: "Search organization members" }).fill("Hedy");
-    await panel.getByRole("option", { name: /Hedy Lamarr/ }).first().click();
+    await panel
+      .getByRole("option", { name: /Hedy Lamarr/ })
+      .first()
+      .click();
     await panel.getByRole("textbox", { name: "Name", exact: true }).fill(name);
     await panel.getByRole("textbox", { name: "What it is for" }).fill("Answer questions");
     await panel.getByRole("button", { name: "Create shared agent" }).click();
     await expect(panel.getByRole("heading", { name })).toBeVisible();
-    const result = await call<{ accounts: { id: string; name: string; responsible: { id: string } }[] }>(admin, "identity.sharedagent.list");
-    const account = result.accounts.find(entry => entry.name === name)!;
+    const result = await call<{ accounts: { id: string; name: string; responsible: { id: string } }[] }>(
+      admin,
+      "identity.sharedagent.list",
+    );
+    const account = result.accounts.find((entry) => entry.name === name)!;
     expect(account.responsible.id).toBe(actor);
     await panel.getByRole("combobox", { name: "Search organization members" }).fill("Grace");
-    await panel.getByRole("option", { name: /Grace Hopper/ }).first().click();
+    await panel
+      .getByRole("option", { name: /Grace Hopper/ })
+      .first()
+      .click();
     await panel.getByRole("button", { name: "Add maintainer", exact: true }).click();
     const remove = panel.getByRole("button", { name: "Remove Grace Hopper" });
     await expect(remove).toBeVisible();
@@ -40,8 +56,13 @@ test("shared agents are separate from personal settings and access ends on revoc
     await expect(nameEditor).toHaveValue("Unsaved name");
     await panel.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(nameEditor).toHaveValue(name);
-    const preferences = await call<{ preferences: { uiLocale: { version: number } } }>(member, "localization.preferences.get");
-    await call(member, "localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: preferences.preferences.uiLocale.version } } });
+    const preferences = await call<{ preferences: { uiLocale: { version: number } } }>(
+      member,
+      "localization.preferences.get",
+    );
+    await call(member, "localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: preferences.preferences.uiLocale.version } },
+    });
     await visit(member, "#/agents");
     await expect(member.getByText(name, { exact: true })).toHaveCount(0);
     const rail = member.getByRole("navigation", { name: "个人配置" });
@@ -94,8 +115,11 @@ test("shared agents are separate from personal settings and access ends on revoc
     await expect(mine.getByRole("textbox", { name: "名称", exact: true })).toHaveCount(0);
     const department = await call<{ id: string }>(admin, "organization.department.create", { name: "Payroll" });
     const scope = await call<{ id: string }>(admin, "organization.adminscope.assign", {
-      principalKind: "user", principalId: await sessionUserId(member), role: "payroll_agents",
-      privileges: ["identity.sharedagents.manage"], scopes: [{ departmentId: department.id, includeDescendants: false }],
+      principalKind: "user",
+      principalId: await sessionUserId(member),
+      role: "payroll_agents",
+      privileges: ["identity.sharedagents.manage"],
+      scopes: [{ departmentId: department.id, includeDescendants: false }],
     });
     await member.setViewportSize({ width: 1240, height: 800 });
     await visit(member, "#/admin/p/identity.sharedagents");
@@ -104,7 +128,10 @@ test("shared agents are separate from personal settings and access ends on revoc
     await expect(unit).toHaveValue(department.id);
     await expect(unit.getByRole("option")).toHaveCount(1);
     await mine.getByRole("combobox", { name: "搜索组织成员" }).fill("Hedy");
-    await mine.getByRole("option", { name: /Hedy Lamarr/ }).first().click();
+    await mine
+      .getByRole("option", { name: /Hedy Lamarr/ })
+      .first()
+      .click();
     await mine.getByRole("textbox", { name: "名称", exact: true }).fill("Payroll helper");
     await mine.getByRole("textbox", { name: "用途" }).fill("Statements");
     await mine.getByRole("button", { name: "新建公共智能体" }).click();
@@ -114,10 +141,15 @@ test("shared agents are separate from personal settings and access ends on revoc
     await expect(mine.getByText("你已无法访问此智能体。")).toBeVisible();
     await panel.getByRole("button", { name: "Transfer responsibility", exact: true }).click();
     await panel.getByRole("combobox", { name: "Search organization members" }).fill("Grace");
-    await panel.getByRole("option", { name: /Grace Hopper/ }).first().click();
+    await panel
+      .getByRole("option", { name: /Grace Hopper/ })
+      .first()
+      .click();
     await panel.getByRole("button", { name: "Transfer responsibility", exact: true }).click();
-    await admin.getByRole("dialog", { name: "Transfer responsibility" })
-      .getByRole("button", { name: "Transfer responsibility", exact: true }).click();
+    await admin
+      .getByRole("dialog", { name: "Transfer responsibility" })
+      .getByRole("button", { name: "Transfer responsibility", exact: true })
+      .click();
     await expect(panel.getByRole("button", { name: /Grace Hopper/ })).toBeVisible();
     await visit(member, "#/agents/shared/" + account.id);
     await expect(mine.getByRole("heading", { name: name + " v2" })).toBeVisible();

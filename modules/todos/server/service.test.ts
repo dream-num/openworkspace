@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { spaceTodoListId } from "@open-workspace/core/space-todos";
 import { deriveContext } from "@open-workspace/intl/context";
@@ -8,6 +9,7 @@ import { createTimeService, fixedClock, instant } from "@open-workspace/intl/tim
 import type { Authorization, Placement } from "@open-workspace/server-core/authorization";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
+import type { Notifications } from "@open-workspace/server-core/notifications";
 import { memoryTodos } from "./memory.ts";
 import { todoService } from "./service.ts";
 
@@ -22,17 +24,30 @@ const person = (id: string): ExecutionContext => ({
 
 test("ensureSpaceList recovers when a different member retries after a partial version-0 bootstrap", async () => {
   const repository = memoryTodos();
-  const resolvers = new Map<string, { resolve(workspace: string, ids: string[], context: ExecutionContext): Promise<Map<string, Placement>> }>();
+  const resolvers = new Map<
+    string,
+    { resolve(workspace: string, ids: string[], context: ExecutionContext): Promise<Map<string, Placement>> }
+  >();
   const grants: { actor: string; resourceId: string; subject: { kind: string; id: string }; role: string }[] = [];
   let failNextGrant = true;
 
   const authorization = {
-    register(entry: { type: string; resolve(workspace: string, ids: string[], context: ExecutionContext): Promise<Map<string, Placement>> }) {
+    register(entry: {
+      type: string;
+      resolve(workspace: string, ids: string[], context: ExecutionContext): Promise<Map<string, Placement>>;
+    }) {
       resolvers.set(entry.type, entry);
     },
-    async grant(context: ExecutionContext, resource: { workspace: string; type: string; id: string }, subject: { kind: string; id: string }, role: string) {
+    async grant(
+      context: ExecutionContext,
+      resource: { workspace: string; type: string; id: string },
+      subject: { kind: string; id: string },
+      role: string,
+    ) {
       const resolver = resolvers.get(resource.type);
-      const placed = resolver ? (await resolver.resolve(resource.workspace, [resource.id], context)).get(resource.id) : undefined;
+      const placed = resolver
+        ? (await resolver.resolve(resource.workspace, [resource.id], context)).get(resource.id)
+        : undefined;
       if (!placed || placed.boundary || placed.owner !== context.actor.id) {
         throw new WorkspaceError("forbidden", "Only the unsealed list owner may grant access.");
       }
@@ -42,9 +57,15 @@ test("ensureSpaceList recovers when a different member retries after a partial v
       }
       grants.push({ actor: context.actor.id, resourceId: resource.id, subject, role });
     },
-    async check() { return { role: "editor" as const }; },
-    async sharedWith() { return []; },
-    async access() { return { grants: [] }; },
+    async check() {
+      return { role: "editor" as const };
+    },
+    async sharedWith() {
+      return [];
+    },
+    async access() {
+      return { grants: [] };
+    },
     async revoke() {},
     async forget() {},
   } as unknown as Authorization;
@@ -87,9 +108,15 @@ test("ensureSpaceList succeeds when a concurrent caller finishes sealing version
         throw new WorkspaceError("forbidden", "Boundary already sealed.");
       }
     },
-    async check() { return { role: "editor" as const }; },
-    async sharedWith() { return []; },
-    async access() { return { grants: [] }; },
+    async check() {
+      return { role: "editor" as const };
+    },
+    async sharedWith() {
+      return [];
+    },
+    async access() {
+      return { grants: [] };
+    },
     async revoke() {},
     async forget() {},
   } as unknown as Authorization;
@@ -120,23 +147,67 @@ test("Part T sweepDueAttention surfaces due-today & overdue tasks with idempoten
   const clockMs = Date.UTC(2026, 10, 24, 10, 0, 0);
   const time = createTimeService({ clock: fixedClock(instant(clockMs)) });
   const events = { publish: async () => undefined } as unknown as Events;
-  const service = todoService({ repository, events, time, notifications: notifications as unknown as import("@open-workspace/server-core/notifications").Notifications });
+  const service = todoService({
+    repository,
+    events,
+    time,
+    notifications: notifications as unknown as Notifications,
+  });
 
   await repository.putTodo({
-    id: "t-due", workspace: "default", list: "primary:ada", owner: "ada", title: "Due today",
-    state: "open", due: { date: "2026-11-24" }, busy: false, starred: false, position: 0,
-    related: [], membersCanEdit: false, createdBy: { kind: "person", id: "ada" }, version: 1, createdAt: clockMs, updatedAt: clockMs,
+    id: "t-due",
+    workspace: "default",
+    list: "primary:ada",
+    owner: "ada",
+    title: "Due today",
+    state: "open",
+    due: { date: "2026-11-24" },
+    busy: false,
+    starred: false,
+    position: 0,
+    related: [],
+    membersCanEdit: false,
+    createdBy: { kind: "person", id: "ada" },
+    version: 1,
+    createdAt: clockMs,
+    updatedAt: clockMs,
   });
   await repository.putTodo({
-    id: "t-approval", workspace: "default", list: "primary:ada", owner: "ada", title: "Approval SLA",
-    state: "open", due: { date: "2026-11-23" }, busy: false, starred: false, position: 1,
-    related: [], membersCanEdit: false, source: { type: "approvals.request", id: "apr-1" },
-    createdBy: { kind: "app", id: "approvals" }, version: 1, createdAt: clockMs, updatedAt: clockMs,
+    id: "t-approval",
+    workspace: "default",
+    list: "primary:ada",
+    owner: "ada",
+    title: "Approval SLA",
+    state: "open",
+    due: { date: "2026-11-23" },
+    busy: false,
+    starred: false,
+    position: 1,
+    related: [],
+    membersCanEdit: false,
+    source: { type: "approvals.request", id: "apr-1" },
+    createdBy: { kind: "app", id: "approvals" },
+    version: 1,
+    createdAt: clockMs,
+    updatedAt: clockMs,
   });
   await repository.putTodo({
-    id: "t-future", workspace: "default", list: "primary:ada", owner: "ada", title: "Next week",
-    state: "open", due: { date: "2026-12-01" }, busy: false, starred: false, position: 2,
-    related: [], membersCanEdit: false, createdBy: { kind: "person", id: "ada" }, version: 1, createdAt: clockMs, updatedAt: clockMs,
+    id: "t-future",
+    workspace: "default",
+    list: "primary:ada",
+    owner: "ada",
+    title: "Next week",
+    state: "open",
+    due: { date: "2026-12-01" },
+    busy: false,
+    starred: false,
+    position: 2,
+    related: [],
+    membersCanEdit: false,
+    createdBy: { kind: "person", id: "ada" },
+    version: 1,
+    createdAt: clockMs,
+    updatedAt: clockMs,
   });
 
   const first = await service.sweepDueAttention("default");
@@ -160,30 +231,64 @@ test("a deadline's reminder and a missing to-do are told in the reader's languag
   const clockMs = Date.UTC(2026, 10, 24, 10);
   const told = new Map<string, unknown[]>();
   const service = todoService({
-    repository, events: { publish: async () => undefined } as unknown as Events, time: createTimeService({ clock: fixedClock(instant(clockMs)) }),
-    localization: { resolve: async ({ user }: { user?: string }) => reading(user === "lin" ? "zh-CN" : "en-US") } as unknown as LocalizationService,
+    repository,
+    events: { publish: async () => undefined } as unknown as Events,
+    time: createTimeService({ clock: fixedClock(instant(clockMs)) }),
+    localization: {
+      resolve: async ({ user }: { user?: string }) => reading(user === "lin" ? "zh-CN" : "en-US"),
+    } as unknown as LocalizationService,
     notifications: {
-      async notify(_context: ExecutionContext, input: { recipients: string[]; attention: { levelReason: string; account: string; secondLevelLinks: { label: string }[] } }) {
+      async notify(
+        _context: ExecutionContext,
+        input: {
+          recipients: string[];
+          attention: { levelReason: string; account: string; secondLevelLinks: { label: string }[] };
+        },
+      ) {
         const { levelReason, account, secondLevelLinks } = input.attention;
-        told.set(input.recipients[0], [...told.get(input.recipients[0]) ?? [], [levelReason, account, secondLevelLinks[0].label]]);
+        told.set(input.recipients[0], [
+          ...(told.get(input.recipients[0]) ?? []),
+          [levelReason, account, secondLevelLinks[0].label],
+        ]);
         return { told: input.recipients };
       },
       async resolveDecision() {},
-    } as unknown as import("@open-workspace/server-core/notifications").Notifications,
+    } as unknown as Notifications,
   });
-  for (const owner of ["ada", "lin"]) for (const [position, [title, date, process]] of ([["Late", "2026-11-23"], ["Today", "2026-11-24"], ["Sign-off", "2026-11-24", true]] as const).entries()) {
-    await repository.putTodo({
-      id: `${owner}-${title}`, workspace: "default", list: `primary:${owner}`, owner, title, state: "open", due: { date }, busy: false, starred: false, position,
-      related: [], membersCanEdit: false, ...(process ? { source: { type: "approvals.request", id: "apr-1" } } : {}),
-      createdBy: { kind: "person", id: owner }, version: 1, createdAt: clockMs, updatedAt: clockMs,
-    });
-  }
+  for (const owner of ["ada", "lin"])
+    for (const [position, [title, date, process]] of (
+      [
+        ["Late", "2026-11-23"],
+        ["Today", "2026-11-24"],
+        ["Sign-off", "2026-11-24", true],
+      ] as const
+    ).entries()) {
+      await repository.putTodo({
+        id: `${owner}-${title}`,
+        workspace: "default",
+        list: `primary:${owner}`,
+        owner,
+        title,
+        state: "open",
+        due: { date },
+        busy: false,
+        starred: false,
+        position,
+        related: [],
+        membersCanEdit: false,
+        ...(process ? { source: { type: "approvals.request", id: "apr-1" } } : {}),
+        createdBy: { kind: "person", id: owner },
+        version: 1,
+        createdAt: clockMs,
+        updatedAt: clockMs,
+      });
+    }
   // The clock writes these: no request says which language their owner reads.
   await service.sweepDueAttention("default");
   assert.deepEqual(told.get("ada"), [
-    ["Task overdue since 2026-11-23", "Task \"Late\" is overdue (2026-11-23).", "Open in Tasks"],
-    ["Task due today", "Task \"Today\" is due today (2026-11-24).", "Open in Tasks"],
-    ["Process deadline task due today or overdue", "Task \"Sign-off\" is due today (2026-11-24).", "Open in Tasks"],
+    ["Task overdue since 2026-11-23", 'Task "Late" is overdue (2026-11-23).', "Open in Tasks"],
+    ["Task due today", 'Task "Today" is due today (2026-11-24).', "Open in Tasks"],
+    ["Process deadline task due today or overdue", 'Task "Sign-off" is due today (2026-11-24).', "Open in Tasks"],
   ]);
   assert.deepEqual(told.get("lin"), [
     ["任务自 2026-11-23 起逾期", "任务「Late」已逾期（截止 2026-11-23）。", "在任务中打开"],
@@ -194,14 +299,24 @@ test("a deadline's reminder and a missing to-do are told in the reader's languag
   // The reminder before a time is a timer's as well, and names no language either.
   told.clear();
   const at = Date.UTC(2026, 10, 24, 11);
-  const timer: ExecutionContext = { workspace: "default", actor: SYSTEM_ACTOR, scopes: [], channel: "automation", requestId: "reminder" };
-  for (const owner of ["ada", "lin"]) for (const id of [`${owner}-Today`, `${owner}-Sign-off`]) {
-    await repository.putTodo({ ...(await repository.todo("default", id))!, due: { date: "2026-11-24", time: "11:00", timeZone: "UTC" } });
-    await service.remind({ item: id, at }, timer);
-  }
+  const timer: ExecutionContext = {
+    workspace: "default",
+    actor: SYSTEM_ACTOR,
+    scopes: [],
+    channel: "automation",
+    requestId: "reminder",
+  };
+  for (const owner of ["ada", "lin"])
+    for (const id of [`${owner}-Today`, `${owner}-Sign-off`]) {
+      await repository.putTodo({
+        ...(await repository.todo("default", id))!,
+        due: { date: "2026-11-24", time: "11:00", timeZone: "UTC" },
+      });
+      await service.remind({ item: id, at }, timer);
+    }
   assert.deepEqual(told.get("ada"), [
-    ["Task due reminder", "Task \"Today\" is due soon.", "Open in Tasks"],
-    ["Process deadline task reminder", "Task \"Sign-off\" is due soon.", "Open in Tasks"],
+    ["Task due reminder", 'Task "Today" is due soon.', "Open in Tasks"],
+    ["Process deadline task reminder", 'Task "Sign-off" is due soon.', "Open in Tasks"],
   ]);
   assert.deepEqual(told.get("lin"), [
     ["任务到期提醒", "任务「Today」即将到期。", "在任务中打开"],
@@ -216,13 +331,26 @@ test("a deadline's reminder and a missing to-do are told in the reader's languag
   ]) {
     const context = { ...person("ada"), localization: reading(uiLocale) };
     const refusal = async (call: () => unknown) => {
-      const error = await Promise.resolve().then(call).then(() => assert.fail("not refused"), (error: WorkspaceError) => error);
+      const error = await Promise.resolve()
+        .then(call)
+        .then(
+          () => assert.fail("not refused"),
+          (error: WorkspaceError) => error,
+        );
       return error.toBody();
     };
-    assert.deepEqual(await refusal(() => get.run({ item: "ada-Nothing" }, context)),
-      { code: "not_found", message: item, hint: "`todos.item.list` lists the to-dos you can see.", hintCapabilities: ["todos.item.list"] });
-    assert.deepEqual(await refusal(() => list.run({ title: "Lost", list: "no-such-list" }, context)),
-      { code: "not_found", message: noList, hint: "`todos.list.list` names your lists.", hintCapabilities: ["todos.list.list"] });
+    assert.deepEqual(await refusal(() => get.run({ item: "ada-Nothing" }, context)), {
+      code: "not_found",
+      message: item,
+      hint: "`todos.item.list` lists the to-dos you can see.",
+      hintCapabilities: ["todos.item.list"],
+    });
+    assert.deepEqual(await refusal(() => list.run({ title: "Lost", list: "no-such-list" }, context)), {
+      code: "not_found",
+      message: noList,
+      hint: "`todos.list.list` names your lists.",
+      hintCapabilities: ["todos.list.list"],
+    });
   }
 });
 
@@ -242,14 +370,15 @@ test("a changed or reopened deadline gets one new card and deleting a parent or 
     },
   };
   const service = todoService({
-    repository: memoryTodos(), events: { publish: async () => undefined } as unknown as Events,
+    repository: memoryTodos(),
+    events: { publish: async () => undefined } as unknown as Events,
     time: createTimeService({ clock: fixedClock(instant(Date.UTC(2026, 10, 24, 10))) }),
-    notifications: notifications as unknown as import("@open-workspace/server-core/notifications").Notifications,
+    notifications: notifications as unknown as Notifications,
   });
   const run = async (id: string, input: Record<string, unknown>) => {
-    const action = service.capabilities.find(entry => entry.definition.id === "todos." + id);
+    const action = service.capabilities.find((entry) => entry.definition.id === "todos." + id);
     assert.ok(action);
-    return await action.run(input, person("ada")) as { id: string };
+    return (await action.run(input, person("ada"))) as { id: string };
   };
   const { id: list } = await run("list.create", { title: "Launch" });
   const { id: item } = await run("item.create", { title: "Release", list, due: "2026-11-23" });

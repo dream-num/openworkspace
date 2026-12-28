@@ -1,4 +1,5 @@
-import { providerId, type SurfaceDescription } from "@open-workspace/client-core/surface";
+import { providerId } from "@open-workspace/client-core/surface";
+import type { SurfaceDescription } from "@open-workspace/client-core/surface";
 
 const DRIVE_DOCUMENTS_PROVIDER = providerId("drive", "documents");
 
@@ -19,47 +20,59 @@ function nonEmpty(value: unknown): string {
  * selected document text, or slide element) when available.
  */
 export function formatVoiceContext(
-  surface: Pick<SurfaceDescription, "moduleId" | "providerId" | "resources" | "selection" | "viewState" | "adminContext">,
+  surface: Pick<
+    SurfaceDescription,
+    "moduleId" | "providerId" | "resources" | "selection" | "viewState" | "adminContext"
+  >,
   options: { tabTitle?: string; appLabel?: string; format: VoiceContextFormatter },
 ): string {
-  const viewState = surface.viewState as {
-    title?: unknown;
-    label?: unknown;
-    pdf?: { name?: unknown };
-    folder?: { name?: unknown };
-    file?: { name?: unknown };
-  } | undefined;
+  const viewState = surface.viewState as
+    | {
+        title?: unknown;
+        label?: unknown;
+        pdf?: { name?: unknown };
+        folder?: { name?: unknown };
+        file?: { name?: unknown };
+      }
+    | undefined;
   const admin = surface.adminContext;
 
-  const baseLabel = nonEmpty(viewState?.title)
-    || nonEmpty(viewState?.label)
-    || nonEmpty(viewState?.pdf?.name)
-    || nonEmpty(viewState?.folder?.name)
-    || nonEmpty(viewState?.file?.name)
-    || (admin ? (
-      nonEmpty(admin.selectedSettingKey)
-      || nonEmpty(admin.openIncidentId)
-      || nonEmpty(admin.openAlertId)
-      || nonEmpty(admin.page)
-    ) : "")
-    || (surface.providerId === DRIVE_DOCUMENTS_PROVIDER && surface.resources.length > 1
+  const baseLabel =
+    nonEmpty(viewState?.title) ||
+    nonEmpty(viewState?.label) ||
+    nonEmpty(viewState?.pdf?.name) ||
+    nonEmpty(viewState?.folder?.name) ||
+    nonEmpty(viewState?.file?.name) ||
+    (admin
+      ? nonEmpty(admin.selectedSettingKey) ||
+        nonEmpty(admin.openIncidentId) ||
+        nonEmpty(admin.openAlertId) ||
+        nonEmpty(admin.page)
+      : "") ||
+    (surface.providerId === DRIVE_DOCUMENTS_PROVIDER && surface.resources.length > 1
       ? options.format.contextFiles(surface.resources.length)
-      : "")
-    || (surface.resources.length > 0 ? nonEmpty(options.tabTitle) : "")
-    || (surface.moduleId !== "copilot" ? nonEmpty(options.appLabel) : "");
+      : "") ||
+    (surface.resources.length > 0 ? nonEmpty(options.tabTitle) : "") ||
+    (surface.moduleId !== "copilot" ? nonEmpty(options.appLabel) : "");
 
-  const selection = surface.selection as {
-    range?: unknown;
-    start?: unknown;
-    end?: unknown;
-    element?: unknown;
-  } | undefined;
+  const selection = surface.selection as
+    | {
+        range?: unknown;
+        start?: unknown;
+        end?: unknown;
+        element?: unknown;
+      }
+    | undefined;
 
   let selectionDetail = "";
   const range = nonEmpty(selection?.range);
   if (range) {
     selectionDetail = range;
-  } else if (typeof selection?.start === "number" && typeof selection?.end === "number" && selection.end > selection.start) {
+  } else if (
+    typeof selection?.start === "number" &&
+    typeof selection?.end === "number" &&
+    selection.end > selection.start
+  ) {
     selectionDetail = options.format.selectedText();
   } else if (nonEmpty(selection?.element)) {
     selectionDetail = options.format.selectedElement();

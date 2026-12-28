@@ -5,12 +5,23 @@ import { chatApi } from "./api";
 export { DoNotDisturbEntry } from "@open-workspace/client-core/ui/DoNotDisturb";
 
 /** Chat can also run without the workspace notifications module. */
-export function DoNotDisturbDialog({ until, durations = DEFAULT_NOTIFICATION_PAUSE_MINUTES, onClose, onSaved }: {
+export function DoNotDisturbDialog({
+  until,
+  durations = DEFAULT_NOTIFICATION_PAUSE_MINUTES,
+  onClose,
+  onSaved,
+}: {
   until: number | null;
   durations?: readonly number[];
   onClose(): void;
   onSaved(until: number | null): void;
 }) {
-  return <PauseDialog until={until} durations={durations} onClose={onClose}
-    onSave={async pausedUntil => onSaved((await chatApi.preference({ pausedUntil })).pausedUntil)}/>;
+  return (
+    <PauseDialog
+      until={until}
+      durations={durations}
+      onClose={onClose}
+      onSave={async (pausedUntil) => onSaved((await chatApi.preference({ pausedUntil })).pausedUntil)}
+    />
+  );
 }

@@ -1,11 +1,12 @@
-import type { Availability } from "@open-workspace/core/capability";
-import type { SendingRole } from "@open-workspace/core/file-sending";
 import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
+import type { Availability } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
+import type { SendingRole } from "@open-workspace/core/file-sending";
 import type { GroupModerationPolicy, GroupRole } from "@open-workspace/core/groups";
 import { mailDeliverabilityEvents } from "./deliverability.ts";
-import { mailCoreEvents, type MailCalendarInvite } from "./policies.ts";
 import { mailImportJobEvents } from "./import-jobs.ts";
+import { mailCoreEvents } from "./policies.ts";
+import type { MailCalendarInvite } from "./policies.ts";
 export * from "./deliverability.ts";
 export * from "./policies.ts";
 export * from "./import-jobs.ts";
@@ -29,13 +30,20 @@ export const MAIL_WRITING_PROMPT_LIMIT = 4000;
 /** Proofread the complete supplied body within the same input budget as the writing prompt. */
 export const MAIL_PROOFREAD_BODY_LIMIT = MAIL_WRITING_PROMPT_LIMIT;
 /** A correction to the supplied draft, with half-open UTF-16 offsets for plain-text editing. */
-export interface MailCorrection { start: number; end: number; replacement: string }
+export interface MailCorrection {
+  start: number;
+  end: number;
+  replacement: string;
+}
 export type MailWritingInput = { mailbox: string; prompt: string } | { mailbox: string; body: string };
 
 /** The demonstration domain of the local test (MAIL-011). `.test` is reserved and never reaches the internet (RFC 2606). */
 export const MAIL_TEST_DOMAIN = "openworkspace.test";
 /** The two people the local test makes, in the order Web Mail opens them: Alice's inbox first. */
-export const MAIL_TEST_PEOPLE = [{ local: "alice", name: "Alice" }, { local: "bob", name: "Bob" }] as const;
+export const MAIL_TEST_PEOPLE = [
+  { local: "alice", name: "Alice" },
+  { local: "bob", name: "Bob" },
+] as const;
 
 /** Whether an address is in the demonstration domain, which is all a test instance accepts and delivers. */
 export const isTestAddress = (address: string) => address.trim().toLowerCase().endsWith(`@${MAIL_TEST_DOMAIN}`);
@@ -56,14 +64,25 @@ export const mailProviderKinds = ["native", "gmail", "microsoft", "imap"] as con
 export type MailProviderKind = (typeof mailProviderKinds)[number];
 
 /** Whether a provider kind is the organization's self-hosted native mail server. */
-export const isSelfHostedProvider = (kind: MailProviderKind): kind is SelfHostedProviderKind =>
-  kind === "native";
+export const isSelfHostedProvider = (kind: MailProviderKind): kind is SelfHostedProviderKind => kind === "native";
 
 /** What a provider may be able to do (MAIL-001). Each is declared, never guessed from the provider's name. */
 export const mailAbilities = [
-  "sharedMailboxes", "sendAs", "deliveryStatus", "serverSearch", "push", "original", "manageAccounts", "threadHistory",
+  "sharedMailboxes",
+  "sendAs",
+  "deliveryStatus",
+  "serverSearch",
+  "push",
+  "original",
+  "manageAccounts",
+  "threadHistory",
   // E2's second part: drafts kept at the provider, labels, archiving, the Trash, and how many messages each place holds.
-  "drafts", "labels", "archive", "trash", "counts", "stars",
+  "drafts",
+  "labels",
+  "archive",
+  "trash",
+  "counts",
+  "stars",
 ] as const;
 export type MailAbility = (typeof mailAbilities)[number];
 export type MailAbilities = Record<Exclude<MailAbility, "stars">, boolean> & { stars?: boolean };
@@ -93,16 +112,26 @@ export interface MailRegionalAbilities {
 }
 
 /** Whether an organization may keep mail at a provider, by its residency policy (G9; GLB-054, GLB-056). */
-export interface MailResidency { allowed: boolean; reason?: string }
+export interface MailResidency {
+  allowed: boolean;
+  reason?: string;
+}
 
 /**
  * When a message says it was sent: its Date header's instant, in milliseconds since 1970, and the offset of the sender's
  * clock (`+08:00`) where the provider keeps it and the header gave one (G7, GLB-049). The source is never rewritten.
  */
-export interface MailSentDate { at: number; offset?: string }
+export interface MailSentDate {
+  at: number;
+  offset?: string;
+}
 
 /** What one provider does not do, with why, for the page to show it disabled with the reason. */
-export interface MailAbilityState { ability: MailAbility; available: boolean; reason?: string }
+export interface MailAbilityState {
+  ability: MailAbility;
+  available: boolean;
+  reason?: string;
+}
 
 /** A mailbox a person may use, as the menu of mailboxes lists it (MAIL-022). */
 export interface Mailbox {
@@ -137,7 +166,11 @@ export interface Mailbox {
 /** What a person finds mail by (MAIL-027): any of these together. `text` is anywhere in the message. */
 export const mailConditions = ["from", "to", "subject", "body", "text", "after", "before", "hasAttachment"] as const;
 export type MailCondition = (typeof mailConditions)[number];
-export interface MailConditionState { condition: MailCondition; available: boolean; reason?: string }
+export interface MailConditionState {
+  condition: MailCondition;
+  available: boolean;
+  reason?: string;
+}
 
 /**
  * Where Web Mail looks: a folder by the role the provider gives it (RFC 8621, section 2), or the whole mailbox. `all`
@@ -186,16 +219,30 @@ export interface MailSearch {
 }
 
 /** One page of a folder or of what was found. */
-export interface MailPage { messages: MailSummary[]; total: number; position: number }
+export interface MailPage {
+  messages: MailSummary[];
+  total: number;
+  position: number;
+}
 
 /** Provider-only hints from the message headers. Mail resolves the links under the reader's Drive rights. */
-export interface ProviderMailPage extends MailPage { fileLinkHeaders?: Map<string, string> }
+export interface ProviderMailPage extends MailPage {
+  fileLinkHeaders?: Map<string, string>;
+}
 
 /**
  * A file in a message, named by the provider's blob. Its bytes are read with the message's authorization (MAIL-061).
  * E4: a picture shown inside the message's HTML is `inline`, with the Content-ID its HTML names it by.
  */
-export interface MailAttachment { blobId: string; name: string; type: string; size: number; cid?: string; inline?: boolean; aiDisclosure?: FileAiDisclosureSummary }
+export interface MailAttachment {
+  blobId: string;
+  name: string;
+  type: string;
+  size: number;
+  cid?: string;
+  inline?: boolean;
+  aiDisclosure?: FileAiDisclosureSummary;
+}
 
 /** A message as Web Mail reads it: its text, never its HTML as such, which E4 cleans (MAIL-060). */
 export interface MailMessage extends MailSummary {
@@ -263,12 +310,19 @@ export interface MailCardCheck {
   /** The roles the sender may give on it: none above their own (OD3). */
   grantable?: SendingRole[];
   /** `shareable` for a person who may not open it: whether the sender can give them access from here (OD3). */
-  recipients: { address: string; access: "open" | "no_access" | "outside" | "unknown"; user?: string; shareable?: boolean }[];
+  recipients: {
+    address: string;
+    access: "open" | "no_access" | "outside" | "unknown";
+    user?: string;
+    shareable?: boolean;
+  }[];
 }
 
 /** A conversation: its messages, oldest first. */
 export interface MailThread {
-  id: string; subject: string; messages: MailMessage[];
+  id: string;
+  subject: string;
+  messages: MailMessage[];
   /** True when the provider returned every message in this conversation. */
   historyComplete?: boolean;
 }
@@ -301,7 +355,11 @@ export function hostAllowed(host: string, allowed: string[]): boolean {
   });
 }
 /** Optional organization defaults for the two servers. A member still signs in to their own mailbox. */
-export interface MailServerPreset { displayName?: string; imap: MailServerAddress; smtp: MailServerAddress }
+export interface MailServerPreset {
+  displayName?: string;
+  imap: MailServerAddress;
+  smtp: MailServerAddress;
+}
 /** One receiving provider per domain. Empty audiences apply to the entire organization. */
 export interface MailService {
   domain: string;
@@ -333,7 +391,9 @@ export interface MailExternalPolicyUpdate {
 export interface MailConnectOption {
   services?: Pick<MailService, "name" | "domain" | "preset">[];
   managedOnly?: boolean;
-  provider: MailConnectKind; available: boolean; reason?: string;
+  provider: MailConnectKind;
+  available: boolean;
+  reason?: string;
   /** G7: the region the organization declared its mail is kept in at this provider (G9), when it did. */
   region?: string;
   /**
@@ -347,7 +407,11 @@ export interface MailConnectOption {
 /** How a connection to an IMAP or SMTP server is protected. `none` is taken only for a server on this machine. */
 export const mailSecurities = ["tls", "starttls", "none"] as const;
 export type MailSecurity = (typeof mailSecurities)[number];
-export interface MailServerAddress { host: string; port: number; security: MailSecurity }
+export interface MailServerAddress {
+  host: string;
+  port: number;
+  security: MailSecurity;
+}
 
 /** BP40: persisted non-secret sync status for a connected external mailbox. */
 export const mailExternalSyncStatuses = ["idle", "synced", "error", "reconnect"] as const;
@@ -409,15 +473,31 @@ export interface MailAccount {
  * one of the shared mailboxes the organization's administrators named, which Microsoft answered for with the person's
  * own sign-in. `opened` when it is in their menu already.
  */
-export interface MailSharedCandidate { address: string; name?: string; opened: boolean }
+export interface MailSharedCandidate {
+  address: string;
+  name?: string;
+  opened: boolean;
+}
 
 export const mailPolicyFields = ["inbound", "domains", "outbound"] as const;
 export const mailImapServersKey = "mail.imap.servers";
 export const mailSyncKeys = ["mail.sync.mode", "mail.sync.days", "mail.sync.background"] as const;
 export const mailCacheDays = ["7", "30", "90"] as const;
-export const mailGatewayEndpointKeys: readonly string[] = ["mail.gateway.host", "mail.gateway.port", "mail.gateway.security", "mail.gateway.user", "mail.gateway.secret"];
-export const mailExternalPolicySettingKeys = ["mail.connect.services", "mail.externalAccounts.allowed", "mail.connect.providers", "mail.imap.preset", ...mailSyncKeys] as const;
-export const mailPolicySettingKeys = mailPolicyFields.map(field => "mail.external." + field);
+export const mailGatewayEndpointKeys: readonly string[] = [
+  "mail.gateway.host",
+  "mail.gateway.port",
+  "mail.gateway.security",
+  "mail.gateway.user",
+  "mail.gateway.secret",
+];
+export const mailExternalPolicySettingKeys = [
+  "mail.connect.services",
+  "mail.externalAccounts.allowed",
+  "mail.connect.providers",
+  "mail.imap.preset",
+  ...mailSyncKeys,
+] as const;
+export const mailPolicySettingKeys = mailPolicyFields.map((field) => "mail.external." + field);
 export const externalMailModes = ["internal", "replies", "domains", "all"] as const;
 export type ExternalMailMode = (typeof externalMailModes)[number];
 export const groupMailSenders = ["off", "managers", "members"] as const;
@@ -529,7 +609,7 @@ export interface RecipientOutcome {
 }
 
 export const mailUndoSeconds = [5, 10, 15, 20, 30] as const;
-export type MailUndoSeconds = typeof mailUndoSeconds[number];
+export type MailUndoSeconds = (typeof mailUndoSeconds)[number];
 export const DEFAULT_MAIL_UNDO_SECONDS: MailUndoSeconds = 15;
 export const MAIL_UNDO_MS = DEFAULT_MAIL_UNDO_SECONDS * 1000;
 
@@ -542,7 +622,12 @@ export interface MailUndoPreference {
   version: number;
   lockedReason?: string;
 }
-export interface HeldSend { send: string; task: string; undoUntil: number; remainingMs: number }
+export interface HeldSend {
+  send: string;
+  task: string;
+  undoUntil: number;
+  remainingMs: number;
+}
 
 export interface SendOutcome {
   send: string;
@@ -676,11 +761,23 @@ export interface MailSummary {
  * A label, as Gmail has them (support.google.com/mail/answer/118708): a name a message carries, any number of them per
  * message, besides its folder. On the native mail server a label is a custom folder without a system role; at Gmail it is a label of the person's own.
  */
-export interface MailLabel { id: string; name: string; total?: number; unread?: number }
+export interface MailLabel {
+  id: string;
+  name: string;
+  total?: number;
+  unread?: number;
+}
 /** How many messages a folder holds and how many of them are unread. */
-export interface MailFolderCount { folder: MailFolder; total: number; unread: number }
+export interface MailFolderCount {
+  folder: MailFolder;
+  total: number;
+  unread: number;
+}
 /** What mail.folder.list answers: each folder and label with its counts, where the provider counts. */
-export interface MailFolderList { folders: MailFolderCount[]; labels: MailLabel[] }
+export interface MailFolderList {
+  folders: MailFolderCount[];
+  labels: MailLabel[];
+}
 /** Where a message goes: back to the inbox (also out of the Trash/Spam), out of it (archived), to Spam, or to the Trash. */
 export const mailMoves = ["inbox", "archive", "spam", "trash"] as const;
 export type MailMove = (typeof mailMoves)[number];
@@ -730,7 +827,12 @@ export interface OutgoingDraft {
 }
 
 /** Whether a provider answers now, and if not, why, for a person who can do something about it. */
-export interface MailProviderState { configured: boolean; ready: boolean; reason?: string; server?: string }
+export interface MailProviderState {
+  configured: boolean;
+  ready: boolean;
+  reason?: string;
+  server?: string;
+}
 
 /**
  * A provider. Calls name the organization and the mailbox; whether the caller may use that mailbox is the module's to
@@ -750,11 +852,21 @@ export interface MailProvider {
    * Sends as the mailbox. With `retry`, a send that timed out before is looked for by its Message-ID first: one
    * submitted already is answered as found and not submitted again; one left unsubmitted is discarded (MAIL-021).
    */
-  send(workspace: string, mailbox: string | MailboxAccess, message: OutgoingMessage, options?: { retry?: boolean; authorize?: () => Promise<void>; beforeSmtpData?: () => Promise<void> }): Promise<SendOutcome>;
+  send(
+    workspace: string,
+    mailbox: string | MailboxAccess,
+    message: OutgoingMessage,
+    options?: { retry?: boolean; authorize?: () => Promise<void>; beforeSmtpData?: () => Promise<void> },
+  ): Promise<SendOutcome>;
   /** Conditions the provider cannot answer on its server, each with why (MAIL-027). The rest it answers. */
   readonly unsupportedConditions?: Partial<Record<MailCondition, string>>;
   /** Finds mail in a folder or the whole mailbox, on the provider's server (MAIL-027), newest first. */
-  search(workspace: string, mailbox: MailboxAccess, query: MailSearch, purpose?: "background"): Promise<ProviderMailPage>;
+  search(
+    workspace: string,
+    mailbox: MailboxAccess,
+    query: MailSearch,
+    purpose?: "background",
+  ): Promise<ProviderMailPage>;
   /** The conversation a message is in, or nothing when the mailbox has no such message. */
   thread(workspace: string, mailbox: MailboxAccess, message: string): Promise<MailThread | undefined>;
   /** Marks messages read or unread. */
@@ -772,9 +884,20 @@ export interface MailProvider {
   /** Count only the inbox. A background check must not enumerate every label. */
   inboxCounts?(workspace: string, mailbox: MailboxAccess): Promise<{ total: number; unread: number }>;
   /** Lists previously unseen inbox IDs and their delivery times without reading message bodies or file metadata. */
-  inboxChanges?(workspace: string, mailbox: MailboxAccess, limit: number, known: ReadonlySet<string> | undefined): Promise<Pick<MailSummary, "id" | "receivedAt">[]>;
+  inboxChanges?(
+    workspace: string,
+    mailbox: MailboxAccess,
+    limit: number,
+    known: ReadonlySet<string> | undefined,
+  ): Promise<Pick<MailSummary, "id" | "receivedAt">[]>;
   /** Resolves when push stops. An absent implementation or a connection loss falls back to inbox polling. */
-  watchInbox?(workspace: string, mailbox: MailboxAccess, signal: AbortSignal, listening: () => void, changed: () => void): Promise<void | "unsupported">;
+  watchInbox?(
+    workspace: string,
+    mailbox: MailboxAccess,
+    signal: AbortSignal,
+    listening: () => void,
+    changed: () => void,
+  ): Promise<void | "unsupported">;
   /**
    * E2: each folder and label with how many messages it holds and how many are unread, where it declares `counts`;
    * the labels alone, without counts, where it declares `labels` and not `counts`.
@@ -792,7 +915,12 @@ export interface MailProvider {
    * E2: a draft written in the mailbox's Drafts, in place of the one named by `replaces`, which goes; answers its id
    * and files. Where it declares `drafts`.
    */
-  saveDraft?(workspace: string, mailbox: MailboxAccess, draft: OutgoingDraft, replaces?: string): Promise<{ id: string; attachments: MailAttachment[] }>;
+  saveDraft?(
+    workspace: string,
+    mailbox: MailboxAccess,
+    draft: OutgoingDraft,
+    replaces?: string,
+  ): Promise<{ id: string; attachments: MailAttachment[] }>;
   /** E2: a draft thrown away. One that is gone already is not an error. */
   discardDraft?(workspace: string, mailbox: MailboxAccess, id: string): Promise<void>;
   /** E4: the message as it is, an RFC 5322 file (`.eml`), where the provider declares `original` (MAIL-040). */
@@ -802,7 +930,12 @@ export interface MailProvider {
    * (MAIL-030, MAIL-031). `envId` is the send outcome's, where it was submitted with one. Nothing when it no longer
    * knows the submission.
    */
-  delivery?(workspace: string, mailbox: MailboxAccess, submission: string, envId?: string): Promise<ReportedDelivery[] | undefined>;
+  delivery?(
+    workspace: string,
+    mailbox: MailboxAccess,
+    submission: string,
+    envId?: string,
+  ): Promise<ReportedDelivery[] | undefined>;
 }
 
 /** A shared mailbox as the workspace keeps it, with its members and their rights (MAIL-024). */
@@ -814,10 +947,17 @@ export interface SharedMailbox {
   moreMembers?: boolean;
   createdAt: number;
 }
-export interface SharedMember { user: string; name: string; read: boolean; sendAs: boolean; manage: boolean }
+export interface SharedMember {
+  user: string;
+  name: string;
+  read: boolean;
+  sendAs: boolean;
+  manage: boolean;
+}
 
 /** The link a sheet card carries: the workspace's address of a file (MAIL-050). `origin` is the workspace's own. */
-export const mailCardLink = (origin: string, file: string) => `${origin.replace(/\/+$/, "")}/#/file/${encodeURIComponent(file)}`;
+export const mailCardLink = (origin: string, file: string) =>
+  `${origin.replace(/\/+$/, "")}/#/file/${encodeURIComponent(file)}`;
 /** The files a text links to at the workspace's address, each with the line before its link as its title. */
 export function cardLinksOf(text: string, origin: string): { file: string; link: string; title?: string }[] {
   const base = origin.replace(/\/+$/, "");
@@ -828,9 +968,17 @@ export function cardLinksOf(text: string, origin: string): { file: string; link:
       const link = match[0].replace(/[.,;:!?)\]]+$/, "");
       if (!link.startsWith(`${base}/#/file/`)) continue;
       let file: string;
-      try { file = decodeURIComponent(link.slice(`${base}/#/file/`.length).split(/[/?#]/)[0]); } catch { continue; }
+      try {
+        file = decodeURIComponent(link.slice(`${base}/#/file/`.length).split(/[/?#]/)[0]);
+      } catch {
+        continue;
+      }
       if (!file || found.some((entry) => entry.file === file)) continue;
-      const before = line.slice(0, match.index).replace(/[:\s]+$/, "").trim() || lines[index - 1]?.trim();
+      const before =
+        line
+          .slice(0, match.index)
+          .replace(/[:\s]+$/, "")
+          .trim() || lines[index - 1]?.trim();
       found.push({ file, link, ...(before && !/^https?:/.test(before) ? { title: before } : {}) });
     }
   });
@@ -900,245 +1048,479 @@ export interface MailOverview extends MailStatus {
     redirectUri: string;
     providers: (MailConnectOption & { application?: boolean })[];
     imapServers: string[];
-    accounts: { user: string; name: string; address: string; shared?: boolean; provider: MailConnectKind; state: "active" | "reconnect"; sync?: MailExternalSync }[];
+    accounts: {
+      user: string;
+      name: string;
+      address: string;
+      shared?: boolean;
+      provider: MailConnectKind;
+      state: "active" | "reconnect";
+      sync?: MailExternalSync;
+    }[];
   };
 }
 
 /** One step of a connection test and how it went. */
-export interface MailCheck { step: "session" | "domains" | "send" | "receive" | "outside"; ok: boolean; detail?: string }
-export interface MailConnectionTest { ok: boolean; mode: MailMode; checks: MailCheck[] }
+export interface MailCheck {
+  step: "session" | "domains" | "send" | "receive" | "outside";
+  ok: boolean;
+  detail?: string;
+}
+export interface MailConnectionTest {
+  ok: boolean;
+  mode: MailMode;
+  checks: MailCheck[];
+}
 
 export const MAIL_TEST_COMMAND = "ows add mail --test";
 
 const string = (description: string) => ({ type: "string", description });
 
 /** What Mail publishes (EVT-05). */
-export const mailEvents: EventDefinition[] = [{
-  type: "mail.import.changed", version: 1, resource: "mail.mailbox",
-  description: "An administrator scheduled or completed a change to a mailbox migration. Mailbox owners can receive its state; only administrators can look up the pair.",
-  data: { type: "object", additionalProperties: false, required: ["id", "revision", "state"],
-    properties: { id: string("The migration ID."), revision: { type: "integer" }, state: string("The migration state.") } },
-}, {
-  type: "mail.connection.tested", version: 1,
-  description: "An administrator tested the organization's mail instance. In test mode the test sent a message from Alice to Bob and one outside the demonstration domain, which must be refused.",
-  data: {
-    type: "object", required: ["mode", "ok"],
-    properties: {
-      mode: { type: "string", enum: [...mailModes], description: "The mode the instance was tested in." },
-      ok: { type: "boolean", description: "Whether every check passed." },
-      failed: { type: "array", items: { type: "string" }, description: "The checks that did not pass: session, domains, send, receive or outside." },
-      address: string("The instance's address as the workspace reaches it."),
+export const mailEvents: EventDefinition[] = [
+  {
+    type: "mail.import.changed",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "An administrator scheduled or completed a change to a mailbox migration. Mailbox owners can receive its state; only administrators can look up the pair.",
+    data: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "revision", "state"],
+      properties: {
+        id: string("The migration ID."),
+        revision: { type: "integer" },
+        state: string("The migration state."),
+      },
     },
   },
-}, {
-  type: "mail.message.sent", version: 1, resource: "mail.mailbox",
-  description: "Someone sent a message from a mailbox they may send as: a new one, a reply or a forward. Carries the send's id and its Message-ID, never its subject or text; read the message with the sender's or a member's own rights.",
-  data: {
-    type: "object", required: ["mailbox", "send", "messageId", "kind", "state", "recipients"],
-    properties: {
-      mailbox: string("The mailbox it was sent from: its address."),
-      send: string("The send's id, which a retry names to be sure it is not sent twice."),
-      messageId: string("The message's Message-ID."),
-      kind: { type: "string", enum: ["new", "reply", "forward"], description: "Whether it is a new message, a reply or a forward." },
-      state: { type: "string", enum: ["submitted", "partial", "refused"], description: "Whether the mail server took it for every recipient, some or none." },
-      recipients: { type: "integer", description: "How many recipients it was addressed to." },
-      shared: { type: "boolean", description: "Whether it was sent as a shared mailbox, by one of its members, or as a mailbox delegated to the sender." },
-      draft: string("The draft it was written in, kept in the mailbox's Drafts until it was sent and now gone."),
+  {
+    type: "mail.connection.tested",
+    version: 1,
+    description:
+      "An administrator tested the organization's mail instance. In test mode the test sent a message from Alice to Bob and one outside the demonstration domain, which must be refused.",
+    data: {
+      type: "object",
+      required: ["mode", "ok"],
+      properties: {
+        mode: { type: "string", enum: [...mailModes], description: "The mode the instance was tested in." },
+        ok: { type: "boolean", description: "Whether every check passed." },
+        failed: {
+          type: "array",
+          items: { type: "string" },
+          description: "The checks that did not pass: session, domains, send, receive or outside.",
+        },
+        address: string("The instance's address as the workspace reaches it."),
+      },
     },
   },
-}, {
-  type: "mail.message.marked", version: 1, resource: "mail.mailbox",
-  description: "Someone marked messages of a mailbox read or unread.",
-  data: {
-    type: "object", required: ["mailbox", "messages", "seen"],
-    properties: {
-      mailbox: string("The mailbox's address."),
-      messages: { type: "array", items: { type: "string" }, description: "The messages' ids in the mailbox." },
-      seen: { type: "boolean", description: "True for read, false for unread." },
+  {
+    type: "mail.message.sent",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "Someone sent a message from a mailbox they may send as: a new one, a reply or a forward. Carries the send's id and its Message-ID, never its subject or text; read the message with the sender's or a member's own rights.",
+    data: {
+      type: "object",
+      required: ["mailbox", "send", "messageId", "kind", "state", "recipients"],
+      properties: {
+        mailbox: string("The mailbox it was sent from: its address."),
+        send: string("The send's id, which a retry names to be sure it is not sent twice."),
+        messageId: string("The message's Message-ID."),
+        kind: {
+          type: "string",
+          enum: ["new", "reply", "forward"],
+          description: "Whether it is a new message, a reply or a forward.",
+        },
+        state: {
+          type: "string",
+          enum: ["submitted", "partial", "refused"],
+          description: "Whether the mail server took it for every recipient, some or none.",
+        },
+        recipients: { type: "integer", description: "How many recipients it was addressed to." },
+        shared: {
+          type: "boolean",
+          description:
+            "Whether it was sent as a shared mailbox, by one of its members, or as a mailbox delegated to the sender.",
+        },
+        draft: string("The draft it was written in, kept in the mailbox's Drafts until it was sent and now gone."),
+      },
     },
   },
-}, {
-  type: "mail.message.starred", version: 1, resource: "mail.mailbox", flowSubjectRead: true,
-  description: "A message in a mailbox was starred or unstarred.",
-  data: {
-    type: "object", required: ["mailbox", "message", "starred"],
-    properties: {
-      mailbox: string("The mailbox's address."), message: string("The message's id in that mailbox."), starred: { type: "boolean" },
+  {
+    type: "mail.message.marked",
+    version: 1,
+    resource: "mail.mailbox",
+    description: "Someone marked messages of a mailbox read or unread.",
+    data: {
+      type: "object",
+      required: ["mailbox", "messages", "seen"],
+      properties: {
+        mailbox: string("The mailbox's address."),
+        messages: { type: "array", items: { type: "string" }, description: "The messages' ids in the mailbox." },
+        seen: { type: "boolean", description: "True for read, false for unread." },
+      },
     },
   },
-}, {
-  type: "mail.binding.changed", version: 1, resource: "mail.mailbox",
-  description: "An administrator gave a person a mailbox on the organization's mail server, or took it away.",
-  data: {
-    type: "object", required: ["user", "address", "bound"],
-    properties: {
-      user: string("The person's id."), address: string("The mailbox's address."),
-      bound: { type: "boolean", description: "True when the person has it now, false when it was taken away." },
+  {
+    type: "mail.message.starred",
+    version: 1,
+    resource: "mail.mailbox",
+    flowSubjectRead: true,
+    description: "A message in a mailbox was starred or unstarred.",
+    data: {
+      type: "object",
+      required: ["mailbox", "message", "starred"],
+      properties: {
+        mailbox: string("The mailbox's address."),
+        message: string("The message's id in that mailbox."),
+        starred: { type: "boolean" },
+      },
     },
   },
-}, {
-  type: "mail.sender.changed", version: 1, resource: "mail.mailbox",
-  description: "An administrator assigned or revoked an existing organization sending address for an organization's reviewed workflow.",
-  data: { type: "object", required: ["serviceAccount", "address", "bound"], properties: {
-    serviceAccount: string("The service account."), address: string("The dedicated sending address."), bound: { type: "boolean" },
-  } },
-}, {
-  type: "mail.mailbox.retained", version: 1, resource: "mail.mailbox",
-  description: "An administrator gave a successor read-only access to the leaver's original organization mailbox after checking its mail folders.",
-  data: { type: "object", required: ["former", "successor", "address", "via", "account", "readOnly", "sessionDrain"], properties: {
-    former: string("The former member."), successor: string("The successor."), address: string("The retained address."), via: string("The successor's own mailbox."),
-    account: string("The original server account id."), readOnly: { type: "boolean" }, sessionDrain: { type: "string", enum: ["operator"] },
-  } },
-}, {
-  type: "mail.shared.created", version: 1, resource: "mail.mailbox",
-  description: "An administrator made a shared mailbox, such as support@, which members open with their own accounts.",
-  data: { type: "object", required: ["address", "name"], properties: { address: string("The shared mailbox's address."), name: string("Its name as the menu of mailboxes shows it.") } },
-}, {
-  type: "mail.shared.member.changed", version: 1, resource: "mail.mailbox",
-  description: "Someone who manages a shared mailbox changed what a member may do there: read its mail, send as its address, manage its members. All three false means the member was taken away.",
-  data: {
-    type: "object", required: ["address", "user", "read", "sendAs", "manage"],
-    properties: {
-      address: string("The shared mailbox's address."), user: string("The member's id."),
-      read: { type: "boolean", description: "Whether they may read its mail." }, sendAs: { type: "boolean", description: "Whether they may send as its address." },
-      manage: { type: "boolean", description: "Whether they may manage its members." },
+  {
+    type: "mail.binding.changed",
+    version: 1,
+    resource: "mail.mailbox",
+    description: "An administrator gave a person a mailbox on the organization's mail server, or took it away.",
+    data: {
+      type: "object",
+      required: ["user", "address", "bound"],
+      properties: {
+        user: string("The person's id."),
+        address: string("The mailbox's address."),
+        bound: { type: "boolean", description: "True when the person has it now, false when it was taken away." },
+      },
     },
   },
-}, {
-  type: "mail.account.changed", version: 1, resource: "mail.mailbox",
-  description: "A person connected a mailbox of their own at Gmail, Microsoft 365 or by IMAP, or opened one the provider shares with them; its provider stopped taking the credential and it waits to be reconnected; or it was removed, by the person or by an administrator. Never carries a credential.",
-  data: {
-    type: "object", required: ["user", "address", "provider", "state"],
-    properties: {
-      user: string("The person's id."), address: string("The mailbox's address."),
-      provider: { type: "string", enum: ["gmail", "microsoft", "imap"], description: "Where the mailbox lives." },
-      kind: { type: "string", enum: ["personal", "shared", "delegated"], description: "The person's own, one Microsoft 365 shares with them, or one delegated to them in Gmail." },
-      state: { type: "string", enum: ["connected", "reconnect", "removed"], description: "connected: it works; reconnect: the person signs in or gives the password again; removed: it is gone from the workspace." },
+  {
+    type: "mail.sender.changed",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "An administrator assigned or revoked an existing organization sending address for an organization's reviewed workflow.",
+    data: {
+      type: "object",
+      required: ["serviceAccount", "address", "bound"],
+      properties: {
+        serviceAccount: string("The service account."),
+        address: string("The dedicated sending address."),
+        bound: { type: "boolean" },
+      },
     },
   },
-}, {
-  type: "mail.external.connected", version: 1, resource: "mail.mailbox",
-  description: "A person connected or reconnected an external mailbox (Gmail, Microsoft 365, or IMAP). Never carries credentials or tokens.",
-  data: {
-    type: "object", required: ["user", "address", "provider", "kind"],
-    properties: {
-      user: string("The person's id."), address: string("The external mailbox address."),
-      provider: { type: "string", enum: ["gmail", "microsoft", "imap"], description: "The external mail provider." },
-      kind: { type: "string", enum: ["personal", "shared", "delegated"], description: "Personal, shared, or delegated external mailbox." },
+  {
+    type: "mail.mailbox.retained",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "An administrator gave a successor read-only access to the leaver's original organization mailbox after checking its mail folders.",
+    data: {
+      type: "object",
+      required: ["former", "successor", "address", "via", "account", "readOnly", "sessionDrain"],
+      properties: {
+        former: string("The former member."),
+        successor: string("The successor."),
+        address: string("The retained address."),
+        via: string("The successor's own mailbox."),
+        account: string("The original server account id."),
+        readOnly: { type: "boolean" },
+        sessionDrain: { type: "string", enum: ["operator"] },
+      },
     },
   },
-}, {
-  type: "mail.external.disconnected", version: 1, resource: "mail.mailbox",
-  description: "A person or organization administrator disconnected an external mailbox, wiping its sealed credentials and local sync metadata.",
-  data: {
-    type: "object", required: ["user", "address", "provider", "kind"],
-    properties: {
-      user: string("The person's id."), address: string("The disconnected external mailbox address."),
-      provider: { type: "string", enum: ["gmail", "microsoft", "imap"], description: "The external mail provider." },
-      kind: { type: "string", enum: ["personal", "shared", "delegated"], description: "Personal, shared, or delegated external mailbox." },
+  {
+    type: "mail.shared.created",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "An administrator made a shared mailbox, such as support@, which members open with their own accounts.",
+    data: {
+      type: "object",
+      required: ["address", "name"],
+      properties: {
+        address: string("The shared mailbox's address."),
+        name: string("Its name as the menu of mailboxes shows it."),
+      },
     },
   },
-}, {
-  type: "mail.external.synced", version: 1, resource: "mail.mailbox",
-  description: "An external mailbox completed an explicit sync with its provider, updating folder and message counts without storing message content or credentials.",
-  data: {
-    type: "object", required: ["user", "address", "provider", "status", "inboxTotal", "inboxUnread", "folderCount", "syncedAt"],
-    properties: {
-      user: string("The person's id."), address: string("The synced external mailbox address."),
-      provider: { type: "string", enum: ["gmail", "microsoft", "imap"], description: "The external mail provider." },
-      status: { type: "string", enum: [...mailExternalSyncStatuses], description: "Resulting sync status." },
-      inboxTotal: { type: "integer", description: "Total inbox messages reported by the provider." },
-      inboxUnread: { type: "integer", description: "Unread inbox messages reported by the provider." },
-      folderCount: { type: "integer", description: "Number of folders/labels discovered." },
-      syncedAt: { type: "integer", description: "Sync timestamp in milliseconds since 1970." },
+  {
+    type: "mail.shared.member.changed",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "Someone who manages a shared mailbox changed what a member may do there: read its mail, send as its address, manage its members. All three false means the member was taken away.",
+    data: {
+      type: "object",
+      required: ["address", "user", "read", "sendAs", "manage"],
+      properties: {
+        address: string("The shared mailbox's address."),
+        user: string("The member's id."),
+        read: { type: "boolean", description: "Whether they may read its mail." },
+        sendAs: { type: "boolean", description: "Whether they may send as its address." },
+        manage: { type: "boolean", description: "Whether they may manage its members." },
+      },
     },
   },
-}, {
-  type: "mail.external.policy.changed", version: 1,
-  description: "An organization administrator updated the organization policy governing external mail accounts and allowed providers.",
-  data: {
-    type: "object", required: ["allowed", "providers"],
-    properties: {
-      directoryVersion: { type: "integer" },
-      allowed: { type: "boolean", description: "Whether external mail accounts are allowed organization-wide." },
-      providers: { type: "array", items: { type: "string", enum: ["gmail", "microsoft", "imap"] }, description: "External mail providers permitted by the organization." },
+  {
+    type: "mail.account.changed",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "A person connected a mailbox of their own at Gmail, Microsoft 365 or by IMAP, or opened one the provider shares with them; its provider stopped taking the credential and it waits to be reconnected; or it was removed, by the person or by an administrator. Never carries a credential.",
+    data: {
+      type: "object",
+      required: ["user", "address", "provider", "state"],
+      properties: {
+        user: string("The person's id."),
+        address: string("The mailbox's address."),
+        provider: { type: "string", enum: ["gmail", "microsoft", "imap"], description: "Where the mailbox lives." },
+        kind: {
+          type: "string",
+          enum: ["personal", "shared", "delegated"],
+          description: "The person's own, one Microsoft 365 shares with them, or one delegated to them in Gmail.",
+        },
+        state: {
+          type: "string",
+          enum: ["connected", "reconnect", "removed"],
+          description:
+            "connected: it works; reconnect: the person signs in or gives the password again; removed: it is gone from the workspace.",
+        },
+      },
     },
   },
-}, {
-  type: "mail.delivery.changed", version: 1, resource: "mail.mailbox",
-  description: "What became of a sent message for one recipient changed, as the mail server reported it: queued, retrying after a temporary failure, delivered to a mailbox of the server, accepted by the receiving server, or bounced. Carries the send's id, its Message-ID and the recipient, never the subject or text (MAIL-030, MAIL-062).",
-  data: {
-    type: "object", required: ["mailbox", "send", "messageId", "recipient", "status"],
-    properties: {
-      mailbox: string("The mailbox it was sent from."), send: string("The send's id."), messageId: string("The message's Message-ID."),
-      recipient: string("The recipient's address."),
-      status: { type: "string", enum: [...deliveryStatuses], description: "queued, retrying, delivered, accepted, bounced or unavailable." },
-      reason: string("The mail server's answer for a failure, where it gave one."),
+  {
+    type: "mail.external.connected",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "A person connected or reconnected an external mailbox (Gmail, Microsoft 365, or IMAP). Never carries credentials or tokens.",
+    data: {
+      type: "object",
+      required: ["user", "address", "provider", "kind"],
+      properties: {
+        user: string("The person's id."),
+        address: string("The external mailbox address."),
+        provider: { type: "string", enum: ["gmail", "microsoft", "imap"], description: "The external mail provider." },
+        kind: {
+          type: "string",
+          enum: ["personal", "shared", "delegated"],
+          description: "Personal, shared, or delegated external mailbox.",
+        },
+      },
     },
   },
-}, {
-  type: "mail.undo.preference.changed", version: 1, resource: "workspace.setting",
-  description: "A member changed their personal cancellation window for future outgoing messages.",
-  data: { type: "object", required: ["version"], properties: { version: { type: "integer" } } },
-}, {
-  type: "mail.outbox.changed", version: 1, resource: "mail.mailbox",
-  description: "A message entered its undo window or its author cancelled it before submission.",
-  data: { type: "object", required: ["mailbox", "send", "state"], properties: {
-    mailbox: string("The sending mailbox."), send: string("The send ID."), state: { enum: ["waiting", "cancelled"] },
-  } },
-}, {
-  type: "mail.draft.changed", version: 1, resource: "mail.mailbox",
-  description: "A draft in a mailbox's Drafts was saved (a new one, or written again in place of the one named by replaces), sent, or discarded. Carries the draft's id, never its subject or text; read it with mail.draft.get.",
-  data: {
-    type: "object", required: ["mailbox", "draft", "state"],
-    properties: {
-      mailbox: string("The mailbox's address."), draft: string("The draft's id in the mailbox."),
-      state: { type: "string", enum: ["saved", "sent", "discarded"], description: "saved: it is in Drafts with this id; sent: it went and is no longer a draft; discarded: it was thrown away." },
-      replaces: string("For a draft saved again: the id it had before, which is gone."),
+  {
+    type: "mail.external.disconnected",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "A person or organization administrator disconnected an external mailbox, wiping its sealed credentials and local sync metadata.",
+    data: {
+      type: "object",
+      required: ["user", "address", "provider", "kind"],
+      properties: {
+        user: string("The person's id."),
+        address: string("The disconnected external mailbox address."),
+        provider: { type: "string", enum: ["gmail", "microsoft", "imap"], description: "The external mail provider." },
+        kind: {
+          type: "string",
+          enum: ["personal", "shared", "delegated"],
+          description: "Personal, shared, or delegated external mailbox.",
+        },
+      },
     },
   },
-}, {
-  type: "mail.message.arrived", version: 1, resource: "mail.mailbox",
-  description: "New mail arrived in a mailbox's inbox while Web Mail or a program watched it (mail.mailbox.watch). Carries the new messages' ids, never their senders, subjects or text; read them with mail.message.search or mail.thread.get.",
-  data: {
-    type: "object", required: ["mailbox", "messages"],
-    properties: {
-      mailbox: string("The mailbox's address."),
-      messages: { type: "array", items: { type: "string" }, description: "The new messages' ids in the mailbox, newest first." },
+  {
+    type: "mail.external.synced",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "An external mailbox completed an explicit sync with its provider, updating folder and message counts without storing message content or credentials.",
+    data: {
+      type: "object",
+      required: ["user", "address", "provider", "status", "inboxTotal", "inboxUnread", "folderCount", "syncedAt"],
+      properties: {
+        user: string("The person's id."),
+        address: string("The synced external mailbox address."),
+        provider: { type: "string", enum: ["gmail", "microsoft", "imap"], description: "The external mail provider." },
+        status: { type: "string", enum: [...mailExternalSyncStatuses], description: "Resulting sync status." },
+        inboxTotal: { type: "integer", description: "Total inbox messages reported by the provider." },
+        inboxUnread: { type: "integer", description: "Unread inbox messages reported by the provider." },
+        folderCount: { type: "integer", description: "Number of folders/labels discovered." },
+        syncedAt: { type: "integer", description: "Sync timestamp in milliseconds since 1970." },
+      },
     },
   },
-}, {
-  type: "mail.message.moved", version: 1, resource: "mail.mailbox",
-  description: "Someone archived messages of a mailbox, moved them to the Trash, or moved them back to the inbox (which also takes them out of the Trash).",
-  data: {
-    type: "object", required: ["mailbox", "messages", "to"],
-    properties: {
-      mailbox: string("The mailbox's address."), messages: { type: "array", items: { type: "string" }, description: "The messages' ids in the mailbox." },
-      to: { type: "string", enum: [...mailMoves], description: "inbox: back in the inbox; archive: out of the inbox, still in All Mail; trash: in the Trash, until restored." },
+  {
+    type: "mail.external.policy.changed",
+    version: 1,
+    description:
+      "An organization administrator updated the organization policy governing external mail accounts and allowed providers.",
+    data: {
+      type: "object",
+      required: ["allowed", "providers"],
+      properties: {
+        directoryVersion: { type: "integer" },
+        allowed: { type: "boolean", description: "Whether external mail accounts are allowed organization-wide." },
+        providers: {
+          type: "array",
+          items: { type: "string", enum: ["gmail", "microsoft", "imap"] },
+          description: "External mail providers permitted by the organization.",
+        },
+      },
     },
   },
-}, {
-  type: "mail.message.labeled", version: 1, resource: "mail.mailbox",
-  description: "Someone put labels on messages of a mailbox or took them off.",
-  data: {
-    type: "object", required: ["mailbox", "messages", "add", "remove"],
-    properties: {
-      mailbox: string("The mailbox's address."), messages: { type: "array", items: { type: "string" }, description: "The messages' ids in the mailbox." },
-      add: { type: "array", items: { type: "string" }, description: "The labels put on, by their ids." }, remove: { type: "array", items: { type: "string" }, description: "The labels taken off, by their ids." },
+  {
+    type: "mail.delivery.changed",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "What became of a sent message for one recipient changed, as the mail server reported it: queued, retrying after a temporary failure, delivered to a mailbox of the server, accepted by the receiving server, or bounced. Carries the send's id, its Message-ID and the recipient, never the subject or text (MAIL-030, MAIL-062).",
+    data: {
+      type: "object",
+      required: ["mailbox", "send", "messageId", "recipient", "status"],
+      properties: {
+        mailbox: string("The mailbox it was sent from."),
+        send: string("The send's id."),
+        messageId: string("The message's Message-ID."),
+        recipient: string("The recipient's address."),
+        status: {
+          type: "string",
+          enum: [...deliveryStatuses],
+          description: "queued, retrying, delivered, accepted, bounced or unavailable.",
+        },
+        reason: string("The mail server's answer for a failure, where it gave one."),
+      },
     },
   },
-}, {
-  type: "mail.label.changed", version: 1, resource: "mail.mailbox",
-  description: "Someone made a label in a mailbox, renamed one, or deleted one; a deleted label's messages stay in All Mail.",
-  data: {
-    type: "object", required: ["mailbox", "label", "state"],
-    properties: {
-      mailbox: string("The mailbox's address."), label: string("The label's id."), name: string("Its name, once made or renamed."),
-      state: { type: "string", enum: ["created", "renamed", "deleted"], description: "What became of it." },
+  {
+    type: "mail.undo.preference.changed",
+    version: 1,
+    resource: "workspace.setting",
+    description: "A member changed their personal cancellation window for future outgoing messages.",
+    data: { type: "object", required: ["version"], properties: { version: { type: "integer" } } },
+  },
+  {
+    type: "mail.outbox.changed",
+    version: 1,
+    resource: "mail.mailbox",
+    description: "A message entered its undo window or its author cancelled it before submission.",
+    data: {
+      type: "object",
+      required: ["mailbox", "send", "state"],
+      properties: {
+        mailbox: string("The sending mailbox."),
+        send: string("The send ID."),
+        state: { enum: ["waiting", "cancelled"] },
+      },
     },
   },
-}, {
-  type: "mail.shared.removed", version: 1, resource: "mail.mailbox",
-  description: "An administrator removed a shared mailbox from the workspace: nobody opens it here any longer. Its mail stays on the mail server.",
-  data: { type: "object", required: ["address"], properties: { address: string("The shared mailbox's address.") } },
-}, ...mailCoreEvents, ...mailImportJobEvents, ...mailDeliverabilityEvents];
+  {
+    type: "mail.draft.changed",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "A draft in a mailbox's Drafts was saved (a new one, or written again in place of the one named by replaces), sent, or discarded. Carries the draft's id, never its subject or text; read it with mail.draft.get.",
+    data: {
+      type: "object",
+      required: ["mailbox", "draft", "state"],
+      properties: {
+        mailbox: string("The mailbox's address."),
+        draft: string("The draft's id in the mailbox."),
+        state: {
+          type: "string",
+          enum: ["saved", "sent", "discarded"],
+          description:
+            "saved: it is in Drafts with this id; sent: it went and is no longer a draft; discarded: it was thrown away.",
+        },
+        replaces: string("For a draft saved again: the id it had before, which is gone."),
+      },
+    },
+  },
+  {
+    type: "mail.message.arrived",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "New mail arrived in a mailbox's inbox while Web Mail or a program watched it (mail.mailbox.watch). Carries the new messages' ids, never their senders, subjects or text; read them with mail.message.search or mail.thread.get.",
+    data: {
+      type: "object",
+      required: ["mailbox", "messages"],
+      properties: {
+        mailbox: string("The mailbox's address."),
+        messages: {
+          type: "array",
+          items: { type: "string" },
+          description: "The new messages' ids in the mailbox, newest first.",
+        },
+      },
+    },
+  },
+  {
+    type: "mail.message.moved",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "Someone archived messages of a mailbox, moved them to the Trash, or moved them back to the inbox (which also takes them out of the Trash).",
+    data: {
+      type: "object",
+      required: ["mailbox", "messages", "to"],
+      properties: {
+        mailbox: string("The mailbox's address."),
+        messages: { type: "array", items: { type: "string" }, description: "The messages' ids in the mailbox." },
+        to: {
+          type: "string",
+          enum: [...mailMoves],
+          description:
+            "inbox: back in the inbox; archive: out of the inbox, still in All Mail; trash: in the Trash, until restored.",
+        },
+      },
+    },
+  },
+  {
+    type: "mail.message.labeled",
+    version: 1,
+    resource: "mail.mailbox",
+    description: "Someone put labels on messages of a mailbox or took them off.",
+    data: {
+      type: "object",
+      required: ["mailbox", "messages", "add", "remove"],
+      properties: {
+        mailbox: string("The mailbox's address."),
+        messages: { type: "array", items: { type: "string" }, description: "The messages' ids in the mailbox." },
+        add: { type: "array", items: { type: "string" }, description: "The labels put on, by their ids." },
+        remove: { type: "array", items: { type: "string" }, description: "The labels taken off, by their ids." },
+      },
+    },
+  },
+  {
+    type: "mail.label.changed",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "Someone made a label in a mailbox, renamed one, or deleted one; a deleted label's messages stay in All Mail.",
+    data: {
+      type: "object",
+      required: ["mailbox", "label", "state"],
+      properties: {
+        mailbox: string("The mailbox's address."),
+        label: string("The label's id."),
+        name: string("Its name, once made or renamed."),
+        state: { type: "string", enum: ["created", "renamed", "deleted"], description: "What became of it." },
+      },
+    },
+  },
+  {
+    type: "mail.shared.removed",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "An administrator removed a shared mailbox from the workspace: nobody opens it here any longer. Its mail stays on the mail server.",
+    data: { type: "object", required: ["address"], properties: { address: string("The shared mailbox's address.") } },
+  },
+  ...mailCoreEvents,
+  ...mailImportJobEvents,
+  ...mailDeliverabilityEvents,
+];

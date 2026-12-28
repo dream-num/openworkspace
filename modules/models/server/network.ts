@@ -1,5 +1,6 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { Agent, EnvHttpProxyAgent, ProxyAgent, type Dispatcher } from "undici";
+import { Agent, EnvHttpProxyAgent, ProxyAgent } from "undici";
+import type { Dispatcher } from "undici";
 import type { ModelConnection } from "./repository.ts";
 
 export interface ModelTransport {
@@ -12,9 +13,16 @@ export type ModelNetwork = ReturnType<typeof modelNetwork>;
 function validatedProxy(value: unknown) {
   if (typeof value === "string") {
     const url = URL.parse(value);
-    if (url && ["http:", "https:", "socks5:"].includes(url.protocol) && url.hostname
-      && !url.search && !url.hash && (!url.pathname || url.pathname === "/")
-      && (url.protocol !== "socks5:" || url.port)) return value;
+    if (
+      url &&
+      ["http:", "https:", "socks5:"].includes(url.protocol) &&
+      url.hostname &&
+      !url.search &&
+      !url.hash &&
+      (!url.pathname || url.pathname === "/") &&
+      (url.protocol !== "socks5:" || url.port)
+    )
+      return value;
   }
   throw new Error("Invalid model proxy configuration.");
 }
@@ -30,7 +38,8 @@ export function modelNetwork(
       const parsed = JSON.parse(config.profiles);
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
       for (const [name, value] of Object.entries(parsed)) {
-        if (!/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(name) || ["default", "direct", "system", "macos"].includes(name)) throw new Error();
+        if (!/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(name) || ["default", "direct", "system", "macos"].includes(name))
+          throw new Error();
         profiles.set(name, validatedProxy(value));
       }
     } catch {
@@ -43,13 +52,16 @@ export function modelNetwork(
   let activeProxy: string | undefined;
   function discover() {
     // Coalesce concurrent lookups without polling idle deployments or keeping stale ports.
-    return reading ??= localProxy!().finally(() => { reading = undefined; });
+    return (reading ??= localProxy!().finally(() => {
+      reading = undefined;
+    }));
   }
   async function availableRoutes() {
-    return localProxy && await discover() ? [...routes, "macos"] : routes;
+    return localProxy && (await discover()) ? [...routes, "macos"] : routes;
   }
   function validate(route: string, address: string, privateConnection: boolean) {
-    if (!routes.includes(route) && !(route === "macos" && localProxy)) throw new WorkspaceError("invalid_input", "This model network route is unavailable.");
+    if (!routes.includes(route) && !(route === "macos" && localProxy))
+      throw new WorkspaceError("invalid_input", "This model network route is unavailable.");
     if (route === "default" || route === "direct") return;
     const url = URL.parse(address);
     if (privateConnection || !url || url.protocol !== "https:" || url.username || url.password) {
@@ -80,8 +92,14 @@ export function modelNetwork(
       if (route === "direct") dispatcher = new Agent(keepAlive);
       else if (route === "system") {
         const proxy = validatedProxy(config.httpsProxy);
-        dispatcher = new EnvHttpProxyAgent({ ...keepAlive, httpsProxy: proxy, httpProxy: proxy, noProxy: config.noProxy ?? "" });
-      } else dispatcher = new ProxyAgent({ ...keepAlive, uri: route === "macos" ? activeProxy! : profiles.get(route)! });
+        dispatcher = new EnvHttpProxyAgent({
+          ...keepAlive,
+          httpsProxy: proxy,
+          httpProxy: proxy,
+          noProxy: config.noProxy ?? "",
+        });
+      } else
+        dispatcher = new ProxyAgent({ ...keepAlive, uri: route === "macos" ? activeProxy! : profiles.get(route)! });
     } catch {
       throw new WorkspaceError("unavailable", "The model proxy could not be initialized.");
     }
@@ -98,9 +116,11 @@ export function modelNetwork(
     return result;
   }
   return {
-    availableRoutes, validate, transport,
+    availableRoutes,
+    validate,
+    transport,
     async close() {
-      await Promise.all([...pools.values()].map(pool => pool.dispatcher.close()));
+      await Promise.all([...pools.values()].map((pool) => pool.dispatcher.close()));
       pools.clear();
     },
   };

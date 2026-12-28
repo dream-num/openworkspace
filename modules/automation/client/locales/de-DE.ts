@@ -57,7 +57,8 @@ export default {
   "flows.add.unavailable": "Hier nicht verfügbar",
   "flows.add.unsupported": "Dieser Arbeitsbereich unterstützt diese Aktion nicht.",
   "flows.add.waitLine": "Minuten, Stunden oder Tage warten",
-  "flows.add.waitUntilLine": "An einem bestimmten Datum und zu einer Uhrzeit fortfahren, auch aus einem vorherigen Schritt",
+  "flows.add.waitUntilLine":
+    "An einem bestimmten Datum und zu einer Uhrzeit fortfahren, auch aus einem vorherigen Schritt",
   "flows.admin.actions": "Aktionen",
   "flows.admin.automation.connections.name": "Verbindungen für Abläufe",
   "flows.admin.automation.connectors.name": "Externe Dienste und Agenten",
@@ -66,7 +67,8 @@ export default {
   "flows.admin.builtFrom": "Bestandteile",
   "flows.admin.empty": "In der Organisation hat noch niemand einen Ablauf erstellt.",
   "flows.admin.lastRuns": "Letzte Ausführungen",
-  "flows.admin.lead": "Hier sehen Sie alle Abläufe der Organisation mit Ausführungskonto und letzten Ergebnissen. Wenn Sie einen Ablauf pausieren, wird er deaktiviert und der Eigentümer sieht den Grund. Die dabei gelesenen Inhalte werden hier nicht angezeigt.",
+  "flows.admin.lead":
+    "Hier sehen Sie alle Abläufe der Organisation mit Ausführungskonto und letzten Ergebnissen. Wenn Sie einen Ablauf pausieren, wird er deaktiviert und der Eigentümer sieht den Grund. Die dabei gelesenen Inhalte werden hier nicht angezeigt.",
   "flows.admin.owner": "Eigentümer",
   "flows.admin.pause": "Pausieren",
   "flows.admin.pauseFlow": "{name} pausieren",
@@ -78,22 +80,26 @@ export default {
   "flows.admin.title": "Abläufe",
   "flows.agent.description": "Funktionsbeschreibung für Agenten",
   "flows.agent.offer": "Anderen Agenten erlauben, diesen Ablauf über A2A zu starten",
-  "flows.agent.offerHint": "Wenn diese Version aktiv ist, kann ein Agent mit Ihrem Token den Ablauf in Ihrem Namen starten. Er läuft unter Ihrem Konto und nur Sie können ihn starten.",
+  "flows.agent.offerHint":
+    "Wenn diese Version aktiv ist, kann ein Agent mit Ihrem Token den Ablauf in Ihrem Namen starten. Er läuft unter Ihrem Konto und nur Sie können ihn starten.",
   "flows.agentStarter.addWatch": "Element beobachten",
   "flows.agentStarter.chooseEvent": "Ereignis auswählen",
   "flows.agentStarter.condition": "Bedingung",
   "flows.agentStarter.conditionPlaceholder": "Wenn der Kunde unterschrieben und die Rechtsabteilung zugestimmt hat",
   "flows.agentStarter.event": "Ereignis",
-  "flows.agentStarter.lead": "Ihr Agent prüft die Bedingung nur, wenn sich etwas am Beobachteten ändert. Ist sie erfüllt, führt er den Ablauf aus oder schlägt ihn Ihnen vor, wenn Ihre Regeln eine vorherige Rückfrage verlangen.",
+  "flows.agentStarter.lead":
+    "Ihr Agent prüft die Bedingung nur, wenn sich etwas am Beobachteten ändert. Ist sie erfüllt, führt er den Ablauf aus oder schlägt ihn Ihnen vor, wenn Ihre Regeln eine vorherige Rückfrage verlangen.",
   "flows.agentStarter.removeWatch": "Beobachtung beenden",
   "flows.agentStarter.subject": "Nur dieses Element",
   "flows.agentStarter.subjectPlaceholder": "Beliebiges Element",
   "flows.agentStarter.watches": "Beobachtete Elemente",
   "flows.agentStarter.window": "Ausführen innerhalb von (Stunden)",
-  "flows.agentStarter.windowHint": "Ihr Agent kann innerhalb der angegebenen Stunden nach der beobachteten Änderung einen günstigeren Zeitpunkt wählen.",
+  "flows.agentStarter.windowHint":
+    "Ihr Agent kann innerhalb der angegebenen Stunden nach der beobachteten Änderung einen günstigeren Zeitpunkt wählen.",
   "flows.agentStarter.windowPlaceholder": "Sobald die Bedingung erfüllt ist",
   "flows.agentStep.output": "Antwortstruktur",
-  "flows.agentStep.outputHint": "Das JSON Schema eines Objekts. Die folgenden Schritte lesen dessen Felder über answer.",
+  "flows.agentStep.outputHint":
+    "Das JSON Schema eines Objekts. Die folgenden Schritte lesen dessen Felder über answer.",
   "flows.ai.ask": "Fragen",
   "flows.ai.askLine": "Einem Modell eine Frage stellen und als Antwort einen Text oder eine Liste erhalten",
   "flows.ai.classify": "Klassifizieren",
@@ -121,7 +127,8 @@ export default {
   "flows.catalog.apps": "Alle Apps",
   "flows.catalog.changeEvent": "Ereignis ändern",
   "flows.catalog.common": "Häufig verwendet",
-  "flows.catalog.counts": "{events, plural, one {# Ereignis} other {# Ereignisse}} · {steps, plural, one {# Schritt} other {# Schritte}}",
+  "flows.catalog.counts":
+    "{events, plural, one {# Ereignis} other {# Ereignisse}} · {steps, plural, one {# Schritt} other {# Schritte}}",
   "flows.catalog.create": "Damit einen Ablauf erstellen",
   "flows.catalog.data": "Datenverarbeitung",
   "flows.catalog.empty": "Keine Treffer. Versuchen Sie eine andere Suche oder löschen Sie die Filter.",
@@ -169,25 +176,30 @@ export default {
   "flows.chat.linkedConversation": "Verbundene Unterhaltung",
   "flows.chat.mention": "Erwähnt diese App",
   "flows.chat.ownMention": "Ich erwähne die App in einer verbundenen Unterhaltung",
-  "flows.chat.ownMentionsOnly": "Nur Ihre eigenen, von der Plattform bestätigten Erwähnungen der App können diesen Ablauf starten. Andere Nachrichten bleiben in der verbundenen App.",
+  "flows.chat.ownMentionsOnly":
+    "Nur Ihre eigenen, von der Plattform bestätigten Erwähnungen der App können diesen Ablauf starten. Andere Nachrichten bleiben in der verbundenen App.",
   "flows.chat.pairedChannels": "Gekoppelte externe Unterhaltungen",
-  "flows.chat.pairedMentionHint": "Externe Erwähnungen werden als Klartext empfangen. Verwenden Sie „Nachricht enthält“, um nach Wörtern zu filtern.",
+  "flows.chat.pairedMentionHint":
+    "Externe Erwähnungen werden als Klartext empfangen. Verwenden Sie „Nachricht enthält“, um nach Wörtern zu filtern.",
   "flows.chat.receives": "Eine Nachricht geht in einer Unterhaltung ein",
   "flows.chat.self": "Meine Unterhaltung",
   "flows.chat.sender": "Gesendet von",
   "flows.chat.unavailableChannel": "Nicht verfügbarer Slack-Kanal",
   "flows.chatMessage.apply": "Diese Nachricht verwenden",
   "flows.chatMessage.example": "Beispielwerte für die Eingabe und vorherige Schritte (JSON)",
-  "flows.chatMessage.exampleError": "Geben Sie Beispielwerte für die ausgewählten Nachrichten- und Empfängerfelder ein.",
+  "flows.chatMessage.exampleError":
+    "Geben Sie Beispielwerte für die ausgewählten Nachrichten- und Empfängerfelder ein.",
   "flows.chatMessage.memberField": "Mitglieds-ID aus einem vorherigen Feld hinzufügen",
   "flows.chatMessage.preview": "Nachrichtenvorschau anzeigen",
   "flows.chatMessage.recipients": "Empfänger",
   "flows.chatMessage.send": "Nachricht senden",
-  "flows.chatMessage.shared": "Ein geteilter Ablauf muss einen festen Empfänger oder ein Mitglied aus seinen Daten angeben.",
+  "flows.chatMessage.shared":
+    "Ein geteilter Ablauf muss einen festen Empfänger oder ein Mitglied aus seinen Daten angeben.",
   "flows.chatMessage.text": "Nachrichtentext",
   "flows.chatMessage.unavailable": "Dieses Ziel kann die Nachricht nicht empfangen.",
   "flows.checks.addStep": "Fügen Sie nach dem Auslöser einen Schritt hinzu.",
-  "flows.checks.businessScope": "Der Geschäftsbereich stimmt nicht mehr mit seiner Quelle oder seinen Bedingungen überein.",
+  "flows.checks.businessScope":
+    "Der Geschäftsbereich stimmt nicht mehr mit seiner Quelle oder seinen Bedingungen überein.",
   "flows.checks.changeInput": "Prüfen Sie Typ und Format von „{field}“.",
   "flows.checks.changeVariable": "Wählen Sie eine Variable des richtigen Typs aus.",
   "flows.checks.choiceInput": "Wählen Sie für „{field}“ einen dieser Werte aus: {choices}.",
@@ -203,8 +215,10 @@ export default {
   "flows.checks.noSteps": "Der Ablauf enthält keine Schritte.",
   "flows.checks.none": "Alle Prüfungen bestanden. Sie können den Ablauf aktivieren.",
   "flows.checks.removeInput": "Entfernen Sie „{field}“.",
-  "flows.checks.reselectVariable": "Prüfen Sie den Ausdruck oder wählen Sie eine Variable aus einem vorherigen Schritt.",
-  "flows.checks.restoreScope": "Prüfen Sie die veröffentlichte Zuordnung, die Zugriffsrechte und die Filter, bevor Sie diesen Ablauf aktivieren.",
+  "flows.checks.reselectVariable":
+    "Prüfen Sie den Ausdruck oder wählen Sie eine Variable aus einem vorherigen Schritt.",
+  "flows.checks.restoreScope":
+    "Prüfen Sie die veröffentlichte Zuordnung, die Zugriffsrechte und die Filter, bevor Sie diesen Ablauf aktivieren.",
   "flows.checks.testConfirm": "Ein Testlauf bittet vor jeder tatsächlichen Aktion um Bestätigung.",
   "flows.checks.unavailableVariable": "Der referenzierte Wert ist auf diesem Pfad nicht verfügbar.",
   "flows.checks.unknownInput": "„{action}“ hat keine Eingabe namens „{field}“.",
@@ -229,14 +243,16 @@ export default {
   "flows.condition.matched": "Treffer",
   "flows.condition.merge": "Pfade laufen zusammen",
   "flows.condition.or": "oder",
-  "flows.condition.preview": "Erwarteter Pfad für diese Werte: {path}. In der Vorschau werden keine Schritte ausgeführt.",
+  "flows.condition.preview":
+    "Erwarteter Pfad für diese Werte: {path}. In der Vorschau werden keine Schritte ausgeführt.",
   "flows.condition.remove": "Bedingung entfernen",
   "flows.condition.removeGroup": "Bedingungsgruppe entfernen",
   "flows.condition.skip": "Keine Schritte · Unten fortfahren",
   "flows.condition.whole": "Gesamter Ablauf",
   "flows.connections.add": "Verbindung hinzufügen",
   "flows.connections.addAction": "Hinzufügen",
-  "flows.connections.addLead": "Über eine Verbindung können die Abläufe der Organisation einen externen Dienst aufrufen. In einem Schritt geben Sie den Verbindungsnamen und eine der zugehörigen Aktionen an, nie eine Adresse.",
+  "flows.connections.addLead":
+    "Über eine Verbindung können die Abläufe der Organisation einen externen Dienst aufrufen. In einem Schritt geben Sie den Verbindungsnamen und eine der zugehörigen Aktionen an, nie eine Adresse.",
   "flows.connections.address": "Adresse",
   "flows.connections.anyData": "Beliebige Daten",
   "flows.connections.approval": "Genehmigung",
@@ -264,7 +280,8 @@ export default {
   "flows.connections.everyoneChoice": "Alle in der Organisation",
   "flows.connections.failing": "Fehlerhaft",
   "flows.connections.firstUse": "Erste Nutzung durch jeden Ablauf",
-  "flows.connections.firstUseChoice": "Bei der ersten Nutzung wartet der Ablauf auf die Genehmigung eines Administrators",
+  "flows.connections.firstUseChoice":
+    "Bei der ersten Nutzung wartet der Ablauf auf die Genehmigung eines Administrators",
   "flows.connections.flow": "Ablauf",
   "flows.connections.forFlow": "Zur Nutzung der Verbindung",
   "flows.connections.forRun": "Zum Senden von Daten vom Typ {kinds} in einer Ausführung",
@@ -273,8 +290,10 @@ export default {
   "flows.connections.headerDefault": "Authorization",
   "flows.connections.key": "Schlüssel",
   "flows.connections.kinds": "Datentypen",
-  "flows.connections.kindsHint": "Geben Sie die Datenquelle an. Verwenden Sie den Modulnamen (drive, mail, chat), input für Eingaben beim Start, outside für Antworten einer anderen Verbindung oder * für alle Daten. Bei leerem Feld wird nur der Text empfangen, den der Autor des Ablaufs in den Schritt eingegeben hat.",
-  "flows.connections.lead": "Hier sehen Sie die externen Dienste, die Abläufe der Organisation aufrufen dürfen, mit Anmeldedaten, erlaubten Aktionen, Nutzungsberechtigten und zulässigen eingehenden Daten. Abläufe können nur auf aufgeführte Dienste zugreifen.",
+  "flows.connections.kindsHint":
+    "Geben Sie die Datenquelle an. Verwenden Sie den Modulnamen (drive, mail, chat), input für Eingaben beim Start, outside für Antworten einer anderen Verbindung oder * für alle Daten. Bei leerem Feld wird nur der Text empfangen, den der Autor des Ablaufs in den Schritt eingegeben hat.",
+  "flows.connections.lead":
+    "Hier sehen Sie die externen Dienste, die Abläufe der Organisation aufrufen dürfen, mit Anmeldedaten, erlaubten Aktionen, Nutzungsberechtigten und zulässigen eingehenden Daten. Abläufe können nur auf aufgeführte Dienste zugreifen.",
   "flows.connections.leaves": "Daten verlassen das Unternehmen",
   "flows.connections.newClientSecret": "Neuer geheimer Clientschlüssel",
   "flows.connections.newKey": "Neuer Schlüssel",
@@ -284,43 +303,52 @@ export default {
   "flows.connections.noDirectory": "Die Mitglieder und Gruppen der Organisation konnten nicht aufgelistet werden.",
   "flows.connections.noOperations": "Noch keine",
   "flows.connections.nobody": "Noch niemand",
-  "flows.connections.none": "Es ist noch kein externer Dienst verbunden. Bis dahin arbeiten Abläufe nur innerhalb des Arbeitsbereichs.",
+  "flows.connections.none":
+    "Es ist noch kein externer Dienst verbunden. Bis dahin arbeiten Abläufe nur innerhalb des Arbeitsbereichs.",
   "flows.connections.operations": "Aktionen",
   "flows.connections.operationsExample": "orders.create POST /orders",
   "flows.connections.operationsHint": "Pro Zeile eine Aktion mit Name, Methode und Pfad unter der Adresse.",
   "flows.connections.private": "Läuft auf firmeneigenen Rechnern",
   "flows.connections.proof": "Zugangsdaten",
   "flows.connections.proofHint.key": "Bei jedem Aufruf wird ein vom Dienst ausgestellter Schlüssel mitgesendet.",
-  "flows.connections.proofHint.oauth": "Mit Client-ID und geheimem Clientschlüssel wird ein Token angefordert und bei jedem Aufruf mitgesendet.",
-  "flows.connections.proofHint.signed": "Jeder Aufruf wird mit dem geheimen Signaturschlüssel der Verbindung signiert. Dieser wird beim Hinzufügen der Verbindung einmalig angezeigt.",
+  "flows.connections.proofHint.oauth":
+    "Mit Client-ID und geheimem Clientschlüssel wird ein Token angefordert und bei jedem Aufruf mitgesendet.",
+  "flows.connections.proofHint.signed":
+    "Jeder Aufruf wird mit dem geheimen Signaturschlüssel der Verbindung signiert. Dieser wird beim Hinzufügen der Verbindung einmalig angezeigt.",
   "flows.connections.proofKind.key": "API-Schlüssel",
   "flows.connections.proofKind.oauth": "OAuth-Client",
   "flows.connections.proofKind.signed": "Signierte Anfragen",
   "flows.connections.queryFields": "Erforderliche Abfragefelder für {name} (durch Kommas getrennt)",
   "flows.connections.questionReads": "Verfügbare Lesevorgänge im Chat mit dem persönlichen Assistenten",
-  "flows.connections.questionReadsHint": "Die ausgewählten Aktionen verwenden dieses Organisationskonto. Lassen Sie Arbeitsbereichsdaten zu und wählen Sie den Nutzerkreis aus. Ist bei der ersten Nutzung oder für Arbeitsbereichsdaten eine Genehmigung erforderlich, steht die Aktion nur in Abläufen zur Verfügung.",
+  "flows.connections.questionReadsHint":
+    "Die ausgewählten Aktionen verwenden dieses Organisationskonto. Lassen Sie Arbeitsbereichsdaten zu und wählen Sie den Nutzerkreis aus. Ist bei der ersten Nutzung oder für Arbeitsbereichsdaten eine Genehmigung erforderlich, steht die Aktion nur in Abläufen zur Verfügung.",
   "flows.connections.region": "Region",
   "flows.connections.remove": "Entfernen",
-  "flows.connections.removeLead": "Abläufe, die diese Verbindung nutzen, halten beim jeweiligen Schritt an und zeigen den Grund an. Geheime Schlüssel und Genehmigungen der Verbindung werden gelöscht.",
+  "flows.connections.removeLead":
+    "Abläufe, die diese Verbindung nutzen, halten beim jeweiligen Schritt an und zeigen den Grund an. Geheime Schlüssel und Genehmigungen der Verbindung werden gelöscht.",
   "flows.connections.removeName": "{name} entfernen",
   "flows.connections.removeTitle": "„{name}“ entfernen?",
   "flows.connections.rotate": "Neuer geheimer Signaturschlüssel",
-  "flows.connections.rotateLead": "Der Dienst muss Rückrufe mit dem neuen geheimen Schlüssel signieren. Mit dem bisherigen Schlüssel signierte Rückrufe werden noch einen Tag lang akzeptiert.",
+  "flows.connections.rotateLead":
+    "Der Dienst muss Rückrufe mit dem neuen geheimen Schlüssel signieren. Mit dem bisherigen Schlüssel signierte Rückrufe werden noch einen Tag lang akzeptiert.",
   "flows.connections.rotateName": "Neuen geheimen Signaturschlüssel für {name} erstellen",
   "flows.connections.rotateTitle": "Neuen geheimen Signaturschlüssel für {name} erstellen?",
   "flows.connections.save": "Speichern",
   "flows.connections.scope": "Geltungsbereich",
   "flows.connections.secretDone": "Fertig",
   "flows.connections.secretHint": "Wird verschlüsselt gespeichert und nicht erneut angezeigt.",
-  "flows.connections.secretKept": "Ein geheimer Schlüssel ist gespeichert. Lassen Sie dieses Feld leer, um ihn beizubehalten.",
-  "flows.connections.secretLead": "Geben Sie diesen geheimen Schlüssel an den Dienst weiter. Er signiert damit Rückrufe nach dem Verfahren von Standard Webhooks. Der Schlüssel wird nur dieses eine Mal angezeigt.",
+  "flows.connections.secretKept":
+    "Ein geheimer Schlüssel ist gespeichert. Lassen Sie dieses Feld leer, um ihn beizubehalten.",
+  "flows.connections.secretLead":
+    "Geben Sie diesen geheimen Schlüssel an den Dienst weiter. Er signiert damit Rückrufe nach dem Verfahren von Standard Webhooks. Der Schlüssel wird nur dieses eine Mal angezeigt.",
   "flows.connections.secretNotSet": "Kein geheimer Schlüssel gespeichert",
   "flows.connections.secretSet": "Geheimer Schlüssel gespeichert",
   "flows.connections.secretTitle": "Geheimer Signaturschlüssel für {name}",
   "flows.connections.services": "Verbindungen",
   "flows.connections.signedCallbacks": "Rückrufe müssen mit dem geheimen Signaturschlüssel signiert werden",
   "flows.connections.signingSecret": "Geheimer Signaturschlüssel",
-  "flows.connections.some": "{people, plural, one {# Person} other {# Personen}}, {groups, plural, one {# Gruppe} other {# Gruppen}}",
+  "flows.connections.some":
+    "{people, plural, one {# Person} other {# Personen}}, {groups, plural, one {# Gruppe} other {# Gruppen}}",
   "flows.connections.stays": "Daten bleiben im Unternehmen",
   "flows.connections.test": "Testen",
   "flows.connections.testName": "{name} testen",
@@ -330,15 +358,18 @@ export default {
   "flows.connections.untested": "Nicht getestet",
   "flows.connections.who": "Wer sie verwenden darf",
   "flows.connections.working": "Funktionsfähig",
-  "flows.connectors.accessCounts": "{people, plural, one {# Person} other {# Personen}} · {groups, plural, one {# Gruppe} other {# Gruppen}} · {flows, plural, one {# Ablauf} other {# Abläufe}}",
+  "flows.connectors.accessCounts":
+    "{people, plural, one {# Person} other {# Personen}} · {groups, plural, one {# Gruppe} other {# Gruppen}} · {flows, plural, one {# Ablauf} other {# Abläufe}}",
   "flows.connectors.accessPlaces": "Nutzerkreis und Einsatzorte",
   "flows.connectors.accessToken": "Zugriffstoken",
   "flows.connectors.accountChoice": "App und Konto",
   "flows.connectors.add": "Hinzufügen",
   "flows.connectors.addAndSignIn": "Hinzufügen und anmelden",
   "flows.connectors.addConnector": "Konnektor hinzufügen",
-  "flows.connectors.addConnectorLead": "Fügen Sie einen MCP-Server mit dem vom Dienst für diesen Arbeitsbereich registrierten Client hinzu. Die Werkzeuge werden sofort eingelesen und sind zunächst deaktiviert. Geben Sie sie beim Bearbeiten des Konnektors frei.",
-  "flows.connectors.addLead": "Für Fragen werden nur Werkzeuge automatisch aktiviert, die der Dienst als schreibgeschützt kennzeichnet.",
+  "flows.connectors.addConnectorLead":
+    "Fügen Sie einen MCP-Server mit dem vom Dienst für diesen Arbeitsbereich registrierten Client hinzu. Die Werkzeuge werden sofort eingelesen und sind zunächst deaktiviert. Geben Sie sie beim Bearbeiten des Konnektors frei.",
+  "flows.connectors.addLead":
+    "Für Fragen werden nur Werkzeuge automatisch aktiviert, die der Dienst als schreibgeschützt kennzeichnet.",
   "flows.connectors.addServer": "MCP-Server hinzufügen",
   "flows.connectors.added": "Vom Server hinzugefügt",
   "flows.connectors.addedTitle": "Von Nutzern hinzugefügte Server",
@@ -347,7 +378,8 @@ export default {
   "flows.connectors.adminTitle": "Externe Dienste und Agenten",
   "flows.connectors.advanced": "Erweiterte Einstellungen · Daten- und Nutzungslimits",
   "flows.connectors.agent": "Agent",
-  "flows.connectors.agentAddLead": "Geben Sie die Adresse des Agenten ein, um seine öffentliche Karte zur Prüfung abzurufen.",
+  "flows.connectors.agentAddLead":
+    "Geben Sie die Adresse des Agenten ein, um seine öffentliche Karte zur Prüfung abzurufen.",
   "flows.connectors.agentAddress": "Agentenadresse",
   "flows.connectors.agentDetails": "Agentendetails",
   "flows.connectors.agentKey": "API-Schlüssel für Stripe-Agenten",
@@ -357,8 +389,10 @@ export default {
   "flows.connectors.appRequired": "OAuth-App erforderlich",
   "flows.connectors.assistantAt": "Copilot oder Ihr Agent, {at}",
   "flows.connectors.audience": "Zielgruppe",
-  "flows.connectors.audienceConflict": "Ein anderer Administrator hat diesen Konnektor geändert. Prüfen Sie vor dem Speichern den aktuellen Nutzerkreis.",
-  "flows.connectors.audienceNote": "Der Nutzerkreis regelt den persönlichen Zugriff. Für ausgeschlossene Personen werden die persönlichen Verbindungen getrennt. Organisationskonten behalten ihre eigenen Berechtigungen. Verwalten Sie diese unter „Verbindungen“.",
+  "flows.connectors.audienceConflict":
+    "Ein anderer Administrator hat diesen Konnektor geändert. Prüfen Sie vor dem Speichern den aktuellen Nutzerkreis.",
+  "flows.connectors.audienceNote":
+    "Der Nutzerkreis regelt den persönlichen Zugriff. Für ausgeschlossene Personen werden die persönlichen Verbindungen getrennt. Organisationskonten behalten ihre eigenen Berechtigungen. Verwalten Sie diese unter „Verbindungen“.",
   "flows.connectors.autoRegister": "OAuth-Client automatisch bei diesem Dienst registrieren",
   "flows.connectors.back": "Zurück",
   "flows.connectors.cardField": "{field} · vom Agenten gemeldet",
@@ -374,7 +408,8 @@ export default {
   "flows.connectors.chosenHint": "Den Konnektor nur ausgewählten Personen und Gruppen anbieten.",
   "flows.connectors.close": "Schließen",
   "flows.connectors.code": "Lokaler Codeordner",
-  "flows.connectors.conflict": "Die Karte hat sich während Ihrer Prüfung geändert. Lesen Sie vor der Freigabe die aktuellen Angaben.",
+  "flows.connectors.conflict":
+    "Die Karte hat sich während Ihrer Prüfung geändert. Lesen Sie vor der Freigabe die aktuellen Angaben.",
   "flows.connectors.connect": "Verbinden",
   "flows.connectors.connectTo": "{name} verbinden",
   "flows.connectors.connected": "Verbundene Personen",
@@ -391,16 +426,22 @@ export default {
   "flows.connectors.everyoneHint": "Alle in dieser Organisation können den Konnektor verwenden.",
   "flows.connectors.findGrant": "Personen, Gruppen oder Abläufe suchen",
   "flows.connectors.forFlows": "Verbindungen für Abläufe",
-  "flows.connectors.githubHint": "Wählen Sie nur benötigte Repositorys aus. Für Zusammenfassungen von Issues und Pull Requests reicht Lesezugriff für „Issues“ und „Pull requests“.",
+  "flows.connectors.githubHint":
+    "Wählen Sie nur benötigte Repositorys aus. Für Zusammenfassungen von Issues und Pull Requests reicht Lesezugriff für „Issues“ und „Pull requests“.",
   "flows.connectors.grant.flows": "Abläufe",
   "flows.connectors.grant.groups": "Gruppen",
   "flows.connectors.grant.people": "Personen",
-  "flows.connectors.heldReason": "Die Karte des Agenten wurde geändert. Prüfen Sie sie erneut, bevor jemand den Agenten nutzen kann.",
+  "flows.connectors.heldReason":
+    "Die Karte des Agenten wurde geändert. Prüfen Sie sie erneut, bevor jemand den Agenten nutzen kann.",
   "flows.connectors.http": "HTTP / REST API",
-  "flows.connectors.httpLead": "Verwenden Sie hier einen HTTP-Endpunkt mit reinem Lesezugriff. Für eigene Methoden, signierte Anfragen oder Rückrufe verwenden Sie „Verbindungen für Abläufe“.",
-  "flows.connectors.initialAccess": "Der ausgewählte Nutzerkreis erhält auch Zugriff auf diesen Organisationsschlüssel. Spätere Änderungen am Nutzerkreis betreffen nur den persönlichen Zugriff.",
-  "flows.connectors.injectionAckLabel": "Ich habe die markierten Anweisungen in der Toolbeschreibung geprüft und akzeptiere das Risiko",
-  "flows.connectors.injectionAlertBody": "Die Beschreibung oder das Parameterschema dieses Tools enthält Anweisungen, die einen KI-Assistenten manipulieren könnten. Prüfen Sie vor der Freigabe alle markierten Stellen sorgfältig.",
+  "flows.connectors.httpLead":
+    "Verwenden Sie hier einen HTTP-Endpunkt mit reinem Lesezugriff. Für eigene Methoden, signierte Anfragen oder Rückrufe verwenden Sie „Verbindungen für Abläufe“.",
+  "flows.connectors.initialAccess":
+    "Der ausgewählte Nutzerkreis erhält auch Zugriff auf diesen Organisationsschlüssel. Spätere Änderungen am Nutzerkreis betreffen nur den persönlichen Zugriff.",
+  "flows.connectors.injectionAckLabel":
+    "Ich habe die markierten Anweisungen in der Toolbeschreibung geprüft und akzeptiere das Risiko",
+  "flows.connectors.injectionAlertBody":
+    "Die Beschreibung oder das Parameterschema dieses Tools enthält Anweisungen, die einen KI-Assistenten manipulieren könnten. Prüfen Sie vor der Freigabe alle markierten Stellen sorgfältig.",
   "flows.connectors.injectionAlertTitle": "Risiko einer Prompt-Injection in der Toolbeschreibung erkannt",
   "flows.connectors.injectionSeverity.high": "Hohes Risiko",
   "flows.connectors.injectionSeverity.medium": "Mittleres Risiko",
@@ -408,14 +449,19 @@ export default {
   "flows.connectors.key": "Schlüssel",
   "flows.connectors.keyHeader": "API-Schlüssel-Header (optional)",
   "flows.connectors.keyHeaderPlaceholder": "Falls leer: Authorization (Bearer)",
-  "flows.connectors.keyHint": "Lassen Sie das Feld leer, wenn der Server keine Anmeldung verlangt. Der Schlüssel wird verschlüsselt gespeichert und nicht erneut angezeigt.",
-  "flows.connectors.keyLead": "Geben Sie den vom Dienst bereitgestellten Schlüssel ein. Er wird verschlüsselt gespeichert und nicht erneut angezeigt.",
+  "flows.connectors.keyHint":
+    "Lassen Sie das Feld leer, wenn der Server keine Anmeldung verlangt. Der Schlüssel wird verschlüsselt gespeichert und nicht erneut angezeigt.",
+  "flows.connectors.keyLead":
+    "Geben Sie den vom Dienst bereitgestellten Schlüssel ein. Er wird verschlüsselt gespeichert und nicht erneut angezeigt.",
   "flows.connectors.kind": "Typ",
-  "flows.connectors.landedConnected": "Verbindung hergestellt. Ihre Abläufe, Copilot und Ihr Agent können sie jetzt nutzen.",
+  "flows.connectors.landedConnected":
+    "Verbindung hergestellt. Ihre Abläufe, Copilot und Ihr Agent können sie jetzt nutzen.",
   "flows.connectors.landedNot": "Die Anmeldung wurde nicht abgeschlossen. Die Begründung des Dienstes steht unten.",
-  "flows.connectors.lead": "Ihre Abläufe, Copilot und Ihr Agent können von Ihrer Organisation freigegebene Konten verwenden. Wenn der Dienst es unterstützt, können Sie auch Ihr eigenes Konto verbinden.",
+  "flows.connectors.lead":
+    "Ihre Abläufe, Copilot und Ihr Agent können von Ihrer Organisation freigegebene Konten verwenden. Wenn der Dienst es unterstützt, können Sie auch Ihr eigenes Konto verbinden.",
   "flows.connectors.login": "Anmelden",
-  "flows.connectors.loginHint": "Diese Verbindung wird automatisch registriert. Melden Sie sich bei {name} an und prüfen Sie die Zugriffsanfrage.",
+  "flows.connectors.loginHint":
+    "Diese Verbindung wird automatisch registriert. Melden Sie sich bei {name} an und prüfen Sie die Zugriffsanfrage.",
   "flows.connectors.manual": "Konto-IDs oder Variablen verwenden",
   "flows.connectors.mcp": "MCP-Server",
   "flows.connectors.mcpDetails": "Details zum MCP-Server",
@@ -429,14 +475,17 @@ export default {
   "flows.connectors.noOperations": "Noch ist keine Aktion erlaubt.",
   "flows.connectors.noPlaces": "Keine",
   "flows.connectors.noSkills": "Keine Fähigkeiten gemeldet",
-  "flows.connectors.noToolsYet": "Es wurden noch keine Werkzeuge geladen. Der Server listet sie auf, sobald sich jemand verbindet.",
+  "flows.connectors.noToolsYet":
+    "Es wurden noch keine Werkzeuge geladen. Der Server listet sie auf, sobald sich jemand verbindet.",
   "flows.connectors.nobody": "Niemand",
   "flows.connectors.nobodyConnected": "Noch ist niemand verbunden.",
   "flows.connectors.nobodyHint": "Den Konnektor für alle in dieser Organisation ausblenden.",
   "flows.connectors.none": "Noch keine Konnektoren.",
   "flows.connectors.noneAdded": "Noch hat niemand einen eigenen Server hinzugefügt.",
-  "flows.connectors.noneOffered": "Für Sie sind noch keine externen Dienste verfügbar. Ein Administrator kann sie unter Verwaltung › Verbindungen › Externe Dienste und Agenten bereitstellen.",
-  "flows.connectors.noneWaiting": "Keine ausstehenden Freigaben. Seit der Freigabe hat kein Server ein Werkzeug hinzugefügt oder geändert.",
+  "flows.connectors.noneOffered":
+    "Für Sie sind noch keine externen Dienste verfügbar. Ein Administrator kann sie unter Verwaltung › Verbindungen › Externe Dienste und Agenten bereitstellen.",
+  "flows.connectors.noneWaiting":
+    "Keine ausstehenden Freigaben. Seit der Freigabe hat kein Server ein Werkzeug hinzugefügt oder geändert.",
   "flows.connectors.notConnected": "Nicht verbunden",
   "flows.connectors.notReported": "Nicht angegeben",
   "flows.connectors.notUsed": "Noch nicht verwendet",
@@ -451,14 +500,16 @@ export default {
   "flows.connectors.orgReady": "Über Ihre Organisation verfügbar",
   "flows.connectors.organization": "Organisationskonto",
   "flows.connectors.organizationAdd": "Hinzufügen",
-  "flows.connectors.organizationHint": "Der Kontozugriff wird getrennt vom Nutzerkreis des Konnektors verwaltet. Ausgewählte Abläufe dürfen dieses Konto unabhängig von der ausführenden Person verwenden. Wählen Sie nichts aus, um keinen Zugriff zu gewähren.",
+  "flows.connectors.organizationHint":
+    "Der Kontozugriff wird getrennt vom Nutzerkreis des Konnektors verwaltet. Ausgewählte Abläufe dürfen dieses Konto unabhängig von der ausführenden Person verwenden. Wählen Sie nichts aus, um keinen Zugriff zu gewähren.",
   "flows.connectors.organizationNew": "Verbindung der Organisation",
   "flows.connectors.organizationToo": "Sie können auch die Verbindung der Organisation verwenden: {names}",
   "flows.connectors.outboundWorkspaceContent": "Inhalte des Arbeitsbereichs in ausgehenden Argumenten",
   "flows.connectors.outboundWorkspaceContent.excerpts": "Titel und Auszüge ohne Vertraulichkeitsbezeichnung",
   "flows.connectors.outboundWorkspaceContent.none": "Keine (nur manuell eingegebene Suchanfrage)",
   "flows.connectors.outboundWorkspaceContent.titles": "Nur Titel von Dokumenten ohne Vertraulichkeitsbezeichnung",
-  "flows.connectors.ownLead": "Nur Sie können diese Konten nutzen. Administratoren können die Verbindungen einsehen und deaktivieren.",
+  "flows.connectors.ownLead":
+    "Nur Sie können diese Konten nutzen. Administratoren können die Verbindungen einsehen und deaktivieren.",
   "flows.connectors.ownServer": "Ihr eigener Server",
   "flows.connectors.ownTitle": "Persönliche Verbindung hinzufügen",
   "flows.connectors.parameters": "Parameter",
@@ -468,32 +519,45 @@ export default {
   "flows.connectors.personal": "Eigenes Konto",
   "flows.connectors.personalToken": "Persönliches Zugriffstoken",
   "flows.connectors.places": "Einsatzorte",
-  "flows.connectors.preset.alibabaIqs.description": "Einheitliche Websuch-API von Alibaba Cloud Information Query Service (IQS) mit Datenresidenz in Festlandchina.",
+  "flows.connectors.preset.alibabaIqs.description":
+    "Einheitliche Websuch-API von Alibaba Cloud Information Query Service (IQS) mit Datenresidenz in Festlandchina.",
   "flows.connectors.preset.alibabaIqs.name": "Alibaba Cloud IQS",
-  "flows.connectors.preset.alibabaIqs.regionNote": "Datenresidenz in Festlandchina (Alibaba Cloud Information Query Service).",
-  "flows.connectors.preset.bocha.description": "Websuch-API von Bocha für Festlandchina über authentifiziertes REST mit HTTPS.",
+  "flows.connectors.preset.alibabaIqs.regionNote":
+    "Datenresidenz in Festlandchina (Alibaba Cloud Information Query Service).",
+  "flows.connectors.preset.bocha.description":
+    "Websuch-API von Bocha für Festlandchina über authentifiziertes REST mit HTTPS.",
   "flows.connectors.preset.bocha.name": "Bocha",
   "flows.connectors.preset.bocha.regionNote": "Datenresidenz in Festlandchina.",
-  "flows.connectors.preset.brave.description": "Zugriff auf einen unabhängigen Websuchindex über die offizielle REST-API von Brave.",
+  "flows.connectors.preset.brave.description":
+    "Zugriff auf einen unabhängigen Websuchindex über die offizielle REST-API von Brave.",
   "flows.connectors.preset.brave.name": "Brave Search API",
-  "flows.connectors.preset.brave.regionNote": "In den USA betriebene Such-API ohne Garantie für Datenresidenz in der EU.",
-  "flows.connectors.preset.exa.description": "Neuronale Websuche und Extraktion bereinigter Dokumente über den von Exa gehosteten MCP-Server oder die REST-API.",
+  "flows.connectors.preset.brave.regionNote":
+    "In den USA betriebene Such-API ohne Garantie für Datenresidenz in der EU.",
+  "flows.connectors.preset.exa.description":
+    "Neuronale Websuche und Extraktion bereinigter Dokumente über den von Exa gehosteten MCP-Server oder die REST-API.",
   "flows.connectors.preset.exa.name": "Exa",
   "flows.connectors.preset.exa.regionNote": "Neuronale Websuche und Inhaltsabruf werden in den USA gehostet.",
-  "flows.connectors.preset.parallel.description": "Websuche und Seitenabruf über den von Parallel gehosteten MCP-Server mit wählbarer Datenresidenz in den USA oder der EU.",
+  "flows.connectors.preset.parallel.description":
+    "Websuche und Seitenabruf über den von Parallel gehosteten MCP-Server mit wählbarer Datenresidenz in den USA oder der EU.",
   "flows.connectors.preset.parallel.name": "Parallel",
   "flows.connectors.preset.parallel.regionNote": "Datenresidenz in den USA oder der EU wählbar.",
   "flows.connectors.preset.restricted": "eingeschränkt",
-  "flows.connectors.preset.tavily.description": "Websuche in Echtzeit und Extraktion von Inhalten über den von Tavily gehosteten MCP-Server oder die REST-API.",
+  "flows.connectors.preset.tavily.description":
+    "Websuche in Echtzeit und Extraktion von Inhalten über den von Tavily gehosteten MCP-Server oder die REST-API.",
   "flows.connectors.preset.tavily.name": "Tavily",
-  "flows.connectors.preset.tavily.regionNote": "Suche und Seitenextraktion werden in den USA gehostet. Keine separate Option für Datenresidenz in der EU.",
-  "flows.connectors.preset.warningBlocked": "Durch die Datenresidenzrichtlinie der Organisation blockiert ({orgRegion}).",
-  "flows.connectors.preset.warningCrossRegion": "Anfragen werden an {regions} außerhalb der Organisationsregion „{orgRegion}“ gesendet. {note}",
-  "flows.connectors.presetsLead": "Verbinden Sie einen Such- oder Seitenlesedienst direkt beim Originalanbieter. Jede Voreinstellung gibt die Regionen zur Prüfung der Datenresidenz an. Standardmäßig werden keine Inhalte aus dem Arbeitsbereich gesendet.",
+  "flows.connectors.preset.tavily.regionNote":
+    "Suche und Seitenextraktion werden in den USA gehostet. Keine separate Option für Datenresidenz in der EU.",
+  "flows.connectors.preset.warningBlocked":
+    "Durch die Datenresidenzrichtlinie der Organisation blockiert ({orgRegion}).",
+  "flows.connectors.preset.warningCrossRegion":
+    "Anfragen werden an {regions} außerhalb der Organisationsregion „{orgRegion}“ gesendet. {note}",
+  "flows.connectors.presetsLead":
+    "Verbinden Sie einen Such- oder Seitenlesedienst direkt beim Originalanbieter. Jede Voreinstellung gibt die Regionen zur Prüfung der Datenresidenz an. Standardmäßig werden keine Inhalte aus dem Arbeitsbereich gesendet.",
   "flows.connectors.presetsTitle": "Geprüfte Voreinstellungen für Suche und Seitenabruf",
   "flows.connectors.provider": "Anbieter",
   "flows.connectors.readAgain": "Erneut einlesen",
-  "flows.connectors.readOnlyDowngrade": "Rechteausweitung: Dieses Tool gab bisher nur Lesezugriff an und gibt jetzt Schreibzugriff an.",
+  "flows.connectors.readOnlyDowngrade":
+    "Rechteausweitung: Dieses Tool gab bisher nur Lesezugriff an und gibt jetzt Schreibzugriff an.",
   "flows.connectors.readOnlyUpgrade": "Dieses Tool gibt jetzt nur Lesezugriff an.",
   "flows.connectors.reads": "Lesen",
   "flows.connectors.redirectUri": "Beim Anbieter zu registrierende Weiterleitungs-URL",
@@ -501,11 +565,13 @@ export default {
   "flows.connectors.region.eu": "EU",
   "flows.connectors.region.localPrimary": "Lokale Primärregion",
   "flows.connectors.region.us": "USA",
-  "flows.connectors.removeLead": "Die Verbindungen werden getrennt und die Token widerrufen, sofern der Dienst dies zulässt. Abläufe, die den Konnektor verwenden, halten bei diesem Schritt an.",
+  "flows.connectors.removeLead":
+    "Die Verbindungen werden getrennt und die Token widerrufen, sofern der Dienst dies zulässt. Abläufe, die den Konnektor verwenden, halten bei diesem Schritt an.",
   "flows.connectors.removeServer": "Server entfernen",
   "flows.connectors.removeServerNamed": "{name} entfernen",
   "flows.connectors.replaceKey": "Neuer API-Schlüssel (leer lassen, um den aktuellen zu behalten)",
-  "flows.connectors.reviewLead": "Verwalten Sie externe Agenten und MCP-Server und legen Sie fest, wer sie wo nutzen darf.",
+  "flows.connectors.reviewLead":
+    "Verwalten Sie externe Agenten und MCP-Server und legen Sie fest, wer sie wo nutzen darf.",
   "flows.connectors.runnerChoice": "{app} · Standardkonto der ausführenden Person",
   "flows.connectors.saysNow": "Aktuelle Beschreibung",
   "flows.connectors.schemaChange.added": "Hinzugefügt",
@@ -533,11 +599,13 @@ export default {
   "flows.connectors.state.refused": "Nicht verbunden",
   "flows.connectors.suppressed": "Ausgeblendet (Mindestgruppengröße unterschritten)",
   "flows.connectors.teamAccess": "Anfänglicher Zugriff auf das gemeinsame Konto",
-  "flows.connectors.teamHint": "Verwenden Sie ein eigenes Konto mit genau den Berechtigungen, die Ihr Team benötigt. Genehmigen Sie nach der Anmeldung die Werkzeuge. Ausgewählte Mitglieder können das gemeinsame Konto nutzen und ihr eigenes verbinden. Verwalten Sie den gemeinsamen Zugriff nach der Einrichtung separat.",
+  "flows.connectors.teamHint":
+    "Verwenden Sie ein eigenes Konto mit genau den Berechtigungen, die Ihr Team benötigt. Genehmigen Sie nach der Anmeldung die Werkzeuge. Ausgewählte Mitglieder können das gemeinsame Konto nutzen und ihr eigenes verbinden. Verwalten Sie den gemeinsamen Zugriff nach der Einrichtung separat.",
   "flows.connectors.teamOAuth": "Organisationskonto (OAuth)",
   "flows.connectors.title": "Verbindungen",
   "flows.connectors.tokenGuide": "So erhalten Sie ein Token",
-  "flows.connectors.tokenHint": "Geben Sie das Token hier außerhalb des Chats ein. Es wird sicher gespeichert und zum Verbinden an {name} gesendet.",
+  "flows.connectors.tokenHint":
+    "Geben Sie das Token hier außerhalb des Chats ein. Es wird sicher gespeichert und zum Verbinden an {name} gesendet.",
   "flows.connectors.tool": "Werkzeug",
   "flows.connectors.turnOff": "Deaktivieren",
   "flows.connectors.turnOffNamed": "{name} deaktivieren",
@@ -547,7 +615,8 @@ export default {
   "flows.connectors.unreviewed": "Prüfen Sie diese Karte, bevor jemand den Agenten nutzen kann.",
   "flows.connectors.usageByDept": "Aufschlüsselung nach Abteilung",
   "flows.connectors.usageCap": "Monatliches Limit",
-  "flows.connectors.usageLead": "Aufrufe für {month} nach Verbindung und Abteilung zusammengefasst, ohne einzelne Personen zu erfassen. Abteilungen mit weniger als {min, plural, one {# Mitglied} other {# Mitgliedern}} werden ausgeblendet.",
+  "flows.connectors.usageLead":
+    "Aufrufe für {month} nach Verbindung und Abteilung zusammengefasst, ohne einzelne Personen zu erfassen. Abteilungen mit weniger als {min, plural, one {# Mitglied} other {# Mitgliedern}} werden ausgeblendet.",
   "flows.connectors.usageNone": "Noch keine externen Verbindungen konfiguriert.",
   "flows.connectors.usageRatio": "Diesen Monat {used, number} / {limit, number}",
   "flows.connectors.usageTitle": "Monatliche Nutzung und Aufruflimits",
@@ -571,7 +640,8 @@ export default {
   "flows.datasync.actions": "Aktionen",
   "flows.datasync.addConnection": "Datenverbindung hinzufügen",
   "flows.datasync.adhocEnabled": "Ad-hoc-SQL aktiviert",
-  "flows.datasync.admin.lead": "Verwalten Sie Datenverbindungen auf drei Ebenen, veröffentlichen Sie wiederverwendbare Knoten mit an den Aufrufer gebundenen Parametern und BP30-Vertraulichkeitsbezeichnungen und steuern Sie persönliche Verbindungen.",
+  "flows.datasync.admin.lead":
+    "Verwalten Sie Datenverbindungen auf drei Ebenen, veröffentlichen Sie wiederverwendbare Knoten mit an den Aufrufer gebundenen Parametern und BP30-Vertraulichkeitsbezeichnungen und steuern Sie persönliche Verbindungen.",
   "flows.datasync.admin.title": "Datenverbindungen und veröffentlichte Knoten",
   "flows.datasync.adminContact": "Kontakt zur Administration",
   "flows.datasync.allowAdhocSql": "Separate Berechtigungen für Ad-hoc-SQL zulassen (standardmäßig aus)",
@@ -582,8 +652,10 @@ export default {
   "flows.datasync.authScheme": "Authentifizierungsschema",
   "flows.datasync.baseUrl": "Basis-URL",
   "flows.datasync.callerBindings": "An den Aufrufer gebundene Parameter (param=caller.department, einer pro Zeile)",
-  "flows.datasync.canRegrant": "Abteilungsadministratoren dürfen Berechtigungen in ihrem Zuständigkeitsbereich weitergeben",
-  "flows.datasync.concurrencySummary": "Maximal {max, plural, one {# gleichzeitige Abfrage} other {# gleichzeitige Abfragen}}",
+  "flows.datasync.canRegrant":
+    "Abteilungsadministratoren dürfen Berechtigungen in ihrem Zuständigkeitsbereich weitergeben",
+  "flows.datasync.concurrencySummary":
+    "Maximal {max, plural, one {# gleichzeitige Abfrage} other {# gleichzeitige Abfragen}}",
   "flows.datasync.connection": "Datenverbindung",
   "flows.datasync.connectionLabel": "Verbindung: {name}",
   "flows.datasync.delegatedGrant": "Von übergeordneter Berechtigung abgeleitet",
@@ -634,20 +706,26 @@ export default {
   "flows.datasync.newerVersionBanner": "Für „{name}“ ist v{latest} verfügbar (festgelegt auf v{pinned}).",
   "flows.datasync.noGrants": "Noch keine Berechtigungen erteilt.",
   "flows.datasync.noLabel": "Keine",
-  "flows.datasync.nodesLead": "Für Ablaufautoren und Copilot sind nur Name, Beschreibung und Formularfelder veröffentlichter Knoten sichtbar. Zugangsdaten, Adressen und SQL bleiben verborgen.",
+  "flows.datasync.nodesLead":
+    "Für Ablaufautoren und Copilot sind nur Name, Beschreibung und Formularfelder veröffentlichter Knoten sichtbar. Zugangsdaten, Adressen und SQL bleiben verborgen.",
   "flows.datasync.outbound.ask_first": "ausdrückliche Genehmigung erforderlich",
   "flows.datasync.outbound.forbidden": "durch Richtlinie gesperrt",
   "flows.datasync.owner": "Inhaber",
   "flows.datasync.parameterSchema": "Formularfelder (name:type:label, eines pro Zeile)",
   "flows.datasync.personal.add": "Persönliche Datenverbindung hinzufügen",
-  "flows.datasync.personal.addLead": "Persönliche Verbindungen haben anfangs nur Lesezugriff. Für Schreibzugriffe außerhalb des Arbeitsbereichs über eine persönliche Verbindung ist eine ausdrückliche Genehmigung erforderlich.",
+  "flows.datasync.personal.addLead":
+    "Persönliche Verbindungen haben anfangs nur Lesezugriff. Für Schreibzugriffe außerhalb des Arbeitsbereichs über eine persönliche Verbindung ist eine ausdrückliche Genehmigung erforderlich.",
   "flows.datasync.personal.empty": "Noch keine persönlichen Datenverbindungen.",
-  "flows.datasync.personal.lead": "Verbinden Sie Ihre eigenen Datenbanken oder APIs mit Lesezugriff für Ihre persönlichen Abläufe. Zugangsdaten werden verschlüsselt aufbewahrt und bei Ihrem Ausscheiden niemals weitergegeben.",
-  "flows.datasync.personal.policyAllowed": "Persönliche Verbindungen sind aktiviert (standardmäßig nur Lesezugriff, externe Schreibzugriffe: {outbound}).",
-  "flows.datasync.personal.policyBlocked": "Die Richtlinie Ihrer Organisation oder Abteilung lässt derzeit keine neuen persönlichen Datenverbindungen zu.",
+  "flows.datasync.personal.lead":
+    "Verbinden Sie Ihre eigenen Datenbanken oder APIs mit Lesezugriff für Ihre persönlichen Abläufe. Zugangsdaten werden verschlüsselt aufbewahrt und bei Ihrem Ausscheiden niemals weitergegeben.",
+  "flows.datasync.personal.policyAllowed":
+    "Persönliche Verbindungen sind aktiviert (standardmäßig nur Lesezugriff, externe Schreibzugriffe: {outbound}).",
+  "flows.datasync.personal.policyBlocked":
+    "Die Richtlinie Ihrer Organisation oder Abteilung lässt derzeit keine neuen persönlichen Datenverbindungen zu.",
   "flows.datasync.personal.title": "Persönliche Datenverbindungen",
   "flows.datasync.personalOversightEmpty": "Noch kein Mitglied hat eine persönliche Datenverbindung hinzugefügt.",
-  "flows.datasync.personalOversightLead": "Prüfen Sie die Metadaten persönlicher Verbindungen. Geheimnisse bleiben verborgen. Sie können jede Verbindung sofort deaktivieren. Dies wird im Auditprotokoll festgehalten.",
+  "flows.datasync.personalOversightLead":
+    "Prüfen Sie die Metadaten persönlicher Verbindungen. Geheimnisse bleiben verborgen. Sie können jede Verbindung sofort deaktivieren. Dies wird im Auditprotokoll festgehalten.",
   "flows.datasync.personalOversightTitle": "Persönliche Datenverbindungen der Mitglieder",
   "flows.datasync.pgDatabase": "Datenbank",
   "flows.datasync.pgHost": "Host",
@@ -669,23 +747,28 @@ export default {
   "flows.datasync.principalType": "Art des Empfängers",
   "flows.datasync.protections": "Schutzeinstellungen",
   "flows.datasync.pruneNow": "Abgelaufene Ausführungsdetails löschen",
-  "flows.datasync.prunedNotice": "{count, plural, one {# Schritteintrag} other {# Schritteinträge}} mit einem Alter von über {days, plural, one {# Tag} other {# Tagen}} gelöscht.",
+  "flows.datasync.prunedNotice":
+    "{count, plural, one {# Schritteintrag} other {# Schritteinträge}} mit einem Alter von über {days, plural, one {# Tag} other {# Tagen}} gelöscht.",
   "flows.datasync.publishNewVersion": "Neue Version veröffentlichen",
   "flows.datasync.publishNode": "Knoten veröffentlichen",
   "flows.datasync.queryTemplate": "Parametrisierte SQL-Abfrage (:param)",
-  "flows.datasync.readReplicaHint": "Nutzen Sie für Datenbankverbindungen nach Möglichkeit ein Lesereplikat. Begrenzen Sie parallele Abfragen oder erlauben Sie die Ausführung nur außerhalb der Spitzenzeiten.",
+  "flows.datasync.readReplicaHint":
+    "Nutzen Sie für Datenbankverbindungen nach Möglichkeit ein Lesereplikat. Begrenzen Sie parallele Abfragen oder erlauben Sie die Ausführung nur außerhalb der Spitzenzeiten.",
   "flows.datasync.regrantBadge": "Weitergabe möglich",
   "flows.datasync.remove": "Löschen",
-  "flows.datasync.retentionLead": "Datenschritte speichern höchstens 20 Beispielzeilen und nie das vollständige Ergebnis. Details zu Schritten können nach Ablauf der Aufbewahrungsfrist jederzeit gelöscht werden. Wie bei Power Automate und Zapier beträgt die Frist standardmäßig {days, plural, one {# Tag} other {# Tage}}.",
+  "flows.datasync.retentionLead":
+    "Datenschritte speichern höchstens 20 Beispielzeilen und nie das vollständige Ergebnis. Details zu Schritten können nach Ablauf der Aufbewahrungsfrist jederzeit gelöscht werden. Wie bei Power Automate und Zapier beträgt die Frist standardmäßig {days, plural, one {# Tag} other {# Tage}}.",
   "flows.datasync.retentionTitle": "Aufbewahrung des Ausführungsverlaufs von Abläufen",
   "flows.datasync.revoke": "Widerrufen",
   "flows.datasync.rowLimit": "Maximale Zeilenzahl",
   "flows.datasync.rowLimitSummary": "Maximale Zeilenzahl: {limit, number}",
   "flows.datasync.rowsPath": "JSON-Pfad zu den Zeilen (optional)",
-  "flows.datasync.runCounts": "{total, plural, one {# Zeile synchronisiert} other {# Zeilen synchronisiert}} · {sample, plural, one {# Beispielzeile angezeigt} other {# Beispielzeilen angezeigt}} (max. 20 im Verlauf)",
+  "flows.datasync.runCounts":
+    "{total, plural, one {# Zeile synchronisiert} other {# Zeilen synchronisiert}} · {sample, plural, one {# Beispielzeile angezeigt} other {# Beispielzeilen angezeigt}} (max. 20 im Verlauf)",
   "flows.datasync.runSummaryTitle": "Übersicht der Datensynchronisierung",
   "flows.datasync.schemaDriftTitle": "Ablauf wegen einer Schemaänderung pausiert",
-  "flows.datasync.secretHint": "Die Zugangsdaten werden verschlüsselt auf dem Server gespeichert und nie wieder angezeigt.",
+  "flows.datasync.secretHint":
+    "Die Zugangsdaten werden verschlüsselt auf dem Server gespeichert und nie wieder angezeigt.",
   "flows.datasync.sensitivityLabel": "BP30-Vertraulichkeitsbezeichnung",
   "flows.datasync.sqlitePath": "Pfad zur SQLite-Datenbank",
   "flows.datasync.startHour": "Startstunde (0–23)",
@@ -709,24 +792,36 @@ export default {
   "flows.decision.decline": "Ablehnen",
   "flows.decision.title": "Wartet auf Ihre Genehmigung",
   "flows.decision.until": "bis {when}",
-  "flows.describe.action": "Welche App und welche Aktion soll dieser Ablauf verwenden? Prüfen Sie, ob die Aktion in „Abläufe“ verfügbar ist.",
-  "flows.describe.binding": "Welchen Wert soll der nächste Schritt verwenden? Nennen Sie die Eingabe oder das Ergebnis eines früheren Schritts.",
+  "flows.describe.action":
+    "Welche App und welche Aktion soll dieser Ablauf verwenden? Prüfen Sie, ob die Aktion in „Abläufe“ verfügbar ist.",
+  "flows.describe.binding":
+    "Welchen Wert soll der nächste Schritt verwenden? Nennen Sie die Eingabe oder das Ergebnis eines früheren Schritts.",
   "flows.describe.busy": "Das Modell ist ausgelastet oder nicht verfügbar. Versuchen Sie es später erneut.",
   "flows.describe.checking": "Es wird geprüft, ob die KI diesen Ablauf entwerfen kann…",
   "flows.describe.create": "Erstellen",
   "flows.describe.creating": "Ablauf wird erstellt…",
-  "flows.describe.disabled": "Das Erstellen von Abläufen aus Text ist für Ihre Organisation deaktiviert. Ein Administrator kann es unter Verwaltung › Apps › KI-Modelle und Richtlinien › Funktionen aktivieren.",
-  "flows.describe.effects": "Was soll dieser Ablauf ändern? Listen Sie die auszuführenden Aktionen und die Ergebnisse auf, die nur angezeigt werden sollen.",
-  "flows.describe.failed": "Der Ablauf konnte nicht erstellt werden. Beschreiben Sie Auslöser, Aktionen und Apps und versuchen Sie es erneut.",
+  "flows.describe.disabled":
+    "Das Erstellen von Abläufen aus Text ist für Ihre Organisation deaktiviert. Ein Administrator kann es unter Verwaltung › Apps › KI-Modelle und Richtlinien › Funktionen aktivieren.",
+  "flows.describe.effects":
+    "Was soll dieser Ablauf ändern? Listen Sie die auszuführenden Aktionen und die Ergebnisse auf, die nur angezeigt werden sollen.",
+  "flows.describe.failed":
+    "Der Ablauf konnte nicht erstellt werden. Beschreiben Sie Auslöser, Aktionen und Apps und versuchen Sie es erneut.",
   "flows.describe.forbidden": "Sie haben keine Berechtigung, diesen Ablauf zu erstellen.",
-  "flows.describe.history": "Geben Sie für eine historische Abfrage das Gültigkeitsdatum oder den Tag an, an dem die Information im Arbeitsbereich bekannt wurde (YYYY-MM-DD). Verwenden Sie ein Datum je Zeitachse. Prüfen Sie vor Änderungen die aktuellen Datensätze separat.",
-  "flows.describe.note": "Die KI entwirft den Ablauf. Er wird erst ausgeführt, wenn Sie ihn geprüft und aktiviert haben.",
+  "flows.describe.history":
+    "Geben Sie für eine historische Abfrage das Gültigkeitsdatum oder den Tag an, an dem die Information im Arbeitsbereich bekannt wurde (YYYY-MM-DD). Verwenden Sie ein Datum je Zeitachse. Prüfen Sie vor Änderungen die aktuellen Datensätze separat.",
+  "flows.describe.note":
+    "Die KI entwirft den Ablauf. Er wird erst ausgeführt, wenn Sie ihn geprüft und aktiviert haben.",
   "flows.describe.placeholder": "Wenn eine Rechnung per E-Mail eingeht, den Betrag in eine Tabelle eintragen.",
-  "flows.describe.schedule": "Wann soll dieser Ablauf ausgeführt werden? Geben Sie eine gültige Uhrzeit für jeden Tag, einen Wochentag oder einen Tag im Monat an.",
-  "flows.describe.source": "Welcher Datensatztyp soll diesen Ablauf starten? Verwenden Sie einen veröffentlichten Typ mit einer für Sie zugänglichen Verbindung. Fehlt er, bitten Sie einen Administrator, die Zuordnung zu prüfen.",
-  "flows.describe.starter": "Wie soll dieser Ablauf starten? Wählen Sie einen manuellen Start, einen Zeitplan oder ein verfügbares Ereignis.",
-  "flows.describe.state": "Welcher Status soll diesen Ablauf auslösen? Wählen Sie einen Status des veröffentlichten Datensatztyps.",
-  "flows.describe.target": "Welchen Datensatz soll dieser Ablauf verwenden? Geben Sie den eindeutigen Namen oder die ID eines für Sie zugänglichen Datensatzes an.",
+  "flows.describe.schedule":
+    "Wann soll dieser Ablauf ausgeführt werden? Geben Sie eine gültige Uhrzeit für jeden Tag, einen Wochentag oder einen Tag im Monat an.",
+  "flows.describe.source":
+    "Welcher Datensatztyp soll diesen Ablauf starten? Verwenden Sie einen veröffentlichten Typ mit einer für Sie zugänglichen Verbindung. Fehlt er, bitten Sie einen Administrator, die Zuordnung zu prüfen.",
+  "flows.describe.starter":
+    "Wie soll dieser Ablauf starten? Wählen Sie einen manuellen Start, einen Zeitplan oder ein verfügbares Ereignis.",
+  "flows.describe.state":
+    "Welcher Status soll diesen Ablauf auslösen? Wählen Sie einen Status des veröffentlichten Datensatztyps.",
+  "flows.describe.target":
+    "Welchen Datensatz soll dieser Ablauf verwenden? Geben Sie den eindeutigen Namen oder die ID eines für Sie zugänglichen Datensatzes an.",
   "flows.describe.title": "Ablauf beschreiben",
   "flows.describe.unavailable": "Hier können Sie einen Ablauf nicht mit Worten beschreiben.",
   "flows.discover.scratch": "Ganz neu beginnen",
@@ -740,10 +835,12 @@ export default {
   "flows.drive.context": "Bereich als Kontext verwenden",
   "flows.drive.destination": "Zielordner",
   "flows.drive.duplicate": "Diese Datei wurde bereits hinzugefügt.",
-  "flows.drive.dynamicSheet": "Die Tabellendatei wird bei der Ausführung des Ablaufs bestimmt. Verwenden Sie Variablen oder geben Sie unten das Tabellenblatt und den Bereich ein.",
+  "flows.drive.dynamicSheet":
+    "Die Tabellendatei wird bei der Ausführung des Ablaufs bestimmt. Verwenden Sie Variablen oder geben Sie unten das Tabellenblatt und den Bereich ein.",
   "flows.drive.failed": "Drive konnte nicht geöffnet werden. Versuchen Sie es erneut.",
   "flows.drive.files": "Dateien",
-  "flows.drive.fix": "Wählen Sie ein Element aus Drive, fügen Sie einen Link aus dem Arbeitsbereich oder eine Variable ein.",
+  "flows.drive.fix":
+    "Wählen Sie ein Element aus Drive, fügen Sie einen Link aus dem Arbeitsbereich oder eine Variable ein.",
   "flows.drive.fromWorkbook": "Aus Tabellendatei auswählen",
   "flows.drive.invalidLink": "Fügen Sie einen Link zu einer Datei oder einem Ordner aus diesem Arbeitsbereich ein.",
   "flows.drive.link": "Link einfügen",
@@ -785,10 +882,12 @@ export default {
   "flows.drive.unavailable": "Dieses Element ist nicht verfügbar. Prüfen Sie den Link und Ihren Zugriff auf Drive.",
   "flows.drive.wrongKind": "Der Dateityp passt nicht zu diesem Feld. Wählen Sie ein anderes Element aus.",
   "flows.driver.completedAt": "Abschluss gemeldet: {when}",
-  "flows.driver.drivenByOutside": "Gesteuert von {system} (einmalige Meldung bei Übergabe, keine Wiederholungen im Arbeitsbereich)",
+  "flows.driver.drivenByOutside":
+    "Gesteuert von {system} (einmalige Meldung bei Übergabe, keine Wiederholungen im Arbeitsbereich)",
   "flows.driver.drivenByWorkspace": "Vom Arbeitsbereich gesteuert",
   "flows.driver.endPoint": "Übergabe am Ende",
-  "flows.driver.outsideBoundaryHint": "Wartezeiten, Wiederholungen und Zeitüberschreitungen werden von {system} gesteuert. Open Workspace führt seinen Teil aus und meldet den Abschluss bei der Übergabe genau einmal.",
+  "flows.driver.outsideBoundaryHint":
+    "Wartezeiten, Wiederholungen und Zeitüberschreitungen werden von {system} gesteuert. Open Workspace führt seinen Teil aus und meldet den Abschluss bei der Übergabe genau einmal.",
   "flows.driver.outsideFallback": "externem System",
   "flows.driver.startPoint": "Übergabe zu Beginn",
   "flows.driver.state.completed_reported": "Übergabe einmal gemeldet",
@@ -798,13 +897,15 @@ export default {
   "flows.driver.target.decision_action": "Entscheidungsaktion",
   "flows.driver.target.flow": "Ablauf",
   "flows.driver.target.subflow": "Unterablauf",
-  "flows.driver.workspaceBoundaryHint": "Open Workspace steuert Wartezeiten, Wiederholungen, Zeitüberschreitungen und den Abschluss dieses Prozesses.",
+  "flows.driver.workspaceBoundaryHint":
+    "Open Workspace steuert Wartezeiten, Wiederholungen, Zeitüberschreitungen und den Abschluss dieses Prozesses.",
   "flows.duration.days": "{count, plural, one {# Tag} other {# Tage}}",
   "flows.duration.hours": "{count, plural, one {# Stunde} other {# Stunden}}",
   "flows.duration.minutes": "{count, plural, one {# Minute} other {# Minuten}}",
   "flows.duration.seconds": "{count, plural, one {# Sekunde} other {# Sekunden}}",
   "flows.editor.back": "Zurück zu „Meine Abläufe“",
-  "flows.editor.changedElsewhere": "Der Ablauf wurde an anderer Stelle geändert. Laden Sie ihn neu, um die Änderungen zu sehen. Ihre seither hier vorgenommenen Änderungen wurden nicht gespeichert.",
+  "flows.editor.changedElsewhere":
+    "Der Ablauf wurde an anderer Stelle geändert. Laden Sie ihn neu, um die Änderungen zu sehen. Ihre seither hier vorgenommenen Änderungen wurden nicht gespeichert.",
   "flows.editor.checking": "Prüfung läuft…",
   "flows.editor.checks": "Prüfungen",
   "flows.editor.checksPass": "Prüfungen bestanden",
@@ -818,7 +919,8 @@ export default {
   "flows.editor.on": "Ein",
   "flows.editor.paused": "Pausiert: {reason}",
   "flows.editor.problems": "{count, plural, one {# Problem} other {# Probleme}}",
-  "flows.editor.readOnly": "{name} hat diesen Ablauf zum Lesen für Sie freigegeben. Erstellen Sie eine Kopie, um ihn zu ändern und mit Ihrem Konto zu aktivieren.",
+  "flows.editor.readOnly":
+    "{name} hat diesen Ablauf zum Lesen für Sie freigegeben. Erstellen Sie eine Kopie, um ihn zu ändern und mit Ihrem Konto zu aktivieren.",
   "flows.editor.redo": "Bearbeitung wiederholen",
   "flows.editor.saving": "Wird gespeichert…",
   "flows.editor.side.activity": "Ausführungsverlauf",
@@ -837,9 +939,11 @@ export default {
   "flows.editor.zoomIn": "Vergrößern",
   "flows.editor.zoomOut": "Verkleinern",
   "flows.effect.destructive": "Dieser Schritt kann nicht rückgängig gemacht werden.",
-  "flows.effect.external": "Dieser Schritt wirkt sich außerhalb des Arbeitsbereichs aus. Beim Testlauf werden Sie vor der tatsächlichen Ausführung um Bestätigung gebeten.",
+  "flows.effect.external":
+    "Dieser Schritt wirkt sich außerhalb des Arbeitsbereichs aus. Beim Testlauf werden Sie vor der tatsächlichen Ausführung um Bestätigung gebeten.",
   "flows.effect.previews": "Ein Testlauf zeigt nur eine Vorschau.",
-  "flows.effect.write": "Dieser Schritt nimmt Änderungen vor. Beim Testlauf werden Sie vor dem Anwenden der Änderungen um Bestätigung gebeten.",
+  "flows.effect.write":
+    "Dieser Schritt nimmt Änderungen vor. Beim Testlauf werden Sie vor dem Anwenden der Änderungen um Bestätigung gebeten.",
   "flows.event.admin.alert.raised": "Verwaltungswarnung ausgelöst",
   "flows.event.admin.alert.updated": "Verwaltungswarnung aktualisiert",
   "flows.event.admin.appearance.changed": "Darstellungseinstellungen geändert",
@@ -1517,7 +1621,8 @@ export default {
   "flows.event.workspace.request.declined": "Arbeitsbereichsanfrage abgelehnt",
   "flows.event.workspace.request.escalated": "Arbeitsbereichsanfrage eskaliert",
   "flows.event.workspace.request.lapsed": "Arbeitsbereichsanfrage abgelaufen",
-  "flows.event.workspace.restore.released": "Anmeldung und Zustellung auf wiederhergestelltem Server wieder freigegeben",
+  "flows.event.workspace.restore.released":
+    "Anmeldung und Zustellung auf wiederhergestelltem Server wieder freigegeben",
   "flows.event.workspace.subscription.changed": "Ereignisabonnement geändert",
   "flows.event.workspace.subscription.created": "Ereignisabonnement erstellt",
   "flows.event.workspace.subscription.deleted": "Ereignisabonnement gelöscht",
@@ -1525,9 +1630,11 @@ export default {
   "flows.event.workspace.task.cancelled": "Aufgabe im Arbeitsbereich abgebrochen",
   "flows.event.workspace.task.completed": "Aufgabe im Arbeitsbereich abgeschlossen",
   "flows.event.workspace.task.failed": "Aufgabe im Arbeitsbereich fehlgeschlagen",
-  "flows.example.meeting": "Wenn ich eine Besprechung organisiere, anhand ihrer Beschreibung eine Tagesordnung entwerfen.",
+  "flows.example.meeting":
+    "Wenn ich eine Besprechung organisiere, anhand ihrer Beschreibung eine Tagesordnung entwerfen.",
   "flows.example.meetingLabel": "Tagesordnung vorbereiten",
-  "flows.example.schedule": "Mich jeden Montagmorgen im Chat daran erinnern, meine Aufgaben für die Woche durchzugehen.",
+  "flows.example.schedule":
+    "Mich jeden Montagmorgen im Chat daran erinnern, meine Aufgaben für die Woche durchzugehen.",
   "flows.example.scheduleLabel": "Erinnerung planen",
   "flows.example.summary": "Wenn ich den Ablauf starte, meine bereitgestellten Notizen zusammenfassen.",
   "flows.example.summaryLabel": "Notizen zusammenfassen",
@@ -1549,7 +1656,8 @@ export default {
   "flows.extref.invalidRoute": "In diesem Link zu einem externen Datensatz fehlt die Verbindungs- oder Datensatz-ID.",
   "flows.extref.liveReferenceBadge": "Nur Live-Verweis",
   "flows.extref.loading": "Aktuelle Verbindungsrechte werden geprüft und der externe Verweis wird geladen…",
-  "flows.extref.noCopyNotice": "Open Workspace speichert nur die Verbindung, die Datensatz-ID, den Link und den zuletzt erfassten Status. Inhalte externer Datensätze werden nie kopiert.",
+  "flows.extref.noCopyNotice":
+    "Open Workspace speichert nur die Verbindung, die Datensatz-ID, den Link und den zuletzt erfassten Status. Inhalte externer Datensätze werden nie kopiert.",
   "flows.extref.openInSystem": "Aktuellen Datensatz in {system} öffnen",
   "flows.extref.reason.deleted": "Dieser Verweis auf einen externen Datensatz existiert nicht mehr.",
   "flows.extref.reason.not_found": "Der referenzierte externe Datensatz wurde nicht gefunden.",
@@ -1604,7 +1712,8 @@ export default {
   "flows.health.incidentLink": "Vorfall #{id}",
   "flows.health.latencyMs": "Mittlere Latenz: {ms, number} ms",
   "flows.health.latencyNone": "Mittlere Latenz: —",
-  "flows.health.lead": "Ein Schutzschalter pro Verbindung isoliert fehlerhafte externe Endpunkte und hält betroffene Abläufe bis zur Wiederherstellung an. Die zuständigen Personen erhalten einen einzelnen AIOps-Vorfall. Externe Kontakte erhalten nie automatisch E-Mails.",
+  "flows.health.lead":
+    "Ein Schutzschalter pro Verbindung isoliert fehlerhafte externe Endpunkte und hält betroffene Abläufe bis zur Wiederherstellung an. Die zuständigen Personen erhalten einen einzelnen AIOps-Vorfall. Externe Kontakte erhalten nie automatisch E-Mails.",
   "flows.health.manualContactOnly": "Nur manuelle Kontaktaufnahme, kein automatischer E-Mail-Versand",
   "flows.health.metricsCol": "Fehlerrate und Latenz",
   "flows.health.mixedTelemetry": "Gemischte Telemetrie",
@@ -1617,32 +1726,44 @@ export default {
   "flows.health.overdueCallbacks": "Überfällige Rückrufe: {count, number}",
   "flows.health.probeFailed": "Prüfung für {name} fehlgeschlagen. Der Schutzschalter bleibt offen.",
   "flows.health.probeNow": "Jetzt prüfen",
-  "flows.health.probeRecovered": "Prüfung für {name} erfolgreich. Der Schutzschalter ist geschlossen. {resumed, plural, one {# angehaltene Ausführung wurde fortgesetzt} other {# angehaltene Ausführungen wurden fortgesetzt}}.",
+  "flows.health.probeRecovered":
+    "Prüfung für {name} erfolgreich. Der Schutzschalter ist geschlossen. {resumed, plural, one {# angehaltene Ausführung wurde fortgesetzt} other {# angehaltene Ausführungen wurden fortgesetzt}}.",
   "flows.health.probing": "Wird geprüft…",
   "flows.health.resetBreaker": "Schutzschalter zurücksetzen",
-  "flows.health.resetDone": "Schutzschalter für {name} zurückgesetzt. {resumed, plural, one {# angehaltene Ausführung wurde fortgesetzt} other {# angehaltene Ausführungen wurden fortgesetzt}}.",
+  "flows.health.resetDone":
+    "Schutzschalter für {name} zurückgesetzt. {resumed, plural, one {# angehaltene Ausführung wurde fortgesetzt} other {# angehaltene Ausführungen wurden fortgesetzt}}.",
   "flows.health.signalsCol": "Zugangsdaten und Verzögerung",
   "flows.health.stewardsCol": "Verantwortliche",
   "flows.health.syncLag": "Synchronisierungsverzögerung: {ms, number} ms",
   "flows.health.telemetryCol": "Telemetrie",
   "flows.health.telemetryEmpty": "Noch keine Aufrufe externer Agenten erfasst.",
   "flows.health.telemetryHeading": "Qualität externer Agenten und optionale Telemetrie",
-  "flows.health.telemetryLead": "Externe Agenten werden nur nach eingestuften Geschäftsergebnissen und Nutzerfeedback bewertet. Unbekannte Ergebnisse werden gesondert betrachtet. Fehlende interne OpenTelemetry GenAI-Telemetrie führt zu keinen Abzügen.",
+  "flows.health.telemetryLead":
+    "Externe Agenten werden nur nach eingestuften Geschäftsergebnissen und Nutzerfeedback bewertet. Unbekannte Ergebnisse werden gesondert betrachtet. Fehlende interne OpenTelemetry GenAI-Telemetrie führt zu keinen Abzügen.",
   "flows.health.tokensSummary": "Token: {input, number} Eingabe / {output, number} Ausgabe",
   "flows.health.totalCalls": "{count, plural, one {# Aufruf} other {# Aufrufe}}",
   "flows.health.unknownIsolated": "Unbekannt (separat): {count, number}",
   "flows.health.usageCol": "Optionale OTel-Nutzung",
-  "flows.hint.conflict": "Während der Ausführung des Schritts hat sich etwas geändert. Setzen Sie die Ausführung für einen neuen Versuch fort.",
+  "flows.hint.conflict":
+    "Während der Ausführung des Schritts hat sich etwas geändert. Setzen Sie die Ausführung für einen neuen Versuch fort.",
   "flows.hint.forbidden": "Beantragen Sie Zugriff für {name} und setzen Sie die Ausführung bei diesem Schritt fort.",
-  "flows.hint.invalid_input": "Die Eingabe erfüllt die Anforderungen des Schritts nicht mehr. Korrigieren Sie den Schritt, aktivieren Sie die neue Version und starten Sie den Ablauf erneut.",
-  "flows.hint.not_configured": "Ein Administrator muss zuerst den Dienst einrichten. Setzen Sie danach die Ausführung fort.",
-  "flows.hint.not_enabled": "Ein Administrator kann den Dienst unter Verwaltung › Apps aktivieren. Setzen Sie danach die Ausführung fort.",
-  "flows.hint.not_found": "Prüfen Sie, ob das Element noch vorhanden ist und {name} es öffnen kann. Setzen Sie dann die Ausführung fort.",
-  "flows.hint.other": "Setzen Sie die Ausführung für einen neuen Versuch fort. Informieren Sie bei einem erneuten Fehler einen Administrator.",
-  "flows.hint.precondition_failed": "Ein Limit Ihrer Organisation wurde erreicht. Ein Administrator kann es unter Verwaltung › Apps › Abläufe erhöhen.",
+  "flows.hint.invalid_input":
+    "Die Eingabe erfüllt die Anforderungen des Schritts nicht mehr. Korrigieren Sie den Schritt, aktivieren Sie die neue Version und starten Sie den Ablauf erneut.",
+  "flows.hint.not_configured":
+    "Ein Administrator muss zuerst den Dienst einrichten. Setzen Sie danach die Ausführung fort.",
+  "flows.hint.not_enabled":
+    "Ein Administrator kann den Dienst unter Verwaltung › Apps aktivieren. Setzen Sie danach die Ausführung fort.",
+  "flows.hint.not_found":
+    "Prüfen Sie, ob das Element noch vorhanden ist und {name} es öffnen kann. Setzen Sie dann die Ausführung fort.",
+  "flows.hint.other":
+    "Setzen Sie die Ausführung für einen neuen Versuch fort. Informieren Sie bei einem erneuten Fehler einen Administrator.",
+  "flows.hint.precondition_failed":
+    "Ein Limit Ihrer Organisation wurde erreicht. Ein Administrator kann es unter Verwaltung › Apps › Abläufe erhöhen.",
   "flows.hint.rate_limited": "Der Dienst ist ausgelastet. Setzen Sie die Ausführung später fort.",
-  "flows.hint.unauthenticated": "{name} gehört nicht mehr zur Organisation. Ein Mitglied kann eine Kopie erstellen und aktivieren.",
-  "flows.hint.unavailable": "Der Dienst hat nach mehreren Versuchen nicht geantwortet. Setzen Sie die Ausführung fort, sobald er wieder verfügbar ist.",
+  "flows.hint.unauthenticated":
+    "{name} gehört nicht mehr zur Organisation. Ein Mitglied kann eine Kopie erstellen und aktivieren.",
+  "flows.hint.unavailable":
+    "Der Dienst hat nach mehreren Versuchen nicht geantwortet. Setzen Sie die Ausführung fort, sobald er wieder verfügbar ist.",
   "flows.hub.allowed": "Sie haben Zugriff. Es wurde kein Vorgang ausgeführt.",
   "flows.hub.auth.basic": "Benutzername und Passwort",
   "flows.hub.auth.bearer": "Bearer-Token",
@@ -1654,31 +1775,41 @@ export default {
   "flows.hub.database": "Datenbankverbindung",
   "flows.hub.denied": "Zugriff konnte nicht bestätigt werden. Wenden Sie sich an die Administration.",
   "flows.hub.edit": "Persönliche Verbindung bearbeiten",
-  "flows.hub.emptyMine": "Verbinden Sie unter „Verfügbare Konnektoren“ einen Dienst oder fügen Sie unten eine persönliche Datenverbindung hinzu.",
+  "flows.hub.emptyMine":
+    "Verbinden Sie unter „Verfügbare Konnektoren“ einen Dienst oder fügen Sie unten eine persönliche Datenverbindung hinzu.",
   "flows.hub.emptyShared": "Für Sie wurden keine Organisationskonten freigegeben.",
   "flows.hub.failed": "Verbindung fehlgeschlagen. Prüfen Sie den Endpunkt, die Zugangsdaten und die Berechtigungen.",
-  "flows.hub.hint.clickhouse": "Geben Sie den HTTPS-Ursprung mit Port ein, etwa https://example.com:8443. Verwenden Sie ein Datenbankkonto mit reinem Lesezugriff.",
-  "flows.hub.hint.databricks": "Geben Sie den HTTPS-Ursprung des Arbeitsbereichs und ein Token mit Zugriff auf das SQL-Warehouse ein. Abfragen sind schreibgeschützt.",
-  "flows.hub.hint.oracle": "Verwenden Sie den vollständigen HTTPS-Endpunkt mit der Endung /ords/schema/_/sql und ein ORDS-Konto mit Lesezugriff.",
-  "flows.hub.hint.snowflake": "Verwenden Sie den HTTPS-Ursprung Ihres Snowflake-Kontos und ein OAuth-Token mit Lesezugriff auf das Warehouse.",
+  "flows.hub.hint.clickhouse":
+    "Geben Sie den HTTPS-Ursprung mit Port ein, etwa https://example.com:8443. Verwenden Sie ein Datenbankkonto mit reinem Lesezugriff.",
+  "flows.hub.hint.databricks":
+    "Geben Sie den HTTPS-Ursprung des Arbeitsbereichs und ein Token mit Zugriff auf das SQL-Warehouse ein. Abfragen sind schreibgeschützt.",
+  "flows.hub.hint.oracle":
+    "Verwenden Sie den vollständigen HTTPS-Endpunkt mit der Endung /ords/schema/_/sql und ein ORDS-Konto mit Lesezugriff.",
+  "flows.hub.hint.snowflake":
+    "Verwenden Sie den HTTPS-Ursprung Ihres Snowflake-Kontos und ein OAuth-Token mit Lesezugriff auf das Warehouse.",
   "flows.hub.http": "HTTP-Dienste für Abläufe",
   "flows.hub.key": "API-Schlüssel",
-  "flows.hub.loadFailed": "Verbindungen konnten nicht geladen werden. Prüfen Sie Ihre Zugriffsrechte und versuchen Sie es erneut.",
+  "flows.hub.loadFailed":
+    "Verbindungen konnten nicht geladen werden. Prüfen Sie Ihre Zugriffsrechte und versuchen Sie es erneut.",
   "flows.hub.manage": "Konten hinzufügen oder verwalten",
   "flows.hub.mysqlTls": "MySQL erfordert TLS mit einem vertrauenswürdigen Serverzertifikat.",
   "flows.hub.nodes": "Veröffentlichte Datenknoten",
-  "flows.hub.notGranted": "Gespeichert. Aktivieren Sie die Verbindung und fügen Sie sich selbst zum berechtigten Personenkreis hinzu, um sie hier auszuwählen.",
-  "flows.hub.oauthFailed": "Die Anmeldung wurde nicht abgeschlossen. Verbinden Sie das Konto erneut und versuchen Sie es noch einmal.",
+  "flows.hub.notGranted":
+    "Gespeichert. Aktivieren Sie die Verbindung und fügen Sie sich selbst zum berechtigten Personenkreis hinzu, um sie hier auszuwählen.",
+  "flows.hub.oauthFailed":
+    "Die Anmeldung wurde nicht abgeschlossen. Verbinden Sie das Konto erneut und versuchen Sie es noch einmal.",
   "flows.hub.optionalPassword": "Passwort (optional)",
   "flows.hub.parameters": "Parameterwerte",
   "flows.hub.password": "Passwort",
   "flows.hub.personal": "Persönliche Verbindung",
-  "flows.hub.personalWrite": "Diese Verbindung erlaubt Lese- und Schreibzugriff. Jeder externe Schreibzugriff muss ausdrücklich genehmigt werden.",
+  "flows.hub.personalWrite":
+    "Diese Verbindung erlaubt Lese- und Schreibzugriff. Jeder externe Schreibzugriff muss ausdrücklich genehmigt werden.",
   "flows.hub.popup": "Erlauben Sie Pop-ups für diesen Arbeitsbereich und versuchen Sie erneut, sich anzumelden.",
   "flows.hub.queryParams": "Abfrageparameter (JSON)",
   "flows.hub.readFailed": "Lesen fehlgeschlagen. Prüfen Sie Eingaben, Verbindung und Zugriffsrechte.",
   "flows.hub.readOK": "Lesen erfolgreich. Es wurden keine Daten geschrieben.",
-  "flows.hub.remove": "„{name}“ löschen? Abläufe, die diese Verbindung verwenden, werden beim entsprechenden Schritt angehalten.",
+  "flows.hub.remove":
+    "„{name}“ löschen? Abläufe, die diese Verbindung verwenden, werden beim entsprechenden Schritt angehalten.",
   "flows.hub.replace": "Neue Zugangsdaten (leer lassen, um die bisherigen beizubehalten)",
   "flows.hub.rowsPath": "Pfad zu den Zeilen in der Antwort",
   "flows.hub.schema": "Schema",
@@ -1824,41 +1955,49 @@ export default {
   "flows.orgApprovals.enable": "Ablauf aktivieren",
   "flows.orgApprovals.former": "Ehemaliger Mitarbeiter",
   "flows.orgApprovals.noAccounts": "Diese Organisation hat keine aktiven Dienstkonten.",
-  "flows.orgApprovals.optIn": "Nach dem Speichern gehen Genehmigungsanfragen dieses Ablaufs an die für Aufgaben zuständige Person oder die Administratoren der Organisation.",
+  "flows.orgApprovals.optIn":
+    "Nach dem Speichern gehen Genehmigungsanfragen dieses Ablaufs an die für Aufgaben zuständige Person oder die Administratoren der Organisation.",
   "flows.orgApprovals.organization": "Ausführungseinstellungen der Organisation",
   "flows.orgApprovals.owner": "Aufgabenverantwortlicher",
   "flows.orgApprovals.reload": "Aktuelle Zuweisung neu laden",
-  "flows.orgApprovals.routing": "Wählen Sie aus, wer die Aufgaben dieses Ablaufs prüft. Ist niemand dafür zuständig, übernehmen die aktuellen Administratoren der Organisation die Prüfung.",
+  "flows.orgApprovals.routing":
+    "Wählen Sie aus, wer die Aufgaben dieses Ablaufs prüft. Ist niemand dafür zuständig, übernehmen die aktuellen Administratoren der Organisation die Prüfung.",
   "flows.orgApprovals.save": "Zuweisung speichern",
   "flows.orgApprovals.title": "Genehmigungen der Organisation",
-  "flows.orgApprovals.unavailable": "Diese Person ist nicht mehr berechtigt. Die aktuellen Administratoren der Organisation prüfen die Aufgaben dieses Ablaufs.",
+  "flows.orgApprovals.unavailable":
+    "Diese Person ist nicht mehr berechtigt. Die aktuellen Administratoren der Organisation prüfen die Aufgaben dieses Ablaufs.",
   "flows.panel.actionDetails": "Aktionsdetails",
   "flows.panel.addField": "Feld hinzufügen",
   "flows.panel.addItem": "Element hinzufügen",
   "flows.panel.addPath": "Pfad hinzufügen",
   "flows.panel.addValue": "Wert hinzufügen",
   "flows.panel.any": "Alle",
-  "flows.panel.approversHint": "Die erste Antwort entscheidet. Lassen Sie das Feld leer, damit das Konto, das den Ablauf ausführt, die Genehmigung erteilt.",
+  "flows.panel.approversHint":
+    "Die erste Antwort entscheidet. Lassen Sie das Feld leer, damit das Konto, das den Ablauf ausführt, die Genehmigung erteilt.",
   "flows.panel.atEnd": "Am Ende",
   "flows.panel.availableOutputs": "Verfügbare Ausgaben",
   "flows.panel.before": "Vor {name}",
-  "flows.panel.checkIfLead": "Nur der erste passende Pfad wird ausgeführt. Passt keiner, wird der letzte ausgeführt. Darunter laufen alle Pfade wieder zusammen.",
+  "flows.panel.checkIfLead":
+    "Nur der erste passende Pfad wird ausgeführt. Passt keiner, wird der letzte ausgeführt. Darunter laufen alle Pfade wieder zusammen.",
   "flows.panel.choose": "Auswählen",
   "flows.panel.clear": "Leeren",
   "flows.panel.compareWith": "Wert",
   "flows.panel.connection": "Verbindung",
-  "flows.panel.connectionApproval": "Ein Administrator muss die Nutzung der Verbindung durch diesen Ablauf genehmigen. Die erste Ausführung wartet auf diese Genehmigung.",
+  "flows.panel.connectionApproval":
+    "Ein Administrator muss die Nutzung der Verbindung durch diesen Ablauf genehmigen. Die erste Ausführung wartet auf diese Genehmigung.",
   "flows.panel.connectionHint": "Ein externer Dienst, den ein Administrator für Sie verbunden hat.",
   "flows.panel.customTimeout": "Zeitlimit für diesen Schritt festlegen",
   "flows.panel.duplicateName": "Dieser Name wird bereits verwendet.",
   "flows.panel.eventDetails": "Ereignisdetails",
-  "flows.panel.eventSummary": "Bei einem passenden Ereignis startet der Ablauf. Die Schritte können die Ereignisdaten verwenden.",
+  "flows.panel.eventSummary":
+    "Bei einem passenden Ereignis startet der Ablauf. Die Schritte können die Ereignisdaten verwenden.",
   "flows.panel.fieldGuide": "JSON-Felder",
   "flows.panel.fieldHelp": "Hinweise zu diesen Feldern",
   "flows.panel.fieldName": "Feldname von {name}",
   "flows.panel.fieldValue": "Wert von {name}",
   "flows.panel.filterField": "Elementfeld",
-  "flows.panel.filterLead": "Der Ablauf startet nur, wenn die Felder diese Werte haben. Lassen Sie ein Feld leer, um jeden Wert zuzulassen.",
+  "flows.panel.filterLead":
+    "Der Ablauf startet nur, wenn die Felder diese Werte haben. Lassen Sie ein Feld leer, um jeden Wert zuzulassen.",
   "flows.panel.filterList": "Quellliste",
   "flows.panel.findApprover": "Nach Name oder E-Mail-Adresse suchen",
   "flows.panel.inputSummary": "{label}: {value}",
@@ -1866,10 +2005,13 @@ export default {
   "flows.panel.insertVariable": "Variable einfügen",
   "flows.panel.listenChoose": "Ereignis auswählen",
   "flows.panel.listenEvent": "Ereignis",
-  "flows.panel.listenLead": "Die Ausführung wartet hier auf das Ereignis und wird dann mit dem Ereignis als Ausgabe dieses Schritts fortgesetzt.",
+  "flows.panel.listenLead":
+    "Die Ausführung wartet hier auf das Ereignis und wird dann mit dem Ereignis als Ausgabe dieses Schritts fortgesetzt.",
   "flows.panel.listenTimeout": "Abbrechen nach",
-  "flows.panel.listenTimeoutHint": "Trifft kein Ereignis rechtzeitig ein, schlägt der Schritt fehl. Platzieren Sie ihn in „Wenn ein Schritt fehlschlägt“, um einen anderen Pfad zu nehmen.",
-  "flows.panel.loopLead": "Die enthaltenen Schritte werden für jedes Element einmal ausgeführt und können es als Variable lesen.",
+  "flows.panel.listenTimeoutHint":
+    "Trifft kein Ereignis rechtzeitig ein, schlägt der Schritt fehl. Platzieren Sie ihn in „Wenn ein Schritt fehlschlägt“, um einen anderen Pfad zu nehmen.",
+  "flows.panel.loopLead":
+    "Die enthaltenen Schritte werden für jedes Element einmal ausgeführt und können es als Variable lesen.",
   "flows.panel.loopOver": "Für jedes Element aus",
   "flows.panel.missingFunction": "Der Schritt {name} ist in diesem Arbeitsbereich nicht vorhanden.",
   "flows.panel.moreText": "Weiterer Text von {name}",
@@ -1878,7 +2020,8 @@ export default {
   "flows.panel.moveUp": "Nach oben verschieben",
   "flows.panel.newPath": "Neuer Pfad",
   "flows.panel.no": "Nein",
-  "flows.panel.noConnections": "Für Sie ist noch keine Verbindung verfügbar. Ein Administrator kann sie unter Verwaltung › Verbindungen › Verbindungen für Abläufe hinzufügen.",
+  "flows.panel.noConnections":
+    "Für Sie ist noch keine Verbindung verfügbar. Ein Administrator kann sie unter Verwaltung › Verbindungen › Verbindungen für Abläufe hinzufügen.",
   "flows.panel.noMatchingVariables": "Keine passenden Variablen",
   "flows.panel.noVariables": "Hier passt keine Variable",
   "flows.panel.notJson": "Dies ist noch kein gültiges JSON.",
@@ -1902,7 +2045,8 @@ export default {
   "flows.panel.simpleCondition": "Einfache Bedingung verwenden",
   "flows.panel.starterKind": "Startart",
   "flows.panel.technicalDetails": "Technische Details",
-  "flows.panel.tryLead": "Die Schritte unter „Versuchen“ laufen der Reihe nach. Scheitert einer endgültig, werden stattdessen die Schritte unter „Wenn ein Schritt fehlschlägt“ ausgeführt. Sie können den Fehler auslesen.",
+  "flows.panel.tryLead":
+    "Die Schritte unter „Versuchen“ laufen der Reihe nach. Scheitert einer endgültig, werden stattdessen die Schritte unter „Wenn ein Schritt fehlschlägt“ ausgeführt. Sie können den Fehler auslesen.",
   "flows.panel.unit": "Einheit",
   "flows.panel.unit.days": "Tage",
   "flows.panel.unit.hours": "Stunden",
@@ -1913,7 +2057,8 @@ export default {
   "flows.panel.valuesLead": "Werte, die der Ablauf bei der Ausführung abfragt.",
   "flows.panel.variable": "Variable",
   "flows.panel.waitFor": "Wartezeit",
-  "flows.panel.waitLead": "Die Ausführung wartet hier und läuft dann weiter. Ein Tag richtet sich nach der Zeitzone des Ablaufs, auch bei der Zeitumstellung.",
+  "flows.panel.waitLead":
+    "Die Ausführung wartet hier und läuft dann weiter. Ein Tag richtet sich nach der Zeitzone des Ablaufs, auch bei der Zeitumstellung.",
   "flows.panel.waitUntil": "Datum und Uhrzeit (UTC)",
   "flows.panel.wholeItem": "Element selbst",
   "flows.panel.yes": "Ja",
@@ -1925,7 +2070,8 @@ export default {
   "flows.reaction.allRooms": "Alle lesbaren Unterhaltungen",
   "flows.reaction.conversation": "Chatunterhaltung",
   "flows.reaction.emoji": "Reaktions-Emoji (optional)",
-  "flows.report.changed": "Der Organisationsagent für diesen Ablauf hat sich geändert. Öffnen Sie den Ablauf erneut und wählen Sie den Empfänger noch einmal aus.",
+  "flows.report.changed":
+    "Der Organisationsagent für diesen Ablauf hat sich geändert. Öffnen Sie den Ablauf erneut und wählen Sie den Empfänger noch einmal aus.",
   "flows.report.choose": "Dokument auswählen",
   "flows.report.chooseFlow": "Arbeitsablauf auswählen",
   "flows.report.chooseSender": "Absenderadresse auswählen",
@@ -1933,7 +2079,8 @@ export default {
   "flows.report.deliveryOf": "Versand von {name} anfordern",
   "flows.report.document": "Zu teilender Bericht",
   "flows.report.done": "Fertig",
-  "flows.report.fallback": "Solange die Prüfstelle unbesetzt ist, prüfen die Administratoren der Organisation diesen Versand.",
+  "flows.report.fallback":
+    "Solange die Prüfstelle unbesetzt ist, prüfen die Administratoren der Organisation diesen Versand.",
   "flows.report.from": "Von",
   "flows.report.giveView": "Diese Version bestätigen und Lesezugriff gewähren",
   "flows.report.noFlow": "Für Sie wurde kein aktiver Ablauf zum Versand von Berichten freigegeben.",
@@ -1959,7 +2106,8 @@ export default {
   "flows.run.decidedNo": "Entscheidung: Nein",
   "flows.run.decidedYes": "Entscheidung: Ja",
   "flows.run.details": "Ausführungsschritt",
-  "flows.run.forbidden": "Für diesen Schritt ist die Berechtigung zur Nutzung der angeforderten Ressource erforderlich.",
+  "flows.run.forbidden":
+    "Für diesen Schritt ist die Berechtigung zur Nutzung der angeforderten Ressource erforderlich.",
   "flows.run.input": "Eingabe",
   "flows.run.iteration": "Element {number}",
   "flows.run.live": "Ausführen",
@@ -1977,8 +2125,10 @@ export default {
   "flows.run.test": "Testen",
   "flows.run.title": "Ausführen",
   "flows.run.took": "{ms, number} ms",
-  "flows.run.waitsApproval": "Die Ausführung wird automatisch fortgesetzt, sobald ein Administrator Ihrer Organisation zustimmt.",
-  "flows.run.waitsCallback": "Die Ausführung läuft beim Rückruf des Dienstes automatisch weiter. Nach {when} folgt sie dem Pfad für Zeitüberschreitungen.",
+  "flows.run.waitsApproval":
+    "Die Ausführung wird automatisch fortgesetzt, sobald ein Administrator Ihrer Organisation zustimmt.",
+  "flows.run.waitsCallback":
+    "Die Ausführung läuft beim Rückruf des Dienstes automatisch weiter. Nach {when} folgt sie dem Pfad für Zeitüberschreitungen.",
   "flows.run.waitsDecision": "Wartet bis {when} auf die Genehmigung oder Ablehnung durch {names}.",
   "flows.run.waitsEvent": "Wird fortgesetzt, sobald {event} eintritt, und bricht andernfalls um {when} ab.",
   "flows.run.waitsTime": "Wird um {when} automatisch fortgesetzt.",
@@ -2023,7 +2173,8 @@ export default {
   "flows.schedule.timeZone": "Zeitzone (IANA)",
   "flows.schedule.weekday": "Wochentag",
   "flows.search.appendRow": "Zeile hinzufügen|neue Zeile|Zeile anhängen|Datensatz hinzufügen",
-  "flows.search.approval": "Genehmigung|um Freigabe bitten|Genehmigung anfordern|zur Genehmigung einreichen|Freigabe erhalten",
+  "flows.search.approval":
+    "Genehmigung|um Freigabe bitten|Genehmigung anfordern|zur Genehmigung einreichen|Freigabe erhalten",
   "flows.search.ask": "KI fragen|eine Frage stellen|Prompt",
   "flows.search.askAgent": "meinen Agenten fragen|meinen Assistenten fragen|an Agenten delegieren",
   "flows.search.classify": "klassifizieren|kategorisieren|einordnen|Klassifizierung",
@@ -2053,12 +2204,15 @@ export default {
   "flows.search.writeDocument": "Dokument schreiben|Dokument mit KI entwerfen|Dokument generieren",
   "flows.skills.checkMissing": "Eine für diesen Schritt ausgewählte Fähigkeit ist nicht verfügbar.",
   "flows.skills.checkNamed": "Der Schritt „{step}“ verwendet die nicht verfügbare Fähigkeit „{name}“.",
-  "flows.skills.hint": "Wählen Sie eine oder mehrere aktive Fähigkeiten aus. Dieser Schritt verwendet deren Anweisungen, ohne verknüpfte Abläufe zu starten.",
+  "flows.skills.hint":
+    "Wählen Sie eine oder mehrere aktive Fähigkeiten aus. Dieser Schritt verwendet deren Anweisungen, ohne verknüpfte Abläufe zu starten.",
   "flows.skills.label": "Fähigkeiten",
   "flows.skills.missing": "Nicht verfügbare Fähigkeit {number}",
   "flows.skills.none": "Keine aktiven Fähigkeiten. Aktivieren Sie in „Abläufe“ unter „Fähigkeiten“ eine Fähigkeit.",
-  "flows.skills.remove": "Entfernen Sie die Fähigkeiten aus diesem Schritt oder bitten Sie Ihren Administrator, Copilot zu aktivieren.",
-  "flows.skills.reselect": "Aktivieren Sie sie in „Abläufe“ unter „Fähigkeiten“, wählen Sie eine andere Fähigkeit oder entfernen Sie sie aus dem Schritt.",
+  "flows.skills.remove":
+    "Entfernen Sie die Fähigkeiten aus diesem Schritt oder bitten Sie Ihren Administrator, Copilot zu aktivieren.",
+  "flows.skills.reselect":
+    "Aktivieren Sie sie in „Abläufe“ unter „Fähigkeiten“, wählen Sie eine andere Fähigkeit oder entfernen Sie sie aus dem Schritt.",
   "flows.skills.unavailable": "Die Fähigkeiten können hier nicht aufgelistet werden.",
   "flows.skills.unusable": "{name} (deaktiviert oder nicht verfügbar)",
   "flows.stages.aiopsErrors": "Externe Fehler (AIOps): {count, number}",
@@ -2084,7 +2238,8 @@ export default {
   "flows.stages.graded.unknown": "Unbekannt",
   "flows.stages.heading": "Phasendauer und externe Ergebnisse",
   "flows.stages.humanWait": "Warten auf Personen: {duration}",
-  "flows.stages.lead": "Die Zeiten für Modellverarbeitung, externe Aufrufe und das Warten auf Personen werden getrennt erfasst. Externe Ergebnisse werden eingestuft. Unbekannte Ergebnisse zählen weder als Erfolg noch als Fehler.",
+  "flows.stages.lead":
+    "Die Zeiten für Modellverarbeitung, externe Aufrufe und das Warten auf Personen werden getrennt erfasst. Externe Ergebnisse werden eingestuft. Unbekannte Ergebnisse zählen weder als Erfolg noch als Fehler.",
   "flows.stages.llmopsRate": "KI-Fehlerrate (LLMOps): {percent, number, percent} ({count, number})",
   "flows.stages.loading": "Phasendauer und eingestufte Ergebnisse werden geladen…",
   "flows.stages.outcomesEmpty": "Noch keine eingestuften externen Ergebnisse erfasst.",
@@ -2092,8 +2247,10 @@ export default {
   "flows.stages.outcomesHeading": "Eingestufte externe Ergebnisse",
   "flows.stages.outcomesSucceeded": "Bestätigt: {count, number}",
   "flows.stages.outcomesUnknown": "Unbekannt: {count, number} ({percent, number, percent})",
-  "flows.stages.outcomesUnknownHint": "Unbekannte Ergebnisse fließen weder in die Erfolgs- oder Fehlerraten noch in die Lern- und Auswertungsdaten ein.",
-  "flows.stages.suppressed": "Die Phasenkennzahlen der Organisation sind aus Datenschutzgründen ausgeblendet, da der Bereich weniger als {count, plural, one {# aktives Mitglied} other {# aktive Mitglieder}} umfasst.",
+  "flows.stages.outcomesUnknownHint":
+    "Unbekannte Ergebnisse fließen weder in die Erfolgs- oder Fehlerraten noch in die Lern- und Auswertungsdaten ein.",
+  "flows.stages.suppressed":
+    "Die Phasenkennzahlen der Organisation sind aus Datenschutzgründen ausgeblendet, da der Bereich weniger als {count, plural, one {# aktives Mitglied} other {# aktive Mitglieder}} umfasst.",
   "flows.starter.after": "{duration} nach Ende der letzten Ausführung",
   "flows.starter.agent": "Wenn mein Agent entscheidet",
   "flows.starter.agentLine": "{condition} · Beobachtet: {count, number}",
@@ -2151,7 +2308,8 @@ export default {
   "flows.studio.personalReview": "Für Sie empfohlen",
   "flows.studio.previous": "Vorherige Vorlage",
   "flows.studio.reviewCheck": "Risiken prüfen",
-  "flows.studio.reviewReason": "Sie haben überfällige Aufgaben, offene Nachfassaktionen oder einen Geschäftsstatus zu prüfen.",
+  "flows.studio.reviewReason":
+    "Sie haben überfällige Aufgaben, offene Nachfassaktionen oder einen Geschäftsstatus zu prüfen.",
   "flows.studio.reviewTask": "Bei Bedarf eine Aufgabe erstellen",
   "flows.suggest.ask": "KI um Vorschläge bitten",
   "flows.suggest.browse": "Schritte durchsuchen",
@@ -2166,7 +2324,8 @@ export default {
   "flows.suggest.log": "Angaben aus der Nachricht in einer Tabelle speichern.",
   "flows.suggest.loop": "Schritte für jedes Element aus {source} wiederholen.",
   "flows.suggest.meeting": "Vor dem Fortfahren die Besprechungsdetails prüfen.",
-  "flows.suggest.notice": "Das Modell erhält Ihr Ziel, die Kennungen des Auslösers und der Schritte sowie die Katalogbeschreibungen. Eingaben für Schritte und Ausführungsdaten erhält es nicht.",
+  "flows.suggest.notice":
+    "Das Modell erhält Ihr Ziel, die Kennungen des Auslösers und der Schritte sowie die Katalogbeschreibungen. Eingaben für Schritte und Ausführungsdaten erhält es nicht.",
   "flows.suggest.notifyFile": "Team über die Dateiänderung informieren.",
   "flows.suggest.notifyRecord": "Dem Team mitteilen, welche Daten sich geändert haben.",
   "flows.suggest.pending": "Schritt wird gesucht…",
@@ -2182,91 +2341,116 @@ export default {
   "flows.suggest.summary": "Eingehende Nachricht zusammenfassen.",
   "flows.suggest.title": "Vorgeschlagene nächste Schritte",
   "flows.table.file": "Tabelle",
-  "flows.table.none": "Diese Tabellendatei enthält noch keine Tabelle und keinen benannten Bereich. Erstellen Sie zuerst ein solches Element in der Tabellen-App und wählen Sie es hier aus.",
+  "flows.table.none":
+    "Diese Tabellendatei enthält noch keine Tabelle und keinen benannten Bereich. Erstellen Sie zuerst ein solches Element in der Tabellen-App und wählen Sie es hier aus.",
   "flows.table.open": "Öffnen",
-  "flows.table.starterLead": "Nach der Aktivierung startet der Ablauf für jeden neu zur Tabelle hinzugefügten Datensatz einmal und liest ihn mit Ihren Berechtigungen.",
+  "flows.table.starterLead":
+    "Nach der Aktivierung startet der Ablauf für jeden neu zur Tabelle hinzugefügten Datensatz einmal und liest ihn mit Ihren Berechtigungen.",
   "flows.table.table": "Tabelle oder benannter Bereich",
-  "flows.table.unreadable": "Die Tabellendatei konnte nicht gelesen werden. Prüfen Sie den Link und ob Sie die Datei öffnen können.",
-  "flows.template.addressed-announcement.description": "Beschäftigte können den Organisationsagenten in einem internen Chatbereich auswählen. Die zuständige Person prüft die Antwort vor der Veröffentlichung im Bereich.",
+  "flows.table.unreadable":
+    "Die Tabellendatei konnte nicht gelesen werden. Prüfen Sie den Link und ob Sie die Datei öffnen können.",
+  "flows.template.addressed-announcement.description":
+    "Beschäftigte können den Organisationsagenten in einem internen Chatbereich auswählen. Die zuständige Person prüft die Antwort vor der Veröffentlichung im Bereich.",
   "flows.template.addressed-announcement.name": "Ein dem Organisationsagenten zugewiesenes Ziel prüfen",
   "flows.template.addressed-announcement.step1": "Ein Mitarbeiter wählt den Agenten in seinem Bereich aus",
   "flows.template.addressed-announcement.step2": "Eine Antwort auf die erhaltene Nachricht entwerfen",
   "flows.template.addressed-announcement.step3": "Vor dem Veröffentlichen die zuständige Person fragen",
-  "flows.template.brief.description": "Nennen Sie ein Thema. Ein Modell verfasst dazu einen einseitigen Kurzbericht und speichert ihn als Dokument in Ihrem Drive.",
+  "flows.template.brief.description":
+    "Nennen Sie ein Thema. Ein Modell verfasst dazu einen einseitigen Kurzbericht und speichert ihn als Dokument in Ihrem Drive.",
   "flows.template.brief.name": "Einseitigen Kurzbericht schreiben",
   "flows.template.brief.step1": "Zum Start ein Thema eingeben",
   "flows.template.brief.step2": "Kurzbericht als Dokument verfassen",
-  "flows.template.meeting-action-tasks.description": "Bei neuen oder bearbeiteten Maßnahmen im Protokoll erhalten die genannten Beschäftigten Aufgaben zur Bestätigung. Nicht zugewiesene Maßnahmen gehen an Sie. Jede Person entscheidet selbst über die Annahme.",
+  "flows.template.meeting-action-tasks.description":
+    "Bei neuen oder bearbeiteten Maßnahmen im Protokoll erhalten die genannten Beschäftigten Aufgaben zur Bestätigung. Nicht zugewiesene Maßnahmen gehen an Sie. Jede Person entscheidet selbst über die Annahme.",
   "flows.template.meeting-action-tasks.name": "Aufgaben aus meinen selbst organisierten Besprechungen vorschlagen",
   "flows.template.meeting-action-tasks.step1": "Ihr Besprechungsprotokoll enthält Maßnahmen",
   "flows.template.meeting-action-tasks.step2": "Jede Maßnahme einmal der zuständigen Person oder Ihnen vorschlagen",
-  "flows.template.meeting-followup-calendar.description": "Bei einer datierten Maßnahme im privaten Protokoll prüfen Sie das erste freie Zeitfenster von 30 Minuten innerhalb Ihrer Arbeitszeit an diesem Tag. Nach Ihrer Genehmigung wird die Zeit nur in Ihrem Kalender reserviert, ohne jemanden einzuladen.",
+  "flows.template.meeting-followup-calendar.description":
+    "Bei einer datierten Maßnahme im privaten Protokoll prüfen Sie das erste freie Zeitfenster von 30 Minuten innerhalb Ihrer Arbeitszeit an diesem Tag. Nach Ihrer Genehmigung wird die Zeit nur in Ihrem Kalender reserviert, ohne jemanden einzuladen.",
   "flows.template.meeting-followup-calendar.name": "Kalenderzeit für meine Besprechungsaufgaben prüfen",
   "flows.template.meeting-followup-calendar.step1": "Ihr privates Protokoll ist fertig",
   "flows.template.meeting-followup-calendar.step2": "Maßnahme, Datum und vorgeschlagene Zeit prüfen",
   "flows.template.meeting-followup-calendar.step3": "Genehmigen, um private Zeit im Kalender zu reservieren",
-  "flows.template.meeting-followup-mail.description": "Prüfen Sie die Entscheidungen und Maßnahmen aus Ihrem privaten Protokoll. Nach Ihrer Genehmigung wird der angezeigte Text als Entwurf ohne Empfänger in Ihrem persönlichen Postfach gespeichert.",
+  "flows.template.meeting-followup-mail.description":
+    "Prüfen Sie die Entscheidungen und Maßnahmen aus Ihrem privaten Protokoll. Nach Ihrer Genehmigung wird der angezeigte Text als Entwurf ohne Empfänger in Ihrem persönlichen Postfach gespeichert.",
   "flows.template.meeting-followup-mail.name": "Nachfass-E-Mail zu meiner Besprechung prüfen",
   "flows.template.meeting-followup-mail.step1": "Ihr privates Protokoll ist fertig",
   "flows.template.meeting-followup-mail.step2": "E-Mail-Text und Zielpostfach prüfen",
   "flows.template.meeting-followup-mail.step3": "Genehmigen, um einen Entwurf in E-Mail zu speichern",
-  "flows.template.meeting-minutes.description": "Für jedes neu angeforderte Transkript erstellt das von der Organisation ausgewählte Modell ein privates Protokoll mit Quellenverweisen auf diese Version.",
+  "flows.template.meeting-minutes.description":
+    "Für jedes neu angeforderte Transkript erstellt das von der Organisation ausgewählte Modell ein privates Protokoll mit Quellenverweisen auf diese Version.",
   "flows.template.meeting-minutes.name": "Protokoll entwerfen, sobald mein Besprechungstranskript vorliegt",
   "flows.template.meeting-minutes.step1": "Ihr Besprechungstranskript liegt vor",
   "flows.template.meeting-minutes.step2": "Privates Protokoll aus der fertigen Version entwerfen",
-  "flows.template.meeting-notes-doc.description": "Wenn das Protokoll fertig ist, wird der Text mit Quellenangaben in Ihrem Drive gespeichert. Sie erhalten eine Benachrichtigung mit dem Link zum Dokument.",
+  "flows.template.meeting-notes-doc.description":
+    "Wenn das Protokoll fertig ist, wird der Text mit Quellenangaben in Ihrem Drive gespeichert. Sie erhalten eine Benachrichtigung mit dem Link zum Dokument.",
   "flows.template.meeting-notes-doc.name": "Mein Besprechungsprotokoll als privates Dokument speichern",
   "flows.template.meeting-notes-doc.step1": "Ihr privates Protokoll ist fertig",
   "flows.template.meeting-notes-doc.step2": "Persönliches Dokument für diese Version erstellen",
   "flows.template.meeting-notes-doc.step3": "Mich benachrichtigen, sobald das Dokument verfügbar ist",
-  "flows.template.meeting-preparation.description": "Tragen Sie das Besprechungsziel in die Beschreibung im Kalender ein. Beim Erstellen einer Besprechung mit Gästen können Sie die vorgeschlagene Tagesordnung prüfen und den Kurzbericht in Ihrem privaten Drive speichern.",
+  "flows.template.meeting-preparation.description":
+    "Tragen Sie das Besprechungsziel in die Beschreibung im Kalender ein. Beim Erstellen einer Besprechung mit Gästen können Sie die vorgeschlagene Tagesordnung prüfen und den Kurzbericht in Ihrem privaten Drive speichern.",
   "flows.template.meeting-preparation.name": "Tagesordnung für eine von mir organisierte Besprechung vorbereiten",
   "flows.template.meeting-preparation.step1": "Sie erstellen im Kalender eine Besprechung mit Ziel und Gästen",
   "flows.template.meeting-preparation.step2": "Tagesordnung anhand von Ziel und Zeit entwerfen",
   "flows.template.meeting-preparation.step3": "Kurzbericht prüfen und das Speichern in Ihrem Drive genehmigen",
-  "flows.template.meeting-report-delivery.description": "Wählen Sie einen freigegebenen Bericht, die Absenderadresse der Organisation und einen Empfänger. Die zuständige Person prüft den E-Mail-Entwurf vor dem Versand.",
+  "flows.template.meeting-report-delivery.description":
+    "Wählen Sie einen freigegebenen Bericht, die Absenderadresse der Organisation und einen Empfänger. Die zuständige Person prüft den E-Mail-Entwurf vor dem Versand.",
   "flows.template.meeting-report-delivery.name": "Versand eines Besprechungsberichts prüfen",
   "flows.template.meeting-report-delivery.step1": "Bericht und Empfänger auswählen",
   "flows.template.meeting-report-delivery.step2": "Bericht als Organisationsagent lesen",
   "flows.template.meeting-report-delivery.step3": "Vor dem Versand die aktuell zuständige Person fragen",
-  "flows.template.new-file.description": "Wenn jemand eine Tabelle in Drive erstellt, wird ihr Name in einer Chatunterhaltung Ihrer Wahl gepostet.",
+  "flows.template.new-file.description":
+    "Wenn jemand eine Tabelle in Drive erstellt, wird ihr Name in einer Chatunterhaltung Ihrer Wahl gepostet.",
   "flows.template.new-file.name": "Beim Erstellen einer Tabelle eine Unterhaltung benachrichtigen",
   "flows.template.new-file.step1": "Wenn eine Tabelle in Drive erstellt wird",
   "flows.template.new-file.step2": "Namen in einer Chatunterhaltung posten",
-  "flows.template.org-api-sync.description": "Diese Organisationsvorlage läuft unter einem Dienstkonto der Organisation, damit die Synchronisierung von API-Daten mit der intelligenten Tabelle auch bei Abwesenheit von Beschäftigten ohne Unterbrechung weiterläuft.",
-  "flows.template.org-api-sync.name": "Veröffentlichten API-Knoten mit einer intelligenten Tabelle synchronisieren (Dienstkonto)",
+  "flows.template.org-api-sync.description":
+    "Diese Organisationsvorlage läuft unter einem Dienstkonto der Organisation, damit die Synchronisierung von API-Daten mit der intelligenten Tabelle auch bei Abwesenheit von Beschäftigten ohne Unterbrechung weiterläuft.",
+  "flows.template.org-api-sync.name":
+    "Veröffentlichten API-Knoten mit einer intelligenten Tabelle synchronisieren (Dienstkonto)",
   "flows.template.org-api-sync.step1": "Täglich nach Zeitplan starten",
-  "flows.template.org-api-sync.step2": "Zeilen des veröffentlichten API-Knotens mit einer intelligenten Tabelle synchronisieren, Datenaktualität als Balken anzeigen und Schemaänderungen prüfen",
-  "flows.template.org-database-sync.description": "Diese Organisationsvorlage läuft planmäßig unter einem Dienstkonto der Organisation. Wichtige Synchronisierungen von der Datenbank zur Tabelle laufen auch bei Urlaub oder Ausscheiden von Beschäftigten weiter.",
-  "flows.template.org-database-sync.name": "Veröffentlichten Datenbankknoten mit einer Tabelle synchronisieren (Dienstkonto)",
+  "flows.template.org-api-sync.step2":
+    "Zeilen des veröffentlichten API-Knotens mit einer intelligenten Tabelle synchronisieren, Datenaktualität als Balken anzeigen und Schemaänderungen prüfen",
+  "flows.template.org-database-sync.description":
+    "Diese Organisationsvorlage läuft planmäßig unter einem Dienstkonto der Organisation. Wichtige Synchronisierungen von der Datenbank zur Tabelle laufen auch bei Urlaub oder Ausscheiden von Beschäftigten weiter.",
+  "flows.template.org-database-sync.name":
+    "Veröffentlichten Datenbankknoten mit einer Tabelle synchronisieren (Dienstkonto)",
   "flows.template.org-database-sync.step1": "Jede Nacht nach Zeitplan starten",
-  "flows.template.org-database-sync.step2": "Zeilen des veröffentlichten Datenbankknotens mit einer Tabelle synchronisieren, Vertraulichkeitsbezeichnung beibehalten und Schemaänderungen prüfen",
-  "flows.template.personal-mail-followups.description": "Suchen Sie nach Ihrem Zeitplan nach unbeantworteten Anfragen und eigenen Zusagen. Prüfen Sie die ausstehende Aufgabe und den Antwortvorschlag privat.",
+  "flows.template.org-database-sync.step2":
+    "Zeilen des veröffentlichten Datenbankknotens mit einer Tabelle synchronisieren, Vertraulichkeitsbezeichnung beibehalten und Schemaänderungen prüfen",
+  "flows.template.personal-mail-followups.description":
+    "Suchen Sie nach Ihrem Zeitplan nach unbeantworteten Anfragen und eigenen Zusagen. Prüfen Sie die ausstehende Aufgabe und den Antwortvorschlag privat.",
   "flows.template.personal-mail-followups.name": "E-Mails mit Handlungsbedarf finden",
   "flows.template.personal-mail-followups.step1": "Zeitpunkt für die Prüfung meines persönlichen Postfachs wählen",
   "flows.template.personal-mail-followups.step2": "Unbeantwortete Anfragen und Zusagen finden",
   "flows.template.personal-mail-followups.step3": "Aufgabe prüfen und entscheiden, ob Sie antworten",
-  "flows.template.personal-weekly-report.description": "Wählen Sie aus, wann Ihr Agent einen bearbeitbaren Bericht über Ihre Wochenarbeit erstellt und Ihnen im privaten Chat schickt.",
+  "flows.template.personal-weekly-report.description":
+    "Wählen Sie aus, wann Ihr Agent einen bearbeitbaren Bericht über Ihre Wochenarbeit erstellt und Ihnen im privaten Chat schickt.",
   "flows.template.personal-weekly-report.name": "Meinen Wochenbericht entwerfen",
   "flows.template.personal-weekly-report.step1": "Wöchentlichen Zeitpunkt auswählen",
   "flows.template.personal-weekly-report.step2": "Meine Arbeit dieser Woche zusammentragen",
   "flows.template.personal-weekly-report.step3": "Privaten Bericht prüfen",
-  "flows.template.research.description": "Stellen Sie eine Frage. Aus den für Sie lesbaren Inhalten im Arbeitsbereich entsteht ein Bericht mit Quellenangaben, der als Dokument in Ihrem Drive gespeichert wird.",
+  "flows.template.research.description":
+    "Stellen Sie eine Frage. Aus den für Sie lesbaren Inhalten im Arbeitsbereich entsteht ein Bericht mit Quellenangaben, der als Dokument in Ihrem Drive gespeichert wird.",
   "flows.template.research.name": "Eine Frage im Arbeitsbereich untersuchen",
   "flows.template.research.step1": "Zum Start eine Frage eingeben",
   "flows.template.research.step2": "Die Frage in der Wissensdatenbank des Arbeitsbereichs untersuchen",
   "flows.template.research.step3": "Der Bericht ist ein Dokument mit Quellenangaben",
-  "flows.template.reviewed-announcement.description": "Geben Sie dem Organisationsagenten ein Ziel und wählen Sie einen internen Chatbereich aus. Zur geplanten Zeit entwirft der Agent eine Ankündigung, die die zuständige Person vor der Veröffentlichung prüft.",
+  "flows.template.reviewed-announcement.description":
+    "Geben Sie dem Organisationsagenten ein Ziel und wählen Sie einen internen Chatbereich aus. Zur geplanten Zeit entwirft der Agent eine Ankündigung, die die zuständige Person vor der Veröffentlichung prüft.",
   "flows.template.reviewed-announcement.name": "Wöchentliche Ankündigung für einen Bereich prüfen",
   "flows.template.reviewed-announcement.step1": "Nach wöchentlichem Zeitplan starten",
   "flows.template.reviewed-announcement.step2": "Eine Ankündigung auf Grundlage Ihres Ziels entwerfen",
   "flows.template.reviewed-announcement.step3": "Vor der Veröffentlichung im Bereich die zuständige Person fragen",
-  "flows.template.summarize.description": "Fügen Sie beim Start einen längeren Text ein. Die Zusammenfassung wird als neues Dokument in Ihrem Drive gespeichert.",
+  "flows.template.summarize.description":
+    "Fügen Sie beim Start einen längeren Text ein. Die Zusammenfassung wird als neues Dokument in Ihrem Drive gespeichert.",
   "flows.template.summarize.name": "Text in einem Dokument zusammenfassen",
   "flows.template.summarize.step1": "Zum Start einen Text eingeben",
   "flows.template.summarize.step2": "Text zusammenfassen",
   "flows.template.summarize.step3": "Dokument mit der Zusammenfassung erstellen",
-  "flows.template.watch-sources-weekly.description": "Jeden Montagmorgen werden Aktualisierungen über einen verbundenen Such- oder Extraktionsdienst abgerufen. Die wichtigsten Änderungen werden mit Quellenangaben zusammengefasst und als Dokument in Ihrem Drive gespeichert.",
+  "flows.template.watch-sources-weekly.description":
+    "Jeden Montagmorgen werden Aktualisierungen über einen verbundenen Such- oder Extraktionsdienst abgerufen. Die wichtigsten Änderungen werden mit Quellenangaben zusammengefasst und als Dokument in Ihrem Drive gespeichert.",
   "flows.template.watch-sources-weekly.name": "Diese Quellen wöchentlich prüfen",
   "flows.template.watch-sources-weekly.step1": "Jeden Montag um 09:00 Uhr starten",
   "flows.template.watch-sources-weekly.step2": "Inhalte vom verbundenen externen Such- oder Lesedienst abrufen",
@@ -2292,7 +2476,8 @@ export default {
   "flows.templates.useNamed": "Vorlage „{name}“ verwenden",
   "flows.test.event": "Daten für die Ausführung",
   "flows.test.fixFirst": "Zuerst die gefundenen Probleme beheben",
-  "flows.test.lead": "Dieser Entwurf wird einmal ausgeführt. Wo möglich, zeigen die Schritte nur eine Vorschau. Andere Schritte warten vor der tatsächlichen Ausführung auf Ihre Bestätigung.",
+  "flows.test.lead":
+    "Dieser Entwurf wird einmal ausgeführt. Wo möglich, zeigen die Schritte nur eine Vorschau. Andere Schritte warten vor der tatsächlichen Ausführung auf Ihre Bestätigung.",
   "flows.test.pick": "Wählen Sie im Diagramm eine Karte aus, um ihre Ein- und Ausgaben zu sehen.",
   "flows.test.sample": "Beispielereignis",
   "flows.test.start": "Testlauf starten",
@@ -2317,11 +2502,13 @@ export default {
   "flows.trace.heading": "Einheitliche Trace-Zeitleiste",
   "flows.trace.hopCount": "{count, plural, one {# Hop} other {# Hops}}",
   "flows.trace.hopsHeading": "Hops in zeitlicher Reihenfolge",
-  "flows.trace.lead": "Ein verteiltes W3C-traceparent verbindet Ablaufschritte und externe HTTP/MCP/A2A/CloudEvents-Aufrufe. Dazu sehen Sie die Zeiten je Phase, betroffene externe Datensätze und die angegebenen prozesssteuernden Systeme.",
+  "flows.trace.lead":
+    "Ein verteiltes W3C-traceparent verbindet Ablaufschritte und externe HTTP/MCP/A2A/CloudEvents-Aufrufe. Dazu sehen Sie die Zeiten je Phase, betroffene externe Datensätze und die angegebenen prozesssteuernden Systeme.",
   "flows.trace.loading": "Zeitleiste des verteilten Trace wird geladen…",
   "flows.trace.noHops": "Für diesen Trace wurden keine einzelnen Spans erfasst.",
   "flows.trace.recentList": "Aktuelle lesbare Traces",
-  "flows.trace.redactedCount": "{count, plural, one {# eingeschränkter Span ausgeblendet} other {# eingeschränkte Spans ausgeblendet}}",
+  "flows.trace.redactedCount":
+    "{count, plural, one {# eingeschränkter Span ausgeblendet} other {# eingeschränkte Spans ausgeblendet}}",
   "flows.trace.searchButton": "Trace öffnen",
   "flows.trace.searchLabel": "Trace über Trace-ID oder Korrelations-ID suchen",
   "flows.trace.searchPlaceholder": "W3C-traceId, traceparent oder Korrelations-ID einfügen…",
@@ -2336,7 +2523,8 @@ export default {
   "flows.type.number": "Zahl",
   "flows.type.string": "Text",
   "flows.versions.draft": "Entwurf",
-  "flows.versions.lead": "Jedes Speichern erstellt eine Version. Die aktive Version läuft, bis eine andere geprüft und aktiviert wird.",
+  "flows.versions.lead":
+    "Jedes Speichern erstellt eine Version. Die aktive Version läuft, bis eine andere geprüft und aktiviert wird.",
   "flows.versions.runs": "Läuft",
   "flows.versions.verified": "Geprüft",
   "flows.webhook.copied": "Kopiert",
@@ -2349,21 +2537,26 @@ export default {
   "flows.webhook.encoding": "Kodierung des Hashwerts",
   "flows.webhook.encoding.base64": "Base64",
   "flows.webhook.encoding.hex": "Hexadezimal (hex)",
-  "flows.webhook.hmacHint.provider": "Prüft einen anbieterspezifischen HMAC-SHA256-Header (z. B. X-Hub-Signature-256 von GitHub) anhand der unveränderten Rohdaten der Anfrage.",
-  "flows.webhook.hmacHint.standard": "Prüft webhook-id, webhook-timestamp (±5 Min.) und die HMAC-SHA256-Signatur webhook-signature im Format v1,<base64> mit Schutz vor Replay-Angriffen.",
+  "flows.webhook.hmacHint.provider":
+    "Prüft einen anbieterspezifischen HMAC-SHA256-Header (z. B. X-Hub-Signature-256 von GitHub) anhand der unveränderten Rohdaten der Anfrage.",
+  "flows.webhook.hmacHint.standard":
+    "Prüft webhook-id, webhook-timestamp (±5 Min.) und die HMAC-SHA256-Signatur webhook-signature im Format v1,<base64> mit Schutz vor Replay-Angriffen.",
   "flows.webhook.hmacMode": "Signaturprüfung",
   "flows.webhook.hmacMode.provider": "Anbieter-HMAC (benutzerdefinierter Header)",
   "flows.webhook.hmacMode.standard": "Standard Webhooks (empfohlen)",
   "flows.webhook.lastTriggered": "Zuletzt ausgelöst: {when}",
-  "flows.webhook.lead": "Drittanbieterdienste können diesen Ablauf ohne Anmeldung bei Open Workspace auslösen, indem sie signierte JSON-Nutzdaten an die eindeutige URL senden.",
+  "flows.webhook.lead":
+    "Drittanbieterdienste können diesen Ablauf ohne Anmeldung bei Open Workspace auslösen, indem sie signierte JSON-Nutzdaten an die eindeutige URL senden.",
   "flows.webhook.maxBodyBytes": "Maximale Größe des Anfragetexts (Byte)",
   "flows.webhook.payloadSchema": "JSON Schema der Nutzdaten",
-  "flows.webhook.payloadSchemaHint": "Vor dem Start wird der eingehende JSON-Text anhand dieses Schemas geprüft. Deklarierte Eigenschaften stehen in späteren Schritten als Variablen zur Verfügung.",
+  "flows.webhook.payloadSchemaHint":
+    "Vor dem Start wird der eingehende JSON-Text anhand dieses Schemas geprüft. Deklarierte Eigenschaften stehen in späteren Schritten als Variablen zur Verfügung.",
   "flows.webhook.placeholder.replayIdHeader": "X-Delivery-Id",
   "flows.webhook.placeholder.signatureHeader": "X-Hub-Signature-256",
   "flows.webhook.placeholder.signaturePrefix": "sha256=",
   "flows.webhook.placeholder.timestampHeader": "X-Request-Timestamp",
-  "flows.webhook.policyDisabledLead": "Die Richtlinie Ihrer Organisation oder Abteilung verhindert derzeit das Erstellen oder Auslösen eingehender Webhooks.",
+  "flows.webhook.policyDisabledLead":
+    "Die Richtlinie Ihrer Organisation oder Abteilung verhindert derzeit das Erstellen oder Auslösen eingehender Webhooks.",
   "flows.webhook.policyDisabledTitle": "Eingehende Webhooks sind durch eine Richtlinie deaktiviert",
   "flows.webhook.rateLimit": "Ratenlimit (Anfragen/Min.)",
   "flows.webhook.replayIdHeader": "ID-Header für Replay-Schutz (optional)",
@@ -2372,12 +2565,14 @@ export default {
   "flows.webhook.runAs": "Ablauf ausführen als",
   "flows.webhook.runAs.owner": "Inhaber des Ablaufs",
   "flows.webhook.runAs.serviceAccount": "Dienstkonto der Organisation",
-  "flows.webhook.runAsHint": "Der ausgelöste Ablauf wird immer als Inhaber des Ablaufs oder mit einem von der Administration gewählten Dienstkonto ausgeführt, nie als externer Aufrufer.",
+  "flows.webhook.runAsHint":
+    "Der ausgelöste Ablauf wird immer als Inhaber des Ablaufs oder mit einem von der Administration gewählten Dienstkonto ausgeführt, nie als externer Aufrufer.",
   "flows.webhook.runningAs": "Ausführung ausschließlich als {name}",
   "flows.webhook.save": "Webhook-Einstellungen speichern",
   "flows.webhook.saved": "Webhook-Einstellungen gespeichert.",
   "flows.webhook.secretHidden": "Signaturgeheimnis eingerichtet (verschlüsselt und verborgen)",
-  "flows.webhook.secretOnceNotice": "Kopieren Sie das Signaturgeheimnis jetzt und hinterlegen Sie es im externen Dienst. Es wird verschlüsselt auf dem Server gespeichert und nie wieder angezeigt.",
+  "flows.webhook.secretOnceNotice":
+    "Kopieren Sie das Signaturgeheimnis jetzt und hinterlegen Sie es im externen Dienst. Es wird verschlüsselt auf dem Server gespeichert und nie wieder angezeigt.",
   "flows.webhook.secretOnceTitle": "Signaturgeheimnis (nur einmal sichtbar)",
   "flows.webhook.serviceAccount": "Dienstkonto",
   "flows.webhook.signatureHeader": "Signaturheader",
@@ -2388,6 +2583,7 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "Zeitstempelheader (optional)",
   "flows.webhook.url": "Webhook-URL",
-  "flows.webhook.urlHint": "Senden Sie HTTP-POST-Anfragen mit JSON-Text und gültigen HMAC-Signaturheadern an diese Adresse.",
+  "flows.webhook.urlHint":
+    "Senden Sie HTTP-POST-Anfragen mit JSON-Text und gültigen HMAC-Signaturheadern an diese Adresse.",
   "flows.event.files.publiclink.changed": "Der öffentliche Link einer Datei ändert sich",
 };

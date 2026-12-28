@@ -17,8 +17,8 @@
 //
 // Usage: node scripts/boundaries.mjs [root]
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { join, posix, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { registeredImport } from "./modules.mjs";
 import { workspacePackages } from "./workspace.mjs";
 
@@ -51,12 +51,13 @@ const an = (word) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 
 /** Why `from` may not depend on `to`, or nothing when it may. */
 function refusal(from, to) {
-  if (from.side !== "both" && to.side !== "both" && from.side !== to.side) return `${an(from.side)} package depends on ${an(to.side)} package`;
+  if (from.side !== "both" && to.side !== "both" && from.side !== to.side)
+    return `${an(from.side)} package depends on ${an(to.side)} package`;
   const allowed = {
     "public client": [],
-    "core": [],
-    "intl": ["core"],
-    "contracts": ["core"],
+    core: [],
+    intl: ["core"],
+    contracts: ["core"],
     "client core": ["core", "intl"],
     "server core": ["core", "intl"],
     "database layer": ["core", "intl", "server core", "contracts", "module server"],
@@ -67,20 +68,40 @@ function refusal(from, to) {
     connector: ["core", "intl", "server core", "contracts"],
     "interface pack": ["core", "intl", "client core"],
     "web app": ["core", "intl", "client core", "contracts", "module client", "interface pack"],
-    "server entry": ["core", "intl", "server core", "contracts", "database layer", "protocol adapter", "module server", "connector", "engine"],
+    "server entry": [
+      "core",
+      "intl",
+      "server core",
+      "contracts",
+      "database layer",
+      "protocol adapter",
+      "module server",
+      "connector",
+      "engine",
+    ],
   }[from.kind];
   if (!allowed.includes(to.kind)) return `${an(from.kind)} may not depend on ${an(to.kind)}`;
   // A module's sides may use its own contracts; one module never reaches into another.
-  if ((from.kind === "module client" || from.kind === "module server") && to.kind === "contracts" && to.module !== from.module) return "a module may not depend on another module";
+  if (
+    (from.kind === "module client" || from.kind === "module server") &&
+    to.kind === "contracts" &&
+    to.module !== from.module
+  )
+    return "a module may not depend on another module";
   return undefined;
 }
 
 function walk(directory, out = []) {
   for (const name of readdirSync(join(root, directory))) {
-    if (name === "node_modules" || /^(engines|apps\/desktop)$/.test(directory) && (name === "target" || name === "dist")) continue;
+    if (
+      name === "node_modules" ||
+      (/^(engines|apps\/desktop)$/.test(directory) && (name === "target" || name === "dist"))
+    )
+      continue;
     const path = posix.join(directory, name);
-    if (statSync(join(root, path)).isDirectory()) { if (name !== "icons") walk(path, out); }
-    else if (/\.(ts|tsx)$/.test(name)) out.push(path);
+    if (statSync(join(root, path)).isDirectory()) {
+      if (name !== "icons") walk(path, out);
+    } else if (/\.(ts|tsx)$/.test(name)) out.push(path);
   }
   return out;
 }
@@ -91,9 +112,18 @@ const listed = workspacePackages(root);
 const packages = new Map();
 for (const dir of listed) {
   const where = kindOf(dir);
-  if (!where) { problems.push(`${dir}: a package in a place that has no rules (pnpm-workspace.yaml)`); continue; }
+  if (!where) {
+    problems.push(`${dir}: a package in a place that has no rules (pnpm-workspace.yaml)`);
+    continue;
+  }
   const manifest = JSON.parse(readFileSync(join(root, dir, "package.json"), "utf8"));
-  packages.set(manifest.name, { ...where, dir, name: manifest.name, manifest, deps: Object.keys(manifest.dependencies ?? {}).filter((name) => name.startsWith(SCOPE)) });
+  packages.set(manifest.name, {
+    ...where,
+    dir,
+    name: manifest.name,
+    manifest,
+    deps: Object.keys(manifest.dependencies ?? {}).filter((name) => name.startsWith(SCOPE)),
+  });
 }
 const byDir = [...packages.values()].sort((a, b) => b.dir.length - a.dir.length);
 const ownerOf = (file) => byDir.find((entry) => file.startsWith(`${entry.dir}/`));
@@ -102,9 +132,13 @@ const ownerOf = (file) => byDir.find((entry) => file.startsWith(`${entry.dir}/`)
 for (const entry of packages.values()) {
   for (const name of entry.deps) {
     const to = packages.get(name);
-    if (!to) { problems.push(`${entry.dir}/package.json: depends on ${name}, which is not a package of the workspace`); continue; }
+    if (!to) {
+      problems.push(`${entry.dir}/package.json: depends on ${name}, which is not a package of the workspace`);
+      continue;
+    }
     const why = refusal(entry, to);
-    if (why) problems.push(`${entry.dir}/package.json: ${entry.name} (${entry.kind}) depends on ${name} (${to.kind}): ${why}`);
+    if (why)
+      problems.push(`${entry.dir}/package.json: ${entry.name} (${entry.kind}) depends on ${name} (${to.kind}): ${why}`);
   }
 }
 
@@ -112,7 +146,10 @@ for (const entry of packages.values()) {
 const state = new Map();
 function visit(name, path) {
   if (state.get(name) === "done") return;
-  if (state.get(name) === "open") { problems.push(`a cycle: ${[...path.slice(path.indexOf(name)), name].join(" -> ")}`); return; }
+  if (state.get(name) === "open") {
+    problems.push(`a cycle: ${[...path.slice(path.indexOf(name)), name].join(" -> ")}`);
+    return;
+  }
   state.set(name, "open");
   for (const next of packages.get(name)?.deps ?? []) if (packages.has(next)) visit(next, [...path, name]);
   state.set(name, "done");
@@ -126,10 +163,15 @@ const exported = (entry, subpath) => {
   if (typeof exports === "string") return subpath === ".";
   return Object.hasOwn(exports, subpath);
 };
-const places = ["platform", "modules", "protocols", "connectors", "interfaces", "apps", "packages", "engines"].filter((directory) => existsSync(join(root, directory)));
+const places = ["platform", "modules", "protocols", "connectors", "interfaces", "apps", "packages", "engines"].filter(
+  (directory) => existsSync(join(root, directory)),
+);
 for (const file of places.flatMap((directory) => walk(directory))) {
   const from = ownerOf(file);
-  if (!from) { problems.push(`${file}: code outside any package`); continue; }
+  if (!from) {
+    problems.push(`${file}: code outside any package`);
+    continue;
+  }
   const text = readFileSync(join(root, file), "utf8");
   for (const [, specifier] of text.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)["']([^"']+)["']/g)) {
     if (specifier.startsWith(".")) {
@@ -137,21 +179,28 @@ for (const file of places.flatMap((directory) => walk(directory))) {
       if (!target.startsWith(`${from.dir}/`)) {
         const to = ownerOf(target);
         if (!to || refusal(from, to) || !registeredImport(file, target, to.dir, to.manifest))
-          problems.push(`${file}: imports ${specifier}, outside ${from.name}. Use the package's name and what it exports`);
+          problems.push(
+            `${file}: imports ${specifier}, outside ${from.name}. Use the package's name and what it exports`,
+          );
       }
     } else if (specifier.startsWith(SCOPE)) {
       const name = specifier.split("/").slice(0, 2).join("/");
       const subpath = `.${specifier.slice(name.length)}`;
       const to = packages.get(name);
       if (!to) problems.push(`${file}: imports ${specifier}, and there is no package ${name}`);
-      else if (!from.deps.includes(name)) problems.push(`${file}: imports ${name}, which ${from.dir}/package.json does not declare${refusal(from, to) ? `, and may not: ${refusal(from, to)}` : ""}`);
+      else if (!from.deps.includes(name))
+        problems.push(
+          `${file}: imports ${name}, which ${from.dir}/package.json does not declare${refusal(from, to) ? `, and may not: ${refusal(from, to)}` : ""}`,
+        );
       else if (!exported(to, subpath)) problems.push(`${file}: imports ${specifier}, which ${name} does not export`);
     }
   }
 }
 
 if (problems.length) {
-  console.error(`${problems.length} boundar${problems.length === 1 ? "y is" : "ies are"} crossed:\n  ${problems.join("\n  ")}`);
+  console.error(
+    `${problems.length} boundar${problems.length === 1 ? "y is" : "ies are"} crossed:\n  ${problems.join("\n  ")}`,
+  );
   process.exit(1);
 }
 console.log(`Boundaries hold: ${packages.size} packages.`);

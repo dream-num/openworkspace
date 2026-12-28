@@ -1,5 +1,3 @@
-import { SelectControl } from "../ui/Select";
-import { useEffect, useId, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import {
   labelsForFeedbackCategory,
   PRODUCT_FEEDBACK_CAPABILITIES,
@@ -7,20 +5,22 @@ import {
   PRODUCT_FEEDBACK_DESCRIPTION_MAX,
   PRODUCT_FEEDBACK_SUMMARY_MAX,
   sanitizeFeedbackPagePath,
-  type ProductFeedbackCategory,
-  type ProductFeedbackIssue,
 } from "@open-workspace/core/product-feedback";
+import type { ProductFeedbackCategory, ProductFeedbackIssue } from "@open-workspace/core/product-feedback";
+import { useEffect, useId, useRef, useState } from "react";
+import type { FormEvent, PointerEvent } from "react";
 import { callCapability } from "../capabilities";
 import { useLocale, useT } from "../i18n";
 import { errorText } from "../shell";
 import { CircleCheckBig, Highlighter, MessageSquarePlus, ShieldCheck, Square, Trash2, Undo2, X } from "../ui/icons";
+import { SelectControl } from "../ui/Select";
 import {
   captureViewportToCanvas,
   FEEDBACK_CANVAS_HEIGHT,
   FEEDBACK_CANVAS_WIDTH,
   renderSnapshotWithAnnotations,
-  type FeedbackAnnotation,
 } from "./capture";
+import type { FeedbackAnnotation } from "./capture";
 import "./feedback.css";
 
 /*
@@ -28,13 +28,7 @@ import "./feedback.css";
  * (BP82; RD.3, RDY-BP-003, RDY-BP-AT-02).
  */
 
-export default function FeedbackDialog({
-  pagePath,
-  onClose,
-}: {
-  pagePath: string;
-  onClose: () => void;
-}) {
+export default function FeedbackDialog({ pagePath, onClose }: { pagePath: string; onClose: () => void }) {
   const t = useT();
   const locale = useLocale();
   const titleId = useId();
@@ -135,7 +129,9 @@ export default function FeedbackDialog({
     drawingRef.current = null;
     try {
       canvas.releasePointerCapture?.(event.pointerId);
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
     const point = canvasPoint(event);
     const dx = point.x - start.startX;
     const dy = point.y - start.startY;
@@ -183,6 +179,7 @@ export default function FeedbackDialog({
   }
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Mouse dismissal is limited to the backdrop. Escape is handled by the window listener.
     <div
       className="ow-fb-backdrop"
       data-feedback-dialog="true"
@@ -192,6 +189,7 @@ export default function FeedbackDialog({
     >
       <div
         className="ow-fb-dialog"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The feedback overlay owns its backdrop and nested annotation keyboard handling.
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -200,7 +198,7 @@ export default function FeedbackDialog({
         <header className="ow-fb-header">
           <div className="ow-fb-title-wrap">
             <span className="ow-fb-title-icon" aria-hidden="true">
-              <MessageSquarePlus size={20}/>
+              <MessageSquarePlus size={20} />
             </span>
             <h2 id={titleId}>{t("workspace.productFeedback.title")}</h2>
           </div>
@@ -211,7 +209,7 @@ export default function FeedbackDialog({
             title={t("workspace.close")}
             onClick={onClose}
           >
-            <X size={20}/>
+            <X size={20} />
           </button>
         </header>
 
@@ -220,12 +218,14 @@ export default function FeedbackDialog({
             <div className="ow-fb-body">
               <div className="ow-fb-confirm" data-testid="feedback-confirmation">
                 <div className="ow-fb-confirm-head">
-                  <CircleCheckBig size={24}/>
+                  <CircleCheckBig size={24} />
                   <strong>{t("workspace.productFeedback.sentTitle")}</strong>
                 </div>
                 <p className="ow-fb-lead">{t("workspace.productFeedback.sentLead")}</p>
                 <div className="ow-fb-labels">
-                  <span className="ow-fb-badge" data-testid="feedback-created-id">{created.id}</span>
+                  <span className="ow-fb-badge" data-testid="feedback-created-id">
+                    {created.id}
+                  </span>
                   {created.labels.map((label) => (
                     <span key={label} className="ow-fb-badge" data-testid={`feedback-label-${label}`}>
                       {label}
@@ -318,7 +318,7 @@ export default function FeedbackDialog({
                         onClick={() => setTool("redact")}
                         data-testid="feedback-tool-redact"
                       >
-                        <Square size={14}/>
+                        <Square size={14} />
                         <span>{t("workspace.productFeedback.toolRedact")}</span>
                       </button>
                       <button
@@ -328,7 +328,7 @@ export default function FeedbackDialog({
                         onClick={() => setTool("highlight")}
                         data-testid="feedback-tool-highlight"
                       >
-                        <Highlighter size={14}/>
+                        <Highlighter size={14} />
                         <span>{t("workspace.productFeedback.toolHighlight")}</span>
                       </button>
                       <button
@@ -338,7 +338,7 @@ export default function FeedbackDialog({
                         onClick={() => setAnnotations((prev) => prev.slice(0, -1))}
                         data-testid="feedback-canvas-undo"
                       >
-                        <Undo2 size={14}/>
+                        <Undo2 size={14} />
                         <span>{t("workspace.productFeedback.undo")}</span>
                       </button>
                       <button
@@ -348,7 +348,7 @@ export default function FeedbackDialog({
                         onClick={() => setAnnotations([])}
                         data-testid="feedback-canvas-reset"
                       >
-                        <Trash2 size={14}/>
+                        <Trash2 size={14} />
                         <span>{t("workspace.productFeedback.reset")}</span>
                       </button>
                     </div>
@@ -394,7 +394,7 @@ export default function FeedbackDialog({
 
               <details className="ow-fb-privacy" data-testid="feedback-privacy-summary">
                 <summary>
-                  <ShieldCheck size={16}/>
+                  <ShieldCheck size={16} />
                   <span>{t("workspace.productFeedback.whatWillBeSent")}</span>
                 </summary>
                 <ul className="ow-fb-privacy-list">
@@ -431,7 +431,11 @@ export default function FeedbackDialog({
                 </ul>
               </details>
 
-              {error && <p className="ow-fb-error" role="alert">{error}</p>}
+              {error && (
+                <p className="ow-fb-error" role="alert">
+                  {error}
+                </p>
+              )}
             </div>
 
             <footer className="ow-fb-footer">

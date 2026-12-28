@@ -12,5 +12,6 @@ export default {
   "drive.creation.kind.folder": "Ordner",
   "drive.creation.kind.upload": "Datei hochladen",
   "drive.nearby.off": "Ihre Organisation erlaubt es nicht, Dateien von Computern in der Nähe zu holen.",
-  "drive.approvals.categoryUnavailable": "Geschäftskategorien sind nicht verfügbar. Entfernen Sie die Kategorie und versuchen Sie es erneut."
+  "drive.approvals.categoryUnavailable":
+    "Geschäftskategorien sind nicht verfügbar. Entfernen Sie die Kategorie und versuchen Sie es erneut.",
 };

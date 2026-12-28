@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
 import { call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 /*
  * Retention rules and legal holds (BP21; RET-001 to RET-006, RET-AT-01 to RET-AT-03), as an organization
@@ -9,7 +9,9 @@ import { call, closeAccounts, prepareAccounts, visit, workIn } from "./support/a
  * is allowed again, checks mobile layout overflow, and deletes the rule.
  */
 
-test("an administrator configures retention rules, places and releases a legal hold, and verifies policy deletion checks in Admin", async ({ browser }) => {
+test("an administrator configures retention rules, places and releases a legal hold, and verifies policy deletion checks in Admin", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;
@@ -92,9 +94,15 @@ test("an administrator configures retention rules, places and releases a legal h
     await expect(verdict).toContainText("Blocked by active legal hold");
     await expect(verdict).toContainText("Preserve Chat messages for legal review");
 
-    const prefs = await call<{ preferences: { uiLocale: { version: number } } }>(hedy, "localization.preferences.get", {});
+    const prefs = await call<{ preferences: { uiLocale: { version: number } } }>(
+      hedy,
+      "localization.preferences.get",
+      {},
+    );
     const version = prefs.preferences.uiLocale.version;
-    await call(hedy, "localization.preferences.update", { changes: { uiLocale: { value: "ja-JP", expectedVersion: version } } });
+    await call(hedy, "localization.preferences.update", {
+      changes: { uiLocale: { value: "ja-JP", expectedVersion: version } },
+    });
     await hedy.reload();
     await hedy.getByLabel("リソース ID", { exact: true }).fill("msg-100");
     await hedy.getByRole("button", { name: "ポリシーを確認", exact: true }).click();

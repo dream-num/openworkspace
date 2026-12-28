@@ -1,18 +1,19 @@
-import { useEffect, useState, type FormEvent } from "react";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import {
-  DEFAULT_RESOURCE_SUBSCRIPTION,
-  type CommentNotificationLevel,
-  type EditNotificationLevel,
-  type ResourceNotificationSubscription,
+import { DEFAULT_RESOURCE_SUBSCRIPTION } from "@open-workspace/core/notification";
+import type {
+  CommentNotificationLevel,
+  EditNotificationLevel,
+  ResourceNotificationSubscription,
 } from "@open-workspace/core/notification";
-import { LoadingBar } from "../ui/LoadingBar";
+import { useId, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { callCapability } from "../capabilities.ts";
 import { Dialog } from "../home/dialogs.tsx";
 import { useT } from "../i18n/index.ts";
+import { LoadingBar } from "../ui/LoadingBar";
 import "./file-notifications.css";
 
-const messageOf = (error: unknown) => error instanceof Error ? error.message : String(error);
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export interface FileNotificationDialogProps {
   /** Identifier of the Drive file whose comment and edit notification levels are configured. */
@@ -27,6 +28,7 @@ export interface FileNotificationDialogProps {
  * Comments (All comments / Comments for you / None) and Edits (Added or removed content / None).
  */
 export function FileNotificationDialog({ fileId, onClose, onSaved }: FileNotificationDialogProps) {
+  const controlId = useId();
   const t = useT();
   const [comments, setComments] = useState<CommentNotificationLevel>(DEFAULT_RESOURCE_SUBSCRIPTION.comments);
   const [edits, setEdits] = useState<EditNotificationLevel>(DEFAULT_RESOURCE_SUBSCRIPTION.edits);
@@ -52,7 +54,9 @@ export function FileNotificationDialog({ fileId, onClose, onSaved }: FileNotific
         setLoading(false);
       },
     );
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [fileId]);
 
   async function save(event: FormEvent) {
@@ -76,64 +80,88 @@ export function FileNotificationDialog({ fileId, onClose, onSaved }: FileNotific
     }
   }
 
-  return <Dialog className="ow-file-notif" title={t("workspace.fileNotifications.title")} onClose={() => { if (!saving) onClose(); }}>
-    <form className="ow-file-notif-form" onSubmit={save}>
-      {loading && <LoadingBar/>}
-      <div className="ow-file-notif-group" role="radiogroup" aria-labelledby={`file-notif-comments-label-${fileId}`}>
-        <h3 id={`file-notif-comments-label-${fileId}`}>{t("workspace.fileNotifications.comments")}</h3>
-        {(["all", "yours", "none"] as const).map((level) => (
-          <label key={level} className="ow-file-notif-option">
-            <input
-              type="radio"
-              name={`file-notif-comments-${fileId}`}
-              value={level}
-              checked={comments === level}
-              disabled={loading || saving}
-              onChange={() => setComments(level)}
-            />
-            <span className="ow-file-notif-option-text">
-              <strong>{t(`workspace.fileNotifications.comments.${level}`)}</strong>
-              <small>{t(`workspace.fileNotifications.comments.${level}.hint`)}</small>
-            </span>
-          </label>
-        ))}
-      </div>
-
-      <div className="ow-file-notif-group" role="radiogroup" aria-labelledby={`file-notif-edits-label-${fileId}`}>
-        <h3 id={`file-notif-edits-label-${fileId}`}>{t("workspace.fileNotifications.edits")}</h3>
-        {(["all", "none"] as const).map((level) => (
-          <label key={level} className="ow-file-notif-option">
-            <input
-              type="radio"
-              name={`file-notif-edits-${fileId}`}
-              value={level}
-              checked={edits === level}
-              disabled={loading || saving}
-              onChange={() => setEdits(level)}
-            />
-            <span className="ow-file-notif-option-text">
-              <strong>{t(`workspace.fileNotifications.edits.${level}`)}</strong>
-              <small>{t(`workspace.fileNotifications.edits.${level}.hint`)}</small>
-            </span>
-          </label>
-        ))}
-      </div>
-
-      {error && <p className="error" role="alert">{error}</p>}
-
-      <div className="ow-file-notif-footer">
-        <a className="ow-file-notif-link" href="#/notifications/settings" onClick={onClose}>
-          {t("workspace.fileNotifications.globalSettings")}
-        </a>
-        <div className="ow-file-notif-actions">
-          <button type="button" className="text-button" disabled={saving} onClick={onClose}>
-            {t("workspace.cancel")}
-          </button>
-          <button type="submit" className="primary" disabled={loading || saving}>
-            {t("workspace.fileNotifications.ok")}
-          </button>
+  return (
+    <Dialog
+      className="ow-file-notif"
+      title={t("workspace.fileNotifications.title")}
+      onClose={() => {
+        if (!saving) onClose();
+      }}
+    >
+      <form className="ow-file-notif-form" onSubmit={save}>
+        {loading && <LoadingBar />}
+        <div className="ow-file-notif-group" role="radiogroup" aria-labelledby={`file-notif-comments-label-${fileId}`}>
+          <h3 id={`file-notif-comments-label-${fileId}`}>{t("workspace.fileNotifications.comments")}</h3>
+          {(["all", "yours", "none"] as const).map((level) => (
+            <label
+              aria-labelledby={`${controlId}-comments-${level}-label`}
+              htmlFor={`${controlId}-comments-${level}`}
+              key={level}
+              className="ow-file-notif-option"
+            >
+              <input
+                id={`${controlId}-comments-${level}`}
+                type="radio"
+                name={`file-notif-comments-${fileId}`}
+                value={level}
+                checked={comments === level}
+                disabled={loading || saving}
+                onChange={() => setComments(level)}
+              />
+              <span id={`${controlId}-comments-${level}-label`} className="ow-file-notif-option-text">
+                <strong>{t(`workspace.fileNotifications.comments.${level}`)}</strong>
+                <small>{t(`workspace.fileNotifications.comments.${level}.hint`)}</small>
+              </span>
+            </label>
+          ))}
         </div>
-      </div>
-    </form>
-  </Dialog>;
+
+        <div className="ow-file-notif-group" role="radiogroup" aria-labelledby={`file-notif-edits-label-${fileId}`}>
+          <h3 id={`file-notif-edits-label-${fileId}`}>{t("workspace.fileNotifications.edits")}</h3>
+          {(["all", "none"] as const).map((level) => (
+            <label
+              aria-labelledby={`${controlId}-edits-${level}-label`}
+              htmlFor={`${controlId}-edits-${level}`}
+              key={level}
+              className="ow-file-notif-option"
+            >
+              <input
+                id={`${controlId}-edits-${level}`}
+                type="radio"
+                name={`file-notif-edits-${fileId}`}
+                value={level}
+                checked={edits === level}
+                disabled={loading || saving}
+                onChange={() => setEdits(level)}
+              />
+              <span id={`${controlId}-edits-${level}-label`} className="ow-file-notif-option-text">
+                <strong>{t(`workspace.fileNotifications.edits.${level}`)}</strong>
+                <small>{t(`workspace.fileNotifications.edits.${level}.hint`)}</small>
+              </span>
+            </label>
+          ))}
+        </div>
+
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <div className="ow-file-notif-footer">
+          <a className="ow-file-notif-link" href="#/notifications/settings" onClick={onClose}>
+            {t("workspace.fileNotifications.globalSettings")}
+          </a>
+          <div className="ow-file-notif-actions">
+            <button type="button" className="text-button" disabled={saving} onClick={onClose}>
+              {t("workspace.cancel")}
+            </button>
+            <button type="submit" className="primary" disabled={loading || saving}>
+              {t("workspace.fileNotifications.ok")}
+            </button>
+          </div>
+        </div>
+      </form>
+    </Dialog>
+  );
 }

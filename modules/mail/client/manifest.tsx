@@ -1,11 +1,14 @@
-import { lazy, useState } from "react";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { registerPersonAction } from "@open-workspace/client-core/people/actions";
 import { Mail } from "@open-workspace/client-core/ui/icons";
+import { lazy, useState } from "react";
 
-registerMessages("mail", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "mail",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 registerPersonAction({
   id: ["mail", "send"].join("."),
@@ -15,7 +18,7 @@ registerPersonAction({
   icon: Mail,
   available: async () => {
     const { mailApi } = await import("./api");
-    return (await mailApi.mailboxes()).some(box => box.rights.sendAs && box.state !== "reconnect");
+    return (await mailApi.mailboxes()).some((box) => box.rights.sendAs && box.state !== "reconnect");
   },
   applies: (entry) => (entry.kind === "person" || entry.kind === "group") && Boolean(entry.email),
   run: (entry) => {
@@ -29,7 +32,7 @@ const ChatRail = lazy(() => import("./MailSidebar"));
 // A copied Chat link and a new tab open standalone. Only a visit through Mail carries its rail.
 function MailCompanionRail() {
   const [fromMail] = useState(() => history.state?.mailRail === true);
-  return fromMail ? <ChatRail/> : null;
+  return fromMail ? <ChatRail /> : null;
 }
 
 /**
@@ -38,7 +41,7 @@ function MailCompanionRail() {
  */
 export const mail: AppManifest = {
   id: "mail",
-  composeShared: async draft => (await import("./sharedMail")).composeShared(draft),
+  composeShared: async (draft) => (await import("./sharedMail")).composeShared(draft),
   name: "Mail",
   color: "#d93025",
   icon: Mail,

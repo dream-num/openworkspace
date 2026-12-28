@@ -1,7 +1,11 @@
 import type { SignalingLive } from "@open-workspace/core/call-agent";
-import {
-  SIGNALING_ROUTE, signalingProtocols, signalingVersionOf,
-  type SignalingError, type SignalingEvent, type SignalingMethod, type SignalingPayloads, type SignalingServerMessage,
+import { SIGNALING_ROUTE, signalingProtocols, signalingVersionOf } from "@open-workspace/core/call-signaling";
+import type {
+  SignalingError,
+  SignalingEvent,
+  SignalingMethod,
+  SignalingPayloads,
+  SignalingServerMessage,
 } from "@open-workspace/core/call-signaling";
 
 /*
@@ -66,45 +70,76 @@ export interface Signaling {
   readonly endpointId: string;
   /** Resolves once the connection is open, and rejects when it could not be opened. */
   opened: Promise<void>;
-  request<Method extends SignalingMethod>(method: Method, payload: SignalingPayloads[Method]["request"], operationId?: string): Promise<SignalingPayloads[Method]["result"]>;
+  request<Method extends SignalingMethod>(
+    method: Method,
+    payload: SignalingPayloads[Method]["request"],
+    operationId?: string,
+  ): Promise<SignalingPayloads[Method]["result"]>;
   close(): void;
 }
 
 const browserSocket = (route: string, protocols: string[]): SignalingSocket =>
-  new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}${route}`, protocols) as unknown as SignalingSocket;
+  new WebSocket(
+    `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}${route}`,
+    protocols,
+  ) as unknown as SignalingSocket;
 const newId = () => globalThis.crypto.randomUUID();
 
 export function openSignaling(options: SignalingOptions): Signaling {
   const { timeoutMs = 10_000, id = newId } = options;
-  const socket = (options.socket ?? browserSocket)(options.guest ? `${SIGNALING_ROUTE}?guest=1` : SIGNALING_ROUTE, signalingProtocols.map(entry => entry.protocol));
-  const waiting = new Map<string, { resolve(result: unknown): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> }>();
+  const socket = (options.socket ?? browserSocket)(
+    options.guest ? `${SIGNALING_ROUTE}?guest=1` : SIGNALING_ROUTE,
+    signalingProtocols.map((entry) => entry.protocol),
+  );
+  const waiting = new Map<
+    string,
+    { resolve(result: unknown): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> }
+  >();
   let closed = false;
   let ended: SignalingError | undefined;
-  const lost = (): SignalingError => ({ code: "unavailable", message: "The connection to the call was lost.", retryable: true });
+  const lost = (): SignalingError => ({
+    code: "unavailable",
+    message: "The connection to the call was lost.",
+    retryable: true,
+  });
 
   function finish(error?: SignalingError) {
     if (closed) return;
     closed = true;
-    for (const [, request] of waiting) { clearTimeout(request.timer); request.reject(new SignalingRefused(error ?? lost())); }
+    for (const [, request] of waiting) {
+      clearTimeout(request.timer);
+      request.reject(new SignalingRefused(error ?? lost()));
+    }
     waiting.clear();
     options.onClosed(error);
   }
   const opened = new Promise<void>((resolve, reject) => {
     socket.onopen = () => resolve();
     socket.onerror = () => reject(new SignalingRefused(lost()));
-    socket.onclose = () => { reject(new SignalingRefused(ended ?? lost())); finish(ended); };
+    socket.onclose = () => {
+      reject(new SignalingRefused(ended ?? lost()));
+      finish(ended);
+    };
   });
   // A caller that does not wait for `opened` learns of a failure from its first request instead.
   opened.catch(() => undefined);
   socket.onmessage = (event) => {
     let message: SignalingServerMessage;
-    try { message = JSON.parse(String(event.data)) as SignalingServerMessage; } catch { return; }
+    try {
+      message = JSON.parse(String(event.data)) as SignalingServerMessage;
+    } catch {
+      return;
+    }
     if (!message || typeof message !== "object" || message.version !== signalingVersionOf(socket.protocol)) return;
     if ("event" in message) {
       if (message.event === "closed") ended = message.error;
       // A message this version does not know is passed over, as the protocol says of additions.
       else if (message.event === "changes" && Array.isArray(message.changes)) options.onChanges(message);
-      else if ((message as { event: string }).event === "live" && Array.isArray((message as unknown as SignalingLive).messages)) options.onLive?.(message as unknown as SignalingLive);
+      else if (
+        (message as { event: string }).event === "live" &&
+        Array.isArray((message as unknown as SignalingLive).messages)
+      )
+        options.onLive?.(message as unknown as SignalingLive);
       return;
     }
     const request = waiting.get(message.requestId);
@@ -116,7 +151,10 @@ export function openSignaling(options: SignalingOptions): Signaling {
   };
 
   const signaling: Signaling = {
-    mediaEpoch: options.mediaEpoch, callId: options.callId, endpointId: options.endpointId, opened,
+    mediaEpoch: options.mediaEpoch,
+    callId: options.callId,
+    endpointId: options.endpointId,
+    opened,
     async request(method, payload, operationId = id()) {
       await opened;
       if (closed) throw new SignalingRefused(ended ?? lost());
@@ -124,10 +162,23 @@ export function openSignaling(options: SignalingOptions): Signaling {
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
           waiting.delete(requestId);
-          reject(new SignalingRefused({ code: "unavailable", message: "The call did not answer in time.", retryable: true }));
+          reject(
+            new SignalingRefused({ code: "unavailable", message: "The call did not answer in time.", retryable: true }),
+          );
         }, timeoutMs);
         waiting.set(requestId, { resolve: resolve as (result: unknown) => void, reject, timer });
-        socket.send(JSON.stringify({ version: signalingVersionOf(socket.protocol), requestId, operationId, callId: options.callId, endpointId: options.endpointId, mediaEpoch: signaling.mediaEpoch, method, payload }));
+        socket.send(
+          JSON.stringify({
+            version: signalingVersionOf(socket.protocol),
+            requestId,
+            operationId,
+            callId: options.callId,
+            endpointId: options.endpointId,
+            mediaEpoch: signaling.mediaEpoch,
+            method,
+            payload,
+          }),
+        );
       });
     },
     close() {

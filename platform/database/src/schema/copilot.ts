@@ -1,12 +1,33 @@
-import type { ResourceRef } from "@open-workspace/core/resource";
-import type { PlaceMemoryCategory, PlaceMemoryKind, PlaceMemoryProvenance } from "@open-workspace/core/place-memory";
-import type { RunState, RunStep, RunTarget, RunTime, RunView } from "@open-workspace/copilot-contracts";
-import type { AgentFace, AgentPersona } from "@open-workspace/copilot-contracts";
-import type { UsedSkill } from "@open-workspace/core/skills";
 import type {
-  StoredActivity, StoredAgent, StoredDailyBriefing, StoredDevice, StoredDeviceTask, StoredFailure, StoredGem,
-  StoredInboxItem, StoredNote, StoredPlaceMemory, StoredResearchReport, StoredRun, StoredSession, StoredSkill, StoredSkillState, StoredWork,
+  RunState,
+  RunStep,
+  RunTarget,
+  RunTime,
+  RunView,
+  AgentFace,
+  AgentPersona,
+} from "@open-workspace/copilot-contracts";
+import type {
+  StoredActivity,
+  StoredAgent,
+  StoredDailyBriefing,
+  StoredDevice,
+  StoredDeviceTask,
+  StoredFailure,
+  StoredGem,
+  StoredInboxItem,
+  StoredNote,
+  StoredPlaceMemory,
+  StoredResearchReport,
+  StoredRun,
+  StoredSession,
+  StoredSkill,
+  StoredSkillState,
+  StoredWork,
 } from "@open-workspace/copilot-server/repository";
+import type { PlaceMemoryCategory, PlaceMemoryKind, PlaceMemoryProvenance } from "@open-workspace/core/place-memory";
+import type { ResourceRef } from "@open-workspace/core/resource";
+import type { UsedSkill } from "@open-workspace/core/skills";
 import { agentAccountsTable } from "./accounts.ts";
 import type { Migration } from "./migration.ts";
 
@@ -169,7 +190,13 @@ const skills = (big: string) => `
 export const copilotSkillTables = ["copilot_skills", "copilot_skill_states"] as const;
 
 /** The agents' work tables, in the order a move copies them (schema/index.ts). */
-export const copilotWorkTables = ["copilot_agent_work", "copilot_agent_inbox", "copilot_activity", "copilot_failures", "copilot_thread_notices"] as const;
+export const copilotWorkTables = [
+  "copilot_agent_work",
+  "copilot_agent_inbox",
+  "copilot_activity",
+  "copilot_failures",
+  "copilot_thread_notices",
+] as const;
 
 const threadNotices = (big: string) => `
   CREATE TABLE copilot_thread_notices (
@@ -307,58 +334,232 @@ const deviceTables = (big: string) => `
 `;
 
 export const copilotMigrations: Migration[] = [
-  { id: 300, name: "private notices in a person's agent conversation", sqlite: threadNotices("INTEGER"), postgres: threadNotices("BIGINT") },
+  {
+    id: 300,
+    name: "private notices in a person's agent conversation",
+    sqlite: threadNotices("INTEGER"),
+    postgres: threadNotices("BIGINT"),
+  },
   { id: 40, name: "Copilot's conversations and runs", sqlite: tables("INTEGER"), postgres: tables("BIGINT") },
   // How a run's prompt was given (V2, VOI-020): `voice` for one the person said, nothing for a typed one, which is
   // what every run kept before this step is.
-  { id: 41, name: "whether a Copilot prompt was spoken", sqlite: "ALTER TABLE copilot_runs ADD COLUMN input TEXT;", postgres: "ALTER TABLE copilot_runs ADD COLUMN input TEXT;" },
-  { id: 179, name: "people's Workspace Agents: their accounts, names, personas, faces and memory", sqlite: agents("INTEGER"), postgres: agents("BIGINT") },
-  { id: 184, name: "the Workspace Agents at work on their own: work, what changed, proposals, activity and failures", sqlite: work("INTEGER"), postgres: work("BIGINT") },
-  { id: 192, name: "the skills people write for their Workspace Agents, who turned them on, and the skills a run used", sqlite: skills("INTEGER"), postgres: skills("BIGINT") },
+  {
+    id: 41,
+    name: "whether a Copilot prompt was spoken",
+    sqlite: "ALTER TABLE copilot_runs ADD COLUMN input TEXT;",
+    postgres: "ALTER TABLE copilot_runs ADD COLUMN input TEXT;",
+  },
+  {
+    id: 179,
+    name: "people's Workspace Agents: their accounts, names, personas, faces and memory",
+    sqlite: agents("INTEGER"),
+    postgres: agents("BIGINT"),
+  },
+  {
+    id: 184,
+    name: "the Workspace Agents at work on their own: work, what changed, proposals, activity and failures",
+    sqlite: work("INTEGER"),
+    postgres: work("BIGINT"),
+  },
+  {
+    id: 192,
+    name: "the skills people write for their Workspace Agents, who turned them on, and the skills a run used",
+    sqlite: skills("INTEGER"),
+    postgres: skills("BIGINT"),
+  },
   // The time a run reads its prompt in and the expressions it worked out (G8, GLB-051): JSON text, read with the run.
   // Runs kept before this step have none, which is what a run that names no time is.
-  { id: 206, name: "the time a Copilot run reads its prompt in", sqlite: "ALTER TABLE copilot_runs ADD COLUMN run_time TEXT;", postgres: "ALTER TABLE copilot_runs ADD COLUMN run_time TEXT;" },
+  {
+    id: 206,
+    name: "the time a Copilot run reads its prompt in",
+    sqlite: "ALTER TABLE copilot_runs ADD COLUMN run_time TEXT;",
+    postgres: "ALTER TABLE copilot_runs ADD COLUMN run_time TEXT;",
+  },
   // Nobody can tell who wrote the notes kept before this step: a connected app may have. They stay information for the
   // agent until their person has it follow them (WSA-030).
-  { id: 883, name: "whether a Workspace Agent follows a note as its person's rule", sqlite: "ALTER TABLE copilot_agent_notes ADD COLUMN followed INTEGER NOT NULL DEFAULT 0;", postgres: "ALTER TABLE copilot_agent_notes ADD COLUMN followed INTEGER NOT NULL DEFAULT 0;" },
-  { id: 301, name: "original recordings of private agent messages", sqlite: "ALTER TABLE copilot_runs ADD COLUMN voice_blob TEXT;", postgres: "ALTER TABLE copilot_runs ADD COLUMN voice_blob TEXT;" },
-  { id: 306, name: "restore each personal agent account's committed profile name", sqlite: reconcileAgentNames, postgres: reconcileAgentNames },
+  {
+    id: 883,
+    name: "whether a Workspace Agent follows a note as its person's rule",
+    sqlite: "ALTER TABLE copilot_agent_notes ADD COLUMN followed INTEGER NOT NULL DEFAULT 0;",
+    postgres: "ALTER TABLE copilot_agent_notes ADD COLUMN followed INTEGER NOT NULL DEFAULT 0;",
+  },
+  {
+    id: 301,
+    name: "original recordings of private agent messages",
+    sqlite: "ALTER TABLE copilot_runs ADD COLUMN voice_blob TEXT;",
+    postgres: "ALTER TABLE copilot_runs ADD COLUMN voice_blob TEXT;",
+  },
+  {
+    id: 306,
+    name: "restore each personal agent account's committed profile name",
+    sqlite: reconcileAgentNames,
+    postgres: reconcileAgentNames,
+  },
   // AP3, step 6: what a person's agent proposes is a request of the request service, with a task that waits for it
   // (migration 250). Its own store goes, with what it held: nothing is kept for compatibility before the first release.
   {
-    id: 260, name: "Copilot's proposals move onto the request service", sqlite: "DROP TABLE copilot_proposals;", postgres: "DROP TABLE copilot_proposals;",
+    id: 260,
+    name: "Copilot's proposals move onto the request service",
+    sqlite: "DROP TABLE copilot_proposals;",
+    postgres: "DROP TABLE copilot_proposals;",
     // It drops the table, which this release no longer reads.
     removes: { since: "0.1.0" },
   },
-  { id: 890, name: "agent programs on people's own computers and the turns they answer", sqlite: deviceTables("INTEGER"), postgres: deviceTables("BIGINT") },
-  { id: 405, name: "memory per meeting series and per space (AX3)", sqlite: placeMemories("INTEGER"), postgres: placeMemories("BIGINT") },
-  { id: 500, name: "workspace connectors, Gems, research reports and daily briefings (BP29)", sqlite: bp29Tables("INTEGER"), postgres: bp29Tables("BIGINT") },
+  {
+    id: 890,
+    name: "agent programs on people's own computers and the turns they answer",
+    sqlite: deviceTables("INTEGER"),
+    postgres: deviceTables("BIGINT"),
+  },
+  {
+    id: 405,
+    name: "memory per meeting series and per space (AX3)",
+    sqlite: placeMemories("INTEGER"),
+    postgres: placeMemories("BIGINT"),
+  },
+  {
+    id: 500,
+    name: "workspace connectors, Gems, research reports and daily briefings (BP29)",
+    sqlite: bp29Tables("INTEGER"),
+    postgres: bp29Tables("BIGINT"),
+  },
 ];
 
 /** A row whose whole is its JSON body. */
-export interface BodyRow { body: string }
+export interface BodyRow {
+  body: string;
+}
 export const bodyOf = <T>(row: BodyRow): T => JSON.parse(row.body) as T;
-export const workValues = (entry: StoredWork) => [entry.workspace, entry.person, entry.nextWake ?? null, entry.version, JSON.stringify(entry)];
-export const inboxValues = (entry: StoredInboxItem) => [entry.workspace, entry.person, entry.id, entry.at, JSON.stringify(entry)];
-export const activityValues = (entry: StoredActivity) => [entry.workspace, entry.id, entry.person, entry.at, entry.undoneAt ?? null, JSON.stringify(entry)];
-export const skillValues = (entry: StoredSkill) => [entry.workspace, entry.id, entry.scope, entry.owner.id, entry.createdAt, entry.updatedAt, JSON.stringify(entry)];
-export interface SkillStateRow { workspace_id: string; person_id: string; skill_id: string; state: string; at: number | string }
-export const skillStateRow = (row: SkillStateRow): StoredSkillState => ({ workspace: row.workspace_id, person: row.person_id, skill: row.skill_id, state: row.state as StoredSkillState["state"], at: Number(row.at) });
-export const failureValues = (entry: StoredFailure) => [entry.workspace, entry.person, entry.key, entry.lastAt, entry.resolvedAt ?? null, JSON.stringify(entry)];
-export const gemValues = (entry: StoredGem) => [entry.workspace, entry.id, entry.scope, entry.ownerId, entry.createdAt, entry.updatedAt, JSON.stringify(entry)];
-export const researchReportValues = (entry: StoredResearchReport) => [entry.workspace, entry.id, entry.userId, entry.createdAt, entry.updatedAt, JSON.stringify(entry)];
-export const dailyBriefingValues = (entry: StoredDailyBriefing) => [entry.workspace, entry.id, entry.userId, entry.day, entry.createdAt, JSON.stringify(entry)];
-
-export interface AgentRow { workspace_id: string; person_id: string; id: string; name: string; persona: string; face: string; version: number | string; created_at: number | string; updated_at: number | string }
-export const agentColumns = "workspace_id, person_id, id, name, persona, face, version, created_at, updated_at";
-export const agentValues = (entry: StoredAgent) => [entry.workspace, entry.person, entry.id, entry.name, entry.persona, JSON.stringify(entry.face), entry.version, entry.createdAt, entry.updatedAt];
-export const agentRow = (row: AgentRow): StoredAgent => ({
-  workspace: row.workspace_id, person: row.person_id, id: row.id, name: row.name, persona: row.persona as AgentPersona, face: JSON.parse(row.face) as AgentFace,
-  version: Number(row.version), createdAt: Number(row.created_at), updatedAt: Number(row.updated_at),
+export const workValues = (entry: StoredWork) => [
+  entry.workspace,
+  entry.person,
+  entry.nextWake ?? null,
+  entry.version,
+  JSON.stringify(entry),
+];
+export const inboxValues = (entry: StoredInboxItem) => [
+  entry.workspace,
+  entry.person,
+  entry.id,
+  entry.at,
+  JSON.stringify(entry),
+];
+export const activityValues = (entry: StoredActivity) => [
+  entry.workspace,
+  entry.id,
+  entry.person,
+  entry.at,
+  entry.undoneAt ?? null,
+  JSON.stringify(entry),
+];
+export const skillValues = (entry: StoredSkill) => [
+  entry.workspace,
+  entry.id,
+  entry.scope,
+  entry.owner.id,
+  entry.createdAt,
+  entry.updatedAt,
+  JSON.stringify(entry),
+];
+export interface SkillStateRow {
+  workspace_id: string;
+  person_id: string;
+  skill_id: string;
+  state: string;
+  at: number | string;
+}
+export const skillStateRow = (row: SkillStateRow): StoredSkillState => ({
+  workspace: row.workspace_id,
+  person: row.person_id,
+  skill: row.skill_id,
+  state: row.state as StoredSkillState["state"],
+  at: Number(row.at),
 });
-export interface NoteRow { workspace_id: string; id: string; person_id: string; text: string; followed: number | string; created_at: number | string; updated_at: number | string }
+export const failureValues = (entry: StoredFailure) => [
+  entry.workspace,
+  entry.person,
+  entry.key,
+  entry.lastAt,
+  entry.resolvedAt ?? null,
+  JSON.stringify(entry),
+];
+export const gemValues = (entry: StoredGem) => [
+  entry.workspace,
+  entry.id,
+  entry.scope,
+  entry.ownerId,
+  entry.createdAt,
+  entry.updatedAt,
+  JSON.stringify(entry),
+];
+export const researchReportValues = (entry: StoredResearchReport) => [
+  entry.workspace,
+  entry.id,
+  entry.userId,
+  entry.createdAt,
+  entry.updatedAt,
+  JSON.stringify(entry),
+];
+export const dailyBriefingValues = (entry: StoredDailyBriefing) => [
+  entry.workspace,
+  entry.id,
+  entry.userId,
+  entry.day,
+  entry.createdAt,
+  JSON.stringify(entry),
+];
+
+export interface AgentRow {
+  workspace_id: string;
+  person_id: string;
+  id: string;
+  name: string;
+  persona: string;
+  face: string;
+  version: number | string;
+  created_at: number | string;
+  updated_at: number | string;
+}
+export const agentColumns = "workspace_id, person_id, id, name, persona, face, version, created_at, updated_at";
+export const agentValues = (entry: StoredAgent) => [
+  entry.workspace,
+  entry.person,
+  entry.id,
+  entry.name,
+  entry.persona,
+  JSON.stringify(entry.face),
+  entry.version,
+  entry.createdAt,
+  entry.updatedAt,
+];
+export const agentRow = (row: AgentRow): StoredAgent => ({
+  workspace: row.workspace_id,
+  person: row.person_id,
+  id: row.id,
+  name: row.name,
+  persona: row.persona as AgentPersona,
+  face: JSON.parse(row.face) as AgentFace,
+  version: Number(row.version),
+  createdAt: Number(row.created_at),
+  updatedAt: Number(row.updated_at),
+});
+export interface NoteRow {
+  workspace_id: string;
+  id: string;
+  person_id: string;
+  text: string;
+  followed: number | string;
+  created_at: number | string;
+  updated_at: number | string;
+}
 export const noteRow = (row: NoteRow): StoredNote => ({
-  workspace: row.workspace_id, person: row.person_id, id: row.id, text: row.text, followed: Number(row.followed) === 1, createdAt: Number(row.created_at), updatedAt: Number(row.updated_at),
+  workspace: row.workspace_id,
+  person: row.person_id,
+  id: row.id,
+  text: row.text,
+  followed: Number(row.followed) === 1,
+  createdAt: Number(row.created_at),
+  updatedAt: Number(row.updated_at),
 });
 
 export interface PlaceMemoryRow {
@@ -375,10 +576,21 @@ export interface PlaceMemoryRow {
   expires_at: number | string | null;
   archived_at: number | string | null;
 }
-export const placeMemoryColumns = "workspace_id, place_kind, place_id, id, category, text, provenance, version, created_at, updated_at, expires_at, archived_at";
+export const placeMemoryColumns =
+  "workspace_id, place_kind, place_id, id, category, text, provenance, version, created_at, updated_at, expires_at, archived_at";
 export const placeMemoryValues = (entry: StoredPlaceMemory) => [
-  entry.workspace, entry.placeKind, entry.placeId, entry.id, entry.category, entry.text, JSON.stringify(entry.provenance),
-  entry.version, entry.createdAt, entry.updatedAt, entry.expiresAt ?? null, entry.archivedAt ?? null,
+  entry.workspace,
+  entry.placeKind,
+  entry.placeId,
+  entry.id,
+  entry.category,
+  entry.text,
+  JSON.stringify(entry.provenance),
+  entry.version,
+  entry.createdAt,
+  entry.updatedAt,
+  entry.expiresAt ?? null,
+  entry.archivedAt ?? null,
 ];
 export const placeMemoryRow = (row: PlaceMemoryRow): StoredPlaceMemory => ({
   workspace: row.workspace_id,
@@ -395,39 +607,120 @@ export const placeMemoryRow = (row: PlaceMemoryRow): StoredPlaceMemory => ({
   ...(row.archived_at !== null && row.archived_at !== undefined ? { archivedAt: Number(row.archived_at) } : {}),
 });
 
-const json = (value: unknown) => value === undefined ? null : JSON.stringify(value);
+const json = (value: unknown) => (value === undefined ? null : JSON.stringify(value));
 
-export interface DeviceRow { seen_at: number | string | null; body: string }
+export interface DeviceRow {
+  seen_at: number | string | null;
+  body: string;
+}
 export const deviceBody = ({ seenAt: _seen, ...entry }: StoredDevice) => JSON.stringify(entry);
-export const deviceRow = (row: DeviceRow): StoredDevice => ({ ...JSON.parse(row.body) as StoredDevice, ...(row.seen_at !== null ? { seenAt: Number(row.seen_at) } : {}) });
-export interface DeviceTaskRow { contact_at: number | string; body: string }
+export const deviceRow = (row: DeviceRow): StoredDevice => ({
+  ...(JSON.parse(row.body) as StoredDevice),
+  ...(row.seen_at !== null ? { seenAt: Number(row.seen_at) } : {}),
+});
+export interface DeviceTaskRow {
+  contact_at: number | string;
+  body: string;
+}
 export const deviceTaskBody = ({ contactAt: _contact, ...entry }: StoredDeviceTask) => JSON.stringify(entry);
-export const deviceTaskRow = (row: DeviceTaskRow): StoredDeviceTask => ({ ...JSON.parse(row.body) as StoredDeviceTask, contactAt: Number(row.contact_at) });
+export const deviceTaskRow = (row: DeviceTaskRow): StoredDeviceTask => ({
+  ...(JSON.parse(row.body) as StoredDeviceTask),
+  contactAt: Number(row.contact_at),
+});
 
-export interface SessionRow { workspace_id: string; id: string; user_id: string; title: string; created_at: number | string; updated_at: number | string }
-export const sessionValues = (entry: StoredSession) => [entry.workspace, entry.id, entry.user, entry.title, entry.createdAt, entry.updatedAt];
+export interface SessionRow {
+  workspace_id: string;
+  id: string;
+  user_id: string;
+  title: string;
+  created_at: number | string;
+  updated_at: number | string;
+}
+export const sessionValues = (entry: StoredSession) => [
+  entry.workspace,
+  entry.id,
+  entry.user,
+  entry.title,
+  entry.createdAt,
+  entry.updatedAt,
+];
 export const sessionRow = (row: SessionRow): StoredSession => ({
-  id: row.id, workspace: row.workspace_id, user: row.user_id, title: row.title, createdAt: Number(row.created_at), updatedAt: Number(row.updated_at),
+  id: row.id,
+  workspace: row.workspace_id,
+  user: row.user_id,
+  title: row.title,
+  createdAt: Number(row.created_at),
+  updatedAt: Number(row.updated_at),
 });
 
 export interface RunRow {
-  workspace_id: string; id: string; session_id: string; user_id: string; state: string; prompt: string; answer: string; target: string | null;
-  context: string | null; profile_version: string; provider: string; use_id: string; started_at: number | string; ended_at: number | string | null;
-  error: string | null; steps: string; artifacts: string; input: string | null; skills: string | null; run_time?: string | null; voice_blob?: string | null;
+  workspace_id: string;
+  id: string;
+  session_id: string;
+  user_id: string;
+  state: string;
+  prompt: string;
+  answer: string;
+  target: string | null;
+  context: string | null;
+  profile_version: string;
+  provider: string;
+  use_id: string;
+  started_at: number | string;
+  ended_at: number | string | null;
+  error: string | null;
+  steps: string;
+  artifacts: string;
+  input: string | null;
+  skills: string | null;
+  run_time?: string | null;
+  voice_blob?: string | null;
 }
-export const runColumns = "workspace_id, id, session_id, user_id, state, prompt, answer, target, context, profile_version, provider, use_id, started_at, ended_at, error, steps, artifacts, input, skills, run_time, voice_blob";
+export const runColumns =
+  "workspace_id, id, session_id, user_id, state, prompt, answer, target, context, profile_version, provider, use_id, started_at, ended_at, error, steps, artifacts, input, skills, run_time, voice_blob";
 export const runValues = (entry: StoredRun) => [
-  entry.workspace, entry.id, entry.session, entry.user, entry.state, entry.prompt, entry.answer, json(entry.target), json(entry.context), entry.profileVersion,
-  entry.provider, entry.use, entry.startedAt, entry.endedAt ?? null, entry.error ?? null, JSON.stringify(entry.steps), JSON.stringify(entry.artifacts), entry.input ?? null, json(entry.skills), json(entry.time), entry.voiceBlob ?? null,
+  entry.workspace,
+  entry.id,
+  entry.session,
+  entry.user,
+  entry.state,
+  entry.prompt,
+  entry.answer,
+  json(entry.target),
+  json(entry.context),
+  entry.profileVersion,
+  entry.provider,
+  entry.use,
+  entry.startedAt,
+  entry.endedAt ?? null,
+  entry.error ?? null,
+  JSON.stringify(entry.steps),
+  JSON.stringify(entry.artifacts),
+  entry.input ?? null,
+  json(entry.skills),
+  json(entry.time),
+  entry.voiceBlob ?? null,
 ];
 export const runRow = (row: RunRow): StoredRun => ({
-  id: row.id, session: row.session_id, workspace: row.workspace_id, user: row.user_id, state: row.state as RunState, prompt: row.prompt,
+  id: row.id,
+  session: row.session_id,
+  workspace: row.workspace_id,
+  user: row.user_id,
+  state: row.state as RunState,
+  prompt: row.prompt,
   ...(row.voice_blob ? { voiceBlob: row.voice_blob } : {}),
-  ...(row.input === "voice" ? { input: row.input } : {}), answer: row.answer,
-  ...(row.target !== null ? { target: JSON.parse(row.target) as RunTarget } : {}), ...(row.context !== null ? { context: JSON.parse(row.context) as NonNullable<RunView["context"]> } : {}),
-  profileVersion: row.profile_version, provider: row.provider, use: row.use_id, startedAt: Number(row.started_at),
-  ...(row.ended_at !== null ? { endedAt: Number(row.ended_at) } : {}), ...(row.error !== null ? { error: row.error } : {}),
-  steps: JSON.parse(row.steps) as RunStep[], artifacts: JSON.parse(row.artifacts) as ResourceRef[],
+  ...(row.input === "voice" ? { input: row.input } : {}),
+  answer: row.answer,
+  ...(row.target !== null ? { target: JSON.parse(row.target) as RunTarget } : {}),
+  ...(row.context !== null ? { context: JSON.parse(row.context) as NonNullable<RunView["context"]> } : {}),
+  profileVersion: row.profile_version,
+  provider: row.provider,
+  use: row.use_id,
+  startedAt: Number(row.started_at),
+  ...(row.ended_at !== null ? { endedAt: Number(row.ended_at) } : {}),
+  ...(row.error !== null ? { error: row.error } : {}),
+  steps: JSON.parse(row.steps) as RunStep[],
+  artifacts: JSON.parse(row.artifacts) as ResourceRef[],
   ...(row.skills !== null && row.skills !== undefined ? { skills: JSON.parse(row.skills) as UsedSkill[] } : {}),
   ...(row.run_time !== null && row.run_time !== undefined ? { time: JSON.parse(row.run_time) as RunTime } : {}),
 });

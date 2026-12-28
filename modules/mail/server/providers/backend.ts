@@ -1,7 +1,22 @@
 import type {
-  MailAttachment, MailFolderList, MailLabel, MailMove, MailPage, MailProvider, MailSearch, MailStarChange,
-  MailMessage, MailSummary, MailThread, MailboxAccess, OutgoingDraft, OutgoingMessage, ReportedDelivery, RetainedMailAccess,
-  SelfHostedProviderKind, SendOutcome,
+  MailAttachment,
+  MailFolderList,
+  MailLabel,
+  MailMove,
+  MailPage,
+  MailProvider,
+  MailSearch,
+  MailStarChange,
+  MailMessage,
+  MailSummary,
+  MailThread,
+  MailboxAccess,
+  OutgoingDraft,
+  OutgoingMessage,
+  ReportedDelivery,
+  RetainedMailAccess,
+  SelfHostedProviderKind,
+  SendOutcome,
 } from "@open-workspace/mail-contracts";
 import type { SenderSignature } from "@open-workspace/mail-contracts/signature";
 import type { VacationReply, VacationUpdate } from "@open-workspace/mail-contracts/vacation";
@@ -58,7 +73,10 @@ export interface SelfHostedAppPassword {
   lastUsedAt?: number;
 }
 
-export type SearchMessage = Pick<MailMessage, "id" | "subject" | "from" | "to" | "cc" | "bcc" | "folders" | "text" | "html" | "receivedAt">;
+export type SearchMessage = Pick<
+  MailMessage,
+  "id" | "subject" | "from" | "to" | "cc" | "bcc" | "folders" | "text" | "html" | "receivedAt"
+>;
 
 export interface SelfHostedMailboxClient {
   domains(): Promise<{ id: string; name: string }[]>;
@@ -71,8 +89,16 @@ export interface SelfHostedMailboxClient {
   setSharedMember(shared: string, member: string, belongs: boolean): Promise<void>;
   removeShared(address: string): Promise<void>;
   deliverInbound(address: string, input: SelfHostedInboundInput): Promise<{ id: string; messageId: string }>;
-  importMessage(address: string, input: SelfHostedImportInput): Promise<{ id: string; folderId: string; targetFolder: string }>;
-  welcomeLocal(address: string, id: string, message: { subject: string; text: string; language: string }, retry?: boolean): Promise<void>;
+  importMessage(
+    address: string,
+    input: SelfHostedImportInput,
+  ): Promise<{ id: string; folderId: string; targetFolder: string }>;
+  welcomeLocal(
+    address: string,
+    id: string,
+    message: { subject: string; text: string; language: string },
+    retry?: boolean,
+  ): Promise<void>;
   submitOwn(message: OwnMessage): Promise<{ submission: string; envId: string }>;
   dkimRecords(domain: string): Promise<{ selector: string; value: string }[]>;
   retainedAccess(address: string, via: string): Promise<RetainedMailAccess>;
@@ -86,7 +112,12 @@ export interface SelfHostedMailboxClient {
     update(input: VacationUpdate, authorize: () => Promise<void>): Promise<VacationReply>;
   }>;
   list(address: string, limit: number): Promise<MailSummary[]>;
-  watchInbox(access: MailboxAccess, signal: AbortSignal, listening: () => void, changed: () => void): Promise<void | "unsupported">;
+  watchInbox(
+    access: MailboxAccess,
+    signal: AbortSignal,
+    listening: () => void,
+    changed: () => void,
+  ): Promise<void | "unsupported">;
   search(access: MailboxAccess, query: MailSearch): Promise<MailPage>;
   thread(access: MailboxAccess, id: string): Promise<MailThread | undefined>;
   /** Undefined lets older mail servers keep using their live conversation reads. */
@@ -99,10 +130,18 @@ export interface SelfHostedMailboxClient {
   deleteLabel(access: MailboxAccess, label: string): Promise<void>;
   label(access: MailboxAccess, ids: string[], add: string[], remove: string[]): Promise<void>;
   move(access: MailboxAccess, ids: string[], to: MailMove): Promise<void>;
-  saveDraft(access: MailboxAccess, draft: OutgoingDraft, replaces?: string): Promise<{ id: string; attachments: MailAttachment[] }>;
+  saveDraft(
+    access: MailboxAccess,
+    draft: OutgoingDraft,
+    replaces?: string,
+  ): Promise<{ id: string; attachments: MailAttachment[] }>;
   discardDraft(access: MailboxAccess, id: string): Promise<void>;
   download(access: MailboxAccess, attachment: MailAttachment): Promise<Uint8Array>;
-  send(mailbox: string | MailboxAccess, message: OutgoingMessage, options?: { retry?: boolean; authorize?: () => Promise<void> }): Promise<SendOutcome>;
+  send(
+    mailbox: string | MailboxAccess,
+    message: OutgoingMessage,
+    options?: { retry?: boolean; authorize?: () => Promise<void> },
+  ): Promise<SendOutcome>;
   delivery(access: MailboxAccess, submission: string, envId?: string): Promise<ReportedDelivery[] | undefined>;
   original(access: MailboxAccess, id: string): Promise<Uint8Array | undefined>;
   /** Optional external-client app password management supported by the native Rust backend (decision 0105). */

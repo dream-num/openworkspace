@@ -169,11 +169,36 @@ const migration634 = (big: "INTEGER" | "BIGINT") => `
 `;
 
 export const formsMigrations: Migration[] = [
-  { id: 630, name: "forms definitions bound 1:1 to smart tables (BP56)", sqlite: migration630("INTEGER"), postgres: migration630("BIGINT") },
-  { id: 631, name: "forms responses and sealed anonymous HMAC dedup keys (BP56)", sqlite: migration631("INTEGER", "REAL"), postgres: migration631("BIGINT", "DOUBLE PRECISION") },
-  { id: 632, name: "forms public rate limits and local challenges (BP56)", sqlite: migration632("INTEGER"), postgres: migration632("BIGINT") },
-  { id: 633, name: "forms response file uploads tracking (BP56)", sqlite: migration633("INTEGER"), postgres: migration633("BIGINT") },
-  { id: 634, name: "forms linked spreadsheet sync state (BP56)", sqlite: migration634("INTEGER"), postgres: migration634("BIGINT") },
+  {
+    id: 630,
+    name: "forms definitions bound 1:1 to smart tables (BP56)",
+    sqlite: migration630("INTEGER"),
+    postgres: migration630("BIGINT"),
+  },
+  {
+    id: 631,
+    name: "forms responses and sealed anonymous HMAC dedup keys (BP56)",
+    sqlite: migration631("INTEGER", "REAL"),
+    postgres: migration631("BIGINT", "DOUBLE PRECISION"),
+  },
+  {
+    id: 632,
+    name: "forms public rate limits and local challenges (BP56)",
+    sqlite: migration632("INTEGER"),
+    postgres: migration632("BIGINT"),
+  },
+  {
+    id: 633,
+    name: "forms response file uploads tracking (BP56)",
+    sqlite: migration633("INTEGER"),
+    postgres: migration633("BIGINT"),
+  },
+  {
+    id: 634,
+    name: "forms linked spreadsheet sync state (BP56)",
+    sqlite: migration634("INTEGER"),
+    postgres: migration634("BIGINT"),
+  },
 ];
 
 export const formsTables = [

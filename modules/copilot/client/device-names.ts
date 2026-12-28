@@ -5,7 +5,11 @@ import { knownEfforts } from "./device-choice";
 export function useNames() {
   const t = useT();
   return {
-    effort: (id: string) => knownEfforts.some(known => known === id) ? t(`copilot.device.effort.${id}`) : id.charAt(0).toUpperCase() + id.slice(1),
-    speed: ({ id, name }: { id: string; name: string }) => id === "fast" || name.toLowerCase() === "fast" ? t("copilot.device.speed.fast") : name,
+    effort: (id: string) =>
+      knownEfforts.some((known) => known === id)
+        ? t(`copilot.device.effort.${id}`)
+        : id.charAt(0).toUpperCase() + id.slice(1),
+    speed: ({ id, name }: { id: string; name: string }) =>
+      id === "fast" || name.toLowerCase() === "fast" ? t("copilot.device.speed.fast") : name,
   };
 }

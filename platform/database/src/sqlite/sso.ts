@@ -1,6 +1,8 @@
 import type { SsoProvidersRepository, StoredSsoProvider } from "@open-workspace/identity-server/sso-repository";
-import { ssoProviderRow, type SsoProviderDbRow } from "../schema/accounts.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import { ssoProviderRow } from "../schema/accounts.ts";
+import type { SsoProviderDbRow } from "../schema/accounts.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 /* Organization-managed SSO providers (OIDC and SAML 2.0 SP) and assertion replay cache, in SQLite (BP18, ADP-060). */
 export function sqliteSso(database: SqliteDatabase): SsoProvidersRepository {
@@ -33,22 +35,48 @@ export function sqliteSso(database: SqliteDatabase): SsoProvidersRepository {
       const rows = (includeDisabled ? allProviders.all() : enabledAll.all()) as unknown as SsoProviderDbRow[];
       return rows.map(ssoProviderRow).filter((entry) => entry.domains.includes(normalized));
     },
-    create: (entry: StoredSsoProvider) => void create.run(
-      entry.id, entry.workspace, entry.protocol, entry.name, entry.enabled ? 1 : 0, JSON.stringify(entry.domains),
-      entry.issuer ?? null, entry.clientId ?? null, entry.clientSecretRef ?? null,
-      entry.scopes ? JSON.stringify(entry.scopes) : null,
-      entry.idpEntityId ?? null, entry.ssoUrl ?? null, entry.certificatePem ?? null,
-      entry.version, entry.createdBy, entry.createdAt, entry.updatedAt,
-    ),
-    update: (entry: StoredSsoProvider, expectedVersion: number) => Number(update.run(
-      entry.name, entry.enabled ? 1 : 0, JSON.stringify(entry.domains),
-      entry.issuer ?? null, entry.clientId ?? null, entry.clientSecretRef ?? null,
-      entry.scopes ? JSON.stringify(entry.scopes) : null,
-      entry.idpEntityId ?? null, entry.ssoUrl ?? null, entry.certificatePem ?? null,
-      entry.updatedAt, entry.id, entry.workspace, expectedVersion,
-    ).changes) > 0,
+    create: (entry: StoredSsoProvider) =>
+      void create.run(
+        entry.id,
+        entry.workspace,
+        entry.protocol,
+        entry.name,
+        entry.enabled ? 1 : 0,
+        JSON.stringify(entry.domains),
+        entry.issuer ?? null,
+        entry.clientId ?? null,
+        entry.clientSecretRef ?? null,
+        entry.scopes ? JSON.stringify(entry.scopes) : null,
+        entry.idpEntityId ?? null,
+        entry.ssoUrl ?? null,
+        entry.certificatePem ?? null,
+        entry.version,
+        entry.createdBy,
+        entry.createdAt,
+        entry.updatedAt,
+      ),
+    update: (entry: StoredSsoProvider, expectedVersion: number) =>
+      Number(
+        update.run(
+          entry.name,
+          entry.enabled ? 1 : 0,
+          JSON.stringify(entry.domains),
+          entry.issuer ?? null,
+          entry.clientId ?? null,
+          entry.clientSecretRef ?? null,
+          entry.scopes ? JSON.stringify(entry.scopes) : null,
+          entry.idpEntityId ?? null,
+          entry.ssoUrl ?? null,
+          entry.certificatePem ?? null,
+          entry.updatedAt,
+          entry.id,
+          entry.workspace,
+          expectedVersion,
+        ).changes,
+      ) > 0,
     remove: (workspace, id) => Number(remove.run(workspace, id).changes) > 0,
-    claimAssertion: (providerId, assertionId, expiresAt, now) => Number(claimAssertion.run(providerId, assertionId, expiresAt, now).changes) > 0,
+    claimAssertion: (providerId, assertionId, expiresAt, now) =>
+      Number(claimAssertion.run(providerId, assertionId, expiresAt, now).changes) > 0,
     sweepAssertions: (now) => void sweepAssertions.run(now),
   });
 }

@@ -2,8 +2,33 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import { chatPlatformContract } from "@open-workspace/server-core/chat-platform/testing";
-import { decryptWecom, encryptWecom, openWecom, validWecomDelivery, verifyWecomSignature, wecomSignature, wecomTimestampWindow } from "./crypto.ts";
-import { accessToken, agentId, challenge, chatId, corpId, directMessageXml, encodingAesKey, groupMessageXml, groupRobotXml, now, otherEncodingAesKey, secret, signed, speakerUser, testCredentials, token } from "./fixtures.ts";
+import {
+  decryptWecom,
+  encryptWecom,
+  openWecom,
+  validWecomDelivery,
+  verifyWecomSignature,
+  wecomSignature,
+  wecomTimestampWindow,
+} from "./crypto.ts";
+import {
+  accessToken,
+  agentId,
+  challenge,
+  chatId,
+  corpId,
+  directMessageXml,
+  encodingAesKey,
+  groupMessageXml,
+  groupRobotXml,
+  now,
+  otherEncodingAesKey,
+  secret,
+  signed,
+  speakerUser,
+  testCredentials,
+  token,
+} from "./fixtures.ts";
 import { directConversation, wecomConnector, wecomHost, wecomInstallation } from "./index.ts";
 import { wecomManifest } from "./manifest.ts";
 import { readWecom, wecomDeliveryId } from "./receive.ts";
@@ -27,12 +52,28 @@ chatPlatformContract("WeCom", () => {
     wrongSignature: signed(body, { token: "wrong-token", encodingAesKey: otherEncodingAesKey }),
     old: { delivery: signed(body, { timestamp: String(Math.floor(signedAt / 1000)) }), signedAt },
     altered,
-    identity: { response: { status: 200, body: JSON.stringify({ errcode: 0, errmsg: "ok", agentid: Number(agentId), name: "Open Workspace" }) }, botUserId: agentId },
-    privateRecipient: request => JSON.parse(request.body).touser,
-    success: { response: { status: 200, body: JSON.stringify({ errcode: 0, errmsg: "ok", msgid: "wecom_reply_01" }) }, message: "wecom_reply_01" },
+    identity: {
+      response: {
+        status: 200,
+        body: JSON.stringify({ errcode: 0, errmsg: "ok", agentid: Number(agentId), name: "Open Workspace" }),
+      },
+      botUserId: agentId,
+    },
+    privateRecipient: (request) => JSON.parse(request.body).touser,
+    success: {
+      response: { status: 200, body: JSON.stringify({ errcode: 0, errmsg: "ok", msgid: "wecom_reply_01" }) },
+      message: "wecom_reply_01",
+    },
     refusal: { status: 200, body: JSON.stringify({ errcode: 86003, errmsg: "chatid does not exist" }) },
-    stateText: requestBody => JSON.parse(requestBody).text.content,
-    issued: { response: { status: 200, body: JSON.stringify({ errcode: 0, errmsg: "ok", access_token: accessToken, expires_in: 7200 }) }, bearer: accessToken, expiresIn: 7200 },
+    stateText: (requestBody) => JSON.parse(requestBody).text.content,
+    issued: {
+      response: {
+        status: 200,
+        body: JSON.stringify({ errcode: 0, errmsg: "ok", access_token: accessToken, expires_in: 7200 }),
+      },
+      bearer: accessToken,
+      expiresIn: 7200,
+    },
   };
 });
 
@@ -55,8 +96,14 @@ test("WeCom connector declares its platform metadata, credentials, and host boun
   assert.deepEqual(connector.origins, [wecomHost]);
   assert.equal(connector.exchangeOrigin, wecomHost);
   assert.deepEqual(connector.supports, {
-    identify: true, privateReplies: true, threads: false, editAnswer: false,
-    states: true, directMessages: true, files: false, links: false,
+    identify: true,
+    privateReplies: true,
+    threads: false,
+    editAnswer: false,
+    states: true,
+    directMessages: true,
+    files: false,
+    links: false,
   });
 
   const identify = connector.identify({ corpId, agentId });
@@ -105,8 +152,12 @@ test("WeCom SHA-1 signature check enforces lexicographical sort, constant-time c
 
   // Boundary checks on 5-minute replay window.
   const atBoundary = signed(directMessageXml(), { timestamp: String(Math.floor((now - wecomTimestampWindow) / 1000)) });
-  const pastBoundary = signed(directMessageXml(), { timestamp: String(Math.floor((now - wecomTimestampWindow - 1_000) / 1000)) });
-  const futureBoundary = signed(directMessageXml(), { timestamp: String(Math.floor((now + wecomTimestampWindow + 1_000) / 1000)) });
+  const pastBoundary = signed(directMessageXml(), {
+    timestamp: String(Math.floor((now - wecomTimestampWindow - 1_000) / 1000)),
+  });
+  const futureBoundary = signed(directMessageXml(), {
+    timestamp: String(Math.floor((now + wecomTimestampWindow + 1_000) / 1000)),
+  });
   assert.equal(validWecomDelivery(atBoundary, testCredentials, now), true);
   assert.equal(validWecomDelivery(pastBoundary, testCredentials, now), false);
   assert.equal(validWecomDelivery(futureBoundary, testCredentials, now), false);
@@ -125,7 +176,14 @@ test("WeCom GET callback URL verification checks signature, decrypts echostr, an
 
   // Wrong signature, expired timestamp, wrong EncodingAESKey, and wrong CorpID are all rejected.
   assert.equal(connector.verify(challenge("echo", { token: "wrong" }), testCredentials, now), false);
-  assert.equal(connector.verify(challenge("echo", { timestamp: String(Math.floor((now - 400_000) / 1000)) }), testCredentials, now), false);
+  assert.equal(
+    connector.verify(
+      challenge("echo", { timestamp: String(Math.floor((now - 400_000) / 1000)) }),
+      testCredentials,
+      now,
+    ),
+    false,
+  );
   assert.equal(connector.open!(challenge("echo", { encodingAesKey: otherEncodingAesKey }), testCredentials), undefined);
   assert.equal(connector.open!(challenge("echo", { receiveId: "ww_other_corp" }), testCredentials), undefined);
 });
@@ -134,7 +192,9 @@ test("WeCom XML parser handles CDATA, entities, nested group robot XML, and refu
   const dm = parseWecomXml(directMessageXml({ content: "a < b & c" }));
   assert.equal(dm?.fields.Content, "a < b & c");
 
-  const plainEntities = parseWecomXml("<xml><ToUserName>ww_1</ToUserName><Content>1 &lt; 2 &amp; &quot;3&quot; &#65; &#x42;</Content></xml>");
+  const plainEntities = parseWecomXml(
+    "<xml><ToUserName>ww_1</ToUserName><Content>1 &lt; 2 &amp; &quot;3&quot; &#65; &#x42;</Content></xml>",
+  );
   assert.equal(plainEntities?.fields.Content, '1 < 2 & "3" A B');
 
   const robot = parseWecomXml(groupRobotXml());
@@ -143,7 +203,10 @@ test("WeCom XML parser handles CDATA, entities, nested group robot XML, and refu
   assert.equal(robot?.children.Text?.Content, "@Workspace robot report");
 
   // XXE / DOCTYPE / ENTITY declarations and trailing junk are rejected.
-  assert.equal(parseWecomXml("<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]><xml><Encrypt>abc</Encrypt></xml>"), undefined);
+  assert.equal(
+    parseWecomXml('<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><xml><Encrypt>abc</Encrypt></xml>'),
+    undefined,
+  );
   assert.equal(parseWecomXml("<xml><Encrypt>abc</Encrypt></xml> trailing"), undefined);
   assert.equal(extractEncrypt("<xml><Encrypt>one</Encrypt><Encrypt>two</Encrypt></xml>"), undefined);
 });
@@ -218,7 +281,10 @@ test("WeCom builds outbound requests for direct/group/private sends and maps API
   assert.equal(directReq.kind, "request");
   assert.equal(directReq.url, `${wecomHost}/cgi-bin/message/send`);
   assert.deepEqual(JSON.parse(directReq.body), {
-    touser: speakerUser, msgtype: "text", agentid: Number(agentId), text: { content: "Direct answer" },
+    touser: speakerUser,
+    msgtype: "text",
+    agentid: Number(agentId),
+    text: { content: "Direct answer" },
   });
 
   // Group message -> cgi-bin/appchat/send (which answers with errcode 0 and no msgid).
@@ -226,21 +292,45 @@ test("WeCom builds outbound requests for direct/group/private sends and maps API
   assert.equal(groupReq.kind, "request");
   assert.equal(groupReq.url, `${wecomHost}/cgi-bin/appchat/send`);
   assert.deepEqual(JSON.parse(groupReq.body), { chatid: chatId, msgtype: "text", text: { content: "Group answer" } });
-  assert.deepEqual(wecomSent({ status: 200, body: '{"errcode":0,"errmsg":"ok"}' }, groupReq), { message: `appchat:${chatId}` });
+  assert.deepEqual(wecomSent({ status: 200, body: '{"errcode":0,"errmsg":"ok"}' }, groupReq), {
+    message: `appchat:${chatId}`,
+  });
 
   // Private message rejected by invaliduser -> not_in_conversation.
-  assert.deepEqual(wecomSent({ status: 200, body: '{"errcode":0,"errmsg":"ok","invaliduser":"zhangsan"}' }, directReq), { failed: "not_in_conversation" });
+  assert.deepEqual(
+    wecomSent({ status: 200, body: '{"errcode":0,"errmsg":"ok","invaliduser":"zhangsan"}' }, directReq),
+    { failed: "not_in_conversation" },
+  );
 
   // Error code mappings.
-  assert.deepEqual(wecomAuthorized({ status: 200, body: '{"errcode":40001,"errmsg":"invalid credential"}' }), { failed: "revoked" });
-  assert.deepEqual(wecomAuthorized({ status: 200, body: '{"errcode":40013,"errmsg":"invalid corpid"}' }), { failed: "revoked" });
-  assert.deepEqual(wecomAuthorized({ status: 200, body: '{"errcode":45009,"errmsg":"api freq out of limit"}' }), { failed: "rate_limited" });
-  assert.deepEqual(wecomAuthorized({ status: 200, body: '{"errcode":-1,"errmsg":"system busy"}' }), { failed: "unavailable" });
-  assert.deepEqual(wecomIdentified({ status: 200, body: '{"errcode":40056,"errmsg":"invalid agentid"}' }), { failed: "unknown" });
-  assert.deepEqual(wecomIdentified({ status: 200, body: '{"errcode":301002,"errmsg":"not allow operate with other agent"}' }), { failed: "unknown" });
-  assert.deepEqual(wecomSent({ status: 200, body: '{"errcode":42001,"errmsg":"access_token expired"}' }), { failed: "unknown" });
-  assert.deepEqual(wecomSent({ status: 200, body: '{"errcode":60011,"errmsg":"no privilege"}' }), { failed: "missing_permission" });
-  assert.deepEqual(wecomSent({ status: 200, body: '{"errcode":81013,"errmsg":"invalid user"}' }), { failed: "not_in_conversation" });
+  assert.deepEqual(wecomAuthorized({ status: 200, body: '{"errcode":40001,"errmsg":"invalid credential"}' }), {
+    failed: "revoked",
+  });
+  assert.deepEqual(wecomAuthorized({ status: 200, body: '{"errcode":40013,"errmsg":"invalid corpid"}' }), {
+    failed: "revoked",
+  });
+  assert.deepEqual(wecomAuthorized({ status: 200, body: '{"errcode":45009,"errmsg":"api freq out of limit"}' }), {
+    failed: "rate_limited",
+  });
+  assert.deepEqual(wecomAuthorized({ status: 200, body: '{"errcode":-1,"errmsg":"system busy"}' }), {
+    failed: "unavailable",
+  });
+  assert.deepEqual(wecomIdentified({ status: 200, body: '{"errcode":40056,"errmsg":"invalid agentid"}' }), {
+    failed: "unknown",
+  });
+  assert.deepEqual(
+    wecomIdentified({ status: 200, body: '{"errcode":301002,"errmsg":"not allow operate with other agent"}' }),
+    { failed: "unknown" },
+  );
+  assert.deepEqual(wecomSent({ status: 200, body: '{"errcode":42001,"errmsg":"access_token expired"}' }), {
+    failed: "unknown",
+  });
+  assert.deepEqual(wecomSent({ status: 200, body: '{"errcode":60011,"errmsg":"no privilege"}' }), {
+    failed: "missing_permission",
+  });
+  assert.deepEqual(wecomSent({ status: 200, body: '{"errcode":81013,"errmsg":"invalid user"}' }), {
+    failed: "not_in_conversation",
+  });
   assert.deepEqual(wecomSent({ status: 429, body: "" }), { failed: "rate_limited" });
 });
 
@@ -249,8 +339,14 @@ test("WeCom manifest validates HTTPS callback URL and includes required setup in
   assert.equal(withoutUrl.callback.url, undefined);
   assert.equal(withoutUrl.app.name, "Workspace Bot");
 
-  const withUrl = wecomManifest({ appName: "Workspace Bot", requestUrl: "https://workspace.example.test/workspace-api/chat-platforms/wecom/ww_test/events" });
-  assert.equal(withUrl.callback.url, "https://workspace.example.test/workspace-api/chat-platforms/wecom/ww_test/events");
+  const withUrl = wecomManifest({
+    appName: "Workspace Bot",
+    requestUrl: "https://workspace.example.test/workspace-api/chat-platforms/wecom/ww_test/events",
+  });
+  assert.equal(
+    withUrl.callback.url,
+    "https://workspace.example.test/workspace-api/chat-platforms/wecom/ww_test/events",
+  );
   assert.deepEqual(Object.keys(withUrl.credentials), ["corpId", "agentId", "secret", "token", "encodingAesKey"]);
 
   assert.throws(() => wecomManifest({ appName: "Workspace Bot", requestUrl: "http://insecure.example.test/events" }));

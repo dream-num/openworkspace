@@ -11,7 +11,8 @@ export default {
   "forms.fields.empty": "Aucun champ correspondant",
   "forms.fields.unsupported": "Aucun type de question correspondant",
   "forms.fields.noChoices": "Ajoutez d’abord des choix au tableau",
-  "forms.fields.hint": "Seuls les champs sélectionnés deviennent des questions. Les réponses sont enregistrées dans les colonnes d’origine.",
+  "forms.fields.hint":
+    "Seuls les champs sélectionnés deviennent des questions. Les réponses sont enregistrées dans les colonnes d’origine.",
   "forms.fields.linked": "Champ lié · Modifier le titre de cette question ne renomme pas la colonne.",
   "forms.fields.cancel": "Annuler",
   "forms.fields.reload": "Recharger les champs",
@@ -33,7 +34,8 @@ export default {
   "forms.media.removeImage": "Retirer l’image",
   "forms.media.upload": "Importer une image",
   "forms.media.drive": "Choisir dans Drive",
-  "forms.media.copy": "Les images importées et sélectionnées sont copiées dans le formulaire et visibles par les répondants.",
+  "forms.media.copy":
+    "Les images importées et sélectionnées sont copiées dans le formulaire et visibles par les répondants.",
   "forms.media.failed": "Impossible de lire cette image. Choisissez un autre fichier.",
   "forms.style.header": "En-tête",
   "forms.style.question": "Question",
@@ -114,7 +116,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "En-tête du formulaire",
   "forms.header.hint": "Cette image apparaît au-dessus du titre et dans les miniatures du formulaire.",
-  "forms.header.external": "Cet en-tête utilise une image externe. Choisissez Plus d’options → Depuis une URL pour la copier dans les miniatures.",
+  "forms.header.external":
+    "Cet en-tête utilise une image externe. Choisissez Plus d’options → Depuis une URL pour la copier dans les miniatures.",
   "forms.header.crop": "Le formulaire conserve l’image entière. Ajustez le cadrage ici ou modifiez-le plus tard.",
   "forms.header.respondent": "Sur le formulaire",
   "forms.header.thumbnail": "Miniature",
@@ -222,7 +225,8 @@ export default {
   "forms.publish.audienceLabel": "Qui peut répondre",
   "forms.publish.closeForm": "Fermer le formulaire",
   "forms.publish.closedNotice": "Formulaire fermé et réponses verrouillées.",
-  "forms.publish.collaboratorsHint": "Les collaborateurs peuvent modifier les questions et consulter les réponses selon leurs droits dans Drive.",
+  "forms.publish.collaboratorsHint":
+    "Les collaborateurs peuvent modifier les questions et consulter les réponses selon leurs droits dans Drive.",
   "forms.publish.copyLink": "Copier le lien",
   "forms.publish.generatePrefill": "Générer un lien prérempli",
   "forms.publish.includeDescendants": "Inclure les sous-services",
@@ -230,10 +234,12 @@ export default {
   "forms.publish.manageCollaborators": "Gérer les éditeurs et les lecteurs",
   "forms.publish.prefillFailed": "Impossible de créer le lien prérempli.",
   "forms.publish.prefillHeading": "Lien prérempli",
-  "forms.publish.publicPolicyDisabledHint": "Les règles de l’organisation désactivent les liens publics. Un administrateur peut les activer dans Administration › Applications › Formulaires.",
+  "forms.publish.publicPolicyDisabledHint":
+    "Les règles de l’organisation désactivent les liens publics. Un administrateur peut les activer dans Administration › Applications › Formulaires.",
   "forms.publish.publishButton": "Publier le formulaire",
   "forms.publish.publishedNotice": "Formulaire publié.",
-  "forms.publish.signInRequiredWarning": "Les paramètres actuels ou les questions avec import de fichiers exigent une connexion. L’accès public sera refusé.",
+  "forms.publish.signInRequiredWarning":
+    "Les paramètres actuels ou les questions avec import de fichiers exigent une connexion. L’accès public sera refusé.",
   "forms.publish.targetIdsLabel": "Identifiants cibles (séparés par des virgules)",
   "forms.publish.title": "Publier et partager",
   "forms.qtype.checkboxGrid": "Grille de cases à cocher",
@@ -269,7 +275,8 @@ export default {
   "forms.responses.acceptingLabel": "Accepter les réponses",
   "forms.responses.acceptingOff": "Collecte des réponses suspendue.",
   "forms.responses.acceptingOn": "Collecte des réponses en cours.",
-  "forms.responses.aiNeedsText": "Ajoutez une question à réponse courte ou de type paragraphe et recueillez une réponse écrite à résumer.",
+  "forms.responses.aiNeedsText":
+    "Ajoutez une question à réponse courte ou de type paragraphe et recueillez une réponse écrite à résumer.",
   "forms.responses.aiSummarize": "Résumer avec l’IA",
   "forms.responses.aiSummaryHeading": "Résumé des réponses par l’IA",
   "forms.responses.anonymousRespondent": "Répondant anonyme",
@@ -290,14 +297,16 @@ export default {
   "forms.responses.recordLocked": "Enregistrement verrouillé",
   "forms.responses.recordLockedDeleteHint": "Impossible de supprimer une réponse verrouillée.",
   "forms.responses.sheetLinked": "Réponses synchronisées avec la feuille de calcul associée : {count}.",
-  "forms.responses.smartTableOneWayHint": "Les nouvelles réponses sont automatiquement synchronisées avec le tableau intelligent lié. Les modifications effectuées dans ce tableau ne changent pas l’historique des envois ici.",
+  "forms.responses.smartTableOneWayHint":
+    "Les nouvelles réponses sont automatiquement synchronisées avec le tableau intelligent lié. Les modifications effectuées dans ce tableau ne changent pas l’historique des envois ici.",
   "forms.responses.statAvg": "Moy. : {value}",
   "forms.responses.statMax": "Max. : {value}",
   "forms.responses.statMin": "Min. : {value}",
   "forms.responses.tabIndividual": "Par personne",
   "forms.responses.tabQuestion": "Question",
   "forms.responses.tabSummary": "Résumé",
-  "forms.runner.anonymousBanner": "Formulaire interne anonyme. Votre identité est vérifiée pour limiter les réponses à une par personne et n’est jamais révélée aux lecteurs.",
+  "forms.runner.anonymousBanner":
+    "Formulaire interne anonyme. Votre identité est vérifiée pour limiter les réponses à une par personne et n’est jamais révélée aux lecteurs.",
   "forms.runner.challengeAnswerLabel": "Réponse de vérification",
   "forms.runner.challengeFailed": "Impossible de charger la question de vérification.",
   "forms.runner.challengeHeading": "Vérification rapide requise",
@@ -399,7 +408,8 @@ export default {
   "forms.tabs.questions": "Questions",
   "forms.tabs.responses": "Réponses",
   "forms.tabs.settings": "Paramètres",
-  "forms.aiDisclosure.banner": "Contenu généré par IA · Certaines parties de ce formulaire ont été créées avec l’aide de l’IA.",
+  "forms.aiDisclosure.banner":
+    "Contenu généré par IA · Certaines parties de ce formulaire ont été créées avec l’aide de l’IA.",
   "forms.app.forms.name": "Formulaires",
   "forms.kind.form.label": "Formulaire",
   "forms.kind.form.plural": "Formulaires",

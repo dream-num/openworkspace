@@ -13,7 +13,12 @@ const table = `
     UNIQUE (workspace_id, owner_id, recording_id, source_revision)
   );
 `;
-export const transcriptMigration: Migration = { id: 289, name: "private transcripts derived from exact recording revisions", sqlite: table, postgres: table };
+export const transcriptMigration: Migration = {
+  id: 289,
+  name: "private transcripts derived from exact recording revisions",
+  sqlite: table,
+  postgres: table,
+};
 
 const corrections = `
   CREATE TABLE transcription_corrections (
@@ -25,7 +30,12 @@ const corrections = `
     FOREIGN KEY (workspace_id, transcript_id) REFERENCES transcription_transcripts(workspace_id, id) ON DELETE CASCADE
   );
 `;
-export const transcriptCorrectionsMigration: Migration = { id: 293, name: "original words and attribution before a transcript correction", sqlite: corrections, postgres: corrections };
+export const transcriptCorrectionsMigration: Migration = {
+  id: 293,
+  name: "original words and attribution before a transcript correction",
+  sqlite: corrections,
+  postgres: corrections,
+};
 
 /*
  * Live transcripts kept while a hosting agent takes notes (MA2; AGH-114; docs/design/agent-host.md, section 7):
@@ -79,6 +89,8 @@ const livePostgres = `
     WHERE source = 'live' AND call_id IS NOT NULL AND delegation_id IS NOT NULL;
 `;
 export const transcriptLiveSourceMigration: Migration = {
-  id: 350, name: "live transcripts kept without a recording while a hosting agent takes notes",
-  sqlite: liveSqlite, postgres: livePostgres,
+  id: 350,
+  name: "live transcripts kept without a recording while a hosting agent takes notes",
+  sqlite: liveSqlite,
+  postgres: livePostgres,
 };

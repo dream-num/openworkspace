@@ -25,6 +25,9 @@ test("sqlite: a selective lookup does not materialize 50,000 member profiles (PE
   const email = "person49999@example.com";
   for (const filter of [directoryCandidates(email), { emails: [email] }]) {
     const candidates = await repository.members("default", undefined, filter);
-    assert.deepEqual(candidates.map(member => member.userId), ["lookup-49999"]);
+    assert.deepEqual(
+      candidates.map((member) => member.userId),
+      ["lookup-49999"],
+    );
   }
 });

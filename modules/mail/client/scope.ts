@@ -8,8 +8,12 @@ export function mailboxAnswers() {
   let counter = 0;
   const latest = new Map<string, number>();
   return {
-    get mailbox() { return current; },
-    switchTo(mailbox: string) { current = mailbox; },
+    get mailbox() {
+      return current;
+    },
+    switchTo(mailbox: string) {
+      current = mailbox;
+    },
     /**
      * Asks for the mailbox; answers `{ value }`, or nothing when the answer came too late to be shown. A refusal that
      * came too late is dropped the same way.

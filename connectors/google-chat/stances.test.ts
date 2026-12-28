@@ -20,7 +20,12 @@ describe("Google Chat Card v2 4-stance builder & callback parser (BP90)", () => 
     }>;
     const widgets = cardsV2[0]!.card.sections[0]!.widgets;
     const buttonWidget = widgets.find((w) => "buttonList" in w) as {
-      buttonList: { buttons: Array<{ text: string; onClick: { action: { function: string; parameters: Array<{ key: string; value: string }> } } }> };
+      buttonList: {
+        buttons: Array<{
+          text: string;
+          onClick: { action: { function: string; parameters: Array<{ key: string; value: string }> } };
+        }>;
+      };
     };
     assert.equal(buttonWidget.buttonList.buttons.length, 4);
     assert.deepEqual(

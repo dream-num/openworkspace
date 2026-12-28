@@ -20,17 +20,26 @@ export const KNOWN = {
 /** The problem with the installed addon, or `undefined` when it is a binary whose digest is known or given. */
 export function opusProblem(folder, given = "") {
   const prebuild = join(folder, "node_modules", "@discordjs", "opus", "prebuild");
-  const builds = existsSync(prebuild) ? readdirSync(prebuild).filter((name) => existsSync(join(prebuild, name, "opus.node"))) : [];
-  if (builds.length !== 1) return `Expected one prebuilt Opus addon, found ${builds.length}: the install compiled it or fetched none.`;
+  const builds = existsSync(prebuild)
+    ? readdirSync(prebuild).filter((name) => existsSync(join(prebuild, name, "opus.node")))
+    : [];
+  if (builds.length !== 1)
+    return `Expected one prebuilt Opus addon, found ${builds.length}: the install compiled it or fetched none.`;
   const [build] = builds;
-  const digest = createHash("sha256").update(readFileSync(join(prebuild, build, "opus.node"))).digest("hex");
+  const digest = createHash("sha256")
+    .update(readFileSync(join(prebuild, build, "opus.node")))
+    .digest("hex");
   const expected = given.trim().toLowerCase() || KNOWN[build];
-  if (!expected) return `No SHA-256 is recorded for the Opus addon ${build}: give OPUS_SHA256 after checking the binary.`;
+  if (!expected)
+    return `No SHA-256 is recorded for the Opus addon ${build}: give OPUS_SHA256 after checking the binary.`;
   return digest === expected ? undefined : `The Opus addon ${build} has the SHA-256 ${digest}, not ${expected}.`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const problem = opusProblem(fileURLToPath(new URL(".", import.meta.url)), process.env.OPUS_SHA256 ?? "");
-  if (problem) { console.error(problem); process.exit(1); }
+  if (problem) {
+    console.error(problem);
+    process.exit(1);
+  }
   console.log("The Opus addon is the binary recorded for this platform.");
 }

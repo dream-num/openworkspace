@@ -1,5 +1,9 @@
 /** Keeps at most one catalog read running and replaces a burst of invalidations with one follow-up read. */
-export function catalogRefresh<Catalog>(read: () => Promise<Catalog>, show: (catalog: Catalog) => void, fail: (error: unknown) => void) {
+export function catalogRefresh<Catalog>(
+  read: () => Promise<Catalog>,
+  show: (catalog: Catalog) => void,
+  fail: (error: unknown) => void,
+) {
   let active = true;
   let reading = false;
   let pending = false;
@@ -16,7 +20,9 @@ export function catalogRefresh<Catalog>(read: () => Promise<Catalog>, show: (cat
           if (active && !pending) fail(error);
         }
       }
-    } finally { reading = false; }
+    } finally {
+      reading = false;
+    }
   }
 
   return {
@@ -25,6 +31,8 @@ export function catalogRefresh<Catalog>(read: () => Promise<Catalog>, show: (cat
       pending = true;
       if (!reading) void drain();
     },
-    stop() { active = false; },
+    stop() {
+      active = false;
+    },
   };
 }

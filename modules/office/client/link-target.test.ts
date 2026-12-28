@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pendingComparisonHref } from "@open-workspace/core/pending-changes";
 import { passageAnchorHref } from "@open-workspace/core/anchors";
+import { pendingComparisonHref } from "@open-workspace/core/pending-changes";
 import {
   commentLinkQuery,
   findHeadingOffset,
@@ -15,7 +15,8 @@ import {
 } from "./link-target.ts";
 
 test("a draft comparison is bound to one file and one pending change (AGP-052)", () => {
-  const file = "budget / Q4?#", change = "draft+a&b";
+  const file = "budget / Q4?#",
+    change = "draft+a&b";
   const hash = pendingComparisonHref(file, change).slice(1);
   assert.equal(readComparisonTarget(hash, file), change);
   assert.equal(readOfficeLinkTarget(hash, file), undefined);
@@ -26,11 +27,18 @@ test("a draft comparison is bound to one file and one pending change (AGP-052)",
 });
 
 test("a comment link preserves opaque subunit and thread IDs without introducing other targets", () => {
-  const subUnitId = "slide / + #", threadId = "x&range=A1&slide=2";
+  const subUnitId = "slide / + #",
+    threadId = "x&range=A1&slide=2";
   const query = commentLinkQuery(subUnitId, threadId);
   assert.deepEqual(readCommentTarget(new URLSearchParams(query)), { subUnitId, threadId });
   assert.equal(readOfficeLinkTarget(`#/file/deck?${query}`, "deck"), undefined);
-  for (const invalid of ["range=A1", "commentThread=t", "subUnit=s&commentThread=", query + "&subUnit=s", query + "&commentThread=t"]) {
+  for (const invalid of [
+    "range=A1",
+    "commentThread=t",
+    "subUnit=s&commentThread=",
+    query + "&subUnit=s",
+    query + "&commentThread=t",
+  ]) {
     assert.equal(readCommentTarget(new URLSearchParams(invalid)), undefined);
   }
 });
@@ -55,11 +63,21 @@ test("notification targets name one comment and cannot override a copied thread 
 
 test("normalizeOfficeLinkHash rewrites sheets/slides/docs alias routes to #/file/:id while preserving target queries", () => {
   const replaced: string[] = [];
-  const history = { replaceState: (_state: unknown, _title: string, url?: string | URL | null) => { replaced.push(String(url)); } };
+  const history = {
+    replaceState: (_state: unknown, _title: string, url?: string | URL | null) => {
+      replaced.push(String(url));
+    },
+  };
 
-  assert.equal(normalizeOfficeLinkHash({ pathname: "/", search: "", hash: "#/sheets/s-1?range=Sheet2!A1:B5" }, history), true);
+  assert.equal(
+    normalizeOfficeLinkHash({ pathname: "/", search: "", hash: "#/sheets/s-1?range=Sheet2!A1:B5" }, history),
+    true,
+  );
   assert.equal(normalizeOfficeLinkHash({ pathname: "/", search: "", hash: "#/slides/d-2?slide=3" }, history), true);
-  assert.equal(normalizeOfficeLinkHash({ pathname: "/", search: "", hash: "#/docs/doc-3?heading=Budget" }, history), true);
+  assert.equal(
+    normalizeOfficeLinkHash({ pathname: "/", search: "", hash: "#/docs/doc-3?heading=Budget" }, history),
+    true,
+  );
   assert.equal(normalizeOfficeLinkHash({ pathname: "/", search: "", hash: "#/sheets/s-1" }, history), true);
   assert.equal(normalizeOfficeLinkHash({ pathname: "/", search: "", hash: "#/file/s-1?range=A1:B2" }, history), false);
 
@@ -109,11 +127,20 @@ test("watchOfficeLinkTarget focuses on mount and on hashchange and stops after d
   const listeners = new Set<() => void>();
   const fakeWindow = {
     location: { hash: "#/file/sheet-1?range=Sheet2!A1:B5" } as Location,
-    addEventListener: (_type: string, fn: () => void) => { listeners.add(fn); },
-    removeEventListener: (_type: string, fn: () => void) => { listeners.delete(fn); },
+    addEventListener: (_type: string, fn: () => void) => {
+      listeners.add(fn);
+    },
+    removeEventListener: (_type: string, fn: () => void) => {
+      listeners.delete(fn);
+    },
   };
   const stop = watchOfficeLinkTarget(
-    { focusLinkTarget(target) { seen.push(target); return true; } },
+    {
+      focusLinkTarget(target) {
+        seen.push(target);
+        return true;
+      },
+    },
     "sheet-1",
     fakeWindow as unknown as Pick<Window, "location" | "addEventListener" | "removeEventListener">,
   );

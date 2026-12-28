@@ -1,8 +1,9 @@
-import { chatRoute, type Mention } from "@open-workspace/chat-contracts";
+import { chatRoute } from "@open-workspace/chat-contracts";
+import type { Mention } from "@open-workspace/chat-contracts";
 import { MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
-import { timelineCache } from "./timeline-cache.ts";
 import type { Draft } from "./api";
 import type { ComposerDraft } from "./mentions";
+import { timelineCache } from "./timeline-cache.ts";
 import type { SavedAttachment } from "./upload-queue";
 
 /*
@@ -14,27 +15,61 @@ import type { SavedAttachment } from "./upload-queue";
 
 export type SavedDraft = ComposerDraft & { quote?: string; suggestion?: string; attachments?: SavedAttachment[] };
 export type VoiceMode = "record" | "dictate";
-export interface Pending extends Draft { id: string; conversation: string; at: number; failed?: boolean; mentions?: Mention[] }
-export interface SectionDisplay { rows?: number | "all"; alpha?: boolean; unread?: boolean }
+export interface Pending extends Draft {
+  id: string;
+  conversation: string;
+  at: number;
+  failed?: boolean;
+  mentions?: Mention[];
+}
+export interface SectionDisplay {
+  rows?: number | "all";
+  alpha?: boolean;
+  unread?: boolean;
+}
 export type ChatStorage = ReturnType<typeof chatStorage>;
 
 function read<T>(key: string): T | undefined {
-  try { return JSON.parse(localStorage.getItem(key) ?? "") as T; } catch { return undefined; }
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "") as T;
+  } catch {
+    return undefined;
+  }
 }
 function write(key: string, value: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage full or off */ }
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage full or off */
+  }
 }
 function remove(key: string) {
-  try { localStorage.removeItem(key); } catch { /* storage off */ }
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* storage off */
+  }
 }
 
-export function prepareChatDraft(input: { workspace: string; user: string; conversation: string; thread?: string; text: string; revision: string }) {
+export function prepareChatDraft(input: {
+  workspace: string;
+  user: string;
+  conversation: string;
+  thread?: string;
+  text: string;
+  revision: string;
+}) {
   const { drafts } = chatStorage(input.workspace, input.user);
   const current = drafts.get(input.conversation, input.thread);
   if (current?.suggestion !== input.revision) {
     const text = current?.text ? current.text + "\n\n" + input.text : input.text;
     if (text.length > MESSAGE_LIMIT) return;
-    drafts.set(input.conversation, input.thread, { ...current, text, picked: current?.picked ?? [], suggestion: input.revision });
+    drafts.set(input.conversation, input.thread, {
+      ...current,
+      text,
+      picked: current?.picked ?? [],
+      suggestion: input.revision,
+    });
     if (drafts.get(input.conversation, input.thread)?.suggestion !== input.revision) return;
   }
   return chatRoute({ conversation: input.conversation, thread: input.thread });
@@ -59,18 +94,23 @@ export function chatStorage(workspace: string, user: string) {
         const entry = read<Pending>(key);
         if (entry && key === prefix + entry.id) entries.push(entry);
       }
-    } catch { /* storage off */ }
+    } catch {
+      /* storage off */
+    }
     return entries.sort((left, right) => left.at - right.at);
   }
 
   return {
-    scope, workspace, user,
+    scope,
+    workspace,
+    user,
     timelines: timelineCache(scope),
     drafts: {
       get: (conversation: string, thread?: string) => read<SavedDraft>(draftKey(conversation, thread)),
       set(conversation: string, thread: string | undefined, draft: SavedDraft) {
         const key = draftKey(conversation, thread);
-        if (draft.text.trim() || draft.quote || draft.attachments?.length) write(key, { ...draft, suggestion: draft.suggestion ?? read<SavedDraft>(key)?.suggestion });
+        if (draft.text.trim() || draft.quote || draft.attachments?.length)
+          write(key, { ...draft, suggestion: draft.suggestion ?? read<SavedDraft>(key)?.suggestion });
         else remove(key);
       },
       clear: (conversation: string, thread?: string) => remove(draftKey(conversation, thread)),
@@ -80,7 +120,8 @@ export function chatStorage(workspace: string, user: string) {
       set: (id: string, display: SectionDisplay) => write(`open-workspace.chat.section.${scope}.${id}`, display),
       positions() {
         const value = read<{ direct: number; spaces: number }>(`open-workspace.chat.positions.${scope}`);
-        if (!value || !Number.isInteger(value.direct) || !Number.isInteger(value.spaces)) return { direct: 0, spaces: 1 };
+        if (!value || !Number.isInteger(value.direct) || !Number.isInteger(value.spaces))
+          return { direct: 0, spaces: 1 };
         return { direct: value.direct, spaces: value.spaces };
       },
       overrides: () => read<Record<string, "direct" | "spaces">>(`open-workspace.chat.groups.${scope}`) ?? {},
@@ -103,15 +144,16 @@ export function chatStorage(workspace: string, user: string) {
         const value = read<number>(panelWidthKey);
         return typeof value === "number" && value > 0 ? value : undefined;
       },
-      set: (width: number | undefined) => width === undefined ? remove(panelWidthKey) : write(panelWidthKey, width),
+      set: (width: number | undefined) => (width === undefined ? remove(panelWidthKey) : write(panelWidthKey, width)),
     },
     voiceMode: {
-      get: (): VoiceMode => read<VoiceMode>(voiceKey) === "dictate" ? "dictate" : "record",
+      get: (): VoiceMode => (read<VoiceMode>(voiceKey) === "dictate" ? "dictate" : "record"),
       set: (mode: VoiceMode) => write(voiceKey, mode),
     },
     outbox: {
       all,
-      of: (conversation: string, thread?: string) => all().filter((entry) => entry.conversation === conversation && entry.thread === thread),
+      of: (conversation: string, thread?: string) =>
+        all().filter((entry) => entry.conversation === conversation && entry.thread === thread),
       put: (entry: Pending) => write(prefix + entry.id, entry),
       // An authorized timeline or a successful retry may have already confirmed this send.
       failed(id: string) {

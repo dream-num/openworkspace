@@ -5,16 +5,18 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { deserialize, serialize } from "node:v8";
-import Database from "libsql";
 import { routes } from "@open-workspace/core/api";
 import type { FileView } from "@open-workspace/core/files";
 import type { RestoreReport } from "@open-workspace/core/operations";
 import { JOURNAL_FILE } from "@open-workspace/server-core/operations/journal";
-import { accountsServer, type Headers } from "./testing.ts";
+import Database from "libsql";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const execFileAsync = promisify(execFile);
 const cliMain = fileURLToPath(new URL("../../cli/src/main.ts", import.meta.url));
@@ -30,24 +32,36 @@ const backupDir = join(work, "backup-set");
 const keyFile = join(work, "backup.key");
 const evidence = join(work, "before-wipe.bin");
 
-async function runCli(args: string[], env: Record<string, string>, expectCode = 0): Promise<{ stdout: string; stderr: string; code: number }> {
+async function runCli(
+  args: string[],
+  env: Record<string, string>,
+  expectCode = 0,
+): Promise<{ stdout: string; stderr: string; code: number }> {
   try {
-    const { stdout, stderr } = await execFileAsync(process.execPath, ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", cliMain, ...args], {
-      env: {
-        PATH: process.env.PATH,
-        HOME: process.env.HOME,
-        SystemRoot: process.env.SystemRoot,
-        ...(process.env.DOCKER_HOST ? { DOCKER_HOST: process.env.DOCKER_HOST } : {}),
-        ...env,
+    const { stdout, stderr } = await execFileAsync(
+      process.execPath,
+      ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", cliMain, ...args],
+      {
+        env: {
+          PATH: process.env.PATH,
+          HOME: process.env.HOME,
+          SystemRoot: process.env.SystemRoot,
+          ...(process.env.DOCKER_HOST ? { DOCKER_HOST: process.env.DOCKER_HOST } : {}),
+          ...env,
+        },
+        encoding: "utf8",
       },
-      encoding: "utf8",
-    });
+    );
     assert.equal(0, expectCode, `Expected exit code ${expectCode}, got 0.\nstdout: ${stdout}\nstderr: ${stderr}`);
     return { stdout, stderr, code: 0 };
   } catch (error) {
     const err = error as { code?: number; stdout?: string; stderr?: string };
     const code = typeof err.code === "number" ? err.code : 1;
-    assert.equal(code, expectCode, `CLI exited with ${code} (expected ${expectCode}).\nstdout: ${err.stdout ?? ""}\nstderr: ${err.stderr ?? ""}`);
+    assert.equal(
+      code,
+      expectCode,
+      `CLI exited with ${code} (expected ${expectCode}).\nstdout: ${err.stdout ?? ""}\nstderr: ${err.stderr ?? ""}`,
+    );
     return { stdout: err.stdout ?? "", stderr: err.stderr ?? "", code };
   }
 }
@@ -69,15 +83,33 @@ async function signIn(server: Awaited<ReturnType<typeof accountsServer>>, user: 
   return { cookie: `ow_session=${token}`, origin: "http://127.0.0.1:4999" };
 }
 
-async function uploadFile(server: Awaited<ReturnType<typeof accountsServer>>, who: Headers, name: string, mediaType: string, content: Buffer) {
-  const created = await server.call("POST", routes.files, { kind: "upload", name, parentId: null, mediaType, size: content.length }, who);
+async function uploadFile(
+  server: Awaited<ReturnType<typeof accountsServer>>,
+  who: Headers,
+  name: string,
+  mediaType: string,
+  content: Buffer,
+) {
+  const created = await server.call(
+    "POST",
+    routes.files,
+    { kind: "upload", name, parentId: null, mediaType, size: content.length },
+    who,
+  );
   assert.equal(created.status, 201, JSON.stringify(created.body));
-  const put = await server.call("PUT", routes.fileBytes(created.body.id), content, { ...who, "content-type": "application/octet-stream" });
+  const put = await server.call("PUT", routes.fileBytes(created.body.id), content, {
+    ...who,
+    "content-type": "application/octet-stream",
+  });
   assert.equal(put.status, 200);
   return created.body as FileView;
 }
 
-async function readFileHash(server: Awaited<ReturnType<typeof accountsServer>>, id: string, who: Headers): Promise<string> {
+async function readFileHash(
+  server: Awaited<ReturnType<typeof accountsServer>>,
+  id: string,
+  who: Headers,
+): Promise<string> {
   const response = await server.server.app.inject({ method: "GET", url: routes.fileContent(id), headers: who });
   assert.equal(response.statusCode, 200, `Expected 200 reading ${id}, got ${response.statusCode}`);
   return sha256(response.rawPayload);
@@ -85,23 +117,36 @@ async function readFileHash(server: Awaited<ReturnType<typeof accountsServer>>, 
 
 async function failingHealthServer(context: TestContext) {
   const server = createServer((_request, response) => {
-    response.writeHead(503, { "content-type": "application/json" }).end(JSON.stringify({ ready: false, reason: "simulated post-upgrade failure" }));
+    response
+      .writeHead(503, { "content-type": "application/json" })
+      .end(JSON.stringify({ ready: false, reason: "simulated post-upgrade failure" }));
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  context.after(() => { server.closeAllConnections(); server.close(); });
+  context.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}/workspace-api/health/ready`;
 }
 
 function readMailArchiveSqliteRows(dbPath: string): { id: string; subject: string; body_sha: string }[] {
   const db = new Database(dbPath, { readonly: true });
   try {
-    return db.prepare("SELECT id, subject, body_sha FROM archived_messages ORDER BY id").all() as { id: string; subject: string; body_sha: string }[];
+    return db.prepare("SELECT id, subject, body_sha FROM archived_messages ORDER BY id").all() as {
+      id: string;
+      subject: string;
+      body_sha: string;
+    }[];
   } finally {
     db.close();
   }
 }
 
-async function readOrganizationSetting(server: Awaited<ReturnType<typeof accountsServer>>, who: Headers, key: string): Promise<unknown> {
+async function readOrganizationSetting(
+  server: Awaited<ReturnType<typeof accountsServer>>,
+  who: Headers,
+  key: string,
+): Promise<unknown> {
   const response = await server.capability("admin.setting.list", { scope: "organization" }, who);
   assert.equal(response.status, 200, JSON.stringify(response.body));
   const list = response.body as { key: string; effective: { value: unknown } }[];
@@ -114,16 +159,32 @@ async function backup(context: TestContext) {
   // Seed configured external native mail archive directory (SQLite mail store + raw EML + binary attachment).
   mkdirSync(join(mailDir, "messages"), { recursive: true });
   mkdirSync(join(mailDir, "attachments"), { recursive: true });
-  const emlBytes = Buffer.from("From: ada@company.test\r\nTo: grace@company.test\r\nSubject: Q4 Budget\r\n\r\nAttached is the signed Q4 budget.\r\n");
-  const attachmentBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x42, 0x50, 0x34, 0x34, 0xff, 0x00, 0xfe]);
+  const emlBytes = Buffer.from(
+    "From: ada@company.test\r\nTo: grace@company.test\r\nSubject: Q4 Budget\r\n\r\nAttached is the signed Q4 budget.\r\n",
+  );
+  const attachmentBytes = Buffer.from([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x42, 0x50, 0x34, 0x34, 0xff, 0x00, 0xfe,
+  ]);
   writeFileSync(join(mailDir, "messages", "msg-001.eml"), emlBytes);
   writeFileSync(join(mailDir, "attachments", "budget-q4.bin"), attachmentBytes);
 
   const liveMailDb = new Database(mailArchiveDbPath);
-  context.after(() => { try { liveMailDb.close(); } catch { /* already closed */ } });
-  liveMailDb.exec("PRAGMA journal_mode = WAL; CREATE TABLE archived_messages (id TEXT PRIMARY KEY, subject TEXT NOT NULL, body_sha TEXT NOT NULL);");
-  liveMailDb.prepare("INSERT INTO archived_messages (id, subject, body_sha) VALUES (?, ?, ?)").run("msg-001", "Q4 Budget", sha256(emlBytes));
-  liveMailDb.prepare("INSERT INTO archived_messages (id, subject, body_sha) VALUES (?, ?, ?)").run("msg-002", "Board Pack", sha256(attachmentBytes));
+  context.after(() => {
+    try {
+      liveMailDb.close();
+    } catch {
+      /* already closed */
+    }
+  });
+  liveMailDb.exec(
+    "PRAGMA journal_mode = WAL; CREATE TABLE archived_messages (id TEXT PRIMARY KEY, subject TEXT NOT NULL, body_sha TEXT NOT NULL);",
+  );
+  liveMailDb
+    .prepare("INSERT INTO archived_messages (id, subject, body_sha) VALUES (?, ?, ?)")
+    .run("msg-001", "Q4 Budget", sha256(emlBytes));
+  liveMailDb
+    .prepare("INSERT INTO archived_messages (id, subject, body_sha) VALUES (?, ?, ?)")
+    .run("msg-002", "Board Pack", sha256(attachmentBytes));
   // Keep liveMailDb open during online backup to prove online VACUUM INTO consistency.
 
   // 1. Start running workspace and populate users, Drive blobs, mail DB records, and organization settings.
@@ -135,26 +196,104 @@ async function backup(context: TestContext) {
   await live.database.accounts.claimAdministrator("ada@example.com", "ada");
 
   const planBytes = Buffer.from("Open Workspace 2027 operational plan — byte-verified.");
-  const confidentialBytes = Buffer.from([0x00, 0x11, 0x22, 0x33, 0x7f, 0x80, 0xfe, 0xff, ...Buffer.from("confidential-revoked-after-backup")]);
+  const confidentialBytes = Buffer.from([
+    0x00,
+    0x11,
+    0x22,
+    0x33,
+    0x7f,
+    0x80,
+    0xfe,
+    0xff,
+    ...Buffer.from("confidential-revoked-after-backup"),
+  ]);
   const privateBytes = Buffer.from("Ada private engineering notes.");
 
   const planFile = await uploadFile(live, ada, "Plan-2027.txt", "text/plain", planBytes);
-  const confidentialFile = await uploadFile(live, ada, "Confidential.bin", "application/octet-stream", confidentialBytes);
+  const confidentialFile = await uploadFile(
+    live,
+    ada,
+    "Confidential.bin",
+    "application/octet-stream",
+    confidentialBytes,
+  );
   const privateFile = await uploadFile(live, ada, "Private-Notes.txt", "text/plain", privateBytes);
 
-  assert.equal((await live.capability("drive.access.grant", { id: planFile.id, subject: { kind: "user", id: "grace" }, role: "viewer" }, ada)).status, 200);
-  assert.equal((await live.capability("drive.access.grant", { id: confidentialFile.id, subject: { kind: "user", id: "grace" }, role: "viewer" }, ada)).status, 200);
+  assert.equal(
+    (
+      await live.capability(
+        "drive.access.grant",
+        { id: planFile.id, subject: { kind: "user", id: "grace" }, role: "viewer" },
+        ada,
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (
+      await live.capability(
+        "drive.access.grant",
+        { id: confidentialFile.id, subject: { kind: "user", id: "grace" }, role: "viewer" },
+        ada,
+      )
+    ).status,
+    200,
+  );
 
   // Populate workspace mail metadata (bindings, shared mailbox, members, sends, deliveries).
   const seededAt = Date.now();
-  await live.database.mail.putBinding({ workspace: "default", user: "ada", address: "ada@company.test", provider: "native", state: "active", createdAt: seededAt });
-  await live.database.mail.putBinding({ workspace: "default", user: "grace", address: "grace@company.test", provider: "native", state: "active", createdAt: seededAt });
-  await live.database.mail.addSharedMailbox({ workspace: "default", address: "support@company.test", name: "Support Desk", provider: "native", createdBy: "ada", createdAt: seededAt });
-  await live.database.mail.putMember({ workspace: "default", address: "support@company.test", user: "ada", read: true, sendAs: true, manage: true, updatedAt: seededAt });
-  await live.database.mail.putMember({ workspace: "default", address: "support@company.test", user: "grace", read: true, sendAs: false, manage: false, updatedAt: seededAt });
+  await live.database.mail.putBinding({
+    workspace: "default",
+    user: "ada",
+    address: "ada@company.test",
+    provider: "native",
+    state: "active",
+    createdAt: seededAt,
+  });
+  await live.database.mail.putBinding({
+    workspace: "default",
+    user: "grace",
+    address: "grace@company.test",
+    provider: "native",
+    state: "active",
+    createdAt: seededAt,
+  });
+  await live.database.mail.addSharedMailbox({
+    workspace: "default",
+    address: "support@company.test",
+    name: "Support Desk",
+    provider: "native",
+    createdBy: "ada",
+    createdAt: seededAt,
+  });
+  await live.database.mail.putMember({
+    workspace: "default",
+    address: "support@company.test",
+    user: "ada",
+    read: true,
+    sendAs: true,
+    manage: true,
+    updatedAt: seededAt,
+  });
+  await live.database.mail.putMember({
+    workspace: "default",
+    address: "support@company.test",
+    user: "grace",
+    read: true,
+    sendAs: false,
+    manage: false,
+    updatedAt: seededAt,
+  });
   await live.database.mail.addSend({
-    workspace: "default", id: "send-001", user: "ada", mailbox: "ada@company.test", from: "ada@company.test",
-    messageId: "<msg-001@company.test>", kind: "new", fingerprint: "fp-msg-001", state: "submitted",
+    workspace: "default",
+    id: "send-001",
+    user: "ada",
+    mailbox: "ada@company.test",
+    from: "ada@company.test",
+    messageId: "<msg-001@company.test>",
+    kind: "new",
+    fingerprint: "fp-msg-001",
+    state: "submitted",
     outcome: {
       send: "send-001",
       messageId: "<msg-001@company.test>",
@@ -162,20 +301,50 @@ async function backup(context: TestContext) {
       state: "submitted",
       recipients: [{ address: "grace@company.test", state: "accepted", status: "delivered" }],
     },
-    createdAt: seededAt, updatedAt: seededAt,
+    createdAt: seededAt,
+    updatedAt: seededAt,
   });
   await live.database.mail.putDelivery({
-    workspace: "default", send: "send-001", recipient: "grace@company.test", status: "delivered",
-    attempts: 1, firstAt: seededAt, updatedAt: seededAt,
+    workspace: "default",
+    send: "send-001",
+    recipient: "grace@company.test",
+    status: "delivered",
+    attempts: 1,
+    firstAt: seededAt,
+    updatedAt: seededAt,
   });
   await live.database.mail.putDelivery({
-    workspace: "default", send: "send-001", recipient: "missing@company.test", status: "bounced",
-    reason: "550 5.1.1 user unknown", attempts: 1, firstAt: seededAt, updatedAt: seededAt,
+    workspace: "default",
+    send: "send-001",
+    recipient: "missing@company.test",
+    status: "bounced",
+    reason: "550 5.1.1 user unknown",
+    attempts: 1,
+    firstAt: seededAt,
+    updatedAt: seededAt,
   });
 
   // Configure organization settings.
-  assert.equal((await live.capability("admin.setting.change", { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 }, ada)).status, 200);
-  assert.equal((await live.capability("admin.setting.change", { key: "workspace.brand.name", value: "Acme Drill Corp", expectedVersion: 0 }, ada)).status, 200);
+  assert.equal(
+    (
+      await live.capability(
+        "admin.setting.change",
+        { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 },
+        ada,
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (
+      await live.capability(
+        "admin.setting.change",
+        { key: "workspace.brand.name", value: "Acme Drill Corp", expectedVersion: 0 },
+        ada,
+      )
+    ).status,
+    200,
+  );
 
   // Capture pre-wipe snapshot for byte-for-byte comparison after wipe & restore.
   const preWipeSnapshot = {
@@ -192,13 +361,24 @@ async function backup(context: TestContext) {
       confidential: await readFileHash(live, confidentialFile.id, ada),
       privateNotes: await readFileHash(live, privateFile.id, ada),
     },
-    mailBindings: (await live.database.mail.bindings("default")).map((b) => ({ user: b.user, address: b.address, provider: b.provider, state: b.state })),
-    sharedMailboxes: (await live.database.mail.sharedMailboxes("default")).map((s) => ({ address: s.address, name: s.name, provider: s.provider })),
+    mailBindings: (await live.database.mail.bindings("default")).map((b) => ({
+      user: b.user,
+      address: b.address,
+      provider: b.provider,
+      state: b.state,
+    })),
+    sharedMailboxes: (await live.database.mail.sharedMailboxes("default")).map((s) => ({
+      address: s.address,
+      name: s.name,
+      provider: s.provider,
+    })),
     sharedMembers: (await live.database.mail.members("default", "support@company.test"))
       .map((m) => ({ user: m.user, read: m.read, sendAs: m.sendAs, manage: m.manage }))
       .sort((a, b) => a.user.localeCompare(b.user)),
     mailSend: await live.database.mail.send("default", "send-001"),
-    mailDeliveries: (await live.database.mail.deliveries("default", "send-001")).sort((a, b) => a.recipient.localeCompare(b.recipient)),
+    mailDeliveries: (await live.database.mail.deliveries("default", "send-001")).sort((a, b) =>
+      a.recipient.localeCompare(b.recipient),
+    ),
     mailArchiveHashes: {
       eml: sha256(emlBytes),
       attachment: sha256(attachmentBytes),
@@ -215,41 +395,86 @@ async function backup(context: TestContext) {
 
   // 2. Take an online encrypted backup WHILE the server and mail SQLite DB are running, then run `backup verify`.
   const backupRun = await runCli(["backup", "--to", backupDir, "--key-file", keyFile, "--mail-dir", mailDir], baseEnv);
-  const backupSummary = JSON.parse(backupRun.stdout) as { id: string; encrypted: boolean; mailArchive: boolean; parts: number };
+  const backupSummary = JSON.parse(backupRun.stdout) as {
+    id: string;
+    encrypted: boolean;
+    mailArchive: boolean;
+    parts: number;
+  };
   assert.deepEqual([backupSummary.encrypted, backupSummary.mailArchive], [true, true]);
   assert.ok(backupSummary.parts >= 5);
 
   const verifyRun = await runCli(["backup", "verify", backupDir, "--key-file", keyFile], baseEnv);
-  const verifySummary = JSON.parse(verifyRun.stdout) as { ok: boolean; encrypted: boolean; opened: boolean; problems: string[] };
-  assert.deepEqual([verifySummary.ok, verifySummary.encrypted, verifySummary.opened, verifySummary.problems], [true, true, true, []]);
+  const verifySummary = JSON.parse(verifyRun.stdout) as {
+    ok: boolean;
+    encrypted: boolean;
+    opened: boolean;
+    problems: string[];
+  };
+  assert.deepEqual(
+    [verifySummary.ok, verifySummary.encrypted, verifySummary.opened, verifySummary.problems],
+    [true, true, true, []],
+  );
 
   // 3. Post-backup revocation (Grace loses access to Confidential.bin; external journal records it).
-  assert.equal((await live.capability("drive.access.revoke", { id: confidentialFile.id, subject: { kind: "user", id: "grace" } }, ada)).status, 200);
+  assert.equal(
+    (
+      await live.capability(
+        "drive.access.revoke",
+        { id: confidentialFile.id, subject: { kind: "user", id: "grace" } },
+        ada,
+      )
+    ).status,
+    200,
+  );
   const journalLines = await until(
-    () => existsSync(join(journalDir, JOURNAL_FILE)) ? readFileSync(join(journalDir, JOURNAL_FILE), "utf8").trim().split("\n") : [],
+    () =>
+      existsSync(join(journalDir, JOURNAL_FILE))
+        ? readFileSync(join(journalDir, JOURNAL_FILE), "utf8").trim().split("\n")
+        : [],
     (lines) => lines.length >= 2,
   );
-  assert.deepEqual(journalLines.map((line) => JSON.parse(line).kind), ["revocation", "audit"]);
+  assert.deepEqual(
+    journalLines.map((line) => JSON.parse(line).kind),
+    ["revocation", "audit"],
+  );
   return { planFile, confidentialFile, privateFile, grace, preWipeSnapshot };
 }
 
 type BeforeWipe = Awaited<ReturnType<typeof backup>>;
 
-async function restore(context: TestContext, { planFile, confidentialFile, privateFile, grace, preWipeSnapshot }: BeforeWipe) {
+async function restore(
+  context: TestContext,
+  { planFile, confidentialFile, privateFile, grace, preWipeSnapshot }: BeforeWipe,
+) {
   // 5. Restore from the encrypted backup (replaying external revocations).
   const restoreRun = await runCli(["restore", backupDir, "--key-file", keyFile, "--mail-dir", mailDir], baseEnv);
   const restoreReport = JSON.parse(restoreRun.stdout) as RestoreReport;
   assert.equal(restoreReport.state, "held");
   assert.deepEqual(restoreReport.journal.problems, []);
-  assert.deepEqual(restoreReport.applied.map((step) => step.type), ["authorization.access.changed", "audit"]);
+  assert.deepEqual(
+    restoreReport.applied.map((step) => step.type),
+    ["authorization.access.changed", "audit"],
+  );
 
   // Start workspace on restored state, verify hold & session invalidation, then release hold.
   const restored = await accountsServer(context, baseEnv);
-  assert.equal((await restored.call("GET", routes.session, undefined, grace)).body.principal, null, "pre-wipe session is invalidated");
+  assert.equal(
+    (await restored.call("GET", routes.session, undefined, grace)).body.principal,
+    null,
+    "pre-wipe session is invalidated",
+  );
   const adaRestored = await signIn(restored, "ada");
   const graceRestored = await signIn(restored, "grace");
-  assert.equal((await restored.call("GET", routes.session, undefined, graceRestored)).body.principal, null, "non-admin blocked while held");
-  assert.equal((await restored.capability("workspace.restore.release", { id: restoreReport.id }, adaRestored)).status, 200);
+  assert.equal(
+    (await restored.call("GET", routes.session, undefined, graceRestored)).body.principal,
+    null,
+    "non-admin blocked while held",
+  );
+  assert.equal(
+    (await restored.capability("workspace.restore.release", { id: restoreReport.id }, adaRestored)).status,
+    200,
+  );
 
   // 6. Compare every user, file hash, mail record/attachment, setting, and revocation byte-for-byte!
   const postRestoreSnapshot = {
@@ -266,13 +491,24 @@ async function restore(context: TestContext, { planFile, confidentialFile, priva
       confidential: await readFileHash(restored, confidentialFile.id, adaRestored),
       privateNotes: await readFileHash(restored, privateFile.id, adaRestored),
     },
-    mailBindings: (await restored.database.mail.bindings("default")).map((b) => ({ user: b.user, address: b.address, provider: b.provider, state: b.state })),
-    sharedMailboxes: (await restored.database.mail.sharedMailboxes("default")).map((s) => ({ address: s.address, name: s.name, provider: s.provider })),
+    mailBindings: (await restored.database.mail.bindings("default")).map((b) => ({
+      user: b.user,
+      address: b.address,
+      provider: b.provider,
+      state: b.state,
+    })),
+    sharedMailboxes: (await restored.database.mail.sharedMailboxes("default")).map((s) => ({
+      address: s.address,
+      name: s.name,
+      provider: s.provider,
+    })),
     sharedMembers: (await restored.database.mail.members("default", "support@company.test"))
       .map((m) => ({ user: m.user, read: m.read, sendAs: m.sendAs, manage: m.manage }))
       .sort((a, b) => a.user.localeCompare(b.user)),
     mailSend: await restored.database.mail.send("default", "send-001"),
-    mailDeliveries: (await restored.database.mail.deliveries("default", "send-001")).sort((a, b) => a.recipient.localeCompare(b.recipient)),
+    mailDeliveries: (await restored.database.mail.deliveries("default", "send-001")).sort((a, b) =>
+      a.recipient.localeCompare(b.recipient),
+    ),
     mailArchiveHashes: {
       eml: sha256(readFileSync(join(mailDir, "messages", "msg-001.eml"))),
       attachment: sha256(readFileSync(join(mailDir, "attachments", "budget-q4.bin"))),
@@ -287,8 +523,14 @@ async function restore(context: TestContext, { planFile, confidentialFile, priva
 
   // Revocation replay verified: Grace still reads Plan-2027.txt, cannot read Confidential.bin or Private-Notes.txt.
   assert.equal(await readFileHash(restored, planFile.id, graceRestored), preWipeSnapshot.fileHashes.plan);
-  assert.notEqual((await restored.call("GET", routes.fileContent(confidentialFile.id), undefined, graceRestored)).status, 200);
-  assert.notEqual((await restored.call("GET", routes.fileContent(privateFile.id), undefined, graceRestored)).status, 200);
+  assert.notEqual(
+    (await restored.call("GET", routes.fileContent(confidentialFile.id), undefined, graceRestored)).status,
+    200,
+  );
+  assert.notEqual(
+    (await restored.call("GET", routes.fileContent(privateFile.id), undefined, graceRestored)).status,
+    200,
+  );
 }
 
 async function upgrade(context: TestContext, { planFile, confidentialFile, privateFile, preWipeSnapshot }: BeforeWipe) {
@@ -327,14 +569,22 @@ if (process.env.WORKSPACE_DATABASE === "postgres") {
   const failedUpgrade = await runCli(
     [
       "upgrade",
-      "--data", dataDir,
-      "--backup-dir", upgradeBackupRoot,
-      "--key-file", keyFile,
-      "--mail-dir", mailDir,
-      "--from-version", "1.0.0",
-      "--to-version", "1.1.0",
-      "--apply-command", `"${process.execPath}" "${corruptScript}"`,
-      "--health-url", badHealthUrl,
+      "--data",
+      dataDir,
+      "--backup-dir",
+      upgradeBackupRoot,
+      "--key-file",
+      keyFile,
+      "--mail-dir",
+      mailDir,
+      "--from-version",
+      "1.0.0",
+      "--to-version",
+      "1.1.0",
+      "--apply-command",
+      `"${process.execPath}" "${corruptScript}"`,
+      "--health-url",
+      badHealthUrl,
       "--json",
     ],
     baseEnv,
@@ -357,19 +607,40 @@ if (process.env.WORKSPACE_DATABASE === "postgres") {
   const rolledBack = await accountsServer(context, baseEnv);
   const adaAfterRollback = await signIn(rolledBack, "ada");
   const graceAfterRollback = await signIn(rolledBack, "grace");
-  assert.equal((await rolledBack.capability("workspace.restore.release", { id: upgradeReport.rollback!.restoreId! }, adaAfterRollback)).status, 200);
+  assert.equal(
+    (
+      await rolledBack.capability(
+        "workspace.restore.release",
+        { id: upgradeReport.rollback!.restoreId! },
+        adaAfterRollback,
+      )
+    ).status,
+    200,
+  );
 
   assert.equal(await readFileHash(rolledBack, planFile.id, adaAfterRollback), preWipeSnapshot.fileHashes.plan);
-  assert.equal(await readFileHash(rolledBack, confidentialFile.id, adaAfterRollback), preWipeSnapshot.fileHashes.confidential);
-  assert.equal(await readFileHash(rolledBack, privateFile.id, adaAfterRollback), preWipeSnapshot.fileHashes.privateNotes);
-  assert.equal(sha256(readFileSync(join(mailDir, "attachments", "budget-q4.bin"))), preWipeSnapshot.mailArchiveHashes.attachment);
+  assert.equal(
+    await readFileHash(rolledBack, confidentialFile.id, adaAfterRollback),
+    preWipeSnapshot.fileHashes.confidential,
+  );
+  assert.equal(
+    await readFileHash(rolledBack, privateFile.id, adaAfterRollback),
+    preWipeSnapshot.fileHashes.privateNotes,
+  );
+  assert.equal(
+    sha256(readFileSync(join(mailDir, "attachments", "budget-q4.bin"))),
+    preWipeSnapshot.mailArchiveHashes.attachment,
+  );
   assert.deepEqual(readMailArchiveSqliteRows(mailArchiveDbPath), preWipeSnapshot.mailArchiveRows);
   assert.equal(await readOrganizationSetting(rolledBack, adaAfterRollback, "workspace.brand.name"), "Acme Drill Corp");
-  assert.notEqual((await rolledBack.call("GET", routes.fileContent(confidentialFile.id), undefined, graceAfterRollback)).status, 200);
+  assert.notEqual(
+    (await rolledBack.call("GET", routes.fileContent(confidentialFile.id), undefined, graceAfterRollback)).status,
+    200,
+  );
   assert.equal(await readFileHash(rolledBack, planFile.id, graceAfterRollback), preWipeSnapshot.fileHashes.plan);
 }
 
-test(`backup drill: ${stage}`, async context => {
+test(`backup drill: ${stage}`, async (context) => {
   switch (stage) {
     case "backup":
       writeFileSync(evidence, serialize(await backup(context)), { mode: 0o600 });

@@ -27,7 +27,9 @@ function scenario(engine: string, title: string, file: string, ...args: string[]
     const output = await open(log, "w");
     try {
       const child = spawn(process.execPath, ["--experimental-strip-types", fixture, engine, directory, ...args], {
-        env, windowsHide: true, stdio: ["ignore", output.fd, output.fd],
+        env,
+        windowsHide: true,
+        stdio: ["ignore", output.fd, output.fd],
       });
       const [code] = await once(child, "exit");
       if (code !== 0) assert.fail(await readFile(log, "utf8"));
@@ -38,10 +40,28 @@ function scenario(engine: string, title: string, file: string, ...args: string[]
 }
 
 for (const engine of ["sqlite", "postgres"]) {
-  scenario(engine, "AP6 admits a reviewed A2A card by audience and place over HTTP and MCP (AGP-080 to AGP-083)", "./agent-connectors.testing.ts");
+  scenario(
+    engine,
+    "AP6 admits a reviewed A2A card by audience and place over HTTP and MCP (AGP-080 to AGP-083)",
+    "./agent-connectors.testing.ts",
+  );
   for (const order of ["tasks-first", "chat-first"]) {
-    scenario(engine, `Chat delivers fresh mentions and rechecks app posts over HTTP and MCP (${order}, CAT-60, CAT-61, CAT-65)`, "./chat-mentions.testing.ts", order);
+    scenario(
+      engine,
+      `Chat delivers fresh mentions and rechecks app posts over HTTP and MCP (${order}, CAT-60, CAT-61, CAT-65)`,
+      "./chat-mentions.testing.ts",
+      order,
+    );
   }
-  scenario(engine, "Chat leaves connector admission untouched without a task handler over HTTP and MCP", "./chat-mentions.testing.ts", "no-tasks");
-  scenario(engine, "A mentioned outside agent runs as its requester over HTTP and MCP (AGP-AT-07, AGP-AT-08, CAT-60 to CAT-66)", "./mention-task.testing.ts");
+  scenario(
+    engine,
+    "Chat leaves connector admission untouched without a task handler over HTTP and MCP",
+    "./chat-mentions.testing.ts",
+    "no-tasks",
+  );
+  scenario(
+    engine,
+    "A mentioned outside agent runs as its requester over HTTP and MCP (AGP-AT-07, AGP-AT-08, CAT-60 to CAT-66)",
+    "./mention-task.testing.ts",
+  );
 }

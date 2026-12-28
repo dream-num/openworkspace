@@ -1,6 +1,7 @@
 import { Agent } from "node:https";
 import { HEARTBEAT_MS } from "@open-workspace/core/cluster";
-import { callNode, type NodeIdentity } from "./cluster/control.ts";
+import { callNode } from "./cluster/control.ts";
+import type { NodeIdentity } from "./cluster/control.ts";
 import type { Cluster } from "./cluster/service.ts";
 import { token } from "./module.ts";
 
@@ -14,7 +15,10 @@ export interface SearchReplicas {
   metrics(read: () => Record<string, number>): void;
   stats(): Record<string, number>;
 }
-export const SEARCH_REPLICAS = token<SearchReplicas>("workspace.searchReplicas", "rank candidates on the cluster's search nodes");
+export const SEARCH_REPLICAS = token<SearchReplicas>(
+  "workspace.searchReplicas",
+  "rank candidates on the cluster's search nodes",
+);
 
 /** A miss is an empty list. An unavailable or lagging copy returns undefined so the caller tries another copy or its database. */
 export function searchReplicas(cluster: Cluster, identity: NodeIdentity) {
@@ -28,7 +32,16 @@ export function searchReplicas(cluster: Cluster, identity: NodeIdentity) {
   let sequence = 0;
 
   async function execute(request: unknown) {
-    if (lifetime.signal.aborted || !serving || !request || typeof request !== "object" || !("key" in request) || typeof request.key !== "string" || !("input" in request)) return;
+    if (
+      lifetime.signal.aborted ||
+      !serving ||
+      !request ||
+      typeof request !== "object" ||
+      !("key" in request) ||
+      typeof request.key !== "string" ||
+      !("input" in request)
+    )
+      return;
     const handler = handlers.get(request.key);
     if (!handler) return;
     stats.searchQueries++;
@@ -50,7 +63,7 @@ export function searchReplicas(cluster: Cluster, identity: NodeIdentity) {
     if (serving || lifetime.signal.aborted) return [];
     const nodes = await cluster.routable("search");
     const start = nodes.length ? sequence++ % nodes.length : 0;
-    return [...nodes.slice(start), ...nodes.slice(0, start)].map(node => node.id);
+    return [...nodes.slice(start), ...nodes.slice(0, start)].map((node) => node.id);
   }
 
   async function query<O>(key: string, input: unknown, target?: string): Promise<O | undefined> {
@@ -60,7 +73,7 @@ export function searchReplicas(cluster: Cluster, identity: NodeIdentity) {
     try {
       const nodes = await cluster.routable("search");
       for (const [id, peer] of peers) {
-        if (!nodes.some(node => node.id === id)) {
+        if (!nodes.some((node) => node.id === id)) {
           peer.agent.destroy();
           peers.delete(id);
         }
@@ -82,9 +95,17 @@ export function searchReplicas(cluster: Cluster, identity: NodeIdentity) {
         if (remaining <= 0) break;
         attempts++;
         try {
-          const reply = await callNode<{ result?: O }>(identity, node.address, "/cluster/search", { key, input }, {
-            node: node.id, agent: peer.agent, signal: AbortSignal.timeout(remaining),
-          });
+          const reply = await callNode<{ result?: O }>(
+            identity,
+            node.address,
+            "/cluster/search",
+            { key, input },
+            {
+              node: node.id,
+              agent: peer.agent,
+              signal: AbortSignal.timeout(remaining),
+            },
+          );
           if (reply.status === 200 && reply.body?.result !== undefined) {
             stats.searchSuccesses++;
             return reply.body.result;
@@ -106,13 +127,21 @@ export function searchReplicas(cluster: Cluster, identity: NodeIdentity) {
   }
 
   return {
-    serving, execute, routes, query, signal: lifetime.signal,
+    serving,
+    execute,
+    routes,
+    query,
+    signal: lifetime.signal,
     register<I, O>(key: string, handler: (input: I) => Promise<O | undefined>) {
       if (!serving || handlers.has(key)) throw new Error("Invalid search handler registration: " + key);
-      handlers.set(key, input => handler(input as I));
+      handlers.set(key, (input) => handler(input as I));
     },
-    metrics(read: () => Record<string, number>) { measures.push(read); },
-    stats(): Record<string, number> { return Object.assign({}, ...measures.map(read => read()), stats); },
+    metrics(read: () => Record<string, number>) {
+      measures.push(read);
+    },
+    stats(): Record<string, number> {
+      return Object.assign({}, ...measures.map((read) => read()), stats);
+    },
     close() {
       lifetime.abort();
       for (const { agent } of peers.values()) agent.destroy();

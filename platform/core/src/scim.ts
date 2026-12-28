@@ -1,5 +1,6 @@
 import { API } from "./api.ts";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*
@@ -109,18 +110,30 @@ function stripOuterParens(input: string): string {
     let balanced = true;
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
-      if (escaped) { escaped = false; continue; }
-      if (inQuotes) {
-        if (ch === "\\") escaped = true;
-        else if (ch === "\"") inQuotes = false;
+      if (escaped) {
+        escaped = false;
         continue;
       }
-      if (ch === "\"") { inQuotes = true; continue; }
+      if (inQuotes) {
+        if (ch === "\\") escaped = true;
+        else if (ch === '"') inQuotes = false;
+        continue;
+      }
+      if (ch === '"') {
+        inQuotes = true;
+        continue;
+      }
       if (ch === "(") depth++;
       else if (ch === ")") {
         depth--;
-        if (depth === 0 && i < text.length - 1) { balanced = false; break; }
-        if (depth < 0) { balanced = false; break; }
+        if (depth === 0 && i < text.length - 1) {
+          balanced = false;
+          break;
+        }
+        if (depth < 0) {
+          balanced = false;
+          break;
+        }
       }
     }
     if (!balanced || depth !== 0) break;
@@ -143,15 +156,28 @@ export function parseScimFilter(raw: string): ScimFilterClause[] | undefined {
   let start = 0;
   for (let i = 0; i < trimmed.length; i++) {
     const ch = trimmed[i];
-    if (escaped) { escaped = false; continue; }
-    if (inQuotes) {
-      if (ch === "\\") escaped = true;
-      else if (ch === "\"") inQuotes = false;
+    if (escaped) {
+      escaped = false;
       continue;
     }
-    if (ch === "\"") { inQuotes = true; continue; }
-    if (ch === "(" || ch === "[") { depth++; continue; }
-    if (ch === ")" || ch === "]") { depth--; if (depth < 0) return undefined; continue; }
+    if (inQuotes) {
+      if (ch === "\\") escaped = true;
+      else if (ch === '"') inQuotes = false;
+      continue;
+    }
+    if (ch === '"') {
+      inQuotes = true;
+      continue;
+    }
+    if (ch === "(" || ch === "[") {
+      depth++;
+      continue;
+    }
+    if (ch === ")" || ch === "]") {
+      depth--;
+      if (depth < 0) return undefined;
+      continue;
+    }
     if (depth === 0 && /\s/.test(ch)) {
       const slice = trimmed.slice(i);
       const match = /^\s+and\s+/i.exec(slice);
@@ -178,7 +204,7 @@ export function parseScimFilter(raw: string): ScimFilterClause[] | undefined {
     const attribute = normalizeFilterAttribute(cmpMatch[1]);
     const operator = cmpMatch[2].toLowerCase() as ScimFilterOperator;
     const rhs = cmpMatch[3].trim();
-    if (rhs.startsWith("\"") && rhs.endsWith("\"") && rhs.length >= 2) {
+    if (rhs.startsWith('"') && rhs.endsWith('"') && rhs.length >= 2) {
       try {
         const parsed = JSON.parse(rhs) as unknown;
         if (typeof parsed !== "string") return undefined;
@@ -238,7 +264,8 @@ export const scimCapabilities = {
     audited: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: SCIM_TOKEN_RESOURCE }],
-    description: "Lists SCIM 2.0 bearer tokens configured for the caller's organization and returns the organization's SCIM 2.0 base URL. Never returns raw bearer tokens or hashes.",
+    description:
+      "Lists SCIM 2.0 bearer tokens configured for the caller's organization and returns the organization's SCIM 2.0 base URL. Never returns raw bearer tokens or hashes.",
     input: { type: "object", additionalProperties: false, properties: {} },
     output: {
       type: "object",
@@ -260,14 +287,25 @@ export const scimCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "create", resource: SCIM_TOKEN_RESOURCE, undo: "identity.scim.token.revoke" }],
-    description: "Creates a high-entropy SCIM 2.0 bearer token bound strictly to the caller's organization for inbound provisioning from Okta, Microsoft Entra ID, or Google Cloud Identity. The bearer token is returned only once and stored strictly as its SHA-256 hash.",
+    description:
+      "Creates a high-entropy SCIM 2.0 bearer token bound strictly to the caller's organization for inbound provisioning from Okta, Microsoft Entra ID, or Google Cloud Identity. The bearer token is returned only once and stored strictly as its SHA-256 hash.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["name"],
       properties: {
-        name: { type: "string", minLength: 1, maxLength: 100, description: "Label identifying the connected directory, such as Okta Production." },
-        expiresInDays: { type: "integer", minimum: 1, maximum: 730, description: "Optional token lifetime in days (1 to 730)." },
+        name: {
+          type: "string",
+          minLength: 1,
+          maxLength: 100,
+          description: "Label identifying the connected directory, such as Okta Production.",
+        },
+        expiresInDays: {
+          type: "integer",
+          minimum: 1,
+          maximum: 730,
+          description: "Optional token lifetime in days (1 to 730).",
+        },
       },
     },
     output: {
@@ -290,7 +328,8 @@ export const scimCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "revoke", resource: SCIM_TOKEN_RESOURCE, target: "id" }],
-    description: "Immediately revokes a SCIM 2.0 bearer token of the caller's organization so future SCIM requests presenting it are rejected with 401.",
+    description:
+      "Immediately revokes a SCIM 2.0 bearer token of the caller's organization so future SCIM requests presenting it are rejected with 401.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -376,7 +415,8 @@ export const scimEvents = {
     type: "identity.scim.user.deactivated",
     version: 1,
     resource: SCIM_PROVISIONING_RESOURCE,
-    description: "An inbound SCIM 2.0 client deactivated a user and revoked their active sessions and app tokens in the organization.",
+    description:
+      "An inbound SCIM 2.0 client deactivated a user and revoked their active sessions and app tokens in the organization.",
     data: {
       type: "object",
       additionalProperties: false,

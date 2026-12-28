@@ -1,15 +1,23 @@
 import { interfaceLanguages } from "@open-workspace/core/localization";
-import type { FormTemplateDefinition } from "./types.ts";
 import { chineseStarters } from "./starters.zh-CN.ts";
 import { formTemplates } from "./templates.ts";
+import type { FormTemplateDefinition } from "./types.ts";
 
 type StarterCatalog = Record<string, Record<string, string>>;
 const english = Promise.resolve<StarterCatalog>({});
 const catalogs = new Map<string, Promise<StarterCatalog>>([
   ["en-US", english],
-  ["zh-CN", Promise.resolve(Object.fromEntries(formTemplates.map(({ id, zhName, zhDescription }) => [
-    id, { ...chineseStarters[id], name: zhName, description: zhDescription },
-  ])))],
+  [
+    "zh-CN",
+    Promise.resolve(
+      Object.fromEntries(
+        formTemplates.map(({ id, zhName, zhDescription }) => [
+          id,
+          { ...chineseStarters[id], name: zhName, description: zhDescription },
+        ]),
+      ),
+    ),
+  ],
 ]);
 
 // React previews and server creation share one catalog per language. Keep the promise stable across renders.
@@ -17,7 +25,7 @@ export function starterCatalog(locale?: string): Promise<StarterCatalog> {
   if (!locale || !interfaceLanguages.some(({ tag }) => tag === locale)) return english;
   const cached = catalogs.get(locale);
   if (cached) return cached;
-  const catalog = import(`./starter-locales/${locale}.ts`).then(module => module.default);
+  const catalog = import(`./starter-locales/${locale}.ts`).then((module) => module.default);
   catalogs.set(locale, catalog);
   return catalog;
 }

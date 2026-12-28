@@ -17,11 +17,20 @@ export function discordManifest({ appName, privateChannelMessages }: PlatformMan
       // Mentions and direct messages carry their content without any privileged intent.
       privilegedIntents: { presence: false, serverMembers: false, messageContent: Boolean(privateChannelMessages) },
     },
-    gateway: { intents: [...Object.keys(intents), ...(privateChannelMessages ? ["MESSAGE_CONTENT"] : [])], value: intentValue | (privateChannelMessages ? messageContentIntent : 0) },
+    gateway: {
+      intents: [...Object.keys(intents), ...(privateChannelMessages ? ["MESSAGE_CONTENT"] : [])],
+      value: intentValue | (privateChannelMessages ? messageContentIntent : 0),
+    },
     install: {
-      scopes: ["bot"], permissions: Object.keys(permissions), value: permissionValue,
+      scopes: ["bot"],
+      permissions: Object.keys(permissions),
+      value: permissionValue,
       url: `https://discord.com/oauth2/authorize?client_id={applicationId}&scope=bot&permissions=${permissionValue}`,
     },
-    credentials: { applicationId: "General Information › Application ID", botToken: "Bot › Token", guildIds: "The company's servers: Developer Mode, then Copy Server ID" },
+    credentials: {
+      applicationId: "General Information › Application ID",
+      botToken: "Bot › Token",
+      guildIds: "The company's servers: Developer Mode, then Copy Server ID",
+    },
   };
 }

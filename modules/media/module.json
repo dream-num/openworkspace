@@ -2,9 +2,7 @@
   "name": "Image editor",
   "description": "Cuts and turns pictures kept in Drive, without changing the original.",
   "order": 60,
-  "requires": [
-    "drive"
-  ],
+  "requires": ["drive"],
   "translations": {
     "zh-CN": {
       "name": "图片编辑",

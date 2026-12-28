@@ -1,33 +1,28 @@
-import { LoadingBar } from "../ui/LoadingBar";
-import { useBrand } from "../brand";
-import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import {
-  accountCapabilities,
-  PROFILE_BIO_MAX,
-  type ProfileView,
-  type UpdateProfileInput,
-} from "@open-workspace/core/accounts";
+import { accountCapabilities, PROFILE_BIO_MAX } from "@open-workspace/core/accounts";
+import type { ProfileView, UpdateProfileInput } from "@open-workspace/core/accounts";
 import type { Session, User } from "@open-workspace/core/api";
 import type { DirectoryAdminSettings } from "@open-workspace/core/directory-admin";
-import { memberWelcome, type MemberWelcomeView, type WorkspaceSummary } from "@open-workspace/core/organization";
-import {
-  personalOnboardingCapabilities,
-  personalOnboardingSteps as ORDERED_STEPS,
-  type PersonalOnboardingStep,
-  type PersonalOnboardingView,
-} from "@open-workspace/core/setup";
+import { memberWelcome } from "@open-workspace/core/organization";
+import type { MemberWelcomeView, WorkspaceSummary } from "@open-workspace/core/organization";
+import { personalOnboardingCapabilities, personalOnboardingSteps as ORDERED_STEPS } from "@open-workspace/core/setup";
+import type { PersonalOnboardingStep, PersonalOnboardingView } from "@open-workspace/core/setup";
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { refreshSession } from "../account";
 import { Avatar } from "../AccountMenu";
 import { apps, onboardingFor, turnedOff } from "../apps";
 import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface } from "../atmosphere";
-import { fetchSelfProfile, type ProfileState } from "../avatar";
-import { ProfileAvatarControls } from "../ProfileAvatarControls";
+import { fetchSelfProfile } from "../avatar";
+import type { ProfileState } from "../avatar";
+import { useBrand } from "../brand";
 import { callCapability } from "../capabilities";
 import { useT } from "../i18n";
 import { forgetCards } from "../people/directory";
-import { errorText, WorkspaceMark } from "../shell";
+import { ProfileAvatarControls } from "../ProfileAvatarControls";
 import { stillness } from "../setup/Typed";
+import { errorText, WorkspaceMark } from "../shell";
 import { Building, Lock } from "../ui/icons";
+import { scheduleLoad } from "../ui/lifecycle";
+import { LoadingBar } from "../ui/LoadingBar";
 import "../setup/setup.css";
 import "./onboarding.css";
 
@@ -50,9 +45,7 @@ function requestedStep(): PersonalOnboardingStep | undefined {
   if (typeof window === "undefined") return undefined;
   const query = window.location.hash.split("?")[1] ?? "";
   const raw = new URLSearchParams(query).get("step");
-  return raw && (ORDERED_STEPS as readonly string[]).includes(raw)
-    ? raw as PersonalOnboardingStep
-    : undefined;
+  return raw && (ORDERED_STEPS as readonly string[]).includes(raw) ? (raw as PersonalOnboardingStep) : undefined;
 }
 
 /**
@@ -79,9 +72,7 @@ export default function PersonalOnboarding({
   const user: User = who.principal!.user;
   const isGuest = workspace.role === "guest";
   const isAdmin = Boolean(
-    who.principal?.scopes.includes("admin")
-    || workspace.role === "owner"
-    || workspace.role === "admin",
+    who.principal?.scopes.includes("admin") || workspace.role === "owner" || workspace.role === "admin",
   );
   const modelReady = Boolean(who.modelsConfigured);
 
@@ -120,49 +111,55 @@ export default function PersonalOnboarding({
     }
   }, [mode, t, product]);
 
-  useEffect(() => {
-    let live = true;
-    setLoadingProfile(true);
-    setIntro(null);
-    setOnboarding(null);
-    setCanEditTitle(false);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setLoadingProfile(true);
+        setIntro(null);
+        setOnboarding(null);
+        setCanEditTitle(false);
 
-    const loadDirectoryPolicy = isGuest
-      ? Promise.resolve<DirectoryAdminSettings | null>(null)
-      : callCapability<DirectoryAdminSettings>("organization.directory.settings.get", {}).catch(() => null);
+        const loadDirectoryPolicy = isGuest
+          ? Promise.resolve<DirectoryAdminSettings | null>(null)
+          : callCapability<DirectoryAdminSettings>("organization.directory.settings.get", {}).catch(() => null);
 
-    void Promise.all([
-      fetchSelfProfile(user),
-      callCapability<PersonalOnboardingView>(personalOnboardingCapabilities.get.id, {}).catch(() => null),
-      callCapability<MemberWelcomeView>(memberWelcome.id).catch(() => null),
-      loadDirectoryPolicy,
-    ]).then(([loadedProfile, loadedOnboarding, loadedIntro, dirSettings]) => {
-      if (!live) return;
-      setProfile(loadedProfile);
-      if (!nameTouched.current) setDraftName(loadedProfile.name);
-      if (!bioTouched.current) setDraftBio(loadedProfile.bio ?? "");
-      setLoadingProfile(false);
+        void Promise.all([
+          fetchSelfProfile(user),
+          callCapability<PersonalOnboardingView>(personalOnboardingCapabilities.get.id, {}).catch(() => null),
+          callCapability<MemberWelcomeView>(memberWelcome.id).catch(() => null),
+          loadDirectoryPolicy,
+        ]).then(([loadedProfile, loadedOnboarding, loadedIntro, dirSettings]) => {
+          if (!live) return;
+          setProfile(loadedProfile);
+          if (!nameTouched.current) setDraftName(loadedProfile.name);
+          if (!bioTouched.current) setDraftBio(loadedProfile.bio ?? "");
+          setLoadingProfile(false);
 
-      if (loadedOnboarding) {
-        setOnboarding(loadedOnboarding);
-        if (mode === "onboarding" && !userPickedStep.current) {
-          const nextRemaining = loadedOnboarding.remainingSteps.find((step) => visibleSteps.includes(step));
-          if (nextRemaining) setActiveStep(nextRemaining);
-        }
-      }
+          if (loadedOnboarding) {
+            setOnboarding(loadedOnboarding);
+            if (mode === "onboarding" && !userPickedStep.current) {
+              const nextRemaining = loadedOnboarding.remainingSteps.find((step) => visibleSteps.includes(step));
+              if (nextRemaining) setActiveStep(nextRemaining);
+            }
+          }
 
-      if (loadedIntro && loadedIntro.workspace === workspace.id) {
-        setIntro(loadedIntro);
-      }
+          if (loadedIntro && loadedIntro.workspace === workspace.id) {
+            setIntro(loadedIntro);
+          }
 
-      if (!isGuest && (isAdmin || Boolean(dirSettings?.editableFields.includes("title")))) {
-        setCanEditTitle(true);
-      }
-    });
+          if (!isGuest && (isAdmin || Boolean(dirSettings?.editableFields.includes("title")))) {
+            setCanEditTitle(true);
+          }
+        });
 
-    return () => { live = false; };
+        return () => {
+          live = false;
+        };
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scope, workspace.id, isGuest, isAdmin, mode]);
+    [scope, workspace.id, isGuest, isAdmin, mode],
+  );
 
   const canEditName = profile?.canEditName ?? true;
   const canEditAvatar = profile?.canEditAvatar ?? true;
@@ -190,18 +187,16 @@ export default function PersonalOnboarding({
   }, [onExit]);
 
   const markStepComplete = useCallback(async (step: PersonalOnboardingStep) => {
-    const updated = await callCapability<PersonalOnboardingView>(
-      personalOnboardingCapabilities.completeStep.id,
-      { step },
-    ).catch(() => null);
+    const updated = await callCapability<PersonalOnboardingView>(personalOnboardingCapabilities.completeStep.id, {
+      step,
+    }).catch(() => null);
     if (updated) setOnboarding(updated);
   }, []);
 
   const finishOnboarding = useCallback(async () => {
-    const updated = await callCapability<PersonalOnboardingView>(
-      personalOnboardingCapabilities.finish.id,
-      {},
-    ).catch(() => null);
+    const updated = await callCapability<PersonalOnboardingView>(personalOnboardingCapabilities.finish.id, {}).catch(
+      () => null,
+    );
     if (updated) setOnboarding(updated);
   }, []);
 
@@ -240,7 +235,9 @@ export default function PersonalOnboarding({
       await refreshSession();
     }
     if (canEditTitle && draftTitle.trim()) {
-      await callCapability("organization.directory.profile.update", { title: draftTitle.trim() }).catch(() => undefined);
+      await callCapability("organization.directory.profile.update", { title: draftTitle.trim() }).catch(
+        () => undefined,
+      );
     }
     return true;
   }
@@ -278,9 +275,10 @@ export default function PersonalOnboarding({
   async function handleQuickEnterWorkspace() {
     const savedName = profile?.name ?? user.name;
     const savedBio = profile?.bio ?? "";
-    const hasPendingEdits = (canEditName && draftName.trim() !== savedName)
-      || (draftBio.trim() !== savedBio)
-      || (canEditTitle && Boolean(draftTitle.trim()));
+    const hasPendingEdits =
+      (canEditName && draftName.trim() !== savedName) ||
+      draftBio.trim() !== savedBio ||
+      (canEditTitle && Boolean(draftTitle.trim()));
     if (!hasPendingEdits) {
       await exitWorkspace();
       return;
@@ -322,47 +320,58 @@ export default function PersonalOnboarding({
   const doneCount = visibleSteps.filter((step) => completedSet.has(step)).length;
   const progress = visibleSteps.length > 0 ? doneCount / visibleSteps.length : 0;
 
-  const orgSkillsSection = intro && intro.skills.length > 0 ? (
-    <section className="ob-skills-card" aria-label={t("workspace.account.organizationSkills")}>
-      <h2>{t("workspace.account.organizationSkills")}</h2>
-      {mode === "onboarding" && (
-        <p className="setup-note">{t("workspace.onboarding.organizationSkillsHint", { organization: workspace.name })}</p>
-      )}
-      <ul className="ob-skills-list">
-        {intro.skills.map((skill) => (
-          <li key={skill.id}>
-            <strong>{skill.name}</strong> · {skill.description}
-          </li>
-        ))}
-      </ul>
-    </section>
-  ) : null;
+  const orgSkillsSection =
+    intro && intro.skills.length > 0 ? (
+      <section className="ob-skills-card" aria-label={t("workspace.account.organizationSkills")}>
+        <h2>{t("workspace.account.organizationSkills")}</h2>
+        {mode === "onboarding" && (
+          <p className="setup-note">
+            {t("workspace.onboarding.organizationSkillsHint", { organization: workspace.name })}
+          </p>
+        )}
+        <ul className="ob-skills-list">
+          {intro.skills.map((skill) => (
+            <li key={skill.id}>
+              <strong>{skill.name}</strong> · {skill.description}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null;
 
-  const welcomeIntros = mode === "welcome"
-    ? apps().map((app) => {
-      const Intro = app.memberWelcome;
-      return Intro && !turnedOff(app, who.servicesOff)
-        ? <Suspense key={app.id} fallback={<LoadingBar/>}><Intro/></Suspense>
-        : null;
-    })
-    : null;
+  const welcomeIntros =
+    mode === "welcome"
+      ? apps().map((app) => {
+          const Intro = app.memberWelcome;
+          return Intro && !turnedOff(app, who.servicesOff) ? (
+            <Suspense key={app.id} fallback={<LoadingBar />}>
+              <Intro />
+            </Suspense>
+          ) : null;
+        })
+      : null;
 
   let body;
   if (activeStep === "profile") {
-    const titleText = mode === "welcome"
-      ? t("workspace.account.memberWelcome", { name: liveDisplayName })
-      : t("workspace.onboarding.profileTitle");
-    const leadText = mode === "welcome"
-      ? t("workspace.account.joinedOrganization", { organization: workspace.name })
-      : t("workspace.onboarding.profileLead", { organization: workspace.name });
+    const titleText =
+      mode === "welcome"
+        ? t("workspace.account.memberWelcome", { name: liveDisplayName })
+        : t("workspace.onboarding.profileTitle");
+    const leadText =
+      mode === "welcome"
+        ? t("workspace.account.joinedOrganization", { organization: workspace.name })
+        : t("workspace.onboarding.profileLead", { organization: workspace.name });
 
     body = (
       <section className="setup-step">
         <div className="ob-header-meta">
-          <span className="ob-badge"><Building size={14} aria-hidden="true"/>{workspace.name}</span>
+          <span className="ob-badge">
+            <Building size={14} aria-hidden="true" />
+            {workspace.name}
+          </span>
           {isGuest && <span className="ob-badge">{t("workspace.onboarding.guestBadge")}</span>}
         </div>
-        <BlurTitle as="h1" text={titleText}/>
+        <BlurTitle as="h1" text={titleText} />
         <p className="setup-lead">{leadText}</p>
 
         {intro?.line && <p className="ob-welcome-line">{intro.line}</p>}
@@ -371,18 +380,32 @@ export default function PersonalOnboarding({
         )}
 
         {loadingProfile && !profile ? (
-          <LoadingBar label={t("workspace.profile.loading")}/>
+          <LoadingBar label={t("workspace.profile.loading")} />
         ) : (
           <div className="ob-profile-grid">
             <div className="ob-avatar-panel">
               <div className="ob-avatar-preview">
-                <Avatar user={previewUser} name={draftName || liveDisplayName} size={88}/>
+                <Avatar user={previewUser} name={draftName || liveDisplayName} size={88} />
               </div>
               <div className="ob-avatar-actions">
                 {canEditAvatar ? (
-                  <ProfileAvatarControls picture={previewUser.picture} disabled={busy || exiting} onBusyChange={setSavingAvatar}
-                    onChanged={avatar => setProfile(prev => prev && ({ ...prev, picture: avatar.picture, avatarCustomized: avatar.avatarCustomized }))}/>
-                ) : <span className="ob-lock-badge"><Lock size={14} aria-hidden="true"/>{t("workspace.profile.managedByOrg")}</span>}
+                  <ProfileAvatarControls
+                    picture={previewUser.picture}
+                    disabled={busy || exiting}
+                    onBusyChange={setSavingAvatar}
+                    onChanged={(avatar) =>
+                      setProfile(
+                        (prev) =>
+                          prev && { ...prev, picture: avatar.picture, avatarCustomized: avatar.avatarCustomized },
+                      )
+                    }
+                  />
+                ) : (
+                  <span className="ob-lock-badge">
+                    <Lock size={14} aria-hidden="true" />
+                    {t("workspace.profile.managedByOrg")}
+                  </span>
+                )}
                 {canEditAvatar && <p className="setup-note">{t("workspace.onboarding.photoHint")}</p>}
               </div>
             </div>
@@ -403,7 +426,8 @@ export default function PersonalOnboarding({
               />
               {!canEditName && (
                 <span className="ob-lock-badge">
-                  <Lock size={14} aria-hidden="true"/>{t("workspace.profile.managedByOrg")}
+                  <Lock size={14} aria-hidden="true" />
+                  {t("workspace.profile.managedByOrg")}
                 </span>
               )}
             </div>
@@ -449,8 +473,16 @@ export default function PersonalOnboarding({
           </div>
         )}
 
-        {profileError && <p className="setup-error" role="alert">{t(profileError)}</p>}
-        {profileSaved && !profileError && <p className="ob-status" role="status">{t("workspace.profile.saved")}</p>}
+        {profileError && (
+          <p className="setup-error" role="alert">
+            {t(profileError)}
+          </p>
+        )}
+        {profileSaved && !profileError && (
+          <p className="ob-status">
+            <output>{t("workspace.profile.saved")}</output>
+          </p>
+        )}
 
         {mode === "welcome" && orgSkillsSection}
         {mode === "welcome" && welcomeIntros}
@@ -458,7 +490,7 @@ export default function PersonalOnboarding({
         <div className="setup-actions">
           {mode === "welcome" ? (
             <>
-              {!isGuest && (modelReady && Boolean(AgentStep || SkillsStep)) && (
+              {!isGuest && modelReady && Boolean(AgentStep || SkillsStep) && (
                 <button
                   type="button"
                   disabled={busy || savingAvatar || exiting}
@@ -478,11 +510,7 @@ export default function PersonalOnboarding({
             </>
           ) : (
             <>
-              <button
-                type="button"
-                disabled={busy || savingAvatar || exiting}
-                onClick={() => void handleSkipForNow()}
-              >
+              <button type="button" disabled={busy || savingAvatar || exiting} onClick={() => void handleSkipForNow()}>
                 {t("workspace.onboarding.skipForNow")}
               </button>
               <button
@@ -500,45 +528,53 @@ export default function PersonalOnboarding({
     );
   } else if (activeStep === "agent" && modelReady && AgentStep) {
     body = (
-      <Suspense fallback={<section className="setup-step"><LoadingBar label={t("workspace.setup.opening")}/></section>}>
-        <AgentStep
-          modelReady={modelReady}
-          showHeader
-          onComplete={handleCompleteAgent}
-          onLater={handleLaterAgent}
-        />
+      <Suspense
+        fallback={
+          <section className="setup-step">
+            <LoadingBar label={t("workspace.setup.opening")} />
+          </section>
+        }
+      >
+        <AgentStep modelReady={modelReady} showHeader onComplete={handleCompleteAgent} onLater={handleLaterAgent} />
       </Suspense>
     );
   } else {
-    body = modelReady && SkillsStep ? (
-      <div className="ob-step-stack">
-        {orgSkillsSection}
-        <Suspense fallback={<section className="setup-step"><LoadingBar label={t("workspace.setup.opening")}/></section>}>
-          <SkillsStep
-            showHeader
-            onComplete={handleFinishFromSkills}
-            onLater={handleFinishFromSkills}
-            primaryLabel={t("workspace.account.enterWorkspace")}
-          />
-        </Suspense>
-      </div>
-    ) : (
-      <section className="setup-step">
-        <BlurTitle as="h1" text={t("workspace.onboarding.readyTitle")}/>
-        <p className="setup-lead">{t("workspace.onboarding.readyLead", { organization: workspace.name })}</p>
-        {orgSkillsSection}
-        <div className="setup-actions">
-          <button
-            type="button"
-            className="primary"
-            disabled={busy || exiting}
-            onClick={() => void handleFinishFromSkills()}
+    body =
+      modelReady && SkillsStep ? (
+        <div className="ob-step-stack">
+          {orgSkillsSection}
+          <Suspense
+            fallback={
+              <section className="setup-step">
+                <LoadingBar label={t("workspace.setup.opening")} />
+              </section>
+            }
           >
-            {t("workspace.account.enterWorkspace")}
-          </button>
+            <SkillsStep
+              showHeader
+              onComplete={handleFinishFromSkills}
+              onLater={handleFinishFromSkills}
+              primaryLabel={t("workspace.account.enterWorkspace")}
+            />
+          </Suspense>
         </div>
-      </section>
-    );
+      ) : (
+        <section className="setup-step">
+          <BlurTitle as="h1" text={t("workspace.onboarding.readyTitle")} />
+          <p className="setup-lead">{t("workspace.onboarding.readyLead", { organization: workspace.name })}</p>
+          {orgSkillsSection}
+          <div className="setup-actions">
+            <button
+              type="button"
+              className="primary"
+              disabled={busy || exiting}
+              onClick={() => void handleFinishFromSkills()}
+            >
+              {t("workspace.account.enterWorkspace")}
+            </button>
+          </div>
+        </section>
+      );
   }
 
   const activeIndex = Math.max(0, visibleSteps.indexOf(activeStep));
@@ -546,12 +582,12 @@ export default function PersonalOnboarding({
 
   return (
     <main className={`setup${modelReady ? " setup-alive" : ""}${mode === "welcome" ? " ob-welcome-shell" : ""}`}>
-      <AuroraStage alive={modelReady} intensity={modelReady ? "vivid" : "subtle"}/>
+      <AuroraStage alive={modelReady} intensity={modelReady ? "vivid" : "subtle"} />
       <div className="setup-frame">
         <nav className="setup-rail" aria-label={t("workspace.onboarding.stepsLabel")}>
           <div className="setup-rail-bar">
             <div className="setup-rail-head">
-              <WorkspaceMark size={28}/>
+              <WorkspaceMark size={28} />
               <p className="setup-product">{t("workspace.onboarding.title")}</p>
             </div>
             <div className="setup-tracks">
@@ -567,14 +603,25 @@ export default function PersonalOnboarding({
                         key={step}
                         className={done ? "setup-done" : undefined}
                         aria-current={step === activeStep ? "step" : undefined}
+                        // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
                         aria-description={status}
                         data-tip={`${index + 1}. ${title} · ${status}`}
                       >
                         <button type="button" onClick={() => selectStep(step)}>
                           <span className="setup-step-dot" aria-hidden="true">
-                            {done
-                              ? <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2.2 6.2 4.8 8.8 9.8 3.4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                              : index + 1}
+                            {done ? (
+                              <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                                <path
+                                  d="M2.2 6.2 4.8 8.8 9.8 3.4"
+                                  stroke="currentColor"
+                                  strokeWidth="1.9"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            ) : (
+                              index + 1
+                            )}
                           </span>
                           <span className="setup-step-meta">{title}</span>
                         </button>
@@ -588,7 +635,7 @@ export default function PersonalOnboarding({
               <div className="setup-progress">
                 <small>{t("workspace.setup.progress", { done: doneCount, total: visibleSteps.length })}</small>
                 <div className="setup-progress-track" aria-hidden="true">
-                  <span className="setup-progress-fill" style={{ transform: `scaleX(${progress})` }}/>
+                  <span className="setup-progress-fill" style={{ transform: `scaleX(${progress})` }} />
                 </div>
               </div>
             )}
@@ -604,7 +651,7 @@ export default function PersonalOnboarding({
             </p>
             <p className="setup-hero-lead">{t("workspace.brand.positioning")}</p>
             <div className="setup-rail-stage" aria-hidden="true">
-              <LazyHairlineStage variant={activeStep} alive={modelReady}/>
+              <LazyHairlineStage variant={activeStep} alive={modelReady} />
             </div>
             <ul className="setup-hero-pillars">
               <li>{t("workspace.brand.pillar.record")}</li>

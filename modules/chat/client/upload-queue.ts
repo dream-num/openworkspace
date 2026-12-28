@@ -1,5 +1,5 @@
-import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import type { DraftUpload } from "@open-workspace/client-core/apps";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 
 /*
  * Bounded concurrency runner and state helpers for the Chat composer's multi-file upload queue (CHAT-042, CHAT-151).
@@ -39,15 +39,23 @@ export type SavedAttachment = Pick<QueuedAttachment, "key" | "name" | "id" | "st
 
 /** Never write a blob, cover or a cached Drive permission to localStorage. */
 export function savedAttachments(items: readonly QueuedAttachment[]): SavedAttachment[] {
-  return items.filter(item => !item.oneTime).map(({ key, id, name, staged }) => ({ key, id, name, staged }));
+  return items.filter((item) => !item.oneTime).map(({ key, id, name, staged }) => ({ key, id, name, staged }));
 }
 
 export function restoreAttachments(items: SavedAttachment[] | undefined, unavailable: string): QueuedAttachment[] {
   if (!Array.isArray(items)) return [];
-  return items.slice(0, MAX_ATTACHMENTS).flatMap<QueuedAttachment>(item => {
+  return items.slice(0, MAX_ATTACHMENTS).flatMap<QueuedAttachment>((item) => {
     if (typeof item?.name !== "string" || typeof item.key !== "string") return [];
     const { key, name, staged, id } = item;
-    if (staged && staged.id && typeof staged.id === "string" && typeof id === "string" && id && staged.fileId === id && staged.expiresAt > Date.now()) {
+    if (
+      staged &&
+      staged.id &&
+      typeof staged.id === "string" &&
+      typeof id === "string" &&
+      id &&
+      staged.fileId === id &&
+      staged.expiresAt > Date.now()
+    ) {
       return [{ key, name, id, staged, state: "ready" as const }];
     }
     if (!staged && typeof id === "string" && id) return [{ key, id, name, state: "uploading" as const }];
@@ -92,11 +100,14 @@ export function createUploadRunner(concurrency = MAX_CONCURRENT_UPLOADS): Upload
       active += 1;
       const controller = new AbortController();
       running.set(next.key, controller);
-      void next.run(controller.signal).catch(() => {}).finally(() => {
-        running.delete(next.key);
-        active -= 1;
-        pump();
-      });
+      void next
+        .run(controller.signal)
+        .catch(() => {})
+        .finally(() => {
+          running.delete(next.key);
+          active -= 1;
+          pump();
+        });
     }
   }
 

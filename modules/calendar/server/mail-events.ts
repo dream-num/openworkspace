@@ -1,21 +1,36 @@
-import { texts, type Text } from "./texts.ts";
 import { createHash, randomUUID } from "node:crypto";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { instantSchema, timeZoneSchema, type TimeZoneId } from "@open-workspace/core/localization";
+import { timeZoneSchema } from "@open-workspace/core/localization";
+import type { TimeZoneId } from "@open-workspace/core/localization";
 import { importICalendar } from "@open-workspace/intl/icalendar";
 import type { EventSeries, EventTime } from "@open-workspace/intl/recurrence";
-import { addDays, epochMilliseconds, icalendarDstPolicy, isInstant, isLocalDateTime, isPlainDate, localDateTime, parseLocalDateTime, parsePlainDate, plainDate, type ITimeService } from "@open-workspace/intl/time";
+import {
+  addDays,
+  epochMilliseconds,
+  icalendarDstPolicy,
+  isInstant,
+  isLocalDateTime,
+  isPlainDate,
+  localDateTime,
+  parseLocalDateTime,
+  parsePlainDate,
+  plainDate,
+} from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { CalendarAccess } from "./access.ts";
 import { primaryId } from "./access.ts";
 import { calendarEvents } from "./definitions.ts";
 import type { CalendarRepository, EventMailSource, EventRecord, MailEventCategory } from "./repository.ts";
 import { seriesBounds } from "./service.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * Events automatically from Mail (BP34; CAL-BP-005).
@@ -37,7 +52,10 @@ export interface ExtractedMailEvent {
   uid?: string;
 }
 
-interface MailSearchItem { id: string; subject?: string }
+interface MailSearchItem {
+  id: string;
+  subject?: string;
+}
 interface MailThreadMessage {
   id: string;
   subject?: string;
@@ -52,59 +70,117 @@ const everywhere = { ...base, channels: ["http", "mcp", "cli", "automation"] } a
 
 export const mailEventOperations = {
   getPreference: {
-    ...everywhere, openWorld: false, id: "calendar.mail.preference.get", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...everywhere,
+    openWorld: false,
+    id: "calendar.mail.preference.get",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "calendar.calendar" }],
-    description: "Reads whether automatic event extraction from Mail is enabled for the caller, including whether the organization disabled or locked the setting.",
+    description:
+      "Reads whether automatic event extraction from Mail is enabled for the caller, including whether the organization disabled or locked the setting.",
     input: { type: "object", additionalProperties: false, properties: {} },
     output: {
-      type: "object", additionalProperties: false, required: ["enabled", "organizationEnabled", "locked", "importedCount"],
+      type: "object",
+      additionalProperties: false,
+      required: ["enabled", "organizationEnabled", "locked", "importedCount"],
       properties: {
         enabled: { type: "boolean", description: "Effective setting for the caller." },
         organizationEnabled: { type: "boolean", description: "Organization-level default." },
         locked: { type: "boolean", description: "True when an administrator locked the setting." },
-        importedCount: { type: "integer", minimum: 0, description: "Number of events already extracted from Mail for the caller." },
+        importedCount: {
+          type: "integer",
+          minimum: 0,
+          description: "Number of events already extracted from Mail for the caller.",
+        },
       },
     },
   },
   setPreference: {
-    ...everywhere, openWorld: false, id: "calendar.mail.preference.set", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
+    ...everywhere,
+    openWorld: false,
+    id: "calendar.mail.preference.set",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "calendar.calendar" }],
-    description: "Turns automatic event extraction from Mail on or off for the caller's own calendar unless locked by an organization administrator.",
+    description:
+      "Turns automatic event extraction from Mail on or off for the caller's own calendar unless locked by an organization administrator.",
     input: {
-      type: "object", additionalProperties: false, required: ["enabled"],
-      properties: { enabled: { type: "boolean", description: "True to opt in to automatic events from Mail; false to opt out." } },
+      type: "object",
+      additionalProperties: false,
+      required: ["enabled"],
+      properties: {
+        enabled: { type: "boolean", description: "True to opt in to automatic events from Mail; false to opt out." },
+      },
     },
     output: {
-      type: "object", additionalProperties: false, required: ["enabled", "locked"],
+      type: "object",
+      additionalProperties: false,
+      required: ["enabled", "locked"],
       properties: { enabled: { type: "boolean" }, locked: { type: "boolean" } },
     },
   },
   syncFromMail: {
-    ...everywhere, id: "calendar.mail.sync", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
+    ...everywhere,
+    id: "calendar.mail.sync",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "import", resource: "calendar.event", reaches: ["outside"] }],
-    description: "Scans the caller's readable Mail messages (or a specific mailbox/message) for flights, hotels, reservations and iCalendar invitations, creating idempotent events on the caller's primary calendar with provenance back to the source email.",
+    description:
+      "Scans the caller's readable Mail messages (or a specific mailbox/message) for flights, hotels, reservations and iCalendar invitations, creating idempotent events on the caller's primary calendar with provenance back to the source email.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        mailbox: { type: "string", minLength: 3, maxLength: 320, description: "Optional mailbox address to scan. Left out: scans all readable personal mailboxes." },
-        message: { type: "string", minLength: 1, maxLength: 256, description: "Optional specific message ID inside mailbox to extract from." },
-        limit: { type: "integer", minimum: 1, maximum: 50, description: "Maximum recent inbox messages per mailbox to inspect (default 20)." },
-        timeZone: { ...timeZoneSchema, description: "Fallback IANA time zone for extracted local times without an offset." },
+        mailbox: {
+          type: "string",
+          minLength: 3,
+          maxLength: 320,
+          description: "Optional mailbox address to scan. Left out: scans all readable personal mailboxes.",
+        },
+        message: {
+          type: "string",
+          minLength: 1,
+          maxLength: 256,
+          description: "Optional specific message ID inside mailbox to extract from.",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 50,
+          description: "Maximum recent inbox messages per mailbox to inspect (default 20).",
+        },
+        timeZone: {
+          ...timeZoneSchema,
+          description: "Fallback IANA time zone for extracted local times without an offset.",
+        },
       },
     },
     output: {
-      type: "object", additionalProperties: false, required: ["scannedMessages", "created", "skippedExisting"],
+      type: "object",
+      additionalProperties: false,
+      required: ["scannedMessages", "created", "skippedExisting"],
       properties: {
         scannedMessages: { type: "integer", minimum: 0 },
         skippedExisting: { type: "integer", minimum: 0 },
         created: {
           type: "array",
           items: {
-            type: "object", additionalProperties: false, required: ["eventId", "title", "category", "mailbox", "messageId", "start"],
+            type: "object",
+            additionalProperties: false,
+            required: ["eventId", "title", "category", "mailbox", "messageId", "start"],
             properties: {
-              eventId: { type: "string" }, title: { type: "string" },
+              eventId: { type: "string" },
+              title: { type: "string" },
               category: { type: "string", enum: ["invite", "flight", "hotel", "reservation", "event"] },
-              mailbox: { type: "string" }, messageId: { type: "string" }, start: { type: "string" },
+              mailbox: { type: "string" },
+              messageId: { type: "string" },
+              start: { type: "string" },
             },
           },
         },
@@ -115,13 +191,19 @@ export const mailEventOperations = {
 
 export const mailEventEvents = {
   mailSynced: {
-    type: "calendar.mail.synced", version: 1, resource: "calendar.calendar",
+    type: "calendar.mail.synced",
+    version: 1,
+    resource: "calendar.calendar",
     description: "Structured events were extracted from readable Mail messages into a member's primary calendar.",
     data: {
-      type: "object", additionalProperties: false, required: ["person", "calendar", "createdCount", "scannedMessages"],
+      type: "object",
+      additionalProperties: false,
+      required: ["person", "calendar", "createdCount", "scannedMessages"],
       properties: {
-        person: { type: "string" }, calendar: { type: "string" },
-        createdCount: { type: "integer", minimum: 0 }, scannedMessages: { type: "integer", minimum: 0 },
+        person: { type: "string" },
+        calendar: { type: "string" },
+        createdCount: { type: "integer", minimum: 0 },
+        scannedMessages: { type: "integer", minimum: 0 },
       },
     },
   },
@@ -131,21 +213,33 @@ function hashKey(parts: string[]): string {
   return createHash("sha256").update(parts.join("\0")).digest("hex").slice(0, 24);
 }
 
-function parseDateTimeToEventTime(rawStart: string, rawEnd: string | undefined, fallbackZone: TimeZoneId): EventTime | undefined {
+function parseDateTimeToEventTime(
+  rawStart: string,
+  rawEnd: string | undefined,
+  fallbackZone: TimeZoneId,
+): EventTime | undefined {
   const start = rawStart.trim();
   const end = rawEnd?.trim();
   if (isInstant(start)) {
     const startMs = Date.parse(start);
     const endMs = end && isInstant(end) ? Date.parse(end) : startMs + 60 * 60_000;
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) return undefined;
-    return { kind: "instant", start: new Date(startMs).toISOString(), end: new Date(Math.max(endMs, startMs + 15 * 60_000)).toISOString() };
+    return {
+      kind: "instant",
+      start: new Date(startMs).toISOString(),
+      end: new Date(Math.max(endMs, startMs + 15 * 60_000)).toISOString(),
+    };
   }
   // ISO timestamp with offset like 2027-05-10T14:30:00+02:00
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:[+-]\d{2}:?\d{2})$/.test(start)) {
     const startMs = Date.parse(start);
     const endMs = end ? Date.parse(end) : startMs + 60 * 60_000;
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) return undefined;
-    return { kind: "instant", start: new Date(startMs).toISOString(), end: new Date(Math.max(endMs, startMs + 15 * 60_000)).toISOString() };
+    return {
+      kind: "instant",
+      start: new Date(startMs).toISOString(),
+      end: new Date(Math.max(endMs, startMs + 15 * 60_000)).toISOString(),
+    };
   }
   const normLocal = (value: string) => value.replace(" ", "T");
   if (isLocalDateTime(normLocal(start))) {
@@ -245,12 +339,22 @@ function findJsonLdScripts(html: string): string[] {
   return blocks;
 }
 
-function extractSchemaOrg(html: string, mailbox: string, messageId: string, fallbackZone: TimeZoneId, t: Text): ExtractedMailEvent[] {
+function extractSchemaOrg(
+  html: string,
+  mailbox: string,
+  messageId: string,
+  fallbackZone: TimeZoneId,
+  t: Text,
+): ExtractedMailEvent[] {
   const results: ExtractedMailEvent[] = [];
   for (const scriptBody of findJsonLdScripts(html)) {
     if (results.length >= MAX_EVENTS_PER_MESSAGE) break;
     let parsed: unknown;
-    try { parsed = safeJsonParse(scriptBody); } catch { continue; }
+    try {
+      parsed = safeJsonParse(scriptBody);
+    } catch {
+      continue;
+    }
     const nodes = asArray(parsed as unknown | unknown[]).flatMap((node) => {
       if (isRecord(node) && Object.hasOwn(node, "@graph") && Array.isArray(node["@graph"])) {
         return node["@graph"];
@@ -279,10 +383,14 @@ function extractSchemaOrg(html: string, mailbox: string, messageId: string, fall
         const sourceTitle = truncateText(`Flight ${flightNum}${route}`, MAX_TITLE_CHARS) ?? "Flight";
         const title = t("calendar.import.flightNumber", { number: flightNum, route });
         const location = truncateText(depAirport, MAX_LOCATION_CHARS);
-        const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
+        const description = conf
+          ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS)
+          : undefined;
         results.push({
           sourceKey: `mail:ld:flight:${hashKey([mailbox, conf ?? messageId, sourceTitle, when.start])}`,
-          title, time: when, category: "flight",
+          title,
+          time: when,
+          category: "flight",
           ...(location ? { location } : {}),
           ...(description ? { description } : {}),
         });
@@ -297,18 +405,26 @@ function extractSchemaOrg(html: string, mailbox: string, messageId: string, fall
         const hotelName = ownString(lodging, "name");
         const addrObj = ownRecord(lodging, "address");
         const addr = addrObj
-          ? (ownString(addrObj, "streetAddress") || ownString(addrObj, "addressLocality"))
+          ? ownString(addrObj, "streetAddress") || ownString(addrObj, "addressLocality")
           : ownString(lodging, "address");
         const title = hotelName ? t("calendar.import.stay", { hotel: hotelName }) : t("calendar.import.hotel");
         const location = truncateText(addr, MAX_LOCATION_CHARS);
-        const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
+        const description = conf
+          ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS)
+          : undefined;
         results.push({
           sourceKey: `mail:ld:hotel:${hashKey([mailbox, conf ?? messageId, hotelName || "Hotel stay", when.start])}`,
-          title, time: when, category: "hotel",
+          title,
+          time: when,
+          category: "hotel",
           ...(location ? { location } : {}),
           ...(description ? { description } : {}),
         });
-      } else if (type === "EventReservation" || type === "FoodEstablishmentReservation" || type === "RestaurantReservation") {
+      } else if (
+        type === "EventReservation" ||
+        type === "FoodEstablishmentReservation" ||
+        type === "RestaurantReservation"
+      ) {
         const target = ownRecord(node, "reservationFor");
         const startRaw = ownString(node, "startTime") || ownString(target, "startDate") || undefined;
         const endRaw = ownString(node, "endTime") || ownString(target, "endDate") || undefined;
@@ -319,10 +435,14 @@ function extractSchemaOrg(html: string, mailbox: string, messageId: string, fall
         const loc = locObj ? ownString(locObj, "name") : ownString(target, "location");
         const title = truncateText(name, MAX_TITLE_CHARS) ?? t("calendar.import.reservation");
         const location = truncateText(loc, MAX_LOCATION_CHARS);
-        const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
+        const description = conf
+          ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS)
+          : undefined;
         results.push({
           sourceKey: `mail:ld:res:${hashKey([mailbox, conf ?? messageId, name || "Reservation", when.start])}`,
-          title, time: when, category: type === "EventReservation" ? "event" : "reservation",
+          title,
+          time: when,
+          category: type === "EventReservation" ? "event" : "reservation",
           ...(location ? { location } : {}),
           ...(description ? { description } : {}),
         });
@@ -332,17 +452,30 @@ function extractSchemaOrg(html: string, mailbox: string, messageId: string, fall
   return results;
 }
 
-function extractPlainTextReservation(subject: string, text: string, mailbox: string, messageId: string, fallbackZone: TimeZoneId, t: Text): ExtractedMailEvent[] {
+function extractPlainTextReservation(
+  subject: string,
+  text: string,
+  mailbox: string,
+  messageId: string,
+  fallbackZone: TimeZoneId,
+  t: Text,
+): ExtractedMailEvent[] {
   const safeSubject = subject.length > MAX_SUBJECT_CHARS ? subject.slice(0, MAX_SUBJECT_CHARS) : subject;
   const safeText = text.length > MAX_TEXT_CHARS ? text.slice(0, MAX_TEXT_CHARS) : text;
   const combined = `${safeSubject}\n${safeText}`;
-  const confMatch = combined.match(/(?:confirmation|booking|reference|locator)(?:[ \t]+(?:code|number))?[ \t]*[:#][ \t]*([A-Z0-9-]{4,20})/i);
+  const confMatch = combined.match(
+    /(?:confirmation|booking|reference|locator)(?:[ \t]+(?:code|number))?[ \t]*[:#][ \t]*([A-Z0-9-]{4,20})/i,
+  );
   const conf = confMatch?.[1];
 
   // 1. Flight pattern: Flight <code/number> + Departure: YYYY-MM-DD HH:MM / Arrival: YYYY-MM-DD HH:MM
-  const depMatch = combined.match(/departure[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i);
+  const depMatch = combined.match(
+    /departure[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
+  );
   if (depMatch && /\bflight\b/i.test(combined)) {
-    const arrMatch = combined.match(/arrival[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i);
+    const arrMatch = combined.match(
+      /arrival[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
+    );
     const when = parseDateTimeToEventTime(depMatch[1], arrMatch?.[1], fallbackZone);
     if (when) {
       const flightMatch = combined.match(/\bflight[ \t]+([A-Z]{2}[ \t]?\d{1,4})\b/i);
@@ -350,58 +483,84 @@ function extractPlainTextReservation(subject: string, text: string, mailbox: str
       const number = flightMatch?.[1].replace(/[ \t]+/g, "");
       const route = routeMatch ? ` (${routeMatch[1]} → ${routeMatch[2]})` : "";
       const sourceTitle = truncateText(number ? `Flight ${number}${route}` : safeSubject, MAX_TITLE_CHARS) ?? "Flight";
-      const title = number ? t("calendar.import.flightNumber", { number, route }) : safeSubject.trim() || t("calendar.import.flight");
+      const title = number
+        ? t("calendar.import.flightNumber", { number, route })
+        : safeSubject.trim() || t("calendar.import.flight");
       const location = truncateText(routeMatch?.[1], MAX_LOCATION_CHARS);
-      const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
-      return [{
-        sourceKey: `mail:txt:flight:${hashKey([mailbox, conf ?? messageId, sourceTitle, when.start])}`,
-        title, time: when, category: "flight",
-        ...(location ? { location } : {}),
-        ...(description ? { description } : {}),
-      }];
+      const description = conf
+        ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS)
+        : undefined;
+      return [
+        {
+          sourceKey: `mail:txt:flight:${hashKey([mailbox, conf ?? messageId, sourceTitle, when.start])}`,
+          title,
+          time: when,
+          category: "flight",
+          ...(location ? { location } : {}),
+          ...(description ? { description } : {}),
+        },
+      ];
     }
   }
 
   // 2. Hotel pattern: Check-in: YYYY-MM-DD & Check-out: YYYY-MM-DD
-  const checkinMatch = combined.match(/check-?in[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2})/i);
+  const checkinMatch = combined.match(/check-?in[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2})/i);
   if (checkinMatch) {
-    const checkoutMatch = combined.match(/check-?out[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2})/i);
+    const checkoutMatch = combined.match(/check-?out[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2})/i);
     const when = parseDateTimeToEventTime(checkinMatch[1], checkoutMatch?.[1], fallbackZone);
     if (when) {
-      const hotelMatch = combined.match(/(?:(?:hotel|property)[ \t]*[:\-]|stay at)[ \t]*([^\n\r,]{2,80})/i);
+      const hotelMatch = combined.match(/(?:(?:hotel|property)[ \t]*[:-]|stay at)[ \t]*([^\n\r,]{2,80})/i);
       const rawTitle = hotelMatch ? `Stay at ${hotelMatch[1].trim()}` : safeSubject.trim() || "Hotel reservation";
       const sourceTitle = truncateText(rawTitle, MAX_TITLE_CHARS) ?? "Hotel reservation";
-      const title = hotelMatch ? t("calendar.import.stay", { hotel: hotelMatch[1].trim() }) : safeSubject.trim() || t("calendar.import.booking");
-      const locMatch = combined.match(/address[ \t]*[:\-][ \t]*([^\n\r]{2,120})/i);
+      const title = hotelMatch
+        ? t("calendar.import.stay", { hotel: hotelMatch[1].trim() })
+        : safeSubject.trim() || t("calendar.import.booking");
+      const locMatch = combined.match(/address[ \t]*[:-][ \t]*([^\n\r]{2,120})/i);
       const location = truncateText(locMatch?.[1], MAX_LOCATION_CHARS);
-      const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
-      return [{
-        sourceKey: `mail:txt:hotel:${hashKey([mailbox, conf ?? messageId, sourceTitle, when.start])}`,
-        title, time: when, category: "hotel",
-        ...(location ? { location } : {}),
-        ...(description ? { description } : {}),
-      }];
+      const description = conf
+        ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS)
+        : undefined;
+      return [
+        {
+          sourceKey: `mail:txt:hotel:${hashKey([mailbox, conf ?? messageId, sourceTitle, when.start])}`,
+          title,
+          time: when,
+          category: "hotel",
+          ...(location ? { location } : {}),
+          ...(description ? { description } : {}),
+        },
+      ];
     }
   }
 
   // 3. Generic reservation / event confirmation: Reservation / Ticket + Date/Start: YYYY-MM-DD HH:MM
   if (/\b(?:reservation|booking confirmation|ticket|itinerary)\b/i.test(combined)) {
-    const startMatch = combined.match(/(?:date|when|start|time)[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i);
+    const startMatch = combined.match(
+      /(?:date|when|start|time)[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
+    );
     if (startMatch) {
-      const endMatch = combined.match(/(?:end|until)[ \t]*[:\-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i);
+      const endMatch = combined.match(
+        /(?:end|until)[ \t]*[:-][ \t]*(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
+      );
       const when = parseDateTimeToEventTime(startMatch[1], endMatch?.[1], fallbackZone);
       if (when) {
-        const locMatch = combined.match(/(?:location|venue|at)[ \t]*[:\-][ \t]*([^\n\r]{2,120})/i);
+        const locMatch = combined.match(/(?:location|venue|at)[ \t]*[:-][ \t]*([^\n\r]{2,120})/i);
         const sourceTitle = truncateText(safeSubject, MAX_TITLE_CHARS);
         const title = sourceTitle ?? t("calendar.import.reservation");
         const location = truncateText(locMatch?.[1], MAX_LOCATION_CHARS);
-        const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
-        return [{
-          sourceKey: `mail:txt:res:${hashKey([mailbox, conf ?? messageId, sourceTitle ?? "Reservation", when.start])}`,
-          title, time: when, category: "reservation",
-          ...(location ? { location } : {}),
-          ...(description ? { description } : {}),
-        }];
+        const description = conf
+          ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS)
+          : undefined;
+        return [
+          {
+            sourceKey: `mail:txt:res:${hashKey([mailbox, conf ?? messageId, sourceTitle ?? "Reservation", when.start])}`,
+            title,
+            time: when,
+            category: "reservation",
+            ...(location ? { location } : {}),
+            ...(description ? { description } : {}),
+          },
+        ];
       }
     }
   }
@@ -442,9 +601,12 @@ function extractHtmlPartsFromEml(raw: string): string[] {
     const bodyStart = sepIdx + sepLen;
     const nextCrlfBoundary = raw.indexOf("\r\n--", bodyStart);
     const nextLfBoundary = raw.indexOf("\n--", bodyStart);
-    const bodyEnd = nextCrlfBoundary >= 0 && (nextLfBoundary < 0 || nextCrlfBoundary < nextLfBoundary)
-      ? nextCrlfBoundary
-      : nextLfBoundary >= 0 ? nextLfBoundary : raw.length;
+    const bodyEnd =
+      nextCrlfBoundary >= 0 && (nextLfBoundary < 0 || nextCrlfBoundary < nextLfBoundary)
+        ? nextCrlfBoundary
+        : nextLfBoundary >= 0
+          ? nextLfBoundary
+          : raw.length;
     const rawBody = raw.slice(bodyStart, bodyEnd).trim();
     cursor = bodyEnd;
     if (!rawBody) continue;
@@ -467,7 +629,12 @@ function extractHtmlPartsFromEml(raw: string): string[] {
 /** Pure extractor: extracts structured events from one email message (iCalendar, Schema.org JSON-LD, or structured text). */
 export function extractEventsFromMessage(
   t: Text,
-  message: MailThreadMessage, mailbox: string, fallbackZone: TimeZoneId, time: ITimeService, extraIcs: string[] = [], rawOriginal?: string,
+  message: MailThreadMessage,
+  mailbox: string,
+  fallbackZone: TimeZoneId,
+  time: ITimeService,
+  extraIcs: string[] = [],
+  rawOriginal?: string,
 ): ExtractedMailEvent[] {
   const results: ExtractedMailEvent[] = [];
   const seenKeys = new Set<string>();
@@ -487,9 +654,11 @@ export function extractEventsFromMessage(
 
   // 1. iCalendar invites (from BP22 Mail calendarInvite, .ics attachments, or inline VCALENDAR)
   const icsBlobs: string[] = [];
-  if (message.calendarInvite?.raw && message.calendarInvite.raw.length <= MAX_ICS_BYTES) icsBlobs.push(message.calendarInvite.raw);
+  if (message.calendarInvite?.raw && message.calendarInvite.raw.length <= MAX_ICS_BYTES)
+    icsBlobs.push(message.calendarInvite.raw);
   for (const blob of extraIcs) if (blob.length <= MAX_ICS_BYTES) icsBlobs.push(blob);
-  const boundedText = message.text && message.text.length > MAX_TEXT_CHARS ? message.text.slice(0, MAX_TEXT_CHARS) : message.text;
+  const boundedText =
+    message.text && message.text.length > MAX_TEXT_CHARS ? message.text.slice(0, MAX_TEXT_CHARS) : message.text;
   if (boundedText?.includes("BEGIN:VCALENDAR") && boundedText.includes("BEGIN:VEVENT")) {
     const start = boundedText.indexOf("BEGIN:VCALENDAR");
     const end = boundedText.indexOf("END:VCALENDAR", start);
@@ -513,7 +682,9 @@ export function extractEventsFromMessage(
           ...(desc ? { description: desc } : {}),
         });
       }
-    } catch { /* ignore malformed ICS */ }
+    } catch {
+      /* ignore malformed ICS */
+    }
   }
 
   // 2. Schema.org JSON-LD reservations in HTML (or raw .eml original when sanitized HTML strips <script> tags)
@@ -527,7 +698,14 @@ export function extractEventsFromMessage(
 
   // 3. Structured plain-text reservations (only if neither ICS nor JSON-LD already extracted from this message)
   if (results.length === 0) {
-    for (const item of extractPlainTextReservation(message.subject ?? "", message.text ?? "", mailbox, message.id, fallbackZone, t)) {
+    for (const item of extractPlainTextReservation(
+      message.subject ?? "",
+      message.text ?? "",
+      mailbox,
+      message.id,
+      fallbackZone,
+      t,
+    )) {
       add(item);
     }
   }
@@ -544,13 +722,19 @@ export function mailEventCapabilities(options: {
   registry: () => CapabilityRegistry | undefined;
 }): Capability[] {
   const { repository, access, events, time, configuration, registry } = options;
-  const capability = <Input,>(definition: CapabilityDefinition, run: (input: Input, context: ExecutionContext) => unknown): Capability => ({ definition, run: run as Capability["run"] });
+  const capability = <Input>(
+    definition: CapabilityDefinition,
+    run: (input: Input, context: ExecutionContext) => unknown,
+  ): Capability => ({ definition, run: run as Capability["run"] });
   const ops = mailEventOperations;
 
   async function readPreference(context: ExecutionContext) {
     if (!configuration) return { enabled: true, organizationEnabled: true, locked: false };
     const orgEffective = await configuration.resolve("calendar.eventsFromMail", placesOf(context.workspace));
-    const userEffective = await configuration.resolve("calendar.eventsFromMail", placesOf(context.workspace, context.actor.id));
+    const userEffective = await configuration.resolve(
+      "calendar.eventsFromMail",
+      placesOf(context.workspace, context.actor.id),
+    );
     const locked = Boolean(orgEffective.locked);
     const organizationEnabled = orgEffective.value !== false;
     const enabled = organizationEnabled ? userEffective.value !== false : false;
@@ -564,174 +748,284 @@ export function mailEventCapabilities(options: {
       return { ...pref, importedCount: imports.length };
     }),
     capability<{ enabled: boolean }>(ops.setPreference, async (input, context) => {
-      if (context.actor.kind !== "person") throw new WorkspaceError("forbidden", "Mail event extraction preference belongs to a person.");
+      if (context.actor.kind !== "person")
+        throw new WorkspaceError("forbidden", "Mail event extraction preference belongs to a person.");
       if (!configuration) return { enabled: input.enabled, locked: false };
       const orgEffective = await configuration.resolve("calendar.eventsFromMail", placesOf(context.workspace));
       if (orgEffective.locked) {
         throw new WorkspaceError("forbidden", "Events from Mail is locked by an organization administrator.");
       }
       if (orgEffective.value === false && input.enabled) {
-        throw new WorkspaceError("not_enabled", "Events from Mail is disabled for your organization. An administrator can enable it in Admin › Apps › Calendar.");
+        throw new WorkspaceError(
+          "not_enabled",
+          "Events from Mail is disabled for your organization. An administrator can enable it in Admin › Apps › Calendar.",
+        );
       }
       const userPlace = placesOf(context.workspace, context.actor.id);
       const past = await configuration.history("calendar.eventsFromMail", "user", userPlace);
-      await configuration.change("calendar.eventsFromMail", "user", userPlace, {
-        value: input.enabled,
-        expectedVersion: past[0]?.version ?? 0,
-        actor: context.actor.id,
-      }, context);
+      await configuration.change(
+        "calendar.eventsFromMail",
+        "user",
+        userPlace,
+        {
+          value: input.enabled,
+          expectedVersion: past[0]?.version ?? 0,
+          actor: context.actor.id,
+        },
+        context,
+      );
       return { enabled: input.enabled, locked: false };
     }),
-    capability<{ mailbox?: string; message?: string; limit?: number; timeZone?: TimeZoneId }>(ops.syncFromMail, async (input, context) => {
-      if (context.actor.kind !== "person") throw new WorkspaceError("forbidden", "Events from Mail sync runs for a signed-in person.");
-      const pref = await readPreference(context);
-      if (!pref.enabled) {
-        throw new WorkspaceError("not_enabled", pref.organizationEnabled
-          ? "Events from Mail is turned off in your Calendar preferences. Turn it on to extract events from email."
-          : "Events from Mail is turned off for your organization.");
-      }
-      const capRegistry = registry();
-      if (!capRegistry) throw new WorkspaceError("unavailable", "Mail capability registry is not available.");
-      const t = await texts(context);
-      const fallbackZone = input.timeZone ?? context.localization?.timeZone ?? "UTC";
-      if (!time.isZone(fallbackZone)) throw new WorkspaceError("invalid_input", `"${fallbackZone}" is not a valid IANA time zone.`);
-
-      // Discover readable mailboxes through Mail's own capability (zero direct module import!).
-      let mailboxes: string[];
-      if (input.mailbox) {
-        mailboxes = [input.mailbox];
-      } else {
-        const listed = await capRegistry.execute("mail.mailbox.list", {}, context) as { mailboxes: { address: string; rights?: { read?: boolean } }[] };
-        mailboxes = listed.mailboxes.filter((m) => m.rights?.read !== false).map((m) => m.address);
-      }
-
-      const targetCalendarId = primaryId(context.actor.id);
-      const { calendar } = await access.require(context, targetCalendarId, "write");
-      const limit = input.limit ?? 20;
-      let scannedMessages = 0;
-      let skippedExisting = 0;
-      const created: { eventId: string; title: string; category: MailEventCategory; mailbox: string; messageId: string; start: string }[] = [];
-      const seenMessageIds = new Set<string>();
-
-      let scannedMailboxes = 0;
-      let lastMailboxError: unknown;
-      for (const mailbox of mailboxes) {
-        let messageIds: string[];
-        if (input.message) {
-          messageIds = [input.message];
-        } else {
-          try {
-            const found = await capRegistry.execute("mail.message.search", { mailbox, folder: "inbox", limit }, context) as { messages: MailSearchItem[] };
-            messageIds = found.messages.map((m) => m.id);
-          } catch (error) {
-            if (input.mailbox) throw error;
-            lastMailboxError = error;
-            continue;
-          }
+    capability<{ mailbox?: string; message?: string; limit?: number; timeZone?: TimeZoneId }>(
+      ops.syncFromMail,
+      async (input, context) => {
+        if (context.actor.kind !== "person")
+          throw new WorkspaceError("forbidden", "Events from Mail sync runs for a signed-in person.");
+        const pref = await readPreference(context);
+        if (!pref.enabled) {
+          throw new WorkspaceError(
+            "not_enabled",
+            pref.organizationEnabled
+              ? "Events from Mail is turned off in your Calendar preferences. Turn it on to extract events from email."
+              : "Events from Mail is turned off for your organization.",
+          );
         }
-        scannedMailboxes += 1;
-        for (const msgId of messageIds) {
-          const pairKey = `${mailbox}\0${msgId}`;
-          if (seenMessageIds.has(pairKey)) continue;
-          seenMessageIds.add(pairKey);
-          let thread: { messages: MailThreadMessage[] };
-          try {
-            thread = await capRegistry.execute("mail.thread.get", { mailbox, message: msgId }, context) as { messages: MailThreadMessage[] };
-          } catch { continue; }
-          for (const message of thread.messages) {
-            if (input.message && message.id !== input.message) continue;
-            scannedMessages += 1;
-            const extraIcs: string[] = [];
-            for (const att of message.attachments ?? []) {
-              const isIcs = att.type?.toLowerCase().includes("text/calendar") || att.name?.toLowerCase().endsWith(".ics");
-              if (!isIcs || message.calendarInvite?.raw) continue;
-              if (att.size !== undefined && att.size > MAX_ICS_BYTES) continue;
-              try {
-                const file = await capRegistry.execute("mail.attachment.get", { mailbox, message: message.id, attachment: att.blobId }, context) as { content?: string };
-                const decodedIcs = file.content ? decodeBoundedBase64(file.content, MAX_ICS_BYTES) : undefined;
-                if (decodedIcs) extraIcs.push(decodedIcs);
-              } catch { /* ignore unreadable attachment */ }
+        const capRegistry = registry();
+        if (!capRegistry) throw new WorkspaceError("unavailable", "Mail capability registry is not available.");
+        const t = await texts(context);
+        const fallbackZone = input.timeZone ?? context.localization?.timeZone ?? "UTC";
+        if (!time.isZone(fallbackZone))
+          throw new WorkspaceError("invalid_input", `"${fallbackZone}" is not a valid IANA time zone.`);
+
+        // Discover readable mailboxes through Mail's own capability (zero direct module import!).
+        let mailboxes: string[];
+        if (input.mailbox) {
+          mailboxes = [input.mailbox];
+        } else {
+          const listed = (await capRegistry.execute("mail.mailbox.list", {}, context)) as {
+            mailboxes: { address: string; rights?: { read?: boolean } }[];
+          };
+          mailboxes = listed.mailboxes.filter((m) => m.rights?.read !== false).map((m) => m.address);
+        }
+
+        const targetCalendarId = primaryId(context.actor.id);
+        const { calendar } = await access.require(context, targetCalendarId, "write");
+        const limit = input.limit ?? 20;
+        let scannedMessages = 0;
+        let skippedExisting = 0;
+        const created: {
+          eventId: string;
+          title: string;
+          category: MailEventCategory;
+          mailbox: string;
+          messageId: string;
+          start: string;
+        }[] = [];
+        const seenMessageIds = new Set<string>();
+
+        let scannedMailboxes = 0;
+        let lastMailboxError: unknown;
+        for (const mailbox of mailboxes) {
+          let messageIds: string[];
+          if (input.message) {
+            messageIds = [input.message];
+          } else {
+            try {
+              const found = (await capRegistry.execute(
+                "mail.message.search",
+                { mailbox, folder: "inbox", limit },
+                context,
+              )) as { messages: MailSearchItem[] };
+              messageIds = found.messages.map((m) => m.id);
+            } catch (error) {
+              if (input.mailbox) throw error;
+              lastMailboxError = error;
+              continue;
             }
-            let rawOriginal: string | undefined;
-            if (!message.calendarInvite?.raw) {
-              try {
-                const orig = await capRegistry.execute("mail.message.original.get", { mailbox, message: message.id }, context) as { content?: string };
-                if (orig.content) rawOriginal = decodeBoundedBase64(orig.content, MAX_EML_BYTES);
-              } catch { /* original export optional */ }
+          }
+          scannedMailboxes += 1;
+          for (const msgId of messageIds) {
+            const pairKey = `${mailbox}\0${msgId}`;
+            if (seenMessageIds.has(pairKey)) continue;
+            seenMessageIds.add(pairKey);
+            let thread: { messages: MailThreadMessage[] };
+            try {
+              thread = (await capRegistry.execute("mail.thread.get", { mailbox, message: msgId }, context)) as {
+                messages: MailThreadMessage[];
+              };
+            } catch {
+              continue;
             }
-            const extracted = extractEventsFromMessage(t, message, mailbox, fallbackZone, time, extraIcs, rawOriginal);
-            for (const item of extracted) {
-              const existingImport = await repository.mailImport(context.workspace, context.actor.id, item.sourceKey);
-              if (existingImport) {
-                skippedExisting += 1;
-                continue;
+            for (const message of thread.messages) {
+              if (input.message && message.id !== input.message) continue;
+              scannedMessages += 1;
+              const extraIcs: string[] = [];
+              for (const att of message.attachments ?? []) {
+                const isIcs =
+                  att.type?.toLowerCase().includes("text/calendar") || att.name?.toLowerCase().endsWith(".ics");
+                if (!isIcs || message.calendarInvite?.raw) continue;
+                if (att.size !== undefined && att.size > MAX_ICS_BYTES) continue;
+                try {
+                  const file = (await capRegistry.execute(
+                    "mail.attachment.get",
+                    { mailbox, message: message.id, attachment: att.blobId },
+                    context,
+                  )) as { content?: string };
+                  const decodedIcs = file.content ? decodeBoundedBase64(file.content, MAX_ICS_BYTES) : undefined;
+                  if (decodedIcs) extraIcs.push(decodedIcs);
+                } catch {
+                  /* ignore unreadable attachment */
+                }
               }
-              if (item.uid) {
-                const existingByUid = await repository.eventByUid(context.workspace, calendar.id, item.uid);
-                if (existingByUid) {
-                  await repository.putMailImport({
-                    workspace: context.workspace, person: context.actor.id, sourceKey: item.sourceKey,
-                    mailbox, messageId: message.id, eventId: existingByUid.id, category: item.category,
-                    importedAt: epochMilliseconds(time.now()),
-                  });
+              let rawOriginal: string | undefined;
+              if (!message.calendarInvite?.raw) {
+                try {
+                  const orig = (await capRegistry.execute(
+                    "mail.message.original.get",
+                    { mailbox, message: message.id },
+                    context,
+                  )) as { content?: string };
+                  if (orig.content) rawOriginal = decodeBoundedBase64(orig.content, MAX_EML_BYTES);
+                } catch {
+                  /* original export optional */
+                }
+              }
+              const extracted = extractEventsFromMessage(
+                t,
+                message,
+                mailbox,
+                fallbackZone,
+                time,
+                extraIcs,
+                rawOriginal,
+              );
+              for (const item of extracted) {
+                const existingImport = await repository.mailImport(context.workspace, context.actor.id, item.sourceKey);
+                if (existingImport) {
                   skippedExisting += 1;
                   continue;
                 }
-              }
-              const at = epochMilliseconds(time.now());
-              const id = randomUUID();
-              const uid = item.uid ?? `mail-${id}@open-workspace`;
-              const series: EventSeries = { uid, time: item.time };
-              const safeTitle = truncateText(item.title, MAX_TITLE_CHARS) ?? t("calendar.import.event");
-              const safeLocation = truncateText(item.location, MAX_LOCATION_CHARS);
-              const safeDescription = truncateText(item.description, MAX_DESCRIPTION_CHARS);
-              const mailSource: EventMailSource = {
-                mailbox, messageId: message.id, subject: truncateText(message.subject, MAX_SUBJECT_CHARS) ?? truncateText(safeTitle, MAX_SUBJECT_CHARS) ?? t("calendar.import.event"), category: item.category,
-              };
-              const record: EventRecord = {
-                id, workspace: context.workspace, calendar: calendar.id, series, title: safeTitle,
-                ...(safeDescription ? { description: safeDescription } : {}),
-                ...(safeLocation ? { location: safeLocation } : {}),
-                mailSource, attendees: [], attachments: [],
-                busy: item.time.kind !== "allDay", visibility: "private",
-                ...seriesBounds(series), version: 1, createdBy: context.actor.id, createdAt: at, updatedAt: at,
-              };
-              const inserted = await repository.atomically(async (store): Promise<boolean> => {
-                if (calendar.version === 0) {
-                  const kept = await store.calendar(context.workspace, calendar.id);
-                  if (!kept) await store.putCalendar({ ...calendar, version: 1, createdAt: at, updatedAt: at });
+                if (item.uid) {
+                  const existingByUid = await repository.eventByUid(context.workspace, calendar.id, item.uid);
+                  if (existingByUid) {
+                    await repository.putMailImport({
+                      workspace: context.workspace,
+                      person: context.actor.id,
+                      sourceKey: item.sourceKey,
+                      mailbox,
+                      messageId: message.id,
+                      eventId: existingByUid.id,
+                      category: item.category,
+                      importedAt: epochMilliseconds(time.now()),
+                    });
+                    skippedExisting += 1;
+                    continue;
+                  }
                 }
-                const again = await store.mailImport(context.workspace, context.actor.id, item.sourceKey);
-                if (again) { skippedExisting += 1; return false; }
-                await store.putEvent(record);
-                await store.putMailImport({
-                  workspace: context.workspace, person: context.actor.id, sourceKey: item.sourceKey,
-                  mailbox, messageId: message.id, eventId: record.id, category: item.category, importedAt: at,
+                const at = epochMilliseconds(time.now());
+                const id = randomUUID();
+                const uid = item.uid ?? `mail-${id}@open-workspace`;
+                const series: EventSeries = { uid, time: item.time };
+                const safeTitle = truncateText(item.title, MAX_TITLE_CHARS) ?? t("calendar.import.event");
+                const safeLocation = truncateText(item.location, MAX_LOCATION_CHARS);
+                const safeDescription = truncateText(item.description, MAX_DESCRIPTION_CHARS);
+                const mailSource: EventMailSource = {
+                  mailbox,
+                  messageId: message.id,
+                  subject:
+                    truncateText(message.subject, MAX_SUBJECT_CHARS) ??
+                    truncateText(safeTitle, MAX_SUBJECT_CHARS) ??
+                    t("calendar.import.event"),
+                  category: item.category,
+                };
+                const record: EventRecord = {
+                  id,
+                  workspace: context.workspace,
+                  calendar: calendar.id,
+                  series,
+                  title: safeTitle,
+                  ...(safeDescription ? { description: safeDescription } : {}),
+                  ...(safeLocation ? { location: safeLocation } : {}),
+                  mailSource,
+                  attendees: [],
+                  attachments: [],
+                  busy: item.time.kind !== "allDay",
+                  visibility: "private",
+                  ...seriesBounds(series),
+                  version: 1,
+                  createdBy: context.actor.id,
+                  createdAt: at,
+                  updatedAt: at,
+                };
+                const inserted = await repository.atomically(async (store): Promise<boolean> => {
+                  if (calendar.version === 0) {
+                    const kept = await store.calendar(context.workspace, calendar.id);
+                    if (!kept) await store.putCalendar({ ...calendar, version: 1, createdAt: at, updatedAt: at });
+                  }
+                  const again = await store.mailImport(context.workspace, context.actor.id, item.sourceKey);
+                  if (again) {
+                    skippedExisting += 1;
+                    return false;
+                  }
+                  await store.putEvent(record);
+                  await store.putMailImport({
+                    workspace: context.workspace,
+                    person: context.actor.id,
+                    sourceKey: item.sourceKey,
+                    mailbox,
+                    messageId: message.id,
+                    eventId: record.id,
+                    category: item.category,
+                    importedAt: at,
+                  });
+                  await events.publish(
+                    context,
+                    calendarEvents.eventCreated.type,
+                    {
+                      calendar: record.calendar,
+                      event: record.id,
+                      version: 1,
+                      imported: true,
+                    },
+                    { subject: record.calendar },
+                  );
+                  return true;
                 });
-                await events.publish(context, calendarEvents.eventCreated.type, {
-                  calendar: record.calendar, event: record.id, version: 1, imported: true,
-                }, { subject: record.calendar });
-                return true;
-              });
-              if (inserted) {
-                created.push({ eventId: record.id, title: record.title, category: item.category, mailbox, messageId: message.id, start: item.time.start });
+                if (inserted) {
+                  created.push({
+                    eventId: record.id,
+                    title: record.title,
+                    category: item.category,
+                    mailbox,
+                    messageId: message.id,
+                    start: item.time.start,
+                  });
+                }
               }
             }
           }
         }
-      }
 
-      if (mailboxes.length > 0 && scannedMailboxes === 0 && lastMailboxError) {
-        throw lastMailboxError;
-      }
+        if (mailboxes.length > 0 && scannedMailboxes === 0 && lastMailboxError) {
+          throw lastMailboxError;
+        }
 
-      if (created.length > 0) {
-        await events.publish(context, mailEventEvents.mailSynced.type, {
-          person: context.actor.id, calendar: calendar.id, createdCount: created.length, scannedMessages,
-        }, { subject: calendar.id });
-      }
+        if (created.length > 0) {
+          await events.publish(
+            context,
+            mailEventEvents.mailSynced.type,
+            {
+              person: context.actor.id,
+              calendar: calendar.id,
+              createdCount: created.length,
+              scannedMessages,
+            },
+            { subject: calendar.id },
+          );
+        }
 
-      return { scannedMessages, created, skippedExisting };
-    }),
+        return { scannedMessages, created, skippedExisting };
+      },
+    ),
   ];
 }

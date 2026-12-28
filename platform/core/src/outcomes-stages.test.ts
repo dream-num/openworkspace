@@ -70,13 +70,7 @@ test("Y.2 stage time classes, failure classes, and clean attribution routing", (
 });
 
 test("Y.3 graded outcomes and strict unknown isolation", () => {
-  assert.deepEqual(GRADED_OUTCOME_STATES, [
-    "sent",
-    "accepted",
-    "stored",
-    "completed_in_business_terms",
-    "unknown",
-  ]);
+  assert.deepEqual(GRADED_OUTCOME_STATES, ["sent", "accepted", "stored", "completed_in_business_terms", "unknown"]);
   assert.equal(classifyHttpResponseGrade(202, "http_2xx", false), "accepted");
   assert.equal(classifyHttpResponseGrade(200, "http_2xx", false), "stored");
   assert.equal(classifyHttpResponseGrade(200, "webhook_receipt", false), "accepted");

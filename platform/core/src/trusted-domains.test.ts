@@ -24,7 +24,7 @@ test("domainOfAddress extracts the normalized domain from single bare email addr
   assert.equal(domainOfAddress("grace@partner.example."), undefined);
   assert.equal(domainOfAddress("victim@evil.example@partner.example"), undefined);
   assert.equal(domainOfAddress("Evil <mallory@evil.example>, grace@partner.example"), undefined);
-  assert.equal(domainOfAddress("\"grace\" <grace@partner.example>"), undefined);
+  assert.equal(domainOfAddress('"grace" <grace@partner.example>'), undefined);
   assert.equal(domainOfAddress("grace@partner.example;mallory@evil.example"), undefined);
   assert.equal(domainOfAddress("grace\r\n@partner.example"), undefined);
   assert.equal(domainOfAddress("no-domain"), undefined);

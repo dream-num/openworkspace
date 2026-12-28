@@ -21,7 +21,10 @@ test("a project pick binds its id, including duplicate names and repeated mentio
   const selected = selections(draft.refs, draft.text);
   assert.equal(selected.length, 2);
   assert.equal(selected[0].linkedSince, 123);
-  assert.deepEqual(references(selected).map(r => r.projectId), ["a", "b", "a"]);
+  assert.deepEqual(
+    references(selected).map((r) => r.projectId),
+    ["a", "b", "a"],
+  );
   assert.deepEqual(serializePrompt("@Client A", []).refs, []);
 });
 

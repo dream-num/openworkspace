@@ -51,7 +51,9 @@ export function csvOptions(kind: string, snapshot: Record<string, unknown>, part
   const id = part === undefined ? order[0] : order.find((each) => entries?.[each]?.name === part || each === part);
   if (!id) {
     const noun = spreadsheet ? "sheet" : "table";
-    throw new ExportError(`There is no ${noun} named "${part}". The ${noun}s are: ${order.map((each) => entries?.[each]?.name ?? each).join(", ")}.`);
+    throw new ExportError(
+      `There is no ${noun} named "${part}". The ${noun}s are: ${order.map((each) => entries?.[each]?.name ?? each).join(", ")}.`,
+    );
   }
   return spreadsheet ? { sheet: { csv: { sheetId: id } } } : { base: { csv: { tableId: id } } };
 }

@@ -4,8 +4,12 @@ import { spawnSync } from "node:child_process";
 for (const tool of ["ffmpeg", "ffprobe"]) {
   const version = spawnSync(tool, ["-version"], { encoding: "utf8" });
   const configuration = spawnSync(tool, ["-hide_banner", "-buildconf"], { encoding: "utf8" });
-  if (version.status !== 0 || !version.stdout?.startsWith(tool + " version ") ||
-      configuration.status !== 0 || !configuration.stdout?.includes("configuration:")) {
+  if (
+    version.status !== 0 ||
+    !version.stdout?.startsWith(tool + " version ") ||
+    configuration.status !== 0 ||
+    !configuration.stdout?.includes("configuration:")
+  ) {
     console.error(`The recorder needs a working ${tool} that reports its version and build configuration.`);
     process.exit(1);
   }

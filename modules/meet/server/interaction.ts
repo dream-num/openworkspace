@@ -1,25 +1,44 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { namesAgent, type AgentDelegation } from "@open-workspace/core/agent-delegation";
-import { callOver, hosts, type AdmissionDecision, type CallOrigin, type CallView, type ParticipantView } from "@open-workspace/core/call";
-import {
-  interactionCapabilities, INTERACTION_LIMITS, isReactionEmoji,
-  type BreakoutBroadcastView, type BreakoutRoomView, type BreakoutSessionView,
-  type CallReaction, type PollKind, type PollOptionView, type PollView,
-  type QuestionSort, type QuestionState, type QuestionView, type QuizSummary,
-  type ReactionEmoji, type ReactionSummary,
+import { namesAgent } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { callOver, hosts } from "@open-workspace/core/call";
+import type { AdmissionDecision, CallOrigin, CallView, ParticipantView } from "@open-workspace/core/call";
+import { interactionCapabilities, INTERACTION_LIMITS, isReactionEmoji } from "@open-workspace/core/call-interaction";
+import type {
+  BreakoutBroadcastView,
+  BreakoutRoomView,
+  BreakoutSessionView,
+  CallReaction,
+  PollKind,
+  PollOptionView,
+  PollView,
+  QuestionSort,
+  QuestionState,
+  QuestionView,
+  QuizSummary,
+  ReactionEmoji,
+  ReactionSummary,
 } from "@open-workspace/core/call-interaction";
 import type { Availability } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { appointmentMark, type HostAct, type HostActs } from "@open-workspace/server-core/agent-delegations";
+import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
+import type { HostAct, HostActs } from "@open-workspace/server-core/agent-delegations";
 import type { CallAgents } from "@open-workspace/server-core/call-agents";
 import type { CallOriginRules, Calls } from "@open-workspace/server-core/calls";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type {
-  AgentAppointmentRecord, BreakoutRoomRecord, BreakoutSessionRecord,
-  MeetingRecord, MeetRepository, PollRecord, PollVoteRecord, QuestionRecord,
+  AgentAppointmentRecord,
+  BreakoutRoomRecord,
+  BreakoutSessionRecord,
+  MeetingRecord,
+  MeetRepository,
+  PollRecord,
+  PollVoteRecord,
+  QuestionRecord,
 } from "./repository.ts";
 
 /*
@@ -46,7 +65,10 @@ export interface InteractionServiceOptions {
   events?: Pick<Events, "publish" | "listen">;
   memberships?: Pick<Memberships, "people">;
   agents?: () => CallAgents | undefined;
-  inForce?: (workspace: string, call: string) => Promise<{ row: AgentAppointmentRecord; delegation: AgentDelegation; meeting?: MeetingRecord } | undefined>;
+  inForce?: (
+    workspace: string,
+    call: string,
+  ) => Promise<{ row: AgentAppointmentRecord; delegation: AgentDelegation; meeting?: MeetingRecord } | undefined>;
   onUse?: () => void;
   available?: (context: ExecutionContext) => Promise<Availability>;
   now?: () => number;
@@ -88,7 +110,9 @@ export function createInteractionService(options: InteractionServiceOptions) {
   });
 
   async function publish(context: ExecutionContext, type: string, call: string, data: Record<string, unknown>) {
-    await events?.publish(context, type, { call, ...data }, { subject: call }).catch((error) => log(error, `Publishing ${type} failed`));
+    await events
+      ?.publish(context, type, { call, ...data }, { subject: call })
+      .catch((error) => log(error, `Publishing ${type} failed`));
   }
 
   /* ---- Authorization helpers (strict participant, host/co-host & AX1 appointed hosting agent checks) ---- */
@@ -102,7 +126,11 @@ export function createInteractionService(options: InteractionServiceOptions) {
     actorName: string;
   }
 
-  async function verifyAppointedAgent(context: ExecutionContext, callId: string, mutating: boolean): Promise<VerifiedCaller> {
+  async function verifyAppointedAgent(
+    context: ExecutionContext,
+    callId: string,
+    mutating: boolean,
+  ): Promise<VerifiedCaller> {
     const current = await options.inForce?.(context.workspace, callId);
     if (!current) throw new WorkspaceError("forbidden", "No hosting agent appointment is in force for this call.");
     const mark = appointmentMark(context);
@@ -143,7 +171,8 @@ export function createInteractionService(options: InteractionServiceOptions) {
     if (!call) throw new WorkspaceError("not_found", "This call is unavailable to you.");
     const participant = await calls.participant(context, callId);
     if (!participant) throw new WorkspaceError("not_found", "This call is unavailable to you.");
-    const admitted = participant.admission === "admitted" || (callOver(call.state) && participant.joinedAt !== undefined);
+    const admitted =
+      participant.admission === "admitted" || (callOver(call.state) && participant.joinedAt !== undefined);
     if (!admitted) throw new WorkspaceError("forbidden", "Join the call before reading its activities.");
     return {
       call,
@@ -156,7 +185,11 @@ export function createInteractionService(options: InteractionServiceOptions) {
   }
 
   /** Verifies an admitted human participant in a running call (agents do not vote or send reactions as participants). */
-  async function requireAdmittedPerson(context: ExecutionContext, callId: string, actionLabel: string): Promise<VerifiedCaller> {
+  async function requireAdmittedPerson(
+    context: ExecutionContext,
+    callId: string,
+    actionLabel: string,
+  ): Promise<VerifiedCaller> {
     options.onUse?.();
     if (namesAgent(context)) {
       throw new WorkspaceError("forbidden", `An agent cannot ${actionLabel} as a participant.`);
@@ -253,15 +286,17 @@ export function createInteractionService(options: InteractionServiceOptions) {
         // CRITICAL: Anonymous quizzes NEVER expose individual participant scores!
         ...(!record.anonymous && record.state === "closed"
           ? {
-            scores: votes
-              .filter((v): v is PollVoteRecord & { voterId: string; voterName: string } => Boolean(v.voterId && v.voterName))
-              .map((v) => ({
-                userId: v.voterId,
-                name: v.voterName,
-                correct: v.isCorrect === true,
-                score: v.isCorrect === true ? 100 : 0,
-              })),
-          }
+              scores: votes
+                .filter((v): v is PollVoteRecord & { voterId: string; voterName: string } =>
+                  Boolean(v.voterId && v.voterName),
+                )
+                .map((v) => ({
+                  userId: v.voterId,
+                  name: v.voterName,
+                  correct: v.isCorrect === true,
+                  score: v.isCorrect === true ? 100 : 0,
+                })),
+            }
           : {}),
       };
     }
@@ -287,28 +322,34 @@ export function createInteractionService(options: InteractionServiceOptions) {
     };
   }
 
-  async function pollCreate(context: ExecutionContext, input: {
-    call: string;
-    kind?: PollKind;
-    question: string;
-    options: string[];
-    multipleChoice?: boolean;
-    anonymous?: boolean;
-    showResults?: boolean;
-    correctOptions?: number[];
-    explanation?: string;
-  }): Promise<{ poll: PollView }> {
+  async function pollCreate(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      kind?: PollKind;
+      question: string;
+      options: string[];
+      multipleChoice?: boolean;
+      anonymous?: boolean;
+      showResults?: boolean;
+      correctOptions?: number[];
+      explanation?: string;
+    },
+  ): Promise<{ poll: PollView }> {
     const verified = await requireHost(context, input.call);
     const kind: PollKind = input.kind ?? "poll";
     const question = input.question.trim();
     if (!question) throw new WorkspaceError("invalid_input", "A poll question cannot be blank.");
     const cleaned = input.options.map((text) => text.trim()).filter(Boolean);
     if (cleaned.length < INTERACTION_LIMITS.minPollOptions || cleaned.length > INTERACTION_LIMITS.maxPollOptions) {
-      throw new WorkspaceError("invalid_input", `A ${kind} needs between ${INTERACTION_LIMITS.minPollOptions} and ${INTERACTION_LIMITS.maxPollOptions} non-empty options.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `A ${kind} needs between ${INTERACTION_LIMITS.minPollOptions} and ${INTERACTION_LIMITS.maxPollOptions} non-empty options.`,
+      );
     }
     const multipleChoice = Boolean(input.multipleChoice);
     const anonymous = Boolean(input.anonymous);
-    const showResults = input.showResults ?? (kind === "poll");
+    const showResults = input.showResults ?? kind === "poll";
     const optionRecords = cleaned.map((text, index) => ({ id: `opt_${index + 1}`, text }));
 
     let correctOptions: string[] | undefined;
@@ -327,7 +368,7 @@ export function createInteractionService(options: InteractionServiceOptions) {
       }
       correctOptions = uniqueIndices.sort((a, b) => a - b).map((idx) => optionRecords[idx].id);
     } else if (input.correctOptions?.length) {
-      throw new WorkspaceError("invalid_input", "Only quick quizzes (kind: \"quiz\") accept correctOptions.");
+      throw new WorkspaceError("invalid_input", 'Only quick quizzes (kind: "quiz") accept correctOptions.');
     }
 
     const record: PollRecord = {
@@ -348,15 +389,22 @@ export function createInteractionService(options: InteractionServiceOptions) {
       createdAt: now(),
     };
     await repository.putPoll(record);
-    await publish(context, "meet.poll.opened", input.call, { poll: record.id, kind: record.kind, by: verified.actorId });
+    await publish(context, "meet.poll.opened", input.call, {
+      poll: record.id,
+      kind: record.kind,
+      by: verified.actorId,
+    });
     return { poll: buildPollView(record, [], [], verified.actorId, true) };
   }
 
-  async function pollVote(context: ExecutionContext, input: {
-    call: string;
-    poll: string;
-    options: string[];
-  }): Promise<{ poll: PollView }> {
+  async function pollVote(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      poll: string;
+      options: string[];
+    },
+  ): Promise<{ poll: PollView }> {
     const verified = await requireAdmittedPerson(context, input.call, "vote in a poll");
     const uniqueSelected = [...new Set(input.options)];
     if (!uniqueSelected.length) throw new WorkspaceError("invalid_input", "Choose at least one option.");
@@ -370,7 +418,8 @@ export function createInteractionService(options: InteractionServiceOptions) {
       }
       const validIds = new Set(record.options.map((o) => o.id));
       for (const optId of uniqueSelected) {
-        if (!validIds.has(optId)) throw new WorkspaceError("invalid_input", `Option "${optId}" is not part of this poll.`);
+        if (!validIds.has(optId))
+          throw new WorkspaceError("invalid_input", `Option "${optId}" is not part of this poll.`);
       }
 
       const votedAt = now();
@@ -402,20 +451,21 @@ export function createInteractionService(options: InteractionServiceOptions) {
     });
 
     // Strip actor identity from business events on anonymous votes.
-    await publish(
-      result.record.anonymous ? systemContext(context.workspace) : context,
-      "meet.poll.voted",
-      input.call,
-      { poll: result.record.id, totalVotes: result.votes.length },
-    );
+    await publish(result.record.anonymous ? systemContext(context.workspace) : context, "meet.poll.voted", input.call, {
+      poll: result.record.id,
+      totalVotes: result.votes.length,
+    });
     return { poll: buildPollView(result.record, result.votes, result.voters, verified.actorId, verified.isHost) };
   }
 
-  async function pollClose(context: ExecutionContext, input: {
-    call: string;
-    poll: string;
-    showResults?: boolean;
-  }): Promise<{ poll: PollView }> {
+  async function pollClose(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      poll: string;
+      showResults?: boolean;
+    },
+  ): Promise<{ poll: PollView }> {
     const verified = await requireHost(context, input.call);
     const result = await repository.atomically(async (store) => {
       const record = await store.poll(context.workspace, input.poll);
@@ -445,11 +495,14 @@ export function createInteractionService(options: InteractionServiceOptions) {
     return { poll: buildPollView(result.record, result.votes, result.voters, verified.actorId, true) };
   }
 
-  async function pollGet(context: ExecutionContext, input: {
-    call: string;
-    poll?: string;
-    kind?: PollKind;
-  }): Promise<{ poll?: PollView; polls: PollView[] }> {
+  async function pollGet(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      poll?: string;
+      kind?: PollKind;
+    },
+  ): Promise<{ poll?: PollView; polls: PollView[] }> {
     const verified = await requireReader(context, input.call);
     if (input.poll) {
       const record = await repository.poll(context.workspace, input.poll);
@@ -461,25 +514,24 @@ export function createInteractionService(options: InteractionServiceOptions) {
       const view = buildPollView(record, votes, voters, verified.actorId, verified.isHost);
       return { poll: view, polls: [view] };
     }
-    const all = (await repository.polls(context.workspace, input.call))
-      .filter((p) => !input.kind || p.kind === input.kind);
-    const polls = await Promise.all(all.map(async (record) => {
-      const [votes, voters] = await Promise.all([
-        repository.pollVotes(context.workspace, record.id),
-        repository.pollVoters(context.workspace, record.id),
-      ]);
-      return buildPollView(record, votes, voters, verified.actorId, verified.isHost);
-    }));
+    const all = (await repository.polls(context.workspace, input.call)).filter(
+      (p) => !input.kind || p.kind === input.kind,
+    );
+    const polls = await Promise.all(
+      all.map(async (record) => {
+        const [votes, voters] = await Promise.all([
+          repository.pollVotes(context.workspace, record.id),
+          repository.pollVoters(context.workspace, record.id),
+        ]);
+        return buildPollView(record, votes, voters, verified.actorId, verified.isHost);
+      }),
+    );
     return { polls };
   }
 
   /* ---- 2. Q&A Queue (AGH-162; HAT-53) ---- */
 
-  function buildQuestionView(
-    record: QuestionRecord,
-    upvoters: Set<string>,
-    viewerId: string,
-  ): QuestionView {
+  function buildQuestionView(record: QuestionRecord, upvoters: Set<string>, viewerId: string): QuestionView {
     return {
       id: record.id,
       call: record.call,
@@ -492,18 +544,25 @@ export function createInteractionService(options: InteractionServiceOptions) {
       upvotes: upvoters.size,
       upvotedByMe: upvoters.has(viewerId),
       ...(record.answerText !== undefined ? { answerText: record.answerText } : {}),
-      ...(record.answeredBy && record.answeredByName ? { answeredBy: { id: record.answeredBy, name: record.answeredByName } } : {}),
-      ...(record.assignedTo && record.assignedToName ? { assignedTo: { id: record.assignedTo, name: record.assignedToName } } : {}),
+      ...(record.answeredBy && record.answeredByName
+        ? { answeredBy: { id: record.answeredBy, name: record.answeredByName } }
+        : {}),
+      ...(record.assignedTo && record.assignedToName
+        ? { assignedTo: { id: record.assignedTo, name: record.assignedToName } }
+        : {}),
       ...(record.answeredAt !== undefined ? { answeredAt: record.answeredAt } : {}),
       createdAt: record.createdAt,
     };
   }
 
-  async function questionSubmit(context: ExecutionContext, input: {
-    call: string;
-    text: string;
-    anonymous?: boolean;
-  }): Promise<{ question: QuestionView }> {
+  async function questionSubmit(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      text: string;
+      anonymous?: boolean;
+    },
+  ): Promise<{ question: QuestionView }> {
     const verified = await requireAdmittedPerson(context, input.call, "submit a question");
     const text = input.text.trim();
     if (!text) throw new WorkspaceError("invalid_input", "A question cannot be blank.");
@@ -520,15 +579,20 @@ export function createInteractionService(options: InteractionServiceOptions) {
     };
     await repository.putQuestion(record);
     // Strip actor identity from business events on anonymous questions.
-    await publish(anonymous ? systemContext(context.workspace) : context, "meet.question.submitted", input.call, { question: record.id });
+    await publish(anonymous ? systemContext(context.workspace) : context, "meet.question.submitted", input.call, {
+      question: record.id,
+    });
     return { question: buildQuestionView(record, new Set(), verified.actorId) };
   }
 
-  async function questionList(context: ExecutionContext, input: {
-    call: string;
-    state?: "all" | QuestionState;
-    sort?: QuestionSort;
-  }): Promise<{ questions: QuestionView[] }> {
+  async function questionList(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      state?: "all" | QuestionState;
+      sort?: QuestionSort;
+    },
+  ): Promise<{ questions: QuestionView[] }> {
     const verified = await requireReader(context, input.call);
     const [records, votes] = await Promise.all([
       repository.questions(context.workspace, input.call),
@@ -537,7 +601,10 @@ export function createInteractionService(options: InteractionServiceOptions) {
     const votesByQ = new Map<string, Set<string>>();
     for (const v of votes) {
       let set = votesByQ.get(v.question);
-      if (!set) { set = new Set(); votesByQ.set(v.question, set); }
+      if (!set) {
+        set = new Set();
+        votesByQ.set(v.question, set);
+      }
       set.add(v.userId);
     }
     const filter = input.state ?? "all";
@@ -557,11 +624,14 @@ export function createInteractionService(options: InteractionServiceOptions) {
     return { questions: views };
   }
 
-  async function questionVote(context: ExecutionContext, input: {
-    call: string;
-    question: string;
-    upvote?: boolean;
-  }): Promise<{ question: QuestionView }> {
+  async function questionVote(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      question: string;
+      upvote?: boolean;
+    },
+  ): Promise<{ question: QuestionView }> {
     const verified = await requireAdmittedPerson(context, input.call, "vote on a question");
     const upvote = input.upvote ?? true;
     const result = await repository.atomically(async (store) => {
@@ -574,20 +644,26 @@ export function createInteractionService(options: InteractionServiceOptions) {
       const upvoters = new Set(allVotes.filter((v) => v.question === record.id).map((v) => v.userId));
       return { record, upvoters };
     });
-    await publish(context, "meet.question.voted", input.call, { question: result.record.id, upvotes: result.upvoters.size });
+    await publish(context, "meet.question.voted", input.call, {
+      question: result.record.id,
+      upvotes: result.upvoters.size,
+    });
     return { question: buildQuestionView(result.record, result.upvoters, verified.actorId) };
   }
 
-  async function questionAnswer(context: ExecutionContext, input: {
-    call: string;
-    question: string;
-    answer?: string;
-    assignedTo?: string;
-  }): Promise<{ question: QuestionView }> {
+  async function questionAnswer(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      question: string;
+      answer?: string;
+      assignedTo?: string;
+    },
+  ): Promise<{ question: QuestionView }> {
     const verified = await requireHost(context, input.call);
     let assignedName: string | undefined;
     if (input.assignedTo) {
-      const participants = await calls.participants?.(context, input.call) ?? [];
+      const participants = (await calls.participants?.(context, input.call)) ?? [];
       const matched = participants.find((p) => p.user.id === input.assignedTo);
       if (matched) {
         assignedName = matched.user.name;
@@ -621,11 +697,14 @@ export function createInteractionService(options: InteractionServiceOptions) {
     return { question: buildQuestionView(result.record, result.upvoters, verified.actorId) };
   }
 
-  async function questionHide(context: ExecutionContext, input: {
-    call: string;
-    question: string;
-    hidden?: boolean;
-  }): Promise<{ question: QuestionView }> {
+  async function questionHide(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      question: string;
+      hidden?: boolean;
+    },
+  ): Promise<{ question: QuestionView }> {
     const verified = await requireHost(context, input.call);
     const hide = input.hidden ?? true;
     const result = await repository.atomically(async (store) => {
@@ -633,14 +712,18 @@ export function createInteractionService(options: InteractionServiceOptions) {
       if (!record || record.call !== input.call) throw new WorkspaceError("not_found", "This question is unavailable.");
       const updated: QuestionRecord = {
         ...record,
-        state: hide ? "hidden" : (record.answeredAt !== undefined ? "answered" : "open"),
+        state: hide ? "hidden" : record.answeredAt !== undefined ? "answered" : "open",
       };
       await store.putQuestion(updated);
       const allVotes = await store.questionVotes(context.workspace, input.call);
       const upvoters = new Set(allVotes.filter((v) => v.question === updated.id).map((v) => v.userId));
       return { record: updated, upvoters };
     });
-    await publish(context, "meet.question.hidden", input.call, { question: result.record.id, hidden: hide, by: verified.actorId });
+    await publish(context, "meet.question.hidden", input.call, {
+      question: result.record.id,
+      hidden: hide,
+      by: verified.actorId,
+    });
     return { question: buildQuestionView(result.record, result.upvoters, verified.actorId) };
   }
 
@@ -649,9 +732,15 @@ export function createInteractionService(options: InteractionServiceOptions) {
   function consumeReactionToken(workspace: string, call: string, userId: string): boolean {
     const bucketKey = `${workspace}\u0000${call}\u0000${userId}`;
     const current = now();
-    const bucket = reactionBuckets.get(bucketKey) ?? { tokens: INTERACTION_LIMITS.reactionBurst, lastRefillAt: current };
+    const bucket = reactionBuckets.get(bucketKey) ?? {
+      tokens: INTERACTION_LIMITS.reactionBurst,
+      lastRefillAt: current,
+    };
     const elapsed = Math.max(0, (current - bucket.lastRefillAt) / 1000);
-    bucket.tokens = Math.min(INTERACTION_LIMITS.reactionBurst, bucket.tokens + elapsed * INTERACTION_LIMITS.reactionPerSecond);
+    bucket.tokens = Math.min(
+      INTERACTION_LIMITS.reactionBurst,
+      bucket.tokens + elapsed * INTERACTION_LIMITS.reactionPerSecond,
+    );
     bucket.lastRefillAt = current;
     if (bucket.tokens < 1) {
       reactionBuckets.set(bucketKey, bucket);
@@ -678,10 +767,13 @@ export function createInteractionService(options: InteractionServiceOptions) {
     return settings ? settings.reactionsEnabled : true;
   }
 
-  async function reactionSend(context: ExecutionContext, input: {
-    call: string;
-    emoji: string;
-  }): Promise<{ reaction: CallReaction }> {
+  async function reactionSend(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      emoji: string;
+    },
+  ): Promise<{ reaction: CallReaction }> {
     const verified = await requireAdmittedPerson(context, input.call, "send a reaction");
     if (!isReactionEmoji(input.emoji)) {
       throw new WorkspaceError("invalid_input", "Choose a reaction from the allowed emoji set.");
@@ -707,14 +799,19 @@ export function createInteractionService(options: InteractionServiceOptions) {
 
     const liveReaction: CallReaction = { id: entry.id, emoji: entry.emoji, at: entry.at, senderName: entry.senderName };
     // Broadcast on live signaling only — NEVER emitted on business event bus and NEVER stored in DB (AGH-046).
-    await calls.broadcastLive?.(context.workspace, input.call, { type: "reaction", reaction: liveReaction }).catch(() => undefined);
+    await calls
+      .broadcastLive?.(context.workspace, input.call, { type: "reaction", reaction: liveReaction })
+      .catch(() => undefined);
     return { reaction: { id: entry.id, emoji: entry.emoji, at: entry.at } };
   }
 
-  async function reactionSet(context: ExecutionContext, input: {
-    call: string;
-    enabled: boolean;
-  }): Promise<{ enabled: boolean }> {
+  async function reactionSet(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      enabled: boolean;
+    },
+  ): Promise<{ enabled: boolean }> {
     await requireHost(context, input.call);
     await repository.putCallInteractionSettings({
       workspace: context.workspace,
@@ -722,14 +819,19 @@ export function createInteractionService(options: InteractionServiceOptions) {
       reactionsEnabled: input.enabled,
       updatedAt: now(),
     });
-    await calls.broadcastLive?.(context.workspace, input.call, { type: "reactions.state", enabled: input.enabled }).catch(() => undefined);
+    await calls
+      .broadcastLive?.(context.workspace, input.call, { type: "reactions.state", enabled: input.enabled })
+      .catch(() => undefined);
     return { enabled: input.enabled };
   }
 
-  async function reactionSummary(context: ExecutionContext, input: {
-    call: string;
-    windowSeconds?: number;
-  }): Promise<ReactionSummary> {
+  async function reactionSummary(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      windowSeconds?: number;
+    },
+  ): Promise<ReactionSummary> {
     const verified = await requireReader(context, input.call);
     const windowSeconds = Math.min(
       INTERACTION_LIMITS.reactionMaxWindowSeconds,
@@ -744,7 +846,10 @@ export function createInteractionService(options: InteractionServiceOptions) {
     for (const r of all) counts[r.emoji] = (counts[r.emoji] ?? 0) + 1;
     // CRITICAL (AGH-163, HAT-54): Agents NEVER receive sender identities, only aggregate counts!
     const recent = !verified.isAgent
-      ? all.filter((r) => r.at >= recentCutoff).slice(-20).map((r) => ({ id: r.id, emoji: r.emoji, at: r.at, senderName: r.senderName }))
+      ? all
+          .filter((r) => r.at >= recentCutoff)
+          .slice(-20)
+          .map((r) => ({ id: r.id, emoji: r.emoji, at: r.at, senderName: r.senderName }))
       : undefined;
     return {
       enabled,
@@ -772,9 +877,13 @@ export function createInteractionService(options: InteractionServiceOptions) {
     return next;
   }
 
-  async function participantNames(context: ExecutionContext, callId: string, extraUserIds: string[]): Promise<Map<string, string>> {
+  async function participantNames(
+    context: ExecutionContext,
+    callId: string,
+    extraUserIds: string[],
+  ): Promise<Map<string, string>> {
     const map = new Map<string, string>();
-    const active = await calls.participants?.(context, callId).catch(() => []) ?? [];
+    const active = (await calls.participants?.(context, callId).catch(() => [])) ?? [];
     for (const p of active) map.set(p.user.id, p.user.name);
     const missing = [...new Set(extraUserIds)].filter((id) => !map.has(id));
     if (missing.length && options.memberships) {
@@ -807,11 +916,11 @@ export function createInteractionService(options: InteractionServiceOptions) {
     const names = await participantNames(context, callId, allUsers);
     const current = now();
     const isRunning = record.state === "open" || record.state === "closing";
-    const remainingSeconds = isRunning && record.endsAt !== undefined
-      ? Math.max(0, Math.ceil((record.endsAt - current) / 1000))
-      : undefined;
+    const remainingSeconds =
+      isRunning && record.endsAt !== undefined ? Math.max(0, Math.ceil((record.endsAt - current) / 1000)) : undefined;
     const inCountdown = Boolean(
-      isRunning && (record.state === "closing" || (remainingSeconds !== undefined && remainingSeconds <= record.countdownSeconds)),
+      isRunning &&
+      (record.state === "closing" || (remainingSeconds !== undefined && remainingSeconds <= record.countdownSeconds)),
     );
     const myRoom = isRunning ? record.rooms.find((r) => r.participants.includes(viewerId))?.id : undefined;
 
@@ -822,12 +931,15 @@ export function createInteractionService(options: InteractionServiceOptions) {
       participants: r.participants.map((uid) => ({ id: uid, name: names.get(uid) ?? uid })),
       ...(r.helpRequestedAt !== undefined && r.helpRequestedBy
         ? {
-          help: {
-            requestedAt: r.helpRequestedAt,
-            by: { id: r.helpRequestedBy, name: r.helpRequestedByName ?? names.get(r.helpRequestedBy) ?? r.helpRequestedBy },
-            ...(r.helpMessage ? { message: r.helpMessage } : {}),
-          },
-        }
+            help: {
+              requestedAt: r.helpRequestedAt,
+              by: {
+                id: r.helpRequestedBy,
+                name: r.helpRequestedByName ?? names.get(r.helpRequestedBy) ?? r.helpRequestedBy,
+              },
+              ...(r.helpMessage ? { message: r.helpMessage } : {}),
+            },
+          }
         : {}),
     }));
 
@@ -869,7 +981,9 @@ export function createInteractionService(options: InteractionServiceOptions) {
       const result = await repository.atomically(async (store) => {
         const existing = await store.breakout(workspace, callId);
         if (!existing) return undefined;
-        const running = existing.rooms.flatMap((r) => r.breakoutCallId && !ended.has(r.breakoutCallId) ? [r.breakoutCallId] : []);
+        const running = existing.rooms.flatMap((r) =>
+          r.breakoutCallId && !ended.has(r.breakoutCallId) ? [r.breakoutCallId] : [],
+        );
         if (running.length) return { running };
         const alreadyClosed = existing.state === "closed";
         const { endsAt: _prevEndsAt, ...rest } = existing;
@@ -896,7 +1010,9 @@ export function createInteractionService(options: InteractionServiceOptions) {
         return result.closed;
       }
       for (const breakoutCallId of result.running) {
-        await calls.closeCall?.(workspace, breakoutCallId, "ended").catch((error) => log(error, "Closing breakout RTC call failed"));
+        await calls
+          .closeCall?.(workspace, breakoutCallId, "ended")
+          .catch((error) => log(error, "Closing breakout RTC call failed"));
         ended.add(breakoutCallId);
       }
     }
@@ -909,10 +1025,20 @@ export function createInteractionService(options: InteractionServiceOptions) {
       const session = await repository.breakoutByRoom(context.workspace, origin.id);
       const room = session?.rooms.find((r) => r.id === origin.id);
       if (!session || !room) {
-        return { outcome: "deny", role: "participant", reason: "This breakout room does not exist.", source: "meet.breakout.missing" };
+        return {
+          outcome: "deny",
+          role: "participant",
+          reason: "This breakout room does not exist.",
+          source: "meet.breakout.missing",
+        };
       }
       if (!callOver(call.state) && session.state !== "open" && session.state !== "closing") {
-        return { outcome: "deny", role: "participant", reason: "This breakout room is closed.", source: "meet.breakout.closed" };
+        return {
+          outcome: "deny",
+          role: "participant",
+          reason: "This breakout room is closed.",
+          source: "meet.breakout.closed",
+        };
       }
       // System actor creating/closing, assigned participant, or main-call host/co-host (never re-entering RTC authz).
       if (context.actor.id === SYSTEM_ACTOR.id) {
@@ -929,7 +1055,12 @@ export function createInteractionService(options: InteractionServiceOptions) {
           source: "meet.breakout.assigned",
         };
       }
-      return { outcome: "deny", role: "participant", reason: "You are not assigned to this breakout room.", source: "meet.breakout.unassigned" };
+      return {
+        outcome: "deny",
+        role: "participant",
+        reason: "You are not assigned to this breakout room.",
+        source: "meet.breakout.unassigned",
+      };
     },
     async title(workspace: string, origin: CallOrigin) {
       const session = await repository.breakoutByRoom(workspace, origin.id);
@@ -937,13 +1068,16 @@ export function createInteractionService(options: InteractionServiceOptions) {
     },
   };
 
-  async function breakoutCreate(context: ExecutionContext, input: {
-    call: string;
-    count?: number;
-    names?: string[];
-    shuffle?: boolean;
-    includeHosts?: boolean;
-  }): Promise<{ breakout: BreakoutSessionView }> {
+  async function breakoutCreate(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      count?: number;
+      names?: string[];
+      shuffle?: boolean;
+      includeHosts?: boolean;
+    },
+  ): Promise<{ breakout: BreakoutSessionView }> {
     const verified = await requireHost(context, input.call);
     const existing = await repository.breakout(context.workspace, input.call);
     if (existing && (existing.state === "open" || existing.state === "closing")) {
@@ -956,12 +1090,18 @@ export function createInteractionService(options: InteractionServiceOptions) {
     } else {
       const count = input.count ?? 2;
       if (!Number.isInteger(count) || count < 1 || count > INTERACTION_LIMITS.maxBreakoutRooms) {
-        throw new WorkspaceError("invalid_input", `Choose between 1 and ${INTERACTION_LIMITS.maxBreakoutRooms} breakout rooms.`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `Choose between 1 and ${INTERACTION_LIMITS.maxBreakoutRooms} breakout rooms.`,
+        );
       }
       roomNames = Array.from({ length: count }, (_, i) => `Breakout ${i + 1}`);
     }
     if (!roomNames.length || roomNames.length > INTERACTION_LIMITS.maxBreakoutRooms) {
-      throw new WorkspaceError("invalid_input", `Choose between 1 and ${INTERACTION_LIMITS.maxBreakoutRooms} breakout rooms.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Choose between 1 and ${INTERACTION_LIMITS.maxBreakoutRooms} breakout rooms.`,
+      );
     }
 
     let rooms: BreakoutRoomRecord[] = roomNames.map((name) => ({
@@ -971,10 +1111,14 @@ export function createInteractionService(options: InteractionServiceOptions) {
     }));
 
     if (input.shuffle) {
-      const admitted = (await calls.participants?.(context, input.call) ?? [])
-        .filter((p) => p.admission === "admitted" && p.kind !== "agent");
+      const admitted = ((await calls.participants?.(context, input.call)) ?? []).filter(
+        (p) => p.admission === "admitted" && p.kind !== "agent",
+      );
       const eligible = input.includeHosts ? admitted : admitted.filter((p) => !hosts(p.role));
-      rooms = shuffleIntoRooms(rooms, eligible.map((p) => p.user.id));
+      rooms = shuffleIntoRooms(
+        rooms,
+        eligible.map((p) => p.user.id),
+      );
     }
 
     const session: BreakoutSessionRecord = {
@@ -990,15 +1134,19 @@ export function createInteractionService(options: InteractionServiceOptions) {
     return { breakout: await buildBreakoutView(context, input.call, session, verified.actorId) };
   }
 
-  async function breakoutAssign(context: ExecutionContext, input: {
-    call: string;
-    assignments?: { room: string; users: string[] }[];
-    shuffle?: boolean;
-    includeHosts?: boolean;
-  }): Promise<{ breakout: BreakoutSessionView }> {
+  async function breakoutAssign(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      assignments?: { room: string; users: string[] }[];
+      shuffle?: boolean;
+      includeHosts?: boolean;
+    },
+  ): Promise<{ breakout: BreakoutSessionView }> {
     const verified = await requireHost(context, input.call);
-    const admitted = (await calls.participants?.(context, input.call) ?? [])
-      .filter((p) => p.admission === "admitted" && p.kind !== "agent");
+    const admitted = ((await calls.participants?.(context, input.call)) ?? []).filter(
+      (p) => p.admission === "admitted" && p.kind !== "agent",
+    );
     const admittedSet = new Set(admitted.map((p) => p.user.id));
 
     const updated = await repository.atomically(async (store) => {
@@ -1010,18 +1158,25 @@ export function createInteractionService(options: InteractionServiceOptions) {
       let nextRooms = existing.rooms.map((r) => ({ ...r, participants: [...r.participants] }));
       if (input.shuffle) {
         const eligible = input.includeHosts ? admitted : admitted.filter((p) => !hosts(p.role));
-        nextRooms = shuffleIntoRooms(nextRooms, eligible.map((p) => p.user.id));
+        nextRooms = shuffleIntoRooms(
+          nextRooms,
+          eligible.map((p) => p.user.id),
+        );
       } else if (input.assignments) {
         const byId = new Map(nextRooms.map((r) => [r.id, r]));
         const assignedUsers = new Set<string>();
         for (const entry of input.assignments) {
-          if (!byId.has(entry.room)) throw new WorkspaceError("not_found", `Breakout room "${entry.room}" was not found.`);
+          if (!byId.has(entry.room))
+            throw new WorkspaceError("not_found", `Breakout room "${entry.room}" was not found.`);
           for (const uid of entry.users) {
             if (!admittedSet.has(uid)) {
               throw new WorkspaceError("invalid_input", `User "${uid}" is not an admitted participant of this call.`);
             }
             if (assignedUsers.has(uid)) {
-              throw new WorkspaceError("invalid_input", `User "${uid}" can be assigned to only one breakout room at a time.`);
+              throw new WorkspaceError(
+                "invalid_input",
+                `User "${uid}" can be assigned to only one breakout room at a time.`,
+              );
             }
             assignedUsers.add(uid);
           }
@@ -1045,17 +1200,22 @@ export function createInteractionService(options: InteractionServiceOptions) {
     return { breakout: await buildBreakoutView(context, input.call, updated, verified.actorId) };
   }
 
-  async function breakoutOpen(context: ExecutionContext, input: {
-    call: string;
-    durationSeconds?: number;
-    countdownSeconds?: number;
-  }): Promise<{ breakout: BreakoutSessionView }> {
+  async function breakoutOpen(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      durationSeconds?: number;
+      countdownSeconds?: number;
+    },
+  ): Promise<{ breakout: BreakoutSessionView }> {
     const verified = await requireHost(context, input.call);
-    const mainParticipants = await calls.participants?.(context, input.call).catch(() => []) ?? [];
-    const hostIds = [...new Set([
-      ...mainParticipants.filter((p) => p.admission === "admitted" && hosts(p.role)).map((p) => p.user.id),
-      ...(verified.isAgent ? [] : [verified.actorId]),
-    ])];
+    const mainParticipants = (await calls.participants?.(context, input.call).catch(() => [])) ?? [];
+    const hostIds = [
+      ...new Set([
+        ...mainParticipants.filter((p) => p.admission === "admitted" && hosts(p.role)).map((p) => p.user.id),
+        ...(verified.isAgent ? [] : [verified.actorId]),
+      ]),
+    ];
 
     const openedAt = now();
     const countdownSeconds = input.countdownSeconds ?? INTERACTION_LIMITS.defaultCountdownSeconds;
@@ -1115,7 +1275,10 @@ export function createInteractionService(options: InteractionServiceOptions) {
         const base = current && current.state === "open" ? current : opening;
         const next: BreakoutSessionRecord = {
           ...base,
-          rooms: base.rooms.map((r) => ({ ...r, ...(callByRoom.has(r.id) ? { breakoutCallId: callByRoom.get(r.id) } : {}) })),
+          rooms: base.rooms.map((r) => ({
+            ...r,
+            ...(callByRoom.has(r.id) ? { breakoutCallId: callByRoom.get(r.id) } : {}),
+          })),
           updatedAt: now(),
         };
         await store.putBreakout(next);
@@ -1131,17 +1294,22 @@ export function createInteractionService(options: InteractionServiceOptions) {
     } catch (error) {
       // Partial-open cleanup: end any RTC calls already started and restore prior breakout session state.
       for (const breakoutCallId of newlyStartedCallIds) {
-        await calls.closeCall?.(context.workspace, breakoutCallId, "ended").catch((e) => log(e, "Cleaning up partial breakout RTC call failed"));
+        await calls
+          .closeCall?.(context.workspace, breakoutCallId, "ended")
+          .catch((e) => log(e, "Cleaning up partial breakout RTC call failed"));
       }
       await repository.putBreakout(previous).catch((e) => log(e, "Restoring breakout state after open failure failed"));
       throw error;
     }
   }
 
-  async function breakoutBroadcast(context: ExecutionContext, input: {
-    call: string;
-    text: string;
-  }): Promise<{ broadcast: BreakoutBroadcastView; breakout: BreakoutSessionView }> {
+  async function breakoutBroadcast(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      text: string;
+    },
+  ): Promise<{ broadcast: BreakoutBroadcastView; breakout: BreakoutSessionView }> {
     const verified = await requireHost(context, input.call);
     const text = input.text.trim();
     if (!text) throw new WorkspaceError("invalid_input", "Broadcast text cannot be blank.");
@@ -1167,11 +1335,14 @@ export function createInteractionService(options: InteractionServiceOptions) {
     };
   }
 
-  async function breakoutHelp(context: ExecutionContext, input: {
-    call: string;
-    room: string;
-    message?: string;
-  }): Promise<{ breakout: BreakoutSessionView }> {
+  async function breakoutHelp(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      room: string;
+      message?: string;
+    },
+  ): Promise<{ breakout: BreakoutSessionView }> {
     const verified = await requireAdmittedPerson(context, input.call, "ask for help from a breakout room");
     const msg = input.message?.trim() || undefined;
     const { target, updated } = await repository.atomically(async (store) => {
@@ -1182,12 +1353,21 @@ export function createInteractionService(options: InteractionServiceOptions) {
       const found = existing.rooms.find((r) => r.id === input.room);
       if (!found) throw new WorkspaceError("not_found", "Breakout room not found.");
       if (!found.participants.includes(verified.actorId) && !verified.isHost) {
-        throw new WorkspaceError("forbidden", "Only a participant assigned to this breakout room can call for help from it.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only a participant assigned to this breakout room can call for help from it.",
+        );
       }
       const at = now();
       const rooms = existing.rooms.map((r) =>
         r.id === input.room
-          ? { ...r, helpRequestedAt: at, helpRequestedBy: verified.actorId, helpRequestedByName: verified.actorName, ...(msg ? { helpMessage: msg } : {}) }
+          ? {
+              ...r,
+              helpRequestedAt: at,
+              helpRequestedBy: verified.actorId,
+              helpRequestedByName: verified.actorName,
+              ...(msg ? { helpMessage: msg } : {}),
+            }
           : r,
       );
       const next: BreakoutSessionRecord = { ...existing, rooms, updatedAt: at };
@@ -1203,10 +1383,13 @@ export function createInteractionService(options: InteractionServiceOptions) {
     return { breakout: await buildBreakoutView(context, input.call, updated, verified.actorId) };
   }
 
-  async function breakoutClose(context: ExecutionContext, input: {
-    call: string;
-    countdownSeconds?: number;
-  }): Promise<{ breakout: BreakoutSessionView }> {
+  async function breakoutClose(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      countdownSeconds?: number;
+    },
+  ): Promise<{ breakout: BreakoutSessionView }> {
     const verified = await requireHost(context, input.call);
     if (input.countdownSeconds && input.countdownSeconds > 0) {
       const countdown = await repository.atomically(async (store) => {
@@ -1237,14 +1420,27 @@ export function createInteractionService(options: InteractionServiceOptions) {
     return { breakout: await buildBreakoutView(context, input.call, closed, verified.actorId) };
   }
 
-  async function breakoutGet(context: ExecutionContext, input: {
-    call: string;
-  }): Promise<{ breakout: BreakoutSessionView }> {
+  async function breakoutGet(
+    context: ExecutionContext,
+    input: {
+      call: string;
+    },
+  ): Promise<{ breakout: BreakoutSessionView }> {
     const verified = await requireReader(context, input.call);
     let record = await repository.breakout(context.workspace, input.call);
     // Auto-close expired breakout timers cleanly on read (and via background sweep).
-    if (record && (record.state === "open" || record.state === "closing") && record.endsAt !== undefined && now() >= record.endsAt) {
-      record = await finalizeBreakoutClose(systemContext(context.workspace), context.workspace, input.call, SYSTEM_ACTOR.id);
+    if (
+      record &&
+      (record.state === "open" || record.state === "closing") &&
+      record.endsAt !== undefined &&
+      now() >= record.endsAt
+    ) {
+      record = await finalizeBreakoutClose(
+        systemContext(context.workspace),
+        context.workspace,
+        input.call,
+        SYSTEM_ACTOR.id,
+      );
     }
     return { breakout: await buildBreakoutView(context, input.call, record, verified.actorId) };
   }
@@ -1254,8 +1450,12 @@ export function createInteractionService(options: InteractionServiceOptions) {
   async function sweepBreakouts() {
     const expired = await repository.expiredBreakouts(now());
     for (const session of expired) {
-      await finalizeBreakoutClose(systemContext(session.workspace), session.workspace, session.call, SYSTEM_ACTOR.id)
-        .catch((error) => log(error, "Closing expired breakout session failed"));
+      await finalizeBreakoutClose(
+        systemContext(session.workspace),
+        session.workspace,
+        session.call,
+        SYSTEM_ACTOR.id,
+      ).catch((error) => log(error, "Closing expired breakout session failed"));
     }
   }
 
@@ -1263,22 +1463,26 @@ export function createInteractionService(options: InteractionServiceOptions) {
   const sweepTimer = setInterval(() => {
     sweepPending ??= sweepBreakouts()
       .catch((error) => log(error, "Sweeping expired breakout sessions failed"))
-      .finally(() => { sweepPending = undefined; });
+      .finally(() => {
+        sweepPending = undefined;
+      });
   }, 5000);
   sweepTimer.unref();
 
   const stopListening = events?.listen((event) => {
     if (event.type !== "rtc.call.ended") return;
     const data = event.data as { call?: string } | undefined;
-    const callId = typeof data?.call === "string" ? data.call : typeof event.subject === "string" ? event.subject : undefined;
+    const callId =
+      typeof data?.call === "string" ? data.call : typeof event.subject === "string" ? event.subject : undefined;
     if (!callId) return;
     // Clear ephemeral reaction state for ended call and close any open breakout rooms cleanly.
     reactionBuffers.delete(keyOf(event.workspace, callId));
-    for (const key of [...reactionBuckets.keys()]) {
+    for (const key of Array.from(reactionBuckets.keys())) {
       if (key.startsWith(`${event.workspace}\u0000${callId}\u0000`)) reactionBuckets.delete(key);
     }
-    void finalizeBreakoutClose(systemContext(event.workspace), event.workspace, callId, SYSTEM_ACTOR.id)
-      .catch((error) => log(error, "Closing breakout rooms after main call ended failed"));
+    void finalizeBreakoutClose(systemContext(event.workspace), event.workspace, callId, SYSTEM_ACTOR.id).catch(
+      (error) => log(error, "Closing breakout rooms after main call ended failed"),
+    );
   });
 
   /* ---- Host acts for appointed hosting agents (AX1; AGH-160 to AGH-165, AGH-170) ---- */
@@ -1294,7 +1498,8 @@ export function createInteractionService(options: InteractionServiceOptions) {
         role: "host",
         starts: "ask",
         most: "free",
-        guarded: "Polls run without asking (AGH-170); quick quizzes ask the host for approval before they are shown (AGH-165).",
+        guarded:
+          "Polls run without asking (AGH-170); quick quizzes ask the host for approval before they are shown (AGH-165).",
         placeOf: callPlace,
         when: "Create and open a poll (or draft a quick quiz for host approval) during the call.",
         async guard(input) {
@@ -1377,32 +1582,69 @@ export function createInteractionService(options: InteractionServiceOptions) {
     for (const act of acts) hostActs.register(act);
   }
 
-  const wrap = <I, O>(definition: Capability<I, O>["definition"], run: Capability<I, O>["run"]): Capability => ({
-    definition,
-    ...(options.available ? { availability: options.available } : {}),
-    run,
-  }) as unknown as Capability;
+  const wrap = <I, O>(definition: Capability<I, O>["definition"], run: Capability<I, O>["run"]): Capability =>
+    ({
+      definition,
+      ...(options.available ? { availability: options.available } : {}),
+      run,
+    }) as unknown as Capability;
 
   const capabilities: Capability[] = [
-    wrap(interactionCapabilities.pollCreate, (input, context) => pollCreate(context, input as Parameters<typeof pollCreate>[1])),
-    wrap(interactionCapabilities.pollVote, (input, context) => pollVote(context, input as Parameters<typeof pollVote>[1])),
-    wrap(interactionCapabilities.pollClose, (input, context) => pollClose(context, input as Parameters<typeof pollClose>[1])),
+    wrap(interactionCapabilities.pollCreate, (input, context) =>
+      pollCreate(context, input as Parameters<typeof pollCreate>[1]),
+    ),
+    wrap(interactionCapabilities.pollVote, (input, context) =>
+      pollVote(context, input as Parameters<typeof pollVote>[1]),
+    ),
+    wrap(interactionCapabilities.pollClose, (input, context) =>
+      pollClose(context, input as Parameters<typeof pollClose>[1]),
+    ),
     wrap(interactionCapabilities.pollGet, (input, context) => pollGet(context, input as Parameters<typeof pollGet>[1])),
-    wrap(interactionCapabilities.questionSubmit, (input, context) => questionSubmit(context, input as Parameters<typeof questionSubmit>[1])),
-    wrap(interactionCapabilities.questionList, (input, context) => questionList(context, input as Parameters<typeof questionList>[1])),
-    wrap(interactionCapabilities.questionVote, (input, context) => questionVote(context, input as Parameters<typeof questionVote>[1])),
-    wrap(interactionCapabilities.questionAnswer, (input, context) => questionAnswer(context, input as Parameters<typeof questionAnswer>[1])),
-    wrap(interactionCapabilities.questionHide, (input, context) => questionHide(context, input as Parameters<typeof questionHide>[1])),
-    wrap(interactionCapabilities.reactionSend, (input, context) => reactionSend(context, input as Parameters<typeof reactionSend>[1])),
-    wrap(interactionCapabilities.reactionSet, (input, context) => reactionSet(context, input as Parameters<typeof reactionSet>[1])),
-    wrap(interactionCapabilities.reactionSummary, (input, context) => reactionSummary(context, input as Parameters<typeof reactionSummary>[1])),
-    wrap(interactionCapabilities.breakoutCreate, (input, context) => breakoutCreate(context, input as Parameters<typeof breakoutCreate>[1])),
-    wrap(interactionCapabilities.breakoutAssign, (input, context) => breakoutAssign(context, input as Parameters<typeof breakoutAssign>[1])),
-    wrap(interactionCapabilities.breakoutOpen, (input, context) => breakoutOpen(context, input as Parameters<typeof breakoutOpen>[1])),
-    wrap(interactionCapabilities.breakoutBroadcast, (input, context) => breakoutBroadcast(context, input as Parameters<typeof breakoutBroadcast>[1])),
-    wrap(interactionCapabilities.breakoutHelp, (input, context) => breakoutHelp(context, input as Parameters<typeof breakoutHelp>[1])),
-    wrap(interactionCapabilities.breakoutClose, (input, context) => breakoutClose(context, input as Parameters<typeof breakoutClose>[1])),
-    wrap(interactionCapabilities.breakoutGet, (input, context) => breakoutGet(context, input as Parameters<typeof breakoutGet>[1])),
+    wrap(interactionCapabilities.questionSubmit, (input, context) =>
+      questionSubmit(context, input as Parameters<typeof questionSubmit>[1]),
+    ),
+    wrap(interactionCapabilities.questionList, (input, context) =>
+      questionList(context, input as Parameters<typeof questionList>[1]),
+    ),
+    wrap(interactionCapabilities.questionVote, (input, context) =>
+      questionVote(context, input as Parameters<typeof questionVote>[1]),
+    ),
+    wrap(interactionCapabilities.questionAnswer, (input, context) =>
+      questionAnswer(context, input as Parameters<typeof questionAnswer>[1]),
+    ),
+    wrap(interactionCapabilities.questionHide, (input, context) =>
+      questionHide(context, input as Parameters<typeof questionHide>[1]),
+    ),
+    wrap(interactionCapabilities.reactionSend, (input, context) =>
+      reactionSend(context, input as Parameters<typeof reactionSend>[1]),
+    ),
+    wrap(interactionCapabilities.reactionSet, (input, context) =>
+      reactionSet(context, input as Parameters<typeof reactionSet>[1]),
+    ),
+    wrap(interactionCapabilities.reactionSummary, (input, context) =>
+      reactionSummary(context, input as Parameters<typeof reactionSummary>[1]),
+    ),
+    wrap(interactionCapabilities.breakoutCreate, (input, context) =>
+      breakoutCreate(context, input as Parameters<typeof breakoutCreate>[1]),
+    ),
+    wrap(interactionCapabilities.breakoutAssign, (input, context) =>
+      breakoutAssign(context, input as Parameters<typeof breakoutAssign>[1]),
+    ),
+    wrap(interactionCapabilities.breakoutOpen, (input, context) =>
+      breakoutOpen(context, input as Parameters<typeof breakoutOpen>[1]),
+    ),
+    wrap(interactionCapabilities.breakoutBroadcast, (input, context) =>
+      breakoutBroadcast(context, input as Parameters<typeof breakoutBroadcast>[1]),
+    ),
+    wrap(interactionCapabilities.breakoutHelp, (input, context) =>
+      breakoutHelp(context, input as Parameters<typeof breakoutHelp>[1]),
+    ),
+    wrap(interactionCapabilities.breakoutClose, (input, context) =>
+      breakoutClose(context, input as Parameters<typeof breakoutClose>[1]),
+    ),
+    wrap(interactionCapabilities.breakoutGet, (input, context) =>
+      breakoutGet(context, input as Parameters<typeof breakoutGet>[1]),
+    ),
   ];
 
   return {

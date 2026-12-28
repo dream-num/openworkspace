@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
 
-test("large directories keep namesakes distinct, restrict candidates and search beyond the first page", async ({ browser }) => {
+test("large directories keep namesakes distinct, restrict candidates and search beyond the first page", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser);
   const [page] = pages;
@@ -14,17 +16,28 @@ test("large directories keep namesakes distinct, restrict candidates and search 
     for (let index = 0; index < 240; index++) {
       const region = Math.floor(index / 80);
       const team = index % 32;
-      csv.push([address(index), index === 138 || index === 238 ? "Alex Kim" : "Colleague " + index, "member",
-        `/Region ${region}/Unit ${Math.floor(team / 4)}/Team ${team}`, "Project " + team].join(","));
+      csv.push(
+        [
+          address(index),
+          index === 138 || index === 238 ? "Alex Kim" : "Colleague " + index,
+          "member",
+          `/Region ${region}/Unit ${Math.floor(team / 4)}/Team ${team}`,
+          "Project " + team,
+        ].join(","),
+      );
     }
     const result = await call<{ created: number; errors: number }>(page, "organization.member.import.csv", {
-      csv: csv.join("\n"), dryRun: false,
+      csv: csv.join("\n"),
+      dryRun: false,
     });
     expect(result.errors).toBe(0);
     expect(result.created).toBe(240);
     await call(page, "organization.group.dynamic.create", { name: "Dynamic leads", expression: 'title == "Lead"' });
-    const { departments } = await call<{ departments: { id: string; displayPath: string }[] }>(page, "organization.department.list");
-    const root = departments.find(item => item.displayPath === "/Region 0")!;
+    const { departments } = await call<{ departments: { id: string; displayPath: string }[] }>(
+      page,
+      "organization.department.list",
+    );
+    const root = departments.find((item) => item.displayPath === "/Region 0")!;
     expect(departments.length).toBeGreaterThan(100);
 
     await visit(page, "#/admin/p/organization.users");
@@ -123,15 +136,21 @@ test("large directories keep namesakes distinct, restrict candidates and search 
     await page.getByLabel("Manage membership", { exact: true }).check();
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    const { scopes } = await call<{ scopes: { principalId: string; scopes: { departmentId: string }[] }[] }>(page, "organization.adminscope.list");
+    const { scopes } = await call<{ scopes: { principalId: string; scopes: { departmentId: string }[] }[] }>(
+      page,
+      "organization.adminscope.list",
+    );
     const members = await call<{ userId: string; email: string }[]>(page, "organization.member.list");
-    const chosen = members.find(person => person.email === address(238))!;
-    expect(scopes.find(scope => scope.principalId === chosen.userId)?.scopes[0].departmentId)
-      .toBe(departments.find(item => item.displayPath === "/Region 2/Unit 3/Team 14")!.id);
+    const chosen = members.find((person) => person.email === address(238))!;
+    expect(scopes.find((scope) => scope.principalId === chosen.userId)?.scopes[0].departmentId).toBe(
+      departments.find((item) => item.displayPath === "/Region 2/Unit 3/Team 14")!.id,
+    );
 
     await visit(page, "#/admin/p/console.storage");
     const top = await call<{ userId: string }[]>(page, "admin.storage.users.list", { limit: 100 });
-    const outside = members.find(person => person.email?.startsWith("member-") && !top.some(row => row.userId === person.userId))!;
+    const outside = members.find(
+      (person) => person.email?.startsWith("member-") && !top.some((row) => row.userId === person.userId),
+    )!;
     const search = page.getByRole("searchbox", { name: "Search by name or email" });
     await expect(page.locator(".ad-list-pages").first()).toContainText("241");
     await search.fill("member-1");
@@ -139,7 +158,9 @@ test("large directories keep namesakes distinct, restrict candidates and search 
     const table = page.getByRole("table", { name: "User storage usage" });
     await expect(table.locator("tbody tr")).toHaveCount(1);
     await expect(table).toContainText(outside.email);
-    expect(await page.locator("main.ad-main").evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+    expect(
+      await page.locator("main.ad-main").evaluate((node) => node.scrollWidth - node.clientWidth),
+    ).toBeLessThanOrEqual(1);
   } finally {
     await closeAccounts(pages);
   }

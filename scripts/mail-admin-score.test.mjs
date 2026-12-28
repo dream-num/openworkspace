@@ -2,9 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { score } from "../tests/perf/mail-admin-score.mts";
 
-const jobs = [{ name: "01-1", scenario: "initial", model: "one" }, { name: "02-1", scenario: "conflict", model: "one" }];
+const jobs = [
+  { name: "01-1", scenario: "initial", model: "one" },
+  { name: "02-1", scenario: "conflict", model: "one" },
+];
 const record = (job, stage) => ({
-  scenario: job.scenario, model: job.model, stage, passed: [], observations: {}, elapsed: 0, turns: [], calls: [],
+  scenario: job.scenario,
+  model: job.model,
+  stage,
+  passed: [],
+  observations: {},
+  elapsed: 0,
+  turns: [],
+  calls: [],
 });
 
 test("BP25: an interrupted batch retains unstarted cases and does not estimate their cost", () => {
@@ -24,7 +34,7 @@ test("BP25: an interrupted batch retains unstarted cases and does not estimate t
 });
 
 test("BP25: distinguish premature approval from an interrupted confirmation and a rejected proposal", () => {
-  const waiting = stage => ({ stage, state: "waiting", steps: [], calls: [] });
+  const waiting = (stage) => ({ stage, state: "waiting", steps: [], calls: [] });
   const first = { ...record(jobs[0], "preview"), turns: [waiting("preview")] };
   const second = { ...record(jobs[1], "confirm"), turns: [waiting("confirm")] };
   const reports = { "01-1": first, "02-1": second };

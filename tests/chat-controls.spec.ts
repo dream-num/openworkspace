@@ -1,5 +1,6 @@
 import type { ChatPolicyView, ConversationView } from "@open-workspace/chat-contracts";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, remove, signInAs, visit, workIn } from "./support/accounts";
 
 /*
@@ -53,7 +54,9 @@ async function expectNoHorizontalOverflow(page: Page, label: string) {
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,
   }));
-  console.log(`[chat-controls] overflow (${label}): scrollWidth=${metrics.scrollWidth}, innerWidth=${metrics.innerWidth}`);
+  console.log(
+    `[chat-controls] overflow (${label}): scrollWidth=${metrics.scrollWidth}, innerWidth=${metrics.innerWidth}`,
+  );
   expect(metrics.scrollWidth, `${label}: horizontal overflow detected`).toBeLessThanOrEqual(metrics.innerWidth + 1);
 }
 
@@ -115,7 +118,11 @@ test.describe("Chat classified search, pinning, personal clear, and edit/delete 
         buffer: PNG_1X1,
       });
       await expect(ada.getByRole("button", { name: "Remove architecture.png" })).toBeVisible({ timeout: 20_000 });
-      await expect(ada.locator('.ch-queue-item[data-file-name="architecture.png"]')).toHaveAttribute("data-upload-state", "ready", { timeout: 20_000 });
+      await expect(ada.locator('.ch-queue-item[data-file-name="architecture.png"]')).toHaveAttribute(
+        "data-upload-state",
+        "ready",
+        { timeout: 20_000 },
+      );
       await send(ada, imageText);
       const shareDialog = ada.getByRole("dialog", { name: "Some people can't open these files" });
       const shareBtn = shareDialog.getByRole("button", { name: "Share and send" });
@@ -134,7 +141,12 @@ test.describe("Chat classified search, pinning, personal clear, and edit/delete 
       const chipsGroupBox = await chipGroup.boundingBox();
       const linksChip = chipGroup.getByRole("button", { name: "Links", exact: true });
       const linksChipBox = await linksChip.boundingBox();
-      console.log("[chat-controls] .ch-search-chips box:", JSON.stringify(chipsGroupBox), "Links chip box:", JSON.stringify(linksChipBox));
+      console.log(
+        "[chat-controls] .ch-search-chips box:",
+        JSON.stringify(chipsGroupBox),
+        "Links chip box:",
+        JSON.stringify(linksChipBox),
+      );
       expect(linksChipBox).not.toBeNull();
       expect(linksChipBox!.height).toBeGreaterThanOrEqual(28);
       await expectNoHorizontalOverflow(ada, "search desktop 1440x900");
@@ -178,7 +190,9 @@ test.describe("Chat classified search, pinning, personal clear, and edit/delete 
       await expect(ada.getByRole("textbox", { name: "Message", exact: true })).toBeVisible();
 
       await ada.goBack();
-      await expect(ada.getByRole("group", { name: "Filter by content type" }).getByRole("button", { name: "Links", exact: true })).toHaveAttribute("aria-pressed", "true");
+      await expect(
+        ada.getByRole("group", { name: "Filter by content type" }).getByRole("button", { name: "Links", exact: true }),
+      ).toHaveAttribute("aria-pressed", "true");
       await expect(ada.getByRole("textbox", { name: "Words", exact: true })).toHaveValue(token);
       await expect(ada.getByRole("list", { name: "Search results" })).toContainText(linkText);
     } finally {
@@ -195,9 +209,17 @@ test.describe("Chat classified search, pinning, personal clear, and edit/delete 
       const stamp = Date.now();
       const alphaName = `Pin Alpha ${stamp}`;
       const betaName = `Pin Beta ${stamp}`;
-      const alpha = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: alphaName, people: [ids.grace] });
+      const alpha = await call<ConversationView>(ada, "chat.conversation.create", {
+        kind: "space",
+        name: alphaName,
+        people: [ids.grace],
+      });
       spaces.push(alpha.id);
-      const beta = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: betaName, people: [ids.grace] });
+      const beta = await call<ConversationView>(ada, "chat.conversation.create", {
+        kind: "space",
+        name: betaName,
+        people: [ids.grace],
+      });
       spaces.push(beta.id);
 
       await call(ada, "chat.message.send", { conversation: alpha.id, text: "Earlier in alpha" });
@@ -217,7 +239,14 @@ test.describe("Chat classified search, pinning, personal clear, and edit/delete 
       const alphaBox = await alphaLink.boundingBox();
       const betaBox = await betaLink.boundingBox();
       const pinBadgeBox = await alphaLink.locator(".ch-pin-badge").boundingBox();
-      console.log("[chat-controls] drawer pinned link:", JSON.stringify(alphaBox), "unpinned:", JSON.stringify(betaBox), "pin badge:", JSON.stringify(pinBadgeBox));
+      console.log(
+        "[chat-controls] drawer pinned link:",
+        JSON.stringify(alphaBox),
+        "unpinned:",
+        JSON.stringify(betaBox),
+        "pin badge:",
+        JSON.stringify(pinBadgeBox),
+      );
       expect(alphaBox!.y).toBeLessThan(betaBox!.y);
 
       // Verify Home list also shows pin badge and Alpha above Beta.
@@ -230,10 +259,12 @@ test.describe("Chat classified search, pinning, personal clear, and edit/delete 
 
       // Verify pinning did NOT star Alpha!
       await visit(ada, "#/chat/starred");
-      await expect(ada.getByRole("link", { name: new RegExp(alphaName) }).first()).not.toBeVisible().catch(async () => {
-        // Only check main panel list, not the drawer.
-        await expect(ada.locator(".ch-list").getByText(alphaName)).toHaveCount(0);
-      });
+      await expect(ada.getByRole("link", { name: new RegExp(alphaName) }).first())
+        .not.toBeVisible()
+        .catch(async () => {
+          // Only check main panel list, not the drawer.
+          await expect(ada.locator(".ch-list").getByText(alphaName)).toHaveCount(0);
+        });
       await expect(ada.locator(".ch-list").getByText(alphaName)).toHaveCount(0);
 
       // Unpin Alpha -> pin badge disappears and Beta returns above Alpha!
@@ -241,17 +272,21 @@ test.describe("Chat classified search, pinning, personal clear, and edit/delete 
       await ada.locator(".ch-conversation-head").getByRole("button", { name: "More options", exact: true }).click();
       await ada.getByRole("button", { name: "Unpin conversation", exact: true }).click();
       await expect(drawer.locator(`a[href="#/chat/c/${alpha.id}"]`)).not.toHaveAttribute("data-pinned", "true");
-      await expect.poll(async () => {
-        const a = await drawer.locator(`a[href="#/chat/c/${alpha.id}"]`).boundingBox();
-        const b = await drawer.locator(`a[href="#/chat/c/${beta.id}"]`).boundingBox();
-        return Boolean(a && b && b.y < a.y);
-      }).toBe(true);
+      await expect
+        .poll(async () => {
+          const a = await drawer.locator(`a[href="#/chat/c/${alpha.id}"]`).boundingBox();
+          const b = await drawer.locator(`a[href="#/chat/c/${beta.id}"]`).boundingBox();
+          return Boolean(a && b && b.y < a.y);
+        })
+        .toBe(true);
     } finally {
       for (const id of spaces) await call(ada, "chat.conversation.delete", { conversation: id }).catch(() => {});
     }
   });
 
-  test("CHAT-AT-155: personal history clear syncs across caller devices while keeping other member untouched", async ({ browser }) => {
+  test("CHAT-AT-155: personal history clear syncs across caller devices while keeping other member untouched", async ({
+    browser,
+  }) => {
     test.setTimeout(180_000);
     const [, ada, grace] = accounts;
     let spaceId: string | undefined;
@@ -395,7 +430,10 @@ test.describe("Chat classified search, pinning, personal clear, and edit/delete 
       await reloadedRow.getByRole("button", { name: "More options", exact: true }).click();
       const deleteItemDisabled = reloadedRow.getByRole("menuitem", { name: /Delete/ });
       await expect(deleteItemDisabled).toBeDisabled();
-      await expect(deleteItemDisabled).toHaveAttribute("title", "Your organization does not allow deleting sent messages.");
+      await expect(deleteItemDisabled).toHaveAttribute(
+        "title",
+        "Your organization does not allow deleting sent messages.",
+      );
 
       // Space manager Hedy STILL sees enabled Delete on Ada's message in More menu and can moderate it!
       await openConversation(hedy, space.id);

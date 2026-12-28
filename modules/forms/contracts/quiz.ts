@@ -36,7 +36,11 @@ function isAutoGradable(q: FormQuestion): boolean {
   return q.quiz.correctAnswers !== undefined;
 }
 
-function answersMatch(q: FormQuestion, answer: unknown, expected: NonNullable<NonNullable<FormQuestion["quiz"]>["correctAnswers"]>): boolean {
+function answersMatch(
+  q: FormQuestion,
+  answer: unknown,
+  expected: NonNullable<NonNullable<FormQuestion["quiz"]>["correctAnswers"]>,
+): boolean {
   if (answer === undefined || answer === null) return false;
   switch (q.type) {
     case "short_answer":
@@ -68,14 +72,21 @@ function answersMatch(q: FormQuestion, answer: unknown, expected: NonNullable<No
       return false;
     }
     case "currency": {
-      const aAmt = typeof answer === "object" && answer !== null && "amount" in answer
-        ? Number((answer as CurrencyAnswer).amount)
-        : Number(answer);
+      const aAmt =
+        typeof answer === "object" && answer !== null && "amount" in answer
+          ? Number((answer as CurrencyAnswer).amount)
+          : Number(answer);
       if (!Number.isFinite(aAmt)) return false;
       return typeof expected === "number" ? aAmt === expected : false;
     }
     case "multiple_choice_grid": {
-      if (typeof answer !== "object" || Array.isArray(answer) || typeof expected !== "object" || Array.isArray(expected)) return false;
+      if (
+        typeof answer !== "object" ||
+        Array.isArray(answer) ||
+        typeof expected !== "object" ||
+        Array.isArray(expected)
+      )
+        return false;
       const aObj = answer as Record<string, string>;
       const eObj = expected as Record<string, string>;
       const keys = Object.keys(eObj);
@@ -83,7 +94,13 @@ function answersMatch(q: FormQuestion, answer: unknown, expected: NonNullable<No
       return keys.every((k) => typeof aObj[k] === "string" && normStr(aObj[k]) === normStr(eObj[k]));
     }
     case "checkbox_grid": {
-      if (typeof answer !== "object" || Array.isArray(answer) || typeof expected !== "object" || Array.isArray(expected)) return false;
+      if (
+        typeof answer !== "object" ||
+        Array.isArray(answer) ||
+        typeof expected !== "object" ||
+        Array.isArray(expected)
+      )
+        return false;
       const aObj = answer as Record<string, string[]>;
       const eObj = expected as Record<string, string[]>;
       const keys = Object.keys(eObj);
@@ -204,7 +221,9 @@ export function sanitizeResponseForRespondent(
       pointsPossible: showPoints ? qg.pointsPossible : 0,
       ...(form.quizConfig.showMissedQuestions && qg.correct !== undefined ? { correct: qg.correct } : {}),
       ...(qg.feedback ? { feedback: qg.feedback } : {}),
-      ...(form.quizConfig.showCorrectAnswers && qg.correctAnswers !== undefined ? { correctAnswers: qg.correctAnswers } : {}),
+      ...(form.quizConfig.showCorrectAnswers && qg.correctAnswers !== undefined
+        ? { correctAnswers: qg.correctAnswers }
+        : {}),
     }));
     const cleaned = stripInternal({
       ...response,
@@ -357,7 +376,9 @@ export function computeFormSummary(
       minScore: scores.length ? scores[0] : 0,
       maxScore: scores.length ? scores[scores.length - 1] : 0,
       possibleScore,
-      gradedCount: responses.filter((r) => r.gradeStatus === "graded" || r.gradeStatus === "auto_graded" || r.gradeStatus === "released").length,
+      gradedCount: responses.filter(
+        (r) => r.gradeStatus === "graded" || r.gradeStatus === "auto_graded" || r.gradeStatus === "released",
+      ).length,
       pendingReviewCount: responses.filter((r) => r.gradeStatus === "pending_review").length,
       releasedCount: responses.filter((r) => r.gradeStatus === "released").length,
     };

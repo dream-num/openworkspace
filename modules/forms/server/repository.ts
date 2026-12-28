@@ -1,9 +1,4 @@
-import type {
-  FormAnswers,
-  FormDefinition,
-  GradeStatus,
-  ManualQuestionGrade,
-} from "@open-workspace/forms-contracts";
+import type { FormAnswers, FormDefinition, GradeStatus, ManualQuestionGrade } from "@open-workspace/forms-contracts";
 import { token } from "@open-workspace/server-core/module";
 
 /*
@@ -96,7 +91,11 @@ export interface FormsRepository {
 
   // Form responses (migration 631)
   getResponse(workspaceId: string, responseId: string): Promise<StoredFormResponse | undefined>;
-  listResponses(workspaceId: string, formId: string, options?: { limit?: number; offset?: number }): Promise<StoredFormResponse[]>;
+  listResponses(
+    workspaceId: string,
+    formId: string,
+    options?: { limit?: number; offset?: number },
+  ): Promise<StoredFormResponse[]>;
   countResponses(workspaceId: string, formId: string): Promise<number>;
   listResponsesByRespondent(workspaceId: string, formId: string, userId: string): Promise<StoredFormResponse[]>;
   hasResponseByDedupHash(workspaceId: string, formId: string, dedupHash: string): Promise<boolean>;
@@ -104,19 +103,41 @@ export interface FormsRepository {
   createResponse(response: StoredFormResponse): Promise<boolean>;
   updateResponse(response: StoredFormResponse, expectedVersion: number): Promise<boolean>;
   deleteResponse(workspaceId: string, responseId: string): Promise<boolean>;
-  markResponsesLocked(workspaceId: string, formId: string, responseIds: string[], locked: boolean, updatedAt: number): Promise<number>;
+  markResponsesLocked(
+    workspaceId: string,
+    formId: string,
+    responseIds: string[],
+    locked: boolean,
+    updatedAt: number,
+  ): Promise<number>;
   /** Authoritative locked base record IDs for a smart table (checked by office.base.write/reshape & collaboration). */
   listLockedBaseRecordIds(workspaceId: string, baseFileId: string, tableId?: string): Promise<string[]>;
   /** Authoritative locked base record IDs grouped by table ID for structural collaboration enforcement. */
-  listLockedBaseRecordsByTable(workspaceId: string, baseFileId: string): Promise<{ tableId: string; baseRecordId: string }[]>;
+  listLockedBaseRecordsByTable(
+    workspaceId: string,
+    baseFileId: string,
+  ): Promise<{ tableId: string; baseRecordId: string }[]>;
 
   // Public rate limits & single-use local challenges (migration 632)
-  incrementRateLimit(workspaceId: string, formId: string, bucketKey: string, windowStart: number, now: number): Promise<number>;
+  incrementRateLimit(
+    workspaceId: string,
+    formId: string,
+    bucketKey: string,
+    windowStart: number,
+    now: number,
+  ): Promise<number>;
   getRateLimitCount(workspaceId: string, formId: string, bucketKey: string, windowStart: number): Promise<number>;
   pruneRateLimits(beforeWindowStart: number): Promise<number>;
   createChallenge(challenge: StoredPublicChallenge): Promise<void>;
   getChallenge(workspaceId: string, nonce: string): Promise<StoredPublicChallenge | undefined>;
-  consumeChallenge(workspaceId: string, nonce: string, formId: string, clientHash: string, answer: string, now: number): Promise<boolean>;
+  consumeChallenge(
+    workspaceId: string,
+    nonce: string,
+    formId: string,
+    clientHash: string,
+    answer: string,
+    now: number,
+  ): Promise<boolean>;
   pruneExpiredChallenges(now: number): Promise<number>;
 
   // File uploads tracking (migration 633)
@@ -130,4 +151,7 @@ export interface FormsRepository {
   putSheetSyncState(state: StoredSheetSyncState): Promise<void>;
 }
 
-export const FORMS_REPOSITORY = token<FormsRepository>("forms.repository", "persistent store for Forms definitions, responses, dedup keys, rate limits, challenges, uploads, and sheet sync state");
+export const FORMS_REPOSITORY = token<FormsRepository>(
+  "forms.repository",
+  "persistent store for Forms definitions, responses, dedup keys, rate limits, challenges, uploads, and sheet sync state",
+);

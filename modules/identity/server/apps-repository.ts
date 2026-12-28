@@ -1,9 +1,9 @@
-import type { DelegationRepository } from "./delegations-repository.ts";
-import type { AuthorizationDetail, GrantItem } from "@open-workspace/core/grant";
 import type { OrganizationAgentProfile } from "@open-workspace/core/agent-face";
-import type { OrganizationAppGrant } from "@open-workspace/core/developer";
 import type { OAuthClientPolicyRules, TaskCredential, User } from "@open-workspace/core/api";
+import type { OrganizationAppGrant } from "@open-workspace/core/developer";
+import type { AuthorizationDetail, GrantItem } from "@open-workspace/core/grant";
 import { token } from "@open-workspace/server-core/module";
+import type { DelegationRepository } from "./delegations-repository.ts";
 
 /*
  * What the workspace as an OAuth authorization server keeps (K1): the apps that registered, each organization's
@@ -220,19 +220,32 @@ export interface StoredServiceCredential {
 }
 
 /** How often a credential was presented wrongly under one key: an account, or an address. */
-export interface CredentialAttempts { failures: number; lastAt: number; blockedUntil: number }
+export interface CredentialAttempts {
+  failures: number;
+  lastAt: number;
+  blockedUntil: number;
+}
 
 export interface AppsRepository {
   ensureTaskClient(id: string, now: number): Promise<void>;
   putClient(client: AppClient): Promise<void>;
   client(id: string): Promise<AppClient | undefined>;
   /** Every app that has a grant in the organization or a policy there, for its administrators. Service accounts are not apps and are left out. */
-  clientsIn(workspace: string): Promise<{ client: AppClient; policy?: AppPolicy; rules?: OAuthClientPolicyRules; people: number }[]>;
+  clientsIn(
+    workspace: string,
+  ): Promise<{ client: AppClient; policy?: AppPolicy; rules?: OAuthClientPolicyRules; people: number }[]>;
   policy(workspace: string, clientId: string): Promise<AppPolicy | undefined>;
   /** Organization-enforced rules on an outside client (V.8: audience, allowedToolsets, readOnly, blockedSensitivityLabels). */
   policyRules(workspace: string, clientId: string): Promise<OAuthClientPolicyRules | undefined>;
   /** `undefined` takes the organization's word back (when `rules` is also absent, removes the policy row). */
-  setPolicy(workspace: string, clientId: string, policy: AppPolicy | undefined, by: string, now: number, rules?: OAuthClientPolicyRules): Promise<void>;
+  setPolicy(
+    workspace: string,
+    clientId: string,
+    policy: AppPolicy | undefined,
+    by: string,
+    now: number,
+    rules?: OAuthClientPolicyRules,
+  ): Promise<void>;
 
   /** The person's grant to the app in the organization, revoked or not. */
   grantOf(workspace: string, userId: string, clientId: string): Promise<AppGrant | undefined>;
@@ -245,12 +258,19 @@ export interface AppsRepository {
   /** A single use records the operation, root task and acts that actually consumed the item. */
   recordGrantReceipt(id: string, acts: string[], operation: string, task?: string): Promise<void>;
   bindGrantReceipts(grant: string, operation: string, task: string): Promise<void>;
-  grantReceipts(grant: string, operation: string, root?: string, inheritedOperation?: string): Promise<Map<string, string[]>>;
+  grantReceipts(
+    grant: string,
+    operation: string,
+    root?: string,
+    inheritedOperation?: string,
+  ): Promise<Map<string, string[]>>;
   touchGrantItem(id: string, now: number): Promise<boolean>;
   narrowGrantItem(id: string, acts: string[], expiresAt: number | undefined, confirm: boolean): Promise<void>;
   putGrant(grant: AppGrant): Promise<void>;
   /** A person's grants that stand, with their apps and the name of the organization each is for. */
-  grantsOf(userId: string): Promise<{ grant: AppGrant; client: AppClient; workspaceName?: string; trust?: TerminalTrust }[]>;
+  grantsOf(
+    userId: string,
+  ): Promise<{ grant: AppGrant; client: AppClient; workspaceName?: string; trust?: TerminalTrust }[]>;
   /** Active grants to one app in this organization, ordered by grant ID. Includes former members. */
   grantsIn(workspace: string, app: string, after: string, limit: number): Promise<OrganizationAppGrant[]>;
   /** Keeps a trust a person gave on the device sign-in of `code`, the SHA-256 of its device code, for the tokens issued for it. */
@@ -272,19 +292,48 @@ export interface AppsRepository {
   code(id: string): Promise<AppCode | undefined>;
   codeByUserCode(userCode: string): Promise<AppCode | undefined>;
   /** Changes a code's state, only from the state it is expected in, and answers whether it did. */
-  moveCode(id: string, from: AppCode["state"], to: AppCode["state"], grantId?: string, approvedAt?: number): Promise<boolean>;
+  moveCode(
+    id: string,
+    from: AppCode["state"],
+    to: AppCode["state"],
+    grantId?: string,
+    approvedAt?: number,
+  ): Promise<boolean>;
   pollCode(id: string, now: number): Promise<void>;
 
   /** `credentialId` ties a service account's token to the credential it was asked with, so that revoking the credential ends it. */
   /** `trust` is the terminal trust the token is issued under: a device sign-in's, carried on by its refreshes. */
   /** `signedInAt` is when the person approved the sign-in the token descends from, carried on by its refreshes (BP18, ADP-002); a service account's token has none. */
-  putToken(id: string, grantId: string, kind: "access" | "refresh", now: number, expiresAt: number, credentialId?: string, trust?: string, signedInAt?: number): Promise<void>;
+  putToken(
+    id: string,
+    grantId: string,
+    kind: "access" | "refresh",
+    now: number,
+    expiresAt: number,
+    credentialId?: string,
+    trust?: string,
+    signedInAt?: number,
+  ): Promise<void>;
   taskDecision(workspace: string, task: string): Promise<"approved" | "ended" | undefined>;
   approveTaskOnce(workspace: string, task: string): Promise<boolean>;
   /** Return the nonce of the standing dispatch, renewing only an expired, unspent reference. Use inside atomically. */
-  putTaskReference(id: string, grantId: string, task: string, now: number, expiresAt: number, nonce: string, recipient: string): Promise<string | undefined>;
+  putTaskReference(
+    id: string,
+    grantId: string,
+    task: string,
+    now: number,
+    expiresAt: number,
+    nonce: string,
+    recipient: string,
+  ): Promise<string | undefined>;
   /** Replace the hash and lifetime of a live, unused reference in one write. */
-  exchangeTaskReference(referenceId: string, tokenId: string, now: number, expiresAt: number, scopes: string[]): Promise<boolean>;
+  exchangeTaskReference(
+    referenceId: string,
+    tokenId: string,
+    now: number,
+    expiresAt: number,
+    scopes: string[],
+  ): Promise<boolean>;
   revokeTaskCredentials(workspace: string, task: string, now: number): Promise<void>;
   /** What a token stands for, by its hash, whether or not it is still good: the caller checks. */
   token(id: string): Promise<TokenHolder | undefined>;
@@ -377,4 +426,7 @@ export interface AppsRepository {
   delegations?: DelegationRepository;
 }
 
-export const APPS_REPOSITORY = token<AppsRepository>("identity.apps-repository", "the store of apps, their grants and tokens");
+export const APPS_REPOSITORY = token<AppsRepository>(
+  "identity.apps-repository",
+  "the store of apps, their grants and tokens",
+);

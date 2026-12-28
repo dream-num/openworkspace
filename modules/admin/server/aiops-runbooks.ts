@@ -1,4 +1,3 @@
-import type { Text } from "./texts.ts";
 import type {
   DiagnosisCheckResult,
   Incident,
@@ -9,6 +8,7 @@ import type {
 } from "@open-workspace/core/aiops";
 import { CREDENTIAL_ISSUE_KINDS } from "@open-workspace/core/outside-health-telemetry";
 import type { MonitoringHealthSnapshot } from "@open-workspace/server-core/monitoring";
+import type { Text } from "./texts.ts";
 
 /*
  * Signal classification, correlation mapping, and diagnostic/remediation descriptors for all 10
@@ -29,7 +29,11 @@ export interface RunbookDescriptor {
   component: string;
   requiredPrivilege: string;
   fallbackPrivileges: readonly string[];
-  diagnose: (t: Text, incident: Incident, snapshot?: MonitoringHealthSnapshot) => {
+  diagnose: (
+    t: Text,
+    incident: Incident,
+    snapshot?: MonitoringHealthSnapshot,
+  ) => {
     readOnlyChecks: DiagnosisCheckResult[];
     likelyCauses: string[];
     proposedPlan: RemediationStepProposal[];
@@ -54,9 +58,12 @@ export function classifySignal(
 
   // 1. Mail delivery (`ops-mail-delivery`): rising bounces + expiring TLS/mail cert + changed DNS/DKIM record -> 1 unified incident!
   if (
-    mentionsMail
-    || ((kind.startsWith("certificate.") || kind.startsWith("tls.") || kind.startsWith("dns.") || kind.startsWith("dkim."))
-      && (options?.batchHasMailSignal || options?.activeMailIncident))
+    mentionsMail ||
+    ((kind.startsWith("certificate.") ||
+      kind.startsWith("tls.") ||
+      kind.startsWith("dns.") ||
+      kind.startsWith("dkim.")) &&
+      (options?.batchHasMailSignal || options?.activeMailIncident))
   ) {
     return {
       component: "mail.delivery",
@@ -69,7 +76,13 @@ export function classifySignal(
   }
 
   // 2. Certificates (`ops-certificates`)
-  if (kind.startsWith("certificate.") || kind.startsWith("tls.") || kind.startsWith("https.") || comp === "certificates" || comp === "tls") {
+  if (
+    kind.startsWith("certificate.") ||
+    kind.startsWith("tls.") ||
+    kind.startsWith("https.") ||
+    comp === "certificates" ||
+    comp === "tls"
+  ) {
     return {
       component: "certificates",
       runbookSkill: "ops-certificates",
@@ -93,7 +106,13 @@ export function classifySignal(
   }
 
   // 4. Disk & storage (`ops-disk-and-storage`)
-  if (kind.startsWith("disk.") || kind.startsWith("storage.") || kind.startsWith("quota.") || comp === "storage" || comp === "disk") {
+  if (
+    kind.startsWith("disk.") ||
+    kind.startsWith("storage.") ||
+    kind.startsWith("quota.") ||
+    comp === "storage" ||
+    comp === "disk"
+  ) {
     return {
       component: "storage",
       runbookSkill: "ops-disk-and-storage",
@@ -105,7 +124,13 @@ export function classifySignal(
   }
 
   // 5. Queues & workers (`ops-queues-and-workers`)
-  if (kind.startsWith("queue.") || kind.startsWith("worker.") || kind.startsWith("outbox.") || kind.startsWith("task.") || comp === "queues") {
+  if (
+    kind.startsWith("queue.") ||
+    kind.startsWith("worker.") ||
+    kind.startsWith("outbox.") ||
+    kind.startsWith("task.") ||
+    comp === "queues"
+  ) {
     return {
       component: "queues",
       runbookSkill: "ops-queues-and-workers",
@@ -118,17 +143,18 @@ export function classifySignal(
 
   // 5b. Outside connections health, circuit breakers & stewards (`ops-outside-connections`, Y.6, BP79)
   if (
-    kind.startsWith("outside_connection.")
-    || kind.startsWith("outside.breaker")
-    || kind.startsWith("outside.connection.")
-    || kind.startsWith("connection.breaker")
-    || kind.startsWith("connection.health.")
-    || comp === "outside.connection"
-    || comp.startsWith("outside.connection:")
+    kind.startsWith("outside_connection.") ||
+    kind.startsWith("outside.breaker") ||
+    kind.startsWith("outside.connection.") ||
+    kind.startsWith("connection.breaker") ||
+    kind.startsWith("connection.health.") ||
+    comp === "outside.connection" ||
+    comp.startsWith("outside.connection:")
   ) {
-    const connId = typeof signal.details?.connectionId === "string" && signal.details.connectionId.trim()
-      ? signal.details.connectionId.trim()
-      : undefined;
+    const connId =
+      typeof signal.details?.connectionId === "string" && signal.details.connectionId.trim()
+        ? signal.details.connectionId.trim()
+        : undefined;
     return {
       component: "outside.connection",
       runbookSkill: "ops-outside-connections",
@@ -141,10 +167,16 @@ export function classifySignal(
 
   // 6. Data sync, outside connections & imports (`ops-data-sync`)
   if (
-    kind.startsWith("data_sync.") || kind.startsWith("datasync.") || kind.startsWith("sync.")
-    || kind.startsWith("import.") || kind.startsWith("flow.") || kind === "outside_error"
-    || kind.startsWith("outside.") || kind.startsWith("connection.")
-    || comp === "data.sync" || comp === "outside.connection"
+    kind.startsWith("data_sync.") ||
+    kind.startsWith("datasync.") ||
+    kind.startsWith("sync.") ||
+    kind.startsWith("import.") ||
+    kind.startsWith("flow.") ||
+    kind === "outside_error" ||
+    kind.startsWith("outside.") ||
+    kind.startsWith("connection.") ||
+    comp === "data.sync" ||
+    comp === "outside.connection"
   ) {
     return {
       component: comp === "outside.connection" ? "outside.connection" : "data.sync",
@@ -157,7 +189,13 @@ export function classifySignal(
   }
 
   // 7. Model providers (`ops-model-providers`)
-  if (kind.startsWith("model.") || kind.startsWith("models.") || kind.startsWith("provider.") || kind.startsWith("budget.") || comp === "models") {
+  if (
+    kind.startsWith("model.") ||
+    kind.startsWith("models.") ||
+    kind.startsWith("provider.") ||
+    kind.startsWith("budget.") ||
+    comp === "models"
+  ) {
     return {
       component: "models",
       runbookSkill: "ops-model-providers",
@@ -170,10 +208,16 @@ export function classifySignal(
 
   // 8. Sign-in anomalies (`ops-sign-in-anomalies`)
   if (
-    kind.startsWith("signin.") || kind.startsWith("sign_in.") || kind.startsWith("auth.")
-    || kind.startsWith("saml.") || kind.startsWith("sso.") || kind.startsWith("brute_force")
-    || kind.startsWith("security.") || kind.startsWith("admin_privilege")
-    || comp === "identity.signin" || comp === "security"
+    kind.startsWith("signin.") ||
+    kind.startsWith("sign_in.") ||
+    kind.startsWith("auth.") ||
+    kind.startsWith("saml.") ||
+    kind.startsWith("sso.") ||
+    kind.startsWith("brute_force") ||
+    kind.startsWith("security.") ||
+    kind.startsWith("admin_privilege") ||
+    comp === "identity.signin" ||
+    comp === "security"
   ) {
     return {
       component: "identity.signin",
@@ -186,7 +230,13 @@ export function classifySignal(
   }
 
   // 9. Collaboration (`ops-collaboration`)
-  if (kind.startsWith("collaboration.") || kind.startsWith("collab.") || kind.startsWith("websocket.") || kind.startsWith("office.") || comp === "collaboration") {
+  if (
+    kind.startsWith("collaboration.") ||
+    kind.startsWith("collab.") ||
+    kind.startsWith("websocket.") ||
+    kind.startsWith("office.") ||
+    comp === "collaboration"
+  ) {
     return {
       component: "collaboration",
       runbookSkill: "ops-collaboration",
@@ -198,7 +248,13 @@ export function classifySignal(
   }
 
   // 10. Upgrades (`ops-upgrades`)
-  if (kind.startsWith("upgrade.") || kind.startsWith("migration.") || kind.startsWith("rollback.") || kind.startsWith("release.") || comp === "upgrades") {
+  if (
+    kind.startsWith("upgrade.") ||
+    kind.startsWith("migration.") ||
+    kind.startsWith("rollback.") ||
+    kind.startsWith("release.") ||
+    comp === "upgrades"
+  ) {
     return {
       component: "upgrades",
       runbookSkill: "ops-upgrades",
@@ -248,26 +304,20 @@ export const runbookRegistry: Record<OpsRunbookSkillId, RunbookDescriptor> = {
           id: "mail.check.bounces",
           title: t("admin.runbook.mailDelivery"),
           status: hasBounce ? "fail" : "pass",
-          summary: hasBounce
-            ? t("admin.runbook.bounces")
-            : t("admin.runbook.noBounces"),
+          summary: hasBounce ? t("admin.runbook.bounces") : t("admin.runbook.noBounces"),
         },
         {
           id: "mail.check.tls",
           title: t("admin.runbook.mailTls"),
           status: hasCert || expiringTls.length > 0 ? "fail" : "pass",
-          summary: hasCert || expiringTls.length > 0
-            ? t("admin.runbook.expiring")
-            : t("admin.runbook.valid"),
+          summary: hasCert || expiringTls.length > 0 ? t("admin.runbook.expiring") : t("admin.runbook.valid"),
           ...(expiringTls.length ? { detail: { certificates: expiringTls } } : {}),
         },
         {
           id: "mail.check.dns",
           title: t("admin.runbook.dns"),
           status: hasDns ? "fail" : "pass",
-          summary: hasDns
-            ? t("admin.runbook.drift")
-            : t("admin.runbook.noDrift"),
+          summary: hasDns ? t("admin.runbook.drift") : t("admin.runbook.noDrift"),
         },
       ];
 
@@ -313,9 +363,10 @@ export const runbookRegistry: Record<OpsRunbookSkillId, RunbookDescriptor> = {
           id: "cert.check.expiry",
           title: t("admin.runbook.certificate"),
           status: expiring.length > 0 || hasEvidence(incident, /expir|cert|tls/i) ? "fail" : "pass",
-          summary: expiring.length > 0
-            ? t("admin.runbook.certCount", { count: expiring.length })
-            : t("admin.runbook.certAlert"),
+          summary:
+            expiring.length > 0
+              ? t("admin.runbook.certCount", { count: expiring.length })
+              : t("admin.runbook.certAlert"),
           detail: { certificates: certs },
         },
       ];
@@ -381,7 +432,10 @@ export const runbookRegistry: Record<OpsRunbookSkillId, RunbookDescriptor> = {
           title: t("admin.runbook.disk"),
           status: ratio >= 0.85 || hasEvidence(incident, /disk|full|storage|quota/i) ? "fail" : "pass",
           summary: disk
-            ? t("admin.runbook.usage", { percent: Math.round(ratio * 100), available: Math.round(disk.availableBytes / (1024 ** 3)) })
+            ? t("admin.runbook.usage", {
+                percent: Math.round(ratio * 100),
+                available: Math.round(disk.availableBytes / 1024 ** 3),
+              })
             : t("admin.runbook.diskState"),
           ...(disk ? { detail: { disk } } : {}),
         },
@@ -412,14 +466,20 @@ export const runbookRegistry: Record<OpsRunbookSkillId, RunbookDescriptor> = {
     diagnose(t, incident, snapshot) {
       const queues = snapshot?.queues;
       const outbox = snapshot?.outbox;
-      const hasBacklog = (queues?.totalFailed ?? 0) > 0 || (queues?.totalQueued ?? 0) > 100 || (outbox?.lagSeconds ?? 0) > 60;
+      const hasBacklog =
+        (queues?.totalFailed ?? 0) > 0 || (queues?.totalQueued ?? 0) > 100 || (outbox?.lagSeconds ?? 0) > 60;
       const readOnlyChecks: DiagnosisCheckResult[] = [
         {
           id: "queues.check.depth",
           title: t("admin.runbook.queues"),
           status: hasBacklog || hasEvidence(incident, /queue|worker|outbox|task|lag/i) ? "fail" : "pass",
           summary: queues
-            ? t("admin.runbook.queueState", { queued: queues.totalQueued, retrying: queues.totalRetrying, failed: queues.totalFailed, lag: outbox?.lagSeconds ?? 0 })
+            ? t("admin.runbook.queueState", {
+                queued: queues.totalQueued,
+                retrying: queues.totalRetrying,
+                failed: queues.totalFailed,
+                lag: outbox?.lagSeconds ?? 0,
+              })
             : t("admin.runbook.backlog"),
           ...(queues ? { detail: { queues, outbox } } : {}),
         },
@@ -482,13 +542,19 @@ export const runbookRegistry: Record<OpsRunbookSkillId, RunbookDescriptor> = {
     diagnose(t, incident) {
       const latestDetails = incident.evidence.at(-1)?.details ?? {};
       const connectionId = typeof latestDetails.connectionId === "string" ? latestDetails.connectionId : undefined;
-      const connectionName = typeof latestDetails.connectionName === "string" ? latestDetails.connectionName : connectionId ?? t("admin.runbook.outside");
-      const credentialIssue = typeof latestDetails.credentialIssueKind === "string" && latestDetails.credentialIssueKind !== "none"
-        ? latestDetails.credentialIssueKind
-        : undefined;
-      const issue = CREDENTIAL_ISSUE_KINDS.find(kind => kind === credentialIssue);
+      const connectionName =
+        typeof latestDetails.connectionName === "string"
+          ? latestDetails.connectionName
+          : (connectionId ?? t("admin.runbook.outside"));
+      const credentialIssue =
+        typeof latestDetails.credentialIssueKind === "string" && latestDetails.credentialIssueKind !== "none"
+          ? latestDetails.credentialIssueKind
+          : undefined;
+      const issue = CREDENTIAL_ISSUE_KINDS.find((kind) => kind === credentialIssue);
       const issueLabel = issue && issue !== "none" ? t(`admin.runbook.credential.${issue}`) : credentialIssue;
-      const outsideContact = latestDetails.outsideContact as { name?: string; email?: string; note?: string } | undefined;
+      const outsideContact = latestDetails.outsideContact as
+        | { name?: string; email?: string; note?: string }
+        | undefined;
       const heldRunsCount = typeof latestDetails.heldRunsCount === "number" ? latestDetails.heldRunsCount : undefined;
 
       const readOnlyChecks: DiagnosisCheckResult[] = [
@@ -496,9 +562,10 @@ export const runbookRegistry: Record<OpsRunbookSkillId, RunbookDescriptor> = {
           id: "outside.check.breaker",
           title: t("admin.runbook.breaker", { name: connectionName }),
           status: hasEvidence(incident, /breaker|open|5\d\d|timeout|unreachable|error/i) ? "fail" : "warn",
-          summary: heldRunsCount !== undefined
-            ? t("admin.runbook.held", { name: connectionName, count: heldRunsCount })
-            : t("admin.runbook.isolated", { name: connectionName }),
+          summary:
+            heldRunsCount !== undefined
+              ? t("admin.runbook.held", { name: connectionName, count: heldRunsCount })
+              : t("admin.runbook.isolated", { name: connectionName }),
           detail: {
             ...(connectionId ? { connectionId } : {}),
             ...(heldRunsCount !== undefined ? { heldRunsCount } : {}),
@@ -508,10 +575,12 @@ export const runbookRegistry: Record<OpsRunbookSkillId, RunbookDescriptor> = {
         {
           id: "outside.check.credentials",
           title: t("admin.runbook.credentials"),
-          status: credentialIssue || hasEvidence(incident, /credential|refused_signin|oauth_refresh_error|aging_key|overdue|lag/i) ? "fail" : "pass",
-          summary: issueLabel
-            ? t("admin.runbook.credentialIssue", { issue: issueLabel })
-            : t("admin.runbook.accepted"),
+          status:
+            credentialIssue ||
+            hasEvidence(incident, /credential|refused_signin|oauth_refresh_error|aging_key|overdue|lag/i)
+              ? "fail"
+              : "pass",
+          summary: issueLabel ? t("admin.runbook.credentialIssue", { issue: issueLabel }) : t("admin.runbook.accepted"),
         },
       ];
 
@@ -523,7 +592,9 @@ export const runbookRegistry: Record<OpsRunbookSkillId, RunbookDescriptor> = {
       }
       if (outsideContact?.name || outsideContact?.email) {
         likelyCauses.push(
-          t("admin.runbook.contact", { contact: [outsideContact.name, outsideContact.email].filter(Boolean).join(" · ") }),
+          t("admin.runbook.contact", {
+            contact: [outsideContact.name, outsideContact.email].filter(Boolean).join(" · "),
+          }),
         );
       }
 
@@ -617,9 +688,16 @@ export const runbookRegistry: Record<OpsRunbookSkillId, RunbookDescriptor> = {
         {
           id: "collab.check.sessions",
           title: t("admin.runbook.collab"),
-          status: snapshot?.database.state === "down" || hasEvidence(incident, /collab|websocket|room|disconnect/i) ? "fail" : "pass",
+          status:
+            snapshot?.database.state === "down" || hasEvidence(incident, /collab|websocket|room|disconnect/i)
+              ? "fail"
+              : "pass",
           summary: sessions
-            ? t("admin.runbook.rooms", { rooms: sessions.collaborationRooms, people: sessions.collaborationParticipants, sockets: sessions.websockets.live })
+            ? t("admin.runbook.rooms", {
+                rooms: sessions.collaborationRooms,
+                people: sessions.collaborationParticipants,
+                sockets: sessions.websockets.live,
+              })
             : t("admin.runbook.collabState"),
           ...(sessions ? { detail: { sessions } } : {}),
         },
@@ -651,13 +729,16 @@ export const runbookRegistry: Record<OpsRunbookSkillId, RunbookDescriptor> = {
         {
           id: "upgrades.check.health",
           title: t("admin.runbook.upgrade"),
-          status: snapshot && !snapshot.ready || hasEvidence(incident, /upgrade|migration|rollback|hold/i) ? "fail" : "warn",
+          status:
+            (snapshot && !snapshot.ready) || hasEvidence(incident, /upgrade|migration|rollback|hold/i)
+              ? "fail"
+              : "warn",
           summary: snapshot
             ? t("admin.runbook.version", {
-              version: snapshot.version,
-              status: t(`admin.runbook.state.${snapshot.status}`),
-              worker: t(`admin.runbook.state.${snapshot.worker.state}`),
-            })
+                version: snapshot.version,
+                status: t(`admin.runbook.state.${snapshot.status}`),
+                worker: t(`admin.runbook.state.${snapshot.worker.state}`),
+              })
             : t("admin.runbook.upgradeState"),
         },
       ];

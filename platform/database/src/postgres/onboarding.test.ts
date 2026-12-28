@@ -1,9 +1,11 @@
 import { after, before } from "node:test";
 import { workspaceMigrations } from "../schema/index.ts";
 import { onboardingRepositoryTests } from "../sqlite/onboarding-contract.ts";
-import { startTestPostgres, type TestPostgres } from "../testing/postgres.ts";
+import { startTestPostgres } from "../testing/postgres.ts";
+import type { TestPostgres } from "../testing/postgres.ts";
 import { postgresAccounts } from "./accounts.ts";
-import { openPostgres, type PostgresDatabase } from "./database.ts";
+import { openPostgres } from "./database.ts";
+import type { PostgresDatabase } from "./database.ts";
 import { postgresModels } from "./models.ts";
 import { postgresOrganization } from "./organization.ts";
 

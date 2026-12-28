@@ -29,25 +29,29 @@ export default {
   "fr-FR": {
     "forms.assistant": {
       name: "Assistant IA pour les formulaires",
-      description: "Crée des brouillons de formulaires à partir d’une description, propose des questions et résume les réponses libres.",
+      description:
+        "Crée des brouillons de formulaires à partir d’une description, propose des questions et résume les réponses libres.",
     },
   },
   "de-DE": {
     "forms.assistant": {
       name: "KI-Assistent für Formulare",
-      description: "Erstellt Formularentwürfe anhand einer Beschreibung, schlägt Fragen vor und fasst Freitextantworten zusammen.",
+      description:
+        "Erstellt Formularentwürfe anhand einer Beschreibung, schlägt Fragen vor und fasst Freitextantworten zusammen.",
     },
   },
   "es-ES": {
     "forms.assistant": {
       name: "Asistente de IA para formularios",
-      description: "Crea borradores de formularios a partir de una descripción, sugiere preguntas y resume las respuestas abiertas.",
+      description:
+        "Crea borradores de formularios a partir de una descripción, sugiere preguntas y resume las respuestas abiertas.",
     },
   },
   "ca-ES": {
     "forms.assistant": {
       name: "Assistent d’IA per a formularis",
-      description: "Crea esborranys de formularis a partir d’una descripció, suggereix preguntes i resumeix les respostes obertes.",
+      description:
+        "Crea esborranys de formularis a partir d’una descripció, suggereix preguntes i resumeix les respostes obertes.",
     },
   },
   "it-IT": {
@@ -59,7 +63,8 @@ export default {
   "pt-BR": {
     "forms.assistant": {
       name: "Assistente de IA para formulários",
-      description: "Cria rascunhos de formulários a partir de uma descrição, sugere perguntas e resume as respostas abertas.",
+      description:
+        "Cria rascunhos de formulários a partir de uma descrição, sugere perguntas e resume as respostas abertas.",
     },
   },
   "ru-RU": {
@@ -71,7 +76,8 @@ export default {
   "pl-PL": {
     "forms.assistant": {
       name: "Asystent AI do formularzy",
-      description: "Tworzy wersje robocze formularzy na podstawie opisu, proponuje pytania i podsumowuje otwarte odpowiedzi.",
+      description:
+        "Tworzy wersje robocze formularzy na podstawie opisu, proponuje pytania i podsumowuje otwarte odpowiedzi.",
     },
   },
   "sk-SK": {

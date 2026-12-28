@@ -13,8 +13,18 @@ export interface ServerValue<View, Change> {
   listen(listener: () => void): () => void;
 }
 
-export function serverValue<View, Change>({ first, load, send, apply, keep }: {
-  first?: View; load(): Promise<View>; send(change: Change): Promise<View>; apply(view: View, change: Change): View; keep?(view: View): void;
+export function serverValue<View, Change>({
+  first,
+  load,
+  send,
+  apply,
+  keep,
+}: {
+  first?: View;
+  load(): Promise<View>;
+  send(change: Change): Promise<View>;
+  apply(view: View, change: Change): View;
+  keep?(view: View): void;
 }): ServerValue<View, Change> {
   let confirmed = first;
   let shown = first;
@@ -26,7 +36,8 @@ export function serverValue<View, Change>({ first, load, send, apply, keep }: {
   let stale = false;
   const listeners = new Set<() => void>();
   function show() {
-    shown = confirmed === undefined ? undefined : waiting.reduce<View>((view, entry) => apply(view, entry.change), confirmed);
+    shown =
+      confirmed === undefined ? undefined : waiting.reduce<View>((view, entry) => apply(view, entry.change), confirmed);
     for (const listener of listeners) listener();
   }
   function confirm(view: View) {
@@ -35,7 +46,10 @@ export function serverValue<View, Change>({ first, load, send, apply, keep }: {
   }
   async function ask() {
     asking = undefined;
-    if (waiting.length) { stale = true; return; }
+    if (waiting.length) {
+      stale = true;
+      return;
+    }
     stale = false;
     const mine = ++turn;
     const view = await load();
@@ -43,7 +57,7 @@ export function serverValue<View, Change>({ first, load, send, apply, keep }: {
     confirm(view);
     show();
   }
-  const refresh = () => asking ??= Promise.resolve().then(ask);
+  const refresh = () => (asking ??= Promise.resolve().then(ask));
   return {
     shown: () => shown,
     refresh,
@@ -53,13 +67,14 @@ export function serverValue<View, Change>({ first, load, send, apply, keep }: {
       waiting = [...waiting, entry];
       show();
       const sent = line.then(async () => {
-        try { confirm(await send(change)); }
-        catch (failure) {
+        try {
+          confirm(await send(change));
+        } catch (failure) {
           // The refusal may mean that someone decided otherwise meanwhile.
           stale = true;
           throw failure;
         } finally {
-          waiting = waiting.filter(other => other !== entry);
+          waiting = waiting.filter((other) => other !== entry);
           show();
           if (stale && !waiting.length) void refresh().catch(() => {});
         }
@@ -69,7 +84,9 @@ export function serverValue<View, Change>({ first, load, send, apply, keep }: {
     },
     listen(listener) {
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
   };
 }

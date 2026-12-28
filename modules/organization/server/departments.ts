@@ -2,33 +2,71 @@ import { randomUUID } from "node:crypto";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
-  ancestorIdsOf, DEFAULT_DEPARTMENT_DEPTH_LIMIT, departmentCapabilities, departmentDepth, departmentEvents,
-  departmentIdPath, departmentSettingKeys, directoryVisibilities, formatDepartmentPath, isDescendantPath,
-  mapScimDepartmentPath, mapScimEnterpriseUser, MAX_DEPARTMENT_DEPTH_LIMIT, MIN_DEPARTMENT_DEPTH_LIMIT,
-  normalizeDepartmentCode, normalizeDepartmentName, parseDepartmentPath, PROFILE_FIELD_MAX,
-  type CsvDepartmentImportResult, type Department, type DepartmentHead, type DepartmentMember,
-  type DirectoryVisibility, type MemberDepartments, type MemberProfileFields, type OrgChartDepartmentRef,
-  type OrgChartPerson, type OrgChartView, type ScimEnterpriseUserInput,
+  ancestorIdsOf,
+  DEFAULT_DEPARTMENT_DEPTH_LIMIT,
+  departmentCapabilities,
+  departmentDepth,
+  departmentEvents,
+  departmentIdPath,
+  departmentSettingKeys,
+  directoryVisibilities,
+  formatDepartmentPath,
+  isDescendantPath,
+  mapScimDepartmentPath,
+  mapScimEnterpriseUser,
+  MAX_DEPARTMENT_DEPTH_LIMIT,
+  MIN_DEPARTMENT_DEPTH_LIMIT,
+  normalizeDepartmentCode,
+  normalizeDepartmentName,
+  parseDepartmentPath,
+  PROFILE_FIELD_MAX,
+} from "@open-workspace/core/departments";
+import type {
+  CsvDepartmentImportResult,
+  Department,
+  DepartmentHead,
+  DepartmentMember,
+  DirectoryVisibility,
+  MemberDepartments,
+  MemberProfileFields,
+  OrgChartDepartmentRef,
+  OrgChartPerson,
+  OrgChartView,
+  ScimEnterpriseUserInput,
 } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, type Member } from "@open-workspace/core/organization";
+import { administers } from "@open-workspace/core/organization";
+import type { Member } from "@open-workspace/core/organization";
 import { scimSettingKeys } from "@open-workspace/core/scim";
-import { noteAudit, type AuditRepository } from "@open-workspace/server-core/audit";
+import { noteAudit } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
-import { isScimProvisioning, type AccountProvisioning } from "@open-workspace/server-core/scim";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
+import { isScimProvisioning } from "@open-workspace/server-core/scim";
+import type { AccountProvisioning } from "@open-workspace/server-core/scim";
 import {
-  activeAdminScopesFor, coveredDepartmentIds, isOrgAdmin, matchDepartmentAdmin, matchDepartmentMoveAdmin,
-  privilegesOnDepartment, requireOrgOrDepartmentAdmin, requireOrgOrMemberAdmin,
+  activeAdminScopesFor,
+  coveredDepartmentIds,
+  isOrgAdmin,
+  matchDepartmentAdmin,
+  matchDepartmentMoveAdmin,
+  privilegesOnDepartment,
+  requireOrgOrDepartmentAdmin,
+  requireOrgOrMemberAdmin,
 } from "./admin-scopes.ts";
 import { applyScimEnterpriseUser as applyScimEnterpriseUserImpl, runCsvDepartmentImport } from "./department-import.ts";
 import {
-  activeDepartmentMemberIds, auditDepartmentGroupSync, departmentDirectGroupId, departmentSubtreeGroupId, syncDepartmentGroups,
-  syncLinkedChatSpaces, type SyncedDepartmentGroup,
+  activeDepartmentMemberIds,
+  auditDepartmentGroupSync,
+  departmentDirectGroupId,
+  departmentSubtreeGroupId,
+  syncDepartmentGroups,
+  syncLinkedChatSpaces,
 } from "./department-sync.ts";
+import type { SyncedDepartmentGroup } from "./department-sync.ts";
 import { syncDynamicGroups } from "./dynamic-groups.ts";
 import type { MemberNews } from "./index.ts";
 import { checkAllOrgRoleSod } from "./org-roles.ts";
@@ -45,68 +83,77 @@ export { applyScimEnterpriseUserImpl as applyScimEnterpriseUser };
  * department administration, directory visibility, and OWASP-safe directory CSV export.
  */
 
-export const departmentSettings: ConfigDefinition[] = [{
-  key: departmentSettingKeys.depthLimit,
-  version: 1,
-  type: "integer",
-  label: "Department tree depth limit",
-  description: "Maximum depth allowed for the organization's department tree (1 to 50). Defaults to 15 (Feishu's limit). Creating or moving a department so that any node in its subtree would exceed this depth is refused.",
-  translations: {
-    "zh-CN": {
-      label: "部门树最大层级",
-      description: "本组织部门树允许的最大层级深度（1 至 50，默认 15 层，与飞书一致）。创建或移动部门时，若子树任意节点超过此限制将被拒绝。",
-    },
-  },
-  default: DEFAULT_DEPARTMENT_DEPTH_LIMIT,
-  minimum: MIN_DEPARTMENT_DEPTH_LIMIT,
-  maximum: MAX_DEPARTMENT_DEPTH_LIMIT,
-  scopes: ["organization"],
-  effect: "live",
-}, {
-  key: departmentSettingKeys.directoryVisibility,
-  version: 1,
-  type: "enum",
-  options: [...directoryVisibilities],
-  optionLabels: {
-    everyone: "All departments in the organization",
-    own_and_descendants: "Own departments and sub-departments only",
-    selected_departments: "Selected departments only",
-  },
-  label: "Department directory visibility",
-  description: "Controls which departments members can browse in the directory UI, API, MCP and exports. Configurable per organization, department or group exception (DEP-021).",
-  translations: {
-    "zh-CN": {
-      label: "通讯录部门可见范围",
-      description: "控制成员在通讯录界面、API、MCP 和导出中可见的部门范围。支持按组织、部门或安全组例外配置。",
-      options: {
-        everyone: "组织内所有部门",
-        own_and_descendants: "仅本人所在部门及下级部门",
-        selected_departments: "仅指定的部门",
+export const departmentSettings: ConfigDefinition[] = [
+  {
+    key: departmentSettingKeys.depthLimit,
+    version: 1,
+    type: "integer",
+    label: "Department tree depth limit",
+    description:
+      "Maximum depth allowed for the organization's department tree (1 to 50). Defaults to 15 (Feishu's limit). Creating or moving a department so that any node in its subtree would exceed this depth is refused.",
+    translations: {
+      "zh-CN": {
+        label: "部门树最大层级",
+        description:
+          "本组织部门树允许的最大层级深度（1 至 50，默认 15 层，与飞书一致）。创建或移动部门时，若子树任意节点超过此限制将被拒绝。",
       },
     },
+    default: DEFAULT_DEPARTMENT_DEPTH_LIMIT,
+    minimum: MIN_DEPARTMENT_DEPTH_LIMIT,
+    maximum: MAX_DEPARTMENT_DEPTH_LIMIT,
+    scopes: ["organization"],
+    effect: "live",
   },
-  default: "everyone",
-  scopes: ["organization", "department", "group"],
-  effect: "live",
-}, {
-  key: departmentSettingKeys.directoryVisibleDepartments,
-  version: 1,
-  type: "list",
-  label: "Visible departments in directory",
-  description: "Department IDs (including their sub-departments) visible to members when Department directory visibility is set to Selected departments only.",
-  translations: {
-    "zh-CN": {
-      label: "通讯录指定可见部门",
-      description: "当“通讯录部门可见范围”设为“仅指定的部门”时，成员可见的部门 ID 列表（含其下级部门）。",
+  {
+    key: departmentSettingKeys.directoryVisibility,
+    version: 1,
+    type: "enum",
+    options: [...directoryVisibilities],
+    optionLabels: {
+      everyone: "All departments in the organization",
+      own_and_descendants: "Own departments and sub-departments only",
+      selected_departments: "Selected departments only",
     },
+    label: "Department directory visibility",
+    description:
+      "Controls which departments members can browse in the directory UI, API, MCP and exports. Configurable per organization, department or group exception (DEP-021).",
+    translations: {
+      "zh-CN": {
+        label: "通讯录部门可见范围",
+        description: "控制成员在通讯录界面、API、MCP 和导出中可见的部门范围。支持按组织、部门或安全组例外配置。",
+        options: {
+          everyone: "组织内所有部门",
+          own_and_descendants: "仅本人所在部门及下级部门",
+          selected_departments: "仅指定的部门",
+        },
+      },
+    },
+    default: "everyone",
+    scopes: ["organization", "department", "group"],
+    effect: "live",
   },
-  default: [],
-  scopes: ["organization", "department", "group"],
-  effect: "live",
-}];
+  {
+    key: departmentSettingKeys.directoryVisibleDepartments,
+    version: 1,
+    type: "list",
+    label: "Visible departments in directory",
+    description:
+      "Department IDs (including their sub-departments) visible to members when Department directory visibility is set to Selected departments only.",
+    translations: {
+      "zh-CN": {
+        label: "通讯录指定可见部门",
+        description: "当“通讯录部门可见范围”设为“仅指定的部门”时，成员可见的部门 ID 列表（含其下级部门）。",
+      },
+    },
+    default: [],
+    scopes: ["organization", "department", "group"],
+    effect: "live",
+  },
+];
 
 function requireMember(context: ExecutionContext) {
-  if (context.role === "guest") throw new WorkspaceError("forbidden", "Guests do not see the organization's directory.");
+  if (context.role === "guest")
+    throw new WorkspaceError("forbidden", "Guests do not see the organization's directory.");
 }
 
 function cleanOptionalText(value: string | null | undefined, label: string): string | null | undefined {
@@ -114,7 +161,8 @@ function cleanOptionalText(value: string | null | undefined, label: string): str
   if (value === null) return null;
   const trimmed = value.trim();
   if (!trimmed) return null;
-  if (trimmed.length > PROFILE_FIELD_MAX) throw new WorkspaceError("invalid_input", `${label} must be at most ${PROFILE_FIELD_MAX} characters.`);
+  if (trimmed.length > PROFILE_FIELD_MAX)
+    throw new WorkspaceError("invalid_input", `${label} must be at most ${PROFILE_FIELD_MAX} characters.`);
   return trimmed;
 }
 
@@ -140,7 +188,11 @@ function displayPathsOf(
   return result;
 }
 
-function enrichDepartments(all: readonly Department[], subset: readonly Department[], heads: readonly DepartmentHead[]): Department[] {
+function enrichDepartments(
+  all: readonly Department[],
+  subset: readonly Department[],
+  heads: readonly DepartmentHead[],
+): Department[] {
   const displayPaths = displayPathsOf(all);
   const headsByDepartment = new Map<string, DepartmentHead[]>();
   for (const head of heads) {
@@ -152,14 +204,20 @@ function enrichDepartments(all: readonly Department[], subset: readonly Departme
     ...department,
     displayPath: displayPaths.get(department.id),
     heads: headsByDepartment.get(department.id) ?? [],
-    ...(department.state === "active" ? {
-      groupId: departmentSubtreeGroupId(department.id),
-      directGroupId: departmentDirectGroupId(department.id),
-    } : {}),
+    ...(department.state === "active"
+      ? {
+          groupId: departmentSubtreeGroupId(department.id),
+          directGroupId: departmentDirectGroupId(department.id),
+        }
+      : {}),
   }));
 }
 
-async function validateHeads(store: OrganizationRepository, workspace: string, headIds: readonly string[]): Promise<string[]> {
+async function validateHeads(
+  store: OrganizationRepository,
+  workspace: string,
+  headIds: readonly string[],
+): Promise<string[]> {
   const unique: string[] = [];
   const seen = new Set<string>();
   for (const raw of headIds) {
@@ -168,7 +226,10 @@ async function validateHeads(store: OrganizationRepository, workspace: string, h
     seen.add(id);
     const member = await store.member(workspace, id);
     if (!member || member.state !== "active" || member.role === "guest") {
-      throw new WorkspaceError("invalid_input", "Department heads must be active non-guest members of this organization.");
+      throw new WorkspaceError(
+        "invalid_input",
+        "Department heads must be active non-guest members of this organization.",
+      );
     }
     unique.push(id);
   }
@@ -186,10 +247,11 @@ export async function visibleDepartmentIdsFor(
   departments?: readonly Department[] | Promise<readonly Department[]>,
 ): Promise<Set<string> | undefined> {
   if (isOrgAdmin(context)) return undefined;
-  const visibility = (await configuration?.value<DirectoryVisibility>(
-    departmentSettingKeys.directoryVisibility,
-    { organization: context.workspace, user: context.actor.id },
-  )) ?? "everyone";
+  const visibility =
+    (await configuration?.value<DirectoryVisibility>(departmentSettingKeys.directoryVisibility, {
+      organization: context.workspace,
+      user: context.actor.id,
+    })) ?? "everyone";
   if (visibility === "everyone") return undefined;
 
   // Unrestricted directories need no tree for visibility. When the caller is already
@@ -217,10 +279,11 @@ export async function visibleDepartmentIdsFor(
   }
 
   if (visibility === "selected_departments") {
-    const chosen = (await configuration?.value<string[]>(
-      departmentSettingKeys.directoryVisibleDepartments,
-      { organization: context.workspace, user: context.actor.id },
-    )) ?? [];
+    const chosen =
+      (await configuration?.value<string[]>(departmentSettingKeys.directoryVisibleDepartments, {
+        organization: context.workspace,
+        user: context.actor.id,
+      })) ?? [];
     for (const deptId of chosen) addSubtree(deptId);
     return visible;
   }
@@ -244,14 +307,22 @@ export function createDepartments(options: {
     context: ExecutionContext,
     userId: string,
     input: ScimEnterpriseUserInput | Record<string, unknown>,
-  ) => Promise<{ primaryDepartmentId: string | null; managerId: string | null; title?: string; employeeId?: string; costCenter?: string }>;
+  ) => Promise<{
+    primaryDepartmentId: string | null;
+    managerId: string | null;
+    title?: string;
+    employeeId?: string;
+    costCenter?: string;
+  }>;
 } {
   const { repository, configuration, events, audit, memberNews, chatSpaces, provisioning, log } = options;
   const clock = options.now ?? Date.now;
 
   async function isDepartmentTreeScimOwned(context: ExecutionContext): Promise<boolean> {
     if (context.actor.kind === "system" || isScimProvisioning(context) || !configuration) return false;
-    const owned = await configuration.value<boolean>(scimSettingKeys.ownsDepartmentTree, { organization: context.workspace });
+    const owned = await configuration.value<boolean>(scimSettingKeys.ownsDepartmentTree, {
+      organization: context.workspace,
+    });
     if (!owned) return false;
     const prov = provisioning?.();
     if (prov?.hasActiveScimConnection) {
@@ -292,7 +363,8 @@ export function createDepartments(options: {
         const input = rawInput as { parentId?: string | null; search?: string; includeArchived?: boolean };
         const tree = repository.departments(context.workspace, { includeArchived: true });
         const [all, heads, visible] = await Promise.all([
-          tree, repository.departmentHeads(context.workspace),
+          tree,
+          repository.departmentHeads(context.workspace),
           visibleDepartmentIdsFor(repository, configuration, context, tree),
         ]);
         const visibleAll = visible ? all.filter((entry) => visible.has(entry.id)) : all;
@@ -303,10 +375,11 @@ export function createDepartments(options: {
         }
         const query = typeof input.search === "string" ? input.search.trim().toLowerCase() : "";
         if (query) {
-          filtered = filtered.filter((entry) =>
-            entry.name.toLowerCase().includes(query)
-            || (entry.code?.toLowerCase().includes(query) ?? false)
-            || (entry.displayPath?.toLowerCase().includes(query) ?? false),
+          filtered = filtered.filter(
+            (entry) =>
+              entry.name.toLowerCase().includes(query) ||
+              (entry.code?.toLowerCase().includes(query) ?? false) ||
+              (entry.displayPath?.toLowerCase().includes(query) ?? false),
           );
         }
         return { departments: filtered };
@@ -328,13 +401,27 @@ export function createDepartments(options: {
     {
       definition: departmentCapabilities.create,
       async run(rawInput, context): Promise<Department> {
-        const input = rawInput as { name: string; parentId?: string | null; code?: string | null; sortOrder?: number; headIds?: string[] };
+        const input = rawInput as {
+          name: string;
+          parentId?: string | null;
+          code?: string | null;
+          sortOrder?: number;
+          headIds?: string[];
+        };
         const cleanName = normalizeDepartmentName(input.name);
-        if (!cleanName) throw new WorkspaceError("invalid_input", "A valid department name without '/' or control characters is required.");
+        if (!cleanName)
+          throw new WorkspaceError(
+            "invalid_input",
+            "A valid department name without '/' or control characters is required.",
+          );
         let cleanCode: string | undefined;
         if (input.code !== undefined && input.code !== null && input.code !== "") {
           cleanCode = normalizeDepartmentCode(input.code);
-          if (!cleanCode) throw new WorkspaceError("invalid_input", "A department code must contain no spaces, '/' or control characters.");
+          if (!cleanCode)
+            throw new WorkspaceError(
+              "invalid_input",
+              "A department code must contain no spaces, '/' or control characters.",
+            );
         }
         const parentId = input.parentId ?? null;
         const sortOrder = input.sortOrder ?? 0;
@@ -342,81 +429,129 @@ export function createDepartments(options: {
         const scimOwned = await isDepartmentTreeScimOwned(context);
         const now = clock();
 
-        return repository.atomically(async (store) => {
-          if (!isOrgAdmin(context)) {
-            const matched = parentId
-              ? await matchDepartmentAdmin(store, context.workspace, context.actor.id, parentId, "departments.manage", { requireDescendants: true })
-              : undefined;
-            if (!matched) {
-              throw await privilegeRefusal(context, ["departments.manage"], "department");
+        return repository
+          .atomically(async (store) => {
+            if (!isOrgAdmin(context)) {
+              const matched = parentId
+                ? await matchDepartmentAdmin(
+                    store,
+                    context.workspace,
+                    context.actor.id,
+                    parentId,
+                    "departments.manage",
+                    { requireDescendants: true },
+                  )
+                : undefined;
+              if (!matched) {
+                throw await privilegeRefusal(context, ["departments.manage"], "department");
+              }
+              noteAudit(context, { adminScope: matched });
             }
-            noteAudit(context, { adminScope: matched });
-          }
-          assertManualDepartmentEditAllowed(scimOwned);
-          const all = await store.departments(context.workspace, { includeArchived: true });
-          const parent = parentId ? all.find((entry) => entry.id === parentId) : undefined;
-          if (parentId !== null) {
-            if (!parent) throw new WorkspaceError("not_found", "The parent department does not exist in this organization.");
-            if (parent.state !== "active") throw new WorkspaceError("conflict", "Cannot create a sub-department under an archived department.");
-          }
-          const nextDepth = (parent ? departmentDepth(parent.path) : 0) + 1;
-          if (nextDepth > limit) {
-            throw new WorkspaceError("conflict", `Creating this department would exceed the organization's department depth limit of ${limit}.`);
-          }
-          const duplicateSibling = all.find((entry) =>
-            entry.state === "active" && entry.parentId === parentId && entry.name.toLowerCase() === cleanName.toLowerCase(),
-          );
-          if (duplicateSibling) {
-            throw new WorkspaceError("conflict", "A department with that name already exists under the same parent.");
-          }
-          if (cleanCode && all.some((entry) => entry.code === cleanCode)) {
-            throw new WorkspaceError("conflict", "Another department in this organization already uses that code.");
-          }
-          const heads = input.headIds ? await validateHeads(store, context.workspace, input.headIds) : [];
-          const id = randomUUID();
-          const path = departmentIdPath(parent?.path, id);
-          await store.createDepartment({
-            id, workspaceId: context.workspace, parentId, name: cleanName,
-            ...(cleanCode ? { code: cleanCode } : {}),
-            sortOrder, path, state: "active", createdAt: now, updatedAt: now, version: 1,
+            assertManualDepartmentEditAllowed(scimOwned);
+            const all = await store.departments(context.workspace, { includeArchived: true });
+            const parent = parentId ? all.find((entry) => entry.id === parentId) : undefined;
+            if (parentId !== null) {
+              if (!parent)
+                throw new WorkspaceError("not_found", "The parent department does not exist in this organization.");
+              if (parent.state !== "active")
+                throw new WorkspaceError("conflict", "Cannot create a sub-department under an archived department.");
+            }
+            const nextDepth = (parent ? departmentDepth(parent.path) : 0) + 1;
+            if (nextDepth > limit) {
+              throw new WorkspaceError(
+                "conflict",
+                `Creating this department would exceed the organization's department depth limit of ${limit}.`,
+              );
+            }
+            const duplicateSibling = all.find(
+              (entry) =>
+                entry.state === "active" &&
+                entry.parentId === parentId &&
+                entry.name.toLowerCase() === cleanName.toLowerCase(),
+            );
+            if (duplicateSibling) {
+              throw new WorkspaceError("conflict", "A department with that name already exists under the same parent.");
+            }
+            if (cleanCode && all.some((entry) => entry.code === cleanCode)) {
+              throw new WorkspaceError("conflict", "Another department in this organization already uses that code.");
+            }
+            const heads = input.headIds ? await validateHeads(store, context.workspace, input.headIds) : [];
+            const id = randomUUID();
+            const path = departmentIdPath(parent?.path, id);
+            await store.createDepartment({
+              id,
+              workspaceId: context.workspace,
+              parentId,
+              name: cleanName,
+              ...(cleanCode ? { code: cleanCode } : {}),
+              sortOrder,
+              path,
+              state: "active",
+              createdAt: now,
+              updatedAt: now,
+              version: 1,
+            });
+            if (heads.length) await store.setDepartmentHeads(context.workspace, id, heads);
+            const synced = await syncDepartmentGroups(store, context.workspace, [id], now);
+            await events?.publish(
+              context,
+              departmentEvents.created.type,
+              {
+                departmentId: id,
+                parentId,
+                name: cleanName,
+                ...(cleanCode ? { code: cleanCode } : {}),
+                path,
+                sortOrder,
+                version: 1,
+              },
+              { subject: id },
+            );
+            noteAudit(context, {
+              service: "organization",
+              resource: { workspace: context.workspace, type: "organization.department", id },
+              profileChange: {
+                departmentId: id,
+                changeKind: "department_structure",
+                fields: ["name", ...(cleanCode ? ["code"] : []), ...(heads.length ? ["heads"] : [])],
+                source: "admin",
+              },
+            });
+            const created = await hydrateOne(store, context.workspace, id);
+            return { created, synced };
+          })
+          .then(async ({ created, synced }) => {
+            await auditDepartmentGroupSync(audit, context, synced, now);
+            return created;
           });
-          if (heads.length) await store.setDepartmentHeads(context.workspace, id, heads);
-          const synced = await syncDepartmentGroups(store, context.workspace, [id], now);
-          await events?.publish(context, departmentEvents.created.type, {
-            departmentId: id, parentId, name: cleanName, ...(cleanCode ? { code: cleanCode } : {}),
-            path, sortOrder, version: 1,
-          }, { subject: id });
-          noteAudit(context, {
-            service: "organization",
-            resource: { workspace: context.workspace, type: "organization.department", id },
-            profileChange: { departmentId: id, changeKind: "department_structure", fields: ["name", ...(cleanCode ? ["code"] : []), ...(heads.length ? ["heads"] : [])], source: "admin" },
-          });
-          const created = await hydrateOne(store, context.workspace, id);
-          return { created, synced };
-        }).then(async ({ created, synced }) => {
-          await auditDepartmentGroupSync(audit, context, synced, now);
-          return created;
-        });
       },
     },
     {
       definition: departmentCapabilities.update,
       async run(rawInput, context): Promise<Department> {
-        const input = rawInput as { id: string; name?: string; code?: string | null; sortOrder?: number; headIds?: string[]; expectedVersion?: number };
+        const input = rawInput as {
+          id: string;
+          name?: string;
+          code?: string | null;
+          sortOrder?: number;
+          headIds?: string[];
+          expectedVersion?: number;
+        };
         const scimOwned = await isDepartmentTreeScimOwned(context);
         const now = clock();
 
         const updated = await repository.atomically(async (store) => {
-          await requireOrgOrDepartmentAdmin(
-            store, context, input.id, "departments.manage",
-          );
+          await requireOrgOrDepartmentAdmin(store, context, input.id, "departments.manage");
           assertManualDepartmentEditAllowed(scimOwned);
           const all = await store.departments(context.workspace, { includeArchived: true });
           const target = all.find((entry) => entry.id === input.id);
           if (!target) throw new WorkspaceError("not_found", "There is no such department in this organization.");
           if (target.state !== "active") throw new WorkspaceError("conflict", "Archived departments cannot be edited.");
           if (input.expectedVersion !== undefined && target.version !== input.expectedVersion) {
-            throw new WorkspaceError("precondition_failed", "This department changed since you read it. Reload and try again.");
+            throw new WorkspaceError(
+              "precondition_failed",
+              "This department changed since you read it. Reload and try again.",
+            );
           }
 
           let nextName = target.name;
@@ -426,13 +561,24 @@ export function createDepartments(options: {
 
           if (input.name !== undefined) {
             const cleanName = normalizeDepartmentName(input.name);
-            if (!cleanName) throw new WorkspaceError("invalid_input", "A valid department name without '/' or control characters is required.");
-            if (cleanName !== target.name) {
-              const duplicate = all.find((entry) =>
-                entry.id !== target.id && entry.state === "active" && entry.parentId === target.parentId
-                && entry.name.toLowerCase() === cleanName.toLowerCase(),
+            if (!cleanName)
+              throw new WorkspaceError(
+                "invalid_input",
+                "A valid department name without '/' or control characters is required.",
               );
-              if (duplicate) throw new WorkspaceError("conflict", "A department with that name already exists under the same parent.");
+            if (cleanName !== target.name) {
+              const duplicate = all.find(
+                (entry) =>
+                  entry.id !== target.id &&
+                  entry.state === "active" &&
+                  entry.parentId === target.parentId &&
+                  entry.name.toLowerCase() === cleanName.toLowerCase(),
+              );
+              if (duplicate)
+                throw new WorkspaceError(
+                  "conflict",
+                  "A department with that name already exists under the same parent.",
+                );
               nextName = cleanName;
               fields.push("name");
             }
@@ -442,7 +588,11 @@ export function createDepartments(options: {
             let cleanCode: string | undefined;
             if (input.code !== null && input.code !== "") {
               cleanCode = normalizeDepartmentCode(input.code);
-              if (!cleanCode) throw new WorkspaceError("invalid_input", "A department code must contain no spaces, '/' or control characters.");
+              if (!cleanCode)
+                throw new WorkspaceError(
+                  "invalid_input",
+                  "A department code must contain no spaces, '/' or control characters.",
+                );
             }
             if (cleanCode !== target.code) {
               if (cleanCode && all.some((entry) => entry.id !== target.id && entry.code === cleanCode)) {
@@ -461,7 +611,9 @@ export function createDepartments(options: {
           let nextHeadIds: string[] | undefined;
           if (input.headIds !== undefined) {
             nextHeadIds = await validateHeads(store, context.workspace, input.headIds);
-            const currentHeads = (await store.departmentHeads(context.workspace, target.id)).map((head) => head.memberId);
+            const currentHeads = (await store.departmentHeads(context.workspace, target.id)).map(
+              (head) => head.memberId,
+            );
             if (nextHeadIds.join("\u0000") !== currentHeads.join("\u0000")) {
               fields.push("heads");
             }
@@ -470,28 +622,46 @@ export function createDepartments(options: {
           if (fields.length) {
             const nextVersion = target.version + 1;
             await store.updateDepartment(context.workspace, target.id, {
-              name: nextName, code: nextCode, sortOrder: nextSortOrder, state: target.state, updatedAt: now, version: nextVersion,
+              name: nextName,
+              code: nextCode,
+              sortOrder: nextSortOrder,
+              state: target.state,
+              updatedAt: now,
+              version: nextVersion,
             });
             if (fields.includes("heads") && nextHeadIds) {
               await store.setDepartmentHeads(context.workspace, target.id, nextHeadIds);
             }
             if (fields.includes("name")) {
               const subtree = await store.departmentSubtree(context.workspace, target.path);
-              await syncDepartmentGroups(store, context.workspace, subtree.map((entry) => entry.id), now);
+              await syncDepartmentGroups(
+                store,
+                context.workspace,
+                subtree.map((entry) => entry.id),
+                now,
+              );
               await syncDynamicGroups(store, context.workspace, now);
             }
-            await events?.publish(context, departmentEvents.changed.type, {
-              departmentId: target.id,
-              fields,
-              ...(fields.includes("name") ? { name: nextName } : {}),
-              ...(fields.includes("code") ? { code: nextCode ?? null } : {}),
-              ...(fields.includes("sortOrder") ? { sortOrder: nextSortOrder } : {}),
-              ...(fields.includes("heads") && nextHeadIds ? { headIds: nextHeadIds } : {}),
-              version: nextVersion,
-            }, { subject: target.id });
+            await events?.publish(
+              context,
+              departmentEvents.changed.type,
+              {
+                departmentId: target.id,
+                fields,
+                ...(fields.includes("name") ? { name: nextName } : {}),
+                ...(fields.includes("code") ? { code: nextCode ?? null } : {}),
+                ...(fields.includes("sortOrder") ? { sortOrder: nextSortOrder } : {}),
+                ...(fields.includes("heads") && nextHeadIds ? { headIds: nextHeadIds } : {}),
+                version: nextVersion,
+              },
+              { subject: target.id },
+            );
           }
 
-          return { department: await hydrateOne(store, context.workspace, target.id), syncSpace: fields.includes("name") || fields.includes("heads") };
+          return {
+            department: await hydrateOne(store, context.workspace, target.id),
+            syncSpace: fields.includes("name") || fields.includes("heads"),
+          };
         });
         if (updated.syncSpace) {
           await syncLinkedChatSpaces({ repository, chatSpaces, context, touchedDepartmentIds: [input.id], log });
@@ -517,7 +687,10 @@ export function createDepartments(options: {
               ? await matchDepartmentMoveAdmin(store, context.workspace, context.actor.id, target, input.parentId)
               : undefined;
             if (!matched) {
-              throw new WorkspaceError("forbidden", "Department administrators can only move sub-departments between locations covered by a single descending scope without widening privileges.");
+              throw new WorkspaceError(
+                "forbidden",
+                "Department administrators can only move sub-departments between locations covered by a single descending scope without widening privileges.",
+              );
             }
             noteAudit(context, { adminScope: matched });
           }
@@ -525,15 +698,26 @@ export function createDepartments(options: {
           if (!target) throw new WorkspaceError("not_found", "There is no such department in this organization.");
           if (target.state !== "active") throw new WorkspaceError("conflict", "Archived departments cannot be moved.");
           if (input.expectedVersion !== undefined && target.version !== input.expectedVersion) {
-            throw new WorkspaceError("precondition_failed", "This department changed since you read it. Reload and try again.");
+            throw new WorkspaceError(
+              "precondition_failed",
+              "This department changed since you read it. Reload and try again.",
+            );
           }
 
           const newParent = input.parentId ? all.find((entry) => entry.id === input.parentId) : undefined;
           if (input.parentId !== null) {
-            if (!newParent) throw new WorkspaceError("not_found", "The destination parent department does not exist in this organization.");
-            if (newParent.state !== "active") throw new WorkspaceError("conflict", "Cannot move a department under an archived department.");
+            if (!newParent)
+              throw new WorkspaceError(
+                "not_found",
+                "The destination parent department does not exist in this organization.",
+              );
+            if (newParent.state !== "active")
+              throw new WorkspaceError("conflict", "Cannot move a department under an archived department.");
             if (newParent.id === target.id || isDescendantPath(newParent.path, target.path)) {
-              throw new WorkspaceError("conflict", "Cannot move a department under itself or one of its sub-departments.");
+              throw new WorkspaceError(
+                "conflict",
+                "Cannot move a department under itself or one of its sub-departments.",
+              );
             }
           }
 
@@ -542,16 +726,25 @@ export function createDepartments(options: {
           const maxOffset = subtree.reduce((max, entry) => Math.max(max, departmentDepth(entry.path) - baseDepth), 0);
           const newRootDepth = (newParent ? departmentDepth(newParent.path) : 0) + 1;
           if (newRootDepth + maxOffset > limit) {
-            throw new WorkspaceError("conflict", `Moving this department would exceed the organization's department depth limit of ${limit}.`);
+            throw new WorkspaceError(
+              "conflict",
+              `Moving this department would exceed the organization's department depth limit of ${limit}.`,
+            );
           }
 
           if (target.parentId !== input.parentId) {
-            const collision = all.find((entry) =>
-              entry.id !== target.id && entry.state === "active" && entry.parentId === input.parentId
-              && entry.name.toLowerCase() === target.name.toLowerCase(),
+            const collision = all.find(
+              (entry) =>
+                entry.id !== target.id &&
+                entry.state === "active" &&
+                entry.parentId === input.parentId &&
+                entry.name.toLowerCase() === target.name.toLowerCase(),
             );
             if (collision) {
-              throw new WorkspaceError("conflict", "A department with that name already exists under the destination parent.");
+              throw new WorkspaceError(
+                "conflict",
+                "A department with that name already exists under the destination parent.",
+              );
             }
           }
 
@@ -564,7 +757,12 @@ export function createDepartments(options: {
           let affectedIds: string[];
           if (newPath === target.path) {
             await store.updateDepartment(context.workspace, target.id, {
-              name: target.name, code: target.code, sortOrder: nextSortOrder, state: target.state, updatedAt: now, version: target.version + 1,
+              name: target.name,
+              code: target.code,
+              sortOrder: nextSortOrder,
+              state: target.state,
+              updatedAt: now,
+              version: target.version + 1,
             });
             affectedIds = [target.id];
           } else {
@@ -593,36 +791,56 @@ export function createDepartments(options: {
               if (sodViolation) throw new WorkspaceError("conflict", sodViolation);
             }
             affectedIds = await store.moveDepartmentSubtree(
-              context.workspace, target.id, input.parentId, nextSortOrder, target.path, newPath, now,
+              context.workspace,
+              target.id,
+              input.parentId,
+              nextSortOrder,
+              target.path,
+              newPath,
+              now,
             );
             const syncIds = [...new Set([...affectedIds, ...ancestorIdsOf(target.path), ...ancestorIdsOf(newPath)])];
             touchedForSpaces = syncIds;
             await syncDepartmentGroups(store, context.workspace, syncIds, now);
             await syncDynamicGroups(store, context.workspace, now);
           }
-          await events?.publish(context, departmentEvents.moved.type, {
-            departmentId: target.id,
-            previousParentId: target.parentId,
-            parentId: input.parentId,
-            previousPath: target.path,
-            path: newPath,
-            affectedDepartmentIds: affectedIds,
-            version: target.version + 1,
-          }, { subject: target.id });
+          await events?.publish(
+            context,
+            departmentEvents.moved.type,
+            {
+              departmentId: target.id,
+              previousParentId: target.parentId,
+              parentId: input.parentId,
+              previousPath: target.path,
+              path: newPath,
+              affectedDepartmentIds: affectedIds,
+              version: target.version + 1,
+            },
+            { subject: target.id },
+          );
 
           if (newPath !== target.path && configuration) {
-            const ancestorDiff = [...new Set([...ancestorIdsOf(target.path), ...ancestorIdsOf(newPath)])].filter((id) => id !== target.id);
+            const ancestorDiff = [...new Set([...ancestorIdsOf(target.path), ...ancestorIdsOf(newPath)])].filter(
+              (id) => id !== target.id,
+            );
             const affectedSettings = await configuration.departmentSettingKeys(context.workspace, ancestorDiff);
             if (affectedSettings.length) {
               notifyKeys = affectedSettings;
               const subtreeMembers = await store.departmentMembers(context.workspace, target.id, true);
-              const affectedUsers = [...new Set(subtreeMembers.filter((m) => m.isPrimary).map((m) => m.memberId))].sort();
-              await events?.publish(context, departmentEvents.policyChanged.type, {
-                reason: "department_moved",
-                departmentId: target.id,
-                affectedUserIds: affectedUsers,
-                affectedSettings,
-              }, { subject: target.id });
+              const affectedUsers = [
+                ...new Set(subtreeMembers.filter((m) => m.isPrimary).map((m) => m.memberId)),
+              ].sort();
+              await events?.publish(
+                context,
+                departmentEvents.policyChanged.type,
+                {
+                  reason: "department_moved",
+                  departmentId: target.id,
+                  affectedUserIds: affectedUsers,
+                  affectedSettings,
+                },
+                { subject: target.id },
+              );
             }
           }
 
@@ -643,52 +861,85 @@ export function createDepartments(options: {
         const now = clock();
 
         return repository.atomically(async (store) => {
-          await requireOrgOrDepartmentAdmin(
-            store, context, input.id, "departments.manage",
-          );
+          await requireOrgOrDepartmentAdmin(store, context, input.id, "departments.manage");
           assertManualDepartmentEditAllowed(scimOwned);
           const all = await store.departments(context.workspace, { includeArchived: true });
           const target = all.find((entry) => entry.id === input.id);
           if (!target) throw new WorkspaceError("not_found", "There is no such department in this organization.");
           if (input.expectedVersion !== undefined && target.version !== input.expectedVersion) {
-            throw new WorkspaceError("precondition_failed", "This department changed since you read it. Reload and try again.");
+            throw new WorkspaceError(
+              "precondition_failed",
+              "This department changed since you read it. Reload and try again.",
+            );
           }
           if (target.state === "archived") return hydrateOne(store, context.workspace, target.id);
 
           const hasActiveChildren = all.some((entry) => entry.state === "active" && entry.parentId === target.id);
           if (hasActiveChildren) {
-            throw new WorkspaceError("conflict", "Cannot archive a department while it still has active sub-departments. Move or archive them first.");
+            throw new WorkspaceError(
+              "conflict",
+              "Cannot archive a department while it still has active sub-departments. Move or archive them first.",
+            );
           }
           const memberCount = await store.departmentMemberCount(context.workspace, target.id);
           if (memberCount > 0) {
-            throw new WorkspaceError("conflict", "Cannot archive a department while it still has assigned members. Reassign its members first.");
+            throw new WorkspaceError(
+              "conflict",
+              "Cannot archive a department while it still has assigned members. Reassign its members first.",
+            );
           }
 
           const nextVersion = target.version + 1;
           await store.updateDepartment(context.workspace, target.id, {
-            name: target.name, code: target.code, sortOrder: target.sortOrder, state: "archived", updatedAt: now, version: nextVersion,
+            name: target.name,
+            code: target.code,
+            sortOrder: target.sortOrder,
+            state: "archived",
+            updatedAt: now,
+            version: nextVersion,
           });
           if (target.chatSpaceId) {
-            await store.setDepartmentChatSpace(context.workspace, target.id, null, target.chatSpaceIncludeDescendants ?? true, now, nextVersion);
+            await store.setDepartmentChatSpace(
+              context.workspace,
+              target.id,
+              null,
+              target.chatSpaceIncludeDescendants ?? true,
+              now,
+              nextVersion,
+            );
           }
           await syncDepartmentGroups(store, context.workspace, [target.id], now);
           await syncDynamicGroups(store, context.workspace, now);
-          await events?.publish(context, departmentEvents.archived.type, {
-            departmentId: target.id, parentId: target.parentId, path: target.path, version: nextVersion,
-          }, { subject: target.id });
+          await events?.publish(
+            context,
+            departmentEvents.archived.type,
+            {
+              departmentId: target.id,
+              parentId: target.parentId,
+              path: target.path,
+              version: nextVersion,
+            },
+            { subject: target.id },
+          );
           return hydrateOne(store, context.workspace, target.id);
         });
       },
     },
     {
       definition: departmentCapabilities.members,
-      async run(rawInput, context): Promise<{ departmentId: string; includeDescendants: boolean; members: DepartmentMember[] }> {
+      async run(
+        rawInput,
+        context,
+      ): Promise<{ departmentId: string; includeDescendants: boolean; members: DepartmentMember[] }> {
         requireMember(context);
         const input = rawInput as { id: string; includeDescendants?: boolean };
         const includeDescendants = input.includeDescendants ?? true;
         const tree = repository.departments(context.workspace, { includeArchived: true });
-        const [all, visible] = await Promise.all([tree, visibleDepartmentIdsFor(repository, configuration, context, tree)]);
-        const target = all.find(dept => dept.id === input.id);
+        const [all, visible] = await Promise.all([
+          tree,
+          visibleDepartmentIdsFor(repository, configuration, context, tree),
+        ]);
+        const target = all.find((dept) => dept.id === input.id);
         if (!target || (visible && !visible.has(target.id))) {
           throw new WorkspaceError("not_found", "There is no such department in this organization.");
         }
@@ -705,7 +956,11 @@ export function createDepartments(options: {
     {
       definition: departmentCapabilities.setMemberDepartments,
       async run(rawInput, context): Promise<MemberDepartments> {
-        const input = rawInput as { userId: string; primaryDepartmentId: string | null; secondaryDepartmentIds?: string[] };
+        const input = rawInput as {
+          userId: string;
+          primaryDepartmentId: string | null;
+          secondaryDepartmentIds?: string[];
+        };
         const primaryDepartmentId = input.primaryDepartmentId;
         const secondary: string[] = [];
         const seen = new Set<string>();
@@ -716,10 +971,16 @@ export function createDepartments(options: {
           secondary.push(trimmed);
         }
         if (primaryDepartmentId === null && secondary.length > 0) {
-          throw new WorkspaceError("invalid_input", "A member with secondary departments must have a primary department.");
+          throw new WorkspaceError(
+            "invalid_input",
+            "A member with secondary departments must have a primary department.",
+          );
         }
         if (primaryDepartmentId !== null && secondary.includes(primaryDepartmentId)) {
-          throw new WorkspaceError("invalid_input", "A department cannot be assigned as both primary and secondary for the same member.");
+          throw new WorkspaceError(
+            "invalid_input",
+            "A department cannot be assigned as both primary and secondary for the same member.",
+          );
         }
         const now = clock();
         let notifyKeys: string[] = [];
@@ -734,21 +995,45 @@ export function createDepartments(options: {
 
           if (!isOrgAdmin(context)) {
             if (administers(member.role)) {
-              throw new WorkspaceError("forbidden", "Department administrators cannot manage organization administrators.");
+              throw new WorkspaceError(
+                "forbidden",
+                "Department administrators cannot manage organization administrators.",
+              );
             }
             const beforeDepts = await store.memberDepartments(context.workspace, input.userId);
             const currentMatch = beforeDepts.primaryDepartmentId
-              ? await matchDepartmentAdmin(store, context.workspace, context.actor.id, beforeDepts.primaryDepartmentId, "departments.membership")
+              ? await matchDepartmentAdmin(
+                  store,
+                  context.workspace,
+                  context.actor.id,
+                  beforeDepts.primaryDepartmentId,
+                  "departments.membership",
+                )
               : undefined;
             if (!currentMatch) {
-              throw new WorkspaceError("forbidden", "You may only manage department memberships for members inside your department scope.");
+              throw new WorkspaceError(
+                "forbidden",
+                "You may only manage department memberships for members inside your department scope.",
+              );
             }
             if (!primaryDepartmentId) {
-              throw new WorkspaceError("forbidden", "Department administrators cannot remove a member from all departments.");
+              throw new WorkspaceError(
+                "forbidden",
+                "Department administrators cannot remove a member from all departments.",
+              );
             }
-            const nextPrimaryMatch = await matchDepartmentAdmin(store, context.workspace, context.actor.id, primaryDepartmentId, "departments.membership");
+            const nextPrimaryMatch = await matchDepartmentAdmin(
+              store,
+              context.workspace,
+              context.actor.id,
+              primaryDepartmentId,
+              "departments.membership",
+            );
             if (!nextPrimaryMatch) {
-              throw new WorkspaceError("forbidden", "You cannot move a member's primary department outside your department scope.");
+              throw new WorkspaceError(
+                "forbidden",
+                "You cannot move a member's primary department outside your department scope.",
+              );
             }
             // Prevent cross-scope privilege escalation when moving a member to a different primary department.
             if (beforeDepts.primaryDepartmentId && beforeDepts.primaryDepartmentId !== primaryDepartmentId) {
@@ -760,29 +1045,53 @@ export function createDepartments(options: {
               const oldDept = byId.get(beforeDepts.primaryDepartmentId);
               const newDept = byId.get(primaryDepartmentId);
               if (!oldDept || !newDept) {
-                throw new WorkspaceError("forbidden", "You cannot move a member's primary department outside your department scope.");
+                throw new WorkspaceError(
+                  "forbidden",
+                  "You cannot move a member's primary department outside your department scope.",
+                );
               }
               const oldPrivs = privilegesOnDepartment(callerScopes, oldDept, byId);
               const newPrivs = privilegesOnDepartment(callerScopes, newDept, byId);
               for (const priv of newPrivs) {
                 if (!oldPrivs.has(priv)) {
-                  throw new WorkspaceError("forbidden", "You cannot move a member to a department where you hold broader administrative privileges than their current department.");
+                  throw new WorkspaceError(
+                    "forbidden",
+                    "You cannot move a member to a department where you hold broader administrative privileges than their current department.",
+                  );
                 }
               }
             }
             for (const secId of secondary) {
               if (!beforeDepts.secondaryDepartmentIds.includes(secId)) {
-                const secMatch = await matchDepartmentAdmin(store, context.workspace, context.actor.id, secId, "departments.membership");
+                const secMatch = await matchDepartmentAdmin(
+                  store,
+                  context.workspace,
+                  context.actor.id,
+                  secId,
+                  "departments.membership",
+                );
                 if (!secMatch) {
-                  throw new WorkspaceError("forbidden", "You cannot add a member to a secondary department outside your department scope.");
+                  throw new WorkspaceError(
+                    "forbidden",
+                    "You cannot add a member to a secondary department outside your department scope.",
+                  );
                 }
               }
             }
             for (const oldSecId of beforeDepts.secondaryDepartmentIds) {
               if (!secondary.includes(oldSecId)) {
-                const secMatch = await matchDepartmentAdmin(store, context.workspace, context.actor.id, oldSecId, "departments.membership");
+                const secMatch = await matchDepartmentAdmin(
+                  store,
+                  context.workspace,
+                  context.actor.id,
+                  oldSecId,
+                  "departments.membership",
+                );
                 if (!secMatch) {
-                  throw new WorkspaceError("forbidden", "You cannot remove a member from a secondary department outside your department scope.");
+                  throw new WorkspaceError(
+                    "forbidden",
+                    "You cannot remove a member from a secondary department outside your department scope.",
+                  );
                 }
               }
             }
@@ -792,18 +1101,22 @@ export function createDepartments(options: {
           const referenced = primaryDepartmentId !== null ? [primaryDepartmentId, ...secondary] : [];
           for (const deptId of referenced) {
             const dept = await store.department(context.workspace, deptId);
-            if (!dept) throw new WorkspaceError("not_found", `Department ${deptId} does not exist in this organization.`);
-            if (dept.state !== "active") throw new WorkspaceError("conflict", `Department ${dept.name} is archived and cannot accept members.`);
+            if (!dept)
+              throw new WorkspaceError("not_found", `Department ${deptId} does not exist in this organization.`);
+            if (dept.state !== "active")
+              throw new WorkspaceError("conflict", `Department ${dept.name} is archived and cannot accept members.`);
           }
 
           const before = await store.memberDepartments(context.workspace, input.userId);
           await store.setMemberDepartments(context.workspace, input.userId, primaryDepartmentId, secondary, now);
-          const touched = [...new Set([
-            ...(before.primaryDepartmentId ? [before.primaryDepartmentId] : []),
-            ...before.secondaryDepartmentIds,
-            ...(primaryDepartmentId ? [primaryDepartmentId] : []),
-            ...secondary,
-          ])];
+          const touched = [
+            ...new Set([
+              ...(before.primaryDepartmentId ? [before.primaryDepartmentId] : []),
+              ...before.secondaryDepartmentIds,
+              ...(primaryDepartmentId ? [primaryDepartmentId] : []),
+              ...secondary,
+            ]),
+          ];
           touchedForSpaces = touched;
           let syncedGroups: SyncedDepartmentGroup[] = [];
           if (touched.length) {
@@ -842,16 +1155,24 @@ export function createDepartments(options: {
             const affectedSettings = await configuration.departmentSettingKeys(context.workspace, [...deptIds]);
             if (affectedSettings.length) {
               notifyKeys = affectedSettings;
-              await events?.publish(context, departmentEvents.policyChanged.type, {
-                reason: "member_moved",
-                departmentId: primaryDepartmentId,
-                affectedUserIds: [input.userId],
-                affectedSettings,
-              }, { subject: primaryDepartmentId ?? before.primaryDepartmentId ?? input.userId });
+              await events?.publish(
+                context,
+                departmentEvents.policyChanged.type,
+                {
+                  reason: "member_moved",
+                  departmentId: primaryDepartmentId,
+                  affectedUserIds: [input.userId],
+                  affectedSettings,
+                },
+                { subject: primaryDepartmentId ?? before.primaryDepartmentId ?? input.userId },
+              );
             }
           }
 
-          return { result: { userId: input.userId, primaryDepartmentId, secondaryDepartmentIds: secondary }, syncedGroups };
+          return {
+            result: { userId: input.userId, primaryDepartmentId, secondaryDepartmentIds: secondary },
+            syncedGroups,
+          };
         });
         if (notifyKeys.length) configuration?.notifyChanged(context.workspace, notifyKeys);
         await auditDepartmentGroupSync(audit, context, result.syncedGroups, now);
@@ -867,9 +1188,12 @@ export function createDepartments(options: {
         const input = rawInput as unknown as { userId: string } & MemberProfileFields;
         const patch: MemberProfileFields = {};
         if ("title" in input && input.title !== undefined) patch.title = cleanOptionalText(input.title, "Title");
-        if ("employeeId" in input && input.employeeId !== undefined) patch.employeeId = cleanOptionalText(input.employeeId, "Employee id");
-        if ("costCenter" in input && input.costCenter !== undefined) patch.costCenter = cleanOptionalText(input.costCenter, "Cost center");
-        if ("employeeType" in input && input.employeeType !== undefined) patch.employeeType = cleanOptionalText(input.employeeType, "Employee type");
+        if ("employeeId" in input && input.employeeId !== undefined)
+          patch.employeeId = cleanOptionalText(input.employeeId, "Employee id");
+        if ("costCenter" in input && input.costCenter !== undefined)
+          patch.costCenter = cleanOptionalText(input.costCenter, "Cost center");
+        if ("employeeType" in input && input.employeeType !== undefined)
+          patch.employeeType = cleanOptionalText(input.employeeType, "Employee type");
         if ("managerId" in input && input.managerId !== undefined) {
           patch.managerId = input.managerId === null || input.managerId.trim() === "" ? null : input.managerId.trim();
         }
@@ -877,9 +1201,7 @@ export function createDepartments(options: {
         return repository.atomically(async (store) => {
           const target = await store.member(context.workspace, input.userId);
           if (!target) throw new WorkspaceError("not_found", "That person is not a member of this organization.");
-          await requireOrgOrMemberAdmin(
-            store, context, input.userId, "people.manage",
-          );
+          await requireOrgOrMemberAdmin(store, context, input.userId, "people.manage");
 
           if ("managerId" in patch && patch.managerId !== null && patch.managerId !== undefined) {
             if (patch.managerId === input.userId) {
@@ -892,7 +1214,10 @@ export function createDepartments(options: {
               throw new WorkspaceError("not_found", "The chosen manager is not a member of this organization.");
             }
             if (manager.state !== "active" || manager.role === "guest") {
-              throw new WorkspaceError("invalid_input", "A manager must be an active non-guest member of this organization.");
+              throw new WorkspaceError(
+                "invalid_input",
+                "A manager must be an active non-guest member of this organization.",
+              );
             }
             const visited = new Set<string>([input.userId]);
             let cursor: string | undefined = manager.userId;
@@ -933,14 +1258,19 @@ export function createDepartments(options: {
           return {
             ...updated,
             ...(memberships.primaryDepartmentId ? { primaryDepartmentId: memberships.primaryDepartmentId } : {}),
-            ...(memberships.secondaryDepartmentIds.length ? { secondaryDepartmentIds: memberships.secondaryDepartmentIds } : {}),
+            ...(memberships.secondaryDepartmentIds.length
+              ? { secondaryDepartmentIds: memberships.secondaryDepartmentIds }
+              : {}),
           };
         });
       },
     },
     {
       definition: departmentCapabilities.exportDirectory,
-      async run(rawInput, context): Promise<{ csv: string; columns: string[]; includeDepartments: boolean; rowCount: number }> {
+      async run(
+        rawInput,
+        context,
+      ): Promise<{ csv: string; columns: string[]; includeDepartments: boolean; rowCount: number }> {
         requireMember(context);
         const input = rawInput as { departmentId?: string; includeDescendants?: boolean };
         const includeDescendants = input.includeDescendants ?? true;
@@ -959,27 +1289,43 @@ export function createDepartments(options: {
           if (!target || (visible && !visible.has(target.id))) {
             throw new WorkspaceError("not_found", "There is no such department in this organization.");
           }
-          const deptMembers = (await repository.departmentMembers(context.workspace, target.id, includeDescendants))
-            .filter((entry) => !visible || visible.has(entry.departmentId));
+          const deptMembers = (
+            await repository.departmentMembers(context.workspace, target.id, includeDescendants)
+          ).filter((entry) => !visible || visible.has(entry.departmentId));
           filterMemberIds = new Set(deptMembers.map((entry) => entry.memberId));
         }
 
-        const activeMembers = allMembers
-          .filter((member) => member.state === "active" && member.role !== "guest" && (!filterMemberIds || filterMemberIds.has(member.userId)));
+        const activeMembers = allMembers.filter(
+          (member) =>
+            member.state === "active" &&
+            member.role !== "guest" &&
+            (!filterMemberIds || filterMemberIds.has(member.userId)),
+        );
 
         // Include department columns only when the caller can see at least one department (or sees all).
         const includeDepartments = visible === undefined || visible.size > 0;
         const columns = includeDepartments
-          ? ["user_id", "name", "email", "title", "primary_department", "primary_department_path", "secondary_departments"]
+          ? [
+              "user_id",
+              "name",
+              "email",
+              "title",
+              "primary_department",
+              "primary_department_path",
+              "secondary_departments",
+            ]
           : ["user_id", "name", "email", "title"];
 
         const rows = activeMembers.map((member) => {
           const baseRow = [member.userId, member.name, member.email ?? "", member.title ?? ""];
           if (!includeDepartments) return baseRow.map(csvCell).join(",");
           const dm = memberDeptMap.get(member.userId);
-          const primaryId = dm?.primaryDepartmentId && (!visible || visible.has(dm.primaryDepartmentId)) ? dm.primaryDepartmentId : undefined;
-          const primaryName = primaryId ? deptById.get(primaryId)?.name ?? "" : "";
-          const primaryPath = primaryId ? displayPaths.get(primaryId) ?? "" : "";
+          const primaryId =
+            dm?.primaryDepartmentId && (!visible || visible.has(dm.primaryDepartmentId))
+              ? dm.primaryDepartmentId
+              : undefined;
+          const primaryName = primaryId ? (deptById.get(primaryId)?.name ?? "") : "";
+          const primaryPath = primaryId ? (displayPaths.get(primaryId) ?? "") : "";
           const secondaryPaths = (dm?.secondaryDepartmentIds ?? [])
             .filter((id) => !visible || visible.has(id))
             .map((id) => displayPaths.get(id) ?? deptById.get(id)?.name ?? id)
@@ -1035,8 +1381,9 @@ export function createDepartments(options: {
           for (const member of allActiveMembers) {
             const dm = memberDeptMap.get(member.userId);
             if (!dm) continue;
-            const inVisible = (dm.primaryDepartmentId !== null && visible.has(dm.primaryDepartmentId))
-              || dm.secondaryDepartmentIds.some((deptId) => visible.has(deptId));
+            const inVisible =
+              (dm.primaryDepartmentId !== null && visible.has(dm.primaryDepartmentId)) ||
+              dm.secondaryDepartmentIds.some((deptId) => visible.has(deptId));
             if (inVisible) visibleMemberIds.add(member.userId);
           }
         }
@@ -1056,7 +1403,10 @@ export function createDepartments(options: {
           }
         }
         for (const list of directReportsByManager.values()) {
-          list.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.userId.localeCompare(b.userId));
+          list.sort(
+            (a, b) =>
+              a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.userId.localeCompare(b.userId),
+          );
         }
 
         const headUserIds = new Set<string>();
@@ -1105,8 +1455,9 @@ export function createDepartments(options: {
 
         let scopedMemberIds: Set<string> | undefined;
         if (input.departmentId) {
-          const deptMembers = (await repository.departmentMembers(context.workspace, input.departmentId, true))
-            .filter((entry) => (!visible || visible.has(entry.departmentId)) && memberById.has(entry.memberId));
+          const deptMembers = (await repository.departmentMembers(context.workspace, input.departmentId, true)).filter(
+            (entry) => (!visible || visible.has(entry.departmentId)) && memberById.has(entry.memberId),
+          );
           scopedMemberIds = new Set(deptMembers.map((entry) => entry.memberId));
         }
 
@@ -1114,14 +1465,18 @@ export function createDepartments(options: {
         let focusMember: Member | undefined;
         if (input.userId) {
           focusMember = memberById.get(input.userId);
-          if (!focusMember) throw new WorkspaceError("not_found", "That person is not an active member of this organization.");
+          if (!focusMember)
+            throw new WorkspaceError("not_found", "That person is not an active member of this organization.");
         } else if (input.departmentId) {
           const deptHeads = (headsByDept.get(input.departmentId) ?? [])
             .map((h) => memberById.get(h.memberId))
             .filter((m): m is Member => Boolean(m));
-          focusMember = deptHeads[0]
-            ?? activeMembers.find((m) => scopedMemberIds!.has(m.userId) && (!m.managerId || !scopedMemberIds!.has(m.managerId)))
-            ?? activeMembers.find((m) => scopedMemberIds!.has(m.userId));
+          focusMember =
+            deptHeads[0] ??
+            activeMembers.find(
+              (m) => scopedMemberIds!.has(m.userId) && (!m.managerId || !scopedMemberIds!.has(m.managerId)),
+            ) ??
+            activeMembers.find((m) => scopedMemberIds!.has(m.userId));
         } else {
           focusMember = memberById.get(context.actor.id) ?? activeMembers[0];
         }
@@ -1140,11 +1495,12 @@ export function createDepartments(options: {
           }
         }
 
-        const peers: OrgChartPerson[] = focusMember && focusMember.managerId && memberById.has(focusMember.managerId)
-          ? (directReportsByManager.get(focusMember.managerId) ?? [])
-              .filter((m) => m.userId !== focusMember!.userId)
-              .map(toOrgPerson)
-          : [];
+        const peers: OrgChartPerson[] =
+          focusMember && focusMember.managerId && memberById.has(focusMember.managerId)
+            ? (directReportsByManager.get(focusMember.managerId) ?? [])
+                .filter((m) => m.userId !== focusMember!.userId)
+                .map(toOrgPerson)
+            : [];
 
         const directReports: OrgChartPerson[] = focusMember
           ? (directReportsByManager.get(focusMember.userId) ?? []).map(toOrgPerson)
@@ -1153,23 +1509,31 @@ export function createDepartments(options: {
         const roots = activeMembers
           .filter((member) => {
             if (scopedMemberIds) {
-              return scopedMemberIds.has(member.userId) && (!member.managerId || !scopedMemberIds.has(member.managerId));
+              return (
+                scopedMemberIds.has(member.userId) && (!member.managerId || !scopedMemberIds.has(member.managerId))
+              );
             }
             return !member.managerId || !memberById.has(member.managerId);
           })
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.userId.localeCompare(b.userId))
+          .sort(
+            (a, b) =>
+              a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.userId.localeCompare(b.userId),
+          )
           .map(toOrgPerson);
 
-        const activeDeptId = input.departmentId
-          ?? (focusMember ? memberDeptMap.get(focusMember.userId)?.primaryDepartmentId ?? undefined : undefined);
+        const activeDeptId =
+          input.departmentId ??
+          (focusMember ? (memberDeptMap.get(focusMember.userId)?.primaryDepartmentId ?? undefined) : undefined);
         const visibleDeptRef = activeDeptId ? deptRef(activeDeptId) : undefined;
-        const department = visibleDeptRef ? {
-          ...visibleDeptRef,
-          heads: (headsByDept.get(visibleDeptRef.id) ?? [])
-            .map((h) => memberById.get(h.memberId))
-            .filter((m): m is Member => Boolean(m))
-            .map(toOrgPerson),
-        } : undefined;
+        const department = visibleDeptRef
+          ? {
+              ...visibleDeptRef,
+              heads: (headsByDept.get(visibleDeptRef.id) ?? [])
+                .map((h) => memberById.get(h.memberId))
+                .filter((m): m is Member => Boolean(m))
+                .map(toOrgPerson),
+            }
+          : undefined;
 
         return {
           ...(focusMember ? { focus: toOrgPerson(focusMember) } : {}),
@@ -1185,12 +1549,18 @@ export function createDepartments(options: {
     {
       definition: departmentCapabilities.setChatSpace,
       async run(rawInput, context): Promise<Department> {
-        const input = rawInput as { id: string; enabled: boolean; includeDescendants?: boolean; name?: string; appointHeads?: boolean; managerIds?: string[]; ownerId?: string };
+        const input = rawInput as {
+          id: string;
+          enabled: boolean;
+          includeDescendants?: boolean;
+          name?: string;
+          appointHeads?: boolean;
+          managerIds?: string[];
+          ownerId?: string;
+        };
         const now = clock();
 
-        const scope = await requireOrgOrDepartmentAdmin(
-          repository, context, input.id, "groups.department",
-        );
+        const scope = await requireOrgOrDepartmentAdmin(repository, context, input.id, "groups.department");
         const target = await repository.department(context.workspace, input.id);
         if (!target) throw new WorkspaceError("not_found", "There is no such department in this organization.");
         if (target.state !== "active") {
@@ -1198,26 +1568,57 @@ export function createDepartments(options: {
         }
 
         const includeDescendants = input.includeDescendants ?? target.chatSpaceIncludeDescendants ?? !scope;
-        if (scope && (includeDescendants || target.chatSpaceIncludeDescendants) &&
-          !await matchDepartmentAdmin(repository, context.workspace, context.actor.id, target.id, "groups.department", { requireDescendants: true })) {
-          throw new WorkspaceError("forbidden", "Managing a space that includes sub-departments requires access to the whole subtree.");
+        if (
+          scope &&
+          (includeDescendants || target.chatSpaceIncludeDescendants) &&
+          !(await matchDepartmentAdmin(
+            repository,
+            context.workspace,
+            context.actor.id,
+            target.id,
+            "groups.department",
+            { requireDescendants: true },
+          ))
+        ) {
+          throw new WorkspaceError(
+            "forbidden",
+            "Managing a space that includes sub-departments requires access to the whole subtree.",
+          );
         }
         if (!input.enabled) {
           return repository.atomically(async (store) => {
             const current = await store.department(context.workspace, input.id);
             if (!current) throw new WorkspaceError("not_found", "There is no such department in this organization.");
             const nextVersion = current.version + 1;
-            await store.setDepartmentChatSpace(context.workspace, current.id, null, includeDescendants, now, nextVersion);
-            await events?.publish(context, departmentEvents.changed.type, {
-              departmentId: current.id, fields: ["chatSpace"], chatSpaceId: null, version: nextVersion,
-            }, { subject: current.id });
+            await store.setDepartmentChatSpace(
+              context.workspace,
+              current.id,
+              null,
+              includeDescendants,
+              now,
+              nextVersion,
+            );
+            await events?.publish(
+              context,
+              departmentEvents.changed.type,
+              {
+                departmentId: current.id,
+                fields: ["chatSpace"],
+                chatSpaceId: null,
+                version: nextVersion,
+              },
+              { subject: current.id },
+            );
             return hydrateOne(store, context.workspace, current.id);
           });
         }
 
         const port = chatSpaces?.();
-        if (!port || !await port.available(context.workspace).catch(() => false)) {
-          throw new WorkspaceError("precondition_failed", "Chat is not configured for this organization. Configure a Chat homeserver before enabling department Chat spaces.");
+        if (!port || !(await port.available(context.workspace).catch(() => false))) {
+          throw new WorkspaceError(
+            "precondition_failed",
+            "Chat is not configured for this organization. Configure a Chat homeserver before enabling department Chat spaces.",
+          );
         }
 
         const [memberIds, heads] = await Promise.all([
@@ -1225,7 +1626,10 @@ export function createDepartments(options: {
           input.appointHeads ? repository.departmentHeads(context.workspace, target.id) : [],
         ]);
         const managers = new Set(input.managerIds ?? []);
-        if ((input.ownerId && !memberIds.includes(input.ownerId)) || [...managers].some(id => !memberIds.includes(id))) {
+        if (
+          (input.ownerId && !memberIds.includes(input.ownerId)) ||
+          [...managers].some((id) => !memberIds.includes(id))
+        ) {
           throw new WorkspaceError("invalid_input", "Select only active members of the department space.");
         }
         for (const head of heads) if (memberIds.includes(head.memberId)) managers.add(head.memberId);
@@ -1244,10 +1648,25 @@ export function createDepartments(options: {
           const current = await store.department(context.workspace, input.id);
           if (!current) throw new WorkspaceError("not_found", "There is no such department in this organization.");
           const nextVersion = current.version + 1;
-          await store.setDepartmentChatSpace(context.workspace, current.id, ensured.spaceId, includeDescendants, now, nextVersion);
-          await events?.publish(context, departmentEvents.changed.type, {
-            departmentId: current.id, fields: ["chatSpace"], chatSpaceId: ensured.spaceId, version: nextVersion,
-          }, { subject: current.id });
+          await store.setDepartmentChatSpace(
+            context.workspace,
+            current.id,
+            ensured.spaceId,
+            includeDescendants,
+            now,
+            nextVersion,
+          );
+          await events?.publish(
+            context,
+            departmentEvents.changed.type,
+            {
+              departmentId: current.id,
+              fields: ["chatSpace"],
+              chatSpaceId: ensured.spaceId,
+              version: nextVersion,
+            },
+            { subject: current.id },
+          );
           return hydrateOne(store, context.workspace, current.id);
         });
       },
@@ -1260,7 +1679,10 @@ export function createDepartments(options: {
         if (!isOrgAdmin(context)) {
           const scopes = await activeAdminScopesFor(repository, context.workspace, context.actor.id);
           if (!scopes.length) {
-            throw new WorkspaceError("forbidden", "Only organization administrators or delegated department administrators can import departments.");
+            throw new WorkspaceError(
+              "forbidden",
+              "Only organization administrators or delegated department administrators can import departments.",
+            );
           }
         }
         const scimOwned = await isDepartmentTreeScimOwned(context);
@@ -1284,7 +1706,10 @@ export function createDepartments(options: {
           profileChange: {
             changeKind: "csv_import",
             source: "csv",
-            affectedCount: imported.summary.departmentsCreated + imported.summary.departmentsUpdated + imported.summary.membersUpdated,
+            affectedCount:
+              imported.summary.departmentsCreated +
+              imported.summary.departmentsUpdated +
+              imported.summary.membersUpdated,
           },
         });
         return imported;
@@ -1296,19 +1721,20 @@ export function createDepartments(options: {
     context: ExecutionContext,
     userId: string,
     input: ScimEnterpriseUserInput | Record<string, unknown>,
-  ) => applyScimEnterpriseUserImpl({
-    repository,
-    configuration,
-    events,
-    memberNews,
-    chatSpaces,
-    depthLimit,
-    now: clock,
-    log,
-    context,
-    userId,
-    input,
-  });
+  ) =>
+    applyScimEnterpriseUserImpl({
+      repository,
+      configuration,
+      events,
+      memberNews,
+      chatSpaces,
+      depthLimit,
+      now: clock,
+      log,
+      context,
+      userId,
+      input,
+    });
 
   return { capabilities, applyScimEnterpriseUser: applyScim };
 }

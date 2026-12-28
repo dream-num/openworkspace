@@ -114,7 +114,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "رأس النموذج",
   "forms.header.hint": "تظهر هذه الصورة فوق العنوان وفي الصور المصغّرة للنموذج.",
-  "forms.header.external": "يستخدم هذا الرأس صورة خارجية. اختر «المزيد من الخيارات ← من عنوان URL» لنسخها إلى الصور المصغّرة.",
+  "forms.header.external":
+    "يستخدم هذا الرأس صورة خارجية. اختر «المزيد من الخيارات ← من عنوان URL» لنسخها إلى الصور المصغّرة.",
   "forms.header.crop": "يحفظ النموذج الصورة كاملة. اضبط الإطار هنا أو غيّره لاحقًا.",
   "forms.header.respondent": "في النموذج",
   "forms.header.thumbnail": "صورة مصغّرة",
@@ -198,14 +199,16 @@ export default {
   "forms.builder.changeArt": "تغيير الرأس",
   "forms.builder.chooseArt": "إضافة رأس",
   "forms.builder.removeArt": "إزالة الرأس",
-  "forms.gallery.summary": "{category} · {count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}",
+  "forms.gallery.summary":
+    "{category} · {count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}",
   "forms.home.aiDraftButton": "إنشاء مسودة بالذكاء الاصطناعي",
   "forms.home.aiPromptPlaceholder": "صِف نموذجًا…",
   "forms.home.blankForm": "نموذج فارغ",
   "forms.home.blankSubtitle": "البدء من الصفر",
   "forms.home.emptyList": "لا توجد نماذج بعد. ابدأ بنموذج فارغ أو قالب من الأعلى.",
   "forms.home.recentForms": "النماذج الأخيرة",
-  "forms.home.responseCount": "{count, plural, zero {لا ردود} one {رد واحد} two {ردّان} few {# ردود} many {# ردًا} other {# رد}}",
+  "forms.home.responseCount":
+    "{count, plural, zero {لا ردود} one {رد واحد} two {ردّان} few {# ردود} many {# ردًا} other {# رد}}",
   "forms.home.searchPlaceholder": "البحث عن نماذج",
   "forms.home.startNew": "بدء نموذج جديد",
   "forms.home.untitledTitle": "نموذج بلا عنوان",
@@ -230,10 +233,12 @@ export default {
   "forms.publish.manageCollaborators": "إدارة المحررين والمشاهدين",
   "forms.publish.prefillFailed": "تعذّر إنشاء الرابط المعبأ مسبقًا.",
   "forms.publish.prefillHeading": "رابط معبأ مسبقًا",
-  "forms.publish.publicPolicyDisabledHint": "تعطّل سياسة المؤسسة الروابط العامة. يمكن للمشرف تفعيلها في «الإدارة › التطبيقات › النماذج».",
+  "forms.publish.publicPolicyDisabledHint":
+    "تعطّل سياسة المؤسسة الروابط العامة. يمكن للمشرف تفعيلها في «الإدارة › التطبيقات › النماذج».",
   "forms.publish.publishButton": "نشر النموذج",
   "forms.publish.publishedNotice": "تم نشر النموذج.",
-  "forms.publish.signInRequiredWarning": "تتطلّب إعدادات النموذج الحالية أو أسئلة تحميل الملفات تسجيل الدخول. سيُرفض الوصول العام.",
+  "forms.publish.signInRequiredWarning":
+    "تتطلّب إعدادات النموذج الحالية أو أسئلة تحميل الملفات تسجيل الدخول. سيُرفض الوصول العام.",
   "forms.publish.targetIdsLabel": "المعرّفات المستهدفة (مفصولة بفواصل إنجليزية)",
   "forms.publish.title": "النشر والمشاركة",
   "forms.qtype.checkboxGrid": "شبكة مربعات اختيار",
@@ -275,7 +280,8 @@ export default {
   "forms.responses.anonymousRespondent": "مجيب مجهول الهوية",
   "forms.responses.answeredCount": "عدد المجيبين: {count}",
   "forms.responses.avgScore": "متوسط الدرجات: {score}",
-  "forms.responses.countHeading": "{count, plural, zero {لا ردود} one {رد واحد} two {ردّان} few {# ردود} many {# ردًا} other {# رد}}",
+  "forms.responses.countHeading":
+    "{count, plural, zero {لا ردود} one {رد واحد} two {ردّان} few {# ردود} many {# ردًا} other {# رد}}",
   "forms.responses.distributionChart": "مخطط توزيع الردود",
   "forms.responses.empty": "لا توجد ردود بعد.",
   "forms.responses.gridRowHeader": "صف",
@@ -290,14 +296,16 @@ export default {
   "forms.responses.recordLocked": "السجل مقفل",
   "forms.responses.recordLockedDeleteHint": "لا يمكن حذف الردود المقفلة.",
   "forms.responses.sheetLinked": "عدد الردود التي تمت مزامنتها مع جدول البيانات المرتبط: {count}.",
-  "forms.responses.smartTableOneWayHint": "تُزامَن الردود الجديدة تلقائيًا مع الجدول الذكي المرتبط. ولا تغيّر التعديلات المباشرة في الجدول سجل الإرسال الأصلي هنا.",
+  "forms.responses.smartTableOneWayHint":
+    "تُزامَن الردود الجديدة تلقائيًا مع الجدول الذكي المرتبط. ولا تغيّر التعديلات المباشرة في الجدول سجل الإرسال الأصلي هنا.",
   "forms.responses.statAvg": "المتوسط: {value}",
   "forms.responses.statMax": "الأقصى: {value}",
   "forms.responses.statMin": "الأدنى: {value}",
   "forms.responses.tabIndividual": "فردي",
   "forms.responses.tabQuestion": "السؤال",
   "forms.responses.tabSummary": "ملخص",
-  "forms.runner.anonymousBanner": "هذا نموذج داخلي مجهول الهوية. نتحقق من هويتك للسماح بردّ واحد لكل شخص ولا نعرضها أبدًا لقرّاء الردود.",
+  "forms.runner.anonymousBanner":
+    "هذا نموذج داخلي مجهول الهوية. نتحقق من هويتك للسماح بردّ واحد لكل شخص ولا نعرضها أبدًا لقرّاء الردود.",
   "forms.runner.challengeAnswerLabel": "إجابة التحقّق",
   "forms.runner.challengeFailed": "تعذّر تحميل سؤال التحقّق.",
   "forms.runner.challengeHeading": "يلزم تحقّق سريع",
@@ -317,11 +325,13 @@ export default {
   "forms.runner.submitting": "جارٍ الإرسال…",
   "forms.runner.uploadFailed": "تعذّر تحميل الملف.",
   "forms.runner.uploadFile": "تحميل ملف",
-  "forms.runner.uploadLimitFiles": "{count, plural, zero {لا ملفات} one {ملف واحد كحد أقصى} two {ملفان كحد أقصى} few {# ملفات كحد أقصى} many {# ملفًا كحد أقصى} other {# ملف كحد أقصى}}",
+  "forms.runner.uploadLimitFiles":
+    "{count, plural, zero {لا ملفات} one {ملف واحد كحد أقصى} two {ملفان كحد أقصى} few {# ملفات كحد أقصى} many {# ملفًا كحد أقصى} other {# ملف كحد أقصى}}",
   "forms.runner.uploadLimitSize": "بحد أقصى {size} ميغابايت لكل ملف",
   "forms.runner.uploadLimitTypes": "الأنواع المسموح بها: {types}",
   "forms.runner.uploadTooLarge": "يتجاوز حجم الملف «{name}» الحد الأقصى البالغ {size} ميغابايت.",
-  "forms.runner.uploadTooMany": "{count, plural, zero {لا يمكنك تحميل أي ملفات.} one {يمكنك تحميل ملف واحد فقط.} two {يمكنك تحميل ملفين على الأكثر.} few {يمكنك تحميل # ملفات على الأكثر.} many {يمكنك تحميل # ملفًا على الأكثر.} other {يمكنك تحميل # ملف على الأكثر.}}",
+  "forms.runner.uploadTooMany":
+    "{count, plural, zero {لا يمكنك تحميل أي ملفات.} one {يمكنك تحميل ملف واحد فقط.} two {يمكنك تحميل ملفين على الأكثر.} few {يمكنك تحميل # ملفات على الأكثر.} many {يمكنك تحميل # ملفًا على الأكثر.} other {يمكنك تحميل # ملف على الأكثر.}}",
   "forms.runner.uploadWrongType": "نوع الملف «{name}» غير مسموح به.",
   "forms.runner.uploading": "جارٍ التحميل…",
   "forms.runner.yourEmail": "بريدك الإلكتروني",
@@ -449,5 +459,5 @@ export default {
   "forms.share.manager": "إدارة وصول الجدول",
   "forms.share.commenter": "التعليق على الجدول",
   "forms.share.viewerHint": "قراءة الجدول المرتبط بالكامل، بما في ذلك جميع الردود.",
-  "forms.share.editorHint": "تعديل الأسئلة والجدول المرتبط، بما في ذلك الردود."
+  "forms.share.editorHint": "تعديل الأسئلة والجدول المرتبط، بما في ذلك الردود.",
 };

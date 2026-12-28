@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
-import { api, call, closeAccounts, PAGE, prepareAccounts, sessionUserId, visit, workIn } from "./support/accounts";
 import { createZipArchive } from "../platform/server-core/src/data-export.ts";
+import { api, call, closeAccounts, PAGE, prepareAccounts, sessionUserId, visit, workIn } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 /*
  * BP53 Playwright E2E:
@@ -43,7 +43,10 @@ function buildTakeoutZip(): Buffer {
 
   return createZipArchive([
     { path: "Takeout/Drive/Projects/Q4/BP53TakeoutPlan.docx", data: Buffer.from("e2e-docx-payload") },
-    { path: "Takeout/Drive/Projects/Q4/BP53TakeoutPlan.docx.json", data: Buffer.from('{"title":"BP53TakeoutPlan.docx"}') },
+    {
+      path: "Takeout/Drive/Projects/Q4/BP53TakeoutPlan.docx.json",
+      data: Buffer.from('{"title":"BP53TakeoutPlan.docx"}'),
+    },
     { path: "Takeout/Drive/BP53WelcomeNote.md", data: Buffer.from("# Welcome from Takeout\n") },
     { path: "Takeout/Calendar/primary.ics", data: Buffer.from(ics, "utf8") },
     { path: "Takeout/Contacts/All Contacts/contacts.vcf", data: Buffer.from(vcf, "utf8") },
@@ -58,8 +61,8 @@ function buildFeishuZip(): Buffer {
     "BEGIN:VEVENT",
     "UID:e2e-feishu-evt-1@example.com",
     "SUMMARY:Feishu Planning",
-    "DTSTART;TZID=\"China Standard Time\":20261220T090000",
-    "DTEND;TZID=\"China Standard Time\":20261220T100000",
+    'DTSTART;TZID="China Standard Time":20261220T090000',
+    'DTEND;TZID="China Standard Time":20261220T100000',
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");
@@ -77,7 +80,9 @@ function buildFeishuZip(): Buffer {
   ]);
 }
 
-test("BP53: member self-service Google Takeout & admin-for-member Feishu imports, responsive layout, and zh-CN UI", async ({ browser }) => {
+test("BP53: member self-service Google Takeout & admin-for-member Feishu imports, responsive layout, and zh-CN UI", async ({
+  browser,
+}) => {
   test.setTimeout(150_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;
@@ -133,26 +138,44 @@ test("BP53: member self-service Google Takeout & admin-for-member Feishu imports
       to: "2027-01-01T00:00:00.000Z",
       timeZone: "UTC",
     });
-    const contactsBeforePreviewRaw = await call<{ contacts?: { id: string }[] } | { id: string }[]>(grace, "contacts.contact.list", {});
-    const contactsBeforePreview = Array.isArray(contactsBeforePreviewRaw) ? contactsBeforePreviewRaw : contactsBeforePreviewRaw.contacts ?? [];
+    const contactsBeforePreviewRaw = await call<{ contacts?: { id: string }[] } | { id: string }[]>(
+      grace,
+      "contacts.contact.list",
+      {},
+    );
+    const contactsBeforePreview = Array.isArray(contactsBeforePreviewRaw)
+      ? contactsBeforePreviewRaw
+      : (contactsBeforePreviewRaw.contacts ?? []);
 
     await dialog.getByRole("button", { name: "Run dry-run preview" }).click();
-    await expect(dialog.getByText("Dry-run preview ready. No files, events, or contacts have been written yet.")).toBeVisible({ timeout: 20_000 });
+    await expect(
+      dialog.getByText("Dry-run preview ready. No files, events, or contacts have been written yet."),
+    ).toBeVisible({ timeout: 20_000 });
     await expect(dialog.getByText("Chat history is not imported.")).toBeVisible();
     await expect(dialog.getByText("Google Takeout Import/Projects/Q4/BP53TakeoutPlan.docx")).toBeVisible();
 
     // Verify zero writes happened during dry-run!
     const filesDuringDryRun = await call<{ id: string; name: string }[]>(grace, "drive.file.list", {});
     expect(filesDuringDryRun.length).toBe(filesBeforePreview.length);
-    expect(filesDuringDryRun.some((f) => f.name === "Google Takeout Import" || f.name === "BP53TakeoutPlan" || f.name === "BP53WelcomeNote.md")).toBe(false);
+    expect(
+      filesDuringDryRun.some(
+        (f) => f.name === "Google Takeout Import" || f.name === "BP53TakeoutPlan" || f.name === "BP53WelcomeNote.md",
+      ),
+    ).toBe(false);
     const calDuringDryRun = await call<{ occurrences: { title: string }[] }>(grace, "calendar.event.list", {
       from: "2026-12-01T00:00:00.000Z",
       to: "2027-01-01T00:00:00.000Z",
       timeZone: "UTC",
     });
     expect(calDuringDryRun.occurrences.length).toBe(calBeforePreview.occurrences.length);
-    const contactsDuringDryRunRaw = await call<{ contacts?: { id: string }[] } | { id: string }[]>(grace, "contacts.contact.list", {});
-    const contactsDuringDryRun = Array.isArray(contactsDuringDryRunRaw) ? contactsDuringDryRunRaw : contactsDuringDryRunRaw.contacts ?? [];
+    const contactsDuringDryRunRaw = await call<{ contacts?: { id: string }[] } | { id: string }[]>(
+      grace,
+      "contacts.contact.list",
+      {},
+    );
+    const contactsDuringDryRun = Array.isArray(contactsDuringDryRunRaw)
+      ? contactsDuringDryRunRaw
+      : (contactsDuringDryRunRaw.contacts ?? []);
     expect(contactsDuringDryRun.length).toBe(contactsBeforePreview.length);
 
     // Desktop 1440x900 zero horizontal overflow inside Drive dialog.
@@ -170,7 +193,11 @@ test("BP53: member self-service Google Takeout & admin-for-member Feishu imports
     await expect(dialog).toBeHidden();
 
     // Verify imported Drive folder/file, Calendar event & Contact exist in Grace's account!
-    const graceFiles = await call<{ id: string; name: string; kind: string; parentId: string | null }[]>(grace, "drive.file.list", {});
+    const graceFiles = await call<{ id: string; name: string; kind: string; parentId: string | null }[]>(
+      grace,
+      "drive.file.list",
+      {},
+    );
     const takeoutRoot = graceFiles.find((f) => f.kind === "folder" && f.name === "Google Takeout Import");
     expect(takeoutRoot).toBeTruthy();
     expect(graceFiles.some((f) => f.name === "BP53TakeoutPlan" && f.kind === "doc")).toBe(true);
@@ -183,8 +210,12 @@ test("BP53: member self-service Google Takeout & admin-for-member Feishu imports
     });
     expect(graceCal.occurrences.some((ev) => ev.title === "Takeout Review")).toBe(true);
 
-    const graceContactsRaw = await call<{ contacts?: { name: { full: string } }[] } | { name: { full: string } }[]>(grace, "contacts.contact.list", {});
-    const graceContacts = Array.isArray(graceContactsRaw) ? graceContactsRaw : graceContactsRaw.contacts ?? [];
+    const graceContactsRaw = await call<{ contacts?: { name: { full: string } }[] } | { name: { full: string } }[]>(
+      grace,
+      "contacts.contact.list",
+      {},
+    );
+    const graceContacts = Array.isArray(graceContactsRaw) ? graceContactsRaw : (graceContactsRaw.contacts ?? []);
     expect(graceContacts.some((c) => c.name.full === "Katherine Johnson")).toBe(true);
 
     // -------------------------------------------------------------------------
@@ -199,7 +230,10 @@ test("BP53: member self-service Google Takeout & admin-for-member Feishu imports
     await hedy.getByLabel("Source format").selectOption("feishu");
     const memberSelect = hedy.getByLabel("Import into member account");
     await expect(memberSelect).toContainText("Grace Hopper", { timeout: 10_000 });
-    const graceOptionValue = await memberSelect.locator("option", { hasText: "Grace Hopper" }).first().getAttribute("value");
+    const graceOptionValue = await memberSelect
+      .locator("option", { hasText: "Grace Hopper" })
+      .first()
+      .getAttribute("value");
     expect(graceOptionValue).toBeTruthy();
     await memberSelect.selectOption(graceOptionValue!);
 
@@ -210,7 +244,9 @@ test("BP53: member self-service Google Takeout & admin-for-member Feishu imports
     });
 
     await hedy.getByRole("button", { name: "Run dry-run preview" }).click();
-    await expect(hedy.getByText("Dry-run preview ready. No files, events, or contacts have been written yet.")).toBeVisible({ timeout: 20_000 });
+    await expect(
+      hedy.getByText("Dry-run preview ready. No files, events, or contacts have been written yet."),
+    ).toBeVisible({ timeout: 20_000 });
     await expect(hedy.getByText("Chat history is not imported.")).toBeVisible();
 
     await hedy.getByRole("button", { name: "Start queued import" }).click();
@@ -226,8 +262,12 @@ test("BP53: member self-service Google Takeout & admin-for-member Feishu imports
     });
     expect(graceCalAfterFeishu.occurrences.some((ev) => ev.title === "Feishu Planning")).toBe(true);
 
-    const graceContactsAfterFeishuRaw = await call<{ contacts?: { name: { full: string } }[] } | { name: { full: string } }[]>(grace, "contacts.contact.list", {});
-    const graceContactsAfterFeishu = Array.isArray(graceContactsAfterFeishuRaw) ? graceContactsAfterFeishuRaw : graceContactsAfterFeishuRaw.contacts ?? [];
+    const graceContactsAfterFeishuRaw = await call<
+      { contacts?: { name: { full: string } }[] } | { name: { full: string } }[]
+    >(grace, "contacts.contact.list", {});
+    const graceContactsAfterFeishu = Array.isArray(graceContactsAfterFeishuRaw)
+      ? graceContactsAfterFeishuRaw
+      : (graceContactsAfterFeishuRaw.contacts ?? []);
     expect(graceContactsAfterFeishu.some((c) => c.name.full === "\u5f20\u660e")).toBe(true);
 
     // Check Admin Audit and investigation shows the admin-for-member import!
@@ -247,20 +287,34 @@ test("BP53: member self-service Google Takeout & admin-for-member Feishu imports
     // -------------------------------------------------------------------------
     // 3. zh-CN localization check on Admin › Data import
     // -------------------------------------------------------------------------
-    const prefBefore = await call<{ preferences: { uiLocale: { version: number } } }>(hedy, "localization.preferences.get", {});
+    const prefBefore = await call<{ preferences: { uiLocale: { version: number } } }>(
+      hedy,
+      "localization.preferences.get",
+      {},
+    );
     await call(hedy, "localization.preferences.update", {
       changes: { uiLocale: { value: "zh-CN", expectedVersion: prefBefore.preferences.uiLocale.version } },
     });
     try {
       await hedy.reload();
       await expect(hedy.locator("html")).toHaveAttribute("lang", "zh-CN");
-      await expect(hedy.getByRole("heading", { name: "\u6570\u636e\u5bfc\u5165", level: 1 })).toBeVisible({ timeout: 15_000 });
+      await expect(hedy.getByRole("heading", { name: "\u6570\u636e\u5bfc\u5165", level: 1 })).toBeVisible({
+        timeout: 15_000,
+      });
       await expect(hedy.getByRole("button", { name: "\u8fd0\u884c\u9884\u6f14\u68c0\u67e5" })).toBeVisible();
-      await expect(hedy.getByText("\u804a\u5929\u8bb0\u5f55\u6587\u4ef6\u4e0d\u4f1a\u88ab\u5bfc\u5165\uff0c\u5e76\u5728\u9884\u6f14\u68c0\u67e5\u4e2d\u6807\u8bb0\u4e3a\u5df2\u8df3\u8fc7\u3002")).toBeVisible();
+      await expect(
+        hedy.getByText(
+          "\u804a\u5929\u8bb0\u5f55\u6587\u4ef6\u4e0d\u4f1a\u88ab\u5bfc\u5165\uff0c\u5e76\u5728\u9884\u6f14\u68c0\u67e5\u4e2d\u6807\u8bb0\u4e3a\u5df2\u8df3\u8fc7\u3002",
+        ),
+      ).toBeVisible();
       await hedy.setViewportSize({ width: 390, height: 844 });
       expect(await hedy.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
     } finally {
-      const prefAfter = await call<{ preferences: { uiLocale: { own?: unknown; version: number } } }>(hedy, "localization.preferences.get", {}).catch(() => undefined);
+      const prefAfter = await call<{ preferences: { uiLocale: { own?: unknown; version: number } } }>(
+        hedy,
+        "localization.preferences.get",
+        {},
+      ).catch(() => undefined);
       if (prefAfter?.preferences.uiLocale.own !== undefined) {
         await call(hedy, "localization.preferences.reset", {
           expectedVersions: { uiLocale: prefAfter.preferences.uiLocale.version },

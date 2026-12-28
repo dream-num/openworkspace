@@ -5,30 +5,53 @@ import type { GuardedOutsideTransport } from "@open-workspace/server-core/outsid
 import { keysRefreshAfterMs, keysRetryAfterMs, publishedKeys } from "./chat-platform-keys.ts";
 
 /** A platform whose keys are behind two documents, as Bot Framework's are. */
-const signer = { platform: "signed-chat", signingKeys(answers: readonly PlatformResponse[]) {
-  if (answers.length === 0) return { read: "https://keys.example.test/metadata" };
-  if (answers.length === 1) return answers[0].status === 200 ? { read: JSON.parse(answers[0].body).keys } : { failed: "unknown" };
-  return { keys: answers[1].body, keepFor: 3600 };
-} } as unknown as ChatPlatformConnector;
+const signer = {
+  platform: "signed-chat",
+  signingKeys(answers: readonly PlatformResponse[]) {
+    if (answers.length === 0) return { read: "https://keys.example.test/metadata" };
+    if (answers.length === 1)
+      return answers[0].status === 200 ? { read: JSON.parse(answers[0].body).keys } : { failed: "unknown" };
+    return { keys: answers[1].body, keepFor: 3600 };
+  },
+} as unknown as ChatPlatformConnector;
 
 function stand() {
-  let clock = 1_000_000, version = 1, down = false;
+  let clock = 1_000_000,
+    version = 1,
+    down = false;
   const reads: string[] = [];
-  const transport: GuardedOutsideTransport = async request => {
+  const transport: GuardedOutsideTransport = async (request) => {
     reads.push(request.url);
     assert.equal(request.method, "GET");
     if (down) throw new Error("unreachable");
-    await new Promise(resolve => setTimeout(resolve, 5));
-    if (request.url.endsWith("/metadata")) return { status: 200, body: JSON.stringify({ keys: "https://keys.example.test/set" }) };
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    if (request.url.endsWith("/metadata"))
+      return { status: 200, body: JSON.stringify({ keys: "https://keys.example.test/set" }) };
     return { status: 200, body: "keys-" + version };
   };
   const keys = publishedKeys(transport, () => clock);
-  return { keys, reads, tick: (ms: number) => { clock += ms; }, rotate: () => { version++; }, fail: (value: boolean) => { down = value; } };
+  return {
+    keys,
+    reads,
+    tick: (ms: number) => {
+      clock += ms;
+    },
+    rotate: () => {
+      version++;
+    },
+    fail: (value: boolean) => {
+      down = value;
+    },
+  };
 }
 
 test("keys are read once for deliveries that arrive together, and kept for the time the platform allows", async () => {
   const { keys, reads, tick, rotate } = stand();
-  assert.deepEqual(await Promise.all([keys.current(signer), keys.current(signer), keys.current(signer)]), ["keys-1", "keys-1", "keys-1"]);
+  assert.deepEqual(await Promise.all([keys.current(signer), keys.current(signer), keys.current(signer)]), [
+    "keys-1",
+    "keys-1",
+    "keys-1",
+  ]);
   assert.deepEqual(reads, ["https://keys.example.test/metadata", "https://keys.example.test/set"]);
   rotate();
   tick(3600_000 - 1);

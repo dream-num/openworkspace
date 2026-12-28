@@ -3,7 +3,7 @@ import type { Migration } from "./migration.ts";
 // A collision can only cause an extra refresh. Bound the revision table even
 // when a workspace creates and deletes millions of resources over its lifetime.
 function track(table: string, kind: string, id?: string, roles = false) {
-  const slot = (prefix: string) => id ? `left(md5(${prefix}.${id}), 2)` : "''";
+  const slot = (prefix: string) => (id ? `left(md5(${prefix}.${id}), 2)` : "''");
   const keys = (prefix: string) => `SELECT ${prefix}.workspace_id, ${slot(prefix)} AS slot`;
   const mark = (changed: string) => `
     INSERT INTO authorization_revisions (workspace_id, kind, slot)
@@ -11,7 +11,7 @@ function track(table: string, kind: string, id?: string, roles = false) {
     JOIN workspaces w ON w.id = changed.workspace_id ORDER BY 1, 3
     ON CONFLICT (workspace_id, kind, slot) DO UPDATE SET revision = excluded.revision;`;
   const fields = ["workspace_id", ...(id ? [id] : []), "user_id", "state", "role"];
-  const values = (prefix: string) => fields.map(field => prefix + "." + field).join(", ");
+  const values = (prefix: string) => fields.map((field) => prefix + "." + field).join(", ");
   const update = roles ? "UPDATE OF " + fields.join(", ") : "UPDATE";
   const when = roles ? `WHEN ((${values("OLD")}) IS DISTINCT FROM (${values("NEW")}))` : "";
   // Bulk imports touch each slot once. Per-row updates also handle moves
@@ -39,10 +39,12 @@ function track(table: string, kind: string, id?: string, roles = false) {
 }
 
 export const authorizationRevisions: Migration = {
-  id: 852, name: "validate authorization inputs against transactionally updated revisions",
+  id: 852,
+  name: "validate authorization inputs against transactionally updated revisions",
   dataMigration: {
     strategy: "backfill",
-    description: "Populate revision slots from existing authorization inputs. AFTER TRUNCATE names a trigger event. The migration preserves every source row.",
+    description:
+      "Populate revision slots from existing authorization inputs. AFTER TRUNCATE names a trigger event. The migration preserves every source row.",
   },
   // SQLite reads the original rows locally and retains no shared input cache.
   sqlite: "SELECT 1;",

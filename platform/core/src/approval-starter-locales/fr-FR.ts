@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "Demande générale",
-    "description": "Rédigez une proposition et joignez les justificatifs.",
+    name: "Demande générale",
+    description: "Rédigez une proposition et joignez les justificatifs.",
     "field.reason": "Proposition",
-    "node.manager": "Examen du responsable"
+    "node.manager": "Examen du responsable",
   },
   "simple-leave": {
-    "name": "Congé",
-    "description": "Choisissez les dates et organisez votre remplacement.",
+    name: "Congé",
+    description: "Choisissez les dates et organisez votre remplacement.",
     "field.startDate": "Date de début",
     "field.endDate": "Date de fin",
     "field.reason": "Notes de passation",
-    "node.manager": "Examen du responsable"
+    "node.manager": "Examen du responsable",
   },
   "simple-expenses": {
-    "name": "Remboursement",
-    "description": "Indiquez le total et joignez les reçus.",
+    name: "Remboursement",
+    description: "Indiquez le total et joignez les reçus.",
     "field.reason": "Détails",
     "field.amount": "Montant",
     "field.currency": "Devise",
-    "node.manager": "Examen du responsable"
+    "node.manager": "Examen du responsable",
   },
   "simple-purchase": {
-    "name": "Achat",
-    "description": "Précisez vos besoins et le coût estimé.",
+    name: "Achat",
+    description: "Précisez vos besoins et le coût estimé.",
     "field.reason": "Détails de l’achat",
     "field.amount": "Montant",
     "field.currency": "Devise",
-    "node.manager": "Examen du responsable"
+    "node.manager": "Examen du responsable",
   },
   "expense-claim": {
-    "name": "Note de frais",
-    "description": "Détaillez les frais professionnels à rembourser. Le serveur calcule le total. Au-delà de 10 000, la demande passe au chef de service après examen par le responsable.",
+    name: "Note de frais",
+    description:
+      "Détaillez les frais professionnels à rembourser. Le serveur calcule le total. Au-delà de 10 000, la demande passe au chef de service après examen par le responsable.",
     "field.title": "Intitulé de la dépense",
     "field.title.placeholder": "Remboursement des déplacements clients du T4",
     "field.currency": "Devise",
@@ -49,11 +50,12 @@ export default {
     "node.branch-high-value.legacy": "Transmission des montants élevés aux finances",
     "branch.over-10000": "Total supérieur à 10 000",
     "node.step-finance-head": "Approbation du chef de service (plus de 10 000)",
-    "node.step-finance-head.legacy": "Approbation des finances (plus de 10 000)"
+    "node.step-finance-head.legacy": "Approbation des finances (plus de 10 000)",
   },
   "leave-request": {
-    "name": "Demande de congé",
-    "description": "Demandez un congé annuel, maladie, personnel ou parental. Au-delà de 5 jours, la demande passe au chef de service.",
+    name: "Demande de congé",
+    description:
+      "Demandez un congé annuel, maladie, personnel ou parental. Au-delà de 5 jours, la demande passe au chef de service.",
     "field.leaveType": "Type de congé",
     "field.leaveType.option.0": "Annuel",
     "field.leaveType.option.1": "Maladie",
@@ -67,11 +69,12 @@ export default {
     "node.step-manager": "Approbation du responsable direct",
     "node.branch-long-leave": "Transmission des congés prolongés à la hiérarchie",
     "branch.over-5-days": "Plus de 5 jours",
-    "node.step-dept-head": "Approbation du chef de service"
+    "node.step-dept-head": "Approbation du chef de service",
   },
   "business-trip": {
-    "name": "Déplacement professionnel",
-    "description": "Faites approuver l’itinéraire et le budget estimé. Au-delà de 5 000, l’accord du chef de service est requis.",
+    name: "Déplacement professionnel",
+    description:
+      "Faites approuver l’itinéraire et le budget estimé. Au-delà de 5 000, l’accord du chef de service est requis.",
     "field.destination": "Destination",
     "field.startDate": "Date de départ",
     "field.endDate": "Date de retour",
@@ -81,11 +84,12 @@ export default {
     "node.step-manager": "Approbation du responsable direct",
     "node.branch-trip-cost": "Budget de déplacement élevé",
     "branch.over-5000": "Coût estimé supérieur à 5 000",
-    "node.step-dept-head": "Approbation du chef de service"
+    "node.step-dept-head": "Approbation du chef de service",
   },
   "purchase-request": {
-    "name": "Demande d’achat",
-    "description": "Achetez des biens ou logiciels avec le prix par article et une remontée hiérarchique selon les plafonds de délégation de pouvoirs (DoA).",
+    name: "Demande d’achat",
+    description:
+      "Achetez des biens ou logiciels avec le prix par article et une remontée hiérarchique selon les plafonds de délégation de pouvoirs (DoA).",
     "field.vendor": "Nom du fournisseur",
     "field.category": "Catégorie d’achat",
     "field.category.option.0": "Logiciels",
@@ -100,11 +104,11 @@ export default {
     "field.items.column.subtotal": "Sous-total",
     "field.totalAmount": "Montant total de l’achat",
     "field.justification": "Justification professionnelle",
-    "node.step-doa-chain": "Circuit DoA (jusqu’au niveau habilité)"
+    "node.step-doa-chain": "Circuit DoA (jusqu’au niveau habilité)",
   },
   "contract-review": {
-    "name": "Examen de contrat",
-    "description": "Avant signature, le contrat passe au responsable direct puis au chef de service.",
+    name: "Examen de contrat",
+    description: "Avant signature, le contrat passe au responsable direct puis au chef de service.",
     "field.counterparty": "Cocontractant",
     "field.contractType": "Type de contrat",
     "field.contractType.option.0": "MSA",
@@ -117,11 +121,12 @@ export default {
     "field.effectiveDate": "Date d’effet",
     "field.summary": "Clauses clés et résumé des risques",
     "node.step-manager": "Examen du responsable direct",
-    "node.step-dept-head": "Examen du chef de service"
+    "node.step-dept-head": "Examen du chef de service",
   },
   "engagement-signoff-discount": {
-    "name": "Validation de mission et approbation de remise",
-    "description": "Approuvez les nouveaux énoncés de travaux, engagements au forfait et remises hors barème avant envoi au client.",
+    name: "Validation de mission et approbation de remise",
+    description:
+      "Approuvez les nouveaux énoncés de travaux, engagements au forfait et remises hors barème avant envoi au client.",
     "field.clientName": "Nom du client",
     "field.engagementTitle": "Intitulé de la mission",
     "field.feeStructure": "Mode de tarification",
@@ -139,11 +144,12 @@ export default {
     "node.step-practice-lead": "Examen du responsable d’activité",
     "node.branch-partner-signoff": "Transmission à l’associé si remise > 15 % ou montant > 50 000",
     "branch.partner-required": "Remise > 15 % ou montant > 50 000",
-    "node.step-partner": "Validation de l’associé responsable"
+    "node.step-partner": "Validation de l’associé responsable",
   },
   "campaign-budget-release": {
-    "name": "Approbation du budget de campagne et de la diffusion externe",
-    "description": "Avant le lancement, approuvez les budgets publicitaires, créations et publications destinées à la presse ou aux réseaux sociaux.",
+    name: "Approbation du budget de campagne et de la diffusion externe",
+    description:
+      "Avant le lancement, approuvez les budgets publicitaires, créations et publications destinées à la presse ou aux réseaux sociaux.",
     "field.campaignName": "Titre de campagne ou de publication",
     "field.channel": "Canal principal",
     "field.channel.option.0": "Recherche payante / réseaux sociaux",
@@ -159,13 +165,15 @@ export default {
     "field.externalRelease.option.1": "Non",
     "field.kpiAndBrief": "KPI visés, public et résumé des supports",
     "node.step-campaign-lead": "Examen du responsable de campagne",
-    "node.branch-brand-director": "Accord du directeur de marque si dépenses > 10 000 ou diffusion externe de communiqué ou logo",
+    "node.branch-brand-director":
+      "Accord du directeur de marque si dépenses > 10 000 ou diffusion externe de communiqué ou logo",
     "branch.director-signoff": "Budget > 10 000 ou communication externe",
-    "node.step-brand-director": "Validation du directeur de marque"
+    "node.step-brand-director": "Validation du directeur de marque",
   },
   "carrier-emergency-freight": {
-    "name": "Approbation des nouveaux transporteurs et du fret urgent",
-    "description": "Approuvez de nouveaux transporteurs ou des frais urgents de fret aérien ou de camion dédié dépassant le budget habituel du trajet.",
+    name: "Approbation des nouveaux transporteurs et du fret urgent",
+    description:
+      "Approuvez de nouveaux transporteurs ou des frais urgents de fret aérien ou de camion dédié dépassant le budget habituel du trajet.",
     "field.requestType": "Type de demande",
     "field.requestType.option.0": "Référencement de transporteur",
     "field.requestType.option.1": "Fret aérien urgent",
@@ -180,11 +188,12 @@ export default {
     "node.step-wh-supervisor": "Examen du responsable entrepôt / expédition",
     "node.branch-sc-director": "Accord du directeur logistique au-delà de 5 000 ou pour un nouveau transporteur",
     "branch.director-required": "Coût > 5 000 ou nouveau transporteur",
-    "node.step-sc-director": "Approbation du directeur logistique"
+    "node.step-sc-director": "Approbation du directeur logistique",
   },
   "variation-order-payment-cert": {
-    "name": "Ordre de modification et certificat de paiement d’avancement",
-    "description": "Après vérification du métreur, approuvez les ordres de modification et certificats de paiement intermédiaire des sous-traitants.",
+    name: "Ordre de modification et certificat de paiement d’avancement",
+    description:
+      "Après vérification du métreur, approuvez les ordres de modification et certificats de paiement intermédiaire des sous-traitants.",
     "field.projectCode": "Code projet / WBS",
     "field.certificateType": "Type de certificat",
     "field.certificateType.option.0": "Ordre de modification (VO)",
@@ -198,11 +207,12 @@ export default {
     "node.step-qs-review": "Vérification du métreur principal ou chef de chantier",
     "node.branch-project-director": "Accord du directeur de projet au-delà de 25 000 ou en cas de retard",
     "branch.director-approval": "Montant > 25 000 ou retard > 0 jour",
-    "node.step-project-director": "Approbation du directeur de projet"
+    "node.step-project-director": "Approbation du directeur de projet",
   },
   "medical-supply-requisition": {
-    "name": "Demande de fournitures médicales",
-    "description": "Demandez le réapprovisionnement en consommables, vaccins ou réactifs de diagnostic selon la chaîne du froid et le degré d’urgence.",
+    name: "Demande de fournitures médicales",
+    description:
+      "Demandez le réapprovisionnement en consommables, vaccins ou réactifs de diagnostic selon la chaîne du froid et le degré d’urgence.",
     "field.clinicUnit": "Unité clinique",
     "field.clinicUnit.option.0": "Soins primaires",
     "field.clinicUnit.option.1": "Soins infirmiers et actes",
@@ -221,11 +231,12 @@ export default {
     "node.step-ops-manager": "Examen par la gestion clinique ou la pharmacie",
     "node.branch-medical-director": "Accord du directeur médical au-delà de 3 000 ou en urgence",
     "branch.director-signoff": "Total > 3 000 ou urgence",
-    "node.step-medical-director": "Approbation du directeur médical"
+    "node.step-medical-director": "Approbation du directeur médical",
   },
   "clinical-incident-review": {
-    "name": "Examen d’incident clinique",
-    "description": "Consignez les incidents de sécurité clinique ou quasi-accidents anonymisés et transmettez-les à la direction médicale et au service qualité.",
+    name: "Examen d’incident clinique",
+    description:
+      "Consignez les incidents de sécurité clinique ou quasi-accidents anonymisés et transmettez-les à la direction médicale et au service qualité.",
     "field.incidentDate": "Date de l’incident",
     "field.severity": "Gravité",
     "field.severity.option.0": "Quasi-accident",
@@ -233,16 +244,18 @@ export default {
     "field.severity.option.2": "Modéré",
     "field.severity.option.3": "Critique / sentinelle",
     "field.departmentUnit": "Secteur clinique",
-    "field.patientPrivacyCheck": "Confirmez-vous l’absence de données de santé protégées (PHI) identifiables dans le formulaire ?",
+    "field.patientPrivacyCheck":
+      "Confirmez-vous l’absence de données de santé protégées (PHI) identifiables dans le formulaire ?",
     "field.patientPrivacyCheck.option.0": "Oui, données anonymisées",
     "field.summary": "Résumé anonymisé et mesures immédiates",
     "field.preventiveAction": "Mesure préventive proposée",
     "node.step-nurse-ops": "Examen du responsable d’unité",
-    "node.step-med-director": "Clôture par la direction médicale et la qualité"
+    "node.step-med-director": "Clôture par la direction médicale et la qualité",
   },
   "course-launch-approval": {
-    "name": "Approbation du lancement d’un cours",
-    "description": "Avant les inscriptions, examinez et approuvez le programme, les enseignants prévus et l’objectif d’effectif du nouveau cours.",
+    name: "Approbation du lancement d’un cours",
+    description:
+      "Avant les inscriptions, examinez et approuvez le programme, les enseignants prévus et l’objectif d’effectif du nouveau cours.",
     "field.courseTitle": "Intitulé du cours",
     "field.modality": "Modalité d’enseignement",
     "field.modality.option.0": "En présentiel",
@@ -254,11 +267,12 @@ export default {
     "field.instructorLead": "Enseignant principal",
     "field.syllabusSummary": "Acquis, durée et résumé des évaluations",
     "node.step-faculty-lead": "Examen du responsable pédagogique",
-    "node.step-academic-dean": "Validation du doyen des études"
+    "node.step-academic-dean": "Validation du doyen des études",
   },
   "scholarship-refund-approval": {
-    "name": "Approbation de bourse et de remboursement",
-    "description": "Approuvez les bourses au mérite ou sur critères sociaux et les remboursements de frais de scolarité selon le barème de l’établissement.",
+    name: "Approbation de bourse et de remboursement",
+    description:
+      "Approuvez les bourses au mérite ou sur critères sociaux et les remboursements de frais de scolarité selon le barème de l’établissement.",
     "field.requestKind": "Type de demande",
     "field.requestKind.option.0": "Bourse au mérite",
     "field.requestKind.option.1": "Aide sur critères sociaux",
@@ -274,6 +288,6 @@ export default {
     "node.step-coordinator": "Examen par la coordination du programme ou les admissions",
     "node.branch-admissions-dean": "Transmission au-delà de 1 000 ou en cas de dérogation",
     "branch.escalate-high": "Montant > 1 000 ou dérogation",
-    "node.step-dean-admissions": "Validation du responsable des admissions ou du doyen"
-  }
+    "node.step-dean-admissions": "Validation du responsable des admissions ou du doyen",
+  },
 };

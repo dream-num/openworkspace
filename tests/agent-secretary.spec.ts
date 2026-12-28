@@ -1,29 +1,45 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { clickOnceWhilePending } from "./support/pending-action";
 
-async function prepareSecretary(page: Page, server: Awaited<ReturnType<typeof freshServer>>, model: Awaited<ReturnType<typeof startModelStub>>) {
+async function prepareSecretary(
+  page: Page,
+  server: Awaited<ReturnType<typeof freshServer>>,
+  model: Awaited<ReturnType<typeof startModelStub>>,
+) {
   await page.goto(server.link);
   await makeAdministrator(page);
   await expect(page.getByLabel("Provider")).toBeVisible();
   const call = async (id: string, input: object = {}) => {
     const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + id, { data: input });
-    expect(response.status(), id + " " + await response.text()).toBe(200);
+    expect(response.status(), id + " " + (await response.text())).toBe(200);
     return response.json();
   };
-  const con = await call("models.connection.create", { preset: "openai-compatible", name: "Browser model", address: model.url, key: STUB_KEY });
+  const con = await call("models.connection.create", {
+    preset: "openai-compatible",
+    name: "Browser model",
+    address: model.url,
+    key: STUB_KEY,
+  });
   await call("models.connection.test", { id: con.id });
-  for (const [kind, name] of [["chat", "gpt-4.1"], ["fast", "gpt-4.1-mini"]]) await call("models.default.set", { kind, model: { connection: con.id, model: name } });
+  for (const [kind, name] of [
+    ["chat", "gpt-4.1"],
+    ["fast", "gpt-4.1-mini"],
+  ])
+    await call("models.default.set", { kind, model: { connection: con.id, model: name } });
   await turnOnWithDefaults(call, ["copilot.assistant", "copilot.agentWork"]);
   await call("copilot.agent.get");
   return call;
 }
 
-test("the employee opens their weekly report and edits a mail reply before reviewing the recipient (WSA-024, WSA-025)", async ({ page }, info) => {
+test("the employee opens their weekly report and edits a mail reply before reviewing the recipient (WSA-024, WSA-025)", async ({
+  page,
+}, info) => {
   test.setTimeout(150_000);
   const server = await freshServer(WITH_AI + ",automation,calendar,todos,chat,notifications", "embedded");
   const model = await startModelStub();
@@ -31,13 +47,33 @@ test("the employee opens their weekly report and edits a mail reply before revie
   try {
     const call = await prepareSecretary(page, server, model);
     const zone = new Date().getUTCHours() < 12 ? "Asia/Tokyo" : "America/New_York";
-    await call("calendar.workinghours.save", { expectedVersion: 0, rules: { timeZone: zone, workingDays: [1, 2, 3, 4, 5, 6, 7], hours: [{ start: "00:00", end: "23:59" }], holidays: [], exceptions: [] } });
-    for (const [key, value] of [["mode", "test"], ["url", mail.url], ["secret", mail.secret]]) await call("admin.setting.change", { key: "mail.native." + key, value, expectedVersion: 0 });
-    const sender = "bob@openworkspace.test", mine = "alice@openworkspace.test";
+    await call("calendar.workinghours.save", {
+      expectedVersion: 0,
+      rules: {
+        timeZone: zone,
+        workingDays: [1, 2, 3, 4, 5, 6, 7],
+        hours: [{ start: "00:00", end: "23:59" }],
+        holidays: [],
+        exceptions: [],
+      },
+    });
+    for (const [key, value] of [
+      ["mode", "test"],
+      ["url", mail.url],
+      ["secret", mail.secret],
+    ])
+      await call("admin.setting.change", { key: "mail.native." + key, value, expectedVersion: 0 });
+    const sender = "bob@openworkspace.test",
+      mine = "alice@openworkspace.test";
     const text = "Can you confirm the review date?";
     await call("mail.message.send", { mailbox: sender, to: [mine], subject: "Schedule decision", text });
     await call("todos.item.create", { title: "Check the staffing forecast" });
-    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, { data: { model: "gpt-4.1-mini", responses: [{ prompt: text, text: JSON.stringify({ excerpt: text, reply: "I will check." }) }] } });
+    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, {
+      data: {
+        model: "gpt-4.1-mini",
+        responses: [{ prompt: text, text: JSON.stringify({ excerpt: text, reply: "I will check." }) }],
+      },
+    });
     const { templates } = await call("automation.template.list");
     for (const id of ["personal-weekly-report", "personal-mail-followups"]) {
       const template = templates.find((row: { id: string }) => row.id === id);
@@ -54,23 +90,34 @@ test("the employee opens their weekly report and edits a mail reply before revie
     const note = page.getByRole("article").filter({ has: page.getByRole("link", { name: "Schedule decision" }) });
     await expect(note.getByText(text)).toBeVisible({ timeout: 30000 });
     await expect(note.getByText("Reply to " + sender)).toBeVisible();
-    await expect(note.getByRole("link", { name: "Review follow-up task" })).toHaveAttribute("href", /#\/calendar\/tasks\/item\//);
+    await expect(note.getByRole("link", { name: "Review follow-up task" })).toHaveAttribute(
+      "href",
+      /#\/calendar\/tasks\/item\//,
+    );
     await expect(note.getByRole("textbox", { name: "Reply draft" })).toHaveValue("I will check.");
     const editor = note.getByRole("textbox", { name: "Reply draft" });
     await expect(editor).toHaveAccessibleName("Reply draft");
-    expect(await editor.evaluate(field => field.clientWidth / field.closest(".cp-notice-card")!.clientWidth)).toBeGreaterThan(0.9);
+    expect(
+      await editor.evaluate((field) => field.clientWidth / field.closest(".cp-notice-card")!.clientWidth),
+    ).toBeGreaterThan(0.9);
     await editor.clear();
     await expect(note.getByRole("button", { name: "Review before sending" })).toBeDisabled();
     const oversized = '"'.repeat(4000);
     await editor.fill(oversized);
-    await clickOnceWhilePending(note.getByRole("button", { name: "Review before sending" }), "copilot.agent.followup.reply");
+    await clickOnceWhilePending(
+      note.getByRole("button", { name: "Review before sending" }),
+      "copilot.agent.followup.reply",
+    );
     await expect(note.getByRole("alert")).toContainText("Shorten it here");
     await expect(note.getByRole("button", { name: "Review before sending" })).toBeEnabled();
     await expect(editor).toHaveValue(oversized);
     const answer = "The review is on Friday.\n" + "Reviewed in detail. ".repeat(35) + "End of the reviewed reply.";
     await note.getByRole("textbox", { name: "Reply draft" }).fill(answer);
     await expect(note.getByRole("alert")).toHaveCount(0);
-    await info.attach("private-weekly-report-and-followup", { body: await page.screenshot(), contentType: "image/png" });
+    await info.attach("private-weekly-report-and-followup", {
+      body: await page.screenshot(),
+      contentType: "image/png",
+    });
     await note.getByRole("button", { name: "Review before sending" }).click();
     const review = note.getByRole("link", { name: /request/i });
     await expect(review).toBeVisible();
@@ -78,10 +125,12 @@ test("the employee opens their weekly report and edits a mail reply before revie
     expect(asked.shown.recipients).toEqual([sender]);
     expect(asked.input.text).toBe(answer);
     expect(asked.state).toBe("waiting");
-    expect((await call("mail.message.search", { mailbox: mine, folder: "sent", subject: "Schedule decision" })).total).toBe(0);
+    expect(
+      (await call("mail.message.search", { mailbox: mine, folder: "sent", subject: "Schedule decision" })).total,
+    ).toBe(0);
     // An older request can omit input that exceeded the request store's display limit.
     const readRequest = "**/capabilities/workspace.request.get";
-    await page.route(readRequest, async route => {
+    await page.route(readRequest, async (route) => {
       const response = await route.fetch();
       const old = await response.json();
       delete old.input;
@@ -97,10 +146,18 @@ test("the employee opens their weekly report and edits a mail reply before revie
     await page.reload();
     await expect(approval.getByRole("heading", { name: "Reply to be sent" })).toBeVisible();
     await expect(approval.getByText(answer, { exact: true })).toBeVisible();
-    await info.attach("complete-personal-reply-approval", { body: await approval.screenshot(), contentType: "image/png" });
+    await info.attach("complete-personal-reply-approval", {
+      body: await approval.screenshot(),
+      contentType: "image/png",
+    });
     await approval.getByRole("button", { name: new RegExp(sender) }).click();
     await expect(approval.getByRole("status")).toHaveText("Approved");
-    await expect.poll(async () => (await call("mail.message.search", { mailbox: mine, folder: "sent", subject: "Schedule decision" })).total).toBe(1);
+    await expect
+      .poll(
+        async () =>
+          (await call("mail.message.search", { mailbox: mine, folder: "sent", subject: "Schedule decision" })).total,
+      )
+      .toBe(1);
   } finally {
     await server.stop();
     await model.close();
@@ -108,7 +165,9 @@ test("the employee opens their weekly report and edits a mail reply before revie
   }
 });
 
-test("the secretary illustrates a report, stages a reply and saves a private preview (COP-08, COP-11, SITE-01)", async ({ page }, info) => {
+test("the secretary illustrates a report, stages a reply and saves a private preview (COP-08, COP-11, SITE-01)", async ({
+  page,
+}, info) => {
   test.setTimeout(140_000);
   const server = await freshServer(WITH_AI + ",chat,sites", "embedded");
   const model = await startModelStub();
@@ -117,25 +176,68 @@ test("the secretary illustrates a report, stages a reply and saves a private pre
     const prompt = "Compare the two batches and prepare a review for tomorrow at 9 am, 11 am and 3 pm.";
     const view = (data: object) => ["```workspace-view", JSON.stringify(data), "```"].join("\n");
     const text = [
-      "## Batch review", "![Batch sample](#attachment-1)", "![Unknown image](#attachment-3)", "Costs are $5 to $9 each. The ratio is $x^2$.",
+      "## Batch review",
+      "![Batch sample](#attachment-1)",
+      "![Unknown image](#attachment-3)",
+      "Costs are $5 to $9 each. The ratio is $x^2$.",
       view({ kind: "metrics", title: "Delivery", items: [{ label: "Ready", text: "8 of 10", progress: 80 }] }),
-      view({ kind: "line", title: "Units", labels: ["Mon", "Tue"], series: [{ name: "Plan", values: [3, 5] }, { name: "Actual", values: [2, 8] }] }),
-      view({ kind: "pie", title: "Stock", items: [{ label: "Local", value: 8 }, { label: "Remote", value: 2 }] }),
-      view({ kind: "tabs", title: "Batches", items: [{ label: "First", text: "In review" }, { label: "Second", text: "Awaiting delivery" }] }),
+      view({
+        kind: "line",
+        title: "Units",
+        labels: ["Mon", "Tue"],
+        series: [
+          { name: "Plan", values: [3, 5] },
+          { name: "Actual", values: [2, 8] },
+        ],
+      }),
+      view({
+        kind: "pie",
+        title: "Stock",
+        items: [
+          { label: "Local", value: 8 },
+          { label: "Remote", value: 2 },
+        ],
+      }),
+      view({
+        kind: "tabs",
+        title: "Batches",
+        items: [
+          { label: "First", text: "In review" },
+          { label: "Second", text: "Awaiting delivery" },
+        ],
+      }),
       "```mermaid\nflowchart TD\nA[Collect] -- ready --> B[Review]\nstyle B fill:#00776a\n```",
-      view({ kind: "bar", title: "Hours", items: [{ label: "Day", text: "5 to 7" }, { label: "Night", text: "Unconfirmed" }] }),
+      view({
+        kind: "bar",
+        title: "Hours",
+        items: [
+          { label: "Day", text: "5 to 7" },
+          { label: "Night", text: "Unconfirmed" },
+        ],
+      }),
       view({ kind: "timeline", title: "Dates", items: [{ date: "March 7", text: "Check **quantities**" }] }),
-      view({ kind: "form", title: "Review", fields: [{ label: "Topic", type: "text" }, { label: "Day", type: "select", options: ["Mon", "Tue"] }] }),
+      view({
+        kind: "form",
+        title: "Review",
+        fields: [
+          { label: "Topic", type: "text" },
+          { label: "Day", type: "select", options: ["Mon", "Tue"] },
+        ],
+      }),
       "```workspace-html\n<style>main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));padding:32px}</style><main><h1>Batch plan</h1></main><details><summary>Owners</summary>Marketing</details><script>bad()</script><img src='https://example.invalid/pixel'>\n```",
       "```html\n<h2>Source only</h2>\n```",
       "```workspace-html\n<h2>Unfinished preview",
     ].join("\n\n");
-    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, { data: { model: "gpt-4.1", responses: [{ promptIncludes: prompt, text }] } });
+    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, {
+      data: { model: "gpt-4.1", responses: [{ promptIncludes: prompt, text }] },
+    });
     await page.goto(server.origin + "/#/chat/agent");
     const composer = page.getByRole("textbox", { name: /^Ask / });
     await expect(composer).toBeEnabled();
     const sample = await page.locator(".cp-composer").screenshot();
-    await page.locator('.cp-dock input[type="file"]').setInputFiles({ name: "sample.png", mimeType: "image/png", buffer: sample });
+    await page
+      .locator('.cp-dock input[type="file"]')
+      .setInputFiles({ name: "sample.png", mimeType: "image/png", buffer: sample });
     await expect(page.locator(".cp-att-thumb")).toHaveAttribute("data-state", "ready");
     await composer.fill(prompt);
     await composer.press("Enter");
@@ -183,7 +285,12 @@ test("the secretary illustrates a report, stages a reply and saves a private pre
     await expect(turn.locator("iframe")).toHaveCount(1);
     await expect(turn.locator("iframe")).toHaveAttribute("sandbox", "");
     await page.setViewportSize({ width: 390, height: 844 });
-    expect(await turn.frameLocator("iframe").locator("body").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(
+      await turn
+        .frameLocator("iframe")
+        .locator("body")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(turn.frameLocator("iframe").locator("script, img")).toHaveCount(0);
     await expect(turn.locator(".cp-code").filter({ hasText: "Source only" })).toBeVisible();
@@ -208,8 +315,11 @@ test("the secretary illustrates a report, stages a reply and saves a private pre
     expect(saved.content).toContain("Revised plan");
     expect(saved.content).not.toContain("<script");
     await page.setViewportSize({ width: 390, height: 844 });
-    expect(await turn.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-    await info.attach("rich-answer-phone", { body: await turn.locator('[data-kind="line"]').screenshot(), contentType: "image/png" });
+    expect(await turn.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await info.attach("rich-answer-phone", {
+      body: await turn.locator('[data-kind="line"]').screenshot(),
+      contentType: "image/png",
+    });
     await info.attach("single-series-phone", { body: await pie.screenshot(), contentType: "image/png" });
   } finally {
     await server.stop();
@@ -217,7 +327,9 @@ test("the secretary illustrates a report, stages a reply and saves a private pre
   }
 });
 
-test("a private reply keeps the edited answer after reload and folds tool diagnostics (COP-08, WSA-025)", async ({ page }, info) => {
+test("a private reply keeps the edited answer after reload and folds tool diagnostics (COP-08, WSA-025)", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const server = await freshServer(WITH_AI + ",chat", "embedded");
   const model = await startModelStub();
@@ -227,7 +339,10 @@ test("a private reply keeps the edited answer after reload and folds tool diagno
     const draft = "The lab can inspect the samples on Monday. We have no result date yet.";
     const responses = [
       { promptIncludes: prompt, text: "```workspace-draft\nWe guarantee same-day results.\n```" },
-      { promptIncludes: prompt, text: JSON.stringify({ texts: { p0: [{ quote: "The lab can inspect the samples on Monday", text: draft }] } }) },
+      {
+        promptIncludes: prompt,
+        text: JSON.stringify({ texts: { p0: [{ quote: "The lab can inspect the samples on Monday", text: draft }] } }),
+      },
     ];
     await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, { data: { model: "gpt-4.1", responses } });
     await page.goto(server.origin + "/#/chat/agent");
@@ -243,10 +358,18 @@ test("a private reply keeps the edited answer after reload and folds tool diagno
 
     const followUp = "Prepare a handout for the lab.";
     const text = "I could not create the handout.";
-    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, { data: { model: "gpt-4.1", responses: [
-      { promptIncludes: followUp, toolCalls: [{ name: "office_document_create", arguments: { kind: "unknown", name: "x".repeat(140) } }] },
-      { promptIncludes: followUp, text },
-    ] } });
+    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, {
+      data: {
+        model: "gpt-4.1",
+        responses: [
+          {
+            promptIncludes: followUp,
+            toolCalls: [{ name: "office_document_create", arguments: { kind: "unknown", name: "x".repeat(140) } }],
+          },
+          { promptIncludes: followUp, text },
+        ],
+      },
+    });
     await composer.fill(followUp);
     await composer.press("Enter");
     const turn = page.locator(".cp-turn").last();
@@ -262,7 +385,7 @@ test("a private reply keeps the edited answer after reload and folds tool diagno
     await info.attach("failed-step-mobile", { body: await turn.screenshot(), contentType: "image/png" });
     await step.locator("summary").click();
     await expect(diagnostic).toBeVisible();
-    expect(await turn.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(await turn.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await info.attach("failed-step-details", { body: await turn.screenshot(), contentType: "image/png" });
   } finally {
     await server.stop();
@@ -277,17 +400,33 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
   const mail = await firstDayInbox();
   try {
     const call = await prepareSecretary(page, server, model);
-    for (const [key, value] of [["mode", "test"], ["url", mail.url], ["secret", mail.secret]]) {
+    for (const [key, value] of [
+      ["mode", "test"],
+      ["url", mail.url],
+      ["secret", mail.secret],
+    ]) {
       await call("admin.setting.change", { key: "mail.native." + key, value, expectedVersion: 0 });
     }
     const room = await call("chat.conversation.create", { kind: "space", name: "Product review", people: [] });
     const prompt = "Make an editable workbook with the pilot stock counts.";
     const name = "Pilot stock";
-    const rows = [["Item", "North", "South", "Total"], ["Sensor", 6, 15, "=B2+C2"], ["Cable", 23, 18, "=B3+C3"]];
-    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, { data: { model: "gpt-4.1", responses: [
-      { promptIncludes: prompt, toolCalls: [{ name: "office_document_create", arguments: { kind: "sheet", name, rows } }] },
-      { promptIncludes: prompt, text: "The workbook is in Drive.\n\n\u{1F4C4} **[Pilot stock](#/file/pending)**" },
-    ] } });
+    const rows = [
+      ["Item", "North", "South", "Total"],
+      ["Sensor", 6, 15, "=B2+C2"],
+      ["Cable", 23, 18, "=B3+C3"],
+    ];
+    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, {
+      data: {
+        model: "gpt-4.1",
+        responses: [
+          {
+            promptIncludes: prompt,
+            toolCalls: [{ name: "office_document_create", arguments: { kind: "sheet", name, rows } }],
+          },
+          { promptIncludes: prompt, text: "The workbook is in Drive.\n\n\u{1F4C4} **[Pilot stock](#/file/pending)**" },
+        ],
+      },
+    });
     await page.goto(server.origin + "/#/chat/agent");
     const composer = page.getByRole("textbox", { name: /^Ask / });
     await composer.fill(prompt);
@@ -311,7 +450,8 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
     await expect(card.getByRole("button", { name: "Link copied" })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(server.origin + "/#/file/" + book.id);
     await expect(page).toHaveURL(server.origin + "/#/chat/agent");
-    const ready = (await (await page.request.get(server.origin + "/workspace-api/server")).json()).modules.covers?.ready;
+    const ready = (await (await page.request.get(server.origin + "/workspace-api/server")).json()).modules.covers
+      ?.ready;
     if (ready) await expect(card.locator("img")).toBeVisible({ timeout: 60_000 });
     else await expect(card.locator(".ph-thumb-sheet")).toContainText("Sensor");
     await info.attach("workbook", { body: await card.screenshot(), contentType: "image/png" });
@@ -322,7 +462,7 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
       await expect(page.getByRole("tooltip")).toHaveText(name);
     }
     const download = card.getByRole("button", { name: "Download", exact: true });
-    await page.route("**/files/" + book.id + "/content", route => route.fulfill({ status: 503 }), { times: 1 });
+    await page.route("**/files/" + book.id + "/content", (route) => route.fulfill({ status: 503 }), { times: 1 });
     await download.click();
     await expect(card.getByRole("alert")).toContainText("Could not download the file");
     const [snapshot] = await Promise.all([page.waitForEvent("download"), download.click()]);
@@ -333,11 +473,15 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
     expect(JSON.stringify(saved.data)).toContain("Sensor");
     const release = Promise.withResolvers<void>();
     const self = "**/capabilities/chat.conversation.self";
-    await page.route(self, async route => {
-      const response = await route.fetch();
-      await release.promise;
-      await route.fulfill({ response });
-    }, { times: 1 });
+    await page.route(
+      self,
+      async (route) => {
+        const response = await route.fetch();
+        await release.promise;
+        await route.fulfill({ response });
+      },
+      { times: 1 },
+    );
     await card.getByRole("button", { name: "Forward to chat" }).click();
     const picker = page.getByRole("dialog", { name: "Find a chat" });
     await Promise.all([page.waitForRequest(self), picker.getByRole("option").getByText("Me", { exact: true }).click()]);
@@ -360,7 +504,7 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(server.origin + "/#/chat/agent");
     await expect(card).toBeVisible();
-    expect(await card.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await info.attach("workbook-mobile", { body: await page.screenshot(), contentType: "image/png" });
     await card.getByRole("button", { name: "Email" }).click();
     const draft = page.locator(".ml-composer");
@@ -368,7 +512,11 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
     await expect(draft.locator(".ml-compose-card .ml-file-name")).toHaveText(name);
     await expect(draft.getByRole("textbox", { name: "To", exact: true })).toHaveValue("");
     await info.attach("mail-draft", { body: await page.screenshot(), contentType: "image/png" });
-    const label = await call("drive.label.definition.create", { name: "Restricted preview", fields: [], rules: { noDownload: true } });
+    const label = await call("drive.label.definition.create", {
+      name: "Restricted preview",
+      fields: [],
+      rules: { noDownload: true },
+    });
     await call("drive.file.label.set", { id: book.id, labelId: label.id });
     await page.goto(server.origin + "/#/chat/agent");
     await expect(card).toBeVisible();
@@ -377,10 +525,23 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
     await info.attach("restricted-preview", { body: await card.screenshot(), contentType: "image/png" });
 
     const followUp = "Create a document for the site visit and check the details.";
-    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, { data: { model: "gpt-4.1", responses: [
-      { promptIncludes: followUp, toolCalls: [{ name: "office_document_create", arguments: { kind: "doc", name: "Site visit", text: "Check the loading dock." } }] },
-      { promptIncludes: followUp, status: 400 },
-    ] } });
+    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, {
+      data: {
+        model: "gpt-4.1",
+        responses: [
+          {
+            promptIncludes: followUp,
+            toolCalls: [
+              {
+                name: "office_document_create",
+                arguments: { kind: "doc", name: "Site visit", text: "Check the loading dock." },
+              },
+            ],
+          },
+          { promptIncludes: followUp, status: 400 },
+        ],
+      },
+    });
     await composer.fill(followUp);
     await composer.press("Enter");
     const interrupted = page.locator(".cp-turn").last();
@@ -390,15 +551,17 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
     await expect(interrupted.getByRole("alert").locator("code")).toBeHidden();
     await page.setViewportSize({ width: 390, height: 1280 });
     await page.mouse.move(0, 0);
-    await interrupted.evaluate(el => el.scrollIntoView({ block: "center" }));
+    await interrupted.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await info.attach("saved-before-failure", { body: await interrupted.screenshot(), contentType: "image/png" });
     const prefs = await call("localization.preferences.get");
-    await call("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: prefs.preferences.uiLocale.version } } });
+    await call("localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: prefs.preferences.uiLocale.version } },
+    });
     await page.reload();
     await expect(interrupted.locator(".cp-output")).toContainText("Site visit");
     await expect(interrupted.getByRole("alert")).toContainText("文件可能不完整");
     await expect(interrupted.getByRole("button", { name: "转发到会话" })).toBeVisible();
-    await interrupted.evaluate(el => el.scrollIntoView({ block: "center" }));
+    await interrupted.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await info.attach("saved-before-failure-zh", { body: await interrupted.screenshot(), contentType: "image/png" });
   } finally {
     await server.stop();
@@ -407,7 +570,9 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
   }
 });
 
-test("private answers keep edits local and fit the conversation on a phone (COP-08, COP-11)", async ({ page }, info) => {
+test("private answers keep edits local and fit the conversation on a phone (COP-08, COP-11)", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const server = await freshServer(WITH_AI + ",chat", "embedded");
   const model = await startModelStub();
@@ -416,19 +581,60 @@ test("private answers keep edits local and fit the conversation on a phone (COP-
     const prompt = "Review the pilot and suggest two options.";
     const payload = '{"action":"send","recipient":"example@example.com","approved":false}';
     const text = [
-      "## Launch review", "", "- [x] Gather feedback", "- [ ] Check staffing", "",
-      "```workspace-draft", "Hello team, how is the pilot going?", "```", "",
-      "```workspace-choices", "Expand the pilot", "Wait for feedback", "```", "",
-      "```workspace-choices", "One", "x".repeat(81), "```", "",
-      "| Region | Product | Owner | Phase | Budget |", "| --- | --- | --- | --- | --- |",
-      "| West | Atlas | Lee | Pilot | 100 |", "",
-      "| Region | Product | Owner | Phase | Budget | Review |", "| --- | --- | --- | --- | --- | --- |",
-      "| West | Atlas | Lee | Pilot | 100 | Friday |", "", "```ts", "const id = '" + "a".repeat(150) + "';", "```",
-      "", "Preview only.", payload, "", "```workspace-approve", payload, "```", "", "```workspace-draft", payload, "```",
-      "", "![Remote image](https://example.invalid/image) [Unsafe](javascript:alert(1))",
-      "", "```workspace-approve", "Send mail", "```", "", "```workspace-draft", "Incomplete",
+      "## Launch review",
+      "",
+      "- [x] Gather feedback",
+      "- [ ] Check staffing",
+      "",
+      "```workspace-draft",
+      "Hello team, how is the pilot going?",
+      "```",
+      "",
+      "```workspace-choices",
+      "Expand the pilot",
+      "Wait for feedback",
+      "```",
+      "",
+      "```workspace-choices",
+      "One",
+      "x".repeat(81),
+      "```",
+      "",
+      "| Region | Product | Owner | Phase | Budget |",
+      "| --- | --- | --- | --- | --- |",
+      "| West | Atlas | Lee | Pilot | 100 |",
+      "",
+      "| Region | Product | Owner | Phase | Budget | Review |",
+      "| --- | --- | --- | --- | --- | --- |",
+      "| West | Atlas | Lee | Pilot | 100 | Friday |",
+      "",
+      "```ts",
+      "const id = '" + "a".repeat(150) + "';",
+      "```",
+      "",
+      "Preview only.",
+      payload,
+      "",
+      "```workspace-approve",
+      payload,
+      "```",
+      "",
+      "```workspace-draft",
+      payload,
+      "```",
+      "",
+      "![Remote image](https://example.invalid/image) [Unsafe](javascript:alert(1))",
+      "",
+      "```workspace-approve",
+      "Send mail",
+      "```",
+      "",
+      "```workspace-draft",
+      "Incomplete",
     ].join("\n");
-    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, { data: { model: "gpt-4.1", responses: [{ promptIncludes: prompt, text }] } });
+    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, {
+      data: { model: "gpt-4.1", responses: [{ promptIncludes: prompt, text }] },
+    });
     await page.goto(server.origin + "/#/chat/agent");
     const composer = page.getByRole("textbox", { name: /^Ask / });
     await expect(composer).toBeEnabled();
@@ -454,13 +660,21 @@ test("private answers keep edits local and fit the conversation on a phone (COP-
     await expect(item).toBeChecked();
     await expect(turn).toHaveCount(1);
     await page.evaluate(() => {
-      Object.defineProperty(navigator, "clipboard", { value: { writeText: async (value: string) => { document.body.dataset.copied = value; } } });
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (value: string) => {
+            document.body.dataset.copied = value;
+          },
+        },
+      });
     });
     const code = turn.locator(".cp-code");
     await expect(code).toHaveCount(4);
     const keyword = code.first().locator('[data-token~="keyword"]');
     await expect(keyword).toHaveText("const");
-    expect(await keyword.evaluate(el => getComputedStyle(el).color !== getComputedStyle(el.closest("code")!).color)).toBe(true);
+    expect(
+      await keyword.evaluate((el) => getComputedStyle(el).color !== getComputedStyle(el.closest("code")!).color),
+    ).toBe(true);
     for (const block of [code.nth(1), code.nth(2), code.nth(3)]) {
       await expect(block.locator(".cp-code-bar")).toContainText("JSON");
       await expect(block.locator('[data-token~="property"]')).toHaveCount(3);
@@ -473,23 +687,31 @@ test("private answers keep edits local and fit the conversation on a phone (COP-
     await turn.getByRole("button", { name: "Copy draft" }).click();
     await expect(page.locator("body")).toHaveAttribute("data-copied", "My revised draft");
     await turn.getByTestId("copilot-copy-answer").click();
-    await expect(page.locator("body")).toHaveAttribute("data-copied", /Hello team, how is the pilot going\?\s+Expand the pilot\nWait for feedback/);
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-copied",
+      /Hello team, how is the pilot going\?\s+Expand the pilot\nWait for feedback/,
+    );
     const { preferences } = await call("localization.preferences.get");
-    await call("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: preferences.uiLocale.version } } });
+    await call("localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: preferences.uiLocale.version } },
+    });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await expect(turn.getByRole("textbox", { name: "可编辑草稿" })).toHaveValue("Hello team, how is the pilot going?");
     await expect(item).not.toBeChecked();
     await expect(turn.getByRole("table")).toHaveCount(2);
     await expect(code.nth(1).locator('[data-token~="boolean"]')).toHaveText("false");
-    const fixedWidth = await code.first().locator("code").evaluate(element => {
-      const context = document.createElement("canvas").getContext("2d")!;
-      context.font = getComputedStyle(element).font;
-      return context.measureText("iiiiii").width === context.measureText("WWWWWW").width;
-    });
+    const fixedWidth = await code
+      .first()
+      .locator("code")
+      .evaluate((element) => {
+        const context = document.createElement("canvas").getContext("2d")!;
+        context.font = getComputedStyle(element).font;
+        return context.measureText("iiiiii").width === context.measureText("WWWWWW").width;
+      });
     expect(fixedWidth).toBe(true);
     for (const block of [code.first(), turn.locator(".cp-answer-draft"), turn.getByText("Preview only.")]) {
-      const gaps = await block.evaluate(element => {
+      const gaps = await block.evaluate((element) => {
         const outer = element.closest("article")!.getBoundingClientRect();
         const inner = element.getBoundingClientRect();
         return [inner.left - outer.left, outer.right - inner.right];
@@ -497,8 +719,12 @@ test("private answers keep edits local and fit the conversation on a phone (COP-
       expect(Math.min(...gaps)).toBeGreaterThanOrEqual(16);
     }
     // Five compact columns fit. Wider tables keep scrolling local to the table.
-    expect(await turn.locator(".cp-answer-table").evaluateAll(tables => tables.map(el => el.scrollWidth > el.clientWidth))).toEqual([false, true]);
-    expect(await turn.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(
+      await turn
+        .locator(".cp-answer-table")
+        .evaluateAll((tables) => tables.map((el) => el.scrollWidth > el.clientWidth)),
+    ).toEqual([false, true]);
+    expect(await turn.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await info.attach("private-answer-mobile", { body: await page.screenshot(), contentType: "image/png" });
   } finally {
     await server.stop();
@@ -506,7 +732,9 @@ test("private answers keep edits local and fit the conversation on a phone (COP-
   }
 });
 
-test("Admin review cards in the personal secretary lead to the approved page without changing policy", async ({ page }) => {
+test("Admin review cards in the personal secretary lead to the approved page without changing policy", async ({
+  page,
+}) => {
   test.setTimeout(150_000);
   const server = await freshServer(WITH_AI + ",chat,notifications,knowledge", "embedded");
   const model = await startModelStub();
@@ -531,7 +759,10 @@ test("Admin review cards in the personal secretary lead to the approved page wit
       const composer = page.getByRole("textbox", { name: /^Ask / });
       await composer.fill(prompt);
       await composer.press("Enter");
-      const turn = page.locator(".cp-turn[data-state]").filter({ has: page.locator(".cp-prompt", { hasText: prompt }) }).last();
+      const turn = page
+        .locator(".cp-turn[data-state]")
+        .filter({ has: page.locator(".cp-prompt", { hasText: prompt }) })
+        .last();
       const open = turn.getByRole("button", { name: "Review in Admin" });
       await expect(open).toBeVisible({ timeout: 10000 });
       await expect(turn.locator('a[href^="#/admin/"]')).toHaveCount(0);
@@ -554,7 +785,9 @@ test("Admin review cards in the personal secretary lead to the approved page wit
       if (route.endsWith("console.apps")) await expect(focused).toHaveAttribute("data-review-control", "files");
       if (route.endsWith("featureSuites")) await expect(focused).toHaveAttribute("data-review-control", "ai");
       await page.goBack();
-      await expect(turn.locator(".cp-review [role=status]"), route).toHaveText("No change detected in the check.");
+      await expect(turn.locator(".cp-review").getByRole("status"), route).toHaveText(
+        "No change detected in the check.",
+      );
     }
     expect(await call("admin.setting.list", { scope: "organization" })).toEqual(before);
     expect(await call("notifications.notice.list")).toEqual(notices);
@@ -565,7 +798,7 @@ test("Admin review cards in the personal secretary lead to the approved page wit
     await expect(page.locator(".ad-main [data-review-focused]")).toBeFocused();
     await call("admin.setting.change", { key: "notifications.attention.p0DailyCap", value: 2, expectedVersion: 0 });
     await page.goBack();
-    const result = priorities.locator(".cp-review [role=status]");
+    const result = priorities.locator(".cp-review").getByRole("status");
     await expect(result).toHaveText("A change was detected. Verify the result in Admin.");
     await page.reload();
     await expect(result).toHaveText("A change was detected. Verify the result in Admin.");

@@ -1,13 +1,15 @@
 import { createHash } from "node:crypto";
-import type { ExternalRecordReference } from "@open-workspace/core/resource";
-import type { JsonSchema } from "@open-workspace/core/capability";
 import { mcpProviderFor } from "@open-workspace/automation-contracts/connectors";
+import type { JsonSchema } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ExternalRecordReference } from "@open-workspace/core/resource";
 import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import { RetryLater } from "@open-workspace/server-core/tasks";
-import { createSearchGuard, quotaError, type SearchGuard } from "./search-guard.ts";
 import { outsideRecords } from "./outside-records.ts";
-import { send, Unreachable, type OutsideRequest, type OutsideTransport } from "./outside.ts";
+import { send, Unreachable } from "./outside.ts";
+import type { OutsideRequest, OutsideTransport } from "./outside.ts";
+import { createSearchGuard, quotaError } from "./search-guard.ts";
+import type { SearchGuard } from "./search-guard.ts";
 
 /*
  * The workspace as the client of an outside MCP server (X8; AGF-022). The MCP SDK's client speaks the protocol and its
@@ -38,41 +40,90 @@ export type Presented = { header: string; value: string } | undefined;
 /** The server refused what was presented, or wants a sign-in: the person signs in again. */
 export class SignInNeeded extends Error {
   readonly status: number;
-  constructor(message: string, status: number) { super(message); this.status = status; }
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
 }
 
 /** What identifies a tool as an administrator allowed it: its title, description, input and whether it reads. */
 export function fingerprint(tool: Pick<ListedTool, "title" | "description" | "input" | "reads">): string {
-  const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(canonical)
-    : value && typeof value === "object" ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical((value as Record<string, unknown>)[key])])) : value;
-  return createHash("sha256").update(JSON.stringify(canonical({ title: tool.title ?? "", description: tool.description ?? "", input: tool.input, reads: tool.reads }))).digest("hex");
+  const canonical = (value: unknown): unknown =>
+    Array.isArray(value)
+      ? value.map(canonical)
+      : value && typeof value === "object"
+        ? Object.fromEntries(
+            Object.keys(value)
+              .sort()
+              .map((key) => [key, canonical((value as Record<string, unknown>)[key])]),
+          )
+        : value;
+  return createHash("sha256")
+    .update(
+      JSON.stringify(
+        canonical({
+          title: tool.title ?? "",
+          description: tool.description ?? "",
+          input: tool.input,
+          reads: tool.reads,
+        }),
+      ),
+    )
+    .digest("hex");
 }
 
 /**
  * A fetch over the guarded transport. A GET that asks for a stream of events is answered 405 here: the workspace
  * calls a tool and reads its answer, and never keeps a stream open to a server.
  */
-export function guardedFetch(options: { rules(): Promise<AddressRules>; transport?: OutsideTransport; search?: ReturnType<SearchGuard["operation"]>; timeoutMs: number; seen?(status: number): void; authorize?(): Promise<void> }): FetchLike {
+export function guardedFetch(options: {
+  rules(): Promise<AddressRules>;
+  transport?: OutsideTransport;
+  search?: ReturnType<SearchGuard["operation"]>;
+  timeoutMs: number;
+  seen?(status: number): void;
+  authorize?(): Promise<void>;
+}): FetchLike {
   const transport = options.transport ?? send;
   return async (input, init = {}) => {
-    const request = typeof input === "string" || input instanceof URL ? undefined : input as unknown as Request;
+    const request = typeof input === "string" || input instanceof URL ? undefined : (input as unknown as Request);
     const url = request ? request.url : String(input);
     const method = (init.method ?? request?.method ?? "GET").toUpperCase();
     const headers: Record<string, string> = {};
-    new Headers(init.headers ?? request?.headers).forEach((value, name) => { headers[name] = value; });
-    if (method === "GET" && /text\/event-stream/i.test(headers.accept ?? "")) return new Response(null, { status: 405 });
+    new Headers(init.headers ?? request?.headers).forEach((value, name) => {
+      headers[name] = value;
+    });
+    if (method === "GET" && /text\/event-stream/i.test(headers.accept ?? ""))
+      return new Response(null, { status: 405 });
     const given = init.body;
-    const body = given === undefined || given === null ? undefined : typeof given === "string" ? given : given instanceof URLSearchParams ? given.toString() : String(given);
+    const body =
+      given === undefined || given === null
+        ? undefined
+        : typeof given === "string"
+          ? given
+          : given instanceof URLSearchParams
+            ? given.toString()
+            : String(given);
     const authorize = options.authorize;
     let answer;
     try {
       const rules = await options.rules();
       if (authorize && !options.search) await authorize();
       const dispatch = options.search ? options.search.wrap(transport, authorize) : transport;
-      answer = await dispatch({ method: method as OutsideRequest["method"], url, headers, ...(body !== undefined ? { body } : {}), timeoutMs: options.timeoutMs, rules, ...(init.signal ? { signal: init.signal } : {}) });
+      answer = await dispatch({
+        method: method as OutsideRequest["method"],
+        url,
+        headers,
+        ...(body !== undefined ? { body } : {}),
+        timeoutMs: options.timeoutMs,
+        rules,
+        ...(init.signal ? { signal: init.signal } : {}),
+      });
     } catch (error) {
       if (error instanceof RetryLater || (authorize && error instanceof WorkspaceError)) throw error;
-      throw error instanceof Unreachable ? error : new Unreachable(error instanceof Error ? error.message : String(error));
+      throw error instanceof Unreachable
+        ? error
+        : new Unreachable(error instanceof Error ? error.message : String(error));
     }
     options.seen?.(answer.status);
     const status = answer.status >= 200 && answer.status <= 599 ? answer.status : 502;
@@ -86,10 +137,11 @@ export function guardedFetch(options: { rules(): Promise<AddressRules>; transpor
   };
 }
 
-const sdk = () => Promise.all([
-  import("@modelcontextprotocol/sdk/client/index.js"),
-  import("@modelcontextprotocol/sdk/client/streamableHttp.js"),
-]);
+const sdk = () =>
+  Promise.all([
+    import("@modelcontextprotocol/sdk/client/index.js"),
+    import("@modelcontextprotocol/sdk/client/streamableHttp.js"),
+  ]);
 export const oauthSdk = () => import("@modelcontextprotocol/sdk/client/auth.js");
 
 export interface McpClientOptions {
@@ -102,16 +154,35 @@ export interface McpClientOptions {
 }
 
 /** What a tool answered: its structured content, or its text, and whether it said it failed. */
-export interface ToolAnswer { data: unknown; isError: boolean; records?: ExternalRecordReference[] }
+export interface ToolAnswer {
+  data: unknown;
+  isError: boolean;
+  records?: ExternalRecordReference[];
+}
 
 // These names belong to this adapter. Only the resources protocol is invoked for them.
 const listResources = "mcp:resources/list";
 const readResource = "mcp:resources/read";
 const resourceTools: ListedTool[] = [
-  { name: listResources, title: "List resources", description: "List the remote resources this account can read, with their names and URIs.", reads: true,
-    input: { type: "object", additionalProperties: false, properties: { cursor: { type: "string", maxLength: 2048 } } } },
-  { name: readResource, title: "Read resource", description: "Read the text of a resource URI through this account at its registered MCP server.", reads: true,
-    input: { type: "object", additionalProperties: false, required: ["uri"], properties: { uri: { type: "string", minLength: 1, maxLength: 2048 } } } },
+  {
+    name: listResources,
+    title: "List resources",
+    description: "List the remote resources this account can read, with their names and URIs.",
+    reads: true,
+    input: { type: "object", additionalProperties: false, properties: { cursor: { type: "string", maxLength: 2048 } } },
+  },
+  {
+    name: readResource,
+    title: "Read resource",
+    description: "Read the text of a resource URI through this account at its registered MCP server.",
+    reads: true,
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["uri"],
+      properties: { uri: { type: "string", minLength: 1, maxLength: 2048 } },
+    },
+  },
 ];
 
 export function createMcpClient(options: McpClientOptions) {
@@ -121,18 +192,36 @@ export function createMcpClient(options: McpClientOptions) {
   const guard = options.searchGuard ?? createSearchGuard(now);
 
   /** Scoped to one connector operation. Never share a transport or its credentials across runs. */
-  async function open(address: string, presented: Presented, extraHeaders?: Record<string, string>, searchGrant?: string | ReturnType<SearchGuard["operation"]>) {
+  async function open(
+    address: string,
+    presented: Presented,
+    extraHeaders?: Record<string, string>,
+    searchGrant?: string | ReturnType<SearchGuard["operation"]>,
+  ) {
     const [{ Client }, { StreamableHTTPClientTransport }] = await sdk();
     // A search gets one network budget across initialization, discovery
     // and invocation. Do not replay a POST on an ambiguous transport error.
     const operation = typeof searchGrant === "string" ? guard.operation(searchGrant, timeoutMs) : searchGrant;
-    const budget = () => operation ? { timeout: operation.remaining() } : undefined;
+    const budget = () => (operation ? { timeout: operation.remaining() } : undefined);
     let refused = 0;
-    const network: Parameters<typeof guardedFetch>[0] = { rules: options.rules, transport: sendRequest, search: operation, timeoutMs, seen: (status) => { if (status === 401 || status === 403) refused = status; } };
-    const mergedHeaders: Record<string, string> = { ...(extraHeaders ?? {}), ...(presented ? { [presented.header]: presented.value } : {}) };
+    const network: Parameters<typeof guardedFetch>[0] = {
+      rules: options.rules,
+      transport: sendRequest,
+      search: operation,
+      timeoutMs,
+      seen: (status) => {
+        if (status === 401 || status === 403) refused = status;
+      },
+    };
+    const mergedHeaders: Record<string, string> = {
+      ...extraHeaders,
+      ...(presented ? { [presented.header]: presented.value } : {}),
+    };
     const hasHeaders = Object.keys(mergedHeaders).length > 0;
     const transport = new StreamableHTTPClientTransport(new URL(address), {
-      fetch: guardedFetch(network), redirect: "error", ...(hasHeaders ? { requestInit: { headers: mergedHeaders } } : {}),
+      fetch: guardedFetch(network),
+      redirect: "error",
+      ...(hasHeaders ? { requestInit: { headers: mergedHeaders } } : {}),
     } as ConstructorParameters<typeof StreamableHTTPClientTransport>[1]);
     const client = new Client({ name: "open-workspace", version: "1.0.0" }, { capabilities: {} });
     async function request<T>(work: () => Promise<T>, authorize?: () => Promise<void>): Promise<T> {
@@ -140,9 +229,16 @@ export function createMcpClient(options: McpClientOptions) {
         if (authorize) network.authorize = authorize;
         return await work();
       } catch (error) {
-        if (refused) throw new SignInNeeded(refused === 401 ? "The service did not take the sign-in: it ended or was never given." : "The service refused the sign-in for this.", refused);
+        if (refused)
+          throw new SignInNeeded(
+            refused === 401
+              ? "The service did not take the sign-in: it ended or was never given."
+              : "The service refused the sign-in for this.",
+            refused,
+          );
         operation?.failed(error);
-        if (error instanceof Unreachable || (error instanceof Error && error.cause instanceof Unreachable)) throw new RetryLater(`The MCP server could not be reached: ${error.message}`, 30_000, { unavailable: true });
+        if (error instanceof Unreachable || (error instanceof Error && error.cause instanceof Unreachable))
+          throw new RetryLater(`The MCP server could not be reached: ${error.message}`, 30_000, { unavailable: true });
         if (error instanceof WorkspaceError || error instanceof RetryLater) throw error;
         throw new WorkspaceError("unavailable", "The MCP server failed to complete the request.", { retryable: true });
       } finally {
@@ -168,8 +264,11 @@ export function createMcpClient(options: McpClientOptions) {
         for (const tool of page.tools) {
           if (tool.name === listResources || tool.name === readResource) continue;
           listed.push({
-            name: tool.name, ...(tool.title ? { title: tool.title } : {}), ...(tool.description ? { description: tool.description } : {}),
-            input: (tool.inputSchema ?? { type: "object" }) as JsonSchema, reads: tool.annotations?.readOnlyHint === true,
+            name: tool.name,
+            ...(tool.title ? { title: tool.title } : {}),
+            ...(tool.description ? { description: tool.description } : {}),
+            input: (tool.inputSchema ?? { type: "object" }) as JsonSchema,
+            reads: tool.annotations?.readOnlyHint === true,
           });
         }
         cursor = page.nextCursor;
@@ -177,26 +276,59 @@ export function createMcpClient(options: McpClientOptions) {
       return listed;
     }
 
-    async function invoke(name: string, args: Record<string, unknown>, metadata?: Record<string, unknown>): Promise<ToolAnswer> {
+    async function invoke(
+      name: string,
+      args: Record<string, unknown>,
+      metadata?: Record<string, unknown>,
+    ): Promise<ToolAnswer> {
       if (name === listResources) {
-        const page = await client.listResources(typeof args.cursor === "string" ? { cursor: args.cursor } : undefined, budget());
-        const records = outsideRecords(undefined, page.resources.map(resource => ({ ...resource, type: "resource_link" })));
+        const page = await client.listResources(
+          typeof args.cursor === "string" ? { cursor: args.cursor } : undefined,
+          budget(),
+        );
+        const records = outsideRecords(
+          undefined,
+          page.resources.map((resource) => ({ ...resource, type: "resource_link" })),
+        );
         return { data: page, records, isError: false };
       }
       if (name === readResource) {
-        if (typeof args.uri !== "string" || !args.uri || args.uri.length > 2048) throw new WorkspaceError("invalid_input", "Choose a resource URI from this service.");
+        if (typeof args.uri !== "string" || !args.uri || args.uri.length > 2048)
+          throw new WorkspaceError("invalid_input", "Choose a resource URI from this service.");
         const result = await client.readResource({ uri: args.uri }, budget());
-        const contents = result.contents.flatMap(resource => "text" in resource ? [{ uri: resource.uri, mimeType: resource.mimeType, text: resource.text }] : []);
-        if (!contents.length) throw new WorkspaceError("invalid_input", "This resource has no text the secretary can read.");
-        const records = outsideRecords(undefined, contents.map(resource => ({ type: "resource", resource })));
+        const contents = result.contents.flatMap((resource) =>
+          "text" in resource ? [{ uri: resource.uri, mimeType: resource.mimeType, text: resource.text }] : [],
+        );
+        if (!contents.length)
+          throw new WorkspaceError("invalid_input", "This resource has no text the secretary can read.");
+        const records = outsideRecords(
+          undefined,
+          contents.map((resource) => ({ type: "resource", resource })),
+        );
         return { data: { contents }, records, isError: false };
       }
       const meta = metadata && Object.keys(metadata).length ? metadata : undefined;
-      const result = await client.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }, undefined, budget()) as { content?: { type: string; text?: string }[]; structuredContent?: unknown; isError?: boolean; _meta?: Record<string, unknown> };
-      const text = (result.content ?? []).filter((part) => part.type === "text" && typeof part.text === "string").map((part) => part.text).join("\n");
+      const result = (await client.callTool(
+        { name, arguments: args, ...(meta ? { _meta: meta } : {}) },
+        undefined,
+        budget(),
+      )) as {
+        content?: { type: string; text?: string }[];
+        structuredContent?: unknown;
+        isError?: boolean;
+        _meta?: Record<string, unknown>;
+      };
+      const text = (result.content ?? [])
+        .filter((part) => part.type === "text" && typeof part.text === "string")
+        .map((part) => part.text)
+        .join("\n");
       let data: unknown = result.structuredContent;
       if (data === undefined) {
-        try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch {
+          data = text;
+        }
       }
       // Some providers report a quota error inside a successful HTTP
       // exchange. Never match against a successful page or take a delay
@@ -211,8 +343,12 @@ export function createMcpClient(options: McpClientOptions) {
     return {
       close,
       tools: () => request(list),
-      call: (name: string, args: Record<string, unknown>, authorize?: () => Promise<void>, meta?: Record<string, unknown>) =>
-        request(() => invoke(name, args, meta), authorize),
+      call: (
+        name: string,
+        args: Record<string, unknown>,
+        authorize?: () => Promise<void>,
+        meta?: Record<string, unknown>,
+      ) => request(() => invoke(name, args, meta), authorize),
     };
   }
 
@@ -227,30 +363,50 @@ export function createMcpClient(options: McpClientOptions) {
       try {
         const info = await discoverOAuthServerInfo(address, { fetchFn });
         const metadata = info.authorizationServerMetadata;
-        if (metadata?.registration_endpoint && new URL(metadata.registration_endpoint).origin === origin &&
-            metadata.token_endpoint_auth_methods_supported?.includes("none")) {
+        if (
+          metadata?.registration_endpoint &&
+          new URL(metadata.registration_endpoint).origin === origin &&
+          metadata.token_endpoint_auth_methods_supported?.includes("none")
+        ) {
           const client = await registerClient(info.authorizationServerUrl, {
-            metadata, fetchFn,
+            metadata,
+            fetchFn,
             clientMetadata: {
-              client_name: "Open Workspace", redirect_uris: [redirectUri],
-              grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "none",
+              client_name: "Open Workspace",
+              redirect_uris: [redirectUri],
+              grant_types: ["authorization_code", "refresh_token"],
+              response_types: ["code"],
+              token_endpoint_auth_method: "none",
             },
           });
-          const publicClient = !client.client_secret && (!client.token_endpoint_auth_method || client.token_endpoint_auth_method === "none");
+          const publicClient =
+            !client.client_secret &&
+            (!client.token_endpoint_auth_method || client.token_endpoint_auth_method === "none");
           if (publicClient && client.client_id.trim() && client.client_id.length <= 300) return client.client_id;
         }
       } catch {
         // Provider errors can include registration credentials. Keep them out of user-visible errors and logs.
       }
-      throw new WorkspaceError("not_configured", "Automatic registration failed. Check the provider's app policy or enter your own OAuth client ID.");
+      throw new WorkspaceError(
+        "not_configured",
+        "Automatic registration failed. Check the provider's app policy or enter your own OAuth client ID.",
+      );
     },
     /** The server's tools, every page of them, at most a thousand. */
-    async tools(address: string, presented: Presented, callOptions?: { headers?: Record<string, string>; catalogGrant?: string }) {
+    async tools(
+      address: string,
+      presented: Presented,
+      callOptions?: { headers?: Record<string, string>; catalogGrant?: string },
+    ) {
       const catalog = callOptions?.catalogGrant ? guard.operation(callOptions.catalogGrant, timeoutMs) : undefined;
       for (let attempt = 0; ; attempt++) {
         try {
           const session = await open(address, presented, callOptions?.headers, catalog);
-          try { return await session.tools(); } finally { await session.close(); }
+          try {
+            return await session.tools();
+          } finally {
+            await session.close();
+          }
         } catch (error) {
           if (!attempt && catalog?.retryCatalog()) continue;
           catalog?.catalogFailed();
@@ -259,14 +415,25 @@ export function createMcpClient(options: McpClientOptions) {
       }
     },
 
-    async call(address: string, presented: Presented, name: string, args: Record<string, unknown>, authorize?: () => Promise<void>,
-      callOptions?: { headers?: Record<string, string>; meta?: Record<string, unknown> }) {
+    async call(
+      address: string,
+      presented: Presented,
+      name: string,
+      args: Record<string, unknown>,
+      authorize?: () => Promise<void>,
+      callOptions?: { headers?: Record<string, string>; meta?: Record<string, unknown> },
+    ) {
       const session = await open(address, presented, callOptions?.headers);
-      try { return await session.call(name, args, authorize, callOptions?.meta); } finally { await session.close(); }
+      try {
+        return await session.call(name, args, authorize, callOptions?.meta);
+      } finally {
+        await session.close();
+      }
     },
 
     /** A fetch for the OAuth requests, over the same guarded transport. */
-    fetch: (): FetchLike => guardedFetch({ rules: options.rules, ...(options.transport ? { transport: options.transport } : {}), timeoutMs }),
+    fetch: (): FetchLike =>
+      guardedFetch({ rules: options.rules, ...(options.transport ? { transport: options.transport } : {}), timeoutMs }),
   };
 }
 

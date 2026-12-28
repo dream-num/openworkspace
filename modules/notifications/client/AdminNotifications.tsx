@@ -1,11 +1,10 @@
-import { displayNumber } from "@open-workspace/client-core/localization";
-import { adminDraft, useOrganizationAdminLink } from "@open-workspace/client-core/admin";
-import { displayDate } from "@open-workspace/client-core/model";
-import { KindOverrides } from "./KindOverrides";
 import { useSession } from "@open-workspace/client-core/account";
-import { Activity, useCallback, useEffect, useState } from "react";
+import { adminDraft, useOrganizationAdminLink } from "@open-workspace/client-core/admin";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayNumber } from "@open-workspace/client-core/localization";
+import { displayDate } from "@open-workspace/client-core/model";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   ATTENTION_CARDS_SETTING,
@@ -16,12 +15,20 @@ import {
   KIND_OVERRIDES_SETTING,
   P0_DAILY_CAP_SETTING,
   P0_ESCALATION_MINUTES_SETTING,
-  type AttentionKindDeclaration,
-  type AttentionMetricsResponse,
-  type AttentionP0CapAlertView,
 } from "@open-workspace/core/attention";
-import { DEFAULT_MENTION_DELAY_SECONDS, MENTION_DELAY_SETTING, MOST_MENTION_DELAY_SECONDS } from "@open-workspace/core/mention";
+import type {
+  AttentionKindDeclaration,
+  AttentionMetricsResponse,
+  AttentionP0CapAlertView,
+} from "@open-workspace/core/attention";
+import {
+  DEFAULT_MENTION_DELAY_SECONDS,
+  MENTION_DELAY_SETTING,
+  MOST_MENTION_DELAY_SECONDS,
+} from "@open-workspace/core/mention";
+import { Activity, useCallback, useEffect, useState } from "react";
 import { ackP0CapAlert, getAttentionMetrics, listAttentionKinds, listP0CapAlerts, sweepAttention } from "./data";
+import { KindOverrides } from "./KindOverrides";
 
 interface SettingEntry {
   key: string;
@@ -53,7 +60,8 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
   const [alerts, setAlerts] = useState<AttentionP0CapAlertView[]>([]);
   const [metrics, setMetrics] = useState<AttentionMetricsResponse>();
   const [drafts, setDrafts] = useNumberDrafts();
-  const numberValue = (key: string, fallback: number) => drafts[key]?.text ?? String(settings?.get(key)?.effective.value ?? fallback);
+  const numberValue = (key: string, fallback: number) =>
+    drafts[key]?.text ?? String(settings?.get(key)?.effective.value ?? fallback);
   const p0Cap = numberValue(P0_DAILY_CAP_SETTING, DEFAULT_P0_DAILY_CAP);
   const p0EscMin = numberValue(P0_ESCALATION_MINUTES_SETTING, DEFAULT_P0_ESCALATION_MINUTES);
   const collapseSec = numberValue(CARD_COLLAPSE_SECONDS_SETTING, DEFAULT_CARD_COLLAPSE_SECONDS);
@@ -75,13 +83,18 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
 
       setCardsOn(byKey.get(ATTENTION_CARDS_SETTING)?.effective.value !== false);
       setLoaded(true);
-
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
@@ -89,15 +102,26 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
     function failed(cause: unknown) {
       if (current) setError(cause instanceof Error ? cause.message : String(cause));
     }
-    if (panel === "attention") void listAttentionKinds().then(result => { if (current) setKinds(result.kinds); }, failed);
-    if (panel === "alerts") void listP0CapAlerts({ limit: 50 }).then(result => { if (current) setAlerts(result); }, failed);
-    if (panel === "metrics") void getAttentionMetrics({}).then(result => { if (current) setMetrics(result); }, failed);
-    return () => { current = false; };
+    if (panel === "attention")
+      void listAttentionKinds().then((result) => {
+        if (current) setKinds(result.kinds);
+      }, failed);
+    if (panel === "alerts")
+      void listP0CapAlerts({ limit: 50 }).then((result) => {
+        if (current) setAlerts(result);
+      }, failed);
+    if (panel === "metrics")
+      void getAttentionMetrics({}).then((result) => {
+        if (current) setMetrics(result);
+      }, failed);
+    return () => {
+      current = false;
+    };
   }, [panel, revision]);
 
   function editNumber(key: string, text?: string) {
     const version = settings?.get(key)?.own?.version ?? 0;
-    setDrafts(current => {
+    setDrafts((current) => {
       const next = { ...current };
       if (text === undefined) delete next[key];
       else next[key] = { text, version: current[key]?.version ?? version };
@@ -116,9 +140,14 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
     setStatus("");
     try {
       const version = drafts[key]?.version ?? settings?.get(key)?.own?.version ?? 0;
-      const changed = await callCapability<Omit<SettingEntry, "key">>("admin.setting.change", { key, value: val, expectedVersion: version, expectedWorkspace: workspace?.id });
+      const changed = await callCapability<Omit<SettingEntry, "key">>("admin.setting.change", {
+        key,
+        value: val,
+        expectedVersion: version,
+        expectedWorkspace: workspace?.id,
+      });
       editNumber(key);
-      setSettings(previous => new Map(previous).set(key, { key, ...changed }));
+      setSettings((previous) => new Map(previous).set(key, { key, ...changed }));
       setStatus(t("notifications.admin.policySaved"));
     } catch (cause) {
       if (cause instanceof CapabilityRefusal && cause.code === "conflict") {
@@ -136,7 +165,11 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
     setError("");
     setStatus("");
     try {
-      await callCapability("admin.setting.change", { key: ATTENTION_CARDS_SETTING, value: on, expectedVersion: settings?.get(ATTENTION_CARDS_SETTING)?.own?.version ?? 0 });
+      await callCapability("admin.setting.change", {
+        key: ATTENTION_CARDS_SETTING,
+        value: on,
+        expectedVersion: settings?.get(ATTENTION_CARDS_SETTING)?.own?.version ?? 0,
+      });
       setStatus(t("notifications.admin.policySaved"));
       await load();
     } catch (cause) {
@@ -153,7 +186,7 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
     try {
       await ackP0CapAlert(id);
       setStatus(t("notifications.admin.alertAcked"));
-      setRevision(value => value + 1);
+      setRevision((value) => value + 1);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
@@ -167,13 +200,15 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
     setStatus("");
     try {
       const res = await sweepAttention();
-      setStatus(t("notifications.admin.sweepDone", {
-        repushed: res.repushed,
-        escalated: res.escalatedToDelegate,
-        woken: res.wokenFromSnooze,
-        expired: res.expired,
-      }));
-      setRevision(value => value + 1);
+      setStatus(
+        t("notifications.admin.sweepDone", {
+          repushed: res.repushed,
+          escalated: res.escalatedToDelegate,
+          woken: res.wokenFromSnooze,
+          expired: res.expired,
+        }),
+      );
+      setRevision((value) => value + 1);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
@@ -183,157 +218,375 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
 
   const formatTime = (at: number) => displayDate(at, locale, { dateStyle: "medium", timeStyle: "short" });
 
-  if (!settings) return <div className="ad-stack" data-testid="admin-notifications-page">
-    {error ? <>
-      <p className="ad-error" role="alert">{error}</p>
-      <button type="button" className="ad-button" onClick={() => void load()}>{t("notifications.admin.retry")}</button>
-    </> : <LoadingBar label={t("notifications.loading")}/>}
-  </div>;
-
-  return <div className="ad-stack" data-testid="admin-notifications-page">
-    {panel === "push" && diagnosticsLink && <p className="ad-actions"><a className="ad-button" href={diagnosticsLink}>{t("notifications.admin.diagnostics")}</a></p>}
-    {error && <p className="ad-error" role="alert">{error}</p>}
-    {status && <p className="ad-message" role="status">{status}</p>}
-
-    {/* Mentions told after a delay, and whether anything shows as a card (MN1, decision 0094). */}
-    {panel === "general" && <section className="ad-section" aria-labelledby="nt-admin-mentions">
-      <h2 id="nt-admin-mentions">{t("notifications.admin.mentionsHeading")}</h2>
-      <p className="ad-note">{t("notifications.admin.mentionsLead")}</p>
-      <div className="nt-admin-policy-grid">
-        <label className="nt-admin-policy-card">
-          <span>{t("notifications.admin.mentionDelaySeconds", { most: MOST_MENTION_DELAY_SECONDS })}</span>
-          <div className="nt-admin-policy-row">
-            <input type="number" className="ad-input" min={0} max={MOST_MENTION_DELAY_SECONDS} value={mentionDelay} disabled={!loaded || !!busy} onChange={(e) => editNumber(MENTION_DELAY_SETTING, e.target.value)} data-testid="admin-mention-delay"/>
-            <button type="button" className="ad-button primary" disabled={busy !== ""} onClick={() => void saveNumberSetting(MENTION_DELAY_SETTING, mentionDelay, 0, MOST_MENTION_DELAY_SECONDS)}>
-              {t("notifications.admin.save")}
+  if (!settings)
+    return (
+      <div className="ad-stack" data-testid="admin-notifications-page">
+        {error ? (
+          <>
+            <p className="ad-error" role="alert">
+              {error}
+            </p>
+            <button type="button" className="ad-button" onClick={() => void load()}>
+              {t("notifications.admin.retry")}
             </button>
-            {drafts[MENTION_DELAY_SETTING] && <button type="button" className="ad-button" disabled={!!busy} onClick={() => editNumber(MENTION_DELAY_SETTING)}>{t("admin.cancel")}</button>}
-          </div>
-          <small className="ad-note">{t("notifications.admin.mentionDelayNote")}</small>
-        </label>
-        <label className="nt-admin-policy-card">
-          <span>{t("notifications.admin.cardsEnabled")}</span>
-          <div className="nt-admin-policy-row">
-            <input type="checkbox" role="switch" checked={cardsOn} disabled={!loaded || busy !== ""} onChange={(e) => { setCardsOn(e.target.checked); void saveCards(e.target.checked); }} data-testid="admin-attention-cards"/>
-          </div>
-          <small className="ad-note">{t("notifications.admin.cardsNote")}</small>
-        </label>
+          </>
+        ) : (
+          <LoadingBar label={t("notifications.loading")} />
+        )}
       </div>
-    </section>}
+    );
 
-    {/* 1. Attention Policy */}
-    {(panel === "attention" || kinds.length > 0) && <Activity mode={panel === "attention" ? "visible" : "hidden"}><section className="ad-section" aria-labelledby="nt-admin-policy">
-      <h2 id="nt-admin-policy">{t("notifications.admin.policyHeading")}</h2>
-      <p className="ad-note">{workspace?.name} · {t("notifications.admin.policyLead")}</p>
-      <div className="nt-admin-policy-grid nt-priority-defaults">
-        <label className="nt-admin-policy-card">
-          <span>{t("notifications.admin.p0DailyCap")}</span>
-          <div className="nt-admin-policy-row">
-            <input type="number" className="ad-input" min={1} max={50} value={p0Cap} disabled={!loaded || !!busy} onChange={(e) => editNumber(P0_DAILY_CAP_SETTING, e.target.value)} data-testid="admin-attention-p0cap"/>
-            <button type="button" className="ad-button primary" disabled={!!busy || !settings?.has(P0_DAILY_CAP_SETTING) || Number(p0Cap) === (settings.get(P0_DAILY_CAP_SETTING)?.effective.value ?? DEFAULT_P0_DAILY_CAP)} onClick={() => void saveNumberSetting(P0_DAILY_CAP_SETTING, p0Cap, 1, 50)}>
-              {t("notifications.admin.save")}
-            </button>
-            {drafts[P0_DAILY_CAP_SETTING] && <button type="button" className="ad-button" disabled={!!busy} onClick={() => editNumber(P0_DAILY_CAP_SETTING)}>{t("admin.cancel")}</button>}
-          </div>
-        </label>
-        <label className="nt-admin-policy-card">
-          <span>{t("notifications.admin.p0EscalationMinutes")}</span>
-          <div className="nt-admin-policy-row">
-            <input type="number" className="ad-input" min={1} max={240} value={p0EscMin} disabled={!loaded || !!busy} onChange={(e) => editNumber(P0_ESCALATION_MINUTES_SETTING, e.target.value)} data-testid="admin-attention-escalation"/>
-            <button type="button" className="ad-button primary" disabled={!!busy || !settings?.has(P0_ESCALATION_MINUTES_SETTING) || Number(p0EscMin) === (settings.get(P0_ESCALATION_MINUTES_SETTING)?.effective.value ?? DEFAULT_P0_ESCALATION_MINUTES)} onClick={() => void saveNumberSetting(P0_ESCALATION_MINUTES_SETTING, p0EscMin, 1, 240)}>
-              {t("notifications.admin.save")}
-            </button>
-            {drafts[P0_ESCALATION_MINUTES_SETTING] && <button type="button" className="ad-button" disabled={!!busy} onClick={() => editNumber(P0_ESCALATION_MINUTES_SETTING)}>{t("admin.cancel")}</button>}
-          </div>
-        </label>
-        <label className="nt-admin-policy-card">
-          <span>{t("notifications.admin.cardCollapseSeconds")}</span>
-          <div className="nt-admin-policy-row">
-            <input type="number" className="ad-input" min={5} max={300} value={collapseSec} disabled={!loaded || !!busy} onChange={(e) => editNumber(CARD_COLLAPSE_SECONDS_SETTING, e.target.value)} data-testid="admin-attention-collapse"/>
-            <button type="button" className="ad-button primary" disabled={!!busy || !settings?.has(CARD_COLLAPSE_SECONDS_SETTING) || Number(collapseSec) === (settings.get(CARD_COLLAPSE_SECONDS_SETTING)?.effective.value ?? DEFAULT_CARD_COLLAPSE_SECONDS)} onClick={() => void saveNumberSetting(CARD_COLLAPSE_SECONDS_SETTING, collapseSec, 5, 300)}>
-              {t("notifications.admin.save")}
-            </button>
-            {drafts[CARD_COLLAPSE_SECONDS_SETTING] && <button type="button" className="ad-button" disabled={!!busy} onClick={() => editNumber(CARD_COLLAPSE_SECONDS_SETTING)}>{t("admin.cancel")}</button>}
-          </div>
-        </label>
-      </div>
-      <KindOverrides key={workspace?.id} workspace={workspace?.id} kinds={kinds} setting={settings?.get(KIND_OVERRIDES_SETTING)}
-        onRead={entry => setSettings(previous => new Map(previous).set(entry.key, entry))} busy={!!busy} setBusy={setBusy}/>
-    </section></Activity>}
-
-    {/* 2. P0 Cap Breach Alerts */}
-    {panel === "alerts" && <section className="ad-section" aria-labelledby="nt-admin-capalerts" data-testid="admin-attention-capalerts">
-      <div className="ad-actions">
-        <h2 id="nt-admin-capalerts">{t("notifications.admin.capAlertsHeading")}</h2>
-        <button type="button" className="ad-button" disabled={busy !== ""} onClick={() => void onSweep()}>
-          {t("notifications.admin.runSweep")}
-        </button>
-      </div>
-      <p className="ad-note">{t("notifications.admin.capAlertsLead")}</p>
-      {alerts.length === 0 ? <p className="ad-note">{t("notifications.admin.capAlertsEmpty")}</p> : (
-        <div className="ad-scroll"><table className="ad-table ad-records" aria-label={t("notifications.admin.capAlertsHeading")}>
-          <thead>
-            <tr>
-              <th>{t("notifications.admin.colDay")}</th>
-              <th>{t("notifications.admin.colP0Count")}</th>
-              <th>{t("notifications.admin.colTopKinds")}</th>
-              <th>{t("notifications.admin.colStatus")}</th>
-              <th>{t("notifications.admin.colAction")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {alerts.map((alert) => <tr key={alert.id}>
-              <td className="ad-record-title">{alert.day}</td>
-              <td data-label={t("notifications.admin.colP0Count")}>{alert.p0Count} / {alert.cap}</td>
-              <td data-label={t("notifications.admin.colTopKinds")}>{alert.topKinds.join(", ") || "—"}</td>
-              <td data-label={t("notifications.admin.colStatus")}>{alert.acknowledgedAt ? t("notifications.admin.ackedAt", { when: formatTime(alert.acknowledgedAt) }) : t("notifications.admin.unacknowledged")}</td>
-              <td>
-                {!alert.acknowledgedAt && <button type="button" className="ad-button" disabled={busy !== ""} onClick={() => void onAck(alert.id)}>
-                  {t("notifications.admin.acknowledge")}
-                </button>}
-              </td>
-            </tr>)}
-          </tbody>
-        </table></div>
+  return (
+    <div className="ad-stack" data-testid="admin-notifications-page">
+      {panel === "push" && diagnosticsLink && (
+        <p className="ad-actions">
+          <a className="ad-button" href={diagnosticsLink}>
+            {t("notifications.admin.diagnostics")}
+          </a>
+        </p>
       )}
-    </section>}
-
-    {/* 3. K.9 Aggregate Attention Metrics (S.1 minimum group size strictly enforced; never exposes exact headcount on suppressed rows) */}
-    {panel === "metrics" && <section className="ad-section" aria-labelledby="nt-admin-metrics" data-testid="admin-attention-metrics">
-      <h2 id="nt-admin-metrics">{t("notifications.admin.metricsHeading")}</h2>
-      <p className="ad-note">{t("notifications.admin.metricsLead", { min: metrics?.minimumGroupSize ?? 10 })}</p>
-      {!metrics || metrics.groups.length === 0 ? <p className="ad-note">{t("notifications.admin.metricsEmpty")}</p> : (
-        <div className="ad-scroll"><table className="ad-table ad-records" aria-label={t("notifications.admin.metricsHeading")}>
-          <thead>
-            <tr>
-              <th>{t("notifications.admin.colDepartment")}</th>
-              <th>{t("notifications.admin.colKind")}</th>
-              <th>{t("notifications.admin.colPeople")}</th>
-              <th>{t("notifications.admin.colItems")}</th>
-              <th>{t("notifications.admin.colAvgDecision")}</th>
-              <th>{t("notifications.admin.colCardShare")}</th>
-              <th>{t("notifications.admin.colOpenedShare")}</th>
-              <th>{t("notifications.admin.colIgnoredShare")}</th>
-              <th>{t("notifications.admin.colP0Rate")}</th>
-              <th>{t("notifications.admin.colEscalationRate")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {metrics.groups.map((row, idx) => <tr key={`${row.departmentId ?? "org"}-${row.kind ?? "all"}-${idx}`}>
-              <td className="ad-record-title">{row.departmentName ?? t("notifications.admin.orgUnassigned")}</td>
-              <td data-label={t("notifications.admin.colKind")}><code>{row.kind ?? "—"}</code></td>
-              <td data-label={t("notifications.admin.colPeople")}>{row.suppressed ? (row.suppressedReason ?? t("notifications.admin.suppressedCohort", { count: metrics.minimumGroupSize })) : row.headcount}</td>
-              <td data-label={t("notifications.admin.colItems")}>{row.suppressed || !row.metrics ? "—" : row.metrics.count}</td>
-              <td data-label={t("notifications.admin.colAvgDecision")}>{row.suppressed || !row.metrics ? "—" : formatDuration(row.metrics.avgTimeToDecisionMs)}</td>
-              <td data-label={t("notifications.admin.colCardShare")}>{row.suppressed || !row.metrics ? "—" : pct(row.metrics.decidedFromCardShare)}</td>
-              <td data-label={t("notifications.admin.colOpenedShare")}>{row.suppressed || !row.metrics ? "—" : pct(row.metrics.openedBeforeDecideShare)}</td>
-              <td data-label={t("notifications.admin.colIgnoredShare")}>{row.suppressed || !row.metrics ? "—" : pct(row.metrics.ignoredSnoozedExpiredShare)}</td>
-              <td data-label={t("notifications.admin.colP0Rate")}>{row.suppressed || !row.metrics ? "—" : displayNumber(row.metrics.p0PerPersonPerDay, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-              <td data-label={t("notifications.admin.colEscalationRate")}>{row.suppressed || !row.metrics ? "—" : pct(row.metrics.escalationRate)}</td>
-            </tr>)}
-          </tbody>
-        </table></div>
+      {error && (
+        <p className="ad-error" role="alert">
+          {error}
+        </p>
       )}
-    </section>}
-  </div>;
+      {status && (
+        <p className="ad-message">
+          <output>{status}</output>
+        </p>
+      )}
+
+      {/* Mentions told after a delay, and whether anything shows as a card (MN1, decision 0094). */}
+      {panel === "general" && (
+        <section className="ad-section" aria-labelledby="nt-admin-mentions">
+          <h2 id="nt-admin-mentions">{t("notifications.admin.mentionsHeading")}</h2>
+          <p className="ad-note">{t("notifications.admin.mentionsLead")}</p>
+          <div className="nt-admin-policy-grid">
+            <label className="nt-admin-policy-card">
+              <span>{t("notifications.admin.mentionDelaySeconds", { most: MOST_MENTION_DELAY_SECONDS })}</span>
+              <div className="nt-admin-policy-row">
+                <input
+                  type="number"
+                  className="ad-input"
+                  min={0}
+                  max={MOST_MENTION_DELAY_SECONDS}
+                  value={mentionDelay}
+                  disabled={!loaded || !!busy}
+                  onChange={(e) => editNumber(MENTION_DELAY_SETTING, e.target.value)}
+                  data-testid="admin-mention-delay"
+                />
+                <button
+                  type="button"
+                  className="ad-button primary"
+                  disabled={busy !== ""}
+                  onClick={() =>
+                    void saveNumberSetting(MENTION_DELAY_SETTING, mentionDelay, 0, MOST_MENTION_DELAY_SECONDS)
+                  }
+                >
+                  {t("notifications.admin.save")}
+                </button>
+                {drafts[MENTION_DELAY_SETTING] && (
+                  <button
+                    type="button"
+                    className="ad-button"
+                    disabled={!!busy}
+                    onClick={() => editNumber(MENTION_DELAY_SETTING)}
+                  >
+                    {t("admin.cancel")}
+                  </button>
+                )}
+              </div>
+              <small className="ad-note">{t("notifications.admin.mentionDelayNote")}</small>
+            </label>
+            <label className="nt-admin-policy-card">
+              <span>{t("notifications.admin.cardsEnabled")}</span>
+              <div className="nt-admin-policy-row">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={cardsOn}
+                  aria-checked={cardsOn}
+                  disabled={!loaded || busy !== ""}
+                  onChange={(e) => {
+                    setCardsOn(e.target.checked);
+                    void saveCards(e.target.checked);
+                  }}
+                  data-testid="admin-attention-cards"
+                />
+              </div>
+              <small className="ad-note">{t("notifications.admin.cardsNote")}</small>
+            </label>
+          </div>
+        </section>
+      )}
+
+      {/* 1. Attention Policy */}
+      {(panel === "attention" || kinds.length > 0) && (
+        <Activity mode={panel === "attention" ? "visible" : "hidden"}>
+          <section className="ad-section" aria-labelledby="nt-admin-policy">
+            <h2 id="nt-admin-policy">{t("notifications.admin.policyHeading")}</h2>
+            <p className="ad-note">
+              {workspace?.name} · {t("notifications.admin.policyLead")}
+            </p>
+            <div className="nt-admin-policy-grid nt-priority-defaults">
+              <label className="nt-admin-policy-card">
+                <span>{t("notifications.admin.p0DailyCap")}</span>
+                <div className="nt-admin-policy-row">
+                  <input
+                    type="number"
+                    className="ad-input"
+                    min={1}
+                    max={50}
+                    value={p0Cap}
+                    disabled={!loaded || !!busy}
+                    onChange={(e) => editNumber(P0_DAILY_CAP_SETTING, e.target.value)}
+                    data-testid="admin-attention-p0cap"
+                  />
+                  <button
+                    type="button"
+                    className="ad-button primary"
+                    disabled={
+                      !!busy ||
+                      !settings?.has(P0_DAILY_CAP_SETTING) ||
+                      Number(p0Cap) === (settings.get(P0_DAILY_CAP_SETTING)?.effective.value ?? DEFAULT_P0_DAILY_CAP)
+                    }
+                    onClick={() => void saveNumberSetting(P0_DAILY_CAP_SETTING, p0Cap, 1, 50)}
+                  >
+                    {t("notifications.admin.save")}
+                  </button>
+                  {drafts[P0_DAILY_CAP_SETTING] && (
+                    <button
+                      type="button"
+                      className="ad-button"
+                      disabled={!!busy}
+                      onClick={() => editNumber(P0_DAILY_CAP_SETTING)}
+                    >
+                      {t("admin.cancel")}
+                    </button>
+                  )}
+                </div>
+              </label>
+              <label className="nt-admin-policy-card">
+                <span>{t("notifications.admin.p0EscalationMinutes")}</span>
+                <div className="nt-admin-policy-row">
+                  <input
+                    type="number"
+                    className="ad-input"
+                    min={1}
+                    max={240}
+                    value={p0EscMin}
+                    disabled={!loaded || !!busy}
+                    onChange={(e) => editNumber(P0_ESCALATION_MINUTES_SETTING, e.target.value)}
+                    data-testid="admin-attention-escalation"
+                  />
+                  <button
+                    type="button"
+                    className="ad-button primary"
+                    disabled={
+                      !!busy ||
+                      !settings?.has(P0_ESCALATION_MINUTES_SETTING) ||
+                      Number(p0EscMin) ===
+                        (settings.get(P0_ESCALATION_MINUTES_SETTING)?.effective.value ?? DEFAULT_P0_ESCALATION_MINUTES)
+                    }
+                    onClick={() => void saveNumberSetting(P0_ESCALATION_MINUTES_SETTING, p0EscMin, 1, 240)}
+                  >
+                    {t("notifications.admin.save")}
+                  </button>
+                  {drafts[P0_ESCALATION_MINUTES_SETTING] && (
+                    <button
+                      type="button"
+                      className="ad-button"
+                      disabled={!!busy}
+                      onClick={() => editNumber(P0_ESCALATION_MINUTES_SETTING)}
+                    >
+                      {t("admin.cancel")}
+                    </button>
+                  )}
+                </div>
+              </label>
+              <label className="nt-admin-policy-card">
+                <span>{t("notifications.admin.cardCollapseSeconds")}</span>
+                <div className="nt-admin-policy-row">
+                  <input
+                    type="number"
+                    className="ad-input"
+                    min={5}
+                    max={300}
+                    value={collapseSec}
+                    disabled={!loaded || !!busy}
+                    onChange={(e) => editNumber(CARD_COLLAPSE_SECONDS_SETTING, e.target.value)}
+                    data-testid="admin-attention-collapse"
+                  />
+                  <button
+                    type="button"
+                    className="ad-button primary"
+                    disabled={
+                      !!busy ||
+                      !settings?.has(CARD_COLLAPSE_SECONDS_SETTING) ||
+                      Number(collapseSec) ===
+                        (settings.get(CARD_COLLAPSE_SECONDS_SETTING)?.effective.value ?? DEFAULT_CARD_COLLAPSE_SECONDS)
+                    }
+                    onClick={() => void saveNumberSetting(CARD_COLLAPSE_SECONDS_SETTING, collapseSec, 5, 300)}
+                  >
+                    {t("notifications.admin.save")}
+                  </button>
+                  {drafts[CARD_COLLAPSE_SECONDS_SETTING] && (
+                    <button
+                      type="button"
+                      className="ad-button"
+                      disabled={!!busy}
+                      onClick={() => editNumber(CARD_COLLAPSE_SECONDS_SETTING)}
+                    >
+                      {t("admin.cancel")}
+                    </button>
+                  )}
+                </div>
+              </label>
+            </div>
+            <KindOverrides
+              key={workspace?.id}
+              workspace={workspace?.id}
+              kinds={kinds}
+              setting={settings?.get(KIND_OVERRIDES_SETTING)}
+              onRead={(entry) => setSettings((previous) => new Map(previous).set(entry.key, entry))}
+              busy={!!busy}
+              setBusy={setBusy}
+            />
+          </section>
+        </Activity>
+      )}
+
+      {/* 2. P0 Cap Breach Alerts */}
+      {panel === "alerts" && (
+        <section className="ad-section" aria-labelledby="nt-admin-capalerts" data-testid="admin-attention-capalerts">
+          <div className="ad-actions">
+            <h2 id="nt-admin-capalerts">{t("notifications.admin.capAlertsHeading")}</h2>
+            <button type="button" className="ad-button" disabled={busy !== ""} onClick={() => void onSweep()}>
+              {t("notifications.admin.runSweep")}
+            </button>
+          </div>
+          <p className="ad-note">{t("notifications.admin.capAlertsLead")}</p>
+          {alerts.length === 0 ? (
+            <p className="ad-note">{t("notifications.admin.capAlertsEmpty")}</p>
+          ) : (
+            <div className="ad-scroll">
+              <table className="ad-table ad-records" aria-label={t("notifications.admin.capAlertsHeading")}>
+                <thead>
+                  <tr>
+                    <th>{t("notifications.admin.colDay")}</th>
+                    <th>{t("notifications.admin.colP0Count")}</th>
+                    <th>{t("notifications.admin.colTopKinds")}</th>
+                    <th>{t("notifications.admin.colStatus")}</th>
+                    <th>{t("notifications.admin.colAction")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {alerts.map((alert) => (
+                    <tr key={alert.id}>
+                      <td className="ad-record-title">{alert.day}</td>
+                      <td data-label={t("notifications.admin.colP0Count")}>
+                        {alert.p0Count} / {alert.cap}
+                      </td>
+                      <td data-label={t("notifications.admin.colTopKinds")}>{alert.topKinds.join(", ") || "—"}</td>
+                      <td data-label={t("notifications.admin.colStatus")}>
+                        {alert.acknowledgedAt
+                          ? t("notifications.admin.ackedAt", { when: formatTime(alert.acknowledgedAt) })
+                          : t("notifications.admin.unacknowledged")}
+                      </td>
+                      <td>
+                        {!alert.acknowledgedAt && (
+                          <button
+                            type="button"
+                            className="ad-button"
+                            disabled={busy !== ""}
+                            onClick={() => void onAck(alert.id)}
+                          >
+                            {t("notifications.admin.acknowledge")}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 3. K.9 Aggregate Attention Metrics (S.1 minimum group size strictly enforced; never exposes exact headcount on suppressed rows) */}
+      {panel === "metrics" && (
+        <section className="ad-section" aria-labelledby="nt-admin-metrics" data-testid="admin-attention-metrics">
+          <h2 id="nt-admin-metrics">{t("notifications.admin.metricsHeading")}</h2>
+          <p className="ad-note">{t("notifications.admin.metricsLead", { min: metrics?.minimumGroupSize ?? 10 })}</p>
+          {!metrics || metrics.groups.length === 0 ? (
+            <p className="ad-note">{t("notifications.admin.metricsEmpty")}</p>
+          ) : (
+            <div className="ad-scroll">
+              <table className="ad-table ad-records" aria-label={t("notifications.admin.metricsHeading")}>
+                <thead>
+                  <tr>
+                    <th>{t("notifications.admin.colDepartment")}</th>
+                    <th>{t("notifications.admin.colKind")}</th>
+                    <th>{t("notifications.admin.colPeople")}</th>
+                    <th>{t("notifications.admin.colItems")}</th>
+                    <th>{t("notifications.admin.colAvgDecision")}</th>
+                    <th>{t("notifications.admin.colCardShare")}</th>
+                    <th>{t("notifications.admin.colOpenedShare")}</th>
+                    <th>{t("notifications.admin.colIgnoredShare")}</th>
+                    <th>{t("notifications.admin.colP0Rate")}</th>
+                    <th>{t("notifications.admin.colEscalationRate")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {metrics.groups.map((row, idx) => (
+                    <tr key={`${row.departmentId ?? "org"}-${row.kind ?? "all"}-${idx}`}>
+                      <td className="ad-record-title">
+                        {row.departmentName ?? t("notifications.admin.orgUnassigned")}
+                      </td>
+                      <td data-label={t("notifications.admin.colKind")}>
+                        <code>{row.kind ?? "—"}</code>
+                      </td>
+                      <td data-label={t("notifications.admin.colPeople")}>
+                        {row.suppressed
+                          ? (row.suppressedReason ??
+                            t("notifications.admin.suppressedCohort", { count: metrics.minimumGroupSize }))
+                          : row.headcount}
+                      </td>
+                      <td data-label={t("notifications.admin.colItems")}>
+                        {row.suppressed || !row.metrics ? "—" : row.metrics.count}
+                      </td>
+                      <td data-label={t("notifications.admin.colAvgDecision")}>
+                        {row.suppressed || !row.metrics ? "—" : formatDuration(row.metrics.avgTimeToDecisionMs)}
+                      </td>
+                      <td data-label={t("notifications.admin.colCardShare")}>
+                        {row.suppressed || !row.metrics ? "—" : pct(row.metrics.decidedFromCardShare)}
+                      </td>
+                      <td data-label={t("notifications.admin.colOpenedShare")}>
+                        {row.suppressed || !row.metrics ? "—" : pct(row.metrics.openedBeforeDecideShare)}
+                      </td>
+                      <td data-label={t("notifications.admin.colIgnoredShare")}>
+                        {row.suppressed || !row.metrics ? "—" : pct(row.metrics.ignoredSnoozedExpiredShare)}
+                      </td>
+                      <td data-label={t("notifications.admin.colP0Rate")}>
+                        {row.suppressed || !row.metrics
+                          ? "—"
+                          : displayNumber(row.metrics.p0PerPersonPerDay, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                      </td>
+                      <td data-label={t("notifications.admin.colEscalationRate")}>
+                        {row.suppressed || !row.metrics ? "—" : pct(row.metrics.escalationRate)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
 }

@@ -8,7 +8,8 @@ export default {
   "recording.notify.filedUntitled": "會議錄影已存入 {owner} 雲端硬碟的 Meet Recordings 資料夾",
   "recording.over": "這通通話已結束。",
   "recording.readOnly": "這個應用程式只有讀取權限。",
-  "recording.recorder": "錄製需要錄製服務。管理員須設定服務網址和密鑰（recording.recorderUrl、recording.recorderSecret）。",
+  "recording.recorder":
+    "錄製需要錄製服務。管理員須設定服務網址和密鑰（recording.recorderUrl、recording.recorderSecret）。",
   "recording.recording": "這通電話正在錄製中。",
-  "recording.stop": "只有會議主持人可以停止錄製。"
+  "recording.stop": "只有會議主持人可以停止錄製。",
 };

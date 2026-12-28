@@ -1,7 +1,8 @@
 import { networkInterfaces } from "node:os";
 import { isPrivateIpv4, readLanAddress } from "@open-workspace/server-core/tls/lan";
 
-const virtualAdapter = /^(lo|utun|tun|tap|docker|br-|veth|virbr|vmnet|vboxnet|tailscale|wg|bridge|awdl|llw|anpi|gif|stf|ap|vethernet|wsl|hyper-v)/i;
+const virtualAdapter =
+  /^(lo|utun|tun|tap|docker|br-|veth|virbr|vmnet|vboxnet|tailscale|wg|bridge|awdl|llw|anpi|gif|stf|ap|vethernet|wsl|hyper-v)/i;
 
 /** Prefer a physical LAN or Wi-Fi adapter to a tunnel or container bridge. */
 export function detectPrivateIpv4(interfaces = networkInterfaces()) {
@@ -32,7 +33,15 @@ interface StartAddresses {
 }
 
 /** Only the workspace origin accepts signed-in edits. A detected interface alone is never a share link. */
-export function startAddresses({ launcher, url, host, auth, https, suggestion, collaboration = true }: StartAddresses): string[] {
+export function startAddresses({
+  launcher,
+  url,
+  host,
+  auth,
+  https,
+  suggestion,
+  collaboration = true,
+}: StartAddresses): string[] {
   const page = URL.parse(url);
   if (!page || !["http:", "https:"].includes(page.protocol)) return [];
   const { hostname, origin } = page;
@@ -50,8 +59,12 @@ export function startAddresses({ launcher, url, host, auth, https, suggestion, c
   if (!ip) return [...lines, "  Network:    No private IPv4 address detected"];
   if (launcher === "ows" && host !== "127.0.0.1") return lines;
   if (launcher === "ows" && !enrolled) {
-    return [...lines, "  Network:    To enable LAN collaboration, run",
-      `              ows https init --ip ${ip}`, "              ows start --lan-https"];
+    return [
+      ...lines,
+      "  Network:    To enable LAN collaboration, run",
+      `              ows https init --ip ${ip}`,
+      "              ows start --lan-https",
+    ];
   }
   const command = launcher === "ows" ? "ows start --lan-https" : "pnpm start --https";
   return [...lines, `  Network:    Use ${command} for LAN collaboration (${ip})`];

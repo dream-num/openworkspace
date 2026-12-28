@@ -7,7 +7,8 @@ import type { Events } from "@open-workspace/server-core/events";
 import { parseContactsTable } from "@open-workspace/server-core/export-import/contacts-table";
 import type { ContactsImportPort, ContactsImportPortResult } from "@open-workspace/server-core/export-import/ports";
 import { checkedDetails, fold } from "./model.ts";
-import { contactBook, type ContactsRepository } from "./repository.ts";
+import { contactBook } from "./repository.ts";
+import type { ContactsRepository } from "./repository.ts";
 import { readVCards } from "./vcard.ts";
 
 /*
@@ -41,10 +42,10 @@ async function importNormalizedEntries(
     ...(isSelf
       ? { actor: actorContext.actor }
       : {
-        role: "member",
-        scopes: actorContext.scopes.filter((scope) => scope !== "admin"),
-        actor: { id: targetUserId, name: targetUserId, kind: "person" },
-      }),
+          role: "member",
+          scopes: actorContext.scopes.filter((scope) => scope !== "admin"),
+          actor: { id: targetUserId, name: targetUserId, kind: "person" },
+        }),
   };
 
   const validated: { source: string; details: ReturnType<typeof checkedDetails>; labels: readonly string[] }[] = [];
@@ -62,7 +63,9 @@ async function importNormalizedEntries(
 
   return repository.atomically(contactBook(workspace, targetUserId), async (store) => {
     const existingContacts = await store.list(workspace, targetUserId);
-    const knownSources = new Set(existingContacts.flatMap((row) => row.sources.filter((s) => s.provider === provider).map((s) => s.id)));
+    const knownSources = new Set(
+      existingContacts.flatMap((row) => row.sources.filter((s) => s.provider === provider).map((s) => s.id)),
+    );
     const existingEmails = new Set(existingContacts.flatMap((row) => row.emails.map(fold)));
     const existingLabels = await store.listLabels(workspace, targetUserId);
     const labelByFoldName = new Map(existingLabels.map((l) => [fold(l.name), l]));
@@ -73,8 +76,10 @@ async function importNormalizedEntries(
 
     for (const entry of validated) {
       if (
-        knownSources.has(entry.source)
-        || (provider === "csv" && entry.details.emails.length > 0 && entry.details.emails.every((e) => existingEmails.has(fold(e))))
+        knownSources.has(entry.source) ||
+        (provider === "csv" &&
+          entry.details.emails.length > 0 &&
+          entry.details.emails.every((e) => existingEmails.has(fold(e))))
       ) {
         continue;
       }
@@ -91,7 +96,12 @@ async function importNormalizedEntries(
           label = { id: lid, name: clean, contactCount: 0, createdAt: ts, updatedAt: ts };
           labelByFoldName.set(key, label);
           labelsCreated++;
-          await events.publish(targetContext, "contacts.label.created", { id: lid, name: clean }, { subject: targetUserId });
+          await events.publish(
+            targetContext,
+            "contacts.label.created",
+            { id: lid, name: clean },
+            { subject: targetUserId },
+          );
         }
         if (!assignedLabelIds.includes(label.id)) assignedLabelIds.push(label.id);
       }
@@ -107,7 +117,12 @@ async function importNormalizedEntries(
       if (assignedLabelIds.length > 0) {
         await store.setContactLabels(workspace, targetUserId, contact.id, assignedLabelIds);
       }
-      await events.publish(targetContext, "contacts.contact.created", { id: contact.id, version: contact.version }, { subject: targetUserId });
+      await events.publish(
+        targetContext,
+        "contacts.contact.created",
+        { id: contact.id, version: contact.version },
+        { subject: targetUserId },
+      );
 
       knownSources.add(entry.source);
       for (const email of entry.details.emails) existingEmails.add(fold(email));
@@ -129,7 +144,10 @@ export function createContactsImportPort(deps: ContactsImportPortDeps): Contacts
   return {
     async importVCard(workspace, targetUserId, vcard, actorContext) {
       if (Buffer.byteLength(vcard, "utf8") > EXPORT_IMPORT_MAX_VCARD_BYTES) {
-        throw new WorkspaceError("invalid_input", `vCard file exceeds maximum allowed size (${Math.floor(EXPORT_IMPORT_MAX_VCARD_BYTES / (1024 * 1024))} MiB).`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `vCard file exceeds maximum allowed size (${Math.floor(EXPORT_IMPORT_MAX_VCARD_BYTES / (1024 * 1024))} MiB).`,
+        );
       }
       const parsed = readVCards(vcard, { maxCards: EXPORT_IMPORT_MAX_CONTACTS_PER_FILE });
       const entries = parsed.map((row) => ({
@@ -140,7 +158,9 @@ export function createContactsImportPort(deps: ContactsImportPortDeps): Contacts
       return importNormalizedEntries(deps, workspace, targetUserId, "vcard", entries, actorContext, []);
     },
     async importTable(workspace, targetUserId, rows, actorContext) {
-      const { entries: tableEntries, warnings } = parseContactsTable(rows, { maxContacts: EXPORT_IMPORT_MAX_CONTACTS_PER_FILE });
+      const { entries: tableEntries, warnings } = parseContactsTable(rows, {
+        maxContacts: EXPORT_IMPORT_MAX_CONTACTS_PER_FILE,
+      });
       const entries = tableEntries.map((row) => ({
         source: row.source,
         details: {

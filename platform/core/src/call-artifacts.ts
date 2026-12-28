@@ -1,23 +1,47 @@
+import { parkedItemSchema } from "./call-agenda.ts";
+import type { ParkedItem } from "./call-agenda.ts";
+import { callOpenQuestionSchema, liveTranscriptSourceSchema, transcriptSources } from "./call-agent.ts";
+import type { CallOpenQuestion, LiveTranscriptSource } from "./call-agent.ts";
+import type { ArtifactRole, TrackSource, Transitions } from "./call.ts";
 import type { JsonSchema } from "./capability.ts";
 import type { ResourceRef } from "./resource.ts";
-import type { ArtifactRole, TrackSource, Transitions } from "./call.ts";
-import { parkedItemSchema, type ParkedItem } from "./call-agenda.ts";
-import { callOpenQuestionSchema, liveTranscriptSourceSchema, transcriptSources, type CallOpenQuestion, type LiveTranscriptSource } from "./call-agent.ts";
 
 /** Durable artifact identities and source revisions (RTC-014, RTC-027). A reference grants no access. */
-export const recordingTranscriptionStates = ["follows", "not_configured", "not_for_partial", "not_requested", "queue_full"] as const;
-export const recordingStates = ["requested", "starting", "recording", "finalizing", "ready", "partial", "failed"] as const;
+export const recordingTranscriptionStates = [
+  "follows",
+  "not_configured",
+  "not_for_partial",
+  "not_requested",
+  "queue_full",
+] as const;
+export const recordingStates = [
+  "requested",
+  "starting",
+  "recording",
+  "finalizing",
+  "ready",
+  "partial",
+  "failed",
+] as const;
 export type RecordingState = (typeof recordingStates)[number];
 export const recordingTransitions: Transitions<RecordingState> = {
-  requested: ["starting", "failed"], starting: ["recording", "failed"],
-  recording: ["finalizing", "partial", "failed"], finalizing: ["ready", "partial", "failed"],
-  ready: [], partial: [], failed: [],
+  requested: ["starting", "failed"],
+  starting: ["recording", "failed"],
+  recording: ["finalizing", "partial", "failed"],
+  finalizing: ["ready", "partial", "failed"],
+  ready: [],
+  partial: [],
+  failed: [],
 };
 export const processingStates = ["queued", "running", "ready", "partial", "failed", "cancelled"] as const;
 export type ProcessingState = (typeof processingStates)[number];
 export const processingTransitions: Transitions<ProcessingState> = {
-  queued: ["running", "cancelled", "failed"], running: ["ready", "partial", "cancelled", "failed"],
-  ready: [], partial: [], failed: [], cancelled: [],
+  queued: ["running", "cancelled", "failed"],
+  running: ["ready", "partial", "cancelled", "failed"],
+  ready: [],
+  partial: [],
+  failed: [],
+  cancelled: [],
 };
 export const recordingModes = ["audio", "tracks", "composed"] as const;
 /** Video and shared-screen recording quality: standard 720p, high 1080p, or high-detail shared screen (BP27). */
@@ -143,7 +167,12 @@ function object(properties: Record<string, JsonSchema>, required: string[] = Obj
 /** The native document is made from this checked source; no meeting text travels in a queued command. */
 export const minutesDocumentCommand = {
   id: "office.minutes.create",
-  input: { type: "object", properties: { summary: { ...id, maxLength: 256 }, expectedRevision: { type: "integer", minimum: 1 } }, required: ["summary", "expectedRevision"], additionalProperties: false },
+  input: {
+    type: "object",
+    properties: { summary: { ...id, maxLength: 256 }, expectedRevision: { type: "integer", minimum: 1 } },
+    required: ["summary", "expectedRevision"],
+    additionalProperties: false,
+  },
   output: object({ file: id }),
 } as const;
 export type MinutesDocumentRequest = { summary: string; expectedRevision: number };
@@ -158,61 +187,164 @@ export const proposeMinutesTodos = {
 /** A one-time request for the organizer's notes from an existing, announced recording. */
 export const recordingNotesCommand = {
   id: "minutes.recording.request",
-  input: { type: "object", properties: { call: { ...id, maxLength: 256 }, recording: { ...id, maxLength: 256 } }, required: ["call", "recording"], additionalProperties: false },
+  input: {
+    type: "object",
+    properties: { call: { ...id, maxLength: 256 }, recording: { ...id, maxLength: 256 } },
+    required: ["call", "recording"],
+    additionalProperties: false,
+  },
   output: object({ task: id }),
 } as const;
-export interface RecordingNotesRequest { call: string; recording: string }
+export interface RecordingNotesRequest {
+  call: string;
+  recording: string;
+}
 
 const array = (items: JsonSchema) => ({ type: "array", items });
-const resource = object({ workspace: id, type: id, id, source: object({ connection: id, id }) }, ["workspace", "type", "id"]);
+const resource = object({ workspace: id, type: id, id, source: object({ connection: id, id }) }, [
+  "workspace",
+  "type",
+  "id",
+]);
 const span = { startMs: number, endMs: number };
-export const recordingSchema = object({
-  id, callId: id, mode: { enum: recordingModes }, quality: { enum: recordingQualities }, state: { enum: recordingStates }, manifestRef: resource,
-  timeline: object({ startedAt: number, durationMs: number, gaps: array(object(span)) }, ["startedAt", "gaps"]), revision: number,
-}, ["id", "callId", "mode", "state", "timeline", "revision"]);
-const passageEvidence = object({
-  model: id, marks: array({ enum: transcriptMarks }),
-  whisper: object({ avg_logprob: { type: "number" }, no_speech_prob: { type: "number", minimum: 0, maximum: 1 } }, []),
-}, ["model"]);
-const transcriptSegments = array(object({ evidence: passageEvidence, segmentId: id, sourceTrack: id, sourceSegment: number, ...span, speaker: object({ endpointId: id, label: id, confirmedUserId: id }, []), text, language: id }, ["segmentId", "sourceTrack", "startMs", "endMs", "speaker", "text", "language"]));
+export const recordingSchema = object(
+  {
+    id,
+    callId: id,
+    mode: { enum: recordingModes },
+    quality: { enum: recordingQualities },
+    state: { enum: recordingStates },
+    manifestRef: resource,
+    timeline: object({ startedAt: number, durationMs: number, gaps: array(object(span)) }, ["startedAt", "gaps"]),
+    revision: number,
+  },
+  ["id", "callId", "mode", "state", "timeline", "revision"],
+);
+const passageEvidence = object(
+  {
+    model: id,
+    marks: array({ enum: transcriptMarks }),
+    whisper: object(
+      { avg_logprob: { type: "number" }, no_speech_prob: { type: "number", minimum: 0, maximum: 1 } },
+      [],
+    ),
+  },
+  ["model"],
+);
+const transcriptSegments = array(
+  object(
+    {
+      evidence: passageEvidence,
+      segmentId: id,
+      sourceTrack: id,
+      sourceSegment: number,
+      ...span,
+      speaker: object({ endpointId: id, label: id, confirmedUserId: id }, []),
+      text,
+      language: id,
+    },
+    ["segmentId", "sourceTrack", "startMs", "endMs", "speaker", "text", "language"],
+  ),
+);
 export const searchTranscript = {
   id: "transcription.transcript.search",
-  input: { type: "object", properties: {
-    transcript: { ...id, maxLength: 256 }, revision: { type: "integer", minimum: 1 },
-    query: { type: "string", minLength: 1, maxLength: 500 }, cursor: { type: "string", minLength: 1, maxLength: 1024 }, limit: { type: "integer", minimum: 1, maximum: 50 },
-  }, required: ["transcript", "revision", "query"], additionalProperties: false },
+  input: {
+    type: "object",
+    properties: {
+      transcript: { ...id, maxLength: 256 },
+      revision: { type: "integer", minimum: 1 },
+      query: { type: "string", minLength: 1, maxLength: 500 },
+      cursor: { type: "string", minLength: 1, maxLength: 1024 },
+      limit: { type: "integer", minimum: 1, maximum: 50 },
+    },
+    required: ["transcript", "revision", "query"],
+    additionalProperties: false,
+  },
   output: object({ revision: number, segments: transcriptSegments, nextCursor: id }, ["revision", "segments"]),
 } as const;
-export const transcriptDriveFileSchema = object({
-  file: id, folder: id, name: text, at: number,
-}, ["file", "name", "at"]);
+export const transcriptDriveFileSchema = object(
+  {
+    file: id,
+    folder: id,
+    name: text,
+    at: number,
+  },
+  ["file", "name", "at"],
+);
 export const transcriptSchema: JsonSchema = {
-  ...object({
-    id, source: { enum: [...transcriptSources] }, recordingRef: resource, liveSource: liveTranscriptSourceSchema,
-    sourceRevision: number, state: { enum: processingStates }, language: id, revision: number,
-    segments: transcriptSegments,
-    originalRevision: number, latestRevision: number, edited: object({ by: id, at: number }),
-    driveFile: transcriptDriveFileSchema,
-    you: object({ export: { type: "boolean" }, edit: { type: "boolean" } }, ["export"]),
-  }, ["id", "sourceRevision", "state", "language", "revision", "segments"]),
+  ...object(
+    {
+      id,
+      source: { enum: [...transcriptSources] },
+      recordingRef: resource,
+      liveSource: liveTranscriptSourceSchema,
+      sourceRevision: number,
+      state: { enum: processingStates },
+      language: id,
+      revision: number,
+      segments: transcriptSegments,
+      originalRevision: number,
+      latestRevision: number,
+      edited: object({ by: id, at: number }),
+      driveFile: transcriptDriveFileSchema,
+      you: object({ export: { type: "boolean" }, edit: { type: "boolean" } }, ["export"]),
+    },
+    ["id", "sourceRevision", "state", "language", "revision", "segments"],
+  ),
   anyOf: [{ required: ["recordingRef"] }, { required: ["liveSource"] }],
 };
-export const summarySchema = object({
-  modelAccessDenied: { const: true },
-  id, transcriptRef: resource, sourceRevision: number, state: { enum: processingStates }, revision: number, documentRef: resource, you: object({ edit: { type: "boolean" }, export: { type: "boolean" }, createDocument: { type: "boolean" }, proposeTodos: { type: "boolean" }, shareEvidence: { type: "boolean" } }, ["edit", "export"]),
-  structuredResult: array(object({
-    kind: { enum: ["topic", "decision", "disagreement", "action"] }, text, assigneeId: id, dueDate: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
-    suggestedOwner: object({ name: id, segmentId: id, user: id }, ["name", "segmentId"]), ownerCleared: { type: "boolean" }, dueCleared: { type: "boolean" }, todo: id,
-    actionSlot: { type: "integer", minimum: 0 },
-    suggestedDue: object({ phrase: { type: "string", minLength: 1, maxLength: 160 }, segmentId: id, date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" } }, ["phrase", "segmentId"]),
-    confirmedInMeeting: { type: "boolean" },
-    acceptedInMeeting: { type: "boolean" },
-    edited: object({ by: id, at: number }),
-    evidence: { ...array(object({ transcriptRevision: number, segmentId: id, ...span })), minItems: 1 },
-  }, ["kind", "text", "evidence"])),
-  parkedItems: array(parkedItemSchema),
-  openQuestions: array(callOpenQuestionSchema),
-}, ["id", "transcriptRef", "sourceRevision", "state", "revision", "structuredResult"]);
+export const summarySchema = object(
+  {
+    modelAccessDenied: { const: true },
+    id,
+    transcriptRef: resource,
+    sourceRevision: number,
+    state: { enum: processingStates },
+    revision: number,
+    documentRef: resource,
+    you: object(
+      {
+        edit: { type: "boolean" },
+        export: { type: "boolean" },
+        createDocument: { type: "boolean" },
+        proposeTodos: { type: "boolean" },
+        shareEvidence: { type: "boolean" },
+      },
+      ["edit", "export"],
+    ),
+    structuredResult: array(
+      object(
+        {
+          kind: { enum: ["topic", "decision", "disagreement", "action"] },
+          text,
+          assigneeId: id,
+          dueDate: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+          suggestedOwner: object({ name: id, segmentId: id, user: id }, ["name", "segmentId"]),
+          ownerCleared: { type: "boolean" },
+          dueCleared: { type: "boolean" },
+          todo: id,
+          actionSlot: { type: "integer", minimum: 0 },
+          suggestedDue: object(
+            {
+              phrase: { type: "string", minLength: 1, maxLength: 160 },
+              segmentId: id,
+              date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+            },
+            ["phrase", "segmentId"],
+          ),
+          confirmedInMeeting: { type: "boolean" },
+          acceptedInMeeting: { type: "boolean" },
+          edited: object({ by: id, at: number }),
+          evidence: { ...array(object({ transcriptRevision: number, segmentId: id, ...span })), minItems: 1 },
+        },
+        ["kind", "text", "evidence"],
+      ),
+    ),
+    parkedItems: array(parkedItemSchema),
+    openQuestions: array(callOpenQuestionSchema),
+  },
+  ["id", "transcriptRef", "sourceRevision", "state", "revision", "structuredResult"],
+);
 
 /*
  * A recording in detail (R5; RTC-037 to RTC-042): its separate tracks on one timeline, the marks that explain it, the
@@ -222,7 +354,19 @@ export const summarySchema = object({
  */
 
 /** What a recording mark says happened: the timeline's own events, kept with the track and epoch they concern. */
-export const recordingMarkKinds = ["started", "joined", "left", "muted", "unmuted", "epoch", "interrupted", "stopped", "notes", "privateNotes", "video"] as const;
+export const recordingMarkKinds = [
+  "started",
+  "joined",
+  "left",
+  "muted",
+  "unmuted",
+  "epoch",
+  "interrupted",
+  "stopped",
+  "notes",
+  "privateNotes",
+  "video",
+] as const;
 export interface RecordingMark {
   atMs: number;
   kind: (typeof recordingMarkKinds)[number];
@@ -232,7 +376,14 @@ export interface RecordingMark {
   epoch?: number;
   detail?: string;
 }
-export interface RecordingSegmentView { index: number; startMs: number; endMs: number; state: "valid" | "interrupted" | "invalid"; reason?: string; object?: string }
+export interface RecordingSegmentView {
+  index: number;
+  startMs: number;
+  endMs: number;
+  state: "valid" | "interrupted" | "invalid";
+  reason?: string;
+  object?: string;
+}
 /**
  * One source on the timeline. Its origin is a device of an account, and says nothing of who spoke (RTC-016, RTC-039).
  * `sourceTrack` is the original track's id in the call; a track published again after its media was placed again is
@@ -260,7 +411,14 @@ export interface RecordingTrack {
   reason?: string;
 }
 /** A delivered file of a recording. It is read only through the workspace, which asks for the right every time (RTC-041). */
-export interface RecordingObject { name: string; track?: string; mediaType: string; size: number; sha256: string; durationMs: number }
+export interface RecordingObject {
+  name: string;
+  track?: string;
+  mediaType: string;
+  size: number;
+  sha256: string;
+  durationMs: number;
+}
 export interface RecordingView extends Recording {
   workspace: string;
   origin: { type: string; id: string };
@@ -293,7 +451,16 @@ export interface RecordingView extends Recording {
 /** Whether a call is being recorded, as everyone in it sees it, without any right on the recording (RTC-037). */
 export interface CallRecordingStatus {
   call: string;
-  recording?: { id: string; notes?: boolean; state: RecordingState; mode: (typeof recordingModes)[number]; quality?: RecordingQuality; startedAt?: number; startedBy: { id: string; name: string }; startedByAgent?: { id: string; name: string; delegation?: string } };
+  recording?: {
+    id: string;
+    notes?: boolean;
+    state: RecordingState;
+    mode: (typeof recordingModes)[number];
+    quality?: RecordingQuality;
+    startedAt?: number;
+    startedBy: { id: string; name: string };
+    startedByAgent?: { id: string; name: string; delegation?: string };
+  };
   /** What the caller may do now, and why not. */
   start: { allowed: boolean; reason?: string };
   stop: { allowed: boolean; reason?: string };
@@ -301,26 +468,120 @@ export interface CallRecordingStatus {
 }
 
 const span2 = object({ startMs: number, endMs: number });
-const trackSchema = object({
-  id, sourceTrack: id, source: { enum: ["microphone", "camera", "screen", "screen-audio"] }, kind: { enum: ["audio", "video"] }, participant: id,
-  user: object({ id, name: text }), endpoint: id, mediaEpoch: number, offsetMs: number, endMs: number,
-  state: { enum: ["pending", "receiving", "ended", "failed"] }, codec: object({ mimeType: id, clockRate: number, channels: number }, ["mimeType", "clockRate"]),
-  segments: array(object({ index: number, startMs: number, endMs: number, state: { enum: ["valid", "interrupted", "invalid"] }, reason: text, object: id }, ["index", "startMs", "endMs", "state"])),
-  gaps: array(span2), object: id, reason: text,
-}, ["id", "sourceTrack", "source", "kind", "participant", "user", "endpoint", "mediaEpoch", "state", "segments", "gaps"]);
+const trackSchema = object(
+  {
+    id,
+    sourceTrack: id,
+    source: { enum: ["microphone", "camera", "screen", "screen-audio"] },
+    kind: { enum: ["audio", "video"] },
+    participant: id,
+    user: object({ id, name: text }),
+    endpoint: id,
+    mediaEpoch: number,
+    offsetMs: number,
+    endMs: number,
+    state: { enum: ["pending", "receiving", "ended", "failed"] },
+    codec: object({ mimeType: id, clockRate: number, channels: number }, ["mimeType", "clockRate"]),
+    segments: array(
+      object(
+        {
+          index: number,
+          startMs: number,
+          endMs: number,
+          state: { enum: ["valid", "interrupted", "invalid"] },
+          reason: text,
+          object: id,
+        },
+        ["index", "startMs", "endMs", "state"],
+      ),
+    ),
+    gaps: array(span2),
+    object: id,
+    reason: text,
+  },
+  ["id", "sourceTrack", "source", "kind", "participant", "user", "endpoint", "mediaEpoch", "state", "segments", "gaps"],
+);
 const startedByAgentSchema = object({ id, name: text, delegation: id }, ["id", "name"]);
-export const recordingViewSchema = object({
-  ...((recordingSchema as { properties: Record<string, JsonSchema> }).properties),
-  workspace: id, origin: object({ type: id, id }), title: text, startedBy: object({ id, name: text }), startedByAgent: startedByAgentSchema, requestedAt: number, endedAt: number, reason: text,
-  encryption: { const: "transport" }, tracks: array(trackSchema),
-  marks: array(object({ atMs: number, kind: { enum: recordingMarkKinds }, track: id, epoch: number, detail: text }, ["atMs", "kind"])),
-  objects: array(object({ name: id, track: id, mediaType: id, size: number, sha256: id, durationMs: number }, ["name", "mediaType", "size", "sha256", "durationMs"])),
-  task: id, transcription: { enum: [...recordingTranscriptionStates] },
-  drive: object({ file: id, owner: id, scheduled: { type: "boolean" } }, ["file", "owner", "scheduled"]),
-  you: object({ role: { enum: ["viewer", "editor", "manager", "owner"] }, read: { type: "boolean" }, export: { type: "boolean" }, share: { type: "boolean" }, delete: { type: "boolean" } }, ["read", "export", "share", "delete"]),
-}, ["id", "callId", "mode", "state", "timeline", "revision", "workspace", "origin", "startedBy", "requestedAt", "encryption", "tracks", "marks", "objects", "you"]);
+export const recordingViewSchema = object(
+  {
+    ...(recordingSchema as { properties: Record<string, JsonSchema> }).properties,
+    workspace: id,
+    origin: object({ type: id, id }),
+    title: text,
+    startedBy: object({ id, name: text }),
+    startedByAgent: startedByAgentSchema,
+    requestedAt: number,
+    endedAt: number,
+    reason: text,
+    encryption: { const: "transport" },
+    tracks: array(trackSchema),
+    marks: array(
+      object({ atMs: number, kind: { enum: recordingMarkKinds }, track: id, epoch: number, detail: text }, [
+        "atMs",
+        "kind",
+      ]),
+    ),
+    objects: array(
+      object({ name: id, track: id, mediaType: id, size: number, sha256: id, durationMs: number }, [
+        "name",
+        "mediaType",
+        "size",
+        "sha256",
+        "durationMs",
+      ]),
+    ),
+    task: id,
+    transcription: { enum: [...recordingTranscriptionStates] },
+    drive: object({ file: id, owner: id, scheduled: { type: "boolean" } }, ["file", "owner", "scheduled"]),
+    you: object(
+      {
+        role: { enum: ["viewer", "editor", "manager", "owner"] },
+        read: { type: "boolean" },
+        export: { type: "boolean" },
+        share: { type: "boolean" },
+        delete: { type: "boolean" },
+      },
+      ["read", "export", "share", "delete"],
+    ),
+  },
+  [
+    "id",
+    "callId",
+    "mode",
+    "state",
+    "timeline",
+    "revision",
+    "workspace",
+    "origin",
+    "startedBy",
+    "requestedAt",
+    "encryption",
+    "tracks",
+    "marks",
+    "objects",
+    "you",
+  ],
+);
 const permission = object({ allowed: { type: "boolean" }, reason: text }, ["allowed"]);
-export const callRecordingStatusSchema = object({
-  call: id, recording: object({ id, notes: { type: "boolean" }, state: { enum: recordingStates }, mode: { enum: recordingModes }, quality: { enum: recordingQualities }, startedAt: number, startedBy: object({ id, name: text }), startedByAgent: startedByAgentSchema }, ["id", "state", "mode", "startedBy"]),
-  start: permission, stop: permission, encryption: { const: "transport" },
-}, ["call", "start", "stop", "encryption"]);
+export const callRecordingStatusSchema = object(
+  {
+    call: id,
+    recording: object(
+      {
+        id,
+        notes: { type: "boolean" },
+        state: { enum: recordingStates },
+        mode: { enum: recordingModes },
+        quality: { enum: recordingQualities },
+        startedAt: number,
+        startedBy: object({ id, name: text }),
+        startedByAgent: startedByAgentSchema,
+      },
+      ["id", "state", "mode", "startedBy"],
+    ),
+    start: permission,
+    stop: permission,
+    encryption: { const: "transport" },
+  },
+  ["call", "start", "stop", "encryption"],
+);

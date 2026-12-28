@@ -3,10 +3,12 @@ export default {
   "mail.access.appPasswords.copy": "Kopieren",
   "mail.access.appPasswords.createButton": "Passwort erstellen",
   "mail.access.appPasswords.creating": "Wird erstellt…",
-  "mail.access.appPasswords.disabledNote": "Da der externe Zugriff per IMAP und POP deaktiviert ist, können keine App-Passwörter erstellt werden.",
+  "mail.access.appPasswords.disabledNote":
+    "Da der externe Zugriff per IMAP und POP deaktiviert ist, können keine App-Passwörter erstellt werden.",
   "mail.access.appPasswords.empty": "Es wurden keine App-Passwörter erstellt.",
   "mail.access.appPasswords.heading": "App-Passwörter",
-  "mail.access.appPasswords.help": "Erstellen Sie ein eigenes Passwort für Apple Mail, Thunderbird oder eine andere externe E-Mail-App. Es wird nur einmal angezeigt.",
+  "mail.access.appPasswords.help":
+    "Erstellen Sie ein eigenes Passwort für Apple Mail, Thunderbird oder eine andere externe E-Mail-App. Es wird nur einmal angezeigt.",
   "mail.access.appPasswords.nameLabel": "Bezeichnung für Client oder Gerät",
   "mail.access.appPasswords.namePlaceholder": "MacBook Mail, Thunderbird…",
   "mail.access.appPasswords.prefix": "Präfix: {prefix}",
@@ -14,7 +16,8 @@ export default {
   "mail.access.appPasswords.secretBanner": "Kopieren Sie dieses App-Passwort jetzt. Es wird nicht erneut angezeigt.",
   "mail.access.disabled": "Vom Administrator deaktiviert",
   "mail.access.enabled": "Zulässig",
-  "mail.access.help": "Verbindungsdaten für externe E-Mail-Programme, die auf {mailbox} zugreifen. Verwenden Sie bei aktivierter Zwei-Faktor-Authentifizierung ein App-Passwort.",
+  "mail.access.help":
+    "Verbindungsdaten für externe E-Mail-Programme, die auf {mailbox} zugreifen. Verwenden Sie bei aktivierter Zwei-Faktor-Authentifizierung ein App-Passwort.",
   "mail.access.hostNotSet": "Auf dem Mailserver konfiguriert",
   "mail.access.imapDisabledNote": "Der Administrator Ihrer Organisation hat den externen IMAP-Zugriff deaktiviert.",
   "mail.access.imapHeading": "IMAP (Posteingang)",
@@ -29,11 +32,13 @@ export default {
   "mail.add.close": "Schließen",
   "mail.add.delegated": "An Sie delegiertes Gmail-Postfach",
   "mail.add.delegatedAddress": "Delegiertes Postfach",
-  "mail.add.delegatedHint": "Gmail prüft, ob der Inhaber das Postfach an Sie delegiert hat und Sie die Delegierung angenommen haben. Sie dürfen Nachrichten im Rahmen der Gmail-Berechtigungen lesen, senden und löschen. Bei Ihren Nachrichten werden Sie als Absender angezeigt.",
+  "mail.add.delegatedHint":
+    "Gmail prüft, ob der Inhaber das Postfach an Sie delegiert hat und Sie die Delegierung angenommen haben. Sie dürfen Nachrichten im Rahmen der Gmail-Berechtigungen lesen, senden und löschen. Bei Ihren Nachrichten werden Sie als Absender angezeigt.",
   "mail.add.detectedProvider": "{provider} erkannt",
   "mail.add.finding": "Gemeinsame Postfächer werden gesucht…",
   "mail.add.found": "Verfügbare gemeinsame Postfächer",
-  "mail.add.foundNone": "Sie haben auf keines der von Ihrer Organisation angegebenen gemeinsamen Postfächer Zugriff. Geben Sie eine Adresse ein.",
+  "mail.add.foundNone":
+    "Sie haben auf keines der von Ihrer Organisation angegebenen gemeinsamen Postfächer Zugriff. Geben Sie eine Adresse ein.",
   "mail.add.gmail": "Gmail",
   "mail.add.host": "Server",
   "mail.add.imap": "Anderer E-Mail-Dienst (IMAP)",
@@ -45,11 +50,13 @@ export default {
   "mail.add.name": "Name",
   "mail.add.none": "Keine (nur dieser Computer)",
   "mail.add.notOffered": "Ihre Organisation bietet diese Option nicht an.",
-  "mail.add.oauthHint": "Sie melden sich auf der Anmeldeseite Ihrer Organisation an. Der Arbeitsbereich speichert die Anmeldeinformationen verschlüsselt und hat nie Zugriff auf Ihr Passwort.",
+  "mail.add.oauthHint":
+    "Sie melden sich auf der Anmeldeseite Ihrer Organisation an. Der Arbeitsbereich speichert die Anmeldeinformationen verschlüsselt und hat nie Zugriff auf Ihr Passwort.",
   "mail.add.open": "Öffnen",
   "mail.add.opened": "In Ihrem Menü",
   "mail.add.password": "App-Passwort",
-  "mail.add.passwordHint": "Verwenden Sie ein von Ihrem E-Mail-Dienst erstelltes App-Passwort. Es wird verschlüsselt auf dem Server gespeichert und nie wieder angezeigt.",
+  "mail.add.passwordHint":
+    "Verwenden Sie ein von Ihrem E-Mail-Dienst erstelltes App-Passwort. Es wird verschlüsselt auf dem Server gespeichert und nie wieder angezeigt.",
   "mail.add.port": "Port",
   "mail.add.presets": "Gängige E-Mail-Anbieter",
   "mail.add.reconnect": "Erneut verbinden",
@@ -68,27 +75,33 @@ export default {
   "mail.add.user": "Benutzername",
   "mail.admin.access.allowImap": "Externe IMAP-Clients zulassen",
   "mail.admin.access.allowPop": "Externe POP3-Clients zulassen",
-  "mail.admin.access.hint": "Legen Sie fest, ob Mitglieder der Organisation externe E-Mail-Clients per IMAP oder POP3 verbinden dürfen.",
+  "mail.admin.access.hint":
+    "Legen Sie fest, ob Mitglieder der Organisation externe E-Mail-Clients per IMAP oder POP3 verbinden dürfen.",
   "mail.admin.access.ports": "Standardports: IMAP {imapPort} (TLS), POP3 {popPort} (TLS), SMTP {smtpPort} (STARTTLS).",
   "mail.admin.access.title": "POP- und IMAP-Zugriff",
   "mail.admin.accounts": "{count, plural, one {# Konto} other {# Konten}}",
   "mail.admin.add": "Hinzufügen",
   "mail.admin.addMember": "Mitglied mit Leserechten hinzufügen",
   "mail.admin.address": "Adresse",
-  "mail.admin.addressHint": "Adresse, über die der Server des Arbeitsbereichs den Mailserver erreicht. Die Anmeldedaten verbleiben auf dem Server und werden nie angezeigt.",
+  "mail.admin.addressHint":
+    "Adresse, über die der Server des Arbeitsbereichs den Mailserver erreicht. Die Anmeldedaten verbleiben auf dem Server und werden nie angezeigt.",
   "mail.admin.advanced": "Verbindungsanleitung und lokaler Test",
   "mail.admin.aliases.add": "Alias hinzufügen",
   "mail.admin.aliases.added": "Alias hinzugefügt.",
   "mail.admin.aliases.alias": "Aliasadresse",
-  "mail.admin.aliases.hint": "Weitere Adressen Ihrer Domain, die Nachrichten direkt an das Hauptpostfach eines Mitglieds zustellen.",
+  "mail.admin.aliases.hint":
+    "Weitere Adressen Ihrer Domain, die Nachrichten direkt an das Hauptpostfach eines Mitglieds zustellen.",
   "mail.admin.aliases.remove": "Entfernen",
   "mail.admin.aliases.removed": "Alias entfernt.",
   "mail.admin.aliases.target": "Zielpostfach",
   "mail.admin.aliases.title": "Postfach-Aliasse",
   "mail.admin.allDepartments": "Alle sichtbaren Abteilungen",
-  "mail.admin.alreadyMember": "Diese Person ist bereits Mitglied des Postfachs. Bearbeiten Sie ihre Berechtigungen in der Mitgliederliste.",
-  "mail.admin.appleGuide": "Lassen Sie {imap} und {smtp} zu. Wählen Sie in „E-Mail“ erst „Anderer E-Mail-Dienst (IMAP)“, dann iCloud Mail und geben Sie ein anwendungsspezifisches Passwort ein.",
-  "mail.admin.askForDomain": "Bitten Sie einen Domainadministrator, die Domain hinzuzufügen und Ihnen den TXT-Eintrag mitzuteilen.",
+  "mail.admin.alreadyMember":
+    "Diese Person ist bereits Mitglied des Postfachs. Bearbeiten Sie ihre Berechtigungen in der Mitgliederliste.",
+  "mail.admin.appleGuide":
+    "Lassen Sie {imap} und {smtp} zu. Wählen Sie in „E-Mail“ erst „Anderer E-Mail-Dienst (IMAP)“, dann iCloud Mail und geben Sie ein anwendungsspezifisches Passwort ein.",
+  "mail.admin.askForDomain":
+    "Bitten Sie einen Domainadministrator, die Domain hinzuzufügen und Ihnen den TXT-Eintrag mitzuteilen.",
   "mail.admin.check.domains": "Nur die Demo-Domain",
   "mail.admin.check.outside": "E-Mails an andere Domains abgelehnt",
   "mail.admin.check.receive": "Bob empfängt die E-Mail",
@@ -100,11 +113,13 @@ export default {
   "mail.admin.chooseSender": "Dienstkonto auswählen",
   "mail.admin.connect": "Vorhandenen Mailserver verbinden",
   "mail.admin.connected": "Verbunden",
-  "mail.admin.connected.hint": "Vorhandene Postfächer bei Gmail, Microsoft 365 oder auf Servern, die über IMAP und SMTP erreichbar sind. Legen Sie unten die Anwendungen der Organisation und die zulässigen Server fest.",
+  "mail.admin.connected.hint":
+    "Vorhandene Postfächer bei Gmail, Microsoft 365 oder auf Servern, die über IMAP und SMTP erreichbar sind. Legen Sie unten die Anwendungen der Organisation und die zulässigen Server fest.",
   "mail.admin.connected.title": "Von Mitgliedern verbundene Postfächer",
   "mail.admin.connectedMailboxes": "Verbundene Postfächer",
   "mail.admin.connectHint": "Eine bereits von der Organisation betriebene Instanz, die über HTTPS erreichbar ist.",
-  "mail.admin.connectHow": "Setzen Sie „Mailserver“ unten auf „Verbunden“ und geben Sie anschließend Adresse, Administrator und geheimen Schlüssel ein.",
+  "mail.admin.connectHow":
+    "Setzen Sie „Mailserver“ unten auf „Verbunden“ und geben Sie anschließend Adresse, Administrator und geheimen Schlüssel ein.",
   "mail.admin.createMailbox": "Postfach erstellen und zuweisen",
   "mail.admin.createShared": "Gemeinsames Postfach erstellen",
   "mail.admin.deliverability.checking": "DNS wird geprüft…",
@@ -122,14 +137,17 @@ export default {
   "mail.admin.deliverability.domainPlaceholder": "example.com",
   "mail.admin.deliverability.domainSelect": "Domain der Organisation",
   "mail.admin.deliverability.fix": "Lösung: {tip}",
-  "mail.admin.deliverability.hint": "Prüfen Sie die DNS-Einträge für Ihre Zustellmethode und senden Sie eine Testnachricht.",
+  "mail.admin.deliverability.hint":
+    "Prüfen Sie die DNS-Einträge für Ihre Zustellmethode und senden Sie eine Testnachricht.",
   "mail.admin.deliverability.mailHost": "Mailserver-Host (optional)",
   "mail.admin.deliverability.mailHostPlaceholder": "mail.example.com",
   "mail.admin.deliverability.outboundIp": "Ausgehende IP-Adresse (optional)",
   "mail.admin.deliverability.outboundIpPlaceholder": "198.51.101.25",
-  "mail.admin.deliverability.preflightNote": "DNS: {count, plural, one {# Eintrag ist} other {# Einträge sind}} zu prüfen. Prüfen Sie die Zustellung im Posteingang des Empfängers.",
+  "mail.admin.deliverability.preflightNote":
+    "DNS: {count, plural, one {# Eintrag ist} other {# Einträge sind}} zu prüfen. Prüfen Sie die Zustellung im Posteingang des Empfängers.",
   "mail.admin.deliverability.recommended": "Empfohlen",
-  "mail.admin.deliverability.recordsHint": "Kopieren Sie diese Einträge in die Einstellungen Ihres DNS-Anbieters. Prüfen Sie die aktuellen DNS-Einträge, sobald die Änderungen überall wirksam sind.",
+  "mail.admin.deliverability.recordsHint":
+    "Kopieren Sie diese Einträge in die Einstellungen Ihres DNS-Anbieters. Prüfen Sie die aktuellen DNS-Einträge, sobald die Änderungen überall wirksam sind.",
   "mail.admin.deliverability.recordsTable": "Erwartete DNS-Einträge",
   "mail.admin.deliverability.recordsTitle": "Zu veröffentlichende DNS-Einträge",
   "mail.admin.deliverability.refreshRecords": "Erwartete Einträge anzeigen",
@@ -144,7 +162,8 @@ export default {
   "mail.admin.deliverability.status.warn": "Warnung",
   "mail.admin.deliverability.testFrom": "Absenderadresse (optional)",
   "mail.admin.deliverability.testFromPlaceholder": "no-reply@example.com",
-  "mail.admin.deliverability.testSendHint": "Senden Sie eine Diagnosenachricht über Ihren Mailserver oder Ihr Ausgangsgateway, um die Zustellung und die Authentifizierungsheader zu prüfen.",
+  "mail.admin.deliverability.testSendHint":
+    "Senden Sie eine Diagnosenachricht über Ihren Mailserver oder Ihr Ausgangsgateway, um die Zustellung und die Authentifizierungsheader zu prüfen.",
   "mail.admin.deliverability.testSendTitle": "Diagnoseversand",
   "mail.admin.deliverability.testTo": "Empfängeradresse",
   "mail.admin.deliverability.testToPlaceholder": "verify@example.com",
@@ -154,8 +173,10 @@ export default {
   "mail.admin.delivery.before": "Gesendet bis",
   "mail.admin.delivery.find": "Suchen",
   "mail.admin.delivery.from": "Absender",
-  "mail.admin.delivery.hint": "Hier sehen Sie die Zustellung der vom Mailserver der Organisation gesendeten Nachrichten pro Empfänger. Suchvorgänge werden im Auditprotokoll erfasst. Betreff und Nachrichtentext werden nicht gespeichert.",
-  "mail.admin.delivery.kept": "Zustellprotokolle werden {days, plural, one {# Tag} other {# Tage}} aufbewahrt (siehe unten mail.delivery.retentionDays).",
+  "mail.admin.delivery.hint":
+    "Hier sehen Sie die Zustellung der vom Mailserver der Organisation gesendeten Nachrichten pro Empfänger. Suchvorgänge werden im Auditprotokoll erfasst. Betreff und Nachrichtentext werden nicht gespeichert.",
+  "mail.admin.delivery.kept":
+    "Zustellprotokolle werden {days, plural, one {# Tag} other {# Tage}} aufbewahrt (siehe unten mail.delivery.retentionDays).",
   "mail.admin.delivery.messageId": "Message-ID",
   "mail.admin.delivery.nothing": "Keine passenden gesendeten Nachrichten.",
   "mail.admin.delivery.reason": "Serverantwort",
@@ -167,12 +188,14 @@ export default {
   "mail.admin.delivery.updated": "Letzte Änderung",
   "mail.admin.department": "Nach Abteilung filtern",
   "mail.admin.domainAdd": "Fügen Sie unter „Konto › Domains“ Ihre Domain hinzu und kopieren Sie den TXT-Eintrag.",
-  "mail.admin.domainRoute": "Fügen Sie die bestätigte Domain Ihrem Mailserver hinzu und folgen Sie dessen MX-Anleitung. Die Bestätigung der Inhaberschaft allein richtet kein E-Mail-Routing ein.",
+  "mail.admin.domainRoute":
+    "Fügen Sie die bestätigte Domain Ihrem Mailserver hinzu und folgen Sie dessen MX-Anleitung. Die Bestätigung der Inhaberschaft allein richtet kein E-Mail-Routing ein.",
   "mail.admin.domains": "Domains",
   "mail.admin.domainsHint": "Vom Server gehostete E-Mail-Domains.",
   "mail.admin.domainUnverified": "Nicht bestätigt",
   "mail.admin.domainVerified": "Bestätigt",
-  "mail.admin.domainVerify": "Veröffentlichen Sie diesen TXT-Eintrag bei Ihrem DNS-Anbieter. Sobald er sichtbar ist, kehren Sie zu „Domains“ zurück und bestätigen Sie die Domain.",
+  "mail.admin.domainVerify":
+    "Veröffentlichen Sie diesen TXT-Eintrag bei Ihrem DNS-Anbieter. Sobald er sichtbar ist, kehren Sie zu „Domains“ zurück und bestätigen Sie die Domain.",
   "mail.admin.endAll": "Verbindungen von {name} beenden",
   "mail.admin.external.allow": "Externe E-Mail-Konten zulassen",
   "mail.admin.external.lastSynced": "Zuletzt synchronisiert",
@@ -186,7 +209,8 @@ export default {
   "mail.admin.gateway.fromName": "Absendername (optional)",
   "mail.admin.gateway.fromNamePlaceholder": "Workspace Mail",
   "mail.admin.gateway.fromPlaceholder": "no-reply@example.com",
-  "mail.admin.gateway.hint": "Leiten Sie alle externen ausgehenden E-Mails über ein organisationsweites SMTP-Relay-Gateway.",
+  "mail.admin.gateway.hint":
+    "Leiten Sie alle externen ausgehenden E-Mails über ein organisationsweites SMTP-Relay-Gateway.",
   "mail.admin.gateway.host": "Gateway-Host",
   "mail.admin.gateway.hostPlaceholder": "smtp.relay.example.com",
   "mail.admin.gateway.incomplete": "Gateway-Einstellungen unvollständig",
@@ -201,12 +225,15 @@ export default {
   "mail.admin.gateway.title": "Gateway für ausgehende E-Mails",
   "mail.admin.gateway.user": "Benutzername (optional)",
   "mail.admin.give": "Postfach zuweisen",
-  "mail.admin.googleGuide": "Richten Sie den Google OAuth-Client ein und registrieren Sie den folgenden Callback. Anschließend melden sich Mitglieder mit Google an.",
+  "mail.admin.googleGuide":
+    "Richten Sie den Google OAuth-Client ein und registrieren Sie den folgenden Callback. Anschließend melden sich Mitglieder mit Google an.",
   "mail.admin.imapServers": "Zulässige IMAP- und SMTP-Server: {servers}",
   "mail.admin.imapSettings": "iCloud und andere IMAP-Konten",
-  "mail.admin.importScopes": "Erlauben Sie für den Import alter E-Mails {google} in der Google-Anwendung oder die delegierte Berechtigung {microsoft} mit Offlinezugriff in Microsoft Entra.",
+  "mail.admin.importScopes":
+    "Erlauben Sie für den Import alter E-Mails {google} in der Google-Anwendung oder die delegierte Berechtigung {microsoft} mit Offlinezugriff in Microsoft Entra.",
   "mail.admin.incomplete": "Unvollständig eingerichtet",
-  "mail.admin.lead": "Der Mailserver der Organisation nutzt den integrierten E-Mail-Dienst von Open Workspace, auf den nur der Server des Arbeitsbereichs zugreifen kann.",
+  "mail.admin.lead":
+    "Der Mailserver der Organisation nutzt den integrierten E-Mail-Dienst von Open Workspace, auf den nur der Server des Arbeitsbereichs zugreifen kann.",
   "mail.admin.loading": "Wird geladen…",
   "mail.admin.mail.settings.name": "E-Mail",
   "mail.admin.mailbox": "Postfach",
@@ -214,8 +241,10 @@ export default {
   "mail.admin.manage": "Verwalten",
   "mail.admin.manageDomains": "Unternehmensdomains verwalten",
   "mail.admin.membersOf": "Mitglieder von {address}",
-  "mail.admin.microsoftGuide": "Richten Sie die Microsoft-App, den Mandanten und den Callback ein. Die Mitglieder autorisieren anschließend den Zugriff auf ihr Postfach.",
-  "mail.admin.needProvider": "Aktivieren Sie vor dem Verbinden eines Postfachs einen Anbieter und vervollständigen Sie unten dessen Einstellungen.",
+  "mail.admin.microsoftGuide":
+    "Richten Sie die Microsoft-App, den Mandanten und den Callback ein. Die Mitglieder autorisieren anschließend den Zugriff auf ihr Postfach.",
+  "mail.admin.needProvider":
+    "Aktivieren Sie vor dem Verbinden eines Postfachs einen Anbieter und vervollständigen Sie unten dessen Einstellungen.",
   "mail.admin.nextPage": "Nächste Seite",
   "mail.admin.noImapServers": "Noch sind keine IMAP- oder SMTP-Server zugelassen.",
   "mail.admin.noMember": "Keine passenden Mitglieder",
@@ -223,20 +252,24 @@ export default {
   "mail.admin.none": "Keine",
   "mail.admin.notAnswering": "Keine Antwort",
   "mail.admin.notConfigured": "Nicht konfiguriert",
-  "mail.admin.notOffered": "Diese Bereitstellung bietet keine selbst gehosteten E-Mails. Die Administratoren können die Funktion mit WORKSPACE_MAIL_SELF_HOSTED aktivieren.",
+  "mail.admin.notOffered":
+    "Diese Bereitstellung bietet keine selbst gehosteten E-Mails. Die Administratoren können die Funktion mit WORKSPACE_MAIL_SELF_HOSTED aktivieren.",
   "mail.admin.notOfferedYet": "Nicht angeboten",
   "mail.admin.offered": "Angeboten",
   "mail.admin.openAdd": "Mein Postfach in „E-Mail“ verbinden",
   "mail.admin.openWebMail": "In Webmail öffnen",
   "mail.admin.passed": "Bestanden",
   "mail.admin.people": "Postfächer der Mitglieder",
-  "mail.admin.peopleHint": "Hier sehen Sie, wem welches Postfach auf dem Mailserver zugewiesen ist. Mitglieder öffnen ihr eigenes Postfach in Webmail und greifen darüber auf gemeinsame Postfächer zu.",
+  "mail.admin.peopleHint":
+    "Hier sehen Sie, wem welches Postfach auf dem Mailserver zugewiesen ist. Mitglieder öffnen ihr eigenes Postfach in Webmail und greifen darüber auf gemeinsame Postfächer zu.",
   "mail.admin.person": "Person",
   "mail.admin.previousPage": "Vorherige Seite",
   "mail.admin.production": "Produktivinstanz einrichten",
   "mail.admin.productionGuide": "Bereitstellungsanleitung öffnen",
-  "mail.admin.productionHint": "Betreiben Sie open-workspace-mail für die Organisation mit einer ans Internet angebundenen Domain.",
-  "mail.admin.productionLater": "Die Bereitstellungsanleitung und Prüfungen für Internet-E-Mails folgen in einem späteren Schritt (E5).",
+  "mail.admin.productionHint":
+    "Betreiben Sie open-workspace-mail für die Organisation mit einer ans Internet angebundenen Domain.",
+  "mail.admin.productionLater":
+    "Die Bereitstellungsanleitung und Prüfungen für Internet-E-Mails folgen in einem späteren Schritt (E5).",
   "mail.admin.provider": "Anbieter",
   "mail.admin.providerBlocked": "Durch eine Organisationsrichtlinie deaktiviert.",
   "mail.admin.providerNeedsApp": "Richten Sie unten die OAuth-Anwendung ein.",
@@ -249,10 +282,12 @@ export default {
   "mail.admin.region": "E-Mails in {region} gespeichert",
   "mail.admin.removeMember": "{name} entfernen",
   "mail.admin.removeShared": "Gemeinsames Postfach entfernen",
-  "mail.admin.requiresServer": "Verbinden Sie einen funktionierenden Mailserver, um die Postfächer der Organisation zu verwalten.",
+  "mail.admin.requiresServer":
+    "Verbinden Sie einen funktionierenden Mailserver, um die Postfächer der Organisation zu verwalten.",
   "mail.admin.retain": "Postfach aufbewahren",
   "mail.admin.retainedDone": "Die Nachfolge kann das aufbewahrte Postfach über das eigene Postfachmenü öffnen.",
-  "mail.admin.retainHelp": "Sperren Sie das ausscheidende Mitglied in der Organisation, deaktivieren Sie die direkte Anmeldung am Postfach, markieren Sie es zur Aufbewahrung und gewähren Sie der Nachfolge nur Lesezugriff.",
+  "mail.admin.retainHelp":
+    "Sperren Sie das ausscheidende Mitglied in der Organisation, deaktivieren Sie die direkte Anmeldung am Postfach, markieren Sie es zur Aufbewahrung und gewähren Sie der Nachfolge nur Lesezugriff.",
   "mail.admin.right.manage": "{name} darf die Mitglieder dieses Postfachs verwalten",
   "mail.admin.right.read": "{name} darf die E-Mails dieses Postfachs lesen",
   "mail.admin.right.sendAs": "{name} darf unter dieser Adresse senden",
@@ -271,7 +306,8 @@ export default {
   "mail.admin.rules.dir.outbound": "Ausgehend",
   "mail.admin.rules.direction": "Richtung",
   "mail.admin.rules.domainPlaceholder": "example.com",
-  "mail.admin.rules.hint": "Vor Zustellung oder Versand werden die Regeln automatisch geprüft, um passende Nachrichten abzulehnen, zu isolieren, weiterzuleiten oder zu kennzeichnen.",
+  "mail.admin.rules.hint":
+    "Vor Zustellung oder Versand werden die Regeln automatisch geprüft, um passende Nachrichten abzulehnen, zu isolieren, weiterzuleiten oder zu kennzeichnen.",
   "mail.admin.rules.match": "Trefferbedingungen",
   "mail.admin.rules.name": "Regelname",
   "mail.admin.rules.senderDomain": "Absenderdomain",
@@ -287,8 +323,10 @@ export default {
   "mail.admin.security.action.reject": "Nachricht ablehnen",
   "mail.admin.security.action.spam": "Im Spamordner zustellen",
   "mail.admin.security.blockExecutables": "Ausführbare Anhänge blockieren (.exe, .bat, .vbs)",
-  "mail.admin.security.hint": "Konfigurieren Sie Spamfilterung, Sperren infizierter Anhänge, Größenlimits für Anhänge (standardmäßig 25 MB ausgehend, 50 MB eingehend) und den vorgeschriebenen Rechtshinweis am Ende jeder ausgehenden Nachricht.",
-  "mail.admin.security.legalHint": "Der Server fügt ihn ausgehenden Nachrichten in Klartext und HTML automatisch hinzu. Absender können ihn nicht entfernen.",
+  "mail.admin.security.hint":
+    "Konfigurieren Sie Spamfilterung, Sperren infizierter Anhänge, Größenlimits für Anhänge (standardmäßig 25 MB ausgehend, 50 MB eingehend) und den vorgeschriebenen Rechtshinweis am Ende jeder ausgehenden Nachricht.",
+  "mail.admin.security.legalHint":
+    "Der Server fügt ihn ausgehenden Nachrichten in Klartext und HTML automatisch hinzu. Absender können ihn nicht entfernen.",
   "mail.admin.security.legalPlaceholder": "Vertraulichkeitshinweis am Ende aller ausgehenden E-Mails…",
   "mail.admin.security.legalSignature": "Verbindlicher Rechtshinweis",
   "mail.admin.security.maxInboundMb": "Maximale Größe eingehender Anhänge (MB)",
@@ -303,7 +341,8 @@ export default {
   "mail.admin.senderAccount": "Dienstkonto",
   "mail.admin.senderAddress": "Eigene Absenderadresse",
   "mail.admin.senders": "Absenderadressen der Organisation",
-  "mail.admin.sendersHint": "Wählen Sie ein eigenes Postfach auf diesem Server. Das Dienstkonto kann neue E-Mails senden, nachdem der Prüfer des Workflows zugestimmt hat.",
+  "mail.admin.sendersHint":
+    "Wählen Sie ein eigenes Postfach auf diesem Server. Das Dienstkonto kann neue E-Mails senden, nachdem der Prüfer des Workflows zugestimmt hat.",
   "mail.admin.server": "Status",
   "mail.admin.serverHint": "Zeigt, ob die Organisation einen Mailserver hat und ob er derzeit antwortet.",
   "mail.admin.settings": "Einstellungen",
@@ -312,34 +351,45 @@ export default {
   "mail.admin.setupServer": "Richten Sie den Dienst ein, der die Postfächer Ihrer Organisation hostet.",
   "mail.admin.shared": "Gemeinsame Postfächer",
   "mail.admin.sharedAddress": "Adresse",
-  "mail.admin.sharedHint": "Mitglieder öffnen Postfächer wie support@ mit ihrem eigenen Konto. Die Rechte zum Lesen, zum Senden unter dieser Adresse und zur Mitgliederverwaltung werden getrennt vergeben.",
+  "mail.admin.sharedHint":
+    "Mitglieder öffnen Postfächer wie support@ mit ihrem eigenen Konto. Die Rechte zum Lesen, zum Senden unter dieser Adresse und zur Mitgliederverwaltung werden getrennt vergeben.",
   "mail.admin.sharedName": "Name",
   "mail.admin.startTest": "Lokalen Test starten",
-  "mail.admin.startTestHint": "Lokaler E-Mail-Test mit Alice und Bob für die Demo-Domain openworkspace.test. Nichts gelangt ins Internet.",
-  "mail.admin.startTestThen": "Führen Sie den Befehl in einem Terminal auf dem Rechner aus, auf dem der Arbeitsbereich läuft. Starten Sie dann den Arbeitsbereich neu. Bei erneuter Ausführung bleiben vorhandene Konten und E-Mails erhalten.",
+  "mail.admin.startTestHint":
+    "Lokaler E-Mail-Test mit Alice und Bob für die Demo-Domain openworkspace.test. Nichts gelangt ins Internet.",
+  "mail.admin.startTestThen":
+    "Führen Sie den Befehl in einem Terminal auf dem Rechner aus, auf dem der Arbeitsbereich läuft. Starten Sie dann den Arbeitsbereich neu. Bei erneuter Ausführung bleiben vorhandene Konten und E-Mails erhalten.",
   "mail.admin.state": "Status",
   "mail.admin.successorMailbox": "Postfach der Nachfolge",
   "mail.admin.tabs.delivery": "Zustellung",
   "mail.admin.tabs.deliveryHelp": "Prüfen Sie Zustellprotokolle und die Konfiguration der Absenderdomain.",
   "mail.admin.tabs.domains": "Domains",
-  "mail.admin.tabs.domainsHelp": "Bestätigen Sie die Inhaberschaft der Domain und prüfen Sie, ob Ihr Mailserver E-Mails für diese Domain annimmt.",
+  "mail.admin.tabs.domainsHelp":
+    "Bestätigen Sie die Inhaberschaft der Domain und prüfen Sie, ob Ihr Mailserver E-Mails für diese Domain annimmt.",
   "mail.admin.tabs.external": "Maildienste",
-  "mail.admin.tabs.externalHelp": "Wählen Sie die Anbieter, die Mitglieder verbinden dürfen. Jedes Mitglied meldet sich in „E-Mail“ beim eigenen Postfach an.",
+  "mail.admin.tabs.externalHelp":
+    "Wählen Sie die Anbieter, die Mitglieder verbinden dürfen. Jedes Mitglied meldet sich in „E-Mail“ beim eigenen Postfach an.",
   "mail.admin.tabs.mailboxes": "Postfächer",
-  "mail.admin.tabs.mailboxesHelp": "Suchen Sie ein Mitglied, um ein Postfach zuzuweisen, gemeinsame Adressen zu verwalten oder E-Mails zu übergeben.",
+  "mail.admin.tabs.mailboxesHelp":
+    "Suchen Sie ein Mitglied, um ein Postfach zuzuweisen, gemeinsame Adressen zu verwalten oder E-Mails zu übergeben.",
   "mail.admin.tabs.migration": "Migration",
-  "mail.admin.tabs.migrationHelp": "Kopieren Sie ältere Nachrichten in die Postfächer der Organisation. Ein persönliches Konto verbinden Sie separat.",
+  "mail.admin.tabs.migrationHelp":
+    "Kopieren Sie ältere Nachrichten in die Postfächer der Organisation. Ein persönliches Konto verbinden Sie separat.",
   "mail.admin.tabs.overview": "Einrichtung",
-  "mail.admin.tabs.overviewHelp": "Legen Sie fest, wie Mitglieder E-Mails erhalten. Verwenden Sie Ihre eigene Domain für die Postfächer der Organisation oder erlauben Sie das Verbinden bestehender Konten.",
+  "mail.admin.tabs.overviewHelp":
+    "Legen Sie fest, wie Mitglieder E-Mails erhalten. Verwenden Sie Ihre eigene Domain für die Postfächer der Organisation oder erlauben Sie das Verbinden bestehender Konten.",
   "mail.admin.tabs.rules": "Routing und Sicherheit",
-  "mail.admin.tabs.rulesHelp": "Legen Sie Zustellregeln, zulässige Clients sowie Filter- und Gateway-Richtlinien für die E-Mails der Organisation fest.",
+  "mail.admin.tabs.rulesHelp":
+    "Legen Sie Zustellregeln, zulässige Clients sowie Filter- und Gateway-Richtlinien für die E-Mails der Organisation fest.",
   "mail.admin.tabs.server": "Mailserver",
-  "mail.admin.tabs.serverHelp": "Wählen Sie einen E-Mail-Dienst und konfigurieren Sie die Verbindung. Kehren Sie zum Testen zu „Einrichtung“ zurück.",
+  "mail.admin.tabs.serverHelp":
+    "Wählen Sie einen E-Mail-Dienst und konfigurieren Sie die Verbindung. Kehren Sie zum Testen zu „Einrichtung“ zurück.",
   "mail.admin.takeAway": "Zuweisung aufheben",
   "mail.admin.test": "Verbindung testen",
   "mail.admin.testing": "Test läuft…",
   "mail.admin.testMailboxes": "Testpostfächer",
-  "mail.admin.testMailboxesHint": "Die Demo-Postfächer sind mit den Administratoren des Arbeitsbereichs verknüpft. Zuerst öffnet sich der Posteingang von Alice.",
+  "mail.admin.testMailboxesHint":
+    "Die Demo-Postfächer sind mit den Administratoren des Arbeitsbereichs verknüpft. Zuerst öffnet sich der Posteingang von Alice.",
   "mail.admin.testResults": "Ergebnisse des Verbindungstests",
   "mail.admin.thisMachine": "Nur auf diesem Rechner.",
   "mail.admin.title": "E-Mail",
@@ -413,18 +463,23 @@ export default {
   "mail.ai.tone.direct": "Direkt",
   "mail.ai.tone.friendly": "Freundlich",
   "mail.ai.tone.professional": "Professionell",
-  "mail.ai.unavailable": "Der KI-Assistent für E-Mail ist nicht verfügbar. Ein Administrator kann ihn unter Verwaltung › Apps › KI-Modelle und Richtlinien aktivieren.",
+  "mail.ai.unavailable":
+    "Der KI-Assistent für E-Mail ist nicht verfügbar. Ein Administrator kann ihn unter Verwaltung › Apps › KI-Modelle und Richtlinien aktivieren.",
   "mail.aiDisclosure.containsAi": "Enthält KI-generierte Inhalte",
   "mail.aiDisclosure.sentByAi": "Von KI erstellt und vom KI-Assistenten gesendet",
-  "mail.aliases.help": "Nachrichten an diese E-Mail-Aliasse werden an {mailbox} zugestellt. Administratoren verwalten Aliasse unter Verwaltung › Apps › E-Mail.",
+  "mail.aliases.help":
+    "Nachrichten an diese E-Mail-Aliasse werden an {mailbox} zugestellt. Administratoren verwalten Aliasse unter Verwaltung › Apps › E-Mail.",
   "mail.aliases.list": "Postfach-Aliasse",
   "mail.aliases.none": "Diesem Postfach sind keine Aliasse zugewiesen.",
   "mail.aliases.title": "Meine Aliasse",
   "mail.anchor.moved": "Diese Textstelle wurde verschoben.",
   "mail.anchor.unavailable.deleted": "Die Quelle ist nicht verfügbar. Diese Nachricht wurde gelöscht.",
-  "mail.anchor.unavailable.notFound": "Die Quelle ist nicht verfügbar. Die zitierte Stelle wurde in dieser Nachricht nicht gefunden.",
-  "mail.anchor.unavailable.unreadable": "Die Quelle ist nicht verfügbar. Sie haben derzeit keine Leseberechtigung für diese Nachricht.",
-  "mail.anchor.unavailable.versionNotRetained": "Die Quelle ist nicht verfügbar. Die angeheftete Version wird nicht mehr aufbewahrt.",
+  "mail.anchor.unavailable.notFound":
+    "Die Quelle ist nicht verfügbar. Die zitierte Stelle wurde in dieser Nachricht nicht gefunden.",
+  "mail.anchor.unavailable.unreadable":
+    "Die Quelle ist nicht verfügbar. Sie haben derzeit keine Leseberechtigung für diese Nachricht.",
+  "mail.anchor.unavailable.versionNotRetained":
+    "Die Quelle ist nicht verfügbar. Die angeheftete Version wird nicht mehr aufbewahrt.",
   "mail.app.mail.description": "E-Mails der Organisation in Unterhaltungen und mit Labels ordnen und durchsuchen.",
   "mail.app.mail.name": "E-Mail",
   "mail.blocked.action.spam": "Spam",
@@ -434,7 +489,8 @@ export default {
   "mail.blocked.blockButton": "Absender blockieren",
   "mail.blocked.blockSender": "{sender} blockieren",
   "mail.blocked.empty": "Sie haben keine Absender blockiert.",
-  "mail.blocked.help": "Nachrichten von blockierten E-Mail-Adressen oder @Domains werden automatisch in „Spam“ oder den Papierkorb verschoben.",
+  "mail.blocked.help":
+    "Nachrichten von blockierten E-Mail-Adressen oder @Domains werden automatisch in „Spam“ oder den Papierkorb verschoben.",
   "mail.blocked.list": "Liste blockierter Absender",
   "mail.blocked.placeholder": "spammer@example.com oder @spam.example",
   "mail.blocked.removed": "{sender} wurde entsperrt.",
@@ -479,7 +535,8 @@ export default {
   "mail.compose.cc": "Cc",
   "mail.compose.collapse": "Vollbildmodus beenden",
   "mail.compose.colorDefault": "Standard",
-  "mail.compose.copyFailed": "Eine Kopie von „{name}“ konnte nicht angehängt werden. Der Drive-Link bleibt in Ihrer Nachricht.",
+  "mail.compose.copyFailed":
+    "Eine Kopie von „{name}“ konnte nicht angehängt werden. Der Drive-Link bleibt in Ihrer Nachricht.",
   "mail.compose.decreaseIndent": "Einzug verkleinern",
   "mail.compose.discard": "Entwurf verwerfen",
   "mail.compose.driveLink": "Drive-Link",
@@ -503,11 +560,13 @@ export default {
   "mail.compose.linkPlaceholder": "https://example.com",
   "mail.compose.linkText": "Anzuzeigender Text",
   "mail.compose.linkUrl": "Web- oder E-Mail-Adresse",
-  "mail.compose.localTestWarning": "Dieses Testpostfach stellt Nachrichten nur innerhalb von openworkspace.test zu. Externe Adressen ({addresses}) werden abgelehnt, solange kein produktiver Mailserver, ausgehendes SMTP-Gateway oder persönliches Postfach verbunden ist.",
+  "mail.compose.localTestWarning":
+    "Dieses Testpostfach stellt Nachrichten nur innerhalb von openworkspace.test zu. Externe Adressen ({addresses}) werden abgelehnt, solange kein produktiver Mailserver, ausgehendes SMTP-Gateway oder persönliches Postfach verbunden ist.",
   "mail.compose.minimize": "Minimieren",
   "mail.compose.notSaved": "Entwurf nicht gespeichert: {reason}",
   "mail.compose.numberedList": "Nummerierte Liste",
-  "mail.compose.outside": "Diese Adressen gehören nicht zu Ihrer Organisation: {addresses}. Es gelten die Regeln für die externe Freigabe.",
+  "mail.compose.outside":
+    "Diese Adressen gehören nicht zu Ihrer Organisation: {addresses}. Es gelten die Regeln für die externe Freigabe.",
   "mail.compose.photoInvalid": "Wählen Sie ein Bild im Format PNG, JPEG, GIF, WebP oder BMP aus.",
   "mail.compose.quote": "Zitat",
   "mail.compose.quoteNote": "Die Nachricht, auf die Sie antworten, wird unter Ihrem Text zitiert.",
@@ -536,7 +595,8 @@ export default {
   "mail.compose.title.reply": "Antworten",
   "mail.compose.title.replyAll": "Allen antworten",
   "mail.compose.to": "An",
-  "mail.compose.tooLarge": "Die Dateien dürfen zusammen höchstens {megabytes} MB groß sein. Teilen Sie größere Dateien über Drive.",
+  "mail.compose.tooLarge":
+    "Die Dateien dürfen zusammen höchstens {megabytes} MB groß sein. Teilen Sie größere Dateien über Drive.",
   "mail.compose.tryAgain": "Erneut versuchen",
   "mail.compose.underline": "Unterstrichen",
   "mail.compose.undo": "Bearbeitung rückgängig machen",
@@ -551,7 +611,8 @@ export default {
   "mail.desk.archived": "Archiviert: {subject}",
   "mail.desk.drafted": "Eine Antwort ist vorbereitet. Ändern Sie, was Sie möchten.",
   "mail.desk.headline": "{count, plural, one {# ungelesene E-Mail} other {# ungelesene E-Mails}}",
-  "mail.desk.latest": "{count, plural, =0 {{name}: {subject}} one {# ungelesene E-Mail. {name}: {subject}} other {# ungelesene E-Mails. {name}: {subject}}}",
+  "mail.desk.latest":
+    "{count, plural, =0 {{name}: {subject}} one {# ungelesene E-Mail. {name}: {subject}} other {# ungelesene E-Mails. {name}: {subject}}}",
   "mail.desk.marked": "Als gelesen markiert: {subject}",
   "mail.desk.new": "Ungelesen",
   "mail.desk.none": "Der Posteingang ist leer",
@@ -572,7 +633,8 @@ export default {
   "mail.desk.sample.notesText": "Die Notizen vom Dienstag sind fertig. Fehlt etwas?",
   "mail.desk.sample.offer": "Zwei Fragen zu Ihrem Angebot",
   "mail.desk.sample.offerFrom": "Globex Einkauf",
-  "mail.desk.sample.offerText": "Vielen Dank für das Angebot. Es sagt uns zu, zwei Punkte sind noch offen.\nErfolgt die Zahlung in zwei Raten oder einmalig nach Lieferung? Und können Sie bis zum 20. Februar liefern?\nBitte melden Sie sich bis Montag, damit wir es genehmigen können.",
+  "mail.desk.sample.offerText":
+    "Vielen Dank für das Angebot. Es sagt uns zu, zwei Punkte sind noch offen.\nErfolgt die Zahlung in zwei Raten oder einmalig nach Lieferung? Und können Sie bis zum 20. Februar liefern?\nBitte melden Sie sich bis Montag, damit wir es genehmigen können.",
   "mail.desk.send": "Antwort senden",
   "mail.desk.sent": "Antwort an {name} gesendet",
   "mail.desk.text": "Die E-Mail",
@@ -581,7 +643,8 @@ export default {
   "mail.desk.unread": "{count, plural, other {# ungelesen}}",
   "mail.desk.unsent": "Die Antwort an {name} wurde nicht gesendet. Bitte sehen Sie in E-Mail nach.",
   "mail.desk.goes": "Diese Antwort geht an {name}. Senden Sie sie zur Bestätigung noch einmal.",
-  "mail.desk.already": "Eine frühere Antwort an {name} wurde bereits gesendet. Senden Sie noch einmal, um auch diese zu senden.",
+  "mail.desk.already":
+    "Eine frühere Antwort an {name} wurde bereits gesendet. Senden Sie noch einmal, um auch diese zu senden.",
   "mail.desk.write": "Antwort schreiben",
   "mail.evidence.paragraphNumber": "Absatz {index}",
   "mail.evidence.pickParagraph": "Absatz zum Hinzufügen zum Projekt auswählen",
@@ -603,29 +666,39 @@ export default {
   "mail.folder.spam": "Spam",
   "mail.folder.trash": "Papierkorb",
   "mail.import.again": "Erneut ausführen",
-  "mail.import.allowedHost": "Ihre Organisation muss IMAP-Verbindungen zu {host} in den Einstellungen für „E-Mail“ zulassen.",
+  "mail.import.allowedHost":
+    "Ihre Organisation muss IMAP-Verbindungen zu {host} in den Einstellungen für „E-Mail“ zulassen.",
   "mail.import.authentication": "Anmeldemethode",
   "mail.import.authorize": "Diesen Import mit {service} autorisieren",
-  "mail.import.authorizeAgain": "Das Quellpostfach hat keinen IMAP-Zugriff gewährt. Sie können den Import erneut autorisieren.",
+  "mail.import.authorizeAgain":
+    "Das Quellpostfach hat keinen IMAP-Zugriff gewährt. Sie können den Import erneut autorisieren.",
   "mail.import.cancel": "Abbrechen",
   "mail.import.choose": "Verbundenes Postfach auswählen",
   "mail.import.copied": "Kopiert",
   "mail.import.credential": "Separates Passwort oder Token",
   "mail.import.customImap": "Anderer IMAP-Server",
   "mail.import.cutover": "E-Mail-Empfang auf diesen Server umstellen",
-  "mail.import.cutover.delivery": "Senden Sie eine Nachricht von einem unabhängigen externen Postfach und antworten Sie in Webmail. Prüfen Sie, ob beide Nachrichten ankommen, und vergleichen Sie die Anzahl der Nachrichten je Ordner sowie einige Anhänge in beiden Postfächern.",
-  "mail.import.cutover.end": "Wenn der alte Server keine E-Mails mehr empfängt und Versand und Empfang funktionieren, wählen Sie „Import beenden“, um die Arbeitskopie und die nur für den Import verwendeten Anmeldedaten zu löschen.",
-  "mail.import.cutover.preflight": "Prüfen Sie den Mailhostnamen, die feste öffentliche IP, Reverse DNS (PTR), TLS-Zertifikat, SPF, DKIM und DMARC. Testen Sie eingehendes SMTP auf Port 25 und ausgehend Port 25 oder das konfigurierte authentifizierte Relay.",
-  "mail.import.cutover.sample": "Starten Sie den Import und öffnen Sie in Webmail einige Nachrichten zur Stichprobe. Prüfen Sie Anhänge, Ordner und Markierungen. Beheben Sie Fehler vor der Umstellung der Zustellung.",
-  "mail.import.cutover.switch": "Stellen Sie den MX der Domain auf den bestätigten Mailhostnamen um. Lassen Sie den alten Server weiter E-Mails empfangen. Wählen Sie „Erneut ausführen“, bis der Import keine neuen Nachrichten mehr kopiert und keine ungelösten Fehler meldet.",
-  "mail.import.cutover.ttl": "Notieren Sie die aktuellen MX-Ziele, Prioritäten und die TTL. Senken Sie die TTL bei Ihrem DNS-Anbieter und warten Sie, bis die bisherige TTL abgelaufen ist.",
+  "mail.import.cutover.delivery":
+    "Senden Sie eine Nachricht von einem unabhängigen externen Postfach und antworten Sie in Webmail. Prüfen Sie, ob beide Nachrichten ankommen, und vergleichen Sie die Anzahl der Nachrichten je Ordner sowie einige Anhänge in beiden Postfächern.",
+  "mail.import.cutover.end":
+    "Wenn der alte Server keine E-Mails mehr empfängt und Versand und Empfang funktionieren, wählen Sie „Import beenden“, um die Arbeitskopie und die nur für den Import verwendeten Anmeldedaten zu löschen.",
+  "mail.import.cutover.preflight":
+    "Prüfen Sie den Mailhostnamen, die feste öffentliche IP, Reverse DNS (PTR), TLS-Zertifikat, SPF, DKIM und DMARC. Testen Sie eingehendes SMTP auf Port 25 und ausgehend Port 25 oder das konfigurierte authentifizierte Relay.",
+  "mail.import.cutover.sample":
+    "Starten Sie den Import und öffnen Sie in Webmail einige Nachrichten zur Stichprobe. Prüfen Sie Anhänge, Ordner und Markierungen. Beheben Sie Fehler vor der Umstellung der Zustellung.",
+  "mail.import.cutover.switch":
+    "Stellen Sie den MX der Domain auf den bestätigten Mailhostnamen um. Lassen Sie den alten Server weiter E-Mails empfangen. Wählen Sie „Erneut ausführen“, bis der Import keine neuen Nachrichten mehr kopiert und keine ungelösten Fehler meldet.",
+  "mail.import.cutover.ttl":
+    "Notieren Sie die aktuellen MX-Ziele, Prioritäten und die TTL. Senken Sie die TTL bei Ihrem DNS-Anbieter und warten Sie, bis die bisherige TTL abgelaufen ist.",
   "mail.import.end": "Import beenden",
   "mail.import.erase": "Arbeitskopie löschen und beenden",
-  "mail.import.eraseHelp": "Beim Beenden werden die private Arbeitskopie und ihre Prüfpunkte gelöscht. Die Nachrichten bleiben in beiden Postfächern erhalten.",
+  "mail.import.eraseHelp":
+    "Beim Beenden werden die private Arbeitskopie und ihre Prüfpunkte gelöscht. Die Nachrichten bleiben in beiden Postfächern erhalten.",
   "mail.import.failed": "Fehlgeschlagen",
   "mail.import.failure": "{folder} · UID {uid} · {size} Byte · {reason}",
   "mail.import.folder": "Ordner",
-  "mail.import.hint": "Kopieren Sie ein verbundenes IMAP-Postfach in ein vorhandenes Postfach auf dem Mailserver dieser Organisation.",
+  "mail.import.hint":
+    "Kopieren Sie ein verbundenes IMAP-Postfach in ein vorhandenes Postfach auf dem Mailserver dieser Organisation.",
   "mail.import.host": "IMAP-Host",
   "mail.import.imapGuide": "Anleitung zur Autorisierung beim Anbieter",
   "mail.import.imapProvider": "E-Mail-Dienst der Quelle",
@@ -645,7 +718,8 @@ export default {
   "mail.import.login": "Anmeldename der Quelle",
   "mail.import.loopback": "Unverschlüsselter lokaler Testserver",
   "mail.import.manualToken": "Vorhandenes IMAP-Zugriffstoken verwenden",
-  "mail.import.noSource": "Verbinden Sie ein persönliches IMAP-Postfach mit einem App-Passwort, um es hier auszuwählen.",
+  "mail.import.noSource":
+    "Verbinden Sie ein persönliches IMAP-Postfach mit einem App-Passwort, um es hier auszuwählen.",
   "mail.import.oauth": "OAuth-Zugriffstoken",
   "mail.import.oldAddress": "Alte E-Mail-Adresse",
   "mail.import.password": "App-Passwort oder Serveranmeldung",
@@ -668,7 +742,8 @@ export default {
   "mail.import.personalUnavailable": "Ihre Organisation erlaubt für dieses Postfach keine neuen persönlichen Importe.",
   "mail.import.port": "IMAP-Port",
   "mail.import.prepare": "Weiter zur Eingabe der separaten Anmeldedaten",
-  "mail.import.providerToken": "Die Anmeldung beim Anbieter gewährt {scope} für {host} und erlaubt OWS, den Zugriff während des Imports zu erneuern.",
+  "mail.import.providerToken":
+    "Die Anmeldung beim Anbieter gewährt {scope} für {host} und erlaubt OWS, den Zugriff während des Imports zu erneuern.",
   "mail.import.reason.ambiguous": "Quellnachrichten konnten nicht unterschieden werden",
   "mail.import.reason.copy_failed": "Kopieren fehlgeschlagen",
   "mail.import.reason.disk_full": "Speicher voll",
@@ -702,14 +777,17 @@ export default {
   "mail.import.wizard.csvApply": "CSV-Zeilen laden",
   "mail.import.wizard.csvEmpty": "Die CSV-Datei enthält keine gültigen Zeilen für die Postfachzuordnung.",
   "mail.import.wizard.csvFile": "CSV-Datei",
-  "mail.import.wizard.csvHelp": "Verwenden Sie pro Postfach eine Zeile im Format sourceAddress,targetAddress[,sourceUser[,password]]. Maximal 100 Postfächer pro Auftrag.",
-  "mail.import.wizard.csvLoaded": "{count, plural, one {# Postfachzuordnung aus CSV geladen.} other {# Postfachzuordnungen aus CSV geladen.}}",
+  "mail.import.wizard.csvHelp":
+    "Verwenden Sie pro Postfach eine Zeile im Format sourceAddress,targetAddress[,sourceUser[,password]]. Maximal 100 Postfächer pro Auftrag.",
+  "mail.import.wizard.csvLoaded":
+    "{count, plural, one {# Postfachzuordnung aus CSV geladen.} other {# Postfachzuordnungen aus CSV geladen.}}",
   "mail.import.wizard.csvPaste": "CSV-Zeilen einfügen",
   "mail.import.wizard.csvPlaceholder": "source@legacy.example,alice@openworkspace.test",
   "mail.import.wizard.csvToggle": "Postfachzuordnung als CSV hochladen oder einfügen",
   "mail.import.wizard.folderMap": "Ordnerzuordnung (optional)",
   "mail.import.wizard.folderMapPlaceholder": "OldProjects=Projects",
-  "mail.import.wizard.hint": "Übertragen Sie bis zu 100 Postfächer gleichzeitig von einem Webmail- oder IMAP-Server. Ordner bleiben erhalten, Duplikate werden entfernt und Fehler je Postfach erfasst.",
+  "mail.import.wizard.hint":
+    "Übertragen Sie bis zu 100 Postfächer gleichzeitig von einem Webmail- oder IMAP-Server. Ordner bleiben erhalten, Duplikate werden entfernt und Fehler je Postfach erfasst.",
   "mail.import.wizard.hostPlaceholder": "imap.example.com",
   "mail.import.wizard.jobName": "Migrationsname",
   "mail.import.wizard.jobNamePlaceholder": "Team-E-Mail-Migration im 4. Quartal",
@@ -724,7 +802,8 @@ export default {
   "mail.import.wizard.sourcePlaceholder": "user@legacy.example",
   "mail.import.wizard.start": "Sammelmigration starten",
   "mail.import.wizard.started": "Migrationsauftrag „{name}“ aktualisiert.",
-  "mail.import.wizard.summary": "Postfächer: {completed}/{total} · Kopiert: {copied} · Übersprungen: {skipped} · Fehlgeschlagen: {failed}",
+  "mail.import.wizard.summary":
+    "Postfächer: {completed}/{total} · Kopiert: {copied} · Übersprungen: {skipped} · Fehlgeschlagen: {failed}",
   "mail.import.wizard.targetPlaceholder": "user@openworkspace.test",
   "mail.import.wizard.title": "E-Mail-Sammelmigration (bis zu 100 Postfächer)",
   "mail.import.wizard.tooMany": "Ein Sammelmigrationsauftrag unterstützt maximal {max} Postfächer.",
@@ -787,7 +866,8 @@ export default {
   "mail.merge.draftCleanupFailed": "Entwurf konnte nicht entfernt werden: {reason}",
   "mail.merge.emailColumn": "E-Mail-Adresse des Empfängers",
   "mail.merge.emailPlaceholder": "user@example.com",
-  "mail.merge.help": "Verwenden Sie Platzhalter wie '{{name}}' und '{{company}}' im Betreff oder im Nachrichtentext. Jeder Empfänger erhält eine eigene E-Mail.",
+  "mail.merge.help":
+    "Verwenden Sie Platzhalter wie '{{name}}' und '{{company}}' im Betreff oder im Nachrichtentext. Jeder Empfänger erhält eine eigene E-Mail.",
   "mail.merge.importCsv": "CSV einfügen (email,name,company)",
   "mail.merge.nameColumn": "Name des Empfängers",
   "mail.merge.namePlaceholder": "Name ('{{name}}')",
@@ -821,42 +901,55 @@ export default {
   "mail.read.nextTry": "Nächster Versuch: {time}",
   "mail.read.openMessage": "{name} öffnen",
   "mail.read.original": "Ursprüngliche Nachricht",
-  "mail.read.protection.ordinary": "Normale E-Mail: Nur wenn beide Server es unterstützen, wird die Übertragung zwischen ihnen verschlüsselt. Keine Ende-zu-Ende-Verschlüsselung.",
+  "mail.read.protection.ordinary":
+    "Normale E-Mail: Nur wenn beide Server es unterstützen, wird die Übertragung zwischen ihnen verschlüsselt. Keine Ende-zu-Ende-Verschlüsselung.",
   "mail.read.showImages": "Bilder unten anzeigen",
   "mail.read.showOriginal": "Original anzeigen",
   "mail.read.someImagesFailed": "{count, plural, one {# Bild konnte} other {# Bilder konnten}} nicht abgerufen werden.",
   "mail.read.tries": "{count, plural, one {# Versuch} other {# Versuche}}",
-  "mail.routing.accessHelp": "Klappen Sie die Mitgliederberechtigungen auf, um Rolle und Postfach zu prüfen. Wählen Sie „Person“, um den Ursprung einer Versandbeschränkung zu finden.",
+  "mail.routing.accessHelp":
+    "Klappen Sie die Mitgliederberechtigungen auf, um Rolle und Postfach zu prüfen. Wählen Sie „Person“, um den Ursprung einer Versandbeschränkung zu finden.",
   "mail.routing.accessTitle": "Prüfen, warum ein Mitglied nicht senden kann",
   "mail.routing.active": "Aktiv",
-  "mail.routing.activeHint": "Bei der ersten Aktivierung nimmt eine Gruppe nur interne E-Mails an. Wählen Sie unten die zulässigen externen Absender aus.",
+  "mail.routing.activeHint":
+    "Bei der ersten Aktivierung nimmt eine Gruppe nur interne E-Mails an. Wählen Sie unten die zulässigen externen Absender aus.",
   "mail.routing.address": "Gruppenadresse",
-  "mail.routing.addressError": "Verwenden Sie eine bestätigte Domain der Organisation und eine Adresse, die noch keinem Postfach oder Alias zugeordnet ist.",
-  "mail.routing.addressHint": "Nur diese Gruppenadresse wird geändert. Die Regeln für persönliche Postfächer der Mitglieder bleiben erhalten.",
+  "mail.routing.addressError":
+    "Verwenden Sie eine bestätigte Domain der Organisation und eine Adresse, die noch keinem Postfach oder Alias zugeordnet ist.",
+  "mail.routing.addressHint":
+    "Nur diese Gruppenadresse wird geändert. Die Regeln für persönliche Postfächer der Mitglieder bleiben erhalten.",
   "mail.routing.addressSaved": "Gruppen-E-Mail ist aktiv",
-  "mail.routing.addressSender": "Antworten auf E-Mails dieser Gruppe gehen an die Gruppenadresse, sofern Sie nicht die Administratoren oder eine benutzerdefinierte Adresse wählen.",
+  "mail.routing.addressSender":
+    "Antworten auf E-Mails dieser Gruppe gehen an die Gruppenadresse, sofern Sie nicht die Administratoren oder eine benutzerdefinierte Adresse wählen.",
   "mail.routing.all": "Alle Absender",
   "mail.routing.allow": "Zulässig",
   "mail.routing.apply": "Anwenden auf",
   "mail.routing.available": "Verfügbare Absender",
-  "mail.routing.changedAgain": "Die Regeln wurden nach dem Speichern erneut geändert. Laden Sie die Seite neu, um die aktuellen Werte zu prüfen.",
+  "mail.routing.changedAgain":
+    "Die Regeln wurden nach dem Speichern erneut geändert. Laden Sie die Seite neu, um die aktuellen Werte zu prüfen.",
   "mail.routing.changeTarget": "Abteilung, Gruppe oder Person auswählen",
-  "mail.routing.conflict": "Die Richtlinie hat sich geändert. Laden Sie die Seite neu und prüfen Sie vor dem Speichern Adresse, Regeln und Mitgliederberechtigungen.",
+  "mail.routing.conflict":
+    "Die Richtlinie hat sich geändert. Laden Sie die Seite neu und prüfen Sie vor dem Speichern Adresse, Regeln und Mitgliederberechtigungen.",
   "mail.routing.copied": "Anfrage kopiert",
   "mail.routing.copies": "Kopien von Gruppen-E-Mails",
   "mail.routing.copy": "Anfrage für den Assistenten kopieren",
   "mail.routing.copyFailed": "Markieren Sie die obige Anfrage und kopieren Sie sie manuell.",
   "mail.routing.custom": "Benutzerdefinierte Adresse",
-  "mail.routing.customHint": "Antworten können private Nachrichten enthalten. Prüfen Sie, ob diese Adresse zum vorgesehenen Empfänger gehört.",
+  "mail.routing.customHint":
+    "Antworten können private Nachrichten enthalten. Prüfen Sie, ob diese Adresse zum vorgesehenen Empfänger gehört.",
   "mail.routing.default": "Standard",
   "mail.routing.denied": "Diese Aktion ist eingeschränkt. Prüfen Sie die Beitrittsregeln und Sendeberechtigungen.",
   "mail.routing.deny": "Blockiert",
   "mail.routing.department": "Abteilung",
   "mail.routing.departmentHint": "Gilt für persönliche Postfächer dieser Abteilung und ihrer Unterabteilungen.",
-  "mail.routing.distributionOff": "Die Verteilung ist deaktiviert. Aktivieren Sie sie in den Gruppeneinstellungen, damit Mitglieder Kopien erhalten.",
-  "mail.routing.distributionOn": "Nimmt die Gruppe eine Nachricht an, erhalten abonnierte Mitglieder mit lokalem Postfach eine Kopie. Die Tabelle zeigt die gespeicherten Berechtigungen.",
-  "mail.routing.domainError": "Geben Sie maximal {limit, number} gültige Domains durch Kommas getrennt ein. Entfernen Sie E-Mail-Adressen, Platzhalter und Links.",
-  "mail.routing.domainHint": "Geben Sie genaue Domains wie example.com ein. Fügen Sie Subdomains separat hinzu. Lassen Sie @ und * weg.",
+  "mail.routing.distributionOff":
+    "Die Verteilung ist deaktiviert. Aktivieren Sie sie in den Gruppeneinstellungen, damit Mitglieder Kopien erhalten.",
+  "mail.routing.distributionOn":
+    "Nimmt die Gruppe eine Nachricht an, erhalten abonnierte Mitglieder mit lokalem Postfach eine Kopie. Die Tabelle zeigt die gespeicherten Berechtigungen.",
+  "mail.routing.domainError":
+    "Geben Sie maximal {limit, number} gültige Domains durch Kommas getrennt ein. Entfernen Sie E-Mail-Adressen, Platzhalter und Links.",
+  "mail.routing.domainHint":
+    "Geben Sie genaue Domains wie example.com ein. Fügen Sie Subdomains separat hinzu. Lassen Sie @ und * weg.",
   "mail.routing.domainList": "Zulässige Domains, durch Kommas getrennt",
   "mail.routing.domains": "Ausgewählte Domains",
   "mail.routing.effective": "Wirksame Berechtigungen",
@@ -868,25 +961,32 @@ export default {
   "mail.routing.file": "Konfigurationsdatei",
   "mail.routing.from": "Aus {source}",
   "mail.routing.group": "Gruppenmitglieder",
-  "mail.routing.groupHint": "Gilt für das persönliche Postfach jedes Mitglieds. Wählen Sie „Gruppenadresse“, um die Liste selbst zu verwalten.",
+  "mail.routing.groupHint":
+    "Gilt für das persönliche Postfach jedes Mitglieds. Wählen Sie „Gruppenadresse“, um die Liste selbst zu verwalten.",
   "mail.routing.groupReply": "Gesamte Gruppe",
-  "mail.routing.groupReplyHint": "Antworten gehen an die Gruppe. Ihre Eingangsregeln gelten auch für externe Antworten.",
+  "mail.routing.groupReplyHint":
+    "Antworten gehen an die Gruppe. Ihre Eingangsregeln gelten auch für externe Antworten.",
   "mail.routing.groupSender": "Als Gruppe senden",
   "mail.routing.guide": "Bereich auswählen oder den Assistenten fragen",
-  "mail.routing.guideAgent": "Bitten Sie Ihren Assistenten in einem privaten Chat, zuerst diesen Bereich zu prüfen. Er verwendet die Berechtigungen Ihres Kontos. Durch das Kopieren wird die Anfrage nicht gesendet.",
-  "mail.routing.guideScope": "Wählen Sie „Gruppenadresse“, um die Liste selbst zu verwalten. Für persönliche Postfächer wählen Sie „Gruppenmitglieder“, „Abteilung“ oder „Person“. Prüfen Sie die Änderungen vor dem Speichern.",
-  "mail.routing.hint": "Legen Sie fest, wer externe E-Mails empfangen und senden darf. Gruppenadressen haben eigene Regeln, unabhängig von den Postfächern der Mitglieder.",
+  "mail.routing.guideAgent":
+    "Bitten Sie Ihren Assistenten in einem privaten Chat, zuerst diesen Bereich zu prüfen. Er verwendet die Berechtigungen Ihres Kontos. Durch das Kopieren wird die Anfrage nicht gesendet.",
+  "mail.routing.guideScope":
+    "Wählen Sie „Gruppenadresse“, um die Liste selbst zu verwalten. Für persönliche Postfächer wählen Sie „Gruppenmitglieder“, „Abteilung“ oder „Person“. Prüfen Sie die Änderungen vor dem Speichern.",
+  "mail.routing.hint":
+    "Legen Sie fest, wer externe E-Mails empfangen und senden darf. Gruppenadressen haben eigene Regeln, unabhängig von den Postfächern der Mitglieder.",
   "mail.routing.inactive": "Externe Zustellung inaktiv",
   "mail.routing.inbound": "Eingehende E-Mails",
   "mail.routing.inherit": "Übernehmen",
-  "mail.routing.inheritHint": "Mit „Übernehmen“ gelten Änderungen der übergeordneten Regel auch hier. Ein ausgewählter konkreter Wert bleibt dagegen fest.",
+  "mail.routing.inheritHint":
+    "Mit „Übernehmen“ gelten Änderungen der übergeordneten Regel auch hier. Ein ausgewählter konkreter Wert bleibt dagegen fest.",
   "mail.routing.installation": "Bereitstellungseinstellungen",
   "mail.routing.internal": "Nur organisationsintern",
   "mail.routing.internalBadge": "Nur intern",
   "mail.routing.loading": "E-Mail-Regeln werden geladen…",
   "mail.routing.manager": "Administrator",
   "mail.routing.managers": "Eigentümer und Administratoren",
-  "mail.routing.managersHint": "Antworten gehen an die Eigentümer und Administratoren der Gruppe. Deren Adressen können für Empfänger sichtbar sein.",
+  "mail.routing.managersHint":
+    "Antworten gehen an die Eigentümer und Administratoren der Gruppe. Deren Adressen können für Empfänger sichtbar sein.",
   "mail.routing.member": "Mitglied",
   "mail.routing.memberCheck": "Mitgliederberechtigungen prüfen ({count, number})",
   "mail.routing.memberName": "Mitglied",
@@ -898,15 +998,20 @@ export default {
   "mail.routing.noMailbox": "Kein lokales Postfach",
   "mail.routing.off": "Niemand",
   "mail.routing.organization": "Organisation",
-  "mail.routing.organizationHint": "Diese Vorgaben gelten für die gesamte Organisation. Spezifischere Regeln können sie überschreiben.",
+  "mail.routing.organizationHint":
+    "Diese Vorgaben gelten für die gesamte Organisation. Spezifischere Regeln können sie überschreiben.",
   "mail.routing.outbound": "Externe Empfänger",
   "mail.routing.owner": "Eigentümer",
-  "mail.routing.partial": "{shown, number} von {total, number} angezeigt. Wählen Sie „Person“, um die Berechtigungen eines anderen Mitglieds zu prüfen.",
-  "mail.routing.partnerHelp": "Aktivieren Sie die Gruppenadresse. Wählen Sie unter „Eingehende E-Mails“ die Option „Ausgewählte Domains“ und geben Sie die genaue Domain des Partners ein.",
+  "mail.routing.partial":
+    "{shown, number} von {total, number} angezeigt. Wählen Sie „Person“, um die Berechtigungen eines anderen Mitglieds zu prüfen.",
+  "mail.routing.partnerHelp":
+    "Aktivieren Sie die Gruppenadresse. Wählen Sie unter „Eingehende E-Mails“ die Option „Ausgewählte Domains“ und geben Sie die genaue Domain des Partners ein.",
   "mail.routing.partnerTitle": "E-Mails eines Partners annehmen",
   "mail.routing.paused": "Pausiert",
-  "mail.routing.pausedSave": "Die Adresse bleibt pausiert. Das Speichern dieser Regeln aktiviert die externe Zustellung nicht.",
-  "mail.routing.pauseHint": "Blockiert externe E-Mails an diese Adresse und den Versand als Gruppe. Interne Gruppendiskussionen bleiben möglich.",
+  "mail.routing.pausedSave":
+    "Die Adresse bleibt pausiert. Das Speichern dieser Regeln aktiviert die externe Zustellung nicht.",
+  "mail.routing.pauseHint":
+    "Blockiert externe E-Mails an diese Adresse und den Versand als Gruppe. Interne Gruppendiskussionen bleiben möglich.",
   "mail.routing.pending": "Zu speichernde Änderungen",
   "mail.routing.personalOutbound": "Persönlicher externer Versand",
   "mail.routing.reload": "Gespeicherte Regeln neu laden",
@@ -914,28 +1019,36 @@ export default {
   "mail.routing.reply": "Standardziel für Antworten",
   "mail.routing.replyAddress": "Antwortadresse",
   "mail.routing.replyGroup": "An Gruppe antworten",
-  "mail.routing.replyHint": "Die ursprüngliche Nachricht und ihre Empfänger werden geprüft. Ein Betreff mit „Re:“ am Anfang reicht nicht aus.",
+  "mail.routing.replyHint":
+    "Die ursprüngliche Nachricht und ihre Empfänger werden geprüft. Ein Betreff mit „Re:“ am Anfang reicht nicht aus.",
   "mail.routing.replySender": "An Absender antworten",
-  "mail.routing.request": "@admin-group-mail Prüfe die externen E-Mails für {scope} ({target}). Erkläre, wer senden und empfangen kann, wohin Antworten gehen und welche Regeln gelten. Zeige Änderungsvorschläge zuerst an. Ändere keine Einstellungen und sende keine E-Mails.",
+  "mail.routing.request":
+    "@admin-group-mail Prüfe die externen E-Mails für {scope} ({target}). Erkläre, wer senden und empfangen kann, wohin Antworten gehen und welche Regeln gelten. Zeige Änderungsvorschläge zuerst an. Ändere keine Einstellungen und sende keine E-Mails.",
   "mail.routing.reset": "Zurücksetzen",
-  "mail.routing.reviewUnavailable": "Mitgliederberechtigungen konnten nicht geprüft werden. Prüfen Sie den Zugriff im Gruppenverzeichnis.",
+  "mail.routing.reviewUnavailable":
+    "Mitgliederberechtigungen konnten nicht geprüft werden. Prüfen Sie den Zugriff im Gruppenverzeichnis.",
   "mail.routing.save": "Änderungen speichern",
   "mail.routing.saved": "E-Mail-Regeln gespeichert",
-  "mail.routing.selfJoin": "Nutzer können dieser Gruppe selbst beitreten. Nur Eigentümer und Administratoren dürfen als Gruppe senden.",
+  "mail.routing.selfJoin":
+    "Nutzer können dieser Gruppe selbst beitreten. Nur Eigentümer und Administratoren dürfen als Gruppe senden.",
   "mail.routing.sendAs": "Wer als diese Gruppe senden darf",
   "mail.routing.sender": "Ursprünglicher Absender",
-  "mail.routing.sendHint": "Für externen Versand benötigen sowohl die Gruppenadresse als auch das persönliche Postfach eine entsprechende Berechtigung.",
+  "mail.routing.sendHint":
+    "Für externen Versand benötigen sowohl die Gruppenadresse als auch das persönliche Postfach eine entsprechende Berechtigung.",
   "mail.routing.source": "Quelle",
   "mail.routing.status": "Externe Zustellung und Versand als Gruppe",
   "mail.routing.subscribed": "Abonniert",
   "mail.routing.target": "Empfänger auswählen",
-  "mail.routing.teamHelp": "Erlauben Sie Eigentümern und Administratoren, als Gruppe zu senden. Legen Sie „Gesamte Gruppe“ als Antwortziel fest und lassen Sie eingehende Antworten zu.",
+  "mail.routing.teamHelp":
+    "Erlauben Sie Eigentümern und Administratoren, als Gruppe zu senden. Legen Sie „Gesamte Gruppe“ als Antwortziel fest und lassen Sie eingehende Antworten zu.",
   "mail.routing.teamTitle": "Antworten im Team behalten",
   "mail.routing.title": "Externe E-Mails und Gruppenadressen",
   "mail.routing.unset": "Adresse nicht verfügbar",
-  "mail.routing.unverified": "Gespeichert. Die aktuellen Berechtigungen konnten nicht geprüft werden. Laden Sie die Seite vor weiteren Änderungen neu.",
+  "mail.routing.unverified":
+    "Gespeichert. Die aktuellen Berechtigungen konnten nicht geprüft werden. Laden Sie die Seite vor weiteren Änderungen neu.",
   "mail.routing.user": "Person",
-  "mail.routing.userHint": "Prüfen Sie unten die Postfachregeln und Gruppenabsender dieser Person. Die E-Mail-Adresse im Verzeichnis kann vom Zustellpostfach abweichen.",
+  "mail.routing.userHint":
+    "Prüfen Sie unten die Postfachregeln und Gruppenabsender dieser Person. Die E-Mail-Adresse im Verzeichnis kann vom Zustellpostfach abweichen.",
   "mail.services.add": "Maildienst hinzufügen",
   "mail.services.additional": "Weitere Postfächer außerhalb dieser Domains zulassen",
   "mail.services.allProviders": "Alle Anbieter",
@@ -947,7 +1060,8 @@ export default {
   "mail.services.checkMx": "Externe Post erlaubt. MX und Zustellung prüfen.",
   "mail.services.confirm": "Dienst für {domain} entfernen?",
   "mail.services.cutover": "Posteingang prüfen",
-  "mail.services.cutoverHint": "Testpostfach prüfen und aktuelle MX-Einträge zur Wiederherstellung sichern. DNS beim Anbieter ändern, erneut prüfen und Empfang von extern bestätigen.",
+  "mail.services.cutoverHint":
+    "Testpostfach prüfen und aktuelle MX-Einträge zur Wiederherstellung sichern. DNS beim Anbieter ändern, erneut prüfen und Empfang von extern bestätigen.",
   "mail.services.disable": "Deaktivieren",
   "mail.services.disabled": "Deaktiviert",
   "mail.services.discard": "Entwurf verwerfen",
@@ -971,32 +1085,41 @@ export default {
   "mail.services.save": "Dienst speichern",
   "mail.services.scope": "Zugriff auf diesen Dienst",
   "mail.services.missingDepartment": "Nicht verfügbare Abteilung ({id})",
-  "mail.services.scopeHint": "Standardmäßig alle. Wählen Sie Abteilungen samt Unterabteilungen oder einzelne Mitglieder aus, um den Zugriff einzuschränken.",
-  "mail.services.scopeSend": "Ändert die Organisationsvorgabe. Ausnahmen für Abteilungen und Mitglieder bleiben bestehen.",
+  "mail.services.scopeHint":
+    "Standardmäßig alle. Wählen Sie Abteilungen samt Unterabteilungen oder einzelne Mitglieder aus, um den Zugriff einzuschränken.",
+  "mail.services.scopeSend":
+    "Ändert die Organisationsvorgabe. Ausnahmen für Abteilungen und Mitglieder bleiben bestehen.",
   "mail.services.sesApply": "SES-SMTP-Endpunkt verwenden",
-  "mail.services.sesHint": "Absenderdomain und DKIM in SES prüfen. Regionale SMTP-Zugangsdaten verwenden und vor dem Versand an ungeprüfte Adressen Produktionszugriff beantragen.",
-  "mail.services.sesReceive": "Den Eingangsendpunkt von Amazon SES Mail Manager als MX-Ziel verwenden. Weiterleitung an einen separaten OWS-Host einrichten und vor DNS-Änderungen testen.",
+  "mail.services.sesHint":
+    "Absenderdomain und DKIM in SES prüfen. Regionale SMTP-Zugangsdaten verwenden und vor dem Versand an ungeprüfte Adressen Produktionszugriff beantragen.",
+  "mail.services.sesReceive":
+    "Den Eingangsendpunkt von Amazon SES Mail Manager als MX-Ziel verwenden. Weiterleitung an einen separaten OWS-Host einrichten und vor DNS-Änderungen testen.",
   "mail.services.sesRegion": "Amazon SES-Region",
   "mail.services.setPrimary": "Als primär festlegen",
   "mail.services.target": "Erwarteter MX-Host",
-  "mail.services.totals": "Dienste {services, number} · Gehostet {native, number} · Verbunden {connected, number} · Freigegeben {shared, number} · Neu verbinden {reconnect, number}",
+  "mail.services.totals":
+    "Dienste {services, number} · Gehostet {native, number} · Verbunden {connected, number} · Freigegeben {shared, number} · Neu verbinden {reconnect, number}",
   "mail.services.unfinished": "Einrichtung läuft",
   "mail.setup.accepted": "Das SMTP-Relay hat die Nachricht angenommen. Prüfen Sie den Posteingang von {to}.",
   "mail.setup.access": "Zugriff durch E-Mail-Programme erlauben",
   "mail.setup.addDomain": "Domain hinzufügen",
   "mail.setup.advanced": "Erweiterte Einstellungen",
   "mail.setup.alibaba": "Alibaba Mail",
-  "mail.setup.allowBoth": "Erlauben Sie Mitarbeitern, über diese Server E-Mails zu senden, zu empfangen und zu importieren.",
+  "mail.setup.allowBoth":
+    "Erlauben Sie Mitarbeitern, über diese Server E-Mails zu senden, zu empfangen und zu importieren.",
   "mail.setup.allowed": "Zugelassene Server · {hosts}",
-  "mail.setup.allowGateway": "Verwenden Sie TLS und lassen Sie nur die IP-Adressen des Gateways zu. Testen Sie die Weiterleitung vor der MX-Änderung.",
+  "mail.setup.allowGateway":
+    "Verwenden Sie TLS und lassen Sie nur die IP-Adressen des Gateways zu. Testen Sie die Weiterleitung vor der MX-Änderung.",
   "mail.setup.allowHint": "Erlauben Sie Mitarbeitern, sich mit {hosts} zu verbinden und E-Mails zu importieren.",
   "mail.setup.allowPublic": "Aktivieren Sie TLS und lassen Sie eingehenden TCP-Verkehr auf Port 25 zu.",
   "mail.setup.allowServers": "Hosts zur Zulassungsliste hinzufügen",
   "mail.setup.applyInternal": "Für diese Organisation nur interne E-Mails annehmen",
   "mail.setup.appPassword": "App-Passwort",
-  "mail.setup.askOwner": "Bitten Sie einen Administrator des Arbeitsbereichs, den Benachrichtigungsversand einzurichten.",
+  "mail.setup.askOwner":
+    "Bitten Sie einen Administrator des Arbeitsbereichs, den Benachrichtigungsversand einzurichten.",
   "mail.setup.assign": "Einem Mitglied ein Postfach zuweisen",
-  "mail.setup.assignHint": "Beginnen Sie mit einem Mitglied. Erstellen Sie eine Adresse oder weisen Sie ein vorhandenes Postfach auf dem Mailserver zu.",
+  "mail.setup.assignHint":
+    "Beginnen Sie mit einem Mitglied. Erstellen Sie eine Adresse oder weisen Sie ein vorhandenes Postfach auf dem Mailserver zu.",
   "mail.setup.at.dns": "DNS-Anbieter",
   "mail.setup.at.filter": "Sicherheitsgateway",
   "mail.setup.at.network": "Bereitstellung des E-Mail-Dienstes",
@@ -1011,42 +1134,56 @@ export default {
   "mail.setup.code": "Geben Sie das App-Passwort Ihres E-Mail-Anbieters ein.",
   "mail.setup.configure": "Anmeldung einrichten",
   "mail.setup.confirm": "Standardeinstellungen der Organisation",
-  "mail.setup.connectServer": "Verbinden Sie den OWS-Maildienst und prüfen Sie vor der Adresszuweisung, ob er diese Domain hostet.",
+  "mail.setup.connectServer":
+    "Verbinden Sie den OWS-Maildienst und prüfen Sie vor der Adresszuweisung, ob er diese Domain hostet.",
   "mail.setup.copyFailed": "Wählen Sie den Wert aus und kopieren Sie ihn manuell.",
-  "mail.setup.cutover": "Verwenden Sie das Gateway oder den Mailhost erst als MX-Ziel, wenn das Routing funktioniert. Behalten Sie die vorhandenen Absendereinträge bei und arbeiten Sie die vom Versandanbieter geforderten Änderungen ein.",
+  "mail.setup.cutover":
+    "Verwenden Sie das Gateway oder den Mailhost erst als MX-Ziel, wenn das Routing funktioniert. Behalten Sie die vorhandenen Absendereinträge bei und arbeiten Sie die vom Versandanbieter geforderten Änderungen ein.",
   "mail.setup.defaults": "Mitarbeitern ein Postfach empfehlen",
   "mail.setup.direct": "Direkt empfangen",
-  "mail.setup.directHelp": "OWS nimmt E-Mails aus dem Internet an. Prüfen Sie zuerst den Schutz vor Spam und Schadsoftware.",
+  "mail.setup.directHelp":
+    "OWS nimmt E-Mails aus dem Internet an. Prüfen Sie zuerst den Schutz vor Spam und Schadsoftware.",
   "mail.setup.directSend": "Direkt aus OWS senden",
-  "mail.setup.directSendHint": "Prüfen Sie mit Ihrem Netzbetreiber den ausgehenden TCP-Port 25, Reverse-DNS und die Absenderauthentifizierung.",
+  "mail.setup.directSendHint":
+    "Prüfen Sie mit Ihrem Netzbetreiber den ausgehenden TCP-Port 25, Reverse-DNS und die Absenderauthentifizierung.",
   "mail.setup.discard": "Änderungen verwerfen",
   "mail.setup.displayName": "Für Mitarbeiter sichtbarer Name (optional)",
   "mail.setup.dns": "DNS vor der Umstellung des Datenverkehrs prüfen",
-  "mail.setup.dnsDetails": "DNS-Details · {count, plural, =0 {Keine Probleme} one {# Eintrag zu prüfen} other {# Einträge zu prüfen}}",
+  "mail.setup.dnsDetails":
+    "DNS-Details · {count, plural, =0 {Keine Probleme} one {# Eintrag zu prüfen} other {# Einträge zu prüfen}}",
   "mail.setup.domainRoute": "E-Mail an eine gehostete Domain",
   "mail.setup.employee": "Was müssen die Mitarbeiter tun?",
-  "mail.setup.employee.code": "Bestätigen Sie Ihre geschäftliche E-Mail-Adresse und geben Sie Ihr eigenes App-Passwort ein.",
+  "mail.setup.employee.code":
+    "Bestätigen Sie Ihre geschäftliche E-Mail-Adresse und geben Sie Ihr eigenes App-Passwort ein.",
   "mail.setup.employee.existing": "Öffnen Sie E-Mail und erlauben Sie den Zugriff auf Ihr Postfach.",
-  "mail.setup.employee.hosted": "Öffnen Sie E-Mail in OWS, sobald Ihnen ein Postfach zugewiesen wurde. Sie brauchen kein zusätzliches Passwort.",
-  "mail.setup.employee.notices": "Keine Einrichtung erforderlich. Alle erhalten Benachrichtigungen an ihre eigene E-Mail-Adresse.",
-  "mail.setup.employee.relay": "Senden Sie E-Mails aus OWS. Nachrichten an diese Domain finden Sie in Ihrem bisherigen Posteingang.",
+  "mail.setup.employee.hosted":
+    "Öffnen Sie E-Mail in OWS, sobald Ihnen ein Postfach zugewiesen wurde. Sie brauchen kein zusätzliches Passwort.",
+  "mail.setup.employee.notices":
+    "Keine Einrichtung erforderlich. Alle erhalten Benachrichtigungen an ihre eigene E-Mail-Adresse.",
+  "mail.setup.employee.relay":
+    "Senden Sie E-Mails aus OWS. Nachrichten an diese Domain finden Sie in Ihrem bisherigen Posteingang.",
   "mail.setup.employee.signIn": "Melden Sie sich mit Ihrem Geschäftskonto an und erlauben Sie den Zugriff.",
   "mail.setup.enable": "Aktivieren Sie IMAP und SMTP für die Mitarbeiter, die sie benötigen.",
-  "mail.setup.example": "Ersetzen Sie die Beispielhosts durch Ihre Dienstadressen. Übernehmen Sie nur die erforderlichen Einstellungen für den OWS-Maildienst, starten Sie ihn neu und prüfen Sie seine Protokolle.",
+  "mail.setup.example":
+    "Ersetzen Sie die Beispielhosts durch Ihre Dienstadressen. Übernehmen Sie nur die erforderlichen Einstellungen für den OWS-Maildienst, starten Sie ihn neu und prüfen Sie seine Protokolle.",
   "mail.setup.exceptions": "Ausnahmen prüfen",
   "mail.setup.existing": "Vorhandene Postfächer verbinden",
   "mail.setup.existingHint": "Ihr Anbieter empfängt weiterhin E-Mails. Die Mitarbeiter lesen und senden sie in OWS.",
   "mail.setup.expectedMx": "Erwarteter MX-Host (optional)",
   "mail.setup.explain": "Hilfe zu „{title}“",
   "mail.setup.failing": "Letzte Zustellung fehlgeschlagen",
-  "mail.setup.failMode": "Ist Rspamd nicht verfügbar, gibt closed für einen erneuten Versuch einen vorübergehenden SMTP-Fehler zurück. Die Standardeinstellung open setzt die Zustellung ohne dieses Ergebnis fort.",
+  "mail.setup.failMode":
+    "Ist Rspamd nicht verfügbar, gibt closed für einen erneuten Versuch einen vorübergehenden SMTP-Fehler zurück. Die Standardeinstellung open setzt die Zustellung ohne dieses Ergebnis fort.",
   "mail.setup.finish": "Zurück zur Übersicht",
   "mail.setup.flow": "E-Mail-Fluss",
   "mail.setup.forward": "Angenommene E-Mails an OWS weiterleiten",
-  "mail.setup.forwardHint": "Verwenden Sie den dedizierten SMTP-Host von OWS. Eine Weiterleitung an den öffentlichen MX kann eine Schleife verursachen.",
-  "mail.setup.fromHint": "Lassen Sie die Adresse leer, um die jeweilige Absenderadresse beizubehalten. Eine feste Adresse gilt für alle über das Relay gesendeten E-Mails.",
+  "mail.setup.forwardHint":
+    "Verwenden Sie den dedizierten SMTP-Host von OWS. Eine Weiterleitung an den öffentlichen MX kann eine Schleife verursachen.",
+  "mail.setup.fromHint":
+    "Lassen Sie die Adresse leer, um die jeweilige Absenderadresse beizubehalten. Eine feste Adresse gilt für alle über das Relay gesendeten E-Mails.",
   "mail.setup.gateway": "Sicherheitsgateway verwenden",
-  "mail.setup.gatewayHelp": "Ein Gateway wie Amazon SES Mail Manager oder Proofpoint Email Protection filtert E-Mails, bevor es sie an OWS weiterleitet.",
+  "mail.setup.gatewayHelp":
+    "Ein Gateway wie Amazon SES Mail Manager oder Proofpoint Email Protection filtert E-Mails, bevor es sie an OWS weiterleitet.",
   "mail.setup.gatewayHost": "MX-Host des Gateways",
   "mail.setup.heading.connect": "Welcher Dienst hostet Ihre E-Mails?",
   "mail.setup.heading.domain": "Domain einrichten und Postfächer zuweisen",
@@ -1056,23 +1193,29 @@ export default {
   "mail.setup.heading.review": "Prüfen und testen",
   "mail.setup.heading.send": "Wie soll OWS externe E-Mails senden?",
   "mail.setup.hosted": "Postfächer in OWS hosten",
-  "mail.setup.hostedHint": "Weisen Sie Postfächer zu und wählen Sie, wie E-Mails empfangen und per SMTP gesendet werden.",
+  "mail.setup.hostedHint":
+    "Weisen Sie Postfächer zu und wählen Sie, wie E-Mails empfangen und per SMTP gesendet werden.",
   "mail.setup.identity": "Benachrichtigungsabsender autorisieren",
-  "mail.setup.identityHint": "Bei einem separaten SMTP-Relay bestätigen Sie die Absenderadresse oder Domain und besorgen Sie die Verbindungsdaten. Überspringen Sie diesen Schritt, wenn Sie den OWS-Mailserver verwenden.",
+  "mail.setup.identityHint":
+    "Bei einem separaten SMTP-Relay bestätigen Sie die Absenderadresse oder Domain und besorgen Sie die Verbindungsdaten. Überspringen Sie diesen Schritt, wenn Sie den OWS-Mailserver verwenden.",
   "mail.setup.imapExample": "imap.example.com",
   "mail.setup.imapSettings": "IMAP- und SMTP-Einstellungen",
   "mail.setup.ingress": "SMTP-Listener",
   "mail.setup.internal": "Nur interne E-Mails empfangen",
   "mail.setup.internalActive": "Nur interne E-Mails werden empfangen",
-  "mail.setup.internalHelp": "Nur Organisationsmitglieder können an diese Postfächer schreiben. Der Versand über ein SMTP-Relay ist weiterhin möglich.",
-  "mail.setup.internalHint": "Keine MX-Änderung erforderlich. Sendeberechtigungen und einzelne Ausnahmen bleiben bestehen.",
+  "mail.setup.internalHelp":
+    "Nur Organisationsmitglieder können an diese Postfächer schreiben. Der Versand über ein SMTP-Relay ist weiterhin möglich.",
+  "mail.setup.internalHint":
+    "Keine MX-Änderung erforderlich. Sendeberechtigungen und einzelne Ausnahmen bleiben bestehen.",
   "mail.setup.internalTitle": "Organisationsstandard",
   "mail.setup.intro": "Richten Sie Mitarbeiterpostfächer oder Systembenachrichtigungen ein.",
   "mail.setup.invalidPreset": "Prüfen Sie, ob beide Hosts zugelassen sind und TLS oder STARTTLS verwenden.",
   "mail.setup.keep": "Ihr Anbieter empfängt weiterhin E-Mails. Die MX-Einträge müssen nicht geändert werden.",
-  "mail.setup.keepMx": "Behalten Sie die vorhandenen MX-Einträge bei. Diese Einstellung beschränkt nur den Empfang in OWS.",
+  "mail.setup.keepMx":
+    "Behalten Sie die vorhandenen MX-Einträge bei. Diese Einstellung beschränkt nur den Empfang in OWS.",
   "mail.setup.localDelivery": "In OWS zustellen",
-  "mail.setup.localDeliveryHint": "Nachrichten an diese Domain bleiben in OWS, auch wenn Sie sie an sich selbst senden.",
+  "mail.setup.localDeliveryHint":
+    "Nachrichten an diese Domain bleiben in OWS, auch wenn Sie sie an sich selbst senden.",
   "mail.setup.login": "Bestätigen Sie Ihre E-Mail-Adresse und melden Sie sich dann bei Ihrem Anbieter an.",
   "mail.setup.mailboxes": "Mitarbeiterpostfächer",
   "mail.setup.mailExample": "mail.example.com",
@@ -1093,7 +1236,8 @@ export default {
   "mail.setup.noPermission": "Bitten Sie einen E-Mail-Administrator, die zugelassenen Server zu aktualisieren.",
   "mail.setup.not_configured": "Nicht konfiguriert",
   "mail.setup.notices": "Nur Systembenachrichtigungen senden",
-  "mail.setup.noticesHint": "Legen Sie den Absender für Einladungen und Erinnerungen fest. Es wird kein Mitarbeiterpostfach erstellt.",
+  "mail.setup.noticesHint":
+    "Legen Sie den Absender für Einladungen und Erinnerungen fest. Es wird kein Mitarbeiterpostfach erstellt.",
   "mail.setup.nowAllowed": "Die Server sind zugelassen. Speichern Sie, um sie den Mitarbeitern zu empfehlen.",
   "mail.setup.oauth": "Anmeldung beim Anbieter (OAuth)",
   "mail.setup.oauthSettings": "Speichern Sie die Client-ID und das Clientgeheimnis in den Anbietereinstellungen.",
@@ -1103,36 +1247,47 @@ export default {
   "mail.setup.pending": "Regel für interne E-Mails anwenden",
   "mail.setup.pickHint": "Wählen Sie, womit Sie beginnen möchten. Die Optionen lassen sich kombinieren.",
   "mail.setup.pilot": "Mit einem Mitarbeiterkonto testen",
-  "mail.setup.pilotHint": "Bitten Sie einen Mitarbeiter, das eigene Postfach hinzuzufügen, eine Nachricht zu senden und die Antwort zu prüfen. Das App-Passwort muss nicht weitergegeben werden.",
+  "mail.setup.pilotHint":
+    "Bitten Sie einen Mitarbeiter, das eigene Postfach hinzuzufügen, eine Nachricht zu senden und die Antwort zu prüfen. Das App-Passwort muss nicht weitergegeben werden.",
   "mail.setup.policy": "Zugriff der Organisation prüfen",
   "mail.setup.publish": "Empfohlene Server speichern",
   "mail.setup.ready": "Bereit",
   "mail.setup.receiveQuestion": "Routing eingehender E-Mails",
   "mail.setup.record": "TXT-Wert",
-  "mail.setup.register": "Registrieren Sie eine OAuth-Anwendung und fügen Sie die unten angegebene Weiterleitungs-URI hinzu. Erteilen Sie die erforderlichen E-Mail-Berechtigungen.",
+  "mail.setup.register":
+    "Registrieren Sie eine OAuth-Anwendung und fügen Sie die unten angegebene Weiterleitungs-URI hinzu. Erteilen Sie die erforderlichen E-Mail-Berechtigungen.",
   "mail.setup.relay": "SMTP-Relay verwenden",
   "mail.setup.relayDelivery": "Über SMTP-Relay senden",
-  "mail.setup.relayDeliveryHint": "Nur für Domains verwenden, die E-Mails anderswo empfangen. Webmail sendet über das Relay und speichert keine Kopie im lokalen Posteingang.",
-  "mail.setup.relayDns": "Prüfen Sie die aktuellen MX-, SPF- und DMARC-Einträge. Klären Sie die Signierung und Reverse-DNS mit Ihrem Relay-Anbieter.",
-  "mail.setup.relayHelp": "Das Relay sendet im Auftrag der Mitarbeiter. Auch wenn unter From die Mitarbeiteradresse steht, können Empfänger „via“ und die Domain des Anbieters sehen. Klären Sie Domainsignatur (DKIM) und Rücksendeadresse (MAIL FROM) mit Ihrem Anbieter.",
+  "mail.setup.relayDeliveryHint":
+    "Nur für Domains verwenden, die E-Mails anderswo empfangen. Webmail sendet über das Relay und speichert keine Kopie im lokalen Posteingang.",
+  "mail.setup.relayDns":
+    "Prüfen Sie die aktuellen MX-, SPF- und DMARC-Einträge. Klären Sie die Signierung und Reverse-DNS mit Ihrem Relay-Anbieter.",
+  "mail.setup.relayHelp":
+    "Das Relay sendet im Auftrag der Mitarbeiter. Auch wenn unter From die Mitarbeiteradresse steht, können Empfänger „via“ und die Domain des Anbieters sehen. Klären Sie Domainsignatur (DKIM) und Rücksendeadresse (MAIL FROM) mit Ihrem Anbieter.",
   "mail.setup.relayRecords": "Vergleichen Sie diese Beispiele vor Änderungen mit den Einträgen Ihres Anbieters.",
-  "mail.setup.relayTest": "Dieser Test verwendet immer das Relay. Senden Sie zum Prüfen des Domain-Routings eine E-Mail aus einem Mitarbeiterpostfach.",
+  "mail.setup.relayTest":
+    "Dieser Test verwendet immer das Relay. Senden Sie zum Prüfen des Domain-Routings eine E-Mail aus einem Mitarbeiterpostfach.",
   "mail.setup.remove": "Vorschlag entfernen",
   "mail.setup.removed": "Vorschlag entfernt. Verbundene Konten bleiben unverändert.",
-  "mail.setup.replace": "Beim Speichern wird der Vorschlag für „{name}“ ersetzt. Verbundene Postfächer behalten ihre Einstellungen.",
-  "mail.setup.restricted": "Die Organisation nimmt weiterhin nur interne E-Mails an. Prüfen Sie vor dem MX-Wechsel „Routing und Sicherheit“.",
+  "mail.setup.replace":
+    "Beim Speichern wird der Vorschlag für „{name}“ ersetzt. Verbundene Postfächer behalten ihre Einstellungen.",
+  "mail.setup.restricted":
+    "Die Organisation nimmt weiterhin nur interne E-Mails an. Prüfen Sie vor dem MX-Wechsel „Routing und Sicherheit“.",
   "mail.setup.reviewHint": "Prüfen Sie den Eingangsweg und testen Sie ihn mit einem externen Postfach.",
   "mail.setup.route.off": "Aus",
   "mail.setup.route.server": "OWS-Mailserver",
   "mail.setup.route.smtp": "SMTP-Relay",
   "mail.setup.saveTest": "Speichern und Verbindung testen",
   "mail.setup.scan": "Prüfdienste verbinden",
-  "mail.setup.scanHelp": "OWS lässt eingehende E-Mails von Ihren Diensten prüfen. Rspamd sucht nach Spam und ClamAV nach Schadsoftware.",
+  "mail.setup.scanHelp":
+    "OWS lässt eingehende E-Mails von Ihren Diensten prüfen. Rspamd sucht nach Spam und ClamAV nach Schadsoftware.",
   "mail.setup.scanHint": "Verbinden Sie Ihre Scanner über ein privates Netzwerk.",
   "mail.setup.scannerConfig": "Erweiterte Einstellungen · Scannerkonfiguration",
   "mail.setup.sender": "Absender und Route wählen",
-  "mail.setup.senderHint": "Wählen Sie unter „E-Mail im Arbeitsbereich“ den OWS-Server oder ein separates SMTP-Relay und legen Sie dort Absendername und -adresse fest. Die Zustelleinstellungen für Beschäftigte bleiben unverändert.",
-  "mail.setup.sendTest": "Senden Sie unter „E-Mail im Arbeitsbereich“ eine Testnachricht an eine von Ihnen verwaltete Adresse und prüfen Sie den Empfang. Aktualisieren Sie diese Seite, um den Absenderstatus zu prüfen.",
+  "mail.setup.senderHint":
+    "Wählen Sie unter „E-Mail im Arbeitsbereich“ den OWS-Server oder ein separates SMTP-Relay und legen Sie dort Absendername und -adresse fest. Die Zustelleinstellungen für Beschäftigte bleiben unverändert.",
+  "mail.setup.sendTest":
+    "Senden Sie unter „E-Mail im Arbeitsbereich“ eine Testnachricht an eine von Ihnen verwaltete Adresse und prüfen Sie den Empfang. Aktualisieren Sie diese Seite, um den Absenderstatus zu prüfen.",
   "mail.setup.smtp": "SMTP-Einstellungen",
   "mail.setup.smtpExample": "smtp.example.com",
   "mail.setup.smtpHost": "SMTP-Host",
@@ -1156,16 +1311,19 @@ export default {
   "mail.setup.testHint": "Senden Sie eine Nachricht an eine Adresse, die Sie prüfen können.",
   "mail.setup.testSender": "Benachrichtigung testen",
   "mail.setup.title": "Einrichtungsanleitung",
-  "mail.setup.txt": "Fügen Sie den TXT-Eintrag aus „Domains“ der Stammdomain hinzu. Lassen Sie MX unverändert, bis das E-Mail-Routing bereit ist.",
+  "mail.setup.txt":
+    "Fügen Sie den TXT-Eintrag aus „Domains“ der Stammdomain hinzu. Lassen Sie MX unverändert, bis das E-Mail-Routing bereit ist.",
   "mail.setup.unsaved": "Speichern oder verwerfen Sie Ihre Änderungen, bevor Sie den Schritt wechseln.",
   "mail.setup.verify": "Domain bestätigen",
   "mail.setup.verifyDomain": "Domaininhaberschaft nachweisen",
-  "mail.setup.verifyHint": "Klären Sie vor der Bestätigung die Domaininhaberschaft. Administratoren der Installation können die Domain ohne DNS-Abfrage bestätigen. Die Domain kann auch für die Organisationsmitgliedschaft verwendet werden.",
+  "mail.setup.verifyHint":
+    "Klären Sie vor der Bestätigung die Domaininhaberschaft. Administratoren der Installation können die Domain ohne DNS-Abfrage bestätigen. Die Domain kann auch für die Organisationsmitgliedschaft verwendet werden.",
   "mail.setup.virus": "Schadsoftwareprüfung",
   "mail.setup.work": "Mein geschäftliches Postfach verbinden",
   "mail.setup.workHint": "Von Ihrer Organisation empfohlen · {host}",
   "mail.setup.zoho": "Zoho Mail",
-  "mail.signature.help": "Webmail fügt diesen Text neuen Nachrichten, Antworten und Weiterleitungen von {mailbox} hinzu. Leeren Sie das Feld, um die Signatur zu entfernen.",
+  "mail.signature.help":
+    "Webmail fügt diesen Text neuen Nachrichten, Antworten und Weiterleitungen von {mailbox} hinzu. Leeren Sie das Feld, um die Signatur zu entfernen.",
   "mail.signature.missing": "Der Entwurf wurde ohne Signatur geöffnet. {reason}",
   "mail.signature.text": "Signaturtext",
   "mail.signature.title": "Signatur",
@@ -1174,18 +1332,22 @@ export default {
   "mail.sync.days": "{count, plural, one {# Tag} other {# Tage}}",
   "mail.sync.mode": "Synchronisierungsmodus",
   "mail.sync.onDemand": "Bei Bedarf",
-  "mail.sync.onDemandHint": "Neue E-Mails werden nur bei geöffneter App abgerufen. Hintergrundbenachrichtigungen und Zwischenspeicherung sind deaktiviert.",
+  "mail.sync.onDemandHint":
+    "Neue E-Mails werden nur bei geöffneter App abgerufen. Hintergrundbenachrichtigungen und Zwischenspeicherung sind deaktiviert.",
   "mail.sync.smart": "Intelligente Synchronisierung",
-  "mail.sync.smartHint": "Nur aktuelle Zusammenfassungen und von Ihnen geöffnete Nachrichten werden vorübergehend zwischengespeichert. Ältere E-Mails bleiben durchsuchbar. Anhänge werden nicht zwischengespeichert.",
+  "mail.sync.smartHint":
+    "Nur aktuelle Zusammenfassungen und von Ihnen geöffnete Nachrichten werden vorübergehend zwischengespeichert. Ältere E-Mails bleiben durchsuchbar. Anhänge werden nicht zwischengespeichert.",
   "mail.sync.window": "Aktuelle E-Mails zwischenspeichern",
   "mail.undo.help": "E-Mail wartet vor der Zustellung Ihrer Nachricht so lange.",
   "mail.undo.inherit": "Vorgabe der Organisation ({seconds} Sek.)",
   "mail.undo.locked": "Von Ihrer Organisation festgelegt: {reason}",
   "mail.undo.period": "Rückruffrist",
   "mail.undo.seconds": "{seconds, plural, one {# Sekunde} other {# Sekunden}}",
-  "mail.undo.sessionChanged": "Ihr Arbeitsbereich oder Konto hat sich geändert. Laden Sie E-Mail neu, um diese Einstellungen zu bearbeiten.",
+  "mail.undo.sessionChanged":
+    "Ihr Arbeitsbereich oder Konto hat sich geändert. Laden Sie E-Mail neu, um diese Einstellungen zu bearbeiten.",
   "mail.undo.title": "Senden rückgängig machen",
-  "mail.vacation.filter": "Ein aktiver E-Mail-Filter steuert die Zustellung. Ändern Sie diese Regel, bevor Sie die Abwesenheitsnotiz bearbeiten.",
+  "mail.vacation.filter":
+    "Ein aktiver E-Mail-Filter steuert die Zustellung. Ändern Sie diese Regel, bevor Sie die Abwesenheitsnotiz bearbeiten.",
   "mail.vacation.first": "Erster Tag (optional)",
   "mail.vacation.last": "Letzter Tag (optional)",
   "mail.vacation.message": "Nachricht",
@@ -1193,10 +1355,12 @@ export default {
   "mail.vacation.on": "Abwesenheitsnotiz aktivieren",
   "mail.vacation.recipient": "Wer eine E-Mail an {mailbox} sendet, kann diese Antwort erhalten.",
   "mail.vacation.reload": "Einstellungen neu laden",
-  "mail.vacation.rich": "Dieses Postfach verwendet eine Antwort mit formatiertem Text. Sie können sie hier ein- oder ausschalten.",
+  "mail.vacation.rich":
+    "Dieses Postfach verwendet eine Antwort mit formatiertem Text. Sie können sie hier ein- oder ausschalten.",
   "mail.vacation.save": "Änderungen speichern",
   "mail.vacation.title": "Abwesenheitsnotiz",
-  "mail.vacation.zone": "Die Daten gelten für die Zeitzone {zone}. Lassen Sie den letzten Tag leer, damit die Antworten bis zur Deaktivierung gesendet werden.",
+  "mail.vacation.zone":
+    "Die Daten gelten für die Zeitzone {zone}. Lassen Sie den letzten Tag leer, damit die Antworten bis zur Deaktivierung gesendet werden.",
   "mail.web.addMailbox": "Weiteres Postfach hinzufügen",
   "mail.web.after": "Nach dem",
   "mail.web.allInboxes": "Alle Posteingänge",
@@ -1206,13 +1370,17 @@ export default {
   "mail.web.back": "Zurück zur Liste",
   "mail.web.before": "Bis zum",
   "mail.web.cancel": "Abbrechen",
-  "mail.web.checkDelivery": "Der E-Mail-Anbieter hat die Zustellung noch nicht bestätigt. Prüfen Sie den Status erneut in der ursprünglichen Nachricht.",
+  "mail.web.checkDelivery":
+    "Der E-Mail-Anbieter hat die Zustellung noch nicht bestätigt. Prüfen Sie den Status erneut in der ursprünglichen Nachricht.",
   "mail.web.clearSearch": "Suche löschen",
   "mail.web.compose": "Schreiben",
   "mail.web.connect.denied": "Das Postfach wurde nicht verbunden. Die Anmeldung wurde abgebrochen oder abgelehnt.",
-  "mail.web.connect.expired": "Das Postfach wurde nicht verbunden. Die Anmeldung hat zu lange gedauert. Versuchen Sie es erneut.",
-  "mail.web.connect.failed": "Das Postfach konnte nicht verbunden werden. Versuchen Sie es erneut oder wenden Sie sich an einen Administrator.",
-  "mail.web.connect.unknown": "Das Postfach wurde nicht verbunden. Die Anmeldung war bereits abgeschlossen oder wurde von jemand anderem gestartet.",
+  "mail.web.connect.expired":
+    "Das Postfach wurde nicht verbunden. Die Anmeldung hat zu lange gedauert. Versuchen Sie es erneut.",
+  "mail.web.connect.failed":
+    "Das Postfach konnte nicht verbunden werden. Versuchen Sie es erneut oder wenden Sie sich an einen Administrator.",
+  "mail.web.connect.unknown":
+    "Das Postfach wurde nicht verbunden. Die Anmeldung war bereits abgeschlossen oder wurde von jemand anderem gestartet.",
   "mail.web.connectedAt": "Verbunden mit {provider}",
   "mail.web.delete": "Löschen",
   "mail.web.deliveryUnavailable": "Keine Zustellinformationen verfügbar",
@@ -1253,8 +1421,10 @@ export default {
   "mail.web.newer": "Neuere",
   "mail.web.newMail": "Neue Nachricht eingegangen.",
   "mail.web.noMailbox": "Sie haben noch kein Postfach",
-  "mail.web.noMailboxConnect": "Fügen Sie Ihr bestehendes Postfach bei Gmail, Microsoft 365 oder einem anderen E-Mail-Dienst hinzu.",
-  "mail.web.noMailboxHint": "Ein Administrator kann Ihnen unter Verwaltung › Apps › E-Mail ein Postfach zuweisen oder Sie zu einem gemeinsamen Postfach hinzufügen.",
+  "mail.web.noMailboxConnect":
+    "Fügen Sie Ihr bestehendes Postfach bei Gmail, Microsoft 365 oder einem anderen E-Mail-Dienst hinzu.",
+  "mail.web.noMailboxHint":
+    "Ein Administrator kann Ihnen unter Verwaltung › Apps › E-Mail ein Postfach zuweisen oder Sie zu einem gemeinsamen Postfach hinzufügen.",
   "mail.web.noRecipients": "keine Empfänger",
   "mail.web.noSubject": "(kein Betreff)",
   "mail.web.nothingFound": "Keine Nachrichten entsprechen Ihrer Suche.",
@@ -1267,7 +1437,8 @@ export default {
   "mail.web.receivedAt": "Empfangen: {time}",
   "mail.web.reconnect": "Erneut verbinden",
   "mail.web.reconnectNeeded": "Erneut verbinden",
-  "mail.web.reconnectSays": "Verbinden Sie {address} erneut. Der Anbieter akzeptiert die Anmeldedaten oder das Passwort nicht mehr.",
+  "mail.web.reconnectSays":
+    "Verbinden Sie {address} erneut. Der Anbieter akzeptiert die Anmeldedaten oder das Passwort nicht mehr.",
   "mail.web.refresh": "Aktualisieren",
   "mail.web.removeConfirm": "{address} aus Webmail entfernen? Die Nachrichten bleiben an ihrem ursprünglichen Ort.",
   "mail.web.reply": "Antworten",
@@ -1279,20 +1450,24 @@ export default {
   "mail.web.searchIn": "Suchen",
   "mail.web.searchMail": "In E-Mails suchen",
   "mail.web.searchOptions": "Suchoptionen anzeigen",
-  "mail.web.sendRefused": "Die Nachricht konnte nicht an {addresses} zugestellt werden. Sie bleibt unter „Entwürfe“ gespeichert.",
-  "mail.web.sendRefusedReason": "Die Nachricht konnte nicht an {addresses} zugestellt werden: {reason} Sie bleibt unter „Entwürfe“ gespeichert.",
+  "mail.web.sendRefused":
+    "Die Nachricht konnte nicht an {addresses} zugestellt werden. Sie bleibt unter „Entwürfe“ gespeichert.",
+  "mail.web.sendRefusedReason":
+    "Die Nachricht konnte nicht an {addresses} zugestellt werden: {reason} Sie bleibt unter „Entwürfe“ gespeichert.",
   "mail.web.sent": "Nachricht gesendet.",
   "mail.web.sentAt": "Gesendet: {time}",
   "mail.web.sentAtSender": "Gesendet: {time} ({sender} Ortszeit des Absenders)",
   "mail.web.sentExcept": "Nachricht gesendet, außer an die vom Mailserver abgelehnten Adressen: {addresses}.",
-  "mail.web.serverMissing": "Die Organisation hat keinen Mailserver. Ein Administrator kann ihn unter Verwaltung › Apps › E-Mail einrichten.",
+  "mail.web.serverMissing":
+    "Die Organisation hat keinen Mailserver. Ein Administrator kann ihn unter Verwaltung › Apps › E-Mail einrichten.",
   "mail.web.settings": "E-Mail-Einstellungen",
   "mail.web.setupRequirements": "Einrichtungsvoraussetzungen ansehen",
   "mail.web.sharedByProvider": "für Sie freigegeben",
   "mail.web.sharedRead": "Freigegeben: Lesen erlaubt",
   "mail.web.sharedSend": "Freigegeben: Lesen und Senden unter dieser Adresse",
   "mail.web.spamCount": "Spam: {count}",
-  "mail.web.spamNote": "Als Spam markierte Nachrichten und Nachrichten blockierter Absender bleiben hier, bis Sie sie wieder in den Posteingang verschieben.",
+  "mail.web.spamNote":
+    "Als Spam markierte Nachrichten und Nachrichten blockierter Absender bleiben hier, bis Sie sie wieder in den Posteingang verschieben.",
   "mail.web.star": "Nachricht markieren",
   "mail.web.starred": "Markiert",
   "mail.web.subject": "Betreff",
@@ -1309,12 +1484,14 @@ export default {
   "mail.web.unstar": "Markierung entfernen",
   "mail.web.unstarred": "Nicht markiert",
   "mail.web.withAttachment": "Mit Anhang",
-  "mail.widget.inbox.description": "Die neueste E-Mail oder die neuesten drei: direkt hier antworten, archivieren, als gelesen markieren.",
+  "mail.widget.inbox.description":
+    "Die neueste E-Mail oder die neuesten drei: direkt hier antworten, archivieren, als gelesen markieren.",
   "mail.widget.inbox.label": "E-Mail",
   "mail.writing.addWord": "„{after}“ einfügen",
   "mail.writing.apply": "Korrekturen übernehmen",
   "mail.writing.checking": "Entwurf wird geprüft…",
-  "mail.writing.chooseCorrections": "Wählen Sie eine unterstrichene Änderung aus, um sie zu übernehmen oder zu überspringen.",
+  "mail.writing.chooseCorrections":
+    "Wählen Sie eine unterstrichene Änderung aus, um sie zu übernehmen oder zu überspringen.",
   "mail.writing.corrected": "Korrekturvorschläge",
   "mail.writing.generate": "Generieren",
   "mail.writing.insert": "In Entwurf einfügen",
@@ -1328,5 +1505,5 @@ export default {
   "mail.writing.tooLong": "Die Korrektur ist für vollständige Entwürfe mit bis zu {count, number} Zeichen möglich.",
   "mail.writing.unavailable": "Die Schreibhilfe für E-Mails ist nicht verfügbar.",
   "mail.writing.unchanged": "Keine Korrekturvorschläge",
-  "mail.writing.working": "Text wird verfasst…"
+  "mail.writing.working": "Text wird verfasst…",
 };

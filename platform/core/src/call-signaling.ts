@@ -1,8 +1,15 @@
 import { API } from "./api.ts";
-import { trackSources, type CallSnapshot, type IceServer, type ProducerView, type TrackSource } from "./call.ts";
+import { trackSources } from "./call.ts";
+import type { CallSnapshot, IceServer, ProducerView, TrackSource } from "./call.ts";
 import type { JsonSchema } from "./capability.ts";
 import type { ErrorCode } from "./errors.ts";
-import type { MediaDtlsParameters, MediaIceCandidate, MediaIceParameters, MediaRtpCapabilities, MediaRtpParameters } from "./media-service.ts";
+import type {
+  MediaDtlsParameters,
+  MediaIceCandidate,
+  MediaIceParameters,
+  MediaRtpCapabilities,
+  MediaRtpParameters,
+} from "./media-service.ts";
 
 /*
  * Call signaling (R3; docs/requirements-rtc-meet.md, RTC-029, RTC-030, RTC-034, sections 6.1 and 6.2): what an
@@ -46,7 +53,8 @@ export const signalingProtocols = [
   { version: SIGNALING_VERSION, protocol: SIGNALING_PROTOCOL },
 ] as const;
 export type SignalingVersion = (typeof signalingProtocols)[number]["version"];
-export const signalingVersionOf = (protocol: string | undefined): SignalingVersion => signalingProtocols.find(entry => entry.protocol === protocol)?.version ?? SIGNALING_VERSION;
+export const signalingVersionOf = (protocol: string | undefined): SignalingVersion =>
+  signalingProtocols.find((entry) => entry.protocol === protocol)?.version ?? SIGNALING_VERSION;
 
 /**
  * What one connection may send. A message of more than `messageBytes` ends the connection (close code 1009). The
@@ -55,13 +63,29 @@ export const signalingVersionOf = (protocol: string | undefined): SignalingVersi
  * transports, three producers, twenty-four consumers and their resumes), which the burst covers. Administrators
  * change both (`rtc.signalingBurst`, `rtc.signalingPerSecond`).
  */
-export const SIGNALING_LIMITS = { messageBytes: 64 * 1024, burst: 120, perSecond: 20, idBytes: 64, openSeconds: 10, answers: 256 } as const;
+export const SIGNALING_LIMITS = {
+  messageBytes: 64 * 1024,
+  burst: 120,
+  perSecond: 20,
+  idBytes: 64,
+  openSeconds: 10,
+  answers: 256,
+} as const;
 
 export const signalingMethods = [
-  "session.open", "session.sync", "session.leave",
-  "transport.create", "transport.connect", "transport.restartIce",
-  "producer.create", "producer.pause", "producer.resume", "producer.close",
-  "consumer.create", "consumer.resume", "consumer.close",
+  "session.open",
+  "session.sync",
+  "session.leave",
+  "transport.create",
+  "transport.connect",
+  "transport.restartIce",
+  "producer.create",
+  "producer.pause",
+  "producer.resume",
+  "producer.close",
+  "consumer.create",
+  "consumer.resume",
+  "consumer.close",
 ] as const;
 export type SignalingMethod = (typeof signalingMethods)[number];
 
@@ -73,12 +97,25 @@ export type SignalingMethod = (typeof signalingMethods)[number];
  * source and the call's rules do not let the participant turn it on again.
  */
 export const signalingRefusals = [
-  "invalid_message", "unsupported_version", "unknown_method", "stale_epoch", "stale_session", "out_of_order",
-  "unsupported_codec", "limit", "stopped", "media_unavailable",
+  "invalid_message",
+  "unsupported_version",
+  "unknown_method",
+  "stale_epoch",
+  "stale_session",
+  "out_of_order",
+  "unsupported_codec",
+  "limit",
+  "stopped",
+  "media_unavailable",
 ] as const;
 export type SignalingRefusal = (typeof signalingRefusals)[number];
 
-export interface SignalingError { code: ErrorCode; reason?: SignalingRefusal; message: string; retryable?: boolean }
+export interface SignalingError {
+  code: ErrorCode;
+  reason?: SignalingRefusal;
+  message: string;
+  retryable?: boolean;
+}
 
 /** Client to server. */
 export interface SignalingRequest<Method extends SignalingMethod = SignalingMethod> {
@@ -105,7 +142,10 @@ export interface SignalingResponse<Method extends SignalingMethod = SignalingMet
 }
 
 /** Codecs by kind, as MIME types in the order of `CALL_CODECS`. */
-export interface CallCodecs { audio: string[]; video: string[] }
+export interface CallCodecs {
+  audio: string[];
+  video: string[];
+}
 
 /** What changed in a call's media, as the others in it see it. A client passes over a type it does not know. */
 export type SignalingChange =
@@ -129,9 +169,20 @@ export type SignalingChange =
   | { type: "call.changed" };
 
 /** Server to client: changes, in order. `mediaVersion` is the call's media version after them. */
-export interface SignalingEvent { version: SignalingVersion; event: "changes"; callId: string; mediaEpoch: number; mediaVersion: number; changes: SignalingChange[] }
+export interface SignalingEvent {
+  version: SignalingVersion;
+  event: "changes";
+  callId: string;
+  mediaEpoch: number;
+  mediaVersion: number;
+  changes: SignalingChange[];
+}
 /** Server to client: the session is over, with why. The server closes the connection after it. */
-export interface SignalingClosed { version: SignalingVersion; event: "closed"; error: SignalingError }
+export interface SignalingClosed {
+  version: SignalingVersion;
+  event: "closed";
+  error: SignalingError;
+}
 export type SignalingServerMessage = SignalingResponse | SignalingEvent | SignalingClosed;
 
 /** One's own media objects, as the server holds them: what a client that reconnected compares its own with (RTC-034). */
@@ -158,30 +209,63 @@ export interface SignalingSnapshot {
    */
   codecs: CallCodecs;
 }
-export interface TransportDescription { id: string; direction: "send" | "recv"; iceParameters: MediaIceParameters; iceCandidates: MediaIceCandidate[]; dtlsParameters: MediaDtlsParameters }
-export interface ConsumerDescription { id: string; producer: string; participant: string; endpoint: string; source: TrackSource; kind: "audio" | "video"; rtpParameters: MediaRtpParameters; paused: true }
+export interface TransportDescription {
+  id: string;
+  direction: "send" | "recv";
+  iceParameters: MediaIceParameters;
+  iceCandidates: MediaIceCandidate[];
+  dtlsParameters: MediaDtlsParameters;
+}
+export interface ConsumerDescription {
+  id: string;
+  producer: string;
+  participant: string;
+  endpoint: string;
+  source: TrackSource;
+  kind: "audio" | "video";
+  rtpParameters: MediaRtpParameters;
+  paused: true;
+}
 
 export interface SignalingPayloads {
   /**
    * Opens the session with the join grant. `resume`: the client kept its media objects through a lost connection and
    * says so; without it the server closes what the endpoint had, as a page that was loaded again has nothing left.
    */
-  "session.open": { request: { grant: string; resume?: boolean }; result: SignalingSnapshot & { /** Explicitly acknowledged by a v2 server. */ signalingVersion?: 2 } };
+  "session.open": {
+    request: { grant: string; resume?: boolean };
+    result: SignalingSnapshot & { /** Explicitly acknowledged by a v2 server. */ signalingVersion?: 2 };
+  };
   /** Without `since`, or when it is too old: the snapshot. With it: what changed after that media version. */
-  "session.sync": { request: { since?: number }; result: { snapshot?: SignalingSnapshot; changes?: SignalingChange[]; mediaEpoch: number; mediaVersion: number } };
+  "session.sync": {
+    request: { since?: number };
+    result: { snapshot?: SignalingSnapshot; changes?: SignalingChange[]; mediaEpoch: number; mediaVersion: number };
+  };
   /** Closes the endpoint's media and ends the session. Leaving the call itself is `rtc.call.leave`. */
   "session.leave": { request: Record<string, never>; result: { left: true } };
   /** One sending and one receiving transport per endpoint. The receiving one states what the device can receive. */
-  "transport.create": { request: { direction: "send" | "recv"; rtpCapabilities?: MediaRtpCapabilities }; result: { transport: TransportDescription } };
-  "transport.connect": { request: { transport: string; dtlsParameters: MediaDtlsParameters }; result: { connected: true } };
+  "transport.create": {
+    request: { direction: "send" | "recv"; rtpCapabilities?: MediaRtpCapabilities };
+    result: { transport: TransportDescription };
+  };
+  "transport.connect": {
+    request: { transport: string; dtlsParameters: MediaDtlsParameters };
+    result: { connected: true };
+  };
   /**
    * Restarts ICE on one's own transport, as when the device's network changed (R4; RTC-034): the server's new ICE
    * parameters, and the STUN and TURN servers with credentials made now, so that a call longer than a credential's
    * lifetime still reaches a relay.
    */
-  "transport.restartIce": { request: { transport: string }; result: { iceParameters: MediaIceParameters; iceServers?: IceServer[] } };
+  "transport.restartIce": {
+    request: { transport: string };
+    result: { iceParameters: MediaIceParameters; iceServers?: IceServer[] };
+  };
   /** Publishes a track on the connected sending transport. Each source is checked as its own action (RTC-021). */
-  "producer.create": { request: { transport: string; source: TrackSource; rtpParameters: MediaRtpParameters; paused?: boolean }; result: { producer: string } };
+  "producer.create": {
+    request: { transport: string; source: TrackSource; rtpParameters: MediaRtpParameters; paused?: boolean };
+    result: { producer: string };
+  };
   "producer.pause": { request: { producer: string }; result: { paused: true } };
   "producer.resume": { request: { producer: string }; result: { paused: false } };
   "producer.close": { request: { producer: string }; result: { closed: true } };
@@ -191,35 +275,82 @@ export interface SignalingPayloads {
   "consumer.close": { request: { consumer: string }; result: { closed: true } };
 }
 
-const id = { type: "string", minLength: 1, maxLength: SIGNALING_LIMITS.idBytes, pattern: "^[A-Za-z0-9._:-]+$" } as const;
+const id = {
+  type: "string",
+  minLength: 1,
+  maxLength: SIGNALING_LIMITS.idBytes,
+  pattern: "^[A-Za-z0-9._:-]+$",
+} as const;
 const none = { type: "object", additionalProperties: false, properties: {} } as const;
 const open = { type: "object", additionalProperties: true } as const;
-const one = (key: string) => ({ type: "object", required: [key], additionalProperties: false, properties: { [key]: id } }) as const;
+const one = (key: string) =>
+  ({ type: "object", required: [key], additionalProperties: false, properties: { [key]: id } }) as const;
 
 /** The envelope of every request, as JSON Schema. The payload is checked by its method's schema. */
 export const signalingEnvelopeSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["version", "requestId", "operationId", "callId", "endpointId", "mediaEpoch", "method", "payload"],
   properties: {
-    version: { type: "integer" }, requestId: id, operationId: id, callId: id, endpointId: id,
-    mediaEpoch: { type: "integer", minimum: 0 }, method: { type: "string", minLength: 1, maxLength: 64 }, payload: { type: "object" },
+    version: { type: "integer" },
+    requestId: id,
+    operationId: id,
+    callId: id,
+    endpointId: id,
+    mediaEpoch: { type: "integer", minimum: 0 },
+    method: { type: "string", minLength: 1, maxLength: 64 },
+    payload: { type: "object" },
   },
 };
 /** What each method takes, as JSON Schema. RTP, ICE and DTLS parameters are the media engine's to check. */
 export const signalingPayloadSchemas: Record<SignalingMethod, JsonSchema> = {
-  "session.open": { type: "object", required: ["grant"], additionalProperties: false, properties: { grant: { type: "string", minLength: 1, maxLength: 8192 }, resume: { type: "boolean" } } },
-  "session.sync": { type: "object", additionalProperties: false, properties: { since: { type: "integer", minimum: 0 } } },
+  "session.open": {
+    type: "object",
+    required: ["grant"],
+    additionalProperties: false,
+    properties: { grant: { type: "string", minLength: 1, maxLength: 8192 }, resume: { type: "boolean" } },
+  },
+  "session.sync": {
+    type: "object",
+    additionalProperties: false,
+    properties: { since: { type: "integer", minimum: 0 } },
+  },
   "session.leave": none,
-  "transport.create": { type: "object", required: ["direction"], additionalProperties: false, properties: { direction: { enum: ["send", "recv"] }, rtpCapabilities: open } },
-  "transport.connect": { type: "object", required: ["transport", "dtlsParameters"], additionalProperties: false, properties: { transport: id, dtlsParameters: open } },
+  "transport.create": {
+    type: "object",
+    required: ["direction"],
+    additionalProperties: false,
+    properties: { direction: { enum: ["send", "recv"] }, rtpCapabilities: open },
+  },
+  "transport.connect": {
+    type: "object",
+    required: ["transport", "dtlsParameters"],
+    additionalProperties: false,
+    properties: { transport: id, dtlsParameters: open },
+  },
   "transport.restartIce": one("transport"),
   "producer.create": {
-    type: "object", required: ["transport", "source", "rtpParameters"], additionalProperties: false,
-    properties: { transport: id, source: { enum: [...trackSources] }, rtpParameters: open, paused: { type: "boolean" } },
+    type: "object",
+    required: ["transport", "source", "rtpParameters"],
+    additionalProperties: false,
+    properties: {
+      transport: id,
+      source: { enum: [...trackSources] },
+      rtpParameters: open,
+      paused: { type: "boolean" },
+    },
   },
-  "producer.pause": one("producer"), "producer.resume": one("producer"), "producer.close": one("producer"),
-  "consumer.create": { type: "object", required: ["transport", "producer"], additionalProperties: false, properties: { transport: id, producer: id } },
-  "consumer.resume": one("consumer"), "consumer.close": one("consumer"),
+  "producer.pause": one("producer"),
+  "producer.resume": one("producer"),
+  "producer.close": one("producer"),
+  "consumer.create": {
+    type: "object",
+    required: ["transport", "producer"],
+    additionalProperties: false,
+    properties: { transport: id, producer: id },
+  },
+  "consumer.resume": one("consumer"),
+  "consumer.close": one("consumer"),
 };
 
 /**

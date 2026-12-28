@@ -20,7 +20,8 @@ export default {
   "chat.secretary.profile": "سكرتير {owner}",
   "chat.secretary.identity": "{name} · سكرتير {owner}",
   "chat.secretary.received": "تلقّى {name} الطلب",
-  "chat.secretary.pending": "{count, plural, one {مسودة واحدة للمراجعة} two {مسودتان للمراجعة} few {# مسودات للمراجعة} other {# مسودة للمراجعة}}",
+  "chat.secretary.pending":
+    "{count, plural, one {مسودة واحدة للمراجعة} two {مسودتان للمراجعة} few {# مسودات للمراجعة} other {# مسودة للمراجعة}}",
   "chat.secretary.onlyYou": "أنت وحدك من يمكنه رؤية هذه المسودة",
   "chat.secretary.anonymous": "مجهول الهوية",
   "chat.secretary.named": "تصويت بالاسم",
@@ -74,7 +75,8 @@ export default {
   "chat.board.empty": "لا توجد موارد أخرى لاقتراحها.",
   "chat.board.link": "رابط (https://…)",
   "chat.board.post": "المشاركة والتثبيت",
-  "chat.board.disclose": "ستُرسل الروابط الجديدة وملفات Drive إلى هذه المحادثة وتُثبّت فيها. لن تتغيّر أذونات الوصول إلى الملفات.",
+  "chat.board.disclose":
+    "ستُرسل الروابط الجديدة وملفات Drive إلى هذه المحادثة وتُثبّت فيها. لن تتغيّر أذونات الوصول إلى الملفات.",
   "chat.board.retry": "تمت المشاركة في الدردشة. حاول التثبيت مجددًا.",
   "chat.board.pin": "تثبيت مورد",
   "chat.board.invalid": "أدخل رابط http أو https.",
@@ -114,7 +116,8 @@ export default {
   "chat.rules.incomingDirection": "{source} ← {target}",
   "chat.rules.sourceHeader": "جارٍ الاستلام من {targets}",
   "chat.rules.receivePrivateText": "استلام الرسائل النصية الجديدة أيضًا من قناة {platform} الخاصة هذه في هذه المساحة",
-  "chat.rules.receivingPrivateText": "تظهر المنشورات الجديدة من المحادثة الخاصة المرتبطة في هذه المساحة مع اسم كاتبها الأصلي.",
+  "chat.rules.receivingPrivateText":
+    "تظهر المنشورات الجديدة من المحادثة الخاصة المرتبطة في هذه المساحة مع اسم كاتبها الأصلي.",
   "chat.rules.title": "إعادة التوجيه التلقائي",
   "chat.rules.direction": "{source} → {target}",
   "chat.rules.state.active": "جارٍ إعادة توجيه الرسائل الجديدة",
@@ -171,7 +174,8 @@ export default {
   "chat.forward.sent": "تم التسليم",
   "chat.forward.queued": "في قائمة انتظار الإرسال",
   "chat.forward.refused": "تعذّر التسليم",
-  "chat.forward.refusal.textLimit": "يتجاوز طول الرسالة مع روابط الملفات الحدّ المسموح به لهذه الوجهة. اختصر الملاحظة أو اختر وجهة أخرى.",
+  "chat.forward.refusal.textLimit":
+    "يتجاوز طول الرسالة مع روابط الملفات الحدّ المسموح به لهذه الوجهة. اختصر الملاحظة أو اختر وجهة أخرى.",
   "chat.forward.refusal.encrypted": "لا يمكن إعادة توجيه الرسائل المشفّرة إلا داخل مساحة العمل.",
   "chat.forward.refusal.guest": "لا يمكن للضيوف إعادة التوجيه إلا داخل مساحة العمل.",
   "chat.forward.refusal.platform": "لا يمكن إعادة هذه الرسالة إلا إلى منصتها الأصلية.",
@@ -186,16 +190,19 @@ export default {
   "chat.spaceQuestion.unavailable": "لم يعد هذا الوكيل متاحًا في هذه المساحة.",
   "chat.spaceQuestion.home": "اسأل وكيلًا للمؤسسة",
   "chat.spaceQuestion.prompt": "سؤالك",
-  "chat.spaceQuestion.private": "لا يرى هذه الإجابة سواك. تستند إلى الملفات المشتركة هنا التي تملك المساحة والوكيل صلاحية قراءتها.",
+  "chat.spaceQuestion.private":
+    "لا يرى هذه الإجابة سواك. تستند إلى الملفات المشتركة هنا التي تملك المساحة والوكيل صلاحية قراءتها.",
   "chat.spaceQuestion.ask": "طرح سؤال",
   "chat.spaceQuestion.empty": "لم أجد إجابة في الملفات المشتركة التي يمكنني قراءتها.",
   "chat.spaceQuestion.source": "فتح الملف المصدر",
   "chat.spaceQuestion.withMessages": "اسأل {name} عن هذه المساحة",
-  "chat.spaceQuestion.messagesPrivate": "لا يرى هذه الإجابة سواك. قد تقتبس من الملفات المشتركة والرسائل المرئية لجميع أعضاء المساحة الحاليين.",
+  "chat.spaceQuestion.messagesPrivate":
+    "لا يرى هذه الإجابة سواك. قد تقتبس من الملفات المشتركة والرسائل المرئية لجميع أعضاء المساحة الحاليين.",
   "chat.spaceQuestion.messagesEmpty": "لم أجد إجابة في الملفات المشتركة أو الرسائل في هذه المساحة.",
   "chat.spaceQuestion.message": "فتح الرسالة الأصلية",
   "chat.spaceQuestion.extractTopics": "تضمين رسائل هذه المساحة عند استخراج مواضيع المعرفة",
-  "chat.spaceQuestion.allowMessages": "السماح لوكيل المؤسسة باقتباس الرسائل التي يمكن لجميع أعضاء المساحة الحاليين قراءتها",
+  "chat.spaceQuestion.allowMessages":
+    "السماح لوكيل المؤسسة باقتباس الرسائل التي يمكن لجميع أعضاء المساحة الحاليين قراءتها",
   "chat.appLabel": "التطبيق",
   "chat.task.details": "تفاصيل المهمة",
   "chat.task.open": "فتح المهمة",
@@ -253,7 +260,8 @@ export default {
   "chat.settings.fromDeployment": "مضبوط لمساحة العمل هذه.",
   "chat.settings.fromOrganization": "ضبطته مؤسستك.",
   "chat.settings.fromYou": "ضبطت هذا الخيار بنفسك.",
-  "chat.settings.locked": "{level, select, deployment {مقفل لمساحة العمل هذه: {reason}} other {أقفلته مؤسستك: {reason}}}",
+  "chat.settings.locked":
+    "{level, select, deployment {مقفل لمساحة العمل هذه: {reason}} other {أقفلته مؤسستك: {reason}}}",
   "chat.accessRole": "الوصول",
   "chat.add": "إضافة",
   "chat.addButton": "إضافة",
@@ -263,7 +271,8 @@ export default {
   "chat.addPeopleField": "إضافة أشخاص بالاسم أو البريد الإلكتروني",
   "chat.addReaction": "إضافة تفاعل",
   "chat.addingGuests": "أنت تضيف أشخاصًا من خارج المؤسسة. سيُصنّفون كأشخاص خارجيين.",
-  "chat.inviteExternalFirst": "ليس {name} ({email}) عضوًا في مساحة العمل هذه بعد. أرسل إليه دعوة بصفة ضيف قبل بدء المحادثة.",
+  "chat.inviteExternalFirst":
+    "ليس {name} ({email}) عضوًا في مساحة العمل هذه بعد. أرسل إليه دعوة بصفة ضيف قبل بدء المحادثة.",
   "chat.adminActivity": "آخر نشاط",
   "chat.adminBackup": "آخر نسخة احتياطية",
   "chat.adminConversations": "المحادثات",
@@ -329,7 +338,8 @@ export default {
   "chat.dm.deleteTitle": "هل تريد حذف هذه المحادثة؟",
   "chat.dm.deleteHint": "سيؤدي حذف محادثتك مع {name} إلى إزالتها نهائيًا من سجلّك. وسيظل بإمكان الطرف الآخر رؤيتها.",
   "chat.dm.blockTitle": "حظر {name}",
-  "chat.dm.blockHint": "لن يتمكّن {name} من إرسال رسائل مباشرة إليك. ستُخفى عنك رسائله في المساحات والمجموعات المشتركة. وسيظل بإمكانه قراءة ما تنشره هناك.",
+  "chat.dm.blockHint":
+    "لن يتمكّن {name} من إرسال رسائل مباشرة إليك. ستُخفى عنك رسائله في المساحات والمجموعات المشتركة. وسيظل بإمكانه قراءة ما تنشره هناك.",
   "chat.dm.blocked": "لقد حظرت {name}.",
   "chat.dm.hiddenPost": "رسالة من شخص محظور",
   "chat.dm.showPost": "عرض الرسالة",
@@ -369,7 +379,8 @@ export default {
   "chat.emoji.upload": "تحميل رمز تعبيري",
   "chat.emoji.file": "اختيار صورة لرمز تعبيري",
   "chat.emoji.name": "اسم الرمز التعبيري",
-  "chat.emoji.hint": "PNG أو GIF أو WebP أو JPEG بحجم أقصاه 256 كيلوبايت وأبعاد لا تتجاوز 1024 × 1024. استخدم من 2 إلى 32 حرفًا صغيرًا أو رقمًا أو شرطة سفلية.",
+  "chat.emoji.hint":
+    "PNG أو GIF أو WebP أو JPEG بحجم أقصاه 256 كيلوبايت وأبعاد لا تتجاوز 1024 × 1024. استخدم من 2 إلى 32 حرفًا صغيرًا أو رقمًا أو شرطة سفلية.",
   "chat.emoji.pending": "في انتظار المراجعة",
   "chat.emoji.requiresReview": "سيراجع أحد المشرفين ما حمّلته.",
   "chat.emoji.approve": "موافقة",
@@ -422,7 +433,8 @@ export default {
   "chat.groupOf": "{count, plural, one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
   "chat.guestPolicy": "تقتصر أذونات الضيوف على ما تسمح به سياسة الضيوف في مؤسستك.",
   "chat.history.all": "كل الرسائل السابقة",
-  "chat.history.last": "{count, plural, one {آخر رسالة} two {آخر رسالتين} few {آخر # رسائل} many {آخر # رسالةً} other {آخر # رسالة}}",
+  "chat.history.last":
+    "{count, plural, one {آخر رسالة} two {آخر رسالتين} few {آخر # رسائل} many {آخر # رسالةً} other {آخر # رسالة}}",
   "chat.history.none": "لا رسائل سابقة",
   "chat.historyChoice.all": "كل الرسائل السابقة",
   "chat.historyChoice.none": "لا رسائل سابقة",
@@ -448,7 +460,8 @@ export default {
   "chat.call.declined": "تم رفض المكالمة",
   "chat.call.ended": "انتهت المكالمة",
   "chat.call.incoming": "بدأت المكالمة",
-  "chat.call.lasted": "{minutes, plural, =0 {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} other {# دقيقة}}",
+  "chat.call.lasted":
+    "{minutes, plural, =0 {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} other {# دقيقة}}",
   "chat.call.missed": "مكالمة فائتة",
   "chat.call.noAnswer": "مكالمة فائتة",
   "chat.call.alreadyInCall": "أنت في مكالمة بالفعل",
@@ -502,8 +515,10 @@ export default {
   "chat.messages": "الرسائل",
   "chat.moreOptions": "المزيد من الخيارات",
   "chat.moreResults": "مزيد من النتائج",
-  "chat.pauseMinutes": "{count, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
-  "chat.pauseDurationHours": "{count, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
+  "chat.pauseMinutes":
+    "{count, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+  "chat.pauseDurationHours":
+    "{count, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
   "chat.pausedThrough": "متوقف مؤقتًا حتى {time}",
   "chat.navigation": "الدردشة",
   "chat.newChat": "دردشة جديدة",
@@ -591,7 +606,8 @@ export default {
   "chat.searchResults": "نتائج البحث",
   "chat.searchWords": "كلمات",
   "chat.send": "إرسال رسالة",
-  "chat.sendFiles": "{count, plural, =0 {إرسال ملفات} one {إرسال ملف واحد} two {إرسال ملفين} few {إرسال # ملفات} many {إرسال # ملفًا} other {إرسال # ملف}}",
+  "chat.sendFiles":
+    "{count, plural, =0 {إرسال ملفات} one {إرسال ملف واحد} two {إرسال ملفين} few {إرسال # ملفات} many {إرسال # ملفًا} other {إرسال # ملف}}",
   "chat.sendAnyway": "إرسال بدون مشاركة",
   "chat.sending": "جارٍ الإرسال…",
   "chat.shareAndSend": "المشاركة والإرسال",
@@ -646,7 +662,8 @@ export default {
   "chat.shared.viewer": "يمكنه العرض",
   "chat.shared.editor": "يمكنه التعديل",
   "chat.digest.title": "الملخّص",
-  "chat.digest.means": "القرارات والأسئلة المعلّقة والملفات الجديدة والإجراءات المطلوبة، مع رابط لكل سلسلة مرتبطة بها. لا يُنشأ ملخّص إذا لم يكن هناك جديد.",
+  "chat.digest.means":
+    "القرارات والأسئلة المعلّقة والملفات الجديدة والإجراءات المطلوبة، مع رابط لكل سلسلة مرتبطة بها. لا يُنشأ ملخّص إذا لم يكن هناك جديد.",
   "chat.digest.frequency": "معدّل التكرار",
   "chat.digest.off": "متوقف",
   "chat.digest.daily": "يوميًا",
@@ -658,7 +675,8 @@ export default {
   "chat.digest.is.weekly": "تم إعداد ملخّص أسبوعي لهذه المساحة.",
   "chat.digest.none": "لم يُعدّ ملخّص لهذه المساحة.",
   "chat.digest.goes.posted": "يُنشر في المساحة في {time} ({zone}).",
-  "chat.digest.goes.private": "يُرسل بشكل خاص في {time} ({zone}) للأعضاء الذين يطلبونه. ولا يُنشر إلا عند تفعيل الوضع المُدار.",
+  "chat.digest.goes.private":
+    "يُرسل بشكل خاص في {time} ({zone}) للأعضاء الذين يطلبونه. ولا يُنشر إلا عند تفعيل الوضع المُدار.",
   "chat.digest.subscribe": "إرسال الملخّص إليّ بشكل خاص",
   "chat.digest.subscribeMeans": "يُعدّ من المحتوى الذي يُسمح لك بقراءته. لا يراه أحد سواك.",
   "chat.digest.mine": "ملخّصك · {period}",
@@ -674,15 +692,19 @@ export default {
   "chat.catchUp.private": "مرئي لك فقط",
   "chat.catchUp.source": "الرسالة {number}",
   "chat.catchUp.nothing": "لا توجد رسائل غير مقروءة لتلخيصها.",
-  "chat.catchUp.from": "{count, plural, one {من رسالة واحدة غير مقروءة} two {من رسالتين غير مقروءتين} few {من # رسائل غير مقروءة} other {من # رسالة غير مقروءة}}",
+  "chat.catchUp.from":
+    "{count, plural, one {من رسالة واحدة غير مقروءة} two {من رسالتين غير مقروءتين} few {من # رسائل غير مقروءة} other {من # رسالة غير مقروءة}}",
   "chat.catchUp.more": "تم تلخيص أقدم الرسائل.",
   "chat.catchUp.unavailable": "يتعذّر إنشاء الموجز الآن.",
   "chat.unread": "غير مقروءة",
   "chat.unreadCount": "غير مقروءة: {count}",
-  "chat.unreadMessages": "{count, plural, one {رسالة واحدة غير مقروءة} two {رسالتان غير مقروءتان} few {# رسائل غير مقروءة} other {# رسالة غير مقروءة}}",
+  "chat.unreadMessages":
+    "{count, plural, one {رسالة واحدة غير مقروءة} two {رسالتان غير مقروءتان} few {# رسائل غير مقروءة} other {# رسالة غير مقروءة}}",
   "chat.unreadOnly": "غير مقروءة",
-  "chat.unreadReplies": "{count, plural, one {رد واحد غير مقروء} two {ردّان غير مقروءان} few {# ردود غير مقروءة} other {# ردًا غير مقروء}}",
-  "chat.unreadThreads": "{count, plural, one {سلسلة واحدة بها ردود غير مقروءة} two {سلسلتان بهما ردود غير مقروءة} few {# سلاسل بها ردود غير مقروءة} other {# سلسلة بها ردود غير مقروءة}}",
+  "chat.unreadReplies":
+    "{count, plural, one {رد واحد غير مقروء} two {ردّان غير مقروءان} few {# ردود غير مقروءة} other {# ردًا غير مقروء}}",
+  "chat.unreadThreads":
+    "{count, plural, one {سلسلة واحدة بها ردود غير مقروءة} two {سلسلتان بهما ردود غير مقروءة} few {# سلاسل بها ردود غير مقروءة} other {# سلسلة بها ردود غير مقروءة}}",
   "chat.unstar": "إزالة النجمة",
   "chat.uploadFromDevice": "رفع من الجهاز",
   "chat.uploading": "جارٍ الرفع…",
@@ -697,7 +719,8 @@ export default {
   "chat.voice.dictateHelp": "تحويل الكلام إلى نص قابل للتعديل",
   "chat.voice.hideTranscript": "إخفاء النص المكتوب",
   "chat.voice.interrupted": "انتهى التسجيل لأن الميكروفون توقّف عن العمل.",
-  "chat.voice.limit": "المدة القصوى للرسالة الصوتية {minutes, plural, one {دقيقة واحدة} two {دقيقتان} few {# دقائق} other {# دقيقة}}. استمع إليها ثم أرسلها أو أعد تسجيلها.",
+  "chat.voice.limit":
+    "المدة القصوى للرسالة الصوتية {minutes, plural, one {دقيقة واحدة} two {دقيقتان} few {# دقائق} other {# دقيقة}}. استمع إليها ثم أرسلها أو أعد تسجيلها.",
   "chat.voice.listen": "الاستماع إلى التسجيل",
   "chat.voice.message": "رسالة صوتية",
   "chat.voice.messageHelp": "تسجيل مقطع صوتي لإرساله",
@@ -783,12 +806,14 @@ export default {
   "chat.spaceAgent.instructionsPlaceholder": "إرشادات اختيارية لإدارة هذه المساحة (تعليمات فقط)",
   "chat.spaceAgent.skillSecurityNote": "لا توسّع المهارات والتعليمات صلاحيات الوكيل أبدًا.",
   "chat.spaceAgent.sources": "المصادر",
-  "chat.spaceAgent.sourcesMeans": "مصادر يمكن للوكيل استخدامها إلى جانب رسائل هذه المساحة وملفاتها. لا يُستخدم علنًا أي مصدر يتعذّر على بعض الأعضاء فتحه.",
+  "chat.spaceAgent.sourcesMeans":
+    "مصادر يمكن للوكيل استخدامها إلى جانب رسائل هذه المساحة وملفاتها. لا يُستخدم علنًا أي مصدر يتعذّر على بعض الأعضاء فتحه.",
   "chat.spaceAgent.noSources": "لا توجد مصادر أخرى غير هذه المساحة.",
   "chat.spaceAgent.addSource": "إضافة من Drive",
   "chat.spaceAgent.removeSource": "إزالة {name}",
   "chat.spaceAgent.sourceRestricted": "مصدر لا يمكنك فتحه",
-  "chat.spaceAgent.unreadableBy": "{count, plural, =0 {يمكن لجميع الأعضاء فتحه} other {لن يُستخدم علنًا. عدد الأعضاء الذين لا يمكنهم فتحه: #}}",
+  "chat.spaceAgent.unreadableBy":
+    "{count, plural, =0 {يمكن لجميع الأعضاء فتحه} other {لن يُستخدم علنًا. عدد الأعضاء الذين لا يمكنهم فتحه: #}}",
   "chat.spaceAgent.appointedBy": "بتفويض من {name}",
   "chat.spaceAgent.whom": "اسأل {name} أو أحد المشرفين الآخرين على هذه المساحة.",
   "chat.spaceAgent.until": "يسري التفويض حتى {date}.",
@@ -797,18 +822,22 @@ export default {
   "chat.spaceAgent.save": "حفظ",
   "chat.spaceAgent.stop": "إيقاف الوكيل",
   "chat.spaceAgent.stopTitle": "هل تريد إيقاف {name}؟",
-  "chat.spaceAgent.stopText": "سيتوقف عن العمل في هذه المساحة. ستبقى رسائله السابقة وسيتمكن المشرف من تفويض وكيل مجددًا.",
+  "chat.spaceAgent.stopText":
+    "سيتوقف عن العمل في هذه المساحة. ستبقى رسائله السابقة وسيتمكن المشرف من تفويض وكيل مجددًا.",
   "chat.spaceAgent.mention": "وكيل هذه المساحة",
   "chat.notice.agentAppointed": "فوّض {by} الوكيل {agent} لهذه المساحة. يعمل عندما يشير إليه أحد الأعضاء.",
   "chat.notice.agentManaged": "فعّل {by} الوضع المُدار. أصبح {agent} يردّ ويؤدي مهامه حتى دون الإشارة إليه.",
   "chat.notice.agentMentioned": "أوقف {by} الوضع المُدار. لا يعمل {agent} إلا عندما يشير إليه أحد الأعضاء.",
   "chat.notice.agentStoppedBy": "أوقف {by} الوكيل {agent}. لم يعد يعمل في هذه المساحة.",
-  "chat.notice.agentStopped": "لم يعد {agent} يعمل في هذه المساحة.{reason, select, appointer_left { غادر من فوّضه أو لم يعد مشرفًا.} expired { انتهت مدة التفويض.} agent_paused { أُوقف الوكيل مؤقتًا.} removed { استعادت المؤسسة إدارة هذه المساحة.} other {}}",
+  "chat.notice.agentStopped":
+    "لم يعد {agent} يعمل في هذه المساحة.{reason, select, appointer_left { غادر من فوّضه أو لم يعد مشرفًا.} expired { انتهت مدة التفويض.} agent_paused { أُوقف الوكيل مؤقتًا.} removed { استعادت المؤسسة إدارة هذه المساحة.} other {}}",
   "chat.notice.agentName": "{agent} · {whose}",
   "chat.why.agentEncrypted": "لا يوجد وكيل في المساحة المشفّرة لأن مساحة العمل لا تستطيع قراءة الرسائل نيابةً عنه.",
   "chat.why.agentsNotInstalled": "وكلاء المساحات غير مثبّتين في مساحة العمل هذه.",
-  "chat.why.agentsOff": "عُطّل وكلاء المساحات أو ميزة الذكاء الاصطناعي اللازمة لهم في مؤسستك. يمكن للمشرف تفعيلها من الإدارة.",
-  "chat.why.agentsNoModel": "لم يُحدَّد نموذج لوكلاء المساحات. يمكن للمشرف اختيار نموذج من الإدارة › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
+  "chat.why.agentsOff":
+    "عُطّل وكلاء المساحات أو ميزة الذكاء الاصطناعي اللازمة لهم في مؤسستك. يمكن للمشرف تفعيلها من الإدارة.",
+  "chat.why.agentsNoModel":
+    "لم يُحدَّد نموذج لوكلاء المساحات. يمكن للمشرف اختيار نموذج من الإدارة › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
   "chat.why.agentsUnavailable": "وكلاء المساحات غير متاحين حاليًا. أعِد المحاولة بعد قليل.",
   "chat.answer.feedback": "هل كانت هذه الإجابة صحيحة؟",
   "chat.answer.helpful": "مفيدة",
@@ -818,7 +847,8 @@ export default {
   "chat.thread.resolve": "وضع علامة تم الحل",
   "chat.thread.resolved": "تم الحلّ",
   "chat.spaceAgent.contacts": "من يجيب عن كل موضوع",
-  "chat.spaceAgent.contactsMeans": "إذا لم يجد الوكيل في مصادره إجابة عن سؤال في الموضوع، يذكر هذا الشخص مرة واحدة بدلًا من التخمين.",
+  "chat.spaceAgent.contactsMeans":
+    "إذا لم يجد الوكيل في مصادره إجابة عن سؤال في الموضوع، يذكر هذا الشخص مرة واحدة بدلًا من التخمين.",
   "chat.spaceAgent.topic": "الموضوع",
   "chat.spaceAgent.person": "الشخص",
   "chat.spaceAgent.addContact": "إضافة موضوع",
@@ -838,7 +868,8 @@ export default {
   "chat.tooLong": "ستتجاوز الرسالة الحد الأقصى لعدد الأحرف.",
   "chat.tasks.new": "إنشاء مهمة",
   "chat.tasks.spaceHint": "يمكن لجميع أعضاء هذه المساحة رؤية هذه المهمة.",
-  "chat.tasks.invitationHint": "تبقى المهمة خاصة في انتظار الرد. عند قبول المكلّف أو رفضه، يمكن لجميع أعضاء المساحة رؤيتها.",
+  "chat.tasks.invitationHint":
+    "تبقى المهمة خاصة في انتظار الرد. عند قبول المكلّف أو رفضه، يمكن لجميع أعضاء المساحة رؤيتها.",
   "chat.tasks.personalHint": "ستُحفظ هذه المهمة في «مهامي» دون نشرها في الدردشة.",
   "chat.tasks.column": "العنوان",
   "chat.tasks.notes": "التفاصيل",
@@ -888,7 +919,8 @@ export default {
   "chat.todoReminder.card": "تذكير بالمهمة",
   "chat.meeting.arrange": "تنظيم اجتماع",
   "chat.meeting.arrangeTitle": "تنظيم اجتماع",
-  "chat.meeting.arrangeMeans": "يتحقّق وكيل المساحة من تفرّغ الأعضاء وساعات عملهم فقط، ولا يقرأ عناوين الأحداث مطلقًا. وينشر استطلاعًا يضم ثلاثة مواعيد كحد أقصى.",
+  "chat.meeting.arrangeMeans":
+    "يتحقّق وكيل المساحة من تفرّغ الأعضاء وساعات عملهم فقط، ولا يقرأ عناوين الأحداث مطلقًا. وينشر استطلاعًا يضم ثلاثة مواعيد كحد أقصى.",
   "chat.meeting.titleField": "عنوان الاجتماع",
   "chat.meeting.titlePlaceholder": "مثال: تنسيق الإطلاق في الربع الرابع",
   "chat.meeting.duration": "المدة",
@@ -903,7 +935,8 @@ export default {
   "chat.meeting.state.scheduled": "مجدول",
   "chat.meeting.state.completed": "مكتمل",
   "chat.meeting.state.cancelled": "ملغى",
-  "chat.meeting.votes": "{count, plural, =0 {لا أصوات} one {صوت واحد} two {صوتان} few {# أصوات} many {# صوتًا} other {# صوت}}",
+  "chat.meeting.votes":
+    "{count, plural, =0 {لا أصوات} one {صوت واحد} two {صوتان} few {# أصوات} many {# صوتًا} other {# صوت}}",
   "chat.meeting.vote": "تصويت",
   "chat.meeting.voted": "تم التصويت",
   "chat.meeting.confirm": "تأكيد",
@@ -920,7 +953,8 @@ export default {
   "chat.pin.unpin": "إلغاء التثبيت",
   "chat.pin.byAgent": "ثبّته الوكيل",
   "chat.spaceAgent.rules": "قواعد المساحة والترحيب",
-  "chat.spaceAgent.rulesMeans": "تُعرض هذه القواعد عند الترحيب بالأعضاء الجدد ويُرجع إليها عند إبلاغ المشرفين بالمخالفات على انفراد.",
+  "chat.spaceAgent.rulesMeans":
+    "تُعرض هذه القواعد عند الترحيب بالأعضاء الجدد ويُرجع إليها عند إبلاغ المشرفين بالمخالفات على انفراد.",
   "chat.spaceAgent.ruleItem": "القاعدة {index}",
   "chat.spaceAgent.rulePlaceholder": "اكتب قاعدة واضحة لهذه المساحة",
   "chat.spaceAgent.addRule": "إضافة قاعدة",
@@ -930,7 +964,8 @@ export default {
   "chat.spaceAgent.welcomeStart": "من أين تبدأ",
   "chat.spaceAgent.welcomeStartPlaceholder": "روابط مهمة أو خطوات أولى للأعضاء الجدد",
   "chat.spaceAgent.actRules": "قواعد الوضع المُدار",
-  "chat.spaceAgent.actRulesMeans": "لكل إجراء، اختر ما إذا كان الوكيل ينفّذه مباشرةً أو يقترحه على المشرفين أو لا ينفّذه أبدًا.",
+  "chat.spaceAgent.actRulesMeans":
+    "لكل إجراء، اختر ما إذا كان الوكيل ينفّذه مباشرةً أو يقترحه على المشرفين أو لا ينفّذه أبدًا.",
   "chat.spaceAgent.noPersonalDrive": "لا يملك الوكيل المخصّص مساحة تخزين شخصية في Drive لحفظ سجل القرارات.",
   "chat.spaceAgent.actNeverLocked": "لا ينفّذه الوكيل أبدًا",
   "chat.spaceAgent.ruling.free": "تنفيذ",
@@ -990,7 +1025,8 @@ export default {
   "chat.poll.voteCount": "{count, number} ({pct, number}٪)",
   "chat.poll.castVote": "تصويت",
   "chat.poll.anonVoted": "سُجّل صوتك المجهول الهوية.",
-  "chat.poll.votersTotal": "{count, plural, =0 {لا أصوات بعد} one {مصوّت واحد} two {مصوّتان} few {# مصوّتين} many {# مصوّتًا} other {# مصوّت}}",
+  "chat.poll.votersTotal":
+    "{count, plural, =0 {لا أصوات بعد} one {مصوّت واحد} two {مصوّتان} few {# مصوّتين} many {# مصوّتًا} other {# مصوّت}}",
   "chat.poll.remind": "تذكير من لم يصوّت",
   "chat.poll.reminded": "عدد الأعضاء الذين تلقّوا تذكيرًا: {count, number}.",
   "chat.poll.everyoneVoted": "صوّت جميع أعضاء هذه المساحة بالفعل.",
@@ -1002,7 +1038,8 @@ export default {
   "chat.survey.descriptionField": "الوصف (اختياري)",
   "chat.survey.descriptionPlaceholder": "معلومات للأعضاء الذين يجيبون عن الاستبيان",
   "chat.survey.anonymous": "استبيان مجهول الهوية",
-  "chat.survey.anonymousMeans": "تُحفظ الإجابات دون أسماء المشاركين أو أوقات الإرسال، فلا يستطيع أحد، بمن في ذلك المشرفون، ربط إجابة بعضو معيّن.",
+  "chat.survey.anonymousMeans":
+    "تُحفظ الإجابات دون أسماء المشاركين أو أوقات الإرسال، فلا يستطيع أحد، بمن في ذلك المشرفون، ربط إجابة بعضو معيّن.",
   "chat.survey.anonymousNotice": "هذا الاستبيان مجهول الهوية. تُحفظ إجاباتك دون اسمك أو وقت الإرسال.",
   "chat.survey.questionNumber": "السؤال {number}",
   "chat.survey.questionPrompt": "نص السؤال {number}",
@@ -1016,9 +1053,11 @@ export default {
   "chat.survey.creating": "جارٍ إنشاء الاستبيان…",
   "chat.survey.createSubmit": "نشر الاستبيان",
   "chat.survey.cardLabel": "استبيان: {title}",
-  "chat.survey.questionCount": "{count, plural, one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}",
+  "chat.survey.questionCount":
+    "{count, plural, one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}",
   "chat.survey.anonymousBadge": "مجهول الهوية",
-  "chat.survey.responseCount": "{count, plural, =0 {لا ردود بعد} one {رد واحد} two {ردّان} few {# ردود} many {# ردًا} other {# رد}}",
+  "chat.survey.responseCount":
+    "{count, plural, =0 {لا ردود بعد} one {رد واحد} two {ردّان} few {# ردود} many {# ردًا} other {# رد}}",
   "chat.survey.answerPrivately": "الرد على انفراد",
   "chat.survey.answered": "تم الإرسال",
   "chat.survey.closeAndCompile": "إغلاق وتجميع النتائج",
@@ -1027,7 +1066,8 @@ export default {
   "chat.survey.submitAnswer": "إرسال على انفراد",
   "chat.survey.noTextAnswers": "لا توجد إجابات مكتوبة.",
   "chat.spaceMemory.title": "ذاكرة المساحة",
-  "chat.spaceMemory.intro": "ملاحظات مشتركة من محتوى يمكن لكل أعضاء المساحة قراءته. تُحفظ منفصلة عن الذاكرة الشخصية لكل عضو وتبقى عند تفويض وكيل مشرف آخر.",
+  "chat.spaceMemory.intro":
+    "ملاحظات مشتركة من محتوى يمكن لكل أعضاء المساحة قراءته. تُحفظ منفصلة عن الذاكرة الشخصية لكل عضو وتبقى عند تفويض وكيل مشرف آخر.",
   "chat.spaceMemory.empty": "لم يُحفظ شيء في ذاكرة هذه المساحة بعد.",
   "chat.spaceMemory.categoryLabel": "الفئة",
   "chat.spaceMemory.category.decision": "قرار",
@@ -1061,7 +1101,8 @@ export default {
   "chat.history.isOff": "السجلّ متوقف",
   "chat.history.turnOn": "تفعيل السجلّ",
   "chat.history.turnOff": "إيقاف السجلّ",
-  "chat.history.offBanner": "السجلّ متوقف. تنتهي صلاحية الرسائل الجديدة بعد {hours, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعةً} other {# ساعة}}",
+  "chat.history.offBanner":
+    "السجلّ متوقف. تنتهي صلاحية الرسائل الجديدة بعد {hours, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعةً} other {# ساعة}}",
   "chat.history.setting": "سجلّ المحادثات",
   "chat.history.settingMeans": "الاحتفاظ بالرسائل في سجلّ هذه المحادثة.",
   "chat.invitations.title": "الدعوات",
@@ -1069,9 +1110,11 @@ export default {
   "chat.invitations.accept": "قبول",
   "chat.invitations.decline": "رفض",
   "chat.offline.banner": "أنت غير متصل. حُفظت المسودات والرسائل على هذا الجهاز وستُرسل تلقائيًا عند عودة الاتصال.",
-  "chat.offline.queued": "أنت غير متصل. عدد الرسائل في قائمة الانتظار على هذا الجهاز: {count, number}. سيبدأ الإرسال تلقائيًا عند عودة الاتصال.",
+  "chat.offline.queued":
+    "أنت غير متصل. عدد الرسائل في قائمة الانتظار على هذا الجهاز: {count, number}. سيبدأ الإرسال تلقائيًا عند عودة الاتصال.",
   "chat.policy.title": "سياسات الدردشة",
-  "chat.policy.lead": "اضبط إعدادات المؤسسة التلقائية لسجلّ المحادثات وانتهاء صلاحية الرسائل تلقائيًا عبر واجهة الاحتفاظ وقبول الدعوات والرسائل والمساحات الخارجية وقيود مشاركة الملفات وتطبيقات الدردشة التابعة لجهات خارجية.",
+  "chat.policy.lead":
+    "اضبط إعدادات المؤسسة التلقائية لسجلّ المحادثات وانتهاء صلاحية الرسائل تلقائيًا عبر واجهة الاحتفاظ وقبول الدعوات والرسائل والمساحات الخارجية وقيود مشاركة الملفات وتطبيقات الدردشة التابعة لجهات خارجية.",
   "chat.policy.saved": "تم حفظ سياسات الدردشة.",
   "chat.policy.saving": "جارٍ الحفظ…",
   "chat.policy.save": "حفظ السياسات",
@@ -1102,15 +1145,19 @@ export default {
   "chat.policy.appsOff": "حظر تطبيقات الدردشة التابعة لجهات خارجية",
   "chat.policy.thirdPartyAppsAllowlist": "معرّفات تطبيقات الجهات الخارجية الموثوق بها",
   "chat.policy.thirdPartyAppsAllowlistHint": "معرّفات الموصلات أو التطبيقات مفصولة بفواصل إنجليزية",
-  "chat.policy.trustedDomainsActive": "القيد الذي يسمح فقط بنطاقات الشركاء الموثوق بهم مفعّل على مستوى المؤسسة ويسري أيضًا على الدردشة.",
-  "chat.policy.identityTrustedAppsActive": "يقتصر الوصول إلى المؤسسة على التطبيقات الموثوق بها وفقًا للإعداد في الأمان › التحكّم في وصول التطبيقات.",
+  "chat.policy.trustedDomainsActive":
+    "القيد الذي يسمح فقط بنطاقات الشركاء الموثوق بهم مفعّل على مستوى المؤسسة ويسري أيضًا على الدردشة.",
+  "chat.policy.identityTrustedAppsActive":
+    "يقتصر الوصول إلى المؤسسة على التطبيقات الموثوق بها وفقًا للإعداد في الأمان › التحكّم في وصول التطبيقات.",
   "chat.policy.previewSweep": "معاينة تنظيف الرسائل المنتهية",
   "chat.policy.runSweep": "تنظيف الرسائل المنتهية الآن",
   "chat.policy.confirmSweepPrompt": "هل تريد حذف الرسائل المستوفية للشروط وغير الخاضعة للحفظ القانوني نهائيًا؟",
   "chat.policy.confirmSweep": "تأكيد تنظيف الرسائل المنتهية",
   "chat.policy.openRetention": "إدارة قواعد الاحتفاظ وأوامر الحفظ القانوني",
-  "chat.policy.sweepPreviewResult": "معاينة. الرسائل التي فُحصت: {checked}. المقرّر حذفها: {removed}. المحفوظة بأمر قانوني: {holds}. المحفوظة بقواعد الاحتفاظ: {rules}.",
-  "chat.policy.sweepResult": "اكتمل التنظيف. الرسائل التي فُحصت: {checked}. المحذوفة: {removed}. المحفوظة بأمر قانوني: {holds}. المحفوظة بقواعد الاحتفاظ: {rules}.",
+  "chat.policy.sweepPreviewResult":
+    "معاينة. الرسائل التي فُحصت: {checked}. المقرّر حذفها: {removed}. المحفوظة بأمر قانوني: {holds}. المحفوظة بقواعد الاحتفاظ: {rules}.",
+  "chat.policy.sweepResult":
+    "اكتمل التنظيف. الرسائل التي فُحصت: {checked}. المحذوفة: {removed}. المحفوظة بأمر قانوني: {holds}. المحفوظة بقواعد الاحتفاظ: {rules}.",
   "chat.approvalCard.card": "بطاقة طلب الموافقة",
   "chat.approvalCard.approve": "موافقة",
   "chat.approvalCard.decline": "رفض",
@@ -1122,7 +1169,8 @@ export default {
   "chat.approvalCard.status.withdrawn": "مسحوب",
   "chat.approvalCard.status.expired": "منتهي الصلاحية",
   "chat.aiDisclosure.containsAi": "يتضمّن محتوى أنشأه الذكاء الاصطناعي",
-  "chat.aiDisclosure.fileMeans": "يتضمّن الملف بيانات وصفية وفق C2PA أو GB 45438 عن مصدر المحتوى الذي أنشأه الذكاء الاصطناعي.",
+  "chat.aiDisclosure.fileMeans":
+    "يتضمّن الملف بيانات وصفية وفق C2PA أو GB 45438 عن مصدر المحتوى الذي أنشأه الذكاء الاصطناعي.",
   "chat.personAction.common": "المحادثات المشتركة",
   "chat.personAction.viewCommon": "عرض المحادثات",
   "chat.common.empty": "لا توجد محادثات مشتركة بعد",
@@ -1139,15 +1187,19 @@ export default {
   "chat.youRecalled": "سحبت رسالة",
   "chat.reedit": "إعادة التعديل",
   "chat.managerRemoved": "أزال أحد المشرفين رسالة من {name}",
-  "chat.recall.expiredMinutes": "يمكن سحب الرسائل خلال {count, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} من إرسالها",
-  "chat.recall.expiredHours": "يمكن سحب الرسائل خلال {count, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}} من إرسالها",
-  "chat.recall.expiredDays": "يمكن سحب الرسائل خلال {count, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من إرسالها",
+  "chat.recall.expiredMinutes":
+    "يمكن سحب الرسائل خلال {count, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} من إرسالها",
+  "chat.recall.expiredHours":
+    "يمكن سحب الرسائل خلال {count, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}} من إرسالها",
+  "chat.recall.expiredDays":
+    "يمكن سحب الرسائل خلال {count, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من إرسالها",
   "chat.bridgeWarning.dismiss": "إغلاق إشعار السحب",
   "chat.policy.takeBack.title": "سحب الرسائل وإزالتها",
   "chat.policy.takeBack.removeLabel": "إزالة (كما في Google Chat)",
   "chat.policy.takeBack.removeMeans": "يمكن للمرسلين إزالة رسائلهم في أي وقت. يرى الآخرون عبارة «تمت إزالة الرسالة».",
   "chat.policy.takeBack.recallLabel": "سحب (كما في WeChat وFeishu وDingTalk)",
-  "chat.policy.takeBack.recallMeans": "يمكن للمرسلين سحب رسائلهم خلال مهلة محدّدة. يرى الجميع من سحب الرسالة. وتبقى الرسائل بعد انتهاء المهلة.",
+  "chat.policy.takeBack.recallMeans":
+    "يمكن للمرسلين سحب رسائلهم خلال مهلة محدّدة. يرى الجميع من سحب الرسالة. وتبقى الرسائل بعد انتهاء المهلة.",
   "chat.policy.takeBack.windowLabel": "مهلة السحب",
   "chat.policy.takeBack.windowUnit": "وحدة مهلة السحب",
   "chat.policy.takeBack.unitMinutes": "دقائق",
@@ -1156,11 +1208,15 @@ export default {
   "chat.policy.takeBack.windowHint": "بين دقيقتين و7 أيام (المهلة التلقائية 24 ساعة).",
   "chat.policy.takeBack.reeditLabel": "السماح للمرسلين بإعادة تعديل النص المسحوب",
   "chat.policy.takeBack.reeditMinutesLabel": "مهلة إعادة التعديل (بالدقائق، من 1 إلى 60)",
-  "chat.policy.takeBack.note": "لا يزال بإمكان مشرفي المساحة إزالة أي رسالة في أي وقت. تخضع الرسائل المسحوبة لقواعد الاحتفاظ بالبيانات وأوامر الحفظ القانوني. يسري التغيير من الآن.",
+  "chat.policy.takeBack.note":
+    "لا يزال بإمكان مشرفي المساحة إزالة أي رسالة في أي وقت. تخضع الرسائل المسحوبة لقواعد الاحتفاظ بالبيانات وأوامر الحفظ القانوني. يسري التغيير من الآن.",
   "chat.policy.takeBack.helpSummary": "لمحة عن وضعَي الإزالة والسحب",
-  "chat.policy.takeBack.helpModes": "يعمل وضع الإزالة كما في Google Chat. يمكن للمرسلين حذف رسائلهم في أي وقت ويرى الآخرون «تمت إزالة الرسالة». ويعمل وضع السحب كما في WeChat وFeishu وDingTalk. لا يمكن للمرسلين سحب الرسائل إلا ضمن المهلة ويرى الجميع من سحبها. لا يؤثر تبديل الوضع في الرسائل السابقة.",
-  "chat.policy.takeBack.helpDefaults": "تتبع القيم التلقائية الأعراف الشائعة في العمل. تطابق مهلة 24 ساعة (1,440 دقيقة) المهلة التلقائية للمؤسسات في Feishu. ويطابق الحد الأدنى البالغ دقيقتين ومهلة إعادة التعديل البالغة 5 دقائق إعدادات WeChat. المهلة القصوى 7 أيام (10,080 دقيقة).",
-  "chat.policy.takeBack.helpGuide": "راجع دليل مشرف المحادثات لمعرفة كيفية الاحتفاظ بالبيانات وحفظها قانونيًا وسحب الرسائل عبر الجسور بين المنصات.",
+  "chat.policy.takeBack.helpModes":
+    "يعمل وضع الإزالة كما في Google Chat. يمكن للمرسلين حذف رسائلهم في أي وقت ويرى الآخرون «تمت إزالة الرسالة». ويعمل وضع السحب كما في WeChat وFeishu وDingTalk. لا يمكن للمرسلين سحب الرسائل إلا ضمن المهلة ويرى الجميع من سحبها. لا يؤثر تبديل الوضع في الرسائل السابقة.",
+  "chat.policy.takeBack.helpDefaults":
+    "تتبع القيم التلقائية الأعراف الشائعة في العمل. تطابق مهلة 24 ساعة (1,440 دقيقة) المهلة التلقائية للمؤسسات في Feishu. ويطابق الحد الأدنى البالغ دقيقتين ومهلة إعادة التعديل البالغة 5 دقائق إعدادات WeChat. المهلة القصوى 7 أيام (10,080 دقيقة).",
+  "chat.policy.takeBack.helpGuide":
+    "راجع دليل مشرف المحادثات لمعرفة كيفية الاحتفاظ بالبيانات وحفظها قانونيًا وسحب الرسائل عبر الجسور بين المنصات.",
   "chat.dropFilesHint": "أفلت الملفات لإرفاقها",
   "chat.attachmentsQueue": "المرفقات في قائمة الانتظار",
   "chat.upload.ready": "جاهز",
@@ -1198,22 +1254,30 @@ export default {
   "chat.searchType.file": "الملفات",
   "chat.clearHistory.action": "محو سجلّ محادثاتي",
   "chat.clearHistory.title": "هل تريد محو السجلّ في {name}؟",
-  "chat.clearHistory.text": "سيُمحى فقط سجلّ هذه المحادثة الذي تراه على جميع أجهزتك. سيحتفظ الأعضاء الآخرون بسجلّاتهم وستظهر الرسائل الجديدة كالمعتاد.",
+  "chat.clearHistory.text":
+    "سيُمحى فقط سجلّ هذه المحادثة الذي تراه على جميع أجهزتك. سيحتفظ الأعضاء الآخرون بسجلّاتهم وستظهر الرسائل الجديدة كالمعتاد.",
   "chat.clearHistory.confirm": "محو السجلّ",
   "chat.edit.disabled": "لا تسمح مؤسستك بتعديل الرسائل المُرسَلة.",
-  "chat.edit.expiredMinutes": "يمكن تعديل الرسائل خلال {count, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} من إرسالها",
-  "chat.edit.expiredHours": "يمكن تعديل الرسائل خلال {count, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}} من إرسالها",
-  "chat.edit.expiredDays": "يمكن تعديل الرسائل خلال {count, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من إرسالها",
+  "chat.edit.expiredMinutes":
+    "يمكن تعديل الرسائل خلال {count, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} من إرسالها",
+  "chat.edit.expiredHours":
+    "يمكن تعديل الرسائل خلال {count, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}} من إرسالها",
+  "chat.edit.expiredDays":
+    "يمكن تعديل الرسائل خلال {count, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من إرسالها",
   "chat.delete.disabled": "لا تسمح مؤسستك بحذف الرسائل المُرسَلة.",
-  "chat.delete.expiredMinutes": "يمكن حذف الرسائل خلال {count, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} من إرسالها",
-  "chat.delete.expiredHours": "يمكن حذف الرسائل خلال {count, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}} من إرسالها",
-  "chat.delete.expiredDays": "يمكن حذف الرسائل خلال {count, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من إرسالها",
+  "chat.delete.expiredMinutes":
+    "يمكن حذف الرسائل خلال {count, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} من إرسالها",
+  "chat.delete.expiredHours":
+    "يمكن حذف الرسائل خلال {count, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}} من إرسالها",
+  "chat.delete.expiredDays":
+    "يمكن حذف الرسائل خلال {count, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من إرسالها",
   "chat.policy.windows.title": "تعديل الرسائل وحذفها",
   "chat.policy.windows.editEnabled": "السماح للمرسلين بتعديل الرسائل المُرسَلة",
   "chat.policy.windows.editWindowMinutes": "مهلة التعديل (بالدقائق، 0 = بلا حد، الحد الأقصى 10080)",
   "chat.policy.windows.deleteEnabled": "السماح للمرسلين بحذف الرسائل المُرسَلة",
   "chat.policy.windows.deleteWindowMinutes": "مهلة الحذف (بالدقائق، 0 = بلا حد، الحد الأقصى 10080)",
-  "chat.policy.windows.note": "يظل بإمكان مشرفي المساحة ومشرفي المؤسسة الإشراف على رسائل الأعضاء الآخرين من دون قيود زمنية.",
+  "chat.policy.windows.note":
+    "يظل بإمكان مشرفي المساحة ومشرفي المؤسسة الإشراف على رسائل الأعضاء الآخرين من دون قيود زمنية.",
   "chat.why.ephemeral": "لا يتوفّر هذا الإجراء في المحادثات المؤقتة بالنص العادي.",
   "chat.why.ephemeralOff": "أوقفت مؤسستك المحادثات المؤقتة.",
   "chat.why.ephemeralEnded": "انتهت هذه المحادثة المؤقتة.",
@@ -1222,7 +1286,8 @@ export default {
   "chat.notice.ephemeralEnded": "أنهى {by} هذه المحادثة المؤقتة للطرفين",
   "chat.ephemeral.start": "بدء محادثة مؤقتة",
   "chat.ephemeral.dialogTitle": "بدء محادثة مؤقتة",
-  "chat.ephemeral.dialogLead": "جلسة فردية بالنص العادي منفصلة عن الرسائل المباشرة المعتادة. تختفي الرسائل تلقائيًا بعد قراءتها أو إذا بقيت غير مقروءة.",
+  "chat.ephemeral.dialogLead":
+    "جلسة فردية بالنص العادي منفصلة عن الرسائل المباشرة المعتادة. تختفي الرسائل تلقائيًا بعد قراءتها أو إذا بقيت غير مقروءة.",
   "chat.ephemeral.personLabel": "المستلِم",
   "chat.ephemeral.readTimerLabel": "الاختفاء بعد القراءة (بالثواني)",
   "chat.ephemeral.unreadLifetimeLabel": "الاختفاء إذا لم تُقرأ الرسالة (بالثواني)",
@@ -1234,14 +1299,17 @@ export default {
   "chat.ephemeral.notificationBody": "رسالة جديدة ذاتية الاختفاء",
   "chat.ephemeral.bannerTimers": "تختفي بعد {read} من القراءة · بعد {unread} إذا لم تُقرأ.",
   "chat.ephemeral.bannerEndRights": "يمكن لأيّ من المشاركين إنهاء المحادثة للطرفين.",
-  "chat.ephemeral.bannerLimits": "لا تمنع الرسائل ذاتية الاختفاء لقطات الشاشة أو النسخ الاحتياطية ولا تمحو النص المنسوخ سابقًا.",
+  "chat.ephemeral.bannerLimits":
+    "لا تمنع الرسائل ذاتية الاختفاء لقطات الشاشة أو النسخ الاحتياطية ولا تمحو النص المنسوخ سابقًا.",
   "chat.ephemeral.endedBanner": "انتهت هذه المحادثة المؤقتة للطرفين. لم يعد بالإمكان إرسال الرسائل.",
   "chat.ephemeral.timersAction": "المؤقّتات",
   "chat.ephemeral.timersTitle": "تعديل مؤقّتات الرسائل ذاتية الاختفاء",
-  "chat.ephemeral.timersNote": "تسري التغييرات على الرسائل القادمة فقط. تحتفظ الرسائل الحالية بمواعيد اختفائها المحددة.",
+  "chat.ephemeral.timersNote":
+    "تسري التغييرات على الرسائل القادمة فقط. تحتفظ الرسائل الحالية بمواعيد اختفائها المحددة.",
   "chat.ephemeral.endAction": "إنهاء للطرفين",
   "chat.ephemeral.endTitle": "هل تريد إنهاء المحادثة المؤقتة للطرفين؟",
-  "chat.ephemeral.endText": "يؤدي إنهاء المحادثة إلى إيقاف إرسال المزيد من الرسائل فورًا وإزالة رسائل الجلسة لدى الطرفين. لن تتأثر رسائلك المباشرة المعتادة مع {name}.",
+  "chat.ephemeral.endText":
+    "يؤدي إنهاء المحادثة إلى إيقاف إرسال المزيد من الرسائل فورًا وإزالة رسائل الجلسة لدى الطرفين. لن تتأثر رسائلك المباشرة المعتادة مع {name}.",
   "chat.ephemeral.countdownRead": "تختفي بعد {remaining}",
   "chat.ephemeral.countdownUnread": "غير مقروءة · المتبقي {remaining}",
   "chat.ephemeral.plainTextPlaceholder": "اكتب رسالة ذاتية الاختفاء بالنص العادي إلى {name}",
@@ -1257,7 +1325,8 @@ export default {
   "chat.policy.ephemeral.minUnread": "أقصر مدة للاحتفاظ بالرسائل غير المقروءة (بالثواني)",
   "chat.policy.ephemeral.defaultUnread": "المدة التلقائية للاحتفاظ بالرسائل غير المقروءة (بالثواني)",
   "chat.policy.ephemeral.maxUnread": "أطول مدة للاحتفاظ بالرسائل غير المقروءة (بالثواني)",
-  "chat.policy.ephemeral.note": "متوقفة تلقائيًا. تنفصل المحادثات المؤقتة عن الرسائل المباشرة المعتادة ولا تتيح إلا النص العادي. وتسري عليها دائمًا أوامر الحفظ القانوني السارية وقواعد الاحتفاظ بالبيانات.",
+  "chat.policy.ephemeral.note":
+    "متوقفة تلقائيًا. تنفصل المحادثات المؤقتة عن الرسائل المباشرة المعتادة ولا تتيح إلا النص العادي. وتسري عليها دائمًا أوامر الحفظ القانوني السارية وقواعد الاحتفاظ بالبيانات.",
   "chat.useAsEvidence": "إضافة إلى مشروع…",
   "chat.removeLinkPreview": "إزالة معاينة الرابط",
   "chat.preview.card": "[{kind}] {title}",
@@ -1288,8 +1357,10 @@ export default {
   "chat.cardAccess.direct.viewer": "يمكن لـ {name} العرض",
   "chat.cardAccess.direct.commenter": "يمكن لـ {name} التعليق",
   "chat.cardAccess.direct.editor": "يمكن لـ {name} التعديل",
-  "chat.cardAccess.sharedWith": "تمت المشاركة مع {count, plural, one {شخص واحد} two {شخصين} few {# أشخاص} many {# شخصًا} other {# شخص}}",
-  "chat.cardAccess.cannotOpen": "يتعذّر على {count, plural, one {عضو واحد} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}} فتح الملف",
+  "chat.cardAccess.sharedWith":
+    "تمت المشاركة مع {count, plural, one {شخص واحد} two {شخصين} few {# أشخاص} many {# شخصًا} other {# شخص}}",
+  "chat.cardAccess.cannotOpen":
+    "يتعذّر على {count, plural, one {عضو واحد} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}} فتح الملف",
   "chat.cardAccess.can.viewer": "يمكنه العرض",
   "chat.cardAccess.can.commenter": "يمكنه التعليق",
   "chat.cardAccess.can.editor": "يمكنه التعديل",
@@ -1297,12 +1368,14 @@ export default {
   "chat.cardAccess.removeSpace": "إزالة إذن وصول المساحة",
   "chat.cardAccess.removeDirect": "إزالة إذن الوصول",
   "chat.cardAccess.openSettings": "فتح إعدادات المشاركة",
-  "chat.forward.cannotOpen": "{file} · يتعذّر على {count, plural, one {عضو واحد} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}} فتح الملف",
+  "chat.forward.cannotOpen":
+    "{file} · يتعذّر على {count, plural, one {عضو واحد} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}} فتح الملف",
   "chat.forward.grantViewer": "منح إذن العرض",
   "chat.linkPreview.card": "معاينة الرابط: {title}",
   "chat.linkPreview.remove": "إزالة معاينة الرابط",
   "chat.settings.outsideLinkPreviews": "معاينة الروابط الخارجية التي أرسلها",
-  "chat.settings.outsideLinkPreviewsHint": "عرض بطاقة معاينة للروابط الخارجية عبر https التي ترسلها. عند إيقاف هذا الخيار، تظهر الروابط وحدها.",
+  "chat.settings.outsideLinkPreviewsHint":
+    "عرض بطاقة معاينة للروابط الخارجية عبر https التي ترسلها. عند إيقاف هذا الخيار، تظهر الروابط وحدها.",
   "chat.style.title": "نمط الرسائل",
   "chat.style.help": "شكل الرسائل كما تراها أنت، في المتصفح وفي تطبيق سطح المكتب.",
   "chat.style.preset": "النمط",
@@ -1335,7 +1408,8 @@ export default {
   "chat.style.compactHint": "الأسماء في المجموعات فقط، والأوقات عند الإشارة إلى رسالة.",
   "chat.style.locked": "تحدّد مؤسستك نمط الرسائل.",
   "chat.style.kept": "يبقى نمطك محفوظًا ويعود عندما يُسمح لك بالاختيار مجددًا.",
-  "chat.style.from": "{level, select, person {نمطك الخاص.} group {مضبوط لمجموعتك.} department {ضبطه قسمك.} organization {ضبطته مؤسستك.} deployment {مضبوط لمساحة العمل هذه.} other {يتبع واجهة مساحة العمل.}}",
+  "chat.style.from":
+    "{level, select, person {نمطك الخاص.} group {مضبوط لمجموعتك.} department {ضبطه قسمك.} organization {ضبطته مؤسستك.} deployment {مضبوط لمساحة العمل هذه.} other {يتبع واجهة مساحة العمل.}}",
   "chat.style.reset": "استخدام النمط التلقائي",
   "chat.style.preview": "معاينة لمحادثة جماعية",
   "chat.style.sampleName": "مايا لين",
@@ -1351,7 +1425,8 @@ export default {
   "chat.style.admin.personal": "السماح للأشخاص باختيار نمطهم الخاص",
   "chat.style.admin.personalHint": "عند إيقاف هذا الخيار، يرى كل من ينطبق عليه النمط أعلاه.",
   "chat.style.admin.personalDefault": "مفعّل ما لم توقفه.",
-  "chat.style.admin.from": "{level, select, here {مضبوط هنا.} group {موروث من مجموعة.} department {موروث من قسم أعلى.} organization {موروث من المؤسسة.} deployment {مضبوط لمساحة العمل هذه.} other {يتبع واجهة مساحة العمل.}}",
+  "chat.style.admin.from":
+    "{level, select, here {مضبوط هنا.} group {موروث من مجموعة.} department {موروث من قسم أعلى.} organization {موروث من المؤسسة.} deployment {مضبوط لمساحة العمل هذه.} other {يتبع واجهة مساحة العمل.}}",
   "chat.style.admin.inherit": "استعادة الوراثة",
   "chat.style.admin.inheritStyle": "وراثة نمط الرسائل",
   "chat.style.admin.inheritPersonal": "وراثة السماح للأشخاص باختيار نمطهم",
@@ -1361,7 +1436,8 @@ export default {
   "chat.policy.linkPreviews.withGuests": "السماح بمعاينة الروابط الخارجية في المحادثات مع الضيوف",
   "chat.policy.linkPreviews.cacheMinutes": "مدة تخزين المعاينات مؤقتًا (بالدقائق، 0 للإيقاف)",
   "chat.policy.linkPreviews.blockedDomains": "النطاقات المحظورة لمعاينة الروابط",
-  "chat.policy.linkPreviews.allowedDomains": "النطاقات المسموح بها لمعاينة الروابط (اترك الحقل فارغًا للسماح بكل النطاقات غير المحظورة)",
+  "chat.policy.linkPreviews.allowedDomains":
+    "النطاقات المسموح بها لمعاينة الروابط (اترك الحقل فارغًا للسماح بكل النطاقات غير المحظورة)",
   "chat.policy.linkPreviews.domainsHint": "example.com, docs.partner.org",
   "chat.deleteMessage": "حذف",
   "chat.linkCopied": "تم نسخ الرابط",
@@ -1460,8 +1536,10 @@ export default {
   "chat.desk.back": "الرجوع إلى الجميع",
   "chat.desk.file": "تمت مشاركة «{name}»",
   "chat.desk.files": "المشارَك هنا",
-  "chat.desk.headline": "{count, plural, zero {لا محادثات فيها رسائل جديدة} one {محادثة واحدة فيها رسائل جديدة} two {محادثتان فيهما رسائل جديدة} few {# محادثات فيها رسائل جديدة} many {# محادثة فيها رسائل جديدة} other {# محادثة فيها رسائل جديدة}}",
-  "chat.desk.latest": "{count, plural, =0 {{name}: {text}} zero {{name}: {text}} one {محادثة واحدة غير مقروءة. {name}: {text}} two {محادثتان غير مقروءتين. {name}: {text}} few {# محادثات غير مقروءة. {name}: {text}} many {# محادثة غير مقروءة. {name}: {text}} other {# محادثة غير مقروءة. {name}: {text}}}",
+  "chat.desk.headline":
+    "{count, plural, zero {لا محادثات فيها رسائل جديدة} one {محادثة واحدة فيها رسائل جديدة} two {محادثتان فيهما رسائل جديدة} few {# محادثات فيها رسائل جديدة} many {# محادثة فيها رسائل جديدة} other {# محادثة فيها رسائل جديدة}}",
+  "chat.desk.latest":
+    "{count, plural, =0 {{name}: {text}} zero {{name}: {text}} one {محادثة واحدة غير مقروءة. {name}: {text}} two {محادثتان غير مقروءتين. {name}: {text}} few {# محادثات غير مقروءة. {name}: {text}} many {# محادثة غير مقروءة. {name}: {text}} other {# محادثة غير مقروءة. {name}: {text}}}",
   "chat.desk.like": "التفاعل بـ 👍",
   "chat.desk.liked": "تم إرسال 👍 إلى {name}",
   "chat.desk.lines": "أحدث الرسائل مع {name}",
@@ -1495,7 +1573,8 @@ export default {
   "chat.desk.showNew": "الرسائل الجديدة مع {name}",
   "chat.desk.unread": "غير مقروءة",
   "chat.secretary.access": "الأعضاء الذين يحتاجون إلى إذن وصول: {members, number} · الملفات: {files, number}",
-  "chat.secretary.accessUnknown": "{files, plural, one {يتعذّر على بعض الأعضاء فتح هذا الملف} two {الوصول إلى ملفين محدود} few {الوصول إلى # ملفات محدود} other {الوصول إلى # ملفًا محدود}}",
+  "chat.secretary.accessUnknown":
+    "{files, plural, one {يتعذّر على بعض الأعضاء فتح هذا الملف} two {الوصول إلى ملفين محدود} few {الوصول إلى # ملفات محدود} other {الوصول إلى # ملفًا محدود}}",
   "chat.secretary.shareFiles": "مشاركة الملفات",
   "chat.secretary.backToDraft": "العودة إلى المسودة",
   "chat.secretary.shareNote": "تسري المشاركة فورًا. يظل ردّك في المسودات إلى أن ترسله.",
@@ -1503,5 +1582,5 @@ export default {
   "chat.secretary.invalidPost": "تعذّر على سكرتيرك إنشاء البطاقة. أعِد طلبك.",
   "chat.widget.messages.description": "ما كتبه الناس إليك، فقاعة لكل شخص، مع إمكانية الرد في مكانها.",
   "chat.widget.messages.label": "الدردشة",
-  "chat.shared.commenter": "يمكنه التعليق"
+  "chat.shared.commenter": "يمكنه التعليق",
 };

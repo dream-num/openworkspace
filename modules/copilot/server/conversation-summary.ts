@@ -1,6 +1,9 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 
-interface ConversationText { subject: string; messages: { from: string; text: string }[] }
+interface ConversationText {
+  subject: string;
+  messages: { from: string; text: string }[];
+}
 
 export function selectedConversationSummary(project: (result: unknown) => ConversationText) {
   let read: { thread: ConversationText; limit: number } | undefined;
@@ -10,21 +13,30 @@ export function selectedConversationSummary(project: (result: unknown) => Conver
       // Ordinary tool events are persisted in run history. Keep private bodies in this run's memory.
       return { text: "Read the selected conversation.", isError: false };
     },
-    clear() { read = undefined; },
+    clear() {
+      read = undefined;
+    },
     parts(available: number) {
       if (!read) throw new WorkspaceError("forbidden", "The selected conversation was not read.");
       const { thread, limit } = read;
       read = undefined;
-      const fail = () => new WorkspaceError("invalid_input", "This conversation is too long to summarize in full with the remaining model calls. Open a shorter conversation to use this action.");
+      const fail = () =>
+        new WorkspaceError(
+          "invalid_input",
+          "This conversation is too long to summarize in full with the remaining model calls. Open a shorter conversation to use this action.",
+        );
       if (available < 1) throw fail();
-      if (thread.messages.reduce((sum, row) => sum + row.text.length + row.from.length, thread.subject.length) <= limit) {
+      if (
+        thread.messages.reduce((sum, row) => sum + row.text.length + row.from.length, thread.subject.length) <= limit
+      ) {
         const whole = JSON.stringify(thread);
         if (whole.length <= limit) return { parts: [whole], limit };
       }
       const parts: string[] = [];
       const prefix = JSON.stringify({ subject: thread.subject, messages: [] }).slice(0, -2);
       const space = limit - prefix.length - 2;
-      let rows: string[] = [], used = 0;
+      let rows: string[] = [],
+        used = 0;
       const finish = () => {
         if (parts.length >= available) throw fail();
         parts.push(prefix + rows.join(",") + "]}");
@@ -48,7 +60,8 @@ export function selectedConversationSummary(project: (result: unknown) => Conver
         // Count the encoded characters of each scalar. Quotes, control characters and surrogate pairs must survive.
         const room = space - encode("").length;
         if (room < 1) throw fail();
-        let slice = "", length = 0;
+        let slice = "",
+          length = 0;
         for (const scalar of message.text) {
           const encoded = JSON.stringify(scalar).length - 2;
           if (encoded > room) throw fail();

@@ -21,5 +21,6 @@ export default {
   "todos.notify.reopened": "{actor} hat „{title}“ wieder geöffnet",
   "todos.notify.spaceProposed": "Aufgabe bestätigen: {title}",
   "todos.error.members": "Einer Aufgabe können nur Mitglieder dieser Organisation hinzugefügt werden.",
-  "todos.error.move": "Eine Aufgabe lässt sich nur zwischen den Listen ihres Besitzers verschieben. Weisen Sie sie jemandem zu, um sie zu übergeben.",
+  "todos.error.move":
+    "Eine Aufgabe lässt sich nur zwischen den Listen ihres Besitzers verschieben. Weisen Sie sie jemandem zu, um sie zu übergeben.",
 };

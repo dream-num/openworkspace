@@ -2,9 +2,7 @@
   "name": "Docs, Sheets, Slides and more",
   "description": "The editors on Univer: documents, spreadsheets, presentations, smart documents, smart tables, whiteboards and PDF, with Office import and export.",
   "order": 20,
-  "requires": [
-    "drive"
-  ],
+  "requires": ["drive"],
   "translations": {
     "zh-CN": {
       "name": "文档、表格、幻灯片等",

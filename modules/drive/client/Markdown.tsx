@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import ReactMarkdown, { type ExtraProps } from "react-markdown";
+import ReactMarkdown from "react-markdown";
+import type { ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 type Element = NonNullable<ExtraProps["node"]>;
@@ -9,7 +10,8 @@ function markPassage(children: Element["children"], offset: number): boolean {
   for (const child of children) {
     if (child.type !== "element" || !child.position) continue;
     const { start, end } = child.position;
-    if (start.offset === undefined || end.offset === undefined || start.offset > offset || end.offset <= offset) continue;
+    if (start.offset === undefined || end.offset === undefined || start.offset > offset || end.offset <= offset)
+      continue;
     if (markPassage(child.children, offset)) return true;
     if (!/^(p|h[1-6]|li|tr|pre|blockquote|hr)$/.test(child.tagName)) continue;
     child.properties.dataPassage = "focused";
@@ -30,10 +32,22 @@ export default function Markdown({ source, offset }: { source: string; offset?: 
   const focus = () => (tree: Pick<Element, "children">) => {
     if (offset !== undefined) markPassage(tree.children, offset);
   };
-  return <article ref={article} className="dv-paper dv-prose">
-    <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[focus]} components={{
-      // Links leave the workspace in a new tab.
-      a: ({ node: _node, ...properties }) => <a {...properties} target="_blank" rel="noreferrer noopener"/>,
-    }}>{source}</ReactMarkdown>
-  </article>;
+  return (
+    <article ref={article} className="dv-paper dv-prose">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[focus]}
+        components={{
+          // Links leave the workspace in a new tab.
+          a: ({ node: _node, ...properties }) => (
+            <a {...properties} target="_blank" rel="noreferrer noopener">
+              {properties.children}
+            </a>
+          ),
+        }}
+      >
+        {source}
+      </ReactMarkdown>
+    </article>
+  );
 }

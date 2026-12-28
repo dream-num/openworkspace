@@ -15,11 +15,22 @@ export interface NavItemProps {
 }
 
 /** Shared navigation item (U7a) for sidebars and rails, rendering an `<a>` or `<button>` with consistent active state. */
-export function NavItem({ icon: Icon, label, badge, active, href, onClick, disabled, className = "", title, "data-testid": testId }: NavItemProps) {
+export function NavItem({
+  icon: Icon,
+  label,
+  badge,
+  active,
+  href,
+  onClick,
+  disabled,
+  className = "",
+  title,
+  "data-testid": testId,
+}: NavItemProps) {
   const cls = `ow-ui-nav-item ${className}`.trim();
   const content = (
     <>
-      {Icon && <Icon size={20} filled={active} aria-hidden/>}
+      {Icon && <Icon size={20} filled={active} aria-hidden />}
       <span className="ow-ui-nav-label">{label}</span>
       {badge !== undefined && <span className="ow-ui-nav-badge">{badge}</span>}
     </>

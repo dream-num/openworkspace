@@ -26,7 +26,8 @@ export default {
   },
   "knowledge.ocrMode": {
     label: "OCR 模式",
-    description: "识别图片和扫描页中的文字。远程模式会将符合条件的文件发送到配置的 Read API。本地模式仅在本机识别。关闭后仍可搜索 PDF 中可选取的文字。",
+    description:
+      "识别图片和扫描页中的文字。远程模式会将符合条件的文件发送到配置的 Read API。本地模式仅在本机识别。关闭后仍可搜索 PDF 中可选取的文字。",
     options: { off: "关闭", remote: "远程", local: "本地" },
   },
   "knowledge.ocrLocalTier": {

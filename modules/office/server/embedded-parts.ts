@@ -1,13 +1,21 @@
 import { Readable } from "node:stream";
-import {
-  FileError, FileSource, type DirectUrl, type FileContent, type FileContext, type FileRecord, type IFileBlobStore, type IFileDatabaseAdapter,
-  type PutBlobInput, type PutBlobResult,
-} from "@univerjs-pro/collaboration-file-service";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import { STORAGE_QUOTA_EXCEEDED } from "@open-workspace/core/storage-quota";
-import { callerOf, type Documents, type StoredFilePart } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents, StoredFilePart } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
+import { FileError, FileSource } from "@univerjs-pro/collaboration-file-service";
+import type {
+  DirectUrl,
+  FileContent,
+  FileContext,
+  FileRecord,
+  IFileBlobStore,
+  IFileDatabaseAdapter,
+  PutBlobInput,
+  PutBlobResult,
+} from "@univerjs-pro/collaboration-file-service";
 import { REMOVED_PICTURE, REMOVED_PICTURE_TYPE } from "./removed-picture.ts";
 
 /*
@@ -49,7 +57,8 @@ const fromKey = (key: string) => {
 /** The locator of what is shown for a picture someone freed. */
 const FREED = "freed:";
 
-const contextOf = (customData: Record<string, unknown> | undefined) => customData?.context as ExecutionContext | undefined;
+const contextOf = (customData: Record<string, unknown> | undefined) =>
+  customData?.context as ExecutionContext | undefined;
 /** The unit a call names, when it names one in a form a file id can have. */
 export function unitOf(customData: Record<string, unknown> | undefined): string | undefined {
   const given = customData?.[UNIT_HINT];
@@ -57,9 +66,18 @@ export function unitOf(customData: Record<string, unknown> | undefined): string 
 }
 
 /** A part as the SDK's record of a picture of its unit. */
-export const recordOf = (unit: string, part: Pick<StoredFilePart, "name" | "fileName" | "size" | "mediaType" | "createdAt">): FileRecord => ({
-  fileID: part.name, name: part.fileName ?? part.name, size: part.size, contentType: part.mediaType,
-  source: FileSource.UnitEmbedded, assign: unit, blobKey: partKey(unit, part.name), createdAt: part.createdAt,
+export const recordOf = (
+  unit: string,
+  part: Pick<StoredFilePart, "name" | "fileName" | "size" | "mediaType" | "createdAt">,
+): FileRecord => ({
+  fileID: part.name,
+  name: part.fileName ?? part.name,
+  size: part.size,
+  contentType: part.mediaType,
+  source: FileSource.UnitEmbedded,
+  assign: unit,
+  blobKey: partKey(unit, part.name),
+  createdAt: part.createdAt,
 });
 
 /**
@@ -69,7 +87,8 @@ export const recordOf = (unit: string, part: Pick<StoredFilePart, "name" | "file
 export function fileErrorOf(error: unknown): unknown {
   if (error instanceof FileError || !isWorkspaceError(error)) return error;
   const detail = error.toBody().detail as { reason?: string } | undefined;
-  if (detail?.reason === "too_large" || detail?.reason === STORAGE_QUOTA_EXCEEDED) return new FileError("PAYLOAD_TOO_LARGE", error.message, { cause: error });
+  if (detail?.reason === "too_large" || detail?.reason === STORAGE_QUOTA_EXCEEDED)
+    return new FileError("PAYLOAD_TOO_LARGE", error.message, { cause: error });
   if (error.code === "invalid_input") return new FileError("INVALID_REQUEST", error.message, { cause: error });
   if (error.code === "unauthenticated") return new FileError("UNAUTHENTICATED", error.message, { cause: error });
   return new FileError("PERMISSION_DENIED", error.message, { cause: error });
@@ -83,8 +102,12 @@ export function fileErrorOf(error: unknown): unknown {
  */
 async function readRest(content: AsyncIterable<Uint8Array>): Promise<void> {
   try {
-    for await (const _chunk of content) { /* dropped */ }
-  } catch { /* whoever was sending has gone, or what was read before closed it: there is nothing left to read */ }
+    for await (const _chunk of content) {
+      /* dropped */
+    }
+  } catch {
+    /* whoever was sending has gone, or what was read before closed it: there is nothing left to read */
+  }
 }
 
 /**
@@ -112,7 +135,10 @@ export const EXPORT_READS = "open-workspace.exportReads";
  * and the additional formats with `exportToBuffer` from the file's snapshot, covers from a snapshot with no file
  * service, and organization templates, whose pictures are inline from publish (templates.ts).
  */
-export function exportReadsGuarded(database: IFileDatabaseAdapter, mayExport: (customData: Record<string, unknown>, unit: string) => Promise<boolean>): IFileDatabaseAdapter {
+export function exportReadsGuarded(
+  database: IFileDatabaseAdapter,
+  mayExport: (customData: Record<string, unknown>, unit: string) => Promise<boolean>,
+): IFileDatabaseAdapter {
   return {
     create: (record, context) => database.create(record, context),
     async get(fileID, context) {
@@ -120,7 +146,7 @@ export function exportReadsGuarded(database: IFileDatabaseAdapter, mayExport: (c
       const checked = context.customData?.[EXPORT_READS];
       if (!record || typeof checked !== "string" || record.source !== FileSource.UnitEmbedded) return record;
       if (checked && checked === record.assign) return record;
-      return record.assign && await mayExport(context.customData, record.assign) ? record : null;
+      return record.assign && (await mayExport(context.customData, record.assign)) ? record : null;
     },
     delete: (fileID, context) => database.delete(fileID, context),
     list: (query, context) => database.list(query, context),
@@ -142,7 +168,10 @@ export interface PartsFileStoreOptions {
 }
 
 /** The SDK's `database` and `blobStore` for a `UniverFileService` whose pictures are parts. */
-export function partsFileStore(options: PartsFileStoreOptions): { database: IFileDatabaseAdapter; blobStore: IFileBlobStore } {
+export function partsFileStore(options: PartsFileStoreOptions): {
+  database: IFileDatabaseAdapter;
+  blobStore: IFileBlobStore;
+} {
   const { legacy, documents, blobs } = options;
   const prefix = options.routePrefix ?? "/universer-api";
   const now = options.now ?? Date.now;
@@ -169,7 +198,10 @@ export function partsFileStore(options: PartsFileStoreOptions): { database: IFil
       if (unit && freed) {
         // An attachment of another kind has nothing to show: it is not found, as Drive answers for its part.
         if (!freed.mediaType.startsWith("image/")) return null;
-        return { ...recordOf(unit, { ...freed, size: REMOVED_PICTURE.length, mediaType: REMOVED_PICTURE_TYPE }), blobKey: `${FREED}${partKey(unit, fileID)}` };
+        return {
+          ...recordOf(unit, { ...freed, size: REMOVED_PICTURE.length, mediaType: REMOVED_PICTURE_TYPE }),
+          blobKey: `${FREED}${partKey(unit, fileID)}`,
+        };
       }
       // A picture of before parts, or a conversion's file.
       return legacy.database.get(fileID, context);
@@ -178,21 +210,41 @@ export function partsFileStore(options: PartsFileStoreOptions): { database: IFil
     delete: (fileID, context) => legacy.database.delete(fileID, context),
     list: (query, context) => legacy.database.list(query, context),
     // The adapters are the storage's, which closes them.
-    async dispose() { /* nothing of its own */ },
+    async dispose() {
+      /* nothing of its own */
+    },
   };
 
   const blobStore: IFileBlobStore = {
     async put(input: PutBlobInput, context: FileContext): Promise<PutBlobResult> {
-      const request = context.request as { source?: number; assign?: string; name?: string; size?: number; flate?: boolean };
+      const request = context.request as {
+        source?: number;
+        assign?: string;
+        name?: string;
+        size?: number;
+        flate?: boolean;
+      };
       if (request.source !== FileSource.UnitEmbedded) return legacy.blobStore.put(input, context);
       const caller = contextOf(context.customData);
       if (!caller) throw new FileError("UNAUTHENTICATED", "Sign in to add a picture.");
-      if (!documents.putPart || !request.assign) throw new FileError("PERMISSION_DENIED", "Pictures are kept with their document, which this workspace cannot do here.");
+      if (!documents.putPart || !request.assign)
+        throw new FileError(
+          "PERMISSION_DENIED",
+          "Pictures are kept with their document, which this workspace cannot do here.",
+        );
       try {
         // The SDK's id is the part's name; the size it was told is asked of the quota and the limit before the first byte.
         const part = await documents.putPart(callerOf(caller), request.assign, {
-          bytes: input.content, mediaType: input.contentType, name: input.fileID, ...(request.name ? { fileName: request.name } : {}),
-          ...(typeof request.size === "number" && Number.isSafeInteger(request.size) && request.size > 0 && !request.flate ? { size: request.size } : {}),
+          bytes: input.content,
+          mediaType: input.contentType,
+          name: input.fileID,
+          ...(request.name ? { fileName: request.name } : {}),
+          ...(typeof request.size === "number" &&
+          Number.isSafeInteger(request.size) &&
+          request.size > 0 &&
+          !request.flate
+            ? { size: request.size }
+            : {}),
         });
         return { blobKey: partKey(request.assign, part.name), size: part.size };
       } catch (error) {
@@ -206,7 +258,7 @@ export function partsFileStore(options: PartsFileStoreOptions): { database: IFil
       if (!at) return legacy.blobStore.open(blobKey, context);
       const part = await partFor(context.customData, at.unit, at.name);
       if (!part) throw new FileError("FILE_NOT_FOUND", `File ${at.name} does not exist`);
-      return await blobs.read(part.key) as FileContent;
+      return (await blobs.read(part.key)) as FileContent;
     },
     async delete(blobKey, context) {
       if (fromKey(blobKey)) return;
@@ -221,7 +273,9 @@ export function partsFileStore(options: PartsFileStoreOptions): { database: IFil
         expiresAt: now() + (options.signedForMs ?? 5 * 60_000),
       };
     },
-    async dispose() { /* nothing of its own */ },
+    async dispose() {
+      /* nothing of its own */
+    },
   };
   return { database, blobStore };
 }

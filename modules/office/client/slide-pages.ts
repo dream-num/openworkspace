@@ -1,7 +1,7 @@
-import { HorizontalAlign } from "@univerjs/core";
 import type { ISlidePage } from "@univerjs-pro/slides";
-import type { Photograph } from "./starter-photos";
+import { HorizontalAlign } from "@univerjs/core";
 import { slideLayout } from "./slide-layout";
+import type { Photograph } from "./starter-photos";
 
 export interface SlideTheme {
   name: string;
@@ -36,7 +36,14 @@ export function presentation(theme: SlideTheme) {
     return layout;
   }
 
-  async function feature(title: string[], picture: Photograph, section: string, lines: string[], notes: string, reverse = false) {
+  async function feature(
+    title: string[],
+    picture: Photograph,
+    section: string,
+    lines: string[],
+    notes: string,
+    reverse = false,
+  ) {
     const layout = start(title.join(" "), paper, notes);
     const { text, photo, shape } = layout;
     const x = reverse ? 480 : 45;
@@ -67,7 +74,7 @@ export function presentation(theme: SlideTheme) {
     data.forEach(([label, value, caption], i) => {
       const y = 199 + i * step;
       text(label, 47, y, 212, 16, { color: ink, bold: true });
-      shape(274, y + 1, 485 * value / peak, 27, value === peak ? accent : ink);
+      shape(274, y + 1, (485 * value) / peak, 27, value === peak ? accent : ink);
       text(caption, 766, y - 1, 147, 17, { color: ink, align: right, bold: true });
     });
     shape(52, 447, 856, 54, tint);
@@ -76,7 +83,8 @@ export function presentation(theme: SlideTheme) {
 
   function list(title: string, labels: Entry, rows: Entry[], notes: string) {
     const { text, shape } = section(title, notes);
-    const x = [63, 300, 699], widths = [224, 384, 197];
+    const x = [63, 300, 699],
+      widths = [224, 384, 197];
     shape(51, 166, 856, 54, ink);
     labels.forEach((field, i) => text(field.toUpperCase(), x[i], 179, widths[i], 12, { color: paper, bold: true }));
     const step = Math.min(83, 274 / rows.length);
@@ -90,7 +98,8 @@ export function presentation(theme: SlideTheme) {
   function grid(title: string, cells: [string, string, string][], notes: string) {
     const { text, shape, dot } = section(title, notes);
     cells.forEach(([label, first, second], i) => {
-      const x = 51 + 434 * (i % 2), y = 155 + 178 * Math.floor(i / 2);
+      const x = 51 + 434 * (i % 2),
+        y = 155 + 178 * Math.floor(i / 2);
       const solid = i === 0 || i === 3;
       shape(x, y, 422, 166, solid ? ink : tint);
       dot(x + 22, y + 26, 20, accent);

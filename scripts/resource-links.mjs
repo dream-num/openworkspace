@@ -69,10 +69,17 @@ export function verifyResourceLinks(root = defaultRoot) {
       if (hasResolver) {
         const moduleTestTexts = modTests.map((file) => readFileSync(file, "utf8"));
         const relevantApiTexts = apiTests
-          .filter((entry) => entry.text.includes(`"${mod}.`) || entry.text.includes(`'${mod}.`) || entry.file.includes(mod))
+          .filter(
+            (entry) => entry.text.includes(`"${mod}.`) || entry.text.includes(`'${mod}.`) || entry.file.includes(mod),
+          )
           .map((entry) => entry.text);
         const hasRestrictedTest = [...moduleTestTexts, ...relevantApiTexts].some(
-          (text) => /restricted/.test(text) && (/\bRESOURCE_LINKS\b/.test(text) || /resolve\s*\(/.test(text) || /link\.resolve/.test(text) || /resource-links/.test(text)),
+          (text) =>
+            /restricted/.test(text) &&
+            (/\bRESOURCE_LINKS\b/.test(text) ||
+              /resolve\s*\(/.test(text) ||
+              /link\.resolve/.test(text) ||
+              /resource-links/.test(text)),
         );
         if (!hasRestrictedTest) {
           problems.push(
@@ -94,5 +101,7 @@ if (isMain) {
     console.error("Resource links check failed:\n" + result.problems.map((p) => `  - ${p}`).join("\n"));
     process.exit(1);
   }
-  console.log(`Resource links hold: ${result.declaredCount} declared modules, ${result.resolverCount} verified resolvers.`);
+  console.log(
+    `Resource links hold: ${result.declaredCount} declared modules, ${result.resolverCount} verified resolvers.`,
+  );
 }

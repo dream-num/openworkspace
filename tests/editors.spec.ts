@@ -1,7 +1,18 @@
-import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { navigation, row, saved, openProduct, importAndOpen, menu, editorMenu, resource, downloadSnapshot, madeSheet, startEmpty, tool } from "./support/workspace";
+import { expect, test } from "@playwright/test";
 import { resetPreferences } from "./support/localization";
+import {
+  saved,
+  openProduct,
+  importAndOpen,
+  menu,
+  editorMenu,
+  resource,
+  downloadSnapshot,
+  madeSheet,
+  startEmpty,
+  tool,
+} from "./support/workspace";
 
 // The editors in the editor shell: what a person does in a file, and what the shell does around it.
 test.beforeEach(startEmpty);
@@ -9,7 +20,7 @@ test.beforeEach(startEmpty);
 test("a slow spreadsheet opens with a bar at the canvas edge without moving the canvas", async ({ page }) => {
   await page.goto("/#/sheet");
   const resume = Promise.withResolvers<void>();
-  await page.route("**/sheet-*.js", async route => {
+  await page.route("**/sheet-*.js", async (route) => {
     await resume.promise;
     await route.continue();
   });
@@ -22,10 +33,16 @@ test("a slow spreadsheet opens with a bar at the canvas edge without moving the 
     const canvas = await page.locator(".univer-host").boundingBox();
     expect(await bar.boundingBox()).toEqual({ ...canvas, height: 3 });
     await expect(bar).toHaveCSS("animation-delay", "0.18s");
-    await page.evaluate(() => { document.documentElement.dir = "rtl"; });
+    await page.evaluate(() => {
+      document.documentElement.dir = "rtl";
+    });
     await expect(bar).toHaveCSS("transform", "matrix(-1, 0, 0, 1, 0, 0)");
-    await page.evaluate(() => { document.documentElement.dir = "ltr"; });
-  } finally { resume.resolve(); }
+    await page.evaluate(() => {
+      document.documentElement.dir = "ltr";
+    });
+  } finally {
+    resume.resolve();
+  }
   await saved(page, 30_000);
   await expect(bar).toBeHidden();
 });
@@ -36,7 +53,9 @@ test("Office Help explains phone feature availability for the current file", asy
   await saved(page);
   await menu(page, "Help", "Feature availability on phones");
   const dialog = page.getByRole("dialog", { name: "Feature availability on phones" });
-  await expect(dialog.getByRole("list")).toHaveAccessibleDescription("The current phone editor does not provide controls for these features.");
+  await expect(dialog.getByRole("list")).toHaveAccessibleDescription(
+    "The current phone editor does not provide controls for these features.",
+  );
   const limits = dialog.getByRole("listitem");
   await expect(limits).toHaveText(["Cell notes", "Pivot charts", "Slicers"]);
   await expect(limits.first()).toHaveAttribute("aria-disabled", "true");
@@ -111,7 +130,10 @@ for (const product of ["Docs", "Smart Docs", "Sheets", "Slides"]) {
       await button("Text box").click();
       await page.keyboard.press("ControlOrMeta+a");
     } else {
-      await page.locator(".univer-host canvas:visible").last().click({ position: { x: 320, y: 100 } });
+      await page
+        .locator(".univer-host canvas:visible")
+        .last()
+        .click({ position: { x: 320, y: 100 } });
       await page.keyboard.type("Ink");
       for (const _ of "Ink") await page.keyboard.press("Shift+ArrowLeft");
     }
@@ -138,7 +160,10 @@ test("edits a document with the custom toolbar and saves on navigation", async (
   await openProduct(page, "Docs");
   await page.getByRole("button", { name: /Blank document/ }).click();
   await saved(page);
-  await page.locator(".univer-host canvas:visible").last().click({ position: { x: 320, y: 100 } });
+  await page
+    .locator(".univer-host canvas:visible")
+    .last()
+    .click({ position: { x: 320, y: 100 } });
   await page.getByRole("button", { name: "Bold", exact: true }).click();
   await page.keyboard.type("Workspace draft");
   // The toolbar shows the format at the cursor: the paragraph style, the font, the size and the pressed Bold.
@@ -150,7 +175,10 @@ test("edits a document with the custom toolbar and saves on navigation", async (
   expect(exported.data.body.dataStream).toContain("Workspace draft");
   expect(exported.data.body.textRuns.some((run: { ts: { bl?: number } }) => run.ts.bl === 1)).toBe(true);
   const editorURL = page.url();
-  await page.locator(".univer-host canvas:visible").last().click({ position: { x: 550, y: 100 } });
+  await page
+    .locator(".univer-host canvas:visible")
+    .last()
+    .click({ position: { x: 550, y: 100 } });
   await page.keyboard.type(" saved");
   // The product icon leads to the product home page, where the saved document is the most recent one.
   await page.getByRole("link", { name: "Docs home" }).click();
@@ -172,7 +200,8 @@ test("adds slides and editable text in a Pro presentation", async ({ page }) => 
   await page.getByRole("button", { name: "Shape", exact: true }).click();
   const updated = await downloadSnapshot(page);
   expect(updated.data.slideOrder).toHaveLength(6);
-  const added = updated.data.slides[updated.data.slideOrder.find((id: string) => !original.data.slideOrder.includes(id))];
+  const added =
+    updated.data.slides[updated.data.slideOrder.find((id: string) => !original.data.slideOrder.includes(id))];
   expect(JSON.stringify(added)).toContain("Add your text");
   expect(JSON.stringify(added)).toContain("roundRect");
   await page.reload();
@@ -191,7 +220,12 @@ test("sorts, filters and charts a spreadsheet through the application menus", as
   await saved(page);
   const grid = page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]');
   await grid.click({ position: { x: 76, y: 35 } });
-  for (const row of [["Name", "Qty"], ["pear", "3"], ["apple", "10"], ["fig", "7"]]) {
+  for (const row of [
+    ["Name", "Qty"],
+    ["pear", "3"],
+    ["apple", "10"],
+    ["fig", "7"],
+  ]) {
     await page.keyboard.type(row[0]);
     await page.keyboard.press("Tab");
     await page.keyboard.type(row[1]);
@@ -223,7 +257,10 @@ test("builds a paged document with a table, a code block and a word count", asyn
   await openProduct(page, "Docs");
   await page.getByRole("button", { name: /Blank document/ }).click();
   await saved(page);
-  await page.locator(".univer-host canvas:visible").last().click({ position: { x: 600, y: 200 } });
+  await page
+    .locator(".univer-host canvas:visible")
+    .last()
+    .click({ position: { x: 600, y: 200 } });
   await page.keyboard.type("Launch plan for the workspace");
   await page.keyboard.press("Enter");
   await menu(page, "Insert", "Table");
@@ -247,13 +284,18 @@ test("builds a paged document with a table, a code block and a word count", asyn
   await expect(page.getByRole("alert")).toHaveCount(0);
   // Formula is removed from Docs Insert while Equation remains available.
   await menu(page, "Insert");
-  await expect(page.locator('.ow-menu:not(.nested) .ow-menu-label').getByText("Equation", { exact: true })).toBeVisible();
+  await expect(
+    page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("Equation", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "Data formula", exact: true })).toBeDisabled();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
-test("renders Google Docs visual list grids, skips empty lines in lists, and exposes spacing, indent and page numbers", async ({ page, request }, info) => {
+test("renders Google Docs visual list grids, skips empty lines in lists, and exposes spacing, indent and page numbers", async ({
+  page,
+  request,
+}, info) => {
   try {
     await openProduct(page, "Docs");
     await page.getByRole("button", { name: /Blank document/ }).click();
@@ -321,12 +363,23 @@ test("renders Google Docs visual list grids, skips empty lines in lists, and exp
     await bulletBtn.click();
     await expect(bulletBtn).toHaveAttribute("aria-pressed", "true");
 
-    const inspectParagraphs = (snapshot: { data: { body: { dataStream: string; paragraphs: { startIndex: number; bullet?: { listType?: string; listId?: string } }[] } } }) => {
+    const inspectParagraphs = (snapshot: {
+      data: {
+        body: {
+          dataStream: string;
+          paragraphs: { startIndex: number; bullet?: { listType?: string; listId?: string } }[];
+        };
+      };
+    }) => {
       const paragraphs = snapshot.data.body.paragraphs;
       const stream = snapshot.data.body.dataStream;
       return paragraphs.map((paragraph, index) => {
         const start = index > 0 ? paragraphs[index - 1].startIndex + 1 : 0;
-        return { text: stream.slice(start, paragraph.startIndex).trim(), listType: paragraph.bullet?.listType, listId: paragraph.bullet?.listId };
+        return {
+          text: stream.slice(start, paragraph.startIndex).trim(),
+          listType: paragraph.bullet?.listType,
+          listId: paragraph.bullet?.listId,
+        };
       });
     };
 
@@ -340,7 +393,10 @@ test("renders Google Docs visual list grids, skips empty lines in lists, and exp
     // Choosing a numbered preset from the 3x2 grid keeps empty lines unnumbered and shares one listId.
     await page.getByRole("button", { name: "Numbered list: more options", exact: true }).click();
     await page.locator(".ow-preset-grid .ow-preset-tile").nth(2).click();
-    await expect(page.getByRole("button", { name: "Numbered list", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Numbered list", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
 
     const ordered = inspectParagraphs(await downloadSnapshot(page));
     const orderedNonEmpty = ordered.filter((p) => p.text.length > 0);
@@ -350,7 +406,10 @@ test("renders Google Docs visual list grids, skips empty lines in lists, and exp
 
     // Toggling off clears the list cleanly.
     await page.getByRole("button", { name: "Numbered list", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Numbered list", exact: true })).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByRole("button", { name: "Numbered list", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
 
     // Align opens a horizontal 4-icon strip, line spacing sets Double + space before, and plain-paragraph indent works.
     await page.getByRole("button", { name: "Align", exact: true }).click();
@@ -373,13 +432,22 @@ test("renders Google Docs visual list grids, skips empty lines in lists, and exp
     // Page numbers inserts a dynamic PAGE field into the footer.
     await menu(page, "Insert", "Page elements", "Page numbers", "Bottom of page (footer)");
     const withPageNumber = await downloadSnapshot(page);
-    const footers = Object.values(withPageNumber.data.footers ?? {}) as { body?: { customRanges?: { properties?: { fieldType?: string } }[] } }[];
-    expect(footers.some((footer) => footer.body?.customRanges?.some((range) => range.properties?.fieldType === "PAGE"))).toBe(true);
+    const footers = Object.values(withPageNumber.data.footers ?? {}) as {
+      body?: { customRanges?: { properties?: { fieldType?: string } }[] };
+    }[];
+    expect(
+      footers.some((footer) => footer.body?.customRanges?.some((range) => range.properties?.fieldType === "PAGE")),
+    ).toBe(true);
 
     // In Chinese, the bulleted list dropdown renders the 3x2 visual grid with no visible Chinese labels.
     await menu(page, "File", "Language", "简体中文");
-    await expect(page.getByRole("menubar").getByRole("menuitem", { name: "格式", exact: true })).toBeVisible({ timeout: 60_000 });
-    await page.getByRole("button", { name: /项目符号列表/ }).nth(1).click();
+    await expect(page.getByRole("menubar").getByRole("menuitem", { name: "格式", exact: true })).toBeVisible({
+      timeout: 60_000,
+    });
+    await page
+      .getByRole("button", { name: /项目符号列表/ })
+      .nth(1)
+      .click();
     const zhGrid = page.locator(".ow-preset-grid");
     await expect(zhGrid).toBeVisible();
     await expect(zhGrid).not.toContainText("实心圆点");
@@ -399,7 +467,11 @@ for (const mode of ["With pivot table", "Chart only"]) {
     await saved(page, 30_000);
     const grid = page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]');
     await grid.click({ position: { x: 76, y: 35 } });
-    for (const [region, sales] of [["Region", "Sales"], ["North", "10"], ["West", "20"]]) {
+    for (const [region, sales] of [
+      ["Region", "Sales"],
+      ["North", "10"],
+      ["West", "20"],
+    ]) {
       await page.keyboard.type(region);
       await page.keyboard.press("Tab");
       await page.keyboard.type(sales);
@@ -432,7 +504,10 @@ for (const product of ["Docs", "Smart Docs", "Slides"]) {
     await openProduct(page, product);
     await page.getByRole("button", { name: /^Blank / }).click();
     await saved(page, 30_000);
-    for (const [picker, choice, x] of [["Symbol", "≠", 685], ["Emoji", "grinning face", 950]] as const) {
+    for (const [picker, choice, x] of [
+      ["Symbol", "≠", 685],
+      ["Emoji", "grinning face", 950],
+    ] as const) {
       await menu(page, "Insert", picker);
       await page.getByRole("button", { name: choice, exact: true }).first().click();
       // Slides enters the native text placement tool. Click below the title and body placeholders.
@@ -449,9 +524,16 @@ for (const product of ["Docs", "Smart Docs", "Slides"]) {
 }
 
 for (const [label, kind] of [
-  ["Plain text", "text"], ["Rich text", "richText"], ["Checkbox", "checkbox"], ["Dropdown", "dropDownList"],
-  ["Date", "date"], ["Picture", "picture"], ["Combo box", "comboBox"], ["Repeating section", "repeatingSection"],
-  ["Group", "group"], ["Building block", "docPartObj"],
+  ["Plain text", "text"],
+  ["Rich text", "richText"],
+  ["Checkbox", "checkbox"],
+  ["Dropdown", "dropDownList"],
+  ["Date", "date"],
+  ["Picture", "picture"],
+  ["Combo box", "comboBox"],
+  ["Repeating section", "repeatingSection"],
+  ["Group", "group"],
+  ["Building block", "docPartObj"],
 ]) {
   test(`Docs keeps the ${label} content control after reopening`, async ({ page }) => {
     await openProduct(page, "Docs");
@@ -466,7 +548,9 @@ for (const [label, kind] of [
     await page.reload();
     await saved(page, 30_000);
     const { data } = await downloadSnapshot(page);
-    expect(data.body.customRanges.map((range: { properties: { kind: string } }) => range.properties.kind)).toContain(kind);
+    expect(data.body.customRanges.map((range: { properties: { kind: string } }) => range.properties.kind)).toContain(
+      kind,
+    );
     if (kind === "date") expect(data.body.customRanges[0].properties.date.format).toBe("yyyy/MM/dd");
     if (kind === "checkbox") expect(data.body.customRanges[0].properties.checkbox.checkedState.value).toBe("25CF");
   });
@@ -474,7 +558,7 @@ for (const [label, kind] of [
 
 for (const kind of ["doc", "smartdoc"]) {
   test(`A local ${kind} saves the data formula and its calculated value`, async ({ page }) => {
-    await page.route("**/workspace-api/**", route => route.abort());
+    await page.route("**/workspace-api/**", (route) => route.abort());
     await page.goto(`/#/${kind}`);
     await page.locator(".ph-template").first().click();
     const status = page.locator(".save-status");
@@ -492,7 +576,9 @@ for (const kind of ["doc", "smartdoc"]) {
   });
 }
 
-test("Slides fits SmartArt design commands in a narrow window and saves the selected design", async ({ page }, info) => {
+test("Slides fits SmartArt design commands in a narrow window and saves the selected design", async ({
+  page,
+}, info) => {
   await openProduct(page, "Slides");
   await page.getByRole("button", { name: /^Blank / }).click();
   await saved(page, 30_000);
@@ -525,7 +611,7 @@ test("Slides fits SmartArt design commands in a narrow window and saves the sele
   const actions = page.locator(".office-smart-art-actions");
   await expect(actions.getByRole("menuitem", { name: "Convert to shapes" })).toBeInViewport({ ratio: 1 });
   await expect(actions.getByRole("menuitem", { name: "Promote", exact: true })).toBeDisabled();
-  expect(await actions.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  expect(await actions.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   await info.attach("smartart-design", { body: await actions.screenshot(), contentType: "image/png" });
   await actions.getByRole("menuitem", { name: "Add shape", exact: true }).click();
   await page.getByRole("menuitem", { name: "Add shape after" }).click();
@@ -534,11 +620,18 @@ test("Slides fits SmartArt design commands in a narrow window and saves the sele
   await saved(page, 30_000);
   const { data } = await downloadSnapshot(page);
   const [element] = Object.values(data.slides[data.slideOrder[0]].elements);
-  expect(element).toMatchObject({ shapeData: { smartArt: {
-    layout: { id: expect.stringMatching(/\/StepUpProcess$/) },
-    style: { quickStyleId: expect.stringMatching(/\/simple2$/), colorStyleId: expect.stringMatching(/\/accent0_2$/) },
-    rootNodeIds: [expect.any(String), expect.any(String), expect.any(String), expect.any(String)],
-  } } });
+  expect(element).toMatchObject({
+    shapeData: {
+      smartArt: {
+        layout: { id: expect.stringMatching(/\/StepUpProcess$/) },
+        style: {
+          quickStyleId: expect.stringMatching(/\/simple2$/),
+          colorStyleId: expect.stringMatching(/\/accent0_2$/),
+        },
+        rootNodeIds: [expect.any(String), expect.any(String), expect.any(String), expect.any(String)],
+      },
+    },
+  });
 });
 
 test("Slides exposes design actions only for a single SmartArt selection", async ({ page }, info) => {
@@ -580,7 +673,10 @@ test("Slides saves both standard and widescreen slide sizes", async ({ page }) =
   await openProduct(page, "Slides");
   await page.getByRole("button", { name: /^Blank / }).click();
   await saved(page, 30_000);
-  for (const [name, ratio] of [["Standard (4:3)", 4 / 3], ["Widescreen (16:9)", 16 / 9]] as const) {
+  for (const [name, ratio] of [
+    ["Standard (4:3)", 4 / 3],
+    ["Widescreen (16:9)", 16 / 9],
+  ] as const) {
     await menu(page, "View", "Slide size", name);
     await saved(page, 30_000);
     await page.reload();
@@ -662,17 +758,22 @@ test("PDF tool modes, colored ink and table formatting use the active canvas and
   const { data } = await downloadSnapshot(page);
   const overlays = Object.values(data.editState.overlayObjects) as { object: { type: string } }[];
   const objects = overlays.map(({ object }) => object);
-  expect(objects.find(object => object.type === "table")).toMatchObject({
+  expect(objects.find((object) => object.type === "table")).toMatchObject({
     styleId: "univerPrimaryHeader",
-    cells: expect.arrayContaining([expect.objectContaining({ style: { verticalAlign: "bottom", fill: { color: "#f05252" } } })]),
+    cells: expect.arrayContaining([
+      expect.objectContaining({ style: { verticalAlign: "bottom", fill: { color: "#f05252" } } }),
+    ]),
   });
-  expect(objects.find(object => object.type === "annotation")).toMatchObject({
-    annotationType: "ink", ink: { stroke: { color: "#f05252" } },
+  expect(objects.find((object) => object.type === "annotation")).toMatchObject({
+    annotationType: "ink",
+    ink: { stroke: { color: "#f05252" } },
   });
 });
 
 for (const product of ["Docs", "Smart Docs", "Slides"] as const) {
-  test(`${product} inserts editable SmartArt from the layout gallery and keeps it after reopening`, async ({ page }) => {
+  test(`${product} inserts editable SmartArt from the layout gallery and keeps it after reopening`, async ({
+    page,
+  }) => {
     await openProduct(page, product);
     await page.getByRole("button", { name: /^Blank / }).click();
     await saved(page, 30_000);
@@ -692,14 +793,16 @@ for (const product of ["Docs", "Smart Docs", "Slides"] as const) {
     await saved(page, 30_000);
     const snapshot = await downloadSnapshot(page);
     const { data } = snapshot;
-    const shapes = product === "Slides"
-      ? Object.values(data.slides[data.slideOrder[0]].elements)
-      : JSON.parse(resource(snapshot, "DOC_SHAPE_PLUGIN"));
+    const shapes =
+      product === "Slides"
+        ? Object.values(data.slides[data.slideOrder[0]].elements)
+        : JSON.parse(resource(snapshot, "DOC_SHAPE_PLUGIN"));
     const shape = shapes.find((item: { shapeData?: { smartArt?: object } }) => item.shapeData?.smartArt);
     const diagram = shape?.shapeData.smartArt;
     expect(diagram?.layout).toMatchObject({ category: "process", id: expect.stringMatching(/\/process1$/) });
     expect(diagram.nodes[diagram.rootNodeIds[0]].text.text).toBe("Review");
-    if (product !== "Slides") expect(data.body.customBlocks).toContainEqual(expect.objectContaining({ blockId: shape.id }));
+    if (product !== "Slides")
+      expect(data.body.customBlocks).toContainEqual(expect.objectContaining({ blockId: shape.id }));
   });
 }
 
@@ -708,7 +811,10 @@ test("writes a smart doc on one page without page-only entries", async ({ page }
   await expect(page).toHaveTitle("Smart Docs");
   await page.getByRole("button", { name: /Blank smart doc/ }).click();
   await saved(page);
-  await page.locator(".univer-host canvas:visible").last().click({ position: { x: 600, y: 200 } });
+  await page
+    .locator(".univer-host canvas:visible")
+    .last()
+    .click({ position: { x: 600, y: 200 } });
   await page.keyboard.type("Notes that flow without page breaks");
   // Columns need a document without pages; footnotes and breaks need pages and are left out here.
   await menu(page, "Format", "Columns", "Two columns");
@@ -725,7 +831,11 @@ test("writes a smart doc on one page without page-only entries", async ({ page }
 });
 
 test("creates and restores a Base, a Board and a PDF", async ({ page }) => {
-  for (const [section, blank, kind] of [["Smart Tables", /Blank smart table/, "base"], ["Whiteboard", /Blank whiteboard/, "board"], ["PDF", /Blank PDF/, "pdf"]] as const) {
+  for (const [section, blank, kind] of [
+    ["Smart Tables", /Blank smart table/, "base"],
+    ["Whiteboard", /Blank whiteboard/, "board"],
+    ["PDF", /Blank PDF/, "pdf"],
+  ] as const) {
     await openProduct(page, section);
     await page.getByRole("button", { name: blank }).click();
     await saved(page);
@@ -792,7 +902,10 @@ test("takes typing after a menu was used while the spreadsheet was still opening
   await expect.poll(() => read("A1:A1")).toBe("Typed after the menu");
 });
 
-test("opening a spreadsheet does not save it, so a second tab does not stand in the way of the first", async ({ page, request }) => {
+test("opening a spreadsheet does not save it, so a second tab does not stand in the way of the first", async ({
+  page,
+  request,
+}) => {
   const { book, read, entry } = await madeSheet(request);
   const before = (await entry()).modifiedAt;
   await page.goto(`/#/file/${book.id}`);
@@ -812,7 +925,9 @@ test("opening a spreadsheet does not save it, so a second tab does not stand in 
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
-test("Docs menus support rename focus, table grid, shape gallery, page elements, context-aware Format > Table, word count pill, submenu icons and Tools dialogs", async ({ page }) => {
+test("Docs menus support rename focus, table grid, shape gallery, page elements, context-aware Format > Table, word count pill, submenu icons and Tools dialogs", async ({
+  page,
+}) => {
   await openProduct(page, "Docs");
   await page.getByRole("button", { name: /Blank document/ }).click();
   await saved(page);
@@ -824,8 +939,16 @@ test("Docs menus support rename focus, table grid, shape gallery, page elements,
   await menu(page, "File", "Rename");
   const nameInput = page.getByRole("textbox", { name: "File name", exact: true });
   await expect(nameInput).toBeFocused();
-  expect(await nameInput.evaluate((el: HTMLInputElement) => ({ start: el.selectionStart, end: el.selectionEnd, len: el.value.length }))).toEqual({
-    start: 0, end: "Untitled document".length, len: "Untitled document".length,
+  expect(
+    await nameInput.evaluate((el: HTMLInputElement) => ({
+      start: el.selectionStart,
+      end: el.selectionEnd,
+      len: el.value.length,
+    })),
+  ).toEqual({
+    start: 0,
+    end: "Untitled document".length,
+    len: "Untitled document".length,
   });
   await page.keyboard.type("Quarterly Spec");
   await page.keyboard.press("Enter");
@@ -838,11 +961,18 @@ test("Docs menus support rename focus, table grid, shape gallery, page elements,
 
   // 4, 6, 8. Insert > Image has a 2-level submenu (no stray top-level Image from Drive), and data formulas require local storage.
   await menu(page, "Insert");
-  await expect(page.locator('.ow-menu:not(.nested) .ow-menu-label').getByText("Image from Drive", { exact: true })).toHaveCount(0);
-  await expect(page.locator('.ow-menu:not(.nested) .ow-menu-label').getByText("Formula", { exact: true })).toHaveCount(0);
+  await expect(
+    page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("Image from Drive", { exact: true }),
+  ).toHaveCount(0);
+  await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("Formula", { exact: true })).toHaveCount(
+    0,
+  );
   await expect(page.getByRole("menuitem", { name: "Content controls", exact: true })).toBeEnabled();
   await page.getByRole("menuitem", { name: "Image", exact: true }).hover();
-  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText(["Upload from computer", "Image from Drive"]);
+  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
+    "Upload from computer",
+    "Image from Drive",
+  ]);
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-mark svg")).toHaveCount(2);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
@@ -881,10 +1011,20 @@ test("Docs menus support rename focus, table grid, shape gallery, page elements,
   // 9. Insert > Page elements aligns with Google Docs & Univer references (Watermark disabled, Page numbers enabled).
   await menu(page, "Insert", "Page elements");
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
-    "Table of contents", "Header", "Footer", "Inline caption", "Cross-reference",
-    "Table of captions", "Watermark", "Page numbers", "Footnote", "Endnote",
+    "Table of contents",
+    "Header",
+    "Footer",
+    "Inline caption",
+    "Cross-reference",
+    "Table of captions",
+    "Watermark",
+    "Page numbers",
+    "Footnote",
+    "Endnote",
   ]);
-  await expect(page.locator(".ow-menu.nested").getByRole("menuitem", { name: "Watermark", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await expect(
+    page.locator(".ow-menu.nested").getByRole("menuitem", { name: "Watermark", exact: true }),
+  ).toHaveAttribute("aria-disabled", "true");
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-mark svg")).toHaveCount(10);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
@@ -905,7 +1045,10 @@ test("Docs menus support rename focus, table grid, shape gallery, page elements,
   // 14. Tools: Accessibility is disabled (SDK unsupported); Notification settings aligns with Google Docs radios;
   // Translate document shows language dropdown (hiding empty glossary); Spelling and grammar opens non-modal review panel.
   await page.getByRole("menubar").getByRole("menuitem", { name: "Tools", exact: true }).click();
-  await expect(page.getByRole("menuitem", { name: "Accessibility", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("menuitem", { name: "Accessibility", exact: true })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   await page.getByRole("menuitem", { name: "Notification settings", exact: true }).click();
   const notifDialog = page.getByRole("dialog", { name: "Notification settings" });
   await expect(notifDialog).toBeVisible();
@@ -928,21 +1071,25 @@ test("Docs menus support rename focus, table grid, shape gallery, page elements,
   await page.keyboard.press("Escape");
 
   // Spelling and grammar opens non-modal right-side review panel with wavy underlines and Accept/Ignore controls.
-  await page.route("**/workspace-api/capabilities?availability=*office.doc.proofread*", route => route.fulfill({
-    json: [{ id: "office.doc.proofread", availability: { state: "ready" } }],
-  }));
-  await page.route("**/workspace-api/capabilities/office.doc.proofread", route => route.fulfill({
-    json: {
-      applied: false,
-      revision: 1,
-      changed: true,
-      correctedText: "Alpha beta gamma",
-      suggestions: [
-        { id: "s1", category: "spelling", original: "Alpha", replacement: "Alfa", explanation: "Check spelling." },
-        { id: "s2", category: "grammar", original: "gamma", replacement: "Gamma", explanation: "Capitalize term." },
-      ],
-    },
-  }));
+  await page.route("**/workspace-api/capabilities?availability=*office.doc.proofread*", (route) =>
+    route.fulfill({
+      json: [{ id: "office.doc.proofread", availability: { state: "ready" } }],
+    }),
+  );
+  await page.route("**/workspace-api/capabilities/office.doc.proofread", (route) =>
+    route.fulfill({
+      json: {
+        applied: false,
+        revision: 1,
+        changed: true,
+        correctedText: "Alpha beta gamma",
+        suggestions: [
+          { id: "s1", category: "spelling", original: "Alpha", replacement: "Alfa", explanation: "Check spelling." },
+          { id: "s2", category: "grammar", original: "gamma", replacement: "Gamma", explanation: "Capitalize term." },
+        ],
+      },
+    }),
+  );
   await menu(page, "Tools", "Spelling and grammar");
   const proofPanel = page.getByTestId("office-proofread-panel");
   await expect(proofPanel).toBeVisible();
@@ -955,7 +1102,9 @@ test("Docs menus support rename focus, table grid, shape gallery, page elements,
   await expect(proofPanel).toHaveCount(0);
 });
 
-test("Slides supports 4 playback modes, selection-aware spacing and formatting, toolbar Image menu, Background panel, Arrange distinction, rename and whole-Office Select All protection", async ({ page }) => {
+test("Slides supports 4 playback modes, selection-aware spacing and formatting, toolbar Image menu, Background panel, Arrange distinction, rename and whole-Office Select All protection", async ({
+  page,
+}) => {
   await openProduct(page, "Slides");
   await page.getByRole("button", { name: /^Monthly business review/ }).click();
   await saved(page);
@@ -980,7 +1129,10 @@ test("Slides supports 4 playback modes, selection-aware spacing and formatting, 
 
   // View menu exposes the 4-mode Slideshow submenu, enabled Presenter view, and disabled Watermark (3).
   await menu(page, "View");
-  await expect(page.getByRole("menuitem", { name: "Presenter view", exact: true })).not.toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("menuitem", { name: "Presenter view", exact: true })).not.toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   await expect(page.getByRole("menuitem", { name: "Watermark", exact: true })).toHaveAttribute("aria-disabled", "true");
   await page.getByRole("menuitem", { name: "Slideshow", exact: true }).hover();
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
@@ -1037,8 +1189,14 @@ test("Slides supports 4 playback modes, selection-aware spacing and formatting, 
 
   await menu(page, "Format");
   await expect(page.getByRole("menuitem", { name: "Text", exact: true })).toHaveAttribute("aria-disabled", "true");
-  await expect(page.getByRole("menuitem", { name: "Line & paragraph spacing", exact: true })).toHaveAttribute("aria-disabled", "true");
-  await expect(page.getByRole("menuitem", { name: "Format options", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("menuitem", { name: "Line & paragraph spacing", exact: true })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await expect(page.getByRole("menuitem", { name: "Format options", exact: true })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   await page.keyboard.press("Escape");
 
   // 5 & 8. Insert 1 text box and select it: text controls + Line & paragraph spacing + Center on page activate,
@@ -1056,9 +1214,25 @@ test("Slides supports 4 playback modes, selection-aware spacing and formatting, 
 
   const spaced = await downloadSnapshot(page);
   const lastSlide = spaced.data.slides[spaced.data.slideOrder.at(-1)];
-  const paragraphs = Object.values(lastSlide.elements as Record<string, { shapeData?: { shapeText?: { dataModel?: { doc?: { body?: { paragraphs?: { paragraphStyle?: { lineSpacing?: number; spaceAbove?: { v?: number } } }[] } } } } } }>)
-    .flatMap((el) => el.shapeData?.shapeText?.dataModel?.doc?.body?.paragraphs ?? []);
-  expect(paragraphs.some((p) => p.paragraphStyle?.lineSpacing === 2 && p.paragraphStyle?.spaceAbove?.v === 10)).toBe(true);
+  const paragraphs = Object.values(
+    lastSlide.elements as Record<
+      string,
+      {
+        shapeData?: {
+          shapeText?: {
+            dataModel?: {
+              doc?: {
+                body?: { paragraphs?: { paragraphStyle?: { lineSpacing?: number; spaceAbove?: { v?: number } } }[] };
+              };
+            };
+          };
+        };
+      }
+    >,
+  ).flatMap((el) => el.shapeData?.shapeText?.dataModel?.doc?.body?.paragraphs ?? []);
+  expect(paragraphs.some((p) => p.paragraphStyle?.lineSpacing === 2 && p.paragraphStyle?.spaceAbove?.v === 10)).toBe(
+    true,
+  );
 
   await menu(page, "Arrange");
   const alignItem = page.getByRole("menuitem", { name: "Align", exact: true });
@@ -1067,7 +1241,9 @@ test("Slides supports 4 playback modes, selection-aware spacing and formatting, 
   await expect(alignItem).not.toHaveAttribute("aria-disabled", "true");
   await expect(centerItem).not.toHaveAttribute("aria-disabled", "true");
   await expect(distributeItem).toHaveAttribute("aria-disabled", "true");
-  const iconPaths = await Promise.all([alignItem, distributeItem, centerItem].map((item) => item.locator("svg path").first().getAttribute("d")));
+  const iconPaths = await Promise.all(
+    [alignItem, distributeItem, centerItem].map((item) => item.locator("svg path").first().getAttribute("d")),
+  );
   expect(new Set(iconPaths).size).toBe(3);
   await page.keyboard.press("Escape");
 
@@ -1077,7 +1253,10 @@ test("Slides supports 4 playback modes, selection-aware spacing and formatting, 
   await page.keyboard.press("ControlOrMeta+a");
   expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
   await menu(page, "Arrange");
-  await expect(page.getByRole("menuitem", { name: "Distribute", exact: true })).not.toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("menuitem", { name: "Distribute", exact: true })).not.toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   await page.keyboard.press("Escape");
 
   // 1b. Whole-Office Mod+A protection also holds in Docs and Sheets before canvas focus.
@@ -1094,7 +1273,9 @@ test("Slides supports 4 playback modes, selection-aware spacing and formatting, 
   expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
 });
 
-test("Smart Tables: compact single-row header without menubar, More actions menu, comments/history handoff, immediate watermark repaint, and zh-CN parity", async ({ page }, info) => {
+test("Smart Tables: compact single-row header without menubar, More actions menu, comments/history handoff, immediate watermark repaint, and zh-CN parity", async ({
+  page,
+}, info) => {
   test.setTimeout(180_000);
   await openProduct(page, "Smart Tables");
   await page.getByText("Product catalog").first().click();
@@ -1119,18 +1300,29 @@ test("Smart Tables: compact single-row header without menubar, More actions menu
   const rootLabels = page.locator(".ow-menu:not(.nested) .ow-menu-label");
   await expect(rootLabels.getByText("Create form from table", { exact: true })).toBeVisible();
   await expect(rootLabels.getByText("Notification settings", { exact: true })).toBeVisible();
-  for (const omitted of ["Accessibility", "Print", "Email", "Rename", "Move", "Version history", "Comments", "Use record as evidence…"]) {
+  for (const omitted of [
+    "Accessibility",
+    "Print",
+    "Email",
+    "Rename",
+    "Move",
+    "Version history",
+    "Comments",
+    "Use record as evidence…",
+  ]) {
     await expect(rootLabels.getByText(omitted, { exact: true })).toHaveCount(0);
   }
   await page.getByRole("menuitem", { name: "New", exact: true }).hover();
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
-    "Smart table", "From a template",
+    "Smart table",
+    "From a template",
   ]);
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-mark svg")).toHaveCount(2);
   await page.keyboard.press("Escape");
   await page.getByRole("menuitem", { name: "Help", exact: true }).hover();
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
-    "Univer documentation", "Feature availability on phones",
+    "Univer documentation",
+    "Feature availability on phones",
   ]);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
@@ -1194,7 +1386,10 @@ test("Smart Tables: compact single-row header without menubar, More actions menu
   await editorMenu(page, "New", "From a template");
   const templateDialog = page.getByRole("dialog", { name: "Smart table templates" });
   await expect(templateDialog).toBeVisible({ timeout: 10_000 });
-  await templateDialog.getByRole("button", { name: /Team tasks/i }).first().click();
+  await templateDialog
+    .getByRole("button", { name: /Team tasks/i })
+    .first()
+    .click();
   await expect(templateDialog).toHaveCount(0);
   await saved(page, 60_000);
   await expect(page.getByRole("textbox", { name: "File name", exact: true })).toHaveValue("Team tasks");
@@ -1206,8 +1401,12 @@ test("Smart Tables: compact single-row header without menubar, More actions menu
     await expect(zhMore).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("menubar")).toHaveCount(0);
     await zhMore.click();
-    await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("从智能表格创建表单", { exact: true })).toBeVisible();
-    await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("通知设置", { exact: true })).toBeVisible();
+    await expect(
+      page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("从智能表格创建表单", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("通知设置", { exact: true }),
+    ).toBeVisible();
     await page.getByRole("menuitem", { name: "新建", exact: true }).hover();
     await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText(["智能表格", "来自模板"]);
     await page.keyboard.press("Escape");
@@ -1229,16 +1428,27 @@ test("Smart Tables: compact single-row header without menubar, More actions menu
   await expect(page.getByRole("button", { name: "More actions", exact: true })).toBeVisible({ timeout: 15_000 });
 });
 
-test("Whiteboard keeps the floating panel and Share in place while saving and reconnecting", async ({ page, request }) => {
+test("Whiteboard keeps the floating panel and Share in place while saving and reconnecting", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(90_000);
   const { id } = await tool(request, "office_document_create", { kind: "board", name: "Sprint architecture" });
 
   const reconnect = Promise.withResolvers<void>();
   let disconnect: (() => Promise<void>) | undefined;
-  await page.routeWebSocket(/\/universer-api\/comb\/connect/, socket => {
+  await page.routeWebSocket(/\/universer-api\/comb\/connect/, (socket) => {
     const server = socket.connectToServer();
-    if (!disconnect) disconnect = async () => { await socket.close(); await server.close(); };
-    else server.onMessage(async message => { await reconnect.promise; socket.send(message); });
+    if (!disconnect)
+      disconnect = async () => {
+        await socket.close();
+        await server.close();
+      };
+    else
+      server.onMessage(async (message) => {
+        await reconnect.promise;
+        socket.send(message);
+      });
   });
   await page.goto(`/#/file/${id}`);
   await saved(page, 30_000);
@@ -1253,7 +1463,7 @@ test("Whiteboard keeps the floating panel and Share in place while saving and re
 
   // Hold submission while the board saves a new text element.
   const submit = Promise.withResolvers<void>();
-  await page.route("**/universer-api/comb/**", async route => {
+  await page.route("**/universer-api/comb/**", async (route) => {
     if (route.request().method() === "POST") await submit.promise;
     await route.continue();
   });
@@ -1266,7 +1476,9 @@ test("Whiteboard keeps the floating panel and Share in place while saving and re
     await expect(status).toHaveAttribute("title", "Saving…");
     await expect(icon).toHaveCSS("animation-name", "ow-save-spin");
     expect(await positions()).toEqual(initial);
-  } finally { submit.resolve(); }
+  } finally {
+    submit.resolve();
+  }
   await saved(page, 20_000);
   try {
     await disconnect!();
@@ -1274,13 +1486,17 @@ test("Whiteboard keeps the floating panel and Share in place while saving and re
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(icon).toHaveCSS("animation-name", "none");
     expect(await positions()).toEqual(initial);
-  } finally { reconnect.resolve(); }
+  } finally {
+    reconnect.resolve();
+  }
   await saved(page, 20_000);
   await expect(icon.locator("path")).toHaveAttribute("d", savedPath!);
   expect(await positions()).toEqual(initial);
 });
 
-test("Whiteboard: full-bleed canvas with floating top-start logo menu, inline rename, Share, non-overlap and exit", async ({ page }, info) => {
+test("Whiteboard: full-bleed canvas with floating top-start logo menu, inline rename, Share, non-overlap and exit", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   await openProduct(page, "Whiteboard");
   await page.getByRole("button", { name: /Blank whiteboard/ }).click();
@@ -1296,7 +1512,11 @@ test("Whiteboard: full-bleed canvas with floating top-start logo menu, inline re
   const sdkTopRight = page.locator('[data-board-top-right-menu="true"]');
   await expect(floatBar).toBeVisible();
   await expect(sdkTopRight).toBeVisible();
-  const [floatBox, canvasBox, rightBox] = await Promise.all([floatBar.boundingBox(), canvasHost.boundingBox(), sdkTopRight.boundingBox()]);
+  const [floatBox, canvasBox, rightBox] = await Promise.all([
+    floatBar.boundingBox(),
+    canvasHost.boundingBox(),
+    sdkTopRight.boundingBox(),
+  ]);
   expect(floatBox).not.toBeNull();
   expect(canvasBox).not.toBeNull();
   expect(rightBox).not.toBeNull();
@@ -1305,7 +1525,10 @@ test("Whiteboard: full-bleed canvas with floating top-start logo menu, inline re
   expect(floatBox!.x + floatBox!.width).toBeLessThan(rightBox!.x);
 
   // Opening Univer's docked 260 px Shape Sidebar shifts the floating capsule clear of it and restores it on close.
-  await page.locator('.univer-host button[aria-label="Shape"]:visible, .univer-host button[title="Shape"]:visible').first().click();
+  await page
+    .locator('.univer-host button[aria-label="Shape"]:visible, .univer-host button[title="Shape"]:visible')
+    .first()
+    .click();
   await page.getByText("More shapes", { exact: false }).first().click();
   const shapePanel = page.locator("[data-board-shape-panel]").first();
   await expect(shapePanel).toBeVisible();
@@ -1361,9 +1584,15 @@ function minimalScannedPdf(): Buffer {
   const objects: Buffer[] = [
     Buffer.from("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n", "latin1"),
     Buffer.from("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n", "latin1"),
-    Buffer.from("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n", "latin1"),
+    Buffer.from(
+      "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n",
+      "latin1",
+    ),
     Buffer.concat([
-      Buffer.from(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ${rgb.length} >>\nstream\n`, "latin1"),
+      Buffer.from(
+        `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ${rgb.length} >>\nstream\n`,
+        "latin1",
+      ),
       rgb,
       Buffer.from("\nendstream\nendobj\n", "latin1"),
     ]),
@@ -1388,7 +1617,10 @@ function minimalScannedPdf(): Buffer {
   return Buffer.concat([header, ...objects, Buffer.from(xref, "latin1")]);
 }
 
-const RED_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGO4IyeHFTEMLQkAid1GAXiz9RcAAAAASUVORK5CYII=", "base64");
+const RED_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGO4IyeHFTEMLQkAid1GAXiz9RcAAAAASUVORK5CYII=",
+  "base64",
+);
 
 test("Organize pages commits the active PDF edit and switches between the toolbar and View menu", async ({ page }) => {
   await openProduct(page, "PDF");
@@ -1419,46 +1651,56 @@ test("Organize pages commits the active PDF edit and switches between the toolba
   await organize.click();
   await expect(pages).toBeHidden();
   const { data } = await downloadSnapshot(page);
-  const overlays = Object.values(data.editState.overlayObjects) as Array<{ object: { type: string; runs?: { text: string }[] } }>;
+  const overlays = Object.values(data.editState.overlayObjects) as Array<{
+    object: { type: string; runs?: { text: string }[] };
+  }>;
   const textBox = overlays.find(({ object }) => object.type === "textBox");
-  expect(textBox?.object.runs?.map(run => run.text).join("")).toBe("Keep this edit");
+  expect(textBox?.object.runs?.map((run) => run.text).join("")).toBe("Keep this edit");
 });
 
-test("PDF menus provide icons, text alignment, table grid picker, list style presets, active-page image insertion, image rotation gating, and scanned PDF import/export", async ({ page }) => {
+test("PDF menus provide icons, text alignment, table grid picker, list style presets, active-page image insertion, image rotation gating, and scanned PDF import/export", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await openProduct(page, "PDF");
   await page.getByRole("button", { name: /Blank PDF/ }).click();
   await saved(page);
 
-  const measureLargestCanvas = (target = page) => target.evaluate(() => {
-    const canvases = Array.from(document.querySelectorAll(".univer-host canvas")) as HTMLCanvasElement[];
-    let best = { w: 0, h: 0, nonWhite: 0, minX: Infinity, maxX: -1 };
-    for (const c of canvases) {
-      if (c.width * c.height <= best.w * best.h) continue;
-      const ctx = c.getContext("2d");
-      if (!ctx) continue;
-      const d = ctx.getImageData(0, 0, c.width, c.height).data;
-      let nonWhite = 0, minX = Infinity, maxX = -1;
-      for (let y = 0; y < c.height; y++) {
-        for (let x = 0; x < c.width; x++) {
-          const i = (y * c.width + x) * 4;
-          if (d[i + 3] > 20 && (d[i] < 240 || d[i + 1] < 240 || d[i + 2] < 240)) {
-            nonWhite++;
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
+  const measureLargestCanvas = (target = page) =>
+    target.evaluate(() => {
+      const canvases = Array.from(document.querySelectorAll(".univer-host canvas")) as HTMLCanvasElement[];
+      let best = { w: 0, h: 0, nonWhite: 0, minX: Infinity, maxX: -1 };
+      for (const c of canvases) {
+        if (c.width * c.height <= best.w * best.h) continue;
+        const ctx = c.getContext("2d");
+        if (!ctx) continue;
+        const d = ctx.getImageData(0, 0, c.width, c.height).data;
+        let nonWhite = 0,
+          minX = Infinity,
+          maxX = -1;
+        for (let y = 0; y < c.height; y++) {
+          for (let x = 0; x < c.width; x++) {
+            const i = (y * c.width + x) * 4;
+            if (d[i + 3] > 20 && (d[i] < 240 || d[i + 1] < 240 || d[i + 2] < 240)) {
+              nonWhite++;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+            }
           }
         }
+        best = { w: c.width, h: c.height, nonWhite, minX, maxX };
       }
-      best = { w: c.width, h: c.height, nonWhite, minX, maxX };
-    }
-    return best;
-  });
+      return best;
+    });
 
   // 1. Every top-level PDF menu entry (including Tools) renders an SVG icon.
   for (const menuName of ["File", "Edit", "View", "Insert", "Format", "Arrange", "Tools", "Help"]) {
     await page.getByRole("menubar").getByRole("menuitem", { name: menuName, exact: true }).click();
-    const missingIcons = await page.locator(".ow-menu:not(.nested) .ow-menu-item").evaluateAll((items) =>
-      items.filter((el) => !el.querySelector(".ow-menu-mark svg")).map((el) => el.getAttribute("data-entry")));
+    const missingIcons = await page
+      .locator(".ow-menu:not(.nested) .ow-menu-item")
+      .evaluateAll((items) =>
+        items.filter((el) => !el.querySelector(".ow-menu-mark svg")).map((el) => el.getAttribute("data-entry")),
+      );
     expect(missingIcons, `${menuName} menu missing icons`).toEqual([]);
     await page.keyboard.press("Escape");
   }
@@ -1469,7 +1711,10 @@ test("PDF menus provide icons, text alignment, table grid picker, list style pre
   const alignBtn = page.getByRole("button", { name: "Align", exact: true });
   await expect(alignBtn).toBeEnabled();
   await alignBtn.click();
-  await expect(page.getByRole("menuitemcheckbox", { name: "Justified", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("menuitemcheckbox", { name: "Justified", exact: true })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   await page.getByRole("menuitemcheckbox", { name: "Left", exact: true }).click();
   await expect.poll(async () => (await measureLargestCanvas()).nonWhite).toBeGreaterThan(50);
   const leftPixels = await measureLargestCanvas();
@@ -1526,28 +1771,41 @@ test("PDF menus provide icons, text alignment, table grid picker, list style pre
 
   // 7. Adding Page 2 and inserting an image places it on Page 2, and Format > Image > Rotate clockwise 90° succeeds.
   await page.getByRole("button", { name: "Page", exact: true }).click();
-  const uploaded = page.waitForResponse((response) => response.url().includes("/universer-api/stream/file/upload") && response.status() === 200);
+  const uploaded = page.waitForResponse(
+    (response) => response.url().includes("/universer-api/stream/file/upload") && response.status() === 200,
+  );
   const [imgChooser] = await Promise.all([
     page.waitForEvent("filechooser"),
     page.getByRole("button", { name: "Image", exact: true }).click(),
   ]);
   await imgChooser.setFiles({ name: "red.png", mimeType: "image/png", buffer: RED_PNG });
   await uploaded;
-  await expect.poll(async () => {
-    const current = await downloadSnapshot(page);
-    const items = Object.values(current.data.editState.overlayObjects ?? {}) as Array<{ object: { type: string } }>;
-    return items.some((item) => item.object.type === "image");
-  }, { timeout: 20_000 }).toBe(true);
+  await expect
+    .poll(
+      async () => {
+        const current = await downloadSnapshot(page);
+        const items = Object.values(current.data.editState.overlayObjects ?? {}) as Array<{ object: { type: string } }>;
+        return items.some((item) => item.object.type === "image");
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(true);
   await saved(page);
   const snap = await downloadSnapshot(page);
-  const overlays = Object.values(snap.data.editState.overlayObjects) as Array<{ pageId: string; object: { type: string; rows?: unknown[]; columns?: unknown[] } }>;
+  const overlays = Object.values(snap.data.editState.overlayObjects) as Array<{
+    pageId: string;
+    object: { type: string; rows?: unknown[]; columns?: unknown[] };
+  }>;
   const insertedTable = overlays.find((o) => o.object.type === "table");
   expect(insertedTable?.object.rows).toHaveLength(3);
   expect(insertedTable?.object.columns).toHaveLength(4);
   const insertedImage = overlays.find((o) => o.object.type === "image");
   expect(insertedImage).toBeTruthy();
   expect(insertedImage?.pageId).not.toBe(snap.data.document.pages[0].id);
-  const stories = Object.values(snap.data.editState.overlayTextStories) as Array<{ blocks?: Array<{ align?: string }>; lists?: Record<string, { kind?: string }> }>;
+  const stories = Object.values(snap.data.editState.overlayTextStories) as Array<{
+    blocks?: Array<{ align?: string }>;
+    lists?: Record<string, { kind?: string }>;
+  }>;
   expect(stories.some((s) => s.blocks?.some((b) => b.align === "justify"))).toBe(true);
   const listKinds = stories.flatMap((s) => Object.values(s.lists ?? {}).map((l) => l.kind));
   expect(listKinds).toContain("unordered");
@@ -1557,9 +1815,15 @@ test("PDF menus provide icons, text alignment, table grid picker, list style pre
   await expect(page.locator('.editor-error[role="alert"]')).toHaveCount(0);
 
   // 8. Importing a scanned-image PDF via File > Import converts on server, renders non-blank pixels, and exports valid PDF.
-  const imported = await importAndOpen(page, { name: "scanned-check.pdf", mimeType: "application/pdf", buffer: minimalScannedPdf() });
+  const imported = await importAndOpen(page, {
+    name: "scanned-check.pdf",
+    mimeType: "application/pdf",
+    buffer: minimalScannedPdf(),
+  });
   await saved(imported, 30_000);
-  await expect.poll(async () => (await measureLargestCanvas(imported)).nonWhite, { timeout: 20_000 }).toBeGreaterThan(1000);
+  await expect
+    .poll(async () => (await measureLargestCanvas(imported)).nonWhite, { timeout: 20_000 })
+    .toBeGreaterThan(1000);
 
   const [download] = await Promise.all([
     imported.waitForEvent("download", { timeout: 30_000 }),

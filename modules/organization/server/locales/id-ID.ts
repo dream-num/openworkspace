@@ -1,11 +1,14 @@
 export default {
   "organization.csv.accounts": "Layanan penyediaan akun tidak tersedia.",
-  "organization.csv.admin": "Hanya pemilik organisasi atau administrator super yang dapat menetapkan atau mengubah peran administrator.",
-  "organization.csv.autoGroup": "Grup “{name}” dikelola otomatis berdasarkan struktur departemen dan tidak dapat diedit secara manual.",
+  "organization.csv.admin":
+    "Hanya pemilik organisasi atau administrator super yang dapat menetapkan atau mengubah peran administrator.",
+  "organization.csv.autoGroup":
+    "Grup “{name}” dikelola otomatis berdasarkan struktur departemen dan tidak dapat diedit secara manual.",
   "organization.csv.changeName": "nama: {before} → {after}",
   "organization.csv.changeRole": "peran: {before} → {after}",
   "organization.csv.changeState": "status: {before} → {after}",
-  "organization.csv.computedGroup": "Keanggotaan grup dinamis “{name}” ditentukan otomatis oleh aturannya dan tidak dapat diedit melalui impor CSV.",
+  "organization.csv.computedGroup":
+    "Keanggotaan grup dinamis “{name}” ditentukan otomatis oleh aturannya dan tidak dapat diedit melalui impor CSV.",
   "organization.csv.control": "{label} berisi karakter kontrol.",
   "organization.csv.cost": "pusat biaya: {value}",
   "organization.csv.create": "buat anggota ({role})",
@@ -13,19 +16,23 @@ export default {
   "organization.csv.department": "departemen: {value}",
   "organization.csv.depth": "Jalur departemen “{path}” melebihi kedalaman maksimum {limit}.",
   "organization.csv.duplicate": "Alamat email “{email}” duplikat dalam CSV.",
-  "organization.csv.dynamicGroup": "“{name}” adalah grup dinamis yang dikelola otomatis oleh aturannya dan tidak dapat diedit secara manual.",
+  "organization.csv.dynamicGroup":
+    "“{name}” adalah grup dinamis yang dikelola otomatis oleh aturannya dan tidak dapat diedit secara manual.",
   "organization.csv.email": "Alamat email tidak valid atau tidak ada.",
   "organization.csv.employee": "ID karyawan: {value}",
   "organization.csv.empty": "Isi CSV tidak boleh kosong.",
-  "organization.csv.forbidden": "Hanya administrator organisasi yang dapat mengimpor anggota secara massal melalui CSV.",
-  "organization.csv.formula": "{label} diawali karakter rumus spreadsheet (“{character}”) yang ditolak untuk mencegah injeksi rumus CSV.",
+  "organization.csv.forbidden":
+    "Hanya administrator organisasi yang dapat mengimpor anggota secara massal melalui CSV.",
+  "organization.csv.formula":
+    "{label} diawali karakter rumus spreadsheet (“{character}”) yang ditolak untuk mencegah injeksi rumus CSV.",
   "organization.csv.groupMissing": "Grup “{name}” tidak ada dan createGroups dinonaktifkan.",
   "organization.csv.groups": "grup: {value}",
   "organization.csv.header": "Header CSV harus memuat kolom email.",
   "organization.csv.lastOwner": "Pemilik aktif terakhir organisasi tidak dapat ditangguhkan atau diturunkan perannya.",
   "organization.csv.length": "Panjang {label} melebihi batas {limit} karakter.",
   "organization.csv.limit": "Batas kursi organisasi tercapai ({limit} kursi berlisensi).",
-  "organization.csv.managedGroup": "Grup “{name}” dikelola otomatis berdasarkan struktur departemen dan tidak dapat diedit secara manual.",
+  "organization.csv.managedGroup":
+    "Grup “{name}” dikelola otomatis berdasarkan struktur departemen dan tidak dapat diedit secara manual.",
   "organization.csv.manager": "manajer: {value}",
   "organization.csv.managerInactive": "Manajer “{email}” harus merupakan anggota aktif selain tamu di organisasi ini.",
   "organization.csv.managerInvalid": "Nilai manager_email “{email}” tidak valid.",
@@ -52,48 +59,70 @@ export default {
   "organization.csv.value.member": "anggota",
   "organization.csv.value.owner": "pemilik",
   "organization.csv.value.suspended": "ditangguhkan",
-  "organization.departmentCsv.add": "Baris {row}: dilarang menambahkan departemen sekunder di luar cakupan yang didelegasikan kepada Anda.",
-  "organization.departmentCsv.admin": "Baris {row}: administrator departemen tidak dapat mengubah administrator organisasi.",
+  "organization.departmentCsv.add":
+    "Baris {row}: dilarang menambahkan departemen sekunder di luar cakupan yang didelegasikan kepada Anda.",
+  "organization.departmentCsv.admin":
+    "Baris {row}: administrator departemen tidak dapat mengubah administrator organisasi.",
   "organization.departmentCsv.archived": "Baris {row}: kode “{code}” milik departemen yang diarsipkan.",
-  "organization.departmentCsv.broader": "Baris {row}: Anda tidak dapat memindahkan “{member}” ke departemen tempat hak administratif Anda lebih luas daripada di departemennya saat ini.",
+  "organization.departmentCsv.broader":
+    "Baris {row}: Anda tidak dapat memindahkan “{member}” ke departemen tempat hak administratif Anda lebih luas daripada di departemennya saat ini.",
   "organization.departmentCsv.code": "Baris {row}: kode departemen “{code}” tidak valid.",
   "organization.departmentCsv.cost": "Baris {row}: cost_center melebihi {limit} karakter.",
-  "organization.departmentCsv.create": "Baris {row}: pembuatan departemen “{path}” di luar cakupan administrasi yang didelegasikan kepada Anda.",
+  "organization.departmentCsv.create":
+    "Baris {row}: pembuatan departemen “{path}” di luar cakupan administrasi yang didelegasikan kepada Anda.",
   "organization.departmentCsv.cycle": "Baris {row}: memindahkan “{name}” ke bawah “{path}” akan membuat siklus.",
   "organization.departmentCsv.data": "CSV harus berisi baris header dan setidaknya satu baris data.",
-  "organization.departmentCsv.depth": "Baris {row}: jalur “{path}” melebihi batas kedalaman departemen organisasi, yaitu {limit}.",
-  "organization.departmentCsv.destination": "Baris {row}: di tujuan sudah ada departemen bernama “{name}” pada tingkat yang sama.",
+  "organization.departmentCsv.depth":
+    "Baris {row}: jalur “{path}” melebihi batas kedalaman departemen organisasi, yaitu {limit}.",
+  "organization.departmentCsv.destination":
+    "Baris {row}: di tujuan sudah ada departemen bernama “{name}” pada tingkat yang sama.",
   "organization.departmentCsv.duplicate": "Baris {row}: departemen lain pada tingkat yang sama sudah bernama “{name}”.",
   "organization.departmentCsv.employee": "Baris {row}: employee_id melebihi {limit} karakter.",
-  "organization.departmentCsv.formula": "Baris {row}: kolom “{column}” diawali karakter rumus spreadsheet yang tidak diizinkan.",
-  "organization.departmentCsv.header": "Header CSV harus memuat setidaknya satu kolom berikut: department_path (atau org_unit_path / primary_department_path), email, atau user_id.",
+  "organization.departmentCsv.formula":
+    "Baris {row}: kolom “{column}” diawali karakter rumus spreadsheet yang tidak diizinkan.",
+  "organization.departmentCsv.header":
+    "Header CSV harus memuat setidaknya satu kolom berikut: department_path (atau org_unit_path / primary_department_path), email, atau user_id.",
   "organization.departmentCsv.inactive": "Baris {row}: “{member}” harus merupakan anggota aktif selain tamu.",
-  "organization.departmentCsv.invalid": "Baris {row}: jalur departemen “{path}” tidak valid dalam format Google. Gunakan format seperti /Sales/East.",
-  "organization.departmentCsv.manager": "Baris {row}: manajer “{manager}” tidak ditemukan di antara anggota aktif selain tamu.",
-  "organization.departmentCsv.memberMove": "Baris {row}: pemindahan anggota “{member}” di luar cakupan departemen yang didelegasikan kepada Anda.",
+  "organization.departmentCsv.invalid":
+    "Baris {row}: jalur departemen “{path}” tidak valid dalam format Google. Gunakan format seperti /Sales/East.",
+  "organization.departmentCsv.manager":
+    "Baris {row}: manajer “{manager}” tidak ditemukan di antara anggota aktif selain tamu.",
+  "organization.departmentCsv.memberMove":
+    "Baris {row}: pemindahan anggota “{member}” di luar cakupan departemen yang didelegasikan kepada Anda.",
   "organization.departmentCsv.missing": "Baris {row}: anggota “{member}” tidak ditemukan di organisasi ini.",
-  "organization.departmentCsv.move": "Baris {row}: pemindahan departemen “{name}” di luar cakupan administrasi yang didelegasikan kepada Anda.",
+  "organization.departmentCsv.move":
+    "Baris {row}: pemindahan departemen “{name}” di luar cakupan administrasi yang didelegasikan kepada Anda.",
   "organization.departmentCsv.moveDepth": "Baris {row}: pemindahan “{name}” akan melebihi batas kedalaman {limit}.",
   "organization.departmentCsv.order": "Baris {row}: nilai sort_order “{order}” harus berupa bilangan bulat.",
-  "organization.departmentCsv.primary": "Baris {row}: “{member}” tidak dapat diberi departemen sekunder tanpa departemen utama.",
-  "organization.departmentCsv.profile": "Baris {row}: pembaruan profil “{member}” di luar cakupan departemen yang didelegasikan kepada Anda.",
+  "organization.departmentCsv.primary":
+    "Baris {row}: “{member}” tidak dapat diberi departemen sekunder tanpa departemen utama.",
+  "organization.departmentCsv.profile":
+    "Baris {row}: pembaruan profil “{member}” di luar cakupan departemen yang didelegasikan kepada Anda.",
   "organization.departmentCsv.refused": "Impor CSV ditolak karena {count} error validasi. {first}",
-  "organization.departmentCsv.remove": "Baris {row}: administrator departemen tidak dapat menghapus anggota dari semua departemen.",
-  "organization.departmentCsv.removeSecondary": "Baris {row}: dilarang menghapus departemen sekunder di luar cakupan yang didelegasikan kepada Anda.",
-  "organization.departmentCsv.repeat": "Baris {row}: anggota “{member}” sudah ada di baris {previous}. Baris yang lebih akhir diutamakan.",
-  "organization.departmentCsv.reportCycle": "Baris {row}: penetapan manajer menimbulkan siklus pelaporan untuk “{member}”.",
+  "organization.departmentCsv.remove":
+    "Baris {row}: administrator departemen tidak dapat menghapus anggota dari semua departemen.",
+  "organization.departmentCsv.removeSecondary":
+    "Baris {row}: dilarang menghapus departemen sekunder di luar cakupan yang didelegasikan kepada Anda.",
+  "organization.departmentCsv.repeat":
+    "Baris {row}: anggota “{member}” sudah ada di baris {previous}. Baris yang lebih akhir diutamakan.",
+  "organization.departmentCsv.reportCycle":
+    "Baris {row}: penetapan manajer menimbulkan siklus pelaporan untuk “{member}”.",
   "organization.departmentCsv.rows": "CSV berisi {rows} baris, melebihi batas {limit} baris.",
   "organization.departmentCsv.scim": "Struktur departemen dikelola melalui penyediaan SCIM.",
-  "organization.departmentCsv.secondary": "Baris {row}: departemen sekunder “{path}” sama dengan departemen utama dan dilewati.",
+  "organization.departmentCsv.secondary":
+    "Baris {row}: departemen sekunder “{path}” sama dengan departemen utama dan dilewati.",
   "organization.departmentCsv.self": "Baris {row}: “{member}” tidak dapat menjadi manajer bagi dirinya sendiri.",
   "organization.departmentCsv.size": "Data CSV melebihi ukuran maksimum yang diizinkan, yaitu {limit} byte.",
-  "organization.departmentCsv.skipped": "Baris {row} dilewati karena tidak memiliki jalur departemen maupun ID anggota.",
+  "organization.departmentCsv.skipped":
+    "Baris {row} dilewati karena tidak memiliki jalur departemen maupun ID anggota.",
   "organization.departmentCsv.taken": "Baris {row}: kode departemen “{code}” sudah digunakan oleh departemen lain.",
   "organization.departmentCsv.title": "Baris {row}: jabatan melebihi {limit} karakter.",
-  "organization.departmentCsv.update": "Baris {row}: pembaruan departemen “{name}” di luar cakupan administrasi yang didelegasikan kepada Anda.",
+  "organization.departmentCsv.update":
+    "Baris {row}: pembaruan departemen “{name}” di luar cakupan administrasi yang didelegasikan kepada Anda.",
   "organization.groupMail.body": "(pesan kosong)",
   "organization.groupMail.subject": "(tanpa subjek)",
-  "organization.inviteMail.body": "{name} mengundang Anda untuk bergabung dengan {organization} di Open Workspace.\n\nBuka link berikut untuk bergabung. Link hanya dapat digunakan sekali hingga {expiry}:\n{link}\n",
+  "organization.inviteMail.body":
+    "{name} mengundang Anda untuk bergabung dengan {organization} di Open Workspace.\n\nBuka link berikut untuk bergabung. Link hanya dapat digunakan sekali hingga {expiry}:\n{link}\n",
   "organization.inviteMail.subject": "{name} mengundang Anda untuk bergabung dengan {organization}",
   "organization.parse.empty": "CSV harus menyertakan baris header dan minimal satu baris data.",
   "organization.parse.quote": "Tanda kutip tak terduga dalam kolom CSV yang tidak diapit tanda kutip.",
@@ -108,13 +137,19 @@ export default {
   "organization.roleCsv.rows": "CSV berisi {rows} baris, melebihi batas {limit} baris.",
   "organization.roleCsv.scope": "Cakupan “{scope}” tidak valid. Gunakan department_only atau department_and_below.",
   "organization.roleCsv.size": "Isi CSV melebihi ukuran maksimum {limit} byte.",
-  "organization.sod.nested": "Konflik pemisahan tugas: cakupan “{first}” orang ini di {parent} tumpang tindih dengan “{second}” di {place}{suffix}.",
+  "organization.sod.nested":
+    "Konflik pemisahan tugas: cakupan “{first}” orang ini di {parent} tumpang tindih dengan “{second}” di {place}{suffix}.",
   "organization.sod.root": "akar organisasi (/)",
-  "organization.sod.same": "Konflik pemisahan tugas: orang ini tidak boleh merangkap “{first}” dan “{second}” di {place}{suffix}.",
-  "organization.sod.wide": "Konflik pemisahan tugas: cakupan “{first}” orang ini di seluruh organisasi tumpang tindih dengan “{second}” di {place}{suffix}.",
-  "organization.refusal.lockedGroup": "Grup ini memiliki peran administrator. Hanya administrator dengan izin peran tersebut yang dapat mengubah anggotanya.",
-  "organization.refusal.selfEditable": "Orang dapat mengedit {attribute, select, title {jabatannya} other {lokasinya}} sendiri, jadi kolom ini tidak dapat menentukan anggota grup. Matikan pengeditan mandiri terlebih dahulu.",
+  "organization.sod.same":
+    "Konflik pemisahan tugas: orang ini tidak boleh merangkap “{first}” dan “{second}” di {place}{suffix}.",
+  "organization.sod.wide":
+    "Konflik pemisahan tugas: cakupan “{first}” orang ini di seluruh organisasi tumpang tindih dengan “{second}” di {place}{suffix}.",
+  "organization.refusal.lockedGroup":
+    "Grup ini memiliki peran administrator. Hanya administrator dengan izin peran tersebut yang dapat mengubah anggotanya.",
+  "organization.refusal.selfEditable":
+    "Orang dapat mengedit {attribute, select, title {jabatannya} other {lokasinya}} sendiri, jadi kolom ini tidak dapat menentukan anggota grup. Matikan pengeditan mandiri terlebih dahulu.",
   "organization.refusal.groupCreation": "Di organisasi Anda, hanya administrator yang dapat membuat grup.",
   "organization.refusal.alreadyMember": "Orang ini sudah ada di grup. Ubah perannya di daftar anggota.",
-  "organization.refusal.departed": "Orang ini telah meninggalkan organisasi. Kembalikan dahulu sebelum mengubah apa pun.",
+  "organization.refusal.departed":
+    "Orang ini telah meninggalkan organisasi. Kembalikan dahulu sebelum mengubah apa pun.",
 };

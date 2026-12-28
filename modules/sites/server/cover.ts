@@ -1,13 +1,17 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { HOME_PAGE } from "@open-workspace/sites-contracts";
 import type { SiteCoverPages } from "@open-workspace/server-core/documents";
+import { HOME_PAGE } from "@open-workspace/sites-contracts";
 import type { SiteAccessService } from "./access.ts";
 import type { SitesRepository } from "./repository.ts";
 
 /** Select the immutable home page independently for each caller, including release-only viewers. */
-export function siteCoverPages(repository: SitesRepository, access: SiteAccessService, enabled: (workspace: string) => Promise<boolean>): SiteCoverPages {
+export function siteCoverPages(
+  repository: SitesRepository,
+  access: SiteAccessService,
+  enabled: (workspace: string) => Promise<boolean>,
+): SiteCoverPages {
   async function versionFor(who: ExecutionContext, id: string) {
-    if (!await enabled(who.workspace) || !await access.entryOf(who.workspace, id)) return;
+    if (!(await enabled(who.workspace)) || !(await access.entryOf(who.workspace, id))) return;
     const rights = await access.of(who, id);
     if (!rights) return;
     const project = await repository.project(who.workspace, id);
@@ -18,7 +22,7 @@ export function siteCoverPages(repository: SitesRepository, access: SiteAccessSe
   async function snapshot(workspace: string, id: string, version: number) {
     const saved = await repository.version(workspace, id, version);
     if (!saved) return;
-    const home = saved.files.find(file => file.path === HOME_PAGE && !file.driveFile);
+    const home = saved.files.find((file) => file.path === HOME_PAGE && !file.driveFile);
     if (!home || home.size > 8 * 1024 * 1024) return;
     const assets = [home];
     let size = home.size;
@@ -28,7 +32,10 @@ export function siteCoverPages(repository: SitesRepository, access: SiteAccessSe
       assets.push(file);
       size += file.size;
     }
-    const blobs = await repository.blobs(workspace, assets.map(file => file.hash));
+    const blobs = await repository.blobs(
+      workspace,
+      assets.map((file) => file.hash),
+    );
     if (!blobs.has(home.hash)) return;
     const files = assets.flatMap(({ path, type, hash }) => {
       const content = blobs.get(hash);

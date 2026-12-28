@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLiveEvents } from "@open-workspace/client-core/live";
-import { CALENDAR_EVENT_RESOURCE, type AgentStatus } from "@open-workspace/copilot-contracts";
-import { requestOperations, type WorkspaceRequest } from "@open-workspace/core/request";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { CALENDAR_EVENT_RESOURCE } from "@open-workspace/copilot-contracts";
+import type { AgentStatus } from "@open-workspace/copilot-contracts";
+import { requestOperations } from "@open-workspace/core/request";
+import type { WorkspaceRequest } from "@open-workspace/core/request";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
+import { useCallback, useEffect, useState } from "react";
 import { loadAgent } from "./agent-store";
 
 /*
@@ -37,8 +40,18 @@ export function useWorkStatus({ ensureAgent = false } = {}) {
       setError(failure instanceof Error ? failure.message : String(failure));
     }
   }, [ensureAgent]);
-  useEffect(() => { void load(); }, [load]);
-  useLiveEvents(workEvents, () => void load(), () => void load());
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
+  useLiveEvents(
+    workEvents,
+    () => void load(),
+    () => void load(),
+  );
   const working = status?.state === "working";
   useEffect(() => {
     if (!working) return;
@@ -51,11 +64,28 @@ export function useWorkStatus({ ensureAgent = false } = {}) {
 /** What the person's agent asked them that waits for their decision: its proposals and what its runs ask (AP3). */
 export function useAsked(agent: string | undefined) {
   const [asked, setAsked] = useState<WorkspaceRequest[]>();
-  const load = useCallback(() => agent === undefined ? Promise.resolve(setAsked([]))
-    : callCapability<WorkspaceRequest[]>(requestOperations.list.id, { role: "decider", limit: 50 })
-      .then((found) => setAsked(found.filter((request) => request.app?.client === `agent:${agent}`)), () => setAsked([])), [agent]);
-  useEffect(() => { void load(); }, [load]);
-  useLiveEvents(workEvents, () => void load(), () => void load());
+  const load = useCallback(
+    () =>
+      agent === undefined
+        ? Promise.resolve(setAsked([]))
+        : callCapability<WorkspaceRequest[]>(requestOperations.list.id, { role: "decider", limit: 50 }).then(
+            (found) => setAsked(found.filter((request) => request.app?.client === `agent:${agent}`)),
+            () => setAsked([]),
+          ),
+    [agent],
+  );
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
+  useLiveEvents(
+    workEvents,
+    () => void load(),
+    () => void load(),
+  );
   return { asked, load };
 }
 

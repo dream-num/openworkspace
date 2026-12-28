@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, setAccountLanguage, visit, workIn } from "./support/accounts";
 
 /*
@@ -16,7 +17,11 @@ import { api, call, closeAccounts, PAGE, prepareAccounts, setAccountLanguage, vi
 const madePassword = () => `${randomBytes(24).toString("base64url")}A1!`;
 
 async function inviteAndSignIn(browser: Browser, admin: Page, email: string, name: string) {
-  const invited = await call<{ link: string }>(admin, "organization.invitation.create", { email, role: "member", link: true });
+  const invited = await call<{ link: string }>(admin, "organization.invitation.create", {
+    email,
+    role: "member",
+    link: true,
+  });
   const token = /#\/join\/([\w-]+)/.exec(invited.link)![1];
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -25,7 +30,7 @@ async function inviteAndSignIn(browser: Browser, admin: Page, email: string, nam
     headers: { origin: PAGE },
   });
   expect(created.ok(), await created.text()).toBe(true);
-  const session = await (await page.request.get(api("session"))).json() as { principal: { user: { id: string } } };
+  const session = (await (await page.request.get(api("session"))).json()) as { principal: { user: { id: string } } };
   return { id: session.principal.user.id, name, email, page, context };
 }
 
@@ -39,7 +44,9 @@ async function assertNoHorizontalOverflow(page: Page, width: number, height: num
   expect(metrics.scrollWidth, `Horizontal overflow at ${width}x${height}`).toBeLessThanOrEqual(metrics.innerWidth + 1);
 }
 
-test("BP57 Steps C & D + Part S.1: dynamic group rule builder & preview, cross-app Access Review, and minimum group size privacy control", async ({ browser }) => {
+test("BP57 Steps C & D + Part S.1: dynamic group rule builder & preview, cross-app Access Review, and minimum group size privacy control", async ({
+  browser,
+}) => {
   test.setTimeout(180_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;
@@ -58,7 +65,10 @@ test("BP57 Steps C & D + Part S.1: dynamic group rule builder & preview, cross-a
 
     // Seed departments, titles, functional role, and shared folder for Access Review!
     const sales = await call<{ id: string }>(hedy, "organization.department.create", { name: "Sales", code: "SLS" });
-    const east = await call<{ id: string }>(hedy, "organization.department.create", { name: "East", parentId: sales.id });
+    const east = await call<{ id: string }>(hedy, "organization.department.create", {
+      name: "East",
+      parentId: sales.id,
+    });
     await call(hedy, "organization.member.departments.set", { userId: alice.id, primaryDepartmentId: east.id });
     await call(hedy, "organization.member.profile.update", { userId: alice.id, title: "Sales manager" });
     await call(hedy, "organization.member.profile.update", { userId: bob.id, title: "Engineer" });
@@ -182,7 +192,11 @@ test("BP57 Steps C & D + Part S.1: dynamic group rule builder & preview, cross-a
     await expect(privacySection.getByRole("status")).toContainText("Saved");
 
     await hedy.reload();
-    await expect(hedy.getByRole("region", { name: "People analytics privacy" }).getByRole("spinbutton", { name: "Minimum people per cohort" })).toHaveValue("6");
+    await expect(
+      hedy
+        .getByRole("region", { name: "People analytics privacy" })
+        .getByRole("spinbutton", { name: "Minimum people per cohort" }),
+    ).toHaveValue("6");
 
     // Verify zh-CN translations render cleanly on Directory settings & Access review!
     const setLocale = async (value: string) => {

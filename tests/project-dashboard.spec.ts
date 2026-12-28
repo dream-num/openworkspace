@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { expectReadableHover } from "./support/contrast";
 import { calendarDays } from "../platform/intl/src/time";
 import { call, prepareAccounts, sessionUserId, visit } from "./support/accounts";
+import { expectReadableHover } from "./support/contrast";
 import { finishProjects } from "./support/projects";
 
 test.use({ hasTouch: true });
@@ -14,14 +14,30 @@ test("project approvals keep inspection local and require confirmation to link o
   try {
     const title = "Launch approval " + Date.now();
     const template = await call<{ id: string }>(admin, "approvals.template.create", {
-      name: title, category: "finance", publish: true,
+      name: title,
+      category: "finance",
+      publish: true,
       formSchema: { fields: [{ id: "amount", label: "Amount", type: "number", required: true }] },
-      chainSpec: { nodes: [{ id: "review", kind: "step", label: "Review", mode: "any_one",
-        target: { kind: "users", userIds: [await sessionUserId(ada)] } }] },
+      chainSpec: {
+        nodes: [
+          {
+            id: "review",
+            kind: "step",
+            label: "Review",
+            mode: "any_one",
+            target: { kind: "users", userIds: [await sessionUserId(ada)] },
+          },
+        ],
+      },
     });
-    const request = await call<{ id: string }>(grace, "approvals.request.create", { templateId: template.id, title, formValues: { amount: 100 } });
+    const request = await call<{ id: string }>(grace, "approvals.request.create", {
+      templateId: template.id,
+      title,
+      formValues: { amount: 100 },
+    });
     const project = await call<{ id: string }>(ada, "projects.project.create", {
-      title, participants: [{ userId: await sessionUserId(grace), role: "observer" }],
+      title,
+      participants: [{ userId: await sessionUserId(grace), role: "observer" }],
     });
     active.push(project.id);
     for (const link of ["#/projects/records", "#/projects/retired-id", "#/projects?decision=retired-id"]) {
@@ -74,7 +90,10 @@ test("project approvals keep inspection local and require confirmation to link o
     await ada.locator(".prj-tabs").getByRole("button", { name: "Overview" }).click();
     const url = ada.url();
     // The next step names its active reviewer. The request list identifies the requester.
-    for (const [area, name] of [[".po-focus", "Ada Lovelace"], [".po-approvals", "Grace Hopper"]]) {
+    for (const [area, name] of [
+      [".po-focus", "Ada Lovelace"],
+      [".po-approvals", "Grace Hopper"],
+    ]) {
       const card = ada.locator(area);
       await expect(card.locator(".pc-chip-name")).toHaveText(name);
       await card.locator(".pc-chip-name").tap();
@@ -107,7 +126,9 @@ test("project approvals keep inspection local and require confirmation to link o
   }
 });
 
-test("the project header stays in place and inspecting a person leaves the current task alone", async ({ browser }, info) => {
+test("the project header stays in place and inspecting a person leaves the current task alone", async ({
+  browser,
+}, info) => {
   test.slow();
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [, page, grace] = accounts;
@@ -115,10 +136,12 @@ test("the project header stays in place and inspecting a person leaves the curre
   try {
     const today = calendarDays("UTC").today;
     const task = await call<{ id: string }>(page, "todos.item.create", {
-      title: "Review launch materials", planned: { start: today + "T09:00", end: today + "T10:00", timeZone: "UTC" },
+      title: "Review launch materials",
+      planned: { start: today + "T09:00", end: today + "T10:00", timeZone: "UTC" },
     });
     const project = await call<{ id: string }>(page, "projects.project.create", {
-      title: "Launch planning", summary: "Plan the release and review the launch materials.",
+      title: "Launch planning",
+      summary: "Plan the release and review the launch materials.",
       participants: [{ userId: await sessionUserId(grace), role: "contributor" }],
       bindings: [{ resource: { workspace: "default", type: "todos.item", id: task.id }, bindingRole: "supporting" }],
     });
@@ -142,10 +165,10 @@ test("the project header stays in place and inspecting a person leaves the curre
       const top = await tabs.boundingBox();
       if (width === 390) expect(top!.height).toBeLessThanOrEqual(46);
       await scrollToEnd();
-      await expect.poll(() => content.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+      await expect.poll(() => content.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
       await expect(title).toBeInViewport();
       expect((await tabs.boundingBox())!.y).toBe(top!.y);
-      expect(await content.evaluate(el => el.scrollWidth)).toBe(await content.evaluate(el => el.clientWidth));
+      expect(await content.evaluate((el) => el.scrollWidth)).toBe(await content.evaluate((el) => el.clientWidth));
       await author.locator(".pc-chip-name").hover();
       await expect(author.getByRole("dialog")).toBeInViewport({ ratio: 0.99 });
       await page.screenshot({ path: info.outputPath("project-" + width + ".png"), animations: "disabled" });
@@ -155,7 +178,7 @@ test("the project header stays in place and inspecting a person leaves the curre
       await tabs.locator(".prj-overflow").click();
       await page.locator(".prj-menu").getByRole("button", { name: "Members & access", exact: true }).click();
       await expect(content.locator(".prj-team")).toBeVisible();
-      expect(await content.evaluate(el => el.scrollTop)).toBe(0);
+      expect(await content.evaluate((el) => el.scrollTop)).toBe(0);
       await tab("Overview").click();
       await records.click();
       await expect(author).toBeVisible();
@@ -198,7 +221,7 @@ test("the project header stays in place and inspecting a person leaves the curre
     await expect(content.locator(".prj-team")).toBeVisible();
     expect((await tabs.boundingBox())!.height).toBeLessThanOrEqual(46);
     await scrollToEnd();
-    await expect.poll(() => content.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    await expect.poll(() => content.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     await expect(tab("Members & access")).toBeInViewport();
     await expect(title).toBeInViewport();
   } finally {

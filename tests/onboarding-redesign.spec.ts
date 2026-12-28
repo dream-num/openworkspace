@@ -1,11 +1,23 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { deflateSync } from "node:zlib";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { LocalizationPreferencesView } from "../platform/core/src/localization-settings";
-import { STARTER_PACKS, starterTeamScenario, type AppliedStarterPack } from "../platform/core/src/starter-packs";
-import { expect, test, type Page } from "@playwright/test";
-import { chooseInitialLayout, CORE, fillAdministrator, freshServer, makeAdministrator, openAgentSetup, skipStarterPack, WITH_AI } from "./support/first-run";
-import { openAccountSettings } from "./support/workspace";
+import { STARTER_PACKS, starterTeamScenario } from "../platform/core/src/starter-packs";
+import type { AppliedStarterPack } from "../platform/core/src/starter-packs";
+import {
+  chooseInitialLayout,
+  CORE,
+  fillAdministrator,
+  freshServer,
+  makeAdministrator,
+  openAgentSetup,
+  skipStarterPack,
+  WITH_AI,
+} from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { openAccountSettings } from "./support/workspace";
 
 /*
  * End-to-end Chrome verification of the Open Workspace onboarding redesign:
@@ -28,7 +40,7 @@ function makeSolidPng(width = 16, height = 16): Buffer {
   const crcTable = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
     let c = i;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
     crcTable[i] = c >>> 0;
   }
   const crc32 = (buf: Buffer) => {
@@ -91,17 +103,19 @@ async function startOnboardingMockProvider(models: readonly string[]) {
       if (request.method === "POST" && url.pathname === "/v1/chat/completions") {
         if (!authorized) return sendJson(response, 401, { error: { message: "Incorrect API key provided." } });
         const raw = await readBody(request);
-        const body = raw.length ? JSON.parse(raw.toString("utf8")) as { model?: string } : {};
+        const body = raw.length ? (JSON.parse(raw.toString("utf8")) as { model?: string }) : {};
         return sendJson(response, 200, {
           id: "chatcmpl-onboarding-mock",
           object: "chat.completion",
           created: 0,
           model: body.model ?? models[0],
-          choices: [{
-            index: 0,
-            message: { role: "assistant", content: "Hello from DeepSeek. I am ready to help once setup finishes." },
-            finish_reason: "stop",
-          }],
+          choices: [
+            {
+              index: 0,
+              message: { role: "assistant", content: "Hello from DeepSeek. I am ready to help once setup finishes." },
+              finish_reason: "stop",
+            },
+          ],
           usage: { prompt_tokens: 10, completion_tokens: 12, total_tokens: 22 },
         });
       }
@@ -131,7 +145,7 @@ async function startOnboardingMockProvider(models: readonly string[]) {
       if (request.method === "POST" && url.pathname === "/v1/audio/speech") {
         if (!authorized) return sendJson(response, 401, { error: { message: "Incorrect API key provided." } });
         const raw = await readBody(request);
-        const body = raw.length ? JSON.parse(raw.toString("utf8")) as { model?: string; input?: string } : {};
+        const body = raw.length ? (JSON.parse(raw.toString("utf8")) as { model?: string; input?: string }) : {};
         if (speechMode === "fail-500") {
           return sendJson(response, 500, { error: { message: "TTS backend temporarily unavailable." } });
         }
@@ -154,8 +168,14 @@ async function startOnboardingMockProvider(models: readonly string[]) {
   const { port } = server.address() as { port: number };
   return {
     url: `http://127.0.0.1:${port}/v1`,
-    setSpeechMode(mode: "ok" | "fail-500") { speechMode = mode; },
-    close: () => new Promise<void>((resolve) => { server.closeAllConnections?.(); server.close(() => resolve()); }),
+    setSpeechMode(mode: "ok" | "fail-500") {
+      speechMode = mode;
+    },
+    close: () =>
+      new Promise<void>((resolve) => {
+        server.closeAllConnections?.();
+        server.close(() => resolve());
+      }),
   };
 }
 
@@ -173,7 +193,9 @@ function capabilityCaller(page: Page, origin: string) {
 test.describe("First administrator regional defaults", () => {
   test.use({ locale: "en-GB", timezoneId: "Asia/Tokyo" });
 
-  test("a Chinese-speaking administrator in the US can retry saving personal settings and install English samples", async ({ page }, info) => {
+  test("a Chinese-speaking administrator in the US can retry saving personal settings and install English samples", async ({
+    page,
+  }, info) => {
     test.setTimeout(160_000);
     const server = await freshServer(SAMPLE_TEAM_MODULES, "embedded");
     try {
@@ -184,7 +206,10 @@ test.describe("First administrator regional defaults", () => {
       await page.getByTestId("setup-interface-continue").click();
       await expect(page.getByLabel("你的姓名")).toBeVisible();
       await expect(page.locator("form.setup-step select, form.setup-step details")).toHaveCount(0);
-      await info.attach("simple-admin-slack", { body: await page.locator("form.setup-step").screenshot(), contentType: "image/png" });
+      await info.attach("simple-admin-slack", {
+        body: await page.locator("form.setup-step").screenshot(),
+        contentType: "image/png",
+      });
       await page.getByLabel("你的姓名").fill("Ada Lovelace");
       await page.getByLabel("你的电子邮件地址").fill("ada@example.com");
       const password = page.getByRole("button", { name: "改用密码" });
@@ -192,7 +217,7 @@ test.describe("First administrator regional defaults", () => {
       await page.getByLabel("创建密码").fill(MEMBER_PASSWORD);
       await page.getByLabel("确认", { exact: true }).fill(MEMBER_PASSWORD);
       await page.getByLabel("组织名称").fill("Analytical Engines");
-      await page.route("**/capabilities/localization.preferences.update", route => route.abort(), { times: 1 });
+      await page.route("**/capabilities/localization.preferences.update", (route) => route.abort(), { times: 1 });
       await page.getByRole("button", { name: "创建账号" }).click();
       await expect(page.getByRole("alert")).toContainText("账号已创建", { timeout: 30_000 });
       await page.getByRole("button", { name: "重试保存" }).click();
@@ -201,13 +226,25 @@ test.describe("First administrator regional defaults", () => {
       await page.reload();
       await expect(language).toHaveValue("en-US");
       await expect(page.getByRole("region", { name: "Globex renewal" })).toContainText("Q4 renewal forecast");
-      await info.attach("mixed-language-starter", { body: await page.locator(".og-sp-quick").screenshot(), contentType: "image/png" });
+      await info.attach("mixed-language-starter", {
+        body: await page.locator(".og-sp-quick").screenshot(),
+        contentType: "image/png",
+      });
       const call = capabilityCaller(page, server.origin);
       const { preferences } = await call<LocalizationPreferencesView>("localization.preferences.get");
-      expect([preferences.uiLocale.own, preferences.formatLocale.own, preferences.timeZone.own]).toEqual(["zh-CN", undefined, undefined]);
-      const settings = await call<{ key: string; own?: { value: string } }[]>("admin.setting.list", { scope: "organization" });
-      expect(["uiLocale", "formatLocale", "timeZone"].map(field => settings.find(item => item.key === "localization." + field)?.own?.value))
-        .toEqual([undefined, undefined, undefined]);
+      expect([preferences.uiLocale.own, preferences.formatLocale.own, preferences.timeZone.own]).toEqual([
+        "zh-CN",
+        undefined,
+        undefined,
+      ]);
+      const settings = await call<{ key: string; own?: { value: string } }[]>("admin.setting.list", {
+        scope: "organization",
+      });
+      expect(
+        ["uiLocale", "formatLocale", "timeZone"].map(
+          (field) => settings.find((item) => item.key === "localization." + field)?.own?.value,
+        ),
+      ).toEqual([undefined, undefined, undefined]);
       await page.getByRole("button", { name: "自定义启动包" }).click();
       await expect(page.getByLabel("行业案例")).toHaveValue("simulated-company");
       await expect(language).toHaveValue("en-US");
@@ -224,9 +261,13 @@ test.describe("First administrator regional defaults", () => {
       await page.getByText("查看所选内容").click();
       await page.getByRole("button", { name: "进入模拟团队" }).click();
       await expect(page).toHaveURL(/#\/chat\/c\//, { timeout: 90_000 });
-      await expect(page.getByText("Can we invoice Globex in October?", { exact: true })).toBeVisible({ timeout: 35_000 });
-      const { packs } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list");
-      const resources = packs.find(pack => pack.id === "simulated-company")?.applied?.resources;
+      await expect(page.getByText("Can we invoice Globex in October?", { exact: true })).toBeVisible({
+        timeout: 35_000,
+      });
+      const { packs } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>(
+        "organization.starterpack.list",
+      );
+      const resources = packs.find((pack) => pack.id === "simulated-company")?.applied?.resources;
       expect(resources?.team?.memberIds).toHaveLength(20);
       expect(resources?.approvalTemplateIds).toHaveLength(0);
       await page.goto(server.origin + "/#/settings");
@@ -251,16 +292,22 @@ test.describe("First administrator regional defaults", () => {
     }
   });
 
-  test("untouched preferences follow Admin changes while a personal language leaves starter packs alone", async ({ page }, info) => {
+  test("untouched preferences follow Admin changes while a personal language leaves starter packs alone", async ({
+    page,
+  }, info) => {
     test.setTimeout(160_000);
     const server = await freshServer(SAMPLE_TEAM_MODULES, "embedded", {
-      WORKSPACE_I18N_DEFAULT_FORMAT_LOCALE: "fr-FR", WORKSPACE_TIME_DEFAULT_ZONE: "Europe/Paris",
+      WORKSPACE_I18N_DEFAULT_FORMAT_LOCALE: "fr-FR",
+      WORKSPACE_TIME_DEFAULT_ZONE: "Europe/Paris",
     });
     try {
       await page.goto(server.link);
       await chooseInitialLayout(page);
       await expect(page.locator("form.setup-step select, form.setup-step details")).toHaveCount(0);
-      await info.attach("simple-admin-en", { body: await page.locator("form.setup-step").screenshot(), contentType: "image/png" });
+      await info.attach("simple-admin-en", {
+        body: await page.locator("form.setup-step").screenshot(),
+        contentType: "image/png",
+      });
       await fillAdministrator(page);
       await page.getByLabel("Organization name").clear();
       await page.getByRole("button", { name: "Create account" }).click();
@@ -271,12 +318,20 @@ test.describe("First administrator regional defaults", () => {
       const call = capabilityCaller(page, server.origin);
       const inherited = async (language: string, region: string, zone: string) => {
         const { preferences, context } = await call<LocalizationPreferencesView>("localization.preferences.get");
-        expect([preferences.uiLocale.own, preferences.formatLocale.own, preferences.timeZone.own]).toEqual([undefined, undefined, undefined]);
+        expect([preferences.uiLocale.own, preferences.formatLocale.own, preferences.timeZone.own]).toEqual([
+          undefined,
+          undefined,
+          undefined,
+        ]);
         expect([context.uiLocale, context.formatLocale, context.timeZone]).toEqual([language, region, zone]);
       };
       await inherited("en-US", "fr-FR", "Europe/Paris");
       await page.goto(server.origin + "/#/admin/localization");
-      for (const [name, value] of [["Format region", "de-DE"], ["Time zone", "Asia/Shanghai"], ["Interface language", "zh-CN"]]) {
+      for (const [name, value] of [
+        ["Format region", "de-DE"],
+        ["Time zone", "Asia/Shanghai"],
+        ["Interface language", "zh-CN"],
+      ]) {
         const row = page.getByRole("region", { name, exact: true });
         await row.getByRole("button", { name: "Change", exact: true }).click();
         const field = row.getByLabel(name, { exact: true });
@@ -301,14 +356,19 @@ test.describe("First administrator regional defaults", () => {
       await expect(page).toHaveURL(/#\/chat\/c\//, { timeout: 90_000 });
       await expect(page.getByText("Globex 的 10 月账单能发吗？", { exact: true })).toBeVisible({ timeout: 35_000 });
       const files = await call<{ name: string }[]>("drive.file.list");
-      expect(files.map(file => file.name)).toEqual(expect.arrayContaining(["Globex 续约决策备忘录", "第四季度续约预测表", "Globex 续约评审"]));
+      expect(files.map((file) => file.name)).toEqual(
+        expect.arrayContaining(["Globex 续约决策备忘录", "第四季度续约预测表", "Globex 续约评审"]),
+      );
     } finally {
       await server.stop();
     }
   });
 });
 
-test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, in-place speech probe, feature grouping & safety boundaries, and starter pack apply/cleanup", async ({ page, browser }) => {
+test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, in-place speech probe, feature grouping & safety boundaries, and starter pack apply/cleanup", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(240_000);
   const deepseekMock = await startOnboardingMockProvider(["deepseek-chat", "deepseek-reasoner"]);
   const speechMock = await startOnboardingMockProvider(["whisper-1"]);
@@ -346,10 +406,12 @@ test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, i
       await expect(signInPage.locator(".sign-in-staged .atmo-spotlight")).toBeVisible();
 
       const lightBg = await signInPage.locator("main.sign-in").evaluate((el) => getComputedStyle(el).backgroundColor);
-      await signInPage.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
-      await expect.poll(async () =>
-        signInPage.locator("main.sign-in").evaluate((el) => getComputedStyle(el).backgroundColor),
-      ).not.toBe(lightBg);
+      await signInPage.evaluate(() => {
+        document.documentElement.dataset.theme = "dark";
+      });
+      await expect
+        .poll(async () => signInPage.locator("main.sign-in").evaluate((el) => getComputedStyle(el).backgroundColor))
+        .not.toBe(lightBg);
 
       await signInPage.emulateMedia({ reducedMotion: "reduce" });
       await expect(signInPage.locator(".atmo-aurora-field-a")).toHaveCSS("animation-name", "none");
@@ -384,7 +446,12 @@ test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, i
 
     await page.getByLabel("Speech-to-text provider").selectOption({ label: "OpenAI-compatible server" });
     await expect(sttModelSelect).toHaveValue("");
-    await expect(sttModelSelect.locator("option")).toContainText(["Auto-detect from provider", "whisper-large-v3-turbo", "whisper-1", "Custom model ID…"]);
+    await expect(sttModelSelect.locator("option")).toContainText([
+      "Auto-detect from provider",
+      "whisper-large-v3-turbo",
+      "whisper-1",
+      "Custom model ID…",
+    ]);
     await page.getByLabel("Address of its API").fill(speechMock.url);
     await page.getByLabel("API key, if it needs one").fill(MOCK_KEY);
 
@@ -517,7 +584,9 @@ test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, i
   }
 });
 
-test("Redesigned agent identity card and SkillPickerModal search, category filters, and live SKILL.md preview", async ({ page }) => {
+test("Redesigned agent identity card and SkillPickerModal search, category filters, and live SKILL.md preview", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   const stub = await startModelStub();
   const server = await freshServer(WITH_AI);
@@ -549,7 +618,9 @@ test("Redesigned agent identity card and SkillPickerModal search, category filte
     // Primary color row shows exactly 7 swatches on a single row; More appearance drawer starts collapsed.
     const primarySwatches = page.getByRole("radiogroup", { name: "Color", exact: true }).getByRole("radio");
     await expect(primarySwatches).toHaveCount(7);
-    const swatchYs = await primarySwatches.evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().y)));
+    const swatchYs = await primarySwatches.evaluateAll((nodes) =>
+      nodes.map((n) => Math.round(n.getBoundingClientRect().y)),
+    );
     expect(new Set(swatchYs).size).toBe(1);
 
     const moreDrawer = page.locator("details.cp-face-more");
@@ -566,7 +637,10 @@ test("Redesigned agent identity card and SkillPickerModal search, category filte
 
     const modal = page.getByRole("dialog", { name: "Choose agent skills" });
     await expect(modal).toBeVisible();
-    await expect(modal.getByRole("tab", { name: "Enterprise templates (28)" })).toHaveAttribute("aria-selected", "true");
+    await expect(modal.getByRole("tab", { name: "Enterprise templates (28)" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await expect(modal.getByRole("tab", { name: "Import SKILL.md" })).toBeVisible();
 
     const categories = modal.getByRole("group", { name: "Template categories" });
@@ -603,17 +677,21 @@ test("Redesigned agent identity card and SkillPickerModal search, category filte
     await expect(modal.getByRole("alert")).toContainText("A SKILL.md starts with its frontmatter between --- lines.");
     await modal.getByRole("textbox").fill("---\nname: vendor-sla-check\n---\nReview the contract.");
     await expect(modal.getByRole("alert")).toContainText("A skill needs a line that says when it applies.");
-    await modal.getByRole("textbox").fill([
-      "---",
-      "name: vendor-sla-check",
-      "description: >-",
-      "  Review vendor SLAs for uptime, penalty credits, and escalation paths.",
-      "metadata:",
-      '  title: "Vendor SLA check"',
-      "---",
-      "",
-      "List uptime target, response SLA, service credits, and termination clauses.",
-    ].join("\n"));
+    await modal
+      .getByRole("textbox")
+      .fill(
+        [
+          "---",
+          "name: vendor-sla-check",
+          "description: >-",
+          "  Review vendor SLAs for uptime, penalty credits, and escalation paths.",
+          "metadata:",
+          '  title: "Vendor SLA check"',
+          "---",
+          "",
+          "List uptime target, response SLA, service credits, and termination clauses.",
+        ].join("\n"),
+      );
     await modal.getByRole("button", { name: "Import & turn on" }).click();
     await expect(modal.locator(".cp-picker-import-ok")).toContainText('Imported and turned on "Vendor SLA check".');
     await expect(modal.locator(".cp-picker-count")).toContainText("2 skills active");
@@ -633,7 +711,10 @@ test("Redesigned agent identity card and SkillPickerModal search, category filte
   }
 });
 
-test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70 model-free onboarding, and Directory Settings name-edit lock", async ({ page, browser }) => {
+test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70 model-free onboarding, and Directory Settings name-edit lock", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(180_000);
   const server = await freshServer(`${CORE},files,drive,office,features,models,copilot`);
   const memberCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -677,7 +758,9 @@ test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70
     await expect(memberPage.getByRole("status")).toContainText("Profile updated");
     const previewImg = memberPage.locator(".ob-avatar-preview img.avatar");
     await expect(previewImg).toBeVisible();
-    await expect.poll(async () => previewImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(async () => previewImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
 
     await memberPage.getByLabel("Display name").fill("Bob Builder");
     await memberPage.getByRole("button", { name: "Continue", exact: true }).click();
@@ -697,7 +780,9 @@ test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70
     await expect(accountTrigger).toBeVisible({ timeout: 20_000 });
     const headerAvatar = accountTrigger.locator("img.avatar");
     await expect(headerAvatar).toHaveAttribute("src", /\/workspace-api\/identity\/avatar\//);
-    await expect.poll(async () => headerAvatar.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(async () => headerAvatar.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
 
     await accountTrigger.click();
     const accountPanel = memberPage.locator(".account-panel");
@@ -710,7 +795,9 @@ test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70
     const allowNameEdit = page.getByLabel("Allow members to edit their display name");
     await expect(allowNameEdit).toBeChecked();
     await allowNameEdit.uncheck();
-    await expect(page.getByRole("region", { name: "Account identity editing" }).getByRole("status")).toContainText("Saved");
+    await expect(page.getByRole("region", { name: "Account identity editing" }).getByRole("status")).toContainText(
+      "Saved",
+    );
 
     // Member sees organization-managed lock badge and disabled display name input in both settings and #/onboarding.
     await memberPage.reload({ waitUntil: "domcontentloaded" });
@@ -742,7 +829,10 @@ test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70
   }
 });
 
-test("CSV bulk import and one-time account activation via 8-character code and direct #/activate/<token> link", async ({ page, browser }) => {
+test("CSV bulk import and one-time account activation via 8-character code and direct #/activate/<token> link", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(180_000);
   const server = await freshServer(`${CORE},files,drive,office,features`);
   try {
@@ -823,7 +913,9 @@ test("CSV bulk import and one-time account activation via 8-character code and d
     const davePage = await daveCtx.newPage();
     try {
       await davePage.goto(daveLink, { waitUntil: "domcontentloaded" });
-      await expect(davePage.getByRole("heading", { name: "Activate Analytical Engines account" })).toBeVisible({ timeout: 20_000 });
+      await expect(davePage.getByRole("heading", { name: "Activate Analytical Engines account" })).toBeVisible({
+        timeout: 20_000,
+      });
       expect(davePage.url()).not.toContain("#/activate/");
       await davePage.getByLabel("Employee ID").fill("EMP-43");
       const daveUsePwd = davePage.getByRole("button", { name: "Use a password instead" });
@@ -842,7 +934,10 @@ test("CSV bulk import and one-time account activation via 8-character code and d
   }
 });
 
-test("Admin Users & CSV onboarding UX: mail-aware invitations, link regeneration, per-member activation/revocation, batch activation from Users, and mobile layout", async ({ page, browser }) => {
+test("Admin Users & CSV onboarding UX: mail-aware invitations, link regeneration, per-member activation/revocation, batch activation from Users, and mobile layout", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(180_000);
   const server = await freshServer(`${CORE},files,drive,office,features`);
   try {
@@ -859,13 +954,23 @@ test("Admin Users & CSV onboarding UX: mail-aware invitations, link regeneration
     await page.getByRole("button", { name: "Invite new user" }).click();
     const inviteDialog = page.getByRole("dialog", { name: "Invite new user" });
     await inviteDialog.getByLabel("Email", { exact: true }).fill("erin@example.com");
-    const linkToggle = inviteDialog.getByRole("checkbox", { name: "Create a link to share instead of sending an email" });
+    const linkToggle = inviteDialog.getByRole("checkbox", {
+      name: "Create a link to share instead of sending an email",
+    });
     await expect(linkToggle).toBeChecked();
     await expect(inviteDialog).toContainText("Set up workspace mail to send invitations automatically.");
-    await expect(inviteDialog.getByRole("link", { name: "Workspace mail" })).toHaveAttribute("href", "#/admin/p/outbound.settings");
+    await expect(inviteDialog.getByRole("link", { name: "Workspace mail" })).toHaveAttribute(
+      "href",
+      "#/admin/p/outbound.settings",
+    );
     await linkToggle.uncheck();
-    await expect(inviteDialog.getByRole("alert")).toContainText("Select “Create a link to share” or set up email delivery first.");
-    await expect(inviteDialog.getByRole("alert").getByRole("link", { name: "Workspace mail" })).toHaveAttribute("href", "#/admin/p/outbound.settings");
+    await expect(inviteDialog.getByRole("alert")).toContainText(
+      "Select “Create a link to share” or set up email delivery first.",
+    );
+    await expect(inviteDialog.getByRole("alert").getByRole("link", { name: "Workspace mail" })).toHaveAttribute(
+      "href",
+      "#/admin/p/outbound.settings",
+    );
     await linkToggle.check();
     await inviteDialog.getByRole("button", { name: "Create link" }).click();
 
@@ -910,14 +1015,20 @@ test("Admin Users & CSV onboarding UX: mail-aware invitations, link regeneration
     await expect(page.getByRole("status")).toContainText("2 to create");
     await page.getByRole("button", { name: "Apply 2 changes", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Import applied" })).toBeVisible();
-    await expect(page.getByRole("status")).toContainText("Processed 2 rows. 2 created, 0 updated, 0 suspended, 0 reactivated, 0 errors.");
+    await expect(page.getByRole("status")).toContainText(
+      "Processed 2 rows. 2 created, 0 updated, 0 suspended, 0 reactivated, 0 errors.",
+    );
 
     const csvActivationCard = page.getByRole("region", { name: "Activate newly imported members" });
     await csvActivationCard.getByLabel("Require employee ID check during activation").check();
     await expect(csvActivationCard).toContainText("Of the 2 members selected, 1 has no employee ID.");
     await expect(csvActivationCard).toContainText("Set up outbound mail to send activation emails automatically.");
-    await expect(csvActivationCard).toContainText("You can reissue or revoke activation codes later on the Users page.");
-    await expect(csvActivationCard.getByLabel("Send activation emails automatically (when mail is configured)")).toBeDisabled();
+    await expect(csvActivationCard).toContainText(
+      "You can reissue or revoke activation codes later on the Users page.",
+    );
+    await expect(
+      csvActivationCard.getByLabel("Send activation emails automatically (when mail is configured)"),
+    ).toBeDisabled();
 
     // 3. Navigate away to Users WITHOUT generating codes on CSV page: Users shows Pending activation banner, badges, search, single-user issue/revoke, and batch issue.
     await page.getByRole("link", { name: "Directory › Users" }).click();
@@ -968,7 +1079,9 @@ test("Admin Users & CSV onboarding UX: mail-aware invitations, link regeneration
       await expect(fionaPage.getByRole("alert")).toBeVisible();
 
       await fionaPage.goto(fionaFreshLink, { waitUntil: "domcontentloaded" });
-      await expect(fionaPage.getByRole("heading", { name: "Activate Analytical Engines account" })).toBeVisible({ timeout: 20_000 });
+      await expect(fionaPage.getByRole("heading", { name: "Activate Analytical Engines account" })).toBeVisible({
+        timeout: 20_000,
+      });
       const usePwd = fionaPage.getByRole("button", { name: "Use a password instead" });
       if (await usePwd.isVisible()) await usePwd.click();
       await fionaPage.getByLabel("Create a password").fill(MEMBER_PASSWORD);
@@ -1000,7 +1113,9 @@ test("Admin Users & CSV onboarding UX: mail-aware invitations, link regeneration
     for (const route of ["#/admin/p/organization.users", "#/admin/p/organization.csvImport"]) {
       await page.goto(`${server.origin}/${route}`, { waitUntil: "domcontentloaded" });
       await expect(page.locator(".ad-main h1")).toBeVisible();
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
       expect(overflow).toBeLessThanOrEqual(2);
     }
   } finally {
@@ -1008,15 +1123,22 @@ test("Admin Users & CSV onboarding UX: mail-aware invitations, link regeneration
   }
 });
 
-test("BP70: rehearse Northstar decisions, start in a separate organization and reinstall a bilingual pack", async ({ page }, info) => {
+test("BP70: rehearse Northstar decisions, start in a separate organization and reinstall a bilingual pack", async ({
+  page,
+}, info) => {
   test.setTimeout(210_000);
-  const server = await freshServer(`${CORE},files,drive,office,exchange,covers,features,approvals,automation`, "embedded");
+  const server = await freshServer(
+    `${CORE},files,drive,office,exchange,covers,features,approvals,automation`,
+    "embedded",
+  );
   try {
     const call = capabilityCaller(page, server.origin);
     const packPage = `${server.origin}/#/admin/p/organization.starterPacks`;
     const northstar = async () => {
-      const { packs } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list");
-      return packs.find(pack => pack.id === "simulated-company")?.applied;
+      const { packs } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>(
+        "organization.starterpack.list",
+      );
+      return packs.find((pack) => pack.id === "simulated-company")?.applied;
     };
     await page.goto(server.link);
     await makeAdministrator(page);
@@ -1079,12 +1201,15 @@ test("BP70: rehearse Northstar decisions, start in a separate organization and r
     await dialog.getByRole("button", { name: "Create and switch" }).click();
     await expect(page.getByText("Current organization · Northstar Lab")).toBeVisible({ timeout: 15_000 });
     expect(await northstar()).toBeUndefined();
-    await page.getByRole("group", { name: "Filter starter packs by category" })
-      .getByRole("button", { name: "Finance & Legal", exact: true }).click();
+    await page
+      .getByRole("group", { name: "Filter starter packs by category" })
+      .getByRole("button", { name: "Finance & Legal", exact: true })
+      .click();
     await page.getByLabel("Search starter packs").fill("expense");
-    await expect(page.getByRole("list", { name: "Available starter packs" }).getByRole("listitem"))
-      .toHaveCount(1);
-    await expect(page.getByRole("list", { name: "Available starter packs" })).toContainText("Finance, Expense & Compliance");
+    await expect(page.getByRole("list", { name: "Available starter packs" }).getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByRole("list", { name: "Available starter packs" })).toContainText(
+      "Finance, Expense & Compliance",
+    );
     await page.getByRole("button", { name: "Try a case" }).click();
     await demo.getByRole("button", { name: "Hold for review" }).click();
     await expect(demo).toContainText("Matches the case review");
@@ -1117,8 +1242,12 @@ test("BP70: rehearse Northstar decisions, start in a separate organization and r
     expect(first.resources.departmentIds).toHaveLength(4);
     expect(first.resources.approvalTemplateIds).toHaveLength(2);
     expect(first.resources.sampleFileIds).toHaveLength(3);
-    expect((await files()).map(file => file.name)).toContain("第四季度续约预测表");
-    const userFile = await call<{ id: string }>("office.document.create", { kind: "doc", name: "Keep me", text: "My notes" });
+    expect((await files()).map((file) => file.name)).toContain("第四季度续约预测表");
+    const userFile = await call<{ id: string }>("office.document.create", {
+      kind: "doc",
+      name: "Keep me",
+      text: "My notes",
+    });
     const remove = installed.getByRole("button", { name: "Remove starter pack" });
     await remove.click();
     await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -1126,7 +1255,7 @@ test("BP70: rehearse Northstar decisions, start in a separate organization and r
     await remove.click();
     await dialog.getByRole("button", { name: "Remove starter pack" }).click();
     await expect(installed).toHaveCount(0);
-    expect((await files()).map(file => file.id)).toContain(userFile.id);
+    expect((await files()).map((file) => file.id)).toContain(userFile.id);
     await page.getByLabel("Pack language").selectOption("en-US");
     await apply.click();
     await expect(installed).toBeVisible({ timeout: 30_000 });
@@ -1134,9 +1263,13 @@ test("BP70: rehearse Northstar decisions, start in a separate organization and r
     await checkFiles(second, "en");
     expect(second.resources.departmentIds).toHaveLength(4);
     expect(second.resources.approvalTemplateIds).toHaveLength(2);
-    expect((await files()).map(file => file.name)).toContain("Q4 renewal forecast");
-    const { preferences } = await call<{ preferences: { uiLocale: { version: number } } }>("localization.preferences.get");
-    await call("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: preferences.uiLocale.version } } });
+    expect((await files()).map((file) => file.name)).toContain("Q4 renewal forecast");
+    const { preferences } = await call<{ preferences: { uiLocale: { version: number } } }>(
+      "localization.preferences.get",
+    );
+    await call("localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: preferences.uiLocale.version } },
+    });
     await page.reload();
     const language = page.getByLabel("启动包语言");
     await expect(language).toHaveValue("en-US");
@@ -1150,15 +1283,22 @@ test("BP70: rehearse Northstar decisions, start in a separate organization and r
     const chinese = page.getByRole("region", { name: "北辰经纬 · 决策收件箱" });
     await chinese.getByRole("button", { name: "暂缓开票并核实" }).click();
     await expect(chinese).toContainText("与案例复核结果一致");
-    expect((await files()).map(file => file.name)).toContain("Q4 renewal forecast");
+    expect((await files()).map((file) => file.name)).toContain("Q4 renewal forecast");
     await info.attach("decision-inbox-chinese", { body: await chinese.screenshot(), contentType: "image/png" });
     for (const theme of ["dark", "light"]) {
-      await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme;
+      }, theme);
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 900 });
-        await expect.poll(() => chinese.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
-        await expect.poll(() => chineseReview.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
-        await info.attach(`review-${theme}-${width}`, { body: await chineseReview.screenshot(), contentType: "image/png" });
+        await expect.poll(() => chinese.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+        await expect
+          .poll(() => chineseReview.evaluate((node) => node.scrollWidth - node.clientWidth))
+          .toBeLessThanOrEqual(1);
+        await info.attach(`review-${theme}-${width}`, {
+          body: await chineseReview.screenshot(),
+          contentType: "image/png",
+        });
       }
     }
     await chinese.getByRole("combobox", { name: "选择案例" }).selectOption({ label: "住宿报销" });
@@ -1178,9 +1318,13 @@ test("BP70: rehearse Northstar decisions, start in a separate organization and r
 
 test("BP70: continue with an installed case while its first preview is still pending", async ({ page }) => {
   test.setTimeout(90_000);
-  const server = await freshServer(`${CORE},files,drive,office,exchange,covers,features,approvals,automation`, "embedded", { WORKSPACE_COVERS_URL: "" });
+  const server = await freshServer(
+    `${CORE},files,drive,office,exchange,covers,features,approvals,automation`,
+    "embedded",
+    { WORKSPACE_COVERS_URL: "" },
+  );
   try {
-    await page.route("**/workspace-api/server", async route => {
+    await page.route("**/workspace-api/server", async (route) => {
       const response = await route.fetch();
       const status = await response.json();
       status.modules.covers = { ready: true };
@@ -1191,10 +1335,14 @@ test("BP70: continue with an installed case while its first preview is still pen
     await expect(page.getByRole("button", { name: "Apply starter pack" })).toBeVisible({ timeout: 30_000 });
     const readyFiles = page.getByRole("group", { name: "Your review files are ready in My Drive" });
     const pending = page.waitForRequest("**/workspace-api/files/*/cover");
-    await page.route("**/workspace-api/files/*/cover", async route => {
-      await readyFiles.getByRole("link").first().waitFor();
-      await route.abort();
-    }, { times: 1 });
+    await page.route(
+      "**/workspace-api/files/*/cover",
+      async (route) => {
+        await readyFiles.getByRole("link").first().waitFor();
+        await route.abort();
+      },
+      { times: 1 },
+    );
     await page.getByRole("button", { name: "Apply starter pack", exact: true }).click();
     await pending;
     await expect(page.getByRole("button", { name: "Preparing preview 1 of 6…" })).toBeDisabled();
@@ -1206,7 +1354,9 @@ test("BP70: continue with an installed case while its first preview is still pen
   }
 });
 
-test("BP70: Drive activity opens sample mentions in the memo and spreadsheet with Projects off", async ({ page }, info) => {
+test("BP70: Drive activity opens sample mentions in the memo and spreadsheet with Projects off", async ({
+  page,
+}, info) => {
   test.setTimeout(180_000);
   const server = await freshServer(SAMPLE_TEAM_MODULES, "embedded");
   try {
@@ -1217,34 +1367,43 @@ test("BP70: Drive activity opens sample mentions in the memo and spreadsheet wit
     await call("admin.featureSuites.set", { suiteId: "projects.core", enabled: false });
     await page.getByRole("button", { name: "Open sample workspace" }).click();
     await expect(page).toHaveURL(/#\/chat\/c\//, { timeout: 90_000 });
-    const { packs } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list");
-    const { resources } = packs.find(pack => pack.id === "small-team")!.applied!;
+    const { packs } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>(
+      "organization.starterpack.list",
+    );
+    const { resources } = packs.find((pack) => pack.id === "small-team")!.applied!;
     expect(resources.team!.projectId).toBeUndefined();
-    const pack = STARTER_PACKS.find(pack => pack.id === "small-team")!;
+    const pack = STARTER_PACKS.find((pack) => pack.id === "small-team")!;
     const story = starterTeamScenario(pack, "en-US");
-    const activity = async () => (await call<{ notifications: { id: string; link: string }[] }>(
-      "notifications.notification.list", { sources: [{ app: "office", category: "mention" }] },
-    )).notifications;
+    const activity = async () =>
+      (
+        await call<{ notifications: { id: string; link: string }[] }>("notifications.notification.list", {
+          sources: [{ app: "office", category: "mention" }],
+        })
+      ).notifications;
     await expect.poll(async () => (await activity()).length, { timeout: 30_000 }).toBe(story.comments.length);
     const notices = await activity();
     await page.goto(server.origin + "/#/activity");
     for (const kind of ["doc", "sheet"] as const) {
-      const id = resources.sampleFileIds[pack.samples.findIndex(sample => sample.kind === kind)];
-      const note = story.comments.find(comment => comment.kind === kind)!;
-      const { threads } = await call<{ threads: { threadId: string; comments: { text: string; author: { id: string } }[] }[] }>(
-        "office.comment.list", { id },
-      );
-      const thread = threads.find(row => row.comments[0].text.endsWith(note.text))!;
+      const id = resources.sampleFileIds[pack.samples.findIndex((sample) => sample.kind === kind)];
+      const note = story.comments.find((comment) => comment.kind === kind)!;
+      const { threads } = await call<{
+        threads: { threadId: string; comments: { text: string; author: { id: string } }[] }[];
+      }>("office.comment.list", { id });
+      const thread = threads.find((row) => row.comments[0].text.endsWith(note.text))!;
       expect(thread.comments[0].author.id).toBe(resources.team!.memberIds[note.speaker]);
-      const notice = notices.find(row => row.link === `/#/file/${id}?commentId=${thread.threadId}`)!;
+      const notice = notices.find((row) => row.link === `/#/file/${id}?commentId=${thread.threadId}`)!;
       const link = page.locator(`[data-notice="${notice.id}"] a.nt-stream-link`);
       await expect(link).toBeVisible({ timeout: 20_000 });
-      if (kind === "doc") await info.attach("sample-drive-mentions", { body: await page.screenshot(), contentType: "image/png" });
+      if (kind === "doc")
+        await info.attach("sample-drive-mentions", { body: await page.screenshot(), contentType: "image/png" });
       const popup = page.waitForEvent("popup");
       await link.click();
       const editor = await popup;
       await expect(editor).toHaveURL(server.origin + notice.link);
-      const comment = editor.locator('[id^="PANEL-"], [id^="CELL-"]').filter({ hasText: note.text }).filter({ visible: true });
+      const comment = editor
+        .locator('[id^="PANEL-"], [id^="CELL-"]')
+        .filter({ hasText: note.text })
+        .filter({ visible: true });
       await expect(comment.first()).toBeVisible({ timeout: 45_000 });
       await editor.close();
     }
@@ -1260,10 +1419,14 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
   const server = await freshServer(`${SAMPLE_TEAM_MODULES},models,copilot`, "embedded");
   try {
     const call = capabilityCaller(page, server.origin);
-    const members = () => call<{ userId: string; name: string; email?: string; picture?: string; source: string }[]>("organization.member.list");
+    const members = () =>
+      call<{ userId: string; name: string; email?: string; picture?: string; source: string }[]>(
+        "organization.member.list",
+      );
     const rooms = () => call<{ id: string; kind: string }[]>("chat.conversation.list");
     const messages = async (conversation: string) =>
-      (await call<{ messages: { text: string; sender: { id: string } }[] }>("chat.message.list", { conversation })).messages;
+      (await call<{ messages: { text: string; sender: { id: string } }[] }>("chat.message.list", { conversation }))
+        .messages;
     await page.goto(server.link);
     await makeAdministrator(page);
     await page.getByRole("button", { name: "Skip AI setup for now" }).click();
@@ -1271,8 +1434,16 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     await expect(industry).toHaveValue("simulated-company", { timeout: 30_000 });
     const original = await members();
     const checkSeats = async (employees = 0) => {
-      const seats = await call<{ activeSeats: number; byDepartment: { activeSeats: number }[] }>("organization.seats.get");
-      expect(seats).toMatchObject({ limit: 0, activeSeats: employees + 1, availableSeats: null, overLimitBy: 0, roles: { members: employees } });
+      const seats = await call<{ activeSeats: number; byDepartment: { activeSeats: number }[] }>(
+        "organization.seats.get",
+      );
+      expect(seats).toMatchObject({
+        limit: 0,
+        activeSeats: employees + 1,
+        availableSeats: null,
+        overLimitBy: 0,
+        roles: { members: employees },
+      });
       expect(seats.byDepartment.reduce((sum, department) => sum + department.activeSeats, 0)).toBe(employees + 1);
       expect(await call("admin.storage.overview")).toMatchObject({ licensedSeats: employees + 1 });
     };
@@ -1280,14 +1451,21 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     const files = () => call<{ id: string }[]>("drive.file.list");
     const before = await files();
     await call("organization.seats.update", { limit: 1 });
-    const blocked = await page.request.post(server.origin + "/workspace-api/capabilities/organization.starterpack.apply", {
-      headers: { origin: server.origin }, data: { packId: "simulated-company", withTeam: true },
-    });
+    const blocked = await page.request.post(
+      server.origin + "/workspace-api/capabilities/organization.starterpack.apply",
+      {
+        headers: { origin: server.origin },
+        data: { packId: "simulated-company", withTeam: true },
+      },
+    );
     expect(blocked.status()).toBe(409);
     expect(await members()).toEqual(original);
     expect(await files()).toEqual(before);
     await call("organization.seats.update", { limit: 0 });
-    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 1440, height: 900 },
+    ]) {
       await page.setViewportSize(viewport);
       await expect(page.getByRole("button", { name: "Open sample workspace" })).toBeInViewport({ ratio: 1 });
       await expect(page.getByRole("button", { name: "Continue with Clean Slate" })).toBeInViewport({ ratio: 1 });
@@ -1299,7 +1477,7 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     }
     await expect(page.getByRole("button", { name: "Apply starter pack" })).toHaveCount(0);
     await expect(page.getByLabel("Pack language")).toHaveValue("en-US");
-    for (const pack of STARTER_PACKS.filter(pack => pack.id !== "blank")) {
+    for (const pack of STARTER_PACKS.filter((pack) => pack.id !== "blank")) {
       await industry.selectOption(pack.id);
       const story = starterTeamScenario(pack, "en-US");
       const example = page.getByRole("region", { name: story.title, exact: true });
@@ -1307,9 +1485,10 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
       await expect(example).toContainText(story.brief);
       await expect(page.locator(".og-sp-quick .og-hint")).toContainText(`${story.people.length} employees`);
       await expect(example.locator(".og-demo-faces .avatar")).toHaveCount(5);
-      if (story.people.length > 5) await expect(example.locator(".og-demo-more")).toHaveText(`+${story.people.length - 5}`);
+      if (story.people.length > 5)
+        await expect(example.locator(".og-demo-more")).toHaveText(`+${story.people.length - 5}`);
       else await expect(example.locator(".og-demo-more")).toHaveCount(0);
-      await expect(example.locator(".og-sp-caption > span")).toHaveText(pack.samples.map(file => file.title.en));
+      await expect(example.locator(".og-sp-caption > span")).toHaveText(pack.samples.map((file) => file.title.en));
       await expect(example.locator(".og-sp-page tr")).toHaveCount(4);
       await expect(example.locator('[data-kind="slide"] .og-sp-page')).toContainText(story.title);
     }
@@ -1321,10 +1500,15 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     await expect(page.getByRole("button", { name: "Preview Northstar pack" })).toHaveCount(0);
     await expect(industry.locator("option")).toHaveCount(15);
     const apply = page.getByRole("button", { name: "Apply starter pack", exact: true });
-    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
       await page.setViewportSize(viewport);
       await expect(apply).toBeInViewport({ ratio: 1 });
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(viewport.width);
     }
     const samples = page.getByRole("checkbox", { name: /Sample files/ });
     const teamOption = page.getByRole("checkbox", { name: /Sample team/ });
@@ -1361,13 +1545,23 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     await expect(contents.locator(".og-sp-page tr").nth(1).locator("td")).toHaveText(["Self-serve", "20", "12"]);
     await expect(contents.locator('[data-kind="doc"] .og-sp-page')).toContainText("Pilot activation");
     await page.getByLabel("Pack language").selectOption("fr-FR");
-    await expect(contents.locator(".og-sp-page tr").nth(1).locator("td")).toHaveText(["Inscription autonome", "20", "12"]);
+    await expect(contents.locator(".og-sp-page tr").nth(1).locator("td")).toHaveText([
+      "Inscription autonome",
+      "20",
+      "12",
+    ]);
     await expect(contents.locator(".og-sp-caption > span")).toHaveText([
-      "Activation des équipes pilotes · Modèle", "Activation des équipes pilotes · Décision", "Activation des équipes pilotes",
+      "Activation des équipes pilotes · Modèle",
+      "Activation des équipes pilotes · Décision",
+      "Activation des équipes pilotes",
     ]);
     await page.getByLabel("Pack language").selectOption("zh-CN");
     await expect(contents.locator(".og-sp-page tr").nth(1)).toContainText("自助注册");
-    await expect(contents.locator(".og-sp-caption > span")).toHaveText(["试点团队激活测算表", "试点团队激活决策书", "试点团队激活"]);
+    await expect(contents.locator(".og-sp-caption > span")).toHaveText([
+      "试点团队激活测算表",
+      "试点团队激活决策书",
+      "试点团队激活",
+    ]);
     await page.getByLabel("Pack language").selectOption("en-US");
     await industry.selectOption("finance");
     await expect(contents.locator(".og-sp-page tr").nth(1)).toContainText("Merchant");
@@ -1381,18 +1575,21 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     await expect(industry).toHaveValue("manufacturing");
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByLabel("Pack language").selectOption("zh-CN");
-    await expect(page.locator(".og-team-message").getByText("夜班能在交接前完成返工吗？", { exact: true })).toBeVisible();
+    await expect(
+      page.locator(".og-team-message").getByText("夜班能在交接前完成返工吗？", { exact: true }),
+    ).toBeVisible();
     const selected = industry.locator("selectedcontent");
     if (await selected.count()) await expect(selected).toHaveText("制造业与供应链管理");
     await industry.selectOption("simulated-company");
     expect(await members()).toEqual(original);
     expect(await files()).toEqual(before);
-    const status = await page.request.get(server.origin + "/workspace-api/server").then(response => response.json());
+    const status = await page.request.get(server.origin + "/workspace-api/server").then((response) => response.json());
     const covers = status.modules.covers?.ready;
     if (process.env.WORKSPACE_TEST_EXPECT_COVERS === "ready") expect(covers).toBe(true);
     const prepared: string[] = [];
-    page.on("response", response => {
-      if (response.ok() && response.url().endsWith("/cover") && !page.url().includes("#/chat/")) prepared.push(response.url());
+    page.on("response", (response) => {
+      if (response.ok() && response.url().endsWith("/cover") && !page.url().includes("#/chat/"))
+        prepared.push(response.url());
     });
     await page.getByRole("button", { name: "Open sample workspace" }).click();
     await page.mouse.move(2, 2);
@@ -1404,9 +1601,12 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     await expect(page.getByRole("heading", { name: /Meet your (Workspace Agent|agent)/ })).toHaveCount(0);
     if (covers) await expect(cards.locator("img.ow-rc-cover-img")).toHaveCount(3);
     await info.attach("sample-team-chat", { body: await page.screenshot(), contentType: "image/png" });
-    const { packs, canStartTeam } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[]; canStartTeam: boolean }>("organization.starterpack.list");
+    const { packs, canStartTeam } = await call<{
+      packs: { id: string; applied?: AppliedStarterPack }[];
+      canStartTeam: boolean;
+    }>("organization.starterpack.list");
     expect(canStartTeam).toBe(false);
-    const applied = packs.find(pack => pack.id === "simulated-company")!.applied!;
+    const applied = packs.find((pack) => pack.id === "simulated-company")!.applied!;
     if (covers) {
       const ids = [...applied.resources.sampleFileIds, ...applied.resources.policyFileIds];
       expect(ids).toHaveLength(6);
@@ -1415,39 +1615,64 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     const team = applied.resources.team!;
     expect(page.url()).toBe(server.origin + "/#/chat/c/" + team.spaceId);
     expect(team.locale).toBe("zh-CN");
-    const people = (await members()).filter(member => member.source === "starter-team");
+    const people = (await members()).filter((member) => member.source === "starter-team");
     expect(people).toHaveLength(20);
     await checkSeats(20);
-    expect(people.every((person, i) => person.picture && people.findIndex(p => p.picture === person.picture) === i)).toBe(true);
-    expect(people.every(person => !person.email && person.name.endsWith(" · 模拟") && team.memberIds.includes(person.userId))).toBe(true);
+    expect(
+      people.every((person, i) => person.picture && people.findIndex((p) => p.picture === person.picture) === i),
+    ).toBe(true);
+    expect(
+      people.every(
+        (person) => !person.email && person.name.endsWith(" · 模拟") && team.memberIds.includes(person.userId),
+      ),
+    ).toBe(true);
     // Colleagues who ask for something also write to the administrator, each in a conversation of their own.
-    await expect.poll(async () => (await rooms()).map(room => room.kind).sort()).toEqual([...Array(5).fill("direct"), "group", "space", "space"]);
+    await expect
+      .poll(async () => (await rooms()).map((room) => room.kind).sort())
+      .toEqual([...Array(5).fill("direct"), "group", "space", "space"]);
     const posts = await messages(team.spaceId!);
-    for (const person of people) expect(posts.some(post => post.sender.id === person.userId)).toBe(true);
-    for (const room of [team.groupId!, team.roomId!, ...team.directIds]) expect((await messages(room)).length).toBeGreaterThan(0);
+    for (const person of people) expect(posts.some((post) => post.sender.id === person.userId)).toBe(true);
+    for (const room of [team.groupId!, team.roomId!, ...team.directIds])
+      expect((await messages(room)).length).toBeGreaterThan(0);
     expect(team.eventIds).toHaveLength(18);
     for (const event of team.eventIds.slice(0, 2)) {
-      const meeting = await call<{ attendees: unknown[]; attachments: { id: string }[] }>("calendar.event.get", { event });
+      const meeting = await call<{ attendees: unknown[]; attachments: { id: string }[] }>("calendar.event.get", {
+        event,
+      });
       expect(meeting.attendees).toHaveLength(team.memberIds.length);
-      expect(meeting.attachments.map(item => item.id).sort()).toEqual([...applied.resources.sampleFileIds].sort());
+      expect(meeting.attachments.map((item) => item.id).sort()).toEqual([...applied.resources.sampleFileIds].sort());
     }
-    const project = await call<{ scheduleId: string; state: string }>("projects.project.get", { projectId: team.projectId });
+    const project = await call<{ scheduleId: string; state: string }>("projects.project.get", {
+      projectId: team.projectId,
+    });
     expect(project.state).toBe("active");
     expect((await call<{ items: unknown[] }>("todos.item.list", { list: project.scheduleId })).items).toHaveLength(3);
     expect(team.projectIds).toHaveLength(3);
     expect(team.requestIds).toHaveLength(4);
-    const flow = await call<{ enabled: boolean; definition: { do: unknown[] } }>("automation.flow.get", { id: team.flowId });
+    const flow = await call<{ enabled: boolean; definition: { do: unknown[] } }>("automation.flow.get", {
+      id: team.flowId,
+    });
     expect(flow.enabled).toBe(false);
     expect(flow.definition.do).toHaveLength(3);
-    const duplicate = await call<AppliedStarterPack>("organization.starterpack.apply", { packId: applied.packId, withTeam: true });
-    expect(duplicate.resources.team).toEqual(team);
-    const denied = await page.request.post(server.origin + "/workspace-api/capabilities/organization.starterpack.apply", {
-      data: { packId: "manufacturing", withTeam: true }, headers: { origin: server.origin },
+    const duplicate = await call<AppliedStarterPack>("organization.starterpack.apply", {
+      packId: applied.packId,
+      withTeam: true,
     });
+    expect(duplicate.resources.team).toEqual(team);
+    const denied = await page.request.post(
+      server.origin + "/workspace-api/capabilities/organization.starterpack.apply",
+      {
+        data: { packId: "manufacturing", withTeam: true },
+        headers: { origin: server.origin },
+      },
+    );
     expect((await denied.json()).code).toBe("forbidden");
 
     await page.goto(server.origin + "/#/admin/p/organization.starterPacks");
-    await expect(page.getByRole("link", { name: "Team discussion" })).toHaveAttribute("href", "#/chat/c/" + team.spaceId);
+    await expect(page.getByRole("link", { name: "Team discussion" })).toHaveAttribute(
+      "href",
+      "#/chat/c/" + team.spaceId,
+    );
     const installed = page.getByRole("region", { name: "Applied starter packs" });
     await installed.getByRole("button", { name: "Remove starter pack" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Remove starter pack" }).click();
@@ -1455,15 +1680,23 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     expect(await members()).toEqual(original);
     await checkSeats();
     expect(await rooms()).toEqual([]);
-    const inbox = await call<{ notifications: { actor?: { id: string } }[] }>("notifications.notification.list", { app: "chat" });
-    expect(inbox.notifications.some(notice => notice.actor && team.memberIds.includes(notice.actor.id))).toBe(false);
+    const inbox = await call<{ notifications: { actor?: { id: string } }[] }>("notifications.notification.list", {
+      app: "chat",
+    });
+    expect(inbox.notifications.some((notice) => notice.actor && team.memberIds.includes(notice.actor.id))).toBe(false);
     expect(await call("projects.project.get", { projectId: team.projectId })).toMatchObject({ state: "archived" });
-    const next = await call<AppliedStarterPack>("organization.starterpack.apply", { packId: "manufacturing", withTeam: true, locale: "en-US" });
+    const next = await call<AppliedStarterPack>("organization.starterpack.apply", {
+      packId: "manufacturing",
+      withTeam: true,
+      locale: "en-US",
+    });
     const english = next.resources.team!;
     expect(english.memberIds).toHaveLength(12);
     await checkSeats(12);
-    expect((await messages(english.spaceId!)).some(post => post.text === "Will the night shift clear rework?")).toBe(true);
-    expect((await members()).some(person => person.name === "Maya Brooks · Demo")).toBe(true);
+    expect((await messages(english.spaceId!)).some((post) => post.text === "Will the night shift clear rework?")).toBe(
+      true,
+    );
+    expect((await members()).some((person) => person.name === "Maya Brooks · Demo")).toBe(true);
     await call("organization.starterpack.remove", { packId: next.packId });
     expect(await members()).toEqual(original);
   } finally {
@@ -1493,21 +1726,28 @@ test("BP70: temporary logins join the installed organization and edit the same f
     await expect(dialog).toContainText("20 sample teammates", { timeout: 90_000 });
     await expect(dialog.getByRole("listitem")).toHaveCount(20);
     const members = await call("organization.member.list");
-    const { people } = starterTeamScenario(STARTER_PACKS.find(pack => pack.id === "simulated-company")!, "en-US");
+    const { people } = starterTeamScenario(
+      STARTER_PACKS.find((pack) => pack.id === "simulated-company")!,
+      "en-US",
+    );
     const search = dialog.getByRole("searchbox");
     const copy = async (name: string) => {
       await page.bringToFront();
       await search.fill(name);
       const button = dialog.getByRole("button", { name: "Copy login details for " + name });
       await button.hover();
-      await expect(page.getByText("Copy the sign-in link, username and temporary password for " + name + ".", { exact: true })).toBeVisible();
+      await expect(
+        page.getByText("Copy the sign-in link, username and temporary password for " + name + ".", { exact: true }),
+      ).toBeVisible();
       await button.click();
       await expect(dialog.getByRole("status")).toContainText("Login copied for " + name);
       const lines = (await page.evaluate(() => navigator.clipboard.readText())).split("\n");
       const address = lines[1].slice("Sign in at ".length);
       const username = lines[2].slice("Username: ".length);
       const password = lines[3].slice("Temporary password: ".length);
-      expect(address.startsWith(server.origin + "/#/chat/c/") && address.includes(encodeURIComponent(username))).toBe(true);
+      expect(address.startsWith(server.origin + "/#/chat/c/") && address.includes(encodeURIComponent(username))).toBe(
+        true,
+      );
       expect(password.length >= 16 && !address.includes(password)).toBe(true);
       return { address, username, password };
     };
@@ -1521,13 +1761,18 @@ test("BP70: temporary logins join the installed organization and edit the same f
       await expect(tab.locator(".ch-file-links").first()).toBeVisible({ timeout: 35_000 });
       return login;
     };
-    const session = async (tab: Page) => (await (await tab.request.get(server.origin + "/workspace-api/session")).json()).principal;
-    const pack = (await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list"))
-      .packs.find(p => p.id === "simulated-company")!.applied!;
+    const session = async (tab: Page) =>
+      (await (await tab.request.get(server.origin + "/workspace-api/session")).json()).principal;
+    const pack = (
+      await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list")
+    ).packs.find((p) => p.id === "simulated-company")!.applied!;
     const team = pack.resources.team!;
     const login = await signIn(first, 0);
     await signIn(second, 19);
-    for (const [tab, index] of [[first, 0], [second, 19]] as const) {
+    for (const [tab, index] of [
+      [first, 0],
+      [second, 19],
+    ] as const) {
       const person = await session(tab);
       expect(person.user.id).toBe(team.memberIds[index]);
       expect(person.workspace).toMatchObject({ id: pack.workspace, role: "member" });
@@ -1536,9 +1781,14 @@ test("BP70: temporary logins join the installed organization and edit the same f
     const teammate = capabilityCaller(first, server.origin);
     const message = "The revised renewal total is ready.";
     await teammate("chat.message.send", { conversation: team.spaceId, text: message });
-    const messages = await call<{ messages: { text: string; sender: { id: string } }[] }>("chat.message.list", { conversation: team.spaceId });
-    expect(messages.messages.some(m => m.text === message && m.sender.id === team.memberIds[0])).toBe(true);
-    const sheet = pack.resources.sampleFileIds[STARTER_PACKS.find(p => p.id === pack.packId)!.samples.findIndex(s => s.kind === "sheet")];
+    const messages = await call<{ messages: { text: string; sender: { id: string } }[] }>("chat.message.list", {
+      conversation: team.spaceId,
+    });
+    expect(messages.messages.some((m) => m.text === message && m.sender.id === team.memberIds[0])).toBe(true);
+    const sheet =
+      pack.resources.sampleFileIds[
+        STARTER_PACKS.find((p) => p.id === pack.packId)!.samples.findIndex((s) => s.kind === "sheet")
+      ];
     await teammate("office.sheet.write", { id: sheet, cell: "B3", rows: [[321]] });
     expect(await call("office.sheet.read", { id: sheet, range: "B3:B3" })).toMatchObject({ values: [[321]] });
     expect(await teammate("calendar.event.get", { event: team.eventIds[0] })).toMatchObject({ id: team.eventIds[0] });
@@ -1552,7 +1802,8 @@ test("BP70: temporary logins join the installed organization and edit the same f
     expect(await session(first)).toBeNull();
     expect((await session(second)).user.id).toBe(team.memberIds[19]);
     const expired = await first.request.post(server.origin + "/workspace-api/account/sign-in/password", {
-      headers: { origin: server.origin }, data: { email: login.username, password: login.password },
+      headers: { origin: server.origin },
+      data: { email: login.username, password: login.password },
     });
     expect(expired.status()).toBe(401);
     await call("organization.member.update", { userId: team.memberIds[19], state: "suspended" });
@@ -1574,7 +1825,10 @@ test("BP70: temporary logins join the installed organization and edit the same f
   }
 });
 
-test("BP70: permanent access keeps the same member after cleanup and ends temporary sign-in", async ({ page, browser }) => {
+test("BP70: permanent access keeps the same member after cleanup and ends temporary sign-in", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(180_000);
   const server = await freshServer(SAMPLE_TEAM_MODULES, "embedded");
   const temporary = await browser.newPage();
@@ -1587,16 +1841,20 @@ test("BP70: permanent access keeps the same member after cleanup and ends tempor
     await page.getByRole("button", { name: "Open sample workspace" }).click();
     await page.waitForURL(/#\/chat\/c\//, { timeout: 90_000 });
     await expect(page.locator(".ch-file-links").first()).toBeVisible();
-    const pack = (await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list"))
-      .packs.find(p => p.id === "small-team")!.applied!;
+    const pack = (
+      await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list")
+    ).packs.find((p) => p.id === "small-team")!.applied!;
     const team = pack.resources.team!;
     const [memberId, unclaimed] = team.memberIds;
     const members = () => call<{ userId: string; name: string; email?: string }[]>("organization.member.list");
     const before = await members();
-    const post = (tab: Page, path: string, data: object) => tab.request.post(server.origin + "/workspace-api/account/" + path, {
-      headers: { origin: server.origin }, data,
-    });
-    const session = async (tab: Page) => (await (await tab.request.get(server.origin + "/workspace-api/session")).json()).principal;
+    const post = (tab: Page, path: string, data: object) =>
+      tab.request.post(server.origin + "/workspace-api/account/" + path, {
+        headers: { origin: server.origin },
+        data,
+      });
+    const session = async (tab: Page) =>
+      (await (await tab.request.get(server.origin + "/workspace-api/session")).json()).principal;
     const access = { workspace: pack.workspace, packId: pack.packId, spaceId: team.spaceId, memberId };
     const { issued } = await (await post(page, "sample-access", { ...access, action: "issue" })).json();
     const login = { email: issued.username, password: issued.password };
@@ -1604,7 +1862,7 @@ test("BP70: permanent access keeps the same member after cleanup and ends tempor
 
     await page.goto(server.origin + "/#/admin/p/organization.users");
     const invite = async (id: string, email: string) => {
-      const name = before.find(m => m.userId === id)!.name;
+      const name = before.find((m) => m.userId === id)!.name;
       const row = page.getByRole("row").filter({ hasText: name });
       await row.getByRole("button", { name: "Set up permanent access" }).click();
       const dialog = page.getByRole("dialog", { name: "Activation code for " + name });
@@ -1636,8 +1894,8 @@ test("BP70: permanent access keeps the same member after cleanup and ends tempor
 
     await call("organization.starterpack.remove", { packId: pack.packId });
     const remaining = await members();
-    expect(remaining.find(m => m.userId === memberId)).toMatchObject({ email, role: "member" });
-    expect(remaining.some(m => m.userId === unclaimed)).toBe(false);
+    expect(remaining.find((m) => m.userId === memberId)).toMatchObject({ email, role: "member" });
+    expect(remaining.some((m) => m.userId === unclaimed)).toBe(false);
     const token = pending.split("#/activate/")[1];
     expect(token).toBeTruthy();
     expect((await post(temporary, "activate/lookup", { token })).status()).toBe(404);
@@ -1655,7 +1913,7 @@ test("BP70: an administrator can hide and recover the sample member prompt", asy
   const origin = "https://first-run.test";
   const server = await freshServer(`${SAMPLE_TEAM_MODULES},workbench`, "embedded", { WORKSPACE_URL: origin });
   try {
-    await page.route("https://first-run.test/**", async route => {
+    await page.route("https://first-run.test/**", async (route) => {
       const url = new URL(route.request().url());
       const response = await route.fetch({ url: server.origin + url.pathname + url.search });
       await route.fulfill({ response });
@@ -1678,13 +1936,19 @@ test("BP70: an administrator can hide and recover the sample member prompt", asy
     await modal.getByRole("checkbox", { name: "Don’t show again" }).check();
     await page.keyboard.press("Escape");
     await expect(entry).toHaveCount(0);
-    await expect.poll(async () => page.evaluate(async () => {
-      const result = await fetch("/workspace-api/capabilities/organization.starterpack.list", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
-      });
-      const { packs } = await result.json();
-      return packs.find((pack: { id: string }) => pack.id === "small-team")?.sharing?.prompt;
-    })).toBe("hidden");
+    await expect
+      .poll(async () =>
+        page.evaluate(async () => {
+          const result = await fetch("/workspace-api/capabilities/organization.starterpack.list", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: "{}",
+          });
+          const { packs } = await result.json();
+          return packs.find((pack: { id: string }) => pack.id === "small-team")?.sharing?.prompt;
+        }),
+      )
+      .toBe("hidden");
     await page.reload();
     await expect(page.locator(".og-share-trigger")).toHaveCount(0);
     await page.goto(origin + "/#/admin/p/organization.starterPacks");

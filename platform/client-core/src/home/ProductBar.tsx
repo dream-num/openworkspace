@@ -1,13 +1,14 @@
-import { createContext, useContext, useId, useRef, type ReactNode } from "react";
+import { createContext, useContext, useId, useRef } from "react";
+import type { ReactNode } from "react";
 import { AccountMenu } from "../AccountMenu";
 import type { AppManifest } from "../apps";
 import { useBrand } from "../brand";
+import { shellBarFrame } from "../frames/own";
+import { useInsidePageSurface } from "../frames/PageSurface";
 import { useT } from "../i18n";
 import { AppPanels } from "../panels";
 import { AppDisplayName, AppsLauncher, appPath, ProductIcon } from "../shell";
 import { Search, X } from "../ui/icons";
-import { shellBarFrame } from "../frames/own";
-import { useInsidePageSurface } from "../frames/PageSurface";
 
 /**
  * When an account settings page is wrapped in `AccountShell`, the shell renders the single full-width `ProductBar`
@@ -20,7 +21,13 @@ export const InsideAccountShell = createContext(false);
  * its home; a search box when the app has one; the apps launcher and the account. Drive and the file
  * apps' home pages draw their own, with the drawer they open.
  */
-export function ProductBar({ app, search, brand, navigation, drawer }: {
+export function ProductBar({
+  app,
+  search,
+  brand,
+  navigation,
+  drawer,
+}: {
   app: AppManifest;
   /** The button that opens the page's navigation drawer, before the product mark. */
   drawer?: ReactNode;
@@ -42,22 +49,61 @@ export function ProductBar({ app, search, brand, navigation, drawer }: {
   // A page of the organization's own falls back to the organization's brand, and then shows its logo once, here.
   const organization = useBrand();
   if (insideAccountShell || insidePageSurface) return null;
-  const logo = brand ? brand.logo ?? organization?.logo?.url : undefined;
+  const logo = brand ? (brand.logo ?? organization?.logo?.url) : undefined;
   const Bar = shellBarFrame();
-  return <Bar drawer={drawer} variant={brand ? "branded" : undefined}
-    mark={<a className="ph-logo" href={appPath(app)} aria-labelledby={markLabel}>
-      {logo ? <img className="ph-brand-logo" src={logo} alt=""/> : <ProductIcon kind={app.id} size={40}/>}
-      <span id={markLabel}>{brand?.name ?? <AppDisplayName app={app}/>}</span>
-    </a>}
-    navigation={navigation}
-    search={search && <form className="ph-search" role="search" onSubmit={event => { event.preventDefault(); field.current?.focus(); }}>
-      <button type="submit" aria-label={t("workspace.search")} data-tooltip={t("workspace.search")}><Search size={24}/></button>
-      <input ref={field} type="search" placeholder={search.label} aria-label={search.label} value={search.value}
-        onChange={(event) => search.onChange(event.target.value)}/>
-      {search.value && <button type="button" aria-label={t("workspace.clearSearch")} data-tooltip={t("workspace.clearSearch")}
-        onClick={() => { search.onChange(""); field.current?.focus(); }}><X size={24}/></button>}
-    </form>}
-    panels={<AppPanels current={app.id}/>}
-    launcher={<AppsLauncher current={app.id}/>}
-    account={<AccountMenu organization={!brand}/>}/>;
+  return (
+    // oxlint-disable-next-line react/static-components -- The interface pack lookup returns a registered frame component with stable identity.
+    <Bar
+      drawer={drawer}
+      variant={brand ? "branded" : undefined}
+      mark={
+        <a className="ph-logo" href={appPath(app)} aria-labelledby={markLabel}>
+          {logo ? <img className="ph-brand-logo" src={logo} alt="" /> : <ProductIcon kind={app.id} size={40} />}
+          <span id={markLabel}>{brand?.name ?? <AppDisplayName app={app} />}</span>
+        </a>
+      }
+      navigation={navigation}
+      search={
+        search && (
+          <form
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This form owns Enter submission and the interface packs size the search landmark itself.
+            role="search"
+            className="ph-search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              field.current?.focus();
+            }}
+          >
+            <button type="submit" aria-label={t("workspace.search")} data-tooltip={t("workspace.search")}>
+              <Search size={24} />
+            </button>
+            <input
+              ref={field}
+              type="search"
+              placeholder={search.label}
+              aria-label={search.label}
+              value={search.value}
+              onChange={(event) => search.onChange(event.target.value)}
+            />
+            {search.value && (
+              <button
+                type="button"
+                aria-label={t("workspace.clearSearch")}
+                data-tooltip={t("workspace.clearSearch")}
+                onClick={() => {
+                  search.onChange("");
+                  field.current?.focus();
+                }}
+              >
+                <X size={24} />
+              </button>
+            )}
+          </form>
+        )
+      }
+      panels={<AppPanels current={app.id} />}
+      launcher={<AppsLauncher current={app.id} />}
+      account={<AccountMenu organization={!brand} />}
+    />
+  );
 }

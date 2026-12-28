@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadLocale, registerMessages } from "@open-workspace/client-core/i18n";
+import { boardResourceRegistrations } from "./board-resources.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
-import { boardResourceRegistrations } from "./board-resources.ts";
 
 test("boardResourceRegistrations builds localized offline SVG starter resources", async () => {
   registerMessages("office", {

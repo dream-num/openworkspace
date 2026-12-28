@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { call, prepareAccounts, sessionUserId, visit } from "./support/accounts";
-import { clickOnceWhilePending } from "./support/pending-action";
 import { expectReadableHover } from "./support/contrast";
+import { clickOnceWhilePending } from "./support/pending-action";
 import { finishProjects } from "./support/projects";
 
-test("inspect dependencies and workflows locally, confirm changes and only copy disabled drafts", async ({ browser }) => {
+test("inspect dependencies and workflows locally, confirm changes and only copy disabled drafts", async ({
+  browser,
+}) => {
   test.slow();
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const active: string[] = [];
@@ -40,22 +42,29 @@ test("inspect dependencies and workflows locally, confirm changes and only copy 
     await call(page, "automation.flow.run", { id: flow.id, mode: "live" });
     const past = await call<{ id: string; title: string }>(page, "projects.project.create", {
       title: "Previous launch " + stamp,
-      bindings: [{ resource: { type: "automation.flow", workspace: "default", id: flow.id }, bindingRole: "supporting" }],
+      bindings: [
+        { resource: { type: "automation.flow", workspace: "default", id: flow.id }, bindingRole: "supporting" },
+      ],
     });
     active.push(past.id);
     await call(page, "projects.project.archive", { projectId: past.id, note: "Complete" });
     active.pop();
     const dependency = await call<{ id: string; title: string }>(page, "projects.project.create", {
-      title: "Delivery " + stamp, summary: "Publish a release candidate",
+      title: "Delivery " + stamp,
+      summary: "Publish a release candidate",
     });
     active.push(dependency.id);
     const goal = await call<{ id: string }>(page, "projects.project.create", {
-      title: "Release " + stamp, participants: [{ userId: await sessionUserId(reader), role: "observer" }],
+      title: "Release " + stamp,
+      participants: [{ userId: await sessionUserId(reader), role: "observer" }],
     });
     active.push(goal.id);
-    const bindings = async () => (await call<{ bindings: { resource: { type: string; id: string } }[] }>(
-      page, "projects.project.get", { projectId: goal.id },
-    )).bindings;
+    const bindings = async () =>
+      (
+        await call<{ bindings: { resource: { type: string; id: string } }[] }>(page, "projects.project.get", {
+          projectId: goal.id,
+        })
+      ).bindings;
     const root = "#/projects/p/" + goal.id + "?section=";
     await visit(page, root + "related");
     await button("Add dependency").click();
@@ -66,7 +75,7 @@ test("inspect dependencies and workflows locally, confirm changes and only copy 
     await expect(button("Confirm link")).toBeDisabled();
     await candidate.locator("button").first().click();
     await page.keyboard.press("Escape");
-    expect((await bindings()).some(row => row.resource.id === dependency.id)).toBe(false);
+    expect((await bindings()).some((row) => row.resource.id === dependency.id)).toBe(false);
     await link("Add dependency", dependency.title);
     const first = page.locator(".pl-entry").first();
     const original = page.url();
@@ -83,13 +92,15 @@ test("inspect dependencies and workflows locally, confirm changes and only copy 
     await first.locator(".pl-unlink").click();
     await button("Confirm unlink").click();
     await expect(first).toHaveCount(0);
-    expect((await call<{ title: string }>(page, "projects.project.get", { projectId: dependency.id })).title).toBe(dependency.title);
+    expect((await call<{ title: string }>(page, "projects.project.get", { projectId: dependency.id })).title).toBe(
+      dependency.title,
+    );
     await tab("Past projects");
     await link("Choose past project", past.title);
     const copy = page.locator(".psect-plan .psect-row button");
     await copy.click();
     await button("Cancel").click();
-    const workflows = async () => (await bindings()).filter(row => row.resource.type === "automation.flow");
+    const workflows = async () => (await bindings()).filter((row) => row.resource.type === "automation.flow");
     expect(await workflows()).toHaveLength(0);
     await copy.click();
     await page.getByLabel("Draft name").fill("Release checklist");
@@ -97,7 +108,9 @@ test("inspect dependencies and workflows locally, confirm changes and only copy 
     await expect(page.locator(".pl-notice")).toContainText("Release checklist");
     const drafts = await workflows();
     expect(drafts).toHaveLength(1);
-    expect((await call<{ enabled: boolean }>(page, "automation.flow.get", { id: drafts[0].resource.id })).enabled).toBe(false);
+    expect((await call<{ enabled: boolean }>(page, "automation.flow.get", { id: drafts[0].resource.id })).enabled).toBe(
+      false,
+    );
     await tab("Automation");
     await link("Link workflow", flow.name);
     const live = page.locator(".pl-entry").filter({ hasText: flow.name });
@@ -116,7 +129,9 @@ test("inspect dependencies and workflows locally, confirm changes and only copy 
   }
 });
 
-test("a retrospective retains notes across tabs and a failed draft, and opens the report separately", async ({ browser }) => {
+test("a retrospective retains notes across tabs and a failed draft, and opens the report separately", async ({
+  browser,
+}) => {
   test.slow();
   const accounts = await prepareAccounts(browser, "Ada Lovelace");
   const active: string[] = [];
@@ -134,7 +149,7 @@ test("a retrospective retains notes across tabs and a failed draft, and opens th
     await page.getByRole("button", { name: "Retrospective", exact: true }).click();
     await expect(notes).toHaveValue(note);
     const generate = page.getByRole("button", { name: "Draft review document" });
-    await page.route("**/capabilities/projects.project.report.generate", route => route.abort(), { times: 1 });
+    await page.route("**/capabilities/projects.project.report.generate", (route) => route.abort(), { times: 1 });
     await generate.click();
     await expect(page.locator(".psect [role=alert]")).toBeVisible();
     await expect(notes).toHaveValue(note);
@@ -151,7 +166,7 @@ test("a retrospective retains notes across tabs and a failed draft, and opens th
     await expect(page.locator(".pl-notice a")).toHaveAttribute("href", (await report.getAttribute("href"))!);
     await page.setViewportSize({ width: 390, height: 844 });
     const panel = page.locator(".prj-body");
-    expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await page.getByRole("button", { name: "Review and share" }).click();
     await expect(page.locator(".psect-draft-link")).toHaveAttribute("target", "_blank");
     await page.keyboard.press("Escape");

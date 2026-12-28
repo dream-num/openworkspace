@@ -18,25 +18,35 @@
   try {
     localStorage.setItem("open-workspace:locale", given.language);
     localStorage.setItem("ow.interface.theme", given.dark ? "dark" : "light");
-  } catch { /* A page without storage only starts in its defaults. */ }
+  } catch {
+    /* A page without storage only starts in its defaults. */
+  }
 
   // The page has one place in the client. What it opens beside its own places is the client's to open. A place that
   // ends with a slash is what lies under it, and not the place itself.
-  const own = (hash) => given.places.some((place) => place.endsWith("/") ? hash.length > place.length + 2 && hash.startsWith(`#/${place}`)
-    : hash === `#/${place}` || hash.startsWith(`#/${place}/`) || hash.startsWith(`#/${place}?`));
+  const own = (hash) =>
+    given.places.some((place) =>
+      place.endsWith("/")
+        ? hash.length > place.length + 2 && hash.startsWith(`#/${place}`)
+        : hash === `#/${place}` || hash.startsWith(`#/${place}/`) || hash.startsWith(`#/${place}?`),
+    );
   let at = location.hash;
-  window.addEventListener("hashchange", (event) => {
-    const next = location.hash;
-    if (next === at) return;
-    if (own(next)) {
-      at = next;
-      say({ kind: "place", value: next });
-      return;
-    }
-    event.stopImmediatePropagation();
-    history.replaceState(history.state, "", at);
-    say({ kind: "open", value: next });
-  }, true);
+  window.addEventListener(
+    "hashchange",
+    (event) => {
+      const next = location.hash;
+      if (next === at) return;
+      if (own(next)) {
+        at = next;
+        say({ kind: "place", value: next });
+        return;
+      }
+      event.stopImmediatePropagation();
+      history.replaceState(history.state, "", at);
+      say({ kind: "open", value: next });
+    },
+    true,
+  );
 
   let title;
   let color;
@@ -68,20 +78,33 @@
     if (document.body) observer.observe(document.body, { attributes: true });
     look();
   };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
+  else watch();
   window.addEventListener("load", soon);
 
   // An input method's last word reaches a page only at the end in WebKit, and as one more update before it in the
   // engines the editors are written for: without that update their server keeps the letters it was composed from.
   if (given.webkit) {
     let composed = "";
-    window.addEventListener("compositionupdate", (event) => { composed = event.data; }, true);
-    window.addEventListener("compositionend", (event) => {
-      if (event.data && event.data !== composed) {
-        event.target.dispatchEvent(new CompositionEvent("compositionupdate", { data: event.data, bubbles: true, composed: true }));
-      }
-      composed = "";
-    }, true);
+    window.addEventListener(
+      "compositionupdate",
+      (event) => {
+        composed = event.data;
+      },
+      true,
+    );
+    window.addEventListener(
+      "compositionend",
+      (event) => {
+        if (event.data && event.data !== composed) {
+          event.target.dispatchEvent(
+            new CompositionEvent("compositionupdate", { data: event.data, bubbles: true, composed: true }),
+          );
+        }
+        composed = "";
+      },
+      true,
+    );
   }
 
   // The page is told before it starts where it is: it then leaves calls, notices and talking to the client. Where the
@@ -92,7 +115,13 @@
     if (given.frame) document.documentElement.dataset.editorChrome = given.frame;
   };
   if (document.documentElement) mark();
-  else new MutationObserver((_, seen) => { if (document.documentElement) { mark(); seen.disconnect(); } }).observe(document, { childList: true });
+  else
+    new MutationObserver((_, seen) => {
+      if (document.documentElement) {
+        mark();
+        seen.disconnect();
+      }
+    }).observe(document, { childList: true });
   if (given.frame) {
     window.addEventListener("message", (event) => {
       if (event.source !== window || event.origin !== given.origin) return;
@@ -122,7 +151,8 @@
       looks = false;
       // One outline gives way to the document, and not to another outline. A page that keeps its own too long shows it.
       const waits = given.waits && Date.now() - since < 5000 && document.querySelector(given.waits);
-      const drawn = () => !waits && [...document.querySelectorAll(given.until)].some((one) => !before.includes(one) && stands(one));
+      const drawn = () =>
+        !waits && [...document.querySelectorAll(given.until)].some((one) => !before.includes(one) && stands(one));
       if (heads === undefined && !drawn()) return;
       before = [];
       const now = Boolean(given.heads && document.querySelector(given.heads));
@@ -158,15 +188,16 @@
     seen.observe(document, { childList: true, subtree: true });
     if (given.waits) setTimeout(look, 5100);
     // The client shows another file in this page, where it draws the frame. What stands here is the file before.
-    if (given.frame) globalThis.openWorkspaceTurn = (to) => {
-      before = [...document.querySelectorAll(given.until)];
-      said = new WeakMap();
-      heads = undefined;
-      since = began = Date.now();
-      setTimeout(look, 5100);
-      given.places = to.places;
-      location.replace(to.hash);
-    };
+    if (given.frame)
+      globalThis.openWorkspaceTurn = (to) => {
+        before = [...document.querySelectorAll(given.until)];
+        said = new WeakMap();
+        heads = undefined;
+        since = began = Date.now();
+        setTimeout(look, 5100);
+        given.places = to.places;
+        location.replace(to.hash);
+      };
   }
 
   // The page and its editors have the client's main color. An organization's own, which the page writes on the root,
@@ -193,8 +224,27 @@
       event.preventDefault();
       event.stopImmediatePropagation();
     };
-    for (const kind of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "auxclick", "contextmenu",
-      "touchstart", "touchend", "keydown", "keypress", "keyup", "beforeinput", "compositionstart", "paste", "cut", "drop", "dragstart"]) {
+    for (const kind of [
+      "pointerdown",
+      "pointerup",
+      "mousedown",
+      "mouseup",
+      "click",
+      "dblclick",
+      "auxclick",
+      "contextmenu",
+      "touchstart",
+      "touchend",
+      "keydown",
+      "keypress",
+      "keyup",
+      "beforeinput",
+      "compositionstart",
+      "paste",
+      "cut",
+      "drop",
+      "dragstart",
+    ]) {
       window.addEventListener(kind, stop, { capture: true, passive: false });
     }
     return;
@@ -209,10 +259,12 @@
     touched = performance.now();
     say({ kind: "touched" });
   };
-  for (const kind of ["keydown", "pointerdown", "paste", "drop"]) window.addEventListener(kind, touch, { capture: true, passive: true });
+  for (const kind of ["keydown", "pointerdown", "paste", "drop"])
+    window.addEventListener(kind, touch, { capture: true, passive: true });
   // So does what the person chooses in a frame that the client draws.
-  if (given.frame) window.addEventListener("message", (event) => {
-    const told = event.source === window && event.data?.openWorkspaceFrame?.do;
-    if (told && !["say", "list", "find"].includes(told)) touch();
-  });
+  if (given.frame)
+    window.addEventListener("message", (event) => {
+      const told = event.source === window && event.data?.openWorkspaceFrame?.do;
+      if (told && !["say", "list", "find"].includes(told)) touch();
+    });
 })();

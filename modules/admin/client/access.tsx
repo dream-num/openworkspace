@@ -1,13 +1,14 @@
-import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
-import { displayFormats } from "@open-workspace/client-core/localization";
-import { displayDate } from "@open-workspace/client-core/model";
-import { useEffect, useState, type FormEvent } from "react";
 import { callCapability as capability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { displayFormats } from "@open-workspace/client-core/localization";
+import { displayDate } from "@open-workspace/client-core/model";
+import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText } from "@open-workspace/client-core/shell";
-import { workspaceRoles } from "@open-workspace/core/organization";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { AccessReason, ExplainedAction, PersonAccessExplanation } from "@open-workspace/core/operations";
+import { workspaceRoles } from "@open-workspace/core/organization";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 /*
  * Security › Why can or cannot (EN3; ENT-045): for a person and a file of the organization, whether they may open,
@@ -17,7 +18,12 @@ import type { AccessReason, ExplainedAction, PersonAccessExplanation } from "@op
  * while it was built.
  */
 
-interface Member { userId: string; name: string; email?: string; state?: string }
+interface Member {
+  userId: string;
+  name: string;
+  email?: string;
+  state?: string;
+}
 
 const ACTIONS: ExplainedAction[] = ["open", "change", "download", "share"];
 
@@ -34,77 +40,114 @@ function reasonText(reason: AccessReason, answer: PersonAccessExplanation, t: Te
   const detail = reason.detail;
   if (detail?.type === "protection") {
     const { approvers, approvalDays, reverifyHours, exportVerify } = detail.setting;
-    const place = detail.onFile ? t("admin.access.file") : reason.where ?? t("admin.operations.unknown");
+    const place = detail.onFile ? t("admin.access.file") : (reason.where ?? t("admin.operations.unknown"));
     const approval = t(approvers === "managers" ? "admin.access.managers" : "admin.access.admins");
-    return <>
-      {t("admin.access.protected", { place, approval, days: approvalDays, hours: reverifyHours })}{" "}
-      {exportVerify && <>{t("admin.access.verifyExport")}{" "}</>}
-      {t("admin.access.noPrograms")}
-    </>;
+    return (
+      <>
+        {t("admin.access.protected", { place, approval, days: approvalDays, hours: reverifyHours })}{" "}
+        {exportVerify && <>{t("admin.access.verifyExport")} </>}
+        {t("admin.access.noPrograms")}
+      </>
+    );
   }
   if (detail?.type === "browser") {
     const browser = t("admin.access.browser", { name: detail.name, system: detail.system });
     if (detail.state !== "approved") return t(`admin.access.browser.${detail.state}`, { browser });
     const until = displayDate(detail.until, locale, { dateStyle: "medium", timeStyle: "short" });
-    return <>
-      {t(detail.hardware ? "admin.access.hardware" : "admin.access.inBrowser", { browser, until })}
-      {detail.stale && <>{" "}{t("admin.access.reverify")}</>}
-    </>;
+    return (
+      <>
+        {t(detail.hardware ? "admin.access.hardware" : "admin.access.inBrowser", { browser, until })}
+        {detail.stale && <> {t("admin.access.reverify")}</>}
+      </>
+    );
   }
   if (detail?.type === "grantRemoved") {
-    const subject = detail.everyone ? t("admin.notices.kind.organization") : detail.subject ?? t("admin.operations.unknown");
+    const subject = detail.everyone
+      ? t("admin.notices.kind.organization")
+      : (detail.subject ?? t("admin.operations.unknown"));
     return t("admin.access.removed", { subject, by: reason.by ?? t("admin.operations.unknown") });
   }
-  if (detail?.type === "administrative") return t("admin.access.adminChange", { capability: detail.capability, by: reason.by ?? t("admin.operations.unknown") });
+  if (detail?.type === "administrative")
+    return t("admin.access.adminChange", {
+      capability: detail.capability,
+      by: reason.by ?? t("admin.operations.unknown"),
+    });
   if (reason.kind === "membership") {
     if (!answer.person.member) return t("admin.access.inactive");
-    const role = workspaceRoles.find(candidate => candidate === answer.person.role);
-    return t("admin.access.active", { role: role ? t(`workspace.account.role.${role}`) : t("admin.operations.unknown") });
+    const role = workspaceRoles.find((candidate) => candidate === answer.person.role);
+    return t("admin.access.active", {
+      role: role ? t(`workspace.account.role.${role}`) : t("admin.operations.unknown"),
+    });
   }
   if (reason.kind === "role" && reason.allows) {
     if (answer.owner) return t("admin.access.owner");
     const sources = answer.sources.map(({ via, on }) => {
       switch (via) {
-        case "owner": return t("workspace.share.owner");
-        case "direct": return t("admin.access.direct");
-        case "group": return t("workspace.people.source.group");
-        case "role": return t("workspace.people.source.role");
-        case "members": return t("admin.notices.kind.organization");
-        case "folder": return t("admin.access.source", { kind: t("workspace.kind.folder.label"), id: on });
-        case "drive": return t("admin.access.source", { kind: t("admin.access.kind.drive"), id: on });
+        case "owner":
+          return t("workspace.share.owner");
+        case "direct":
+          return t("admin.access.direct");
+        case "group":
+          return t("workspace.people.source.group");
+        case "role":
+          return t("workspace.people.source.role");
+        case "members":
+          return t("admin.notices.kind.organization");
+        case "folder":
+          return t("admin.access.source", { kind: t("workspace.kind.folder.label"), id: on });
+        case "drive":
+          return t("admin.access.source", { kind: t("admin.access.kind.drive"), id: on });
       }
     });
     return t("admin.access.granted", {
-      role: t(`workspace.share.role.${answer.role}`), sources: displayFormats()?.list(sources) ?? sources.join(", "),
+      role: t(`workspace.share.role.${answer.role}`),
+      sources: displayFormats()?.list(sources) ?? sources.join(", "),
     });
   }
-  if (reason.kind === "role" && !answer.role) return t(answer.person.member ? "admin.access.notShared" : "admin.access.inactiveRole");
+  if (reason.kind === "role" && !answer.role)
+    return t(answer.person.member ? "admin.access.notShared" : "admin.access.inactiveRole");
   if (reason.kind === "browser" && reason.allows === false) return t("admin.access.noneApproved");
   if (reason.allows === false) {
-    return <>
-      {t("admin.access.limited", { rule: t(`admin.access.kind.${reason.kind}`) })}
-      {reason.setting && <> <code dir="ltr">{reason.setting}</code></>}
-      {reason.role && <> {t("admin.access.needs", { role: t(`workspace.share.role.${reason.role}`) })}</>}
-      {reason.where && <> {t("admin.access.where", { where: reason.where })}</>}
-    </>;
+    return (
+      <>
+        {t("admin.access.limited", { rule: t(`admin.access.kind.${reason.kind}`) })}
+        {reason.setting && (
+          <>
+            {" "}
+            <code dir="ltr">{reason.setting}</code>
+          </>
+        )}
+        {reason.role && <> {t("admin.access.needs", { role: t(`workspace.share.role.${reason.role}`) })}</>}
+        {reason.where && <> {t("admin.access.where", { where: reason.where })}</>}
+      </>
+    );
   }
   return t("admin.access.unavailable");
 }
 
 const settingSources = {
-  default: "admin.source.default", document: "admin.access.file", folder: "workspace.kind.folder.label",
-  drive: "admin.access.kind.drive", policy: "admin.access.kind.policy",
+  default: "admin.source.default",
+  document: "admin.access.file",
+  folder: "workspace.kind.folder.label",
+  drive: "admin.access.kind.drive",
+  policy: "admin.access.kind.policy",
 };
 
 function Reason({ reason, answer }: { reason: AccessReason; answer: PersonAccessExplanation }) {
   const t = useT();
   const locale = useLocale();
   const mark = reason.allows === true ? "allows" : reason.allows === false ? "refuses" : "informs";
-  return <li className={`ad-reason ${mark}`}>
-    <span className={`ad-status${reason.allows === false ? " refused" : ""}`}>{t(`admin.access.kind.${reason.kind}`)}</span>{" "}
-    {reasonText(reason, answer, t, locale)}
-    {reason.at !== undefined && <span className="ad-hint"> {displayDate(reason.at, locale, { dateStyle: "medium", timeStyle: "short" })}</span>}
-  </li>;
+  return (
+    <li className={`ad-reason ${mark}`}>
+      <span className={`ad-status${reason.allows === false ? " refused" : ""}`}>
+        {t(`admin.access.kind.${reason.kind}`)}
+      </span>{" "}
+      {reasonText(reason, answer, t, locale)}
+      {reason.at !== undefined && (
+        <span className="ad-hint"> {displayDate(reason.at, locale, { dateStyle: "medium", timeStyle: "short" })}</span>
+      )}
+    </li>
+  );
 }
 
 export default function WhyCanOrCannot() {
@@ -116,7 +159,9 @@ export default function WhyCanOrCannot() {
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    capability<Member[]>("organization.member.list", {}).then(setMembers, () => setMembers([]));
+    capability<Member[]>("organization.member.list", {})
+      .then(setMembers)
+      .catch(() => setMembers([]));
   }, []);
 
   async function explain(event: FormEvent) {
@@ -133,49 +178,139 @@ export default function WhyCanOrCannot() {
     }
   }
 
-  return <>
-    <h1>{t("admin.access.title")}</h1>
-    <p className="ad-lead">{t("admin.access.lead")}</p>
-    {!members && <LoadingBar label={t("admin.loading")}/>}
-    <form className="ad-filters" aria-label={t("admin.access.ask")} onSubmit={(event) => void explain(event)}>
-      <label className="ad-field">{t("admin.access.person")}
-        <PeopleSelect className="ad-input" label={t("admin.access.person")} required value={user}
-          members={members ?? []} empty={t("admin.access.choosePerson")} onChange={setUser}/>
-      </label>
-      <label className="ad-field">{t("admin.access.file")}
-        <input className="ad-input" aria-label={t("admin.access.file")} required placeholder={t("admin.access.fileHint")} value={file} onChange={(event) => setFile(event.target.value)}/>
-      </label>
-      <button type="submit" className="ad-button primary" disabled={busy || !user || !file.trim()}>{t("admin.access.explain")}</button>
-    </form>
-    {failure && <p className="ad-error" role="alert">{failure}</p>}
-    {answer && <section className="ad-section" aria-labelledby="ac-answer">
-      <h2 id="ac-answer">{t("admin.access.answer", { person: answer.person.name ?? answer.person.id })}</h2>
-      <p className="ad-message">{answer.role ? t(answer.owner ? "admin.access.owner" : "admin.access.role", { role: t(`workspace.share.role.${answer.role}`) }) : t("admin.access.noRole")}</p>
-      <table className="ad-table" aria-label={t("admin.access.actions")}>
-        <thead><tr><th>{t("admin.access.action")}</th><th>{t("admin.access.allowed")}</th><th>{t("admin.access.reasons")}</th></tr></thead>
-        <tbody>{ACTIONS.map((action) => {
-          const entry = answer.actions[action];
-          return <tr key={action}>
-            <th scope="row">{t(`admin.access.action.${action}`)}</th>
-            <td><span className={`ad-status${entry.allowed ? "" : " refused"}`}>{entry.allowed ? t("admin.access.yes") : t("admin.access.no")}</span></td>
-            <td><ul className="ad-reasons">{entry.reasons.map((reason, index) => <Reason key={index} answer={answer} reason={reason}/>)}</ul></td>
-          </tr>;
-        })}</tbody>
-      </table>
-      <h3>{t("admin.access.settings")}</h3>
-      <table className="ad-table" aria-label={t("admin.access.settings")}>
-        <thead><tr><th>{t("admin.access.setting")}</th><th>{t("admin.access.value")}</th><th>{t("admin.access.from")}</th></tr></thead>
-        <tbody>{answer.settings.map((setting) => <tr key={setting.key}>
-          <td><code className="ad-code" dir="ltr">{setting.key}</code></td><td>{t(`workspace.share.role.${setting.value}`)}</td>
-          <td>{t(settingSources[setting.from])}{setting.where && <> (<bdi>{setting.where}</bdi>)</>}{setting.locked ? ` · ${t("admin.access.locked")}` : ""}</td>
-        </tr>)}</tbody>
-      </table>
-      <h3>{t("admin.access.protection")}</h3>
-      {answer.more.length ? <ul className="ad-reasons">{answer.more.map((reason, index) => <Reason key={index} answer={answer} reason={reason}/>)}</ul>
-        : <p className="ad-message">{t("admin.access.noProtection")}</p>}
-      <h3>{t("admin.access.revocations")}</h3>
-      {answer.revocations.length ? <ul className="ad-reasons">{answer.revocations.map((reason, index) => <Reason key={index} answer={answer} reason={reason}/>)}</ul>
-        : <p className="ad-message">{t("admin.access.noRevocations")}</p>}
-    </section>}
-  </>;
+  return (
+    <>
+      <h1>{t("admin.access.title")}</h1>
+      <p className="ad-lead">{t("admin.access.lead")}</p>
+      {!members && <LoadingBar label={t("admin.loading")} />}
+      <form className="ad-filters" aria-label={t("admin.access.ask")} onSubmit={(event) => void explain(event)}>
+        <label className="ad-field">
+          {t("admin.access.person")}
+          <PeopleSelect
+            className="ad-input"
+            label={t("admin.access.person")}
+            required
+            value={user}
+            members={members ?? []}
+            empty={t("admin.access.choosePerson")}
+            onChange={setUser}
+          />
+        </label>
+        <label className="ad-field">
+          {t("admin.access.file")}
+          <input
+            className="ad-input"
+            aria-label={t("admin.access.file")}
+            required
+            placeholder={t("admin.access.fileHint")}
+            value={file}
+            onChange={(event) => setFile(event.target.value)}
+          />
+        </label>
+        <button type="submit" className="ad-button primary" disabled={busy || !user || !file.trim()}>
+          {t("admin.access.explain")}
+        </button>
+      </form>
+      {failure && (
+        <p className="ad-error" role="alert">
+          {failure}
+        </p>
+      )}
+      {answer && (
+        <section className="ad-section" aria-labelledby="ac-answer">
+          <h2 id="ac-answer">{t("admin.access.answer", { person: answer.person.name ?? answer.person.id })}</h2>
+          <p className="ad-message">
+            {answer.role
+              ? t(answer.owner ? "admin.access.owner" : "admin.access.role", {
+                  role: t(`workspace.share.role.${answer.role}`),
+                })
+              : t("admin.access.noRole")}
+          </p>
+          <table className="ad-table" aria-label={t("admin.access.actions")}>
+            <thead>
+              <tr>
+                <th>{t("admin.access.action")}</th>
+                <th>{t("admin.access.allowed")}</th>
+                <th>{t("admin.access.reasons")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ACTIONS.map((action) => {
+                const entry = answer.actions[action];
+                return (
+                  <tr key={action}>
+                    <th scope="row">{t(`admin.access.action.${action}`)}</th>
+                    <td>
+                      <span className={`ad-status${entry.allowed ? "" : " refused"}`}>
+                        {entry.allowed ? t("admin.access.yes") : t("admin.access.no")}
+                      </span>
+                    </td>
+                    <td>
+                      <ul className="ad-reasons">
+                        {entry.reasons.map((reason, index) => (
+                          <Reason key={index} answer={answer} reason={reason} />
+                        ))}
+                      </ul>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <h3>{t("admin.access.settings")}</h3>
+          <table className="ad-table" aria-label={t("admin.access.settings")}>
+            <thead>
+              <tr>
+                <th>{t("admin.access.setting")}</th>
+                <th>{t("admin.access.value")}</th>
+                <th>{t("admin.access.from")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {answer.settings.map((setting) => (
+                <tr key={setting.key}>
+                  <td>
+                    <code className="ad-code" dir="ltr">
+                      {setting.key}
+                    </code>
+                  </td>
+                  <td>{t(`workspace.share.role.${setting.value}`)}</td>
+                  <td>
+                    {t(settingSources[setting.from])}
+                    {setting.where && (
+                      <>
+                        {" "}
+                        (<bdi>{setting.where}</bdi>)
+                      </>
+                    )}
+                    {setting.locked ? ` · ${t("admin.access.locked")}` : ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h3>{t("admin.access.protection")}</h3>
+          {answer.more.length ? (
+            <ul className="ad-reasons">
+              {answer.more.map((reason, index) => (
+                <Reason key={index} answer={answer} reason={reason} />
+              ))}
+            </ul>
+          ) : (
+            <p className="ad-message">{t("admin.access.noProtection")}</p>
+          )}
+          <h3>{t("admin.access.revocations")}</h3>
+          {answer.revocations.length ? (
+            <ul className="ad-reasons">
+              {answer.revocations.map((reason, index) => (
+                <Reason key={index} answer={answer} reason={reason} />
+              ))}
+            </ul>
+          ) : (
+            <p className="ad-message">{t("admin.access.noRevocations")}</p>
+          )}
+        </section>
+      )}
+    </>
+  );
 }

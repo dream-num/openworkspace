@@ -27,9 +27,16 @@ import { notificationSettings } from "./settings.ts";
 
 before(() => loadRenderer());
 
-const as = (id: string): ExecutionContext =>
-  ({ workspace: "default", role: "member", actor: { id, name: id, kind: "person" }, scopes: ["read", "write"], channel: "http", requestId: randomUUID() });
-const reader = (uiLocale: string, timeZone: string): LocalizationContext => deriveContext({ uiLocale, formatLocale: uiLocale, timeZone }).context;
+const as = (id: string): ExecutionContext => ({
+  workspace: "default",
+  role: "member",
+  actor: { id, name: id, kind: "person" },
+  scopes: ["read", "write"],
+  channel: "http",
+  requestId: randomUUID(),
+});
+const reader = (uiLocale: string, timeZone: string): LocalizationContext =>
+  deriveContext({ uiLocale, formatLocale: uiLocale, timeZone }).context;
 const plain = (text: string) => text.replace(/[  ]/g, " ").replace(/\b0(\d:)/g, "$1");
 const ICS = "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nEND:VCALENDAR\r\n";
 
@@ -41,34 +48,99 @@ async function setUp(options: { sends?: boolean } = {}) {
   const events = createEvents({ outbox: memoryOutbox(), tasks, now });
   events.declare("notifications", notificationEvents);
   const configuration = await memoryConfiguration(notificationSettings);
-  const people = new Map([["ada", "Ada Lovelace"], ["bob", "Bob Kahn"], ["carol", "Carol Shaw"], ["dan", "Dan Nobody"]]);
+  const people = new Map([
+    ["ada", "Ada Lovelace"],
+    ["bob", "Bob Kahn"],
+    ["carol", "Carol Shaw"],
+    ["dan", "Dan Nobody"],
+  ]);
   // Dan has no address the directory knows: he is told in the list, and no mail is made up for him.
-  const addresses = new Map([["ada", "ada@example.test"], ["bob", "bob@example.test"], ["carol", "carol@example.test"]]);
+  const addresses = new Map([
+    ["ada", "ada@example.test"],
+    ["bob", "bob@example.test"],
+    ["carol", "carol@example.test"],
+  ]);
   const memberships = {
-    people: async (_workspace: string, ids: string[]) => ids.filter((id) => people.has(id)).map((id) => ({ id, name: people.get(id)!, ...(addresses.has(id) ? { email: addresses.get(id) } : {}) })),
+    people: async (_workspace: string, ids: string[]) =>
+      ids
+        .filter((id) => people.has(id))
+        .map((id) => ({ id, name: people.get(id)!, ...(addresses.has(id) ? { email: addresses.get(id) } : {}) })),
   } as unknown as Memberships;
-  const settings = new Map<string, LocalizationContext>([["ada", reader("en-GB", "Europe/London")], ["bob", reader("zh-CN", "Asia/Shanghai")], ["carol", reader("en-US", "America/New_York")]]);
+  const settings = new Map<string, LocalizationContext>([
+    ["ada", reader("en-GB", "Europe/London")],
+    ["bob", reader("zh-CN", "Asia/Shanghai")],
+    ["carol", reader("en-US", "America/New_York")],
+  ]);
   const sent: OutboundMessage[] = [];
   let failing = false;
-  const outbound = { async send(message: OutboundMessage) { if (failing) throw new Error("relay refused"); sent.push(message); } };
+  const outbound = {
+    async send(message: OutboundMessage) {
+      if (failing) throw new Error("relay refused");
+      sent.push(message);
+    },
+  };
   const service = createNotifications({
-    repository, tasks, renderer: createRenderer(), configuration, providers: [], events, memberships, now,
-    mail: () => options.sends === false ? undefined : outbound, origin: () => "https://workspace.example.test/",
-    localization: { resolve: async ({ user }) => settings.get(user ?? "") ?? reader("en-US", "UTC"), defaultLanguage: async () => ({ key: "localization.uiLocale", source: "default" }) },
+    repository,
+    tasks,
+    renderer: createRenderer(),
+    configuration,
+    providers: [],
+    events,
+    memberships,
+    now,
+    mail: () => (options.sends === false ? undefined : outbound),
+    origin: () => "https://workspace.example.test/",
+    localization: {
+      resolve: async ({ user }) => settings.get(user ?? "") ?? reader("en-US", "UTC"),
+      defaultLanguage: async () => ({ key: "localization.uiLocale", source: "default" }),
+    },
   });
-  service.catalog("notifications", { "en-US": english, "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`));
+  service.catalog(
+    "notifications",
+    { "en-US": english, "zh-CN": chinese },
+    (locale) => import(`./locales/${locale}.ts`),
+  );
   service.catalog("calendar", {
-    "en-US": { "calendar.invitation.title": "{organizer} invited you to {title}", "calendar.invitation.body": "Starts {start}" },
-    "zh-CN": { "calendar.invitation.title": "{organizer}邀请你参加{title}", "calendar.invitation.body": "开始时间：{start}" },
+    "en-US": {
+      "calendar.invitation.title": "{organizer} invited you to {title}",
+      "calendar.invitation.body": "Starts {start}",
+    },
+    "zh-CN": {
+      "calendar.invitation.title": "{organizer}邀请你参加{title}",
+      "calendar.invitation.body": "开始时间：{start}",
+    },
   });
-  const work = async () => { for (let pass = 0; pass < 4; pass += 1) { await tasks.tick(); await tasks.idle(); } };
-  return { service, configuration, work, sent, settings, clock, fail: (on: boolean) => { failing = on; } };
+  const work = async () => {
+    for (let pass = 0; pass < 4; pass += 1) {
+      await tasks.tick();
+      await tasks.idle();
+    }
+  };
+  return {
+    service,
+    configuration,
+    work,
+    sent,
+    settings,
+    clock,
+    fail: (on: boolean) => {
+      failing = on;
+    },
+  };
 }
 
 const invitation = (key: string, recipients = ["bob", "carol", "dan"]) => ({
-  recipients, app: "calendar", category: "invitation", key, actor: "ada", link: "/#/calendar/day/2026-12-03",
+  recipients,
+  app: "calendar",
+  category: "invitation",
+  key,
+  actor: "ada",
+  link: "/#/calendar/day/2026-12-03",
   title: { id: "calendar.invitation.title", params: { organizer: { person: "ada" }, title: "Review" } },
-  body: { id: "calendar.invitation.body", params: { start: { instant: "2026-12-03T09:00:00.000Z", timeZone: "Europe/London" } } },
+  body: {
+    id: "calendar.invitation.body",
+    params: { start: { instant: "2026-12-03T09:00:00.000Z", timeZone: "Europe/London" } },
+  },
   mail: { calendar: { method: "REQUEST" as const, content: ICS } },
 });
 
@@ -77,13 +149,19 @@ test("one stored notification loads each recipient's language without changing n
   settings.set("bob", reader("fr-FR", "Europe/Paris"));
   settings.set("carol", reader("ja-JP", "Asia/Tokyo"));
   const notice = {
-    recipients: ["bob", "carol"], app: "drive", category: "sharing", key: "shared:one", actor: "ada", link: "/d/OpenAI-v2",
-    title: { id: "notifications.fileShared", params: { actor: { person: "ada" } } }, mail: {},
+    recipients: ["bob", "carol"],
+    app: "drive",
+    category: "sharing",
+    key: "shared:one",
+    actor: "ada",
+    link: "/d/OpenAI-v2",
+    title: { id: "notifications.fileShared", params: { actor: { person: "ada" } } },
+    mail: {},
   };
   assert.deepEqual(await service.notify(as("ada"), notice), { told: ["bob", "carol"] });
   await work();
-  const french = sent.find(message => message.to === "bob@example.test")!;
-  const japanese = sent.find(message => message.to === "carol@example.test")!;
+  const french = sent.find((message) => message.to === "bob@example.test")!;
+  const japanese = sent.find((message) => message.to === "carol@example.test")!;
   assert.equal(french.subject, "Ada Lovelace a partagé un fichier ou un dossier avec vous");
   assert.equal(japanese.subject, "Ada Lovelace さんがファイルまたはフォルダをあなたと共有しました");
   assert.ok(french.text.includes("Ouvrir : https://workspace.example.test/d/OpenAI-v2"));
@@ -92,7 +170,9 @@ test("one stored notification loads each recipient's language without changing n
 
 test("a notification sent by mail is written for each recipient in their own language and zone, not the sender's, once (GLB-025)", async () => {
   const { service, work, sent, settings } = await setUp();
-  assert.deepEqual(await service.notify(as("ada"), invitation("calendar:e1:invited")), { told: ["bob", "carol", "dan"] });
+  assert.deepEqual(await service.notify(as("ada"), invitation("calendar:e1:invited")), {
+    told: ["bob", "carol", "dan"],
+  });
   await work();
   // Ada writes in London English; Bob reads Chinese in Shanghai, Carol English in New York. Dan has no address.
   assert.deepEqual(sent.map((mail) => mail.to).sort(), ["bob@example.test", "carol@example.test"]);
@@ -100,12 +180,24 @@ test("a notification sent by mail is written for each recipient in their own lan
   const carols = sent.find((mail) => mail.to === "carol@example.test")!;
   assert.equal(bobs.subject, "Ada Lovelace邀请你参加Review");
   assert.equal(bobs.language, "zh-CN");
-  assert.match(plain(bobs.text), /^Ada Lovelace邀请你参加Review\n\n开始时间：12月3日周四 17:00（GMT(?:\+0)? 9:00）\n\n打开：https:\/\/workspace\.example\.test\/#\/calendar\/day\/2026-12-03\n\n--\n你收到此邮件/);
+  assert.match(
+    plain(bobs.text),
+    /^Ada Lovelace邀请你参加Review\n\n开始时间：12月3日周四 17:00（GMT(?:\+0)? 9:00）\n\n打开：https:\/\/workspace\.example\.test\/#\/calendar\/day\/2026-12-03\n\n--\n你收到此邮件/,
+  );
   assert.equal(carols.subject, "Ada Lovelace invited you to Review");
   assert.equal(carols.language, "en-US");
-  assert.match(plain(carols.text), /Starts Thu, Dec 3, 4:00 AM \(9:00 AM GMT(?:\+0)?\)\n\nOpen it: https:\/\/workspace\.example\.test\/#\/calendar\/day\/2026-12-03/);
+  assert.match(
+    plain(carols.text),
+    /Starts Thu, Dec 3, 4:00 AM \(9:00 AM GMT(?:\+0)?\)\n\nOpen it: https:\/\/workspace\.example\.test\/#\/calendar\/day\/2026-12-03/,
+  );
   // The calendar's part is the same for both: the event's own zone, which each mail program shows in its reader's.
-  assert.deepEqual([bobs.calendar, carols.calendar], [{ method: "REQUEST", content: ICS }, { method: "REQUEST", content: ICS }]);
+  assert.deepEqual(
+    [bobs.calendar, carols.calendar],
+    [
+      { method: "REQUEST", content: ICS },
+      { method: "REQUEST", content: ICS },
+    ],
+  );
 
   // Asked again under the same key, and the queue worked again, nobody gets a second mail; nor when a reader moves.
   settings.set("carol", reader("de-DE", "Europe/Berlin"));
@@ -140,7 +232,12 @@ test("a mail is sent as its recipient is when it leaves, is retried when the rel
   // A notification that does not ask for mail is not mailed; nor anything when the organization turned mail off.
   const { mail: _mail, ...listOnly } = invitation("calendar:e4:invited", ["carol"]);
   await service.notify(as("ada"), listOnly);
-  await configuration.change("notifications.mail.enabled", "organization", { organization: "default" }, { value: false, expectedVersion: 0, actor: "test" });
+  await configuration.change(
+    "notifications.mail.enabled",
+    "organization",
+    { organization: "default" },
+    { value: false, expectedVersion: 0, actor: "test" },
+  );
   await service.notify(as("ada"), invitation("calendar:e5:invited", ["carol"]));
   await work();
   assert.equal(sent.length, before);
@@ -151,5 +248,8 @@ test("where the deployment sends no mail, nothing is queued and the list still t
   assert.deepEqual(await service.notify(as("ada"), invitation("calendar:e6:invited", ["bob"])), { told: ["bob"] });
   await work();
   assert.equal(sent.length, 0);
-  assert.equal((await service.list({ ...as("bob"), localization: reader("zh-CN", "Asia/Shanghai") }, {})).notifications.length, 1);
+  assert.equal(
+    (await service.list({ ...as("bob"), localization: reader("zh-CN", "Asia/Shanghai") }, {})).notifications.length,
+    1,
+  );
 });

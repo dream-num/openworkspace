@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "درخواست عمومی",
-    "description": "پیشنهاد خود را بنویسید و مدارک پشتیبان را پیوست کنید.",
+    name: "درخواست عمومی",
+    description: "پیشنهاد خود را بنویسید و مدارک پشتیبان را پیوست کنید.",
     "field.reason": "پیشنهاد",
-    "node.manager": "بررسی مدیر"
+    "node.manager": "بررسی مدیر",
   },
   "simple-leave": {
-    "name": "مرخصی",
-    "description": "تاریخ‌ها را انتخاب کنید و برای زمان غیبت خود جانشین تعیین کنید.",
+    name: "مرخصی",
+    description: "تاریخ‌ها را انتخاب کنید و برای زمان غیبت خود جانشین تعیین کنید.",
     "field.startDate": "تاریخ شروع",
     "field.endDate": "تاریخ پایان",
     "field.reason": "یادداشت‌های تحویل کار",
-    "node.manager": "بررسی مدیر"
+    "node.manager": "بررسی مدیر",
   },
   "simple-expenses": {
-    "name": "بازپرداخت هزینه",
-    "description": "مبلغ کل را همراه با رسیدها ارسال کنید.",
+    name: "بازپرداخت هزینه",
+    description: "مبلغ کل را همراه با رسیدها ارسال کنید.",
     "field.reason": "جزئیات",
     "field.amount": "مبلغ",
     "field.currency": "ارز",
-    "node.manager": "بررسی مدیر"
+    "node.manager": "بررسی مدیر",
   },
   "simple-purchase": {
-    "name": "خرید",
-    "description": "نیازها و هزینه تخمینی را توضیح دهید.",
+    name: "خرید",
+    description: "نیازها و هزینه تخمینی را توضیح دهید.",
     "field.reason": "جزئیات خرید",
     "field.amount": "مبلغ",
     "field.currency": "ارز",
-    "node.manager": "بررسی مدیر"
+    "node.manager": "بررسی مدیر",
   },
   "expense-claim": {
-    "name": "درخواست بازپرداخت هزینه",
-    "description": "هزینه‌های کاری را به تفکیک وارد کنید تا سرور مجموع را حساب کند. درخواست‌های بالای ۱۰٬۰۰۰ پس از بررسی مدیر مستقیم به مدیر بخش ارجاع می‌شوند.",
+    name: "درخواست بازپرداخت هزینه",
+    description:
+      "هزینه‌های کاری را به تفکیک وارد کنید تا سرور مجموع را حساب کند. درخواست‌های بالای ۱۰٬۰۰۰ پس از بررسی مدیر مستقیم به مدیر بخش ارجاع می‌شوند.",
     "field.title": "عنوان هزینه",
     "field.title.placeholder": "بازپرداخت هزینه سفر به دیدار مشتریان در سه‌ماهه چهارم",
     "field.currency": "ارز",
@@ -49,11 +50,11 @@ export default {
     "node.branch-high-value.legacy": "ارجاع مبالغ بالا به امور مالی",
     "branch.over-10000": "مجموع بالای ۱۰٬۰۰۰",
     "node.step-finance-head": "تأیید مدیر بخش (بالای ۱۰٬۰۰۰)",
-    "node.step-finance-head.legacy": "تأیید امور مالی (بالای ۱۰٬۰۰۰)"
+    "node.step-finance-head.legacy": "تأیید امور مالی (بالای ۱۰٬۰۰۰)",
   },
   "leave-request": {
-    "name": "درخواست مرخصی",
-    "description": "مرخصی سالانه، استعلاجی، شخصی یا والدین درخواست کنید. درخواست بیش از ۵ روز به مدیر بخش ارجاع می‌شود.",
+    name: "درخواست مرخصی",
+    description: "مرخصی سالانه، استعلاجی، شخصی یا والدین درخواست کنید. درخواست بیش از ۵ روز به مدیر بخش ارجاع می‌شود.",
     "field.leaveType": "نوع مرخصی",
     "field.leaveType.option.0": "سالانه",
     "field.leaveType.option.1": "استعلاجی",
@@ -67,11 +68,11 @@ export default {
     "node.step-manager": "تأیید مدیر مستقیم",
     "node.branch-long-leave": "ارجاع مرخصی طولانی به سطح بالاتر",
     "branch.over-5-days": "بیش از ۵ روز",
-    "node.step-dept-head": "تأیید مدیر بخش"
+    "node.step-dept-head": "تأیید مدیر بخش",
   },
   "business-trip": {
-    "name": "سفر کاری",
-    "description": "برنامه سفر و بودجه برآوردی را پیشاپیش تأیید کنید. بیش از ۵٬۰۰۰ به تأیید مدیر بخش نیاز دارد.",
+    name: "سفر کاری",
+    description: "برنامه سفر و بودجه برآوردی را پیشاپیش تأیید کنید. بیش از ۵٬۰۰۰ به تأیید مدیر بخش نیاز دارد.",
     "field.destination": "مقصد",
     "field.startDate": "تاریخ رفت",
     "field.endDate": "تاریخ برگشت",
@@ -81,11 +82,12 @@ export default {
     "node.step-manager": "تأیید مدیر مستقیم",
     "node.branch-trip-cost": "بودجه بالای سفر",
     "branch.over-5000": "هزینه تخمینی بالای ۵٬۰۰۰",
-    "node.step-dept-head": "تأیید مدیر بخش"
+    "node.step-dept-head": "تأیید مدیر بخش",
   },
   "purchase-request": {
-    "name": "درخواست خرید",
-    "description": "کالا یا نرم‌افزار را با قیمت تفکیکی اقلام و ارجاع به مدیران بالاتر مطابق سقف تفویض اختیار (DoA) خریداری کنید.",
+    name: "درخواست خرید",
+    description:
+      "کالا یا نرم‌افزار را با قیمت تفکیکی اقلام و ارجاع به مدیران بالاتر مطابق سقف تفویض اختیار (DoA) خریداری کنید.",
     "field.vendor": "نام تأمین‌کننده",
     "field.category": "دسته خرید",
     "field.category.option.0": "نرم‌افزار",
@@ -100,11 +102,11 @@ export default {
     "field.items.column.subtotal": "جمع جزء",
     "field.totalAmount": "مبلغ کل خرید",
     "field.justification": "توجیه کسب‌وکار",
-    "node.step-doa-chain": "زنجیره تأیید DoA (تا سطح دارای اختیار کافی)"
+    "node.step-doa-chain": "زنجیره تأیید DoA (تا سطح دارای اختیار کافی)",
   },
   "contract-review": {
-    "name": "بررسی قرارداد",
-    "description": "قراردادها پیش از امضا ابتدا به مدیر مستقیم و سپس به مدیر بخش ارجاع می‌شوند.",
+    name: "بررسی قرارداد",
+    description: "قراردادها پیش از امضا ابتدا به مدیر مستقیم و سپس به مدیر بخش ارجاع می‌شوند.",
     "field.counterparty": "طرف مقابل",
     "field.contractType": "نوع قرارداد",
     "field.contractType.option.0": "MSA",
@@ -117,11 +119,11 @@ export default {
     "field.effectiveDate": "تاریخ اجرا",
     "field.summary": "بندهای اصلی و خلاصه ریسک‌ها",
     "node.step-manager": "بررسی مدیر مستقیم",
-    "node.step-dept-head": "بررسی مدیر بخش"
+    "node.step-dept-head": "بررسی مدیر بخش",
   },
   "engagement-signoff-discount": {
-    "name": "تأیید پروژه و تخفیف",
-    "description": "شرح کار جدید، تعهدات مبلغ ثابت و تخفیف‌های خارج از تعرفه را پیش از ارسال به مشتری تأیید کنید.",
+    name: "تأیید پروژه و تخفیف",
+    description: "شرح کار جدید، تعهدات مبلغ ثابت و تخفیف‌های خارج از تعرفه را پیش از ارسال به مشتری تأیید کنید.",
     "field.clientName": "نام مشتری",
     "field.engagementTitle": "عنوان پروژه",
     "field.feeStructure": "ساختار هزینه",
@@ -139,11 +141,12 @@ export default {
     "node.step-practice-lead": "بررسی مسئول حوزه",
     "node.branch-partner-signoff": "ارجاع به شریک برای تخفیف بیش از ۱۵٪ یا مبلغ بالای ۵۰٬۰۰۰",
     "branch.partner-required": "تخفیف بیش از ۱۵٪ یا مبلغ بالای ۵۰٬۰۰۰",
-    "node.step-partner": "تأیید شریک پروژه"
+    "node.step-partner": "تأیید شریک پروژه",
   },
   "campaign-budget-release": {
-    "name": "تأیید بودجه کمپین و انتشار بیرونی",
-    "description": "بودجه تبلیغات، محتوای خلاقانه و بیانیه‌های مطبوعاتی یا پست‌های شبکه‌های اجتماعی را پیش از انتشار عمومی تأیید کنید.",
+    name: "تأیید بودجه کمپین و انتشار بیرونی",
+    description:
+      "بودجه تبلیغات، محتوای خلاقانه و بیانیه‌های مطبوعاتی یا پست‌های شبکه‌های اجتماعی را پیش از انتشار عمومی تأیید کنید.",
     "field.campaignName": "عنوان کمپین یا اطلاعیه",
     "field.channel": "کانال اصلی",
     "field.channel.option.0": "جستجوی پولی / شبکه‌های اجتماعی",
@@ -161,11 +164,12 @@ export default {
     "node.step-campaign-lead": "بررسی مسئول کمپین",
     "node.branch-brand-director": "تأیید مدیر برند برای هزینه بالای ۱۰٬۰۰۰ یا انتشار بیرونی بیانیه یا نشان",
     "branch.director-signoff": "بودجه بالای ۱۰٬۰۰۰ یا اطلاع‌رسانی بیرونی",
-    "node.step-brand-director": "تأیید مدیر برند"
+    "node.step-brand-director": "تأیید مدیر برند",
   },
   "carrier-emergency-freight": {
-    "name": "تأیید شرکت حمل‌ونقل جدید و باربری اضطراری",
-    "description": "شرکت‌های حمل‌ونقل جدید یا هزینه حمل فوری با هواپیما یا کامیون اختصاصی بیش از بودجه معمول مسیر را تأیید کنید.",
+    name: "تأیید شرکت حمل‌ونقل جدید و باربری اضطراری",
+    description:
+      "شرکت‌های حمل‌ونقل جدید یا هزینه حمل فوری با هواپیما یا کامیون اختصاصی بیش از بودجه معمول مسیر را تأیید کنید.",
     "field.requestType": "نوع درخواست",
     "field.requestType.option.0": "ثبت شرکت حمل‌ونقل",
     "field.requestType.option.1": "حمل هوایی اضطراری",
@@ -180,11 +184,12 @@ export default {
     "node.step-wh-supervisor": "بررسی سرپرست انبار یا ارسال",
     "node.branch-sc-director": "تأیید مدیر زنجیره تأمین برای مبلغ بالای ۵٬۰۰۰ یا شرکت حمل‌ونقل جدید",
     "branch.director-required": "هزینه بالای ۵٬۰۰۰ یا ثبت شرکت حمل‌ونقل",
-    "node.step-sc-director": "تأیید مدیر زنجیره تأمین"
+    "node.step-sc-director": "تأیید مدیر زنجیره تأمین",
   },
   "variation-order-payment-cert": {
-    "name": "دستور تغییر و گواهی پرداخت پیشرفت کار",
-    "description": "پس از بررسی کارشناس متره، دستور تغییرات ساختمانی و گواهی‌های پرداخت موقت پیمانکاران جزء را تأیید کنید.",
+    name: "دستور تغییر و گواهی پرداخت پیشرفت کار",
+    description:
+      "پس از بررسی کارشناس متره، دستور تغییرات ساختمانی و گواهی‌های پرداخت موقت پیمانکاران جزء را تأیید کنید.",
     "field.projectCode": "کد پروژه / WBS",
     "field.certificateType": "نوع گواهی",
     "field.certificateType.option.0": "دستور تغییر (VO)",
@@ -198,11 +203,11 @@ export default {
     "node.step-qs-review": "بررسی مسئول متره یا مدیر کارگاه",
     "node.branch-project-director": "تأیید مدیر پروژه برای بیش از ۲۵٬۰۰۰ یا تأخیر",
     "branch.director-approval": "مبلغ بالای ۲۵٬۰۰۰ یا تأخیر بیش از صفر روز",
-    "node.step-project-director": "تأیید مدیر پروژه"
+    "node.step-project-director": "تأیید مدیر پروژه",
   },
   "medical-supply-requisition": {
-    "name": "درخواست ملزومات پزشکی",
-    "description": "درخواست تأمین مجدد اقلام مصرفی بالینی، واکسن یا معرف تشخیصی را بر اساس زنجیره سرد و فوریت ارجاع دهید.",
+    name: "درخواست ملزومات پزشکی",
+    description: "درخواست تأمین مجدد اقلام مصرفی بالینی، واکسن یا معرف تشخیصی را بر اساس زنجیره سرد و فوریت ارجاع دهید.",
     "field.clinicUnit": "واحد بالینی",
     "field.clinicUnit.option.0": "مراقبت اولیه",
     "field.clinicUnit.option.1": "پرستاری و اقدامات درمانی",
@@ -221,11 +226,12 @@ export default {
     "node.step-ops-manager": "بررسی عملیات درمانگاه یا داروخانه",
     "node.branch-medical-director": "تأیید مدیر پزشکی برای بیش از ۳٬۰۰۰ یا درخواست اضطراری",
     "branch.director-signoff": "مجموع بالای ۳٬۰۰۰ یا اضطراری",
-    "node.step-medical-director": "تأیید مدیر پزشکی"
+    "node.step-medical-director": "تأیید مدیر پزشکی",
   },
   "clinical-incident-review": {
-    "name": "بررسی رویداد بالینی",
-    "description": "رویدادهای ایمنی بالینی یا موارد نزدیک به حادثه را پس از حذف اطلاعات هویتی ثبت کنید و برای بررسی به مدیر پزشکی و واحد کیفیت بفرستید.",
+    name: "بررسی رویداد بالینی",
+    description:
+      "رویدادهای ایمنی بالینی یا موارد نزدیک به حادثه را پس از حذف اطلاعات هویتی ثبت کنید و برای بررسی به مدیر پزشکی و واحد کیفیت بفرستید.",
     "field.incidentDate": "تاریخ رویداد",
     "field.severity": "سطح شدت",
     "field.severity.option.0": "نزدیک به حادثه",
@@ -238,11 +244,11 @@ export default {
     "field.summary": "خلاصه بدون اطلاعات هویتی و اقدامات فوری مهار",
     "field.preventiveAction": "تغییر پیشگیرانه پیشنهادی",
     "node.step-nurse-ops": "بررسی سرپرست واحد",
-    "node.step-med-director": "بستن پرونده توسط مدیر پزشکی و واحد کیفیت"
+    "node.step-med-director": "بستن پرونده توسط مدیر پزشکی و واحد کیفیت",
   },
   "course-launch-approval": {
-    "name": "تأیید راه‌اندازی دوره جدید",
-    "description": "پیش از آغاز ثبت‌نام، سرفصل دوره جدید، مدرسان و تعداد هدف ثبت‌نام را بررسی و تأیید کنید.",
+    name: "تأیید راه‌اندازی دوره جدید",
+    description: "پیش از آغاز ثبت‌نام، سرفصل دوره جدید، مدرسان و تعداد هدف ثبت‌نام را بررسی و تأیید کنید.",
     "field.courseTitle": "عنوان دوره",
     "field.modality": "شیوه برگزاری",
     "field.modality.option.0": "حضوری",
@@ -254,11 +260,11 @@ export default {
     "field.instructorLead": "مدرس اصلی",
     "field.syllabusSummary": "نتایج یادگیری، مدت و خلاصه ارزشیابی",
     "node.step-faculty-lead": "بررسی مسئول برنامه درسی",
-    "node.step-academic-dean": "تأیید رئیس آموزش"
+    "node.step-academic-dean": "تأیید رئیس آموزش",
   },
   "scholarship-refund-approval": {
-    "name": "تأیید بورسیه و بازپرداخت",
-    "description": "بورسیه‌های شایستگی یا نیاز مالی و بازپرداخت شهریه را طبق برنامه بازپرداخت مؤسسه تأیید کنید.",
+    name: "تأیید بورسیه و بازپرداخت",
+    description: "بورسیه‌های شایستگی یا نیاز مالی و بازپرداخت شهریه را طبق برنامه بازپرداخت مؤسسه تأیید کنید.",
     "field.requestKind": "نوع درخواست",
     "field.requestKind.option.0": "بورسیه شایستگی",
     "field.requestKind.option.1": "کمک‌هزینه بر اساس نیاز",
@@ -274,6 +280,6 @@ export default {
     "node.step-coordinator": "بررسی هماهنگ‌کننده برنامه یا پذیرش",
     "node.branch-admissions-dean": "ارجاع به سطح بالاتر برای بیش از ۱٬۰۰۰ یا استثنای خط‌مشی",
     "branch.escalate-high": "مبلغ بیش از ۱٬۰۰۰ یا استثنای خط‌مشی",
-    "node.step-dean-admissions": "تأیید مدیر پذیرش یا رئیس دانشکده"
-  }
+    "node.step-dean-admissions": "تأیید مدیر پذیرش یا رئیس دانشکده",
+  },
 };

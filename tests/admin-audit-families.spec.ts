@@ -3,12 +3,13 @@ import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { expect, test, type Page } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
-import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
-import { CORE, freshServer, makeAdministrator } from "./support/first-run";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "../apps/api/src/rtc-media.testing.ts";
 import type { RecordingView } from "../platform/core/src/call-artifacts.ts";
+import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
+import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 
 /*
  * BP0 Business Plus parity qualification: Admin › Reporting › Audit and investigation across all
@@ -19,9 +20,12 @@ import type { RecordingView } from "../platform/core/src/call-artifacts.ts";
  */
 
 const recorderScript = fileURLToPath(new URL("./support/recorder.ts", import.meta.url));
-const idOf = async (page: Page): Promise<string> => (await (await page.request.get(api("session"))).json()).principal.user.id;
+const idOf = async (page: Page): Promise<string> =>
+  (await (await page.request.get(api("session"))).json()).principal.user.id;
 
-test("an administrator investigates all qualified audit event families in Admin, inspects records, exports CSV, and reviews Drive activity reports", async ({ browser }) => {
+test("an administrator investigates all qualified audit event families in Admin, inspects records, exports CSV, and reviews Drive activity reports", async ({
+  browser,
+}) => {
   test.setTimeout(180_000);
   const pages = await prepareAccounts(browser, "Grace Hopper");
   const [hedy, grace] = pages;
@@ -32,11 +36,24 @@ test("an administrator investigates all qualified audit event families in Admin,
     const stamp = Date.now().toString(36);
 
     // 1. Administrator actions (`admin.`) — change a non-MCP setting and restore prior value in `finally`.
-    const settings = await call<{ key: string; effective: unknown; own?: { version: number; value?: unknown } }[]>(hedy, "admin.setting.list", { scope: "organization" });
+    const settings = await call<{ key: string; effective: unknown; own?: { version: number; value?: unknown } }[]>(
+      hedy,
+      "admin.setting.list",
+      { scope: "organization" },
+    );
     const retention = settings.find((entry) => entry.key === "admin.dataExportRetentionDays");
-    const prior = typeof retention?.own?.value === "number" ? retention.own.value : typeof retention?.effective === "number" ? retention.effective : 30;
+    const prior =
+      typeof retention?.own?.value === "number"
+        ? retention.own.value
+        : typeof retention?.effective === "number"
+          ? retention.effective
+          : 30;
     const next = prior === 30 ? 29 : 30;
-    await call(hedy, "admin.setting.change", { key: "admin.dataExportRetentionDays", value: next, expectedVersion: retention?.own?.version ?? 0 });
+    await call(hedy, "admin.setting.change", {
+      key: "admin.dataExportRetentionDays",
+      value: next,
+      expectedVersion: retention?.own?.version ?? 0,
+    });
     previousRetention = prior;
 
     // 2. Group administration (`organization.group.`)
@@ -49,9 +66,14 @@ test("an administrator investigates all qualified audit event families in Admin,
     });
     expect(made.status()).toBe(201);
     const file = (await made.json()) as { id: string };
-    expect((await hedy.request.put(api(`files/${file.id}/bytes`), {
-      data: Buffer.from("Audit-Bytes"), headers: { "content-type": "application/octet-stream" },
-    })).ok()).toBe(true);
+    expect(
+      (
+        await hedy.request.put(api(`files/${file.id}/bytes`), {
+          data: Buffer.from("Audit-Bytes"),
+          headers: { "content-type": "application/octet-stream" },
+        })
+      ).ok(),
+    ).toBe(true);
     await call(hedy, "drive.access.grant", { id: file.id, subject: { kind: "user", id: graceId }, role: "viewer" });
     expect((await grace.request.get(api(`files/${file.id}/content`))).ok()).toBe(true);
     await call(hedy, "drive.admin.file.search", { query: `AuditReport-${stamp}` });
@@ -65,7 +87,11 @@ test("an administrator investigates all qualified audit event families in Admin,
     });
 
     // 5. Chat activity (`chat.`) & Admin data access (`chat.admin.`, `admin.export.`)
-    const space = await call<{ id: string }>(hedy, "chat.conversation.create", { kind: "space", name: `Audit Space ${stamp}`, people: [graceId] });
+    const space = await call<{ id: string }>(hedy, "chat.conversation.create", {
+      kind: "space",
+      name: `Audit Space ${stamp}`,
+      people: [graceId],
+    });
     await call(grace, "chat.message.send", { conversation: space.id, text: `Hello audit ${stamp}` });
     await call(hedy, "chat.admin.overview.get", {});
     await call(hedy, "admin.export.create", { apps: ["drive"] });
@@ -81,7 +107,8 @@ test("an administrator investigates all qualified audit event families in Admin,
 
     // 8. Meet calls (`meet.`)
     const { meeting } = await call<{ meeting: { id: string; code: string } }>(hedy, "meet.meeting.create", {
-      title: `Audit Meet ${stamp}`, invitees: [graceId],
+      title: `Audit Meet ${stamp}`,
+      invitees: [graceId],
     });
     await call(hedy, "meet.session.join", { code: meeting.code, clientKind: "page" });
 
@@ -116,7 +143,9 @@ test("an administrator investigates all qualified audit event families in Admin,
     // Verify Group administration (`organization.group.`) and Task activity (`todos.`) via search query filter.
     await kindSelect.selectOption("");
     await searchInput.fill("organization.group.save");
-    await expect(table.locator("code", { hasText: "organization.group.save" }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(table.locator("code", { hasText: "organization.group.save" }).first()).toBeVisible({
+      timeout: 15_000,
+    });
 
     await searchInput.fill("todos.item.create");
     await expect(table.locator("code", { hasText: "todos.item.create" }).first()).toBeVisible({ timeout: 15_000 });
@@ -149,10 +178,14 @@ test("an administrator investigates all qualified audit event families in Admin,
       for (let i = 1; i <= needed; i++) {
         csvLines.push(`audit-cohort-${stamp}-${i}@example.com,Audit Cohort ${i},member`);
       }
-      const imported = await call<{ rows: { userId?: string; action: string }[] }>(hedy, "organization.member.import.csv", {
-        csv: csvLines.join("\n"),
-        dryRun: false,
-      });
+      const imported = await call<{ rows: { userId?: string; action: string }[] }>(
+        hedy,
+        "organization.member.import.csv",
+        {
+          csv: csvLines.join("\n"),
+          dryRun: false,
+        },
+      );
       for (const row of imported.rows) {
         if (row.userId && row.action === "create") importedUserIds.push(row.userId);
       }
@@ -160,14 +193,18 @@ test("an administrator investigates all qualified audit event families in Admin,
     await openAdminPage(hedy, "Reporting", "Reports");
     await expect(hedy.getByRole("heading", { name: "Reports", exact: true })).toBeVisible();
     await hedy.getByRole("tab", { name: "App adoption", exact: true }).click();
-    await expect(hedy.getByRole("table", { name: "App adoption" }).getByRole("row").filter({ hasText: "Drive" }).first()).toBeVisible();
+    await expect(
+      hedy.getByRole("table", { name: "App adoption" }).getByRole("row").filter({ hasText: "Drive" }).first(),
+    ).toBeVisible();
   } finally {
     for (const userId of importedUserIds) {
       await call(hedy, "organization.member.remove", { userId }).catch(() => undefined);
     }
     if (previousRetention !== undefined) {
       try {
-        const current = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" });
+        const current = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", {
+          scope: "organization",
+        });
         const retention = current.find((entry) => entry.key === "admin.dataExportRetentionDays");
         await call(hedy, "admin.setting.change", {
           key: "admin.dataExportRetentionDays",
@@ -182,25 +219,38 @@ test("an administrator investigates all qualified audit event families in Admin,
   }
 });
 
-test("an administrator audits meeting recordings stored in Drive in Admin › Reporting › Audit and investigation", async ({ browser }) => {
+test("an administrator audits meeting recordings stored in Drive in Admin › Reporting › Audit and investigation", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   const closing: (() => unknown)[] = [];
-  const fakeContext = { after: (close: () => unknown) => { closing.push(close); } } as unknown as TestContext;
+  const fakeContext = {
+    after: (close: () => unknown) => {
+      closing.push(close);
+    },
+  } as unknown as TestContext;
   const mediaSecret = randomBytes(32).toString("hex");
   const recorderSecret = randomBytes(32).toString("hex");
   const media = await mediaStandIn(fakeContext, mediaSecret);
 
-  const recorderChild = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", recorderScript], {
-    env: { ...process.env, PORT: "0", WORKSPACE_RECORDING_SECRET: recorderSecret },
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  closing.push(() => new Promise<void>((resolve) => {
-    if (recorderChild.exitCode !== null || recorderChild.signalCode !== null) return resolve();
-    recorderChild.once("exit", () => resolve());
-    recorderChild.kill("SIGKILL");
-  }));
+  const recorderChild = spawn(
+    process.execPath,
+    ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", recorderScript],
+    {
+      env: { ...process.env, PORT: "0", WORKSPACE_RECORDING_SECRET: recorderSecret },
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
+  closing.push(
+    () =>
+      new Promise<void>((resolve) => {
+        if (recorderChild.exitCode !== null || recorderChild.signalCode !== null) return resolve();
+        recorderChild.once("exit", () => resolve());
+        recorderChild.kill("SIGKILL");
+      }),
+  );
   const recorderUrl = await new Promise<string>((resolve, reject) => {
     recorderChild.stdout.on("data", (chunk: Buffer) => {
       const found = /listens on port (\d+)/.exec(chunk.toString());
@@ -209,17 +259,21 @@ test("an administrator audits meeting recordings stored in Drive in Admin › Re
     recorderChild.once("exit", (code) => reject(new Error(`Recorder stand-in exited with ${code}`)));
   });
 
-  const server = await freshServer("files,drive,organization,authorization,admin,rtc,meet,recording,notifications", "embedded", {
-    WORKSPACE_TESTING: "1",
-    WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-used-only-in-recording-audit-e2e",
-    WORKSPACE_RTC_MEDIA_URL: media.url,
-    WORKSPACE_RTC_MEDIA_SECRET: mediaSecret,
-    WORKSPACE_RTC_MEDIA_TIMEOUT_SECONDS: "1",
-    WORKSPACE_RECORDING_URL: recorderUrl,
-    WORKSPACE_RECORDING_SECRET: recorderSecret,
-    WORKSPACE_RECORDING_ALLOWED: "true",
-    WORKSPACE_WORKER_INTERVAL: "50",
-  });
+  const server = await freshServer(
+    "files,drive,organization,authorization,admin,rtc,meet,recording,notifications",
+    "embedded",
+    {
+      WORKSPACE_TESTING: "1",
+      WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-used-only-in-recording-audit-e2e",
+      WORKSPACE_RTC_MEDIA_URL: media.url,
+      WORKSPACE_RTC_MEDIA_SECRET: mediaSecret,
+      WORKSPACE_RTC_MEDIA_TIMEOUT_SECONDS: "1",
+      WORKSPACE_RECORDING_URL: recorderUrl,
+      WORKSPACE_RECORDING_SECRET: recorderSecret,
+      WORKSPACE_RECORDING_ALLOWED: "true",
+      WORKSPACE_WORKER_INTERVAL: "50",
+    },
+  );
 
   const post = async <T = any>(id: string, data: object): Promise<T> => {
     const res = await page.request.post(`${server.origin}/workspace-api/capabilities/${id}`, {
@@ -232,11 +286,21 @@ test("an administrator audits meeting recordings stored in Drive in Admin › Re
 
   let client: Awaited<ReturnType<typeof signalingClient>> | undefined;
   const wsCleanup: (() => unknown)[] = [];
-  const wsContext = { after: (close: () => unknown) => { wsCleanup.push(close); } } as unknown as TestContext;
+  const wsContext = {
+    after: (close: () => unknown) => {
+      wsCleanup.push(close);
+    },
+  } as unknown as TestContext;
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).or(page.getByRole("heading", { name: "Workspace starter pack" })).first()).toBeVisible({ timeout: 60_000 });
+    await expect(
+      page
+        .getByRole("button", { name: "Open the workspace" })
+        .or(page.getByLabel("Provider"))
+        .or(page.getByRole("heading", { name: "Workspace starter pack" }))
+        .first(),
+    ).toBeVisible({ timeout: 60_000 });
 
     const cookies = await page.context().cookies(server.origin);
     const sessionCookie = cookies.find((c) => c.name === "ow_session");
@@ -251,10 +315,13 @@ test("an administrator audits meeting recordings stored in Drive in Admin › Re
       start: now - 60_000,
       end: now + 3_600_000,
     });
-    const joined = await post<{ join: { call: { id: string; mediaEpoch: number }; endpoint: string; grant: string } }>("meet.session.join", {
-      code: meeting.code,
-      clientKind: "page",
-    });
+    const joined = await post<{ join: { call: { id: string; mediaEpoch: number }; endpoint: string; grant: string } }>(
+      "meet.session.join",
+      {
+        code: meeting.code,
+        clientKind: "page",
+      },
+    );
     const callId = joined.join.call.id;
     client = await signalingClient(wsContext, port, headers, {
       callId,
@@ -263,13 +330,34 @@ test("an administrator audits meeting recordings stored in Drive in Admin › Re
     });
     await client.ok("session.open", { grant: joined.join.grant });
     const transports = await client.transports(device(opus, vp8));
-    await client.ok("producer.create", { transport: transports.send, source: "microphone", rtpParameters: track(opus) });
+    await client.ok("producer.create", {
+      transport: transports.send,
+      source: "microphone",
+      rtpParameters: track(opus),
+    });
 
-    const started = await post<{ recording: { id: string } }>("recording.recording.start", { call: callId, mode: "audio" });
-    await expect.poll(async () => (await post<{ recording?: { state: string } }>("recording.call.get", { call: callId })).recording?.state, { timeout: 20_000 }).toBe("recording");
+    const started = await post<{ recording: { id: string } }>("recording.recording.start", {
+      call: callId,
+      mode: "audio",
+    });
+    await expect
+      .poll(
+        async () =>
+          (await post<{ recording?: { state: string } }>("recording.call.get", { call: callId })).recording?.state,
+        { timeout: 20_000 },
+      )
+      .toBe("recording");
     await page.waitForTimeout(250);
     await post("recording.recording.stop", { call: callId });
-    await expect.poll(async () => Boolean((await post<RecordingView>("recording.recording.get", { recording: started.recording.id })).drive?.file), { timeout: 30_000 }).toBe(true);
+    await expect
+      .poll(
+        async () =>
+          Boolean(
+            (await post<RecordingView>("recording.recording.get", { recording: started.recording.id })).drive?.file,
+          ),
+        { timeout: 30_000 },
+      )
+      .toBe(true);
     await post("recording.recording.export", { recording: started.recording.id });
     await post("rtc.call.end", { call: callId });
 
@@ -280,9 +368,15 @@ test("an administrator audits meeting recordings stored in Drive in Admin › Re
     const table = page.getByRole("table", { name: "Audit and investigation" });
     const searchInput = page.getByRole("textbox", { name: "Search", exact: true });
     await searchInput.fill("recording.recording.");
-    await expect(table.locator("code", { hasText: "recording.recording.start" }).first()).toBeVisible({ timeout: 15_000 });
-    await expect(table.locator("code", { hasText: "recording.recording.stop" }).first()).toBeVisible({ timeout: 15_000 });
-    await expect(table.locator("code", { hasText: "recording.recording.export" }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(table.locator("code", { hasText: "recording.recording.start" }).first()).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(table.locator("code", { hasText: "recording.recording.stop" }).first()).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(table.locator("code", { hasText: "recording.recording.export" }).first()).toBeVisible({
+      timeout: 15_000,
+    });
 
     const [csv] = await Promise.all([
       page.waitForEvent("download"),
@@ -303,7 +397,9 @@ test("an administrator audits meeting recordings stored in Drive in Admin › Re
   }
 });
 
-test("an administrator audits interactive OAuth authorizations and workspace password sign-ins in Admin › Reporting › Audit and investigation and Trends", async ({ browser }) => {
+test("an administrator audits interactive OAuth authorizations and workspace password sign-ins in Admin › Reporting › Audit and investigation and Trends", async ({
+  browser,
+}) => {
   test.setTimeout(150_000);
   const server = await freshServer(`${CORE},files,drive`, "off", { WORKSPACE_TESTING: "1" });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -314,7 +410,13 @@ test("an administrator audits interactive OAuth authorizations and workspace pas
     // 1. Create the administrator account (ada@example.com) with a password on the isolated server.
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).or(page.getByRole("heading", { name: "Workspace starter pack" })).first()).toBeVisible({ timeout: 60_000 });
+    await expect(
+      page
+        .getByRole("button", { name: "Open the workspace" })
+        .or(page.getByLabel("Provider"))
+        .or(page.getByRole("heading", { name: "Workspace starter pack" }))
+        .first(),
+    ).toBeVisible({ timeout: 60_000 });
 
     // 2. Ordinary workspace password sign-in attempts in a fresh browser session: one failure, then one success.
     const wrongPassword = "wrong-audit-secret-password-987654";
@@ -354,7 +456,9 @@ test("an administrator audits interactive OAuth authorizations and workspace pas
       code_challenge: createHash("sha256").update(verifier).digest("base64url"),
       code_challenge_method: "S256",
     });
-    await page.route(`${callback}**`, (route) => route.fulfill({ status: 200, contentType: "text/plain", body: "Connected." }));
+    await page.route(`${callback}**`, (route) =>
+      route.fulfill({ status: 200, contentType: "text/plain", body: "Connected." }),
+    );
     await page.goto(`${server.origin}/workspace-api/oauth/authorize?${query}`);
     await page.getByRole("button", { name: /^Allow everything these permissions cover / }).click();
     await page.waitForURL(`${callback}**`);
@@ -397,13 +501,20 @@ test("an administrator audits interactive OAuth authorizations and workspace pas
     await kindSelect.selectOption("identity.");
     await expect(table.locator("code", { hasText: "identity.oauth.consent" }).first()).toBeVisible({ timeout: 15_000 });
     await expect(table.locator("code", { hasText: "identity.oauth.token" }).first()).toBeVisible({ timeout: 15_000 });
-    await expect(table.locator("code", { hasText: "identity.signin.password" }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(table.locator("code", { hasText: "identity.signin.password" }).first()).toBeVisible({
+      timeout: 15_000,
+    });
 
     // Filter to OAuth authorizations, inspect consent record, and export CSV with zero secrets exposed.
     await searchInput.fill("identity.oauth.");
     await expect(table.locator("code", { hasText: "identity.oauth.consent" }).first()).toBeVisible({ timeout: 15_000 });
     await expect(table.locator("code", { hasText: "identity.oauth.token" }).first()).toBeVisible({ timeout: 15_000 });
-    await table.getByRole("row").filter({ hasText: "identity.oauth.consent" }).first().getByRole("button", { name: "Inspect" }).click();
+    await table
+      .getByRole("row")
+      .filter({ hasText: "identity.oauth.consent" })
+      .first()
+      .getByRole("button", { name: "Inspect" })
+      .click();
     const consentDetail = page.getByRole("dialog", { name: "identity.oauth.consent" });
     await expect(consentDetail).toBeVisible();
     await expect(consentDetail).toContainText("Done");
@@ -422,8 +533,16 @@ test("an administrator audits interactive OAuth authorizations and workspace pas
 
     // Filter to password sign-in attempts: verify both failure ("Not signed in") and success ("Done") + CSV export.
     await searchInput.fill("identity.signin.password");
-    await expect(table.getByRole("row").filter({ hasText: "identity.signin.password" }).filter({ hasText: "Not signed in" }).first()).toBeVisible({ timeout: 15_000 });
-    await expect(table.getByRole("row").filter({ hasText: "identity.signin.password" }).filter({ hasText: "Done" }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(
+      table
+        .getByRole("row")
+        .filter({ hasText: "identity.signin.password" })
+        .filter({ hasText: "Not signed in" })
+        .first(),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(
+      table.getByRole("row").filter({ hasText: "identity.signin.password" }).filter({ hasText: "Done" }).first(),
+    ).toBeVisible({ timeout: 15_000 });
 
     const [signInCsv] = await Promise.all([
       page.waitForEvent("download"),
@@ -437,17 +556,29 @@ test("an administrator audits interactive OAuth authorizations and workspace pas
 
     // 5. Verify Admin › Reporting › Reports › Trends reflects workspace sign-ins and failed sign-ins.
     // Populate organization to 10 active non-guest members so Part S.1 minimum group size (default 10) displays aggregate trends.
-    const cohortCsv = ["email,name,role", ...Array.from({ length: 9 }, (_, i) => `trends-cohort-${i + 1}@example.com,Trends Member ${i + 1},member`)].join("\n");
-    const cohortRes = await page.request.post(`${server.origin}/workspace-api/capabilities/organization.member.import.csv`, {
-      headers: { origin: server.origin },
-      data: { csv: cohortCsv, dryRun: false },
-    });
+    const cohortCsv = [
+      "email,name,role",
+      ...Array.from({ length: 9 }, (_, i) => `trends-cohort-${i + 1}@example.com,Trends Member ${i + 1},member`),
+    ].join("\n");
+    const cohortRes = await page.request.post(
+      `${server.origin}/workspace-api/capabilities/organization.member.import.csv`,
+      {
+        headers: { origin: server.origin },
+        data: { csv: cohortCsv, dryRun: false },
+      },
+    );
     expect(cohortRes.ok(), await cohortRes.text()).toBe(true);
     await openAdminPage(page, "Reporting", "Reports");
     await expect(page.getByRole("heading", { name: "Reports", exact: true })).toBeVisible();
     const metrics = page.locator(".rp-metric");
-    const signInsText = await metrics.filter({ hasText: /^Sign-ins/ }).locator(".rp-metric-value").textContent();
-    const failedSignInsText = await metrics.filter({ hasText: /^Failed sign-ins/ }).locator(".rp-metric-value").textContent();
+    const signInsText = await metrics
+      .filter({ hasText: /^Sign-ins/ })
+      .locator(".rp-metric-value")
+      .textContent();
+    const failedSignInsText = await metrics
+      .filter({ hasText: /^Failed sign-ins/ })
+      .locator(".rp-metric-value")
+      .textContent();
     expect(Number(signInsText)).toBeGreaterThanOrEqual(1);
     expect(Number(failedSignInsText)).toBeGreaterThanOrEqual(1);
   } finally {

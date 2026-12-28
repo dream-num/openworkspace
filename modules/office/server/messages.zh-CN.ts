@@ -13,7 +13,8 @@ export default {
   "office.review.staleReminderTitle": "有未合并的智能体草稿等待审核",
   "office.review.staleReminderBody": "某项智能体工作树草稿已等待超过 {days} 天，系统已将其与最新主文档重新同步检查。",
   "office.review.staleDiscardedTitle": "陈旧的智能体草稿已自动丢弃",
-  "office.review.staleDiscardedBody": "某项未确认的智能体工作树草稿已超过 {days} 天并被自动丢弃，审计与留存记录已保留。",
+  "office.review.staleDiscardedBody":
+    "某项未确认的智能体工作树草稿已超过 {days} 天并被自动丢弃，审计与留存记录已保留。",
   "office.refusal.file": "找不到此文件，或未与你共享。",
   "office.refusal.worktree": "此工作树已不存在，或你无权查看。",
   "office.refusal.worktreeHidden": "只有可以编辑此文档的人及其审阅者才能打开智能体的工作树。其中包含尚未合并的更改。",

@@ -38,7 +38,8 @@ export default {
   "approvals.subject.definition": "Бизнес-определение",
   "approvals.definition.title": "Обновить бизнес-определение",
   "approvals.definition.review": "Проверить изменения",
-  "approvals.definition.notice": "Администратор проверит изменение до его применения во всей организации. Договорённости по проекту оставьте в самом проекте.",
+  "approvals.definition.notice":
+    "Администратор проверит изменение до его применения во всей организации. Договорённости по проекту оставьте в самом проекте.",
   "approvals.definition.type": "Бизнес-объект",
   "approvals.definition.description": "Бизнес-определение",
   "approvals.definition.aliases": "Другие названия",
@@ -47,7 +48,8 @@ export default {
   "approvals.definition.watch": "Состояния, требующие внимания",
   "approvals.definition.reason": "Причина (необязательно)",
   "approvals.definition.submit": "Отправить на утверждение",
-  "approvals.definition.invalid": "Укажите до 16 уникальных названий длиной до 120 символов и до 32 уникальных состояний длиной до 80 символов каждое.",
+  "approvals.definition.invalid":
+    "Укажите до 16 уникальных названий длиной до 120 символов и до 32 уникальных состояний длиной до 80 символов каждое.",
   "approvals.definition.failed": "Не удалось загрузить ваши бизнес-определения. Повторите попытку.",
   "approvals.definition.retry": "Повторить попытку",
   "approvals.definition.failedSubmit": "Не удалось отправить изменение. Повторите попытку.",
@@ -56,7 +58,8 @@ export default {
   "approvals.author.again": "Запустить ещё раз",
   "approvals.author.examples": "Проверить на примере",
   "approvals.author.overrideApplied": "Применены правила отдела «{name}»",
-  "approvals.author.overrideHelp": "Выберите отдел, чтобы скопировать текущий маршрут и изменить его отдельно. Ближайший отдел имеет приоритет перед вышестоящим.",
+  "approvals.author.overrideHelp":
+    "Выберите отдел, чтобы скопировать текущий маршрут и изменить его отдельно. Ближайший отдел имеет приоритет перед вышестоящим.",
   "approvals.author.addOverride": "Добавить маршрут отдела",
   "approvals.author.removeOverride": "Удалить исключение отдела",
   "approvals.author.inherited": "Используется основной маршрут.",
@@ -68,10 +71,13 @@ export default {
   "approvals.author.timing": "Срок должен истекать после напоминания.",
   "approvals.author.openRoute": "Изменить шаги в расширенных настройках",
   "approvals.author.insights": "Рекомендации за выбранный период",
-  "approvals.author.backlog": "Просрочено на шаге «{step}» — {count, number}. Проверьте доступность проверяющих и расписание напоминаний.",
-  "approvals.author.returns": "Возвращено по шаблону «{template}» — {count, number}. Проверьте инструкции и обязательные поля.",
+  "approvals.author.backlog":
+    "Просрочено на шаге «{step}» — {count, number}. Проверьте доступность проверяющих и расписание напоминаний.",
+  "approvals.author.returns":
+    "Возвращено по шаблону «{template}» — {count, number}. Проверьте инструкции и обязательные поля.",
   "approvals.author.details": "Поля и правила процесса",
-  "approvals.author.schedule": "Напомнить через {reminder, number} ч. Обработать просрочку через {escalation, number} ч.",
+  "approvals.author.schedule":
+    "Напомнить через {reminder, number} ч. Обработать просрочку через {escalation, number} ч.",
   "approvals.author.awayOn": "Замещение на время отсутствия включено.",
   "approvals.author.awayOff": "Замещение на время отсутствия отключено.",
   "approvals.author.include": "Убрать исключение",
@@ -91,13 +97,18 @@ export default {
   "approvals.author.redo": "Повторить",
   "approvals.author.back": "Вернуться к процессу",
   "approvals.author.guide": "Выберите шаг для редактирования или + для вставки шага здесь.",
-  "approvals.author.help.manager": "Отправить только указанному руководителю. Уровень 1 — прямой руководитель. Уровень 2 пропускает его.",
+  "approvals.author.help.manager":
+    "Отправить только указанному руководителю. Уровень 1 — прямой руководитель. Уровень 2 пропускает его.",
   "approvals.author.help.manager_chain": "Руководители проверяют по очереди до выполнения условия остановки.",
   "approvals.author.help.users": "Выберите конкретных участников. Назначения сохранятся при изменениях в командах.",
-  "approvals.author.help.department_head": "Выберите отдел заявителя или заданный отдел. Проверяет его действующий руководитель.",
-  "approvals.author.help.department_heads": "Выберите минимум два отдела. При выборе родительского отдела дочерние не включаются.",
-  "approvals.author.help.branch": "Проверка идёт сверху вниз. Выполняется только первый подходящий путь. Остальные заявки идут по ветви «Иначе».",
-  "approvals.author.help.organization_head": "Используйте назначенного руководителя бизнеса. Даже с резервным вариантом нужен подходящий проверяющий.",
+  "approvals.author.help.department_head":
+    "Выберите отдел заявителя или заданный отдел. Проверяет его действующий руководитель.",
+  "approvals.author.help.department_heads":
+    "Выберите минимум два отдела. При выборе родительского отдела дочерние не включаются.",
+  "approvals.author.help.branch":
+    "Проверка идёт сверху вниз. Выполняется только первый подходящий путь. Остальные заявки идут по ветви «Иначе».",
+  "approvals.author.help.organization_head":
+    "Используйте назначенного руководителя бизнеса. Даже с резервным вариантом нужен подходящий проверяющий.",
   "approvals.author.help.group": "Использовать активных на момент подачи участников группы.",
   "approvals.author.help.role": "Найти людей с выбранной ролью на момент подачи.",
   "approvals.author.help.template_admins": "Отправить администраторам этого шаблона.",
@@ -109,16 +120,21 @@ export default {
   "approvals.author.headStop": "Остановиться на руководителе отдела",
   "approvals.author.depth": "Целевая глубина (корень — 0)",
   "approvals.author.levels": "Два уровня — прямой руководитель, а затем его руководитель.",
-  "approvals.author.until_title_or_role": "Остановиться на первом руководителе, соответствующем любому выбранному условию должности, роли или начальника отдела.",
+  "approvals.author.until_title_or_role":
+    "Остановиться на первом руководителе, соответствующем любому выбранному условию должности, роли или начальника отдела.",
   "approvals.author.until_department_level": "Идти по дереву отделов к корню, включая целевой уровень.",
-  "approvals.author.until_approval_limit": "Продолжать, пока лимит согласующего не покроет сумму. Проверьте валюты перед публикацией.",
+  "approvals.author.until_approval_limit":
+    "Продолжать, пока лимит согласующего не покроет сумму. Проверьте валюты перед публикацией.",
   "approvals.author.basis": "Сумма из {field} · {currency}",
-  "approvals.author.exceptions": "Нельзя одобрять свои заявки. Конфликт ролей может помешать проверке. Напоминания не принимают решений. Замещение зависит от срока и области делегирования.",
+  "approvals.author.exceptions":
+    "Нельзя одобрять свои заявки. Конфликт ролей может помешать проверке. Напоминания не принимают решений. Замещение зависит от срока и области делегирования.",
   "approvals.author.addCondition": "Добавить условие",
   "approvals.author.assistant": "Создать черновик с помощником",
   "approvals.author.goal": "Опишите, что добавить или изменить",
-  "approvals.author.prompt": "Например, после проверки руководителем добавьте проверку юриста при предоставлении доступа извне.",
-  "approvals.author.notice": "Настроенная модель ИИ получит ваши инструкции, название шаблона, подписи полей и правила проверки. Перед применением проверьте предложения.",
+  "approvals.author.prompt":
+    "Например, после проверки руководителем добавьте проверку юриста при предоставлении доступа извне.",
+  "approvals.author.notice":
+    "Настроенная модель ИИ получит ваши инструкции, название шаблона, подписи полей и правила проверки. Перед применением проверьте предложения.",
   "approvals.author.generate": "Предложить изменения",
   "approvals.author.apply": "Применить к черновику",
   "approvals.author.simulation": "Смоделировать",
@@ -126,7 +142,8 @@ export default {
   "approvals.author.publish": "Подтвердить публикацию",
   "approvals.author.version": "Текущая версия {version, number}. Изменение затронет только новые заявки.",
   "approvals.author.unpublished": "Будет создана первая опубликованная версия. Заявки не отправляются.",
-  "approvals.author.testHelp": "Используются текущие данные организации и заместители. Заявки, задачи и уведомления не создаются.",
+  "approvals.author.testHelp":
+    "Используются текущие данные организации и заместители. Заявки, задачи и уведомления не создаются.",
   "approvals.author.run": "Запустить моделирование",
   "approvals.author.me": "Указать меня заявителем",
   "approvals.author.as": "Пример заявителя",
@@ -172,7 +189,8 @@ export default {
   "approvals.report.stageHint": "Этапы шаблонов по среднему времени до принятия решения.",
   "approvals.report.drill": "Выберите имя, чтобы увидеть доступные вам заявки.",
   "approvals.report.empty": "Нет действий, соответствующих этим фильтрам.",
-  "approvals.report.note": "Доля просроченных считается по ожидающим заявкам, среднее время — по завершённым. Возвраты учитываются один раз на заявку.",
+  "approvals.report.note":
+    "Доля просроченных считается по ожидающим заявкам, среднее время — по завершённым. Возвраты учитываются один раз на заявку.",
   "approvals.report.export": "Экспорт в CSV",
   "approvals.report.save": "Сохранить отчёт",
   "approvals.report.saved": "Сохранённые отчёты",
@@ -183,7 +201,8 @@ export default {
   "approvals.report.off": "Без сводок",
   "approvals.report.weekly": "Еженедельно",
   "approvals.report.monthly": "Ежемесячно",
-  "approvals.report.private": "Отчёт виден только вам. Сводки учитывают ваши текущие права. Оставьте даты пустыми для отчёта за последние 30 дней.",
+  "approvals.report.private":
+    "Отчёт виден только вам. Сводки учитывают ваши текущие права. Оставьте даты пустыми для отчёта за последние 30 дней.",
   "approvals.recordsHint": "Показаны только доступные вам заявки. Аналитика может включать и другие.",
   "approvals.denied": "У вас нет прав на просмотр этого отчёта.",
   "approvals.grouping": "Группировать категории",
@@ -211,14 +230,17 @@ export default {
   "approvals.catalog.usage": "{count, plural, one {# шаблон} few {# шаблона} many {# шаблонов} other {# шаблона}}",
   "approvals.catalog.inactive": "Отключено",
   "approvals.catalog.saved": "Категории обновлены",
-  "approvals.catalog.history": "В заявках сохранится название на момент подачи. Старые заявки без категории останутся без неё.",
+  "approvals.catalog.history":
+    "В заявках сохранится название на момент подачи. Старые заявки без категории останутся без неё.",
   "approvals.catalog.name": "Название категории",
   "approvals.catalog.icon": "Значок",
   "approvals.catalog.merge": "Объединить категорию",
   "approvals.catalog.disable": "Отключить",
   "approvals.catalog.enable": "Включить",
-  "approvals.catalog.inUse": "Шаблонов в категории — {count, number}. Перенесите их или объедините категорию перед отключением.",
-  "approvals.catalog.mergeHint": "Объедините «{name}» с другой категорией, перенеся туда шаблоны ({count, number}). Новые заявки и сводные отчёты используют целевую категорию. Отменить действие нельзя.",
+  "approvals.catalog.inUse":
+    "Шаблонов в категории — {count, number}. Перенесите их или объедините категорию перед отключением.",
+  "approvals.catalog.mergeHint":
+    "Объедините «{name}» с другой категорией, перенеся туда шаблоны ({count, number}). Новые заявки и сводные отчёты используют целевую категорию. Отменить действие нельзя.",
   "approvals.catalog.target": "Объединить с",
   "approvals.catalog.choose": "Выбрать категорию",
   "approvals.catalog.confirmDisable": "Скрыть «{name}» для новых заявок? В отчётах категория останется доступной.",
@@ -270,7 +292,8 @@ export default {
   "approvals.routing.up": "Переместить вверх",
   "approvals.routing.down": "Переместить вниз",
   "approvals.routing.test": "Проверить маршрут",
-  "approvals.routing.sample": "Введите примеры значений для проверки порядка. Имена и исключения определятся при запуске заявки.",
+  "approvals.routing.sample":
+    "Введите примеры значений для проверки порядка. Имена и исключения определятся при запуске заявки.",
   "approvals.routing.empty": "Этим значениям не соответствует ни один шаг проверки.",
   "approvals.routing.sequence": "Руководитель, затем начальник отдела",
   "approvals.routing.method": "Кто проверяет заявку?",
@@ -308,7 +331,8 @@ export default {
   "approvals.cover.source": "Открыть согласованный отпуск",
   "approvals.progress.notes": "Сведения о маршруте",
   "approvals.cover.title": "Передать согласования на время отпуска",
-  "approvals.cover.hint": "После согласования заместитель обрабатывает поступившие за эти даты заявки. Ваш отпуск согласуется обычным порядком.",
+  "approvals.cover.hint":
+    "После согласования заместитель обрабатывает поступившие за эти даты заявки. Ваш отпуск согласуется обычным порядком.",
   "approvals.cover.limit": "Только выбранные шаблоны",
   "approvals.cover.transfer": "Включить заявки, ожидающие моего решения",
   "approvals.cover.choose": "Выберите хотя бы один шаблон.",
@@ -349,7 +373,8 @@ export default {
   "approvals.materials.hiddenFile": "Файл ограничен или недоступен",
   "approvals.materials.hiddenRequest": "Согласование ограничено или недоступно",
   "approvals.materials.access": "Файлы и связанные согласования сохраняют настройки доступа.",
-  "approvals.materials.driveAccess": "Перед отправкой проверяется доступ к файлам. Права для связанных согласований сохраняются.",
+  "approvals.materials.driveAccess":
+    "Перед отправкой проверяется доступ к файлам. Права для связанных согласований сохраняются.",
   "approvals.designer.chooseUser": "Выберите хотя бы одного согласующего.",
   "approvals.target.users": "Отдельные пользователи",
   "approvals.detail.openReference": "Открыть согласование по ссылке",
@@ -369,7 +394,8 @@ export default {
   "approvals.draft.branch": "Условная ветвь",
   "approvals.draft.escalated": "Согласование на высшем уровне",
   "approvals.new.openTemplates": "Перейти к шаблонам",
-  "approvals.new.askAdmin": "Нет опубликованных шаблонов. Перед созданием заявки попросите администратора опубликовать шаблон.",
+  "approvals.new.askAdmin":
+    "Нет опубликованных шаблонов. Перед созданием заявки попросите администратора опубликовать шаблон.",
   "approvals.loading": "Загрузка согласований…",
   "approvals.yes": "Да",
   "approvals.no": "Нет",
@@ -512,7 +538,8 @@ export default {
   "approvals.form.previousSection": "Предыдущий раздел",
   "approvals.form.nextSection": "Следующий раздел",
   "approvals.new.title": "Новая заявка на согласование",
-  "approvals.new.noTemplates": "Нет опубликованных шаблонов согласования. Сначала опубликуйте шаблон в разделе «Шаблоны».",
+  "approvals.new.noTemplates":
+    "Нет опубликованных шаблонов согласования. Сначала опубликуйте шаблон в разделе «Шаблоны».",
   "approvals.new.template": "Шаблон согласования",
   "approvals.new.customTitle": "Название заявки",
   "approvals.new.customTitlePlaceholder": "Оставьте пустым для создания по шаблону и форме",
@@ -612,7 +639,8 @@ export default {
   "approvals.designer.condValue": "Пороговое значение",
   "approvals.designer.specialCasesHeading": "Особые случаи и политика SLA",
   "approvals.designer.reportingHeading": "Смарт-таблица отчётов только для чтения (необязательно)",
-  "approvals.designer.reportingHelp": "Записи согласований остаются в отдельном хранилище со строгим контролем доступа к каждой записи. Для панелей можно синхронизировать сводку только для чтения со смарт-таблицей Base, принадлежащей администратору.",
+  "approvals.designer.reportingHelp":
+    "Записи согласований остаются в отдельном хранилище со строгим контролем доступа к каждой записи. Для панелей можно синхронизировать сводку только для чтения со смарт-таблицей Base, принадлежащей администратору.",
   "approvals.designer.reportingFileId": "ID файла смарт-таблицы Base",
   "approvals.designer.reportingTableId": "ID таблицы (необязательно)",
   "approvals.designer.syncNow": "Синхронизировать отчёты сейчас",
@@ -644,7 +672,8 @@ export default {
   "approvals.delegation.title": "Делегирование согласований",
   "approvals.delegation.awayTab": "Заместитель на время отсутствия",
   "approvals.delegation.agentTab": "Личный агент (AX1)",
-  "approvals.delegation.awayHelp": "Передавайте коллеге заявки, поступившие в ваше отсутствие. Его решения будут записаны как принятые от вашего имени.",
+  "approvals.delegation.awayHelp":
+    "Передавайте коллеге заявки, поступившие в ваше отсутствие. Его решения будут записаны как принятые от вашего имени.",
   "approvals.delegation.delegatePerson": "Заместитель",
   "approvals.delegation.delegatePlaceholder": "Найдите коллегу, который вас заменит…",
   "approvals.delegation.startDate": "Дата начала",
@@ -654,7 +683,8 @@ export default {
   "approvals.delegation.clear": "Убрать заместителя",
   "approvals.delegation.saved": "Заместитель на время отсутствия сохранён.",
   "approvals.delegation.cleared": "Заместитель на время отсутствия удалён.",
-  "approvals.delegation.agentHelp": "По умолчанию ИИ-агенты не могут одобрять или отклонять заявки. Явно делегируйте полномочия здесь для каждого шаблона, только если хотите поручить личному Workspace Agent решения по конкретным заявкам с низким риском.",
+  "approvals.delegation.agentHelp":
+    "По умолчанию ИИ-агенты не могут одобрять или отклонять заявки. Явно делегируйте полномочия здесь для каждого шаблона, только если хотите поручить личному Workspace Agent решения по конкретным заявкам с низким риском.",
   "approvals.delegation.allowApprove": "Разрешить одобрение",
   "approvals.delegation.allowDecline": "Разрешить отклонение",
   "approvals.delegation.maxAmount": "Максимальная сумма",
@@ -667,5 +697,6 @@ export default {
   "approvals.aiDisclosure.badge": "Создано ИИ",
   "approvals.app.approvals.name": "Согласования",
   "approvals.app.approvals.launcher": "Центр согласований",
-  "approvals.app.approvals.description": "Проверяйте и отслеживайте запросы на согласование, настраивайте шаблоны, условные маршруты и цепочки делегирования полномочий (DoA)."
+  "approvals.app.approvals.description":
+    "Проверяйте и отслеживайте запросы на согласование, настраивайте шаблоны, условные маршруты и цепочки делегирования полномочий (DoA).",
 };

@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  extractResourceLinks,
-  matchResourceLink,
-  sanitizeResolvedCard,
-  type ResolvedCard,
-  type ResourceLinkDeclaration,
-} from "./resource-links.ts";
+import { extractResourceLinks, matchResourceLink, sanitizeResolvedCard } from "./resource-links.ts";
+import type { ResolvedCard, ResourceLinkDeclaration } from "./resource-links.ts";
 
 const declarations: ResourceLinkDeclaration[] = [
   {
@@ -67,7 +62,12 @@ test("matchResourceLink recognizes deployment links, share links, and target par
     ref: { workspace: "org-1", type: "drive.folder", id: "fld-3" },
   });
 
-  const msg = matchResourceLink("https://workspace.example.com/#/chat/conv-1/t/root-5/m/msg-9", origin, declarations, "org-1");
+  const msg = matchResourceLink(
+    "https://workspace.example.com/#/chat/conv-1/t/root-5/m/msg-9",
+    origin,
+    declarations,
+    "org-1",
+  );
   assert.deepEqual(msg, {
     url: "https://workspace.example.com/#/chat/conv-1/t/root-5/m/msg-9",
     module: "chat",
@@ -98,7 +98,10 @@ test("extractResourceLinks handles plain text, markdown links, deduplication, an
   ].join(" ");
   const links = extractResourceLinks(text, origin, declarations, { workspace: "org-1" });
   assert.equal(links.length, 5);
-  assert.deepEqual(links.map((l) => l.ref.id), ["f1", "f2", "f3", "f4", "f5"]);
+  assert.deepEqual(
+    links.map((l) => l.ref.id),
+    ["f1", "f2", "f3", "f4", "f5"],
+  );
   assert.deepEqual(links[0]!.target, { range: "A1:C5" });
 });
 
@@ -118,6 +121,13 @@ test("sanitizeResolvedCard strips all private metadata from restricted cards", (
 });
 
 test("a link in a sentence of Chinese ends before its comma", () => {
-  const found = extractResourceLinks("\u89c1 https://work.example.test/#/file/f1\uff0c\u8bf7\u770b\u3002", "https://work.example.test", declarations);
-  assert.deepEqual(found.map(link => [link.url, link.ref.id]), [["https://work.example.test/#/file/f1", "f1"]]);
+  const found = extractResourceLinks(
+    "\u89c1 https://work.example.test/#/file/f1\uff0c\u8bf7\u770b\u3002",
+    "https://work.example.test",
+    declarations,
+  );
+  assert.deepEqual(
+    found.map((link) => [link.url, link.ref.id]),
+    [["https://work.example.test/#/file/f1", "f1"]],
+  );
 });

@@ -1,11 +1,12 @@
+import { fileTypeOf } from "@open-workspace/core/file-query";
 /*
  * What the shared picker shows on each tab and what it lets be chosen (OD3, decision 0093, point 5), apart from how it
  * is drawn, so that the rules are tested without a browser. The contract of the options is core's
  * (platform/core/src/file-sending.ts).
  */
 import type { FilePickerOptions } from "@open-workspace/core/file-sending";
-import { fileTypeOf } from "@open-workspace/core/file-query";
-import { isContainer, trashedIds, type FileAccess, type WorkspaceFile as Entry } from "@open-workspace/core/files";
+import { isContainer, trashedIds } from "@open-workspace/core/files";
+import type { FileAccess, WorkspaceFile as Entry } from "@open-workspace/core/files";
 
 /** A file as the page has it (model.ts): from the server, with whose it is and whether it was shared. */
 type WorkspaceFile = Entry & Partial<FileAccess>;
@@ -13,7 +14,7 @@ const isMine = (file: WorkspaceFile) => file.owner?.me ?? true;
 
 /** The tabs, in Google's picker's order, Upload last. */
 export const PICKER_TABS = ["recent", "mine", "shared", "drives", "upload"] as const;
-export type PickerTab = typeof PICKER_TABS[number];
+export type PickerTab = (typeof PICKER_TABS)[number];
 
 /** Why a row cannot be chosen, when it cannot. */
 export type Unchoosable = "protected" | "kind" | "limit" | "already";
@@ -25,18 +26,31 @@ export function usable(files: readonly WorkspaceFile[]): WorkspaceFile[] {
 }
 
 export function acceptsMedia(mediaType: string | undefined, types?: readonly string[]): boolean {
-  return !types?.length || Boolean(mediaType && types.some((type) => type.endsWith("/*") ? mediaType.startsWith(type.slice(0, -1)) : type === mediaType));
+  return (
+    !types?.length ||
+    Boolean(
+      mediaType &&
+      types.some((type) => (type.endsWith("/*") ? mediaType.startsWith(type.slice(0, -1)) : type === mediaType)),
+    )
+  );
 }
 
 /** Whether a file is of a kind the app takes. Folders are taken only with `folders`, shared drives never. */
 export function offered(file: WorkspaceFile, options: FilePickerOptions): boolean {
   if (file.kind === "project") return false;
   if (file.kind === "folder") return Boolean(options.folders);
-  return (!options.kinds?.length || options.kinds.includes(file.kind)) && (file.kind === "image" && options.kinds?.includes("image") || acceptsMedia(file.mediaType, options.mediaTypes));
+  return (
+    (!options.kinds?.length || options.kinds.includes(file.kind)) &&
+    ((file.kind === "image" && options.kinds?.includes("image")) || acceptsMedia(file.mediaType, options.mediaTypes))
+  );
 }
 
 /** Why a file cannot be chosen now, or undefined when it can. */
-export function unchoosable(file: WorkspaceFile, options: FilePickerOptions, chosen: readonly string[]): Unchoosable | undefined {
+export function unchoosable(
+  file: WorkspaceFile,
+  options: FilePickerOptions,
+  chosen: readonly string[],
+): Unchoosable | undefined {
   if (options.already?.includes(file.id)) return "already";
   if (!offered(file, options)) return "kind";
   if (file.protected && !options.protectedFiles) return "protected";
@@ -49,7 +63,9 @@ export function unchoosable(file: WorkspaceFile, options: FilePickerOptions, cho
  * next, so it takes none of the room.
  */
 export function remaining(options: FilePickerOptions, chosen: readonly string[]): number | undefined {
-  return options.limit === undefined ? undefined : Math.max(0, options.limit - (options.already?.length ?? 0) - (options.multiple ? chosen.length : 0));
+  return options.limit === undefined
+    ? undefined
+    : Math.max(0, options.limit - (options.already?.length ?? 0) - (options.multiple ? chosen.length : 0));
 }
 
 /** How many of the files brought from the device are taken: one, or what the limit leaves beside those chosen. */
@@ -61,11 +77,16 @@ export function room(options: FilePickerOptions, chosen: readonly string[], brou
 export function moved(key: string, current: number, count: number): number | undefined {
   if (!count) return undefined;
   switch (key) {
-    case "ArrowDown": return Math.min(current + 1, count - 1);
-    case "ArrowUp": return Math.max(current - 1, 0);
-    case "Home": return 0;
-    case "End": return count - 1;
-    default: return undefined;
+    case "ArrowDown":
+      return Math.min(current + 1, count - 1);
+    case "ArrowUp":
+      return Math.max(current - 1, 0);
+    case "Home":
+      return 0;
+    case "End":
+      return count - 1;
+    default:
+      return undefined;
   }
 }
 
@@ -79,12 +100,13 @@ export function toggle(chosen: readonly string[], id: string, options: FilePicke
 const newest = (file: WorkspaceFile) => file.openedAt ?? file.savedAt ?? file.modifiedAt ?? 0;
 const byName = (left: WorkspaceFile, right: WorkspaceFile) => left.name.localeCompare(right.name);
 /** Folders first, then by name, as Drive lists a folder. */
-const inFolderOrder = (left: WorkspaceFile, right: WorkspaceFile) => Number(right.kind === "folder") - Number(left.kind === "folder") || byName(left, right);
+const inFolderOrder = (left: WorkspaceFile, right: WorkspaceFile) =>
+  Number(right.kind === "folder") - Number(left.kind === "folder") || byName(left, right);
 
 /** Filter before taking the recent-file limit. Keep containers navigable when browsing a place. */
 export function filterByType(files: WorkspaceFile[], type: string | undefined, searching: boolean) {
   if (!type) return files;
-  return files.filter(file => isContainer(file.kind) ? !searching : fileTypeOf(file) === type);
+  return files.filter((file) => (isContainer(file.kind) ? !searching : fileTypeOf(file) === type));
 }
 
 /**
@@ -93,20 +115,54 @@ export function filterByType(files: WorkspaceFile[], type: string | undefined, s
  * on its own; Shared drives the drives, then what is in the one open. Folders stay to be opened even where they cannot
  * be chosen; other kinds the app does not take are left out.
  */
-export function rowsOf(tab: Exclude<PickerTab, "upload">, files: readonly WorkspaceFile[], options: FilePickerOptions, folder?: string): WorkspaceFile[] {
+export function rowsOf(
+  tab: Exclude<PickerTab, "upload">,
+  files: readonly WorkspaceFile[],
+  options: FilePickerOptions,
+  folder?: string,
+): WorkspaceFile[] {
   const shown = (file: WorkspaceFile) => file.kind === "folder" || file.kind === "project" || offered(file, options);
-  if (folder !== undefined) return files.filter((file) => file.parentId === folder && file.kind !== "project" && shown(file)).sort(inFolderOrder);
+  if (folder !== undefined)
+    return files
+      .filter((file) => file.parentId === folder && file.kind !== "project" && shown(file))
+      .sort(inFolderOrder);
   switch (tab) {
-    case "recent": return files.filter((file) => !isContainer(file.kind) && offered(file, options)).sort((left, right) => newest(right) - newest(left)).slice(0, 50);
-    case "mine": return files.filter((file) => file.parentId === null && file.kind !== "project" && !file.shared && !file.driveId && isMine(file) && shown(file)).sort(inFolderOrder);
-    case "shared": return files.filter((file) => file.shared && file.kind !== "project" && shown(file)).sort((left, right) => newest(right) - newest(left));
-    case "drives": return files.filter((file) => file.kind === "project").sort(byName);
+    case "recent":
+      return files
+        .filter((file) => !isContainer(file.kind) && offered(file, options))
+        .sort((left, right) => newest(right) - newest(left))
+        .slice(0, 50);
+    case "mine":
+      return files
+        .filter(
+          (file) =>
+            file.parentId === null &&
+            file.kind !== "project" &&
+            !file.shared &&
+            !file.driveId &&
+            isMine(file) &&
+            shown(file),
+        )
+        .sort(inFolderOrder);
+    case "shared":
+      return files
+        .filter((file) => file.shared && file.kind !== "project" && shown(file))
+        .sort((left, right) => newest(right) - newest(left));
+    case "drives":
+      return files.filter((file) => file.kind === "project").sort(byName);
   }
 }
 
 /** What a search finds, in every tab at once: all files and folders whose names match, the newest first. */
-export function found(files: readonly WorkspaceFile[], options: FilePickerOptions, matches: (name: string) => boolean): WorkspaceFile[] {
-  return files.filter((file) => file.kind !== "project" && (offered(file, options) || file.kind === "folder") && matches(file.name))
+export function found(
+  files: readonly WorkspaceFile[],
+  options: FilePickerOptions,
+  matches: (name: string) => boolean,
+): WorkspaceFile[] {
+  return files
+    .filter(
+      (file) => file.kind !== "project" && (offered(file, options) || file.kind === "folder") && matches(file.name),
+    )
     .sort((left, right) => newest(right) - newest(left));
 }
 
@@ -142,7 +198,8 @@ export function trail(files: readonly WorkspaceFile[], folder: string | undefine
 }
 
 /** Whether Upload is offered: the app named a folder, and it takes uploads. */
-export const uploads = (options: FilePickerOptions, hasFolder: boolean) => hasFolder && (!options.kinds?.length || options.kinds.includes("upload"));
+export const uploads = (options: FilePickerOptions, hasFolder: boolean) =>
+  hasFolder && (!options.kinds?.length || options.kinds.includes("upload"));
 
 /** Whether a request failed on its way, so that the error's words are the browser's own and not a sentence of the server. */
 export const unreached = (error: unknown) => error instanceof TypeError || error instanceof DOMException;

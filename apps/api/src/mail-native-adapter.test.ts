@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { rm } from "node:fs/promises";
-import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer as createHttpServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { test, type TestContext } from "node:test";
-import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  dynamicSelfHostedOutbound, nativeClient, nativeOutbound, nativeProvider,
-} from "@open-workspace/mail-server";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import type { WorkspaceError } from "@open-workspace/core/errors";
+import { dynamicSelfHostedOutbound, nativeClient, nativeOutbound, nativeProvider } from "@open-workspace/mail-server";
 import { memoryMail } from "@open-workspace/mail-server/memory";
 import { mailSettingsOf } from "@open-workspace/mail-server/settings";
 
@@ -27,11 +27,37 @@ interface RecordedRequest {
   body: string;
 }
 
-function createMockNativeServer(context: TestContext, opts: { listen: { port?: number; host?: string; path?: string } }) {
+function createMockNativeServer(
+  context: TestContext,
+  opts: { listen: { port?: number; host?: string; path?: string } },
+) {
   const requests: RecordedRequest[] = [];
-  const mailboxes = new Map<string, { id: string; address: string; name: string; kind: string; status: string; quotaMb: number }>([
-    ["alice@openworkspace.test", { id: "mb-alice", address: "alice@openworkspace.test", name: "Alice", kind: "personal", status: "active", quotaMb: 5120 }],
-    ["bob@openworkspace.test", { id: "mb-bob", address: "bob@openworkspace.test", name: "Bob", kind: "personal", status: "active", quotaMb: 5120 }],
+  const mailboxes = new Map<
+    string,
+    { id: string; address: string; name: string; kind: string; status: string; quotaMb: number }
+  >([
+    [
+      "alice@openworkspace.test",
+      {
+        id: "mb-alice",
+        address: "alice@openworkspace.test",
+        name: "Alice",
+        kind: "personal",
+        status: "active",
+        quotaMb: 5120,
+      },
+    ],
+    [
+      "bob@openworkspace.test",
+      {
+        id: "mb-bob",
+        address: "bob@openworkspace.test",
+        name: "Bob",
+        kind: "personal",
+        status: "active",
+        quotaMb: 5120,
+      },
+    ],
   ]);
   const domains = new Set<string>(["openworkspace.test"]);
   const aliases = new Map<string, string>();
@@ -44,12 +70,13 @@ function createMockNativeServer(context: TestContext, opts: { listen: { port?: n
   let healthOk = true;
   let forceConflict = false;
 
-  const readBody = (req: IncomingMessage) => new Promise<string>((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    req.on("data", (c: Buffer) => chunks.push(c));
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-    req.on("error", reject);
-  });
+  const readBody = (req: IncomingMessage) =>
+    new Promise<string>((resolve, reject) => {
+      const chunks: Buffer[] = [];
+      req.on("data", (c: Buffer) => chunks.push(c));
+      req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+      req.on("error", reject);
+    });
 
   const server = createHttpServer(async (req, res) => {
     const rawUrl = req.url ?? "/";
@@ -95,16 +122,22 @@ function createMockNativeServer(context: TestContext, opts: { listen: { port?: n
     if (method === "GET" && path === "/internal/v1/mailboxes") {
       const addr = parsed.searchParams.get("address")?.toLowerCase();
       const kind = parsed.searchParams.get("kind")?.toLowerCase();
-      const list = [...mailboxes.values()].filter((m) =>
-        (!addr || m.address === addr || aliases.get(addr) === m.address)
-        && (!kind || m.kind === kind),
+      const list = [...mailboxes.values()].filter(
+        (m) => (!addr || m.address === addr || aliases.get(addr) === m.address) && (!kind || m.kind === kind),
       );
       return json(200, { mailboxes: list });
     }
     if (method === "POST" && path === "/internal/v1/mailboxes") {
       const data = JSON.parse(bodyText) as { address: string; name?: string; kind?: string };
       const addr = data.address.toLowerCase();
-      const created = { id: `mb-${addr}`, address: addr, name: data.name ?? addr, kind: data.kind ?? "personal", status: "active", quotaMb: 5120 };
+      const created = {
+        id: `mb-${addr}`,
+        address: addr,
+        name: data.name ?? addr,
+        kind: data.kind ?? "personal",
+        status: "active",
+        quotaMb: 5120,
+      };
       mailboxes.set(addr, created);
       return json(200, created);
     }
@@ -166,7 +199,12 @@ function createMockNativeServer(context: TestContext, opts: { listen: { port?: n
       if (method === "GET") return json(200, vacationState);
       if (method === "PUT") {
         const data = JSON.parse(bodyText) as { enabled: boolean; subject?: string; textBody?: string };
-        vacationState = { version: vacationState.version + 1, enabled: data.enabled, subject: data.subject ?? "", textBody: data.textBody ?? "" };
+        vacationState = {
+          version: vacationState.version + 1,
+          enabled: data.enabled,
+          subject: data.subject ?? "",
+          textBody: data.textBody ?? "",
+        };
         return json(200, vacationState);
       }
     }
@@ -183,20 +221,22 @@ function createMockNativeServer(context: TestContext, opts: { listen: { port?: n
     const searchMatch = /^\/internal\/v1\/mailboxes\/([^/]+)\/search$/.exec(path);
     if (method === "GET" && searchMatch) {
       return json(200, {
-        messages: [{
-          id: "msg-1",
-          threadId: "thr-1",
-          subject: "Hello from Native",
-          from: { email: "bob@openworkspace.test", name: "Bob" },
-          to: [{ email: "alice@openworkspace.test" }],
-          receivedAt: 1700000000000,
-          snippet: "Body snippet",
-          unread: true,
-          starred: false,
-          hasAttachments: false,
-          labels: [],
-          folder: "inbox",
-        }],
+        messages: [
+          {
+            id: "msg-1",
+            threadId: "thr-1",
+            subject: "Hello from Native",
+            from: { email: "bob@openworkspace.test", name: "Bob" },
+            to: [{ email: "alice@openworkspace.test" }],
+            receivedAt: 1700000000000,
+            snippet: "Body snippet",
+            unread: true,
+            starred: false,
+            hasAttachments: false,
+            labels: [],
+            folder: "inbox",
+          },
+        ],
         total: 1,
         position: 0,
       });
@@ -232,28 +272,30 @@ function createMockNativeServer(context: TestContext, opts: { listen: { port?: n
       return json(200, {
         threadId: decodeURIComponent(threadMatch[2]!),
         subject: "Hello from Native",
-        messages: [{
-          id: "msg-1",
-          threadId: decodeURIComponent(threadMatch[2]!),
-          messageId: "<mid-1@openworkspace.test>",
-          subject: "Hello from Native",
-          from: [{ email: "bob@openworkspace.test", name: "Bob" }],
-          to: [{ email: "alice@openworkspace.test" }],
-          cc: [],
-          bcc: [],
-          replyTo: [],
-          receivedAt: 1700000000000,
-          sentAt: 1700000000000,
-          preview: "Hello text",
-          bodyText: "Hello text",
-          isSeen: false,
-          isFlagged: false,
-          isDraft: false,
-          hasAttachment: false,
-          folderIds: ["f-inbox"],
-          labels: [],
-          attachments: [],
-        }],
+        messages: [
+          {
+            id: "msg-1",
+            threadId: decodeURIComponent(threadMatch[2]!),
+            messageId: "<mid-1@openworkspace.test>",
+            subject: "Hello from Native",
+            from: [{ email: "bob@openworkspace.test", name: "Bob" }],
+            to: [{ email: "alice@openworkspace.test" }],
+            cc: [],
+            bcc: [],
+            replyTo: [],
+            receivedAt: 1700000000000,
+            sentAt: 1700000000000,
+            preview: "Hello text",
+            bodyText: "Hello text",
+            isSeen: false,
+            isFlagged: false,
+            isDraft: false,
+            hasAttachment: false,
+            folderIds: ["f-inbox"],
+            labels: [],
+            attachments: [],
+          },
+        ],
       });
     }
     const foldersMatch = /^\/internal\/v1\/mailboxes\/([^/]+)\/folders$/.exec(path);
@@ -263,7 +305,7 @@ function createMockNativeServer(context: TestContext, opts: { listen: { port?: n
           { id: "f-inbox", name: "Inbox", role: "inbox", unreadCount: 1, totalCount: 3 },
           { id: "f-sent", name: "Sent", role: "sent", unreadCount: 0, totalCount: 1 },
           { id: "f-drafts", name: "Drafts", role: "drafts", unreadCount: 0, totalCount: 0 },
-          ...([...labels.values()].map((l) => ({ id: l.id, name: l.name, unreadCount: 0, totalCount: 0 }))),
+          ...[...labels.values()].map((l) => ({ id: l.id, name: l.name, unreadCount: 0, totalCount: 0 })),
         ],
       });
     }
@@ -304,7 +346,13 @@ function createMockNativeServer(context: TestContext, opts: { listen: { port?: n
     }
     const sendMatch = /^\/internal\/v1\/mailboxes\/([^/]+)\/send$/.exec(path);
     if (method === "POST" && sendMatch) {
-      return json(200, { id: "msg-sent-1", messageId: "rfc-sent-1", submission: "sub-1", envId: "env-1", queued: true });
+      return json(200, {
+        id: "msg-sent-1",
+        messageId: "rfc-sent-1",
+        submission: "sub-1",
+        envId: "env-1",
+        queued: true,
+      });
     }
     if (method === "GET" && path === "/internal/v1/delivery") {
       const sendId = parsed.searchParams.get("sendId") ?? "sub-1";
@@ -331,11 +379,13 @@ function createMockNativeServer(context: TestContext, opts: { listen: { port?: n
         });
       }
       return json(200, {
-        items: [{
-          sendId,
-          state: "delivered",
-          recipients: [{ recipient: "bob@openworkspace.test", status: "delivered", host: "mx.local" }],
-        }],
+        items: [
+          {
+            sendId,
+            state: "delivered",
+            recipients: [{ recipient: "bob@openworkspace.test", status: "delivered", host: "mx.local" }],
+          },
+        ],
       });
     }
     const rawMatch = /^\/internal\/v1\/mailboxes\/([^/]+)\/messages\/([^/]+)\/raw$/.exec(path);
@@ -363,9 +413,10 @@ function createMockNativeServer(context: TestContext, opts: { listen: { port?: n
     server.on("error", reject);
     server.listen(opts.listen, () => {
       const addr = server.address();
-      const url = typeof addr === "string"
-        ? `unix://${addr}`
-        : `http://${addr!.address === "::" ? "127.0.0.1" : addr!.address}:${addr!.port}`;
+      const url =
+        typeof addr === "string"
+          ? `unix://${addr}`
+          : `http://${addr!.address === "::" ? "127.0.0.1" : addr!.address}:${addr!.port}`;
       resolve({
         url,
         requests,
@@ -374,8 +425,12 @@ function createMockNativeServer(context: TestContext, opts: { listen: { port?: n
             client.write(`event: arrived\ndata: ${JSON.stringify(payload)}\n\n`);
           }
         },
-        setHealth: (ok) => { healthOk = ok; },
-        triggerNextConflict: () => { forceConflict = true; },
+        setHealth: (ok) => {
+          healthOk = ok;
+        },
+        triggerNextConflict: () => {
+          forceConflict = true;
+        },
       });
     });
   });
@@ -384,10 +439,7 @@ function createMockNativeServer(context: TestContext, opts: { listen: { port?: n
 test("nativeClient & nativeProvider over HTTP support full mailbox CRUD, SSE watchInbox, errors, and outbound", async (t) => {
   const mock = await createMockNativeServer(t, { listen: { host: "127.0.0.1", port: 0 } });
   const repository = memoryMail();
-  const provider = nativeProvider(
-    async () => ({ url: mock.url, secret: SECRET }),
-    { repository },
-  );
+  const provider = nativeProvider(async () => ({ url: mock.url, secret: SECRET }), { repository });
 
   // Health & state
   const state = await provider.state("ws-1");
@@ -402,16 +454,25 @@ test("nativeClient & nativeProvider over HTTP support full mailbox CRUD, SSE wat
   const client = await provider.client("ws-1");
 
   // Every call sends Authorization Bearer + X-Workspace-Id + X-Request-Id
-  assert.ok(mock.requests.some((r) =>
-    r.headers.authorization === `Bearer ${SECRET}`
-    && r.headers["x-workspace-id"] === "ws-1"
-    && typeof r.headers["x-request-id"] === "string",
-  ));
+  assert.ok(
+    mock.requests.some(
+      (r) =>
+        r.headers.authorization === `Bearer ${SECRET}` &&
+        r.headers["x-workspace-id"] === "ws-1" &&
+        typeof r.headers["x-request-id"] === "string",
+    ),
+  );
 
   // Domains, accounts, aliases, shared mailboxes
-  assert.equal((await client.domains()).some((d) => d.name === "openworkspace.test"), true);
+  assert.equal(
+    (await client.domains()).some((d) => d.name === "openworkspace.test"),
+    true,
+  );
   await client.ensureDomain("acme.test");
-  assert.equal((await client.domains()).some((d) => d.name === "acme.test"), true);
+  assert.equal(
+    (await client.domains()).some((d) => d.name === "acme.test"),
+    true,
+  );
   await client.createUserMailbox("carol@acme.test", "Carol");
   assert.equal(await client.hasMailbox("carol@acme.test"), true);
   await client.setAlias("carol@acme.test", "info@acme.test", true);
@@ -437,25 +498,45 @@ test("nativeClient & nativeProvider over HTTP support full mailbox CRUD, SSE wat
   await provider.deleteLabel!("ws-1", { address: "alice@openworkspace.test" }, lbl.id);
 
   await provider.mark("ws-1", { address: "alice@openworkspace.test" }, ["msg-1"], true);
-  await provider.star!("ws-1", { address: "alice@openworkspace.test" }, "msg-1", async (_starred, set) => { await set(true); });
+  await provider.star!("ws-1", { address: "alice@openworkspace.test" }, "msg-1", async (_starred, set) => {
+    await set(true);
+  });
   await provider.move!("ws-1", { address: "alice@openworkspace.test" }, ["msg-1"], "archive");
 
-  const draft = await provider.saveDraft!("ws-1", { address: "alice@openworkspace.test" }, {
-    messageId: "draft-mid-1",
-    from: "alice@openworkspace.test",
-    to: ["bob@openworkspace.test"], subject: "Draft", text: "Hello",
-    attachments: [{ name: "note.txt", type: "text/plain", bytes: new Uint8Array([1, 2, 3, 4, 5]) }],
-  });
+  const draft = await provider.saveDraft!(
+    "ws-1",
+    { address: "alice@openworkspace.test" },
+    {
+      messageId: "draft-mid-1",
+      from: "alice@openworkspace.test",
+      to: ["bob@openworkspace.test"],
+      subject: "Draft",
+      text: "Hello",
+      attachments: [{ name: "note.txt", type: "text/plain", bytes: new Uint8Array([1, 2, 3, 4, 5]) }],
+    },
+  );
   assert.equal(draft.id, "draft-1");
   await provider.discardDraft!("ws-1", { address: "alice@openworkspace.test" }, draft.id);
 
-  const blobBytes = await provider.download("ws-1", { address: "alice@openworkspace.test" }, { blobId: "b-1", name: "a.bin", type: "application/octet-stream", size: 16 });
+  const blobBytes = await provider.download(
+    "ws-1",
+    { address: "alice@openworkspace.test" },
+    { blobId: "b-1", name: "a.bin", type: "application/octet-stream", size: 16 },
+  );
   assert.equal(Buffer.from(blobBytes).toString("utf8"), "attachment-bytes");
 
-  const sent = await provider.send("ws-1", { address: "alice@openworkspace.test" }, {
-    send: "send-1", messageId: "mid-1", from: "alice@openworkspace.test",
-    to: ["bob@openworkspace.test"], subject: "Hi", text: "Hello Bob",
-  });
+  const sent = await provider.send(
+    "ws-1",
+    { address: "alice@openworkspace.test" },
+    {
+      send: "send-1",
+      messageId: "mid-1",
+      from: "alice@openworkspace.test",
+      to: ["bob@openworkspace.test"],
+      subject: "Hi",
+      text: "Hello Bob",
+    },
+  );
   assert.equal(sent.submission, "sub-1");
   const delivery = await provider.delivery!("ws-1", { address: "alice@openworkspace.test" }, "sub-1");
   assert.equal(delivery?.[0]?.status, "delivered");
@@ -471,14 +552,25 @@ test("nativeClient & nativeProvider over HTTP support full mailbox CRUD, SSE wat
   // Signature, vacation, inbound, import, welcome, retainedAccess, submitOwn, dkimRecords
   const sig = await (await client.signature("alice@openworkspace.test")).set("sig-1", "Best,\nAlice", async () => {});
   assert.equal(sig.text, "Best,\nAlice");
-  const vac = await (await client.vacation("alice@openworkspace.test")).update(
-    { mailbox: "alice@openworkspace.test", expectedState: "1", enabled: true, message: { subject: "OOO", text: "Away" } },
+  const vac = await (
+    await client.vacation("alice@openworkspace.test")
+  ).update(
+    {
+      mailbox: "alice@openworkspace.test",
+      expectedState: "1",
+      enabled: true,
+      message: { subject: "OOO", text: "Away" },
+    },
     async () => {},
   );
   assert.equal(vac.enabled, true);
 
   const inbound = await client.deliverInbound("alice@openworkspace.test", {
-    from: "bob@openworkspace.test", to: ["alice@openworkspace.test"], subject: "Inbound", text: "Yo", folder: "inbox",
+    from: "bob@openworkspace.test",
+    to: ["alice@openworkspace.test"],
+    subject: "Inbound",
+    text: "Yo",
+    folder: "inbox",
   });
   assert.equal(inbound.id, "msg-inbound-1");
   const target = await client.importTarget("alice@openworkspace.test");
@@ -492,7 +584,12 @@ test("nativeClient & nativeProvider over HTTP support full mailbox CRUD, SSE wat
     text: "Imported message body",
     receivedAt: new Date().toISOString(),
   });
-  await client.welcomeLocal("alice@openworkspace.test", "welcome-1", { subject: "Welcome", text: "Hello", language: "en-US" }, false);
+  await client.welcomeLocal(
+    "alice@openworkspace.test",
+    "welcome-1",
+    { subject: "Welcome", text: "Hello", language: "en-US" },
+    false,
+  );
   const retained = await client.retainedAccess("alice@openworkspace.test", "bob@openworkspace.test");
   assert.equal(retained.account, "mb-alice");
   assert.equal(retained.readerAccount, "mb-bob");
@@ -505,8 +602,13 @@ test("nativeClient & nativeProvider over HTTP support full mailbox CRUD, SSE wat
     "ws-1",
     { address: "alice@openworkspace.test" },
     ac.signal,
-    () => { listeningCount++; },
-    () => { changedCount++; ac.abort(); },
+    () => {
+      listeningCount++;
+    },
+    () => {
+      changedCount++;
+      ac.abort();
+    },
   );
   await new Promise((r) => setTimeout(r, 40));
   mock.emitArrived({ messageId: "msg-99" });
@@ -523,7 +625,8 @@ test("nativeClient & nativeProvider over HTTP support full mailbox CRUD, SSE wat
   const badClient = nativeClient({ url: mock.url, secret: "wrong-secret" }, { workspace: "ws-1" });
   await assert.rejects(
     badClient.domains(),
-    (err: WorkspaceError) => err.code === "unavailable" && err.toBody().retryable === false && /bearer secret/i.test(err.message),
+    (err: WorkspaceError) =>
+      err.code === "unavailable" && err.toBody().retryable === false && /bearer secret/i.test(err.message),
   );
 
   // nativeOutbound & dynamicSelfHostedOutbound
@@ -545,14 +648,17 @@ test("nativeClient & nativeProvider over HTTP support full mailbox CRUD, SSE wat
   const storeValues: Record<string, Record<string, unknown>> = {
     "ws-dyn": { "mail.native.mode": "test", "mail.native.url": mock.url },
   };
-  const settings = mailSettingsOf({
-    async value<T>(key: string, scope: { organization: string }) {
-      return storeValues[scope.organization]?.[key] as T | undefined;
+  const settings = mailSettingsOf(
+    {
+      async value<T>(key: string, scope: { organization: string }) {
+        return storeValues[scope.organization]?.[key] as T | undefined;
+      },
+      async secret(key: string, scope: { organization: string }) {
+        return key === "mail.native.secret" && scope.organization === "ws-dyn" ? SECRET : undefined;
+      },
     },
-    async secret(key: string, scope: { organization: string }) {
-      return key === "mail.native.secret" && scope.organization === "ws-dyn" ? SECRET : undefined;
-    },
-  }, { testing: true });
+    { testing: true },
+  );
   const dynOut = dynamicSelfHostedOutbound({ settings });
   assert.equal((await dynOut.state("ws-dyn")).ready, true);
   assert.equal((await dynOut.state("ws-unconfigured")).ready, false);
@@ -571,8 +677,9 @@ test("nativeClient uses the local socket transport (unix://)", async (t) => {
   assert.equal(health.ok, true);
   const domains = await client.domains();
   assert.equal(domains[0]?.name, "openworkspace.test");
-  assert.ok(mock.requests.some((r) =>
-    r.headers.authorization === `Bearer ${SECRET}`
-    && r.headers["x-workspace-id"] === "ws-uds",
-  ));
+  assert.ok(
+    mock.requests.some(
+      (r) => r.headers.authorization === `Bearer ${SECRET}` && r.headers["x-workspace-id"] === "ws-uds",
+    ),
+  );
 });

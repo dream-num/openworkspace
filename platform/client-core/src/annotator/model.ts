@@ -7,8 +7,14 @@
 export type AnnotatorTool = "crop" | "rectangle" | "arrow" | "pen" | "text" | "mosaic";
 export const ANNOTATOR_TOOLS: readonly AnnotatorTool[] = ["crop", "rectangle", "arrow", "pen", "text", "mosaic"];
 
-export interface Point { x: number; y: number }
-export interface Size { width: number; height: number }
+export interface Point {
+  x: number;
+  y: number;
+}
+export interface Size {
+  width: number;
+  height: number;
+}
 export interface Rect extends Point, Size {}
 
 export type Shape =
@@ -18,8 +24,15 @@ export type Shape =
   | { kind: "text"; at: Point; text: string; color: string; size: number }
   | { kind: "mosaic"; rect: Rect };
 
-export interface Annotation { shapes: Shape[]; crop?: Rect }
-export interface AnnotationHistory { past: Annotation[]; present: Annotation; future: Annotation[] }
+export interface Annotation {
+  shapes: Shape[];
+  crop?: Rect;
+}
+export interface AnnotationHistory {
+  past: Annotation[];
+  present: Annotation;
+  future: Annotation[];
+}
 
 /** The five colours of the toolbar; the first is the one a new shape takes. */
 export const ANNOTATOR_COLORS = ["#d93025", "#f9ab00", "#188038", "#1a73e8", "#202124"] as const;
@@ -32,12 +45,17 @@ export const MIN_DRAG = 4;
 
 export const startHistory = (): AnnotationHistory => ({ past: [], present: { shapes: [] }, future: [] });
 
-export const commit = (history: AnnotationHistory, next: Annotation): AnnotationHistory =>
-  ({ past: [...history.past, history.present], present: next, future: [] });
+export const commit = (history: AnnotationHistory, next: Annotation): AnnotationHistory => ({
+  past: [...history.past, history.present],
+  present: next,
+  future: [],
+});
 
 export function undo(history: AnnotationHistory): AnnotationHistory {
   const previous = history.past.at(-1);
-  return previous ? { past: history.past.slice(0, -1), present: previous, future: [history.present, ...history.future] } : history;
+  return previous
+    ? { past: history.past.slice(0, -1), present: previous, future: [history.present, ...history.future] }
+    : history;
 }
 
 export function redo(history: AnnotationHistory): AnnotationHistory {
@@ -49,8 +67,10 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 
 /** The rectangle two corners span, in whole pixels and inside the picture, whichever way it was dragged. */
 export function rectOf(a: Point, b: Point, bounds: Size): Rect {
-  const left = Math.round(clamp(Math.min(a.x, b.x), 0, bounds.width)), top = Math.round(clamp(Math.min(a.y, b.y), 0, bounds.height));
-  const right = Math.round(clamp(Math.max(a.x, b.x), 0, bounds.width)), bottom = Math.round(clamp(Math.max(a.y, b.y), 0, bounds.height));
+  const left = Math.round(clamp(Math.min(a.x, b.x), 0, bounds.width)),
+    top = Math.round(clamp(Math.min(a.y, b.y), 0, bounds.height));
+  const right = Math.round(clamp(Math.max(a.x, b.x), 0, bounds.width)),
+    bottom = Math.round(clamp(Math.max(a.y, b.y), 0, bounds.height));
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
@@ -58,7 +78,9 @@ export const tooSmall = (rect: Size) => rect.width < MIN_DRAG || rect.height < M
 
 /** The three corners of an arrow's head at `to`, pointing away from `from`. */
 export function arrowHead(from: Point, to: Point, width: number): [Point, Point, Point] {
-  const angle = Math.atan2(to.y - from.y, to.x - from.x), length = width * 4, spread = Math.PI / 7;
+  const angle = Math.atan2(to.y - from.y, to.x - from.x),
+    length = width * 4,
+    spread = Math.PI / 7;
   return [
     to,
     { x: to.x - length * Math.cos(angle - spread), y: to.y - length * Math.sin(angle - spread) },
@@ -76,19 +98,34 @@ export const mosaicBlock = (picture: Size) => Math.max(12, Math.round(Math.max(p
 export function pixelate(data: Uint8ClampedArray, width: number, height: number, block: number): void {
   for (let top = 0; top < height; top += block) {
     for (let left = 0; left < width; left += block) {
-      const right = Math.min(left + block, width), bottom = Math.min(top + block, height);
-      let red = 0, green = 0, blue = 0, alpha = 0, count = 0;
+      const right = Math.min(left + block, width),
+        bottom = Math.min(top + block, height);
+      let red = 0,
+        green = 0,
+        blue = 0,
+        alpha = 0,
+        count = 0;
       for (let y = top; y < bottom; y++) {
         for (let x = left; x < right; x++) {
           const at = (y * width + x) * 4;
-          red += data[at]!; green += data[at + 1]!; blue += data[at + 2]!; alpha += data[at + 3]!; count++;
+          red += data[at]!;
+          green += data[at + 1]!;
+          blue += data[at + 2]!;
+          alpha += data[at + 3]!;
+          count++;
         }
       }
-      red = Math.round(red / count); green = Math.round(green / count); blue = Math.round(blue / count); alpha = Math.round(alpha / count);
+      red = Math.round(red / count);
+      green = Math.round(green / count);
+      blue = Math.round(blue / count);
+      alpha = Math.round(alpha / count);
       for (let y = top; y < bottom; y++) {
         for (let x = left; x < right; x++) {
           const at = (y * width + x) * 4;
-          data[at] = red; data[at + 1] = green; data[at + 2] = blue; data[at + 3] = alpha;
+          data[at] = red;
+          data[at + 1] = green;
+          data[at + 2] = blue;
+          data[at + 3] = alpha;
         }
       }
     }
@@ -97,7 +134,9 @@ export function pixelate(data: Uint8ClampedArray, width: number, height: number,
 
 /** The part of the picture that is kept: the crop, or all of it. */
 export const keptRect = (annotation: Annotation, picture: Size): Rect =>
-  annotation.crop && !tooSmall(annotation.crop) ? annotation.crop : { x: 0, y: 0, width: picture.width, height: picture.height };
+  annotation.crop && !tooSmall(annotation.crop)
+    ? annotation.crop
+    : { x: 0, y: 0, width: picture.width, height: picture.height };
 
 /** A name for a capture's file that sorts by time and is valid on every system: "Screenshot 2026-12-10 14.50.07.png". */
 export function captureFileName(prefix: string, at: Date, extension: string): string {

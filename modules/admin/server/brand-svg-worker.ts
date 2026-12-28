@@ -4,8 +4,24 @@ import { initWasm, Resvg } from "@resvg/resvg-wasm";
 
 // Only static vector artwork reaches the renderer. Never resolve a URL or return the uploaded XML.
 const { svg, width, height } = workerData as { svg: string; width: number; height: number };
-const shapes = new Set(["svg", "g", "path", "circle", "ellipse", "rect", "line", "polyline", "polygon",
-  "defs", "linearGradient", "radialGradient", "stop", "clipPath", "title", "desc"]);
+const shapes = new Set([
+  "svg",
+  "g",
+  "path",
+  "circle",
+  "ellipse",
+  "rect",
+  "line",
+  "polyline",
+  "polygon",
+  "defs",
+  "linearGradient",
+  "radialGradient",
+  "stop",
+  "clipPath",
+  "title",
+  "desc",
+]);
 async function render() {
   if (/<!|\bon[a-z]+\s*=|\bhref\s*=|\burl\(\s*(?!#)|@import/i.test(svg)) return;
   for (const match of svg.matchAll(/<([^!?/\s>]+)/g)) {

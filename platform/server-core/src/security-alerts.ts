@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type {
-  SecurityAlert, SecurityAlertKind, SecurityAlertSeverity, SecurityAlertStatus,
+  SecurityAlert,
+  SecurityAlertKind,
+  SecurityAlertSeverity,
+  SecurityAlertStatus,
 } from "@open-workspace/core/admin-reports";
 import { token } from "./module.ts";
 
@@ -94,11 +97,14 @@ export function memorySecurityAlerts(): SecurityAlertRepository {
     async list(workspace, filter = {}) {
       const limit = filter.limit ?? 50;
       return [...byId.values()]
-        .filter((alert) => alert.workspace === workspace
-          && (!filter.status || alert.status === filter.status)
-          && (!filter.severity || alert.severity === filter.severity)
-          && (!filter.kind || alert.kind === filter.kind)
-          && (!filter.actorId || alert.actorId === filter.actorId))
+        .filter(
+          (alert) =>
+            alert.workspace === workspace &&
+            (!filter.status || alert.status === filter.status) &&
+            (!filter.severity || alert.severity === filter.severity) &&
+            (!filter.kind || alert.kind === filter.kind) &&
+            (!filter.actorId || alert.actorId === filter.actorId),
+        )
         .sort((left, right) => right.lastSeenAt - left.lastSeenAt || left.id.localeCompare(right.id))
         .slice(0, limit)
         .map(clone);
@@ -135,7 +141,10 @@ export function memorySecurityAlerts(): SecurityAlertRepository {
 }
 
 /** Shared repository contract test run against memory, SQLite and PostgreSQL implementations. */
-export function securityAlertRepositoryContract(name: string, open: () => Promise<SecurityAlertRepository> | SecurityAlertRepository) {
+export function securityAlertRepositoryContract(
+  name: string,
+  open: () => Promise<SecurityAlertRepository> | SecurityAlertRepository,
+) {
   test(`${name}: upserts, deduplicates, filters, triages and isolates security alerts by workspace`, async () => {
     const repo = await open();
     const base: StoredSecurityAlert = {
@@ -181,15 +190,36 @@ export function securityAlertRepositoryContract(name: string, open: () => Promis
 
     // Second alert in org-a and one in org-b.
     await repo.upsert({
-      id: "alert-2", workspace: "org-a", kind: "saml_sso_failure", severity: "critical", status: "open",
-      title: "SAML sign-in failed", summary: "Invalid signature.", dedupeKey: "saml:idp-1:100",
-      resourceType: "identity.ssoprovider", resourceId: "idp-1", eventCount: 1,
-      firstSeenAt: 3000, lastSeenAt: 3000, updatedAt: 3000, auditFilter: { kind: "identity.saml.", resource: "idp-1" },
+      id: "alert-2",
+      workspace: "org-a",
+      kind: "saml_sso_failure",
+      severity: "critical",
+      status: "open",
+      title: "SAML sign-in failed",
+      summary: "Invalid signature.",
+      dedupeKey: "saml:idp-1:100",
+      resourceType: "identity.ssoprovider",
+      resourceId: "idp-1",
+      eventCount: 1,
+      firstSeenAt: 3000,
+      lastSeenAt: 3000,
+      updatedAt: 3000,
+      auditFilter: { kind: "identity.saml.", resource: "idp-1" },
     });
     await repo.upsert({
-      id: "alert-other", workspace: "org-b", kind: "data_export_requested", severity: "medium", status: "open",
-      title: "Data export requested", summary: "Export queued.", dedupeKey: "export:exp-9",
-      eventCount: 1, firstSeenAt: 4000, lastSeenAt: 4000, updatedAt: 4000, auditFilter: { kind: "admin.export." },
+      id: "alert-other",
+      workspace: "org-b",
+      kind: "data_export_requested",
+      severity: "medium",
+      status: "open",
+      title: "Data export requested",
+      summary: "Export queued.",
+      dedupeKey: "export:exp-9",
+      eventCount: 1,
+      firstSeenAt: 4000,
+      lastSeenAt: 4000,
+      updatedAt: 4000,
+      auditFilter: { kind: "admin.export." },
     });
 
     assert.equal((await repo.get("org-a", "alert-2"))?.summary, "Invalid signature.");
@@ -197,20 +227,42 @@ export function securityAlertRepositoryContract(name: string, open: () => Promis
 
     // Strict workspace isolation.
     assert.equal(await repo.get("org-b", "alert-1"), undefined);
-    assert.deepEqual((await repo.list("org-a")).map((a) => a.id), ["alert-2", "alert-1"]);
-    assert.deepEqual((await repo.list("org-b")).map((a) => a.id), ["alert-other"]);
+    assert.deepEqual(
+      (await repo.list("org-a")).map((a) => a.id),
+      ["alert-2", "alert-1"],
+    );
+    assert.deepEqual(
+      (await repo.list("org-b")).map((a) => a.id),
+      ["alert-other"],
+    );
     assert.equal(await repo.countOpen("org-a"), 2);
     assert.equal(await repo.countOpen("org-b"), 1);
 
     // Filter by severity, kind, actor.
-    assert.deepEqual((await repo.list("org-a", { severity: "critical" })).map((a) => a.id), ["alert-2"]);
-    assert.deepEqual((await repo.list("org-a", { kind: "brute_force_signin" })).map((a) => a.id), ["alert-1"]);
-    assert.deepEqual((await repo.list("org-a", { actorId: "u-eve" })).map((a) => a.id), ["alert-1"]);
+    assert.deepEqual(
+      (await repo.list("org-a", { severity: "critical" })).map((a) => a.id),
+      ["alert-2"],
+    );
+    assert.deepEqual(
+      (await repo.list("org-a", { kind: "brute_force_signin" })).map((a) => a.id),
+      ["alert-1"],
+    );
+    assert.deepEqual(
+      (await repo.list("org-a", { actorId: "u-eve" })).map((a) => a.id),
+      ["alert-1"],
+    );
 
     // Triage update preserves workspace isolation and updates status, assignee, resolutionNote.
-    assert.equal(await repo.update("org-b", "alert-1", { status: "acknowledged", updatedBy: "u-bob", updatedAt: 5000 }), undefined);
+    assert.equal(
+      await repo.update("org-b", "alert-1", { status: "acknowledged", updatedBy: "u-bob", updatedAt: 5000 }),
+      undefined,
+    );
     const acked = await repo.update("org-a", "alert-1", {
-      status: "acknowledged", assignee: "u-ada", resolutionNote: "Investigating login attempts.", updatedBy: "u-ada", updatedAt: 5000,
+      status: "acknowledged",
+      assignee: "u-ada",
+      resolutionNote: "Investigating login attempts.",
+      updatedBy: "u-ada",
+      updatedAt: 5000,
     });
     assert.equal(acked?.status, "acknowledged");
     assert.deepEqual(acked?.display, second.alert.display);
@@ -219,7 +271,13 @@ export function securityAlertRepositoryContract(name: string, open: () => Promis
     assert.equal(await repo.countOpen("org-a"), 2); // acknowledged still counts as open/active
 
     // Re-upserting a triaged alert preserves its triage status and assignee.
-    const reupserted = await repo.upsert({ ...base, id: "alert-dup-2", eventCount: 9, lastSeenAt: 5500, updatedAt: 5500 });
+    const reupserted = await repo.upsert({
+      ...base,
+      id: "alert-dup-2",
+      eventCount: 9,
+      lastSeenAt: 5500,
+      updatedAt: 5500,
+    });
     assert.equal(reupserted.created, false);
     assert.equal(reupserted.alert.status, "acknowledged");
     assert.equal(reupserted.alert.assignee, "u-ada");
@@ -227,12 +285,19 @@ export function securityAlertRepositoryContract(name: string, open: () => Promis
 
     // Resolving reduces countOpen and clears assignee when empty string is passed.
     const resolved = await repo.update("org-a", "alert-1", {
-      status: "resolved", assignee: "", resolutionNote: "Password rotated.", updatedBy: "u-ada", updatedAt: 6000,
+      status: "resolved",
+      assignee: "",
+      resolutionNote: "Password rotated.",
+      updatedBy: "u-ada",
+      updatedAt: 6000,
     });
     assert.equal(resolved?.status, "resolved");
     assert.equal(resolved?.assignee, undefined);
     assert.equal(resolved?.resolutionNote, "Password rotated.");
     assert.equal(await repo.countOpen("org-a"), 1);
-    assert.deepEqual((await repo.list("org-a", { status: "resolved" })).map((a) => a.id), ["alert-1"]);
+    assert.deepEqual(
+      (await repo.list("org-a", { status: "resolved" })).map((a) => a.id),
+      ["alert-1"],
+    );
   });
 }

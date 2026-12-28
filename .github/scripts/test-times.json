@@ -1,13 +1,7 @@
 {
   "beside": {
-    "unit": [
-      52,
-      22
-    ],
-    "browser": [
-      245,
-      184
-    ]
+    "unit": [52, 22],
+    "browser": [245, 184]
   },
   "files": {
     "apps/api/src/__tests__/server.spec.ts": 1,

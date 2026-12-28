@@ -1,13 +1,19 @@
-import { useEffect, useState } from "react";
-import type { HiddenStarter, LibraryManagement, LibraryType, OrgTemplateSummary } from "@open-workspace/core/document-management";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Layers, List, Plus } from "@open-workspace/client-core/ui/icons";
-import { TemplateTypes } from "./TemplateTypes";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import type {
+  HiddenStarter,
+  LibraryManagement,
+  LibraryType,
+  OrgTemplateSummary,
+} from "@open-workspace/core/document-management";
+import { useEffect, useState } from "react";
 import { TemplateLibraryList } from "./TemplateLibraryList";
 import { TemplatePublishDialog } from "./TemplatePublishDialog";
+import { TemplateTypes } from "./TemplateTypes";
 import "./admin-doc-mgmt.css";
 
 export default function AdminDocumentManagement() {
@@ -41,7 +47,13 @@ export default function AdminDocumentManagement() {
     }
   }
 
-  useEffect(() => { void loadTemplates(); }, []);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadTemplates();
+      }),
+    [],
+  );
 
   function navigate(destination: typeof view) {
     setNotice("");
@@ -50,38 +62,81 @@ export default function AdminDocumentManagement() {
 
   async function published(updated: boolean) {
     setDialog(undefined);
-    if (!updated) setCatalogVersion(value => value + 1);
+    if (!updated) setCatalogVersion((value) => value + 1);
     setNotice(t(updated ? "office.admin.docMgmt.templateUpdated" : "office.admin.docMgmt.templatePublished"));
     await loadTemplates();
   }
 
-  return <div className="odm-library">
-    <div className="odm-heading">
-      <div>
-        <h1>{t("office.admin.docMgmt.title")}</h1>
-        <p className="ad-lead">{t("office.admin.docMgmt.lead")}</p>
+  return (
+    <div className="odm-library">
+      <div className="odm-heading">
+        <div>
+          <h1>{t("office.admin.docMgmt.title")}</h1>
+          <p className="ad-lead">{t("office.admin.docMgmt.lead")}</p>
+        </div>
+        {view === "templates" && (
+          <button
+            type="button"
+            className="ad-button primary"
+            onClick={() => setDialog("new")}
+            disabled={
+              !library ||
+              (!library.organization &&
+                !library.types.some((type) => type.kind !== "form" && !type.defaultCategory && !type.archived))
+            }
+          >
+            <Plus size={20} />
+            {t("office.admin.library.add")}
+          </button>
+        )}
       </div>
-      {view === "templates" && <button type="button" className="ad-button primary" onClick={() => setDialog("new")}
-        disabled={!library || !library.organization && !library.types.some(type => type.kind !== "form" && !type.defaultCategory && !type.archived)}>
-        <Plus size={20}/>{t("office.admin.library.add")}
-      </button>}
+      <div className="odm-views">
+        <button type="button" aria-pressed={view === "templates"} onClick={() => navigate("templates")}>
+          <List size={18} />
+          {t("office.admin.library.templates")}
+        </button>
+        <button type="button" aria-pressed={view === "types"} onClick={() => navigate("types")}>
+          <Layers size={18} />
+          {t("office.admin.library.manage")}
+        </button>
+      </div>
+      {error && (
+        <p className="ad-error" role="alert">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p className="ad-message">
+          <output>{notice}</output>
+        </p>
+      )}
+      {!library && !error && <LoadingBar />}
+      {library && view === "templates" && (
+        <TemplateLibraryList
+          key={catalogVersion}
+          library={library}
+          templates={templates}
+          hidden={hidden}
+          edit={setDialog}
+          refresh={loadTemplates}
+          onNotice={setNotice}
+        />
+      )}
+      {library && view === "types" && (
+        <TemplateTypes library={library} templates={templates} hidden={hidden} refresh={loadTemplates} />
+      )}
+      {dialog && library && (
+        <TemplatePublishDialog
+          library={library}
+          initialType={selectedType}
+          editing={dialog === "new" ? undefined : dialog}
+          onSaved={published}
+          onClose={(partial) => {
+            if (partial) void published(false);
+            else setDialog(undefined);
+          }}
+        />
+      )}
     </div>
-    <div className="odm-views">
-      <button type="button" aria-pressed={view === "templates"} onClick={() => navigate("templates")}>
-        <List size={18}/>{t("office.admin.library.templates")}
-      </button>
-      <button type="button" aria-pressed={view === "types"} onClick={() => navigate("types")}>
-        <Layers size={18}/>{t("office.admin.library.manage")}
-      </button>
-    </div>
-    {error && <p className="ad-error" role="alert">{error}</p>}
-    {notice && <p className="ad-message" role="status">{notice}</p>}
-    {!library && !error && <LoadingBar/>}
-    {library && view === "templates" && <TemplateLibraryList key={catalogVersion} library={library} templates={templates} hidden={hidden}
-      edit={setDialog} refresh={loadTemplates} onNotice={setNotice}/>}
-    {library && view === "types" && <TemplateTypes library={library} templates={templates} hidden={hidden} refresh={loadTemplates}/>}
-    {dialog && library && <TemplatePublishDialog library={library} initialType={selectedType}
-      editing={dialog === "new" ? undefined : dialog} onSaved={published}
-      onClose={partial => { if (partial) void published(false); else setDialog(undefined); }}/>}
-  </div>;
+  );
 }

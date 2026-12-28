@@ -6,7 +6,10 @@ import { SERVER, startEmpty } from "./support/workspace";
 test.describe("BP68 Bitemporal Knowledge (U.1–U.8, ADR 0081)", () => {
   test.beforeEach(startEmpty);
 
-  test("U.1/U.2/U.3/U.5/U.6: policy asOf, correction history, Admin Conflicts review UI, and erasure", async ({ page, request }) => {
+  test("U.1/U.2/U.3/U.5/U.6: policy asOf, correction history, Admin Conflicts review UI, and erasure", async ({
+    page,
+    request,
+  }) => {
     const cap = async <T = Record<string, unknown>>(id: string, input: object): Promise<T> => {
       const res = await request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data: input });
       expect(res.status(), `${id}: ${await res.text()}`).toBe(200);
@@ -60,17 +63,23 @@ test.describe("BP68 Bitemporal Knowledge (U.1–U.8, ADR 0081)", () => {
       mode: "supersede_valid",
     });
 
-    const sep30 = await cap<{ facts: { value: string; sources: { resource: { id: string } }[] }[] }>("knowledge.facts.list", {
-      factKey: policyKey,
-      asOf: "2026-09-30",
-    });
+    const sep30 = await cap<{ facts: { value: string; sources: { resource: { id: string } }[] }[] }>(
+      "knowledge.facts.list",
+      {
+        factKey: policyKey,
+        asOf: "2026-09-30",
+      },
+    );
     expect(sep30.facts).toHaveLength(1);
     expect(sep30.facts[0].value).toBe("$40 per seat");
     expect(sep30.facts[0].sources[0].resource.id).toBe(q3Doc.id);
 
-    const todayMcp = await mcp<{ facts: { value: string; sources: { resource: { id: string } }[] }[] }>("knowledge_facts_list", {
-      factKey: policyKey,
-    });
+    const todayMcp = await mcp<{ facts: { value: string; sources: { resource: { id: string } }[] }[] }>(
+      "knowledge_facts_list",
+      {
+        factKey: policyKey,
+      },
+    );
     expect(todayMcp.facts).toHaveLength(1);
     expect(todayMcp.facts[0].value).toBe("$55 per seat");
     expect(todayMcp.facts[0].sources[0].resource.id).toBe(q4Doc.id);
@@ -144,15 +153,18 @@ test.describe("BP68 Bitemporal Knowledge (U.1–U.8, ADR 0081)", () => {
       validFrom: "2026-10-01",
       mode: "assert",
     });
-    const raised = await cap<{ fact: { id: string }; conflict?: { id: string; status: string } }>("knowledge.fact.record", {
-      factKey: contractKey,
-      subject: { type: "Document", id: `contract-globex-${stamp}`, name: "Globex Renewal" },
-      predicate: "effectiveDate",
-      value: "2026-12-01",
-      source: { workspace: "default", type: "drive.file", id: contractB.id },
-      validFrom: "2026-10-15",
-      mode: "assert",
-    });
+    const raised = await cap<{ fact: { id: string }; conflict?: { id: string; status: string } }>(
+      "knowledge.fact.record",
+      {
+        factKey: contractKey,
+        subject: { type: "Document", id: `contract-globex-${stamp}`, name: "Globex Renewal" },
+        predicate: "effectiveDate",
+        value: "2026-12-01",
+        source: { workspace: "default", type: "drive.file", id: contractB.id },
+        validFrom: "2026-10-15",
+        mode: "assert",
+      },
+    );
     expect(raised.conflict?.status).toBe("open");
     const conflictId = raised.conflict!.id;
 
@@ -167,9 +179,11 @@ test.describe("BP68 Bitemporal Knowledge (U.1–U.8, ADR 0081)", () => {
 
     const { formatLocale } = (await preferences(request)).preferences;
     try {
-      await cap("localization.preferences.update", { changes: {
-        formatLocale: { value: "de-DE", expectedVersion: formatLocale.version },
-      } });
+      await cap("localization.preferences.update", {
+        changes: {
+          formatLocale: { value: "de-DE", expectedVersion: formatLocale.version },
+        },
+      });
       await page.reload();
       await expect(conflictCard).toContainText("Extracted (95 %)");
       await expect(conflictCard).toContainText("2026-11-01");
@@ -232,7 +246,9 @@ test.describe("BP68 Bitemporal Knowledge (U.1–U.8, ADR 0081)", () => {
     expect(afterErase.versions).toHaveLength(0);
   });
 
-  test("U.4 (ADR 0081): person removed from a folder receives zero past facts for any asOf or fact history", async ({ browser }) => {
+  test("U.4 (ADR 0081): person removed from a folder receives zero past facts for any asOf or fact history", async ({
+    browser,
+  }) => {
     test.setTimeout(120_000);
     const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
     const [, ada, grace] = accounts;
@@ -246,7 +262,11 @@ test.describe("BP68 Bitemporal Knowledge (U.1–U.8, ADR 0081)", () => {
         folder: folder.id,
         text: "Confidential Q3 roadmap target.",
       });
-      await accountCall(ada, "drive.access.grant", { id: folder.id, subject: { kind: "user", id: graceId }, role: "viewer" });
+      await accountCall(ada, "drive.access.grant", {
+        id: folder.id,
+        subject: { kind: "user", id: graceId },
+        role: "viewer",
+      });
 
       const factKey = `Project:secret-${stamp}:target`;
       await accountCall(ada, "knowledge.fact.record", {
@@ -290,7 +310,9 @@ test.describe("BP68 Bitemporal Knowledge (U.1–U.8, ADR 0081)", () => {
     }
   });
 
-  test("U.5 (Finding #9): non-admin KG3 entity type owner opens #/admin/knowledge and resolves assigned conflict", async ({ browser }) => {
+  test("U.5 (Finding #9): non-admin KG3 entity type owner opens #/admin/knowledge and resolves assigned conflict", async ({
+    browser,
+  }) => {
     test.setTimeout(120_000);
     const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
     const [hedy, ada, grace] = accounts;
@@ -299,14 +321,24 @@ test.describe("BP68 Bitemporal Knowledge (U.1–U.8, ADR 0081)", () => {
       const stamp = Date.now();
 
       // Admin (Hedy) defines org.Contract owned by non-admin member Grace.
-      const currentState = await accountCall<{ revision: number; mappings: unknown[] }>(hedy, "knowledge.ontology.settings", {});
+      const currentState = await accountCall<{ revision: number; mappings: unknown[] }>(
+        hedy,
+        "knowledge.ontology.settings",
+        {},
+      );
       const draft = await accountCall<{ revision: number }>(hedy, "knowledge.ontology.change", {
         action: "draft",
         expectedWorkspace: "default",
         expectedRevision: currentState.revision,
         mappings: [
           ...currentState.mappings,
-          { id: `org.Contract${stamp}`, kind: "type", source: "Document", description: "Customer contract", ownerId: graceId },
+          {
+            id: `org.Contract${stamp}`,
+            kind: "type",
+            source: "Document",
+            description: "Customer contract",
+            ownerId: graceId,
+          },
         ],
       });
       await accountCall(hedy, "knowledge.ontology.change", {
@@ -315,10 +347,26 @@ test.describe("BP68 Bitemporal Knowledge (U.1–U.8, ADR 0081)", () => {
         expectedRevision: draft.revision,
       });
 
-      const docA = await accountCall<{ id: string }>(ada, "office.document.create", { kind: "doc", name: `OwnerContractA-${stamp}`, text: "Effective 2026-11-01" });
-      const docB = await accountCall<{ id: string }>(ada, "office.document.create", { kind: "doc", name: `OwnerContractB-${stamp}`, text: "Effective 2026-12-01" });
-      await accountCall(ada, "drive.access.grant", { id: docA.id, subject: { kind: "user", id: graceId }, role: "viewer" });
-      await accountCall(ada, "drive.access.grant", { id: docB.id, subject: { kind: "user", id: graceId }, role: "viewer" });
+      const docA = await accountCall<{ id: string }>(ada, "office.document.create", {
+        kind: "doc",
+        name: `OwnerContractA-${stamp}`,
+        text: "Effective 2026-11-01",
+      });
+      const docB = await accountCall<{ id: string }>(ada, "office.document.create", {
+        kind: "doc",
+        name: `OwnerContractB-${stamp}`,
+        text: "Effective 2026-12-01",
+      });
+      await accountCall(ada, "drive.access.grant", {
+        id: docA.id,
+        subject: { kind: "user", id: graceId },
+        role: "viewer",
+      });
+      await accountCall(ada, "drive.access.grant", {
+        id: docB.id,
+        subject: { kind: "user", id: graceId },
+        role: "viewer",
+      });
 
       const factKey = `org.Contract${stamp}:acme:effectiveDate`;
       await accountCall(ada, "knowledge.fact.record", {
@@ -329,14 +377,18 @@ test.describe("BP68 Bitemporal Knowledge (U.1–U.8, ADR 0081)", () => {
         source: { workspace: "default", type: "drive.file", id: docA.id },
         validFrom: "2026-10-01",
       });
-      const raised = await accountCall<{ fact: { id: string }; conflict?: { id: string } }>(ada, "knowledge.fact.record", {
-        factKey,
-        subject: { type: `org.Contract${stamp}`, id: `acme-${stamp}`, name: "Acme Contract" },
-        predicate: "effectiveDate",
-        value: "2026-12-01",
-        source: { workspace: "default", type: "drive.file", id: docB.id },
-        validFrom: "2026-10-15",
-      });
+      const raised = await accountCall<{ fact: { id: string }; conflict?: { id: string } }>(
+        ada,
+        "knowledge.fact.record",
+        {
+          factKey,
+          subject: { type: `org.Contract${stamp}`, id: `acme-${stamp}`, name: "Acme Contract" },
+          predicate: "effectiveDate",
+          value: "2026-12-01",
+          source: { workspace: "default", type: "drive.file", id: docB.id },
+          validFrom: "2026-10-15",
+        },
+      );
       const conflictId = raised.conflict!.id;
 
       // Non-admin Grace visits #/admin/knowledge directly -> Conflicts UI loads despite admin.setting.list 403!
@@ -348,7 +400,10 @@ test.describe("BP68 Bitemporal Knowledge (U.1–U.8, ADR 0081)", () => {
       await expect(card).toContainText("2026-11-01");
       await expect(card).toContainText("2026-12-01");
 
-      await card.locator(`[data-fact-id="${raised.fact.id}"]`).getByRole("button", { name: "Accept this value" }).click();
+      await card
+        .locator(`[data-fact-id="${raised.fact.id}"]`)
+        .getByRole("button", { name: "Accept this value" })
+        .click();
       await expect(conflictsSection.getByRole("status").first()).toContainText("Resolved conflict for effectiveDate");
       await expect(conflictsSection.locator(`[data-conflict-id="${conflictId}"]`)).toHaveCount(0);
     } finally {

@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { evidenceLinks, verifiedLink, exactResult, lookupSources, searchCalls, searchPlan, sourceQuotes } from "./search-evidence.ts";
+import {
+  evidenceLinks,
+  verifiedLink,
+  exactResult,
+  lookupSources,
+  searchCalls,
+  searchPlan,
+  sourceQuotes,
+} from "./search-evidence.ts";
 
 test("only plain multi-source lookups can return quotes and a plan cannot introduce another API", () => {
   assert.equal(lookupSources("Find notes in Drive and mail")?.size, 2);
@@ -10,12 +18,22 @@ test("only plain multi-source lookups can return quotes and a plan cannot introd
   const plan = searchPlan([...sources, "drive_file_delete"]);
   const allowed = ["drive", "mail"];
   assert.deepEqual(plan?.input.properties.sources.items.enum, allowed);
-  assert.deepEqual(searchCalls({ sources: allowed, query: "estimates" }, allowed), searchCalls({ sources, query: "estimates" }, allowed));
+  assert.deepEqual(
+    searchCalls({ sources: allowed, query: "estimates" }, allowed),
+    searchCalls({ sources, query: "estimates" }, allowed),
+  );
   assert.deepEqual(searchCalls({ sources, query: "estimates" }, allowed), [
     { name: sources[0], input: { query: "estimates" } },
     { name: sources[1], input: { text: "estimates", folder: "all" } },
   ]);
-  for (const selected of [[], ["drive_file_delete"], ["chat_message_search"], ["drive", sources[0]], ["chat"], [sources[0], sources[0]]]) {
+  for (const selected of [
+    [],
+    ["drive_file_delete"],
+    ["chat_message_search"],
+    ["drive", sources[0]],
+    ["chat"],
+    [sources[0], sources[0]],
+  ]) {
     assert.throws(() => searchCalls({ sources: selected, query: "estimates" }, allowed));
   }
 });
@@ -23,42 +41,79 @@ test("only plain multi-source lookups can return quotes and a plan cannot introd
 test("a missing response cannot be presented as an empty search and quoted records retain their wording", () => {
   assert.equal(sourceQuotes("mail.message.search", { error: "failed" }), undefined);
   assert.equal(sourceQuotes("drive.file.search", { files: [] }), "");
-  for (const status of [{ error: "failed" }, { injectionFlagged: true }, { requiresDetailReview: true }, { truncated: true }]) {
+  for (const status of [
+    { error: "failed" },
+    { injectionFlagged: true },
+    { requiresDetailReview: true },
+    { truncated: true },
+  ]) {
     assert.equal(sourceQuotes("drive.file.search", { files: [{ name: "A" }], ...status }), undefined);
     const files = Array.from({ length: 5 }, (_, i) => ({ name: "Item " + i }));
     assert.equal(sourceQuotes("drive.file.search", { files: [...files, { name: "B", ...status }] }), undefined);
   }
   assert.equal(sourceQuotes("drive.file.search", { files: [{ id: "unknown" }] }), undefined);
-  assert.equal(sourceQuotes("mail.message.search", {
-    messages: [{ subject: "Forecast", preview: "Report\n**delayed**", private: "internal" }],
-  }), "    Forecast — Report **delayed**");
+  assert.equal(
+    sourceQuotes("mail.message.search", {
+      messages: [{ subject: "Forecast", preview: "Report\n**delayed**", private: "internal" }],
+    }),
+    "    Forecast — Report **delayed**",
+  );
 });
 
 test("a single lookup code must match the connector and exact outbound selector", () => {
   const ask = "What project code does Atlas report for South? Only the code.";
-  const row = { outsideOrg: true, operation: "project_lookup", data: "AT4d229a", connector: "Atlas", sentArguments: { region: "South" } };
+  const row = {
+    outsideOrg: true,
+    operation: "project_lookup",
+    data: "AT4d229a",
+    connector: "Atlas",
+    sentArguments: { region: "South" },
+  };
   const read = (change: object, description = "Read one project code.") =>
     exactResult(ask, "automation.connection.read", { ...row, ...change }, undefined, undefined, description);
   assert.equal(read({ operation: "postal_lookup", data: "ZIP98765" }, "Read one postal code."), undefined);
   assert.equal(read({}, ""), undefined);
   assert.equal(read({}), row.data);
   for (const change of [
-    { connector: "Other" }, { failed: true }, { injectionFlagged: true }, { operation: "list" }, { data: "Error404" },
-    { operation: "postal_lookup", data: "ZIP98765" }, { data: "NotFound404" }, { data: "Unauthorized401" }, { data: "ERR40312" },
-    { sentArguments: { region: "North" } }, { sentArguments: { region: "South", page: 1 } }, { data: "AT4 AT5" },
-  ]) assert.equal(read(change), undefined);
+    { connector: "Other" },
+    { failed: true },
+    { injectionFlagged: true },
+    { operation: "list" },
+    { data: "Error404" },
+    { operation: "postal_lookup", data: "ZIP98765" },
+    { data: "NotFound404" },
+    { data: "Unauthorized401" },
+    { data: "ERR40312" },
+    { sentArguments: { region: "North" } },
+    { sentArguments: { region: "South", page: 1 } },
+    { data: "AT4 AT5" },
+  ])
+    assert.equal(read(change), undefined);
 });
 
 test("literal search answers require a matching query, source and safe value", () => {
   const ask = "What is the title of the first climate search result from Example? Only the title.";
-  const page = { connector: "Example", outsideOrg: true, data: [{ title: "Forecast" }], sentArguments: { query: "climate" } };
-  const read = (change: object, prompt = ask) => exactResult(prompt, "automation.connection.read", { ...page, ...change });
+  const page = {
+    connector: "Example",
+    outsideOrg: true,
+    data: [{ title: "Forecast" }],
+    sentArguments: { query: "climate" },
+  };
+  const read = (change: object, prompt = ask) =>
+    exactResult(prompt, "automation.connection.read", { ...page, ...change });
   assert.equal(read({}), "Forecast");
   assert.equal(read({ data: [{ title: "" }] }), null);
   for (const change of [
-    { connector: "Another" }, { sentArguments: { query: "markets" } }, { injectionFlagged: true }, { requiresDetailReview: true },
-    { data: [{ title: "[link](url)" }] }, { data: [{ title: "word\n# Heading" }] }, { failed: true }, { error: "Unavailable" },
-  ]) assert.equal(read(change), undefined);
+    { connector: "Another" },
+    { sentArguments: { query: "markets" } },
+    { injectionFlagged: true },
+    { requiresDetailReview: true },
+    { data: [{ title: "[link](url)" }] },
+    { data: [{ title: "word\n# Heading" }] },
+    { failed: true },
+    { error: "Unavailable" },
+  ])
+    assert.equal(read(change), undefined);
   assert.equal(read({}, ask + " Explain why."), undefined);
   const prompt = "What does the README in the org/app repository say? Show the exact contents.";
   const file = { path: "README.md", excerpt: "Hello!\n", size: 7 };
@@ -87,11 +142,18 @@ test("a prefix match requires one literal file name across the whole authorized 
   assert.equal(read([{ name: "Minutes-Folder", kind: "folder" }]), undefined);
   assert.equal(read(files, { folder: "somewhere" }), undefined);
   assert.equal(exactResult(prompt, "drive.file.search", { files }, "Minutes-", { query: "other" }), undefined);
-  assert.equal(exactResult(prompt, "drive.file.search", { files, nextCursor: "more" }, "Minutes-", { query: "Minutes-" }), undefined);
+  assert.equal(
+    exactResult(prompt, "drive.file.search", { files, nextCursor: "more" }, "Minutes-", { query: "Minutes-" }),
+    undefined,
+  );
 });
 
 test("one returned URL must match a complete unflagged source link rather than an outbound argument", () => {
-  const page = { outsideOrg: true, data: { result: "See https://example.org/item?q=123" }, sentArguments: { query: "https://other.org/" } };
+  const page = {
+    outsideOrg: true,
+    data: { result: "See https://example.org/item?q=123" },
+    sentArguments: { query: "https://other.org/" },
+  };
   const evidence = new Set(evidenceLinks(page));
   assert.equal(verifiedLink("Details: https://example.org/item?q=123", evidence), "https://example.org/item?q=123");
   assert.equal(verifiedLink("https://other.org/", evidence), undefined);
@@ -104,7 +166,10 @@ test("query metadata and prefixes of signed or parenthesized links are never evi
   const query = "https://unverified.example/ask";
   const first = "https://example.org/article_(one)";
   const second = "https://example.org/report?signed=a,b,";
-  const data = { citation: { sentArguments: { query } }, text: JSON.stringify({ input: query, results: [{ url: first }, { url: second }] }) };
+  const data = {
+    citation: { sentArguments: { query } },
+    text: JSON.stringify({ input: query, results: [{ url: first }, { url: second }] }),
+  };
   const sources = new Set(evidenceLinks({ outsideOrg: true, data }));
   assert.deepEqual(sources, new Set([first, second]));
   assert.equal(verifiedLink("[item](" + first + ")", sources), first);

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
+import { loadAndInstallPack, resolveInstalledPackId } from "./boot.ts";
 import {
   INTERFACE_CONTRACT,
   installPack,
@@ -8,10 +9,8 @@ import {
   registerInstalledPacks,
   registerPresentationOption,
   resetInterfaceForTests,
-  type InterfacePack,
-  type PackDescriptor,
 } from "./interface.ts";
-import { loadAndInstallPack, resolveInstalledPackId } from "./boot.ts";
+import type { InterfacePack, PackDescriptor } from "./interface.ts";
 
 afterEach(() => resetInterfaceForTests());
 

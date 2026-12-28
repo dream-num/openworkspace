@@ -8,7 +8,16 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import {
+  appendFileSync,
+  createReadStream,
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
@@ -38,13 +47,21 @@ export async function webrtc(system = here): Promise<string> {
   if (process.env.LK_CUSTOM_WEBRTC) return process.env.LK_CUSTOM_WEBRTC;
   const expected = SHA256[system];
   if (!expected) throw new Error(`There is no library for ${system}. Known are ${Object.keys(SHA256).join(", ")}.`);
-  const lock = readFileSync(fileURLToPath(new URL("../apps/desktop/Cargo.lock", import.meta.url)), "utf8").replace(/\r\n/g, "\n");
-  if (!lock.includes(`name = "${RELEASE.crate}"\nversion = "${RELEASE.version}"\n`)) throw new Error(`The client is not built with ${RELEASE.crate} ${RELEASE.version} any more: name its release and the checksums in scripts/desktop-webrtc.ts.`);
+  const lock = readFileSync(fileURLToPath(new URL("../apps/desktop/Cargo.lock", import.meta.url)), "utf8").replace(
+    /\r\n/g,
+    "\n",
+  );
+  if (!lock.includes(`name = "${RELEASE.crate}"\nversion = "${RELEASE.version}"\n`))
+    throw new Error(
+      `The client is not built with ${RELEASE.crate} ${RELEASE.version} any more: name its release and the checksums in scripts/desktop-webrtc.ts.`,
+    );
 
   const kept = join(process.env.OWS_WEBRTC_CACHE ?? join(homedir(), ".cache", "open-workspace"), RELEASE.tag);
   const folder = join(kept, `${system}-release`);
   if (existsSync(join(folder, "webrtc.ninja"))) return folder;
-  const name = `webrtc-${system}-release.zip`, archive = join(kept, `${name}.${process.pid}`), unpacked = join(kept, `${system}.${process.pid}`);
+  const name = `webrtc-${system}-release.zip`,
+    archive = join(kept, `${name}.${process.pid}`),
+    unpacked = join(kept, `${system}.${process.pid}`);
   mkdirSync(unpacked, { recursive: true });
   try {
     const url = `https://github.com/livekit/rust-sdks/releases/download/${RELEASE.tag}/${name}`;
@@ -53,12 +70,27 @@ export async function webrtc(system = here): Promise<string> {
     const whole = Number(answer.headers.get("content-length"));
     console.error(`Fetching ${name}, ${(whole / 1e6).toFixed(0)} MB …`);
     let read = 0;
-    const counted = new Transform({ transform(part: Buffer, _, done) { read += part.length; done(null, part); } });
-    await pipeline(Readable.fromWeb(answer.body as Parameters<typeof Readable.fromWeb>[0]), counted, createWriteStream(archive));
+    const counted = new Transform({
+      transform(part: Buffer, _, done) {
+        read += part.length;
+        done(null, part);
+      },
+    });
+    await pipeline(
+      Readable.fromWeb(answer.body as Parameters<typeof Readable.fromWeb>[0]),
+      counted,
+      createWriteStream(archive),
+    );
     const found = await sha256(archive);
-    if (found !== expected) throw new Error(`${name} is not the file it should be: its checksum is ${found} after ${read} bytes.`);
+    if (found !== expected)
+      throw new Error(`${name} is not the file it should be: its checksum is ${found} after ${read} bytes.`);
     // Windows has no unzip, and its tar reads zip files.
-    if (process.platform === "win32") execFileSync(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"), ["-xf", archive, "-C", unpacked], { stdio: "inherit" });
+    if (process.platform === "win32")
+      execFileSync(
+        join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"),
+        ["-xf", archive, "-C", unpacked],
+        { stdio: "inherit" },
+      );
     else execFileSync("unzip", ["-q", archive, "-d", unpacked], { stdio: "inherit" });
     rmSync(folder, { recursive: true, force: true });
     renameSync(join(unpacked, `${system}-release`), folder);

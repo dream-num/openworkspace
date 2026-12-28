@@ -1,7 +1,21 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import {
-  CALL_VOICE_RPC, CALL_VOICE_STREAM_METHOD, callVoiceErrors, callVoiceRoutes, callVoiceSigningText, decodeVoiceFrame, encodeVoiceFrame, readVoiceStreamMessage,
-  voiceStreamSigned, type CallVoiceErrorCode, type CallVoiceRpc, type CallVoiceRpcMethod, type VoiceFrame, type VoiceStreamMessage,
+  CALL_VOICE_RPC,
+  CALL_VOICE_STREAM_METHOD,
+  callVoiceErrors,
+  callVoiceRoutes,
+  callVoiceSigningText,
+  decodeVoiceFrame,
+  encodeVoiceFrame,
+  readVoiceStreamMessage,
+  voiceStreamSigned,
+} from "@open-workspace/core/call-voice-service";
+import type {
+  CallVoiceErrorCode,
+  CallVoiceRpc,
+  CallVoiceRpcMethod,
+  VoiceFrame,
+  VoiceStreamMessage,
 } from "@open-workspace/core/call-voice-service";
 
 /*
@@ -21,14 +35,24 @@ import {
 
 export class CallVoiceError extends Error {
   readonly code: CallVoiceErrorCode | "unreachable";
-  constructor(code: CallVoiceErrorCode | "unreachable", message: string) { super(message); this.code = code; }
+  constructor(code: CallVoiceErrorCode | "unreachable", message: string) {
+    super(message);
+    this.code = code;
+  }
 }
 const unreachable = () => new CallVoiceError("unreachable", "The call voice service did not answer.");
 
-export interface CallVoiceSettings { url: string; secret: string; timeoutMs: number }
+export interface CallVoiceSettings {
+  url: string;
+  secret: string;
+  timeoutMs: number;
+}
 
 /** What the stream gives: a frame heard, a message of the service, or that it ended and why. */
-export type VoiceStreamItem = { type: "frame"; frame: VoiceFrame } | { type: "message"; message: VoiceStreamMessage } | { type: "closed"; reason: string };
+export type VoiceStreamItem =
+  | { type: "frame"; frame: VoiceFrame }
+  | { type: "message"; message: VoiceStreamMessage }
+  | { type: "closed"; reason: string };
 
 export interface VoiceStream {
   /** What the service sends, in order, until the stream ends. Ends after one `closed`. */
@@ -40,37 +64,75 @@ export interface VoiceStream {
 }
 
 export interface CallVoiceClient {
-  call<Method extends CallVoiceRpcMethod>(method: Method, request: CallVoiceRpc[Method]["request"], options?: { timeoutMs?: number; signal?: AbortSignal }): Promise<CallVoiceRpc[Method]["response"]>;
+  call<Method extends CallVoiceRpcMethod>(
+    method: Method,
+    request: CallVoiceRpc[Method]["request"],
+    options?: { timeoutMs?: number; signal?: AbortSignal },
+  ): Promise<CallVoiceRpc[Method]["response"]>;
   /** Opens a session's stream with the holder's fence. Refused as `stale_fence` where a later holder has it. */
   stream(sessionId: string, fence: number, signal: AbortSignal): Promise<VoiceStream>;
 }
 
 const sha256 = (text: string | Buffer) => createHash("sha256").update(text).digest("hex");
-const sign = (secret: string, part: Parameters<typeof callVoiceSigningText>[0]) => createHmac("sha256", secret).update(callVoiceSigningText(part)).digest();
+const sign = (secret: string, part: Parameters<typeof callVoiceSigningText>[0]) =>
+  createHmac("sha256", secret).update(callVoiceSigningText(part)).digest();
 
 /** A WebSocket that takes request headers, as Node's own does: the opening carries its signature in them. */
 type HeaderedWebSocket = new (url: string, options: { headers: Record<string, string> }) => WebSocket;
 
-export function callVoiceClient(settings: CallVoiceSettings, send: typeof fetch = fetch, now = Date.now): CallVoiceClient {
+export function callVoiceClient(
+  settings: CallVoiceSettings,
+  send: typeof fetch = fetch,
+  now = Date.now,
+): CallVoiceClient {
   const base = settings.url.endsWith("/") ? settings.url : settings.url + "/";
   const signed = (method: string, body: string) => {
-    const timestamp = String(now()), nonce = randomBytes(18).toString("base64url");
-    return { nonce, headers: {
-      [CALL_VOICE_RPC.headers.timestamp]: timestamp, [CALL_VOICE_RPC.headers.nonce]: nonce,
-      [CALL_VOICE_RPC.headers.signature]: sign(settings.secret, { direction: "request", method, timestamp, nonce, bodySha256: sha256(body) }).toString("base64url"),
-    } };
+    const timestamp = String(now()),
+      nonce = randomBytes(18).toString("base64url");
+    return {
+      nonce,
+      headers: {
+        [CALL_VOICE_RPC.headers.timestamp]: timestamp,
+        [CALL_VOICE_RPC.headers.nonce]: nonce,
+        [CALL_VOICE_RPC.headers.signature]: sign(settings.secret, {
+          direction: "request",
+          method,
+          timestamp,
+          nonce,
+          bodySha256: sha256(body),
+        }).toString("base64url"),
+      },
+    };
   };
   /** A refusal believed only when it is signed: anything else at the address is no answer. */
-  function answered<T>(method: string, nonce: string, status: number, timestamp: string, signature: string, text: string): T {
+  function answered<T>(
+    method: string,
+    nonce: string,
+    status: number,
+    timestamp: string,
+    signature: string,
+    text: string,
+  ): T {
     if (Buffer.byteLength(text) > CALL_VOICE_RPC.bodyBytes) throw unreachable();
     const given = Buffer.from(/^[A-Za-z0-9_-]{43}$/.test(signature) ? signature : "", "base64url");
-    const expected = sign(settings.secret, { direction: "response", method, timestamp, nonce, bodySha256: sha256(text) });
+    const expected = sign(settings.secret, {
+      direction: "response",
+      method,
+      timestamp,
+      nonce,
+      bodySha256: sha256(text),
+    });
     if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
-      if (status === 401) throw new CallVoiceError("unauthenticated", "The call voice service refused the workspace's secret.");
+      if (status === 401)
+        throw new CallVoiceError("unauthenticated", "The call voice service refused the workspace's secret.");
       throw unreachable();
     }
     let parsed: unknown;
-    try { parsed = JSON.parse(text); } catch { throw unreachable(); }
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw unreachable();
+    }
     if (status === 200) return parsed as T;
     const error = (parsed as { error?: { code?: string; message?: string } })?.error;
     if (!error || !(callVoiceErrors as readonly string[]).includes(String(error.code))) throw unreachable();
@@ -85,7 +147,10 @@ export function callVoiceClient(settings: CallVoiceSettings, send: typeof fetch 
       let status: number, text: string, timestamp: string, signature: string;
       try {
         const response = await send(new URL(callVoiceRoutes.rpc(method), base), {
-          method: "POST", body, redirect: "error", signal: options.signal ? AbortSignal.any([limit, options.signal]) : limit,
+          method: "POST",
+          body,
+          redirect: "error",
+          signal: options.signal ? AbortSignal.any([limit, options.signal]) : limit,
           headers: { "content-type": "application/json", ...headers },
         });
         status = response.status;
@@ -106,8 +171,15 @@ export function callVoiceClient(settings: CallVoiceSettings, send: typeof fetch 
       socket.binaryType = "arraybuffer";
       const queue: VoiceStreamItem[] = [];
       let wake: (() => void) | undefined;
-      let ended = false, lastReceived = now(), lastSent = now();
-      const push = (item: VoiceStreamItem) => { if (ended) return; queue.push(item); if (item.type === "closed") ended = true; wake?.(); };
+      let ended = false,
+        lastReceived = now(),
+        lastSent = now();
+      const push = (item: VoiceStreamItem) => {
+        if (ended) return;
+        queue.push(item);
+        if (item.type === "closed") ended = true;
+        wake?.();
+      };
       const finish = (reason: string) => {
         clearInterval(timer);
         signal.removeEventListener("abort", aborted);
@@ -118,7 +190,10 @@ export function callVoiceClient(settings: CallVoiceSettings, send: typeof fetch 
       const timer = setInterval(() => {
         if (socket.readyState !== WebSocket.OPEN) return;
         if (now() - lastReceived >= CALL_VOICE_RPC.streamIdleSeconds * 1000) return finish("idle");
-        if (now() - lastSent >= CALL_VOICE_RPC.streamPingSeconds * 1000) { socket.send(JSON.stringify({ type: "ping" })); lastSent = now(); }
+        if (now() - lastSent >= CALL_VOICE_RPC.streamPingSeconds * 1000) {
+          socket.send(JSON.stringify({ type: "ping" }));
+          lastSent = now();
+        }
       }, 250);
       timer.unref();
 
@@ -128,7 +203,11 @@ export function callVoiceClient(settings: CallVoiceSettings, send: typeof fetch 
         socket.onerror = () => reject(unreachable());
         if (signal.aborted) reject(signal.reason);
         signal.addEventListener("abort", aborted, { once: true });
-      }).catch((error) => { clearInterval(timer); signal.removeEventListener("abort", aborted); throw error; });
+      }).catch((error) => {
+        clearInterval(timer);
+        signal.removeEventListener("abort", aborted);
+        throw error;
+      });
 
       socket.onmessage = (event) => {
         lastReceived = now();
@@ -136,7 +215,8 @@ export function callVoiceClient(settings: CallVoiceSettings, send: typeof fetch 
           const read = readVoiceStreamMessage(event.data);
           if ("problem" in read) return finish("A message of the service did not read: " + read.problem);
           if (read.message.type === "ping") return;
-          if (read.message.type === "utterance" || read.message.type === "end" || read.message.type === "clear") return finish("The service said what only the workspace says.");
+          if (read.message.type === "utterance" || read.message.type === "end" || read.message.type === "clear")
+            return finish("The service said what only the workspace says.");
           return push({ type: "message", message: read.message });
         }
         const read = decodeVoiceFrame(new Uint8Array(event.data as ArrayBuffer));
@@ -148,15 +228,33 @@ export function callVoiceClient(settings: CallVoiceSettings, send: typeof fetch 
       socket.onerror = () => finish("failed");
 
       return {
-        get open() { return !ended && socket.readyState === WebSocket.OPEN; },
-        send(message) { if (!ended && socket.readyState === WebSocket.OPEN) { socket.send(JSON.stringify(message)); lastSent = now(); } },
-        sendFrame(frame) { if (!ended && socket.readyState === WebSocket.OPEN) { socket.send(encodeVoiceFrame(frame)); lastSent = now(); } },
+        get open() {
+          return !ended && socket.readyState === WebSocket.OPEN;
+        },
+        send(message) {
+          if (!ended && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify(message));
+            lastSent = now();
+          }
+        },
+        sendFrame(frame) {
+          if (!ended && socket.readyState === WebSocket.OPEN) {
+            socket.send(encodeVoiceFrame(frame));
+            lastSent = now();
+          }
+        },
         close: (reason = "closed") => finish(reason),
         async *items() {
           for (;;) {
             const next = queue.shift();
-            if (next) { yield next; if (next.type === "closed") return; continue; }
-            await new Promise<void>((resolve) => { wake = resolve; });
+            if (next) {
+              yield next;
+              if (next.type === "closed") return;
+              continue;
+            }
+            await new Promise<void>((resolve) => {
+              wake = resolve;
+            });
             wake = undefined;
           }
         },

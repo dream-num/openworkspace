@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import { token } from "./module.ts";
 import type { Person } from "./memberships.ts";
+import { token } from "./module.ts";
 
 /*
  * Each person's Workspace Agent as an account (decision 0032): a principal of the kind `agent`, bound to one member
@@ -32,13 +32,23 @@ export interface AgentPolicy {
 export const defaultAgentPolicy: AgentPolicy = {
   async decide(_context, { effect }) {
     const ask = effect === "external" || effect === "destructive";
-    return { decision: ask ? "ask" : "allowed", rule: { key: effect, level: "default" },
-      because: effect === "external" ? "It reaches outside the workspace." : effect === "destructive" ? "It cannot be undone." : "" };
+    return {
+      decision: ask ? "ask" : "allowed",
+      rule: { key: effect, level: "default" },
+      because:
+        effect === "external"
+          ? "It reaches outside the workspace."
+          : effect === "destructive"
+            ? "It cannot be undone."
+            : "",
+    };
   },
 };
 
 export function agentCall(context: ExecutionContext) {
-  return Boolean(context.delegation || context.actor.agent || context.actor.kind === "agent" || context.actor.kind === "service");
+  return Boolean(
+    context.delegation || context.actor.agent || context.actor.kind === "agent" || context.actor.kind === "service",
+  );
 }
 
 /*
@@ -50,7 +60,13 @@ export function agentCall(context: ExecutionContext) {
  * delegated agent actions with direct human activity. Never exposes secrets or raw PII.
  */
 
-export const agentAttributionKinds = ["secretary", "workspace_agent", "delegated_app", "automation", "service_account"] as const;
+export const agentAttributionKinds = [
+  "secretary",
+  "workspace_agent",
+  "delegated_app",
+  "automation",
+  "service_account",
+] as const;
 export type AgentAttributionKind = (typeof agentAttributionKinds)[number];
 
 export interface AuditActorAttribution {
@@ -122,7 +138,10 @@ export function appendAgentUserAgent(baseUserAgent: string, context: ExecutionCo
 }
 
 /** Appends `(OpenWorkspace-Agent/<agentKind>)` when `X-Open-Workspace-Agent-Kind` is present in outbound headers. */
-export function appendAgentUserAgentFromHeaders(baseUserAgent: string, headers: Record<string, string> | undefined): string {
+export function appendAgentUserAgentFromHeaders(
+  baseUserAgent: string,
+  headers: Record<string, string> | undefined,
+): string {
   if (!headers) return baseUserAgent;
   let kind: string | undefined;
   for (const [name, value] of Object.entries(headers)) {
@@ -163,7 +182,12 @@ export interface AgentAccounts {
   /** The person's agent in the organization, if they have one. */
   forPerson(workspace: string, person: string): Promise<AgentAccount | undefined>;
   /** Refuses a member's name. The profile owner may commit the account write in its versioned transaction. */
-  rename(workspace: string, id: string, name: string, commit?: (write: () => Promise<void>) => Promise<void>): Promise<AgentAccount>;
+  rename(
+    workspace: string,
+    id: string,
+    name: string,
+    commit?: (write: () => Promise<void>) => Promise<void>,
+  ): Promise<AgentAccount>;
   /** Whether a name is a member's in the organization, so that no agent takes it (decision 0043). */
   isMemberName(workspace: string, name: string): Promise<boolean>;
   /** The organization's agents, for its administrators. */
@@ -173,7 +197,10 @@ export interface AgentAccounts {
 }
 
 /** The accounts module provides it when the deployment has accounts. */
-export const AGENT_ACCOUNTS = token<AgentAccounts>("workspace.agent-accounts", "the accounts of people's Workspace Agents");
+export const AGENT_ACCOUNTS = token<AgentAccounts>(
+  "workspace.agent-accounts",
+  "the accounts of people's Workspace Agents",
+);
 
 /** How far a person's agent may go in one app: not at all, only reading, or changing too (decision 0042). */
 export type AgentAppAccess = "off" | "read" | "change";
@@ -272,4 +299,7 @@ export interface FlowAgents {
 }
 
 /** Copilot provides it; automation's agent starter uses it when it is there. */
-export const FLOW_AGENTS = token<FlowAgents>("workspace.flow-agents", "people's Workspace Agents deciding when their flows run");
+export const FLOW_AGENTS = token<FlowAgents>(
+  "workspace.flow-agents",
+  "people's Workspace Agents deciding when their flows run",
+);

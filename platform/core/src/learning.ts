@@ -27,7 +27,13 @@ export type LearningAudience = (typeof LEARNING_AUDIENCES)[number];
 export const LEARNING_POLICY_SCOPES = ["organization", "department"] as const;
 export type LearningPolicyScope = (typeof LEARNING_POLICY_SCOPES)[number];
 
-export const LEARNING_DATASET_KINDS = ["trajectories", "preference_pairs", "cited_qa", "org_style", "eval_set"] as const;
+export const LEARNING_DATASET_KINDS = [
+  "trajectories",
+  "preference_pairs",
+  "cited_qa",
+  "org_style",
+  "eval_set",
+] as const;
 export type LearningDatasetKind = (typeof LEARNING_DATASET_KINDS)[number];
 
 export const LEARNING_RELEASE_STATUSES = ["building", "in_review", "approved", "exported", "superseded"] as const;
@@ -120,7 +126,13 @@ export interface LearningCaptureContent {
   answer?: string;
   question?: string;
   citations?: { resourceType: string; resourceId: string; quote?: string }[];
-  toolCalls?: { id: string; capability: string; objectType?: string; arguments?: Record<string, unknown>; resultSummary?: string }[];
+  toolCalls?: {
+    id: string;
+    capability: string;
+    objectType?: string;
+    arguments?: Record<string, unknown>;
+    resultSummary?: string;
+  }[];
   templateTitle?: string;
   documentText?: string;
   systemPrompt?: string;
@@ -277,7 +289,13 @@ export interface OpenAiDpoSample {
 
 export type LearningSamplePayload =
   | { format: "trl_sft"; messages: TrlMessage[]; expected?: string; metadata?: Record<string, unknown> }
-  | { format: "trl_dpo"; prompt: TrlMessage[]; chosen: TrlMessage[]; rejected: TrlMessage[]; metadata?: Record<string, unknown> };
+  | {
+      format: "trl_dpo";
+      prompt: TrlMessage[];
+      chosen: TrlMessage[];
+      rejected: TrlMessage[];
+      metadata?: Record<string, unknown>;
+    };
 
 export interface LearningReleaseSample {
   id: string;
@@ -441,7 +459,15 @@ export function trlPreferenceToOpenAiDpo(sample: TrlPreferenceSample): OpenAiDpo
   const cloneMessage = (message: TrlMessage): TrlMessage => ({
     role: message.role,
     content: message.content,
-    ...(message.tool_calls ? { tool_calls: message.tool_calls.map((call) => ({ id: call.id, type: call.type, function: { name: call.function.name, arguments: call.function.arguments } })) } : {}),
+    ...(message.tool_calls
+      ? {
+          tool_calls: message.tool_calls.map((call) => ({
+            id: call.id,
+            type: call.type,
+            function: { name: call.function.name, arguments: call.function.arguments },
+          })),
+        }
+      : {}),
     ...(message.tool_call_id !== undefined ? { tool_call_id: message.tool_call_id } : {}),
     ...(message.name !== undefined ? { name: message.name } : {}),
   });
@@ -461,7 +487,15 @@ export function openAiDpoToTrlPreference(sample: OpenAiDpoSample): TrlPreference
   const cloneMessage = (message: TrlMessage): TrlMessage => ({
     role: message.role,
     content: message.content,
-    ...(message.tool_calls ? { tool_calls: message.tool_calls.map((call) => ({ id: call.id, type: call.type, function: { name: call.function.name, arguments: call.function.arguments } })) } : {}),
+    ...(message.tool_calls
+      ? {
+          tool_calls: message.tool_calls.map((call) => ({
+            id: call.id,
+            type: call.type,
+            function: { name: call.function.name, arguments: call.function.arguments },
+          })),
+        }
+      : {}),
     ...(message.tool_call_id !== undefined ? { tool_call_id: message.tool_call_id } : {}),
     ...(message.name !== undefined ? { name: message.name } : {}),
   });
@@ -477,7 +511,8 @@ export const learningEvents: EventDefinition[] = [
     type: "models.learning.policy.changed",
     version: 1,
     resource: "models.learning",
-    description: "An organization or department changed its learning data capture policy (structure-only or content capture opt-in).",
+    description:
+      "An organization or department changed its learning data capture policy (structure-only or content capture opt-in).",
     data: {
       type: "object",
       required: ["scopeType", "scopeId", "app", "structureCapture", "contentCapture", "version"],
@@ -526,7 +561,8 @@ export const learningEvents: EventDefinition[] = [
     type: "models.learning.release.built",
     version: 1,
     resource: "models.learning",
-    description: "A learning dataset release was built with ontology-type de-identification and placed in the human review queue.",
+    description:
+      "A learning dataset release was built with ontology-type de-identification and placed in the human review queue.",
     data: {
       type: "object",
       required: ["releaseId", "datasetId", "releaseNumber", "includedCount", "ontologyVersion"],
@@ -577,7 +613,8 @@ export const learningEvents: EventDefinition[] = [
     type: "models.learning.erasure.recorded",
     version: 1,
     resource: "models.learning",
-    description: "A person's learning data erasure request was recorded, excluding future builds and listing any already-exported releases.",
+    description:
+      "A person's learning data erasure request was recorded, excluding future builds and listing any already-exported releases.",
     data: {
       type: "object",
       required: ["erasureId", "userId", "capturesPurged", "exportedReleaseCount"],
@@ -593,7 +630,8 @@ export const learningEvents: EventDefinition[] = [
     type: "models.learning.evaluation.completed",
     version: 1,
     resource: "models.learning",
-    description: "A side-by-side evaluation comparing a candidate model against the baseline model completed on a fixed evaluation release.",
+    description:
+      "A side-by-side evaluation comparing a candidate model against the baseline model completed on a fixed evaluation release.",
     data: {
       type: "object",
       required: ["evaluationId", "releaseId", "useId", "status"],
@@ -609,7 +647,8 @@ export const learningEvents: EventDefinition[] = [
     type: "models.learning.rollout.changed",
     version: 1,
     resource: "models.learning",
-    description: "A model rollout rule for a use and department was created, adjusted or rolled back to its baseline model.",
+    description:
+      "A model rollout rule for a use and department was created, adjusted or rolled back to its baseline model.",
     data: {
       type: "object",
       required: ["rolloutId", "useId", "status", "percentage"],

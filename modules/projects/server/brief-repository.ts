@@ -230,11 +230,7 @@ export interface DecisionBriefsRepository {
   ): Promise<StoredDecisionBrief[]>;
 
   insertRationaleVersion(version: StoredDecisionRationaleVersion): Promise<void>;
-  closeActiveRationaleVersions(
-    workspaceId: string,
-    decisionId: string,
-    closedAt: number,
-  ): Promise<void>;
+  closeActiveRationaleVersions(workspaceId: string, decisionId: string, closedAt: number): Promise<void>;
   nextRationaleVersion(workspaceId: string, decisionId: string): Promise<number>;
   listRationaleVersions(
     workspaceId: string,
@@ -353,25 +349,40 @@ export function memoryDecisionBriefsRepository(): DecisionBriefsRepository {
     },
     async getLatestBriefForUser(workspaceId, decisionId, generatedForUserId) {
       const list = [...briefs.values()]
-        .filter((b) => b.workspaceId === workspaceId && b.decisionId === decisionId && b.generatedForUserId === generatedForUserId)
+        .filter(
+          (b) =>
+            b.workspaceId === workspaceId && b.decisionId === decisionId && b.generatedForUserId === generatedForUserId,
+        )
         .sort((a, b) => b.version - a.version || b.createdAt - a.createdAt);
       return list[0] ? structuredClone(list[0]) : undefined;
     },
     async nextBriefVersion(workspaceId, decisionId, generatedForUserId) {
       let max = 0;
       for (const b of briefs.values()) {
-        if (b.workspaceId === workspaceId && b.decisionId === decisionId && b.generatedForUserId === generatedForUserId && b.version > max) {
+        if (
+          b.workspaceId === workspaceId &&
+          b.decisionId === decisionId &&
+          b.generatedForUserId === generatedForUserId &&
+          b.version > max
+        ) {
           max = b.version;
         }
       }
       return max + 1;
     },
     async listBriefedDecisionIds(workspaceId) {
-      return [...new Set([...briefs.values()].filter((brief) => brief.workspaceId === workspaceId).map((brief) => brief.decisionId))];
+      return [
+        ...new Set(
+          [...briefs.values()].filter((brief) => brief.workspaceId === workspaceId).map((brief) => brief.decisionId),
+        ),
+      ];
     },
     async listBriefsForUser(workspaceId, decisionId, generatedForUserId, limit = 50) {
       return [...briefs.values()]
-        .filter((b) => b.workspaceId === workspaceId && b.decisionId === decisionId && b.generatedForUserId === generatedForUserId)
+        .filter(
+          (b) =>
+            b.workspaceId === workspaceId && b.decisionId === decisionId && b.generatedForUserId === generatedForUserId,
+        )
         .sort((a, b) => b.version - a.version || b.createdAt - a.createdAt)
         .slice(0, Math.min(Math.max(limit, 1), 200))
         .map((r) => structuredClone(r));

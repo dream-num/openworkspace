@@ -2,19 +2,28 @@ import { lookup as dnsLookup } from "node:dns/promises";
 import { lstatSync, realpathSync, statSync } from "node:fs";
 import { connect, isIP } from "node:net";
 import { dirname, isAbsolute, join, relative, resolve as resolvePath } from "node:path";
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import pg from "pg";
-import {
-  DEFAULT_ROW_LIMIT, MAX_ROW_LIMIT, isSqlService, type SqlServiceKind,
-  type AllowedRunWindow, type DataNodeHttpSpec, type DataNodeQuerySpec, type DataSyncColumnSchema, type SchemaDriftDiff, type SchemaDriftTypeChange,
+import { DatabaseSync } from "node:sqlite";
+import type { SQLInputValue } from "node:sqlite";
+import { DEFAULT_ROW_LIMIT, MAX_ROW_LIMIT, isSqlService } from "@open-workspace/automation-contracts/data-sync";
+import type {
+  SqlServiceKind,
+  AllowedRunWindow,
+  DataNodeHttpSpec,
+  DataNodeQuerySpec,
+  DataSyncColumnSchema,
+  SchemaDriftDiff,
+  SchemaDriftTypeChange,
 } from "@open-workspace/automation-contracts/data-sync";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { outboundAgentHeaders } from "@open-workspace/server-core/agents";
-import { addressForm, refusedAddress, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
-import { answerBody, failedResponse, send as outsideSend, type OutsideTransport } from "./outside.ts";
-import { placeholder, runSqlService } from "./sql-services.ts";
+import { addressForm, refusedAddress } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
+import pg from "pg";
+import { answerBody, failedResponse, send as outsideSend } from "./outside.ts";
+import type { OutsideTransport } from "./outside.ts";
 import type { StoredDataConnection } from "./repository.ts";
+import { placeholder, runSqlService } from "./sql-services.ts";
 
 /*
  * Query & HTTP execution engine for BP52 Data Sync in Flows (section 4.1 & 4.2):
@@ -33,9 +42,31 @@ import type { StoredDataConnection } from "./repository.ts";
  */
 
 const FORBIDDEN_READ_KEYWORDS = new Set([
-  "INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "CREATE", "ATTACH", "DETACH", "PRAGMA", "COPY",
-  "GRANT", "REVOKE", "TRUNCATE", "VACUUM", "REINDEX", "REPLACE", "MERGE", "CALL", "DO", "EXEC", "EXECUTE",
-  "INTO", "TABLE", "INDEXED", "TABLESAMPLE",
+  "INSERT",
+  "UPDATE",
+  "DELETE",
+  "DROP",
+  "ALTER",
+  "CREATE",
+  "ATTACH",
+  "DETACH",
+  "PRAGMA",
+  "COPY",
+  "GRANT",
+  "REVOKE",
+  "TRUNCATE",
+  "VACUUM",
+  "REINDEX",
+  "REPLACE",
+  "MERGE",
+  "CALL",
+  "DO",
+  "EXEC",
+  "EXECUTE",
+  "INTO",
+  "TABLE",
+  "INDEXED",
+  "TABLESAMPLE",
 ]);
 
 /** Keywords rejected unconditionally (both read and write) to prevent parser-bypass syntax tricks. */
@@ -63,17 +94,55 @@ const FORBIDDEN_IDENT_EXACT = new Set([
 ]);
 
 const FORBIDDEN_FUNC_ONLY = new Set([
-  "edit", "fts5", "load_file", "get_lock", "release_lock", "benchmark", "sleep",
-  "url", "urlcluster", "file", "filecluster", "s3", "s3cluster", "hdfs", "hdfscluster", "remote", "remotesecure",
-  "mysql", "postgresql", "sqlite", "jdbc", "odbc", "input", "executable", "read_files", "http_request",
+  "edit",
+  "fts5",
+  "load_file",
+  "get_lock",
+  "release_lock",
+  "benchmark",
+  "sleep",
+  "url",
+  "urlcluster",
+  "file",
+  "filecluster",
+  "s3",
+  "s3cluster",
+  "hdfs",
+  "hdfscluster",
+  "remote",
+  "remotesecure",
+  "mysql",
+  "postgresql",
+  "sqlite",
+  "jdbc",
+  "odbc",
+  "input",
+  "executable",
+  "read_files",
+  "http_request",
 ]);
 
 const SCALAR_FROM_FUNCTIONS = new Set(["EXTRACT", "TRIM", "SUBSTRING", "OVERLAY"]);
 
 const FROM_CLAUSE_TERMINATORS = new Set([
-  "WHERE", "GROUP", "HAVING", "ORDER", "LIMIT", "OFFSET", "FETCH",
-  "UNION", "INTERSECT", "EXCEPT", "WINDOW", "QUALIFY", "FOR",
-  "SET", "VALUES", "RETURNING", "INTO", "WHEN",
+  "WHERE",
+  "GROUP",
+  "HAVING",
+  "ORDER",
+  "LIMIT",
+  "OFFSET",
+  "FETCH",
+  "UNION",
+  "INTERSECT",
+  "EXCEPT",
+  "WINDOW",
+  "QUALIFY",
+  "FOR",
+  "SET",
+  "VALUES",
+  "RETURNING",
+  "INTO",
+  "WHEN",
 ]);
 
 const JOIN_MODIFIERS = new Set(["INNER", "LEFT", "RIGHT", "FULL", "CROSS", "NATURAL", "OUTER", "LATERAL"]);
@@ -81,11 +150,24 @@ const JOIN_MODIFIERS = new Set(["INNER", "LEFT", "RIGHT", "FULL", "CROSS", "NATU
 const ALIAS_STOP_KEYWORDS = new Set([
   ...FROM_CLAUSE_TERMINATORS,
   ...JOIN_MODIFIERS,
-  "JOIN", "ON", "USING", "AS", "NOT", "INDEXED", "TABLESAMPLE", "REPEATABLE",
+  "JOIN",
+  "ON",
+  "USING",
+  "AS",
+  "NOT",
+  "INDEXED",
+  "TABLESAMPLE",
+  "REPEATABLE",
 ]);
 
 const WEEKDAY_INDEX: Record<string, number> = {
-  Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6,
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
 };
 
 type SqlToken =
@@ -150,7 +232,10 @@ function lexSql(sql: string): { tokens: SqlToken[]; strippedSql: string } {
 
     // Reject non-standard SQLite identifier quoting (`[table]` and `` `table` ``)
     if (ch === "[" || ch === "]" || ch === "`") {
-      throw new WorkspaceError("invalid_input", "Non-standard SQL quoting ([...] or backticks) is not allowed; use standard ANSI double quotes.");
+      throw new WorkspaceError(
+        "invalid_input",
+        "Non-standard SQL quoting ([...] or backticks) is not allowed; use standard ANSI double quotes.",
+      );
     }
 
     // Standard single-quoted string literal `'...'` (ONLY `''` escapes quotes)
@@ -369,11 +454,7 @@ function readTableRef(tokens: readonly SqlToken[], start: number): ParsedTableRe
   if (!isIdentToken(first)) return undefined;
   const parts: string[] = [identValue(first)];
   let idx = start + 1;
-  while (
-    idx + 1 < tokens.length
-    && isPunct(tokens[idx], ".")
-    && isIdentToken(tokens[idx + 1])
-  ) {
+  while (idx + 1 < tokens.length && isPunct(tokens[idx], ".") && isIdentToken(tokens[idx + 1])) {
     parts.push(identValue(tokens[idx + 1] as Extract<SqlToken, { kind: "word" | "quoted_ident" }>));
     idx += 2;
   }
@@ -393,15 +474,24 @@ function assertNoDangerousIdentifiers(tokens: readonly SqlToken[]): void {
     const lower = tok.value.toLowerCase();
     for (const prefix of FORBIDDEN_IDENT_PREFIXES) {
       if (lower.startsWith(prefix)) {
-        throw new WorkspaceError("forbidden", `System catalog or database function "${tok.value}" is not permitted in data-sync queries.`);
+        throw new WorkspaceError(
+          "forbidden",
+          `System catalog or database function "${tok.value}" is not permitted in data-sync queries.`,
+        );
       }
     }
     if (FORBIDDEN_IDENT_EXACT.has(lower)) {
-      throw new WorkspaceError("forbidden", `System catalog or database function "${tok.value}" is not permitted in data-sync queries.`);
+      throw new WorkspaceError(
+        "forbidden",
+        `System catalog or database function "${tok.value}" is not permitted in data-sync queries.`,
+      );
     }
     const next = tokens[i + 1];
     if (next?.kind === "punct" && next.value === "(" && FORBIDDEN_FUNC_ONLY.has(lower)) {
-      throw new WorkspaceError("forbidden", `Database function "${tok.value}()" is not permitted in data-sync queries.`);
+      throw new WorkspaceError(
+        "forbidden",
+        `Database function "${tok.value}()" is not permitted in data-sync queries.`,
+      );
     }
   }
 }
@@ -436,8 +526,10 @@ function collectTables(
     let i = start;
     while (i < end) {
       // Optional LATERAL / ONLY prefix
-      while (i < end && tokens[i].kind === "word" && (tokens[i] as { upper: string }).upper === "LATERAL"
-        || (i < end && tokens[i].kind === "word" && (tokens[i] as { upper: string }).upper === "ONLY")) {
+      while (
+        (i < end && tokens[i].kind === "word" && (tokens[i] as { upper: string }).upper === "LATERAL") ||
+        (i < end && tokens[i].kind === "word" && (tokens[i] as { upper: string }).upper === "ONLY")
+      ) {
         i += 1;
       }
       if (i >= end) break;
@@ -447,7 +539,10 @@ function collectTables(
         const close = findMatchingParen(tokens, i);
         const innerStart = i + 1;
         const innerFirst = tokens[innerStart];
-        if (innerFirst?.kind === "word" && (innerFirst.upper === "SELECT" || innerFirst.upper === "WITH" || innerFirst.upper === "VALUES")) {
+        if (
+          innerFirst?.kind === "word" &&
+          (innerFirst.upper === "SELECT" || innerFirst.upper === "WITH" || innerFirst.upper === "VALUES")
+        ) {
           // Derived table subquery
           found.push(...collectTables(tokens.slice(innerStart, close), ctes));
         } else {
@@ -478,7 +573,10 @@ function collectTables(
         if (i < end && isIdentToken(tokens[i])) i += 1;
       } else if (i < end) {
         const maybe = tokens[i];
-        if (maybe && (maybe.kind === "quoted_ident" || (maybe.kind === "word" && !ALIAS_STOP_KEYWORDS.has(maybe.upper)))) {
+        if (
+          maybe &&
+          (maybe.kind === "quoted_ident" || (maybe.kind === "word" && !ALIAS_STOP_KEYWORDS.has(maybe.upper)))
+        ) {
           i += 1;
         }
       }
@@ -540,7 +638,11 @@ function collectTables(
             continue;
           }
           if (t.kind === "punct" && t.value === ",") break;
-          if (t.kind === "word" && (t.upper === "JOIN" || JOIN_MODIFIERS.has(t.upper) || FROM_CLAUSE_TERMINATORS.has(t.upper))) break;
+          if (
+            t.kind === "word" &&
+            (t.upper === "JOIN" || JOIN_MODIFIERS.has(t.upper) || FROM_CLAUSE_TERMINATORS.has(t.upper))
+          )
+            break;
           i += 1;
         }
       }
@@ -598,7 +700,10 @@ function collectTables(
         for (let k = 0; k < cteBody.length; k += 1) {
           if (isPunct(cteBody[k], "(")) depth += 1;
           else if (isPunct(cteBody[k], ")")) depth -= 1;
-          else if (depth === 0 && isWord(cteBody[k], "UNION")) { unionIdx = k; break; }
+          else if (depth === 0 && isWord(cteBody[k], "UNION")) {
+            unionIdx = k;
+            break;
+          }
         }
         if (unionIdx >= 0) {
           found.push(...collectTables(cteBody.slice(0, unionIdx), ctes));
@@ -817,9 +922,16 @@ export function compileParameterizedSql(
       sql += "'";
       i += 1;
       while (i < strippedSql.length) {
-        if (strippedSql[i] === "'" && strippedSql[i + 1] === "'") { sql += "''"; i += 2; continue; }
+        if (strippedSql[i] === "'" && strippedSql[i + 1] === "'") {
+          sql += "''";
+          i += 2;
+          continue;
+        }
         sql += strippedSql[i];
-        if (strippedSql[i] === "'") { i += 1; break; }
+        if (strippedSql[i] === "'") {
+          i += 1;
+          break;
+        }
         i += 1;
       }
       continue;
@@ -829,9 +941,16 @@ export function compileParameterizedSql(
       sql += '"';
       i += 1;
       while (i < strippedSql.length) {
-        if (strippedSql[i] === '"' && strippedSql[i + 1] === '"') { sql += '""'; i += 2; continue; }
+        if (strippedSql[i] === '"' && strippedSql[i + 1] === '"') {
+          sql += '""';
+          i += 2;
+          continue;
+        }
         sql += strippedSql[i];
-        if (strippedSql[i] === '"') { i += 1; break; }
+        if (strippedSql[i] === '"') {
+          i += 1;
+          break;
+        }
         i += 1;
       }
       continue;
@@ -861,7 +980,10 @@ export function compileParameterizedSql(
       const pos = Number(strippedSql.slice(i + 1, j));
       const name = parameterOrder?.[pos - 1];
       if (!name || !Object.hasOwn(boundParams, name)) {
-        throw new WorkspaceError("invalid_input", `Missing value for positional parameter $${pos}${name ? ` (${name})` : ""}.`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `Missing value for positional parameter $${pos}${name ? ` (${name})` : ""}.`,
+        );
       }
       sql += bind(boundParams[name]);
       i = j;
@@ -895,9 +1017,7 @@ export function projectRows(
   const cap = Math.max(1, Math.min(rowLimit || DEFAULT_ROW_LIMIT, MAX_ROW_LIMIT));
   const truncated = rawRows.length > cap;
   const sliced = truncated ? rawRows.slice(0, cap) : rawRows;
-  const allowMap = allowedColumns.length
-    ? new Map(allowedColumns.map((col) => [col.toLowerCase(), col]))
-    : undefined;
+  const allowMap = allowedColumns.length ? new Map(allowedColumns.map((col) => [col.toLowerCase(), col])) : undefined;
 
   const columnSet = new Set<string>();
   if (allowMap) {
@@ -941,7 +1061,10 @@ export function assertWithinRunWindow(window: AllowedRunWindow | undefined, at: 
       weekday: "short",
     }).formatToParts(new Date(at));
   } catch {
-    throw new WorkspaceError("invalid_input", `Connection "${connectionName}" has an invalid allowedRunWindow timezone: ${window.timezone}.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `Connection "${connectionName}" has an invalid allowedRunWindow timezone: ${window.timezone}.`,
+    );
   }
   const hourStr = parts.find((part) => part.type === "hour")?.value ?? "0";
   const weekdayStr = parts.find((part) => part.type === "weekday")?.value ?? "Sun";
@@ -962,11 +1085,12 @@ export function assertWithinRunWindow(window: AllowedRunWindow | undefined, at: 
     );
   }
   const { startHour, endHour } = window;
-  const inHours = startHour === endHour
-    ? true
-    : startHour < endHour
-      ? hour >= startHour && hour < endHour
-      : hour >= startHour || hour < endHour;
+  const inHours =
+    startHour === endHour
+      ? true
+      : startHour < endHour
+        ? hour >= startHour && hour < endHour
+        : hour >= startHour || hour < endHour;
   if (!inHours) {
     throw new WorkspaceError(
       "precondition_failed",
@@ -1001,7 +1125,10 @@ export function validateRunWindow(window: AllowedRunWindow | undefined): Allowed
   if (window.daysOfWeek) {
     for (const d of window.daysOfWeek) {
       if (!Number.isInteger(d) || d < 0 || d > 6) {
-        throw new WorkspaceError("invalid_input", "allowedRunWindow.daysOfWeek entries must be integers from 0 (Sunday) to 6 (Saturday).");
+        throw new WorkspaceError(
+          "invalid_input",
+          "allowedRunWindow.daysOfWeek entries must be integers from 0 (Sunday) to 6 (Saturday).",
+        );
       }
     }
   }
@@ -1045,20 +1172,26 @@ export class ConnectionConcurrencyLimiter {
 }
 
 /** Infers sorted column names and primitive types from a set of rows for schema drift detection. */
-export function inferSchema(columnNames: readonly string[], rows: readonly Record<string, unknown>[]): DataSyncColumnSchema[] {
-  const names = [...new Set([...columnNames, ...rows.flatMap((row) => Object.keys(row))])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+export function inferSchema(
+  columnNames: readonly string[],
+  rows: readonly Record<string, unknown>[],
+): DataSyncColumnSchema[] {
+  const names = [...new Set([...columnNames, ...rows.flatMap((row) => Object.keys(row))])].sort((a, b) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  );
   return names.map((name) => {
     let inferred: DataSyncColumnSchema["type"] = "null";
     for (const row of rows) {
       const value = row[name];
       if (value === null || value === undefined) continue;
-      const kind: DataSyncColumnSchema["type"] = typeof value === "string"
-        ? "string"
-        : typeof value === "number"
-          ? "number"
-          : typeof value === "boolean"
-            ? "boolean"
-            : "object";
+      const kind: DataSyncColumnSchema["type"] =
+        typeof value === "string"
+          ? "string"
+          : typeof value === "number"
+            ? "number"
+            : typeof value === "boolean"
+              ? "boolean"
+              : "object";
       if (inferred === "null") {
         inferred = kind;
       } else if (inferred !== kind) {
@@ -1179,18 +1312,23 @@ export function validateSqlitePath(
   rules: AddressRules,
   optionsOrDataDir?: string | SqlitePathOptions,
 ): string {
-  const opts: SqlitePathOptions = typeof optionsOrDataDir === "string"
-    ? { workspaceDataDir: optionsOrDataDir }
-    : (optionsOrDataDir ?? {});
+  const opts: SqlitePathOptions =
+    typeof optionsOrDataDir === "string" ? { workspaceDataDir: optionsOrDataDir } : (optionsOrDataDir ?? {});
   if (!rules.privateNetworks && !rules.loopback) {
-    throw new WorkspaceError("forbidden", "Local SQLite database connections are disabled unless private network access is permitted by deployment configuration.");
+    throw new WorkspaceError(
+      "forbidden",
+      "Local SQLite database connections are disabled unless private network access is permitted by deployment configuration.",
+    );
   }
   const trimmed = rawPath.trim();
   if (!trimmed || trimmed.includes("\0")) {
     throw new WorkspaceError("invalid_input", "SQLite database path must be an absolute file path.");
   }
   if (/^file:/i.test(trimmed) || trimmed.includes("?") || trimmed === ":memory:") {
-    throw new WorkspaceError("invalid_input", "SQLite URI filenames (file:...) and :memory: databases are not permitted.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "SQLite URI filenames (file:...) and :memory: databases are not permitted.",
+    );
   }
   if (!isAbsolute(trimmed)) {
     throw new WorkspaceError("invalid_input", "SQLite database path must be an absolute file path.");
@@ -1207,19 +1345,25 @@ export function validateSqlitePath(
     const lexicalDataDir = resolvePath(opts.workspaceDataDir);
     const canonicalDataDir = canonicalDir(opts.workspaceDataDir);
     if (
-      isPathInsideDir(resolvedLexical, lexicalDataDir)
-      || isPathInsideDir(resolvedLexical, canonicalDataDir)
-      || isPathInsideDir(canonicalTarget, lexicalDataDir)
-      || isPathInsideDir(canonicalTarget, canonicalDataDir)
+      isPathInsideDir(resolvedLexical, lexicalDataDir) ||
+      isPathInsideDir(resolvedLexical, canonicalDataDir) ||
+      isPathInsideDir(canonicalTarget, lexicalDataDir) ||
+      isPathInsideDir(canonicalTarget, canonicalDataDir)
     ) {
-      throw new WorkspaceError("forbidden", "A data connection cannot open the workspace's own internal database directory.");
+      throw new WorkspaceError(
+        "forbidden",
+        "A data connection cannot open the workspace's own internal database directory.",
+      );
     }
   }
 
   if (opts.allowedSqliteDirs && opts.allowedSqliteDirs.length > 0) {
     const permitted = opts.allowedSqliteDirs.some((dir) => isPathInsideDir(canonicalTarget, canonicalDir(dir)));
     if (!permitted) {
-      throw new WorkspaceError("forbidden", "SQLite database path is outside the directories allowed by deployment configuration (WORKSPACE_DATA_SYNC_SQLITE_DIR).");
+      throw new WorkspaceError(
+        "forbidden",
+        "SQLite database path is outside the directories allowed by deployment configuration (WORKSPACE_DATA_SYNC_SQLITE_DIR).",
+      );
     }
   }
 
@@ -1236,13 +1380,21 @@ export interface PinnedPostgresHost {
  * Validates a PostgreSQL host against deployment SSRF / private-network rules and returns a pinned IP address
  * so `pg.Client` connects directly to the checked IP without a second DNS lookup (preventing DNS rebinding).
  */
-export async function checkPostgresHost(host: string, rules: AddressRules, engine = "PostgreSQL"): Promise<PinnedPostgresHost> {
+export async function checkPostgresHost(
+  host: string,
+  rules: AddressRules,
+  engine = "PostgreSQL",
+): Promise<PinnedPostgresHost> {
   const cleanHost = host.trim().replace(/^\[(.*)\]$/, "$1");
   if (!cleanHost) throw new WorkspaceError("invalid_input", "PostgreSQL connection requires a host.");
   const ipFamily = isIP(cleanHost);
   if (ipFamily) {
     const refused = refusedAddress(cleanHost, rules);
-    if (refused) throw new WorkspaceError("forbidden", `${engine} host "${cleanHost}" was refused by deployment address rules: ${refused}`);
+    if (refused)
+      throw new WorkspaceError(
+        "forbidden",
+        `${engine} host "${cleanHost}" was refused by deployment address rules: ${refused}`,
+      );
     return { ip: cleanHost, family: ipFamily as 4 | 6, hostname: cleanHost };
   }
   const resolved = await dnsLookup(cleanHost, { all: true, verbatim: true }).catch(() => {
@@ -1253,10 +1405,14 @@ export async function checkPostgresHost(host: string, rules: AddressRules, engin
   }
   for (const entry of resolved) {
     const refused = refusedAddress(entry.address, rules);
-    if (refused) throw new WorkspaceError("forbidden", `${engine} host "${cleanHost}" was refused by deployment address rules: ${refused}`);
+    if (refused)
+      throw new WorkspaceError(
+        "forbidden",
+        `${engine} host "${cleanHost}" was refused by deployment address rules: ${refused}`,
+      );
   }
   const first = resolved[0]!;
-  return { ip: first.address, family: (first.family === 6 ? 6 : 4), hostname: cleanHost };
+  return { ip: first.address, family: first.family === 6 ? 6 : 4, hostname: cleanHost };
 }
 
 /** Safely parses a postgres(ql):// URL without ever echoing raw credentials in error messages. */
@@ -1312,7 +1468,10 @@ export function parsePostgresConnection(
   const host = connection.config.host?.trim();
   const database = connection.config.database?.trim();
   if (!host || !database) {
-    throw new WorkspaceError("not_configured", `PostgreSQL connection "${connection.name}" is missing host or database.`);
+    throw new WorkspaceError(
+      "not_configured",
+      `PostgreSQL connection "${connection.name}" is missing host or database.`,
+    );
   }
   return {
     host,
@@ -1373,8 +1532,18 @@ export async function executeDatabaseQuery(options: {
   beforeQuery?: () => Promise<void>;
 }): Promise<{ rows: Record<string, unknown>[]; columnNames: string[]; truncated: boolean }> {
   const {
-    connection, secret, spec, boundParams, readOnly, allowedTables, allowedColumns, rowLimit,
-    rules, workspaceDataDir, allowedSqliteDirs, sanitizeErrors,
+    connection,
+    secret,
+    spec,
+    boundParams,
+    readOnly,
+    allowedTables,
+    allowedColumns,
+    rowLimit,
+    rules,
+    workspaceDataDir,
+    allowedSqliteDirs,
+    sanitizeErrors,
   } = options;
   const cleanQuery = validateSqlQuery(spec.queryTemplate, { readOnly, allowedTables });
   const cap = Math.max(1, Math.min(rowLimit || DEFAULT_ROW_LIMIT, MAX_ROW_LIMIT));
@@ -1384,40 +1553,71 @@ export async function executeDatabaseQuery(options: {
     throw new WorkspaceError("forbidden", "This connection is read-only.");
   }
   // Wrap comment-stripped read queries so row limit (+1 to detect truncation) is enforced inside the database engine.
-  const wrappedTemplate = dialect === "oracle" ? `SELECT * FROM (${cleanQuery}) ow_sub WHERE ROWNUM <= ${cap + 1}`
-    : readOnly ? `SELECT * FROM (${cleanQuery}) AS _ow_sub LIMIT ${cap + 1}` : cleanQuery;
+  const wrappedTemplate =
+    dialect === "oracle"
+      ? `SELECT * FROM (${cleanQuery}) ow_sub WHERE ROWNUM <= ${cap + 1}`
+      : readOnly
+        ? `SELECT * FROM (${cleanQuery}) AS _ow_sub LIMIT ${cap + 1}`
+        : cleanQuery;
   const { sql, values } = compileParameterizedSql(wrappedTemplate, dialect, boundParams, spec.parameterOrder);
 
   if (options.beforeQuery) await options.beforeQuery();
 
   if (isSqlService(dialect)) {
     const result = await runSqlService({
-      kind: dialect, address: connection.address, config: connection.config, secret, sql, values, rules, transport: options.transport,
+      kind: dialect,
+      address: connection.address,
+      config: connection.config,
+      secret,
+      sql,
+      values,
+      rules,
+      transport: options.transport,
     });
     const projected = projectRows(result.rows, allowedColumns, cap);
     return { ...projected, truncated: projected.truncated || result.more };
   }
   if (dialect === "mysql") {
     const { host, user, database, port = 3306, timeoutMs = 30_000 } = connection.config;
-    if (!host || !user || !database || !secret) throw new WorkspaceError("invalid_input", "Incomplete MySQL connection.");
+    if (!host || !user || !database || !secret)
+      throw new WorkspaceError("invalid_input", "Incomplete MySQL connection.");
     const pinned = await checkPostgresHost(host, rules, "MySQL");
     const mysql = await import("mysql2");
     const stream = connect({ host: pinned.ip, port });
     const timer = setTimeout(() => stream.destroy(), timeoutMs).unref();
     stream.once("close", () => clearTimeout(timer));
     try {
-      return await withMysqlSession(stream, () => mysql.createConnection({
-        host, user, database, port, stream, password: secret, connectTimeout: Math.min(timeoutMs, 15_000),
-        ssl: { rejectUnauthorized: true, verifyIdentity: true }, flags: ["-LOCAL_FILES"],
-        dateStrings: true, supportBigNumbers: true, bigNumberStrings: true,
-      }).promise(), async client => {
-        if (readOnly) await client.query("START TRANSACTION READ ONLY");
-        const [result] = await client.execute(sql, values as (string | number | boolean | null)[]);
-        if (Array.isArray(result)) return projectRows(result as Record<string, unknown>[], allowedColumns, cap);
-        return projectRows([{ rowCount: result.affectedRows }], [], cap);
-      });
+      return await withMysqlSession(
+        stream,
+        () =>
+          mysql
+            .createConnection({
+              host,
+              user,
+              database,
+              port,
+              stream,
+              password: secret,
+              connectTimeout: Math.min(timeoutMs, 15_000),
+              ssl: { rejectUnauthorized: true, verifyIdentity: true },
+              flags: ["-LOCAL_FILES"],
+              dateStrings: true,
+              supportBigNumbers: true,
+              bigNumberStrings: true,
+            })
+            .promise(),
+        async (client) => {
+          if (readOnly) await client.query("START TRANSACTION READ ONLY");
+          const [result] = await client.execute(sql, values as (string | number | boolean | null)[]);
+          if (Array.isArray(result)) return projectRows(result as Record<string, unknown>[], allowedColumns, cap);
+          return projectRows([{ rowCount: result.affectedRows }], [], cap);
+        },
+      );
     } catch {
-      throw new WorkspaceError("unavailable", "Could not run the MySQL query. Check the server, TLS, credentials and statement.");
+      throw new WorkspaceError(
+        "unavailable",
+        "Could not run the MySQL query. Check the server, TLS, credentials and statement.",
+      );
     }
   }
 
@@ -1471,12 +1671,14 @@ export async function executeDatabaseQuery(options: {
       database: conn.database,
       ...(conn.user ? { user: conn.user } : {}),
       ...(conn.password ? { password: conn.password } : {}),
-      ...(conn.ssl ? {
-        ssl: {
-          rejectUnauthorized: true,
-          ...(isIP(conn.host) ? {} : { servername: conn.host }),
-        },
-      } : {}),
+      ...(conn.ssl
+        ? {
+            ssl: {
+              rejectUnauthorized: true,
+              ...(isIP(conn.host) ? {} : { servername: conn.host }),
+            },
+          }
+        : {}),
       connectionTimeoutMillis: Math.min(timeoutMs, 15_000),
       query_timeout: timeoutMs,
     });
@@ -1502,7 +1704,10 @@ export async function executeDatabaseQuery(options: {
     }
   }
 
-  throw new WorkspaceError("invalid_input", `Connection "${connection.name}" of kind "${connection.kind}" cannot execute SQL queries.`);
+  throw new WorkspaceError(
+    "invalid_input",
+    `Connection "${connection.name}" of kind "${connection.kind}" cannot execute SQL queries.`,
+  );
 }
 
 /** Replaces `{{paramName}}` placeholders inside strings/objects/arrays with resolved parameter values. */
@@ -1518,7 +1723,9 @@ function substituteTemplate(template: unknown, params: Record<string, unknown>):
   }
   if (Array.isArray(template)) return template.map((item) => substituteTemplate(item, params));
   if (template && typeof template === "object") {
-    return Object.fromEntries(Object.entries(template as Record<string, unknown>).map(([k, v]) => [k, substituteTemplate(v, params)]));
+    return Object.fromEntries(
+      Object.entries(template as Record<string, unknown>).map(([k, v]) => [k, substituteTemplate(v, params)]),
+    );
   }
   return template;
 }
@@ -1538,16 +1745,20 @@ export function buildSafeHttpTargetUrl(
 ): URL {
   const pathTemplate = rawPathTemplate || "/";
   if (pathTemplate.includes("?") || pathTemplate.includes("#")) {
-    throw new WorkspaceError("invalid_input", "HTTP operation path must not contain '?' or '#'; pass query parameters via queryParams.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "HTTP operation path must not contain '?' or '#'; pass query parameters via queryParams.",
+    );
   }
   if (pathTemplate.includes("\\")) {
     throw new WorkspaceError("invalid_input", "HTTP operation path must not contain backslashes.");
   }
 
   const interpolated = pathTemplate.replace(/\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g, (_match, name: string) => {
-    const val = Object.hasOwn(boundParams, name) && boundParams[name] !== undefined && boundParams[name] !== null
-      ? String(boundParams[name])
-      : "";
+    const val =
+      Object.hasOwn(boundParams, name) && boundParams[name] !== undefined && boundParams[name] !== null
+        ? String(boundParams[name])
+        : "";
     if (val === "." || val === ".." || val.includes("/") || val.includes("\\")) {
       throw new WorkspaceError("invalid_input", `Parameter "${name}" contains disallowed path traversal characters.`);
     }
@@ -1564,7 +1775,10 @@ export function buildSafeHttpTargetUrl(
   const target = new URL(combinedPath || "/", base.origin);
 
   if (target.origin !== base.origin) {
-    throw new WorkspaceError("forbidden", "Operation path cannot redirect to a different host than the configured connection.");
+    throw new WorkspaceError(
+      "forbidden",
+      "Operation path cannot redirect to a different host than the configured connection.",
+    );
   }
   if (basePath && target.pathname !== basePath && !target.pathname.startsWith(`${basePath}/`)) {
     throw new WorkspaceError("forbidden", "Operation path cannot escape the base path of the configured connection.");
@@ -1594,7 +1808,8 @@ function extractRowsFromHttpBody(body: unknown, rowsPath?: string): Record<strin
       }
     }
   }
-  if (rowsPath?.trim() && target == null) throw new WorkspaceError("unavailable", "The data service did not return the configured rows.");
+  if (rowsPath?.trim() && target == null)
+    throw new WorkspaceError("unavailable", "The data service did not return the configured rows.");
   if (Array.isArray(target)) {
     return target.map((entry) =>
       entry && typeof entry === "object" && !Array.isArray(entry)
@@ -1624,9 +1839,21 @@ function incompletePage(body: unknown, rowsPath: string | undefined, received: n
     for (const page of [result, result.pagination, result.pageInfo, result.page_info, result.meta]) {
       if (!page || typeof page !== "object" || Array.isArray(page)) continue;
       const info = page as Record<string, unknown>;
-      if (info.truncated === true || info.hasMore === true || info.has_more === true || info.hasNextPage === true || info.has_next_page === true
-        || info.nextCursor || info.next_cursor || info.nextPageToken || info.next_page_token || info.next || info.next_page
-        || Number(info.total ?? info.total_count ?? info.totalCount) > received) partial = true;
+      if (
+        info.truncated === true ||
+        info.hasMore === true ||
+        info.has_more === true ||
+        info.hasNextPage === true ||
+        info.has_next_page === true ||
+        info.nextCursor ||
+        info.next_cursor ||
+        info.nextPageToken ||
+        info.next_page_token ||
+        info.next ||
+        info.next_page ||
+        Number(info.total ?? info.total_count ?? info.totalCount) > received
+      )
+        partial = true;
     }
     current = result[segment];
   }
@@ -1645,7 +1872,13 @@ export async function executeHttpOperation(options: {
   transport?: OutsideTransport;
   signal?: AbortSignal;
   context?: ExecutionContext;
-}): Promise<{ status: number; rows: Record<string, unknown>[]; columnNames: string[]; truncated: boolean; body: unknown }> {
+}): Promise<{
+  status: number;
+  rows: Record<string, unknown>[];
+  columnNames: string[];
+  truncated: boolean;
+  body: unknown;
+}> {
   const { connection, secret, spec, boundParams, allowedColumns, rowLimit, rules, signal, context } = options;
   if (connection.kind !== "http") {
     throw new WorkspaceError("invalid_input", `Connection "${connection.name}" is not an HTTP connection.`);
@@ -1666,13 +1899,15 @@ export async function executeHttpOperation(options: {
   }
   const authKind = connection.config.authKind ?? "none";
   if (authKind === "bearer") {
-    if (!secret) throw new WorkspaceError("not_configured", `Connection "${connection.name}" is missing its bearer token.`);
+    if (!secret)
+      throw new WorkspaceError("not_configured", `Connection "${connection.name}" is missing its bearer token.`);
     headers.authorization = `Bearer ${secret}`;
   } else if (authKind === "header") {
     if (!secret) throw new WorkspaceError("not_configured", `Connection "${connection.name}" is missing its API key.`);
     headers[(connection.config.headerName ?? "x-api-key").toLowerCase()] = secret;
   } else if (authKind === "basic") {
-    if (!secret) throw new WorkspaceError("not_configured", `Connection "${connection.name}" is missing its basic auth secret.`);
+    if (!secret)
+      throw new WorkspaceError("not_configured", `Connection "${connection.name}" is missing its basic auth secret.`);
     headers.authorization = `Basic ${Buffer.from(`${connection.config.username ?? ""}:${secret}`).toString("base64")}`;
   }
 
@@ -1697,14 +1932,23 @@ export async function executeHttpOperation(options: {
       ...(signal ? { signal } : {}),
     });
   } catch (error) {
-    throw new WorkspaceError("unavailable", `HTTP connection "${connection.name}" failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new WorkspaceError(
+      "unavailable",
+      `HTTP connection "${connection.name}" failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 
   if (answer.status >= 300 && answer.status < 400) {
-    throw new WorkspaceError("precondition_failed", `HTTP connection "${connection.name}" returned a redirect (${answer.status}), which is not followed.`);
+    throw new WorkspaceError(
+      "precondition_failed",
+      `HTTP connection "${connection.name}" returned a redirect (${answer.status}), which is not followed.`,
+    );
   }
   if (answer.status === 401 || answer.status === 403) {
-    throw new WorkspaceError("not_configured", `HTTP connection "${connection.name}" rejected credentials (${answer.status}).`);
+    throw new WorkspaceError(
+      "not_configured",
+      `HTTP connection "${connection.name}" rejected credentials (${answer.status}).`,
+    );
   }
   if (answer.status < 200 || answer.status >= 300) {
     throw new WorkspaceError(
@@ -1775,12 +2019,14 @@ export async function testDataConnection(options: {
         database: conn.database,
         ...(conn.user ? { user: conn.user } : {}),
         ...(conn.password ? { password: conn.password } : {}),
-        ...(conn.ssl ? {
-          ssl: {
-            rejectUnauthorized: true,
-            ...(isIP(conn.host) ? {} : { servername: conn.host }),
-          },
-        } : {}),
+        ...(conn.ssl
+          ? {
+              ssl: {
+                rejectUnauthorized: true,
+                ...(isIP(conn.host) ? {} : { servername: conn.host }),
+              },
+            }
+          : {}),
         connectionTimeoutMillis: 10_000,
         query_timeout: 10_000,
       });
@@ -1795,8 +2041,16 @@ export async function testDataConnection(options: {
     if (isSqlService(connection.kind) || connection.kind === "mysql") {
       const queryTemplate = sqlProbe(connection.kind);
       const result = await executeDatabaseQuery({
-        connection, secret, rules, transport, readOnly: true, spec: { queryTemplate }, boundParams: {},
-        allowedColumns: [], allowedTables: [], rowLimit: 1,
+        connection,
+        secret,
+        rules,
+        transport,
+        readOnly: true,
+        spec: { queryTemplate },
+        boundParams: {},
+        allowedColumns: [],
+        allowedTables: [],
+        rowLimit: 1,
       });
       if (!probeSucceeded(result.rows)) {
         throw new WorkspaceError("unavailable", "The SQL connection check did not return the expected result.");

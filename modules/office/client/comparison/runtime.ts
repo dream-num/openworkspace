@@ -1,7 +1,15 @@
+import { CollaborationController } from "@univerjs-pro/collaboration-client";
 // Adapted from dream-num/univer-workspace a4e6419, features/editor/comparison-univer.ts
 // (Apache-2.0). Reuse the Office presets, without opening a collaboration session.
-import { CommandType, CustomCommandExecutionError, generateRandomId, ICommandService, mergeLocales, Univer, UniverInstanceType } from "@univerjs/core";
-import { CollaborationController } from "@univerjs-pro/collaboration-client";
+import {
+  CommandType,
+  CustomCommandExecutionError,
+  generateRandomId,
+  ICommandService,
+  mergeLocales,
+  Univer,
+  UniverInstanceType,
+} from "@univerjs/core";
 import type { IPreset, IPresetPlugin } from "@univerjs/presets";
 import { EMPTY } from "rxjs";
 import { packLanguage } from "../commands";
@@ -12,7 +20,7 @@ import type { UnitComparisonUniverFactory } from "./viewer";
 
 function register(univer: Univer, presets: readonly IPreset[], extra: readonly IPresetPlugin[]) {
   const plugins = new Map<string, IPresetPlugin>();
-  for (const plugin of [...presets.flatMap(preset => preset.plugins), ...extra]) {
+  for (const plugin of [...presets.flatMap((preset) => preset.plugins), ...extra]) {
     const name = (Array.isArray(plugin) ? plugin[0] : plugin).pluginName;
     plugins.delete(name);
     plugins.set(name, plugin);
@@ -23,7 +31,12 @@ function register(univer: Univer, presets: readonly IPreset[], extra: readonly I
   }
 }
 
-export const createComparisonUniver: UnitComparisonUniverFactory = async ({ container, unitType, locale, darkMode }) => {
+export const createComparisonUniver: UnitComparisonUniverFactory = async ({
+  container,
+  unitType,
+  locale,
+  darkMode,
+}) => {
   container.id ||= "compare-" + generateRandomId(20);
   const language = packLanguage(locale);
   const setup = async () => {
@@ -37,19 +50,22 @@ export const createComparisonUniver: UnitComparisonUniverFactory = async ({ cont
     if (unitType === UniverInstanceType.UNIVER_SLIDE) {
       const slide = await import("../slide");
       const packs = await slide.localePacks[language]();
-      const univer = new Univer({ ...options, locales: { [locale]: mergeLocales(...packs.map(p => p.default)) } });
+      const univer = new Univer({ ...options, locales: { [locale]: mergeLocales(...packs.map((p) => p.default)) } });
       return { univer, install: () => slide.registerSlideCanvas(univer, container, license, false) };
     }
     if (unitType === UniverInstanceType.UNIVER_SHEET) {
       const sheet = await import("../sheet.plugins");
       const packs = await sheet.sheetLocales[language]();
-      const univer = new Univer({ ...options, locales: { [locale]: mergeLocales(...packs.map(p => p.default)) } });
-      return { univer, install: () => register(univer, sheet.sheetPresets(container, false, license, true), sheet.sheetPlugins) };
+      const univer = new Univer({ ...options, locales: { [locale]: mergeLocales(...packs.map((p) => p.default)) } });
+      return {
+        univer,
+        install: () => register(univer, sheet.sheetPresets(container, false, license, true), sheet.sheetPlugins),
+      };
     }
     if (unitType !== UniverInstanceType.UNIVER_DOC) throw new Error("Unsupported comparison canvas");
     const doc = await import("../doc.plugins");
     const packs = await doc.docLocales[language]();
-    const univer = new Univer({ ...options, locales: { [locale]: mergeLocales(...packs.map(p => p.default)) } });
+    const univer = new Univer({ ...options, locales: { [locale]: mergeLocales(...packs.map((p) => p.default)) } });
     return { univer, install: () => register(univer, doc.docPresets(container, false, license), doc.docPlugins) };
   };
   const { univer, install } = await setup();

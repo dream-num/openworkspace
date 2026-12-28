@@ -14,7 +14,8 @@ const suites = { unit: "unit", "e2e-shard": "browser" };
 
 /** The lines of a job's log: when each was written, and its text without colors. */
 function lines(log) {
-  return log.split("\n").flatMap(line => {
+  return log.split("\n").flatMap((line) => {
+    // oxlint-disable-next-line no-control-regex -- CI logs include ANSI color escape sequences.
     const match = /^\uFEFF?(\d{4}-\d\d-\d\dT[\d:.]+Z) (.*)$/.exec(line.replaceAll(/\u001B\[[\d;]*m/g, "").trimEnd());
     return match ? [{ at: Date.parse(match[1]), text: match[2] }] : [];
   });
@@ -51,9 +52,10 @@ export function browserSeconds(log) {
 
 /** Seconds a job spends on its other steps once its shard is through, from the steps the GitHub API lists. */
 export function besideSeconds(steps) {
-  const shard = steps.findIndex(step => /test-shards\.mjs|^Unit and API tests/.test(step.name));
-  return steps.slice(shard + 1)
-    .filter(step => !/^(Post |Complete job)/.test(step.name) && step.conclusion === "success")
+  const shard = steps.findIndex((step) => /test-shards\.mjs|^Unit and API tests/.test(step.name));
+  return steps
+    .slice(shard + 1)
+    .filter((step) => !/^(Post |Complete job)/.test(step.name) && step.conclusion === "success")
     .reduce((sum, step) => sum + (Date.parse(step.completed_at) - Date.parse(step.started_at)) / 1000, 0);
 }
 
@@ -65,47 +67,65 @@ export function median(values) {
 
 /** The files of the checkout whose time differs from the one assumed for a file nobody measured. */
 export function table(measured, files) {
-  return Object.fromEntries(files.toSorted().flatMap(file => {
-    if (!measured.has(file)) return [];
-    const seconds = Math.max(1, Math.round(median(measured.get(file))));
-    return seconds === assumed(file) ? [] : [[file, seconds]];
-  }));
+  return Object.fromEntries(
+    files.toSorted().flatMap((file) => {
+      if (!measured.has(file)) return [];
+      const seconds = Math.max(1, Math.round(median(measured.get(file))));
+      return seconds === assumed(file) ? [] : [[file, seconds]];
+    }),
+  );
 }
 
 async function measure(runs) {
   const gh = async (...args) => (await promisify(execFile)("gh", args, { maxBuffer: 256 * 1024 * 1024 })).stdout;
-  const repository = process.env.GITHUB_REPOSITORY
-    || (await gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner")).trim();
-  const listed = await Promise.all(runs.map(run => gh("api", `repos/${repository}/actions/runs/${run}/jobs?per_page=100`)));
-  const jobs = listed.flatMap(text => JSON.parse(text).jobs).flatMap(job => {
-    const match = /^(unit|e2e-shard) \((\d+)/.exec(job.name);
-    return match && job.conclusion === "success" ? [{ ...job, suite: suites[match[1]], shard: Number(match[2]) }] : [];
-  });
+  const repository =
+    process.env.GITHUB_REPOSITORY ||
+    (await gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner")).trim();
+  const listed = await Promise.all(
+    runs.map((run) => gh("api", `repos/${repository}/actions/runs/${run}/jobs?per_page=100`)),
+  );
+  const jobs = listed
+    .flatMap((text) => JSON.parse(text).jobs)
+    .flatMap((job) => {
+      const match = /^(unit|e2e-shard) \((\d+)/.exec(job.name);
+      return match && job.conclusion === "success"
+        ? [{ ...job, suite: suites[match[1]], shard: Number(match[2]) }]
+        : [];
+    });
   const files = new Map();
   const beside = { unit: [[], []], browser: [[], []] };
   const add = (seconds, name) => {
-    for (const [file, value] of seconds) files.set(file, [...files.get(file) ?? [], value]);
+    for (const [file, value] of seconds) files.set(file, [...(files.get(file) ?? []), value]);
     if (!seconds.size) throw new Error(`No test times in the log of ${name}`);
   };
   // A few logs at a time: GitHub limits how many requests one person makes at once.
-  await Promise.all(Array.from({ length: 6 }, async () => {
-    for (let job = jobs.pop(); job; job = jobs.pop()) {
-      const log = await gh("api", `repos/${repository}/actions/jobs/${job.id}/logs`);
-      add(job.suite === "unit" ? unitSeconds(log) : browserSeconds(log), `${job.name}, job ${job.id}`);
-      beside[job.suite][job.shard - 1]?.push(besideSeconds(job.steps));
-    }
-  }));
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      for (let job = jobs.pop(); job; job = jobs.pop()) {
+        const log = await gh("api", `repos/${repository}/actions/jobs/${job.id}/logs`);
+        add(job.suite === "unit" ? unitSeconds(log) : browserSeconds(log), `${job.name}, job ${job.id}`);
+        beside[job.suite][job.shard - 1]?.push(besideSeconds(job.steps));
+      }
+    }),
+  );
   return { files, beside };
 }
 
 if (import.meta.main) {
   const runs = process.argv.slice(2);
-  if (!runs.length || runs.some(run => !/^\d+$/.test(run))) throw new Error("Give the ids of green Verify runs");
+  if (!runs.length || runs.some((run) => !/^\d+$/.test(run))) throw new Error("Give the ids of green Verify runs");
   const measured = await measure(runs);
   const files = [...discover("unit"), ...discover("browser")];
-  const beside = Object.fromEntries(Object.entries(measured.beside)
-    .map(([suite, shards]) => [suite, shards.map(values => Math.round(median(values)))]));
+  const beside = Object.fromEntries(
+    Object.entries(measured.beside).map(([suite, shards]) => [
+      suite,
+      shards.map((values) => Math.round(median(values))),
+    ]),
+  );
   const times = { beside, files: table(measured.files, files) };
   writeFileSync(new URL("test-times.json", import.meta.url), JSON.stringify(times, null, 2) + "\n");
-  console.log(`Measured ${files.filter(file => measured.files.has(file)).length} of ${files.length} files. Beside them:`, beside);
+  console.log(
+    `Measured ${files.filter((file) => measured.files.has(file)).length} of ${files.length} files. Beside them:`,
+    beside,
+  );
 }

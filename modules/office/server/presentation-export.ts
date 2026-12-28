@@ -1,7 +1,13 @@
 import type { IExchangeCollabService } from "@univerjs-pro/collaboration-exchange-service";
 import type { IUnitSnapshotMaterializer } from "@univerjs-pro/collaboration-service";
-import { PageElementTypeEnum, resolveSlideElementTextDocument, slideDocumentDataToPlainText, type ISlideData, type ISlidePage, type SlidePlaceholderTextLevel } from "@univerjs-pro/slides";
-import { UniverType, type ISnapshot } from "@univerjs/protocol";
+import {
+  PageElementTypeEnum,
+  resolveSlideElementTextDocument,
+  slideDocumentDataToPlainText,
+} from "@univerjs-pro/slides";
+import type { ISlideData, ISlidePage, SlidePlaceholderTextLevel } from "@univerjs-pro/slides";
+import { UniverType } from "@univerjs/protocol";
+import type { ISnapshot } from "@univerjs/protocol";
 
 /** Exchange 1.5 reads PowerPoint text from a shape's document, including on placeholders.
  * Prepare the converter's copy after the latest edits have been applied. The live presentation
@@ -12,7 +18,9 @@ function presentationForPowerPoint(snapshot: ISnapshot): ISnapshot {
   // The protocol stores the presentation as JSON and carries its resources separately.
   const deck = JSON.parse(new TextDecoder().decode(meta.originalMeta)) as ISlideData;
   const levels: [SlidePlaceholderTextLevel, Record<string, Pick<ISlidePage, "elements">> | undefined][] = [
-    ["slide", deck.slides], ["layout", deck.layoutPages], ["master", deck.masterPages],
+    ["slide", deck.slides],
+    ["layout", deck.layoutPages],
+    ["master", deck.masterPages],
   ];
   let changed = false;
   for (const [level, pages] of levels) {
@@ -33,18 +41,28 @@ function presentationForPowerPoint(snapshot: ISnapshot): ISnapshot {
       }
     }
   }
-  return changed ? { ...snapshot, slide: { ...meta, originalMeta: new TextEncoder().encode(JSON.stringify(deck)) } } : snapshot;
+  return changed
+    ? { ...snapshot, slide: { ...meta, originalMeta: new TextEncoder().encode(JSON.stringify(deck)) } }
+    : snapshot;
 }
 
 /** The Exchange service reads through the same authorized collaboration service as the editors. */
-export function presentationExportSource(service: IExchangeCollabService, materializer: IUnitSnapshotMaterializer): IExchangeCollabService {
+export function presentationExportSource(
+  service: IExchangeCollabService,
+  materializer: IUnitSnapshotMaterializer,
+): IExchangeCollabService {
   return {
     createUnitFromSnapshot: (input, caller) => service.createUnitFromSnapshot(input, caller),
     async getUnitLoadDataWithBlocks(input, caller) {
       const loaded = await service.getUnitLoadDataWithBlocks(input, caller);
       if (input.type !== UniverType.UNIVER_SLIDE) return loaded;
       const current = loaded.changesets.length ? await materializer.materializeSnapshot(loaded) : loaded;
-      return { ...loaded, snapshot: presentationForPowerPoint(current.snapshot), sheetBlocks: current.sheetBlocks, changesets: [] };
+      return {
+        ...loaded,
+        snapshot: presentationForPowerPoint(current.snapshot),
+        sheetBlocks: current.sheetBlocks,
+        changesets: [],
+      };
     },
   };
 }

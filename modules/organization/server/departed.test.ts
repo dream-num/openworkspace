@@ -107,14 +107,21 @@ test("memberDisplay resolves active, suspended, departed, and erased members hon
   // Directory agent entries include face, ofPicture, and ofState for active, departed, and erased owners.
   const directory = peopleDirectory(repository, {
     places: () => [],
-    agents: () => [{
-      module: "copilot",
-      agents: async () => [
-        { id: "agent-ada", name: "AdaBot", of: "ada", face: { shape: "cloud", color: "#1a73e8", eyes: "#ffffff" } },
-        { id: "agent-grace", name: "GraceBot", of: "grace", face: { shape: "ghost", color: "#34a853", eyes: "#ffffff" } },
-        { id: "agent-eve", name: "EveBot", of: "eve", face: { shape: "cat", color: "#ea4335", eyes: "#ffffff" } },
-      ],
-    }],
+    agents: () => [
+      {
+        module: "copilot",
+        agents: async () => [
+          { id: "agent-ada", name: "AdaBot", of: "ada", face: { shape: "cloud", color: "#1a73e8", eyes: "#ffffff" } },
+          {
+            id: "agent-grace",
+            name: "GraceBot",
+            of: "grace",
+            face: { shape: "ghost", color: "#34a853", eyes: "#ffffff" },
+          },
+          { id: "agent-eve", name: "EveBot", of: "eve", face: { shape: "cat", color: "#ea4335", eyes: "#ffffff" } },
+        ],
+      },
+    ],
     showDepartedAvatar: async () => showAvatarSetting,
   });
 

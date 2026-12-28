@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "Wersja robocza",
   "office.menu.view.watermark.name": "Nazwa pliku",
   "office.menu.view.watermark.none": "Bez znaku wodnego",
-  "office.menu.view.zoom": "Powiększenie"
+  "office.menu.view.zoom": "Powiększenie",
 };

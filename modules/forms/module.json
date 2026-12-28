@@ -2,10 +2,7 @@
   "name": "Forms",
   "description": "Surveys, questionnaires and quizzes bound 1:1 to smart tables.",
   "order": 42,
-  "requires": [
-    "drive",
-    "office"
-  ],
+  "requires": ["drive", "office"],
   "translations": {
     "zh-CN": {
       "name": "表单",

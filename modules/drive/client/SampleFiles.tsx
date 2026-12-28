@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
-import { firstDaySampleCapabilities as samples, type FirstDaySamples } from "@open-workspace/core/setup";
 import { appById } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { firstDaySampleCapabilities as samples } from "@open-workspace/core/setup";
+import type { FirstDaySamples } from "@open-workspace/core/setup";
+import { useEffect, useState } from "react";
 
 export default function SampleFiles({ servicesOff }: { servicesOff?: readonly string[] }) {
-  if (servicesOff?.some(id => id === "drive" || id === "office") || !appById("doc") || !appById("sheet")) return null;
-  return <PersonalSamples/>;
+  if (servicesOff?.some((id) => id === "drive" || id === "office") || !appById("doc") || !appById("sheet")) return null;
+  return <PersonalSamples />;
 }
 
 function PersonalSamples() {
@@ -21,21 +22,24 @@ function PersonalSamples() {
     // A separately installed web bundle may include Office while the server omits it.
     async function load() {
       const modules = await callCapability<{ id: string; state: string }[]>("workspace.module.list");
-      if (!modules.some(module => module.id === "office" && module.state === "running")) return;
+      if (!modules.some((module) => module.id === "office" && module.state === "running")) return;
       if (current) {
         const result = await callCapability<FirstDaySamples>(samples.get.id, {});
         if (current) setView(result);
         if (current && result.state === "active" && result.checklist && !result.checklistUpdates) {
           const refreshed = await callCapability<FirstDaySamples>(samples.ensure.id, {});
-          if (current) setView(previous => previous?.state === "withdrawn" ? previous : refreshed);
+          if (current) setView((previous) => (previous?.state === "withdrawn" ? previous : refreshed));
         }
       }
     }
-    load().catch(failure => {
-      if (failure instanceof CapabilityRefusal && ["not_found", "not_enabled", "unsupported"].includes(failure.code)) return;
+    load().catch((failure) => {
+      if (failure instanceof CapabilityRefusal && ["not_found", "not_enabled", "unsupported"].includes(failure.code))
+        return;
       if (current) setError("drive.setup.sampleReadError");
     });
-    return () => { current = false; };
+    return () => {
+      current = false;
+    };
   }, [attempt]);
   async function change(action: "ensure" | "remove") {
     setBusy(true);
@@ -49,19 +53,58 @@ function PersonalSamples() {
       setBusy(false);
     }
   }
-  if (view?.state === "withdrawn") return removed ? <p role="status">{t("drive.setup.samplesRemoved")}</p> : null;
+  if (view?.state === "withdrawn")
+    return removed ? (
+      <p>
+        <output>{t("drive.setup.samplesRemoved")}</output>
+      </p>
+    ) : null;
   if (!view && !error) return null;
-  return <section aria-label={t("drive.setup.samples")}>
-    <h2>{t("drive.setup.samples")}</h2>
-    {view?.checklistUpdates && <p>{t(view.checklistUpdates === "snapshot" ? "drive.setup.sampleSnapshot" : "drive.setup.samplePaused")}
-      {view.setupAvailable && <> <a href="#/admin">{t("drive.setup.sampleAdminSteps")}</a></>}</p>}
-    {error && <p role="alert" className="setup-error">{t(error)}</p>}
-    <div className="setup-actions">
-      {!view && <button onClick={() => { setError(""); setAttempt(value => value + 1); }}>{t("workspace.tryAgain")}</button>}
-      {view?.state === "new" && <button type="button" disabled={busy} onClick={() => void change("ensure")}>{t(busy ? "drive.setup.samplesCreating" : "drive.setup.samplesCreate")}</button>}
-      {view?.guide && <a href={`#/file/${encodeURIComponent(view.guide)}`}>{t("drive.setup.sampleGuide")}</a>}
-      {view?.checklist && <a href={`#/file/${encodeURIComponent(view.checklist)}`}>{t("drive.setup.sampleChecklist")}</a>}
-      {view?.state === "active" && <button type="button" disabled={busy} onClick={() => void change("remove")}>{t("drive.setup.samplesRemove")}</button>}
-    </div>
-  </section>;
+  return (
+    <section aria-label={t("drive.setup.samples")}>
+      <h2>{t("drive.setup.samples")}</h2>
+      {view?.checklistUpdates && (
+        <p>
+          {t(view.checklistUpdates === "snapshot" ? "drive.setup.sampleSnapshot" : "drive.setup.samplePaused")}
+          {view.setupAvailable && (
+            <>
+              {" "}
+              <a href="#/admin">{t("drive.setup.sampleAdminSteps")}</a>
+            </>
+          )}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="setup-error">
+          {t(error)}
+        </p>
+      )}
+      <div className="setup-actions">
+        {!view && (
+          <button
+            onClick={() => {
+              setError("");
+              setAttempt((value) => value + 1);
+            }}
+          >
+            {t("workspace.tryAgain")}
+          </button>
+        )}
+        {view?.state === "new" && (
+          <button type="button" disabled={busy} onClick={() => void change("ensure")}>
+            {t(busy ? "drive.setup.samplesCreating" : "drive.setup.samplesCreate")}
+          </button>
+        )}
+        {view?.guide && <a href={`#/file/${encodeURIComponent(view.guide)}`}>{t("drive.setup.sampleGuide")}</a>}
+        {view?.checklist && (
+          <a href={`#/file/${encodeURIComponent(view.checklist)}`}>{t("drive.setup.sampleChecklist")}</a>
+        )}
+        {view?.state === "active" && (
+          <button type="button" disabled={busy} onClick={() => void change("remove")}>
+            {t("drive.setup.samplesRemove")}
+          </button>
+        )}
+      </div>
+    </section>
+  );
 }

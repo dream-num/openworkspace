@@ -1,13 +1,16 @@
 export default {
-  "mail.accounts.application": "Organizacja nie skonfigurowała aplikacji u dostawcy {provider}. Administrator może to zrobić w sekcji Administracja › Aplikacje › Poczta.",
+  "mail.accounts.application":
+    "Organizacja nie skonfigurowała aplikacji u dostawcy {provider}. Administrator może to zrobić w sekcji Administracja › Aplikacje › Poczta.",
   "mail.accounts.disabled": "Administrator organizacji wyłączył zewnętrzne konta pocztowe.",
-  "mail.accounts.imap": "Organizacja nie zezwala jeszcze na żaden serwer IMAP. Administrator może je wskazać w sekcji Administracja › Aplikacje › Poczta.",
+  "mail.accounts.imap":
+    "Organizacja nie zezwala jeszcze na żaden serwer IMAP. Administrator może je wskazać w sekcji Administracja › Aplikacje › Poczta.",
   "mail.accounts.providerDisabled": "Organizacja nie pozwala tutaj łączyć skrzynek pocztowych.",
   "mail.accounts.secrets": "Ten serwer nie przechowuje zaszyfrowanych danych poufnych.",
   "mail.delivery.gmail": "Gmail nie podaje, co dzieje się z wiadomością po jej przyjęciu.",
   "mail.delivery.imap": "SMTP potwierdza tylko przyjęcie wiadomości przez serwer, bez informacji o jej dalszym losie.",
   "mail.delivery.microsoft": "Microsoft Graph nie podaje, co dzieje się z wiadomością po jej przyjęciu.",
-  "mail.delivery.missingRecord": "W obszarze roboczym nie ma wpisu o dostarczeniu tej wiadomości. Wysłano ją inną drogą lub minął okres przechowywania wpisów przez organizację.",
+  "mail.delivery.missingRecord":
+    "W obszarze roboczym nie ma wpisu o dostarczeniu tej wiadomości. Wysłano ją inną drogą lub minął okres przechowywania wpisów przez organizację.",
   "mail.gateway.connected": "Połączono z {host}:{port} ({security}).",
   "mail.gateway.failed": "Nie udało się nawiązać połączenia SMTP ze skonfigurowaną bramą.",
   "mail.gateway.hostedOnly": "Wybierz domenę hostowaną na serwerze poczty tej organizacji.",
@@ -17,16 +20,20 @@ export default {
   "mail.import.notify.started": "{actor} rozpoczął(-ęła) kopiowanie Twojej skrzynki pocztowej.",
   "mail.outbound.problem.credentials": "Adres wbudowanego serwera poczty nie może zawierać danych logowania.",
   "mail.outbound.problem.empty": "Adres wbudowanego serwera poczty nie może być pusty.",
-  "mail.outbound.problem.local": "Test lokalny nasłuchuje tylko na tym komputerze. Użyj 127.0.0.1, localhost lub gniazda unix://.",
+  "mail.outbound.problem.local":
+    "Test lokalny nasłuchuje tylko na tym komputerze. Użyj 127.0.0.1, localhost lub gniazda unix://.",
   "mail.outbound.problem.noAnswer": "Wbudowany serwer poczty organizacji nie odpowiada: {detail}",
-  "mail.outbound.problem.noServer": "Organizacja nie ma serwera poczty. Administrator może skonfigurować wbudowaną usługę w sekcji Administracja › Aplikacje › Poczta.",
+  "mail.outbound.problem.noServer":
+    "Organizacja nie ma serwera poczty. Administrator może skonfigurować wbudowaną usługę w sekcji Administracja › Aplikacje › Poczta.",
   "mail.outbound.problem.notReady": "Wbudowany serwer poczty zgłasza brak gotowości.",
   "mail.outbound.problem.protocol": "Z wbudowanym serwerem poczty połącz się przez unix://, HTTP lub HTTPS.",
   "mail.outbound.problem.remote": "Dla innego komputera użyj HTTPS lub gniazda unix://.",
-  "mail.outbound.problem.socket": "Adres unix:// musi zawierać bezwzględną ścieżkę gniazda, np. unix:///var/run/open-workspace-mail.sock.",
+  "mail.outbound.problem.socket":
+    "Adres unix:// musi zawierać bezwzględną ścieżkę gniazda, np. unix:///var/run/open-workspace-mail.sock.",
   "mail.outbound.problem.space": "Adres wbudowanego serwera poczty nie może zawierać białych znaków.",
   "mail.outbound.problem.syntax": "Adres wbudowanego serwera poczty jest nieprawidłowy.",
-  "mail.outbound.problem.unset": "Brak adresu serwera poczty. Administrator może go ustawić w sekcji Administracja › Aplikacje › Poczta.",
+  "mail.outbound.problem.unset":
+    "Brak adresu serwera poczty. Administrator może go ustawić w sekcji Administracja › Aplikacje › Poczta.",
   "mail.sync.arrival": "Masz nową pocztę.",
   "mail.welcome.guide": "Przeczytaj przewodnik wprowadzający",
   "mail.welcome.hello": "Jestem Twoim agentem obszaru roboczego.",
@@ -34,11 +41,13 @@ export default {
   "mail.welcome.people": "Znajdź współpracowników",
   "mail.welcome.phone": "Otwórz obszar roboczy na telefonie",
   "mail.welcome.subject": "Witamy w Open Workspace",
-  "mail.welcome.work": "Gdy administrator połączy model, otwórz sekcję „Agent”, aby przeczytać przesłany plik, zaplanować tydzień lub przygotować zaproszenie dla zespołu.",
+  "mail.welcome.work":
+    "Gdy administrator połączy model, otwórz sekcję „Agent”, aby przeczytać przesłany plik, zaplanować tydzień lub przygotować zaproszenie dla zespołu.",
   "mail.refusal.notConnected": "Skrzynka {address} nie została przez Ciebie połączona.",
   "mail.refusal.gmailShared": "Gmail nie pokazuje listy udostępnionych Ci skrzynek. Wpisz adres skrzynki.",
   "mail.refusal.mailbox": "Nie masz dostępu do skrzynki {address}.",
   "mail.refusal.draft": "Ta wiadomość nie jest wersją roboczą.",
   "mail.refusal.shared": "Nie ma skrzynki udostępnionej {address}.",
-  "mail.refusal.noMailbox": "Ta osoba nie ma jeszcze skrzynki na serwerze pocztowym organizacji. Najpierw przydziel jej skrzynkę.",
+  "mail.refusal.noMailbox":
+    "Ta osoba nie ma jeszcze skrzynki na serwerze pocztowym organizacji. Najpierw przydziel jej skrzynkę.",
 };

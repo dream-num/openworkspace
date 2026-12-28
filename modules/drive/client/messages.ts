@@ -6,7 +6,8 @@ export default {
   "drive.approvals.category": "Business category",
   "drive.approvals.unclassified": "Unclassified",
   "drive.approvals.categoryLabel": "Business category · {name}",
-  "drive.approvals.categoriesUnavailable": "Couldn’t load categories. You can still request approval without a category.",
+  "drive.approvals.categoriesUnavailable":
+    "Couldn’t load categories. You can still request approval without a category.",
   "drive.review.fitContent": "Fit to content",
   "drive.review.nextSlide": "Next slide",
   "drive.review.previousSlide": "Previous slide",
@@ -52,7 +53,8 @@ export default {
   "drive.setup.samplesCreate": "Create sample files",
   "drive.setup.samplesCreating": "Creating files…",
   "drive.setup.sampleGuide": "Getting-started document",
-  "drive.setup.sampleSnapshot": "This checklist is a snapshot. This server cannot check who can see it while saving an update.",
+  "drive.setup.sampleSnapshot":
+    "This checklist is a snapshot. This server cannot check who can see it while saving an update.",
   "drive.setup.samplePaused": "Automatic updates are paused for this checklist.",
   "drive.setup.sampleAdminSteps": "See the current steps in Admin",
   "drive.setup.sampleChecklist": "Setup checklist sheet",
@@ -79,7 +81,8 @@ export default {
   "drive.adminFiles.choosePerson": "Choose a person",
   "drive.adminFiles.created": "Created",
   "drive.adminFiles.details": "About the file",
-  "drive.adminFiles.detailsLead": "What the file is and who has it. Its content is not shown here, and managing it does not give you access to it.",
+  "drive.adminFiles.detailsLead":
+    "What the file is and who has it. Its content is not shown here, and managing it does not give you access to it.",
   "drive.adminFiles.everyone": "Everyone in the organization",
   "drive.adminFiles.excludedBy.drive": "not allowed by the shared drive",
   "drive.adminFiles.excludedBy.folder": "not allowed by the folder",
@@ -91,7 +94,8 @@ export default {
   "drive.adminFiles.from.policy": "Your organization's policy",
   "drive.adminFiles.fromFolder": "A folder above it",
   "drive.adminFiles.inTrash": "In Trash",
-  "drive.adminFiles.lead": "Find any file, folder or shared drive of your organization, whoever owns it. You can see who has access and its settings, change and lock a setting, remove someone's access and hand it to another owner, without opening it. What you look at and what you change is recorded in the audit log.",
+  "drive.adminFiles.lead":
+    "Find any file, folder or shared drive of your organization, whoever owns it. You can see who has access and its settings, change and lock a setting, remove someone's access and hand it to another owner, without opening it. What you look at and what you change is recorded in the audit log.",
   "drive.adminFiles.location": "Location",
   "drive.adminFiles.lock": "Lock",
   "drive.adminFiles.lockName": "Lock {setting}",
@@ -133,7 +137,8 @@ export default {
   "drive.adminFiles.top": "At the top of its owner's files",
   "drive.adminFiles.transfer": "Transfer ownership",
   "drive.adminFiles.transferButton": "Transfer",
-  "drive.adminFiles.transferLead": "For a file whose owner left or cannot be reached. The new owner gets it; the previous owner keeps editing it while they belong to the organization. What is inside a folder stays its owners'.",
+  "drive.adminFiles.transferLead":
+    "For a file whose owner left or cannot be reached. The new owner gets it; the previous owner keeps editing it while they belong to the organization. What is inside a folder stays its owners'.",
   "drive.adminFiles.type": "Type",
   "drive.adminFiles.unlock": "Unlock",
   "drive.adminFiles.value": "Allowed for",
@@ -175,7 +180,8 @@ export default {
   "drive.filterDrivesByName": "Filter by name",
   "drive.fileUpload": "File upload",
   "drive.fileUploaded": "File uploaded",
-  "drive.filesAreStoredInThisBrowser": "Files are stored in this browser. The limit is what the browser allows this site.",
+  "drive.filesAreStoredInThisBrowser":
+    "Files are stored in this browser. The limit is what the browser allows this site.",
   "drive.filesOthersShareAppearHere": "Files and folders others share with you appear here.",
   "drive.filesUploaded": "{count, plural, one {# file uploaded} other {# files uploaded}}",
   "drive.folder": "Folder",
@@ -338,7 +344,8 @@ export default {
   "drive.protected": "Protected: opens only in an approved browser",
   "drive.askForThisBrowser": "Ask to open in this browser",
   "drive.protected.title": "Protected files",
-  "drive.protected.lead": "Content in a protected shared drive, folder or file opens only in browsers an approver approved, with a security key or a device lock checked again from time to time. Apps, agents and the command line are refused it; names stay in lists.",
+  "drive.protected.lead":
+    "Content in a protected shared drive, folder or file opens only in browsers an approver approved, with a security key or a device lock checked again from time to time. Apps, agents and the command line are refused it; names stay in lists.",
   "drive.protected.places": "Protected places",
   "drive.protected.place": "Shared drive, folder or spreadsheet",
   "drive.protected.choose": "Choose…",
@@ -403,7 +410,8 @@ export default {
   "drive.labels.fieldType.date": "Date",
   "drive.labels.fieldType.boolean": "Yes / No",
   "drive.labels.admin.title": "Classification labels",
-  "drive.labels.admin.lead": "Define organization labels and typed fields that members can attach to Drive files and filter by.",
+  "drive.labels.admin.lead":
+    "Define organization labels and typed fields that members can attach to Drive files and filter by.",
   "drive.labels.admin.createHeading": "New classification label",
   "drive.labels.admin.editHeading": "Edit classification label",
   "drive.labels.admin.name": "Label name",
@@ -480,7 +488,8 @@ export default {
   "drive.space.nothing": "Nothing was freed: the file uses all its pictures now.",
   "drive.space.confirmTitle": "Free up {size}?",
   "drive.space.confirmCurrent": "The current content stays exactly as it is.",
-  "drive.space.confirmVersions": "Those pictures will show as removed in older versions, also when you restore one, undo their removal or paste a picture you cut earlier.",
+  "drive.space.confirmVersions":
+    "Those pictures will show as removed in older versions, also when you restore one, undo their removal or paste a picture you cut earlier.",
   "drive.space.confirmForGood": "This can't be undone.",
   "drive.approvals.heading": "Approvals & version history",
   "drive.approvals.requestAction": "Request approval",
@@ -593,7 +602,8 @@ export default {
   "drive.teamDrives.governance.addApproverPlaceholder": "Search people to add as approver…",
   "drive.teamDrives.governance.removeApprover": "Remove {name} from approvers",
   "drive.teamDrives.governance.requiredApprovals": "Approvals required (N)",
-  "drive.teamDrives.governance.accessQuorumHint": "Access opens once {count, plural, one {# distinct eligible approver approves} other {# distinct eligible approvers approve}}.",
+  "drive.teamDrives.governance.accessQuorumHint":
+    "Access opens once {count, plural, one {# distinct eligible approver approves} other {# distinct eligible approvers approve}}.",
   "drive.teamDrives.governance.allowCrossDepartment": "Allow cross-department access requests",
   "drive.teamDrives.governance.allowCrossOrganization": "Allow cross-organization access requests",
   "drive.teamDrives.governance.crossOrgGuestsHint": "Requires “Allow organization guests” to also be enabled.",
@@ -601,7 +611,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "Allow members to submit drafts for publishing",
   "drive.teamDrives.governance.publishApproverSource": "Publish approver source",
   "drive.teamDrives.governance.publishRequiredApprovals": "Required publish approvals (N)",
-  "drive.teamDrives.governance.publishQuorumHint": "Files publish into this shared drive once {count, plural, one {# distinct eligible approver approves} other {# distinct eligible approvers approve}}.",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "Files publish into this shared drive once {count, plural, one {# distinct eligible approver approves} other {# distinct eligible approvers approve}}.",
   "drive.teamDrives.governance.defaultLabel": "Default classification label",
   "drive.teamDrives.governance.defaultLabelNone": "None",
   "drive.teamDrives.governance.lockOnPublish": "Lock published files read-only automatically",
@@ -613,7 +624,8 @@ export default {
   "drive.publish.empty": "No shared drives are currently accepting controlled publishing submissions.",
   "drive.publish.targetDrive": "Target shared drive",
   "drive.publish.selectDrivePlaceholder": "Choose a shared drive…",
-  "drive.publish.requiredApprovals": "{count, plural, one {Requires # approval before publishing.} other {Requires # distinct approvals before publishing.}}",
+  "drive.publish.requiredApprovals":
+    "{count, plural, one {Requires # approval before publishing.} other {Requires # distinct approvals before publishing.}}",
   "drive.publish.autoLockOn": "Published files are locked read-only automatically.",
   "drive.publish.autoLockOff": "Published files remain editable according to drive permissions.",
   "drive.publish.notEnabledHint": "Controlled publishing is currently turned off in this drive's governance settings.",
@@ -630,7 +642,8 @@ export default {
   "drive.aiDisclosure.containsAi": "Contains AI-generated content",
   "drive.aiDisclosure.means": "This file carries C2PA or GB 45438 AI-generated content provenance metadata.",
   "drive.preview.originalBadge": "{format} · Original · Read-only",
-  "drive.preview.originalTooltip": "Read-only preview of the original file. Editing creates a separate collaborative copy without changing this file.",
+  "drive.preview.originalTooltip":
+    "Read-only preview of the original file. Editing creates a separate collaborative copy without changing this file.",
   "drive.preview.edit": "Edit",
   "drive.preview.editWithApp": "Edit in {app}",
   "drive.preview.editOptions": "More editing apps",
@@ -641,12 +654,13 @@ export default {
   "drive.preview.openOriginal": "Preview original (read-only)",
   "drive.preview.editAsCopy": "Edit in {app} (create copy)",
   "drive.copyDialog.title": "Create editable copy?",
-  "drive.copyDialog.body": "The original file “{name}” will stay unchanged. An editable copy will open in {app} in a new tab.",
+  "drive.copyDialog.body":
+    "The original file “{name}” will stay unchanged. An editable copy will open in {app} in a new tab.",
   "drive.copyDialog.nameLabel": "Copy name",
   "drive.copyDialog.appLabel": "Open with",
   "drive.copyDialog.confirm": "Create copy & edit",
   "drive.copyDialog.creating": "Creating copy…",
-  "drive.uploadToast.originalKept": "Uploaded \"{name}\" (original kept)",
+  "drive.uploadToast.originalKept": 'Uploaded "{name}" (original kept)',
   "drive.uploadToast.preview": "Preview",
   "drive.uploadToast.editCopy": "Edit copy",
   "drive.type.archive": "Archives (zip)",
@@ -714,11 +728,13 @@ export default {
   "drive.desk.makeOne": "New: {kind}",
   "drive.desk.sample.person": "Mei Tan",
   "drive.desk.sample.scope": "Release scope",
-  "drive.desk.sample.scopeText": "This release carries three things. The rest moves to January.\nWhat goes in\nCheckout: three ways to pay all work, only the refund page still needs its words.\nHome page: the title is settled, the picture waits for design.\nOffline cache: opens in 1.1 seconds on a weak network, down from 4.2.",
+  "drive.desk.sample.scopeText":
+    "This release carries three things. The rest moves to January.\nWhat goes in\nCheckout: three ways to pay all work, only the refund page still needs its words.\nHome page: the title is settled, the picture waits for design.\nOffline cache: opens in 1.1 seconds on a weak network, down from 4.2.",
   "drive.desk.sample.budget": "Q1 budget",
   "drive.desk.sample.launch": "Launch talk",
   "drive.desk.sample.report": "Load test report",
-  "drive.desk.sample.reportText": "Steady at 1,240 requests a second, 18% above the last version.\nResult\nReady to open up as planned. At the peak 81% of the connections were in use.",
+  "drive.desk.sample.reportText":
+    "Steady at 1,240 requests a second, 18% above the last version.\nResult\nReady to open up as planned. At the peak 81% of the connections were in use.",
   "drive.desk.sample.walk": "Home page walkthrough",
   "drive.desk.sample.suppliers": "Suppliers",
 } satisfies Record<string, string>;

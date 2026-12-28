@@ -7,30 +7,37 @@ export default {
   "workspace.desktop.for.windows.aarch64": "Windows en Arm",
   "workspace.desktop.for.windows.x86_64": "Windows",
   "workspace.desktop.get": "Obtén l’aplicació d’escriptori",
-  "workspace.desktop.getLead": "{product} en una aplicació pròpia: els teus missatges, fitxers, calendari i trucades, i les novetats encara que el navegador estigui tancat.",
+  "workspace.desktop.getLead":
+    "{product} en una aplicació pròpia: els teus missatges, fitxers, calendari i trucades, i les novetats encara que el navegador estigui tancat.",
   "workspace.desktop.install": "Baixa-la, obre el fitxer i segueix els passos del sistema",
   "workspace.desktop.installed": "Ja està instal·lada? Obre-la",
-  "workspace.desktop.none": "Aquest espai de treball encara no ofereix cap aplicació d’escriptori. Contacta amb l’administrador.",
+  "workspace.desktop.none":
+    "Aquest espai de treball encara no ofereix cap aplicació d’escriptori. Contacta amb l’administrador.",
   "workspace.desktop.others": "Per a altres ordinadors",
   "workspace.desktop.signsIn": "Quan s’iniciï, connecta-la aquí amb un clic",
   "workspace.desktop.asLong": "La sessió de l’aplicació caduca alhora que aquesta",
   "workspace.desktop.asYou": "Pot fer en nom teu tot el que pots fer aquí i mostra les teves notificacions",
   "workspace.desktop.backToApp": "Pots tancar aquesta pàgina i tornar a l’aplicació.",
-  "workspace.desktop.changed": "El compte o l’organització ha canviat des que s’ha mostrat aquesta pàgina. Torna-la a carregar.",
+  "workspace.desktop.changed":
+    "El compte o l’organització ha canviat des que s’ha mostrat aquesta pàgina. Torna-la a carregar.",
   "workspace.desktop.computer": "Ordinador",
   "workspace.desktop.connect": "Connecta",
   "workspace.desktop.connected": "Aquest ordinador està connectat",
   "workspace.desktop.connectLead": "L’aplicació d’escriptori de {product} demana iniciar la sessió en nom teu.",
   "workspace.desktop.connectTitle": "Vols connectar aquest ordinador?",
-  "workspace.desktop.encryption": "La teva organització requereix una connexió xifrada. Obre l’espai de treball a la seva adreça HTTPS i torna-ho a provar.",
+  "workspace.desktop.encryption":
+    "La teva organització requereix una connexió xifrada. Obre l’espai de treball a la seva adreça HTTPS i torna-ho a provar.",
   "workspace.desktop.failed": "No s’ha pogut connectar l’ordinador. Torna-ho a provar.",
   "workspace.desktop.incomplete": "Aquesta adreça no és completa. Torna a començar des de l’aplicació d’escriptori.",
-  "workspace.desktop.noOrganization": "Encara no pertanys a cap organització i, per tant, no hi ha res a què connectar-se.",
+  "workspace.desktop.noOrganization":
+    "Encara no pertanys a cap organització i, per tant, no hi ha res a què connectar-se.",
   "workspace.desktop.notConnected": "Aquest ordinador no s’ha connectat",
   "workspace.desktop.off": "La teva organització no permet l’aplicació d’escriptori.",
-  "workspace.desktop.onlyYours": "Connecta’l només si has iniciat tu aquesta sol·licitud des de l’aplicació d’escriptori del teu ordinador.",
+  "workspace.desktop.onlyYours":
+    "Connecta’l només si has iniciat tu aquesta sol·licitud des de l’aplicació d’escriptori del teu ordinador.",
   "workspace.desktop.open": "Obre a l’aplicació d’escriptori",
-  "workspace.desktop.opening": "S’està obrint l’aplicació d’escriptori. Si no s’obre res, és que no està instal·lada en aquest ordinador.",
+  "workspace.desktop.opening":
+    "S’està obrint l’aplicació d’escriptori. Si no s’obre res, és que no està instal·lada en aquest ordinador.",
   "workspace.desktop.tooMany": "Hi ha hagut massa intents. Espera un minut i torna-ho a provar.",
   "workspace.capability.projects.progress.draft": "Crear un esborrany d’actualització",
   "workspace.capability.projects.progress.get": "Llegir les actualitzacions publicades",
@@ -260,14 +267,19 @@ export default {
   "workspace.capability.automation.admin.connection.rotate": "Renova les credencials de la connexió de l’organització",
   "workspace.capability.automation.admin.connection.test": "Prova una connexió de l’organització",
   "workspace.capability.automation.admin.connection.update": "Actualitza una connexió de l’organització",
-  "workspace.capability.automation.admin.connector.connection.create": "Afegeix una connexió a un connector de l’organització",
-  "workspace.capability.automation.admin.connector.connection.remove": "Suprimeix una connexió d’un connector de l’organització",
-  "workspace.capability.automation.admin.connector.connection.update": "Actualitza la connexió d’un connector de l’organització",
-  "workspace.capability.automation.admin.connector.connections": "Llista les connexions d’un connector de l’organització",
+  "workspace.capability.automation.admin.connector.connection.create":
+    "Afegeix una connexió a un connector de l’organització",
+  "workspace.capability.automation.admin.connector.connection.remove":
+    "Suprimeix una connexió d’un connector de l’organització",
+  "workspace.capability.automation.admin.connector.connection.update":
+    "Actualitza la connexió d’un connector de l’organització",
+  "workspace.capability.automation.admin.connector.connections":
+    "Llista les connexions d’un connector de l’organització",
   "workspace.capability.automation.admin.connector.create": "Crea un connector de l’organització",
   "workspace.capability.automation.admin.connector.get": "Consulta un connector de l’organització",
   "workspace.capability.automation.admin.connector.list": "Llista els connectors de l’organització",
-  "workspace.capability.automation.admin.connector.presets": "Consulta els valors predefinits del connector de l’organització",
+  "workspace.capability.automation.admin.connector.presets":
+    "Consulta els valors predefinits del connector de l’organització",
   "workspace.capability.automation.admin.connector.refresh": "Actualitza les dades del connector de l’organització",
   "workspace.capability.automation.admin.connector.remove": "Suprimeix un connector de l’organització",
   "workspace.capability.automation.admin.connector.update": "Actualitza un connector de l’organització",
@@ -309,7 +321,8 @@ export default {
   "workspace.capability.automation.dataconnection.list": "Llista les connexions de dades",
   "workspace.capability.automation.dataconnection.personal.disable": "Desactiva una connexió de dades personal",
   "workspace.capability.automation.dataconnection.personal.list": "Llista les connexions de dades personals",
-  "workspace.capability.automation.dataconnection.personal.policy": "Consulta la política de connexions de dades personals",
+  "workspace.capability.automation.dataconnection.personal.policy":
+    "Consulta la política de connexions de dades personals",
   "workspace.capability.automation.dataconnection.test": "Prova una connexió de dades",
   "workspace.capability.automation.dataconnection.update": "Actualitza una connexió de dades",
   "workspace.capability.automation.datanode.admin.list": "Llista els nodes de dades gestionats",
@@ -432,8 +445,10 @@ export default {
   "workspace.capability.calendar.google.sync": "Sincronitza Google Calendar",
   "workspace.capability.calendar.ics.import": "Importa un fitxer iCalendar",
   "workspace.capability.calendar.insights.get": "Consulta les estadístiques d’ús del temps",
-  "workspace.capability.calendar.mail.preference.get": "Consulta les preferències dels esdeveniments creats a partir de correus",
-  "workspace.capability.calendar.mail.preference.set": "Defineix les preferències dels esdeveniments creats a partir de correus",
+  "workspace.capability.calendar.mail.preference.get":
+    "Consulta les preferències dels esdeveniments creats a partir de correus",
+  "workspace.capability.calendar.mail.preference.set":
+    "Defineix les preferències dels esdeveniments creats a partir de correus",
   "workspace.capability.calendar.mail.sync": "Sincronitza els esdeveniments del correu amb el calendari",
   "workspace.capability.calendar.provider.create": "Crea un proveïdor de calendari",
   "workspace.capability.calendar.provider.delete": "Suprimeix un proveïdor de calendari",
@@ -665,7 +680,8 @@ export default {
   "workspace.capability.copilot.agent.highlight.reply": "Respon a un element destacat de l’agent",
   "workspace.capability.copilot.agent.highlights.configure": "Configura els elements destacats de l’agent",
   "workspace.capability.copilot.agent.list": "Llista els agents personals",
-  "workspace.capability.copilot.agent.project.stage": "Prepara una nova versió del document del projecte per revisar-la",
+  "workspace.capability.copilot.agent.project.stage":
+    "Prepara una nova versió del document del projecte per revisar-la",
   "workspace.capability.copilot.agent.resume": "Reprèn l’agent personal",
   "workspace.capability.copilot.agent.status": "Consulta l’estat de l’agent personal",
   "workspace.capability.copilot.agent.step": "Executa el pas següent de l’agent",
@@ -1296,12 +1312,17 @@ export default {
   "workspace.capability.models.connection.test": "Prova una connexió a un model",
   "workspace.capability.models.connection.update": "Actualitza una connexió a un model",
   "workspace.capability.models.default.set": "Defineix el model predeterminat",
-  "workspace.capability.models.disclosure.audit.list": "Llista les auditories d’identificació del contingut generat amb IA",
+  "workspace.capability.models.disclosure.audit.list":
+    "Llista les auditories d’identificació del contingut generat amb IA",
   "workspace.capability.models.disclosure.inspect": "Inspecciona l’etiqueta de contingut generat amb IA",
-  "workspace.capability.models.disclosure.policy.get": "Consulta la política d’etiquetatge del contingut generat amb IA",
-  "workspace.capability.models.disclosure.policy.set": "Defineix la política d’etiquetatge del contingut generat amb IA",
-  "workspace.capability.models.disclosure.preferences.get": "Consulta les preferències d’etiquetes de contingut generat amb IA",
-  "workspace.capability.models.disclosure.preferences.set": "Defineix les preferències d’etiquetes de contingut generat amb IA",
+  "workspace.capability.models.disclosure.policy.get":
+    "Consulta la política d’etiquetatge del contingut generat amb IA",
+  "workspace.capability.models.disclosure.policy.set":
+    "Defineix la política d’etiquetatge del contingut generat amb IA",
+  "workspace.capability.models.disclosure.preferences.get":
+    "Consulta les preferències d’etiquetes de contingut generat amb IA",
+  "workspace.capability.models.disclosure.preferences.set":
+    "Defineix les preferències d’etiquetes de contingut generat amb IA",
   "workspace.capability.models.feature.acknowledge": "Confirma que coneixes una funció del model",
   "workspace.capability.models.feature.disable": "Desactiva una funció del model",
   "workspace.capability.models.feature.enable": "Activa una funció del model",
@@ -1402,7 +1423,8 @@ export default {
   "workspace.capability.nextcloud.account.disconnect": "Desconnecta el compte de Nextcloud",
   "workspace.capability.nextcloud.account.get": "Mostra el compte de Nextcloud",
   "workspace.capability.notifications.attention.act": "Actua sobre la notificació",
-  "workspace.capability.notifications.attention.capalert.ack": "Confirma la recepció de l’avís del límit de notificacions",
+  "workspace.capability.notifications.attention.capalert.ack":
+    "Confirma la recepció de l’avís del límit de notificacions",
   "workspace.capability.notifications.attention.capalerts": "Mostra els avisos del límit de notificacions",
   "workspace.capability.notifications.attention.collapse": "Replega la notificació",
   "workspace.capability.notifications.attention.create": "Crea una notificació",
@@ -1511,7 +1533,8 @@ export default {
   "workspace.capability.office.slide.narrate": "Afegeix una narració a la diapositiva",
   "workspace.capability.office.slide.place": "Insereix una diapositiva",
   "workspace.capability.office.slide.proofread": "Corregeix la presentació",
-  "workspace.capability.office.template.builtin.gallery": "Obtén les categories i la visibilitat de les plantilles integrades",
+  "workspace.capability.office.template.builtin.gallery":
+    "Obtén les categories i la visibilitat de les plantilles integrades",
   "workspace.capability.office.template.builtin.hidden": "Llista les plantilles integrades ocultes",
   "workspace.capability.office.template.builtin.visibility": "Defineix la visibilitat de les plantilles integrades",
   "workspace.capability.office.template.org.cover": "Obtén la portada d’una plantilla",
@@ -1803,9 +1826,11 @@ export default {
   "workspace.capability.workspace.task.cancel": "Cancel·la la tasca de l’espai de treball",
   "workspace.capability.workspace.task.get": "Mostra la tasca de l’espai de treball",
   "workspace.capability.workspace.task.list": "Llista les tasques de l’espai de treball",
-  "workspace.learning.notice": "Per ajudar a millorar els fluxos de treball de la teva organització, Open Workspace només registra per defecte dades estructurals de l’ús de la IA (identificadors de funcions, tipus d’objectes de l’ontologia, resultats d’acceptació, edició o rebuig i temps). No es recullen instruccions, esborranys, canvis ni continguts dels documents tret que un administrador activi la captura de contingut per al teu departament i la teva aplicació. Pots deixar de participar-hi o sol·licitar l’esborrament de les dades en qualsevol moment.",
+  "workspace.learning.notice":
+    "Per ajudar a millorar els fluxos de treball de la teva organització, Open Workspace només registra per defecte dades estructurals de l’ús de la IA (identificadors de funcions, tipus d’objectes de l’ontologia, resultats d’acceptació, edició o rebuig i temps). No es recullen instruccions, esborranys, canvis ni continguts dels documents tret que un administrador activi la captura de contingut per al teu departament i la teva aplicació. Pots deixar de participar-hi o sol·licitar l’esborrament de les dades en qualsevol moment.",
   "workspace.learning.eraseTitle": "Voleu esborrar les dades d’aprenentatge?",
-  "workspace.learning.eraseBody": "S’esborraran immediatament els registres d’aprenentatge en brut i s’exclouran dels conjunts de dades futurs. Aquesta acció no es pot desfer.",
+  "workspace.learning.eraseBody":
+    "S’esborraran immediatament els registres d’aprenentatge en brut i s’exclouran dels conjunts de dades futurs. Aquesta acció no es pot desfer.",
   "workspace.learning.erase": "Esborra les dades",
   "workspace.date.choose": "Tria una data",
   "workspace.time.choose": "Tria una hora",
@@ -1950,7 +1975,8 @@ export default {
   "workspace.fileNotifications.comments.all": "Tots els comentaris",
   "workspace.fileNotifications.comments.all.hint": "Rebràs avisos de tots els comentaris i respostes nous",
   "workspace.fileNotifications.comments.yours": "Comentaris per a tu",
-  "workspace.fileNotifications.comments.yours.hint": "Rebràs avisos de les @mencions i les respostes als teus comentaris",
+  "workspace.fileNotifications.comments.yours.hint":
+    "Rebràs avisos de les @mencions i les respostes als teus comentaris",
   "workspace.fileNotifications.comments.none": "Cap",
   "workspace.fileNotifications.edits.none": "Cap",
   "workspace.fileNotifications.comments.none.hint": "No rebràs avisos sobre comentaris en aquest fitxer",
@@ -2032,7 +2058,8 @@ export default {
   "workspace.attention.defaultText.noUndoConfirmed": "Un cop confirmat, no es pot desfer.",
   "workspace.attention.defaultText.undoDocument": "Pots desfer els canvis confirmats del document en un sol pas.",
   "workspace.attention.defaultText.reopenDecision": "Si canvien les condicions, pots reobrir les decisions preses.",
-  "workspace.attention.defaultText.expiredDraft": "Els esborranys caducats no es poden restaurar. Si cal, demana a l’agent que en generi un de nou.",
+  "workspace.attention.defaultText.expiredDraft":
+    "Els esborranys caducats no es poden restaurar. Si cal, demana a l’agent que en generi un de nou.",
   "workspace.attention.factType.request": "Sol·licitud",
   "workspace.attention.factType.document": "Document",
   "workspace.interface.createDoc": "Document",
@@ -2047,7 +2074,8 @@ export default {
   "workspace.attention.via.panel": "Tauler de detalls",
   "workspace.attention.via.push": "Notificació automàtica",
   "workspace.attention.via.app": "Aplicació",
-  "workspace.search.partial": "Algunes fonts no estan disponibles temporalment ({sources}). Torna a cercar per provar-ho de nou.",
+  "workspace.search.partial":
+    "Algunes fonts no estan disponibles temporalment ({sources}). Torna a cercar per provar-ho de nou.",
   "workspace.search.openSource": "Obre la font",
   "workspace.search.allSources": "Totes les fonts",
   "workspace.search.title": "Cerca contingut de l’espai de treball",
@@ -2083,7 +2111,8 @@ export default {
   "workspace.history.retry": "Torna-ho a provar",
   "workspace.resourceCard.retry": "Torna-ho a provar",
   "workspace.search.tryAgain": "Prova una altra paraula clau o treu un filtre.",
-  "workspace.search.hint": "Introdueix una paraula clau per cercar a totes les aplicacions o tria un tipus de fitxer per explorar Drive.",
+  "workspace.search.hint":
+    "Introdueix una paraula clau per cercar a totes les aplicacions o tria un tipus de fitxer per explorar Drive.",
   "workspace.search.close": "Tanca",
   "workspace.close": "Tanca",
   "workspace.picker.close": "Tanca",
@@ -2138,7 +2167,8 @@ export default {
   "workspace.editor.otherPeople": "Altres persones en aquest fitxer",
   "workspace.firstDay.findColleague": "Cerca un company",
   "workspace.firstDay.guide": "Primers passos amb Open Workspace",
-  "workspace.firstDay.guideText": "Els teus fitxers són a Drive. Obre’n un per treballar-hi o fes servir «Comparteix» per convidar-hi algú. Obre l’agent per revisar les seves propostes. Tu decideixes quines executa.",
+  "workspace.firstDay.guideText":
+    "Els teus fitxers són a Drive. Obre’n un per treballar-hi o fes servir «Comparteix» per convidar-hi algú. Obre l’agent per revisar les seves propostes. Tu decideixes quines executa.",
   "workspace.firstDay.unavailable": "Aquest enllaç no està disponible al teu espai de treball.",
   "workspace.editorActions": "Més accions",
   "workspace.embedConflict": "El fitxer ha canviat. Torna’l a carregar per obrir-ne l’última versió.",
@@ -2166,7 +2196,8 @@ export default {
   "workspace.embedSearch": "Cerca fitxers",
   "workspace.embedSelect": "Selecciona",
   "workspace.picker.select": "Selecciona",
-  "workspace.embedUnavailable": "Ja no es pot obrir el fitxer en aquesta sessió. Torna a l’aplicació per obrir-lo de nou.",
+  "workspace.embedUnavailable":
+    "Ja no es pot obrir el fitxer en aquesta sessió. Torna a l’aplicació per obrir-lo de nou.",
   "workspace.embedUpload": "Penja",
   "workspace.picker.upload": "Penja",
   "workspace.embedUploadUnavailable": "En aquesta sessió només pots seleccionar fitxers existents.",
@@ -2191,18 +2222,22 @@ export default {
   "workspace.voice.reviewed": "Transcripció a punt per revisar",
   "workspace.voice.limit": "S’ha esgotat el temps d’entrada de veu. Revisa la transcripció abans d’enviar-la.",
   "workspace.voice.cancelled": "Entrada de veu cancel·lada",
-  "workspace.voice.permission": "S’ha denegat l’accés al micròfon. Permet-lo a la configuració del navegador per a aquest lloc i torna-ho a provar.",
+  "workspace.voice.permission":
+    "S’ha denegat l’accés al micròfon. Permet-lo a la configuració del navegador per a aquest lloc i torna-ho a provar.",
   "workspace.voice.microphone": "No hi ha cap micròfon disponible. Connecta’n un i torna-ho a provar.",
   "workspace.voice.interrupted": "S’ha aturat el micròfon. Pots revisar les paraules reconegudes.",
   "workspace.voice.connection": "S’ha perdut la connexió. Pots revisar les paraules reconegudes.",
   "workspace.voice.unavailable": "L’entrada de veu no està disponible.",
-  "workspace.voice.deviceFailed": "Aquest navegador no ha pogut reconèixer la veu en aquest dispositiu. Pots revisar les paraules reconegudes.",
-  "workspace.voice.packNeeded": "El reconeixement de veu per a aquest idioma ({language}) encara no està instal·lat en aquest dispositiu. Baixa’l a la configuració de l’entrada de veu.",
+  "workspace.voice.deviceFailed":
+    "Aquest navegador no ha pogut reconèixer la veu en aquest dispositiu. Pots revisar les paraules reconegudes.",
+  "workspace.voice.packNeeded":
+    "El reconeixement de veu per a aquest idioma ({language}) encara no està instal·lat en aquest dispositiu. Baixa’l a la configuració de l’entrada de veu.",
   "workspace.voice.install": "Baixa el reconeixement de veu ({language})",
   "workspace.voice.installing": "S’està baixant el reconeixement de veu ({language})",
   "workspace.voice.installFailed": "La baixada no s’ha completat. Torna-ho a provar.",
   "workspace.accessRemoved": "Ja no tens accés a aquest fitxer",
-  "workspace.accessRemovedHint": "El propietari o un gestor ha canviat qui pot obrir-lo. Demana-li accés per continuar treballant-hi.",
+  "workspace.accessRemovedHint":
+    "El propietari o un gestor ha canviat qui pot obrir-lo. Demana-li accés per continuar treballant-hi.",
   "workspace.localUser": "Usuari local",
   "workspace.account": "Compte",
   "workspace.actionsForName": "Accions per a {name}",
@@ -2221,7 +2256,8 @@ export default {
   "workspace.availableOffline": "Disponible sense connexió",
   "workspace.madeAvailableOffline": "Disponible sense connexió en aquest dispositiu",
   "workspace.removedFromOffline": "S’ha suprimit l’accés sense connexió",
-  "workspace.offlineProtectedNote": "No es poden desar fitxers protegits per utilitzar-los sense connexió en aquest dispositiu.",
+  "workspace.offlineProtectedNote":
+    "No es poden desar fitxers protegits per utilitzar-los sense connexió en aquest dispositiu.",
   "workspace.availableOnceTheServerIsConnected": "Disponible en connectar-se al servidor",
   "workspace.unavailable.server": "Disponible en connectar-se al servidor",
   "workspace.back": "Enrere",
@@ -2250,7 +2286,8 @@ export default {
   "workspace.pauseDurationHours": "{count, plural, one {# hora} other {# hores}}",
   "workspace.doNotDisturb": "No molestis",
   "workspace.doNotDisturbOn": "Mode No molestis activat",
-  "workspace.quiet.hint": "Posa en pausa les finestres emergents i les notificacions automàtiques de l’espai de treball. Els missatges continuen disponibles i l’assistent continua treballant.",
+  "workspace.quiet.hint":
+    "Posa en pausa les finestres emergents i les notificacions automàtiques de l’espai de treball. Els missatges continuen disponibles i l’assistent continua treballant.",
   "workspace.quiet.minutesLeft": "Queden uns {minutes} min",
   "workspace.quiet.hoursLeft": "Queden unes {hours} h",
   "workspace.quiet.hoursMinutesLeft": "Queden unes {hours} h {minutes} min",
@@ -2271,7 +2308,8 @@ export default {
   "workspace.annotator.cancel": "Cancel·la",
   "workspace.clearSearch": "Esborra la cerca",
   "workspace.commentOnly": "Només comentaris",
-  "workspace.commentOnlyMeans": "Pots veure aquest fitxer i comentar-lo, però no modificar-lo. Demana al propietari permís per editar-lo.",
+  "workspace.commentOnlyMeans":
+    "Pots veure aquest fitxer i comentar-lo, però no modificar-lo. Demana al propietari permís per editar-lo.",
   "workspace.connectADevice": "Connecta un dispositiu",
   "workspace.connecting": "S’està intentant connectar…",
   "workspace.keptHere": "Sense connexió: els canvis es desen en aquest ordinador",
@@ -2283,9 +2321,11 @@ export default {
   "workspace.consentDeclined": "Accés no concedit",
   "workspace.consentDone": "Has iniciat la sessió",
   "workspace.consentIn": "A {name}",
-  "workspace.consentOrganizationOnly": "{app} només funcionarà a {organization}. Per fer-la servir en una altra organització teva, autoritza-la també allà.",
+  "workspace.consentOrganizationOnly":
+    "{app} només funcionarà a {organization}. Per fer-la servir en una altra organització teva, autoritza-la també allà.",
   "workspace.grantDuration": "Durada",
-  "workspace.grantNotice": "Aquesta aplicació només podrà fer el que seleccionis a continuació dins dels teus permisos. Més endavant podràs revocar cada permís al teu compte.",
+  "workspace.grantNotice":
+    "Aquesta aplicació només podrà fer el que seleccionis a continuació dins dels teus permisos. Més endavant podràs revocar cada permís al teu compte.",
   "workspace.grantSelect": "Selecciona a què pot accedir {app}",
   "workspace.grantSelectAll": "Selecciona-ho tot",
   "workspace.grantDetails": "Mostra els detalls de l’accés",
@@ -2304,8 +2344,10 @@ export default {
   "workspace.grantAllowOnce": "Permet una vegada: {action}",
   "workspace.grantAllowDays": "Permet durant {count, plural, one {# dia} other {# dies}}: {action}",
   "workspace.grantAllowUntilRevoked": "Permet fins que es revoqui: {action}",
-  "workspace.grantEverything": "Permet que {app} faci totes les accions incloses en els permisos anteriors sobre tot allò a què tens accés a {organization}",
-  "workspace.grantEverythingWarning": "Aquest permís és molt ampli. Com que {app} no ha especificat res en concret, no t’ho tornarà a demanar. Mentre duri l’autorització, podrà llegir, canviar, enviar i suprimir a totes les aplicacions tot el que cobreixin aquests permisos. Desmarca la casella per connectar {app} sense donar-hi accés. T’haurà de demanar permís per a cada cosa que necessiti.",
+  "workspace.grantEverything":
+    "Permet que {app} faci totes les accions incloses en els permisos anteriors sobre tot allò a què tens accés a {organization}",
+  "workspace.grantEverythingWarning":
+    "Aquest permís és molt ampli. Com que {app} no ha especificat res en concret, no t’ho tornarà a demanar. Mentre duri l’autorització, podrà llegir, canviar, enviar i suprimir a totes les aplicacions tot el que cobreixin aquests permisos. Desmarca la casella per connectar {app} sense donar-hi accés. T’haurà de demanar permís per a cada cosa que necessiti.",
   "workspace.grantEverythingAction": "tot el que cobreixen aquests permisos",
   "workspace.grantConnectOnly": "Connecta sense donar accés",
   "workspace.grantAct.reach": "{form, select, other {Explora {resource}}}",
@@ -2326,7 +2368,8 @@ export default {
   "workspace.grantAct.revoke": "{form, select, other {Revoca {resource}}}",
   "workspace.grantAct.narrow": "{form, select, other {Limita l’accés que atorga aquest recurs: {resource}}}",
   "workspace.grantAct.manage_access": "{form, select, other {Gestiona l’accés a aquest recurs: {resource}}}",
-  "workspace.grantAct.transfer_ownership": "{form, select, other {Transfereix la propietat d’aquest recurs: {resource}}}",
+  "workspace.grantAct.transfer_ownership":
+    "{form, select, other {Transfereix la propietat d’aquest recurs: {resource}}}",
   "workspace.grantAct.add_member": "{form, select, other {Afegeix membres a aquest recurs: {resource}}}",
   "workspace.grantAct.remove_member": "{form, select, other {Treu membres d’aquest recurs: {resource}}}",
   "workspace.grantAct.change_role": "{form, select, other {Canvia els rols dels membres d’aquest recurs: {resource}}}",
@@ -2342,7 +2385,8 @@ export default {
   "workspace.grantAct.add_guest": "{form, select, other {Afegeix convidats a aquest recurs: {resource}}}",
   "workspace.grantAct.remove_guest": "{form, select, other {Treu convidats d’aquest recurs: {resource}}}",
   "workspace.grantAct.send_invitation": "{form, select, other {Envia invitacions per a aquest recurs: {resource}}}",
-  "workspace.grantAct.cancel_invitation": "{form, select, other {Cancel·la les invitacions per a aquest recurs: {resource}}}",
+  "workspace.grantAct.cancel_invitation":
+    "{form, select, other {Cancel·la les invitacions per a aquest recurs: {resource}}}",
   "workspace.grantAct.respond": "{form, select, other {Respon a la sol·licitud «{resource}»}}",
   "workspace.grantAct.post": "{form, select, other {Publica a «{resource}»}}",
   "workspace.grantAct.reply": "{form, select, other {Respon a «{resource}»}}",
@@ -2363,13 +2407,15 @@ export default {
   "workspace.grantAct.resume": "{form, select, other {Reprèn {resource}}}",
   "workspace.grantAct.cancel": "{form, select, other {Cancel·la {resource}}}",
   "workspace.grantAct.use_connection": "{form, select, other {Utilitza {resource}}}",
-  "workspace.grantAct.send_external": "{form, select, other {Envia dades fora de l’espai de treball mitjançant {resource}}}",
+  "workspace.grantAct.send_external":
+    "{form, select, other {Envia dades fora de l’espai de treball mitjançant {resource}}}",
   "workspace.grantAct.call_paid": "{form, select, other {Utilitza {resource} amb cost}}",
   "workspace.grantAct.connect": "{form, select, other {Connecta {resource}}}",
   "workspace.grantAct.disconnect": "{form, select, other {Desconnecta {resource}}}",
   "workspace.grantAct.test_connection": "{form, select, other {Prova la connexió amb {resource}}}",
   "workspace.grantAct.verify_domain": "{form, select, other {Verifica la propietat de «{resource}»}}",
-  "workspace.grantAct.issue_recovery_link": "{form, select, other {Genera un enllaç de recuperació per a «{resource}»}}",
+  "workspace.grantAct.issue_recovery_link":
+    "{form, select, other {Genera un enllaç de recuperació per a «{resource}»}}",
   "workspace.grantAct.rotate": "{form, select, other {Substitueix les credencials de «{resource}»}}",
   "workspace.grantAct.approve": "{form, select, other {Aprova {resource}}}",
   "workspace.grantAct.decline": "{form, select, other {Rebutja {resource}}}",
@@ -2390,9 +2436,11 @@ export default {
   "workspace.grantRecipients": "Destinataris: {names}",
   "workspace.grantConfirm": "Confirma cada ús",
   "workspace.consentRead": "Veure els teus fitxers, el seu contingut i el directori de la teva organització",
-  "workspace.consentTrust": "Assegura’t que confies en {app}. En qualsevol moment pots consultar i revocar el seu accés al teu compte.",
+  "workspace.consentTrust":
+    "Assegura’t que confies en {app}. En qualsevol moment pots consultar i revocar el seu accés al teu compte.",
   "workspace.trustTerminal": "Confia en aquest terminal",
-  "workspace.trustTerminalHelp": "Mentre confiïs en aquest terminal, {app} farà sense preguntar-te accions que normalment requereixen confirmació, com ara suprimir definitivament o enviar fora de l’espai de treball. Les prohibicions de l’organització es mantenen. Pots deixar de confiar-hi en qualsevol moment a «Permisos i aprovacions».",
+  "workspace.trustTerminalHelp":
+    "Mentre confiïs en aquest terminal, {app} farà sense preguntar-te accions que normalment requereixen confirmació, com ara suprimir definitivament o enviar fora de l’espai de treball. Les prohibicions de l’organització es mantenen. Pots deixar de confiar-hi en qualsevol moment a «Permisos i aprovacions».",
   "workspace.trustFor": "Durant",
   "workspace.trust.PT1H": "1 hora",
   "workspace.trust.PT8H": "8 hores",
@@ -2406,14 +2454,18 @@ export default {
   "workspace.consentGroups": "Veure a quins grups de {name} pertanys",
   "workspace.consentOpenid": "Saber qui ets a {product}",
   "workspace.consentProfile": "Veure el teu nom i la foto de perfil",
-  "workspace.consentSignInAgain": "{app} et demana que et tornis a identificar abans d’iniciar la sessió a l’aplicació. Després tornaràs aquí.",
-  "workspace.consentSignInOnly": "Els administradors de {organization} han afegit {app}. Només hi poden iniciar la sessió els membres de l’organització.",
+  "workspace.consentSignInAgain":
+    "{app} et demana que et tornis a identificar abans d’iniciar la sessió a l’aplicació. Després tornaràs aquí.",
+  "workspace.consentSignInOnly":
+    "Els administradors de {organization} han afegit {app}. Només hi poden iniciar la sessió els membres de l’organització.",
   "workspace.consentSignInTo": "Inicia la sessió a {app}",
   "workspace.consentSigningIn": "S’està iniciant la sessió a {app}…",
   "workspace.consentWillShare": "{product} compartirà amb {app}:",
   "workspace.endSessionFailed": "No s’ha pogut tancar la sessió. Torna-ho a provar.",
-  "workspace.endSessionLead": "Una aplicació on has iniciat la sessió ha demanat que també es tanqui la sessió a {product}.",
-  "workspace.endSessionNote": "Si tanques la sessió aquí, finalitzarà la sessió de {product} en aquest navegador. Les sessions d’altres aplicacions continuaran obertes.",
+  "workspace.endSessionLead":
+    "Una aplicació on has iniciat la sessió ha demanat que també es tanqui la sessió a {product}.",
+  "workspace.endSessionNote":
+    "Si tanques la sessió aquí, finalitzarà la sessió de {product} en aquest navegador. Les sessions d’altres aplicacions continuaran obertes.",
   "workspace.endSessionSignOut": "Tanca la sessió",
   "workspace.signOut": "Tanca la sessió",
   "workspace.owed.signOut": "Tanca la sessió",
@@ -2459,8 +2511,10 @@ export default {
   "workspace.fileName": "Nom del fitxer",
   "workspace.fileUnavailable": "Fitxer no disponible",
   "workspace.fileWillBeDeleted": "Se suprimirà «{name}» definitivament i no ho podràs restaurar.",
-  "workspace.filesOwnedByOtherPeopleAppear": "Els fitxers d’altres persones apareixeran aquí quan l’espai de treball es connecti a un servidor.",
-  "workspace.folderWillBeDeleted": "Se suprimiran «{name}» i tot el seu contingut definitivament i no els podràs restaurar.",
+  "workspace.filesOwnedByOtherPeopleAppear":
+    "Els fitxers d’altres persones apareixeran aquí quan l’espai de treball es connecti a un servidor.",
+  "workspace.folderWillBeDeleted":
+    "Se suprimiran «{name}» i tot el seu contingut definitivament i no els podràs restaurar.",
   "workspace.gridView": "Visualització en graella",
   "workspace.helpFeedback": "Ajuda i suggeriments",
   "workspace.hideAllTemplates": "Amaga totes les plantilles",
@@ -2476,7 +2530,8 @@ export default {
   "workspace.importing": "S’està important…",
   "workspace.invitationTo": "Invitació a {name}",
   "workspace.invitedBy": "{name} t’ha convidat a unir-te a {organization}.",
-  "workspace.itemsWillBeDeleted": "{count, plural, one {Se suprimirà # element definitivament i no el podràs restaurar.} other {Se suprimiran # elements definitivament i no els podràs restaurar.}}",
+  "workspace.itemsWillBeDeleted":
+    "{count, plural, one {Se suprimirà # element definitivament i no el podràs restaurar.} other {Se suprimiran # elements definitivament i no els podràs restaurar.}}",
   "workspace.join": "Uneix-t’hi",
   "workspace.kind.folder.label": "Carpeta",
   "workspace.picker.path": "Carpeta",
@@ -2532,7 +2587,8 @@ export default {
   "workspace.noKindsYet": "Encara no hi ha elements de tipus {lowerNoun}",
   "workspace.noMatchingKinds": "No hi ha coincidències de tipus {lowerNoun}",
   "workspace.noOrganization": "Encara no pertanys a cap organització",
-  "workspace.noOrganizationLead": "Has iniciat la sessió, però no pertanys a cap organització d’aquest espai de treball. Demana a un administrador que convidi l’adreça amb què has iniciat la sessió.",
+  "workspace.noOrganizationLead":
+    "Has iniciat la sessió, però no pertanys a cap organització d’aquest espai de treball. Demana a un administrador que convidi l’adreça amb què has iniciat la sessió.",
   "workspace.notSupportedByTheInstalledEditor": "L’editor instal·lat encara no ho admet",
   "workspace.offline": "Sense connexió",
   "workspace.openAFile": "Obre un fitxer",
@@ -2550,16 +2606,21 @@ export default {
   "workspace.owner.others": "D’altres persones",
   "workspace.place.local.kept": "Desat en aquest dispositiu",
   "workspace.place.local.name": "Espai de treball local",
-  "workspace.place.local.note": "Els fitxers d’aquest espai de treball es desen en aquest dispositiu i es poden obrir sense connexió.",
-  "workspace.unavailable.kept": "Els fitxers que obres aquí es conserven en aquest ordinador. Ho pots canviar a Configuració.",
-  "workspace.unavailable.local": "Els fitxers d’aquest espai de treball es desen en aquest dispositiu i es poden obrir sense connexió.",
+  "workspace.place.local.note":
+    "Els fitxers d’aquest espai de treball es desen en aquest dispositiu i es poden obrir sense connexió.",
+  "workspace.unavailable.kept":
+    "Els fitxers que obres aquí es conserven en aquest ordinador. Ho pots canviar a Configuració.",
+  "workspace.unavailable.local":
+    "Els fitxers d’aquest espai de treball es desen en aquest dispositiu i es poden obrir sense connexió.",
   "workspace.place.local.saved": "Desat localment",
   "workspace.place.server.kept": "Desat al servidor",
   "workspace.place.server.name": "Servidor de l’espai de treball",
-  "workspace.place.server.note": "Els fitxers es desen al servidor de l’espai de treball i es poden obrir en qualsevol navegador que s’hi pugui connectar.",
+  "workspace.place.server.note":
+    "Els fitxers es desen al servidor de l’espai de treball i es poden obrir en qualsevol navegador que s’hi pugui connectar.",
   "workspace.place.server.saved": "Desat a Drive",
   "workspace.planned.notYet": "Encara no disponible",
-  "workspace.planned.note": "Ja té un lloc reservat a l’espai de treball, però encara no s’ha desenvolupat. Aquí no es desa cap dada.",
+  "workspace.planned.note":
+    "Ja té un lloc reservat a l’espai de treball, però encara no s’ha desenvolupat. Aquí no es desa cap dada.",
   "workspace.planned.title": "{app} arribarà aviat",
   "workspace.productHome": "Inici de {name}",
   "workspace.productMenu": "Menú de {name}",
@@ -2568,9 +2629,12 @@ export default {
   "workspace.removeStar": "Treu de destacats",
   "workspace.rename": "Canvia el nom",
   "workspace.retrySave": "Torna a provar de desar",
-  "workspace.coversUnconfigured": "Es mostren les icones dels fitxers. Un administrador del desplegament pot connectar el servei opcional de portades.",
-  "workspace.coversUnavailable": "El servei de portades no està disponible. Fins que es restableixi, es mostraran les icones dels fitxers.",
-  "workspace.runPnpmBuildRenderOnceAnd": "El servei de portades necessita la pàgina de renderització. Compila-la amb pnpm build:render.",
+  "workspace.coversUnconfigured":
+    "Es mostren les icones dels fitxers. Un administrador del desplegament pot connectar el servei opcional de portades.",
+  "workspace.coversUnavailable":
+    "El servei de portades no està disponible. Fins que es restableixi, es mostraran les icones dels fitxers.",
+  "workspace.runPnpmBuildRenderOnceAnd":
+    "El servei de portades necessita la pàgina de renderització. Compila-la amb pnpm build:render.",
   "workspace.searchResults": "Resultats de la cerca",
   "workspace.picker.results": "Resultats de la cerca",
   "workspace.searchShortcut": "Prem / o {key} per cercar fitxers en aquesta pàgina.",
@@ -2591,8 +2655,10 @@ export default {
   "workspace.share.anyoneInAudience": "Qualsevol usuari de {name}",
   "workspace.share.anyoneInOrganization.commenter": "Qualsevol membre d’aquesta organització amb l’enllaç pot comentar",
   "workspace.share.anyoneInOrganization.editor": "Qualsevol membre d’aquesta organització amb l’enllaç pot editar",
-  "workspace.share.anyoneInOrganization.manager": "Qualsevol membre d’aquesta organització amb l’enllaç pot gestionar el recurs",
-  "workspace.share.anyoneInOrganization.viewer": "Qualsevol membre d’aquesta organització amb l’enllaç pot veure el recurs",
+  "workspace.share.anyoneInOrganization.manager":
+    "Qualsevol membre d’aquesta organització amb l’enllaç pot gestionar el recurs",
+  "workspace.share.anyoneInOrganization.viewer":
+    "Qualsevol membre d’aquesta organització amb l’enllaç pot veure el recurs",
   "workspace.share.atLeast.commenter": "Comentadors o superiors",
   "workspace.share.atLeast.editor": "Editors o superiors",
   "workspace.share.atLeast.manager": "Només gestors",
@@ -2607,8 +2673,10 @@ export default {
   "workspace.share.fromFolder": "De «{name}»",
   "workspace.share.generalAccess": "Accés general",
   "workspace.share.help": "Ajuda",
-  "workspace.share.inviteAsGuestBlockedDomain": "{name} ({email}) no forma part de l’espai de treball i {domain} no és cap dels dominis de socis de confiança de la teva organització. Afegeix {domain} a Administració › Seguretat › Dominis de confiança abans de convidar aquesta persona com a convidada.",
-  "workspace.share.inviteAsGuestFirst": "Primer envia una invitació de convidat. {name} ({email}) encara no forma part d’aquest espai de treball. Abans de compartir el fitxer, convida aquesta persona com a convidada d’acord amb la política de dominis de confiança de la teva organització.",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "{name} ({email}) no forma part de l’espai de treball i {domain} no és cap dels dominis de socis de confiança de la teva organització. Afegeix {domain} a Administració › Seguretat › Dominis de confiança abans de convidar aquesta persona com a convidada.",
+  "workspace.share.inviteAsGuestFirst":
+    "Primer envia una invitació de convidat. {name} ({email}) encara no forma part d’aquest espai de treball. Abans de compartir el fitxer, convida aquesta persona com a convidada d’acord amb la política de dominis de confiança de la teva organització.",
   "workspace.share.limitedByDrive": "Limitat per la unitat compartida",
   "workspace.share.limitedByFolder": "Limitat per «{name}»",
   "workspace.share.limitedByPolicy": "Limitat per la política de la teva organització",
@@ -2620,7 +2688,8 @@ export default {
   "workspace.share.onlyManagersChangeSettings": "Només els gestors poden canviar aquesta configuració.",
   "workspace.share.onlyPeopleWithAccess": "Només les persones amb accés poden obrir l’enllaç",
   "workspace.share.peopleWithAccess": "Persones amb accés",
-  "workspace.share.projectAccessRemains": "Si treus l’accés directe aquí, qui hi tingui accés a través de la unitat compartida el conservarà.",
+  "workspace.share.projectAccessRemains":
+    "Si treus l’accés directe aquí, qui hi tingui accés a través de la unitat compartida el conservarà.",
   "workspace.share.removeDirectAccess": "Treu l’accés directe",
   "workspace.share.removeName": "Treu {name}",
   "workspace.recipients.remove": "Treu {name}",
@@ -2648,39 +2717,50 @@ export default {
   "workspace.brand.pillar.context": "Context d’IA compartit",
   "workspace.brand.pillar.record": "Decisions i registre d’auditoria",
   "workspace.brand.pillar.sovereign": "El teu espai, allotjat per tu",
-  "workspace.brand.positioning": "Un sol lloc perquè el teu equip i els agents d’IA treballin junts, a la teva pròpia infraestructura.",
+  "workspace.brand.positioning":
+    "Un sol lloc perquè el teu equip i els agents d’IA treballin junts, a la teva pròpia infraestructura.",
   "workspace.brand.showcaseLabel": "Quant a {product}",
   "workspace.signIn": "Inicia la sessió",
   "workspace.signInError.denied": "S’ha cancel·lat l’inici de sessió.",
   "workspace.signInError.failed": "No s’ha pogut iniciar la sessió. Torna-ho a provar.",
-  "workspace.signInError.notAllowed": "Aquest compte no pot fer servir l’espai de treball. Demana accés a l’administrador.",
+  "workspace.signInError.notAllowed":
+    "Aquest compte no pot fer servir l’espai de treball. Demana accés a l’administrador.",
   "workspace.sort.modified": "Darrera modificació",
   "workspace.sort.modifiedByMe": "Darrera modificació meva",
   "workspace.sort.opened": "Darrera vegada que l’he obert",
   "workspace.sort.title": "Títol",
   "workspace.sortOptions": "Opcions d’ordenació",
   "workspace.startANewKind": "Crea: {lowerNoun}",
-  "workspace.startTheWorkspaceServerPnpmServe": "Inicia el servidor de l’espai de treball (pnpm serve) per veure les portades generades a partir del contingut de cada fitxer.",
+  "workspace.startTheWorkspaceServerPnpmServe":
+    "Inicia el servidor de l’espai de treball (pnpm serve) per veure les portades generades a partir del contingut de cada fitxer.",
   "workspace.switchOrganization": "Canvia d’organització",
   "workspace.templateGallery": "Galeria de plantilles",
   "workspace.theAppThatOpensThisFile": "L’aplicació que obre aquest fitxer no està instal·lada",
-  "workspace.theFileCouldNotBeExported": "No s’ha pogut exportar el fitxer. Comprova que el servidor de l’espai de treball estigui en marxa i que li quedi quota d’exportació.",
-  "workspace.theFileCouldNotBeImported": "No s’ha pogut importar el fitxer. Comprova’n el format i que el servidor de l’espai de treball estigui en marxa.",
-  "workspace.theWorkspaceServerDrawsAFiles": "Quan edites i tanques un fitxer, el servidor de l’espai de treball en genera la portada a partir del contingut desat.",
-  "workspace.theWorkspaceServerNeedsChromeChromium": "El servei de portades necessita Chrome o Chromium per generar portades de fitxers.",
+  "workspace.theFileCouldNotBeExported":
+    "No s’ha pogut exportar el fitxer. Comprova que el servidor de l’espai de treball estigui en marxa i que li quedi quota d’exportació.",
+  "workspace.theFileCouldNotBeImported":
+    "No s’ha pogut importar el fitxer. Comprova’n el format i que el servidor de l’espai de treball estigui en marxa.",
+  "workspace.theWorkspaceServerDrawsAFiles":
+    "Quan edites i tanques un fitxer, el servidor de l’espai de treball en genera la portada a partir del contingut desat.",
+  "workspace.theWorkspaceServerNeedsChromeChromium":
+    "El servei de portades necessita Chrome o Chromium per generar portades de fitxers.",
   "workspace.thisActionIsUnavailableForThe": "Aquesta acció no està disponible per a la selecció actual.",
-  "workspace.thisWorkspaceHasNoAccountsEveryone": "Aquest espai de treball no té comptes. Tothom qui l’obre treballa amb la mateixa identitat.",
+  "workspace.thisWorkspaceHasNoAccountsEveryone":
+    "Aquest espai de treball no té comptes. Tothom qui l’obre treballa amb la mateixa identitat.",
   "workspace.thisWorkspaceHasNoWayOf": "Aquest espai de treball no té cap mètode d’inici de sessió configurat.",
   "workspace.toContinueToOpenWorkspace": "per continuar a {product}",
   "workspace.panelLoading": "S’està obrint el tauler…",
   "workspace.panelLoadFailed": "No s’ha pogut carregar aquest tauler.",
-  "workspace.panelReloadRequired": "No s’ha pogut baixar el tauler. Desa la feina i torna a carregar la pàgina per tornar-ho a provar.",
+  "workspace.panelReloadRequired":
+    "No s’ha pogut baixar el tauler. Desa la feina i torna a carregar la pàgina per tornar-ho a provar.",
   "workspace.panelResize": "Canvia la mida del tauler lateral",
   "workspace.tryAgain": "Torna-ho a provar",
-  "workspace.unavailable.agent": "Aquesta pàgina és per a una aplicació. Obre el document directament per fer aquesta acció.",
+  "workspace.unavailable.agent":
+    "Aquesta pàgina és per a una aplicació. Obre el document directament per fer aquesta acció.",
   "workspace.unavailable.files": "Disponible des de la llista de fitxers",
   "workspace.unavailable.offline": "Inicia el servidor de l’espai de treball (pnpm serve) per utilitzar aquesta funció",
-  "workspace.unavailable.organization": "La teva organització no ofereix aquesta funció. Un administrador la pot activar a Administració.",
+  "workspace.unavailable.organization":
+    "La teva organització no ofereix aquesta funció. Un administrador la pot activar a Administració.",
   "workspace.unavailable.pageless": "Disponible en el format sense pàgines",
   "workspace.unavailable.pages": "Disponible quan el document té pàgines",
   "workspace.unavailable.planned": "Previst per a una fase posterior",
@@ -2693,18 +2773,25 @@ export default {
   "workspace.upload.image": "Imatge {type}",
   "workspace.upload.video": "Vídeo {type}",
   "workspace.versionHistory": "Historial de versions",
-  "workspace.viewOnlyMeans": "Pots veure aquest fitxer, però no modificar-lo. Demana al propietari permís per editar-lo.",
+  "workspace.viewOnlyMeans":
+    "Pots veure aquest fitxer, però no modificar-lo. Demana al propietari permís per editar-lo.",
   "workspace.waitingInvitations": "Invitacions pendents de resposta",
   "workspace.whereFilesAreSaved": "On es desen els fitxers",
-  "workspace.wordExcelAndPowerPointFilesBecome": "Els fitxers de Word, Excel i PowerPoint es converteixen al format dels editors en penjar-los. En cas contrari, conserven el format original i es poden obrir amb un editor més endavant.",
-  "workspace.yourBrowserBlockedAccessToThe": "El navegador ha bloquejat l’accés al porta-retalls. Fes servir les dreceres de teclat per retallar, copiar i enganxar.",
-  "workspace.account.passkeyCancelled": "No s’ha fet servir la clau d’accés. Torna-ho a provar o utilitza la contrasenya.",
-  "workspace.account.wrong": "Contrasenya incorrecta. Torna-ho a provar o fes clic a «Has oblidat la contrasenya?» per restablir-la.",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "Els fitxers de Word, Excel i PowerPoint es converteixen al format dels editors en penjar-los. En cas contrari, conserven el format original i es poden obrir amb un editor més endavant.",
+  "workspace.yourBrowserBlockedAccessToThe":
+    "El navegador ha bloquejat l’accés al porta-retalls. Fes servir les dreceres de teclat per retallar, copiar i enganxar.",
+  "workspace.account.passkeyCancelled":
+    "No s’ha fet servir la clau d’accés. Torna-ho a provar o utilitza la contrasenya.",
+  "workspace.account.wrong":
+    "Contrasenya incorrecta. Torna-ho a provar o fes clic a «Has oblidat la contrasenya?» per restablir-la.",
   "workspace.account.slowDown": "Hi ha hagut massa intents. Espera uns minuts i torna-ho a provar.",
-  "workspace.account.provider": "La teva organització utilitza {provider} per iniciar la sessió. Continua amb {provider}.",
+  "workspace.account.provider":
+    "La teva organització utilitza {provider} per iniciar la sessió. Continua amb {provider}.",
   "workspace.account.used": "Aquest enllaç ja s’ha utilitzat, s’ha retirat o ha caducat. Demana’n un de nou.",
   "workspace.account.exists": "Ja hi ha un compte amb aquesta adreça. Inicia-hi la sessió.",
-  "workspace.account.passwordShort": "Aquesta contrasenya és massa curta per a la teva organització. Unes quantes paraules juntes són fàcils de recordar.",
+  "workspace.account.passwordShort":
+    "Aquesta contrasenya és massa curta per a la teva organització. Unes quantes paraules juntes són fàcils de recordar.",
   "workspace.account.passwordLong": "Aquesta contrasenya és massa llarga per a la teva organització.",
   "workspace.account.passwordCommon": "Aquesta contrasenya és massa habitual. Tria’n una de difícil d’endevinar.",
   "workspace.account.passwordPersonal": "No utilitzis el teu nom ni l’adreça electrònica com a contrasenya.",
@@ -2725,11 +2812,14 @@ export default {
   "workspace.account.forgotPassword": "Has oblidat la contrasenya?",
   "workspace.account.twoStep": "Verificació en dos passos",
   "workspace.owed.twoStepTitle": "Activa la verificació en dos passos",
-  "workspace.owed.twoStepLead": "{organization} requereix la verificació en dos passos. Afegeix una clau d’accés o configura una aplicació d’autenticació abans de continuar.",
+  "workspace.owed.twoStepLead":
+    "{organization} requereix la verificació en dos passos. Afegeix una clau d’accés o configura una aplicació d’autenticació abans de continuar.",
   "workspace.owed.keyTitle": "Afegeix una clau de seguretat",
   "workspace.owed.addKey": "Afegeix una clau de seguretat",
-  "workspace.owed.keyLead": "{organization} requereix que iniciïs la sessió amb una clau de seguretat. Afegeix-ne una abans de continuar.",
-  "workspace.owed.keyNote": "Utilitza una clau de seguretat física. No serveix una clau d’accés que el mòbil o l’ordinador sincronitza amb altres dispositius.",
+  "workspace.owed.keyLead":
+    "{organization} requereix que iniciïs la sessió amb una clau de seguretat. Afegeix-ne una abans de continuar.",
+  "workspace.owed.keyNote":
+    "Utilitza una clau de seguretat física. No serveix una clau d’accés que el mòbil o l’ordinador sincronitza amb altres dispositius.",
   "workspace.owed.addPasskey": "Afegeix una clau d’accés",
   "workspace.owed.useApp": "Utilitza una aplicació d’autenticació",
   "workspace.owed.noPasskeysHere": "Aquest navegador no pot crear claus d’accés.",
@@ -2737,33 +2827,45 @@ export default {
   "workspace.owed.keyName": "Clau de seguretat",
   "workspace.owed.passkeyFailed": "No s’ha afegit cap clau. Torna-ho a provar o utilitza una altra clau.",
   "workspace.owed.appTitle": "Configura l’aplicació d’autenticació",
-  "workspace.owed.appLead": "Afegeix aquesta clau a l’aplicació d’autenticació i introdueix el codi de 6 dígits que mostra.",
+  "workspace.owed.appLead":
+    "Afegeix aquesta clau a l’aplicació d’autenticació i introdueix el codi de 6 dígits que mostra.",
   "workspace.owed.setupKey": "Clau de configuració",
   "workspace.owed.openInApp": "Obre a l’aplicació d’autenticació",
   "workspace.owed.codesTitle": "Codis de seguretat",
-  "workspace.owed.codesLead": "Desa aquests codis en un lloc segur. Si perds l’accés a l’autenticador, cada codi et permet iniciar la sessió una vegada. Només es mostren ara.",
+  "workspace.owed.codesLead":
+    "Desa aquests codis en un lloc segur. Si perds l’accés a l’autenticador, cada codi et permet iniciar la sessió una vegada. Només es mostren ara.",
   "workspace.owed.continue": "Continua",
   "workspace.account.continue": "Continua",
   "workspace.onboarding.continue": "Continua",
-  "workspace.owed.presentLead": "{organization} requereix la verificació en dos passos. Introdueix un codi de l’aplicació d’autenticació o un dels codis de seguretat.",
-  "workspace.owed.signInWithPasskey": "{organization} requereix la verificació en dos passos. Torna a iniciar la sessió amb la clau d’accés del compte.",
-  "workspace.owed.signInWithKey": "{organization} requereix una clau de seguretat. Torna a iniciar la sessió amb la que tens al compte.",
+  "workspace.owed.presentLead":
+    "{organization} requereix la verificació en dos passos. Introdueix un codi de l’aplicació d’autenticació o un dels codis de seguretat.",
+  "workspace.owed.signInWithPasskey":
+    "{organization} requereix la verificació en dos passos. Torna a iniciar la sessió amb la clau d’accés del compte.",
+  "workspace.owed.signInWithKey":
+    "{organization} requereix una clau de seguretat. Torna a iniciar la sessió amb la que tens al compte.",
   "workspace.owed.signInAgain": "Torna a iniciar la sessió",
   "workspace.owed.changeTitle": "Canvia la contrasenya",
-  "workspace.owed.changeExpired": "La contrasenya ha caducat. {organization} et demana que en triïs una de nova abans de continuar.",
-  "workspace.owed.changePolicy": "{organization} ha canviat les regles de les contrasenyes i la teva ja no les compleix. Tria’n una de nova abans de continuar.",
+  "workspace.owed.changeExpired":
+    "La contrasenya ha caducat. {organization} et demana que en triïs una de nova abans de continuar.",
+  "workspace.owed.changePolicy":
+    "{organization} ha canviat les regles de les contrasenyes i la teva ja no les compleix. Tria’n una de nova abans de continuar.",
   "workspace.owed.currentPassword": "Contrasenya actual",
   "workspace.owed.newPassword": "Contrasenya nova",
   "workspace.owed.changePassword": "Canvia la contrasenya",
-  "workspace.owed.signInAgainReason": "El compte té un mètode d’inici de sessió més segur que l’utilitzat en aquesta sessió. Torna a iniciar la sessió amb aquest mètode.",
+  "workspace.owed.signInAgainReason":
+    "El compte té un mètode d’inici de sessió més segur que l’utilitzat en aquesta sessió. Torna a iniciar la sessió amb aquest mètode.",
   "workspace.account.passwordReused": "Ja has fet servir aquesta contrasenya. Tria’n una de nova.",
-  "workspace.account.twoStepLead": "Introdueix el codi de 6 dígits de l’aplicació d’autenticació o un dels codis de seguretat.",
+  "workspace.account.twoStepLead":
+    "Introdueix el codi de 6 dígits de l’aplicació d’autenticació o un dels codis de seguretat.",
   "workspace.account.enterCode": "Introdueix el codi",
   "workspace.account.recovery": "Recuperació del compte",
-  "workspace.account.recoveryLead": "Rep per correu un enllaç d’inici de sessió d’un sol ús per afegir una clau d’accés o triar una contrasenya nova.",
+  "workspace.account.recoveryLead":
+    "Rep per correu un enllaç d’inici de sessió d’un sol ús per afegir una clau d’accés o triar una contrasenya nova.",
   "workspace.account.sendLink": "Envia l’enllaç",
-  "workspace.account.linkOnItsWay": "Si algun compte utilitza aquesta adreça, aviat rebràs un enllaç. És d’un sol ús i caduca en poc temps.",
-  "workspace.account.noMail": "Aquest espai de treball no pot enviar correus. Demana un enllaç de recuperació a un administrador de l’organització.",
+  "workspace.account.linkOnItsWay":
+    "Si algun compte utilitza aquesta adreça, aviat rebràs un enllaç. És d’un sol ús i caduca en poc temps.",
+  "workspace.account.noMail":
+    "Aquest espai de treball no pot enviar correus. Demana un enllaç de recuperació a un administrador de l’organització.",
   "workspace.account.openingLink": "S’està obrint l’enllaç…",
   "workspace.account.linkEnded": "Aquest enllaç no funciona",
   "workspace.account.toSignIn": "Ves a l’inici de sessió",
@@ -2776,23 +2878,28 @@ export default {
   "workspace.account.invitedLead": "{name} t’ha convidat a {product}. Crea un compte per unir-t’hi.",
   "workspace.account.setupLead": "Ets el primer administrador d’aquest espai de treball. Crea un compte per començar.",
   "workspace.account.signedInAlready": "Ja has iniciat la sessió. Aquest enllaç és per a un compte nou.",
-  "workspace.account.signInToJoin": "Ja tens un compte amb aquesta adreça. Inicia la sessió i torna a obrir l’enllaç per unir-t’hi.",
+  "workspace.account.signInToJoin":
+    "Ja tens un compte amb aquesta adreça. Inicia la sessió i torna a obrir l’enllaç per unir-t’hi.",
   "workspace.account.enterName": "Introdueix el teu nom.",
   "workspace.account.passwordsDiffer": "Les contrasenyes no coincideixen. Torna-ho a provar.",
   "workspace.account.firstPasskey": "Primera clau d’accés",
   "workspace.account.yourName": "El teu nom",
   "workspace.account.createPassword": "Crea una contrasenya",
-  "workspace.account.passwordHint": "Utilitza almenys 8 caràcters o els que exigeixi l’organització. Unes quantes paraules juntes són fàcils de recordar.",
-  "workspace.account.passkeyLead": "Amb una clau d’accés pots iniciar la sessió amb l’empremta, la cara o el bloqueig de pantalla. No cal recordar res i ningú no te la pot robar per pesca de credencials.",
+  "workspace.account.passwordHint":
+    "Utilitza almenys 8 caràcters o els que exigeixi l’organització. Unes quantes paraules juntes són fàcils de recordar.",
+  "workspace.account.passkeyLead":
+    "Amb una clau d’accés pots iniciar la sessió amb l’empremta, la cara o el bloqueig de pantalla. No cal recordar res i ningú no te la pot robar per pesca de credencials.",
   "workspace.account.usePasskeyInstead": "Utilitza una clau d’accés en lloc d’això",
   "workspace.account.usePasswordInstead": "Utilitza una contrasenya en lloc d’això",
   "workspace.account.createAccount": "Crea un compte",
   "workspace.account.createPasskey": "Crea una clau d’accés",
   "workspace.account.recoverTitle": "Recupera l’accés al compte",
-  "workspace.account.recoverLead": "Hola, {name}. Aquest enllaç et permet iniciar la sessió una vegada. Després, afegeix una clau d’accés o tria una contrasenya nova.",
+  "workspace.account.recoverLead":
+    "Hola, {name}. Aquest enllaç et permet iniciar la sessió una vegada. Després, afegeix una clau d’accés o tria una contrasenya nova.",
   "workspace.account.activateAccount": "Activa un compte nou",
   "workspace.account.activateTitle": "Activa el teu compte",
-  "workspace.account.activateLookupLead": "Introdueix l’adreça electrònica de la feina i el codi d’activació de 8 caràcters que t’ha donat l’administrador.",
+  "workspace.account.activateLookupLead":
+    "Introdueix l’adreça electrònica de la feina i el codi d’activació de 8 caràcters que t’ha donat l’administrador.",
   "workspace.account.activationCode": "Codi d’activació",
   "workspace.account.enterActivationCode": "Introdueix el codi d’activació de 8 caràcters.",
   "workspace.account.activateJoinTitle": "Activa el compte de {organization}",
@@ -2854,9 +2961,11 @@ export default {
   "workspace.onboarding.step.agent": "Coneix el teu agent",
   "workspace.onboarding.step.skills": "Feina i habilitats",
   "workspace.onboarding.profileTitle": "Configura el perfil",
-  "workspace.onboarding.profileLead": "Tria com et veurà l’equip a {organization}. Ho pots canviar en qualsevol moment al menú del compte.",
+  "workspace.onboarding.profileLead":
+    "Tria com et veurà l’equip a {organization}. Ho pots canviar en qualsevol moment al menú del compte.",
   "workspace.onboarding.guestBadge": "Accés de convidats",
-  "workspace.onboarding.guestHint": "T’has unit a {organization} com a convidat extern. Confirma com et veuran els col·laboradors i entra a l’espai de treball.",
+  "workspace.onboarding.guestHint":
+    "T’has unit a {organization} com a convidat extern. Confirma com et veuran els col·laboradors i entra a l’espai de treball.",
   "workspace.onboarding.photoHint": "PNG, JPEG, GIF o WebP fins a 2 MiB. Retall quadrat automàtic.",
   "workspace.onboarding.emailLabel": "Correu de la feina",
   "workspace.onboarding.jobTitle": "Càrrec (opcional)",
@@ -2864,7 +2973,8 @@ export default {
   "workspace.onboarding.skipForNow": "Omet per ara",
   "workspace.onboarding.saveAndEnter": "Desa i entra a l’espai de treball",
   "workspace.onboarding.readyTitle": "Tot a punt per començar",
-  "workspace.onboarding.readyLead": "Has completat la configuració personal de {organization}. Pots tornar al perfil quan vulguis des del menú del compte.",
+  "workspace.onboarding.readyLead":
+    "Has completat la configuració personal de {organization}. Pots tornar al perfil quan vulguis des del menú del compte.",
   "workspace.onboarding.organizationSkillsHint": "Recomanacions per a tu a {organization}:",
   "workspace.people.agentOf": "Agent de {name}",
   "workspace.people.formerAgentOf": "Antic agent de {name} · Inactiu",
@@ -2932,14 +3042,17 @@ export default {
   "workspace.people.moreMembers": "I més membres",
   "workspace.people.manageInAdmin": "Gestiona a Administració",
   "workspace.emergencyStop.manage": "Gestiona a Administració",
-  "workspace.mention.willNotifyOne": "{name} rebrà una notificació d’aquí a {seconds, plural, one {# segon} other {# segons}}",
-  "workspace.mention.willNotifyMany": "{count, plural, one {# persona rebrà} other {# persones rebran}} una notificació d’aquí a {seconds, plural, one {# segon} other {# segons}}",
+  "workspace.mention.willNotifyOne":
+    "{name} rebrà una notificació d’aquí a {seconds, plural, one {# segon} other {# segons}}",
+  "workspace.mention.willNotifyMany":
+    "{count, plural, one {# persona rebrà} other {# persones rebran}} una notificació d’aquí a {seconds, plural, one {# segon} other {# segons}}",
   "workspace.mention.undo": "Desfés",
   "workspace.attention.undo": "Desfés",
   "workspace.productFeedback.undo": "Desfés",
   "workspace.annotator.undo": "Desfés",
   "workspace.mention.undone": "S’ha desfet l’acció. No s’ha avisat ningú.",
-  "workspace.mention.undoneDelivered": "S’ha desfet l’acció. {count, plural, one {{name} no rebrà cap avís de la menció, però podrà veure el missatge.} other {Ningú no rebrà cap avís de la menció, però el missatge continuarà visible.}}",
+  "workspace.mention.undoneDelivered":
+    "S’ha desfet l’acció. {count, plural, one {{name} no rebrà cap avís de la menció, però podrà veure el missatge.} other {Ningú no rebrà cap avís de la menció, però el missatge continuarà visible.}}",
   "workspace.mention.undoKeys": "Desfés amb {keys}",
   "workspace.mention.tooLate": "Ja no es pot desfer. La notificació ja s’ha enviat.",
   "workspace.recipients.me": "Jo",
@@ -2957,11 +3070,16 @@ export default {
   "workspace.draft.label": "El teu esborrany",
   "workspace.draft.keptTitle": "Els canvis s’han desat com a esborrany",
   "workspace.draft.unsavedTitle": "No s’han pogut desar els canvis",
-  "workspace.draft.conflictText": "El fitxer ha canviat en un altre lloc mentre l’editaves i no s’han pogut desar els últims canvis. Es conserven al costat del fitxer en un esborrany que només tu pots veure.",
-  "workspace.draft.failedText": "Després de diversos intents fallits de desar, els últims canvis es conserven al costat del fitxer en un esborrany que només tu pots veure.",
-  "workspace.draft.pendingText": "Els canvis encara no s’han desat al servidor. Aquesta pestanya els conserva i ho continua provant. No la tanquis fins que s’hagin desat.",
-  "workspace.draft.protectedText": "Aquest fitxer està protegit. Els canvis no s’han desat enlloc, ni al navegador ni al servidor. Anota els canvis abans de continuar amb la versió actual del fitxer.",
-  "workspace.draft.localText": "No s’han pogut desar els canvis en aquest navegador. Baixa’ls per conservar-los i continua amb la versió actual del fitxer.",
+  "workspace.draft.conflictText":
+    "El fitxer ha canviat en un altre lloc mentre l’editaves i no s’han pogut desar els últims canvis. Es conserven al costat del fitxer en un esborrany que només tu pots veure.",
+  "workspace.draft.failedText":
+    "Després de diversos intents fallits de desar, els últims canvis es conserven al costat del fitxer en un esborrany que només tu pots veure.",
+  "workspace.draft.pendingText":
+    "Els canvis encara no s’han desat al servidor. Aquesta pestanya els conserva i ho continua provant. No la tanquis fins que s’hagin desat.",
+  "workspace.draft.protectedText":
+    "Aquest fitxer està protegit. Els canvis no s’han desat enlloc, ni al navegador ni al servidor. Anota els canvis abans de continuar amb la versió actual del fitxer.",
+  "workspace.draft.localText":
+    "No s’han pogut desar els canvis en aquest navegador. Baixa’ls per conservar-los i continua amb la versió actual del fitxer.",
   "workspace.draft.compare": "Compara",
   "workspace.draft.compareLabel": "Comparació de l’esborrany amb el fitxer",
   "workspace.draft.comparing": "S’està comparant…",
@@ -2972,7 +3090,8 @@ export default {
   "workspace.draft.theirs": "Al fitxer actual",
   "workspace.draft.mine": "Al teu esborrany",
   "workspace.draft.download": "Baixa els meus canvis",
-  "workspace.draft.downloadNotAllowed": "La configuració del fitxer no permet baixar-lo. L’esborrany es conserva fins que decideixis mantenir el fitxer tal com està o desar els canvis com a còpia.",
+  "workspace.draft.downloadNotAllowed":
+    "La configuració del fitxer no permet baixar-lo. L’esborrany es conserva fins que decideixis mantenir el fitxer tal com està o desar els canvis com a còpia.",
   "workspace.draft.keepMine": "Desa la meva versió com a còpia",
   "workspace.draft.copyNeedsServer": "Disponible quan el servidor rebi l’esborrany",
   "workspace.draft.later": "Més tard",
@@ -2991,21 +3110,26 @@ export default {
   "workspace.setup.progress": "{done} de {total} completats",
   "workspace.setup.track.workspace": "Espai de treball",
   "workspace.setup.track.personal": "El teu agent",
-  "workspace.setup.insecureMedia": "El navegador bloqueja la càmera i el micròfon en aquesta adreça. Per utilitzar-los, obre l’espai de treball amb una connexió HTTPS de confiança.",
+  "workspace.setup.insecureMedia":
+    "El navegador bloqueja la càmera i el micròfon en aquesta adreça. Per utilitzar-los, obre l’espai de treball amb una connexió HTTPS de confiança.",
   "workspace.setup.insecureMediaLink": "Configura la confiança HTTPS local i el codi QR del mòbil",
   "workspace.setup.opening": "S’està obrint la configuració…",
-  "workspace.setup.unavailable": "No es pot accedir a la configuració. Comprova que el servidor estigui en marxa i torna a carregar la pàgina.",
+  "workspace.setup.unavailable":
+    "No es pot accedir a la configuració. Comprova que el servidor estigui en marxa i torna a carregar la pàgina.",
   "workspace.setup.resume": "Reprèn la configuració",
-  "workspace.setup.resumeLead": "Torna a la pestanya on has començat o enganxa a sota l’enllaç complet que s’ha mostrat en iniciar el servidor. Tornar-lo a obrir no l’invalida.",
+  "workspace.setup.resumeLead":
+    "Torna a la pestanya on has començat o enganxa a sota l’enllaç complet que s’ha mostrat en iniciar el servidor. Tornar-lo a obrir no l’invalida.",
   "workspace.setup.fullLink": "Enllaç de configuració complet",
   "workspace.setup.invalidLink": "Enganxa l’enllaç complet del servidor, inclosa la part després de #/setup/.",
-  "workspace.setup.linkRejected": "El servidor ja no accepta aquest enllaç. Continua a la pestanya on has enviat el formulari d’administrador o utilitza l’últim enllaç de l’inici del servidor.",
+  "workspace.setup.linkRejected":
+    "El servidor ja no accepta aquest enllaç. Continua a la pestanya on has enviat el formulari d’administrador o utilitza l’últim enllaç de l’inici del servidor.",
   "workspace.setup.continue": "Continua la configuració",
   "workspace.setup.signIn": "Inicia la sessió per continuar la configuració",
   "workspace.setup.notAdministrator": "Només els administradors poden configurar l’espai de treball.",
   "workspace.setup.finishedTitle": "L’espai de treball està a punt",
   "workspace.setup.finishedLead": "S’han completat tots els passos.",
-  "workspace.setup.leftLead": "Passos ajornats: {count}. A la part superior d’Administració hi ha la llista i què queda pendent de cada pas.",
+  "workspace.setup.leftLead":
+    "Passos ajornats: {count}. A la part superior d’Administració hi ha la llista i què queda pendent de cada pas.",
   "workspace.setup.open": "Obre l’espai de treball",
   "workspace.setup.personalize": "Personalitza el perfil i l’agent",
   "workspace.setup.personalizeProfile": "Personalitza el perfil",
@@ -3013,13 +3137,15 @@ export default {
   "workspace.setup.state.todo": "Pendent",
   "workspace.setup.state.waiting": "En espera",
   "workspace.setup.administrator.title": "Administrador i organització",
-  "workspace.setup.administrator.lead": "Administraràs aquest espai de treball. Tria com iniciar la sessió i posa nom a l’organització.",
+  "workspace.setup.administrator.lead":
+    "Administraràs aquest espai de treball. Tria com iniciar la sessió i posa nom a l’organització.",
   "workspace.setup.administrator.email": "La teva adreça electrònica",
   "workspace.setup.administrator.organization": "Nom de l’organització",
   "workspace.setup.administrator.enterEmail": "Introdueix l’adreça electrònica que utilitzaràs per iniciar la sessió.",
   "workspace.setup.administrator.enterOrganization": "Introdueix el nom de l’organització.",
   "workspace.setup.personal.language": "Idioma de la interfície",
-  "workspace.setup.personal.saveFailed": "El compte ja està a punt. No s’ha pogut desar l’idioma de la interfície. Torna-ho a provar o canvia’l més tard al menú del compte.",
+  "workspace.setup.personal.saveFailed":
+    "El compte ja està a punt. No s’ha pogut desar l’idioma de la interfície. Torna-ho a provar o canvia’l més tard al menú del compte.",
   "workspace.setup.administrator.wayIn": "S’ha creat el compte {email}. Tria com iniciar la sessió per acabar.",
   "workspace.sso.companySso": "Inicia la sessió amb l’SSO de l’empresa",
   "workspace.sso.noneForDomain": "No hi ha cap proveïdor d’inici de sessió únic configurat per a aquest domini.",
@@ -3060,10 +3186,12 @@ export default {
   "workspace.templates.use": "Utilitza la plantilla",
   "workspace.templates.general": "General",
   "workspace.templates.organization": "Plantilles de l’organització",
-  "workspace.templates.organizationEmpty": "Encara no s’han publicat plantilles de l’organització per a aquest producte.",
+  "workspace.templates.organizationEmpty":
+    "Encara no s’han publicat plantilles de l’organització per a aquest producte.",
   "workspace.creationDisabled": "La teva organització ha desactivat la creació de fitxers nous.",
   "workspace.import.stepUpload": "Selecciona un arxiu d’exportació o fitxers",
-  "workspace.import.lead": "Importa fitxers, calendaris (.ics) i contactes (.vcf, .csv, .xlsx) de Google Takeout, Feishu, DingTalk o qualsevol carpeta. Abans de posar cada importació a la cua, se’n mostra una previsualització mitjançant una simulació.",
+  "workspace.import.lead":
+    "Importa fitxers, calendaris (.ics) i contactes (.vcf, .csv, .xlsx) de Google Takeout, Feishu, DingTalk o qualsevol carpeta. Abans de posar cada importació a la cua, se’n mostra una previsualització mitjançant una simulació.",
   "workspace.import.sourceLabel": "Format d’origen",
   "workspace.import.source.auto": "Detecta automàticament",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -3077,7 +3205,8 @@ export default {
   "workspace.import.filePickerLabel": "Arxiu d’exportació (.zip) o fitxers",
   "workspace.import.selectedSummary": "Fitxers seleccionats: {count} ({size})",
   "workspace.import.convertOffice": "Converteix fitxers de l’Office (.docx, .xlsx, .pptx) per als editors integrats",
-  "workspace.import.chatExcludedNote": "Els fitxers de l’historial de xat no s’importen mai i es marquen com a omesos a la previsualització de la simulació.",
+  "workspace.import.chatExcludedNote":
+    "Els fitxers de l’historial de xat no s’importen mai i es marquen com a omesos a la previsualització de la simulació.",
   "workspace.import.pickFilesFirst": "Selecciona un arxiu .zip o almenys un fitxer abans d’iniciar la simulació.",
   "workspace.import.archiveTooLarge": "L’arxiu .zip seleccionat supera la mida màxima de {limit}.",
   "workspace.import.fileTooLarge": "El fitxer «{name}» supera la mida màxima per fitxer de {limit}.",
@@ -3086,7 +3215,8 @@ export default {
   "workspace.import.runPreview": "Simula i previsualitza",
   "workspace.import.previewing": "S’està comprovant l’arxiu…",
   "workspace.import.reset": "Torna a començar",
-  "workspace.import.previewReadyNotice": "La previsualització de la simulació està a punt. Encara no s’ha desat cap fitxer, esdeveniment ni contacte.",
+  "workspace.import.previewReadyNotice":
+    "La previsualització de la simulació està a punt. Encara no s’ha desat cap fitxer, esdeveniment ni contacte.",
   "workspace.import.startedNotice": "La importació s’ha posat a la cua per executar-se en segon pla.",
   "workspace.import.cancelledNotice": "Importació cancel·lada.",
   "workspace.import.previewReportSection": "Previsualització i informe d’importació",
@@ -3109,7 +3239,8 @@ export default {
   "workspace.import.itemStatus.skipped": "Omès",
   "workspace.import.statSucceeded": "Correcte",
   "workspace.import.itemStatus.succeeded": "Correcte",
-  "workspace.import.quotaExceededFallback": "Un o més fitxers d’aquest arxiu farien que se superés la quota d’emmagatzematge.",
+  "workspace.import.quotaExceededFallback":
+    "Un o més fitxers d’aquest arxiu farien que se superés la quota d’emmagatzematge.",
   "workspace.import.startQueuedImport": "Inicia la importació en cua",
   "workspace.import.cancelPreview": "Cancel·la la previsualització",
   "workspace.import.cancelJob": "Cancel·la la importació",
@@ -3176,7 +3307,8 @@ export default {
   "workspace.attention.canUndoHint": "Pots desfer aquesta acció des de l’avís de confirmació.",
   "workspace.attention.provenanceInitiation": "Inici: {initiation}",
   "workspace.attention.contentTriggeredBadge": "Activat per contingut",
-  "workspace.attention.outsideOrgWarning": "Activat per contingut extern a la teva organització. Revisa-ho amb cura abans de confirmar.",
+  "workspace.attention.outsideOrgWarning":
+    "Activat per contingut extern a la teva organització. Revisa-ho amb cura abans de confirmar.",
   "workspace.attention.askChanges": "Demana canvis",
   "workspace.attention.askChangesPlaceholder": "Descriu els canvis que vols…",
   "workspace.attention.sendChanges": "Envia la nota de revisió",
@@ -3192,20 +3324,25 @@ export default {
   "workspace.attention.confirmHandOver": "Confirma la delegació",
   "workspace.attention.dismiss": "Descarta",
   "workspace.attention.askSecretary": "Pregunta al secretari",
-  "workspace.attention.askSecretaryPrompt": "Ajuda’m a revisar aquest assumpte pendent i a prendre una decisió: {title}",
+  "workspace.attention.askSecretaryPrompt":
+    "Ajuda’m a revisar aquest assumpte pendent i a prendre una decisió: {title}",
   "workspace.attention.actionDone": "Completat: {action}",
   "workspace.attention.changesRequested": "S’ha enviat la sol·licitud de canvis.",
   "workspace.attention.handedOver": "S’ha delegat l’assumpte.",
   "workspace.attention.snoozed": "S’ha ajornat el recordatori.",
   "workspace.attention.dismissed": "S’ha descartat l’assumpte.",
   "workspace.emergencyStop.active": "Aturada d’emergència activa",
-  "workspace.emergencyStop.detail": "Les activacions proactives d’agents i les accions automàtiques d’AIOps estan en pausa fins que un administrador aixequi l’aturada.",
+  "workspace.emergencyStop.detail":
+    "Les activacions proactives d’agents i les accions automàtiques d’AIOps estan en pausa fins que un administrador aixequi l’aturada.",
   "workspace.aiDisclosure.activeText": "Text generat per IA",
-  "workspace.aiDisclosure.activeTextMeans": "Conté text escrit per IA. La marca desapareix quan l’edites, però l’origen es conserva a l’historial.",
+  "workspace.aiDisclosure.activeTextMeans":
+    "Conté text escrit per IA. La marca desapareix quan l’edites, però l’origen es conserva a l’historial.",
   "workspace.aiDisclosure.editedHistory": "Amb ajuda d’IA (editat)",
-  "workspace.aiDisclosure.editedHistoryMeans": "Aquest document contenia text generat per IA que després ha editat una persona. L’origen es conserva a l’historial i a les exportacions.",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "Aquest document contenia text generat per IA que després ha editat una persona. L’origen es conserva a l’historial i a les exportacions.",
   "workspace.aiDisclosure.containsAi": "Conté contingut generat per IA",
-  "workspace.aiDisclosure.containsAiMeans": "Aquest document incorpora elements multimèdia generats per IA amb metadades de procedència C2PA / GB 45438.",
+  "workspace.aiDisclosure.containsAiMeans":
+    "Aquest document incorpora elements multimèdia generats per IA amb metadades de procedència C2PA / GB 45438.",
   "workspace.feedback.controlsLabel": "Valora aquest resultat de la IA",
   "workspace.feedback.good": "Bo",
   "workspace.feedback.bad": "Dolent",
@@ -3241,7 +3378,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "Resumeix aquest fitxer",
   "workspace.resourceCard.restricted": "No hi tens accés",
   "workspace.parts.refusedTitle": "Aquest fitxer té parts protegides",
-  "workspace.parts.refused": "Copiar o baixar el fitxer deixaria sense protecció les parts que no pots modificar. Demana-hi accés o sol·licita ajuda a algú que en tingui.",
+  "workspace.parts.refused":
+    "Copiar o baixar el fitxer deixaria sense protecció les parts que no pots modificar. Demana-hi accés o sol·licita ajuda a algú que en tingui.",
   "workspace.parts.list": "Parts protegides que no pots modificar",
   "workspace.parts.unnamed": "Part protegida sense nom",
   "workspace.parts.ask": "Sol·licita accés",
@@ -3278,7 +3416,8 @@ export default {
   "workspace.productFeedback.menuEntry": "Envia suggeriments",
   "workspace.productFeedback.title": "Envia suggeriments",
   "workspace.productFeedback.submit": "Envia suggeriments",
-  "workspace.productFeedback.lead": "Informa d’un error, comenta la usabilitat o fes un suggeriment. No s’enviaran dades personals tret que decideixis incloure el teu nom.",
+  "workspace.productFeedback.lead":
+    "Informa d’un error, comenta la usabilitat o fes un suggeriment. No s’enviaran dades personals tret que decideixis incloure el teu nom.",
   "workspace.productFeedback.category": "Categoria",
   "workspace.productFeedback.category.bug": "Informe d’error",
   "workspace.productFeedback.category.suggestion": "Suggeriment",
@@ -3292,7 +3431,8 @@ export default {
   "workspace.productFeedback.editorTools": "Eines d’anotació de captures de pantalla",
   "workspace.productFeedback.toolRedact": "Oculta",
   "workspace.productFeedback.toolHighlight": "Ressalta",
-  "workspace.productFeedback.canvasHint": "Arrossega el cursor sobre la previsualització per tapar informació sensible en negre o ressaltar una zona.",
+  "workspace.productFeedback.canvasHint":
+    "Arrossega el cursor sobre la previsualització per tapar informació sensible en negre o ressaltar una zona.",
   "workspace.productFeedback.screenshotEditedBadge": "Editat",
   "workspace.productFeedback.includeReporter": "Inclou el meu nom perquè els administradors puguin contactar amb mi",
   "workspace.productFeedback.whatWillBeSent": "Què s’enviarà",
@@ -3303,87 +3443,129 @@ export default {
   "workspace.productFeedback.privacyScreenshotOff": "No inclosa",
   "workspace.productFeedback.privacyDisplay": "Context de visualització",
   "workspace.productFeedback.privacyPersonalData": "Dades personals",
-  "workspace.productFeedback.privacyPersonalNone": "Cap, enviament anònim (sense ID d’usuari, correu, nom ni dades de sessió)",
+  "workspace.productFeedback.privacyPersonalNone":
+    "Cap, enviament anònim (sense ID d’usuari, correu, nom ni dades de sessió)",
   "workspace.productFeedback.privacyPersonalOptIn": "El teu ID d’usuari i nom visible a l’espai de treball (opcional)",
   "workspace.productFeedback.sending": "S’està enviant…",
   "workspace.productFeedback.sentTitle": "Comentaris enviats",
   "workspace.productFeedback.sentLead": "S’ha registrat la incidència amb l’etiqueta «feedback».",
   "workspace.productFeedback.sentAnonymous": "S’ha enviat anònimament, sense dades personals.",
-  "workspace.productFeedback.sentWithReporter": "S’ha inclòs el teu nom perquè els administradors de l’espai de treball puguin contactar amb tu.",
+  "workspace.productFeedback.sentWithReporter":
+    "S’ha inclòs el teu nom perquè els administradors de l’espai de treball puguin contactar amb tu.",
   "workspace.help.title": "Centre d’ajuda",
   "workspace.help.gettingStartedMenu": "Guia d’inici",
   "workspace.help.heroTitle": "Com funciona Open Workspace",
-  "workspace.help.heroLead": "Explora Projectes, el teu secretari, Canvis pendents, Assumptes pendents, Fluxos i Paquets de funcions. Utilitza les llistes de comprovació per començar o configurar l’espai de treball.",
-  "workspace.help.modelFreeNote": "El mode sense model està actiu. Totes les funcions principals de col·laboració, decisions, fluxos i exportació funcionen sense connectar cap model d’IA.",
+  "workspace.help.heroLead":
+    "Explora Projectes, el teu secretari, Canvis pendents, Assumptes pendents, Fluxos i Paquets de funcions. Utilitza les llistes de comprovació per començar o configurar l’espai de treball.",
+  "workspace.help.modelFreeNote":
+    "El mode sense model està actiu. Totes les funcions principals de col·laboració, decisions, fluxos i exportació funcionen sense connectar cap model d’IA.",
   "workspace.help.searchPlaceholder": "Cerca conceptes, guies o funcions…",
   "workspace.help.filterLabel": "Filtra les guies per públic",
   "workspace.help.filter.admin": "Administradors",
   "workspace.help.audience.admin": "Administradors",
   "workspace.help.conceptsHeading": "Conceptes bàsics",
-  "workspace.help.conceptsLead": "Comença pels sis elements que connecten la feina diària amb les decisions duradores de l’organització.",
-  "workspace.help.noResults": "No hi ha guies que coincideixin amb «{query}». Prova Projectes, Assumptes pendents, Fluxos o Paquets de funcions.",
+  "workspace.help.conceptsLead":
+    "Comença pels sis elements que connecten la feina diària amb les decisions duradores de l’organització.",
+  "workspace.help.noResults":
+    "No hi ha guies que coincideixin amb «{query}». Prova Projectes, Assumptes pendents, Fluxos o Paquets de funcions.",
   "workspace.help.open": "Obre",
-  "workspace.help.concept.projects.summary": "Recopila material, coordina’t amb altres persones, fes el seguiment de les aprovacions i prepara una revisió.",
-  "workspace.help.concept.projects.bullet.0": "Quan creïs un projecte, tria’n un d’arxivat per veure una llista de preparació.",
-  "workspace.help.concept.projects.bullet.1": "Selecciona una versió del fitxer o afegeix una conversa des de l’aplicació d’origen. Es mantenen els permisos originals.",
-  "workspace.help.concept.projects.keywords": "projecte fitxer versió informe aprovació flux de treball calendari revisió",
+  "workspace.help.concept.projects.summary":
+    "Recopila material, coordina’t amb altres persones, fes el seguiment de les aprovacions i prepara una revisió.",
+  "workspace.help.concept.projects.bullet.0":
+    "Quan creïs un projecte, tria’n un d’arxivat per veure una llista de preparació.",
+  "workspace.help.concept.projects.bullet.1":
+    "Selecciona una versió del fitxer o afegeix una conversa des de l’aplicació d’origen. Es mantenen els permisos originals.",
+  "workspace.help.concept.projects.keywords":
+    "projecte fitxer versió informe aprovació flux de treball calendari revisió",
   "workspace.help.concept.projects.action": "Obre Projectes",
   "workspace.help.concept.secretary.title": "El teu secretari i la indicació de l’ús d’IA",
-  "workspace.help.concept.secretary.summary": "Quan l’organització connecta un model d’IA, el teu secretari personal t’ajuda a preparar resums i esborranys amb indicacions clares de l’ús d’IA i opcions discretes per enviar comentaris.",
-  "workspace.help.concept.secretary.bullet.0": "Els passatges generats per IA porten marques visibles i dades de procedència perquè els companys sàpiguen sempre què ha redactat la IA.",
-  "workspace.help.concept.secretary.bullet.1": "No hi ha cap model configurat? Open Workspace funciona en mode sense model, sense cap avís d’IA.",
-  "workspace.help.concept.secretary.keywords": "secretari Copilot agent IA indicació marques comentaris discrets sense model",
+  "workspace.help.concept.secretary.summary":
+    "Quan l’organització connecta un model d’IA, el teu secretari personal t’ajuda a preparar resums i esborranys amb indicacions clares de l’ús d’IA i opcions discretes per enviar comentaris.",
+  "workspace.help.concept.secretary.bullet.0":
+    "Els passatges generats per IA porten marques visibles i dades de procedència perquè els companys sàpiguen sempre què ha redactat la IA.",
+  "workspace.help.concept.secretary.bullet.1":
+    "No hi ha cap model configurat? Open Workspace funciona en mode sense model, sense cap avís d’IA.",
+  "workspace.help.concept.secretary.keywords":
+    "secretari Copilot agent IA indicació marques comentaris discrets sense model",
   "workspace.help.concept.secretary.action": "Obre l’assistent",
   "workspace.help.concept.pendingChanges.title": "Canvis pendents i aprovacions",
-  "workspace.help.concept.pendingChanges.summary": "Els agents proposen canvis i accions abans de modificar documents compartits o sistemes externs perquè les persones mantinguin el control.",
-  "workspace.help.concept.pendingChanges.bullet.0": "Revisa les diferències exactes i la procedència abans de confirmar o demanar canvis.",
-  "workspace.help.concept.pendingChanges.bullet.1": "Les aprovacions formals respecten els rols, les regles de delegació i la separació de funcions de l’organització.",
-  "workspace.help.concept.pendingChanges.keywords": "canvis pendents aprovacions proposta revisió confirma arbre de treball agent",
+  "workspace.help.concept.pendingChanges.summary":
+    "Els agents proposen canvis i accions abans de modificar documents compartits o sistemes externs perquè les persones mantinguin el control.",
+  "workspace.help.concept.pendingChanges.bullet.0":
+    "Revisa les diferències exactes i la procedència abans de confirmar o demanar canvis.",
+  "workspace.help.concept.pendingChanges.bullet.1":
+    "Les aprovacions formals respecten els rols, les regles de delegació i la separació de funcions de l’organització.",
+  "workspace.help.concept.pendingChanges.keywords":
+    "canvis pendents aprovacions proposta revisió confirma arbre de treball agent",
   "workspace.help.concept.pendingChanges.action": "Obre Aprovacions",
   "workspace.help.concept.attention.title": "Assumptes pendents i resum diari",
-  "workspace.help.concept.attention.summary": "La classificació per prioritat destaca les decisions urgents i agrupa les novetats habituals per reduir les interrupcions.",
-  "workspace.help.concept.attention.bullet.0": "Els elements es classifiquen en P0 (immediat), P1 (el mateix dia) o P2 (resum agrupat). Pots establir hores de silenci.",
-  "workspace.help.concept.attention.bullet.1": "Configura delegats i vies d’escalat perquè els assumptes urgents avancin durant la teva absència.",
-  "workspace.help.concept.attention.keywords": "assumptes pendents resum diari notificacions P0 P1 P2 hores de silenci delegat escalat",
+  "workspace.help.concept.attention.summary":
+    "La classificació per prioritat destaca les decisions urgents i agrupa les novetats habituals per reduir les interrupcions.",
+  "workspace.help.concept.attention.bullet.0":
+    "Els elements es classifiquen en P0 (immediat), P1 (el mateix dia) o P2 (resum agrupat). Pots establir hores de silenci.",
+  "workspace.help.concept.attention.bullet.1":
+    "Configura delegats i vies d’escalat perquè els assumptes urgents avancin durant la teva absència.",
+  "workspace.help.concept.attention.keywords":
+    "assumptes pendents resum diari notificacions P0 P1 P2 hores de silenci delegat escalat",
   "workspace.help.concept.attention.action": "Obre les preferències",
   "workspace.help.concept.flows.title": "Fluxos i connexions externes",
-  "workspace.help.concept.flows.summary": "Connecta CRM, ERP i eines externes amb fluxos persistents, comprovacions d’estat per connexió, disjuntors i estàndards oberts de processos.",
-  "workspace.help.concept.flows.bullet.0": "Rep webhooks de CloudEvents 1.0, escriu els resultats de manera segura al sistema d’origen i segueix una mateixa traça entre sistemes.",
-  "workspace.help.concept.flows.bullet.1": "Exporta traces completes de processos en format OCEL 2.0 JSON o SQLite sense necessitat d’un model d’IA.",
-  "workspace.help.concept.flows.keywords": "fluxos automatització connexions externes webhook estat disjuntor OCEL CloudEvents traça",
+  "workspace.help.concept.flows.summary":
+    "Connecta CRM, ERP i eines externes amb fluxos persistents, comprovacions d’estat per connexió, disjuntors i estàndards oberts de processos.",
+  "workspace.help.concept.flows.bullet.0":
+    "Rep webhooks de CloudEvents 1.0, escriu els resultats de manera segura al sistema d’origen i segueix una mateixa traça entre sistemes.",
+  "workspace.help.concept.flows.bullet.1":
+    "Exporta traces completes de processos en format OCEL 2.0 JSON o SQLite sense necessitat d’un model d’IA.",
+  "workspace.help.concept.flows.keywords":
+    "fluxos automatització connexions externes webhook estat disjuntor OCEL CloudEvents traça",
   "workspace.help.concept.flows.action": "Obre Fluxos",
   "workspace.help.concept.featureSuites.title": "Paquets de funcions i polítiques",
-  "workspace.help.concept.featureSuites.summary": "Comença amb un espai de treball senzill per al dia a dia. Quan l’equip estigui a punt, activa Governança avançada, Polítiques vigents, Operacions d’IA o Extracció de proves.",
-  "workspace.help.concept.featureSuites.bullet.0": "Gestiona els 8 paquets estàndard a Administració › Compte › Paquets de funcions, amb comprovacions automàtiques de dependències.",
-  "workspace.help.concept.featureSuites.bullet.1": "Els paquets que requereixen un model d’IA s’oculten automàticament fins que s’activi una connexió a un model.",
-  "workspace.help.concept.featureSuites.keywords": "paquets de funcions polítiques governança administració activació progressiva model",
+  "workspace.help.concept.featureSuites.summary":
+    "Comença amb un espai de treball senzill per al dia a dia. Quan l’equip estigui a punt, activa Governança avançada, Polítiques vigents, Operacions d’IA o Extracció de proves.",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "Gestiona els 8 paquets estàndard a Administració › Compte › Paquets de funcions, amb comprovacions automàtiques de dependències.",
+  "workspace.help.concept.featureSuites.bullet.1":
+    "Els paquets que requereixen un model d’IA s’oculten automàticament fins que s’activi una connexió a un model.",
+  "workspace.help.concept.featureSuites.keywords":
+    "paquets de funcions polítiques governança administració activació progressiva model",
   "workspace.help.concept.featureSuites.action": "Obre Paquets de funcions",
   "workspace.help.guidesHeading": "Llistes de comprovació inicials",
-  "workspace.help.guidesLead": "Guies interactives pas a pas desades en aquest navegador, sense finestres emergents que interrompin la feina.",
+  "workspace.help.guidesLead":
+    "Guies interactives pas a pas desades en aquest navegador, sense finestres emergents que interrompin la feina.",
   "workspace.help.memberGuide.title": "Guia del primer inici de sessió (membres)",
   "workspace.help.memberGuide.lead": "Cinc passos ràpids per familiaritzar-te amb Open Workspace.",
   "workspace.help.memberGuide.step.drive.title": "Explora Drive i l’Office",
-  "workspace.help.memberGuide.step.drive.desc": "Obre Els meus fitxers o una unitat compartida i crea un document, un full de càlcul, una diapositiva o una taula intel·ligent.",
+  "workspace.help.memberGuide.step.drive.desc":
+    "Obre Els meus fitxers o una unitat compartida i crea un document, un full de càlcul, una diapositiva o una taula intel·ligent.",
   "workspace.help.memberGuide.step.attention.title": "Revisa els assumptes pendents i les hores de silenci",
-  "workspace.help.memberGuide.step.attention.desc": "Revisa les preferències de notificacions per rebre les alertes P0 sense que els avisos habituals t’interrompin.",
+  "workspace.help.memberGuide.step.attention.desc":
+    "Revisa les preferències de notificacions per rebre les alertes P0 sense que els avisos habituals t’interrompin.",
   "workspace.help.memberGuide.step.decision.title": "Afegeix un missatge a un projecte",
-  "workspace.help.memberGuide.step.decision.desc": "Cerca un projecte que puguis editar. A Xat o Correu, obre el menú d’un missatge i tria «Afegeix al projecte».",
+  "workspace.help.memberGuide.step.decision.desc":
+    "Cerca un projecte que puguis editar. A Xat o Correu, obre el menú d’un missatge i tria «Afegeix al projecte».",
   "workspace.help.memberGuide.step.personalize.title": "Personalitza l’idioma i la pàgina d’inici",
-  "workspace.help.memberGuide.step.personalize.desc": "Tria l’idioma de la interfície i la primera pàgina que s’obrirà després d’iniciar la sessió.",
+  "workspace.help.memberGuide.step.personalize.desc":
+    "Tria l’idioma de la interfície i la primera pàgina que s’obrirà després d’iniciar la sessió.",
   "workspace.help.memberGuide.step.feedback.title": "Prova «Envia suggeriments»",
-  "workspace.help.memberGuide.step.feedback.desc": "Informa d’un problema o fes un suggeriment en qualsevol moment des del menú del compte. Pots adjuntar captures de pantalla amb les dades sensibles ocultes.",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "Informa d’un problema o fes un suggeriment en qualsevol moment des del menú del compte. Pots adjuntar captures de pantalla amb les dades sensibles ocultes.",
   "workspace.help.adminGuide.title": "Guia de configuració inicial (administradors)",
   "workspace.help.adminGuide.lead": "Cinc passos clau per iniciar una prova de quatre setmanes en equip.",
   "workspace.help.adminGuide.step.suites.title": "Revisa els paquets de funcions",
-  "workspace.help.adminGuide.step.suites.desc": "Revisa Administració › Compte › Paquets de funcions i mantén desactivats els paquets avançats fins que els equips els necessitin.",
+  "workspace.help.adminGuide.step.suites.desc":
+    "Revisa Administració › Compte › Paquets de funcions i mantén desactivats els paquets avançats fins que els equips els necessitin.",
   "workspace.help.adminGuide.step.models.title": "Connecta un model d’IA (opcional)",
-  "workspace.help.adminGuide.step.models.desc": "Afegeix una connexió a un model si vols o completa tota la prova sense models ni configuració d’IA.",
+  "workspace.help.adminGuide.step.models.desc":
+    "Afegeix una connexió a un model si vols o completa tota la prova sense models ni configuració d’IA.",
   "workspace.help.adminGuide.step.people.title": "Convida persones i organitza els departaments",
-  "workspace.help.adminGuide.step.people.desc": "Afegeix membres a l’equip, configura els departaments i revisa els rols d’administrador delegats.",
-  "workspace.help.adminGuide.step.connections.title": "Connecta serveis externs i configura la coexistència de calendaris",
-  "workspace.help.adminGuide.step.connections.desc": "Configura webhooks, aplicacions MCP o la coexistència amb calendaris externs per a les eines que ja fas servir.",
+  "workspace.help.adminGuide.step.people.desc":
+    "Afegeix membres a l’equip, configura els departaments i revisa els rols d’administrador delegats.",
+  "workspace.help.adminGuide.step.connections.title":
+    "Connecta serveis externs i configura la coexistència de calendaris",
+  "workspace.help.adminGuide.step.connections.desc":
+    "Configura webhooks, aplicacions MCP o la coexistència amb calendaris externs per a les eines que ja fas servir.",
   "workspace.help.adminGuide.step.trial.title": "Inicia la prova en equip i completa la llista d’inici ràpid",
-  "workspace.help.adminGuide.step.trial.desc": "Obre la llista d’inici ràpid de l’espai de treball per completar els passos de configuració pendents.",
+  "workspace.help.adminGuide.step.trial.desc":
+    "Obre la llista d’inici ràpid de l’espai de treball per completar els passos de configuració pendents.",
   "workspace.annotator.title": "Edita la imatge",
   "workspace.annotator.tools": "Eines",
   "workspace.annotator.tool.crop": "Retalla",
@@ -3392,12 +3574,14 @@ export default {
   "workspace.annotator.tool.pen": "Llapis",
   "workspace.annotator.tool.text": "Text",
   "workspace.annotator.tool.mosaic": "Mosaic",
-  "workspace.annotator.hint.crop": "Arrossega sobre la imatge per conservar només aquella part. Fes un clic per conservar-la sencera.",
+  "workspace.annotator.hint.crop":
+    "Arrossega sobre la imatge per conservar només aquella part. Fes un clic per conservar-la sencera.",
   "workspace.annotator.hint.rectangle": "Arrossega per dibuixar un rectangle.",
   "workspace.annotator.hint.arrow": "Arrossega des de l’inici de la fletxa fins on vols que apunti.",
   "workspace.annotator.hint.pen": "Arrossega per dibuixar.",
   "workspace.annotator.hint.text": "Fes clic on ha d’anar el text, escriu-lo i prem Retorn.",
-  "workspace.annotator.hint.mosaic": "Arrossega sobre el que no s’ha de poder llegir. No es podrà recuperar de la imatge.",
+  "workspace.annotator.hint.mosaic":
+    "Arrossega sobre el que no s’ha de poder llegir. No es podrà recuperar de la imatge.",
   "workspace.annotator.color": "Color",
   "workspace.annotator.color.red": "Vermell",
   "workspace.annotator.color.yellow": "Groc",
@@ -3422,7 +3606,8 @@ export default {
   "workspace.picker.protected": "Protegit: obre’l en un navegador aprovat",
   "workspace.picker.already": "Ja afegit",
   "workspace.picker.limitReached": "Pots afegir fins a {limit, plural, one {# fitxer} other {# fitxers}}",
-  "workspace.picker.notUploaded": "Pots afegir fins a {limit, plural, one {# fitxer} other {# fitxers}}. {count, plural, one {No s’ha penjat # fitxer.} other {No s’han penjat # fitxers.}}",
+  "workspace.picker.notUploaded":
+    "Pots afegir fins a {limit, plural, one {# fitxer} other {# fitxers}}. {count, plural, one {No s’ha penjat # fitxer.} other {No s’han penjat # fitxers.}}",
   "workspace.picker.oneOnly": "Només pots afegir un fitxer. Només s’ha penjat el primer.",
   "workspace.picker.dropHere": "Arrossega un fitxer aquí",
   "workspace.picker.browse": "Explora",
@@ -3461,7 +3646,8 @@ export default {
   "workspace.appearance.palette.slack.emerald": "Maragda",
   "workspace.appearance.palette.slack.plum": "Pruna",
   "workspace.appearance.paletteLocked": "Bloquejat",
-  "workspace.interface.packChanged": "L’organització ha canviat la interfície a {pack}. Torna a carregar la pàgina quan vulguis aplicar el nou disseny.",
+  "workspace.interface.packChanged":
+    "L’organització ha canviat la interfície a {pack}. Torna a carregar la pàgina quan vulguis aplicar el nou disseny.",
   "workspace.interface.reloadNow": "Torna a carregar ara",
   "workspace.interface.toggleRail": "Mostra o amaga la barra de navegació",
   "workspace.interface.workspaceNav": "Navegació de l’espai de treball",
@@ -3528,8 +3714,10 @@ export default {
   "workspace.send.remove": "Treu {name}",
   "workspace.send.viewHint": "Obre i llegeix el fitxer.",
   "workspace.send.editHint": "Modifica el contingut d’aquest fitxer.",
-  "workspace.send.manageBase": "Aquests permisos inclouen tota la taula de respostes. Configura qui pot respondre a Publica.",
-  "workspace.send.directGrant": "Això només canvia l’accés. Fes servir les opcions de compartició per enviar un missatge o redactar un correu.",
+  "workspace.send.manageBase":
+    "Aquests permisos inclouen tota la taula de respostes. Configura qui pot respondre a Publica.",
+  "workspace.send.directGrant":
+    "Això només canvia l’accés. Fes servir les opcions de compartició per enviar un missatge o redactar un correu.",
   "workspace.send.chat": "Envia al xat",
   "workspace.send.email": "Envia per correu",
   "workspace.send.options": "Opcions de compartició",
@@ -3537,7 +3725,8 @@ export default {
   "workspace.public.enabled": "Actiu",
   "workspace.public.stopped": "Inactiu",
   "workspace.public.title": "Enllaç públic · Només lectura",
-  "workspace.public.explain": "Qualsevol persona amb l’enllaç pot llegir el text visible sense iniciar sessió. En desar una nova revisió, l’enllaç deixarà de ser vàlid. Copia’l abans de tancar.",
+  "workspace.public.explain":
+    "Qualsevol persona amb l’enllaç pot llegir el text visible sense iniciar sessió. En desar una nova revisió, l’enllaç deixarà de ser vàlid. Copia’l abans de tancar.",
   "workspace.public.disabled": "La teva organització ha desactivat els enllaços públics.",
   "workspace.public.active": "Caduca el {date}",
   "workspace.public.inactive": "Inactiu · {date}",
@@ -3556,8 +3745,10 @@ export default {
   "workspace.share.directoryHint": "Cerca per nom, adreça electrònica, grup, departament o rol de l’organització",
   "workspace.share.parts": "Gestiona les parts protegides",
   "workspace.share.ask": "Pregunta a Copilot sobre l’accés",
-  "workspace.share.helpText": "«Editors o superiors» inclou editors i gestors. Copiar contingut s’aplica al text o les cel·les seleccionades. Baixar, exportar, imprimir i fer una còpia s’apliquen a tot el fitxer. Convidar persones no atorga control sobre aquesta configuració.",
-  "workspace.share.askPrompt": "@sharing-permissions Comprova l’accés a aquest fitxer. Qui pot copiar contingut, baixar el fitxer o convidar persones? Explica qualsevol restricció. Només suggereix canvis. No modifiquis l’accés ni enviïs res.",
+  "workspace.share.helpText":
+    "«Editors o superiors» inclou editors i gestors. Copiar contingut s’aplica al text o les cel·les seleccionades. Baixar, exportar, imprimir i fer una còpia s’apliquen a tot el fitxer. Convidar persones no atorga control sobre aquesta configuració.",
+  "workspace.share.askPrompt":
+    "@sharing-permissions Comprova l’accés a aquest fitxer. Qui pot copiar contingut, baixar el fitxer o convidar persones? Explica qualsevol restricció. Només suggereix canvis. No modifiquis l’accés ni enviïs res.",
   "workspace.share.collaboration": "Compartició i visibilitat",
   "workspace.share.settingsHint": "Tria el rol mínim per a cada acció. Els canvis s’apliquen immediatament.",
   "workspace.share.setting.collaborators_invite": "Qui pot convidar altres persones",

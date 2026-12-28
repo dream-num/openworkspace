@@ -1,16 +1,15 @@
-import type {
-  EvidenceExtractionRunStatus,
-  EvidenceExtractionSourceKind,
-} from "@open-workspace/core/knowledge";
+import type { EvidenceExtractionRunStatus, EvidenceExtractionSourceKind } from "@open-workspace/core/knowledge";
 import type {
   EvidenceExtractionRepository,
   StoredEvidenceExtractionBatch,
   StoredEvidenceExtractionPlace,
   StoredEvidenceExtractionRun,
 } from "@open-workspace/server-core/evidence-extraction";
-import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP92: Forward-Only Evidence Extraction Across Sources (Z.17 E.7, E.16; DEC-BP-107, DEC-BP-116;
@@ -229,9 +228,7 @@ export function sqliteEvidenceExtraction(database: SqliteDatabase): EvidenceExtr
        proposed_evidence_count = ?, proposed_decision_count = ?, batched_attention_ids_json = ?, ended_at = ?
      WHERE workspace_id = ? AND id = ?`,
   );
-  const getRunStmt = sql(
-    `SELECT ${RUN_COLS} FROM evidence_extraction_runs WHERE workspace_id = ? AND id = ?`,
-  );
+  const getRunStmt = sql(`SELECT ${RUN_COLS} FROM evidence_extraction_runs WHERE workspace_id = ? AND id = ?`);
 
   const getBatchByWindowStmt = sql(
     `SELECT ${BATCH_COLS} FROM evidence_extraction_batches
@@ -370,10 +367,12 @@ export function sqliteEvidenceExtraction(database: SqliteDatabase): EvidenceExtr
 export function postgresEvidenceExtraction(database: PostgresDatabase): EvidenceExtractionRepository {
   return pgRepositoryOf<EvidenceExtractionRepository>(database, {
     getPlace: async (on, workspaceId, placeKey, sourceKind) => {
-      const row = (await on.query<PlaceRow>(
-        `SELECT ${PLACE_COLS} FROM evidence_extraction_places WHERE workspace_id = $1 AND place_key = $2 AND source_kind = $3`,
-        [workspaceId, placeKey, sourceKind],
-      )).rows[0];
+      const row = (
+        await on.query<PlaceRow>(
+          `SELECT ${PLACE_COLS} FROM evidence_extraction_places WHERE workspace_id = $1 AND place_key = $2 AND source_kind = $3`,
+          [workspaceId, placeKey, sourceKind],
+        )
+      ).rows[0];
       return row ? placeFromRow(row) : undefined;
     },
     upsertPlace: async (on, place) => {
@@ -411,10 +410,12 @@ export function postgresEvidenceExtraction(database: PostgresDatabase): Evidence
       if (filter.enabledOnly) {
         where.push("enabled = 1");
       }
-      return (await on.query<PlaceRow>(
-        `SELECT ${PLACE_COLS} FROM evidence_extraction_places WHERE ${where.join(" AND ")} ORDER BY place_key COLLATE "C" ASC, source_kind COLLATE "C" ASC`,
-        params,
-      )).rows.map(placeFromRow);
+      return (
+        await on.query<PlaceRow>(
+          `SELECT ${PLACE_COLS} FROM evidence_extraction_places WHERE ${where.join(" AND ")} ORDER BY place_key COLLATE "C" ASC, source_kind COLLATE "C" ASC`,
+          params,
+        )
+      ).rows.map(placeFromRow);
     },
 
     insertRun: async (on, run) => {
@@ -460,10 +461,12 @@ export function postgresEvidenceExtraction(database: PostgresDatabase): Evidence
       );
     },
     getRun: async (on, workspaceId, id) => {
-      const row = (await on.query<RunRow>(
-        `SELECT ${RUN_COLS} FROM evidence_extraction_runs WHERE workspace_id = $1 AND id = $2`,
-        [workspaceId, id],
-      )).rows[0];
+      const row = (
+        await on.query<RunRow>(`SELECT ${RUN_COLS} FROM evidence_extraction_runs WHERE workspace_id = $1 AND id = $2`, [
+          workspaceId,
+          id,
+        ])
+      ).rows[0];
       return row ? runFromRow(row) : undefined;
     },
     listRuns: async (on, workspaceId, filter = {}) => {
@@ -474,18 +477,22 @@ export function postgresEvidenceExtraction(database: PostgresDatabase): Evidence
         where.push(`place_key = $${params.length}`);
       }
       params.push(filter.limit ?? 50);
-      return (await on.query<RunRow>(
-        `SELECT ${RUN_COLS} FROM evidence_extraction_runs WHERE ${where.join(" AND ")} ORDER BY started_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
-        params,
-      )).rows.map(runFromRow);
+      return (
+        await on.query<RunRow>(
+          `SELECT ${RUN_COLS} FROM evidence_extraction_runs WHERE ${where.join(" AND ")} ORDER BY started_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
+          params,
+        )
+      ).rows.map(runFromRow);
     },
 
     getBatchByWindow: async (on, workspaceId, decisionId, ownerUserId, windowKey) => {
-      const row = (await on.query<BatchRow>(
-        `SELECT ${BATCH_COLS} FROM evidence_extraction_batches
+      const row = (
+        await on.query<BatchRow>(
+          `SELECT ${BATCH_COLS} FROM evidence_extraction_batches
          WHERE workspace_id = $1 AND decision_id = $2 AND owner_user_id = $3 AND window_key = $4`,
-        [workspaceId, decisionId, ownerUserId, windowKey],
-      )).rows[0];
+          [workspaceId, decisionId, ownerUserId, windowKey],
+        )
+      ).rows[0];
       return row ? batchFromRow(row) : undefined;
     },
     upsertBatch: async (on, batch) => {
@@ -509,18 +516,22 @@ export function postgresEvidenceExtraction(database: PostgresDatabase): Evidence
       );
     },
     listBatchesForDecision: async (on, workspaceId, decisionId, limit = 50) =>
-      (await on.query<BatchRow>(
-        `SELECT ${BATCH_COLS} FROM evidence_extraction_batches
+      (
+        await on.query<BatchRow>(
+          `SELECT ${BATCH_COLS} FROM evidence_extraction_batches
          WHERE workspace_id = $1 AND decision_id = $2
          ORDER BY updated_at DESC, id COLLATE "C" ASC LIMIT $3`,
-        [workspaceId, decisionId, limit],
-      )).rows.map(batchFromRow),
+          [workspaceId, decisionId, limit],
+        )
+      ).rows.map(batchFromRow),
     listBatchesForOwner: async (on, workspaceId, ownerUserId, limit = 50) =>
-      (await on.query<BatchRow>(
-        `SELECT ${BATCH_COLS} FROM evidence_extraction_batches
+      (
+        await on.query<BatchRow>(
+          `SELECT ${BATCH_COLS} FROM evidence_extraction_batches
          WHERE workspace_id = $1 AND owner_user_id = $2
          ORDER BY updated_at DESC, id COLLATE "C" ASC LIMIT $3`,
-        [workspaceId, ownerUserId, limit],
-      )).rows.map(batchFromRow),
+          [workspaceId, ownerUserId, limit],
+        )
+      ).rows.map(batchFromRow),
   });
 }

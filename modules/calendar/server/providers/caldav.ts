@@ -10,13 +10,15 @@ import {
   normalizeProviderEndpoint,
   parseExternalDateTime,
   readBoundedResponseText,
-  type AddressRules,
-  type CalendarBusySpan,
-  type CalendarProvider,
-  type CalendarProviderContext,
-  type CalendarProviderTestResult,
-  type CalendarWriteEventInput,
-  type CalendarWriteEventResult,
+} from "./types.ts";
+import type {
+  AddressRules,
+  CalendarBusySpan,
+  CalendarProvider,
+  CalendarProviderContext,
+  CalendarProviderTestResult,
+  CalendarWriteEventInput,
+  CalendarWriteEventResult,
 } from "./types.ts";
 
 /*
@@ -40,12 +42,15 @@ export const caldavCalendarAbilities: CalendarProviderAbilities = {
   changeNotifications: false,
 };
 
-const CONTROL_CHARS = /[\x00-\x1f\x7f]/;
+const CONTROL_CHARS = /[^\x20-\x7e\u0080-\uffff]/;
 const SAFE_ATTENDEE_EMAIL = /^[^\s@<>",;:()\\]+@[^\s@<>",;:()\\]+\.[^\s@<>",;:()\\]+$/;
 
 /** Formats an epoch ms timestamp as RFC 5545 UTC `YYYYMMDDTHHMMSSZ`. */
 export function formatIcalUtc(ms: number): string {
-  return new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  return new Date(ms)
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}Z$/, "Z");
 }
 
 /**
@@ -309,7 +314,9 @@ export function caldavCalendarProvider(
       });
     } catch (error) {
       if (error instanceof WorkspaceError) throw error;
-      throw new WorkspaceError("unavailable", `CalDAV server did not answer: ${(error as Error).message}`, { retryable: true });
+      throw new WorkspaceError("unavailable", `CalDAV server did not answer: ${(error as Error).message}`, {
+        retryable: true,
+      });
     }
     if (response.status >= 300 && response.status < 400) {
       await response.body?.cancel().catch(() => undefined);
@@ -336,13 +343,18 @@ export function caldavCalendarProvider(
       try {
         const res = await send(ctx, endpointOf(ctx), { method: "OPTIONS" });
         await res.body?.cancel().catch(() => undefined);
-        return res.ok ? { ok: true, status: res.status } : { ok: false, status: res.status, message: `CalDAV answered ${res.status}` };
+        return res.ok
+          ? { ok: true, status: res.status }
+          : { ok: false, status: res.status, message: `CalDAV answered ${res.status}` };
       } catch (error) {
         return { ok: false, message: error instanceof Error ? error.message : String(error) };
       }
     },
 
-    async fetchFreeBusy(ctx: CalendarProviderContext, range: { from: number; to: number }): Promise<CalendarBusySpan[]> {
+    async fetchFreeBusy(
+      ctx: CalendarProviderContext,
+      range: { from: number; to: number },
+    ): Promise<CalendarBusySpan[]> {
       const xml = [
         '<?xml version="1.0" encoding="utf-8"?>',
         '<C:free-busy-query xmlns:C="urn:ietf:params:xml:ns:caldav">',
@@ -364,7 +376,10 @@ export function caldavCalendarProvider(
       return parseCaldavBusyPayload(text, range);
     },
 
-    async listWindowBusy(ctx: CalendarProviderContext, range: { from: number; to: number }): Promise<CalendarBusySpan[]> {
+    async listWindowBusy(
+      ctx: CalendarProviderContext,
+      range: { from: number; to: number },
+    ): Promise<CalendarBusySpan[]> {
       const xml = [
         '<?xml version="1.0" encoding="utf-8"?>',
         '<C:calendar-query xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">',

@@ -1,8 +1,10 @@
-import { isShowcase, showcaseHome, showcases } from "./showcase.ts";
-import { starterWords, type SiteWords } from "./starter-catalog.ts";
+import { dashboards, pageLanguage } from "@open-workspace/sites-contracts";
+import type { SiteFileInput, SiteNavigationItem } from "@open-workspace/sites-contracts";
 import { dashboardHome } from "./dashboard-starter.ts";
 import { portfolioHome, studioHome, teamHome } from "./home-starters.ts";
-import { dashboards, pageLanguage, type SiteFileInput, type SiteNavigationItem } from "@open-workspace/sites-contracts";
+import { isShowcase, showcaseHome, showcases } from "./showcase.ts";
+import { starterWords } from "./starter-catalog.ts";
+import type { SiteWords } from "./starter-catalog.ts";
 
 const simpleIds = ["blank", "event", "club", "project", "team", "help-center"] as const;
 export const templateIds = [...simpleIds, ...dashboards, "studio", "folio", "hub", ...showcases] as const;
@@ -44,36 +46,100 @@ ${body}
 </html>
 `;
 
-interface Template { pages: { path: string; title: string; body: string }[] }
+interface Template {
+  pages: { path: string; title: string; body: string }[];
+}
 
 function templates(w: SiteWords["simple"]): Record<(typeof simpleIds)[number], Template> {
   return {
-    blank: { pages: [{ path: "index.html", title: w.home, body: `<header class="banner"><h1>${w.pageTitle}</h1></header>\n<main>\n<section><p>${w.start}</p></section>\n</main>` }] },
-    event: { pages: [
-      { path: "index.html", title: w.home, body: `<header class="banner"><h1>${w.event}</h1><p>${w.when}</p></header>\n<main>\n<section><h2>${w.about}</h2><p>${w.aboutText}</p><a class="button" href="schedule.html">${w.seeSchedule}</a></section>\n</main>` },
-      { path: "schedule.html", title: w.schedule, body: `<header class="banner"><h1>${w.schedule}</h1></header>\n<main>\n<section class="cards"><div class="card"><h3>9:00</h3><p>${w.welcome}</p></div><div class="card"><h3>10:00</h3><p>${w.firstSession}</p></div><div class="card"><h3>12:00</h3><p>${w.lunch}</p></div></section>\n</main>` },
-    ] },
-    club: { pages: [
-      { path: "index.html", title: w.home, body: `<header class="banner"><h1>${w.club}</h1><p>${w.clubText}</p></header>\n<main>\n<section><h2>${w.join}</h2><p>${w.joinText}</p></section>\n</main>` },
-      { path: "members.html", title: w.members, body: `<header class="banner"><h1>${w.members}</h1></header>\n<main>\n<section class="cards"><div class="card">${w.name}</div><div class="card">${w.name}</div><div class="card">${w.name}</div></section>\n</main>` },
-    ] },
-    project: { pages: [
-      { path: "index.html", title: w.home, body: `<header class="banner"><h1>${w.project}</h1><p>${w.goal}</p></header>\n<main>\n<section><h2>${w.overview}</h2><p>${w.deliverables}</p></section>\n<section class="cards"><div class="card"><h3>${w.milestones}</h3><p>${w.progress}</p></div><div class="card"><h3>${w.team}</h3><p>${w.roles}</p></div></section>\n</main>` },
-      { path: "resources.html", title: w.resources, body: `<header class="banner"><h1>${w.resources}</h1></header>\n<main>\n<section><p>${w.links}</p></section>\n</main>` },
-    ] },
-    team: { pages: [
-      { path: "index.html", title: w.home, body: `<header class="banner"><h1>${w.teamName}</h1><p>${w.responsibility}</p></header>\n<main>\n<section><h2>${w.reachUs}</h2><p>${w.reachUsText}</p></section>\n</main>` },
-      { path: "people.html", title: w.people, body: `<header class="banner"><h1>${w.people}</h1></header>\n<main>\n<section class="cards"><div class="card">${w.nameAndRole}</div><div class="card">${w.nameAndRole}</div></section>\n</main>` },
-    ] },
-    "help-center": { pages: [
-      { path: "index.html", title: w.helpCenter, body: `<header class="banner"><h1>${w.help}</h1></header>\n<main>\n<section class="cards"><div class="card"><h3>${w.gettingStarted}</h3><p>${w.steps}</p></div><div class="card"><h3>${w.questions}</h3><p>${w.frequent}</p></div><div class="card"><h3>${w.contact}</h3><p>${w.moreHelp}</p></div></section>\n</main>` },
-      { path: "faq.html", title: w.questions, body: `<header class="banner"><h1>${w.questions}</h1></header>\n<main>\n<section><h2>${w.question}</h2><p>${w.answer}</p></section>\n</main>` },
-    ] },
+    blank: {
+      pages: [
+        {
+          path: "index.html",
+          title: w.home,
+          body: `<header class="banner"><h1>${w.pageTitle}</h1></header>\n<main>\n<section><p>${w.start}</p></section>\n</main>`,
+        },
+      ],
+    },
+    event: {
+      pages: [
+        {
+          path: "index.html",
+          title: w.home,
+          body: `<header class="banner"><h1>${w.event}</h1><p>${w.when}</p></header>\n<main>\n<section><h2>${w.about}</h2><p>${w.aboutText}</p><a class="button" href="schedule.html">${w.seeSchedule}</a></section>\n</main>`,
+        },
+        {
+          path: "schedule.html",
+          title: w.schedule,
+          body: `<header class="banner"><h1>${w.schedule}</h1></header>\n<main>\n<section class="cards"><div class="card"><h3>9:00</h3><p>${w.welcome}</p></div><div class="card"><h3>10:00</h3><p>${w.firstSession}</p></div><div class="card"><h3>12:00</h3><p>${w.lunch}</p></div></section>\n</main>`,
+        },
+      ],
+    },
+    club: {
+      pages: [
+        {
+          path: "index.html",
+          title: w.home,
+          body: `<header class="banner"><h1>${w.club}</h1><p>${w.clubText}</p></header>\n<main>\n<section><h2>${w.join}</h2><p>${w.joinText}</p></section>\n</main>`,
+        },
+        {
+          path: "members.html",
+          title: w.members,
+          body: `<header class="banner"><h1>${w.members}</h1></header>\n<main>\n<section class="cards"><div class="card">${w.name}</div><div class="card">${w.name}</div><div class="card">${w.name}</div></section>\n</main>`,
+        },
+      ],
+    },
+    project: {
+      pages: [
+        {
+          path: "index.html",
+          title: w.home,
+          body: `<header class="banner"><h1>${w.project}</h1><p>${w.goal}</p></header>\n<main>\n<section><h2>${w.overview}</h2><p>${w.deliverables}</p></section>\n<section class="cards"><div class="card"><h3>${w.milestones}</h3><p>${w.progress}</p></div><div class="card"><h3>${w.team}</h3><p>${w.roles}</p></div></section>\n</main>`,
+        },
+        {
+          path: "resources.html",
+          title: w.resources,
+          body: `<header class="banner"><h1>${w.resources}</h1></header>\n<main>\n<section><p>${w.links}</p></section>\n</main>`,
+        },
+      ],
+    },
+    team: {
+      pages: [
+        {
+          path: "index.html",
+          title: w.home,
+          body: `<header class="banner"><h1>${w.teamName}</h1><p>${w.responsibility}</p></header>\n<main>\n<section><h2>${w.reachUs}</h2><p>${w.reachUsText}</p></section>\n</main>`,
+        },
+        {
+          path: "people.html",
+          title: w.people,
+          body: `<header class="banner"><h1>${w.people}</h1></header>\n<main>\n<section class="cards"><div class="card">${w.nameAndRole}</div><div class="card">${w.nameAndRole}</div></section>\n</main>`,
+        },
+      ],
+    },
+    "help-center": {
+      pages: [
+        {
+          path: "index.html",
+          title: w.helpCenter,
+          body: `<header class="banner"><h1>${w.help}</h1></header>\n<main>\n<section class="cards"><div class="card"><h3>${w.gettingStarted}</h3><p>${w.steps}</p></div><div class="card"><h3>${w.questions}</h3><p>${w.frequent}</p></div><div class="card"><h3>${w.contact}</h3><p>${w.moreHelp}</p></div></section>\n</main>`,
+        },
+        {
+          path: "faq.html",
+          title: w.questions,
+          body: `<header class="banner"><h1>${w.questions}</h1></header>\n<main>\n<section><h2>${w.question}</h2><p>${w.answer}</p></section>\n</main>`,
+        },
+      ],
+    },
   };
 }
 
 /** The files and the navigation a Site starts with from a template. */
-export function templateFiles(id: TemplateId, name: string, locale?: string): { files: SiteFileInput[]; navigation: SiteNavigationItem[] } {
+export function templateFiles(
+  id: TemplateId,
+  name: string,
+  locale?: string,
+): { files: SiteFileInput[]; navigation: SiteNavigationItem[] } {
   const { simple, starter: words, showcase } = starterWords(locale);
   const singlePage = ({ body, css, assets }: { body: string; css: string; assets: SiteFileInput[] }) => ({
     files: [
@@ -84,15 +150,23 @@ export function templateFiles(id: TemplateId, name: string, locale?: string): { 
     navigation: [],
   });
   switch (id) {
-    case "studio": return singlePage(studioHome(words.studio));
-    case "folio": return singlePage(portfolioHome(words.folio));
-    case "hub": return singlePage(teamHome(words.hub));
+    case "studio":
+      return singlePage(studioHome(words.studio));
+    case "folio":
+      return singlePage(portfolioHome(words.folio));
+    case "hub":
+      return singlePage(teamHome(words.hub));
     case "growth":
-    case "revenue": return singlePage(dashboardHome(id, words.dashboard, locale));
+    case "revenue":
+      return singlePage(dashboardHome(id, words.dashboard, locale));
   }
   if (isShowcase(id)) return singlePage(showcaseHome(id, showcase));
   const { pages } = templates(simple)[id];
-  const navigation = pages.length > 1 ? pages.map((entry) => ({ label: entry.title, target: { page: entry.path } })) : [];
-  const files = pages.map((entry) => ({ path: entry.path, content: pageOf(entry.path === "index.html" ? name : `${entry.title} - ${name}`, entry.body, locale) }));
+  const navigation =
+    pages.length > 1 ? pages.map((entry) => ({ label: entry.title, target: { page: entry.path } })) : [];
+  const files = pages.map((entry) => ({
+    path: entry.path,
+    content: pageOf(entry.path === "index.html" ? name : `${entry.title} - ${name}`, entry.body, locale),
+  }));
   return { files: [...files, { path: "style.css", content: style }], navigation };
 }

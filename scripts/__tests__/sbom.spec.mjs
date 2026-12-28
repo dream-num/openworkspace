@@ -30,7 +30,11 @@ function assertValidCycloneDxLicenses(licenses, label) {
   for (const entry of licenses) {
     if ("expression" in entry) {
       assert.equal(Object.keys(entry).length, 1, `${label}: expression entry must not carry extra keys`);
-      assert.equal(isValidSpdxExpression(entry.expression), true, `${label}: invalid SPDX expression "${entry.expression}"`);
+      assert.equal(
+        isValidSpdxExpression(entry.expression),
+        true,
+        `${label}: invalid SPDX expression "${entry.expression}"`,
+      );
     } else if ("license" in entry) {
       assert.equal(Object.keys(entry).length, 1, `${label}: license entry must not carry extra keys`);
       const lic = entry.license;
@@ -40,7 +44,11 @@ function assertValidCycloneDxLicenses(licenses, label) {
       assert.notEqual(hasId, hasName, `${label}: license must set exclusively id or name`);
       if (hasId) {
         assert.equal(isValidSpdxId(lic.id), true, `${label}: invalid SPDX id "${lic.id}"`);
-        assert.doesNotMatch(lic.id, /\s|\*|SEE LICENSE|^UNLICENSED$/i, `${label}: forbidden token in license.id "${lic.id}"`);
+        assert.doesNotMatch(
+          lic.id,
+          /\s|\*|SEE LICENSE|^UNLICENSED$/i,
+          `${label}: forbidden token in license.id "${lic.id}"`,
+        );
       } else {
         assert.ok(lic.name.trim().length > 0, `${label}: license.name must be non-empty`);
       }
@@ -51,7 +59,10 @@ function assertValidCycloneDxLicenses(licenses, label) {
 }
 
 function assertDependencyReferentialIntegrity(bom) {
-  const validRefs = new Set([bom.metadata.component["bom-ref"], ...bom.components.map((component) => component["bom-ref"])]);
+  const validRefs = new Set([
+    bom.metadata.component["bom-ref"],
+    ...bom.components.map((component) => component["bom-ref"]),
+  ]);
   assert.ok(Array.isArray(bom.dependencies) && bom.dependencies.length > 0, "dependencies must be a non-empty array");
   const seenRefs = new Set();
   for (const entry of bom.dependencies) {
@@ -62,7 +73,10 @@ function assertDependencyReferentialIntegrity(bom) {
       assert.ok(Array.isArray(entry.dependsOn), `dependsOn for "${entry.ref}" must be an array`);
       const seenTargets = new Set();
       for (const target of entry.dependsOn) {
-        assert.ok(validRefs.has(target), `dependsOn target "${target}" (from "${entry.ref}") does not resolve to any component bom-ref`);
+        assert.ok(
+          validRefs.has(target),
+          `dependsOn target "${target}" (from "${entry.ref}") does not resolve to any component bom-ref`,
+        );
         assert.notEqual(target, entry.ref, `self-dependency on "${entry.ref}"`);
         assert.ok(!seenTargets.has(target), `duplicate dependsOn target "${target}" on "${entry.ref}"`);
         seenTargets.add(target);
@@ -161,7 +175,9 @@ test("packageUrl and toCycloneDxLicenses strictly classify SPDX IDs, expressions
   // Compound SPDX expressions -> { expression }.
   assert.deepEqual(toCycloneDxLicenses("(AFL-2.1 OR BSD-3-Clause)"), [{ expression: "(AFL-2.1 OR BSD-3-Clause)" }]);
   assert.deepEqual(toCycloneDxLicenses("MIT AND Zlib"), [{ expression: "MIT AND Zlib" }]);
-  assert.deepEqual(toCycloneDxLicenses("Apache-2.0 WITH LLVM-exception"), [{ expression: "Apache-2.0 WITH LLVM-exception" }]);
+  assert.deepEqual(toCycloneDxLicenses("Apache-2.0 WITH LLVM-exception"), [
+    { expression: "Apache-2.0 WITH LLVM-exception" },
+  ]);
 
   // Non-SPDX / free-text strings -> { license: { name } } (never license.id).
   for (const nonSpdx of [
@@ -176,7 +192,9 @@ test("packageUrl and toCycloneDxLicenses strictly classify SPDX IDs, expressions
   }
 
   // Legacy array form and mixed array normalization (never mixes expression with license).
-  assert.deepEqual(toCycloneDxLicenses([{ type: "MIT", url: "https://example.invalid" }]), [{ license: { id: "MIT" } }]);
+  assert.deepEqual(toCycloneDxLicenses([{ type: "MIT", url: "https://example.invalid" }]), [
+    { license: { id: "MIT" } },
+  ]);
   assert.deepEqual(toCycloneDxLicenses(["(MIT OR ISC)", "Apache-2.0"]), [
     { license: { name: "(MIT OR ISC)" } },
     { license: { id: "Apache-2.0" } },
@@ -229,13 +247,23 @@ test("scripts/sbom.mjs generates valid, deterministic CycloneDX 1.5 JSON with st
   // Production mode excludes devDependencies while keeping runtime packages and 100% referential integrity.
   const prodBom = generateSbom({ root, prod: true });
   assert.ok(prodBom.components.length < bomA.components.length);
-  assert.equal(prodBom.components.some((c) => c.group === "@playwright"), false);
-  assert.equal(prodBom.components.some((c) => c.name === "fastify"), true);
-  const tantivy = prodBom.components.find(c => c.purl.startsWith("pkg:cargo/tantivy@"));
+  assert.equal(
+    prodBom.components.some((c) => c.group === "@playwright"),
+    false,
+  );
+  assert.equal(
+    prodBom.components.some((c) => c.name === "fastify"),
+    true,
+  );
+  const tantivy = prodBom.components.find((c) => c.purl.startsWith("pkg:cargo/tantivy@"));
   assert.deepEqual(tantivy.licenses, [{ license: { id: "MIT" } }]);
   assert.equal(tantivy.hashes[0].alg, "SHA-256");
   assert.match(tantivy.hashes[0].content, /^[a-f0-9]{64}$/);
-  assert.ok(prodBom.dependencies.find(entry => entry.ref.startsWith("pkg:cargo/ow-engine-search@")).dependsOn.includes(tantivy.purl));
+  assert.ok(
+    prodBom.dependencies
+      .find((entry) => entry.ref.startsWith("pkg:cargo/ow-engine-search@"))
+      .dependsOn.includes(tantivy.purl),
+  );
   assertDependencyReferentialIntegrity(prodBom);
 
   // CLI execution writes valid JSON and contains zero secrets, tokens, or host paths.
@@ -249,7 +277,10 @@ test("scripts/sbom.mjs generates valid, deterministic CycloneDX 1.5 JSON with st
   const cliBom = JSON.parse(raw);
   assert.equal(cliBom.metadata.component.version, version);
   assert.equal(cliBom.metadata.component.purl, packageUrl("open-workspace", version));
-  assert.equal(cliBom.metadata.component.externalReferences.find(ref => ref.type === "vcs")?.url, "https://github.com/dream-num/openworkspace");
+  assert.equal(
+    cliBom.metadata.component.externalReferences.find((ref) => ref.type === "vcs")?.url,
+    "https://github.com/dream-num/openworkspace",
+  );
   assert.equal(cliBom.serialNumber, generateSbom({ root, version }).serialNumber);
 
   // Must not leak absolute host paths, secrets, tokens, or bundled Univer license payload.
@@ -268,49 +299,61 @@ test("scripts/sbom.mjs prunes unresolved optional or skipped peer refs from depe
   const fixture = mkdtempSync(join(tmpdir(), "open-workspace-sbom-fixture-"));
   context.after(() => rmSync(fixture, { recursive: true, force: true }));
 
-  writeFileSync(join(fixture, "package.json"), JSON.stringify({ name: "fixture-app", version: "1.0.0", license: "Apache-2.0" }));
+  writeFileSync(
+    join(fixture, "package.json"),
+    JSON.stringify({ name: "fixture-app", version: "1.0.0", license: "Apache-2.0" }),
+  );
   writeFileSync(join(fixture, "pnpm-workspace.yaml"), "packages:\n  - packages/*\n");
   mkdirSync(join(fixture, "packages/a"), { recursive: true });
-  writeFileSync(join(fixture, "packages/a/package.json"), JSON.stringify({ name: "@fixture/a", version: "0.1.0", license: "Apache-2.0" }));
+  writeFileSync(
+    join(fixture, "packages/a/package.json"),
+    JSON.stringify({ name: "@fixture/a", version: "0.1.0", license: "Apache-2.0" }),
+  );
   mkdirSync(join(fixture, "node_modules/real-pkg"), { recursive: true });
-  writeFileSync(join(fixture, "node_modules/real-pkg/package.json"), JSON.stringify({ name: "real-pkg", version: "1.2.3", license: "MIT" }));
-  writeFileSync(join(fixture, "pnpm-lock.yaml"), [
-    "---",
-    "lockfileVersion: '9.0'",
-    "packages:",
-    "  pnpm@12.0.0:",
-    "    hasBin: true",
-    "---",
-    "lockfileVersion: '9.0'",
-    "",
-    "importers:",
-    "",
-    "  .:",
-    "    dependencies:",
-    "      real-pkg:",
-    "        specifier: 1.2.3",
-    "        version: 1.2.3",
-    "      skipped-optional:",
-    "        specifier: 9.9.9",
-    "        version: 9.9.9",
-    "  packages/a:",
-    "    dependencies:",
-    "      dangling-link:",
-    "        specifier: workspace:*",
-    "        version: link:../does-not-exist",
-    "",
-    "packages:",
-    "",
-    "  real-pkg@1.2.3:",
-    "    resolution: {integrity: sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}",
-    "",
-    "snapshots:",
-    "",
-    "  real-pkg@1.2.3:",
-    "    optionalDependencies:",
-    "      missing-optional-peer: 2.0.0",
-    "",
-  ].join("\n"));
+  writeFileSync(
+    join(fixture, "node_modules/real-pkg/package.json"),
+    JSON.stringify({ name: "real-pkg", version: "1.2.3", license: "MIT" }),
+  );
+  writeFileSync(
+    join(fixture, "pnpm-lock.yaml"),
+    [
+      "---",
+      "lockfileVersion: '9.0'",
+      "packages:",
+      "  pnpm@12.0.0:",
+      "    hasBin: true",
+      "---",
+      "lockfileVersion: '9.0'",
+      "",
+      "importers:",
+      "",
+      "  .:",
+      "    dependencies:",
+      "      real-pkg:",
+      "        specifier: 1.2.3",
+      "        version: 1.2.3",
+      "      skipped-optional:",
+      "        specifier: 9.9.9",
+      "        version: 9.9.9",
+      "  packages/a:",
+      "    dependencies:",
+      "      dangling-link:",
+      "        specifier: workspace:*",
+      "        version: link:../does-not-exist",
+      "",
+      "packages:",
+      "",
+      "  real-pkg@1.2.3:",
+      "    resolution: {integrity: sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}",
+      "",
+      "snapshots:",
+      "",
+      "  real-pkg@1.2.3:",
+      "    optionalDependencies:",
+      "      missing-optional-peer: 2.0.0",
+      "",
+    ].join("\n"),
+  );
 
   const bom = generateSbom({ root: fixture });
   assertDependencyReferentialIntegrity(bom);
@@ -326,43 +369,49 @@ test("scripts/sbom.mjs produces identical SBOM and MIT licenses on Linux when ma
   const createFixture = (name, installFsevents) => {
     const dir = join(base, name);
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "cross-os-app", version: "1.0.0", license: "Apache-2.0" }));
+    writeFileSync(
+      join(dir, "package.json"),
+      JSON.stringify({ name: "cross-os-app", version: "1.0.0", license: "Apache-2.0" }),
+    );
     writeFileSync(join(dir, "pnpm-workspace.yaml"), "packages:\n  - packages/*\n");
-    writeFileSync(join(dir, "pnpm-lock.yaml"), [
-      "lockfileVersion: '9.0'",
-      "",
-      "importers:",
-      "",
-      "  .:",
-      "    dependencies:",
-      "      chokidar:",
-      "        specifier: 3.6.0",
-      "        version: 3.6.0",
-      "",
-      "packages:",
-      "",
-      "  chokidar@3.6.0:",
-      "    resolution: {integrity: sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}",
-      "",
-      "  fsevents@2.3.2:",
-      "    resolution: {integrity: sha512-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB==}",
-      "    os: [darwin]",
-      "",
-      "  fsevents@2.3.3:",
-      "    resolution: {integrity: sha512-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC==}",
-      "    os: [darwin]",
-      "",
-      "snapshots:",
-      "",
-      "  chokidar@3.6.0:",
-      "    optionalDependencies:",
-      "      fsevents: 2.3.3",
-      "",
-      "  fsevents@2.3.2: {}",
-      "",
-      "  fsevents@2.3.3: {}",
-      "",
-    ].join("\n"));
+    writeFileSync(
+      join(dir, "pnpm-lock.yaml"),
+      [
+        "lockfileVersion: '9.0'",
+        "",
+        "importers:",
+        "",
+        "  .:",
+        "    dependencies:",
+        "      chokidar:",
+        "        specifier: 3.6.0",
+        "        version: 3.6.0",
+        "",
+        "packages:",
+        "",
+        "  chokidar@3.6.0:",
+        "    resolution: {integrity: sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}",
+        "",
+        "  fsevents@2.3.2:",
+        "    resolution: {integrity: sha512-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB==}",
+        "    os: [darwin]",
+        "",
+        "  fsevents@2.3.3:",
+        "    resolution: {integrity: sha512-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC==}",
+        "    os: [darwin]",
+        "",
+        "snapshots:",
+        "",
+        "  chokidar@3.6.0:",
+        "    optionalDependencies:",
+        "      fsevents: 2.3.3",
+        "",
+        "  fsevents@2.3.2: {}",
+        "",
+        "  fsevents@2.3.3: {}",
+        "",
+      ].join("\n"),
+    );
 
     mkdirSync(join(dir, "node_modules/.pnpm/chokidar@3.6.0/node_modules/chokidar"), { recursive: true });
     writeFileSync(
@@ -393,7 +442,11 @@ test("scripts/sbom.mjs produces identical SBOM and MIT licenses on Linux when ma
     assert.equal(fsevents.scope, "optional");
   }
   assert.equal(linuxBom.serialNumber, macosBom.serialNumber, "serialNumber must be identical on Linux and macOS");
-  assert.equal(JSON.stringify(linuxBom), JSON.stringify(macosBom), "SBOM output must be byte-for-byte identical across OSes");
+  assert.equal(
+    JSON.stringify(linuxBom),
+    JSON.stringify(macosBom),
+    "SBOM output must be byte-for-byte identical across OSes",
+  );
 });
 
 test("the ACR client build takes only the browser license", () => {
@@ -433,7 +486,10 @@ test(".github/workflows/release.yml validates version, isolates dry_run, prevent
   assert.match(publish, /github\.event\.action == 'published' && github\.ref == format\('refs\/tags\/\{0\}'/);
   assert.match(publish, /name: release-artifacts\n\s+path: dist\/release/);
   assert.match(publish, /sha256sum --check SHA256SUMS/);
-  assert.match(publish, /NODE_AUTH_TOKEN:\s*\$\{\{\s*secrets\.NPM_TOKEN\s*\}\}\n\s+run: node scripts\/publish-npm\.ts dist\/release/);
+  assert.match(
+    publish,
+    /NODE_AUTH_TOKEN:\s*\$\{\{\s*secrets\.NPM_TOKEN\s*\}\}\n\s+run: node scripts\/publish-npm\.ts dist\/release/,
+  );
   assert.doesNotMatch(yaml.replace(publish, ""), /NPM_TOKEN|NODE_AUTH_TOKEN|publish-npm\.ts|npm publish/);
   assert.match(yaml, /uses: \.\/\.github\/workflows\/server-install\.yml/);
   assert.match(yaml, /needs\.qualify\.result == 'success'/);
@@ -442,20 +498,35 @@ test(".github/workflows/release.yml validates version, isolates dry_run, prevent
 
   // The native matrix supplies one package directory and a standalone binary per target.
   assert.match(yaml, /pattern: engine-\*\n\s+path: engines\/dist\n\s+merge-multiple: true/);
-  assert.match(yaml, /for package in engines\/dist\/\*\/; do\n\s+npm pack "\.\/\$package" --pack-destination dist\/release/);
+  assert.match(
+    yaml,
+    /for package in engines\/dist\/\*\/; do\n\s+npm pack "\.\/\$package" --pack-destination dist\/release/,
+  );
   // The packages of the desktop client and their signed description stand in the same list, where there are any.
-  assert.match(yaml, /sha256sum .* \*\.tgz \*\.node \\\n\s+open-workspace-\*-\{macos,windows,linux\}-\* desktop\.json\* > SHA256SUMS/);
+  assert.match(
+    yaml,
+    /sha256sum .* \*\.tgz \*\.node \\\n\s+open-workspace-\*-\{macos,windows,linux\}-\* desktop\.json\* > SHA256SUMS/,
+  );
   assert.match(yaml, /dist\/release\/open-workspace-\*-\{macos,windows,linux\}-\* \\\n/);
 
   // Deterministic tar.gz without wall-clock gzip headers.
   assert.match(yaml, /GZIP=-n|--use-compress-program=["']gzip -n["']/);
 
   // Live signing, attestations and release upload are gated on DRY_RUN != 'true'.
-  assert.match(yaml, /DRY_RUN:\s*\$\{\{\s*github\.event_name == 'workflow_dispatch' && inputs\.dry_run == true && 'true' \|\| 'false'\s*\}\}/);
-  assert.match(yaml, /name:\s*Sign release bundle, SBOM, and checksums with Sigstore keyless OIDC\n\s+if:\s*env\.DRY_RUN != 'true'/);
+  assert.match(
+    yaml,
+    /DRY_RUN:\s*\$\{\{\s*github\.event_name == 'workflow_dispatch' && inputs\.dry_run == true && 'true' \|\| 'false'\s*\}\}/,
+  );
+  assert.match(
+    yaml,
+    /name:\s*Sign release bundle, SBOM, and checksums with Sigstore keyless OIDC\n\s+if:\s*env\.DRY_RUN != 'true'/,
+  );
   assert.match(yaml, /name:\s*Attest build provenance for release artifacts\n\s+if:\s*env\.DRY_RUN != 'true'/);
   assert.match(yaml, /name:\s*Attest CycloneDX SBOM for release artifacts\n\s+if:\s*env\.DRY_RUN != 'true'/);
-  assert.match(yaml, /name:\s*Attach release bundle, SBOM, checksums, and signatures to the GitHub Release\n\s+if:\s*env\.DRY_RUN != 'true'/);
+  assert.match(
+    yaml,
+    /name:\s*Attach release bundle, SBOM, checksums, and signatures to the GitHub Release\n\s+if:\s*env\.DRY_RUN != 'true'/,
+  );
 
   // Tag-push draft guard skips already-published releases and creates a draft release if missing.
   assert.match(yaml, /--json isDraft --jq \.isDraft/);
@@ -480,6 +551,9 @@ test(".github/workflows/release.yml validates version, isolates dry_run, prevent
   // Automatic container publishing requires a stable published release. A tag push alone is insufficient.
   const containerSection = yaml.split("container-image:")[1];
   assert.ok(containerSection, "container-image job must exist");
-  assert.match(containerSection, /github\.event_name == 'release' && needs\.release-artifacts\.outputs\.stable_v1_plus == 'true'/);
+  assert.match(
+    containerSection,
+    /github\.event_name == 'release' && needs\.release-artifacts\.outputs\.stable_v1_plus == 'true'/,
+  );
   assert.doesNotMatch(containerSection, /github\.event_name == 'push'/);
 });

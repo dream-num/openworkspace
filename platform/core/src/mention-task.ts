@@ -1,6 +1,9 @@
-import { authorizationDetailsSchema, type AuthorizationDetail } from "./grant.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
-import { taskReachSchema, type TaskReach } from "./task.ts";
+import { authorizationDetailsSchema } from "./grant.ts";
+import type { AuthorizationDetail } from "./grant.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
+import { taskReachSchema } from "./task.ts";
+import type { TaskReach } from "./task.ts";
 
 export const chatTaskStates = ["queued", "running", "waiting_for_input", "completed", "failed", "cancelled"] as const;
 export type ChatTaskState = (typeof chatTaskStates)[number];
@@ -35,14 +38,24 @@ export type MentionTask = {
 
 const id = { type: "string", minLength: 1 };
 export const mentionTaskSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["id", "workspace", "conversation", "thread", "message", "author", "connector", "files", "reach", "state"],
   properties: {
-    id, workspace: id, conversation: id, thread: id, message: id, author: id, connector: id,
-    files: { type: "array", uniqueItems: true, items: id }, reach: taskReachSchema,
-    state: { enum: chatTaskStates }, waitReason: { enum: waitReasons },
+    id,
+    workspace: id,
+    conversation: id,
+    thread: id,
+    message: id,
+    author: id,
+    connector: id,
+    files: { type: "array", uniqueItems: true, items: id },
+    reach: taskReachSchema,
+    state: { enum: chatTaskStates },
+    waitReason: { enum: waitReasons },
   },
   if: { properties: { state: { const: "waiting_for_input" } } },
+  // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
   then: { required: ["waitReason"] },
   else: { properties: { waitReason: false } },
 } as const;
@@ -65,29 +78,48 @@ export interface MentionTaskView extends Pick<MentionTask, "id" | "conversation"
 }
 
 export const mentionTaskViewSchema = {
-  type: "object", additionalProperties: false, required: ["id", "conversation", "thread", "state"],
+  type: "object",
+  additionalProperties: false,
+  required: ["id", "conversation", "thread", "state"],
   properties: {
-    id, conversation: id, thread: id, state: { enum: chatTaskStates }, author: id, canCancel: { type: "boolean" },
-    read: { type: "array", items: resourceRefSchema }, answer: { type: "string" }, question: { type: "string" },
-    ask: { type: "object", additionalProperties: false, required: ["id", "question"], properties: { id, question: id } },
-    reason: id, rule: { type: "object", additionalProperties: false, required: ["id", "level"], properties: { id, level: id } },
-    waitReason: { enum: waitReasons }, authorization_details: authorizationDetailsSchema, grantUrl: id,
+    id,
+    conversation: id,
+    thread: id,
+    state: { enum: chatTaskStates },
+    author: id,
+    canCancel: { type: "boolean" },
+    read: { type: "array", items: resourceRefSchema },
+    answer: { type: "string" },
+    question: { type: "string" },
+    ask: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "question"],
+      properties: { id, question: id },
+    },
+    reason: id,
+    rule: { type: "object", additionalProperties: false, required: ["id", "level"], properties: { id, level: id } },
+    waitReason: { enum: waitReasons },
+    authorization_details: authorizationDetailsSchema,
+    grantUrl: id,
   },
 } as const;
 
-export type MentionTaskAnswer =
-  | { id: string; answer: string }
-  | { id: string; ask: string; allow: boolean };
+export type MentionTaskAnswer = { id: string; answer: string } | { id: string; ask: string; allow: boolean };
 
 /**
  * Either `answer`, the author's reply to the agent's question, or `ask` and `allow`, their decision on one approval.
  * Said without a top-level `oneOf`, which MCP clients do not take as a tool's input; the capability refuses both at once.
  */
 export const mentionTaskAnswerSchema = {
-  type: "object", additionalProperties: false, required: ["id"],
+  type: "object",
+  additionalProperties: false,
+  required: ["id"],
   properties: {
-    id, answer: { ...id, maxLength: 4096, description: "The answer to the agent's question." },
-    ask: { ...id, description: "The approval's id, from the task's ask." }, allow: { type: "boolean", description: "Whether the asked write may be made." },
+    id,
+    answer: { ...id, maxLength: 4096, description: "The answer to the agent's question." },
+    ask: { ...id, description: "The approval's id, from the task's ask." },
+    allow: { type: "boolean", description: "Whether the asked write may be made." },
   },
   dependencies: { ask: ["allow"], allow: ["ask"] },
 } as const;

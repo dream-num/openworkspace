@@ -1,4 +1,9 @@
-import type { HiddenStarter, LabelDefinition, OrgTemplateKind, OrgTemplateStatus } from "@open-workspace/core/document-management";
+import type {
+  HiddenStarter,
+  LabelDefinition,
+  OrgTemplateKind,
+  OrgTemplateStatus,
+} from "@open-workspace/core/document-management";
 import type { StoredFileLabel } from "@open-workspace/drive-server/repository";
 import type { LibraryTypeRecord, OrgTemplateEntry, OrgTemplateRecord } from "@open-workspace/office-server/repository";
 import type { Migration } from "./migration.ts";
@@ -89,7 +94,10 @@ const library = `
 `;
 
 export const templateLibraryMigration: Migration = {
-  id: 868, name: "shared template types and scoped publication", sqlite: library, postgres: library,
+  id: 868,
+  name: "shared template types and scoped publication",
+  sqlite: library,
+  postgres: library,
 };
 
 const visibility = `
@@ -106,27 +114,40 @@ const visibility = `
 `;
 
 export const starterVisibilityMigration: Migration = {
-  id: 869, name: "scoped visibility of built-in templates", sqlite: visibility, postgres: visibility,
+  id: 869,
+  name: "scoped visibility of built-in templates",
+  sqlite: visibility,
+  postgres: visibility,
 };
 
 // Old types remain publication-only until an administrator assigns a built-in.
 const starterCategories = "ALTER TABLE office_template_types ADD COLUMN starter_ids TEXT NOT NULL DEFAULT '[]';";
 
 export const starterCategoriesMigration: Migration = {
-  id: 875, name: "assign built-in templates to scoped library categories", sqlite: starterCategories, postgres: starterCategories,
+  id: 875,
+  name: "assign built-in templates to scoped library categories",
+  sqlite: starterCategories,
+  postgres: starterCategories,
 };
 
 const starterDefaults = "ALTER TABLE office_template_types ADD COLUMN default_category TEXT;";
 
 export const starterDefaultsMigration: Migration = {
-  id: 876, name: "remember edited default template groups", sqlite: starterDefaults, postgres: starterDefaults,
+  id: 876,
+  name: "remember edited default template groups",
+  sqlite: starterDefaults,
+  postgres: starterDefaults,
 };
 
 export interface HiddenStarterRow extends Omit<HiddenStarter, "departmentId"> {
   department_id: string;
 }
-export const hiddenStarter = ({ kind, id, scope, department_id }: HiddenStarterRow): HiddenStarter =>
-  ({ kind, id, scope, ...(department_id ? { departmentId: department_id } : {}) });
+export const hiddenStarter = ({ kind, id, scope, department_id }: HiddenStarterRow): HiddenStarter => ({
+  kind,
+  id,
+  scope,
+  ...(department_id ? { departmentId: department_id } : {}),
+});
 
 export const documentManagementTables = [
   "office_hidden_starters",
@@ -153,14 +174,35 @@ export interface LabelDefinitionRow {
 }
 
 export const labelDefinitionColumns = [
-  "workspace_id", "id", "name", "description", "color", "fields_json", "rules_json", "state", "version",
-  "created_at", "created_by", "updated_at", "updated_by",
+  "workspace_id",
+  "id",
+  "name",
+  "description",
+  "color",
+  "fields_json",
+  "rules_json",
+  "state",
+  "version",
+  "created_at",
+  "created_by",
+  "updated_at",
+  "updated_by",
 ] as const;
 
 export const labelDefinitionValues = (workspace: string, def: LabelDefinition) => [
-  workspace, def.id, def.name, def.description, def.color ?? null, JSON.stringify(def.fields),
+  workspace,
+  def.id,
+  def.name,
+  def.description,
+  def.color ?? null,
+  JSON.stringify(def.fields),
   def.rules ? JSON.stringify(def.rules) : null,
-  def.state, def.version, def.createdAt, def.createdBy, def.updatedAt, def.updatedBy,
+  def.state,
+  def.version,
+  def.createdAt,
+  def.createdBy,
+  def.updatedAt,
+  def.updatedBy,
 ];
 
 export const labelDefinitionFromRow = (row: LabelDefinitionRow): LabelDefinition => ({
@@ -178,7 +220,11 @@ export const labelDefinitionFromRow = (row: LabelDefinitionRow): LabelDefinition
   updatedBy: row.updated_by,
 });
 
-export interface FileLabelRuleRow { file_id: string; name: string; rules_json: string }
+export interface FileLabelRuleRow {
+  file_id: string;
+  name: string;
+  rules_json: string;
+}
 
 export const fileLabelRulesQuery = (workspace: string, requested?: string) => `
   SELECT a.file_id, d.name, d.rules_json
@@ -189,7 +235,9 @@ export const fileLabelRulesQuery = (workspace: string, requested?: string) => `
   ORDER BY a.file_id, a.label_id`;
 
 export const fileLabelRuleFromRow = (row: FileLabelRuleRow) => ({
-  fileId: row.file_id, name: row.name, rules: JSON.parse(row.rules_json) as LabelDefinition["rules"],
+  fileId: row.file_id,
+  name: row.name,
+  rules: JSON.parse(row.rules_json) as LabelDefinition["rules"],
 });
 
 export interface FileLabelRow {
@@ -201,10 +249,22 @@ export interface FileLabelRow {
   updated_by: string;
 }
 
-export const fileLabelColumns = ["workspace_id", "file_id", "label_id", "values_json", "updated_at", "updated_by"] as const;
+export const fileLabelColumns = [
+  "workspace_id",
+  "file_id",
+  "label_id",
+  "values_json",
+  "updated_at",
+  "updated_by",
+] as const;
 
 export const fileLabelValues = (workspace: string, record: StoredFileLabel) => [
-  workspace, record.fileId, record.labelId, JSON.stringify(record.values), record.updatedAt, record.updatedBy,
+  workspace,
+  record.fileId,
+  record.labelId,
+  JSON.stringify(record.values),
+  record.updatedAt,
+  record.updatedBy,
 ];
 
 export const fileLabelFromRow = (row: FileLabelRow): StoredFileLabel => ({
@@ -230,14 +290,29 @@ export interface LibraryTypeRow {
 }
 
 export const templateTypeValues = (type: LibraryTypeRecord) => [
-  type.id, type.workspace, type.kind, type.name, type.scope, type.departmentId ?? null, type.position, Number(type.archived), type.version, JSON.stringify(type.starterIds ?? []),
+  type.id,
+  type.workspace,
+  type.kind,
+  type.name,
+  type.scope,
+  type.departmentId ?? null,
+  type.position,
+  Number(type.archived),
+  type.version,
+  JSON.stringify(type.starterIds ?? []),
   type.defaultCategory ?? null,
 ];
 
 export const templateTypeFromRow = (row: LibraryTypeRow): LibraryTypeRecord => ({
-  id: row.id, workspace: row.workspace_id, kind: row.kind, name: row.name, scope: row.scope,
+  id: row.id,
+  workspace: row.workspace_id,
+  kind: row.kind,
+  name: row.name,
+  scope: row.scope,
   ...(row.department_id ? { departmentId: row.department_id } : {}),
-  position: row.position, archived: Boolean(row.archived), version: row.version,
+  position: row.position,
+  archived: Boolean(row.archived),
+  version: row.version,
   ...(row.starter_ids !== "[]" ? { starterIds: JSON.parse(row.starter_ids) } : {}),
   ...(row.default_category ? { defaultCategory: row.default_category } : {}),
 });
@@ -264,20 +339,50 @@ export interface OrgTemplateRow {
 }
 
 export const orgTemplateColumns = [
-  "workspace_id", "id", "kind", "title", "description", "category", "source_file_id",
-  "snapshot_json", "preview", "status", "version", "created_at", "created_by", "updated_at", "updated_by", "type_id",
+  "workspace_id",
+  "id",
+  "kind",
+  "title",
+  "description",
+  "category",
+  "source_file_id",
+  "snapshot_json",
+  "preview",
+  "status",
+  "version",
+  "created_at",
+  "created_by",
+  "updated_at",
+  "updated_by",
+  "type_id",
 ] as const;
 
 /** What a list of templates reads: everything but the content, which carries its pictures inline. */
 export const orgTemplateEntryColumns = orgTemplateColumns.filter((column) => column !== "snapshot_json");
 
 export const orgTemplateValues = (record: OrgTemplateRecord) => [
-  record.workspace, record.id, record.kind, record.title, record.description, record.category,
-  record.sourceFileId ?? null, JSON.stringify(record.snapshot), record.preview, record.status,
-  record.version, record.createdAt, record.createdBy, record.updatedAt, record.updatedBy, record.typeId ?? null,
+  record.workspace,
+  record.id,
+  record.kind,
+  record.title,
+  record.description,
+  record.category,
+  record.sourceFileId ?? null,
+  JSON.stringify(record.snapshot),
+  record.preview,
+  record.status,
+  record.version,
+  record.createdAt,
+  record.createdBy,
+  record.updatedAt,
+  record.updatedBy,
+  record.typeId ?? null,
 ];
 
-export const orgTemplateFromRow = (row: OrgTemplateRow): OrgTemplateRecord => ({ ...orgTemplateEntryFromRow(row), snapshot: JSON.parse(row.snapshot_json) });
+export const orgTemplateFromRow = (row: OrgTemplateRow): OrgTemplateRecord => ({
+  ...orgTemplateEntryFromRow(row),
+  snapshot: JSON.parse(row.snapshot_json),
+});
 
 export const orgTemplateEntryFromRow = (row: Omit<OrgTemplateRow, "snapshot_json">): OrgTemplateEntry => ({
   workspace: row.workspace_id,

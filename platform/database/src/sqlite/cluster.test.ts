@@ -14,18 +14,22 @@ test("sqlite: a process that says again what it serves stays in the roster meanw
   const roles = database.prepare("SELECT role FROM cluster_endpoints ORDER BY role");
   const roster: string[] = [];
   // Another process of the machine may read the roster after any statement.
-  const watched = { prepare(text: string) {
-    const statement = database.prepare(text);
-    return new Proxy(statement, { get(target, name) {
-      const value = Reflect.get(target, name, target);
-      if (typeof value !== "function") return value;
-      return (...input: never[]) => {
-        const answer = value.apply(target, input);
-        if (name === "run") roster.push((roles.all() as { role: string }[]).map((row) => row.role).join(", "));
-        return answer;
-      };
-    } });
-  } } as unknown as SqliteDatabase;
+  const watched = {
+    prepare(text: string) {
+      const statement = database.prepare(text);
+      return new Proxy(statement, {
+        get(target, name) {
+          const value = Reflect.get(target, name, target);
+          if (typeof value !== "function") return value;
+          return (...input: never[]) => {
+            const answer = value.apply(target, input);
+            if (name === "run") roster.push((roles.all() as { role: string }[]).map((row) => row.role).join(", "));
+            return answer;
+          };
+        },
+      });
+    },
+  } as unknown as SqliteDatabase;
   const store = sqliteCluster(watched);
   const entries = (["api", "collab"] as const).map((role) => ({ role, address: "10.0.0.1:3010" }));
   await store.serve("n1", "p1", entries, "ready", 10, 0);

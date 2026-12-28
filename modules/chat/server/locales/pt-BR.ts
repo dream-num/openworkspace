@@ -1,16 +1,23 @@
 export default {
-  "chat.agentDisputed.body": "Um membro marcou uma resposta do agente do espaço como incorreta. Faça a correção na conversa e marque a resposta como corrigida.",
+  "chat.agentDisputed.body":
+    "Um membro marcou uma resposta do agente do espaço como incorreta. Faça a correção na conversa e marque a resposta como corrigida.",
   "chat.agentDisputed.title": "A resposta de um agente foi contestada",
-  "chat.agentFlag.body": "O agente do espaço sinalizou uma mensagem para os administradores verificarem se ela segue as regras do espaço.",
+  "chat.agentFlag.body":
+    "O agente do espaço sinalizou uma mensagem para os administradores verificarem se ela segue as regras do espaço.",
   "chat.agentFlag.title": "Uma mensagem pode violar uma regra do espaço",
-  "chat.agentInactive.body": "O agente do espaço encontrou membros inativos para os administradores analisarem. Total: {count, number}.",
+  "chat.agentInactive.body":
+    "O agente do espaço encontrou membros inativos para os administradores analisarem. Total: {count, number}.",
   "chat.agentInactive.title": "Membros inativos do espaço para analisar",
-  "chat.agentLimit.body": "O agente atingiu o limite de publicações autônomas no espaço. As perguntas pendentes ficaram para os membros responderem.",
+  "chat.agentLimit.body":
+    "O agente atingiu o limite de publicações autônomas no espaço. As perguntas pendentes ficaram para os membros responderem.",
   "chat.agentLimit.title": "O agente do espaço parou de responder temporariamente",
-  "chat.agentStopped.appointerLeft": "{agent} não atua mais no espaço porque a pessoa que o designou saiu ou deixou de ser administradora. Outro administrador pode designar um agente.",
-  "chat.agentStopped.expired": "A designação de {agent} para o espaço expirou. Um administrador pode designar um agente novamente.",
+  "chat.agentStopped.appointerLeft":
+    "{agent} não atua mais no espaço porque a pessoa que o designou saiu ou deixou de ser administradora. Outro administrador pode designar um agente.",
+  "chat.agentStopped.expired":
+    "A designação de {agent} para o espaço expirou. Um administrador pode designar um agente novamente.",
   "chat.agentStopped.other": "{agent} não atua mais no espaço. Um administrador pode designar um agente novamente.",
-  "chat.agentStopped.stopped": "{agent} foi interrompido e não atua mais no espaço. Um administrador pode designar um agente novamente.",
+  "chat.agentStopped.stopped":
+    "{agent} foi interrompido e não atua mais no espaço. Um administrador pode designar um agente novamente.",
   "chat.agentStopped.title": "O agente de um espaço foi interrompido",
   "chat.answer.cannot": "Não posso responder aqui porque nem todos neste espaço podem ler as fontes necessárias.",
   "chat.answer.duplicate": "Esta pergunta já foi feita e discutida: {link}",
@@ -43,7 +50,8 @@ export default {
   "chat.conclusion.decision": "Decisão: {decision}",
   "chat.conclusion.heading": "Conclusão",
   "chat.conclusion.outcome": "Resultado: {outcome}",
-  "chat.decisionLog.card": "O registro do espaço inclui a data, quem decidiu e a conversa de cada decisão. Os membros podem editá-lo.",
+  "chat.decisionLog.card":
+    "O registro do espaço inclui a data, quem decidiu e a conversa de cada decisão. Os membros podem editá-lo.",
   "chat.decisionLog.entry": "{date} · {decision}{hasAuthor, select, yes { · Decisão de {by}} other {}} · {link}",
   "chat.decisionLog.title": "Registro de decisões · {space}",
   "chat.digest.daily": "Resumo diário · {period}",
@@ -54,7 +62,8 @@ export default {
   "chat.digest.weekly": "Resumo semanal · {period}",
   "chat.digestReady.body": "Abra o espaço para ler o resumo do agente. Só você pode vê-lo.",
   "chat.digestReady.title": "O resumo do espaço está pronto",
-  "chat.faqProposed.body": "O agente do espaço sugere adicionar uma conversa resolvida às perguntas frequentes. Aceite ou remova a sugestão nas configurações do agente do espaço.",
+  "chat.faqProposed.body":
+    "O agente do espaço sugere adicionar uma conversa resolvida às perguntas frequentes. Aceite ou remova a sugestão nas configurações do agente do espaço.",
   "chat.faqProposed.title": "Uma pergunta frequente foi sugerida",
   "chat.meeting.actions": "Itens de ação:",
   "chat.meeting.agenda": "Pauta:\n{agenda}",
@@ -67,9 +76,11 @@ export default {
   "chat.meeting.minutesTitle": "Ata · {title}",
   "chat.meeting.next": "Revisar as questões em aberto da conversa e definir os próximos passos",
   "chat.meeting.noHighlights": "A ata da reunião está disponível abaixo.",
-  "chat.meeting.noSlots": "Não há horários livres em comum no expediente de todos nesse período. Amplie o período ou reduza a duração.",
+  "chat.meeting.noSlots":
+    "Não há horários livres em comum no expediente de todos nesse período. Amplie o período ou reduza a duração.",
   "chat.meeting.now": "“{title}” começa agora.",
-  "chat.meeting.poll": "Horários propostos para “{title}” ({minutes, number} min). Vote nos que funcionam para você para que o organizador possa confirmar:",
+  "chat.meeting.poll":
+    "Horários propostos para “{title}” ({minutes, number} min). Vote nos que funcionam para você para que o organizador possa confirmar:",
   "chat.meeting.reminder": "Lembrete: “{title}” começa em {minutes, plural, one {# minuto} other {# minutos}}.",
   "chat.poll.anonymousTotal": "Votantes na enquete anônima: {count, number}",
   "chat.poll.closed": "**Enquete encerrada**: {question}",
@@ -99,7 +110,8 @@ export default {
   "chat.secretary.send": "Enviar resposta de {name} para {destination}",
   "chat.secretary.single": "Escolha única",
   "chat.secretary.survey": "Iniciar uma pesquisa de {name} em {destination}",
-  "chat.server.notConfigured": "Não há servidor de mensagens para o chat desta organização. Um administrador pode configurá-lo em Administração › Apps › Chat.",
+  "chat.server.notConfigured":
+    "Não há servidor de mensagens para o chat desta organização. Um administrador pode configurá-lo em Administração › Apps › Chat.",
   "chat.spaceAgent.defaultName": "Assistente do grupo",
   "chat.standup.blockerQuestion": "Há algum impedimento?",
   "chat.standup.blockers": "**Impedimentos**",
@@ -116,7 +128,8 @@ export default {
   "chat.summary.attachment": "O acesso a um anexo mudou durante a criação do resumo. Solicite de novo.",
   "chat.summary.conversation": "O resumo de conversas requer o serviço de modelos de IA, indisponível neste servidor.",
   "chat.summary.digest": "Os resumos requerem o serviço de modelos de IA, indisponível neste servidor.",
-  "chat.summary.duty": "O agente deste espaço não faz resumos. Um gerente pode ativá-los nas configurações do agente do espaço.",
+  "chat.summary.duty":
+    "O agente deste espaço não faz resumos. Um gerente pode ativá-los nas configurações do agente do espaço.",
   "chat.summary.encrypted": "O servidor não pode resumir conversas criptografadas.",
   "chat.summary.ephemeral": "O servidor não pode resumir conversas temporárias.",
   "chat.summary.file": "Seu acesso a um anexo mudou durante a criação do resumo das novidades. Solicite de novo.",
@@ -137,7 +150,8 @@ export default {
   "chat.tasks.finish": "Ao terminar, reaja com ✅ ou responda “{reply}”.",
   "chat.tasks.late": "Lembrete para {mention}: o prazo de “{title}” já passou.",
   "chat.tasks.overdue": "Em atraso",
-  "chat.tasks.proposed": "Propus “{title}” para {owner}. Quando {owner} confirmar, a tarefa aparecerá no quadro de tarefas deste espaço.",
+  "chat.tasks.proposed":
+    "Propus “{title}” para {owner}. Quando {owner} confirmar, a tarefa aparecerá no quadro de tarefas deste espaço.",
   "chat.tasks.reply": "concluído",
   "chat.tasks.weekly": "Tarefas em aberto · {period}",
   "chat.todoReminder.before": "Lembrete: o prazo de “{title}” está próximo",

@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { MountedAvatar } from "open-bot-avatar/dom";
-import { agentArtworkSrc } from "@open-workspace/core/agent-face";
 import type { AgentFace, FaceMood, FaceState } from "@open-workspace/copilot-contracts";
+import { agentArtworkSrc } from "@open-workspace/core/agent-face";
+import type { MountedAvatar } from "open-bot-avatar/dom";
+import { useLayoutEffect, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type * as FaceLiveModule from "./face-live";
 import { facePresentation } from "./face-ribbons";
+import type * as FaceStillModule from "./face-still";
 import "./face.css";
 
 export type { FaceState } from "@open-workspace/copilot-contracts";
@@ -31,15 +33,15 @@ export interface FaceProps {
   label: string;
 }
 
-type StillEngine = typeof import("./face-still");
-type LiveEngine = typeof import("./face-live");
+type StillEngine = typeof FaceStillModule;
+type LiveEngine = typeof FaceLiveModule;
 // Loaded once for the page, shared by every face on it.
 let stillEngine: StillEngine | undefined;
 let liveEngine: LiveEngine | undefined;
 let stillLoading: Promise<StillEngine> | undefined;
 let liveLoading: Promise<LiveEngine> | undefined;
-const loadStill = () => stillLoading ??= import("./face-still").then((engine) => (stillEngine = engine));
-const loadLive = () => liveLoading ??= import("./face-live").then((engine) => (liveEngine = engine));
+const loadStill = () => (stillLoading ??= import("./face-still").then((engine) => (stillEngine = engine)));
+const loadLive = () => (liveLoading ??= import("./face-live").then((engine) => (liveEngine = engine)));
 
 const LESS_MOTION = "(prefers-reduced-motion: reduce)";
 const lessMotion = () => typeof matchMedia === "function" && matchMedia(LESS_MOTION).matches;
@@ -50,7 +52,16 @@ function onMotionChange(changed: () => void) {
   return () => query.removeEventListener("change", changed);
 }
 
-export function AgentFaceView({ face, seed, state = "idle", mood = "neutral", size = 40, still = false, menu = false, label }: FaceProps) {
+export function AgentFaceView({
+  face,
+  seed,
+  state = "idle",
+  mood = "neutral",
+  size = 40,
+  still = false,
+  menu = false,
+  label,
+}: FaceProps) {
   const reduced = useSyncExternalStore(onMotionChange, lessMotion, () => false);
   const [engines, setEngines] = useState({ still: stillEngine, live: liveEngine });
   const [failed, setFailed] = useState(false);
@@ -63,9 +74,23 @@ export function AgentFaceView({ face, seed, state = "idle", mood = "neutral", si
   const picture = src !== failedImage ? src : undefined;
   useEffect(() => {
     let gone = false;
-    if (!picture && !engines.still) void loadStill().then((engine) => { if (!gone) setEngines((now) => ({ ...now, still: engine })); }, () => undefined);
-    if (!isStill && !engines.live) void loadLive().then((engine) => { if (!gone) setEngines((now) => ({ ...now, live: engine })); }, () => undefined);
-    return () => { gone = true; };
+    if (!picture && !engines.still)
+      void loadStill().then(
+        (engine) => {
+          if (!gone) setEngines((now) => ({ ...now, still: engine }));
+        },
+        () => undefined,
+      );
+    if (!isStill && !engines.live)
+      void loadLive().then(
+        (engine) => {
+          if (!gone) setEngines((now) => ({ ...now, live: engine }));
+        },
+        () => undefined,
+      );
+    return () => {
+      gone = true;
+    };
   }, [isStill, picture]);
 
   useEffect(() => {
@@ -84,7 +109,11 @@ export function AgentFaceView({ face, seed, state = "idle", mood = "neutral", si
     const control = root.current?.closest("a, button");
     if (!control) return;
     const onFocus = () => {
-      try { setFocused(control.matches(":focus-visible")); } catch { setFocused(true); }
+      try {
+        setFocused(control.matches(":focus-visible"));
+      } catch {
+        setFocused(true);
+      }
     };
     const onBlur = () => setFocused(false);
     control.addEventListener("focus", onFocus);
@@ -101,36 +130,85 @@ export function AgentFaceView({ face, seed, state = "idle", mood = "neutral", si
   const mounted = useRef<MountedAvatar | null>(null);
   // The latest face, drawn state and mood, for the mount, which runs only when the living face comes or goes.
   const latest = useRef({ face, drawnState, mood });
-  latest.current = { face, drawnState, mood };
+  useLayoutEffect(() => {
+    latest.current = { face, drawnState, mood };
+  });
   useEffect(() => {
     if (!live || !host.current) return;
     try {
-      mounted.current = live.mountFace(host.current, latest.current.face, latest.current.drawnState, latest.current.mood);
+      mounted.current = live.mountFace(
+        host.current,
+        latest.current.face,
+        latest.current.drawnState,
+        latest.current.mood,
+      );
     } catch {
+      // oxlint-disable-next-line react/set-state-in-effect -- Switch to the still avatar only if the external renderer fails during mount or update.
       setFailed(true);
       return;
     }
-    return () => { mounted.current?.destroy(); mounted.current = null; };
+    return () => {
+      mounted.current?.destroy();
+      mounted.current = null;
+    };
   }, [live]);
   useEffect(() => {
-    try { if (live) mounted.current?.update(live.optionsOf(face, drawnState, mood)); } catch { setFailed(true); }
+    try {
+      if (live) mounted.current?.update(live.optionsOf(face, drawnState, mood));
+    } catch {
+      // oxlint-disable-next-line react/set-state-in-effect -- Switch to the still avatar only if the external renderer fails during mount or update.
+      setFailed(true);
+    }
   }, [live, face.shape, face.color, face.eyes, drawnState, mood]);
 
   const svg = !picture && !live && engines.still ? engines.still.drawStill(face, drawnState, mood) : "";
-  return <span ref={root} className="cp-face" role="img" aria-label={label} style={{ width: size, height: size }}
-    data-shape={face.shape} data-state={state} data-ribbons={ribbons} data-mood={mood} data-still={isStill || undefined} data-seed={seed}
-    onPointerEnter={(event) => { if (!restingMenu && event.pointerType !== "touch") setHovered(true); }}
-    onPointerMove={restingMenu && !hovered ? (event) => {
-      // Scrolling an entry under a stationary pointer also sends pointerenter.
-      if (event.pointerType !== "touch" && (event.movementX || event.movementY)) setHovered(true);
-    } : undefined}
-    onPointerLeave={() => setHovered(false)}
-    onPointerCancel={() => setHovered(false)}
-    onFocus={() => setFocused(true)}
-    onBlur={() => setFocused(false)}>
-    {picture && <img className="cp-face-picture" src={picture} alt="" draggable={false} onError={() => setFailedImage(picture)}/>}
-    {live
-      ? <span ref={host} key="live" className="cp-face-live" aria-hidden="true"/>
-      : !picture && <span key="still" className="cp-face-still" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }}/>}
-  </span>;
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Pointer motion animates the avatar and does not activate a control.
+    <span
+      ref={root}
+      className="cp-face"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The avatar combines canvas animation and a still image under one accessible name.
+      role="img"
+      aria-label={label}
+      style={{ width: size, height: size }}
+      data-shape={face.shape}
+      data-state={state}
+      data-ribbons={ribbons}
+      data-mood={mood}
+      data-still={isStill || undefined}
+      data-seed={seed}
+      onPointerEnter={(event) => {
+        if (!restingMenu && event.pointerType !== "touch") setHovered(true);
+      }}
+      onPointerMove={
+        restingMenu && !hovered
+          ? (event) => {
+              // Scrolling an entry under a stationary pointer also sends pointerenter.
+              if (event.pointerType !== "touch" && (event.movementX || event.movementY)) setHovered(true);
+            }
+          : undefined
+      }
+      onPointerLeave={() => setHovered(false)}
+      onPointerCancel={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+    >
+      {picture && (
+        <img
+          className="cp-face-picture"
+          src={picture}
+          alt=""
+          draggable={false}
+          onError={() => setFailedImage(picture)}
+        />
+      )}
+      {live ? (
+        <span ref={host} key="live" className="cp-face-live" aria-hidden="true" />
+      ) : (
+        !picture && (
+          <span key="still" className="cp-face-still" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
+        )
+      )}
+    </span>
+  );
 }

@@ -1,6 +1,8 @@
 import type { JsonSchema } from "./capability.ts";
-import { workspaceRoles, type WorkspaceRole } from "./organization.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
+import { workspaceRoles } from "./organization.ts";
+import type { WorkspaceRole } from "./organization.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
 
 /*
  * Audience safety (AX2; requirements-agent-host, AGH-010 to AGH-013; docs/design/agent-host.md, section 9): in a shared place, a call or a Chat conversation, an
@@ -23,7 +25,10 @@ export const audiencePlaces = ["rtc.call", "chat.conversation"] as const;
 export type AudiencePlaceType = (typeof audiencePlaces)[number];
 
 /** Someone present in a shared place, with their role in the organization now. */
-export interface AudiencePrincipal { id: string; role: WorkspaceRole }
+export interface AudiencePrincipal {
+  id: string;
+  role: WorkspaceRole;
+}
 
 export interface Audience {
   workspace: string;
@@ -62,40 +67,61 @@ export const AUDIENCE_DEFAULTS = {
 } as const;
 
 /** The guests among the people present: those whose role in the organization is `guest`. */
-export const audienceGuests = (audience: Pick<Audience, "principals">) => audience.principals.filter((principal) => principal.role === "guest");
+export const audienceGuests = (audience: Pick<Audience, "principals">) =>
+  audience.principals.filter((principal) => principal.role === "guest");
 
 /** How many single access checks a full check of these candidates is: one per principal and candidate. */
-export const audienceChecks = (audience: Pick<Audience, "principals">, candidates: number) => audience.principals.length * Math.max(0, candidates);
+export const audienceChecks = (audience: Pick<Audience, "principals">, candidates: number) =>
+  audience.principals.length * Math.max(0, candidates);
 
 /** The sources everyone may read, in the order they were asked. */
-export const readableByAll = (verdicts: readonly AudienceVerdict[]) => verdicts.filter((verdict) => verdict.readable).map((verdict) => verdict.resource);
+export const readableByAll = (verdicts: readonly AudienceVerdict[]) =>
+  verdicts.filter((verdict) => verdict.readable).map((verdict) => verdict.resource);
 
 /**
  * Whether an answer made from these verdicts may be given to the place: every source it was made from readable, and
  * the audience still the one they were checked for.
  */
-export function audienceStill(checked: { revision: string; verdicts: readonly AudienceVerdict[] }, now: Pick<Audience, "revision">): boolean {
+export function audienceStill(
+  checked: { revision: string; verdicts: readonly AudienceVerdict[] },
+  now: Pick<Audience, "revision">,
+): boolean {
   return checked.revision === now.revision && checked.verdicts.every((verdict) => verdict.readable);
 }
 
 const id = { type: "string", minLength: 1, maxLength: 200 } as const;
 
 export const audienceSchema = {
-  type: "object", required: ["workspace", "place", "revision", "principals"], additionalProperties: false,
+  type: "object",
+  required: ["workspace", "place", "revision", "principals"],
+  additionalProperties: false,
   properties: {
     workspace: id,
-    place: { type: "object", required: ["type", "id"], additionalProperties: false, properties: { type: { enum: [...audiencePlaces] }, id } },
+    place: {
+      type: "object",
+      required: ["type", "id"],
+      additionalProperties: false,
+      properties: { type: { enum: [...audiencePlaces] }, id },
+    },
     revision: { ...id, description: "Different whenever the people present differ." },
     principals: {
-      type: "array", maxItems: AUDIENCE_DEFAULTS.principals,
-      items: { type: "object", required: ["id", "role"], additionalProperties: false, properties: { id, role: { enum: [...workspaceRoles] } } },
+      type: "array",
+      maxItems: AUDIENCE_DEFAULTS.principals,
+      items: {
+        type: "object",
+        required: ["id", "role"],
+        additionalProperties: false,
+        properties: { id, role: { enum: [...workspaceRoles] } },
+      },
     },
   },
 } as const satisfies JsonSchema;
 
 /** A verdict names the source and the kind of reason, never a person. */
 export const audienceVerdictSchema = {
-  type: "object", required: ["resource", "readable"], additionalProperties: false,
+  type: "object",
+  required: ["resource", "readable"],
+  additionalProperties: false,
   properties: {
     resource: resourceRefSchema,
     readable: { type: "boolean", description: "Whether everyone present may read the source now." },

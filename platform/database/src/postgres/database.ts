@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { setTimeout as sleep } from "node:timers/promises";
-import pg from "pg";
-import { checkingLiveCredentials } from "@open-workspace/server-core/identity";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { checkingLiveCredentials } from "@open-workspace/server-core/identity";
+import pg from "pg";
 import type { Migration } from "../schema/migration.ts";
 
 /*
@@ -21,7 +21,12 @@ import type { Migration } from "../schema/migration.ts";
 
 /** A BIGINT, such as a time in milliseconds, comes back as a number: every value the workspace keeps fits. */
 const INT8 = 20;
-const types = { getTypeParser: ((oid: number, format?: "text" | "binary") => oid === INT8 && format !== "binary" ? Number : pg.types.getTypeParser(oid, format as "text")) as typeof pg.types.getTypeParser };
+const types = {
+  getTypeParser: ((oid: number, format?: "text" | "binary") =>
+    oid === INT8 && format !== "binary"
+      ? Number
+      : pg.types.getTypeParser(oid, format as "text")) as typeof pg.types.getTypeParser,
+};
 
 /** Any number will do, as long as nothing else in this database takes the same advisory locks. */
 const MIGRATING = 7_317_001;
@@ -50,12 +55,25 @@ const unreachable = (cause: unknown, message = "The database cannot be reached j
   Object.assign(new WorkspaceError("unavailable", message, { retryable: true, retryAfter: 1 }), { cause });
 
 const lostCodes = new Set(["57P01", "57P02", "57P03", "08000", "08001", "08003", "08004", "08006", "53300", "25006"]);
-const lostErrnos = new Set(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "EPIPE", "EHOSTUNREACH", "ENETUNREACH", "EAI_AGAIN"]);
+const lostErrnos = new Set([
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "EPIPE",
+  "EHOSTUNREACH",
+  "ENETUNREACH",
+  "EAI_AGAIN",
+]);
 /** The connection to the primary is gone, or what answers is a standby that may not write: a failover, most likely. */
 export function lostPrimary(error: unknown): boolean {
   const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
   if (typeof code === "string" && (lostCodes.has(code) || lostErrnos.has(code))) return true;
-  return typeof message === "string" && /Connection terminated|connection error|timeout exceeded when trying to connect|Connection ended|not queryable/i.test(message);
+  return (
+    typeof message === "string" &&
+    /Connection terminated|connection error|timeout exceeded when trying to connect|Connection ended|not queryable/i.test(
+      message,
+    )
+  );
 }
 /** A standby answered: refused before anything was done. */
 const readOnly = (error: unknown) => (error as { code?: unknown })?.code === "25006";
@@ -64,7 +82,11 @@ const stopped = (error: unknown) => ["40P01", "40001"].includes((error as { code
 
 /** A refusal callers can act on, for a statement's failure that only a later attempt can mend. */
 function translated(error: unknown): unknown {
-  if (stopped(error)) return unreachable(error, "This change waited for another that waited for it, and was stopped without being kept. Try again.");
+  if (stopped(error))
+    return unreachable(
+      error,
+      "This change waited for another that waited for it, and was stopped without being kept. Try again.",
+    );
   if (lostPrimary(error)) return unreachable(error);
   return error;
 }
@@ -124,7 +146,10 @@ async function connectBy(pool: pg.Pool, deadline: number): Promise<pg.PoolClient
   for (let pause = 100; ; pause = Math.min(pause * 2, 2_000)) {
     try {
       const client = await pool.connect();
-      if (!heard.has(client)) { heard.add(client); client.on("error", ignore); }
+      if (!heard.has(client)) {
+        heard.add(client);
+        client.on("error", ignore);
+      }
       return client;
     } catch (error) {
       if (!lostPrimary(error) || performance.now() >= deadline) throw lostPrimary(error) ? unreachable(error) : error;
@@ -136,8 +161,10 @@ async function connectBy(pool: pg.Pool, deadline: number): Promise<pg.PoolClient
 /** The connection could not be had, or was found dead before the statement went: nothing was sent. */
 const unsent = (error: unknown) => {
   const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
-  return (typeof code === "string" && (lostErrnos.has(code) || code === "57P03" || code === "53300"))
-    || (typeof message === "string" && /timeout exceeded when trying to connect|not queryable/i.test(message));
+  return (
+    (typeof code === "string" && (lostErrnos.has(code) || code === "57P03" || code === "53300")) ||
+    (typeof message === "string" && /timeout exceeded when trying to connect|not queryable/i.test(message))
+  );
 };
 
 /**
@@ -193,17 +220,28 @@ export function compareReleases(left: string, right: string): number {
  */
 async function checkRemovals(client: pg.PoolClient, step: Migration, self: string | undefined) {
   if (!step.removes) return;
-  const roster = (await client.query<{ found: string | null }>("SELECT to_regclass('cluster_nodes')::text AS found")).rows[0].found;
+  const roster = (await client.query<{ found: string | null }>("SELECT to_regclass('cluster_nodes')::text AS found"))
+    .rows[0].found;
   if (!roster) return;
-  const nodes = (await client.query<{ id: string; name: string; version: string }>(
-    "SELECT id, name, version FROM cluster_nodes WHERE state IN ('active', 'draining') AND id <> $1", [self ?? ""])).rows;
+  const nodes = (
+    await client.query<{ id: string; name: string; version: string }>(
+      "SELECT id, name, version FROM cluster_nodes WHERE state IN ('active', 'draining') AND id <> $1",
+      [self ?? ""],
+    )
+  ).rows;
   const behind = nodes.filter((node) => compareReleases(node.version, step.removes!.since) < 0);
   if (behind.length) {
-    throw new Error(`Step ${step.id} (${step.name}) removes what releases before ${step.removes.since} still read, and ${behind.map((node) => `${node.name} runs ${node.version}`).join(", ")}. Upgrade or remove ${behind.length === 1 ? "that machine" : "those machines"} first, then start this one again.`);
+    throw new Error(
+      `Step ${step.id} (${step.name}) removes what releases before ${step.removes.since} still read, and ${behind.map((node) => `${node.name} runs ${node.version}`).join(", ")}. Upgrade or remove ${behind.length === 1 ? "that machine" : "those machines"} first, then start this one again.`,
+    );
   }
 }
 
-export async function openPostgres(url: string, migrations: Migration[], options: PostgresOptions = {}): Promise<PostgresDatabase> {
+export async function openPostgres(
+  url: string,
+  migrations: Migration[],
+  options: PostgresOptions = {},
+): Promise<PostgresDatabase> {
   const budget = options.max ?? 10;
   const reserved = options.liveDelivery && budget >= 4 ? Math.floor(budget / 3) : 0;
   const max = budget - reserved;
@@ -211,7 +249,14 @@ export async function openPostgres(url: string, migrations: Migration[], options
   const unnamedParts = options.unnamedParts ?? "refuse";
   // Bounded, and nothing kept on a connection between transactions: a connection is dropped after a while, so that
   // one to a primary that was replaced does not live on, and one that does not answer is given up.
-  const settings = { types, max, connectionTimeoutMillis: 10_000, idleTimeoutMillis: 30_000, maxLifetimeSeconds: 30 * 60, keepAlive: true };
+  const settings = {
+    types,
+    max,
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
+    maxLifetimeSeconds: 30 * 60,
+    keepAlive: true,
+  };
   const pool = new pg.Pool({ connectionString: url, ...settings });
   // A connection the server dropped is taken out of the pool; the error is not the process's end.
   pool.on("error", () => {});
@@ -221,13 +266,21 @@ export async function openPostgres(url: string, migrations: Migration[], options
       await client.query("BEGIN");
       await client.query("SELECT pg_advisory_xact_lock($1)", [MIGRATING]);
       await options.beforeMigrate?.(client);
-      await client.query("CREATE TABLE IF NOT EXISTS schema_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at BIGINT NOT NULL)");
-      const applied = new Set((await client.query<{ id: number }>("SELECT id FROM schema_migrations")).rows.map((row) => row.id));
+      await client.query(
+        "CREATE TABLE IF NOT EXISTS schema_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at BIGINT NOT NULL)",
+      );
+      const applied = new Set(
+        (await client.query<{ id: number }>("SELECT id FROM schema_migrations")).rows.map((row) => row.id),
+      );
       for (const step of [...migrations].sort((left, right) => left.id - right.id)) {
         if (applied.has(step.id)) continue;
         await checkRemovals(client, step, options.self);
         await client.query(step.postgres);
-        await client.query("INSERT INTO schema_migrations (id, name, applied_at) VALUES ($1, $2, $3)", [step.id, step.name, Date.now()]);
+        await client.query("INSERT INTO schema_migrations (id, name, applied_at) VALUES ($1, $2, $3)", [
+          step.id,
+          step.name,
+          Date.now(),
+        ]);
       }
       await client.query("COMMIT");
     } catch (error) {
@@ -240,26 +293,30 @@ export async function openPostgres(url: string, migrations: Migration[], options
     await pool.end();
     throw error;
   }
-  const replica = options.replica ? new pg.Pool({ connectionString: options.replica, ...settings, connectionTimeoutMillis: 2_000 }) : undefined;
+  const replica = options.replica
+    ? new pg.Pool({ connectionString: options.replica, ...settings, connectionTimeoutMillis: 2_000 })
+    : undefined;
   replica?.on("error", () => {});
   const deliveryPool = reserved ? new pg.Pool({ connectionString: url, ...settings, max: reserved }) : undefined;
   deliveryPool?.on("error", () => {});
   const primary = waiting(pool, failoverWait, deliveryPool);
   // A replica that failed is left alone for a while, and its reads are the primary's meanwhile.
   let replicaRestsUntil = 0;
-  const late: Queryable = !replica ? primary : {
-    async query(text: string, values?: unknown[]) {
-      if (Date.now() >= replicaRestsUntil) {
-        try {
-          return await replica.query(text, values);
-        } catch (error) {
-          if (!lostPrimary(error)) throw error;
-          replicaRestsUntil = Date.now() + 30_000;
-        }
-      }
-      return primary.query(text, values);
-    },
-  } as Queryable;
+  const late: Queryable = !replica
+    ? primary
+    : ({
+        async query(text: string, values?: unknown[]) {
+          if (Date.now() >= replicaRestsUntil) {
+            try {
+              return await replica.query(text, values);
+            } catch (error) {
+              if (!lostPrimary(error)) throw error;
+              replicaRestsUntil = Date.now() + 30_000;
+            }
+          }
+          return primary.query(text, values);
+        },
+      } as Queryable);
   // The stores' locks order writers across processes. In this pool, leave a connection for ordinary reads instead
   // of filling every slot with transactions that wait for a lock.
   const writerLimit = Math.max(1, max - 1);
@@ -272,18 +329,25 @@ export async function openPostgres(url: string, migrations: Migration[], options
   let drained: (() => void) | undefined;
   let closing: Promise<void> | undefined;
   return {
-    kind: "postgres", pool, ...(deliveryPool ? { deliveryPool } : {}), primary, late, failoverWait, unnamedParts,
+    kind: "postgres",
+    pool,
+    ...(deliveryPool ? { deliveryPool } : {}),
+    primary,
+    late,
+    failoverWait,
+    unnamedParts,
     async withWriter(work, exclusivePart, serial) {
       if (closing) throw new Error("The PostgreSQL database is closing.");
-      const part = exclusivePart ? waitingForPart.get(exclusivePart) ?? { active: 0, waiting: [] } : undefined;
-      if (part && part.active >= (serial ? 1 : perPart)) await new Promise<void>(resolve => part.waiting.push(resolve));
+      const part = exclusivePart ? (waitingForPart.get(exclusivePart) ?? { active: 0, waiting: [] }) : undefined;
+      if (part && part.active >= (serial ? 1 : perPart))
+        await new Promise<void>((resolve) => part.waiting.push(resolve));
       else {
         if (part && exclusivePart) {
           part.active++;
           waitingForPart.set(exclusivePart, part);
         }
         if (writers < writerLimit) writers++;
-        else await new Promise<void>(resolve => queued.push(resolve));
+        else await new Promise<void>((resolve) => queued.push(resolve));
       }
       try {
         return await work();
@@ -301,8 +365,14 @@ export async function openPostgres(url: string, migrations: Migration[], options
     },
     close() {
       if (closing) return closing;
-      const finished = writers ? new Promise<void>(resolve => { drained = resolve; }) : Promise.resolve();
-      closing = finished.then(() => Promise.all([pool.end(), deliveryPool?.end(), replica?.end()])).then(() => undefined);
+      const finished = writers
+        ? new Promise<void>((resolve) => {
+            drained = resolve;
+          })
+        : Promise.resolve();
+      closing = finished
+        .then(() => Promise.all([pool.end(), deliveryPool?.end(), replica?.end()]))
+        .then(() => undefined);
       return closing;
     },
   };
@@ -314,7 +384,11 @@ export async function openPostgres(url: string, migrations: Migration[], options
  */
 interface Transaction {
   outcome?: { promise: Promise<boolean | undefined>; finish(result: boolean | undefined): void };
-  database: PostgresDatabase; store: string; open: boolean; client: Queryable; held: Map<string, Promise<unknown>>;
+  database: PostgresDatabase;
+  store: string;
+  open: boolean;
+  client: Queryable;
+  held: Map<string, Promise<unknown>>;
   /** The stores with parts whose parts this transaction named when it began: its own, and those of `readParts`. */
   naming: ReadonlySet<string>;
 }
@@ -325,7 +399,9 @@ export function commitOutcome(database: PostgresDatabase) {
   if (!state?.open || state.database !== database) return undefined;
   if (!state.outcome) {
     let finish!: (result: boolean | undefined) => void;
-    const promise = new Promise<boolean | undefined>(resolve => { finish = resolve; });
+    const promise = new Promise<boolean | undefined>((resolve) => {
+      finish = resolve;
+    });
     state.outcome = { promise, finish };
   }
   return state.outcome.promise;
@@ -349,7 +425,13 @@ function transactionQueries(connection: pg.PoolClient) {
       return result;
     },
   } as Queryable;
-  return { client, drain() { open = false; return tail; } };
+  return {
+    client,
+    drain() {
+      open = false;
+      return tail;
+    },
+  };
 }
 
 /** A part's lock as `held` keeps it: `!` exclusive, `?` shared. Parts are never empty, so a whole store's never meets one. */
@@ -360,15 +442,23 @@ const wholeKey = (store: string) => `${store}\u0000!`;
 /** Takes a store's lock shared for the rest of the transaction, once: its own transactions wait for this one. */
 function share(transaction: Transaction, store: string) {
   let taken = transaction.held.get(store);
-  if (!taken) transaction.held.set(store, taken = transaction.client.query("SELECT pg_advisory_xact_lock_shared($1, $2)", [STORES, keyOf(store)]));
+  if (!taken)
+    transaction.held.set(
+      store,
+      (taken = transaction.client.query("SELECT pg_advisory_xact_lock_shared($1, $2)", [STORES, keyOf(store)])),
+    );
   return taken;
 }
 
 /** The lock the transaction holds that covers a part (or, for `undefined`, the whole store), as asked or stronger. */
 function holding(transaction: Transaction, store: string, part: string | undefined, exclusive: boolean) {
   const { held } = transaction;
-  return held.get(wholeKey(store)) ?? (part === undefined ? undefined
-    : held.get(partKey(store, part, true)) ?? (exclusive ? undefined : held.get(partKey(store, part, false))));
+  return (
+    held.get(wholeKey(store)) ??
+    (part === undefined
+      ? undefined
+      : (held.get(partKey(store, part, true)) ?? (exclusive ? undefined : held.get(partKey(store, part, false)))))
+  );
 }
 
 /**
@@ -389,14 +479,21 @@ function claimPart(transaction: Transaction, store: string, part: string, exclus
 /** Takes the whole store's lock exclusively, once, for a statement of a store with parts that names none. */
 function claimStore(transaction: Transaction, store: string) {
   let taken = transaction.held.get(wholeKey(store));
-  if (!taken) transaction.held.set(wholeKey(store), taken = transaction.client.query("SELECT pg_advisory_xact_lock($1, $2)", [STORES, keyOf(store)]));
+  if (!taken)
+    transaction.held.set(
+      wholeKey(store),
+      (taken = transaction.client.query("SELECT pg_advisory_xact_lock($1, $2)", [STORES, keyOf(store)])),
+    );
   return taken;
 }
 
 /** A statement reached a part its transaction did not name when it began: a mistake of the code (decision 0068). */
-const unnamed = (store: string, method: string, part: string | undefined) => new Error(part === undefined
-  ? `${method} reaches the whole of the store "${store}", which this transaction did not name when it began (decision 0068).`
-  : `${method} reaches the part "${part}" of the store "${store}", which this transaction did not name when it began: name it in \`atomically\` (decision 0068).`);
+const unnamed = (store: string, method: string, part: string | undefined) =>
+  new Error(
+    part === undefined
+      ? `${method} reaches the whole of the store "${store}", which this transaction did not name when it began (decision 0068).`
+      : `${method} reaches the part "${part}" of the store "${store}", which this transaction did not name when it began: name it in \`atomically\` (decision 0068).`,
+  );
 
 /**
  * Before a statement that reaches a part, or the whole store for `undefined`: the transaction holds its lock since it
@@ -426,7 +523,8 @@ export async function lockResource(on: Queryable, store: string, id: string) {
 /** Lets designated repository reads use the current transaction's connection. */
 export async function withTransactionReads<T>(database: PostgresDatabase, work: () => Promise<T>): Promise<T> {
   const transaction = transacting.getStore();
-  if (transaction?.database !== database || !transaction.open) throw new Error("Transaction reads require an active transaction.");
+  if (transaction?.database !== database || !transaction.open)
+    throw new Error("Transaction reads require an active transaction.");
   const scope = { transaction, open: true };
   try {
     return await reading.run(scope, work);
@@ -451,7 +549,12 @@ export function checklistPool(database: PostgresDatabase) {
         if (!scope.active || !scope.transaction.open || scope.transaction !== transacting.getStore()) throw ended();
         // Bound parameters use the extended protocol, which permits one statement. A future adapter cannot independently
         // begin or commit a transaction while Drive holds these locks. No vendor table or prepared statement name is used.
-        if (!query || typeof query.text !== "string" || !/^\s*(?:WITH|SELECT)\b/i.test(query.text) || !query.values?.length) {
+        if (
+          !query ||
+          typeof query.text !== "string" ||
+          !/^\s*(?:WITH|SELECT)\b/i.test(query.text) ||
+          !query.values?.length
+        ) {
           throw new Error("The checklist adapter must issue a single parameterized compare-and-swap or read.");
         }
         return scope.transaction.client.query(query);
@@ -461,8 +564,14 @@ export function checklistPool(database: PostgresDatabase) {
   async function inside<T>(work: () => Promise<T>): Promise<T> {
     const transaction = transacting.getStore();
     const reads = reading.getStore();
-    if (!transaction?.open || transaction.database !== database || transaction.store !== "drive" || reads?.transaction !== transaction || !reads.open ||
-        !["access", "organization", "identity", "models", "setup", "config"].every(name => transaction.held.has(name))) {
+    if (
+      !transaction?.open ||
+      transaction.database !== database ||
+      transaction.store !== "drive" ||
+      reads?.transaction !== transaction ||
+      !reads.open ||
+      !["access", "organization", "identity", "models", "setup", "config"].every((name) => transaction.held.has(name))
+    ) {
       throw new Error("The checklist commit requires the active private Drive and setup transaction.");
     }
     const scope = { transaction, active: true };
@@ -499,7 +608,8 @@ interface Plan {
  * of the locks for `held`.
  */
 function plan({ store, readOnly, reads, parted, parts, readParts, resources }: Plan) {
-  if (resources && (!resources.length || !parted || parts.length !== 1)) throw new Error("A scoped writer needs one named part and at least one resource.");
+  if (resources && (!resources.length || !parted || parts.length !== 1))
+    throw new Error("A scoped writer needs one named part and at least one resource.");
   const whole = parted && !parts.length;
   const values: number[] = [TRANSACTING, STORES];
   const held = new Map<string, Promise<unknown>>();
@@ -518,11 +628,13 @@ function plan({ store, readOnly, reads, parted, parts, readParts, resources }: P
   const partLocks: [string, string, boolean][] = [
     ...(parted && !whole ? named.map((part): [string, string, boolean] => [store, part, !resources]) : []),
     ...partedReads.flatMap((name) => named.map((part): [string, string, boolean] => [name, part, false])),
-  ].sort(([a, x], [b, y]) => a === b ? (x < y ? -1 : x > y ? 1 : 0) : a < b ? -1 : 1);
+  ].sort(([a, x], [b, y]) => (a === b ? (x < y ? -1 : x > y ? 1 : 0) : a < b ? -1 : 1));
   for (const [name, part, exclusive] of partLocks) {
     values.push(keyOf(`${name}:`), keyOf(part));
     held.set(partKey(name, part, exclusive), taken);
-    locks.push(`${exclusive ? "pg_advisory_xact_lock" : "pg_advisory_xact_lock_shared"}($${values.length - 1}, $${values.length})`);
+    locks.push(
+      `${exclusive ? "pg_advisory_xact_lock" : "pg_advisory_xact_lock_shared"}($${values.length - 1}, $${values.length})`,
+    );
   }
   if (resources) {
     // The shared parent excludes general writers, including older servers. Sort the actual
@@ -536,18 +648,22 @@ function plan({ store, readOnly, reads, parted, parts, readParts, resources }: P
     }
     for (const [key, exclusive] of [...keys].sort(([a], [b]) => a - b)) {
       values.push(keyOf(`${store}:resource:`), key);
-      locks.push(`${exclusive ? "pg_advisory_xact_lock" : "pg_advisory_xact_lock_shared"}($${values.length - 1}, $${values.length})`);
+      locks.push(
+        `${exclusive ? "pg_advisory_xact_lock" : "pg_advisory_xact_lock_shared"}($${values.length - 1}, $${values.length})`,
+      );
     }
   }
   const text = `SELECT ${locks.join(", ")}`;
   // The simple protocol can carry BEGIN and the writer's lock plan in one trip.
   // Only signed 32-bit hashes and internal lock constants can enter this SQL.
-  const start = readOnly ? undefined : text.replace(/\$(\d+)/g, (_, index) => {
-    const key = values[Number(index) - 1];
-    if ((key | 0) !== key) throw new Error("Expected an integer lock key.");
-    return String(key);
-  });
-  return { text, start, values, readOnly, held, naming: new Set([...parted ? [store] : [], ...partedReads]) };
+  const start = readOnly
+    ? undefined
+    : text.replace(/\$(\d+)/g, (_, index) => {
+        const key = values[Number(index) - 1];
+        if ((key | 0) !== key) throw new Error("Expected an integer lock key.");
+        return String(key);
+      });
+  return { text, start, values, readOnly, held, naming: new Set([...(parted ? [store] : []), ...partedReads]) };
 }
 
 /** Elapsed milliseconds for a sampled projection. The lock phase includes BEGIN and any lane gate. */
@@ -564,85 +680,105 @@ export type FinalStatement = (sql: string, values: unknown[]) => Promise<pg.Quer
 /** A scoped projection has a read phase under the ordinary locks followed by
  * exactly one terminal statement. The outbox is part of that statement. No
  * repository callback can widen the lock set or write after this commit. */
-export function scopedProjection<T>(database: PostgresDatabase, store: string, workspace: string, lane: number | undefined,
+export function scopedProjection<T>(
+  database: PostgresDatabase,
+  store: string,
+  workspace: string,
+  lane: number | undefined,
   seal: () => ResourceLock[],
-  project: (reader: Queryable, finish: FinalStatement) => Promise<T>, shared = false, timings?: ProjectionTimings) {
+  project: (reader: Queryable, finish: FinalStatement) => Promise<T>,
+  shared = false,
+  timings?: ProjectionTimings,
+) {
   if (transacting.getStore()?.database === database) throw refusal();
   const sealPlan = () => plan({ store, resources: seal(), reads: [], parted: true, parts: [workspace], readParts: [] });
   const submitted = timings ? performance.now() : 0;
-  return database.withWriter(async () => {
-    if (timings) timings.admission = performance.now() - submitted;
-    // A writer waiting for its lane owns no business locks. No ordinary
-    // transaction ever requests this gate. A dropped lease releases it.
-    const gate = lane === undefined ? undefined
-      : `SELECT pg_advisory_xact_lock(${resourceSpace("projection-admission")}, ${keyOf(JSON.stringify([store, workspace, lane]))})`;
-    let locks = gate ? undefined : sealPlan();
-    const client = await begin(database, locks ?? { start: gate!, text: "", values: [] }, false, timings);
-    let scope: Transaction | undefined;
-    let closed = false;
-    let discard = false;
-    const finish: FinalStatement = async (sql, values) => {
-      if (closed) throw ended();
-      closed = true;
-      const lease = client as pg.PoolClient & { nativeFinish?: FinalStatement };
-      if (lease.nativeFinish) return lease.nativeFinish(sql, values);
-      const writing = timings ? performance.now() : 0;
-      const { rows } = await client.query(sql, values);
-      const written = timings ? performance.now() : 0;
-      if ((await client.query("COMMIT")).command !== "COMMIT") throw new Error("Projection was rolled back.");
-      if (timings) {
-        timings.write = written - writing;
-        timings.commit = performance.now() - written;
+  return database.withWriter(
+    async () => {
+      if (timings) timings.admission = performance.now() - submitted;
+      // A writer waiting for its lane owns no business locks. No ordinary
+      // transaction ever requests this gate. A dropped lease releases it.
+      const gate =
+        lane === undefined
+          ? undefined
+          : `SELECT pg_advisory_xact_lock(${resourceSpace("projection-admission")}, ${keyOf(JSON.stringify([store, workspace, lane]))})`;
+      let locks = gate ? undefined : sealPlan();
+      const client = await begin(database, locks ?? { start: gate!, text: "", values: [] }, false, timings);
+      let scope: Transaction | undefined;
+      let closed = false;
+      let discard = false;
+      const finish: FinalStatement = async (sql, values) => {
+        if (closed) throw ended();
+        closed = true;
+        const lease = client as pg.PoolClient & { nativeFinish?: FinalStatement };
+        if (lease.nativeFinish) return lease.nativeFinish(sql, values);
+        const writing = timings ? performance.now() : 0;
+        const { rows } = await client.query(sql, values);
+        const written = timings ? performance.now() : 0;
+        if ((await client.query("COMMIT")).command !== "COMMIT") throw new Error("Projection was rolled back.");
+        if (timings) {
+          timings.write = written - writing;
+          timings.commit = performance.now() - written;
+        }
+        return rows;
+      };
+      try {
+        if (!locks) {
+          locks = sealPlan();
+          const locking = timings ? performance.now() : 0;
+          await client.query(locks.text, locks.values);
+          if (timings) timings.locks = (timings.locks ?? 0) + performance.now() - locking;
+        }
+        scope = { database, store, client, open: true, held: locks.held, naming: locks.naming };
+        const result = await transacting.run(scope, () => project(client, finish));
+        if (!closed) await client.query("ROLLBACK");
+        scope.outcome?.finish(closed);
+        return result;
+      } catch (error) {
+        // A lost COMMIT cannot be replayed blindly. The existing retry keys
+        // and durable outbox resolve ambiguous results on the next request.
+        discard = true;
+        scope?.outcome?.finish(closed ? undefined : false);
+        throw translated(error);
+      } finally {
+        closed = true;
+        if (scope) scope.open = false;
+        client.release(discard);
       }
-      return rows;
-    };
-    try {
-      if (!locks) {
-        locks = sealPlan();
-        const locking = timings ? performance.now() : 0;
-        await client.query(locks.text, locks.values);
-        if (timings) timings.locks = (timings.locks ?? 0) + performance.now() - locking;
-      }
-      scope = { database, store, client, open: true, held: locks.held, naming: locks.naming };
-      const result = await transacting.run(scope, () => project(client, finish));
-      if (!closed) await client.query("ROLLBACK");
-      scope.outcome?.finish(closed);
-      return result;
-    } catch (error) {
-      // A lost COMMIT cannot be replayed blindly. The existing retry keys
-      // and durable outbox resolve ambiguous results on the next request.
-      discard = true;
-      scope?.outcome?.finish(closed ? undefined : false);
-      throw translated(error);
-    } finally {
-      closed = true;
-      if (scope) scope.open = false;
-      client.release(discard);
-    }
-  }, partKey(store, workspace, !shared));
+    },
+    partKey(store, workspace, !shared),
+  );
 }
 
 /** A test transport can run a complete, single-statement resource write in
  * one native call. Never use this for a change needing a host callback or
  * publication before commit. Admission and lock order match repositoryOf. */
-export function scopedBatch(database: PostgresDatabase, store: string, workspace: string, resource: string,
-  statement: () => { text: string; values: unknown[] }) {
+export function scopedBatch(
+  database: PostgresDatabase,
+  store: string,
+  workspace: string,
+  resource: string,
+  statement: () => { text: string; values: unknown[] },
+) {
   const pool = database.pool as pg.Pool & {
     nativeBatch?(locks: string, text: string, values: unknown[]): Promise<pg.QueryResultRow[]>;
   };
   if (!pool.nativeBatch) return;
   if (transacting.getStore()?.database === database) throw refusal();
   const locks = plan({ store, resources: [resource], reads: [], parted: true, parts: [workspace], readParts: [] });
-  return database.withWriter(async () => {
-    const { text, values } = statement();
-    try {
-      return await pool.nativeBatch!(locks.start!, text, values);
-    } catch (error) {
-      // A broken link can conceal a successful commit. Only callers holding
-      // their original idempotency keys can retry after a fresh lookup.
-      throw translated(error);
-    }
-  }, partKey(store, workspace, true));
+  return database.withWriter(
+    async () => {
+      const { text, values } = statement();
+      try {
+        return await pool.nativeBatch!(locks.start!, text, values);
+      } catch (error) {
+        // A broken link can conceal a successful commit. Only callers holding
+        // their original idempotency keys can retry after a fresh lookup.
+        throw translated(error);
+      }
+    },
+    partKey(store, workspace, true),
+  );
 }
 
 /**
@@ -650,7 +786,12 @@ export function scopedBatch(database: PostgresDatabase, store: string, workspace
  * else: waits through a failover for a primary that may write, since nothing has been done yet. The lock statement
  * may wait, so the reads after it see what the transaction before committed.
  */
-async function begin(database: PostgresDatabase, locks: { text: string; values: number[]; start?: string; readOnly?: boolean }, bounded = false, timings?: ProjectionTimings): Promise<pg.PoolClient> {
+async function begin(
+  database: PostgresDatabase,
+  locks: { text: string; values: number[]; start?: string; readOnly?: boolean },
+  bounded = false,
+  timings?: ProjectionTimings,
+): Promise<pg.PoolClient> {
   const deadline = performance.now() + database.failoverWait;
   for (let pause = 100; ; pause = Math.min(pause * 2, 2_000)) {
     const queued = timings ? performance.now() : 0;
@@ -662,20 +803,29 @@ async function begin(database: PostgresDatabase, locks: { text: string; values: 
       if (!bounded && !locks.readOnly && locks.start) {
         // On a standby the WHERE clause suppresses every lock. Keep business
         // reads in the next statement so they see commits made while waiting.
-        const [, locked] = await client.query(`${begin}; ${locks.start} WHERE current_setting('transaction_read_only') = 'off'`) as unknown as pg.QueryResult[];
+        const [, locked] = (await client.query(
+          `${begin}; ${locks.start} WHERE current_setting('transaction_read_only') = 'off'`,
+        )) as unknown as pg.QueryResult[];
         if (timings) timings.locks = performance.now() - checkedOut;
-        if (!locked.rowCount) throw Object.assign(new Error("A standby answered: the primary is failing over."), { code: "25006" });
+        if (!locked.rowCount)
+          throw Object.assign(new Error("A standby answered: the primary is failing over."), { code: "25006" });
         return client;
       }
       // Check the primary before explicitly restricting a snapshot to reads.
       const start = begin + "; SELECT current_setting('transaction_read_only') AS ro";
-      const [, check] = await client.query(locks.readOnly ? start + "; SET TRANSACTION READ ONLY" : start) as unknown as pg.QueryResult<{ ro: string }>[];
-      if (check.rows[0].ro === "on") throw Object.assign(new Error("A standby answered: the primary is failing over."), { code: "25006" });
+      const [, check] = (await client.query(
+        locks.readOnly ? start + "; SET TRANSACTION READ ONLY" : start,
+      )) as unknown as pg.QueryResult<{ ro: string }>[];
+      if (check.rows[0].ro === "on")
+        throw Object.assign(new Error("A standby answered: the primary is failing over."), { code: "25006" });
       if (bounded) {
         // Bound the lock wait and stalled clients before taking the first lock. Preserve any shorter deployment timeout.
         // transaction_timeout is also available from PostgreSQL 17; older releases bound each statement and idle gap.
-        await client.query(`SELECT set_config(name, LEAST(COALESCE(NULLIF(setting::integer, 0), $1), $1)::text, true)
-          FROM pg_settings WHERE name IN ('transaction_timeout', 'statement_timeout', 'idle_in_transaction_session_timeout')`, [database.pool.options.connectionTimeoutMillis]);
+        await client.query(
+          `SELECT set_config(name, LEAST(COALESCE(NULLIF(setting::integer, 0), $1), $1)::text, true)
+          FROM pg_settings WHERE name IN ('transaction_timeout', 'statement_timeout', 'idle_in_transaction_session_timeout')`,
+          [database.pool.options.connectionTimeoutMillis],
+        );
       }
       // A target list is evaluated in its order: the locks are taken one after the other, as listed.
       await client.query(locks.text, locks.values);
@@ -683,7 +833,7 @@ async function begin(database: PostgresDatabase, locks: { text: string; values: 
     } catch (error) {
       const lost = lostPrimary(error);
       if (!lost) await client.query("ROLLBACK").catch(() => {});
-      client.release(lost ? error as Error : undefined);
+      client.release(lost ? (error as Error) : undefined);
       if (!lost || performance.now() >= deadline) throw translated(error);
       await sleep(pause);
     }
@@ -694,16 +844,28 @@ async function begin(database: PostgresDatabase, locks: { text: string; values: 
  * `atomically(change)` or `atomically(parts, change)`: the parts a transaction names when it begins, one or several,
  * and the work it does. Naming none is naming the whole store, for a store with parts.
  */
-function atomicInput(input: readonly unknown[]): { parts: readonly string[]; change: (store: never) => Promise<unknown> } {
+function atomicInput(input: readonly unknown[]): {
+  parts: readonly string[];
+  change: (store: never) => Promise<unknown>;
+} {
   if (input.length < 2) return { parts: [], change: input[0] as (store: never) => Promise<unknown> };
   const [named, change] = input;
-  return { parts: typeof named === "string" ? [named] : [...named as readonly string[]], change: change as (store: never) => Promise<unknown> };
+  return {
+    parts: typeof named === "string" ? [named] : [...(named as readonly string[])],
+    change: change as (store: never) => Promise<unknown>,
+  };
 }
 
 /** Only the methods: a field that describes the store, such as `readOnly`, is not a statement. */
-type Statements<R> = { [K in keyof R as K extends "atomically" ? never : R[K] extends (...input: never[]) => unknown ? K : never]: R[K] extends (...input: infer I) => Promise<infer O> ? (on: Queryable, ...input: I) => Promise<O> : never };
+type Statements<R> = {
+  [
+    K in keyof R as K extends "atomically" ? never : R[K] extends (...input: never[]) => unknown ? K : never
+  ]: R[K] extends (...input: infer I) => Promise<infer O> ? (on: Queryable, ...input: I) => Promise<O> : never;
+};
 /** `atomically(change)`, or `atomically(parts, change)` for a store whose transactions name the parts they reach. */
-interface Atomic { atomically(...input: never[]): Promise<unknown> }
+interface Atomic {
+  atomically(...input: never[]): Promise<unknown>;
+}
 
 /**
  * Makes a module's repository from its statements, with the rules SQLite's has (sqlite/database.ts), so a module
@@ -741,39 +903,48 @@ interface Atomic { atomically(...input: never[]): Promise<unknown> }
  *   where it reaches it: the store with parts' own transactions take no lock of the store that reaches it, so no
  *   cycle forms through it.
  */
-export function repositoryOf<R extends Atomic>(database: PostgresDatabase, statements: Statements<R>, options: {
-  /** The store this repository's transactions lock: one name per module's data. Without it, the one shared by all. */
-  lock?: string;
-  /** A restricted writer holds the named part shared. Resource locks are exclusive unless explicitly shared.
-   * Its partOf must reject any statement outside that scope, even when unnamedParts is "lock".
-   * An exclusive batch may close at pool admission, before planning any locks. */
-  resources?: readonly ResourceLock[] | (() => readonly string[]);
-  /** Limit lock waits, statement time and idle gaps to the pool deadline for short conditional writes. */
-  bounded?: boolean;
-  /** Standalone snapshots take a shared store lock. PostgreSQL also refuses writes in that transaction. */
-  readOnly?: boolean;
-  joins?: boolean;
-  /** Whether this store's statements inside another store's transaction take its lock shared (the default) or none. */
-  joined?: "shared" | "none";
-  /** Methods that participate in the calling module’s transaction, e.g. binding a folder created by Drive. */
-  joinMethods?: readonly Extract<keyof Statements<R>, string>[];
-  readJoins?: readonly Extract<keyof Statements<R>, string>[];
-  /** Reads that may be a little late: search, reports, listings a person did not just change. */
-  late?: readonly Extract<keyof Statements<R>, string>[];
-  /** The stores this store's transactions read in a transaction read scope, locked shared from their beginning. */
-  reads?: readonly string[];
-  /** The part of the store a statement touches, from its name and input; `undefined` for the whole store. */
-  partOf?: (method: string, input: readonly unknown[]) => string | undefined;
-  /** The stores among `reads` that have parts: the parts a transaction names are locked shared in them when it begins. */
-  readParts?: readonly string[];
-} = {}): R {
+export function repositoryOf<R extends Atomic>(
+  database: PostgresDatabase,
+  statements: Statements<R>,
+  options: {
+    /** The store this repository's transactions lock: one name per module's data. Without it, the one shared by all. */
+    lock?: string;
+    /** A restricted writer holds the named part shared. Resource locks are exclusive unless explicitly shared.
+     * Its partOf must reject any statement outside that scope, even when unnamedParts is "lock".
+     * An exclusive batch may close at pool admission, before planning any locks. */
+    resources?: readonly ResourceLock[] | (() => readonly string[]);
+    /** Limit lock waits, statement time and idle gaps to the pool deadline for short conditional writes. */
+    bounded?: boolean;
+    /** Standalone snapshots take a shared store lock. PostgreSQL also refuses writes in that transaction. */
+    readOnly?: boolean;
+    joins?: boolean;
+    /** Whether this store's statements inside another store's transaction take its lock shared (the default) or none. */
+    joined?: "shared" | "none";
+    /** Methods that participate in the calling module’s transaction, e.g. binding a folder created by Drive. */
+    joinMethods?: readonly Extract<keyof Statements<R>, string>[];
+    readJoins?: readonly Extract<keyof Statements<R>, string>[];
+    /** Reads that may be a little late: search, reports, listings a person did not just change. */
+    late?: readonly Extract<keyof Statements<R>, string>[];
+    /** The stores this store's transactions read in a transaction read scope, locked shared from their beginning. */
+    reads?: readonly string[];
+    /** The part of the store a statement touches, from its name and input; `undefined` for the whole store. */
+    partOf?: (method: string, input: readonly unknown[]) => string | undefined;
+    /** The stores among `reads` that have parts: the parts a transaction names are locked shared in them when it begins. */
+    readParts?: readonly string[];
+  } = {},
+): R {
   const store = options.lock ?? SHARED_STORE;
   const { partOf } = options;
   const lateReads = new Set<string>(options.late);
   const run = async (name: string, on: Queryable, input: unknown[]) => {
     try {
-      return await (statements as Record<string, (on: Queryable, ...input: unknown[]) => Promise<unknown>>)[name](on, ...input);
-    } catch (error) { throw translated(error); }
+      return await (statements as Record<string, (on: Queryable, ...input: unknown[]) => Promise<unknown>>)[name](
+        on,
+        ...input,
+      );
+    } catch (error) {
+      throw translated(error);
+    }
   };
   /**
    * A statement of this store inside a transaction another store may have begun. A transaction that names this
@@ -787,21 +958,27 @@ export function repositoryOf<R extends Atomic>(database: PostgresDatabase, state
     if (partOf) {
       // A store with parts has its own transactions hold its lock shared: only a part's lock orders them with this.
       const part = partOf(name, input);
-      await (transaction.naming.has(store) ? reach(transaction, store, name, part, own)
-        : part === undefined ? claimStore(transaction, store) : claimPart(transaction, store, part, false));
+      await (transaction.naming.has(store)
+        ? reach(transaction, store, name, part, own)
+        : part === undefined
+          ? claimStore(transaction, store)
+          : claimPart(transaction, store, part, false));
     }
     return run(name, transaction.client, input);
   };
-  const standalone = (name: string) => lateReads.has(name) ? database.late : database.primary;
+  const standalone = (name: string) => (lateReads.has(name) ? database.late : database.primary);
   const names = Object.keys(statements as object);
-  const outside = () => { if (transacting.getStore()?.database === database) throw refusal(); };
+  const outside = () => {
+    if (transacting.getStore()?.database === database) throw refusal();
+  };
 
   async function transaction(...input: unknown[]): Promise<unknown> {
     outside();
     const { parts, change } = atomicInput(input);
     // A burst of independent read marks must not occupy every admission slot for posts.
     // Both queues remain bounded by the same pool-wide writer limit.
-    const usesSharedResource = typeof options.resources !== "function" && options.resources?.some(resource => typeof resource !== "string");
+    const usesSharedResource =
+      typeof options.resources !== "function" && options.resources?.some((resource) => typeof resource !== "string");
     const run = () => runTransaction(parts, change as (store: R) => Promise<unknown>);
     // Writers taking the same whole-store exclusive lock cannot run together.
     // Queue locally before checkout. Each node still takes the database lock.
@@ -813,23 +990,46 @@ export function repositoryOf<R extends Atomic>(database: PostgresDatabase, state
   const nested = async (state: Transaction, parts: readonly string[]) => {
     for (const part of parts) {
       if (partOf) await reach(state, store, "atomically", part, true);
-      for (const read of options.readParts ?? []) if (read !== store) await reach(state, read, "atomically", part, false);
+      for (const read of options.readParts ?? [])
+        if (read !== store) await reach(state, read, "atomically", part, false);
     }
   };
 
   async function runTransaction<T>(parts: readonly string[], change: (store: R) => Promise<T>): Promise<T> {
     const resources = typeof options.resources === "function" ? options.resources() : options.resources;
-    const locks = plan({ store, resources, readOnly: options.readOnly, reads: options.reads ?? [], parted: Boolean(partOf), parts, readParts: options.readParts ?? [] });
+    const locks = plan({
+      store,
+      resources,
+      readOnly: options.readOnly,
+      reads: options.reads ?? [],
+      parted: Boolean(partOf),
+      parts,
+      readParts: options.readParts ?? [],
+    });
     const client = await begin(database, locks, options.bounded);
     const queries = transactionQueries(client);
-    const state: Transaction = { database, store, open: true, client: queries.client, held: locks.held, naming: locks.naming };
-    const during = () => { if (!state.open) throw ended(); };
+    const state: Transaction = {
+      database,
+      store,
+      open: true,
+      client: queries.client,
+      held: locks.held,
+      naming: locks.naming,
+    };
+    const during = () => {
+      if (!state.open) throw ended();
+    };
     const inside: R = {
-      ...Object.fromEntries(names.map((name) => [name, async (...input: unknown[]) => {
-        during();
-        if (partOf) await reach(state, store, name, partOf(name, input), !resources);
-        return run(name, state.client, input);
-      }])),
+      ...Object.fromEntries(
+        names.map((name) => [
+          name,
+          async (...input: unknown[]) => {
+            during();
+            if (partOf) await reach(state, store, name, partOf(name, input), !resources);
+            return run(name, state.client, input);
+          },
+        ]),
+      ),
       atomically: async (...input: unknown[]) => {
         during();
         if (resources) throw new Error("Cannot widen a scoped transaction.");
@@ -849,7 +1049,10 @@ export function repositoryOf<R extends Atomic>(database: PostgresDatabase, state
       } catch (error) {
         if (!lostPrimary(error)) throw error;
         lost = error;
-        throw unreachable(error, "The database was lost while this change was being kept, and whether it was is not known. Repeat it with the same idempotency key.");
+        throw unreachable(
+          error,
+          "The database was lost while this change was being kept, and whether it was is not known. Repeat it with the same idempotency key.",
+        );
       }
       return result;
     } catch (error) {
@@ -860,31 +1063,52 @@ export function repositoryOf<R extends Atomic>(database: PostgresDatabase, state
       throw translated(error);
     } finally {
       state.open = false;
-      client.release(lost ? lost as Error : undefined);
+      client.release(lost ? (lost as Error) : undefined);
     }
   }
   if (options.joins) {
-    const current = () => { const state = transacting.getStore(); return state?.database === database && state.open ? state : undefined; };
-    const joining = Object.fromEntries(names.map((name) => [name, async (...input: unknown[]) => {
-      const state = current();
-      return state ? within(state, name, input) : run(name, standalone(name), input);
-    }]));
+    const current = () => {
+      const state = transacting.getStore();
+      return state?.database === database && state.open ? state : undefined;
+    };
+    const joining = Object.fromEntries(
+      names.map((name) => [
+        name,
+        async (...input: unknown[]) => {
+          const state = current();
+          return state ? within(state, name, input) : run(name, standalone(name), input);
+        },
+      ]),
+    );
     const joined: R = {
       ...joining,
-      atomically: async (...input: unknown[]) => current() ? (atomicInput(input).change as (store: R) => Promise<unknown>)(joined) : transaction(...input),
+      atomically: async (...input: unknown[]) =>
+        current() ? (atomicInput(input).change as (store: R) => Promise<unknown>)(joined) : transaction(...input),
     } as unknown as R;
     return joined;
   }
   const joins = new Set<string>(options.joinMethods);
   const reads = new Set<string>(options.readJoins);
-  const guarded = Object.fromEntries(names.map((name) => [name, async (...input: unknown[]) => {
-    const transaction = transacting.getStore();
-    if (joins.has(name) && transaction?.open && transaction.database === database) return within(transaction, name, input);
-    const scope = reading.getStore();
-    if (reads.has(name) && scope?.open && scope.transaction.open && scope.transaction.database === database
-      && scope.transaction === transacting.getStore()) return within(scope.transaction, name, input);
-    outside();
-    return run(name, standalone(name), input);
-  }]));
+  const guarded = Object.fromEntries(
+    names.map((name) => [
+      name,
+      async (...input: unknown[]) => {
+        const transaction = transacting.getStore();
+        if (joins.has(name) && transaction?.open && transaction.database === database)
+          return within(transaction, name, input);
+        const scope = reading.getStore();
+        if (
+          reads.has(name) &&
+          scope?.open &&
+          scope.transaction.open &&
+          scope.transaction.database === database &&
+          scope.transaction === transacting.getStore()
+        )
+          return within(scope.transaction, name, input);
+        outside();
+        return run(name, standalone(name), input);
+      },
+    ]),
+  );
   return { ...guarded, atomically: transaction } as unknown as R;
 }

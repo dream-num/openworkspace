@@ -1,25 +1,28 @@
-import type { WidgetSize } from "@open-workspace/core/desk";
-import type { NotificationSource, NotificationView } from "@open-workspace/core/notification";
-import type { IconComponent } from "./ui/symbol";
-import type { ComponentType, ReactNode } from "react";
 import type { FileCapabilities, Role } from "@open-workspace/core/access";
 import type { AgentFace, FaceState } from "@open-workspace/core/agent-face";
-import type { ProgramWork } from "@open-workspace/core/program-work";
 import type { CoverUnit, Scope, Session } from "@open-workspace/core/api";
 import type { ApprovalAttachment, ApprovalFormSchema, ApprovalTemplateView } from "@open-workspace/core/approvals";
+import type { WidgetSize } from "@open-workspace/core/desk";
 import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import type { ReturnTarget } from "@open-workspace/core/navigation";
+import type { NotificationSource, NotificationView } from "@open-workspace/core/notification";
+import type { ProgramWork } from "@open-workspace/core/program-work";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
-import { personalOnboardingSteps as orderedSteps, type PersonalOnboardingStep } from "@open-workspace/core/setup";
 import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
-import { registerResourceLinks, resetResourceLinks } from "./resource-links";
+import { personalOnboardingSteps as orderedSteps } from "@open-workspace/core/setup";
+import type { PersonalOnboardingStep } from "@open-workspace/core/setup";
+import type { ComponentType, ReactNode } from "react";
 import type { BrandSource } from "./brand";
 import { callCapability, capabilityAvailability } from "./capabilities";
 import type { EditorChrome, EditorModule } from "./editor/session";
 import type { FormFactor } from "./formFactor";
-import { translate, translateText, type Locale } from "./i18n";
-import { containers, isContainer, type Kind, type WorkspaceFile } from "./model";
+import { translate, translateText } from "./i18n";
+import type { Locale } from "./i18n";
+import { containers, isContainer } from "./model";
+import type { Kind, WorkspaceFile } from "./model";
+import { registerResourceLinks, resetResourceLinks } from "./resource-links";
+import type { IconComponent } from "./ui/symbol";
 
 /*
  * Apps and the kinds of file they make. The workspace is a platform with apps installed on it: Drive, the
@@ -39,10 +42,21 @@ import { containers, isContainer, type Kind, type WorkspaceFile } from "./model"
  * What the page that opens a file is given. `back` is the address of the list the person came from; `returnTo`, the
  * page of another app it was opened from, such as a Chat thread, when the address names one (CHAT-043).
  */
-export interface FileViewProps { file: WorkspaceFile; files: WorkspaceFile[]; back: string; returnTo?: ReturnTarget }
+export interface FileViewProps {
+  file: WorkspaceFile;
+  files: WorkspaceFile[];
+  back: string;
+  returnTo?: ReturnTarget;
+}
 /** The message that names the way back to the page a file was opened from. */
-export const returnLabel = (target: ReturnTarget) => target.label === "thread" ? "workspace.backToThread"
-  : target.label === "conversation" ? "workspace.backToConversation" : target.label === "site" ? "workspace.backToSite" : "workspace.back";
+export const returnLabel = (target: ReturnTarget) =>
+  target.label === "thread"
+    ? "workspace.backToThread"
+    : target.label === "conversation"
+      ? "workspace.backToConversation"
+      : target.label === "site"
+        ? "workspace.backToSite"
+        : "workspace.back";
 
 /** Local dates and wall times in the host's chosen zone. */
 export interface AvailabilitySlot {
@@ -118,7 +132,10 @@ export interface AppPageProps {
 }
 
 /** A page hosted inside another app's surface. Internal links stay under base, without the leading hash. */
-export interface EmbeddedPageProps { base: string; route: string }
+export interface EmbeddedPageProps {
+  base: string;
+  route: string;
+}
 
 /** References use the viewer's own permissions when opened in Drive or Approvals. */
 export interface ApprovalMaterialsProps {
@@ -139,10 +156,16 @@ export interface ApprovalFormProps {
   initialTitle?: string;
   onClose(): void;
   onSubmit(input: {
-    templateId: string; title?: string; formValues: Record<string, unknown>; copyToUserIds: string[];
+    templateId: string;
+    title?: string;
+    formValues: Record<string, unknown>;
+    copyToUserIds: string[];
   }): Promise<void>;
   supplement?(input: {
-    schema: ApprovalFormSchema; values: Record<string, unknown>; onChange(values: Record<string, unknown>): void; disabled: boolean;
+    schema: ApprovalFormSchema;
+    values: Record<string, unknown>;
+    onChange(values: Record<string, unknown>): void;
+    disabled: boolean;
   }): ReactNode;
   testIds?: { dialog: string; template: string; submit: string };
 }
@@ -180,7 +203,10 @@ export interface ConnectionManagerProps {
   onClose(): void;
 }
 
-export interface AppPanelProps { onClose(): void; current: string }
+export interface AppPanelProps {
+  onClose(): void;
+  current: string;
+}
 
 /** What an app registers for phones: a page of its own in place of `Page`. */
 export interface MobileApp {
@@ -188,10 +214,19 @@ export interface MobileApp {
 }
 
 /** A ready-made starting point for a new file. The kind's editor knows how to fill a file from its `id`. */
-export interface KindTemplate { id: string; name: string; subtitle: string; category?: string }
+export interface KindTemplate {
+  id: string;
+  name: string;
+  subtitle: string;
+  category?: string;
+}
 
 /** What a list knows about a file when it draws a small picture of it without opening it. */
-export interface MiniatureProps { kind: Kind; templateId?: string; preview?: string }
+export interface MiniatureProps {
+  kind: Kind;
+  templateId?: string;
+  preview?: string;
+}
 
 /** Loaded by the file provider when a caller needs a specific revision, without opening an editor. */
 export interface FileRevisions {
@@ -288,8 +323,14 @@ export interface SidePanelProps {
 }
 
 /** A personalized app supplies its current identity to the surfaces where it appears. */
-export interface AppIdentity { id: string; name: string; active: boolean }
-export interface IdentityProps { children(identity: AppIdentity | undefined): ReactNode }
+export interface AppIdentity {
+  id: string;
+  name: string;
+  active: boolean;
+}
+export interface IdentityProps {
+  children(identity: AppIdentity | undefined): ReactNode;
+}
 export const StaticIdentity = ({ children }: IdentityProps) => children(undefined);
 export interface AppMarkProps {
   size: number;
@@ -330,7 +371,9 @@ export interface NotificationStreamProps {
   historyApp?: string;
   emptyHistory?: ReactNode;
   /** Personal history owned by the host can outlive delivery records. */
-  mentions?: (before?: number) => Promise<{ rows: { id: string; at: number; unread: boolean; content: ReactNode }[]; next?: number }>;
+  mentions?: (
+    before?: number,
+  ) => Promise<{ rows: { id: string; at: number; unread: boolean; content: ReactNode }[]; next?: number }>;
 }
 
 /** Private notices may offer an in-place review. The host keeps the review open across card and bell refreshes. */
@@ -431,11 +474,28 @@ export interface AppManifest {
   approvalNext?: ComponentType<{ excludeId: string }>;
   approvalMaterials?: ComponentType<ApprovalMaterialsProps>;
   /** Let other apps review files using Drive's read-only viewer and download rules. */
-  fileApprovalReview?: ComponentType<{ fileId: string; approvalId: string; onClose: () => void; onChanged: () => void }>;
-  fileReview?: ComponentType<{ files: WorkspaceFile[]; versions?: Record<string, number>; initialId: string; onClose: () => void }>;
+  fileApprovalReview?: ComponentType<{
+    fileId: string;
+    approvalId: string;
+    onClose: () => void;
+    onChanged: () => void;
+  }>;
+  fileReview?: ComponentType<{
+    files: WorkspaceFile[];
+    versions?: Record<string, number>;
+    initialId: string;
+    onClose: () => void;
+  }>;
   downloadArchive?: (files: WorkspaceFile[], versions?: Record<string, number>) => Promise<void>;
   draftUploads?: {
-    stage(file: File, name: string, folder: string, preview?: string, progress?: (percent: number) => void, signal?: AbortSignal): Promise<DraftUpload>;
+    stage(
+      file: File,
+      name: string,
+      folder: string,
+      preview?: string,
+      progress?: (percent: number) => void,
+      signal?: AbortSignal,
+    ): Promise<DraftUpload>;
     /** Repeating completion returns the original file. An expired or missing session returns undefined. */
     finish(upload: DraftUpload): Promise<WorkspaceFile | undefined>;
     discard(upload: DraftUpload): Promise<void>;
@@ -452,11 +512,25 @@ export interface AppManifest {
     onSend(clip: { audio: string; mediaType: string }, id: string): Promise<void>;
   }>;
   /** Place a private suggestion in this person's local, unsent Chat composer. Returns its route if saved. */
-  prepareChatDraft?(input: { workspace: string; user: string; conversation: string; thread?: string; text: string; revision: string }): Promise<string | undefined>;
+  prepareChatDraft?(input: {
+    workspace: string;
+    user: string;
+    conversation: string;
+    thread?: string;
+    text: string;
+    revision: string;
+  }): Promise<string | undefined>;
   /** Let another surface choose a destination using the installed conversation picker. */
   conversationPicker?: ComponentType<{ onClose(): void; onFound(conversation: string): void }>;
   /** Draws a supplied agent identity with the workspace's avatar engine. */
-  AgentFace?: ComponentType<{ face: AgentFace; seed: string; label: string; size: number; state?: FaceState; still?: boolean }>;
+  AgentFace?: ComponentType<{
+    face: AgentFace;
+    seed: string;
+    label: string;
+    size: number;
+    state?: FaceState;
+    still?: boolean;
+  }>;
   /**
    * Draws what a program on the person's own computer does for them, where they asked for it, to them alone (decision
    * 0152). The host lists the work of its place with `PROGRAM_WORK_LIST` and reads it again on `changed`.
@@ -464,9 +538,17 @@ export interface AppManifest {
   ProgramWork?: ComponentType<{ work: ProgramWork; changed(): void }>;
   /** The identity editor owns presentation only. Each host authorizes and saves its own changes. */
   AgentIdentityFields?: ComponentType<{
-    seed: string; label: string; name: string; face: AgentFace; first: AgentFace;
-    disabled?: boolean; still?: boolean; thinking?: boolean; children?: ReactNode;
-    onName(name: string): void; onFace(face: AgentFace): void;
+    seed: string;
+    label: string;
+    name: string;
+    face: AgentFace;
+    first: AgentFace;
+    disabled?: boolean;
+    still?: boolean;
+    thinking?: boolean;
+    children?: ReactNode;
+    onName(name: string): void;
+    onFace(face: AgentFace): void;
   }>;
   /** An entry the app offers on the company home to the current member. */
   companyHome?: ComponentType;
@@ -594,7 +676,8 @@ export function install(apps: AppManifest[]) {
 export function modelFeature(capability: string) {
   return {
     offeredEvents: ["models.use.*", "models.connection.*", "models.feature.*"],
-    offered: async (options: { refresh: boolean }) => (await capabilityAvailability(capability, options))?.state === "ready",
+    offered: async (options: { refresh: boolean }) =>
+      (await capabilityAvailability(capability, options))?.state === "ready",
   };
 }
 
@@ -603,25 +686,28 @@ export const apps = () => installed;
 /** Public links have their own page and never inherit a signed-in person's workspace data. */
 export function publicPageFor(route: string) {
   const path = route.split("/", 2)[1] ?? "";
-  return installed.find(app => app.publicPage?.path === path)?.publicPage?.Page;
+  return installed.find((app) => app.publicPage?.path === path)?.publicPage?.Page;
 }
 /** Whether the organization turned the app's service off, by what the session says. */
-export const turnedOff = (app: AppManifest, off: readonly string[] | undefined) => Boolean(off?.includes(app.service ?? app.id));
+export const turnedOff = (app: AppManifest, off: readonly string[] | undefined) =>
+  Boolean(off?.includes(app.service ?? app.id));
 /** Hosts can offer time selection without embedding the provider's editor. */
 export function availabilityCard(off?: readonly string[]) {
-  return installed.find(app => app.AvailabilityCard && app.state !== "planned" && !turnedOff(app, off))?.AvailabilityCard;
+  return installed.find((app) => app.AvailabilityCard && app.state !== "planned" && !turnedOff(app, off))
+    ?.AvailabilityCard;
 }
 
 /** Resolve both hosts and contributions from the same installed services, including aliases such as Tasks. */
 export function notificationStream(off?: readonly string[]) {
-  return installed.find(app => app.NotificationStream && app.state !== "planned" && !turnedOff(app, off))?.NotificationStream;
+  return installed.find((app) => app.NotificationStream && app.state !== "planned" && !turnedOff(app, off))
+    ?.NotificationStream;
 }
 
 export function notificationFeeds(off?: readonly string[]) {
   if (!notificationStream(off)) return [];
-  return installed.flatMap(app => {
+  return installed.flatMap((app) => {
     if (!app.notificationFeed || app.state === "planned" || turnedOff(app, off)) return [];
-    const sources = app.notificationFeed.sources.filter(source => !off?.includes(source.app));
+    const sources = app.notificationFeed.sources.filter((source) => !off?.includes(source.app));
     return sources.length ? [{ ...app, notificationFeed: { ...app.notificationFeed, sources } }] : [];
   });
 }
@@ -632,7 +718,8 @@ export const homeApp = () => installed.find((app) => app.home)!;
 export function startPageApps(off?: readonly string[]): AppManifest[] {
   return installed.filter((app) => app.startPage === true && app.state !== "planned" && !turnedOff(app, off));
 }
-export const unavailableFileOf = () => installed.find((app) => app.unavailableFile && app.state !== "planned")?.unavailableFile;
+export const unavailableFileOf = () =>
+  installed.find((app) => app.unavailableFile && app.state !== "planned")?.unavailableFile;
 
 /** Personal onboarding steps registered by enabled installed apps (e.g., Copilot's agent & work/skills steps). */
 export function personalOnboardingSteps(servicesOff?: readonly string[]): {
@@ -670,9 +757,17 @@ export async function landingAddress(
   off: readonly string[] | undefined,
   options?: { bareRoot?: boolean; packDefault?: string },
 ): Promise<string | undefined> {
-  const latePolicy = new Promise<undefined>((resolve) => { setTimeout(() => resolve(undefined), LANDING_WAIT); });
+  const latePolicy = new Promise<undefined>((resolve) => {
+    setTimeout(() => resolve(undefined), LANDING_WAIT);
+  });
   const resolved = await Promise.race([
-    callCapability<{ startPage?: string; address?: string; organizationDefault?: string; personalChoice?: string | null; reason?: string }>("workspace.startpage.get", {}).catch(() => undefined),
+    callCapability<{
+      startPage?: string;
+      address?: string;
+      organizationDefault?: string;
+      personalChoice?: string | null;
+      reason?: string;
+    }>("workspace.startpage.get", {}).catch(() => undefined),
     latePolicy,
   ]);
   const packFallback = (): string | undefined => {
@@ -683,7 +778,11 @@ export async function landingAddress(
   };
   if (resolved?.address) {
     if (resolved.address === "#/" || resolved.address === "") {
-      const explicitChoice = Boolean(resolved.organizationDefault || resolved.personalChoice || (resolved.reason && resolved.reason !== "organization"));
+      const explicitChoice = Boolean(
+        resolved.organizationDefault ||
+        resolved.personalChoice ||
+        (resolved.reason && resolved.reason !== "organization"),
+      );
       return explicitChoice ? undefined : packFallback();
     }
     const targetId = resolved.address.replace(/^#\/?/, "").split("/")[0];
@@ -693,14 +792,17 @@ export async function landingAddress(
   }
   for (const app of installed) {
     if (!app.landing || app.state === "planned" || turnedOff(app, off)) continue;
-    const late = new Promise<undefined>((resolve) => { setTimeout(() => resolve(undefined), LANDING_WAIT); });
+    const late = new Promise<undefined>((resolve) => {
+      setTimeout(() => resolve(undefined), LANDING_WAIT);
+    });
     const address = await Promise.race([app.landing().catch(() => undefined), late]);
     if (address?.startsWith(`#/${app.id}`)) return address;
   }
   return packFallback();
 }
 /** Where the organization's brand is read from: the first installed app that keeps one. */
-export const brandSource = (): BrandSource | undefined => installed.find((app) => app.brand && app.state !== "planned")?.brand;
+export const brandSource = (): BrandSource | undefined =>
+  installed.find((app) => app.brand && app.state !== "planned")?.brand;
 /** Every kind an app declares, in launcher order. */
 export const fileKinds = () => [...kinds.values()].map((entry) => entry.kind);
 export const kindById = (id: Kind) => kinds.get(id)?.kind;
@@ -712,14 +814,17 @@ export const appFor = (id: string) => appById(id) ?? appOfKind(id);
 export const messagesOf = (app: AppManifest) => app.messages ?? app.id;
 
 /** The label of an app's side panel in `locale`. */
-export const panelLabel = (app: AppManifest, locale?: Locale) => translateText(`${messagesOf(app)}.app.${app.id}.panel`, app.sidePanel?.label ?? app.name, locale);
+export const panelLabel = (app: AppManifest, locale?: Locale) =>
+  translateText(`${messagesOf(app)}.app.${app.id}.panel`, app.sidePanel?.label ?? app.name, locale);
 
 /** An app's name in `locale`. */
-export const appName = (app: AppManifest, locale?: Locale) => translateText(`${messagesOf(app)}.app.${app.id}.name`, app.name, locale);
+export const appName = (app: AppManifest, locale?: Locale) =>
+  translateText(`${messagesOf(app)}.app.${app.id}.name`, app.name, locale);
 
-export const launcherLabel = (app: AppManifest, locale?: Locale) => app.launcherLabel
-  ? translateText(`${messagesOf(app)}.app.${app.id}.launcher`, app.launcherLabel, locale)
-  : appName(app, locale);
+export const launcherLabel = (app: AppManifest, locale?: Locale) =>
+  app.launcherLabel
+    ? translateText(`${messagesOf(app)}.app.${app.id}.launcher`, app.launcherLabel, locale)
+    : appName(app, locale);
 
 export function appIdentityName(app: AppManifest, identity: AppIdentity) {
   return app.namedLabel ? translate(app.namedLabel, undefined, { name: identity.name }) : identity.name;
@@ -727,7 +832,9 @@ export function appIdentityName(app: AppManifest, identity: AppIdentity) {
 
 /** Ordering or retiring a catalog group keeps its translated name until an administrator renames it. */
 export function templateCategoryName(group: { name: string; defaultCategory?: string }, locale?: Locale) {
-  return group.defaultCategory === group.name ? translate(`workspace.templates.category.${group.name}`, locale) : group.name;
+  return group.defaultCategory === group.name
+    ? translate(`workspace.templates.category.${group.name}`, locale)
+    : group.name;
 }
 
 /** A template's name or subtitle in `locale`. */
@@ -736,7 +843,9 @@ export function templateText(kind: Kind, template: KindTemplate, field: "name" |
     return translate(`workspace.templates.category.${template.category}`, locale);
   }
   const app = appOfKind(kind);
-  return app ? translateText(`${messagesOf(app)}.template.${kind}.${template.id}.${field}`, template[field], locale) : template[field];
+  return app
+    ? translateText(`${messagesOf(app)}.template.${kind}.${template.id}.${field}`, template[field], locale)
+    : template[field];
 }
 
 /**
@@ -747,9 +856,13 @@ export function describe(kind: Kind, locale?: Locale): { label: string; plural: 
   const field = (name: "label" | "plural" | "title") => {
     if (isContainer(kind)) return translate(`workspace.kind.${kind}.${name}`, locale);
     const entry = kinds.get(kind);
-    return entry ? translateText(`${messagesOf(entry.app)}.kind.${kind}.${name}`, entry.kind[name], locale) : translate(`workspace.kind.unknown.${name}`, locale);
+    return entry
+      ? translateText(`${messagesOf(entry.app)}.kind.${kind}.${name}`, entry.kind[name], locale)
+      : translate(`workspace.kind.unknown.${name}`, locale);
   };
-  const color = isContainer(kind) ? containers[kind as keyof typeof containers].color : kindById(kind)?.color ?? "#5f6368";
+  const color = isContainer(kind)
+    ? containers[kind as keyof typeof containers].color
+    : (kindById(kind)?.color ?? "#5f6368");
   return { label: field("label"), plural: field("plural"), title: field("title"), color };
 }
 
@@ -760,4 +873,5 @@ export const pageFor = (app: AppManifest, form: FormFactor) => (form === "mobile
 export const viewFor = (kind: FileKind, form: FormFactor) => (form === "mobile" && kind.mobile?.View) || kind.View;
 
 /** The editor module that opens a file of this kind on this form factor. */
-export const editorFor = (kind: FileKind, form: FormFactor) => (form === "mobile" && kind.mobile?.editor) || kind.editor;
+export const editorFor = (kind: FileKind, form: FormFactor) =>
+  (form === "mobile" && kind.mobile?.editor) || kind.editor;

@@ -12,14 +12,19 @@ export default {
   "copilot.starter.unset": "Nenastavené",
   "copilot.starter.more": "Počet ďalších záznamov v overených zdrojoch je {count}.",
   "copilot.starter.empty": "V overených záznamoch nie sú žiadne zhody.",
-  "copilot.starter.noSettings": "Nastavenia tejto stránky sa nepodarilo overiť. Podrobnosti zobrazíte výberom nastavenia.",
+  "copilot.starter.noSettings":
+    "Nastavenia tejto stránky sa nepodarilo overiť. Podrobnosti zobrazíte výberom nastavenia.",
   "copilot.starter.unavailable": "Nepodarilo sa overiť zdroje {sources}.",
   "copilot.adminReview.ownership": "Domény · Overte vlastníctvo cez DNS. Nepridá sa tým dôveryhodný partner.",
-  "copilot.adminReview.shortcut": "Skrytie odkazu zmení iba vaše zobrazenie. Vypnutie služby ovplyvní všetkých. Ktorú domovskú obrazovku alebo bočný panel myslíte? Nič sa nezmenilo.",
-  "copilot.adminReview.urgency": "Okruh príjemcov určuje, kto dostane oznam. Naliehavosť môže prebudiť telefóny, ale nepotvrdzuje prijatie. Nič sa neodoslalo.",
-  "copilot.adminReview.indexHelp": "Otvorte pôvodný súbor vo svojom účte. Ak nemáte prístup, obráťte sa na vlastníka. Inak skontrolujte indexovanie a aktuálnosť zdroja. Obnova indexu sa nespustila.",
+  "copilot.adminReview.shortcut":
+    "Skrytie odkazu zmení iba vaše zobrazenie. Vypnutie služby ovplyvní všetkých. Ktorú domovskú obrazovku alebo bočný panel myslíte? Nič sa nezmenilo.",
+  "copilot.adminReview.urgency":
+    "Okruh príjemcov určuje, kto dostane oznam. Naliehavosť môže prebudiť telefóny, ale nepotvrdzuje prijatie. Nič sa neodoslalo.",
+  "copilot.adminReview.indexHelp":
+    "Otvorte pôvodný súbor vo svojom účte. Ak nemáte prístup, obráťte sa na vlastníka. Inak skontrolujte indexovanie a aktuálnosť zdroja. Obnova indexu sa nespustila.",
   "copilot.adminReview.myNotifications": "Moje nastavenia upozornení",
-  "copilot.adminReview.signIn": "Do e-mailu sa prihláste cez oficiálnu aplikáciu alebo web. V čete nezdieľajte heslo ani overovacie kódy.",
+  "copilot.adminReview.signIn":
+    "Do e-mailu sa prihláste cez oficiálnu aplikáciu alebo web. V čete nezdieľajte heslo ani overovacie kódy.",
   "copilot.adminReview.ask": "Požiadať správcu",
   "copilot.adminReview.preview": "Jeden správca dostane iba tento súhrn bez četu a súborov. {summary}",
   "copilot.adminReview.unverified": "Výsledok nebol overený. Skontrolujte ho v konzole.",
@@ -36,7 +41,8 @@ export default {
   "copilot.adminReview.notice": "Overte príjemcov, kanály a naliehavosť. Odoslanie nemožno vrátiť. Nič neodoslané.",
   "copilot.adminReview.service": "Ovplyvní celú organizáciu. Overte závislosti a úlohy. Bez zmeny.",
   "copilot.adminReview.suite": "Overte závislosti a požiadavky modelov. Bez zmeny.",
-  "copilot.adminReview.domains": "Pred obmedzením zdieľania, pozvánok a správ otestujte doménu. Počet osôb neznámy. Bez zmeny.",
+  "copilot.adminReview.domains":
+    "Pred obmedzením zdieľania, pozvánok a správ otestujte doménu. Počet osôb neznámy. Bez zmeny.",
   "copilot.adminReview.transport": "Vynútenie HTTPS môže blokovať prístup. Overte spojenie. Bez zmeny.",
   "copilot.adminReview.account": "Skontrolujte každé pravidlo prihlásenia a synchronizácie. Bez zmeny.",
   "copilot.adminReview.attention": "Vyberte aplikáciu a typ. P0 je naliehavé upozornenie. Bez zmeny.",
@@ -46,34 +52,50 @@ export default {
   "copilot.source.scheduled": "Počkajte na potvrdenie výsledku. „{plan}“ uvádza len plán.\n{rule}",
   "copilot.source.taskDone": "Úloha „{title}“ je označená ako dokončená. Podmienka týkajúca sa tejto úlohy je splnená.",
   "copilot.source.approved": "Položka „{title}“ bola schválená. Podmienka schválenia je splnená.",
-  "copilot.source.separate": "Záznamy sa týkajú rôznych subjektov. Pred uplatnením podmienky na iný subjekt overte každý osobitne.",
+  "copilot.source.separate":
+    "Záznamy sa týkajú rôznych subjektov. Pred uplatnením podmienky na iný subjekt overte každý osobitne.",
   "copilot.source.scope": "Pred pokračovaním overte požiadavky a aktuálny záznam v rámci toho istého projektu.",
-  "copilot.source.alternative": "Nepodarilo sa overiť splnenie žiadnej z alternatívnych podmienok. Potvrďte, ktorú podmienku ste splnili.",
-  "copilot.source.requestedPeriod": "Obdobia sa líšia. Pred zostavením poradia získajte porovnateľné skutočné údaje za obdobie {period}. Súčet ani priemer za iné obdobie ich nenahradí.",
-  "copilot.source.taskOpen": "Úloha „{title}“ je stále otvorená. Pred pokračovaním overte výsledok práce a označte úlohu ako dokončenú.",
-  "copilot.source.approvalOpen": "Pre položku „{title}“ nie je zaznamenané schválenie. Pred pokračovaním skontrolujte žiadosť aj výsledok.",
+  "copilot.source.alternative":
+    "Nepodarilo sa overiť splnenie žiadnej z alternatívnych podmienok. Potvrďte, ktorú podmienku ste splnili.",
+  "copilot.source.requestedPeriod":
+    "Obdobia sa líšia. Pred zostavením poradia získajte porovnateľné skutočné údaje za obdobie {period}. Súčet ani priemer za iné obdobie ich nenahradí.",
+  "copilot.source.taskOpen":
+    "Úloha „{title}“ je stále otvorená. Pred pokračovaním overte výsledok práce a označte úlohu ako dokončenú.",
+  "copilot.source.approvalOpen":
+    "Pre položku „{title}“ nie je zaznamenané schválenie. Pred pokračovaním skontrolujte žiadosť aj výsledok.",
   "copilot.source.ambiguous": "Viaceré záznamy majú rovnaký názov. Pred pokračovaním potvrďte, ktorý sa má použiť.",
   "copilot.source.verify": "Dostupné dôkazy nepotvrdzujú „{condition}“. Najprv overte túto podmienku.",
   "copilot.source.revision": "Revízia č. {revision}",
-  "copilot.source.period": "Vybrané zdroje nepotvrdzujú hodnotu pre „{subject}“ za obdobie {period}. Zistite skutočnú hodnotu. Súčet ani priemer za iné obdobie ju nenahradí.",
+  "copilot.source.period":
+    "Vybrané zdroje nepotvrdzujú hodnotu pre „{subject}“ za obdobie {period}. Zistite skutočnú hodnotu. Súčet ani priemer za iné obdobie ju nenahradí.",
   "copilot.source.periods": "Údaje sa vzťahujú na rôzne obdobia. Na porovnanie potrebujete údaje za rovnaké obdobie.",
   "copilot.source.gap": "Na rozhodnutie nie je dostatok podkladov.",
   "copilot.source.units": "Jednotky sa líšia. Nepodarilo sa overiť spoločný základ na prepočet.",
-  "copilot.source.watch": "V zdroji pre „{alias}“ sa uvádza stav „{state}“, ktorý vaša organizácia označila na kontrolu. Skôr než budete pokračovať, overte aktuálny stav.",
-  "copilot.source.pending": "Záznamy zatiaľ nepotvrdzujú splnenie všetkých požiadaviek. Skôr než budete pokračovať, overte zostávajúce podmienky.",
+  "copilot.source.watch":
+    "V zdroji pre „{alias}“ sa uvádza stav „{state}“, ktorý vaša organizácia označila na kontrolu. Skôr než budete pokračovať, overte aktuálny stav.",
+  "copilot.source.pending":
+    "Záznamy zatiaľ nepotvrdzujú splnenie všetkých požiadaviek. Skôr než budete pokračovať, overte zostávajúce podmienky.",
   "copilot.source.year": "V dátume chýba rok. Pred porovnaním dátumov ho overte.",
-  "copilot.source.outside": "Dátum {estimate} je po skončení obdobia, ktoré sa končí {end}. Rozdiel v dňoch je {days}. Pred vyvodením záverov si overte aktuálnu dohodu.",
-  "copilot.source.window": "Predpokladaný dátum {estimate} je po uplynutí dohodnutej lehoty, ktorá sa končí {end}. Rozdiel v dňoch je {days}. Výsledok je stále neistý. Skôr než sa na zmeny spoľahnete, dajte si ich potvrdiť.",
+  "copilot.source.outside":
+    "Dátum {estimate} je po skončení obdobia, ktoré sa končí {end}. Rozdiel v dňoch je {days}. Pred vyvodením záverov si overte aktuálnu dohodu.",
+  "copilot.source.window":
+    "Predpokladaný dátum {estimate} je po uplynutí dohodnutej lehoty, ktorá sa končí {end}. Rozdiel v dňoch je {days}. Výsledok je stále neistý. Skôr než sa na zmeny spoľahnete, dajte si ich potvrdiť.",
   "copilot.source.forecast": "Výsledok je stále neistý. Odhad treba potvrdiť.",
   "copilot.source.delta": " Predpokladaný rozdiel je {delta}.",
   "copilot.source.unverified": "Odpoveď sa mi nepodarilo overiť vo vybraných zdrojoch. Pozrite si úryvky nižšie.",
-  "copilot.output.editNotSaved": "Nepodarilo sa mi overiť, či sa úprava uložila. Skontrolujte vybranú pasáž a skúste to znova.",
-  "copilot.output.reviewDraft": "Úprava sa uložila do konceptu. Originál ostal nezmenený. Pred rozhodnutím porovnajte verzie v časti „Čakajúce zmeny“.",
-  "copilot.output.memoryNotSaved": "Toto sa neuložilo do mojej pamäte a neskôr sa tým nebudem riadiť. Môžete to pridať v časti „Nastavenia“ v položke „Pamäť“.",
-  "copilot.output.memoryOff": "Moja pamäť je vypnutá. Toto sa neuložilo a neskôr sa tým nebudem riadiť. Ak to vaša organizácia povoľuje, môžete ju zapnúť v časti „Nastavenia“ v položke „Pamäť“.",
-  "copilot.attachment.noText": "Súbor neobsahuje čitateľný text. Skontrolujte nastavenia OCR pre skeny alebo poskytnite kópiu s označiteľným textom.",
+  "copilot.output.editNotSaved":
+    "Nepodarilo sa mi overiť, či sa úprava uložila. Skontrolujte vybranú pasáž a skúste to znova.",
+  "copilot.output.reviewDraft":
+    "Úprava sa uložila do konceptu. Originál ostal nezmenený. Pred rozhodnutím porovnajte verzie v časti „Čakajúce zmeny“.",
+  "copilot.output.memoryNotSaved":
+    "Toto sa neuložilo do mojej pamäte a neskôr sa tým nebudem riadiť. Môžete to pridať v časti „Nastavenia“ v položke „Pamäť“.",
+  "copilot.output.memoryOff":
+    "Moja pamäť je vypnutá. Toto sa neuložilo a neskôr sa tým nebudem riadiť. Ak to vaša organizácia povoľuje, môžete ju zapnúť v časti „Nastavenia“ v položke „Pamäť“.",
+  "copilot.attachment.noText":
+    "Súbor neobsahuje čitateľný text. Skontrolujte nastavenia OCR pre skeny alebo poskytnite kópiu s označiteľným textom.",
   "copilot.briefing.calendar": "Kalendár",
-  "copilot.briefing.clear": "Denný prehľad na {day}: v kalendári ani v doručenej pošte pracovného priestoru nič nečaká.",
+  "copilot.briefing.clear":
+    "Denný prehľad na {day}: v kalendári ani v doručenej pošte pracovného priestoru nič nečaká.",
   "copilot.briefing.contacts": "Kontakty",
   "copilot.briefing.due": "Termín: {date}",
   "copilot.briefing.empty": "V prehľade na {day} nie sú žiadne čakajúce udalosti ani úlohy.",
@@ -89,18 +111,23 @@ export default {
   "copilot.briefing.speechFailed": "Zvukový súhrn sa nepodarilo vytvoriť. Text je naďalej k dispozícii.",
   "copilot.briefing.speechMissing": "Pre Copilot nie je nastavený model reči.",
   "copilot.briefing.starts": "Začiatok: {time}",
-  "copilot.briefing.summary": "Denný prehľad na {day}: {count, plural, one {# dôležitý bod} few {# dôležité body} other {# dôležitých bodov}}. Zdroje: {apps}.",
+  "copilot.briefing.summary":
+    "Denný prehľad na {day}: {count, plural, one {# dôležitý bod} few {# dôležité body} other {# dôležitých bodov}}. Zdroje: {apps}.",
   "copilot.briefing.task": "Otvorená úloha",
   "copilot.briefing.today": "Naplánované na dnes",
   "copilot.briefing.todos": "Úlohy",
-  "copilot.call.budget": "Rozpočet agenta na toto stretnutie sa vyčerpal. Model v tomto hovore prestal odpovedať. Titulky a ovládanie pre hostiteľa zostávajú dostupné.",
+  "copilot.call.budget":
+    "Rozpočet agenta na toto stretnutie sa vyčerpal. Model v tomto hovore prestal odpovedať. Titulky a ovládanie pre hostiteľa zostávajú dostupné.",
   "copilot.call.decisions": "Posledné rozhodnutia: {items}",
-  "copilot.call.limit": "Dosiahol sa hodinový limit. Do konca hodiny sa agent nebude sám hlásiť o slovo. Ak chcete odpoveď, oslovte ho menom.",
+  "copilot.call.limit":
+    "Dosiahol sa hodinový limit. Do konca hodiny sa agent nebude sám hlásiť o slovo. Ak chcete odpoveď, oslovte ho menom.",
   "copilot.call.notes": "Poznámky zo série stretnutí: {items}",
   "copilot.call.openItems": "Otvorené úlohy: {items}",
   "copilot.call.parked": "Odložené témy: {items}",
-  "copilot.call.privateUnknown": "V zdrojoch, ktoré môžete čítať vy aj hostiteľ, som odpoveď nenašiel. Na vlastné súbory a poštu sa opýtajte svojho agenta pracovného priestoru.",
-  "copilot.call.unknown": "Neviem. V podkladoch stretnutia nie je odpoveď. Mám to do zápisnice uviesť ako otvorenú otázku?",
+  "copilot.call.privateUnknown":
+    "V zdrojoch, ktoré môžete čítať vy aj hostiteľ, som odpoveď nenašiel. Na vlastné súbory a poštu sa opýtajte svojho agenta pracovného priestoru.",
+  "copilot.call.unknown":
+    "Neviem. V podkladoch stretnutia nie je odpoveď. Mám to do zápisnice uviesť ako otvorenú otázku?",
   "copilot.call.withheld": "Na túto otázku tu nemôžem odpovedať.",
   "copilot.context.unavailable": "Pripnutý zdroj už nie je dostupný.",
   "copilot.firstHour.name": "Môj prvý deň s agentom pracovného priestoru",
@@ -109,15 +136,19 @@ export default {
   "copilot.firstHour.star": "Označiť „{name}“ hviezdičkou",
   "copilot.firstHour.starReason": "Práve ste nahrali tento súbor. Po označení ho nájdete v časti „S hviezdičkou“.",
   "copilot.firstHour.starUpload": "Označiť nahraný súbor hviezdičkou",
-  "copilot.firstHour.text": "V tomto pracovnom priestore ste zapli proaktívnu pomoc. V časti „Žiadosti“ môžete návrhy skontrolovať, schváliť alebo zamietnuť. V časti „Povolenia a schválenia“ si môžete pozrieť aktivitu a vrátiť podporované akcie.",
+  "copilot.firstHour.text":
+    "V tomto pracovnom priestore ste zapli proaktívnu pomoc. V časti „Žiadosti“ môžete návrhy skontrolovať, schváliť alebo zamietnuť. V časti „Povolenia a schválenia“ si môžete pozrieť aktivitu a vrátiť podporované akcie.",
   "copilot.firstHour.title": "Uložiť „Môj prvý deň s agentom pracovného priestoru“ do priečinka Moje súbory",
   "copilot.firstHour.why": "Zapli ste proaktívnu pomoc. V súkromnej poznámke si uložte, kde skontrolovať prácu agenta.",
-  "copilot.flow.auditUnavailable": "Tento tok bez dohľadu nemôže čítať denník auditu správy ani žiadať o plán správy. Neprečítal sa žiadny záznam auditu.",
+  "copilot.flow.auditUnavailable":
+    "Tento tok bez dohľadu nemôže čítať denník auditu správy ani žiadať o plán správy. Neprečítal sa žiadny záznam auditu.",
   "copilot.flow.failed": "Tok sa nespustil. Skontrolujte vstupy a to, či je tok zapnutý.",
   "copilot.flow.inputs": "Tok sa nespustil. Vyplňte alebo potvrďte povinné polia ({fields}).",
-  "copilot.flow.inspectReason": "Otvorená úloha môže vyžadovať vašu pozornosť. Spustite kontrolu ručne a prezrite si súvisiace úlohy, ku ktorým ešte máte prístup. Nič sa nezmení.",
+  "copilot.flow.inspectReason":
+    "Otvorená úloha môže vyžadovať vašu pozornosť. Spustite kontrolu ručne a prezrite si súvisiace úlohy, ku ktorým ešte máte prístup. Nič sa nezmení.",
   "copilot.flow.inspectTitle": "Skontrolovať možné prekážky v súvisiacich úlohách",
-  "copilot.flow.partial": "Niektoré žiadosti o spustenie toku sú vo fronte. Pred ďalším pokusom skontrolujte Aktivitu v časti Postupy.",
+  "copilot.flow.partial":
+    "Niektoré žiadosti o spustenie toku sú vo fronte. Pred ďalším pokusom skontrolujte Aktivitu v časti Postupy.",
   "copilot.flow.proposed": "Spustenie toku vyžaduje vaše potvrdenie.",
   "copilot.flow.queued": "Tok je vo fronte. Priebeh nájdete v ponuke Postupy › Aktivita.",
   "copilot.flow.version": "Tok sa nespustil. V časti Postupy vyberte aktívnu manuálnu verziu a skúste to znova.",
@@ -143,15 +174,19 @@ export default {
   "copilot.invalidSkill.nameLength": "Názov zručnosti môže obsahovať najviac {limit, number} znakov.",
   "copilot.lookup.cells": "Požadované bunky sa nepodarilo overiť. Skontrolujte hárok a rozsah.",
   "copilot.lookup.chat": "Čet",
-  "copilot.lookup.clockComparison": "Podľa miestneho času dňa {date} sa zdrojový čas {point} {same, select, true {zhoduje s časom začiatku} other {líši od času začiatku}} v kalendári ({start}). {inside, select, true {Patrí} other {Nepatrí}} do intervalu {start}–{end} ({zone}).",
+  "copilot.lookup.clockComparison":
+    "Podľa miestneho času dňa {date} sa zdrojový čas {point} {same, select, true {zhoduje s časom začiatku} other {líši od času začiatku}} v kalendári ({start}). {inside, select, true {Patrí} other {Nepatrí}} do intervalu {start}–{end} ({zone}).",
   "copilot.lookup.confirmExternal": "Potvrďte akciu pred odoslaním údajov mimo pracovného priestoru.",
   "copilot.lookup.drive": "Disk",
-  "copilot.lookup.editRequired": "S aktuálnymi oprávneniami tento súbor nemôžete upraviť. Požiadajte vlastníka o rolu editora.",
+  "copilot.lookup.editRequired":
+    "S aktuálnymi oprávneniami tento súbor nemôžete upraviť. Požiadajte vlastníka o rolu editora.",
   "copilot.lookup.empty": "Žiadne zodpovedajúce záznamy.",
   "copilot.lookup.emptyCell": "Požadovaná bunka je prázdna.",
   "copilot.lookup.incomplete": "Asistent nedokázal dokončiť úlohu s vybraným obsahom.",
-  "copilot.chat.turnLimit": "Dosiahol sa limit volaní modelu pre túto odpoveď ({limit, number}). Skôr než ma požiadate o pokračovanie, skontrolujte kroky vyššie.",
-  "copilot.chat.repeated": "Práca sa zastavila, aby sa neopakovala rovnaká operácia. Pred pokračovaním skontrolujte dokončené kroky.",
+  "copilot.chat.turnLimit":
+    "Dosiahol sa limit volaní modelu pre túto odpoveď ({limit, number}). Skôr než ma požiadate o pokračovanie, skontrolujte kroky vyššie.",
+  "copilot.chat.repeated":
+    "Práca sa zastavila, aby sa neopakovala rovnaká operácia. Pred pokračovaním skontrolujte dokončené kroky.",
   "copilot.lookup.knowledge": "Znalosti",
   "copilot.lookup.mail": "Pošta",
   "copilot.lookup.operation": "Operácia v pracovnom priestore zlyhala.",
@@ -198,11 +233,14 @@ export default {
   "copilot.notify.conversation.proposal": "Váš agent má návrh na schválenie.",
   "copilot.notify.conversation.work": "Váš agent dokončil zadanú prácu.",
   "copilot.notify.failure.budget": "Agent {agent} vyčerpal dnešný rozpočet a zajtra obnoví samostatnú činnosť.",
-  "copilot.notify.failure.modelUnavailable": "Agent {agent} sa nemôže pripojiť k modelu AI organizácie. Skúsi to znova.",
+  "copilot.notify.failure.modelUnavailable":
+    "Agent {agent} sa nemôže pripojiť k modelu AI organizácie. Skúsi to znova.",
   "copilot.notify.failure.moduleOff": "Agent {agent} nemôže používať vypnutú aplikáciu",
-  "copilot.notify.failure.monthlyBudget": "Úloha je pozastavená pre mesačný rozpočet AI. Agent {agent} to skúsi znova podľa plánu.",
+  "copilot.notify.failure.monthlyBudget":
+    "Úloha je pozastavená pre mesačný rozpočet AI. Agent {agent} to skúsi znova podľa plánu.",
   "copilot.notify.failure.noAccess": "Agent {agent} už nemôže čítať {subject}. Požiadajte o prístup.",
-  "copilot.notify.failure.notConfigured": "Agent {agent} nemôže pracovať samostatne, pretože mu organizácia nepriradila model AI.",
+  "copilot.notify.failure.notConfigured":
+    "Agent {agent} nemôže pracovať samostatne, pretože mu organizácia nepriradila model AI.",
   "copilot.notify.failure.other": "Agent {agent} nedokázal dokončiť prácu",
   "copilot.notify.failure.unreadable": "Agent {agent} nedokázal prečítať {subject}",
   "copilot.notify.feedback.reason.inaccurate": "Nepresné informácie",
@@ -214,7 +252,8 @@ export default {
   "copilot.notify.feedback.reason.unsafe_or_inappropriate": "Nebezpečný alebo nevhodný obsah",
   "copilot.notify.feedback.resolved.body": "{summary}",
   "copilot.notify.feedback.resolved.title": "Aktualizácia kvality AI",
-  "copilot.notify.feedback.spike.body": "Podiel negatívnych hodnotení pre {target} sa za 7 dní zdvojnásobil ({rate} oproti pôvodným {baseline}). Hlavné dôvody: {reasons}. Zaznamenané príklady: {examples}.",
+  "copilot.notify.feedback.spike.body":
+    "Podiel negatívnych hodnotení pre {target} sa za 7 dní zdvojnásobil ({rate} oproti pôvodným {baseline}). Hlavné dôvody: {reasons}. Zaznamenané príklady: {examples}.",
   "copilot.notify.feedback.spike.title": "Prudký nárast negatívnych hodnotení AI pre {target}",
   "copilot.notify.meetingRecapLink": "Zápisnica zo zmeškaného stretnutia je pripravená",
   "copilot.notify.pendingChange.body": "{facts}",
@@ -226,7 +265,8 @@ export default {
   "copilot.notify.pendingChange.paragraphsChanged": "Odseky zmenené: {count, number}",
   "copilot.notify.pendingChange.paragraphsRemoved": "Odseky odstránené: {count, number}",
   "copilot.notify.pendingChange.review": "Pred zlúčením porovnajte koncept s originálom.",
-  "copilot.notify.pendingChange.request.recipients": "Príjemcovia: {names}{more, plural, =0 {} other { (+{more, number})}}",
+  "copilot.notify.pendingChange.request.recipients":
+    "Príjemcovia: {names}{more, plural, =0 {} other { (+{more, number})}}",
   "copilot.notify.pendingChange.request.external": "Presahuje rámec organizácie",
   "copilot.notify.pendingChange.request.externalNames": "Presahuje rámec organizácie ({names})",
   "copilot.notify.pendingChange.request.amounts": "Sumy: {amounts}",
@@ -245,16 +285,24 @@ export default {
   "copilot.notify.pendingChange.title": "{summary}",
   "copilot.notify.sampledReview.body": "Toto potvrdenie iba na karte bolo vybrané na manuálne overenie.",
   "copilot.notify.sampledReview.title": "Náhodná kontrola: {summary}",
-  "copilot.output.circular": "Súčet v riadku {row} a stĺpci {column} zahŕňa sám seba. Súbor sa neuložil. Riadky počítajte od 1 vrátane hlavičiek, opravte rozsahy a skúste znova.",
+  "copilot.output.circular":
+    "Súčet v riadku {row} a stĺpci {column} zahŕňa sám seba. Súbor sa neuložil. Riadky počítajte od 1 vrátane hlavičiek, opravte rozsahy a skúste znova.",
   "copilot.output.creating": "Prebieha vytváranie. Počkajte na výsledok. Iný názov použite iba pre samostatný výstup.",
-  "copilot.output.exists": "Už uložené ako súbor {id}. Prečítajte a opravte priamo tento súbor. Iný názov použite iba pre samostatný výstup.",
-  "copilot.output.newSite": "Požaduje sa nový web. Použite sites_project_create a upravujte len web s ID vráteným pri tomto spustení.",
-  "copilot.output.reviewRequired": "Súbor vyžaduje kontrolu, ale organizácia vypla pracovné stromy. Zmeny sa neuložili. Prestaňte súbor upravovať. Neskúšajte iný nástroj, nemeňte nastavenia ani nevytvárajte kópiu. Blokovanú úpravu nahláste oddelene od úspešných zmien.",
-  "copilot.output.incompleteCall": "Posledná požiadavka na nástroj bola neúplná a nevykonala sa. Pred pokračovaním skontrolujte predchádzajúce kroky.",
+  "copilot.output.exists":
+    "Už uložené ako súbor {id}. Prečítajte a opravte priamo tento súbor. Iný názov použite iba pre samostatný výstup.",
+  "copilot.output.newSite":
+    "Požaduje sa nový web. Použite sites_project_create a upravujte len web s ID vráteným pri tomto spustení.",
+  "copilot.output.reviewRequired":
+    "Súbor vyžaduje kontrolu, ale organizácia vypla pracovné stromy. Zmeny sa neuložili. Prestaňte súbor upravovať. Neskúšajte iný nástroj, nemeňte nastavenia ani nevytvárajte kópiu. Blokovanú úpravu nahláste oddelene od úspešných zmien.",
+  "copilot.output.incompleteCall":
+    "Posledná požiadavka na nástroj bola neúplná a nevykonala sa. Pred pokračovaním skontrolujte predchádzajúce kroky.",
   "copilot.output.unverified": "Koncept sa uložil. Limit sa dosiahol pred overením všetkých požadovaných zmien.",
-  "copilot.policy.asks": "{effect, select, external {Táto akcia presahuje pracovný priestor. } destructive {Túto akciu nemožno vrátiť späť. } other {}}Agent sa najprv opýta. {basis}",
-  "copilot.policy.basis": "„{rule}“: „{value}“. Zdroj nastavenia: {level}{locked, select, yes { (uzamknuté)} other {}}.",
-  "copilot.policy.explains": "{decision, select, allowed {Agent to môže použiť.} ask {Agent sa najprv opýta svojho používateľa.} other {Agent to nemôže použiť.}} {basis}",
+  "copilot.policy.asks":
+    "{effect, select, external {Táto akcia presahuje pracovný priestor. } destructive {Túto akciu nemožno vrátiť späť. } other {}}Agent sa najprv opýta. {basis}",
+  "copilot.policy.basis":
+    "„{rule}“: „{value}“. Zdroj nastavenia: {level}{locked, select, yes { (uzamknuté)} other {}}.",
+  "copilot.policy.explains":
+    "{decision, select, allowed {Agent to môže použiť.} ask {Agent sa najprv opýta svojho používateľa.} other {Agent to nemôže použiť.}} {basis}",
   "copilot.policy.forbidden": "Zakázané ({level}).",
   "copilot.policy.forbids": "Pravidlá agenta to zakazujú. {basis} Neskúšajte to znova.",
   "copilot.policy.group": "skupina",
@@ -267,7 +315,8 @@ export default {
   "copilot.policy.limit": "Najvyššia povolená úroveň ({level}): „{value}“.",
   "copilot.policy.locked": "Zamknuté ({level}): {reason}",
   "copilot.policy.refused": "Pre tohto agenta nemožno nastaviť {key} na {value}. {reason}",
-  "copilot.policy.refuses": "{what, select, appointing {Tu nemožno poveriť agentov touto úlohou.} hearing {Tu agenti nemôžu počúvať schôdze.} guests {Agenti nemôžu počúvať schôdze, kým sú prítomní hostia.} managed {Tu agenti priestorov nemôžu pracovať v spravovanom režime.} other {Tu nemožno poveriť agentov organizácie prácou v priestoroch.}} {basis}",
+  "copilot.policy.refuses":
+    "{what, select, appointing {Tu nemožno poveriť agentov touto úlohou.} hearing {Tu agenti nemôžu počúvať schôdze.} guests {Agenti nemôžu počúvať schôdze, kým sú prítomní hostia.} managed {Tu agenti priestorov nemôžu pracovať v spravovanom režime.} other {Tu nemožno poveriť agentov organizácie prácou v priestoroch.}} {basis}",
   "copilot.policy.unknown": "{key} nie je pravidlo agenta.",
   "copilot.policy.value.ask": "Najprv sa opýtať",
   "copilot.policy.value.change": "Môže meniť",
@@ -288,7 +337,8 @@ export default {
   "copilot.research.summary": "Výskumná správa na tému „{query}“.",
   "copilot.research.title": "Výskum: {query}",
   "copilot.research.via": "cez {connection} · {operation} · argumenty {args}",
-  "copilot.secretary.approved": "Moje žiadosti schválené tento týždeň · {count, number}{more, select, yes {+} other {}}",
+  "copilot.secretary.approved":
+    "Moje žiadosti schválené tento týždeň · {count, number}{more, select, yes {+} other {}}",
   "copilot.secretary.calendar": "V mojom kalendári",
   "copilot.secretary.completedTasks": "Moje dnes dokončené úlohy",
   "copilot.secretary.daily": "Denná správa",
@@ -304,16 +354,21 @@ export default {
   "copilot.secretary.reply": "Odpovedať: {recipients}",
   "copilot.secretary.report": "Týždenná správa",
   "copilot.secretary.review": "Skontrolujte pripravenú odpoveď.",
-  "copilot.secretary.reviewMinutes": "Skontrolujte skutočných účastníkov a presné znenie. Každý príjemca dostane jedno upozornenie v pracovnom priestore.",
+  "copilot.secretary.reviewMinutes":
+    "Skontrolujte skutočných účastníkov a presné znenie. Každý príjemca dostane jedno upozornenie v pracovnom priestore.",
   "copilot.secretary.shareMinutes": "Odoslať účastníkom hlavné body stretnutia",
-  "copilot.secretary.shorten": "Odpoveď je príliš dlhá na úplné zobrazenie pri schvaľovaní. Tu ju skráťte a znova vyberte „Skontrolovať pred odoslaním“.",
+  "copilot.secretary.shorten":
+    "Odpoveď je príliš dlhá na úplné zobrazenie pri schvaľovaní. Tu ju skráťte a znova vyberte „Skontrolovať pred odoslaním“.",
   "copilot.secretary.unavailable": "Záznamy schválení nie sú dostupné",
-  "copilot.secretary.unverified": "Nepodarilo sa overiť dokončené úlohy ani schválené žiadosti. Pridajte potvrdené výstupy a ich zdroje.",
+  "copilot.secretary.unverified":
+    "Nepodarilo sa overiť dokončené úlohy ani schválené žiadosti. Pridajte potvrdené výstupy a ich zdroje.",
   "copilot.secretary.workingDays": "Moje pracovné dni v kalendári",
   "copilot.skill.cannotEnable": "Túto zručnosť nemožno zapnúť, pretože organizácia vypla osobné zručnosti.",
   "copilot.skill.disabled": "Organizácia vypla osobné zručnosti. Môžete ich používať, keď ich správca znova zapne.",
-  "copilot.skill.shared": "Používateľ {owner} s vami zdieľa túto zručnosť. Ak ju chcete zapnúť, vytvorte si vlastnú kópiu.",
-  "copilot.refusal.proactive": "Váš agent nesmie pracovať samostatne. Zapnite samostatnú prácu skôr, než zapnete plánovanú akciu.",
+  "copilot.skill.shared":
+    "Používateľ {owner} s vami zdieľa túto zručnosť. Ak ju chcete zapnúť, vytvorte si vlastnú kópiu.",
+  "copilot.refusal.proactive":
+    "Váš agent nesmie pracovať samostatne. Zapnite samostatnú prácu skôr, než zapnete plánovanú akciu.",
   "copilot.refusal.tool": "Váš agent nesmie používať jeden z týchto nástrojov. {reason}",
   "copilot.refusal.memory": "Pamäť vášho agenta je vypnutá, preto si neukladá poznámky.",
   "copilot.notify.feedback.open": "Otvoriť spätnú väzbu k AI",
@@ -329,9 +384,12 @@ export default {
   "copilot.device.refused.there": "Povoliť to možno iba priamo v danom počítači.",
   "copilot.device.refused.choice": "Agent neponúka tento model, úroveň uvažovania alebo rýchlosť.",
   "copilot.device.refused.many": "Ďalších agentov nemožno pripojiť. Najprv jedného odstráňte.",
-  "copilot.device.refused.remote": "{name} v počítači {device} prijíma otázky iba z tohto počítača. Ak sa chcete pýtať odinakiaľ, povoľte to v jeho nastaveniach.",
-  "copilot.device.refused.attachments": "Tomuto agentovi nemožno odovzdať súbory. Vaša organizácia mu povoľuje iba to, čo napíšete.",
-  "copilot.device.refused.handover": "Žiadny agent vo vašich počítačoch nie je pripravený prevziať prácu od vášho asistenta.",
+  "copilot.device.refused.remote":
+    "{name} v počítači {device} prijíma otázky iba z tohto počítača. Ak sa chcete pýtať odinakiaľ, povoľte to v jeho nastaveniach.",
+  "copilot.device.refused.attachments":
+    "Tomuto agentovi nemožno odovzdať súbory. Vaša organizácia mu povoľuje iba to, čo napíšete.",
+  "copilot.device.refused.handover":
+    "Žiadny agent vo vašich počítačoch nie je pripravený prevziať prácu od vášho asistenta.",
   "copilot.device.refused.hold": "Na túto otázku sa už nedá odpovedať pre celú konverzáciu.",
   "copilot.device.refused.administrator": "Používané verzie môžu vidieť iba správcovia.",
   "copilot.device.refused.task": "Táto práca sa už neuchováva.",
@@ -342,7 +400,8 @@ export default {
   "copilot.device.unserved": "Pracovný priestor sa reštartoval, preto sa {name} zastavil. Požiadaj znova.",
   "copilot.device.ask.hand": "Odovzdať túto prácu programu {name} na {device}? {title}",
   "copilot.device.ask.command": "{name} v počítači {device} chce spustiť: {title}",
-  "copilot.device.ask.outside": "{name} v počítači {device} chce toto spustiť s prístupom k sieti a s vašimi prihláseniami v tomto počítači: {title}",
+  "copilot.device.ask.outside":
+    "{name} v počítači {device} chce toto spustiť s prístupom k sieti a s vašimi prihláseniami v tomto počítači: {title}",
   "copilot.device.ask.edit": "{name} v počítači {device} chce zmeniť: {title}",
   "copilot.device.ask.read": "{name} v počítači {device} chce čítať: {title}",
   "copilot.device.ask.fetch": "{name} v počítači {device} chce otvoriť: {title}",
@@ -350,5 +409,6 @@ export default {
   "copilot.device.problem.signed_out": "{name} je v počítači {device} odhlásený. Prihláste sa v ňom.",
   "copilot.device.problem.missing": "{name} už nie je v počítači {device} nainštalovaný.",
   "copilot.device.problem.failed": "{name} sa v počítači {device} nespúšťa. Skontrolujte to tam v nastaveniach.",
-  "copilot.device.problem.stopped": "Vaša organizácia zablokovala túto verziu programu {name}. Aktualizujte ho v počítači {device}.",
+  "copilot.device.problem.stopped":
+    "Vaša organizácia zablokovala túto verziu programu {name}. Aktualizujte ho v počítači {device}.",
 };

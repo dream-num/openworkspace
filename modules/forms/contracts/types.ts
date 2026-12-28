@@ -1,24 +1,22 @@
 import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
-import {
-  formLayoutBlockKinds,
-  formQuestionTypes,
-  questionInCurrency,
-  type CurrencyAnswer,
-  type FileUploadAnswerItem,
-  type FormAnswers,
-  type FormAnswerValue,
-  type FormBranchTarget,
-  type FormChoiceOption as BaseFormChoiceOption,
-  type FormLayoutBlock as BaseFormLayoutBlock,
-  type FormLayoutBlockKind,
-  type FormLineItemColumn,
-  type FormQuestion as BaseFormQuestion,
-  type FormQuestionQuiz,
-  type FormQuestionType,
-  type FormQuestionValidation,
-  type FormSection as BaseFormSection,
-  type FormTheme as BaseFormTheme,
-  type LineItemsAnswer,
+import { formLayoutBlockKinds, formQuestionTypes, questionInCurrency } from "@open-workspace/core/forms";
+import type {
+  CurrencyAnswer,
+  FileUploadAnswerItem,
+  FormAnswers,
+  FormAnswerValue,
+  FormBranchTarget,
+  FormChoiceOption as BaseFormChoiceOption,
+  FormLayoutBlock as BaseFormLayoutBlock,
+  FormLayoutBlockKind,
+  FormLineItemColumn,
+  FormQuestion as BaseFormQuestion,
+  FormQuestionQuiz,
+  FormQuestionType,
+  FormQuestionValidation,
+  FormSection as BaseFormSection,
+  FormTheme as BaseFormTheme,
+  LineItemsAnswer,
 } from "@open-workspace/core/forms";
 
 export {
@@ -54,8 +52,15 @@ export interface FormRun {
 }
 
 export type FormFormat = { list?: "ol" | "ul"; runs: FormRun[] }[];
-export interface FormAttachment { id: string; name: string }
-export interface FormImage { url?: string; data?: string; alt?: string }
+export interface FormAttachment {
+  id: string;
+  name: string;
+}
+export interface FormImage {
+  url?: string;
+  data?: string;
+  alt?: string;
+}
 
 interface FormCopy {
   titleFormat?: FormFormat;
@@ -114,14 +119,7 @@ export interface FormQuizConfig {
   lockRecordsOnGrade?: boolean;
 }
 
-export const formAudienceKinds = [
-  "organization",
-  "users",
-  "groups",
-  "org_roles",
-  "departments",
-  "public",
-] as const;
+export const formAudienceKinds = ["organization", "users", "groups", "org_roles", "departments", "public"] as const;
 export type FormAudienceKind = (typeof formAudienceKinds)[number];
 
 export interface FormDepartmentTarget {
@@ -203,7 +201,9 @@ export interface RespondentFormView {
   signInReasons: string[];
   theme: FormTheme;
   sections: FormSection[];
-  questions: Omit<FormQuestion, "quiz" | "baseFieldId" | "linkedField"> & { quiz?: { points: number; showPointValues: boolean } } extends infer Q
+  questions: Omit<FormQuestion, "quiz" | "baseFieldId" | "linkedField"> & {
+    quiz?: { points: number; showPointValues: boolean };
+  } extends infer Q
     ? Q[]
     : never;
   quizEnabled: boolean;

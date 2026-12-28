@@ -84,7 +84,11 @@ export interface CsvChoices {
 }
 
 export type CsvChoiceSource = "given" | "detected" | "region" | "default";
-export interface CsvChoice<T> { value: T; source: CsvChoiceSource; reason: string }
+export interface CsvChoice<T> {
+  value: T;
+  source: CsvChoiceSource;
+  reason: string;
+}
 export type CsvAssumptions = { [K in keyof CsvChoices]-?: CsvChoice<CsvChoices[K] | undefined> };
 
 /** Something the text leaves open that only the person can settle; an import is refused until it is answered. */
@@ -109,7 +113,12 @@ export interface CsvColumn {
   decimals?: number;
 }
 
-export interface CsvCell { raw: string; value: string | number | boolean | null; type: CsvColumnType; display?: string }
+export interface CsvCell {
+  raw: string;
+  value: string | number | boolean | null;
+  type: CsvColumnType;
+  display?: string;
+}
 
 export interface CsvPreview {
   choices: CsvAssumptions;

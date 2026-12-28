@@ -30,13 +30,22 @@ const version = { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER 
 const markdown = { type: "string", description: "The agent.md body. Personality and working preferences only." };
 
 export const agentProfileSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["schemaVersion", "workspace", "scope", "owner", "version", "markdown"],
-  properties: { schemaVersion: { const: agentProfileSchemaVersion }, workspace: id, scope, owner: id, version, markdown },
+  properties: {
+    schemaVersion: { const: agentProfileSchemaVersion },
+    workspace: id,
+    scope,
+    owner: id,
+    version,
+    markdown,
+  },
 } as const satisfies JsonSchema;
 
 export const agentProfileUpdateSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["scope", "expectedVersion", "markdown"],
   properties: { scope, expectedVersion: version, markdown },
 } as const satisfies JsonSchema;
@@ -47,7 +56,8 @@ export const agentProfileSetting = {
   version: 1,
   type: "string",
   label: "Agent profile",
-  description: "Markdown describing the agent's personality and working preferences. Kept as configuration for the organization or the person.",
+  description:
+    "Markdown describing the agent's personality and working preferences. Kept as configuration for the organization or the person.",
   scopes: [...profileScopes],
   effect: "jobBoundary",
 } as const satisfies ConfigDefinition;

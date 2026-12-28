@@ -80,11 +80,7 @@ const KNOWN_SPDX_IDS = new Set([
   "zlib-acknowledgement",
 ]);
 
-const KNOWN_SPDX_EXCEPTIONS = new Set([
-  "Classpath-exception-2.0",
-  "GCC-exception-3.1",
-  "LLVM-exception",
-]);
+const KNOWN_SPDX_EXCEPTIONS = new Set(["Classpath-exception-2.0", "GCC-exception-3.1", "LLVM-exception"]);
 
 const HASH_ALGORITHMS = new Map([
   ["sha512", "SHA-512"],
@@ -97,7 +93,7 @@ const compareStrings = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 const unquote = (value) => {
   const trimmed = value.trim();
-  if ((trimmed.startsWith("'") && trimmed.endsWith("'")) || (trimmed.startsWith("\"") && trimmed.endsWith("\""))) {
+  if ((trimmed.startsWith("'") && trimmed.endsWith("'")) || (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
     return trimmed.slice(1, -1);
   }
   return trimmed;
@@ -126,10 +122,9 @@ function splitPackageName(fullName) {
 
 /** Checks whether a value is a strict single SPDX license identifier (never spaces, '*', 'SEE LICENSE', or 'UNLICENSED'). */
 export function isValidSpdxId(value) {
-  return typeof value === "string"
-    && value !== "UNLICENSED"
-    && /^[A-Za-z0-9.-]+$/.test(value)
-    && KNOWN_SPDX_IDS.has(value);
+  return (
+    typeof value === "string" && value !== "UNLICENSED" && /^[A-Za-z0-9.-]+$/.test(value) && KNOWN_SPDX_IDS.has(value)
+  );
 }
 
 /** Checks whether a string is a valid compound SPDX license expression using OR/AND/WITH over valid SPDX tokens. */
@@ -187,7 +182,7 @@ export function toCycloneDxLicenses(rawLicense, packageName = "") {
     const items = [];
     const seen = new Set();
     for (const entry of rawLicense) {
-      const value = typeof entry === "string" ? entry : entry?.type ?? entry?.name;
+      const value = typeof entry === "string" ? entry : (entry?.type ?? entry?.name);
       const mapped = toCycloneDxLicenses(value, packageName);
       if (!mapped) continue;
       for (const item of mapped) {
@@ -278,13 +273,21 @@ function collectInstalledLicenses(root) {
       if (entry.startsWith(".")) continue;
       const full = join(nmDir, entry);
       let stat;
-      try { stat = lstatSync(full); } catch { continue; }
+      try {
+        stat = lstatSync(full);
+      } catch {
+        continue;
+      }
       if (stat.isSymbolicLink() || !stat.isDirectory()) continue;
       if (entry.startsWith("@")) {
         for (const sub of readdirSync(full).sort(compareStrings)) {
           const subDir = join(full, sub);
           let subStat;
-          try { subStat = lstatSync(subDir); } catch { continue; }
+          try {
+            subStat = lstatSync(subDir);
+          } catch {
+            continue;
+          }
           if (subStat.isSymbolicLink() || !subStat.isDirectory()) continue;
           const pkgFile = join(subDir, "package.json");
           if (existsSync(pkgFile)) record(pkgFile);
@@ -313,7 +316,10 @@ function extractTopLevelSection(lockfileText, sectionName) {
   const header = `${sectionName}:`;
   let start = -1;
   for (let i = 0; i < lines.length; i += 1) {
-    if (lines[i] === header) { start = i + 1; break; }
+    if (lines[i] === header) {
+      start = i + 1;
+      break;
+    }
   }
   if (start < 0) return [];
   const out = [];
@@ -336,7 +342,10 @@ export function parseLockfilePackages(lockfileText) {
     if (entryMatch) {
       const cleanKey = unquote(entryMatch[1]);
       const lastAt = cleanKey.lastIndexOf("@");
-      if (lastAt <= 0) { current = null; continue; }
+      if (lastAt <= 0) {
+        current = null;
+        continue;
+      }
       const name = cleanKey.slice(0, lastAt);
       const version = cleanKey.slice(lastAt + 1);
       current = { key: `${name}@${version}`, name, version, integrity: undefined, platformSpecific: false };
@@ -549,10 +558,11 @@ export function generateSbom({ root, version, timestamp, prod = false } = {}) {
     if (componentsByPurl.has(purl)) continue;
     const { group, name } = splitPackageName(pkg.name);
     const familyPrefix = platformFamilyPrefix(pkg.name);
-    const rawLicense = installedLicenses.exact.get(pkg.key)
-      ?? (familyPrefix ? installedLicenses.byFamily.get(`${familyPrefix}@${pkg.version}`) : undefined)
-      ?? (pkg.platformSpecific ? OS_OPTIONAL_LICENSES.get(pkg.name) : undefined)
-      ?? (pkg.platformSpecific && familyPrefix ? PLATFORM_FAMILY_FALLBACK_LICENSES.get(familyPrefix) : undefined);
+    const rawLicense =
+      installedLicenses.exact.get(pkg.key) ??
+      (familyPrefix ? installedLicenses.byFamily.get(`${familyPrefix}@${pkg.version}`) : undefined) ??
+      (pkg.platformSpecific ? OS_OPTIONAL_LICENSES.get(pkg.name) : undefined) ??
+      (pkg.platformSpecific && familyPrefix ? PLATFORM_FAMILY_FALLBACK_LICENSES.get(familyPrefix) : undefined);
     const licenses = toCycloneDxLicenses(rawLicense, pkg.name);
     const hashes = integrityToHashes(pkg.integrity);
     const component = {
@@ -570,11 +580,16 @@ export function generateSbom({ root, version, timestamp, prod = false } = {}) {
   }
 
   const crates = engineCrates(repoRoot);
-  const cargoUrl = key => "pkg:cargo/" + key.replaceAll("+", "%2B");
+  const cargoUrl = (key) => "pkg:cargo/" + key.replaceAll("+", "%2B");
   for (const { name, version: crateVersion, license, checksum } of crates) {
     const purl = cargoUrl(name + "@" + crateVersion);
     componentsByPurl.set(purl, {
-      type: "library", "bom-ref": purl, name, version: crateVersion, scope: "optional", purl,
+      type: "library",
+      "bom-ref": purl,
+      name,
+      version: crateVersion,
+      scope: "optional",
+      purl,
       licenses: toCycloneDxLicenses(license),
       ...(checksum ? { hashes: [{ alg: "SHA-256", content: checksum }] } : {}),
     });
@@ -645,11 +660,11 @@ export function generateSbom({ root, version, timestamp, prod = false } = {}) {
       return dependsOn.length ? { ref, dependsOn } : { ref };
     });
 
-  const resolvedTimestamp = timestamp ?? (
-    process.env.SOURCE_DATE_EPOCH && /^\d+$/.test(process.env.SOURCE_DATE_EPOCH)
+  const resolvedTimestamp =
+    timestamp ??
+    (process.env.SOURCE_DATE_EPOCH && /^\d+$/.test(process.env.SOURCE_DATE_EPOCH)
       ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toISOString()
-      : undefined
-  );
+      : undefined);
 
   const canonicalMetadata = {
     tools: {
@@ -711,17 +726,20 @@ function parseCliArgs(argv) {
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    if (arg === "--out") { options.out = nextValue(arg, i); i += 1; }
-    else if (arg === "--root") { options.root = nextValue(arg, i); i += 1; }
-    else if (arg === "--version") {
+    if (arg === "--out") {
+      options.out = nextValue(arg, i);
+      i += 1;
+    } else if (arg === "--root") {
+      options.root = nextValue(arg, i);
+      i += 1;
+    } else if (arg === "--version") {
       const value = nextValue(arg, i);
       if (!/^[0-9A-Za-z._-]+$/.test(value) || value.startsWith("-") || value.startsWith(".") || value.includes("..")) {
         throw new Error(`Invalid version: ${value}`);
       }
       options.version = value;
       i += 1;
-    }
-    else if (arg === "--timestamp") {
+    } else if (arg === "--timestamp") {
       const value = nextValue(arg, i);
       if (Number.isNaN(Date.parse(value))) throw new Error(`Invalid ISO-8601 timestamp: ${value}`);
       options.timestamp = new Date(value).toISOString();
@@ -729,7 +747,9 @@ function parseCliArgs(argv) {
     } else if (arg === "--prod") {
       options.prod = true;
     } else if (arg === "--help" || arg === "-h") {
-      console.log("Usage: node scripts/sbom.mjs [--out <file>] [--root <dir>] [--version <ver>] [--timestamp <iso>] [--prod]");
+      console.log(
+        "Usage: node scripts/sbom.mjs [--out <file>] [--root <dir>] [--version <ver>] [--timestamp <iso>] [--prod]",
+      );
       process.exit(0);
     } else {
       throw new Error(`Unknown argument: ${arg}`);

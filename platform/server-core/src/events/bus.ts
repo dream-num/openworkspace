@@ -1,12 +1,15 @@
 import { AsyncResource } from "node:async_hooks";
-import { channel as diagnostics } from "node:diagnostics_channel";
 import { createHash, randomUUID } from "node:crypto";
-import { Ajv, type ValidateFunction } from "ajv";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { channel as diagnostics } from "node:diagnostics_channel";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition, EventEnvelope } from "@open-workspace/core/event";
-import { busChannels, type Bus } from "../bus/bus.ts";
 import { formatCloudEventsTraceExtensions } from "@open-workspace/core/trace-propagation";
+import { Ajv } from "ajv";
+import type { ValidateFunction } from "ajv";
+import { busChannels } from "../bus/bus.ts";
+import type { Bus } from "../bus/bus.ts";
 import { token } from "../module.ts";
 import type { Tasks } from "../tasks/queue.ts";
 import type { OutboxRepository } from "./repository.ts";
@@ -63,7 +66,12 @@ export interface Subscriber {
   /** Whether it wants this event after all, asked before a delivery is made: a flow's starters, say. Default: yes. */
   wants?(event: EventEnvelope): boolean | Promise<boolean>;
   /** Candidates from this workspace and type in one dispatch only. Delivery still checks current access. */
-  select?(workspace: string, type: string, page: readonly EventEnvelope[], selection?: Selection): Promise<(event: EventEnvelope) => boolean | Promise<boolean>>;
+  select?(
+    workspace: string,
+    type: string,
+    page: readonly EventEnvelope[],
+    selection?: Selection,
+  ): Promise<(event: EventEnvelope) => boolean | Promise<boolean>>;
   /** Optionally describe the subscriber's single internal read task from this event alone.
    * No I/O or effects. Returning nothing keeps ordinary delivery and its own retry budget. */
   project?(event: EventEnvelope): Projection | undefined;
@@ -96,9 +104,18 @@ export interface Events {
    * Publishes an event of a declared type, for the context's organization and actor, in the chain of work the
    * context belongs to. A producer replaying a durable change may give its stable event id. Called inside a repository's `atomically`, it is kept with that change or not at all.
    */
-  publish<Data>(context: ExecutionContext, type: string, data: Data, options?: { subject?: string; id?: string; liveCandidates?: readonly string[] }): Promise<EventEnvelope<Data>>;
+  publish<Data>(
+    context: ExecutionContext,
+    type: string,
+    data: Data,
+    options?: { subject?: string; id?: string; liveCandidates?: readonly string[] },
+  ): Promise<EventEnvelope<Data>>;
   /** Publish independent subjects of one declared type in the caller's transaction, each with a fresh id. */
-  publishBatch?(context: ExecutionContext, type: string, entries: readonly { subject: string; data: unknown }[]): Promise<void>;
+  publishBatch?(
+    context: ExecutionContext,
+    type: string,
+    entries: readonly { subject: string; data: unknown }[],
+  ): Promise<void>;
   /** Keep fresh events of different types in publication order, in the caller's transaction. */
   publishTogether?(context: ExecutionContext, entries: readonly Publication[]): Promise<void>;
   /** One ordered commit can carry work from several requests in the same workspace. */
@@ -137,16 +154,25 @@ export const EVENTS = token<Events>("workspace.events", "events and their delive
 export const DELIVERY = "workspace.event.deliver";
 
 /** An event relayed between machines, with the machine that committed it. */
-interface Relayed { from: string; event: EventEnvelope; liveCandidates?: readonly string[] }
+interface Relayed {
+  from: string;
+  event: EventEnvelope;
+  liveCandidates?: readonly string[];
+}
 
 /** Private routing metadata. Never include it in the event envelope, durable history or client frames. */
 type LiveListener = (event: EventEnvelope, liveCandidates?: readonly string[], recipient?: string) => void;
 
-const wants = (subscriber: Subscriber, type: string) => subscriber.types.some((pattern) =>
-  pattern === "*" || pattern === type || (pattern.endsWith(".*") && type.startsWith(pattern.slice(0, -1))));
+const wants = (subscriber: Subscriber, type: string) =>
+  subscriber.types.some(
+    (pattern) =>
+      pattern === "*" || pattern === type || (pattern.endsWith(".*") && type.startsWith(pattern.slice(0, -1))),
+  );
 
 export function createEvents(options: {
-  outbox: OutboxRepository; tasks: Tasks; now?: () => number;
+  outbox: OutboxRepository;
+  tasks: Tasks;
+  now?: () => number;
   /** The modules an organization turned off: their subscribers are not handed its events (EXT-11). */
   modulesOff?(workspace: string): Promise<ReadonlySet<string>>;
   /** The bus between machines, and this machine's id on it: committed events are relayed on a shared one (N3). */
@@ -168,12 +194,25 @@ export function createEvents(options: {
   const selectors = new Set<(candidates: readonly string[]) => void>();
   const directed = new Set(relay?.directTypes);
   const observers = busChannels.events + ".observers";
-  const channel = (workspace: string, actor: string) => busChannels.events + ".recipient."
-    + createHash("sha256").update(JSON.stringify([workspace, actor])).digest("base64url");
+  const channel = (workspace: string, actor: string) =>
+    busChannels.events +
+    ".recipient." +
+    createHash("sha256")
+      .update(JSON.stringify([workspace, actor]))
+      .digest("base64url");
 
-  function notify(targets: Set<LiveListener>, event: EventEnvelope, liveCandidates?: readonly string[], recipient?: string) {
+  function notify(
+    targets: Set<LiveListener>,
+    event: EventEnvelope,
+    liveCandidates?: readonly string[],
+    recipient?: string,
+  ) {
     for (const listener of targets) {
-      try { listener(event, liveCandidates, recipient); } catch { /* A listener's trouble is its own. */ }
+      try {
+        listener(event, liveCandidates, recipient);
+      } catch {
+        /* A listener's trouble is its own. */
+      }
     }
   }
   const tell: LiveListener = (event, liveCandidates) => {
@@ -184,7 +223,11 @@ export function createEvents(options: {
   let unpublished: number | undefined;
   function missed(since: number) {
     for (const listener of gaps) {
-      try { listener(since); } catch (error) { relay?.log?.(error); }
+      try {
+        listener(since);
+      } catch (error) {
+        relay?.log?.(error);
+      }
     }
   }
   // A publisher can lose its link while other machines stay connected. Only
@@ -219,7 +262,7 @@ export function createEvents(options: {
       else if (unpublished !== undefined) rememberGap(unpublished);
     }
   }
-  relay?.bus.onResume(since => {
+  relay?.bus.onResume((since) => {
     missed(since);
     if (unpublished === undefined) return;
     unpublished = Math.min(since, unpublished);
@@ -232,7 +275,11 @@ export function createEvents(options: {
   function receive(text: string, deliver: LiveListener) {
     if (!relay || (!listeners.size && !sockets.size)) return;
     let relayed: Relayed | { from: string; replaySince: number };
-    try { relayed = JSON.parse(text); } catch { return; }
+    try {
+      relayed = JSON.parse(text);
+    } catch {
+      return;
+    }
     if (!relayed || typeof relayed !== "object" || relayed.from === relay.node) return;
     if ("replaySince" in relayed) {
       if (typeof relayed.replaySince === "number" && Number.isFinite(relayed.replaySince)) missed(relayed.replaySince);
@@ -241,9 +288,9 @@ export function createEvents(options: {
     if (!relayed.event?.id) return;
     deliver(relayed.event, relayed.liveCandidates);
   }
-  relay?.bus.subscribe(busChannels.events, text => receive(text, tell));
+  relay?.bus.subscribe(busChannels.events, (text) => receive(text, tell));
   // A process without the optimization can still receive from upgraded publishers.
-  if (!directed.size) relay?.bus.subscribe(observers, text => receive(text, tell));
+  if (!directed.size) relay?.bus.subscribe(observers, (text) => receive(text, tell));
 
   // A subscription belongs to the process, not to one device. Keep the reservation
   // through the upgrade and release it only when its last socket goes away.
@@ -253,10 +300,12 @@ export function createEvents(options: {
     const topic = channel(workspace, actor);
     let current = reservations.get(topic);
     if (!current) {
-      const stop = relay.bus.subscribe(topic, text => receive(text, (event, hints) => {
-        // Keep the complete hint for gap recovery, including a second local recipient.
-        if (event.workspace === workspace) notify(sockets, event, hints, actor);
-      }));
+      const stop = relay.bus.subscribe(topic, (text) =>
+        receive(text, (event, hints) => {
+          // Keep the complete hint for gap recovery, including a second local recipient.
+          if (event.workspace === workspace) notify(sockets, event, hints, actor);
+        }),
+      );
       current = { count: 0, stop };
       reservations.set(topic, current);
     }
@@ -270,27 +319,38 @@ export function createEvents(options: {
         current.stop();
       }
     };
-    try { await relay.bus.subscribed?.(topic); }
-    catch (error) { release(); throw error; }
+    try {
+      await relay.bus.subscribed?.(topic);
+    } catch (error) {
+      release();
+      throw error;
+    }
     return release;
   }
 
   function forward(event: EventEnvelope, liveCandidates?: readonly string[], encoded?: string) {
     if (!relay) return;
     const send = (topic: string, text: string) => {
-      void relay.bus.publish(topic, text)
-        .then(ok => {
+      void relay.bus
+        .publish(topic, text)
+        .then((ok) => {
           if (publication.hasSubscribers) publication.publish({ step: "relayed", event: event.id, ok });
           if (!ok) rememberGap(Date.parse(event.time));
         })
-        .catch((error: unknown) => { rememberGap(Date.parse(event.time)); relay.log?.(error); });
+        .catch((error: unknown) => {
+          rememberGap(Date.parse(event.time));
+          relay.log?.(error);
+        });
     };
     const text = encoded ?? JSON.stringify({ from: relay.node, event, liveCandidates } satisfies Relayed);
-    const recipients = event.subject && declared.get(event.type)?.definition.liveRecipient === "subject"
-      ? [event.subject] : liveCandidates;
+    const recipients =
+      event.subject && declared.get(event.type)?.definition.liveRecipient === "subject"
+        ? [event.subject]
+        : liveCandidates;
     // A pair costs at most two recipient publishes. Keep rooms and incomplete
     // hints on the ordinary path, independent of how many devices are online.
-    if (!directed.has(event.type) || !recipients?.length || recipients.length > 2) return send(busChannels.events, text);
+    if (!directed.has(event.type) || !recipients?.length || recipients.length > 2)
+      return send(busChannels.events, text);
     send(observers, text);
     for (const actor of new Set(recipients)) send(channel(event.workspace, actor), text);
   }
@@ -302,11 +362,11 @@ export function createEvents(options: {
   // when different transactions finish in reverse order. Fall back to the durable rows
   // for other stores and a lost connection during COMMIT, outside the transaction.
   async function confirm(waiting: Pending[]) {
-    const outcomes = await Promise.all(waiting.map(entry => entry.outcome));
+    const outcomes = await Promise.all(waiting.map((entry) => entry.outcome));
     const unknown = waiting.filter((_, index) => outcomes[index] === undefined);
     if (!unknown.length) return waiting.filter((_, index) => outcomes[index]);
-    const found = await outbox.atomically(async store => {
-      if (store.confirmed && unknown.length > 1) return store.confirmed(unknown.map(entry => entry.event.id));
+    const found = await outbox.atomically(async (store) => {
+      if (store.confirmed && unknown.length > 1) return store.confirmed(unknown.map((entry) => entry.event.id));
       const ids = new Set<string>();
       for (const { event } of unknown) if (await store.get(event.id)) ids.add(event.id);
       return ids;
@@ -329,7 +389,8 @@ export function createEvents(options: {
           const waiting = batch.splice(0, 100);
           const committed = await confirm(waiting);
           for (const { event, liveCandidates, encoded } of committed) {
-            if (publication.hasSubscribers) publication.publish({ step: "committed", event: event.id, request: event.requestid });
+            if (publication.hasSubscribers)
+              publication.publish({ step: "committed", event: event.id, request: event.requestid });
             tell(event, liveCandidates);
             forward(event, liveCandidates, encoded);
           }
@@ -345,15 +406,27 @@ export function createEvents(options: {
   // Polling for a delivered notification keeps SQLite in foreground mode.
   // Let one organization's normal share drain even while the reader is waiting.
   const deliveryShare = 4;
-  tasks.defineQueue({ name: "events", concurrency: 8, sharesDatabase: true, foregroundConcurrency: deliveryShare,
-    pageCompletions: true, timeoutMs: 60_000, maxWaiting: 1_000_000, maxWaitingPerOrganization: 1_000_000, organizationShare: deliveryShare });
+  tasks.defineQueue({
+    name: "events",
+    concurrency: 8,
+    sharesDatabase: true,
+    foregroundConcurrency: deliveryShare,
+    pageCompletions: true,
+    timeoutMs: 60_000,
+    maxWaiting: 1_000_000,
+    maxWaitingPerOrganization: 1_000_000,
+    organizationShare: deliveryShare,
+  });
   tasks.define({
-    kind: DELIVERY, queue: "events", maxAttempts: 8,
+    kind: DELIVERY,
+    queue: "events",
+    maxAttempts: 8,
     description: "Hands one event to one subscriber.",
     async run(input: { event: string; subscriber: string }, { context }) {
       const subscriber = subscribers.get(input.subscriber);
       if (!subscriber) return { skipped: "No subscriber of that name runs here any more." };
-      if ((await options.modulesOff?.(context.workspace))?.has(subscriber.name.split(".")[0])) return { skipped: "The organization has turned the subscriber's module off." };
+      if ((await options.modulesOff?.(context.workspace))?.has(subscriber.name.split(".")[0]))
+        return { skipped: "The organization has turned the subscriber's module off." };
       const event = await outbox.get(input.event);
       if (!event) return { skipped: "The event is no longer kept." };
       await subscriber.handle(event);
@@ -361,10 +434,17 @@ export function createEvents(options: {
     },
   });
 
-  function prepare<Data>(context: ExecutionContext, type: string, data: Data, publishOptions: { id?: string; subject?: string }) {
+  function prepare<Data>(
+    context: ExecutionContext,
+    type: string,
+    data: Data,
+    publishOptions: { id?: string; subject?: string },
+  ) {
     const found = declared.get(type);
-    if (!found) throw new Error(`${type} is not a declared event: a module declares what it publishes in its manifest.`);
-    if (!found.valid(data)) throw new Error(`${type}: its data does not fit its declaration: ${ajv.errorsText(found.valid.errors)}`);
+    if (!found)
+      throw new Error(`${type} is not a declared event: a module declares what it publishes in its manifest.`);
+    if (!found.valid(data))
+      throw new Error(`${type}: its data does not fit its declaration: ${ajv.errorsText(found.valid.errors)}`);
     const at = now();
     const correlationid = context.correlationId ?? context.requestId;
     const eventId = publishOptions.id ?? randomUUID();
@@ -374,26 +454,40 @@ export function createEvents(options: {
       spanSeed: `event:${eventId}`,
     });
     const event: EventEnvelope<typeof data> = {
-      specversion: "1.0", id: eventId, source: `/workspaces/${context.workspace}/modules/${found.module}`, type,
-      ...(publishOptions.subject ? { subject: publishOptions.subject } : {}), time: new Date(at).toISOString(),
-      datacontenttype: "application/json", data: JSON.parse(JSON.stringify(data)), typeversion: found.definition.version,
-      workspace: context.workspace, module: found.module, ...(found.definition.resource ? { resourcetype: found.definition.resource } : {}),
+      specversion: "1.0",
+      id: eventId,
+      source: `/workspaces/${context.workspace}/modules/${found.module}`,
+      type,
+      ...(publishOptions.subject ? { subject: publishOptions.subject } : {}),
+      time: new Date(at).toISOString(),
+      datacontenttype: "application/json",
+      data: JSON.parse(JSON.stringify(data)),
+      typeversion: found.definition.version,
+      workspace: context.workspace,
+      module: found.module,
+      ...(found.definition.resource ? { resourcetype: found.definition.resource } : {}),
       ...(found.definition.audience && { audience: found.definition.audience }),
-      actorid: context.actor.id, actorkind: context.actor.kind, requestid: context.requestId,
-      correlationid, causationid: context.causationId ?? context.requestId, traceparent,
+      actorid: context.actor.id,
+      actorkind: context.actor.kind,
+      requestid: context.requestId,
+      correlationid,
+      causationid: context.causationId ?? context.requestId,
+      traceparent,
     };
     return { event, at };
   }
 
   function publishTogether(context: ExecutionContext, entries: readonly Publication[]) {
-    return publishOrdered(entries.map(entry => ({ ...entry, context })));
+    return publishOrdered(entries.map((entry) => ({ ...entry, context })));
   }
 
   async function publishOrdered(entries: readonly (Publication & { context: ExecutionContext })[]) {
-    if (entries.some(entry => entry.context.workspace !== entries[0].context.workspace)) throw new Error("Mixed publication workspaces.");
+    if (entries.some((entry) => entry.context.workspace !== entries[0].context.workspace))
+      throw new Error("Mixed publication workspaces.");
     for (let i = 0; i < entries.length; i += 100) {
       const batch = entries.slice(i, i + 100).map(({ context, type, subject, data, liveCandidates }) => ({
-        ...prepare(context, type, data, { subject }), liveCandidates: liveCandidates && [...liveCandidates],
+        ...prepare(context, type, data, { subject }),
+        liveCandidates: liveCandidates && [...liveCandidates],
       }));
       if (outbox.addBatch && batch.length > 1) await outbox.addBatch(batch.map(({ event, at }) => ({ event, at })));
       else for (const { event, at } of batch) await outbox.add(event, at);
@@ -407,60 +501,83 @@ export function createEvents(options: {
   // A projected batch has one commit fence, including conditional events.
   // The storage adapter owns the ticket. The caller cannot assert success.
   const ordered: NonNullable<Events["publishOrdered"]> = publishOrdered;
-  if (outbox.project) ordered.project = async (ticket, entries) => {
-    if (!entries.length || entries.length > 100 || entries.some(entry => entry.context.workspace !== entries[0].context.workspace)) {
-      throw new Error("Invalid projected event batch.");
-    }
-    const batch = entries.map(({ context, type, subject, data, liveCandidates }) => ({
-      ...prepare(context, type, data, { subject }), liveCandidates: liveCandidates && [...liveCandidates],
-    }));
-    // Enqueue before awaiting the database. A later fast connection may
-    // return first. If the commit reply is lost, confirm by durable id.
-    const committed = outbox.project!(ticket, batch);
-    if (listeners.size || relay) {
-      confirmLater(batch.map(({ event, liveCandidates }) => {
-        const outcome = committed.then(kept => kept.has(event.id), () => undefined);
-        // The terminal SQL is in flight. Prepare only disposable routing work.
-        // Publication and the device's final authorization still follow COMMIT.
-        if (liveCandidates?.length) {
-          for (const select of selectors) {
-            try { select(liveCandidates); } catch { /* Select again at delivery. */ }
-          }
-        }
-        const encoded = relay ? JSON.stringify({ from: relay.node, event, liveCandidates } satisfies Relayed) : undefined;
-        return { event, outcome, liveCandidates, encoded };
+  if (outbox.project)
+    ordered.project = async (ticket, entries) => {
+      if (
+        !entries.length ||
+        entries.length > 100 ||
+        entries.some((entry) => entry.context.workspace !== entries[0].context.workspace)
+      ) {
+        throw new Error("Invalid projected event batch.");
+      }
+      const batch = entries.map(({ context, type, subject, data, liveCandidates }) => ({
+        ...prepare(context, type, data, { subject }),
+        liveCandidates: liveCandidates && [...liveCandidates],
       }));
-    }
-    await committed;
-  };
+      // Enqueue before awaiting the database. A later fast connection may
+      // return first. If the commit reply is lost, confirm by durable id.
+      const committed = outbox.project!(ticket, batch);
+      if (listeners.size || relay) {
+        confirmLater(
+          batch.map(({ event, liveCandidates }) => {
+            const outcome = committed.then(
+              (kept) => kept.has(event.id),
+              () => undefined,
+            );
+            // The terminal SQL is in flight. Prepare only disposable routing work.
+            // Publication and the device's final authorization still follow COMMIT.
+            if (liveCandidates?.length) {
+              for (const select of selectors) {
+                try {
+                  select(liveCandidates);
+                } catch {
+                  /* Select again at delivery. */
+                }
+              }
+            }
+            const encoded = relay
+              ? JSON.stringify({ from: relay.node, event, liveCandidates } satisfies Relayed)
+              : undefined;
+            return { event, outcome, liveCandidates, encoded };
+          }),
+        );
+      }
+      await committed;
+    };
 
   return {
     declare(module, definitions) {
       for (const definition of definitions) {
-        if (definition.flowSubjectRead && !definition.resource) throw new Error(`The event ${definition.type} needs a subject resource for Flow access checks.`);
+        if (definition.flowSubjectRead && !definition.resource)
+          throw new Error(`The event ${definition.type} needs a subject resource for Flow access checks.`);
         if (declared.has(definition.type)) throw new Error(`The event ${definition.type} is declared twice.`);
         declared.set(definition.type, { module, definition, valid: ajv.compile(definition.data) });
       }
     },
     definitions: () => [...declared.values()].map((entry) => entry.definition),
-    definition: type => declared.get(type)?.definition,
+    definition: (type) => declared.get(type)?.definition,
     registerLiveView(type, lookup) {
       if (views.has(type)) throw new Error(`A live view is already registered for ${type}.`);
       views.set(type, lookup);
     },
-    liveView: type => views.get(type),
+    liveView: (type) => views.get(type),
     registerReplayAudience(type, lookup) {
       if (audiences.has(type)) throw new Error(`A replay audience is already registered for ${type}.`);
       audiences.set(type, lookup);
     },
-    replayAudience: type => audiences.get(type),
+    replayAudience: (type) => audiences.get(type),
     async publish(context, type, data, publishOptions = {}) {
       const { event, at } = prepare(context, type, data, publishOptions);
       if (publishOptions.id) {
         const previous = await outbox.atomically(async (store) => {
           const kept = await store.get(event.id);
           if (kept) {
-            if (kept.workspace !== event.workspace || kept.type !== type || kept.subject !== event.subject || kept.actorid !== event.actorid) {
+            if (
+              kept.workspace !== event.workspace ||
+              kept.type !== type ||
+              kept.subject !== event.subject ||
+              kept.actorid !== event.actorid
+            ) {
               throw new Error("That event id already belongs to another change.");
             }
             return kept;
@@ -477,23 +594,34 @@ export function createEvents(options: {
       }
       return event;
     },
-    publishTogether, publishOrdered: ordered,
+    publishTogether,
+    publishOrdered: ordered,
     publishBatch(context, type, entries) {
-      return publishTogether(context, entries.map(entry => ({ ...entry, type })));
+      return publishTogether(
+        context,
+        entries.map((entry) => ({ ...entry, type })),
+      );
     },
     subscribe(subscriber) {
       if (subscribers.has(subscriber.name)) throw new Error(`Two subscribers are named ${subscriber.name}.`);
       subscribers.set(subscriber.name, subscriber);
     },
     listen(listener, types) {
-      const matches = (type: string) => !types || types.some(pattern => pattern === type || pattern === "*"
-        || (pattern.endsWith(".*") && type.startsWith(pattern.slice(0, -1))));
-      const wrapped: LiveListener = (event, hints) => { if (matches(event.type)) listener(event, hints); };
+      const matches = (type: string) =>
+        !types ||
+        types.some(
+          (pattern) =>
+            pattern === type || pattern === "*" || (pattern.endsWith(".*") && type.startsWith(pattern.slice(0, -1))),
+        );
+      const wrapped: LiveListener = (event, hints) => {
+        if (matches(event.type)) listener(event, hints);
+      };
       listeners.add(wrapped);
       if (relay && [...directed].some(matches)) {
         interestedObservers.add(wrapped);
-        stopObservers ??= relay.bus.subscribe(observers, text => receive(text,
-          (event, hints) => notify(interestedObservers, event, hints)));
+        stopObservers ??= relay.bus.subscribe(observers, (text) =>
+          receive(text, (event, hints) => notify(interestedObservers, event, hints)),
+        );
       }
       return () => {
         listeners.delete(wrapped);
@@ -505,18 +633,26 @@ export function createEvents(options: {
     },
     prepareLive(select) {
       selectors.add(select);
-      return () => { selectors.delete(select); };
+      return () => {
+        selectors.delete(select);
+      };
     },
-    ...(directed.size ? {
-      reserveLive,
-      listenLive(listener: LiveListener) {
-        sockets.add(listener);
-        return () => { sockets.delete(listener); };
-      },
-    } : {}),
+    ...(directed.size
+      ? {
+          reserveLive,
+          listenLive(listener: LiveListener) {
+            sockets.add(listener);
+            return () => {
+              sockets.delete(listener);
+            };
+          },
+        }
+      : {}),
     missed(listener) {
       if (relay) gaps.add(listener);
-      return () => { gaps.delete(listener); };
+      return () => {
+        gaps.delete(listener);
+      };
     },
     async dispatch(limit = DISPATCH_PAGE) {
       // Who wants what is asked first, outside the transaction, since a subscriber may look in its own store. Two
@@ -526,7 +662,9 @@ export function createEvents(options: {
       const deliveries: { event: EventEnvelope; subscriber: string; projection?: Projection }[] = [];
       // A subscriber whose module the event's organization turned off is not handed it.
       const off = new Map<string, Promise<ReadonlySet<string>>>();
-      const offIn = (workspace: string) => off.get(workspace) ?? off.set(workspace, options.modulesOff?.(workspace) ?? Promise.resolve(new Set<string>())).get(workspace)!;
+      const offIn = (workspace: string) =>
+        off.get(workspace) ??
+        off.set(workspace, options.modulesOff?.(workspace) ?? Promise.resolve(new Set<string>())).get(workspace)!;
       const pageKey = (event: EventEnvelope) => JSON.stringify([event.workspace, event.type]);
       const pages = new Map<string, EventEnvelope[]>();
       const types = new Map<string, Set<string>>();
@@ -547,15 +685,20 @@ export function createEvents(options: {
           if (!wants(subscriber, event.type) || disabled.has(subscriber.name.split(".")[0])) continue;
           if (subscriber.select) {
             let workspaces = filters.get(subscriber);
-            if (!workspaces) filters.set(subscriber, workspaces = new Map());
+            if (!workspaces) filters.set(subscriber, (workspaces = new Map()));
             let selected = workspaces.get(key);
             if (!selected) {
-              selected = await subscriber.select(event.workspace, event.type, pages.get(key)!, selectors.get(event.workspace));
+              selected = await subscriber.select(
+                event.workspace,
+                event.type,
+                pages.get(key)!,
+                selectors.get(event.workspace),
+              );
               workspaces.set(key, selected);
             }
-            if (!await selected(event)) continue;
+            if (!(await selected(event))) continue;
           }
-          if (subscriber.wants && !await subscriber.wants(event)) continue;
+          if (subscriber.wants && !(await subscriber.wants(event))) continue;
           let projection: Projection | undefined;
           if (outbox.claim && tasks.enqueuePage && subscriber.project && events.length > 1) {
             try {
@@ -568,51 +711,75 @@ export function createEvents(options: {
           deliveries.push({ event, subscriber: subscriber.name, projection });
         }
       }
-      const ids = events.map(event => event.id);
-      const handoff = (project: boolean) => outbox.atomically(async store => {
-        const claimed = await store.claim?.(ids, now());
-        const groups = new Map<string, Map<string, { event: EventEnvelope; task: Projection }>>();
-        const ordinary = deliveries.filter(({ event, subscriber, projection }) => {
-          if (claimed && !claimed.has(event.id)) return false;
-          if (!project || !projection) return true;
-          const scope = JSON.stringify([event.workspace, subscriber, projection.kind]);
-          let group = groups.get(scope);
-          if (!group) groups.set(scope, group = new Map());
-          group.set(projection.replace === undefined ? "event:" + event.id : "state:" + projection.replace, { event, task: projection });
-          return false;
+      const ids = events.map((event) => event.id);
+      const handoff = (project: boolean) =>
+        outbox.atomically(async (store) => {
+          const claimed = await store.claim?.(ids, now());
+          const groups = new Map<string, Map<string, { event: EventEnvelope; task: Projection }>>();
+          const ordinary = deliveries.filter(({ event, subscriber, projection }) => {
+            if (claimed && !claimed.has(event.id)) return false;
+            if (!project || !projection) return true;
+            const scope = JSON.stringify([event.workspace, subscriber, projection.kind]);
+            let group = groups.get(scope);
+            if (!group) groups.set(scope, (group = new Map()));
+            group.set(projection.replace === undefined ? "event:" + event.id : "state:" + projection.replace, {
+              event,
+              task: projection,
+            });
+            return false;
+          });
+          const batch = ordinary.map(({ event, subscriber }) => {
+            const context: ExecutionContext = {
+              workspace: event.workspace,
+              actor: SYSTEM_ACTOR,
+              scopes: [],
+              channel: "automation",
+              requestId: randomUUID(),
+              correlationId: event.correlationid,
+              causationId: event.id,
+              ...(event.traceparent ? { traceparent: event.traceparent } : {}),
+            };
+            return { input: { event: event.id, subscriber }, context, key: `${event.id}:${subscriber}` };
+          });
+          if (tasks.enqueueDeliveries && batch.length > 1) await tasks.enqueueDeliveries(DELIVERY, batch);
+          else
+            for (const { input, context, key } of batch) {
+              await tasks.enqueue(DELIVERY, input, context, { idempotencyKey: key });
+            }
+          // Stable order for transactions that admit to more than one queue. All access and
+          // revision checks still run on the worker, against the current original.
+          for (const scope of [...groups.keys()].sort()) {
+            const page = [...groups.get(scope)!.values()];
+            const { event, task } = page[0];
+            const entries = page.map(({ event, task }) => ({
+              key: task.key,
+              input: task.input,
+              ...(task.replace !== undefined && { refresh: true }),
+              trace: { requestId: event.requestid, correlationId: event.correlationid },
+            }));
+            await tasks.enqueuePage!(
+              task.kind,
+              entries,
+              {
+                workspace: event.workspace,
+                actor: SYSTEM_ACTOR,
+                scopes: ["read"],
+                channel: "automation",
+                requestId: event.requestid,
+              },
+              "interactive",
+            );
+          }
+          if (!claimed) await store.dispatched(ids, now());
+          return claimed?.size ?? events.length;
         });
-        const batch = ordinary.map(({ event, subscriber }) => {
-          const context: ExecutionContext = {
-            workspace: event.workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "automation", requestId: randomUUID(),
-            correlationId: event.correlationid, causationId: event.id,
-            ...(event.traceparent ? { traceparent: event.traceparent } : {}),
-          };
-          return { input: { event: event.id, subscriber }, context, key: `${event.id}:${subscriber}` };
-        });
-        if (tasks.enqueueDeliveries && batch.length > 1) await tasks.enqueueDeliveries(DELIVERY, batch);
-        else for (const { input, context, key } of batch) {
-          await tasks.enqueue(DELIVERY, input, context, { idempotencyKey: key });
-        }
-        // Stable order for transactions that admit to more than one queue. All access and
-        // revision checks still run on the worker, against the current original.
-        for (const scope of [...groups.keys()].sort()) {
-          const page = [...groups.get(scope)!.values()];
-          const { event, task } = page[0];
-          const entries = page.map(({ event, task }) => ({ key: task.key, input: task.input, ...(task.replace !== undefined && { refresh: true }),
-            trace: { requestId: event.requestid, correlationId: event.correlationid } }));
-          await tasks.enqueuePage!(task.kind, entries, {
-            workspace: event.workspace, actor: SYSTEM_ACTOR, scopes: ["read"], channel: "automation", requestId: event.requestid,
-          }, "interactive");
-        }
-        if (!claimed) await store.dispatched(ids, now());
-        return claimed?.size ?? events.length;
-      });
       try {
         return await handoff(true);
       } catch (error) {
         // A full projection queue must never stop unrelated subscribers. The first transaction
         // rolled back, so hand off the entire page using the original durable deliveries.
-        if (!isWorkspaceError(error) || error.code !== "rate_limited" || !deliveries.some(row => row.projection)) throw error;
+        if (!isWorkspaceError(error) || error.code !== "rate_limited" || !deliveries.some((row) => row.projection))
+          throw error;
         return handoff(false);
       }
     },
@@ -621,4 +788,3 @@ export function createEvents(options: {
     list: (filter) => outbox.list(filter),
   };
 }
-

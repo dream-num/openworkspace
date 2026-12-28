@@ -38,7 +38,8 @@ export default {
   "approvals.subject.definition": "تعريف الأعمال",
   "approvals.definition.title": "تحديث تعريف الأعمال",
   "approvals.definition.review": "مراجعة التغييرات",
-  "approvals.definition.notice": "يراجع مشرف المؤسسة التغيير قبل تطبيقه على المؤسسة بأكملها. احتفظ بالاتفاقات الخاصة بكل مشروع ضمن المشروع نفسه.",
+  "approvals.definition.notice":
+    "يراجع مشرف المؤسسة التغيير قبل تطبيقه على المؤسسة بأكملها. احتفظ بالاتفاقات الخاصة بكل مشروع ضمن المشروع نفسه.",
   "approvals.definition.type": "عنصر أعمال",
   "approvals.definition.description": "تعريف الأعمال",
   "approvals.definition.aliases": "أسماء أخرى",
@@ -47,7 +48,8 @@ export default {
   "approvals.definition.watch": "حالات تتطلب الانتباه",
   "approvals.definition.reason": "السبب (اختياري)",
   "approvals.definition.submit": "إرسال للموافقة",
-  "approvals.definition.invalid": "استخدِم ما يصل إلى 16 اسمًا فريدًا بحد أقصى 120 حرفًا لكل اسم و32 حالة فريدة بحد أقصى 80 حرفًا لكل حالة.",
+  "approvals.definition.invalid":
+    "استخدِم ما يصل إلى 16 اسمًا فريدًا بحد أقصى 120 حرفًا لكل اسم و32 حالة فريدة بحد أقصى 80 حرفًا لكل حالة.",
   "approvals.definition.failed": "تعذّر تحميل تعريفات الأعمال الخاصة بك. يُرجى المحاولة مجددًا.",
   "approvals.definition.retry": "إعادة المحاولة",
   "approvals.definition.failedSubmit": "تعذّر إرسال التغيير. يُرجى المحاولة مجددًا.",
@@ -56,7 +58,8 @@ export default {
   "approvals.author.again": "تشغيل مجددًا",
   "approvals.author.examples": "جرّب قيمة نموذجية",
   "approvals.author.overrideApplied": "طُبقت قواعد القسم على {name}",
-  "approvals.author.overrideHelp": "اختر قسمًا لنسخ المسار الحالي ثم تعديله بشكل مستقل. للقسم الأقرب أولوية على الأقسام الأعلى.",
+  "approvals.author.overrideHelp":
+    "اختر قسمًا لنسخ المسار الحالي ثم تعديله بشكل مستقل. للقسم الأقرب أولوية على الأقسام الأعلى.",
   "approvals.author.addOverride": "إضافة مسار لقسم",
   "approvals.author.removeOverride": "إزالة استثناء القسم",
   "approvals.author.inherited": "يستخدم المسار الرئيسي.",
@@ -71,7 +74,8 @@ export default {
   "approvals.author.backlog": "في {step} طلبات متأخرة عددها {count, number}. تحقّق من توفر المراجعين وجدول التذكير.",
   "approvals.author.returns": "عدد الطلبات المعادة في {template} هو {count, number}. راجع التعليمات والحقول المطلوبة.",
   "approvals.author.details": "الحقول وقواعد سير العمل",
-  "approvals.author.schedule": "التذكير بعد {reminder, number} ساعة. معالجة انتهاء المهلة بعد {escalation, number} ساعة.",
+  "approvals.author.schedule":
+    "التذكير بعد {reminder, number} ساعة. معالجة انتهاء المهلة بعد {escalation, number} ساعة.",
   "approvals.author.awayOn": "التفويض أثناء الغياب مفعّل.",
   "approvals.author.awayOff": "التفويض أثناء الغياب معطّل.",
   "approvals.author.include": "إزالة الاستبعاد",
@@ -97,7 +101,8 @@ export default {
   "approvals.author.help.department_head": "استخدم قسم مقدم الطلب أو حدّد قسمًا ثابتًا. يراجع الطلب رئيسه الحالي.",
   "approvals.author.help.department_heads": "اختر قسمين على الأقل. اختيار قسم رئيسي لا يشمل أقسامه الفرعية.",
   "approvals.author.help.branch": "يتم الفحص من الأعلى للأسفل. يُنفّذ أول مسار مطابق فقط. تسلك بقية الطلبات مسار «وإلا».",
-  "approvals.author.help.organization_head": "استخدم مسؤول الأعمال المحدد. يلزم مراجع مؤهل حتى مع تفعيل الخيار الاحتياطي.",
+  "approvals.author.help.organization_head":
+    "استخدم مسؤول الأعمال المحدد. يلزم مراجع مؤهل حتى مع تفعيل الخيار الاحتياطي.",
   "approvals.author.help.group": "استخدم أعضاء المجموعة النشطين عند التقديم.",
   "approvals.author.help.role": "ابحث عمّن يشغل الدور المحدد وقت التقديم.",
   "approvals.author.help.template_admins": "أرسل إلى مسؤولي هذا القالب.",
@@ -113,12 +118,14 @@ export default {
   "approvals.author.until_department_level": "اتبع شجرة الأقسام نحو الجذر مع تضمين المستوى المستهدف.",
   "approvals.author.until_approval_limit": "تابع حتى يغطي حدّ التفويض للموافق المبلغ. تحقّق من العملات قبل النشر.",
   "approvals.author.basis": "المبلغ من {field} · {currency}",
-  "approvals.author.exceptions": "لا يمكن لأحد اعتماد طلبه. قد يُمنع المراجع عند تعارض الأدوار. التذكيرات لا تتخذ قرارات. يعتمد التفويض أثناء الغياب على التواريخ والنطاق.",
+  "approvals.author.exceptions":
+    "لا يمكن لأحد اعتماد طلبه. قد يُمنع المراجع عند تعارض الأدوار. التذكيرات لا تتخذ قرارات. يعتمد التفويض أثناء الغياب على التواريخ والنطاق.",
   "approvals.author.addCondition": "إضافة شرط",
   "approvals.author.assistant": "صياغة مسودة مع المساعد",
   "approvals.author.goal": "صِف ما تريد إضافته أو تغييره",
   "approvals.author.prompt": "مثلًا، أضف مراجعة قانونية بعد مراجعة المدير إذا كان الطلب يتضمن مشاركة خارجية.",
-  "approvals.author.notice": "يتلقى نموذج الذكاء الاصطناعي المُعدّ تعليماتك واسم القالب وتسميات الحقول وقواعد المراجعة. راجع الاقتراحات قبل تطبيقها.",
+  "approvals.author.notice":
+    "يتلقى نموذج الذكاء الاصطناعي المُعدّ تعليماتك واسم القالب وتسميات الحقول وقواعد المراجعة. راجع الاقتراحات قبل تطبيقها.",
   "approvals.author.generate": "اقتراح تغييرات",
   "approvals.author.apply": "تطبيق على المسودة",
   "approvals.author.simulation": "محاكاة",
@@ -183,7 +190,8 @@ export default {
   "approvals.report.off": "بلا ملخصات",
   "approvals.report.weekly": "أسبوعيًا",
   "approvals.report.monthly": "شهريًا",
-  "approvals.report.private": "أنت وحدك ترى التقرير. تستخدم الملخصات أذوناتك الحالية. اترك التاريخين فارغين لتغطية آخر 30 يومًا باستمرار.",
+  "approvals.report.private":
+    "أنت وحدك ترى التقرير. تستخدم الملخصات أذوناتك الحالية. اترك التاريخين فارغين لتغطية آخر 30 يومًا باستمرار.",
   "approvals.recordsHint": "تُدرج فقط الطلبات التي يمكنك فتحها. قد تشمل التحليلات طلبات أخرى.",
   "approvals.denied": "ليس لديك إذن بعرض هذا التقرير.",
   "approvals.grouping": "تجميع الفئات",
@@ -208,7 +216,8 @@ export default {
   "approvals.catalog.up": "نقل {name} لأعلى",
   "approvals.catalog.down": "نقل {name} لأسفل",
   "approvals.catalog.merged": "دُمجت في {name}",
-  "approvals.catalog.usage": "{count, plural, zero {لا نماذج} one {نموذج واحد} two {نموذجان} few {# نماذج} other {# نموذج}}",
+  "approvals.catalog.usage":
+    "{count, plural, zero {لا نماذج} one {نموذج واحد} two {نموذجان} few {# نماذج} other {# نموذج}}",
   "approvals.catalog.inactive": "غير مفعّل",
   "approvals.catalog.saved": "حُدّثت الفئات",
   "approvals.catalog.history": "تحتفظ الطلبات الحالية بالاسم وقت التقديم. وتظل الطلبات القديمة بلا فئة غير مصنفة.",
@@ -218,7 +227,8 @@ export default {
   "approvals.catalog.disable": "إيقاف",
   "approvals.catalog.enable": "تفعيل",
   "approvals.catalog.inUse": "يستخدمها {count, number} من القوالب. انقلها أو ادمج الفئة قبل تعطيلها.",
-  "approvals.catalog.mergeHint": "ادمج «{name}» وقوالبها البالغ عددها {count, number} في فئة أخرى. ستستخدم الطلبات المقبلة والتقارير المجمعة الفئة الهدف. لا يمكن التراجع.",
+  "approvals.catalog.mergeHint":
+    "ادمج «{name}» وقوالبها البالغ عددها {count, number} في فئة أخرى. ستستخدم الطلبات المقبلة والتقارير المجمعة الفئة الهدف. لا يمكن التراجع.",
   "approvals.catalog.target": "دمج في",
   "approvals.catalog.choose": "اختر فئة",
   "approvals.catalog.confirmDisable": "إخفاء «{name}» عن الطلبات الجديدة؟ ستبقى متاحة في التقارير.",
@@ -612,7 +622,8 @@ export default {
   "approvals.designer.condValue": "قيمة الحد",
   "approvals.designer.specialCasesHeading": "الحالات الخاصة وسياسة SLA",
   "approvals.designer.reportingHeading": "جدول تقارير ذكي للقراءة فقط (اختياري)",
-  "approvals.designer.reportingHelp": "تبقى سجلات الموافقة في مساحة تخزين مخصصة تخضع لضوابط صارمة لعرض كل سجل. يمكنك مزامنة نسخة من الملخص للقراءة فقط مع جدول Base ذكي يملكه المشرف لاستخدامها في لوحات المعلومات.",
+  "approvals.designer.reportingHelp":
+    "تبقى سجلات الموافقة في مساحة تخزين مخصصة تخضع لضوابط صارمة لعرض كل سجل. يمكنك مزامنة نسخة من الملخص للقراءة فقط مع جدول Base ذكي يملكه المشرف لاستخدامها في لوحات المعلومات.",
   "approvals.designer.reportingFileId": "معرّف ملف جدول Base الذكي",
   "approvals.designer.reportingTableId": "معرّف الجدول (اختياري)",
   "approvals.designer.syncNow": "مزامنة التقارير الآن",
@@ -654,7 +665,8 @@ export default {
   "approvals.delegation.clear": "إزالة المفوّض",
   "approvals.delegation.saved": "حُفظ المفوّض عند الغياب.",
   "approvals.delegation.cleared": "أُزيل المفوّض عند الغياب.",
-  "approvals.delegation.agentHelp": "لا يمكن لوكلاء الذكاء الاصطناعي الموافقة أو الرفض افتراضيًا. لا تمنح تفويضًا صريحًا لكل قالب هنا إلا إذا أردت أن يبتّ Workspace Agent الشخصي في طلبات محددة منخفضة المخاطر.",
+  "approvals.delegation.agentHelp":
+    "لا يمكن لوكلاء الذكاء الاصطناعي الموافقة أو الرفض افتراضيًا. لا تمنح تفويضًا صريحًا لكل قالب هنا إلا إذا أردت أن يبتّ Workspace Agent الشخصي في طلبات محددة منخفضة المخاطر.",
   "approvals.delegation.allowApprove": "السماح بالموافقة",
   "approvals.delegation.allowDecline": "السماح بالرفض",
   "approvals.delegation.maxAmount": "الحد الأقصى للمبلغ",
@@ -667,5 +679,6 @@ export default {
   "approvals.aiDisclosure.badge": "من إنشاء الذكاء الاصطناعي",
   "approvals.app.approvals.name": "الموافقات",
   "approvals.app.approvals.launcher": "مركز الموافقات",
-  "approvals.app.approvals.description": "راجع طلبات الموافقة وتابعها واضبط النماذج والمسارات الشرطية وسلاسل تفويض الصلاحيات (DoA)."
+  "approvals.app.approvals.description":
+    "راجع طلبات الموافقة وتابعها واضبط النماذج والمسارات الشرطية وسلاسل تفويض الصلاحيات (DoA).",
 };

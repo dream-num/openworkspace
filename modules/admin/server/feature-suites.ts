@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
@@ -7,8 +8,8 @@ import {
   FEATURE_SUITE_IDS,
   featureSuitesUpdatedEvent,
   isFeatureSuiteId,
-  type FeatureSuiteId,
 } from "@open-workspace/core/feature-suites";
+import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import { grantedAdminPrivilege, isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -46,18 +47,40 @@ const resolvedSuiteSchema: JsonSchema = {
   additionalProperties: false,
   properties: {
     id: suiteIdSchema,
-    group: { type: "string", enum: [...FEATURE_SUITE_GROUPS], description: "Grouping category in Admin › Account › Feature suites." },
+    group: {
+      type: "string",
+      enum: [...FEATURE_SUITE_GROUPS],
+      description: "Grouping category in Admin › Account › Feature suites.",
+    },
     name: { type: "string", description: "Display name of the Feature Suite." },
     summary: { type: "string", description: "Short description of what the Feature Suite provides." },
-    includes: { type: "array", items: { type: "string" }, description: "Summary bullets of capabilities and UI areas governed by this suite." },
+    includes: {
+      type: "array",
+      items: { type: "string" },
+      description: "Summary bullets of capabilities and UI areas governed by this suite.",
+    },
     defaultEnabled: { type: "boolean", description: "Whether new workspaces enable this suite by default." },
     locked: { type: "boolean", description: "Whether this suite is required and cannot be turned off." },
-    requires: { type: "array", items: suiteIdSchema, description: "Prerequisite Feature Suites required by this suite." },
-    requiresModel: { type: "boolean", description: "Whether this suite is automatically hidden when no AI model is configured." },
+    requires: {
+      type: "array",
+      items: suiteIdSchema,
+      description: "Prerequisite Feature Suites required by this suite.",
+    },
+    requiresModel: {
+      type: "boolean",
+      description: "Whether this suite is automatically hidden when no AI model is configured.",
+    },
     enabled: { type: "boolean", description: "Configured ON/OFF state after enforcing locks and dependencies." },
-    effectiveVisible: { type: "boolean", description: "Whether this suite is visibly active for members (respecting modelsConfigured)." },
+    effectiveVisible: {
+      type: "boolean",
+      description: "Whether this suite is visibly active for members (respecting modelsConfigured).",
+    },
     overridden: { type: "boolean", description: "True when explicitly persisted in workspace_feature_suites." },
-    dependents: { type: "array", items: suiteIdSchema, description: "Feature Suites that depend on this suite and turn off when it turns off." },
+    dependents: {
+      type: "array",
+      items: suiteIdSchema,
+      description: "Feature Suites that depend on this suite and turn off when it turns off.",
+    },
     updatedBy: { type: "string", description: "Actor ID that last updated this suite override." },
     updatedAt: { type: "number", description: "Epoch milliseconds when this suite override was last updated." },
   },
@@ -70,7 +93,10 @@ const resolvedSuitesResponseSchema: JsonSchema = {
   properties: {
     workspace: { type: "string", description: "Organization workspace ID." },
     revision: { type: "string", description: "Use as expectedRevision after reviewing linked changes." },
-    modelsConfigured: { type: "boolean", description: "Whether at least one enabled AI model is configured for the workspace." },
+    modelsConfigured: {
+      type: "boolean",
+      description: "Whether at least one enabled AI model is configured for the workspace.",
+    },
     enabledSuites: {
       type: "array",
       items: suiteIdSchema,
@@ -107,7 +133,8 @@ const listDefinition: CapabilityDefinition = {
   idempotent: true,
   requires: { scopes: ["read"] },
   acts: [{ act: "read", resource: "admin.setting" }],
-  description: "Lists the organization's workspace Feature Suites with their resolved ON/OFF state, dependency tree, and effective visibility (accounting for whether an AI model is configured).",
+  description:
+    "Lists the organization's workspace Feature Suites with their resolved ON/OFF state, dependency tree, and effective visibility (accounting for whether an AI model is configured).",
   input: {
     type: "object",
     additionalProperties: false,
@@ -124,7 +151,8 @@ const setDefinition: CapabilityDefinition = {
   idempotent: true,
   requires: { scopes: ["write"] },
   acts: [{ act: "change", resource: "workspace.setting" }],
-  description: "Enables or disables a workspace Feature Suite for the caller's organization, enforcing dependency integrity (disabling a suite disables its dependents and enabling a suite enables its prerequisites) and emitting admin.featureSuites.updated.",
+  description:
+    "Enables or disables a workspace Feature Suite for the caller's organization, enforcing dependency integrity (disabling a suite disables its dependents and enabling a suite enables its prerequisites) and emitting admin.featureSuites.updated.",
   input: {
     type: "object",
     required: ["suiteId", "enabled"],
@@ -140,7 +168,10 @@ const setDefinition: CapabilityDefinition = {
 
 function requireOrgAdmin(context: ExecutionContext) {
   if (context.delegation && !context.delegation.administer) {
-    throw new WorkspaceError("forbidden", "Delegated tokens without administration permission cannot manage workspace Feature Suites.");
+    throw new WorkspaceError(
+      "forbidden",
+      "Delegated tokens without administration permission cannot manage workspace Feature Suites.",
+    );
   }
   if (isUnrestrictedOrgAdmin(context)) return;
   const granted = grantedAdminPrivilege(context);
@@ -154,9 +185,10 @@ export function featureSuitesCapabilities(options: {
 }): Capability[] {
   const { service, events } = options;
 
-  const availability = () => service
-    ? { state: "ready" as const }
-    : { state: "unavailable" as const, reason: "Feature suites service is not configured on this server." };
+  const availability = () =>
+    service
+      ? { state: "ready" as const }
+      : { state: "unavailable" as const, reason: "Feature suites service is not configured on this server." };
 
   return [
     {
@@ -179,9 +211,15 @@ export function featureSuitesCapabilities(options: {
           throw new WorkspaceError("invalid_input", `Unknown feature suite: ${String(suiteId)}.`);
         }
         if (context.channel === "mcp" && !input.expectedRevision) {
-          throw new WorkspaceError("conflict", "Read the feature suites first and give their revision in expectedRevision.", { hint: "`admin.featureSuites.list` gives the revision.", hintCapabilities: ["admin.featureSuites.list"] });
+          throw new WorkspaceError(
+            "conflict",
+            "Read the feature suites first and give their revision in expectedRevision.",
+            { hint: "`admin.featureSuites.list` gives the revision.", hintCapabilities: ["admin.featureSuites.list"] },
+          );
         }
-        const updated = await service.set(context.workspace, suiteId as FeatureSuiteId, enabled, context.actor.id, { expectedRevision: input.expectedRevision as string | undefined });
+        const updated = await service.set(context.workspace, suiteId as FeatureSuiteId, enabled, context.actor.id, {
+          expectedRevision: input.expectedRevision as string | undefined,
+        });
         await events?.publish(
           context,
           featureSuitesUpdatedEvent.type,

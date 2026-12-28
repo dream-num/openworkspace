@@ -44,16 +44,23 @@ function selectedProjects(): PlaywrightTestProject[] {
   if (raw === "all") {
     return [desktopProjects.chrome, desktopProjects.msedge, desktopProjects.firefox, desktopProjects.webkit];
   }
-  const tokens = raw.split(",").map((entry) => entry.trim()).filter(Boolean);
+  const tokens = raw
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
   if (!tokens.length) {
-    throw new Error(`Invalid WORKSPACE_E2E_BROWSER "${raw}". Expected one of: chrome, chromium, msedge (edge), firefox, webkit (safari), or all.`);
+    throw new Error(
+      `Invalid WORKSPACE_E2E_BROWSER "${raw}". Expected one of: chrome, chromium, msedge (edge), firefox, webkit (safari), or all.`,
+    );
   }
   const picked: PlaywrightTestProject[] = [];
   const seen = new Set<DesktopBrowserKey>();
   for (const token of tokens) {
     const key = browserAliases.get(token);
     if (!key) {
-      throw new Error(`Unknown WORKSPACE_E2E_BROWSER "${token}". Expected one of: chrome, chromium, msedge (edge), firefox, webkit (safari), or all.`);
+      throw new Error(
+        `Unknown WORKSPACE_E2E_BROWSER "${token}". Expected one of: chrome, chromium, msedge (edge), firefox, webkit (safari), or all.`,
+      );
     }
     if (!seen.has(key)) {
       seen.add(key);
@@ -65,7 +72,10 @@ function selectedProjects(): PlaywrightTestProject[] {
 // The test servers are on this machine. With a proxy set in the shell, the check whether a server is up went to the
 // proxy, and the servers were never started; loopback addresses are kept away from it, for the tests' own requests too.
 for (const name of ["NO_PROXY", "no_proxy"]) {
-  const kept = (process.env[name] ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
+  const kept = (process.env[name] ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
   process.env[name] = [...new Set([...kept, "127.0.0.1", "localhost", "::1"])].join(",");
 }
 // With WORKSPACE_DATABASE=postgres and WORKSPACE_DATABASE_URL set, the servers keep their data in PostgreSQL: the
@@ -86,12 +96,15 @@ export default defineConfig({
   // On CI a failure is tried once more and reported as flaky if it then passes, so one slow moment does not fail a
   // run; the report says which.
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [
-    ["github"], ["list"],
-    // A shard can run multiple Playwright steps. Keep each HTML report and its trace attachments.
-    ["html", { open: "never", outputFolder: `playwright-report/${process.env.GITHUB_ACTION || ""}` }],
-    ["./.github/scripts/playwright-failures.ts"],
-  ] : "list",
+  reporter: process.env.CI
+    ? [
+        ["github"],
+        ["list"],
+        // A shard can run multiple Playwright steps. Keep each HTML report and its trace attachments.
+        ["html", { open: "never", outputFolder: `playwright-report/${process.env.GITHUB_ACTION || ""}` }],
+        ["./.github/scripts/playwright-failures.ts"],
+      ]
+    : "list",
   use: { baseURL, viewport: desktopViewport, trace: process.env.CI ? "on-first-retry" : "off" },
   projects: selectedProjects(),
   webServer: [
@@ -105,7 +118,14 @@ export default defineConfig({
       // The tests empty the workspace before each case; only a server started for them lets them.
       command: "pnpm serve",
       // Sites' pages come from an origin apart from the page's (tests/sites.spec.ts): another host name for this server.
-      env: { WORKSPACE_DATA: ".data/test-workspace", WORKSPACE_TESTING: "1", WORKSPACE_WORKER_INTERVAL: "200", WORKSPACE_URL: baseURL, WORKSPACE_SITES_ORIGIN: "http://localhost:3010", ...e2ePackEnv },
+      env: {
+        WORKSPACE_DATA: ".data/test-workspace",
+        WORKSPACE_TESTING: "1",
+        WORKSPACE_WORKER_INTERVAL: "200",
+        WORKSPACE_URL: baseURL,
+        WORKSPACE_SITES_ORIGIN: "http://localhost:3010",
+        ...e2ePackEnv,
+      },
       url: "http://127.0.0.1:3010/workspace-api/server",
       reuseExistingServer: reuseServer,
     },
@@ -129,18 +149,30 @@ export default defineConfig({
     },
     {
       // Hedy administers this deployment (tests/organizations.spec.ts). Naming her is refused once she is, which is fine.
-      command: process.platform === "win32"
-        ? "pnpm --silent admin:first hedy@example.com > NUL 2>&1 & pnpm serve"
-        : "pnpm --silent admin:first hedy@example.com > /dev/null 2>&1; pnpm serve",
+      command:
+        process.platform === "win32"
+          ? "pnpm --silent admin:first hedy@example.com > NUL 2>&1 & pnpm serve"
+          : "pnpm --silent admin:first hedy@example.com > /dev/null 2>&1; pnpm serve",
       env: {
-        PORT: String(accountsPort), WORKSPACE_DATA: ".data/test-accounts", WORKSPACE_TESTING: "1", WORKSPACE_WORKER_INTERVAL: "200", WORKSPACE_AUTH: "accounts", WORKSPACE_URL: `http://127.0.0.1:${accountsPreviewPort}`,
+        PORT: String(accountsPort),
+        WORKSPACE_DATA: ".data/test-accounts",
+        WORKSPACE_TESTING: "1",
+        WORKSPACE_WORKER_INTERVAL: "200",
+        WORKSPACE_AUTH: "accounts",
+        WORKSPACE_URL: `http://127.0.0.1:${accountsPreviewPort}`,
         WORKSPACE_SITES_ORIGIN: `http://localhost:${accountsPort}`,
         ...e2ePackEnv,
         ...accountsDatabase,
-        ...(process.env.PLAYWRIGHT_ACCOUNTS_S3_BUCKET ? { WORKSPACE_S3_BUCKET: process.env.PLAYWRIGHT_ACCOUNTS_S3_BUCKET } : {}),
-        WORKSPACE_OIDC_ISSUER: "http://127.0.0.1:3011", WORKSPACE_OIDC_CLIENT_ID: "workspace", WORKSPACE_OIDC_CLIENT_SECRET: "only-for-tests",
-        WORKSPACE_OIDC_NAME: "Test directory", WORKSPACE_OIDC_DOMAINS: "example.com",
-        WORKSPACE_CHAT_MATRIX_URL: "http://127.0.0.1:3013", WORKSPACE_CHAT_MATRIX_JWT_KEY: "only-for-tests-chat-key",
+        ...(process.env.PLAYWRIGHT_ACCOUNTS_S3_BUCKET
+          ? { WORKSPACE_S3_BUCKET: process.env.PLAYWRIGHT_ACCOUNTS_S3_BUCKET }
+          : {}),
+        WORKSPACE_OIDC_ISSUER: "http://127.0.0.1:3011",
+        WORKSPACE_OIDC_CLIENT_ID: "workspace",
+        WORKSPACE_OIDC_CLIENT_SECRET: "only-for-tests",
+        WORKSPACE_OIDC_NAME: "Test directory",
+        WORKSPACE_OIDC_DOMAINS: "example.com",
+        WORKSPACE_CHAT_MATRIX_URL: "http://127.0.0.1:3013",
+        WORKSPACE_CHAT_MATRIX_JWT_KEY: "only-for-tests-chat-key",
       },
       url: `http://127.0.0.1:${accountsPort}/workspace-api/server`,
       reuseExistingServer: reuseServer && !process.env.PLAYWRIGHT_ACCOUNTS_PORT,

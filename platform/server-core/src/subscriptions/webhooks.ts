@@ -1,18 +1,20 @@
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { lookup } from "node:dns";
+import type { LookupAddress } from "node:dns";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
+import { request as httpRequest } from "node:http";
+import type { IncomingMessage } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { BlockList, isIP } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { lookup, type LookupAddress } from "node:dns";
-import { request as httpRequest, type IncomingMessage } from "node:http";
-import { request as httpsRequest } from "node:https";
-import { BlockList, isIP } from "node:net";
-import { appendAgentUserAgentFromHeaders } from "../agents.ts";
-import type { GuardedOutsideTransport, OutsideUpload } from "../outside-transport.ts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { CLOUDEVENTS_JSON, SECRET_PREFIX, webhookHeaders } from "@open-workspace/core/subscription";
+import { appendAgentUserAgentFromHeaders } from "../agents.ts";
+import type { GuardedOutsideTransport, OutsideUpload } from "../outside-transport.ts";
 
 /*
  * Signed webhooks (X1, decision 0038): the Standard Webhooks scheme over the CloudEvents envelope, and the rules of
@@ -31,7 +33,8 @@ import { CLOUDEVENTS_JSON, SECRET_PREFIX, webhookHeaders } from "@open-workspace
 /** A secret as Standard Webhooks writes them: the prefix and 32 random bytes in base64. */
 export const newSecret = () => `${SECRET_PREFIX}${randomBytes(32).toString("base64")}`;
 
-const keyOf = (secret: string) => Buffer.from(secret.startsWith(SECRET_PREFIX) ? secret.slice(SECRET_PREFIX.length) : secret, "base64");
+const keyOf = (secret: string) =>
+  Buffer.from(secret.startsWith(SECRET_PREFIX) ? secret.slice(SECRET_PREFIX.length) : secret, "base64");
 
 /** The signature of one message with one secret: `v1,` and the HMAC-SHA256 of `id.timestamp.body` in base64. */
 export function sign(secret: string, id: string, timestamp: number, body: string) {
@@ -52,8 +55,17 @@ export function signedHeaders(secrets: string[], id: string, timestamp: number, 
  * What a receiver does with a delivery, for the tests and for the guide: the signature must be one of those the
  * header lists, and the time within five minutes of now, so that a recorded delivery cannot be sent again later.
  */
-export function verify(secret: string, headers: Record<string, string | string[] | undefined>, body: string, now = Date.now(), toleranceSeconds = 300) {
-  const header = (name: string) => { const value = headers[name]; return Array.isArray(value) ? value[0] : value; };
+export function verify(
+  secret: string,
+  headers: Record<string, string | string[] | undefined>,
+  body: string,
+  now = Date.now(),
+  toleranceSeconds = 300,
+) {
+  const header = (name: string) => {
+    const value = headers[name];
+    return Array.isArray(value) ? value[0] : value;
+  };
   const id = header(webhookHeaders.id);
   const timestamp = Number(header(webhookHeaders.timestamp));
   const signatures = header(webhookHeaders.signature)?.split(" ") ?? [];
@@ -73,16 +85,33 @@ const ranges = (entries: [string, number, "ipv4" | "ipv6"][]) => {
   for (const [network, prefix, family] of entries) list.addSubnet(network, prefix, family);
   return list;
 };
-const loopback = ranges([["127.0.0.0", 8, "ipv4"], ["::1", 128, "ipv6"]]);
+const loopback = ranges([
+  ["127.0.0.0", 8, "ipv4"],
+  ["::1", 128, "ipv6"],
+]);
 const privateNetworks = ranges([
-  ["10.0.0.0", 8, "ipv4"], ["172.16.0.0", 12, "ipv4"], ["192.168.0.0", 16, "ipv4"], ["100.64.0.0", 10, "ipv4"], ["198.18.0.0", 15, "ipv4"],
+  ["10.0.0.0", 8, "ipv4"],
+  ["172.16.0.0", 12, "ipv4"],
+  ["192.168.0.0", 16, "ipv4"],
+  ["100.64.0.0", 10, "ipv4"],
+  ["198.18.0.0", 15, "ipv4"],
   ["fc00::", 7, "ipv6"],
 ]);
 /** Link-local (where cloud metadata services answer), unspecified, multicast, reserved and documentation addresses. */
 const neverReached = ranges([
-  ["0.0.0.0", 8, "ipv4"], ["169.254.0.0", 16, "ipv4"], ["192.0.0.0", 24, "ipv4"], ["192.0.2.0", 24, "ipv4"], ["198.51.100.0", 24, "ipv4"],
-  ["203.0.113.0", 24, "ipv4"], ["224.0.0.0", 4, "ipv4"], ["240.0.0.0", 4, "ipv4"],
-  ["::", 128, "ipv6"], ["fe80::", 10, "ipv6"], ["ff00::", 8, "ipv6"], ["2001:db8::", 32, "ipv6"], ["100::", 64, "ipv6"],
+  ["0.0.0.0", 8, "ipv4"],
+  ["169.254.0.0", 16, "ipv4"],
+  ["192.0.0.0", 24, "ipv4"],
+  ["192.0.2.0", 24, "ipv4"],
+  ["198.51.100.0", 24, "ipv4"],
+  ["203.0.113.0", 24, "ipv4"],
+  ["224.0.0.0", 4, "ipv4"],
+  ["240.0.0.0", 4, "ipv4"],
+  ["::", 128, "ipv6"],
+  ["fe80::", 10, "ipv6"],
+  ["ff00::", 8, "ipv6"],
+  ["2001:db8::", 32, "ipv6"],
+  ["100::", 64, "ipv6"],
 ]);
 
 /** The sixteen bytes of an IPv6 address, in any of its spellings. */
@@ -94,10 +123,16 @@ function ipv6Bytes(address: string): number[] | undefined {
     text = `${text.slice(0, dotted.index)}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
   }
   const [head, tail] = text.split("::");
-  const groupsOf = (part: string | undefined) => part ? part.split(":") : [];
-  const groups = tail === undefined ? groupsOf(head) : [...groupsOf(head), ...Array(8 - groupsOf(head).length - groupsOf(tail).length).fill("0"), ...groupsOf(tail)];
+  const groupsOf = (part: string | undefined) => (part ? part.split(":") : []);
+  const groups =
+    tail === undefined
+      ? groupsOf(head)
+      : [...groupsOf(head), ...Array(8 - groupsOf(head).length - groupsOf(tail).length).fill("0"), ...groupsOf(tail)];
   if (groups.length !== 8) return undefined;
-  return groups.flatMap((group) => { const value = parseInt(group, 16); return [value >> 8, value & 255]; });
+  return groups.flatMap((group) => {
+    const value = parseInt(group, 16);
+    return [value >> 8, value & 255];
+  });
 }
 
 /** The IPv4 address an IPv6 one stands for: mapped (`::ffff:10.0.0.1`) or translated (NAT64, `64:ff9b::/96`). */
@@ -128,10 +163,14 @@ export interface AddressRules {
   loopback: boolean;
 }
 
-const may = (kind: AddressKind, rules: AddressRules) => kind === "public" || (kind === "private" && rules.privateNetworks) || (kind === "loopback" && rules.loopback);
-const why = (kind: AddressKind) => kind === "private"
-  ? "a private network, which this deployment does not let deliveries reach (WORKSPACE_WEBHOOKS_PRIVATE_ADDRESSES)"
-  : kind === "loopback" ? "the workspace server's own machine" : "a link-local, multicast or reserved address";
+const may = (kind: AddressKind, rules: AddressRules) =>
+  kind === "public" || (kind === "private" && rules.privateNetworks) || (kind === "loopback" && rules.loopback);
+const why = (kind: AddressKind) =>
+  kind === "private"
+    ? "a private network, which this deployment does not let deliveries reach (WORKSPACE_WEBHOOKS_PRIVATE_ADDRESSES)"
+    : kind === "loopback"
+      ? "the workspace server's own machine"
+      : "a link-local, multicast or reserved address";
 
 /** The host an address names, without the brackets of an IPv6 literal. */
 const hostOf = (url: URL) => url.hostname.replace(/^\[(.*)\]$/, "$1");
@@ -142,18 +181,30 @@ export function addressForm(address: string, rules: AddressRules): URL {
   try {
     url = new URL(address);
   } catch {
-    throw new WorkspaceError("invalid_input", "The address is not a URL. Give an https address, such as https://hooks.example.com/workspace.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "The address is not a URL. Give an https address, such as https://hooks.example.com/workspace.",
+    );
   }
-  if (url.username || url.password) throw new WorkspaceError("invalid_input", "Put no user name or password in the address: deliveries are signed instead.");
+  if (url.username || url.password)
+    throw new WorkspaceError(
+      "invalid_input",
+      "Put no user name or password in the address: deliveries are signed instead.",
+    );
   const host = hostOf(url);
   const local = host === "localhost" || (isIP(host) !== 0 && addressKind(host) === "loopback");
   if (url.protocol === "https:" || (url.protocol === "http:" && rules.loopback && local)) return url;
-  throw new WorkspaceError("invalid_input", `The address must start with https:// (it is ${url.protocol.slice(0, -1)}).`);
+  throw new WorkspaceError(
+    "invalid_input",
+    `The address must start with https:// (it is ${url.protocol.slice(0, -1)}).`,
+  );
 }
 
 /** The addresses a host name stands for, every one of them, as the system resolves them. */
-const resolveAll = (host: string) => new Promise<LookupAddress[]>((resolve, reject) =>
-  lookup(host, { all: true, verbatim: true }, (error, found) => error ? reject(error) : resolve(found)));
+const resolveAll = (host: string) =>
+  new Promise<LookupAddress[]>((resolve, reject) =>
+    lookup(host, { all: true, verbatim: true }, (error, found) => (error ? reject(error) : resolve(found))),
+  );
 
 /**
  * Checks an address before it is kept: its form, and where its host is now. Refuses it with the reason when any
@@ -162,12 +213,15 @@ const resolveAll = (host: string) => new Promise<LookupAddress[]>((resolve, reje
 export async function checkAddress(address: string, rules: AddressRules): Promise<string> {
   const url = addressForm(address, rules);
   const host = hostOf(url);
-  const found = isIP(host) ? [{ address: host, family: isIP(host) }] : await resolveAll(host).catch(() => {
-    throw new WorkspaceError("invalid_input", `${host} does not resolve to an address. Check the name.`);
-  });
+  const found = isIP(host)
+    ? [{ address: host, family: isIP(host) }]
+    : await resolveAll(host).catch(() => {
+        throw new WorkspaceError("invalid_input", `${host} does not resolve to an address. Check the name.`);
+      });
   for (const entry of found) {
     const kind = addressKind(entry.address);
-    if (!may(kind, rules)) throw new WorkspaceError("invalid_input", `${host} is ${why(kind)}, which deliveries do not go to.`);
+    if (!may(kind, rules))
+      throw new WorkspaceError("invalid_input", `${host} is ${why(kind)}, which deliveries do not go to.`);
   }
   return url.toString();
 }
@@ -210,7 +264,13 @@ export function guardedLookup(rules: AddressRules) {
     lookup(name, { all: true, verbatim: true }, (error, found) => {
       if (error) return callback(error);
       const refused = found.find((entry) => !may(addressKind(entry.address), rules));
-      if (refused) return callback(Object.assign(new Error(`${name} resolves to ${why(addressKind(refused.address))}, which deliveries do not go to.`), { code: "EREFUSEDADDRESS" }));
+      if (refused)
+        return callback(
+          Object.assign(
+            new Error(`${name} resolves to ${why(addressKind(refused.address))}, which deliveries do not go to.`),
+            { code: "EREFUSEDADDRESS" },
+          ),
+        );
       if (options.all) return callback(null, found);
       callback(null, found[0].address, found[0].family);
     });
@@ -227,17 +287,27 @@ export function refusedAddress(address: string, rules: AddressRules): string | u
  * Sends a delivery with Node's own client: one POST, no redirect followed, the answer's body read and dropped, the
  * host resolved through a lookup that refuses what may not be reached, so the connection goes where was checked.
  */
-export const send: Transport = outgoing => requestOnce(outgoing, "POST", false);
+export const send: Transport = (outgoing) => requestOnce(outgoing, "POST", false);
 
 const bodyLimit = 64 * 1024;
 type BodyAnswer = Answer & { body?: string };
 
 export const sendPublic: GuardedOutsideTransport = async ({ url, headers, method, body, upload, timeoutMs }) => {
-  if (upload && (body || method !== "POST" || !Number.isSafeInteger(upload.size) || upload.size < 0 || !/^[0-9a-f]{64}$/.test(upload.sha256))) throw new WorkspaceError("invalid_input", "Invalid file upload.");
-  if (Buffer.byteLength(body) > bodyLimit) throw new WorkspaceError("invalid_input", "The outside request exceeds the body limit.");
+  if (
+    upload &&
+    (body ||
+      method !== "POST" ||
+      !Number.isSafeInteger(upload.size) ||
+      upload.size < 0 ||
+      !/^[0-9a-f]{64}$/.test(upload.sha256))
+  )
+    throw new WorkspaceError("invalid_input", "Invalid file upload.");
+  if (Buffer.byteLength(body) > bodyLimit)
+    throw new WorkspaceError("invalid_input", "The outside request exceeds the body limit.");
   const outgoing = { address: url, headers, body, timeoutMs, rules: { privateNetworks: false, loopback: false } };
   const answer = upload ? await sendApprovedUpload(outgoing, upload) : await requestOnce(outgoing, method, true);
-  if (answer.status === undefined || answer.body === undefined) throw new WorkspaceError("unavailable", "The public HTTPS service could not deliver a bounded response.");
+  if (answer.status === undefined || answer.body === undefined)
+    throw new WorkspaceError("unavailable", "The public HTTPS service could not deliver a bounded response.");
   return { status: answer.status, body: answer.body, retryAfterMs: answer.retryAfterMs };
 };
 
@@ -254,10 +324,16 @@ async function sendApprovedUpload(outgoing: Outgoing, upload: OutsideUpload): Pr
   }
 }
 
-function requestOnce(outgoing: Outgoing, method: string, keepBody: boolean, upload?: { path: string; size: number }): Promise<BodyAnswer> {
+function requestOnce(
+  outgoing: Outgoing,
+  method: string,
+  keepBody: boolean,
+  upload?: { path: string; size: number },
+): Promise<BodyAnswer> {
   return new Promise((resolve) => {
     const started = performance.now();
-    const ended = (answer: Omit<BodyAnswer, "durationMs">) => resolve({ ...answer, durationMs: Math.round(performance.now() - started) });
+    const ended = (answer: Omit<BodyAnswer, "durationMs">) =>
+      resolve({ ...answer, durationMs: Math.round(performance.now() - started) });
     let url: URL;
     try {
       url = addressForm(outgoing.address, outgoing.rules);
@@ -271,37 +347,57 @@ function requestOnce(outgoing: Outgoing, method: string, keepBody: boolean, uplo
       return;
     }
     let written: Promise<void> | undefined;
-    const made = (url.protocol === "https:" ? httpsRequest : httpRequest)(url, {
-      method, lookup: guardedLookup(outgoing.rules), timeout: outgoing.timeoutMs,
-      // A public-only caller must never borrow a webhook socket opened under another address policy.
-      agent: outgoing.rules.privateNetworks || outgoing.rules.loopback ? undefined : false,
-      headers: { ...outgoing.headers, "content-length": String(upload?.size ?? Buffer.byteLength(outgoing.body)), "user-agent": appendAgentUserAgentFromHeaders("OpenWorkspace-Webhooks/1.0", outgoing.headers) },
-    }, (response: IncomingMessage) => {
-      const wait = retryAfter(response.headers["retry-after"]);
-      const status = { status: response.statusCode, ...(wait !== undefined ? { retryAfterMs: wait } : {}) };
-      if (!keepBody) ended(status);
-      const chunks: Buffer[] = [];
-      let read = 0;
-      response.on("data", (chunk: Buffer) => {
-        read += chunk.length;
-        if (read > bodyLimit) {
-          ended({ error: "The response exceeds the body limit." });
-          response.destroy();
-        } else if (keepBody) chunks.push(chunk);
-      });
-      response.on("end", () => {
-        if (keepBody) void Promise.resolve(written).then(() => ended({ ...status, body: Buffer.concat(chunks).toString("utf8") }),
-          () => ended({ error: "The approved file upload did not finish." }));
-      });
-      response.on("error", () => ended({ error: "The response was interrupted." }));
-      response.on("close", () => clearTimeout(limit));
-    });
+    const made = (url.protocol === "https:" ? httpsRequest : httpRequest)(
+      url,
+      {
+        method,
+        lookup: guardedLookup(outgoing.rules),
+        timeout: outgoing.timeoutMs,
+        // A public-only caller must never borrow a webhook socket opened under another address policy.
+        agent: outgoing.rules.privateNetworks || outgoing.rules.loopback ? undefined : false,
+        headers: {
+          ...outgoing.headers,
+          "content-length": String(upload?.size ?? Buffer.byteLength(outgoing.body)),
+          "user-agent": appendAgentUserAgentFromHeaders("OpenWorkspace-Webhooks/1.0", outgoing.headers),
+        },
+      },
+      (response: IncomingMessage) => {
+        const wait = retryAfter(response.headers["retry-after"]);
+        const status = { status: response.statusCode, ...(wait !== undefined ? { retryAfterMs: wait } : {}) };
+        if (!keepBody) ended(status);
+        const chunks: Buffer[] = [];
+        let read = 0;
+        response.on("data", (chunk: Buffer) => {
+          read += chunk.length;
+          if (read > bodyLimit) {
+            ended({ error: "The response exceeds the body limit." });
+            response.destroy();
+          } else if (keepBody) chunks.push(chunk);
+        });
+        response.on("end", () => {
+          if (keepBody)
+            void Promise.resolve(written).then(
+              () => ended({ ...status, body: Buffer.concat(chunks).toString("utf8") }),
+              () => ended({ error: "The approved file upload did not finish." }),
+            );
+        });
+        response.on("error", () => ended({ error: "The response was interrupted." }));
+        response.on("close", () => clearTimeout(limit));
+      },
+    );
     // However slowly the address answers, the attempt ends in time.
-    const limit = setTimeout(() => made.destroy(new Error(`The address did not answer within ${outgoing.timeoutMs / 1000} seconds.`)), outgoing.timeoutMs);
-    made.on("timeout", () => made.destroy(new Error(`The address did not answer within ${outgoing.timeoutMs / 1000} seconds.`)));
+    const limit = setTimeout(
+      () => made.destroy(new Error(`The address did not answer within ${outgoing.timeoutMs / 1000} seconds.`)),
+      outgoing.timeoutMs,
+    );
+    made.on("timeout", () =>
+      made.destroy(new Error(`The address did not answer within ${outgoing.timeoutMs / 1000} seconds.`)),
+    );
     made.on("error", (error: NodeJS.ErrnoException) => {
       clearTimeout(limit);
-      ended({ error: error.code && error.code !== "EREFUSEDADDRESS" ? `${error.code}: ${error.message}` : error.message });
+      ended({
+        error: error.code && error.code !== "EREFUSEDADDRESS" ? `${error.code}: ${error.message}` : error.message,
+      });
     });
     if (upload) {
       // Naming the last byte ends the request with it. Looking for the end of the file takes one more read, and an
@@ -311,7 +407,6 @@ function requestOnce(outgoing: Outgoing, method: string, keepBody: boolean, uplo
     } else made.end(outgoing.body);
   });
 }
-
 
 /** Never stage more than the reviewed length and require its full digest before the private file can be sent. */
 async function* verifiedUpload(upload: OutsideUpload) {
@@ -323,5 +418,6 @@ async function* verifiedUpload(upload: OutsideUpload) {
     digest.update(bytes);
     yield bytes;
   }
-  if (size !== upload.size || digest.digest("hex") !== upload.sha256) throw new Error("The file changed after approval.");
+  if (size !== upload.size || digest.digest("hex") !== upload.sha256)
+    throw new Error("The file changed after approval.");
 }

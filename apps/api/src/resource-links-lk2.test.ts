@@ -3,10 +3,13 @@ import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ResolvedCard } from "@open-workspace/core/resource-links";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { RESOURCE_LINKS, type ResourceLinks } from "@open-workspace/server-core/resource-links";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { RESOURCE_LINKS } from "@open-workspace/server-core/resource-links";
+import type { ResourceLinks } from "@open-workspace/server-core/resource-links";
 import { installed } from "./server.ts";
-import { accountsServer, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, PAGE } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * LK2 integration tests (CHAT-129): workspace resource link declarations and per-reader card resolvers for
@@ -27,7 +30,12 @@ function actorContext(id: string, role: ExecutionContext["role"] = "member", wor
   };
 }
 
-function assertStrictlyRestricted(card: ResolvedCard | undefined, expectedType: string, expectedId: string, label: string) {
+function assertStrictlyRestricted(
+  card: ResolvedCard | undefined,
+  expectedType: string,
+  expectedId: string,
+  label: string,
+) {
   assert.ok(card, `${label}: expected a resolved card`);
   assert.equal(card.state, "restricted", `${label}: expected state="restricted", got ${JSON.stringify(card)}`);
   assert.equal(card.ref.type, expectedType, `${label}: ref.type`);
@@ -86,9 +94,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       const ada = await server.person("ada", "member");
       const bob = await server.person("bob", "member");
-      const carol = await server.person("carol", "member");
-      const dave = await server.person("dave", "member");
-      const gus = await server.person("gus", "guest");
+      await server.person("carol", "member");
+      await server.person("dave", "member");
+      await server.person("gus", "guest");
       await server.organization("other-org", "Other Org");
       await server.person("erin", "member", "other-org");
 
@@ -148,7 +156,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
       const { meeting } = await ok<{ meeting: { id: string; code: string; calendarEventId: string } }>(
         "meet.meeting.create",
         {
-          title: "Executive Roadmap Sync", start: Date.UTC(2027, 5, 1, 12), end: Date.UTC(2027, 5, 1, 13),
+          title: "Executive Roadmap Sync",
+          start: Date.UTC(2027, 5, 1, 12),
+          end: Date.UTC(2027, 5, 1, 13),
           invitees: ["bob"],
           access: "restricted",
           guests: false,
@@ -330,7 +340,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
           title: "Vendor Security Intake",
           description: "Confidential vendor onboarding",
           sections: [{ id: "sec-1", title: "Basics", order: 0, nextAction: { kind: "submit" } }],
-          questions: [{ id: "q-1", sectionId: "sec-1", order: 0, type: "short_answer", title: "Vendor name", required: true }],
+          questions: [
+            { id: "q-1", sectionId: "sec-1", order: 0, type: "short_answer", title: "Vendor name", required: true },
+          ],
         },
         ada,
       );
@@ -352,11 +364,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assertStrictlyRestricted(bobDraftForm, "forms.form", form.id, "forms draft non-reader");
 
       // Publish to specific user audience ["bob"]: bob resolves as respondent, carol stays restricted.
-      await ok(
-        "forms.form.publish",
-        { id: form.id, audience: { kind: "users", userIds: ["bob"] } },
-        ada,
-      );
+      await ok("forms.form.publish", { id: form.id, audience: { kind: "users", userIds: ["bob"] } }, ada);
 
       const [bobPublishedForm] = await links.resolve(bobCtx, [parsedFormRespond!]);
       assert.equal(bobPublishedForm.state, "ok");

@@ -1,11 +1,13 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { EMBED_PROTOCOL, embedRoutes, type EmbedEntry, type EmbedSessionView } from "@open-workspace/core/embedding";
+import { EMBED_PROTOCOL, embedRoutes } from "@open-workspace/core/embedding";
+import type { EmbedEntry, EmbedSessionView } from "@open-workspace/core/embedding";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useT } from "../i18n";
-import { LoadingBar } from "../ui/LoadingBar";
-import { listenForApp, listenForPortal, type EmbedConnection } from "./connection";
-import { Picker } from "./Picker";
 import { loadSkinPart } from "../interface";
 import { installScrollbars } from "../scrollbars";
+import { LoadingBar } from "../ui/LoadingBar";
+import { listenForApp, listenForPortal } from "./connection";
+import type { EmbedConnection } from "./connection";
+import { Picker } from "./Picker";
 
 void loadSkinPart("embed");
 
@@ -15,26 +17,49 @@ export function EmbeddedFrame({ entry }: { entry: EmbedEntry }) {
   useEffect(installScrollbars, []);
   const t = useT();
   const title = t(entry === "picker" ? "workspace.embedPickerTitle" : "workspace.embedEditorTitle");
-  useEffect(() => { document.title = title; }, [title]);
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
   const [connection, setConnection] = useState<EmbedConnection>();
   const [unsupported, setUnsupported] = useState(false);
   const [renewals, setRenewals] = useState(0);
-  const serial = useRef(0);
+  const [serial, setSerial] = useState(0);
   useEffect(() => {
     // A portal's frame, or else a native app's WebView (K5); a page opened anywhere else waits for nobody.
-    const close = listenForPortal(entry, (next) => { serial.current++; setConnection(next); })
-      ?? listenForApp(entry, (next, renewed) => {
+    const close =
+      listenForPortal(entry, (next) => {
+        setSerial((value) => value + 1);
+        setConnection(next);
+      }) ??
+      listenForApp(entry, (next, renewed) => {
         if (renewed) setRenewals((count) => count + 1);
-        else { serial.current++; setConnection(next); }
+        else {
+          setSerial((value) => value + 1);
+          setConnection(next);
+        }
       });
+    // oxlint-disable-next-line react/set-state-in-effect -- The unsupported state depends on both host listener registrations failing.
     if (!close) setUnsupported(true);
     return close;
   }, [entry]);
-  if (!connection) return <main className="emb-message" role={unsupported ? "alert" : "status"}>{t(unsupported ? "workspace.embedHostRequired" : "workspace.embedWaiting")}</main>;
-  return <Session key={serial.current} connection={connection} entry={entry} renewals={renewals}/>;
+  if (!connection)
+    return (
+      <main className="emb-message" role={unsupported ? "alert" : "status"}>
+        {t(unsupported ? "workspace.embedHostRequired" : "workspace.embedWaiting")}
+      </main>
+    );
+  return <Session key={serial} connection={connection} entry={entry} renewals={renewals} />;
 }
 
-function Session({ connection, entry, renewals }: { connection: EmbedConnection; entry: EmbedEntry; renewals: number }) {
+function Session({
+  connection,
+  entry,
+  renewals,
+}: {
+  connection: EmbedConnection;
+  entry: EmbedEntry;
+  renewals: number;
+}) {
   const t = useT();
   const [session, setSession] = useState<EmbedSessionView>();
   const [failed, setFailed] = useState(false);
@@ -57,12 +82,34 @@ function Session({ connection, entry, renewals }: { connection: EmbedConnection;
       }
     };
     void check();
-    return () => { controller.abort(); clearTimeout(timer); };
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
   }, [connection, entry, renewals]);
-  if (failed) return <main className="emb-message" role="alert">{t("workspace.embedUnavailable")}</main>;
-  const loading = <main><LoadingBar label={t("workspace.embedLoading")}/></main>;
+  if (failed)
+    return (
+      <main className="emb-message" role="alert">
+        {t("workspace.embedUnavailable")}
+      </main>
+    );
+  const loading = (
+    <main>
+      <LoadingBar label={t("workspace.embedLoading")} />
+    </main>
+  );
   if (!session) return loading;
-  if (entry === "picker") return <Picker session={session} connection={connection}/>;
+  if (entry === "picker") return <Picker session={session} connection={connection} />;
   const resource = session.resources[0];
-  return <Suspense fallback={loading}><Editor key={resource.id + session.access} workspace={session.workspace} file={resource} access={session.access} connection={connection}/></Suspense>;
+  return (
+    <Suspense fallback={loading}>
+      <Editor
+        key={resource.id + session.access}
+        workspace={session.workspace}
+        file={resource}
+        access={session.access}
+        connection={connection}
+      />
+    </Suspense>
+  );
 }

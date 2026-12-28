@@ -4,7 +4,8 @@ import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support
 test("a deployment operator saves sealed DNS settings in Admin and can turn the service off", async ({ page }) => {
   const server = await freshServer(CORE);
   try {
-    await page.goto(server.link); await makeAdministrator(page);
+    await page.goto(server.link);
+    await makeAdministrator(page);
     await skipStarterPack(page);
     await page.getByRole("button", { name: "Open the workspace" }).click();
     await page.goto(server.origin + "/#/admin/p/console.https");
@@ -27,7 +28,8 @@ test("a deployment operator saves sealed DNS settings in Admin and can turn the 
     const current = await page.request.post(preferences + "get", { data: {}, headers });
     const { uiLocale } = (await current.json()).preferences;
     const saved = await page.request.post(preferences + "update", {
-      data: { changes: { uiLocale: { value: "ar-SA", expectedVersion: uiLocale.version } } }, headers,
+      data: { changes: { uiLocale: { value: "ar-SA", expectedVersion: uiLocale.version } } },
+      headers,
     });
     expect(saved.ok()).toBeTruthy();
     await page.reload();
@@ -38,5 +40,7 @@ test("a deployment operator saves sealed DNS settings in Admin and can turn the 
     await expect(command).toHaveCSS("direction", "ltr");
     await expect(page.getByRole("option", { name: "Cloudflare", exact: true })).toHaveCount(1);
     await expect(page.getByRole("option", { name: "AliDNS", exact: true })).toHaveCount(1);
-  } finally { await server.stop(); }
+  } finally {
+    await server.stop();
+  }
 });

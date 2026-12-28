@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { crc32, deflateRawSync, inflateRawSync } from "node:zlib";
-import type { DataExportJob, DataExportManifest, DataExportScope, DataExportStatus } from "@open-workspace/core/data-export";
+import type {
+  DataExportJob,
+  DataExportManifest,
+  DataExportScope,
+  DataExportStatus,
+} from "@open-workspace/core/data-export";
 import { token } from "./module.ts";
 import type { BlobStorage } from "./storage.ts";
 
@@ -72,7 +77,10 @@ export function dataExporters(): DataExporters {
   };
 }
 
-export const DATA_EXPORTERS = token<DataExporters>("workspace.data-exporters", "per-app exporters that contribute organization data to Takeout archives");
+export const DATA_EXPORTERS = token<DataExporters>(
+  "workspace.data-exporters",
+  "per-app exporters that contribute organization data to Takeout archives",
+);
 
 /** Stored representation of an organization data export job (includes internal blob storage key). */
 export interface StoredDataExport extends Omit<DataExportJob, "downloadUrl"> {
@@ -91,14 +99,25 @@ export interface DataExportUpdateOptions {
 export interface DataExportRepository {
   create(entry: StoredDataExport): Promise<void>;
   get(workspace: string, id: string): Promise<StoredDataExport | undefined>;
-  list(workspace: string, options?: { status?: DataExportStatus; scope?: DataExportScope; requestedBy?: string; limit?: number }): Promise<StoredDataExport[]>;
-  update(workspace: string, id: string, patch: DataExportPatch, options?: DataExportUpdateOptions): Promise<StoredDataExport | undefined>;
+  list(
+    workspace: string,
+    options?: { status?: DataExportStatus; scope?: DataExportScope; requestedBy?: string; limit?: number },
+  ): Promise<StoredDataExport[]>;
+  update(
+    workspace: string,
+    id: string,
+    patch: DataExportPatch,
+    options?: DataExportUpdateOptions,
+  ): Promise<StoredDataExport | undefined>;
   remove(workspace: string, id: string): Promise<boolean>;
   /** Finds ready export jobs across all workspaces whose expiresAt <= now, oldest expiry first. */
   expired(now: number, limit: number): Promise<StoredDataExport[]>;
 }
 
-export const DATA_EXPORT_REPOSITORY = token<DataExportRepository>("admin.data-export-repository", "organization data export jobs and their archive metadata");
+export const DATA_EXPORT_REPOSITORY = token<DataExportRepository>(
+  "admin.data-export-repository",
+  "organization data export jobs and their archive metadata",
+);
 
 const clone = <T>(value: T): T => structuredClone(value);
 
@@ -119,10 +138,13 @@ export function memoryDataExports(): DataExportRepository {
     async list(workspace, options = {}) {
       const limit = options.limit ?? 50;
       return [...rows.values()]
-        .filter((entry) => entry.workspace === workspace
-          && (!options.status || entry.status === options.status)
-          && (!options.scope || (entry.scope ?? "organization") === options.scope)
-          && (!options.requestedBy || entry.requestedBy.id === options.requestedBy))
+        .filter(
+          (entry) =>
+            entry.workspace === workspace &&
+            (!options.status || entry.status === options.status) &&
+            (!options.scope || (entry.scope ?? "organization") === options.scope) &&
+            (!options.requestedBy || entry.requestedBy.id === options.requestedBy),
+        )
         .sort((left, right) => right.createdAt - left.createdAt || left.id.localeCompare(right.id))
         .slice(0, limit)
         .map(clone);
@@ -191,10 +213,35 @@ export async function purgeExpiredExports(
  * so a bug in a module exporter can never silently leak passwords, tokens, keys or secrets into a Takeout archive.
  */
 const FORBIDDEN_SECRET_KEYS = new Set([
-  "password", "passwordhash", "secrethash", "totpsecret", "otpsecret", "sessiontoken", "refreshtoken",
-  "accesstoken", "privatekey", "privatekeypem", "clientsecret", "clientsecrethash", "managehash", "linkhash",
-  "tokenhash", "keyhash", "sealedsecret", "jwtkey", "recoverycode", "recoverycodes", "backupcode", "backupcodes",
-  "signingkey", "webhooksecret", "apikey", "secretkey", "secretvalue", "passphrase", "credentialsecret",
+  "password",
+  "passwordhash",
+  "secrethash",
+  "totpsecret",
+  "otpsecret",
+  "sessiontoken",
+  "refreshtoken",
+  "accesstoken",
+  "privatekey",
+  "privatekeypem",
+  "clientsecret",
+  "clientsecrethash",
+  "managehash",
+  "linkhash",
+  "tokenhash",
+  "keyhash",
+  "sealedsecret",
+  "jwtkey",
+  "recoverycode",
+  "recoverycodes",
+  "backupcode",
+  "backupcodes",
+  "signingkey",
+  "webhooksecret",
+  "apikey",
+  "secretkey",
+  "secretvalue",
+  "passphrase",
+  "credentialsecret",
 ]);
 
 export function assertNoSensitiveFields(value: unknown, location: string): void {
@@ -271,7 +318,9 @@ export function createZipArchive(entries: readonly ZipEntryInput[]): Buffer {
 
     const nameBytes = Buffer.from(path, "utf8");
     if (nameBytes.length > ZIP32_MAX_NAME_BYTES) {
-      throw new Error(`ZIP32 filename length limit exceeded for "${path.slice(0, 48)}..." (${nameBytes.length} > ${ZIP32_MAX_NAME_BYTES} bytes).`);
+      throw new Error(
+        `ZIP32 filename length limit exceeded for "${path.slice(0, 48)}..." (${nameBytes.length} > ${ZIP32_MAX_NAME_BYTES} bytes).`,
+      );
     }
     const raw = Buffer.isBuffer(entry.data) ? entry.data : Buffer.from(entry.data);
     if (raw.length > ZIP32_MAX_UINT32) {
@@ -385,83 +434,155 @@ export function readZipArchive(archive: Buffer): Map<string, Buffer> {
     if (localName !== name) throw new Error(`ZIP local filename mismatch for ${name}.`);
     const dataStart = localOffset + 30 + localNameLen + localExtraLen;
     const compressed = archive.subarray(dataStart, dataStart + compressedSize);
-    const raw = method === 0 ? Buffer.from(compressed)
-      : method === 8 ? inflateRawSync(compressed)
-      : (() => { throw new Error(`Unsupported ZIP compression method ${method} for ${name}.`); })();
+    const raw =
+      method === 0
+        ? Buffer.from(compressed)
+        : method === 8
+          ? inflateRawSync(compressed)
+          : (() => {
+              throw new Error(`Unsupported ZIP compression method ${method} for ${name}.`);
+            })();
     if (raw.length !== uncompressedSize) throw new Error(`Uncompressed size mismatch for ${name}.`);
-    if ((crc32(raw) >>> 0) !== expectedCrc) throw new Error(`CRC-32 mismatch for ${name}.`);
+    if (crc32(raw) >>> 0 !== expectedCrc) throw new Error(`CRC-32 mismatch for ${name}.`);
     result.set(name, raw);
   }
   return result;
 }
 
 /** Shared repository contract test run against memory, SQLite and PostgreSQL implementations. */
-export function dataExportRepositoryContract(name: string, open: () => Promise<DataExportRepository> | DataExportRepository) {
+export function dataExportRepositoryContract(
+  name: string,
+  open: () => Promise<DataExportRepository> | DataExportRepository,
+) {
   test(`${name}: creates, reads, lists, updates, expires and deletes workspace-scoped data exports`, async () => {
     const repo = await open();
     const manifest: DataExportManifest = {
-      formatVersion: 1, exportId: "exp-1", workspace: "org-a",
+      formatVersion: 1,
+      exportId: "exp-1",
+      workspace: "org-a",
       requestedBy: { id: "u-ada", name: "Ada" },
-      apps: ["drive", "chat"], createdAt: 1000, completedAt: 2000,
-      entries: [{ path: "drive/catalog.json", app: "drive", mediaType: "application/json", size: 2, sha256: "a".repeat(64) }],
+      apps: ["drive", "chat"],
+      createdAt: 1000,
+      completedAt: 2000,
+      entries: [
+        { path: "drive/catalog.json", app: "drive", mediaType: "application/json", size: 2, sha256: "a".repeat(64) },
+      ],
       totals: { files: 1, bytes: 2 },
       notes: ["Secrets excluded."],
     };
 
     await repo.create({
-      id: "exp-1", workspace: "org-a", status: "queued", apps: ["drive", "chat"],
-      requestedBy: { id: "u-ada", name: "Ada" }, taskId: "task-1", createdAt: 1000,
+      id: "exp-1",
+      workspace: "org-a",
+      status: "queued",
+      apps: ["drive", "chat"],
+      requestedBy: { id: "u-ada", name: "Ada" },
+      taskId: "task-1",
+      createdAt: 1000,
     });
     await repo.create({
-      id: "exp-2", workspace: "org-a", status: "queued", apps: ["organization"], users: ["u-ada"],
-      requestedBy: { id: "u-ada", name: "Ada" }, taskId: "task-2", createdAt: 1500,
+      id: "exp-2",
+      workspace: "org-a",
+      status: "queued",
+      apps: ["organization"],
+      users: ["u-ada"],
+      requestedBy: { id: "u-ada", name: "Ada" },
+      taskId: "task-2",
+      createdAt: 1500,
     });
     await repo.create({
-      id: "exp-other", workspace: "org-b", status: "queued", apps: ["drive"],
-      requestedBy: { id: "u-bob", name: "Bob" }, taskId: "task-3", createdAt: 1200,
+      id: "exp-other",
+      workspace: "org-b",
+      status: "queued",
+      apps: ["drive"],
+      requestedBy: { id: "u-bob", name: "Bob" },
+      taskId: "task-3",
+      createdAt: 1200,
     });
 
     // Strict workspace isolation on get and list.
     assert.equal(await repo.get("org-b", "exp-1"), undefined);
     const listedA = await repo.list("org-a");
-    assert.deepEqual(listedA.map((entry) => entry.id), ["exp-2", "exp-1"]);
+    assert.deepEqual(
+      listedA.map((entry) => entry.id),
+      ["exp-2", "exp-1"],
+    );
     assert.deepEqual(listedA[0].users, ["u-ada"]);
-    assert.deepEqual((await repo.list("org-b")).map((entry) => entry.id), ["exp-other"]);
+    assert.deepEqual(
+      (await repo.list("org-b")).map((entry) => entry.id),
+      ["exp-other"],
+    );
 
     // Update transitions and manifest storage.
     const ready = await repo.update("org-a", "exp-1", {
-      status: "ready", startedAt: 1100, completedAt: 2000, expiresAt: 5000,
-      archiveKey: "org-a-exp-1.zip", archiveSize: 512, archiveSha256: "b".repeat(64), fileCount: 1, manifest,
+      status: "ready",
+      startedAt: 1100,
+      completedAt: 2000,
+      expiresAt: 5000,
+      archiveKey: "org-a-exp-1.zip",
+      archiveSize: 512,
+      archiveSha256: "b".repeat(64),
+      fileCount: 1,
+      manifest,
     });
     assert.equal(ready?.status, "ready");
     assert.equal(ready?.archiveKey, "org-a-exp-1.zip");
     assert.deepEqual(ready?.manifest, manifest);
 
     // Filter by status.
-    assert.deepEqual((await repo.list("org-a", { status: "ready" })).map((entry) => entry.id), ["exp-1"]);
-    assert.deepEqual((await repo.list("org-a", { status: "queued" })).map((entry) => entry.id), ["exp-2"]);
+    assert.deepEqual(
+      (await repo.list("org-a", { status: "ready" })).map((entry) => entry.id),
+      ["exp-1"],
+    );
+    assert.deepEqual(
+      (await repo.list("org-a", { status: "queued" })).map((entry) => entry.id),
+      ["exp-2"],
+    );
 
     // Expired lookup only returns ready jobs past expiresAt.
     assert.deepEqual(await repo.expired(4999, 10), []);
-    assert.deepEqual((await repo.expired(5000, 10)).map((entry) => entry.id), ["exp-1"]);
+    assert.deepEqual(
+      (await repo.expired(5000, 10)).map((entry) => entry.id),
+      ["exp-1"],
+    );
 
     // Clearing archiveKey when transitioning to expired with status CAS guard.
     assert.equal(await repo.update("org-a", "exp-1", { status: "expired" }, { expectedStatus: "running" }), undefined);
-    const expired = await repo.update("org-a", "exp-1", { status: "expired", archiveKey: undefined }, { expectedStatus: "ready" });
+    const expired = await repo.update(
+      "org-a",
+      "exp-1",
+      { status: "expired", archiveKey: undefined },
+      { expectedStatus: "ready" },
+    );
     assert.equal(expired?.status, "expired");
     assert.equal(expired?.archiveKey, undefined);
     assert.deepEqual(await repo.expired(9999, 10), []);
 
     // Partial update must NOT clobber untouched columns, and CAS prevents overwriting a concurrent cancel.
-    const started = await repo.update("org-a", "exp-2", { status: "running", startedAt: 1600 }, { expectedStatus: "queued" });
+    const started = await repo.update(
+      "org-a",
+      "exp-2",
+      { status: "running", startedAt: 1600 },
+      { expectedStatus: "queued" },
+    );
     assert.equal(started?.status, "running");
     assert.equal(started?.taskId, "task-2");
     assert.deepEqual(started?.users, ["u-ada"]);
-    const cancelled = await repo.update("org-a", "exp-2", { status: "cancelled", completedAt: 1700 }, { expectedStatus: ["queued", "running"] });
+    const cancelled = await repo.update(
+      "org-a",
+      "exp-2",
+      { status: "cancelled", completedAt: 1700 },
+      { expectedStatus: ["queued", "running"] },
+    );
     assert.equal(cancelled?.status, "cancelled");
     assert.equal(cancelled?.startedAt, 1600);
     // Worker trying to transition running -> ready after cancel fails cleanly.
-    const lateReady = await repo.update("org-a", "exp-2", { status: "ready", archiveKey: "late.zip" }, { expectedStatus: "running" });
+    const lateReady = await repo.update(
+      "org-a",
+      "exp-2",
+      { status: "ready", archiveKey: "late.zip" },
+      { expectedStatus: "running" },
+    );
     assert.equal(lateReady, undefined);
     assert.equal((await repo.get("org-a", "exp-2"))?.status, "cancelled");
     assert.equal((await repo.get("org-a", "exp-2"))?.archiveKey, undefined);

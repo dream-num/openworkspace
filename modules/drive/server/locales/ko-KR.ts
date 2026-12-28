@@ -12,5 +12,5 @@ export default {
   "drive.creation.kind.folder": "폴더",
   "drive.creation.kind.upload": "파일 업로드",
   "drive.nearby.off": "조직에서 주변 컴퓨터에서 파일을 가져오는 것을 허용하지 않습니다.",
-  "drive.approvals.categoryUnavailable": "업무 카테고리를 사용할 수 없습니다. 카테고리를 지우고 다시 시도하세요."
+  "drive.approvals.categoryUnavailable": "업무 카테고리를 사용할 수 없습니다. 카테고리를 지우고 다시 시도하세요.",
 };

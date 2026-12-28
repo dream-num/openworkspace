@@ -27,8 +27,12 @@ export function credentialReads<T>(primary: Queryable, read: Lookup<T>) {
 /** Join concurrent primary calls only until the statement starts. No later
  * caller may receive a result from before a revocation or configuration edit.
  * A transaction and a replica always use their own connection and snapshot. */
-export function primaryBatch<K, T>(primary: Queryable, run: (on: Queryable, partition: string, keys: K[]) => Promise<T>,
-  weight: (key: K) => number = () => 1, limit = primaryBatchLimit) {
+export function primaryBatch<K, T>(
+  primary: Queryable,
+  run: (on: Queryable, partition: string, keys: K[]) => Promise<T>,
+  weight: (key: K) => number = () => 1,
+  limit = primaryBatchLimit,
+) {
   type Batch = { keys: Set<K>; rows: Promise<T>; size: number; flush?: () => void };
   const pending = new Map<string, Batch>();
   const reading = new Map<string, number>();
@@ -55,19 +59,22 @@ export function primaryBatch<K, T>(primary: Queryable, run: (on: Queryable, part
       // poll callbacks even on an idle connection. Collect the short tail.
       const dedicated = live === "refresh" || live === "delivery" || live === "audience";
       const quiet = pool.outstanding < busyBatches && !primary.congested?.();
-      const ready = live === true && quiet ? Promise.resolve() : new Promise<void>(resolve => {
-        // A remote primary may already be reading this partition while the
-        // rest of the pool is idle. Group the next wave, never reuse that read.
-        if (!dedicated && quiet && !reading.has(window)) {
-          setImmediate(resolve);
-          return;
-        }
-        const timer = setTimeout(resolve, 3);
-        flush = () => {
-          clearTimeout(timer);
-          resolve();
-        };
-      });
+      const ready =
+        live === true && quiet
+          ? Promise.resolve()
+          : new Promise<void>((resolve) => {
+              // A remote primary may already be reading this partition while the
+              // rest of the pool is idle. Group the next wave, never reuse that read.
+              if (!dedicated && quiet && !reading.has(window)) {
+                setImmediate(resolve);
+                return;
+              }
+              const timer = setTimeout(resolve, 3);
+              flush = () => {
+                clearTimeout(timer);
+                resolve();
+              };
+            });
       pool.outstanding++;
       const rows = ready.then(async () => {
         if (pending.get(window)?.keys === keys) pending.delete(window);

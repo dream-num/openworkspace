@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
 import type { IBaseSnapshot } from "@univerjs/core";
-import { downloadSnapshot, openProduct, saved, startEmpty } from "./support/workspace";
 import { resetPreferences, setLanguage } from "./support/localization";
+import { downloadSnapshot, openProduct, saved, startEmpty } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 test.afterEach(resetPreferences);
 
-test("two catalog copies own independent records, attachment references and a working restock filter", async ({ page }) => {
+test("two catalog copies own independent records, attachment references and a working restock filter", async ({
+  page,
+}) => {
   test.setTimeout(100_000);
   const catalog = async () => {
     await page.getByRole("button", { name: /^Product catalog/ }).click();
@@ -23,13 +25,13 @@ test("two catalog copies own independent records, attachment references and a wo
   const first = await catalog();
   await page.getByText("Restock", { exact: true }).click();
   await expect(page.getByRole("button", { name: "1 Filter" })).toBeVisible();
-  const filter = Object.values(first.views).find(view => view.name === "Restock")!.filter!.conditions[0];
-  const hits = Object.values(first.records).filter(record => record.values[filter.fieldId] === filter.operand);
-  expect(hits.map(record => record.values[first.primaryFieldId]).sort()).toEqual(["Moss study", "Spectrum print"]);
+  const filter = Object.values(first.views).find((view) => view.name === "Restock")!.filter!.conditions[0];
+  const hits = Object.values(first.records).filter((record) => record.values[filter.fieldId] === filter.operand);
+  expect(hits.map((record) => record.values[first.primaryFieldId]).sort()).toEqual(["Moss study", "Spectrum print"]);
   await page.getByRole("link", { name: "Smart Tables home" }).click();
   const second = await catalog();
-  expect(first.recordOrder!.some(id => id in second.records)).toBe(false);
-  expect(Object.keys(first.resources!.attachments!).some(id => id in second.resources!.attachments!)).toBe(false);
+  expect(first.recordOrder!.some((id) => id in second.records)).toBe(false);
+  expect(Object.keys(first.resources!.attachments!).some((id) => id in second.resources!.attachments!)).toBe(false);
 });
 
 test("a receipt changes the total and outstanding amount on the contract dashboard", async ({ page }) => {
@@ -72,8 +74,10 @@ test("Chinese contract records still drive the dashboard after reopening in Engl
   const table = data.tables[data.tableOrder[0]];
   expect(table.name).toBe("应收账款");
   expect(table.records[table.recordOrder![0]].values[table.primaryFieldId]).toBe("Oriel / 装修");
-  const filter = Object.values(table.views).find(view => view.name === "逾期款项")!.filter!.conditions[0];
-  expect(Object.values(table.records).filter(record => record.values[filter.fieldId] === filter.operand)).toHaveLength(2);
+  const filter = Object.values(table.views).find((view) => view.name === "逾期款项")!.filter!.conditions[0];
+  expect(
+    Object.values(table.records).filter((record) => record.values[filter.fieldId] === filter.operand),
+  ).toHaveLength(2);
   await page.getByText("回款情况", { exact: true }).click();
   await expect(page.getByText("$71,450", { exact: true })).toBeVisible();
 });

@@ -1,37 +1,37 @@
 export default {
   "simple-memo": {
-    "name": "一般申請",
-    "description": "撰寫提案並附上佐證文件。",
+    name: "一般申請",
+    description: "撰寫提案並附上佐證文件。",
     "field.reason": "提案",
-    "node.manager": "主管審核"
+    "node.manager": "主管審核",
   },
   "simple-leave": {
-    "name": "請假",
-    "description": "選取日期並安排休假期間的代理人。",
+    name: "請假",
+    description: "選取日期並安排休假期間的代理人。",
     "field.startDate": "開始日期",
     "field.endDate": "結束日期",
     "field.reason": "交接備註",
-    "node.manager": "主管審核"
+    "node.manager": "主管審核",
   },
   "simple-expenses": {
-    "name": "費用核銷",
-    "description": "提交總額並附上收據。",
+    name: "費用核銷",
+    description: "提交總額並附上收據。",
     "field.reason": "詳細資料",
     "field.amount": "金額",
     "field.currency": "貨幣",
-    "node.manager": "主管審核"
+    "node.manager": "主管審核",
   },
   "simple-purchase": {
-    "name": "採購",
-    "description": "說明需求與預估費用。",
+    name: "採購",
+    description: "說明需求與預估費用。",
     "field.reason": "採購詳情",
     "field.amount": "金額",
     "field.currency": "貨幣",
-    "node.manager": "主管審核"
+    "node.manager": "主管審核",
   },
   "expense-claim": {
-    "name": "費用核銷申請",
-    "description": "逐項列出業務費用，伺服器會自動計算總額。超過 10,000 的申請經直屬主管審核後轉交部門主管。",
+    name: "費用核銷申請",
+    description: "逐項列出業務費用，伺服器會自動計算總額。超過 10,000 的申請經直屬主管審核後轉交部門主管。",
     "field.title": "核銷標題",
     "field.title.placeholder": "第四季客戶拜訪差旅費核銷",
     "field.currency": "貨幣",
@@ -49,11 +49,11 @@ export default {
     "node.branch-high-value.legacy": "大額費用轉交財務部門",
     "branch.over-10000": "總額超過 10,000",
     "node.step-finance-head": "部門主管核准（超過 10,000）",
-    "node.step-finance-head.legacy": "財務部門核准（超過 10,000）"
+    "node.step-finance-head.legacy": "財務部門核准（超過 10,000）",
   },
   "leave-request": {
-    "name": "請假申請",
-    "description": "申請特休、病假、事假或育嬰假。超過 5 天的假期會轉交部門主管。",
+    name: "請假申請",
+    description: "申請特休、病假、事假或育嬰假。超過 5 天的假期會轉交部門主管。",
     "field.leaveType": "假別",
     "field.leaveType.option.0": "特休",
     "field.leaveType.option.1": "病假",
@@ -67,11 +67,11 @@ export default {
     "node.step-manager": "直屬主管核准",
     "node.branch-long-leave": "長假轉交上級核准",
     "branch.over-5-days": "超過 5 天",
-    "node.step-dept-head": "部門主管核准"
+    "node.step-dept-head": "部門主管核准",
   },
   "business-trip": {
-    "name": "出差",
-    "description": "預先核准行程和預估費用。超過 5,000 須經部門主管核准。",
+    name: "出差",
+    description: "預先核准行程和預估費用。超過 5,000 須經部門主管核准。",
     "field.destination": "目的地",
     "field.startDate": "出發日期",
     "field.endDate": "返程日期",
@@ -81,11 +81,11 @@ export default {
     "node.step-manager": "直屬主管核准",
     "node.branch-trip-cost": "高額差旅預算",
     "branch.over-5000": "預估費用超過 5,000",
-    "node.step-dept-head": "部門主管核准"
+    "node.step-dept-head": "部門主管核准",
   },
   "purchase-request": {
-    "name": "採購申請",
-    "description": "逐項列出商品或軟體的採購價格，依授權（DoA）額度向上逐級簽核。",
+    name: "採購申請",
+    description: "逐項列出商品或軟體的採購價格，依授權（DoA）額度向上逐級簽核。",
     "field.vendor": "供應商名稱",
     "field.category": "採購類別",
     "field.category.option.0": "軟體",
@@ -100,11 +100,11 @@ export default {
     "field.items.column.subtotal": "小計",
     "field.totalAmount": "採購總額",
     "field.justification": "業務事由",
-    "node.step-doa-chain": "DoA 簽核流程（直到授權額度足夠）"
+    "node.step-doa-chain": "DoA 簽核流程（直到授權額度足夠）",
   },
   "contract-review": {
-    "name": "合約審核",
-    "description": "合約簽署前須先由直屬主管審核，再交由部門主管審核。",
+    name: "合約審核",
+    description: "合約簽署前須先由直屬主管審核，再交由部門主管審核。",
     "field.counterparty": "合約相對人",
     "field.contractType": "合約類型",
     "field.contractType.option.0": "MSA",
@@ -117,11 +117,11 @@ export default {
     "field.effectiveDate": "生效日期",
     "field.summary": "主要條款與風險摘要",
     "node.step-manager": "直屬主管審核",
-    "node.step-dept-head": "部門主管審核"
+    "node.step-dept-head": "部門主管審核",
   },
   "engagement-signoff-discount": {
-    "name": "專案簽核與折扣核准",
-    "description": "送交客戶前，核准新的工作說明書、固定費用承諾和非標準費率折扣。",
+    name: "專案簽核與折扣核准",
+    description: "送交客戶前，核准新的工作說明書、固定費用承諾和非標準費率折扣。",
     "field.clientName": "客戶名稱",
     "field.engagementTitle": "專案名稱",
     "field.feeStructure": "計費方式",
@@ -139,11 +139,11 @@ export default {
     "node.step-practice-lead": "業務負責人審核",
     "node.branch-partner-signoff": "折扣超過 15% 或金額超過 50,000 時轉交合夥人",
     "branch.partner-required": "折扣 > 15% 或金額 > 50,000",
-    "node.step-partner": "專案合夥人核准"
+    "node.step-partner": "專案合夥人核准",
   },
   "campaign-budget-release": {
-    "name": "行銷活動預算與對外發布簽核",
-    "description": "對外發布前，核准付費行銷預算、創意素材及新聞稿或社群貼文。",
+    name: "行銷活動預算與對外發布簽核",
+    description: "對外發布前，核准付費行銷預算、創意素材及新聞稿或社群貼文。",
     "field.campaignName": "活動或發布標題",
     "field.channel": "主要管道",
     "field.channel.option.0": "付費搜尋／社群廣告",
@@ -161,11 +161,11 @@ export default {
     "node.step-campaign-lead": "活動負責人審核",
     "node.branch-brand-director": "支出超過 10,000 或對外發布新聞稿或標誌時由品牌總監核准",
     "branch.director-signoff": "預算 > 10,000 或對外公關發布",
-    "node.step-brand-director": "品牌總監核准"
+    "node.step-brand-director": "品牌總監核准",
   },
   "carrier-emergency-freight": {
-    "name": "承運商准入與緊急運費簽核",
-    "description": "核准新物流承運商，或超過標準路線預算的緊急空運或專車運費。",
+    name: "承運商准入與緊急運費簽核",
+    description: "核准新物流承運商，或超過標準路線預算的緊急空運或專車運費。",
     "field.requestType": "申請類型",
     "field.requestType.option.0": "承運商准入",
     "field.requestType.option.1": "緊急空運",
@@ -180,11 +180,11 @@ export default {
     "node.step-wh-supervisor": "倉庫／調度主管審核",
     "node.branch-sc-director": "費用超過 5,000 或新增承運商時由供應鏈總監核准",
     "branch.director-required": "費用 > 5,000 或承運商准入",
-    "node.step-sc-director": "供應鏈總監核准"
+    "node.step-sc-director": "供應鏈總監核准",
   },
   "variation-order-payment-cert": {
-    "name": "工程變更單與進度款支付證明",
-    "description": "估價師核量後，核准工程變更單及分包商的期中進度款支付證明。",
+    name: "工程變更單與進度款支付證明",
+    description: "估價師核量後，核准工程變更單及分包商的期中進度款支付證明。",
     "field.projectCode": "專案／WBS 代碼",
     "field.certificateType": "證明類型",
     "field.certificateType.option.0": "工程變更單（VO）",
@@ -198,11 +198,11 @@ export default {
     "node.step-qs-review": "估價主管／工地經理核驗",
     "node.branch-project-director": "金額超過 25,000 或工期影響大於 0 天時由專案總監核准",
     "branch.director-approval": "金額 > 25,000 或工期影響 > 0 天",
-    "node.step-project-director": "專案總監核准"
+    "node.step-project-director": "專案總監核准",
   },
   "medical-supply-requisition": {
-    "name": "醫療用品請購",
-    "description": "申請補充臨床耗材、疫苗或診斷試劑，依冷鏈要求與急迫性分派簽核。",
+    name: "醫療用品請購",
+    description: "申請補充臨床耗材、疫苗或診斷試劑，依冷鏈要求與急迫性分派簽核。",
     "field.clinicUnit": "診療單位",
     "field.clinicUnit.option.0": "基層醫療",
     "field.clinicUnit.option.1": "護理與處置",
@@ -221,11 +221,11 @@ export default {
     "node.step-ops-manager": "診所營運／藥局審核",
     "node.branch-medical-director": "總額超過 3,000 或緊急請購時由醫療總監核准",
     "branch.director-signoff": "總額 > 3,000 或緊急",
-    "node.step-medical-director": "醫療總監核准"
+    "node.step-medical-director": "醫療總監核准",
   },
   "clinical-incident-review": {
-    "name": "臨床事件複核",
-    "description": "登錄去識別化的臨床安全事件或虛驚事件，交由醫療總監與品管部門複核。",
+    name: "臨床事件複核",
+    description: "登錄去識別化的臨床安全事件或虛驚事件，交由醫療總監與品管部門複核。",
     "field.incidentDate": "事件日期",
     "field.severity": "嚴重程度",
     "field.severity.option.0": "虛驚事件",
@@ -238,11 +238,11 @@ export default {
     "field.summary": "去識別化事件摘要及即時控制措施",
     "field.preventiveAction": "建議的預防改善措施",
     "node.step-nurse-ops": "單位主管審核",
-    "node.step-med-director": "醫療總監與品管部門結案"
+    "node.step-med-director": "醫療總監與品管部門結案",
   },
   "course-launch-approval": {
-    "name": "新課程開課簽核",
-    "description": "開始招生前，審核並核准新課程大綱、師資安排與招生目標。",
+    name: "新課程開課簽核",
+    description: "開始招生前，審核並核准新課程大綱、師資安排與招生目標。",
     "field.courseTitle": "課程名稱",
     "field.modality": "授課方式",
     "field.modality.option.0": "實體授課",
@@ -254,11 +254,11 @@ export default {
     "field.instructorLead": "主講教師",
     "field.syllabusSummary": "學習成果、時數與評量摘要",
     "node.step-faculty-lead": "課程負責人審核",
-    "node.step-academic-dean": "教務長核准"
+    "node.step-academic-dean": "教務長核准",
   },
   "scholarship-refund-approval": {
-    "name": "獎學金與退費簽核",
-    "description": "依校方退費時程核准績優或助學獎學金及學費退還。",
+    name: "獎學金與退費簽核",
+    description: "依校方退費時程核准績優或助學獎學金及學費退還。",
     "field.requestKind": "申請類型",
     "field.requestKind.option.0": "績優獎學金",
     "field.requestKind.option.1": "助學金",
@@ -274,6 +274,6 @@ export default {
     "node.step-coordinator": "課程協調員／招生部門審核",
     "node.branch-admissions-dean": "金額超過 1,000 或政策例外時轉交上級",
     "branch.escalate-high": "金額 > 1,000 或政策例外",
-    "node.step-dean-admissions": "招生負責人／院長核准"
-  }
+    "node.step-dean-admissions": "招生負責人／院長核准",
+  },
 };

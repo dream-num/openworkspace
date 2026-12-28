@@ -1,8 +1,8 @@
-import { useBrand } from "./brand";
-import { useState } from "react";
 import type { User } from "@open-workspace/core/api";
 import { signInServiceRoutes } from "@open-workspace/core/sign-in-service";
+import { useState } from "react";
 import { Avatar } from "./AccountMenu";
+import { useBrand } from "./brand";
 import { useT } from "./i18n";
 import { WorkspaceMark } from "./shell";
 import { CircleAlert } from "./ui/icons";
@@ -29,9 +29,11 @@ export default function EndSession({ route, user }: { route: string; user: User 
     setError("");
     try {
       const response = await fetch(window.location.origin + signInServiceRoutes.logout, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...request, confirm: true }),
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...request, confirm: true }),
       });
-      const answer = await response.json().catch(() => ({})) as { redirect?: string; message?: string };
+      const answer = (await response.json().catch(() => ({}))) as { redirect?: string; message?: string };
       if (!response.ok || !answer.redirect) throw new Error(answer.message ?? "");
       window.location.assign(answer.redirect);
     } catch (failure) {
@@ -40,22 +42,39 @@ export default function EndSession({ route, user }: { route: string; user: User 
     }
   }
 
-  return <main className="sign-in">
-    <div className="sign-in-card consent">
-      <div>
-        <WorkspaceMark size={48}/>
-        <h1>{t("workspace.endSessionTitle", { product })}</h1>
-        <p>{t("workspace.endSessionLead", { product })}</p>
-        <p className="sign-in-person" aria-label={t("workspace.consentAccount", { account: user.email ?? user.name })}><Avatar user={user} size={24}/>{user.email ?? user.name}</p>
-      </div>
-      <div className="sign-in-ways">
-        {error && <p className="sign-in-error" role="alert"><CircleAlert size={16}/>{error}</p>}
-        <p className="consent-note">{t("workspace.endSessionNote", { product })}</p>
-        <div className="consent-actions">
-          <button type="button" className="secondary" disabled={busy} onClick={() => window.location.assign("#/")}>{t("workspace.endSessionStay")}</button>
-          <button type="button" className="primary" disabled={busy} onClick={() => void signOut()}>{t("workspace.endSessionSignOut")}</button>
+  return (
+    <main className="sign-in">
+      <div className="sign-in-card consent">
+        <div>
+          <WorkspaceMark size={48} />
+          <h1>{t("workspace.endSessionTitle", { product })}</h1>
+          <p>{t("workspace.endSessionLead", { product })}</p>
+          <p
+            className="sign-in-person"
+            aria-label={t("workspace.consentAccount", { account: user.email ?? user.name })}
+          >
+            <Avatar user={user} size={24} />
+            {user.email ?? user.name}
+          </p>
+        </div>
+        <div className="sign-in-ways">
+          {error && (
+            <p className="sign-in-error" role="alert">
+              <CircleAlert size={16} />
+              {error}
+            </p>
+          )}
+          <p className="consent-note">{t("workspace.endSessionNote", { product })}</p>
+          <div className="consent-actions">
+            <button type="button" className="secondary" disabled={busy} onClick={() => window.location.assign("#/")}>
+              {t("workspace.endSessionStay")}
+            </button>
+            <button type="button" className="primary" disabled={busy} onClick={() => void signOut()}>
+              {t("workspace.endSessionSignOut")}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  </main>;
+    </main>
+  );
 }

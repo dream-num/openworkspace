@@ -1,8 +1,9 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { openAccountSettings } from "./support/workspace";
-import { filterUsers, openAdminPage } from "./support/admin";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { api, closeAccounts, PAGE, prepareAccounts, signInAs, workIn } from "./support/accounts";
+import { filterUsers, openAdminPage } from "./support/admin";
+import { openAccountSettings } from "./support/workspace";
 
 /*
  * Accounts of the workspace's own (K7, decision 0059; ACC-002 to ACC-005, ACC-008), on the server with accounts that
@@ -18,7 +19,8 @@ import { api, closeAccounts, PAGE, prepareAccounts, signInAs, workIn } from "./s
 function totp(key: string, step: number) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   let bits = "";
-  for (const character of key.replace(/[\s=]/g, "").toUpperCase()) bits += alphabet.indexOf(character).toString(2).padStart(5, "0");
+  for (const character of key.replace(/[\s=]/g, "").toUpperCase())
+    bits += alphabet.indexOf(character).toString(2).padStart(5, "0");
   const secret = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)));
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(step));
@@ -57,18 +59,26 @@ test.describe.serial("accounts of the workspace's own", () => {
     await closeAccounts(await prepareAccounts(browser));
   });
 
-  test("an administrator invites by a link that makes an account once, and nobody uninvited registers (ACT-03)", async ({ browser }) => {
+  test("an administrator invites by a link that makes an account once, and nobody uninvited registers (ACT-03)", async ({
+    browser,
+  }) => {
     const hedy = await users(browser);
     await hedy.getByRole("button", { name: "Invite new user" }).click();
     const dialog = hedy.getByRole("dialog");
     await dialog.getByLabel("Email", { exact: true }).fill(address);
-    await expect(dialog.getByRole("checkbox", { name: "Create a link to share instead of sending an email" })).toBeChecked();
+    await expect(
+      dialog.getByRole("checkbox", { name: "Create a link to share instead of sending an email" }),
+    ).toBeChecked();
     await dialog.getByRole("button", { name: "Create link" }).click();
     const shown = hedy.getByRole("dialog", { name: "Share this invitation link" });
     invitationLink = await shown.getByLabel("Link").inputValue();
     expect(invitationLink).toMatch(new RegExp(`^${PAGE}/#/join/[\\w-]{43}$`));
     await shown.getByRole("button", { name: "Done" }).click();
-    await expect(hedy.getByRole("table", { name: "Invitations" }).getByRole("row", { name: new RegExp(address.replaceAll(".", "\\.")) })).toBeVisible();
+    await expect(
+      hedy
+        .getByRole("table", { name: "Invitations" })
+        .getByRole("row", { name: new RegExp(address.replaceAll(".", "\\.")) }),
+    ).toBeVisible();
     await hedy.close();
 
     // Someone uninvited at an address of the kind links have finds no way to register.
@@ -106,7 +116,9 @@ test.describe.serial("accounts of the workspace's own", () => {
     await again.context().close();
   });
 
-  test("the sign-in page asks for the address, the password and then the code; a wrong password and an unknown address read alike (ACT-02, ACC-008)", async ({ browser }) => {
+  test("the sign-in page asks for the address, the password and then the code; a wrong password and an unknown address read alike (ACT-02, ACC-008)", async ({
+    browser,
+  }) => {
     const olivia = await stranger(browser);
     await olivia.goto(`${PAGE}/#/files`);
     await expect(olivia.getByRole("heading", { name: "Sign in" })).toBeVisible();
@@ -156,7 +168,9 @@ test.describe.serial("accounts of the workspace's own", () => {
     await olivia.context().close();
   });
 
-  test("an administrator's recovery link signs the member in once, to choose a new password (ACT-04)", async ({ browser }) => {
+  test("an administrator's recovery link signs the member in once, to choose a new password (ACT-04)", async ({
+    browser,
+  }) => {
     const hedy = await users(browser);
     await filterUsers(hedy, address);
     const row = hedy.getByRole("table", { name: "Users" }).getByRole("row", { name: new RegExp(name) });

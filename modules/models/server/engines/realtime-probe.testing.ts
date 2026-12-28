@@ -1,5 +1,6 @@
 import { setTimeout as wait } from "node:timers/promises";
-import { ProviderFailure, type Endpoint } from "../providers/index.ts";
+import { ProviderFailure } from "../providers/index.ts";
+import type { Endpoint } from "../providers/index.ts";
 import { liveSocket } from "./live-socket.ts";
 
 /**
@@ -7,7 +8,12 @@ import { liveSocket } from "./live-socket.ts";
  * question in mono PCM16LE at 24 kHz. No output is sent to a meeting. A native
  * model's speech cannot bypass a host's tool, disclosure or audience checks.
  */
-export async function probeRealtimeVoice(endpoint: Endpoint, model: "google/gemini-3.8-live" | "openai/gpt-realtime-2.1", pcm: Uint8Array, signal: AbortSignal) {
+export async function probeRealtimeVoice(
+  endpoint: Endpoint,
+  model: "google/gemini-3.8-live" | "openai/gpt-realtime-2.1",
+  pcm: Uint8Array,
+  signal: AbortSignal,
+) {
   signal.throwIfAborted();
   if (endpoint.preset !== "openrouter" || !pcm.length || pcm.length % 2 || pcm.length > 5 * 24_000 * 2) {
     throw new ProviderFailure("refused", "Use an OpenRouter connection and up to five seconds of synthetic PCM.");
@@ -17,7 +23,10 @@ export async function probeRealtimeVoice(endpoint: Endpoint, model: "google/gemi
   type Measurement = { setupMs: number; firstVoiceMs: number; transcript: string };
   let resolve!: (value: Measurement) => void;
   let reject!: (error: ProviderFailure) => void;
-  const result = new Promise<Measurement>((done, failed) => { resolve = done; reject = failed; });
+  const result = new Promise<Measurement>((done, failed) => {
+    resolve = done;
+    reject = failed;
+  });
   let sentAt: number | undefined;
   let firstVoiceMs: number | undefined;
   let transcript = "";
@@ -28,7 +37,8 @@ export async function probeRealtimeVoice(endpoint: Endpoint, model: "google/gemi
     if (sentAt !== undefined && socket.readyState === WebSocket.OPEN) send({ type: "response.cancel" });
     reject(new ProviderFailure("aborted", "Realtime probe stopped."));
   };
-  const fail = () => reject(new ProviderFailure("failed", "Realtime probe failed or the workspace lacks preview access."));
+  const fail = () =>
+    reject(new ProviderFailure("failed", "Realtime probe failed or the workspace lacks preview access."));
   const send = (event: object) => socket.send(JSON.stringify(event));
   // Pace synthetic input like RTC. Never queue the rest of the microphone
   // after a hangup or count microphone duration as response latency.
@@ -55,7 +65,8 @@ export async function probeRealtimeVoice(endpoint: Endpoint, model: "google/gemi
     send({
       type: "session.update",
       session: {
-        type: "realtime", output_modalities: ["audio"],
+        type: "realtime",
+        output_modalities: ["audio"],
         instructions: "Answer the question in a few words in the speaker's language.",
         audio: { input: { format, turn_detection: null }, output: { format } },
       },
@@ -81,7 +92,13 @@ export async function probeRealtimeVoice(endpoint: Endpoint, model: "google/gemi
       } else if (event.type === "response.output_audio_transcript.delta" && typeof event.delta === "string") {
         transcript += event.delta;
       } else if (event.type === "response.done") {
-        if (setupMs === undefined || sentAt === undefined || firstVoiceMs === undefined || event.response?.status !== "completed") return fail();
+        if (
+          setupMs === undefined ||
+          sentAt === undefined ||
+          firstVoiceMs === undefined ||
+          event.response?.status !== "completed"
+        )
+          return fail();
         resolve({ setupMs, firstVoiceMs, transcript });
       }
     } catch {

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { readdir, readFile } from "node:fs/promises";
 import { createServer } from "node:net";
@@ -8,44 +9,65 @@ import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { joinCluster, runCluster } from "../../apps/api/src/cluster-cli.ts";
-import { PAGE, type accountsServer } from "../../apps/api/src/testing.ts";
+import { PAGE } from "../../apps/api/src/testing.ts";
+import type { accountsServer } from "../../apps/api/src/testing.ts";
 import { openBlobStores } from "../../connectors/storage/index.ts";
 import type { ChatMessage } from "../../modules/chat/contracts/index.ts";
 import type { ChatRepository } from "../../modules/chat/server/repository.ts";
-import { HEARTBEAT_MS, type ClusterView } from "../../platform/core/src/cluster.ts";
+import { HEARTBEAT_MS } from "../../platform/core/src/cluster.ts";
+import type { ClusterView } from "../../platform/core/src/cluster.ts";
 import { readConfig } from "../../platform/server-core/src/config.ts";
-import { writeLoad, type ApiBatch, type Observer } from "./metrics.ts";
-import { expectedIds, searchTerms, type ChatFixture } from "./fixture.ts";
+import { expectedIds, searchTerms } from "./fixture.ts";
+import type { ChatFixture } from "./fixture.ts";
+import { writeLoad } from "./metrics.ts";
+import type { ApiBatch, Observer } from "./metrics.ts";
 
 type Call = <T>(name: string, input: object) => Promise<T>;
 type Api = Awaited<ReturnType<typeof accountsServer>>;
 const report = (record: object) => console.log(JSON.stringify(record));
 const apiPair = process.env.CHAT_BENCH_API_PAIR === "1";
-export const replicaBackends = apiPair ? ["api-1", "api-2"] as const : ["search-1", "search-2"] as const;
+export const replicaBackends = apiPair ? (["api-1", "api-2"] as const) : (["search-1", "search-2"] as const);
 type ServingApi = Observer & { read: Call };
 const main = fileURLToPath(new URL("../../apps/api/src/main.ts", import.meta.url));
 const elapsed = (start: number) => Math.round(performance.now() - start);
 
 function freePort() {
   return new Promise<number>((resolve, reject) => {
-    const server = createServer().once("error", reject).listen(0, "127.0.0.1", () => {
-      const { port } = server.address() as { port: number };
-      server.close(() => resolve(port));
-    });
+    const server = createServer()
+      .once("error", reject)
+      .listen(0, "127.0.0.1", () => {
+        const { port } = server.address() as { port: number };
+        server.close(() => resolve(port));
+      });
   });
 }
 
 // The cluster requires a shared object store. Copy the snapshot's one validated PNG into the usual test store.
 export async function prepareCluster(t: TestContext, data: string, url: string, restored: boolean) {
-  const { startS3StandIn, STAND_IN_KEY } = await import(new URL("../../tests/support/s3-server.mjs", import.meta.url).href);
+  const { startS3StandIn, STAND_IN_KEY } = await import(
+    new URL("../../tests/support/s3-server.mjs", import.meta.url).href
+  );
   const objects = await startS3StandIn();
   t.after(() => objects.close());
   const settings = {
-    WORKSPACE_STORAGE: "s3", WORKSPACE_S3_FORCE_PATH_STYLE: "true", WORKSPACE_S3_ENDPOINT: String(objects.url), WORKSPACE_S3_BUCKET: "workspace",
-    WORKSPACE_S3_ACCESS_KEY_ID: String(STAND_IN_KEY.accessKeyId), WORKSPACE_S3_SECRET_ACCESS_KEY: String(STAND_IN_KEY.secretAccessKey),
-    WORKSPACE_ROLES: "api", WORKSPACE_SEARCH_ENGINE: "replicas", PORT: String(await freePort()),
+    WORKSPACE_STORAGE: "s3",
+    WORKSPACE_S3_FORCE_PATH_STYLE: "true",
+    WORKSPACE_S3_ENDPOINT: String(objects.url),
+    WORKSPACE_S3_BUCKET: "workspace",
+    WORKSPACE_S3_ACCESS_KEY_ID: String(STAND_IN_KEY.accessKeyId),
+    WORKSPACE_S3_SECRET_ACCESS_KEY: String(STAND_IN_KEY.secretAccessKey),
+    WORKSPACE_ROLES: "api",
+    WORKSPACE_SEARCH_ENGINE: "replicas",
+    PORT: String(await freePort()),
   };
-  const env = { ...settings, WORKSPACE_DATA: data, WORKSPACE_URL: PAGE, WORKSPACE_AUTH: "oidc", WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: url };
+  const env = {
+    ...settings,
+    WORKSPACE_DATA: data,
+    WORKSPACE_URL: PAGE,
+    WORKSPACE_AUTH: "oidc",
+    WORKSPACE_DATABASE: "postgres",
+    WORKSPACE_DATABASE_URL: url,
+  };
   if (restored) {
     const { stores } = openBlobStores(readConfig(env).storage, data);
     try {
@@ -54,15 +76,28 @@ export async function prepareCluster(t: TestContext, data: string, url: string, 
       const blob = await stores.area("blobs").begin(keys[0]);
       await blob.write([await readFile(join(data, "blobs", keys[0]))], { final: true });
       await blob.commit();
-    } finally { await stores.close(); }
+    } finally {
+      await stores.close();
+    }
   }
   const terminal = { out: () => {}, err: () => {}, fetch };
-  assert.equal(await runCluster(["init", "--address", "127.0.0.1:" + await freePort(), "--name", "api"], env, terminal), 0);
+  assert.equal(
+    await runCluster(["init", "--address", "127.0.0.1:" + (await freePort()), "--name", "api"], env, terminal),
+    0,
+  );
   return { settings, run, backends: replicaBackends };
 }
 
-async function run(api: Api, address: string, repository: ChatRepository, owner: Call, readerAt: (address: string) => Call, fixture: ChatFixture,
-  measure: (backend: typeof replicaBackends[number], apis?: ServingApi[]) => Promise<void>, distribution: Parameters<typeof writeLoad>[0]["distribution"]) {
+async function run(
+  api: Api,
+  address: string,
+  repository: ChatRepository,
+  owner: Call,
+  readerAt: (address: string) => Call,
+  fixture: ChatFixture,
+  measure: (backend: (typeof replicaBackends)[number], apis?: ServingApi[]) => Promise<void>,
+  distribution: Parameters<typeof writeLoad>[0]["distribution"],
+) {
   const reader = readerAt(address);
   const servingReaders: Call[] = [];
   await api.database.accounts.addAdministrator("operator@example.com", Date.now());
@@ -84,20 +119,39 @@ async function run(api: Api, address: string, repository: ChatRepository, owner:
   async function register(name: string, role: "search" | "api") {
     const data = join(api.data, name);
     const { token } = await capability<{ token: string }>("workspace.cluster.token.create", { roles: [role] });
-    const { node } = await joinCluster({ name, url: address, token, roles: [role], address: "127.0.0.1:" + await freePort(), data, version, features });
+    const { node } = await joinCluster({
+      name,
+      url: address,
+      token,
+      roles: [role],
+      address: "127.0.0.1:" + (await freePort()),
+      data,
+      version,
+      features,
+    });
     return { data, node };
   }
   async function launch(name: string, role: "search" | "api", data: string) {
     const port = await freePort();
     const entry = role === "api" ? fileURLToPath(new URL("./api.ts", import.meta.url)) : main;
-    const child = spawn(process.execPath, [entry], { env: {
-      PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, WORKSPACE_DATA: data, WORKSPACE_ROLES: role,
-      WORKSPACE_MODULES: "organization,authorization,admin,files,drive,chat", HOST: "127.0.0.1", PORT: String(port),
-    }, stdio: ["ignore", "ignore", "inherit", "ipc"] });
+    const child = spawn(process.execPath, [entry], {
+      env: {
+        PATH: process.env.PATH,
+        SystemRoot: process.env.SystemRoot,
+        WORKSPACE_DATA: data,
+        WORKSPACE_ROLES: role,
+        WORKSPACE_MODULES: "organization,authorization,admin,files,drive,chat",
+        HOST: "127.0.0.1",
+        PORT: String(port),
+      },
+      stdio: ["ignore", "ignore", "inherit", "ipc"],
+    });
     children.add(child);
     child.once("exit", () => children.delete(child));
     const ready = once(child, "message", { signal: AbortSignal.timeout(90_000) });
-    const exited = once(child, "exit").then(() => { throw new Error(name + " exited at startup"); });
+    const exited = once(child, "exit").then(() => {
+      throw new Error(name + " exited at startup");
+    });
     assert.equal((await Promise.race([ready, exited]))[0], "ready");
     return { child, port };
   }
@@ -113,8 +167,12 @@ async function run(api: Api, address: string, repository: ChatRepository, owner:
     report({ event: "api_ready", name, pid: child.pid });
     return {
       read: readerAt("http://127.0.0.1:" + port),
-      async begin() { assert.equal(await command("begin"), "started"); },
-      async finish(): Promise<ApiBatch> { return command("finish"); },
+      async begin() {
+        assert.equal(await command("begin"), "started");
+      },
+      async finish(): Promise<ApiBatch> {
+        return command("finish");
+      },
     };
   }
   async function enroll(name: string) {
@@ -126,10 +184,20 @@ async function run(api: Api, address: string, repository: ChatRepository, owner:
         const row = await record();
         assert.ok(row && row.state === "active" && children.has(child), name + " stopped");
         const { chatReady, chatIndexed, chatPending } = row.load;
-        if ((row.heartbeatAt ?? 0) > since && row.load.searchQueries != null) assert.ok(chatIndexed != null, "Chat indexing metrics must be published");
-        if ((row.heartbeatAt ?? 0) > since && chatReady && chatPending === 0 && (chatIndexed ?? 0) >= fixture.perRoom * fixture.conversations.length) return row.load;
+        if ((row.heartbeatAt ?? 0) > since && row.load.searchQueries != null)
+          assert.ok(chatIndexed != null, "Chat indexing metrics must be published");
+        if (
+          (row.heartbeatAt ?? 0) > since &&
+          chatReady &&
+          chatPending === 0 &&
+          (chatIndexed ?? 0) >= fixture.perRoom * fixture.conversations.length
+        )
+          return row.load;
         const ms = Date.now() - since;
-        if (ms >= next) { report({ event: "indexing", name, ms, chatIndexed, chatPending }); next += 30_000; }
+        if (ms >= next) {
+          report({ event: "indexing", name, ms, chatIndexed, chatPending });
+          next += 30_000;
+        }
         assert.ok(ms < 90 * 60_000, name + " failed to catch up");
         await wait(250);
       }
@@ -144,9 +212,12 @@ async function run(api: Api, address: string, repository: ChatRepository, owner:
   }
   let sql = 0;
   const original = repository.searchProviderEvents;
-  repository.searchProviderEvents = (...args) => { sql++; return original.apply(repository, args); };
+  repository.searchProviderEvents = (...args) => {
+    sql++;
+    return original.apply(repository, args);
+  };
   const search = async (query: string, read = reader) =>
-    (await read<{ results: ChatMessage[] }>("chat.message.search", { query, limit: 20 })).results.map(row => row.id);
+    (await read<{ results: ChatMessage[] }>("chat.message.search", { query, limit: 20 })).results.map((row) => row.id);
   async function verifyVisibility(query: string, expected: string[]) {
     for (const read of [reader, ...servingReaders]) assert.deepEqual(await search(query, read), expected);
   }
@@ -174,10 +245,10 @@ async function run(api: Api, address: string, repository: ChatRepository, owner:
     async function verifyRouting(backend: string) {
       const at = Date.now();
       const loads = await Promise.all([a.refresh(at), b.refresh(at)]);
-      const totals = loads.map(load => load.searchQueries ?? 0);
+      const totals = loads.map((load) => load.searchQueries ?? 0);
       const queries = totals.map((n, i) => n - previous[i]);
       report({ event: "routing", backend, single: before.searchQueries, pair: queries, sql });
-      assert.ok(queries.every(n => n > 0) && sql === 0, "both nodes must serve queries with no database fallback");
+      assert.ok(queries.every((n) => n > 0) && sql === 0, "both nodes must serve queries with no database fallback");
       previous = totals;
     }
     if (apiPair) {
@@ -193,18 +264,28 @@ async function run(api: Api, address: string, repository: ChatRepository, owner:
       await verifyRouting("search-2");
     }
 
-    const { id: control } = await owner<{ id: string }>("chat.conversation.create", { kind: "space", name: "Failover probes", people: ["reader"] });
+    const { id: control } = await owner<{ id: string }>("chat.conversation.create", {
+      kind: "space",
+      name: "Failover probes",
+      people: ["reader"],
+    });
     if (process.env.CHAT_BENCH_REPLICA_WRITES === "1") {
       // Measure the cost of the freshness check separately from the read-only matrix.
       const baseline = Date.now();
       await Promise.all([a.refresh(baseline), b.refresh(baseline)]);
       const beforeWrites = sql;
-      const load = await writeLoad({ conversation: control, writer: owner, reader, distribution,
-        terms: [searchTerms.common, searchTerms.rare, searchTerms.absent] });
+      const load = await writeLoad({
+        conversation: control,
+        writer: owner,
+        reader,
+        distribution,
+        terms: [searchTerms.common, searchTerms.rare, searchTerms.absent],
+      });
       report({ event: "replica_writes", fallbackCalls: sql - beforeWrites, ...load });
     }
     const send = (text: string) => owner<ChatMessage>("chat.message.send", { conversation: control, text });
-    const recalled = await send("recallsearchprobe"), revoked = await send("revokesearchprobe");
+    const recalled = await send("recallsearchprobe"),
+      revoked = await send("revokesearchprobe");
     const written = Date.now();
     await Promise.all([a.refresh(written), b.refresh(written)]);
     await verifyVisibility(recalled.text, [recalled.id]);
@@ -215,7 +296,9 @@ async function run(api: Api, address: string, repository: ChatRepository, owner:
     const firstSuccess = await search(searchTerms.common);
     assert.deepEqual(firstSuccess, common);
     const firstSuccessMs = elapsed(killed);
-    await Promise.all(Array.from({ length: 8 }, async () => assert.deepEqual(await search(searchTerms.common), common)));
+    await Promise.all(
+      Array.from({ length: 8 }, async () => assert.deepEqual(await search(searchTerms.common), common)),
+    );
     report({ event: "failover", firstSuccessMs, nineRequestsMs: elapsed(killed), sql: sql - initial });
     assert.equal(sql, initial, "the remaining replica must answer after SIGKILL");
 
@@ -223,7 +306,10 @@ async function run(api: Api, address: string, repository: ChatRepository, owner:
     await verifyVisibility(recalled.text, []);
     await owner("chat.member.remove", { conversation: control, user: "reader" });
     await verifyVisibility(revoked.text, []);
-    const added = await owner<ChatMessage>("chat.message.send", { conversation: fixture.conversations[0], text: "searchcatchupprobe" });
+    const added = await owner<ChatMessage>("chat.message.send", {
+      conversation: fixture.conversations[0],
+      text: "searchcatchupprobe",
+    });
     const restart = performance.now();
     const recovered = await launchA();
     await b.stop();
@@ -233,7 +319,14 @@ async function run(api: Api, address: string, repository: ChatRepository, owner:
     await verifyVisibility(recalled.text, []);
     await verifyVisibility(revoked.text, []);
     assert.equal(sql, after, "the recovered node must serve the missed writes itself");
-    report({ event: "recovered", checkedApis: servingReaders.length || 1, restartToVerifiedMs: elapsed(restart), catchup: true, recalled: "hidden", revoked: "hidden" });
+    report({
+      event: "recovered",
+      checkedApis: servingReaders.length || 1,
+      restartToVerifiedMs: elapsed(restart),
+      catchup: true,
+      recalled: "hidden",
+      revoked: "hidden",
+    });
 
     await recovered.stop();
     const outage = performance.now();

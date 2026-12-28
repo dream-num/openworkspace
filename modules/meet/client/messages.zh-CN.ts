@@ -148,7 +148,8 @@ export default {
   "meet.effects.missing": "无法加载这张背景图片，请重试。",
   "meet.effects.colors": "渐变色",
   "meet.agent.awaiting": "{name}听到了。请说出您的请求。",
-  "meet.agent.disclosure": "通话中的其他人也能听见您说话。聆听期间，工作区语音服务会转写您的麦克风音频。只有呼叫助手时提出的请求才会进入私聊。",
+  "meet.agent.disclosure":
+    "通话中的其他人也能听见您说话。聆听期间，工作区语音服务会转写您的麦克风音频。只有呼叫助手时提出的请求才会进入私聊。",
   "meet.agent.tools": "个人智能体 · {name}",
   "meet.agent.stopNow": "停止聆听",
   "meet.agent.start": "让{name}聆听我的麦克风",
@@ -210,7 +211,8 @@ export default {
   "meet.home.viewInvitation": "查看邀请",
   "meet.home.manageSchedule": "管理日程",
   "meet.home.openCalendar": "打开日历",
-  "meet.home.callsOff": "您的组织已关闭通话。仍可安排和分享会议，但在管理员于“管理 › 应用”中开启通话之前，任何人都无法开始或加入会议。",
+  "meet.home.callsOff":
+    "您的组织已关闭通话。仍可安排和分享会议，但在管理员于“管理 › 应用”中开启通话之前，任何人都无法开始或加入会议。",
   "meet.home.nothingToday": "今天没有安排会议",
   "meet.home.nothingTodayText": "您创建的会议和受邀参加的会议会显示在这里。",
   "meet.home.now": "现在",
@@ -422,7 +424,8 @@ export default {
   "meet.recording.state.ready": "已就绪",
   "meet.recording.state.partial": "部分保存",
   "meet.recording.state.failed": "未保存",
-  "meet.recording.drive": "录制保存后会存入会议组织者的云端硬盘中的 Meet Recordings 文件夹。如果录制在会议的预定时间内开始，您组织中受邀的人可以播放；其他人需要组织者共享给他们。",
+  "meet.recording.drive":
+    "录制保存后会存入会议组织者的云端硬盘中的 Meet Recordings 文件夹。如果录制在会议的预定时间内开始，您组织中受邀的人可以播放；其他人需要组织者共享给他们。",
   "meet.minutes.edit": "编辑要点",
   "meet.minutes.editText": "要点内容",
   "meet.minutes.save": "保存修改",
@@ -442,7 +445,8 @@ export default {
   "meet.minutes.openTask": "打开待办",
   "meet.minutes.proposeTasks": "向负责人提议待办",
   "meet.minutes.evidenceAccess": "共享会议纪要、逐字稿和回放",
-  "meet.minutes.evidenceScope": "所选员工能打开整场会议的回放、逐字稿和纪要。移除直接授予的查看权限后，其他角色以及通过群组或文件夹获得的权限仍然有效。",
+  "meet.minutes.evidenceScope":
+    "所选员工能打开整场会议的回放、逐字稿和纪要。移除直接授予的查看权限后，其他角色以及通过群组或文件夹获得的权限仍然有效。",
   "meet.minutes.evidenceEmployee": "选择员工",
   "meet.minutes.shareEvidence": "共享给{name}",
   "meet.minutes.unshareEvidence": "移除{name}的查看权限",
@@ -619,7 +623,8 @@ export default {
   "meet.present.lectureNotice": "智能体将向全体参会者朗读演讲者备注或逐页讲解内容。",
   "meet.present.lectureAppoint": "您的智能体将以联合主持人身份加入，向全体参会者朗读演讲者备注或逐页讲解内容。",
   "meet.present.voiceChoice": "允许智能体聆听会议，使用语音控制演讲",
-  "meet.present.voiceHint": "会议音频会被转写。呼叫智能体名字后说“打开季度规划并开始演讲”来选文件，也可以说“暂停演讲”或“继续演讲”。演讲结束后仍会聆听，可在主持人控件中关闭。",
+  "meet.present.voiceHint":
+    "会议音频会被转写。呼叫智能体名字后说“打开季度规划并开始演讲”来选文件，也可以说“暂停演讲”或“继续演讲”。演讲结束后仍会聆听，可在主持人控件中关闭。",
   "meet.present.preparingLecture": "正在准备演讲…",
   "meet.present.startLecture": "开始 AI 演讲",
   "meet.present.pauseLecture": "暂停演讲",
@@ -658,7 +663,8 @@ export default {
   "meet.hosting.owner": "{name} · {owner} 的智能体",
   "meet.hosting.pill": "{name}正在主持",
   "meet.hosting.title": "主持智能体",
-  "meet.hosting.explain": "您的工作区智能体将以联合主持人身份加入并标注为 AI，关闭此页面后它仍会留在会议中。您可以随时接管或停止它。",
+  "meet.hosting.explain":
+    "您的工作区智能体将以联合主持人身份加入并标注为 AI，关闭此页面后它仍会留在会议中。您可以随时接管或停止它。",
   "meet.hosting.appoint": "让我的智能体主持",
   "meet.hosting.hold": "接管",
   "meet.hosting.resume": "恢复",
@@ -667,7 +673,8 @@ export default {
   "meet.hosting.refusal.not_host": "只有会议主持人可以指派智能体，且只能指派自己的智能体。",
   "meet.hosting.refusal.not_meeting": "只有会议通话才能由智能体主持。",
   "meet.hosting.refusal.organization": "您的组织不允许智能体主持会议。管理员可以在管理控制台中更改此设置。",
-  "meet.hosting.refusal.no_media": "此工作区没有媒体服务，因此智能体无法加入通话。管理员可以在“管理 › 应用 › 通话”中连接媒体服务。",
+  "meet.hosting.refusal.no_media":
+    "此工作区没有媒体服务，因此智能体无法加入通话。管理员可以在“管理 › 应用 › 通话”中连接媒体服务。",
   "meet.hosting.refusal.not_installed": "此安装中不包含通话中的智能体功能。",
   "meet.hosting.refusal.no_agent": "您还没有工作区智能体。请先打开一次您的智能体，然后再指派。",
   "meet.hosting.refusal.agent_paused": "您的智能体已暂停。请在“我的智能体”中恢复它，然后再指派。",
@@ -889,7 +896,8 @@ export default {
   "meet.hosting.act.attendance": "{agent}已更新考勤记录",
   "meet.hosting.act.generic": "{agent}执行了 {capability}",
   "meet.seriesMemory.title": "会议系列记忆",
-  "meet.seriesMemory.intro": "记录决议、待办事项、暂搁议题和主持偏好，在下次例会开场时自动回顾。与任何人的个人记忆严格隔离。",
+  "meet.seriesMemory.intro":
+    "记录决议、待办事项、暂搁议题和主持偏好，在下次例会开场时自动回顾。与任何人的个人记忆严格隔离。",
   "meet.seriesMemory.empty": "此会议系列尚未保存任何记忆。",
   "meet.seriesMemory.categoryLabel": "分类",
   "meet.seriesMemory.category.decision": "决议",
@@ -1002,13 +1010,18 @@ export default {
   "meet.network.code.direct_host": "本地网络接口可达，在开放网络下可直接通话。",
   "meet.network.code.direct_none": "未收集到直连 ICE 候选地址；建议在此网络下使用 TURN 中继。",
   "meet.network.code.webrtc_unsupported": "当前浏览器不支持 WebRTC。",
-  "meet.network.code.relay_gathered_tls443": "已收集到 TURN 中继候选地址，且已配置 TLS 443 端口中继，支持严格企业防火墙。",
+  "meet.network.code.relay_gathered_tls443":
+    "已收集到 TURN 中继候选地址，且已配置 TLS 443 端口中继，支持严格企业防火墙。",
   "meet.network.code.relay_gathered": "此浏览器已成功收集到 TURN 中继候选地址。",
-  "meet.network.code.relay_tls443_configured": "已配置带每设备凭据的 TLS 443 端口 TURN 中继，适用于仅开放 443 端口的代理环境。",
-  "meet.network.code.relay_tcp_configured": "已配置 TCP 或 TLS 传输的 TURN 中继；若代理仅开放 443 端口，请添加 443 端口的 turns: 中继。",
+  "meet.network.code.relay_tls443_configured":
+    "已配置带每设备凭据的 TLS 443 端口 TURN 中继，适用于仅开放 443 端口的代理环境。",
+  "meet.network.code.relay_tcp_configured":
+    "已配置 TCP 或 TLS 传输的 TURN 中继；若代理仅开放 443 端口，请添加 443 端口的 turns: 中继。",
   "meet.network.code.relay_udp_only": "当前 TURN 仅配置了 UDP：拦截 UDP 的网络需要 TCP 或 443 端口的 TLS 中继。",
-  "meet.network.code.relay_misconfigured": "已填写 TURN 地址但未配置共享密钥；管理员需在“管理 › 应用 › 通话”中配置密钥。",
-  "meet.network.code.relay_not_configured": "未配置 TURN 中继。开放网络下可正常通话；拦截 UDP 的网络需要配置 TURN 中继。",
+  "meet.network.code.relay_misconfigured":
+    "已填写 TURN 地址但未配置共享密钥；管理员需在“管理 › 应用 › 通话”中配置密钥。",
+  "meet.network.code.relay_not_configured":
+    "未配置 TURN 中继。开放网络下可正常通话；拦截 UDP 的网络需要配置 TURN 中继。",
   "meet.network.candidates": "耗时 {durationMs} 毫秒，收集到 {host} 个本地、{srflx} 个 NAT、{relay} 个中继候选地址。",
   "meet.network.relayOnlyLabel": "仅通过中继连接（严格防火墙 / 443 端口）",
   "meet.network.relayOnlyDisabled": "管理员在“管理 › 应用 › 通话”中配置 TURN 中继后才可启用。",

@@ -12,13 +12,16 @@ test("BP50: personal contact selection, recovery, editing and compact navigation
     await page.goto(server.origin + "/#/contacts");
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     const box = (name: string) => page.getByRole("checkbox", { name, exact: true });
-    const row = (name: string) => page.locator(".ct-book-row").filter({ has: page.getByRole("checkbox", { name: "Select " + name, exact: true }) });
+    const row = (name: string) =>
+      page.locator(".ct-book-row").filter({ has: page.getByRole("checkbox", { name: "Select " + name, exact: true }) });
     const dialog = page.getByRole("dialog");
     await button("Create label").click();
     await dialog.getByLabel("Label name").fill("Design team");
     await dialog.getByRole("button", { name: "Save" }).click();
     await button("Create multiple contacts").click();
-    await dialog.getByRole("textbox").fill("Alex Morgan <alex@example.net>\nBlair Jones <blair@example.net>\nClara Ross <clara@example.net>");
+    await dialog
+      .getByRole("textbox")
+      .fill("Alex Morgan <alex@example.net>\nBlair Jones <blair@example.net>\nClara Ross <clara@example.net>");
     await dialog.getByRole("button", { name: "Save" }).click();
     const alex = row("Alex Morgan");
     for (const width of [1440, 390]) {
@@ -32,12 +35,15 @@ test("BP50: personal contact selection, recovery, editing and compact navigation
           expect((await alex.boundingBox())!.y).toBeLessThan(422);
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-        await info.attach(`contacts-list-${width}-${scheme}`, { body: await page.screenshot(), contentType: "image/png" });
+        await info.attach(`contacts-list-${width}-${scheme}`, {
+          body: await page.screenshot(),
+          contentType: "image/png",
+        });
       }
     }
     await button("Contacts navigation").click();
     await expect(dialog).toBeVisible();
-    expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await dialog.getByRole("button", { name: "Trash", exact: true }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Trash is empty" })).toBeVisible();
@@ -46,9 +52,7 @@ test("BP50: personal contact selection, recovery, editing and compact navigation
 
     await alex.getByRole("button", { name: "More actions" }).click();
     const rowMenu = page.getByRole("menu", { name: "Alex Morgan" });
-    await expect(rowMenu.getByRole("menuitem")).toHaveText([
-      "Print", "Export", "Hide from contacts", "Delete",
-    ]);
+    await expect(rowMenu.getByRole("menuitem")).toHaveText(["Print", "Export", "Hide from contacts", "Delete"]);
     await rowMenu.getByRole("menuitem", { name: "Export", exact: true }).click();
     await expect(dialog.getByLabel("Contacts to export")).toHaveValue("selected");
     const download = page.waitForEvent("download");
@@ -71,19 +75,29 @@ test("BP50: personal contact selection, recovery, editing and compact navigation
     await page.locator(".ct-sidebar").getByRole("button", { name: "My contacts", exact: true }).click();
     await row("Clara Ross").hover();
     await row("Clara Ross").getByRole("button", { name: "More actions" }).click();
-    await page.getByRole("menu", { name: "Clara Ross" }).getByRole("menuitem", { name: "Hide from contacts", exact: true }).click();
+    await page
+      .getByRole("menu", { name: "Clara Ross" })
+      .getByRole("menuitem", { name: "Hide from contacts", exact: true })
+      .click();
     await expect(page.locator(".ct-notice")).toContainText("Other contacts");
     await expect(page.locator(".ct-sidebar .ct-nav-count")).toHaveText("2");
     await expect(page.locator(".ct-heading-count")).toHaveText("(2)");
     await page.locator(".ct-sidebar").getByRole("button", { name: "Other contacts", exact: true }).click();
     await expect(page.getByText("Clara Ross")).toBeVisible();
-    await page.locator(".ct-list-row").filter({ hasText: "Clara Ross" }).getByRole("button", { name: "Add to contacts" }).click();
+    await page
+      .locator(".ct-list-row")
+      .filter({ hasText: "Clara Ross" })
+      .getByRole("button", { name: "Add to contacts" })
+      .click();
     await expect(page.locator(".ct-sidebar .ct-nav-count")).toHaveText("3");
     await page.locator(".ct-sidebar").getByRole("button", { name: "My contacts", exact: true }).click();
     await page.setViewportSize({ width: 390, height: 844 });
 
     await alex.getByRole("button", { name: /Alex Morgan/ }).click();
-    await expect(page.getByRole("link", { name: "alex@example.net" })).toHaveAttribute("href", /^mailto:alex(?:@|%40)example\.net$/u);
+    await expect(page.getByRole("link", { name: "alex@example.net" })).toHaveAttribute(
+      "href",
+      /^mailto:alex(?:@|%40)example\.net$/u,
+    );
     await button("Edit contact").click();
     const editor = page.getByRole("dialog", { name: "Edit contact" });
     const save = editor.getByRole("button", { name: "Save" });
@@ -98,8 +112,13 @@ test("BP50: personal contact selection, recovery, editing and compact navigation
     await discard.getByRole("button", { name: "Discard changes" }).click();
     await button("Edit contact").click();
     await expect(editor.getByLabel("Company", { exact: true })).toHaveValue("");
-    const picture = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==", "base64");
-    await editor.locator('input[type="file"]').setInputFiles({ name: "portrait.png", mimeType: "image/png", buffer: picture });
+    const picture = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==",
+      "base64",
+    );
+    await editor
+      .locator('input[type="file"]')
+      .setInputFiles({ name: "portrait.png", mimeType: "image/png", buffer: picture });
     await expect(editor.getByRole("button", { name: "Remove picture" })).toBeVisible();
     await editor.getByRole("button", { name: "Favorite" }).click();
     await editor.getByRole("button", { name: "Add a custom field" }).click();
@@ -181,10 +200,14 @@ test("BP50: personal contact selection, recovery, editing and compact navigation
     await expect(page.getByText("North", { exact: true })).toBeVisible();
     await expect(button("Favorite")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".ct-person .ct-avatar img")).toBeVisible();
-  } finally { await server.stop(); }
+  } finally {
+    await server.stop();
+  }
 });
 
-test("BP50: select all spans every result and duplicate review supports dismiss, merge all and undo", async ({ page }) => {
+test("BP50: select all spans every result and duplicate review supports dismiss, merge all and undo", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   const server = await freshServer(CORE + ",contacts");
   try {
@@ -193,10 +216,17 @@ test("BP50: select all spans every result and duplicate review supports dismiss,
     await skipStarterPack(page);
     await page.getByRole("button", { name: "Open the workspace" }).click();
     const batch = Array.from({ length: 53 }, (_, index) => `Subscriber ${index},subscriber-${index}@example.net`);
-    const rows = ["Name,E-mail 1 - Value", ...batch, "Avery Cole,avery@example.net", "Avery Cole,product@example.net",
-      "Kai Quinn,kai@example.net", "Kai Quinn,support@example.net"];
+    const rows = [
+      "Name,E-mail 1 - Value",
+      ...batch,
+      "Avery Cole,avery@example.net",
+      "Avery Cole,product@example.net",
+      "Kai Quinn,kai@example.net",
+      "Kai Quinn,support@example.net",
+    ];
     const imported = await page.request.post(server.origin + "/workspace-api/capabilities/contacts.csv.import", {
-      headers: { origin: server.origin }, data: { csv: rows.join("\r\n") },
+      headers: { origin: server.origin },
+      data: { csv: rows.join("\r\n") },
     });
     expect(imported.ok(), await imported.text()).toBe(true);
     await page.goto(server.origin + "/#/contacts");
@@ -228,9 +258,13 @@ test("BP50: select all spans every result and duplicate review supports dismiss,
     await expect(pairs).toHaveCount(1);
     await expect(pairs).toContainText("Kai Quinn");
 
-    for (const [name, email] of [["Subscriber 0", "subscriber-0@example.net"], ["External desk", "desk@example.net"]]) {
+    for (const [name, email] of [
+      ["Subscriber 0", "subscriber-0@example.net"],
+      ["External desk", "desk@example.net"],
+    ]) {
       const result = await page.request.post(server.origin + "/workspace-api/capabilities/contacts.other.record", {
-        headers: { origin: server.origin }, data: { name, email, source: "mail" },
+        headers: { origin: server.origin },
+        data: { name, email, source: "mail" },
       });
       expect(result.ok(), await result.text()).toBe(true);
     }
@@ -241,5 +275,7 @@ test("BP50: select all spans every result and duplicate review supports dismiss,
     await expect(page.locator(".ct-notice")).toContainText("Added to your contacts");
     await page.getByRole("button", { name: "Subscriber 0", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Subscriber 0" })).toBeVisible();
-  } finally { await server.stop(); }
+  } finally {
+    await server.stop();
+  }
 });

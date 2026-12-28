@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { createInterface } from "node:readline";
-import { createConnection, createServer as createNetServer, type AddressInfo, type Socket } from "node:net";
+import { createConnection, createServer as createNetServer } from "node:net";
+import type { AddressInfo, Socket } from "node:net";
 import { join } from "node:path";
+import { createInterface } from "node:readline";
 import type { TestContext } from "node:test";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { nativeClient } from "@open-workspace/mail-server";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 export const ALICE = "alice@openworkspace.test";
 export const BOB = "bob@openworkspace.test";
@@ -17,8 +20,15 @@ export const SUPPORT = "support@openworkspace.test";
 // Keep all reservations open until the OS has assigned distinct ports.
 // Exercise the SMTP DATA decision with the original wire headers, not an
 // administrative import (which deliberately skips public SMTP checks).
-export async function inbound(port: number, from: string, to: string, subject: string, original?: string, author = from,
-  messageId = randomUUID() + "@remote-peer.test") {
+export async function inbound(
+  port: number,
+  from: string,
+  to: string,
+  subject: string,
+  original?: string,
+  author = from,
+  messageId = randomUUID() + "@remote-peer.test",
+) {
   const socket = createConnection(port, "127.0.0.1");
   socket.setTimeout(10_000, () => socket.destroy());
   const lines = createInterface({ input: socket, crlfDelay: Infinity })[Symbol.asyncIterator]();
@@ -37,12 +47,19 @@ export async function inbound(port: number, from: string, to: string, subject: s
     const rcpt = await command("RCPT TO:<" + to + ">");
     if (!rcpt.startsWith("250")) return rcpt;
     assert.match(await command("DATA"), /^354/);
-    return await command([
-      "From: " + author, "To: " + to, "Subject: " + subject,
-      "Date: " + new Date().toUTCString(), "Message-ID: <" + messageId + ">",
-      ...(original ? ["In-Reply-To: <" + original + ">"] : []),
-      "", "Response from the test SMTP peer.", ".",
-    ].join("\r\n"));
+    return await command(
+      [
+        "From: " + author,
+        "To: " + to,
+        "Subject: " + subject,
+        "Date: " + new Date().toUTCString(),
+        "Message-ID: <" + messageId + ">",
+        ...(original ? ["In-Reply-To: <" + original + ">"] : []),
+        "",
+        "Response from the test SMTP peer.",
+        ".",
+      ].join("\r\n"),
+    );
   } finally {
     socket.destroy();
   }
@@ -59,11 +76,13 @@ async function freePorts(count: number) {
     }
     return reservations.map((server) => (server.address() as AddressInfo).port);
   } finally {
-    await Promise.all(reservations.map((server) => {
-      const closed = once(server, "close");
-      server.close();
-      return closed;
-    }));
+    await Promise.all(
+      reservations.map((server) => {
+        const closed = once(server, "close");
+        server.close();
+        return closed;
+      }),
+    );
   }
 }
 
@@ -171,12 +190,21 @@ async function startPeerSmtp(context: TestContext) {
 }
 
 /** Both mail matrices use the real accounts gateway, app passwords and loopback SMTP peer. */
-export async function nativeMailServer(t: TestContext, mode: "sqlite" | "postgres" | "cluster", options: { assistant?: boolean } = {}) {
+export async function nativeMailServer(
+  t: TestContext,
+  mode: "sqlite" | "postgres" | "cluster",
+  options: { assistant?: boolean } = {},
+) {
   const cluster = mode === "cluster";
   const engine = cluster ? "postgres" : mode;
-  const { discoverMailBinary, waitForNativeMailTest } = await import(new URL("../../server/bin/mail.mjs", import.meta.url).href) as {
+  const { discoverMailBinary, waitForNativeMailTest } = (await import(
+    new URL("../../server/bin/mail.mjs", import.meta.url).href
+  )) as {
     discoverMailBinary: () => Promise<string | undefined>;
-    waitForNativeMailTest: (child: ChildProcess, connection: { endpoint: string; port?: number; secret: string }) => Promise<unknown>;
+    waitForNativeMailTest: (
+      child: ChildProcess,
+      connection: { endpoint: string; port?: number; secret: string },
+    ) => Promise<unknown>;
   };
   const bin = await discoverMailBinary();
   if (!bin && !process.env.WORKSPACE_TEST_REQUIRE_MAIL) {
@@ -193,12 +221,16 @@ export async function nativeMailServer(t: TestContext, mode: "sqlite" | "postgre
     daemon.kill("SIGTERM");
     await exited;
   };
-  t.after(async () => { await Promise.all(daemons.map(stop)); });
+  t.after(async () => {
+    await Promise.all(daemons.map(stop));
+  });
   let bus = "memory";
   if (cluster) {
     bus = process.env.WORKSPACE_TEST_REDIS_URL?.trim() ?? "";
     if (!bus) {
-      const { startRespServer } = await import(new URL("../../../tests/support/resp-server.mjs", import.meta.url).href) as {
+      const { startRespServer } = (await import(
+        new URL("../../../tests/support/resp-server.mjs", import.meta.url).href
+      )) as {
         startRespServer(): Promise<{ url: string; close(): Promise<void> }>;
       };
       const server = await startRespServer();
@@ -217,7 +249,8 @@ export async function nativeMailServer(t: TestContext, mode: "sqlite" | "postgre
 
     srv = await accountsServer(t, {
       WORKSPACE_TESTING: "1",
-      WORKSPACE_MODULES: "organization,authorization,admin,localization,notifications,outbound,calendar,todos,rtc,meet,files,drive,mail" +
+      WORKSPACE_MODULES:
+        "organization,authorization,admin,localization,notifications,outbound,calendar,todos,rtc,meet,files,drive,mail" +
         (options.assistant ? ",models,copilot,automation,chat" : ""),
       WORKSPACE_WORKER: "embedded",
       WORKSPACE_WORKER_INTERVAL: "80",

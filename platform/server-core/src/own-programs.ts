@@ -3,7 +3,11 @@ import type { ProgramWorkPlace } from "@open-workspace/core/program-work";
 import { token } from "./module.ts";
 
 /** An agent program that a person connected on their own computer and lets their assistant hand work to (decision 0152). */
-export interface OwnProgram { id: string; name: string; deviceName: string }
+export interface OwnProgram {
+  id: string;
+  name: string;
+  deviceName: string;
+}
 
 export interface OwnProgramWork extends ProgramWorkPlace {
   person: string;
@@ -23,8 +27,16 @@ export interface OwnPrograms {
    * Gives it the work and answers at once. `material` is what stands around the words there, passed on as data. A
    * reason why it could not begin is kept with the work, for its person.
    */
-  start(context: ExecutionContext, program: OwnProgram, input: { prompt: string; material?: string; from: ProgramWorkPlace }): Promise<void>;
+  start(
+    context: ExecutionContext,
+    program: OwnProgram,
+    input: { prompt: string; material?: string; from: ProgramWorkPlace },
+  ): Promise<void>;
   /** The work a run was, once it ended. The run ends with the event `copilot.run.ended`. */
   ended(workspace: string, run: string): Promise<OwnProgramWork | undefined>;
 }
-export const OWN_PROGRAMS = token<OwnPrograms>("copilot.own-programs", "work by agent programs on people's own computers, asked for in another app", "on-use");
+export const OWN_PROGRAMS = token<OwnPrograms>(
+  "copilot.own-programs",
+  "work by agent programs on people's own computers, asked for in another app",
+  "on-use",
+);

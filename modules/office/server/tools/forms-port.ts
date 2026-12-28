@@ -1,8 +1,9 @@
-import { BaseFieldType, createDefaultBaseTableSnapshot, getBasesEmptySnapshot, type BaseCellValue, type IBaseSnapshot } from "@univerjs/core";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { contentRevision, type WorkspaceFile } from "@open-workspace/core/files";
-import { callerOf, type Caller, type Documents } from "@open-workspace/server-core/documents";
+import { contentRevision } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller, Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type {
   BaseFieldKind,
@@ -14,11 +15,15 @@ import type {
   ScopedBaseRecordDelete,
   ScopedBaseRecordWrite,
 } from "@open-workspace/server-core/office-tables";
+import { BaseFieldType, createDefaultBaseTableSnapshot, getBasesEmptySnapshot } from "@univerjs/core";
+import type { BaseCellValue, IBaseSnapshot } from "@univerjs/core";
 import type { Collaboration } from "../collaboration.ts";
-import { fieldView, openBase, previewOf as basePreview, writeRecords, type Table } from "./bases.ts";
+import { fieldView, openBase, previewOf as basePreview, writeRecords } from "./bases.ts";
+import type { Table } from "./bases.ts";
 import { kinds } from "./define.ts";
 import { officeEvents } from "./events.ts";
-import { keepResources, withUnitTurn, withUniver, type HeadlessLicense } from "./headless.ts";
+import { keepResources, withUnitTurn, withUniver } from "./headless.ts";
+import type { HeadlessLicense } from "./headless.ts";
 import { ofUnit, onLatest, recorded, visibleFile } from "./session.ts";
 import { openWorkbook, previewOf as sheetPreview, writeRows } from "./sheets.ts";
 
@@ -65,9 +70,10 @@ function initialFormBase(fileId: string, snapshot: unknown): IBaseSnapshot {
 
 /** Never fall back to another table or a same-named column after a concurrent schema change. */
 function checkLinkedFields(table: Table | null | undefined, tableId: string | undefined, linked: DesiredBaseField[]) {
-  const changed = () => new WorkspaceError("conflict", "A linked field has changed. The form editor needs to select it again.", {
-    detail: { reason: "linked_field_changed" },
-  });
+  const changed = () =>
+    new WorkspaceError("conflict", "A linked field has changed. The form editor needs to select it again.", {
+      detail: { reason: "linked_field_changed" },
+    });
   if (!table || table.getId() !== tableId) throw changed();
   for (const item of linked) {
     const field = item.fieldId && table.getFieldById(item.fieldId);
@@ -97,7 +103,10 @@ export function readLockedRecords(snapshot: unknown): LockedRecordsMap {
 }
 
 /** Attaches updated `OPEN_WORKSPACE_BASE_RECORD_LOCKS` resource to a Base snapshot. */
-export function withLockedRecords<S extends { resources?: { name: string; data: string }[] }>(snapshot: S, locks: LockedRecordsMap): S {
+export function withLockedRecords<S extends { resources?: { name: string; data: string }[] }>(
+  snapshot: S,
+  locks: LockedRecordsMap,
+): S {
   const rest = (snapshot.resources ?? []).filter((entry) => entry.name !== RECORD_LOCKS_RESOURCE);
   const cleaned = Object.fromEntries(Object.entries(locks).filter(([, ids]) => ids.length > 0));
   if (!Object.keys(cleaned).length) return { ...snapshot, resources: rest };
@@ -114,10 +123,7 @@ export function findLockedTargetRecords(
   const locks = readLockedRecords(snapshot)[tableId];
   if (!locks?.length) return [];
   const locked = new Set(locks);
-  const touched = [
-    ...records.map((r) => r.id).filter((id): id is string => typeof id === "string"),
-    ...remove,
-  ];
+  const touched = [...records.map((r) => r.id).filter((id): id is string => typeof id === "string"), ...remove];
   return touched.filter((id) => locked.has(id));
 }
 
@@ -145,13 +151,15 @@ function toBaseCellValue(
 ): BaseCellValue {
   if (value === null || value === undefined || value === "") return null;
   const type = field.getType();
-  const options = ((field.getConfig() as { options?: ({ id: string; name: string } | string)[] }).options ?? [])
-    .map((o) => typeof o === "string" ? { id: o, name: o } : o);
+  const options = ((field.getConfig() as { options?: ({ id: string; name: string } | string)[] }).options ?? []).map(
+    (o) => (typeof o === "string" ? { id: o, name: o } : o),
+  );
   const resolveOption = (given: unknown): string | null => {
     const text = String(given).trim();
     if (!text) return null;
-    const found = options.find((o) => o.name === text)
-      ?? options.find((o) => o.id === text || o.name.toLowerCase() === text.toLowerCase());
+    const found =
+      options.find((o) => o.name === text) ??
+      options.find((o) => o.id === text || o.name.toLowerCase() === text.toLowerCase());
     return found ? found.id : text;
   };
   switch (type) {
@@ -200,9 +208,14 @@ export function createOfficeFormsPort(options: {
 }): OfficeFormsPort {
   const { documents, collaboration, events, license, baseRecordLocks } = options;
 
-  async function authoritativeLockedSet(workspace: string, baseFileId: string, tableId: string, snapshot: unknown): Promise<Set<string>> {
+  async function authoritativeLockedSet(
+    workspace: string,
+    baseFileId: string,
+    tableId: string,
+    snapshot: unknown,
+  ): Promise<Set<string>> {
     const snapIds = readLockedRecords(snapshot)[tableId] ?? [];
-    const dbIds = await baseRecordLocks?.()?.lockedRecordIds(workspace, baseFileId, tableId) ?? [];
+    const dbIds = (await baseRecordLocks?.()?.lockedRecordIds(workspace, baseFileId, tableId)) ?? [];
     return new Set([...snapIds, ...dbIds]);
   }
 
@@ -228,12 +241,17 @@ export function createOfficeFormsPort(options: {
   ): Promise<void> {
     const saved = await documents.save(caller, file.id, { snapshot, preview }, revision, async (entry) => {
       if (context && events) {
-        await events.publish(context, officeEvents.changed.type, {
-          id: entry.id,
-          kind: entry.kind,
-          capability,
-          revision: contentRevision(entry),
-        }, { subject: entry.id });
+        await events.publish(
+          context,
+          officeEvents.changed.type,
+          {
+            id: entry.id,
+            kind: entry.kind,
+            capability,
+            revision: contentRevision(entry),
+          },
+          { subject: entry.id },
+        );
       }
     });
     // Keep collaboration snapshot in sync if collaboration is active and unit was already opened.
@@ -241,7 +259,9 @@ export function createOfficeFormsPort(options: {
   }
 
   function optionEntries(names: string[], existing: { id: string; name: string; color?: string }[]) {
-    const deduped = names.map((n) => n.trim()).filter(Boolean)
+    const deduped = names
+      .map((n) => n.trim())
+      .filter(Boolean)
       .filter((n, idx, arr) => arr.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === idx);
     const merged = [...existing];
     for (const label of deduped) {
@@ -256,7 +276,11 @@ export function createOfficeFormsPort(options: {
   }
 
   function sanitizeFieldName(name: string, existingNames: Set<string>): string {
-    const base = name.trim().replace(/[\r\n\t]+/g, " ").slice(0, 80) || "Question";
+    const base =
+      name
+        .trim()
+        .replace(/[\r\n\t]+/g, " ")
+        .slice(0, 80) || "Question";
     if (!existingNames.has(base.toLowerCase())) {
       existingNames.add(base.toLowerCase());
       return base;
@@ -278,7 +302,11 @@ export function createOfficeFormsPort(options: {
         ? await visibleFile(documents, context, baseFileId)
         : await documents.find(caller, baseFileId);
       if (!file) throw new WorkspaceError("not_found", "Bound smart table not found or inaccessible.");
-      if (file.kind !== "base") throw new WorkspaceError("invalid_input", `${file.name} is a ${file.kind} file; forms bind to smart tables (base).`);
+      if (file.kind !== "base")
+        throw new WorkspaceError(
+          "invalid_input",
+          `${file.name} is a ${file.kind} file; forms bind to smart tables (base).`,
+        );
       const { snapshot } = await readSnapshot(caller, file.id);
       return withUniver(license, { id: file.id, type: kinds.base }, (_api) => {
         const base = openBase(_api, file.id, file.name, initialFormBase(file.id, snapshot));
@@ -288,7 +316,8 @@ export function createOfficeFormsPort(options: {
         return {
           name: file.name,
           tables: tables.map((entry) => ({ id: entry.getId(), name: entry.getName() })),
-          tableId: table.getId(), tableName: table.getName(),
+          tableId: table.getId(),
+          tableName: table.getName(),
           fields: table.getFields().map((field) => fieldView(table, field)),
         };
       });
@@ -298,7 +327,7 @@ export function createOfficeFormsPort(options: {
       const file = await documents.find(caller, baseFileId);
       if (!file) throw new WorkspaceError("not_found", "Bound smart table not found.");
       if (file.kind !== "base") throw new WorkspaceError("invalid_input", `${file.name} is not a smart table (base).`);
-      if (!await documents.allowed(caller, file.id, "edit")) {
+      if (!(await documents.allowed(caller, file.id, "edit"))) {
         throw new WorkspaceError("forbidden", "Editing a form requires edit permission on its bound smart table.");
       }
       const runSync = async (
@@ -326,34 +355,52 @@ export function createOfficeFormsPort(options: {
             }
             let field = item.fieldId ? table.getFieldById(item.fieldId) : undefined;
             if (!field && !mappedFieldsOnly) {
-              const byName = table.getFields().find(
-                (f) => !usedFieldIds.has(f.getId()) && f.getName().toLowerCase() === item.name.trim().toLowerCase(),
-              );
+              const byName = table
+                .getFields()
+                .find(
+                  (f) => !usedFieldIds.has(f.getId()) && f.getName().toLowerCase() === item.name.trim().toLowerCase(),
+                );
               if (byName) field = byName;
             }
             if (field) {
               usedFieldIds.add(field.getId());
               const wantedName = item.name.trim().slice(0, 80);
-              if (wantedName && field.getName() !== wantedName && !table.getFields().some((f) => f.getId() !== field!.getId() && f.getName().toLowerCase() === wantedName.toLowerCase())) {
+              if (
+                wantedName &&
+                field.getName() !== wantedName &&
+                !table
+                  .getFields()
+                  .some((f) => f.getId() !== field!.getId() && f.getName().toLowerCase() === wantedName.toLowerCase())
+              ) {
                 try {
                   existingNames.delete(field.getName().toLowerCase());
                   field.setName(wantedName);
                   existingNames.add(wantedName.toLowerCase());
-                } catch { /* keep existing valid name if SDK rejects rename */ }
+                } catch {
+                  /* keep existing valid name if SDK rejects rename */
+                }
               }
               const desiredType = BASE_TYPE_MAP[item.type] ?? BaseFieldType.Text;
-              const isDesiredSelect = desiredType === BaseFieldType.SingleSelect || desiredType === BaseFieldType.MultiSelect;
+              const isDesiredSelect =
+                desiredType === BaseFieldType.SingleSelect || desiredType === BaseFieldType.MultiSelect;
               if (field.getType() !== desiredType && field.getId() !== table.getPrimaryFieldId()) {
                 try {
                   const nextConfig = isDesiredSelect
                     ? { options: optionEntries(item.options ?? [], []).slice(0, MAX_AUTO_SELECT_OPTIONS) }
                     : undefined;
                   field.changeType(desiredType as Exclude<BaseFieldType, BaseFieldType.Formula>, nextConfig);
-                } catch { /* keep existing compatible field type if SDK refuses conversion */ }
+                } catch {
+                  /* keep existing compatible field type if SDK refuses conversion */
+                }
               }
-              if ((field.getType() === BaseFieldType.SingleSelect || field.getType() === BaseFieldType.MultiSelect) && item.options?.length) {
-                const currentOpts = ((field.getConfig() as { options?: ({ id: string; name: string; color?: string } | string)[] }).options ?? [])
-                  .map((o) => typeof o === "string" ? { id: o, name: o } : o);
+              if (
+                (field.getType() === BaseFieldType.SingleSelect || field.getType() === BaseFieldType.MultiSelect) &&
+                item.options?.length
+              ) {
+                const currentOpts = (
+                  (field.getConfig() as { options?: ({ id: string; name: string; color?: string } | string)[] })
+                    .options ?? []
+                ).map((o) => (typeof o === "string" ? { id: o, name: o } : o));
                 const merged = optionEntries(item.options, currentOpts).slice(0, MAX_AUTO_SELECT_OPTIONS);
                 field.setConfig({ ...field.getConfig(), options: merged });
               }
@@ -366,7 +413,13 @@ export function createOfficeFormsPort(options: {
             const added = table.addField(
               uniqueName,
               fieldType as BaseFieldType.Text,
-              isSelect ? { field: { config: { options: optionEntries(item.options ?? [], []).slice(0, MAX_AUTO_SELECT_OPTIONS) } } } : {},
+              isSelect
+                ? {
+                    field: {
+                      config: { options: optionEntries(item.options ?? [], []).slice(0, MAX_AUTO_SELECT_OPTIONS) },
+                    },
+                  }
+                : {},
             );
             usedFieldIds.add(added.getId());
             fieldIds[item.questionId] = added.getId();
@@ -380,7 +433,10 @@ export function createOfficeFormsPort(options: {
           const { result, mutations } = await recorded(api, applyWork);
           const changes = ofUnit(mutations, file.id);
           if (changes.length) {
-            await collaboration.submit(caller, file.id, changes, revision, { capability: "office.base.reshape", kind: file.kind });
+            await collaboration.submit(caller, file.id, changes, revision, {
+              capability: "office.base.reshape",
+              kind: file.kind,
+            });
           }
           return result;
         }
@@ -397,10 +453,12 @@ export function createOfficeFormsPort(options: {
           return runSync(api, before, revision, true);
         });
       }
-      return onLatest(() => withUniver(license, { id: file.id, type: kinds.base }, async (api) => {
-        const { snapshot: before, revision } = await documents.read(caller, file.id);
-        return runSync(api, before, revision, false);
-      }));
+      return onLatest(() =>
+        withUniver(license, { id: file.id, type: kinds.base }, async (api) => {
+          const { snapshot: before, revision } = await documents.read(caller, file.id);
+          return runSync(api, before, revision, false);
+        }),
+      );
     },
 
     async writeRecordScoped(input: ScopedBaseRecordWrite) {
@@ -411,10 +469,7 @@ export function createOfficeFormsPort(options: {
         throw new WorkspaceError("not_found", "Bound smart table for this form is unavailable.");
       }
 
-      const runWrite = async (
-        api: Parameters<typeof openBase>[0],
-        before: unknown,
-      ) => {
+      const runWrite = async (api: Parameters<typeof openBase>[0], before: unknown) => {
         const base = openBase(api, file.id, file.name, before);
         const table = base.getTableById(input.tableId) ?? base.getTableByName(input.tableId) ?? base.getTables()[0];
         if (!table) throw new WorkspaceError("not_found", "Bound smart table has no target table.");
@@ -435,10 +490,17 @@ export function createOfficeFormsPort(options: {
             const field = table.getFieldById(fieldId);
             if (!field) continue;
             // Auto-add custom "Other" options up to MAX_AUTO_SELECT_OPTIONS to prevent unbounded schema bloat.
-            if (!linkedIds.has(fieldId) && (field.getType() === BaseFieldType.SingleSelect || field.getType() === BaseFieldType.MultiSelect) && raw !== null && raw !== undefined) {
+            if (
+              !linkedIds.has(fieldId) &&
+              (field.getType() === BaseFieldType.SingleSelect || field.getType() === BaseFieldType.MultiSelect) &&
+              raw !== null &&
+              raw !== undefined
+            ) {
               const labels = Array.isArray(raw) ? raw.map(String) : [String(raw)];
-              const existing = ((field.getConfig() as { options?: ({ id: string; name: string; color?: string } | string)[] }).options ?? [])
-                .map((o) => typeof o === "string" ? { id: o, name: o } : o);
+              const existing = (
+                (field.getConfig() as { options?: ({ id: string; name: string; color?: string } | string)[] })
+                  .options ?? []
+              ).map((o) => (typeof o === "string" ? { id: o, name: o } : o));
               if (existing.length < MAX_AUTO_SELECT_OPTIONS) {
                 const missing = labels
                   .map((l) => l.trim().slice(0, 200))
@@ -459,14 +521,19 @@ export function createOfficeFormsPort(options: {
               const firstSummary = Object.values(input.valuesByFieldId)
                 .map((v) => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : ""))
                 .find((s) => s.length > 0);
-              cellValues[primaryFieldId] = (firstSummary ? firstSummary.replace(/[\r\n]+/g, " ").slice(0, 80) : `Response ${new Date().toISOString().slice(0, 16).replace("T", " ")}`) as BaseCellValue;
+              cellValues[primaryFieldId] = (
+                firstSummary
+                  ? firstSummary.replace(/[\r\n]+/g, " ").slice(0, 80)
+                  : `Response ${new Date().toISOString().slice(0, 16).replace("T", " ")}`
+              ) as BaseCellValue;
             }
           }
 
           let recordId: string;
           if (input.recordId) {
             const existing = table.getRecordById(input.recordId);
-            if (!existing) throw new WorkspaceError("not_found", "Response record no longer exists in the bound smart table.");
+            if (!existing)
+              throw new WorkspaceError("not_found", "Response record no longer exists in the bound smart table.");
             existing.setValues(cellValues);
             recordId = existing.getId();
           } else {
@@ -485,18 +552,30 @@ export function createOfficeFormsPort(options: {
         return { result, savedSnap, preview: basePreview(base) };
       };
 
-      const attempt = () => withUnitTurn(file.id, async open => {
-        const { snapshot, revision } = await (collaboration ?? documents).read(ownerCaller, file.id);
-        const edit = await open(license, { id: file.id, type: kinds.base }, api => runWrite(api, snapshot));
-        if (edit.changes) {
-          if (edit.changes.length) {
-            await collaboration!.submit(ownerCaller, file.id, edit.changes, revision, { capability: "office.base.write", kind: file.kind });
+      const attempt = () =>
+        withUnitTurn(file.id, async (open) => {
+          const { snapshot, revision } = await (collaboration ?? documents).read(ownerCaller, file.id);
+          const edit = await open(license, { id: file.id, type: kinds.base }, (api) => runWrite(api, snapshot));
+          if (edit.changes) {
+            if (edit.changes.length) {
+              await collaboration!.submit(ownerCaller, file.id, edit.changes, revision, {
+                capability: "office.base.write",
+                kind: file.kind,
+              });
+            }
+          } else {
+            await saveSnapshot(
+              ownerCaller,
+              file,
+              edit.savedSnap,
+              edit.preview,
+              revision,
+              "office.base.write",
+              ownerCtx,
+            );
           }
-        } else {
-          await saveSnapshot(ownerCaller, file, edit.savedSnap, edit.preview, revision, "office.base.write", ownerCtx);
-        }
-        return edit.result;
-      });
+          return edit.result;
+        });
       return collaboration ? attempt() : onLatest(attempt);
     },
 
@@ -526,7 +605,10 @@ export function createOfficeFormsPort(options: {
           const { mutations } = await recorded(api, () => writeRecords(base, table.getId(), [], [input.recordId]));
           const changes = ofUnit(mutations, file.id);
           if (changes.length) {
-            await collaboration.submit(ownerCaller, file.id, changes, revision, { capability: "office.base.write", kind: file.kind });
+            await collaboration.submit(ownerCaller, file.id, changes, revision, {
+              capability: "office.base.write",
+              kind: file.kind,
+            });
           }
           return;
         }
@@ -546,10 +628,12 @@ export function createOfficeFormsPort(options: {
         });
         return;
       }
-      await onLatest(() => withUniver(license, { id: file.id, type: kinds.base }, async (api) => {
-        const { snapshot: before, revision } = await documents.read(ownerCaller, file.id);
-        await runDelete(api, before, revision, false);
-      }));
+      await onLatest(() =>
+        withUniver(license, { id: file.id, type: kinds.base }, async (api) => {
+          const { snapshot: before, revision } = await documents.read(ownerCaller, file.id);
+          await runDelete(api, before, revision, false);
+        }),
+      );
     },
 
     async setRecordsReadOnly(caller, baseFileId, tableId, recordIds, readOnly) {
@@ -558,8 +642,11 @@ export function createOfficeFormsPort(options: {
       if (!file || file.kind !== "base") {
         throw new WorkspaceError("not_found", "Bound smart table not found.");
       }
-      if (!await documents.allowed(caller, file.id, "edit")) {
-        throw new WorkspaceError("forbidden", "Locking response records requires edit permission on the bound smart table.");
+      if (!(await documents.allowed(caller, file.id, "edit"))) {
+        throw new WorkspaceError(
+          "forbidden",
+          "Locking response records requires edit permission on the bound smart table.",
+        );
       }
 
       const runLock = async (
@@ -600,7 +687,10 @@ export function createOfficeFormsPort(options: {
           const { mutations } = await recorded(api, applyPerms);
           const changes = ofUnit(mutations, file.id);
           if (changes.length) {
-            await collaboration.submit(caller, file.id, changes, revision, { capability: "office.base.write", kind: file.kind });
+            await collaboration.submit(caller, file.id, changes, revision, {
+              capability: "office.base.write",
+              kind: file.kind,
+            });
           }
           return { updated, lockedIds: [...currentSet] };
         }
@@ -617,10 +707,12 @@ export function createOfficeFormsPort(options: {
           return runLock(api, before, revision, true);
         });
       }
-      return onLatest(() => withUniver(license, { id: file.id, type: kinds.base }, async (api) => {
-        const { snapshot: before, revision } = await documents.read(caller, file.id);
-        return runLock(api, before, revision, false);
-      }));
+      return onLatest(() =>
+        withUniver(license, { id: file.id, type: kinds.base }, async (api) => {
+          const { snapshot: before, revision } = await documents.read(caller, file.id);
+          return runLock(api, before, revision, false);
+        }),
+      );
     },
 
     async syncLinkedSheet(input: LinkedSheetSyncRequest) {
@@ -638,7 +730,11 @@ export function createOfficeFormsPort(options: {
         const applyWork = async () => {
           let targetSheet = workbook.getSheetByName(desired) ?? workbook.getSheets()[0];
           if (!targetSheet) {
-            targetSheet = workbook.create(desired, Math.max(100, allRows.length + 20), Math.max(26, input.headers.length + 4));
+            targetSheet = workbook.create(
+              desired,
+              Math.max(100, allRows.length + 20),
+              Math.max(26, input.headers.length + 4),
+            );
           }
           await writeRows(api, workbook, targetSheet.getSheetName(), "A1", allRows);
           return { rowCount: input.rows.length };
@@ -651,18 +747,30 @@ export function createOfficeFormsPort(options: {
         return { result, savedSnap: keepResources(workbook.save(), before), preview: sheetPreview(workbook) };
       };
 
-      const attempt = () => withUnitTurn(file.id, async open => {
-        const { snapshot, revision } = await (collaboration ?? documents).read(ownerCaller, file.id);
-        const edit = await open(license, { id: file.id, type: kinds.sheet }, api => runSheet(api, snapshot));
-        if (edit.changes) {
-          if (edit.changes.length) {
-            await collaboration!.submit(ownerCaller, file.id, edit.changes, revision, { capability: "office.sheet.write", kind: file.kind });
+      const attempt = () =>
+        withUnitTurn(file.id, async (open) => {
+          const { snapshot, revision } = await (collaboration ?? documents).read(ownerCaller, file.id);
+          const edit = await open(license, { id: file.id, type: kinds.sheet }, (api) => runSheet(api, snapshot));
+          if (edit.changes) {
+            if (edit.changes.length) {
+              await collaboration!.submit(ownerCaller, file.id, edit.changes, revision, {
+                capability: "office.sheet.write",
+                kind: file.kind,
+              });
+            }
+          } else {
+            await saveSnapshot(
+              ownerCaller,
+              file,
+              edit.savedSnap,
+              edit.preview,
+              revision,
+              "office.sheet.write",
+              ownerCtx,
+            );
           }
-        } else {
-          await saveSnapshot(ownerCaller, file, edit.savedSnap, edit.preview, revision, "office.sheet.write", ownerCtx);
-        }
-        return edit.result;
-      });
+          return edit.result;
+        });
       return collaboration ? attempt() : onLatest(attempt);
     },
   };

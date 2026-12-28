@@ -17,7 +17,10 @@ test("a region's separators and date order come from Intl, as what the region wr
 });
 
 test("fields are split as RFC 4180 has it: quotes, doubled quotes, line breaks inside quotes", () => {
-  assert.deepEqual(split("a,\"b,c\",\"say \"\"hi\"\"\"\r\n1,\"two\nlines\",3\n", ",", "\""), [["a", "b,c", "say \"hi\""], ["1", "two\nlines", "3"]]);
+  assert.deepEqual(split('a,"b,c","say ""hi"""\r\n1,"two\nlines",3\n', ",", '"'), [
+    ["a", "b,c", 'say "hi"'],
+    ["1", "two\nlines", "3"],
+  ]);
   assert.deepEqual(split("a;b\n", ";", "none"), [["a", "b"]]);
 });
 
@@ -36,8 +39,17 @@ test("01/02/2026 is asked, never guessed, and the answer is kept with its source
   const answered = readCsv(bytes, { dateOrder: "DMY" }, "en-US");
   assert.deepEqual(answered.preview.questions, []);
   assert.equal(answered.preview.choices.dateOrder.source, "given");
-  assert.deepEqual(answered.columns.map((column) => [column.name, column.type]), [["Date", "date"], ["Amount", "number"]]);
-  assert.deepEqual(answered.values, [[serial1900({ year: 2026, month: 2, day: 1 }), 1.5], [serial1900({ year: 2026, month: 4, day: 3 }), 2.25]]);
+  assert.deepEqual(
+    answered.columns.map((column) => [column.name, column.type]),
+    [
+      ["Date", "date"],
+      ["Amount", "number"],
+    ],
+  );
+  assert.deepEqual(answered.values, [
+    [serial1900({ year: 2026, month: 2, day: 1 }), 1.5],
+    [serial1900({ year: 2026, month: 4, day: 3 }), 2.25],
+  ]);
   assert.equal(answered.preview.rows[0][0].display, "2026-02-01");
 });
 
@@ -76,8 +88,11 @@ test("1,234 is asked when nothing in the file says which separator marks decimal
 test("an amount keeps its number, its currency code and its decimals; a shared symbol is asked", () => {
   const euros = readCsv(utf8("item;price\npaper;1.234,50 €\nink;7,00 €\n"), {}, "de-DE");
   const price = euros.columns[1];
-  assert.deepEqual([price.type, price.currency, price.decimals, price.pattern], ["currency", "EUR", 2, "#,##0.00 \"€\""]);
-  assert.deepEqual(euros.values.map((row) => row[1]), [1234.5, 7]);
+  assert.deepEqual([price.type, price.currency, price.decimals, price.pattern], ["currency", "EUR", 2, '#,##0.00 "€"']);
+  assert.deepEqual(
+    euros.values.map((row) => row[1]),
+    [1234.5, 7],
+  );
   const dollars = readCsv(utf8("price\n$12.50\n$3.00\n"), {}, "en-US");
   assert.equal(dollars.preview.questions[0].field, "currency");
   assert.ok(dollars.preview.questions[0].options.includes("USD"));
@@ -87,14 +102,28 @@ test("an amount keeps its number, its currency code and its decimals; a shared s
 test("encodings: a byte order mark, UTF-8, and the region's legacy encoding when the text is not UTF-8", () => {
   const withBom = new Uint8Array([0xef, 0xbb, 0xbf, ...utf8("name\nZoë\n")]);
   const bom = readCsv(withBom, { header: true }, "en-US");
-  assert.deepEqual([bom.choices.encoding, bom.preview.choices.encoding.source, bom.values[0][0]], ["utf-8", "detected", "Zoë"]);
+  assert.deepEqual(
+    [bom.choices.encoding, bom.preview.choices.encoding.source, bom.values[0][0]],
+    ["utf-8", "detected", "Zoë"],
+  );
   // "Zoë" in windows-1252, which is not valid UTF-8.
-  const latin = readCsv(new Uint8Array([0x6e, 0x61, 0x6d, 0x65, 0x0a, 0x5a, 0x6f, 0xeb, 0x0a]), { header: true }, "fr-FR");
-  assert.deepEqual([latin.choices.encoding, latin.preview.choices.encoding.source, latin.values[0][0]], ["windows-1252", "region", "Zoë"]);
+  const latin = readCsv(
+    new Uint8Array([0x6e, 0x61, 0x6d, 0x65, 0x0a, 0x5a, 0x6f, 0xeb, 0x0a]),
+    { header: true },
+    "fr-FR",
+  );
+  assert.deepEqual(
+    [latin.choices.encoding, latin.preview.choices.encoding.source, latin.values[0][0]],
+    ["windows-1252", "region", "Zoë"],
+  );
   // "中文" in GB18030, read for a Chinese region.
   const chinese = readCsv(new Uint8Array([0xd6, 0xd0, 0xce, 0xc4, 0x0a]), { header: false }, "zh-CN");
   assert.deepEqual([chinese.choices.encoding, chinese.values[0][0]], ["gb18030", "中文"]);
-  const utf16 = new Uint8Array([0xff, 0xfe, ...[..."a\tb\n1\t2\n"].flatMap((character) => [character.charCodeAt(0), 0])]);
+  const utf16 = new Uint8Array([
+    0xff,
+    0xfe,
+    ...[..."a\tb\n1\t2\n"].flatMap((character) => [character.charCodeAt(0), 0]),
+  ]);
   const wide = readCsv(utf16, {}, "en-US");
   assert.deepEqual([wide.choices.encoding, wide.choices.delimiter, wide.values], ["utf-16le", "\t", [[1, 2]]]);
   assert.throws(() => readCsv(utf8("a"), { encoding: "ebcdic" }, "en-US"), /not an encoding this import reads/);

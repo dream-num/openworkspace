@@ -3,8 +3,10 @@ import type { AttentionNextCardResponse, AttentionResumeWindow } from "@open-wor
 export type ResumeWindow = AttentionResumeWindow | "quiet" | undefined;
 export const SHORT_SNOOZE_MINUTES = 15;
 
-type Delivery = Pick<AttentionNextCardResponse, "pausedUntil" | "focusUntil" | "busy" | "waitingCount" | "evaluatedAt">
-  & { item?: { id: string } };
+type Delivery = Pick<
+  AttentionNextCardResponse,
+  "pausedUntil" | "focusUntil" | "busy" | "waitingCount" | "evaluatedAt"
+> & { item?: { id: string } };
 
 /** Track the first post-pause cutoff and space only its backlog. Polls must not extend the interval. */
 export function resumedCard(previous: ResumeWindow, next: Delivery): ResumeWindow {

@@ -19,7 +19,10 @@ test("the editors' Chinese catalogs have every message, with its English source'
     assert.match(id, /^office\.menu\./);
     assert.equal((await argumentsOf(text)).size, 0, id);
   }
-  assert.ok(!("office.menu.tools.use-as-evidence.record" in menus), "Retired decision evidence menu key must stay removed");
+  assert.ok(
+    !("office.menu.tools.use-as-evidence.record" in menus),
+    "Retired decision evidence menu key must stay removed",
+  );
 });
 
 test("template library status labels cover both catalogs", () => {
@@ -39,17 +42,37 @@ test("template library status labels cover both catalogs", () => {
 });
 
 test("every Office menu and submenu action declares an icon and a Chinese label", () => {
-  const iconSource = readFileSync(new URL("../../../platform/client-core/src/ui/menuIcons.ts", import.meta.url), "utf8");
+  const iconSource = readFileSync(
+    new URL("../../../platform/client-core/src/ui/menuIcons.ts", import.meta.url),
+    "utf8",
+  );
   const iconIds = new Set([...iconSource.matchAll(/"([a-z0-9.-]+)":\s*[A-Z]/g)].map((m) => m[1]));
   const prefixIcons = [...iconSource.matchAll(/id\.startsWith\("([^"]+)"\)/g)].map((m) => m[1]);
   const hasIcon = (id: string) => iconIds.has(id) || prefixIcons.some((prefix) => id.startsWith(prefix));
   const menuRecord = menus as Record<string, string>;
 
-  const menuFiles = ["shared.ts", "sheet.menus.ts", "doc.menus.ts", "slide.menus.ts", "NativeMenu.tsx", "SmartArtGallery.tsx", "SlideSmartArtMenu.tsx", "DocSmartArtMenu.tsx", "SelectionMenu.tsx", "base.ts", "board.ts", "pdf.ts"];
+  const menuFiles = [
+    "shared.ts",
+    "sheet.menus.ts",
+    "doc.menus.ts",
+    "slide.menus.ts",
+    "NativeMenu.tsx",
+    "SmartArtGallery.tsx",
+    "SlideSmartArtMenu.tsx",
+    "DocSmartArtMenu.tsx",
+    "SelectionMenu.tsx",
+    "base.ts",
+    "board.ts",
+    "pdf.ts",
+  ];
   const topMenus = new Set(["file", "edit", "view", "insert", "format", "data", "slide", "arrange", "tools", "help"]);
   const literalLists = [
-    /^file\.language\./, /^view\.zoom\./, /^format\.size\./, /^format\.text\.size\.\d/,
-    /^format\.spacing\.(single|double|1\.15|1\.5)$/, /^format\.lists\.(ordered|bullet)\./,
+    /^file\.language\./,
+    /^view\.zoom\./,
+    /^format\.size\./,
+    /^format\.text\.size\.\d/,
+    /^format\.spacing\.(single|double|1\.15|1\.5)$/,
+    /^format\.lists\.(ordered|bullet)\./,
   ];
   const dynamicLabelIds = new Set(["data.filter", "format.spacing.before", "format.spacing.after"]);
 
@@ -60,12 +83,16 @@ test("every Office menu and submenu action declares an icon and a Chinese label"
     const src = readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
     const found = new Set<string>();
     for (const m of src.matchAll(/\bid:\s*"([a-z][a-z0-9-]*\.[a-z0-9.-]+)"/g)) found.add(m[1]);
-    for (const m of src.matchAll(/\b(?:command|commandEntry|unavailable)\([^,]*,\s*"([a-z][a-z0-9-]*\.[a-z0-9.-]+)"/g)) found.add(m[1]);
-    for (const m of src.matchAll(/\b(?:command|unavailable|sectionBreak)\(\s*"([a-z][a-z0-9-]*\.[a-z0-9.-]+)"/g)) found.add(m[1]);
+    for (const m of src.matchAll(/\b(?:command|commandEntry|unavailable)\([^,]*,\s*"([a-z][a-z0-9-]*\.[a-z0-9.-]+)"/g))
+      found.add(m[1]);
+    for (const m of src.matchAll(/\b(?:command|unavailable|sectionBreak)\(\s*"([a-z][a-z0-9-]*\.[a-z0-9.-]+)"/g))
+      found.add(m[1]);
 
     for (const m of src.matchAll(/\bselectionMenu(?:<\w+>)?\("([a-z][a-z0-9.-]+)"/g)) found.add(m[1]);
     // Ribbon entries use the SDK's own translations unless the workspace supplies a label.
-    for (const [, id, label] of src.matchAll(/\b(?:ribbon|reference)\("([a-z][a-z0-9.-]+)", [^,)]+(?:, "([^"]+)")?\)/g)) {
+    for (const [, id, label] of src.matchAll(
+      /\b(?:ribbon|reference)\("([a-z][a-z0-9.-]+)", [^,)]+(?:, "([^"]+)")?\)/g,
+    )) {
       if (label) found.add(id);
       else if (!hasIcon(id)) missingIcons.push(`${file}: ${id}`);
     }

@@ -1,11 +1,12 @@
+import { readFile } from "node:fs/promises";
 // First-page PDF cover renderer (DS2): renders page 1 of a PDF onto a canvas inside the resolved headless browser
 // (`chrome-headless-shell`, Chromium, Chrome or Edge) using pdfjs-dist, offline with full CMap and standard font
 // support. Works identically in `chrome-headless-shell`, which lacks Chrome's built-in PDF viewer extension.
-import { createServer, type Server } from "node:http";
-import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
 import { createRequire } from "node:module";
-import { dirname, extname, resolve, sep } from "node:path";
 import type { AddressInfo } from "node:net";
+import { dirname, extname, resolve, sep } from "node:path";
 import type { Browser, Page } from "puppeteer-core";
 
 const RENDER_TIMEOUT = 15_000;
@@ -95,7 +96,8 @@ function startStaticServer(): Promise<{ server: Server; origin: string }> {
           res.writeHead(200, {
             "content-type": "text/html; charset=utf-8",
             "cache-control": "no-store",
-            "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self';",
+            "content-security-policy":
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self';",
           });
           res.end(HARNESS_HTML);
           return;
@@ -105,13 +107,18 @@ function startStaticServer(): Promise<{ server: Server; origin: string }> {
           res.writeHead(403).end();
           return;
         }
-        const allowed = ["build", "cmaps", "standard_fonts", "wasm", "iccs"].some((dir) => safe.startsWith(resolve(pdfjsRoot, dir) + sep));
+        const allowed = ["build", "cmaps", "standard_fonts", "wasm", "iccs"].some((dir) =>
+          safe.startsWith(resolve(pdfjsRoot, dir) + sep),
+        );
         if (!allowed) {
           res.writeHead(404).end();
           return;
         }
         const body = await readFile(safe);
-        res.writeHead(200, { "content-type": MIME[extname(safe).toLowerCase()] ?? "application/octet-stream", "cache-control": "public, max-age=3600" });
+        res.writeHead(200, {
+          "content-type": MIME[extname(safe).toLowerCase()] ?? "application/octet-stream",
+          "cache-control": "public, max-age=3600",
+        });
         res.end(body);
       } catch {
         res.writeHead(404).end();
@@ -130,11 +137,13 @@ export function createPdfCoverRenderer(getBrowser: () => Promise<Browser>) {
   async function stop() {
     const current = session;
     session = undefined;
-    await current?.then(async ({ server, page }) => {
-      await page.close().catch(() => {});
-      server.closeAllConnections?.();
-      await new Promise<void>((done) => server.close(() => done()));
-    }).catch(() => {});
+    await current
+      ?.then(async ({ server, page }) => {
+        await page.close().catch(() => {});
+        server.closeAllConnections?.();
+        await new Promise<void>((closed) => server.close(() => closed()));
+      })
+      .catch(() => {});
   }
 
   async function ensureSession() {
@@ -149,7 +158,11 @@ export function createPdfCoverRenderer(getBrowser: () => Promise<Browser>) {
         page.on("request", (request) => {
           const url = request.url();
           let sameOrigin = false;
-          try { sameOrigin = new URL(url).origin === origin; } catch { sameOrigin = false; }
+          try {
+            sameOrigin = new URL(url).origin === origin;
+          } catch {
+            sameOrigin = false;
+          }
           if (sameOrigin || url.startsWith("data:") || url.startsWith("blob:")) {
             void request.continue();
           } else {
@@ -157,7 +170,10 @@ export function createPdfCoverRenderer(getBrowser: () => Promise<Browser>) {
           }
         });
         await page.goto(`${origin}/index.html`, { waitUntil: "domcontentloaded", timeout: RENDER_TIMEOUT });
-        await page.waitForFunction(() => (window as unknown as { __pdfHarnessReady?: boolean }).__pdfHarnessReady === true, { timeout: RENDER_TIMEOUT });
+        await page.waitForFunction(
+          () => (window as unknown as { __pdfHarnessReady?: boolean }).__pdfHarnessReady === true,
+          { timeout: RENDER_TIMEOUT },
+        );
         return { server, page };
       } catch (error) {
         await page.close().catch(() => {});
@@ -169,7 +185,10 @@ export function createPdfCoverRenderer(getBrowser: () => Promise<Browser>) {
     }
   }
 
-  async function render(bytes: Uint8Array, format: "png" | "webp" = "png"): Promise<{ bytes: Uint8Array; width: number; height: number; contentType: "image/png" | "image/webp" }> {
+  async function render(
+    bytes: Uint8Array,
+    format: "png" | "webp" = "png",
+  ): Promise<{ bytes: Uint8Array; width: number; height: number; contentType: "image/png" | "image/webp" }> {
     if (!bytes.byteLength) throw new PdfContentError("The PDF is empty.");
     session ??= ensureSession();
     try {
@@ -182,16 +201,40 @@ export function createPdfCoverRenderer(getBrowser: () => Promise<Browser>) {
         renderTimer.unref();
       });
       const rendered = await Promise.race([
-        page.evaluate(async (payload, width, height, mime, quality) => {
-          const fn = (window as unknown as { renderPdfPage: (b: string, w: number, h: number, m: string, q: number) => Promise<{ width: number; height: number; dataUrl: string }> }).renderPdfPage;
-          return fn(payload, width, height, mime, quality);
-        }, base64, TARGET_WIDTH, MAX_HEIGHT, mimeType, 0.86),
+        page.evaluate(
+          async (payload, width, height, mime, quality) => {
+            const fn = (
+              window as unknown as {
+                renderPdfPage: (
+                  b: string,
+                  w: number,
+                  h: number,
+                  m: string,
+                  q: number,
+                ) => Promise<{ width: number; height: number; dataUrl: string }>;
+              }
+            ).renderPdfPage;
+            return fn(payload, width, height, mime, quality);
+          },
+          base64,
+          TARGET_WIDTH,
+          MAX_HEIGHT,
+          mimeType,
+          0.86,
+        ),
         timer,
       ]).finally(() => clearTimeout(renderTimer));
-      const actualMime: "image/png" | "image/webp" = rendered?.dataUrl?.startsWith("data:image/webp;base64,") ? "image/webp" : "image/png";
+      const actualMime: "image/png" | "image/webp" = rendered?.dataUrl?.startsWith("data:image/webp;base64,")
+        ? "image/webp"
+        : "image/png";
       const prefix = `data:${actualMime};base64,`;
       if (!rendered?.dataUrl?.startsWith(prefix)) throw new PdfContentError("The PDF produced no image.");
-      return { bytes: Buffer.from(rendered.dataUrl.slice(prefix.length), "base64"), width: rendered.width, height: rendered.height, contentType: actualMime };
+      return {
+        bytes: Buffer.from(rendered.dataUrl.slice(prefix.length), "base64"),
+        width: rendered.width,
+        height: rendered.height,
+        contentType: actualMime,
+      };
     } catch (error) {
       if (error instanceof PdfContentError) throw error;
       const message = error instanceof Error ? error.message : String(error);

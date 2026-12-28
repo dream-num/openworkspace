@@ -6,6 +6,8 @@ import { sqliteNotifications } from "./notifications.ts";
 
 notificationsRepositoryContract("sqlite", () => {
   const database = openTestDatabase("workspace-notifications-");
-  database.exec("INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ('other', 'Other', 'invitation', 1, 'system')");
+  database.exec(
+    "INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ('other', 'Other', 'invitation', 1, 'system')",
+  );
   return sqliteNotifications(database);
 });

@@ -1,5 +1,9 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { DEFAULT_DIRECTORY_EDITABLE_FIELDS, DEFAULT_DIRECTORY_VISIBLE_FIELDS } from "../platform/core/src/directory-admin";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
+import {
+  DEFAULT_DIRECTORY_EDITABLE_FIELDS,
+  DEFAULT_DIRECTORY_VISIBLE_FIELDS,
+} from "../platform/core/src/directory-admin";
 import { preferences, resetPreferences, setLanguage } from "./support/localization";
 import { SERVER } from "./support/workspace";
 
@@ -15,25 +19,36 @@ import { SERVER } from "./support/workspace";
 
 const api = (id: string) => `${SERVER}/workspace-api/capabilities/${id}`;
 
-async function call<T = Record<string, unknown>>(request: APIRequestContext, id: string, input: object = {}): Promise<T> {
+async function call<T = Record<string, unknown>>(
+  request: APIRequestContext,
+  id: string,
+  input: object = {},
+): Promise<T> {
   const answer = await request.post(api(id), { data: input });
   expect(answer.ok(), `${id}: ${await answer.text()}`).toBeTruthy();
-  return await answer.json() as T;
+  return (await answer.json()) as T;
 }
 
 async function setOrgSetting(request: APIRequestContext, key: string, value: unknown) {
-  const settings = await call<{ key: string; own?: { version: number } }[]>(request, "admin.setting.list", { scope: "organization" });
+  const settings = await call<{ key: string; own?: { version: number } }[]>(request, "admin.setting.list", {
+    scope: "organization",
+  });
   const found = settings.find((item) => item.key === key);
   const expectedVersion = found?.own?.version ?? 0;
   await call(request, "admin.setting.change", { key, value, expectedVersion });
 }
 
 async function assertNoHorizontalOverflow(page: Page, label: string) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow, `Horizontal overflow on ${label}: ${overflow}px`).toBeLessThanOrEqual(2);
 }
 
-test("BP38 ORG-BP-AT-01: 1-300 licensed seat capacity, enforcement controls, desktop/mobile layout & zh-CN", async ({ page, request }) => {
+test("BP38 ORG-BP-AT-01: 1-300 licensed seat capacity, enforcement controls, desktop/mobile layout & zh-CN", async ({
+  page,
+  request,
+}) => {
   try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/#/admin/p/organization.users");
@@ -49,7 +64,11 @@ test("BP38 ORG-BP-AT-01: 1-300 licensed seat capacity, enforcement controls, des
     await page.getByLabel("Licensed seat limit (1–300)").fill("250");
     await page.getByLabel("Warning threshold (%)").fill("75");
     await page.getByRole("radio", { name: /Soft limit/ }).check();
-    await page.locator("section").filter({ hasText: "Member capacity" }).getByRole("button", { name: "Update seat settings", exact: true }).click();
+    await page
+      .locator("section")
+      .filter({ hasText: "Member capacity" })
+      .getByRole("button", { name: "Update seat settings", exact: true })
+      .click();
     await expect(page.getByText(/of 250 licensed seats used/)).toBeVisible();
 
     // Reload to verify persisted seat configuration.
@@ -70,12 +89,17 @@ test("BP38 ORG-BP-AT-01: 1-300 licensed seat capacity, enforcement controls, des
     await page.reload();
     await expect(page.getByRole("heading", { name: "成员人数" })).toBeVisible();
   } finally {
-    await call(request, "organization.seats.update", { limit: 0, enforcement: "hard", warningPercent: 80 }).catch(() => undefined);
+    await call(request, "organization.seats.update", { limit: 0, enforcement: "hard", warningPercent: 80 }).catch(
+      () => undefined,
+    );
     await resetPreferences({ request });
   }
 });
 
-test("BP38 ORG-BP-AT-02: Employee directory settings, custom attributes, member profile editing, mobile layout & zh-CN", async ({ page, request }) => {
+test("BP38 ORG-BP-AT-02: Employee directory settings, custom attributes, member profile editing, mobile layout & zh-CN", async ({
+  page,
+  request,
+}) => {
   const attrKey = `bp38_badge_${Date.now().toString(36).slice(-4)}`;
   let ownUserId: string | undefined;
   try {
@@ -136,7 +160,11 @@ test("BP38 ORG-BP-AT-02: Employee directory settings, custom attributes, member 
   } finally {
     if (ownUserId) {
       await call(request, "organization.directory.profile.update", {
-        userId: ownUserId, phone: "", location: "", hiddenFromDirectory: false, customAttributes: { [attrKey]: null },
+        userId: ownUserId,
+        phone: "",
+        location: "",
+        hiddenFromDirectory: false,
+        customAttributes: { [attrKey]: null },
       }).catch(() => undefined);
     }
     await call(request, "organization.directory.attribute.delete", { key: attrKey }).catch(() => undefined);
@@ -151,14 +179,22 @@ test("BP38 ORG-BP-AT-02: Employee directory settings, custom attributes, member 
   }
 });
 
-test("BP38 ORG-BP-AT-03: Organization-wide at-rest data region compliance, department/OU override, residency tester & zh-CN", async ({ page, request }) => {
+test("BP38 ORG-BP-AT-03: Organization-wide at-rest data region compliance, department/OU override, residency tester & zh-CN", async ({
+  page,
+  request,
+}) => {
   const deptName = `BP38 EMEA ${Date.now().toString(36).slice(-4)}`;
   const targetRegion = "e2e-tokyo";
   let deptId: string | undefined;
   try {
     const { regions } = await call<{ regions: { id: string }[] }>(request, "region.region.list");
     if (!regions.some((r) => r.id === targetRegion)) {
-      await call(request, "region.region.register", { id: targetRegion, name: "Tokyo", place: "Tokyo, Japan", expectedVersion: 0 });
+      await call(request, "region.region.register", {
+        id: targetRegion,
+        name: "Tokyo",
+        place: "Tokyo, Japan",
+        expectedVersion: 0,
+      });
     }
     const createdDept = await call<{ id: string }>(request, "organization.department.create", { name: deptName });
     deptId = createdDept.id;
@@ -171,7 +207,18 @@ test("BP38 ORG-BP-AT-03: Organization-wide at-rest data region compliance, depar
 
     // All 10 Phase 1 services appear in the compliance table.
     const complianceTable = page.getByRole("table", { name: "At-rest service coverage and compliance" });
-    for (const svc of ["Drive", "Office", "Mail", "Calendar", "Chat", "Meet", "Groups & Directory", "Audit & Exports", "AI / Copilot", "Sites"]) {
+    for (const svc of [
+      "Drive",
+      "Office",
+      "Mail",
+      "Calendar",
+      "Chat",
+      "Meet",
+      "Groups & Directory",
+      "Audit & Exports",
+      "AI / Copilot",
+      "Sites",
+    ]) {
       await expect(complianceTable.getByRole("row").filter({ hasText: svc }).first()).toContainText("Compliant");
     }
     await assertNoHorizontalOverflow(page, "Data regions desktop");
@@ -209,10 +256,12 @@ test("BP38 ORG-BP-AT-03: Organization-wide at-rest data region compliance, depar
     await expect(page.getByRole("heading", { name: "部门 / 组织单元数据区域" })).toBeVisible();
 
     const { preferences: current } = await preferences(request);
-    await call(request, "localization.preferences.update", { changes: {
-      uiLocale: { value: "ja-JP", expectedVersion: current.uiLocale.version },
-      formatLocale: { value: "en-US-u-nu-arab", expectedVersion: current.formatLocale.version },
-    } });
+    await call(request, "localization.preferences.update", {
+      changes: {
+        uiLocale: { value: "ja-JP", expectedVersion: current.uiLocale.version },
+        formatLocale: { value: "en-US-u-nu-arab", expectedVersion: current.formatLocale.version },
+      },
+    });
     await page.reload();
     await expect(page.locator("#rg-compliance + p")).toContainText("監査とエクスポート");
     await expect(page.getByText("全١٠サービス中١٠件が準拠 · 部門の個別設定٠件")).toBeVisible();
@@ -226,7 +275,12 @@ test("BP38 ORG-BP-AT-03: Organization-wide at-rest data region compliance, depar
   }
 });
 
-test("BP38 ORG-BP-AT-04: Sites public publishing, custom domain, indexing, announcement banner, analytics, unpublish & anonymous guest view", async ({ page, request, browser, baseURL }) => {
+test("BP38 ORG-BP-AT-04: Sites public publishing, custom domain, indexing, announcement banner, analytics, unpublish & anonymous guest view", async ({
+  page,
+  request,
+  browser,
+  baseURL,
+}) => {
   const address = `bp38-pub-${Date.now().toString(36).slice(-6)}`;
   let siteId: string | undefined;
   let anonContext: Awaited<ReturnType<typeof browser.newContext>> | undefined;
@@ -236,7 +290,9 @@ test("BP38 ORG-BP-AT-04: Sites public publishing, custom domain, indexing, annou
 
     const created = await call<{ id: string }>(request, "sites.project.create", {
       name: "BP38 Public Portal",
-      files: [{ path: "index.html", content: '<meta name="ai-generated-content" content="true"><h1>Public portal</h1>' }],
+      files: [
+        { path: "index.html", content: '<meta name="ai-generated-content" content="true"><h1>Public portal</h1>' },
+      ],
     });
     siteId = created.id;
 
@@ -334,7 +390,9 @@ test("BP38 ORG-BP-AT-04: Sites public publishing, custom domain, indexing, annou
   } finally {
     await anonContext?.close().catch(() => undefined);
     if (siteId) {
-      await call(request, "sites.project.update", { site: siteId, customDomain: null, publicAccess: false }).catch(() => undefined);
+      await call(request, "sites.project.update", { site: siteId, customDomain: null, publicAccess: false }).catch(
+        () => undefined,
+      );
       await call(request, "drive.file.trash", { id: siteId }).catch(() => undefined);
       await call(request, "drive.file.delete", { id: siteId }).catch(() => undefined);
     }

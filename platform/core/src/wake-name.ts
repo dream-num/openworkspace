@@ -7,7 +7,10 @@
 /** A direct address can start a new clause in a final utterance. */
 export function addressedTask(name: string, utterance: string): string | undefined {
   const words = utterance.trim().normalize("NFC");
-  const literalName = name.trim().normalize("NFC").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const literalName = name
+    .trim()
+    .normalize("NFC")
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   if (!literalName) return undefined;
   const clause = "(?:^|[,;.!?\\u060c\\u061b\\u061f\\u3001\\u3002\\uff0c\\uff01\\uff1f\\uff1b]\\s*)";
   const address = new RegExp(clause + "(?:(?:hey|hi|okay|ok)[\\s,]+)?" + literalName, "iu").exec(words);

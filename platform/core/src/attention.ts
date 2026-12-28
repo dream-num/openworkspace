@@ -6,9 +6,8 @@ import {
   capPriorityForProvenance,
   pendingChangeComputedFactsSchema,
   pendingChangeProvenanceSchema,
-  type PendingChangeComputedFacts,
-  type PendingChangeProvenance,
 } from "./pending-changes.ts";
+import type { PendingChangeComputedFacts, PendingChangeProvenance } from "./pending-changes.ts";
 
 /*
  * Part K (K.1–K.9) — Unified Attention contracts: the Bell, the bottom-right single Card,
@@ -26,7 +25,14 @@ export type AttentionState = (typeof attentionStates)[number];
 export const attentionDecidedVias = ["card", "panel", "bell", "push", "app"] as const;
 export type AttentionDecidedVia = (typeof attentionDecidedVias)[number];
 
-export const attentionBusyReasons = ["meeting", "focus_time", "quiet_hours", "out_of_office", "active_card", "do_not_disturb"] as const;
+export const attentionBusyReasons = [
+  "meeting",
+  "focus_time",
+  "quiet_hours",
+  "out_of_office",
+  "active_card",
+  "do_not_disturb",
+] as const;
 export type AttentionBusyReason = (typeof attentionBusyReasons)[number];
 
 /** Published PagerDuty / alert-fatigue daily cap default: at most 5 P0 interruptions per person per day. */
@@ -76,7 +82,9 @@ export interface AttentionKindOverride {
 }
 
 /** Parses `notifications.attention.kindOverrides` entries formatted as `<kind>:<level>[:<escalationMinutes>]`. */
-export function parseAttentionKindOverrides(entries: readonly string[] | undefined): Map<string, AttentionKindOverride> {
+export function parseAttentionKindOverrides(
+  entries: readonly string[] | undefined,
+): Map<string, AttentionKindOverride> {
   const result = new Map<string, AttentionKindOverride>();
   if (!Array.isArray(entries)) return result;
   for (const raw of entries) {
@@ -85,7 +93,8 @@ export function parseAttentionKindOverrides(entries: readonly string[] | undefin
     const kind = parts[0]?.trim();
     if (!kind) continue;
     const levelRaw = parts[1]?.trim();
-    const level = levelRaw && (attentionLevels as readonly string[]).includes(levelRaw) ? levelRaw as AttentionLevel : undefined;
+    const level =
+      levelRaw && (attentionLevels as readonly string[]).includes(levelRaw) ? (levelRaw as AttentionLevel) : undefined;
     const escRaw = parts[2]?.trim();
     const escNum = escRaw ? Number(escRaw) : NaN;
     const escalationMinutes = Number.isInteger(escNum) && escNum >= 1 && escNum <= 240 ? escNum : undefined;
@@ -106,7 +115,10 @@ export function formatAttentionKindOverrides(overrides: readonly AttentionKindOv
     const kind = entry.kind.trim();
     if (!kind) continue;
     const level = entry.level ?? "";
-    const esc = entry.escalationMinutes !== undefined ? String(Math.max(1, Math.min(240, Math.round(entry.escalationMinutes)))) : "";
+    const esc =
+      entry.escalationMinutes !== undefined
+        ? String(Math.max(1, Math.min(240, Math.round(entry.escalationMinutes))))
+        : "";
     if (!level && !esc) continue;
     out.push(esc ? `${kind}:${level}:${esc}` : `${kind}:${level}`);
   }
@@ -172,7 +184,10 @@ export interface AttentionEffect {
   because?: string;
 }
 
-export interface AttentionFigure { value: string; label: string }
+export interface AttentionFigure {
+  value: string;
+  label: string;
+}
 
 /** Second-level deep link into the owning app's full page (K.5 Section 7). */
 export interface AttentionSecondLevelLink {
@@ -235,7 +250,13 @@ export interface AttentionItemView {
   link?: string;
   resource?: { type: string; id: string };
   actor?: { id: string; name: string; picture?: string };
-  personalAgent?: { id: string; name: string; face?: AgentFace; owner?: AgentOwnerBadge; state: "waiting" | "done" | "blocked" };
+  personalAgent?: {
+    id: string;
+    name: string;
+    face?: AgentFace;
+    owner?: AgentOwnerBadge;
+    state: "waiting" | "done" | "blocked";
+  };
   level: AttentionLevel;
   baseLevel: AttentionLevel;
   levelReason?: string;
@@ -337,10 +358,23 @@ export interface AttentionDaySummary {
   suggestion?: AttentionQuietSuggestion;
 }
 
-export interface AttentionHourCount { hour: number; interrupted: number; quiet: number }
-export interface AttentionAppCount { app: string; interrupted: number; quiet: number }
+export interface AttentionHourCount {
+  hour: number;
+  interrupted: number;
+  quiet: number;
+}
+export interface AttentionAppCount {
+  app: string;
+  interrupted: number;
+  quiet: number;
+}
 /** The kind that interrupted most and was mostly left alone: `notifications.attention.mutekind` sends it to the list only. */
-export interface AttentionQuietSuggestion { kind: string; app: string; interrupted: number; ignored: number }
+export interface AttentionQuietSuggestion {
+  kind: string;
+  app: string;
+  interrupted: number;
+  ignored: number;
+}
 
 export interface AttentionMetricsValues {
   count: number;
@@ -420,7 +454,10 @@ export function resolveAttentionLevel(input: {
 }
 
 /** Bell list ordering (K.2): highest priority (P0..P3) first, then newest first. */
-export function compareBellOrder(a: Pick<AttentionItemView, "level" | "at" | "id">, b: Pick<AttentionItemView, "level" | "at" | "id">): number {
+export function compareBellOrder(
+  a: Pick<AttentionItemView, "level" | "at" | "id">,
+  b: Pick<AttentionItemView, "level" | "at" | "id">,
+): number {
   const levelDiff = attentionLevelRank(a.level) - attentionLevelRank(b.level);
   if (levelDiff !== 0) return levelDiff;
   const timeDiff = b.at - a.at;
@@ -458,7 +495,7 @@ export function safeAttentionHref(raw: string | undefined): string | undefined {
   if (typeof raw !== "string") return undefined;
   const trimmed = raw.trim();
   if (!trimmed) return undefined;
-  if (/[\u0000-\u001f\u007f]/.test(trimmed)) return undefined;
+  if (/[^\x20-\x7e\u0080-\uffff]/.test(trimmed)) return undefined;
   if (trimmed.startsWith("#")) return trimmed;
   if (trimmed.startsWith("/")) {
     if (trimmed.startsWith("//") || trimmed.startsWith("/\\")) return undefined;
@@ -517,7 +554,9 @@ export const attentionEffectSchema: JsonSchema = {
     undoNote: { type: "string", maxLength: 300 },
     question: { type: "string", maxLength: 300 },
     figure: {
-      type: "object", additionalProperties: false, required: ["value", "label"],
+      type: "object",
+      additionalProperties: false,
+      required: ["value", "label"],
       properties: { value: { type: "string", maxLength: 40 }, label: { type: "string", maxLength: 120 } },
     },
     because: { type: "string", maxLength: 400 },
@@ -564,17 +603,38 @@ export const attentionDaySummarySchema: JsonSchema = {
     interrupted: interruptedCount,
     quiet: quietCount,
     hours: {
-      type: "array", description: "All 24 hours, by when each notification arrived.",
-      items: { type: "object", required: ["hour", "interrupted", "quiet"], properties: { hour: { type: "integer", minimum: 0, maximum: 23 }, interrupted: interruptedCount, quiet: quietCount } },
+      type: "array",
+      description: "All 24 hours, by when each notification arrived.",
+      items: {
+        type: "object",
+        required: ["hour", "interrupted", "quiet"],
+        properties: {
+          hour: { type: "integer", minimum: 0, maximum: 23 },
+          interrupted: interruptedCount,
+          quiet: quietCount,
+        },
+      },
     },
     apps: {
-      type: "array", description: "The apps something came from, the most interrupting first.",
-      items: { type: "object", required: ["app", "interrupted", "quiet"], properties: { app: { type: "string" }, interrupted: interruptedCount, quiet: quietCount } },
+      type: "array",
+      description: "The apps something came from, the most interrupting first.",
+      items: {
+        type: "object",
+        required: ["app", "interrupted", "quiet"],
+        properties: { app: { type: "string" }, interrupted: interruptedCount, quiet: quietCount },
+      },
     },
     suggestion: {
-      type: "object", required: ["kind", "app", "interrupted", "ignored"],
-      description: "The kind that interrupted most and was mostly left alone. notifications.attention.mutekind sends it to the list only. Absent when nothing stands out.",
-      properties: { kind: { type: "string" }, app: { type: "string" }, interrupted: interruptedCount, ignored: { type: "integer", description: "Of these, how many were neither opened, read nor acted on." } },
+      type: "object",
+      required: ["kind", "app", "interrupted", "ignored"],
+      description:
+        "The kind that interrupted most and was mostly left alone. notifications.attention.mutekind sends it to the list only. Absent when nothing stands out.",
+      properties: {
+        kind: { type: "string" },
+        app: { type: "string" },
+        interrupted: interruptedCount,
+        ignored: { type: "integer", description: "Of these, how many were neither opened, read nor acted on." },
+      },
     },
   },
 };
@@ -583,9 +643,25 @@ export const attentionItemViewSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   required: [
-    "id", "workspaceId", "userId", "app", "category", "kind", "title",
-    "level", "baseLevel", "decision", "state", "actions", "requiresDetailReview",
-    "evidence", "secondLevelLinks", "canUndo", "escalatedCount", "at", "updatedAt",
+    "id",
+    "workspaceId",
+    "userId",
+    "app",
+    "category",
+    "kind",
+    "title",
+    "level",
+    "baseLevel",
+    "decision",
+    "state",
+    "actions",
+    "requiresDetailReview",
+    "evidence",
+    "secondLevelLinks",
+    "canUndo",
+    "escalatedCount",
+    "at",
+    "updatedAt",
   ],
   properties: {
     id: { type: "string" },
@@ -597,15 +673,26 @@ export const attentionItemViewSchema: JsonSchema = {
     title: { type: "string" },
     body: { type: "string" },
     link: { type: "string" },
-    resource: { type: "object", required: ["type", "id"], properties: { type: { type: "string" }, id: { type: "string" } } },
-    actor: { type: "object", required: ["id", "name"], properties: { id: { type: "string" }, name: { type: "string" }, picture: { type: "string" } } },
+    resource: {
+      type: "object",
+      required: ["type", "id"],
+      properties: { type: { type: "string" }, id: { type: "string" } },
+    },
+    actor: {
+      type: "object",
+      required: ["id", "name"],
+      properties: { id: { type: "string" }, name: { type: "string" }, picture: { type: "string" } },
+    },
     personalAgent: {
       type: "object",
       required: ["id", "name", "state"],
       properties: {
         id: { type: "string" },
         name: { type: "string" },
-        face: { type: "object", properties: { shape: { type: "string" }, color: { type: "string" }, eyes: { type: "string" } } },
+        face: {
+          type: "object",
+          properties: { shape: { type: "string" }, color: { type: "string" }, eyes: { type: "string" } },
+        },
         state: { type: "string", enum: ["waiting", "done", "blocked"] },
       },
     },
@@ -657,48 +744,64 @@ export const attentionEvents: EventDefinition[] = [
     type: "notifications.attention.updated",
     version: 1,
     resource: "notifications.inbox",
-    description: "An attention item changed state (presented, seen, decided, snoozed, dismissed, expired, or collapsed) so Bell, Card, and Detail Panel stay synchronized live.",
-    data: eventObj({
-      itemId: { type: "string", description: "Attention item id (matches notification id)." },
-      state: { type: "string", enum: [...attentionStates] },
-      level: { type: "string", enum: [...attentionLevels] },
-      via: { type: "string", enum: [...attentionDecidedVias] },
-      action: { type: "string" },
-    }, ["itemId", "state", "level"]),
+    description:
+      "An attention item changed state (presented, seen, decided, snoozed, dismissed, expired, or collapsed) so Bell, Card, and Detail Panel stay synchronized live.",
+    data: eventObj(
+      {
+        itemId: { type: "string", description: "Attention item id (matches notification id)." },
+        state: { type: "string", enum: [...attentionStates] },
+        level: { type: "string", enum: [...attentionLevels] },
+        via: { type: "string", enum: [...attentionDecidedVias] },
+        action: { type: "string" },
+      },
+      ["itemId", "state", "level"],
+    ),
   },
   {
     type: "notifications.attention.escalated",
     version: 1,
     resource: "notifications.inbox",
-    description: "An unhandled P0 attention item passed its escalation timeout and either re-pushed to phones or escalated to a delegate.",
-    data: eventObj({
-      itemId: { type: "string" },
-      step: { type: "string", enum: ["phone_repush", "delegate"] },
-      escalatedCount: { type: "integer", minimum: 1 },
-      delegateUserId: { type: "string" },
-    }, ["itemId", "step", "escalatedCount"]),
+    description:
+      "An unhandled P0 attention item passed its escalation timeout and either re-pushed to phones or escalated to a delegate.",
+    data: eventObj(
+      {
+        itemId: { type: "string" },
+        step: { type: "string", enum: ["phone_repush", "delegate"] },
+        escalatedCount: { type: "integer", minimum: 1 },
+        delegateUserId: { type: "string" },
+      },
+      ["itemId", "step", "escalatedCount"],
+    ),
   },
   {
     type: "notifications.attention.p0cap.breached",
     version: 1,
-    description: "An organization member exceeded the daily P0 interruption cap; intrusive popups were suppressed and administrators are alerted to tune P0 criteria.",
-    data: eventObj({
-      alertId: { type: "string" },
-      day: { type: "string" },
-      p0Count: { type: "integer", minimum: 1 },
-      cap: { type: "integer", minimum: 1 },
-      topKinds: { type: "array", items: { type: "string" } },
-    }, ["alertId", "day", "p0Count", "cap"]),
+    description:
+      "An organization member exceeded the daily P0 interruption cap; intrusive popups were suppressed and administrators are alerted to tune P0 criteria.",
+    data: eventObj(
+      {
+        alertId: { type: "string" },
+        day: { type: "string" },
+        p0Count: { type: "integer", minimum: 1 },
+        cap: { type: "integer", minimum: 1 },
+        topKinds: { type: "array", items: { type: "string" } },
+      },
+      ["alertId", "day", "p0Count", "cap"],
+    ),
   },
   {
     type: "notifications.attention.digest.created",
     version: 1,
     resource: "notifications.inbox",
-    description: "P3 informational items and collapsed unseen attention items were collected into a scheduled digest for the person.",
-    data: eventObj({
-      digestId: { type: "string" },
-      itemCount: { type: "integer", minimum: 1 },
-      mailed: { type: "boolean" },
-    }, ["digestId", "itemCount", "mailed"]),
+    description:
+      "P3 informational items and collapsed unseen attention items were collected into a scheduled digest for the person.",
+    data: eventObj(
+      {
+        digestId: { type: "string" },
+        itemCount: { type: "integer", minimum: 1 },
+        mailed: { type: "boolean" },
+      },
+      ["digestId", "itemCount", "mailed"],
+    ),
   },
 ];

@@ -8,7 +8,9 @@ import type { TransportChannel } from "@open-workspace/core/transport";
  * WORKSPACE_TRUSTED_PROXIES. Forwarded headers from untrusted peers are never believed.
  */
 
-export type TransportRequest = Pick<IncomingMessage, "headers"> & { socket?: Partial<IncomingMessage["socket"]> & { encrypted?: boolean } };
+export type TransportRequest = Pick<IncomingMessage, "headers"> & {
+  socket?: Partial<IncomingMessage["socket"]> & { encrypted?: boolean };
+};
 
 export interface RequestTransport {
   encrypted: boolean;
@@ -18,7 +20,9 @@ export interface RequestTransport {
 }
 
 export const principalTransport = Symbol("principal transport");
-export interface WithTransport { [principalTransport]?: RequestTransport }
+export interface WithTransport {
+  [principalTransport]?: RequestTransport;
+}
 
 /** Strips an IPv4-mapped IPv6 prefix (`::ffff:127.0.0.1` -> `127.0.0.1`) so IPv4 proxy rules match dual-stack sockets. */
 function normalizePeer(address: string): { ip: string; family: "ipv4" | "ipv6"; mappedIpv4?: string } | undefined {
@@ -44,7 +48,8 @@ export function parseTrustedProxies(entries: readonly string[]): (remoteAddress:
     const slash = entry.indexOf("/");
     if (slash === -1) {
       const parsed = normalizePeer(entry);
-      if (!parsed) throw new Error(`WORKSPACE_TRUSTED_PROXIES entry "${entry}" is not a valid IP address or CIDR range.`);
+      if (!parsed)
+        throw new Error(`WORKSPACE_TRUSTED_PROXIES entry "${entry}" is not a valid IP address or CIDR range.`);
       list.addAddress(parsed.ip, parsed.family);
       if (parsed.mappedIpv4) list.addAddress(parsed.mappedIpv4, "ipv4");
       continue;
@@ -75,9 +80,12 @@ export function parseTrustedProxies(entries: readonly string[]): (remoteAddress:
  * Inspects an HTTP request to determine whether it arrived over TLS directly, or over HTTPS through a trusted reverse
  * proxy. For multi-hop `X-Forwarded-Proto` values, the rightmost value is the hop the trusted proxy observed directly.
  */
-export function requestTransport(request: TransportRequest | undefined, trustedProxy: (remoteAddress: string | undefined) => boolean): RequestTransport {
+export function requestTransport(
+  request: TransportRequest | undefined,
+  trustedProxy: (remoteAddress: string | undefined) => boolean,
+): RequestTransport {
   if (!request) return { encrypted: false, via: "none" };
-  if (Boolean((request.socket as { encrypted?: boolean } | undefined)?.encrypted)) {
+  if ((request.socket as { encrypted?: boolean } | undefined)?.encrypted) {
     return { encrypted: true, via: "tls" };
   }
   if (!trustedProxy(request.socket?.remoteAddress)) {
@@ -85,7 +93,10 @@ export function requestTransport(request: TransportRequest | undefined, trustedP
   }
   const raw = request.headers["x-forwarded-proto"];
   const text = Array.isArray(raw) ? raw.join(",") : typeof raw === "string" ? raw : "";
-  const hops = text.split(",").map((part) => part.trim().toLowerCase()).filter(Boolean);
+  const hops = text
+    .split(",")
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean);
   const proto = hops.length ? hops[hops.length - 1] : "";
   return proto === "https" ? { encrypted: true, via: "trusted_proxy" } : { encrypted: false, via: "none" };
 }
@@ -117,7 +128,15 @@ export function clientIpAddress(
 }
 
 const OWN_NETWORKS = parseTrustedProxies([
-  "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "169.254.0.0/16", "100.64.0.0/10", "::1", "fc00::/7", "fe80::/10",
+  "10.0.0.0/8",
+  "172.16.0.0/12",
+  "192.168.0.0/16",
+  "127.0.0.0/8",
+  "169.254.0.0/16",
+  "100.64.0.0/10",
+  "::1",
+  "fc00::/7",
+  "fe80::/10",
 ]);
 
 /**
@@ -131,10 +150,15 @@ export function networkOf(address: string | undefined): string {
   if (OWN_NETWORKS(address)) return "own";
   if (parsed.family === "ipv4" || parsed.mappedIpv4) return parsed.mappedIpv4 ?? parsed.ip;
   const [head, tail] = parsed.ip.split("%")[0].split("::");
-  const numbers = (part: string | undefined) => part ? part.split(":").map((number) => Number.parseInt(number, 16)) : [];
+  const numbers = (part: string | undefined) =>
+    part ? part.split(":").map((number) => Number.parseInt(number, 16)) : [];
   const first = numbers(head);
-  if (tail !== undefined) first.push(...Array<number>(Math.max(0, 8 - first.length - numbers(tail).length)).fill(0), ...numbers(tail));
-  return `${first.slice(0, 4).map((number) => number.toString(16)).join(":")}::/64`;
+  if (tail !== undefined)
+    first.push(...Array<number>(Math.max(0, 8 - first.length - numbers(tail).length)).fill(0), ...numbers(tail));
+  return `${first
+    .slice(0, 4)
+    .map((number) => number.toString(16))
+    .join(":")}::/64`;
 }
 
 /**
@@ -220,8 +244,8 @@ export class BoundedRateLimiter {
 
   private maybeSweep(cutoff: number, nowMs: number): void {
     if (
-      nowMs - this.lastSweep > this.windowMs
-      || (this.buckets.size >= this.maxBuckets && nowMs - this.lastSweep >= this.sweepCooldownMs)
+      nowMs - this.lastSweep > this.windowMs ||
+      (this.buckets.size >= this.maxBuckets && nowMs - this.lastSweep >= this.sweepCooldownMs)
     ) {
       this.sweep(cutoff, nowMs);
     }

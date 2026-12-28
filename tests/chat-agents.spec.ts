@@ -1,11 +1,14 @@
-import { fork, type ChildProcess } from "node:child_process";
+import { fork } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { FlowDiscover } from "../modules/automation/contracts/ai.ts";
-import { chatRoute, type ConversationView } from "../modules/chat/contracts/index.ts";
+import { chatRoute } from "../modules/chat/contracts/index.ts";
+import type { ConversationView } from "../modules/chat/contracts/index.ts";
 
 /*
  * Chat drawer Agents section, borderless personal agent faces, borderless round composite badges for organization
@@ -30,7 +33,9 @@ test.beforeEach(async () => {
   exited = once(child, "exit");
   const [ready] = await Promise.race([
     once(child, "message"),
-    exited.then(() => { throw new Error("Chat fixture exited before listening"); }),
+    exited.then(() => {
+      throw new Error("Chat fixture exited before listening");
+    }),
   ]);
   ({ origin, sessions } = ready as { origin: string; sessions: Record<string, string> });
 });
@@ -59,12 +64,18 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ]) {
-  test(`Chat Agents section, borderless faces, round org badge, and hover-only ribbons at ${viewport.width}x${viewport.height}`, async ({ browser, page }) => {
+  test(`Chat Agents section, borderless faces, round org badge, and hover-only ribbons at ${viewport.width}x${viewport.height}`, async ({
+    browser,
+    page,
+  }) => {
     const admin = await browser.newPage({ viewport });
     const shotsDir = process.env.CHAT_AGENTS_SHOTS;
     try {
       await page.setViewportSize(viewport);
-      for (const [tab, id] of [[admin, "owner"], [page, "ada"]] as const) {
+      for (const [tab, id] of [
+        [admin, "owner"],
+        [page, "ada"],
+      ] as const) {
         await tab.context().addCookies([{ name: "ow_session", value: sessions[id], url: origin, httpOnly: true }]);
       }
 
@@ -89,11 +100,15 @@ for (const viewport of [
         name: "Product briefing",
         people: ["ada", "grace"],
       });
-      const { account } = await call<{ account: { id: string; version: number } }>(admin, "identity.serviceaccount.create", {
-        name: "Atlas",
-        purpose: "Answer product briefing questions",
-        responsible: "owner",
-      });
+      const { account } = await call<{ account: { id: string; version: number } }>(
+        admin,
+        "identity.serviceaccount.create",
+        {
+          name: "Atlas",
+          purpose: "Answer product briefing questions",
+          responsible: "owner",
+        },
+      );
       await call(admin, "identity.serviceaccount.update", {
         id: account.id,
         name: "Atlas",
@@ -113,7 +128,11 @@ for (const viewport of [
       }
       publication.with = { ...publication.with, conversation: room.id };
       const flow = await call<{ id: string; draftRevision: number }>(admin, "automation.flow.create", { definition });
-      await call(admin, "automation.flow.turnon", { id: flow.id, revision: flow.draftRevision, serviceAccount: account.id });
+      await call(admin, "automation.flow.turnon", {
+        id: flow.id,
+        revision: flow.draftRevision,
+        serviceAccount: account.id,
+      });
 
       // Ensure Ada's personal agent exists with a distinct name and shape.
       const myAgent = await call<{ id: string; version: number; name: string }>(page, "copilot.agent.get", {});
@@ -123,7 +142,9 @@ for (const viewport of [
         expectedVersion: myAgent.version,
       });
 
-      const homeEntries = await call<{ spaces: { conversation: string; address: string; name: string; space: string }[] }>(page, "chat.agent.home", {});
+      const homeEntries = await call<{
+        spaces: { conversation: string; address: string; name: string; space: string }[];
+      }>(page, "chat.agent.home", {});
       expect(homeEntries.spaces).toEqual([
         expect.objectContaining({ conversation: room.id, name: "Atlas", space: "Product briefing" }),
       ]);
@@ -144,7 +165,7 @@ for (const viewport of [
       const orderOk = await nav.evaluate((el) => {
         const agents = el.querySelector('section[data-section="agents"]');
         const direct = el.querySelector('section[data-section="direct"]');
-        return Boolean(agents && direct && (agents.compareDocumentPosition(direct) & Node.DOCUMENT_POSITION_FOLLOWING));
+        return Boolean(agents && direct && agents.compareDocumentPosition(direct) & Node.DOCUMENT_POSITION_FOLLOWING);
       });
       expect(orderOk).toBe(true);
 
@@ -237,7 +258,10 @@ for (const viewport of [
       if (viewport.width < 900) {
         await page.getByRole("button", { name: "Main menu" }).click();
       }
-      await expect(nav.locator('section[data-section="agents"] .ch-section-toggle')).toHaveAttribute("aria-expanded", "false");
+      await expect(nav.locator('section[data-section="agents"] .ch-section-toggle')).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
       await nav.locator('section[data-section="agents"] .ch-section-toggle').click();
       await expect(nav.locator('section[data-section="agents"] a[data-agent="organization"]')).toBeVisible();
 

@@ -1,6 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
-import { expandAdmin, openAdminPage } from "./support/admin";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
+import { expandAdmin, openAdminPage } from "./support/admin";
 
 /*
  * Organizations in a workspace with accounts (decision 0020), on the second workspace server playwright.config.ts
@@ -22,11 +23,19 @@ async function signInAs(page: Page, person: string) {
 
 const session = (page: Page) => page.request.get(api("session")).then((response) => response.json());
 
-interface Summary { id: string; name: string; role: string }
+interface Summary {
+  id: string;
+  name: string;
+  role: string;
+}
 
 let accounts: Page[];
-test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Ada Lovelace", "Katherine Johnson"); });
-test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+test.beforeAll(async ({ browser }) => {
+  accounts = await prepareAccounts(browser, "Ada Lovelace", "Katherine Johnson");
+});
+test.afterAll(async () => {
+  await closeAccounts(accounts ?? []);
+});
 
 test("Admin organization records, directory settings and access review fit the available panel", async () => {
   const [admin] = accounts;
@@ -39,9 +48,19 @@ test("Admin organization records, directory settings and access review fit the a
     await expect(admin.locator(selector).first()).toBeVisible();
     for (const width of [1024, 768, 320]) {
       await admin.setViewportSize({ width, height: 844 });
-      const content = admin.locator(".ad-main, .og-table-wrap, .ad-setting, .og-orgchart-controls").filter({ visible: true });
+      const content = admin
+        .locator(".ad-main, .og-table-wrap, .ad-setting, .og-orgchart-controls")
+        .filter({ visible: true });
       // Wait for the responsive shell to switch layouts after a viewport change.
-      await expect.poll(() => content.evaluateAll(nodes => nodes.length > 0 && nodes.every(node => node.scrollWidth <= node.clientWidth + 1)), { message: `${route} at ${width}px` }).toBe(true);
+      await expect
+        .poll(
+          () =>
+            content.evaluateAll(
+              (nodes) => nodes.length > 0 && nodes.every((node) => node.scrollWidth <= node.clientWidth + 1),
+            ),
+          { message: `${route} at ${width}px` },
+        )
+        .toBe(true);
     }
   }
   await admin.setViewportSize({ width: 1440, height: 900 });
@@ -65,7 +84,7 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     // she is in none of the organizations an earlier run made, nor invited to one.
     // Only visit Katherine's organizations. Other fixtures include HTTPS-only organizations.
     const katherine = await session(katherinePage);
-    const affected = new Set((katherine.workspaces as Summary[]).map(each => each.id));
+    const affected = new Set((katherine.workspaces as Summary[]).map((each) => each.id));
     for (const invitation of katherine.invitations) affected.add(invitation.workspace);
     for (const id of affected) {
       await workIn(hedyPage, id);
@@ -73,7 +92,8 @@ test("a deployment's administrator makes an organization, and its owner runs it 
       const her = members.find((member) => member.email === "katherine@example.com");
       if (her) await call(hedyPage, "organization.member.remove", { userId: her.userId });
       for (const invitation of await call<{ id: string; email: string }[]>(hedyPage, "organization.invitation.list")) {
-        if (invitation.email === "katherine@example.com") await call(hedyPage, "organization.invitation.revoke", { id: invitation.id });
+        if (invitation.email === "katherine@example.com")
+          await call(hedyPage, "organization.invitation.revoke", { id: invitation.id });
       }
     }
     await workIn(hedyPage, "default");
@@ -99,8 +119,12 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await dialog.getByLabel("Invite an owner (optional)").fill("ada@example.com");
     await dialog.getByRole("button", { name: "Create" }).click();
     await expect(dialog).toHaveCount(0);
-    await expect(hedyPage.getByRole("table", { name: "Organizations" }).getByRole("row", { name: new RegExp(name) })).toBeVisible();
-    const made = (await call<Summary[]>(hedyPage, "organization.organization.list")).find((each) => each.name === name)!;
+    await expect(
+      hedyPage.getByRole("table", { name: "Organizations" }).getByRole("row", { name: new RegExp(name) }),
+    ).toBeVisible();
+    const made = (await call<Summary[]>(hedyPage, "organization.organization.list")).find(
+      (each) => each.name === name,
+    )!;
 
     // Keep the console in the selected organization even when its members have active projects.
     const switcher = hedyPage.locator(".ad-org");
@@ -116,7 +140,9 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await expect(hedyPage).toHaveURL(`${PAGE}/#/admin`);
     await expect(switcher.locator("summary")).toContainText(name);
     await expect.poll(async () => (await session(hedyPage)).principal.workspace.id).toBe(made.id);
-    const project = await call<{ id: string }>(hedyPage, "projects.project.create", { title: "Organization launch plan" });
+    const project = await call<{ id: string }>(hedyPage, "projects.project.create", {
+      title: "Organization launch plan",
+    });
     try {
       await hedyPage.reload();
       await expect(switcher.locator("summary")).toContainText(name);
@@ -135,9 +161,16 @@ test("a deployment's administrator makes an organization, and its owner runs it 
       await hedyPage.setViewportSize({ width: 1440, height: 900 });
     }
     // The inviter already has the native document open in the organization the partner is about to enter.
-    const shared = await call<{ id: string }>(hedyPage, "office.document.create", { kind: "doc", name: "Partner field notes" });
+    const shared = await call<{ id: string }>(hedyPage, "office.document.create", {
+      kind: "doc",
+      name: "Partner field notes",
+    });
     await call(hedyPage, "drive.access.grant", { id: shared.id, subject: { kind: "members" }, role: "viewer" });
-    await call(hedyPage, "organization.invitation.create", { email: "ada@example.com", role: "owner", destination: { type: "drive.file", id: shared.id } });
+    await call(hedyPage, "organization.invitation.create", {
+      email: "ada@example.com",
+      role: "owner",
+      destination: { type: "drive.file", id: shared.id },
+    });
     const address = `${PAGE}/#/file/${encodeURIComponent(shared.id)}`;
     await hedyPage.goto(address);
     await expect(hedyPage.locator("canvas:visible").first()).toBeVisible({ timeout: 60_000 });
@@ -147,9 +180,18 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await expect(adaPage.locator(".account-organization")).toHaveText("My organization");
     const invitation = adaPage.getByRole("group", { name: `Invitation to ${name}` });
     await expect(invitation).toContainText(`Hedy Lamarr invited you to join ${name}.`);
-    await test.info().attach("join-partner-arrival", { body: JSON.stringify(await invitation.getByRole("button", { name: "Join" }).boundingBox()), contentType: "application/json" });
-    await test.info().attach("before-partner-arrival", { body: await invitation.screenshot(), contentType: "image/png" });
-    await adaPage.evaluate(() => window.addEventListener("hashchange", () => sessionStorage.setItem("partner-previous-page", location.hash), { once: true }));
+    await test.info().attach("join-partner-arrival", {
+      body: JSON.stringify(await invitation.getByRole("button", { name: "Join" }).boundingBox()),
+      contentType: "application/json",
+    });
+    await test
+      .info()
+      .attach("before-partner-arrival", { body: await invitation.screenshot(), contentType: "image/png" });
+    await adaPage.evaluate(() =>
+      window.addEventListener("hashchange", () => sessionStorage.setItem("partner-previous-page", location.hash), {
+        once: true,
+      }),
+    );
     await invitation.getByRole("button", { name: "Join" }).click();
     await expect(adaPage).toHaveURL(address);
     await expect(adaPage).toHaveTitle(/Partner field notes/);
@@ -158,19 +200,32 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await test.info().attach("after-partner-arrival", { body: await adaPage.screenshot(), contentType: "image/png" });
     await workIn(hedyPage, "default");
     await adaPage.goto(`${PAGE}/#/`);
-    await expect.poll(async () => (await session(adaPage)).principal.workspace).toEqual({ id: made.id, name, role: "owner" });
+    await expect
+      .poll(async () => (await session(adaPage)).principal.workspace)
+      .toEqual({ id: made.id, name, role: "owner" });
     await expect(account(adaPage, "Ada Lovelace")).toBeVisible();
     expect((await session(adaPage)).principal.scopes).not.toContain("admin");
 
     // She owns it, so Admin is in her launcher; the deployment's organizations are not in her console.
     await adaPage.getByLabel("Apps").click();
-    [adaPage] = await Promise.all([owner.waitForEvent("popup"), owner.locator(".apps-card").getByRole("link", { name: "Admin", exact: true }).click()]);
+    [adaPage] = await Promise.all([
+      owner.waitForEvent("popup"),
+      owner.locator(".apps-card").getByRole("link", { name: "Admin", exact: true }).click(),
+    ]);
     const navigation = await expandAdmin(adaPage, "Directory");
     await expect(navigation.getByRole("link", { name: "Users", exact: true })).toBeVisible();
     await expect(navigation.locator(".ad-org")).toContainText("Organization administrator");
-    await expect(navigation.getByRole("link", { name: "Manage all organizations", includeHidden: true })).toHaveCount(0);
-    await expect(navigation.getByRole("link", { name: "Organizations", exact: true, includeHidden: true })).toHaveCount(0);
-    expect((await adaPage.request.post(api("capabilities/organization.organization.create"), { data: { name: "Not hers" } })).status()).toBe(403);
+    await expect(navigation.getByRole("link", { name: "Manage all organizations", includeHidden: true })).toHaveCount(
+      0,
+    );
+    await expect(navigation.getByRole("link", { name: "Organizations", exact: true, includeHidden: true })).toHaveCount(
+      0,
+    );
+    expect(
+      (
+        await adaPage.request.post(api("capabilities/organization.organization.create"), { data: { name: "Not hers" } })
+      ).status(),
+    ).toBe(403);
 
     // Directory › Users: Hedy and Ada own it. Ada invites Katherine as a member.
     await navigation.getByRole("link", { name: "Users", exact: true }).click();
@@ -180,9 +235,14 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await adaPage.getByRole("button", { name: "Invite new user" }).click();
     await adaPage.getByRole("dialog").getByLabel("Email", { exact: true }).fill("katherine@example.com");
     // This server also keeps accounts of its own, so a link is offered first (K7); Katherine signs in by the directory.
-    await adaPage.getByRole("dialog").getByRole("checkbox", { name: "Create a link to share instead of sending an email" }).uncheck();
+    await adaPage
+      .getByRole("dialog")
+      .getByRole("checkbox", { name: "Create a link to share instead of sending an email" })
+      .uncheck();
     await adaPage.getByRole("dialog").getByRole("button", { name: "Send invitation" }).click();
-    await expect(adaPage.getByRole("table", { name: "Invitations" }).getByRole("row", { name: /katherine@example\.com/ })).toContainText("Member");
+    await expect(
+      adaPage.getByRole("table", { name: "Invitations" }).getByRole("row", { name: /katherine@example\.com/ }),
+    ).toContainText("Member");
 
     // Directory › Groups: a group with Hedy in it.
     await navigation.getByRole("link", { name: "Groups", exact: true }).click();
@@ -193,8 +253,13 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await expect(adaPage.getByText("This group has no members yet.")).toBeVisible();
     // The shared people picker (PE1): typing narrows the directory, and picking adds at once.
     await adaPage.getByRole("combobox", { name: "Who to add" }).fill("he");
-    await adaPage.getByRole("listbox").getByRole("option", { name: /Hedy Lamarr/ }).click();
-    await expect(adaPage.getByRole("table", { name: "Members" }).getByRole("row", { name: /Hedy Lamarr/ })).toBeVisible();
+    await adaPage
+      .getByRole("listbox")
+      .getByRole("option", { name: /Hedy Lamarr/ })
+      .click();
+    await expect(
+      adaPage.getByRole("table", { name: "Members" }).getByRole("row", { name: /Hedy Lamarr/ }),
+    ).toBeVisible();
 
     // Account › Account settings: the organization's name, and who joins; everyone who signs in is not hers to choose.
     await openAdminPage(adaPage, "Account", "Account settings");
@@ -218,11 +283,24 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await expect(adaPage.getByRole("alert")).toContainText("was not found");
 
     // Files are made and saved in the new organization as anywhere (AT-01).
-    const doc = await adaPage.request.post(api("files"), { data: { kind: "doc", name: "Engine notes", parentId: null } }).then((response) => response.json());
-    expect((await adaPage.request.put(api(`files/${doc.id}/content`), { data: { content: { body: "Notes" }, preview: "Notes" } })).ok()).toBe(true);
-    expect(await adaPage.request.get(api(`files/${doc.id}/content`)).then((response) => response.json())).toEqual({ body: "Notes" });
+    const doc = await adaPage.request
+      .post(api("files"), { data: { kind: "doc", name: "Engine notes", parentId: null } })
+      .then((response) => response.json());
+    expect(
+      (
+        await adaPage.request.put(api(`files/${doc.id}/content`), {
+          data: { content: { body: "Notes" }, preview: "Notes" },
+        })
+      ).ok(),
+    ).toBe(true);
+    expect(await adaPage.request.get(api(`files/${doc.id}/content`)).then((response) => response.json())).toEqual({
+      body: "Notes",
+    });
 
-    await call(adaPage, "organization.invitation.create", { email: "katherine@example.com", destination: { type: "drive.file", id: doc.id } });
+    await call(adaPage, "organization.invitation.create", {
+      email: "katherine@example.com",
+      destination: { type: "drive.file", id: doc.id },
+    });
     // Katherine's page shows the invitation once it is there. She joins, as a member who administers nothing.
     await katherinePage.reload();
     const hers = katherinePage.getByRole("group", { name: `Invitation to ${name}` });
@@ -237,7 +315,13 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await katherinePage.getByLabel("Apps").click();
     await expect(katherinePage.locator(".apps-card").getByRole("link", { name: "Drive", exact: true })).toBeVisible();
     await expect(katherinePage.locator(".apps-card").getByRole("link", { name: "Admin", exact: true })).toHaveCount(0);
-    expect((await katherinePage.request.post(api("capabilities/organization.invitation.create"), { data: { email: "someone@example.com" } })).status()).toBe(403);
+    expect(
+      (
+        await katherinePage.request.post(api("capabilities/organization.invitation.create"), {
+          data: { email: "someone@example.com" },
+        })
+      ).status(),
+    ).toBe(403);
 
     // Suspended in one organization, Katherine keeps the other (AT-04). Hedy invites her to the first one too;
     // the invitation waits for her answer, since she is signed in.
@@ -257,7 +341,9 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     const after = await session(katherinePage);
     expect(after.principal.workspace).toEqual({ id: "default", name: "My organization", role: "member" });
     expect((after.workspaces as Summary[]).map((each) => each.id)).not.toContain(made.id);
-    expect((await katherinePage.request.put(api("session/workspace"), { data: { workspace: made.id } })).status()).toBe(403);
+    expect((await katherinePage.request.put(api("session/workspace"), { data: { workspace: made.id } })).status()).toBe(
+      403,
+    );
     expect((await katherinePage.request.get(api("files"))).status()).toBe(200);
     await row.getByRole("button", { name: /More actions for/ }).click();
     await adaPage.getByRole("menuitem", { name: "Reactivate" }).click();
@@ -266,7 +352,10 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     // Ada's other organization is a click away in the account menu. Nothing of the new one is reachable from
     // there, by its id either (AT-23).
     await account(adaPage, "Ada Lovelace").click();
-    await adaPage.getByRole("group", { name: "Organizations" }).getByRole("button", { name: "My organization" }).click();
+    await adaPage
+      .getByRole("group", { name: "Organizations" })
+      .getByRole("button", { name: "My organization" })
+      .click();
     await expect.poll(async () => (await session(adaPage)).principal.workspace.id).toBe("default");
     const there: { id: string }[] = await adaPage.request.get(api("files")).then((response) => response.json());
     expect(there.map((file) => file.id)).not.toContain(doc.id);
@@ -278,7 +367,9 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     expect(foreign.ok()).toBe(false);
     expect([foreign.status(), await foreign.json()]).toEqual([madeUp.status(), await madeUp.json()]);
     await workIn(adaPage, made.id);
-    expect(await adaPage.request.get(api(`files/${doc.id}/content`)).then((response) => response.json())).toEqual({ body: "Notes" });
+    expect(await adaPage.request.get(api(`files/${doc.id}/content`)).then((response) => response.json())).toEqual({
+      body: "Notes",
+    });
   } finally {
     if (adaPage !== owner) await adaPage.close();
     // Restore the first organization's admission policy for the next run.

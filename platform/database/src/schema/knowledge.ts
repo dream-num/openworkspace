@@ -30,8 +30,11 @@ const tables = (integer: string) => `
 `;
 
 export const knowledgeMigration: Migration = {
-  id: 164, name: "workspace passage index, indexing reservations and scope preferences",
-  sqlite: tables("INTEGER") + `
+  id: 164,
+  name: "workspace passage index, indexing reservations and scope preferences",
+  sqlite:
+    tables("INTEGER") +
+    `
     CREATE VIRTUAL TABLE knowledge_fts USING fts5(words, content='knowledge_passages', content_rowid='rowid');
     CREATE TRIGGER knowledge_text_insert AFTER INSERT ON knowledge_passages BEGIN
       INSERT INTO knowledge_fts(rowid, words) VALUES (new.rowid, new.words);
@@ -40,7 +43,9 @@ export const knowledgeMigration: Migration = {
       INSERT INTO knowledge_fts(knowledge_fts, rowid, words) VALUES('delete', old.rowid, old.words);
     END;
   `,
-  postgres: tables("BIGINT") + `CREATE INDEX knowledge_text_search ON knowledge_passages USING GIN (to_tsvector('simple',words));`,
+  postgres:
+    tables("BIGINT") +
+    `CREATE INDEX knowledge_text_search ON knowledge_passages USING GIN (to_tsvector('simple',words));`,
 };
 
 /*
@@ -73,14 +78,20 @@ const graph = `
 `;
 
 export const knowledgeGraphMigration: Migration = {
-  id: 167, name: "knowledge graph: entities, relations and the sources each relation was taken from", sqlite: graph, postgres: graph,
+  id: 167,
+  name: "knowledge graph: entities, relations and the sources each relation was taken from",
+  sqlite: graph,
+  postgres: graph,
 };
 const observations = `ALTER TABLE knowledge_provenance ADD COLUMN evidence TEXT;
   ALTER TABLE knowledge_resources ADD COLUMN extraction_revision TEXT;
   ALTER TABLE knowledge_resources ADD COLUMN extraction_generation BIGINT;
   ALTER TABLE knowledge_resources ADD COLUMN extracted_revision TEXT;`;
 export const knowledgeEvidenceMigration: Migration = {
-  id: 315, name: "revision-bound provenance for model observations", sqlite: observations, postgres: observations,
+  id: 315,
+  name: "revision-bound provenance for model observations",
+  sqlite: observations,
+  postgres: observations,
 };
 const ranking = `ALTER TABLE knowledge_resources ADD COLUMN search_version BIGINT NOT NULL DEFAULT 0;
   UPDATE knowledge_resources SET search_version=generation;
@@ -88,23 +99,41 @@ const ranking = `ALTER TABLE knowledge_resources ADD COLUMN search_version BIGIN
   CREATE TABLE knowledge_search_checkpoints (
     workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id), target TEXT NOT NULL, version BIGINT NOT NULL, resource_key TEXT NOT NULL
   );`;
-export const knowledgeSearchMigration: Migration = { id: 319, name: "optional external ranking synchronization checkpoints", sqlite: ranking, postgres: ranking };
+export const knowledgeSearchMigration: Migration = {
+  id: 319,
+  name: "optional external ranking synchronization checkpoints",
+  sqlite: ranking,
+  postgres: ranking,
+};
 
 const corrections = `CREATE TABLE knowledge_expertise_exclusions (
   workspace_id TEXT NOT NULL REFERENCES workspaces(id), person TEXT NOT NULL, relation_id TEXT NOT NULL,
   PRIMARY KEY(workspace_id,relation_id,person)
 );`;
 export const knowledgeExpertiseMigration: Migration = {
-  id: 318, name: "personal exclusions from evidence-backed expertise suggestions", sqlite: corrections, postgres: corrections,
+  id: 318,
+  name: "personal exclusions from evidence-backed expertise suggestions",
+  sqlite: corrections,
+  postgres: corrections,
 };
-export const knowledgeGraphTables = ["knowledge_entities", "knowledge_relations", "knowledge_provenance", "knowledge_expertise_exclusions", "knowledge_search_checkpoints", "knowledge_search_targets"] as const;
+export const knowledgeGraphTables = [
+  "knowledge_entities",
+  "knowledge_relations",
+  "knowledge_provenance",
+  "knowledge_expertise_exclusions",
+  "knowledge_search_checkpoints",
+  "knowledge_search_targets",
+] as const;
 
 const ontologyVersions = `CREATE TABLE knowledge_ontology_versions (
   workspace_id TEXT NOT NULL REFERENCES workspaces(id), revision INTEGER NOT NULL, published INTEGER NOT NULL,
   document TEXT NOT NULL, PRIMARY KEY(workspace_id,revision)
 );`;
 export const knowledgeOntologyMigration: Migration = {
-  id: 310, name: "organization ontology drafts and preserved published mappings", sqlite: ontologyVersions, postgres: ontologyVersions,
+  id: 310,
+  name: "organization ontology drafts and preserved published mappings",
+  sqlite: ontologyVersions,
+  postgres: ontologyVersions,
 };
 
 const ocrOperations = `CREATE TABLE knowledge_ocr_operations (
@@ -113,7 +142,10 @@ const ocrOperations = `CREATE TABLE knowledge_ocr_operations (
 );
 CREATE INDEX knowledge_ocr_expiry ON knowledge_ocr_operations(claimed_until);`;
 export const knowledgeOcrMigration: Migration = {
-  id: 325, name: "resume the configured OCR operation for an immutable upload revision", sqlite: ocrOperations, postgres: ocrOperations,
+  id: 325,
+  name: "resume the configured OCR operation for an immutable upload revision",
+  sqlite: ocrOperations,
+  postgres: ocrOperations,
 };
 
 const notebooks = (integer: string) => `
@@ -163,7 +195,13 @@ const notebooks = (integer: string) => `
   CREATE INDEX knowledge_notebook_notes_notebook ON knowledge_notebook_notes(workspace_id, notebook_id, created_at DESC);
 `;
 export const knowledgeNotebookMigration: Migration = {
-  id: 565, name: "research notebooks with selected sources and saved cited notes",
-  sqlite: notebooks("INTEGER"), postgres: notebooks("BIGINT"),
+  id: 565,
+  name: "research notebooks with selected sources and saved cited notes",
+  sqlite: notebooks("INTEGER"),
+  postgres: notebooks("BIGINT"),
 };
-export const knowledgeNotebookTables = ["knowledge_notebooks", "knowledge_notebook_sources", "knowledge_notebook_notes"] as const;
+export const knowledgeNotebookTables = [
+  "knowledge_notebooks",
+  "knowledge_notebook_sources",
+  "knowledge_notebook_notes",
+] as const;

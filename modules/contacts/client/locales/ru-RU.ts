@@ -7,7 +7,8 @@ export default {
   "contacts.address": "Строки адреса",
   "contacts.admin.allOrg": "Вся организация",
   "contacts.admin.ask": "Спросить моего секретаря",
-  "contacts.admin.askPrompt": "Помоги мне упорядочить общие внешние контакты. Запроси список и уточни, кому он будет виден. Проверь дубликаты и покажи предварительный результат. Ничего не добавляй без моего подтверждения.",
+  "contacts.admin.askPrompt":
+    "Помоги мне упорядочить общие внешние контакты. Запроси список и уточни, кому он будет виден. Проверь дубликаты и покажи предварительный результат. Ничего не добавляй без моего подтверждения.",
   "contacts.admin.contacts.external.name": "Контакты",
   "contacts.admin.create": "Добавить внешний контакт",
   "contacts.admin.csv": "Импорт CSV",
@@ -17,15 +18,18 @@ export default {
   "contacts.admin.csvDone": "Добавлено контактов: {count}. Пропущено дубликатов: {duplicates}.",
   "contacts.admin.csvFile": "Файл CSV",
   "contacts.admin.csvInvalid": "Проверьте заголовки CSV, данные контактов и размер файла, затем повторите попытку.",
-  "contacts.admin.csvLimit": "Выберите CSV-файл из Google Контактов или Outlook размером до 512 КиБ и не более чем с 500 контактами. Перед импортом проверьте, кому будут видны контакты.",
+  "contacts.admin.csvLimit":
+    "Выберите CSV-файл из Google Контактов или Outlook размером до 512 КиБ и не более чем с 500 контактами. Перед импортом проверьте, кому будут видны контакты.",
   "contacts.admin.csvPreview": "Предпросмотр импорта",
-  "contacts.admin.csvSummary": "К добавлению: {count}. Будет пропущено дубликатов: {duplicates}. Показано до пяти записей.",
+  "contacts.admin.csvSummary":
+    "К добавлению: {count}. Будет пропущено дубликатов: {duplicates}. Показано до пяти записей.",
   "contacts.admin.delete": "Удалить внешний контакт",
   "contacts.admin.deleteConfirm": "Удалить общий внешний контакт «{name}»?",
   "contacts.admin.deleted": "Общий внешний контакт удалён.",
   "contacts.admin.departments": "Отделы с доступом (не выбирайте ничего для всей организации)",
   "contacts.admin.edit": "Изменить внешний контакт",
-  "contacts.admin.lead": "Управляйте внешними контактами (поставщиками, партнёрами и клиентами), доступными всей организации в PeoplePicker и Контактах.",
+  "contacts.admin.lead":
+    "Управляйте внешними контактами (поставщиками, партнёрами и клиентами), доступными всей организации в PeoplePicker и Контактах.",
   "contacts.admin.moreContacts": "Загрузить ещё контакты",
   "contacts.admin.saved": "Общий внешний контакт сохранён.",
   "contacts.admin.title": "Общие внешние контакты",
@@ -38,7 +42,8 @@ export default {
   "contacts.cancel": "Отмена",
   "contacts.carddav.copied": "URL скопирован",
   "contacts.carddav.copy": "Копировать URL",
-  "contacts.carddav.lead": "Подключите Контакты Apple, Thunderbird или DAVx⁵ для Android, чтобы синхронизировать личные контакты.",
+  "contacts.carddav.lead":
+    "Подключите Контакты Apple, Thunderbird или DAVx⁵ для Android, чтобы синхронизировать личные контакты.",
   "contacts.carddav.title": "Синхронизация CardDAV",
   "contacts.carddav.url": "URL сервера CardDAV",
   "contacts.carddavSource": "CardDAV",
@@ -113,7 +118,8 @@ export default {
   "contacts.importFormatCsv": "Google / Outlook CSV",
   "contacts.importFormatVcard": "vCard (.vcf)",
   "contacts.imported": "Импортировано: {created}. Уже в контактах: {existing}.",
-  "contacts.importedCsv": "Импортировано из CSV: {created}. Уже в контактах: {existing}. Создано ярлыков: {labelsCreated}.",
+  "contacts.importedCsv":
+    "Импортировано из CSV: {created}. Уже в контактах: {existing}. Создано ярлыков: {labelsCreated}.",
   "contacts.jobTitle": "Должность",
   "contacts.keepEditing": "Продолжить редактирование",
   "contacts.labels.assign": "Ярлыки",
@@ -132,7 +138,8 @@ export default {
   "contacts.match": "Совпадающие поля: {fields}",
   "contacts.merge": "Объединить контакты",
   "contacts.mergeAll": "Объединить всё",
-  "contacts.mergeConfirm": "Оставить запись {name} и объединить с ней {duplicate}? Данные и источники обоих контактов сохранятся.",
+  "contacts.mergeConfirm":
+    "Оставить запись {name} и объединить с ней {duplicate}? Данные и источники обоих контактов сохранятся.",
   "contacts.mergeFix.empty": "Повторяющихся контактов не найдено.",
   "contacts.mergeFix.merge": "Объединить",
   "contacts.mergeFix.title": "Объединить и исправить",
@@ -195,11 +202,12 @@ export default {
   "contacts.title": "Мои контакты",
   "contacts.titleCompany": "Должность и компания",
   "contacts.trash": "Корзина",
-  "contacts.trashConfirm": "Переместить выбранные контакты ({count}) в корзину? Их можно восстановить в течение 30 дней.",
+  "contacts.trashConfirm":
+    "Переместить выбранные контакты ({count}) в корзину? Их можно восстановить в течение 30 дней.",
   "contacts.trashEmpty": "Корзина пуста",
   "contacts.unavailable": "Для этого действия нужны включённая служба и доступный получатель.",
   "contacts.undo": "Отменить",
   "contacts.vcard": "Импортированная vCard",
   "contacts.video": "Видео",
-  "contacts.year": "Год (необязательно)"
+  "contacts.year": "Год (необязательно)",
 };

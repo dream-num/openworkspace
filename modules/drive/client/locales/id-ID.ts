@@ -4,7 +4,8 @@ export default {
   "drive.approvals.category": "Kategori bisnis",
   "drive.approvals.unclassified": "Tanpa kategori",
   "drive.approvals.categoryLabel": "Kategori bisnis · {name}",
-  "drive.approvals.categoriesUnavailable": "Kategori tidak dapat dimuat. Anda tetap dapat meminta persetujuan tanpa kategori.",
+  "drive.approvals.categoriesUnavailable":
+    "Kategori tidak dapat dimuat. Anda tetap dapat meminta persetujuan tanpa kategori.",
   "drive.review.fitContent": "Sesuaikan dengan konten",
   "drive.review.nextSlide": "Slide berikutnya",
   "drive.review.previousSlide": "Slide sebelumnya",
@@ -42,7 +43,8 @@ export default {
   "drive.setup.samplesCreate": "Buat file contoh",
   "drive.setup.samplesCreating": "Membuat file…",
   "drive.setup.sampleGuide": "Dokumen panduan awal",
-  "drive.setup.sampleSnapshot": "Daftar periksa ini adalah snapshot. Server ini tidak dapat memeriksa siapa yang dapat melihatnya saat menyimpan pembaruan.",
+  "drive.setup.sampleSnapshot":
+    "Daftar periksa ini adalah snapshot. Server ini tidak dapat memeriksa siapa yang dapat melihatnya saat menyimpan pembaruan.",
   "drive.setup.samplePaused": "Pembaruan otomatis daftar periksa ini dijeda.",
   "drive.setup.sampleAdminSteps": "Lihat langkah saat ini di Admin",
   "drive.setup.sampleChecklist": "Sheet daftar periksa penyiapan",
@@ -69,7 +71,8 @@ export default {
   "drive.adminFiles.choosePerson": "Pilih orang",
   "drive.adminFiles.created": "Dibuat",
   "drive.adminFiles.details": "Tentang file",
-  "drive.adminFiles.detailsLead": "Lihat informasi file dan siapa yang memiliki akses. Isinya tidak ditampilkan dan mengelola file tidak memberi Anda akses ke isinya.",
+  "drive.adminFiles.detailsLead":
+    "Lihat informasi file dan siapa yang memiliki akses. Isinya tidak ditampilkan dan mengelola file tidak memberi Anda akses ke isinya.",
   "drive.adminFiles.everyone": "Semua orang di organisasi",
   "drive.adminFiles.excludedBy.drive": "tidak diizinkan oleh drive bersama",
   "drive.adminFiles.excludedBy.folder": "tidak diizinkan oleh folder",
@@ -81,7 +84,8 @@ export default {
   "drive.adminFiles.from.policy": "Kebijakan organisasi Anda",
   "drive.adminFiles.fromFolder": "Folder induk",
   "drive.adminFiles.inTrash": "Di sampah",
-  "drive.adminFiles.lead": "Temukan file, folder, atau drive bersama organisasi Anda siapa pun pemiliknya. Tanpa membukanya, Anda dapat melihat siapa yang memiliki akses dan setelannya, mengubah serta mengunci setelan, menghapus akses orang lain, dan mengalihkan kepemilikan. Hal yang Anda lihat dan ubah dicatat dalam log audit.",
+  "drive.adminFiles.lead":
+    "Temukan file, folder, atau drive bersama organisasi Anda siapa pun pemiliknya. Tanpa membukanya, Anda dapat melihat siapa yang memiliki akses dan setelannya, mengubah serta mengunci setelan, menghapus akses orang lain, dan mengalihkan kepemilikan. Hal yang Anda lihat dan ubah dicatat dalam log audit.",
   "drive.adminFiles.location": "Lokasi",
   "drive.adminFiles.lock": "Kunci",
   "drive.adminFiles.lockName": "Kunci “{setting}”",
@@ -118,7 +122,8 @@ export default {
   "drive.adminFiles.top": "Di tingkat teratas file pemilik",
   "drive.adminFiles.transfer": "Transfer kepemilikan",
   "drive.adminFiles.transferButton": "Transfer",
-  "drive.adminFiles.transferLead": "Untuk file yang pemiliknya keluar atau tidak bisa dihubungi. Pemilik baru menerima file dan pemilik lama tetap dapat mengedit selama masih menjadi anggota organisasi. Pemilik item di dalam folder tidak berubah.",
+  "drive.adminFiles.transferLead":
+    "Untuk file yang pemiliknya keluar atau tidak bisa dihubungi. Pemilik baru menerima file dan pemilik lama tetap dapat mengedit selama masih menjadi anggota organisasi. Pemilik item di dalam folder tidak berubah.",
   "drive.adminFiles.type": "Jenis",
   "drive.adminFiles.unlock": "Buka kunci",
   "drive.adminFiles.value": "Diizinkan untuk",
@@ -160,7 +165,8 @@ export default {
   "drive.filterDrivesByName": "Filter menurut nama",
   "drive.fileUpload": "Upload file",
   "drive.fileUploaded": "File diupload",
-  "drive.filesAreStoredInThisBrowser": "File disimpan di browser ini. Batasnya ditentukan oleh ruang yang diberikan browser kepada situs ini.",
+  "drive.filesAreStoredInThisBrowser":
+    "File disimpan di browser ini. Batasnya ditentukan oleh ruang yang diberikan browser kepada situs ini.",
   "drive.filesOthersShareAppearHere": "File dan folder yang dibagikan orang lain kepada Anda akan muncul di sini.",
   "drive.filesUploaded": "{count, number} file diupload",
   "drive.folder": "Folder",
@@ -174,7 +180,8 @@ export default {
   "drive.help": "Bantuan",
   "drive.itemsDeletedForever": "{count, number} item dihapus selamanya",
   "drive.itemsMoved": "{count, number} item dipindahkan",
-  "drive.itemsMovedToTheTrashAppear": "Item yang dipindahkan ke sampah muncul di sini sampai Anda menghapusnya selamanya.",
+  "drive.itemsMovedToTheTrashAppear":
+    "Item yang dipindahkan ke sampah muncul di sini sampai Anda menghapusnya selamanya.",
   "drive.itemsMovedToTrash": "{count, number} item dipindahkan ke sampah",
   "drive.itemsRestored": "{count, number} item dipulihkan",
   "drive.itemsStayInTheTrashUntil": "Item tetap di sampah sampai Anda menghapusnya selamanya.",
@@ -245,14 +252,16 @@ export default {
   "drive.askAccess.role.editor": "Edit",
   "drive.askAccess.message": "Pesan (opsional)",
   "drive.askAccess.ask": "Minta akses",
-  "drive.askAccess.asked": "Permintaan dikirim. Anda akan diberi tahu saat pihak yang berhak membagikan file membuat keputusan.",
+  "drive.askAccess.asked":
+    "Permintaan dikirim. Anda akan diberi tahu saat pihak yang berhak membagikan file membuat keputusan.",
   "drive.askAccess.follow": "Lihat permintaan Anda",
   "drive.askAccess.quorumProgress": "Disetujui oleh {approved} dari {required} pemberi persetujuan",
   "drive.askAccess.approvedBy": "Disetujui oleh",
   "drive.askAccess.nothing": "Tidak ada file di sini untuk dimintai akses.",
   "drive.askAccess.already": "Anda sudah memiliki akses. Muat ulang halaman untuk membuka file.",
   "drive.askAccess.failed": "Permintaan gagal dikirim. Coba lagi.",
-  "drive.sharingNeedsTheServer": "Berbagi memerlukan server ruang kerja. Hanya Anda yang dapat mengakses file di browser ini.",
+  "drive.sharingNeedsTheServer":
+    "Berbagi memerlukan server ruang kerja. Hanya Anda yang dapat mengakses file di browser ini.",
   "drive.notificationSettings": "Setelan notifikasi",
   "drive.notificationSettingsSaved": "Setelan notifikasi disimpan",
   "drive.someoneElse": "Orang lain",
@@ -323,7 +332,8 @@ export default {
   "drive.protected": "Dilindungi, hanya bisa dibuka di browser yang disetujui",
   "drive.askForThisBrowser": "Minta izin membuka di browser ini",
   "drive.protected.title": "File terlindungi",
-  "drive.protected.lead": "Konten drive bersama, folder, atau file yang dilindungi hanya bisa dibuka di browser yang disetujui pemberi persetujuan. Kunci keamanan atau kunci perangkat diperiksa ulang secara berkala. Aplikasi, agen, dan baris perintah tidak memiliki akses ke konten. Nama tetap terlihat di daftar.",
+  "drive.protected.lead":
+    "Konten drive bersama, folder, atau file yang dilindungi hanya bisa dibuka di browser yang disetujui pemberi persetujuan. Kunci keamanan atau kunci perangkat diperiksa ulang secara berkala. Aplikasi, agen, dan baris perintah tidak memiliki akses ke konten. Nama tetap terlihat di daftar.",
   "drive.protected.places": "Lokasi terlindungi",
   "drive.protected.place": "Drive bersama, folder, atau spreadsheet",
   "drive.protected.choose": "Pilih…",
@@ -388,7 +398,8 @@ export default {
   "drive.labels.fieldType.date": "Tanggal",
   "drive.labels.fieldType.boolean": "Ya / Tidak",
   "drive.labels.admin.title": "Label klasifikasi",
-  "drive.labels.admin.lead": "Tentukan label organisasi dan kolom dengan tipe tertentu agar anggota dapat menerapkannya ke file Drive dan menggunakannya sebagai filter.",
+  "drive.labels.admin.lead":
+    "Tentukan label organisasi dan kolom dengan tipe tertentu agar anggota dapat menerapkannya ke file Drive dan menggunakannya sebagai filter.",
   "drive.labels.admin.createHeading": "Label klasifikasi baru",
   "drive.labels.admin.editHeading": "Edit label klasifikasi",
   "drive.labels.admin.name": "Nama label",
@@ -433,7 +444,8 @@ export default {
   "drive.storage.appMail": "Email: {size}",
   "drive.storage.appChat": "Chat: {size}",
   "drive.storage.appMeet": "Rapat: {size}",
-  "drive.storage.poolSummary": "Penyimpanan bersama organisasi: {used} dari {total} terpakai oleh {seats} pengguna berlisensi.",
+  "drive.storage.poolSummary":
+    "Penyimpanan bersama organisasi: {used} dari {total} terpakai oleh {seats} pengguna berlisensi.",
   "drive.teamDrives.storageSummary": "{used} terpakai · {items} item",
   "drive.teamDrives.storageWithLimit": "{used} dari {limit} terpakai · {items} item",
   "drive.teamDrives.storageAndLimits": "Penyimpanan dan batas",
@@ -456,16 +468,19 @@ export default {
   "drive.space.title": "Penyimpanan",
   "drive.space.loading": "Memeriksa ruang yang digunakan file…",
   "drive.space.used": "File ini menggunakan {size}.",
-  "drive.space.usedWithUnused": "File ini menggunakan {size}, termasuk {unused} untuk gambar yang hanya digunakan pada versi lama.",
+  "drive.space.usedWithUnused":
+    "File ini menggunakan {size}, termasuk {unused} untuk gambar yang hanya digunakan pada versi lama.",
   "drive.space.notJudged": "Gambar yang masih digunakan belum dapat diperiksa sehingga ruang tidak dapat dikosongkan.",
-  "drive.space.waiting": "Sebanyak {size} yang baru ditambahkan belum muncul di file dan untuk sementara akan disimpan.",
+  "drive.space.waiting":
+    "Sebanyak {size} yang baru ditambahkan belum muncul di file dan untuk sementara akan disimpan.",
   "drive.space.free": "Kosongkan ruang",
   "drive.space.freeing": "Mengosongkan ruang…",
   "drive.space.freed": "{size} dikosongkan.",
   "drive.space.nothing": "Tidak ada ruang yang dikosongkan. File kini menggunakan semua gambar.",
   "drive.space.confirmTitle": "Kosongkan {size}?",
   "drive.space.confirmCurrent": "Konten saat ini tidak akan berubah.",
-  "drive.space.confirmVersions": "Gambar ini akan ditandai sebagai dihapus di versi lama, meskipun Anda memulihkan versi tersebut, mengurungkan penghapusan, atau menempelkan gambar yang sebelumnya dipotong.",
+  "drive.space.confirmVersions":
+    "Gambar ini akan ditandai sebagai dihapus di versi lama, meskipun Anda memulihkan versi tersebut, mengurungkan penghapusan, atau menempelkan gambar yang sebelumnya dipotong.",
   "drive.space.confirmForGood": "Tindakan ini tidak dapat diurungkan.",
   "drive.approvals.heading": "Persetujuan dan histori versi",
   "drive.approvals.requestAction": "Minta persetujuan",
@@ -529,7 +544,8 @@ export default {
   "drive.approvals.stamp": "Versi {version} disetujui oleh {names} pada {date}",
   "drive.approvals.changed": "File telah berubah. Tinjau versi terbaru sebelum memutuskan.",
   "drive.approvals.noManager": "Akun Anda tidak memiliki atasan aktif. Pilih pemberi persetujuan lain.",
-  "drive.approvals.noHead": "Tidak ada kepala departemen yang bisa menyetujui permintaan ini. Pilih pemberi persetujuan lain.",
+  "drive.approvals.noHead":
+    "Tidak ada kepala departemen yang bisa menyetujui permintaan ini. Pilih pemberi persetujuan lain.",
   "drive.approvals.emptyGroup": "Grup ini tidak memiliki pemberi persetujuan yang memenuhi syarat. Pilih grup lain.",
   "drive.approvals.memberEmail": "Alamat ini milik anggota. Pilih “Orang” lalu telusuri menurut nama atau email.",
   "drive.approvals.errorSelectGroup": "Pilih grup yang akan ditambahkan.",
@@ -578,7 +594,8 @@ export default {
   "drive.teamDrives.governance.addApproverPlaceholder": "Cari orang untuk ditambahkan sebagai pemberi persetujuan…",
   "drive.teamDrives.governance.removeApprover": "Hapus {name} dari daftar pemberi persetujuan",
   "drive.teamDrives.governance.requiredApprovals": "Persetujuan yang diperlukan (N)",
-  "drive.teamDrives.governance.accessQuorumHint": "Akses dibuka setelah {count, plural, other {# orang berbeda yang berwenang}} menyetujui.",
+  "drive.teamDrives.governance.accessQuorumHint":
+    "Akses dibuka setelah {count, plural, other {# orang berbeda yang berwenang}} menyetujui.",
   "drive.teamDrives.governance.allowCrossDepartment": "Izinkan permintaan akses antardepartemen",
   "drive.teamDrives.governance.allowCrossOrganization": "Izinkan permintaan akses antarorganisasi",
   "drive.teamDrives.governance.crossOrgGuestsHint": "Aktifkan juga “Izinkan tamu organisasi”.",
@@ -586,7 +603,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "Izinkan anggota mengirim draf untuk dipublikasikan",
   "drive.teamDrives.governance.publishApproverSource": "Sumber pemberi persetujuan publikasi",
   "drive.teamDrives.governance.publishRequiredApprovals": "Persetujuan publikasi yang diperlukan (N)",
-  "drive.teamDrives.governance.publishQuorumHint": "File dipublikasikan di drive bersama ini setelah {count, plural, other {# orang berbeda yang berwenang}} menyetujui.",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "File dipublikasikan di drive bersama ini setelah {count, plural, other {# orang berbeda yang berwenang}} menyetujui.",
   "drive.teamDrives.governance.defaultLabel": "Label klasifikasi default",
   "drive.teamDrives.governance.defaultLabelNone": "Tidak ada",
   "drive.teamDrives.governance.lockOnPublish": "Otomatis kunci file yang dipublikasikan sebagai hanya baca",
@@ -598,7 +616,8 @@ export default {
   "drive.publish.empty": "Saat ini tidak ada drive bersama yang menerima pengajuan publikasi terkontrol.",
   "drive.publish.targetDrive": "Drive bersama tujuan",
   "drive.publish.selectDrivePlaceholder": "Pilih drive bersama…",
-  "drive.publish.requiredApprovals": "Diperlukan persetujuan dari {count, plural, other {# orang berbeda}} sebelum publikasi.",
+  "drive.publish.requiredApprovals":
+    "Diperlukan persetujuan dari {count, plural, other {# orang berbeda}} sebelum publikasi.",
   "drive.publish.autoLockOn": "File yang dipublikasikan otomatis dikunci sebagai hanya baca.",
   "drive.publish.autoLockOff": "File yang dipublikasikan tetap dapat diedit sesuai izin drive.",
   "drive.publish.notEnabledHint": "Publikasi terkontrol dinonaktifkan di setelan tata kelola drive ini.",
@@ -615,7 +634,8 @@ export default {
   "drive.aiDisclosure.containsAi": "Berisi konten buatan AI",
   "drive.aiDisclosure.means": "File ini berisi metadata C2PA atau GB 45438 tentang asal konten buatan AI.",
   "drive.preview.originalBadge": "{format} · Asli · Hanya baca",
-  "drive.preview.originalTooltip": "Pratinjau hanya baca untuk file asli. Pengeditan membuat salinan kolaboratif terpisah tanpa mengubah file asli.",
+  "drive.preview.originalTooltip":
+    "Pratinjau hanya baca untuk file asli. Pengeditan membuat salinan kolaboratif terpisah tanpa mengubah file asli.",
   "drive.preview.edit": "Edit",
   "drive.preview.editWithApp": "Edit di {app}",
   "drive.preview.editOptions": "Aplikasi pengeditan lainnya",
@@ -626,7 +646,8 @@ export default {
   "drive.preview.openOriginal": "Pratinjau file asli (hanya baca)",
   "drive.preview.editAsCopy": "Edit di {app} (buat salinan)",
   "drive.copyDialog.title": "Buat salinan yang dapat diedit?",
-  "drive.copyDialog.body": "File asli “{name}” tidak berubah. Salinan yang dapat diedit akan dibuka di {app} pada tab baru.",
+  "drive.copyDialog.body":
+    "File asli “{name}” tidak berubah. Salinan yang dapat diedit akan dibuka di {app} pada tab baru.",
   "drive.copyDialog.nameLabel": "Nama salinan",
   "drive.copyDialog.appLabel": "Buka dengan",
   "drive.copyDialog.confirm": "Buat salinan dan edit",
@@ -707,14 +728,17 @@ export default {
   "drive.desk.sample.launch": "Presentasi peluncuran",
   "drive.desk.sample.person": "Mei Tan",
   "drive.desk.sample.report": "Laporan uji beban",
-  "drive.desk.sample.reportText": "Stabil pada 1.240 permintaan per detik, 18% di atas versi sebelumnya.\nHasil\nSiap dibuka sesuai rencana. Pada puncaknya 81% koneksi terpakai.",
+  "drive.desk.sample.reportText":
+    "Stabil pada 1.240 permintaan per detik, 18% di atas versi sebelumnya.\nHasil\nSiap dibuka sesuai rencana. Pada puncaknya 81% koneksi terpakai.",
   "drive.desk.sample.scope": "Cakupan rilis",
-  "drive.desk.sample.scopeText": "Rilis ini memuat tiga hal. Sisanya digeser ke Januari.\nYang masuk\nCheckout: ketiga cara bayar sudah berfungsi, hanya halaman pengembalian dana yang masih perlu teksnya.\nBeranda: judul sudah ditetapkan, gambar menunggu tim desain.\nCache offline: terbuka dalam 1,1 detik di jaringan lemah, turun dari 4,2.",
+  "drive.desk.sample.scopeText":
+    "Rilis ini memuat tiga hal. Sisanya digeser ke Januari.\nYang masuk\nCheckout: ketiga cara bayar sudah berfungsi, hanya halaman pengembalian dana yang masih perlu teksnya.\nBeranda: judul sudah ditetapkan, gambar menunggu tim desain.\nCache offline: terbuka dalam 1,1 detik di jaringan lemah, turun dari 4,2.",
   "drive.desk.sample.suppliers": "Pemasok",
   "drive.desk.sample.walk": "Penelusuran beranda",
   "drive.desk.star": "Beri bintang {name}",
   "drive.desk.unstar": "Hapus bintang {name}",
-  "drive.widget.recent.description": "File untuk dilanjutkan, atau file yang terakhir Anda kerjakan sebagai halaman yang bisa dibuka, diberi bintang, dan diganti namanya.",
+  "drive.widget.recent.description":
+    "File untuk dilanjutkan, atau file yang terakhir Anda kerjakan sebagai halaman yang bisa dibuka, diberi bintang, dan diganti namanya.",
   "drive.widget.recent.label": "File terbaru",
   "drive.public.readOnly": "Tampilan teks publik · Hanya baca",
   "drive.public.limited": "Terlalu banyak percobaan. Coba lagi nanti.",
@@ -728,5 +752,5 @@ export default {
   "drive.adminFiles.setting.download": "Mengunduh",
   "drive.adminFiles.setting.export": "Mengekspor",
   "drive.adminFiles.setting.print": "Mencetak",
-  "drive.adminFiles.setting.duplicate": "Membuat salinan"
+  "drive.adminFiles.setting.duplicate": "Membuat salinan",
 };

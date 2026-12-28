@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title} (aprovació OA · {state})",
   "projects.report.intro": "El projecte «{title}» té l’estat «{state}» i el responsable és {owner}.",
-  "projects.report.archiveIntro": "El projecte «{title}» té l’estat «{state}» (arxivat el {date}) i el responsable és {owner}.",
+  "projects.report.archiveIntro":
+    "El projecte «{title}» té l’estat «{state}» (arxivat el {date}) i el responsable és {owner}.",
   "projects.report.evidence": "Recursos vinculats: {resources}. Evidències verificades: {items}{refs}.",
   "projects.report.state.active": "En curs",
   "projects.report.state.archived": "Arxivat",
@@ -52,16 +53,20 @@ export default {
   "projects.report.openDashboard": "Obre el tauler de l’objectiu",
   "projects.report.advisor": "Assessor del projecte i recordatoris",
   "projects.report.steps": "Passos següents",
-  "projects.report.access": "Les citacions s’obren amb els permisos actuals del visitant a l’espai de treball. Les instantànies històriques fixades s’obren en mode de només lectura.",
+  "projects.report.access":
+    "Les citacions s’obren amb els permisos actuals del visitant a l’espai de treball. Les instantànies històriques fixades s’obren en mode de només lectura.",
   "projects.report.tailored": "Adaptat per a: {audience}.",
   "projects.report.trigger": "[ALERTA DE SEGUIMENT] {summary}",
   "projects.report.clear": "No hi ha observacions de l’assessor pendents ni recordatoris activats.",
-  "projects.report.monitor": "Supervisa els recordatoris actius ({count, number}) per detectar desviacions o la necessitat d’una altra revisió.",
-  "projects.report.review": "Revisa els enllaços a evidències verificades a les fonts adjuntes del projecte i comparteix-los amb les parts interessades segons els permisos actuals.",
+  "projects.report.monitor":
+    "Supervisa els recordatoris actius ({count, number}) per detectar desviacions o la necessitat d’una altra revisió.",
+  "projects.report.review":
+    "Revisa els enllaços a evidències verificades a les fonts adjuntes del projecte i comparteix-los amb les parts interessades segons els permisos actuals.",
   "projects.report.meta": "Objectiu: {goal} · Estat: {state} · Responsable: {owner} · Generat el {date}",
   "projects.report.audience": "Destinataris: {audience}",
   "projects.report.snapshot": "Instantània arxivada: {date}",
-  "projects.report.sourceInfo": "Cada element enllaça amb la font oficial de l’espai de treball o una instantània històrica. En obrir-lo s’apliquen els permisos actuals del visitant.",
+  "projects.report.sourceInfo":
+    "Cada element enllaça amb la font oficial de l’espai de treball o una instantània històrica. En obrir-lo s’apliquen els permisos actuals del visitant.",
   "projects.report.noBound": "En generar l’informe no s’hi van adjuntar recursos vinculats ni evidències.",
   "projects.report.slideTitle": "Projecte: {goal} ({state})",
   "projects.report.owner": "Responsable: {owner} · Data: {date}",
@@ -70,19 +75,22 @@ export default {
   "projects.report.stepTitle": "Observacions de l’assessor, seguiment i passos següents",
   "projects.report.counts": "Observacions de l’assessor: {findings} · Recordatoris: {watches}.",
   "projects.report.empty": "Encara no s’han adjuntat evidències.",
-  "projects.report.drawer": "Per veure els enllaços directes, obre el tauler de fonts de l’informe a la barra superior de l’editor:",
+  "projects.report.drawer":
+    "Per veure els enllaços directes, obre el tauler de fonts de l’informe a la barra superior de l’editor:",
   "projects.report.link": "Material relacionat ({format}) — {title}: {href}",
   "projects.report.sources": "Fonts del projecte",
   "projects.watch.due": "Seguiment del projecte pendent",
   "projects.watch.summary": "Consulta els recordatoris del projecte per veure’n els detalls.",
   "projects.checks.pin": "El fitxer principal no té cap versió fixada",
-  "projects.checks.pinHint": "Fixa la versió del fitxer perquè els revisors puguin obrir el mateix material més endavant.",
+  "projects.checks.pinHint":
+    "Fixa la versió del fitxer perquè els revisors puguin obrir el mateix material més endavant.",
   "projects.checks.discount": "Un descompte supera el límit de la política",
   "projects.checks.discountHint": "Comprova la política de descomptes i registra qualsevol excepció abans d’enviar.",
   "projects.checks.amount": "Un import supera el llindar de la política",
   "projects.checks.amountHint": "Comprova qui pot aprovar aquest import o registra una excepció.",
   "projects.checks.terms": "Les condicions debatudes difereixen de l’opció o el pressupost actual",
-  "projects.checks.termsHint": "Abans d’enviar, contrasta les condicions de pagament, els imports i els descomptes amb la font.",
+  "projects.checks.termsHint":
+    "Abans d’enviar, contrasta les condicions de pagament, els imports i els descomptes amb la font.",
   "projects.progress.cover": "Informe de progrés",
   "projects.progress.summary": "Progrés d’un cop d’ull",
   "projects.progress.awaiting": "Cal aprovació",
@@ -135,5 +143,6 @@ export default {
   "projects.notify.policyUpdated": "Política actualitzada: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "En vigor des de {effectiveFrom}: {summary}",
   "projects.availability.guest": "Els convidats no poden accedir als fluxos de treball dels projectes de l’espai.",
-  "projects.availability.service": "Els comptes de servei no poden accedir als fluxos de treball dels projectes dels membres."
+  "projects.availability.service":
+    "Els comptes de servei no poden accedir als fluxos de treball dels projectes dels membres.",
 };

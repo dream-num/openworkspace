@@ -1,5 +1,7 @@
-import { useCallback, useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { keyedWidth, withinLimits, type SplitterLimits } from "./splitter-width.ts";
+import { useCallback, useLayoutEffect, useRef } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
+import { keyedWidth, withinLimits } from "./splitter-width.ts";
+import type { SplitterLimits } from "./splitter-width.ts";
 
 interface SplitterProps {
   className: string;
@@ -37,9 +39,22 @@ const rightToLeft = (edge: HTMLElement) => getComputedStyle(edge).direction === 
 export function Splitter(props: SplitterProps) {
   const latest = useRef(props);
   const ref = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ pointer: number; start: number; from: number; rtl: boolean; limits: SplitterLimits; width?: number; frame?: number } | undefined>(undefined);
+  const drag = useRef<
+    | {
+        pointer: number;
+        start: number;
+        from: number;
+        rtl: boolean;
+        limits: SplitterLimits;
+        width?: number;
+        frame?: number;
+      }
+    | undefined
+  >(undefined);
   const { className, label, width } = props;
-  useLayoutEffect(() => { latest.current = props; });
+  useLayoutEffect(() => {
+    latest.current = props;
+  });
 
   const drawn = (edge: HTMLElement) => latest.current.panel(edge)?.getBoundingClientRect().width;
   const fit = useCallback(() => {
@@ -130,9 +145,25 @@ export function Splitter(props: SplitterProps) {
     event.preventDefault();
   }
 
-  return <div ref={ref} className={`ow-splitter ${className}`} role="separator" tabIndex={0} aria-orientation="vertical" aria-label={label}
-    // Dragging leaves the cursor in the field the person is writing in, and selects no text.
-    onMouseDown={event => event.preventDefault()}
-    onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
-    onDoubleClick={event => reset(event.currentTarget)} onKeyDown={press}/>;
+  return (
+    <div
+      ref={ref}
+      className={`ow-splitter ${className}`}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The adjustable splitter handles drag and arrow keys and must expose its value and orientation.
+      role="separator"
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Arrow keys resize this focusable splitter.
+      tabIndex={0}
+      aria-orientation="vertical"
+      aria-label={label}
+      // Dragging leaves the cursor in the field the person is writing in, and selects no text.
+      onMouseDown={(event) => event.preventDefault()}
+      onPointerDown={start}
+      onPointerMove={move}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onLostPointerCapture={end}
+      onDoubleClick={(event) => reset(event.currentTarget)}
+      onKeyDown={press}
+    />
+  );
 }

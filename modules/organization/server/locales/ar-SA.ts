@@ -5,7 +5,8 @@ export default {
   "organization.csv.changeName": "الاسم: من {before} إلى {after}",
   "organization.csv.changeRole": "الدور: من {before} إلى {after}",
   "organization.csv.changeState": "الحالة: من {before} إلى {after}",
-  "organization.csv.computedGroup": "تُحدَّد عضوية المجموعة الديناميكية «{name}» تلقائيًا وفق قاعدتها ولا يمكن تعديلها عبر استيراد CSV.",
+  "organization.csv.computedGroup":
+    "تُحدَّد عضوية المجموعة الديناميكية «{name}» تلقائيًا وفق قاعدتها ولا يمكن تعديلها عبر استيراد CSV.",
   "organization.csv.control": "يحتوي {label} على أحرف تحكّم.",
   "organization.csv.cost": "مركز التكلفة: {value}",
   "organization.csv.create": "إنشاء عضو ({role})",
@@ -18,7 +19,8 @@ export default {
   "organization.csv.employee": "رقم الموظف: {value}",
   "organization.csv.empty": "لا يمكن أن يكون محتوى CSV فارغًا.",
   "organization.csv.forbidden": "يمكن لمشرفي المؤسسة فقط استيراد الأعضاء بشكل مجمّع عبر CSV.",
-  "organization.csv.formula": "يبدأ {label} بحرف من أحرف صيغ جداول البيانات («{character}») وهو مرفوض لمنع حقن الصيغ في CSV.",
+  "organization.csv.formula":
+    "يبدأ {label} بحرف من أحرف صيغ جداول البيانات («{character}») وهو مرفوض لمنع حقن الصيغ في CSV.",
   "organization.csv.groupMissing": "المجموعة «{name}» غير موجودة والخيار createGroups متوقف.",
   "organization.csv.groups": "المجموعات: {value}",
   "organization.csv.header": "يجب أن يتضمّن رأس CSV عمود email.",
@@ -39,7 +41,8 @@ export default {
   "organization.csv.rolePath": "مسار القسم «{path}» لدور المؤسسة غير صالح.",
   "organization.csv.roles": "أدوار المؤسسة: {value}",
   "organization.csv.roleUnknown": "دور المؤسسة «{name}» غير معروف.",
-  "organization.csv.rows": "يحتوي ملف CSV على {rows} من الصفوف، وهو أكثر من الحد الأقصى البالغ {limit} لكل عملية استيراد.",
+  "organization.csv.rows":
+    "يحتوي ملف CSV على {rows} من الصفوف، وهو أكثر من الحد الأقصى البالغ {limit} لكل عملية استيراد.",
   "organization.csv.scim": "تُدار شجرة الأقسام عبر خدمة توفير SCIM.",
   "organization.csv.self": "لا يمكن أن يكون العضو مديرًا لنفسه.",
   "organization.csv.size": "يتجاوز محتوى CSV الحجم الأقصى البالغ {limit} بايت.",
@@ -55,20 +58,25 @@ export default {
   "organization.departmentCsv.add": "الصف {row}: لا يُسمح بإضافة قسم ثانوي خارج النطاق المفوّض إليك.",
   "organization.departmentCsv.admin": "الصف {row}: لا يمكن لمشرفي الأقسام تعديل مشرفي المؤسسة.",
   "organization.departmentCsv.archived": "الصف {row}: رمز القسم «{code}» يخص قسمًا مؤرشفًا.",
-  "organization.departmentCsv.broader": "الصف {row}: لا يمكنك نقل «{member}» إلى قسم تكون صلاحياتك الإدارية فيه أوسع من صلاحياتك في القسم الحالي للعضو.",
+  "organization.departmentCsv.broader":
+    "الصف {row}: لا يمكنك نقل «{member}» إلى قسم تكون صلاحياتك الإدارية فيه أوسع من صلاحياتك في القسم الحالي للعضو.",
   "organization.departmentCsv.code": "الصف {row}: رمز القسم «{code}» غير صالح.",
   "organization.departmentCsv.cost": "الصف {row}: يتجاوز cost_center الحد الأقصى للأحرف وهو {limit}.",
   "organization.departmentCsv.create": "الصف {row}: إنشاء القسم «{path}» خارج نطاق الإدارة المفوّض إليك.",
   "organization.departmentCsv.cycle": "الصف {row}: نقل «{name}» إلى ما تحت «{path}» سينشئ حلقة.",
   "organization.departmentCsv.data": "يجب أن يحتوي ملف CSV على صف عناوين وصف بيانات واحد على الأقل.",
-  "organization.departmentCsv.depth": "الصف {row}: يتجاوز المسار «{path}» الحد الأقصى لعمق الأقسام في المؤسسة وهو {limit}.",
+  "organization.departmentCsv.depth":
+    "الصف {row}: يتجاوز المسار «{path}» الحد الأقصى لعمق الأقسام في المؤسسة وهو {limit}.",
   "organization.departmentCsv.destination": "الصف {row}: يوجد في الوجهة قسم باسم «{name}» على المستوى نفسه.",
   "organization.departmentCsv.duplicate": "الصف {row}: يوجد قسم آخر على المستوى نفسه باسم «{name}».",
   "organization.departmentCsv.employee": "الصف {row}: يتجاوز employee_id الحد الأقصى للأحرف وهو {limit}.",
-  "organization.departmentCsv.formula": "الصف {row}: يبدأ العمود «{column}» بحرف غير مسموح به من أحرف صيغ جداول البيانات.",
-  "organization.departmentCsv.header": "يجب أن يحتوي رأس CSV على عمود واحد على الأقل من الأعمدة التالية: department_path (أو org_unit_path / primary_department_path) أو email أو user_id.",
+  "organization.departmentCsv.formula":
+    "الصف {row}: يبدأ العمود «{column}» بحرف غير مسموح به من أحرف صيغ جداول البيانات.",
+  "organization.departmentCsv.header":
+    "يجب أن يحتوي رأس CSV على عمود واحد على الأقل من الأعمدة التالية: department_path (أو org_unit_path / primary_department_path) أو email أو user_id.",
   "organization.departmentCsv.inactive": "الصف {row}: يجب أن يكون «{member}» عضوًا نشطًا بلا صفة ضيف.",
-  "organization.departmentCsv.invalid": "الصف {row}: مسار القسم «{path}» بتنسيق Google غير صالح. استخدم تنسيقًا مثل /Sales/East.",
+  "organization.departmentCsv.invalid":
+    "الصف {row}: مسار القسم «{path}» بتنسيق Google غير صالح. استخدم تنسيقًا مثل /Sales/East.",
   "organization.departmentCsv.manager": "الصف {row}: لم يُعثر على المدير «{manager}» ضمن الأعضاء النشطين من غير الضيوف.",
   "organization.departmentCsv.memberMove": "الصف {row}: نقل العضو «{member}» خارج نطاق الأقسام المفوّضة إليك.",
   "organization.departmentCsv.missing": "الصف {row}: لم يُعثر على العضو «{member}» في هذه المؤسسة.",
@@ -81,7 +89,8 @@ export default {
   "organization.departmentCsv.remove": "الصف {row}: لا يمكن لمشرفي الأقسام إزالة عضو من جميع الأقسام.",
   "organization.departmentCsv.removeSecondary": "الصف {row}: لا يُسمح بإزالة قسم ثانوي خارج النطاق المفوّض إليك.",
   "organization.departmentCsv.repeat": "الصف {row}: العضو «{member}» مكرّر من الصف {previous}. تكون الأولوية للصف اللاحق.",
-  "organization.departmentCsv.reportCycle": "الصف {row}: يؤدّي تعيين المدير إلى حلقة في التسلسل الإداري للعضو «{member}».",
+  "organization.departmentCsv.reportCycle":
+    "الصف {row}: يؤدّي تعيين المدير إلى حلقة في التسلسل الإداري للعضو «{member}».",
   "organization.departmentCsv.rows": "يحتوي ملف CSV على {rows} من الصفوف، وهو أكثر من الحد الأقصى البالغ {limit}.",
   "organization.departmentCsv.scim": "تُدار شجرة الأقسام عبر خدمة توفير SCIM.",
   "organization.departmentCsv.secondary": "الصف {row}: تم تخطّي القسم الثانوي «{path}» لأنه يطابق القسم الأساسي.",
@@ -93,7 +102,8 @@ export default {
   "organization.departmentCsv.update": "الصف {row}: تحديث القسم «{name}» خارج نطاق الإدارة المفوّض إليك.",
   "organization.groupMail.body": "(رسالة فارغة)",
   "organization.groupMail.subject": "(بدون موضوع)",
-  "organization.inviteMail.body": "يدعوك {name} للانضمام إلى {organization} على Open Workspace.\n\nافتح هذا الرابط للانضمام. يُستخدم مرة واحدة فقط ويظل صالحًا حتى {expiry}:\n{link}\n",
+  "organization.inviteMail.body":
+    "يدعوك {name} للانضمام إلى {organization} على Open Workspace.\n\nافتح هذا الرابط للانضمام. يُستخدم مرة واحدة فقط ويظل صالحًا حتى {expiry}:\n{link}\n",
   "organization.inviteMail.subject": "يدعوك {name} للانضمام إلى {organization}",
   "organization.parse.empty": "يجب أن يتضمّن ملف CSV صف عنوان وصف بيانات واحدًا على الأقل.",
   "organization.parse.quote": "علامة اقتباس غير متوقعة داخل حقل CSV غير محاط بعلامتَي اقتباس.",
@@ -108,12 +118,16 @@ export default {
   "organization.roleCsv.rows": "يحتوي ملف CSV على {rows} من الصفوف، وهو أكثر من الحد الأقصى البالغ {limit}.",
   "organization.roleCsv.scope": "النطاق «{scope}» غير صالح. استخدم department_only أو department_and_below.",
   "organization.roleCsv.size": "يتجاوز محتوى CSV الحجم الأقصى البالغ {limit} بايت.",
-  "organization.sod.nested": "تعارض في فصل المهام: يتداخل نطاق دور «{first}» لهذا الشخص في {parent} مع دور «{second}» في {place}{suffix}.",
+  "organization.sod.nested":
+    "تعارض في فصل المهام: يتداخل نطاق دور «{first}» لهذا الشخص في {parent} مع دور «{second}» في {place}{suffix}.",
   "organization.sod.root": "جذر المؤسسة (/)",
   "organization.sod.same": "تعارض في فصل المهام: لا يمكن لهذا الشخص الجمع بين «{first}» و«{second}» في {place}{suffix}.",
-  "organization.sod.wide": "تعارض في فصل المهام: يتداخل نطاق دور «{first}» لهذا الشخص على مستوى المؤسسة مع دور «{second}» في {place}{suffix}.",
-  "organization.refusal.lockedGroup": "تحمل هذه المجموعة أدوار مسؤول. لا يمكن تغيير أعضائها إلا لمسؤول لديه أذونات تلك الأدوار.",
-  "organization.refusal.selfEditable": "يمكن للأشخاص تعديل {attribute, select, title {مسماهم الوظيفي} other {موقعهم}} بأنفسهم، لذلك لا يمكن استخدامه لتحديد أعضاء مجموعة. أوقف هذا التعديل أولًا.",
+  "organization.sod.wide":
+    "تعارض في فصل المهام: يتداخل نطاق دور «{first}» لهذا الشخص على مستوى المؤسسة مع دور «{second}» في {place}{suffix}.",
+  "organization.refusal.lockedGroup":
+    "تحمل هذه المجموعة أدوار مسؤول. لا يمكن تغيير أعضائها إلا لمسؤول لديه أذونات تلك الأدوار.",
+  "organization.refusal.selfEditable":
+    "يمكن للأشخاص تعديل {attribute, select, title {مسماهم الوظيفي} other {موقعهم}} بأنفسهم، لذلك لا يمكن استخدامه لتحديد أعضاء مجموعة. أوقف هذا التعديل أولًا.",
   "organization.refusal.groupCreation": "في مؤسستك، يمكن للمسؤولين فقط إنشاء المجموعات.",
   "organization.refusal.alreadyMember": "هذا الشخص موجود في المجموعة بالفعل. غيّر دوره في قائمة الأعضاء.",
   "organization.refusal.departed": "غادر هذا الشخص المؤسسة. أعده إليها قبل إجراء أي تغيير.",

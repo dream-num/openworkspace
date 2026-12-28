@@ -1,11 +1,15 @@
 import type { Action } from "@open-workspace/core/access";
-import { CatalogError, planUpdate, type FilePatch, type WorkspaceFile } from "@open-workspace/core/files";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { CatalogError, planUpdate } from "@open-workspace/core/files";
+import type { FilePatch, WorkspaceFile } from "@open-workspace/core/files";
 import type { Caller } from "@open-workspace/server-core/documents";
-import { driveIdOf, type FilesAccess } from "./access.ts";
-import { assertSharedDrivePlacementLimits, subtreeStats, type SharedDriveLimits } from "./limits.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
+import { assertSharedDrivePlacementLimits, subtreeStats } from "./limits.ts";
+import type { SharedDriveLimits } from "./limits.ts";
 import type { FilesRepository, OwnedFile, StoredTeamDrive } from "./repository.ts";
-import { countedBytes, type DriveQuotaCheck } from "./storage-quota.ts";
+import { countedBytes } from "./storage-quota.ts";
+import type { DriveQuotaCheck } from "./storage-quota.ts";
 
 export interface MovePolicyOptions {
   /** Enforces destination shared-drive or personal storage quota when moving across quota boundaries (BP26). */
@@ -28,7 +32,8 @@ export function planChange(catalog: OwnedFile[], id: string, patch: FilePatch, n
   const sourceDrive = driveIdOf(catalog, id);
   if (!sourceDrive) return entry;
   // Restoring from a trashed folder must not accidentally take the file out of its Drive.
-  if (catalog.find((file) => file.id === sourceDrive)?.trashedAt) throw new CatalogError("Restore the shared drive first.");
+  if (catalog.find((file) => file.id === sourceDrive)?.trashedAt)
+    throw new CatalogError("Restore the shared drive first.");
   return { ...entry, parentId: sourceDrive, modifiedAt: now };
 }
 
@@ -60,11 +65,17 @@ function descendants(catalog: OwnedFile[], id: string) {
 }
 
 /** Check the planned placement, then recheck permissions and placement in the write transaction. */
-export async function prepareMove(repository: FilesRepository, access: FilesAccess, caller: Caller, id: string, patch: FilePatch,
+export async function prepareMove(
+  repository: FilesRepository,
+  access: FilesAccess,
+  caller: Caller,
+  id: string,
+  patch: FilePatch,
   /** Run in the write transaction after the checks, with the store and where the file goes: a confirmed move's hold. */
   hold?: (store: FilesRepository, parentId: string | null) => Promise<void>,
   /** Quota, retention, personal-move policy and shared-drive limit checks (BP26, BP32). */
-  options?: DriveQuotaCheck | MovePolicyOptions) {
+  options?: DriveQuotaCheck | MovePolicyOptions,
+) {
   const policy: MovePolicyOptions = typeof options === "function" ? { checkQuota: options } : (options ?? {});
   const { checkQuota, allowPersonalToSharedDrive, checkRetention, readLimits } = policy;
   const { workspace, user } = caller;
@@ -82,8 +93,10 @@ export async function prepareMove(repository: FilesRepository, access: FilesAcce
   const source = driveIdOf(catalog, id);
   const target = entry.parentId ? driveIdOf(catalog, entry.parentId) : undefined;
   const roots = new Set([source, target]);
-  const teamState = (drives: StoredTeamDrive[]) => drives.filter((drive) => roots.has(drive.id))
-    .map(({ id, role, removed, settingsVersion }) => [id, role, removed, settingsVersion]);
+  const teamState = (drives: StoredTeamDrive[]) =>
+    drives
+      .filter((drive) => roots.has(drive.id))
+      .map(({ id, role, removed, settingsVersion }) => [id, role, removed, settingsVersion]);
   const drives = source || target ? await repository.teamDrives(workspace, user) : [];
   if (source && source !== target) {
     const role = drives.find((drive) => drive.id === source)?.role;
@@ -101,16 +114,23 @@ export async function prepareMove(repository: FilesRepository, access: FilesAcce
   }
   if (!source && target) {
     // Enforce org/department/group policy for moving personal My Drive files into a shared drive (BP32).
-    if (allowPersonalToSharedDrive && !await allowPersonalToSharedDrive(caller)) {
-      throw new WorkspaceError("forbidden", "Your organization does not allow moving personal files into a shared drive.", {
-        detail: { reason: "personal_move_to_shared_drive_disabled", driveId: target },
-      });
+    if (allowPersonalToSharedDrive && !(await allowPersonalToSharedDrive(caller))) {
+      throw new WorkspaceError(
+        "forbidden",
+        "Your organization does not allow moving personal files into a shared drive.",
+        {
+          detail: { reason: "personal_move_to_shared_drive_disabled", driveId: target },
+        },
+      );
     }
   }
   if (target && source !== target && previous.kind === "folder") {
     const targetRole = drives.find((drive) => drive.id === target)?.role;
     if (targetRole !== "manager" && targetRole !== "contentManager") {
-      throw new WorkspaceError("forbidden", "Only a manager or content manager of the destination shared drive can move folders into it.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Only a manager or content manager of the destination shared drive can move folders into it.",
+      );
     }
   }
   if (entry.parentId && entry.parentId !== patch.parentId) await access.check(caller, entry.parentId, "create_child");
@@ -122,7 +142,11 @@ export async function prepareMove(repository: FilesRepository, access: FilesAcce
     assertSharedDrivePlacementLimits(
       catalog,
       entry.parentId,
-      { items: stats.itemCount, folderDepth: stats.folderDepth, sameDrive: source === target && previous.trashedAt === undefined },
+      {
+        items: stats.itemCount,
+        folderDepth: stats.folderDepth,
+        sameDrive: source === target && previous.trashedAt === undefined,
+      },
       driveLimits,
     );
   }
@@ -131,7 +155,10 @@ export async function prepareMove(repository: FilesRepository, access: FilesAcce
   // enforces the destination's storage limit without double-charging the organization pool (BP26).
   if (checkQuota && source !== target) {
     // What moves counts where it lands as the usage counts it there: content and the parts files own (OD1).
-    const [contentSizes, partSizes] = await Promise.all([repository.contentSizes(workspace), repository.partSizes(workspace)]);
+    const [contentSizes, partSizes] = await Promise.all([
+      repository.contentSizes(workspace),
+      repository.partSizes(workspace),
+    ]);
     const subtreeIds = descendants(catalog, id);
     let subtreeBytes = 0;
     for (const file of catalog) {
@@ -143,7 +170,9 @@ export async function prepareMove(repository: FilesRepository, access: FilesAcce
       if (target) {
         await checkQuota(caller, { driveId: target }, subtreeBytes, "move");
       } else if (source) {
-        const destinationOwner = entry.parentId ? catalog.find((file) => file.id === entry.parentId)?.owner ?? user : user;
+        const destinationOwner = entry.parentId
+          ? (catalog.find((file) => file.id === entry.parentId)?.owner ?? user)
+          : user;
         await checkQuota(caller, { owner: destinationOwner }, subtreeBytes, "move");
       }
     }
@@ -156,7 +185,14 @@ export async function prepareMove(repository: FilesRepository, access: FilesAcce
     if (next.parentId !== entry.parentId || JSON.stringify(pathOf(current, ids)) !== expectedPath) {
       throw new WorkspaceError("conflict", "Access or the destination changed. Try moving the file again.");
     }
-    await access.checkMove(store, caller, id, next.parentId, "parentId" in patch ? [...actions, "move"] : actions, hold && (() => hold(store, next.parentId)));
+    await access.checkMove(
+      store,
+      caller,
+      id,
+      next.parentId,
+      "parentId" in patch ? [...actions, "move"] : actions,
+      hold && (() => hold(store, next.parentId)),
+    );
     const currentDrives = source || target ? await store.teamDrives(workspace, user) : [];
     if (JSON.stringify(teamState(currentDrives)) !== expectedDrives) {
       throw new WorkspaceError("conflict", "Access or the destination changed. Try moving the file again.");

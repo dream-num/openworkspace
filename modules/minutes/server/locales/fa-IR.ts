@@ -1,3 +1,3 @@
 export default {
-  "minutes.notify.ready": "صورت‌جلسهٔ شما آماده است"
+  "minutes.notify.ready": "صورت‌جلسهٔ شما آماده است",
 };

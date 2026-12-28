@@ -15,9 +15,11 @@ import type {
   TraceSpanStatus,
 } from "@open-workspace/core/trace-propagation";
 import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
-import { repositoryOf as pgRepoOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepoOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepoOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepoOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP78: Distributed Trace Spans (Y.1), Payload-Free External Record References (Y.4),
@@ -374,7 +376,12 @@ function isUniqueConstraintError(error: unknown): boolean {
   const e = error as { code?: unknown; message?: unknown };
   if (e.code === "23505") return true;
   if (typeof e.code === "string" && /SQLITE_CONSTRAINT/i.test(e.code)) return true;
-  if (typeof e.message === "string" && /duplicate key value violates unique constraint|UNIQUE constraint failed|PRIMARY KEY constraint failed/i.test(e.message)) {
+  if (
+    typeof e.message === "string" &&
+    /duplicate key value violates unique constraint|UNIQUE constraint failed|PRIMARY KEY constraint failed/i.test(
+      e.message,
+    )
+  ) {
     return true;
   }
   return false;
@@ -432,7 +439,9 @@ export function sqliteCrossSystemTraces(database: SqliteDatabase): CrossSystemTr
       completion_receipt_json = COALESCE(declared_process_drivers.completion_receipt_json, excluded.completion_receipt_json),
       updated_at = excluded.updated_at`);
   const getDriver = sql("SELECT * FROM declared_process_drivers WHERE workspace_id = ? AND id = ?");
-  const findDriver = sql("SELECT * FROM declared_process_drivers WHERE workspace_id = ? AND target_kind = ? AND target_id = ?");
+  const findDriver = sql(
+    "SELECT * FROM declared_process_drivers WHERE workspace_id = ? AND target_kind = ? AND target_id = ?",
+  );
   const completeDriverOnce = sql(`UPDATE declared_process_drivers
     SET handover_state = 'completed_reported',
         completed_at = ?,
@@ -458,32 +467,71 @@ export function sqliteCrossSystemTraces(database: SqliteDatabase): CrossSystemTr
     listSpans(workspaceId, filter = {}) {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
-      if (filter.traceId) { where.push("trace_id = ?"); params.push(filter.traceId); }
-      if (filter.correlationId) { where.push("correlation_id = ?"); params.push(filter.correlationId); }
-      if (filter.decisionId) { where.push("decision_id = ?"); params.push(filter.decisionId); }
-      if (filter.flowRunId) { where.push("flow_run_id = ?"); params.push(filter.flowRunId); }
-      if (filter.incidentId) { where.push("incident_id = ?"); params.push(filter.incidentId); }
-      if (filter.connectionId) { where.push("connection_id = ?"); params.push(filter.connectionId); }
-      if (filter.channel) { where.push("channel = ?"); params.push(filter.channel); }
-      if (filter.direction) { where.push("direction = ?"); params.push(filter.direction); }
-      if (filter.status) { where.push("status = ?"); params.push(filter.status); }
-      if (filter.sinceMs !== undefined) { where.push("started_at >= ?"); params.push(filter.sinceMs); }
-      if (filter.untilMs !== undefined) { where.push("started_at <= ?"); params.push(filter.untilMs); }
+      if (filter.traceId) {
+        where.push("trace_id = ?");
+        params.push(filter.traceId);
+      }
+      if (filter.correlationId) {
+        where.push("correlation_id = ?");
+        params.push(filter.correlationId);
+      }
+      if (filter.decisionId) {
+        where.push("decision_id = ?");
+        params.push(filter.decisionId);
+      }
+      if (filter.flowRunId) {
+        where.push("flow_run_id = ?");
+        params.push(filter.flowRunId);
+      }
+      if (filter.incidentId) {
+        where.push("incident_id = ?");
+        params.push(filter.incidentId);
+      }
+      if (filter.connectionId) {
+        where.push("connection_id = ?");
+        params.push(filter.connectionId);
+      }
+      if (filter.channel) {
+        where.push("channel = ?");
+        params.push(filter.channel);
+      }
+      if (filter.direction) {
+        where.push("direction = ?");
+        params.push(filter.direction);
+      }
+      if (filter.status) {
+        where.push("status = ?");
+        params.push(filter.status);
+      }
+      if (filter.sinceMs !== undefined) {
+        where.push("started_at >= ?");
+        params.push(filter.sinceMs);
+      }
+      if (filter.untilMs !== undefined) {
+        where.push("started_at <= ?");
+        params.push(filter.untilMs);
+      }
       params.push(Math.max(1, Math.min(5000, filter.limit ?? 1000)));
       const orderSql = filter.order === "desc" ? "started_at DESC, id DESC" : "started_at ASC, id ASC";
-      const rows = database.prepare(
-        `SELECT * FROM cross_system_trace_spans WHERE ${where.join(" AND ")} ORDER BY ${orderSql} LIMIT ?`,
-      ).all(...params) as TraceSpanRow[];
+      const rows = database
+        .prepare(`SELECT * FROM cross_system_trace_spans WHERE ${where.join(" AND ")} ORDER BY ${orderSql} LIMIT ?`)
+        .all(...params) as TraceSpanRow[];
       return rows.map(spanFromRow);
     },
 
     upsertExternalReference(record) {
       const existingById = getRef.get(record.workspaceId, record.id) as ExternalRefRow | undefined;
       if (existingById && existingById.connection_id !== record.connectionId) {
-        throw new WorkspaceError("forbidden", "Cannot reassign an existing external record reference to a different connection.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Cannot reassign an existing external record reference to a different connection.",
+        );
       }
-      const existing = existingById
-        ?? (findRefExact.get(record.workspaceId, record.connectionId, record.recordId, record.field ?? "") as ExternalRefRow | undefined);
+      const existing =
+        existingById ??
+        (findRefExact.get(record.workspaceId, record.connectionId, record.recordId, record.field ?? "") as
+          | ExternalRefRow
+          | undefined);
       if (existing) {
         updateRef.run(
           record.systemName,
@@ -510,7 +558,9 @@ export function sqliteCrossSystemTraces(database: SqliteDatabase): CrossSystemTr
     },
     findExternalReference(workspaceId, lookup) {
       const field = lookup.field?.trim() ?? "";
-      const exact = findRefExact.get(workspaceId, lookup.connectionId, lookup.recordId, field) as ExternalRefRow | undefined;
+      const exact = findRefExact.get(workspaceId, lookup.connectionId, lookup.recordId, field) as
+        | ExternalRefRow
+        | undefined;
       if (exact) return refFromRow(exact);
       const any = findRefAny.get(workspaceId, lookup.connectionId, lookup.recordId) as ExternalRefRow | undefined;
       return any ? refFromRow(any) : undefined;
@@ -518,15 +568,32 @@ export function sqliteCrossSystemTraces(database: SqliteDatabase): CrossSystemTr
     listExternalReferences(workspaceId, filter = {}) {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
-      if (filter.connectionId) { where.push("connection_id = ?"); params.push(filter.connectionId); }
-      if (filter.recordId) { where.push("record_id = ?"); params.push(filter.recordId); }
-      if (filter.field !== undefined) { where.push("field = ?"); params.push(filter.field); }
-      if (filter.decisionId) { where.push("decision_id = ?"); params.push(filter.decisionId); }
-      if (filter.correlationId) { where.push("correlation_id = ?"); params.push(filter.correlationId); }
+      if (filter.connectionId) {
+        where.push("connection_id = ?");
+        params.push(filter.connectionId);
+      }
+      if (filter.recordId) {
+        where.push("record_id = ?");
+        params.push(filter.recordId);
+      }
+      if (filter.field !== undefined) {
+        where.push("field = ?");
+        params.push(filter.field);
+      }
+      if (filter.decisionId) {
+        where.push("decision_id = ?");
+        params.push(filter.decisionId);
+      }
+      if (filter.correlationId) {
+        where.push("correlation_id = ?");
+        params.push(filter.correlationId);
+      }
       params.push(Math.max(1, Math.min(5000, filter.limit ?? 500)));
-      const rows = database.prepare(
-        `SELECT * FROM external_record_references WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id ASC LIMIT ?`,
-      ).all(...params) as ExternalRefRow[];
+      const rows = database
+        .prepare(
+          `SELECT * FROM external_record_references WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id ASC LIMIT ?`,
+        )
+        .all(...params) as ExternalRefRow[];
       return rows.map(refFromRow);
     },
 
@@ -545,15 +612,32 @@ export function sqliteCrossSystemTraces(database: SqliteDatabase): CrossSystemTr
     listDrivers(workspaceId, filter = {}) {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
-      if (filter.targetKind) { where.push("target_kind = ?"); params.push(filter.targetKind); }
-      if (filter.targetId) { where.push("target_id = ?"); params.push(filter.targetId); }
-      if (filter.driverKind) { where.push("driver_kind = ?"); params.push(filter.driverKind); }
-      if (filter.handoverState) { where.push("handover_state = ?"); params.push(filter.handoverState); }
-      if (filter.connectionId) { where.push("connection_id = ?"); params.push(filter.connectionId); }
+      if (filter.targetKind) {
+        where.push("target_kind = ?");
+        params.push(filter.targetKind);
+      }
+      if (filter.targetId) {
+        where.push("target_id = ?");
+        params.push(filter.targetId);
+      }
+      if (filter.driverKind) {
+        where.push("driver_kind = ?");
+        params.push(filter.driverKind);
+      }
+      if (filter.handoverState) {
+        where.push("handover_state = ?");
+        params.push(filter.handoverState);
+      }
+      if (filter.connectionId) {
+        where.push("connection_id = ?");
+        params.push(filter.connectionId);
+      }
       params.push(Math.max(1, Math.min(5000, filter.limit ?? 500)));
-      const rows = database.prepare(
-        `SELECT * FROM declared_process_drivers WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id ASC LIMIT ?`,
-      ).all(...params) as DeclaredDriverRow[];
+      const rows = database
+        .prepare(
+          `SELECT * FROM declared_process_drivers WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id ASC LIMIT ?`,
+        )
+        .all(...params) as DeclaredDriverRow[];
       return rows.map(driverFromRow);
     },
     completeHandoverOnce(workspaceId, id, completedAt, receipt) {
@@ -581,12 +665,15 @@ export function postgresCrossSystemTraces(database: PostgresDatabase): CrossSyst
   return pgRepoOf<CrossSystemTracesRepository>(database, {
     putSpan: async (on, span) => {
       try {
-        await on.query(`INSERT INTO cross_system_trace_spans (
+        await on.query(
+          `INSERT INTO cross_system_trace_spans (
             id, workspace_id, trace_id, span_id, parent_span_id, correlation_id, traceparent,
             direction, channel, operation_name, connection_id, decision_id, flow_run_id, incident_id,
             stage_time_class, failure_class, status, started_at, ended_at, duration_ms,
             external_record_json, source_resource_type, source_resource_id, metadata_json
-          ) VALUES (${ph(24)})`, spanValues(span));
+          ) VALUES (${ph(24)})`,
+          spanValues(span),
+        );
       } catch (err) {
         if (isUniqueConstraintError(err)) {
           throw new WorkspaceError("conflict", `Trace span "${span.id}" already exists.`);
@@ -595,124 +682,199 @@ export function postgresCrossSystemTraces(database: PostgresDatabase): CrossSyst
       }
     },
     getSpan: async (on, workspaceId, id) => {
-      const row = (await on.query<TraceSpanRow>(
-        "SELECT * FROM cross_system_trace_spans WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      )).rows[0];
+      const row = (
+        await on.query<TraceSpanRow>("SELECT * FROM cross_system_trace_spans WHERE workspace_id = $1 AND id = $2", [
+          workspaceId,
+          id,
+        ])
+      ).rows[0];
       return row ? spanFromRow(row) : undefined;
     },
     listSpans: async (on, workspaceId, filter = {}) => {
       const where = ["workspace_id = $1"];
       const params: unknown[] = [workspaceId];
-      if (filter.traceId) { params.push(filter.traceId); where.push(`trace_id = $${params.length}`); }
-      if (filter.correlationId) { params.push(filter.correlationId); where.push(`correlation_id = $${params.length}`); }
-      if (filter.decisionId) { params.push(filter.decisionId); where.push(`decision_id = $${params.length}`); }
-      if (filter.flowRunId) { params.push(filter.flowRunId); where.push(`flow_run_id = $${params.length}`); }
-      if (filter.incidentId) { params.push(filter.incidentId); where.push(`incident_id = $${params.length}`); }
-      if (filter.connectionId) { params.push(filter.connectionId); where.push(`connection_id = $${params.length}`); }
-      if (filter.channel) { params.push(filter.channel); where.push(`channel = $${params.length}`); }
-      if (filter.direction) { params.push(filter.direction); where.push(`direction = $${params.length}`); }
-      if (filter.status) { params.push(filter.status); where.push(`status = $${params.length}`); }
-      if (filter.sinceMs !== undefined) { params.push(filter.sinceMs); where.push(`started_at >= $${params.length}`); }
-      if (filter.untilMs !== undefined) { params.push(filter.untilMs); where.push(`started_at <= $${params.length}`); }
+      if (filter.traceId) {
+        params.push(filter.traceId);
+        where.push(`trace_id = $${params.length}`);
+      }
+      if (filter.correlationId) {
+        params.push(filter.correlationId);
+        where.push(`correlation_id = $${params.length}`);
+      }
+      if (filter.decisionId) {
+        params.push(filter.decisionId);
+        where.push(`decision_id = $${params.length}`);
+      }
+      if (filter.flowRunId) {
+        params.push(filter.flowRunId);
+        where.push(`flow_run_id = $${params.length}`);
+      }
+      if (filter.incidentId) {
+        params.push(filter.incidentId);
+        where.push(`incident_id = $${params.length}`);
+      }
+      if (filter.connectionId) {
+        params.push(filter.connectionId);
+        where.push(`connection_id = $${params.length}`);
+      }
+      if (filter.channel) {
+        params.push(filter.channel);
+        where.push(`channel = $${params.length}`);
+      }
+      if (filter.direction) {
+        params.push(filter.direction);
+        where.push(`direction = $${params.length}`);
+      }
+      if (filter.status) {
+        params.push(filter.status);
+        where.push(`status = $${params.length}`);
+      }
+      if (filter.sinceMs !== undefined) {
+        params.push(filter.sinceMs);
+        where.push(`started_at >= $${params.length}`);
+      }
+      if (filter.untilMs !== undefined) {
+        params.push(filter.untilMs);
+        where.push(`started_at <= $${params.length}`);
+      }
       params.push(Math.max(1, Math.min(5000, filter.limit ?? 1000)));
-      const orderSql = filter.order === "desc" ? `started_at DESC, id COLLATE "C" DESC` : `started_at ASC, id COLLATE "C" ASC`;
-      return (await on.query<TraceSpanRow>(
-        `SELECT * FROM cross_system_trace_spans WHERE ${where.join(" AND ")} ORDER BY ${orderSql} LIMIT $${params.length}`,
-        params,
-      )).rows.map(spanFromRow);
+      const orderSql =
+        filter.order === "desc" ? `started_at DESC, id COLLATE "C" DESC` : `started_at ASC, id COLLATE "C" ASC`;
+      return (
+        await on.query<TraceSpanRow>(
+          `SELECT * FROM cross_system_trace_spans WHERE ${where.join(" AND ")} ORDER BY ${orderSql} LIMIT $${params.length}`,
+          params,
+        )
+      ).rows.map(spanFromRow);
     },
 
     upsertExternalReference: async (on, record) => {
-      const byId = (await on.query<ExternalRefRow>(
-        "SELECT * FROM external_record_references WHERE workspace_id = $1 AND id = $2",
-        [record.workspaceId, record.id],
-      )).rows[0];
+      const byId = (
+        await on.query<ExternalRefRow>("SELECT * FROM external_record_references WHERE workspace_id = $1 AND id = $2", [
+          record.workspaceId,
+          record.id,
+        ])
+      ).rows[0];
       if (byId && byId.connection_id !== record.connectionId) {
-        throw new WorkspaceError("forbidden", "Cannot reassign an existing external record reference to a different connection.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Cannot reassign an existing external record reference to a different connection.",
+        );
       }
-      const existing = byId ?? (await on.query<ExternalRefRow>(
-        `SELECT * FROM external_record_references
+      const existing =
+        byId ??
+        (
+          await on.query<ExternalRefRow>(
+            `SELECT * FROM external_record_references
          WHERE workspace_id = $1 AND connection_id = $2 AND record_id = $3 AND COALESCE(field, '') = $4
          ORDER BY updated_at DESC, id COLLATE "C" ASC LIMIT 1`,
-        [record.workspaceId, record.connectionId, record.recordId, record.field ?? ""],
-      )).rows[0];
+            [record.workspaceId, record.connectionId, record.recordId, record.field ?? ""],
+          )
+        ).rows[0];
       if (existing) {
-        const updated = (await on.query<ExternalRefRow>(
-          `UPDATE external_record_references
+        const updated = (
+          await on.query<ExternalRefRow>(
+            `UPDATE external_record_references
            SET system_name = $1, record_type = $2, display_label = $3, field = $4, href = $5,
                last_seen_status = $6, last_seen_at = $7, decision_id = $8, correlation_id = $9, updated_at = $10
            WHERE workspace_id = $11 AND id = $12
            RETURNING *`,
-          [
-            record.systemName,
-            record.recordType,
-            record.displayLabel,
-            record.field ?? null,
-            record.href ?? null,
-            record.lastSeenStatus ?? null,
-            record.lastSeenAt ?? null,
-            record.decisionId ?? existing.decision_id ?? null,
-            record.correlationId ?? existing.correlation_id ?? null,
-            record.updatedAt,
-            record.workspaceId,
-            existing.id,
-          ],
-        )).rows[0];
+            [
+              record.systemName,
+              record.recordType,
+              record.displayLabel,
+              record.field ?? null,
+              record.href ?? null,
+              record.lastSeenStatus ?? null,
+              record.lastSeenAt ?? null,
+              record.decisionId ?? existing.decision_id ?? null,
+              record.correlationId ?? existing.correlation_id ?? null,
+              record.updatedAt,
+              record.workspaceId,
+              existing.id,
+            ],
+          )
+        ).rows[0];
         return refFromRow(updated);
       }
-      const inserted = (await on.query<ExternalRefRow>(
-        `INSERT INTO external_record_references (
+      const inserted = (
+        await on.query<ExternalRefRow>(
+          `INSERT INTO external_record_references (
            id, workspace_id, connection_id, system_name, record_type, record_id, display_label,
            field, href, last_seen_status, last_seen_at, decision_id, correlation_id,
            created_at, updated_at, created_by
          ) VALUES (${ph(16)}) RETURNING *`,
-        refValues(record),
-      )).rows[0];
+          refValues(record),
+        )
+      ).rows[0];
       return refFromRow(inserted);
     },
     getExternalReference: async (on, workspaceId, id) => {
-      const row = (await on.query<ExternalRefRow>(
-        "SELECT * FROM external_record_references WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      )).rows[0];
+      const row = (
+        await on.query<ExternalRefRow>("SELECT * FROM external_record_references WHERE workspace_id = $1 AND id = $2", [
+          workspaceId,
+          id,
+        ])
+      ).rows[0];
       return row ? refFromRow(row) : undefined;
     },
     findExternalReference: async (on, workspaceId, lookup) => {
       const field = lookup.field?.trim() ?? "";
-      const exact = (await on.query<ExternalRefRow>(
-        `SELECT * FROM external_record_references
+      const exact = (
+        await on.query<ExternalRefRow>(
+          `SELECT * FROM external_record_references
          WHERE workspace_id = $1 AND connection_id = $2 AND record_id = $3 AND COALESCE(field, '') = $4
          ORDER BY updated_at DESC, id COLLATE "C" ASC LIMIT 1`,
-        [workspaceId, lookup.connectionId, lookup.recordId, field],
-      )).rows[0];
+          [workspaceId, lookup.connectionId, lookup.recordId, field],
+        )
+      ).rows[0];
       if (exact) return refFromRow(exact);
-      const any = (await on.query<ExternalRefRow>(
-        `SELECT * FROM external_record_references
+      const any = (
+        await on.query<ExternalRefRow>(
+          `SELECT * FROM external_record_references
          WHERE workspace_id = $1 AND connection_id = $2 AND record_id = $3
          ORDER BY CASE WHEN field IS NULL THEN 0 ELSE 1 END, updated_at DESC, id COLLATE "C" ASC LIMIT 1`,
-        [workspaceId, lookup.connectionId, lookup.recordId],
-      )).rows[0];
+          [workspaceId, lookup.connectionId, lookup.recordId],
+        )
+      ).rows[0];
       return any ? refFromRow(any) : undefined;
     },
     listExternalReferences: async (on, workspaceId, filter = {}) => {
       const where = ["workspace_id = $1"];
       const params: unknown[] = [workspaceId];
-      if (filter.connectionId) { params.push(filter.connectionId); where.push(`connection_id = $${params.length}`); }
-      if (filter.recordId) { params.push(filter.recordId); where.push(`record_id = $${params.length}`); }
-      if (filter.field !== undefined) { params.push(filter.field); where.push(`field = $${params.length}`); }
-      if (filter.decisionId) { params.push(filter.decisionId); where.push(`decision_id = $${params.length}`); }
-      if (filter.correlationId) { params.push(filter.correlationId); where.push(`correlation_id = $${params.length}`); }
+      if (filter.connectionId) {
+        params.push(filter.connectionId);
+        where.push(`connection_id = $${params.length}`);
+      }
+      if (filter.recordId) {
+        params.push(filter.recordId);
+        where.push(`record_id = $${params.length}`);
+      }
+      if (filter.field !== undefined) {
+        params.push(filter.field);
+        where.push(`field = $${params.length}`);
+      }
+      if (filter.decisionId) {
+        params.push(filter.decisionId);
+        where.push(`decision_id = $${params.length}`);
+      }
+      if (filter.correlationId) {
+        params.push(filter.correlationId);
+        where.push(`correlation_id = $${params.length}`);
+      }
       params.push(Math.max(1, Math.min(5000, filter.limit ?? 500)));
-      return (await on.query<ExternalRefRow>(
-        `SELECT * FROM external_record_references WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
-        params,
-      )).rows.map(refFromRow);
+      return (
+        await on.query<ExternalRefRow>(
+          `SELECT * FROM external_record_references WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
+          params,
+        )
+      ).rows.map(refFromRow);
     },
 
     upsertDriver: async (on, record) => {
-      const upserted = (await on.query<DeclaredDriverRow>(
-        `INSERT INTO declared_process_drivers (
+      const upserted = (
+        await on.query<DeclaredDriverRow>(
+          `INSERT INTO declared_process_drivers (
            id, workspace_id, target_kind, target_id, driver_kind, driver_system_name, connection_id,
            start_handover_json, end_handover_json, retry_policy_json, handover_state,
            completed_at, completion_receipt_json, created_at, updated_at
@@ -732,37 +894,59 @@ export function postgresCrossSystemTraces(database: PostgresDatabase): CrossSyst
            completion_receipt_json = COALESCE(declared_process_drivers.completion_receipt_json, EXCLUDED.completion_receipt_json),
            updated_at = EXCLUDED.updated_at
          RETURNING *`,
-        driverValues(record),
-      )).rows[0];
+          driverValues(record),
+        )
+      ).rows[0];
       return driverFromRow(upserted);
     },
     getDriver: async (on, workspaceId, id) => {
-      const row = (await on.query<DeclaredDriverRow>(
-        "SELECT * FROM declared_process_drivers WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      )).rows[0];
+      const row = (
+        await on.query<DeclaredDriverRow>(
+          "SELECT * FROM declared_process_drivers WHERE workspace_id = $1 AND id = $2",
+          [workspaceId, id],
+        )
+      ).rows[0];
       return row ? driverFromRow(row) : undefined;
     },
     findDriverByTarget: async (on, workspaceId, targetKind, targetId) => {
-      const row = (await on.query<DeclaredDriverRow>(
-        "SELECT * FROM declared_process_drivers WHERE workspace_id = $1 AND target_kind = $2 AND target_id = $3",
-        [workspaceId, targetKind, targetId],
-      )).rows[0];
+      const row = (
+        await on.query<DeclaredDriverRow>(
+          "SELECT * FROM declared_process_drivers WHERE workspace_id = $1 AND target_kind = $2 AND target_id = $3",
+          [workspaceId, targetKind, targetId],
+        )
+      ).rows[0];
       return row ? driverFromRow(row) : undefined;
     },
     listDrivers: async (on, workspaceId, filter = {}) => {
       const where = ["workspace_id = $1"];
       const params: unknown[] = [workspaceId];
-      if (filter.targetKind) { params.push(filter.targetKind); where.push(`target_kind = $${params.length}`); }
-      if (filter.targetId) { params.push(filter.targetId); where.push(`target_id = $${params.length}`); }
-      if (filter.driverKind) { params.push(filter.driverKind); where.push(`driver_kind = $${params.length}`); }
-      if (filter.handoverState) { params.push(filter.handoverState); where.push(`handover_state = $${params.length}`); }
-      if (filter.connectionId) { params.push(filter.connectionId); where.push(`connection_id = $${params.length}`); }
+      if (filter.targetKind) {
+        params.push(filter.targetKind);
+        where.push(`target_kind = $${params.length}`);
+      }
+      if (filter.targetId) {
+        params.push(filter.targetId);
+        where.push(`target_id = $${params.length}`);
+      }
+      if (filter.driverKind) {
+        params.push(filter.driverKind);
+        where.push(`driver_kind = $${params.length}`);
+      }
+      if (filter.handoverState) {
+        params.push(filter.handoverState);
+        where.push(`handover_state = $${params.length}`);
+      }
+      if (filter.connectionId) {
+        params.push(filter.connectionId);
+        where.push(`connection_id = $${params.length}`);
+      }
       params.push(Math.max(1, Math.min(5000, filter.limit ?? 500)));
-      return (await on.query<DeclaredDriverRow>(
-        `SELECT * FROM declared_process_drivers WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
-        params,
-      )).rows.map(driverFromRow);
+      return (
+        await on.query<DeclaredDriverRow>(
+          `SELECT * FROM declared_process_drivers WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
+          params,
+        )
+      ).rows.map(driverFromRow);
     },
     completeHandoverOnce: async (on, workspaceId, id, completedAt, receipt) => {
       const res = await on.query(
@@ -774,10 +958,12 @@ export function postgresCrossSystemTraces(database: PostgresDatabase): CrossSyst
          WHERE workspace_id = $3 AND id = $4 AND handover_state <> 'completed_reported'`,
         [completedAt, receipt !== undefined ? JSON.stringify(receipt) : null, workspaceId, id],
       );
-      const row = (await on.query<DeclaredDriverRow>(
-        "SELECT * FROM declared_process_drivers WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      )).rows[0];
+      const row = (
+        await on.query<DeclaredDriverRow>(
+          "SELECT * FROM declared_process_drivers WHERE workspace_id = $1 AND id = $2",
+          [workspaceId, id],
+        )
+      ).rows[0];
       return {
         transitioned: (res.rowCount ?? 0) > 0,
         driver: row ? driverFromRow(row) : undefined,

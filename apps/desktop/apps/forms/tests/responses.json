@@ -1,1106 +1,1008 @@
 {
- "en": {
-  "form": {
-   "title": "Release readiness check",
-   "description": "A short check before the January rollout. It takes five minutes.",
-   "sections": [
-    {
-     "id": "s1",
-     "title": "Rollout",
-     "order": 1,
-     "nextAction": {
-      "kind": "submit"
-     }
-    }
-   ],
-   "questions": [
-    {
-     "id": "release",
-     "sectionId": "s1",
-     "order": 1,
-     "type": "multiple_choice",
-     "title": "Which channel gets a new release first?",
-     "required": false,
-     "options": [
-      {
-       "id": "r1",
-       "label": "Everyone at once"
+  "en": {
+    "form": {
+      "title": "Release readiness check",
+      "description": "A short check before the January rollout. It takes five minutes.",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "Rollout",
+          "order": 1,
+          "nextAction": {
+            "kind": "submit"
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "release",
+          "sectionId": "s1",
+          "order": 1,
+          "type": "multiple_choice",
+          "title": "Which channel gets a new release first?",
+          "required": false,
+          "options": [
+            {
+              "id": "r1",
+              "label": "Everyone at once"
+            },
+            {
+              "id": "r2",
+              "label": "The pilot group"
+            },
+            {
+              "id": "r3",
+              "label": "Whoever asks"
+            }
+          ],
+          "quiz": {
+            "points": 2,
+            "correctAnswers": ["The pilot group"]
+          }
+        },
+        {
+          "id": "channels",
+          "sectionId": "s1",
+          "order": 2,
+          "type": "checkboxes",
+          "title": "Where do we announce a rollout?",
+          "required": false,
+          "options": [
+            {
+              "id": "c1",
+              "label": "Chat"
+            },
+            {
+              "id": "c2",
+              "label": "Printed notice"
+            },
+            {
+              "id": "c3",
+              "label": "Email"
+            },
+            {
+              "id": "c4",
+              "label": "Weekly meeting"
+            }
+          ],
+          "quiz": {
+            "points": 2,
+            "correctAnswers": ["Chat", "Email"]
+          }
+        },
+        {
+          "id": "plan",
+          "sectionId": "s1",
+          "order": 3,
+          "type": "dropdown",
+          "title": "Which plan does your team use?",
+          "required": false,
+          "options": [
+            {
+              "id": "p1",
+              "label": "Self-hosted"
+            },
+            {
+              "id": "p2",
+              "label": "Cloud"
+            },
+            {
+              "id": "p3",
+              "label": "Not sure yet"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "sectionId": "s1",
+          "order": 4,
+          "type": "paragraph",
+          "title": "Why do we wait a day between two groups?",
+          "required": false,
+          "quiz": {
+            "points": 5,
+            "manualGrading": true
+          }
+        },
+        {
+          "id": "nick",
+          "sectionId": "s1",
+          "order": 5,
+          "type": "short_answer",
+          "title": "What should your group be called?",
+          "required": false
+        },
+        {
+          "id": "ready",
+          "sectionId": "s1",
+          "order": 6,
+          "type": "linear_scale",
+          "title": "How ready is your team?",
+          "required": false,
+          "scaleMin": 1,
+          "scaleMax": 5
+        },
+        {
+          "id": "stars",
+          "sectionId": "s1",
+          "order": 7,
+          "type": "rating",
+          "title": "How clear was the handbook?",
+          "required": false,
+          "ratingMax": 5,
+          "ratingIcon": "star"
+        },
+        {
+          "id": "days",
+          "sectionId": "s1",
+          "order": 8,
+          "type": "multiple_choice_grid",
+          "title": "When can your team test?",
+          "required": false,
+          "gridRows": [
+            {
+              "id": "w1",
+              "label": "Mobile app"
+            },
+            {
+              "id": "w2",
+              "label": "Desktop app"
+            }
+          ],
+          "gridColumns": [
+            {
+              "id": "d1",
+              "label": "Monday"
+            },
+            {
+              "id": "d2",
+              "label": "Wednesday"
+            },
+            {
+              "id": "d3",
+              "label": "Friday"
+            }
+          ]
+        },
+        {
+          "id": "tools",
+          "sectionId": "s1",
+          "order": 9,
+          "type": "checkbox_grid",
+          "title": "Which tools does each group need?",
+          "required": false,
+          "gridRows": [
+            {
+              "id": "w1",
+              "label": "Support"
+            },
+            {
+              "id": "w2",
+              "label": "Sales"
+            }
+          ],
+          "gridColumns": [
+            {
+              "id": "d1",
+              "label": "Sheets"
+            },
+            {
+              "id": "d2",
+              "label": "Forms"
+            },
+            {
+              "id": "d3",
+              "label": "Meet"
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "sectionId": "s1",
+          "order": 10,
+          "type": "date",
+          "title": "Preferred start",
+          "required": false
+        },
+        {
+          "id": "call",
+          "sectionId": "s1",
+          "order": 11,
+          "type": "time",
+          "title": "Best time for a call",
+          "required": false
+        },
+        {
+          "id": "proof",
+          "sectionId": "s1",
+          "order": 12,
+          "type": "file_upload",
+          "title": "Test report",
+          "required": false
+        },
+        {
+          "id": "mentor",
+          "sectionId": "s1",
+          "order": 13,
+          "type": "person",
+          "title": "Who can help you?",
+          "required": false
+        },
+        {
+          "id": "team",
+          "sectionId": "s1",
+          "order": 14,
+          "type": "department",
+          "title": "Your department",
+          "required": false
+        },
+        {
+          "id": "hours",
+          "sectionId": "s1",
+          "order": 15,
+          "type": "number",
+          "title": "Hours you can spare",
+          "required": false
+        },
+        {
+          "id": "budget",
+          "sectionId": "s1",
+          "order": 16,
+          "type": "currency",
+          "title": "Budget for training",
+          "required": false,
+          "currencyCode": "USD"
+        },
+        {
+          "id": "mail",
+          "sectionId": "s1",
+          "order": 17,
+          "type": "email",
+          "title": "Contact email",
+          "required": false
+        },
+        {
+          "id": "phone",
+          "sectionId": "s1",
+          "order": 18,
+          "type": "phone",
+          "title": "Contact phone",
+          "required": false
+        },
+        {
+          "id": "costs",
+          "sectionId": "s1",
+          "order": 19,
+          "type": "line_items",
+          "title": "Expected costs",
+          "required": false,
+          "lineItemCurrency": "USD"
+        }
+      ],
+      "theme": {
+        "accentColor": "#137333",
+        "backgroundColor": "#e6f4ea"
       },
-      {
-       "id": "r2",
-       "label": "The pilot group"
+      "quizConfig": {
+        "enabled": true,
+        "releaseMode": "after_review",
+        "showMissedQuestions": true,
+        "showCorrectAnswers": true,
+        "showPointValues": true
       },
-      {
-       "id": "r3",
-       "label": "Whoever asks"
+      "publishing": {
+        "audience": {
+          "kind": "organization"
+        },
+        "collectIdentity": "verified",
+        "anonymousInternal": false,
+        "limitOneResponse": false,
+        "allowEditAfterSubmit": false,
+        "acceptingResponses": true,
+        "notifyOwners": false
       }
-     ],
-     "quiz": {
-      "points": 2,
-      "correctAnswers": [
-       "The pilot group"
+    },
+    "answers": [
+      {
+        "by": "ada",
+        "answers": {
+          "release": "The pilot group",
+          "channels": ["Chat", "Email"],
+          "plan": "Self-hosted",
+          "why": "A day shows what breaks for the pilot group before everyone has it, and support is not asked about two versions at once.",
+          "nick": "Early birds",
+          "ready": 5,
+          "stars": 5,
+          "days": {
+            "Mobile app": "Monday",
+            "Desktop app": "Wednesday"
+          },
+          "tools": {
+            "Support": ["Sheets", "Forms"],
+            "Sales": ["Forms"]
+          },
+          "start": "2027-01-11",
+          "call": "09:30",
+          "proof": "@file",
+          "mentor": "@grace",
+          "team": "@department",
+          "hours": 12,
+          "budget": {
+            "amount": 2400,
+            "currency": "USD"
+          },
+          "mail": "ada@example.com",
+          "phone": "+1 415 555 0132",
+          "costs": {
+            "rows": [
+              {
+                "description": "Trainer, half a day",
+                "quantity": 2,
+                "unitPrice": 180,
+                "amount": 360
+              },
+              {
+                "description": "Printed handbook",
+                "quantity": 4,
+                "unitPrice": 35,
+                "amount": 140
+              }
+            ],
+            "total": 500,
+            "currency": "USD"
+          }
+        }
+      },
+      {
+        "by": "grace",
+        "answers": {
+          "release": "The pilot group",
+          "channels": ["Chat"],
+          "plan": "Cloud",
+          "why": "So that a mistake reaches few people, and there is time to go back.",
+          "nick": "Night shift",
+          "ready": 4,
+          "stars": 4,
+          "days": {
+            "Mobile app": "Wednesday",
+            "Desktop app": "Wednesday"
+          },
+          "tools": {
+            "Support": ["Sheets"],
+            "Sales": ["Meet"]
+          },
+          "start": "2027-01-18",
+          "call": "14:00",
+          "mentor": "@ada",
+          "team": "@department",
+          "hours": 8,
+          "budget": {
+            "amount": 1800,
+            "currency": "USD"
+          },
+          "mail": "grace@example.com",
+          "phone": "+1 212 555 0186",
+          "costs": {
+            "rows": [
+              {
+                "description": "Trainer, half a day",
+                "quantity": 1,
+                "unitPrice": 180,
+                "amount": 180
+              }
+            ],
+            "total": 180,
+            "currency": "USD"
+          }
+        }
+      },
+      {
+        "by": "ada",
+        "answers": {
+          "release": "Everyone at once",
+          "channels": ["Printed notice", "Email"],
+          "plan": "Self-hosted",
+          "why": "Because the handbook says so. The steps to go back are hard to find.",
+          "ready": 3,
+          "stars": 4,
+          "days": {
+            "Mobile app": "Monday",
+            "Desktop app": "Friday"
+          },
+          "tools": {
+            "Support": ["Forms"],
+            "Sales": ["Forms", "Meet"]
+          },
+          "start": "2027-02-01",
+          "call": "16:45",
+          "mentor": "@grace",
+          "team": "@department",
+          "hours": 20,
+          "budget": {
+            "amount": 3250.5,
+            "currency": "USD"
+          }
+        }
+      },
+      {
+        "by": "grace",
+        "answers": {
+          "release": "Whoever asks",
+          "channels": ["Chat", "Email", "Weekly meeting"],
+          "plan": "Not sure yet",
+          "why": "It gives support time. We would like the steps in one page, though.",
+          "nick": "Blue team",
+          "ready": 4,
+          "stars": 3,
+          "days": {
+            "Mobile app": "Friday",
+            "Desktop app": "Monday"
+          },
+          "hours": 6
+        }
+      },
+      {
+        "by": "ada",
+        "answers": {
+          "release": "The pilot group",
+          "channels": ["Email"],
+          "plan": "Self-hosted",
+          "why": "To read the error reports of the first group and fix what they show.",
+          "ready": 5,
+          "stars": 5,
+          "days": {
+            "Mobile app": "Monday",
+            "Desktop app": "Monday"
+          },
+          "tools": {
+            "Support": ["Sheets", "Meet"],
+            "Sales": ["Sheets"]
+          },
+          "start": "2027-01-11",
+          "call": "09:30",
+          "mentor": "@grace",
+          "hours": 15,
+          "budget": {
+            "amount": 2100,
+            "currency": "USD"
+          },
+          "costs": {
+            "rows": [
+              {
+                "description": "Room for a day",
+                "quantity": 1,
+                "unitPrice": 900,
+                "amount": 900
+              }
+            ],
+            "total": 900,
+            "currency": "USD"
+          }
+        }
+      }
+    ],
+    "file": "test-report.txt",
+    "summary": {
+      "overview": "Most teams wait a day so that problems show up in the pilot group first; two ask for clearer steps to go back.",
+      "themes": [
+        {
+          "theme": "Problems reach fewer people",
+          "answers": [1, 2, 5]
+        },
+        {
+          "theme": "Steps to go back are hard to find",
+          "answers": [3, 4]
+        },
+        {
+          "theme": "Names for the groups",
+          "answers": [6, 7, 8]
+        }
       ]
-     }
     },
-    {
-     "id": "channels",
-     "sectionId": "s1",
-     "order": 2,
-     "type": "checkboxes",
-     "title": "Where do we announce a rollout?",
-     "required": false,
-     "options": [
-      {
-       "id": "c1",
-       "label": "Chat"
-      },
-      {
-       "id": "c2",
-       "label": "Printed notice"
-      },
-      {
-       "id": "c3",
-       "label": "Email"
-      },
-      {
-       "id": "c4",
-       "label": "Weekly meeting"
-      }
-     ],
-     "quiz": {
-      "points": 2,
-      "correctAnswers": [
-       "Chat",
-       "Email"
-      ]
-     }
-    },
-    {
-     "id": "plan",
-     "sectionId": "s1",
-     "order": 3,
-     "type": "dropdown",
-     "title": "Which plan does your team use?",
-     "required": false,
-     "options": [
-      {
-       "id": "p1",
-       "label": "Self-hosted"
-      },
-      {
-       "id": "p2",
-       "label": "Cloud"
-      },
-      {
-       "id": "p3",
-       "label": "Not sure yet"
-      }
-     ]
-    },
-    {
-     "id": "why",
-     "sectionId": "s1",
-     "order": 4,
-     "type": "paragraph",
-     "title": "Why do we wait a day between two groups?",
-     "required": false,
-     "quiz": {
-      "points": 5,
-      "manualGrading": true
-     }
-    },
-    {
-     "id": "nick",
-     "sectionId": "s1",
-     "order": 5,
-     "type": "short_answer",
-     "title": "What should your group be called?",
-     "required": false
-    },
-    {
-     "id": "ready",
-     "sectionId": "s1",
-     "order": 6,
-     "type": "linear_scale",
-     "title": "How ready is your team?",
-     "required": false,
-     "scaleMin": 1,
-     "scaleMax": 5
-    },
-    {
-     "id": "stars",
-     "sectionId": "s1",
-     "order": 7,
-     "type": "rating",
-     "title": "How clear was the handbook?",
-     "required": false,
-     "ratingMax": 5,
-     "ratingIcon": "star"
-    },
-    {
-     "id": "days",
-     "sectionId": "s1",
-     "order": 8,
-     "type": "multiple_choice_grid",
-     "title": "When can your team test?",
-     "required": false,
-     "gridRows": [
-      {
-       "id": "w1",
-       "label": "Mobile app"
-      },
-      {
-       "id": "w2",
-       "label": "Desktop app"
-      }
-     ],
-     "gridColumns": [
-      {
-       "id": "d1",
-       "label": "Monday"
-      },
-      {
-       "id": "d2",
-       "label": "Wednesday"
-      },
-      {
-       "id": "d3",
-       "label": "Friday"
-      }
-     ]
-    },
-    {
-     "id": "tools",
-     "sectionId": "s1",
-     "order": 9,
-     "type": "checkbox_grid",
-     "title": "Which tools does each group need?",
-     "required": false,
-     "gridRows": [
-      {
-       "id": "w1",
-       "label": "Support"
-      },
-      {
-       "id": "w2",
-       "label": "Sales"
-      }
-     ],
-     "gridColumns": [
-      {
-       "id": "d1",
-       "label": "Sheets"
-      },
-      {
-       "id": "d2",
-       "label": "Forms"
-      },
-      {
-       "id": "d3",
-       "label": "Meet"
-      }
-     ]
-    },
-    {
-     "id": "start",
-     "sectionId": "s1",
-     "order": 10,
-     "type": "date",
-     "title": "Preferred start",
-     "required": false
-    },
-    {
-     "id": "call",
-     "sectionId": "s1",
-     "order": 11,
-     "type": "time",
-     "title": "Best time for a call",
-     "required": false
-    },
-    {
-     "id": "proof",
-     "sectionId": "s1",
-     "order": 12,
-     "type": "file_upload",
-     "title": "Test report",
-     "required": false
-    },
-    {
-     "id": "mentor",
-     "sectionId": "s1",
-     "order": 13,
-     "type": "person",
-     "title": "Who can help you?",
-     "required": false
-    },
-    {
-     "id": "team",
-     "sectionId": "s1",
-     "order": 14,
-     "type": "department",
-     "title": "Your department",
-     "required": false
-    },
-    {
-     "id": "hours",
-     "sectionId": "s1",
-     "order": 15,
-     "type": "number",
-     "title": "Hours you can spare",
-     "required": false
-    },
-    {
-     "id": "budget",
-     "sectionId": "s1",
-     "order": 16,
-     "type": "currency",
-     "title": "Budget for training",
-     "required": false,
-     "currencyCode": "USD"
-    },
-    {
-     "id": "mail",
-     "sectionId": "s1",
-     "order": 17,
-     "type": "email",
-     "title": "Contact email",
-     "required": false
-    },
-    {
-     "id": "phone",
-     "sectionId": "s1",
-     "order": 18,
-     "type": "phone",
-     "title": "Contact phone",
-     "required": false
-    },
-    {
-     "id": "costs",
-     "sectionId": "s1",
-     "order": 19,
-     "type": "line_items",
-     "title": "Expected costs",
-     "required": false,
-     "lineItemCurrency": "USD"
-    }
-   ],
-   "theme": {
-    "accentColor": "#137333",
-    "backgroundColor": "#e6f4ea"
-   },
-   "quizConfig": {
-    "enabled": true,
-    "releaseMode": "after_review",
-    "showMissedQuestions": true,
-    "showCorrectAnswers": true,
-    "showPointValues": true
-   },
-   "publishing": {
-    "audience": {
-     "kind": "organization"
-    },
-    "collectIdentity": "verified",
-    "anonymousInternal": false,
-    "limitOneResponse": false,
-    "allowEditAfterSubmit": false,
-    "acceptingResponses": true,
-    "notifyOwners": false
-   }
+    "feedback": "Good: names the pilot group. Also mention going back.",
+    "thanks": "Thank you. The rollout plan follows on Monday."
   },
-  "answers": [
-   {
-    "by": "ada",
-    "answers": {
-     "release": "The pilot group",
-     "channels": [
-      "Chat",
-      "Email"
-     ],
-     "plan": "Self-hosted",
-     "why": "A day shows what breaks for the pilot group before everyone has it, and support is not asked about two versions at once.",
-     "nick": "Early birds",
-     "ready": 5,
-     "stars": 5,
-     "days": {
-      "Mobile app": "Monday",
-      "Desktop app": "Wednesday"
-     },
-     "tools": {
-      "Support": [
-       "Sheets",
-       "Forms"
+  "zh-CN": {
+    "form": {
+      "title": "版本发布准备小测",
+      "description": "一月上线前的小测，大约需要五分钟。",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "上线",
+          "order": 1,
+          "nextAction": {
+            "kind": "submit"
+          }
+        }
       ],
-      "Sales": [
-       "Forms"
-      ]
-     },
-     "start": "2027-01-11",
-     "call": "09:30",
-     "proof": "@file",
-     "mentor": "@grace",
-     "team": "@department",
-     "hours": 12,
-     "budget": {
-      "amount": 2400,
-      "currency": "USD"
-     },
-     "mail": "ada@example.com",
-     "phone": "+1 415 555 0132",
-     "costs": {
-      "rows": [
-       {
-        "description": "Trainer, half a day",
-        "quantity": 2,
-        "unitPrice": 180,
-        "amount": 360
-       },
-       {
-        "description": "Printed handbook",
-        "quantity": 4,
-        "unitPrice": 35,
-        "amount": 140
-       }
+      "questions": [
+        {
+          "id": "release",
+          "sectionId": "s1",
+          "order": 1,
+          "type": "multiple_choice",
+          "title": "新版本最先发布给谁？",
+          "required": false,
+          "options": [
+            {
+              "id": "r1",
+              "label": "所有人同时"
+            },
+            {
+              "id": "r2",
+              "label": "试点小组"
+            },
+            {
+              "id": "r3",
+              "label": "谁先提出就给谁"
+            }
+          ],
+          "quiz": {
+            "points": 2,
+            "correctAnswers": ["试点小组"]
+          }
+        },
+        {
+          "id": "channels",
+          "sectionId": "s1",
+          "order": 2,
+          "type": "checkboxes",
+          "title": "我们在哪里通知上线？",
+          "required": false,
+          "options": [
+            {
+              "id": "c1",
+              "label": "群聊"
+            },
+            {
+              "id": "c2",
+              "label": "纸质通知"
+            },
+            {
+              "id": "c3",
+              "label": "邮件"
+            },
+            {
+              "id": "c4",
+              "label": "周会"
+            }
+          ],
+          "quiz": {
+            "points": 2,
+            "correctAnswers": ["群聊", "邮件"]
+          }
+        },
+        {
+          "id": "plan",
+          "sectionId": "s1",
+          "order": 3,
+          "type": "dropdown",
+          "title": "你的团队用哪种部署方式？",
+          "required": false,
+          "options": [
+            {
+              "id": "p1",
+              "label": "私有部署"
+            },
+            {
+              "id": "p2",
+              "label": "云端"
+            },
+            {
+              "id": "p3",
+              "label": "还不确定"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "sectionId": "s1",
+          "order": 4,
+          "type": "paragraph",
+          "title": "为什么两批之间要间隔一天？",
+          "required": false,
+          "quiz": {
+            "points": 5,
+            "manualGrading": true
+          }
+        },
+        {
+          "id": "nick",
+          "sectionId": "s1",
+          "order": 5,
+          "type": "short_answer",
+          "title": "你们小组想叫什么名字？",
+          "required": false
+        },
+        {
+          "id": "ready",
+          "sectionId": "s1",
+          "order": 6,
+          "type": "linear_scale",
+          "title": "你的团队准备好了吗？",
+          "required": false,
+          "scaleMin": 1,
+          "scaleMax": 5
+        },
+        {
+          "id": "stars",
+          "sectionId": "s1",
+          "order": 7,
+          "type": "rating",
+          "title": "手册写得清楚吗？",
+          "required": false,
+          "ratingMax": 5,
+          "ratingIcon": "star"
+        },
+        {
+          "id": "days",
+          "sectionId": "s1",
+          "order": 8,
+          "type": "multiple_choice_grid",
+          "title": "团队哪天可以测试？",
+          "required": false,
+          "gridRows": [
+            {
+              "id": "w1",
+              "label": "手机端"
+            },
+            {
+              "id": "w2",
+              "label": "桌面端"
+            }
+          ],
+          "gridColumns": [
+            {
+              "id": "d1",
+              "label": "周一"
+            },
+            {
+              "id": "d2",
+              "label": "周三"
+            },
+            {
+              "id": "d3",
+              "label": "周五"
+            }
+          ]
+        },
+        {
+          "id": "tools",
+          "sectionId": "s1",
+          "order": 9,
+          "type": "checkbox_grid",
+          "title": "各小组需要哪些工具？",
+          "required": false,
+          "gridRows": [
+            {
+              "id": "w1",
+              "label": "客服"
+            },
+            {
+              "id": "w2",
+              "label": "销售"
+            }
+          ],
+          "gridColumns": [
+            {
+              "id": "d1",
+              "label": "表格"
+            },
+            {
+              "id": "d2",
+              "label": "表单"
+            },
+            {
+              "id": "d3",
+              "label": "会议"
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "sectionId": "s1",
+          "order": 10,
+          "type": "date",
+          "title": "希望开始的日期",
+          "required": false
+        },
+        {
+          "id": "call",
+          "sectionId": "s1",
+          "order": 11,
+          "type": "time",
+          "title": "方便通话的时间",
+          "required": false
+        },
+        {
+          "id": "proof",
+          "sectionId": "s1",
+          "order": 12,
+          "type": "file_upload",
+          "title": "测试报告",
+          "required": false
+        },
+        {
+          "id": "mentor",
+          "sectionId": "s1",
+          "order": 13,
+          "type": "person",
+          "title": "谁可以协助你？",
+          "required": false
+        },
+        {
+          "id": "team",
+          "sectionId": "s1",
+          "order": 14,
+          "type": "department",
+          "title": "所在部门",
+          "required": false
+        },
+        {
+          "id": "hours",
+          "sectionId": "s1",
+          "order": 15,
+          "type": "number",
+          "title": "可以投入的小时数",
+          "required": false
+        },
+        {
+          "id": "budget",
+          "sectionId": "s1",
+          "order": 16,
+          "type": "currency",
+          "title": "培训预算",
+          "required": false,
+          "currencyCode": "CNY"
+        },
+        {
+          "id": "mail",
+          "sectionId": "s1",
+          "order": 17,
+          "type": "email",
+          "title": "联系邮箱",
+          "required": false
+        },
+        {
+          "id": "phone",
+          "sectionId": "s1",
+          "order": 18,
+          "type": "phone",
+          "title": "联系电话",
+          "required": false
+        },
+        {
+          "id": "costs",
+          "sectionId": "s1",
+          "order": 19,
+          "type": "line_items",
+          "title": "预计费用",
+          "required": false,
+          "lineItemCurrency": "CNY"
+        }
       ],
-      "total": 500,
-      "currency": "USD"
-     }
-    }
-   },
-   {
-    "by": "grace",
-    "answers": {
-     "release": "The pilot group",
-     "channels": [
-      "Chat"
-     ],
-     "plan": "Cloud",
-     "why": "So that a mistake reaches few people, and there is time to go back.",
-     "nick": "Night shift",
-     "ready": 4,
-     "stars": 4,
-     "days": {
-      "Mobile app": "Wednesday",
-      "Desktop app": "Wednesday"
-     },
-     "tools": {
-      "Support": [
-       "Sheets"
-      ],
-      "Sales": [
-       "Meet"
-      ]
-     },
-     "start": "2027-01-18",
-     "call": "14:00",
-     "mentor": "@ada",
-     "team": "@department",
-     "hours": 8,
-     "budget": {
-      "amount": 1800,
-      "currency": "USD"
-     },
-     "mail": "grace@example.com",
-     "phone": "+1 212 555 0186",
-     "costs": {
-      "rows": [
-       {
-        "description": "Trainer, half a day",
-        "quantity": 1,
-        "unitPrice": 180,
-        "amount": 180
-       }
-      ],
-      "total": 180,
-      "currency": "USD"
-     }
-    }
-   },
-   {
-    "by": "ada",
-    "answers": {
-     "release": "Everyone at once",
-     "channels": [
-      "Printed notice",
-      "Email"
-     ],
-     "plan": "Self-hosted",
-     "why": "Because the handbook says so. The steps to go back are hard to find.",
-     "ready": 3,
-     "stars": 4,
-     "days": {
-      "Mobile app": "Monday",
-      "Desktop app": "Friday"
-     },
-     "tools": {
-      "Support": [
-       "Forms"
-      ],
-      "Sales": [
-       "Forms",
-       "Meet"
-      ]
-     },
-     "start": "2027-02-01",
-     "call": "16:45",
-     "mentor": "@grace",
-     "team": "@department",
-     "hours": 20,
-     "budget": {
-      "amount": 3250.5,
-      "currency": "USD"
-     }
-    }
-   },
-   {
-    "by": "grace",
-    "answers": {
-     "release": "Whoever asks",
-     "channels": [
-      "Chat",
-      "Email",
-      "Weekly meeting"
-     ],
-     "plan": "Not sure yet",
-     "why": "It gives support time. We would like the steps in one page, though.",
-     "nick": "Blue team",
-     "ready": 4,
-     "stars": 3,
-     "days": {
-      "Mobile app": "Friday",
-      "Desktop app": "Monday"
-     },
-     "hours": 6
-    }
-   },
-   {
-    "by": "ada",
-    "answers": {
-     "release": "The pilot group",
-     "channels": [
-      "Email"
-     ],
-     "plan": "Self-hosted",
-     "why": "To read the error reports of the first group and fix what they show.",
-     "ready": 5,
-     "stars": 5,
-     "days": {
-      "Mobile app": "Monday",
-      "Desktop app": "Monday"
-     },
-     "tools": {
-      "Support": [
-       "Sheets",
-       "Meet"
-      ],
-      "Sales": [
-       "Sheets"
-      ]
-     },
-     "start": "2027-01-11",
-     "call": "09:30",
-     "mentor": "@grace",
-     "hours": 15,
-     "budget": {
-      "amount": 2100,
-      "currency": "USD"
-     },
-     "costs": {
-      "rows": [
-       {
-        "description": "Room for a day",
-        "quantity": 1,
-        "unitPrice": 900,
-        "amount": 900
-       }
-      ],
-      "total": 900,
-      "currency": "USD"
-     }
-    }
-   }
-  ],
-  "file": "test-report.txt",
-  "summary": {
-   "overview": "Most teams wait a day so that problems show up in the pilot group first; two ask for clearer steps to go back.",
-   "themes": [
-    {
-     "theme": "Problems reach fewer people",
-     "answers": [
-      1,
-      2,
-      5
-     ]
-    },
-    {
-     "theme": "Steps to go back are hard to find",
-     "answers": [
-      3,
-      4
-     ]
-    },
-    {
-     "theme": "Names for the groups",
-     "answers": [
-      6,
-      7,
-      8
-     ]
-    }
-   ]
-  },
-  "feedback": "Good: names the pilot group. Also mention going back.",
-  "thanks": "Thank you. The rollout plan follows on Monday."
- },
- "zh-CN": {
-  "form": {
-   "title": "版本发布准备小测",
-   "description": "一月上线前的小测，大约需要五分钟。",
-   "sections": [
-    {
-     "id": "s1",
-     "title": "上线",
-     "order": 1,
-     "nextAction": {
-      "kind": "submit"
-     }
-    }
-   ],
-   "questions": [
-    {
-     "id": "release",
-     "sectionId": "s1",
-     "order": 1,
-     "type": "multiple_choice",
-     "title": "新版本最先发布给谁？",
-     "required": false,
-     "options": [
-      {
-       "id": "r1",
-       "label": "所有人同时"
+      "theme": {
+        "accentColor": "#137333",
+        "backgroundColor": "#e6f4ea"
       },
-      {
-       "id": "r2",
-       "label": "试点小组"
+      "quizConfig": {
+        "enabled": true,
+        "releaseMode": "after_review",
+        "showMissedQuestions": true,
+        "showCorrectAnswers": true,
+        "showPointValues": true
       },
-      {
-       "id": "r3",
-       "label": "谁先提出就给谁"
+      "publishing": {
+        "audience": {
+          "kind": "organization"
+        },
+        "collectIdentity": "verified",
+        "anonymousInternal": false,
+        "limitOneResponse": false,
+        "allowEditAfterSubmit": false,
+        "acceptingResponses": true,
+        "notifyOwners": false
       }
-     ],
-     "quiz": {
-      "points": 2,
-      "correctAnswers": [
-       "试点小组"
-      ]
-     }
     },
-    {
-     "id": "channels",
-     "sectionId": "s1",
-     "order": 2,
-     "type": "checkboxes",
-     "title": "我们在哪里通知上线？",
-     "required": false,
-     "options": [
+    "answers": [
       {
-       "id": "c1",
-       "label": "群聊"
+        "by": "ada",
+        "answers": {
+          "release": "试点小组",
+          "channels": ["群聊", "邮件"],
+          "plan": "私有部署",
+          "why": "间隔一天，问题会先在试点小组暴露，客服也不用同时应对两个版本。",
+          "nick": "早鸟组",
+          "ready": 5,
+          "stars": 5,
+          "days": {
+            "手机端": "周一",
+            "桌面端": "周三"
+          },
+          "tools": {
+            "客服": ["表格", "表单"],
+            "销售": ["表单"]
+          },
+          "start": "2027-01-11",
+          "call": "09:30",
+          "proof": "@file",
+          "mentor": "@grace",
+          "team": "@department",
+          "hours": 12,
+          "budget": {
+            "amount": 2400,
+            "currency": "CNY"
+          },
+          "mail": "ada@example.com",
+          "phone": "+1 415 555 0132",
+          "costs": {
+            "rows": [
+              {
+                "description": "讲师半天",
+                "quantity": 2,
+                "unitPrice": 180,
+                "amount": 360
+              },
+              {
+                "description": "纸质手册",
+                "quantity": 4,
+                "unitPrice": 35,
+                "amount": 140
+              }
+            ],
+            "total": 500,
+            "currency": "CNY"
+          }
+        }
       },
       {
-       "id": "c2",
-       "label": "纸质通知"
+        "by": "grace",
+        "answers": {
+          "release": "试点小组",
+          "channels": ["群聊"],
+          "plan": "云端",
+          "why": "这样出错只影响少数人，还来得及回退。",
+          "nick": "夜班组",
+          "ready": 4,
+          "stars": 4,
+          "days": {
+            "手机端": "周三",
+            "桌面端": "周三"
+          },
+          "tools": {
+            "客服": ["表格"],
+            "销售": ["会议"]
+          },
+          "start": "2027-01-18",
+          "call": "14:00",
+          "mentor": "@ada",
+          "team": "@department",
+          "hours": 8,
+          "budget": {
+            "amount": 1800,
+            "currency": "CNY"
+          },
+          "mail": "grace@example.com",
+          "phone": "+1 212 555 0186",
+          "costs": {
+            "rows": [
+              {
+                "description": "讲师半天",
+                "quantity": 1,
+                "unitPrice": 180,
+                "amount": 180
+              }
+            ],
+            "total": 180,
+            "currency": "CNY"
+          }
+        }
       },
       {
-       "id": "c3",
-       "label": "邮件"
+        "by": "ada",
+        "answers": {
+          "release": "所有人同时",
+          "channels": ["纸质通知", "邮件"],
+          "plan": "私有部署",
+          "why": "手册里是这么写的，不过回退步骤不太好找。",
+          "ready": 3,
+          "stars": 4,
+          "days": {
+            "手机端": "周一",
+            "桌面端": "周五"
+          },
+          "tools": {
+            "客服": ["表单"],
+            "销售": ["表单", "会议"]
+          },
+          "start": "2027-02-01",
+          "call": "16:45",
+          "mentor": "@grace",
+          "team": "@department",
+          "hours": 20,
+          "budget": {
+            "amount": 3250.5,
+            "currency": "CNY"
+          }
+        }
       },
       {
-       "id": "c4",
-       "label": "周会"
+        "by": "grace",
+        "answers": {
+          "release": "谁先提出就给谁",
+          "channels": ["群聊", "邮件", "周会"],
+          "plan": "还不确定",
+          "why": "给客服留出时间。希望回退步骤能整理到一页里。",
+          "nick": "蓝队",
+          "ready": 4,
+          "stars": 3,
+          "days": {
+            "手机端": "周五",
+            "桌面端": "周一"
+          },
+          "hours": 6
+        }
+      },
+      {
+        "by": "ada",
+        "answers": {
+          "release": "试点小组",
+          "channels": ["邮件"],
+          "plan": "私有部署",
+          "why": "先看第一批的错误报告，把问题修好再继续。",
+          "ready": 5,
+          "stars": 5,
+          "days": {
+            "手机端": "周一",
+            "桌面端": "周一"
+          },
+          "tools": {
+            "客服": ["表格", "会议"],
+            "销售": ["表格"]
+          },
+          "start": "2027-01-11",
+          "call": "09:30",
+          "mentor": "@grace",
+          "hours": 15,
+          "budget": {
+            "amount": 2100,
+            "currency": "CNY"
+          },
+          "costs": {
+            "rows": [
+              {
+                "description": "场地一天",
+                "quantity": 1,
+                "unitPrice": 900,
+                "amount": 900
+              }
+            ],
+            "total": 900,
+            "currency": "CNY"
+          }
+        }
       }
-     ],
-     "quiz": {
-      "points": 2,
-      "correctAnswers": [
-       "群聊",
-       "邮件"
+    ],
+    "file": "测试报告.txt",
+    "summary": {
+      "overview": "多数团队认为间隔一天能让问题先在试点小组暴露；有两份回复希望回退步骤更清楚。",
+      "themes": [
+        {
+          "theme": "问题只影响少数人",
+          "answers": [1, 2, 5]
+        },
+        {
+          "theme": "回退步骤不好找",
+          "answers": [3, 4]
+        },
+        {
+          "theme": "小组名称",
+          "answers": [6, 7, 8]
+        }
       ]
-     }
     },
-    {
-     "id": "plan",
-     "sectionId": "s1",
-     "order": 3,
-     "type": "dropdown",
-     "title": "你的团队用哪种部署方式？",
-     "required": false,
-     "options": [
-      {
-       "id": "p1",
-       "label": "私有部署"
-      },
-      {
-       "id": "p2",
-       "label": "云端"
-      },
-      {
-       "id": "p3",
-       "label": "还不确定"
-      }
-     ]
-    },
-    {
-     "id": "why",
-     "sectionId": "s1",
-     "order": 4,
-     "type": "paragraph",
-     "title": "为什么两批之间要间隔一天？",
-     "required": false,
-     "quiz": {
-      "points": 5,
-      "manualGrading": true
-     }
-    },
-    {
-     "id": "nick",
-     "sectionId": "s1",
-     "order": 5,
-     "type": "short_answer",
-     "title": "你们小组想叫什么名字？",
-     "required": false
-    },
-    {
-     "id": "ready",
-     "sectionId": "s1",
-     "order": 6,
-     "type": "linear_scale",
-     "title": "你的团队准备好了吗？",
-     "required": false,
-     "scaleMin": 1,
-     "scaleMax": 5
-    },
-    {
-     "id": "stars",
-     "sectionId": "s1",
-     "order": 7,
-     "type": "rating",
-     "title": "手册写得清楚吗？",
-     "required": false,
-     "ratingMax": 5,
-     "ratingIcon": "star"
-    },
-    {
-     "id": "days",
-     "sectionId": "s1",
-     "order": 8,
-     "type": "multiple_choice_grid",
-     "title": "团队哪天可以测试？",
-     "required": false,
-     "gridRows": [
-      {
-       "id": "w1",
-       "label": "手机端"
-      },
-      {
-       "id": "w2",
-       "label": "桌面端"
-      }
-     ],
-     "gridColumns": [
-      {
-       "id": "d1",
-       "label": "周一"
-      },
-      {
-       "id": "d2",
-       "label": "周三"
-      },
-      {
-       "id": "d3",
-       "label": "周五"
-      }
-     ]
-    },
-    {
-     "id": "tools",
-     "sectionId": "s1",
-     "order": 9,
-     "type": "checkbox_grid",
-     "title": "各小组需要哪些工具？",
-     "required": false,
-     "gridRows": [
-      {
-       "id": "w1",
-       "label": "客服"
-      },
-      {
-       "id": "w2",
-       "label": "销售"
-      }
-     ],
-     "gridColumns": [
-      {
-       "id": "d1",
-       "label": "表格"
-      },
-      {
-       "id": "d2",
-       "label": "表单"
-      },
-      {
-       "id": "d3",
-       "label": "会议"
-      }
-     ]
-    },
-    {
-     "id": "start",
-     "sectionId": "s1",
-     "order": 10,
-     "type": "date",
-     "title": "希望开始的日期",
-     "required": false
-    },
-    {
-     "id": "call",
-     "sectionId": "s1",
-     "order": 11,
-     "type": "time",
-     "title": "方便通话的时间",
-     "required": false
-    },
-    {
-     "id": "proof",
-     "sectionId": "s1",
-     "order": 12,
-     "type": "file_upload",
-     "title": "测试报告",
-     "required": false
-    },
-    {
-     "id": "mentor",
-     "sectionId": "s1",
-     "order": 13,
-     "type": "person",
-     "title": "谁可以协助你？",
-     "required": false
-    },
-    {
-     "id": "team",
-     "sectionId": "s1",
-     "order": 14,
-     "type": "department",
-     "title": "所在部门",
-     "required": false
-    },
-    {
-     "id": "hours",
-     "sectionId": "s1",
-     "order": 15,
-     "type": "number",
-     "title": "可以投入的小时数",
-     "required": false
-    },
-    {
-     "id": "budget",
-     "sectionId": "s1",
-     "order": 16,
-     "type": "currency",
-     "title": "培训预算",
-     "required": false,
-     "currencyCode": "CNY"
-    },
-    {
-     "id": "mail",
-     "sectionId": "s1",
-     "order": 17,
-     "type": "email",
-     "title": "联系邮箱",
-     "required": false
-    },
-    {
-     "id": "phone",
-     "sectionId": "s1",
-     "order": 18,
-     "type": "phone",
-     "title": "联系电话",
-     "required": false
-    },
-    {
-     "id": "costs",
-     "sectionId": "s1",
-     "order": 19,
-     "type": "line_items",
-     "title": "预计费用",
-     "required": false,
-     "lineItemCurrency": "CNY"
-    }
-   ],
-   "theme": {
-    "accentColor": "#137333",
-    "backgroundColor": "#e6f4ea"
-   },
-   "quizConfig": {
-    "enabled": true,
-    "releaseMode": "after_review",
-    "showMissedQuestions": true,
-    "showCorrectAnswers": true,
-    "showPointValues": true
-   },
-   "publishing": {
-    "audience": {
-     "kind": "organization"
-    },
-    "collectIdentity": "verified",
-    "anonymousInternal": false,
-    "limitOneResponse": false,
-    "allowEditAfterSubmit": false,
-    "acceptingResponses": true,
-    "notifyOwners": false
-   }
-  },
-  "answers": [
-   {
-    "by": "ada",
-    "answers": {
-     "release": "试点小组",
-     "channels": [
-      "群聊",
-      "邮件"
-     ],
-     "plan": "私有部署",
-     "why": "间隔一天，问题会先在试点小组暴露，客服也不用同时应对两个版本。",
-     "nick": "早鸟组",
-     "ready": 5,
-     "stars": 5,
-     "days": {
-      "手机端": "周一",
-      "桌面端": "周三"
-     },
-     "tools": {
-      "客服": [
-       "表格",
-       "表单"
-      ],
-      "销售": [
-       "表单"
-      ]
-     },
-     "start": "2027-01-11",
-     "call": "09:30",
-     "proof": "@file",
-     "mentor": "@grace",
-     "team": "@department",
-     "hours": 12,
-     "budget": {
-      "amount": 2400,
-      "currency": "CNY"
-     },
-     "mail": "ada@example.com",
-     "phone": "+1 415 555 0132",
-     "costs": {
-      "rows": [
-       {
-        "description": "讲师半天",
-        "quantity": 2,
-        "unitPrice": 180,
-        "amount": 360
-       },
-       {
-        "description": "纸质手册",
-        "quantity": 4,
-        "unitPrice": 35,
-        "amount": 140
-       }
-      ],
-      "total": 500,
-      "currency": "CNY"
-     }
-    }
-   },
-   {
-    "by": "grace",
-    "answers": {
-     "release": "试点小组",
-     "channels": [
-      "群聊"
-     ],
-     "plan": "云端",
-     "why": "这样出错只影响少数人，还来得及回退。",
-     "nick": "夜班组",
-     "ready": 4,
-     "stars": 4,
-     "days": {
-      "手机端": "周三",
-      "桌面端": "周三"
-     },
-     "tools": {
-      "客服": [
-       "表格"
-      ],
-      "销售": [
-       "会议"
-      ]
-     },
-     "start": "2027-01-18",
-     "call": "14:00",
-     "mentor": "@ada",
-     "team": "@department",
-     "hours": 8,
-     "budget": {
-      "amount": 1800,
-      "currency": "CNY"
-     },
-     "mail": "grace@example.com",
-     "phone": "+1 212 555 0186",
-     "costs": {
-      "rows": [
-       {
-        "description": "讲师半天",
-        "quantity": 1,
-        "unitPrice": 180,
-        "amount": 180
-       }
-      ],
-      "total": 180,
-      "currency": "CNY"
-     }
-    }
-   },
-   {
-    "by": "ada",
-    "answers": {
-     "release": "所有人同时",
-     "channels": [
-      "纸质通知",
-      "邮件"
-     ],
-     "plan": "私有部署",
-     "why": "手册里是这么写的，不过回退步骤不太好找。",
-     "ready": 3,
-     "stars": 4,
-     "days": {
-      "手机端": "周一",
-      "桌面端": "周五"
-     },
-     "tools": {
-      "客服": [
-       "表单"
-      ],
-      "销售": [
-       "表单",
-       "会议"
-      ]
-     },
-     "start": "2027-02-01",
-     "call": "16:45",
-     "mentor": "@grace",
-     "team": "@department",
-     "hours": 20,
-     "budget": {
-      "amount": 3250.5,
-      "currency": "CNY"
-     }
-    }
-   },
-   {
-    "by": "grace",
-    "answers": {
-     "release": "谁先提出就给谁",
-     "channels": [
-      "群聊",
-      "邮件",
-      "周会"
-     ],
-     "plan": "还不确定",
-     "why": "给客服留出时间。希望回退步骤能整理到一页里。",
-     "nick": "蓝队",
-     "ready": 4,
-     "stars": 3,
-     "days": {
-      "手机端": "周五",
-      "桌面端": "周一"
-     },
-     "hours": 6
-    }
-   },
-   {
-    "by": "ada",
-    "answers": {
-     "release": "试点小组",
-     "channels": [
-      "邮件"
-     ],
-     "plan": "私有部署",
-     "why": "先看第一批的错误报告，把问题修好再继续。",
-     "ready": 5,
-     "stars": 5,
-     "days": {
-      "手机端": "周一",
-      "桌面端": "周一"
-     },
-     "tools": {
-      "客服": [
-       "表格",
-       "会议"
-      ],
-      "销售": [
-       "表格"
-      ]
-     },
-     "start": "2027-01-11",
-     "call": "09:30",
-     "mentor": "@grace",
-     "hours": 15,
-     "budget": {
-      "amount": 2100,
-      "currency": "CNY"
-     },
-     "costs": {
-      "rows": [
-       {
-        "description": "场地一天",
-        "quantity": 1,
-        "unitPrice": 900,
-        "amount": 900
-       }
-      ],
-      "total": 900,
-      "currency": "CNY"
-     }
-    }
-   }
-  ],
-  "file": "测试报告.txt",
-  "summary": {
-   "overview": "多数团队认为间隔一天能让问题先在试点小组暴露；有两份回复希望回退步骤更清楚。",
-   "themes": [
-    {
-     "theme": "问题只影响少数人",
-     "answers": [
-      1,
-      2,
-      5
-     ]
-    },
-    {
-     "theme": "回退步骤不好找",
-     "answers": [
-      3,
-      4
-     ]
-    },
-    {
-     "theme": "小组名称",
-     "answers": [
-      6,
-      7,
-      8
-     ]
-    }
-   ]
-  },
-  "feedback": "回答得好，提到了试点小组，还可以补充回退。",
-  "thanks": "谢谢！上线计划会在周一发给大家。"
- }
+    "feedback": "回答得好，提到了试点小组，还可以补充回退。",
+    "thanks": "谢谢！上线计划会在周一发给大家。"
+  }
 }

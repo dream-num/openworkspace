@@ -1,26 +1,18 @@
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  UNIT_TYPE_BASE,
-  UNIT_TYPE_BOARD,
-  UNIT_TYPE_DOC,
-  UNIT_TYPE_SHEET,
-  UNIT_TYPE_SLIDE,
-} from "./unit-types.js";
-import { lazy, Suspense, type ReactElement } from "react";
-import { structuralDiffItemsFromContext } from "./comparison-presentation.js";
+import { lazy, Suspense } from "react";
+import type { ReactElement } from "react";
 import { BaseTableDiffViewer } from "./base/base-comparison-view.js";
+import { structuralDiffItemsFromContext } from "./comparison-presentation.js";
 import type {
   BaseComparisonViewerValue,
   IUnitComparisonViewerProps,
   NativeComparisonViewerValue,
   SheetComparisonViewerValue,
 } from "./comparison-types.js";
+import { UnitComparisonMessagesProvider, useUnitComparisonViewerMessages } from "./i18n/messages.js";
+import type { IUnitComparisonViewerMessages } from "./i18n/messages.js";
 import { NativeComparisonView } from "./native/native-comparison-view.js";
-import {
-  UnitComparisonMessagesProvider,
-  useUnitComparisonViewerMessages,
-  type IUnitComparisonViewerMessages,
-} from "./i18n/messages.js";
+import { UNIT_TYPE_BASE, UNIT_TYPE_BOARD, UNIT_TYPE_DOC, UNIT_TYPE_SHEET, UNIT_TYPE_SLIDE } from "./unit-types.js";
 
 const WorkbookDiffViewer = lazy(async () => {
   const module = await import("./sheet/sheet-comparison-view.js");
@@ -42,11 +34,7 @@ export function UnitComparisonViewer(props: IUnitComparisonViewerProps): ReactEl
       locale={props.locale}
       {...(props.messages === undefined ? {} : { messages: props.messages })}
     >
-      <div
-        className="contents"
-        data-dark-mode={String(props.darkMode)}
-        data-unit-comparison-viewer="true"
-      >
+      <div className="contents" data-dark-mode={String(props.darkMode)} data-unit-comparison-viewer="true">
         <UnitComparisonViewerContent {...props} />
       </div>
     </UnitComparisonMessagesProvider>
@@ -85,7 +73,13 @@ function renderSheetComparison(
 ): ReactElement {
   return (
     <div className="min-h-0 flex-1 overflow-hidden p-2">
-      <Suspense fallback={<div className="h-full"><LoadingBar/></div>}>
+      <Suspense
+        fallback={
+          <div className="h-full">
+            <LoadingBar />
+          </div>
+        }
+      >
         <WorkbookDiffViewer
           formulaPreview={props.formulaPreview}
           createUniver={props.createUniver}
@@ -127,7 +121,5 @@ function comparisonSideLabel(
   side: { readonly label: string; readonly revision?: number },
   revisionLabel: (revision: number) => string,
 ): string {
-  return side.revision === undefined
-    ? side.label
-    : `${side.label} · ${revisionLabel(side.revision)}`;
+  return side.revision === undefined ? side.label : `${side.label} · ${revisionLabel(side.revision)}`;
 }

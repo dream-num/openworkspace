@@ -1,21 +1,15 @@
-import {
-  resolvePinnedAnchor,
-  type AnchorResolutionResult,
-  type PinnedAnchor,
-} from "@open-workspace/core/anchors";
+import { resolvePinnedAnchor } from "@open-workspace/core/anchors";
+import type { AnchorResolutionResult, PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { DECISION_CAPABILITIES, DECISION_EVENTS } from "@open-workspace/core/project-records";
 import type { PassageAnchor, SourcePassage } from "@open-workspace/core/knowledge";
+import { DECISION_CAPABILITIES, DECISION_EVENTS } from "@open-workspace/core/project-records";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import type { DecisionRightsPort } from "@open-workspace/server-core/projects";
 import type { IndexedSource } from "@open-workspace/server-core/knowledge";
 import { needsProductGrant, productResources } from "@open-workspace/server-core/knowledge-query";
-import {
-  materializeOptions,
-  type ProjectRecordsRepository,
-  type StoredDecision,
-} from "./repository.ts";
+import type { DecisionRightsPort } from "@open-workspace/server-core/projects";
+import { materializeOptions } from "./repository.ts";
+import type { ProjectRecordsRepository, StoredDecision } from "./repository.ts";
 
 /*
  * Canonical `decision` PassageAnchor Producer & Live-Rights Anchor Resolver (BP89; Z.17 E.8, E.9):
@@ -56,10 +50,10 @@ function isDecisionReader(context: ExecutionContext, decision: StoredDecision): 
   if (context.role === "guest" || context.actor.kind === "service") return false;
   const uid = context.actor.id;
   return (
-    decision.ownerId === uid
-    || decision.deciderIds.includes(uid)
-    || decision.consultedIds.includes(uid)
-    || decision.informedIds.includes(uid)
+    decision.ownerId === uid ||
+    decision.deciderIds.includes(uid) ||
+    decision.consultedIds.includes(uid) ||
+    decision.informedIds.includes(uid)
   );
 }
 
@@ -78,8 +72,12 @@ async function isDecisionReadableLive(
     if (rights) {
       try {
         const rawAmount = decision.fields?.amount;
-        const amount = typeof rawAmount === "number" && Number.isFinite(rawAmount) && rawAmount >= 0 ? rawAmount : undefined;
-        const currency = typeof decision.fields?.currency === "string" && decision.fields.currency.trim() ? decision.fields.currency.trim() : undefined;
+        const amount =
+          typeof rawAmount === "number" && Number.isFinite(rawAmount) && rawAmount >= 0 ? rawAmount : undefined;
+        const currency =
+          typeof decision.fields?.currency === "string" && decision.fields.currency.trim()
+            ? decision.fields.currency.trim()
+            : undefined;
         const resolved = await rights.whoDecides(context, {
           decisionTypeId: decision.typeId,
           departmentId: decision.departmentId,
@@ -92,11 +90,11 @@ async function isDecisionReadableLive(
         });
         const uid = context.actor.id;
         allowed =
-          resolved.callerMayDecide
-          || resolved.deciders.some((p) => p.userId === uid)
-          || resolved.consulted.some((p) => p.userId === uid)
-          || resolved.informed.some((p) => p.userId === uid)
-          || resolved.drivers.some((p) => p.userId === uid);
+          resolved.callerMayDecide ||
+          resolved.deciders.some((p) => p.userId === uid) ||
+          resolved.consulted.some((p) => p.userId === uid) ||
+          resolved.informed.some((p) => p.userId === uid) ||
+          resolved.drivers.some((p) => p.userId === uid);
       } catch {
         allowed = false;
       }
@@ -157,12 +155,14 @@ export function createDecisionPassageSource(options: DecisionPassageSourceOption
         repository.listOptionVersions(resource.workspace, stored.id),
       ]);
       const materializedOpts = materializeOptions(opts, vers);
-      const chosenOpt = stored.chosenOptionId && stored.chosenOptionId !== "none"
-        ? materializedOpts.find((o) => o.id === stored.chosenOptionId)
-        : undefined;
-      const chosenVersion = chosenOpt && stored.chosenOptionVersion !== null && stored.chosenOptionVersion >= 1
-        ? stored.chosenOptionVersion
-        : undefined;
+      const chosenOpt =
+        stored.chosenOptionId && stored.chosenOptionId !== "none"
+          ? materializedOpts.find((o) => o.id === stored.chosenOptionId)
+          : undefined;
+      const chosenVersion =
+        chosenOpt && stored.chosenOptionVersion !== null && stored.chosenOptionVersion >= 1
+          ? stored.chosenOptionVersion
+          : undefined;
 
       const decisionAnchor: DecisionPassageAnchor = {
         kind: "decision",
@@ -171,16 +171,17 @@ export function createDecisionPassageSource(options: DecisionPassageSourceOption
         ...(chosenVersion !== undefined ? { version: chosenVersion } : {}),
       };
 
-      const participants = [...new Set([
-        stored.ownerId,
-        ...stored.deciderIds,
-        ...stored.consultedIds,
-        ...stored.informedIds,
-      ].filter(Boolean))];
+      const participants = [
+        ...new Set(
+          [stored.ownerId, ...stored.deciderIds, ...stored.consultedIds, ...stored.informedIds].filter(Boolean),
+        ),
+      ];
 
       const summaryParts = [
         stored.question,
-        chosenOpt ? `Chosen option: ${chosenOpt.title}${chosenVersion !== undefined ? ` (v${chosenVersion})` : ""}` : undefined,
+        chosenOpt
+          ? `Chosen option: ${chosenOpt.title}${chosenVersion !== undefined ? ` (v${chosenVersion})` : ""}`
+          : undefined,
         stored.rationale ? `Rationale: ${stored.rationale}` : undefined,
       ].filter((part): part is string => Boolean(part));
 

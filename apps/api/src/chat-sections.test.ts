@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toolName } from "@open-workspace/core/capability";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { accountsServer } from "./testing.ts";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./server.ts";
+import { accountsServer } from "./testing.ts";
 
 /*
  * Personal custom Chat sidebar sections (Google Chat / Slack model), over HTTP and MCP, on SQLite and PostgreSQL:
@@ -40,15 +42,25 @@ for (const database of ["sqlite", "postgres"] as const) {
       start(_ctx, services) {
         const stop = services.get(EVENTS).listen((event) => {
           if (event.type === "chat.section.changed") {
-            recordedEvents.push({ type: event.type, workspace: event.workspace, data: event.data as Record<string, unknown> });
+            recordedEvents.push({
+              type: event.type,
+              workspace: event.workspace,
+              data: event.data as Record<string, unknown>,
+            });
           }
         });
-        return { close: () => { stop(); } };
+        return {
+          close: () => {
+            stop();
+          },
+        };
       },
     };
     const site = await accountsServer(
       context,
-      database === "postgres" ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await postgres!.database() } : {},
+      database === "postgres"
+        ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await postgres!.database() }
+        : {},
       [...installed, spy],
     );
 
@@ -68,11 +80,19 @@ for (const database of ["sqlite", "postgres"] as const) {
     assert.equal(dmRes.status, 200, JSON.stringify(dmRes.body));
     const dmId = dmRes.body.id as string;
 
-    const spaceRes = await site.capability("chat.conversation.create", { kind: "space", name: "Core Launch", people: ["grace"] }, ada);
+    const spaceRes = await site.capability(
+      "chat.conversation.create",
+      { kind: "space", name: "Core Launch", people: ["grace"] },
+      ada,
+    );
     assert.equal(spaceRes.status, 200, JSON.stringify(spaceRes.body));
     const spaceId = spaceRes.body.id as string;
 
-    const secretSpaceRes = await site.capability("chat.conversation.create", { kind: "space", name: "Secret Room", people: [] }, outsider);
+    const secretSpaceRes = await site.capability(
+      "chat.conversation.create",
+      { kind: "space", name: "Secret Room", people: [] },
+      outsider,
+    );
     assert.equal(secretSpaceRes.status, 200, JSON.stringify(secretSpaceRes.body));
     const secretSpaceId = secretSpaceRes.body.id as string;
 
@@ -103,7 +123,10 @@ for (const database of ["sqlite", "postgres"] as const) {
     // 3. Mix both a DM and a Space inside "Core projects", then move the DM to "Clients" (single-membership).
     const assignDm = await site.capability("chat.section.assign", { conversation: dmId, section: s1.id }, ada);
     assert.equal(assignDm.status, 200);
-    const assignSpace = await callMcp<{ conversation: string; section: string | null }>("chat.section.assign", { conversation: spaceId, section: s1.id });
+    const assignSpace = await callMcp<{ conversation: string; section: string | null }>("chat.section.assign", {
+      conversation: spaceId,
+      section: s1.id,
+    });
     assert.equal(assignSpace.section, s1.id);
 
     const listed1 = await callMcp<ChatSectionView[]>("chat.section.list", {});
@@ -125,22 +148,43 @@ for (const database of ["sqlite", "postgres"] as const) {
     assert.deepEqual(listed3[1]!.conversations, []);
 
     // 4. Rename, toggle collapse, and reorder sections.
-    const updated = await site.capability("chat.section.update", { section: s2.id, name: "VIP Clients", collapsed: true }, ada);
+    const updated = await site.capability(
+      "chat.section.update",
+      { section: s2.id, name: "VIP Clients", collapsed: true },
+      ada,
+    );
     assert.equal(updated.status, 200);
     assert.equal((updated.body as ChatSectionView).name, "VIP Clients");
     assert.equal((updated.body as ChatSectionView).collapsed, true);
 
     const reordered = await callMcp<ChatSectionView[]>("chat.section.reorder", { sections: [s2.id, s1.id] });
-    assert.deepEqual(reordered.map((entry) => entry.id), [s2.id, s1.id]);
+    assert.deepEqual(
+      reordered.map((entry) => entry.id),
+      [s2.id, s1.id],
+    );
     assert.equal(reordered[0]!.position, 0);
     assert.equal(reordered[1]!.position, 1);
 
     // 5. Strict per-user isolation & active conversation membership enforcement.
-    assert.deepEqual((await site.capability("chat.section.list", {}, grace)).body, [], "Grace does not see Ada's personal sections");
-    assert.equal((await site.capability("chat.section.update", { section: s1.id, name: "Hijacked" }, grace)).status, 404);
+    assert.deepEqual(
+      (await site.capability("chat.section.list", {}, grace)).body,
+      [],
+      "Grace does not see Ada's personal sections",
+    );
+    assert.equal(
+      (await site.capability("chat.section.update", { section: s1.id, name: "Hijacked" }, grace)).status,
+      404,
+    );
     assert.equal((await site.capability("chat.section.delete", { section: s1.id }, grace)).status, 404);
-    assert.equal((await site.capability("chat.section.assign", { conversation: dmId, section: s1.id }, grace)).status, 404);
-    assert.equal((await site.capability("chat.section.assign", { conversation: secretSpaceId, section: s1.id }, ada)).status, 404, "Ada cannot assign a space she is not a member of");
+    assert.equal(
+      (await site.capability("chat.section.assign", { conversation: dmId, section: s1.id }, grace)).status,
+      404,
+    );
+    assert.equal(
+      (await site.capability("chat.section.assign", { conversation: secretSpaceId, section: s1.id }, ada)).status,
+      404,
+      "Ada cannot assign a space she is not a member of",
+    );
 
     // 6. Deleting a section returns its conversations safely without deleting the conversation itself.
     const del = await site.capability("chat.section.delete", { section: s1.id }, ada);
@@ -148,21 +192,38 @@ for (const database of ["sqlite", "postgres"] as const) {
     assert.deepEqual(del.body, { section: s1.id, deleted: true });
 
     const remainingSections = (await site.capability("chat.section.list", {}, ada)).body as ChatSectionView[];
-    assert.deepEqual(remainingSections.map((entry) => entry.id), [s2.id]);
+    assert.deepEqual(
+      remainingSections.map((entry) => entry.id),
+      [s2.id],
+    );
     assert.equal(remainingSections[0]!.position, 0, "remaining positions compact cleanly");
 
     const spaceStillAlive = await site.capability("chat.conversation.get", { conversation: spaceId }, ada);
     assert.equal(spaceStillAlive.status, 200, "deleting a custom section never deletes the assigned conversation");
 
     // 7. Leaving a conversation filters it out of section views automatically.
-    assert.equal((await site.capability("chat.section.assign", { conversation: spaceId, section: s2.id }, ada)).status, 200);
-    assert.deepEqual(((await site.capability("chat.section.list", {}, ada)).body as ChatSectionView[])[0]!.conversations, [spaceId]);
+    assert.equal(
+      (await site.capability("chat.section.assign", { conversation: spaceId, section: s2.id }, ada)).status,
+      200,
+    );
+    assert.deepEqual(
+      ((await site.capability("chat.section.list", {}, ada)).body as ChatSectionView[])[0]!.conversations,
+      [spaceId],
+    );
     // Promote Grace to manager so Ada can leave the space cleanly.
-    const promote = await site.capability("chat.member.update", { conversation: spaceId, user: "grace", role: "manager" }, ada);
+    const promote = await site.capability(
+      "chat.member.update",
+      { conversation: spaceId, user: "grace", role: "manager" },
+      ada,
+    );
     assert.equal(promote.status, 200, JSON.stringify(promote.body));
     const left = await site.capability("chat.conversation.leave", { conversation: spaceId }, ada);
     assert.equal(left.status, 200, JSON.stringify(left.body));
-    assert.deepEqual(((await site.capability("chat.section.list", {}, ada)).body as ChatSectionView[])[0]!.conversations, [], "left conversation no longer appears in section list");
+    assert.deepEqual(
+      ((await site.capability("chat.section.list", {}, ada)).body as ChatSectionView[])[0]!.conversations,
+      [],
+      "left conversation no longer appears in section list",
+    );
 
     // 8. Declared inbox events were emitted for every mutation.
     const actions = new Set(recordedEvents.map((entry) => entry.data.action));

@@ -6,7 +6,7 @@
  */
 
 export const FLOATING_CHOICES = ["never", "tabs", "sharing", "always"] as const;
-export type FloatingChoice = typeof FLOATING_CHOICES[number];
+export type FloatingChoice = (typeof FLOATING_CHOICES)[number];
 
 const KEY = "open-workspace:meet.pictureInPicture";
 const listeners = new Set<() => void>();
@@ -15,8 +15,12 @@ let cached: FloatingChoice | undefined;
 function read(): FloatingChoice {
   if (cached) return cached;
   let stored: string | null = null;
-  try { stored = localStorage.getItem(KEY); } catch { /* Storage may be refused; the default holds. */ }
-  cached = (FLOATING_CHOICES as readonly string[]).includes(stored ?? "") ? stored as FloatingChoice : "always";
+  try {
+    stored = localStorage.getItem(KEY);
+  } catch {
+    /* Storage may be refused; the default holds. */
+  }
+  cached = (FLOATING_CHOICES as readonly string[]).includes(stored ?? "") ? (stored as FloatingChoice) : "always";
   return cached;
 }
 
@@ -24,10 +28,19 @@ export const floatingChoice = {
   get: read,
   set(choice: FloatingChoice) {
     cached = choice;
-    try { localStorage.setItem(KEY, choice); } catch { /* Kept for this page only. */ }
+    try {
+      localStorage.setItem(KEY, choice);
+    } catch {
+      /* Kept for this page only. */
+    }
     for (const listener of listeners) listener();
   },
-  subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+  subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  },
 };
 
 /** Whether the choice opens picture-in-picture when the person switches tabs, or when they share. */

@@ -89,7 +89,8 @@ export const FEATURE_SUITES_CATALOG: readonly FeatureSuiteDefinition[] = [
     requires: [],
     requiresModel: false,
     name: "Projects",
-    summary: "Organize people, communication, file revisions, tasks, schedules, approvals, reports and reviews around each project.",
+    summary:
+      "Organize people, communication, file revisions, tasks, schedules, approvals, reports and reviews around each project.",
     includes: [
       "Shared project dashboards, participant roles, approval requests and historical references",
       "Linked messages, meetings and file revisions",
@@ -118,7 +119,8 @@ export const FEATURE_SUITES_CATALOG: readonly FeatureSuiteDefinition[] = [
     requires: [],
     requiresModel: true,
     name: "Everyday AI Assistant",
-    summary: "Copilot, meeting minutes, project summaries and reports. Automatically hidden when no AI model is configured.",
+    summary:
+      "Copilot, meeting minutes, project summaries and reports. Automatically hidden when no AI model is configured.",
     includes: [
       "Workspace Copilot and personal Workspace Agent",
       "Meeting Minutes synthesis and transcript assistance",
@@ -133,7 +135,8 @@ export const FEATURE_SUITES_CATALOG: readonly FeatureSuiteDefinition[] = [
     requires: [],
     requiresModel: true,
     name: "AI Operations & Datasets",
-    summary: "Manage model releases, evaluations and learning data. Automatically hidden when no AI model is configured.",
+    summary:
+      "Manage model releases, evaluations and learning data. Automatically hidden when no AI model is configured.",
     includes: [
       "LLMOps configuration releases, sandboxes, and rollouts",
       "Learning dashboard, capture policies, and evaluations",
@@ -141,9 +144,7 @@ export const FEATURE_SUITES_CATALOG: readonly FeatureSuiteDefinition[] = [
   },
 ] as const;
 
-const SUITE_BY_ID = new Map<FeatureSuiteId, FeatureSuiteDefinition>(
-  FEATURE_SUITES_CATALOG.map((def) => [def.id, def]),
-);
+const SUITE_BY_ID = new Map<FeatureSuiteId, FeatureSuiteDefinition>(FEATURE_SUITES_CATALOG.map((def) => [def.id, def]));
 
 export interface FeatureSuiteOverride {
   suiteId: FeatureSuiteId;
@@ -187,7 +188,8 @@ export const featureSuitesUpdatedEvent: EventDefinition = {
   type: "admin.featureSuites.updated",
   version: 1,
   resource: "workspace.setting",
-  description: "An organization administrator updated one or more workspace Feature Suites (including any cascaded dependencies).",
+  description:
+    "An organization administrator updated one or more workspace Feature Suites (including any cascaded dependencies).",
   data: {
     type: "object",
     required: ["suiteId", "enabled", "changedSuites", "enabledSuites"],
@@ -198,7 +200,8 @@ export const featureSuitesUpdatedEvent: EventDefinition = {
       changedSuites: {
         type: "array",
         items: { type: "string", enum: [...FEATURE_SUITE_IDS] },
-        description: "All suite IDs whose enabled state changed, including auto-enabled prerequisites or auto-disabled dependents.",
+        description:
+          "All suite IDs whose enabled state changed, including auto-enabled prerequisites or auto-disabled dependents.",
       },
       enabledSuites: {
         type: "array",
@@ -236,7 +239,10 @@ export function dependentsOfSuite(suiteId: FeatureSuiteId, catalog = FEATURE_SUI
 }
 
 /** Direct and transitive prerequisites of `suiteId`. */
-export function prerequisitesOfSuite(suiteId: FeatureSuiteId, byId: ReadonlyMap<FeatureSuiteId, FeatureSuiteDefinition> = SUITE_BY_ID): FeatureSuiteId[] {
+export function prerequisitesOfSuite(
+  suiteId: FeatureSuiteId,
+  byId: ReadonlyMap<FeatureSuiteId, FeatureSuiteDefinition> = SUITE_BY_ID,
+): FeatureSuiteId[] {
   const result = new Set<FeatureSuiteId>();
   const queue: FeatureSuiteId[] = [suiteId];
   while (queue.length > 0) {
@@ -255,9 +261,9 @@ export function prerequisitesOfSuite(suiteId: FeatureSuiteId, byId: ReadonlyMap<
 
 /** Default enabled suites when no overrides exist (respecting `modelsConfigured`). */
 export function defaultEnabledSuites(modelsConfigured = false): FeatureSuiteId[] {
-  return FEATURE_SUITES_CATALOG
-    .filter((def) => def.defaultEnabled && (!def.requiresModel || modelsConfigured))
-    .map((def) => def.id);
+  return FEATURE_SUITES_CATALOG.filter((def) => def.defaultEnabled && (!def.requiresModel || modelsConfigured)).map(
+    (def) => def.id,
+  );
 }
 
 /**
@@ -268,9 +274,10 @@ export function resolveFeatureSuites(
   overrides: ReadonlyMap<FeatureSuiteId, FeatureSuiteOverride> | readonly FeatureSuiteOverride[],
   options: { modelsConfigured?: boolean } = {},
 ): ResolvedFeatureSuite[] {
-  const map: ReadonlyMap<FeatureSuiteId, FeatureSuiteOverride> = "get" in overrides
-    ? overrides
-    : new Map<FeatureSuiteId, FeatureSuiteOverride>(overrides.map((entry) => [entry.suiteId, entry]));
+  const map: ReadonlyMap<FeatureSuiteId, FeatureSuiteOverride> =
+    "get" in overrides
+      ? overrides
+      : new Map<FeatureSuiteId, FeatureSuiteOverride>(overrides.map((entry) => [entry.suiteId, entry]));
   const modelsConfigured = Boolean(options.modelsConfigured);
 
   const rawEnabled = new Map<FeatureSuiteId, boolean>();
@@ -354,31 +361,28 @@ export function suiteForCapability(capabilityId: string): FeatureSuiteId | undef
     return "policies";
   }
   if (
-    capabilityId.startsWith("models.process.standards.")
-    || capabilityId === "copilot.process.context"
-    || capabilityId.startsWith("automation.")
-    || capabilityId.startsWith("approvals.")
-    || capabilityId.startsWith("forms.")
+    capabilityId.startsWith("models.process.standards.") ||
+    capabilityId === "copilot.process.context" ||
+    capabilityId.startsWith("automation.") ||
+    capabilityId.startsWith("approvals.") ||
+    capabilityId.startsWith("forms.")
   ) {
     return "automation.flows";
   }
   if (
-    capabilityId.startsWith("models.learning.")
-    || capabilityId.startsWith("models.asset.")
-    || capabilityId.startsWith("models.release.")
-    || capabilityId.startsWith("models.trace.")
-    || capabilityId.startsWith("models.task.")
-    || capabilityId.startsWith("models.process.")
+    capabilityId.startsWith("models.learning.") ||
+    capabilityId.startsWith("models.asset.") ||
+    capabilityId.startsWith("models.release.") ||
+    capabilityId.startsWith("models.trace.") ||
+    capabilityId.startsWith("models.task.") ||
+    capabilityId.startsWith("models.process.")
   ) {
     return "ai.operations";
   }
   if (capabilityId.startsWith("projects.")) {
     return "projects.core";
   }
-  if (
-    capabilityId.startsWith("copilot.")
-    && !capabilityId.startsWith("copilot.pendingchange.")
-  ) {
+  if (capabilityId.startsWith("copilot.") && !capabilityId.startsWith("copilot.pendingchange.")) {
     return "ai.assistant";
   }
   return undefined;

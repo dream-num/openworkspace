@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "Bản nháp",
   "office.menu.view.watermark.name": "Tên tệp",
   "office.menu.view.watermark.none": "Không có hình mờ",
-  "office.menu.view.zoom": "Thu phóng"
+  "office.menu.view.zoom": "Thu phóng",
 };

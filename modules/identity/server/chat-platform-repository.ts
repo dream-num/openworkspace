@@ -1,6 +1,13 @@
-import type { ChatPlatformConnector, PlatformIgnoreReason, PlatformPrivateMessage, PlatformLink, PlatformMention, PlatformSpeaker } from "@open-workspace/core/chat-platform";
-import type { ChatConversations } from "@open-workspace/core/chat-platform-targets";
+import type {
+  ChatPlatformConnector,
+  PlatformIgnoreReason,
+  PlatformPrivateMessage,
+  PlatformLink,
+  PlatformMention,
+  PlatformSpeaker,
+} from "@open-workspace/core/chat-platform";
 import type { ChatInstallation } from "@open-workspace/core/chat-platform-installations";
+import type { ChatConversations } from "@open-workspace/core/chat-platform-targets";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { token } from "@open-workspace/server-core/module";
@@ -8,7 +15,10 @@ import { token } from "@open-workspace/server-core/module";
 /** A credential as an installation keeps it: a secret by its reference in the secret store, any other value as it is. */
 export type StoredCredential = { ref: string } | { value: string };
 
-export interface StoredInstallation extends Omit<ChatInstallation, "installation" | "credentials" | "manifest" | "requestUrl" | "socketMode"> {
+export interface StoredInstallation extends Omit<
+  ChatInstallation,
+  "installation" | "credentials" | "manifest" | "requestUrl" | "socketMode"
+> {
   workspace: string;
   /** The platform's id of the installation, or its placeholder until that is known (`installationPlaceholder`). */
   installation: string;
@@ -43,18 +53,29 @@ export const knownInstallation = (row: Pick<StoredInstallation, "id" | "installa
 
 /** Public connector settings passed to provider response readers. Secret values never enter a parser. */
 export function publicPlatformSettings(row: StoredInstallation) {
-  return Object.fromEntries(Object.entries(row.credentials).flatMap(([key, entry]) => key !== socketSetting && "value" in entry ? [[key, entry.value]] : [])) as Record<string, string>;
+  return Object.fromEntries(
+    Object.entries(row.credentials).flatMap(([key, entry]) =>
+      key !== socketSetting && "value" in entry ? [[key, entry.value]] : [],
+    ),
+  ) as Record<string, string>;
 }
 
 /** A bot installed in multiple company servers uses its administrator's public allowlist. */
 export function inAppWorkspace(connector: ChatConversations, app: StoredInstallation, workspace?: string) {
   if (connector.privateEvents?.workspace) {
     const setting = app.credentials[connector.privateEvents.workspace.setting];
-    return Boolean(setting && "value" in setting && workspace && connector.privateEvents.workspace.includes(setting.value, workspace));
+    return Boolean(
+      setting &&
+      "value" in setting &&
+      workspace &&
+      connector.privateEvents.workspace.includes(setting.value, workspace),
+    );
   }
   if (connector.mentionAccess) {
     const setting = app.credentials[connector.mentionAccess.workspaceSetting];
-    return Boolean(workspace && setting && "value" in setting && connector.mentionAccess.includes(setting.value, workspace));
+    return Boolean(
+      workspace && setting && "value" in setting && connector.mentionAccess.includes(setting.value, workspace),
+    );
   }
   const known = knownInstallation(app);
   return workspace === undefined || known === undefined || workspace === known;
@@ -62,7 +83,9 @@ export function inAppWorkspace(connector: ChatConversations, app: StoredInstalla
 
 /** An installation that is not off receives once every credential its connector declares and the bot's id are there. */
 export function enabledState(row: StoredInstallation, connector: Pick<ChatPlatformConnector, "credentials">) {
-  return connector.credentials.every(({ id }) => row.credentials[id] !== undefined) && row.botUserId ? "active" : "pending";
+  return connector.credentials.every(({ id }) => row.credentials[id] !== undefined) && row.botUserId
+    ? "active"
+    : "pending";
 }
 
 export interface StoredChatDelivery {
@@ -102,8 +125,15 @@ export interface PlatformLinkAddress {
   expiresAt: number;
 }
 
-export interface PlatformMessagePair { installation: string; conversation: string; rule: string; outside: string; native: string }
-export const privateParentKey = (rule: string, conversation: string, outside: string) => JSON.stringify([rule, conversation, outside]);
+export interface PlatformMessagePair {
+  installation: string;
+  conversation: string;
+  rule: string;
+  outside: string;
+  native: string;
+}
+export const privateParentKey = (rule: string, conversation: string, outside: string) =>
+  JSON.stringify([rule, conversation, outside]);
 
 export interface ChatPlatformRepository {
   pairByOutside(installation: string, conversation: string, rule: string, outside: string): Promise<string | undefined>;
@@ -135,7 +165,12 @@ export interface ChatPlatformRepository {
    * Makes `holder` the holder of an installation's connection under `fence`, starting, and keeps what is left to
    * resume from; answers nothing, and changes nothing, where a holder with a later fence has it.
    */
-  holdConnection(installationId: string, holder: string, fence: number, at: number): Promise<StoredConnection | undefined>;
+  holdConnection(
+    installationId: string,
+    holder: string,
+    fence: number,
+    at: number,
+  ): Promise<StoredConnection | undefined>;
   /** Writes the row while its holder still holds the connection under the same fence; answers whether it did. */
   setConnection(row: StoredConnection): Promise<boolean>;
   claim(row: StoredChatDelivery): Promise<boolean>;
@@ -149,29 +184,54 @@ export interface ChatPlatformRepository {
   atomically<T>(change: (store: ChatPlatformRepository) => Promise<T>): Promise<T>;
 }
 
-export const CHAT_PLATFORM_REPOSITORY = token<ChatPlatformRepository>("identity.chat-platform-repository", "chat installations and their received deliveries");
+export const CHAT_PLATFORM_REPOSITORY = token<ChatPlatformRepository>(
+  "identity.chat-platform-repository",
+  "chat installations and their received deliveries",
+);
 
 export const platformLinkLifetime = {
-  key: "identity.platform.linkLifetimeMinutes", version: 1, type: "integer", label: "Chat account link lifetime in minutes",
-  description: "How long a speaker's one-time confirmation address stays valid. The ten-minute default follows RFC 6749 section 4.1.2.",
-  default: 10, minimum: 1, scopes: ["organization"], effect: "live",
+  key: "identity.platform.linkLifetimeMinutes",
+  version: 1,
+  type: "integer",
+  label: "Chat account link lifetime in minutes",
+  description:
+    "How long a speaker's one-time confirmation address stays valid. The ten-minute default follows RFC 6749 section 4.1.2.",
+  default: 10,
+  minimum: 1,
+  scopes: ["organization"],
+  effect: "live",
 } satisfies ConfigDefinition;
 
 export const platformTaskInputHours = {
-  key: "identity.platform.taskInputHours", version: 1, type: "integer", label: "Hours a chat task waits for its person's answer",
-  description: "How long the Workspace Agent's task from a chat platform mention waits for its person to answer the question it asks before it is stopped. The 24-hour default is the one a mention in the workspace's Chat waits (automation.mentionInputHours); Google Chat apps publish no such figure.",
-  default: 24, minimum: 1, maximum: 168, scopes: ["organization"], effect: "live",
+  key: "identity.platform.taskInputHours",
+  version: 1,
+  type: "integer",
+  label: "Hours a chat task waits for its person's answer",
+  description:
+    "How long the Workspace Agent's task from a chat platform mention waits for its person to answer the question it asks before it is stopped. The 24-hour default is the one a mention in the workspace's Chat waits (automation.mentionInputHours); Google Chat apps publish no such figure.",
+  default: 24,
+  minimum: 1,
+  maximum: 168,
+  scopes: ["organization"],
+  effect: "live",
 } satisfies ConfigDefinition;
 
 export const chatDeliveryRetention = {
-  key: "identity.platform.deliveryRetentionDays", version: 1, type: "integer", label: "Chat delivery retention in days",
+  key: "identity.platform.deliveryRetentionDays",
+  version: 1,
+  type: "integer",
+  label: "Chat delivery retention in days",
   description: "How long to keep signed chat deliveries and their mention text for this organization.",
-  default: 7, minimum: 1, scopes: ["organization"], effect: "live",
+  default: 7,
+  minimum: 1,
+  scopes: ["organization"],
+  effect: "live",
 } satisfies ConfigDefinition;
 
 export async function purgeChatDeliveries(store: ChatPlatformRepository, settings: ConfigurationService, now: number) {
   for (const organization of await store.workspacesWithDeliveries()) {
-    const days = await settings.value<number>(chatDeliveryRetention.key, { organization }) ?? chatDeliveryRetention.default;
+    const days =
+      (await settings.value<number>(chatDeliveryRetention.key, { organization })) ?? chatDeliveryRetention.default;
     await store.purge(organization, now - days * 86_400_000);
   }
 }

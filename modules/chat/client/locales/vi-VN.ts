@@ -41,17 +41,21 @@ export default {
   "chat.admin.platforms": "Quản lý nền tảng trò chuyện đã kết nối",
   "chat.admin.spacesDenied": "Bạn cần đặc quyền quản lý không gian để quản lý cuộc trò chuyện.",
   "chat.admin.tabs.policy": "Tin nhắn và chia sẻ",
-  "chat.admin.tabs.policyHelp": "Quản lý nhật ký trò chuyện, tính năng thu hồi tin nhắn, lời mời, tệp đính kèm và người tham gia bên ngoài.",
+  "chat.admin.tabs.policyHelp":
+    "Quản lý nhật ký trò chuyện, tính năng thu hồi tin nhắn, lời mời, tệp đính kèm và người tham gia bên ngoài.",
   "chat.admin.tabs.style": "Kiểu tin nhắn",
   "chat.admin.tabs.styleHelp": "Chọn cách tin nhắn hiển thị và liệu mọi người có thể tự chọn hay không.",
   "chat.admin.tabs.spaces": "Cuộc trò chuyện",
-  "chat.admin.tabs.spacesHelp": "Mở cuộc trò chuyện để tải danh sách thành viên và quản lý vai trò. Nội dung tin nhắn vẫn được giữ riêng tư.",
+  "chat.admin.tabs.spacesHelp":
+    "Mở cuộc trò chuyện để tải danh sách thành viên và quản lý vai trò. Nội dung tin nhắn vẫn được giữ riêng tư.",
   "chat.admin.tabs.connections": "Kết nối bên ngoài",
-  "chat.admin.tabs.connectionsHelp": "Kết nối các nền tảng trò chuyện rồi kiểm soát cuộc trò chuyện nào có thể chuyển tiếp tin nhắn đến đó.",
+  "chat.admin.tabs.connectionsHelp":
+    "Kết nối các nền tảng trò chuyện rồi kiểm soát cuộc trò chuyện nào có thể chuyển tiếp tin nhắn đến đó.",
   "chat.admin.tabs.emoji": "Biểu tượng cảm xúc",
   "chat.admin.tabs.emojiHelp": "Xét duyệt và quản lý biểu tượng cảm xúc tuỳ chỉnh của tổ chức.",
   "chat.admin.tabs.service": "Dịch vụ trò chuyện",
-  "chat.admin.tabs.serviceHelp": "Kiểm tra tình trạng dịch vụ và bộ nhớ. Bạn không bắt buộc phải dùng Matrix khi sử dụng tính năng trò chuyện tích hợp.",
+  "chat.admin.tabs.serviceHelp":
+    "Kiểm tra tình trạng dịch vụ và bộ nhớ. Bạn không bắt buộc phải dùng Matrix khi sử dụng tính năng trò chuyện tích hợp.",
   "chat.sources.direct": "Được thêm trực tiếp",
   "chat.sources.group": "Qua {name}",
   "chat.sources.hidden": "Qua nhóm",
@@ -74,7 +78,8 @@ export default {
   "chat.board.empty": "Không còn tài nguyên nào để đề xuất.",
   "chat.board.link": "Đường liên kết (https://…)",
   "chat.board.post": "Chia sẻ và ghim",
-  "chat.board.disclose": "Đường liên kết mới và tệp trên Drive sẽ được gửi và ghim vào cuộc trò chuyện này. Quyền truy cập tệp không thay đổi.",
+  "chat.board.disclose":
+    "Đường liên kết mới và tệp trên Drive sẽ được gửi và ghim vào cuộc trò chuyện này. Quyền truy cập tệp không thay đổi.",
   "chat.board.retry": "Đã chia sẻ trong cuộc trò chuyện. Hãy thử ghim lại.",
   "chat.board.pin": "Ghim tài nguyên",
   "chat.board.invalid": "Nhập đường liên kết http hoặc https.",
@@ -113,8 +118,10 @@ export default {
   "chat.rules.receiveOnly": "Nhận tin nhắn văn bản mới từ kênh riêng tư {platform} này trong không gian này",
   "chat.rules.incomingDirection": "{source} ← {target}",
   "chat.rules.sourceHeader": "Đang nhận từ {targets}",
-  "chat.rules.receivePrivateText": "Cũng nhận tin nhắn văn bản mới từ kênh riêng tư {platform} này trong không gian này",
-  "chat.rules.receivingPrivateText": "Tin nhắn mới từ cuộc trò chuyện riêng tư đã liên kết sẽ xuất hiện trong không gian này cùng tên tác giả gốc.",
+  "chat.rules.receivePrivateText":
+    "Cũng nhận tin nhắn văn bản mới từ kênh riêng tư {platform} này trong không gian này",
+  "chat.rules.receivingPrivateText":
+    "Tin nhắn mới từ cuộc trò chuyện riêng tư đã liên kết sẽ xuất hiện trong không gian này cùng tên tác giả gốc.",
   "chat.rules.title": "Chuyển tiếp tự động",
   "chat.rules.direction": "{source} → {target}",
   "chat.rules.state.active": "Đang chuyển tiếp tin nhắn mới",
@@ -171,7 +178,8 @@ export default {
   "chat.forward.sent": "Đã chuyển",
   "chat.forward.queued": "Đang chờ gửi",
   "chat.forward.refused": "Không gửi được",
-  "chat.forward.refusal.textLimit": "Toàn bộ tin nhắn và các liên kết đến tệp vượt quá giới hạn của đích đến này. Hãy rút ngắn ghi chú hoặc chọn đích đến khác.",
+  "chat.forward.refusal.textLimit":
+    "Toàn bộ tin nhắn và các liên kết đến tệp vượt quá giới hạn của đích đến này. Hãy rút ngắn ghi chú hoặc chọn đích đến khác.",
   "chat.forward.refusal.encrypted": "Chỉ có thể chuyển tiếp tin nhắn được mã hoá trong không gian làm việc.",
   "chat.forward.refusal.guest": "Khách chỉ có thể chuyển tiếp tin nhắn trong không gian làm việc.",
   "chat.forward.refusal.platform": "Chỉ có thể gửi lại tin nhắn này về nền tảng ban đầu.",
@@ -186,21 +194,26 @@ export default {
   "chat.spaceQuestion.unavailable": "Tác nhân này không còn khả dụng trong không gian này.",
   "chat.spaceQuestion.home": "Hỏi tác nhân của tổ chức",
   "chat.spaceQuestion.prompt": "Câu hỏi của bạn",
-  "chat.spaceQuestion.private": "Chỉ bạn thấy câu trả lời này. Câu trả lời dựa trên các tệp được chia sẻ tại đây mà cả không gian và tác nhân đều có thể đọc.",
+  "chat.spaceQuestion.private":
+    "Chỉ bạn thấy câu trả lời này. Câu trả lời dựa trên các tệp được chia sẻ tại đây mà cả không gian và tác nhân đều có thể đọc.",
   "chat.spaceQuestion.ask": "Hỏi",
   "chat.spaceQuestion.empty": "Tôi không tìm thấy câu trả lời trong các tệp chia sẻ mà tôi có thể đọc.",
   "chat.spaceQuestion.source": "Mở tệp nguồn",
   "chat.spaceQuestion.withMessages": "Hỏi {name} về không gian này",
-  "chat.spaceQuestion.messagesPrivate": "Chỉ bạn thấy câu trả lời này. Câu trả lời có thể trích dẫn tệp chia sẻ và tin nhắn hiện có mà mọi thành viên trong không gian đều thấy.",
-  "chat.spaceQuestion.messagesEmpty": "Tôi không tìm thấy câu trả lời trong các tệp chia sẻ hoặc tin nhắn của không gian này.",
+  "chat.spaceQuestion.messagesPrivate":
+    "Chỉ bạn thấy câu trả lời này. Câu trả lời có thể trích dẫn tệp chia sẻ và tin nhắn hiện có mà mọi thành viên trong không gian đều thấy.",
+  "chat.spaceQuestion.messagesEmpty":
+    "Tôi không tìm thấy câu trả lời trong các tệp chia sẻ hoặc tin nhắn của không gian này.",
   "chat.spaceQuestion.message": "Mở tin nhắn gốc",
   "chat.spaceQuestion.extractTopics": "Đưa tin nhắn trong không gian này vào quá trình trích xuất chủ đề kiến thức",
-  "chat.spaceQuestion.allowMessages": "Cho phép tác nhân của tổ chức trích dẫn tin nhắn mà mọi thành viên hiện tại trong không gian đều có thể đọc",
+  "chat.spaceQuestion.allowMessages":
+    "Cho phép tác nhân của tổ chức trích dẫn tin nhắn mà mọi thành viên hiện tại trong không gian đều có thể đọc",
   "chat.appLabel": "Ứng dụng",
   "chat.task.details": "Chi tiết nhiệm vụ",
   "chat.task.open": "Mở nhiệm vụ",
   "chat.task.viewAnswer": "Xem câu trả lời trong nhiệm vụ",
-  "chat.task.kept.audience": "Câu trả lời nằm trên trang nhiệm vụ vì ứng dụng không được phép trả lời tất cả mọi người ở đây.",
+  "chat.task.kept.audience":
+    "Câu trả lời nằm trên trang nhiệm vụ vì ứng dụng không được phép trả lời tất cả mọi người ở đây.",
   "chat.task.kept.files": "Câu trả lời nằm trên trang nhiệm vụ vì có người ở đây không mở được tài liệu nguồn.",
   "chat.task.back": "Quay lại cuộc trò chuyện",
   "chat.task.read": "Tài nguyên đã đọc",
@@ -235,9 +248,11 @@ export default {
   "chat.receipts.personal": "Để từng người lựa chọn",
   "chat.receipts.on": "Luôn bật",
   "chat.receipts.off": "Luôn tắt",
-  "chat.receipts.forcedOn": "Tổ chức của bạn yêu cầu thông báo đã đọc. Bất kỳ ai thấy tin nhắn nhóm đều thấy bạn đã đọc tin nhắn đó.",
+  "chat.receipts.forcedOn":
+    "Tổ chức của bạn yêu cầu thông báo đã đọc. Bất kỳ ai thấy tin nhắn nhóm đều thấy bạn đã đọc tin nhắn đó.",
   "chat.receipts.forcedOff": "Tổ chức của bạn đã tắt thông báo đã đọc.",
-  "chat.receipts.hint": "Cho người gửi biết bạn đã đọc tin nhắn. Trong nhóm, bất kỳ ai thấy tin nhắn đều thấy bạn đã đọc tin nhắn đó.",
+  "chat.receipts.hint":
+    "Cho người gửi biết bạn đã đọc tin nhắn. Trong nhóm, bất kỳ ai thấy tin nhắn đều thấy bạn đã đọc tin nhắn đó.",
   "chat.receipts.read": "Đã đọc",
   "chat.receipts.pending": "Chưa có thông báo đã đọc",
   "chat.receipts.count": "{count, number} người đã đọc",
@@ -253,7 +268,8 @@ export default {
   "chat.settings.fromDeployment": "Được thiết lập cho không gian làm việc này.",
   "chat.settings.fromOrganization": "Do tổ chức của bạn thiết lập.",
   "chat.settings.fromYou": "Do bạn đặt.",
-  "chat.settings.locked": "{level, select, deployment {Đã khoá cho không gian làm việc này: {reason}} other {Tổ chức của bạn đã khoá: {reason}}}",
+  "chat.settings.locked":
+    "{level, select, deployment {Đã khoá cho không gian làm việc này: {reason}} other {Tổ chức của bạn đã khoá: {reason}}}",
   "chat.accessRole": "Quyền truy cập",
   "chat.add": "Thêm",
   "chat.addButton": "Thêm",
@@ -263,7 +279,8 @@ export default {
   "chat.addPeopleField": "Thêm người theo tên hoặc email",
   "chat.addReaction": "Thêm cảm xúc",
   "chat.addingGuests": "Bạn đang thêm người ngoài tổ chức. Họ sẽ có nhãn “Bên ngoài”.",
-  "chat.inviteExternalFirst": "{name} ({email}) chưa là thành viên của không gian làm việc này. Hãy mời họ tham gia với tư cách khách trước khi bắt đầu trò chuyện.",
+  "chat.inviteExternalFirst":
+    "{name} ({email}) chưa là thành viên của không gian làm việc này. Hãy mời họ tham gia với tư cách khách trước khi bắt đầu trò chuyện.",
   "chat.adminActivity": "Hoạt động gần nhất",
   "chat.adminBackup": "Lần sao lưu gần nhất",
   "chat.adminConversations": "Cuộc trò chuyện",
@@ -273,7 +290,8 @@ export default {
   "chat.adminGroup": "Cuộc trò chuyện nhóm",
   "chat.adminHolds": "Nội dung đã lưu trữ",
   "chat.adminKind": "Loại",
-  "chat.adminLead": "Máy chủ tin nhắn, các cuộc trò chuyện của tổ chức và thành viên tham gia. Nội dung tin nhắn không hiển thị ở đây.",
+  "chat.adminLead":
+    "Máy chủ tin nhắn, các cuộc trò chuyện của tổ chức và thành viên tham gia. Nội dung tin nhắn không hiển thị ở đây.",
   "chat.adminMembers": "Thành viên",
   "chat.adminName": "Tên",
   "chat.adminNoBackup": "Chưa ghi nhận",
@@ -312,7 +330,8 @@ export default {
   "chat.cancel": "Hủy",
   "chat.cannotOpen": "Bạn không thể mở cuộc trò chuyện này",
   "chat.cannotOpenFile": "{count, number} người không thể mở {name}: {people}",
-  "chat.cannotShare": "Bạn không thể chia sẻ các tệp này. Người không mở được tệp sẽ thấy thông báo họ không có quyền truy cập.",
+  "chat.cannotShare":
+    "Bạn không thể chia sẻ các tệp này. Người không mở được tệp sẽ thấy thông báo họ không có quyền truy cập.",
   "chat.clearSearch": "Xoá tìm kiếm",
   "chat.close": "Đóng",
   "chat.closeThread": "Đóng chuỗi cuộc trò chuyện",
@@ -327,15 +346,18 @@ export default {
   "chat.dm.delete": "Xoá cuộc trò chuyện",
   "chat.dm.confirmDelete": "Xóa",
   "chat.dm.deleteTitle": "Xoá cuộc trò chuyện này?",
-  "chat.dm.deleteHint": "Cuộc trò chuyện với {name} sẽ bị xoá vĩnh viễn khỏi nhật ký của bạn. Người kia vẫn có thể xem cuộc trò chuyện.",
+  "chat.dm.deleteHint":
+    "Cuộc trò chuyện với {name} sẽ bị xoá vĩnh viễn khỏi nhật ký của bạn. Người kia vẫn có thể xem cuộc trò chuyện.",
   "chat.dm.blockTitle": "Chặn {name}",
-  "chat.dm.blockHint": "{name} sẽ không thể gửi tin nhắn trực tiếp cho bạn. Bạn sẽ không thấy tin nhắn của họ trong các không gian và nhóm chung. Họ vẫn đọc được nội dung bạn đăng ở đó.",
+  "chat.dm.blockHint":
+    "{name} sẽ không thể gửi tin nhắn trực tiếp cho bạn. Bạn sẽ không thấy tin nhắn của họ trong các không gian và nhóm chung. Họ vẫn đọc được nội dung bạn đăng ở đó.",
   "chat.dm.blocked": "Bạn đã chặn {name}.",
   "chat.dm.hiddenPost": "Tin nhắn từ người bị chặn",
   "chat.dm.showPost": "Hiện tin nhắn",
   "chat.why.directUnavailable": "Tính năng nhắn tin trực tiếp không khả dụng.",
   "chat.deleteSpace": "Xoá không gian",
-  "chat.deleteText": "Mọi người sẽ mất quyền truy cập không gian và tin nhắn bên trong. Các tệp đã gửi vẫn nằm trong Drive của chủ sở hữu.",
+  "chat.deleteText":
+    "Mọi người sẽ mất quyền truy cập không gian và tin nhắn bên trong. Các tệp đã gửi vẫn nằm trong Drive của chủ sở hữu.",
   "chat.deleteTitle": "Xoá “{name}”?",
   "chat.privateAgent": "Tác nhân của bạn",
   "chat.agents": "Tác nhân",
@@ -369,7 +391,8 @@ export default {
   "chat.emoji.upload": "Tải biểu tượng cảm xúc lên",
   "chat.emoji.file": "Chọn ảnh biểu tượng cảm xúc",
   "chat.emoji.name": "Tên biểu tượng cảm xúc",
-  "chat.emoji.hint": "PNG, GIF, WebP hoặc JPEG, tối đa 256 KB và 1024 × 1024. Dùng 2–32 ký tự gồm chữ thường, chữ số hoặc dấu gạch dưới.",
+  "chat.emoji.hint":
+    "PNG, GIF, WebP hoặc JPEG, tối đa 256 KB và 1024 × 1024. Dùng 2–32 ký tự gồm chữ thường, chữ số hoặc dấu gạch dưới.",
   "chat.emoji.pending": "Đang chờ xét duyệt",
   "chat.emoji.requiresReview": "Quản trị viên sẽ xét duyệt ảnh bạn tải lên.",
   "chat.emoji.approve": "Phê duyệt",
@@ -531,7 +554,8 @@ export default {
   "chat.notOnServer": "Máy chủ không gian làm việc này không có tính năng trò chuyện.",
   "chat.notSent": "Chưa gửi",
   "chat.notSetUp": "Chưa thiết lập trò chuyện",
-  "chat.notSetUpHint": "Tổ chức chưa có máy chủ tin nhắn. Quản trị viên có thể thiết lập trong Quản trị › Ứng dụng › Trò chuyện.",
+  "chat.notSetUpHint":
+    "Tổ chức chưa có máy chủ tin nhắn. Quản trị viên có thể thiết lập trong Quản trị › Ứng dụng › Trò chuyện.",
   "chat.notice.added": "Đã thêm {people} ({count} người) và cho phép xem {history}",
   "chat.notice.created": "{name} đã tạo cuộc trò chuyện này",
   "chat.notice.guestsOff": "{by} đã tắt quyền truy cập của khách",
@@ -646,7 +670,8 @@ export default {
   "chat.shared.viewer": "Có thể xem",
   "chat.shared.editor": "Có thể chỉnh sửa",
   "chat.digest.title": "Bản tin tóm tắt",
-  "chat.digest.means": "Quyết định, câu hỏi còn bỏ ngỏ, tệp mới và việc cần làm, mỗi mục đều có liên kết đến luồng tương ứng. Không có nội dung mới thì sẽ không tạo bản tin.",
+  "chat.digest.means":
+    "Quyết định, câu hỏi còn bỏ ngỏ, tệp mới và việc cần làm, mỗi mục đều có liên kết đến luồng tương ứng. Không có nội dung mới thì sẽ không tạo bản tin.",
   "chat.digest.frequency": "Tần suất",
   "chat.digest.off": "Tắt",
   "chat.digest.daily": "Hằng ngày",
@@ -706,7 +731,8 @@ export default {
   "chat.voice.noTranscript": "Không thể tạo bản chép lời.",
   "chat.voice.nothing": "Không ghi được âm thanh nào.",
   "chat.voice.pause": "Tạm dừng",
-  "chat.voice.permission": "Micrô bị chặn. Hãy cho phép trang này dùng micrô trên thanh địa chỉ của trình duyệt rồi ghi âm lại.",
+  "chat.voice.permission":
+    "Micrô bị chặn. Hãy cho phép trang này dùng micrô trên thanh địa chỉ của trình duyệt rồi ghi âm lại.",
   "chat.voice.play": "Phát tin nhắn thoại",
   "chat.voice.record": "Ghi tin nhắn thoại",
   "chat.voice.recorded": "Đã ghi âm. Hãy nghe rồi gửi hoặc ghi âm lại.",
@@ -719,7 +745,8 @@ export default {
   "chat.voice.stop": "Dừng ghi âm",
   "chat.voice.transcribing": "Đang chép lời…",
   "chat.voice.viewTranscript": "Xem bản chép lời",
-  "chat.why.callsOff": "Tổ chức của bạn đã tắt tính năng gọi. Quản trị viên có thể bật Cuộc gọi trong Quản trị › Ứng dụng.",
+  "chat.why.callsOff":
+    "Tổ chức của bạn đã tắt tính năng gọi. Quản trị viên có thể bật Cuộc gọi trong Quản trị › Ứng dụng.",
   "chat.why.direct": "Tin nhắn trực tiếp là cuộc trò chuyện giữa hai người.",
   "chat.why.self": "Cuộc trò chuyện với chính bạn chỉ có mình bạn.",
   "chat.why.guest": "Khách không thể thực hiện thao tác này.",
@@ -758,7 +785,8 @@ export default {
   "chat.spaceAgent.which": "Tác nhân",
   "chat.spaceAgent.own": "{name}, tác nhân của bạn",
   "chat.spaceAgent.ofOrganization": "{name}, tác nhân của tổ chức",
-  "chat.spaceAgent.noOwn": "Bạn chưa có tác nhân để ủy nhiệm hoặc tác nhân đang tạm dừng. Hãy mở tác nhân của bạn trước.",
+  "chat.spaceAgent.noOwn":
+    "Bạn chưa có tác nhân để ủy nhiệm hoặc tác nhân đang tạm dừng. Hãy mở tác nhân của bạn trước.",
   "chat.spaceAgent.appoint": "Ủy nhiệm",
   "chat.spaceAgent.duties": "Nhiệm vụ",
   "chat.spaceAgent.duty.answering": "Trả lời câu hỏi",
@@ -783,12 +811,14 @@ export default {
   "chat.spaceAgent.instructionsPlaceholder": "Hướng dẫn quản lý không gian này (không bắt buộc, chỉ để chỉ dẫn)",
   "chat.spaceAgent.skillSecurityNote": "Kỹ năng và chỉ dẫn không bao giờ mở rộng quyền của tác nhân.",
   "chat.spaceAgent.sources": "Nguồn",
-  "chat.spaceAgent.sourcesMeans": "Những nguồn mà tác nhân có thể sử dụng ngoài tin nhắn và tệp của không gian này. Tác nhân sẽ không dùng công khai nguồn mà một số thành viên không mở được.",
+  "chat.spaceAgent.sourcesMeans":
+    "Những nguồn mà tác nhân có thể sử dụng ngoài tin nhắn và tệp của không gian này. Tác nhân sẽ không dùng công khai nguồn mà một số thành viên không mở được.",
   "chat.spaceAgent.noSources": "Không có nguồn nào ngoài không gian này.",
   "chat.spaceAgent.addSource": "Thêm từ Drive",
   "chat.spaceAgent.removeSource": "Xóa {name}",
   "chat.spaceAgent.sourceRestricted": "Nguồn bạn không mở được",
-  "chat.spaceAgent.unreadableBy": "{count, plural, =0 {Mọi thành viên đều mở được} other {Không dùng công khai vì # thành viên không mở được}}",
+  "chat.spaceAgent.unreadableBy":
+    "{count, plural, =0 {Mọi thành viên đều mở được} other {Không dùng công khai vì # thành viên không mở được}}",
   "chat.spaceAgent.appointedBy": "Do {name} ủy nhiệm",
   "chat.spaceAgent.whom": "Hãy hỏi {name} hoặc người quản lý khác của không gian này.",
   "chat.spaceAgent.until": "Ủy nhiệm có hiệu lực đến {date}.",
@@ -797,18 +827,25 @@ export default {
   "chat.spaceAgent.save": "Lưu",
   "chat.spaceAgent.stop": "Dừng tác nhân",
   "chat.spaceAgent.stopTitle": "Dừng {name}?",
-  "chat.spaceAgent.stopText": "Tác nhân sẽ ngừng hoạt động trong không gian này. Các tin nhắn trước đó được giữ lại và người quản lý có thể ủy nhiệm lại cho tác nhân.",
+  "chat.spaceAgent.stopText":
+    "Tác nhân sẽ ngừng hoạt động trong không gian này. Các tin nhắn trước đó được giữ lại và người quản lý có thể ủy nhiệm lại cho tác nhân.",
   "chat.spaceAgent.mention": "Tác nhân của không gian này",
-  "chat.notice.agentAppointed": "{by} đã ủy nhiệm {agent} cho không gian này. Tác nhân hoạt động khi thành viên nhắc đến.",
-  "chat.notice.agentManaged": "{by} đã bật chế độ quản lý. Giờ đây {agent} vẫn trả lời và thực hiện nhiệm vụ ngay cả khi không được nhắc đến.",
+  "chat.notice.agentAppointed":
+    "{by} đã ủy nhiệm {agent} cho không gian này. Tác nhân hoạt động khi thành viên nhắc đến.",
+  "chat.notice.agentManaged":
+    "{by} đã bật chế độ quản lý. Giờ đây {agent} vẫn trả lời và thực hiện nhiệm vụ ngay cả khi không được nhắc đến.",
   "chat.notice.agentMentioned": "{by} đã tắt chế độ quản lý. {agent} chỉ hoạt động khi thành viên nhắc đến.",
   "chat.notice.agentStoppedBy": "{by} đã dừng {agent}. Tác nhân không còn hoạt động trong không gian này.",
-  "chat.notice.agentStopped": "{agent} không còn hoạt động trong không gian này.{reason, select, appointer_left { Người ủy nhiệm đã rời đi hoặc không còn là người quản lý.} expired { Ủy nhiệm đã hết hạn.} agent_paused { Tác nhân đã tạm dừng.} removed { Tổ chức đã thu lại quyền quản lý không gian này.} other {}}",
+  "chat.notice.agentStopped":
+    "{agent} không còn hoạt động trong không gian này.{reason, select, appointer_left { Người ủy nhiệm đã rời đi hoặc không còn là người quản lý.} expired { Ủy nhiệm đã hết hạn.} agent_paused { Tác nhân đã tạm dừng.} removed { Tổ chức đã thu lại quyền quản lý không gian này.} other {}}",
   "chat.notice.agentName": "{agent} · {whose}",
-  "chat.why.agentEncrypted": "Không gian mã hóa không có tác nhân vì không gian làm việc không thể đọc nội dung cho tác nhân.",
+  "chat.why.agentEncrypted":
+    "Không gian mã hóa không có tác nhân vì không gian làm việc không thể đọc nội dung cho tác nhân.",
   "chat.why.agentsNotInstalled": "Chưa cài đặt tác nhân cho các không gian trong không gian làm việc này.",
-  "chat.why.agentsOff": "Tổ chức của bạn đã tắt tác nhân không gian hoặc tính năng AI cần thiết. Quản trị viên có thể bật lại trong mục Quản trị.",
-  "chat.why.agentsNoModel": "Chưa chọn mô hình cho tác nhân không gian. Quản trị viên có thể chọn trong Quản trị › Ứng dụng › Mô hình và chính sách AI.",
+  "chat.why.agentsOff":
+    "Tổ chức của bạn đã tắt tác nhân không gian hoặc tính năng AI cần thiết. Quản trị viên có thể bật lại trong mục Quản trị.",
+  "chat.why.agentsNoModel":
+    "Chưa chọn mô hình cho tác nhân không gian. Quản trị viên có thể chọn trong Quản trị › Ứng dụng › Mô hình và chính sách AI.",
   "chat.why.agentsUnavailable": "Hiện không thể sử dụng tác nhân không gian. Hãy thử lại sau ít phút.",
   "chat.answer.feedback": "Câu trả lời này có đúng không?",
   "chat.answer.helpful": "Hữu ích",
@@ -818,7 +855,8 @@ export default {
   "chat.thread.resolve": "Giải quyết",
   "chat.thread.resolved": "Đã giải quyết",
   "chat.spaceAgent.contacts": "Người phụ trách từng chủ đề",
-  "chat.spaceAgent.contactsMeans": "Nếu không tìm được câu trả lời về chủ đề này trong các nguồn, tác nhân sẽ nêu tên người này một lần thay vì đoán.",
+  "chat.spaceAgent.contactsMeans":
+    "Nếu không tìm được câu trả lời về chủ đề này trong các nguồn, tác nhân sẽ nêu tên người này một lần thay vì đoán.",
   "chat.spaceAgent.topic": "Chủ đề",
   "chat.spaceAgent.person": "Người",
   "chat.spaceAgent.addContact": "Thêm chủ đề",
@@ -838,7 +876,8 @@ export default {
   "chat.tooLong": "Tin nhắn sẽ vượt quá giới hạn ký tự.",
   "chat.tasks.new": "Tạo nhiệm vụ",
   "chat.tasks.spaceHint": "Mọi người trong không gian này đều có thể xem nhiệm vụ này.",
-  "chat.tasks.invitationHint": "Trong khi chờ chỉ hai bên thấy nhiệm vụ này. Khi người được giao chấp nhận hoặc từ chối, mọi người trong không gian đều thấy nhiệm vụ.",
+  "chat.tasks.invitationHint":
+    "Trong khi chờ chỉ hai bên thấy nhiệm vụ này. Khi người được giao chấp nhận hoặc từ chối, mọi người trong không gian đều thấy nhiệm vụ.",
   "chat.tasks.personalHint": "Nhiệm vụ này sẽ được lưu vào Nhiệm vụ của tôi mà không đăng lên cuộc trò chuyện.",
   "chat.tasks.column": "Tiêu đề",
   "chat.tasks.notes": "Chi tiết",
@@ -888,7 +927,8 @@ export default {
   "chat.todoReminder.card": "Lời nhắc nhiệm vụ",
   "chat.meeting.arrange": "Sắp xếp cuộc họp",
   "chat.meeting.arrangeTitle": "Sắp xếp cuộc họp",
-  "chat.meeting.arrangeMeans": "Tác nhân không gian chỉ kiểm tra trạng thái rảnh/bận và giờ làm việc của thành viên, không bao giờ đọc tiêu đề sự kiện. Tác nhân đăng tối đa ba khung giờ để bình chọn.",
+  "chat.meeting.arrangeMeans":
+    "Tác nhân không gian chỉ kiểm tra trạng thái rảnh/bận và giờ làm việc của thành viên, không bao giờ đọc tiêu đề sự kiện. Tác nhân đăng tối đa ba khung giờ để bình chọn.",
   "chat.meeting.titleField": "Tiêu đề cuộc họp",
   "chat.meeting.titlePlaceholder": "Ví dụ: Họp đồng bộ kế hoạch ra mắt quý IV",
   "chat.meeting.duration": "Thời lượng",
@@ -911,7 +951,8 @@ export default {
   "chat.meeting.reviewMinutes": "Xem lại biên bản trước khi đăng",
   "chat.meeting.minutesAccess": "Quyền truy cập biên bản của thành viên không gian",
   "chat.joinApproval": "Yêu cầu người quản lý phê duyệt khi tham gia",
-  "chat.joinApprovalMeans": "Thành viên xem không gian này phải yêu cầu tham gia. Bất kỳ người quản lý nào cũng có thể quyết định.",
+  "chat.joinApprovalMeans":
+    "Thành viên xem không gian này phải yêu cầu tham gia. Bất kỳ người quản lý nào cũng có thể quyết định.",
   "chat.requestToJoin": "Yêu cầu tham gia",
   "chat.joinRequested": "Đã gửi yêu cầu",
   "chat.pins": "Tin nhắn đã ghim",
@@ -920,7 +961,8 @@ export default {
   "chat.pin.unpin": "Bỏ ghim",
   "chat.pin.byAgent": "Được tác nhân ghim",
   "chat.spaceAgent.rules": "Quy tắc và lời chào của không gian",
-  "chat.spaceAgent.rulesMeans": "Các quy tắc được chia sẻ khi chào đón thành viên mới và được đối chiếu khi báo riêng vi phạm cho người quản lý.",
+  "chat.spaceAgent.rulesMeans":
+    "Các quy tắc được chia sẻ khi chào đón thành viên mới và được đối chiếu khi báo riêng vi phạm cho người quản lý.",
   "chat.spaceAgent.ruleItem": "Quy tắc {index}",
   "chat.spaceAgent.rulePlaceholder": "Viết một quy tắc rõ ràng cho không gian này",
   "chat.spaceAgent.addRule": "Thêm quy tắc",
@@ -930,7 +972,8 @@ export default {
   "chat.spaceAgent.welcomeStart": "Bắt đầu từ đâu",
   "chat.spaceAgent.welcomeStartPlaceholder": "Liên kết chính hoặc các bước đầu cho thành viên mới",
   "chat.spaceAgent.actRules": "Quy tắc chế độ quản lý",
-  "chat.spaceAgent.actRulesMeans": "Với mỗi thao tác, hãy chọn để tác nhân thực hiện trực tiếp, đề xuất cho người quản lý hoặc không bao giờ thực hiện.",
+  "chat.spaceAgent.actRulesMeans":
+    "Với mỗi thao tác, hãy chọn để tác nhân thực hiện trực tiếp, đề xuất cho người quản lý hoặc không bao giờ thực hiện.",
   "chat.spaceAgent.noPersonalDrive": "Tác nhân chuyên dụng không có Drive cá nhân để lưu nhật ký quyết định.",
   "chat.spaceAgent.actNeverLocked": "Tác nhân không bao giờ thực hiện",
   "chat.spaceAgent.ruling.free": "Thực hiện",
@@ -944,7 +987,8 @@ export default {
   "chat.spaceAgent.act.chat_member_remove": "Xóa thành viên",
   "chat.spaceAgent.act.chat_conversation_update": "Thay đổi chế độ cài đặt không gian",
   "chat.governance.title": "Quản trị không gian",
-  "chat.governance.means": "Chỉ người quản lý mới xem được. Xem xét yêu cầu tham gia, đề xuất của tác nhân, cờ vi phạm quy tắc và thành viên không hoạt động.",
+  "chat.governance.means":
+    "Chỉ người quản lý mới xem được. Xem xét yêu cầu tham gia, đề xuất của tác nhân, cờ vi phạm quy tắc và thành viên không hoạt động.",
   "chat.governance.proposals": "Đề xuất và yêu cầu tham gia đang chờ",
   "chat.governance.noProposals": "Không có đề xuất hay yêu cầu tham gia nào đang chờ.",
   "chat.governance.joinFrom": "Yêu cầu tham gia từ {name}",
@@ -1002,8 +1046,10 @@ export default {
   "chat.survey.descriptionField": "Mô tả (không bắt buộc)",
   "chat.survey.descriptionPlaceholder": "Thông tin nền cho thành viên trả lời khảo sát",
   "chat.survey.anonymous": "Khảo sát ẩn danh",
-  "chat.survey.anonymousMeans": "Câu trả lời được lưu mà không kèm tên người trả lời hay dấu thời gian nên không ai, kể cả người quản lý, có thể truy ra thành viên đã trả lời.",
-  "chat.survey.anonymousNotice": "Đây là khảo sát ẩn danh. Câu trả lời được lưu mà không kèm tên bạn hay thời gian gửi.",
+  "chat.survey.anonymousMeans":
+    "Câu trả lời được lưu mà không kèm tên người trả lời hay dấu thời gian nên không ai, kể cả người quản lý, có thể truy ra thành viên đã trả lời.",
+  "chat.survey.anonymousNotice":
+    "Đây là khảo sát ẩn danh. Câu trả lời được lưu mà không kèm tên bạn hay thời gian gửi.",
   "chat.survey.questionNumber": "Câu hỏi {number}",
   "chat.survey.questionPrompt": "Nội dung câu hỏi {number}",
   "chat.survey.questionPlaceholder": "Nhập câu hỏi",
@@ -1027,7 +1073,8 @@ export default {
   "chat.survey.submitAnswer": "Gửi riêng",
   "chat.survey.noTextAnswers": "Không có câu trả lời bằng văn bản.",
   "chat.spaceMemory.title": "Bộ nhớ không gian",
-  "chat.spaceMemory.intro": "Ghi chú chung của không gian dựa trên nội dung mọi thành viên đều đọc được. Ghi chú được lưu riêng với bộ nhớ cá nhân của từng người và vẫn được giữ lại khi ủy nhiệm cho tác nhân của người quản lý khác.",
+  "chat.spaceMemory.intro":
+    "Ghi chú chung của không gian dựa trên nội dung mọi thành viên đều đọc được. Ghi chú được lưu riêng với bộ nhớ cá nhân của từng người và vẫn được giữ lại khi ủy nhiệm cho tác nhân của người quản lý khác.",
   "chat.spaceMemory.empty": "Bộ nhớ của không gian này chưa có nội dung nào.",
   "chat.spaceMemory.categoryLabel": "Danh mục",
   "chat.spaceMemory.category.decision": "Quyết định",
@@ -1048,10 +1095,12 @@ export default {
   "chat.spaceMemory.forget": "Quên",
   "chat.spaceMemory.clear": "Xóa bộ nhớ không gian",
   "chat.why.adminsOnly": "Chỉ quản trị viên tổ chức mới có thể thực hiện thao tác này.",
-  "chat.why.externalMessagingOff": "Tổ chức của bạn không cho phép nhắn tin trực tiếp hoặc theo nhóm với người bên ngoài.",
+  "chat.why.externalMessagingOff":
+    "Tổ chức của bạn không cho phép nhắn tin trực tiếp hoặc theo nhóm với người bên ngoài.",
   "chat.why.externalSpacesOff": "Tổ chức của bạn không cho phép không gian có thành viên bên ngoài.",
   "chat.why.fileSharingOff": "Tổ chức của bạn đã tắt tính năng chia sẻ tệp trong Trò chuyện.",
-  "chat.why.fileSharingExternalOff": "Tổ chức của bạn không cho phép chia sẻ tệp trong các cuộc trò chuyện có người bên ngoài.",
+  "chat.why.fileSharingExternalOff":
+    "Tổ chức của bạn không cho phép chia sẻ tệp trong các cuộc trò chuyện có người bên ngoài.",
   "chat.why.historyLocked": "Tổ chức của bạn đã khóa chế độ cài đặt nhật ký trò chuyện.",
   "chat.why.thirdPartyAppsOff": "Tổ chức của bạn đã tắt các ứng dụng Trò chuyện của bên thứ ba.",
   "chat.why.departed": "Thành viên này đã rời tổ chức.",
@@ -1068,10 +1117,13 @@ export default {
   "chat.invitations.from": "Lời mời từ {name}",
   "chat.invitations.accept": "Chấp nhận",
   "chat.invitations.decline": "Từ chối",
-  "chat.offline.banner": "Bạn đang ngoại tuyến. Bản nháp và tin nhắn được lưu trên thiết bị này và sẽ tự động gửi khi bạn kết nối lại.",
-  "chat.offline.queued": "Bạn đang ngoại tuyến. Có {count, number} tin nhắn đang chờ trên thiết bị này và sẽ tự động gửi khi bạn kết nối lại.",
+  "chat.offline.banner":
+    "Bạn đang ngoại tuyến. Bản nháp và tin nhắn được lưu trên thiết bị này và sẽ tự động gửi khi bạn kết nối lại.",
+  "chat.offline.queued":
+    "Bạn đang ngoại tuyến. Có {count, number} tin nhắn đang chờ trên thiết bị này và sẽ tự động gửi khi bạn kết nối lại.",
   "chat.policy.title": "Chính sách Trò chuyện",
-  "chat.policy.lead": "Đặt cấu hình mặc định của tổ chức cho nhật ký trò chuyện, tính năng tự động hết hạn tin nhắn qua cổng lưu giữ, việc chấp nhận lời mời, nhắn tin và không gian bên ngoài, giới hạn chia sẻ tệp và ứng dụng Trò chuyện của bên thứ ba.",
+  "chat.policy.lead":
+    "Đặt cấu hình mặc định của tổ chức cho nhật ký trò chuyện, tính năng tự động hết hạn tin nhắn qua cổng lưu giữ, việc chấp nhận lời mời, nhắn tin và không gian bên ngoài, giới hạn chia sẻ tệp và ứng dụng Trò chuyện của bên thứ ba.",
   "chat.policy.saved": "Đã lưu chính sách Trò chuyện.",
   "chat.policy.saving": "Đang lưu…",
   "chat.policy.save": "Lưu chính sách",
@@ -1102,15 +1154,19 @@ export default {
   "chat.policy.appsOff": "Chặn ứng dụng Trò chuyện của bên thứ ba",
   "chat.policy.thirdPartyAppsAllowlist": "ID ứng dụng bên thứ ba đáng tin cậy",
   "chat.policy.thirdPartyAppsAllowlistHint": "ID trình kết nối hoặc ứng dụng, phân tách bằng dấu phẩy",
-  "chat.policy.trustedDomainsActive": "Giới hạn chỉ cho phép miền đối tác đáng tin cậy đã bật cho toàn tổ chức và cũng áp dụng cho Trò chuyện.",
-  "chat.policy.identityTrustedAppsActive": "Trong Bảo mật › Kiểm soát quyền truy cập ứng dụng, chỉ ứng dụng đáng tin cậy được phép truy cập tổ chức.",
+  "chat.policy.trustedDomainsActive":
+    "Giới hạn chỉ cho phép miền đối tác đáng tin cậy đã bật cho toàn tổ chức và cũng áp dụng cho Trò chuyện.",
+  "chat.policy.identityTrustedAppsActive":
+    "Trong Bảo mật › Kiểm soát quyền truy cập ứng dụng, chỉ ứng dụng đáng tin cậy được phép truy cập tổ chức.",
   "chat.policy.previewSweep": "Xem trước thao tác dọn tin nhắn hết hạn",
   "chat.policy.runSweep": "Dọn tin nhắn hết hạn ngay",
   "chat.policy.confirmSweepPrompt": "Xóa vĩnh viễn các tin nhắn đủ điều kiện và không thuộc diện lưu giữ pháp lý?",
   "chat.policy.confirmSweep": "Xác nhận dọn tin nhắn hết hạn",
   "chat.policy.openRetention": "Quản lý quy tắc lưu giữ và yêu cầu lưu giữ pháp lý",
-  "chat.policy.sweepPreviewResult": "Xem trước. Đã kiểm tra: {checked}. Sẽ xóa: {removed}. Giữ theo yêu cầu pháp lý: {holds}. Giữ theo quy tắc: {rules}.",
-  "chat.policy.sweepResult": "Đã dọn xong. Đã kiểm tra: {checked}. Đã xóa: {removed}. Giữ theo yêu cầu pháp lý: {holds}. Giữ theo quy tắc: {rules}.",
+  "chat.policy.sweepPreviewResult":
+    "Xem trước. Đã kiểm tra: {checked}. Sẽ xóa: {removed}. Giữ theo yêu cầu pháp lý: {holds}. Giữ theo quy tắc: {rules}.",
+  "chat.policy.sweepResult":
+    "Đã dọn xong. Đã kiểm tra: {checked}. Đã xóa: {removed}. Giữ theo yêu cầu pháp lý: {holds}. Giữ theo quy tắc: {rules}.",
   "chat.approvalCard.card": "Thẻ yêu cầu phê duyệt",
   "chat.approvalCard.approve": "Phê duyệt",
   "chat.approvalCard.decline": "Từ chối",
@@ -1132,8 +1188,10 @@ export default {
   "chat.personAction.viewHistory": "Xem lịch sử trò chuyện",
   "chat.formerMember": "Cựu thành viên",
   "chat.deletedUser": "Người dùng đã xoá",
-  "chat.readonly.departed": "{name} đã rời tổ chức. Bạn vẫn có thể xem lịch sử trò chuyện nhưng không thể gửi tin nhắn nữa.",
-  "chat.readonly.erased": "Tài khoản của người dùng này đã bị xóa. Bạn vẫn có thể xem lịch sử trò chuyện nhưng không thể gửi tin nhắn nữa.",
+  "chat.readonly.departed":
+    "{name} đã rời tổ chức. Bạn vẫn có thể xem lịch sử trò chuyện nhưng không thể gửi tin nhắn nữa.",
+  "chat.readonly.erased":
+    "Tài khoản của người dùng này đã bị xóa. Bạn vẫn có thể xem lịch sử trò chuyện nhưng không thể gửi tin nhắn nữa.",
   "chat.recall": "Thu hồi",
   "chat.recalledBy": "{name} đã thu hồi một tin nhắn",
   "chat.youRecalled": "Bạn đã thu hồi một tin nhắn",
@@ -1145,9 +1203,11 @@ export default {
   "chat.bridgeWarning.dismiss": "Đóng thông báo thu hồi",
   "chat.policy.takeBack.title": "Thu hồi và xóa tin nhắn",
   "chat.policy.takeBack.removeLabel": "Xóa (như Google Chat)",
-  "chat.policy.takeBack.removeMeans": "Người gửi có thể xóa tin nhắn của mình bất cứ lúc nào. Người khác sẽ thấy “Đã xoá tin nhắn”.",
+  "chat.policy.takeBack.removeMeans":
+    "Người gửi có thể xóa tin nhắn của mình bất cứ lúc nào. Người khác sẽ thấy “Đã xoá tin nhắn”.",
   "chat.policy.takeBack.recallLabel": "Thu hồi (như WeChat, Feishu và DingTalk)",
-  "chat.policy.takeBack.recallMeans": "Người gửi có thể thu hồi tin nhắn trong thời hạn quy định. Mọi người đều thấy ai đã thu hồi tin nhắn. Sau thời hạn đó, tin nhắn sẽ được giữ lại.",
+  "chat.policy.takeBack.recallMeans":
+    "Người gửi có thể thu hồi tin nhắn trong thời hạn quy định. Mọi người đều thấy ai đã thu hồi tin nhắn. Sau thời hạn đó, tin nhắn sẽ được giữ lại.",
   "chat.policy.takeBack.windowLabel": "Thời hạn thu hồi",
   "chat.policy.takeBack.windowUnit": "Đơn vị thời hạn thu hồi",
   "chat.policy.takeBack.unitMinutes": "phút",
@@ -1156,11 +1216,15 @@ export default {
   "chat.policy.takeBack.windowHint": "Từ 2 phút đến 7 ngày (mặc định là 24 giờ).",
   "chat.policy.takeBack.reeditLabel": "Cho phép người gửi chỉnh sửa lại văn bản đã thu hồi",
   "chat.policy.takeBack.reeditMinutesLabel": "Thời hạn chỉnh sửa lại (phút, từ 1 đến 60)",
-  "chat.policy.takeBack.note": "Người quản lý không gian vẫn có thể xóa mọi tin nhắn bất cứ lúc nào. Tin nhắn đã thu hồi vẫn tuân theo các quy tắc lưu giữ và yêu cầu bảo toàn pháp lý của bạn. Thay đổi có hiệu lực từ bây giờ.",
+  "chat.policy.takeBack.note":
+    "Người quản lý không gian vẫn có thể xóa mọi tin nhắn bất cứ lúc nào. Tin nhắn đã thu hồi vẫn tuân theo các quy tắc lưu giữ và yêu cầu bảo toàn pháp lý của bạn. Thay đổi có hiệu lực từ bây giờ.",
   "chat.policy.takeBack.helpSummary": "Giới thiệu về chế độ Xóa và Thu hồi",
-  "chat.policy.takeBack.helpModes": "Chế độ Xóa hoạt động như Google Chat. Người gửi có thể xóa tin nhắn của mình bất cứ lúc nào và người khác sẽ thấy “Đã xoá tin nhắn”. Chế độ Thu hồi hoạt động như WeChat, Feishu và DingTalk. Người gửi chỉ có thể thu hồi tin nhắn trong thời hạn quy định và mọi người đều thấy ai đã thu hồi. Việc đổi chế độ không ảnh hưởng đến tin nhắn trước đó.",
-  "chat.policy.takeBack.helpDefaults": "Giá trị mặc định theo thông lệ tại nơi làm việc. Thời hạn 24 giờ (1.440 phút) giống mặc định của tổ chức trên Feishu. Thời hạn tối thiểu 2 phút và thời gian chỉnh sửa lại 5 phút giống WeChat. Thời hạn tối đa là 7 ngày (10.080 phút).",
-  "chat.policy.takeBack.helpGuide": "Xem hướng dẫn dành cho quản trị viên Trò chuyện để biết về quy tắc lưu giữ, bảo toàn pháp lý và cách thu hồi tin nhắn qua cầu nối liên nền tảng.",
+  "chat.policy.takeBack.helpModes":
+    "Chế độ Xóa hoạt động như Google Chat. Người gửi có thể xóa tin nhắn của mình bất cứ lúc nào và người khác sẽ thấy “Đã xoá tin nhắn”. Chế độ Thu hồi hoạt động như WeChat, Feishu và DingTalk. Người gửi chỉ có thể thu hồi tin nhắn trong thời hạn quy định và mọi người đều thấy ai đã thu hồi. Việc đổi chế độ không ảnh hưởng đến tin nhắn trước đó.",
+  "chat.policy.takeBack.helpDefaults":
+    "Giá trị mặc định theo thông lệ tại nơi làm việc. Thời hạn 24 giờ (1.440 phút) giống mặc định của tổ chức trên Feishu. Thời hạn tối thiểu 2 phút và thời gian chỉnh sửa lại 5 phút giống WeChat. Thời hạn tối đa là 7 ngày (10.080 phút).",
+  "chat.policy.takeBack.helpGuide":
+    "Xem hướng dẫn dành cho quản trị viên Trò chuyện để biết về quy tắc lưu giữ, bảo toàn pháp lý và cách thu hồi tin nhắn qua cầu nối liên nền tảng.",
   "chat.dropFilesHint": "Thả tệp để đính kèm",
   "chat.attachmentsQueue": "Tệp đính kèm trong hàng đợi",
   "chat.upload.ready": "Sẵn sàng",
@@ -1198,7 +1262,8 @@ export default {
   "chat.searchType.file": "Tệp",
   "chat.clearHistory.action": "Xóa lịch sử trò chuyện của tôi",
   "chat.clearHistory.title": "Xóa lịch sử trong {name}?",
-  "chat.clearHistory.text": "Thao tác này chỉ xóa lịch sử cuộc trò chuyện mà bạn thấy trên tất cả thiết bị của bạn. Các thành viên khác vẫn giữ lịch sử và tin nhắn mới sẽ hiển thị bình thường.",
+  "chat.clearHistory.text":
+    "Thao tác này chỉ xóa lịch sử cuộc trò chuyện mà bạn thấy trên tất cả thiết bị của bạn. Các thành viên khác vẫn giữ lịch sử và tin nhắn mới sẽ hiển thị bình thường.",
   "chat.clearHistory.confirm": "Xóa lịch sử",
   "chat.edit.disabled": "Tổ chức của bạn không cho phép chỉnh sửa tin nhắn đã gửi.",
   "chat.edit.expiredMinutes": "Bạn có thể chỉnh sửa tin nhắn trong vòng {count, number} phút sau khi gửi",
@@ -1213,16 +1278,19 @@ export default {
   "chat.policy.windows.editWindowMinutes": "Thời hạn chỉnh sửa (phút, 0 = không giới hạn, tối đa 10.080)",
   "chat.policy.windows.deleteEnabled": "Cho phép người gửi xóa tin nhắn đã gửi",
   "chat.policy.windows.deleteWindowMinutes": "Thời hạn xóa (phút, 0 = không giới hạn, tối đa 10.080)",
-  "chat.policy.windows.note": "Người quản lý không gian và quản trị viên tổ chức vẫn có thể kiểm duyệt tin nhắn của thành viên khác mà không bị giới hạn thời gian.",
+  "chat.policy.windows.note":
+    "Người quản lý không gian và quản trị viên tổ chức vẫn có thể kiểm duyệt tin nhắn của thành viên khác mà không bị giới hạn thời gian.",
   "chat.why.ephemeral": "Không thể thực hiện thao tác này trong cuộc trò chuyện tự xóa chỉ có văn bản thuần túy.",
   "chat.why.ephemeralOff": "Tổ chức của bạn đã tắt cuộc trò chuyện tự xóa.",
   "chat.why.ephemeralEnded": "Cuộc trò chuyện tự xóa này đã kết thúc.",
   "chat.why.notEphemeral": "Chỉ có thể kết thúc cuộc trò chuyện tự xóa cho cả hai bên.",
-  "chat.notice.ephemeralTimer": "{by} đã đặt thời gian tự xóa tin nhắn mới là {read} sau khi đọc ({unread} nếu chưa đọc)",
+  "chat.notice.ephemeralTimer":
+    "{by} đã đặt thời gian tự xóa tin nhắn mới là {read} sau khi đọc ({unread} nếu chưa đọc)",
   "chat.notice.ephemeralEnded": "{by} đã kết thúc cuộc trò chuyện tự xóa này cho cả hai bên",
   "chat.ephemeral.start": "Bắt đầu cuộc trò chuyện tự xóa",
   "chat.ephemeral.dialogTitle": "Bắt đầu cuộc trò chuyện tự xóa",
-  "chat.ephemeral.dialogLead": "Cuộc trò chuyện riêng giữa hai người chỉ có văn bản thuần túy, tách biệt với tin nhắn trực tiếp thông thường. Tin nhắn sẽ tự động biến mất sau khi đọc hoặc nếu vẫn chưa đọc.",
+  "chat.ephemeral.dialogLead":
+    "Cuộc trò chuyện riêng giữa hai người chỉ có văn bản thuần túy, tách biệt với tin nhắn trực tiếp thông thường. Tin nhắn sẽ tự động biến mất sau khi đọc hoặc nếu vẫn chưa đọc.",
   "chat.ephemeral.personLabel": "Người nhận",
   "chat.ephemeral.readTimerLabel": "Biến mất sau khi đọc (giây)",
   "chat.ephemeral.unreadLifetimeLabel": "Biến mất nếu chưa đọc (giây)",
@@ -1234,14 +1302,16 @@ export default {
   "chat.ephemeral.notificationBody": "Tin nhắn tự xóa mới",
   "chat.ephemeral.bannerTimers": "Biến mất sau khi đọc {read} · sau {unread} nếu chưa đọc.",
   "chat.ephemeral.bannerEndRights": "Một trong hai người đều có thể kết thúc cuộc trò chuyện cho cả hai.",
-  "chat.ephemeral.bannerLimits": "Tin nhắn tự xóa không thể ngăn việc chụp màn hình, sao lưu hay xóa văn bản đã được sao chép.",
+  "chat.ephemeral.bannerLimits":
+    "Tin nhắn tự xóa không thể ngăn việc chụp màn hình, sao lưu hay xóa văn bản đã được sao chép.",
   "chat.ephemeral.endedBanner": "Cuộc trò chuyện tự xóa này đã kết thúc cho cả hai bên. Không thể gửi thêm tin nhắn.",
   "chat.ephemeral.timersAction": "Hẹn giờ",
   "chat.ephemeral.timersTitle": "Cập nhật hẹn giờ tự xóa tin nhắn",
   "chat.ephemeral.timersNote": "Thay đổi chỉ áp dụng cho tin nhắn sau này. Tin nhắn hiện có vẫn giữ thời hạn cũ.",
   "chat.ephemeral.endAction": "Kết thúc cho cả hai",
   "chat.ephemeral.endTitle": "Kết thúc cuộc trò chuyện tự xóa cho cả hai?",
-  "chat.ephemeral.endText": "Khi kết thúc cuộc trò chuyện, cả hai bên lập tức không thể gửi thêm tin nhắn và tin nhắn trong phiên này sẽ bị xóa ở cả hai bên. Tin nhắn trực tiếp thông thường giữa bạn và {name} không bị ảnh hưởng.",
+  "chat.ephemeral.endText":
+    "Khi kết thúc cuộc trò chuyện, cả hai bên lập tức không thể gửi thêm tin nhắn và tin nhắn trong phiên này sẽ bị xóa ở cả hai bên. Tin nhắn trực tiếp thông thường giữa bạn và {name} không bị ảnh hưởng.",
   "chat.ephemeral.countdownRead": "Biến mất sau {remaining}",
   "chat.ephemeral.countdownUnread": "Chưa đọc · còn {remaining}",
   "chat.ephemeral.plainTextPlaceholder": "Viết tin nhắn tự xóa bằng văn bản thuần túy cho {name}",
@@ -1257,7 +1327,8 @@ export default {
   "chat.policy.ephemeral.minUnread": "Thời gian lưu tối thiểu cho tin nhắn chưa đọc (giây)",
   "chat.policy.ephemeral.defaultUnread": "Thời gian lưu mặc định cho tin nhắn chưa đọc (giây)",
   "chat.policy.ephemeral.maxUnread": "Thời gian lưu tối đa cho tin nhắn chưa đọc (giây)",
-  "chat.policy.ephemeral.note": "Mặc định tắt. Cuộc trò chuyện tự xóa tách biệt với tin nhắn trực tiếp thông thường, chỉ cho phép văn bản thuần túy và luôn tuân thủ các yêu cầu bảo toàn pháp lý đang có hiệu lực cùng quy tắc lưu giữ.",
+  "chat.policy.ephemeral.note":
+    "Mặc định tắt. Cuộc trò chuyện tự xóa tách biệt với tin nhắn trực tiếp thông thường, chỉ cho phép văn bản thuần túy và luôn tuân thủ các yêu cầu bảo toàn pháp lý đang có hiệu lực cùng quy tắc lưu giữ.",
   "chat.useAsEvidence": "Thêm vào dự án…",
   "chat.removeLinkPreview": "Xóa bản xem trước liên kết",
   "chat.preview.card": "[{kind}] {title}",
@@ -1302,7 +1373,8 @@ export default {
   "chat.linkPreview.card": "Bản xem trước liên kết: {title}",
   "chat.linkPreview.remove": "Xóa bản xem trước liên kết",
   "chat.settings.outsideLinkPreviews": "Xem trước liên kết bên ngoài do tôi gửi",
-  "chat.settings.outsideLinkPreviewsHint": "Hiển thị thẻ xem trước cho các liên kết https bên ngoài mà bạn gửi. Khi tắt, chỉ liên kết được hiển thị.",
+  "chat.settings.outsideLinkPreviewsHint":
+    "Hiển thị thẻ xem trước cho các liên kết https bên ngoài mà bạn gửi. Khi tắt, chỉ liên kết được hiển thị.",
   "chat.style.title": "Kiểu tin nhắn",
   "chat.style.help": "Cách tin nhắn hiển thị với bạn, trong trình duyệt và ứng dụng máy tính.",
   "chat.style.preset": "Kiểu",
@@ -1335,7 +1407,8 @@ export default {
   "chat.style.compactHint": "Chỉ hiện tên trong nhóm. Hiện thời gian khi bạn trỏ vào tin nhắn.",
   "chat.style.locked": "Tổ chức của bạn thiết lập kiểu tin nhắn.",
   "chat.style.kept": "Kiểu của bạn được giữ lại và trở lại khi bạn có thể chọn.",
-  "chat.style.from": "{level, select, person {Kiểu của riêng bạn.} group {Được thiết lập cho nhóm của bạn.} department {Do phòng ban của bạn thiết lập.} organization {Do tổ chức của bạn thiết lập.} deployment {Được thiết lập cho không gian làm việc này.} other {Theo giao diện của không gian làm việc.}}",
+  "chat.style.from":
+    "{level, select, person {Kiểu của riêng bạn.} group {Được thiết lập cho nhóm của bạn.} department {Do phòng ban của bạn thiết lập.} organization {Do tổ chức của bạn thiết lập.} deployment {Được thiết lập cho không gian làm việc này.} other {Theo giao diện của không gian làm việc.}}",
   "chat.style.reset": "Dùng kiểu mặc định",
   "chat.style.preview": "Bản xem trước cuộc trò chuyện nhóm",
   "chat.style.sampleName": "Maya Lin",
@@ -1351,7 +1424,8 @@ export default {
   "chat.style.admin.personal": "Cho phép mọi người chọn kiểu riêng",
   "chat.style.admin.personalHint": "Khi tắt, mọi người trong phạm vi áp dụng đều thấy kiểu ở trên.",
   "chat.style.admin.personalDefault": "Đang bật cho đến khi bạn tắt.",
-  "chat.style.admin.from": "{level, select, here {Được thiết lập tại đây.} group {Kế thừa từ một nhóm.} department {Kế thừa từ phòng ban cấp trên.} organization {Kế thừa từ tổ chức.} deployment {Được thiết lập cho không gian làm việc này.} other {Theo giao diện của không gian làm việc.}}",
+  "chat.style.admin.from":
+    "{level, select, here {Được thiết lập tại đây.} group {Kế thừa từ một nhóm.} department {Kế thừa từ phòng ban cấp trên.} organization {Kế thừa từ tổ chức.} deployment {Được thiết lập cho không gian làm việc này.} other {Theo giao diện của không gian làm việc.}}",
   "chat.style.admin.inherit": "Kế thừa",
   "chat.style.admin.inheritStyle": "Kế thừa kiểu tin nhắn",
   "chat.style.admin.inheritPersonal": "Kế thừa quyền chọn kiểu riêng",
@@ -1361,7 +1435,8 @@ export default {
   "chat.policy.linkPreviews.withGuests": "Cho phép xem trước liên kết bên ngoài trong cuộc trò chuyện có khách",
   "chat.policy.linkPreviews.cacheMinutes": "Thời gian lưu bản xem trước trong bộ nhớ đệm (phút, nhập 0 để tắt)",
   "chat.policy.linkPreviews.blockedDomains": "Miền bị chặn xem trước liên kết",
-  "chat.policy.linkPreviews.allowedDomains": "Miền được phép xem trước liên kết (để trống để cho phép mọi miền không bị chặn)",
+  "chat.policy.linkPreviews.allowedDomains":
+    "Miền được phép xem trước liên kết (để trống để cho phép mọi miền không bị chặn)",
   "chat.policy.linkPreviews.domainsHint": "example.com, docs.partner.org",
   "chat.deleteMessage": "Xóa",
   "chat.linkCopied": "Đã sao chép đường liên kết",
@@ -1390,7 +1465,8 @@ export default {
   "chat.capture.screenshotName": "Ảnh chụp màn hình",
   "chat.capture.recordingName": "Quay màn hình",
   "chat.capture.problem.unsupported": "Trình duyệt của bạn không thể ghi lại màn hình ở đây.",
-  "chat.capture.problem.busy": "Kiểm tra quyền quay màn hình trong phần cài đặt hệ thống, sau đó chọn một cửa sổ đang mở.",
+  "chat.capture.problem.busy":
+    "Kiểm tra quyền quay màn hình trong phần cài đặt hệ thống, sau đó chọn một cửa sổ đang mở.",
   "chat.capture.loadFailed": "Không thể tải công cụ chụp và quay màn hình. Hãy kiểm tra kết nối rồi thử lại.",
   "chat.capture.problem.failed": "Không thể ghi lại màn hình. Hãy thử lại.",
   "chat.capture.addToMessage": "Thêm vào tin nhắn",
@@ -1501,7 +1577,8 @@ export default {
   "chat.secretary.shareNote": "Quyền chia sẻ có hiệu lực ngay. Câu trả lời vẫn nằm trong bản nháp cho đến khi bạn gửi.",
   "chat.post.restricted": "Quyền truy cập vào {count, number} tài nguyên bị hạn chế",
   "chat.secretary.invalidPost": "Thư ký của bạn không thể tạo thẻ. Hãy yêu cầu lại.",
-  "chat.widget.messages.description": "Những gì mọi người viết cho bạn, mỗi người một bong bóng, có thể trả lời ngay tại chỗ.",
+  "chat.widget.messages.description":
+    "Những gì mọi người viết cho bạn, mỗi người một bong bóng, có thể trả lời ngay tại chỗ.",
   "chat.widget.messages.label": "Trò chuyện",
-  "chat.shared.commenter": "Có thể nhận xét"
+  "chat.shared.commenter": "Có thể nhận xét",
 };

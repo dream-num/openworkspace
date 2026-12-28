@@ -1,21 +1,28 @@
 export default {
   "models.connections.start": "راه‌اندازی هوش مصنوعی",
   "models.connections.verify": "اتصال و ادامه",
-  "models.connections.guide": "از مدل یک خوشامدگویی کوتاه می‌خواهیم و فقط در صورت دریافت پاسخ اتصال را ذخیره می‌کنیم. سپس قابلیت‌هایی را که می‌خواهید فعال کنید انتخاب خواهید کرد.",
-  "models.connections.startHint": "هوش مصنوعی را راه‌اندازی کنید تا ارائه‌دهنده را بیازمایید، مدل‌های پیشنهادی را بررسی و قابلیت‌ها را انتخاب کنید.",
-  "models.connections.testHint": "برای بارگیری مدل‌ها اتصال را آزمایش کنید. سپس راه‌اندازی سریع را باز کنید و مدل‌ها و قابلیت‌ها را انتخاب کنید.",
+  "models.connections.guide":
+    "از مدل یک خوشامدگویی کوتاه می‌خواهیم و فقط در صورت دریافت پاسخ اتصال را ذخیره می‌کنیم. سپس قابلیت‌هایی را که می‌خواهید فعال کنید انتخاب خواهید کرد.",
+  "models.connections.startHint":
+    "هوش مصنوعی را راه‌اندازی کنید تا ارائه‌دهنده را بیازمایید، مدل‌های پیشنهادی را بررسی و قابلیت‌ها را انتخاب کنید.",
+  "models.connections.testHint":
+    "برای بارگیری مدل‌ها اتصال را آزمایش کنید. سپس راه‌اندازی سریع را باز کنید و مدل‌ها و قابلیت‌ها را انتخاب کنید.",
   "models.tab.advanced": "تنظیمات پیشرفته",
-  "models.usage.noPrice": "هزینهٔ برخی فراخوانی‌ها برآورد نشده است. در بخش مدل‌ها قیمت ورودی و خروجی به‌ازای هر یک میلیون توکن را برای برآورد هزینه‌های آینده تعیین کنید.",
+  "models.usage.noPrice":
+    "هزینهٔ برخی فراخوانی‌ها برآورد نشده است. در بخش مدل‌ها قیمت ورودی و خروجی به‌ازای هر یک میلیون توکن را برای برآورد هزینه‌های آینده تعیین کنید.",
   "models.usage.noMatch": "هیچ فراخوانی با این فیلترها مطابقت ندارد.",
-  "models.usage.firstCall": "آزمایش‌های اتصال و خوشامدگویی‌های راه‌اندازی محاسبه نمی‌شوند. یک قابلیت هوش مصنوعی را فعال و استفاده کنید تا فراخوانی‌های آن را اینجا ببینید.",
-  "models.setup.suggested": "مدل اصلی به پرسش‌ها پاسخ می‌دهد. می‌توانید مدل‌های پیشنهادی را نگه دارید و سپس قابلیت‌های مدنظر را فعال کنید.",
+  "models.usage.firstCall":
+    "آزمایش‌های اتصال و خوشامدگویی‌های راه‌اندازی محاسبه نمی‌شوند. یک قابلیت هوش مصنوعی را فعال و استفاده کنید تا فراخوانی‌های آن را اینجا ببینید.",
+  "models.setup.suggested":
+    "مدل اصلی به پرسش‌ها پاسخ می‌دهد. می‌توانید مدل‌های پیشنهادی را نگه دارید و سپس قابلیت‌های مدنظر را فعال کنید.",
   "models.setup.otherRoles": "تنظیمات پیشرفته (تعداد نقش‌های اضافی تخصیص‌یافته: {count})",
   "models.setup.chooseMain": "برای ادامه یک مدل اصلی انتخاب کنید.",
   "models.setup.customize": "انتخاب دستی قابلیت‌ها",
   "models.setup.tryAssistant": "آزمایش Copilot",
   "models.setup.noCompatible": "مدل سازگاری در دسترس نیست",
   "models.setup.chooseRole": "برای دیدن قابلیت‌های قابل فعال‌سازی، دست‌کم یک مدل انتخاب کنید.",
-  "models.setup.enabled": "تعداد قابلیت‌های فعال هوش مصنوعی: {count}. پس از استفاده از یک قابلیت، فراخوانی‌های آن را در بخش مصرف می‌بینید.",
+  "models.setup.enabled":
+    "تعداد قابلیت‌های فعال هوش مصنوعی: {count}. پس از استفاده از یک قابلیت، فراخوانی‌های آن را در بخش مصرف می‌بینید.",
   "models.actions": "اقدام‌ها",
   "models.admin.models.ai.name": "مدل‌ها و خط‌مشی‌های هوش مصنوعی",
   "models.admin.models.disclosure.name": "اعلام محتوای هوش مصنوعی",
@@ -23,13 +30,17 @@ export default {
   "models.admin.preset.google.model.gemini-3.1-flash-tts-preview.note": "پیش‌نمایش Gemini 3.1 Flash TTS",
   "models.admin.preset.google.model.gemini-3.8-flash-lite-tts.note": "گفتار کم‌تأخیر و مقرون‌به‌صرفه",
   "models.admin.preset.google.model.gemini-3.8-flash-tts.note": "گفتار چندزبانه با کیفیت استودیویی",
-  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note": "بازشناسی سریع گفتار ASR به چینی و انگلیسی (SiliconFlow / FunASR)",
-  "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note": "تبدیل متن به گفتار (TTS) قابل تنظیم و سازگار با OpenAI",
+  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note":
+    "بازشناسی سریع گفتار ASR به چینی و انگلیسی (SiliconFlow / FunASR)",
+  "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note":
+    "تبدیل متن به گفتار (TTS) قابل تنظیم و سازگار با OpenAI",
   "models.admin.preset.openai-compatible.model.kokoro.note": "Kokoro TTS با وزن‌های باز (Speaches / Kokoro-FastAPI)",
-  "models.admin.preset.openai-compatible.model.tts-1-hd.note": "تبدیل متن به گفتار (TTS) با کیفیت بالا و سازگار با OpenAI",
+  "models.admin.preset.openai-compatible.model.tts-1-hd.note":
+    "تبدیل متن به گفتار (TTS) با کیفیت بالا و سازگار با OpenAI",
   "models.admin.preset.openai-compatible.model.tts-1.note": "تبدیل متن به گفتار (TTS) استاندارد سازگار با OpenAI",
   "models.admin.preset.openai-compatible.model.whisper-1.note": "Whisper استاندارد سازگار با OpenAI",
-  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note": "Whisper سریع چندزبانه (Groq / vLLM / SiliconFlow)",
+  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note":
+    "Whisper سریع چندزبانه (Groq / vLLM / SiliconFlow)",
   "models.admin.preset.openai-compatible.model.whisper-large-v3.note": "Whisper چندزبانه با دقت بالا",
   "models.admin.preset.openai.model.gpt-4o-mini-transcribe.note": "سریع، دقیق و کم‌هزینه",
   "models.admin.preset.openai.model.gpt-4o-mini-tts.note": "گفتار طبیعی و قابل تنظیم با هزینه کم",
@@ -50,7 +61,8 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-1.note": "Whisper کلاسیک",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3-turbo.note": "Whisper سریع با وزن‌های باز",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Whisper دقیق با وزن‌های باز",
-  "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note": "بازشناسی گفتار (ASR) به چینی و زبان‌های دیگر",
+  "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note":
+    "بازشناسی گفتار (ASR) به چینی و زبان‌های دیگر",
   "models.admin.preset.qwen.model.paraformer-realtime-v2.note": "بازشناسی هم‌زمان گفتار (ASR) به چینی و انگلیسی",
   "models.admin.preset.qwen.model.paraformer-v2.note": "بازشناسی دسته‌ای گفتار چندزبانه (ASR)",
   "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
@@ -66,111 +78,158 @@ export default {
   "models.admin.preset.self-hosted.model.whisper-large-v3.note": "Whisper چندزبانه با دقت بالا",
   "models.admin.use.approvals.design.description": "تغییراتی را در مراحل و فیلدهای تأیید برای بازبینی پیشنهاد می‌دهد.",
   "models.admin.use.approvals.design.label": "طراح تأییدها",
-  "models.admin.use.automation.document.description": "بر پایهٔ دستور مرحلهٔ جریان و مقادیر مراحل پیشین سندی می‌نویسد. مرحله آن را به‌صورت فایل جدیدی در Drive مالک ذخیره می‌کند.",
+  "models.admin.use.automation.document.description":
+    "بر پایهٔ دستور مرحلهٔ جریان و مقادیر مراحل پیشین سندی می‌نویسد. مرحله آن را به‌صورت فایل جدیدی در Drive مالک ذخیره می‌کند.",
   "models.admin.use.automation.document.label": "اسناد نوشته‌شده با جریان‌ها",
-  "models.admin.use.automation.draft.description": "با توجه به هدف و فهرست موجود، جریان را پیش‌نویس می‌کند یا مرحله‌ای پیشنهاد می‌دهد. کاربر آنچه را می‌خواهد نگه دارد انتخاب می‌کند.",
+  "models.admin.use.automation.draft.description":
+    "با توجه به هدف و فهرست موجود، جریان را پیش‌نویس می‌کند یا مرحله‌ای پیشنهاد می‌دهد. کاربر آنچه را می‌خواهد نگه دارد انتخاب می‌کند.",
   "models.admin.use.automation.draft.label": "ساخت گردش کار از متن",
-  "models.admin.use.automation.research.description": "گزارشی دربارهٔ پرسش مرحله از بخش‌های دانش فضای کاری که مالک جریان اجازهٔ خواندنشان را دارد می‌نویسد.",
+  "models.admin.use.automation.research.description":
+    "گزارشی دربارهٔ پرسش مرحله از بخش‌های دانش فضای کاری که مالک جریان اجازهٔ خواندنشان را دارد می‌نویسد.",
   "models.admin.use.automation.research.label": "پژوهش در گردش‌های کار",
-  "models.admin.use.automation.step.description": "مراحل پرسیدن، استخراج، خلاصه‌سازی، دسته‌بندی، نوشتن و تصمیم‌گیری را طبق دستور مرحله و داده‌های گردآوری‌شده در جریان، مانند متن ایمیل، انجام می‌دهد.",
+  "models.admin.use.automation.step.description":
+    "مراحل پرسیدن، استخراج، خلاصه‌سازی، دسته‌بندی، نوشتن و تصمیم‌گیری را طبق دستور مرحله و داده‌های گردآوری‌شده در جریان، مانند متن ایمیل، انجام می‌دهد.",
   "models.admin.use.automation.step.label": "مراحل هوش مصنوعی در گردش‌های کار",
-  "models.admin.use.calendar.scheduling.description": "با توجه به زمان آزاد مشترک، ساعت و محل کار شرکت‌کنندگان، زمان، اتاق و پیش‌نویس مناسب جلسه را پیشنهاد می‌دهد.",
+  "models.admin.use.calendar.scheduling.description":
+    "با توجه به زمان آزاد مشترک، ساعت و محل کار شرکت‌کنندگان، زمان، اتاق و پیش‌نویس مناسب جلسه را پیشنهاد می‌دهد.",
   "models.admin.use.calendar.scheduling.label": "پیشنهادهای زمان‌بندی در تقویم",
-  "models.admin.use.chat.catchUp.description": "پیام‌های خوانده‌نشده و مجاز فضا را فقط برای همان خواننده خلاصه می‌کند و برای هر نکته پیام‌های منبع را نشان می‌دهد.",
+  "models.admin.use.chat.catchUp.description":
+    "پیام‌های خوانده‌نشده و مجاز فضا را فقط برای همان خواننده خلاصه می‌کند و برای هر نکته پیام‌های منبع را نشان می‌دهد.",
   "models.admin.use.chat.catchUp.label": "خلاصهٔ پیام‌های خوانده‌نشدهٔ گپ",
-  "models.admin.use.chat.spaceAsync.description": "پاسخ‌های نوشتاری ناشناس نظرسنجی‌ها و گزارش‌های نشست کوتاه روزانهٔ فضای گپ را خلاصه می‌کند. رأی‌گیری و نظرسنجی بدون مدل هم کار می‌کنند.",
+  "models.admin.use.chat.spaceAsync.description":
+    "پاسخ‌های نوشتاری ناشناس نظرسنجی‌ها و گزارش‌های نشست کوتاه روزانهٔ فضای گپ را خلاصه می‌کند. رأی‌گیری و نظرسنجی بدون مدل هم کار می‌کنند.",
   "models.admin.use.chat.spaceAsync.label": "نظرسنجی‌ها و جلسات کوتاه عامل فضا",
-  "models.admin.use.chat.spaceSummaries.description": "برای عامل فضا خلاصهٔ روزانه یا هفتگی و نتیجهٔ گفتگوهای حل‌شده را فقط از پیام‌های قابل مشاهده برای همه تهیه و منتشر می‌کند. خلاصهٔ شخصی بر اساس دسترسی خواندن هر عضو است.",
+  "models.admin.use.chat.spaceSummaries.description":
+    "برای عامل فضا خلاصهٔ روزانه یا هفتگی و نتیجهٔ گفتگوهای حل‌شده را فقط از پیام‌های قابل مشاهده برای همه تهیه و منتشر می‌کند. خلاصهٔ شخصی بر اساس دسترسی خواندن هر عضو است.",
   "models.admin.use.chat.spaceSummaries.label": "خلاصه‌های عامل فضا",
-  "models.admin.use.chat.spaceTodos.description": "تعهدهای شخصی را در پیام‌های فضای گپ می‌یابد تا عامل فضا کارهای پیشنهادی را برای تأیید به افراد مربوط نشان دهد.",
+  "models.admin.use.chat.spaceTodos.description":
+    "تعهدهای شخصی را در پیام‌های فضای گپ می‌یابد تا عامل فضا کارهای پیشنهادی را برای تأیید به افراد مربوط نشان دهد.",
   "models.admin.use.chat.spaceTodos.label": "کارهای عامل فضا",
-  "models.admin.use.chat.voice.description": "گفتار را در کادر گپ به متن تبدیل می‌کند، در صورت پشتیبانی از پردازش جریانی، هم‌زمان با صحبت. متن به‌صورت پیام معمولی ارسال می‌شود و صدا ذخیره نمی‌شود.",
+  "models.admin.use.chat.voice.description":
+    "گفتار را در کادر گپ به متن تبدیل می‌کند، در صورت پشتیبانی از پردازش جریانی، هم‌زمان با صحبت. متن به‌صورت پیام معمولی ارسال می‌شود و صدا ذخیره نمی‌شود.",
   "models.admin.use.chat.voice.label": "ورودی صوتی گپ",
-  "models.admin.use.chat.voiceMessage.description": "پیام صوتی را پس از ارسال در پس‌زمینه رونویسی می‌کند. رونوشت به متن پیام تبدیل می‌شود و می‌توان آن را باز کرد و جستجو کرد.",
+  "models.admin.use.chat.voiceMessage.description":
+    "پیام صوتی را پس از ارسال در پس‌زمینه رونویسی می‌کند. رونوشت به متن پیام تبدیل می‌شود و می‌توان آن را باز کرد و جستجو کرد.",
   "models.admin.use.chat.voiceMessage.label": "رونویسی پیام‌های صوتی گپ",
-  "models.admin.use.copilot.autonomous.description": "عامل فضای کاری طبق برنامه در ساعات کاری کاربر و هنگام رخدادهای مرتبط، با رعایت قوانین عامل و با استفاده از امکانات فضای کاری به‌طور مستقل از طرف کاربر عمل می‌کند.",
+  "models.admin.use.copilot.autonomous.description":
+    "عامل فضای کاری طبق برنامه در ساعات کاری کاربر و هنگام رخدادهای مرتبط، با رعایت قوانین عامل و با استفاده از امکانات فضای کاری به‌طور مستقل از طرف کاربر عمل می‌کند.",
   "models.admin.use.copilot.autonomous.label": "اجرای مستقل عامل فضای کاری",
-  "models.admin.use.copilot.callHost.description": "نوبت صحبت عامل میزبان در تماس زنده را فقط با منابع قابل خواندن برای همه و اقدام‌های واگذارشده از سوی میزبان مدیریت می‌کند.",
+  "models.admin.use.copilot.callHost.description":
+    "نوبت صحبت عامل میزبان در تماس زنده را فقط با منابع قابل خواندن برای همه و اقدام‌های واگذارشده از سوی میزبان مدیریت می‌کند.",
   "models.admin.use.copilot.callHost.label": "عامل میزبان تماس",
-  "models.admin.use.copilot.callTurn.description": "تشخیص می‌دهد که آیا عامل میزبان تماس باید به سخنی بدون مخاطب مشخص پاسخ دهد تا مدل اصلی تنها در صورت نیاز اجرا شود.",
+  "models.admin.use.copilot.callTurn.description":
+    "تشخیص می‌دهد که آیا عامل میزبان تماس باید به سخنی بدون مخاطب مشخص پاسخ دهد تا مدل اصلی تنها در صورت نیاز اجرا شود.",
   "models.admin.use.copilot.callTurn.label": "تصمیم‌گیری دربارهٔ نوبت صحبت میزبان تماس",
-  "models.admin.use.copilot.chat.description": "در پنل Copilot پاسخ می‌دهد و به‌عنوان دستیار با استفاده از امکانات فضای کاری از طرف کاربر عمل می‌کند.",
+  "models.admin.use.copilot.chat.description":
+    "در پنل Copilot پاسخ می‌دهد و به‌عنوان دستیار با استفاده از امکانات فضای کاری از طرف کاربر عمل می‌کند.",
   "models.admin.use.copilot.chat.label": "گفتگوهای Copilot",
-  "models.admin.use.copilot.image.description": "با استفاده از مدل استاندارد تصویر سازمان، طبق درخواست‌های Copilot تصویر تولید و ویرایش می‌کند.",
+  "models.admin.use.copilot.image.description":
+    "با استفاده از مدل استاندارد تصویر سازمان، طبق درخواست‌های Copilot تصویر تولید و ویرایش می‌کند.",
   "models.admin.use.copilot.image.label": "تولید تصویر در Copilot",
-  "models.admin.use.copilot.speech.description": "پاسخ Copilot را به درخواست کاربر با صدای بلند می‌خواند. فقط متن پاسخ بدون فراخوانی ابزارها یا نتایج آن‌ها ارسال می‌شود و صدا ذخیره نمی‌شود. در نبود مدل، اگر سازمان موتور محلی را مجاز بداند، از صدای دستگاه استفاده می‌شود.",
+  "models.admin.use.copilot.speech.description":
+    "پاسخ Copilot را به درخواست کاربر با صدای بلند می‌خواند. فقط متن پاسخ بدون فراخوانی ابزارها یا نتایج آن‌ها ارسال می‌شود و صدا ذخیره نمی‌شود. در نبود مدل، اگر سازمان موتور محلی را مجاز بداند، از صدای دستگاه استفاده می‌شود.",
   "models.admin.use.copilot.speech.label": "خواندن پاسخ‌های Copilot با صدای بلند",
-  "models.admin.use.copilot.triage.description": "تغییرات مربوط به کاربر را از آخرین بررسی مرتب می‌کند و فقط اگر اقدام عامل لازم باشد مدل اصلی را فرا می‌خواند.",
+  "models.admin.use.copilot.triage.description":
+    "تغییرات مربوط به کاربر را از آخرین بررسی مرتب می‌کند و فقط اگر اقدام عامل لازم باشد مدل اصلی را فرا می‌خواند.",
   "models.admin.use.copilot.triage.label": "دسته‌بندی تغییرات توسط عامل فضای کاری",
-  "models.admin.use.copilot.voice.description": "گفتار را در کادر Copilot به درخواست تبدیل می‌کند، در صورت پشتیبانی از پردازش جریانی، هم‌زمان با صحبت. متن به‌صورت پیام کاربر ارسال می‌شود و صدا ذخیره نمی‌شود.",
+  "models.admin.use.copilot.voice.description":
+    "گفتار را در کادر Copilot به درخواست تبدیل می‌کند، در صورت پشتیبانی از پردازش جریانی، هم‌زمان با صحبت. متن به‌صورت پیام کاربر ارسال می‌شود و صدا ذخیره نمی‌شود.",
   "models.admin.use.copilot.voice.label": "ورودی صوتی Copilot",
-  "models.admin.use.drive.ai.description": "به پرسش‌های مربوط به PDF با ارجاع به صفحه‌ها پاسخ می‌دهد و روش‌هایی برای مرتب‌سازی فایل‌های Drive با پوشه و برچسب پیشنهاد می‌کند.",
+  "models.admin.use.drive.ai.description":
+    "به پرسش‌های مربوط به PDF با ارجاع به صفحه‌ها پاسخ می‌دهد و روش‌هایی برای مرتب‌سازی فایل‌های Drive با پوشه و برچسب پیشنهاد می‌کند.",
   "models.admin.use.drive.ai.label": "دستیار هوش مصنوعی Drive",
   "models.admin.use.drive.speech.description": "خلاصهٔ یک سند PDF در Drive را با صدای مصنوعی می‌خواند.",
   "models.admin.use.drive.speech.label": "خلاصهٔ صوتی PDF",
-  "models.admin.use.forms.draft.description": "با دستور به زبان طبیعی، پیش‌نویس فرمی ساختاریافته با بخش‌ها، پرسش‌ها، گزینه‌ها، اعتبارسنجی و کلید اختیاری آزمون تهیه می‌کند.",
+  "models.admin.use.forms.draft.description":
+    "با دستور به زبان طبیعی، پیش‌نویس فرمی ساختاریافته با بخش‌ها، پرسش‌ها، گزینه‌ها، اعتبارسنجی و کلید اختیاری آزمون تهیه می‌کند.",
   "models.admin.use.forms.draft.label": "تهیهٔ پیش‌نویس فرم از توضیحات",
   "models.admin.use.forms.suggest.description": "برای فرم موجود پرسش‌های تکمیلی مرتبط و راه‌های بهبود پیشنهاد می‌دهد.",
   "models.admin.use.forms.suggest.label": "پیشنهاد پرسش‌های فرم",
-  "models.admin.use.forms.summarize.description": "پاسخ‌های فرم را خلاصه و پاسخ‌های تشریحی را بر اساس موضوع دسته‌بندی می‌کند.",
+  "models.admin.use.forms.summarize.description":
+    "پاسخ‌های فرم را خلاصه و پاسخ‌های تشریحی را بر اساس موضوع دسته‌بندی می‌کند.",
   "models.admin.use.forms.summarize.label": "خلاصه‌سازی پاسخ‌های فرم",
-  "models.admin.use.knowledge.answer.description": "بر پایهٔ بخش‌هایی که کاربر اجازهٔ خواندنشان را دارد پاسخ می‌دهد و بخش‌های مبنای پاسخ را مشخص می‌کند.",
+  "models.admin.use.knowledge.answer.description":
+    "بر پایهٔ بخش‌هایی که کاربر اجازهٔ خواندنشان را دارد پاسخ می‌دهد و بخش‌های مبنای پاسخ را مشخص می‌کند.",
   "models.admin.use.knowledge.answer.label": "پاسخ‌های مبتنی بر دانش",
   "models.admin.use.knowledge.embedding.description": "بخش‌های نمایه‌شده را برای جستجوی معنایی به بردار تبدیل می‌کند.",
   "models.admin.use.knowledge.embedding.label": "بردارهای تعبیهٔ دانش",
-  "models.admin.use.knowledge.extract.description": "تصمیم‌ها و اقدام‌های مستند در صورت‌جلسات و مواردی را که در پیام‌های مجاز گپ به نام ذکر شده‌اند شناسایی می‌کند.",
+  "models.admin.use.knowledge.extract.description":
+    "تصمیم‌ها و اقدام‌های مستند در صورت‌جلسات و مواردی را که در پیام‌های مجاز گپ به نام ذکر شده‌اند شناسایی می‌کند.",
   "models.admin.use.knowledge.extract.label": "استخراج دانش",
-  "models.admin.use.mail.assistant.description": "رشته‌های ایمیل را خلاصه می‌کند، متناسب با موضوع پاسخ پیشنهاد می‌دهد، به پرسش‌های مربوط به ایمیل‌های مجاز پاسخ می‌دهد و قصد برنامه‌ریزی جلسه را تشخیص می‌دهد.",
+  "models.admin.use.mail.assistant.description":
+    "رشته‌های ایمیل را خلاصه می‌کند، متناسب با موضوع پاسخ پیشنهاد می‌دهد، به پرسش‌های مربوط به ایمیل‌های مجاز پاسخ می‌دهد و قصد برنامه‌ریزی جلسه را تشخیص می‌دهد.",
   "models.admin.use.mail.assistant.label": "دستیار ایمیل",
-  "models.admin.use.mail.compose.description": "متن ایمیل را طبق دستور نویسنده پیشنهاد می‌دهد، لحن یا طول آن را تنظیم می‌کند یا متن پیش‌نویس ارسالی را بازخوانی می‌کند.",
+  "models.admin.use.mail.compose.description":
+    "متن ایمیل را طبق دستور نویسنده پیشنهاد می‌دهد، لحن یا طول آن را تنظیم می‌کند یا متن پیش‌نویس ارسالی را بازخوانی می‌کند.",
   "models.admin.use.mail.compose.label": "نوشتن ایمیل",
-  "models.admin.use.media.background.description": "در ویرایشگر تصویر پس‌زمینه را حذف می‌کند و سوژه را روی زمینه‌ای شفاف نگه می‌دارد.",
+  "models.admin.use.media.background.description":
+    "در ویرایشگر تصویر پس‌زمینه را حذف می‌کند و سوژه را روی زمینه‌ای شفاف نگه می‌دارد.",
   "models.admin.use.media.background.label": "حذف پس‌زمینهٔ تصویر",
-  "models.admin.use.media.edit.description": "در ویرایشگر تصویر تمام یا بخشی از تصویر را طبق توضیحات کاربر تغییر می‌دهد.",
+  "models.admin.use.media.edit.description":
+    "در ویرایشگر تصویر تمام یا بخشی از تصویر را طبق توضیحات کاربر تغییر می‌دهد.",
   "models.admin.use.media.edit.label": "تغییر تصویر طبق توضیحات",
   "models.admin.use.meet.agentLive.description": "با مدل صوتی بومی به پرسش شفاهی عمومی پاسخ می‌دهد.",
   "models.admin.use.meet.agentLive.label": "پرسش و پاسخ صوتی در جلسه",
-  "models.admin.use.meet.agentSpeech.description": "صدای عامل برگزارکنندهٔ جلسه را تولید می‌کند تا همهٔ افراد حاضر در تماس آن را بشنوند.",
+  "models.admin.use.meet.agentSpeech.description":
+    "صدای عامل برگزارکنندهٔ جلسه را تولید می‌کند تا همهٔ افراد حاضر در تماس آن را بشنوند.",
   "models.admin.use.meet.agentSpeech.label": "صدای عامل میزبان جلسه",
-  "models.admin.use.meet.captionTranslation.description": "زیرنویس زنده را به زبان‌های درخواستی شرکت‌کنندگان جلسه ترجمه می‌کند.",
+  "models.admin.use.meet.captionTranslation.description":
+    "زیرنویس زنده را به زبان‌های درخواستی شرکت‌کنندگان جلسه ترجمه می‌کند.",
   "models.admin.use.meet.captionTranslation.label": "ترجمهٔ زیرنویس جلسه",
-  "models.admin.use.meet.interpretation.description": "از زیرنویس ترجمه‌شدهٔ جلسه برای هر شنونده‌ای که این قابلیت را روشن کرده صدای ترجمهٔ خصوصی می‌سازد.",
+  "models.admin.use.meet.interpretation.description":
+    "از زیرنویس ترجمه‌شدهٔ جلسه برای هر شنونده‌ای که این قابلیت را روشن کرده صدای ترجمهٔ خصوصی می‌سازد.",
   "models.admin.use.meet.interpretation.label": "ترجمهٔ شفاهی جلسه",
-  "models.admin.use.meet.liveInterpretation.description": "هر نوبت صحبت را به صدای ترجمه‌شدهٔ خصوصی برای شنوندگان تبدیل می‌کند.",
+  "models.admin.use.meet.liveInterpretation.description":
+    "هر نوبت صحبت را به صدای ترجمه‌شدهٔ خصوصی برای شنوندگان تبدیل می‌کند.",
   "models.admin.use.meet.liveInterpretation.label": "ترجمهٔ مستقیم گفتار",
-  "models.admin.use.minutes.summary.description": "پیش‌نویس صورت‌جلسه را همراه با شواهد از بخش‌های مجاز رونوشت تهیه می‌کند.",
+  "models.admin.use.minutes.summary.description":
+    "پیش‌نویس صورت‌جلسه را همراه با شواهد از بخش‌های مجاز رونوشت تهیه می‌کند.",
   "models.admin.use.minutes.summary.label": "صورت‌جلسه‌ها",
-  "models.admin.use.models.voiceTidy.description": "اگر سازمان ویرایش این ورودی صوتی را فعال کند، پیش از ارسال تکیه‌کلام‌ها و شروع‌های ناتمام را حذف و نشانه‌گذاری را اصلاح می‌کند. فقط گفته‌ها ارسال می‌شود و نتیجه تنها در صورت اضافه نشدن واژه‌ای پذیرفته می‌شود.",
+  "models.admin.use.models.voiceTidy.description":
+    "اگر سازمان ویرایش این ورودی صوتی را فعال کند، پیش از ارسال تکیه‌کلام‌ها و شروع‌های ناتمام را حذف و نشانه‌گذاری را اصلاح می‌کند. فقط گفته‌ها ارسال می‌شود و نتیجه تنها در صورت اضافه نشدن واژه‌ای پذیرفته می‌شود.",
   "models.admin.use.models.voiceTidy.label": "پالایش متن دیکته‌شده",
-  "models.admin.use.modelsfixture.document.description": "سند را در یک جمله خلاصه می‌کند. در محیط آزمایشی ماژول مدل‌ها تعریف شده است.",
+  "models.admin.use.modelsfixture.document.description":
+    "سند را در یک جمله خلاصه می‌کند. در محیط آزمایشی ماژول مدل‌ها تعریف شده است.",
   "models.admin.use.modelsfixture.document.label": "آزمایش خلاصه‌سازی سند",
-  "models.admin.use.modelsfixture.index.description": "متن‌ها را به بردار تبدیل می‌کند. در محیط آزمایشی ماژول مدل‌ها تعریف شده است.",
+  "models.admin.use.modelsfixture.index.description":
+    "متن‌ها را به بردار تبدیل می‌کند. در محیط آزمایشی ماژول مدل‌ها تعریف شده است.",
   "models.admin.use.modelsfixture.index.label": "نمایه آزمایشی",
-  "models.admin.use.modelsfixture.picture.description": "بر اساس توضیح، تصویر می‌کشد. در محیط آزمایشی ماژول مدل‌ها تعریف شده است.",
+  "models.admin.use.modelsfixture.picture.description":
+    "بر اساس توضیح، تصویر می‌کشد. در محیط آزمایشی ماژول مدل‌ها تعریف شده است.",
   "models.admin.use.modelsfixture.picture.label": "آزمایش تصویر",
-  "models.admin.use.modelsfixture.summary.description": "متن را در یک جمله خلاصه می‌کند. در محیط آزمایشی ماژول مدل‌ها تعریف شده است.",
+  "models.admin.use.modelsfixture.summary.description":
+    "متن را در یک جمله خلاصه می‌کند. در محیط آزمایشی ماژول مدل‌ها تعریف شده است.",
   "models.admin.use.modelsfixture.summary.label": "آزمایش خلاصه‌سازی",
-  "models.admin.use.modelsfixture.voice.description": "گفتار را به متن در کادر نوشتن تبدیل می‌کند. در محیط آزمایشی ماژول مدل‌ها تعریف شده است.",
+  "models.admin.use.modelsfixture.voice.description":
+    "گفتار را به متن در کادر نوشتن تبدیل می‌کند. در محیط آزمایشی ماژول مدل‌ها تعریف شده است.",
   "models.admin.use.modelsfixture.voice.label": "آزمایش ورودی صوتی",
-  "models.admin.use.office.draft.description": "بر اساس دستورها و اسناد مشخص‌شده طرح ارائه را می‌سازد. طبق طرح تأییدشده متن و یادداشت سخنران را برای هر اسلاید می‌نویسد، اسلایدها را تک‌تک می‌سازد یا ویرایش می‌کند و اسناد را می‌نویسد، بازخوانی یا کوتاه می‌کند.",
+  "models.admin.use.office.draft.description":
+    "بر اساس دستورها و اسناد مشخص‌شده طرح ارائه را می‌سازد. طبق طرح تأییدشده متن و یادداشت سخنران را برای هر اسلاید می‌نویسد، اسلایدها را تک‌تک می‌سازد یا ویرایش می‌کند و اسناد را می‌نویسد، بازخوانی یا کوتاه می‌کند.",
   "models.admin.use.office.draft.label": "ایجاد ارائه",
-  "models.admin.use.office.illustration.description": "بر پایهٔ توضیحات و در صورت تمایل با توجه به محتوای اسلاید یا سند باز، برای اسلاید یا سند تصویر می‌کشد.",
+  "models.admin.use.office.illustration.description":
+    "بر پایهٔ توضیحات و در صورت تمایل با توجه به محتوای اسلاید یا سند باز، برای اسلاید یا سند تصویر می‌کشد.",
   "models.admin.use.office.illustration.label": "تصویرسازی و عکس‌ها",
-  "models.admin.use.office.imageIsolate.description": "سوژهٔ اصلی تصویر را جدا می‌کند و با حذف پس‌زمینه، یک PNG شفاف برای اسناد و اسلایدها می‌سازد.",
+  "models.admin.use.office.imageIsolate.description":
+    "سوژهٔ اصلی تصویر را جدا می‌کند و با حذف پس‌زمینه، یک PNG شفاف برای اسناد و اسلایدها می‌سازد.",
   "models.admin.use.office.imageIsolate.label": "جداسازی سوژهٔ تصویر",
-  "models.admin.use.office.sheetAi.description": "درخواست‌ها و محدوده‌های سلول ‎=AI()‎ را ارزیابی می‌کند، صفحه‌گسترده‌های دارای فرمول را می‌سازد و ویرایش می‌کند و بوم قابل ویرایش صفحه‌گسترده می‌سازد.",
+  "models.admin.use.office.sheetAi.description":
+    "درخواست‌ها و محدوده‌های سلول ‎=AI()‎ را ارزیابی می‌کند، صفحه‌گسترده‌های دارای فرمول را می‌سازد و ویرایش می‌کند و بوم قابل ویرایش صفحه‌گسترده می‌سازد.",
   "models.admin.use.office.sheetAi.label": "هوش مصنوعی در صفحه‌گسترده",
-  "models.admin.use.office.speech.description": "سند را بخش‌به‌بخش با صدای بلند می‌خواند، فایل صوتی را کنار سند اصلی در Drive ذخیره می‌کند و متن روایت هر اسلاید را هم می‌خواند.",
+  "models.admin.use.office.speech.description":
+    "سند را بخش‌به‌بخش با صدای بلند می‌خواند، فایل صوتی را کنار سند اصلی در Drive ذخیره می‌کند و متن روایت هر اسلاید را هم می‌خواند.",
   "models.admin.use.office.speech.label": "خواندن اسناد و گویندگی اسلایدها",
-  "models.admin.use.projects.brief.description": "پیشرفت را خلاصه و گزارش‌های پروژه را فقط با استفاده از منابع در دسترس خواننده پیش‌نویس می‌کند.",
+  "models.admin.use.projects.brief.description":
+    "پیشرفت را خلاصه و گزارش‌های پروژه را فقط با استفاده از منابع در دسترس خواننده پیش‌نویس می‌کند.",
   "models.admin.use.projects.brief.label": "خلاصه‌ها و گزارش‌های پروژه",
   "models.admin.use.transcription.live.description": "گفتار هر فرد در میکروفون را هنگام تماس به‌صورت زنده تشخیص می‌دهد.",
   "models.admin.use.transcription.live.label": "زیرنویس زنده",
-  "models.admin.use.transcription.speech.description": "گفتار ضبط‌شدهٔ میکروفون‌ها را تشخیص می‌دهد و برچسب‌های زمانی را برمی‌گرداند.",
+  "models.admin.use.transcription.speech.description":
+    "گفتار ضبط‌شدهٔ میکروفون‌ها را تشخیص می‌دهد و برچسب‌های زمانی را برمی‌گرداند.",
   "models.admin.use.transcription.speech.label": "رونویسی جلسه",
   "models.admin.use.translation.document.description": "متن سند، صفحه‌گسترده یا ارائه را ترجمه می‌کند.",
   "models.admin.use.translation.document.label": "ترجمهٔ سند",
-  "models.admin.use.translation.message.description": "پیام‌های گپ را به درخواست خواننده ترجمه می‌کند و در صورت فعال بودن ترجمهٔ خودکار، پیام‌های زبان‌های دیگر را هم هنگام نمایش ترجمه می‌کند.",
+  "models.admin.use.translation.message.description":
+    "پیام‌های گپ را به درخواست خواننده ترجمه می‌کند و در صورت فعال بودن ترجمهٔ خودکار، پیام‌های زبان‌های دیگر را هم هنگام نمایش ترجمه می‌کند.",
   "models.admin.use.translation.message.label": "ترجمهٔ پیام‌ها",
   "models.app.my-learning.name": "کارهای من که برای یادگیری استفاده می‌شوند",
   "models.cancel": "لغو",
@@ -189,7 +248,8 @@ export default {
   "models.close": "بستن",
   "models.connections.add": "افزودن اتصال",
   "models.connections.addAction": "افزودن",
-  "models.connections.addLead": "حساب ارائه‌دهنده مدل، سرویس واسط یا سرور مدل خود را متصل کنید. سپس برای دریافت مدل‌ها اتصال را آزمایش کنید.",
+  "models.connections.addLead":
+    "حساب ارائه‌دهنده مدل، سرویس واسط یا سرور مدل خود را متصل کنید. سپس برای دریافت مدل‌ها اتصال را آزمایش کنید.",
   "models.connections.address": "نشانی",
   "models.connections.addressHint": "https://models.example.com/v1",
   "models.connections.advanced": "تنظیمات پیشرفته اتصال",
@@ -205,10 +265,12 @@ export default {
   "models.connections.keyNotSet": "تنظیم نشده",
   "models.connections.keySet": "تنظیم‌شده",
   "models.connections.kind": "ارائه‌دهنده",
-  "models.connections.lead": "ارائه‌دهندگان مدل، سرویس‌های واسط و سرورهای مدل اختصاصی در دسترس این فضای کاری. فقط مدیران استقرار می‌توانند آن‌ها را اضافه کنند یا تغییر دهند.",
+  "models.connections.lead":
+    "ارائه‌دهندگان مدل، سرویس‌های واسط و سرورهای مدل اختصاصی در دسترس این فضای کاری. فقط مدیران استقرار می‌توانند آن‌ها را اضافه کنند یا تغییر دهند.",
   "models.connections.leaves": "از شرکت خارج می‌شود",
   "models.connections.models": "مدل‌ها (اختیاری)",
-  "models.connections.modelsHint": "برای سرورهایی که /v1/models را ارائه نمی‌کنند، می‌توانید شناسه‌های مدل را با کاما جدا کنید. آزمایش اتصال فهرست را از سرور به‌روز می‌کند.",
+  "models.connections.modelsHint":
+    "برای سرورهایی که /v1/models را ارائه نمی‌کنند، می‌توانید شناسه‌های مدل را با کاما جدا کنید. آزمایش اتصال فهرست را از سرور به‌روز می‌کند.",
   "models.connections.modelsPlaceholder": "qwen2.5-0.5b-instruct, nomic-embed-text-v1.5",
   "models.connections.newKey": "کلید API جدید",
   "models.connections.none": "هنوز هیچ ارائه‌دهندهٔ مدلی متصل نشده است.",
@@ -216,7 +278,8 @@ export default {
   "models.connections.private": "روی دستگاه‌های خودمان اجرا می‌شود",
   "models.connections.region": "منطقه",
   "models.connections.reload": "بارگیری مجدد اتصال",
-  "models.connections.removeLead": "مدل‌ها و کلید این اتصال حذف می‌شوند. کاربردهایی که به این مدل‌ها اختصاص دارند از مدل‌های جایگزین خود استفاده می‌کنند.",
+  "models.connections.removeLead":
+    "مدل‌ها و کلید این اتصال حذف می‌شوند. کاربردهایی که به این مدل‌ها اختصاص دارند از مدل‌های جایگزین خود استفاده می‌کنند.",
   "models.connections.removeName": "حذف {name}",
   "models.connections.removeTitle": "«{name}» حذف شود؟",
   "models.connections.selfHostedAddressHint": "http://127.0.0.1:3060/v1",
@@ -240,20 +303,23 @@ export default {
   "models.disclosure.auditColUse": "کاربرد مدل",
   "models.disclosure.auditEmpty": "هنوز هیچ سابقهٔ اعلام هوش مصنوعی با این فیلتر مطابقت ندارد.",
   "models.disclosure.auditHeading": "ممیزی تولید و اعلام",
-  "models.disclosure.auditPrivacyNote": "ثبت فقط بر اساس کاربرد مدل و نوع محتوا انجام می‌شود. شناسه یا نام کاربران هرگز در سوابق اعلام ذخیره نمی‌شود.",
+  "models.disclosure.auditPrivacyNote":
+    "ثبت فقط بر اساس کاربرد مدل و نوع محتوا انجام می‌شود. شناسه یا نام کاربران هرگز در سوابق اعلام ذخیره نمی‌شود.",
   "models.disclosure.auditTotal": "تعداد کل سوابق",
   "models.disclosure.colCustomLabel": "برچسب سفارشی",
   "models.disclosure.colKind": "نوع محتوا",
   "models.disclosure.colPlacement": "جایگاه",
   "models.disclosure.colStyle": "سبک",
   "models.disclosure.defaultLabelPlaceholder": "تولیدشده با هوش مصنوعی",
-  "models.disclosure.explicitHelp": "روی تصاویر، اسناد، فایل‌های صوتی و صفحه‌های منتشرشدهٔ تولیدشده با هوش مصنوعی برچسب‌های واضح نمایش می‌دهد.",
+  "models.disclosure.explicitHelp":
+    "روی تصاویر، اسناد، فایل‌های صوتی و صفحه‌های منتشرشدهٔ تولیدشده با هوش مصنوعی برچسب‌های واضح نمایش می‌دهد.",
   "models.disclosure.explicitLabel": "برچسب‌های صریح و قابل مشاهده",
   "models.disclosure.filterApply": "اعمال فیلتر",
   "models.disclosure.filterContentKind": "فیلتر بر اساس نوع محتوا",
   "models.disclosure.filterModelUse": "فیلتر بر اساس کاربرد مدل (مثلاً office.slide.illustrate)",
   "models.disclosure.forbidden": "مدیریت اعلام محتوای هوش مصنوعی به دسترسی مدیر سازمان نیاز دارد.",
-  "models.disclosure.implicitHelp": "گواهی‌های محتوای C2PA JUMBF و فرادادهٔ AIGC مطابق GB 45438-2025 را در فایل‌های تولید و صادرشده درج می‌کند.",
+  "models.disclosure.implicitHelp":
+    "گواهی‌های محتوای C2PA JUMBF و فرادادهٔ AIGC مطابق GB 45438-2025 را در فایل‌های تولید و صادرشده درج می‌کند.",
   "models.disclosure.implicitLabel": "فرادادهٔ ضمنی ماشین‌خوان (C2PA + GB 45438)",
   "models.disclosure.inspectAction": "بررسی فایل",
   "models.disclosure.inspectDetected": "حاوی محتوای تولیدشده با هوش مصنوعی",
@@ -262,10 +328,12 @@ export default {
   "models.disclosure.inspectModelUse": "کاربرد مدل",
   "models.disclosure.inspectNone": "فراداده‌ای دربارهٔ منشأ هوش مصنوعی یافت نشد",
   "models.disclosure.inspectorHeading": "بررسی‌کنندهٔ منشأ فایل",
-  "models.disclosure.inspectorLead": "فایل‌های درایو یا فایل‌های بارگذاری‌شده را برای یافتن گواهی‌های محتوای C2PA، فرادادهٔ AIGC مطابق GB 45438-2025 یا اطلاعات منشأ IPTC/XMP بررسی کنید.",
+  "models.disclosure.inspectorLead":
+    "فایل‌های درایو یا فایل‌های بارگذاری‌شده را برای یافتن گواهی‌های محتوای C2PA، فرادادهٔ AIGC مطابق GB 45438-2025 یا اطلاعات منشأ IPTC/XMP بررسی کنید.",
   "models.disclosure.inspectStandards": "استانداردهای شناسایی‌شده",
   "models.disclosure.inspectUploadAction": "بررسی فایل محلی…",
-  "models.disclosure.interactionHelp": "دستیارهای هوش مصنوعی را در جلسه‌ها، گپ، ایمیل، تأییدها، نظرها و پلتفرم‌های گپ متصل مشخص می‌کند.",
+  "models.disclosure.interactionHelp":
+    "دستیارهای هوش مصنوعی را در جلسه‌ها، گپ، ایمیل، تأییدها، نظرها و پلتفرم‌های گپ متصل مشخص می‌کند.",
   "models.disclosure.interactionLabel": "اعلام تعامل با هوش مصنوعی",
   "models.disclosure.kind.audio": "صدا و خلاصه‌های گفتاری",
   "models.disclosure.kind.interaction": "تعاملات با هوش مصنوعی (جلسه‌ها، گپ، ایمیل، پلتفرم‌ها)",
@@ -273,16 +341,20 @@ export default {
   "models.disclosure.kind.published": "سایت‌ها و فرم‌های منتشرشده و پیوندهای اشتراکی",
   "models.disclosure.kind.text": "متن نوشته‌شده با هوش مصنوعی در ویرایشگر",
   "models.disclosure.labelFor": "برچسب سفارشی {kind}",
-  "models.disclosure.lead": "برچسب‌های قابل مشاهدهٔ محتوای تولیدشده با هوش مصنوعی و تعاملات با آن، گواهی‌های محتوای C2PA و فرادادهٔ ضمنی استاندارد چینی GB 45438-2025 را تنظیم کنید.",
+  "models.disclosure.lead":
+    "برچسب‌های قابل مشاهدهٔ محتوای تولیدشده با هوش مصنوعی و تعاملات با آن، گواهی‌های محتوای C2PA و فرادادهٔ ضمنی استاندارد چینی GB 45438-2025 را تنظیم کنید.",
   "models.disclosure.loading": "در حال بارگذاری خط‌مشی اعلام محتوای هوش مصنوعی…",
   "models.disclosure.lockedByPolicy": "قفل‌شده با خط‌مشی منطقه‌ای",
   "models.disclosure.no": "خیر",
-  "models.disclosure.noModelNotice": "هیچ مدل هوش مصنوعی تنظیم نشده است. این فضای کار محتوایی تولید یا علامت‌گذاری نمی‌کند. بررسی‌کنندهٔ منشأ در زیر همچنان نشان‌های C2PA و GB 45438 فایل‌های دریافتی را می‌خواند.",
-  "models.disclosure.noRemovalNote": "در Open Workspace گزینه‌ای برای حذف برچسب‌های هوش مصنوعی یا فرادادهٔ منشأ C2PA و GB 45438 وجود ندارد.",
+  "models.disclosure.noModelNotice":
+    "هیچ مدل هوش مصنوعی تنظیم نشده است. این فضای کار محتوایی تولید یا علامت‌گذاری نمی‌کند. بررسی‌کنندهٔ منشأ در زیر همچنان نشان‌های C2PA و GB 45438 فایل‌های دریافتی را می‌خواند.",
+  "models.disclosure.noRemovalNote":
+    "در Open Workspace گزینه‌ای برای حذف برچسب‌های هوش مصنوعی یا فرادادهٔ منشأ C2PA و GB 45438 وجود ندارد.",
   "models.disclosure.origin.exported": "صادرشده",
   "models.disclosure.origin.generated": "تولید در پلتفرم",
   "models.disclosure.origin.uploaded": "بارگذاری از بیرون",
-  "models.disclosure.ownViewBoundary": "فقط بر نمایشگر شما اثر می‌گذارد. محتوای ارسالی یا اشتراک‌گذاری‌شده با دیگران همیشه برچسب‌های اعلام سازمان و فرادادهٔ C2PA / GB 45438 را حفظ می‌کند.",
+  "models.disclosure.ownViewBoundary":
+    "فقط بر نمایشگر شما اثر می‌گذارد. محتوای ارسالی یا اشتراک‌گذاری‌شده با دیگران همیشه برچسب‌های اعلام سازمان و فرادادهٔ C2PA / GB 45438 را حفظ می‌کند.",
   "models.disclosure.ownViewLead": "انتخاب کنید که نشان‌های کوچک هوش مصنوعی در نمای فضای کار شما پنهان شوند یا خیر.",
   "models.disclosure.ownViewSaved": "تنظیم نشان‌های هوش مصنوعی در نمای شما ذخیره شد.",
   "models.disclosure.ownViewTitle": "تنظیمات نمایش اعلام هوش مصنوعی",
@@ -295,7 +367,8 @@ export default {
   "models.disclosure.placement.top-right": "بالا سمت راست",
   "models.disclosure.placementFor": "جایگاه {kind}",
   "models.disclosure.policyHeading": "قواعد اعلام در سازمان",
-  "models.disclosure.providerCodeHelp": "در فرادادهٔ ضمنی GB 45438-2025 درج می‌شود و هرگز شناسه یا نام کاربران را در بر نمی‌گیرد.",
+  "models.disclosure.providerCodeHelp":
+    "در فرادادهٔ ضمنی GB 45438-2025 درج می‌شود و هرگز شناسه یا نام کاربران را در بر نمی‌گیرد.",
   "models.disclosure.providerCodeLabel": "کد ارائه‌دهندهٔ خدمات (ContentProducer / ContentPropagator)",
   "models.disclosure.providerCodePlaceholder": "مثلاً OW-CN-0001",
   "models.disclosure.providerCodeRequired": "الزامی در سرزمین اصلی چین",
@@ -321,7 +394,8 @@ export default {
   "models.disclosure.title": "اعلام محتوای تولیدشده با هوش مصنوعی",
   "models.disclosure.yes": "بله",
   "models.edit": "ویرایش",
-  "models.features.arrived": "{count, plural, other {# قابلیت جدید هوش مصنوعی در دسترس است: {names}. تا وقتی فعالشان نکنید خاموش می‌مانند.}}",
+  "models.features.arrived":
+    "{count, plural, other {# قابلیت جدید هوش مصنوعی در دسترس است: {names}. تا وقتی فعالشان نکنید خاموش می‌مانند.}}",
   "models.features.calls": "فراخوانی‌ها در ۳۰ روز",
   "models.features.callsValue": "{count, plural, other {# فراخوانی}}",
   "models.features.choose": "انتخاب مدل",
@@ -333,7 +407,8 @@ export default {
   "models.features.followRoleUse": "بازنشانی {use} برای پیروی از نقش",
   "models.features.followsRole": "پیرو {role}",
   "models.features.gotIt": "متوجه شدم",
-  "models.features.lead": "همهٔ قابلیت‌های هوش مصنوعی ماژول‌های نصب‌شده، داده‌های ارسالی به مدل و زمان اجرا. هر قابلیت تا وقتی آن را روشن و مدل‌هایش را تأیید نکنید خاموش می‌ماند.",
+  "models.features.lead":
+    "همهٔ قابلیت‌های هوش مصنوعی ماژول‌های نصب‌شده، داده‌های ارسالی به مدل و زمان اجرا. هر قابلیت تا وقتی آن را روشن و مدل‌هایش را تأیید نکنید خاموش می‌ماند.",
   "models.features.manageRoles": "مدیریت نقش‌ها",
   "models.features.needsModel": "پیش از فعال کردن قابلیت، برای هر کاربرد مدلی لازم است.",
   "models.features.new": "جدید",
@@ -352,7 +427,8 @@ export default {
   "models.features.proposedFollows": "پیشنهاد: پیروی از {role} ‏({model})",
   "models.features.ready": "آماده",
   "models.features.review": "بازبینی",
-  "models.features.rolesNotice": "هر قابلیت فعال از مدل نقش خود پیروی می‌کند مگر جایگزین تعیین شود. نقش‌ها را در برگهٔ «نقش‌ها» تنظیم کنید.",
+  "models.features.rolesNotice":
+    "هر قابلیت فعال از مدل نقش خود پیروی می‌کند مگر جایگزین تعیین شود. نقش‌ها را در برگهٔ «نقش‌ها» تنظیم کنید.",
   "models.features.runs.asked": "در صورت درخواست",
   "models.features.runs.asked.about": "به درخواست شخص یا برنامه اجرا می‌شود.",
   "models.features.runs.itself": "اجرای خودکار",
@@ -383,7 +459,8 @@ export default {
   "models.feedback.candidateAccepted": "مورد پیشنهادی برای بررسی در بازپخش محیط ایزوله پذیرفته شد.",
   "models.feedback.candidateDismissed": "مورد پیشنهادی نادیده گرفته شد.",
   "models.feedback.candidateFilter": "وضعیت",
-  "models.feedback.candidatesLead": "ارزیابی‌های منفی دارای یادداشت به‌عنوان موارد آزمون بازگشتی با حفظ حریم خصوصی برای بازپخش در محیط ایزوله پیشنهاد می‌شوند. هویت گزارش‌دهنده هرگز نشان داده نمی‌شود و گزیده‌های خروجی فقط در صورت فعال بودن گردآوری محتوا نمایش داده می‌شوند.",
+  "models.feedback.candidatesLead":
+    "ارزیابی‌های منفی دارای یادداشت به‌عنوان موارد آزمون بازگشتی با حفظ حریم خصوصی برای بازپخش در محیط ایزوله پیشنهاد می‌شوند. هویت گزارش‌دهنده هرگز نشان داده نمی‌شود و گزیده‌های خروجی فقط در صورت فعال بودن گردآوری محتوا نمایش داده می‌شوند.",
   "models.feedback.candidateState.accepted": "پذیرفته شد",
   "models.feedback.candidateState.dismissed": "نادیده گرفته شد",
   "models.feedback.candidateState.none": "هیچ‌کدام",
@@ -426,7 +503,8 @@ export default {
   "models.feedback.questionText": "پرسش (اختیاری)",
   "models.feedback.refresh": "تازه‌سازی",
   "models.feedback.requestCreated": "درخواست بازخورد هدفمند آغاز شد.",
-  "models.feedback.requestsLead": "از بخش‌ها یا گروه‌های انتخابی دربارهٔ یک قابلیت، کار، مهارت یا استقرار نسخه بازخورد کوتاهی بخواهید، بدون اینکه کارشان متوقف شود. پلتفرم همچنان روزانه حداکثر ۱ بار به هر نفر پیام می‌دهد و هرگز جلسه‌ها، زمان تمرکز یا ساعات سکوت را مختل نمی‌کند.",
+  "models.feedback.requestsLead":
+    "از بخش‌ها یا گروه‌های انتخابی دربارهٔ یک قابلیت، کار، مهارت یا استقرار نسخه بازخورد کوتاهی بخواهید، بدون اینکه کارشان متوقف شود. پلتفرم همچنان روزانه حداکثر ۱ بار به هر نفر پیام می‌دهد و هرگز جلسه‌ها، زمان تمرکز یا ساعات سکوت را مختل نمی‌کند.",
   "models.feedback.requestStatus.active": "در حال انجام",
   "models.feedback.requestStatus.ended": "پایان یافت",
   "models.feedback.requestStatus.stopped": "متوقف‌شده",
@@ -434,11 +512,13 @@ export default {
   "models.feedback.requestStopped": "درخواست بازخورد متوقف شد.",
   "models.feedback.selectDepartment": "انتخاب بخش",
   "models.feedback.selectGroup": "انتخاب گروه",
-  "models.feedback.statsLead": "درصد ارزیابی‌های مثبت و منفی و دلایل اصلی به تفکیک کار، نسخه، مهارت، بخش و درخواست بازخورد. گروه‌های کوچک‌تر از آستانهٔ حریم خصوصی خودکار پنهان می‌شوند و هویت افراد هرگز فاش نمی‌شود.",
+  "models.feedback.statsLead":
+    "درصد ارزیابی‌های مثبت و منفی و دلایل اصلی به تفکیک کار، نسخه، مهارت، بخش و درخواست بازخورد. گروه‌های کوچک‌تر از آستانهٔ حریم خصوصی خودکار پنهان می‌شوند و هویت افراد هرگز فاش نمی‌شود.",
   "models.feedback.statsTitle": "ارزیابی خروجی هوش مصنوعی و دلایل آن",
   "models.feedback.stopRequest": "توقف",
   "models.feedback.suppressed": "پنهان ({count, plural, other {کمتر از # نفر}})",
-  "models.feedback.suppressedBreakdowns": "تا زمانی که فضای کار به آستانهٔ حریم خصوصی نرسد، جزئیات به تفکیک کار، نسخه، مهارت، بخش و درخواست بازخورد پنهان می‌مانند.",
+  "models.feedback.suppressedBreakdowns":
+    "تا زمانی که فضای کار به آستانهٔ حریم خصوصی نرسد، جزئیات به تفکیک کار، نسخه، مهارت، بخش و درخواست بازخورد پنهان می‌مانند.",
   "models.feedback.tagRelease": "نسخه: {id}",
   "models.feedback.tagSkill": "مهارت: {id}",
   "models.feedback.tagTask": "کار: {id}",
@@ -464,10 +544,12 @@ export default {
   "models.keys.drive": "درایو",
   "models.keys.everyone": "همهٔ اعضا",
   "models.keys.full": "دسترسی کامل به Copilot",
-  "models.keys.hint": "اعضا هزینه ارائه‌دهنده خود را می‌پردازند. مجوزها و قواعد تأیید فعلی فضای کاری همچنان اعمال می‌شوند.",
+  "models.keys.hint":
+    "اعضا هزینه ارائه‌دهنده خود را می‌پردازند. مجوزها و قواعد تأیید فعلی فضای کاری همچنان اعمال می‌شوند.",
   "models.keys.limited": "فهرست اتصال‌های مجاز سازمان شما خدمات شخصی را مسدود می‌کند.",
   "models.keys.mail": "ایمیل",
-  "models.keys.notice": "اعضا می‌توانند داده‌هایی از فضای کاری را که به آن‌ها دسترسی دارند برای ارائه‌دهنده منتخب خود بفرستند.",
+  "models.keys.notice":
+    "اعضا می‌توانند داده‌هایی از فضای کاری را که به آن‌ها دسترسی دارند برای ارائه‌دهنده منتخب خود بفرستند.",
   "models.keys.off": "خاموش",
   "models.keys.providers": "ارائه‌دهندگان تأییدشده",
   "models.keys.scope": "فقط گروه‌ها و اعضای مستقیم بخش‌ها",
@@ -513,7 +595,8 @@ export default {
   "models.learning.evalName": "نام ارزیابی",
   "models.learning.evalNamePlaceholder": "ارزیابی مدل نامزد",
   "models.learning.evalRolloutTitle": "ارزیابی مدل و استقرار در بخش‌ها",
-  "models.learning.evalSummary": "نامزد {candScore}٪ در برابر مبنا {baseScore}٪ (بردهای نامزد: {wins, number}/{total, number})",
+  "models.learning.evalSummary":
+    "نامزد {candScore}٪ در برابر مبنا {baseScore}٪ (بردهای نامزد: {wins, number}/{total, number})",
   "models.learning.excludedProviders": "ارائه‌دهندگان مستثنا (جداشده با ویرگول انگلیسی)",
   "models.learning.excludedProvidersPlaceholder": "openai, anthropic",
   "models.learning.exportConnection": "اتصال ارائه‌دهنده",
@@ -540,7 +623,8 @@ export default {
   "models.learning.kind.org_style": "سبک و الگوهای سازمان",
   "models.learning.kind.preference_pairs": "جفت‌های ترجیحی (ویرایش و تأیید)",
   "models.learning.kind.trajectories": "مسیرهای استفاده از ابزار (یادگیری نظارت‌شده)",
-  "models.learning.lead": "مجموعه‌داده‌های یادگیری سازمان را مدیریت کنید، پیش از خروجی TRL و Croissant-RAI بازبینی انسانی انجام دهید، مدل‌های آموزش‌دیده را کنار هم بسنجید و با امکان بازگشت فوری در هر بخش مستقر کنید.",
+  "models.learning.lead":
+    "مجموعه‌داده‌های یادگیری سازمان را مدیریت کنید، پیش از خروجی TRL و Croissant-RAI بازبینی انسانی انجام دهید، مدل‌های آموزش‌دیده را کنار هم بسنجید و با امکان بازگشت فوری در هر بخش مستقر کنید.",
   "models.learning.manageReleases": "باز کردن نسخه‌ها",
   "models.learning.mode.content": "محتوا",
   "models.learning.mode.structure_only": "فقط ساختار",
@@ -552,11 +636,13 @@ export default {
   "models.learning.on": "روشن",
   "models.learning.ontologyVersion": "هستی‌شناسی",
   "models.learning.openReviewQueue": "بازبینی نمونه‌ها",
-  "models.learning.overviewLead": "نرخ‌های تأیید، ویرایش و کنارگذاری در سازمان و بخش‌ها. گروه‌های کوچک‌تر از آستانهٔ حریم خصوصی پنهان می‌شوند.",
+  "models.learning.overviewLead":
+    "نرخ‌های تأیید، ویرایش و کنارگذاری در سازمان و بخش‌ها. گروه‌های کوچک‌تر از آستانهٔ حریم خصوصی پنهان می‌شوند.",
   "models.learning.overviewTitle": "نمای کلی چرخهٔ یادگیری",
   "models.learning.periodEnd": "پایان دوره (UTC)",
   "models.learning.periodStart": "شروع دوره (UTC)",
-  "models.learning.policyLead": "به‌طور پیش‌فرض فقط ساختار بدون ذخیرهٔ درخواست یا محتوا گردآوری می‌شود. گردآوری محتوا در ابتدا خاموش است و برای هر بخش و برنامه جداگانه فعال می‌شود.",
+  "models.learning.policyLead":
+    "به‌طور پیش‌فرض فقط ساختار بدون ذخیرهٔ درخواست یا محتوا گردآوری می‌شود. گردآوری محتوا در ابتدا خاموش است و برای هر بخش و برنامه جداگانه فعال می‌شود.",
   "models.learning.policySaved": "سیاست گردآوری ذخیره شد.",
   "models.learning.policyTitle": "سیاست‌های گردآوری",
   "models.learning.proposalAccept": "پذیرفتن و ایجاد پیش‌نویس",
@@ -568,14 +654,18 @@ export default {
   "models.learning.proposalsTitle": "پیشنهادهای مهارت و جریان چرخهٔ سریع",
   "models.learning.readinessCost": "هزینهٔ فعلی: {cost} در ماه · صرفه‌جویی برآوردی: {saving} در ماه",
   "models.learning.readinessKeepFast": "ادامهٔ چرخهٔ سریع",
-  "models.learning.readinessLead": "سازمان‌های کوچک معمولاً چند ماه از چرخهٔ سریع (مهارت، درخواست و جریان) استفاده می‌کنند تا آموزش مدل تخصصی به‌صرفه شود.",
+  "models.learning.readinessLead":
+    "سازمان‌های کوچک معمولاً چند ماه از چرخهٔ سریع (مهارت، درخواست و جریان) استفاده می‌کنند تا آموزش مدل تخصصی به‌صرفه شود.",
   "models.learning.readinessQuality": "کیفیت فعلی {current}٪ ← برآورد مدل تخصصی {est}٪",
   "models.learning.readinessReady": "آمادهٔ آموزش",
-  "models.learning.readinessSamples": "{confirmed, plural, other {# نمونهٔ تأییدشده}} · {pairs, plural, other {# جفت ترجیحی}}",
+  "models.learning.readinessSamples":
+    "{confirmed, plural, other {# نمونهٔ تأییدشده}} · {pairs, plural, other {# جفت ترجیحی}}",
   "models.learning.readinessTitle": "آمادگی آموزش مدل تخصصی به تفکیک کار",
   "models.learning.recentReleasesTitle": "نسخه‌های اخیر تنظیمات هوش مصنوعی",
-  "models.learning.regionalDutiesConfirm": "تأیید مشورت با نمایندگان کارکنان در اتحادیهٔ اروپا و اطلاع‌رسانی طبق APPI ژاپن",
-  "models.learning.regionalDutiesLead": "پیش از فعال‌سازی گردآوری محتوا، تأیید کنید که در حوزه‌های مربوط اتحادیهٔ اروپا با نمایندگان کارکنان یا شورای کار مشورت شده و تعهدات اطلاع‌رسانی به کارمندان طبق قانون APPI ژاپن انجام شده است.",
+  "models.learning.regionalDutiesConfirm":
+    "تأیید مشورت با نمایندگان کارکنان در اتحادیهٔ اروپا و اطلاع‌رسانی طبق APPI ژاپن",
+  "models.learning.regionalDutiesLead":
+    "پیش از فعال‌سازی گردآوری محتوا، تأیید کنید که در حوزه‌های مربوط اتحادیهٔ اروپا با نمایندگان کارکنان یا شورای کار مشورت شده و تعهدات اطلاع‌رسانی به کارمندان طبق قانون APPI ژاپن انجام شده است.",
   "models.learning.regionalDutiesTitle": "تأیید تعهدات قانونی منطقه‌ای لازم است (بخش L.6)",
   "models.learning.rejectSample": "رد کردن",
   "models.learning.releaseApproved": "نسخه برای خروجی گرفتن تأیید شد.",
@@ -602,7 +692,8 @@ export default {
   "models.learning.selectRelease": "انتخاب نسخه",
   "models.learning.selectUse": "انتخاب کاربرد هوش مصنوعی",
   "models.learning.startExport": "خروجی گرفتن از بسته",
-  "models.learning.structureCapture": "فقط گردآوری ساختار (شناسهٔ قابلیت‌ها، نوع اشیای هستی‌شناسی، نتایج و زمان‌ها، بدون هیچ محتوایی)",
+  "models.learning.structureCapture":
+    "فقط گردآوری ساختار (شناسهٔ قابلیت‌ها، نوع اشیای هستی‌شناسی، نتایج و زمان‌ها، بدون هیچ محتوایی)",
   "models.learning.structureCaptureShort": "گردآوری ساختار",
   "models.learning.target.download": "بارگیری",
   "models.learning.target.huggingface": "Hugging Face",
@@ -624,10 +715,12 @@ export default {
   "models.mine.contentState": "گردآوری محتوا: {state}",
   "models.mine.department": "بخش شما: {name}",
   "models.mine.erasedActive": "پاک‌سازی فعال است. کار شما از مجموعه‌داده‌های یادگیری کنار گذاشته می‌شود",
-  "models.mine.erasureLead": "درخواست کنید سوابق گردآوری‌شده برای یادگیری پاک شوند. داده‌های خام فوراً حذف و نسخه‌های صادرنشده جایگزین می‌شوند و اطلاعات شما از مجموعه‌داده‌های آینده کنار گذاشته می‌شود.",
+  "models.mine.erasureLead":
+    "درخواست کنید سوابق گردآوری‌شده برای یادگیری پاک شوند. داده‌های خام فوراً حذف و نسخه‌های صادرنشده جایگزین می‌شوند و اطلاعات شما از مجموعه‌داده‌های آینده کنار گذاشته می‌شود.",
   "models.mine.erasureReason": "دلیل (اختیاری)",
   "models.mine.erasureReasonPlaceholder": "یادداشت اختیاری برای سابقهٔ پاک‌سازی",
-  "models.mine.erasureRequested": "پاک‌سازی ثبت شد. {purged, plural, other {# سابقهٔ خام حذف شد}} و {affected, plural, other {# نسخه تحت تأثیر قرار گرفت}}.",
+  "models.mine.erasureRequested":
+    "پاک‌سازی ثبت شد. {purged, plural, other {# سابقهٔ خام حذف شد}} و {affected, plural, other {# نسخه تحت تأثیر قرار گرفت}}.",
   "models.mine.erasureTitle": "پاک‌کردن داده‌های یادگیری من",
   "models.mine.feedbackColNote": "یادداشت",
   "models.mine.feedbackColOutput": "خروجی هوش مصنوعی",
@@ -636,18 +729,24 @@ export default {
   "models.mine.feedbackDelete": "حذف",
   "models.mine.feedbackDeleted": "بازخورد از همهٔ مجموعه‌داده‌ها حذف شد.",
   "models.mine.feedbackEmpty": "هنوز دربارهٔ خروجی هوش مصنوعی بازخوردی نفرستاده‌اید.",
-  "models.mine.feedbackListLead": "بازخوردهای ارسالی خود دربارهٔ خروجی هوش مصنوعی را بازبینی یا حذف کنید. با حذف هر مورد، آن مورد برای همیشه از تمام مجموعه‌داده‌های یادگیری و ارزیابی پاک می‌شود.",
+  "models.mine.feedbackListLead":
+    "بازخوردهای ارسالی خود دربارهٔ خروجی هوش مصنوعی را بازبینی یا حذف کنید. با حذف هر مورد، آن مورد برای همیشه از تمام مجموعه‌داده‌های یادگیری و ارزیابی پاک می‌شود.",
   "models.mine.feedbackListTitle": "بازخورد من دربارهٔ هوش مصنوعی",
-  "models.mine.feedbackPrefsLead": "انتخاب کنید که سازمان بتواند گاهی درخواست بازخورد را در انتهای خروجی هوش مصنوعی نمایش دهد یا خیر.",
+  "models.mine.feedbackPrefsLead":
+    "انتخاب کنید که سازمان بتواند گاهی درخواست بازخورد را در انتهای خروجی هوش مصنوعی نمایش دهد یا خیر.",
   "models.mine.feedbackPrefsSaved": "تنظیم درخواست بازخورد ذخیره شد.",
   "models.mine.feedbackPrefsTitle": "پیام‌های درخواست بازخورد",
-  "models.mine.feedbackRequestsHint": "با خاموش کردن درخواست بازخورد، پیام‌های هدفمند متوقف می‌شوند. دکمه‌های «خوب» و «بد» همچنان بدون یادآوری در خروجی هوش مصنوعی در دسترس‌اند.",
+  "models.mine.feedbackRequestsHint":
+    "با خاموش کردن درخواست بازخورد، پیام‌های هدفمند متوقف می‌شوند. دکمه‌های «خوب» و «بد» همچنان بدون یادآوری در خروجی هوش مصنوعی در دسترس‌اند.",
   "models.mine.feedbackRequestsToggle": "اجازهٔ درخواست‌های بازخورد هدفمند",
-  "models.mine.flowDisabledNote": "در «گردش‌کارها» به‌صورت پیش‌نویس غیرفعال ذخیره شد. آن را بازبینی و در زمان مناسب فعال کنید.",
+  "models.mine.flowDisabledNote":
+    "در «گردش‌کارها» به‌صورت پیش‌نویس غیرفعال ذخیره شد. آن را بازبینی و در زمان مناسب فعال کنید.",
   "models.mine.flowDraftCreated": "پیش‌نویس گردش‌کار ایجاد شد",
-  "models.mine.lead": "کارتان هرگز برای ارزیابی فردی شما استفاده نمی‌شود. تنظیمات گردآوری بخش خود را ببینید، گزینه‌های انصراف را مدیریت کنید و پیشنهادهای مهارت یا جریان شخصی را بررسی کنید.",
+  "models.mine.lead":
+    "کارتان هرگز برای ارزیابی فردی شما استفاده نمی‌شود. تنظیمات گردآوری بخش خود را ببینید، گزینه‌های انصراف را مدیریت کنید و پیشنهادهای مهارت یا جریان شخصی را بررسی کنید.",
   "models.mine.noContentApps": "گردآوری محتوا برای همهٔ برنامه‌ها غیرفعال است.",
-  "models.mine.noModelBody": "چون در این فضای کار مدل هوش مصنوعی تنظیم نشده است، گردآوری داده‌های یادگیری، پیشنهادها و کنترل‌های بازخورد غیرفعال‌اند.",
+  "models.mine.noModelBody":
+    "چون در این فضای کار مدل هوش مصنوعی تنظیم نشده است، گردآوری داده‌های یادگیری، پیشنهادها و کنترل‌های بازخورد غیرفعال‌اند.",
   "models.mine.noModelTitle": "هیچ مدل هوش مصنوعی تنظیم نشده است",
   "models.mine.noProposals": "هیچ پیشنهاد مهارت یا جریان شخصی در انتظار شما نیست.",
   "models.mine.openFlowEditor": "باز کردن در ویرایشگر گردش‌کارها",
@@ -670,10 +769,12 @@ export default {
   "models.models.can": "توانایی‌ها",
   "models.models.connection": "اتصال",
   "models.models.corrected": "تعیین‌شده توسط مدیر",
-  "models.models.editLead": "اگر فهرست اشتباه است قابلیت‌های مدل را اصلاح کنید و برای برآورد هزینه مصرف، قیمت آن را تعیین کنید. آزمایش اتصال تنظیمات شما را حفظ می‌کند.",
+  "models.models.editLead":
+    "اگر فهرست اشتباه است قابلیت‌های مدل را اصلاح کنید و برای برآورد هزینه مصرف، قیمت آن را تعیین کنید. آزمایش اتصال تنظیمات شما را حفظ می‌کند.",
   "models.models.editName": "ویرایش {name}",
   "models.models.editTitle": "ویرایش {name}",
-  "models.models.lead": "مدل‌های قابل دسترس از طریق اتصال‌های شما و قابلیت‌های آن‌ها. برای جلوگیری از هرگونه استفاده از یک مدل، آن را غیرفعال کنید.",
+  "models.models.lead":
+    "مدل‌های قابل دسترس از طریق اتصال‌های شما و قابلیت‌های آن‌ها. برای جلوگیری از هرگونه استفاده از یک مدل، آن را غیرفعال کنید.",
   "models.models.model": "مدل",
   "models.models.none": "هنوز مدلی وجود ندارد. برای دریافت مدل‌ها، یک اتصال را آزمایش کنید.",
   "models.models.on": "روشن",
@@ -686,23 +787,30 @@ export default {
   "models.name": "نام",
   "models.network.default": "پیش‌فرض سرور",
   "models.network.direct": "اتصال مستقیم",
-  "models.network.envHint": "از HTTPS_PROXY یا HTTP_PROXY روی سرور استفاده می‌کند و به مقصدهای NO_PROXY مستقیم متصل می‌شود.",
-  "models.network.help": "تنها روی این اتصال به ارائه‌دهنده در سرور OWS اثر می‌گذارد. برای مقایسه زمان دریافت فهرست مدل‌ها، ذخیره و سپس آزمایش کنید.",
+  "models.network.envHint":
+    "از HTTPS_PROXY یا HTTP_PROXY روی سرور استفاده می‌کند و به مقصدهای NO_PROXY مستقیم متصل می‌شود.",
+  "models.network.help":
+    "تنها روی این اتصال به ارائه‌دهنده در سرور OWS اثر می‌گذارد. برای مقایسه زمان دریافت فهرست مدل‌ها، ذخیره و سپس آزمایش کنید.",
   "models.network.label": "تنظیمات پراکسی",
-  "models.network.macHint": "از پراکسی محلی HTTPS در Mac میزبان OWS استفاده می‌کند. تغییرات درگاه برای درخواست‌های جدید اعمال می‌شود. با توقف پراکسی، درخواست‌ها ناموفق خواهند بود.",
+  "models.network.macHint":
+    "از پراکسی محلی HTTPS در Mac میزبان OWS استفاده می‌کند. تغییرات درگاه برای درخواست‌های جدید اعمال می‌شود. با توقف پراکسی، درخواست‌ها ناموفق خواهند بود.",
   "models.network.macos": "استفاده از پراکسی محلی macOS",
   "models.network.missing": "مسیر در دسترس نیست · مسیر دیگری انتخاب کنید",
   "models.network.named": "انتخاب پراکسی ذخیره‌شده",
-  "models.network.namedHint": "سرور نشانی و اطلاعات ورود پراکسی را نگه می‌دارد. ذخیره کنید و سپس این اتصال را آزمایش کنید.",
-  "models.network.none": "پراکسی محلی HTTPS را در Mac میزبان OWS فعال کنید و این پنجره را دوباره باز کنید یا HTTPS_PROXY را روی سرور تنظیم کنید.",
-  "models.network.private": "برای استفاده از پراکسی، اتصال عمومی HTTPS را انتخاب کنید. برای نادیده گرفتن پراکسی سرور، «اتصال مستقیم» را انتخاب کنید.",
+  "models.network.namedHint":
+    "سرور نشانی و اطلاعات ورود پراکسی را نگه می‌دارد. ذخیره کنید و سپس این اتصال را آزمایش کنید.",
+  "models.network.none":
+    "پراکسی محلی HTTPS را در Mac میزبان OWS فعال کنید و این پنجره را دوباره باز کنید یا HTTPS_PROXY را روی سرور تنظیم کنید.",
+  "models.network.private":
+    "برای استفاده از پراکسی، اتصال عمومی HTTPS را انتخاب کنید. برای نادیده گرفتن پراکسی سرور، «اتصال مستقیم» را انتخاب کنید.",
   "models.network.profile": "پراکسی · {name}",
   "models.network.profileName": "پراکسی ذخیره‌شده",
   "models.network.system": "استفاده از پراکسی محیط سرور",
   "models.network.test": "{route} · فهرست مدل‌ها در {ms} میلی‌ثانیه",
   "models.network.unavailable": "پراکسی محلی شناسایی نشد",
   "models.noModelTab.action": "باز کردن اتصال‌ها",
-  "models.noModelTab.body": "برای استفاده از نقش‌ها، داده‌های یادگیری و نسخه‌ها ابتدا اتصال به یک مدل هوش مصنوعی را تنظیم کنید.",
+  "models.noModelTab.body":
+    "برای استفاده از نقش‌ها، داده‌های یادگیری و نسخه‌ها ابتدا اتصال به یک مدل هوش مصنوعی را تنظیم کنید.",
   "models.noServer": "سرور فضای کاری پاسخ نمی‌دهد.",
   "models.notAdministrator": "فقط مدیران سازمان شما می‌توانند مدل‌های هوش مصنوعی آن را مدیریت کنند.",
   "models.off": "خاموش",
@@ -713,7 +821,8 @@ export default {
   "models.outcome.rate_limited": "نرخ محدود شده",
   "models.outcome.timeout": "مهلت تمام شد",
   "models.outcome.waited": "انتظار بیش از حد",
-  "models.policies.agentLimits": "هر ردیف عامل با رسیدن به سقف خود متوقف می‌شود. برای ردیف دارای سقف، قیمت مدل را تعیین کنید. محدودیت روزانهٔ فراخوانی برای کار مستقل نیز برقرار است.",
+  "models.policies.agentLimits":
+    "هر ردیف عامل با رسیدن به سقف خود متوقف می‌شود. برای ردیف دارای سقف، قیمت مدل را تعیین کنید. محدودیت روزانهٔ فراخوانی برای کار مستقل نیز برقرار است.",
   "models.policies.allow": "اجازه به {name} از {connection}",
   "models.policies.allowance.docStyleImitation": "تقلید قالب‌بندی یا سبک نگارش سند (ماهانه)",
   "models.policies.allowance.driveOrganize": "مرتب‌سازی فایل‌های Drive با مدل (ماهانه)",
@@ -723,33 +832,41 @@ export default {
   "models.policies.allowance.sheetCanvas": "ایجاد بوم صفحه‌گسترده (ماهانه)",
   "models.policies.allowance.sheetGeneration": "تولید و ویرایش صفحه‌گسترده (ماهانه)",
   "models.policies.allowances": "سهمیه‌های هوش مصنوعی",
-  "models.policies.allowancesLead": "سقف استفادهٔ هر نفر از قابلیت‌های تولید محتوا، به‌طور پیش‌فرض مطابق Google Workspace Business Plus است. شمارنده‌ها ابتدای ماه یا روز به وقت UTC بازنشانی می‌شوند. برای توقف موقت 0 وارد کنید.",
+  "models.policies.allowancesLead":
+    "سقف استفادهٔ هر نفر از قابلیت‌های تولید محتوا، به‌طور پیش‌فرض مطابق Google Workspace Business Plus است. شمارنده‌ها ابتدای ماه یا روز به وقت UTC بازنشانی می‌شوند. برای توقف موقت 0 وارد کنید.",
   "models.policies.allowed": "مجاز",
   "models.policies.budget": "بودجه‌ها",
-  "models.policies.budgetLead": "بودجه بر پایهٔ ماه تقویمی به وقت UTC است. با رسیدن به سقف بودجهٔ سازمان یا کل سهمیهٔ شخصی، کارهای پس‌زمینه موقتاً متوقف می‌شوند. تنظیم بالا در این حالت کارهای تعاملی را کنترل می‌کند.",
+  "models.policies.budgetLead":
+    "بودجه بر پایهٔ ماه تقویمی به وقت UTC است. با رسیدن به سقف بودجهٔ سازمان یا کل سهمیهٔ شخصی، کارهای پس‌زمینه موقتاً متوقف می‌شوند. تنظیم بالا در این حالت کارهای تعاملی را کنترل می‌کند.",
   "models.policies.byMeter": "این ماه به تفکیک محل تخصیص هزینه",
   "models.policies.conversationLimit": "گفتگوهای هر نفر در ماه (دلار آمریکا)",
   "models.policies.data": "مقصدهای مجاز داده‌ها",
   "models.policies.dataKinds": "نگهداری در سرورهای شرکت",
-  "models.policies.dataLead": "داده‌های انتخاب‌شده فقط به اتصال‌هایی با برچسب خصوصی روی دستگاه‌های شرکت ارسال می‌شوند. فراخوانی هرگز به ارائه‌دهندهٔ خارجی منتقل نمی‌شود و منتظر می‌ماند یا با ذکر دلیل ناموفق می‌شود.",
-  "models.policies.diagnosis": "درخواست‌ها و پاسخ‌ها در هیچ جا ذخیره نمی‌شوند. نگهداری موقت برای عیب‌یابی هنوز در دسترس نیست.",
+  "models.policies.dataLead":
+    "داده‌های انتخاب‌شده فقط به اتصال‌هایی با برچسب خصوصی روی دستگاه‌های شرکت ارسال می‌شوند. فراخوانی هرگز به ارائه‌دهندهٔ خارجی منتقل نمی‌شود و منتظر می‌ماند یا با ذکر دلیل ناموفق می‌شود.",
+  "models.policies.diagnosis":
+    "درخواست‌ها و پاسخ‌ها در هیچ جا ذخیره نمی‌شوند. نگهداری موقت برای عیب‌یابی هنوز در دسترس نیست.",
   "models.policies.interactive": "کارهایی که کاربران هنگام اتمام بودجه منتظر آن هستند",
   "models.policies.interactive.refuse": "رد کردن",
   "models.policies.interactive.warn": "هشدار و ادامه",
-  "models.policies.lead": "سازمان شما مدل‌های مجاز هوش مصنوعی، امکان انتخاب شخصی، داده‌های محدود به سرورهای شرکت و سقف هزینهٔ ماهانه را تعیین می‌کند. هر تنظیم و منبع آن در «کنسول مدیریت › برنامه‌ها › مدل‌ها» نمایش داده می‌شود.",
+  "models.policies.lead":
+    "سازمان شما مدل‌های مجاز هوش مصنوعی، امکان انتخاب شخصی، داده‌های محدود به سرورهای شرکت و سقف هزینهٔ ماهانه را تعیین می‌کند. هر تنظیم و منبع آن در «کنسول مدیریت › برنامه‌ها › مدل‌ها» نمایش داده می‌شود.",
   "models.policies.limit": "بودجهٔ ماهانه (دلار آمریکا)",
   "models.policies.limitModels": "فقط اجازه به مدل‌های روشن‌شده در زیر",
   "models.policies.locked": "تنظیم‌شده در استقرار: {reason}",
   "models.policies.meetingLimit": "بودجهٔ هر جلسه (دلار آمریکا)",
   "models.policies.models": "مدل‌های مجاز",
-  "models.policies.modelsLead": "برای کاربردها، جایگزین‌ها و انتخاب شخصی فقط مدل‌های مجاز اینجا در دسترس‌اند. اگر همهٔ مدل‌های کاربردی کنار گذاشته شوند، آن کاربرد با ذکر دلیل از دسترس خارج می‌شود.",
+  "models.policies.modelsLead":
+    "برای کاربردها، جایگزین‌ها و انتخاب شخصی فقط مدل‌های مجاز اینجا در دسترس‌اند. اگر همهٔ مدل‌های کاربردی کنار گذاشته شوند، آن کاربرد با ذکر دلیل از دسترس خارج می‌شود.",
   "models.policies.no": "غیرمجاز",
   "models.policies.none": "هیچ‌کدام",
   "models.policies.ownWorkLimit": "کار مستقل هر نفر در ماه (دلار آمریکا)",
   "models.policies.personal": "انتخاب مدل توسط کاربر",
-  "models.policies.personalLead": "برای Copilot و کمک به نگارش، از میان مدل‌های مجاز. اگر مدل انتخابی دیگر مجاز نباشد، مدل سازمان جایگزین می‌شود و کاربر مطلع می‌شود.",
+  "models.policies.personalLead":
+    "برای Copilot و کمک به نگارش، از میان مدل‌های مجاز. اگر مدل انتخابی دیگر مجاز نباشد، مدل سازمان جایگزین می‌شود و کاربر مطلع می‌شود.",
   "models.policies.quota": "سهمیهٔ ماهانهٔ هر نفر (دلار آمریکا)",
-  "models.policies.regions": "سیاست محل نگهداری داده‌های سازمان (کنسول مدیریت › حساب › مناطق داده) مناطق مجاز پردازش و ارسال داده را تعیین می‌کند. هر فراخوانی مدل با آن بررسی می‌شود.",
+  "models.policies.regions":
+    "سیاست محل نگهداری داده‌های سازمان (کنسول مدیریت › حساب › مناطق داده) مناطق مجاز پردازش و ارسال داده را تعیین می‌کند. هر فراخوانی مدل با آن بررسی می‌شود.",
   "models.policies.replayLimit": "بودجهٔ ماهانهٔ بازاجرا در محیط ایزوله (USD)",
   "models.policies.spaceLimit": "بودجهٔ ماهانهٔ هر فضا (دلار آمریکا)",
   "models.policies.spent": "برآورد هزینهٔ {month} بر اساس قیمت مدل‌ها: {spent} از {limit}.",
@@ -761,7 +878,8 @@ export default {
   "models.policies.yes": "مجاز",
   "models.preset.anthropic.description": "مدل‌های Claude از Anthropic.",
   "models.preset.anthropic.name": "Anthropic",
-  "models.preset.deepl.description": "ترجمهٔ ماشینی با DeepL API. حساب Free از https://api-free.deepl.com/v2 استفاده می‌کند.",
+  "models.preset.deepl.description":
+    "ترجمهٔ ماشینی با DeepL API. حساب Free از https://api-free.deepl.com/v2 استفاده می‌کند.",
   "models.preset.deepl.name": "DeepL",
   "models.preset.deepseek.description": "مدل‌های گفتگو و استدلال DeepSeek.",
   "models.preset.deepseek.name": "DeepSeek",
@@ -769,7 +887,8 @@ export default {
   "models.preset.google.name": "Google Gemini",
   "models.preset.grok.description": "مدل‌های Grok از xAI.",
   "models.preset.grok.name": "xAI · Grok",
-  "models.preset.openai-compatible.description": "هر سرویس یا سرور مدل شخصی با API سازگار با OpenAI، از جمله vLLM،‏ SGLang،‏ Ollama و Xinference.",
+  "models.preset.openai-compatible.description":
+    "هر سرویس یا سرور مدل شخصی با API سازگار با OpenAI، از جمله vLLM،‏ SGLang،‏ Ollama و Xinference.",
   "models.preset.openai-compatible.name": "سرور سازگار با OpenAI",
   "models.preset.openai.description": "مدل‌های GPT، بازنمایی‌های برداری و خدمات گفتاری OpenAI.",
   "models.preset.openai.name": "OpenAI",
@@ -777,7 +896,8 @@ export default {
   "models.preset.openrouter.name": "OpenRouter",
   "models.preset.qwen.description": "مدل‌های Qwen از طریق API سازگار Alibaba Cloud Model Studio.",
   "models.preset.qwen.name": "Alibaba Qwen (Bailian)",
-  "models.preset.self-hosted.description": "سرور مدل تحت مدیریت سازمان شما (vLLM،‏ SGLang،‏ Ollama،‏ Xinference یا services/llm محلی Open Workspace). سیاست‌های محدود به سرورهای خصوصی نیز اجازهٔ ارسال داده به این سرور را می‌دهند.",
+  "models.preset.self-hosted.description":
+    "سرور مدل تحت مدیریت سازمان شما (vLLM،‏ SGLang،‏ Ollama،‏ Xinference یا services/llm محلی Open Workspace). سیاست‌های محدود به سرورهای خصوصی نیز اجازهٔ ارسال داده به این سرور را می‌دهند.",
   "models.preset.self-hosted.name": "سرور مدل خودمیزبان",
   "models.processes.aiBadge": "کار هوش مصنوعی",
   "models.processes.aiopsOutsideErrors": "خطاهای بیرونی (AIOps): {count}",
@@ -793,7 +913,8 @@ export default {
   "models.processes.firstPassYield": "نرخ موفقیت در بار اول",
   "models.processes.hideTraces": "پنهان کردن ردها",
   "models.processes.inspect": "بررسی نقشه و سنجه‌ها",
-  "models.processes.lead": "فرایندهای کسب‌وکار میان برنامه‌ها، سنجه‌های نتیجه، اهداف SLO و نقشه‌های فرایند شامل گلوگاه‌ها و مشارکت کارهای هوش مصنوعی را پایش کنید.",
+  "models.processes.lead":
+    "فرایندهای کسب‌وکار میان برنامه‌ها، سنجه‌های نتیجه، اهداف SLO و نقشه‌های فرایند شامل گلوگاه‌ها و مشارکت کارهای هوش مصنوعی را پایش کنید.",
   "models.processes.llmopsErrorRate": "نرخ خطای هوش مصنوعی (LLMOps): {percent}٪ ({count})",
   "models.processes.mapTitle": "نقشهٔ فرایند",
   "models.processes.metricsTitle": "سنجه‌های نتیجه",
@@ -825,8 +946,10 @@ export default {
   "models.processes.standards.colSummary": "خلاصه",
   "models.processes.standards.downloadFile": "بارگیری فایل",
   "models.processes.standards.exportButton": "صدور برای ابزارهای تحلیل فرایند",
-  "models.processes.standards.exportCounts": "{events, plural, other {# رویداد}} · {objects, plural, other {# شیء}} · {cases, plural, other {# مورد}} · {decisions, plural, other {# تصمیم}} · {evidence, plural, other {# مدرک}}",
-  "models.processes.standards.exportHint": "فعالیت‌ها، تصمیم‌ها و شواهد فضای کار را برای ابزارهای بیرونی تحلیل فرایند بارگیری کنید یا بخشی از نمودار فرایند را صادر کنید. شناسه‌های شخصی به‌طور پیش‌فرض هویت‌زدایی می‌شوند.",
+  "models.processes.standards.exportCounts":
+    "{events, plural, other {# رویداد}} · {objects, plural, other {# شیء}} · {cases, plural, other {# مورد}} · {decisions, plural, other {# تصمیم}} · {evidence, plural, other {# مدرک}}",
+  "models.processes.standards.exportHint":
+    "فعالیت‌ها، تصمیم‌ها و شواهد فضای کار را برای ابزارهای بیرونی تحلیل فرایند بارگیری کنید یا بخشی از نمودار فرایند را صادر کنید. شناسه‌های شخصی به‌طور پیش‌فرض هویت‌زدایی می‌شوند.",
   "models.processes.standards.exportReady": "آمادهٔ صدور: {fileName} ({bytes, plural, other {# بایت}})",
   "models.processes.standards.exportScopeAll": "همهٔ فعالیت‌های فضای کار",
   "models.processes.standards.exportScopeLabel": "موارد مشمول",
@@ -843,10 +966,13 @@ export default {
   "models.processes.standards.format.xes": "گزارش رویدادها به تفکیک مورد (XES)",
   "models.processes.standards.formatLabel": "قالب فایل (پیشرفته)",
   "models.processes.standards.importButton": "ورود گزارش یا نمودار فرایند",
-  "models.processes.standards.importDone": "«{process}» وارد شد ({cases, plural, other {# مورد}}، {events, plural, other {# رویداد}}، {objects, plural, other {# شیء}}).",
-  "models.processes.standards.importHint": "برای افزودن یا به‌روزرسانی فرایند در فهرست، گزارش فعالیت یا نمودار فرایند را از ابزار دیگری وارد کنید.",
+  "models.processes.standards.importDone":
+    "«{process}» وارد شد ({cases, plural, other {# مورد}}، {events, plural, other {# رویداد}}، {objects, plural, other {# شیء}}).",
+  "models.processes.standards.importHint":
+    "برای افزودن یا به‌روزرسانی فرایند در فهرست، گزارش فعالیت یا نمودار فرایند را از ابزار دیگری وارد کنید.",
   "models.processes.standards.importTitle": "ورود گزارش یا نمودار فرایند",
-  "models.processes.standards.partialNotice": "بخشی از نمودار صادر شد. قالب قابل اجرا همچنان Open Workflow است. جزئیات حذف‌شده:",
+  "models.processes.standards.partialNotice":
+    "بخشی از نمودار صادر شد. قالب قابل اجرا همچنان Open Workflow است. جزئیات حذف‌شده:",
   "models.processes.standards.payloadLabel": "یا محتوای فایل را جای‌گذاری کنید (JSON،‏ XML یا SQLite با کدگذاری Base64)",
   "models.processes.standards.processNameLabel": "نام فرایند (اختیاری)",
   "models.processes.standards.recentImports": "موارد ورودی اخیر",
@@ -857,15 +983,18 @@ export default {
   "models.processes.traceCost": "هزینه",
   "models.processes.traceDetailTitle": "جزئیات رد",
   "models.processes.traceFallbackUsed": "راهکار جایگزین استفاده شد",
-  "models.processes.traceIoWithheld": "چون گردآوری محتوا برای این بخش غیرفعال است، خلاصه‌های ورودی و خروجی با داده‌های پوشیده نمایش داده نمی‌شوند.",
+  "models.processes.traceIoWithheld":
+    "چون گردآوری محتوا برای این بخش غیرفعال است، خلاصه‌های ورودی و خروجی با داده‌های پوشیده نمایش داده نمی‌شوند.",
   "models.processes.traceLatency": "تأخیر",
   "models.processes.traceLatencyValue": "{ms} میلی‌ثانیه",
-  "models.processes.traceMeta": "مدل {model} · توکن‌های ورودی / خروجی: {tokensIn, number} / {tokensOut, number} · {latency, number} میلی‌ثانیه · {cost}",
+  "models.processes.traceMeta":
+    "مدل {model} · توکن‌های ورودی / خروجی: {tokensIn, number} / {tokensOut, number} · {latency, number} میلی‌ثانیه · {cost}",
   "models.processes.traceModel": "مدل",
   "models.processes.traceOutput": "خلاصهٔ خروجی با داده‌های پوشیده",
   "models.processes.tracePrompt": "خلاصهٔ دستور با داده‌های پوشیده",
   "models.processes.tracesAllStatuses": "همهٔ وضعیت‌ها",
-  "models.processes.tracesPrivacyHint": "داده‌های ردها بر اساس هستی‌شناسی پوشانده می‌شوند و ردها ممیزی می‌شوند. فیلتر بر اساس شخص غیرفعال است.",
+  "models.processes.tracesPrivacyHint":
+    "داده‌های ردها بر اساس هستی‌شناسی پوشانده می‌شوند و ردها ممیزی می‌شوند. فیلتر بر اساس شخص غیرفعال است.",
   "models.processes.tracesRefresh": "تازه‌سازی ردها",
   "models.processes.tracesScope": "دامنهٔ ردیابی",
   "models.processes.tracesScopeAll": "همهٔ فرایندها",
@@ -894,7 +1023,8 @@ export default {
   "models.releases.assetSensitivity": "شناسهٔ برچسب حساسیت",
   "models.releases.assetsTitle": "دارایی‌های مدل‌های تخصصی آموزش‌دیده",
   "models.releases.baseline": "نسخهٔ مبنا",
-  "models.releases.budgetPreview": "بودجهٔ برآوردی بازاجرا: {cost} برای {total, plural, other {# مورد}} ({captured, number} مورد گردآوری و {simulated, number} مورد شبیه‌سازی شده). بدون تأثیر واقعی.",
+  "models.releases.budgetPreview":
+    "بودجهٔ برآوردی بازاجرا: {cost} برای {total, plural, other {# مورد}} ({captured, number} مورد گردآوری و {simulated, number} مورد شبیه‌سازی شده). بدون تأثیر واقعی.",
   "models.releases.candidate": "نسخهٔ نامزد",
   "models.releases.checkGuardrails": "بررسی قواعد محافظتی",
   "models.releases.compare": "مقایسه",
@@ -904,13 +1034,16 @@ export default {
   "models.releases.evaluateAb": "بررسی معناداری A/B",
   "models.releases.failingCases": "موارد بازاجرای ناموفق",
   "models.releases.feedbackDefaultAsker": "تیم انتشار هوش مصنوعی",
-  "models.releases.feedbackOfferLead": "استقرار «{release}» آغاز شد. هم‌زمان با نظارت بر قواعد محافظتی، بازخورد کوتاهی از بخش‌های مشمول استقرار بگیرید.",
+  "models.releases.feedbackOfferLead":
+    "استقرار «{release}» آغاز شد. هم‌زمان با نظارت بر قواعد محافظتی، بازخورد کوتاهی از بخش‌های مشمول استقرار بگیرید.",
   "models.releases.feedbackOfferTitle": "گردآوری بازخورد استقرار",
   "models.releases.feedbackRequestStarted": "درخواست بازخورد هدفمند برای بخش‌های مشمول استقرار آغاز شد.",
-  "models.releases.guardrailsBreached": "نقض قاعدهٔ محافظتی: {count, plural, other {# استقرار به‌طور خودکار بازگردانی شد}} و هشدار P0 صادر شد.",
+  "models.releases.guardrailsBreached":
+    "نقض قاعدهٔ محافظتی: {count, plural, other {# استقرار به‌طور خودکار بازگردانی شد}} و هشدار P0 صادر شد.",
   "models.releases.guardrailsOk": "همهٔ قواعد محافظتی استقرارهای فعال در وضعیت عادی هستند.",
   "models.releases.keepCurrent": "حفظ مدل فعلی",
-  "models.releases.lead": "کل تنظیمات هوش مصنوعی سازمان (نقش مدل‌ها، جایگزین‌ها، مهارت‌ها، درخواست‌ها و سیاست‌ها) را نسخه‌بندی کنید، تغییرات را در محیط ایزوله بازاجرا کنید، با قواعد محافظتی یا آزمون A/B در هر بخش مستقر کنید و در یک مرحله برگردانید.",
+  "models.releases.lead":
+    "کل تنظیمات هوش مصنوعی سازمان (نقش مدل‌ها، جایگزین‌ها، مهارت‌ها، درخواست‌ها و سیاست‌ها) را نسخه‌بندی کنید، تغییرات را در محیط ایزوله بازاجرا کنید، با قواعد محافظتی یا آزمون A/B در هر بخش مستقر کنید و در یک مرحله برگردانید.",
   "models.releases.listTitle": "نسخه‌های تنظیمات هوش مصنوعی",
   "models.releases.maxAttentionP0": "حداکثر هشدارهای P0 هر نفر در روز",
   "models.releases.maxBadFeedbackPlaceholder": "مثلاً ۲۵",
@@ -945,9 +1078,11 @@ export default {
   "models.releases.proposeTitle": "پیشنهاد نسخهٔ جدید",
   "models.releases.registerAsset": "ثبت دارایی آموزش‌دیده",
   "models.releases.replayBudgetCapNote": "بودجهٔ ماهانهٔ بازاجرا: {spent} از {limit} مصرف شده ({remaining} باقی‌مانده).",
-  "models.releases.replayFailed": "بازاجرا در محیط ایزوله از آزمون نگذشت ({failed, plural, other {# مورد افت عملکرد}}). ارتقا مسدود شد.",
+  "models.releases.replayFailed":
+    "بازاجرا در محیط ایزوله از آزمون نگذشت ({failed, plural, other {# مورد افت عملکرد}}). ارتقا مسدود شد.",
   "models.releases.replayFailedSummary": "{acc}٪ (ناموفق، {count, plural, other {# مورد}})",
-  "models.releases.replayPassed": "بازاجرا در محیط ایزوله موفق بود (دقت {acc}٪، {intercepted, plural, other {# اثر جانبی شبیه‌سازی شد}}، ۰ اجرا).",
+  "models.releases.replayPassed":
+    "بازاجرا در محیط ایزوله موفق بود (دقت {acc}٪، {intercepted, plural, other {# اثر جانبی شبیه‌سازی شد}}، ۰ اجرا).",
   "models.releases.replayPassedSummary": "{acc}٪ (موفق، {count, plural, other {# مورد}})",
   "models.releases.replayScore": "آخرین بازاجرا",
   "models.releases.replayShortFail": "{acc}٪ (ناموفق)",
@@ -959,7 +1094,8 @@ export default {
   "models.releases.rolloutTitle": "استقرار در بخش‌ها و آزمایش A/B",
   "models.releases.runReplay": "بازاجرا در محیط ایزوله",
   "models.releases.selectRelease": "انتخاب نسخه‌ای که بازاجرا را گذرانده است",
-  "models.releases.smallOrgProcessNote": "در سازمان‌های کوچک، سنجه‌های زندهٔ فرایند ممکن است با تأخیر و نوسان همراه باشند. پیش از آزمون آماری A/B از بازاجرا در محیط ایزوله و استقرار در بخش‌ها با قواعد محافظتی استفاده کنید.",
+  "models.releases.smallOrgProcessNote":
+    "در سازمان‌های کوچک، سنجه‌های زندهٔ فرایند ممکن است با تأخیر و نوسان همراه باشند. پیش از آزمون آماری A/B از بازاجرا در محیط ایزوله و استقرار در بخش‌ها با قواعد محافظتی استفاده کنید.",
   "models.releases.startFeedbackRequest": "درخواست بازخورد از بخش‌های مشمول استقرار",
   "models.releases.startRollout": "شروع استقرار",
   "models.releases.status": "وضعیت",
@@ -968,8 +1104,10 @@ export default {
   "models.roles.change": "تغییر",
   "models.roles.changeName": "تغییر {role}",
   "models.roles.chat": "مدل اصلی",
-  "models.roles.chat.about": "مدل دستیار برای Copilot، کار مستقل، کمک به نگارش، صورت‌جلسه‌ها، جریان‌ها و پاسخ‌های مبتنی بر دانش",
-  "models.roles.editLead": "تغییر این نقش همهٔ قابلیت‌های فعال پیرو آن را یکجا به‌روز می‌کند. مدل‌های جایگزین تعیین‌شده بدون تغییر می‌مانند.",
+  "models.roles.chat.about":
+    "مدل دستیار برای Copilot، کار مستقل، کمک به نگارش، صورت‌جلسه‌ها، جریان‌ها و پاسخ‌های مبتنی بر دانش",
+  "models.roles.editLead":
+    "تغییر این نقش همهٔ قابلیت‌های فعال پیرو آن را یکجا به‌روز می‌کند. مدل‌های جایگزین تعیین‌شده بدون تغییر می‌مانند.",
   "models.roles.editTitle": "تغییر {role}",
   "models.roles.embedding": "جاسازی‌های برداری",
   "models.roles.embedding.about": "متن را برای جستجوی دانش به بردار تبدیل می‌کند",
@@ -987,12 +1125,15 @@ export default {
   "models.roles.impactCost": "هزینهٔ برآوردی ۳۰ روز: {current} ← {projected} ({delta})",
   "models.roles.impactLoading": "در حال محاسبهٔ تأثیر…",
   "models.roles.impactNone": "هیچ قابلیت فعالی از این نقش پیروی نمی‌کند. ذخیرهٔ نقش هیچ قابلیتی را روشن نمی‌کند.",
-  "models.roles.impactNoPrice": "هزینهٔ فعلی ۳۰ روز: {current}. برای برآورد تغییر هزینه، قیمت‌ها را در «مدل‌ها» تنظیم کنید.",
+  "models.roles.impactNoPrice":
+    "هزینهٔ فعلی ۳۰ روز: {current}. برای برآورد تغییر هزینه، قیمت‌ها را در «مدل‌ها» تنظیم کنید.",
   "models.roles.impactOverrides": "{count, plural, other {مدل‌های # جایگزینی صریح بدون تغییر می‌مانند.}}",
   "models.roles.impactTitle": "خلاصهٔ تأثیر",
-  "models.roles.lead": "برای هر نقش یک مدل انتخاب کنید. هر قابلیت هوش مصنوعی از نقش خود پیروی می‌کند مگر مدل جایگزین تعیین کنید. تنظیم نقش چیزی را روشن نمی‌کند.",
+  "models.roles.lead":
+    "برای هر نقش یک مدل انتخاب کنید. هر قابلیت هوش مصنوعی از نقش خود پیروی می‌کند مگر مدل جایگزین تعیین کنید. تنظیم نقش چیزی را روشن نمی‌کند.",
   "models.roles.model": "مدل",
-  "models.roles.noConnections": "هنوز به هیچ ارائه‌دهندهٔ مدلی متصل نشده‌اید. پیش از تخصیص مدل به نقش‌ها یک اتصال اضافه کنید.",
+  "models.roles.noConnections":
+    "هنوز به هیچ ارائه‌دهندهٔ مدلی متصل نشده‌اید. پیش از تخصیص مدل به نقش‌ها یک اتصال اضافه کنید.",
   "models.roles.noFallback": "هیچ‌کدام",
   "models.roles.overrideBy": "تنظیم‌شده توسط {who}",
   "models.roles.overrideNoReason": "دلیلی ذکر نشده است",
@@ -1000,8 +1141,10 @@ export default {
   "models.roles.overridesOf": "نمایش جایگزینی‌های {role}",
   "models.roles.reasoningEffortBadge": "استدلال: {effort}",
   "models.roles.replayFirst": "ابتدا بازاجرا",
-  "models.roles.replayFirstFailed": "نسخهٔ نامزد v{version} بازاجرا در محیط ایزوله را نگذرانده است ({failed, plural, other {# مورد افت عملکرد}}). پیش از ارتقا موارد ناموفق زیر را بررسی کنید.",
-  "models.roles.replayFirstPassed": "نسخهٔ نامزد v{version} بازاجرا در محیط ایزوله را گذراند (دقت {acc}٪، {intercepted, plural, other {# اثر جانبی شبیه‌سازی شد}}). در زیر بررسی و سپس مستقر یا ارتقا دهید.",
+  "models.roles.replayFirstFailed":
+    "نسخهٔ نامزد v{version} بازاجرا در محیط ایزوله را نگذرانده است ({failed, plural, other {# مورد افت عملکرد}}). پیش از ارتقا موارد ناموفق زیر را بررسی کنید.",
+  "models.roles.replayFirstPassed":
+    "نسخهٔ نامزد v{version} بازاجرا در محیط ایزوله را گذراند (دقت {acc}٪، {intercepted, plural, other {# اثر جانبی شبیه‌سازی شد}}). در زیر بررسی و سپس مستقر یا ارتقا دهید.",
   "models.roles.replaying": "در حال بازاجرا…",
   "models.roles.replayReleaseDescription": "نسخهٔ نامزد برای تغییر {role} به {model}",
   "models.roles.replayReleaseName": "به‌روزرسانی {role}",
@@ -1033,7 +1176,8 @@ export default {
   "models.setup.boundaries.currentEffect": "مقدار فعلی: {value}",
   "models.setup.boundaries.inherit": "استفاده از پیش‌فرض فضای کاری",
   "models.setup.boundaries.locked": "قفل‌شده با سیاست استقرار: {reason}",
-  "models.setup.boundaries.note": "عامل‌ها آماده‌سازی می‌کنند و پیشنهاد می‌دهند. اقدام‌های مستقل به‌طور پیش‌فرض به‌صورت تغییرات در انتظار بازبینی می‌مانند.",
+  "models.setup.boundaries.note":
+    "عامل‌ها آماده‌سازی می‌کنند و پیشنهاد می‌دهند. اقدام‌های مستقل به‌طور پیش‌فرض به‌صورت تغییرات در انتظار بازبینی می‌مانند.",
   "models.setup.boundaries.personalSkills.false": "فقط مهارت‌های سازمان — مهارت‌های شخصی غیرفعال‌اند",
   "models.setup.boundaries.personalSkills.label": "مهارت‌های شخصی ساخته‌شده توسط اعضا",
   "models.setup.boundaries.personalSkills.true": "مجاز — اعضا می‌توانند مهارت شخصی بسازند و از آن استفاده کنند",
@@ -1045,9 +1189,11 @@ export default {
   "models.setup.confirm": "فعال کردن قابلیت‌های انتخاب‌شده",
   "models.setup.confirmMain": "تأیید مدل اصلی",
   "models.setup.connect": "اتصال",
-  "models.setup.connection.description": "کلید ارائه‌دهنده یا مدل محلی دارید؟ در پایین متصل شوید. اتصال فقط پس از پاسخ مدل ذخیره می‌شود.",
+  "models.setup.connection.description":
+    "کلید ارائه‌دهنده یا مدل محلی دارید؟ در پایین متصل شوید. اتصال فقط پس از پاسخ مدل ذخیره می‌شود.",
   "models.setup.connection.meanwhile": "عامل‌ها نمی‌توانند پاسخ دهند و فعال‌سازی هیچ‌یک از قابلیت‌های هوش مصنوعی ممکن نیست.",
-  "models.setup.connection.optionalNote": "بدون هوش مصنوعی هم می‌توانید از فضای کاری استفاده کنید و نمونه‌های صنایع را ببینید. برای افزودن دستیار در آینده به «کنسول مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی» بروید.",
+  "models.setup.connection.optionalNote":
+    "بدون هوش مصنوعی هم می‌توانید از فضای کاری استفاده کنید و نمونه‌های صنایع را ببینید. برای افزودن دستیار در آینده به «کنسول مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی» بروید.",
   "models.setup.connection.skip": "فعلاً از راه‌اندازی هوش مصنوعی بگذرید",
   "models.setup.connection.title": "مدل آماده به کار",
   "models.setup.fast": "مدل سریع (اختیاری)",
@@ -1059,19 +1205,23 @@ export default {
   "models.setup.features.clear": "پاک کردن",
   "models.setup.features.clearGroup": "لغو انتخاب در {group}",
   "models.setup.features.confirm": "{count, plural, other {فعال کردن # قابلیت}}",
-  "models.setup.features.description": "قابلیت‌های پیشنهادی و داده‌هایی را که می‌فرستند بررسی کنید. پس از تأیید، اعضا می‌توانند از آن‌ها استفاده کنند. میکروفون‌ها تا زمان استفاده در تماس خاموش می‌مانند. مجموعهٔ پیشنهادی را برگزینید یا قابلیت‌ها را جداگانه انتخاب کنید.",
+  "models.setup.features.description":
+    "قابلیت‌های پیشنهادی و داده‌هایی را که می‌فرستند بررسی کنید. پس از تأیید، اعضا می‌توانند از آن‌ها استفاده کنند. میکروفون‌ها تا زمان استفاده در تماس خاموش می‌مانند. مجموعهٔ پیشنهادی را برگزینید یا قابلیت‌ها را جداگانه انتخاب کنید.",
   "models.setup.features.followsRole": "پیرو {role} ‏({model})",
   "models.setup.features.groupBackground": "قابلیت‌های خودکار پس‌زمینه",
-  "models.setup.features.groupBackgroundHint": "طبق زمان‌بندی یا رویدادها خودکار اجرا می‌شوند. هرگز از پیش انتخاب نمی‌شوند. پیش از فعال‌سازی داده‌های ارسالی هر قابلیت را بررسی کنید.",
+  "models.setup.features.groupBackgroundHint":
+    "طبق زمان‌بندی یا رویدادها خودکار اجرا می‌شوند. هرگز از پیش انتخاب نمی‌شوند. پیش از فعال‌سازی داده‌های ارسالی هر قابلیت را بررسی کنید.",
   "models.setup.features.groupOnDemand": "قابلیت‌های هوش مصنوعی درخواستی",
   "models.setup.features.groupOnDemandHint": "فقط با درخواست صریح عضو یا برنامه اجرا می‌شوند.",
   "models.setup.features.itself": "خودکار اجرا می‌شود و {sends} را می‌فرستد. هرگز از پیش انتخاب نمی‌شود.",
   "models.setup.features.meanwhile": "هیچ قابلیتی از هوش مصنوعی فعال نیست.",
-  "models.setup.features.missingCapabilities": "نیاز به {needs} دارد (مدل فعلی {model} برای نقش {role} آن را اعلام نکرده است)",
+  "models.setup.features.missingCapabilities":
+    "نیاز به {needs} دارد (مدل فعلی {model} برای نقش {role} آن را اعلام نکرده است)",
   "models.setup.features.missingRole": "مدلی برای نقش {role} لازم است",
   "models.setup.features.model": "از {model} استفاده می‌کند",
   "models.setup.features.noModel": "هنوز مدل مناسبی وجود ندارد",
-  "models.setup.features.noneReady": "با مدل‌های کنونی هنوز قابلیت هوش مصنوعی دیگری آماده نیست. می‌توانید ادامه دهید و بعداً در «کنسول مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی» قابلیت‌ها را روشن کنید.",
+  "models.setup.features.noneReady":
+    "با مدل‌های کنونی هنوز قابلیت هوش مصنوعی دیگری آماده نیست. می‌توانید ادامه دهید و بعداً در «کنسول مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی» قابلیت‌ها را روشن کنید.",
   "models.setup.features.selectAll": "انتخاب همه",
   "models.setup.features.selectAllGroup": "انتخاب همه در {group}",
   "models.setup.features.selectedCount": "{selected} از {ready} مورد آماده انتخاب شده است",
@@ -1081,25 +1231,32 @@ export default {
   "models.setup.keyHint": "در سرور به‌صورت رمزگذاری‌شده نگهداری می‌شود و دیگر نمایش داده نمی‌شود.",
   "models.setup.keyOptional": "کلید API، در صورت نیاز",
   "models.setup.later": "بعداً",
-  "models.setup.lead": "داده‌های ارسالی هر قابلیت را بررسی کنید. می‌توانید پیشنهادها را فعال کنید یا خودتان انتخاب کنید. قابلیت‌های پس‌زمینه در ابتدا انتخاب نشده‌اند.",
+  "models.setup.lead":
+    "داده‌های ارسالی هر قابلیت را بررسی کنید. می‌توانید پیشنهادها را فعال کنید یا خودتان انتخاب کنید. قابلیت‌های پس‌زمینه در ابتدا انتخاب نشده‌اند.",
   "models.setup.main": "مدل اصلی",
   "models.setup.mainHint": "برای گفتگو با Copilot، کمک به نگارش، تحلیل عمیق و صورت‌جلسه‌ها استفاده می‌شود.",
-  "models.setup.mainLead": "پیشنهادی از {connection}. قابلیت‌ها پس از روشن شدن از این مدل استفاده می‌کنند. تأیید مدل چیزی را روشن نمی‌کند.",
+  "models.setup.mainLead":
+    "پیشنهادی از {connection}. قابلیت‌ها پس از روشن شدن از این مدل استفاده می‌کنند. تأیید مدل چیزی را روشن نمی‌کند.",
   "models.setup.mainTitle": "مدل اصلی",
-  "models.setup.moreLead": "پیش از تأیید، مدل‌های پیشنهادی را بررسی کنید. برای تغییر آن‌ها و تعیین جایگزین به «کنسول مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی» بروید.",
+  "models.setup.moreLead":
+    "پیش از تأیید، مدل‌های پیشنهادی را بررسی کنید. برای تغییر آن‌ها و تعیین جایگزین به «کنسول مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی» بروید.",
   "models.setup.nextFeatures": "ذخیرهٔ نقش‌ها و ادامه",
   "models.setup.none": "فعلاً هیچ‌کدام",
-  "models.setup.offer": "افزودن اتصال هیچ قابلیت هوش مصنوعی را روشن نمی‌کند. در راه‌اندازی سریع قابلیت‌های مورد نظر و مدل‌هایشان را انتخاب کنید.",
+  "models.setup.offer":
+    "افزودن اتصال هیچ قابلیت هوش مصنوعی را روشن نمی‌کند. در راه‌اندازی سریع قابلیت‌های مورد نظر و مدل‌هایشان را انتخاب کنید.",
   "models.setup.open": "راه‌اندازی سریع",
   "models.setup.provider": "ارائه‌دهنده",
   "models.setup.reasoningEffort": "میزان استدلال",
-  "models.setup.reasoningEffortHint": "عمق فکر کردن مدل پیش از پاسخ را تعیین می‌کند. بعداً می‌توانید آن را برای هر نقش در «کنسول مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی» تغییر دهید.",
-  "models.setup.recommendations.allowRecording": "به میزبان‌های مجاز در همهٔ سازمان‌ها اجازهٔ ضبط جلسه بدهید. این تنظیم جداگانهٔ استقرار، ضبط را به‌طور خودکار شروع نمی‌کند.",
+  "models.setup.reasoningEffortHint":
+    "عمق فکر کردن مدل پیش از پاسخ را تعیین می‌کند. بعداً می‌توانید آن را برای هر نقش در «کنسول مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی» تغییر دهید.",
+  "models.setup.recommendations.allowRecording":
+    "به میزبان‌های مجاز در همهٔ سازمان‌ها اجازهٔ ضبط جلسه بدهید. این تنظیم جداگانهٔ استقرار، ضبط را به‌طور خودکار شروع نمی‌کند.",
   "models.setup.recommendations.data": "این قابلیت‌ها می‌توانند این داده‌ها را به {models} بفرستند: {data}.",
   "models.setup.recommendations.done": "قابلیت‌های پیشنهادی فعال شدند.",
   "models.setup.recommendations.enable": "فعال‌سازی قابلیت‌های پیشنهادی",
   "models.setup.recommendations.list": "پیشنهادها برای سازمان شما: {names}.",
-  "models.setup.recommendations.meetings": "رونویسی و تهیهٔ صورت‌جلسه می‌تواند بنا به درخواست یا بر اساس سیاست‌های فعلی خودکارسازی انجام شود. تنظیمات ضبط خودکار تغییر نمی‌کند.",
+  "models.setup.recommendations.meetings":
+    "رونویسی و تهیهٔ صورت‌جلسه می‌تواند بنا به درخواست یا بر اساس سیاست‌های فعلی خودکارسازی انجام شود. تنظیمات ضبط خودکار تغییر نمی‌کند.",
   "models.setup.rolesLead": "ابتدا مدل‌های نقش‌های سازمان را انتخاب کنید. تنظیم نقش‌ها هیچ قابلیتی را روشن نمی‌کند.",
   "models.setup.scope.deployment": "تنظیم استقرار · برای کل فضای کاری",
   "models.setup.scope.organization": "تنظیم سازمان · برای همهٔ اعضا",
@@ -1107,25 +1264,30 @@ export default {
   "models.setup.speech.connectDedicated": "اتصال به ارائه‌دهندهٔ تخصصی گفتار",
   "models.setup.speech.continue": "ادامه",
   "models.setup.speech.customModelId": "شناسهٔ مدل رونویسی سفارشی",
-  "models.setup.speech.customModelIdHint": "شناسهٔ یکی از مدل‌های رونویسی پشتیبانی‌شده در نقطهٔ پایانی ‎/audio/transcriptions‎ این ارائه‌دهنده را وارد کنید.",
-  "models.setup.speech.description": "گفتار ورودی و صداهای ضبط‌شده جلسه را به متن تبدیل کنید. مدلی را از یک اتصال موجود انتخاب کنید یا ارائه‌دهنده تخصصی تبدیل گفتار به متن را متصل کنید. بعداً نیز می‌توانید این کار را انجام دهید.",
+  "models.setup.speech.customModelIdHint":
+    "شناسهٔ یکی از مدل‌های رونویسی پشتیبانی‌شده در نقطهٔ پایانی ‎/audio/transcriptions‎ این ارائه‌دهنده را وارد کنید.",
+  "models.setup.speech.description":
+    "گفتار ورودی و صداهای ضبط‌شده جلسه را به متن تبدیل کنید. مدلی را از یک اتصال موجود انتخاب کنید یا ارائه‌دهنده تخصصی تبدیل گفتار به متن را متصل کنید. بعداً نیز می‌توانید این کار را انجام دهید.",
   "models.setup.speech.meanwhile": "ورودی صوتی در دسترس نیست و پیامی درباره نیاز به مدل گفتار نمایش داده می‌شود.",
   "models.setup.speech.model": "مدل تبدیل گفتار به متن",
   "models.setup.speech.modelAuto": "تشخیص خودکار از ارائه‌دهنده",
   "models.setup.speech.modelChoice": "مدل رونویسی",
-  "models.setup.speech.modelChoiceHint": "مدلی داخلی از این ارائه‌دهنده انتخاب کنید، از تشخیص خودکار در فهرست مدل‌ها استفاده کنید یا شناسهٔ مدل سفارشی را وارد کنید.",
+  "models.setup.speech.modelChoiceHint":
+    "مدلی داخلی از این ارائه‌دهنده انتخاب کنید، از تشخیص خودکار در فهرست مدل‌ها استفاده کنید یا شناسهٔ مدل سفارشی را وارد کنید.",
   "models.setup.speech.modelCustomOption": "شناسهٔ مدل سفارشی…",
   "models.setup.speech.modelIdPlaceholder": "مانند whisper-large-v3-turbo،‏ gpt-4o-mini-transcribe یا qwen3-asr-flash",
   "models.setup.speech.modelOption": "{id} — {note}",
   "models.setup.speech.modelRecommended": "{id} (پیشنهادی) — {note}",
-  "models.setup.speech.none": "هیچ‌کدام از اتصال‌های کنونی مدل گفتار به نوشتار ندارند. برای نمونه DeepSeek و Anthropic مسیر ‎/audio/transcriptions‎ را ارائه نمی‌دهند. در زیر به ارائه‌دهندهٔ تخصصی گفتار متصل شوید یا این کار را به بعد موکول کنید.",
+  "models.setup.speech.none":
+    "هیچ‌کدام از اتصال‌های کنونی مدل گفتار به نوشتار ندارند. برای نمونه DeepSeek و Anthropic مسیر ‎/audio/transcriptions‎ را ارائه نمی‌دهند. در زیر به ارائه‌دهندهٔ تخصصی گفتار متصل شوید یا این کار را به بعد موکول کنید.",
   "models.setup.speech.probing": "در حال آزمایش ‎/audio/transcriptions‎ با ۰٫۵ ثانیه سکوت پیش از ذخیره…",
   "models.setup.speech.provider": "ارائه‌دهندهٔ گفتار به نوشتار",
   "models.setup.speech.testAndConnect": "تأیید و اتصال",
   "models.setup.speech.testing": "در حال بررسی رونویسی…",
   "models.setup.speech.title": "مدل تبدیل گفتار به متن",
   "models.setup.speech.useExisting": "انتخاب از اتصال‌های موجود",
-  "models.setup.speech.verifiedDetail": "مدل {model} در {connection} ظرف {ms} میلی‌ثانیه به آزمایش زندهٔ رونویسی پاسخ داد و برای ورودی صوتی و رونویسی جلسه تنظیم شد.",
+  "models.setup.speech.verifiedDetail":
+    "مدل {model} در {connection} ظرف {ms} میلی‌ثانیه به آزمایش زندهٔ رونویسی پاسخ داد و برای ورودی صوتی و رونویسی جلسه تنظیم شد.",
   "models.setup.speech.verifiedTitle": "مدل گفتار به نوشتار تأیید شد",
   "models.setup.stepFeatures": "مرحلهٔ ۲ از ۲: انتخاب قابلیت‌ها",
   "models.setup.stepRoles": "مرحلهٔ ۱ از ۲: تأیید مدل‌ها",
@@ -1135,15 +1297,19 @@ export default {
   "models.setup.tts.address": "نشانی API نوشتار به گفتار",
   "models.setup.tts.connectOption": "اتصال به ارائه‌دهندهٔ نوشتار به گفتار…",
   "models.setup.tts.customModelId": "شناسهٔ مدل نوشتار به گفتار سفارشی",
-  "models.setup.tts.customModelIdHint": "شناسهٔ یکی از مدل‌های نوشتار به گفتار پشتیبانی‌شده از سوی این ارائه‌دهنده را وارد کنید.",
-  "models.setup.tts.description": "اختیاری است. برای بلندخوانی، ترجمهٔ شفاهی جلسه و صدای عامل‌ها استفاده می‌شود. برای رد کردن تولید گفتار «هیچ‌کدام» را انتخاب کنید.",
+  "models.setup.tts.customModelIdHint":
+    "شناسهٔ یکی از مدل‌های نوشتار به گفتار پشتیبانی‌شده از سوی این ارائه‌دهنده را وارد کنید.",
+  "models.setup.tts.description":
+    "اختیاری است. برای بلندخوانی، ترجمهٔ شفاهی جلسه و صدای عامل‌ها استفاده می‌شود. برای رد کردن تولید گفتار «هیچ‌کدام» را انتخاب کنید.",
   "models.setup.tts.key": "کلید API نوشتار به گفتار",
   "models.setup.tts.keyOptional": "کلید API نوشتار به گفتار، در صورت نیاز",
   "models.setup.tts.model": "مدل بلندخوانی",
   "models.setup.tts.modelChoice": "مدل نوشتار به گفتار",
-  "models.setup.tts.modelChoiceHint": "مدل بلندخوانی داخلی ارائه‌دهنده را انتخاب کنید، از تشخیص خودکار در فهرست مدل‌ها استفاده کنید یا شناسهٔ مدل سفارشی را وارد کنید.",
+  "models.setup.tts.modelChoiceHint":
+    "مدل بلندخوانی داخلی ارائه‌دهنده را انتخاب کنید، از تشخیص خودکار در فهرست مدل‌ها استفاده کنید یا شناسهٔ مدل سفارشی را وارد کنید.",
   "models.setup.tts.modelIdPlaceholder": "مانند gpt-4o-mini-tts،‏ gemini-3.8-flash-tts یا ‎google/gemini-3.8-flash-tts‎",
-  "models.setup.tts.noneHint": "اتصال‌های کنونی مدل نوشتار به گفتار ندارند. OpenAI،‏ Google Gemini،‏ OpenRouter و سرورهای سازگار با OpenAI از بلندخوانی پشتیبانی می‌کنند. فعلاً رد شوید یا «اتصال به ارائه‌دهندهٔ نوشتار به گفتار…» را در بالا انتخاب کنید.",
+  "models.setup.tts.noneHint":
+    "اتصال‌های کنونی مدل نوشتار به گفتار ندارند. OpenAI،‏ Google Gemini،‏ OpenRouter و سرورهای سازگار با OpenAI از بلندخوانی پشتیبانی می‌کنند. فعلاً رد شوید یا «اتصال به ارائه‌دهندهٔ نوشتار به گفتار…» را در بالا انتخاب کنید.",
   "models.setup.tts.noneOption": "هیچ‌کدام (فعلاً رد شود)",
   "models.setup.tts.probing": "در حال اجرای آزمایش زندهٔ کوتاه نوشتار به گفتار پیش از ذخیره…",
   "models.setup.tts.provider": "ارائه‌دهندهٔ نوشتار به گفتار",
@@ -1153,7 +1319,8 @@ export default {
   "models.setup.tts.testAndConnect": "بررسی و اتصال صدا",
   "models.setup.tts.testing": "در حال بررسی تولید گفتار…",
   "models.setup.tts.title": "بلندخوانی (نوشتار به گفتار)",
-  "models.setup.tts.verifiedDetail": "مدل {model} در {connection} ظرف {ms} میلی‌ثانیه به آزمایش زندهٔ تولید گفتار پاسخ داد و برای بلندخوانی تنظیم شد.",
+  "models.setup.tts.verifiedDetail":
+    "مدل {model} در {connection} ظرف {ms} میلی‌ثانیه به آزمایش زندهٔ تولید گفتار پاسخ داد و برای بلندخوانی تنظیم شد.",
   "models.setup.tts.verifiedTitle": "مدل بلندخوانی تأیید شد",
   "models.state.accepted": "پذیرفته شد",
   "models.state.active": "فعال",
@@ -1185,7 +1352,8 @@ export default {
   "models.state.unavailable": "در دسترس نیست",
   "models.state.unsupported": "هنوز پشتیبانی نمی‌شود",
   "models.suiteDisabledTab.action": "باز کردن بسته‌های قابلیت‌ها",
-  "models.suiteDisabledTab.body": "برای استفاده از داده‌های یادگیری و نسخه‌ها، «عملیات هوش مصنوعی و مجموعه‌داده‌ها» را در کنسول مدیریت › حساب › مجموعه‌های قابلیت‌ها فعال کنید.",
+  "models.suiteDisabledTab.body":
+    "برای استفاده از داده‌های یادگیری و نسخه‌ها، «عملیات هوش مصنوعی و مجموعه‌داده‌ها» را در کنسول مدیریت › حساب › مجموعه‌های قابلیت‌ها فعال کنید.",
   "models.tab.connections": "اتصال‌ها",
   "models.tab.features": "قابلیت‌ها",
   "models.tab.learning": "داده‌های یادگیری",
@@ -1204,7 +1372,8 @@ export default {
   "models.usage.more": "نمایش بیشتر",
   "models.usage.none": "هنوز هیچ مدلی فراخوانی نشده است.",
   "models.usage.outcome": "نتیجه",
-  "models.usage.outside": "عامل‌های خارجی مدل خودشان را دارند و برای سازمان هزینهٔ مدل ندارند. زیر برنامهٔ آن‌ها فقط سرویس‌های فضای کاری فراخوانی‌شده فهرست می‌شود.",
+  "models.usage.outside":
+    "عامل‌های خارجی مدل خودشان را دارند و برای سازمان هزینهٔ مدل ندارند. زیر برنامهٔ آن‌ها فقط سرویس‌های فضای کاری فراخوانی‌شده فهرست می‌شود.",
   "models.usage.refresh": "تازه‌سازی",
   "models.usage.seconds": "{seconds} ثانیه",
   "models.usage.through": "از طریق {app}",
@@ -1221,5 +1390,5 @@ export default {
   "models.uses.removeFallback": "حذف مدل جایگزین {model}",
   "models.uses.status": "وضعیت",
   "models.uses.turn": "استفاده از هوش مصنوعی برای «{use}»",
-  "models.uses.use": "کاربرد"
+  "models.uses.use": "کاربرد",
 };

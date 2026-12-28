@@ -226,14 +226,27 @@ export const pendingChangeProvenanceSchema: JsonSchema = {
   additionalProperties: false,
   required: ["triggerKind", "outsideOrg", "suggestedByContent"],
   properties: {
-    triggerKind: { type: "string", enum: [...pendingChangeTriggerKinds], description: "What initiated this change: person, schedule, routine, flow, or content." },
-    sourceKind: { type: "string", description: "Optional triggering source type such as mail.message, chat.message, drive.file, or web." },
+    triggerKind: {
+      type: "string",
+      enum: [...pendingChangeTriggerKinds],
+      description: "What initiated this change: person, schedule, routine, flow, or content.",
+    },
+    sourceKind: {
+      type: "string",
+      description: "Optional triggering source type such as mail.message, chat.message, drive.file, or web.",
+    },
     sourceId: { type: "string", description: "Identifier of the triggering source when present." },
     sourceLabel: { type: "string", description: "Human-readable label for the triggering source." },
     outsideOrg: { type: "boolean", description: "True when the triggering source came from outside the organization." },
-    suggestedByContent: { type: "boolean", description: "True when the proposal was triggered by reading external or untrusted content." },
+    suggestedByContent: {
+      type: "boolean",
+      description: "True when the proposal was triggered by reading external or untrusted content.",
+    },
     modelId: { type: "string", description: "Model identifier that produced the proposed change when known." },
-    provider: { type: "string", description: "Model provider identifier that produced the proposed change when known." },
+    provider: {
+      type: "string",
+      description: "Model provider identifier that produced the proposed change when known.",
+    },
   },
 };
 
@@ -242,8 +255,15 @@ export const pendingChangeComputedFactsSchema: JsonSchema = {
   additionalProperties: false,
   required: ["kind", "summaryLines"],
   properties: {
-    kind: { type: "string", enum: ["document", "request"], description: "Whether these facts describe a document diff or a non-document request." },
-    documentKind: { type: "string", description: "Office document kind such as sheet, doc, smartdoc, slide, base, or board." },
+    kind: {
+      type: "string",
+      enum: ["document", "request"],
+      description: "Whether these facts describe a document diff or a non-document request.",
+    },
+    documentKind: {
+      type: "string",
+      description: "Office document kind such as sheet, doc, smartdoc, slide, base, or board.",
+    },
     cellsChanged: { type: "integer", minimum: 0 },
     cellsAdded: { type: "integer", minimum: 0 },
     cellsRemoved: { type: "integer", minimum: 0 },
@@ -262,14 +282,33 @@ export const pendingChangeComputedFactsSchema: JsonSchema = {
     tablesDeleted: { type: "integer", minimum: 0 },
     formulasChanged: { type: "integer", minimum: 0 },
     capability: { type: "string", description: "Target capability id for a non-document request." },
-    recipients: { type: "array", items: { type: "string" }, description: "Resolved recipients when the action reaches people." },
-    outsideRecipients: { type: "array", items: { type: "string" }, description: "Recipients outside the organization's verified domains." },
+    recipients: {
+      type: "array",
+      items: { type: "string" },
+      description: "Resolved recipients when the action reaches people.",
+    },
+    outsideRecipients: {
+      type: "array",
+      items: { type: "string" },
+      description: "Recipients outside the organization's verified domains.",
+    },
     outsideOrg: { type: "boolean", description: "True when the action reaches outside the organization." },
     amounts: { type: "array", items: { type: "string" }, description: "Monetary amounts detected in the request." },
-    affectedPeopleCount: { type: "integer", minimum: 0, description: "Number of people affected by the proposed action." },
-    reachesExternal: { type: "boolean", description: "True when the proposed action leaves the workspace or organization." },
+    affectedPeopleCount: {
+      type: "integer",
+      minimum: 0,
+      description: "Number of people affected by the proposed action.",
+    },
+    reachesExternal: {
+      type: "boolean",
+      description: "True when the proposed action leaves the workspace or organization.",
+    },
     irreversible: { type: "boolean", description: "True when the action cannot be undone after confirmation." },
-    summaryLines: { type: "array", items: { type: "string" }, description: "System-computed factual bullet lines shown on the card and details view." },
+    summaryLines: {
+      type: "array",
+      items: { type: "string" },
+      description: "System-computed factual bullet lines shown on the card and details view.",
+    },
   },
 };
 
@@ -278,22 +317,52 @@ export const pendingChangeDecisionLabelSchema: JsonSchema = {
   additionalProperties: false,
   required: ["kind", "weight", "recordedAt"],
   properties: {
-    kind: { type: "string", enum: [...pendingChangeDecisionLabelKinds], description: "Training signal category produced by the human decision." },
-    weight: { type: "string", enum: [...pendingChangeDecisionWeights], description: "Signal weight for learning data: highest, high, medium, or low." },
+    kind: {
+      type: "string",
+      enum: [...pendingChangeDecisionLabelKinds],
+      description: "Training signal category produced by the human decision.",
+    },
+    weight: {
+      type: "string",
+      enum: [...pendingChangeDecisionWeights],
+      description: "Signal weight for learning data: highest, high, medium, or low.",
+    },
     learningExcluded: { type: "boolean" },
-    sampledForReview: { type: "boolean", description: "True when a card-only confirmation was selected for sampled human verification." },
-    comparisonOpened: { type: "boolean", description: "True when the person opened the side-by-side comparison before deciding." },
+    sampledForReview: {
+      type: "boolean",
+      description: "True when a card-only confirmation was selected for sampled human verification.",
+    },
+    comparisonOpened: {
+      type: "boolean",
+      description: "True when the person opened the side-by-side comparison before deciding.",
+    },
     detailOpened: { type: "boolean", description: "True when the person opened the details view before deciding." },
-    changesRequestedCount: { type: "integer", minimum: 0, description: "How many revision turns occurred before confirmation." },
+    changesRequestedCount: {
+      type: "integer",
+      minimum: 0,
+      description: "How many revision turns occurred before confirmation.",
+    },
     recordedAt: { type: "number", description: "Timestamp in milliseconds when the decision label was recorded." },
-    knownAt: { type: "number", description: "Workspace clock timestamp in milliseconds representing what the workspace knew when the decision was evaluated." },
+    knownAt: {
+      type: "number",
+      description:
+        "Workspace clock timestamp in milliseconds representing what the workspace knew when the decision was evaluated.",
+    },
   },
 };
 
 export const pendingChangeShownSnapshotSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["summary", "computedFacts", "provenance", "requiresDetailReview", "requireDetailReasons", "canUndo", "capturedAt"],
+  required: [
+    "summary",
+    "computedFacts",
+    "provenance",
+    "requiresDetailReview",
+    "requireDetailReasons",
+    "canUndo",
+    "capturedAt",
+  ],
   properties: {
     summary: { type: "string" },
     computedFacts: pendingChangeComputedFactsSchema,
@@ -312,10 +381,26 @@ export const pendingChangeViewSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   required: [
-    "id", "workspaceId", "ownerUserId", "targetKind", "targetId", "summary", "priority",
-    "computedFacts", "provenance", "requiresDetailReview", "requireDetailReasons",
-    "canUndo", "status", "shownSnapshot", "fingerprint", "storageBytes",
-    "changesRequestedCount", "editedBeforeConfirm", "createdAt", "updatedAt",
+    "id",
+    "workspaceId",
+    "ownerUserId",
+    "targetKind",
+    "targetId",
+    "summary",
+    "priority",
+    "computedFacts",
+    "provenance",
+    "requiresDetailReview",
+    "requireDetailReasons",
+    "canUndo",
+    "status",
+    "shownSnapshot",
+    "fingerprint",
+    "storageBytes",
+    "changesRequestedCount",
+    "editedBeforeConfirm",
+    "createdAt",
+    "updatedAt",
   ],
   properties: {
     id: { type: "string" },
@@ -362,7 +447,17 @@ export const pendingChangeViewSchema: JsonSchema = {
 export const directSecretaryEditViewSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "fileId", "fileKind", "capability", "beforeRevision", "afterRevision", "attributedAs", "canUndo", "createdAt"],
+  required: [
+    "id",
+    "fileId",
+    "fileKind",
+    "capability",
+    "beforeRevision",
+    "afterRevision",
+    "attributedAs",
+    "canUndo",
+    "createdAt",
+  ],
   properties: {
     id: { type: "string" },
     fileId: { type: "string" },
@@ -383,7 +478,17 @@ export const directSecretaryEditViewSchema: JsonSchema = {
 export const promptInjectionFlagViewSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "workspaceId", "sourceKind", "sourceId", "outsideOrg", "matchedRules", "excerptRedacted", "status", "flaggedAt"],
+  required: [
+    "id",
+    "workspaceId",
+    "sourceKind",
+    "sourceId",
+    "outsideOrg",
+    "matchedRules",
+    "excerptRedacted",
+    "status",
+    "flaggedAt",
+  ],
   properties: {
     id: { type: "string" },
     workspaceId: { type: "string" },
@@ -405,9 +510,17 @@ export const worktreeStorageSummarySchema: JsonSchema = {
   additionalProperties: false,
   required: ["totalBytes", "activeCount", "staleCount", "byOwner"],
   properties: {
-    totalBytes: { type: "integer", minimum: 0, description: "Total serialized bytes held by active worktrees in the organization." },
+    totalBytes: {
+      type: "integer",
+      minimum: 0,
+      description: "Total serialized bytes held by active worktrees in the organization.",
+    },
     activeCount: { type: "integer", minimum: 0, description: "Number of active (written or submitted) worktrees." },
-    staleCount: { type: "integer", minimum: 0, description: "Number of active worktrees past the staleness reminder threshold." },
+    staleCount: {
+      type: "integer",
+      minimum: 0,
+      description: "Number of active worktrees past the staleness reminder threshold.",
+    },
     byOwner: {
       type: "array",
       items: {
@@ -442,10 +555,15 @@ export const worktreeStorageSummarySchema: JsonSchema = {
 
 export const pendingChangeEvents: EventDefinition[] = [
   {
-    type: "copilot.pendingchange.referencechanged", version: 1,
+    type: "copilot.pendingchange.referencechanged",
+    version: 1,
     description: "A reviewer added or removed a private reference. Source IDs and text stay private.",
-    data: { type: "object", additionalProperties: false, required: ["change"],
-      properties: { change: { type: "string", enum: ["added", "removed"] } } },
+    data: {
+      type: "object",
+      additionalProperties: false,
+      required: ["change"],
+      properties: { change: { type: "string", enum: ["added", "removed"] } },
+    },
   },
   {
     type: "copilot.pendingchange.created",
@@ -472,7 +590,8 @@ export const pendingChangeEvents: EventDefinition[] = [
     type: "copilot.pendingchange.updated",
     version: 1,
     resource: "copilot.pending_change",
-    description: "A pending change's computed facts, detail-opened state, or staleness synchronization metadata changed.",
+    description:
+      "A pending change's computed facts, detail-opened state, or staleness synchronization metadata changed.",
     data: {
       type: "object",
       additionalProperties: false,
@@ -488,7 +607,8 @@ export const pendingChangeEvents: EventDefinition[] = [
     type: "copilot.pendingchange.confirmed",
     version: 1,
     resource: "copilot.pending_change",
-    description: "A person confirmed a pending change, merging its worktree or approving its underlying confirmation request and recording its decision label.",
+    description:
+      "A person confirmed a pending change, merging its worktree or approving its underlying confirmation request and recording its decision label.",
     data: {
       type: "object",
       additionalProperties: false,
@@ -508,7 +628,8 @@ export const pendingChangeEvents: EventDefinition[] = [
     type: "copilot.pendingchange.changesrequested",
     version: 1,
     resource: "copilot.pending_change",
-    description: "A person asked the agent for revisions on a pending change, keeping the same worktree open for the next draft.",
+    description:
+      "A person asked the agent for revisions on a pending change, keeping the same worktree open for the next draft.",
     data: {
       type: "object",
       additionalProperties: false,
@@ -560,7 +681,8 @@ export const pendingChangeEvents: EventDefinition[] = [
     type: "copilot.injection.flagged",
     version: 1,
     resource: "copilot.injection_flag",
-    description: "The ingestion-time prompt-injection detector flagged an untrusted content source and blocked automated proposals from it until human review.",
+    description:
+      "The ingestion-time prompt-injection detector flagged an untrusted content source and blocked automated proposals from it until human review.",
     data: {
       type: "object",
       additionalProperties: false,
@@ -637,11 +759,17 @@ function extractDocParagraphs(snapshot: unknown): { paragraphs: string[]; tables
   const stream = typeof doc.body?.dataStream === "string" ? doc.body.dataStream : "";
   const cleaned = stream.replace(/\n$/, "");
   const paragraphs = cleaned
-    ? cleaned.split("\r").map((line) => line.replace(/[\u001a\u001b\u001c\u001d]/g, "").trim()).filter((line) => line.length > 0)
+    ? cleaned
+        .split("\r")
+        // oxlint-disable-next-line no-control-regex -- These four document markers delimit ranges in the editor stream.
+        .map((line) => line.replace(/[\u001a\u001b\u001c\u001d]/g, "").trim())
+        .filter((line) => line.length > 0)
     : [];
   const tableCount = Array.isArray(doc.body?.tables)
     ? doc.body!.tables.length
-    : (doc.tableSource && typeof doc.tableSource === "object" ? Object.keys(doc.tableSource).length : 0);
+    : doc.tableSource && typeof doc.tableSource === "object"
+      ? Object.keys(doc.tableSource).length
+      : 0;
   return { paragraphs, tables: tableCount };
 }
 
@@ -681,7 +809,11 @@ export function documentCount(facts: PendingChangeComputedFacts, line: string) {
  * Deterministically computes factual change metrics between two Univer document snapshots on the server.
  * Never relies on LLM summaries — these numbers gate high-impact review and are shown directly to humans.
  */
-export function computeDocumentFacts(kind: string, beforeSnapshot: unknown, afterSnapshot: unknown): PendingChangeComputedFacts {
+export function computeDocumentFacts(
+  kind: string,
+  beforeSnapshot: unknown,
+  afterSnapshot: unknown,
+): PendingChangeComputedFacts {
   if (kind === "sheet") {
     const beforeSheets = ((beforeSnapshot as WorkbookLike | undefined)?.sheets ?? {}) as Record<string, SheetLike>;
     const afterSheets = ((afterSnapshot as WorkbookLike | undefined)?.sheets ?? {}) as Record<string, SheetLike>;
@@ -819,8 +951,14 @@ export function computeDocumentFacts(kind: string, beforeSnapshot: unknown, afte
   }
 
   if (kind === "slide") {
-    const beforePages = ((beforeSnapshot as { pages?: Record<string, unknown> } | undefined)?.pages ?? {}) as Record<string, unknown>;
-    const afterPages = ((afterSnapshot as { pages?: Record<string, unknown> } | undefined)?.pages ?? {}) as Record<string, unknown>;
+    const beforePages = ((beforeSnapshot as { pages?: Record<string, unknown> } | undefined)?.pages ?? {}) as Record<
+      string,
+      unknown
+    >;
+    const afterPages = ((afterSnapshot as { pages?: Record<string, unknown> } | undefined)?.pages ?? {}) as Record<
+      string,
+      unknown
+    >;
     const allIds = new Set([...Object.keys(beforePages), ...Object.keys(afterPages)]);
     let slidesAdded = 0;
     let slidesRemoved = 0;
@@ -937,7 +1075,10 @@ const AMOUNT_SCALE = String.raw`(?:(?:k|mm?|bn?|mn|mio|mln|mld|mrd|tsd|tys|thous
 const AMOUNT_SUM = String.raw`${AMOUNT_NUMBER}(?:\s?${AMOUNT_SCALE}(?:\s?${AMOUNT_NUMBER}\s?${AMOUNT_SCALE})*(?:(?<=[\u767e\u5343\u4edf\u4e07\u842c\u4ebf\u5104\u5146])\d(?=$|[\u5143\u5757\u584a]|\u5de6\u53f3|\u4ee5[\u5185\u5167\u4e0a\u4e0b]|[^\p{L}\p{N}.,]|[.,](?!\d)))?)?`;
 const AMOUNT_UNIT = String.raw`(?:(?:\b[a-z]{1,2})?[$€£¥]|\b(?:USD|EUR|GBP|JPY|CNY|RMB))\s?`;
 // "3 to 5 million" is one range. "3 to 5 people", "500 - 30 days" and "8600 until 2027" are not: their second number has no unit of an amount.
-const AMOUNT_PATTERN = new RegExp(String.raw`${AMOUNT_UNIT}${AMOUNT_SUM}(?:[-\u2013~\uff5e]${AMOUNT_SUM}|\s?(?:[-\u2013~\uff5e\u81f3\u5230]|\bto\b)\s?(?:${AMOUNT_UNIT})?(?!\S+\s[kmb]\b)${AMOUNT_NUMBER}\s?${AMOUNT_SCALE}(?:${AMOUNT_NUMBER}${AMOUNT_SCALE})?(?=$|[^\p{L}\p{N}]|\u5143|\u5757|\u584a|\u5de6\u53f3|\u4ee5|\u4e4b\u95f4|\u4e4b\u9593|\u4e0d\u7b49|\u7684))?`, "giu");
+const AMOUNT_PATTERN = new RegExp(
+  String.raw`${AMOUNT_UNIT}${AMOUNT_SUM}(?:[-\u2013~\uff5e]${AMOUNT_SUM}|\s?(?:[-\u2013~\uff5e\u81f3\u5230]|\bto\b)\s?(?:${AMOUNT_UNIT})?(?!\S+\s[kmb]\b)${AMOUNT_NUMBER}\s?${AMOUNT_SCALE}(?:${AMOUNT_NUMBER}${AMOUNT_SCALE})?(?=$|[^\p{L}\p{N}]|\u5143|\u5757|\u584a|\u5de6\u53f3|\u4ee5|\u4e4b\u95f4|\u4e4b\u9593|\u4e0d\u7b49|\u7684))?`,
+  "giu",
+);
 
 const IRREVERSIBLE_CAPABILITY_PATTERNS = [
   /^mail\.(message|draft)\.(send|reply|forward)$/,
@@ -979,12 +1120,14 @@ function readNumber(written: string): number | undefined {
   const last = marks.at(-1);
   if (!last) return Number(written);
   // The last point or comma begins the decimals when no other mark is like it, and alone when three digits do not follow.
-  const decimal = /[.,]/.test(last) && (marks.length > 1 ? marks.indexOf(last) === marks.length - 1 : groups[1].length !== 3 || groups[0] === "0");
+  const decimal =
+    /[.,]/.test(last) &&
+    (marks.length > 1 ? marks.indexOf(last) === marks.length - 1 : groups[1].length !== 3 || groups[0] === "0");
   // "1.500" and "1 500" are fifteen hundred in one country, and one and a half or two numbers in another.
   if (!decimal && marks.length === 1 && /[. ]/.test(last)) return;
   const whole = decimal ? groups.slice(0, -1) : groups;
   if (new Set(decimal ? marks.slice(0, -1) : marks).size > 1) return;
-  if (whole.length > 1 && (whole[0].length > 3 || whole.slice(1).some(group => group.length !== 3))) return;
+  if (whole.length > 1 && (whole[0].length > 3 || whole.slice(1).some((group) => group.length !== 3))) return;
   return Number(whole.join("") + (decimal ? `.${groups.at(-1)}` : ""));
 }
 
@@ -997,13 +1140,20 @@ export function readAmount(text: string, money: MoneyFormat): string {
 }
 
 // The English lines are part of what is signed and stored, so they stay as they are in every language.
-function requestLines(facts: Omit<PendingChangeComputedFacts, "summaryLines">, money?: MoneyFormat): (RequestFact & { line: string })[] {
+function requestLines(
+  facts: Omit<PendingChangeComputedFacts, "summaryLines">,
+  money?: MoneyFormat,
+): (RequestFact & { line: string })[] {
   const lines: (RequestFact & { line: string })[] = [];
   const { recipients = [], outsideRecipients = [], amounts = [], affectedPeopleCount: count = 0 } = facts;
   if (recipients.length) {
     const names = recipients.slice(0, LISTED_FACTS).join(", ");
     const more = Math.max(0, recipients.length - LISTED_FACTS);
-    lines.push({ key: "recipients", params: { names, more }, line: `Recipients: ${names}${more ? ` (+${more} more)` : ""}` });
+    lines.push({
+      key: "recipients",
+      params: { names, more },
+      line: `Recipients: ${names}${more ? ` (+${more} more)` : ""}`,
+    });
   }
   if (facts.reachesExternal && outsideRecipients.length) {
     const names = outsideRecipients.join(", ");
@@ -1012,7 +1162,8 @@ function requestLines(facts: Omit<PendingChangeComputedFacts, "summaryLines">, m
   if (amounts.length) {
     const listed = amounts.slice(0, LISTED_FACTS);
     lines.push({
-      key: "amounts", params: { amounts: listed.map(text => money ? readAmount(text, money) : text).join(", ") },
+      key: "amounts",
+      params: { amounts: listed.map((text) => (money ? readAmount(text, money) : text)).join(", ") },
       line: `Amounts: ${listed.join(", ")}`,
     });
   }
@@ -1022,9 +1173,13 @@ function requestLines(facts: Omit<PendingChangeComputedFacts, "summaryLines">, m
 }
 
 /** Like documentCount, for a request: only a line backed by the computed fields is matched. */
-export function requestFact(facts: PendingChangeComputedFacts, line: string, money: MoneyFormat): RequestFact | undefined {
+export function requestFact(
+  facts: PendingChangeComputedFacts,
+  line: string,
+  money: MoneyFormat,
+): RequestFact | undefined {
   if (facts.kind !== "request") return;
-  const found = requestLines(facts, money).find(entry => entry.line === line);
+  const found = requestLines(facts, money).find((entry) => entry.line === line);
   return found && { key: found.key, params: found.params };
 }
 
@@ -1039,8 +1194,25 @@ export function computeRequestFacts(input: {
   organizationDomains?: readonly string[];
 }): PendingChangeComputedFacts {
   const recipients = new Set<string>();
-  const rawSources = [input.shown, input.input].filter((v): v is Record<string, unknown> => Boolean(v && typeof v === "object"));
-  const recipientKeys = ["to", "cc", "bcc", "recipients", "recipient", "email", "emails", "attendees", "guests", "target", "shareWith", "address", "addresses", "subject"];
+  const rawSources = [input.shown, input.input].filter((v): v is Record<string, unknown> =>
+    Boolean(v && typeof v === "object"),
+  );
+  const recipientKeys = [
+    "to",
+    "cc",
+    "bcc",
+    "recipients",
+    "recipient",
+    "email",
+    "emails",
+    "attendees",
+    "guests",
+    "target",
+    "shareWith",
+    "address",
+    "addresses",
+    "subject",
+  ];
   for (const obj of rawSources) {
     for (const key of recipientKeys) {
       const value = obj[key];
@@ -1082,11 +1254,14 @@ export function computeRequestFacts(input: {
     return !orgDomains.has(domain);
   });
 
-  const explicitOutside = rawSources.some((obj) => obj.outsideOrg === true || obj.external === true || obj.audience === "anyone" || obj.public === true);
+  const explicitOutside = rawSources.some(
+    (obj) => obj.outsideOrg === true || obj.external === true || obj.audience === "anyone" || obj.public === true,
+  );
   const reachesExternal = input.effect === "external" || explicitOutside || outsideRecipients.length > 0;
-  const irreversible = input.effect === "external"
-    || input.effect === "destructive"
-    || (input.capability ? IRREVERSIBLE_CAPABILITY_PATTERNS.some((re) => re.test(input.capability!)) : false);
+  const irreversible =
+    input.effect === "external" ||
+    input.effect === "destructive" ||
+    (input.capability ? IRREVERSIBLE_CAPABILITY_PATTERNS.some((re) => re.test(input.capability!)) : false);
   const amounts = [...amountSet];
   const affectedPeopleCount = recipientList.length;
 
@@ -1153,7 +1328,10 @@ export function evaluateDetailReviewGate(input: {
 /**
  * Enforces Part N.5 invariant: anything originating from outside the organization NEVER raises a P0/P1 (capped at P2 or lower).
  */
-export function capPriorityForProvenance(priority: PendingChangePriority, provenance: PendingChangeProvenance): PendingChangePriority {
+export function capPriorityForProvenance(
+  priority: PendingChangePriority,
+  provenance: PendingChangeProvenance,
+): PendingChangePriority {
   if (provenance.outsideOrg) {
     if (priority === "P0" || priority === "P1") return "P2";
   }

@@ -7,7 +7,8 @@ export default {
   "contacts.address": "Lignes d’adresse",
   "contacts.admin.allOrg": "Toute l’organisation",
   "contacts.admin.ask": "Demander à mon assistant",
-  "contacts.admin.askPrompt": "Aide-moi à organiser les contacts externes partagés. Demande-moi la liste et qui peut la consulter, vérifie les doublons et montre-moi un aperçu. Attends ma confirmation avant tout ajout.",
+  "contacts.admin.askPrompt":
+    "Aide-moi à organiser les contacts externes partagés. Demande-moi la liste et qui peut la consulter, vérifie les doublons et montre-moi un aperçu. Attends ma confirmation avant tout ajout.",
   "contacts.admin.contacts.external.name": "Contacts",
   "contacts.admin.create": "Ajouter un contact externe",
   "contacts.admin.csv": "Importer un fichier CSV",
@@ -17,15 +18,18 @@ export default {
   "contacts.admin.csvDone": "Contacts ajoutés : {count}. Doublons ignorés : {duplicates}.",
   "contacts.admin.csvFile": "Fichier CSV",
   "contacts.admin.csvInvalid": "Vérifiez les en-têtes CSV, les coordonnées et la taille du fichier, puis réessayez.",
-  "contacts.admin.csvLimit": "Choisissez un fichier CSV Google Contacts ou Outlook de 512 Kio maximum contenant jusqu’à 500 contacts. Vérifiez qui pourra les consulter avant l’importation.",
+  "contacts.admin.csvLimit":
+    "Choisissez un fichier CSV Google Contacts ou Outlook de 512 Kio maximum contenant jusqu’à 500 contacts. Vérifiez qui pourra les consulter avant l’importation.",
   "contacts.admin.csvPreview": "Aperçu de l’importation",
-  "contacts.admin.csvSummary": "À ajouter : {count}. Doublons à ignorer : {duplicates}. L’aperçu affiche cinq entrées au maximum.",
+  "contacts.admin.csvSummary":
+    "À ajouter : {count}. Doublons à ignorer : {duplicates}. L’aperçu affiche cinq entrées au maximum.",
   "contacts.admin.delete": "Supprimer le contact externe",
   "contacts.admin.deleteConfirm": "Supprimer le contact externe partagé « {name} » ?",
   "contacts.admin.deleted": "Contact externe partagé supprimé.",
   "contacts.admin.departments": "Services autorisés à voir le contact (ne rien cocher pour toute l’organisation)",
   "contacts.admin.edit": "Modifier le contact externe",
-  "contacts.admin.lead": "Gérez les contacts externes (fournisseurs, partenaires, clients) disponibles pour toute l’organisation dans PeoplePicker et Contacts.",
+  "contacts.admin.lead":
+    "Gérez les contacts externes (fournisseurs, partenaires, clients) disponibles pour toute l’organisation dans PeoplePicker et Contacts.",
   "contacts.admin.moreContacts": "Charger plus de contacts",
   "contacts.admin.saved": "Contact externe partagé enregistré.",
   "contacts.admin.title": "Contacts externes partagés",
@@ -38,7 +42,8 @@ export default {
   "contacts.cancel": "Annuler",
   "contacts.carddav.copied": "URL copiée",
   "contacts.carddav.copy": "Copier l’URL",
-  "contacts.carddav.lead": "Connectez Contacts d’Apple, Thunderbird ou DAVx⁵ sur Android pour synchroniser vos contacts personnels.",
+  "contacts.carddav.lead":
+    "Connectez Contacts d’Apple, Thunderbird ou DAVx⁵ sur Android pour synchroniser vos contacts personnels.",
   "contacts.carddav.title": "Synchronisation CardDAV",
   "contacts.carddav.url": "URL du serveur CardDAV",
   "contacts.carddavSource": "CardDAV",
@@ -69,7 +74,8 @@ export default {
   "contacts.directory.empty": "Aucun membre trouvé dans l’annuaire",
   "contacts.directory.group": "Groupe",
   "contacts.directory.includeDescendants": "et sous-services",
-  "contacts.directory.restricted": "Votre administrateur a limité la consultation de l’annuaire aux services auxquels vous avez accès.",
+  "contacts.directory.restricted":
+    "Votre administrateur a limité la consultation de l’annuaire aux services auxquels vous avez accès.",
   "contacts.directory.title": "Annuaire",
   "contacts.discard": "Ignorer les modifications",
   "contacts.discardTitle": "Ignorer les modifications non enregistrées ?",
@@ -113,7 +119,8 @@ export default {
   "contacts.importFormatCsv": "Google / Outlook CSV",
   "contacts.importFormatVcard": "vCard (.vcf)",
   "contacts.imported": "Contacts importés : {created}. Déjà présents : {existing}.",
-  "contacts.importedCsv": "Importés depuis le CSV : {created}. Déjà présents : {existing}. Libellés créés : {labelsCreated}.",
+  "contacts.importedCsv":
+    "Importés depuis le CSV : {created}. Déjà présents : {existing}. Libellés créés : {labelsCreated}.",
   "contacts.jobTitle": "Fonction",
   "contacts.keepEditing": "Continuer la modification",
   "contacts.labels.assign": "Libellés",
@@ -132,7 +139,8 @@ export default {
   "contacts.match": "Champs identiques : {fields}",
   "contacts.merge": "Fusionner les contacts",
   "contacts.mergeAll": "Tout fusionner",
-  "contacts.mergeConfirm": "Conserver {name} et y fusionner {duplicate} ? Les coordonnées et les sources des deux contacts seront conservées.",
+  "contacts.mergeConfirm":
+    "Conserver {name} et y fusionner {duplicate} ? Les coordonnées et les sources des deux contacts seront conservées.",
   "contacts.mergeFix.empty": "Aucun contact en double trouvé.",
   "contacts.mergeFix.merge": "Fusionner",
   "contacts.mergeFix.title": "Fusionner et corriger",
@@ -156,7 +164,8 @@ export default {
   "contacts.other.dismissed": "Retiré des autres contacts.",
   "contacts.other.empty": "Aucun autre contact pour le moment",
   "contacts.other.promoted": "Ajouté à vos contacts.",
-  "contacts.other.subtitle": "Personnes à qui vous avez envoyé un e-mail ou une invitation, ou avec qui vous avez partagé des fichiers.",
+  "contacts.other.subtitle":
+    "Personnes à qui vous avez envoyé un e-mail ou une invitation, ou avec qui vous avez partagé des fichiers.",
   "contacts.other.title": "Autres contacts",
   "contacts.otherSource": "Autres contacts",
   "contacts.personal": "Carnet d’adresses personnel",
@@ -165,7 +174,8 @@ export default {
   "contacts.preview": "Afficher la fiche de {name}",
   "contacts.print": "Imprimer",
   "contacts.purge": "Supprimer définitivement",
-  "contacts.purgeConfirm": "Supprimer définitivement les contacts sélectionnés ({count}) ? Cette action est irréversible.",
+  "contacts.purgeConfirm":
+    "Supprimer définitivement les contacts sélectionnés ({count}) ? Cette action est irréversible.",
   "contacts.purged": "Contacts supprimés définitivement.",
   "contacts.quickLookup.label": "Recherche rapide dans tout l’espace de travail",
   "contacts.quickLookup.placeholder": "Accéder à un membre, un contact interne ou externe ou un libellé…",
@@ -195,11 +205,12 @@ export default {
   "contacts.title": "Mes contacts",
   "contacts.titleCompany": "Fonction et entreprise",
   "contacts.trash": "Corbeille",
-  "contacts.trashConfirm": "Placer les contacts sélectionnés ({count}) dans la corbeille ? Vous pourrez les restaurer pendant 30 jours.",
+  "contacts.trashConfirm":
+    "Placer les contacts sélectionnés ({count}) dans la corbeille ? Vous pourrez les restaurer pendant 30 jours.",
   "contacts.trashEmpty": "La corbeille est vide",
   "contacts.unavailable": "Cette action nécessite un service activé et un destinataire joignable.",
   "contacts.undo": "Annuler",
   "contacts.vcard": "vCard importée",
   "contacts.video": "Vidéo",
-  "contacts.year": "Année (facultatif)"
+  "contacts.year": "Année (facultatif)",
 };

@@ -40,7 +40,11 @@ export const messageStyleSettingKeys = {
 
 /** Which preset a style is, or `custom`. */
 export function messageStylePreset(style: MessageStyle): MessageStylePreset | "custom" {
-  return messageStylePresetIds.find(id => messageStyleFields.every(field => messageStylePresets[id][field] === style[field])) ?? "custom";
+  return (
+    messageStylePresetIds.find((id) =>
+      messageStyleFields.every((field) => messageStylePresets[id][field] === style[field]),
+    ) ?? "custom"
+  );
 }
 
 /** Behind a bubble at the end of the line there is no room for a menu. */
@@ -56,7 +60,9 @@ export function changeMessageStyle(style: MessageStyle, change: Partial<MessageS
 /** The text a style is kept as. */
 export function messageStyleText(style: MessageStyle): string {
   const preset = messageStylePreset(style);
-  return preset === "custom" ? JSON.stringify(Object.fromEntries(messageStyleFields.map(field => [field, style[field]]))) : preset;
+  return preset === "custom"
+    ? JSON.stringify(Object.fromEntries(messageStyleFields.map((field) => [field, style[field]])))
+    : preset;
 }
 
 /** The style a kept text stands for, or nothing when it is not one. */
@@ -65,11 +71,17 @@ export function parseMessageStyle(text: unknown): MessageStyle | undefined {
   const id = text.trim();
   if (Object.hasOwn(messageStylePresets, id)) return messageStylePresets[id as MessageStylePreset];
   let given: unknown;
-  try { given = JSON.parse(id); } catch { return undefined; }
+  try {
+    given = JSON.parse(id);
+  } catch {
+    return undefined;
+  }
   if (!given || typeof given !== "object" || Array.isArray(given)) return undefined;
   const fields = given as Record<string, unknown>;
-  if (Object.keys(fields).some(name => !Object.hasOwn(messageStyleOptions, name))) return undefined;
-  const complete = messageStyleFields.every(field => (messageStyleOptions[field] as readonly unknown[]).includes(fields[field]));
+  if (Object.keys(fields).some((name) => !Object.hasOwn(messageStyleOptions, name))) return undefined;
+  const complete = messageStyleFields.every((field) =>
+    (messageStyleOptions[field] as readonly unknown[]).includes(fields[field]),
+  );
   const style = fields as MessageStyle;
   return complete && messageStyleFits(style) ? style : undefined;
 }
@@ -103,7 +115,12 @@ export interface MessageStylePolicyView extends MessageStyleChoice {
   chosen: boolean;
   /** What applies here without one. */
   inherited: MessageStyleChoice;
-  personal: { value: boolean; level: MessageStyleLevel; chosen: boolean; inherited: { value: boolean; level: MessageStyleLevel } };
+  personal: {
+    value: boolean;
+    level: MessageStyleLevel;
+    chosen: boolean;
+    inherited: { value: boolean; level: MessageStyleLevel };
+  };
   /** Set above with a lock, so this place cannot change it. */
   locked?: { level: MessageStyleLevel; reason: string };
 }

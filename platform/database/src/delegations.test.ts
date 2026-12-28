@@ -2,12 +2,14 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { delegationRepositoryContract } from "@open-workspace/identity-server/delegations-testing";
-import { openWorkspaceDatabase, databaseKinds, type WorkspaceDatabase } from "./open.ts";
+import { openWorkspaceDatabase, databaseKinds } from "./open.ts";
+import type { WorkspaceDatabase } from "./open.ts";
 import { removeTestDirectory } from "./testing/directory.ts";
-import { startTestPostgres, type TestPostgres } from "./testing/postgres.ts";
+import { startTestPostgres } from "./testing/postgres.ts";
+import type { TestPostgres } from "./testing/postgres.ts";
 
 for (const engine of databaseKinds) {
-  delegationRepositoryContract(engine, async t => {
+  delegationRepositoryContract(engine, async (t) => {
     const directory = await mkdtemp(join(tmpdir(), "workspace-delegations-"));
     let pg: TestPostgres | undefined;
     let db: WorkspaceDatabase;
@@ -20,7 +22,13 @@ for (const engine of databaseKinds) {
       t.after(() => removeTestDirectory(directory));
     }
     await db.accounts.putUser({ id: "owner", name: "Owner" }, 1);
-    await db.organization.putOrganization({ id: "other", name: "Other", joinPolicy: "invitation", createdAt: 1, createdBy: "owner" });
+    await db.organization.putOrganization({
+      id: "other",
+      name: "Other",
+      joinPolicy: "invitation",
+      createdAt: 1,
+      createdBy: "owner",
+    });
     return db.apps.delegations!;
   });
 }

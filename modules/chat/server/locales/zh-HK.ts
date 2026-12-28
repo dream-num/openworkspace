@@ -7,7 +7,8 @@ export default {
   "chat.agentInactive.title": "請檢視聊天室中不活躍的成員",
   "chat.agentLimit.body": "代理程式已達聊天室主動傳送訊息的上限。其餘問題留待成員回答。",
   "chat.agentLimit.title": "聊天室代理程式已暫停主動回覆",
-  "chat.agentStopped.appointerLeft": "委任 {agent} 的人已離開或不再是管理員，因此 {agent} 已停止在聊天室運作。其他管理員可委任代理程式。",
+  "chat.agentStopped.appointerLeft":
+    "委任 {agent} 的人已離開或不再是管理員，因此 {agent} 已停止在聊天室運作。其他管理員可委任代理程式。",
   "chat.agentStopped.expired": "{agent} 在聊天室的任期已屆滿。管理員可重新委任代理程式。",
   "chat.agentStopped.other": "{agent} 不再於聊天室中執行操作。管理員可重新委任代理程式。",
   "chat.agentStopped.stopped": "{agent} 已停止運作，不再於聊天室中執行操作。管理員可重新委任代理程式。",

@@ -40,10 +40,10 @@ export const EXPORT_IMPORT_PREVIEW_TTL_MS = 24 * 60 * 60 * 1000;
 export const EXPORT_IMPORT_MAX_ACTIVE_PREVIEWS_PER_USER = 5;
 
 export const exportImportSources = ["auto", "google_takeout", "feishu", "dingtalk", "files"] as const;
-export type ExportImportSource = typeof exportImportSources[number];
+export type ExportImportSource = (typeof exportImportSources)[number];
 
 export const exportImportDetectedSources = ["google_takeout", "feishu", "dingtalk", "files"] as const;
-export type ExportImportDetectedSource = typeof exportImportDetectedSources[number];
+export type ExportImportDetectedSource = (typeof exportImportDetectedSources)[number];
 
 export const exportImportStatuses = [
   "preview",
@@ -55,7 +55,7 @@ export const exportImportStatuses = [
   "cancelled",
   "expired",
 ] as const;
-export type ExportImportStatus = typeof exportImportStatuses[number];
+export type ExportImportStatus = (typeof exportImportStatuses)[number];
 
 export const exportImportItemKinds = [
   "drive_file",
@@ -66,19 +66,13 @@ export const exportImportItemKinds = [
   "unsupported",
   "invalid",
 ] as const;
-export type ExportImportItemKind = typeof exportImportItemKinds[number];
+export type ExportImportItemKind = (typeof exportImportItemKinds)[number];
 
-export const exportImportItemStatuses = [
-  "will_import",
-  "will_skip",
-  "succeeded",
-  "skipped",
-  "failed",
-] as const;
-export type ExportImportItemStatus = typeof exportImportItemStatuses[number];
+export const exportImportItemStatuses = ["will_import", "will_skip", "succeeded", "skipped", "failed"] as const;
+export type ExportImportItemStatus = (typeof exportImportItemStatuses)[number];
 
 export const exportImportTargetApps = ["drive", "calendar", "contacts", "none"] as const;
-export type ExportImportTargetApp = typeof exportImportTargetApps[number];
+export type ExportImportTargetApp = (typeof exportImportTargetApps)[number];
 
 export interface ExportImportItem {
   id: string;
@@ -214,17 +208,36 @@ const itemSchema: JsonSchema = {
     index: { type: "integer", minimum: 0, description: "Zero-based item index in the archive." },
     sourcePath: { type: "string", description: "Sanitized relative source path inside the archive or file batch." },
     kind: { type: "string", enum: [...exportImportItemKinds], description: "Detected content classification." },
-    targetApp: { type: "string", enum: [...exportImportTargetApps], description: "Target Open Workspace app, or none when skipped." },
+    targetApp: {
+      type: "string",
+      enum: [...exportImportTargetApps],
+      description: "Target Open Workspace app, or none when skipped.",
+    },
     targetPath: { type: "string", description: "Destination path in Drive or destination label in Calendar/Contacts." },
-    targetKind: { type: "string", description: "Target Drive file kind (doc, sheet, slide, upload) or record type (events, contacts)." },
+    targetKind: {
+      type: "string",
+      description: "Target Drive file kind (doc, sheet, slide, upload) or record type (events, contacts).",
+    },
     mediaType: { type: "string", description: "Detected MIME media type." },
     sizeBytes: { type: "integer", minimum: 0, description: "Uncompressed size in bytes." },
-    estimatedCount: { type: "integer", minimum: 0, description: "Estimated number of files, calendar events, or contacts." },
-    status: { type: "string", enum: [...exportImportItemStatuses], description: "Dry-run plan status or post-execution outcome." },
+    estimatedCount: {
+      type: "integer",
+      minimum: 0,
+      description: "Estimated number of files, calendar events, or contacts.",
+    },
+    status: {
+      type: "string",
+      enum: [...exportImportItemStatuses],
+      description: "Dry-run plan status or post-execution outcome.",
+    },
     reason: { type: "string", description: "Exact explanation when skipped, failed, or partially deduplicated." },
     createdId: { type: "string", description: "Primary created Drive file id or first created event/contact id." },
     createdCount: { type: "integer", minimum: 0, description: "Number of records created during execution." },
-    skippedCount: { type: "integer", minimum: 0, description: "Number of duplicate or excluded records skipped during execution." },
+    skippedCount: {
+      type: "integer",
+      minimum: 0,
+      description: "Number of duplicate or excluded records skipped during execution.",
+    },
     failedCount: { type: "integer", minimum: 0, description: "Number of records that failed during execution." },
   },
 };
@@ -233,9 +246,21 @@ const countsSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   required: [
-    "totalItems", "willImport", "willSkip", "driveFiles", "calendarFiles", "calendarEvents",
-    "contactFiles", "contacts", "chatSkipped", "succeeded", "skipped", "failed",
-    "importedRecords", "skippedRecords", "estimatedDriveBytes",
+    "totalItems",
+    "willImport",
+    "willSkip",
+    "driveFiles",
+    "calendarFiles",
+    "calendarEvents",
+    "contactFiles",
+    "contacts",
+    "chatSkipped",
+    "succeeded",
+    "skipped",
+    "failed",
+    "importedRecords",
+    "skippedRecords",
+    "estimatedDriveBytes",
   ],
   properties: {
     totalItems: { type: "integer", minimum: 0 },
@@ -272,8 +297,18 @@ const jobSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   required: [
-    "id", "workspace", "sourceRequested", "sourceDetected", "archiveName",
-    "status", "requestedBy", "targetUser", "convertOffice", "counts", "warnings", "createdAt",
+    "id",
+    "workspace",
+    "sourceRequested",
+    "sourceDetected",
+    "archiveName",
+    "status",
+    "requestedBy",
+    "targetUser",
+    "convertOffice",
+    "counts",
+    "warnings",
+    "createdAt",
   ],
   properties: {
     id: importIdSchema,
@@ -311,7 +346,8 @@ export const exportImportCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "preview", resource: EXPORT_IMPORT_RESOURCE }],
-    description: "Inspects an uploaded export archive (.zip) or batch of files from Google Takeout, Feishu, DingTalk, or generic folders (.ics, .vcf, .csv, .xlsx, Office and ordinary files) in dry-run mode. Writes zero Drive, Calendar, or Contacts data, enforces zip-slip and zip-bomb limits, checks storage quotas before any write, explicitly skips chat history, and returns a persisted preview plan detailing every item that will import or be skipped with its exact reason. Members preview for themselves; organization administrators may specify targetUserId for an active member.",
+    description:
+      "Inspects an uploaded export archive (.zip) or batch of files from Google Takeout, Feishu, DingTalk, or generic folders (.ics, .vcf, .csv, .xlsx, Office and ordinary files) in dry-run mode. Writes zero Drive, Calendar, or Contacts data, enforces zip-slip and zip-bomb limits, checks storage quotas before any write, explicitly skips chat history, and returns a persisted preview plan detailing every item that will import or be skipped with its exact reason. Members preview for themselves; organization administrators may specify targetUserId for an active member.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -336,16 +372,26 @@ export const exportImportCapabilities = {
           type: "array",
           minItems: 1,
           maxItems: EXPORT_IMPORT_MAX_ENTRIES,
-          description: "Alternative to archiveBase64: an array of individual files with relative paths and base64 content.",
+          description:
+            "Alternative to archiveBase64: an array of individual files with relative paths and base64 content.",
           items: {
             type: "object",
             additionalProperties: false,
             required: ["path", "contentBase64"],
             properties: {
-              path: { type: "string", minLength: 1, maxLength: 500, description: "Relative path of the file (e.g. Docs/Q4.docx or events.ics)." },
+              path: {
+                type: "string",
+                minLength: 1,
+                maxLength: 500,
+                description: "Relative path of the file (e.g. Docs/Q4.docx or events.ics).",
+              },
               contentBase64: { type: "string", description: "Base64-encoded file bytes." },
               mediaType: { type: "string", maxLength: 200, description: "Optional MIME type." },
-              hint: { type: "string", enum: ["auto", "contacts", "calendar", "drive"], description: "Optional routing hint for CSV/XLSX files." },
+              hint: {
+                type: "string",
+                enum: ["auto", "contacts", "calendar", "drive"],
+                description: "Optional routing hint for CSV/XLSX files.",
+              },
             },
           },
         },
@@ -353,19 +399,22 @@ export const exportImportCapabilities = {
           type: "string",
           minLength: 1,
           maxLength: 128,
-          description: "Active organization member user id to import into. Regular members may only target themselves; organization administrators may target any active non-guest member.",
+          description:
+            "Active organization member user id to import into. Regular members may only target themselves; organization administrators may target any active non-guest member.",
         },
         destinationFolderId: {
           type: "string",
           minLength: 1,
           maxLength: 128,
-          description: "Optional existing Drive folder id in the target user's Drive where imported files will be placed.",
+          description:
+            "Optional existing Drive folder id in the target user's Drive where imported files will be placed.",
         },
         destinationFolderName: {
           type: "string",
           minLength: 1,
           maxLength: 200,
-          description: "Optional root folder name to create in the target user's Drive for imported files (ignored if destinationFolderId is provided).",
+          description:
+            "Optional root folder name to create in the target user's Drive for imported files (ignored if destinationFolderId is provided).",
         },
         calendarId: {
           type: "string",
@@ -375,7 +424,8 @@ export const exportImportCapabilities = {
         },
         convertOffice: {
           type: "boolean",
-          description: "Whether to register imported .docx/.xlsx/.pptx files for Open Workspace native Office editors (default true).",
+          description:
+            "Whether to register imported .docx/.xlsx/.pptx files for Open Workspace native Office editors (default true).",
         },
       },
     },
@@ -390,7 +440,8 @@ export const exportImportCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "import", resource: EXPORT_IMPORT_RESOURCE }],
-    description: "Confirms a previously previewed export import job and enqueues it onto the background worker queue for execution into Drive, Calendar, and Contacts. Bound strictly to the previewing actor and workspace with atomic status transition so previews cannot be replayed or hijacked. Enforces storage quotas before every Drive file write and records a full per-item report and audit trail.",
+    description:
+      "Confirms a previously previewed export import job and enqueues it onto the background worker queue for execution into Drive, Calendar, and Contacts. Bound strictly to the previewing actor and workspace with atomic status transition so previews cannot be replayed or hijacked. Enforces storage quotas before every Drive file write and records a full per-item report and audit trail.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -409,7 +460,8 @@ export const exportImportCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: EXPORT_IMPORT_RESOURCE }],
-    description: "Reads one export import job by id, including its dry-run preview plan, live queued/running progress, summary counts, storage quota check, and per-item completion report (succeeded, skipped, failed with exact reasons and created resource ids).",
+    description:
+      "Reads one export import job by id, including its dry-run preview plan, live queued/running progress, summary counts, storage quota check, and per-item completion report (succeeded, skipped, failed with exact reasons and created resource ids).",
     input: {
       type: "object",
       additionalProperties: false,
@@ -428,14 +480,29 @@ export const exportImportCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: EXPORT_IMPORT_RESOURCE }],
-    description: "Lists export import jobs in the caller's organization, newest first, with detected source, target user, status, and item counts. Members see their own import jobs; organization administrators see all organization import jobs and may filter by targetUserId or status.",
+    description:
+      "Lists export import jobs in the caller's organization, newest first, with detected source, target user, status, and item counts. Members see their own import jobs; organization administrators see all organization import jobs and may filter by targetUserId or status.",
     input: {
       type: "object",
       additionalProperties: false,
       properties: {
-        targetUserId: { type: "string", minLength: 1, maxLength: 128, description: "Optional filter by target member user id (organization administrators)." },
-        status: { type: "string", enum: [...exportImportStatuses], description: "Optional filter by import job status." },
-        limit: { type: "integer", minimum: 1, maximum: 200, description: "Maximum number of jobs to return (default 50)." },
+        targetUserId: {
+          type: "string",
+          minLength: 1,
+          maxLength: 128,
+          description: "Optional filter by target member user id (organization administrators).",
+        },
+        status: {
+          type: "string",
+          enum: [...exportImportStatuses],
+          description: "Optional filter by import job status.",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 200,
+          description: "Maximum number of jobs to return (default 50).",
+        },
       },
     },
     output: { type: "array", items: jobSchema },
@@ -449,7 +516,8 @@ export const exportImportCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "cancel", resource: EXPORT_IMPORT_RESOURCE }],
-    description: "Cancels a previewed, queued, or running export import job, stops its background worker task if queued or running, deletes its staged archive payload from temporary storage, and records the cancellation in the organization audit log.",
+    description:
+      "Cancels a previewed, queued, or running export import job, stops its background worker task if queued or running, deletes its staged archive payload from temporary storage, and records the cancellation in the organization audit log.",
     input: {
       type: "object",
       additionalProperties: false,

@@ -1,8 +1,10 @@
-import { useEffect, useRef, type ReactNode } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Avatar } from "@open-workspace/client-core/PersonAvatar";
 import type { ParticipantView } from "@open-workspace/core/call";
-import { MiniCall, type MiniCallProps } from "./MiniCall";
+import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
+import { MiniCall } from "./MiniCall";
+import type { MiniCallProps } from "./MiniCall";
 
 /*
  * The call in picture-in-picture (MC2, RTC-064), following Google Meet's: Back to tab at the top, the people and what
@@ -29,12 +31,22 @@ function TileVideo({ track, mirror }: { track: MediaStreamTrack; mirror?: boolea
     if (!element) return;
     element.srcObject = new MediaStream([track]);
     void element.play().catch(() => {});
-    return () => { element.srcObject = null; };
+    return () => {
+      element.srcObject = null;
+    };
   }, [track]);
-  return <video ref={video} className={mirror ? "mirror" : undefined} muted playsInline autoPlay/>;
+  return <video ref={video} className={mirror ? "mirror" : undefined} muted playsInline autoPlay />;
 }
 
-export function FloatingCall({ agent, micHint, title, tiles, caption, onBack, controls }: {
+export function FloatingCall({
+  agent,
+  micHint,
+  title,
+  tiles,
+  caption,
+  onBack,
+  controls,
+}: {
   agent?: ReactNode;
   micHint?: ReactNode;
   title: string;
@@ -45,20 +57,42 @@ export function FloatingCall({ agent, micHint, title, tiles, caption, onBack, co
   controls: Omit<MiniCallProps, "title" | "back" | "floating">;
 }) {
   const t = useT();
-  return <div className="mc-float" data-testid="floating-call">
-    <header className="mc-float-head">
-      <span className="mc-float-title" title={title}>{title}</span>
-      {agent}
-      <button type="button" className="mc-float-back" onClick={onBack}>{t("meet.float.back")}</button>
-    </header>
-    {micHint}
-    <div className="mc-float-stage">
-      {tiles.map((tile) => <figure key={tile.key} className={`mc-float-tile${tile.speaking ? " speaking" : ""}${tile.presenting ? " presenting" : ""}`} data-participant={tile.name}>
-        {tile.track ? <TileVideo track={tile.track} mirror={tile.mirror}/> : <Avatar user={tile.user ?? { name: tile.name }} size={48} className="mc-float-initial"/>}
-        <figcaption>{tile.presenting ? t("meet.float.presenting", { name: tile.name }) : tile.name}</figcaption>
-      </figure>)}
+  return (
+    <div className="mc-float" data-testid="floating-call">
+      <header className="mc-float-head">
+        <span className="mc-float-title" title={title}>
+          {title}
+        </span>
+        {agent}
+        <button type="button" className="mc-float-back" onClick={onBack}>
+          {t("meet.float.back")}
+        </button>
+      </header>
+      {micHint}
+      <div className="mc-float-stage">
+        {tiles.map((tile) => (
+          <figure
+            key={tile.key}
+            className={`mc-float-tile${tile.speaking ? " speaking" : ""}${tile.presenting ? " presenting" : ""}`}
+            data-participant={tile.name}
+          >
+            {tile.track ? (
+              <TileVideo track={tile.track} mirror={tile.mirror} />
+            ) : (
+              <Avatar user={tile.user ?? { name: tile.name }} size={48} className="mc-float-initial" />
+            )}
+            <figcaption>{tile.presenting ? t("meet.float.presenting", { name: tile.name }) : tile.name}</figcaption>
+          </figure>
+        ))}
+      </div>
+      {caption && (
+        <p className="mc-float-caption">
+          <output>
+            <strong>{caption.name}</strong> {caption.text}
+          </output>
+        </p>
+      )}
+      <MiniCall title={title} floating {...controls} />
     </div>
-    {caption && <p className="mc-float-caption" role="status"><strong>{caption.name}</strong> {caption.text}</p>}
-    <MiniCall title={title} floating {...controls}/>
-  </div>;
+  );
 }

@@ -1,10 +1,12 @@
+import type { RunAttachment } from "@open-workspace/copilot-contracts";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { attachmentReadCapability, type PdfReadResult } from "@open-workspace/core/drive-ai";
+import { attachmentReadCapability } from "@open-workspace/core/drive-ai";
+import type { PdfReadResult } from "@open-workspace/core/drive-ai";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { isContainer } from "@open-workspace/core/files";
-import type { RunAttachment } from "@open-workspace/copilot-contracts";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { StoredRun } from "./repository.ts";
 
@@ -18,12 +20,7 @@ export const MAX_ATTACHMENTS = 10;
 export const MAX_INLINE_IMAGES = 4;
 export const MAX_INLINE_IMAGE_BYTES = 10 * 1024 * 1024;
 
-const RASTER_IMAGE_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/gif",
-]);
+const RASTER_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 
 export interface InlineImagePart {
   type: "image";
@@ -37,7 +34,9 @@ export interface LoadedAttachmentImages {
   omittedReasons: Map<string, string>;
 }
 
-export type AttachmentDocuments = Partial<Pick<Documents, "find" | "capabilities" | "entry" | "bytes" | "uploadFolder" | "findUploadFolder" | "rename">>;
+export type AttachmentDocuments = Partial<
+  Pick<Documents, "find" | "capabilities" | "entry" | "bytes" | "uploadFolder" | "findUploadFolder" | "rename">
+>;
 
 function normalizeMediaType(mediaType?: string): string | undefined {
   const normalized = mediaType?.split(";")[0]?.trim().toLowerCase();
@@ -56,14 +55,21 @@ export { attachmentReadCapability };
 function summaryMaterial(capability: string, output: unknown) {
   if (capability === "office.slide.read") {
     const deck = output as { slides: { number: number; elements: { text?: string }[]; notes?: string }[] };
-    const slides = deck.slides.map(page => ({
-      number: page.number, text: page.elements.map(element => element.text).filter(Boolean), notes: page.notes,
+    const slides = deck.slides.map((page) => ({
+      number: page.number,
+      text: page.elements.map((element) => element.text).filter(Boolean),
+      notes: page.notes,
     }));
-    return slides.some(page => page.text.length || page.notes?.trim()) ? { slides } : undefined;
+    return slides.some((page) => page.text.length || page.notes?.trim()) ? { slides } : undefined;
   }
-  if (capability === "drive.archive.read" && !(output as { entries: { text?: string }[] }).entries.some(entry => entry.text?.trim())) return undefined;
+  if (
+    capability === "drive.archive.read" &&
+    !(output as { entries: { text?: string }[] }).entries.some((entry) => entry.text?.trim())
+  )
+    return undefined;
   if (capability === "drive.image.read" && !(output as { text: string }).text.trim()) return undefined;
-  if (capability === "drive.pdf.read" && !(output as PdfReadResult).pages.some(page => page.text.trim())) return undefined;
+  if (capability === "drive.pdf.read" && !(output as PdfReadResult).pages.some((page) => page.text.trim()))
+    return undefined;
   if (typeof output === "string" && !output.trim()) return undefined;
   return output;
 }
@@ -76,8 +82,12 @@ export function selectedAttachment(file: RunAttachment) {
   return {
     read: { capability, input },
     omitReadSummary: true,
-    material(output: unknown) { return summaryMaterial(capability, output); },
-    allows(entry: CatalogEntry) { return entry.id === capability; },
+    material(output: unknown) {
+      return summaryMaterial(capability, output);
+    },
+    allows(entry: CatalogEntry) {
+      return entry.id === capability;
+    },
     check(id: string, given: Record<string, unknown>): Record<string, unknown> {
       if (id !== capability || given.id !== file.id || Object.keys(given).length !== 1) {
         throw new WorkspaceError("forbidden", "This summary can read only the attached file.");
@@ -98,21 +108,37 @@ export function recordAttachments(record: Pick<StoredRun, "context">): RunAttach
 export const UNTITLED_FOLDER = "New conversation";
 
 /** A conversation as its uploads' folder is named after it: without a title where its first turn is still to come. */
-export interface UploadConversation { id: string; title?: string }
+export interface UploadConversation {
+  id: string;
+  title?: string;
+}
 
 /** A title as a folder's name, by the rule Drive names upload folders with (modules/drive/server/sending.ts). */
-const asName = (title: string | undefined) => (title ?? "").replace(/[\u0000-\u001f\u007f/\\]+/g, " ").replace(/\s+/g, " ").trim();
+const asName = (title: string | undefined) =>
+  (title ?? "")
+    .replace(/(?:[^\x20-\x7e\u0080-\uffff]|[/\\])+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 /**
  * The folder of the caller's Drive where files uploaded for a conversation with Copilot are kept, `Copilot/<its title>`
  * (decision 0093, point 6), found again by the conversation wherever the person moved it and
  * whatever they called it. They are the person's files: Copilot never removes them, also when the conversation goes.
  */
-export async function uploadFolderOf(documents: AttachmentDocuments | undefined, context: ExecutionContext, conversation: UploadConversation): Promise<string> {
+export async function uploadFolderOf(
+  documents: AttachmentDocuments | undefined,
+  context: ExecutionContext,
+  conversation: UploadConversation,
+): Promise<string> {
   if (!documents?.uploadFolder) {
     throw new WorkspaceError("unsupported", "Uploading files to Copilot needs Drive, which this server does not run.");
   }
-  const { folder } = await documents.uploadFolder(callerOf(context), { app: "copilot", place: conversation.id, appName: "Copilot", placeName: asName(conversation.title) || UNTITLED_FOLDER });
+  const { folder } = await documents.uploadFolder(callerOf(context), {
+    app: "copilot",
+    place: conversation.id,
+    appName: "Copilot",
+    placeName: asName(conversation.title) || UNTITLED_FOLDER,
+  });
   if (conversation.title) await nameFolder(documents, context, folder, conversation.title);
   return folder;
 }
@@ -126,7 +152,12 @@ async function nameFolder(documents: AttachmentDocuments, context: ExecutionCont
 }
 
 /** Once a first turn gave the conversation its title: the folder its attachments were uploaded to takes it. */
-export async function titleUploads(documents: AttachmentDocuments | undefined, context: ExecutionContext, conversation: Required<UploadConversation>, fileIds: readonly string[]): Promise<void> {
+export async function titleUploads(
+  documents: AttachmentDocuments | undefined,
+  context: ExecutionContext,
+  conversation: Required<UploadConversation>,
+  fileIds: readonly string[],
+): Promise<void> {
   if (!documents?.find || !documents.findUploadFolder) return;
   const folder = await documents.findUploadFolder(callerOf(context), { app: "copilot", place: conversation.id });
   if (!folder) return;
@@ -180,7 +211,10 @@ export async function resolveTurnAttachments(
       throw new WorkspaceError("not_found", `Attached file ${id} was not found or is in Trash.`);
     }
     if (isContainer(file.kind)) {
-      throw new WorkspaceError("invalid_input", `"${file.name}" is a folder and cannot be attached. Attach individual files instead.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `"${file.name}" is a folder and cannot be attached. Attach individual files instead.`,
+      );
     }
     if (file.protected === true) {
       throw new WorkspaceError(
@@ -219,27 +253,33 @@ export async function enrichRunAttachments(
 ): Promise<RunAttachment[]> {
   if (!attachments.length || !documents?.find) return attachments.map((att) => ({ ...att }));
   const caller = callerOf(context);
-  return Promise.all(attachments.map(async (att): Promise<RunAttachment> => {
-    try {
-      const file = await documents.find!(caller, att.id);
-      if (file) {
-        if (file.protected === true) return { ...att, name: file.name, state: "restricted" };
-        return { ...att, name: file.name, state: "ok" };
+  return Promise.all(
+    attachments.map(async (att): Promise<RunAttachment> => {
+      try {
+        const file = await documents.find!(caller, att.id);
+        if (file) {
+          if (file.protected === true) return { ...att, name: file.name, state: "restricted" };
+          return { ...att, name: file.name, state: "ok" };
+        }
+        if (documents.entry) {
+          const entry = await documents.entry(context.workspace, att.id);
+          if (!entry) return { ...att, state: "deleted" };
+          if (entry.inTrash || entry.trashedAt !== undefined) return { ...att, state: "trashed" };
+          return { ...att, state: "restricted" };
+        }
+        return { ...att, state: "deleted" };
+      } catch {
+        return { ...att };
       }
-      if (documents.entry) {
-        const entry = await documents.entry(context.workspace, att.id);
-        if (!entry) return { ...att, state: "deleted" };
-        if (entry.inTrash || entry.trashedAt !== undefined) return { ...att, state: "trashed" };
-        return { ...att, state: "restricted" };
-      }
-      return { ...att, state: "deleted" };
-    } catch {
-      return { ...att };
-    }
-  }));
+    }),
+  );
 }
 
-async function readBlobBounded(blobs: Pick<BlobStorage, "read">, key: string, maxBytes: number): Promise<Buffer | undefined> {
+async function readBlobBounded(
+  blobs: Pick<BlobStorage, "read">,
+  key: string,
+  maxBytes: number,
+): Promise<Buffer | undefined> {
   const stream = await blobs.read(key);
   const chunks: Buffer[] = [];
   let total = 0;
@@ -276,7 +316,10 @@ export async function loadAttachmentImages(
   for (const att of attachments) {
     if (att.kind !== "upload" || !isRasterImageType(att.mediaType)) continue;
     if (!supportsImages) {
-      omittedReasons.set(att.id, "The active chat model does not accept image input; this image could not be viewed directly.");
+      omittedReasons.set(
+        att.id,
+        "The active chat model does not accept image input; this image could not be viewed directly.",
+      );
       continue;
     }
     if (images.length >= MAX_INLINE_IMAGES) {
@@ -284,7 +327,10 @@ export async function loadAttachmentImages(
       continue;
     }
     if (att.size !== undefined && att.size > MAX_INLINE_IMAGE_BYTES) {
-      omittedReasons.set(att.id, `Image exceeds the ${Math.floor(MAX_INLINE_IMAGE_BYTES / (1024 * 1024))} MB inline image limit.`);
+      omittedReasons.set(
+        att.id,
+        `Image exceeds the ${Math.floor(MAX_INLINE_IMAGE_BYTES / (1024 * 1024))} MB inline image limit.`,
+      );
       continue;
     }
     if (!deps.documents?.bytes || !deps.blobs) {
@@ -302,12 +348,18 @@ export async function loadAttachmentImages(
       continue;
     }
     if (bytesInfo.size !== undefined && bytesInfo.size > MAX_INLINE_IMAGE_BYTES) {
-      omittedReasons.set(att.id, `Image exceeds the ${Math.floor(MAX_INLINE_IMAGE_BYTES / (1024 * 1024))} MB inline image limit.`);
+      omittedReasons.set(
+        att.id,
+        `Image exceeds the ${Math.floor(MAX_INLINE_IMAGE_BYTES / (1024 * 1024))} MB inline image limit.`,
+      );
       continue;
     }
     const buf = await readBlobBounded(deps.blobs, bytesInfo.key, MAX_INLINE_IMAGE_BYTES).catch(() => undefined);
     if (!buf) {
-      omittedReasons.set(att.id, `Image exceeds the ${Math.floor(MAX_INLINE_IMAGE_BYTES / (1024 * 1024))} MB inline image limit or could not be read.`);
+      omittedReasons.set(
+        att.id,
+        `Image exceeds the ${Math.floor(MAX_INLINE_IMAGE_BYTES / (1024 * 1024))} MB inline image limit or could not be read.`,
+      );
       continue;
     }
     images.push({ type: "image", data: buf.toString("base64"), mimeType: resolvedType });

@@ -1,4 +1,5 @@
-import { ink, notes, paper, type Surface } from "./board-surface.ts";
+import { ink, notes, paper } from "./board-surface.ts";
+import type { Surface } from "./board-surface.ts";
 import type { BoardTexts } from "./board-texts.ts";
 
 export function journey(s: Surface, { journey: t }: BoardTexts) {
@@ -20,7 +21,8 @@ export function journey(s: Surface, { journey: t }: BoardTexts) {
   }
   stages.forEach(([name, detail, ask], i) => {
     const [line1, line2] = detail.split("\n");
-    const x = 36 + i * 184, y = i % 2 ? 369 : 265;
+    const x = 36 + i * 184,
+      y = i % 2 ? 369 : 265;
     const color = colors[i];
     box(x + 20, y, 112, 112, color, "0" + (i + 1), 25, ink, "ellipse");
     const t = i % 2 ? 503 : 101;
@@ -87,13 +89,23 @@ export async function monsters(s: Surface, { monsters: t }: BoardTexts) {
   label(t.parts, 68, 145, 327, 18, violet, true);
   const shapes = ["ellipse", "triangle", "star5", "heart", "hexagon", "cloud", "diamond", "moon", "roundRect"];
   shapes.forEach((type, i) => {
-    box(75 + i % 3 * 107, 211 + Math.floor(i / 3) * 102, 74, 76, ["#ff6756", "#ffbd23", "#87c8ee", "#b583de"][i % 4], "", 14, ink, type);
+    box(
+      75 + (i % 3) * 107,
+      211 + Math.floor(i / 3) * 102,
+      74,
+      76,
+      ["#ff6756", "#ffbd23", "#87c8ee", "#b583de"][i % 4],
+      "",
+      14,
+      ink,
+      type,
+    );
   });
   for (let i = 0; i < 6; i++) box(82 + i * 52, 543, 31, 31, i % 2 ? violet : ink, "", 14, ink, "ellipse");
   box(440, 120, 332, 508, "#fff5d5", "", 16, ink, "roundRect");
   label(t.face, 471, 145, 291, 18, violet, true);
   box(481, 247, 244, 258, "#53c7ad", "", 14, ink, "ellipse");
-  [536, 610].forEach(x => {
+  [536, 610].forEach((x) => {
     box(x, 310, 64, 67, paper, "", 12, ink, "ellipse");
     box(x + 19, 327, 30, 30, ink, "", 12, ink, "ellipse");
   });
@@ -123,10 +135,11 @@ export function chapters(s: Surface, { chapters: t }: BoardTexts) {
     [t.last, t.child, t.same],
   ];
   beats.forEach(([title, scene, cue], i) => {
-    const x = 37 + i % 5 * 219, y = i < 5 ? 122 : 388;
+    const x = 37 + (i % 5) * 219,
+      y = i < 5 ? 122 : 388;
     const fill = ["#f6acc3", "#fcd968", "#94dbd5", "#c4b6eb", "#afdb86"][i % 5];
     box(x, y, 206, 227, fill);
-    label((i + 1) + "   " + title, x + 10, y + 9, 190, 15, ink, true);
+    label(i + 1 + "   " + title, x + 10, y + 9, 190, 15, ink, true);
     note(scene, x + 14, y + 53, paper, 178, 77);
     note(cue, x + 14, y + 140, paper, 178, 70, 12);
   });

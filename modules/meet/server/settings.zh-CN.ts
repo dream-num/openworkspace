@@ -4,7 +4,8 @@ import type { SettingTranslation } from "@open-workspace/core/configuration";
 export default {
   "meet.actionFollowUpDays": {
     label: "会议待办事项跟进期限（天）",
-    description: "会议待办事项到期后（无截止日期时为会议结束后）主持智能体继续跟进的天数，超过后自动停止。默认为 30 天。",
+    description:
+      "会议待办事项到期后（无截止日期时为会议结束后）主持智能体继续跟进的天数，超过后自动停止。默认为 30 天。",
   },
   "meet.actionReminderLeadHours": {
     label: "会议待办事项到期前提醒提前量（小时）",
@@ -24,7 +25,8 @@ export default {
   },
   "meet.agentAttending": {
     label: "允许受邀成员派智能体代参会",
-    description: "受邀的组织成员是否可以回复“派我的智能体参加”来让自己的智能体代为参会。关闭后，即使会议主持人允许，成员也无法派智能体代参会。",
+    description:
+      "受邀的组织成员是否可以回复“派我的智能体参加”来让自己的智能体代为参会。关闭后，即使会议主持人允许，成员也无法派智能体代参会。",
   },
   "meet.agentHearing": {
     label: "允许智能体收听会议",
@@ -32,20 +34,24 @@ export default {
   },
   "meet.agentHearingWithGuests": {
     label: "有访客时允许智能体收听会议",
-    description: "有访客在场时，已指派的智能体是否可以收听会议。默认允许；关闭后，有访客在场时将拒绝开启收听，访客加入时会自动关闭收听。",
+    description:
+      "有访客在场时，已指派的智能体是否可以收听会议。默认允许；关闭后，有访客在场时将拒绝开启收听，访客加入时会自动关闭收听。",
   },
   "meet.agentHosting": {
     label: "由智能体主持会议",
-    description: "会议主持人是否可以指派自己的工作区智能体来主持会议。关闭后，任何人都无法指派，指派入口会显示为不可用并说明原因。",
+    description:
+      "会议主持人是否可以指派自己的工作区智能体来主持会议。关闭后，任何人都无法指派，指派入口会显示为不可用并说明原因。",
   },
   "meet.agentHostingMinutes": {
     label: "主持指派的最长时长",
-    description: "智能体主持一次通话的指派最长持续多少分钟。指派会随通话结束而结束；1440 分钟（一天）是 Google Meet 最长的会议时长。",
+    description:
+      "智能体主持一次通话的指派最长持续多少分钟。指派会随通话结束而结束；1440 分钟（一天）是 Google Meet 最长的会议时长。",
   },
   "meet.defaultAccess": {
     label: "会议访问权限",
-    description: "选择哪些已登录用户可以直接加入新会议。默认允许组织成员和受邀者直接加入，其他人需要申请。免登录访客按访客链接的规则入会。",
-    options: { "open": "开放", "restricted": "受限", "trusted": "受信任" },
+    description:
+      "选择哪些已登录用户可以直接加入新会议。默认允许组织成员和受邀者直接加入，其他人需要申请。免登录访客按访客链接的规则入会。",
+    options: { open: "开放", restricted: "受限", trusted: "受信任" },
   },
   "meet.allowOpenGuestLinks": {
     label: "允许自由入会",
@@ -53,20 +59,24 @@ export default {
   },
   "meet.guestPasscodes": {
     label: "通过邮件发送专属访客邀请",
-    description: "向受邀的外部邮箱发送专属链接和密码。访客输入称呼和密码即可免登录入会。关闭后已有的邮件邀请密码也将失效。",
+    description:
+      "向受邀的外部邮箱发送专属链接和密码。访客输入称呼和密码即可免登录入会。关闭后已有的邮件邀请密码也将失效。",
   },
   "meet.guests": {
     label: "会议中的访客",
-    description: "允许访客免登录参会。主持人可分享带密码的访客链接，也可逐一审批入会请求。关闭后所有会议均不允许访客加入。",
+    description:
+      "允许访客免登录参会。主持人可分享带密码的访客链接，也可逐一审批入会请求。关闭后所有会议均不允许访客加入。",
   },
   "meet.mediaApiAccess": {
     label: "允许程序化访问会议媒体",
-    description: "允许授权程序通过 HTTP、MCP 和命令行读取会议媒体概览、录制内容与转写记录（仍严格遵守每项内容的权限并记录审计日志）。",
+    description:
+      "允许授权程序通过 HTTP、MCP 和命令行读取会议媒体概览、录制内容与转写记录（仍严格遵守每项内容的权限并记录审计日志）。",
   },
   "meet.present.followerRights": {
     label: "演示中的跟随者权限",
-    description: "跟随演示文件的参会者是按自身云端硬盘权限操作（默认：自身权限），还是在所有演示中统一限制为仅查看（仅查看）。",
-    options: { "own": "自身权限", "view_only": "仅查看" },
+    description:
+      "跟随演示文件的参会者是按自身云端硬盘权限操作（默认：自身权限），还是在所有演示中统一限制为仅查看（仅查看）。",
+    options: { own: "自身权限", view_only: "仅查看" },
   },
   "meet.presentationThrottleMs": {
     label: "演示视图节流间隔（毫秒）",

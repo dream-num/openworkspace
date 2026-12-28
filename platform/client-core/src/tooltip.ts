@@ -55,14 +55,14 @@ export function isExternallyManagedTooltip(el: TooltipElement): boolean {
   const root = el.ownerDocument?.documentElement ?? null;
   for (let cur: TooltipElement | null = el; cur && cur !== body && cur !== root; cur = cur.parentElement) {
     if (
-      cur.classList.contains("univer-mount")
-      || cur.classList.contains("univer-host")
-      || cur.hasAttribute("data-u-comp")
-      || cur.hasAttribute("data-u-command")
-      || cur.hasAttribute("data-doc-float-toolbar")
-      || cur.hasAttribute("data-u-context-menu-submenu")
-      || cur.id.startsWith("univer-popup-portal")
-      || hasUniverClass(cur)
+      cur.classList.contains("univer-mount") ||
+      cur.classList.contains("univer-host") ||
+      cur.hasAttribute("data-u-comp") ||
+      cur.hasAttribute("data-u-command") ||
+      cur.hasAttribute("data-doc-float-toolbar") ||
+      cur.hasAttribute("data-u-context-menu-submenu") ||
+      cur.id.startsWith("univer-popup-portal") ||
+      hasUniverClass(cur)
     ) {
       return true;
     }
@@ -75,7 +75,8 @@ export function hasVisibleText(node: TooltipNode): boolean {
   if (node.nodeType !== ELEMENT_NODE) return false;
   const el = node as TooltipElement;
   if (el.getAttribute("aria-hidden") === "true") return false;
-  if (el.classList.contains("sr-only") || el.classList.contains("nt-badge") || el.classList.contains("apps-count")) return false;
+  if (el.classList.contains("sr-only") || el.classList.contains("nt-badge") || el.classList.contains("apps-count"))
+    return false;
   for (let child = el.firstChild; child; child = child.nextSibling) {
     if (hasVisibleText(child)) return true;
   }
@@ -90,11 +91,11 @@ export function isIconOnlyControl(el: TooltipElement): boolean {
 
 export function tooltipText(el: TooltipElement): string {
   return (
-    el.getAttribute("data-tooltip")
-    ?? el.getAttribute("data-ow-title")
-    ?? el.getAttribute("title")
-    ?? el.getAttribute("aria-label")
-    ?? ""
+    el.getAttribute("data-tooltip") ??
+    el.getAttribute("data-ow-title") ??
+    el.getAttribute("title") ??
+    el.getAttribute("aria-label") ??
+    ""
   ).trim();
 }
 

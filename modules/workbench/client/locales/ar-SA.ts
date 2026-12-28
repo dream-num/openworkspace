@@ -53,7 +53,8 @@ export default {
   "workbench.rhythm.files": "الملفات المعدّلة",
   "workbench.rhythm.none": "سيظهر عملك المسجّل هنا",
   "workbench.rhythm.tasks": "المهام المنجزة",
-  "workbench.rhythm.total": "{count, plural, zero {لم يُنجز شيء} one {أُنجز أمر واحد} two {أُنجز أمران} few {أُنجزت # أمور} many {أُنجز # أمرًا} other {أُنجز # أمر}} خلال {weeks, plural, zero {# أسبوع} one {أسبوع واحد} two {أسبوعين} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}",
+  "workbench.rhythm.total":
+    "{count, plural, zero {لم يُنجز شيء} one {أُنجز أمر واحد} two {أُنجز أمران} few {أُنجزت # أمور} many {أُنجز # أمرًا} other {أُنجز # أمر}} خلال {weeks, plural, zero {# أسبوع} one {أسبوع واحد} two {أسبوعين} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}",
   "workbench.rhythm.week": "هذا الأسبوع",
   "workbench.rhythm.ask": "لخّص ما أنجزته هذا الأسبوع",
   "workbench.noDesk": "“عملي” غير متاح لهذا الحساب.",
@@ -120,7 +121,8 @@ export default {
   "workbench.template.lead.label": "القيادة",
   "workbench.template.maker.description": "للتصميم والهندسة: الوقت بلا اجتماعات أولاً، وعملك بحجم كبير، والباقي صغير.",
   "workbench.template.maker.label": "الإنتاج",
-  "workbench.template.people.description": "لفرق المبيعات والدعم والموارد البشرية: الدردشة والبريد بحجم كبير، وبجانبهما الاجتماع القادم.",
+  "workbench.template.people.description":
+    "لفرق المبيعات والدعم والموارد البشرية: الدردشة والبريد بحجم كبير، وبجانبهما الاجتماع القادم.",
   "workbench.template.people.label": "المحادثات",
   "workbench.template.project.description": "لأعمال المنتجات والمشاريع: أين وصلت المشاريع، وما التالي، والملفات.",
   "workbench.template.project.label": "المشاريع",

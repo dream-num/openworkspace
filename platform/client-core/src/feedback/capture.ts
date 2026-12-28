@@ -22,14 +22,7 @@ function cssVar(style: CSSStyleDeclaration, name: string, fallback: string): str
   return value || fallback;
 }
 
-function roundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-) {
+function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   const radius = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath();
   ctx.moveTo(x + radius, y);
@@ -57,10 +50,7 @@ function isHiddenOrFeedback(el: Element): boolean {
  * Renders a clean live viewport snapshot onto `canvas` and returns an offscreen copy of the
  * unannotated base snapshot so Undo and Reset can cleanly redraw annotations.
  */
-export function captureViewportToCanvas(
-  canvas: HTMLCanvasElement,
-  sanitizedPagePath: string,
-): HTMLCanvasElement {
+export function captureViewportToCanvas(canvas: HTMLCanvasElement, sanitizedPagePath: string): HTMLCanvasElement {
   const width = FEEDBACK_CANVAS_WIDTH;
   const height = FEEDBACK_CANVAS_HEIGHT;
   canvas.width = width;
@@ -92,13 +82,22 @@ export function captureViewportToCanvas(
   const scaleY = height / vh;
 
   // 2. Paint major layout landmarks first
-  const landmarks = document.querySelectorAll("header, nav, aside, main, section, article, [role='banner'], [role='navigation'], [role='main'], table");
+  const landmarks = document.querySelectorAll(
+    "header, nav, aside, main, section, article, [role='banner'], [role='navigation'], [role='main'], table",
+  );
   let painted = 0;
   for (const el of landmarks) {
     if (painted >= 90) break;
     if (isHiddenOrFeedback(el)) continue;
     const rect = el.getBoundingClientRect();
-    if (rect.width < 24 || rect.height < 16 || rect.bottom <= 0 || rect.top >= vh || rect.right <= 0 || rect.left >= vw) {
+    if (
+      rect.width < 24 ||
+      rect.height < 16 ||
+      rect.bottom <= 0 ||
+      rect.top >= vh ||
+      rect.right <= 0 ||
+      rect.left >= vw
+    ) {
       continue;
     }
     const x = Math.max(0, rect.left * scaleX);
@@ -141,7 +140,14 @@ export function captureViewportToCanvas(
     if (textCount >= 180) break;
     if (isHiddenOrFeedback(el)) continue;
     const rect = el.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 8 || rect.bottom <= 0 || rect.top >= vh || rect.right <= 0 || rect.left >= vw) {
+    if (
+      rect.width < 10 ||
+      rect.height < 8 ||
+      rect.bottom <= 0 ||
+      rect.top >= vh ||
+      rect.right <= 0 ||
+      rect.left >= vw
+    ) {
       continue;
     }
     const x = rect.left * scaleX;
@@ -159,9 +165,7 @@ export function captureViewportToCanvas(
       ctx.stroke();
     }
 
-    const rawText = tag === "INPUT"
-      ? ((el as HTMLInputElement).placeholder || "")
-      : (el.textContent || "");
+    const rawText = tag === "INPUT" ? (el as HTMLInputElement).placeholder || "" : el.textContent || "";
     const text = rawText.replace(/\s+/g, " ").trim();
     if (!text) continue;
     // Avoid double-painting huge container text when children already paint it.

@@ -1,9 +1,9 @@
-import type { FormatKey, FormatTarget } from "./formatting";
+import type * as shell from "@open-workspace/client-core/editor/session";
+import type { DocumentReviewSetting } from "@open-workspace/core/office-review";
+import type { IUniverCollaborationClientConfig } from "@univerjs-pro/collaboration-client";
 import type { FShape } from "@univerjs-pro/engine-shape/facade";
 import type { FUniver } from "@univerjs/core/facade";
-import type { IUniverCollaborationClientConfig } from "@univerjs-pro/collaboration-client";
-import type { DocumentReviewSetting } from "@open-workspace/core/office-review";
-import type * as shell from "@open-workspace/client-core/editor/session";
+import type { FormatKey, FormatTarget } from "./formatting";
 import type { OfficeLinkTarget } from "./link-target";
 import type { MentionHost } from "./mentions";
 
@@ -19,14 +19,29 @@ export interface CommandBridge {
   has(id: string): boolean;
   execute(id: string, params?: object): Promise<boolean>;
   /** Resolve a mention of a root or reply within the current document. */
-  threadOfComment?(unitId: string, commentId: string, signal: AbortSignal): Promise<{ subUnitId: string; threadId: string } | undefined>;
+  threadOfComment?(
+    unitId: string,
+    commentId: string,
+    signal: AbortSignal,
+  ): Promise<{ subUnitId: string; threadId: string } | undefined>;
   /** Locate the live anchor only after the SDK has found this thread in the requested subunit. */
-  openComment?(kind: string, unitId: string, subUnitId: string, threadId: string, locate?: (ref: string) => boolean | Promise<boolean>, signal?: AbortSignal): Promise<boolean>;
+  openComment?(
+    kind: string,
+    unitId: string,
+    subUnitId: string,
+    threadId: string,
+    locate?: (ref: string) => boolean | Promise<boolean>,
+    signal?: AbortSignal,
+  ): Promise<boolean>;
   watchActiveComment?(
-    listener: (info: { unitId: string; subUnitId: string; threadId: string; commentId: string; text?: string } | null) => void,
+    listener: (
+      info: { unitId: string; subUnitId: string; threadId: string; commentId: string; text?: string } | null,
+    ) => void,
   ): () => void;
   /** The comment a card shows: `<unit>-<sheet, slide or part>-<comment>`, as the SDK names the card after its place. */
-  commentOf?(card: string): Promise<{ unitId: string; subUnitId: string; threadId: string; commentId: string; text?: string } | null>;
+  commentOf?(
+    card: string,
+  ): Promise<{ unitId: string; subUnitId: string; threadId: string; commentId: string; text?: string } | null>;
   /** Sets one of the SDK's context values, the switches its features read. */
   setContext(key: string, value: boolean): void;
 }
@@ -77,8 +92,12 @@ export interface OfficeMountOptions extends shell.MountOptions {
   view?: Pick<IUniverCollaborationClientConfig, "snapshotServerUrl" | "override">;
 }
 
-export type MountEditor<S extends EditorSession = EditorSession> =
-  (container: HTMLElement, file: shell.EditorDialogProps["file"], data: unknown, options: OfficeMountOptions) => Promise<S>;
+export type MountEditor<S extends EditorSession = EditorSession> = (
+  container: HTMLElement,
+  file: shell.EditorDialogProps["file"],
+  data: unknown,
+  options: OfficeMountOptions,
+) => Promise<S>;
 export type EditorContext<S extends EditorSession = EditorSession> = shell.EditorContext<S>;
 /** A product is one module. Adding a product means adding a module and one line in `registry.ts`. */
 export type ProductModule<S extends EditorSession = EditorSession> = shell.EditorModule<S>;

@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "Theo múi giờ của thiết bị này",
   "localization.suggestion": "Thiết bị này đề xuất {values}.",
   "localization.useSuggestion": "Dùng đề xuất của thiết bị",
-  "localization.locked": "{by, select, department {Phòng ban của bạn đã khóa.} group {Đã khóa theo chính sách nhóm.} other {Tổ chức của bạn đã khóa.}} {reason}",
+  "localization.locked":
+    "{by, select, department {Phòng ban của bạn đã khóa.} group {Đã khóa theo chính sách nhóm.} other {Tổ chức của bạn đã khóa.}} {reason}",
   "localization.inherit": "Dùng mặc định của tổ chức",
   "localization.source.default": "Kế thừa từ sản phẩm",
   "localization.source.language": "Theo ngôn ngữ giao diện",
@@ -30,10 +31,13 @@ export default {
   "localization.conflict": "Chế độ cài đặt đã thay đổi từ khi bạn mở trang. Hãy tải lại trước khi lưu.",
   "localization.reload": "Tải lại chế độ cài đặt",
   "localization.packs.title": "Gói ngôn ngữ",
-  "localization.packs.lead": "Thành viên sẽ ưu tiên thấy nội dung giao diện của tổ chức thay cho nội dung có sẵn. Bạn có thể đổi vài mục như tên sản phẩm hoặc cung cấp toàn bộ bản dịch nếu bản triển khai quản lý các gói ngôn ngữ.",
+  "localization.packs.lead":
+    "Thành viên sẽ ưu tiên thấy nội dung giao diện của tổ chức thay cho nội dung có sẵn. Bạn có thể đổi vài mục như tên sản phẩm hoặc cung cấp toàn bộ bản dịch nếu bản triển khai quản lý các gói ngôn ngữ.",
   "localization.packs.loading": "Đang tải gói ngôn ngữ.",
-  "localization.packs.mode.bundled": "Khi dùng gói tích hợp, tổ chức của bạn có thể chỉnh sửa bản dịch cho các ngôn ngữ đã được duyệt.",
-  "localization.packs.mode.managed": "Khi dùng gói được quản lý, tổ chức của bạn cũng có thể xuất bản bản dịch cho các ngôn ngữ đang chờ duyệt.",
+  "localization.packs.mode.bundled":
+    "Khi dùng gói tích hợp, tổ chức của bạn có thể chỉnh sửa bản dịch cho các ngôn ngữ đã được duyệt.",
+  "localization.packs.mode.managed":
+    "Khi dùng gói được quản lý, tổ chức của bạn cũng có thể xuất bản bản dịch cho các ngôn ngữ đang chờ duyệt.",
   "localization.packs.languages": "Ngôn ngữ giao diện",
   "localization.packs.language": "Ngôn ngữ",
   "localization.packs.release": "Trong bản phát hành",
@@ -46,11 +50,13 @@ export default {
   "localization.packs.manage": "Quản lý",
   "localization.packs.open": "Quản lý gói {language}",
   "localization.packs.needsManaged": "Cần gói ngôn ngữ được quản lý",
-  "localization.packs.languageLead": "Thành viên dùng ngôn ngữ này sẽ ưu tiên thấy nội dung xuất bản tại đây. Mỗi bản dịch lưu kèm bản gốc tiếng Anh. Nếu bản gốc thay đổi trong bản phát hành mới, bản dịch sẽ ẩn cho đến khi được cập nhật.",
+  "localization.packs.languageLead":
+    "Thành viên dùng ngôn ngữ này sẽ ưu tiên thấy nội dung xuất bản tại đây. Mỗi bản dịch lưu kèm bản gốc tiếng Anh. Nếu bản gốc thay đổi trong bản phát hành mới, bản dịch sẽ ẩn cho đến khi được cập nhật.",
   "localization.packs.coverage": "Mức độ bao phủ",
   "localization.packs.current": "Phiên bản {version}, xuất bản {when}",
   "localization.packs.notPublished": "Tổ chức chưa xuất bản gói cho ngôn ngữ này.",
-  "localization.packs.counts": "Đã dịch cho bản phát hành này: {translated}/{total} thông báo, đã duyệt: {reviewed}, lỗi thời: {stale}",
+  "localization.packs.counts":
+    "Đã dịch cho bản phát hành này: {translated}/{total} thông báo, đã duyệt: {reviewed}, lỗi thời: {stale}",
   "localization.packs.texts": "Văn bản",
   "localization.packs.messageId": "Mã thông báo",
   "localization.packs.text": "Văn bản",
@@ -98,8 +104,10 @@ export default {
   "localization.packs.restore": "Xuất bản lại",
   "localization.packs.restoreVersion": "Xuất bản lại phiên bản {version}",
   "localization.learning.title": "Thông báo về dữ liệu học của AI",
-  "localization.learning.contentOn": "Phòng ban của bạn đã bật tính năng thu thập nội dung trong các ứng dụng sau: {apps}.",
-  "localization.learning.contentOff": "Phòng ban của bạn đã tắt tính năng thu thập nội dung. Trừ khi bạn từ chối, hệ thống chỉ thu thập dữ liệu về cấu trúc quy trình.",
+  "localization.learning.contentOn":
+    "Phòng ban của bạn đã bật tính năng thu thập nội dung trong các ứng dụng sau: {apps}.",
+  "localization.learning.contentOff":
+    "Phòng ban của bạn đã tắt tính năng thu thập nội dung. Trừ khi bạn từ chối, hệ thống chỉ thu thập dữ liệu về cấu trúc quy trình.",
   "localization.learning.optOutContent": "Từ chối thu thập nội dung để huấn luyện mô hình",
   "localization.learning.optOutStructure": "Từ chối cả việc chỉ thu thập cấu trúc quy trình",
   "localization.learning.requestErasure": "Xóa dữ liệu học của tôi",
@@ -112,5 +120,5 @@ export default {
   "localization.startPage.useOrganization": "Dùng trang bắt đầu của tổ chức",
   "localization.startPage.saved": "Đã lưu tùy chọn trang bắt đầu.",
   "localization.app.settings.name": "Cài đặt",
-  "localization.admin.localization.packs.name": "Gói ngôn ngữ"
+  "localization.admin.localization.packs.name": "Gói ngôn ngữ",
 };

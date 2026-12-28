@@ -6,9 +6,16 @@ import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import type { ProviderPlacement, RegionPolicyService, ResidencyAction, ResidencyDecision, ResidencyTarget } from "@open-workspace/server-core/region";
+import type {
+  ProviderPlacement,
+  RegionPolicyService,
+  ResidencyAction,
+  ResidencyDecision,
+  ResidencyTarget,
+} from "@open-workspace/server-core/region";
 import { regionMessages } from "./localization.ts";
-import { migrationFreezes, type MigrationRecord, type RegionRepository } from "./repository.ts";
+import { migrationFreezes } from "./repository.ts";
+import type { MigrationRecord, RegionRepository } from "./repository.ts";
 
 /*
  * The residency check (GLB-056, GLB-057). An organization belongs to one region. Its own region is always allowed
@@ -25,7 +32,11 @@ import { migrationFreezes, type MigrationRecord, type RegionRepository } from ".
 /** The id a refusal is recorded under in the audit log: the capability that asks the same question. */
 export const RESIDENCY_CHECK = "region.residency.check";
 
-export const policyKeys = { store: "region.storeRegions", process: "region.processRegions", send: "region.sendDestinations" } as const satisfies Record<ResidencyAction, string>;
+export const policyKeys = {
+  store: "region.storeRegions",
+  process: "region.processRegions",
+  send: "region.sendDestinations",
+} as const satisfies Record<ResidencyAction, string>;
 
 /** A region's id: lower-case letters, digits and hyphens, so that it is never mistaken for a host name. */
 export const REGION_ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
@@ -43,14 +54,19 @@ export interface PolicyLine {
 }
 export type ResidencyPolicy = Record<ResidencyAction, PolicyLine>;
 
-
 /** The host of a destination, given as a host or as an address. */
 export function hostOf(destination: string): string {
   const text = destination.trim().toLowerCase();
-  try { return new URL(text.includes("://") ? text : `https://${text}`).hostname; } catch { return text; }
+  try {
+    return new URL(text.includes("://") ? text : `https://${text}`).hostname;
+  } catch {
+    return text;
+  }
 }
-const hostAllowed = (host: string, entries: string[]) => entries.some((entry) =>
-  entry.startsWith("*.") ? host.endsWith(entry.slice(1)) && host.length > entry.length - 1 : entry === host);
+const hostAllowed = (host: string, entries: string[]) =>
+  entries.some((entry) =>
+    entry.startsWith("*.") ? host.endsWith(entry.slice(1)) && host.length > entry.length - 1 : entry === host,
+  );
 
 export interface Residency extends RegionPolicyService {
   /** The deployment's own home region id. */
@@ -91,13 +107,18 @@ export function createResidency(options: {
     return { store: await line("store"), process: await line("process"), send: await line("send") };
   }
 
-  async function effectiveRegionOf(workspace: string, target?: { departmentId?: string; userId?: string }): Promise<string> {
+  async function effectiveRegionOf(
+    workspace: string,
+    target?: { departmentId?: string; userId?: string },
+  ): Promise<string> {
     if (target?.departmentId || target?.userId) {
-      const chain = await memberships?.()?.departmentChain?.(workspace, {
-        ...(target.departmentId ? { department: target.departmentId } : {}),
-        ...(target.userId ? { user: target.userId } : {}),
-      }).catch(() => undefined);
-      const ids = chain?.length ? [...chain].reverse() : (target.departmentId ? [target.departmentId] : []);
+      const chain = await memberships?.()
+        ?.departmentChain?.(workspace, {
+          ...(target.departmentId ? { department: target.departmentId } : {}),
+          ...(target.userId ? { user: target.userId } : {}),
+        })
+        .catch(() => undefined);
+      const ids = chain?.length ? [...chain].reverse() : target.departmentId ? [target.departmentId] : [];
       for (const deptId of ids) {
         const override = await repository.departmentAssignment(workspace, deptId);
         if (override) return override.region;
@@ -106,19 +127,37 @@ export function createResidency(options: {
     return (await repository.assignment(workspace))?.region ?? home;
   }
 
-  async function decided(context: ExecutionContext, action: ResidencyAction, target: ResidencyTarget): Promise<ResidencyDecision> {
+  async function decided(
+    context: ExecutionContext,
+    action: ResidencyAction,
+    target: ResidencyTarget,
+  ): Promise<ResidencyDecision> {
     const workspace = context.workspace;
-    const organizationRegion = await effectiveRegionOf(workspace, target.departmentId ? { departmentId: target.departmentId } : undefined);
+    const organizationRegion = await effectiveRegionOf(
+      workspace,
+      target.departmentId ? { departmentId: target.departmentId } : undefined,
+    );
     const destination = target.destination?.trim() ? hostOf(target.destination) : undefined;
     // Without a region of its own, what stores or processes is this deployment.
     const region = target.region?.trim().toLowerCase() || (action === "send" ? undefined : home);
-    const facts = { action, organizationRegion, ...(region ? { region } : {}), ...(destination ? { destination } : {}) };
-    const refuse = (code: "forbidden" | "unavailable", reason: string, more: Partial<ResidencyDecision> = {}): ResidencyDecision =>
-      ({ allowed: false, limited: true, ...facts, ...more, code, reason });
+    const facts = {
+      action,
+      organizationRegion,
+      ...(region ? { region } : {}),
+      ...(destination ? { destination } : {}),
+    };
+    const refuse = (
+      code: "forbidden" | "unavailable",
+      reason: string,
+      more: Partial<ResidencyDecision> = {},
+    ): ResidencyDecision => ({ allowed: false, limited: true, ...facts, ...more, code, reason });
 
     // An organization whose region this deployment does not know: an upgrade taken back, or a row nobody registered.
-    if (organizationRegion !== home && !await repository.region(organizationRegion)) {
-      return refuse("unavailable", (await regionMessages(context))("region.policy.unknown", { region: organizationRegion }));
+    if (organizationRegion !== home && !(await repository.region(organizationRegion))) {
+      return refuse(
+        "unavailable",
+        (await regionMessages(context))("region.policy.unknown", { region: organizationRegion }),
+      );
     }
     let moving = await repository.activeMigration(workspace);
     if (moving && migrationFreezes(moving.state) && options.settle) moving = await options.settle(moving);
@@ -130,36 +169,70 @@ export function createResidency(options: {
     const limits = { limited: line.limited, ...(line.limited ? { permitted: line.permitted } : {}) };
     if (action === "send") {
       if (!line.limited) return { allowed: true, ...facts, ...limits };
-      if (region && (region === organizationRegion || line.permitted.includes(region))) return { allowed: true, ...facts, ...limits };
-      if (destination && hostAllowed(destination, line.permitted.filter((entry) => entry.includes(".")))) return { allowed: true, ...facts, ...limits };
+      if (region && (region === organizationRegion || line.permitted.includes(region)))
+        return { allowed: true, ...facts, ...limits };
+      if (
+        destination &&
+        hostAllowed(
+          destination,
+          line.permitted.filter((entry) => entry.includes(".")),
+        )
+      )
+        return { allowed: true, ...facts, ...limits };
       if (!region && !destination) {
         return refuse("forbidden", (await regionMessages(context))("region.policy.unspecified"), limits);
       }
-      return refuse("forbidden", (await regionMessages(context))("region.policy.send", {
-        kind: destination ? "host" : "region", target: destination ?? region!,
-        outside: line.permitted.length ? "yes" : "no", permitted: line.permitted.join(", "),
-      }), limits);
+      return refuse(
+        "forbidden",
+        (await regionMessages(context))("region.policy.send", {
+          kind: destination ? "host" : "region",
+          target: destination ?? region!,
+          outside: line.permitted.length ? "yes" : "no",
+          permitted: line.permitted.join(", "),
+        }),
+        limits,
+      );
     }
     if (region === organizationRegion) return { allowed: true, ...facts, ...limits };
     // The organization lives elsewhere: what this deployment kept of it would be a second home.
     if (region === home) {
-      return refuse("forbidden", (await regionMessages(context))("region.policy.home", { region: organizationRegion, home, action }), limits);
+      return refuse(
+        "forbidden",
+        (await regionMessages(context))("region.policy.home", { region: organizationRegion, home, action }),
+        limits,
+      );
     }
     if (!line.limited || line.permitted.includes(region!)) return { allowed: true, ...facts, ...limits };
     const besides = line.permitted.filter((entry) => entry !== organizationRegion);
-    return refuse("forbidden", (await regionMessages(context))("region.policy.restricted", {
-      action, region: region!, own: organizationRegion, otherRegions: besides.length ? "yes" : "no", permitted: besides.join(", "),
-    }), limits);
+    return refuse(
+      "forbidden",
+      (await regionMessages(context))("region.policy.restricted", {
+        action,
+        region: region!,
+        own: organizationRegion,
+        otherRegions: besides.length ? "yes" : "no",
+        permitted: besides.join(", "),
+      }),
+      limits,
+    );
   }
 
   /** The decision, or the refusal the check answers when it cannot be made at all. */
-  async function decide(context: ExecutionContext, action: ResidencyAction, target: ResidencyTarget): Promise<ResidencyDecision> {
+  async function decide(
+    context: ExecutionContext,
+    action: ResidencyAction,
+    target: ResidencyTarget,
+  ): Promise<ResidencyDecision> {
     try {
       return await decided(context, action, target);
     } catch (error) {
       const reason = isWorkspaceError(error) || error instanceof Error ? error.message : String(error);
       return {
-        allowed: false, action, organizationRegion: "unknown", limited: true, code: "unavailable",
+        allowed: false,
+        action,
+        organizationRegion: "unknown",
+        limited: true,
+        code: "unavailable",
         reason: (await regionMessages(context))("region.policy.unavailable", { action, reason }),
       };
     }
@@ -167,23 +240,41 @@ export function createResidency(options: {
 
   async function record(context: ExecutionContext, target: ResidencyTarget, decision: ResidencyDecision) {
     if (!audit) return;
-    const written = apart(() => audit.add({
-      id: randomUUID(), workspace: context.workspace, at: now(), actor: context.actor, channel: context.channel, capability: RESIDENCY_CHECK, outcome: decision.code!,
-      requestId: context.requestId, ...(context.correlationId ? { correlationId: context.correlationId } : {}), ...(context.taskId ? { taskId: context.taskId } : {}),
-      ...(context.delegation ? { delegation: context.delegation } : {}),
-      operation: {
-        service: target.service, ...(target.resources?.[0] ? { resource: target.resources[0] } : {}),
-        residency: {
-          action: decision.action, organizationRegion: decision.organizationRegion,
-          ...(decision.region ? { region: decision.region } : {}), ...(decision.destination ? { destination: decision.destination } : {}),
+    const written = apart(() =>
+      audit.add({
+        id: randomUUID(),
+        workspace: context.workspace,
+        at: now(),
+        actor: context.actor,
+        channel: context.channel,
+        capability: RESIDENCY_CHECK,
+        outcome: decision.code!,
+        requestId: context.requestId,
+        ...(context.correlationId ? { correlationId: context.correlationId } : {}),
+        ...(context.taskId ? { taskId: context.taskId } : {}),
+        ...(context.delegation ? { delegation: context.delegation } : {}),
+        operation: {
+          service: target.service,
+          ...(target.resources?.[0] ? { resource: target.resources[0] } : {}),
+          residency: {
+            action: decision.action,
+            organizationRegion: decision.organizationRegion,
+            ...(decision.region ? { region: decision.region } : {}),
+            ...(decision.destination ? { destination: decision.destination } : {}),
+          },
         },
-      },
-    // The work is refused either way; a record that could not be written does not let it through.
-    })).catch(() => undefined);
+        // The work is refused either way; a record that could not be written does not let it through.
+      }),
+    ).catch(() => undefined);
     // Inside a caller's transaction on SQLite the record can only be written once that transaction has ended, so
     // the refusal does not wait for it longer than a moment.
     let timer: NodeJS.Timeout | undefined;
-    await Promise.race([written, new Promise<void>((resolve) => { timer = setTimeout(resolve, 250); })]);
+    await Promise.race([
+      written,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, 250);
+      }),
+    ]);
     clearTimeout(timer);
   }
 
@@ -197,11 +288,28 @@ export function createResidency(options: {
       if (decision.allowed) return;
       await record(context, target, decision);
       const { code, reason, ...detail } = decision;
-      throw new WorkspaceError(code!, reason!, code === "unavailable"
-        ? { detail, retryable: true, retryAfter: 30, hint: "Try again shortly. `region.assignment.get` says where the organization stands.", hintCapabilities: ["region.assignment.get"] }
-        : { detail, retryable: false, hint: "`region.assignment.get` says which regions and destinations the organization's policy allows; its administrators change the policy in Admin.", hintCapabilities: ["region.assignment.get"] });
+      throw new WorkspaceError(
+        code!,
+        reason!,
+        code === "unavailable"
+          ? {
+              detail,
+              retryable: true,
+              retryAfter: 30,
+              hint: "Try again shortly. `region.assignment.get` says where the organization stands.",
+              hintCapabilities: ["region.assignment.get"],
+            }
+          : {
+              detail,
+              retryable: false,
+              hint: "`region.assignment.get` says which regions and destinations the organization's policy allows; its administrators change the policy in Admin.",
+              hintCapabilities: ["region.assignment.get"],
+            },
+      );
     },
-    async regionOf(workspace) { return (await repository.assignment(workspace))?.region ?? home; },
+    async regionOf(workspace) {
+      return (await repository.assignment(workspace))?.region ?? home;
+    },
     async regionInfo(workspace) {
       const id = (await repository.assignment(workspace))?.region ?? home;
       const reg = await repository.region(id);
@@ -212,9 +320,15 @@ export function createResidency(options: {
       sources.set(module, source);
     },
     async providers(workspace) {
-      return Promise.all([...sources].map(async ([module, source]) => {
-        try { return { module, providers: await source(workspace) }; } catch (error) { return { module, providers: [], failed: error instanceof Error ? error.message : String(error) }; }
-      }));
+      return Promise.all(
+        [...sources].map(async ([module, source]) => {
+          try {
+            return { module, providers: await source(workspace) };
+          } catch (error) {
+            return { module, providers: [], failed: error instanceof Error ? error.message : String(error) };
+          }
+        }),
+      );
     },
   };
 }

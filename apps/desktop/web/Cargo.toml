@@ -30,9 +30,67 @@ url.workspace = true
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "block2", "objc2-core-foundation", "NSAppearance", "NSColor", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSOpenPanel", "NSPanel", "NSPasteboard", "NSPrintInfo", "NSPrintOperation", "NSResponder", "NSSavePanel", "NSView", "NSWindow", "NSEvent", "NSText", "NSApplication", "NSGraphics", "NSRunningApplication", "NSWorkspace"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+  "std",
+  "block2",
+  "objc2-core-foundation",
+  "NSAppearance",
+  "NSColor",
+  "NSImage",
+  "NSImageRep",
+  "NSBitmapImageRep",
+  "NSOpenPanel",
+  "NSPanel",
+  "NSPasteboard",
+  "NSPrintInfo",
+  "NSPrintOperation",
+  "NSResponder",
+  "NSSavePanel",
+  "NSView",
+  "NSWindow",
+  "NSEvent",
+  "NSText",
+  "NSApplication",
+  "NSGraphics",
+  "NSRunningApplication",
+  "NSWorkspace",
+] }
 objc2-foundation = "0.3"
-objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "block2", "bitflags", "objc2-app-kit", "objc2-core-foundation", "WKContentRuleList", "WKContentRuleListStore", "WKContentWorld", "WKDownload", "WKDownloadDelegate", "WKFindConfiguration", "WKFindResult", "WKFrameInfo", "WKHTTPCookieStore", "WKNavigation", "WKNavigationAction", "WKNavigationDelegate", "WKNavigationResponse", "WKOpenPanelParameters", "WKPreferences", "WKScriptMessage", "WKScriptMessageHandler", "WKSecurityOrigin", "WKSnapshotConfiguration", "WKUIDelegate", "WKUserContentController", "WKUserScript", "WKWebView", "WKWebViewConfiguration", "WKWebpagePreferences", "WKWebsiteDataRecord", "WKWebsiteDataStore", "WKWindowFeatures"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = [
+  "std",
+  "block2",
+  "bitflags",
+  "objc2-app-kit",
+  "objc2-core-foundation",
+  "WKContentRuleList",
+  "WKContentRuleListStore",
+  "WKContentWorld",
+  "WKDownload",
+  "WKDownloadDelegate",
+  "WKFindConfiguration",
+  "WKFindResult",
+  "WKFrameInfo",
+  "WKHTTPCookieStore",
+  "WKNavigation",
+  "WKNavigationAction",
+  "WKNavigationDelegate",
+  "WKNavigationResponse",
+  "WKOpenPanelParameters",
+  "WKPreferences",
+  "WKScriptMessage",
+  "WKScriptMessageHandler",
+  "WKSecurityOrigin",
+  "WKSnapshotConfiguration",
+  "WKUIDelegate",
+  "WKUserContentController",
+  "WKUserScript",
+  "WKWebView",
+  "WKWebViewConfiguration",
+  "WKWebpagePreferences",
+  "WKWebsiteDataRecord",
+  "WKWebsiteDataStore",
+  "WKWindowFeatures",
+] }
 
 # WebView2 and WebKitGTK, as children of the window: they cover what GPUI draws, and are hidden for it.
 [target.'cfg(not(target_os = "macos"))'.dependencies]

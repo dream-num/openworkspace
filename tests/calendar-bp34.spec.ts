@@ -1,6 +1,8 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, sessionUserId, visit } from "./support/accounts";
 import { turnOnWithDefaults } from "./support/features";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run";
@@ -18,7 +20,9 @@ import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 
 const MAIL_SECRET = "bp34-e2e-mail-secret";
 let nativeMailStandIn: { address: string; child: ChildProcess } | undefined;
-test.afterAll(() => { nativeMailStandIn?.child.kill(); });
+test.afterAll(() => {
+  nativeMailStandIn?.child.kill();
+});
 
 async function startNativeMail() {
   if (nativeMailStandIn) return nativeMailStandIn.address;
@@ -36,11 +40,15 @@ const dialog = (page: Page, name: string) => page.getByRole("dialog", { name, ex
 const snackbar = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text });
 
 async function assertNoOverflow(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
-test("BP34: Admin configures buildings and rooms, and Calendar prevents double-booking conflicts", async ({ browser }) => {
+test("BP34: Admin configures buildings and rooms, and Calendar prevents double-booking conflicts", async ({
+  browser,
+}) => {
   test.setTimeout(90_000);
   const pages = await prepareAccounts(browser, "Grace Hopper");
   const [hedy, grace] = pages;
@@ -126,7 +134,9 @@ test("BP34: Admin configures buildings and rooms, and Calendar prevents double-b
   }
 });
 
-test("BP34: Member sets repeating and per-day working location and creates out-of-office auto-decline", async ({ browser }) => {
+test("BP34: Member sets repeating and per-day working location and creates out-of-office auto-decline", async ({
+  browser,
+}) => {
   test.setTimeout(90_000);
   const pages = await prepareAccounts(browser, "Grace Hopper");
   const [hedy, grace] = pages;
@@ -193,7 +203,9 @@ test("BP34: Member sets repeating and per-day working location and creates out-o
   }
 });
 
-test("BP34: Member views personal Time Insights meeting breakdown, busiest day, and top collaborators", async ({ browser }) => {
+test("BP34: Member views personal Time Insights meeting breakdown, busiest day, and top collaborators", async ({
+  browser,
+}) => {
   test.setTimeout(90_000);
   const pages = await prepareAccounts(browser, "Grace Hopper");
   const [hedy, grace] = pages;
@@ -231,14 +243,16 @@ test("BP34: Member views personal Time Insights meeting breakdown, busiest day, 
   }
 });
 
-test("BP34: Team creates a shared team calendar, shares with writers and readers, and subscribes", async ({ browser }) => {
+test("BP34: Team creates a shared team calendar, shares with writers and readers, and subscribes", async ({
+  browser,
+}) => {
   test.setTimeout(90_000);
   const pages = await prepareAccounts(browser, "Grace Hopper", "Ada Lovelace");
   const [hedy, grace] = pages;
   const stamp = Date.now().toString(36);
   const teamCalName = `Product Launches ${stamp}`;
   const fullLists: string[] = [];
-  hedy.on("request", request => {
+  hedy.on("request", (request) => {
     if (/capabilities\/organization\.(member|group)\.list$/.test(request.url())) fullLists.push(request.url());
   });
   try {
@@ -254,23 +268,37 @@ test("BP34: Team creates a shared team calendar, shares with writers and readers
     await expect(side(hedy).getByRole("region", { name: "My calendars" })).toContainText(teamCalName);
 
     // Hedy grants Grace write access on the team calendar via SharingDialog.
-    await side(hedy).getByRole("button", { name: `Settings and sharing for ${teamCalName}` }).click();
+    await side(hedy)
+      .getByRole("button", { name: `Settings and sharing for ${teamCalName}` })
+      .click();
     const sharing = dialog(hedy, `Share ${teamCalName}`);
     const search = sharing.getByRole("combobox", { name: "Add people" });
     await search.focus();
     await expect(sharing.getByRole("listbox")).toHaveCount(0);
     // A refused address-book search cannot be retried against a broader directory.
     const fallbackQueries: string[] = [];
-    hedy.on("request", request => {
-      if (request.url().endsWith("/organization.people.search") && request.postDataJSON()?.query) fallbackQueries.push(request.postDataJSON().query);
+    hedy.on("request", (request) => {
+      if (request.url().endsWith("/organization.people.search") && request.postDataJSON()?.query)
+        fallbackQueries.push(request.postDataJSON().query);
     });
-    await hedy.route("**/capabilities/contacts.addressbook.search", route => {
+    await hedy.route("**/capabilities/contacts.addressbook.search", (route) => {
       const { query } = route.request().postDataJSON();
-      if (query === "Denied") return route.fulfill({ status: 403, json: { code: "forbidden", message: "Directory search denied" } });
-      if (query === "Grace") return route.fulfill({ json: {
-        results: ["first", "second"].map(id => ({ source: "directory", kind: "person", id, name: "Grace Hopper", email: `${id}@example.com`, rank: "directory" })),
-        more: false,
-      } });
+      if (query === "Denied")
+        return route.fulfill({ status: 403, json: { code: "forbidden", message: "Directory search denied" } });
+      if (query === "Grace")
+        return route.fulfill({
+          json: {
+            results: ["first", "second"].map((id) => ({
+              source: "directory",
+              kind: "person",
+              id,
+              name: "Grace Hopper",
+              email: `${id}@example.com`,
+              rank: "directory",
+            })),
+            more: false,
+          },
+        });
       return route.continue();
     });
     await search.fill("Denied");
@@ -293,8 +321,9 @@ test("BP34: Team creates a shared team calendar, shares with writers and readers
     await result.click();
     await search.fill("Ada Lovelace");
     await sharing.getByRole("option", { name: /Ada Lovelace.*ada@example\.com/ }).click();
-    const heights = await sharing.locator(".cal-setting select, .dialog-actions button").evaluateAll(items =>
-      items.map(item => item.getBoundingClientRect().height));
+    const heights = await sharing
+      .locator(".cal-setting select, .dialog-actions button")
+      .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().height));
     expect(heights).toHaveLength(3);
     expect(new Set(heights).size).toBe(1);
     expect(fullLists).toEqual([]);
@@ -339,7 +368,9 @@ test("BP34: Team creates a shared team calendar, shares with writers and readers
   }
 });
 
-test("BP34: Member syncs structured flight, hotel and invitation events automatically from Mail without duplicates", async ({ browser }) => {
+test("BP34: Member syncs structured flight, hotel and invitation events automatically from Mail without duplicates", async ({
+  browser,
+}) => {
   test.setTimeout(90_000);
   const mailUrl = await startNativeMail();
   const pages = await prepareAccounts(browser, "Grace Hopper");
@@ -348,7 +379,9 @@ test("BP34: Member syncs structured flight, hotel and invitation events automati
   let boundUser: string | undefined;
   const stamp = Date.now().toString(36);
   const setSetting = async (key: string, value: unknown) => {
-    const list = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" });
+    const list = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", {
+      scope: "organization",
+    });
     const own = list.find((s) => s.key === key)?.own;
     await call(hedy, "admin.setting.change", { key, value, expectedVersion: own?.version ?? 0 });
   };
@@ -400,7 +433,10 @@ test("BP34: Member syncs structured flight, hotel and invitation events automati
   }
 });
 
-test("BP34: Calendar AI scheduling assistant stays hidden without a model and recommends group slots with a room once configured", async ({ page, browser }) => {
+test("BP34: Calendar AI scheduling assistant stays hidden without a model and recommends group slots with a room once configured", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(120_000);
   page.setDefaultTimeout(12_000);
   const server = await freshServer(CORE + ",files,drive,features,models,calendar", "embedded");
@@ -409,13 +445,16 @@ test("BP34: Calendar AI scheduling assistant stays hidden without a model and re
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: /A model that works|Your workspace is ready/ })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: /A model that works|Your workspace is ready/ })).toBeVisible({
+      timeout: 30_000,
+    });
     const req = async (id: string, input: object = {}, who: Page = page) => {
       const response = await who.request.post(server.origin + "/workspace-api/capabilities/" + id, { data: input });
-      expect(response.ok(), id + ": " + await response.text()).toBe(true);
+      expect(response.ok(), id + ": " + (await response.text())).toBe(true);
       return response.json();
     };
-    const session = async (reader: Page) => (await (await reader.request.get(server.origin + "/workspace-api/session")).json()).principal;
+    const session = async (reader: Page) =>
+      (await (await reader.request.get(server.origin + "/workspace-api/session")).json()).principal;
     await expect.poll(async () => (await session(page))?.user?.name).toBe("Ada Lovelace");
 
     // 1. Before configuration, the editor offers only manual scheduling.
@@ -441,14 +480,32 @@ test("BP34: Calendar AI scheduling assistant stays hidden without a model and re
     await guest.getByRole("button", { name: "Create account" }).click();
     await expect.poll(async () => (await session(guest))?.user?.name).toBe("Grace Scheduler");
 
-    const conn = await req("models.connection.create", { preset: "openai-compatible", name: "BP34 AI", address: model.url, key: STUB_KEY });
+    const conn = await req("models.connection.create", {
+      preset: "openai-compatible",
+      name: "BP34 AI",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await req("models.connection.test", { id: conn.id });
     await req("models.default.set", { kind: "chat", model: { connection: conn.id, model: "gpt-4.1" } });
     expect(await turnOnWithDefaults(req, ["calendar.scheduling"])).toEqual(["calendar.scheduling"]);
 
     const bld = await req("calendar.building.create", { name: "East Hub", floors: ["2F"] });
-    const room = await req("calendar.resource.create", { kind: "room", name: "Orion Room", buildingId: bld.id, floor: "2F", capacity: 6, features: ["Projector"] });
-    const work = { timeZone: "UTC", workingDays: [1, 2, 3, 4, 5], hours: [{ start: "09:00", end: "12:00" }], holidays: [], exceptions: [] };
+    const room = await req("calendar.resource.create", {
+      kind: "room",
+      name: "Orion Room",
+      buildingId: bld.id,
+      floor: "2F",
+      capacity: 6,
+      features: ["Projector"],
+    });
+    const work = {
+      timeZone: "UTC",
+      workingDays: [1, 2, 3, 4, 5],
+      hours: [{ start: "09:00", end: "12:00" }],
+      holidays: [],
+      exceptions: [],
+    };
     await req("calendar.workinghours.save", { expectedVersion: 0, rules: work });
     await req("calendar.workinghours.save", { expectedVersion: 0, rules: work }, guest);
 
@@ -457,14 +514,20 @@ test("BP34: Calendar AI scheduling assistant stays hidden without a model and re
     await page.request.post(control + "script", {
       data: {
         model: "gpt-4.1",
-        responses: [{
-          text: JSON.stringify({
-            title: "Roadmap Alignment",
-            suggestions: [
-              { start: "2037-05-11T10:00:00.000Z", roomId: room.id, reason: "Both attendees are free and Orion Room is available." },
-            ],
-          }),
-        }],
+        responses: [
+          {
+            text: JSON.stringify({
+              title: "Roadmap Alignment",
+              suggestions: [
+                {
+                  start: "2037-05-11T10:00:00.000Z",
+                  roomId: room.id,
+                  reason: "Both attendees are free and Orion Room is available.",
+                },
+              ],
+            }),
+          },
+        ],
       },
     });
 
@@ -501,7 +564,9 @@ test("BP34: Calendar AI scheduling assistant stays hidden without a model and re
     await page.setViewportSize({ width: 390, height: 844 });
     await assertNoOverflow(page);
     const switcher = page.getByRole("group", { name: "Calendar and Tasks" });
-    await expect.poll(() => switcher.evaluate(el => el.getBoundingClientRect().right <= document.documentElement.clientWidth)).toBe(true);
+    await expect
+      .poll(() => switcher.evaluate((el) => el.getBoundingClientRect().right <= document.documentElement.clientWidth))
+      .toBe(true);
   } finally {
     await guest.close();
     await model.close();

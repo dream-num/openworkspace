@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const read = path => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
+const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 
 test("the recorder image downloads the OpenH264 module and license pinned by the host installer", () => {
   const image = read("../services/recorder/Dockerfile");

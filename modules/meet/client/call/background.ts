@@ -15,12 +15,18 @@ export type Photo = (typeof places)[keyof typeof places][number];
 export type Background = Photo | "off" | "soft" | "blur" | "custom" | keyof typeof colors;
 type Preparation = "fetching" | "cached" | "initializing";
 type Status = "idle" | "loading" | Preparation | "ready" | "reduced" | "failed";
-interface State { mode: Background; image?: HTMLImageElement; fill?: HTMLImageElement; status: Status }
+interface State {
+  mode: Background;
+  image?: HTMLImageElement;
+  fill?: HTMLImageElement;
+  status: Status;
+}
 export type Backgrounds = ReturnType<typeof createBackgrounds>;
 
 // Personal images live only for this room. Never persist a data URL in workspace preferences.
 export async function readBackground(file: File) {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) throw Error("Unsupported image");
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024)
+    throw Error("Unsupported image");
   const bitmap = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
   try {
@@ -28,7 +34,9 @@ export async function readBackground(file: File) {
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     canvas.getContext("2d", { alpha: false })!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  } finally { bitmap.close(); }
+  } finally {
+    bitmap.close();
+  }
   const image = document.createElement("img");
   image.src = canvas.toDataURL("image/jpeg", 0.9);
   await image.decode();
@@ -44,19 +52,30 @@ export function createBackgrounds() {
   }
   return {
     state: () => state,
-    subscribe(notify: () => void) { listeners.add(notify); return () => { listeners.delete(notify); }; },
+    subscribe(notify: () => void) {
+      listeners.add(notify);
+      return () => {
+        listeners.delete(notify);
+      };
+    },
     select(mode: Background, picture?: HTMLImageElement) {
-      const image = mode === "custom" ? picture ?? state.image : state.image;
-      const fill = mode === "custom" ? image : picture ?? (mode === state.mode ? state.fill : undefined);
+      const image = mode === "custom" ? (picture ?? state.image) : state.image;
+      const fill = mode === "custom" ? image : (picture ?? (mode === state.mode ? state.fill : undefined));
       if (mode === "custom" && !fill) return;
       update({ mode, image, fill, status: mode === "off" ? "idle" : state.status });
     },
     process(track: MediaStreamTrack) {
       if (state.mode === "off") return;
-      const status = (status: Status) => { if (state.status !== status) update({ ...state, status }); };
+      const status = (status: Status) => {
+        if (state.status !== status) update({ ...state, status });
+      };
       status("loading");
-      try { return composite(track, () => state, status); }
-      catch (error) { status("failed"); throw error; }
+      try {
+        return composite(track, () => state, status);
+      } catch (error) {
+        status("failed");
+        throw error;
+      }
     },
   };
 }
@@ -78,16 +97,23 @@ function composite(input: MediaStreamTrack, choice: () => State, status: (next: 
   const { width = 1280, height = 720 } = input.getSettings();
   function resize() {
     const scale = Math.min(1, budget.current().width / Math.max(width, height));
-    output.width = foreground.width = Math.max(2, Math.round(width * scale / 2) * 2);
-    output.height = foreground.height = Math.max(2, Math.round(height * scale / 2) * 2);
+    output.width = foreground.width = Math.max(2, Math.round((width * scale) / 2) * 2);
+    output.height = foreground.height = Math.max(2, Math.round((height * scale) / 2) * 2);
     context.fillStyle = "#202124";
     context.fillRect(0, 0, output.width, output.height);
   }
   resize();
   const [track] = output.captureStream(30).getVideoTracks();
   let worker: Worker | undefined;
-  let callback = 0, finished = false, ready = false, pending = false;
-  let sent = -Infinity, maskAt = -Infinity, nextFrame = 0, nextMask = 0, stale = 0;
+  let callback = 0,
+    finished = false,
+    ready = false,
+    pending = false;
+  let sent = -Infinity,
+    maskAt = -Infinity,
+    nextFrame = 0,
+    nextMask = 0,
+    stale = 0;
   function deadline(previous: number, now: number, rate: number) {
     const interval = 1000 / rate;
     return (now - previous > interval ? now : previous) + interval;
@@ -112,7 +138,8 @@ function composite(input: MediaStreamTrack, choice: () => State, status: (next: 
   function draw() {
     const selected = choice();
     const { mode, fill } = selected;
-    const w = output.width, h = output.height;
+    const w = output.width,
+      h = output.height;
     // Mask the person on a private canvas before touching the published canvas.
     person.globalCompositeOperation = "copy";
     person.drawImage(video, 0, 0, w, h);
@@ -125,7 +152,8 @@ function composite(input: MediaStreamTrack, choice: () => State, status: (next: 
         backdrop.height = h;
         if (fill) {
           const scale = Math.max(w / fill.naturalWidth, h / fill.naturalHeight);
-          const x = fill.naturalWidth * scale, y = fill.naturalHeight * scale;
+          const x = fill.naturalWidth * scale,
+            y = fill.naturalHeight * scale;
           behind.drawImage(fill, (w - x) / 2, (h - y) / 2, x, y);
         } else {
           const gradient = behind.createLinearGradient(0, h, w, 0);
@@ -140,7 +168,7 @@ function composite(input: MediaStreamTrack, choice: () => State, status: (next: 
       painted = undefined;
       // Downsample before blurring. Smooth upscaling also works on browsers without CanvasFilter.
       const size = mode === "soft" ? 96 : 40;
-      const height = Math.max(2, Math.round(size * h / w));
+      const height = Math.max(2, Math.round((size * h) / w));
       if (backdrop.width !== size || backdrop.height !== height) {
         backdrop.width = size;
         backdrop.height = height;
@@ -175,7 +203,9 @@ function composite(input: MediaStreamTrack, choice: () => State, status: (next: 
         nextFrame = deadline(nextFrame, now, rate.frames);
       }
       callback = video.requestVideoFrameCallback(frame);
-    } catch { fail(); }
+    } catch {
+      fail();
+    }
   }
   try {
     worker = new Worker(new URL("./background-worker.ts", import.meta.url), { type: "module" });
@@ -207,11 +237,21 @@ function composite(input: MediaStreamTrack, choice: () => State, status: (next: 
           mask.height = data.height;
         }
         alpha.putImageData(data, 0, 0);
-      } catch { fail(); }
+      } catch {
+        fail();
+      }
     };
     video.srcObject = new MediaStream([input]);
     void video.play().catch(fail);
     callback = video.requestVideoFrameCallback(frame);
-  } catch { fail(); }
-  return { track, stop() { finish(); track.stop(); } };
+  } catch {
+    fail();
+  }
+  return {
+    track,
+    stop() {
+      finish();
+      track.stop();
+    },
+  };
 }

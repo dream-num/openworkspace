@@ -1,20 +1,34 @@
 export default {
-  "models.connect.key": "Il fornitore ha rifiutato la chiave (401). Non è stato salvato nulla. Verifica la chiave API e riprova.",
-  "models.connect.denied": "Il fornitore ha negato l’accesso (403). Non è stato salvato nulla. Verifica che la chiave consenta di usare il modello.",
-  "models.connect.limit": "Il fornitore limita la frequenza delle richieste (429). Non è stato salvato nulla. Riprova più tardi.",
-  "models.connect.status": "Il fornitore ha restituito il codice HTTP {status}. Non è stato salvato nulla. Verifica l’indirizzo dell’API e l’accesso al modello.",
-  "models.connect.failed": "Impossibile verificare la connessione al modello. Non è stato salvato nulla. Verifica l’indirizzo dell’API e la rete, quindi riprova.",
-  "models.connect.noChat": "{provider} non offre modelli di chat. Non è stato salvato nulla. Scegli un altro fornitore o aggiungi la connessione manualmente.",
-  "models.connect.noAnswer": "{model} ha restituito una risposta vuota. Non è stato salvato nulla. Prova un altro fornitore o aggiungi la connessione manualmente.",
+  "models.connect.key":
+    "Il fornitore ha rifiutato la chiave (401). Non è stato salvato nulla. Verifica la chiave API e riprova.",
+  "models.connect.denied":
+    "Il fornitore ha negato l’accesso (403). Non è stato salvato nulla. Verifica che la chiave consenta di usare il modello.",
+  "models.connect.limit":
+    "Il fornitore limita la frequenza delle richieste (429). Non è stato salvato nulla. Riprova più tardi.",
+  "models.connect.status":
+    "Il fornitore ha restituito il codice HTTP {status}. Non è stato salvato nulla. Verifica l’indirizzo dell’API e l’accesso al modello.",
+  "models.connect.failed":
+    "Impossibile verificare la connessione al modello. Non è stato salvato nulla. Verifica l’indirizzo dell’API e la rete, quindi riprova.",
+  "models.connect.noChat":
+    "{provider} non offre modelli di chat. Non è stato salvato nulla. Scegli un altro fornitore o aggiungi la connessione manualmente.",
+  "models.connect.noAnswer":
+    "{model} ha restituito una risposta vuota. Non è stato salvato nulla. Prova un altro fornitore o aggiungi la connessione manualmente.",
   "models.feature.allOff": "Tutti gli utilizzi di {name} sono disattivati.",
   "models.feature.changed": "I consigli sono cambiati. Controlla di nuovo le funzionalità di IA disponibili.",
-  "models.feature.noModel": "Per {name} non è stato selezionato un modello adatto. Un amministratore può sceglierlo in Amministrazione › App › Modelli e criteri di IA › Funzionalità.",
-  "models.feature.off": "La funzione {name} è disattivata per la tua organizzazione. Un amministratore può attivarla in Amministrazione › App › Modelli e criteri di IA › Funzionalità.",
-  "models.feature.queues": "Questo server non gestisce le code (WORKSPACE_WORKER è disattivato). I modelli vengono chiamati dalle code.",
-  "models.feature.withheld": "Questa installazione non offre {name}. Gli amministratori possono renderla disponibile rimuovendo {id} da {setting}.",
-  "models.learning.erasure.notify.body": "Una persona ha chiesto di eliminare i propri dati di apprendimento. Versioni esportate coinvolte: {count, number} ({releases}). Le prossime versioni escluderanno questi dati. I modelli esterni già addestrati dovranno essere riaddestrati.",
-  "models.learning.erasure.notify.title": "L’eliminazione dei dati di apprendimento riguarda versioni esportate dei set di dati",
-  "models.learning.proposal.flow.body": "Hai eseguito «{label}» ogni {weekday} per {count, number} settimane consecutive. Controlla e accetta la proposta in «I tuoi dati di apprendimento» per creare una bozza del flusso pianificato.",
+  "models.feature.noModel":
+    "Per {name} non è stato selezionato un modello adatto. Un amministratore può sceglierlo in Amministrazione › App › Modelli e criteri di IA › Funzionalità.",
+  "models.feature.off":
+    "La funzione {name} è disattivata per la tua organizzazione. Un amministratore può attivarla in Amministrazione › App › Modelli e criteri di IA › Funzionalità.",
+  "models.feature.queues":
+    "Questo server non gestisce le code (WORKSPACE_WORKER è disattivato). I modelli vengono chiamati dalle code.",
+  "models.feature.withheld":
+    "Questa installazione non offre {name}. Gli amministratori possono renderla disponibile rimuovendo {id} da {setting}.",
+  "models.learning.erasure.notify.body":
+    "Una persona ha chiesto di eliminare i propri dati di apprendimento. Versioni esportate coinvolte: {count, number} ({releases}). Le prossime versioni escluderanno questi dati. I modelli esterni già addestrati dovranno essere riaddestrati.",
+  "models.learning.erasure.notify.title":
+    "L’eliminazione dei dati di apprendimento riguarda versioni esportate dei set di dati",
+  "models.learning.proposal.flow.body":
+    "Hai eseguito «{label}» ogni {weekday} per {count, number} settimane consecutive. Controlla e accetta la proposta in «I tuoi dati di apprendimento» per creare una bozza del flusso pianificato.",
   "models.learning.proposal.flow.friday": "venerdì",
   "models.learning.proposal.flow.monday": "lunedì",
   "models.learning.proposal.flow.saturday": "sabato",
@@ -23,20 +37,29 @@ export default {
   "models.learning.proposal.flow.title": "Prepari «{label}» ogni {weekday}. Vuoi creare un flusso?",
   "models.learning.proposal.flow.tuesday": "martedì",
   "models.learning.proposal.flow.wednesday": "mercoledì",
-  "models.member.denied": "Accesso al modello personale non disponibile. Verifica i criteri dell’organizzazione o riapri le impostazioni.",
-  "models.member.failed": "Impossibile verificare o raggiungere il modello personale. Controlla la chiave e il modello.",
-  "models.provider.degraded.body": "I fornitori di modelli per {use} non sono al momento disponibili. Le regole abituali continuano a essere eseguite senza modelli IA.",
+  "models.member.denied":
+    "Accesso al modello personale non disponibile. Verifica i criteri dell’organizzazione o riapri le impostazioni.",
+  "models.member.failed":
+    "Impossibile verificare o raggiungere il modello personale. Controlla la chiave e il modello.",
+  "models.provider.degraded.body":
+    "I fornitori di modelli per {use} non sono al momento disponibili. Le regole abituali continuano a essere eseguite senza modelli IA.",
   "models.provider.degraded.title": "Modello IA non disponibile, sono attive solo le regole",
-  "models.release.guardrail.breach.body": "È stato superato un limite di processo o di attenzione. Il deployment del reparto è stato annullato in un’unica operazione. Per i dettagli consulta la cronologia delle versioni IA.",
-  "models.release.guardrail.breach.title": "P0: ripristino automatico della versione precedente al rilascio IA {release}",
+  "models.release.guardrail.breach.body":
+    "È stato superato un limite di processo o di attenzione. Il deployment del reparto è stato annullato in un’unica operazione. Per i dettagli consulta la cronologia delle versioni IA.",
+  "models.release.guardrail.breach.title":
+    "P0: ripristino automatico della versione precedente al rilascio IA {release}",
   "models.refusal.choice": "Non puoi più scegliere {model}. Scegli un altro modello.",
   "models.refusal.evaluateFirst": "Valuta questo modello prima di promuoverlo.",
-  "models.refusal.tidy": "La tua organizzazione non ha attivato la revisione del testo dettato per nessun input vocale.",
+  "models.refusal.tidy":
+    "La tua organizzazione non ha attivato la revisione del testo dettato per nessun input vocale.",
   "models.learning.proposal.open": "Apri i tuoi dati di apprendimento",
   "models.learning.erasure.open": "Apri i dati di apprendimento",
   "models.release.open": "Apri i rilasci IA",
   "models.provider.open": "Apri le connessioni IA",
-  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Tasso di successo al primo tentativo} overdueShare {Quota di ritardi} discardRate {Tasso di scarto} cardConfirmRate {Tasso di conferma delle schede} escalationRate {Tasso di escalation P0} detailOpenRate {Tasso di apertura dei dettagli} badFeedbackRate {Percentuale di «Scarso»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (limite {limit, number, ::percent .#})",
-  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Durata del ciclo in minuti} costPerCase {Costo per caso in USD} satisfaction {Punteggio di soddisfazione} throughput {Casi a persona per settimana} p0Alerts {Avvisi P0 a persona al giorno} timeToDecision {Tempo per decidere in minuti} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limite {limit, number})",
-  "models.refusal.replayBudget": "Questa riesecuzione costerebbe circa {cost} e del budget di riesecuzione di questo mese restano {left}. Un amministratore può aumentarlo.",
+  "models.release.guardrail.breach.share":
+    "{measure, select, firstPassYield {Tasso di successo al primo tentativo} overdueShare {Quota di ritardi} discardRate {Tasso di scarto} cardConfirmRate {Tasso di conferma delle schede} escalationRate {Tasso di escalation P0} detailOpenRate {Tasso di apertura dei dettagli} badFeedbackRate {Percentuale di «Scarso»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (limite {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number":
+    "{measure, select, cycleTime {Durata del ciclo in minuti} costPerCase {Costo per caso in USD} satisfaction {Punteggio di soddisfazione} throughput {Casi a persona per settimana} p0Alerts {Avvisi P0 a persona al giorno} timeToDecision {Tempo per decidere in minuti} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limite {limit, number})",
+  "models.refusal.replayBudget":
+    "Questa riesecuzione costerebbe circa {cost} e del budget di riesecuzione di questo mese restano {left}. Un amministratore può aumentarlo.",
 };

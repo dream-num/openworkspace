@@ -1,6 +1,6 @@
-import { API } from "@open-workspace/core/api";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { translate } from "@open-workspace/client-core/i18n";
+import { API } from "@open-workspace/core/api";
 import type {
   EffectiveFormsPolicy,
   FileUploadAnswerItem,
@@ -68,7 +68,12 @@ export interface SubmitResult {
 export interface PublicApiError {
   code: string;
   message: string;
-  detail?: { reason?: string; reasons?: string[]; challenge?: PublicChallengePayload; issues?: { questionId?: string; message: string }[] };
+  detail?: {
+    reason?: string;
+    reasons?: string[];
+    challenge?: PublicChallengePayload;
+    issues?: { questionId?: string; message: string }[];
+  };
 }
 
 export interface FormDepartmentOption {
@@ -79,7 +84,10 @@ export interface FormDepartmentOption {
 export const formsApi = {
   listDepartments: async (): Promise<FormDepartmentOption[]> => {
     try {
-      const res = await callCapability<{ departments?: FormDepartmentOption[] } | FormDepartmentOption[]>("organization.department.list", {});
+      const res = await callCapability<{ departments?: FormDepartmentOption[] } | FormDepartmentOption[]>(
+        "organization.department.list",
+        {},
+      );
       return Array.isArray(res) ? res : (res.departments ?? []);
     } catch {
       return [];
@@ -118,7 +126,10 @@ export const formsApi = {
   }) => callCapability<FormDefinition>("forms.form.update", input),
   remove: (id: string) => callCapability<{ deleted: boolean; id: string }>("forms.form.delete", { id }),
   publish: (input: { id: string; audience?: FormAudience; publishing?: Partial<FormPublishing> }) =>
-    callCapability<{ form: FormDefinition; publicUrl?: string; requiresSignIn: boolean; signInReasons: string[] }>("forms.form.publish", input),
+    callCapability<{ form: FormDefinition; publicUrl?: string; requiresSignIn: boolean; signInReasons: string[] }>(
+      "forms.form.publish",
+      input,
+    ),
   unpublish: (input: { id: string; status?: "closed" | "draft"; lockRecords?: boolean }) =>
     callCapability<{ form: FormDefinition; lockedRecords: number }>("forms.form.unpublish", input),
   linkSheet: (input: { id: string; sheetFileId?: string; name?: string }) =>
@@ -130,17 +141,17 @@ export const formsApi = {
     callCapability<SubmitResult>("forms.response.submit", input),
   listResponses: (formId: string) =>
     callCapability<{ responses: FormResponseView[]; total: number }>("forms.response.list", { formId }),
-  myResponses: (formId: string) =>
-    callCapability<{ responses: FormResponseView[] }>("forms.response.mine", { formId }),
+  myResponses: (formId: string) => callCapability<{ responses: FormResponseView[] }>("forms.response.mine", { formId }),
   updateResponse: (input: { id: string; answers: FormAnswers; respondentInputEmail?: string }) =>
     callCapability<FormResponseView>("forms.response.update", input),
-  deleteResponse: (id: string) =>
-    callCapability<{ deleted: boolean; id: string }>("forms.response.delete", { id }),
-  summary: (formId: string) =>
-    callCapability<FormResponseSummary>("forms.response.summary", { formId }),
+  deleteResponse: (id: string) => callCapability<{ deleted: boolean; id: string }>("forms.response.delete", { id }),
+  summary: (formId: string) => callCapability<FormResponseSummary>("forms.response.summary", { formId }),
 
-  gradeQuiz: (input: { responseId: string; grades: Record<string, { points: number; feedback?: string }>; releaseNow?: boolean }) =>
-    callCapability<FormResponseView>("forms.quiz.grade", input),
+  gradeQuiz: (input: {
+    responseId: string;
+    grades: Record<string, { points: number; feedback?: string }>;
+    releaseNow?: boolean;
+  }) => callCapability<FormResponseView>("forms.quiz.grade", input),
   releaseQuiz: (input: { formId: string; responseIds?: string[] }) =>
     callCapability<{ releasedCount: number; responseIds: string[] }>("forms.quiz.release", input),
 
@@ -149,7 +160,13 @@ export const formsApi = {
   aiSuggest: (input: { formId: string; questionId?: string; goal?: string }) =>
     callCapability<{ formId: string; questions: FormQuestion[]; options?: string[] }>("forms.ai.suggest", input),
   aiSummarize: (formId: string) =>
-    callCapability<{ formId: string; totalResponses: number; overview: string; themes: { theme: string; count: number; examples: string[] }[]; openQuestionsAnalyzed: number }>("forms.ai.summarize", { formId }),
+    callCapability<{
+      formId: string;
+      totalResponses: number;
+      overview: string;
+      themes: { theme: string; count: number; examples: string[] }[];
+      openQuestionsAnalyzed: number;
+    }>("forms.ai.summarize", { formId }),
 
   async uploadFile(formId: string, questionId: string, file: File): Promise<FileUploadAnswerItem> {
     const buffer = await file.arrayBuffer();
@@ -160,14 +177,22 @@ export const formsApi = {
     const res = await fetch(`${API}/forms/${encodeURIComponent(formId)}/uploads`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ questionId, fileName: file.name, mediaType: file.type || "application/octet-stream", contentBase64 }),
+      body: JSON.stringify({
+        questionId,
+        fileName: file.name,
+        mediaType: file.type || "application/octet-stream",
+        contentBase64,
+      }),
     });
     const body = await res.json();
     if (!res.ok) throw new Error(body?.message || translate("forms.runner.uploadFailed"));
     return body as FileUploadAnswerItem;
   },
 
-  async buildPrefill(formId: string, values: Record<string, string | number | string[]>): Promise<{ query: string; url: string }> {
+  async buildPrefill(
+    formId: string,
+    values: Record<string, string | number | string[]>,
+  ): Promise<{ query: string; url: string }> {
     const res = await fetch(`${API}/forms/${encodeURIComponent(formId)}/prefill`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -178,7 +203,9 @@ export const formsApi = {
     return body as { query: string; url: string };
   },
 
-  async getPublicForm(token: string): Promise<{ ok: true; data: RespondentFormView } | { ok: false; error: PublicApiError }> {
+  async getPublicForm(
+    token: string,
+  ): Promise<{ ok: true; data: RespondentFormView } | { ok: false; error: PublicApiError }> {
     const res = await fetch(`${API}/forms/public/${encodeURIComponent(token)}`);
     const body = await res.json();
     if (!res.ok) return { ok: false, error: body as PublicApiError };

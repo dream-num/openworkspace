@@ -21,5 +21,6 @@ export default {
   "todos.notify.reopened": "{actor} ha tornat a obrir «{title}»",
   "todos.notify.spaceProposed": "Confirma la tasca: {title}",
   "todos.error.members": "Només es poden afegir membres d’aquesta organització a una tasca.",
-  "todos.error.move": "Una tasca només es pot moure entre les llistes del seu propietari. Assigna-la a algú per passar-la-hi.",
+  "todos.error.move":
+    "Una tasca només es pot moure entre les llistes del seu propietari. Assigna-la a algú per passar-la-hi.",
 };

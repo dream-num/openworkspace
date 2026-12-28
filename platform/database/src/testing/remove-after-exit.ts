@@ -7,8 +7,9 @@ process.on("message", (directory: string) => directories.add(directory));
 process.once("disconnect", async () => {
   // IPC can close before Windows has released the parent's file handles.
   for (;;) {
-    try { process.kill(parent, 0); }
-    catch (error) {
+    try {
+      process.kill(parent, 0);
+    } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ESRCH") break;
       throw error;
     }

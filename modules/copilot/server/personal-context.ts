@@ -10,13 +10,16 @@ export const personalReads: Record<string, string[]> = {
 };
 
 function object(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new WorkspaceError("unavailable", "Unexpected source response.");
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new WorkspaceError("unavailable", "Unexpected source response.");
   return value as Record<string, unknown>;
 }
 
 function fields(value: unknown, keys: string[]) {
   const record = object(value);
-  return Object.fromEntries(keys.filter(key => ["string", "number", "boolean"].includes(typeof record[key])).map(key => [key, record[key]]));
+  return Object.fromEntries(
+    keys.filter((key) => ["string", "number", "boolean"].includes(typeof record[key])).map((key) => [key, record[key]]),
+  );
 }
 
 function rows(value: unknown, project: (item: unknown) => unknown) {
@@ -36,23 +39,37 @@ function event(item: unknown) {
 
 export function personalResult(capability: string, result: unknown): unknown {
   switch (capability) {
-    case "drive.file.list": return rows(result, file);
-    case "drive.file.search": return { ...fields(result, ["nextCursor"]), files: rows(object(result).files, file) };
-    case "drive.file.read": if (typeof result === "string") return result;
+    case "drive.file.list":
+      return rows(result, file);
+    case "drive.file.search":
+      return { ...fields(result, ["nextCursor"]), files: rows(object(result).files, file) };
+    case "drive.file.read":
+      if (typeof result === "string") return result;
       break;
-    case "chat.message.get": return message(result);
-    case "chat.message.list": return { ...fields(result, ["older", "newer", "firstPosition"]), messages: rows(object(result).messages, message) };
-    case "chat.message.search": return { ...fields(result, ["cursor"]), results: rows(object(result).results, message) };
-    case "calendar.event.get": return event(result);
+    case "chat.message.get":
+      return message(result);
+    case "chat.message.list":
+      return {
+        ...fields(result, ["older", "newer", "firstPosition"]),
+        messages: rows(object(result).messages, message),
+      };
+    case "chat.message.search":
+      return { ...fields(result, ["cursor"]), results: rows(object(result).results, message) };
+    case "calendar.event.get":
+      return event(result);
     case "calendar.event.list": {
       const page = object(result);
       return page.series ? { series: rows(page.series, event) } : { occurrences: rows(page.occurrences, event) };
     }
-    case "mail.mailbox.list": return { mailboxes: rows(object(result).mailboxes, item => fields(item, ["address", "name"])) };
-    case "mail.message.search": return {
-      ...fields(result, ["position", "total"]),
-      messages: rows(object(result).messages, item => fields(item, ["id", "threadId", "subject", "receivedAt", "preview", "unread"])),
-    };
+    case "mail.mailbox.list":
+      return { mailboxes: rows(object(result).mailboxes, (item) => fields(item, ["address", "name"])) };
+    case "mail.message.search":
+      return {
+        ...fields(result, ["position", "total"]),
+        messages: rows(object(result).messages, (item) =>
+          fields(item, ["id", "threadId", "subject", "receivedAt", "preview", "unread"]),
+        ),
+      };
   }
   throw new WorkspaceError("forbidden", "This source is unavailable in a personal conversation.");
 }

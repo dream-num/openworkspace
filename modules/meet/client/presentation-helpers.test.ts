@@ -1,14 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  matchingFiles, cellAddress, columnToLetters, intersectFollowerCapabilities, openInEditorHash,
-  presenterSheetPosition, presenterSlideNumber,
-} from "./presentation-helpers.ts";
-
 import { lectureFileTitle, lecturePhrases, presentableKinds } from "@open-workspace/core/call-presentation";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import messages from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
+import {
+  matchingFiles,
+  cellAddress,
+  columnToLetters,
+  intersectFollowerCapabilities,
+  openInEditorHash,
+  presenterSheetPosition,
+  presenterSlideNumber,
+} from "./presentation-helpers.ts";
 
 async function meetCatalog(tag: string): Promise<Record<string, string>> {
   if (tag === "en-US") return messages;
@@ -40,8 +44,10 @@ test("a named lecture filters locally, ranks exact names first and keeps ambiguo
   assert.equal(lectureFileTitle("start lecture"), undefined);
   assert.equal(lectureFileTitle("why did you present Q4 Brief?"), undefined);
   const files = [
-    { kind: "slide", name: "Q4 Brief draft" }, { kind: "doc", name: "Q4-Brief" },
-    { kind: "slide", name: "Q3 Brief" }, { kind: "slide", name: "Q4 Brief" },
+    { kind: "slide", name: "Q4 Brief draft" },
+    { kind: "doc", name: "Q4-Brief" },
+    { kind: "slide", name: "Q3 Brief" },
+    { kind: "slide", name: "Q4 Brief" },
   ];
   assert.deepEqual(matchingFiles(files, "Ｑ４ brief"), [files[1], files[3], files[0]]);
   assert.deepEqual(matchingFiles(files, "Ｑ４ brief", "slide"), [files[3], files[0]]);
@@ -75,7 +81,10 @@ test("columnToLetters and cellAddress format A1 spreadsheet coordinates", () => 
 test("presenterSlideNumber, presenterSheetPosition and openInEditorHash derive live position and deep links", () => {
   const slideView = {
     operations: {
-      "slide.operation.set-active-slide": { id: "slide.operation.set-active-slide", params: { unitId: "d1", subUnitId: "s-2" } },
+      "slide.operation.set-active-slide": {
+        id: "slide.operation.set-active-slide",
+        params: { unitId: "d1", subUnitId: "s-2" },
+      },
     },
     revision: 2,
     updatedAt: 100,
@@ -93,10 +102,20 @@ test("presenterSlideNumber, presenterSheetPosition and openInEditorHash derive l
 
   const sheetScrollView = {
     operations: {
-      "sheet.operation.set-worksheet-active": { id: "sheet.operation.set-worksheet-active", params: { unitId: "sh1", subUnitId: "tab-2" } },
+      "sheet.operation.set-worksheet-active": {
+        id: "sheet.operation.set-worksheet-active",
+        params: { unitId: "sh1", subUnitId: "tab-2" },
+      },
       "sheet.operation.set-scroll": {
         id: "sheet.operation.set-scroll",
-        params: { unitId: "sh1", sheetId: "tab-2", offsetX: 0, offsetY: 0, sheetViewStartRow: 11, sheetViewStartColumn: 2 },
+        params: {
+          unitId: "sh1",
+          sheetId: "tab-2",
+          offsetX: 0,
+          offsetY: 0,
+          sheetViewStartRow: 11,
+          sheetViewStartColumn: 2,
+        },
       },
     },
     revision: 3,
@@ -122,8 +141,15 @@ test("presenterSlideNumber, presenterSheetPosition and openInEditorHash derive l
 
 test("intersectFollowerCapabilities enforces temporary lockdown and intersects own Drive rights with view-only overrides", () => {
   const temp = intersectFollowerCapabilities({
-    access: "temporary", role: "viewer", canEdit: false, canComment: false,
-    canCopy: false, canPrint: false, canDownload: false, canViewHistory: false, viewOnlyReason: "temporary",
+    access: "temporary",
+    role: "viewer",
+    canEdit: false,
+    canComment: false,
+    canCopy: false,
+    canPrint: false,
+    canDownload: false,
+    canViewHistory: false,
+    viewOnlyReason: "temporary",
   });
   assert.equal(temp.canRead, true);
   assert.equal(temp.canEdit, false);
@@ -133,13 +159,33 @@ test("intersectFollowerCapabilities enforces temporary lockdown and intersects o
 
   const ownEditorForcedViewOnly = intersectFollowerCapabilities(
     {
-      access: "own", role: "editor", canEdit: false, canComment: false,
-      canCopy: true, canPrint: true, canDownload: true, canViewHistory: true, viewOnlyReason: "presenter",
+      access: "own",
+      role: "editor",
+      canEdit: false,
+      canComment: false,
+      canCopy: true,
+      canPrint: true,
+      canDownload: true,
+      canViewHistory: true,
+      viewOnlyReason: "presenter",
     },
     {
-      canRead: true, canEdit: true, canComment: true, canCreateChild: true,
-      canMove: false, canTrash: false, canDelete: false, canSeeAccess: true, canShare: true, canManageAccess: false,
-      canCopy: true, canDuplicate: true, canPrint: false, canDownload: true, canExport: true, canReadHistory: true,
+      canRead: true,
+      canEdit: true,
+      canComment: true,
+      canCreateChild: true,
+      canMove: false,
+      canTrash: false,
+      canDelete: false,
+      canSeeAccess: true,
+      canShare: true,
+      canManageAccess: false,
+      canCopy: true,
+      canDuplicate: true,
+      canPrint: false,
+      canDownload: true,
+      canExport: true,
+      canReadHistory: true,
     },
   );
   assert.equal(ownEditorForcedViewOnly.canEdit, false);

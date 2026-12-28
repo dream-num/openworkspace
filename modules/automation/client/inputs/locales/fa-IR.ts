@@ -7,13 +7,17 @@ export default {
   "flows.actionInput.projects.progress.change.tasks.label": "شناسه‌های کارها",
   "flows.actionInput.projects.thread.attach.root.label": "شناسه نخستین پیام گفتگو",
   "flows.actionInput.projects.project.share.grant.progressOnly.label": "فقط گزارش‌های منتشرشده",
-  "flows.actionInput.projects.project.share.grant.progressOnly.hint": "فقط دسترسی خواندن گزارش‌های منتشرشده پشتیبانی می‌شود.",
+  "flows.actionInput.projects.project.share.grant.progressOnly.hint":
+    "فقط دسترسی خواندن گزارش‌های منتشرشده پشتیبانی می‌شود.",
   "flows.actionInput.projects.project.share.revoke.progressOnly.label": "فقط گزارش‌های منتشرشده",
-  "flows.actionInput.projects.project.share.revoke.progressOnly.hint": "فقط دسترسی خواندن گزارش‌های منتشرشده پشتیبانی می‌شود.",
+  "flows.actionInput.projects.project.share.revoke.progressOnly.hint":
+    "فقط دسترسی خواندن گزارش‌های منتشرشده پشتیبانی می‌شود.",
   "flows.actionInput.label.oncePerSource": "استفاده مجدد از وظیفه برای این منبع",
-  "flows.actionInput.todos.item.create.oncePerSource.hint": "از وظیفه‌ای با دقیقاً همین منبع و جایگاه در پروژه اشتراکی دوباره استفاده کنید. برای تقسیم یک منبع به وظایف جداگانه، این گزینه را خالی بگذارید.",
+  "flows.actionInput.todos.item.create.oncePerSource.hint":
+    "از وظیفه‌ای با دقیقاً همین منبع و جایگاه در پروژه اشتراکی دوباره استفاده کنید. برای تقسیم یک منبع به وظایف جداگانه، این گزینه را خالی بگذارید.",
   "flows.actionInput.label.projectAssignee": "مسئول در پروژه",
-  "flows.actionInput.todos.item.update.projectAssignee.hint": "یک وظیفه باز در پروژه اشتراکی را دوباره به یکی از اعضای پروژه واگذار کنید.",
+  "flows.actionInput.todos.item.update.projectAssignee.hint":
+    "یک وظیفه باز در پروژه اشتراکی را دوباره به یکی از اعضای پروژه واگذار کنید.",
   "flows.actionInput.label.projectIds": "شناسه‌های پروژه",
   "flows.actionInput.label.downstreamOf": "وظیفه پیش‌نیاز",
   "flows.actionInput.label.finishAt": "پایان پیش‌بینی‌شده",
@@ -79,7 +83,8 @@ export default {
   "flows.actionInput.label.author": "نویسنده",
   "flows.actionInput.label.post": "پست",
   "flows.actionInput.label.weekly": "هفتگی",
-  "flows.actionInput.projects.project.report.generate.weekly.hint": "شامل کارهای تکمیل‌شده هفت روز گذشته، کارهای ناتمام و تأییدیه‌های در انتظار.",
+  "flows.actionInput.projects.project.report.generate.weekly.hint":
+    "شامل کارهای تکمیل‌شده هفت روز گذشته، کارهای ناتمام و تأییدیه‌های در انتظار.",
   "flows.actionInput.label.pinnedTabs": "زبانه‌های سنجاق‌شده",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.people": "ذی‌نفعان",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.approvals": "تأییدها",
@@ -108,7 +113,8 @@ export default {
   "flows.actionInput.projects.work.query.owner.label": "مسئول",
   "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "نسخه‌ای که هنگام خواندن میز به دست آمد.",
   "flows.actionInput.workbench.desk.restore.version.hint": "نسخه‌ای که باید به آن برگشت. 0 یعنی میز پیش‌فرض.",
-  "flows.actionInput.workbench.desk.update.backdrop.hint": "«ساده» پس‌زمینهٔ آرام خود رابط است و بقیه تصویرهای روشنی از طبیعت هستند.",
+  "flows.actionInput.workbench.desk.update.backdrop.hint":
+    "«ساده» پس‌زمینهٔ آرام خود رابط است و بقیه تصویرهای روشنی از طبیعت هستند.",
   "flows.actionInput.workbench.desk.update.backdrop.label": "پس‌زمینه",
   "flows.actionInput.workbench.desk.update.backdrop.option.alps": "قلهٔ برفی",
   "flows.actionInput.workbench.desk.update.backdrop.option.calm": "ساده",
@@ -122,10 +128,13 @@ export default {
   "flows.actionInput.workbench.desk.update.expectedVersion.hint": "نسخه‌ای که هنگام خواندن میز به دست آمد.",
   "flows.actionInput.workbench.desk.update.glass.hint": "کارت‌ها کمی از پس‌زمینه را نشان می‌دهند.",
   "flows.actionInput.workbench.desk.update.glass.label": "شیشهٔ مات",
-  "flows.actionInput.workbench.desk.update.picture.hint": "تصویری در Drive که اجازهٔ دانلودش را دارید: JPEG، PNG یا WebP تا 16 MB. اگر فقط تصویر را وارد کنید، همان پس‌زمینه می‌شود.",
+  "flows.actionInput.workbench.desk.update.picture.hint":
+    "تصویری در Drive که اجازهٔ دانلودش را دارید: JPEG، PNG یا WebP تا 16 MB. اگر فقط تصویر را وارد کنید، همان پس‌زمینه می‌شود.",
   "flows.actionInput.workbench.desk.update.picture.label": "تصویر پس‌زمینه",
-  "flows.actionInput.workbench.desk.update.widgets.hint": "ابزارک‌ها به ترتیب. هر کدام نخستین جای خالی شبکه را که در آن جا شود می‌گیرد.",
-  "flows.actionInput.workbench.desk.update.widgets.item.size.hint": "بر پایهٔ خانه‌های شبکه‌ای شش‌ستونی: نماد 1×1، کوچک 2×2، متوسط 4×2، بزرگ 4×4، خیلی بزرگ 6×4.",
+  "flows.actionInput.workbench.desk.update.widgets.hint":
+    "ابزارک‌ها به ترتیب. هر کدام نخستین جای خالی شبکه را که در آن جا شود می‌گیرد.",
+  "flows.actionInput.workbench.desk.update.widgets.item.size.hint":
+    "بر پایهٔ خانه‌های شبکه‌ای شش‌ستونی: نماد 1×1، کوچک 2×2، متوسط 4×2، بزرگ 4×4، خیلی بزرگ 6×4.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.icon": "نماد",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.large": "بزرگ",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.medium": "متوسط",
@@ -140,26 +149,36 @@ export default {
   "flows.actionInput.notifications.notice.preview.expectedReview.label": "شناسه بازبینی",
   "flows.actionInput.notifications.notice.preview.expectedReview.hint": "برای پیش‌نمایش خالی بگذارید.",
   "flows.actionInput.notifications.notice.send.expectedReview.label": "شناسه بازبینی",
-  "flows.actionInput.notifications.notice.send.expectedReview.hint": "شناسه اطلاعیه و فهرست گیرندگان بازبینی‌شده را وارد کنید.",
-  "flows.actionInput.notifications.notice.preview.audience.hint": "همهٔ اعضای سازمان به‌جز مهمانان، یک گروه با زیرگروه‌هایش یا یک نفر.",
-  "flows.actionInput.notifications.notice.preview.audience.id.hint": "شناسهٔ گروه یا کاربر. برای کل سازمان خالی بگذارید.",
-  "flows.actionInput.notifications.notice.preview.channels.hint": "زنگ اعلان، اعلان فشاری تلفن یا ایمیل را انتخاب کنید. استفاده از ایمیل به فعال بودن ارسال ایمیل در سازمان نیاز دارد.",
+  "flows.actionInput.notifications.notice.send.expectedReview.hint":
+    "شناسه اطلاعیه و فهرست گیرندگان بازبینی‌شده را وارد کنید.",
+  "flows.actionInput.notifications.notice.preview.audience.hint":
+    "همهٔ اعضای سازمان به‌جز مهمانان، یک گروه با زیرگروه‌هایش یا یک نفر.",
+  "flows.actionInput.notifications.notice.preview.audience.id.hint":
+    "شناسهٔ گروه یا کاربر. برای کل سازمان خالی بگذارید.",
+  "flows.actionInput.notifications.notice.preview.channels.hint":
+    "زنگ اعلان، اعلان فشاری تلفن یا ایمیل را انتخاب کنید. استفاده از ایمیل به فعال بودن ارسال ایمیل در سازمان نیاز دارد.",
   "flows.actionInput.notifications.notice.preview.text.hint": "محتوای اطلاعیه به‌صورت متن ساده.",
   "flows.actionInput.notifications.notice.preview.title.hint": "موضوع اطلاعیه در یک خط.",
-  "flows.actionInput.notifications.notice.preview.urgency.hint": "اطلاعیه‌های با اولویت بالا مانند پیام مستقیم گوشی را از حالت خواب خارج می‌کنند.",
+  "flows.actionInput.notifications.notice.preview.urgency.hint":
+    "اطلاعیه‌های با اولویت بالا مانند پیام مستقیم گوشی را از حالت خواب خارج می‌کنند.",
   "flows.actionInput.rtc.phone.prepare.line.label": "خط تماس خروجی",
   "flows.actionInput.rtc.phone.prepare.number.label": "شمارهٔ مقصد",
-  "flows.actionInput.approvals.hub.list.kind.hint": "بر اساس الگو، فایل، گردش کار، درخواست دسترسی، عامل یا تعریف کسب‌وکار فیلتر کنید.",
+  "flows.actionInput.approvals.hub.list.kind.hint":
+    "بر اساس الگو، فایل، گردش کار، درخواست دسترسی، عامل یا تعریف کسب‌وکار فیلتر کنید.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "تعریف کسب‌وکار",
-  "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "شناسه برنامه‌های پیش‌فرض برای پنهان کردن از نوار پیمایش.",
-  "flows.actionInput.admin.appearance.update.layout.hint": "برنامه‌های سنجاق‌شده یا پنهان هر بسته رابط را تعیین کنید. با null چیدمان پیش‌فرض بسته فعال را بازیابی کنید.",
+  "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint":
+    "شناسه برنامه‌های پیش‌فرض برای پنهان کردن از نوار پیمایش.",
+  "flows.actionInput.admin.appearance.update.layout.hint":
+    "برنامه‌های سنجاق‌شده یا پنهان هر بسته رابط را تعیین کنید. با null چیدمان پیش‌فرض بسته فعال را بازیابی کنید.",
   "flows.actionInput.admin.appearance.update.layout.pack.hint": "پیش‌فرض، بسته رابط سازمان فعلی است.",
   "flows.actionInput.admin.appearance.update.layout.pinnedApps.hint": "شناسه برنامه‌ها برای سنجاق کردن به نوار پیمایش.",
-  "flows.actionInput.admin.appearance.update.palette.hint": "پالت بسته فعال را برگزینید یا برای استفاده از پیش‌فرض سازمان null وارد کنید.",
+  "flows.actionInput.admin.appearance.update.palette.hint":
+    "پالت بسته فعال را برگزینید یا برای استفاده از پیش‌فرض سازمان null وارد کنید.",
   "flows.actionInput.admin.appearance.update.theme.hint": "حالت سیستم، روشن یا تیره را انتخاب کنید.",
   "flows.actionInput.admin.brand.color.check.color.hint": "رنگ را به قالب #rrggbb وارد کنید.",
   "flows.actionInput.admin.export.personal.cancel.id.hint": "شناسه کار صدور داده‌ها.",
-  "flows.actionInput.admin.export.personal.create.apps.hint": "شناسه برنامه‌ها را برای صدور داده‌های شخصی وارد کنید. پیش‌فرض، همه برنامه‌های شخصی فعال به‌جز پنل مدیریت است.",
+  "flows.actionInput.admin.export.personal.create.apps.hint":
+    "شناسه برنامه‌ها را برای صدور داده‌های شخصی وارد کنید. پیش‌فرض، همه برنامه‌های شخصی فعال به‌جز پنل مدیریت است.",
   "flows.actionInput.admin.export.personal.create.retentionDays.hint": "تعداد روزهای نگهداری بایگانی شخصی پس از تکمیل.",
   "flows.actionInput.admin.export.personal.get.id.hint": "شناسه کار صدور داده‌ها.",
   "flows.actionInput.admin.export.personal.list.limit.hint": "به‌طور پیش‌فرض حداکثر ۵۰ کار صدور شخصی برمی‌گرداند.",
@@ -173,9 +192,12 @@ export default {
   "flows.actionInput.admin.feedback.submit.clientInfo.theme.hint": "طرح رنگ فعلی، مانند روشن یا تیره.",
   "flows.actionInput.admin.feedback.submit.clientInfo.viewport.hint": "ابعاد ناحیه دید مرورگر، مانند 1440×900.",
   "flows.actionInput.admin.feedback.submit.description.hint": "مشکل یا پیشنهاد را با جزئیات شرح دهید.",
-  "flows.actionInput.admin.feedback.submit.includeReporter.hint": "به‌طور پیش‌فرض ناشناس است. برای پیگیری مدیر، با فعال کردن این گزینه شناسه و نامتان پیوست می‌شود.",
-  "flows.actionInput.admin.feedback.submit.pagePath.hint": "مسیر فعلی فضای کاری. سرور پارامترهای پرس‌وجو و توکن‌ها را حذف می‌کند.",
-  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint": "نشانی داده Base64 اختیاری برای نماگرفت PNG، JPEG یا WebP، حداکثر ۲ MB.",
+  "flows.actionInput.admin.feedback.submit.includeReporter.hint":
+    "به‌طور پیش‌فرض ناشناس است. برای پیگیری مدیر، با فعال کردن این گزینه شناسه و نامتان پیوست می‌شود.",
+  "flows.actionInput.admin.feedback.submit.pagePath.hint":
+    "مسیر فعلی فضای کاری. سرور پارامترهای پرس‌وجو و توکن‌ها را حذف می‌کند.",
+  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
+    "نشانی داده Base64 اختیاری برای نماگرفت PNG، JPEG یا WebP، حداکثر ۲ MB.",
   "flows.actionInput.admin.feedback.submit.screenshotEdited.hint": "آیا بخش‌هایی از نماگرفت پوشانده یا برجسته شده‌اند.",
   "flows.actionInput.admin.feedback.submit.summary.hint": "بازخورد را خلاصه کنید.",
   "flows.actionInput.admin.import.cancel.id.hint": "شناسه کار ورود داده.",
@@ -183,53 +205,71 @@ export default {
   "flows.actionInput.admin.import.list.limit.hint": "به‌طور پیش‌فرض حداکثر ۵۰ کار برمی‌گرداند.",
   "flows.actionInput.admin.import.list.status.hint": "می‌توانید بر اساس وضعیت کار ورود داده فیلتر کنید.",
   "flows.actionInput.admin.import.list.targetUserId.hint": "مدیران سازمان می‌توانند بر اساس شناسه عضو مقصد فیلتر کنند.",
-  "flows.actionInput.admin.import.preview.archiveBase64.hint": "بایگانی استاندارد ZIP با کدگذاری Base64 و حداکثر اندازه ۳۲ MiB وارد کنید.",
-  "flows.actionInput.admin.import.preview.archiveName.hint": "نام بایگانی بارگذاری‌شده یا دسته را وارد کنید، مانند Takeout.zip.",
+  "flows.actionInput.admin.import.preview.archiveBase64.hint":
+    "بایگانی استاندارد ZIP با کدگذاری Base64 و حداکثر اندازه ۳۲ MiB وارد کنید.",
+  "flows.actionInput.admin.import.preview.archiveName.hint":
+    "نام بایگانی بارگذاری‌شده یا دسته را وارد کنید، مانند Takeout.zip.",
   "flows.actionInput.admin.import.preview.calendarId.hint": "پیش‌فرض، تقویم اصلی کاربر مقصد است.",
-  "flows.actionInput.admin.import.preview.convertOffice.hint": "فایل‌های واردشده DOCX، XLSX و PPTX به‌طور پیش‌فرض در ویرایشگرهای داخلی فضای کاری باز می‌شوند.",
+  "flows.actionInput.admin.import.preview.convertOffice.hint":
+    "فایل‌های واردشده DOCX، XLSX و PPTX به‌طور پیش‌فرض در ویرایشگرهای داخلی فضای کاری باز می‌شوند.",
   "flows.actionInput.admin.import.preview.destinationFolderId.hint": "شناسه اختیاری پوشه موجود در درایو کاربر مقصد.",
-  "flows.actionInput.admin.import.preview.destinationFolderName.hint": "نام اختیاری پوشه ریشه جدید برای ورود داده. اگر شناسه پوشه وارد شده باشد نادیده گرفته می‌شود.",
-  "flows.actionInput.admin.import.preview.files.hint": "می‌توانید از فهرست فایل‌ها با مسیر نسبی و محتوای Base64 نیز استفاده کنید.",
+  "flows.actionInput.admin.import.preview.destinationFolderName.hint":
+    "نام اختیاری پوشه ریشه جدید برای ورود داده. اگر شناسه پوشه وارد شده باشد نادیده گرفته می‌شود.",
+  "flows.actionInput.admin.import.preview.files.hint":
+    "می‌توانید از فهرست فایل‌ها با مسیر نسبی و محتوای Base64 نیز استفاده کنید.",
   "flows.actionInput.admin.import.preview.files.item.contentBase64.hint": "محتوای فایل با کدگذاری Base64 را وارد کنید.",
   "flows.actionInput.admin.import.preview.files.item.hint.hint": "می‌توانید روش ورود فایل‌های CSV یا XLSX را تعیین کنید.",
   "flows.actionInput.admin.import.preview.files.item.mediaType.hint": "نوع MIME اختیاری.",
   "flows.actionInput.admin.import.preview.files.item.path.hint": "مسیر نسبی فایل را وارد کنید، مانند Docs/Q4.docx.",
-  "flows.actionInput.admin.import.preview.source.hint": "پیش‌فرض تشخیص خودکار است. می‌توانید Google Takeout، Feishu، DingTalk یا فایل‌ها را نیز برگزینید.",
-  "flows.actionInput.admin.import.preview.targetUserId.hint": "اعضای عادی فقط خودشان را انتخاب می‌کنند. مدیران سازمان می‌توانند هر عضو فعال غیرمهمان را انتخاب کنند.",
+  "flows.actionInput.admin.import.preview.source.hint":
+    "پیش‌فرض تشخیص خودکار است. می‌توانید Google Takeout، Feishu، DingTalk یا فایل‌ها را نیز برگزینید.",
+  "flows.actionInput.admin.import.preview.targetUserId.hint":
+    "اعضای عادی فقط خودشان را انتخاب می‌کنند. مدیران سازمان می‌توانند هر عضو فعال غیرمهمان را انتخاب کنند.",
   "flows.actionInput.admin.import.start.id.hint": "شناسه کار ورود داده.",
   "flows.actionInput.approvals.approver.add.id.hint": "شناسه درخواست تأیید در انتظار را وارد کنید.",
   "flows.actionInput.approvals.approver.add.label.hint": "نام نمایشی اختیاری هنگام افزودن گام جدید.",
   "flows.actionInput.approvals.approver.add.note.hint": "توضیح اختیاری در رشته بحث ثبت می‌شود.",
-  "flows.actionInput.approvals.approver.add.position.hint": "تأییدکننده‌ای به گام فعلی اضافه کنید یا گام تازه‌ای پس از آن درج کنید.",
-  "flows.actionInput.approvals.approver.add.userId.hint": "شناسه عضو فعال سازمان را برای افزودن به‌عنوان تأییدکننده وارد کنید.",
-  "flows.actionInput.approvals.hub.list.categoryId.hint": "با شناسه دسته کسب‌وکار فیلتر کنید. برای تأییدهای بدون دسته خالی بگذارید.",
+  "flows.actionInput.approvals.approver.add.position.hint":
+    "تأییدکننده‌ای به گام فعلی اضافه کنید یا گام تازه‌ای پس از آن درج کنید.",
+  "flows.actionInput.approvals.approver.add.userId.hint":
+    "شناسه عضو فعال سازمان را برای افزودن به‌عنوان تأییدکننده وارد کنید.",
+  "flows.actionInput.approvals.hub.list.categoryId.hint":
+    "با شناسه دسته کسب‌وکار فیلتر کنید. برای تأییدهای بدون دسته خالی بگذارید.",
   "flows.actionInput.approvals.hub.list.categoryId.label": "شناسهٔ دستهٔ کسب‌وکار",
   "flows.actionInput.approvals.hub.list.dateFrom.hint": "فیلتر اختیاری بر اساس زمان شروع به میلی‌ثانیه.",
   "flows.actionInput.approvals.hub.list.dateTo.hint": "فیلتر اختیاری بر اساس زمان پایان به میلی‌ثانیه.",
   "flows.actionInput.approvals.hub.list.departmentId.hint": "بر اساس واحد درخواست‌کننده هنگام ارسال فیلتر کنید.",
   "flows.actionInput.approvals.hub.list.limit.hint": "تعداد موارد برگشتی را محدود کنید.",
-  "flows.actionInput.approvals.hub.list.offset.hint": "تعداد رکوردهای قابل مشاهده را که باید از ابتدای نتایج مرتب‌شده رد شوند تعیین کنید.",
-  "flows.actionInput.approvals.hub.list.original.hint": "بر اساس دسته اصلی کسب‌وکار هنگام ارسال، پیش از ادغام، فیلتر کنید.",
+  "flows.actionInput.approvals.hub.list.offset.hint":
+    "تعداد رکوردهای قابل مشاهده را که باید از ابتدای نتایج مرتب‌شده رد شوند تعیین کنید.",
+  "flows.actionInput.approvals.hub.list.original.hint":
+    "بر اساس دسته اصلی کسب‌وکار هنگام ارسال، پیش از ادغام، فیلتر کنید.",
   "flows.actionInput.approvals.hub.list.original.label": "فیلتر بر اساس دسته‌بندی اولیه کسب‌وکار",
   "flows.actionInput.approvals.hub.list.personId.hint": "می‌توانید با شناسه درخواست‌کننده یا تأییدکننده فیلتر کنید.",
   "flows.actionInput.approvals.hub.list.picker.after.createdAt.label": "زمان ایجاد رکورد قبلی",
-  "flows.actionInput.approvals.hub.list.picker.hint": "درخواست‌های قابل پیوند را با عنوان، شناسه، درخواست‌کننده یا محتوای فرم بیابید. نتایج به ترتیب ایجاد هستند و می‌توان پس از آخرین رکورد قابل مشاهده ادامه داد.",
+  "flows.actionInput.approvals.hub.list.picker.hint":
+    "درخواست‌های قابل پیوند را با عنوان، شناسه، درخواست‌کننده یا محتوای فرم بیابید. نتایج به ترتیب ایجاد هستند و می‌توان پس از آخرین رکورد قابل مشاهده ادامه داد.",
   "flows.actionInput.approvals.hub.list.picker.label": "جستجوی درخواست‌های تأیید برای پیوند",
-  "flows.actionInput.approvals.hub.list.records.hint": "فقط تأییدهای فایل درایو و الگو را که به سوابقشان دسترسی دارید برگردانید.",
+  "flows.actionInput.approvals.hub.list.records.hint":
+    "فقط تأییدهای فایل درایو و الگو را که به سوابقشان دسترسی دارید برگردانید.",
   "flows.actionInput.approvals.hub.list.records.label": "فقط تأییدهایی که سابقهٔ آن‌ها قابل مشاهده است",
   "flows.actionInput.approvals.hub.list.state.hint": "فیلتر اختیاری بر اساس وضعیت.",
   "flows.actionInput.approvals.hub.list.templateId.hint": "فیلتر اختیاری بر اساس شناسه الگوی تأیید.",
-  "flows.actionInput.approvals.hub.list.view.hint": "در انتظار من، ارسال‌شده توسط من، رسیدگی‌شده توسط من، رونوشت برای من یا همه را انتخاب کنید.",
+  "flows.actionInput.approvals.hub.list.view.hint":
+    "در انتظار من، ارسال‌شده توسط من، رسیدگی‌شده توسط من، رونوشت برای من یا همه را انتخاب کنید.",
   "flows.actionInput.approvals.hub.list.view.option.sent": "درخواست‌های ارسالی من",
   "flows.actionInput.approvals.request.comment.body.hint": "متن نظر را وارد کنید.",
   "flows.actionInput.approvals.request.comment.id.hint": "شناسه درخواست تأیید را وارد کنید.",
   "flows.actionInput.approvals.request.create.attachments.hint": "می‌توانید فایل‌های درایو را پیوست کنید.",
-  "flows.actionInput.approvals.request.create.copyToUserIds.hint": "می‌توانید شناسه کاربران گیرنده رونوشت را اضافه کنید.",
-  "flows.actionInput.approvals.request.create.formValues.hint": "فرم را طبق ساختار الگو پر کنید. سرور جمع ردیف‌ها را دوباره محاسبه می‌کند.",
+  "flows.actionInput.approvals.request.create.copyToUserIds.hint":
+    "می‌توانید شناسه کاربران گیرنده رونوشت را اضافه کنید.",
+  "flows.actionInput.approvals.request.create.formValues.hint":
+    "فرم را طبق ساختار الگو پر کنید. سرور جمع ردیف‌ها را دوباره محاسبه می‌کند.",
   "flows.actionInput.approvals.request.create.leaveCover.label": "جانشین تأییدکننده در مرخصی",
   "flows.actionInput.approvals.request.create.leaveCover.templateIds.label": "شناسهٔ الگوهای تأیید مشمول واگذاری",
   "flows.actionInput.approvals.request.create.leaveCover.transferPending.label": "واگذاری تأییدهای در انتظار",
-  "flows.actionInput.approvals.request.create.relatedRequestIds.hint": "درخواست‌های تأیید موجود و قابل مشاهده برای درخواست‌کننده را پیوند دهید.",
+  "flows.actionInput.approvals.request.create.relatedRequestIds.hint":
+    "درخواست‌های تأیید موجود و قابل مشاهده برای درخواست‌کننده را پیوند دهید.",
   "flows.actionInput.approvals.request.create.relatedRequestIds.label": "شناسه‌های درخواست‌های تأیید مرتبط",
   "flows.actionInput.approvals.request.create.templateId.hint": "شناسه الگوی تأیید منتشرشده را وارد کنید.",
   "flows.actionInput.approvals.request.create.title.hint": "می‌توانید عنوان درخواست را سفارشی کنید.",
@@ -238,9 +278,11 @@ export default {
   "flows.actionInput.approvals.request.decide.id.hint": "شناسه درخواست تأیید را وارد کنید.",
   "flows.actionInput.approvals.request.decide.stepId.hint": "شناسه اختیاری گام فعال برای رسیدگی.",
   "flows.actionInput.approvals.request.get.id.hint": "شناسه درخواست تأیید را وارد کنید.",
-  "flows.actionInput.approvals.request.list.completedBefore.hint": "زمان نهایی شدن بدون احتساب آن لحظه، به میلی‌ثانیه. جدیدترین موارد نهایی‌شده در ابتدا.",
+  "flows.actionInput.approvals.request.list.completedBefore.hint":
+    "زمان نهایی شدن بدون احتساب آن لحظه، به میلی‌ثانیه. جدیدترین موارد نهایی‌شده در ابتدا.",
   "flows.actionInput.approvals.request.list.completedBefore.label": "زمان تکمیل پیش از (بدون احتساب)",
-  "flows.actionInput.approvals.request.list.completedFrom.hint": "زمان نهایی شدن با احتساب خود آن لحظه، به میلی‌ثانیه. جدیدترین موارد نهایی‌شده در ابتدا.",
+  "flows.actionInput.approvals.request.list.completedFrom.hint":
+    "زمان نهایی شدن با احتساب خود آن لحظه، به میلی‌ثانیه. جدیدترین موارد نهایی‌شده در ابتدا.",
   "flows.actionInput.approvals.request.list.completedFrom.label": "زمان تکمیل از (با احتساب)",
   "flows.actionInput.approvals.request.list.dateFrom.hint": "مهر زمانی اختیاری شروع بر حسب میلی‌ثانیه.",
   "flows.actionInput.approvals.request.list.dateTo.hint": "مهر زمانی اختیاری پایان بر حسب میلی‌ثانیه.",
@@ -248,9 +290,11 @@ export default {
   "flows.actionInput.approvals.request.list.personId.hint": "می‌توانید با شناسه درخواست‌کننده یا تأییدکننده فیلتر کنید.",
   "flows.actionInput.approvals.request.list.state.hint": "فیلتر اختیاری بر اساس وضعیت.",
   "flows.actionInput.approvals.request.list.templateId.hint": "فیلتر اختیاری با شناسه الگو.",
-  "flows.actionInput.approvals.request.list.view.hint": "منتظر من، ارسالی من، رسیدگی‌شده به دست من، رونوشت برای من یا همه.",
+  "flows.actionInput.approvals.request.list.view.hint":
+    "منتظر من، ارسالی من، رسیدگی‌شده به دست من، رونوشت برای من یا همه.",
   "flows.actionInput.approvals.request.list.view.option.sent": "درخواست‌های ارسالی من",
-  "flows.actionInput.approvals.request.preview.formValues.hint": "برای ارزیابی شرایط و سقف اختیارات، مقادیر پیش‌نویس فرم را وارد کنید.",
+  "flows.actionInput.approvals.request.preview.formValues.hint":
+    "برای ارزیابی شرایط و سقف اختیارات، مقادیر پیش‌نویس فرم را وارد کنید.",
   "flows.actionInput.approvals.request.preview.templateId.hint": "شناسه الگوی تأیید منتشرشده را وارد کنید.",
   "flows.actionInput.approvals.request.preview.templateVersion.hint": "می‌توانید نسخه الگو را برای پیش‌نمایش تعیین کنید.",
   "flows.actionInput.approvals.request.remind.id.hint": "شناسه درخواست تأیید در انتظار را وارد کنید.",
@@ -262,7 +306,8 @@ export default {
   "flows.actionInput.approvals.request.resubmit.leaveCover.templateIds.label": "شناسهٔ الگوهای تأیید مشمول واگذاری",
   "flows.actionInput.approvals.request.resubmit.leaveCover.transferPending.label": "واگذاری تأییدهای در انتظار",
   "flows.actionInput.approvals.request.resubmit.note.hint": "می‌توانید تغییرات را خلاصه کنید.",
-  "flows.actionInput.approvals.request.resubmit.relatedRequestIds.hint": "درخواست‌های تأیید موجود و قابل مشاهده برای درخواست‌کننده را پیوند دهید.",
+  "flows.actionInput.approvals.request.resubmit.relatedRequestIds.hint":
+    "درخواست‌های تأیید موجود و قابل مشاهده برای درخواست‌کننده را پیوند دهید.",
   "flows.actionInput.approvals.request.resubmit.relatedRequestIds.label": "شناسه‌های درخواست‌های تأیید مرتبط",
   "flows.actionInput.approvals.request.resubmit.title.hint": "می‌توانید عنوان را به‌روز کنید.",
   "flows.actionInput.approvals.request.return.comment.hint": "تغییرات لازم پیش از ارسال مجدد را شرح دهید.",
@@ -274,16 +319,20 @@ export default {
   "flows.actionInput.approvals.request.withdraw.reason.hint": "دلیل اختیاری پس گرفتن.",
   "flows.actionInput.approvals.template.get.id.hint": "شناسه الگوی تأیید را وارد کنید.",
   "flows.actionInput.approvals.template.list.category.hint": "فیلتر اختیاری بر اساس دسته.",
-  "flows.actionInput.approvals.template.list.includeAll.hint": "مدیران می‌توانند پیش‌نویس‌ها و الگوهای بایگانی‌شده را نیز بگنجانند.",
+  "flows.actionInput.approvals.template.list.includeAll.hint":
+    "مدیران می‌توانند پیش‌نویس‌ها و الگوهای بایگانی‌شده را نیز بگنجانند.",
   "flows.actionInput.approvals.template.list.status.hint": "فیلتر اختیاری بر اساس وضعیت چرخه عمر.",
   "flows.actionInput.authorization.resourceroles.list.module.hint": "فیلتر اختیاری با شناسه ماژول.",
   "flows.actionInput.authorization.resourceroles.list.resourceKind.hint": "فیلتر اختیاری بر اساس نوع منبع دارای مجوز.",
   "flows.actionInput.automation.agent.send.connection.hint": "شناسه اتصال استفاده‌شده برای ثبت عامل خارجی را وارد کنید.",
-  "flows.actionInput.automation.agent.send.contextId.hint": "برای ادامه نشست A2A، مقدار contextId گام قبل را وارد کنید. برای نشست تازه خالی بگذارید.",
+  "flows.actionInput.automation.agent.send.contextId.hint":
+    "برای ادامه نشست A2A، مقدار contextId گام قبل را وارد کنید. برای نشست تازه خالی بگذارید.",
   "flows.actionInput.automation.agent.send.data.hint": "داده‌های ارسالی همراه متن.",
-  "flows.actionInput.automation.agent.send.operation.hint": "عملیات A2A عامل را برای ارسال درخواست POST به نشانی JSON-RPC آن انتخاب کنید.",
+  "flows.actionInput.automation.agent.send.operation.hint":
+    "عملیات A2A عامل را برای ارسال درخواست POST به نشانی JSON-RPC آن انتخاب کنید.",
   "flows.actionInput.automation.agent.send.text.hint": "پیام ارسالی به عامل به شکل متن.",
-  "flows.actionInput.automation.ai.ask.answer.hint": "می‌تواند متن، فهرست مقادیر یا رکوردهایی با فیلدهای تعیین‌شده برگرداند.",
+  "flows.actionInput.automation.ai.ask.answer.hint":
+    "می‌تواند متن، فهرست مقادیر یا رکوردهایی با فیلدهای تعیین‌شده برگرداند.",
   "flows.actionInput.automation.ai.ask.answer.label": "قالب پاسخ",
   "flows.actionInput.automation.ai.ask.answer.option.list": "فهرست",
   "flows.actionInput.automation.ai.ask.answer.option.records": "رکوردها",
@@ -295,30 +344,37 @@ export default {
   "flows.actionInput.automation.ai.ask.fields.label": "فیلدها",
   "flows.actionInput.automation.ai.ask.knowledge.hint": "با دسترسی مالک جریان، مطالب مرتبط با پرسش را پیدا کنید.",
   "flows.actionInput.automation.ai.ask.knowledge.label": "جستجو در دانش فضای کاری",
-  "flows.actionInput.automation.ai.ask.material.hint": "می‌توانید از خروجی گام‌های قبلی استفاده کنید. مدل مطالب را صرفاً داده در نظر می‌گیرد.",
+  "flows.actionInput.automation.ai.ask.material.hint":
+    "می‌توانید از خروجی گام‌های قبلی استفاده کنید. مدل مطالب را صرفاً داده در نظر می‌گیرد.",
   "flows.actionInput.automation.ai.ask.material.label": "منابع مرجع",
   "flows.actionInput.automation.ai.ask.prompt.hint": "پرسشی را که می‌خواهید مدل پاسخ دهد بنویسید.",
   "flows.actionInput.automation.ai.ask.prompt.label": "پرسش",
-  "flows.actionInput.automation.ai.ask.skills.hint": "مهارت‌های فعال‌شده توسط مالک جریان را انتخاب کنید. دستورهای آن‌ها دستور مالک محسوب می‌شوند. مهارت‌های غیرفعال یا مفقود مانع فعال‌سازی جریان می‌شوند.",
+  "flows.actionInput.automation.ai.ask.skills.hint":
+    "مهارت‌های فعال‌شده توسط مالک جریان را انتخاب کنید. دستورهای آن‌ها دستور مالک محسوب می‌شوند. مهارت‌های غیرفعال یا مفقود مانع فعال‌سازی جریان می‌شوند.",
   "flows.actionInput.automation.ai.classify.categories.hint": "دسته‌های مجاز برای انتخاب را وارد کنید.",
   "flows.actionInput.automation.ai.classify.categories.label": "دسته‌های پیشنهادی",
   "flows.actionInput.automation.ai.classify.instructions.hint": "نحوه انتخاب مناسب‌ترین دسته را توضیح دهید.",
   "flows.actionInput.automation.ai.classify.instructions.label": "قواعد دسته‌بندی",
-  "flows.actionInput.automation.ai.classify.text.hint": "متن مورد نظر برای دسته‌بندی را وارد کنید. مدل آن را به‌صورت داده می‌خواند.",
+  "flows.actionInput.automation.ai.classify.text.hint":
+    "متن مورد نظر برای دسته‌بندی را وارد کنید. مدل آن را به‌صورت داده می‌خواند.",
   "flows.actionInput.automation.ai.classify.text.label": "متن اصلی",
-  "flows.actionInput.automation.ai.decide.material.hint": "می‌توانید از خروجی گام‌های پیشین استفاده کنید. مدل محتوا را فقط داده می‌داند و دستور تلقی نمی‌کند.",
+  "flows.actionInput.automation.ai.decide.material.hint":
+    "می‌توانید از خروجی گام‌های پیشین استفاده کنید. مدل محتوا را فقط داده می‌داند و دستور تلقی نمی‌کند.",
   "flows.actionInput.automation.ai.decide.material.label": "منابع مرجع",
   "flows.actionInput.automation.ai.decide.question.hint": "پرسشی با پاسخ بله یا خیر وارد کنید.",
   "flows.actionInput.automation.ai.decide.question.label": "پرسش بله یا خیر",
-  "flows.actionInput.automation.ai.document.folder.hint": "شناسه پوشه مقصد را وارد کنید. برای ذخیره در ریشه درایو مالک جریان، خالی بگذارید.",
+  "flows.actionInput.automation.ai.document.folder.hint":
+    "شناسه پوشه مقصد را وارد کنید. برای ذخیره در ریشه درایو مالک جریان، خالی بگذارید.",
   "flows.actionInput.automation.ai.document.folder.label": "محل ذخیره",
   "flows.actionInput.automation.ai.document.instructions.hint": "موضوع، مخاطبان و طول متن را مشخص کنید.",
   "flows.actionInput.automation.ai.document.instructions.label": "الزامات سند",
-  "flows.actionInput.automation.ai.document.kind.hint": "سند صفحه‌بندی‌شده یا سند هوشمند بدون صفحه با Markdown را انتخاب کنید.",
+  "flows.actionInput.automation.ai.document.kind.hint":
+    "سند صفحه‌بندی‌شده یا سند هوشمند بدون صفحه با Markdown را انتخاب کنید.",
   "flows.actionInput.automation.ai.document.kind.label": "نوع سند",
   "flows.actionInput.automation.ai.document.kind.option.doc": "سند",
   "flows.actionInput.automation.ai.document.kind.option.smartdoc": "سندهای هوشمند",
-  "flows.actionInput.automation.ai.document.material.hint": "می‌توانید از خروجی گام‌های پیشین استفاده کنید. مدل محتوا را فقط داده می‌داند و دستور تلقی نمی‌کند.",
+  "flows.actionInput.automation.ai.document.material.hint":
+    "می‌توانید از خروجی گام‌های پیشین استفاده کنید. مدل محتوا را فقط داده می‌داند و دستور تلقی نمی‌کند.",
   "flows.actionInput.automation.ai.document.material.label": "منابع مرجع",
   "flows.actionInput.automation.ai.document.name.hint": "برای سند تازه نامی بگذارید.",
   "flows.actionInput.automation.ai.document.name.label": "نام فایل",
@@ -329,9 +385,11 @@ export default {
   "flows.actionInput.automation.ai.extract.fields.label": "فیلدها",
   "flows.actionInput.automation.ai.extract.instructions.hint": "نکات مهم هنگام استخراج را توضیح دهید.",
   "flows.actionInput.automation.ai.extract.instructions.label": "الزامات تکمیلی",
-  "flows.actionInput.automation.ai.extract.text.hint": "متن مورد پردازش را وارد کنید. مدل آن را داده می‌خواند و دستور تلقی نمی‌کند.",
+  "flows.actionInput.automation.ai.extract.text.hint":
+    "متن مورد پردازش را وارد کنید. مدل آن را داده می‌خواند و دستور تلقی نمی‌کند.",
   "flows.actionInput.automation.ai.extract.text.label": "متن اصلی",
-  "flows.actionInput.automation.ai.research.folder.hint": "شناسه پوشه مقصد را وارد کنید. برای ذخیره در ریشه درایو مالک جریان، خالی بگذارید.",
+  "flows.actionInput.automation.ai.research.folder.hint":
+    "شناسه پوشه مقصد را وارد کنید. برای ذخیره در ریشه درایو مالک جریان، خالی بگذارید.",
   "flows.actionInput.automation.ai.research.folder.label": "محل ذخیره",
   "flows.actionInput.automation.ai.research.name.hint": "برای استفاده از پرسش به‌عنوان نام فایل، خالی بگذارید.",
   "flows.actionInput.automation.ai.research.name.label": "نام گزارش",
@@ -344,187 +402,278 @@ export default {
   "flows.actionInput.automation.ai.summarize.length.option.long": "مفصل",
   "flows.actionInput.automation.ai.summarize.length.option.medium": "متوسط",
   "flows.actionInput.automation.ai.summarize.length.option.short": "کوتاه",
-  "flows.actionInput.automation.ai.summarize.text.hint": "متن مورد پردازش را وارد کنید. مدل آن را داده می‌خواند و دستور تلقی نمی‌کند.",
+  "flows.actionInput.automation.ai.summarize.text.hint":
+    "متن مورد پردازش را وارد کنید. مدل آن را داده می‌خواند و دستور تلقی نمی‌کند.",
   "flows.actionInput.automation.ai.summarize.text.label": "متن اصلی",
   "flows.actionInput.automation.ai.write.instructions.hint": "موضوع نوشته، مخاطب و سبک دلخواه را شرح دهید.",
   "flows.actionInput.automation.ai.write.instructions.label": "الزامات نگارش",
-  "flows.actionInput.automation.ai.write.material.hint": "می‌توانید از خروجی گام‌های پیشین استفاده کنید. مدل محتوا را فقط داده می‌داند و دستور تلقی نمی‌کند.",
+  "flows.actionInput.automation.ai.write.material.hint":
+    "می‌توانید از خروجی گام‌های پیشین استفاده کنید. مدل محتوا را فقط داده می‌داند و دستور تلقی نمی‌کند.",
   "flows.actionInput.automation.ai.write.material.label": "منابع مرجع",
-  "flows.actionInput.automation.connection.call.body.hint": "بدنه درخواست JSON را با نام فیلدها تکمیل کنید. GET و DELETE از پارامترهای پرس‌وجو استفاده می‌کنند.",
+  "flows.actionInput.automation.connection.call.body.hint":
+    "بدنه درخواست JSON را با نام فیلدها تکمیل کنید. GET و DELETE از پارامترهای پرس‌وجو استفاده می‌کنند.",
   "flows.actionInput.automation.connection.call.body.label": "پارامترهای درخواست",
   "flows.actionInput.automation.connection.call.connection.hint": "شناسه اتصال را از فهرست اتصال‌ها بگیرید.",
   "flows.actionInput.automation.connection.call.operation.hint": "عملیات این اتصال را با نام انتخاب کنید.",
   "flows.actionInput.automation.connection.read.arguments.hint": "ورودی را طبق ساختار داده عملیات تکمیل کنید.",
-  "flows.actionInput.automation.connection.read.connection.hint": "شناسه اتصال شخصی یا سازمانی را از فهرست عملیات وارد کنید. برای خدمات عمومی از شناسه رابط استفاده کنید. برای اتصال پیش‌فرض خود خالی بگذارید.",
+  "flows.actionInput.automation.connection.read.connection.hint":
+    "شناسه اتصال شخصی یا سازمانی را از فهرست عملیات وارد کنید. برای خدمات عمومی از شناسه رابط استفاده کنید. برای اتصال پیش‌فرض خود خالی بگذارید.",
   "flows.actionInput.automation.connection.read.connector.hint": "شناسه را از فهرست رابط‌های شخصی یا مدیر بگیرید.",
-  "flows.actionInput.automation.connection.read.operation.hint": "نام عملیات اعلام‌شده توسط سرور را از فهرست عملیات اتصال بگیرید.",
-  "flows.actionInput.automation.connection.wait.body.hint": "بدنه درخواست JSON را با نام فیلدها تکمیل کنید. GET و DELETE از پارامترهای پرس‌وجو استفاده می‌کنند.",
+  "flows.actionInput.automation.connection.read.operation.hint":
+    "نام عملیات اعلام‌شده توسط سرور را از فهرست عملیات اتصال بگیرید.",
+  "flows.actionInput.automation.connection.wait.body.hint":
+    "بدنه درخواست JSON را با نام فیلدها تکمیل کنید. GET و DELETE از پارامترهای پرس‌وجو استفاده می‌کنند.",
   "flows.actionInput.automation.connection.wait.body.label": "پارامترهای درخواست",
   "flows.actionInput.automation.connection.wait.connection.hint": "شناسه اتصال را از فهرست اتصال‌ها بگیرید.",
   "flows.actionInput.automation.connection.wait.operation.hint": "عملیات این اتصال را با نام انتخاب کنید.",
-  "flows.actionInput.automation.connection.wait.schema.hint": "برای بدنه فراخوان بازگشتی JSON Schema تعیین کنید. برای پذیرش هر JSON خالی بگذارید.",
-  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint": "انتظار فراخوان بازگشتی نباید از سقف سازمان بیشتر شود. مقدار پیش‌فرض همان سقف، معمولاً ۲۴ ساعت است.",
+  "flows.actionInput.automation.connection.wait.schema.hint":
+    "برای بدنه فراخوان بازگشتی JSON Schema تعیین کنید. برای پذیرش هر JSON خالی بگذارید.",
+  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint":
+    "انتظار فراخوان بازگشتی نباید از سقف سازمان بیشتر شود. مقدار پیش‌فرض همان سقف، معمولاً ۲۴ ساعت است.",
   "flows.actionInput.automation.connection.write.arguments.hint": "ورودی را طبق ساختار داده عملیات تکمیل کنید.",
-  "flows.actionInput.automation.connection.write.connection.hint": "شناسه اتصال شخصی یا سازمانی را از فهرست عملیات وارد کنید. برای خدمات عمومی از شناسه رابط استفاده کنید. برای اتصال پیش‌فرض خود خالی بگذارید.",
+  "flows.actionInput.automation.connection.write.connection.hint":
+    "شناسه اتصال شخصی یا سازمانی را از فهرست عملیات وارد کنید. برای خدمات عمومی از شناسه رابط استفاده کنید. برای اتصال پیش‌فرض خود خالی بگذارید.",
   "flows.actionInput.automation.connection.write.connector.hint": "شناسه را از فهرست رابط‌های شخصی یا مدیر بگیرید.",
-  "flows.actionInput.automation.connection.write.operation.hint": "نام عملیات اعلام‌شده توسط سرور را از فهرست عملیات اتصال بگیرید.",
+  "flows.actionInput.automation.connection.write.operation.hint":
+    "نام عملیات اعلام‌شده توسط سرور را از فهرست عملیات اتصال بگیرید.",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "نام ستون عددی",
-  "flows.actionInput.automation.datanode.read.aggregate.hint": "همه ردیف‌های مجاز در تمام صفحه‌ها را تجمیع کنید. به‌جز برای شمارش ردیف‌ها، ستون عددی را تعیین کنید.",
+  "flows.actionInput.automation.datanode.read.aggregate.hint":
+    "همه ردیف‌های مجاز در تمام صفحه‌ها را تجمیع کنید. به‌جز برای شمارش ردیف‌ها، ستون عددی را تعیین کنید.",
   "flows.actionInput.automation.datanode.read.aggregate.label": "خلاصه",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "میانگین",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.count": "تعداد سطرها",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.max": "حداکثر مقدار",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.min": "حداقل مقدار",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.sum": "مجموع",
-  "flows.actionInput.automation.datanode.read.connectionId.hint": "اگر از گره منتشرشده استفاده نمی‌کنید، شناسه اتصال شخصی خود را وارد کنید.",
+  "flows.actionInput.automation.datanode.read.connectionId.hint":
+    "اگر از گره منتشرشده استفاده نمی‌کنید، شناسه اتصال شخصی خود را وارد کنید.",
   "flows.actionInput.automation.datanode.read.http.hint": "تنظیمات درخواست HTTP GET برای اتصال API شخصی را وارد کنید.",
   "flows.actionInput.automation.datanode.read.nodeId.hint": "شناسه گره داده منتشرشده را وارد کنید.",
-  "flows.actionInput.automation.datanode.read.nodeVersion.hint": "می‌توانید نسخه تغییرناپذیر گره منتشرشده را ثابت کنید. پیش‌فرض نسخه فعلی است.",
-  "flows.actionInput.automation.datanode.read.parameters.hint": "فیلدهای مجاز برای کاربر را پر کنید. سرور فیلدهای وابسته به فراخواننده را پر می‌کند و نمی‌توان آن‌ها را بازنویسی کرد.",
-  "flows.actionInput.automation.datanode.read.queryTemplate.hint": "پرس‌وجوی پارامتری SQL فقط‌خواندنی برای اتصال شخصی پایگاه داده.",
-  "flows.actionInput.automation.datanode.read.rowLimit.hint": "می‌توانید تعداد ردیف‌های برگشتی را تا سقف گره یا سامانه محدود کنید.",
-  "flows.actionInput.automation.datanode.read.snapshot.hint": "برای خواندن صفحه بعد، شناسه تصویر لحظه‌ای دریافتی از صفحه قبل را بفرستید.",
+  "flows.actionInput.automation.datanode.read.nodeVersion.hint":
+    "می‌توانید نسخه تغییرناپذیر گره منتشرشده را ثابت کنید. پیش‌فرض نسخه فعلی است.",
+  "flows.actionInput.automation.datanode.read.parameters.hint":
+    "فیلدهای مجاز برای کاربر را پر کنید. سرور فیلدهای وابسته به فراخواننده را پر می‌کند و نمی‌توان آن‌ها را بازنویسی کرد.",
+  "flows.actionInput.automation.datanode.read.queryTemplate.hint":
+    "پرس‌وجوی پارامتری SQL فقط‌خواندنی برای اتصال شخصی پایگاه داده.",
+  "flows.actionInput.automation.datanode.read.rowLimit.hint":
+    "می‌توانید تعداد ردیف‌های برگشتی را تا سقف گره یا سامانه محدود کنید.",
+  "flows.actionInput.automation.datanode.read.snapshot.hint":
+    "برای خواندن صفحه بعد، شناسه تصویر لحظه‌ای دریافتی از صفحه قبل را بفرستید.",
   "flows.actionInput.automation.datanode.read.snapshot.label": "شناسهٔ تصویر لحظه‌ای",
-  "flows.actionInput.automation.datanode.write.approvalRequestId.hint": "برای تلاش مجدد نوشتن بیرونی شخصی، شناسه درخواست تأیید تصویب‌شده را وارد کنید.",
-  "flows.actionInput.automation.datanode.write.connectionId.hint": "شناسه اتصال شخصی برای نوشتن در API یا پایگاه داده خارجی را وارد کنید.",
-  "flows.actionInput.automation.datanode.write.http.hint": "روش نوشتن، مسیر و الگوی بدنه درخواست API شخصی را وارد کنید.",
+  "flows.actionInput.automation.datanode.write.approvalRequestId.hint":
+    "برای تلاش مجدد نوشتن بیرونی شخصی، شناسه درخواست تأیید تصویب‌شده را وارد کنید.",
+  "flows.actionInput.automation.datanode.write.connectionId.hint":
+    "شناسه اتصال شخصی برای نوشتن در API یا پایگاه داده خارجی را وارد کنید.",
+  "flows.actionInput.automation.datanode.write.http.hint":
+    "روش نوشتن، مسیر و الگوی بدنه درخواست API شخصی را وارد کنید.",
   "flows.actionInput.automation.datanode.write.nodeId.hint": "شناسه گره داده منتشرشده برای نوشتن را وارد کنید.",
   "flows.actionInput.automation.datanode.write.nodeVersion.hint": "نسخه ثابت گره منتشرشده را وارد کنید.",
   "flows.actionInput.automation.datanode.write.parameters.hint": "مقادیر پارامترهای عملیات نوشتن را وارد کنید.",
-  "flows.actionInput.automation.datanode.write.queryTemplate.hint": "برای اتصال شخصی پایگاه داده با مجوز نوشتن، از دستور پارامتری SQL استفاده کنید.",
-  "flows.actionInput.automation.datasync.adhoc.connectionId.hint": "پایگاه داده شخصی یا پایگاه مشترک دارای مجوز پرس‌وجوی موردی را انتخاب کنید.",
+  "flows.actionInput.automation.datanode.write.queryTemplate.hint":
+    "برای اتصال شخصی پایگاه داده با مجوز نوشتن، از دستور پارامتری SQL استفاده کنید.",
+  "flows.actionInput.automation.datasync.adhoc.connectionId.hint":
+    "پایگاه داده شخصی یا پایگاه مشترک دارای مجوز پرس‌وجوی موردی را انتخاب کنید.",
   "flows.actionInput.automation.datasync.adhoc.parameters.hint": "مقادیر اختیاری پارامترهای مقید.",
   "flows.actionInput.automation.datasync.adhoc.query.hint": "پرس‌وجوی پارامتری SELECT فقط‌خواندنی وارد کنید.",
   "flows.actionInput.automation.datasync.adhoc.rowLimit.hint": "به‌طور پیش‌فرض حداکثر ۱۰۰۰ ردیف برمی‌گرداند.",
   "flows.actionInput.automation.datasync.sync.cell.hint": "نوشتن در صفحه‌گسترده به‌طور پیش‌فرض از A1 آغاز می‌شود.",
-  "flows.actionInput.automation.datasync.sync.connectionId.hint": "برای همگام‌سازی مستقیم، شناسه اتصال شخصی خود را وارد کنید.",
+  "flows.actionInput.automation.datasync.sync.connectionId.hint":
+    "برای همگام‌سازی مستقیم، شناسه اتصال شخصی خود را وارد کنید.",
   "flows.actionInput.automation.datasync.sync.http.hint": "تنظیمات درخواست HTTP GET برای اتصال API شخصی را وارد کنید.",
   "flows.actionInput.automation.datasync.sync.nodeId.hint": "شناسه گره داده منتشرشده مبدأ همگام‌سازی را وارد کنید.",
   "flows.actionInput.automation.datasync.sync.nodeVersion.hint": "نسخه ثابت گره منتشرشده را وارد کنید.",
-  "flows.actionInput.automation.datasync.sync.parameters.hint": "پارامترهای کاربر را وارد کنید. سرور پارامترهای وابسته به فراخواننده را تکمیل می‌کند.",
-  "flows.actionInput.automation.datasync.sync.queryTemplate.hint": "پرس‌وجوی پارامتری و فقط‌خواندنی SQL برای اتصال شخصی پایگاه داده.",
+  "flows.actionInput.automation.datasync.sync.parameters.hint":
+    "پارامترهای کاربر را وارد کنید. سرور پارامترهای وابسته به فراخواننده را تکمیل می‌کند.",
+  "flows.actionInput.automation.datasync.sync.queryTemplate.hint":
+    "پرس‌وجوی پارامتری و فقط‌خواندنی SQL برای اتصال شخصی پایگاه داده.",
   "flows.actionInput.automation.datasync.sync.rowLimit.hint": "می‌توانید حداکثر تعداد ردیف‌های همگام‌سازی را تعیین کنید.",
-  "flows.actionInput.automation.datasync.sync.sheet.hint": "هنگام نوشتن در صفحه‌گسترده می‌توانید نام کاربرگ را مشخص کنید.",
+  "flows.actionInput.automation.datasync.sync.sheet.hint":
+    "هنگام نوشتن در صفحه‌گسترده می‌توانید نام کاربرگ را مشخص کنید.",
   "flows.actionInput.automation.datasync.sync.table.hint": "هنگام نوشتن در جدول هوشمند می‌توانید نام جدول را مشخص کنید.",
-  "flows.actionInput.automation.datasync.sync.targetFileId.hint": "شناسه فایل صفحه‌گسترده یا جدول هوشمند مقصد در فضای کاری را وارد کنید.",
-  "flows.actionInput.automation.decision.ask.approvers.hint": "شناسه افراد مجاز به پاسخ را وارد کنید. اولین پاسخ تعیین‌کننده است. اگر خالی باشد، حساب اجرا تأیید می‌کند.",
+  "flows.actionInput.automation.datasync.sync.targetFileId.hint":
+    "شناسه فایل صفحه‌گسترده یا جدول هوشمند مقصد در فضای کاری را وارد کنید.",
+  "flows.actionInput.automation.decision.ask.approvers.hint":
+    "شناسه افراد مجاز به پاسخ را وارد کنید. اولین پاسخ تعیین‌کننده است. اگر خالی باشد، حساب اجرا تأیید می‌کند.",
   "flows.actionInput.automation.decision.ask.approvers.label": "تأییدکنندگان",
   "flows.actionInput.automation.decision.ask.message.hint": "موضوع تصمیم و پیامدهای آن را توضیح دهید.",
   "flows.actionInput.automation.decision.ask.message.label": "محتوای نیازمند تأیید",
-  "flows.actionInput.automation.decision.ask.requirePerson.hint": "با فعال‌سازی، یکی از افراد مشخص‌شده باید شخصاً تأیید کند. برنامه یا عامل نمی‌تواند به‌جای او تأیید کند.",
+  "flows.actionInput.automation.decision.ask.requirePerson.hint":
+    "با فعال‌سازی، یکی از افراد مشخص‌شده باید شخصاً تأیید کند. برنامه یا عامل نمی‌تواند به‌جای او تأیید کند.",
   "flows.actionInput.automation.decision.ask.requirePerson.label": "الزام پاسخ توسط خود فرد",
-  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint": "از سقف انتظار سازمان فراتر نروید. اگر خالی باشد همان سقف، به‌طور پیش‌فرض ۳۰ روز، اعمال می‌شود.",
+  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint":
+    "از سقف انتظار سازمان فراتر نروید. اگر خالی باشد همان سقف، به‌طور پیش‌فرض ۳۰ روز، اعمال می‌شود.",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.label": "زمان انتظار (ثانیه)",
   "flows.actionInput.automation.driver.declare.connectionId.hint": "شناسه اختیاری اتصال خارجی مرتبط با سامانه راهبر.",
-  "flows.actionInput.automation.driver.declare.driverKind.hint": "انتخاب کنید که فضای کاری یا سامانه خارجی جریان را هدایت کند.",
-  "flows.actionInput.automation.driver.declare.driverSystemName.hint": "در صورت هدایت توسط سامانه خارجی، نام سامانه الزامی است.",
+  "flows.actionInput.automation.driver.declare.driverKind.hint":
+    "انتخاب کنید که فضای کاری یا سامانه خارجی جریان را هدایت کند.",
+  "flows.actionInput.automation.driver.declare.driverSystemName.hint":
+    "در صورت هدایت توسط سامانه خارجی، نام سامانه الزامی است.",
   "flows.actionInput.automation.driver.declare.targetId.hint": "شناسه جریان، زیرجریان یا اقدام تصمیم‌گیری را وارد کنید.",
   "flows.actionInput.automation.driver.declare.targetKind.hint": "جریان، زیرجریان یا اقدام تصمیم‌گیری را انتخاب کنید.",
   "flows.actionInput.automation.driver.get.id.hint": "شناسه راهبر اعلام‌شده فرایند را وارد کنید.",
   "flows.actionInput.automation.driver.get.targetId.hint": "هنگام جست‌وجو بر اساس هدف، شناسه آن را وارد کنید.",
   "flows.actionInput.automation.driver.get.targetKind.hint": "هنگام جست‌وجو بر اساس هدف، نوع آن را مشخص کنید.",
   "flows.actionInput.automation.driver.list.connectionId.hint": "بر اساس شناسه اتصال مرتبط فیلتر کنید.",
-  "flows.actionInput.automation.driver.list.driverKind.hint": "بر اساس هدایت توسط فضای کاری یا سامانه خارجی فیلتر کنید.",
+  "flows.actionInput.automation.driver.list.driverKind.hint":
+    "بر اساس هدایت توسط فضای کاری یا سامانه خارجی فیلتر کنید.",
   "flows.actionInput.automation.driver.list.handoverState.hint": "بر اساس وضعیت تکمیل تحویل فیلتر کنید.",
   "flows.actionInput.automation.driver.list.limit.hint": "به‌طور پیش‌فرض حداکثر ۵۰۰ راهبر برمی‌گرداند.",
   "flows.actionInput.automation.driver.list.targetId.hint": "بر اساس شناسه هدف فیلتر کنید.",
   "flows.actionInput.automation.driver.list.targetKind.hint": "بر اساس نوع هدف فیلتر کنید.",
-  "flows.actionInput.automation.driver.reportHandover.action.hint": "تکمیل فقط یک بار گزارش می‌شود. هنگام هدایت خارجی، اقدام‌های تلاش مجدد و پایان مهلت مجاز نیستند.",
-  "flows.actionInput.automation.driver.reportHandover.correlationId.hint": "شناسه همبستگی برای پیوند رکورد تکمیل تحویل به ردگیری بین‌سامانه‌ای.",
+  "flows.actionInput.automation.driver.reportHandover.action.hint":
+    "تکمیل فقط یک بار گزارش می‌شود. هنگام هدایت خارجی، اقدام‌های تلاش مجدد و پایان مهلت مجاز نیستند.",
+  "flows.actionInput.automation.driver.reportHandover.correlationId.hint":
+    "شناسه همبستگی برای پیوند رکورد تکمیل تحویل به ردگیری بین‌سامانه‌ای.",
   "flows.actionInput.automation.driver.reportHandover.decisionId.hint": "شناسه اختیاری تصمیم مرتبط با تکمیل تحویل.",
-  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint": "می‌توانید ارجاع‌های رکوردهای خارجی مرحله واگذارشده را بدون محتوای کسب‌وکار فهرست کنید.",
-  "flows.actionInput.automation.driver.reportHandover.flowRunId.hint": "شناسه اختیاری اجرای جریانی که مرحله واگذارشده به فضای کاری را تکمیل می‌کند.",
+  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint":
+    "می‌توانید ارجاع‌های رکوردهای خارجی مرحله واگذارشده را بدون محتوای کسب‌وکار فهرست کنید.",
+  "flows.actionInput.automation.driver.reportHandover.flowRunId.hint":
+    "شناسه اختیاری اجرای جریانی که مرحله واگذارشده به فضای کاری را تکمیل می‌کند.",
   "flows.actionInput.automation.driver.reportHandover.id.hint": "شناسه راهبر اعلام‌شده فرایند را وارد کنید.",
-  "flows.actionInput.automation.driver.reportHandover.receipt.hint": "رسید ساختاریافته تکمیل را که در پایان تحویل برگردانده شد وارد کنید.",
-  "flows.actionInput.automation.driver.reportHandover.targetId.hint": "هنگام جست‌وجو بر اساس هدف، شناسه آن را وارد کنید.",
-  "flows.actionInput.automation.driver.reportHandover.targetKind.hint": "هنگام جست‌وجو بر اساس هدف، نوع آن را مشخص کنید.",
-  "flows.actionInput.automation.driver.reportHandover.traceparent.hint": "می‌توانید سرآیند W3C traceparent را که از مرز تحویل عبور می‌کند پیوست کنید.",
-  "flows.actionInput.automation.externalRef.get.connectionId.hint": "هنگام جست‌وجو با کلید کسب‌وکار، شناسه اتصال خارجی را وارد کنید.",
+  "flows.actionInput.automation.driver.reportHandover.receipt.hint":
+    "رسید ساختاریافته تکمیل را که در پایان تحویل برگردانده شد وارد کنید.",
+  "flows.actionInput.automation.driver.reportHandover.targetId.hint":
+    "هنگام جست‌وجو بر اساس هدف، شناسه آن را وارد کنید.",
+  "flows.actionInput.automation.driver.reportHandover.targetKind.hint":
+    "هنگام جست‌وجو بر اساس هدف، نوع آن را مشخص کنید.",
+  "flows.actionInput.automation.driver.reportHandover.traceparent.hint":
+    "می‌توانید سرآیند W3C traceparent را که از مرز تحویل عبور می‌کند پیوست کنید.",
+  "flows.actionInput.automation.externalRef.get.connectionId.hint":
+    "هنگام جست‌وجو با کلید کسب‌وکار، شناسه اتصال خارجی را وارد کنید.",
   "flows.actionInput.automation.externalRef.get.field.hint": "نام اختیاری فیلد رکورد خارجی.",
   "flows.actionInput.automation.externalRef.get.id.hint": "شناسه ارجاع ذخیره‌شده به رکورد خارجی را وارد کنید.",
-  "flows.actionInput.automation.externalRef.get.recordId.hint": "هنگام جست‌وجو با کلید کسب‌وکار، شناسه رکورد تجاری خارجی را وارد کنید.",
-  "flows.actionInput.automation.externalRef.list.connectedOnly.hint": "فقط ارجاع‌های اتصال‌های پیکربندی‌شده و فعالی را نشان دهید که مجاز به استفاده از آن‌ها هستید.",
+  "flows.actionInput.automation.externalRef.get.recordId.hint":
+    "هنگام جست‌وجو با کلید کسب‌وکار، شناسه رکورد تجاری خارجی را وارد کنید.",
+  "flows.actionInput.automation.externalRef.list.connectedOnly.hint":
+    "فقط ارجاع‌های اتصال‌های پیکربندی‌شده و فعالی را نشان دهید که مجاز به استفاده از آن‌ها هستید.",
   "flows.actionInput.automation.externalRef.list.connectedOnly.label": "نمایش فقط ارجاع‌های دارای اتصال در دسترس",
   "flows.actionInput.automation.externalRef.list.connectionId.hint": "بر اساس شناسه اتصال خارجی فیلتر کنید.",
-  "flows.actionInput.automation.externalRef.list.correlationId.hint": "بر اساس شناسه همبستگی ردگیری توزیع‌شده فیلتر کنید.",
+  "flows.actionInput.automation.externalRef.list.correlationId.hint":
+    "بر اساس شناسه همبستگی ردگیری توزیع‌شده فیلتر کنید.",
   "flows.actionInput.automation.externalRef.list.decisionId.hint": "بر اساس شناسه تصمیم مرتبط فیلتر کنید.",
   "flows.actionInput.automation.externalRef.list.field.hint": "بر اساس نام فیلد ارجاع‌شده فیلتر کنید.",
   "flows.actionInput.automation.externalRef.list.limit.hint": "به‌طور پیش‌فرض حداکثر ۵۰۰ ارجاع برمی‌گرداند.",
   "flows.actionInput.automation.externalRef.list.recordId.hint": "بر اساس شناسه رکورد خارجی فیلتر کنید.",
-  "flows.actionInput.automation.externalRef.refreshStatus.connectionId.hint": "هنگام شناسایی با کلید کسب‌وکار، شناسه اتصال خارجی را وارد کنید.",
-  "flows.actionInput.automation.externalRef.refreshStatus.correlationId.hint": "شناسه همبستگی اختیاری برای این مشاهده وضعیت.",
-  "flows.actionInput.automation.externalRef.refreshStatus.displayLabel.hint": "می‌توانید نام نمایشی رکورد را به‌روز کنید.",
+  "flows.actionInput.automation.externalRef.refreshStatus.connectionId.hint":
+    "هنگام شناسایی با کلید کسب‌وکار، شناسه اتصال خارجی را وارد کنید.",
+  "flows.actionInput.automation.externalRef.refreshStatus.correlationId.hint":
+    "شناسه همبستگی اختیاری برای این مشاهده وضعیت.",
+  "flows.actionInput.automation.externalRef.refreshStatus.displayLabel.hint":
+    "می‌توانید نام نمایشی رکورد را به‌روز کنید.",
   "flows.actionInput.automation.externalRef.refreshStatus.field.hint": "نام اختیاری فیلد رکورد خارجی.",
-  "flows.actionInput.automation.externalRef.refreshStatus.href.hint": "می‌توانید پیوند مستقیم و امن HTTPS به رکورد خارجی را به‌روز کنید.",
+  "flows.actionInput.automation.externalRef.refreshStatus.href.hint":
+    "می‌توانید پیوند مستقیم و امن HTTPS به رکورد خارجی را به‌روز کنید.",
   "flows.actionInput.automation.externalRef.refreshStatus.id.hint": "شناسه ارجاع ذخیره‌شده به رکورد خارجی را وارد کنید.",
-  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint": "زمان مشاهده را به قالب ISO 8601 وارد کنید. پیش‌فرض زمان کنونی است.",
-  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenStatus.hint": "آخرین وضعیت گزارش‌شده از سامانه خارجی را وارد کنید.",
-  "flows.actionInput.automation.externalRef.refreshStatus.recordId.hint": "هنگام شناسایی با کلید کسب‌وکار، شناسه رکورد تجاری خارجی را وارد کنید.",
-  "flows.actionInput.automation.externalRef.resolveAnchor.connectionId.hint": "شناسه اتصال در لنگر رکورد خارجی را وارد کنید.",
+  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint":
+    "زمان مشاهده را به قالب ISO 8601 وارد کنید. پیش‌فرض زمان کنونی است.",
+  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenStatus.hint":
+    "آخرین وضعیت گزارش‌شده از سامانه خارجی را وارد کنید.",
+  "flows.actionInput.automation.externalRef.refreshStatus.recordId.hint":
+    "هنگام شناسایی با کلید کسب‌وکار، شناسه رکورد تجاری خارجی را وارد کنید.",
+  "flows.actionInput.automation.externalRef.resolveAnchor.connectionId.hint":
+    "شناسه اتصال در لنگر رکورد خارجی را وارد کنید.",
   "flows.actionInput.automation.externalRef.resolveAnchor.field.hint": "نام اختیاری فیلد ثابت‌شده در لنگر.",
-  "flows.actionInput.automation.externalRef.resolveAnchor.recordId.hint": "شناسه رکورد تجاری خارجی در لنگر را وارد کنید.",
+  "flows.actionInput.automation.externalRef.resolveAnchor.recordId.hint":
+    "شناسه رکورد تجاری خارجی در لنگر را وارد کنید.",
   "flows.actionInput.automation.externalRef.resolveAnchor.revision.hint": "مهر زمانی اختیاری نسخه ثابت‌شده مشاهده.",
-  "flows.actionInput.automation.externalRef.upsert.connectionId.hint": "شناسه اتصال خارجی یا رابط ثبت‌شده‌ای را وارد کنید که رکورد تجاری به آن تعلق دارد.",
-  "flows.actionInput.automation.externalRef.upsert.correlationId.hint": "برای پیوند ارجاع به خط زمانی ردگیری می‌توانید شناسه همبستگی ردگیری توزیع‌شده را وارد کنید.",
+  "flows.actionInput.automation.externalRef.upsert.connectionId.hint":
+    "شناسه اتصال خارجی یا رابط ثبت‌شده‌ای را وارد کنید که رکورد تجاری به آن تعلق دارد.",
+  "flows.actionInput.automation.externalRef.upsert.correlationId.hint":
+    "برای پیوند ارجاع به خط زمانی ردگیری می‌توانید شناسه همبستگی ردگیری توزیع‌شده را وارد کنید.",
   "flows.actionInput.automation.externalRef.upsert.decisionId.hint": "شناسه اختیاری تصمیم مرتبط در فضای کاری.",
-  "flows.actionInput.automation.externalRef.upsert.displayLabel.hint": "نام نمایشی قابل تشخیصی برای رکورد خارجی وارد کنید.",
+  "flows.actionInput.automation.externalRef.upsert.displayLabel.hint":
+    "نام نمایشی قابل تشخیصی برای رکورد خارجی وارد کنید.",
   "flows.actionInput.automation.externalRef.upsert.field.hint": "می‌توانید به فیلدی خاص در رکورد با نام آن ارجاع دهید.",
-  "flows.actionInput.automation.externalRef.upsert.href.hint": "پیوند مستقیم و امن HTTPS برای باز کردن رکورد جاری در سامانه خارجی اختیاری است.",
-  "flows.actionInput.automation.externalRef.upsert.id.hint": "برای به‌روزرسانی ارجاع موجود به رکورد خارجی می‌توانید شناسه ثابت وارد کنید.",
-  "flows.actionInput.automation.externalRef.upsert.lastSeenAt.hint": "زمان آخرین دریافت وضعیت خارجی را به قالب ISO 8601 وارد کنید.",
-  "flows.actionInput.automation.externalRef.upsert.lastSeenStatus.hint": "آخرین وضعیت اعلام‌شده از سامانه خارجی را وارد کنید.",
+  "flows.actionInput.automation.externalRef.upsert.href.hint":
+    "پیوند مستقیم و امن HTTPS برای باز کردن رکورد جاری در سامانه خارجی اختیاری است.",
+  "flows.actionInput.automation.externalRef.upsert.id.hint":
+    "برای به‌روزرسانی ارجاع موجود به رکورد خارجی می‌توانید شناسه ثابت وارد کنید.",
+  "flows.actionInput.automation.externalRef.upsert.lastSeenAt.hint":
+    "زمان آخرین دریافت وضعیت خارجی را به قالب ISO 8601 وارد کنید.",
+  "flows.actionInput.automation.externalRef.upsert.lastSeenStatus.hint":
+    "آخرین وضعیت اعلام‌شده از سامانه خارجی را وارد کنید.",
   "flows.actionInput.automation.externalRef.upsert.recordId.hint": "شناسه ثابت رکورد در سامانه خارجی را وارد کنید.",
-  "flows.actionInput.automation.externalRef.upsert.recordType.hint": "نوع رکورد تجاری در سامانه خارجی را وارد کنید، مانند فرصت فروش یا سفارش خرید.",
-  "flows.actionInput.automation.externalRef.upsert.systemName.hint": "نام نمایشی سامانه خارجی را وارد کنید، مانند SAP ERP.",
+  "flows.actionInput.automation.externalRef.upsert.recordType.hint":
+    "نوع رکورد تجاری در سامانه خارجی را وارد کنید، مانند فرصت فروش یا سفارش خرید.",
+  "flows.actionInput.automation.externalRef.upsert.systemName.hint":
+    "نام نمایشی سامانه خارجی را وارد کنید، مانند SAP ERP.",
   "flows.actionInput.automation.health.get.connectionId.hint": "شناسه اتصال خارجی یا رابط.",
-  "flows.actionInput.automation.health.list.breakerState.hint": "می‌توانید بر اساس وضعیت مدارشکن (بسته، باز یا نیمه‌باز) فیلتر کنید.",
+  "flows.actionInput.automation.health.list.breakerState.hint":
+    "می‌توانید بر اساس وضعیت مدارشکن (بسته، باز یا نیمه‌باز) فیلتر کنید.",
   "flows.actionInput.automation.health.list.breakerState.option.closed": "عادی",
   "flows.actionInput.automation.health.list.breakerState.option.half_open": "نیمه‌باز",
   "flows.actionInput.automation.health.list.breakerState.option.open": "مدار باز",
-  "flows.actionInput.automation.health.list.credentialIssueKind.hint": "می‌توانید بر اساس نوع مشکل فعلی اطلاعات احراز هویت فیلتر کنید.",
-  "flows.actionInput.automation.health.list.includeUnrecorded.hint": "به‌طور پیش‌فرض اتصال‌های ثبت‌شده فضای کاری با وضعیت سالم اولیه را شامل می‌شود.",
-  "flows.actionInput.automation.health.probe.force.hint": "بررسی به‌طور پیش‌فرض بی‌درنگ و بدون انتظار برای پایان دوره باز بودن مدارشکن انجام می‌شود.",
-  "flows.actionInput.automation.health.probe.simulatedOutcome.hint": "فقط در حالت آزمایش می‌توان نتیجه بررسی را بازنویسی کرد.",
+  "flows.actionInput.automation.health.list.credentialIssueKind.hint":
+    "می‌توانید بر اساس نوع مشکل فعلی اطلاعات احراز هویت فیلتر کنید.",
+  "flows.actionInput.automation.health.list.includeUnrecorded.hint":
+    "به‌طور پیش‌فرض اتصال‌های ثبت‌شده فضای کاری با وضعیت سالم اولیه را شامل می‌شود.",
+  "flows.actionInput.automation.health.probe.force.hint":
+    "بررسی به‌طور پیش‌فرض بی‌درنگ و بدون انتظار برای پایان دوره باز بودن مدارشکن انجام می‌شود.",
+  "flows.actionInput.automation.health.probe.simulatedOutcome.hint":
+    "فقط در حالت آزمایش می‌توان نتیجه بررسی را بازنویسی کرد.",
   "flows.actionInput.automation.health.recordObservation.ok.hint": "آیا تعامل مشاهده‌شده موفق بود؟",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.accepted": "پذیرفته شد",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.sent": "ارسال شد",
-  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint": "تأیید با پاسخ، فراخوان بازگشتی، نظرسنجی دوره‌ای یا رویداد تجاری را تعیین کنید. پیش‌فرض، روش اعلام‌شده در عملیات اتصال است.",
-  "flows.actionInput.automation.outcomes.record.correlationId.hint": "شناسه همبستگی نوشتن خارجی با فرایند تجاری، خروجی‌های هوش مصنوعی و تصمیم.",
-  "flows.actionInput.automation.outcomes.record.gradedOutcome.hint": "اگر درجه نتیجه مشخص نشود، از کد وضعیت HTTP و روش تأیید استنباط می‌شود.",
+  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint":
+    "تأیید با پاسخ، فراخوان بازگشتی، نظرسنجی دوره‌ای یا رویداد تجاری را تعیین کنید. پیش‌فرض، روش اعلام‌شده در عملیات اتصال است.",
+  "flows.actionInput.automation.outcomes.record.correlationId.hint":
+    "شناسه همبستگی نوشتن خارجی با فرایند تجاری، خروجی‌های هوش مصنوعی و تصمیم.",
+  "flows.actionInput.automation.outcomes.record.gradedOutcome.hint":
+    "اگر درجه نتیجه مشخص نشود، از کد وضعیت HTTP و روش تأیید استنباط می‌شود.",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.accepted": "پذیرفته شد",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.sent": "ارسال شد",
-  "flows.actionInput.automation.outcomes.record.httpStatus.hint": "اگر درجه نتیجه را وارد نکردید می‌توانید کد HTTP بدهید. مثلاً ۲۰۲ بدون رسید یعنی پذیرفته شده است.",
-  "flows.actionInput.automation.outcomes.record.validFrom.hint": "زمان اجرای وضعیت تجاری یا فنی را به‌صورت مهر زمانی میلی‌ثانیه‌ای یا ISO 8601 وارد کنید.",
+  "flows.actionInput.automation.outcomes.record.httpStatus.hint":
+    "اگر درجه نتیجه را وارد نکردید می‌توانید کد HTTP بدهید. مثلاً ۲۰۲ بدون رسید یعنی پذیرفته شده است.",
+  "flows.actionInput.automation.outcomes.record.validFrom.hint":
+    "زمان اجرای وضعیت تجاری یا فنی را به‌صورت مهر زمانی میلی‌ثانیه‌ای یا ISO 8601 وارد کنید.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.agentId.hint": "شناسه عامل خارجی را وارد کنید.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.channel.hint": "پروتکل MCP، A2A یا HTTP را انتخاب کنید.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint": "می‌توانید بازخورد مثبت، منفی یا خنثی بدهید.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint": "می‌توانید درجه نتیجه تجاری را تعیین کنید. نتیجه نامشخص در نرخ موفقیت یا شکست محاسبه نمی‌شود.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint":
+    "می‌توانید بازخورد مثبت، منفی یا خنثی بدهید.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint":
+    "می‌توانید درجه نتیجه تجاری را تعیین کنید. نتیجه نامشخص در نرخ موفقیت یا شکست محاسبه نمی‌شود.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.accepted": "پذیرفته شد",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.sent": "ارسال شد",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint": "می‌توانید سرآیندهای درخواست HTTP حاوی داده‌های دورسنجی هوش مصنوعی مولد را ارائه کنید.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint":
+    "می‌توانید سرآیندهای درخواست HTTP حاوی داده‌های دورسنجی هوش مصنوعی مولد را ارائه کنید.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.headers.label": "سرآیندهای درخواست HTTP",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint": "می‌توانید فراداده MCP یا A2A با ویژگی‌های دورسنجی هوش مصنوعی مولد را ارائه کنید.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint": "عملیات یا فراخوان ابزاری را که عامل خارجی آغاز یا دریافت کرده وارد کنید.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint":
+    "می‌توانید فراداده MCP یا A2A با ویژگی‌های دورسنجی هوش مصنوعی مولد را ارائه کنید.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint":
+    "عملیات یا فراخوان ابزاری را که عامل خارجی آغاز یا دریافت کرده وارد کنید.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.status.hint": "موفقیت، خطا یا رد را انتخاب کنید.",
-  "flows.actionInput.automation.stages.record.correlationId.hint": "شناسه همبستگی بین‌سامانه‌ای برای اتصال گام به ردگیری، فرایند تجاری یا تصمیم.",
+  "flows.actionInput.automation.stages.record.correlationId.hint":
+    "شناسه همبستگی بین‌سامانه‌ای برای اتصال گام به ردگیری، فرایند تجاری یا تصمیم.",
   "flows.actionInput.automation.stages.record.durationMs.hint": "مدت مرحله بر حسب میلی‌ثانیه.",
-  "flows.actionInput.automation.stages.record.endedAt.hint": "زمان پایان را به‌صورت مهر زمانی میلی‌ثانیه‌ای یا ISO 8601 وارد کنید.",
-  "flows.actionInput.automation.stages.record.failureClass.hint": "اگر گام شکست خورد، خروجی نامعتبر مدل، خطای خارجی، رد طبق سیاست یا توسط شخص، پایان مهلت انتظار یا علت نامعلوم را انتخاب کنید.",
-  "flows.actionInput.automation.stages.record.stageTimeClass.hint": "پردازش مدل، فراخوان خارجی، انتظار برای شخص، تأیید یا سامانه خارجی یا قرارگیری در صف را مشخص کنید.",
-  "flows.actionInput.automation.stages.record.startedAt.hint": "زمان آغاز را به‌صورت مهر زمانی میلی‌ثانیه‌ای یا ISO 8601 وارد کنید.",
-  "flows.actionInput.automation.stages.summary.groupByDepartment.hint": "خلاصه هر واحد را بگنجانید و واحدهای زیر حداقل تعداد افراد را پنهان کنید.",
+  "flows.actionInput.automation.stages.record.endedAt.hint":
+    "زمان پایان را به‌صورت مهر زمانی میلی‌ثانیه‌ای یا ISO 8601 وارد کنید.",
+  "flows.actionInput.automation.stages.record.failureClass.hint":
+    "اگر گام شکست خورد، خروجی نامعتبر مدل، خطای خارجی، رد طبق سیاست یا توسط شخص، پایان مهلت انتظار یا علت نامعلوم را انتخاب کنید.",
+  "flows.actionInput.automation.stages.record.stageTimeClass.hint":
+    "پردازش مدل، فراخوان خارجی، انتظار برای شخص، تأیید یا سامانه خارجی یا قرارگیری در صف را مشخص کنید.",
+  "flows.actionInput.automation.stages.record.startedAt.hint":
+    "زمان آغاز را به‌صورت مهر زمانی میلی‌ثانیه‌ای یا ISO 8601 وارد کنید.",
+  "flows.actionInput.automation.stages.summary.groupByDepartment.hint":
+    "خلاصه هر واحد را بگنجانید و واحدهای زیر حداقل تعداد افراد را پنهان کنید.",
   "flows.actionInput.automation.table.find.file.hint": "شناسه فایل صفحه‌گسترده را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.automation.table.find.limit.hint": "رکوردها به ترتیب جدول و به‌طور پیش‌فرض تا ۵٬۰۰۰ مورد برگردانده می‌شوند.",
+  "flows.actionInput.automation.table.find.limit.hint":
+    "رکوردها به ترتیب جدول و به‌طور پیش‌فرض تا ۵٬۰۰۰ مورد برگردانده می‌شوند.",
   "flows.actionInput.automation.table.find.limit.label": "حداکثر تعداد نتایج",
-  "flows.actionInput.automation.table.find.name.hint": "شناسه محدوده نام‌گذاری‌شده را از فهرست محدوده‌ها بگیرید. فقط این شناسه یا شناسه جدول را وارد کنید.",
-  "flows.actionInput.automation.table.find.sheet.hint": "شناسه کاربرگ را از فهرست محدوده‌ها بگیرید. پس از تغییر نام نیز معتبر است.",
-  "flows.actionInput.automation.table.find.table.hint": "شناسه جدول را از فهرست محدوده‌ها بگیرید. فقط این شناسه یا شناسه محدوده نام‌گذاری‌شده را وارد کنید.",
-  "flows.actionInput.automation.table.find.where.hint": "هر رکورد باید همه شرایط را داشته باشد. برای نبود محدودیت خالی بگذارید.",
+  "flows.actionInput.automation.table.find.name.hint":
+    "شناسه محدوده نام‌گذاری‌شده را از فهرست محدوده‌ها بگیرید. فقط این شناسه یا شناسه جدول را وارد کنید.",
+  "flows.actionInput.automation.table.find.sheet.hint":
+    "شناسه کاربرگ را از فهرست محدوده‌ها بگیرید. پس از تغییر نام نیز معتبر است.",
+  "flows.actionInput.automation.table.find.table.hint":
+    "شناسه جدول را از فهرست محدوده‌ها بگیرید. فقط این شناسه یا شناسه محدوده نام‌گذاری‌شده را وارد کنید.",
+  "flows.actionInput.automation.table.find.where.hint":
+    "هر رکورد باید همه شرایط را داشته باشد. برای نبود محدودیت خالی بگذارید.",
   "flows.actionInput.automation.table.find.where.item.header.hint": "عنوان ستون مورد مقایسه را وارد کنید.",
-  "flows.actionInput.automation.table.find.where.item.operator.hint": "برابری و نابرابری به بزرگی حروف حساس نیستند و اعداد را بر اساس مقدار می‌سنجند. بررسی وجود عبارت برای متن است. بزرگ‌تر و کوچک‌تر عدد یا ترتیب متن را مقایسه می‌کنند. آزمون خالی بودن مقدار نمی‌خواهد.",
+  "flows.actionInput.automation.table.find.where.item.operator.hint":
+    "برابری و نابرابری به بزرگی حروف حساس نیستند و اعداد را بر اساس مقدار می‌سنجند. بررسی وجود عبارت برای متن است. بزرگ‌تر و کوچک‌تر عدد یا ترتیب متن را مقایسه می‌کنند. آزمون خالی بودن مقدار نمی‌خواهد.",
   "flows.actionInput.automation.table.find.where.item.value.hint": "مقدار مقایسه با ستون را وارد کنید.",
   "flows.actionInput.automation.table.find.where.label": "فیلترها",
-  "flows.actionInput.automation.time.until.at.hint": "زمان UTC مانند 2026-12-04T09:00:00Z یا زمان گام قبل را وارد کنید.",
+  "flows.actionInput.automation.time.until.at.hint":
+    "زمان UTC مانند 2026-12-04T09:00:00Z یا زمان گام قبل را وارد کنید.",
   "flows.actionInput.automation.trace.list.channel.hint": "بر اساس کانال مرحله فراخوان فیلتر کنید.",
   "flows.actionInput.automation.trace.list.connectionId.hint": "بر اساس شناسه اتصال خارجی فیلتر کنید.",
   "flows.actionInput.automation.trace.list.correlationId.hint": "بر اساس شناسه همبستگی فضای کاری فیلتر کنید.",
@@ -533,139 +682,205 @@ export default {
   "flows.actionInput.automation.trace.list.limit.hint": "به‌طور پیش‌فرض حداکثر ۵۰ خلاصه ردگیری برمی‌گرداند.",
   "flows.actionInput.automation.trace.list.status.hint": "بر اساس وضعیت بخش ردگیری فیلتر کنید.",
   "flows.actionInput.automation.trace.timeline.correlationId.hint": "شناسه همبستگی فضای کاری برای پیوند همه مراحل.",
-  "flows.actionInput.automation.trace.timeline.decisionId.hint": "شناسه تصمیم را برای دیدن خط زمانی ردگیری بین‌سامانه‌ای مشخص کنید.",
-  "flows.actionInput.automation.trace.timeline.flowRunId.hint": "شناسه اجرای جریان را برای دیدن خط زمانی ردگیری مشخص کنید.",
+  "flows.actionInput.automation.trace.timeline.decisionId.hint":
+    "شناسه تصمیم را برای دیدن خط زمانی ردگیری بین‌سامانه‌ای مشخص کنید.",
+  "flows.actionInput.automation.trace.timeline.flowRunId.hint":
+    "شناسه اجرای جریان را برای دیدن خط زمانی ردگیری مشخص کنید.",
   "flows.actionInput.automation.trace.timeline.incidentId.hint": "شناسه رخداد AIOps ویژه مدیران عملیات.",
   "flows.actionInput.automation.trace.timeline.limit.hint": "خط زمانی به‌طور پیش‌فرض حداکثر ۵۰۰ بخش ردگیری برمی‌گرداند.",
   "flows.actionInput.automation.trace.timeline.traceId.hint": "شناسه ردگیری W3C را با ۳۲ رقم در مبنای ۱۶ وارد کنید.",
-  "flows.actionInput.automation.trace.timeline.traceparent.hint": "سرآیند کامل W3C traceparent را به قالب 00-<32hex>-<16hex>-<2hex> وارد کنید.",
+  "flows.actionInput.automation.trace.timeline.traceparent.hint":
+    "سرآیند کامل W3C traceparent را به قالب 00-<32hex>-<16hex>-<2hex> وارد کنید.",
   "flows.actionInput.calendar.access.list.calendar.hint": "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
-  "flows.actionInput.calendar.access.remove.calendar.hint": "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
-  "flows.actionInput.calendar.access.remove.subject.hint": "شخص، گروه یا مخاطبان هدف ازپیش‌تعریف‌شده سازمان را تعیین کنید.",
-  "flows.actionInput.calendar.access.share.calendar.hint": "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
-  "flows.actionInput.calendar.access.share.level.hint": "مجوزها به ترتیب شامل مشاهده صرفاً آزاد یا مشغول بودن، خواندن جزئیات، تغییر رویداد و مدیریت رویداد و اشتراک‌گذاری هستند.",
+  "flows.actionInput.calendar.access.remove.calendar.hint":
+    "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
+  "flows.actionInput.calendar.access.remove.subject.hint":
+    "شخص، گروه یا مخاطبان هدف ازپیش‌تعریف‌شده سازمان را تعیین کنید.",
+  "flows.actionInput.calendar.access.share.calendar.hint":
+    "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
+  "flows.actionInput.calendar.access.share.level.hint":
+    "مجوزها به ترتیب شامل مشاهده صرفاً آزاد یا مشغول بودن، خواندن جزئیات، تغییر رویداد و مدیریت رویداد و اشتراک‌گذاری هستند.",
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "فقط مشاهدهٔ زمان‌های آزاد و مشغول",
   "flows.actionInput.calendar.access.share.level.option.manage": "مدیریت رویدادها و اشتراک‌گذاری",
   "flows.actionInput.calendar.access.share.level.option.read": "مشاهدهٔ همهٔ جزئیات رویدادها",
   "flows.actionInput.calendar.access.share.level.option.write": "به‌روزرسانی رویداد تقویم",
-  "flows.actionInput.calendar.access.share.subject.hint": "شخص، گروه یا مخاطبان هدف ازپیش‌تعریف‌شده سازمان را تعیین کنید.",
+  "flows.actionInput.calendar.access.share.subject.hint":
+    "شخص، گروه یا مخاطبان هدف ازپیش‌تعریف‌شده سازمان را تعیین کنید.",
   "flows.actionInput.calendar.ai.schedule.attendees.hint": "شناسه یک یا چند عضو شرکت‌کننده در جلسه را وارد کنید.",
-  "flows.actionInput.calendar.ai.schedule.date.hint": "نخستین روز جست‌وجو با قالب YYYY-MM-DD است. پیش‌فرض امروز در منطقه زمانی تعیین‌شده است.",
+  "flows.actionInput.calendar.ai.schedule.date.hint":
+    "نخستین روز جست‌وجو با قالب YYYY-MM-DD است. پیش‌فرض امروز در منطقه زمانی تعیین‌شده است.",
   "flows.actionInput.calendar.ai.schedule.days.hint": "پیش‌فرض جست‌وجو ۳ روز پیاپی است.",
-  "flows.actionInput.calendar.ai.schedule.durationMinutes.hint": "پیش‌فرض ۳۰ دقیقه است. مدت را می‌توان از متن درخواست نیز استنباط کرد.",
-  "flows.actionInput.calendar.ai.schedule.excludeEventId.hint": "برای تغییر زمان، شناسه رویداد اصلی را وارد کنید تا بازه و رزرو اتاق آن نادیده گرفته شود.",
-  "flows.actionInput.calendar.ai.schedule.maxSuggestions.hint": "به‌طور پیش‌فرض حداکثر ۳ پیشنهاد زمان و اتاق به‌ترتیب تناسب برمی‌گرداند.",
+  "flows.actionInput.calendar.ai.schedule.durationMinutes.hint":
+    "پیش‌فرض ۳۰ دقیقه است. مدت را می‌توان از متن درخواست نیز استنباط کرد.",
+  "flows.actionInput.calendar.ai.schedule.excludeEventId.hint":
+    "برای تغییر زمان، شناسه رویداد اصلی را وارد کنید تا بازه و رزرو اتاق آن نادیده گرفته شود.",
+  "flows.actionInput.calendar.ai.schedule.maxSuggestions.hint":
+    "به‌طور پیش‌فرض حداکثر ۳ پیشنهاد زمان و اتاق به‌ترتیب تناسب برمی‌گرداند.",
   "flows.actionInput.calendar.ai.schedule.minCapacity.hint": "حداقل تعداد صندلی مورد نیاز.",
-  "flows.actionInput.calendar.ai.schedule.needRoom.hint": "فقط بازه‌هایی را پیشنهاد کنید که اتاق مناسبی آزاد است و بهترین اتاق را هم معرفی کنید.",
+  "flows.actionInput.calendar.ai.schedule.needRoom.hint":
+    "فقط بازه‌هایی را پیشنهاد کنید که اتاق مناسبی آزاد است و بهترین اتاق را هم معرفی کنید.",
   "flows.actionInput.calendar.ai.schedule.preferredStart.hint": "زمان شروع دلخواه به وقت محلی با قالب HH:MM.",
-  "flows.actionInput.calendar.ai.schedule.prompt.hint": "درخواست را با زبان طبیعی بنویسید، مثلاً «برای فردا بعدازظهر یک اتاق برای یک ساعت بررسی طراحی رزرو کن».",
-  "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint": "تجهیزات لازم مانند پروژکتور یا وایت‌برد را فهرست کنید.",
+  "flows.actionInput.calendar.ai.schedule.prompt.hint":
+    "درخواست را با زبان طبیعی بنویسید، مثلاً «برای فردا بعدازظهر یک اتاق برای یک ساعت بررسی طراحی رزرو کن».",
+  "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint":
+    "تجهیزات لازم مانند پروژکتور یا وایت‌برد را فهرست کنید.",
   "flows.actionInput.calendar.ai.schedule.timeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
   "flows.actionInput.calendar.appointment.available.date.hint": "تاریخ را وارد کنید، مثلاً 2026-11-20.",
   "flows.actionInput.calendar.appointment.available.gridStart.hint": "تاریخ را وارد کنید، مثلاً 2026-11-20.",
-  "flows.actionInput.calendar.appointment.available.timeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
-  "flows.actionInput.calendar.appointment.create.settings.adjustments.item.date.hint": "تاریخ را وارد کنید، مثلاً 2026-11-20.",
-  "flows.actionInput.calendar.appointment.create.settings.timeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
-  "flows.actionInput.calendar.appointment.reserve.booking.start.hint": "زمان UTC را وارد کنید، مثلاً 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.appointment.update.settings.adjustments.item.date.hint": "تاریخ را وارد کنید، مثلاً 2026-11-20.",
-  "flows.actionInput.calendar.appointment.update.settings.timeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
-  "flows.actionInput.calendar.businesscalendar.compare.deadlines.hint": "برای مقایسه تغییرات، تاریخ‌های محاسبه‌شده برحسب روز کاری در نسخه اصلی را وارد کنید.",
-  "flows.actionInput.calendar.businesscalendar.compare.deadlines.item.start.hint": "تاریخ را وارد کنید، مثلاً 2026-11-20.",
-  "flows.actionInput.calendar.businesscalendar.compare.from.hint": "نخستین روز مقایسه. پیش‌فرض، امروز در منطقه زمانی تقویم است.",
+  "flows.actionInput.calendar.appointment.available.timeZone.hint":
+    "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
+  "flows.actionInput.calendar.appointment.create.settings.adjustments.item.date.hint":
+    "تاریخ را وارد کنید، مثلاً 2026-11-20.",
+  "flows.actionInput.calendar.appointment.create.settings.timeZone.hint":
+    "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
+  "flows.actionInput.calendar.appointment.reserve.booking.start.hint":
+    "زمان UTC را وارد کنید، مثلاً 2026-11-20T03:00:00.000Z.",
+  "flows.actionInput.calendar.appointment.update.settings.adjustments.item.date.hint":
+    "تاریخ را وارد کنید، مثلاً 2026-11-20.",
+  "flows.actionInput.calendar.appointment.update.settings.timeZone.hint":
+    "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
+  "flows.actionInput.calendar.businesscalendar.compare.deadlines.hint":
+    "برای مقایسه تغییرات، تاریخ‌های محاسبه‌شده برحسب روز کاری در نسخه اصلی را وارد کنید.",
+  "flows.actionInput.calendar.businesscalendar.compare.deadlines.item.start.hint":
+    "تاریخ را وارد کنید، مثلاً 2026-11-20.",
+  "flows.actionInput.calendar.businesscalendar.compare.from.hint":
+    "نخستین روز مقایسه. پیش‌فرض، امروز در منطقه زمانی تقویم است.",
   "flows.actionInput.calendar.businesscalendar.compare.id.hint": "شناسه تقویم را وارد کنید، مثلاً company.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveFrom.hint": "نخستین روز اجرای قواعد.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveUntil.hint": "روز پس از آخرین روز اعتبار قواعد.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint": "روزهای کاری و تعطیل جابه‌جاشده توسط سازمان بر قواعد هفتگی و تعطیلات رسمی اولویت دارند.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint": "تاریخ را وارد کنید، مثلاً 2026-11-20.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint": "زمان آغاز و پایان هر بازه کاری روزانه را وارد کنید.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint": "زمان را بدون تاریخ وارد کنید، مثلاً 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint": "زمان را بدون تاریخ وارد کنید، مثلاً 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hint": "می‌توانید به‌جای نسخه، مقایسه را با قواعد ذخیره‌نشده انجام دهید.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.holidaySource.hint": "منبع و نسخه فهرست تعطیلات را وارد کنید.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint":
+    "روزهای کاری و تعطیل جابه‌جاشده توسط سازمان بر قواعد هفتگی و تعطیلات رسمی اولویت دارند.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint":
+    "تاریخ را وارد کنید، مثلاً 2026-11-20.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint":
+    "زمان آغاز و پایان هر بازه کاری روزانه را وارد کنید.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint":
+    "زمان را بدون تاریخ وارد کنید، مثلاً 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint":
+    "زمان را بدون تاریخ وارد کنید، مثلاً 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hint":
+    "می‌توانید به‌جای نسخه، مقایسه را با قواعد ذخیره‌نشده انجام دهید.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.holidaySource.hint":
+    "منبع و نسخه فهرست تعطیلات را وارد کنید.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.hint": "تعطیلات رسمی در هر روز هفته غیرکاری‌اند.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.item.date.hint": "تاریخ را وارد کنید، مثلاً 2026-11-20.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.hint": "زمان آغاز و پایان هر بازه کاری روزانه را وارد کنید.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.end.hint": "زمان را بدون تاریخ وارد کنید، مثلاً 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.start.hint": "زمان را بدون تاریخ وارد کنید، مثلاً 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.timeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.item.date.hint":
+    "تاریخ را وارد کنید، مثلاً 2026-11-20.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.hint":
+    "زمان آغاز و پایان هر بازه کاری روزانه را وارد کنید.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.end.hint":
+    "زمان را بدون تاریخ وارد کنید، مثلاً 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.start.hint":
+    "زمان را بدون تاریخ وارد کنید، مثلاً 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.timeZone.hint":
+    "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.workingDays.hint": "دوشنبه ۱ و یکشنبه ۷ است.",
-  "flows.actionInput.calendar.businesscalendar.compare.until.hint": "تاریخ پایان در مقایسه لحاظ نمی‌شود و پیش‌فرض آن دو سال پس از تاریخ شروع است.",
+  "flows.actionInput.calendar.businesscalendar.compare.until.hint":
+    "تاریخ پایان در مقایسه لحاظ نمی‌شود و پیش‌فرض آن دو سال پس از تاریخ شروع است.",
   "flows.actionInput.calendar.businesscalendar.compare.version.hint": "نسخه مبنای مقایسه.",
-  "flows.actionInput.calendar.businesscalendar.compare.with.hint": "نسخه مورد مقایسه. اگر قاعده‌ای تعیین نشود، پیش‌فرض آخرین نسخه است.",
+  "flows.actionInput.calendar.businesscalendar.compare.with.hint":
+    "نسخه مورد مقایسه. اگر قاعده‌ای تعیین نشود، پیش‌فرض آخرین نسخه است.",
   "flows.actionInput.calendar.businesscalendar.get.id.hint": "شناسه تقویم را وارد کنید، مثلاً company.",
   "flows.actionInput.calendar.calendar.create.color.hint": "رنگ را به قالب #rrggbb وارد کنید.",
   "flows.actionInput.calendar.calendar.create.kind.hint": "تقویم شخصی (پیش‌فرض) یا تقویم مشترک تیم.",
-  "flows.actionInput.calendar.calendar.create.members.hint": "می‌توانید افراد یا گروه‌هایی را برای اشتراک‌گذاری اولیه تعیین کنید.",
-  "flows.actionInput.calendar.calendar.create.members.item.level.hint": "مجوزها به ترتیب شامل مشاهده صرفاً آزاد یا مشغول بودن، خواندن جزئیات، تغییر رویداد و مدیریت رویداد و اشتراک‌گذاری هستند.",
-  "flows.actionInput.calendar.calendar.create.members.item.subject.hint": "شخص، گروه یا مخاطبان هدف ازپیش‌تعریف‌شده سازمان را تعیین کنید.",
-  "flows.actionInput.calendar.calendar.create.organization.hint": "مشخص کنید اعضای سازمان بدون اشتراک‌گذاری جداگانه چه چیزهایی ببینند.",
+  "flows.actionInput.calendar.calendar.create.members.hint":
+    "می‌توانید افراد یا گروه‌هایی را برای اشتراک‌گذاری اولیه تعیین کنید.",
+  "flows.actionInput.calendar.calendar.create.members.item.level.hint":
+    "مجوزها به ترتیب شامل مشاهده صرفاً آزاد یا مشغول بودن، خواندن جزئیات، تغییر رویداد و مدیریت رویداد و اشتراک‌گذاری هستند.",
+  "flows.actionInput.calendar.calendar.create.members.item.subject.hint":
+    "شخص، گروه یا مخاطبان هدف ازپیش‌تعریف‌شده سازمان را تعیین کنید.",
+  "flows.actionInput.calendar.calendar.create.organization.hint":
+    "مشخص کنید اعضای سازمان بدون اشتراک‌گذاری جداگانه چه چیزهایی ببینند.",
   "flows.actionInput.calendar.calendar.create.organization.option.freeBusy": "فقط مشاهدهٔ زمان‌های آزاد و مشغول",
   "flows.actionInput.calendar.calendar.create.organization.option.none": "پنهان",
   "flows.actionInput.calendar.calendar.create.organization.option.read": "مشاهدهٔ همهٔ جزئیات رویدادها",
   "flows.actionInput.calendar.calendar.create.timeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
-  "flows.actionInput.calendar.calendar.delete.calendar.hint": "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
+  "flows.actionInput.calendar.calendar.delete.calendar.hint":
+    "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
   "flows.actionInput.calendar.calendar.discover.kind.hint": "می‌توانید بر اساس نوع تقویم فیلتر کنید.",
   "flows.actionInput.calendar.calendar.discover.query.hint": "بر اساس بخشی از نام یا توضیحات فیلتر کنید.",
-  "flows.actionInput.calendar.calendar.subscribe.calendar.hint": "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
-  "flows.actionInput.calendar.calendar.unsubscribe.calendar.hint": "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
-  "flows.actionInput.calendar.calendar.update.calendar.hint": "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
+  "flows.actionInput.calendar.calendar.subscribe.calendar.hint":
+    "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
+  "flows.actionInput.calendar.calendar.unsubscribe.calendar.hint":
+    "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
+  "flows.actionInput.calendar.calendar.update.calendar.hint":
+    "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
   "flows.actionInput.calendar.calendar.update.color.hint": "رنگ را به قالب #rrggbb وارد کنید.",
-  "flows.actionInput.calendar.calendar.update.expectedVersion.hint": "نسخه تقویم پیش از تغییر را وارد کنید. برای تقویم شخصی که هرگز تغییر نکرده 0 بنویسید.",
-  "flows.actionInput.calendar.calendar.update.organization.hint": "مشخص کنید اعضای سازمان بدون اشتراک‌گذاری جداگانه چه چیزهایی ببینند.",
+  "flows.actionInput.calendar.calendar.update.expectedVersion.hint":
+    "نسخه تقویم پیش از تغییر را وارد کنید. برای تقویم شخصی که هرگز تغییر نکرده 0 بنویسید.",
+  "flows.actionInput.calendar.calendar.update.organization.hint":
+    "مشخص کنید اعضای سازمان بدون اشتراک‌گذاری جداگانه چه چیزهایی ببینند.",
   "flows.actionInput.calendar.calendar.update.organization.option.freeBusy": "فقط مشاهدهٔ زمان‌های آزاد و مشغول",
   "flows.actionInput.calendar.calendar.update.organization.option.none": "پنهان",
   "flows.actionInput.calendar.calendar.update.organization.option.read": "مشاهدهٔ همهٔ جزئیات رویدادها",
   "flows.actionInput.calendar.calendar.update.timeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
   "flows.actionInput.calendar.event.create.agenda.goal.hint": "نتیجه مورد انتظار از جلسه را شرح دهید.",
   "flows.actionInput.calendar.event.create.agenda.goal.label": "هدف جلسه",
-  "flows.actionInput.calendar.event.create.agenda.items.item.materials.hint": "می‌توانید فایل‌ها یا سندهای مرتبط با این مورد را اضافه کنید.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint": "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.materials.hint":
+    "می‌توانید فایل‌ها یا سندهای مرتبط با این مورد را اضافه کنید.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint":
+    "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
   "flows.actionInput.calendar.event.create.agenda.items.item.minutes.hint": "زمان اختصاص‌یافته به دقیقه.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint": "می‌توانید یادداشت یا هدف فرعی این مورد را وارد کنید.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint": "اگر ارائه‌دهنده یا مسئول تعیین شده است، شناسه کاربری او را وارد کنید.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint": "اگر می‌دانید، نام نمایشی ارائه‌دهنده یا مسئول را وارد کنید.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint":
+    "می‌توانید یادداشت یا هدف فرعی این مورد را وارد کنید.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint":
+    "اگر ارائه‌دهنده یا مسئول تعیین شده است، شناسه کاربری او را وارد کنید.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint":
+    "اگر می‌دانید، نام نمایشی ارائه‌دهنده یا مسئول را وارد کنید.",
   "flows.actionInput.calendar.event.create.agenda.items.item.title.hint": "عنوان مورد دستور جلسه را وارد کنید.",
   "flows.actionInput.calendar.event.create.agenda.items.label": "موارد دستور جلسه",
   "flows.actionInput.calendar.event.create.agenda.label": "دستور جلسه",
   "flows.actionInput.calendar.event.create.attachments.item.type.hint": "نوع منبع را وارد کنید، مثلاً drive.file.",
-  "flows.actionInput.calendar.event.create.attachments.itemHint": "منبع فایل پیوندشده را مشخص کنید. دعوت باعث اعطای دسترسی نمی‌شود.",
+  "flows.actionInput.calendar.event.create.attachments.itemHint":
+    "منبع فایل پیوندشده را مشخص کنید. دعوت باعث اعطای دسترسی نمی‌شود.",
   "flows.actionInput.calendar.event.create.attachments.label": "پیوست‌ها",
   "flows.actionInput.calendar.event.create.attendees.itemHint": "شناسه عضو سازمان را وارد کنید.",
   "flows.actionInput.calendar.event.create.attendees.label": "شرکت‌کنندگان",
-  "flows.actionInput.calendar.event.create.autoDecline.hint": "رد خودکار دعوت‌ها در زمان عدم حضور (به‌طور پیش‌فرض فعال) یا تمرکز.",
+  "flows.actionInput.calendar.event.create.autoDecline.hint":
+    "رد خودکار دعوت‌ها در زمان عدم حضور (به‌طور پیش‌فرض فعال) یا تمرکز.",
   "flows.actionInput.calendar.event.create.autoDecline.label": "رد خودکار دعوت‌های دارای تداخل زمانی",
-  "flows.actionInput.calendar.event.create.busy.hint": "پیش‌فرض برای رویدادهای عادی «مشغول» و برای رویدادهای تمام‌روز «آزاد» است.",
+  "flows.actionInput.calendar.event.create.busy.hint":
+    "پیش‌فرض برای رویدادهای عادی «مشغول» و برای رویدادهای تمام‌روز «آزاد» است.",
   "flows.actionInput.calendar.event.create.busy.label": "نمایش به‌عنوان مشغول",
-  "flows.actionInput.calendar.event.create.calendar.hint": "تقویمی را انتخاب کنید که اجازه نوشتن در آن دارید. پیش‌فرض تقویم خودتان است.",
+  "flows.actionInput.calendar.event.create.calendar.hint":
+    "تقویمی را انتخاب کنید که اجازه نوشتن در آن دارید. پیش‌فرض تقویم خودتان است.",
   "flows.actionInput.calendar.event.create.calendar.label": "تقویم",
-  "flows.actionInput.calendar.event.create.color.hint": "کد رنگ هگزادسیمال (مثلاً #039be5) یا null برای رنگ تقویم را وارد کنید.",
+  "flows.actionInput.calendar.event.create.color.hint":
+    "کد رنگ هگزادسیمال (مثلاً #039be5) یا null برای رنگ تقویم را وارد کنید.",
   "flows.actionInput.calendar.event.create.color.label": "رنگ رویداد",
   "flows.actionInput.calendar.event.create.declineMessage.hint": "پیام همراه رد خودکار دعوت.",
   "flows.actionInput.calendar.event.create.declineMessage.label": "پیام رد دعوت",
   "flows.actionInput.calendar.event.create.description.label": "توضیحات",
-  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint": "شناسه شرکت‌کننده‌ای را وارد کنید که با @ در شرح رویداد به او اشاره شده است.",
+  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint":
+    "شناسه شرکت‌کننده‌ای را وارد کنید که با @ در شرح رویداد به او اشاره شده است.",
   "flows.actionInput.calendar.event.create.eventKind.hint": "رویداد عادی، عدم حضور یا زمان تمرکز را انتخاب کنید.",
   "flows.actionInput.calendar.event.create.eventKind.label": "نوع رویداد",
   "flows.actionInput.calendar.event.create.eventKind.option.default": "رویداد عادی",
   "flows.actionInput.calendar.event.create.eventKind.option.focusTime": "زمان تمرکز",
   "flows.actionInput.calendar.event.create.eventKind.option.outOfOffice": "خارج از دفتر",
-  "flows.actionInput.calendar.event.create.externalAccountId.hint": "با فعال‌بودن همگام‌سازی می‌توانید شناسه حساب تقویم خارجی متصل را مشخص کنید.",
+  "flows.actionInput.calendar.event.create.externalAccountId.hint":
+    "با فعال‌بودن همگام‌سازی می‌توانید شناسه حساب تقویم خارجی متصل را مشخص کنید.",
   "flows.actionInput.calendar.event.create.externalAccountId.label": "حساب تقویم خارجی",
-  "flows.actionInput.calendar.event.create.externalAttendees.hint": "به هر نشانی ایمیل دعوتی جداگانه فرستاده می‌شود، بدون اینکه گیرنده به فضای کاری دسترسی پیدا کند.",
+  "flows.actionInput.calendar.event.create.externalAttendees.hint":
+    "به هر نشانی ایمیل دعوتی جداگانه فرستاده می‌شود، بدون اینکه گیرنده به فضای کاری دسترسی پیدا کند.",
   "flows.actionInput.calendar.event.create.externalAttendees.label": "نشانی ایمیل شرکت‌کنندگان بیرونی",
-  "flows.actionInput.calendar.event.create.guestPermissions.hint": "مجوزهای دعوت‌شدگان مستقیم را تنظیم کنید. پیش‌فرض این است که فهرست مهمانان را ببینند ولی نتوانند رویداد را تغییر دهند یا دیگران را دعوت کنند.",
+  "flows.actionInput.calendar.event.create.guestPermissions.hint":
+    "مجوزهای دعوت‌شدگان مستقیم را تنظیم کنید. پیش‌فرض این است که فهرست مهمانان را ببینند ولی نتوانند رویداد را تغییر دهند یا دیگران را دعوت کنند.",
   "flows.actionInput.calendar.event.create.guestPermissions.invite.label": "دعوت دیگران",
   "flows.actionInput.calendar.event.create.guestPermissions.label": "مجوزهای مهمانان",
   "flows.actionInput.calendar.event.create.guestPermissions.modify.label": "ویرایش جزئیات رویداد",
   "flows.actionInput.calendar.event.create.guestPermissions.seeList.label": "مشاهدهٔ فهرست مهمانان",
   "flows.actionInput.calendar.event.create.location.label": "مکان",
-  "flows.actionInput.calendar.event.create.recurrence.hint": "قاعده تکرار iCalendar را در منطقه زمانی رویداد وارد کنید، مثلاً FREQ=WEEKLY;BYDAY=MO برای هر دوشنبه.",
+  "flows.actionInput.calendar.event.create.recurrence.hint":
+    "قاعده تکرار iCalendar را در منطقه زمانی رویداد وارد کنید، مثلاً FREQ=WEEKLY;BYDAY=MO برای هر دوشنبه.",
   "flows.actionInput.calendar.event.create.recurrence.label": "قاعدهٔ تکرار",
-  "flows.actionInput.calendar.event.create.reminderMinutes.hint": "فقط به شما یادآوری می‌شود. برای یادآوری هنگام شروع 0 و برای خاموش‌کردن null وارد کنید.",
+  "flows.actionInput.calendar.event.create.reminderMinutes.hint":
+    "فقط به شما یادآوری می‌شود. برای یادآوری هنگام شروع 0 و برای خاموش‌کردن null وارد کنید.",
   "flows.actionInput.calendar.event.create.reminderMinutes.label": "یادآوری از قبل (دقیقه)",
-  "flows.actionInput.calendar.event.create.resources.hint": "شناسه منابع را وارد کنید. رزرو در صورت آزاد بودن خودکار پذیرفته و در صورت تداخل رد می‌شود.",
+  "flows.actionInput.calendar.event.create.resources.hint":
+    "شناسه منابع را وارد کنید. رزرو در صورت آزاد بودن خودکار پذیرفته و در صورت تداخل رد می‌شود.",
   "flows.actionInput.calendar.event.create.resources.label": "اتاق‌های جلسه یا تجهیزات",
-  "flows.actionInput.calendar.event.create.time.dst.hint": "رفتار سیستم را هنگام حذف یا تکرار زمان شروع بر اثر تغییر ساعت تعیین کنید.",
+  "flows.actionInput.calendar.event.create.time.dst.hint":
+    "رفتار سیستم را هنگام حذف یا تکرار زمان شروع بر اثر تغییر ساعت تعیین کنید.",
   "flows.actionInput.calendar.event.create.time.dst.label": "نحوهٔ مدیریت ساعت تابستانی",
   "flows.actionInput.calendar.event.create.time.dst.repeated.label": "هنگام تکرار ساعت",
   "flows.actionInput.calendar.event.create.time.dst.repeated.option.earlier": "زمان زودتر",
@@ -675,131 +890,180 @@ export default {
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.reject": "برگرداندن خطا",
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.shiftForward": "انتقال به زمان دیرتر",
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.skip": "رد شدن از این نوبت",
-  "flows.actionInput.calendar.event.create.time.end.hint": "برای رویدادهای تمام‌روز، روز پس از آخرین روز رویداد را وارد کنید.",
+  "flows.actionInput.calendar.event.create.time.end.hint":
+    "برای رویدادهای تمام‌روز، روز پس از آخرین روز رویداد را وارد کنید.",
   "flows.actionInput.calendar.event.create.time.end.label": "پایان",
-  "flows.actionInput.calendar.event.create.time.hint": "بسته به نوع، تاریخ یا زمان را وارد کنید. تاریخ پایان در رویدادهای تمام‌روز لحاظ نمی‌شود.",
+  "flows.actionInput.calendar.event.create.time.hint":
+    "بسته به نوع، تاریخ یا زمان را وارد کنید. تاریخ پایان در رویدادهای تمام‌روز لحاظ نمی‌شود.",
   "flows.actionInput.calendar.event.create.time.kind.label": "نوع زمان",
   "flows.actionInput.calendar.event.create.time.kind.option.allDay": "تمام روز",
   "flows.actionInput.calendar.event.create.time.kind.option.floating": "زمان شناور",
   "flows.actionInput.calendar.event.create.time.kind.option.instant": "زمان UTC",
   "flows.actionInput.calendar.event.create.time.kind.option.zoned": "منطقهٔ زمانی مشخص",
   "flows.actionInput.calendar.event.create.time.label": "زمان رویداد",
-  "flows.actionInput.calendar.event.create.time.start.hint": "بسته به نوع انتخابی، تاریخ، زمان محلی یا زمان UTC را وارد کنید.",
+  "flows.actionInput.calendar.event.create.time.start.hint":
+    "بسته به نوع انتخابی، تاریخ، زمان محلی یا زمان UTC را وارد کنید.",
   "flows.actionInput.calendar.event.create.time.start.label": "شروع",
-  "flows.actionInput.calendar.event.create.time.timeZone.hint": "نام منطقه زمانی IANA را وارد کنید. پیش‌فرض منطقه زمانی شماست.",
+  "flows.actionInput.calendar.event.create.time.timeZone.hint":
+    "نام منطقه زمانی IANA را وارد کنید. پیش‌فرض منطقه زمانی شماست.",
   "flows.actionInput.calendar.event.create.time.timeZone.label": "منطقهٔ زمانی",
   "flows.actionInput.calendar.event.create.title.label": "عنوان رویداد",
   "flows.actionInput.calendar.event.create.visibility.label": "قابل مشاهده برای",
   "flows.actionInput.calendar.event.create.visibility.option.default": "پیش‌فرض",
   "flows.actionInput.calendar.event.create.visibility.option.private": "خصوصی",
   "flows.actionInput.calendar.event.create.visibility.option.public": "عمومی",
-  "flows.actionInput.calendar.event.create.writeToExternal.hint": "اگر شما و سازمانتان نوشتن را مجاز کنید، همگام‌سازی با تقویم خارجی متصل ممکن است.",
+  "flows.actionInput.calendar.event.create.writeToExternal.hint":
+    "اگر شما و سازمانتان نوشتن را مجاز کنید، همگام‌سازی با تقویم خارجی متصل ممکن است.",
   "flows.actionInput.calendar.event.create.writeToExternal.label": "همگام‌سازی با تقویم خارجی",
   "flows.actionInput.calendar.event.delete.event.hint": "شناسه رویداد را از فهرست رویدادها یا نتیجه ایجاد بگیرید.",
   "flows.actionInput.calendar.event.delete.recurrenceId.hint": "این نوبت را با زمان شروع حاصل از قاعده اصلی پیدا کنید.",
-  "flows.actionInput.calendar.event.delete.scope.hint": "برای رویداد تکرارشونده همه نوبت‌ها (پیش‌فرض)، فقط این نوبت یا این نوبت و نوبت‌های بعدی را انتخاب کنید.",
+  "flows.actionInput.calendar.event.delete.scope.hint":
+    "برای رویداد تکرارشونده همه نوبت‌ها (پیش‌فرض)، فقط این نوبت یا این نوبت و نوبت‌های بعدی را انتخاب کنید.",
   "flows.actionInput.calendar.event.delete.scope.option.all": "کل مجموعه",
   "flows.actionInput.calendar.event.delete.scope.option.following": "این رویداد و رویدادهای بعدی",
   "flows.actionInput.calendar.event.delete.scope.option.this": "فقط این رویداد",
-  "flows.actionInput.calendar.event.export.calendar.hint": "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
+  "flows.actionInput.calendar.event.export.calendar.hint":
+    "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
   "flows.actionInput.calendar.event.get.event.hint": "شناسه رویداد را از فهرست رویدادها یا نتیجه ایجاد بگیرید.",
   "flows.actionInput.calendar.event.import.calendar.hint": "پیش‌فرض تقویم شماست.",
   "flows.actionInput.calendar.event.import.ics.hint": "متن را در قالب iCalendar وارد کنید.",
-  "flows.actionInput.calendar.event.list.calendars.hint": "برای جست‌وجو در همه تقویم‌های خواندنی و دعوت‌های دریافتی خالی بگذارید.",
-  "flows.actionInput.calendar.event.list.calendars.itemHint": "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
+  "flows.actionInput.calendar.event.list.calendars.hint":
+    "برای جست‌وجو در همه تقویم‌های خواندنی و دعوت‌های دریافتی خالی بگذارید.",
+  "flows.actionInput.calendar.event.list.calendars.itemHint":
+    "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
   "flows.actionInput.calendar.event.list.calendars.label": "تقویم‌های مورد مطالعه",
   "flows.actionInput.calendar.event.list.from.hint": "جست‌وجو را از این لحظه آغاز کنید.",
   "flows.actionInput.calendar.event.list.from.label": "زمان شروع",
-  "flows.actionInput.calendar.event.list.ids.hint": "خلاصه حداکثر ۱۰۰ رویداد قابل مشاهده را با شناسه و بدون فیلتر دیگری بخوانید.",
+  "flows.actionInput.calendar.event.list.ids.hint":
+    "خلاصه حداکثر ۱۰۰ رویداد قابل مشاهده را با شناسه و بدون فیلتر دیگری بخوانید.",
   "flows.actionInput.calendar.event.list.ids.itemHint": "شناسه رویداد را وارد کنید.",
-  "flows.actionInput.calendar.event.list.search.hint": "جزئیات در دسترس رویدادها را در بازه‌ای تا ۱۱ سال جست‌وجو کنید. رویدادهای خصوصی که فقط وضعیت مشغول را نشان می‌دهند نادیده گرفته می‌شوند.",
+  "flows.actionInput.calendar.event.list.search.hint":
+    "جزئیات در دسترس رویدادها را در بازه‌ای تا ۱۱ سال جست‌وجو کنید. رویدادهای خصوصی که فقط وضعیت مشغول را نشان می‌دهند نادیده گرفته می‌شوند.",
   "flows.actionInput.calendar.event.list.search.label": "کلیدواژه‌ها",
-  "flows.actionInput.calendar.event.list.timeZone.hint": "منطقه زمانی رویدادهای تمام‌روز و شناور. برای استفاده از منطقه خودتان خالی بگذارید.",
+  "flows.actionInput.calendar.event.list.timeZone.hint":
+    "منطقه زمانی رویدادهای تمام‌روز و شناور. برای استفاده از منطقه خودتان خالی بگذارید.",
   "flows.actionInput.calendar.event.list.timeZone.label": "منطقهٔ زمانی",
-  "flows.actionInput.calendar.event.list.to.hint": "زمان پایان لحاظ نمی‌شود. حداکثر ۴۰۰ روز یا ۱۱ سال برای جست‌وجو با کلیدواژه.",
+  "flows.actionInput.calendar.event.list.to.hint":
+    "زمان پایان لحاظ نمی‌شود. حداکثر ۴۰۰ روز یا ۱۱ سال برای جست‌وجو با کلیدواژه.",
   "flows.actionInput.calendar.event.list.to.label": "زمان پایان",
-  "flows.actionInput.calendar.event.respond.event.hint": "رویداد را مشخص کنید. رویدادهای ایجادشده در اینجا با UID فایل تقویم قابل شناسایی‌اند.",
-  "flows.actionInput.calendar.event.respond.ics.hint": "می‌توانید از iTIP REPLY برنامه ایمیل به‌جای event و recurrenceId و response استفاده کنید.",
-  "flows.actionInput.calendar.event.respond.recurrenceId.hint": "یک نوبت را با زمان شروع اصلی مشخص کنید. پیش‌فرض کل مجموعه است.",
-  "flows.actionInput.calendar.event.respond.response.hint": "حضور، عدم حضور، شاید یا حضور نماینده فضای کار به‌جای خودتان را انتخاب کنید.",
+  "flows.actionInput.calendar.event.respond.event.hint":
+    "رویداد را مشخص کنید. رویدادهای ایجادشده در اینجا با UID فایل تقویم قابل شناسایی‌اند.",
+  "flows.actionInput.calendar.event.respond.ics.hint":
+    "می‌توانید از iTIP REPLY برنامه ایمیل به‌جای event و recurrenceId و response استفاده کنید.",
+  "flows.actionInput.calendar.event.respond.recurrenceId.hint":
+    "یک نوبت را با زمان شروع اصلی مشخص کنید. پیش‌فرض کل مجموعه است.",
+  "flows.actionInput.calendar.event.respond.response.hint":
+    "حضور، عدم حضور، شاید یا حضور نماینده فضای کار به‌جای خودتان را انتخاب کنید.",
   "flows.actionInput.calendar.event.respond.response.option.accepted": "بله",
   "flows.actionInput.calendar.event.respond.response.option.agent": "واگذاری حضور به عامل",
   "flows.actionInput.calendar.event.respond.response.option.declined": "شرکت نمی‌کنم",
   "flows.actionInput.calendar.event.respond.response.option.tentative": "شاید",
-  "flows.actionInput.calendar.event.respond.update.hint": "می‌توانید خلاصه پیشرفت را از پیش به نماینده‌ای که جای شما شرکت می‌کند بدهید.",
+  "flows.actionInput.calendar.event.respond.update.hint":
+    "می‌توانید خلاصه پیشرفت را از پیش به نماینده‌ای که جای شما شرکت می‌کند بدهید.",
   "flows.actionInput.calendar.event.update.agenda.goal.hint": "هدف کلی جلسه را وارد کنید.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.materials.hint": "می‌توانید فایل‌ها یا سندهای مرتبط با این مورد را اضافه کنید.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint": "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.materials.hint":
+    "می‌توانید فایل‌ها یا سندهای مرتبط با این مورد را اضافه کنید.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint":
+    "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
   "flows.actionInput.calendar.event.update.agenda.items.item.minutes.hint": "زمان اختصاص‌یافته به دقیقه.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint": "می‌توانید یادداشت یا هدف فرعی این مورد را وارد کنید.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint": "اگر ارائه‌دهنده یا مسئول تعیین شده است، شناسه کاربری او را وارد کنید.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint": "اگر می‌دانید، نام نمایشی ارائه‌دهنده یا مسئول را وارد کنید.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint":
+    "می‌توانید یادداشت یا هدف فرعی این مورد را وارد کنید.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint":
+    "اگر ارائه‌دهنده یا مسئول تعیین شده است، شناسه کاربری او را وارد کنید.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint":
+    "اگر می‌دانید، نام نمایشی ارائه‌دهنده یا مسئول را وارد کنید.",
   "flows.actionInput.calendar.event.update.agenda.items.item.title.hint": "عنوان مورد دستور جلسه را وارد کنید.",
   "flows.actionInput.calendar.event.update.attachments.item.type.hint": "نوع منبع را وارد کنید، مثلاً drive.file.",
-  "flows.actionInput.calendar.event.update.attachments.itemHint": "منبع فایل پیوندشده را مشخص کنید. دعوت باعث اعطای دسترسی نمی‌شود.",
+  "flows.actionInput.calendar.event.update.attachments.itemHint":
+    "منبع فایل پیوندشده را مشخص کنید. دعوت باعث اعطای دسترسی نمی‌شود.",
   "flows.actionInput.calendar.event.update.attendees.itemHint": "شناسه عضو سازمان را وارد کنید.",
   "flows.actionInput.calendar.event.update.calendar.hint": "به تقویم دیگری منتقل کنید که اجازه نوشتن در آن دارید.",
   "flows.actionInput.calendar.event.update.calendar.label": "تقویم مقصد",
-  "flows.actionInput.calendar.event.update.color.hint": "کد رنگ هگزادسیمال (مثلاً #039be5) یا null برای رنگ تقویم را وارد کنید.",
+  "flows.actionInput.calendar.event.update.color.hint":
+    "کد رنگ هگزادسیمال (مثلاً #039be5) یا null برای رنگ تقویم را وارد کنید.",
   "flows.actionInput.calendar.event.update.color.label": "رنگ رویداد",
-  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint": "شناسه شرکت‌کننده‌ای را وارد کنید که با @ در شرح رویداد به او اشاره شده است.",
+  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint":
+    "شناسه شرکت‌کننده‌ای را وارد کنید که با @ در شرح رویداد به او اشاره شده است.",
   "flows.actionInput.calendar.event.update.event.hint": "شناسه رویداد را از فهرست رویدادها یا نتیجه ایجاد بگیرید.",
   "flows.actionInput.calendar.event.update.eventKind.hint": "رویداد عادی، عدم حضور یا زمان تمرکز را انتخاب کنید.",
   "flows.actionInput.calendar.event.update.eventKind.option.default": "رویداد عادی",
-  "flows.actionInput.calendar.event.update.externalAttendees.hint": "به هر نشانی ایمیل دعوتی جداگانه فرستاده می‌شود، بدون اینکه گیرنده به فضای کاری دسترسی پیدا کند.",
+  "flows.actionInput.calendar.event.update.externalAttendees.hint":
+    "به هر نشانی ایمیل دعوتی جداگانه فرستاده می‌شود، بدون اینکه گیرنده به فضای کاری دسترسی پیدا کند.",
   "flows.actionInput.calendar.event.update.externalAttendees.label": "نشانی ایمیل شرکت‌کنندگان بیرونی",
-  "flows.actionInput.calendar.event.update.guestPermissions.hint": "مجوزهای دعوت‌شدگان مستقیم را تنظیم کنید. پیش‌فرض این است که فهرست مهمانان را ببینند ولی نتوانند رویداد را تغییر دهند یا دیگران را دعوت کنند.",
+  "flows.actionInput.calendar.event.update.guestPermissions.hint":
+    "مجوزهای دعوت‌شدگان مستقیم را تنظیم کنید. پیش‌فرض این است که فهرست مهمانان را ببینند ولی نتوانند رویداد را تغییر دهند یا دیگران را دعوت کنند.",
   "flows.actionInput.calendar.event.update.guestPermissions.invite.label": "دعوت دیگران",
   "flows.actionInput.calendar.event.update.guestPermissions.label": "مجوزهای مهمانان",
   "flows.actionInput.calendar.event.update.guestPermissions.modify.label": "ویرایش جزئیات رویداد",
   "flows.actionInput.calendar.event.update.guestPermissions.seeList.label": "مشاهدهٔ فهرست مهمانان",
   "flows.actionInput.calendar.event.update.recurrence.hint": "قاعده جدید RRULE یا null برای لغو تکرار را وارد کنید.",
   "flows.actionInput.calendar.event.update.recurrenceId.hint": "این نوبت را با زمان شروع حاصل از قاعده اصلی پیدا کنید.",
-  "flows.actionInput.calendar.event.update.reminderMinutes.hint": "فقط به شما یادآوری می‌شود. برای یادآوری هنگام شروع 0 و برای خاموش‌کردن null وارد کنید.",
-  "flows.actionInput.calendar.event.update.resources.hint": "شناسه‌های جدید اتاق یا تجهیزات. تداخل رزرو دوباره بررسی می‌شود.",
-  "flows.actionInput.calendar.event.update.scope.hint": "برای رویداد تکرارشونده همه نوبت‌ها (پیش‌فرض)، فقط این نوبت یا این نوبت و نوبت‌های بعدی را انتخاب کنید.",
+  "flows.actionInput.calendar.event.update.reminderMinutes.hint":
+    "فقط به شما یادآوری می‌شود. برای یادآوری هنگام شروع 0 و برای خاموش‌کردن null وارد کنید.",
+  "flows.actionInput.calendar.event.update.resources.hint":
+    "شناسه‌های جدید اتاق یا تجهیزات. تداخل رزرو دوباره بررسی می‌شود.",
+  "flows.actionInput.calendar.event.update.scope.hint":
+    "برای رویداد تکرارشونده همه نوبت‌ها (پیش‌فرض)، فقط این نوبت یا این نوبت و نوبت‌های بعدی را انتخاب کنید.",
   "flows.actionInput.calendar.event.update.scope.option.all": "کل مجموعه",
   "flows.actionInput.calendar.event.update.scope.option.following": "این رویداد و رویدادهای بعدی",
   "flows.actionInput.calendar.event.update.scope.option.this": "فقط این رویداد",
-  "flows.actionInput.calendar.event.update.time.dst.hint": "رفتار هنگام تغییر ساعت تابستانی را انتخاب کنید. جریان به‌طور پیش‌فرض زمان ناموجود را رد می‌کند و در صورت تکرار زمان زودتر را برمی‌گزیند.",
+  "flows.actionInput.calendar.event.update.time.dst.hint":
+    "رفتار هنگام تغییر ساعت تابستانی را انتخاب کنید. جریان به‌طور پیش‌فرض زمان ناموجود را رد می‌کند و در صورت تکرار زمان زودتر را برمی‌گزیند.",
   "flows.actionInput.calendar.event.update.time.dst.label": "نحوهٔ مدیریت ساعت تابستانی",
   "flows.actionInput.calendar.event.update.time.dst.repeated.label": "هنگام تکرار ساعت",
   "flows.actionInput.calendar.event.update.time.dst.repeated.option.reject": "برگرداندن خطا",
   "flows.actionInput.calendar.event.update.time.dst.skipped.label": "هنگام رد شدن از ساعت",
   "flows.actionInput.calendar.event.update.time.dst.skipped.option.reject": "برگرداندن خطا",
-  "flows.actionInput.calendar.event.update.time.end.hint": "بسته به نوع، تاریخ پایان (بدون احتساب آن)، زمان محلی یا زمان مطلق را وارد کنید.",
-  "flows.actionInput.calendar.event.update.time.hint": "برای تمام‌روز تاریخ‌ها را بدون روز پایان وارد کنید. برای منطقه مشخص زمان محلی، برای زمان شناور ساعت یکسان در همه‌جا و برای زمان مطلق UTC را به کار ببرید.",
+  "flows.actionInput.calendar.event.update.time.end.hint":
+    "بسته به نوع، تاریخ پایان (بدون احتساب آن)، زمان محلی یا زمان مطلق را وارد کنید.",
+  "flows.actionInput.calendar.event.update.time.hint":
+    "برای تمام‌روز تاریخ‌ها را بدون روز پایان وارد کنید. برای منطقه مشخص زمان محلی، برای زمان شناور ساعت یکسان در همه‌جا و برای زمان مطلق UTC را به کار ببرید.",
   "flows.actionInput.calendar.event.update.time.start.hint": "بسته به نوع، تاریخ، زمان محلی یا زمان مطلق را وارد کنید.",
-  "flows.actionInput.calendar.event.update.time.timeZone.hint": "نام منطقه زمانی IANA را وارد کنید. پیش‌فرض منطقه زمانی شماست.",
+  "flows.actionInput.calendar.event.update.time.timeZone.hint":
+    "نام منطقه زمانی IANA را وارد کنید. پیش‌فرض منطقه زمانی شماست.",
   "flows.actionInput.calendar.external.write.accountId.hint": "پیش‌فرض نخستین حساب خارجی متصل شماست.",
   "flows.actionInput.calendar.external.write.end.hint": "اگر به رویداد موجود اشاره نمی‌کنید، زمان پایان را وارد کنید.",
-  "flows.actionInput.calendar.external.write.eventId.hint": "می‌توانید شناسه رویداد موجود در فضای کار را برای همگام‌سازی با تقویم خارجی مشخص کنید.",
+  "flows.actionInput.calendar.external.write.eventId.hint":
+    "می‌توانید شناسه رویداد موجود در فضای کار را برای همگام‌سازی با تقویم خارجی مشخص کنید.",
   "flows.actionInput.calendar.external.write.start.hint": "اگر به رویداد موجود اشاره نمی‌کنید، زمان شروع را وارد کنید.",
   "flows.actionInput.calendar.external.write.timeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
   "flows.actionInput.calendar.external.write.title.hint": "اگر به رویداد موجود اشاره نمی‌کنید، عنوان را وارد کنید.",
-  "flows.actionInput.calendar.externalAccount.connect.accessToken.hint": "توکن دسترسی OAuth رمزگذاری و ذخیره می‌شود و هرگز برگردانده نمی‌شود.",
-  "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint": "ایمیل حساب خارجی یا شناسه تقویم را وارد کنید.",
-  "flows.actionInput.calendar.externalAccount.connect.password.hint": "گذرواژه اختیاری برنامه CalDAV رمزگذاری و ذخیره می‌شود و هرگز برگردانده نمی‌شود.",
-  "flows.actionInput.calendar.externalAccount.connect.syncNow.hint": "اگر اطلاعات ورود داده شده و گزینه خاموش نباشد، در آغاز فقط بازه‌های ضروری مشغول بودن همگام می‌شوند.",
-  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint": "اجازه ثبت رویدادهای فضای کار در این تقویم خارجی. پیش‌فرض غیرفعال است.",
-  "flows.actionInput.calendar.externalAccount.connect.username.hint": "نام کاربری اختیاری CalDAV همراه گذرواژه رمزگذاری و ذخیره می‌شود.",
+  "flows.actionInput.calendar.externalAccount.connect.accessToken.hint":
+    "توکن دسترسی OAuth رمزگذاری و ذخیره می‌شود و هرگز برگردانده نمی‌شود.",
+  "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint":
+    "ایمیل حساب خارجی یا شناسه تقویم را وارد کنید.",
+  "flows.actionInput.calendar.externalAccount.connect.password.hint":
+    "گذرواژه اختیاری برنامه CalDAV رمزگذاری و ذخیره می‌شود و هرگز برگردانده نمی‌شود.",
+  "flows.actionInput.calendar.externalAccount.connect.syncNow.hint":
+    "اگر اطلاعات ورود داده شده و گزینه خاموش نباشد، در آغاز فقط بازه‌های ضروری مشغول بودن همگام می‌شوند.",
+  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint":
+    "اجازه ثبت رویدادهای فضای کار در این تقویم خارجی. پیش‌فرض غیرفعال است.",
+  "flows.actionInput.calendar.externalAccount.connect.username.hint":
+    "نام کاربری اختیاری CalDAV همراه گذرواژه رمزگذاری و ذخیره می‌شود.",
   "flows.actionInput.calendar.externalAccount.connect.verify.hint": "پیش از ذخیره حساب، اتصال به سرویس را بررسی کنید.",
-  "flows.actionInput.calendar.externalAccount.sync.accountId.hint": "شناسه حساب خارجی اختیاری است. پیش‌فرض همگام‌سازی همه حساب‌های متصل است.",
+  "flows.actionInput.calendar.externalAccount.sync.accountId.hint":
+    "شناسه حساب خارجی اختیاری است. پیش‌فرض همگام‌سازی همه حساب‌های متصل است.",
   "flows.actionInput.calendar.externalAccount.sync.from.hint": "پیش‌فرض شروع از ۲۴ ساعت پیش است.",
   "flows.actionInput.calendar.externalAccount.sync.to.hint": "پیش‌فرض همگام‌سازی تا ۷ روز بعد از اکنون است.",
-  "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint": "مشخص کنید آیا با ثبت مجدد رویدادهای فضای کار در این تقویم خارجی موافقید.",
-  "flows.actionInput.calendar.freebusy.query.calendars.itemHint": "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
-  "flows.actionInput.calendar.freebusy.query.excludeEventId.hint": "رویداد در حال تغییر زمان را نادیده بگیرید. اجازه ویرایش تقویم آن لازم است.",
+  "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint":
+    "مشخص کنید آیا با ثبت مجدد رویدادهای فضای کار در این تقویم خارجی موافقید.",
+  "flows.actionInput.calendar.freebusy.query.calendars.itemHint":
+    "شناسه تقویم شخصی از primary: و سپس شناسه کاربر تشکیل می‌شود.",
+  "flows.actionInput.calendar.freebusy.query.excludeEventId.hint":
+    "رویداد در حال تغییر زمان را نادیده بگیرید. اجازه ویرایش تقویم آن لازم است.",
   "flows.actionInput.calendar.freebusy.query.from.hint": "زمان آغاز بازه.",
   "flows.actionInput.calendar.freebusy.query.people.hint": "اعضایی را مشخص کنید که باید تقویم شخصی‌شان بررسی شود.",
   "flows.actionInput.calendar.freebusy.query.people.itemHint": "شناسه عضو سازمان را وارد کنید.",
-  "flows.actionInput.calendar.freebusy.query.timeZone.hint": "مشخص کنید تاریخ محلی چه کسی برای رویدادهای تمام‌روز ملاک باشد. پیش‌فرض خودتان هستید.",
+  "flows.actionInput.calendar.freebusy.query.timeZone.hint":
+    "مشخص کنید تاریخ محلی چه کسی برای رویدادهای تمام‌روز ملاک باشد. پیش‌فرض خودتان هستید.",
   "flows.actionInput.calendar.freebusy.query.to.hint": "زمان پایان لحاظ نمی‌شود، حداکثر ۴۰۰ روز.",
   "flows.actionInput.calendar.ics.import.calendar.hint": "پیش‌فرض ورود به تقویم اصلی شماست.",
   "flows.actionInput.calendar.ics.import.ics.hint": "متن خام فایل ICS مطابق RFC 5545 را وارد کنید.",
-  "flows.actionInput.calendar.ics.import.skipExisting.hint": "برای جلوگیری از بازنویسی، رویدادهایی که UID آن‌ها در تقویم مقصد هست به‌طور پیش‌فرض رد می‌شوند.",
+  "flows.actionInput.calendar.ics.import.skipExisting.hint":
+    "برای جلوگیری از بازنویسی، رویدادهایی که UID آن‌ها در تقویم مقصد هست به‌طور پیش‌فرض رد می‌شوند.",
   "flows.actionInput.calendar.insights.get.from.hint": "آغاز دوره گزارش.",
-  "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint": "می‌توانید سهم هفتگی ساعت‌های جلسه را برای مقایسه با زمان واقعی تعیین کنید.",
+  "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint":
+    "می‌توانید سهم هفتگی ساعت‌های جلسه را برای مقایسه با زمان واقعی تعیین کنید.",
   "flows.actionInput.calendar.insights.get.timeZone.hint": "منطقه زمانی IANA برای آمار روزانه. پیش‌فرض منطقه شماست.",
   "flows.actionInput.calendar.insights.get.to.hint": "پایان دوره گزارش، حداکثر ۹۰ روز.",
   "flows.actionInput.calendar.mail.preference.set.enabled.hint": "ایجاد خودکار رویداد از ایمیل‌ها.",
@@ -807,10 +1071,12 @@ export default {
   "flows.actionInput.calendar.mail.sync.mailbox.hint": "پیش‌فرض پویش همه صندوق‌های شخصی قابل خواندن شماست.",
   "flows.actionInput.calendar.mail.sync.message.hint": "می‌توانید شناسه پیام مشخصی از صندوق را وارد کنید.",
   "flows.actionInput.calendar.mail.sync.timeZone.hint": "منطقه زمانی IANA برای زمان محلی بدون اختلاف ساعت.",
-  "flows.actionInput.calendar.provider.list.includeDisabled.hint": "مدیران می‌توانند اتصال‌های غیرفعال تقویم را نیز لحاظ کنند.",
+  "flows.actionInput.calendar.provider.list.includeDisabled.hint":
+    "مدیران می‌توانند اتصال‌های غیرفعال تقویم را نیز لحاظ کنند.",
   "flows.actionInput.calendar.provider.list.kind.hint": "سرویس Google، Microsoft یا CalDAV را انتخاب کنید.",
   "flows.actionInput.calendar.reminder.set.event.hint": "شناسه رویداد را از فهرست رویدادها یا نتیجه ایجاد بگیرید.",
-  "flows.actionInput.calendar.reminder.set.minutes.hint": "فقط به شما یادآوری می‌شود. برای یادآوری هنگام شروع 0 و برای خاموش‌کردن null وارد کنید.",
+  "flows.actionInput.calendar.reminder.set.minutes.hint":
+    "فقط به شما یادآوری می‌شود. برای یادآوری هنگام شروع 0 و برای خاموش‌کردن null وارد کنید.",
   "flows.actionInput.calendar.resource.availability.from.hint": "زمان UTC را وارد کنید، مثلاً 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.resource.availability.to.hint": "زمان UTC را وارد کنید، مثلاً 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.resource.list.excludeEventId.hint": "می‌توانید شناسه رویداد در حال ویرایش را مستثنا کنید.",
@@ -823,27 +1089,35 @@ export default {
   "flows.actionInput.calendar.scheduling.reserve.start.hint": "زمان UTC را وارد کنید، مثلاً 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.suggest.date.hint": "تاریخ را وارد کنید، مثلاً 2026-11-20.",
   "flows.actionInput.calendar.scheduling.suggest.guest.hint": "شناسه شخصی عضو دیگر فضای کار.",
-  "flows.actionInput.calendar.scheduling.suggest.preference.hint": "می‌توانید زمان دلخواهتان را به مدل بگویید، مثلاً پس از ناهار.",
-  "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint": "زمان شروع دلخواه در تاریخ و منطقه زمانی مشخص‌شده.",
-  "flows.actionInput.calendar.scheduling.suggest.timeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
+  "flows.actionInput.calendar.scheduling.suggest.preference.hint":
+    "می‌توانید زمان دلخواهتان را به مدل بگویید، مثلاً پس از ناهار.",
+  "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint":
+    "زمان شروع دلخواه در تاریخ و منطقه زمانی مشخص‌شده.",
+  "flows.actionInput.calendar.scheduling.suggest.timeZone.hint":
+    "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
   "flows.actionInput.calendar.time.resolve.date.hint": "تاریخ را وارد کنید، مثلاً 2026-11-20.",
-  "flows.actionInput.calendar.time.resolve.dst.hint": "رفتار هنگام حذف یا تکرار زمان محلی را انتخاب کنید. برای دریافت گزینه‌ها خالی بگذارید.",
+  "flows.actionInput.calendar.time.resolve.dst.hint":
+    "رفتار هنگام حذف یا تکرار زمان محلی را انتخاب کنید. برای دریافت گزینه‌ها خالی بگذارید.",
   "flows.actionInput.calendar.time.resolve.dst.repeated.label": "هنگام تکرار ساعت",
   "flows.actionInput.calendar.time.resolve.dst.repeated.option.reject": "برگرداندن خطا",
   "flows.actionInput.calendar.time.resolve.dst.skipped.label": "هنگام رد شدن از ساعت",
   "flows.actionInput.calendar.time.resolve.dst.skipped.option.reject": "برگرداندن خطا",
   "flows.actionInput.calendar.time.resolve.instant.hint": "زمان UTC را وارد کنید، مثلاً 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.time.resolve.local.hint": "تاریخ و زمان را بدون منطقه زمانی وارد کنید، مثلاً 2026-11-20T09:00.",
+  "flows.actionInput.calendar.time.resolve.local.hint":
+    "تاریخ و زمان را بدون منطقه زمانی وارد کنید، مثلاً 2026-11-20T09:00.",
   "flows.actionInput.calendar.time.resolve.timeZone.hint": "منطقه زمانی IANA برای تبدیل. پیش‌فرض منطقه شماست.",
   "flows.actionInput.calendar.workingday.add.calendar.hint": "شناسه تقویم را وارد کنید، مثلاً company.",
   "flows.actionInput.calendar.workingday.add.days.hint": "روز شروع در شمارش روزهای کاری لحاظ نمی‌شود.",
   "flows.actionInput.calendar.workingday.add.start.hint": "تاریخ را وارد کنید، مثلاً 2026-11-20.",
   "flows.actionInput.calendar.worklocation.clear.date.hint": "تاریخ را وارد کنید، مثلاً 2026-11-20.",
   "flows.actionInput.calendar.worklocation.list.from.hint": "با احتساب روز نخست، با قالب YYYY-MM-DD.",
-  "flows.actionInput.calendar.worklocation.list.people.hint": "شناسه اعضای مورد بررسی را وارد کنید. پیش‌فرض فقط خودتان هستید.",
-  "flows.actionInput.calendar.worklocation.list.to.hint": "با احتساب روز آخر، با قالب YYYY-MM-DD، حداکثر ۹۰ روز پس از روز نخست.",
+  "flows.actionInput.calendar.worklocation.list.people.hint":
+    "شناسه اعضای مورد بررسی را وارد کنید. پیش‌فرض فقط خودتان هستید.",
+  "flows.actionInput.calendar.worklocation.list.to.hint":
+    "با احتساب روز آخر، با قالب YYYY-MM-DD، حداکثر ۹۰ روز پس از روز نخست.",
   "flows.actionInput.calendar.worklocation.set.buildingId.hint": "هنگام انتخاب ساختمان الزامی است.",
-  "flows.actionInput.calendar.worklocation.set.date.hint": "برای تغییر یک روز از YYYY-MM-DD استفاده کنید. تاریخ یا روزهای هفته را انتخاب کنید.",
+  "flows.actionInput.calendar.worklocation.set.date.hint":
+    "برای تغییر یک روز از YYYY-MM-DD استفاده کنید. تاریخ یا روزهای هفته را انتخاب کنید.",
   "flows.actionInput.calendar.worklocation.set.kind.hint": "دفتر، خانه، ساختمان سازمان یا مکان سفارشی را انتخاب کنید.",
   "flows.actionInput.calendar.worklocation.set.kind.option.office": "دفتر کار",
   "flows.actionInput.calendar.worklocation.set.label.hint": "هنگام انتخاب مکان سفارشی الزامی است.",
@@ -851,26 +1125,39 @@ export default {
   "flows.actionInput.calendar.worklocation.set.weekdays.hint": "تکرار هفتگی. دوشنبه ۱ و یکشنبه ۷ است.",
   "flows.actionInput.chat.agent.answer.conversation.hint": "شناسه گفت‌وگوی فضا را وارد کنید.",
   "flows.actionInput.chat.agent.answer.message.hint": "پیام عضو را برای پاسخ انتخاب کنید.",
-  "flows.actionInput.chat.agent.appoint.actRules.hint": "در محدوده مجوزهای نقش، اقدام‌های مستقیم، نیازمند پرسش و ممنوع را تعیین کنید.",
-  "flows.actionInput.chat.agent.appoint.admitGroups.hint": "گروه‌های سازمان منطبق با قواعد ورود به فضا را مشخص کنید. فقط اعضای فعال غیرمهمان.",
-  "flows.actionInput.chat.agent.appoint.agent.hint": "شناسه نماینده ارائه‌شده از سوی فضا یا سازمان را وارد کنید. برای نماینده شخصی خالی بگذارید.",
-  "flows.actionInput.chat.agent.appoint.contacts.hint": "برای هر موضوع پاسخ‌دهنده‌ای تعیین کنید. اگر اطلاعات کافی نباشد، نماینده فقط یک‌بار به او اشاره می‌کند.",
+  "flows.actionInput.chat.agent.appoint.actRules.hint":
+    "در محدوده مجوزهای نقش، اقدام‌های مستقیم، نیازمند پرسش و ممنوع را تعیین کنید.",
+  "flows.actionInput.chat.agent.appoint.admitGroups.hint":
+    "گروه‌های سازمان منطبق با قواعد ورود به فضا را مشخص کنید. فقط اعضای فعال غیرمهمان.",
+  "flows.actionInput.chat.agent.appoint.agent.hint":
+    "شناسه نماینده ارائه‌شده از سوی فضا یا سازمان را وارد کنید. برای نماینده شخصی خالی بگذارید.",
+  "flows.actionInput.chat.agent.appoint.contacts.hint":
+    "برای هر موضوع پاسخ‌دهنده‌ای تعیین کنید. اگر اطلاعات کافی نباشد، نماینده فقط یک‌بار به او اشاره می‌کند.",
   "flows.actionInput.chat.agent.appoint.contacts.item.person.hint": "عضو فضا را با شناسه کاربری مشخص کنید.",
   "flows.actionInput.chat.agent.appoint.conversation.hint": "شناسه گفت‌وگوی فضا را از فهرست گفت‌وگوها بگیرید.",
-  "flows.actionInput.chat.agent.appoint.displayName.hint": "فقط برای دستیار اختصاصی. برای بازگردانی نام پیش‌فرض به زبان خودتان خالی بگذارید.",
-  "flows.actionInput.chat.agent.appoint.duration.hint": "پیش‌فرض ۹۰ روز است. فقط با اجازه سازمان می‌توانید «تا زمان لغو» را انتخاب کنید.",
+  "flows.actionInput.chat.agent.appoint.displayName.hint":
+    "فقط برای دستیار اختصاصی. برای بازگردانی نام پیش‌فرض به زبان خودتان خالی بگذارید.",
+  "flows.actionInput.chat.agent.appoint.duration.hint":
+    "پیش‌فرض ۹۰ روز است. فقط با اجازه سازمان می‌توانید «تا زمان لغو» را انتخاب کنید.",
   "flows.actionInput.chat.agent.appoint.duties.hint": "فقط وظایف فهرست‌شده را فعال و بقیه را غیرفعال کنید.",
-  "flows.actionInput.chat.agent.appoint.instructions.hint": "مدیران فضا می‌توانند دستورالعمل اضافه کنند ولی نمی‌توانند مجوزهای نماینده را گسترش دهند.",
-  "flows.actionInput.chat.agent.appoint.relatedSpaces.hint": "برای پرسش نامرتبط، نماینده می‌تواند فقط یک‌بار فضاهای مناسب دیگر را پیشنهاد کند.",
-  "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint": "شناسه گفت‌وگوی فضا را از فهرست گفت‌وگوها بگیرید.",
+  "flows.actionInput.chat.agent.appoint.instructions.hint":
+    "مدیران فضا می‌توانند دستورالعمل اضافه کنند ولی نمی‌توانند مجوزهای نماینده را گسترش دهند.",
+  "flows.actionInput.chat.agent.appoint.relatedSpaces.hint":
+    "برای پرسش نامرتبط، نماینده می‌تواند فقط یک‌بار فضاهای مناسب دیگر را پیشنهاد کند.",
+  "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint":
+    "شناسه گفت‌وگوی فضا را از فهرست گفت‌وگوها بگیرید.",
   "flows.actionInput.chat.agent.appoint.rules.hint": "قواعد فضا برای خوشامدگویی به اعضای جدید و گزارش تخلف به مدیران.",
-  "flows.actionInput.chat.agent.appoint.skill.hint": "شناسه مهارت مدیریتی سازمان را مشخص کنید. رشته خالی از پیش‌فرض سازمان یا مهارت داخلی مدیریت فضا استفاده می‌کند.",
+  "flows.actionInput.chat.agent.appoint.skill.hint":
+    "شناسه مهارت مدیریتی سازمان را مشخص کنید. رشته خالی از پیش‌فرض سازمان یا مهارت داخلی مدیریت فضا استفاده می‌کند.",
   "flows.actionInput.chat.agent.appoint.sources.hint": "منابع مجاز افزون بر پیام‌ها و فایل‌های فضا.",
   "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "نام نمایشی برای خوانندگانی که اجازه باز کردن دارند.",
-  "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint": "فقط برای خوانندگانی نمایش داده می‌شود که اجازه باز کردن ندارند.",
-  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint": "تعداد اعضای فعلی بدون دسترسی را فقط مدیران می‌بینند. اگر بیشتر از صفر باشد منبع در جمع استفاده نمی‌شود.",
+  "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint":
+    "فقط برای خوانندگانی نمایش داده می‌شود که اجازه باز کردن ندارند.",
+  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint":
+    "تعداد اعضای فعلی بدون دسترسی را فقط مدیران می‌بینند. اگر بیشتر از صفر باشد منبع در جمع استفاده نمی‌شود.",
   "flows.actionInput.chat.agent.appoint.tone.hint": "لحن نوشتار به توصیف مدیران.",
-  "flows.actionInput.chat.agent.appoint.welcome.hint": "می‌توانید پیام خوشامدگویی و راهنمای شروع را برای ارسال هنگام پیوستن اعضای جدید بنویسید.",
+  "flows.actionInput.chat.agent.appoint.welcome.hint":
+    "می‌توانید پیام خوشامدگویی و راهنمای شروع را برای ارسال هنگام پیوستن اعضای جدید بنویسید.",
   "flows.actionInput.chat.agent.appoint.welcome.intro.hint": "جمله آغازین اختیاری پیام خوشامدگویی.",
   "flows.actionInput.chat.agent.appoint.welcome.startHere.hint": "به اعضای جدید بگویید از کجا شروع کنند.",
   "flows.actionInput.chat.agent.ask.from.label": "منبع",
@@ -890,72 +1177,108 @@ export default {
   "flows.actionInput.chat.agent.sources.person.hint": "شناسه کاربری یا ایمیل تأییدشده توسط منبع.",
   "flows.actionInput.chat.agent.stop.conversation.hint": "شناسه گفت‌وگوی فضا را از فهرست گفت‌وگوها بگیرید.",
   "flows.actionInput.chat.agent.todos.propose.prompted.hint": "فعال‌سازی با اشاره صریح.",
-  "flows.actionInput.chat.agent.update.actRules.hint": "در محدوده مجوزهای نقش، اقدام‌های مستقیم، نیازمند پرسش و ممنوع را تعیین کنید.",
-  "flows.actionInput.chat.agent.update.admitGroups.hint": "گروه‌های سازمان منطبق با قواعد ورود به فضا را مشخص کنید. فقط اعضای فعال غیرمهمان.",
-  "flows.actionInput.chat.agent.update.contacts.hint": "برای هر موضوع پاسخ‌دهنده‌ای تعیین کنید. اگر اطلاعات کافی نباشد، نماینده فقط یک‌بار به او اشاره می‌کند.",
+  "flows.actionInput.chat.agent.update.actRules.hint":
+    "در محدوده مجوزهای نقش، اقدام‌های مستقیم، نیازمند پرسش و ممنوع را تعیین کنید.",
+  "flows.actionInput.chat.agent.update.admitGroups.hint":
+    "گروه‌های سازمان منطبق با قواعد ورود به فضا را مشخص کنید. فقط اعضای فعال غیرمهمان.",
+  "flows.actionInput.chat.agent.update.contacts.hint":
+    "برای هر موضوع پاسخ‌دهنده‌ای تعیین کنید. اگر اطلاعات کافی نباشد، نماینده فقط یک‌بار به او اشاره می‌کند.",
   "flows.actionInput.chat.agent.update.contacts.item.person.hint": "عضو فضا را با شناسه کاربری مشخص کنید.",
   "flows.actionInput.chat.agent.update.conversation.hint": "شناسه گفت‌وگوی فضا را از فهرست گفت‌وگوها بگیرید.",
-  "flows.actionInput.chat.agent.update.displayName.hint": "فقط برای دستیار اختصاصی. برای بازگردانی نام پیش‌فرض به زبان خودتان خالی بگذارید.",
+  "flows.actionInput.chat.agent.update.displayName.hint":
+    "فقط برای دستیار اختصاصی. برای بازگردانی نام پیش‌فرض به زبان خودتان خالی بگذارید.",
   "flows.actionInput.chat.agent.update.duration.hint": "مدت تمدید مأموریت از هم‌اکنون.",
   "flows.actionInput.chat.agent.update.duties.hint": "فقط وظایف فهرست‌شده را فعال و بقیه را غیرفعال کنید.",
-  "flows.actionInput.chat.agent.update.instructions.hint": "مدیران فضا می‌توانند دستورالعمل اضافه کنند ولی نمی‌توانند مجوزهای نماینده را گسترش دهند.",
-  "flows.actionInput.chat.agent.update.relatedSpaces.hint": "برای پرسش نامرتبط، نماینده می‌تواند فقط یک‌بار فضاهای مناسب دیگر را پیشنهاد کند.",
-  "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint": "شناسه گفت‌وگوی فضا را از فهرست گفت‌وگوها بگیرید.",
+  "flows.actionInput.chat.agent.update.instructions.hint":
+    "مدیران فضا می‌توانند دستورالعمل اضافه کنند ولی نمی‌توانند مجوزهای نماینده را گسترش دهند.",
+  "flows.actionInput.chat.agent.update.relatedSpaces.hint":
+    "برای پرسش نامرتبط، نماینده می‌تواند فقط یک‌بار فضاهای مناسب دیگر را پیشنهاد کند.",
+  "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint":
+    "شناسه گفت‌وگوی فضا را از فهرست گفت‌وگوها بگیرید.",
   "flows.actionInput.chat.agent.update.revision.hint": "آخرین ویرایش خوانده‌شده مأموریت را وارد کنید.",
   "flows.actionInput.chat.agent.update.rules.hint": "قواعد فضا برای خوشامدگویی به اعضای جدید و گزارش تخلف به مدیران.",
-  "flows.actionInput.chat.agent.update.skill.hint": "شناسه مهارت مدیریتی سازمان را مشخص کنید. رشته خالی از پیش‌فرض سازمان یا مهارت داخلی مدیریت فضا استفاده می‌کند.",
+  "flows.actionInput.chat.agent.update.skill.hint":
+    "شناسه مهارت مدیریتی سازمان را مشخص کنید. رشته خالی از پیش‌فرض سازمان یا مهارت داخلی مدیریت فضا استفاده می‌کند.",
   "flows.actionInput.chat.agent.update.sources.hint": "منابع مجاز افزون بر پیام‌ها و فایل‌های فضا.",
   "flows.actionInput.chat.agent.update.sources.item.name.hint": "نام نمایشی برای خوانندگانی که اجازه باز کردن دارند.",
-  "flows.actionInput.chat.agent.update.sources.item.restricted.hint": "فقط برای خوانندگانی نمایش داده می‌شود که اجازه باز کردن ندارند.",
-  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint": "تعداد اعضای فعلی بدون دسترسی را فقط مدیران می‌بینند. اگر بیشتر از صفر باشد منبع در جمع استفاده نمی‌شود.",
+  "flows.actionInput.chat.agent.update.sources.item.restricted.hint":
+    "فقط برای خوانندگانی نمایش داده می‌شود که اجازه باز کردن ندارند.",
+  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint":
+    "تعداد اعضای فعلی بدون دسترسی را فقط مدیران می‌بینند. اگر بیشتر از صفر باشد منبع در جمع استفاده نمی‌شود.",
   "flows.actionInput.chat.agent.update.tone.hint": "لحن نوشتار به توصیف مدیران.",
-  "flows.actionInput.chat.agent.update.welcome.hint": "می‌توانید پیام خوشامدگویی و راهنمای شروع را برای ارسال هنگام پیوستن اعضای جدید بنویسید.",
+  "flows.actionInput.chat.agent.update.welcome.hint":
+    "می‌توانید پیام خوشامدگویی و راهنمای شروع را برای ارسال هنگام پیوستن اعضای جدید بنویسید.",
   "flows.actionInput.chat.agent.update.welcome.intro.hint": "جمله آغازین اختیاری پیام خوشامدگویی.",
   "flows.actionInput.chat.agent.update.welcome.startHere.hint": "به اعضای جدید بگویید از کجا شروع کنند.",
   "flows.actionInput.chat.call.start.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.call.start.huddle.hint": "اتاق صوتی بدون زنگ باز می‌شود و اعضای گفت‌وگو می‌توانند خودشان بپیوندند.",
+  "flows.actionInput.chat.call.start.huddle.hint":
+    "اتاق صوتی بدون زنگ باز می‌شود و اعضای گفت‌وگو می‌توانند خودشان بپیوندند.",
   "flows.actionInput.chat.call.start.huddle.label": "شروع گفتگوی صوتی",
-  "flows.actionInput.chat.conversation.avatar.clear.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.conversation.avatar.set.content.hint": "تصویر PNG، JPEG یا WebP با کدگذاری Base64، حداکثر 2 MB.",
-  "flows.actionInput.chat.conversation.avatar.set.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.conversation.clear.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.conversation.avatar.clear.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.conversation.avatar.set.content.hint":
+    "تصویر PNG، JPEG یا WebP با کدگذاری Base64، حداکثر 2 MB.",
+  "flows.actionInput.chat.conversation.avatar.set.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.conversation.clear.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.conversation.clear.hide.hint": "این گفت‌وگوی دونفره تا تماس بعدی از فهرست‌های شما هم حذف شود.",
   "flows.actionInput.chat.conversation.clear.hide.label": "پنهان کردن گفتگوی دونفره نیز",
-  "flows.actionInput.chat.conversation.common.after.id.hint": "شناسه گفت‌وگوی صفحه پیش را همراه زمان آخرین فعالیت وارد کنید.",
+  "flows.actionInput.chat.conversation.common.after.id.hint":
+    "شناسه گفت‌وگوی صفحه پیش را همراه زمان آخرین فعالیت وارد کنید.",
   "flows.actionInput.chat.conversation.common.after.id.label": "شناسهٔ گفتگو",
   "flows.actionInput.chat.conversation.common.after.label": "موقعیت صفحه‌بندی",
   "flows.actionInput.chat.conversation.common.after.lastActivityAt.label": "زمان آخرین فعالیت",
   "flows.actionInput.chat.conversation.common.user.label": "شناسهٔ کاربری عضو دیگر",
-  "flows.actionInput.chat.conversation.create.allowExternal.hint": "به مهمانان خارجی اجازه پیوستن به این فضا یا گروه داده شود.",
-  "flows.actionInput.chat.conversation.create.allowsGuests.hint": "فقط هنگام ایجاد فضا یا گروه خارجی می‌توانید پذیرش مهمانان سازمان را تعیین کنید.",
+  "flows.actionInput.chat.conversation.create.allowExternal.hint":
+    "به مهمانان خارجی اجازه پیوستن به این فضا یا گروه داده شود.",
+  "flows.actionInput.chat.conversation.create.allowsGuests.hint":
+    "فقط هنگام ایجاد فضا یا گروه خارجی می‌توانید پذیرش مهمانان سازمان را تعیین کنید.",
   "flows.actionInput.chat.conversation.create.description.hint": "هدف فضا را شرح دهید.",
-  "flows.actionInput.chat.conversation.create.discoverable.hint": "اجازه یافتن فضا و پیوستن به آن برای اعضای سازمان. در حضور مهمان در دسترس نیست.",
-  "flows.actionInput.chat.conversation.create.historyEnabled.hint": "اگر سازمان تنظیم را قفل نکرده است، وضعیت اولیه سابقه گفت‌وگو را تعیین کنید.",
-  "flows.actionInput.chat.conversation.create.id.hint": "شناسه دلخواه بدهید تا با تکرار درخواست فقط یک گفت‌وگو ایجاد شود.",
+  "flows.actionInput.chat.conversation.create.discoverable.hint":
+    "اجازه یافتن فضا و پیوستن به آن برای اعضای سازمان. در حضور مهمان در دسترس نیست.",
+  "flows.actionInput.chat.conversation.create.historyEnabled.hint":
+    "اگر سازمان تنظیم را قفل نکرده است، وضعیت اولیه سابقه گفت‌وگو را تعیین کنید.",
+  "flows.actionInput.chat.conversation.create.id.hint":
+    "شناسه دلخواه بدهید تا با تکرار درخواست فقط یک گفت‌وگو ایجاد شود.",
   "flows.actionInput.chat.conversation.create.kind.option.direct": "گفتگوی خصوصی",
   "flows.actionInput.chat.conversation.create.name.hint": "نام فضا را وارد کنید.",
   "flows.actionInput.chat.conversation.create.people.hint": "شناسه کاربری سایر شرکت‌کنندگان.",
-  "flows.actionInput.chat.conversation.delete.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.conversation.get.checkTimeline.hint": "امکان استفاده دوباره از صفحه پیام‌های متنی ساده در حافظه پنهان را بررسی کنید.",
+  "flows.actionInput.chat.conversation.delete.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.conversation.get.checkTimeline.hint":
+    "امکان استفاده دوباره از صفحه پیام‌های متنی ساده در حافظه پنهان را بررسی کنید.",
   "flows.actionInput.chat.conversation.get.checkTimeline.label": "بررسی حافظهٔ پنهان خط زمانی",
-  "flows.actionInput.chat.conversation.get.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.conversation.get.omitPreview.hint": "هنگام خواندن جداگانه خط زمانی، از پیش‌نمایش آخرین پیام بگذرید.",
+  "flows.actionInput.chat.conversation.get.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.conversation.get.omitPreview.hint":
+    "هنگام خواندن جداگانه خط زمانی، از پیش‌نمایش آخرین پیام بگذرید.",
   "flows.actionInput.chat.conversation.get.omitPreview.label": "رد شدن از پیش‌نمایش پیام",
-  "flows.actionInput.chat.conversation.history.set.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.conversation.history.set.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.conversation.history.set.historyEnabled.hint": "فعال‌سازی سابقه گفت‌وگو.",
-  "flows.actionInput.chat.conversation.join.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.conversation.leave.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.conversation.list.activityOnly.hint": "با دریافت فقط فهرست شناسه‌ها، صرفاً فعالیت فعلی، پیش‌نمایش و وضعیت خوانده‌نشده برگردانده می‌شود.",
-  "flows.actionInput.chat.conversation.list.ids.hint": "فقط گفت‌وگوهای انتخابی را تازه کنید و مواردی را که دیگر دیده نمی‌شوند نادیده بگیرید.",
+  "flows.actionInput.chat.conversation.join.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.conversation.leave.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.conversation.list.activityOnly.hint":
+    "با دریافت فقط فهرست شناسه‌ها، صرفاً فعالیت فعلی، پیش‌نمایش و وضعیت خوانده‌نشده برگردانده می‌شود.",
+  "flows.actionInput.chat.conversation.list.ids.hint":
+    "فقط گفت‌وگوهای انتخابی را تازه کنید و مواردی را که دیگر دیده نمی‌شوند نادیده بگیرید.",
   "flows.actionInput.chat.conversation.list.ids.itemHint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.conversation.list.idsOnly.hint": "بدون فیلتر فقط شناسه‌های قابل مشاهده به ترتیب نمایش برای بارگیری دسته‌ای برگردانده می‌شوند.",
+  "flows.actionInput.chat.conversation.list.idsOnly.hint":
+    "بدون فیلتر فقط شناسه‌های قابل مشاهده به ترتیب نمایش برای بارگیری دسته‌ای برگردانده می‌شوند.",
   "flows.actionInput.chat.conversation.list.kind.option.direct": "گفتگوی خصوصی",
-  "flows.actionInput.chat.conversation.list.limit.hint": "موارد نخست را به ترتیب نمایش برگردانید. برای همه خالی بگذارید.",
+  "flows.actionInput.chat.conversation.list.limit.hint":
+    "موارد نخست را به ترتیب نمایش برگردانید. برای همه خالی بگذارید.",
   "flows.actionInput.chat.conversation.list.starred.hint": "فقط گفت‌وگوهای ستاره‌دار نمایش داده شوند.",
   "flows.actionInput.chat.conversation.list.unread.hint": "فقط گفت‌وگوهای دارای پیام خوانده‌نشده نمایش داده شوند.",
-  "flows.actionInput.chat.conversation.update.allowsGuests.hint": "فقط false مجاز است. مجوز مهمانان فقط هنگام ایجاد تنظیم می‌شود.",
-  "flows.actionInput.chat.conversation.update.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label": "اجازه به اعضا برای نام بردن از منشی خود با @",
+  "flows.actionInput.chat.conversation.update.allowsGuests.hint":
+    "فقط false مجاز است. مجوز مهمانان فقط هنگام ایجاد تنظیم می‌شود.",
+  "flows.actionInput.chat.conversation.update.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label":
+    "اجازه به اعضا برای نام بردن از منشی خود با @",
   "flows.actionInput.chat.conversation.update.space.hint": "گفت‌وگوی گروهی را به فضایی با نام مشخص‌شده تبدیل کنید.",
   "flows.actionInput.chat.digest.get.conversation.hint": "شناسه گفت‌وگوی فضا را وارد کنید.",
   "flows.actionInput.chat.digest.set.at.hint": "زمان ایجاد را در منطقه زمانی سازمان با قالب HH:MM وارد کنید.",
@@ -969,54 +1292,76 @@ export default {
   "flows.actionInput.chat.file.grant.file.hint": "شناسه یک فایل برای تغییر دسترسی گفت‌وگو به آن.",
   "flows.actionInput.chat.file.grant.files.hint": "فهرست شناسه فایل‌ها برای تغییر دسترسی گفت‌وگو به آن‌ها.",
   "flows.actionInput.chat.file.grant.remove.hint": "دسترسی گفت‌وگو به فایل‌ها را لغو کنید. باید مالک یا مدیر فایل باشید.",
-  "flows.actionInput.chat.file.grant.role.hint": "بیننده، نظر‌دهنده یا ویرایشگر را انتخاب کنید. هنگام لغو دسترسی اختیاری است.",
-  "flows.actionInput.chat.file.grant.scope.hint": "به کل گفت‌وگو (پیش‌فرض) یا فقط اعضایی که اکنون نمی‌توانند فایل را باز کنند دسترسی بدهید.",
+  "flows.actionInput.chat.file.grant.role.hint":
+    "بیننده، نظر‌دهنده یا ویرایشگر را انتخاب کنید. هنگام لغو دسترسی اختیاری است.",
+  "flows.actionInput.chat.file.grant.scope.hint":
+    "به کل گفت‌وگو (پیش‌فرض) یا فقط اعضایی که اکنون نمی‌توانند فایل را باز کنند دسترسی بدهید.",
   "flows.actionInput.chat.file.grant.to.hint": "دریافت‌کننده دسترسی را انتخاب کنید. معادل scope است.",
   "flows.actionInput.chat.file.grant.to.label": "دریافت‌کنندهٔ مجوز",
   "flows.actionInput.chat.file.list.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.flowmessage.send.recipients.hint": "گیرندگان را مشخص کنید یا از فیلد پیشین استفاده کنید. انتخاب خودتان فقط در جریان شخصی ممکن است.",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint": "شناسه عضو، گفت‌وگو، مقصد یا فرد بیرونی را از نتایج جست‌وجوی گیرندگان بگیرید.",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint": "مقصد خودتان در سکوی خارجی، مثلاً «من در Feishu». برای ارسال به خودتان در حساب فعلی خالی بگذارید.",
-  "flows.actionInput.chat.flowmessage.send.text.hint": "فقط متن نهایی فرستاده می‌شود. فیلدهای لازم را درج کنید. سایر داده‌های جریان در فضای کار می‌مانند.",
-  "flows.actionInput.chat.forward.preview.recipients.hint": "برای هر مقصد فقط یک‌بار ارسال می‌شود. گزینه‌های کپی برای یک مقصد باید یکسان باشند.",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint": "شناسه عضو، گفت‌وگو، مقصد یا فرد بیرونی را از نتایج جست‌وجوی گیرندگان بگیرید.",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint": "مقصد خودتان در سکوی خارجی، مثلاً «من در Feishu». برای ارسال به خودتان در حساب فعلی خالی بگذارید.",
-  "flows.actionInput.chat.forwardrule.create.operation.hint": "شناسه سفارشی عملیات. تلاش دوباره با همان انتخاب، قاعده اصلی را حتی در حالت تعلیق برمی‌گرداند.",
-  "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint": "اجازه دهید متن اصلی از گفت‌وگوی خصوصی خارجی مشخص‌شده به این فضا فرستاده شود.",
+  "flows.actionInput.chat.flowmessage.send.recipients.hint":
+    "گیرندگان را مشخص کنید یا از فیلد پیشین استفاده کنید. انتخاب خودتان فقط در جریان شخصی ممکن است.",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint":
+    "شناسه عضو، گفت‌وگو، مقصد یا فرد بیرونی را از نتایج جست‌وجوی گیرندگان بگیرید.",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
+    "مقصد خودتان در سکوی خارجی، مثلاً «من در Feishu». برای ارسال به خودتان در حساب فعلی خالی بگذارید.",
+  "flows.actionInput.chat.flowmessage.send.text.hint":
+    "فقط متن نهایی فرستاده می‌شود. فیلدهای لازم را درج کنید. سایر داده‌های جریان در فضای کار می‌مانند.",
+  "flows.actionInput.chat.forward.preview.recipients.hint":
+    "برای هر مقصد فقط یک‌بار ارسال می‌شود. گزینه‌های کپی برای یک مقصد باید یکسان باشند.",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint":
+    "شناسه عضو، گفت‌وگو، مقصد یا فرد بیرونی را از نتایج جست‌وجوی گیرندگان بگیرید.",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint":
+    "مقصد خودتان در سکوی خارجی، مثلاً «من در Feishu». برای ارسال به خودتان در حساب فعلی خالی بگذارید.",
+  "flows.actionInput.chat.forwardrule.create.operation.hint":
+    "شناسه سفارشی عملیات. تلاش دوباره با همان انتخاب، قاعده اصلی را حتی در حالت تعلیق برمی‌گرداند.",
+  "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint":
+    "اجازه دهید متن اصلی از گفت‌وگوی خصوصی خارجی مشخص‌شده به این فضا فرستاده شود.",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.label": "دریافت متن اصلی گفتگوهای خصوصی خارجی",
-  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint": "ارسال متن از راه ربات کانال خصوصی که جداگانه تأیید شده نیز به رضایت صریح مدیر نیاز دارد.",
+  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint":
+    "ارسال متن از راه ربات کانال خصوصی که جداگانه تأیید شده نیز به رضایت صریح مدیر نیاز دارد.",
   "flows.actionInput.chat.forwardrule.list.incomingOnly.hint": "فقط جفت‌سازی‌های فعال کانال خصوصی برگردانده شوند.",
   "flows.actionInput.chat.forwardrule.list.rule.hint": "فقط همین قاعده را در صورتی که به گفت‌وگو تعلق دارد برگردانید.",
   "flows.actionInput.chat.inactive.scan.days.hint": "می‌توانید آستانه غیرفعال بودن را برحسب روز تنظیم کنید.",
-  "flows.actionInput.chat.invitation.respond.accept.hint": "برای پذیرش دعوت و پیوستن به گفت‌وگو «بله» و برای رد «خیر» را انتخاب کنید.",
+  "flows.actionInput.chat.invitation.respond.accept.hint":
+    "برای پذیرش دعوت و پیوستن به گفت‌وگو «بله» و برای رد «خیر» را انتخاب کنید.",
   "flows.actionInput.chat.invitation.respond.invitation.hint": "شناسه دعوت در انتظار پاسخ را از فهرست دعوت‌ها بگیرید.",
   "flows.actionInput.chat.join.request.conversation.hint": "شناسه فضا را از فهرست فضاهای قابل یافتن بگیرید.",
   "flows.actionInput.chat.join.request.message.hint": "می‌توانید برای مدیران فضا یادداشت بگذارید.",
-  "flows.actionInput.chat.link.preview.conversation.hint": "برای بررسی قواعد مهمان و رمزگذاری می‌توانید شناسه گفت‌وگوی مقصد را مشخص کنید.",
+  "flows.actionInput.chat.link.preview.conversation.hint":
+    "برای بررسی قواعد مهمان و رمزگذاری می‌توانید شناسه گفت‌وگوی مقصد را مشخص کنید.",
   "flows.actionInput.chat.link.preview.url.hint": "پیوند HTTPS خارجی را برای پیش‌نمایش وارد کنید.",
-  "flows.actionInput.chat.link.resolve.conversation.hint": "با شناسه گفت‌وگو می‌توانید مجوز آن و تعداد افراد بدون دسترسی را به کارت‌های فایل بیفزایید.",
+  "flows.actionInput.chat.link.resolve.conversation.hint":
+    "با شناسه گفت‌وگو می‌توانید مجوز آن و تعداد افراد بدون دسترسی را به کارت‌های فایل بیفزایید.",
   "flows.actionInput.chat.link.resolve.urls.hint": "پیوندهای فضای کار را برای پردازش با مجوزهای خودتان وارد کنید.",
   "flows.actionInput.chat.meeting.confirm.agenda.hint": "می‌توانید دستور جلسه را به‌روز کنید.",
-  "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint": "مدیریت جلسه را به نماینده فضای کار برگزارکننده بسپارید.",
+  "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint":
+    "مدیریت جلسه را به نماینده فضای کار برگزارکننده بسپارید.",
   "flows.actionInput.chat.meeting.confirm.conversation.hint": "شناسه فضای گپ را وارد کنید.",
   "flows.actionInput.chat.meeting.confirm.meeting.hint": "شناسه پیشنهاد جلسه را وارد کنید.",
-  "flows.actionInput.chat.meeting.confirm.minutesShare.hint": "صورت‌جلسه پس از ارسال به فضا به‌طور پیش‌فرض قابل مشاهده است. می‌توانید ویرایش را هم مجاز کنید.",
-  "flows.actionInput.chat.meeting.confirm.reviewMinutesFirst.hint": "منتظر بازبینی و انتشار دستی صورت‌جلسه توسط برگزارکننده بمانید و خودکار منتشر نکنید.",
+  "flows.actionInput.chat.meeting.confirm.minutesShare.hint":
+    "صورت‌جلسه پس از ارسال به فضا به‌طور پیش‌فرض قابل مشاهده است. می‌توانید ویرایش را هم مجاز کنید.",
+  "flows.actionInput.chat.meeting.confirm.reviewMinutesFirst.hint":
+    "منتظر بازبینی و انتشار دستی صورت‌جلسه توسط برگزارکننده بمانید و خودکار منتشر نکنید.",
   "flows.actionInput.chat.meeting.confirm.slot.hint": "شماره بازه انتخابی را از 0 وارد کنید.",
   "flows.actionInput.chat.meeting.confirm.title.hint": "می‌توانید عنوان جلسه را تغییر دهید.",
   "flows.actionInput.chat.meeting.list.limit.hint": "پیش‌فرض بازگرداندن حداکثر ۵۰ جلسه است.",
   "flows.actionInput.chat.meeting.list.thread.hint": "می‌توانید بر اساس شناسه پیام نخست رشته فیلتر کنید.",
   "flows.actionInput.chat.meeting.minutes.post.actionItems.hint": "کارهای پیگیری جلسه را فهرست کنید.",
   "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "تصمیم‌های گرفته‌شده در جلسه را وارد کنید.",
-  "flows.actionInput.chat.meeting.minutes.post.file.hint": "می‌توانید شناسه سند صورت‌جلسه موجود را بدهید. اگر خالی باشد و Office نصب شده باشد، از نکات اصلی سند تازه‌ای ساخته می‌شود.",
-  "flows.actionInput.chat.meeting.minutes.post.share.hint": "اعضای فضا به‌طور پیش‌فرض می‌توانند صورت‌جلسه را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
+  "flows.actionInput.chat.meeting.minutes.post.file.hint":
+    "می‌توانید شناسه سند صورت‌جلسه موجود را بدهید. اگر خالی باشد و Office نصب شده باشد، از نکات اصلی سند تازه‌ای ساخته می‌شود.",
+  "flows.actionInput.chat.meeting.minutes.post.share.hint":
+    "اعضای فضا به‌طور پیش‌فرض می‌توانند صورت‌جلسه را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
   "flows.actionInput.chat.meeting.minutes.post.summary.hint": "خلاصه کوتاه اختیاری.",
-  "flows.actionInput.chat.meeting.propose.agenda.hint": "دستور جلسه اختیاری است. پیش‌فرض تهیه پیش‌نویس از پیام‌های رشته با دامنه نمایش بررسی‌شده است.",
+  "flows.actionInput.chat.meeting.propose.agenda.hint":
+    "دستور جلسه اختیاری است. پیش‌فرض تهیه پیش‌نویس از پیام‌های رشته با دامنه نمایش بررسی‌شده است.",
   "flows.actionInput.chat.meeting.propose.conversation.hint": "شناسه فضای گپ را وارد کنید.",
   "flows.actionInput.chat.meeting.propose.durationMinutes.hint": "مدت پیش‌فرض جلسه ۳۰ دقیقه است.",
   "flows.actionInput.chat.meeting.propose.from.hint": "پیش‌فرض جست‌وجو از اکنون است.",
   "flows.actionInput.chat.meeting.propose.people.hint": "پیش‌فرض دعوت از همه اعضای فعال فضا به‌جز مهمانان است.",
-  "flows.actionInput.chat.meeting.propose.thread.hint": "شناسه پیام نخست اختیاری است. اگر خالی بماند، برای نظرسنجی رشته تازه‌ای ساخته می‌شود.",
+  "flows.actionInput.chat.meeting.propose.thread.hint":
+    "شناسه پیام نخست اختیاری است. اگر خالی بماند، برای نظرسنجی رشته تازه‌ای ساخته می‌شود.",
   "flows.actionInput.chat.meeting.propose.title.hint": "عنوان اختیاری جلسه.",
   "flows.actionInput.chat.meeting.propose.to.hint": "پیش‌فرض جست‌وجو تا ۷ روز پس از شروع است.",
   "flows.actionInput.chat.meeting.vote.conversation.hint": "شناسه فضای گپ را وارد کنید.",
@@ -1024,7 +1369,8 @@ export default {
   "flows.actionInput.chat.meeting.vote.slot.hint": "شماره بازه پیشنهادی برای رأی دادن را از 0 وارد کنید.",
   "flows.actionInput.chat.meeting.vote.vote.hint": "پیش‌فرض رأی موافق است. برای پس گرفتن رأی «خیر» را انتخاب کنید.",
   "flows.actionInput.chat.member.add.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.member.add.history.hint": "تعیین کنید اعضای جدید چه مقدار از سابقه را ببینند. می‌توانید آن را به چند پیام آخر محدود کنید.",
+  "flows.actionInput.chat.member.add.history.hint":
+    "تعیین کنید اعضای جدید چه مقدار از سابقه را ببینند. می‌توانید آن را به چند پیام آخر محدود کنید.",
   "flows.actionInput.chat.member.add.people.hint": "شناسه‌های کاربری را از فهرست اعضای سازمان بگیرید.",
   "flows.actionInput.chat.member.list.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.member.remove.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
@@ -1036,42 +1382,60 @@ export default {
   "flows.actionInput.chat.message.cards.messages.label": "فهرست شناسه‌های پیام",
   "flows.actionInput.chat.message.edit.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.message.edit.linkPreview.description.hint": "توضیح کوتاه اختیاری از فراداده صفحه.",
-  "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint": "در صورت وجود، مسیر نماد پیکسلی سایت در حافظه پنهان فضای کار را وارد کنید.",
-  "flows.actionInput.chat.message.edit.linkPreview.hint": "پیش‌نمایش را به‌روز کنید یا با null حذف کنید. اگر خالی بماند، برای پیوند یکسان حفظ و در صورت تغییر دوباره دریافت می‌شود.",
-  "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint": "کلید ذخیره‌سازی تصویر پیش‌نمایش در فضای کار را وارد کنید.",
+  "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint":
+    "در صورت وجود، مسیر نماد پیکسلی سایت در حافظه پنهان فضای کار را وارد کنید.",
+  "flows.actionInput.chat.message.edit.linkPreview.hint":
+    "پیش‌نمایش را به‌روز کنید یا با null حذف کنید. اگر خالی بماند، برای پیوند یکسان حفظ و در صورت تغییر دوباره دریافت می‌شود.",
+  "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint":
+    "کلید ذخیره‌سازی تصویر پیش‌نمایش در فضای کار را وارد کنید.",
   "flows.actionInput.chat.message.edit.linkPreview.siteName.hint": "نام سایت یا میزبان صفحه خارجی.",
-  "flows.actionInput.chat.message.edit.linkPreview.title.hint": "عنوان صفحه از Open Graph، کارت Twitter یا برچسب title در HTML.",
+  "flows.actionInput.chat.message.edit.linkPreview.title.hint":
+    "عنوان صفحه از Open Graph، کارت Twitter یا برچسب title در HTML.",
   "flows.actionInput.chat.message.edit.linkPreview.url.hint": "نشانی HTTPS خارجی پیش‌نمایش‌داده‌شده.",
-  "flows.actionInput.chat.message.edit.links.hint": "حداکثر ۵ پیوند فضای کار پس از ویرایش حفظ می‌شود. پیش‌فرض استخراج از متن است.",
-  "flows.actionInput.chat.message.edit.links.item.ref.type.hint": "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
+  "flows.actionInput.chat.message.edit.links.hint":
+    "حداکثر ۵ پیوند فضای کار پس از ویرایش حفظ می‌شود. پیش‌فرض استخراج از متن است.",
+  "flows.actionInput.chat.message.edit.links.item.ref.type.hint":
+    "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.id.hint": "شناسه موقعیت در منبع را وارد کنید.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.kind.hint": "نوع موقعیت مانند پیام، دیدگاه، خط یا کار را انتخاب کنید.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.kind.hint":
+    "نوع موقعیت مانند پیام، دیدگاه، خط یا کار را انتخاب کنید.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.id.hint": "شناسه مدخل فهرست یا اتصال‌دهنده مجاز را وارد کنید.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint": "شخص، گروه، نماینده عضو، اتصال‌دهنده مجاز یا نماینده منتشرشده فضا را انتخاب کنید.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint":
+    "شخص، گروه، نماینده عضو، اتصال‌دهنده مجاز یا نماینده منتشرشده فضا را انتخاب کنید.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.resource.hint": "منبعی را که اشاره در آن انجام شده وارد کنید.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint": "نوع منبع مانند chat.conversation یا drive.file را مشخص کنید.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint":
+    "نوع منبع مانند chat.conversation یا drive.file را مشخص کنید.",
   "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "اشاره به منشی خودم",
   "flows.actionInput.chat.message.edit.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
-  "flows.actionInput.chat.message.forward.recipients.hint": "برای هر مقصد فقط یک‌بار ارسال می‌شود. گزینه‌های کپی برای یک مقصد باید یکسان باشند.",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint": "شناسه عضو، گفت‌وگو، مقصد یا فرد بیرونی را از نتایج جست‌وجوی گیرندگان بگیرید.",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint": "مقصد خودتان در سکوی خارجی، مثلاً «من در Feishu». برای ارسال به خودتان در حساب فعلی خالی بگذارید.",
+  "flows.actionInput.chat.message.forward.recipients.hint":
+    "برای هر مقصد فقط یک‌بار ارسال می‌شود. گزینه‌های کپی برای یک مقصد باید یکسان باشند.",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint":
+    "شناسه عضو، گفت‌وگو، مقصد یا فرد بیرونی را از نتایج جست‌وجوی گیرندگان بگیرید.",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint":
+    "مقصد خودتان در سکوی خارجی، مثلاً «من در Feishu». برای ارسال به خودتان در حساب فعلی خالی بگذارید.",
   "flows.actionInput.chat.message.get.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.message.get.forAssistant.hint": "پس از خواندن، مجوزها و نسخه را دوباره بررسی کنید و نشان دهید آیا به شما اشاره شده و آیا پاسخ داده‌اید.",
+  "flows.actionInput.chat.message.get.forAssistant.hint":
+    "پس از خواندن، مجوزها و نسخه را دوباره بررسی کنید و نشان دهید آیا به شما اشاره شده و آیا پاسخ داده‌اید.",
   "flows.actionInput.chat.message.get.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
   "flows.actionInput.chat.message.list.after.hint": "پیام‌های پس از این موقعیت را بخوانید.",
   "flows.actionInput.chat.message.list.around.hint": "محتوای پیش و پس از این پیام را بخوانید.",
   "flows.actionInput.chat.message.list.before.hint": "پیام‌های پیش از این موقعیت را بخوانید.",
   "flows.actionInput.chat.message.list.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.message.list.deferCards.hint": "خط زمانی اصلی ابتدا تعداد فایل‌ها و پیوندهای فضای کار در انتظار بارگیری را برمی‌گرداند. سپس جزئیات را با chat.message.cards بگیرید.",
+  "flows.actionInput.chat.message.list.deferCards.hint":
+    "خط زمانی اصلی ابتدا تعداد فایل‌ها و پیوندهای فضای کار در انتظار بارگیری را برمی‌گرداند. سپس جزئیات را با chat.message.cards بگیرید.",
   "flows.actionInput.chat.message.list.deferCards.label": "به تعویق انداختن بارگیری کارت‌ها",
   "flows.actionInput.chat.message.list.forAssistant.hint": "هنگام خواندن برای مدل، گفت‌وگوهای رمزگذاری‌شده را رد کنید.",
-  "flows.actionInput.chat.message.list.knownVersions.hint": "برای ۵۰ پیام اخیر با بارگیری معوق کارت‌ها، ابتدا [] و سپس شماره نسخه‌های غیرخالی ذخیره‌شده محلی را بفرستید. پاسخ بدون نسخه شامل کل صفحه است.",
+  "flows.actionInput.chat.message.list.knownVersions.hint":
+    "برای ۵۰ پیام اخیر با بارگیری معوق کارت‌ها، ابتدا [] و سپس شماره نسخه‌های غیرخالی ذخیره‌شده محلی را بفرستید. پاسخ بدون نسخه شامل کل صفحه است.",
   "flows.actionInput.chat.message.list.knownVersions.label": "نسخه‌های پیام در حافظهٔ پنهان",
   "flows.actionInput.chat.message.list.thread.hint": "برای خواندن کل رشته، پیام نخست را وارد کنید.",
-  "flows.actionInput.chat.message.list.unreadOnly.hint": "فقط پیام‌های خوانده‌نشده و پاسخ‌های خوانده‌نشده رشته‌های دنبال‌شده را بدون علامت‌گذاری به‌عنوان خوانده‌شده بگیرید. رشته و موقعیت صفحه را وارد نکنید.",
-  "flows.actionInput.chat.message.list.windowToken.hint": "برای ۵۰ پیام اخیر با کارت‌های معوق می‌توانید به‌جای فهرست نسخه‌ها توکن بدهید. ابتدا رشته خالی و سپس توکن پیام‌های حافظه پنهان را بفرستید. بدون توکن معتبر کل صفحه برمی‌گردد.",
+  "flows.actionInput.chat.message.list.unreadOnly.hint":
+    "فقط پیام‌های خوانده‌نشده و پاسخ‌های خوانده‌نشده رشته‌های دنبال‌شده را بدون علامت‌گذاری به‌عنوان خوانده‌شده بگیرید. رشته و موقعیت صفحه را وارد نکنید.",
+  "flows.actionInput.chat.message.list.windowToken.hint":
+    "برای ۵۰ پیام اخیر با کارت‌های معوق می‌توانید به‌جای فهرست نسخه‌ها توکن بدهید. ابتدا رشته خالی و سپس توکن پیام‌های حافظه پنهان را بفرستید. بدون توکن معتبر کل صفحه برمی‌گردد.",
   "flows.actionInput.chat.message.list.windowToken.label": "توکن حافظهٔ پنهان پیام‌ها",
-  "flows.actionInput.chat.message.locate.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.message.locate.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.message.locate.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
   "flows.actionInput.chat.message.locate.thread.hint": "پیام نخست رشته.",
   "flows.actionInput.chat.message.pin.conversation.hint": "شناسه گفت‌وگو اختیاری است و پیش‌فرض از پیام به دست می‌آید.",
@@ -1079,57 +1443,84 @@ export default {
   "flows.actionInput.chat.message.pin.note.hint": "می‌توانید دلیل سنجاق کردن را کوتاه بنویسید.",
   "flows.actionInput.chat.message.remove.conversation.hint": "شناسه گفت‌وگو اختیاری است و پیش‌فرض از پیام به دست می‌آید.",
   "flows.actionInput.chat.message.remove.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
-  "flows.actionInput.chat.message.search.after.hint": "کمترین زمان ارسال با احتساب خود آن، برچسب زمانی Unix به میلی‌ثانیه.",
+  "flows.actionInput.chat.message.search.after.hint":
+    "کمترین زمان ارسال با احتساب خود آن، برچسب زمانی Unix به میلی‌ثانیه.",
   "flows.actionInput.chat.message.search.before.hint": "فقط پیام‌های ارسال‌شده پیش از این لحظه را نمایش دهید.",
-  "flows.actionInput.chat.message.search.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.message.search.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.message.search.cursor.hint": "موقعیت ادامه را از نتیجه قبلی وارد کنید.",
-  "flows.actionInput.chat.message.search.groupBy.hint": "پیام‌های نخست تکراری هر صفحه را حذف و پاسخ منطبق را پیوست کنید. صفحه‌های بعدی را بر اساس شناسه پیام نخست ادغام کنید.",
-  "flows.actionInput.chat.message.search.query.hint": "واژه‌های جست‌وجو را وارد کنید. در مرور صرفاً بر اساس نوع، می‌توانید خالی بگذارید.",
+  "flows.actionInput.chat.message.search.groupBy.hint":
+    "پیام‌های نخست تکراری هر صفحه را حذف و پاسخ منطبق را پیوست کنید. صفحه‌های بعدی را بر اساس شناسه پیام نخست ادغام کنید.",
+  "flows.actionInput.chat.message.search.query.hint":
+    "واژه‌های جست‌وجو را وارد کنید. در مرور صرفاً بر اساس نوع، می‌توانید خالی بگذارید.",
   "flows.actionInput.chat.message.search.sender.hint": "فقط پیام‌های این کاربر را نمایش دهید.",
   "flows.actionInput.chat.message.search.type.hint": "بر اساس متن، تصویر، ویدیو، پیوند یا فایل فیلتر کنید.",
-  "flows.actionInput.chat.message.send.clip.hint": "فقط یک ویدیوی ضبط‌شده با دوربین خودتان را که بارگذاری شده پیوست کنید. مدت و اندازه را بدهید و مجوز و محدودیت زمانی پیام ویدیویی فرستنده را رعایت کنید.",
+  "flows.actionInput.chat.message.send.clip.hint":
+    "فقط یک ویدیوی ضبط‌شده با دوربین خودتان را که بارگذاری شده پیوست کنید. مدت و اندازه را بدهید و مجوز و محدودیت زمانی پیام ویدیویی فرستنده را رعایت کنید.",
   "flows.actionInput.chat.message.send.clip.label": "پیام ویدیویی",
   "flows.actionInput.chat.message.send.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.message.send.everyone.hint": "معادل اشاره به همه با @all در متن است.",
-  "flows.actionInput.chat.message.send.expectedUser.hint": "اگر کاربر واردشده پس از نوشتن تغییر کرده است، ارسال را رد کنید.",
-  "flows.actionInput.chat.message.send.expectedWorkspace.hint": "اگر سازمان فعال پس از نوشتن تغییر کرده است، ارسال را رد کنید.",
-  "flows.actionInput.chat.message.send.files.hint": "از فهرست، شناسه فایل‌های Drive را که می‌توانید باز کنید انتخاب کنید.",
-  "flows.actionInput.chat.message.send.id.hint": "از ۸ تا ۶۴ حرف، رقم، خط تیره یا زیرخط استفاده کنید. هنگام تلاش مجدد همان شناسه را بدهید تا تکراری ارسال نشود.",
+  "flows.actionInput.chat.message.send.expectedUser.hint":
+    "اگر کاربر واردشده پس از نوشتن تغییر کرده است، ارسال را رد کنید.",
+  "flows.actionInput.chat.message.send.expectedWorkspace.hint":
+    "اگر سازمان فعال پس از نوشتن تغییر کرده است، ارسال را رد کنید.",
+  "flows.actionInput.chat.message.send.files.hint":
+    "از فهرست، شناسه فایل‌های Drive را که می‌توانید باز کنید انتخاب کنید.",
+  "flows.actionInput.chat.message.send.id.hint":
+    "از ۸ تا ۶۴ حرف، رقم، خط تیره یا زیرخط استفاده کنید. هنگام تلاش مجدد همان شناسه را بدهید تا تکراری ارسال نشود.",
   "flows.actionInput.chat.message.send.linkPreview.description.hint": "توضیح کوتاه اختیاری از فراداده صفحه.",
-  "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint": "در صورت وجود، مسیر نماد پیکسلی سایت در حافظه پنهان فضای کار را وارد کنید.",
-  "flows.actionInput.chat.message.send.linkPreview.hint": "می‌توانید پیش‌نمایش پیوند HTTPS خارجی را پیوست کنید. اگر پیش از ارسال حذف شده، null بدهید.",
-  "flows.actionInput.chat.message.send.linkPreview.imageKey.hint": "کلید ذخیره‌سازی تصویر پیش‌نمایش در فضای کار را وارد کنید.",
+  "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint":
+    "در صورت وجود، مسیر نماد پیکسلی سایت در حافظه پنهان فضای کار را وارد کنید.",
+  "flows.actionInput.chat.message.send.linkPreview.hint":
+    "می‌توانید پیش‌نمایش پیوند HTTPS خارجی را پیوست کنید. اگر پیش از ارسال حذف شده، null بدهید.",
+  "flows.actionInput.chat.message.send.linkPreview.imageKey.hint":
+    "کلید ذخیره‌سازی تصویر پیش‌نمایش در فضای کار را وارد کنید.",
   "flows.actionInput.chat.message.send.linkPreview.siteName.hint": "نام سایت یا میزبان صفحه خارجی.",
-  "flows.actionInput.chat.message.send.linkPreview.title.hint": "عنوان صفحه از Open Graph، کارت Twitter یا برچسب title در HTML.",
+  "flows.actionInput.chat.message.send.linkPreview.title.hint":
+    "عنوان صفحه از Open Graph، کارت Twitter یا برچسب title در HTML.",
   "flows.actionInput.chat.message.send.linkPreview.url.hint": "نشانی HTTPS خارجی پیش‌نمایش‌داده‌شده.",
-  "flows.actionInput.chat.message.send.links.hint": "پیوند منابع فضای کار را به شکل کارت پیوست کنید. سرور دوباره آن‌ها را پردازش و حداکثر ۵ مورد را نگه می‌دارد. در صورت خالی بودن از متن استخراج می‌شوند.",
-  "flows.actionInput.chat.message.send.links.item.ref.type.hint": "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
-  "flows.actionInput.chat.message.send.meeting.hint": "عنوان و پیوند پیوستن به جلسه را وارد کنید. زمان و دستور جلسه اختیاری‌اند.",
+  "flows.actionInput.chat.message.send.links.hint":
+    "پیوند منابع فضای کار را به شکل کارت پیوست کنید. سرور دوباره آن‌ها را پردازش و حداکثر ۵ مورد را نگه می‌دارد. در صورت خالی بودن از متن استخراج می‌شوند.",
+  "flows.actionInput.chat.message.send.links.item.ref.type.hint":
+    "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
+  "flows.actionInput.chat.message.send.meeting.hint":
+    "عنوان و پیوند پیوستن به جلسه را وارد کنید. زمان و دستور جلسه اختیاری‌اند.",
   "flows.actionInput.chat.message.send.mentions.item.ref.anchor.id.hint": "شناسه موقعیت در منبع را وارد کنید.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.kind.hint": "نوع موقعیت مانند پیام، دیدگاه، خط یا کار را انتخاب کنید.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.kind.hint":
+    "نوع موقعیت مانند پیام، دیدگاه، خط یا کار را انتخاب کنید.",
   "flows.actionInput.chat.message.send.mentions.item.ref.id.hint": "شناسه مدخل فهرست یا اتصال‌دهنده مجاز را وارد کنید.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint": "شخص، گروه، نماینده عضو، اتصال‌دهنده مجاز یا نماینده منتشرشده فضا را انتخاب کنید.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint":
+    "شخص، گروه، نماینده عضو، اتصال‌دهنده مجاز یا نماینده منتشرشده فضا را انتخاب کنید.",
   "flows.actionInput.chat.message.send.mentions.item.ref.resource.hint": "منبعی را که اشاره در آن انجام شده وارد کنید.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint": "نوع منبع مانند chat.conversation یا drive.file را مشخص کنید.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint":
+    "نوع منبع مانند chat.conversation یا drive.file را مشخص کنید.",
   "flows.actionInput.chat.message.send.mentions.item.secretary.label": "اشاره به منشی خودم",
-  "flows.actionInput.chat.message.send.quote.hint": "می‌توانید پیامی خواندنی از این گفت‌وگو را نقل کنید. نقل‌قول به‌تنهایی رشته نمی‌سازد.",
-  "flows.actionInput.chat.message.send.share.hint": "هنگام ارسال، فایل‌ها را با گفت‌وگو به اشتراک بگذارید. اعضا فقط تا زمانی که عضو هستند می‌توانند ببینند یا ویرایش کنند.",
+  "flows.actionInput.chat.message.send.quote.hint":
+    "می‌توانید پیامی خواندنی از این گفت‌وگو را نقل کنید. نقل‌قول به‌تنهایی رشته نمی‌سازد.",
+  "flows.actionInput.chat.message.send.share.hint":
+    "هنگام ارسال، فایل‌ها را با گفت‌وگو به اشتراک بگذارید. اعضا فقط تا زمانی که عضو هستند می‌توانند ببینند یا ویرایش کنند.",
   "flows.actionInput.chat.message.send.thread.hint": "پیام نخست رشته‌ای را وارد کنید که در آن پاسخ می‌دهید.",
   "flows.actionInput.chat.message.star.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.message.star.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
-  "flows.actionInput.chat.message.to.inbox.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.message.to.inbox.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.message.to.inbox.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
-  "flows.actionInput.chat.message.to.task.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.message.to.task.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.message.to.task.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
   "flows.actionInput.chat.message.unpin.conversation.hint": "شناسه گفت‌وگو اختیاری است و پیش‌فرض از پیام به دست می‌آید.",
   "flows.actionInput.chat.message.unpin.message.hint": "شناسه پیام برای برداشتن سنجاق را وارد کنید.",
-  "flows.actionInput.chat.message.unstar.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.message.unstar.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.message.unstar.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
   "flows.actionInput.chat.notification.get.notification.hint": "شناسه اعلان را وارد کنید.",
   "flows.actionInput.chat.pin.list.conversation.hint": "شناسه گفت‌وگو را وارد کنید.",
-  "flows.actionInput.chat.poll.create.anonymous.hint": "رأی به هویت رأی‌دهنده پیوند نمی‌خورد و هویت از همه پنهان می‌ماند. پیش‌فرض غیرفعال است.",
-  "flows.actionInput.chat.poll.create.closeInMinutes.hint": "می‌توانید تعداد دقیقه‌ها تا بسته شدن خودکار نظرسنجی را تعیین کنید.",
-  "flows.actionInput.chat.poll.create.closesAt.hint": "می‌توانید زمان بستن خودکار نظرسنجی و انتشار نتیجه را با قالب ISO 8601 تعیین کنید.",
+  "flows.actionInput.chat.poll.create.anonymous.hint":
+    "رأی به هویت رأی‌دهنده پیوند نمی‌خورد و هویت از همه پنهان می‌ماند. پیش‌فرض غیرفعال است.",
+  "flows.actionInput.chat.poll.create.closeInMinutes.hint":
+    "می‌توانید تعداد دقیقه‌ها تا بسته شدن خودکار نظرسنجی را تعیین کنید.",
+  "flows.actionInput.chat.poll.create.closesAt.hint":
+    "می‌توانید زمان بستن خودکار نظرسنجی و انتشار نتیجه را با قالب ISO 8601 تعیین کنید.",
   "flows.actionInput.chat.poll.create.conversation.hint": "شناسه گفت‌وگو یا فضا را وارد کنید.",
   "flows.actionInput.chat.poll.create.multiple.hint": "پیش‌فرض یک انتخاب است. برای انتخاب چند گزینه فعال کنید.",
   "flows.actionInput.chat.poll.create.options.hint": "از ۲ تا ۱۰ گزینه متفاوت وارد کنید.",
@@ -1139,129 +1530,175 @@ export default {
   "flows.actionInput.chat.poll.list.state.option.open": "در حال برگزاری",
   "flows.actionInput.chat.poll.vote.options.hint": "شماره گزینه‌های انتخابی را از 0 وارد کنید.",
   "flows.actionInput.chat.poll.vote.poll.hint": "شناسه نظرسنجی را وارد کنید.",
-  "flows.actionInput.chat.preference.update.blocked.hint": "طرف مقابل گفت‌وگوی دونفره را مسدود یا رفع مسدودی کنید. مسدودسازی جلوی پیام مستقیم دوطرفه را می‌گیرد و نوشته‌های او را در فضاهای مشترک جمع می‌کند.",
+  "flows.actionInput.chat.preference.update.blocked.hint":
+    "طرف مقابل گفت‌وگوی دونفره را مسدود یا رفع مسدودی کنید. مسدودسازی جلوی پیام مستقیم دوطرفه را می‌گیرد و نوشته‌های او را در فضاهای مشترک جمع می‌کند.",
   "flows.actionInput.chat.preference.update.blocked.label": "مسدود کردن طرف مقابل",
-  "flows.actionInput.chat.preference.update.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint": "تا برچسب زمانی Unix برحسب میلی‌ثانیه متوقف کنید. برای بازگردانی سطح انتخابی null بدهید.",
+  "flows.actionInput.chat.preference.update.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint":
+    "تا برچسب زمانی Unix برحسب میلی‌ثانیه متوقف کنید. برای بازگردانی سطح انتخابی null بدهید.",
   "flows.actionInput.chat.preference.update.hidden.hint": "گفت‌وگوی دونفره را با حفظ سابقه پنهان یا بازیابی کنید.",
   "flows.actionInput.chat.preference.update.muted.hint": "اعلان‌های گفت‌وگو را بی‌صدا یا دوباره فعال کنید.",
   "flows.actionInput.chat.preference.update.notify.hint": "سطح اعلان‌های گفت‌وگو را انتخاب کنید.",
-  "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint": "برای پیوندهای HTTPS خارجی که می‌فرستید پیش‌نمایش بسازید.",
-  "flows.actionInput.chat.preference.update.pausedUntil.hint": "پایان بی‌صدا بودن را با زمان Unix به میلی‌ثانیه یا برای فعال‌سازی دوباره اعلان‌ها null وارد کنید.",
-  "flows.actionInput.chat.preference.update.pinned.hint": "گفت‌وگو را مستقل از ستاره در بالای فهرست سنجاق کنید یا سنجاق را بردارید.",
-  "flows.actionInput.chat.preference.update.quickReactions.hint": "تا ۳ ایموجی اخیر واکنش سریع را در همه دستگاه‌ها ذخیره کنید.",
-  "flows.actionInput.chat.preference.update.readReceipts.hint": "رسید خواندن را با کسانی که پیام را می‌بینند به اشتراک بگذارید. اگر سازمان اجازه انتخاب بدهد، پیش‌فرض فعال است.",
+  "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint":
+    "برای پیوندهای HTTPS خارجی که می‌فرستید پیش‌نمایش بسازید.",
+  "flows.actionInput.chat.preference.update.pausedUntil.hint":
+    "پایان بی‌صدا بودن را با زمان Unix به میلی‌ثانیه یا برای فعال‌سازی دوباره اعلان‌ها null وارد کنید.",
+  "flows.actionInput.chat.preference.update.pinned.hint":
+    "گفت‌وگو را مستقل از ستاره در بالای فهرست سنجاق کنید یا سنجاق را بردارید.",
+  "flows.actionInput.chat.preference.update.quickReactions.hint":
+    "تا ۳ ایموجی اخیر واکنش سریع را در همه دستگاه‌ها ذخیره کنید.",
+  "flows.actionInput.chat.preference.update.readReceipts.hint":
+    "رسید خواندن را با کسانی که پیام را می‌بینند به اشتراک بگذارید. اگر سازمان اجازه انتخاب بدهد، پیش‌فرض فعال است.",
   "flows.actionInput.chat.preference.update.starred.hint": "ستاره گفت‌وگو را اضافه یا حذف کنید.",
   "flows.actionInput.chat.reaction.add.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.reaction.add.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
-  "flows.actionInput.chat.reaction.remove.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.reaction.remove.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.reaction.remove.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
-  "flows.actionInput.chat.read.mark.all.hint": "همه رشته‌ها را هم خوانده‌شده علامت بزنید. در صورت فعال بودن رشته و پیام را خالی بگذارید.",
+  "flows.actionInput.chat.read.mark.all.hint":
+    "همه رشته‌ها را هم خوانده‌شده علامت بزنید. در صورت فعال بودن رشته و پیام را خالی بگذارید.",
   "flows.actionInput.chat.read.mark.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.read.mark.message.hint": "تا این پیام را خوانده‌شده علامت بزنید. پیش‌فرض آخرین پیام است.",
   "flows.actionInput.chat.read.mark.thread.hint": "پیام نخست رشته‌ای را وارد کنید که باید خوانده‌شده علامت بخورد.",
   "flows.actionInput.chat.receipt.list.after.hint": "نشانگر بعدی را از صفحه قبلی رسیدهای گروه وارد کنید.",
   "flows.actionInput.chat.receipt.list.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.receipt.list.messages.hint": "برای فهرست خوانندگان یک پیام گروهی و برای شمارش یا وضعیت حداکثر ۱۰۰ پیام خودتان از یک گفت‌وگو را وارد کنید.",
+  "flows.actionInput.chat.receipt.list.messages.hint":
+    "برای فهرست خوانندگان یک پیام گروهی و برای شمارش یا وضعیت حداکثر ۱۰۰ پیام خودتان از یک گفت‌وگو را وارد کنید.",
   "flows.actionInput.chat.receipt.list.messages.itemHint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
-  "flows.actionInput.chat.receipt.list.status.hint": "اعضای گروهی را که رسید می‌دهند بر پایه وضعیت خواندن فهرست کنید. صفحه اول هر دو شمار را دارد. خوانده‌نشده یعنی هنوز رسیدی به اشتراک گذاشته نشده است.",
+  "flows.actionInput.chat.receipt.list.status.hint":
+    "اعضای گروهی را که رسید می‌دهند بر پایه وضعیت خواندن فهرست کنید. صفحه اول هر دو شمار را دارد. خوانده‌نشده یعنی هنوز رسیدی به اشتراک گذاشته نشده است.",
   "flows.actionInput.chat.receipt.list.status.option.read": "خوانده‌شده",
-  "flows.actionInput.chat.receipt.list.summary.hint": "فقط شمارش پیام‌های گروهی ارسالی خودتان را برگردانید. موقعیت صفحه را ندهید.",
-  "flows.actionInput.chat.recipient.search.from.hint": "گفت‌وگوی مبدأ را وارد کنید. قواعد آن مقصدهای قابل انتخاب را تعیین می‌کنند.",
+  "flows.actionInput.chat.receipt.list.summary.hint":
+    "فقط شمارش پیام‌های گروهی ارسالی خودتان را برگردانید. موقعیت صفحه را ندهید.",
+  "flows.actionInput.chat.recipient.search.from.hint":
+    "گفت‌وگوی مبدأ را وارد کنید. قواعد آن مقصدهای قابل انتخاب را تعیین می‌کنند.",
   "flows.actionInput.chat.recipient.search.from.label": "گفتگوهای مبدأ",
   "flows.actionInput.chat.recipient.search.kinds.hint": "نوع‌های پذیرفته در اینجا را انتخاب کنید. پیش‌فرض همه است.",
   "flows.actionInput.chat.recipient.search.limit.hint": "حداکثر تعداد نتایج، پیش‌فرض ۲۰.",
-  "flows.actionInput.chat.recipient.search.meName.hint": "برای جست‌وجو، نام اشاره به خودتان در زبان فعلی را وارد کنید، مثلاً «من».",
-  "flows.actionInput.chat.recipient.search.message.hint": "پیام گفت‌وگوی مبدأ را برای بازفرستادن وارد کنید. پیام دریافتی از پل ارتباطی فقط به سکوی اصلی قابل ارسال خارجی است.",
-  "flows.actionInput.chat.recipient.search.purpose.hint": "پیش‌فرض بازفرستادن است. قاعده به گفت‌وگوی مبدأ تحت مدیریت شما نیاز دارد. در قواعد و جریان‌های مشترک نمی‌توانید خودتان را انتخاب کنید.",
+  "flows.actionInput.chat.recipient.search.meName.hint":
+    "برای جست‌وجو، نام اشاره به خودتان در زبان فعلی را وارد کنید، مثلاً «من».",
+  "flows.actionInput.chat.recipient.search.message.hint":
+    "پیام گفت‌وگوی مبدأ را برای بازفرستادن وارد کنید. پیام دریافتی از پل ارتباطی فقط به سکوی اصلی قابل ارسال خارجی است.",
+  "flows.actionInput.chat.recipient.search.purpose.hint":
+    "پیش‌فرض بازفرستادن است. قاعده به گفت‌وگوی مبدأ تحت مدیریت شما نیاز دارد. در قواعد و جریان‌های مشترک نمی‌توانید خودتان را انتخاب کنید.",
   "flows.actionInput.chat.recipient.search.query.hint": "برای نمایش «من» و گفت‌وگوهای اخیر خالی بگذارید.",
-  "flows.actionInput.chat.recipient.search.shared.hint": "جریان مشترک سازمان به گیرندگان ثابت نیاز دارد. نمی‌توانید خودتان را انتخاب کنید.",
-  "flows.actionInput.chat.section.assign.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.section.assign.section.hint": "شناسه بخش سفارشی مقصد یا null برای برگشت به بخش پیش‌فرض را وارد کنید.",
+  "flows.actionInput.chat.recipient.search.shared.hint":
+    "جریان مشترک سازمان به گیرندگان ثابت نیاز دارد. نمی‌توانید خودتان را انتخاب کنید.",
+  "flows.actionInput.chat.section.assign.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.section.assign.section.hint":
+    "شناسه بخش سفارشی مقصد یا null برای برگشت به بخش پیش‌فرض را وارد کنید.",
   "flows.actionInput.chat.section.create.name.hint": "نام نمایشی بخش را وارد کنید.",
-  "flows.actionInput.chat.section.delete.section.hint": "شناسه بخش شخصی نوار کناری را از فهرست بخش‌ها یا نتیجه ایجاد بگیرید.",
+  "flows.actionInput.chat.section.delete.section.hint":
+    "شناسه بخش شخصی نوار کناری را از فهرست بخش‌ها یا نتیجه ایجاد بگیرید.",
   "flows.actionInput.chat.section.reorder.sections.hint": "شناسه بخش‌ها را به ترتیب نمایش وارد کنید.",
   "flows.actionInput.chat.section.update.collapsed.hint": "جمع کردن بخش در نوار کناری.",
   "flows.actionInput.chat.section.update.name.hint": "نام جدید بخش را وارد کنید.",
-  "flows.actionInput.chat.section.update.section.hint": "شناسه بخش شخصی نوار کناری را از فهرست بخش‌ها یا نتیجه ایجاد بگیرید.",
+  "flows.actionInput.chat.section.update.section.hint":
+    "شناسه بخش شخصی نوار کناری را از فهرست بخش‌ها یا نتیجه ایجاد بگیرید.",
   "flows.actionInput.chat.spacegroup.apply.add.hint": "پس از پیوند، اعضای جدید گروه را خودکار دعوت کنید.",
   "flows.actionInput.chat.spacegroup.apply.add.label": "دعوت خودکار اعضای جدید گروه",
-  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.hint": "پیش از تأیید، فهرست حذف و لغو را در پیش‌نمایش بررسی کنید.",
+  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.hint":
+    "پیش از تأیید، فهرست حذف و لغو را در پیش‌نمایش بررسی کنید.",
   "flows.actionInput.chat.spacegroup.apply.confirmRemoval.label": "تأیید حذف اعضا یا لغو دعوت‌ها",
-  "flows.actionInput.chat.spacegroup.apply.conversation.hint": "شناسه فضای موجود تحت مدیریت خود را وارد کنید. برای ایجاد فضای جدید خالی بگذارید.",
+  "flows.actionInput.chat.spacegroup.apply.conversation.hint":
+    "شناسه فضای موجود تحت مدیریت خود را وارد کنید. برای ایجاد فضای جدید خالی بگذارید.",
   "flows.actionInput.chat.spacegroup.apply.groupId.hint": "شناسه گروه همکاری تحت مدیریت خود را وارد کنید.",
   "flows.actionInput.chat.spacegroup.apply.mode.label": "روش همگام‌سازی اعضا",
   "flows.actionInput.chat.spacegroup.apply.mode.option.incremental": "حفظ سایر اعضا",
   "flows.actionInput.chat.spacegroup.apply.mode.option.strict": "فقط اعضای گروه",
   "flows.actionInput.chat.spacegroup.apply.mode.option.unlink": "قطع پیوند",
   "flows.actionInput.chat.spacegroup.apply.name.hint": "نام فضایی را که می‌سازید وارد کنید.",
-  "flows.actionInput.chat.spacegroup.apply.remove.hint": "عضو خارج‌شده از گروه را فقط در صورت نبود راه عضویت دیگر خودکار از فضا حذف کنید.",
+  "flows.actionInput.chat.spacegroup.apply.remove.hint":
+    "عضو خارج‌شده از گروه را فقط در صورت نبود راه عضویت دیگر خودکار از فضا حذف کنید.",
   "flows.actionInput.chat.spacegroup.apply.token.hint": "از توکن برگشتی پیش‌نمایش این همگام‌سازی استفاده کنید.",
   "flows.actionInput.chat.spacegroup.list.groupId.hint": "شناسه گروه همکاری تحت مدیریت خود را وارد کنید.",
   "flows.actionInput.chat.spacegroup.preview.add.hint": "پس از پیوند، اعضای جدید گروه را خودکار دعوت کنید.",
   "flows.actionInput.chat.spacegroup.preview.add.label": "دعوت خودکار اعضای جدید گروه",
-  "flows.actionInput.chat.spacegroup.preview.conversation.hint": "شناسه فضای موجود تحت مدیریت خود را وارد کنید. برای ایجاد فضای جدید خالی بگذارید.",
+  "flows.actionInput.chat.spacegroup.preview.conversation.hint":
+    "شناسه فضای موجود تحت مدیریت خود را وارد کنید. برای ایجاد فضای جدید خالی بگذارید.",
   "flows.actionInput.chat.spacegroup.preview.groupId.hint": "شناسه گروه همکاری تحت مدیریت خود را وارد کنید.",
   "flows.actionInput.chat.spacegroup.preview.mode.label": "روش همگام‌سازی اعضا",
   "flows.actionInput.chat.spacegroup.preview.mode.option.incremental": "حفظ سایر اعضا",
   "flows.actionInput.chat.spacegroup.preview.mode.option.strict": "فقط اعضای گروه",
   "flows.actionInput.chat.spacegroup.preview.mode.option.unlink": "قطع پیوند",
   "flows.actionInput.chat.spacegroup.preview.name.hint": "نام فضایی را که می‌سازید وارد کنید.",
-  "flows.actionInput.chat.spacegroup.preview.remove.hint": "عضو خارج‌شده از گروه را فقط در صورت نبود راه عضویت دیگر خودکار از فضا حذف کنید.",
+  "flows.actionInput.chat.spacegroup.preview.remove.hint":
+    "عضو خارج‌شده از گروه را فقط در صورت نبود راه عضویت دیگر خودکار از فضا حذف کنید.",
   "flows.actionInput.chat.standup.compile.round.hint": "شناسه دور جلسه کوتاه روزانه اختیاری است. پیش‌فرض آخرین دور است.",
   "flows.actionInput.chat.standup.run.date.hint": "قالب YYYY-MM-DD، پیش‌فرض امروز در منطقه زمانی جلسه کوتاه روزانه است.",
-  "flows.actionInput.chat.standup.set.businessCalendar.hint": "شناسه تقویم کاری برای تعیین روزهای کاری و تعطیل اختیاری است.",
+  "flows.actionInput.chat.standup.set.businessCalendar.hint":
+    "شناسه تقویم کاری برای تعیین روزهای کاری و تعطیل اختیاری است.",
   "flows.actionInput.chat.standup.set.cutoffMinutes.hint": "تعداد دقیقه از شروع تا انتشار جمع‌بندی، پیش‌فرض ۶۰.",
   "flows.actionInput.chat.standup.set.enabled.hint": "برگزاری جلسه کوتاه روزانه در فضا در روزهای کاری.",
   "flows.actionInput.chat.standup.set.participants.hint": "برای همه اعضای فعال فضا به‌جز مهمانان خالی بگذارید.",
   "flows.actionInput.chat.standup.set.questions.hint": "پرسش‌های هر روز کاری را وارد کنید.",
-  "flows.actionInput.chat.standup.set.remindAfterMinutes.hint": "تعداد دقیقه از شروع تا ارسال یک یادآوری برای کسانی که پاسخ نداده‌اند.",
+  "flows.actionInput.chat.standup.set.remindAfterMinutes.hint":
+    "تعداد دقیقه از شروع تا ارسال یک یادآوری برای کسانی که پاسخ نداده‌اند.",
   "flows.actionInput.chat.standup.set.time.hint": "زمان محلی با قالب ۲۴ ساعته HH:MM، پیش‌فرض 09:30.",
   "flows.actionInput.chat.standup.set.timeZone.hint": "می‌توانید منطقه زمانی IANA را تغییر دهید.",
-  "flows.actionInput.chat.standup.submit.blockers.hint": "می‌توانید موانع مهم برای درج در خلاصه جلسه روزانه را وارد کنید.",
-  "flows.actionInput.chat.standup.submit.round.hint": "شناسه دور جلسه روزانه اختیاری است. پیش‌فرض دور در حال دریافت پاسخ است.",
+  "flows.actionInput.chat.standup.submit.blockers.hint":
+    "می‌توانید موانع مهم برای درج در خلاصه جلسه روزانه را وارد کنید.",
+  "flows.actionInput.chat.standup.submit.round.hint":
+    "شناسه دور جلسه روزانه اختیاری است. پیش‌فرض دور در حال دریافت پاسخ است.",
   "flows.actionInput.chat.starred.list.cursor.hint": "نشانگر پرس‌وجوی قبلی پیام‌های ستاره‌دار را وارد کنید.",
   "flows.actionInput.chat.starred.list.limit.hint": "پیش‌فرض بازگرداندن حداکثر ۵۰ پیام ستاره‌دار است.",
   "flows.actionInput.chat.summary.create.conversation.hint": "شناسه گفت‌وگو برای خلاصه‌سازی.",
-  "flows.actionInput.chat.summary.create.includeFiles.hint": "پیش‌فرض خواندن و خلاصه‌سازی پیوست‌های Drive است که اجازه باز کردنشان را دارید.",
+  "flows.actionInput.chat.summary.create.includeFiles.hint":
+    "پیش‌فرض خواندن و خلاصه‌سازی پیوست‌های Drive است که اجازه باز کردنشان را دارید.",
   "flows.actionInput.chat.summary.create.limit.hint": "پیش‌فرض خلاصه‌سازی حداکثر ۵۰ پیام اخیر است.",
   "flows.actionInput.chat.summary.create.thread.hint": "برای خلاصه کردن فقط همان رشته، شناسه پیام نخست را بدهید.",
   "flows.actionInput.chat.survey.create.anonymous.hint": "هویت پاسخ‌دهنده و برچسب زمانی به‌طور پیش‌فرض ذخیره نمی‌شوند.",
-  "flows.actionInput.chat.survey.create.closesAt.hint": "می‌توانید زمان بسته شدن خودکار پرسش‌نامه را با قالب ISO 8601 تعیین کنید.",
+  "flows.actionInput.chat.survey.create.closesAt.hint":
+    "می‌توانید زمان بسته شدن خودکار پرسش‌نامه را با قالب ISO 8601 تعیین کنید.",
   "flows.actionInput.chat.survey.list.state.option.open": "در حال برگزاری",
   "flows.actionInput.chat.thread.follow.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.thread.follow.thread.hint": "پیام آغازین رشته را وارد کنید.",
-  "flows.actionInput.chat.thread.list.before.hint": "برای همه رشته‌های گفت‌وگو، نتایج پیش از موقعیت آخرین پاسخ را بگیرید.",
+  "flows.actionInput.chat.thread.list.before.hint":
+    "برای همه رشته‌های گفت‌وگو، نتایج پیش از موقعیت آخرین پاسخ را بگیرید.",
   "flows.actionInput.chat.thread.list.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.thread.list.followedFirst.hint": "ابتدا پیش‌نمایش رشته‌های دنبال‌شده را بدون صفحه‌بندی ببینید.",
-  "flows.actionInput.chat.thread.list.includeLatestReply.hint": "برای گفت‌وگوی معین، پیش‌نمایش تازه‌ترین پاسخ قابل مشاهده در هر رشته را برگردانید.",
+  "flows.actionInput.chat.thread.list.includeLatestReply.hint":
+    "برای گفت‌وگوی معین، پیش‌نمایش تازه‌ترین پاسخ قابل مشاهده در هر رشته را برگردانید.",
   "flows.actionInput.chat.thread.resolve.conversation.hint": "شناسه گفت‌وگوی فضا را وارد کنید.",
   "flows.actionInput.chat.thread.resolve.thread.hint": "پیام آغازین رشته را وارد کنید.",
   "flows.actionInput.chat.todos.board.conversation.hint": "شناسه گفت‌وگوی فضا را وارد کنید.",
   "flows.actionInput.chat.todos.preferences.set.conversation.hint": "شناسه گفت‌وگوی فضا را وارد کنید.",
-  "flows.actionInput.chat.todos.preferences.set.remindInPrivate.hint": "«بله» برای یادآوری خصوصی و «خیر» برای یادآوری در رشته اصلی.",
-  "flows.actionInput.chat.unread.get.includeMessages.hint": "پیام‌های خوانده‌نشده خط زمانی اصلی گفت‌وگوهایی را که بی‌صدا نیستند لحاظ کنید.",
+  "flows.actionInput.chat.todos.preferences.set.remindInPrivate.hint":
+    "«بله» برای یادآوری خصوصی و «خیر» برای یادآوری در رشته اصلی.",
+  "flows.actionInput.chat.unread.get.includeMessages.hint":
+    "پیام‌های خوانده‌نشده خط زمانی اصلی گفت‌وگوهایی را که بی‌صدا نیستند لحاظ کنید.",
   "flows.actionInput.chat.unread.mark.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.unread.mark.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
-  "flows.actionInput.chat.unread.mark.thread.hint": "هنگام علامت زدن پاسخ به‌عنوان خوانده‌نشده می‌توانید پیام نخست را بدهید. پیش‌فرض از خود پیام تعیین می‌شود.",
-  "flows.actionInput.chat.upload.prepare.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
+  "flows.actionInput.chat.unread.mark.thread.hint":
+    "هنگام علامت زدن پاسخ به‌عنوان خوانده‌نشده می‌توانید پیام نخست را بدهید. پیش‌فرض از خود پیام تعیین می‌شود.",
+  "flows.actionInput.chat.upload.prepare.conversation.hint":
+    "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.voice.get.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.voice.get.message.hint": "شناسهٔ پیام را از فهرست پیام‌ها بگیرید.",
   "flows.actionInput.chat.voice.send.audio.hint": "صدای ضبط‌شده با کدگذاری Base64 را وارد کنید.",
   "flows.actionInput.chat.voice.send.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.chat.voice.send.id.hint": "از ۸ تا ۶۴ حرف، رقم، خط تیره یا زیرخط استفاده کنید. هنگام تلاش مجدد همان شناسه را بدهید تا تکراری ارسال نشود.",
+  "flows.actionInput.chat.voice.send.id.hint":
+    "از ۸ تا ۶۴ حرف، رقم، خط تیره یا زیرخط استفاده کنید. هنگام تلاش مجدد همان شناسه را بدهید تا تکراری ارسال نشود.",
   "flows.actionInput.chat.voice.send.language.hint": "برچسب زبان ضبط را برای رونویسی وارد کنید، مثلاً en-US.",
-  "flows.actionInput.chat.voice.send.mediaType.hint": "صدای WAV، OGG، WebM، MP4 یا MPEG. همه مدل‌های گفتار از WAV با PCM شانزده‌بیتی پشتیبانی می‌کنند.",
-  "flows.actionInput.chat.voice.send.quote.hint": "می‌توانید پیامی خواندنی از این گفت‌وگو را نقل کنید. نقل‌قول به‌تنهایی رشته نمی‌سازد.",
-  "flows.actionInput.chat.voice.send.seconds.hint": "مدت WAV خودکار خوانده می‌شود. سایر قالب‌ها از مقدار ورودی استفاده می‌کنند.",
+  "flows.actionInput.chat.voice.send.mediaType.hint":
+    "صدای WAV، OGG، WebM، MP4 یا MPEG. همه مدل‌های گفتار از WAV با PCM شانزده‌بیتی پشتیبانی می‌کنند.",
+  "flows.actionInput.chat.voice.send.quote.hint":
+    "می‌توانید پیامی خواندنی از این گفت‌وگو را نقل کنید. نقل‌قول به‌تنهایی رشته نمی‌سازد.",
+  "flows.actionInput.chat.voice.send.seconds.hint":
+    "مدت WAV خودکار خوانده می‌شود. سایر قالب‌ها از مقدار ورودی استفاده می‌کنند.",
   "flows.actionInput.chat.voice.send.thread.hint": "پیام نخست رشته‌ای را وارد کنید که در آن پاسخ می‌دهید.",
-  "flows.actionInput.chat.voice.send.waveform.hint": "دنباله بلندی صدا از ۰ تا ۱۰۲۴ را وارد کنید. اگر بیش از ۶۴ مقدار باشد به ۶۴ کاهش می‌یابد.",
-  "flows.actionInput.chat.style.update.menu.hint": "جای منو هنگام اشاره به پیام: بالای حباب، انتهای سطر یا کنار حباب. برای گزینهٔ آخر باید پیام‌های خود کاربر در راست باشند.",
+  "flows.actionInput.chat.voice.send.waveform.hint":
+    "دنباله بلندی صدا از ۰ تا ۱۰۲۴ را وارد کنید. اگر بیش از ۶۴ مقدار باشد به ۶۴ کاهش می‌یابد.",
+  "flows.actionInput.chat.style.update.menu.hint":
+    "جای منو هنگام اشاره به پیام: بالای حباب، انتهای سطر یا کنار حباب. برای گزینهٔ آخر باید پیام‌های خود کاربر در راست باشند.",
   "flows.actionInput.chat.style.update.menu.label": "منوی پیام",
   "flows.actionInput.chat.style.update.menu.option.above": "بالای حباب",
   "flows.actionInput.chat.style.update.menu.option.beside": "کنار حباب",
   "flows.actionInput.chat.style.update.menu.option.row": "انتهای سطر",
-  "flows.actionInput.chat.style.update.names.hint": "معمولی: نام و زمان بالای نخستین پیام هر فرد. فشرده: نام‌ها فقط در گروه‌ها و فضاها، و زمان با اشاره به پیام.",
+  "flows.actionInput.chat.style.update.names.hint":
+    "معمولی: نام و زمان بالای نخستین پیام هر فرد. فشرده: نام‌ها فقط در گروه‌ها و فضاها، و زمان با اشاره به پیام.",
   "flows.actionInput.chat.style.update.names.label": "نام‌ها و زمان‌ها",
   "flows.actionInput.chat.style.update.names.option.compact": "فشرده",
   "flows.actionInput.chat.style.update.names.option.full": "معمولی",
@@ -1274,26 +1711,35 @@ export default {
   "flows.actionInput.chat.style.update.own.option.accent": "رنگ تأکیدی",
   "flows.actionInput.chat.style.update.own.option.neutral": "خاکستری",
   "flows.actionInput.chat.style.update.own.option.none": "بدون رنگ",
-  "flows.actionInput.chat.style.update.preset.hint": "یک سبک کامل را اعمال می‌کند. Google: پیام‌های خود کاربر در چپ، حباب‌های روشن، منو بالای آن‌ها. Slack: بدون حباب، منو در انتهای سطر. Lark: همهٔ حباب‌ها در راست، منو کنار آن‌ها، زمان با اشاره به پیام.",
+  "flows.actionInput.chat.style.update.preset.hint":
+    "یک سبک کامل را اعمال می‌کند. Google: پیام‌های خود کاربر در چپ، حباب‌های روشن، منو بالای آن‌ها. Slack: بدون حباب، منو در انتهای سطر. Lark: همهٔ حباب‌ها در راست، منو کنار آن‌ها، زمان با اشاره به پیام.",
   "flows.actionInput.chat.style.update.preset.label": "سبک",
   "flows.actionInput.chat.style.update.preset.option.google": "Google",
   "flows.actionInput.chat.style.update.preset.option.lark": "Lark",
   "flows.actionInput.chat.style.update.preset.option.slack": "Slack",
-  "flows.actionInput.chat.style.update.reset.hint": "سبک ذخیره‌شده در اینجا را حذف می‌کند و دوباره سبک سطح بالاتر را به ارث می‌برد. با دیگر فیلدهای سبک هم‌زمان به کار نمی‌رود.",
+  "flows.actionInput.chat.style.update.reset.hint":
+    "سبک ذخیره‌شده در اینجا را حذف می‌کند و دوباره سبک سطح بالاتر را به ارث می‌برد. با دیگر فیلدهای سبک هم‌زمان به کار نمی‌رود.",
   "flows.actionInput.chat.style.update.reset.label": "استفاده از سبک پیش‌فرض",
-  "flows.actionInput.chat.style.update.side.hint": "پیام‌های خود کاربر را در چپ، یا مانند پیام‌های دیگران در راست نشان می‌دهد.",
+  "flows.actionInput.chat.style.update.side.hint":
+    "پیام‌های خود کاربر را در چپ، یا مانند پیام‌های دیگران در راست نشان می‌دهد.",
   "flows.actionInput.chat.style.update.side.label": "پیام‌های شما",
   "flows.actionInput.chat.style.update.side.option.end": "چپ",
   "flows.actionInput.chat.style.update.side.option.start": "راست",
-  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint": "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
-  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint": "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
-  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint": "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
-  "flows.actionInput.contacts.contact.create.contact.name.language.hint": "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
+  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint":
+    "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
+  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint":
+    "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint":
+    "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.create.contact.name.language.hint":
+    "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
   "flows.actionInput.contacts.contact.hide.expectedVersion.label": "نسخهٔ بررسی‌شدهٔ مخاطب",
   "flows.actionInput.contacts.contact.hide.id.label": "شناسهٔ مخاطب",
   "flows.actionInput.contacts.contact.merge.keep.label": "مخاطب برای نگه داشتن",
-  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint": "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
-  "flows.actionInput.contacts.contact.update.contact.name.language.hint": "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint":
+    "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.update.contact.name.language.hint":
+    "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
   "flows.actionInput.contacts.trash.change.action.option.recover": "بازیابی مخاطبان",
   "flows.actionInput.contacts.trash.change.action.option.undo": "واگردانی حذف یا ادغام",
   "flows.actionInput.copilot.agent.face.face.color.hint": "رنگ بدن را انتخاب کنید.",
@@ -1301,53 +1747,74 @@ export default {
   "flows.actionInput.copilot.agent.face.face.hint": "ظاهر دیگری را برای نماینده بدون ذخیره پیش‌نمایش کنید.",
   "flows.actionInput.copilot.agent.face.face.shape.hint": "از شکل‌های فضای کار انتخاب کنید.",
   "flows.actionInput.copilot.agent.face.mood.hint": "پیش‌فرض حالت خنثی چهره است.",
-  "flows.actionInput.copilot.agent.face.size.hint": "عرض و ارتفاع را به پیکسل وارد کنید. اگر خالی باشد SVG با اندازه ظرف تنظیم می‌شود.",
+  "flows.actionInput.copilot.agent.face.size.hint":
+    "عرض و ارتفاع را به پیکسل وارد کنید. اگر خالی باشد SVG با اندازه ظرف تنظیم می‌شود.",
   "flows.actionInput.copilot.agent.face.state.hint": "پیش‌فرض حالت بیکار است.",
   "flows.actionInput.copilot.agent.step.data.hint": "داده‌های نماینده، مانند خروجی گام قبلی. هرگز دستور تلقی نمی‌شوند.",
-  "flows.actionInput.copilot.agent.step.maxCalls.hint": "حداکثر فراخوانی مدل. مقدار copilot.maxTurns سازمان هم پیش‌فرض و هم سقف مجاز است.",
-  "flows.actionInput.copilot.agent.step.output.hint": "شیء JSON Schema پاسخ را با نوع فیلدها، فیلدهای الزامی و محدودیت‌های طول آرایه وارد کنید.",
-  "flows.actionInput.copilot.agent.step.task.hint": "کار نماینده را شرح دهید، مثلاً «از روی این برگه و رشته‌ها گزارش هفتگی با عنوان و سه نکته بنویس».",
+  "flows.actionInput.copilot.agent.step.maxCalls.hint":
+    "حداکثر فراخوانی مدل. مقدار copilot.maxTurns سازمان هم پیش‌فرض و هم سقف مجاز است.",
+  "flows.actionInput.copilot.agent.step.output.hint":
+    "شیء JSON Schema پاسخ را با نوع فیلدها، فیلدهای الزامی و محدودیت‌های طول آرایه وارد کنید.",
+  "flows.actionInput.copilot.agent.step.task.hint":
+    "کار نماینده را شرح دهید، مثلاً «از روی این برگه و رشته‌ها گزارش هفتگی با عنوان و سه نکته بنویس».",
   "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "نماینده به‌طور پیش‌فرض حداکثر ۱۲۰ ثانیه اجرا می‌شود.",
-  "flows.actionInput.copilot.agent.step.tools.hint": "شناسه اقدام‌های مجاز برای نماینده را فهرست کنید. سایر اقدام‌ها در دسترس نیستند.",
+  "flows.actionInput.copilot.agent.step.tools.hint":
+    "شناسه اقدام‌های مجاز برای نماینده را فهرست کنید. سایر اقدام‌ها در دسترس نیستند.",
   "flows.actionInput.copilot.agent.stop.all.hint": "مدیران می‌توانند همه نمایندگان سازمان را انتخاب کنند.",
-  "flows.actionInput.copilot.agent.stop.person.hint": "مدیر می‌تواند نماینده فرد دیگری را تعیین کند. پیش‌فرض نماینده خود اوست.",
-  "flows.actionInput.copilot.agent.wake.task.hint": "کار نماینده را به زبان طبیعی بنویسید، مثلاً «برای جلسه با Acme گزارشی کوتاه آماده کن».",
+  "flows.actionInput.copilot.agent.stop.person.hint":
+    "مدیر می‌تواند نماینده فرد دیگری را تعیین کند. پیش‌فرض نماینده خود اوست.",
+  "flows.actionInput.copilot.agent.wake.task.hint":
+    "کار نماینده را به زبان طبیعی بنویسید، مثلاً «برای جلسه با Acme گزارشی کوتاه آماده کن».",
   "flows.actionInput.copilot.briefing.daily.day.hint": "تاریخ با قالب YYYY-MM-DD، پیش‌فرض امروز به وقت UTC.",
   "flows.actionInput.copilot.briefing.daily.refresh.hint": "خلاصه امروز را حتی اگر موجود است از نو بسازید.",
   "flows.actionInput.copilot.briefing.daily.voice.hint": "نام اختیاری صدا برای مدل گفتار.",
   "flows.actionInput.copilot.briefing.list.limit.hint": "پیش‌فرض بازگرداندن حداکثر ۱۰ خلاصه است.",
-  "flows.actionInput.copilot.context.resolve.context.adminContext.hint": "صفحه فعلی کنسول مدیریت و اطلاعات هویت، تنظیم، رخداد، هشدار و ردیف‌های انتخابی را وارد کنید.",
-  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint": "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
-  "flows.actionInput.copilot.context.resolve.context.hint": "محتوای باز را طبق پروتکل زمینه برنامه وارد کنید. سرور آن را دوباره بررسی می‌کند.",
-  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint": "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
+  "flows.actionInput.copilot.context.resolve.context.adminContext.hint":
+    "صفحه فعلی کنسول مدیریت و اطلاعات هویت، تنظیم، رخداد، هشدار و ردیف‌های انتخابی را وارد کنید.",
+  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint":
+    "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
+  "flows.actionInput.copilot.context.resolve.context.hint":
+    "محتوای باز را طبق پروتکل زمینه برنامه وارد کنید. سرور آن را دوباره بررسی می‌کند.",
+  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint":
+    "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
   "flows.actionInput.copilot.context.resolve.context.schemaVersion.option.1": "نسخهٔ 1",
   "flows.actionInput.copilot.context.resolve.context.selection.hint": "محدوده انتخاب را با قالب برنامه مبدأ وارد کنید.",
-  "flows.actionInput.copilot.context.resolve.context.viewState.hint": "محتوای فعلی صفحه را با قالب برنامه مبدأ وارد کنید.",
-  "flows.actionInput.copilot.deck.create.apply.hint": "پیش‌فرض ایجاد فایل است. برای دریافت فقط طرح کلی «خیر» را انتخاب کنید.",
-  "flows.actionInput.copilot.deck.create.connectorIds.hint": "شناسه اختیاری اتصال‌دهنده‌های CRM یا کد برای فراهم کردن زمینه.",
+  "flows.actionInput.copilot.context.resolve.context.viewState.hint":
+    "محتوای فعلی صفحه را با قالب برنامه مبدأ وارد کنید.",
+  "flows.actionInput.copilot.deck.create.apply.hint":
+    "پیش‌فرض ایجاد فایل است. برای دریافت فقط طرح کلی «خیر» را انتخاب کنید.",
+  "flows.actionInput.copilot.deck.create.connectorIds.hint":
+    "شناسه اختیاری اتصال‌دهنده‌های CRM یا کد برای فراهم کردن زمینه.",
   "flows.actionInput.copilot.deck.create.folderId.hint": "شناسه اختیاری پوشه‌ای که ارائه در آن ساخته می‌شود.",
   "flows.actionInput.copilot.deck.create.instructions.hint": "محتوایی را که باید در ارائه بیاید شرح دهید.",
   "flows.actionInput.copilot.deck.create.name.hint": "نام اختیاری فایل ارائه جدید.",
   "flows.actionInput.copilot.deck.create.outline.hint": "می‌توانید طرح کلی بازبینی‌شده را برای اجرا یا بهبود بدهید.",
   "flows.actionInput.copilot.deck.create.sources.hint": "شناسه اختیاری فایل‌های مبدأ که با مجوز شما خوانده می‌شوند.",
-  "flows.actionInput.copilot.feedback.candidates.decide.decision.hint": "مورد پیشنهادی را به مجموعه ارزیابی بازپخش اضافه کنید یا نادیده بگیرید.",
-  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint": "می‌توانید واژه مورد انتظار یا دستورالعمل لازم برای بازپخش در نسخه‌های آینده را بدهید.",
-  "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint": "شناسه رکورد بازخورد نامزد ارزیابی را وارد کنید.",
+  "flows.actionInput.copilot.feedback.candidates.decide.decision.hint":
+    "مورد پیشنهادی را به مجموعه ارزیابی بازپخش اضافه کنید یا نادیده بگیرید.",
+  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
+    "می‌توانید واژه مورد انتظار یا دستورالعمل لازم برای بازپخش در نسخه‌های آینده را بدهید.",
+  "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint":
+    "شناسه رکورد بازخورد نامزد ارزیابی را وارد کنید.",
   "flows.actionInput.copilot.feedback.candidates.list.limit.hint": "حداکثر تعداد موارد پیشنهادی برگشتی.",
   "flows.actionInput.copilot.feedback.candidates.list.skillId.hint": "می‌توانید بر اساس شناسه مهارت فیلتر کنید.",
-  "flows.actionInput.copilot.feedback.candidates.list.state.hint": "بر اساس وضعیت نامزد فیلتر کنید. پیش‌فرض فقط موارد پیشنهادشده است.",
+  "flows.actionInput.copilot.feedback.candidates.list.state.hint":
+    "بر اساس وضعیت نامزد فیلتر کنید. پیش‌فرض فقط موارد پیشنهادشده است.",
   "flows.actionInput.copilot.feedback.candidates.list.taskId.hint": "می‌توانید بر اساس شناسه کار هوش مصنوعی فیلتر کنید.",
   "flows.actionInput.copilot.feedback.delete.id.hint": "شناسه رکورد بازخورد خود را برای حذف وارد کنید.",
-  "flows.actionInput.copilot.feedback.list.includeImplicit.hint": "نشانه‌های ثبت‌شده بازخورد ضمنی سطح ۱ خودتان را هم لحاظ کنید.",
+  "flows.actionInput.copilot.feedback.list.includeImplicit.hint":
+    "نشانه‌های ثبت‌شده بازخورد ضمنی سطح ۱ خودتان را هم لحاظ کنید.",
   "flows.actionInput.copilot.feedback.list.limit.hint": "حداکثر تعداد بازخوردهای برگشتی.",
-  "flows.actionInput.copilot.feedback.preferences.set.requestsEnabled.hint": "اجازه ارسال درخواست بازخورد هدفمند سطح ۳ برای این فرد.",
+  "flows.actionInput.copilot.feedback.preferences.set.requestsEnabled.hint":
+    "اجازه ارسال درخواست بازخورد هدفمند سطح ۳ برای این فرد.",
   "flows.actionInput.copilot.feedback.signal.app.hint": "شناسه اختیاری برنامه مبدأ.",
   "flows.actionInput.copilot.feedback.signal.channel.hint": "کانال ارسال بازخورد.",
   "flows.actionInput.copilot.feedback.signal.channel.label": "کانال بازخورد",
   "flows.actionInput.copilot.feedback.signal.outputId.hint": "شناسه خروجی هوش مصنوعی را وارد کنید.",
   "flows.actionInput.copilot.feedback.signal.outputKind.hint": "نوع خروجی هوش مصنوعی برای ارزیابی یا ثبت نشانه.",
   "flows.actionInput.copilot.feedback.signal.signal.hint": "نشانه بازخورد ضمنی مشاهده‌شده در کار روزمره را وارد کنید.",
-  "flows.actionInput.copilot.feedback.stats.departmentId.hint": "می‌توانید بر اساس شناسه بخش فیلتر کنید. اگر تعداد افراد کافی نباشد، نتایج پنهان می‌شوند.",
+  "flows.actionInput.copilot.feedback.stats.departmentId.hint":
+    "می‌توانید بر اساس شناسه بخش فیلتر کنید. اگر تعداد افراد کافی نباشد، نتایج پنهان می‌شوند.",
   "flows.actionInput.copilot.feedback.stats.from.hint": "با احتساب زمان شروع، برچسب زمانی Unix به میلی‌ثانیه.",
   "flows.actionInput.copilot.feedback.stats.releaseId.hint": "می‌توانید بر اساس شناسه نسخه هوش مصنوعی فیلتر کنید.",
   "flows.actionInput.copilot.feedback.stats.requestId.hint": "می‌توانید بر اساس شناسه درخواست بازخورد سطح ۳ فیلتر کنید.",
@@ -1365,40 +1832,57 @@ export default {
   "flows.actionInput.copilot.feedback.submit.note.hint": "می‌توانید مشکل یا نیاز را کوتاه شرح دهید.",
   "flows.actionInput.copilot.feedback.submit.outputId.hint": "شناسه خروجی هوش مصنوعی مورد ارزیابی را وارد کنید.",
   "flows.actionInput.copilot.feedback.submit.outputKind.hint": "نوع خروجی هوش مصنوعی برای ارزیابی یا ثبت نشانه.",
-  "flows.actionInput.copilot.feedback.submit.reasons.hint": "فهرست اختیاری دلایل ساخت‌یافته فقط برای ارزیابی منفی یا گزارش مشکل.",
-  "flows.actionInput.copilot.feedback.submit.reasons.itemHint": "دلیل ساخت‌یافته اختیاری برای ارزیابی منفی یا گزارش مشکل.",
-  "flows.actionInput.copilot.feedback.submit.requestId.hint": "هنگام پاسخ به پرسش هدفمند می‌توانید شناسه درخواست بازخورد سطح ۳ را بدهید.",
+  "flows.actionInput.copilot.feedback.submit.reasons.hint":
+    "فهرست اختیاری دلایل ساخت‌یافته فقط برای ارزیابی منفی یا گزارش مشکل.",
+  "flows.actionInput.copilot.feedback.submit.reasons.itemHint":
+    "دلیل ساخت‌یافته اختیاری برای ارزیابی منفی یا گزارش مشکل.",
+  "flows.actionInput.copilot.feedback.submit.requestId.hint":
+    "هنگام پاسخ به پرسش هدفمند می‌توانید شناسه درخواست بازخورد سطح ۳ را بدهید.",
   "flows.actionInput.copilot.feedback.submit.verdict.hint": "خوب، بد یا دارای مشکل را انتخاب کنید.",
-  "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint": "نام درخواست‌کننده بازخورد، مثلاً واحد عملیات، عیناً در پیام نمایش داده می‌شود.",
-  "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint": "الزامی است. زمان پایان خودکار را با برچسب زمانی Unix به میلی‌ثانیه بدهید.",
-  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint": "پیش‌فرض حداکثر ۳ بار برای هر نفر است. سقف همه درخواست‌ها روی‌هم روزی ۱ بار برای هر نفر است.",
-  "flows.actionInput.copilot.feedbackRequest.create.questionText.hint": "پرسش کوتاه اختیاری برای نمایش در پیام درخواست.",
-  "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint": "برچسب زمانی Unix به میلی‌ثانیه، پیش‌فرض شروع از اکنون.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetDepartments.hint": "شناسه بخش‌هایی را بدهید که می‌توانند این درخواست بازخورد را دریافت کنند.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetGroups.hint": "شناسه گروه‌هایی را بدهید که می‌توانند این درخواست بازخورد را دریافت کنند.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetId.hint": "شناسه قابلیت، کار، مهارت یا مرحله انتشار را وارد کنید.",
+  "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint":
+    "نام درخواست‌کننده بازخورد، مثلاً واحد عملیات، عیناً در پیام نمایش داده می‌شود.",
+  "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint":
+    "الزامی است. زمان پایان خودکار را با برچسب زمانی Unix به میلی‌ثانیه بدهید.",
+  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint":
+    "پیش‌فرض حداکثر ۳ بار برای هر نفر است. سقف همه درخواست‌ها روی‌هم روزی ۱ بار برای هر نفر است.",
+  "flows.actionInput.copilot.feedbackRequest.create.questionText.hint":
+    "پرسش کوتاه اختیاری برای نمایش در پیام درخواست.",
+  "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint":
+    "برچسب زمانی Unix به میلی‌ثانیه، پیش‌فرض شروع از اکنون.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetDepartments.hint":
+    "شناسه بخش‌هایی را بدهید که می‌توانند این درخواست بازخورد را دریافت کنند.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetGroups.hint":
+    "شناسه گروه‌هایی را بدهید که می‌توانند این درخواست بازخورد را دریافت کنند.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetId.hint":
+    "شناسه قابلیت، کار، مهارت یا مرحله انتشار را وارد کنید.",
   "flows.actionInput.copilot.feedbackRequest.create.targetKind.hint": "نوع هدف درخواست بازخورد سطح ۳ را مشخص کنید.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetLabel.hint": "نام نمایشی قابلیت هوش مصنوعی یا مرحله انتشار مورد نظر را وارد کنید.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetLabel.hint":
+    "نام نمایشی قابلیت هوش مصنوعی یا مرحله انتشار مورد نظر را وارد کنید.",
   "flows.actionInput.copilot.feedbackRequest.dismiss.outputId.hint": "شناسه خروجی هوش مصنوعی را وارد کنید.",
   "flows.actionInput.copilot.feedbackRequest.dismiss.requestId.hint": "شناسه درخواست بازخورد را وارد کنید.",
   "flows.actionInput.copilot.feedbackRequest.get.id.hint": "شناسه درخواست بازخورد را وارد کنید.",
   "flows.actionInput.copilot.feedbackRequest.list.limit.hint": "حداکثر تعداد درخواست‌های برگشتی.",
   "flows.actionInput.copilot.feedbackRequest.list.status.hint": "می‌توانید بر اساس وضعیت چرخه عمر درخواست فیلتر کنید.",
-  "flows.actionInput.copilot.feedbackRequest.list.targetId.hint": "می‌توانید بر اساس شناسه قابلیت، کار، مهارت یا مرحله انتشار مورد نظر فیلتر کنید.",
+  "flows.actionInput.copilot.feedbackRequest.list.targetId.hint":
+    "می‌توانید بر اساس شناسه قابلیت، کار، مهارت یا مرحله انتشار مورد نظر فیلتر کنید.",
   "flows.actionInput.copilot.feedbackRequest.list.targetKind.hint": "نوع هدف درخواست بازخورد سطح ۳ را مشخص کنید.",
-  "flows.actionInput.copilot.feedbackRequest.next.featureId.hint": "شناسه اختیاری قابلیت، مثلاً minutes، copilot یا office.",
-  "flows.actionInput.copilot.feedbackRequest.next.outputId.hint": "شناسه خروجی هوش مصنوعی را که همین الان نمایش داده شد وارد کنید.",
+  "flows.actionInput.copilot.feedbackRequest.next.featureId.hint":
+    "شناسه اختیاری قابلیت، مثلاً minutes، copilot یا office.",
+  "flows.actionInput.copilot.feedbackRequest.next.outputId.hint":
+    "شناسه خروجی هوش مصنوعی را که همین الان نمایش داده شد وارد کنید.",
   "flows.actionInput.copilot.feedbackRequest.next.outputKind.hint": "نوع خروجی هوش مصنوعی برای ارزیابی یا ثبت نشانه.",
   "flows.actionInput.copilot.feedbackRequest.next.releaseId.hint": "شناسه اختیاری نسخه یا مرحله انتشار هوش مصنوعی.",
   "flows.actionInput.copilot.feedbackRequest.next.skillId.hint": "شناسه اختیاری مهارت هوش مصنوعی.",
   "flows.actionInput.copilot.feedbackRequest.next.taskId.hint": "شناسه اختیاری کار هوش مصنوعی.",
   "flows.actionInput.copilot.feedbackRequest.stop.id.hint": "شناسه درخواست بازخوردی را که باید متوقف شود وارد کنید.",
-  "flows.actionInput.copilot.gem.create.apps.hint": "شناسه برنامه‌های فضای کار در دسترس دستیار را وارد کنید، مثلاً calendar یا mail.",
+  "flows.actionInput.copilot.gem.create.apps.hint":
+    "شناسه برنامه‌های فضای کار در دسترس دستیار را وارد کنید، مثلاً calendar یا mail.",
   "flows.actionInput.copilot.gem.create.connectorIds.hint": "شناسه اتصال‌دهنده‌های فضای کار پیوندخورده به این دستیار.",
   "flows.actionInput.copilot.gem.create.description.hint": "تخصص دستیار را کوتاه شرح دهید.",
   "flows.actionInput.copilot.gem.create.instructions.hint": "دستورهای سیستم برای هدایت پاسخ‌های دستیار را وارد کنید.",
   "flows.actionInput.copilot.gem.create.name.hint": "نام دستیار تخصصی را وارد کنید.",
-  "flows.actionInput.copilot.gem.create.scope.hint": "پیش‌فرض استفاده شخصی است. فقط مدیران می‌توانند کل سازمان را انتخاب کنند.",
+  "flows.actionInput.copilot.gem.create.scope.hint":
+    "پیش‌فرض استفاده شخصی است. فقط مدیران می‌توانند کل سازمان را انتخاب کنند.",
   "flows.actionInput.copilot.gem.create.sourceFiles.hint": "شناسه فایل‌های Drive به‌عنوان منابع دانش.",
   "flows.actionInput.copilot.gem.delete.id.hint": "شناسه دستیار سفارشی برای حذف.",
   "flows.actionInput.copilot.gem.get.id.hint": "شناسه دستیار سفارشی را وارد کنید.",
@@ -1421,39 +1905,57 @@ export default {
   "flows.actionInput.copilot.image.generate.shape.hint": "پیش‌فرض مربع است. می‌توانید افقی یا عمودی را هم انتخاب کنید.",
   "flows.actionInput.copilot.image.generate.style.hint": "می‌توانید سبک بصری را مشخص کنید.",
   "flows.actionInput.copilot.pendingchange.get.id.hint": "شناسه تغییر در انتظار تأیید را وارد کنید.",
-  "flows.actionInput.copilot.pendingchange.get.includePreview.hint": "برای مقایسه، نماگرفت‌های درخت کاری سند را پیش و پس از تغییر بارگیری کنید.",
-  "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint": "ویرایش‌های مستقیم اخیر دستیار روی سندها را که با یک گام قابل واگردانی‌اند لحاظ کنید.",
+  "flows.actionInput.copilot.pendingchange.get.includePreview.hint":
+    "برای مقایسه، نماگرفت‌های درخت کاری سند را پیش و پس از تغییر بارگیری کنید.",
+  "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint":
+    "ویرایش‌های مستقیم اخیر دستیار روی سندها را که با یک گام قابل واگردانی‌اند لحاظ کنید.",
   "flows.actionInput.copilot.pendingchange.list.limit.hint": "پیش‌فرض بازگرداندن حداکثر ۵۰ مورد است.",
-  "flows.actionInput.copilot.pendingchange.list.statuses.hint": "پیش‌فرض بازگرداندن رکوردهای در انتظار و دارای درخواست تغییر است.",
+  "flows.actionInput.copilot.pendingchange.list.statuses.hint":
+    "پیش‌فرض بازگرداندن رکوردهای در انتظار و دارای درخواست تغییر است.",
   "flows.actionInput.copilot.pendingchange.list.targetId.hint": "می‌توانید بر اساس شناسه منبع مقصد فیلتر کنید.",
-  "flows.actionInput.copilot.pendingchange.list.targetKind.hint": "می‌توانید بر اساس نوع منبع مقصد مانند drive.file فیلتر کنید.",
-  "flows.actionInput.copilot.place.memory.add.category.hint": "نوع محتوایی را که باید به خاطر سپرده شود مانند تصمیم، کار، ترجیح، قاعده یا یادداشت انتخاب کنید.",
+  "flows.actionInput.copilot.pendingchange.list.targetKind.hint":
+    "می‌توانید بر اساس نوع منبع مقصد مانند drive.file فیلتر کنید.",
+  "flows.actionInput.copilot.place.memory.add.category.hint":
+    "نوع محتوایی را که باید به خاطر سپرده شود مانند تصمیم، کار، ترجیح، قاعده یا یادداشت انتخاب کنید.",
   "flows.actionInput.copilot.place.memory.add.expiresAt.hint": "زمان انقضا با برچسب زمانی Unix به میلی‌ثانیه.",
-  "flows.actionInput.copilot.place.memory.add.placeId.hint": "شناسه جلسه مجموعه جلسات یا شناسه گفت‌وگوی فضای گپ را وارد کنید.",
+  "flows.actionInput.copilot.place.memory.add.placeId.hint":
+    "شناسه جلسه مجموعه جلسات یا شناسه گفت‌وگوی فضای گپ را وارد کنید.",
   "flows.actionInput.copilot.place.memory.add.placeKind.hint": "مجموعه جلسات یا فضای گپ را انتخاب کنید.",
   "flows.actionInput.copilot.place.memory.add.sourceId.hint": "شناسه اختیاری تماس، پیام یا صورت‌جلسه منبع در اینجا.",
   "flows.actionInput.copilot.place.memory.add.sourceKind.hint": "تماس، پیام، صورت‌جلسه یا ثبت دستی را انتخاب کنید.",
-  "flows.actionInput.copilot.place.memory.add.text.hint": "واقعیت، تصمیم، قاعده یا موضوع بازی را وارد کنید که نمایش آن به مخاطبان اینجا امن است.",
+  "flows.actionInput.copilot.place.memory.add.text.hint":
+    "واقعیت، تصمیم، قاعده یا موضوع بازی را وارد کنید که نمایش آن به مخاطبان اینجا امن است.",
   "flows.actionInput.copilot.place.memory.get.id.hint": "شناسه یادداشت حافظه مکان را برای مشاهده وارد کنید.",
-  "flows.actionInput.copilot.place.memory.get.placeId.hint": "شناسه جلسه مجموعه جلسات یا شناسه گفت‌وگوی فضای گپ را وارد کنید.",
+  "flows.actionInput.copilot.place.memory.get.placeId.hint":
+    "شناسه جلسه مجموعه جلسات یا شناسه گفت‌وگوی فضای گپ را وارد کنید.",
   "flows.actionInput.copilot.place.memory.get.placeKind.hint": "مجموعه جلسات یا فضای گپ را انتخاب کنید.",
-  "flows.actionInput.copilot.place.memory.list.category.hint": "نوع محتوایی را که باید به خاطر سپرده شود مانند تصمیم، کار، ترجیح، قاعده یا یادداشت انتخاب کنید.",
-  "flows.actionInput.copilot.place.memory.list.includeArchived.hint": "یادداشت‌های بایگانی‌شده به‌طور پیش‌فرض لحاظ نمی‌شوند.",
-  "flows.actionInput.copilot.place.memory.list.placeId.hint": "شناسه جلسه مجموعه جلسات یا شناسه گفت‌وگوی فضای گپ را وارد کنید.",
+  "flows.actionInput.copilot.place.memory.list.category.hint":
+    "نوع محتوایی را که باید به خاطر سپرده شود مانند تصمیم، کار، ترجیح، قاعده یا یادداشت انتخاب کنید.",
+  "flows.actionInput.copilot.place.memory.list.includeArchived.hint":
+    "یادداشت‌های بایگانی‌شده به‌طور پیش‌فرض لحاظ نمی‌شوند.",
+  "flows.actionInput.copilot.place.memory.list.placeId.hint":
+    "شناسه جلسه مجموعه جلسات یا شناسه گفت‌وگوی فضای گپ را وارد کنید.",
   "flows.actionInput.copilot.place.memory.list.placeKind.hint": "مجموعه جلسات یا فضای گپ را انتخاب کنید.",
-  "flows.actionInput.copilot.policy.explain.capability.hint": "شناسه اقدام مورد فراخوانی را وارد کنید، مثلاً mail.message.send.",
-  "flows.actionInput.copilot.process.context.currentStep.hint": "شناسه یا نام گام فعلی را برای استنباط گام‌های بعدی معمول وارد کنید.",
+  "flows.actionInput.copilot.policy.explain.capability.hint":
+    "شناسه اقدام مورد فراخوانی را وارد کنید، مثلاً mail.message.send.",
+  "flows.actionInput.copilot.process.context.currentStep.hint":
+    "شناسه یا نام گام فعلی را برای استنباط گام‌های بعدی معمول وارد کنید.",
   "flows.actionInput.copilot.process.context.departmentId.hint": "می‌توانید دامنه را به بخش محدود کنید.",
   "flows.actionInput.copilot.process.context.limit.hint": "حداکثر تعداد موارد پیشین برگشتی با موفقیت تأییدشده.",
-  "flows.actionInput.copilot.process.context.processId.hint": "شناسه یا نام کوتاه فرایند کسب‌وکار در فهرست را وارد کنید.",
+  "flows.actionInput.copilot.process.context.processId.hint":
+    "شناسه یا نام کوتاه فرایند کسب‌وکار در فهرست را وارد کنید.",
   "flows.actionInput.copilot.process.context.processSlug.hint": "نام کوتاه فرایند کسب‌وکار در فهرست را وارد کنید.",
   "flows.actionInput.copilot.process.context.query.hint": "کار یا فرایند مورد تطبیق را به زبان طبیعی شرح دهید.",
   "flows.actionInput.copilot.research.create.apps.hint": "پیش‌فرض جست‌وجو در Drive، تقویم، ایمیل، کارها و مخاطبان است.",
-  "flows.actionInput.copilot.research.create.connectorIds.hint": "می‌توانید شناسه اتصال‌دهنده‌های فضای کار را برای پرس‌وجو مشخص کنید.",
-  "flows.actionInput.copilot.research.create.exportToDoc.hint": "گزارش را به سند تازه‌ای در Drive با مالکیت خودتان صادر کنید.",
-  "flows.actionInput.copilot.research.create.includeConnectors.hint": "پیش‌فرض شامل اتصال‌دهنده‌های در دسترس CRM و کد است.",
+  "flows.actionInput.copilot.research.create.connectorIds.hint":
+    "می‌توانید شناسه اتصال‌دهنده‌های فضای کار را برای پرس‌وجو مشخص کنید.",
+  "flows.actionInput.copilot.research.create.exportToDoc.hint":
+    "گزارش را به سند تازه‌ای در Drive با مالکیت خودتان صادر کنید.",
+  "flows.actionInput.copilot.research.create.includeConnectors.hint":
+    "پیش‌فرض شامل اتصال‌دهنده‌های در دسترس CRM و کد است.",
   "flows.actionInput.copilot.research.create.query.hint": "پرسش یا موضوع پژوهش را وارد کنید.",
-  "flows.actionInput.copilot.research.create.sourceFiles.hint": "فایل‌های Drive مورد نظر را انتخاب کنید. دسترسی خواندن لازم است.",
+  "flows.actionInput.copilot.research.create.sourceFiles.hint":
+    "فایل‌های Drive مورد نظر را انتخاب کنید. دسترسی خواندن لازم است.",
   "flows.actionInput.copilot.research.create.title.hint": "می‌توانید عنوان گزارش پژوهش را تغییر دهید.",
   "flows.actionInput.copilot.research.get.id.hint": "شناسه گزارش پژوهش را وارد کنید.",
   "flows.actionInput.copilot.research.list.limit.hint": "پیش‌فرض بازگرداندن حداکثر ۲۰ گزارش است.",
@@ -1461,29 +1963,45 @@ export default {
   "flows.actionInput.copilot.run.cancel.id.hint": "شناسه برگشتی هنگام شروع اجرا را وارد کنید.",
   "flows.actionInput.copilot.run.read.after.hint": "شماره آخرین رویداد مشاهده‌شده.",
   "flows.actionInput.copilot.run.read.expectedFiles.label": "فایل‌های مورد انتظار",
-  "flows.actionInput.copilot.run.read.expectedFiles.hint": "فایل‌های در دسترس را با تأییدیه‌های ذخیره تطبیق دهید. برای بررسی پیشرفت، این بخش را خالی بگذارید.",
+  "flows.actionInput.copilot.run.read.expectedFiles.hint":
+    "فایل‌های در دسترس را با تأییدیه‌های ذخیره تطبیق دهید. برای بررسی پیشرفت، این بخش را خالی بگذارید.",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "حداقل تعداد موارد",
-  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "تعداد عناصر تخته، اسلایدهای دارای محتوا یا رکوردهای جدول هوشمند. مقدار پیش‌فرض برای تخته و ارائه ۱ است. برای فایل خالی ۰ وارد کنید.",
+  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint":
+    "تعداد عناصر تخته، اسلایدهای دارای محتوا یا رکوردهای جدول هوشمند. مقدار پیش‌فرض برای تخته و ارائه ۱ است. برای فایل خالی ۰ وارد کنید.",
   "flows.actionInput.copilot.run.read.id.hint": "شناسه برگشتی هنگام شروع اجرا را وارد کنید.",
   "flows.actionInput.copilot.run.speak.id.hint": "شناسه برگشتی هنگام شروع اجرا را وارد کنید.",
-  "flows.actionInput.copilot.run.start.attachments.hint": "حداکثر ۱۰ فایل متفاوت، خواندنی و محافظت‌نشده پیوست کنید. تصویرها به مدل بینایی می‌روند و بقیه هنگام نیاز خوانده می‌شوند. با منابع انتخابی، میان‌برهای برنامه، راهنمای راه‌اندازی یا اشاره‌ها قابل ترکیب نیست.",
-  "flows.actionInput.copilot.run.start.businessCalendar.hint": "تقویم کاری قابل خواندن را تعیین کنید. پیش‌فرض تازه‌ترین نسخه است. اگر خالی بماند، روزهای کاری شمرده نمی‌شوند.",
-  "flows.actionInput.copilot.run.start.chatAction.hint": "فقط گفت‌وگو یا رشته رمزگذاری‌نشده انتخابی خوانده می‌شود. می‌توان پیوست‌های خواندنی را هم گنجاند یا فقط پیام‌های خوانده‌نشده‌تان را خلاصه کرد. پاسخی ارسال نمی‌شود.",
-  "flows.actionInput.copilot.run.start.context.adminContext.hint": "صفحه فعلی کنسول مدیریت و اطلاعات هویت، تنظیم، رخداد، هشدار و ردیف‌های انتخابی را وارد کنید.",
-  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint": "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
-  "flows.actionInput.copilot.run.start.context.hint": "محتوای باز را طبق پروتکل زمینه برنامه وارد کنید. سرور آن را دوباره بررسی می‌کند.",
-  "flows.actionInput.copilot.run.start.context.resources.item.type.hint": "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
+  "flows.actionInput.copilot.run.start.attachments.hint":
+    "حداکثر ۱۰ فایل متفاوت، خواندنی و محافظت‌نشده پیوست کنید. تصویرها به مدل بینایی می‌روند و بقیه هنگام نیاز خوانده می‌شوند. با منابع انتخابی، میان‌برهای برنامه، راهنمای راه‌اندازی یا اشاره‌ها قابل ترکیب نیست.",
+  "flows.actionInput.copilot.run.start.businessCalendar.hint":
+    "تقویم کاری قابل خواندن را تعیین کنید. پیش‌فرض تازه‌ترین نسخه است. اگر خالی بماند، روزهای کاری شمرده نمی‌شوند.",
+  "flows.actionInput.copilot.run.start.chatAction.hint":
+    "فقط گفت‌وگو یا رشته رمزگذاری‌نشده انتخابی خوانده می‌شود. می‌توان پیوست‌های خواندنی را هم گنجاند یا فقط پیام‌های خوانده‌نشده‌تان را خلاصه کرد. پاسخی ارسال نمی‌شود.",
+  "flows.actionInput.copilot.run.start.context.adminContext.hint":
+    "صفحه فعلی کنسول مدیریت و اطلاعات هویت، تنظیم، رخداد، هشدار و ردیف‌های انتخابی را وارد کنید.",
+  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint":
+    "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
+  "flows.actionInput.copilot.run.start.context.hint":
+    "محتوای باز را طبق پروتکل زمینه برنامه وارد کنید. سرور آن را دوباره بررسی می‌کند.",
+  "flows.actionInput.copilot.run.start.context.resources.item.type.hint":
+    "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
   "flows.actionInput.copilot.run.start.context.schemaVersion.option.1": "نسخهٔ 1",
   "flows.actionInput.copilot.run.start.context.selection.hint": "محدوده انتخاب را با قالب برنامه مبدأ وارد کنید.",
   "flows.actionInput.copilot.run.start.context.viewState.hint": "محتوای فعلی صفحه را با قالب برنامه مبدأ وارد کنید.",
-  "flows.actionInput.copilot.run.start.docAction.hint": "سند را خلاصه یا بخش انتخابی را ویرایش یا بازنویسی کنید. برای چند مرجع، سندهای بومی خواندنی را به ترتیب مشخص کنید، در Drive از ۲ تا ۲۰ سند. خلاصه درون‌متنی از نسخه تأییدشده تهیه می‌شود و درج آن تأیید جداگانه می‌خواهد.",
-  "flows.actionInput.copilot.run.start.firstDayOfWeek.hint": "آغاز هفته فقط برای این کار، از دوشنبه (۱) تا یکشنبه (۷). پیش‌فرض مطابق تنظیمات منطقه شماست.",
-  "flows.actionInput.copilot.run.start.input.hint": "پیش‌فرض ورودی متنی است. گفتار رونویسی‌شده مانند متن تایپی پردازش می‌شود و فقط منبع آن مشخص می‌شود.",
+  "flows.actionInput.copilot.run.start.docAction.hint":
+    "سند را خلاصه یا بخش انتخابی را ویرایش یا بازنویسی کنید. برای چند مرجع، سندهای بومی خواندنی را به ترتیب مشخص کنید، در Drive از ۲ تا ۲۰ سند. خلاصه درون‌متنی از نسخه تأییدشده تهیه می‌شود و درج آن تأیید جداگانه می‌خواهد.",
+  "flows.actionInput.copilot.run.start.firstDayOfWeek.hint":
+    "آغاز هفته فقط برای این کار، از دوشنبه (۱) تا یکشنبه (۷). پیش‌فرض مطابق تنظیمات منطقه شماست.",
+  "flows.actionInput.copilot.run.start.input.hint":
+    "پیش‌فرض ورودی متنی است. گفتار رونویسی‌شده مانند متن تایپی پردازش می‌شود و فقط منبع آن مشخص می‌شود.",
   "flows.actionInput.copilot.run.start.input.label": "روش ورود",
-  "flows.actionInput.copilot.run.start.language.hint": "برچسب BCP 47 زبان پاسخ را وارد کنید. پیش‌فرض زبان نمایه و سپس زبان پرسش است.",
-  "flows.actionInput.copilot.run.start.mailAction.hint": "فقط خواندن گفت‌وگوی انتخابی یا ذخیره پیش‌نویس پاسخ مجاز است. ارسال و ابزارهای دیگر در دسترس نیستند.",
-  "flows.actionInput.copilot.run.start.pinContext.hint": "برای پرسش‌های بعدی ارجاع‌های تأییدشده این نوبت را نگه دارید و محدوده انتخاب یا وضعیت ویرایشگر را ذخیره نکنید.",
-  "flows.actionInput.copilot.run.start.session.hint": "برای ادامه، شناسه گفت‌وگوی برگشتی قبلی را بدهید. اگر شناسه خالی یا ناموجود باشد گفت‌وگوی تازه‌ای آغاز می‌شود.",
+  "flows.actionInput.copilot.run.start.language.hint":
+    "برچسب BCP 47 زبان پاسخ را وارد کنید. پیش‌فرض زبان نمایه و سپس زبان پرسش است.",
+  "flows.actionInput.copilot.run.start.mailAction.hint":
+    "فقط خواندن گفت‌وگوی انتخابی یا ذخیره پیش‌نویس پاسخ مجاز است. ارسال و ابزارهای دیگر در دسترس نیستند.",
+  "flows.actionInput.copilot.run.start.pinContext.hint":
+    "برای پرسش‌های بعدی ارجاع‌های تأییدشده این نوبت را نگه دارید و محدوده انتخاب یا وضعیت ویرایشگر را ذخیره نکنید.",
+  "flows.actionInput.copilot.run.start.session.hint":
+    "برای ادامه، شناسه گفت‌وگوی برگشتی قبلی را بدهید. اگر شناسه خالی یا ناموجود باشد گفت‌وگوی تازه‌ای آغاز می‌شود.",
   "flows.actionInput.copilot.run.start.starterAction.label": "میان‌بر صفحه",
   "flows.actionInput.copilot.run.start.starterAction.hint": "راهنمایی یا پرس‌وجوی فقط خواندنی برای این صفحه.",
   "flows.actionInput.copilot.run.start.starterAction.option.appHelp": "راهنمای برنامهٔ فعلی",
@@ -1497,72 +2015,99 @@ export default {
   "flows.actionInput.copilot.run.start.starterAction.option.waitingApprovals": "کدام درخواست‌ها منتظر تأیید من هستند؟",
   "flows.actionInput.copilot.run.start.starterAction.option.projectOverview": "پروژه‌های فعال و مهلت‌هایشان را نشان بده",
   "flows.actionInput.copilot.run.start.starterAction.option.adminPage": "تنظیمات این صفحه را توضیح بده.",
-  "flows.actionInput.copilot.run.start.starterAction.option.adminAi": "کدام قابلیت‌های هوش مصنوعی هنوز به مدل نیاز دارند؟",
+  "flows.actionInput.copilot.run.start.starterAction.option.adminAi":
+    "کدام قابلیت‌های هوش مصنوعی هنوز به مدل نیاز دارند؟",
   "flows.actionInput.copilot.run.start.starterAction.option.adminReview": "کدام تنظیمات سازمان را اول بررسی کنم؟",
   "flows.actionInput.copilot.run.start.starterAction.option.summarizeFile": "خلاصه‌سازی این فایل",
   "flows.actionInput.copilot.run.start.sheetAction.option.totalRow": "افزودن ردیف مجموع زیر داده‌ها",
-  "flows.actionInput.office.sheet.write.expectedRevision.hint": "فقط در صورتی بنویسید که نسخهٔ کارپوشه همچنان همان نسخهٔ مشخص‌شده باشد.",
+  "flows.actionInput.office.sheet.write.expectedRevision.hint":
+    "فقط در صورتی بنویسید که نسخهٔ کارپوشه همچنان همان نسخهٔ مشخص‌شده باشد.",
   "flows.actionInput.copilot.run.start.sheetAction.hint": "خلاصهٔ برگهٔ فعال، توضیح محدودهٔ انتخابی یا افزودن ردیف جمع.",
-  "flows.actionInput.copilot.run.start.skills.hint": "شناسه مهارت‌های فعال خودتان را بدهید یا با @ در درخواست به آن‌ها اشاره کنید. بقیه نادیده گرفته می‌شوند.",
-  "flows.actionInput.copilot.run.start.slideAction.hint": "فقط از اسلاید فعلی، عنوان ذخیره‌شده یا کادر متن انتخابی برای خلاصه، پیشنهاد بازنویسی یا یک نکته برای هر بند استفاده کنید. ویرایش مستقیم انجام نمی‌شود.",
-  "flows.actionInput.copilot.run.start.sourceSelection.hint": "برای پرسش خصوصی فقط پروژه‌ها، حساب‌های خارجی و نوع منابع انتخابی فضای کار بررسی می‌شوند. شناسه دقیق automation.connection.operations و knowledge.source.list را به کار ببرید.",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint": "نسخه مجوز نمایش‌داده‌شده هنگام انتخاب حساب را وارد کنید. در صورت تغییر، اقدام رد می‌شود.",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint": "فقط منابع پیوندخورده از این لحظه به بعد را بگنجانید. از مهر زمانی Unix بر حسب میلی‌ثانیه استفاده کنید.",
+  "flows.actionInput.copilot.run.start.skills.hint":
+    "شناسه مهارت‌های فعال خودتان را بدهید یا با @ در درخواست به آن‌ها اشاره کنید. بقیه نادیده گرفته می‌شوند.",
+  "flows.actionInput.copilot.run.start.slideAction.hint":
+    "فقط از اسلاید فعلی، عنوان ذخیره‌شده یا کادر متن انتخابی برای خلاصه، پیشنهاد بازنویسی یا یک نکته برای هر بند استفاده کنید. ویرایش مستقیم انجام نمی‌شود.",
+  "flows.actionInput.copilot.run.start.sourceSelection.hint":
+    "برای پرسش خصوصی فقط پروژه‌ها، حساب‌های خارجی و نوع منابع انتخابی فضای کار بررسی می‌شوند. شناسه دقیق automation.connection.operations و knowledge.source.list را به کار ببرید.",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint":
+    "نسخه مجوز نمایش‌داده‌شده هنگام انتخاب حساب را وارد کنید. در صورت تغییر، اقدام رد می‌شود.",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint":
+    "فقط منابع پیوندخورده از این لحظه به بعد را بگنجانید. از مهر زمانی Unix بر حسب میلی‌ثانیه استفاده کنید.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.label": "پیوند داده‌شده از",
-  "flows.actionInput.copilot.run.start.summarizeAttachment.hint": "فقط یک پیوست را با خوانشگر قالب خودش خلاصه کنید. زمینه برنامه یا میان‌بر دیگری ندهید.",
+  "flows.actionInput.copilot.run.start.summarizeAttachment.hint":
+    "فقط یک پیوست را با خوانشگر قالب خودش خلاصه کنید. زمینه برنامه یا میان‌بر دیگری ندهید.",
   "flows.actionInput.copilot.run.start.timeZone.hint": "منطقه زمانی IANA فقط برای این کار. پیش‌فرض منطقه شماست.",
   "flows.actionInput.copilot.session.list.limit.hint": "پیش‌فرض حداکثر ۳۰ مورد است.",
-  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint": "در نوبت‌های دارای منبع انتخابی فقط درخواست و وضعیت برمی‌گردد. پاسخ فعلی و استنادها جداگانه در دسترس‌اند.",
+  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint":
+    "در نوبت‌های دارای منبع انتخابی فقط درخواست و وضعیت برمی‌گردد. پاسخ فعلی و استنادها جداگانه در دسترس‌اند.",
   "flows.actionInput.copilot.session.read.id.hint": "شناسهٔ گفتگو.",
   "flows.actionInput.copilot.session.remove.id.hint": "شناسهٔ گفتگو.",
-  "flows.actionInput.copilot.skill.roles.role.hint": "می‌توانید بر اساس میزبان جلسه یا نماینده فضا فیلتر کنید. پیش‌فرض هر دو است.",
-  "flows.actionInput.copilot.time.resolve.businessCalendar.hint": "تقویم کاری قابل خواندن را تعیین کنید. پیش‌فرض تازه‌ترین نسخه است. اگر خالی بماند، روزهای کاری شمرده نمی‌شوند.",
-  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint": "آغاز هفته فقط برای این کار، از دوشنبه (۱) تا یکشنبه (۷). پیش‌فرض مطابق تنظیمات منطقه شماست.",
-  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint": "فقط برای این پاسخ، کمترین تعداد روزهای هفته نخست سال را تعیین کنید.",
+  "flows.actionInput.copilot.skill.roles.role.hint":
+    "می‌توانید بر اساس میزبان جلسه یا نماینده فضا فیلتر کنید. پیش‌فرض هر دو است.",
+  "flows.actionInput.copilot.time.resolve.businessCalendar.hint":
+    "تقویم کاری قابل خواندن را تعیین کنید. پیش‌فرض تازه‌ترین نسخه است. اگر خالی بماند، روزهای کاری شمرده نمی‌شوند.",
+  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint":
+    "آغاز هفته فقط برای این کار، از دوشنبه (۱) تا یکشنبه (۷). پیش‌فرض مطابق تنظیمات منطقه شماست.",
+  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint":
+    "فقط برای این پاسخ، کمترین تعداد روزهای هفته نخست سال را تعیین کنید.",
   "flows.actionInput.copilot.time.resolve.text.hint": "متن مورد خواندن، مانند درخواست، را وارد کنید.",
   "flows.actionInput.copilot.time.resolve.timeZone.hint": "منطقه زمانی IANA فقط برای این کار. پیش‌فرض منطقه شماست.",
-  "flows.actionInput.copilot.wake.preview.concurrency.hint": "می‌توانید تعداد کارهای هم‌زمان صف هر سازمان را از ۱ تا ۶۴ تعیین کنید.",
+  "flows.actionInput.copilot.wake.preview.concurrency.hint":
+    "می‌توانید تعداد کارهای هم‌زمان صف هر سازمان را از ۱ تا ۶۴ تعیین کنید.",
   "flows.actionInput.copilot.wake.preview.scope.hint": "دامنه پیش‌نمایش را انتخاب کنید. پیش‌فرض سازمان است.",
   "flows.actionInput.copilot.wake.preview.targetId.hint": "برای دامنه بخش یا گروه، شناسه مربوط لازم است.",
   "flows.actionInput.copilot.wake.preview.wakeMinutes.hint": "فاصله پیشنهادی بیدارسازی پیش‌دستانه از ۱ تا ۱۴۴۰ دقیقه.",
   "flows.actionInput.drive.access.request.id.hint": "شناسه فایل، پوشه یا درایو مشترک را از پیوند بگیرید.",
   "flows.actionInput.drive.access.request.message.hint": "یادداشت کوتاه برای تأییدکننده.",
   "flows.actionInput.drive.access.request.role.hint": "دسترسی درخواستی، پیش‌فرض بیننده.",
-  "flows.actionInput.drive.access.request.targetWorkspace.hint": "شناسه اختیاری سازمان مقصد برای درخواست‌های دسترسی میان‌سازمانی.",
-  "flows.actionInput.drive.ai.organize.apply.confirm.hint": "برای اعمال جابه‌جایی و تغییر برچسب‌های پیش‌نمایش، تأیید لازم است.",
+  "flows.actionInput.drive.access.request.targetWorkspace.hint":
+    "شناسه اختیاری سازمان مقصد برای درخواست‌های دسترسی میان‌سازمانی.",
+  "flows.actionInput.drive.ai.organize.apply.confirm.hint":
+    "برای اعمال جابه‌جایی و تغییر برچسب‌های پیش‌نمایش، تأیید لازم است.",
   "flows.actionInput.drive.ai.organize.apply.planId.hint": "مقدار planId برگشتی از پیش‌نمایش مرتب‌سازی را وارد کنید.",
-  "flows.actionInput.drive.ai.organize.apply.selectedFileIds.hint": "می‌توانید طرح را فقط روی بعضی از فایل‌های پیش‌نمایش اعمال کنید.",
-  "flows.actionInput.drive.ai.organize.preview.folderId.hint": "اگر فایلی انتخاب نشده شناسه پوشه را برای مرتب‌سازی بدهید. null ریشه «درایو من» است.",
+  "flows.actionInput.drive.ai.organize.apply.selectedFileIds.hint":
+    "می‌توانید طرح را فقط روی بعضی از فایل‌های پیش‌نمایش اعمال کنید.",
+  "flows.actionInput.drive.ai.organize.preview.folderId.hint":
+    "اگر فایلی انتخاب نشده شناسه پوشه را برای مرتب‌سازی بدهید. null ریشه «درایو من» است.",
   "flows.actionInput.drive.ai.organize.preview.instructions.hint": "می‌توانید روش دلخواه مرتب‌سازی فایل‌ها را شرح دهید.",
   "flows.actionInput.drive.approval.cancel.id.hint": "شناسه درخواست در انتظار تأیید برای لغو.",
   "flows.actionInput.drive.approval.cancel.reason.hint": "دلیل لغو اختیاری است.",
   "flows.actionInput.drive.approval.decide.comment.hint": "نظر بازبین اختیاری است.",
   "flows.actionInput.drive.approval.decide.decision.hint": "تأیید یا رد را انتخاب کنید.",
-  "flows.actionInput.drive.approval.decide.expectedVersion.hint": "نسخه بررسی‌شده فایل اختیاری است. اگر نسخه جدیدتری باشد، اقدام با خطای تداخل 409 رد می‌شود.",
+  "flows.actionInput.drive.approval.decide.expectedVersion.hint":
+    "نسخه بررسی‌شده فایل اختیاری است. اگر نسخه جدیدتری باشد، اقدام با خطای تداخل 409 رد می‌شود.",
   "flows.actionInput.drive.approval.decide.id.hint": "شناسه درخواست تأیید فایل.",
   "flows.actionInput.drive.approval.decide.stepId.hint": "اگر در چند گام شرکت دارید می‌توانید شناسه گام را بدهید.",
   "flows.actionInput.drive.approval.get.id.hint": "شناسه درخواست تأیید فایل.",
   "flows.actionInput.drive.approval.list.fileId.hint": "سوابق تأیید را بر اساس شناسه فایل فیلتر کنید.",
   "flows.actionInput.drive.approval.list.limit.hint": "حداکثر تعداد درخواست‌های تأیید برگشتی.",
-  "flows.actionInput.drive.approval.list.role.hint": "درخواست‌های ثبت‌شده توسط من، منتظر تصمیم من یا رسیدگی‌شده توسط من را انتخاب کنید.",
+  "flows.actionInput.drive.approval.list.role.hint":
+    "درخواست‌های ثبت‌شده توسط من، منتظر تصمیم من یا رسیدگی‌شده توسط من را انتخاب کنید.",
   "flows.actionInput.drive.approval.list.role.option.awaiting": "در انتظار بررسی من",
   "flows.actionInput.drive.approval.list.role.option.decided": "رسیدگی‌شده توسط من",
   "flows.actionInput.drive.approval.list.role.option.requested": "درخواست‌های من",
   "flows.actionInput.drive.approval.list.status.hint": "فیلتر اختیاری بر اساس وضعیت.",
   "flows.actionInput.drive.approval.request.approvers.hint": "تأییدکنندگان را به ترتیب تأیید وارد کنید.",
-  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint": "برای رئیس بخش یا نقش می‌توانید بخش را مشخص کنید. پیش‌فرض بخش اصلی درخواست‌کننده است.",
+  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint":
+    "برای رئیس بخش یا نقش می‌توانید بخش را مشخص کنید. پیش‌فرض بخش اصلی درخواست‌کننده است.",
   "flows.actionInput.drive.approval.request.approvers.item.email.hint": "برای فرد بیرونی نشانی ایمیل را وارد کنید.",
   "flows.actionInput.drive.approval.request.approvers.item.groupId.hint": "در صورت انتخاب گروه، شناسه آن را وارد کنید.",
-  "flows.actionInput.drive.approval.request.approvers.item.kind.hint": "کاربر، گروه، سرپرست، رئیس بخش، نقش یا فرد بیرونی را انتخاب کنید.",
+  "flows.actionInput.drive.approval.request.approvers.item.kind.hint":
+    "کاربر، گروه، سرپرست، رئیس بخش، نقش یا فرد بیرونی را انتخاب کنید.",
   "flows.actionInput.drive.approval.request.approvers.item.kind.option.manager": "مدیر مستقیم",
-  "flows.actionInput.drive.approval.request.approvers.item.level.hint": "برای سرپرست، سطح سلسله‌مراتب را تعیین کنید. مقدار پیش‌فرض ۱ به معنی سرپرست مستقیم است.",
+  "flows.actionInput.drive.approval.request.approvers.item.level.hint":
+    "برای سرپرست، سطح سلسله‌مراتب را تعیین کنید. مقدار پیش‌فرض ۱ به معنی سرپرست مستقیم است.",
   "flows.actionInput.drive.approval.request.approvers.item.level.label": "سطح مدیر در سلسله‌مراتب",
   "flows.actionInput.drive.approval.request.approvers.item.name.hint": "نام نمایشی اختیاری فرد بیرونی.",
-  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint": "تأیید همه تأییدکنندگان را الزامی کنید. در غیر این صورت تأیید یک نفر کافی است.",
-  "flows.actionInput.drive.approval.request.approvers.item.roleId.hint": "در صورت انتخاب نقش، شناسه نقش سازمانی را بدهید.",
+  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint":
+    "تأیید همه تأییدکنندگان را الزامی کنید. در غیر این صورت تأیید یک نفر کافی است.",
+  "flows.actionInput.drive.approval.request.approvers.item.roleId.hint":
+    "در صورت انتخاب نقش، شناسه نقش سازمانی را بدهید.",
   "flows.actionInput.drive.approval.request.approvers.item.userId.hint": "در صورت انتخاب کاربر، شناسه او را وارد کنید.",
-  "flows.actionInput.drive.approval.request.approvers.itemHint": "کاربر مشخص، گروه، سرپرست مستقیم، رئیس بخش، نقش سازمانی یا ایمیل بیرونی را انتخاب کنید.",
-  "flows.actionInput.drive.approval.request.attachmentIds.hint": "فایل‌های Drive را به‌عنوان مدرک تکمیلی اضافه کنید و فایل ارسالی برای تأیید و نسخه آن را تغییر ندهید.",
+  "flows.actionInput.drive.approval.request.approvers.itemHint":
+    "کاربر مشخص، گروه، سرپرست مستقیم، رئیس بخش، نقش سازمانی یا ایمیل بیرونی را انتخاب کنید.",
+  "flows.actionInput.drive.approval.request.attachmentIds.hint":
+    "فایل‌های Drive را به‌عنوان مدرک تکمیلی اضافه کنید و فایل ارسالی برای تأیید و نسخه آن را تغییر ندهید.",
   "flows.actionInput.drive.approval.request.attachmentIds.label": "شناسه‌های فایل‌های پیوست",
   "flows.actionInput.drive.approval.request.categoryId.hint": "از فهرست دسته‌های کاری تأیید، یک دسته فعال انتخاب کنید.",
   "flows.actionInput.drive.approval.request.categoryId.label": "شناسهٔ دستهٔ کسب‌وکار",
@@ -1570,7 +2115,8 @@ export default {
   "flows.actionInput.drive.approval.request.fileId.hint": "شناسه فایل برای ارسال جهت تأیید.",
   "flows.actionInput.drive.approval.request.lockOnRequest.hint": "فایل را بلافاصله پس از ارسال برای تأیید قفل کنید.",
   "flows.actionInput.drive.approval.request.message.hint": "یادداشت اختیاری برای تأییدکنندگان.",
-  "flows.actionInput.drive.approval.request.mode.hint": "به‌طور پیش‌فرض به همه تأییدکنندگان هم‌زمان اطلاع داده می‌شود. می‌توانید تأیید به‌ترتیب را هم انتخاب کنید.",
+  "flows.actionInput.drive.approval.request.mode.hint":
+    "به‌طور پیش‌فرض به همه تأییدکنندگان هم‌زمان اطلاع داده می‌شود. می‌توانید تأیید به‌ترتیب را هم انتخاب کنید.",
   "flows.actionInput.drive.approval.request.relatedRequestIds.hint": "درخواست‌های تأیید قبلی را پیوند دهید.",
   "flows.actionInput.drive.approval.request.relatedRequestIds.label": "شناسه‌های درخواست‌های تأیید مرتبط",
   "flows.actionInput.drive.draft.copy.id.hint": "شناسه فایل را از فهرست فایل‌ها بگیرید.",
@@ -1578,10 +2124,12 @@ export default {
   "flows.actionInput.drive.draft.discard.id.hint": "شناسه فایل را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.drive.draft.get.id.hint": "شناسه فایل را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.drive.draft.keep.base.hint": "اگر نسخه فایل در آغاز ویرایش را می‌دانید، آن را وارد کنید.",
-  "flows.actionInput.drive.draft.keep.content.hint": "محتوای ویرایشگر را وارد کنید. برای اسناد Office از تصویر لحظه‌ای Univer که ویرایشگر ذخیره کرده استفاده کنید.",
+  "flows.actionInput.drive.draft.keep.content.hint":
+    "محتوای ویرایشگر را وارد کنید. برای اسناد Office از تصویر لحظه‌ای Univer که ویرایشگر ذخیره کرده استفاده کنید.",
   "flows.actionInput.drive.draft.keep.id.hint": "شناسه فایل را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.drive.draft.keep.preview.hint": "چند خط از متن را برای نمایش روی کارت برگزینید.",
-  "flows.actionInput.drive.draft.keep.reason.hint": "دلیل پیش‌فرض به‌روز شدن فایل است. می‌توانید خطای مکرر در ذخیره را هم انتخاب کنید.",
+  "flows.actionInput.drive.draft.keep.reason.hint":
+    "دلیل پیش‌فرض به‌روز شدن فایل است. می‌توانید خطای مکرر در ذخیره را هم انتخاب کنید.",
   "flows.actionInput.drive.draft.keep.reason.option.conflict": "تداخل نسخه‌ها",
   "flows.actionInput.drive.draft.keep.reason.option.failed": "ذخیره ناموفق بود",
   "flows.actionInput.drive.draft.list.id.hint": "فقط پیش‌نویس این فایل را نشان دهید.",
@@ -1590,7 +2138,8 @@ export default {
   "flows.actionInput.drive.file.access.check.recipients.hint": "افراد و گروه‌هایی که فایل‌ها را خواهند دید.",
   "flows.actionInput.drive.file.access.check.recipients.item.id.hint": "شناسه کاربر یا گروه را وارد کنید.",
   "flows.actionInput.drive.file.access.check.recipients.item.kind.hint": "کاربر یا گروه را انتخاب کنید.",
-  "flows.actionInput.drive.file.copy.expectedKind.hint": "هنگام تأیید رونوشت، نوع فایل مبدأ باید با این مقدار یکسان باشد.",
+  "flows.actionInput.drive.file.copy.expectedKind.hint":
+    "هنگام تأیید رونوشت، نوع فایل مبدأ باید با این مقدار یکسان باشد.",
   "flows.actionInput.drive.file.copy.id.hint": "شناسه فایلی که باید کپی شود.",
   "flows.actionInput.drive.file.copy.name.hint": "به‌طور پیش‌فرض نشان رونوشت به ابتدای نام فایل اصلی افزوده می‌شود.",
   "flows.actionInput.drive.file.label.list.id.hint": "شناسه فایل یا پوشه در Drive.",
@@ -1598,16 +2147,20 @@ export default {
   "flows.actionInput.drive.file.label.remove.labelId.hint": "شناسه تعریف برچسب طبقه‌بندی که باید برداشته شود.",
   "flows.actionInput.drive.file.label.set.id.hint": "شناسه فایل یا پوشه در Drive.",
   "flows.actionInput.drive.file.label.set.labelId.hint": "شناسه تعریف برچسب طبقه‌بندی فعال.",
-  "flows.actionInput.drive.file.label.set.values.hint": "مقادیر را با شناسه‌های فیلدهای تعریف‌شده به‌عنوان کلید وارد کنید.",
+  "flows.actionInput.drive.file.label.set.values.hint":
+    "مقادیر را با شناسه‌های فیلدهای تعریف‌شده به‌عنوان کلید وارد کنید.",
   "flows.actionInput.drive.file.list.folder.hint": "فقط فایل‌هایی را فهرست کنید که مستقیماً در این پوشه هستند.",
-  "flows.actionInput.drive.file.list.ids.hint": "فقط این فایل‌ها را بخوانید، به‌جز آن‌هایی که نمی‌توانید ببینید یا در سطل زباله هستند.",
+  "flows.actionInput.drive.file.list.ids.hint":
+    "فقط این فایل‌ها را بخوانید، به‌جز آن‌هایی که نمی‌توانید ببینید یا در سطل زباله هستند.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "شناسه فیلد تعریف‌شده در برچسب.",
-  "flows.actionInput.drive.file.list.labelField.hint": "همراه شناسه برچسب برای فیلتر کردن بر اساس مقدار دقیق فیلد استفاده کنید.",
+  "flows.actionInput.drive.file.list.labelField.hint":
+    "همراه شناسه برچسب برای فیلتر کردن بر اساس مقدار دقیق فیلد استفاده کنید.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "نوع و مقدار فیلد باید دقیقاً مطابقت داشته باشند.",
   "flows.actionInput.drive.file.list.labelId.hint": "فایل‌ها را بر اساس شناسه برچسب طبقه‌بندی فیلتر کنید.",
   "flows.actionInput.drive.file.lock.id.hint": "شناسه فایلی که باید قفل شود.",
   "flows.actionInput.drive.file.lock.reason.hint": "می‌توانید دلیل قفل کردن را بنویسید.",
-  "flows.actionInput.drive.file.move.batch.folder.hint": "شناسه پوشه یا درایو مشترک مقصد، یا null برای ریشه «فایل‌های من».",
+  "flows.actionInput.drive.file.move.batch.folder.hint":
+    "شناسه پوشه یا درایو مشترک مقصد، یا null برای ریشه «فایل‌های من».",
   "flows.actionInput.drive.file.part.fromimage.id.hint": "شناسه فایل یا پوشه را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.drive.file.part.fromimage.source.hint": "شناسه فایل یا پوشه را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.drive.file.part.get.id.hint": "شناسه فایل را از فهرست فایل‌ها بگیرید.",
@@ -1619,34 +2172,46 @@ export default {
   "flows.actionInput.drive.file.part.put.mediaType.hint": "نوع رسانه محتوا را وارد کنید.",
   "flows.actionInput.drive.file.read.id.hint": "شناسه فایل یا پوشه را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.drive.file.restore.id.hint": "شناسه فایل یا پوشه داخل سطل زباله را وارد کنید.",
-  "flows.actionInput.drive.file.search.collation.hint": "برچسب زبان مرتب‌سازی، مانند zh-CN، را وارد کنید. پیش‌فرض، زبان رابط کاربری است.",
+  "flows.actionInput.drive.file.search.collation.hint":
+    "برچسب زبان مرتب‌سازی، مانند zh-CN، را وارد کنید. پیش‌فرض، زبان رابط کاربری است.",
   "flows.actionInput.drive.file.search.collation.label": "زبان مرتب‌سازی",
   "flows.actionInput.drive.file.search.cursor.hint": "مقدار nextCursor صفحه قبل را بدون تغییر وارد کنید.",
-  "flows.actionInput.drive.file.search.folder.hint": "شناسه پوشه یا درایو مشترک را وارد کنید. null یعنی ریشه و حذف این گزینه یعنی جست‌وجو در همه‌جا.",
+  "flows.actionInput.drive.file.search.folder.hint":
+    "شناسه پوشه یا درایو مشترک را وارد کنید. null یعنی ریشه و حذف این گزینه یعنی جست‌وجو در همه‌جا.",
   "flows.actionInput.drive.file.search.labelField.fieldId.hint": "شناسه فیلد تعریف‌شده در برچسب.",
-  "flows.actionInput.drive.file.search.labelField.hint": "همراه شناسه برچسب برای فیلتر کردن بر اساس مقدار دقیق فیلد استفاده کنید.",
+  "flows.actionInput.drive.file.search.labelField.hint":
+    "همراه شناسه برچسب برای فیلتر کردن بر اساس مقدار دقیق فیلد استفاده کنید.",
   "flows.actionInput.drive.file.search.labelField.value.hint": "نوع و مقدار فیلد باید دقیقاً مطابقت داشته باشند.",
   "flows.actionInput.drive.file.search.labelId.hint": "فقط فایل‌های دارای برچسب طبقه‌بندی مشخص‌شده سازمان را برگردانید.",
-  "flows.actionInput.drive.file.search.language.hint": "زبان جست‌وجو وقتی از روی خط قابل تشخیص نیست. پیش‌فرض، زبان رابط کاربری است.",
+  "flows.actionInput.drive.file.search.language.hint":
+    "زبان جست‌وجو وقتی از روی خط قابل تشخیص نیست. پیش‌فرض، زبان رابط کاربری است.",
   "flows.actionInput.drive.file.search.limit.hint": "حداکثر تعداد فایل‌های بازگشتی، به‌طور پیش‌فرض 100.",
-  "flows.actionInput.drive.file.search.location.hint": "«فایل‌های من»، «هم‌رسانی‌شده با من» یا «درایوهای مشترک» را انتخاب کنید.",
+  "flows.actionInput.drive.file.search.location.hint":
+    "«فایل‌های من»، «هم‌رسانی‌شده با من» یا «درایوهای مشترک» را انتخاب کنید.",
   "flows.actionInput.drive.file.search.location.label": "محدودهٔ جستجو",
-  "flows.actionInput.drive.file.search.modifiedAfter.hint": "در این روز یا پس از آن در منطقه زمانی مشخص‌شده تغییر کرده‌اند، با قالب YYYY-MM-DD.",
-  "flows.actionInput.drive.file.search.modifiedBefore.hint": "پیش از این روز در منطقه زمانی مشخص‌شده تغییر کرده‌اند، با قالب YYYY-MM-DD.",
+  "flows.actionInput.drive.file.search.modifiedAfter.hint":
+    "در این روز یا پس از آن در منطقه زمانی مشخص‌شده تغییر کرده‌اند، با قالب YYYY-MM-DD.",
+  "flows.actionInput.drive.file.search.modifiedBefore.hint":
+    "پیش از این روز در منطقه زمانی مشخص‌شده تغییر کرده‌اند، با قالب YYYY-MM-DD.",
   "flows.actionInput.drive.file.search.notOwner.hint": "فایل‌های مالک مشخص‌شده را مستثنا کنید.",
   "flows.actionInput.drive.file.search.order.hint": "به‌طور پیش‌فرض نام‌ها صعودی و تغییرات از جدید به قدیم مرتب می‌شوند.",
   "flows.actionInput.drive.file.search.order.label": "ترتیب مرتب‌سازی",
   "flows.actionInput.drive.file.search.owner.hint": "شناسه مالک یا me را برای خودتان وارد کنید.",
-  "flows.actionInput.drive.file.search.q.hint": "کلیدواژه‌های نام را وارد کنید و عبارت‌ها را در گیومه دوتایی بگذارید. از فیلترهایی مانند type:، owner:، after:، before:، is:، in:، title:، label: و تاریخ با قالب YYYY-MM-DD استفاده کنید. فیلترهای ناشناخته مانند متن عادی جست‌وجو می‌شوند.",
+  "flows.actionInput.drive.file.search.q.hint":
+    "کلیدواژه‌های نام را وارد کنید و عبارت‌ها را در گیومه دوتایی بگذارید. از فیلترهایی مانند type:، owner:، after:، before:، is:، in:، title:، label: و تاریخ با قالب YYYY-MM-DD استفاده کنید. فیلترهای ناشناخته مانند متن عادی جست‌وجو می‌شوند.",
   "flows.actionInput.drive.file.search.q.label": "عبارت جستجو",
   "flows.actionInput.drive.file.search.query.hint": "بر اساس نام جست‌وجو کنید. برای نمایش همه فایل‌ها خالی بگذارید.",
   "flows.actionInput.drive.file.search.query.label": "معیارهای جستجو",
   "flows.actionInput.drive.file.search.sort.hint": "مرتب‌سازی پیش‌فرض بر اساس نام است.",
-  "flows.actionInput.drive.file.search.source.hint": "فقط فایل‌هایی را جست‌وجو کنید که سابقه ارسالشان را در برنامه مشخص‌شده می‌بینید.",
+  "flows.actionInput.drive.file.search.source.hint":
+    "فقط فایل‌هایی را جست‌وجو کنید که سابقه ارسالشان را در برنامه مشخص‌شده می‌بینید.",
   "flows.actionInput.drive.file.search.starred.hint": "فقط فایل‌هایی را برگردانید که خودتان ستاره‌دار کرده‌اید.",
-  "flows.actionInput.drive.file.search.timeZone.hint": "از منطقه زمانی IANA استفاده کنید. پیش‌فرض، منطقه زمانی شما و در صورت نبود آن UTC است.",
-  "flows.actionInput.drive.file.search.trashed.hint": "فقط فایل‌های سطل زباله را نشان دهید. این فایل‌ها به‌طور پیش‌فرض مستثنا هستند.",
-  "flows.actionInput.drive.file.search.type.hint": "بر اساس نوع فیلتر کنید. نوع فایل بارگذاری‌شده را ویرایشگری تعیین می‌کند که آن را باز می‌کند. مثلاً XLSX صفحه‌گسترده است.",
+  "flows.actionInput.drive.file.search.timeZone.hint":
+    "از منطقه زمانی IANA استفاده کنید. پیش‌فرض، منطقه زمانی شما و در صورت نبود آن UTC است.",
+  "flows.actionInput.drive.file.search.trashed.hint":
+    "فقط فایل‌های سطل زباله را نشان دهید. این فایل‌ها به‌طور پیش‌فرض مستثنا هستند.",
+  "flows.actionInput.drive.file.search.type.hint":
+    "بر اساس نوع فیلتر کنید. نوع فایل بارگذاری‌شده را ویرایشگری تعیین می‌کند که آن را باز می‌کند. مثلاً XLSX صفحه‌گسترده است.",
   "flows.actionInput.drive.file.sent.list.id.hint": "شناسه فایل را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.drive.file.space.free.id.hint": "شناسه فایل را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.drive.file.space.get.id.hint": "شناسه فایل را از فهرست فایل‌ها بگیرید.",
@@ -1658,13 +2223,15 @@ export default {
   "flows.actionInput.drive.file.update.name.hint": "نام جدید را وارد کنید.",
   "flows.actionInput.drive.file.update.starred.hint": "مشخص کنید که ستاره‌دار شود یا نه.",
   "flows.actionInput.drive.file.versions.id.hint": "شناسه فایل در Drive.",
-  "flows.actionInput.drive.folder.create.folder.hint": "شناسه پوشه یا درایو مشترک مقصد را وارد کنید. برای ایجاد در بالاترین سطح خالی بگذارید.",
+  "flows.actionInput.drive.folder.create.folder.hint":
+    "شناسه پوشه یا درایو مشترک مقصد را وارد کنید. برای ایجاد در بالاترین سطح خالی بگذارید.",
   "flows.actionInput.drive.folder.create.folder.label": "محل ذخیره",
   "flows.actionInput.drive.folder.create.name.hint": "برای مورد جدید نامی انتخاب کنید.",
   "flows.actionInput.drive.folder.create.name.label": "نام",
   "flows.actionInput.drive.folder.create.project.hint": "با انتخاب «بله» یک درایو مشترک در بالاترین سطح ایجاد می‌شود.",
   "flows.actionInput.drive.folder.create.project.label": "ایجاد درایو مشترک",
-  "flows.actionInput.drive.label.definition.list.includeArchived.hint": "به‌طور پیش‌فرض تعریف‌های بایگانی‌شده برچسب‌ها لحاظ نمی‌شوند.",
+  "flows.actionInput.drive.label.definition.list.includeArchived.hint":
+    "به‌طور پیش‌فرض تعریف‌های بایگانی‌شده برچسب‌ها لحاظ نمی‌شوند.",
   "flows.actionInput.drive.pdf.ask.id.hint": "شناسه فایل PDF در Drive.",
   "flows.actionInput.drive.pdf.ask.language.hint": "می‌توانید برچسب BCP 47 زبان پاسخ را وارد کنید.",
   "flows.actionInput.drive.pdf.ask.mode.hint": "پاسخ به پرسش یا تولید خلاصه را انتخاب کنید.",
@@ -1673,10 +2240,13 @@ export default {
   "flows.actionInput.drive.pdf.read.maxPages.hint": "به‌طور پیش‌فرض حداکثر 200 صفحه خوانده می‌شود.",
   "flows.actionInput.drive.pdf.spoken.folder.hint": "هنگام ذخیره در Drive می‌توانید پوشه مقصد را مشخص کنید.",
   "flows.actionInput.drive.pdf.spoken.id.hint": "شناسه فایل PDF در Drive.",
-  "flows.actionInput.drive.pdf.spoken.saveToDrive.hint": "خلاصه صوتی را در پوشه PDF یا اگر فقط‌خواندنی است در «درایو من» ذخیره کنید.",
-  "flows.actionInput.drive.source.browse.folder.hint": "مسیر پوشه مبدأ، مانند Reports/2026، را وارد کنید. پیش‌فرض، پوشه ریشه در دسترس شماست.",
+  "flows.actionInput.drive.pdf.spoken.saveToDrive.hint":
+    "خلاصه صوتی را در پوشه PDF یا اگر فقط‌خواندنی است در «درایو من» ذخیره کنید.",
+  "flows.actionInput.drive.source.browse.folder.hint":
+    "مسیر پوشه مبدأ، مانند Reports/2026، را وارد کنید. پیش‌فرض، پوشه ریشه در دسترس شماست.",
   "flows.actionInput.drive.source.browse.provider.hint": "شناسه Nextcloud را از فهرست منابع وارد کنید (nextcloud).",
-  "flows.actionInput.drive.source.mount.openWith.hint": "ویرایشگر باز کردن فایل به‌صورت فقط‌خواندنی را انتخاب کنید. فایل به‌طور پیش‌فرض مانند یک فایل بارگذاری‌شده عادی نمایش داده می‌شود.",
+  "flows.actionInput.drive.source.mount.openWith.hint":
+    "ویرایشگر باز کردن فایل به‌صورت فقط‌خواندنی را انتخاب کنید. فایل به‌طور پیش‌فرض مانند یک فایل بارگذاری‌شده عادی نمایش داده می‌شود.",
   "flows.actionInput.drive.source.mount.path.hint": "مسیر فایل برگردانده‌شده هنگام مرور منبع را وارد کنید.",
   "flows.actionInput.drive.source.mount.provider.hint": "شناسه Nextcloud را از فهرست منابع وارد کنید (nextcloud).",
   "flows.actionInput.drive.source.unmount.id.hint": "شناسه فایل متصل‌شده را از فهرست فایل‌ها بگیرید.",
@@ -1685,203 +2255,324 @@ export default {
   "flows.actionInput.forms.ai.draft.language.hint": "می‌توانید برچسب زبان مقصد، مانند zh-CN، را وارد کنید.",
   "flows.actionInput.forms.ai.draft.prompt.hint": "فرم یا آزمونی را که می‌خواهید پیش‌نویس آن تهیه شود شرح دهید.",
   "flows.actionInput.forms.ai.draft.quiz.hint": "آزمونی قابل نمره‌دهی با بارم و کلید پاسخ‌ها ایجاد کنید.",
-  "flows.actionInput.forms.ai.suggest.formId.hint": "شناسه فرمی را وارد کنید که برای آن پیشنهاد پرسش یا گزینه می‌خواهید.",
+  "flows.actionInput.forms.ai.suggest.formId.hint":
+    "شناسه فرمی را وارد کنید که برای آن پیشنهاد پرسش یا گزینه می‌خواهید.",
   "flows.actionInput.forms.ai.suggest.goal.hint": "می‌توانید هدف یا مخاطبان پرسش‌های تکمیلی را شرح دهید.",
-  "flows.actionInput.forms.ai.suggest.questionId.hint": "شناسه پرسش تک‌گزینه‌ای، چندگزینه‌ای یا فهرست کشویی را وارد کنید تا فقط گزینه‌های جدید پیشنهاد شوند و پرسش جدیدی ایجاد نشود.",
+  "flows.actionInput.forms.ai.suggest.questionId.hint":
+    "شناسه پرسش تک‌گزینه‌ای، چندگزینه‌ای یا فهرست کشویی را وارد کنید تا فقط گزینه‌های جدید پیشنهاد شوند و پرسش جدیدی ایجاد نشود.",
   "flows.actionInput.forms.ai.summarize.formId.hint": "شناسه فرمی را وارد کنید که پاسخ‌هایش باید خلاصه شوند.",
-  "flows.actionInput.forms.form.create.baseFileId.hint": "می‌توانید شناسه فایل جدول هوشمند موجود را برای پیوند وارد کنید.",
+  "flows.actionInput.forms.form.create.baseFileId.hint":
+    "می‌توانید شناسه فایل جدول هوشمند موجود را برای پیوند وارد کنید.",
   "flows.actionInput.forms.form.create.description.hint": "می‌توانید توضیحی درباره فرم برای پاسخ‌دهندگان وارد کنید.",
   "flows.actionInput.forms.form.create.folder.hint": "می‌توانید پوشه ایجاد فرم و جدول هوشمند پیوندشده را مشخص کنید.",
-  "flows.actionInput.forms.form.create.fromAiDraft.hint": "هنگام ایجاد فرم از پیش‌نویس پذیرفته‌شده هوش مصنوعی، استفاده از کمک آن را ثبت کنید.",
+  "flows.actionInput.forms.form.create.fromAiDraft.hint":
+    "هنگام ایجاد فرم از پیش‌نویس پذیرفته‌شده هوش مصنوعی، استفاده از کمک آن را ثبت کنید.",
   "flows.actionInput.forms.form.create.fromAiDraft.label": "ایجاد از پیش‌نویس هوش مصنوعی",
-  "flows.actionInput.forms.form.create.postSubmit.hint": "می‌توانید پیام تأیید ارسال، فرستادن رونوشت پاسخ‌ها و اجازه ارسال دوباره را تنظیم کنید.",
-  "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "مشخص کنید که پاسخ‌های جدید پذیرفته شوند یا نه.",
-  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint": "به پاسخ‌دهندگان واردشده اجازه دهید پیش از بسته شدن فرم یا قفل شدن نمره‌ها پاسخ خود را ویرایش کنند.",
-  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint": "اعضای واردشده ناشناس پاسخ می‌دهند. HMAC-SHA256 از ارسال تکراری جلوگیری می‌کند.",
-  "flows.actionInput.forms.form.create.publishing.audience.departments.hint": "اگر بخش‌ها را انتخاب می‌کنید، بخش‌های هدف را مشخص کنید.",
-  "flows.actionInput.forms.form.create.publishing.audience.groupIds.hint": "هنگام انتخاب گروه‌ها شناسهٔ آن‌ها را وارد کنید.",
-  "flows.actionInput.forms.form.create.publishing.audience.kind.hint": "سازمان، کاربران، گروه‌ها، نقش‌های سازمانی، بخش‌ها یا دسترسی عمومی را انتخاب کنید.",
-  "flows.actionInput.forms.form.create.publishing.audience.orgRoleIds.hint": "اگر نقش‌های سازمانی را انتخاب می‌کنید، شناسه نقش‌های شغلی را وارد کنید.",
-  "flows.actionInput.forms.form.create.publishing.audience.userIds.hint": "اگر کاربران را انتخاب می‌کنید، شناسه اعضا را وارد کنید.",
-  "flows.actionInput.forms.form.create.publishing.closingAt.hint": "مهر زمانی Unix بر حسب میلی‌ثانیه برای بستن خودکار فرم و قفل کردن رکوردها.",
-  "flows.actionInput.forms.form.create.publishing.collectIdentity.hint": "هویت تأییدشده، ورود اطلاعات توسط پاسخ‌دهنده یا عدم جمع‌آوری را انتخاب کنید.",
-  "flows.actionInput.forms.form.create.publishing.limitOneResponse.hint": "هر نفر فقط یک بار می‌تواند پاسخ دهد. ورود الزامی است.",
-  "flows.actionInput.forms.form.create.publishing.maxResponses.hint": "با رسیدن به این تعداد پاسخ، جمع‌آوری را متوقف کنید.",
-  "flows.actionInput.forms.form.create.publishing.notifyOwners.hint": "با دریافت هر پاسخ جدید، در فضای کاری به مالک فرم اعلان بفرستید.",
-  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint": "شناسه پرسش‌های نمایانی را که مجازند در پیوندهای ازپیش‌پرشده باشند مشخص کنید.",
-  "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint": "ترتیب پرسش‌ها را برای هر پاسخ‌دهنده تصادفی کنید.",
-  "flows.actionInput.forms.form.create.questions.hint": "می‌توانید پرسش‌ها را از میان 19 نوع پشتیبانی‌شده از پیش تنظیم کنید.",
-  "flows.actionInput.forms.form.create.questions.item.allowOther.hint": "انتخاب «سایر» و نوشتن متن دلخواه را مجاز کنید.",
-  "flows.actionInput.forms.form.create.questions.item.attachments.hint": "شناسه و نام فایل Drive را وارد کنید. پیوست کردن فایل مجوزهای هم‌رسانی آن را تغییر نمی‌دهد.",
-  "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint": "شناسه فیلد پیوندشده جدول هوشمند را وارد کنید.",
-  "flows.actionInput.forms.form.create.questions.item.currencyCode.hint": "برای پرسش‌های پولی از کد ارز ISO با 3 حرف استفاده کنید.",
+  "flows.actionInput.forms.form.create.postSubmit.hint":
+    "می‌توانید پیام تأیید ارسال، فرستادن رونوشت پاسخ‌ها و اجازه ارسال دوباره را تنظیم کنید.",
+  "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint":
+    "مشخص کنید که پاسخ‌های جدید پذیرفته شوند یا نه.",
+  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint":
+    "به پاسخ‌دهندگان واردشده اجازه دهید پیش از بسته شدن فرم یا قفل شدن نمره‌ها پاسخ خود را ویرایش کنند.",
+  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint":
+    "اعضای واردشده ناشناس پاسخ می‌دهند. HMAC-SHA256 از ارسال تکراری جلوگیری می‌کند.",
+  "flows.actionInput.forms.form.create.publishing.audience.departments.hint":
+    "اگر بخش‌ها را انتخاب می‌کنید، بخش‌های هدف را مشخص کنید.",
+  "flows.actionInput.forms.form.create.publishing.audience.groupIds.hint":
+    "هنگام انتخاب گروه‌ها شناسهٔ آن‌ها را وارد کنید.",
+  "flows.actionInput.forms.form.create.publishing.audience.kind.hint":
+    "سازمان، کاربران، گروه‌ها، نقش‌های سازمانی، بخش‌ها یا دسترسی عمومی را انتخاب کنید.",
+  "flows.actionInput.forms.form.create.publishing.audience.orgRoleIds.hint":
+    "اگر نقش‌های سازمانی را انتخاب می‌کنید، شناسه نقش‌های شغلی را وارد کنید.",
+  "flows.actionInput.forms.form.create.publishing.audience.userIds.hint":
+    "اگر کاربران را انتخاب می‌کنید، شناسه اعضا را وارد کنید.",
+  "flows.actionInput.forms.form.create.publishing.closingAt.hint":
+    "مهر زمانی Unix بر حسب میلی‌ثانیه برای بستن خودکار فرم و قفل کردن رکوردها.",
+  "flows.actionInput.forms.form.create.publishing.collectIdentity.hint":
+    "هویت تأییدشده، ورود اطلاعات توسط پاسخ‌دهنده یا عدم جمع‌آوری را انتخاب کنید.",
+  "flows.actionInput.forms.form.create.publishing.limitOneResponse.hint":
+    "هر نفر فقط یک بار می‌تواند پاسخ دهد. ورود الزامی است.",
+  "flows.actionInput.forms.form.create.publishing.maxResponses.hint":
+    "با رسیدن به این تعداد پاسخ، جمع‌آوری را متوقف کنید.",
+  "flows.actionInput.forms.form.create.publishing.notifyOwners.hint":
+    "با دریافت هر پاسخ جدید، در فضای کاری به مالک فرم اعلان بفرستید.",
+  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint":
+    "شناسه پرسش‌های نمایانی را که مجازند در پیوندهای ازپیش‌پرشده باشند مشخص کنید.",
+  "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint":
+    "ترتیب پرسش‌ها را برای هر پاسخ‌دهنده تصادفی کنید.",
+  "flows.actionInput.forms.form.create.questions.hint":
+    "می‌توانید پرسش‌ها را از میان 19 نوع پشتیبانی‌شده از پیش تنظیم کنید.",
+  "flows.actionInput.forms.form.create.questions.item.allowOther.hint":
+    "انتخاب «سایر» و نوشتن متن دلخواه را مجاز کنید.",
+  "flows.actionInput.forms.form.create.questions.item.attachments.hint":
+    "شناسه و نام فایل Drive را وارد کنید. پیوست کردن فایل مجوزهای هم‌رسانی آن را تغییر نمی‌دهد.",
+  "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint":
+    "شناسه فیلد پیوندشده جدول هوشمند را وارد کنید.",
+  "flows.actionInput.forms.form.create.questions.item.currencyCode.hint":
+    "برای پرسش‌های پولی از کد ارز ISO با 3 حرف استفاده کنید.",
   "flows.actionInput.forms.form.create.questions.item.description.hint": "می‌توانید متن راهنما اضافه کنید.",
-  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint": "قالب توضیح را خط‌به‌خط تنظیم کنید. می‌توانید از فهرست شماره‌دار یا نشانه‌دار استفاده کنید.",
-  "flows.actionInput.forms.form.create.questions.item.gridColumns.hint": "ستون‌های جدول انتخاب تکی یا چندگانه را وارد کنید.",
-  "flows.actionInput.forms.form.create.questions.item.gridRows.hint": "ردیف‌های جدول انتخاب تکی یا چندگانه را وارد کنید.",
+  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint":
+    "قالب توضیح را خط‌به‌خط تنظیم کنید. می‌توانید از فهرست شماره‌دار یا نشانه‌دار استفاده کنید.",
+  "flows.actionInput.forms.form.create.questions.item.gridColumns.hint":
+    "ستون‌های جدول انتخاب تکی یا چندگانه را وارد کنید.",
+  "flows.actionInput.forms.form.create.questions.item.gridRows.hint":
+    "ردیف‌های جدول انتخاب تکی یا چندگانه را وارد کنید.",
   "flows.actionInput.forms.form.create.questions.item.id.hint": "شناسه ثابت پرسش را وارد کنید.",
-  "flows.actionInput.forms.form.create.questions.item.image.hint": "متن جایگزین تصویر پرسش و نشانی HTTP(S) یا نشانی داده تصویر پیکسلی را وارد کنید. قالب تصویر گزینه‌ها نیز همین است.",
-  "flows.actionInput.forms.form.create.questions.item.includeTime.hint": "مشخص کنید که پرسش تاریخ شامل ساعت باشد یا نه.",
+  "flows.actionInput.forms.form.create.questions.item.image.hint":
+    "متن جایگزین تصویر پرسش و نشانی HTTP(S) یا نشانی داده تصویر پیکسلی را وارد کنید. قالب تصویر گزینه‌ها نیز همین است.",
+  "flows.actionInput.forms.form.create.questions.item.includeTime.hint":
+    "مشخص کنید که پرسش تاریخ شامل ساعت باشد یا نه.",
   "flows.actionInput.forms.form.create.questions.item.includeYear.hint": "مشخص کنید که پرسش تاریخ شامل سال باشد یا نه.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint": "شناسه ستونی که مبلغ هر ردیف را پس از محاسبه دوباره در سرور دریافت می‌کند.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemColumns.hint": "ستون‌های پرسش از نوع جدول اقلام را تعریف کنید.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint":
+    "شناسه ستونی که مبلغ هر ردیف را پس از محاسبه دوباره در سرور دریافت می‌کند.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemColumns.hint":
+    "ستون‌های پرسش از نوع جدول اقلام را تعریف کنید.",
   "flows.actionInput.forms.form.create.questions.item.lineItemCurrency.hint": "کد ارز برای مجموع اقلام.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemQuantityColumn.hint": "شناسه ستون تعداد برای محاسبه مبلغ ردیف.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemUnitPriceColumn.hint": "شناسه ستون قیمت واحد برای محاسبه مبلغ ردیف.",
-  "flows.actionInput.forms.form.create.questions.item.linkedField.hint": "فیلد موجود را پیوند دهید و نام، نوع و گزینه‌های ستون را بدون تغییر نگه دارید.",
-  "flows.actionInput.forms.form.create.questions.item.options.hint": "گزینه‌های پرسش تک‌گزینه‌ای، چندگزینه‌ای یا فهرست کشویی را وارد کنید.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemQuantityColumn.hint":
+    "شناسه ستون تعداد برای محاسبه مبلغ ردیف.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemUnitPriceColumn.hint":
+    "شناسه ستون قیمت واحد برای محاسبه مبلغ ردیف.",
+  "flows.actionInput.forms.form.create.questions.item.linkedField.hint":
+    "فیلد موجود را پیوند دهید و نام، نوع و گزینه‌های ستون را بدون تغییر نگه دارید.",
+  "flows.actionInput.forms.form.create.questions.item.options.hint":
+    "گزینه‌های پرسش تک‌گزینه‌ای، چندگزینه‌ای یا فهرست کشویی را وارد کنید.",
   "flows.actionInput.forms.form.create.questions.item.order.hint": "ترتیب نمایش در بخش را تنظیم کنید.",
-  "flows.actionInput.forms.form.create.questions.item.quiz.hint": "بارم، پاسخ‌های درست، بازخورد و گزینه نمره‌دهی دستی را تنظیم کنید.",
+  "flows.actionInput.forms.form.create.questions.item.quiz.hint":
+    "بارم، پاسخ‌های درست، بازخورد و گزینه نمره‌دهی دستی را تنظیم کنید.",
   "flows.actionInput.forms.form.create.questions.item.ratingIcon.hint": "نماد امتیازدهی را انتخاب کنید.",
   "flows.actionInput.forms.form.create.questions.item.ratingMax.hint": "حداکثر پیش‌فرض 5 ستاره است.",
-  "flows.actionInput.forms.form.create.questions.item.required.hint": "مشخص کنید که با رسیدن به این بخش پاسخ به پرسش الزامی باشد یا نه.",
+  "flows.actionInput.forms.form.create.questions.item.required.hint":
+    "مشخص کنید که با رسیدن به این بخش پاسخ به پرسش الزامی باشد یا نه.",
   "flows.actionInput.forms.form.create.questions.item.scaleMax.hint": "حد بالای مقیاس خطی را تنظیم کنید.",
   "flows.actionInput.forms.form.create.questions.item.scaleMaxLabel.hint": "برچسب بیشترین مقدار مقیاس را وارد کنید.",
   "flows.actionInput.forms.form.create.questions.item.scaleMin.hint": "حد پایین مقیاس خطی را تنظیم کنید.",
   "flows.actionInput.forms.form.create.questions.item.scaleMinLabel.hint": "برچسب کمترین مقدار مقیاس را وارد کنید.",
   "flows.actionInput.forms.form.create.questions.item.sectionId.hint": "شناسه بخش حاوی پرسش.",
-  "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint": "مشخص کنید که ترتیب گزینه‌ها برای پاسخ‌دهندگان تصادفی باشد یا نه.",
+  "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint":
+    "مشخص کنید که ترتیب گزینه‌ها برای پاسخ‌دهندگان تصادفی باشد یا نه.",
   "flows.actionInput.forms.form.create.questions.item.title.hint": "متن پرسش را وارد کنید.",
-  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint": "در هر سطر، موقعیت پایان هر قطعه متن را بر حسب واحدهای کد UTF-16 و بدون احتساب خود آن موقعیت وارد کنید. می‌توانید از متن پررنگ، مورب، زیرخط و پیوندهای HTTP(S) استفاده کنید.",
+  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint":
+    "در هر سطر، موقعیت پایان هر قطعه متن را بر حسب واحدهای کد UTF-16 و بدون احتساب خود آن موقعیت وارد کنید. می‌توانید از متن پررنگ، مورب، زیرخط و پیوندهای HTTP(S) استفاده کنید.",
   "flows.actionInput.forms.form.create.questions.item.type.hint": "یکی از 19 نوع پرسش پشتیبانی‌شده را انتخاب کنید.",
-  "flows.actionInput.forms.form.create.questions.item.validation.hint": "می‌توانید مقدار عددی، طول، قالب، تعداد انتخاب‌ها یا فایل‌ها را محدود کنید یا از عبارت منظم استفاده کنید.",
-  "flows.actionInput.forms.form.create.quizConfig.hint": "می‌توانید آزمون را فعال کنید، شیوه اعلام نمره‌ها را انتخاب کنید و نمایش پرسش‌های اشتباه، پاسخ‌های درست و بارم را تنظیم کنید.",
+  "flows.actionInput.forms.form.create.questions.item.validation.hint":
+    "می‌توانید مقدار عددی، طول، قالب، تعداد انتخاب‌ها یا فایل‌ها را محدود کنید یا از عبارت منظم استفاده کنید.",
+  "flows.actionInput.forms.form.create.quizConfig.hint":
+    "می‌توانید آزمون را فعال کنید، شیوه اعلام نمره‌ها را انتخاب کنید و نمایش پرسش‌های اشتباه، پاسخ‌های درست و بارم را تنظیم کنید.",
   "flows.actionInput.forms.form.create.sections.hint": "می‌توانید بخش‌ها و قواعد انشعاب را از پیش تنظیم کنید.",
-  "flows.actionInput.forms.form.create.sections.item.attachments.hint": "شناسه و نام فایل Drive را وارد کنید. پیوست کردن فایل مجوزهای هم‌رسانی آن را تغییر نمی‌دهد.",
+  "flows.actionInput.forms.form.create.sections.item.attachments.hint":
+    "شناسه و نام فایل Drive را وارد کنید. پیوست کردن فایل مجوزهای هم‌رسانی آن را تغییر نمی‌دهد.",
   "flows.actionInput.forms.form.create.sections.item.description.hint": "می‌توانید توضیح بخش را وارد کنید.",
-  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint": "قالب توضیح را خط‌به‌خط تنظیم کنید. می‌توانید از فهرست شماره‌دار یا نشانه‌دار استفاده کنید.",
+  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint":
+    "قالب توضیح را خط‌به‌خط تنظیم کنید. می‌توانید از فهرست شماره‌دار یا نشانه‌دار استفاده کنید.",
   "flows.actionInput.forms.form.create.sections.item.id.hint": "شناسه یکتای بخش را وارد کنید.",
-  "flows.actionInput.forms.form.create.sections.item.layoutBlocks.hint": "عنوان، توضیح، تصویر یا ویدیو فقط برای صفحه‌آرایی.",
+  "flows.actionInput.forms.form.create.sections.item.layoutBlocks.hint":
+    "عنوان، توضیح، تصویر یا ویدیو فقط برای صفحه‌آرایی.",
   "flows.actionInput.forms.form.create.sections.item.nextAction.kind.hint": "نوع مقصد شاخه را انتخاب کنید.",
-  "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint": "برای پرش، شناسه بخش مقصد را وارد کنید.",
+  "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint":
+    "برای پرش، شناسه بخش مقصد را وارد کنید.",
   "flows.actionInput.forms.form.create.sections.item.order.hint": "ترتیب نمایش از 0 شروع می‌شود.",
   "flows.actionInput.forms.form.create.sections.item.title.hint": "عنوان بخش که بالای صفحه نمایش داده می‌شود.",
-  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint": "در هر سطر، موقعیت پایان هر قطعه متن را بر حسب واحدهای کد UTF-16 و بدون احتساب خود آن موقعیت وارد کنید. می‌توانید از متن پررنگ، مورب، زیرخط و پیوندهای HTTP(S) استفاده کنید.",
+  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint":
+    "در هر سطر، موقعیت پایان هر قطعه متن را بر حسب واحدهای کد UTF-16 و بدون احتساب خود آن موقعیت وارد کنید. می‌توانید از متن پررنگ، مورب، زیرخط و پیوندهای HTTP(S) استفاده کنید.",
   "flows.actionInput.forms.form.create.tableId.hint": "می‌توانید شناسه یا نام جدول درون جدول هوشمند را مشخص کنید.",
   "flows.actionInput.forms.form.create.templateId.hint": "می‌توانید شناسه الگوی آغازین را از فهرست الگوها انتخاب کنید.",
-  "flows.actionInput.forms.form.create.theme.hint": "می‌توانید رنگ‌های پوسته، تصویر سربرگ، قالب متن و پیوست‌ها را تنظیم کنید و قلم و اندازه عنوان، پرسش‌ها و متن اصلی را جداگانه برگزینید.",
+  "flows.actionInput.forms.form.create.theme.hint":
+    "می‌توانید رنگ‌های پوسته، تصویر سربرگ، قالب متن و پیوست‌ها را تنظیم کنید و قلم و اندازه عنوان، پرسش‌ها و متن اصلی را جداگانه برگزینید.",
   "flows.actionInput.forms.form.create.title.hint": "عنوان فرم جدید را وارد کنید.",
   "flows.actionInput.forms.form.delete.id.hint": "شناسه فرمی که باید حذف شود.",
-  "flows.actionInput.forms.form.fields.baseFileId.hint": "شناسه فایل جدول هوشمندی را وارد کنید که اجازه ویرایش آن را دارید.",
+  "flows.actionInput.forms.form.fields.baseFileId.hint":
+    "شناسه فایل جدول هوشمندی را وارد کنید که اجازه ویرایش آن را دارید.",
   "flows.actionInput.forms.form.fields.tableId.hint": "شناسه جدول را وارد کنید. برای استفاده از جدول اول خالی بگذارید.",
   "flows.actionInput.forms.form.get.id.hint": "شناسه فرم یا فایل را از فهرست مربوط به آن بگیرید.",
   "flows.actionInput.forms.form.list.status.hint": "می‌توانید فرم‌های پیش‌نویس، منتشرشده یا بسته را فیلتر کنید.",
-  "flows.actionInput.forms.form.publish.audience.departments.hint": "اگر بخش‌ها را انتخاب می‌کنید، بخش‌های هدف را مشخص کنید.",
+  "flows.actionInput.forms.form.publish.audience.departments.hint":
+    "اگر بخش‌ها را انتخاب می‌کنید، بخش‌های هدف را مشخص کنید.",
   "flows.actionInput.forms.form.publish.audience.groupIds.hint": "هنگام انتخاب گروه‌ها شناسهٔ آن‌ها را وارد کنید.",
-  "flows.actionInput.forms.form.publish.audience.kind.hint": "سازمان، کاربران، گروه‌ها، نقش‌های سازمانی، بخش‌ها یا دسترسی عمومی را انتخاب کنید.",
-  "flows.actionInput.forms.form.publish.audience.orgRoleIds.hint": "اگر نقش‌های سازمانی را انتخاب می‌کنید، شناسه نقش‌های شغلی را وارد کنید.",
-  "flows.actionInput.forms.form.publish.audience.userIds.hint": "اگر کاربران را انتخاب می‌کنید، شناسه اعضا را وارد کنید.",
+  "flows.actionInput.forms.form.publish.audience.kind.hint":
+    "سازمان، کاربران، گروه‌ها، نقش‌های سازمانی، بخش‌ها یا دسترسی عمومی را انتخاب کنید.",
+  "flows.actionInput.forms.form.publish.audience.orgRoleIds.hint":
+    "اگر نقش‌های سازمانی را انتخاب می‌کنید، شناسه نقش‌های شغلی را وارد کنید.",
+  "flows.actionInput.forms.form.publish.audience.userIds.hint":
+    "اگر کاربران را انتخاب می‌کنید، شناسه اعضا را وارد کنید.",
   "flows.actionInput.forms.form.publish.id.hint": "شناسه فرمی که باید منتشر شود.",
-  "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "مشخص کنید که پاسخ‌های جدید پذیرفته شوند یا نه.",
-  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint": "به پاسخ‌دهندگان واردشده اجازه دهید پیش از بسته شدن فرم یا قفل شدن نمره‌ها پاسخ خود را ویرایش کنند.",
-  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint": "اعضای واردشده ناشناس پاسخ می‌دهند. HMAC-SHA256 از ارسال تکراری جلوگیری می‌کند.",
-  "flows.actionInput.forms.form.publish.publishing.audience.departments.hint": "اگر بخش‌ها را انتخاب می‌کنید، بخش‌های هدف را مشخص کنید.",
-  "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint": "هنگام انتخاب گروه‌ها شناسهٔ آن‌ها را وارد کنید.",
-  "flows.actionInput.forms.form.publish.publishing.audience.kind.hint": "سازمان، کاربران، گروه‌ها، نقش‌های سازمانی، بخش‌ها یا دسترسی عمومی را انتخاب کنید.",
-  "flows.actionInput.forms.form.publish.publishing.audience.orgRoleIds.hint": "اگر نقش‌های سازمانی را انتخاب می‌کنید، شناسه نقش‌های شغلی را وارد کنید.",
-  "flows.actionInput.forms.form.publish.publishing.audience.userIds.hint": "اگر کاربران را انتخاب می‌کنید، شناسه اعضا را وارد کنید.",
-  "flows.actionInput.forms.form.publish.publishing.closingAt.hint": "مهر زمانی Unix بر حسب میلی‌ثانیه برای بستن خودکار فرم و قفل کردن رکوردها.",
-  "flows.actionInput.forms.form.publish.publishing.collectIdentity.hint": "هویت تأییدشده، ورود اطلاعات توسط پاسخ‌دهنده یا عدم جمع‌آوری را انتخاب کنید.",
-  "flows.actionInput.forms.form.publish.publishing.limitOneResponse.hint": "هر نفر فقط یک بار می‌تواند پاسخ دهد. ورود الزامی است.",
-  "flows.actionInput.forms.form.publish.publishing.maxResponses.hint": "با رسیدن به این تعداد پاسخ، جمع‌آوری را متوقف کنید.",
-  "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint": "با دریافت هر پاسخ جدید، در فضای کاری به مالک فرم اعلان بفرستید.",
-  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint": "شناسه پرسش‌های نمایانی را که مجازند در پیوندهای ازپیش‌پرشده باشند مشخص کنید.",
-  "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint": "ترتیب پرسش‌ها را برای هر پاسخ‌دهنده تصادفی کنید.",
+  "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint":
+    "مشخص کنید که پاسخ‌های جدید پذیرفته شوند یا نه.",
+  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint":
+    "به پاسخ‌دهندگان واردشده اجازه دهید پیش از بسته شدن فرم یا قفل شدن نمره‌ها پاسخ خود را ویرایش کنند.",
+  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint":
+    "اعضای واردشده ناشناس پاسخ می‌دهند. HMAC-SHA256 از ارسال تکراری جلوگیری می‌کند.",
+  "flows.actionInput.forms.form.publish.publishing.audience.departments.hint":
+    "اگر بخش‌ها را انتخاب می‌کنید، بخش‌های هدف را مشخص کنید.",
+  "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint":
+    "هنگام انتخاب گروه‌ها شناسهٔ آن‌ها را وارد کنید.",
+  "flows.actionInput.forms.form.publish.publishing.audience.kind.hint":
+    "سازمان، کاربران، گروه‌ها، نقش‌های سازمانی، بخش‌ها یا دسترسی عمومی را انتخاب کنید.",
+  "flows.actionInput.forms.form.publish.publishing.audience.orgRoleIds.hint":
+    "اگر نقش‌های سازمانی را انتخاب می‌کنید، شناسه نقش‌های شغلی را وارد کنید.",
+  "flows.actionInput.forms.form.publish.publishing.audience.userIds.hint":
+    "اگر کاربران را انتخاب می‌کنید، شناسه اعضا را وارد کنید.",
+  "flows.actionInput.forms.form.publish.publishing.closingAt.hint":
+    "مهر زمانی Unix بر حسب میلی‌ثانیه برای بستن خودکار فرم و قفل کردن رکوردها.",
+  "flows.actionInput.forms.form.publish.publishing.collectIdentity.hint":
+    "هویت تأییدشده، ورود اطلاعات توسط پاسخ‌دهنده یا عدم جمع‌آوری را انتخاب کنید.",
+  "flows.actionInput.forms.form.publish.publishing.limitOneResponse.hint":
+    "هر نفر فقط یک بار می‌تواند پاسخ دهد. ورود الزامی است.",
+  "flows.actionInput.forms.form.publish.publishing.maxResponses.hint":
+    "با رسیدن به این تعداد پاسخ، جمع‌آوری را متوقف کنید.",
+  "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint":
+    "با دریافت هر پاسخ جدید، در فضای کاری به مالک فرم اعلان بفرستید.",
+  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint":
+    "شناسه پرسش‌های نمایانی را که مجازند در پیوندهای ازپیش‌پرشده باشند مشخص کنید.",
+  "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint":
+    "ترتیب پرسش‌ها را برای هر پاسخ‌دهنده تصادفی کنید.",
   "flows.actionInput.forms.form.unpublish.id.hint": "شناسه فرمی که باید انتشارش لغو یا بسته شود.",
-  "flows.actionInput.forms.form.unpublish.lockRecords.hint": "هنگام بستن، رکوردهای ارسال‌شده جدول هوشمند به‌طور پیش‌فرض در حالت فقط‌خواندنی قفل می‌شوند.",
+  "flows.actionInput.forms.form.unpublish.lockRecords.hint":
+    "هنگام بستن، رکوردهای ارسال‌شده جدول هوشمند به‌طور پیش‌فرض در حالت فقط‌خواندنی قفل می‌شوند.",
   "flows.actionInput.forms.form.unpublish.status.hint": "به‌طور پیش‌فرض وضعیت به «بسته» تغییر می‌کند.",
   "flows.actionInput.forms.form.update.description.hint": "توضیح به‌روزشده فرم را وارد کنید.",
-  "flows.actionInput.forms.form.update.expectedVersion.hint": "برای تشخیص تغییرات هم‌زمان می‌توانید آخرین نسخه خوانده‌شده را وارد کنید.",
+  "flows.actionInput.forms.form.update.expectedVersion.hint":
+    "برای تشخیص تغییرات هم‌زمان می‌توانید آخرین نسخه خوانده‌شده را وارد کنید.",
   "flows.actionInput.forms.form.update.id.hint": "شناسه فرم مورد نظر برای به‌روزرسانی را وارد کنید.",
   "flows.actionInput.forms.form.update.postSubmit.hint": "تنظیمات به‌روزشده تأیید پس از ارسال را وارد کنید.",
-  "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "مشخص کنید که پاسخ‌های جدید پذیرفته شوند یا نه.",
-  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint": "به پاسخ‌دهندگان واردشده اجازه دهید پیش از بسته شدن فرم یا قفل شدن نمره‌ها پاسخ خود را ویرایش کنند.",
-  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint": "اعضای واردشده ناشناس پاسخ می‌دهند. HMAC-SHA256 از ارسال تکراری جلوگیری می‌کند.",
-  "flows.actionInput.forms.form.update.publishing.audience.departments.hint": "اگر بخش‌ها را انتخاب می‌کنید، بخش‌های هدف را مشخص کنید.",
-  "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint": "هنگام انتخاب گروه‌ها شناسهٔ آن‌ها را وارد کنید.",
-  "flows.actionInput.forms.form.update.publishing.audience.kind.hint": "سازمان، کاربران، گروه‌ها، نقش‌های سازمانی، بخش‌ها یا دسترسی عمومی را انتخاب کنید.",
-  "flows.actionInput.forms.form.update.publishing.audience.orgRoleIds.hint": "اگر نقش‌های سازمانی را انتخاب می‌کنید، شناسه نقش‌های شغلی را وارد کنید.",
-  "flows.actionInput.forms.form.update.publishing.audience.userIds.hint": "اگر کاربران را انتخاب می‌کنید، شناسه اعضا را وارد کنید.",
-  "flows.actionInput.forms.form.update.publishing.closingAt.hint": "مهر زمانی Unix بر حسب میلی‌ثانیه برای بستن خودکار فرم و قفل کردن رکوردها.",
-  "flows.actionInput.forms.form.update.publishing.collectIdentity.hint": "هویت تأییدشده، ورود اطلاعات توسط پاسخ‌دهنده یا عدم جمع‌آوری را انتخاب کنید.",
-  "flows.actionInput.forms.form.update.publishing.limitOneResponse.hint": "هر نفر فقط یک بار می‌تواند پاسخ دهد. ورود الزامی است.",
-  "flows.actionInput.forms.form.update.publishing.maxResponses.hint": "با رسیدن به این تعداد پاسخ، جمع‌آوری را متوقف کنید.",
-  "flows.actionInput.forms.form.update.publishing.notifyOwners.hint": "با دریافت هر پاسخ جدید، در فضای کاری به مالک فرم اعلان بفرستید.",
-  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint": "شناسه پرسش‌های نمایانی را که مجازند در پیوندهای ازپیش‌پرشده باشند مشخص کنید.",
-  "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint": "ترتیب پرسش‌ها را برای هر پاسخ‌دهنده تصادفی کنید.",
+  "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint":
+    "مشخص کنید که پاسخ‌های جدید پذیرفته شوند یا نه.",
+  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint":
+    "به پاسخ‌دهندگان واردشده اجازه دهید پیش از بسته شدن فرم یا قفل شدن نمره‌ها پاسخ خود را ویرایش کنند.",
+  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint":
+    "اعضای واردشده ناشناس پاسخ می‌دهند. HMAC-SHA256 از ارسال تکراری جلوگیری می‌کند.",
+  "flows.actionInput.forms.form.update.publishing.audience.departments.hint":
+    "اگر بخش‌ها را انتخاب می‌کنید، بخش‌های هدف را مشخص کنید.",
+  "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint":
+    "هنگام انتخاب گروه‌ها شناسهٔ آن‌ها را وارد کنید.",
+  "flows.actionInput.forms.form.update.publishing.audience.kind.hint":
+    "سازمان، کاربران، گروه‌ها، نقش‌های سازمانی، بخش‌ها یا دسترسی عمومی را انتخاب کنید.",
+  "flows.actionInput.forms.form.update.publishing.audience.orgRoleIds.hint":
+    "اگر نقش‌های سازمانی را انتخاب می‌کنید، شناسه نقش‌های شغلی را وارد کنید.",
+  "flows.actionInput.forms.form.update.publishing.audience.userIds.hint":
+    "اگر کاربران را انتخاب می‌کنید، شناسه اعضا را وارد کنید.",
+  "flows.actionInput.forms.form.update.publishing.closingAt.hint":
+    "مهر زمانی Unix بر حسب میلی‌ثانیه برای بستن خودکار فرم و قفل کردن رکوردها.",
+  "flows.actionInput.forms.form.update.publishing.collectIdentity.hint":
+    "هویت تأییدشده، ورود اطلاعات توسط پاسخ‌دهنده یا عدم جمع‌آوری را انتخاب کنید.",
+  "flows.actionInput.forms.form.update.publishing.limitOneResponse.hint":
+    "هر نفر فقط یک بار می‌تواند پاسخ دهد. ورود الزامی است.",
+  "flows.actionInput.forms.form.update.publishing.maxResponses.hint":
+    "با رسیدن به این تعداد پاسخ، جمع‌آوری را متوقف کنید.",
+  "flows.actionInput.forms.form.update.publishing.notifyOwners.hint":
+    "با دریافت هر پاسخ جدید، در فضای کاری به مالک فرم اعلان بفرستید.",
+  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint":
+    "شناسه پرسش‌های نمایانی را که مجازند در پیوندهای ازپیش‌پرشده باشند مشخص کنید.",
+  "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint":
+    "ترتیب پرسش‌ها را برای هر پاسخ‌دهنده تصادفی کنید.",
   "flows.actionInput.forms.form.update.questions.hint": "پرسش‌های به‌روزشده با فیلدهای جدول هوشمند تناظر یک‌به‌یک دارند.",
-  "flows.actionInput.forms.form.update.questions.item.allowOther.hint": "انتخاب «سایر» و نوشتن متن دلخواه را مجاز کنید.",
-  "flows.actionInput.forms.form.update.questions.item.attachments.hint": "شناسه و نام فایل Drive را وارد کنید. پیوست کردن فایل مجوزهای هم‌رسانی آن را تغییر نمی‌دهد.",
-  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint": "شناسه فیلد پیوندشده جدول هوشمند را وارد کنید.",
-  "flows.actionInput.forms.form.update.questions.item.currencyCode.hint": "برای پرسش‌های پولی از کد ارز ISO با 3 حرف استفاده کنید.",
+  "flows.actionInput.forms.form.update.questions.item.allowOther.hint":
+    "انتخاب «سایر» و نوشتن متن دلخواه را مجاز کنید.",
+  "flows.actionInput.forms.form.update.questions.item.attachments.hint":
+    "شناسه و نام فایل Drive را وارد کنید. پیوست کردن فایل مجوزهای هم‌رسانی آن را تغییر نمی‌دهد.",
+  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint":
+    "شناسه فیلد پیوندشده جدول هوشمند را وارد کنید.",
+  "flows.actionInput.forms.form.update.questions.item.currencyCode.hint":
+    "برای پرسش‌های پولی از کد ارز ISO با 3 حرف استفاده کنید.",
   "flows.actionInput.forms.form.update.questions.item.description.hint": "می‌توانید متن راهنما اضافه کنید.",
-  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint": "قالب توضیح را خط‌به‌خط تنظیم کنید. می‌توانید از فهرست شماره‌دار یا نشانه‌دار استفاده کنید.",
-  "flows.actionInput.forms.form.update.questions.item.gridColumns.hint": "ستون‌های جدول انتخاب تکی یا چندگانه را وارد کنید.",
-  "flows.actionInput.forms.form.update.questions.item.gridRows.hint": "ردیف‌های جدول انتخاب تکی یا چندگانه را وارد کنید.",
+  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint":
+    "قالب توضیح را خط‌به‌خط تنظیم کنید. می‌توانید از فهرست شماره‌دار یا نشانه‌دار استفاده کنید.",
+  "flows.actionInput.forms.form.update.questions.item.gridColumns.hint":
+    "ستون‌های جدول انتخاب تکی یا چندگانه را وارد کنید.",
+  "flows.actionInput.forms.form.update.questions.item.gridRows.hint":
+    "ردیف‌های جدول انتخاب تکی یا چندگانه را وارد کنید.",
   "flows.actionInput.forms.form.update.questions.item.id.hint": "شناسه ثابت پرسش را وارد کنید.",
-  "flows.actionInput.forms.form.update.questions.item.image.hint": "متن جایگزین تصویر پرسش و نشانی HTTP(S) یا نشانی داده تصویر پیکسلی را وارد کنید. قالب تصویر گزینه‌ها نیز همین است.",
-  "flows.actionInput.forms.form.update.questions.item.includeTime.hint": "مشخص کنید که پرسش تاریخ شامل ساعت باشد یا نه.",
+  "flows.actionInput.forms.form.update.questions.item.image.hint":
+    "متن جایگزین تصویر پرسش و نشانی HTTP(S) یا نشانی داده تصویر پیکسلی را وارد کنید. قالب تصویر گزینه‌ها نیز همین است.",
+  "flows.actionInput.forms.form.update.questions.item.includeTime.hint":
+    "مشخص کنید که پرسش تاریخ شامل ساعت باشد یا نه.",
   "flows.actionInput.forms.form.update.questions.item.includeYear.hint": "مشخص کنید که پرسش تاریخ شامل سال باشد یا نه.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint": "شناسه ستونی که مبلغ هر ردیف را پس از محاسبه دوباره در سرور دریافت می‌کند.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemColumns.hint": "ستون‌های پرسش از نوع جدول اقلام را تعریف کنید.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint":
+    "شناسه ستونی که مبلغ هر ردیف را پس از محاسبه دوباره در سرور دریافت می‌کند.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemColumns.hint":
+    "ستون‌های پرسش از نوع جدول اقلام را تعریف کنید.",
   "flows.actionInput.forms.form.update.questions.item.lineItemCurrency.hint": "کد ارز برای مجموع اقلام.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint": "شناسه ستون تعداد برای محاسبه مبلغ ردیف.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemUnitPriceColumn.hint": "شناسه ستون قیمت واحد برای محاسبه مبلغ ردیف.",
-  "flows.actionInput.forms.form.update.questions.item.linkedField.hint": "فیلد موجود را پیوند دهید و نام، نوع و گزینه‌های ستون را بدون تغییر نگه دارید.",
-  "flows.actionInput.forms.form.update.questions.item.options.hint": "گزینه‌های پرسش تک‌گزینه‌ای، چندگزینه‌ای یا فهرست کشویی را وارد کنید.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint":
+    "شناسه ستون تعداد برای محاسبه مبلغ ردیف.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemUnitPriceColumn.hint":
+    "شناسه ستون قیمت واحد برای محاسبه مبلغ ردیف.",
+  "flows.actionInput.forms.form.update.questions.item.linkedField.hint":
+    "فیلد موجود را پیوند دهید و نام، نوع و گزینه‌های ستون را بدون تغییر نگه دارید.",
+  "flows.actionInput.forms.form.update.questions.item.options.hint":
+    "گزینه‌های پرسش تک‌گزینه‌ای، چندگزینه‌ای یا فهرست کشویی را وارد کنید.",
   "flows.actionInput.forms.form.update.questions.item.order.hint": "ترتیب نمایش در بخش را تنظیم کنید.",
-  "flows.actionInput.forms.form.update.questions.item.quiz.hint": "بارم، پاسخ‌های درست، بازخورد و گزینه نمره‌دهی دستی را تنظیم کنید.",
+  "flows.actionInput.forms.form.update.questions.item.quiz.hint":
+    "بارم، پاسخ‌های درست، بازخورد و گزینه نمره‌دهی دستی را تنظیم کنید.",
   "flows.actionInput.forms.form.update.questions.item.ratingIcon.hint": "نماد امتیازدهی را انتخاب کنید.",
   "flows.actionInput.forms.form.update.questions.item.ratingMax.hint": "حداکثر پیش‌فرض 5 ستاره است.",
-  "flows.actionInput.forms.form.update.questions.item.required.hint": "مشخص کنید که با رسیدن به این بخش پاسخ به پرسش الزامی باشد یا نه.",
+  "flows.actionInput.forms.form.update.questions.item.required.hint":
+    "مشخص کنید که با رسیدن به این بخش پاسخ به پرسش الزامی باشد یا نه.",
   "flows.actionInput.forms.form.update.questions.item.scaleMax.hint": "حد بالای مقیاس خطی را تنظیم کنید.",
   "flows.actionInput.forms.form.update.questions.item.scaleMaxLabel.hint": "برچسب بیشترین مقدار مقیاس را وارد کنید.",
   "flows.actionInput.forms.form.update.questions.item.scaleMin.hint": "حد پایین مقیاس خطی را تنظیم کنید.",
   "flows.actionInput.forms.form.update.questions.item.scaleMinLabel.hint": "برچسب کمترین مقدار مقیاس را وارد کنید.",
   "flows.actionInput.forms.form.update.questions.item.sectionId.hint": "شناسه بخش حاوی پرسش.",
-  "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint": "مشخص کنید که ترتیب گزینه‌ها برای پاسخ‌دهندگان تصادفی باشد یا نه.",
+  "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint":
+    "مشخص کنید که ترتیب گزینه‌ها برای پاسخ‌دهندگان تصادفی باشد یا نه.",
   "flows.actionInput.forms.form.update.questions.item.title.hint": "متن پرسش را وارد کنید.",
-  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint": "در هر سطر، موقعیت پایان هر قطعه متن را بر حسب واحدهای کد UTF-16 و بدون احتساب خود آن موقعیت وارد کنید. می‌توانید از متن پررنگ، مورب، زیرخط و پیوندهای HTTP(S) استفاده کنید.",
+  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint":
+    "در هر سطر، موقعیت پایان هر قطعه متن را بر حسب واحدهای کد UTF-16 و بدون احتساب خود آن موقعیت وارد کنید. می‌توانید از متن پررنگ، مورب، زیرخط و پیوندهای HTTP(S) استفاده کنید.",
   "flows.actionInput.forms.form.update.questions.item.type.hint": "یکی از 19 نوع پرسش پشتیبانی‌شده را انتخاب کنید.",
-  "flows.actionInput.forms.form.update.questions.item.validation.hint": "می‌توانید مقدار عددی، طول، قالب، تعداد انتخاب‌ها یا فایل‌ها را محدود کنید یا از عبارت منظم استفاده کنید.",
+  "flows.actionInput.forms.form.update.questions.item.validation.hint":
+    "می‌توانید مقدار عددی، طول، قالب، تعداد انتخاب‌ها یا فایل‌ها را محدود کنید یا از عبارت منظم استفاده کنید.",
   "flows.actionInput.forms.form.update.quizConfig.hint": "تنظیمات به‌روزشده آزمون را وارد کنید.",
   "flows.actionInput.forms.form.update.sections.hint": "بخش‌ها و قواعد انشعاب را به ترتیب جدید وارد کنید.",
-  "flows.actionInput.forms.form.update.sections.item.attachments.hint": "شناسه و نام فایل Drive را وارد کنید. پیوست کردن فایل مجوزهای هم‌رسانی آن را تغییر نمی‌دهد.",
+  "flows.actionInput.forms.form.update.sections.item.attachments.hint":
+    "شناسه و نام فایل Drive را وارد کنید. پیوست کردن فایل مجوزهای هم‌رسانی آن را تغییر نمی‌دهد.",
   "flows.actionInput.forms.form.update.sections.item.description.hint": "می‌توانید توضیح بخش را وارد کنید.",
-  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint": "قالب توضیح را خط‌به‌خط تنظیم کنید. می‌توانید از فهرست شماره‌دار یا نشانه‌دار استفاده کنید.",
+  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint":
+    "قالب توضیح را خط‌به‌خط تنظیم کنید. می‌توانید از فهرست شماره‌دار یا نشانه‌دار استفاده کنید.",
   "flows.actionInput.forms.form.update.sections.item.id.hint": "شناسه یکتای بخش را وارد کنید.",
-  "flows.actionInput.forms.form.update.sections.item.layoutBlocks.hint": "عنوان، توضیح، تصویر یا ویدیو فقط برای صفحه‌آرایی.",
+  "flows.actionInput.forms.form.update.sections.item.layoutBlocks.hint":
+    "عنوان، توضیح، تصویر یا ویدیو فقط برای صفحه‌آرایی.",
   "flows.actionInput.forms.form.update.sections.item.nextAction.kind.hint": "نوع مقصد شاخه را انتخاب کنید.",
-  "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint": "برای پرش، شناسه بخش مقصد را وارد کنید.",
+  "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint":
+    "برای پرش، شناسه بخش مقصد را وارد کنید.",
   "flows.actionInput.forms.form.update.sections.item.order.hint": "ترتیب نمایش از 0 شروع می‌شود.",
   "flows.actionInput.forms.form.update.sections.item.title.hint": "عنوان بخش که بالای صفحه نمایش داده می‌شود.",
-  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint": "در هر سطر، موقعیت پایان هر قطعه متن را بر حسب واحدهای کد UTF-16 و بدون احتساب خود آن موقعیت وارد کنید. می‌توانید از متن پررنگ، مورب، زیرخط و پیوندهای HTTP(S) استفاده کنید.",
-  "flows.actionInput.forms.form.update.theme.hint": "رنگ زمینه، تصویر سربرگ، قالب متن و پیوست‌ها را تنظیم کنید. قلم و اندازهٔ عنوان، پرسش و متن جداگانه تنظیم می‌شود.",
+  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint":
+    "در هر سطر، موقعیت پایان هر قطعه متن را بر حسب واحدهای کد UTF-16 و بدون احتساب خود آن موقعیت وارد کنید. می‌توانید از متن پررنگ، مورب، زیرخط و پیوندهای HTTP(S) استفاده کنید.",
+  "flows.actionInput.forms.form.update.theme.hint":
+    "رنگ زمینه، تصویر سربرگ، قالب متن و پیوست‌ها را تنظیم کنید. قلم و اندازهٔ عنوان، پرسش و متن جداگانه تنظیم می‌شود.",
   "flows.actionInput.forms.form.update.title.hint": "عنوان جدید فرم.",
-  "flows.actionInput.forms.quiz.grade.grades.hint": "برای هر شناسه پرسش، نمره و در صورت تمایل نظر را وارد کنید. نمره نباید از سقف همان پرسش بیشتر شود.",
+  "flows.actionInput.forms.quiz.grade.grades.hint":
+    "برای هر شناسه پرسش، نمره و در صورت تمایل نظر را وارد کنید. نمره نباید از سقف همان پرسش بیشتر شود.",
   "flows.actionInput.forms.quiz.grade.releaseNow.hint": "نمره را بلافاصله به پاسخ‌دهنده اعلام کنید و اعلان بفرستید.",
   "flows.actionInput.forms.quiz.grade.responseId.hint": "شناسه پاسخ آزمون را برای نمره‌دهی وارد کنید.",
   "flows.actionInput.forms.quiz.release.formId.hint": "شناسه فرم آزمون را برای اعلام نمره‌ها وارد کنید.",
-  "flows.actionInput.forms.quiz.release.responseIds.hint": "می‌توانید شناسه پاسخ‌ها را مشخص کنید. به‌طور پیش‌فرض همه نمره‌هایی که هنوز اعلام نشده‌اند منتشر می‌شوند.",
+  "flows.actionInput.forms.quiz.release.responseIds.hint":
+    "می‌توانید شناسه پاسخ‌ها را مشخص کنید. به‌طور پیش‌فرض همه نمره‌هایی که هنوز اعلام نشده‌اند منتشر می‌شوند.",
   "flows.actionInput.forms.response.delete.id.hint": "شناسه پاسخی که باید حذف شود.",
   "flows.actionInput.forms.response.get.id.hint": "شناسه پاسخ را از فهرست پاسخ‌ها یا «پاسخ‌های من» بگیرید.",
   "flows.actionInput.forms.response.list.formId.hint": "شناسه فرمی را وارد کنید که می‌خواهید پاسخ‌های آن را ببینید.",
   "flows.actionInput.forms.response.list.limit.hint": "به‌طور پیش‌فرض 100 مورد در هر صفحه.",
   "flows.actionInput.forms.response.list.offset.hint": "جابجایی پیش‌فرض صفحه‌بندی 0 است.",
   "flows.actionInput.forms.response.mine.formId.hint": "برای دیدن پاسخ‌های خود شناسه فرم را وارد کنید.",
-  "flows.actionInput.forms.response.submit.answers.hint": "پاسخ‌ها را بر اساس شناسه پرسش‌های نمایان و قابل دسترس در شاخه فعلی وارد کنید.",
+  "flows.actionInput.forms.response.submit.answers.hint":
+    "پاسخ‌ها را بر اساس شناسه پرسش‌های نمایان و قابل دسترس در شاخه فعلی وارد کنید.",
   "flows.actionInput.forms.response.submit.formId.hint": "شناسه فرم منتشرشده برای دریافت پاسخ‌ها را وارد کنید.",
-  "flows.actionInput.forms.response.submit.respondentInputEmail.hint": "اگر پاسخ‌دهنده خودش مشخصاتش را وارد می‌کند، می‌تواند نشانی ایمیل را نیز بنویسد.",
+  "flows.actionInput.forms.response.submit.respondentInputEmail.hint":
+    "اگر پاسخ‌دهنده خودش مشخصاتش را وارد می‌کند، می‌تواند نشانی ایمیل را نیز بنویسد.",
   "flows.actionInput.forms.response.summary.formId.hint": "شناسه فرم برای تحلیل داده‌های پاسخ‌ها.",
-  "flows.actionInput.forms.response.update.answers.hint": "پاسخ‌های جدید اعتبارسنجی‌شده را بر اساس شناسه پرسش‌های در دسترس وارد کنید.",
+  "flows.actionInput.forms.response.update.answers.hint":
+    "پاسخ‌های جدید اعتبارسنجی‌شده را بر اساس شناسه پرسش‌های در دسترس وارد کنید.",
   "flows.actionInput.forms.response.update.id.hint": "شناسه پاسخ مورد نظر برای به‌روزرسانی را وارد کنید.",
-  "flows.actionInput.forms.response.update.respondentInputEmail.hint": "می‌توانید نشانی ایمیلی را که دستی وارد شده به‌روز کنید.",
+  "flows.actionInput.forms.response.update.respondentInputEmail.hint":
+    "می‌توانید نشانی ایمیلی را که دستی وارد شده به‌روز کنید.",
   "flows.actionInput.forms.sheet.link.id.hint": "شناسه فرم برای پیوند به صفحه‌گسترده.",
   "flows.actionInput.forms.sheet.link.name.hint": "می‌توانید عنوان صفحه‌گسترده پیوندی جدید را مشخص کنید.",
-  "flows.actionInput.forms.sheet.link.sheetFileId.hint": "می‌توانید شناسه فایل صفحه‌گسترده موجود را وارد کنید. به‌طور پیش‌فرض صفحه‌گسترده جدیدی در پوشه فرم ایجاد می‌شود.",
-  "flows.actionInput.identity.account.avatar.set.dataBase64.hint": "داده تصویر را با Base64 وارد کنید. حجم پس از رمزگشایی نباید از 2 MiB بیشتر باشد.",
-  "flows.actionInput.identity.account.avatar.set.mediaType.hint": "قالب‌های PNG، JPEG، GIF و WebP پذیرفته می‌شوند. SVG پشتیبانی نمی‌شود.",
-  "flows.actionInput.identity.account.avatar.set.portraitId.hint": "برای انتخاب تصویر نمایه داخلی فقط شناسه آن را وارد کنید.",
+  "flows.actionInput.forms.sheet.link.sheetFileId.hint":
+    "می‌توانید شناسه فایل صفحه‌گسترده موجود را وارد کنید. به‌طور پیش‌فرض صفحه‌گسترده جدیدی در پوشه فرم ایجاد می‌شود.",
+  "flows.actionInput.identity.account.avatar.set.dataBase64.hint":
+    "داده تصویر را با Base64 وارد کنید. حجم پس از رمزگشایی نباید از 2 MiB بیشتر باشد.",
+  "flows.actionInput.identity.account.avatar.set.mediaType.hint":
+    "قالب‌های PNG، JPEG، GIF و WebP پذیرفته می‌شوند. SVG پشتیبانی نمی‌شود.",
+  "flows.actionInput.identity.account.avatar.set.portraitId.hint":
+    "برای انتخاب تصویر نمایه داخلی فقط شناسه آن را وارد کنید.",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.1": "تصویر نمایه 1",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.10": "تصویر نمایه 10",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.101": "تصویر نمایه 101",
@@ -1936,83 +2627,124 @@ export default {
   "flows.actionInput.identity.account.avatar.set.portraitId.option.94": "تصویر نمایه 94",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.95": "تصویر نمایه 95",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.97": "تصویر نمایه 97",
-  "flows.actionInput.identity.account.profile.update.bio.hint": "معرفی کوتاه یا امضا را وارد کنید. رشته خالی آن را پاک می‌کند.",
+  "flows.actionInput.identity.account.profile.update.bio.hint":
+    "معرفی کوتاه یا امضا را وارد کنید. رشته خالی آن را پاک می‌کند.",
   "flows.actionInput.identity.account.profile.update.name.hint": "نام نمایشی جدید را وارد کنید.",
   "flows.actionInput.identity.activity.list.agent.hint": "شناسه عامل یا برنامه را از فهرست عامل‌ها بگیرید.",
   "flows.actionInput.identity.activity.list.before.hint": "از مکان‌نمای next برگشتی از صفحه قبل استفاده کنید.",
   "flows.actionInput.identity.activity.list.delegation.hint": "فعالیت را بر اساس شناسه انتصاب یا واگذاری ببینید.",
   "flows.actionInput.identity.activity.list.limit.hint": "به‌طور پیش‌فرض 20 کار برگردانده می‌شود.",
-  "flows.actionInput.identity.activity.list.placeId.hint": "شناسه تماس یا گفت‌وگو را برای دیدن فعالیت عامل منصوب‌شده وارد کنید.",
-  "flows.actionInput.identity.activity.list.placeType.hint": "همراه placeId بر اساس جلسه (rtc.call) یا فضای گفت‌وگوی (chat.conversation) دارای عامل منصوب‌شده فیلتر کنید.",
+  "flows.actionInput.identity.activity.list.placeId.hint":
+    "شناسه تماس یا گفت‌وگو را برای دیدن فعالیت عامل منصوب‌شده وارد کنید.",
+  "flows.actionInput.identity.activity.list.placeType.hint":
+    "همراه placeId بر اساس جلسه (rtc.call) یا فضای گفت‌وگوی (chat.conversation) دارای عامل منصوب‌شده فیلتر کنید.",
   "flows.actionInput.identity.activity.list.task.hint": "برای دیدن همه مراحل کار، شناسه آن را وارد کنید.",
-  "flows.actionInput.identity.onboarding.step.complete.step.hint": "مرحله‌ای از راهنمای شروع شخصی را برای علامت‌گذاری به‌عنوان تکمیل‌شده انتخاب کنید.",
-  "flows.actionInput.identity.platform.agent.run.deliveryId.hint": "شناسه امضاشده تحویل را برای این نصب وارد کنید. تلاش‌های دوباره از همان کار و رشته پاسخ‌های اصلی استفاده می‌کنند.",
-  "flows.actionInput.identity.platform.agent.run.installationId.hint": "شناسه نصب محلی را از موضوع رویداد اشاره وارد کنید.",
+  "flows.actionInput.identity.onboarding.step.complete.step.hint":
+    "مرحله‌ای از راهنمای شروع شخصی را برای علامت‌گذاری به‌عنوان تکمیل‌شده انتخاب کنید.",
+  "flows.actionInput.identity.platform.agent.run.deliveryId.hint":
+    "شناسه امضاشده تحویل را برای این نصب وارد کنید. تلاش‌های دوباره از همان کار و رشته پاسخ‌های اصلی استفاده می‌کنند.",
+  "flows.actionInput.identity.platform.agent.run.installationId.hint":
+    "شناسه نصب محلی را از موضوع رویداد اشاره وارد کنید.",
   "flows.actionInput.identity.platform.mentionsource.match.event.label": "شناسه رویداد اشاره",
-  "flows.actionInput.knowledge.answer.asOf.hint": "زمان را با قالب ISO 8601 یا مهر زمانی بر حسب میلی‌ثانیه وارد کنید تا متن‌ها و واقعیت‌های معتبر در آن زمان جست‌وجو شوند.",
-  "flows.actionInput.knowledge.answer.entity.hint": "با شناسه موجودیت، نتایج را به منبع مربوط و مراجع پشتیبان آن محدود کنید.",
+  "flows.actionInput.knowledge.answer.asOf.hint":
+    "زمان را با قالب ISO 8601 یا مهر زمانی بر حسب میلی‌ثانیه وارد کنید تا متن‌ها و واقعیت‌های معتبر در آن زمان جست‌وجو شوند.",
+  "flows.actionInput.knowledge.answer.entity.hint":
+    "با شناسه موجودیت، نتایج را به منبع مربوط و مراجع پشتیبان آن محدود کنید.",
   "flows.actionInput.knowledge.answer.entityType.hint": "فقط متن‌های نوع هستی‌شناسی قابل مشاهده مشخص‌شده را جست‌وجو کنید.",
-  "flows.actionInput.knowledge.answer.expandEntities.hint": "سرنخ‌های قابل مشاهده با پیوند مستقیم را در صفحه اول بگنجانید. به‌طور پیش‌فرض خاموش است.",
-  "flows.actionInput.knowledge.answer.knownAt.hint": "زمان را با قالب ISO 8601 یا مهر زمانی بر حسب میلی‌ثانیه وارد کنید تا متن‌ها و واقعیت‌های شناخته‌شده برای فضای کاری در آن زمان جست‌وجو شوند.",
+  "flows.actionInput.knowledge.answer.expandEntities.hint":
+    "سرنخ‌های قابل مشاهده با پیوند مستقیم را در صفحه اول بگنجانید. به‌طور پیش‌فرض خاموش است.",
+  "flows.actionInput.knowledge.answer.knownAt.hint":
+    "زمان را با قالب ISO 8601 یا مهر زمانی بر حسب میلی‌ثانیه وارد کنید تا متن‌ها و واقعیت‌های شناخته‌شده برای فضای کاری در آن زمان جست‌وجو شوند.",
   "flows.actionInput.knowledge.answer.limit.hint": "حداکثر تعداد قطعه‌های متن برای مدل، پیش‌فرض ۸.",
   "flows.actionInput.knowledge.answer.person.hint": "شناسه کاربری یا ایمیل تأییدشده توسط منبع.",
-  "flows.actionInput.knowledge.entity.get.asOf.hint": "زمان اعتبار در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
-  "flows.actionInput.knowledge.entity.get.id.hint": "فقط شناسهٔ موجودیت یا نوع آن را همراه با منبع یا صاحب دسترسی وارد کنید.",
-  "flows.actionInput.knowledge.entity.get.knownAt.hint": "زمان ثبت در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
+  "flows.actionInput.knowledge.entity.get.asOf.hint":
+    "زمان اعتبار در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
+  "flows.actionInput.knowledge.entity.get.id.hint":
+    "فقط شناسهٔ موجودیت یا نوع آن را همراه با منبع یا صاحب دسترسی وارد کنید.",
+  "flows.actionInput.knowledge.entity.get.knownAt.hint":
+    "زمان ثبت در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
   "flows.actionInput.knowledge.entity.get.principal.hint": "شناسهٔ عضو، گروه یا عامل متناظر با موجودیت.",
   "flows.actionInput.knowledge.entity.get.resource.hint": "منبع متناظر با موجودیت، مانند فایل یا پیام.",
-  "flows.actionInput.knowledge.entity.get.type.hint": "برای جستجو بر اساس منبع یا صاحب دسترسی، نوع موجودیت را در هستی‌شناسی مشخص کنید.",
-  "flows.actionInput.knowledge.entity.related.asOf.hint": "زمان اعتبار در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
-  "flows.actionInput.knowledge.entity.related.id.hint": "فقط شناسهٔ موجودیت یا نوع آن را همراه با منبع یا صاحب دسترسی وارد کنید.",
-  "flows.actionInput.knowledge.entity.related.knownAt.hint": "زمان ثبت در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
+  "flows.actionInput.knowledge.entity.get.type.hint":
+    "برای جستجو بر اساس منبع یا صاحب دسترسی، نوع موجودیت را در هستی‌شناسی مشخص کنید.",
+  "flows.actionInput.knowledge.entity.related.asOf.hint":
+    "زمان اعتبار در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
+  "flows.actionInput.knowledge.entity.related.id.hint":
+    "فقط شناسهٔ موجودیت یا نوع آن را همراه با منبع یا صاحب دسترسی وارد کنید.",
+  "flows.actionInput.knowledge.entity.related.knownAt.hint":
+    "زمان ثبت در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
   "flows.actionInput.knowledge.entity.related.principal.hint": "شناسهٔ عضو، گروه یا عامل متناظر با موجودیت.",
-  "flows.actionInput.knowledge.entity.related.relations.hint": "فقط رابطه‌های نوع‌های مشخص‌شده در هستی‌شناسی را فهرست کنید.",
+  "flows.actionInput.knowledge.entity.related.relations.hint":
+    "فقط رابطه‌های نوع‌های مشخص‌شده در هستی‌شناسی را فهرست کنید.",
   "flows.actionInput.knowledge.entity.related.resource.hint": "منبع متناظر با موجودیت، مانند فایل یا پیام.",
-  "flows.actionInput.knowledge.entity.related.type.hint": "برای جستجو بر اساس منبع یا صاحب دسترسی، نوع موجودیت را در هستی‌شناسی مشخص کنید.",
-  "flows.actionInput.knowledge.entity.search.asOf.hint": "زمان اعتبار به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
-  "flows.actionInput.knowledge.entity.search.knownAt.hint": "زمان ثبت به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
-  "flows.actionInput.knowledge.fact.history.factId.hint": "برای مشاهدهٔ سابقهٔ یک واقعیت می‌توانید شناسهٔ نسخهٔ آن را وارد کنید.",
+  "flows.actionInput.knowledge.entity.related.type.hint":
+    "برای جستجو بر اساس منبع یا صاحب دسترسی، نوع موجودیت را در هستی‌شناسی مشخص کنید.",
+  "flows.actionInput.knowledge.entity.search.asOf.hint":
+    "زمان اعتبار به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
+  "flows.actionInput.knowledge.entity.search.knownAt.hint":
+    "زمان ثبت به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
+  "flows.actionInput.knowledge.fact.history.factId.hint":
+    "برای مشاهدهٔ سابقهٔ یک واقعیت می‌توانید شناسهٔ نسخهٔ آن را وارد کنید.",
   "flows.actionInput.knowledge.fact.history.factKey.hint": "کلید معیار شناسایی واقعیت را وارد کنید.",
   "flows.actionInput.knowledge.fact.history.predicate.hint": "گزارهٔ متناظر با شناسهٔ موضوع.",
   "flows.actionInput.knowledge.fact.history.subjectId.hint": "شناسهٔ موجودیت موضوع متناظر با گزاره.",
   "flows.actionInput.knowledge.fact.record.confidence.hint": "میزان اطمینان به استخراج از 0 تا 1.",
   "flows.actionInput.knowledge.fact.record.extracted.hint": "آیا مدل این واقعیت را استخراج کرده است؟",
   "flows.actionInput.knowledge.fact.record.factKey.hint": "به‌طور پیش‌فرض از نوع موضوع، شناسهٔ موضوع و گزاره تشکیل می‌شود.",
-  "flows.actionInput.knowledge.fact.record.mode.hint": "بررسی تعارض، جایگزینی واقعیت معتبر، اصلاح سابقه یا پس گرفتن واقعیت را انتخاب کنید.",
+  "flows.actionInput.knowledge.fact.record.mode.hint":
+    "بررسی تعارض، جایگزینی واقعیت معتبر، اصلاح سابقه یا پس گرفتن واقعیت را انتخاب کنید.",
   "flows.actionInput.knowledge.fact.record.mode.option.assert": "ثبت و بررسی تعارض‌ها",
   "flows.actionInput.knowledge.fact.record.mode.option.correct": "اصلاح رکورد",
   "flows.actionInput.knowledge.fact.record.mode.option.retract": "پس گرفتن گزاره",
   "flows.actionInput.knowledge.fact.record.mode.option.supersede_valid": "جایگزینی گزارهٔ معتبر",
   "flows.actionInput.knowledge.fact.record.predicate.hint": "گزارهٔ ویژگی یا رابطهٔ موضوع را وارد کنید.",
-  "flows.actionInput.knowledge.fact.record.principalId.hint": "برای پاک‌سازی داده‌ها بنا به درخواست می‌توانید شناسهٔ کاربر را پیوند دهید.",
+  "flows.actionInput.knowledge.fact.record.principalId.hint":
+    "برای پاک‌سازی داده‌ها بنا به درخواست می‌توانید شناسهٔ کاربر را پیوند دهید.",
   "flows.actionInput.knowledge.fact.record.quote.hint": "می‌توانید بخشی از متن منبع را عیناً نقل کنید.",
-  "flows.actionInput.knowledge.fact.record.source.hint": "منبعی از فضای کار را به‌عنوان مدرک وارد کنید که اکنون به آن دسترسی خواندن دارید.",
+  "flows.actionInput.knowledge.fact.record.source.hint":
+    "منبعی از فضای کار را به‌عنوان مدرک وارد کنید که اکنون به آن دسترسی خواندن دارید.",
   "flows.actionInput.knowledge.fact.record.sourceModule.hint": "می‌توانید ماژول تعریف‌کنندهٔ منبع اصلی را مشخص کنید.",
-  "flows.actionInput.knowledge.fact.record.sourceTime.hint": "زمان را می‌توانید به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix وارد کنید.",
-  "flows.actionInput.knowledge.fact.record.supersedesFactId.hint": "هنگام اصلاح می‌توانید شناسهٔ نسخهٔ واقعیتی را که جایگزین می‌شود مشخص کنید.",
-  "flows.actionInput.knowledge.fact.record.text.hint": "اگر شروع اعتبار وارد نشود، می‌توانید بخشی از منبع را که زمان را به‌صراحت بیان می‌کند ارائه دهید.",
-  "flows.actionInput.knowledge.fact.record.validFrom.hint": "شروع اعتبار. اگر خالی باشد از متن یا زمان منبع استنباط می‌شود.",
-  "flows.actionInput.knowledge.fact.record.validTo.hint": "لحظهٔ پایان جزو بازهٔ اعتبار نیست. برای اعتبار نامحدود null وارد کنید.",
+  "flows.actionInput.knowledge.fact.record.sourceTime.hint":
+    "زمان را می‌توانید به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix وارد کنید.",
+  "flows.actionInput.knowledge.fact.record.supersedesFactId.hint":
+    "هنگام اصلاح می‌توانید شناسهٔ نسخهٔ واقعیتی را که جایگزین می‌شود مشخص کنید.",
+  "flows.actionInput.knowledge.fact.record.text.hint":
+    "اگر شروع اعتبار وارد نشود، می‌توانید بخشی از منبع را که زمان را به‌صراحت بیان می‌کند ارائه دهید.",
+  "flows.actionInput.knowledge.fact.record.validFrom.hint":
+    "شروع اعتبار. اگر خالی باشد از متن یا زمان منبع استنباط می‌شود.",
+  "flows.actionInput.knowledge.fact.record.validTo.hint":
+    "لحظهٔ پایان جزو بازهٔ اعتبار نیست. برای اعتبار نامحدود null وارد کنید.",
   "flows.actionInput.knowledge.fact.record.value.hint": "مقدار واقعیت را به شکلی خوانا وارد کنید.",
   "flows.actionInput.knowledge.fact.record.valueJson.hint": "می‌توانید مقدار ساخت‌یافتهٔ JSON وارد کنید.",
   "flows.actionInput.knowledge.facts.list.asOf.hint": "زمان اعتبار به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
   "flows.actionInput.knowledge.facts.list.knownAt.hint": "زمان ثبت به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
   "flows.actionInput.knowledge.graph.context.starter.label": "شناسهٔ رویداد فعال‌ساز",
-  "flows.actionInput.knowledge.ontology.apply.example.asOf.hint": "زمان اعتبار در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
-  "flows.actionInput.knowledge.ontology.apply.example.id.hint": "فقط شناسهٔ موجودیت یا نوع آن را همراه با منبع یا صاحب دسترسی وارد کنید.",
-  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint": "زمان ثبت در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
+  "flows.actionInput.knowledge.ontology.apply.example.asOf.hint":
+    "زمان اعتبار در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
+  "flows.actionInput.knowledge.ontology.apply.example.id.hint":
+    "فقط شناسهٔ موجودیت یا نوع آن را همراه با منبع یا صاحب دسترسی وارد کنید.",
+  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint":
+    "زمان ثبت در گراف دوزمانی به قالب ISO 8601 یا بر حسب میلی‌ثانیه از مبدأ Unix.",
   "flows.actionInput.knowledge.ontology.apply.example.principal.hint": "شناسهٔ عضو، گروه یا عامل متناظر با موجودیت.",
   "flows.actionInput.knowledge.ontology.apply.example.resource.hint": "منبع متناظر با موجودیت، مانند فایل یا پیام.",
-  "flows.actionInput.knowledge.ontology.apply.example.type.hint": "برای جستجو بر اساس منبع یا صاحب دسترسی، نوع موجودیت را در هستی‌شناسی مشخص کنید.",
-  "flows.actionInput.knowledge.ontology.graph.includeDrafts.hint": "وضعیت کنونی به‌طور پیش‌فرض شامل پیش‌نویس‌های منتشرنشدهٔ نگاشت‌های سازمان است.",
-  "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint": "وقتی پیشنهادها فعال‌اند، موضوعات تکراری به‌طور پیش‌فرض به‌صورت گره‌های پیش‌نویس درج می‌شوند.",
+  "flows.actionInput.knowledge.ontology.apply.example.type.hint":
+    "برای جستجو بر اساس منبع یا صاحب دسترسی، نوع موجودیت را در هستی‌شناسی مشخص کنید.",
+  "flows.actionInput.knowledge.ontology.graph.includeDrafts.hint":
+    "وضعیت کنونی به‌طور پیش‌فرض شامل پیش‌نویس‌های منتشرنشدهٔ نگاشت‌های سازمان است.",
+  "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint":
+    "وقتی پیشنهادها فعال‌اند، موضوعات تکراری به‌طور پیش‌فرض به‌صورت گره‌های پیش‌نویس درج می‌شوند.",
   "flows.actionInput.knowledge.ontology.graph.source.hint": "می‌توانید بر اساس هسته، شناسهٔ ماژول یا سازمان فیلتر کنید.",
-  "flows.actionInput.knowledge.ontology.graph.version.hint": "نسخهٔ منتشرشدهٔ هستی‌شناسی را مشخص کنید. به‌طور پیش‌فرض اصطلاحات و پیش‌نویس‌های کنونی نمایش داده می‌شوند.",
-  "flows.actionInput.knowledge.search.asOf.hint": "زمان را با قالب ISO 8601 یا مهر زمانی بر حسب میلی‌ثانیه وارد کنید تا متن‌ها و واقعیت‌های معتبر در آن زمان جست‌وجو شوند.",
-  "flows.actionInput.knowledge.search.entity.hint": "با شناسه موجودیت، نتایج را به منبع مربوط و مراجع پشتیبان آن محدود کنید.",
+  "flows.actionInput.knowledge.ontology.graph.version.hint":
+    "نسخهٔ منتشرشدهٔ هستی‌شناسی را مشخص کنید. به‌طور پیش‌فرض اصطلاحات و پیش‌نویس‌های کنونی نمایش داده می‌شوند.",
+  "flows.actionInput.knowledge.search.asOf.hint":
+    "زمان را با قالب ISO 8601 یا مهر زمانی بر حسب میلی‌ثانیه وارد کنید تا متن‌ها و واقعیت‌های معتبر در آن زمان جست‌وجو شوند.",
+  "flows.actionInput.knowledge.search.entity.hint":
+    "با شناسه موجودیت، نتایج را به منبع مربوط و مراجع پشتیبان آن محدود کنید.",
   "flows.actionInput.knowledge.search.entityType.hint": "فقط متن‌های نوع هستی‌شناسی قابل مشاهده مشخص‌شده را جست‌وجو کنید.",
-  "flows.actionInput.knowledge.search.expandEntities.hint": "سرنخ‌های قابل مشاهده با پیوند مستقیم را در صفحه اول بگنجانید. به‌طور پیش‌فرض خاموش است.",
-  "flows.actionInput.knowledge.search.knownAt.hint": "زمان را با قالب ISO 8601 یا مهر زمانی بر حسب میلی‌ثانیه وارد کنید تا متن‌ها و واقعیت‌های شناخته‌شده برای فضای کاری در آن زمان جست‌وجو شوند.",
+  "flows.actionInput.knowledge.search.expandEntities.hint":
+    "سرنخ‌های قابل مشاهده با پیوند مستقیم را در صفحه اول بگنجانید. به‌طور پیش‌فرض خاموش است.",
+  "flows.actionInput.knowledge.search.knownAt.hint":
+    "زمان را با قالب ISO 8601 یا مهر زمانی بر حسب میلی‌ثانیه وارد کنید تا متن‌ها و واقعیت‌های شناخته‌شده برای فضای کاری در آن زمان جست‌وجو شوند.",
   "flows.actionInput.knowledge.search.person.hint": "شناسه کاربری یا ایمیل تأییدشده توسط منبع.",
   "flows.actionInput.label.accentColor": "رنگ تأکیدی",
   "flows.actionInput.label.accept": "پذیرش دعوت",
@@ -3358,132 +4090,183 @@ export default {
   "flows.actionInput.label.x": "مختصات X",
   "flows.actionInput.label.y": "مختصات Y",
   "flows.actionInput.label.year": "سال",
-  "flows.actionInput.localization.preferences.get.deviceTimeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
-  "flows.actionInput.localization.preferences.reset.deviceTimeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
-  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint": "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
-  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
-  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint": "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
-  "flows.actionInput.localization.preferences.update.deviceTimeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
-  "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint": "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
-  "flows.actionInput.mail.access.policy.get.enforce.hint": "وقتی فعال است، اگر مدیر پروتکل انتخابی را غیرفعال کرده باشد دسترسی رد می‌شود.",
-  "flows.actionInput.mail.access.policy.get.mailbox.hint": "می‌توانید از نشانی صندوق پستی به‌عنوان نام کاربری اتصال استفاده کنید.",
+  "flows.actionInput.localization.preferences.get.deviceTimeZone.hint":
+    "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
+  "flows.actionInput.localization.preferences.reset.deviceTimeZone.hint":
+    "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
+  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint":
+    "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
+  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint":
+    "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
+  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint":
+    "برچسب زبان BCP 47 را وارد کنید، مثلاً en-US یا zh-Hant-HK.",
+  "flows.actionInput.localization.preferences.update.deviceTimeZone.hint":
+    "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
+  "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint":
+    "یک منطقهٔ زمانی IANA مانند UTC یا Asia/Tokyo وارد کنید.",
+  "flows.actionInput.mail.access.policy.get.enforce.hint":
+    "وقتی فعال است، اگر مدیر پروتکل انتخابی را غیرفعال کرده باشد دسترسی رد می‌شود.",
+  "flows.actionInput.mail.access.policy.get.mailbox.hint":
+    "می‌توانید از نشانی صندوق پستی به‌عنوان نام کاربری اتصال استفاده کنید.",
   "flows.actionInput.mail.access.policy.get.protocol.hint": "می‌توانید پروتکل مورد نظر برای بررسی دسترسی را مشخص کنید.",
   "flows.actionInput.mail.account.imap.add.address.hint": "نشانی صندوق پستی را وارد کنید.",
   "flows.actionInput.mail.account.imap.add.imap.hint": "تنظیمات سرور ورودی IMAP.",
   "flows.actionInput.mail.account.imap.add.imap.host.hint": "نام میزبان سرور مورد تأیید سازمان را وارد کنید.",
-  "flows.actionInput.mail.account.imap.add.imap.port.hint": "برای IMAP با TLS درگاه 993، برای SMTP با TLS درگاه 465 و برای SMTP با STARTTLS درگاه 587.",
-  "flows.actionInput.mail.account.imap.add.imap.security.hint": "TLS یا STARTTLS را انتخاب کنید. فقط سرور روی دستگاه خود فضای کار می‌تواند بدون رمزگذاری باشد.",
+  "flows.actionInput.mail.account.imap.add.imap.port.hint":
+    "برای IMAP با TLS درگاه 993، برای SMTP با TLS درگاه 465 و برای SMTP با STARTTLS درگاه 587.",
+  "flows.actionInput.mail.account.imap.add.imap.security.hint":
+    "TLS یا STARTTLS را انتخاب کنید. فقط سرور روی دستگاه خود فضای کار می‌تواند بدون رمزگذاری باشد.",
   "flows.actionInput.mail.account.imap.add.name.hint": "نام نمایشی در منوی صندوق‌های پستی.",
-  "flows.actionInput.mail.account.imap.add.password.hint": "گذرواژهٔ مخصوص برنامه را وارد کنید. رمزگذاری و ذخیره می‌شود و هرگز بازگردانده نمی‌شود.",
+  "flows.actionInput.mail.account.imap.add.password.hint":
+    "گذرواژهٔ مخصوص برنامه را وارد کنید. رمزگذاری و ذخیره می‌شود و هرگز بازگردانده نمی‌شود.",
   "flows.actionInput.mail.account.imap.add.smtp.hint": "تنظیمات سرور خروجی SMTP.",
   "flows.actionInput.mail.account.imap.add.smtp.host.hint": "نام میزبان سرور مورد تأیید سازمان را وارد کنید.",
-  "flows.actionInput.mail.account.imap.add.smtp.port.hint": "برای IMAP با TLS درگاه 993، برای SMTP با TLS درگاه 465 و برای SMTP با STARTTLS درگاه 587.",
-  "flows.actionInput.mail.account.imap.add.smtp.security.hint": "TLS یا STARTTLS را انتخاب کنید. فقط سرور روی دستگاه خود فضای کار می‌تواند بدون رمزگذاری باشد.",
+  "flows.actionInput.mail.account.imap.add.smtp.port.hint":
+    "برای IMAP با TLS درگاه 993، برای SMTP با TLS درگاه 465 و برای SMTP با STARTTLS درگاه 587.",
+  "flows.actionInput.mail.account.imap.add.smtp.security.hint":
+    "TLS یا STARTTLS را انتخاب کنید. فقط سرور روی دستگاه خود فضای کار می‌تواند بدون رمزگذاری باشد.",
   "flows.actionInput.mail.account.imap.add.user.hint": "نام کاربری هر دو سرور که پیش‌فرض آن نشانی صندوق پستی است.",
   "flows.actionInput.mail.account.remove.address.hint": "نشانی صندوق پستی متصل.",
   "flows.actionInput.mail.account.shared.add.address.hint": "نشانی صندوق پستی مشترک یا تفویض‌شده را وارد کنید.",
-  "flows.actionInput.mail.account.shared.add.mailbox.hint": "از طریق صندوق پستی متصل خود در Microsoft 365 یا Gmail به صندوق مشترک یا تفویض‌شده دسترسی پیدا کنید.",
+  "flows.actionInput.mail.account.shared.add.mailbox.hint":
+    "از طریق صندوق پستی متصل خود در Microsoft 365 یا Gmail به صندوق مشترک یا تفویض‌شده دسترسی پیدا کنید.",
   "flows.actionInput.mail.account.shared.add.name.hint": "نام نمایشی در منوی صندوق‌های پستی.",
-  "flows.actionInput.mail.account.shared.find.mailbox.hint": "از طریق صندوق پستی متصل خود در Microsoft 365 به صندوق‌های مشترک دسترسی پیدا کنید.",
+  "flows.actionInput.mail.account.shared.find.mailbox.hint":
+    "از طریق صندوق پستی متصل خود در Microsoft 365 به صندوق‌های مشترک دسترسی پیدا کنید.",
   "flows.actionInput.mail.ai.ask.includeCrmContext.hint": "در صورت تنظیم رابط CRM، از اطلاعات زندهٔ CRM استفاده کنید.",
-  "flows.actionInput.mail.ai.ask.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
-  "flows.actionInput.mail.ai.ask.message.hint": "شناسهٔ پیام باز را برای محدود کردن پرسش و پاسخ به همان رشته وارد کنید. پیش‌فرض، جستجو در صندوق قابل خواندن است.",
+  "flows.actionInput.mail.ai.ask.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.ai.ask.message.hint":
+    "شناسهٔ پیام باز را برای محدود کردن پرسش و پاسخ به همان رشته وارد کنید. پیش‌فرض، جستجو در صندوق قابل خواندن است.",
   "flows.actionInput.mail.ai.ask.question.hint": "پرسشی که باید بر اساس رشتهٔ باز یا صندوق قابل خواندن پاسخ داده شود.",
   "flows.actionInput.mail.ai.crm.context.connectorId.hint": "می‌توانید شناسهٔ رابط CRM را مشخص کنید.",
   "flows.actionInput.mail.ai.crm.context.domain.hint": "می‌توانید بر اساس دامنهٔ شرکت جستجو کنید.",
   "flows.actionInput.mail.ai.crm.context.email.hint": "می‌توانید بر اساس نشانی ایمیل مخاطب جستجو کنید.",
   "flows.actionInput.mail.ai.crm.context.limit.hint": "پیش‌فرض حداکثر 5 رکورد در هر دسته است.",
-  "flows.actionInput.mail.ai.crm.context.mailbox.hint": "اگر پیام را مشخص می‌کنید، نشانی صندوق قابل خواندن را وارد کنید.",
-  "flows.actionInput.mail.ai.crm.context.message.hint": "با شناسهٔ پیام می‌توانید اطلاعات شرکت‌کنندگان رشته را در CRM جستجو کنید.",
+  "flows.actionInput.mail.ai.crm.context.mailbox.hint":
+    "اگر پیام را مشخص می‌کنید، نشانی صندوق قابل خواندن را وارد کنید.",
+  "flows.actionInput.mail.ai.crm.context.message.hint":
+    "با شناسهٔ پیام می‌توانید اطلاعات شرکت‌کنندگان رشته را در CRM جستجو کنید.",
   "flows.actionInput.mail.ai.crm.context.query.hint": "کلیدواژه‌های جستجوی CRM را وارد کنید.",
-  "flows.actionInput.mail.ai.draft.action.hint": "پیش‌فرض، تهیهٔ پیش‌نویس است. می‌توانید متن را رسمی‌تر کنید، جزئیات بیفزایید، کوتاه کنید یا ویرایش نهایی انجام دهید.",
+  "flows.actionInput.mail.ai.draft.action.hint":
+    "پیش‌فرض، تهیهٔ پیش‌نویس است. می‌توانید متن را رسمی‌تر کنید، جزئیات بیفزایید، کوتاه کنید یا ویرایش نهایی انجام دهید.",
   "flows.actionInput.mail.ai.draft.action.option.draft": "پیش‌نویس",
   "flows.actionInput.mail.ai.draft.body.hint": "برای بازنویسی، بدنهٔ پیش‌نویس فعلی را به‌صورت متن ساده وارد کنید.",
   "flows.actionInput.mail.ai.draft.includeCrmContext.hint": "اطلاعات گیرندگان را با رابط CRM فضای کار جستجو کنید.",
-  "flows.actionInput.mail.ai.draft.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.ai.draft.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.ai.draft.prompt.hint": "محتوای مورد نظر یا تغییرات درخواستی را شرح دهید.",
   "flows.actionInput.mail.ai.draft.recipients.hint": "وقتی جستجوی CRM فعال است، می‌توانید با نشانی گیرندگان جستجو کنید.",
   "flows.actionInput.mail.ai.draft.recipients.itemHint": "نشانی ایمیل را وارد کنید.",
   "flows.actionInput.mail.ai.draft.subject.hint": "می‌توانید موضوع فعلی پیام را برای ارائهٔ زمینه وارد کنید.",
   "flows.actionInput.mail.ai.draft.tone.hint": "می‌توانید لحن حرفه‌ای، دوستانه، مختصر یا مستقیم را برگزینید.",
   "flows.actionInput.mail.ai.reply.currentDraft.hint": "می‌توانید پیش‌نویس پاسخ فعلی را برای بازنویسی وارد کنید.",
-  "flows.actionInput.mail.ai.reply.includeCrmContext.hint": "پس از تنظیم رابط CRM، اطلاعات به‌روز شرکت‌کنندگان رشته به‌طور پیش‌فرض استفاده می‌شود.",
+  "flows.actionInput.mail.ai.reply.includeCrmContext.hint":
+    "پس از تنظیم رابط CRM، اطلاعات به‌روز شرکت‌کنندگان رشته به‌طور پیش‌فرض استفاده می‌شود.",
   "flows.actionInput.mail.ai.reply.instructions.hint": "می‌توانید دستورالعمل پاسخ را وارد کنید.",
-  "flows.actionInput.mail.ai.reply.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.ai.reply.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.ai.reply.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.ai.reply.mode.hint": "پیش‌فرض 3 پیشنهاد سریع است. می‌توانید پاسخ را پیش‌نویس یا بازنویسی کنید.",
   "flows.actionInput.mail.ai.reply.mode.option.draft": "پیش‌نویس",
   "flows.actionInput.mail.ai.reply.saveDraft.hint": "پاسخ را بدون ارسال در پیش‌نویس‌ها ذخیره کنید.",
   "flows.actionInput.mail.ai.reply.tone.hint": "می‌توانید لحن پاسخ را مشخص کنید.",
-  "flows.actionInput.mail.ai.summarize.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.ai.summarize.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.ai.summarize.maxBullets.hint": "پیش‌فرض حداکثر 5 نکته در خلاصه است.",
   "flows.actionInput.mail.ai.summarize.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
-  "flows.actionInput.mail.ai.times.suggest.daysAhead.hint": "به‌طور پیش‌فرض زمان‌های آزاد در ساعات کاری 5 روز آینده را جستجو می‌کند.",
-  "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint": "مدت جلسه به‌طور پیش‌فرض 30 دقیقه است یا از رشتهٔ پیام‌ها استنباط می‌شود.",
-  "flows.actionInput.mail.ai.times.suggest.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.ai.times.suggest.daysAhead.hint":
+    "به‌طور پیش‌فرض زمان‌های آزاد در ساعات کاری 5 روز آینده را جستجو می‌کند.",
+  "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint":
+    "مدت جلسه به‌طور پیش‌فرض 30 دقیقه است یا از رشتهٔ پیام‌ها استنباط می‌شود.",
+  "flows.actionInput.mail.ai.times.suggest.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.ai.times.suggest.maxSlots.hint": "پیش‌فرض حداکثر 3 بازهٔ زمانی پیشنهادی است.",
   "flows.actionInput.mail.ai.times.suggest.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
-  "flows.actionInput.mail.ai.times.suggest.timeZone.hint": "منطقهٔ زمانی IANA برای بازه‌ها و ساعات کاری. پیش‌فرض منطقهٔ شما یا UTC است.",
+  "flows.actionInput.mail.ai.times.suggest.timeZone.hint":
+    "منطقهٔ زمانی IANA برای بازه‌ها و ساعات کاری. پیش‌فرض منطقهٔ شما یا UTC است.",
   "flows.actionInput.mail.ai.times.suggest.title.hint": "می‌توانید عنوان جلسهٔ استنباط‌شده از رشته را تغییر دهید.",
   "flows.actionInput.mail.alias.list.mailbox.hint": "می‌توانید نام‌های مستعار را با نشانی صندوق اصلی فیلتر کنید.",
-  "flows.actionInput.mail.anchor.resolve.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.anchor.resolve.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.anchor.resolve.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.anchor.resolve.mimePart.hint": "شناسهٔ بخش MIME پیام، مانند text/plain یا text/html.",
   "flows.actionInput.mail.anchor.resolve.resource.type.hint": "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
   "flows.actionInput.mail.anchor.resolve.revision.hint": "می‌توانید نسخهٔ پیام تثبیت‌شده هنگام ایجاد نقل‌قول را مشخص کنید.",
-  "flows.actionInput.mail.anchor.resolve.startOffset.hint": "فاصلهٔ آغاز بند نقل‌شده بر حسب UTF-16 در متن نرمال‌شدهٔ بخش MIME.",
+  "flows.actionInput.mail.anchor.resolve.startOffset.hint":
+    "فاصلهٔ آغاز بند نقل‌شده بر حسب UTF-16 در متن نرمال‌شدهٔ بخش MIME.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "شناسهٔ گذرواژهٔ برنامه برای لغو.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "مقدار blobId پیوست در رشتهٔ ایمیل را وارد کنید.",
-  "flows.actionInput.mail.attachment.get.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.attachment.get.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.attachment.get.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
-  "flows.actionInput.mail.attachment.get.part.hint": "برای پیام پیوست ‎.eml یا ‎.msg از Outlook، جای فایل تعبیه‌شده در پیش‌نمایش را وارد کنید.",
+  "flows.actionInput.mail.attachment.get.part.hint":
+    "برای پیام پیوست ‎.eml یا ‎.msg از Outlook، جای فایل تعبیه‌شده در پیش‌نمایش را وارد کنید.",
   "flows.actionInput.mail.attachment.get.part.label": "محل پیوست جاسازی‌شده",
   "flows.actionInput.mail.attachment.preview.attachment.hint": "مقدار blobId پیوست در رشتهٔ ایمیل را وارد کنید.",
-  "flows.actionInput.mail.attachment.preview.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.attachment.preview.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.attachment.preview.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.bulk.send.attachments.hint": "می‌توانید فایل‌های یکسانی را به هر پیام شخصی‌سازی‌شده پیوست کنید.",
-  "flows.actionInput.mail.bulk.send.draft.hint": "برای کپی پیوست‌ها پیش‌نویسی از صندوق فرستنده را برگزینید. پیش‌نویس قابل استفادهٔ مجدد است.",
-  "flows.actionInput.mail.bulk.send.keep.hint": "فایل‌های پیش‌نویس برای پیوست را با blobId مشخص کنید. پیش‌فرض همهٔ فایل‌هاست.",
+  "flows.actionInput.mail.bulk.send.draft.hint":
+    "برای کپی پیوست‌ها پیش‌نویسی از صندوق فرستنده را برگزینید. پیش‌نویس قابل استفادهٔ مجدد است.",
+  "flows.actionInput.mail.bulk.send.keep.hint":
+    "فایل‌های پیش‌نویس برای پیوست را با blobId مشخص کنید. پیش‌فرض همهٔ فایل‌هاست.",
   "flows.actionInput.mail.bulk.send.keep.itemHint": "مقدار blobId پیوست در رشتهٔ ایمیل را وارد کنید.",
   "flows.actionInput.mail.bulk.send.keep.label": "پیوست‌هایی که باید حفظ شوند",
-  "flows.actionInput.mail.bulk.send.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
-  "flows.actionInput.mail.bulk.send.messages.hint": "پیام‌های قابل خواندن همان صندوق را انتخاب کنید تا به‌طور کامل در قالب فایل ‎.eml پیوست شوند.",
+  "flows.actionInput.mail.bulk.send.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.bulk.send.messages.hint":
+    "پیام‌های قابل خواندن همان صندوق را انتخاب کنید تا به‌طور کامل در قالب فایل ‎.eml پیوست شوند.",
   "flows.actionInput.mail.bulk.send.messages.itemHint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.bulk.send.messages.label": "ایمیل‌های پیوستی",
   "flows.actionInput.mail.bulk.send.recipients.hint": "گیرندگان و فیلدهای الگوی مربوط به هر یک را وارد کنید.",
   "flows.actionInput.mail.bulk.send.recipients.item.address.hint": "نشانی ایمیل را وارد کنید.",
-  "flows.actionInput.mail.bulk.send.recipients.item.fields.hint": "جفت‌های کلید و مقدار الگو، مانند نام یا شرکت، را وارد کنید.",
+  "flows.actionInput.mail.bulk.send.recipients.item.fields.hint":
+    "جفت‌های کلید و مقدار الگو، مانند نام یا شرکت، را وارد کنید.",
   "flows.actionInput.mail.bulk.send.send.hint": "برای جلوگیری از اجرای تکراری می‌توانید پیشوند شناسهٔ دسته را مشخص کنید.",
   "flows.actionInput.mail.bulk.send.subject.hint": "الگوی موضوع از جای‌نگهدار فیلد در آکولاد دوتایی پشتیبانی می‌کند.",
   "flows.actionInput.mail.bulk.send.text.hint": "الگوی بدنهٔ متن ساده از جای‌نگهدار فیلد در آکولاد دوتایی پشتیبانی می‌کند.",
-  "flows.actionInput.mail.bulk.send.textSuffix.hint": "متن ثابتی که پس از شخصی‌سازی افزوده می‌شود، مانند نام و پیوند فایل‌های درایو.",
+  "flows.actionInput.mail.bulk.send.textSuffix.hint":
+    "متن ثابتی که پس از شخصی‌سازی افزوده می‌شود، مانند نام و پیوند فایل‌های درایو.",
   "flows.actionInput.mail.card.check.file.hint": "شناسهٔ فایل در Drive.",
-  "flows.actionInput.mail.card.check.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.card.check.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.card.check.recipients.hint": "شامل گیرندگان، رونوشت و رونوشت پنهان است.",
   "flows.actionInput.mail.card.check.recipients.itemHint": "نشانی ایمیل را وارد کنید.",
-  "flows.actionInput.mail.delivery.get.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.delivery.get.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.delivery.get.message.hint": "شناسهٔ پیام ارسالی در نتایج جستجو.",
   "flows.actionInput.mail.draft.discard.draft.hint": "شناسهٔ پیش‌نویس را از نتیجهٔ ذخیره یا جستجوی پیش‌نویس‌ها بگیرید.",
-  "flows.actionInput.mail.draft.discard.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.draft.discard.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.draft.get.draft.hint": "شناسهٔ پیش‌نویس را از نتیجهٔ ذخیره یا جستجوی پیش‌نویس‌ها بگیرید.",
-  "flows.actionInput.mail.draft.get.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.draft.get.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.draft.proofread.body.hint": "متن کامل برای بازبینی را بدون سرآیند و پیوست وارد کنید.",
-  "flows.actionInput.mail.draft.proofread.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
-  "flows.actionInput.mail.draft.save.attachments.hint": "حداکثر حجم کل پیوست‌ها 25 مگابایت است. فایل‌های ‎.eml و ‎.msg از Outlook بدون تغییر ارسال می‌شوند.",
+  "flows.actionInput.mail.draft.proofread.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.draft.save.attachments.hint":
+    "حداکثر حجم کل پیوست‌ها 25 مگابایت است. فایل‌های ‎.eml و ‎.msg از Outlook بدون تغییر ارسال می‌شوند.",
   "flows.actionInput.mail.draft.save.attachments.item.content.hint": "محتوای فایل را با کدگذاری Base64 وارد کنید.",
   "flows.actionInput.mail.draft.save.attachments.item.type.hint": "نوع رسانه را وارد کنید.",
   "flows.actionInput.mail.draft.save.bcc.hint": "گیرندگان رونوشت پنهان را وارد کنید.",
   "flows.actionInput.mail.draft.save.bcc.itemHint": "نشانی ایمیل را وارد کنید.",
   "flows.actionInput.mail.draft.save.cc.hint": "گیرندگان رونوشت را وارد کنید.",
   "flows.actionInput.mail.draft.save.cc.itemHint": "نشانی ایمیل را وارد کنید.",
-  "flows.actionInput.mail.draft.save.draft.hint": "آخرین پیش‌نویس ذخیره‌شده را مشخص کنید یا برای ایجاد پیش‌نویس جدید خالی بگذارید.",
+  "flows.actionInput.mail.draft.save.draft.hint":
+    "آخرین پیش‌نویس ذخیره‌شده را مشخص کنید یا برای ایجاد پیش‌نویس جدید خالی بگذارید.",
   "flows.actionInput.mail.draft.save.groupFrom.label": "هویت فرستندهٔ گروه",
-  "flows.actionInput.mail.draft.save.html.hint": "بدنهٔ HTML اختیاری است. سرور آن را پاک‌سازی و همراه متن ساده در یک پیام چندبخشی ذخیره می‌کند.",
-  "flows.actionInput.mail.draft.save.keep.hint": "پیوست‌های پیش‌نویس برای نگهداری را با blobId مشخص کنید. پیش‌فرض همه است.",
+  "flows.actionInput.mail.draft.save.html.hint":
+    "بدنهٔ HTML اختیاری است. سرور آن را پاک‌سازی و همراه متن ساده در یک پیام چندبخشی ذخیره می‌کند.",
+  "flows.actionInput.mail.draft.save.keep.hint":
+    "پیوست‌های پیش‌نویس برای نگهداری را با blobId مشخص کنید. پیش‌فرض همه است.",
   "flows.actionInput.mail.draft.save.keep.itemHint": "مقدار blobId پیوست در رشتهٔ ایمیل را وارد کنید.",
   "flows.actionInput.mail.draft.save.keep.label": "پیوست‌هایی که باید حفظ شوند",
-  "flows.actionInput.mail.draft.save.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
-  "flows.actionInput.mail.draft.save.messages.hint": "پیام‌های قابل خواندن همان صندوق را انتخاب کنید تا به‌طور کامل در قالب فایل ‎.eml پیوست شوند.",
+  "flows.actionInput.mail.draft.save.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.draft.save.messages.hint":
+    "پیام‌های قابل خواندن همان صندوق را انتخاب کنید تا به‌طور کامل در قالب فایل ‎.eml پیوست شوند.",
   "flows.actionInput.mail.draft.save.messages.itemHint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.draft.save.messages.label": "ایمیل‌های پیوستی",
   "flows.actionInput.mail.draft.save.reply.hint": "هنگام ایجاد پیش‌نویس پاسخ، پیام اصلی را مشخص کنید.",
@@ -3494,132 +4277,181 @@ export default {
   "flows.actionInput.mail.draft.save.to.label": "گیرندگان",
   "flows.actionInput.mail.draft.send.draft.hint": "شناسهٔ پیش‌نویس را از نتیجهٔ ذخیره یا جستجوی پیش‌نویس‌ها بگیرید.",
   "flows.actionInput.mail.draft.send.groupFrom.label": "هویت فرستندهٔ گروه",
-  "flows.actionInput.mail.draft.send.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
-  "flows.actionInput.mail.draft.send.send.hint": "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
-  "flows.actionInput.mail.draft.send.undo.hint": "برای لغو ارسال مهلت می‌دهد (پیش‌فرض 15 ثانیه) و مهلت و کار را برمی‌گرداند. گردش‌کارهای سازمان فوراً ارسال می‌کنند.",
-  "flows.actionInput.mail.draft.suggest.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.draft.send.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.draft.send.send.hint":
+    "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
+  "flows.actionInput.mail.draft.send.undo.hint":
+    "برای لغو ارسال مهلت می‌دهد (پیش‌فرض 15 ثانیه) و مهلت و کار را برمی‌گرداند. گردش‌کارهای سازمان فوراً ارسال می‌کنند.",
+  "flows.actionInput.mail.draft.suggest.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.draft.suggest.prompt.hint": "دستورالعمل مدل نگارش سازمان را وارد کنید.",
   "flows.actionInput.mail.external.sync.mailbox.hint": "نشانی صندوق پستی خارجی متصل برای همگام‌سازی.",
-  "flows.actionInput.mail.folder.list.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.folder.list.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.import.personal.job.cancel.jobId.hint": "شناسهٔ کار ورود ایمیل شخصی برای لغو.",
   "flows.actionInput.mail.import.personal.job.get.jobId.hint": "شناسهٔ کار ورود ایمیل شخصی.",
-  "flows.actionInput.mail.import.personal.job.start.content.hint": "بایگانی خام MBOX یا متن یک پیام EML، حداکثر 25 مگابایت.",
+  "flows.actionInput.mail.import.personal.job.start.content.hint":
+    "بایگانی خام MBOX یا متن یک پیام EML، حداکثر 25 مگابایت.",
   "flows.actionInput.mail.import.personal.job.start.folderMap.hint": "می‌توانید نام اصلی پوشه‌ها را تغییر دهید.",
   "flows.actionInput.mail.import.personal.job.start.host.hint": "برای IMAP میزبان مبدأ را وارد کنید.",
-  "flows.actionInput.mail.import.personal.job.start.messages.hint": "برای ورود گروهی می‌توانید پیام‌های EML را جداگانه فهرست کنید.",
-  "flows.actionInput.mail.import.personal.job.start.messages.item.content.hint": "محتوای خام EML مطابق RFC 5322 را وارد کنید.",
-  "flows.actionInput.mail.import.personal.job.start.messages.item.filename.hint": "می‌توانید نام اصلی فایل را وارد کنید.",
-  "flows.actionInput.mail.import.personal.job.start.messages.item.folder.hint": "می‌توانید پوشه یا برچسب مقصد این پیام را تعیین کنید.",
+  "flows.actionInput.mail.import.personal.job.start.messages.hint":
+    "برای ورود گروهی می‌توانید پیام‌های EML را جداگانه فهرست کنید.",
+  "flows.actionInput.mail.import.personal.job.start.messages.item.content.hint":
+    "محتوای خام EML مطابق RFC 5322 را وارد کنید.",
+  "flows.actionInput.mail.import.personal.job.start.messages.item.filename.hint":
+    "می‌توانید نام اصلی فایل را وارد کنید.",
+  "flows.actionInput.mail.import.personal.job.start.messages.item.folder.hint":
+    "می‌توانید پوشه یا برچسب مقصد این پیام را تعیین کنید.",
   "flows.actionInput.mail.import.personal.job.start.messages.label": "ایمیل‌های EML برای ورود",
   "flows.actionInput.mail.import.personal.job.start.name.hint": "می‌توانید برای این ورود نام نمایشی تعیین کنید.",
-  "flows.actionInput.mail.import.personal.job.start.password.hint": "گذرواژهٔ IMAP بلافاصله رمزگذاری می‌شود و هرگز بازگردانده یا در گزارش‌ها ثبت نمی‌شود.",
+  "flows.actionInput.mail.import.personal.job.start.password.hint":
+    "گذرواژهٔ IMAP بلافاصله رمزگذاری می‌شود و هرگز بازگردانده یا در گزارش‌ها ثبت نمی‌شود.",
   "flows.actionInput.mail.import.personal.job.start.port.hint": "درگاه IMAP مبدأ را وارد کنید.",
-  "flows.actionInput.mail.import.personal.job.start.provider.hint": "می‌توانید پیش‌تنظیم Gmail،‏ Microsoft یا IMAP عمومی را برگزینید.",
+  "flows.actionInput.mail.import.personal.job.start.provider.hint":
+    "می‌توانید پیش‌تنظیم Gmail،‏ Microsoft یا IMAP عمومی را برگزینید.",
   "flows.actionInput.mail.import.personal.job.start.runNow.hint": "پیش‌فرض اجرای فوری است.",
-  "flows.actionInput.mail.import.personal.job.start.security.hint": "TLS یا STARTTLS را انتخاب کنید. فقط نشانی‌های حلقهٔ محلی در حالت آزمایشی می‌توانند بدون رمزگذاری باشند.",
+  "flows.actionInput.mail.import.personal.job.start.security.hint":
+    "TLS یا STARTTLS را انتخاب کنید. فقط نشانی‌های حلقهٔ محلی در حالت آزمایشی می‌توانند بدون رمزگذاری باشند.",
   "flows.actionInput.mail.import.personal.job.start.sourceAddress.hint": "برای IMAP نشانی ایمیل مبدأ را وارد کنید.",
   "flows.actionInput.mail.import.personal.job.start.sourceKind.hint": "IMAP،‏ MBOX یا EML را انتخاب کنید.",
   "flows.actionInput.mail.import.personal.job.start.sourceUser.hint": "ورود به‌طور پیش‌فرض با نشانی ایمیل مبدأ است.",
-  "flows.actionInput.mail.import.personal.job.start.targetAddress.hint": "نشانی صندوقی را که سازمان به شما اختصاص داده است وارد کنید.",
-  "flows.actionInput.mail.import.personal.job.start.targetFolder.hint": "پیام‌های بارگذاری‌شده از MBOX یا EML به‌طور پیش‌فرض در صندوق ورودی قرار می‌گیرند.",
-  "flows.actionInput.mail.import.personal.job.start.token.hint": "توکن OAuth برای IMAP بلافاصله رمزگذاری می‌شود و هرگز بازگردانده یا در گزارش‌ها ثبت نمی‌شود.",
-  "flows.actionInput.mail.label.create.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.import.personal.job.start.targetAddress.hint":
+    "نشانی صندوقی را که سازمان به شما اختصاص داده است وارد کنید.",
+  "flows.actionInput.mail.import.personal.job.start.targetFolder.hint":
+    "پیام‌های بارگذاری‌شده از MBOX یا EML به‌طور پیش‌فرض در صندوق ورودی قرار می‌گیرند.",
+  "flows.actionInput.mail.import.personal.job.start.token.hint":
+    "توکن OAuth برای IMAP بلافاصله رمزگذاری می‌شود و هرگز بازگردانده یا در گزارش‌ها ثبت نمی‌شود.",
+  "flows.actionInput.mail.label.create.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.label.create.name.hint": "نام برچسب بین 1 تا 200 نویسه است.",
   "flows.actionInput.mail.label.delete.label.hint": "شناسهٔ برچسب را از فهرست پوشه‌ها بگیرید.",
-  "flows.actionInput.mail.label.delete.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.label.delete.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.label.rename.label.hint": "شناسهٔ برچسب را از فهرست پوشه‌ها بگیرید.",
-  "flows.actionInput.mail.label.rename.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.label.rename.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.label.rename.name.hint": "نام برچسب بین 1 تا 200 نویسه است.",
-  "flows.actionInput.mail.mailbox.watch.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
-  "flows.actionInput.mail.message.forward.attachments.hint": "حداکثر حجم کل پیوست‌ها 25 مگابایت است. فایل‌های ‎.eml و ‎.msg از Outlook بدون تغییر ارسال می‌شوند.",
+  "flows.actionInput.mail.mailbox.watch.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.message.forward.attachments.hint":
+    "حداکثر حجم کل پیوست‌ها 25 مگابایت است. فایل‌های ‎.eml و ‎.msg از Outlook بدون تغییر ارسال می‌شوند.",
   "flows.actionInput.mail.message.forward.attachments.item.content.hint": "محتوای فایل را با کدگذاری Base64 وارد کنید.",
   "flows.actionInput.mail.message.forward.attachments.item.type.hint": "نوع رسانه را وارد کنید.",
   "flows.actionInput.mail.message.forward.bcc.hint": "گیرندگان رونوشت پنهان را وارد کنید.",
   "flows.actionInput.mail.message.forward.bcc.itemHint": "نشانی ایمیل را وارد کنید.",
   "flows.actionInput.mail.message.forward.cc.hint": "گیرندگان رونوشت را وارد کنید.",
   "flows.actionInput.mail.message.forward.cc.itemHint": "نشانی ایمیل را وارد کنید.",
-  "flows.actionInput.mail.message.forward.draft.hint": "فایل‌های انتخابی یا همهٔ فایل‌های پیش‌نویس پیوست می‌شوند و پس از ارسال موفق، پیام از پیش‌نویس‌ها خارج می‌شود.",
+  "flows.actionInput.mail.message.forward.draft.hint":
+    "فایل‌های انتخابی یا همهٔ فایل‌های پیش‌نویس پیوست می‌شوند و پس از ارسال موفق، پیام از پیش‌نویس‌ها خارج می‌شود.",
   "flows.actionInput.mail.message.forward.groupFrom.label": "هویت فرستندهٔ گروه",
-  "flows.actionInput.mail.message.forward.html.hint": "بدنهٔ HTML اختیاری است. سرور آن را پاک‌سازی و همراه متن ساده در یک پیام چندبخشی ارسال می‌کند.",
-  "flows.actionInput.mail.message.forward.keep.hint": "فایل‌های پیش‌نویس برای پیوست را با blobId مشخص کنید. پیش‌فرض همهٔ فایل‌هاست.",
+  "flows.actionInput.mail.message.forward.html.hint":
+    "بدنهٔ HTML اختیاری است. سرور آن را پاک‌سازی و همراه متن ساده در یک پیام چندبخشی ارسال می‌کند.",
+  "flows.actionInput.mail.message.forward.keep.hint":
+    "فایل‌های پیش‌نویس برای پیوست را با blobId مشخص کنید. پیش‌فرض همهٔ فایل‌هاست.",
   "flows.actionInput.mail.message.forward.keep.itemHint": "مقدار blobId پیوست در رشتهٔ ایمیل را وارد کنید.",
   "flows.actionInput.mail.message.forward.keep.label": "پیوست‌هایی که باید حفظ شوند",
-  "flows.actionInput.mail.message.forward.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.message.forward.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.message.forward.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
-  "flows.actionInput.mail.message.forward.messages.hint": "پیام‌های قابل خواندن همان صندوق را انتخاب کنید تا به‌طور کامل در قالب فایل ‎.eml پیوست شوند.",
+  "flows.actionInput.mail.message.forward.messages.hint":
+    "پیام‌های قابل خواندن همان صندوق را انتخاب کنید تا به‌طور کامل در قالب فایل ‎.eml پیوست شوند.",
   "flows.actionInput.mail.message.forward.messages.itemHint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.message.forward.messages.label": "ایمیل‌های پیوستی",
-  "flows.actionInput.mail.message.forward.send.hint": "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
+  "flows.actionInput.mail.message.forward.send.hint":
+    "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
   "flows.actionInput.mail.message.forward.subject.hint": "موضوع پیش‌فرض بازفرستادن را تغییر دهید.",
   "flows.actionInput.mail.message.forward.text.hint": "متن پیام را وارد کنید.",
   "flows.actionInput.mail.message.forward.to.hint": "گیرندگان را وارد کنید.",
   "flows.actionInput.mail.message.forward.to.itemHint": "نشانی ایمیل را وارد کنید.",
   "flows.actionInput.mail.message.forward.to.label": "گیرندگان",
-  "flows.actionInput.mail.message.forward.undo.hint": "برای لغو ارسال مهلت می‌دهد (پیش‌فرض 15 ثانیه) و مهلت و کار را برمی‌گرداند. گردش‌کارهای سازمان فوراً ارسال می‌کنند.",
+  "flows.actionInput.mail.message.forward.undo.hint":
+    "برای لغو ارسال مهلت می‌دهد (پیش‌فرض 15 ثانیه) و مهلت و کار را برمی‌گرداند. گردش‌کارهای سازمان فوراً ارسال می‌کنند.",
   "flows.actionInput.mail.message.label.add.hint": "برچسب‌های مورد نظر برای افزودن را انتخاب کنید.",
   "flows.actionInput.mail.message.label.add.itemHint": "شناسهٔ برچسب را از فهرست پوشه‌ها بگیرید.",
-  "flows.actionInput.mail.message.label.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
-  "flows.actionInput.mail.message.label.messages.hint": "شناسهٔ پیام‌های صندوق را وارد کنید. برای کل رشته، شناسهٔ تک‌تک پیام‌ها را بنویسید.",
+  "flows.actionInput.mail.message.label.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.message.label.messages.hint":
+    "شناسهٔ پیام‌های صندوق را وارد کنید. برای کل رشته، شناسهٔ تک‌تک پیام‌ها را بنویسید.",
   "flows.actionInput.mail.message.label.messages.itemHint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.message.label.messages.label": "فهرست شناسه‌های ایمیل‌ها",
   "flows.actionInput.mail.message.label.remove.hint": "برچسب‌های مورد نظر برای برداشتن را انتخاب کنید.",
   "flows.actionInput.mail.message.label.remove.itemHint": "شناسهٔ برچسب را از فهرست پوشه‌ها بگیرید.",
-  "flows.actionInput.mail.message.mark.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.message.mark.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.message.mark.messages.itemHint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.message.mark.messages.label": "فهرست شناسه‌های ایمیل‌ها",
   "flows.actionInput.mail.message.mark.seen.hint": "«بله» برای علامت‌گذاری به‌عنوان خوانده‌شده و «خیر» برای خوانده‌نشده.",
-  "flows.actionInput.mail.message.move.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
-  "flows.actionInput.mail.message.move.messages.hint": "شناسهٔ پیام‌های صندوق را وارد کنید. برای کل رشته، شناسهٔ تک‌تک پیام‌ها را بنویسید.",
+  "flows.actionInput.mail.message.move.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.message.move.messages.hint":
+    "شناسهٔ پیام‌های صندوق را وارد کنید. برای کل رشته، شناسهٔ تک‌تک پیام‌ها را بنویسید.",
   "flows.actionInput.mail.message.move.messages.itemHint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.message.move.messages.label": "فهرست شناسه‌های ایمیل‌ها",
-  "flows.actionInput.mail.message.move.to.hint": "بایگانی، انتقال به زباله‌دان یا انتقال به صندوق ورودی را انتخاب کنید. گزینهٔ آخر پیام‌های حذف‌شده را هم بازیابی می‌کند.",
+  "flows.actionInput.mail.message.move.to.hint":
+    "بایگانی، انتقال به زباله‌دان یا انتقال به صندوق ورودی را انتخاب کنید. گزینهٔ آخر پیام‌های حذف‌شده را هم بازیابی می‌کند.",
   "flows.actionInput.mail.message.move.to.label": "پوشهٔ مقصد",
-  "flows.actionInput.mail.message.original.get.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.message.original.get.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.message.original.get.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.message.reply.all.hint": "پاسخ به همه، نه فقط فرستنده.",
-  "flows.actionInput.mail.message.reply.attachments.hint": "حداکثر حجم کل پیوست‌ها 25 مگابایت است. فایل‌های ‎.eml و ‎.msg از Outlook بدون تغییر ارسال می‌شوند.",
+  "flows.actionInput.mail.message.reply.attachments.hint":
+    "حداکثر حجم کل پیوست‌ها 25 مگابایت است. فایل‌های ‎.eml و ‎.msg از Outlook بدون تغییر ارسال می‌شوند.",
   "flows.actionInput.mail.message.reply.attachments.item.content.hint": "محتوای فایل را با کدگذاری Base64 وارد کنید.",
   "flows.actionInput.mail.message.reply.attachments.item.type.hint": "نوع رسانه را وارد کنید.",
   "flows.actionInput.mail.message.reply.bcc.hint": "گیرندگان رونوشت پنهان را وارد کنید.",
   "flows.actionInput.mail.message.reply.bcc.itemHint": "نشانی ایمیل را وارد کنید.",
   "flows.actionInput.mail.message.reply.cc.hint": "گیرندگان رونوشت را وارد کنید.",
   "flows.actionInput.mail.message.reply.cc.itemHint": "نشانی ایمیل را وارد کنید.",
-  "flows.actionInput.mail.message.reply.draft.hint": "فایل‌های انتخابی یا همهٔ فایل‌های پیش‌نویس پیوست می‌شوند و پس از ارسال موفق، پیام از پیش‌نویس‌ها خارج می‌شود.",
+  "flows.actionInput.mail.message.reply.draft.hint":
+    "فایل‌های انتخابی یا همهٔ فایل‌های پیش‌نویس پیوست می‌شوند و پس از ارسال موفق، پیام از پیش‌نویس‌ها خارج می‌شود.",
   "flows.actionInput.mail.message.reply.groupFrom.label": "هویت فرستندهٔ گروه",
-  "flows.actionInput.mail.message.reply.html.hint": "بدنهٔ HTML اختیاری است. سرور آن را پاک‌سازی و همراه متن ساده در یک پیام چندبخشی ارسال می‌کند.",
-  "flows.actionInput.mail.message.reply.ifUnanswered.hint": "فقط اگر پیام اصلی هنوز آخرین پیام تحویل‌شدهٔ رشته است پاسخ دهید. پیش از تأیید و هنگام ارسال بررسی می‌شود.",
-  "flows.actionInput.mail.message.reply.keep.hint": "فایل‌های پیش‌نویس برای پیوست را با blobId مشخص کنید. پیش‌فرض همهٔ فایل‌هاست.",
+  "flows.actionInput.mail.message.reply.html.hint":
+    "بدنهٔ HTML اختیاری است. سرور آن را پاک‌سازی و همراه متن ساده در یک پیام چندبخشی ارسال می‌کند.",
+  "flows.actionInput.mail.message.reply.ifUnanswered.hint":
+    "فقط اگر پیام اصلی هنوز آخرین پیام تحویل‌شدهٔ رشته است پاسخ دهید. پیش از تأیید و هنگام ارسال بررسی می‌شود.",
+  "flows.actionInput.mail.message.reply.keep.hint":
+    "فایل‌های پیش‌نویس برای پیوست را با blobId مشخص کنید. پیش‌فرض همهٔ فایل‌هاست.",
   "flows.actionInput.mail.message.reply.keep.itemHint": "مقدار blobId پیوست در رشتهٔ ایمیل را وارد کنید.",
   "flows.actionInput.mail.message.reply.keep.label": "پیوست‌هایی که باید حفظ شوند",
-  "flows.actionInput.mail.message.reply.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.message.reply.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.message.reply.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
-  "flows.actionInput.mail.message.reply.messages.hint": "پیام‌های قابل خواندن همان صندوق را انتخاب کنید تا به‌طور کامل در قالب فایل ‎.eml پیوست شوند.",
+  "flows.actionInput.mail.message.reply.messages.hint":
+    "پیام‌های قابل خواندن همان صندوق را انتخاب کنید تا به‌طور کامل در قالب فایل ‎.eml پیوست شوند.",
   "flows.actionInput.mail.message.reply.messages.itemHint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.message.reply.messages.label": "ایمیل‌های پیوستی",
-  "flows.actionInput.mail.message.reply.send.hint": "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
+  "flows.actionInput.mail.message.reply.send.hint":
+    "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
   "flows.actionInput.mail.message.reply.subject.hint": "موضوع پیش‌فرض پاسخ را تغییر دهید.",
   "flows.actionInput.mail.message.reply.text.hint": "متن پیام را وارد کنید.",
   "flows.actionInput.mail.message.reply.to.hint": "گیرندگان تعیین‌شدهٔ خودکار را تغییر دهید.",
   "flows.actionInput.mail.message.reply.to.itemHint": "نشانی ایمیل را وارد کنید.",
   "flows.actionInput.mail.message.reply.to.label": "گیرندگان",
-  "flows.actionInput.mail.message.reply.undo.hint": "برای لغو ارسال مهلت می‌دهد (پیش‌فرض 15 ثانیه) و مهلت و کار را برمی‌گرداند. گردش‌کارهای سازمان فوراً ارسال می‌کنند.",
-  "flows.actionInput.mail.message.search.after.hint": "پیام‌های دریافتی از این لحظه به بعد. زمان Unix را بر حسب میلی‌ثانیه وارد کنید.",
-  "flows.actionInput.mail.message.search.before.hint": "پیام‌های دریافتی پیش از این لحظه. زمان Unix را بر حسب میلی‌ثانیه وارد کنید.",
+  "flows.actionInput.mail.message.reply.undo.hint":
+    "برای لغو ارسال مهلت می‌دهد (پیش‌فرض 15 ثانیه) و مهلت و کار را برمی‌گرداند. گردش‌کارهای سازمان فوراً ارسال می‌کنند.",
+  "flows.actionInput.mail.message.search.after.hint":
+    "پیام‌های دریافتی از این لحظه به بعد. زمان Unix را بر حسب میلی‌ثانیه وارد کنید.",
+  "flows.actionInput.mail.message.search.before.hint":
+    "پیام‌های دریافتی پیش از این لحظه. زمان Unix را بر حسب میلی‌ثانیه وارد کنید.",
   "flows.actionInput.mail.message.search.body.hint": "کلیدواژه‌های متن پیام.",
-  "flows.actionInput.mail.message.search.folder.hint": "پیش‌فرض صندوق ورودی است. «همهٔ ایمیل‌ها» شامل زباله‌دان و هرزنامه نیست.",
+  "flows.actionInput.mail.message.search.folder.hint":
+    "پیش‌فرض صندوق ورودی است. «همهٔ ایمیل‌ها» شامل زباله‌دان و هرزنامه نیست.",
   "flows.actionInput.mail.message.search.from.hint": "بخشی از نشانی یا نام فرستنده.",
   "flows.actionInput.mail.message.search.from.label": "از",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "با پیوست یا بدون پیوست را انتخاب کنید.",
   "flows.actionInput.mail.message.search.label.hint": "جستجو را به‌جای پوشه با شناسهٔ برچسب محدود کنید.",
   "flows.actionInput.mail.message.search.limit.hint": "پیش‌فرض 50 نتیجه است.",
-  "flows.actionInput.mail.message.search.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.message.search.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.message.search.position.hint": "تعداد مواردی که برای صفحهٔ بعد باید رد شوند.",
   "flows.actionInput.mail.message.search.position.label": "تعداد ایمیل‌هایی که رد می‌شوند",
   "flows.actionInput.mail.message.search.subject.hint": "کلیدواژه‌های موضوع.",
   "flows.actionInput.mail.message.search.text.hint": "جستجو در فرستنده، گیرندگان، موضوع یا متن.",
   "flows.actionInput.mail.message.search.to.hint": "بخشی از نشانی یا نام گیرنده.",
   "flows.actionInput.mail.message.search.to.label": "گیرندگان",
-  "flows.actionInput.mail.message.send.attachments.hint": "حداکثر حجم کل 25 مگابایت است. فایل‌های ایمیل با قالب اصلی ارسال می‌شوند.",
+  "flows.actionInput.mail.message.send.attachments.hint":
+    "حداکثر حجم کل 25 مگابایت است. فایل‌های ایمیل با قالب اصلی ارسال می‌شوند.",
   "flows.actionInput.mail.message.send.attachments.item.content.hint": "محتوای فایل را با کدگذاری Base64 وارد کنید.",
   "flows.actionInput.mail.message.send.attachments.item.type.hint": "نوع رسانه را وارد کنید.",
   "flows.actionInput.mail.message.send.attachments.label": "پیوست‌ها",
@@ -3632,16 +4464,20 @@ export default {
   "flows.actionInput.mail.message.send.draft.hint": "پیش‌نویس این پیام و پیوست‌هایش را پیوند دهید.",
   "flows.actionInput.mail.message.send.draft.label": "شناسهٔ پیش‌نویس",
   "flows.actionInput.mail.message.send.groupFrom.label": "هویت فرستندهٔ گروه",
-  "flows.actionInput.mail.message.send.html.hint": "بدنهٔ HTML اختیاری است. سرور آن را پاک‌سازی و همراه متن ساده در یک پیام چندبخشی ارسال می‌کند.",
-  "flows.actionInput.mail.message.send.keep.hint": "پیوست‌های ارسالی پیش‌نویس را با blobId برگزینید. برای پیوست همهٔ فایل‌ها خالی بگذارید.",
+  "flows.actionInput.mail.message.send.html.hint":
+    "بدنهٔ HTML اختیاری است. سرور آن را پاک‌سازی و همراه متن ساده در یک پیام چندبخشی ارسال می‌کند.",
+  "flows.actionInput.mail.message.send.keep.hint":
+    "پیوست‌های ارسالی پیش‌نویس را با blobId برگزینید. برای پیوست همهٔ فایل‌ها خالی بگذارید.",
   "flows.actionInput.mail.message.send.keep.itemHint": "مقدار blobId پیوست در رشتهٔ ایمیل را وارد کنید.",
   "flows.actionInput.mail.message.send.keep.label": "پیوست‌هایی که باید حفظ شوند",
-  "flows.actionInput.mail.message.send.mailbox.hint": "نشانی صندوق خود یا صندوق مشترکی را که مجاز به استفاده از آن هستید وارد کنید.",
+  "flows.actionInput.mail.message.send.mailbox.hint":
+    "نشانی صندوق خود یا صندوق مشترکی را که مجاز به استفاده از آن هستید وارد کنید.",
   "flows.actionInput.mail.message.send.mailbox.label": "صندوق پستی فرستنده",
   "flows.actionInput.mail.message.send.messages.hint": "پیام‌های کامل همان صندوق را به‌صورت پیوست ‎.eml بفرستید.",
   "flows.actionInput.mail.message.send.messages.itemHint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.message.send.messages.label": "ایمیل‌های پیوستی",
-  "flows.actionInput.mail.message.send.send.hint": "هنگام تلاش مجدد پس از پایان مهلت، همان شناسه را به کار ببرید تا ابتدا نتیجهٔ ارسال قبلی بررسی شود.",
+  "flows.actionInput.mail.message.send.send.hint":
+    "هنگام تلاش مجدد پس از پایان مهلت، همان شناسه را به کار ببرید تا ابتدا نتیجهٔ ارسال قبلی بررسی شود.",
   "flows.actionInput.mail.message.send.send.label": "شناسهٔ ارسال",
   "flows.actionInput.mail.message.send.subject.hint": "موضوع پیام را وارد کنید.",
   "flows.actionInput.mail.message.send.subject.label": "موضوع",
@@ -3650,31 +4486,46 @@ export default {
   "flows.actionInput.mail.message.send.to.hint": "نشانی ایمیل گیرندگان اصلی را وارد کنید.",
   "flows.actionInput.mail.message.send.to.itemHint": "نشانی ایمیل را وارد کنید.",
   "flows.actionInput.mail.message.send.to.label": "گیرندگان",
-  "flows.actionInput.mail.message.send.undo.hint": "از مهلت لغو شخصی استفاده می‌شود که پیش‌فرض آن 15 ثانیه است. شناسهٔ ارسال الزامی است. گردش‌کارهای سازمان فوراً ارسال می‌کنند.",
+  "flows.actionInput.mail.message.send.undo.hint":
+    "از مهلت لغو شخصی استفاده می‌شود که پیش‌فرض آن 15 ثانیه است. شناسهٔ ارسال الزامی است. گردش‌کارهای سازمان فوراً ارسال می‌کنند.",
   "flows.actionInput.mail.message.send.undo.label": "اجازهٔ لغو ارسال",
-  "flows.actionInput.mail.message.star.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.message.star.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.message.star.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.message.star.starred.hint": "«بله» برای ستاره‌دار کردن و «خیر» برای برداشتن ستاره.",
-  "flows.actionInput.mail.outbox.get.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
-  "flows.actionInput.mail.outbox.get.send.hint": "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
-  "flows.actionInput.mail.outbox.retry.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
-  "flows.actionInput.mail.outbox.retry.send.hint": "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
-  "flows.actionInput.mail.outbox.undo.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
-  "flows.actionInput.mail.outbox.undo.send.hint": "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
-  "flows.actionInput.mail.remote.get.attachment.hint": "برای خواندن تصاویر پیام پیوست ‎.eml یا ‎.msg از Outlook، مقدار blobId پیوست را وارد کنید.",
-  "flows.actionInput.mail.remote.get.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.outbox.get.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.outbox.get.send.hint":
+    "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
+  "flows.actionInput.mail.outbox.retry.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.outbox.retry.send.hint":
+    "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
+  "flows.actionInput.mail.outbox.undo.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.outbox.undo.send.hint":
+    "شناسهٔ ارسال را مشخص کنید یا بگذارید خودکار ساخته شود. پس از پایان مهلت همان شناسه را به کار ببرید تا ارسال تکرار نشود.",
+  "flows.actionInput.mail.remote.get.attachment.hint":
+    "برای خواندن تصاویر پیام پیوست ‎.eml یا ‎.msg از Outlook، مقدار blobId پیوست را وارد کنید.",
+  "flows.actionInput.mail.remote.get.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.remote.get.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
-  "flows.actionInput.mail.sender.block.action.hint": "پیش‌فرض انتقال به هرزنامه است. می‌توانید زباله‌دان را هم انتخاب کنید.",
-  "flows.actionInput.mail.sender.block.mailbox.hint": "صندوق را مشخص کنید تا پیام‌های موجود این فرستنده در صندوق ورودی فوراً پردازش شوند.",
+  "flows.actionInput.mail.sender.block.action.hint":
+    "پیش‌فرض انتقال به هرزنامه است. می‌توانید زباله‌دان را هم انتخاب کنید.",
+  "flows.actionInput.mail.sender.block.mailbox.hint":
+    "صندوق را مشخص کنید تا پیام‌های موجود این فرستنده در صندوق ورودی فوراً پردازش شوند.",
   "flows.actionInput.mail.sender.block.sender.hint": "نشانی فرستنده یا ‎@دامنه برای مسدودسازی.",
   "flows.actionInput.mail.sender.unblock.sender.hint": "نشانی فرستنده یا ‎@دامنه برای رفع مسدودی.",
   "flows.actionInput.mail.shared.list.memberLimit.label": "تعداد اعضا در هر صفحه",
   "flows.actionInput.mail.shared.list.memberOffset.label": "تعداد اعضایی که باید رد شوند",
-  "flows.actionInput.mail.shared.member.set.createOnly.hint": "هنگام افزودن عضو به صندوق مشترک، اگر از قبل عضو است تغییر مجوزهایش را رد کنید.",
+  "flows.actionInput.mail.shared.member.set.createOnly.hint":
+    "هنگام افزودن عضو به صندوق مشترک، اگر از قبل عضو است تغییر مجوزهایش را رد کنید.",
   "flows.actionInput.mail.shared.member.set.createOnly.label": "افزودن فقط اعضای جدید",
-  "flows.actionInput.mail.shared.member.set.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.shared.member.set.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.shared.member.set.user.hint": "شناسهٔ فرد در سازمان.",
-  "flows.actionInput.mail.thread.get.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.thread.get.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.thread.get.message.hint": "شناسهٔ پیام در صندوق پستی را از نتایج جستجو وارد کنید.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "مهلت لغو ارسال (ثانیه)",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "۱۰ ثانیه",
@@ -3682,205 +4533,309 @@ export default {
   "flows.actionInput.mail.undo.preference.update.seconds.option.20": "۲۰ ثانیه",
   "flows.actionInput.mail.undo.preference.update.seconds.option.30": "۳۰ ثانیه",
   "flows.actionInput.mail.undo.preference.update.seconds.option.5": "۵ ثانیه",
-  "flows.actionInput.mail.upload.prepare.mailbox.hint": "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
+  "flows.actionInput.mail.upload.prepare.mailbox.hint":
+    "نشانی ایمیل خود یا صندوق مشترکی را که اجازهٔ استفاده از آن دارید وارد کنید.",
   "flows.actionInput.mail.vacation.update.message.end.hint": "زمان UTC را وارد کنید، مثلاً 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.mail.vacation.update.message.start.hint": "زمان UTC را وارد کنید، مثلاً 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.media.image.background.remove.base.hint": "می‌توانید نسخهٔ خوانده‌شده را مشخص کنید. اگر یکسان نباشد مدل فراخوانی نمی‌شود. حتی در صورت خالی بودن، تغییر فایل حین پردازش باعث شکست کار می‌شود.",
-  "flows.actionInput.media.image.background.remove.callback.hint": "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
-  "flows.actionInput.media.image.background.remove.id.hint": "شناسهٔ فایل تصویر را از فهرست فایل‌ها یا نتایج جستجو انتخاب کنید.",
-  "flows.actionInput.media.image.background.remove.subject.hint": "اگر سوژه مشخص نیست بگویید چه چیزی بماند، مثلاً لیوان قرمز.",
-  "flows.actionInput.media.image.create.callback.hint": "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
-  "flows.actionInput.media.image.create.data.hint": "دادهٔ تصویر را با کدگذاری Base64 وارد کنید. تصویر بزرگ را ابتدا بارگذاری و سپس فایل را مشخص کنید.",
+  "flows.actionInput.media.image.background.remove.base.hint":
+    "می‌توانید نسخهٔ خوانده‌شده را مشخص کنید. اگر یکسان نباشد مدل فراخوانی نمی‌شود. حتی در صورت خالی بودن، تغییر فایل حین پردازش باعث شکست کار می‌شود.",
+  "flows.actionInput.media.image.background.remove.callback.hint":
+    "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
+  "flows.actionInput.media.image.background.remove.id.hint":
+    "شناسهٔ فایل تصویر را از فهرست فایل‌ها یا نتایج جستجو انتخاب کنید.",
+  "flows.actionInput.media.image.background.remove.subject.hint":
+    "اگر سوژه مشخص نیست بگویید چه چیزی بماند، مثلاً لیوان قرمز.",
+  "flows.actionInput.media.image.create.callback.hint":
+    "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
+  "flows.actionInput.media.image.create.data.hint":
+    "دادهٔ تصویر را با کدگذاری Base64 وارد کنید. تصویر بزرگ را ابتدا بارگذاری و سپس فایل را مشخص کنید.",
   "flows.actionInput.media.image.create.file.hint": "فقط شناسهٔ فایل تصویر بارگذاری‌شده یا دادهٔ تصویر را وارد کنید.",
-  "flows.actionInput.media.image.create.folder.hint": "پیش‌فرض پوشهٔ اصلی یا ریشهٔ «فایل‌های من» است. برای ریشه null وارد کنید.",
+  "flows.actionInput.media.image.create.folder.hint":
+    "پیش‌فرض پوشهٔ اصلی یا ریشهٔ «فایل‌های من» است. برای ریشه null وارد کنید.",
   "flows.actionInput.media.image.create.name.hint": "پیش‌فرض نام فایل بارگذاری‌شده بدون پسوند یا «تصویر بدون عنوان» است.",
   "flows.actionInput.media.image.edit.area.height.hint": "ارتفاع حداقل 16 پیکسل.",
-  "flows.actionInput.media.image.edit.area.hint": "ناحیه را از گوشهٔ بالای چپ تصویر خروجی بر حسب پیکسل مشخص کنید. بیرون آن تغییر نمی‌کند. اگر خالی باشد تمام تصویر با اندازهٔ تولیدی مدل پردازش می‌شود.",
+  "flows.actionInput.media.image.edit.area.hint":
+    "ناحیه را از گوشهٔ بالای چپ تصویر خروجی بر حسب پیکسل مشخص کنید. بیرون آن تغییر نمی‌کند. اگر خالی باشد تمام تصویر با اندازهٔ تولیدی مدل پردازش می‌شود.",
   "flows.actionInput.media.image.edit.area.width.hint": "عرض حداقل 16 پیکسل.",
   "flows.actionInput.media.image.edit.area.x.hint": "فاصله از لبهٔ چپ بر حسب پیکسل.",
   "flows.actionInput.media.image.edit.area.y.hint": "فاصله از لبهٔ بالا بر حسب پیکسل.",
-  "flows.actionInput.media.image.edit.base.hint": "می‌توانید نسخهٔ خوانده‌شده را مشخص کنید. اگر یکسان نباشد مدل فراخوانی نمی‌شود. حتی در صورت خالی بودن، تغییر فایل حین پردازش باعث شکست کار می‌شود.",
-  "flows.actionInput.media.image.edit.callback.hint": "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
+  "flows.actionInput.media.image.edit.base.hint":
+    "می‌توانید نسخهٔ خوانده‌شده را مشخص کنید. اگر یکسان نباشد مدل فراخوانی نمی‌شود. حتی در صورت خالی بودن، تغییر فایل حین پردازش باعث شکست کار می‌شود.",
+  "flows.actionInput.media.image.edit.callback.hint":
+    "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
   "flows.actionInput.media.image.edit.id.hint": "شناسهٔ فایل تصویر را از فهرست فایل‌ها یا نتایج جستجو انتخاب کنید.",
   "flows.actionInput.media.image.edit.prompt.hint": "تغییر را شرح دهید، مثلاً آسمان را به آسمان صاف عصر تبدیل کنید.",
-  "flows.actionInput.media.image.export.callback.hint": "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
-  "flows.actionInput.media.image.export.folder.hint": "پیش‌فرض ذخیره در پوشهٔ تصویر است. برای ذخیره در ریشهٔ «فایل‌های من» null وارد کنید.",
+  "flows.actionInput.media.image.export.callback.hint":
+    "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
+  "flows.actionInput.media.image.export.folder.hint":
+    "پیش‌فرض ذخیره در پوشهٔ تصویر است. برای ذخیره در ریشهٔ «فایل‌های من» null وارد کنید.",
   "flows.actionInput.media.image.export.format.hint": "قالب پیش‌فرض PNG است که شفافیت را حفظ می‌کند.",
   "flows.actionInput.media.image.export.id.hint": "شناسهٔ فایل تصویر را از فهرست فایل‌ها یا نتایج جستجو انتخاب کنید.",
   "flows.actionInput.media.image.export.name.hint": "پیش‌فرض نام تصویر با پسوند قالب آن است.",
   "flows.actionInput.media.image.get.id.hint": "شناسهٔ فایل تصویر را از فهرست فایل‌ها یا نتایج جستجو انتخاب کنید.",
-  "flows.actionInput.media.image.reset.base.hint": "نسخهٔ خوانده‌شده را مشخص کنید تا در صورت تغییر فایل، ویرایش رد شود. اگر خالی باشد فایل فعلی ویرایش می‌شود.",
+  "flows.actionInput.media.image.reset.base.hint":
+    "نسخهٔ خوانده‌شده را مشخص کنید تا در صورت تغییر فایل، ویرایش رد شود. اگر خالی باشد فایل فعلی ویرایش می‌شود.",
   "flows.actionInput.media.image.reset.id.hint": "شناسهٔ فایل تصویر را از فهرست فایل‌ها یا نتایج جستجو انتخاب کنید.",
   "flows.actionInput.media.image.text.set.area.height.hint": "ارتفاع حداقل 16 پیکسل.",
-  "flows.actionInput.media.image.text.set.area.hint": "ناحیه را از گوشهٔ بالای چپ تصویر خروجی بر حسب پیکسل مشخص کنید. بیرون آن تغییر نمی‌کند. اگر خالی باشد تمام تصویر با اندازهٔ تولیدی مدل پردازش می‌شود.",
+  "flows.actionInput.media.image.text.set.area.hint":
+    "ناحیه را از گوشهٔ بالای چپ تصویر خروجی بر حسب پیکسل مشخص کنید. بیرون آن تغییر نمی‌کند. اگر خالی باشد تمام تصویر با اندازهٔ تولیدی مدل پردازش می‌شود.",
   "flows.actionInput.media.image.text.set.area.width.hint": "عرض حداقل 16 پیکسل.",
   "flows.actionInput.media.image.text.set.area.x.hint": "فاصله از لبهٔ چپ بر حسب پیکسل.",
   "flows.actionInput.media.image.text.set.area.y.hint": "فاصله از لبهٔ بالا بر حسب پیکسل.",
-  "flows.actionInput.media.image.text.set.base.hint": "می‌توانید نسخهٔ خوانده‌شده را مشخص کنید. اگر یکسان نباشد مدل فراخوانی نمی‌شود. حتی در صورت خالی بودن، تغییر فایل حین پردازش باعث شکست کار می‌شود.",
-  "flows.actionInput.media.image.text.set.callback.hint": "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
-  "flows.actionInput.media.image.text.set.find.hint": "متن اصلی برای جایگزینی یا حذف را وارد کنید. برای افزودن متن در ناحیهٔ مشخص‌شده خالی بگذارید.",
+  "flows.actionInput.media.image.text.set.base.hint":
+    "می‌توانید نسخهٔ خوانده‌شده را مشخص کنید. اگر یکسان نباشد مدل فراخوانی نمی‌شود. حتی در صورت خالی بودن، تغییر فایل حین پردازش باعث شکست کار می‌شود.",
+  "flows.actionInput.media.image.text.set.callback.hint":
+    "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
+  "flows.actionInput.media.image.text.set.find.hint":
+    "متن اصلی برای جایگزینی یا حذف را وارد کنید. برای افزودن متن در ناحیهٔ مشخص‌شده خالی بگذارید.",
   "flows.actionInput.media.image.text.set.id.hint": "شناسهٔ فایل تصویر را از فهرست فایل‌ها یا نتایج جستجو انتخاب کنید.",
-  "flows.actionInput.media.image.text.set.text.hint": "متن جدید را وارد کنید. برای حذف متن منطبق یا متن ناحیهٔ مشخص‌شده خالی بگذارید.",
+  "flows.actionInput.media.image.text.set.text.hint":
+    "متن جدید را وارد کنید. برای حذف متن منطبق یا متن ناحیهٔ مشخص‌شده خالی بگذارید.",
   "flows.actionInput.media.image.transform.angle.hint": "زاویهٔ چرخش ساعت‌گرد حول مرکز قاب بر حسب درجه.",
-  "flows.actionInput.media.image.transform.base.hint": "نسخهٔ خوانده‌شده را مشخص کنید تا در صورت تغییر فایل، ویرایش رد شود. اگر خالی باشد فایل فعلی ویرایش می‌شود.",
+  "flows.actionInput.media.image.transform.base.hint":
+    "نسخهٔ خوانده‌شده را مشخص کنید تا در صورت تغییر فایل، ویرایش رد شود. اگر خالی باشد فایل فعلی ویرایش می‌شود.",
   "flows.actionInput.media.image.transform.frame.cx.hint": "فاصلهٔ مرکز از لبهٔ چپ تصویر چرخیده.",
   "flows.actionInput.media.image.transform.frame.cy.hint": "فاصلهٔ مرکز از لبهٔ بالای تصویر چرخیده.",
   "flows.actionInput.media.image.transform.frame.height.hint": "ارتفاع خروجی بر حسب پیکسل تصویر اصلی.",
-  "flows.actionInput.media.image.transform.frame.hint": "ناحیهٔ نمایان پس از چرخش بر حسب پیکسل اصلی. ضلع‌ها باید با ضلع‌های خروجی موازی و همهٔ گوشه‌ها در تصویر باشند.",
+  "flows.actionInput.media.image.transform.frame.hint":
+    "ناحیهٔ نمایان پس از چرخش بر حسب پیکسل اصلی. ضلع‌ها باید با ضلع‌های خروجی موازی و همهٔ گوشه‌ها در تصویر باشند.",
   "flows.actionInput.media.image.transform.frame.label": "کادر برش",
   "flows.actionInput.media.image.transform.frame.width.hint": "عرض خروجی بر حسب پیکسل تصویر اصلی.",
   "flows.actionInput.media.image.transform.id.hint": "شناسهٔ فایل تصویر را از فهرست فایل‌ها یا نتایج جستجو انتخاب کنید.",
-  "flows.actionInput.media.image.transform.ratio.hint": "عرض تقسیم بر ارتفاع، مثلاً 1.7778 برای 16:9. هم‌زمان با قاب تعیین نشود.",
+  "flows.actionInput.media.image.transform.ratio.hint":
+    "عرض تقسیم بر ارتفاع، مثلاً 1.7778 برای 16:9. هم‌زمان با قاب تعیین نشود.",
   "flows.actionInput.media.image.transform.turns.hint": "تعداد چرخش‌های 90 درجه‌ای پادساعت‌گرد تصویر اصلی، از 0 تا 3.",
-  "flows.actionInput.meet.agenda.advance.action.hint": "اگر دستور جلسه آغاز نشده باشد به‌طور پیش‌فرض باز می‌شود، وگرنه به مورد بعدی می‌رود.",
+  "flows.actionInput.meet.agenda.advance.action.hint":
+    "اگر دستور جلسه آغاز نشده باشد به‌طور پیش‌فرض باز می‌شود، وگرنه به مورد بعدی می‌رود.",
   "flows.actionInput.meet.agenda.advance.action.option.open": "باز کردن",
   "flows.actionInput.meet.agenda.advance.call.hint": "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
   "flows.actionInput.meet.agenda.advance.itemId.hint": "مستقیم به مورد مشخص‌شدهٔ دستور جلسه بروید.",
-  "flows.actionInput.meet.agenda.advance.meeting.hint": "برای مشاهده یا ویرایش دستور جلسه پیش از جلسه یا در طول آن، شناسهٔ جلسه را وارد کنید.",
-  "flows.actionInput.meet.agenda.decide.acceptedInMeeting.hint": "مسئول در جلسه شفاهی پذیرفته و هنوز باید خودش کار را تأیید کند.",
-  "flows.actionInput.meet.agenda.decide.announce.hint": "از عامل گرداننده بخواهید تصمیم یا کار را بلند بخواند و درخواست تأیید کند.",
+  "flows.actionInput.meet.agenda.advance.meeting.hint":
+    "برای مشاهده یا ویرایش دستور جلسه پیش از جلسه یا در طول آن، شناسهٔ جلسه را وارد کنید.",
+  "flows.actionInput.meet.agenda.decide.acceptedInMeeting.hint":
+    "مسئول در جلسه شفاهی پذیرفته و هنوز باید خودش کار را تأیید کند.",
+  "flows.actionInput.meet.agenda.decide.announce.hint":
+    "از عامل گرداننده بخواهید تصمیم یا کار را بلند بخواند و درخواست تأیید کند.",
   "flows.actionInput.meet.agenda.decide.call.hint": "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
   "flows.actionInput.meet.agenda.decide.clearDueDate.hint": "تاریخ سررسید فعلی را پاک کنید تا کار بدون مهلت بماند.",
   "flows.actionInput.meet.agenda.decide.clearOwner.hint": "مسئول فعلی را حذف کنید تا کار دوباره بدون مسئول بماند.",
-  "flows.actionInput.meet.agenda.decide.confirmed.hint": "تأیید شفاهی در جلسه فقط در صورت‌جلسه ثبت می‌شود و کار شخصی را خودکار تأیید نمی‌کند.",
-  "flows.actionInput.meet.agenda.decide.dueDate.hint": "تاریخ سررسید را فقط در صورت توافق صریح با قالب YYYY-MM-DD وارد کنید.",
+  "flows.actionInput.meet.agenda.decide.confirmed.hint":
+    "تأیید شفاهی در جلسه فقط در صورت‌جلسه ثبت می‌شود و کار شخصی را خودکار تأیید نمی‌کند.",
+  "flows.actionInput.meet.agenda.decide.dueDate.hint":
+    "تاریخ سررسید را فقط در صورت توافق صریح با قالب YYYY-MM-DD وارد کنید.",
   "flows.actionInput.meet.agenda.decide.entryId.hint": "شناسهٔ تصمیم یا کار موجود را برای اصلاح یا تأیید وارد کنید.",
   "flows.actionInput.meet.agenda.decide.itemId.hint": "شناسهٔ مورد دستور جلسه. پیش‌فرض، مورد فعلی یا آخرین مورد است.",
   "flows.actionInput.meet.agenda.decide.kind.hint": "انتخاب کنید که تصمیم یا کار را ثبت یا به‌روز می‌کنید.",
-  "flows.actionInput.meet.agenda.decide.meeting.hint": "برای مشاهده یا ویرایش دستور جلسه پیش از جلسه یا در طول آن، شناسهٔ جلسه را وارد کنید.",
-  "flows.actionInput.meet.agenda.decide.owner.hint": "شناسهٔ کاربر را فقط در صورتی وارد کنید که مسئول صریحاً تعیین شده باشد.",
+  "flows.actionInput.meet.agenda.decide.meeting.hint":
+    "برای مشاهده یا ویرایش دستور جلسه پیش از جلسه یا در طول آن، شناسهٔ جلسه را وارد کنید.",
+  "flows.actionInput.meet.agenda.decide.owner.hint":
+    "شناسهٔ کاربر را فقط در صورتی وارد کنید که مسئول صریحاً تعیین شده باشد.",
   "flows.actionInput.meet.agenda.decide.text.hint": "هنگام ایجاد، وارد کردن متن تصمیم یا کار الزامی است.",
   "flows.actionInput.meet.agenda.get.call.hint": "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
-  "flows.actionInput.meet.agenda.get.meeting.hint": "برای مشاهده یا ویرایش دستور جلسه پیش از جلسه یا در طول آن، شناسهٔ جلسه را وارد کنید.",
+  "flows.actionInput.meet.agenda.get.meeting.hint":
+    "برای مشاهده یا ویرایش دستور جلسه پیش از جلسه یا در طول آن، شناسهٔ جلسه را وارد کنید.",
   "flows.actionInput.meet.agenda.park.call.hint": "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
   "flows.actionInput.meet.agenda.park.itemId.hint": "مورد دستور جلسه هنگام تعویق موضوع. پیش‌فرض، مورد فعلی است.",
-  "flows.actionInput.meet.agenda.park.meeting.hint": "برای مشاهده یا ویرایش دستور جلسه پیش از جلسه یا در طول آن، شناسهٔ جلسه را وارد کنید.",
-  "flows.actionInput.meet.agenda.park.raisedBy.hint": "اگر شناسهٔ کاربری فردی را که موضوع را مطرح کرد می‌دانید، وارد کنید.",
-  "flows.actionInput.meet.agenda.park.raisedByName.hint": "اگر نام نمایشی فردی را که موضوع را مطرح کرد می‌دانید، وارد کنید.",
+  "flows.actionInput.meet.agenda.park.meeting.hint":
+    "برای مشاهده یا ویرایش دستور جلسه پیش از جلسه یا در طول آن، شناسهٔ جلسه را وارد کنید.",
+  "flows.actionInput.meet.agenda.park.raisedBy.hint":
+    "اگر شناسهٔ کاربری فردی را که موضوع را مطرح کرد می‌دانید، وارد کنید.",
+  "flows.actionInput.meet.agenda.park.raisedByName.hint":
+    "اگر نام نمایشی فردی را که موضوع را مطرح کرد می‌دانید، وارد کنید.",
   "flows.actionInput.meet.agenda.park.text.hint": "نکتهٔ خارج از موضوع را برای گفت‌وگوی بعدی کنار بگذارید.",
-  "flows.actionInput.meet.agenda.update.autoAdvance.hint": "آیا عامل گرداننده با پایان زمان به‌طور خودکار به مورد بعدی برود؟",
+  "flows.actionInput.meet.agenda.update.autoAdvance.hint":
+    "آیا عامل گرداننده با پایان زمان به‌طور خودکار به مورد بعدی برود؟",
   "flows.actionInput.meet.agenda.update.call.hint": "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
-  "flows.actionInput.meet.agenda.update.expectedRevision.hint": "می‌توانید با آخرین نسخهٔ خوانده‌شده تغییرات هم‌زمان را بررسی کنید.",
+  "flows.actionInput.meet.agenda.update.expectedRevision.hint":
+    "می‌توانید با آخرین نسخهٔ خوانده‌شده تغییرات هم‌زمان را بررسی کنید.",
   "flows.actionInput.meet.agenda.update.extend.addMinutes.hint": "تعداد دقیقه‌هایی که اضافه می‌شود.",
   "flows.actionInput.meet.agenda.update.extend.hint": "زمان مورد فعلی یا مشخص‌شدهٔ دستور جلسه را افزایش دهید.",
   "flows.actionInput.meet.agenda.update.extend.itemId.hint": "شناسهٔ موردی که زمانش تمدید می‌شود. پیش‌فرض، مورد فعلی است.",
-  "flows.actionInput.meet.agenda.update.fromCalendar.hint": "برای شروع می‌توانید هدف و موارد دستور جلسه را از رویداد تقویم پیوندشده بگیرید.",
+  "flows.actionInput.meet.agenda.update.fromCalendar.hint":
+    "برای شروع می‌توانید هدف و موارد دستور جلسه را از رویداد تقویم پیوندشده بگیرید.",
   "flows.actionInput.meet.agenda.update.goal.hint": "هدف کلی جلسه را وارد کنید.",
-  "flows.actionInput.meet.agenda.update.items.hint": "موارد را به‌ترتیب وارد کنید. با حفظ شناسه‌های قبلی، تصمیم‌ها و کارهای مربوط حفظ می‌شوند.",
-  "flows.actionInput.meet.agenda.update.items.item.id.hint": "با شناسهٔ قبلی وضعیت و تصمیم‌ها را حفظ کنید. برای مورد جدید آن را خالی بگذارید.",
+  "flows.actionInput.meet.agenda.update.items.hint":
+    "موارد را به‌ترتیب وارد کنید. با حفظ شناسه‌های قبلی، تصمیم‌ها و کارهای مربوط حفظ می‌شوند.",
+  "flows.actionInput.meet.agenda.update.items.item.id.hint":
+    "با شناسهٔ قبلی وضعیت و تصمیم‌ها را حفظ کنید. برای مورد جدید آن را خالی بگذارید.",
   "flows.actionInput.meet.agenda.update.items.item.materials.hint": "می‌توانید فایل‌های درایو یا منابع دیگری پیوست کنید.",
-  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint": "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
+  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint":
+    "نام ماژول، نقطه و سپس نوع را وارد کنید، مثلاً drive.file.",
   "flows.actionInput.meet.agenda.update.items.item.minutes.hint": "زمان پیش‌فرض 10 دقیقه است.",
   "flows.actionInput.meet.agenda.update.items.item.notes.hint": "می‌توانید یادداشت یا هدف فرعی وارد کنید.",
   "flows.actionInput.meet.agenda.update.items.item.owner.hint": "شناسهٔ کاربری ارائه‌دهنده یا مسئول.",
   "flows.actionInput.meet.agenda.update.items.item.ownerName.hint": "نام نمایشی ارائه‌دهنده یا مسئول.",
   "flows.actionInput.meet.agenda.update.items.item.title.hint": "عنوان مورد را وارد کنید.",
-  "flows.actionInput.meet.agenda.update.meeting.hint": "برای مشاهده یا ویرایش دستور جلسه پیش از جلسه یا در طول آن، شناسهٔ جلسه را وارد کنید.",
-  "flows.actionInput.meet.agenda.update.offTopic.hint": "هنگام خروج از موضوع «بله» و هنگام بازگشت «خیر» را انتخاب کنید تا بحث فرعی بر اساس زمان سپری‌شده به تعویق بیفتد.",
-  "flows.actionInput.meet.agent.appoint.admitRule.hint": "مشخص کنید عامل گرداننده چه کسانی را مستقیم راه دهد. دربارهٔ دیگران میزبان تصمیم می‌گیرد.",
-  "flows.actionInput.meet.agent.appoint.admitRule.invited.hint": "دعوت‌شدگان به‌طور پیش‌فرض می‌توانند مستقیم وارد جلسه شوند.",
-  "flows.actionInput.meet.agent.appoint.admitRule.namedGuests.hint": "شناسهٔ کاربری یا نام نمایشی مهمانانی که اجازهٔ ورود مستقیم دارند.",
-  "flows.actionInput.meet.agent.appoint.admitRule.organization.hint": "اعضای سازمان به‌طور پیش‌فرض می‌توانند مستقیم وارد جلسه شوند.",
+  "flows.actionInput.meet.agenda.update.meeting.hint":
+    "برای مشاهده یا ویرایش دستور جلسه پیش از جلسه یا در طول آن، شناسهٔ جلسه را وارد کنید.",
+  "flows.actionInput.meet.agenda.update.offTopic.hint":
+    "هنگام خروج از موضوع «بله» و هنگام بازگشت «خیر» را انتخاب کنید تا بحث فرعی بر اساس زمان سپری‌شده به تعویق بیفتد.",
+  "flows.actionInput.meet.agent.appoint.admitRule.hint":
+    "مشخص کنید عامل گرداننده چه کسانی را مستقیم راه دهد. دربارهٔ دیگران میزبان تصمیم می‌گیرد.",
+  "flows.actionInput.meet.agent.appoint.admitRule.invited.hint":
+    "دعوت‌شدگان به‌طور پیش‌فرض می‌توانند مستقیم وارد جلسه شوند.",
+  "flows.actionInput.meet.agent.appoint.admitRule.namedGuests.hint":
+    "شناسهٔ کاربری یا نام نمایشی مهمانانی که اجازهٔ ورود مستقیم دارند.",
+  "flows.actionInput.meet.agent.appoint.admitRule.organization.hint":
+    "اعضای سازمان به‌طور پیش‌فرض می‌توانند مستقیم وارد جلسه شوند.",
   "flows.actionInput.meet.agent.appoint.attendance.hint": "با پیوستن عامل، ثبت حضور را فعال کنید.",
-  "flows.actionInput.meet.agent.appoint.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.agent.appoint.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.agent.appoint.hear.hint": "به عامل اجازه دهید از آغاز جلسه گوش دهد.",
-  "flows.actionInput.meet.agent.appoint.instructions.hint": "می‌توانید برای ادارهٔ این جلسه دستورهای بیشتری بدهید. این کار مجوزهای عامل را افزایش نمی‌دهد.",
-  "flows.actionInput.meet.agent.appoint.lists.ask.hint": "شناسهٔ اقداماتی که عامل باید پیش از هر بار اجرا از تعیین‌کنندهٔ خود اجازه بگیرد.",
+  "flows.actionInput.meet.agent.appoint.instructions.hint":
+    "می‌توانید برای ادارهٔ این جلسه دستورهای بیشتری بدهید. این کار مجوزهای عامل را افزایش نمی‌دهد.",
+  "flows.actionInput.meet.agent.appoint.lists.ask.hint":
+    "شناسهٔ اقداماتی که عامل باید پیش از هر بار اجرا از تعیین‌کنندهٔ خود اجازه بگیرد.",
   "flows.actionInput.meet.agent.appoint.lists.free.hint": "شناسهٔ اقداماتی که عامل می‌تواند بدون پرسش انجام دهد.",
-  "flows.actionInput.meet.agent.appoint.lists.hint": "اقدامات را به مستقیم، نیازمند اجازه و ممنوع تقسیم کنید. دسته‌بندی اولیه پیش‌فرض است. محدودیت‌های سازمان را نمی‌توان کاهش داد.",
+  "flows.actionInput.meet.agent.appoint.lists.hint":
+    "اقدامات را به مستقیم، نیازمند اجازه و ممنوع تقسیم کنید. دسته‌بندی اولیه پیش‌فرض است. محدودیت‌های سازمان را نمی‌توان کاهش داد.",
   "flows.actionInput.meet.agent.appoint.lists.never.hint": "شناسهٔ اقداماتی که عامل مجاز به انجام آن‌ها نیست.",
   "flows.actionInput.meet.agent.appoint.meeting.hint": "شناسهٔ جلسه برای تعیین عامل پیش از آغاز جلسه.",
-  "flows.actionInput.meet.agent.appoint.minutesShare.hint": "اعضای گفت‌وگو به‌طور پیش‌فرض می‌توانند صورت‌جلسهٔ منتشرشده را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
-  "flows.actionInput.meet.agent.appoint.notes.hint": "رونویسی زنده را به‌عنوان یادداشت شخصی جلسه نگه دارید و این موضوع را در اعلان شنیدن ذکر کنید.",
+  "flows.actionInput.meet.agent.appoint.minutesShare.hint":
+    "اعضای گفت‌وگو به‌طور پیش‌فرض می‌توانند صورت‌جلسهٔ منتشرشده را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
+  "flows.actionInput.meet.agent.appoint.notes.hint":
+    "رونویسی زنده را به‌عنوان یادداشت شخصی جلسه نگه دارید و این موضوع را در اعلان شنیدن ذکر کنید.",
   "flows.actionInput.meet.agent.appoint.notes.label": "نگهداری یادداشت‌های شخصی جلسه",
-  "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint": "پیش از ارسال صورت‌جلسه در گفت‌وگوی جلسه، آن را برای بازبینی به میزبان بدهید.",
-  "flows.actionInput.meet.agent.appoint.role.hint": "به‌طور پیش‌فرض تنها عامل گرداننده تعیین می‌شود. می‌توانید عاملی را هم برای حضور به‌جای فرد دعوت‌شده تعیین کنید.",
+  "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint":
+    "پیش از ارسال صورت‌جلسه در گفت‌وگوی جلسه، آن را برای بازبینی به میزبان بدهید.",
+  "flows.actionInput.meet.agent.appoint.role.hint":
+    "به‌طور پیش‌فرض تنها عامل گرداننده تعیین می‌شود. می‌توانید عاملی را هم برای حضور به‌جای فرد دعوت‌شده تعیین کنید.",
   "flows.actionInput.meet.agent.appoint.role.option.host": "میزبان",
-  "flows.actionInput.meet.agent.appoint.series.hint": "در جلسات تکرارشونده، با شروع هر تماس تعیین جداگانهٔ عامل برای همان جلسه اعمال می‌شود.",
-  "flows.actionInput.meet.agent.appoint.skill.hint": "شناسهٔ مهارت گردانندگی منتشرشده توسط سازمان. برای استفاده از مهارت پیش‌فرض سازمان یا مهارت داخلی خالی بگذارید.",
-  "flows.actionInput.meet.agent.appoint.update.hint": "می‌توانید گزارش کوتاهی آماده کنید تا عامل شرکت‌کننده هنگام گرفتن نوبت سخن آن را مو‌به‌مو بخواند.",
-  "flows.actionInput.meet.agent.ask.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.agent.ask.files.hint": "افزون بر مطالب جلسه و پایگاه دانش، می‌توانید شناسهٔ فایل‌های درایو را اضافه کنید. دسترسی شنوندگان همچنان بررسی می‌شود.",
-  "flows.actionInput.meet.agent.ask.noteIfUnknown.hint": "اگر برای پرسش عمومی منبعی در دست نیست، آن را در صورت‌جلسه هم به‌عنوان پرسش باز ثبت کنید.",
-  "flows.actionInput.meet.agent.ask.private.hint": "فقط شما پرسش خصوصی را می‌بینید. با صدای بلند خوانده نمی‌شود و در منابع عمومی یا صورت‌جلسه نمی‌آید.",
+  "flows.actionInput.meet.agent.appoint.series.hint":
+    "در جلسات تکرارشونده، با شروع هر تماس تعیین جداگانهٔ عامل برای همان جلسه اعمال می‌شود.",
+  "flows.actionInput.meet.agent.appoint.skill.hint":
+    "شناسهٔ مهارت گردانندگی منتشرشده توسط سازمان. برای استفاده از مهارت پیش‌فرض سازمان یا مهارت داخلی خالی بگذارید.",
+  "flows.actionInput.meet.agent.appoint.update.hint":
+    "می‌توانید گزارش کوتاهی آماده کنید تا عامل شرکت‌کننده هنگام گرفتن نوبت سخن آن را مو‌به‌مو بخواند.",
+  "flows.actionInput.meet.agent.ask.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.agent.ask.files.hint":
+    "افزون بر مطالب جلسه و پایگاه دانش، می‌توانید شناسهٔ فایل‌های درایو را اضافه کنید. دسترسی شنوندگان همچنان بررسی می‌شود.",
+  "flows.actionInput.meet.agent.ask.noteIfUnknown.hint":
+    "اگر برای پرسش عمومی منبعی در دست نیست، آن را در صورت‌جلسه هم به‌عنوان پرسش باز ثبت کنید.",
+  "flows.actionInput.meet.agent.ask.private.hint":
+    "فقط شما پرسش خصوصی را می‌بینید. با صدای بلند خوانده نمی‌شود و در منابع عمومی یا صورت‌جلسه نمی‌آید.",
   "flows.actionInput.meet.agent.ask.question.hint": "پرسش از عامل گرداننده.",
-  "flows.actionInput.meet.agent.ask.replyIn.hint": "پاسخ‌های عمومی به‌طور پیش‌فرض در گفت‌وگوی جلسه و منابع درج می‌شوند. می‌توانید خواندن با صدای بلند همراه با به‌روزرسانی منابع یا فقط به‌روزرسانی منابع را انتخاب کنید. پرسش‌های خصوصی منتشر نمی‌شوند.",
-  "flows.actionInput.meet.agent.floor.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.agent.ask.replyIn.hint":
+    "پاسخ‌های عمومی به‌طور پیش‌فرض در گفت‌وگوی جلسه و منابع درج می‌شوند. می‌توانید خواندن با صدای بلند همراه با به‌روزرسانی منابع یا فقط به‌روزرسانی منابع را انتخاب کنید. پرسش‌های خصوصی منتشر نمی‌شوند.",
+  "flows.actionInput.meet.agent.floor.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.agent.floor.delegation.hint": "شناسهٔ تفویض اختیار عامل شرکت‌کننده‌ای که نوبت سخن می‌گیرد.",
   "flows.actionInput.meet.agent.floor.release.hint": "نوبت سخن را به عامل گرداننده برگردانید.",
   "flows.actionInput.meet.agent.floor.release.label": "بازگرداندن نوبت صحبت",
-  "flows.actionInput.meet.agent.get.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.agent.get.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.agent.get.meeting.hint": "شناسهٔ جلسه برای مأموریتی که در انتظار تماس بعدی است.",
-  "flows.actionInput.meet.agent.hold.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.agent.hold.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.agent.instruct.call.hint": "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
   "flows.actionInput.meet.agent.instruct.instruction.hint": "دستور میزبان به عامل گرداننده.",
-  "flows.actionInput.meet.agent.resume.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.agent.stop.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.agent.stop.delegation.hint": "می‌توانید شناسهٔ تفویض اختیاری را که باید متوقف شود وارد کنید، مثلاً برای یک عامل شرکت‌کنندهٔ خاص.",
+  "flows.actionInput.meet.agent.resume.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.agent.stop.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.agent.stop.delegation.hint":
+    "می‌توانید شناسهٔ تفویض اختیاری را که باید متوقف شود وارد کنید، مثلاً برای یک عامل شرکت‌کنندهٔ خاص.",
   "flows.actionInput.meet.agent.stop.meeting.hint": "شناسهٔ جلسه برای مأموریتی که در انتظار تماس بعدی است.",
-  "flows.actionInput.meet.agent.stop.role.hint": "برای توقف عاملی که به‌جای شما شرکت می‌کند، «حضور به نمایندگی» را انتخاب کنید.",
+  "flows.actionInput.meet.agent.stop.role.hint":
+    "برای توقف عاملی که به‌جای شما شرکت می‌کند، «حضور به نمایندگی» را انتخاب کنید.",
   "flows.actionInput.meet.agent.stop.role.option.host": "میزبان",
-  "flows.actionInput.meet.agent.update.admitRule.hint": "مشخص کنید عامل گرداننده چه کسانی را مستقیم راه دهد. دربارهٔ دیگران میزبان تصمیم می‌گیرد.",
-  "flows.actionInput.meet.agent.update.admitRule.invited.hint": "دعوت‌شدگان به‌طور پیش‌فرض می‌توانند مستقیم وارد جلسه شوند.",
-  "flows.actionInput.meet.agent.update.admitRule.namedGuests.hint": "شناسهٔ کاربری یا نام نمایشی مهمانانی که اجازهٔ ورود مستقیم دارند.",
-  "flows.actionInput.meet.agent.update.admitRule.organization.hint": "اعضای سازمان به‌طور پیش‌فرض می‌توانند مستقیم وارد جلسه شوند.",
+  "flows.actionInput.meet.agent.update.admitRule.hint":
+    "مشخص کنید عامل گرداننده چه کسانی را مستقیم راه دهد. دربارهٔ دیگران میزبان تصمیم می‌گیرد.",
+  "flows.actionInput.meet.agent.update.admitRule.invited.hint":
+    "دعوت‌شدگان به‌طور پیش‌فرض می‌توانند مستقیم وارد جلسه شوند.",
+  "flows.actionInput.meet.agent.update.admitRule.namedGuests.hint":
+    "شناسهٔ کاربری یا نام نمایشی مهمانانی که اجازهٔ ورود مستقیم دارند.",
+  "flows.actionInput.meet.agent.update.admitRule.organization.hint":
+    "اعضای سازمان به‌طور پیش‌فرض می‌توانند مستقیم وارد جلسه شوند.",
   "flows.actionInput.meet.agent.update.attendance.hint": "از عامل بخواهید ثبت حضور را برای این تماس فعال کند.",
-  "flows.actionInput.meet.agent.update.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.agent.update.instructions.hint": "دستورهای تکمیلی برای گردانندگی. با رشتهٔ خالی پاک می‌شوند و مجوزها را افزایش نمی‌دهند.",
+  "flows.actionInput.meet.agent.update.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.agent.update.instructions.hint":
+    "دستورهای تکمیلی برای گردانندگی. با رشتهٔ خالی پاک می‌شوند و مجوزها را افزایش نمی‌دهند.",
   "flows.actionInput.meet.agent.update.language.hint": "برچسب زبان گفتار. پیش‌فرض، زبان جلسه است.",
-  "flows.actionInput.meet.agent.update.lists.ask.hint": "شناسهٔ اقداماتی که عامل باید پیش از هر بار اجرا از تعیین‌کنندهٔ خود اجازه بگیرد.",
+  "flows.actionInput.meet.agent.update.lists.ask.hint":
+    "شناسهٔ اقداماتی که عامل باید پیش از هر بار اجرا از تعیین‌کنندهٔ خود اجازه بگیرد.",
   "flows.actionInput.meet.agent.update.lists.free.hint": "شناسهٔ اقداماتی که عامل می‌تواند بدون پرسش انجام دهد.",
   "flows.actionInput.meet.agent.update.lists.never.hint": "شناسهٔ اقداماتی که عامل مجاز به انجام آن‌ها نیست.",
-  "flows.actionInput.meet.agent.update.minutesShare.hint": "اعضای گفت‌وگو به‌طور پیش‌فرض می‌توانند صورت‌جلسهٔ منتشرشده را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
-  "flows.actionInput.meet.agent.update.notes.hint": "رونویسی زنده را به‌عنوان یادداشت شخصی جلسه نگه دارید و این موضوع را در اعلان شنیدن ذکر کنید.",
+  "flows.actionInput.meet.agent.update.minutesShare.hint":
+    "اعضای گفت‌وگو به‌طور پیش‌فرض می‌توانند صورت‌جلسهٔ منتشرشده را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
+  "flows.actionInput.meet.agent.update.notes.hint":
+    "رونویسی زنده را به‌عنوان یادداشت شخصی جلسه نگه دارید و این موضوع را در اعلان شنیدن ذکر کنید.",
   "flows.actionInput.meet.agent.update.notes.label": "نگهداری یادداشت‌های شخصی جلسه",
   "flows.actionInput.meet.agent.update.quiet.hint": "عامل فقط وقتی به نام خوانده می‌شود صحبت می‌کند.",
-  "flows.actionInput.meet.agent.update.reviewBeforePost.hint": "پیش از ارسال صورت‌جلسه در گفت‌وگوی جلسه، آن را برای بازبینی به میزبان بدهید.",
+  "flows.actionInput.meet.agent.update.reviewBeforePost.hint":
+    "پیش از ارسال صورت‌جلسه در گفت‌وگوی جلسه، آن را برای بازبینی به میزبان بدهید.",
   "flows.actionInput.meet.agent.update.revision.hint": "نسخهٔ مأموریت دریافت‌شده از meet.agent.get.",
-  "flows.actionInput.meet.agent.update.skill.hint": "شناسهٔ مهارت گردانندگی سازمان. با رشتهٔ خالی از پیش‌فرض سازمان استفاده می‌شود.",
+  "flows.actionInput.meet.agent.update.skill.hint":
+    "شناسهٔ مهارت گردانندگی سازمان. با رشتهٔ خالی از پیش‌فرض سازمان استفاده می‌شود.",
   "flows.actionInput.meet.agent.update.voice.hint": "نام یکی از صداهای مدل گفتار سازمان.",
   "flows.actionInput.meet.assistant.ask.call.hint": "شناسهٔ تماس در حال انجام.",
-  "flows.actionInput.meet.assistant.ask.files.hint": "می‌توانید شناسهٔ فایل‌های درایو را اضافه کنید. دسترسی شما و شنوندگان همچنان بررسی می‌شود.",
-  "flows.actionInput.meet.assistant.ask.mode.hint": "پیش‌فرض، پرسیدن است. می‌توانید خلاصه، کارهای لازم، فهرست پرسش‌ها یا مرور مطالب ازدست‌رفته را هم انتخاب کنید.",
+  "flows.actionInput.meet.assistant.ask.files.hint":
+    "می‌توانید شناسهٔ فایل‌های درایو را اضافه کنید. دسترسی شما و شنوندگان همچنان بررسی می‌شود.",
+  "flows.actionInput.meet.assistant.ask.mode.hint":
+    "پیش‌فرض، پرسیدن است. می‌توانید خلاصه، کارهای لازم، فهرست پرسش‌ها یا مرور مطالب ازدست‌رفته را هم انتخاب کنید.",
   "flows.actionInput.meet.assistant.ask.mode.option.ask": "طرح پرسش",
   "flows.actionInput.meet.assistant.ask.mode.option.questions": "نمایش فهرست پرسش‌های جلسه",
-  "flows.actionInput.meet.assistant.ask.private.hint": "نمایش پاسخ فقط برای شما. در حالت‌های کمکی به‌طور پیش‌فرض روشن است.",
+  "flows.actionInput.meet.assistant.ask.private.hint":
+    "نمایش پاسخ فقط برای شما. در حالت‌های کمکی به‌طور پیش‌فرض روشن است.",
   "flows.actionInput.meet.assistant.ask.question.hint": "در حالت پرسیدن، وارد کردن پرسشی دربارهٔ جلسهٔ جاری الزامی است.",
-  "flows.actionInput.meet.attendee.agent.availability.meeting.hint": "می‌توانید شناسهٔ جلسه را وارد کنید تا اجازهٔ میزبان هم بررسی شود.",
-  "flows.actionInput.meet.attendee.agent.set.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.attendee.agent.set.enabled.hint": "برای فرستادن عامل شخصی به‌جای خود «بله» و برای لغو یا فراخواندن او «خیر» را انتخاب کنید.",
-  "flows.actionInput.meet.attendee.agent.set.meeting.hint": "شناسهٔ جلسه برای تنظیم حضور به نمایندگی پیش از جلسه یا در طول آن.",
-  "flows.actionInput.meet.attendee.agent.set.update.hint": "می‌توانید گزارش کوتاهی آماده کنید تا عامل شما هنگام گرفتن نوبت سخن آن را مو‌به‌مو بخواند.",
-  "flows.actionInput.meet.attendee.notes.get.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.attendee.agent.availability.meeting.hint":
+    "می‌توانید شناسهٔ جلسه را وارد کنید تا اجازهٔ میزبان هم بررسی شود.",
+  "flows.actionInput.meet.attendee.agent.set.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.attendee.agent.set.enabled.hint":
+    "برای فرستادن عامل شخصی به‌جای خود «بله» و برای لغو یا فراخواندن او «خیر» را انتخاب کنید.",
+  "flows.actionInput.meet.attendee.agent.set.meeting.hint":
+    "شناسهٔ جلسه برای تنظیم حضور به نمایندگی پیش از جلسه یا در طول آن.",
+  "flows.actionInput.meet.attendee.agent.set.update.hint":
+    "می‌توانید گزارش کوتاهی آماده کنید تا عامل شما هنگام گرفتن نوبت سخن آن را مو‌به‌مو بخواند.",
+  "flows.actionInput.meet.attendee.notes.get.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.attendee.notes.get.meeting.hint": "شناسهٔ جلسه برای خواندن آخرین یادداشت‌های خصوصی حضور.",
   "flows.actionInput.meet.attendee.notes.list.limit.hint": "به‌طور پیش‌فرض حداکثر 20 یادداشت برگردانده می‌شود.",
-  "flows.actionInput.meet.breakout.assign.assignments.hint": "شناسهٔ کاربران هر اتاق فرعی را وارد کنید. هر نفر حداکثر در یک اتاق قرار می‌گیرد.",
-  "flows.actionInput.meet.breakout.assign.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.breakout.assign.includeHosts.hint": "میزبانان و هم‌میزبانان به‌طور پیش‌فرض در گروه‌بندی دوباره شرکت ندارند.",
-  "flows.actionInput.meet.breakout.assign.shuffle.hint": "شرکت‌کنندگان پذیرفته‌شده را تصادفی بین اتاق‌های فرعی موجود دوباره تقسیم کنید.",
-  "flows.actionInput.meet.breakout.broadcast.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.breakout.assign.assignments.hint":
+    "شناسهٔ کاربران هر اتاق فرعی را وارد کنید. هر نفر حداکثر در یک اتاق قرار می‌گیرد.",
+  "flows.actionInput.meet.breakout.assign.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.breakout.assign.includeHosts.hint":
+    "میزبانان و هم‌میزبانان به‌طور پیش‌فرض در گروه‌بندی دوباره شرکت ندارند.",
+  "flows.actionInput.meet.breakout.assign.shuffle.hint":
+    "شرکت‌کنندگان پذیرفته‌شده را تصادفی بین اتاق‌های فرعی موجود دوباره تقسیم کنید.",
+  "flows.actionInput.meet.breakout.broadcast.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.breakout.broadcast.text.hint": "پیام همگانی برای همهٔ اتاق‌های فرعی.",
-  "flows.actionInput.meet.breakout.close.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.breakout.close.countdownSeconds.hint": "شمارش معکوس به ثانیه تا بسته‌شدن. برای بستن فوری 0 وارد کنید یا خالی بگذارید.",
-  "flows.actionInput.meet.breakout.create.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.breakout.close.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.breakout.close.countdownSeconds.hint":
+    "شمارش معکوس به ثانیه تا بسته‌شدن. برای بستن فوری 0 وارد کنید یا خالی بگذارید.",
+  "flows.actionInput.meet.breakout.create.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.breakout.create.count.hint": "تعداد اتاق‌های فرعی برای ایجاد (از 1 تا 100).",
-  "flows.actionInput.meet.breakout.create.includeHosts.hint": "میزبانان و هم‌میزبانان به‌طور پیش‌فرض از تقسیم تصادفی مستثنا هستند.",
+  "flows.actionInput.meet.breakout.create.includeHosts.hint":
+    "میزبانان و هم‌میزبانان به‌طور پیش‌فرض از تقسیم تصادفی مستثنا هستند.",
   "flows.actionInput.meet.breakout.create.names.hint": "فهرست نام اتاق‌ها بر تعداد تعیین‌شده اولویت دارد.",
   "flows.actionInput.meet.breakout.create.shuffle.hint": "شرکت‌کنندگان پذیرفته‌شده را تصادفی بین اتاق‌ها تقسیم کنید.",
-  "flows.actionInput.meet.breakout.get.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.breakout.help.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.breakout.get.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.breakout.help.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.breakout.help.message.hint": "می‌توانید کمک موردنیاز را شرح دهید.",
   "flows.actionInput.meet.breakout.help.room.hint": "شناسهٔ اتاق فرعی.",
-  "flows.actionInput.meet.breakout.open.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.breakout.open.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.breakout.open.countdownSeconds.hint": "شمارش معکوس پیش از بسته‌شدن به‌طور پیش‌فرض 30 ثانیه است.",
   "flows.actionInput.meet.breakout.open.durationSeconds.hint": "مدت زمان‌سنج به ثانیه، اختیاری.",
-  "flows.actionInput.meet.call.answer.agent.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.call.answer.agent.update.hint": "می‌توانید گزارش پیشرفت کوتاهی آماده کنید تا عامل شما در جلسه ارائه دهد.",
+  "flows.actionInput.meet.call.answer.agent.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.call.answer.agent.update.hint":
+    "می‌توانید گزارش پیشرفت کوتاهی آماده کنید تا عامل شما در جلسه ارائه دهد.",
   "flows.actionInput.meet.call.start.users.hint": "شناسهٔ کاربری اعضایی که باید با آن‌ها تماس گرفت.",
   "flows.actionInput.meet.external.invite.email.hint": "نشانی ایمیل شرکت‌کنندهٔ بیرونی.",
   "flows.actionInput.meet.external.invite.meeting.hint": "شناسهٔ جلسه را از فهرست جلسه‌ها یا نتیجهٔ ایجاد جلسه بگیرید.",
   "flows.actionInput.meet.external.invite.name.hint": "نام نمایشی شرکت‌کنندهٔ بیرونی، اختیاری.",
-  "flows.actionInput.meet.external.invite.sendPasscode.hint": "پیوند خصوصی و رمز ورود را ایمیل کنید تا مهمان بدون ورود به حساب در جلسه شرکت کند.",
+  "flows.actionInput.meet.external.invite.sendPasscode.hint":
+    "پیوند خصوصی و رمز ورود را ایمیل کنید تا مهمان بدون ورود به حساب در جلسه شرکت کند.",
   "flows.actionInput.meet.external.invite.sendPasscode.label": "ارسال رمز ورود به جلسه",
   "flows.actionInput.meet.external.revoke.meeting.hint": "شناسهٔ جلسه را از فهرست جلسه‌ها یا نتیجهٔ ایجاد جلسه بگیرید.",
   "flows.actionInput.meet.followup.check.call.hint": "شناسهٔ تماس برای ارزیابی، اختیاری.",
@@ -3890,213 +4845,306 @@ export default {
   "flows.actionInput.meet.followup.list.state.hint": "می‌توانید بر اساس وضعیت پیگیری فیلتر کنید.",
   "flows.actionInput.meet.followup.list.state.option.following": "در حال پیگیری",
   "flows.actionInput.meet.followup.mute.followup.hint": "شناسهٔ پیگیری برای بی‌صدا کردن یا توقف.",
-  "flows.actionInput.meet.followup.mute.meeting.hint": "شناسهٔ جلسه برای بی‌صدا کردن همهٔ یادآوری‌های شما. میزبان می‌تواند همهٔ پیگیری‌ها را نیز متوقف کند.",
+  "flows.actionInput.meet.followup.mute.meeting.hint":
+    "شناسهٔ جلسه برای بی‌صدا کردن همهٔ یادآوری‌های شما. میزبان می‌تواند همهٔ پیگیری‌ها را نیز متوقف کند.",
   "flows.actionInput.meet.guestlink.revoke.meeting.hint": "شناسهٔ جلسه را از فهرست جلسه‌ها یا نتیجهٔ ایجاد جلسه بگیرید.",
   "flows.actionInput.meet.hand.next.call.hint": "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
   "flows.actionInput.meet.host.delegate.call.hint": "اگر جلسه مشخص نشده باشد، با شناسهٔ تماس جاری پیدا می‌شود.",
   "flows.actionInput.meet.host.delegate.meeting.hint": "شناسهٔ جلسه را از فهرست جلسه‌ها یا نتیجهٔ ایجاد جلسه بگیرید.",
-  "flows.actionInput.meet.host.delegate.role.hint": "هم‌میزبان تعیین کنید، میزبانی را واگذار کنید یا هم‌میزبان را به شرکت‌کننده تغییر دهید.",
+  "flows.actionInput.meet.host.delegate.role.hint":
+    "هم‌میزبان تعیین کنید، میزبانی را واگذار کنید یا هم‌میزبان را به شرکت‌کننده تغییر دهید.",
   "flows.actionInput.meet.host.delegate.role.option.host": "میزبان",
   "flows.actionInput.meet.host.delegate.user.hint": "شناسهٔ کاربری عضو سازمان.",
-  "flows.actionInput.meet.listening.set.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.listening.set.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.listening.set.on.hint": "برای روشن کردن شنیدن «بله» و برای خاموش کردن «خیر» را انتخاب کنید.",
   "flows.actionInput.meet.listening.set.on.label": "اجازهٔ شنیدن",
   "flows.actionInput.meet.media.get.call.hint": "شناسهٔ تماس از rtc.call.list یا meet.session.join.",
   "flows.actionInput.meet.media.get.meeting.hint": "شناسه یا کد جلسه. از تماس جاری یا آخرین تماس استفاده می‌شود.",
-  "flows.actionInput.meet.media.recording.get.includeObjects.hint": "پیوندهای بارگیری صدا و ویدیو را اضافه کنید. مجوز صدور لازم است.",
-  "flows.actionInput.meet.media.transcript.get.format.hint": "پیش‌فرض بخش‌های ساختاریافته است. WebVTT متن زیرنویس را هم می‌آورد و نیاز به مجوز صدور دارد.",
-  "flows.actionInput.meet.meeting.create.access.hint": "در حالت باز اعضای سازمان با پیوند وارد می‌شوند. در حالت مورداعتماد اعضا و در حالت محدود فقط دعوت‌شدگان مستقیم وارد می‌شوند. دیگران باید درخواست ورود بدهند.",
+  "flows.actionInput.meet.media.recording.get.includeObjects.hint":
+    "پیوندهای بارگیری صدا و ویدیو را اضافه کنید. مجوز صدور لازم است.",
+  "flows.actionInput.meet.media.transcript.get.format.hint":
+    "پیش‌فرض بخش‌های ساختاریافته است. WebVTT متن زیرنویس را هم می‌آورد و نیاز به مجوز صدور دارد.",
+  "flows.actionInput.meet.meeting.create.access.hint":
+    "در حالت باز اعضای سازمان با پیوند وارد می‌شوند. در حالت مورداعتماد اعضا و در حالت محدود فقط دعوت‌شدگان مستقیم وارد می‌شوند. دیگران باید درخواست ورود بدهند.",
   "flows.actionInput.meet.meeting.create.access.option.open": "اعضای سازمان می‌توانند از طریق پیوند بپیوندند",
   "flows.actionInput.meet.meeting.create.access.option.restricted": "فقط دعوت‌شدگان می‌توانند مستقیم بپیوندند",
   "flows.actionInput.meet.meeting.create.access.option.trusted": "اعضای مورداعتماد می‌توانند مستقیم بپیوندند",
-  "flows.actionInput.meet.meeting.create.allowAttendingAgents.hint": "اعضای دعوت‌شدهٔ سازمان به‌طور پیش‌فرض می‌توانند عامل شخصی خود را به‌جای خود بفرستند.",
-  "flows.actionInput.meet.meeting.create.autoCapture.hint": "ضبط، رونویسی و یادداشت‌برداری خودکار و کیفیت ضبط صفحهٔ به‌اشتراک‌گذاشته‌شده را برای این جلسه تنظیم کنید.",
-  "flows.actionInput.meet.meeting.create.autoCapture.notes.hint": "از روی رونویسی، خلاصهٔ جلسه را همراه با نقل‌قول تهیه کنید.",
+  "flows.actionInput.meet.meeting.create.allowAttendingAgents.hint":
+    "اعضای دعوت‌شدهٔ سازمان به‌طور پیش‌فرض می‌توانند عامل شخصی خود را به‌جای خود بفرستند.",
+  "flows.actionInput.meet.meeting.create.autoCapture.hint":
+    "ضبط، رونویسی و یادداشت‌برداری خودکار و کیفیت ضبط صفحهٔ به‌اشتراک‌گذاشته‌شده را برای این جلسه تنظیم کنید.",
+  "flows.actionInput.meet.meeting.create.autoCapture.notes.hint":
+    "از روی رونویسی، خلاصهٔ جلسه را همراه با نقل‌قول تهیه کنید.",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.label": "تهیهٔ صورت‌جلسه",
-  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint": "همراه با یادداشت‌ها فعال کنید تا با پیوستن میزبان ضبط و رونویسی صدا آغاز شود. اگر ویدیو هم ضبط شود، صدا در همان ویدیو ذخیره می‌شود.",
+  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint":
+    "همراه با یادداشت‌ها فعال کنید تا با پیوستن میزبان ضبط و رونویسی صدا آغاز شود. اگر ویدیو هم ضبط شود، صدا در همان ویدیو ذخیره می‌شود.",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.label": "ضبط صدا برای صورت‌جلسه",
-  "flows.actionInput.meet.meeting.create.autoCapture.quality.hint": "کیفیت استاندارد (720p)، بالا (1080p) یا اشتراک‌گذاری صفحه با وضوح بالا را انتخاب کنید.",
+  "flows.actionInput.meet.meeting.create.autoCapture.quality.hint":
+    "کیفیت استاندارد (720p)، بالا (1080p) یا اشتراک‌گذاری صفحه با وضوح بالا را انتخاب کنید.",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.option.high": "کیفیت بالا (1080p)",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.option.standard": "کیفیت استاندارد (720p)",
-  "flows.actionInput.meet.meeting.create.autoCapture.recording.hint": "وقتی میزبان با صدا یا تصویر وصل شود، ضبط خودکار آغاز می‌شود. ضبط باید در سازمان مجاز باشد.",
-  "flows.actionInput.meet.meeting.create.autoCapture.transcript.hint": "پس از پایان ضبط، رونویسی را خودکار انجام دهید و متن را در درایو ذخیره کنید.",
+  "flows.actionInput.meet.meeting.create.autoCapture.recording.hint":
+    "وقتی میزبان با صدا یا تصویر وصل شود، ضبط خودکار آغاز می‌شود. ضبط باید در سازمان مجاز باشد.",
+  "flows.actionInput.meet.meeting.create.autoCapture.transcript.hint":
+    "پس از پایان ضبط، رونویسی را خودکار انجام دهید و متن را در درایو ذخیره کنید.",
   "flows.actionInput.meet.meeting.create.autoCapture.transcript.label": "رونویسی خودکار فایل ضبط‌شده",
-  "flows.actionInput.meet.meeting.create.calendarEvent.hint": "اگر تقویم نصب باشد، برای جلسهٔ زمان‌بندی‌شده به‌طور پیش‌فرض رویداد ایجاد می‌شود. هنگام اتصال جلسه به رویدادی که در حال ساخت آن هستید «خیر» را انتخاب کنید.",
-  "flows.actionInput.meet.meeting.create.cohosts.hint": "شناسهٔ هم‌میزبانانی که می‌توانند به شرکت‌کنندگان اجازهٔ ورود دهند، صدایشان را قطع کنند یا آن‌ها را بیرون ببرند.",
-  "flows.actionInput.meet.meeting.create.conversation.hint": "گفت‌وگوی مرتبط با جلسه در گپ و در صورت نیاز پیام آغازین رشته.",
+  "flows.actionInput.meet.meeting.create.calendarEvent.hint":
+    "اگر تقویم نصب باشد، برای جلسهٔ زمان‌بندی‌شده به‌طور پیش‌فرض رویداد ایجاد می‌شود. هنگام اتصال جلسه به رویدادی که در حال ساخت آن هستید «خیر» را انتخاب کنید.",
+  "flows.actionInput.meet.meeting.create.cohosts.hint":
+    "شناسهٔ هم‌میزبانانی که می‌توانند به شرکت‌کنندگان اجازهٔ ورود دهند، صدایشان را قطع کنند یا آن‌ها را بیرون ببرند.",
+  "flows.actionInput.meet.meeting.create.conversation.hint":
+    "گفت‌وگوی مرتبط با جلسه در گپ و در صورت نیاز پیام آغازین رشته.",
   "flows.actionInput.meet.meeting.create.conversation.id.hint": "شناسهٔ گفت‌وگو یا فضا در گپ.",
-  "flows.actionInput.meet.meeting.create.conversation.thread.hint": "می‌توانید شناسهٔ پیام آغازین رشته را در گفت‌وگو مشخص کنید.",
+  "flows.actionInput.meet.meeting.create.conversation.thread.hint":
+    "می‌توانید شناسهٔ پیام آغازین رشته را در گفت‌وگو مشخص کنید.",
   "flows.actionInput.meet.meeting.create.end.hint": "زمان پایان برنامه‌ریزی‌شده به‌صورت مهر زمانی Unix بر حسب میلی‌ثانیه.",
-  "flows.actionInput.meet.meeting.create.files.hint": "شناسهٔ فایل‌های درایو برای ارجاع عامل. دسترسی هر شرکت‌کننده جداگانه بررسی می‌شود.",
+  "flows.actionInput.meet.meeting.create.files.hint":
+    "شناسهٔ فایل‌های درایو برای ارجاع عامل. دسترسی هر شرکت‌کننده جداگانه بررسی می‌شود.",
   "flows.actionInput.meet.meeting.create.guests.hint": "آیا مهمانان سازمان می‌توانند درخواست ورود بدهند؟",
   "flows.actionInput.meet.meeting.create.invitees.hint": "شناسهٔ اعضای دعوت‌شده که می‌توانند بدون درخواست وارد شوند.",
   "flows.actionInput.meet.meeting.create.languages.caption.hint": "برچسب زبان زیرنویس، مانند en-US.",
-  "flows.actionInput.meet.meeting.create.languages.hint": "زبان زیرنویس و رونویسی را جداگانه تنظیم کنید. تغییر، هر دو مقدار را جایگزین می‌کند و شیء خالی هر دو را پاک می‌کند.",
+  "flows.actionInput.meet.meeting.create.languages.hint":
+    "زبان زیرنویس و رونویسی را جداگانه تنظیم کنید. تغییر، هر دو مقدار را جایگزین می‌کند و شیء خالی هر دو را پاک می‌کند.",
   "flows.actionInput.meet.meeting.create.languages.transcription.hint": "برچسب زبان رونویسی جلسه، مانند zh-CN.",
   "flows.actionInput.meet.meeting.create.postMinutes.hint": "نحوهٔ ارسال صورت‌جلسه به گفت‌وگوی پیوندشده.",
-  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint": "در جلسات جدید، میزبان به‌طور پیش‌فرض ابتدا صورت‌جلسه را بازبینی می‌کند. برای اجازهٔ انتشار خودکار «خیر» را انتخاب کنید.",
-  "flows.actionInput.meet.meeting.create.postMinutes.share.hint": "اعضای گفت‌وگو به‌طور پیش‌فرض می‌توانند صورت‌جلسه را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
-  "flows.actionInput.meet.meeting.create.projectCalendar.hint": "شناسه تقویم پروژه‌ای را وارد کنید که اجازه افزودن جلسه به آن را دارید.",
+  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint":
+    "در جلسات جدید، میزبان به‌طور پیش‌فرض ابتدا صورت‌جلسه را بازبینی می‌کند. برای اجازهٔ انتشار خودکار «خیر» را انتخاب کنید.",
+  "flows.actionInput.meet.meeting.create.postMinutes.share.hint":
+    "اعضای گفت‌وگو به‌طور پیش‌فرض می‌توانند صورت‌جلسه را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
+  "flows.actionInput.meet.meeting.create.projectCalendar.hint":
+    "شناسه تقویم پروژه‌ای را وارد کنید که اجازه افزودن جلسه به آن را دارید.",
   "flows.actionInput.meet.meeting.create.projectCalendar.label": "تقویم پروژه",
-  "flows.actionInput.meet.meeting.create.recurrence.hint": "قاعدهٔ تکرار iCalendar، مانند FREQ=WEEKLY;BYDAY=MO. هر جلسه تماسی جداگانه است.",
-  "flows.actionInput.meet.meeting.create.start.hint": "زمان مقرر به‌صورت مهر زمانی Unix بر حسب میلی‌ثانیه. برای جلسهٔ فوری خالی بگذارید.",
-  "flows.actionInput.meet.meeting.create.timeZone.hint": "منطقهٔ زمانی IANA، مانند Europe/Paris. پیش‌فرض، منطقهٔ زمانی برگزارکننده است.",
+  "flows.actionInput.meet.meeting.create.recurrence.hint":
+    "قاعدهٔ تکرار iCalendar، مانند FREQ=WEEKLY;BYDAY=MO. هر جلسه تماسی جداگانه است.",
+  "flows.actionInput.meet.meeting.create.start.hint":
+    "زمان مقرر به‌صورت مهر زمانی Unix بر حسب میلی‌ثانیه. برای جلسهٔ فوری خالی بگذارید.",
+  "flows.actionInput.meet.meeting.create.timeZone.hint":
+    "منطقهٔ زمانی IANA، مانند Europe/Paris. پیش‌فرض، منطقهٔ زمانی برگزارکننده است.",
   "flows.actionInput.meet.meeting.create.title.hint": "موضوع جلسه.",
   "flows.actionInput.meet.meeting.get.code.hint": "کد جلسه به‌شکل abc-defg-hij یا پیوندی که به این کد ختم می‌شود.",
-  "flows.actionInput.meet.meeting.get.lobby.hint": "در صورت امکان پیش از پیوستن، تعداد افراد و نام و تصویر حداکثر 3 نفر را نمایش دهید.",
+  "flows.actionInput.meet.meeting.get.lobby.hint":
+    "در صورت امکان پیش از پیوستن، تعداد افراد و نام و تصویر حداکثر 3 نفر را نمایش دهید.",
   "flows.actionInput.meet.meeting.get.meeting.hint": "شناسهٔ جلسه را از فهرست جلسه‌ها یا نتیجهٔ ایجاد جلسه بگیرید.",
-  "flows.actionInput.meet.meeting.update.access.hint": "در حالت باز اعضای سازمان با پیوند وارد می‌شوند. در حالت مورداعتماد اعضا و در حالت محدود فقط دعوت‌شدگان مستقیم وارد می‌شوند. دیگران باید درخواست ورود بدهند.",
+  "flows.actionInput.meet.meeting.update.access.hint":
+    "در حالت باز اعضای سازمان با پیوند وارد می‌شوند. در حالت مورداعتماد اعضا و در حالت محدود فقط دعوت‌شدگان مستقیم وارد می‌شوند. دیگران باید درخواست ورود بدهند.",
   "flows.actionInput.meet.meeting.update.access.option.open": "اعضای سازمان می‌توانند از طریق پیوند بپیوندند",
   "flows.actionInput.meet.meeting.update.access.option.restricted": "فقط دعوت‌شدگان می‌توانند مستقیم بپیوندند",
   "flows.actionInput.meet.meeting.update.access.option.trusted": "اعضای مورداعتماد می‌توانند مستقیم بپیوندند",
-  "flows.actionInput.meet.meeting.update.allowAttendingAgents.hint": "اعضای دعوت‌شدهٔ سازمان به‌طور پیش‌فرض می‌توانند عامل شخصی خود را به‌جای خود بفرستند.",
-  "flows.actionInput.meet.meeting.update.autoCapture.hint": "ضبط، رونویسی و یادداشت‌برداری خودکار و کیفیت ضبط صفحهٔ به‌اشتراک‌گذاشته‌شده را برای این جلسه تنظیم کنید.",
-  "flows.actionInput.meet.meeting.update.autoCapture.notes.hint": "از روی رونویسی، خلاصهٔ جلسه را همراه با نقل‌قول تهیه کنید.",
+  "flows.actionInput.meet.meeting.update.allowAttendingAgents.hint":
+    "اعضای دعوت‌شدهٔ سازمان به‌طور پیش‌فرض می‌توانند عامل شخصی خود را به‌جای خود بفرستند.",
+  "flows.actionInput.meet.meeting.update.autoCapture.hint":
+    "ضبط، رونویسی و یادداشت‌برداری خودکار و کیفیت ضبط صفحهٔ به‌اشتراک‌گذاشته‌شده را برای این جلسه تنظیم کنید.",
+  "flows.actionInput.meet.meeting.update.autoCapture.notes.hint":
+    "از روی رونویسی، خلاصهٔ جلسه را همراه با نقل‌قول تهیه کنید.",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.label": "تهیهٔ صورت‌جلسه",
-  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint": "همراه با یادداشت‌ها فعال کنید تا با پیوستن میزبان ضبط و رونویسی صدا آغاز شود. اگر ویدیو هم ضبط شود، صدا در همان ویدیو ذخیره می‌شود.",
+  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint":
+    "همراه با یادداشت‌ها فعال کنید تا با پیوستن میزبان ضبط و رونویسی صدا آغاز شود. اگر ویدیو هم ضبط شود، صدا در همان ویدیو ذخیره می‌شود.",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.label": "ضبط صدا برای صورت‌جلسه",
-  "flows.actionInput.meet.meeting.update.autoCapture.quality.hint": "کیفیت استاندارد (720p)، بالا (1080p) یا اشتراک‌گذاری صفحه با وضوح بالا را انتخاب کنید.",
+  "flows.actionInput.meet.meeting.update.autoCapture.quality.hint":
+    "کیفیت استاندارد (720p)، بالا (1080p) یا اشتراک‌گذاری صفحه با وضوح بالا را انتخاب کنید.",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.option.high": "کیفیت بالا (1080p)",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.option.standard": "کیفیت استاندارد (720p)",
-  "flows.actionInput.meet.meeting.update.autoCapture.recording.hint": "وقتی میزبان با صدا یا تصویر وصل شود، ضبط خودکار آغاز می‌شود. ضبط باید در سازمان مجاز باشد.",
-  "flows.actionInput.meet.meeting.update.autoCapture.transcript.hint": "پس از پایان ضبط، رونویسی را خودکار انجام دهید و متن را در درایو ذخیره کنید.",
+  "flows.actionInput.meet.meeting.update.autoCapture.recording.hint":
+    "وقتی میزبان با صدا یا تصویر وصل شود، ضبط خودکار آغاز می‌شود. ضبط باید در سازمان مجاز باشد.",
+  "flows.actionInput.meet.meeting.update.autoCapture.transcript.hint":
+    "پس از پایان ضبط، رونویسی را خودکار انجام دهید و متن را در درایو ذخیره کنید.",
   "flows.actionInput.meet.meeting.update.autoCapture.transcript.label": "رونویسی خودکار فایل ضبط‌شده",
   "flows.actionInput.meet.meeting.update.clearConversation.hint": "پیوند گفت‌وگوی گپ با جلسه قطع شود؟",
-  "flows.actionInput.meet.meeting.update.cohosts.hint": "شناسهٔ هم‌میزبانانی که می‌توانند به شرکت‌کنندگان اجازهٔ ورود دهند، صدایشان را قطع کنند یا آن‌ها را بیرون ببرند.",
-  "flows.actionInput.meet.meeting.update.conversation.hint": "گفت‌وگوی مرتبط با جلسه در گپ و در صورت نیاز پیام آغازین رشته.",
+  "flows.actionInput.meet.meeting.update.cohosts.hint":
+    "شناسهٔ هم‌میزبانانی که می‌توانند به شرکت‌کنندگان اجازهٔ ورود دهند، صدایشان را قطع کنند یا آن‌ها را بیرون ببرند.",
+  "flows.actionInput.meet.meeting.update.conversation.hint":
+    "گفت‌وگوی مرتبط با جلسه در گپ و در صورت نیاز پیام آغازین رشته.",
   "flows.actionInput.meet.meeting.update.conversation.id.hint": "شناسهٔ گفت‌وگو یا فضا در گپ.",
-  "flows.actionInput.meet.meeting.update.conversation.thread.hint": "می‌توانید شناسهٔ پیام آغازین رشته را در گفت‌وگو مشخص کنید.",
+  "flows.actionInput.meet.meeting.update.conversation.thread.hint":
+    "می‌توانید شناسهٔ پیام آغازین رشته را در گفت‌وگو مشخص کنید.",
   "flows.actionInput.meet.meeting.update.end.hint": "زمان پایان برنامه‌ریزی‌شده به‌صورت مهر زمانی Unix بر حسب میلی‌ثانیه.",
-  "flows.actionInput.meet.meeting.update.expectedRevision.hint": "آخرین نسخهٔ خوانده‌شده. اگر تغییر تازه‌تری وجود داشته باشد، این تغییر رد می‌شود.",
-  "flows.actionInput.meet.meeting.update.files.hint": "شناسهٔ فایل‌های درایو برای ارجاع عامل. دسترسی هر شرکت‌کننده جداگانه بررسی می‌شود.",
+  "flows.actionInput.meet.meeting.update.expectedRevision.hint":
+    "آخرین نسخهٔ خوانده‌شده. اگر تغییر تازه‌تری وجود داشته باشد، این تغییر رد می‌شود.",
+  "flows.actionInput.meet.meeting.update.files.hint":
+    "شناسهٔ فایل‌های درایو برای ارجاع عامل. دسترسی هر شرکت‌کننده جداگانه بررسی می‌شود.",
   "flows.actionInput.meet.meeting.update.guests.hint": "آیا مهمانان سازمان می‌توانند درخواست ورود بدهند؟",
   "flows.actionInput.meet.meeting.update.invitees.hint": "شناسهٔ اعضای دعوت‌شده که می‌توانند بدون درخواست وارد شوند.",
   "flows.actionInput.meet.meeting.update.languages.caption.hint": "برچسب زبان زیرنویس، مانند en-US.",
-  "flows.actionInput.meet.meeting.update.languages.hint": "زبان زیرنویس و رونویسی را جداگانه تنظیم کنید. تغییر، هر دو مقدار را جایگزین می‌کند و شیء خالی هر دو را پاک می‌کند.",
+  "flows.actionInput.meet.meeting.update.languages.hint":
+    "زبان زیرنویس و رونویسی را جداگانه تنظیم کنید. تغییر، هر دو مقدار را جایگزین می‌کند و شیء خالی هر دو را پاک می‌کند.",
   "flows.actionInput.meet.meeting.update.languages.transcription.hint": "برچسب زبان رونویسی جلسه، مانند zh-CN.",
   "flows.actionInput.meet.meeting.update.meeting.hint": "شناسهٔ جلسه را از فهرست جلسه‌ها یا نتیجهٔ ایجاد جلسه بگیرید.",
   "flows.actionInput.meet.meeting.update.postMinutes.hint": "نحوهٔ ارسال صورت‌جلسه به گفت‌وگوی پیوندشده.",
-  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint": "در جلسات جدید، میزبان به‌طور پیش‌فرض ابتدا صورت‌جلسه را بازبینی می‌کند. برای اجازهٔ انتشار خودکار «خیر» را انتخاب کنید.",
-  "flows.actionInput.meet.meeting.update.postMinutes.share.hint": "اعضای گفت‌وگو به‌طور پیش‌فرض می‌توانند صورت‌جلسه را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
-  "flows.actionInput.meet.meeting.update.recurrence.hint": "قاعدهٔ تکرار iCalendar، مانند FREQ=WEEKLY;BYDAY=MO. هر جلسه تماسی جداگانه است.",
-  "flows.actionInput.meet.meeting.update.start.hint": "زمان مقرر به‌صورت مهر زمانی Unix بر حسب میلی‌ثانیه. برای جلسهٔ فوری خالی بگذارید.",
-  "flows.actionInput.meet.meeting.update.timeZone.hint": "منطقهٔ زمانی IANA، مانند Europe/Paris. پیش‌فرض، منطقهٔ زمانی برگزارکننده است.",
+  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint":
+    "در جلسات جدید، میزبان به‌طور پیش‌فرض ابتدا صورت‌جلسه را بازبینی می‌کند. برای اجازهٔ انتشار خودکار «خیر» را انتخاب کنید.",
+  "flows.actionInput.meet.meeting.update.postMinutes.share.hint":
+    "اعضای گفت‌وگو به‌طور پیش‌فرض می‌توانند صورت‌جلسه را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
+  "flows.actionInput.meet.meeting.update.recurrence.hint":
+    "قاعدهٔ تکرار iCalendar، مانند FREQ=WEEKLY;BYDAY=MO. هر جلسه تماسی جداگانه است.",
+  "flows.actionInput.meet.meeting.update.start.hint":
+    "زمان مقرر به‌صورت مهر زمانی Unix بر حسب میلی‌ثانیه. برای جلسهٔ فوری خالی بگذارید.",
+  "flows.actionInput.meet.meeting.update.timeZone.hint":
+    "منطقهٔ زمانی IANA، مانند Europe/Paris. پیش‌فرض، منطقهٔ زمانی برگزارکننده است.",
   "flows.actionInput.meet.meeting.update.title.hint": "موضوع جلسه.",
   "flows.actionInput.meet.message.post.files.hint": "شناسهٔ فایل‌های درایو برای پیوست به پیام.",
   "flows.actionInput.meet.minutes.post.call.hint": "می‌توانید با شناسهٔ تماس آخرین صورت‌جلسهٔ منتشرشدهٔ آن را بیابید.",
-  "flows.actionInput.meet.minutes.post.conversation.hint": "می‌توانید با شناسهٔ گفت‌وگوی گپ، گفت‌وگوی پیوندشده به جلسه را تعیین یا جایگزین کنید.",
+  "flows.actionInput.meet.minutes.post.conversation.hint":
+    "می‌توانید با شناسهٔ گفت‌وگوی گپ، گفت‌وگوی پیوندشده به جلسه را تعیین یا جایگزین کنید.",
   "flows.actionInput.meet.minutes.post.meeting.hint": "شناسهٔ جلسه.",
-  "flows.actionInput.meet.minutes.post.share.hint": "اعضای گفت‌وگو به‌طور پیش‌فرض می‌توانند صورت‌جلسه را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
+  "flows.actionInput.meet.minutes.post.share.hint":
+    "اعضای گفت‌وگو به‌طور پیش‌فرض می‌توانند صورت‌جلسه را ببینند. می‌توانید ویرایش را هم مجاز کنید.",
   "flows.actionInput.meet.minutes.post.summary.hint": "شناسهٔ خلاصهٔ صورت‌جلسه برای انتشار.",
   "flows.actionInput.meet.minutes.post.thread.hint": "می‌توانید شناسهٔ پیام آغازین رشته را در گفت‌وگو مشخص کنید.",
   "flows.actionInput.meet.minutes.status.call.hint": "می‌توانید بر اساس شناسهٔ تماس فیلتر کنید.",
   "flows.actionInput.meet.minutes.status.meeting.hint": "شناسهٔ جلسه.",
   "flows.actionInput.meet.minutes.status.summary.hint": "می‌توانید بر اساس شناسهٔ خلاصهٔ صورت‌جلسه فیلتر کنید.",
-  "flows.actionInput.meet.openquestion.add.answerId.hint": "شناسهٔ پاسخ عمومی که ثبت این پرسش باز را پیشنهاد داده است، اختیاری.",
-  "flows.actionInput.meet.openquestion.add.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.openquestion.add.answerId.hint":
+    "شناسهٔ پاسخ عمومی که ثبت این پرسش باز را پیشنهاد داده است، اختیاری.",
+  "flows.actionInput.meet.openquestion.add.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.openquestion.add.question.hint": "پرسش باز برای ثبت در صورت‌جلسه.",
-  "flows.actionInput.meet.poll.close.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.poll.close.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.poll.close.poll.hint": "شناسهٔ نظرسنجی یا آزمون.",
   "flows.actionInput.meet.poll.close.showResults.hint": "نتایج به‌طور پیش‌فرض با همهٔ شرکت‌کنندگان به اشتراک گذاشته می‌شود.",
-  "flows.actionInput.meet.poll.create.anonymous.hint": "هویت رأی‌دهنده با رأی ذخیره نمی‌شود و در نتایج یا نمرات آزمون نمایش داده نمی‌شود.",
-  "flows.actionInput.meet.poll.create.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.poll.create.correctOptions.hint": "شمارهٔ گزینه‌های درست از 0 شروع می‌شود. برای آزمون الزامی است.",
+  "flows.actionInput.meet.poll.create.anonymous.hint":
+    "هویت رأی‌دهنده با رأی ذخیره نمی‌شود و در نتایج یا نمرات آزمون نمایش داده نمی‌شود.",
+  "flows.actionInput.meet.poll.create.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.poll.create.correctOptions.hint":
+    "شمارهٔ گزینه‌های درست از 0 شروع می‌شود. برای آزمون الزامی است.",
   "flows.actionInput.meet.poll.create.explanation.hint": "توضیح اختیاری که در پایان آزمون نمایش داده می‌شود.",
   "flows.actionInput.meet.poll.create.kind.hint": "نظرسنجی (پیش‌فرض) یا آزمون.",
-  "flows.actionInput.meet.poll.create.multipleChoice.hint": "پیش‌فرض یک گزینه است. برای اجازهٔ انتخاب چند گزینه «بله» را انتخاب کنید.",
+  "flows.actionInput.meet.poll.create.multipleChoice.hint":
+    "پیش‌فرض یک گزینه است. برای اجازهٔ انتخاب چند گزینه «بله» را انتخاب کنید.",
   "flows.actionInput.meet.poll.create.options.hint": "بین 2 تا 10 گزینه برای پاسخ وارد کنید.",
   "flows.actionInput.meet.poll.create.question.hint": "پرسش نظرسنجی یا آزمون.",
-  "flows.actionInput.meet.poll.create.showResults.hint": "تعداد رأی‌ها حین برگزاری به همه نمایش داده شود؟ به‌طور پیش‌فرض در نظرسنجی نمایان و در آزمون پنهان است.",
-  "flows.actionInput.meet.poll.get.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.poll.create.showResults.hint":
+    "تعداد رأی‌ها حین برگزاری به همه نمایش داده شود؟ به‌طور پیش‌فرض در نظرسنجی نمایان و در آزمون پنهان است.",
+  "flows.actionInput.meet.poll.get.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.poll.get.kind.hint": "می‌توانید بر اساس نظرسنجی یا آزمون فیلتر کنید.",
   "flows.actionInput.meet.poll.get.poll.hint": "می‌توانید با شناسه یک نظرسنجی یا آزمون را دریافت کنید.",
-  "flows.actionInput.meet.poll.vote.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.poll.vote.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.poll.vote.options.hint": "شناسهٔ گزینه‌های انتخاب‌شده در نظرسنجی.",
   "flows.actionInput.meet.poll.vote.poll.hint": "شناسهٔ نظرسنجی یا آزمون.",
   "flows.actionInput.meet.preferences.update.recordingQuality.option.high": "کیفیت بالا (1080p)",
   "flows.actionInput.meet.preferences.update.recordingQuality.option.standard": "کیفیت استاندارد (720p)",
   "flows.actionInput.meet.present.get.call.hint": "شناسهٔ تماس جاری از meet.session.join یا rtc.call.list.",
-  "flows.actionInput.meet.present.narrate.action.hint": "شرح یک صفحه یا شرح پیوسته، مکث، ادامه از آخرین جملهٔ ناتمام یا توقف و پاک کردن پیشرفت را انتخاب کنید.",
+  "flows.actionInput.meet.present.narrate.action.hint":
+    "شرح یک صفحه یا شرح پیوسته، مکث، ادامه از آخرین جملهٔ ناتمام یا توقف و پاک کردن پیشرفت را انتخاب کنید.",
   "flows.actionInput.meet.present.narrate.advance.hint": "پیش از شرح، به اسلاید یا صفحهٔ بعد بروید؟",
   "flows.actionInput.meet.present.narrate.advance.label": "ابتدا رفتن به صفحهٔ بعد",
   "flows.actionInput.meet.present.narrate.call.hint": "شناسهٔ تماس جاری از meet.session.join یا rtc.call.list.",
-  "flows.actionInput.meet.present.narrate.file.hint": "شناسهٔ فایل درایو برای ارائه، صفحه‌گسترده، سند، سند هوشمند یا PDF.",
-  "flows.actionInput.meet.present.narrate.language.hint": "برچسب زبان شرح. پیش‌فرض، زبان تعیین‌شده برای مأموریت یا جلسه است.",
+  "flows.actionInput.meet.present.narrate.file.hint":
+    "شناسهٔ فایل درایو برای ارائه، صفحه‌گسترده، سند، سند هوشمند یا PDF.",
+  "flows.actionInput.meet.present.narrate.language.hint":
+    "برچسب زبان شرح. پیش‌فرض، زبان تعیین‌شده برای مأموریت یا جلسه است.",
   "flows.actionInput.meet.present.narrate.pageId.hint": "شناسهٔ اصلی اسلاید، کاربرگ یا صفحهٔ PDF. پیش‌فرض، صفحهٔ جاری است.",
   "flows.actionInput.meet.present.narrate.pageNumber.hint": "شمارهٔ اختیاری اسلاید یا صفحه از 1 شروع می‌شود.",
-  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint": "پس از پایان پاسخ شفاهی، شرح قطع‌شده ادامه یابد؟ به‌طور پیش‌فرض خاموش است.",
-  "flows.actionInput.meet.present.narrate.script.hint": "متن میزبان برای این صفحه بر یادداشت‌های ارائه‌دهنده و توضیح تولیدشده اولویت دارد.",
+  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint":
+    "پس از پایان پاسخ شفاهی، شرح قطع‌شده ادامه یابد؟ به‌طور پیش‌فرض خاموش است.",
+  "flows.actionInput.meet.present.narrate.script.hint":
+    "متن میزبان برای این صفحه بر یادداشت‌های ارائه‌دهنده و توضیح تولیدشده اولویت دارد.",
   "flows.actionInput.meet.present.start.call.hint": "شناسهٔ تماس جاری از meet.session.join یا rtc.call.list.",
   "flows.actionInput.meet.present.start.file.hint": "شناسهٔ فایل درایو برای ارائه، صفحه‌گسترده، سند، سند هوشمند یا PDF.",
   "flows.actionInput.meet.present.start.takeover.hint": "آیا میزبان کنترل ارائه را از ارائه‌دهندهٔ فعلی بگیرد؟",
-  "flows.actionInput.meet.present.start.view.hint": "فقط عملیات مجاز نمای Univer با مختصات مطلق نما. تغییر محتوا مجاز نیست.",
+  "flows.actionInput.meet.present.start.view.hint":
+    "فقط عملیات مجاز نمای Univer با مختصات مطلق نما. تغییر محتوا مجاز نیست.",
   "flows.actionInput.meet.present.start.view.id.hint": "شناسهٔ عملیات مجاز Univer.",
   "flows.actionInput.meet.present.start.view.params.hint": "پارامترهای عملیات که سرور با دقت اعتبارسنجی می‌کند.",
   "flows.actionInput.meet.present.start.viewOnly.hint": "آیا همهٔ دنبال‌کنندگان این ارائه فقط اجازهٔ مشاهده داشته باشند؟",
   "flows.actionInput.meet.present.stop.call.hint": "شناسهٔ تماس جاری از meet.session.join یا rtc.call.list.",
   "flows.actionInput.meet.present.view.call.hint": "شناسهٔ تماس جاری از meet.session.join یا rtc.call.list.",
   "flows.actionInput.meet.present.view.file.hint": "شناسهٔ فایل درایو برای ارائه، صفحه‌گسترده، سند، سند هوشمند یا PDF.",
-  "flows.actionInput.meet.present.view.initial.hint": "فقط اگر هنوز موقعیتی به اشتراک گذاشته نشده، موقعیت آغازین را تنظیم کنید تا صفحهٔ انتخابی ارائه‌دهنده عوض نشود.",
+  "flows.actionInput.meet.present.view.initial.hint":
+    "فقط اگر هنوز موقعیتی به اشتراک گذاشته نشده، موقعیت آغازین را تنظیم کنید تا صفحهٔ انتخابی ارائه‌دهنده عوض نشود.",
   "flows.actionInput.meet.present.view.initial.label": "تعیین فقط موقعیت آغاز ارائه",
-  "flows.actionInput.meet.present.view.memberID.hint": "برای اینکه پیام ارسالی خود را نگیرید، می‌توانید memberID همکاری Univer زبانهٔ فعلی را وارد کنید.",
-  "flows.actionInput.meet.present.view.operation.hint": "فقط عملیات مجاز نمای Univer با مختصات مطلق نما. تغییر محتوا مجاز نیست.",
+  "flows.actionInput.meet.present.view.memberID.hint":
+    "برای اینکه پیام ارسالی خود را نگیرید، می‌توانید memberID همکاری Univer زبانهٔ فعلی را وارد کنید.",
+  "flows.actionInput.meet.present.view.operation.hint":
+    "فقط عملیات مجاز نمای Univer با مختصات مطلق نما. تغییر محتوا مجاز نیست.",
   "flows.actionInput.meet.present.view.operation.id.hint": "شناسهٔ عملیات مجاز Univer.",
   "flows.actionInput.meet.present.view.operation.params.hint": "پارامترهای عملیات که سرور با دقت اعتبارسنجی می‌کند.",
   "flows.actionInput.meet.question.answer.answer.hint": "پاسخ کتبی اختیاری.",
   "flows.actionInput.meet.question.answer.assignedTo.hint": "شناسهٔ شرکت‌کننده‌ای که پرسش به او سپرده شده، اختیاری.",
-  "flows.actionInput.meet.question.answer.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.question.answer.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.question.answer.question.hint": "شناسهٔ پرسش.",
-  "flows.actionInput.meet.question.hide.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.question.hide.hidden.hint": "پیش‌فرض، پنهان است. برای بازگرداندن پرسش به وضعیت در انتظار پاسخ «خیر» را انتخاب کنید.",
+  "flows.actionInput.meet.question.hide.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.question.hide.hidden.hint":
+    "پیش‌فرض، پنهان است. برای بازگرداندن پرسش به وضعیت در انتظار پاسخ «خیر» را انتخاب کنید.",
   "flows.actionInput.meet.question.hide.question.hint": "شناسهٔ پرسش.",
-  "flows.actionInput.meet.question.list.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.question.list.sort.hint": "در ترتیب محبوبیت، بیشترین رأی و در تساوی پرسش قدیمی‌تر اول است. مرتب‌سازی زمانی هم ممکن است.",
+  "flows.actionInput.meet.question.list.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.question.list.sort.hint":
+    "در ترتیب محبوبیت، بیشترین رأی و در تساوی پرسش قدیمی‌تر اول است. مرتب‌سازی زمانی هم ممکن است.",
   "flows.actionInput.meet.question.list.state.hint": "پیش‌فرض، همهٔ وضعیت‌های قابل مشاهده است.",
   "flows.actionInput.meet.question.list.state.option.open": "در انتظار",
   "flows.actionInput.meet.question.submit.anonymous.hint": "نام پرسشگر را در صف پرسش و پاسخ پنهان کنید.",
-  "flows.actionInput.meet.question.submit.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.question.submit.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.question.submit.text.hint": "متن پرسش.",
-  "flows.actionInput.meet.question.vote.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.question.vote.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.question.vote.question.hint": "شناسهٔ پرسش.",
   "flows.actionInput.meet.question.vote.upvote.hint": "پیش‌فرض، رأی مثبت است. برای پس گرفتن رأی «خیر» را انتخاب کنید.",
-  "flows.actionInput.meet.reaction.send.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.reaction.send.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.reaction.send.emoji.hint": "یک شکلک مجاز برای واکنش انتخاب کنید.",
-  "flows.actionInput.meet.reaction.set.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.reaction.set.enabled.hint": "برای اجازهٔ واکنش با شکلک «بله» و برای غیرفعال کردن آن «خیر» را انتخاب کنید.",
-  "flows.actionInput.meet.reaction.summary.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.reaction.set.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.reaction.set.enabled.hint":
+    "برای اجازهٔ واکنش با شکلک «بله» و برای غیرفعال کردن آن «خیر» را انتخاب کنید.",
+  "flows.actionInput.meet.reaction.summary.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
   "flows.actionInput.meet.reaction.summary.windowSeconds.hint": "پیش‌فرض، 60 ثانیهٔ اخیر است.",
   "flows.actionInput.meet.session.create.meeting.hint": "شناسهٔ جلسه را از فهرست جلسه‌ها یا نتیجهٔ ایجاد جلسه بگیرید.",
   "flows.actionInput.meet.session.create.title.hint": "موضوع جلسه.",
   "flows.actionInput.meet.session.list.meeting.hint": "شناسهٔ جلسه را از فهرست جلسه‌ها یا نتیجهٔ ایجاد جلسه بگیرید.",
-  "flows.actionInput.meet.sources.list.call.hint": "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
-  "flows.actionInput.meet.sources.list.includePrivate.hint": "می‌توانید پاسخ‌های خصوصی خود را در این تماس بگنجانید. پاسخ‌های خصوصی دیگران در دسترس نیست.",
-  "flows.actionInput.meet.translation.captions.after.hint": "فقط زیرنویس‌های پس از این موقعیت برگردانده می‌شوند. پیش‌فرض، زمان مجاز شدن ورود شماست.",
-  "flows.actionInput.meet.translation.captions.call.hint": "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
-  "flows.actionInput.meet.translation.captions.language.hint": "برچسب BCP 47 زبان مقصد. پیش‌فرض، زبان زیرنویس ذخیره‌شده برای این تماس است.",
+  "flows.actionInput.meet.sources.list.call.hint":
+    "شناسهٔ تماس را از نتیجهٔ پیوستن به جلسه، فهرست تماس‌ها یا رویداد تماس بگیرید.",
+  "flows.actionInput.meet.sources.list.includePrivate.hint":
+    "می‌توانید پاسخ‌های خصوصی خود را در این تماس بگنجانید. پاسخ‌های خصوصی دیگران در دسترس نیست.",
+  "flows.actionInput.meet.translation.captions.after.hint":
+    "فقط زیرنویس‌های پس از این موقعیت برگردانده می‌شوند. پیش‌فرض، زمان مجاز شدن ورود شماست.",
+  "flows.actionInput.meet.translation.captions.call.hint":
+    "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
+  "flows.actionInput.meet.translation.captions.language.hint":
+    "برچسب BCP 47 زبان مقصد. پیش‌فرض، زبان زیرنویس ذخیره‌شده برای این تماس است.",
   "flows.actionInput.meet.translation.captions.limit.hint": "به‌طور پیش‌فرض حداکثر 50 زیرنویس برگردانده می‌شود.",
   "flows.actionInput.meet.translation.get.call.hint": "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
-  "flows.actionInput.meet.translation.interpret.call.hint": "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
-  "flows.actionInput.meet.translation.interpret.caption.hint": "شناسهٔ زیرنویس نهایی از meet.translation.captions یا سیگنال‌دهی زنده.",
+  "flows.actionInput.meet.translation.interpret.call.hint":
+    "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
+  "flows.actionInput.meet.translation.interpret.caption.hint":
+    "شناسهٔ زیرنویس نهایی از meet.translation.captions یا سیگنال‌دهی زنده.",
   "flows.actionInput.meet.translation.interpret.caption.label": "شناسه زیرنویس",
-  "flows.actionInput.meet.translation.interpret.language.hint": "برچسب BCP 47 زبان مقصد. پیش‌فرض، زبان زیرنویس ذخیره‌شده برای این تماس است.",
+  "flows.actionInput.meet.translation.interpret.language.hint":
+    "برچسب BCP 47 زبان مقصد. پیش‌فرض، زبان زیرنویس ذخیره‌شده برای این تماس است.",
   "flows.actionInput.meet.translation.interpret.voice.hint": "می‌توانید یکی از صداهای مدل گفتار سازمان را انتخاب کنید.",
   "flows.actionInput.meet.translation.set.call.hint": "شناسهٔ تماس جاری از نتیجهٔ پیوستن، فهرست تماس‌ها یا رویداد تماس.",
-  "flows.actionInput.meet.translation.set.interpretation.hint": "با فعال‌سازی، فقط شما ترجمهٔ شفاهی با صدای مصنوعی به زبان مقصد را می‌شنوید.",
-  "flows.actionInput.meet.translation.set.language.hint": "برچسب BCP 47 زبان مقصد (مانند zh-CN، fr، es) یا null برای نمایش زیرنویس به زبان اصلی.",
+  "flows.actionInput.meet.translation.set.interpretation.hint":
+    "با فعال‌سازی، فقط شما ترجمهٔ شفاهی با صدای مصنوعی به زبان مقصد را می‌شنوید.",
+  "flows.actionInput.meet.translation.set.language.hint":
+    "برچسب BCP 47 زبان مقصد (مانند zh-CN، fr، es) یا null برای نمایش زیرنویس به زبان اصلی.",
   "flows.actionInput.minutes.summary.edit.item.label": "شماره مورد صورت‌جلسه",
   "flows.actionInput.models.allowances.get.allowance.hint": "شناسهٔ سهمیه اختیاری است. پیش‌فرض بازگرداندن همهٔ سهمیه‌هاست.",
-  "flows.actionInput.models.disclosure.inspect.contentBase64.hint": "محتوای تصویر، صدا، ویدیو، PDF، سند اداری یا صفحهٔ وب با کدگذاری Base64.",
+  "flows.actionInput.models.disclosure.inspect.contentBase64.hint":
+    "محتوای تصویر، صدا، ویدیو، PDF، سند اداری یا صفحهٔ وب با کدگذاری Base64.",
   "flows.actionInput.models.disclosure.inspect.fileId.hint": "شناسهٔ فایل درایو که اجازهٔ خواندنش را دارید.",
-  "flows.actionInput.models.disclosure.inspect.filename.hint": "هنگام ارسال contentBase64 می‌توانید نام فایل را مشخص کنید.",
-  "flows.actionInput.models.disclosure.inspect.mediaType.hint": "هنگام ارسال contentBase64 می‌توانید نوع MIME را مشخص کنید.",
-  "flows.actionInput.models.disclosure.preferences.set.hideBadgesOwnView.hint": "نشان‌های هوش مصنوعی را فقط در نمای خود کم‌رنگ یا پنهان کنید.",
+  "flows.actionInput.models.disclosure.inspect.filename.hint":
+    "هنگام ارسال contentBase64 می‌توانید نام فایل را مشخص کنید.",
+  "flows.actionInput.models.disclosure.inspect.mediaType.hint":
+    "هنگام ارسال contentBase64 می‌توانید نوع MIME را مشخص کنید.",
+  "flows.actionInput.models.disclosure.preferences.set.hideBadgesOwnView.hint":
+    "نشان‌های هوش مصنوعی را فقط در نمای خود کم‌رنگ یا پنهان کنید.",
   "flows.actionInput.models.learning.capture.list.outcome.option.declined": "اجرا تأیید نشد",
   "flows.actionInput.models.learning.capture.list.outcome.option.rejected": "نتیجه رد شد",
-  "flows.actionInput.models.learning.capture.record.app.hint": "برنامهٔ مبدأ، مانند copilot، office، knowledge یا approvals.",
+  "flows.actionInput.models.learning.capture.record.app.hint":
+    "برنامهٔ مبدأ، مانند copilot، office، knowledge یا approvals.",
   "flows.actionInput.models.learning.capture.record.approvals.hint": "تصمیم‌های تأیید در مسیر اقدامات.",
   "flows.actionInput.models.learning.capture.record.audience.hint": "مشخص کنید چه کسانی می‌توانند مطالب اصلی را ببینند.",
   "flows.actionInput.models.learning.capture.record.capabilityIds.hint": "شناسهٔ اقدامات فراخوانی‌شده در گردش کار.",
-  "flows.actionInput.models.learning.capture.record.kind.hint": "نتیجهٔ هوش مصنوعی، مسیر اقدامات، پرسش و پاسخ با استناد یا سبک سازمان را انتخاب کنید.",
+  "flows.actionInput.models.learning.capture.record.kind.hint":
+    "نتیجهٔ هوش مصنوعی، مسیر اقدامات، پرسش و پاسخ با استناد یا سبک سازمان را انتخاب کنید.",
   "flows.actionInput.models.learning.capture.record.modelId.hint": "شناسهٔ مدل تولیدکنندهٔ خروجی.",
   "flows.actionInput.models.learning.capture.record.objectTypes.hint": "انواع اشیای هستی‌شناسی مورد استفاده.",
   "flows.actionInput.models.learning.capture.record.outcome.hint": "نتیجهٔ خروجی هوش مصنوعی یا مسیر اقدامات تأییدشده.",
@@ -4104,92 +5152,133 @@ export default {
   "flows.actionInput.models.learning.capture.record.outcome.option.rejected": "نتیجه رد شد",
   "flows.actionInput.models.learning.capture.record.provider.hint": "پیش‌تنظیم ارائه‌دهندهٔ مدل یا نام اتصال.",
   "flows.actionInput.models.learning.capture.record.sensitivityLabels.hint": "برچسب‌های حساسیت مطالب اصلی.",
-  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint": "شناسهٔ منبع اصلی برای بررسی حذف، نگهداری و برچسب‌های حساسیت.",
+  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint":
+    "شناسهٔ منبع اصلی برای بررسی حذف، نگهداری و برچسب‌های حساسیت.",
   "flows.actionInput.models.learning.capture.record.sourceResourceType.hint": "نوع منبع اصلی برای بررسی حذف و نگهداری.",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint": "می‌توانید انواع هستی‌شناسی org.* را برای پوشاندن مشخص کنید.",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint": "نشانی‌های ایمیل، شماره‌های تلفن و شناسه‌ها را با [ID_N] جایگزین کنید.",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint": "مبالغ را با [MONEY_N] جایگزین کنید.",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint": "نام افراد را با [PERSON_N] جایگزین کنید.",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint": "می‌توانید انواع هستی‌شناسی org.* را برای پوشاندن مشخص کنید.",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint": "نشانی‌های ایمیل، شماره‌های تلفن و شناسه‌ها را با [ID_N] جایگزین کنید.",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint": "مبالغ را با [MONEY_N] جایگزین کنید.",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint": "نام افراد را با [PERSON_N] جایگزین کنید.",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint":
+    "می‌توانید انواع هستی‌شناسی org.* را برای پوشاندن مشخص کنید.",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint":
+    "نشانی‌های ایمیل، شماره‌های تلفن و شناسه‌ها را با [ID_N] جایگزین کنید.",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint":
+    "مبالغ را با [MONEY_N] جایگزین کنید.",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint":
+    "نام افراد را با [PERSON_N] جایگزین کنید.",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint":
+    "می‌توانید انواع هستی‌شناسی org.* را برای پوشاندن مشخص کنید.",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint":
+    "نشانی‌های ایمیل، شماره‌های تلفن و شناسه‌ها را با [ID_N] جایگزین کنید.",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint":
+    "مبالغ را با [MONEY_N] جایگزین کنید.",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint":
+    "نام افراد را با [PERSON_N] جایگزین کنید.",
   "flows.actionInput.models.learning.erasure.request.reason.hint": "دلیل درخواست پاک‌سازی، اختیاری.",
-  "flows.actionInput.models.learning.erasure.request.userId.hint": "پیش‌فرض، داده‌های خودتان است. پاک کردن داده‌های دیگران به دسترسی مدیر سازمان نیاز دارد.",
-  "flows.actionInput.models.learning.export.create.token.hint": "توکن بارگذاری فقط به‌صورت رمزگذاری‌شده ذخیره می‌شود و هرگز برگردانده نمی‌شود.",
-  "flows.actionInput.models.learning.optout.set.contentOptOut.hint": "حتی اگر گردآوری در بخش من فعال باشد، محتوایم را گردآوری نکنید.",
+  "flows.actionInput.models.learning.erasure.request.userId.hint":
+    "پیش‌فرض، داده‌های خودتان است. پاک کردن داده‌های دیگران به دسترسی مدیر سازمان نیاز دارد.",
+  "flows.actionInput.models.learning.export.create.token.hint":
+    "توکن بارگذاری فقط به‌صورت رمزگذاری‌شده ذخیره می‌شود و هرگز برگردانده نمی‌شود.",
+  "flows.actionInput.models.learning.optout.set.contentOptOut.hint":
+    "حتی اگر گردآوری در بخش من فعال باشد، محتوایم را گردآوری نکنید.",
   "flows.actionInput.models.learning.optout.set.reason.hint": "می‌توانید دلیل این انتخاب را بنویسید.",
   "flows.actionInput.models.learning.optout.set.structureOptOut.hint": "از گردآوری صرفاً ساختار هم انصراف می‌دهید؟",
-  "flows.actionInput.models.learning.policy.set.app.hint": "شناسهٔ برنامه (مانند copilot، office) یا * برای همهٔ برنامه‌ها.",
-  "flows.actionInput.models.learning.policy.set.contentCapture.hint": "گردآوری محتوا در محدوده و برنامهٔ انتخابی به‌طور پیش‌فرض خاموش است.",
-  "flows.actionInput.models.learning.policy.set.employeeNotice.hint": "می‌توانید اعلان نمایش‌داده‌شده به کارکنان در تنظیمات را سفارشی کنید.",
-  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint": "تأیید کنید که وظیفهٔ مشورت با نمایندگان کارکنان یا شورای کار در اتحادیهٔ اروپا انجام شده است.",
-  "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint": "تأیید کنید که تعهدات اطلاع‌رسانی به کارکنان طبق قانون APPI ژاپن انجام شده است.",
-  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint": "پیش از فعال‌سازی گردآوری محتوا، تأیید کنید که در اتحادیهٔ اروپا با نمایندگان کارکنان مشورت شده و تعهدات اطلاع‌رسانی طبق قانون APPI ژاپن انجام شده است.",
-  "flows.actionInput.models.learning.policy.set.scopeId.hint": "برای سازمان خالی بگذارید. برای بخش، شناسهٔ بخش الزامی است.",
+  "flows.actionInput.models.learning.policy.set.app.hint":
+    "شناسهٔ برنامه (مانند copilot، office) یا * برای همهٔ برنامه‌ها.",
+  "flows.actionInput.models.learning.policy.set.contentCapture.hint":
+    "گردآوری محتوا در محدوده و برنامهٔ انتخابی به‌طور پیش‌فرض خاموش است.",
+  "flows.actionInput.models.learning.policy.set.employeeNotice.hint":
+    "می‌توانید اعلان نمایش‌داده‌شده به کارکنان در تنظیمات را سفارشی کنید.",
+  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint":
+    "تأیید کنید که وظیفهٔ مشورت با نمایندگان کارکنان یا شورای کار در اتحادیهٔ اروپا انجام شده است.",
+  "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint":
+    "تأیید کنید که تعهدات اطلاع‌رسانی به کارکنان طبق قانون APPI ژاپن انجام شده است.",
+  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint":
+    "پیش از فعال‌سازی گردآوری محتوا، تأیید کنید که در اتحادیهٔ اروپا با نمایندگان کارکنان مشورت شده و تعهدات اطلاع‌رسانی طبق قانون APPI ژاپن انجام شده است.",
+  "flows.actionInput.models.learning.policy.set.scopeId.hint":
+    "برای سازمان خالی بگذارید. برای بخش، شناسهٔ بخش الزامی است.",
   "flows.actionInput.models.learning.policy.set.scopeType.hint": "سطح سازمان یا بخش را انتخاب کنید.",
   "flows.actionInput.models.learning.policy.set.structureCapture.hint": "گردآوری صرفاً ساختار به‌طور پیش‌فرض فعال است.",
   "flows.actionInput.models.learning.stats.app.hint": "می‌توانید بر اساس برنامه فیلتر کنید، مانند drive، mail، chat.",
-  "flows.actionInput.models.learning.stats.byDepartment.hint": "به تفکیک بخش. تعداد افراد هر بخش باید به حداقل لازم برسد.",
+  "flows.actionInput.models.learning.stats.byDepartment.hint":
+    "به تفکیک بخش. تعداد افراد هر بخش باید به حداقل لازم برسد.",
   "flows.actionInput.models.learning.stats.departmentId.hint": "می‌توانید بر اساس شناسهٔ بخش فیلتر کنید.",
   "flows.actionInput.models.learning.stats.from.hint": "زمان شروع به‌صورت مهر زمانی Unix بر حسب میلی‌ثانیه.",
   "flows.actionInput.models.learning.stats.groupId.hint": "می‌توانید بر اساس شناسهٔ گروه فیلتر کنید.",
-  "flows.actionInput.models.learning.stats.includeDescendants.hint": "فیلتر بخش به‌طور پیش‌فرض زیربخش‌ها را هم در بر می‌گیرد.",
+  "flows.actionInput.models.learning.stats.includeDescendants.hint":
+    "فیلتر بخش به‌طور پیش‌فرض زیربخش‌ها را هم در بر می‌گیرد.",
   "flows.actionInput.models.learning.stats.role.hint": "همه، مدیران یا اعضا.",
   "flows.actionInput.models.learning.stats.to.hint": "زمان پایان به‌صورت مهر زمانی Unix بر حسب میلی‌ثانیه.",
   "flows.actionInput.models.voice.tidy.language.hint": "برچسب زبان گفتار، مانند en-US یا zh-CN.",
   "flows.actionInput.models.voice.tidy.text.hint": "فقط رونویسی گفتار، بدون متنی که پیش یا پس از آن تایپ شده است.",
   "flows.actionInput.models.voice.tidy.use.hint": "کاربرد صوتی اعلام‌شده توسط ماژول، مانند copilot.voice.",
-  "flows.actionInput.notifications.attention.act.actionId.hint": "اقدامی برای مورد انتخاب کنید، تغییر بخواهید (ask_changes) یا آن را واگذار کنید (hand_over).",
+  "flows.actionInput.notifications.attention.act.actionId.hint":
+    "اقدامی برای مورد انتخاب کنید، تغییر بخواهید (ask_changes) یا آن را واگذار کنید (hand_over).",
   "flows.actionInput.notifications.attention.act.delegateUserId.hint": "شناسهٔ کاربری گیرنده در واگذاری.",
   "flows.actionInput.notifications.attention.act.id.hint": "شناسهٔ مورد نیازمند رسیدگی.",
   "flows.actionInput.notifications.attention.act.id.label": "شناسهٔ مورد",
   "flows.actionInput.notifications.attention.act.note.hint": "توضیح اختیاری برای اصلاح یا واگذاری.",
-  "flows.actionInput.notifications.attention.act.via.hint": "محل تصمیم‌گیری را انتخاب کنید، مانند کارت، پنل جزئیات یا مرکز اعلان‌ها.",
+  "flows.actionInput.notifications.attention.act.via.hint":
+    "محل تصمیم‌گیری را انتخاب کنید، مانند کارت، پنل جزئیات یا مرکز اعلان‌ها.",
   "flows.actionInput.notifications.attention.collapse.id.hint": "شناسهٔ مورد نیازمند رسیدگی.",
   "flows.actionInput.notifications.attention.collapse.id.label": "شناسهٔ مورد",
-  "flows.actionInput.notifications.attention.collapse.unshown.hint": "اگر برنامه کارت تکراری را خودکار پنهان کرده، علامت بزنید تا به پای نادیده گرفتن کاربر نوشته نشود.",
+  "flows.actionInput.notifications.attention.collapse.unshown.hint":
+    "اگر برنامه کارت تکراری را خودکار پنهان کرده، علامت بزنید تا به پای نادیده گرفتن کاربر نوشته نشود.",
   "flows.actionInput.notifications.attention.collapse.unshown.label": "کارت نمایش داده نشد",
   "flows.actionInput.notifications.attention.create.account.hint": "حساب منشی در پنل جزئیات.",
   "flows.actionInput.notifications.attention.create.actions.hint": "دکمه‌های متصل به اقدامات و اثرانگشت‌های آن‌ها.",
   "flows.actionInput.notifications.attention.create.actions.item.id.label": "شناسهٔ مورد",
-  "flows.actionInput.notifications.attention.create.app.hint": "نام برنامه به‌طور پیش‌فرض از پیشوند نوع اعلان گرفته می‌شود.",
+  "flows.actionInput.notifications.attention.create.app.hint":
+    "نام برنامه به‌طور پیش‌فرض از پیشوند نوع اعلان گرفته می‌شود.",
   "flows.actionInput.notifications.attention.create.body.hint": "توضیح اختیاری در خط دوم.",
   "flows.actionInput.notifications.attention.create.canUndo.hint": "دکمهٔ واگرد در پیام تأیید نمایش داده شود؟",
   "flows.actionInput.notifications.attention.create.deadlineAt.hint": "مهلت به‌صورت مهر زمانی Unix بر حسب میلی‌ثانیه.",
   "flows.actionInput.notifications.attention.create.decision.hint": "با کلیک، پنل جزئیات برای تصمیم‌گیری باز شود؟",
-  "flows.actionInput.notifications.attention.create.delegateUserId.hint": "شناسهٔ کاربری نماینده هنگام ارجاع به سطح بالاتر، اختیاری.",
+  "flows.actionInput.notifications.attention.create.delegateUserId.hint":
+    "شناسهٔ کاربری نماینده هنگام ارجاع به سطح بالاتر، اختیاری.",
   "flows.actionInput.notifications.attention.create.effect.because.label": "دلیل",
   "flows.actionInput.notifications.attention.create.effect.figure.label": "رقم کلیدی",
-  "flows.actionInput.notifications.attention.create.expiresAt.hint": "زمان انقضا به صورت برچسب زمانی Unix بر حسب میلی‌ثانیه.",
+  "flows.actionInput.notifications.attention.create.expiresAt.hint":
+    "زمان انقضا به صورت برچسب زمانی Unix بر حسب میلی‌ثانیه.",
   "flows.actionInput.notifications.attention.create.facts.affectedPeopleCount.hint": "تعداد افراد تحت تأثیر این اقدام.",
   "flows.actionInput.notifications.attention.create.facts.amounts.hint": "مبالغ شناسایی‌شده در درخواست.",
-  "flows.actionInput.notifications.attention.create.facts.capability.hint": "شناسهٔ اقدام برای درخواستی که به سند مربوط نیست.",
-  "flows.actionInput.notifications.attention.create.facts.documentKind.hint": "نوع را انتخاب کنید، مانند صفحه‌گسترده، سند یا ارائه.",
+  "flows.actionInput.notifications.attention.create.facts.capability.hint":
+    "شناسهٔ اقدام برای درخواستی که به سند مربوط نیست.",
+  "flows.actionInput.notifications.attention.create.facts.documentKind.hint":
+    "نوع را انتخاب کنید، مانند صفحه‌گسترده، سند یا ارائه.",
   "flows.actionInput.notifications.attention.create.facts.irreversible.hint": "آیا اقدام پس از تأیید برگشت‌ناپذیر است؟",
   "flows.actionInput.notifications.attention.create.facts.kind.hint": "تغییر سند یا درخواست دیگری را انتخاب کنید.",
   "flows.actionInput.notifications.attention.create.facts.outsideOrg.hint": "آیا افرادی خارج از سازمان دخیل‌اند؟",
-  "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint": "گیرندگان خارج از دامنه‌های تأییدشدهٔ سازمان.",
-  "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint": "آیا اقدام از فضای کاری یا سازمان فراتر می‌رود؟",
+  "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint":
+    "گیرندگان خارج از دامنه‌های تأییدشدهٔ سازمان.",
+  "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint":
+    "آیا اقدام از فضای کاری یا سازمان فراتر می‌رود؟",
   "flows.actionInput.notifications.attention.create.facts.recipients.hint": "گیرندگان واقعی این اقدام.",
-  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint": "نکات واقعی که سامانه محاسبه می‌کند و در کارت و جزئیات نشان می‌دهد.",
+  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint":
+    "نکات واقعی که سامانه محاسبه می‌کند و در کارت و جزئیات نشان می‌دهد.",
   "flows.actionInput.notifications.attention.create.key.hint": "کلید اختیاری برای جلوگیری از پردازش تکراری.",
   "flows.actionInput.notifications.attention.create.kind.hint": "شناسهٔ نوع ثبت‌شدهٔ مورد نیازمند رسیدگی.",
-  "flows.actionInput.notifications.attention.create.level.hint": "اولویت حداکثر یک سطح بالا یا پایین می‌رود و تابع محدودیت منبع است.",
+  "flows.actionInput.notifications.attention.create.level.hint":
+    "اولویت حداکثر یک سطح بالا یا پایین می‌رود و تابع محدودیت منبع است.",
   "flows.actionInput.notifications.attention.create.level.label": "اولویت اعلان",
   "flows.actionInput.notifications.attention.create.levelReason.hint": "دلیل تعیین این سطح اولویت.",
   "flows.actionInput.notifications.attention.create.link.hint": "مسیر اختیاری برای باز شدن با کلیک.",
-  "flows.actionInput.notifications.attention.create.onBehalfOfUserId.hint": "هنگام اقدام به نمایندگی از مالک اصلی می‌توانید شناسهٔ او را وارد کنید.",
+  "flows.actionInput.notifications.attention.create.onBehalfOfUserId.hint":
+    "هنگام اقدام به نمایندگی از مالک اصلی می‌توانید شناسهٔ او را وارد کنید.",
   "flows.actionInput.notifications.attention.create.provenance.modelId.hint": "شناسهٔ مدل پیشنهاددهندهٔ تغییر.",
-  "flows.actionInput.notifications.attention.create.provenance.outsideOrg.hint": "آیا منشأ فعال‌سازی خارج از سازمان است؟",
-  "flows.actionInput.notifications.attention.create.provenance.provider.hint": "شناسهٔ ارائه‌دهندهٔ مدل پیشنهاددهندهٔ تغییر.",
+  "flows.actionInput.notifications.attention.create.provenance.outsideOrg.hint":
+    "آیا منشأ فعال‌سازی خارج از سازمان است؟",
+  "flows.actionInput.notifications.attention.create.provenance.provider.hint":
+    "شناسهٔ ارائه‌دهندهٔ مدل پیشنهاددهندهٔ تغییر.",
   "flows.actionInput.notifications.attention.create.provenance.sourceId.hint": "شناسهٔ منبع فعال‌سازی.",
-  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint": "نوع منبع فعال‌سازی، مانند mail.message، chat.message، drive.file یا web.",
+  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint":
+    "نوع منبع فعال‌سازی، مانند mail.message، chat.message، drive.file یا web.",
   "flows.actionInput.notifications.attention.create.provenance.sourceLabel.hint": "نام نمایشی منبع فعال‌سازی.",
-  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint": "آیا خواندن محتوای بیرونی یا غیرقابل‌اعتماد موجب این پیشنهاد شده است؟",
-  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint": "منشأ تغییر را انتخاب کنید، مانند شخص، زمان‌بندی، کار روزمره، گردش کار یا محتوا.",
-  "flows.actionInput.notifications.attention.create.recipients.hint": "پیش‌فرض، ارسال به خودتان است. تعیین گیرندگان دیگر به دسترسی مدیر نیاز دارد.",
-  "flows.actionInput.notifications.attention.create.requiresDetailReview.hint": "اگر فعال باشد، پیش از تأیید باید جزئیات را باز کنید.",
+  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint":
+    "آیا خواندن محتوای بیرونی یا غیرقابل‌اعتماد موجب این پیشنهاد شده است؟",
+  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint":
+    "منشأ تغییر را انتخاب کنید، مانند شخص، زمان‌بندی، کار روزمره، گردش کار یا محتوا.",
+  "flows.actionInput.notifications.attention.create.recipients.hint":
+    "پیش‌فرض، ارسال به خودتان است. تعیین گیرندگان دیگر به دسترسی مدیر نیاز دارد.",
+  "flows.actionInput.notifications.attention.create.requiresDetailReview.hint":
+    "اگر فعال باشد، پیش از تأیید باید جزئیات را باز کنید.",
   "flows.actionInput.notifications.attention.create.title.hint": "خلاصهٔ یک‌خطی در زنگ اعلان، کارت و پنل جزئیات.",
   "flows.actionInput.notifications.attention.dismiss.id.hint": "شناسهٔ مورد نیازمند رسیدگی.",
   "flows.actionInput.notifications.attention.dismiss.id.label": "شناسهٔ مورد",
@@ -4200,26 +5289,37 @@ export default {
   "flows.actionInput.notifications.attention.list.level.hint": "فیلتر بر اساس اولویت از P0 تا P3.",
   "flows.actionInput.notifications.attention.list.level.label": "اولویت اعلان",
   "flows.actionInput.notifications.attention.list.limit.hint": "پیش‌فرض، 30 مورد در هر صفحه است.",
-  "flows.actionInput.notifications.attention.list.status.hint": "همه (پیش‌فرض)، خوانده‌نشده، کارها و تکمیل‌شده موارد ردشده را نشان نمی‌دهند. برای دیدن جداگانهٔ آن‌ها «رد شد» را انتخاب کنید.",
-  "flows.actionInput.notifications.attention.mutekind.itemId.hint": "برای رد هم‌زمان مورد فعلی می‌توانید شناسهٔ آن را وارد کنید.",
+  "flows.actionInput.notifications.attention.list.status.hint":
+    "همه (پیش‌فرض)، خوانده‌نشده، کارها و تکمیل‌شده موارد ردشده را نشان نمی‌دهند. برای دیدن جداگانهٔ آن‌ها «رد شد» را انتخاب کنید.",
+  "flows.actionInput.notifications.attention.mutekind.itemId.hint":
+    "برای رد هم‌زمان مورد فعلی می‌توانید شناسهٔ آن را وارد کنید.",
   "flows.actionInput.notifications.attention.mutekind.kind.hint": "نوع اعلان را برای بی‌صدا کردن انتخاب کنید.",
   "flows.actionInput.notifications.attention.nextcard.resume.label": "زمان‌بندی یادآوری پس از ازسرگیری اعلان‌ها",
-  "flows.actionInput.notifications.attention.nextcard.resume.lastId.hint": "شناسهٔ آخرین کارت یادآوری نمایش‌داده‌شده در این نشست.",
+  "flows.actionInput.notifications.attention.nextcard.resume.lastId.hint":
+    "شناسهٔ آخرین کارت یادآوری نمایش‌داده‌شده در این نشست.",
   "flows.actionInput.notifications.attention.nextcard.resume.lastId.label": "شناسهٔ کارت قبلی",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.hint": "زمان مجاز نمایش یادآوری عادی بعدی از صف.",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.label": "زمان یادآوری بعدی",
-  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint": "زمان نخستین ارزیابی کارت توسط سرور پس از ازسرگیری اعلان‌ها.",
+  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint":
+    "زمان نخستین ارزیابی کارت توسط سرور پس از ازسرگیری اعلان‌ها.",
   "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.label": "زمان ازسرگیری یادآوری‌ها",
   "flows.actionInput.notifications.attention.open.id.hint": "شناسهٔ مورد نیازمند رسیدگی.",
   "flows.actionInput.notifications.attention.open.id.label": "شناسهٔ مورد",
-  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint": "اعلان فوری (P0) خارج از ساعت کاری مجاز باشد؟",
-  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint": "کارت‌های P1/P2 بدون تعامل به‌طور پیش‌فرض پس از 30 ثانیه در مرکز اعلان‌ها جمع می‌شوند.",
-  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint": "شناسهٔ عضوی که موارد ارجاعی یا موارد زمان غیبت را به‌جای شما می‌گیرد. برای پاک کردن null وارد کنید.",
-  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint": "انواع اعلان دسکتاپ افزون بر موارد فوری (P0).",
+  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint":
+    "اعلان فوری (P0) خارج از ساعت کاری مجاز باشد؟",
+  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint":
+    "کارت‌های P1/P2 بدون تعامل به‌طور پیش‌فرض پس از 30 ثانیه در مرکز اعلان‌ها جمع می‌شوند.",
+  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint":
+    "شناسهٔ عضوی که موارد ارجاعی یا موارد زمان غیبت را به‌جای شما می‌گیرد. برای پاک کردن null وارد کنید.",
+  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint":
+    "انواع اعلان دسکتاپ افزون بر موارد فوری (P0).",
   "flows.actionInput.notifications.attention.preferences.update.digestMail.hint": "خلاصه‌ها با ایمیل هم ارسال شوند؟",
-  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint": "زمان‌های تهیهٔ خلاصه به وقت محلی با قالب HH:MM.",
-  "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint": "انواع اعلان‌هایی که فقط در خلاصه دیده می‌شوند.",
-  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint": "زمان پایان «مزاحم نشوید» بر حسب میلی‌ثانیهٔ Unix. با null اعلان‌ها از سر گرفته می‌شوند. زمان تمرکز تقویم همچنان اعمال می‌شود.",
+  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint":
+    "زمان‌های تهیهٔ خلاصه به وقت محلی با قالب HH:MM.",
+  "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint":
+    "انواع اعلان‌هایی که فقط در خلاصه دیده می‌شوند.",
+  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint":
+    "زمان پایان «مزاحم نشوید» بر حسب میلی‌ثانیهٔ Unix. با null اعلان‌ها از سر گرفته می‌شوند. زمان تمرکز تقویم همچنان اعمال می‌شود.",
   "flows.actionInput.notifications.attention.present.id.hint": "شناسهٔ مورد نیازمند رسیدگی.",
   "flows.actionInput.notifications.attention.present.id.label": "شناسهٔ مورد",
   "flows.actionInput.notifications.attention.restore.id.hint": "شناسهٔ مورد ردشده.",
@@ -4229,65 +5329,84 @@ export default {
   "flows.actionInput.notifications.attention.snooze.until.hint": "زمان یادآوری بعدی در آینده بر حسب میلی‌ثانیهٔ Unix.",
   "flows.actionInput.notifications.attention.snooze.until.label": "زمان یادآوری مجدد",
   "flows.actionInput.notifications.device.register.appId.hint": "شناسهٔ بسته یا نام بستهٔ برنامه.",
-  "flows.actionInput.notifications.device.register.environment.hint": "برای نسخه‌های iOS که از محیط آزمایشی Apple استفاده می‌کنند، محیط توسعه را انتخاب کنید.",
+  "flows.actionInput.notifications.device.register.environment.hint":
+    "برای نسخه‌های iOS که از محیط آزمایشی Apple استفاده می‌کنند، محیط توسعه را انتخاب کنید.",
   "flows.actionInput.notifications.device.register.name.hint": "نام دلخواه دستگاه.",
-  "flows.actionInput.notifications.device.register.service.hint": "برای iOS از APNs شرکت Apple و برای Android از FCM شرکت Google استفاده کنید. اگر FCM در دسترس نیست، سرویس سازندهٔ گوشی را برگزینید.",
-  "flows.actionInput.notifications.device.register.token.hint": "توکن دستگاه یا شناسهٔ ثبتی که سرویس اعلان فشاری به برنامه داده است.",
-  "flows.actionInput.notifications.device.register.voipToken.hint": "در iOS برای تماس‌های گزارش‌شده به CallKit توکن PushKit را وارد کنید، وگرنه خالی بگذارید.",
+  "flows.actionInput.notifications.device.register.service.hint":
+    "برای iOS از APNs شرکت Apple و برای Android از FCM شرکت Google استفاده کنید. اگر FCM در دسترس نیست، سرویس سازندهٔ گوشی را برگزینید.",
+  "flows.actionInput.notifications.device.register.token.hint":
+    "توکن دستگاه یا شناسهٔ ثبتی که سرویس اعلان فشاری به برنامه داده است.",
+  "flows.actionInput.notifications.device.register.voipToken.hint":
+    "در iOS برای تماس‌های گزارش‌شده به CallKit توکن PushKit را وارد کنید، وگرنه خالی بگذارید.",
   "flows.actionInput.notifications.device.revoke.device.hint": "دستگاه را از فهرست انتخاب کنید.",
   "flows.actionInput.notifications.device.unregister.device.hint": "دستگاه را از فهرست انتخاب کنید.",
   "flows.actionInput.notifications.mention.undo.mention.hint": "اشارهٔ در انتظار را انتخاب کنید.",
   "flows.actionInput.notifications.notice.list.before.hint": "شناسهٔ اطلاعیه برای دیدن اطلاعیه‌های قدیمی‌تر.",
   "flows.actionInput.notifications.notice.list.limit.hint": "به‌طور پیش‌فرض 20 مورد برگردانده می‌شود.",
-  "flows.actionInput.notifications.notice.send.audience.hint": "همهٔ اعضای سازمان به‌جز مهمانان، یک گروه با زیرگروه‌هایش یا یک نفر.",
+  "flows.actionInput.notifications.notice.send.audience.hint":
+    "همهٔ اعضای سازمان به‌جز مهمانان، یک گروه با زیرگروه‌هایش یا یک نفر.",
   "flows.actionInput.notifications.notice.send.audience.id.hint": "شناسهٔ گروه یا کاربر. برای کل سازمان خالی بگذارید.",
-  "flows.actionInput.notifications.notice.send.channels.hint": "زنگ اعلان، اعلان فشاری تلفن یا ایمیل را انتخاب کنید. استفاده از ایمیل به فعال بودن ارسال ایمیل در سازمان نیاز دارد.",
+  "flows.actionInput.notifications.notice.send.channels.hint":
+    "زنگ اعلان، اعلان فشاری تلفن یا ایمیل را انتخاب کنید. استفاده از ایمیل به فعال بودن ارسال ایمیل در سازمان نیاز دارد.",
   "flows.actionInput.notifications.notice.send.text.hint": "محتوای اطلاعیه به‌صورت متن ساده.",
   "flows.actionInput.notifications.notice.send.title.hint": "موضوع اطلاعیه در یک خط.",
-  "flows.actionInput.notifications.notice.send.urgency.hint": "اطلاعیه‌های با اولویت بالا مانند پیام مستقیم گوشی را از حالت خواب خارج می‌کنند.",
-  "flows.actionInput.notifications.notification.count.bySource.hint": "اعلان‌های خوانده‌نشده و ردنشده را به تفکیک برنامه و دسته نیز بشمارید.",
+  "flows.actionInput.notifications.notice.send.urgency.hint":
+    "اطلاعیه‌های با اولویت بالا مانند پیام مستقیم گوشی را از حالت خواب خارج می‌کنند.",
+  "flows.actionInput.notifications.notification.count.bySource.hint":
+    "اعلان‌های خوانده‌نشده و ردنشده را به تفکیک برنامه و دسته نیز بشمارید.",
   "flows.actionInput.notifications.notification.count.bySource.label": "شمارش بر اساس منبع",
   "flows.actionInput.notifications.notification.list.app.hint": "فقط اعلان‌های برنامهٔ مشخص‌شده، مانند گپ.",
   "flows.actionInput.notifications.notification.list.before.hint": "شناسهٔ اعلان برای دیدن اعلان‌های قدیمی‌تر.",
   "flows.actionInput.notifications.notification.list.limit.hint": "به‌طور پیش‌فرض 20 مورد برگردانده می‌شود.",
-  "flows.actionInput.notifications.notification.list.since.hint": "فقط اعلان‌های از این زمان به بعد بر حسب میلی‌ثانیهٔ Unix.",
+  "flows.actionInput.notifications.notification.list.since.hint":
+    "فقط اعلان‌های از این زمان به بعد بر حسب میلی‌ثانیهٔ Unix.",
   "flows.actionInput.notifications.notification.list.since.label": "زمان شروع",
-  "flows.actionInput.notifications.notification.list.sources.hint": "اعلان‌های هر یک از این منابع به‌جز موارد ردشده را نشان دهید.",
+  "flows.actionInput.notifications.notification.list.sources.hint":
+    "اعلان‌های هر یک از این منابع به‌جز موارد ردشده را نشان دهید.",
   "flows.actionInput.notifications.notification.list.unread.hint": "فقط اعلان‌های خوانده‌نشده.",
   "flows.actionInput.notifications.notification.read.all.hint": "همهٔ اعلان‌های خود را انتخاب کنید.",
   "flows.actionInput.notifications.notification.read.ids.hint": "اعلان‌های موردنظر برای علامت‌گذاری را انتخاب کنید.",
-  "flows.actionInput.notifications.notification.read.read.hint": "برای علامت‌گذاری دوباره به‌عنوان خوانده‌نشده «خیر» را انتخاب کنید.",
+  "flows.actionInput.notifications.notification.read.read.hint":
+    "برای علامت‌گذاری دوباره به‌عنوان خوانده‌نشده «خیر» را انتخاب کنید.",
   "flows.actionInput.notifications.preference.update.app.hint": "برنامه را از تنظیمات اعلان‌ها انتخاب کنید.",
   "flows.actionInput.notifications.status.get.test.hint": "شناسهٔ اعلان آزمایشی.",
   "flows.actionInput.notifications.subscription.changed.comments.label": "اعلان‌های نظرها",
   "flows.actionInput.notifications.subscription.changed.edits.label": "اعلان‌های ویرایش",
-  "flows.actionInput.notifications.subscription.list.resourceType.hint": "می‌توانید بر اساس نوع منبع فیلتر کنید، مانند drive.file.",
+  "flows.actionInput.notifications.subscription.list.resourceType.hint":
+    "می‌توانید بر اساس نوع منبع فیلتر کنید، مانند drive.file.",
   "flows.actionInput.notifications.subscription.set.comments.label": "اعلان‌های نظرها",
   "flows.actionInput.notifications.subscription.set.comments.option.yours": "نظرهای مربوط به شما",
   "flows.actionInput.notifications.subscription.set.edits.label": "اعلان‌های ویرایش",
-  "flows.actionInput.office.base.read.hint": "رکوردها را بر اساس جدول، نقطه شروع و تعداد بخوانید. محدوده‌های A1 و شناسه برگه پذیرفته نمی‌شوند.",
+  "flows.actionInput.office.base.read.hint":
+    "رکوردها را بر اساس جدول، نقطه شروع و تعداد بخوانید. محدوده‌های A1 و شناسه برگه پذیرفته نمی‌شوند.",
   "flows.actionInput.office.base.read.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.base.read.limit.hint": "به‌طور پیش‌فرض 100 رکورد خوانده می‌شود.",
   "flows.actionInput.office.base.read.offset.hint": "تعداد رکوردهای ردشده به‌طور پیش‌فرض 0 است.",
   "flows.actionInput.office.base.read.table.hint": "نام یا شناسهٔ جدول. پیش‌فرض، جدول اول است.",
-  "flows.actionInput.office.base.reshape.hint": "فقط جدول‌ها، فیلدها و گزینه‌ها را می‌توان تغییر داد. جدول هوشمند از ادغام سلول‌ها پشتیبانی نمی‌کند.",
-  "flows.actionInput.office.base.reshape.change.hint": "عملیات مربوط به جدول یا فیلد را از فهرست انتخاب کنید. تغییر چیدمان سلول‌ها ممکن نیست.",
+  "flows.actionInput.office.base.reshape.hint":
+    "فقط جدول‌ها، فیلدها و گزینه‌ها را می‌توان تغییر داد. جدول هوشمند از ادغام سلول‌ها پشتیبانی نمی‌کند.",
+  "flows.actionInput.office.base.reshape.change.hint":
+    "عملیات مربوط به جدول یا فیلد را از فهرست انتخاب کنید. تغییر چیدمان سلول‌ها ممکن نیست.",
   "flows.actionInput.office.base.reshape.field.hint": "نام یا شناسهٔ فیلد برای ویرایش.",
   "flows.actionInput.office.base.reshape.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.base.reshape.name.hint": "نام جدید هنگام ایجاد یا تغییر نام جدول یا فیلد.",
   "flows.actionInput.office.base.reshape.options.hint": "نام گزینه‌ها هنگام افزودن فیلد انتخاب یا گزینه.",
   "flows.actionInput.office.base.reshape.table.hint": "نام یا شناسهٔ جدول. پیش‌فرض، جدول اول است.",
   "flows.actionInput.office.base.reshape.type.hint": "نوع پیش‌فرض فیلد جدید متن است.",
-  "flows.actionInput.office.base.write.hint": "مقادیر را بر اساس نام فیلد و گزینه‌ها را با نام وارد کنید. ردیف، سلول و محدوده ادغام‌شده پذیرفته نمی‌شوند.",
+  "flows.actionInput.office.base.write.hint":
+    "مقادیر را بر اساس نام فیلد و گزینه‌ها را با نام وارد کنید. ردیف، سلول و محدوده ادغام‌شده پذیرفته نمی‌شوند.",
   "flows.actionInput.office.base.write.delete.hint": "فهرست شناسهٔ رکوردهای موردنظر برای حذف.",
   "flows.actionInput.office.base.write.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.base.write.records.hint": "رکوردهای موردنظر برای افزودن یا ویرایش.",
-  "flows.actionInput.office.base.write.records.item.id.hint": "رکورد را برای ویرایش مشخص کنید. برای افزودن رکورد جدید خالی بگذارید.",
+  "flows.actionInput.office.base.write.records.item.id.hint":
+    "رکورد را برای ویرایش مشخص کنید. برای افزودن رکورد جدید خالی بگذارید.",
   "flows.actionInput.office.base.write.records.item.values.hint": "مقادیر بر اساس نام فیلد.",
   "flows.actionInput.office.base.write.table.hint": "نام یا شناسهٔ جدول. پیش‌فرض، جدول اول است.",
   "flows.actionInput.office.board.add.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.board.add.items.item.color.hint": "رنگ پیش‌فرض یادداشت چسبان آبی است. برای شکل رنگ زمینه‌ای مانند #fbbc04 وارد کنید.",
-  "flows.actionInput.office.board.add.items.item.feedback.hint": "اگر اتصال به مرحلهٔ قبل برمی‌گردد فعال کنید، مانند ارسال دوباره پس از رد شدن.",
+  "flows.actionInput.office.board.add.items.item.color.hint":
+    "رنگ پیش‌فرض یادداشت چسبان آبی است. برای شکل رنگ زمینه‌ای مانند #fbbc04 وارد کنید.",
+  "flows.actionInput.office.board.add.items.item.feedback.hint":
+    "اگر اتصال به مرحلهٔ قبل برمی‌گردد فعال کنید، مانند ارسال دوباره پس از رد شدن.",
   "flows.actionInput.office.board.add.items.item.from.hint": "برای اتصال از شناسهٔ عنصر یا کلید مورد قبلی استفاده کنید.",
   "flows.actionInput.office.board.add.items.item.fromCardinality.label": "کاردینالیتی مبدأ",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.one": "دقیقاً یکی",
@@ -4295,10 +5414,12 @@ export default {
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.zeroOrMany": "صفر یا بیشتر",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.zeroOrOne": "صفر یا یک",
   "flows.actionInput.office.board.add.items.item.height.hint": "بر حسب واحدهای تخته نسبت به مبدأ آن.",
-  "flows.actionInput.office.board.add.items.item.key.hint": "نامی که اتصال‌های بعدی همین فراخوانی در from و to به آن ارجاع می‌دهند.",
+  "flows.actionInput.office.board.add.items.item.key.hint":
+    "نامی که اتصال‌های بعدی همین فراخوانی در from و to به آن ارجاع می‌دهند.",
   "flows.actionInput.office.board.add.items.item.key.label": "نام مرجع خطوط اتصال",
   "flows.actionInput.office.board.add.items.item.left.hint": "بر حسب واحدهای تخته نسبت به مبدأ آن.",
-  "flows.actionInput.office.board.add.items.item.relation.hint": "نشانه‌گذاری اختیاری اتصال در نمودار کلاس یا موجودیت–رابطه.",
+  "flows.actionInput.office.board.add.items.item.relation.hint":
+    "نشانه‌گذاری اختیاری اتصال در نمودار کلاس یا موجودیت–رابطه.",
   "flows.actionInput.office.board.add.items.item.relation.label": "نوع رابطه",
   "flows.actionInput.office.board.add.items.item.relation.option.aggregation": "تجمیع",
   "flows.actionInput.office.board.add.items.item.relation.option.association": "ارتباط",
@@ -4309,9 +5430,11 @@ export default {
   "flows.actionInput.office.board.add.items.item.relation.option.identifying": "رابطهٔ شناسایی‌کننده",
   "flows.actionInput.office.board.add.items.item.relation.option.nonIdentifying": "رابطهٔ غیرشناسایی‌کننده",
   "flows.actionInput.office.board.add.items.item.relation.option.realization": "تحقق",
-  "flows.actionInput.office.board.add.items.item.rows.hint": "در کلاس، ویژگی‌ها و متدها را جدا کنید. برای موجودیت در هر ردیف کلید، فیلد و نوع را بنویسید. در نقشهٔ ذهنی هر ردیف یک مسیر شاخه بدون ریشه است.",
+  "flows.actionInput.office.board.add.items.item.rows.hint":
+    "در کلاس، ویژگی‌ها و متدها را جدا کنید. برای موجودیت در هر ردیف کلید، فیلد و نوع را بنویسید. در نقشهٔ ذهنی هر ردیف یک مسیر شاخه بدون ریشه است.",
   "flows.actionInput.office.board.add.items.item.shape.hint": "شکل پیش‌فرض مستطیل با گوشه‌های گرد (roundRect) است.",
-  "flows.actionInput.office.board.add.items.item.text.hint": "عنوان برای کلاس، موجودیت و نقشهٔ ذهنی الزامی است. برای اتصال می‌توانید نام رابطه را بنویسید.",
+  "flows.actionInput.office.board.add.items.item.text.hint":
+    "عنوان برای کلاس، موجودیت و نقشهٔ ذهنی الزامی است. برای اتصال می‌توانید نام رابطه را بنویسید.",
   "flows.actionInput.office.board.add.items.item.to.hint": "برای اتصال از شناسهٔ عنصر یا کلید مورد قبلی استفاده کنید.",
   "flows.actionInput.office.board.add.items.item.toCardinality.label": "کاردینالیتی مقصد",
   "flows.actionInput.office.board.add.items.item.toCardinality.option.one": "دقیقاً یکی",
@@ -4333,31 +5456,41 @@ export default {
   "flows.actionInput.office.board.change.top.hint": "بر حسب واحدهای تخته نسبت به مبدأ آن.",
   "flows.actionInput.office.board.change.width.hint": "بر حسب واحدهای تخته نسبت به مبدأ آن.",
   "flows.actionInput.office.board.read.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.comment.add.attachments.hint": "شناسهٔ فایل‌های خواندنی درایو را به‌ترتیب وارد کنید. هر خواننده هم باید دسترسی لازم را داشته باشد.",
+  "flows.actionInput.office.comment.add.attachments.hint":
+    "شناسهٔ فایل‌های خواندنی درایو را به‌ترتیب وارد کنید. هر خواننده هم باید دسترسی لازم را داشته باشد.",
   "flows.actionInput.office.comment.add.cell.hint": "نشانی سلول، مانند B2.",
   "flows.actionInput.office.comment.add.elementId.hint": "شناسهٔ عنصر در ارائه یا روی تخته‌سفید.",
   "flows.actionInput.office.comment.add.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.comment.add.mentions.hint": "هر فرد اشاره‌شده پس از تأخیر تعیین‌شدهٔ سازمان یک اعلان می‌گیرد.",
   "flows.actionInput.office.comment.add.mentions.item.person.hint": "شناسهٔ فهرست راهنما از نتایج جست‌وجوی افراد.",
-  "flows.actionInput.office.comment.add.mentions.item.replace.hint": "اشاره جای اولین متن منطبق را می‌گیرد. برای افزودن به انتها خالی بگذارید.",
-  "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint": "به این فرد اشاره کنید ولی هیچ‌گاه برایش اعلان نفرستید.",
-  "flows.actionInput.office.comment.add.pageId.hint": "برای ارائه شناسهٔ اسلاید و برای تخته شناسهٔ صفحه را وارد کنید. پیش‌فرض تخته صفحهٔ اول است.",
-  "flows.actionInput.office.comment.add.quote.hint": "عین متن را از یک بند وارد کنید. نخستین تطابق در متن اصلی استفاده می‌شود.",
+  "flows.actionInput.office.comment.add.mentions.item.replace.hint":
+    "اشاره جای اولین متن منطبق را می‌گیرد. برای افزودن به انتها خالی بگذارید.",
+  "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint":
+    "به این فرد اشاره کنید ولی هیچ‌گاه برایش اعلان نفرستید.",
+  "flows.actionInput.office.comment.add.pageId.hint":
+    "برای ارائه شناسهٔ اسلاید و برای تخته شناسهٔ صفحه را وارد کنید. پیش‌فرض تخته صفحهٔ اول است.",
+  "flows.actionInput.office.comment.add.quote.hint":
+    "عین متن را از یک بند وارد کنید. نخستین تطابق در متن اصلی استفاده می‌شود.",
   "flows.actionInput.office.comment.add.recordId.hint": "شناسهٔ رکورد در جدول هوشمند.",
   "flows.actionInput.office.comment.add.sheetId.hint": "شناسهٔ کاربرگ. پیش‌فرض، کاربرگ اول است.",
   "flows.actionInput.office.comment.add.tableId.hint": "شناسهٔ جدول در جدول هوشمند. پیش‌فرض، جدول اول است.",
-  "flows.actionInput.office.comment.add.text.hint": "خط جدید بند تازه‌ای می‌سازد. برای اشاره به افراد، فهرست اشاره‌ها را جداگانه پر کنید.",
+  "flows.actionInput.office.comment.add.text.hint":
+    "خط جدید بند تازه‌ای می‌سازد. برای اشاره به افراد، فهرست اشاره‌ها را جداگانه پر کنید.",
   "flows.actionInput.office.comment.delete.commentId.hint": "شناسهٔ نظر برای حذف. اگر خالی بماند، کل رشته حذف می‌شود.",
   "flows.actionInput.office.comment.delete.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.comment.delete.threadId.hint": "شناسهٔ رشته از فهرست نظرها.",
-  "flows.actionInput.office.comment.edit.attachments.hint": "شناسهٔ فایل‌های خواندنی درایو را به‌ترتیب وارد کنید. هر خواننده هم باید دسترسی لازم را داشته باشد.",
+  "flows.actionInput.office.comment.edit.attachments.hint":
+    "شناسهٔ فایل‌های خواندنی درایو را به‌ترتیب وارد کنید. هر خواننده هم باید دسترسی لازم را داشته باشد.",
   "flows.actionInput.office.comment.edit.commentId.hint": "شناسهٔ نظر از فهرست نظرها.",
   "flows.actionInput.office.comment.edit.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.comment.edit.mentions.hint": "هر فرد اشاره‌شده پس از تأخیر تعیین‌شدهٔ سازمان یک اعلان می‌گیرد.",
   "flows.actionInput.office.comment.edit.mentions.item.person.hint": "شناسهٔ فهرست راهنما از نتایج جست‌وجوی افراد.",
-  "flows.actionInput.office.comment.edit.mentions.item.replace.hint": "اشاره جای اولین متن منطبق را می‌گیرد. برای افزودن به انتها خالی بگذارید.",
-  "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint": "به این فرد اشاره کنید ولی هیچ‌گاه برایش اعلان نفرستید.",
-  "flows.actionInput.office.comment.edit.text.hint": "خط جدید بند تازه‌ای می‌سازد. برای اشاره به افراد، فهرست اشاره‌ها را جداگانه پر کنید.",
+  "flows.actionInput.office.comment.edit.mentions.item.replace.hint":
+    "اشاره جای اولین متن منطبق را می‌گیرد. برای افزودن به انتها خالی بگذارید.",
+  "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint":
+    "به این فرد اشاره کنید ولی هیچ‌گاه برایش اعلان نفرستید.",
+  "flows.actionInput.office.comment.edit.text.hint":
+    "خط جدید بند تازه‌ای می‌سازد. برای اشاره به افراد، فهرست اشاره‌ها را جداگانه پر کنید.",
   "flows.actionInput.office.comment.edit.threadId.hint": "شناسهٔ رشته از فهرست نظرها.",
   "flows.actionInput.office.comment.list.commentId.hint": "شناسهٔ نظر از فهرست نظرها.",
   "flows.actionInput.office.comment.list.cursor.hint": "موقعیت ادامه را از نتیجه قبلی وارد کنید.",
@@ -4367,14 +5500,19 @@ export default {
   "flows.actionInput.office.comment.reaction.set.commentId.hint": "شناسهٔ نظر از فهرست نظرها.",
   "flows.actionInput.office.comment.reaction.set.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.comment.reaction.set.threadId.hint": "شناسهٔ رشته از فهرست نظرها.",
-  "flows.actionInput.office.comment.reply.attachments.hint": "شناسهٔ فایل‌های خواندنی درایو را به‌ترتیب وارد کنید. هر خواننده هم باید دسترسی لازم را داشته باشد.",
+  "flows.actionInput.office.comment.reply.attachments.hint":
+    "شناسهٔ فایل‌های خواندنی درایو را به‌ترتیب وارد کنید. هر خواننده هم باید دسترسی لازم را داشته باشد.",
   "flows.actionInput.office.comment.reply.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.comment.reply.mentions.hint": "هر فرد اشاره‌شده پس از تأخیر تعیین‌شدهٔ سازمان یک اعلان می‌گیرد.",
   "flows.actionInput.office.comment.reply.mentions.item.person.hint": "شناسهٔ فهرست راهنما از نتایج جست‌وجوی افراد.",
-  "flows.actionInput.office.comment.reply.mentions.item.replace.hint": "اشاره جای اولین متن منطبق را می‌گیرد. برای افزودن به انتها خالی بگذارید.",
-  "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint": "به این فرد اشاره کنید ولی هیچ‌گاه برایش اعلان نفرستید.",
-  "flows.actionInput.office.comment.reply.replyToCommentId.hint": "شناسهٔ نظر موردنظر برای پاسخ در همین رشته. برای پاسخ به کل رشته خالی بگذارید.",
-  "flows.actionInput.office.comment.reply.text.hint": "خط جدید بند تازه‌ای می‌سازد. برای اشاره به افراد، فهرست اشاره‌ها را جداگانه پر کنید.",
+  "flows.actionInput.office.comment.reply.mentions.item.replace.hint":
+    "اشاره جای اولین متن منطبق را می‌گیرد. برای افزودن به انتها خالی بگذارید.",
+  "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint":
+    "به این فرد اشاره کنید ولی هیچ‌گاه برایش اعلان نفرستید.",
+  "flows.actionInput.office.comment.reply.replyToCommentId.hint":
+    "شناسهٔ نظر موردنظر برای پاسخ در همین رشته. برای پاسخ به کل رشته خالی بگذارید.",
+  "flows.actionInput.office.comment.reply.text.hint":
+    "خط جدید بند تازه‌ای می‌سازد. برای اشاره به افراد، فهرست اشاره‌ها را جداگانه پر کنید.",
   "flows.actionInput.office.comment.reply.threadId.hint": "شناسهٔ رشته از فهرست نظرها.",
   "flows.actionInput.office.comment.resolve.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.comment.resolve.threadId.hint": "شناسهٔ رشته از فهرست نظرها.",
@@ -4382,7 +5520,8 @@ export default {
   "flows.actionInput.office.comment.translate.to.label": "زبان مقصد",
   "flows.actionInput.office.doc.condense.apply.hint": "متن کوتاه‌شده به‌طور پیش‌فرض در سند نوشته نمی‌شود.",
   "flows.actionInput.office.doc.condense.beforeParagraph.hint": "شناسهٔ اصلی بندی که محتوا پیش از آن درج می‌شود.",
-  "flows.actionInput.office.doc.condense.blocks.hint": "می‌توانید بلوک‌های کوتاه‌شده و بازبینی‌شده در پیش‌نمایش قبلی را مستقیم اعمال کنید.",
+  "flows.actionInput.office.doc.condense.blocks.hint":
+    "می‌توانید بلوک‌های کوتاه‌شده و بازبینی‌شده در پیش‌نمایش قبلی را مستقیم اعمال کنید.",
   "flows.actionInput.office.doc.condense.blocks.item.kind.hint": "عنوان بخش یا بند متن اصلی.",
   "flows.actionInput.office.doc.condense.blocks.item.level.hint": "سطح 1 تا 6، فقط برای عنوان‌ها.",
   "flows.actionInput.office.doc.condense.blocks.item.level.label": "سطح عنوان",
@@ -4391,28 +5530,37 @@ export default {
   "flows.actionInput.office.doc.condense.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.doc.condense.instructions.hint": "می‌توانید مشخص کنید هنگام کوتاه کردن چه مطالبی حفظ شوند.",
   "flows.actionInput.office.doc.condense.maxWords.hint": "می‌توانید حداکثر تعداد کلمات موردنظر را مشخص کنید.",
-  "flows.actionInput.office.doc.condense.mode.hint": "به‌طور پیش‌فرض متن جایگزین بخش انتخابی می‌شود و اگر انتخابی نباشد درج می‌شود.",
-  "flows.actionInput.office.doc.condense.range.hint": "می‌توانید محدوده را با فاصله‌های UTF-16 در نسخهٔ ذخیره‌شده تعیین کنید. نقطهٔ شروع جزو محدوده است و نقطهٔ پایان نیست.",
+  "flows.actionInput.office.doc.condense.mode.hint":
+    "به‌طور پیش‌فرض متن جایگزین بخش انتخابی می‌شود و اگر انتخابی نباشد درج می‌شود.",
+  "flows.actionInput.office.doc.condense.range.hint":
+    "می‌توانید محدوده را با فاصله‌های UTF-16 در نسخهٔ ذخیره‌شده تعیین کنید. نقطهٔ شروع جزو محدوده است و نقطهٔ پایان نیست.",
   "flows.actionInput.office.doc.condense.range.segment.hint": "شناسهٔ اختیاری بخش سرصفحه یا پاصفحه.",
   "flows.actionInput.office.doc.condense.style.hint": "خلاصهٔ کوتاه (پیش‌فرض)، فهرست نکته‌ها یا خلاصهٔ مدیریتی.",
   "flows.actionInput.office.doc.condense.style.label": "قالب خلاصه",
-  "flows.actionInput.office.doc.draft.expectedRevision.hint": "اگر سندی مشخص می‌کنید، نسخهٔ دقیق ذخیره‌شده‌ای را وارد کنید که می‌بینید.",
+  "flows.actionInput.office.doc.draft.expectedRevision.hint":
+    "اگر سندی مشخص می‌کنید، نسخهٔ دقیق ذخیره‌شده‌ای را وارد کنید که می‌بینید.",
   "flows.actionInput.office.doc.draft.id.hint": "می‌توانید سند یا سند هوشمند باز را انتخاب کنید.",
   "flows.actionInput.office.doc.draft.instructions.hint": "موضوع، مخاطبان و سایر الزامات سند را شرح دهید.",
-  "flows.actionInput.office.doc.draft.sample.hint": "شناسهٔ سند یا سند هوشمند قابل خواندن برای الگوبرداری از ساختار عنوان‌ها و لحن. اصل سند تغییر نمی‌کند.",
+  "flows.actionInput.office.doc.draft.sample.hint":
+    "شناسهٔ سند یا سند هوشمند قابل خواندن برای الگوبرداری از ساختار عنوان‌ها و لحن. اصل سند تغییر نمی‌کند.",
   "flows.actionInput.office.doc.draft.sample.label": "سند مرجع سبک",
-  "flows.actionInput.office.doc.draft.sources.hint": "شناسهٔ سند، سند هوشمند یا ارائه‌ای که می‌توانید بخوانید. محتوای محافظت‌شده پذیرفته نمی‌شود. پیش‌فرض حداکثر 5 فایل است و سازمان میزان خواندن هر فایل را محدود می‌کند.",
+  "flows.actionInput.office.doc.draft.sources.hint":
+    "شناسهٔ سند، سند هوشمند یا ارائه‌ای که می‌توانید بخوانید. محتوای محافظت‌شده پذیرفته نمی‌شود. پیش‌فرض حداکثر 5 فایل است و سازمان میزان خواندن هر فایل را محدود می‌کند.",
   "flows.actionInput.office.doc.draft.style.hint": "می‌توانید لحن یا سبک نگارش را مشخص کنید، مانند مختصر و رسمی.",
   "flows.actionInput.office.doc.draft.style.label": "سبک نوشتار",
-  "flows.actionInput.office.doc.illustrate.expectedRevision.hint": "اگر سندی مشخص می‌کنید، نسخهٔ دقیق ذخیره‌شده را وارد کنید.",
+  "flows.actionInput.office.doc.illustrate.expectedRevision.hint":
+    "اگر سندی مشخص می‌کنید، نسخهٔ دقیق ذخیره‌شده را وارد کنید.",
   "flows.actionInput.office.doc.illustrate.id.hint": "شناسهٔ اختیاری سند یا سند هوشمند برای این تصویر.",
   "flows.actionInput.office.doc.illustrate.prompt.hint": "توضیح دهید تصویر چه چیزی را نشان دهد.",
   "flows.actionInput.office.doc.illustrate.shape.hint": "پیش‌فرض سندها مربع است. حالت افقی یا عمودی هم قابل انتخاب است.",
-  "flows.actionInput.office.doc.illustrate.style.hint": "می‌توانید سبکی مانند نمودار، آبرنگ یا واقع‌گرایی عکاسانه را انتخاب کنید.",
-  "flows.actionInput.office.doc.illustrate.useDocContext.hint": "اگر سندی مشخص شود، می‌توان بخشی از آن را به‌عنوان زمینه به کار برد.",
+  "flows.actionInput.office.doc.illustrate.style.hint":
+    "می‌توانید سبکی مانند نمودار، آبرنگ یا واقع‌گرایی عکاسانه را انتخاب کنید.",
+  "flows.actionInput.office.doc.illustrate.useDocContext.hint":
+    "اگر سندی مشخص شود، می‌توان بخشی از آن را به‌عنوان زمینه به کار برد.",
   "flows.actionInput.office.doc.image.place.alt.hint": "توضیح کوتاه تصویر برای صفحه‌خوان‌ها.",
   "flows.actionInput.office.doc.image.place.alt.label": "متن جایگزین",
-  "flows.actionInput.office.doc.image.place.beforeParagraph.hint": "شناسهٔ بندی که تصویر پیش از آن درج می‌شود. برای درج در پایان سند خالی بگذارید.",
+  "flows.actionInput.office.doc.image.place.beforeParagraph.hint":
+    "شناسهٔ بندی که تصویر پیش از آن درج می‌شود. برای درج در پایان سند خالی بگذارید.",
   "flows.actionInput.office.doc.image.place.beforeParagraph.label": "محل درج",
   "flows.actionInput.office.doc.image.place.data.hint": "داده‌های تصویر PNG، JPEG یا WebP با کدگذاری Base64.",
   "flows.actionInput.office.doc.image.place.data.label": "داده‌های تصویر",
@@ -4429,7 +5577,8 @@ export default {
   "flows.actionInput.office.doc.image.place.mediaType.option.image/webp": "تصویر WebP",
   "flows.actionInput.office.doc.image.place.width.hint": "عرض بر حسب پیکسل.",
   "flows.actionInput.office.doc.image.place.width.label": "عرض نمایش",
-  "flows.actionInput.office.doc.place.beforeParagraph.hint": "شناسهٔ بندی که محتوا پیش از آن درج می‌شود. برای افزودن به پایان سند خالی بگذارید.",
+  "flows.actionInput.office.doc.place.beforeParagraph.hint":
+    "شناسهٔ بندی که محتوا پیش از آن درج می‌شود. برای افزودن به پایان سند خالی بگذارید.",
   "flows.actionInput.office.doc.place.blocks.hint": "عنوان‌ها و بندهای بازبینی‌شده به‌ترتیب.",
   "flows.actionInput.office.doc.place.blocks.item.kind.hint": "عنوان بخش یا بند متن اصلی.",
   "flows.actionInput.office.doc.place.blocks.item.level.hint": "سطح 1 تا 6، فقط برای عنوان‌ها.",
@@ -4438,46 +5587,66 @@ export default {
   "flows.actionInput.office.doc.place.expectedRevision.hint": "همان نسخهٔ دقیق ذخیره‌شدهٔ سند که دیدید.",
   "flows.actionInput.office.doc.place.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.doc.place.mode.hint": "پیش‌نویس را درج کنید یا آن را جایگزین تمام متن اصلی کنید.",
-  "flows.actionInput.office.doc.proofread.accepted.hint": "جفت‌های متن اصلی و جایگزین پذیرفته‌شده را بدون فراخوانی دوبارهٔ مدل اعمال کنید.",
-  "flows.actionInput.office.doc.proofread.apply.hint": "به‌طور پیش‌فرض فقط پیشنهادهای بازبینی برگردانده می‌شوند. می‌توانید آن‌ها را در سند اعمال کنید.",
-  "flows.actionInput.office.doc.proofread.correctedText.hint": "متن جایگزین بازبینی‌شده را بدون فراخوانی دوبارهٔ مدل در نسخهٔ مشخص‌شده بنویسید.",
+  "flows.actionInput.office.doc.proofread.accepted.hint":
+    "جفت‌های متن اصلی و جایگزین پذیرفته‌شده را بدون فراخوانی دوبارهٔ مدل اعمال کنید.",
+  "flows.actionInput.office.doc.proofread.apply.hint":
+    "به‌طور پیش‌فرض فقط پیشنهادهای بازبینی برگردانده می‌شوند. می‌توانید آن‌ها را در سند اعمال کنید.",
+  "flows.actionInput.office.doc.proofread.correctedText.hint":
+    "متن جایگزین بازبینی‌شده را بدون فراخوانی دوبارهٔ مدل در نسخهٔ مشخص‌شده بنویسید.",
   "flows.actionInput.office.doc.proofread.expectedRevision.hint": "نسخهٔ دقیق ذخیره‌شدهٔ سند.",
-  "flows.actionInput.office.doc.proofread.focus.hint": "می‌توانید محور ویرایش را مشخص کنید، مانند لحن رسمی یا نشانه‌گذاری.",
+  "flows.actionInput.office.doc.proofread.focus.hint":
+    "می‌توانید محور ویرایش را مشخص کنید، مانند لحن رسمی یا نشانه‌گذاری.",
   "flows.actionInput.office.doc.proofread.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.doc.proofread.range.hint": "می‌توانید محدوده را با فاصله‌های UTF-16 در نسخهٔ ذخیره‌شده تعیین کنید. نقطهٔ شروع جزو محدوده است و نقطهٔ پایان نیست.",
+  "flows.actionInput.office.doc.proofread.range.hint":
+    "می‌توانید محدوده را با فاصله‌های UTF-16 در نسخهٔ ذخیره‌شده تعیین کنید. نقطهٔ شروع جزو محدوده است و نقطهٔ پایان نیست.",
   "flows.actionInput.office.doc.proofread.range.segment.hint": "شناسهٔ اختیاری بخش سرصفحه یا پاصفحه.",
-  "flows.actionInput.office.doc.read.expectedDigest.hint": "تمام متن نمایشی سند با کدگذاری UTF-8 باید با چکیدهٔ بازبینی‌شدهٔ SHA-256 مطابقت داشته باشد.",
+  "flows.actionInput.office.doc.read.expectedDigest.hint":
+    "تمام متن نمایشی سند با کدگذاری UTF-8 باید با چکیدهٔ بازبینی‌شدهٔ SHA-256 مطابقت داشته باشد.",
   "flows.actionInput.office.doc.read.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.doc.read.includeStructure.hint": "هنگام خواندن کل سند، ابتدا نسخه، چیدمان و تعداد جدول‌های بومی، گروه‌های ستون، فهرست‌ها و کادرهای انتخاب را نشان دهید.",
+  "flows.actionInput.office.doc.read.includeStructure.hint":
+    "هنگام خواندن کل سند، ابتدا نسخه، چیدمان و تعداد جدول‌های بومی، گروه‌های ستون، فهرست‌ها و کادرهای انتخاب را نشان دهید.",
   "flows.actionInput.office.doc.read.includeStructure.label": "گنجاندن ساختار سند",
-  "flows.actionInput.office.doc.read.range.hint": "فاصله‌های UTF-16 محدوده در نسخهٔ ذخیره‌شده. نقطهٔ شروع جزو محدوده است و نقطهٔ پایان نیست.",
+  "flows.actionInput.office.doc.read.range.hint":
+    "فاصله‌های UTF-16 محدوده در نسخهٔ ذخیره‌شده. نقطهٔ شروع جزو محدوده است و نقطهٔ پایان نیست.",
   "flows.actionInput.office.doc.read.range.segment.hint": "شناسهٔ سرصفحه یا پاصفحه. برای متن اصلی خالی بگذارید.",
   "flows.actionInput.office.doc.read.summaryRevision.hint": "نسخهٔ اصلی تأییدشده که مبنای خلاصهٔ درون‌متنی است.",
-  "flows.actionInput.office.doc.speak.callback.hint": "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
-  "flows.actionInput.office.doc.speak.expectedRevision.hint": "می‌توانید نسخهٔ سند را برای بررسی تطابق پیش از تولید گفتار تعیین کنید.",
+  "flows.actionInput.office.doc.speak.callback.hint":
+    "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
+  "flows.actionInput.office.doc.speak.expectedRevision.hint":
+    "می‌توانید نسخهٔ سند را برای بررسی تطابق پیش از تولید گفتار تعیین کنید.",
   "flows.actionInput.office.doc.speak.folder.hint": "پیش‌فرض، کنار سند است. null یعنی پوشهٔ ریشهٔ «فایل‌های من».",
   "flows.actionInput.office.doc.speak.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.doc.speak.language.hint": "برچسب اختیاری زبان BCP 47، مانند en-US.",
   "flows.actionInput.office.doc.speak.name.hint": "به‌طور پیش‌فرض نشان صدا و پسوند فایل به نام سند افزوده می‌شود.",
   "flows.actionInput.office.doc.speak.voice.hint": "می‌توانید نام صدای ارائه‌شده توسط مدل تنظیم‌شده را مشخص کنید.",
   "flows.actionInput.office.doc.spoken.get.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.doc.write.expectedWorktree.hint": "فقط در درخت کاری باز مشخص‌شده بنویسید. اگر مقصد فایل اصلی یا درخت دیگری است، متوقف شوید.",
+  "flows.actionInput.office.doc.write.expectedWorktree.hint":
+    "فقط در درخت کاری باز مشخص‌شده بنویسید. اگر مقصد فایل اصلی یا درخت دیگری است، متوقف شوید.",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "شناسهٔ نسخهٔ کاری مشخص‌شده",
   "flows.actionInput.office.doc.write.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.doc.write.mode.hint": "به‌طور پیش‌فرض در محدودهٔ انتخابی نوشته می‌شود و اگر انتخابی نباشد، به انتها اضافه می‌شود.",
-  "flows.actionInput.office.doc.write.range.hint": "فاصله‌های UTF-16 محدوده در نسخهٔ ذخیره‌شده. نقطهٔ شروع جزو محدوده است و نقطهٔ پایان نیست.",
+  "flows.actionInput.office.doc.write.mode.hint":
+    "به‌طور پیش‌فرض در محدودهٔ انتخابی نوشته می‌شود و اگر انتخابی نباشد، به انتها اضافه می‌شود.",
+  "flows.actionInput.office.doc.write.range.hint":
+    "فاصله‌های UTF-16 محدوده در نسخهٔ ذخیره‌شده. نقطهٔ شروع جزو محدوده است و نقطهٔ پایان نیست.",
   "flows.actionInput.office.doc.write.range.segment.hint": "شناسهٔ سرصفحه یا پاصفحه. برای متن اصلی خالی بگذارید.",
   "flows.actionInput.office.doc.write.summaryRevision.hint": "نسخهٔ اصلی تأییدشده که مبنای خلاصهٔ درون‌متنی است.",
   "flows.actionInput.office.doc.write.text.hint": "متنی که باید نوشته شود.",
-  "flows.actionInput.office.document.create.hint": "ویرایشگر را بر اساس نوع فایل انتخاب کنید. برای جدول هوشمند فیلدها و رکوردها را وارد کنید. فقط صفحه‌گسترده ردیف‌های سلول را می‌پذیرد.",
-  "flows.actionInput.office.document.create.base.hint": "فیلدها و رکوردها را هم‌زمان ایجاد کنید. فیلد اول فیلد متنی اصلی است. نام فیلدها را دقیق وارد کنید.",
-  "flows.actionInput.office.document.create.base.fields.item.type.hint": "یک نوع فیلد قابل نوشتن انتخاب کنید. فیلد اصلی باید متنی باشد. این ابزار فیلد فرمول ایجاد نمی‌کند.",
-  "flows.actionInput.office.document.create.base.fields.item.options.hint": "برای انتخاب تکی یا چندگانه، فهرست نام گزینه‌ها را بدون شناسه وارد کنید.",
-  "flows.actionInput.office.document.create.brief.hint": "اگر هویت بصری سازمان خاموش است، سبک گزارش کوتاه را روی محتوای جدید اعمال کنید.",
+  "flows.actionInput.office.document.create.hint":
+    "ویرایشگر را بر اساس نوع فایل انتخاب کنید. برای جدول هوشمند فیلدها و رکوردها را وارد کنید. فقط صفحه‌گسترده ردیف‌های سلول را می‌پذیرد.",
+  "flows.actionInput.office.document.create.base.hint":
+    "فیلدها و رکوردها را هم‌زمان ایجاد کنید. فیلد اول فیلد متنی اصلی است. نام فیلدها را دقیق وارد کنید.",
+  "flows.actionInput.office.document.create.base.fields.item.type.hint":
+    "یک نوع فیلد قابل نوشتن انتخاب کنید. فیلد اصلی باید متنی باشد. این ابزار فیلد فرمول ایجاد نمی‌کند.",
+  "flows.actionInput.office.document.create.base.fields.item.options.hint":
+    "برای انتخاب تکی یا چندگانه، فهرست نام گزینه‌ها را بدون شناسه وارد کنید.",
+  "flows.actionInput.office.document.create.brief.hint":
+    "اگر هویت بصری سازمان خاموش است، سبک گزارش کوتاه را روی محتوای جدید اعمال کنید.",
   "flows.actionInput.office.document.create.brief.label": "استفاده از سبک گزارش کوتاه",
-  "flows.actionInput.office.document.create.decimalPlaces.hint": "فقط برای صفحه‌گسترده. تعداد ارقام اعشاری نمایشی عددها و نتایج فرمول‌ها را بدون تغییر مقادیر ذخیره‌شده تعیین کنید.",
+  "flows.actionInput.office.document.create.decimalPlaces.hint":
+    "فقط برای صفحه‌گسترده. تعداد ارقام اعشاری نمایشی عددها و نتایج فرمول‌ها را بدون تغییر مقادیر ذخیره‌شده تعیین کنید.",
   "flows.actionInput.office.document.create.decimalPlaces.label": "تعداد رقم‌های اعشار",
-  "flows.actionInput.office.document.create.folder.hint": "شناسه پوشه یا درایو مشترک مقصد را وارد کنید. برای ایجاد در بالاترین سطح خالی بگذارید.",
+  "flows.actionInput.office.document.create.folder.hint":
+    "شناسه پوشه یا درایو مشترک مقصد را وارد کنید. برای ایجاد در بالاترین سطح خالی بگذارید.",
   "flows.actionInput.office.document.create.folder.label": "محل ذخیره",
   "flows.actionInput.office.document.create.kind.label": "نوع فایل",
   "flows.actionInput.office.document.create.kind.option.base": "جدول هوشمند",
@@ -4488,224 +5657,310 @@ export default {
   "flows.actionInput.office.document.create.kind.option.smartdoc": "سندهای هوشمند",
   "flows.actionInput.office.document.create.name.hint": "نام فایل جدید.",
   "flows.actionInput.office.document.create.name.label": "نام",
-  "flows.actionInput.office.document.create.rows.hint": "ردیف‌ها را از بالا به پایین و از ستون A وارد کنید. هر سلول متن، عدد، true، false یا null (خالی) می‌پذیرد. متن آغازشده با = فرمول است.",
+  "flows.actionInput.office.document.create.rows.hint":
+    "ردیف‌ها را از بالا به پایین و از ستون A وارد کنید. هر سلول متن، عدد، true، false یا null (خالی) می‌پذیرد. متن آغازشده با = فرمول است.",
   "flows.actionInput.office.document.create.rows.label": "داده‌های اولیه",
   "flows.actionInput.office.document.create.slides.hint": "اسلایدهای اولیه به‌ترتیب نمایش.",
-  "flows.actionInput.office.document.create.slides.item.body.hint": "هر خط یک بند است و به‌صورت فهرست گلوله‌ای نمایش داده می‌شود.",
-  "flows.actionInput.office.document.create.slides.item.layout.hint": "اگر اسلاید اول فقط عنوان دارد، چیدمان پیش‌فرض «عنوان» است. در بقیهٔ موارد «عنوان و متن اصلی» به کار می‌رود.",
+  "flows.actionInput.office.document.create.slides.item.body.hint":
+    "هر خط یک بند است و به‌صورت فهرست گلوله‌ای نمایش داده می‌شود.",
+  "flows.actionInput.office.document.create.slides.item.layout.hint":
+    "اگر اسلاید اول فقط عنوان دارد، چیدمان پیش‌فرض «عنوان» است. در بقیهٔ موارد «عنوان و متن اصلی» به کار می‌رود.",
   "flows.actionInput.office.document.create.slides.item.notes.hint": "یادداشت‌های ارائه‌دهنده.",
   "flows.actionInput.office.document.create.slides.item.notes.label": "یادداشت‌های ارائه‌دهنده",
   "flows.actionInput.office.document.create.slides.label": "اسلاید",
-  "flows.actionInput.office.document.create.text.hint": "سندهای عادی و هوشمند از Markdown پشتیبانی می‌کنند. بندها را با خط خالی جدا کنید. گروه‌های ستون فقط در سند هوشمند پشتیبانی می‌شوند.",
+  "flows.actionInput.office.document.create.text.hint":
+    "سندهای عادی و هوشمند از Markdown پشتیبانی می‌کنند. بندها را با خط خالی جدا کنید. گروه‌های ستون فقط در سند هوشمند پشتیبانی می‌شوند.",
   "flows.actionInput.office.document.create.text.label": "متن اصلی",
-  "flows.actionInput.office.document.export.callback.hint": "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
+  "flows.actionInput.office.document.export.callback.hint":
+    "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
   "flows.actionInput.office.document.export.folder.hint": "پیش‌فرض، پوشهٔ سند است. null یعنی پوشهٔ ریشهٔ «فایل‌های من».",
-  "flows.actionInput.office.document.export.format.hint": "قالب پیش‌فرض برای صفحه‌گسترده و جدول هوشمند XLSX، برای سند DOCX و برای ارائه و تخته PPTX است. فایل PDF قالب خود را حفظ می‌کند.",
+  "flows.actionInput.office.document.export.format.hint":
+    "قالب پیش‌فرض برای صفحه‌گسترده و جدول هوشمند XLSX، برای سند DOCX و برای ارائه و تخته PPTX است. فایل PDF قالب خود را حفظ می‌کند.",
   "flows.actionInput.office.document.export.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.document.export.name.hint": "پیش‌فرض، نام سند با پسوند قالب است.",
-  "flows.actionInput.office.document.export.part.hint": "برای CSV یا TSV کاربرگ یا جدول را با نام انتخاب کنید. پیش‌فرض، اولین مورد است.",
+  "flows.actionInput.office.document.export.part.hint":
+    "برای CSV یا TSV کاربرگ یا جدول را با نام انتخاب کنید. پیش‌فرض، اولین مورد است.",
   "flows.actionInput.office.document.export.part.label": "نام کاربرگ یا جدول",
   "flows.actionInput.office.document.locale.get.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.document.locale.update.calculationLocale.hint": "برچسب منطقهٔ BCP 47، مانند de-DE.",
-  "flows.actionInput.office.document.locale.update.calculationTimeZone.hint": "موتور فعلی از تغییر منطقهٔ زمانی پشتیبانی نمی‌کند. فقط منطقهٔ موجود پذیرفته می‌شود.",
-  "flows.actionInput.office.document.locale.update.contentLanguage.hint": "برچسب زبان BCP 47 مانند zh-CN یا und برای زبان نامشخص.",
+  "flows.actionInput.office.document.locale.update.calculationTimeZone.hint":
+    "موتور فعلی از تغییر منطقهٔ زمانی پشتیبانی نمی‌کند. فقط منطقهٔ موجود پذیرفته می‌شود.",
+  "flows.actionInput.office.document.locale.update.contentLanguage.hint":
+    "برچسب زبان BCP 47 مانند zh-CN یا und برای زبان نامشخص.",
   "flows.actionInput.office.document.locale.update.expectedVersion.hint": "نسخهٔ موردنظر برای ویرایش.",
   "flows.actionInput.office.document.locale.update.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.export.get.id.hint": "شناسهٔ فایل بازگردانده‌شده از فرایند صدور.",
-  "flows.actionInput.office.image.isolate.data.hint": "تصویر اصلی PNG، JPEG یا WebP با کدگذاری Base64. اگر sourceFileId داده شده، خالی بگذارید.",
+  "flows.actionInput.office.image.isolate.data.hint":
+    "تصویر اصلی PNG، JPEG یا WebP با کدگذاری Base64. اگر sourceFileId داده شده، خالی بگذارید.",
   "flows.actionInput.office.image.isolate.expectedRevision.hint": "نسخهٔ دقیق ذخیره‌شدهٔ سند یا ارائهٔ مقصد.",
-  "flows.actionInput.office.image.isolate.id.hint": "برای بررسی دسترسی و نسخه پیش از حذف پس‌زمینه، می‌توانید شناسهٔ سند، سند هوشمند یا ارائه را وارد کنید.",
+  "flows.actionInput.office.image.isolate.id.hint":
+    "برای بررسی دسترسی و نسخه پیش از حذف پس‌زمینه، می‌توانید شناسهٔ سند، سند هوشمند یا ارائه را وارد کنید.",
   "flows.actionInput.office.image.isolate.mediaType.hint": "نوع رسانهٔ سازگار با داده‌های تصویر.",
   "flows.actionInput.office.image.isolate.shape.hint": "پیش‌فرض مربع است. افقی یا عمودی هم قابل انتخاب است.",
-  "flows.actionInput.office.image.isolate.sourceFileId.hint": "می‌توانید شناسهٔ فایل PNG، JPEG یا WebP درایو را که اجازهٔ خواندنش را دارید وارد کنید.",
-  "flows.actionInput.office.image.isolate.subject.hint": "می‌توانید سوژهٔ پیش‌زمینه را که باید حفظ شود توصیف کنید، مانند فنجان قهوهٔ قرمز.",
+  "flows.actionInput.office.image.isolate.sourceFileId.hint":
+    "می‌توانید شناسهٔ فایل PNG، JPEG یا WebP درایو را که اجازهٔ خواندنش را دارید وارد کنید.",
+  "flows.actionInput.office.image.isolate.subject.hint":
+    "می‌توانید سوژهٔ پیش‌زمینه را که باید حفظ شود توصیف کنید، مانند فنجان قهوهٔ قرمز.",
   "flows.actionInput.office.mention.create.cell.hint": "نشانی سلول، مانند B2.",
-  "flows.actionInput.office.mention.create.elementId.hint": "شکل، کادر متن یا جای‌نگهدار را مشخص کنید. در سند، اشاره به‌طور پیش‌فرض در متن اصلی درج می‌شود.",
+  "flows.actionInput.office.mention.create.elementId.hint":
+    "شکل، کادر متن یا جای‌نگهدار را مشخص کنید. در سند، اشاره به‌طور پیش‌فرض در متن اصلی درج می‌شود.",
   "flows.actionInput.office.mention.create.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.mention.create.pageId.hint": "شناسهٔ اسلاید از ارائه.",
   "flows.actionInput.office.mention.create.person.hint": "شناسهٔ فرد در فهرست راهنما.",
-  "flows.actionInput.office.mention.create.replace.hint": "یا عین متنی را که باید با اشاره جایگزین شود وارد کنید یا متن جدید را. فقط یک فیلد را پر کنید.",
-  "flows.actionInput.office.mention.create.share.hint": "اگر فرد اشاره‌شده اجازهٔ خواندن فایل را ندارد، پس از انتشار اشاره این نقش را می‌گیرد. پیش‌نویس بازبینی دسترسی نمی‌دهد.",
+  "flows.actionInput.office.mention.create.replace.hint":
+    "یا عین متنی را که باید با اشاره جایگزین شود وارد کنید یا متن جدید را. فقط یک فیلد را پر کنید.",
+  "flows.actionInput.office.mention.create.share.hint":
+    "اگر فرد اشاره‌شده اجازهٔ خواندن فایل را ندارد، پس از انتشار اشاره این نقش را می‌گیرد. پیش‌نویس بازبینی دسترسی نمی‌دهد.",
   "flows.actionInput.office.mention.create.sheetId.hint": "شناسهٔ کاربرگ از فهرست محدوده‌ها. پیش‌فرض، کاربرگ اول است.",
-  "flows.actionInput.office.mention.create.text.hint": "یک خط پیش از اشارهٔ پایانی. هم‌زمان با جایگزینی متن استفاده نکنید.",
-  "flows.actionInput.office.mention.create.withoutNotifying.hint": "به این فرد اشاره کنید ولی هیچ‌گاه برایش اعلان نفرستید.",
+  "flows.actionInput.office.mention.create.text.hint":
+    "یک خط پیش از اشارهٔ پایانی. هم‌زمان با جایگزینی متن استفاده نکنید.",
+  "flows.actionInput.office.mention.create.withoutNotifying.hint":
+    "به این فرد اشاره کنید ولی هیچ‌گاه برایش اعلان نفرستید.",
   "flows.actionInput.office.mention.list.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.mention.preference.set.quiet.hint": "بی‌صدا کردن اشاره‌های جدید در ویرایشگرهای Office.",
   "flows.actionInput.office.part.explain.file.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.part.explain.part.hint": "شناسه را از فهرست بخش‌های محافظت‌شده بردارید.",
   "flows.actionInput.office.part.grant.file.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.part.grant.part.hint": "شناسه را از فهرست بخش‌های محافظت‌شده بردارید.",
-  "flows.actionInput.office.part.grant.subject.hint": "کاربر، حساب سرویس، گروه، همهٔ اعضای سازمان یا مجموعهٔ افراد تحت مدیریت یک ماژول را انتخاب کنید.",
-  "flows.actionInput.office.part.grant.subject.kind.hint": "کاربر، گروه، همهٔ اعضا، نقش یا مخاطبان سازمان یا گفت‌وگو را انتخاب کنید.",
+  "flows.actionInput.office.part.grant.subject.hint":
+    "کاربر، حساب سرویس، گروه، همهٔ اعضای سازمان یا مجموعهٔ افراد تحت مدیریت یک ماژول را انتخاب کنید.",
+  "flows.actionInput.office.part.grant.subject.kind.hint":
+    "کاربر، گروه، همهٔ اعضا، نقش یا مخاطبان سازمان یا گفت‌وگو را انتخاب کنید.",
   "flows.actionInput.office.part.list.file.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.part.protect.edit.hint": "ویرایش را برای همهٔ ویرایشگران یا فقط فعال‌کنندهٔ محافظت، افراد تعیین‌شده و مالک فایل مجاز کنید.",
+  "flows.actionInput.office.part.protect.edit.hint":
+    "ویرایش را برای همهٔ ویرایشگران یا فقط فعال‌کنندهٔ محافظت، افراد تعیین‌شده و مالک فایل مجاز کنید.",
   "flows.actionInput.office.part.protect.file.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.part.protect.name.hint": "نام نمایشی در فهرست بخش‌های محافظت‌شده.",
-  "flows.actionInput.office.part.protect.object.entity.hint": "نوع عنصر سند را مشخص کنید، مانند جدول، طراحی یا محدودهٔ سفارشی.",
+  "flows.actionInput.office.part.protect.object.entity.hint":
+    "نوع عنصر سند را مشخص کنید، مانند جدول، طراحی یا محدودهٔ سفارشی.",
   "flows.actionInput.office.part.protect.object.entity.label": "نوع موجودیت سند",
   "flows.actionInput.office.part.protect.object.hint": "شیئی در سندی غیر از صفحه‌گسترده.",
-  "flows.actionInput.office.part.protect.object.id.hint": "شناسهٔ اصلی شیء یا شمارهٔ بند یا بخش از ۱. برای محافظت از همهٔ اسلایدهای اصلی و طرح‌بندی‌ها خالی بگذارید.",
+  "flows.actionInput.office.part.protect.object.id.hint":
+    "شناسهٔ اصلی شیء یا شمارهٔ بند یا بخش از ۱. برای محافظت از همهٔ اسلایدهای اصلی و طرح‌بندی‌ها خالی بگذارید.",
   "flows.actionInput.office.part.protect.object.in.hint": "صفحه، جدول، سرصفحه، پاصفحه یا یادداشت حاوی شیء.",
   "flows.actionInput.office.part.protect.object.on.hint": "نوع صفحهٔ حاوی عنصر. پیش‌فرض اسلاید است.",
   "flows.actionInput.office.part.protect.object.on.label": "نوع صفحه",
   "flows.actionInput.office.part.protect.people.hint": "افرادی که به‌جز شما اجازهٔ ویرایش دارند.",
-  "flows.actionInput.office.part.protect.people.item.kind.hint": "کاربر، گروه، همهٔ اعضا، نقش یا مخاطبان سازمان یا گفت‌وگو را انتخاب کنید.",
-  "flows.actionInput.office.part.protect.people.itemHint": "کاربر، حساب سرویس، گروه، همهٔ اعضای سازمان یا مجموعهٔ افراد تحت مدیریت یک ماژول را انتخاب کنید.",
-  "flows.actionInput.office.part.protect.range.hint": "محدودهٔ سلول‌ها مانند A1:C10. اگر فقط برگه را مشخص کنید، کل برگه محافظت می‌شود.",
+  "flows.actionInput.office.part.protect.people.item.kind.hint":
+    "کاربر، گروه، همهٔ اعضا، نقش یا مخاطبان سازمان یا گفت‌وگو را انتخاب کنید.",
+  "flows.actionInput.office.part.protect.people.itemHint":
+    "کاربر، حساب سرویس، گروه، همهٔ اعضای سازمان یا مجموعهٔ افراد تحت مدیریت یک ماژول را انتخاب کنید.",
+  "flows.actionInput.office.part.protect.range.hint":
+    "محدودهٔ سلول‌ها مانند A1:C10. اگر فقط برگه را مشخص کنید، کل برگه محافظت می‌شود.",
   "flows.actionInput.office.part.protect.sheet.hint": "نام برگه را وارد کنید.",
   "flows.actionInput.office.part.request.file.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.part.request.part.hint": "شناسه را از فهرست بخش‌های محافظت‌شده بردارید.",
   "flows.actionInput.office.part.revoke.file.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.part.revoke.part.hint": "شناسه را از فهرست بخش‌های محافظت‌شده بردارید.",
-  "flows.actionInput.office.part.revoke.subject.hint": "کاربر، حساب سرویس، گروه، همهٔ اعضای سازمان یا مجموعهٔ افراد تحت مدیریت یک ماژول را انتخاب کنید.",
-  "flows.actionInput.office.part.revoke.subject.kind.hint": "کاربر، گروه، همهٔ اعضا، نقش یا مخاطبان سازمان یا گفت‌وگو را انتخاب کنید.",
+  "flows.actionInput.office.part.revoke.subject.hint":
+    "کاربر، حساب سرویس، گروه، همهٔ اعضای سازمان یا مجموعهٔ افراد تحت مدیریت یک ماژول را انتخاب کنید.",
+  "flows.actionInput.office.part.revoke.subject.kind.hint":
+    "کاربر، گروه، همهٔ اعضا، نقش یا مخاطبان سازمان یا گفت‌وگو را انتخاب کنید.",
   "flows.actionInput.office.part.unprotect.file.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.part.unprotect.part.hint": "شناسه را از فهرست بخش‌های محافظت‌شده بردارید.",
-  "flows.actionInput.office.part.update.edit.hint": "ویرایش را برای همهٔ ویرایشگران یا فقط فعال‌کنندهٔ محافظت، افراد تعیین‌شده و مالک فایل مجاز کنید.",
+  "flows.actionInput.office.part.update.edit.hint":
+    "ویرایش را برای همهٔ ویرایشگران یا فقط فعال‌کنندهٔ محافظت، افراد تعیین‌شده و مالک فایل مجاز کنید.",
   "flows.actionInput.office.part.update.file.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.part.update.part.hint": "شناسه را از فهرست بخش‌های محافظت‌شده بردارید.",
   "flows.actionInput.office.presentation.generate.at.hint": "جایگاه نخستین اسلاید جدید از ۱. پیش‌فرض در انتهاست.",
-  "flows.actionInput.office.presentation.generate.expectedRevision.hint": "همان بازبینی ذخیره‌شده‌ای که از ارائهٔ موجود دیده‌اید.",
-  "flows.actionInput.office.presentation.generate.folder.hint": "پوشه یا درایو مشترک مقصد برای ایجاد فایل. پیش‌فرض در ریشه است.",
-  "flows.actionInput.office.presentation.generate.id.hint": "ارائه برای افزودن اسلایدها. برای ایجاد ارائهٔ جدید خالی بگذارید.",
+  "flows.actionInput.office.presentation.generate.expectedRevision.hint":
+    "همان بازبینی ذخیره‌شده‌ای که از ارائهٔ موجود دیده‌اید.",
+  "flows.actionInput.office.presentation.generate.folder.hint":
+    "پوشه یا درایو مشترک مقصد برای ایجاد فایل. پیش‌فرض در ریشه است.",
+  "flows.actionInput.office.presentation.generate.id.hint":
+    "ارائه برای افزودن اسلایدها. برای ایجاد ارائهٔ جدید خالی بگذارید.",
   "flows.actionInput.office.presentation.generate.instructions.hint": "دستورهای اولیه برای تعیین لحن و مخاطب.",
   "flows.actionInput.office.presentation.generate.name.hint": "نام پیش‌فرض فایل جدید عنوان طرح کلی است.",
   "flows.actionInput.office.presentation.generate.outline.hint": "طرح کلی تأییدشده، به شکل تولیدشده یا ویرایش‌شده.",
-  "flows.actionInput.office.presentation.generate.outline.slides.hint": "اسلایدهای موردنظر برای افزودن را به‌ترتیب فهرست کنید.",
+  "flows.actionInput.office.presentation.generate.outline.slides.hint":
+    "اسلایدهای موردنظر برای افزودن را به‌ترتیب فهرست کنید.",
   "flows.actionInput.office.presentation.generate.outline.slides.item.points.hint": "در هر خط یک نکتهٔ کوتاه از اسلاید.",
   "flows.actionInput.office.presentation.generate.outline.title.hint": "عنوان ارائه.",
-  "flows.actionInput.office.presentation.generate.sources.hint": "شناسهٔ سند، سند هوشمند یا ارائه‌ای که می‌توانید بخوانید. محتوای محافظت‌شده پذیرفته نمی‌شود. پیش‌فرض حداکثر 5 فایل است و سازمان میزان خواندن هر فایل را محدود می‌کند.",
+  "flows.actionInput.office.presentation.generate.sources.hint":
+    "شناسهٔ سند، سند هوشمند یا ارائه‌ای که می‌توانید بخوانید. محتوای محافظت‌شده پذیرفته نمی‌شود. پیش‌فرض حداکثر 5 فایل است و سازمان میزان خواندن هر فایل را محدود می‌کند.",
   "flows.actionInput.office.presentation.outline.instructions.hint": "موضوع، مخاطبان و سایر الزامات ارائه را شرح دهید.",
   "flows.actionInput.office.presentation.outline.outline.hint": "طرح کلی فعلی برای بازنگری بر اساس دستورهای جدید.",
-  "flows.actionInput.office.presentation.outline.outline.slides.hint": "اسلایدهای موردنظر برای افزودن را به‌ترتیب فهرست کنید.",
+  "flows.actionInput.office.presentation.outline.outline.slides.hint":
+    "اسلایدهای موردنظر برای افزودن را به‌ترتیب فهرست کنید.",
   "flows.actionInput.office.presentation.outline.outline.slides.item.points.hint": "در هر خط یک نکتهٔ کوتاه از اسلاید.",
   "flows.actionInput.office.presentation.outline.outline.title.hint": "عنوان ارائه.",
-  "flows.actionInput.office.presentation.outline.slides.hint": "تعداد اسلایدها به‌طور پیش‌فرض بر اساس دستورها یا با انتخاب مدل تعیین می‌شود. سقف پیش‌فرض سازمان ۲۰ اسلاید است.",
+  "flows.actionInput.office.presentation.outline.slides.hint":
+    "تعداد اسلایدها به‌طور پیش‌فرض بر اساس دستورها یا با انتخاب مدل تعیین می‌شود. سقف پیش‌فرض سازمان ۲۰ اسلاید است.",
   "flows.actionInput.office.presentation.outline.slides.label": "تعداد اسلایدها",
-  "flows.actionInput.office.presentation.outline.sources.hint": "شناسهٔ سند، سند هوشمند یا ارائه‌ای که می‌توانید بخوانید. محتوای محافظت‌شده پذیرفته نمی‌شود. پیش‌فرض حداکثر 5 فایل است و سازمان میزان خواندن هر فایل را محدود می‌کند.",
+  "flows.actionInput.office.presentation.outline.sources.hint":
+    "شناسهٔ سند، سند هوشمند یا ارائه‌ای که می‌توانید بخوانید. محتوای محافظت‌شده پذیرفته نمی‌شود. پیش‌فرض حداکثر 5 فایل است و سازمان میزان خواندن هر فایل را محدود می‌کند.",
   "flows.actionInput.office.range.append.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.range.append.name.hint": "شناسهٔ محدودهٔ نام‌دار پس از تغییر نام هم معتبر است. این شناسه یا شناسهٔ جدول را وارد کنید.",
-  "flows.actionInput.office.range.append.record.hint": "متن، عدد یا مقدار منطقی بر اساس سرستون. ستون‌های تعیین‌نشده خالی می‌مانند.",
-  "flows.actionInput.office.range.append.sheet.hint": "شناسه کاربرگ را از فهرست محدوده‌ها بگیرید. پس از تغییر نام نیز معتبر است.",
-  "flows.actionInput.office.range.append.stamp.hint": "سرستون‌هایی که سرور زمان تغییر را با قالب ISO 8601 در آن‌ها ثبت می‌کند.",
-  "flows.actionInput.office.range.append.table.hint": "شناسه جدول را از فهرست محدوده‌ها بگیرید. فقط این شناسه یا شناسه محدوده نام‌گذاری‌شده را وارد کنید.",
+  "flows.actionInput.office.range.append.name.hint":
+    "شناسهٔ محدودهٔ نام‌دار پس از تغییر نام هم معتبر است. این شناسه یا شناسهٔ جدول را وارد کنید.",
+  "flows.actionInput.office.range.append.record.hint":
+    "متن، عدد یا مقدار منطقی بر اساس سرستون. ستون‌های تعیین‌نشده خالی می‌مانند.",
+  "flows.actionInput.office.range.append.sheet.hint":
+    "شناسه کاربرگ را از فهرست محدوده‌ها بگیرید. پس از تغییر نام نیز معتبر است.",
+  "flows.actionInput.office.range.append.stamp.hint":
+    "سرستون‌هایی که سرور زمان تغییر را با قالب ISO 8601 در آن‌ها ثبت می‌کند.",
+  "flows.actionInput.office.range.append.table.hint":
+    "شناسه جدول را از فهرست محدوده‌ها بگیرید. فقط این شناسه یا شناسه محدوده نام‌گذاری‌شده را وارد کنید.",
   "flows.actionInput.office.range.list.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.range.name.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.range.name.name.hint": "فقط حروف، رقم و زیرخط مجازند. از نشانی سلول استفاده نکنید. برای ایجاد خودکار خالی بگذارید.",
+  "flows.actionInput.office.range.name.name.hint":
+    "فقط حروف، رقم و زیرخط مجازند. از نشانی سلول استفاده نکنید. برای ایجاد خودکار خالی بگذارید.",
   "flows.actionInput.office.range.name.range.hint": "محدوده‌ای مانند A5:C20 با سرستون‌ها در ردیف نخست.",
   "flows.actionInput.office.range.name.sheet.hint": "نام برگه. پیش‌فرض برگهٔ اول است.",
   "flows.actionInput.office.range.read.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.range.read.name.hint": "شناسهٔ محدودهٔ نام‌دار پس از تغییر نام هم معتبر است. این شناسه یا شناسهٔ جدول را وارد کنید.",
-  "flows.actionInput.office.range.read.sheet.hint": "شناسه کاربرگ را از فهرست محدوده‌ها بگیرید. پس از تغییر نام نیز معتبر است.",
-  "flows.actionInput.office.range.read.table.hint": "شناسه جدول را از فهرست محدوده‌ها بگیرید. فقط این شناسه یا شناسه محدوده نام‌گذاری‌شده را وارد کنید.",
+  "flows.actionInput.office.range.read.name.hint":
+    "شناسهٔ محدودهٔ نام‌دار پس از تغییر نام هم معتبر است. این شناسه یا شناسهٔ جدول را وارد کنید.",
+  "flows.actionInput.office.range.read.sheet.hint":
+    "شناسه کاربرگ را از فهرست محدوده‌ها بگیرید. پس از تغییر نام نیز معتبر است.",
+  "flows.actionInput.office.range.read.table.hint":
+    "شناسه جدول را از فهرست محدوده‌ها بگیرید. فقط این شناسه یا شناسه محدوده نام‌گذاری‌شده را وارد کنید.",
   "flows.actionInput.office.range.remove.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.range.remove.name.hint": "شناسهٔ محدودهٔ نام‌دار از فهرست محدوده‌ها.",
   "flows.actionInput.office.range.try.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.range.try.name.hint": "شناسهٔ محدودهٔ نام‌دار پس از تغییر نام هم معتبر است. این شناسه یا شناسهٔ جدول را وارد کنید.",
-  "flows.actionInput.office.range.try.record.hint": "متن، عدد یا مقدار منطقی بر اساس سرستون. حتی متن‌هایی که با = شروع می‌شوند بدون تغییر می‌مانند.",
-  "flows.actionInput.office.range.try.sheet.hint": "شناسه کاربرگ را از فهرست محدوده‌ها بگیرید. پس از تغییر نام نیز معتبر است.",
+  "flows.actionInput.office.range.try.name.hint":
+    "شناسهٔ محدودهٔ نام‌دار پس از تغییر نام هم معتبر است. این شناسه یا شناسهٔ جدول را وارد کنید.",
+  "flows.actionInput.office.range.try.record.hint":
+    "متن، عدد یا مقدار منطقی بر اساس سرستون. حتی متن‌هایی که با = شروع می‌شوند بدون تغییر می‌مانند.",
+  "flows.actionInput.office.range.try.sheet.hint":
+    "شناسه کاربرگ را از فهرست محدوده‌ها بگیرید. پس از تغییر نام نیز معتبر است.",
   "flows.actionInput.office.range.try.stamp.hint": "سرستون‌ها را برای درج خودکار زمان سرور انتخاب کنید.",
-  "flows.actionInput.office.range.try.table.hint": "شناسه جدول را از فهرست محدوده‌ها بگیرید. فقط این شناسه یا شناسه محدوده نام‌گذاری‌شده را وارد کنید.",
+  "flows.actionInput.office.range.try.table.hint":
+    "شناسه جدول را از فهرست محدوده‌ها بگیرید. فقط این شناسه یا شناسه محدوده نام‌گذاری‌شده را وارد کنید.",
   "flows.actionInput.office.review.get.id.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.review.update.expectedVersion.hint": "نسخهٔ مورد ویرایش. اگر تنظیم تاکنون تغییر نکرده است، ۰ وارد کنید.",
+  "flows.actionInput.office.review.update.expectedVersion.hint":
+    "نسخهٔ مورد ویرایش. اگر تنظیم تاکنون تغییر نکرده است، ۰ وارد کنید.",
   "flows.actionInput.office.review.update.id.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.review.update.reviewers.hint": "شناسهٔ افرادی که افزون بر مدیران سند اجازهٔ ادغام دارند. هنگام ادغام همچنان مجوز ویرایش لازم است.",
+  "flows.actionInput.office.review.update.reviewers.hint":
+    "شناسهٔ افرادی که افزون بر مدیران سند اجازهٔ ادغام دارند. هنگام ادغام همچنان مجوز ویرایش لازم است.",
   "flows.actionInput.office.sheet.ai.cell.apply.hint": "نتایج محاسبه به‌طور پیش‌فرض در برگه نوشته می‌شوند.",
   "flows.actionInput.office.sheet.ai.cell.cell.hint": "یک سلول مقصد مانند C2 یا یک محدوده.",
-  "flows.actionInput.office.sheet.ai.cell.contextRange.hint": "محدودهٔ اختیاری برای زمینه مانند A2:B5. اگر تعداد ردیف‌ها یکسان باشد، به‌ترتیب جفت می‌شوند.",
-  "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint": "بازبینی ذخیره‌شدهٔ صفحه‌گسترده که باید پیش از نوشتن مطابقت داشته باشد.",
+  "flows.actionInput.office.sheet.ai.cell.contextRange.hint":
+    "محدودهٔ اختیاری برای زمینه مانند A2:B5. اگر تعداد ردیف‌ها یکسان باشد، به‌ترتیب جفت می‌شوند.",
+  "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint":
+    "بازبینی ذخیره‌شدهٔ صفحه‌گسترده که باید پیش از نوشتن مطابقت داشته باشد.",
   "flows.actionInput.office.sheet.ai.cell.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.sheet.ai.cell.prompt.hint": "دستور برای سلول یا محدودهٔ مقصد. برای محاسبهٔ فرمول‌های موجود =AI(...) در محدوده یا برگه خالی بگذارید.",
+  "flows.actionInput.office.sheet.ai.cell.prompt.hint":
+    "دستور برای سلول یا محدودهٔ مقصد. برای محاسبهٔ فرمول‌های موجود =AI(...) در محدوده یا برگه خالی بگذارید.",
   "flows.actionInput.office.sheet.ai.cell.range.hint": "محدودهٔ محاسبهٔ گروهی مانند C2:C5 یا جستجوی فرمول‌های =AI().",
   "flows.actionInput.office.sheet.ai.cell.sheet.hint": "نام برگه. پیش‌فرض برگهٔ اول است.",
-  "flows.actionInput.office.sheet.canvas.apply.hint": "به‌طور پیش‌فرض فقط پیش‌نمایش داده می‌شود. پس از اصلاح می‌توانید در کارپوشه ذخیره کنید.",
+  "flows.actionInput.office.sheet.canvas.apply.hint":
+    "به‌طور پیش‌فرض فقط پیش‌نمایش داده می‌شود. پس از اصلاح می‌توانید در کارپوشه ذخیره کنید.",
   "flows.actionInput.office.sheet.canvas.canvas.accentColor.hint": "رنگ تأکیدی اختیاری با کد هگزادسیمال مانند #1A73E8.",
-  "flows.actionInput.office.sheet.canvas.canvas.hint": "بوم موجود را همراه با دستورهای بهبود بدهید یا آن را مستقیم اعمال کنید.",
+  "flows.actionInput.office.sheet.canvas.canvas.hint":
+    "بوم موجود را همراه با دستورهای بهبود بدهید یا آن را مستقیم اعمال کنید.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.hint": "بخش‌های خلاصهٔ شاخص‌های کلیدی عملکرد در بالا.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.formula.hint": "فرمول محاسبهٔ شاخص که با = شروع می‌شود.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.label.hint": "نام شاخص.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.value.hint": "مقدار ثابت شاخص در نبود فرمول.",
   "flows.actionInput.office.sheet.canvas.canvas.sheetName.hint": "نام برگهٔ مقصد.",
-  "flows.actionInput.office.sheet.canvas.canvas.summary.hint": "به‌اختصار بنویسید بوم صفحه‌گسترده چه چیزی را پیگیری می‌کند.",
+  "flows.actionInput.office.sheet.canvas.canvas.summary.hint":
+    "به‌اختصار بنویسید بوم صفحه‌گسترده چه چیزی را پیگیری می‌کند.",
   "flows.actionInput.office.sheet.canvas.canvas.tables.hint": "جدول‌های دادهٔ ساختاریافته با سرستون، ردیف و فرمول.",
-  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint": "متن، عدد، مقدار منطقی، null یا فرمولی که با = آغاز شود.",
+  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint":
+    "متن، عدد، مقدار منطقی، null یا فرمولی که با = آغاز شود.",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.label": "سطرهای جدول",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.title.hint": "عنوان بخش جدول.",
   "flows.actionInput.office.sheet.canvas.canvas.title.hint": "عنوان بوم صفحه‌گسترده.",
-  "flows.actionInput.office.sheet.canvas.expectedRevision.hint": "اگر صفحه‌گسترده را مشخص می‌کنید، بازبینی دقیق ذخیره‌شده را وارد کنید.",
+  "flows.actionInput.office.sheet.canvas.expectedRevision.hint":
+    "اگر صفحه‌گسترده را مشخص می‌کنید، بازبینی دقیق ذخیره‌شده را وارد کنید.",
   "flows.actionInput.office.sheet.canvas.folder.hint": "شناسهٔ پوشه یا درایو مشترک مقصد هنگام ایجاد فایل.",
   "flows.actionInput.office.sheet.canvas.id.hint": "شناسهٔ اختیاری صفحه‌گستردهٔ موجود برای اعمال بوم.",
   "flows.actionInput.office.sheet.canvas.instructions.hint": "بوم صفحه‌گستردهٔ موردنظر یا بهبودهای لازم را شرح دهید.",
   "flows.actionInput.office.sheet.canvas.name.hint": "نام فایل کارپوشهٔ جدید.",
-  "flows.actionInput.office.sheet.canvas.sources.hint": "می‌توانید شناسهٔ سندهای Drive، سندهای هوشمند یا ارائه‌هایی را که اجازهٔ خواندنشان دارید به‌عنوان منبع بدهید.",
+  "flows.actionInput.office.sheet.canvas.sources.hint":
+    "می‌توانید شناسهٔ سندهای Drive، سندهای هوشمند یا ارائه‌هایی را که اجازهٔ خواندنشان دارید به‌عنوان منبع بدهید.",
   "flows.actionInput.office.sheet.cell.get.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.sheet.cell.set.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.sheet.generate.apply.hint": "به‌طور پیش‌فرض در کارپوشه می‌نویسد یا فایل می‌سازد. برای نمایش پیش‌نمایش بدون ذخیره، خاموش کنید.",
+  "flows.actionInput.office.sheet.generate.apply.hint":
+    "به‌طور پیش‌فرض در کارپوشه می‌نویسد یا فایل می‌سازد. برای نمایش پیش‌نمایش بدون ذخیره، خاموش کنید.",
   "flows.actionInput.office.sheet.generate.cell.hint": "سلول بالا سمت چپ جدول. پیش‌فرض A1 است.",
-  "flows.actionInput.office.sheet.generate.expectedRevision.hint": "اگر صفحه‌گسترده را مشخص می‌کنید، بازبینی دقیق ذخیره‌شده را وارد کنید.",
+  "flows.actionInput.office.sheet.generate.expectedRevision.hint":
+    "اگر صفحه‌گسترده را مشخص می‌کنید، بازبینی دقیق ذخیره‌شده را وارد کنید.",
   "flows.actionInput.office.sheet.generate.folder.hint": "شناسهٔ پوشه یا درایو مشترک مقصد هنگام ایجاد فایل.",
   "flows.actionInput.office.sheet.generate.id.hint": "شناسهٔ صفحه‌گستردهٔ موجود. برای ایجاد مورد جدید خالی بگذارید.",
   "flows.actionInput.office.sheet.generate.instructions.hint": "جدول، ستون‌ها، داده‌ها و فرمول‌های موردنظر را شرح دهید.",
   "flows.actionInput.office.sheet.generate.name.hint": "نام فایل صفحه‌گستردهٔ جدید.",
   "flows.actionInput.office.sheet.generate.plan.headers.hint": "سرستون‌ها به‌ترتیب ستون‌ها.",
-  "flows.actionInput.office.sheet.generate.plan.hint": "طرح بررسی‌شده در پیش‌نمایش را بدون فراخوانی دوبارهٔ مدل اعمال کنید.",
-  "flows.actionInput.office.sheet.generate.plan.rows.hint": "ردیف‌های داده و جمع را وارد کنید. از فرمول‌های واقعی مانند =SUM(B2:B5) استفاده کنید.",
-  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint": "متن، عدد، مقدار منطقی، null یا فرمولی که با = آغاز شود.",
+  "flows.actionInput.office.sheet.generate.plan.hint":
+    "طرح بررسی‌شده در پیش‌نمایش را بدون فراخوانی دوبارهٔ مدل اعمال کنید.",
+  "flows.actionInput.office.sheet.generate.plan.rows.hint":
+    "ردیف‌های داده و جمع را وارد کنید. از فرمول‌های واقعی مانند =SUM(B2:B5) استفاده کنید.",
+  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint":
+    "متن، عدد، مقدار منطقی، null یا فرمولی که با = آغاز شود.",
   "flows.actionInput.office.sheet.generate.plan.sheetName.hint": "نام برگه را وارد کنید.",
   "flows.actionInput.office.sheet.generate.plan.summary.hint": "شرح کوتاه جدول و فرمول‌های تولیدشده.",
   "flows.actionInput.office.sheet.generate.plan.title.hint": "عنوان صفحه‌گسترده یا جدول تولیدشده.",
   "flows.actionInput.office.sheet.generate.sheet.hint": "نام برگهٔ مقصد هنگام نوشتن در کارپوشهٔ موجود.",
-  "flows.actionInput.office.sheet.generate.sources.hint": "می‌توانید شناسهٔ سندهای Drive، سندهای هوشمند یا ارائه‌هایی را که اجازهٔ خواندنشان دارید به‌عنوان منبع بدهید.",
+  "flows.actionInput.office.sheet.generate.sources.hint":
+    "می‌توانید شناسهٔ سندهای Drive، سندهای هوشمند یا ارائه‌هایی را که اجازهٔ خواندنشان دارید به‌عنوان منبع بدهید.",
   "flows.actionInput.office.sheet.import.currency.hint": "کد ISO 4217 برای نماد مشترک چند ارز.",
   "flows.actionInput.office.sheet.import.data.hint": "دادهٔ فایل به‌صورت Base64 یا متن را وارد کنید، فقط یکی.",
-  "flows.actionInput.office.sheet.import.dateOrder.hint": "ترتیب اجزای تاریخ از فایل تشخیص داده می‌شود و در صورت ابهام از شما پرسیده می‌شود.",
-  "flows.actionInput.office.sheet.import.decimalSeparator.hint": "از اعداد فایل تشخیص داده می‌شود و در صورت ابهام از شما پرسیده می‌شود.",
-  "flows.actionInput.office.sheet.import.delimiter.hint": "ویرگول، نقطه‌ویرگول، خط عمودی یا تب. پیش‌فرض تشخیص خودکار است.",
-  "flows.actionInput.office.sheet.import.encoding.hint": "رمزگذاری مانند UTF-8، GB18030، GBK یا Big5. اگر تشخیص خودکار ممکن نباشد از رمزگذاری رایج منطقه استفاده می‌شود.",
+  "flows.actionInput.office.sheet.import.dateOrder.hint":
+    "ترتیب اجزای تاریخ از فایل تشخیص داده می‌شود و در صورت ابهام از شما پرسیده می‌شود.",
+  "flows.actionInput.office.sheet.import.decimalSeparator.hint":
+    "از اعداد فایل تشخیص داده می‌شود و در صورت ابهام از شما پرسیده می‌شود.",
+  "flows.actionInput.office.sheet.import.delimiter.hint":
+    "ویرگول، نقطه‌ویرگول، خط عمودی یا تب. پیش‌فرض تشخیص خودکار است.",
+  "flows.actionInput.office.sheet.import.encoding.hint":
+    "رمزگذاری مانند UTF-8، GB18030، GBK یا Big5. اگر تشخیص خودکار ممکن نباشد از رمزگذاری رایج منطقه استفاده می‌شود.",
   "flows.actionInput.office.sheet.import.folder.hint": "پوشه یا درایو مشترک مقصد. پیش‌فرض ریشهٔ «فایل‌های من» است.",
   "flows.actionInput.office.sheet.import.header.hint": "وجود سرستون در ردیف اول به‌طور خودکار تشخیص داده می‌شود.",
   "flows.actionInput.office.sheet.import.header.label": "استفاده از سطر اول به‌عنوان سرستون",
-  "flows.actionInput.office.sheet.import.leadingZeros.hint": "به‌طور پیش‌فرض 00123 به‌صورت متن حفظ می‌شود و به‌صورت عدد 123 خوانده می‌شود.",
+  "flows.actionInput.office.sheet.import.leadingZeros.hint":
+    "به‌طور پیش‌فرض 00123 به‌صورت متن حفظ می‌شود و به‌صورت عدد 123 خوانده می‌شود.",
   "flows.actionInput.office.sheet.import.name.hint": "نام صفحه‌گستردهٔ جدید.",
   "flows.actionInput.office.sheet.import.preview.currency.hint": "کد ISO 4217 برای نماد مشترک چند ارز.",
   "flows.actionInput.office.sheet.import.preview.data.hint": "دادهٔ فایل به‌صورت Base64 یا متن را وارد کنید، فقط یکی.",
-  "flows.actionInput.office.sheet.import.preview.dateOrder.hint": "ترتیب اجزای تاریخ از فایل تشخیص داده می‌شود و در صورت ابهام از شما پرسیده می‌شود.",
-  "flows.actionInput.office.sheet.import.preview.decimalSeparator.hint": "از اعداد فایل تشخیص داده می‌شود و در صورت ابهام از شما پرسیده می‌شود.",
-  "flows.actionInput.office.sheet.import.preview.delimiter.hint": "ویرگول، نقطه‌ویرگول، خط عمودی یا تب. پیش‌فرض تشخیص خودکار است.",
-  "flows.actionInput.office.sheet.import.preview.encoding.hint": "رمزگذاری مانند UTF-8، GB18030، GBK یا Big5. اگر تشخیص خودکار ممکن نباشد از رمزگذاری رایج منطقه استفاده می‌شود.",
+  "flows.actionInput.office.sheet.import.preview.dateOrder.hint":
+    "ترتیب اجزای تاریخ از فایل تشخیص داده می‌شود و در صورت ابهام از شما پرسیده می‌شود.",
+  "flows.actionInput.office.sheet.import.preview.decimalSeparator.hint":
+    "از اعداد فایل تشخیص داده می‌شود و در صورت ابهام از شما پرسیده می‌شود.",
+  "flows.actionInput.office.sheet.import.preview.delimiter.hint":
+    "ویرگول، نقطه‌ویرگول، خط عمودی یا تب. پیش‌فرض تشخیص خودکار است.",
+  "flows.actionInput.office.sheet.import.preview.encoding.hint":
+    "رمزگذاری مانند UTF-8، GB18030، GBK یا Big5. اگر تشخیص خودکار ممکن نباشد از رمزگذاری رایج منطقه استفاده می‌شود.",
   "flows.actionInput.office.sheet.import.preview.header.hint": "وجود سرستون در ردیف اول به‌طور خودکار تشخیص داده می‌شود.",
   "flows.actionInput.office.sheet.import.preview.header.label": "استفاده از سطر اول به‌عنوان سرستون",
-  "flows.actionInput.office.sheet.import.preview.leadingZeros.hint": "به‌طور پیش‌فرض 00123 به‌صورت متن حفظ می‌شود و به‌صورت عدد 123 خوانده می‌شود.",
+  "flows.actionInput.office.sheet.import.preview.leadingZeros.hint":
+    "به‌طور پیش‌فرض 00123 به‌صورت متن حفظ می‌شود و به‌صورت عدد 123 خوانده می‌شود.",
   "flows.actionInput.office.sheet.import.preview.quote.hint": "نویسهٔ نقل‌قول یا بدون آن. پیش‌فرض علامت نقل‌قول دوتایی است.",
   "flows.actionInput.office.sheet.import.preview.quote.label": "نویسهٔ نقل‌قول",
   "flows.actionInput.office.sheet.import.preview.text.hint": "اگر فایل متنی است محتوای آن را مستقیم وارد کنید.",
-  "flows.actionInput.office.sheet.import.preview.thousandsSeparator.hint": "پیش‌فرض نماد رایج منطقه یا نمادی متفاوت از جداکنندهٔ اعشار است.",
+  "flows.actionInput.office.sheet.import.preview.thousandsSeparator.hint":
+    "پیش‌فرض نماد رایج منطقه یا نمادی متفاوت از جداکنندهٔ اعشار است.",
   "flows.actionInput.office.sheet.import.quote.hint": "نویسهٔ نقل‌قول یا بدون آن. پیش‌فرض علامت نقل‌قول دوتایی است.",
   "flows.actionInput.office.sheet.import.quote.label": "نویسهٔ نقل‌قول",
   "flows.actionInput.office.sheet.import.text.hint": "اگر فایل متنی است محتوای آن را مستقیم وارد کنید.",
-  "flows.actionInput.office.sheet.import.thousandsSeparator.hint": "پیش‌فرض نماد رایج منطقه یا نمادی متفاوت از جداکنندهٔ اعشار است.",
-  "flows.actionInput.office.sheet.proofread.accepted.hint": "جایگزینی‌های پذیرفته‌شده را بدون فراخوانی دوبارهٔ مدل بر متن اصلی سلول‌ها اعمال کنید.",
-  "flows.actionInput.office.sheet.proofread.apply.hint": "پیش‌فرض فقط پیشنهادهایی برای بررسی است. می‌توانید آن‌ها را در برگه بنویسید.",
+  "flows.actionInput.office.sheet.import.thousandsSeparator.hint":
+    "پیش‌فرض نماد رایج منطقه یا نمادی متفاوت از جداکنندهٔ اعشار است.",
+  "flows.actionInput.office.sheet.proofread.accepted.hint":
+    "جایگزینی‌های پذیرفته‌شده را بدون فراخوانی دوبارهٔ مدل بر متن اصلی سلول‌ها اعمال کنید.",
+  "flows.actionInput.office.sheet.proofread.apply.hint":
+    "پیش‌فرض فقط پیشنهادهایی برای بررسی است. می‌توانید آن‌ها را در برگه بنویسید.",
   "flows.actionInput.office.sheet.proofread.expectedRevision.hint": "بازبینی دقیق ذخیره‌شدهٔ صفحه‌گسترده.",
   "flows.actionInput.office.sheet.proofread.focus.hint": "می‌توانید موضوع بازبینی را مشخص کنید، مانند املا یا اصطلاحات.",
   "flows.actionInput.office.sheet.proofread.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.sheet.proofread.range.hint": "محدودهٔ اختیاری به شکل A1. پیش‌فرض بررسی محدودهٔ استفاده‌شدهٔ برگه است.",
+  "flows.actionInput.office.sheet.proofread.range.hint":
+    "محدودهٔ اختیاری به شکل A1. پیش‌فرض بررسی محدودهٔ استفاده‌شدهٔ برگه است.",
   "flows.actionInput.office.sheet.proofread.sheet.hint": "نام برگه. پیش‌فرض برگهٔ اول است.",
   "flows.actionInput.office.sheet.read.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.sheet.read.includeSheets.hint": "به‌طور پیش‌فرض شامل نام برگه‌ها و تعداد ردیف‌ها و ستون‌هاست.",
   "flows.actionInput.office.sheet.read.range.hint": "محدوده‌ای مانند A1:D20 یا B2. به‌طور پیش‌فرض کل برگه خوانده می‌شود.",
   "flows.actionInput.office.sheet.read.sheet.hint": "پیش‌فرض برگهٔ اول است.",
-  "flows.actionInput.office.sheet.read.sheetId.hint": "شناسهٔ ثابت برگه. اگر نام را نیز وارد می‌کنید باید به همان برگه اشاره کند.",
-  "flows.actionInput.office.sheet.reshape.at.hint": "ردیف‌ها از ۱ و ستون‌ها با حروف مشخص می‌شوند. درج پیش از موقعیت و حذف از همان موقعیت است.",
+  "flows.actionInput.office.sheet.read.sheetId.hint":
+    "شناسهٔ ثابت برگه. اگر نام را نیز وارد می‌کنید باید به همان برگه اشاره کند.",
+  "flows.actionInput.office.sheet.reshape.at.hint":
+    "ردیف‌ها از ۱ و ستون‌ها با حروف مشخص می‌شوند. درج پیش از موقعیت و حذف از همان موقعیت است.",
   "flows.actionInput.office.sheet.reshape.count.hint": "تعداد ردیف‌ها یا ستون‌ها. پیش‌فرض ۱ است.",
   "flows.actionInput.office.sheet.reshape.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.sheet.reshape.name.hint": "نام جدید هنگام افزودن برگه یا تغییر نام آن.",
   "flows.actionInput.office.sheet.reshape.sheet.hint": "پیش‌فرض برگهٔ اول است.",
   "flows.actionInput.office.sheet.revise.apply.hint": "تغییرات پیشنهادی به‌طور پیش‌فرض روی کارپوشه اعمال می‌شوند.",
-  "flows.actionInput.office.sheet.revise.edits.hint": "می‌توانید بلوک‌های ویرایش بررسی‌شده در پیش‌نمایش را مستقیم اعمال کنید.",
+  "flows.actionInput.office.sheet.revise.edits.hint":
+    "می‌توانید بلوک‌های ویرایش بررسی‌شده در پیش‌نمایش را مستقیم اعمال کنید.",
   "flows.actionInput.office.sheet.revise.edits.item.cell.hint": "نشانی سلول بالا سمت چپ محدودهٔ ویرایش، مانند B2.",
   "flows.actionInput.office.sheet.revise.edits.item.rows.hint": "ردیف‌های جایگزین از سلول مشخص‌شده.",
-  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint": "متن، عدد، مقدار منطقی، null یا فرمولی که با = آغاز شود.",
+  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint":
+    "متن، عدد، مقدار منطقی، null یا فرمولی که با = آغاز شود.",
   "flows.actionInput.office.sheet.revise.expectedRevision.hint": "بازبینی دقیق ذخیره‌شدهٔ صفحه‌گسترده.",
   "flows.actionInput.office.sheet.revise.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.sheet.revise.instructions.hint": "نحوهٔ ویرایش محدودهٔ انتخابی یا برگه را شرح دهید.",
@@ -4713,12 +5968,14 @@ export default {
   "flows.actionInput.office.sheet.revise.sheet.hint": "نام برگه. پیش‌فرض برگهٔ اول است.",
   "flows.actionInput.office.sheet.revise.summary.hint": "می‌توانید خلاصهٔ ویرایش‌های بررسی‌شده را پیوست کنید.",
   "flows.actionInput.office.sheet.write.cell.hint": "سلول بالا سمت چپ مانند B2. پیش‌فرض A1 است.",
-  "flows.actionInput.office.sheet.write.expectedWorktree.hint": "فقط در درخت کاری باز مشخص‌شده بنویسید. اگر مقصد فایل اصلی یا درخت دیگری است، متوقف شوید.",
+  "flows.actionInput.office.sheet.write.expectedWorktree.hint":
+    "فقط در درخت کاری باز مشخص‌شده بنویسید. اگر مقصد فایل اصلی یا درخت دیگری است، متوقف شوید.",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "شناسهٔ نسخهٔ کاری مشخص‌شده",
   "flows.actionInput.office.sheet.write.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.sheet.write.rows.hint": "ردیف‌ها از بالا به پایین و سلول‌ها از چپ به راست.",
   "flows.actionInput.office.sheet.write.sheet.hint": "پیش‌فرض برگهٔ اول است. اگر نام موجود نباشد برگه‌ای ساخته می‌شود.",
-  "flows.actionInput.office.skill.read.resource.hint": "پیش‌فرض SKILL.md است. مسیر نسبی پیوندشده در راهنما را نیز می‌توانید وارد کنید.",
+  "flows.actionInput.office.skill.read.resource.hint":
+    "پیش‌فرض SKILL.md است. مسیر نسبی پیوندشده در راهنما را نیز می‌توانید وارد کنید.",
   "flows.actionInput.office.skill.read.start.hint": "فقط بخش‌های لازم برای آغاز و بررسی کار خوانده می‌شوند.",
   "flows.actionInput.office.skill.read.unit.label": "دستهٔ راهنما",
   "flows.actionInput.office.skill.read.unit.option.base": "جدول هوشمند",
@@ -4727,43 +5984,58 @@ export default {
   "flows.actionInput.office.skill.read.unit.option.cross-unit-formula": "فرمول‌های بین فایل‌ها",
   "flows.actionInput.office.skill.read.unit.option.embed": "محتوای جاسازی‌شده",
   "flows.actionInput.office.slide.add.at.hint": "جایگاه نخستین اسلاید جدید از ۱. پیش‌فرض در انتهاست.",
-  "flows.actionInput.office.slide.add.expectedWorktree.hint": "فقط در درخت کاری باز مشخص‌شده بنویسید. اگر مقصد فایل اصلی یا درخت دیگری است، متوقف شوید.",
+  "flows.actionInput.office.slide.add.expectedWorktree.hint":
+    "فقط در درخت کاری باز مشخص‌شده بنویسید. اگر مقصد فایل اصلی یا درخت دیگری است، متوقف شوید.",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "شناسهٔ نسخهٔ کاری مشخص‌شده",
   "flows.actionInput.office.slide.add.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.slide.add.slides.hint": "اسلایدهای موردنظر برای افزودن را به‌ترتیب فهرست کنید.",
-  "flows.actionInput.office.slide.add.slides.item.body.hint": "هر خط یک بند است و به‌صورت فهرست گلوله‌ای نمایش داده می‌شود.",
-  "flows.actionInput.office.slide.add.slides.item.layout.hint": "اگر اسلاید اول فقط عنوان دارد، چیدمان پیش‌فرض «عنوان» است. در بقیهٔ موارد «عنوان و متن اصلی» به کار می‌رود.",
+  "flows.actionInput.office.slide.add.slides.item.body.hint":
+    "هر خط یک بند است و به‌صورت فهرست گلوله‌ای نمایش داده می‌شود.",
+  "flows.actionInput.office.slide.add.slides.item.layout.hint":
+    "اگر اسلاید اول فقط عنوان دارد، چیدمان پیش‌فرض «عنوان» است. در بقیهٔ موارد «عنوان و متن اصلی» به کار می‌رود.",
   "flows.actionInput.office.slide.add.slides.item.notes.hint": "یادداشت‌های ارائه‌دهنده.",
   "flows.actionInput.office.slide.add.slides.item.notes.label": "یادداشت‌های ارائه‌دهنده",
-  "flows.actionInput.office.slide.change.bullets.hint": "هر بند بررسی‌شده را به یک مورد گلوله‌ای تبدیل کنید و فهرست‌های موجود را نگه دارید.",
+  "flows.actionInput.office.slide.change.bullets.hint":
+    "هر بند بررسی‌شده را به یک مورد گلوله‌ای تبدیل کنید و فهرست‌های موجود را نگه دارید.",
   "flows.actionInput.office.slide.change.change.option.duplicate": "ایجاد نسخهٔ تکراری اسلاید",
   "flows.actionInput.office.slide.change.element.hint": "شناسهٔ عنصر برای تعیین متن یا حذف آن.",
   "flows.actionInput.office.slide.change.expectedRevision.hint": "بازبینی دقیق ذخیره‌شدهٔ ارائه.",
   "flows.actionInput.office.slide.change.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.slide.change.paragraphs.hint": "بندها و بخش‌های قالب‌بندی‌شدهٔ متن به‌ترتیب اصلی.",
-  "flows.actionInput.office.slide.change.placement.hint": "پیش‌فرض جایگزینی عنصر است. می‌توانید آن را نگه دارید و کادر متنی حاوی بندها زیر آن بیفزایید.",
+  "flows.actionInput.office.slide.change.placement.hint":
+    "پیش‌فرض جایگزینی عنصر است. می‌توانید آن را نگه دارید و کادر متنی حاوی بندها زیر آن بیفزایید.",
   "flows.actionInput.office.slide.change.placement.option.below": "در پایین",
-  "flows.actionInput.office.slide.change.slide.hint": "شناسهٔ اسلاید یا شماره از ۱. رشته‌ها ابتدا با شناسه‌ها تطبیق داده می‌شوند.",
-  "flows.actionInput.office.slide.change.text.hint": "برای تعیین عنوان، بدنه، یادداشت‌ها یا متن. هر خط بدنه یک نکته است.",
+  "flows.actionInput.office.slide.change.slide.hint":
+    "شناسهٔ اسلاید یا شماره از ۱. رشته‌ها ابتدا با شناسه‌ها تطبیق داده می‌شوند.",
+  "flows.actionInput.office.slide.change.text.hint":
+    "برای تعیین عنوان، بدنه، یادداشت‌ها یا متن. هر خط بدنه یک نکته است.",
   "flows.actionInput.office.slide.change.to.hint": "شمارهٔ اسلاید پس از جابه‌جایی، از ۱.",
   "flows.actionInput.office.slide.change.to.label": "شمارهٔ صفحهٔ مقصد",
-  "flows.actionInput.office.slide.compile.expectedRevision.hint": "فقط هنگام ویرایش ارائهٔ موجود با بازبینی ذخیره‌شدهٔ مشخص وارد کنید. از برچسب زمان یا شمارهٔ صفحه استفاده نکنید.",
+  "flows.actionInput.office.slide.compile.expectedRevision.hint":
+    "فقط هنگام ویرایش ارائهٔ موجود با بازبینی ذخیره‌شدهٔ مشخص وارد کنید. از برچسب زمان یا شمارهٔ صفحه استفاده نکنید.",
   "flows.actionInput.office.slide.compile.id.hint": "شناسهٔ فایل ارائهٔ مقصد.",
   "flows.actionInput.office.slide.compile.notes.label": "یادداشت‌های ارائه‌دهنده",
-  "flows.actionInput.office.slide.compile.svg.hint": "فایل SVG مستقل به‌اندازهٔ اسلاید، پیش‌فرض 960 × 540. از شکل، مسیر و متن پشتیبانی می‌شود. فاصله‌گذاری حروف و واژه‌ها و منابع خارجی پشتیبانی نمی‌شوند.",
+  "flows.actionInput.office.slide.compile.svg.hint":
+    "فایل SVG مستقل به‌اندازهٔ اسلاید، پیش‌فرض 960 × 540. از شکل، مسیر و متن پشتیبانی می‌شود. فاصله‌گذاری حروف و واژه‌ها و منابع خارجی پشتیبانی نمی‌شوند.",
   "flows.actionInput.office.slide.compile.svg.label": "کد منبع SVG اسلاید",
   "flows.actionInput.office.slide.draft.expectedRevision.hint": "همان بازبینی ذخیره‌شده‌ای که از ارائهٔ موجود دیده‌اید.",
   "flows.actionInput.office.slide.draft.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.slide.draft.instructions.hint": "محتوای اسلاید یا تغییرات اسلاید کنونی را شرح دهید.",
-  "flows.actionInput.office.slide.draft.slideId.hint": "شناسهٔ اصلی اسلاید مورد ویرایش. برای تهیهٔ پیش‌نویس اسلاید جدید خالی بگذارید.",
-  "flows.actionInput.office.slide.draft.sources.hint": "شناسهٔ سند، سند هوشمند یا ارائه‌ای که می‌توانید بخوانید. محتوای محافظت‌شده پذیرفته نمی‌شود. پیش‌فرض حداکثر 5 فایل است و سازمان میزان خواندن هر فایل را محدود می‌کند.",
-  "flows.actionInput.office.slide.illustrate.expectedRevision.hint": "اگر ارائه را مشخص می‌کنید، بازبینی دقیق ذخیره‌شده را وارد کنید.",
+  "flows.actionInput.office.slide.draft.slideId.hint":
+    "شناسهٔ اصلی اسلاید مورد ویرایش. برای تهیهٔ پیش‌نویس اسلاید جدید خالی بگذارید.",
+  "flows.actionInput.office.slide.draft.sources.hint":
+    "شناسهٔ سند، سند هوشمند یا ارائه‌ای که می‌توانید بخوانید. محتوای محافظت‌شده پذیرفته نمی‌شود. پیش‌فرض حداکثر 5 فایل است و سازمان میزان خواندن هر فایل را محدود می‌کند.",
+  "flows.actionInput.office.slide.illustrate.expectedRevision.hint":
+    "اگر ارائه را مشخص می‌کنید، بازبینی دقیق ذخیره‌شده را وارد کنید.",
   "flows.actionInput.office.slide.illustrate.id.hint": "شناسهٔ اختیاری ارائه برای این تصویرسازی.",
   "flows.actionInput.office.slide.illustrate.prompt.hint": "شرح دهید تصویرسازی چه چیزی را نشان دهد.",
-  "flows.actionInput.office.slide.illustrate.shape.hint": "اسلایدها به‌طور پیش‌فرض افقی‌اند. قالب مربعی یا عمودی هم قابل انتخاب است.",
+  "flows.actionInput.office.slide.illustrate.shape.hint":
+    "اسلایدها به‌طور پیش‌فرض افقی‌اند. قالب مربعی یا عمودی هم قابل انتخاب است.",
   "flows.actionInput.office.slide.illustrate.slideId.hint": "هنگام تعیین ارائه، شناسهٔ اصلی اسلاید مقصد را وارد کنید.",
-  "flows.actionInput.office.slide.illustrate.style.hint": "سبک اختیاری مانند تصویرسازی تخت، آبرنگ یا واقع‌گرایی عکاسانه.",
-  "flows.actionInput.office.slide.illustrate.useSlideContext.hint": "با تعیین ارائه و اسلاید می‌توانید متن اسلاید را برای تصویرسازی به کار ببرید.",
+  "flows.actionInput.office.slide.illustrate.style.hint":
+    "سبک اختیاری مانند تصویرسازی تخت، آبرنگ یا واقع‌گرایی عکاسانه.",
+  "flows.actionInput.office.slide.illustrate.useSlideContext.hint":
+    "با تعیین ارائه و اسلاید می‌توانید متن اسلاید را برای تصویرسازی به کار ببرید.",
   "flows.actionInput.office.slide.image.place.alt.hint": "متن جایگزین یا نام عنصر پاک‌سازی‌شده، اختیاری.",
   "flows.actionInput.office.slide.image.place.data.hint": "تصویر PNG، JPEG یا WebP با رمزگذاری Base64.",
   "flows.actionInput.office.slide.image.place.expectedRevision.hint": "بازبینی دقیق ذخیره‌شدهٔ ارائه.",
@@ -4775,19 +6047,25 @@ export default {
   "flows.actionInput.office.slide.image.place.top.hint": "موقعیت از بالا بر حسب پوینت.",
   "flows.actionInput.office.slide.image.place.width.hint": "عرض بر حسب پوینت.",
   "flows.actionInput.office.slide.narrate.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.slide.narrate.includeAudio.hint": "به‌طور پیش‌فرض صدای هر اسلاید را می‌سازد و به‌صورت Base64 برمی‌گرداند.",
+  "flows.actionInput.office.slide.narrate.includeAudio.hint":
+    "به‌طور پیش‌فرض صدای هر اسلاید را می‌سازد و به‌صورت Base64 برمی‌گرداند.",
   "flows.actionInput.office.slide.narrate.language.hint": "برچسب اختیاری زبان BCP 47، مانند en-US.",
-  "flows.actionInput.office.slide.narrate.slideId.hint": "برای گویندگی یک اسلاید، شناسهٔ اصلی یا شمارهٔ آن را از ۱ وارد کنید.",
+  "flows.actionInput.office.slide.narrate.slideId.hint":
+    "برای گویندگی یک اسلاید، شناسهٔ اصلی یا شمارهٔ آن را از ۱ وارد کنید.",
   "flows.actionInput.office.slide.narrate.voice.hint": "می‌توانید نام صدای ارائه‌شده توسط مدل تنظیم‌شده را مشخص کنید.",
   "flows.actionInput.office.slide.place.expectedRevision.hint": "بازبینی دقیق ذخیره‌شدهٔ ارائه.",
   "flows.actionInput.office.slide.place.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.slide.place.slide.body.hint": "هر خط یک بند است و به‌صورت فهرست گلوله‌ای نمایش داده می‌شود.",
-  "flows.actionInput.office.slide.place.slide.layout.hint": "اگر اسلاید اول فقط عنوان دارد، چیدمان پیش‌فرض «عنوان» است. در بقیهٔ موارد «عنوان و متن اصلی» به کار می‌رود.",
+  "flows.actionInput.office.slide.place.slide.layout.hint":
+    "اگر اسلاید اول فقط عنوان دارد، چیدمان پیش‌فرض «عنوان» است. در بقیهٔ موارد «عنوان و متن اصلی» به کار می‌رود.",
   "flows.actionInput.office.slide.place.slide.notes.hint": "یادداشت‌های ارائه‌دهنده.",
   "flows.actionInput.office.slide.place.slide.notes.label": "یادداشت‌های ارائه‌دهنده",
-  "flows.actionInput.office.slide.place.slideId.hint": "شناسهٔ اصلی اسلایدی که جایگزین می‌شود یا اسلاید جدید پس از آن درج می‌شود.",
-  "flows.actionInput.office.slide.proofread.accepted.hint": "جایگزینی‌های پذیرفته‌شده را بدون فراخوانی دوبارهٔ مدل بر متن اصلی اسلایدها اعمال کنید.",
-  "flows.actionInput.office.slide.proofread.apply.hint": "پیش‌فرض فقط پیشنهادهایی برای بررسی است. می‌توانید آن‌ها را در ارائه ذخیره کنید.",
+  "flows.actionInput.office.slide.place.slideId.hint":
+    "شناسهٔ اصلی اسلایدی که جایگزین می‌شود یا اسلاید جدید پس از آن درج می‌شود.",
+  "flows.actionInput.office.slide.proofread.accepted.hint":
+    "جایگزینی‌های پذیرفته‌شده را بدون فراخوانی دوبارهٔ مدل بر متن اصلی اسلایدها اعمال کنید.",
+  "flows.actionInput.office.slide.proofread.apply.hint":
+    "پیش‌فرض فقط پیشنهادهایی برای بررسی است. می‌توانید آن‌ها را در ارائه ذخیره کنید.",
   "flows.actionInput.office.slide.proofread.expectedRevision.hint": "بازبینی دقیق ذخیره‌شدهٔ ارائه.",
   "flows.actionInput.office.slide.proofread.focus.hint": "می‌توانید موضوع بازبینی را مشخص کنید، مانند املا یا لحن.",
   "flows.actionInput.office.slide.proofread.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
@@ -4804,32 +6082,40 @@ export default {
   "flows.actionInput.office.template.builtin.hidden.kind.option.base": "جدول هوشمند",
   "flows.actionInput.office.template.builtin.hidden.kind.option.board": "تخته‌ها",
   "flows.actionInput.office.template.builtin.hidden.kind.option.form": "فرم",
-  "flows.actionInput.office.template.builtin.hidden.managedOnly.hint": "فقط موارد حذف قابل‌مدیریت و مخاطبان مربوط به آن‌ها برگردانده شوند.",
+  "flows.actionInput.office.template.builtin.hidden.managedOnly.hint":
+    "فقط موارد حذف قابل‌مدیریت و مخاطبان مربوط به آن‌ها برگردانده شوند.",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.label": "نمایش فقط رکوردهای قابل مدیریت",
   "flows.actionInput.office.template.org.cover.id.hint": "شناسهٔ الگو.",
-  "flows.actionInput.office.template.org.cover.managedOnly.hint": "فقط برای کسانی که مجوز مدیریت این الگو را دارند، حتی اگر بایگانی شده باشد.",
+  "flows.actionInput.office.template.org.cover.managedOnly.hint":
+    "فقط برای کسانی که مجوز مدیریت این الگو را دارند، حتی اگر بایگانی شده باشد.",
   "flows.actionInput.office.template.org.cover.managedOnly.label": "فقط مدیران",
   "flows.actionInput.office.template.org.cover.version.hint": "شمارهٔ نسخهٔ الگو که در گالری نمایش داده می‌شود.",
   "flows.actionInput.office.template.org.list.category.hint": "می‌توانید بر اساس نام دسته فیلتر کنید.",
-  "flows.actionInput.office.template.org.list.includeArchived.hint": "فقط مدیران می‌توانند الگوهای بایگانی‌شده را بگنجانند. پیش‌فرض شامل آن‌ها نیست.",
+  "flows.actionInput.office.template.org.list.includeArchived.hint":
+    "فقط مدیران می‌توانند الگوهای بایگانی‌شده را بگنجانند. پیش‌فرض شامل آن‌ها نیست.",
   "flows.actionInput.office.template.org.list.kind.hint": "می‌توانید بر اساس نوع فایل فیلتر کنید.",
   "flows.actionInput.office.template.org.list.kind.option.base": "جدول هوشمند",
   "flows.actionInput.office.template.org.list.kind.option.board": "تخته‌ها",
-  "flows.actionInput.office.template.org.list.managedOnly.hint": "فقط الگوهای قابل‌مدیریت شما، از جمله الگوهای سایر بخش‌هایی که برایشان مجوز دارید، فهرست شوند.",
+  "flows.actionInput.office.template.org.list.managedOnly.hint":
+    "فقط الگوهای قابل‌مدیریت شما، از جمله الگوهای سایر بخش‌هایی که برایشان مجوز دارید، فهرست شوند.",
   "flows.actionInput.office.template.org.list.managedOnly.label": "نمایش فقط الگوهای قابل مدیریت",
   "flows.actionInput.office.template.org.list.typeId.hint": "می‌توانید بر اساس شناسهٔ نوع الگو فیلتر کنید.",
   "flows.actionInput.office.template.org.use.folder.hint": "شناسهٔ اختیاری پوشه یا درایو مشترک مقصد.",
   "flows.actionInput.office.template.org.use.id.hint": "شناسهٔ الگوی منتشرشدهٔ سازمان.",
   "flows.actionInput.office.template.org.use.name.hint": "نام پیش‌فرض فایل جدید عنوان الگو است.",
   "flows.actionInput.office.tool.result.id.hint": "شناسهٔ کار برگشتی پس از ارسال کار Office.",
-  "flows.actionInput.office.tool.submit.capability.hint": "شناسهٔ عملیات نصب‌شده برای ایجاد، خواندن یا ویرایش سندهای Office.",
+  "flows.actionInput.office.tool.submit.capability.hint":
+    "شناسهٔ عملیات نصب‌شده برای ایجاد، خواندن یا ویرایش سندهای Office.",
   "flows.actionInput.office.tool.submit.input.hint": "پارامترها به قالب معمول عملیات مقصد.",
   "flows.actionInput.office.version.current.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.version.snapshot.docVersion.hint": "شمارهٔ نسخهٔ Drive، مانند نسخهٔ ۲ که هنگام تأیید فایل دیدید.",
+  "flows.actionInput.office.version.snapshot.docVersion.hint":
+    "شمارهٔ نسخهٔ Drive، مانند نسخهٔ ۲ که هنگام تأیید فایل دیدید.",
   "flows.actionInput.office.version.snapshot.id.hint": "شناسهٔ فایل مقصد را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.version.snapshot.inlineParts.hint": "محتوای فایل‌های ارجاع‌شده را در نسخه‌ای مستقل جاسازی کنید. مجوز صدور فایل مبدأ لازم است.",
+  "flows.actionInput.office.version.snapshot.inlineParts.hint":
+    "محتوای فایل‌های ارجاع‌شده را در نسخه‌ای مستقل جاسازی کنید. مجوز صدور فایل مبدأ لازم است.",
   "flows.actionInput.office.version.snapshot.inlineParts.label": "گنجاندن فایل‌های جاسازی‌شده",
-  "flows.actionInput.office.version.snapshot.nativeRevision.hint": "شمارهٔ دقیق بازبینی همکاری بومی Univer که باید ایجاد شود.",
+  "flows.actionInput.office.version.snapshot.nativeRevision.hint":
+    "شمارهٔ دقیق بازبینی همکاری بومی Univer که باید ایجاد شود.",
   "flows.actionInput.office.version.snapshot.revision.hint": "بازبینی ثابت محتوا، شناسهٔ نسخه یا collab:<N>.",
   "flows.actionInput.office.worktree.discard.id.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.worktree.discard.worktree.hint": "شناسهٔ درخت کاری از فهرست درخت‌های کاری.",
@@ -4842,7 +6128,8 @@ export default {
   "flows.actionInput.office.worktree.open.fresh.hint": "اگر در حال ویرایش نسخه‌ای هستید، عملیات متوقف شود.",
   "flows.actionInput.office.worktree.open.fresh.label": "ایجاد فقط نسخهٔ کاری جدید",
   "flows.actionInput.office.worktree.open.id.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.office.worktree.preview.content.hint": "سند ادغام‌شده را نیز کامل برگردانید. کارپوشه یا ارائه ممکن است حجیم باشد.",
+  "flows.actionInput.office.worktree.preview.content.hint":
+    "سند ادغام‌شده را نیز کامل برگردانید. کارپوشه یا ارائه ممکن است حجیم باشد.",
   "flows.actionInput.office.worktree.preview.id.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
   "flows.actionInput.office.worktree.preview.worktree.hint": "شناسهٔ درخت کاری از فهرست درخت‌های کاری.",
   "flows.actionInput.office.worktree.review.id.hint": "شناسهٔ سند را از فهرست فایل‌ها بگیرید.",
@@ -5646,42 +6933,67 @@ export default {
   "flows.actionInput.option.😢": "ناراحتی 😢",
   "flows.actionInput.option.😮": "تعجب 😮",
   "flows.actionInput.option.🤔": "فکر کردن 🤔",
-  "flows.actionInput.organization.adminscope.list.departmentId.hint": "با شناسهٔ بخش، دامنه‌های مجوز شامل آن بخش را بیابید.",
-  "flows.actionInput.organization.adminscope.list.mine.hint": "فقط دامنه‌های واگذاری فعالی را برگردانید که برای شما معتبرند.",
-  "flows.actionInput.organization.adminscope.list.principalId.hint": "دامنه‌ها را بر اساس شناسهٔ کاربر یا گروه فیلتر کنید.",
+  "flows.actionInput.organization.adminscope.list.departmentId.hint":
+    "با شناسهٔ بخش، دامنه‌های مجوز شامل آن بخش را بیابید.",
+  "flows.actionInput.organization.adminscope.list.mine.hint":
+    "فقط دامنه‌های واگذاری فعالی را برگردانید که برای شما معتبرند.",
+  "flows.actionInput.organization.adminscope.list.principalId.hint":
+    "دامنه‌ها را بر اساس شناسهٔ کاربر یا گروه فیلتر کنید.",
   "flows.actionInput.organization.department.get.id.hint": "شناسهٔ بخش از فهرست بخش‌ها.",
   "flows.actionInput.organization.department.list.includeArchived.hint": "بخش‌های بایگانی‌شده به‌طور پیش‌فرض لحاظ نمی‌شوند.",
-  "flows.actionInput.organization.department.list.parentId.hint": "شناسهٔ بخش برای زیربخش‌های مستقیم، null برای سطح اول و حذف پارامتر برای نمایش همه.",
-  "flows.actionInput.organization.department.list.search.hint": "بر اساس نام، کد یا مسیر نمایشی بخش، بدون توجه به بزرگی و کوچکی حروف فیلتر کنید.",
+  "flows.actionInput.organization.department.list.parentId.hint":
+    "شناسهٔ بخش برای زیربخش‌های مستقیم، null برای سطح اول و حذف پارامتر برای نمایش همه.",
+  "flows.actionInput.organization.department.list.search.hint":
+    "بر اساس نام، کد یا مسیر نمایشی بخش، بدون توجه به بزرگی و کوچکی حروف فیلتر کنید.",
   "flows.actionInput.organization.department.members.id.hint": "شناسهٔ بخشی که اعضایش فهرست می‌شوند.",
-  "flows.actionInput.organization.department.members.includeDescendants.hint": "اعضای زیربخش‌ها به‌طور پیش‌فرض لحاظ می‌شوند.",
-  "flows.actionInput.organization.directory.export.departmentId.hint": "اعضای خروجی را بر اساس شناسهٔ بخش قابل‌مشاهده فیلتر کنید.",
-  "flows.actionInput.organization.directory.export.includeDescendants.hint": "فیلتر بخش به‌طور پیش‌فرض زیربخش‌ها را شامل می‌شود.",
-  "flows.actionInput.organization.directory.profile.update.customAttributes.hint": "جفت‌های کلید و مقدار برای ویژگی‌های سفارشی فهرست. مقدار null کلید را حذف می‌کند.",
-  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint": "فقط مدیران تعیین می‌کنند که اعضای عادی این عضو را در جستجو و کارت‌های فهرست ببینند یا نه.",
-  "flows.actionInput.organization.directory.profile.update.location.hint": "دفتر یا محل کار. برای پاک کردن خالی بگذارید یا null وارد کنید.",
-  "flows.actionInput.organization.directory.profile.update.phone.hint": "تلفن کاری. برای پاک کردن خالی بگذارید یا null وارد کنید.",
-  "flows.actionInput.organization.directory.profile.update.reading.hint": "تلفظ نام با پین‌یین، کانا یا حروف لاتین. برای پاک کردن خالی بگذارید یا null وارد کنید.",
-  "flows.actionInput.organization.directory.profile.update.title.hint": "عنوان شغلی. برای پاک کردن خالی بگذارید یا null وارد کنید.",
-  "flows.actionInput.organization.directory.profile.update.userId.hint": "شناسهٔ کاربری عضو موردنظر. پیش‌فرض شناسهٔ خودتان است.",
-  "flows.actionInput.organization.group.browse.filter.hint": "گروه‌های قابل‌یافتن، گروه‌هایی که عضوشان هستید یا آن‌ها را مدیریت می‌کنید ببینید.",
+  "flows.actionInput.organization.department.members.includeDescendants.hint":
+    "اعضای زیربخش‌ها به‌طور پیش‌فرض لحاظ می‌شوند.",
+  "flows.actionInput.organization.directory.export.departmentId.hint":
+    "اعضای خروجی را بر اساس شناسهٔ بخش قابل‌مشاهده فیلتر کنید.",
+  "flows.actionInput.organization.directory.export.includeDescendants.hint":
+    "فیلتر بخش به‌طور پیش‌فرض زیربخش‌ها را شامل می‌شود.",
+  "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
+    "جفت‌های کلید و مقدار برای ویژگی‌های سفارشی فهرست. مقدار null کلید را حذف می‌کند.",
+  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
+    "فقط مدیران تعیین می‌کنند که اعضای عادی این عضو را در جستجو و کارت‌های فهرست ببینند یا نه.",
+  "flows.actionInput.organization.directory.profile.update.location.hint":
+    "دفتر یا محل کار. برای پاک کردن خالی بگذارید یا null وارد کنید.",
+  "flows.actionInput.organization.directory.profile.update.phone.hint":
+    "تلفن کاری. برای پاک کردن خالی بگذارید یا null وارد کنید.",
+  "flows.actionInput.organization.directory.profile.update.reading.hint":
+    "تلفظ نام با پین‌یین، کانا یا حروف لاتین. برای پاک کردن خالی بگذارید یا null وارد کنید.",
+  "flows.actionInput.organization.directory.profile.update.title.hint":
+    "عنوان شغلی. برای پاک کردن خالی بگذارید یا null وارد کنید.",
+  "flows.actionInput.organization.directory.profile.update.userId.hint":
+    "شناسهٔ کاربری عضو موردنظر. پیش‌فرض شناسهٔ خودتان است.",
+  "flows.actionInput.organization.group.browse.filter.hint":
+    "گروه‌های قابل‌یافتن، گروه‌هایی که عضوشان هستید یا آن‌ها را مدیریت می‌کنید ببینید.",
   "flows.actionInput.organization.group.browse.filter.option.managed": "گروه‌هایی که مدیریت می‌کنم",
   "flows.actionInput.organization.group.browse.query.hint": "بر اساس نام، ایمیل یا توضیح گروه جستجو کنید.",
-  "flows.actionInput.organization.group.create.avatarPng.hint": "تصویر گروه به‌صورت PNG با ابعاد 96 × 96 پیکسل در قالب Base64.",
+  "flows.actionInput.organization.group.create.avatarPng.hint":
+    "تصویر گروه به‌صورت PNG با ابعاد 96 × 96 پیکسل در قالب Base64.",
   "flows.actionInput.organization.group.create.avatarPng.label": "تصویر گروه",
   "flows.actionInput.organization.group.create.email.hint": "ایمیل اختیاری است و بر نام کوتاه اولویت دارد.",
   "flows.actionInput.organization.group.create.initialMembers.label": "اعضای اولیه",
-  "flows.actionInput.organization.group.create.settings.archiveVisibility.hint": "انتخاب کنید چه کسی بایگانی پیام‌های گروه را بخواند.",
-  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint": "تخصیص، پیگیری وضعیت و یادداشت‌های رسیدگی را در صندوق ورودی مشترک فعال کنید.",
-  "flows.actionInput.organization.group.create.settings.discoverable.hint": "آیا افراد غیرعضو می‌توانند این گروه را در «همهٔ گروه‌ها» پیدا کنند؟",
-  "flows.actionInput.organization.group.create.settings.distributionEnabled.hint": "پیام‌ها به گیرندگان نشانی ایمیل گروه فرستاده شوند؟",
-  "flows.actionInput.organization.group.create.settings.joinPolicy.hint": "عضویت آزاد، با تأیید درخواست یا فقط با دعوت را انتخاب کنید.",
+  "flows.actionInput.organization.group.create.settings.archiveVisibility.hint":
+    "انتخاب کنید چه کسی بایگانی پیام‌های گروه را بخواند.",
+  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint":
+    "تخصیص، پیگیری وضعیت و یادداشت‌های رسیدگی را در صندوق ورودی مشترک فعال کنید.",
+  "flows.actionInput.organization.group.create.settings.discoverable.hint":
+    "آیا افراد غیرعضو می‌توانند این گروه را در «همهٔ گروه‌ها» پیدا کنند؟",
+  "flows.actionInput.organization.group.create.settings.distributionEnabled.hint":
+    "پیام‌ها به گیرندگان نشانی ایمیل گروه فرستاده شوند؟",
+  "flows.actionInput.organization.group.create.settings.joinPolicy.hint":
+    "عضویت آزاد، با تأیید درخواست یا فقط با دعوت را انتخاب کنید.",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.ask": "درخواست پیوستن",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.invited_only": "فقط با دعوت",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.open": "همه می‌توانند بپیوندند",
-  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint": "بدون نظارت، بررسی پیام‌های اعضای جدید یا بررسی همهٔ پیام‌ها.",
-  "flows.actionInput.organization.group.create.settings.postPolicy.hint": "انتخاب کنید چه کسی می‌تواند در گروه مطلب منتشر کند.",
-  "flows.actionInput.organization.group.create.slug.hint": "اگر ایمیل وارد نشود، نشانی از این نام کوتاه و دامنهٔ تأییدشده ساخته می‌شود.",
+  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint":
+    "بدون نظارت، بررسی پیام‌های اعضای جدید یا بررسی همهٔ پیام‌ها.",
+  "flows.actionInput.organization.group.create.settings.postPolicy.hint":
+    "انتخاب کنید چه کسی می‌تواند در گروه مطلب منتشر کند.",
+  "flows.actionInput.organization.group.create.slug.hint":
+    "اگر ایمیل وارد نشود، نشانی از این نام کوتاه و دامنهٔ تأییدشده ساخته می‌شود.",
   "flows.actionInput.organization.group.create.subscription.label": "روش اشتراک ایمیلی",
   "flows.actionInput.organization.group.create.subscription.option.abridged": "خلاصهٔ روزانه",
   "flows.actionInput.organization.group.create.subscription.option.digest": "مجموعهٔ روزانه",
@@ -5707,45 +7019,67 @@ export default {
   "flows.actionInput.organization.group.preference.update.subscription.option.none": "بدون ایمیل",
   "flows.actionInput.organization.group.preference.update.visit.label": "ثبت این بازدید",
   "flows.actionInput.organization.group.recipients.id.label": "شناسهٔ گروه",
-  "flows.actionInput.organization.group.settings.update.avatarPng.hint": "تصویر PNG با ابعاد 96 × 96 پیکسل در قالب Base64. با null تصویر سفارشی حذف و تصویر اعضای قابل‌مشاهده دوباره نمایش داده می‌شود.",
+  "flows.actionInput.organization.group.settings.update.avatarPng.hint":
+    "تصویر PNG با ابعاد 96 × 96 پیکسل در قالب Base64. با null تصویر سفارشی حذف و تصویر اعضای قابل‌مشاهده دوباره نمایش داده می‌شود.",
   "flows.actionInput.organization.group.settings.update.avatarPng.label": "تصویر گروه",
   "flows.actionInput.organization.group.settings.update.id.label": "شناسهٔ گروه",
-  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint": "انتخاب کنید چه کسی بایگانی پیام‌های گروه را بخواند.",
-  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint": "تخصیص، پیگیری وضعیت و یادداشت‌های رسیدگی را در صندوق ورودی مشترک فعال کنید.",
-  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint": "آیا افراد غیرعضو می‌توانند این گروه را در «همهٔ گروه‌ها» پیدا کنند؟",
-  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint": "پیام‌ها به گیرندگان نشانی ایمیل گروه فرستاده شوند؟",
-  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint": "عضویت آزاد، با تأیید درخواست یا فقط با دعوت را انتخاب کنید.",
+  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint":
+    "انتخاب کنید چه کسی بایگانی پیام‌های گروه را بخواند.",
+  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint":
+    "تخصیص، پیگیری وضعیت و یادداشت‌های رسیدگی را در صندوق ورودی مشترک فعال کنید.",
+  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint":
+    "آیا افراد غیرعضو می‌توانند این گروه را در «همهٔ گروه‌ها» پیدا کنند؟",
+  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint":
+    "پیام‌ها به گیرندگان نشانی ایمیل گروه فرستاده شوند؟",
+  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint":
+    "عضویت آزاد، با تأیید درخواست یا فقط با دعوت را انتخاب کنید.",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.ask": "درخواست پیوستن",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.invited_only": "فقط با دعوت",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.open": "همه می‌توانند بپیوندند",
-  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint": "بدون نظارت، بررسی پیام‌های اعضای جدید یا بررسی همهٔ پیام‌ها.",
-  "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint": "انتخاب کنید چه کسی می‌تواند در گروه مطلب منتشر کند.",
-  "flows.actionInput.organization.invitation.enter.destination.id.hint": "سند یا فضای Chat در سازمانی که به آن می‌پیوندید.",
+  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint":
+    "بدون نظارت، بررسی پیام‌های اعضای جدید یا بررسی همهٔ پیام‌ها.",
+  "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint":
+    "انتخاب کنید چه کسی می‌تواند در گروه مطلب منتشر کند.",
+  "flows.actionInput.organization.invitation.enter.destination.id.hint":
+    "سند یا فضای Chat در سازمانی که به آن می‌پیوندید.",
   "flows.actionInput.organization.member.list.activeOnly.label": "نمایش فقط اعضای فعال",
   "flows.actionInput.organization.member.list.department.label": "شناسهٔ بخش",
-  "flows.actionInput.organization.member.list.responsibilitiesFor.hint": "شناسهٔ عضو را وارد کنید تا فقط همان عضو و مسئولیت‌های کاری و گروهی‌اش برگردد. ویژهٔ مدیران بدون محدودیت دامنه.",
+  "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
+    "شناسهٔ عضو را وارد کنید تا فقط همان عضو و مسئولیت‌های کاری و گروهی‌اش برگردد. ویژهٔ مدیران بدون محدودیت دامنه.",
   "flows.actionInput.organization.member.list.responsibilitiesFor.label": "شناسهٔ عضو برای بررسی مسئولیت‌ها",
-  "flows.actionInput.organization.orgchart.get.departmentId.hint": "نمودار سازمانی را بر اساس بخش قابل‌مشاهده فیلتر کنید تا مدیران و آغاز زنجیره‌های گزارش‌دهی را ببینید.",
-  "flows.actionInput.organization.orgchart.get.userId.hint": "شناسهٔ کاربر محوری زنجیرهٔ گزارش‌دهی. اگر کاربر و بخش تعیین نشوند از شناسهٔ شما استفاده می‌شود.",
+  "flows.actionInput.organization.orgchart.get.departmentId.hint":
+    "نمودار سازمانی را بر اساس بخش قابل‌مشاهده فیلتر کنید تا مدیران و آغاز زنجیره‌های گزارش‌دهی را ببینید.",
+  "flows.actionInput.organization.orgchart.get.userId.hint":
+    "شناسهٔ کاربر محوری زنجیرهٔ گزارش‌دهی. اگر کاربر و بخش تعیین نشوند از شناسهٔ شما استفاده می‌شود.",
   "flows.actionInput.organization.people.get.ids.hint": "شناسه‌های موردنظر برای خواندن.",
-  "flows.actionInput.organization.people.search.among.hint": "بدون گسترش دامنهٔ نمایش، ابتدا کاربران حاضر در اینجا را نشان دهید.",
-  "flows.actionInput.organization.people.search.ids.hint": "فقط موارد قابل‌مشاهده با شناسه‌های مشخص‌شده تطبیق داده می‌شوند. فهرست خالی هیچ نتیجه‌ای ندارد.",
+  "flows.actionInput.organization.people.search.among.hint":
+    "بدون گسترش دامنهٔ نمایش، ابتدا کاربران حاضر در اینجا را نشان دهید.",
+  "flows.actionInput.organization.people.search.ids.hint":
+    "فقط موارد قابل‌مشاهده با شناسه‌های مشخص‌شده تطبیق داده می‌شوند. فهرست خالی هیچ نتیجه‌ای ندارد.",
   "flows.actionInput.organization.people.search.kinds.hint": "نوع‌های پذیرفته در اینجا را انتخاب کنید. پیش‌فرض همه است.",
   "flows.actionInput.organization.people.search.limit.hint": "حداکثر تعداد نتایج، پیش‌فرض ۲۰.",
-  "flows.actionInput.organization.people.search.offset.hint": "این تعداد نتیجهٔ قابل‌مشاهده را به همان ترتیب رد کنید. پیش‌فرض ۰ است.",
-  "flows.actionInput.organization.people.search.query.hint": "اگر خالی باشد ابتدا اعضای این مکان، سپس مخاطبان اخیر و بعد فهرست سازمانی نمایش داده می‌شوند.",
-  "flows.actionInput.organization.people.search.recent.hint": "سپس همکاران اخیر به‌ترتیب از تازه‌ترین همکاری، بدون گسترش دامنهٔ نمایش.",
+  "flows.actionInput.organization.people.search.offset.hint":
+    "این تعداد نتیجهٔ قابل‌مشاهده را به همان ترتیب رد کنید. پیش‌فرض ۰ است.",
+  "flows.actionInput.organization.people.search.query.hint":
+    "اگر خالی باشد ابتدا اعضای این مکان، سپس مخاطبان اخیر و بعد فهرست سازمانی نمایش داده می‌شوند.",
+  "flows.actionInput.organization.people.search.recent.hint":
+    "سپس همکاران اخیر به‌ترتیب از تازه‌ترین همکاری، بدون گسترش دامنهٔ نمایش.",
   "flows.actionInput.organization.people.update.reading.hint": "تلفظ نام، مانند Wang Xiaoming. برای حذف خالی بگذارید.",
   "flows.actionInput.organization.people.update.userId.hint": "عضوی که تلفظ نام به او مربوط است. پیش‌فرض خودتان هستید.",
   "flows.actionInput.organization.role.get.id.hint": "شناسهٔ نقش سازمانی.",
-  "flows.actionInput.organization.role.list.search.hint": "بر اساس نام یا توضیح نقش، بدون توجه به بزرگی و کوچکی حروف فیلتر کنید.",
-  "flows.actionInput.organization.role.resolve.departmentId.hint": "شناسهٔ بخش مقصد. برای استفاده از پیش‌فرض سطح ریشهٔ سازمان، آن را ندهید یا null وارد کنید.",
+  "flows.actionInput.organization.role.list.search.hint":
+    "بر اساس نام یا توضیح نقش، بدون توجه به بزرگی و کوچکی حروف فیلتر کنید.",
+  "flows.actionInput.organization.role.resolve.departmentId.hint":
+    "شناسهٔ بخش مقصد. برای استفاده از پیش‌فرض سطح ریشهٔ سازمان، آن را ندهید یا null وارد کنید.",
   "flows.actionInput.organization.role.resolve.roleId.hint": "شناسهٔ نقش سازمانی برای تعیین دارندگان آن.",
   "flows.actionInput.organization.role.resolve.userId.hint": "اگر بخش تعیین نشود، بخش اصلی این عضو استفاده می‌شود.",
-  "flows.actionInput.projects.identity.me.bindingTargets.hint": "فقط منابع خواندنی مشخص‌شده را بررسی کنید. فهرست خالی فقط نقش‌ها را برمی‌گرداند و حذف آن همه پیوندهای قابل مشاهده را.",
+  "flows.actionInput.projects.identity.me.bindingTargets.hint":
+    "فقط منابع خواندنی مشخص‌شده را بررسی کنید. فهرست خالی فقط نقش‌ها را برمی‌گرداند و حذف آن همه پیوندهای قابل مشاهده را.",
   "flows.actionInput.projects.identity.me.bindingTargets.label": "یافتن منابع پیوندشده",
-  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint": "نام نمایشی اختیاری است. هنگام ارسال، نام فایل درایو به کار می‌رود.",
-  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint": "شماره ذخیره از فهرست نسخه‌های فایل درایو.",
+  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint":
+    "نام نمایشی اختیاری است. هنگام ارسال، نام فایل درایو به کار می‌رود.",
+  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint":
+    "شماره ذخیره از فهرست نسخه‌های فایل درایو.",
   "flows.actionInput.projects.project.bind.communication.item.label": "شماره مورد صورت‌جلسه",
   "flows.actionInput.projects.project.create.plan.baselines.label": "برنامه‌های مبنای وظایف",
   "flows.actionInput.projects.project.create.plan.criteria.label": "معیارهای پذیرش",
@@ -5759,33 +7093,45 @@ export default {
   "flows.actionInput.projects.project.create.plan.milestones.label": "نقطهٔ عطف",
   "flows.actionInput.projects.project.create.plan.objective.label": "هدف پروژه",
   "flows.actionInput.projects.project.digest.summarize.label": "تهیهٔ خلاصهٔ بحث",
-  "flows.actionInput.projects.project.get.scheduleZone.hint": "نام منطقه زمانی IANA را برای دریافت زمان‌بندی کارها و رویدادهای قابل مشاهده و اعضای گفت‌وگوی گروهی بدون پیش‌نمایش پیام وارد کنید.",
+  "flows.actionInput.projects.project.get.scheduleZone.hint":
+    "نام منطقه زمانی IANA را برای دریافت زمان‌بندی کارها و رویدادهای قابل مشاهده و اعضای گفت‌وگوی گروهی بدون پیش‌نمایش پیام وارد کنید.",
   "flows.actionInput.projects.project.get.scheduleZone.label": "منطقهٔ زمانی برنامه",
-  "flows.actionInput.projects.project.get.taskBindingsOnly.hint": "هنگام بررسی پیشرفت، فقط کارهای قابل مشاهده و ارجاع‌های آن‌ها به برنامه را برگردانید و از فایل‌ها، پیام‌ها و رویدادهای مرتبط بگذرید.",
+  "flows.actionInput.projects.project.get.taskBindingsOnly.hint":
+    "هنگام بررسی پیشرفت، فقط کارهای قابل مشاهده و ارجاع‌های آن‌ها به برنامه را برگردانید و از فایل‌ها، پیام‌ها و رویدادهای مرتبط بگذرید.",
   "flows.actionInput.projects.project.get.taskBindingsOnly.label": "خواندن تنها وظایف پیوندشده",
-  "flows.actionInput.projects.project.list.cards.hint": "عنوان، خلاصه و تاریخ را بدون باز کردن منابع مرتبط برمی‌گرداند. پیشنهادهای پروژه در صورت فعال بودن اولویت دارند.",
+  "flows.actionInput.projects.project.list.cards.hint":
+    "عنوان، خلاصه و تاریخ را بدون باز کردن منابع مرتبط برمی‌گرداند. پیشنهادهای پروژه در صورت فعال بودن اولویت دارند.",
   "flows.actionInput.projects.project.list.cards.label": "بازگرداندن فقط کارت‌های پروژه",
-  "flows.actionInput.projects.project.list.query.hint": "بر اساس عنوان پروژه و در پیشنهادهای عادی با نام نمایشی مالک نیز جست‌وجو کنید.",
-  "flows.actionInput.projects.project.list.recentIds.hint": "حداکثر ۶ شناسه پروژه وارد کنید. پروژه‌های قابل مشاهده به ترتیب داده‌شده در اولویت قرار می‌گیرند.",
+  "flows.actionInput.projects.project.list.query.hint":
+    "بر اساس عنوان پروژه و در پیشنهادهای عادی با نام نمایشی مالک نیز جست‌وجو کنید.",
+  "flows.actionInput.projects.project.list.recentIds.hint":
+    "حداکثر ۶ شناسه پروژه وارد کنید. پروژه‌های قابل مشاهده به ترتیب داده‌شده در اولویت قرار می‌گیرند.",
   "flows.actionInput.projects.project.list.recentIds.label": "پروژه‌های اخیر",
-  "flows.actionInput.projects.project.list.relatedTo.hint": "شناسه پروژه را وارد کنید تا فقط پروژه‌های دارای پیوند مستقیم قابل مشاهده، منبع مشترک یا مشارکت‌کننده مشترک دیگر پیشنهاد شوند.",
+  "flows.actionInput.projects.project.list.relatedTo.hint":
+    "شناسه پروژه را وارد کنید تا فقط پروژه‌های دارای پیوند مستقیم قابل مشاهده، منبع مشترک یا مشارکت‌کننده مشترک دیگر پیشنهاد شوند.",
   "flows.actionInput.projects.project.list.relatedTo.label": "یافتن پروژه‌های مرتبط",
   "flows.actionInput.projects.project.list.suggest.hint": "فقط اطلاعات مختصر لازم برای انتخاب پروژه را برگردانید.",
   "flows.actionInput.projects.project.list.suggest.label": "بازگرداندن پیشنهادهای پروژه",
-  "flows.actionInput.projects.project.list.suggestionCursor.hint": "برای ادامه پیشنهادهای عادی پروژه، همان فیلترها و nextCursor صفحه قبل را بفرستید.",
+  "flows.actionInput.projects.project.list.suggestionCursor.hint":
+    "برای ادامه پیشنهادهای عادی پروژه، همان فیلترها و nextCursor صفحه قبل را بفرستید.",
   "flows.actionInput.projects.project.list.suggestionCursor.label": "موقعیت صفحهٔ بعد",
   "flows.actionInput.projects.project.list.suggestionCursor.updatedAt.label": "زمان آخرین به‌روزرسانی",
-  "flows.actionInput.projects.project.list.suggestionOffset.hint": "از تعداد تعیین‌شده پروژه‌های منطبق و قابل مشاهده بگذرید.",
+  "flows.actionInput.projects.project.list.suggestionOffset.hint":
+    "از تعداد تعیین‌شده پروژه‌های منطبق و قابل مشاهده بگذرید.",
   "flows.actionInput.projects.project.list.suggestionOffset.label": "تعداد پیشنهادهایی که باید رد شوند",
-  "flows.actionInput.projects.project.report.generate.generatedByKind.hint": "این فیلد فقط برای سازگاری با جریان‌های قدیمی است. سامانه روش واقعی تولید را ثبت می‌کند.",
+  "flows.actionInput.projects.project.report.generate.generatedByKind.hint":
+    "این فیلد فقط برای سازگاری با جریان‌های قدیمی است. سامانه روش واقعی تولید را ثبت می‌کند.",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.model": "مدل هوش مصنوعی",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.template": "الگوی گزارش",
-  "flows.actionInput.projects.project.report.generate.purpose.hint": "گزارش پیشرفت کارها و تأییدهای فعلی را خلاصه می‌کند. بازنگری پروژه فقط در قالب سند است. بدون هدف و یادداشت بازنگری، گزارشی کوتاه تهیه می‌شود.",
+  "flows.actionInput.projects.project.report.generate.purpose.hint":
+    "گزارش پیشرفت کارها و تأییدهای فعلی را خلاصه می‌کند. بازنگری پروژه فقط در قالب سند است. بدون هدف و یادداشت بازنگری، گزارشی کوتاه تهیه می‌شود.",
   "flows.actionInput.projects.project.report.generate.purpose.option.progress": "گزارش پیشرفت",
   "flows.actionInput.projects.project.report.generate.purpose.option.retrospective": "مرور پروژه",
-  "flows.actionInput.projects.project.report.generate.reviewNotes.hint": "فقط برای سند بازنگری پروژه است. یادداشت‌ها را وارد کنید یا برای بازنگری بدون یادداشت رشته خالی بفرستید.",
+  "flows.actionInput.projects.project.report.generate.reviewNotes.hint":
+    "فقط برای سند بازنگری پروژه است. یادداشت‌ها را وارد کنید یا برای بازنگری بدون یادداشت رشته خالی بفرستید.",
   "flows.actionInput.projects.project.report.generate.reviewNotes.label": "یادداشت‌های مرور پروژه",
-  "flows.actionInput.projects.project.report.generate.useModel.hint": "برای استفاده صرف از سوابق پروژه خاموش کنید. اگر مدلی تنظیم نشده باشد، می‌توانید از الگو استفاده کنید.",
+  "flows.actionInput.projects.project.report.generate.useModel.hint":
+    "برای استفاده صرف از سوابق پروژه خاموش کنید. اگر مدلی تنظیم نشده باشد، می‌توانید از الگو استفاده کنید.",
   "flows.actionInput.projects.project.report.generate.useModel.label": "ایجاد پیش‌نویس با هوش مصنوعی",
   "flows.actionInput.projects.project.update.plan.baselines.label": "برنامه‌های مبنای وظایف",
   "flows.actionInput.projects.project.update.plan.criteria.label": "معیارهای پذیرش",
@@ -5800,35 +7146,48 @@ export default {
   "flows.actionInput.projects.project.update.plan.objective.label": "هدف پروژه",
   "flows.actionInput.recording.call.get.call.hint": "شناسهٔ تماس از جزئیات یا فهرست تماس‌ها یا نتیجهٔ پیوستن به جلسه.",
   "flows.actionInput.recording.recording.delete.recording.hint": "شناسهٔ ضبط از جزئیات، فهرست یا رویداد ضبط.",
-  "flows.actionInput.recording.recording.export.object.hint": "یک فایل را با نام مشخص کنید. برای دریافت همه خالی بگذارید.",
+  "flows.actionInput.recording.recording.export.object.hint":
+    "یک فایل را با نام مشخص کنید. برای دریافت همه خالی بگذارید.",
   "flows.actionInput.recording.recording.export.object.label": "نام فایل ضبط‌شده",
   "flows.actionInput.recording.recording.export.recording.hint": "شناسهٔ ضبط از جزئیات، فهرست یا رویداد ضبط.",
   "flows.actionInput.recording.recording.get.recording.hint": "شناسهٔ ضبط از جزئیات، فهرست یا رویداد ضبط.",
-  "flows.actionInput.recording.recording.list.call.hint": "شناسهٔ تماس از جزئیات یا فهرست تماس‌ها یا نتیجهٔ پیوستن به جلسه.",
+  "flows.actionInput.recording.recording.list.call.hint":
+    "شناسهٔ تماس از جزئیات یا فهرست تماس‌ها یا نتیجهٔ پیوستن به جلسه.",
   "flows.actionInput.recording.recording.list.limit.hint": "پیش‌فرض 50 نتیجه است.",
   "flows.actionInput.recording.recording.share.recording.hint": "شناسهٔ ضبط از جزئیات، فهرست یا رویداد ضبط.",
   "flows.actionInput.recording.recording.share.user.hint": "شناسهٔ کاربری عضو.",
-  "flows.actionInput.recording.recording.start.call.hint": "شناسهٔ تماس از جزئیات یا فهرست تماس‌ها یا نتیجهٔ پیوستن به جلسه.",
-  "flows.actionInput.recording.recording.start.mode.hint": "فقط صدا را ضبط کنید یا صدا، تصویر دوربین‌ها و صفحه‌های مشترک را در یک ویدیو ترکیب کنید.",
+  "flows.actionInput.recording.recording.start.call.hint":
+    "شناسهٔ تماس از جزئیات یا فهرست تماس‌ها یا نتیجهٔ پیوستن به جلسه.",
+  "flows.actionInput.recording.recording.start.mode.hint":
+    "فقط صدا را ضبط کنید یا صدا، تصویر دوربین‌ها و صفحه‌های مشترک را در یک ویدیو ترکیب کنید.",
   "flows.actionInput.recording.recording.start.mode.option.audio": "فقط ضبط صدا",
   "flows.actionInput.recording.recording.start.mode.option.tracks": "ضبط ویدیو",
-  "flows.actionInput.recording.recording.start.notes.hint": "رونوشت و خلاصهٔ همراه با ارجاع را برای برگزارکنندهٔ جلسه ایجاد کنید.",
+  "flows.actionInput.recording.recording.start.notes.hint":
+    "رونوشت و خلاصهٔ همراه با ارجاع را برای برگزارکنندهٔ جلسه ایجاد کنید.",
   "flows.actionInput.recording.recording.start.notes.label": "تهیهٔ صورت‌جلسه",
-  "flows.actionInput.recording.recording.start.oncePerCall.hint": "فقط زمانی شروع شود که تماس هرگز ضبط نشده باشد. ضبط‌های متوقف یا حذف‌شده نیز به حساب می‌آیند.",
-  "flows.actionInput.recording.recording.start.quality.hint": "کیفیت استاندارد 720p، بالای 1080p یا اشتراک صفحه با جزئیات زیاد را انتخاب کنید.",
+  "flows.actionInput.recording.recording.start.oncePerCall.hint":
+    "فقط زمانی شروع شود که تماس هرگز ضبط نشده باشد. ضبط‌های متوقف یا حذف‌شده نیز به حساب می‌آیند.",
+  "flows.actionInput.recording.recording.start.quality.hint":
+    "کیفیت استاندارد 720p، بالای 1080p یا اشتراک صفحه با جزئیات زیاد را انتخاب کنید.",
   "flows.actionInput.recording.recording.start.quality.option.high": "کیفیت بالا (1080p)",
   "flows.actionInput.recording.recording.start.quality.option.standard": "کیفیت استاندارد (720p)",
-  "flows.actionInput.recording.recording.start.upgradeRecording.hint": "حالت ضبط ویدیو را انتخاب و شناسهٔ ضبط صدای جاری را وارد کنید. از اکنون تصویر افزوده می‌شود و صدای قبلی حفظ می‌شود.",
+  "flows.actionInput.recording.recording.start.upgradeRecording.hint":
+    "حالت ضبط ویدیو را انتخاب و شناسهٔ ضبط صدای جاری را وارد کنید. از اکنون تصویر افزوده می‌شود و صدای قبلی حفظ می‌شود.",
   "flows.actionInput.recording.recording.start.upgradeRecording.label": "شناسهٔ صدای ضبط‌شده برای افزودن ویدیو",
-  "flows.actionInput.recording.recording.stop.call.hint": "شناسهٔ تماس از جزئیات یا فهرست تماس‌ها یا نتیجهٔ پیوستن به جلسه.",
-  "flows.actionInput.region.residency.check.action.hint": "ذخیره یا پردازش داده‌ها در محل یا ارسال به مقصد بیرونی را انتخاب کنید.",
+  "flows.actionInput.recording.recording.stop.call.hint":
+    "شناسهٔ تماس از جزئیات یا فهرست تماس‌ها یا نتیجهٔ پیوستن به جلسه.",
+  "flows.actionInput.region.residency.check.action.hint":
+    "ذخیره یا پردازش داده‌ها در محل یا ارسال به مقصد بیرونی را انتخاب کنید.",
   "flows.actionInput.region.residency.check.action.label": "عملیات داده",
-  "flows.actionInput.region.residency.check.departmentId.hint": "شناسهٔ بخش یا واحد سازمانی برای بررسی وراثت منطقهٔ داده.",
+  "flows.actionInput.region.residency.check.departmentId.hint":
+    "شناسهٔ بخش یا واحد سازمانی برای بررسی وراثت منطقهٔ داده.",
   "flows.actionInput.region.residency.check.destination.hint": "نام میزبان مقصد هنگام ارسال، مانند api.example.com.",
-  "flows.actionInput.region.residency.check.region.hint": "منطقه را مشخص کنید. برای ذخیره یا پردازش، خالی بودن به معنی منطقهٔ استقرار فعلی است.",
+  "flows.actionInput.region.residency.check.region.hint":
+    "منطقه را مشخص کنید. برای ذخیره یا پردازش، خالی بودن به معنی منطقهٔ استقرار فعلی است.",
   "flows.actionInput.rtc.call.end.call.hint": "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
   "flows.actionInput.rtc.call.get.call.hint": "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
-  "flows.actionInput.rtc.call.get.stage.hint": "شرکت‌کنندگان پذیرفته‌شده می‌توانند فقط افراد مرتبط با صحنه، دست‌های بالا و درخواست‌های ورود قابل‌مشاهده را بگیرند. پیش‌فرض فهرست کامل است.",
+  "flows.actionInput.rtc.call.get.stage.hint":
+    "شرکت‌کنندگان پذیرفته‌شده می‌توانند فقط افراد مرتبط با صحنه، دست‌های بالا و درخواست‌های ورود قابل‌مشاهده را بگیرند. پیش‌فرض فهرست کامل است.",
   "flows.actionInput.rtc.call.leave.call.hint": "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
   "flows.actionInput.rtc.call.leave.endpoint.hint": "دستگاه برای ترک تماس. پیش‌فرض همهٔ دستگاه‌های شماست.",
   "flows.actionInput.rtc.call.leave.endpoint.label": "دستگاه برای خروج از تماس",
@@ -5836,81 +7195,110 @@ export default {
   "flows.actionInput.rtc.call.update.call.hint": "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
   "flows.actionInput.rtc.hand.lower.call.hint": "شناسهٔ تماس از برنامهٔ آغازکننده یا اعلان تماس ورودی.",
   "flows.actionInput.rtc.hand.lower.hands.item.user.hint": "شناسهٔ کاربر شرکت‌کننده از فهرست تماس جاری.",
-  "flows.actionInput.rtc.network.check.policy.hint": "سیاست انتقال ICE اختیاری است. برای آزمایش شبکه‌هایی که فقط درگاه 443 در آن‌ها باز است، رله را انتخاب کنید.",
-  "flows.actionInput.rtc.participant.admit.call.hint": "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
+  "flows.actionInput.rtc.network.check.policy.hint":
+    "سیاست انتقال ICE اختیاری است. برای آزمایش شبکه‌هایی که فقط درگاه 443 در آن‌ها باز است، رله را انتخاب کنید.",
+  "flows.actionInput.rtc.participant.admit.call.hint":
+    "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
   "flows.actionInput.rtc.participant.admit.participant.hint": "شناسهٔ شرکت‌کننده از جزئیات تماس.",
-  "flows.actionInput.rtc.participant.hand.call.hint": "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
+  "flows.actionInput.rtc.participant.hand.call.hint":
+    "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
   "flows.actionInput.rtc.participant.hand.raised.hint": "بله برای بالا بردن دست و خیر برای پایین آوردن آن.",
-  "flows.actionInput.rtc.participant.remove.call.hint": "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
+  "flows.actionInput.rtc.participant.remove.call.hint":
+    "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
   "flows.actionInput.rtc.participant.remove.participant.hint": "شناسهٔ شرکت‌کننده از جزئیات تماس.",
-  "flows.actionInput.rtc.participant.restrict.call.hint": "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
+  "flows.actionInput.rtc.participant.restrict.call.hint":
+    "شناسهٔ تماس از فهرست، اعلان تماس ورودی، رویداد یا برنامهٔ آغازکننده.",
   "flows.actionInput.rtc.participant.restrict.participant.hint": "شناسهٔ شرکت‌کننده از جزئیات تماس.",
-  "flows.actionInput.rtc.participant.restrict.reason.hint": "می‌توانید دلیل قطع صدا، مانند نویز پس‌زمینه، را خصوصی به شرکت‌کننده بگویید.",
+  "flows.actionInput.rtc.participant.restrict.reason.hint":
+    "می‌توانید دلیل قطع صدا، مانند نویز پس‌زمینه، را خصوصی به شرکت‌کننده بگویید.",
   "flows.actionInput.sites.analytics.get.days.hint": "بازهٔ گذشته بر حسب روز تقویمی UTC. پیش‌فرض 30 روز است.",
   "flows.actionInput.sites.analytics.get.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.sites.binding.cell.read.binding.hint": "نام، شناسه یا ارجاع کدگذاری‌شدهٔ unitId:sheetId:A1 برای پیوند تأییدشدهٔ سلول.",
+  "flows.actionInput.sites.binding.cell.read.binding.hint":
+    "نام، شناسه یا ارجاع کدگذاری‌شدهٔ unitId:sheetId:A1 برای پیوند تأییدشدهٔ سلول.",
   "flows.actionInput.sites.binding.cell.read.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها بگیرید.",
-  "flows.actionInput.sites.binding.cell.read.version.hint": "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
-  "flows.actionInput.sites.binding.cell.write.binding.hint": "نام، شناسه یا ارجاع کدگذاری‌شدهٔ unitId:sheetId:A1 برای پیوند تأییدشدهٔ سلول.",
+  "flows.actionInput.sites.binding.cell.read.version.hint":
+    "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
+  "flows.actionInput.sites.binding.cell.write.binding.hint":
+    "نام، شناسه یا ارجاع کدگذاری‌شدهٔ unitId:sheetId:A1 برای پیوند تأییدشدهٔ سلول.",
   "flows.actionInput.sites.binding.cell.write.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها بگیرید.",
-  "flows.actionInput.sites.binding.cell.write.version.hint": "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
+  "flows.actionInput.sites.binding.cell.write.version.hint":
+    "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
   "flows.actionInput.sites.binding.describe.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها بگیرید.",
-  "flows.actionInput.sites.binding.describe.version.hint": "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
+  "flows.actionInput.sites.binding.describe.version.hint":
+    "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
   "flows.actionInput.sites.binding.export.binding.hint": "نام پیوند تعریف‌شده در صفحه یا شناسه از جزئیات پیوندهای سایت.",
-  "flows.actionInput.sites.binding.export.fields.hint": "فیلدهای نمایان را بر اساس سرستون انتخاب کنید. پیش‌فرض همه است. فیلدهای پنهان قابل انتخاب نیستند.",
+  "flows.actionInput.sites.binding.export.fields.hint":
+    "فیلدهای نمایان را بر اساس سرستون انتخاب کنید. پیش‌فرض همه است. فیلدهای پنهان قابل انتخاب نیستند.",
   "flows.actionInput.sites.binding.export.filters.hint": "رکورد باید همهٔ شرط‌های فیلتر فیلدهای نمایان را داشته باشد.",
   "flows.actionInput.sites.binding.export.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها بگیرید.",
   "flows.actionInput.sites.binding.export.sort.direction.hint": "پیش‌فرض صعودی است.",
   "flows.actionInput.sites.binding.export.sort.hint": "فیلد نمایان برای مرتب‌سازی را انتخاب کنید.",
-  "flows.actionInput.sites.binding.export.version.hint": "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
+  "flows.actionInput.sites.binding.export.version.hint":
+    "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
   "flows.actionInput.sites.binding.list.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها بگیرید.",
   "flows.actionInput.sites.binding.list.version.hint": "پیش‌فرض آخرین نسخهٔ پیش‌نویس است.",
   "flows.actionInput.sites.binding.mutate.binding.hint": "نام پیوند تعریف‌شده در صفحه یا شناسه از جزئیات پیوندهای سایت.",
   "flows.actionInput.sites.binding.mutate.operation.hint": "یک رکورد بعد از آخرین رکورد اضافه می‌شود.",
   "flows.actionInput.sites.binding.mutate.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها بگیرید.",
-  "flows.actionInput.sites.binding.mutate.submission.hint": "شناسه شامل 8 تا 100 حرف، رقم، خط تیره یا زیرخط است. هنگام تلاش مجدد آن را حفظ و برای رکورد جدید عوض کنید.",
+  "flows.actionInput.sites.binding.mutate.submission.hint":
+    "شناسه شامل 8 تا 100 حرف، رقم، خط تیره یا زیرخط است. هنگام تلاش مجدد آن را حفظ و برای رکورد جدید عوض کنید.",
   "flows.actionInput.sites.binding.mutate.values.hint": "برای هر سرستون متن، عدد یا مقدار منطقی وارد کنید.",
-  "flows.actionInput.sites.binding.mutate.version.hint": "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
+  "flows.actionInput.sites.binding.mutate.version.hint":
+    "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
   "flows.actionInput.sites.binding.query.binding.hint": "نام پیوند تعریف‌شده در صفحه یا شناسه از جزئیات پیوندهای سایت.",
-  "flows.actionInput.sites.binding.query.fields.hint": "فیلدهای نمایان را بر اساس سرستون انتخاب کنید. پیش‌فرض همه است. فیلدهای پنهان قابل انتخاب نیستند.",
+  "flows.actionInput.sites.binding.query.fields.hint":
+    "فیلدهای نمایان را بر اساس سرستون انتخاب کنید. پیش‌فرض همه است. فیلدهای پنهان قابل انتخاب نیستند.",
   "flows.actionInput.sites.binding.query.filters.hint": "رکورد باید همهٔ شرط‌های فیلتر فیلدهای نمایان را داشته باشد.",
   "flows.actionInput.sites.binding.query.page.hint": "شماره‌گذاری از 1 شروع می‌شود. پیش‌فرض صفحهٔ اول است.",
   "flows.actionInput.sites.binding.query.pageSize.hint": "پیش‌فرض 50 رکورد در هر صفحه است.",
   "flows.actionInput.sites.binding.query.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها بگیرید.",
   "flows.actionInput.sites.binding.query.sort.direction.hint": "پیش‌فرض صعودی است.",
   "flows.actionInput.sites.binding.query.sort.hint": "فیلد نمایان برای مرتب‌سازی را انتخاب کنید.",
-  "flows.actionInput.sites.binding.query.version.hint": "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
+  "flows.actionInput.sites.binding.query.version.hint":
+    "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
   "flows.actionInput.sites.binding.try.binding.hint": "نام پیوند تعریف‌شده در صفحه یا شناسه از جزئیات پیوندهای سایت.",
   "flows.actionInput.sites.binding.try.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها بگیرید.",
-  "flows.actionInput.sites.binding.try.values.hint": "مقادیر مجاز فرم را به تفکیک سرستون در قالب متن، عدد یا مقدار منطقی بیازمایید.",
-  "flows.actionInput.sites.binding.try.version.hint": "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
+  "flows.actionInput.sites.binding.try.values.hint":
+    "مقادیر مجاز فرم را به تفکیک سرستون در قالب متن، عدد یا مقدار منطقی بیازمایید.",
+  "flows.actionInput.sites.binding.try.version.hint":
+    "ویراستاران و ناشران می‌توانند نسخهٔ پیش‌نویس را تعیین کنند. پیش‌فرض نسخهٔ منتشرشدهٔ فعلی است.",
   "flows.actionInput.sites.binding.validate.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها بگیرید.",
   "flows.actionInput.sites.binding.validate.version.hint": "پیش‌فرض آخرین نسخهٔ پیش‌نویس است.",
   "flows.actionInput.sites.draft.update.baseVersion.hint": "نسخهٔ پیش‌نویس مبنای تغییر.",
   "flows.actionInput.sites.draft.update.files.hint": "همهٔ فایل‌های پیش‌نویس جدید را فهرست کنید. بقیه حذف می‌شوند.",
-  "flows.actionInput.sites.draft.update.files.item.content.hint": "متن فایل یا در صورت استفاده از Base64 محتوای کدگذاری‌شده.",
-  "flows.actionInput.sites.draft.update.files.item.driveFile.hint": "تصویر، ویدیو یا صدا را از Drive انتخاب کنید. با تغییر پیش‌نویس این نسخه حفظ می‌شود.",
-  "flows.actionInput.sites.draft.update.files.item.encoding.hint": "برای متن به‌طور پیش‌فرض UTF-8 و برای دادهٔ دودویی غیررسانه‌ای Base64 به کار می‌رود.",
+  "flows.actionInput.sites.draft.update.files.item.content.hint":
+    "متن فایل یا در صورت استفاده از Base64 محتوای کدگذاری‌شده.",
+  "flows.actionInput.sites.draft.update.files.item.driveFile.hint":
+    "تصویر، ویدیو یا صدا را از Drive انتخاب کنید. با تغییر پیش‌نویس این نسخه حفظ می‌شود.",
+  "flows.actionInput.sites.draft.update.files.item.encoding.hint":
+    "برای متن به‌طور پیش‌فرض UTF-8 و برای دادهٔ دودویی غیررسانه‌ای Base64 به کار می‌رود.",
   "flows.actionInput.sites.draft.update.files.item.path.hint": "مسیر نسبی در سایت، مثل index.html.",
   "flows.actionInput.sites.draft.update.files.item.sha256.hint": "محتوای فایل Drive هنگام ارسال باید کاملاً یکسان باشد.",
   "flows.actionInput.sites.draft.update.put.hint": "فایل‌های مورد نظر برای افزودن یا جایگزینی.",
-  "flows.actionInput.sites.draft.update.put.item.content.hint": "متن فایل یا در صورت استفاده از Base64 محتوای کدگذاری‌شده.",
-  "flows.actionInput.sites.draft.update.put.item.driveFile.hint": "تصویر، ویدیو یا صدا را از Drive انتخاب کنید. با تغییر پیش‌نویس این نسخه حفظ می‌شود.",
-  "flows.actionInput.sites.draft.update.put.item.encoding.hint": "برای متن به‌طور پیش‌فرض UTF-8 و برای دادهٔ دودویی غیررسانه‌ای Base64 به کار می‌رود.",
+  "flows.actionInput.sites.draft.update.put.item.content.hint":
+    "متن فایل یا در صورت استفاده از Base64 محتوای کدگذاری‌شده.",
+  "flows.actionInput.sites.draft.update.put.item.driveFile.hint":
+    "تصویر، ویدیو یا صدا را از Drive انتخاب کنید. با تغییر پیش‌نویس این نسخه حفظ می‌شود.",
+  "flows.actionInput.sites.draft.update.put.item.encoding.hint":
+    "برای متن به‌طور پیش‌فرض UTF-8 و برای دادهٔ دودویی غیررسانه‌ای Base64 به کار می‌رود.",
   "flows.actionInput.sites.draft.update.put.item.path.hint": "مسیر نسبی در سایت، مثل index.html.",
   "flows.actionInput.sites.draft.update.put.item.sha256.hint": "محتوای فایل Drive هنگام ارسال باید کاملاً یکسان باشد.",
   "flows.actionInput.sites.draft.update.remove.hint": "مسیر فایل‌های مورد نظر برای حذف.",
   "flows.actionInput.sites.draft.update.settings.hint": "نحوهٔ نمایش سایت در این نسخه.",
   "flows.actionInput.sites.draft.update.settings.languages.default.hint": "یک زبان پشتیبانی‌شده انتخاب کنید.",
-  "flows.actionInput.sites.draft.update.settings.languages.hint": "ابتدا انتخاب بازدیدکننده، سپس ترجیحات او و بعد زبان پیش‌فرض اعمال می‌شود. حالت prefix برای هر زبان پوشه‌ای دارد و صفحه‌های ناموجود را به زبان پیش‌فرض نشان می‌دهد. در حالت single صفحه‌ها مشترک‌اند. null تعریف را حذف می‌کند.",
-  "flows.actionInput.sites.draft.update.settings.languages.supported.hint": "برچسب‌های BCP 47 مانند en-US، fr-FR یا ar-SA.",
+  "flows.actionInput.sites.draft.update.settings.languages.hint":
+    "ابتدا انتخاب بازدیدکننده، سپس ترجیحات او و بعد زبان پیش‌فرض اعمال می‌شود. حالت prefix برای هر زبان پوشه‌ای دارد و صفحه‌های ناموجود را به زبان پیش‌فرض نشان می‌دهد. در حالت single صفحه‌ها مشترک‌اند. null تعریف را حذف می‌کند.",
+  "flows.actionInput.sites.draft.update.settings.languages.supported.hint":
+    "برچسب‌های BCP 47 مانند en-US، fr-FR یا ar-SA.",
   "flows.actionInput.sites.draft.update.settings.logo.hint": "مسیر فایل سایت یا نشانی HTTPS.",
-  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint": "مسیر صفحه، نشانی HTTPS یا نوع و شناسهٔ منبع فضای کار.",
+  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint":
+    "مسیر صفحه، نشانی HTTPS یا نوع و شناسهٔ منبع فضای کار.",
   "flows.actionInput.sites.draft.update.settings.theme.hint": "نام طرح زمینه با امکان تغییر رنگ‌ها (#rrggbb) و قلم.",
   "flows.actionInput.sites.draft.update.settings.theme.primary.label": "رنگ اصلی",
   "flows.actionInput.sites.draft.update.settings.theme.text.label": "رنگ متن",
   "flows.actionInput.sites.draft.update.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها یا نتیجهٔ ایجاد آن بگیرید.",
-  "flows.actionInput.sites.draft.update.upload.hint": "شناسهٔ فایل UTF-8 بارگذاری‌شده در Drive با یک توصیفگر فایل JSON در هر سطر. جایگزین فایل‌های پیش‌نویس می‌شود.",
+  "flows.actionInput.sites.draft.update.upload.hint":
+    "شناسهٔ فایل UTF-8 بارگذاری‌شده در Drive با یک توصیفگر فایل JSON در هر سطر. جایگزین فایل‌های پیش‌نویس می‌شود.",
   "flows.actionInput.sites.draft.versions.limit.hint": "سقف پیش‌فرض 50 است.",
   "flows.actionInput.sites.draft.versions.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.sites.file.read.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها یا نتیجهٔ ایجاد آن بگیرید.",
@@ -5919,15 +7307,21 @@ export default {
   "flows.actionInput.sites.part.read.start.hint": "جابجایی آغازین بازگردانده‌شده هنگام خواندن همین نسخهٔ صفحه.",
   "flows.actionInput.sites.part.replace.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.sites.part.replace.start.hint": "جابجایی آغازین بازگردانده‌شده هنگام خواندن همین نسخهٔ صفحه.",
-  "flows.actionInput.sites.preview.create.publication.hint": "نسخه‌های رسانه و مخاطبان را به ناشر نشان می‌دهد و توکنی فقط برای انتشار همین محتوای بازبینی‌شده صادر می‌کند.",
+  "flows.actionInput.sites.preview.create.publication.hint":
+    "نسخه‌های رسانه و مخاطبان را به ناشر نشان می‌دهد و توکنی فقط برای انتشار همین محتوای بازبینی‌شده صادر می‌کند.",
   "flows.actionInput.sites.preview.create.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.sites.preview.create.version.hint": "پیش‌فرض آخرین نسخهٔ پیش‌نویس است.",
-  "flows.actionInput.sites.project.create.files.hint": "فایل‌های اولیه با صفحهٔ اصلی index.html. سلول ورودی و نتیجه را جدا پیوند دهید و برای فهرست زنده پیوند هم‌نام تعریف کنید.",
-  "flows.actionInput.sites.project.create.files.item.content.hint": "متن فایل یا در صورت استفاده از Base64 محتوای کدگذاری‌شده.",
-  "flows.actionInput.sites.project.create.files.item.driveFile.hint": "تصویر، ویدیو یا صدا را از Drive انتخاب کنید. با تغییر پیش‌نویس این نسخه حفظ می‌شود.",
-  "flows.actionInput.sites.project.create.files.item.encoding.hint": "برای متن به‌طور پیش‌فرض UTF-8 و برای دادهٔ دودویی غیررسانه‌ای Base64 به کار می‌رود.",
+  "flows.actionInput.sites.project.create.files.hint":
+    "فایل‌های اولیه با صفحهٔ اصلی index.html. سلول ورودی و نتیجه را جدا پیوند دهید و برای فهرست زنده پیوند هم‌نام تعریف کنید.",
+  "flows.actionInput.sites.project.create.files.item.content.hint":
+    "متن فایل یا در صورت استفاده از Base64 محتوای کدگذاری‌شده.",
+  "flows.actionInput.sites.project.create.files.item.driveFile.hint":
+    "تصویر، ویدیو یا صدا را از Drive انتخاب کنید. با تغییر پیش‌نویس این نسخه حفظ می‌شود.",
+  "flows.actionInput.sites.project.create.files.item.encoding.hint":
+    "برای متن به‌طور پیش‌فرض UTF-8 و برای دادهٔ دودویی غیررسانه‌ای Base64 به کار می‌رود.",
   "flows.actionInput.sites.project.create.files.item.path.hint": "مسیر نسبی در سایت، مثل index.html.",
-  "flows.actionInput.sites.project.create.files.item.sha256.hint": "محتوای فایل Drive هنگام ارسال باید کاملاً یکسان باشد.",
+  "flows.actionInput.sites.project.create.files.item.sha256.hint":
+    "محتوای فایل Drive هنگام ارسال باید کاملاً یکسان باشد.",
   "flows.actionInput.sites.project.create.folder.hint": "پوشهٔ ایجاد سایت. پیش‌فرض ریشهٔ «فایل‌های من» است.",
   "flows.actionInput.sites.project.create.name.hint": "نام سایت.",
   "flows.actionInput.sites.project.create.template.hint": "الگو در صورت ندادن فایل. پیش‌فرض خالی است.",
@@ -5955,33 +7349,49 @@ export default {
   "flows.actionInput.sites.project.update.address.hint": "نام نشانی انتشار فقط شامل حروف کوچک، رقم و خط تیره است.",
   "flows.actionInput.sites.project.update.analyticsId.hint": "شناسهٔ سنجش تحلیلی خارجی. برای حذف null وارد کنید.",
   "flows.actionInput.sites.project.update.announcementBanner.hint": "اعلان بالای سایت منتشرشده. برای حذف null وارد کنید.",
-  "flows.actionInput.sites.project.update.customDomain.hint": "نام میزبان سفارشی مانند docs.example.com. برای حذف null وارد کنید.",
+  "flows.actionInput.sites.project.update.customDomain.hint":
+    "نام میزبان سفارشی مانند docs.example.com. برای حذف null وارد کنید.",
   "flows.actionInput.sites.project.update.editorsPublish.hint": "اجازهٔ انتشار و بازیابی نسخه‌ها به ویراستاران پیش‌نویس.",
-  "flows.actionInput.sites.project.update.publicAccess.hint": "مشاهده با پیوند بدون ورود. سازمان باید انتشار عمومی را فعال کرده باشد.",
+  "flows.actionInput.sites.project.update.publicAccess.hint":
+    "مشاهده با پیوند بدون ورود. سازمان باید انتشار عمومی را فعال کرده باشد.",
   "flows.actionInput.sites.project.update.searchIndexing.hint": "اجازهٔ نمایه‌سازی سایت به موتورهای جستجوی عمومی.",
   "flows.actionInput.sites.project.update.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.sites.proposal.accept.proposal.hint": "شناسهٔ پیشنهاد.",
-  "flows.actionInput.sites.proposal.create.content.allow.hint": "اجازهٔ دانلود رکوردها به کسانی که مالک برگه به آن‌ها اجازهٔ کپی داده است.",
-  "flows.actionInput.sites.proposal.create.content.direction.hint": "برای سلول ورودی و فرم افزودن از readwrite و برای نتیجهٔ فرمول از read استفاده کنید.",
+  "flows.actionInput.sites.proposal.create.content.allow.hint":
+    "اجازهٔ دانلود رکوردها به کسانی که مالک برگه به آن‌ها اجازهٔ کپی داده است.",
+  "flows.actionInput.sites.proposal.create.content.direction.hint":
+    "برای سلول ورودی و فرم افزودن از readwrite و برای نتیجهٔ فرمول از read استفاده کنید.",
   "flows.actionInput.sites.proposal.create.content.direction.label": "حالت خواندن و نوشتن",
-  "flows.actionInput.sites.proposal.create.content.fields.hint": "همهٔ ستون‌ها پیش‌فرض به‌صورت متن نمایش داده می‌شوند. برای انتخاب، سرستون‌های سطر اول را عیناً و بدون ترجمه وارد کنید.",
+  "flows.actionInput.sites.proposal.create.content.fields.hint":
+    "همهٔ ستون‌ها پیش‌فرض به‌صورت متن نمایش داده می‌شوند. برای انتخاب، سرستون‌های سطر اول را عیناً و بدون ترجمه وارد کنید.",
   "flows.actionInput.sites.proposal.create.content.fields.item.choices.hint": "مقادیر قابل انتخاب.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint": "هنگام افزودن، سرور فرستنده یا زمان را ثبت می‌کند. صفحه نمی‌تواند این فیلد را تعیین کند.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint": "سرستون حتی پس از درج یا جابه‌جایی ستون‌ها فیلد را مشخص می‌کند.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint":
+    "هنگام افزودن، سرور فرستنده یا زمان را ثبت می‌کند. صفحه نمی‌تواند این فیلد را تعیین کند.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint":
+    "سرستون حتی پس از درج یا جابه‌جایی ستون‌ها فیلد را مشخص می‌کند.",
   "flows.actionInput.sites.proposal.create.content.fields.item.required.hint": "آیا فیلد در رکورد الزامی است؟",
   "flows.actionInput.sites.proposal.create.content.fields.item.type.hint": "پیش‌فرض متن است.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.visible.hint": "پیش‌فرض در فهرست و فایل دانلودی نمایش داده می‌شود.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint": "اجازهٔ تعیین فیلد توسط فرم. هنگام افزودن به‌طور پیش‌فرض مجاز است.",
-  "flows.actionInput.sites.proposal.create.content.hint": "شیء پیوند شامل نام، فایل مبدأ، برگه و سلول یا محدودهٔ مقصد. برای ورودی از readwrite و برای هر نتیجهٔ فرمول از read استفاده کنید.",
-  "flows.actionInput.sites.proposal.create.content.items.item.target.hint": "مسیر صفحه، نشانی HTTPS یا نوع و شناسهٔ منبع فضای کار.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.visible.hint":
+    "پیش‌فرض در فهرست و فایل دانلودی نمایش داده می‌شود.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint":
+    "اجازهٔ تعیین فیلد توسط فرم. هنگام افزودن به‌طور پیش‌فرض مجاز است.",
+  "flows.actionInput.sites.proposal.create.content.hint":
+    "شیء پیوند شامل نام، فایل مبدأ، برگه و سلول یا محدودهٔ مقصد. برای ورودی از readwrite و برای هر نتیجهٔ فرمول از read استفاده کنید.",
+  "flows.actionInput.sites.proposal.create.content.items.item.target.hint":
+    "مسیر صفحه، نشانی HTTPS یا نوع و شناسهٔ منبع فضای کار.",
   "flows.actionInput.sites.proposal.create.content.items.label": "فهرست موارد پیمایش",
   "flows.actionInput.sites.proposal.create.content.logo.hint": "مسیر فایل سایت یا نشانی HTTPS.",
-  "flows.actionInput.sites.proposal.create.content.name.hint": "نام پیوند در سایت یکتا باشد. نام فهرست فقط شامل حروف کوچک، رقم و خط تیره است. برای تک‌مقدار ارجاع کدگذاری‌شدهٔ سلول هم مجاز است.",
-  "flows.actionInput.sites.proposal.create.content.operations.hint": "نمایش یا ویرایش سلول، فهرست کردن رکوردها یا افزودن سطر.",
-  "flows.actionInput.sites.proposal.create.content.sheet.hint": "شناسهٔ برگه از فهرست محدوده‌ها. هنگام انتخاب محدوده اختیاری است.",
+  "flows.actionInput.sites.proposal.create.content.name.hint":
+    "نام پیوند در سایت یکتا باشد. نام فهرست فقط شامل حروف کوچک، رقم و خط تیره است. برای تک‌مقدار ارجاع کدگذاری‌شدهٔ سلول هم مجاز است.",
+  "flows.actionInput.sites.proposal.create.content.operations.hint":
+    "نمایش یا ویرایش سلول، فهرست کردن رکوردها یا افزودن سطر.",
+  "flows.actionInput.sites.proposal.create.content.sheet.hint":
+    "شناسهٔ برگه از فهرست محدوده‌ها. هنگام انتخاب محدوده اختیاری است.",
   "flows.actionInput.sites.proposal.create.content.source.hint": "شناسه فایل صفحه‌گسترده را از فهرست فایل‌ها بگیرید.",
-  "flows.actionInput.sites.proposal.create.content.target.cell.hint": "یک نشانی A1 مانند B2 و شناسهٔ ثابت برگه. readwrite فقط برای سلول ورودی قابل ویرایش است.",
-  "flows.actionInput.sites.proposal.create.content.target.hint": "برای سلول نشانی و شناسهٔ ثابت برگه را بدهید. برای رکوردها شناسهٔ محدودهٔ نام‌دار یا جدول، یا نشانی محدوده، نام برگه و نام مستعار بدهید تا محدودهٔ نام‌دار با درج سطر تنظیم شود.",
+  "flows.actionInput.sites.proposal.create.content.target.cell.hint":
+    "یک نشانی A1 مانند B2 و شناسهٔ ثابت برگه. readwrite فقط برای سلول ورودی قابل ویرایش است.",
+  "flows.actionInput.sites.proposal.create.content.target.hint":
+    "برای سلول نشانی و شناسهٔ ثابت برگه را بدهید. برای رکوردها شناسهٔ محدودهٔ نام‌دار یا جدول، یا نشانی محدوده، نام برگه و نام مستعار بدهید تا محدودهٔ نام‌دار با درج سطر تنظیم شود.",
   "flows.actionInput.sites.proposal.create.content.theme.hint": "نام طرح زمینه با امکان تغییر رنگ‌ها (#rrggbb) و قلم.",
   "flows.actionInput.sites.proposal.create.content.theme.primary.label": "رنگ اصلی",
   "flows.actionInput.sites.proposal.create.content.theme.text.label": "رنگ متن",
@@ -5992,8 +7402,10 @@ export default {
   "flows.actionInput.sites.proposal.reject.proposal.hint": "شناسهٔ پیشنهاد.",
   "flows.actionInput.sites.release.list.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.sites.release.publish.address.hint": "پیش‌فرض نام کنونی نشانی یا نامی برگرفته از نام سایت است.",
-  "flows.actionInput.sites.release.publish.confirmRepair.hint": "انتشار با وجود پیوند معیوب. این بخش تا زمان تعمیر برای بازدیدکنندگان در دسترس نیست.",
-  "flows.actionInput.sites.release.publish.review.hint": "توکن پیش‌نمایش انتشار. با تغییر نسخه، رسانه یا مخاطبان دوباره پیش‌نمایش بگیرید.",
+  "flows.actionInput.sites.release.publish.confirmRepair.hint":
+    "انتشار با وجود پیوند معیوب. این بخش تا زمان تعمیر برای بازدیدکنندگان در دسترس نیست.",
+  "flows.actionInput.sites.release.publish.review.hint":
+    "توکن پیش‌نمایش انتشار. با تغییر نسخه، رسانه یا مخاطبان دوباره پیش‌نمایش بگیرید.",
   "flows.actionInput.sites.release.publish.site.hint": "شناسهٔ سایت را از فهرست سایت‌ها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.sites.release.publish.version.hint": "پیش‌فرض انتشار جدیدترین پیش‌نویس است.",
   "flows.actionInput.sites.release.restore.release.hint": "شناسهٔ نسخه برای انتشار مجدد.",
@@ -6006,16 +7418,22 @@ export default {
   "flows.actionInput.todos.item.complete.skip.hint": "فقط این نوبت رد شود و بقیه تغییر نکنند.",
   "flows.actionInput.todos.item.complete.steps.hint": "گام‌های باز را نیز کامل کنید یا باز بگذارید.",
   "flows.actionInput.todos.item.complete.steps.option.complete": "تکمیل همهٔ گام‌ها نیز",
-  "flows.actionInput.todos.item.confirm.due.hint": "تاریخ ثابت یا تاریخ و ساعت محلی مانند 2026-11-27T17:00. برای حذف مهلت null وارد کنید.",
-  "flows.actionInput.todos.item.confirm.dueTimeZone.hint": "پیش‌فرض منطقهٔ زمانی شماست. برای تاریخ بدون ساعت خالی بگذارید.",
-  "flows.actionInput.todos.item.confirm.expectedVersion.hint": "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
+  "flows.actionInput.todos.item.confirm.due.hint":
+    "تاریخ ثابت یا تاریخ و ساعت محلی مانند 2026-11-27T17:00. برای حذف مهلت null وارد کنید.",
+  "flows.actionInput.todos.item.confirm.dueTimeZone.hint":
+    "پیش‌فرض منطقهٔ زمانی شماست. برای تاریخ بدون ساعت خالی بگذارید.",
+  "flows.actionInput.todos.item.confirm.expectedVersion.hint":
+    "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
   "flows.actionInput.todos.item.confirm.item.hint": "شناسهٔ کار از فهرست کارها.",
   "flows.actionInput.todos.item.confirm.list.hint": "شناسهٔ فهرست از فهرست‌های کارها.",
   "flows.actionInput.todos.item.confirm.message.hint": "پیام حاوی کارت کار برای بازگشت در صورت نبود منبع دیگر.",
   "flows.actionInput.todos.item.confirm.title.hint": "کار را در یک خط شرح دهید.",
-  "flows.actionInput.todos.item.create.busy.hint": "بازهٔ برنامه‌ریزی‌شده برای کارهای مشترک پروژه پیش‌فرض آزاد و برای سایر کارها مشغول است.",
-  "flows.actionInput.todos.item.create.due.hint": "تاریخ ثابت یا تاریخ و ساعت محلی مانند 2026-11-27T17:00. برای حذف مهلت null وارد کنید.",
-  "flows.actionInput.todos.item.create.dueTimeZone.hint": "پیش‌فرض منطقهٔ زمانی شماست. برای تاریخ بدون ساعت خالی بگذارید.",
+  "flows.actionInput.todos.item.create.busy.hint":
+    "بازهٔ برنامه‌ریزی‌شده برای کارهای مشترک پروژه پیش‌فرض آزاد و برای سایر کارها مشغول است.",
+  "flows.actionInput.todos.item.create.due.hint":
+    "تاریخ ثابت یا تاریخ و ساعت محلی مانند 2026-11-27T17:00. برای حذف مهلت null وارد کنید.",
+  "flows.actionInput.todos.item.create.dueTimeZone.hint":
+    "پیش‌فرض منطقهٔ زمانی شماست. برای تاریخ بدون ساعت خالی بگذارید.",
   "flows.actionInput.todos.item.create.list.hint": "پیش‌فرض «کارهای من» و برای گام‌ها فهرست کار والد است.",
   "flows.actionInput.todos.item.create.notes.hint": "جزئیات کار را اضافه کنید.",
   "flows.actionInput.todos.item.create.parent.hint": "کار والد را انتخاب کنید. تنها یک سطح زیرگام مجاز است.",
@@ -6026,17 +7444,21 @@ export default {
   "flows.actionInput.todos.item.create.projectAssignee.hint": "شناسه عضو پروژه مسئول این کار مشترک را وارد کنید.",
   "flows.actionInput.todos.item.create.projectAssignee.label": "مسئول وظیفهٔ پروژه",
   "flows.actionInput.todos.item.create.proposed.hint": "کارهای پیشنهادی به تأیید مالک نیاز دارند.",
-  "flows.actionInput.todos.item.create.related.hint": "اعضای افزوده‌شده می‌توانند کار را ببینند و دنبال کنند و اعلان می‌گیرند.",
-  "flows.actionInput.todos.item.create.repeat.hint": "قاعدهٔ RRULE از سررسید با پایان UNTIL یا COUNT. برای توقف تکرار null وارد کنید.",
+  "flows.actionInput.todos.item.create.related.hint":
+    "اعضای افزوده‌شده می‌توانند کار را ببینند و دنبال کنند و اعلان می‌گیرند.",
+  "flows.actionInput.todos.item.create.repeat.hint":
+    "قاعدهٔ RRULE از سررسید با پایان UNTIL یا COUNT. برای توقف تکرار null وارد کنید.",
   "flows.actionInput.todos.item.create.source.anchor.at.hint": "نقطه‌ای در ضبط بر حسب میلی‌ثانیه.",
   "flows.actionInput.todos.item.create.source.anchor.hint": "جایگاه در منبع، مانند اقدام در صورت‌جلسه.",
   "flows.actionInput.todos.item.create.source.anchor.thread.hint": "پیام آغازین رشته اگر پیام اصلی پاسخ است.",
-  "flows.actionInput.todos.item.create.source.hint": "ارجاع به فایل، صورت‌جلسه یا پیام حفظ می‌شود. دسترسی به منبع همچنان لازم است.",
+  "flows.actionInput.todos.item.create.source.hint":
+    "ارجاع به فایل، صورت‌جلسه یا پیام حفظ می‌شود. دسترسی به منبع همچنان لازم است.",
   "flows.actionInput.todos.item.create.source.id.hint": "شناسهٔ منبع.",
   "flows.actionInput.todos.item.create.source.type.hint": "نوع منبع را وارد کنید، مثلاً drive.file.",
   "flows.actionInput.todos.item.create.starred.hint": "پیش‌فرض هنگام ایجاد بدون ستاره است.",
   "flows.actionInput.todos.item.create.title.hint": "کار را در یک خط شرح دهید.",
-  "flows.actionInput.todos.item.delegate.expectedVersion.hint": "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
+  "flows.actionInput.todos.item.delegate.expectedVersion.hint":
+    "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
   "flows.actionInput.todos.item.delegate.instruction.hint": "جزئیات کار را اضافه کنید.",
   "flows.actionInput.todos.item.delegate.item.hint": "شناسهٔ کار از فهرست کارها.",
   "flows.actionInput.todos.item.delete.item.hint": "شناسهٔ کار از فهرست کارها.",
@@ -6046,14 +7468,18 @@ export default {
   "flows.actionInput.todos.item.follow.message.hint": "پیام حاوی کارت کار برای بازگشت در صورت نبود منبع دیگر.",
   "flows.actionInput.todos.item.get.item.hint": "شناسهٔ کار از فهرست کارها.",
   "flows.actionInput.todos.item.get.timeZone.hint": "منطقهٔ زمانی تشخیص تأخیر.",
-  "flows.actionInput.todos.item.list.from.hint": "همراه پایان بازه، فقط کارهای برنامه‌ریزی‌شده یا سررسیدشونده از این لحظه.",
-  "flows.actionInput.todos.item.list.ids.hint": "حداکثر ۱۰۰۰ کار مجاز را با شناسه بخوانید. فقط منطقه زمانی را می‌توان همراه آن تعیین کرد.",
+  "flows.actionInput.todos.item.list.from.hint":
+    "همراه پایان بازه، فقط کارهای برنامه‌ریزی‌شده یا سررسیدشونده از این لحظه.",
+  "flows.actionInput.todos.item.list.ids.hint":
+    "حداکثر ۱۰۰۰ کار مجاز را با شناسه بخوانید. فقط منطقه زمانی را می‌توان همراه آن تعیین کرد.",
   "flows.actionInput.todos.item.list.ids.itemHint": "شناسه کار را وارد کنید.",
   "flows.actionInput.todos.item.list.list.hint": "فقط کارهای این فهرست.",
   "flows.actionInput.todos.item.list.starred.hint": "بله فقط موارد ستاره‌دار و خیر فقط موارد بدون ستاره را نشان می‌دهد.",
   "flows.actionInput.todos.item.list.timeZone.hint": "منطقهٔ زمانی امروز، تأخیر و سررسید. پیش‌فرض منطقهٔ شماست.",
-  "flows.actionInput.todos.item.list.to.hint": "همراه آغاز بازه، فقط کارهای برنامه‌ریزی‌شده یا سررسیدشونده پیش از این لحظه.",
-  "flows.actionInput.todos.item.list.view.hint": "پیش‌فرض همهٔ کارهای ردنشده. بر پایهٔ تأیید، تاریخ، واگذاری، اشتراک، ستاره یا تکمیل فیلتر کنید.",
+  "flows.actionInput.todos.item.list.to.hint":
+    "همراه آغاز بازه، فقط کارهای برنامه‌ریزی‌شده یا سررسیدشونده پیش از این لحظه.",
+  "flows.actionInput.todos.item.list.view.hint":
+    "پیش‌فرض همهٔ کارهای ردنشده. بر پایهٔ تأیید، تاریخ، واگذاری، اشتراک، ستاره یا تکمیل فیلتر کنید.",
   "flows.actionInput.todos.item.list.view.option.assigned": "واگذارشده به من",
   "flows.actionInput.todos.item.list.view.option.open": "باز",
   "flows.actionInput.todos.item.list.view.option.pending": "در انتظار تأیید",
@@ -6061,22 +7487,29 @@ export default {
   "flows.actionInput.todos.item.list.view.option.undated": "بدون تاریخ",
   "flows.actionInput.todos.item.list.view.option.upcoming": "پیش رو",
   "flows.actionInput.todos.item.reopen.item.hint": "شناسهٔ کار از فهرست کارها.",
-  "flows.actionInput.todos.item.review.expectedVersion.hint": "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
+  "flows.actionInput.todos.item.review.expectedVersion.hint":
+    "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
   "flows.actionInput.todos.item.review.feedback.hint": "جزئیات کار را اضافه کنید.",
   "flows.actionInput.todos.item.review.item.hint": "شناسهٔ کار از فهرست کارها.",
   "flows.actionInput.todos.item.schedule.end.hint": "زمان پایان باید بعد از شروع باشد.",
-  "flows.actionInput.todos.item.schedule.expectedVersion.hint": "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
+  "flows.actionInput.todos.item.schedule.expectedVersion.hint":
+    "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
   "flows.actionInput.todos.item.schedule.item.hint": "شناسهٔ کار از فهرست کارها.",
-  "flows.actionInput.todos.item.schedule.onlyIfFree.hint": "نخستین بازهٔ پیشنهادی را فقط برای کار باز و برنامه‌ریزی‌نشدهٔ خود در صورت آزاد بودن در ساعات کاری بپذیرید. expectedVersion لازم است.",
+  "flows.actionInput.todos.item.schedule.onlyIfFree.hint":
+    "نخستین بازهٔ پیشنهادی را فقط برای کار باز و برنامه‌ریزی‌نشدهٔ خود در صورت آزاد بودن در ساعات کاری بپذیرید. expectedVersion لازم است.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.label": "زمان‌بندی فقط در صورت آزاد بودن بازه",
   "flows.actionInput.todos.item.schedule.start.hint": "زمان شروع محلی، مانند 2026-11-26T14:00.",
   "flows.actionInput.todos.item.schedule.timeZone.hint": "منطقهٔ زمانی آغاز و پایان. پیش‌فرض منطقهٔ شماست.",
-  "flows.actionInput.todos.item.unschedule.expectedVersion.hint": "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
+  "flows.actionInput.todos.item.unschedule.expectedVersion.hint":
+    "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
   "flows.actionInput.todos.item.unschedule.item.hint": "شناسهٔ کار از فهرست کارها.",
   "flows.actionInput.todos.item.update.busy.hint": "بازهٔ برنامه به‌صورت مشغول علامت بخورد.",
-  "flows.actionInput.todos.item.update.due.hint": "تاریخ ثابت یا تاریخ و ساعت محلی مانند 2026-11-27T17:00. برای حذف مهلت null وارد کنید.",
-  "flows.actionInput.todos.item.update.dueTimeZone.hint": "پیش‌فرض منطقهٔ زمانی شماست. برای تاریخ بدون ساعت خالی بگذارید.",
-  "flows.actionInput.todos.item.update.expectedVersion.hint": "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
+  "flows.actionInput.todos.item.update.due.hint":
+    "تاریخ ثابت یا تاریخ و ساعت محلی مانند 2026-11-27T17:00. برای حذف مهلت null وارد کنید.",
+  "flows.actionInput.todos.item.update.dueTimeZone.hint":
+    "پیش‌فرض منطقهٔ زمانی شماست. برای تاریخ بدون ساعت خالی بگذارید.",
+  "flows.actionInput.todos.item.update.expectedVersion.hint":
+    "آخرین نسخهٔ خوانده‌شده. اگر نسخهٔ جدیدتری باشد تغییر رد می‌شود. برای رد شدن از بررسی خالی بگذارید.",
   "flows.actionInput.todos.item.update.item.hint": "شناسهٔ کار از فهرست کارها.",
   "flows.actionInput.todos.item.update.list.hint": "همراه گام‌ها به فهرست دیگری که مجوز نوشتن دارید منتقل کنید.",
   "flows.actionInput.todos.item.update.membersCanEdit.hint": "فقط مالک می‌تواند به اعضای مرتبط اجازهٔ ویرایش بدهد.",
@@ -6085,7 +7518,8 @@ export default {
   "flows.actionInput.todos.item.update.position.hint": "ترتیب در فهرست یا کار والد، مقدار کمتر در ابتدا.",
   "flows.actionInput.todos.item.update.position.label": "مقدار مرتب‌سازی",
   "flows.actionInput.todos.item.update.related.hint": "همهٔ اعضای مرتبط را وارد کنید. اعضای تازه اعلان می‌گیرند.",
-  "flows.actionInput.todos.item.update.repeat.hint": "قاعدهٔ RRULE از سررسید با پایان UNTIL یا COUNT. برای توقف تکرار null وارد کنید.",
+  "flows.actionInput.todos.item.update.repeat.hint":
+    "قاعدهٔ RRULE از سررسید با پایان UNTIL یا COUNT. برای توقف تکرار null وارد کنید.",
   "flows.actionInput.todos.item.update.starred.hint": "افزودن یا برداشتن ستاره.",
   "flows.actionInput.todos.item.update.title.hint": "کار را در یک خط شرح دهید.",
   "flows.actionInput.todos.list.access.list.hint": "شناسهٔ فهرست از فهرست‌های کارها.",
@@ -6096,10 +7530,12 @@ export default {
   "flows.actionInput.todos.list.unshare.list.hint": "شناسهٔ فهرست از فهرست‌های کارها.",
   "flows.actionInput.todos.list.unshare.subject.hint": "شناسهٔ کاربر، گروه یا گفتگو. دسترسی گفتگو با عضویت تغییر می‌کند.",
   "flows.actionInput.todos.list.update.list.hint": "شناسهٔ فهرست از فهرست‌های کارها.",
-  "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint": "دادن دسترسی مشاهده به اعضای فعال سازمان که به جلسه دعوت شده‌اند.",
+  "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
+    "دادن دسترسی مشاهده به اعضای فعال سازمان که به جلسه دعوت شده‌اند.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint": "نسخهٔ تنظیم شخصی هنگام خواندن، در صورت نبود 0.",
   "flows.actionInput.translation.automatic.set.value.hint": "روشن یا خاموش. null پیش‌فرض سازمان را اعمال می‌کند.",
-  "flows.actionInput.translation.document.create.callback.hint": "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
+  "flows.actionInput.translation.document.create.callback.hint":
+    "با تکمیل، شکست یا لغو کار، یک اعلان امضاشده به این نشانی HTTPS ارسال می‌شود. کلید امضا فقط یک‌بار بازگردانده می‌شود.",
   "flows.actionInput.translation.document.create.folder.hint": "پیش‌فرض پوشهٔ مبدأ است. برای «درایو من» null وارد کنید.",
   "flows.actionInput.translation.document.create.from.hint": "برای تشخیص خودکار زبان مبدأ خالی بگذارید.",
   "flows.actionInput.translation.document.create.from.label": "زبان مبدأ",
@@ -6114,16 +7550,22 @@ export default {
   "flows.actionInput.translation.message.translate.from.label": "زبان مبدأ",
   "flows.actionInput.translation.message.translate.glossary.hint": "واژه‌نامهٔ سازمان برای این جفت‌زبان را انتخاب کنید.",
   "flows.actionInput.translation.message.translate.message.hint": "یک پیام یا یک فهرست پیام وارد کنید.",
-  "flows.actionInput.translation.message.translate.messages.hint": "ترجمهٔ خودکار چند پیام از یک گفتگو. هم‌زمان پیام تکی وارد نکنید.",
+  "flows.actionInput.translation.message.translate.messages.hint":
+    "ترجمهٔ خودکار چند پیام از یک گفتگو. هم‌زمان پیام تکی وارد نکنید.",
   "flows.actionInput.translation.message.translate.to.hint": "برچسب زبان BCP 47 مانند fr، pt-BR یا zh-Hant.",
   "flows.actionInput.translation.message.translate.to.label": "زبان مقصد",
-  "flows.actionInput.translation.status.get.conversation.hint": "برای بررسی مجوز ترجمهٔ پیام‌ها گفتگویی را که می‌توانید بخوانید انتخاب کنید.",
-  "flows.actionInput.workbench.activity.list.from.hint": "زمان آغاز با احتساب خود آن لحظه، بر حسب میلی‌ثانیه از مبدأ Unix.",
+  "flows.actionInput.translation.status.get.conversation.hint":
+    "برای بررسی مجوز ترجمهٔ پیام‌ها گفتگویی را که می‌توانید بخوانید انتخاب کنید.",
+  "flows.actionInput.workbench.activity.list.from.hint":
+    "زمان آغاز با احتساب خود آن لحظه، بر حسب میلی‌ثانیه از مبدأ Unix.",
   "flows.actionInput.workbench.activity.list.sources.option.approvals": "تأییدها",
   "flows.actionInput.workbench.activity.list.sources.option.tasks": "کارها",
-  "flows.actionInput.workbench.activity.list.to.hint": "زمان پایان بدون احتساب آن لحظه، بر حسب میلی‌ثانیه از مبدأ Unix. بخش فراتر از دوره نگهداری سازمان حذف و داده‌ها ناقص علامت‌گذاری می‌شوند.",
-  "flows.actionInput.workbench.activity.summary.end.hint": "روز پس از آخرین روز. برای هفته‌ای که از 2026-11-30 آغاز می‌شود، 2026-12-07 را وارد کنید.",
-  "flows.actionInput.workbench.activity.summary.sources.hint": "آنچه در خلاصه می‌آید. اگر خالی بماند، همه را در بر می‌گیرد.",
+  "flows.actionInput.workbench.activity.list.to.hint":
+    "زمان پایان بدون احتساب آن لحظه، بر حسب میلی‌ثانیه از مبدأ Unix. بخش فراتر از دوره نگهداری سازمان حذف و داده‌ها ناقص علامت‌گذاری می‌شوند.",
+  "flows.actionInput.workbench.activity.summary.end.hint":
+    "روز پس از آخرین روز. برای هفته‌ای که از 2026-11-30 آغاز می‌شود، 2026-12-07 را وارد کنید.",
+  "flows.actionInput.workbench.activity.summary.sources.hint":
+    "آنچه در خلاصه می‌آید. اگر خالی بماند، همه را در بر می‌گیرد.",
   "flows.actionInput.workbench.activity.summary.sources.option.approvals": "تأییدها",
   "flows.actionInput.workbench.activity.summary.sources.option.tasks": "کارها",
   "flows.actionInput.workbench.activity.summary.start.hint": "روز نخست در منطقهٔ زمانی شما، مانند 2026-11-30.",
@@ -6134,18 +7576,22 @@ export default {
   "flows.actionInput.workspace.event.list.after.hint": "ادامه پس از شناسهٔ آخرین رویداد خوانده‌شده.",
   "flows.actionInput.workspace.event.list.after.label": "نقطهٔ آغاز خواندن",
   "flows.actionInput.workspace.event.list.limit.label": "حداکثر تعداد نتایج",
-  "flows.actionInput.workspace.event.list.newestFirst.hint": "از جدیدترین رویدادها شروع کنید و هنگام تغییر صفحه ترتیب را نگه دارید.",
+  "flows.actionInput.workspace.event.list.newestFirst.hint":
+    "از جدیدترین رویدادها شروع کنید و هنگام تغییر صفحه ترتیب را نگه دارید.",
   "flows.actionInput.workspace.event.list.newestFirst.label": "ابتدا تازه‌ترین رویدادها",
   "flows.actionInput.workspace.event.list.subscription.hint": "فقط رویدادهای این اشتراک.",
   "flows.actionInput.workspace.event.list.subscription.label": "شناسهٔ اشتراک",
-  "flows.actionInput.workspace.event.list.types.hint": "یک رویداد، همهٔ رویدادهای یک ماژول یا همهٔ رویدادها را انتخاب کنید.",
+  "flows.actionInput.workspace.event.list.types.hint":
+    "یک رویداد، همهٔ رویدادهای یک ماژول یا همهٔ رویدادها را انتخاب کنید.",
   "flows.actionInput.workspace.event.list.types.label": "انواع رویداد",
   "flows.actionInput.workspace.request.cancel.id.label": "شناسهٔ درخواست",
   "flows.actionInput.workspace.request.get.id.label": "شناسهٔ درخواست",
-  "flows.actionInput.workspace.request.list.inPlace.hint": "در انتظار تصمیم شما فقط درخواست‌های نیازمند بررسی در مبدأ نشان داده می‌شوند. این موارد در فهرست عمومی تأییدها نیستند.",
+  "flows.actionInput.workspace.request.list.inPlace.hint":
+    "در انتظار تصمیم شما فقط درخواست‌های نیازمند بررسی در مبدأ نشان داده می‌شوند. این موارد در فهرست عمومی تأییدها نیستند.",
   "flows.actionInput.workspace.request.list.inPlace.label": "نمایش فقط درخواست‌های نیازمند تأیید در مبدأ",
   "flows.actionInput.workspace.request.list.limit.label": "حداکثر تعداد نتایج",
-  "flows.actionInput.workspace.request.list.role.hint": "درخواست‌های ارسالی شما، منتظر تصمیم شما یا رسیدگی‌شده به دست شما.",
+  "flows.actionInput.workspace.request.list.role.hint":
+    "درخواست‌های ارسالی شما، منتظر تصمیم شما یا رسیدگی‌شده به دست شما.",
   "flows.actionInput.workspace.request.list.role.label": "دامنه",
   "flows.actionInput.workspace.request.list.role.option.asker": "درخواست‌های من",
   "flows.actionInput.workspace.request.list.role.option.decided": "رسیدگی‌شده توسط من",
@@ -6153,28 +7599,34 @@ export default {
   "flows.actionInput.workspace.request.list.states.label": "وضعیت درخواست‌ها",
   "flows.actionInput.workspace.startpage.set.groupId.hint": "شناسهٔ گروه مقصد هنگام تنظیم صفحهٔ آغازین گروه.",
   "flows.actionInput.workspace.startpage.set.groupId.label": "شناسه گروه",
-  "flows.actionInput.workspace.startpage.set.groupOrder.hint": "همهٔ شناسه‌های گروه را از بالاترین اولویت به پایین فهرست کنید.",
+  "flows.actionInput.workspace.startpage.set.groupOrder.hint":
+    "همهٔ شناسه‌های گروه را از بالاترین اولویت به پایین فهرست کنید.",
   "flows.actionInput.workspace.startpage.set.groupOrder.label": "ترتیب گروه‌ها",
   "flows.actionInput.workspace.startpage.set.order.hint": "از 0 شروع می‌شود. مقدار کمتر اولویت بیشتری دارد.",
   "flows.actionInput.workspace.startpage.set.order.label": "ترتیب اولویت",
-  "flows.actionInput.workspace.startpage.set.personalAllowed.hint": "در سطح سازمان به اعضا اجازه دهید صفحهٔ آغازین خود را تعیین کنند.",
+  "flows.actionInput.workspace.startpage.set.personalAllowed.hint":
+    "در سطح سازمان به اعضا اجازه دهید صفحهٔ آغازین خود را تعیین کنند.",
   "flows.actionInput.workspace.startpage.set.personalAllowed.label": "اجازهٔ تنظیمات شخصی",
   "flows.actionInput.workspace.startpage.set.scope.hint": "سطح تغییر صفحهٔ آغازین را انتخاب کنید (سازمان، گروه یا فرد).",
   "flows.actionInput.workspace.startpage.set.scope.label": "دامنه",
   "flows.actionInput.workspace.startpage.set.scope.option.group": "گروه",
   "flows.actionInput.workspace.startpage.set.scope.option.organization": "سازمان",
   "flows.actionInput.workspace.startpage.set.scope.option.personal": "شخصی",
-  "flows.actionInput.workspace.startpage.set.target.hint": "شناسهٔ برنامه. null مقدار را پاک و تنظیم بالاتر را اعمال می‌کند.",
+  "flows.actionInput.workspace.startpage.set.target.hint":
+    "شناسهٔ برنامه. null مقدار را پاک و تنظیم بالاتر را اعمال می‌کند.",
   "flows.actionInput.workspace.startpage.set.target.label": "برنامهٔ آغازین",
-  "flows.actionInput.workspace.subscription.create.address.hint": "نشانی HTTPS در دسترس سرور. نشانی داخلی باید در محیط استقرار مجاز باشد.",
+  "flows.actionInput.workspace.subscription.create.address.hint":
+    "نشانی HTTPS در دسترس سرور. نشانی داخلی باید در محیط استقرار مجاز باشد.",
   "flows.actionInput.workspace.subscription.create.address.label": "نشانی دریافت",
   "flows.actionInput.workspace.subscription.create.description.hint": "هدف اشتراک را برای تیم شرح دهید.",
   "flows.actionInput.workspace.subscription.create.description.label": "شرح اشتراک",
-  "flows.actionInput.workspace.subscription.create.resource.hint": "فقط رویدادهای مرتبط با منبع مشخص، مانند ایجاد فایل در پوشه.",
+  "flows.actionInput.workspace.subscription.create.resource.hint":
+    "فقط رویدادهای مرتبط با منبع مشخص، مانند ایجاد فایل در پوشه.",
   "flows.actionInput.workspace.subscription.create.resource.id.label": "شناسهٔ منبع",
   "flows.actionInput.workspace.subscription.create.resource.label": "منبع مرتبط",
   "flows.actionInput.workspace.subscription.create.resource.type.label": "نوع منبع",
-  "flows.actionInput.workspace.subscription.create.types.hint": "یک رویداد، همهٔ رویدادهای یک ماژول یا همهٔ رویدادها را انتخاب کنید.",
+  "flows.actionInput.workspace.subscription.create.types.hint":
+    "یک رویداد، همهٔ رویدادهای یک ماژول یا همهٔ رویدادها را انتخاب کنید.",
   "flows.actionInput.workspace.subscription.create.types.label": "انواع رویداد",
   "flows.actionInput.workspace.subscription.delete.id.label": "شناسه اشتراک",
   "flows.actionInput.workspace.subscription.get.id.label": "شناسه اشتراک",
@@ -6189,18 +7641,22 @@ export default {
   "flows.actionInput.workspace.subscription.list.state.option.ended": "پایان یافت",
   "flows.actionInput.workspace.subscription.list.state.option.paused": "متوقف موقت",
   "flows.actionInput.workspace.subscription.rotate.id.label": "شناسه اشتراک",
-  "flows.actionInput.workspace.subscription.test.callback.hint": "در پایان کار یک اعلان امضاشده به این نشانی HTTPS فرستاده می‌شود. کلید امضا فقط یک بار بازگردانده می‌شود.",
+  "flows.actionInput.workspace.subscription.test.callback.hint":
+    "در پایان کار یک اعلان امضاشده به این نشانی HTTPS فرستاده می‌شود. کلید امضا فقط یک بار بازگردانده می‌شود.",
   "flows.actionInput.workspace.subscription.test.callback.label": "نشانی فراخوانی برگشتی",
   "flows.actionInput.workspace.subscription.test.id.label": "شناسه اشتراک",
-  "flows.actionInput.workspace.subscription.update.address.hint": "نشانی HTTPS در دسترس سرور. نشانی داخلی باید در محیط استقرار مجاز باشد.",
+  "flows.actionInput.workspace.subscription.update.address.hint":
+    "نشانی HTTPS در دسترس سرور. نشانی داخلی باید در محیط استقرار مجاز باشد.",
   "flows.actionInput.workspace.subscription.update.address.label": "نشانی دریافت",
   "flows.actionInput.workspace.subscription.update.description.label": "شرح اشتراک",
   "flows.actionInput.workspace.subscription.update.id.label": "شناسه اشتراک",
-  "flows.actionInput.workspace.subscription.update.resource.hint": "فقط رویدادهای مرتبط با منبع مشخص، مانند ایجاد فایل در پوشه.",
+  "flows.actionInput.workspace.subscription.update.resource.hint":
+    "فقط رویدادهای مرتبط با منبع مشخص، مانند ایجاد فایل در پوشه.",
   "flows.actionInput.workspace.subscription.update.resource.label": "منبع مرتبط",
   "flows.actionInput.workspace.subscription.update.state.label": "وضعیت اشتراک",
   "flows.actionInput.workspace.subscription.update.state.option.active": "فعال",
   "flows.actionInput.workspace.subscription.update.state.option.paused": "متوقف موقت",
-  "flows.actionInput.workspace.subscription.update.types.hint": "یک رویداد، همهٔ رویدادهای یک ماژول یا همهٔ رویدادها را انتخاب کنید.",
-  "flows.actionInput.workspace.subscription.update.types.label": "انواع رویداد"
+  "flows.actionInput.workspace.subscription.update.types.hint":
+    "یک رویداد، همهٔ رویدادهای یک ماژول یا همهٔ رویدادها را انتخاب کنید.",
+  "flows.actionInput.workspace.subscription.update.types.label": "انواع رویداد",
 };

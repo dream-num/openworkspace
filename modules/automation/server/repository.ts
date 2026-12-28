@@ -1,30 +1,72 @@
-import type { FlowDocument, FlowRunError, FlowRunState, FlowRunStep, FlowSchedule } from "@open-workspace/automation-contracts";
 import type {
-  ApprovalState, ConnectionApproval, ConnectionData, ConnectionHealth, ConnectionLimits, ConnectionOperation, ConnectionProof, ConnectionUsers,
+  FlowDocument,
+  FlowRunError,
+  FlowRunState,
+  FlowRunStep,
+  FlowSchedule,
+  FlowStepWait,
+} from "@open-workspace/automation-contracts";
+import type {
+  ApprovalState,
+  ConnectionApproval,
+  ConnectionData,
+  ConnectionHealth,
+  ConnectionLimits,
+  ConnectionOperation,
+  ConnectionProof,
+  ConnectionUsers,
 } from "@open-workspace/automation-contracts/connections";
-import type { FlowStepWait } from "@open-workspace/automation-contracts";
 import type {
-  AgentCard, CardReview, ConnectionUses, ConnectorAudience, ConnectorConnectionState, ConnectorData, ConnectorHealth, ConnectorKind, ConnectorOperation, ConnectorSignIn, OrganizationUsers,
+  AgentCard,
+  CardReview,
+  ConnectionUses,
+  ConnectorAudience,
+  ConnectorConnectionState,
+  ConnectorData,
+  ConnectorHealth,
+  ConnectorKind,
+  ConnectorOperation,
+  ConnectorSignIn,
+  OrganizationUsers,
 } from "@open-workspace/automation-contracts/connectors";
-import type {
-  CodeConnectorConfig, CrmConnectorConfig, OutboundWorkspaceContentMode, OutsideConnectionCategory,
-} from "@open-workspace/core/outside-connections";
 import {
-  DEFAULT_RUN_DETAILS_RETENTION_DAYS, RUN_DETAILS_RETENTION_DAYS,
-  type AllowedRunWindow, type CallerBindingTarget, type DataConnectionAccessMode, type DataConnectionConfig, type DataConnectionKind, type DataConnectionLayer,
-  type DataNodeAccessMode, type DataNodeGrantSubjectKind, type DataNodeKind, type DataNodeParameterField, type DataNodeSpec, type DataSyncColumnSchema,
-  type FileSyncFreshnessStatus, type SchemaDriftDiff,
+  DEFAULT_RUN_DETAILS_RETENTION_DAYS,
+  RUN_DETAILS_RETENTION_DAYS,
 } from "@open-workspace/automation-contracts/data-sync";
 import type {
-  IncomingWebhookHmacMode, IncomingWebhookRunAsKind, ProviderHmacConfig,
-} from "@open-workspace/automation-contracts/incoming-webhooks";
-import type { ConfigurationService } from "@open-workspace/server-core/config/service";
+  AllowedRunWindow,
+  CallerBindingTarget,
+  DataConnectionAccessMode,
+  DataConnectionConfig,
+  DataConnectionKind,
+  DataConnectionLayer,
+  DataNodeAccessMode,
+  DataNodeGrantSubjectKind,
+  DataNodeKind,
+  DataNodeParameterField,
+  DataNodeSpec,
+  DataSyncColumnSchema,
+  FileSyncFreshnessStatus,
+  SchemaDriftDiff,
+} from "@open-workspace/automation-contracts/data-sync";
 import type { FlowStepAwait } from "@open-workspace/automation-contracts/durable";
+import type {
+  IncomingWebhookHmacMode,
+  IncomingWebhookRunAsKind,
+  ProviderHmacConfig,
+} from "@open-workspace/automation-contracts/incoming-webhooks";
 import type { FlowAgentStarter, FlowJudgmentView } from "@open-workspace/automation-contracts/judgment";
 import type { TableTarget } from "@open-workspace/automation-contracts/tables";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { AnswerKept, MentionTask } from "@open-workspace/core/mention-task";
+import type {
+  CodeConnectorConfig,
+  CrmConnectorConfig,
+  OutboundWorkspaceContentMode,
+  OutsideConnectionCategory,
+} from "@open-workspace/core/outside-connections";
 import type { ResourceRef } from "@open-workspace/core/resource";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { token } from "@open-workspace/server-core/module";
 
 /*
@@ -92,7 +134,13 @@ export interface DocumentFlow {
   /** The enabling event’s private outbox sequence. Only later committed events qualify. */
   personalActivation?: string;
   /** An organization's flow: the administrator who had it run as a service account, and when (F3). */
-  service?: { by: { id: string; name: string }; at: number; taskOwner?: string; taskOwnerVersion?: number; reviewActivation?: string };
+  service?: {
+    by: { id: string; name: string };
+    at: number;
+    taskOwner?: string;
+    taskOwnerVersion?: number;
+    reviewActivation?: string;
+  };
   /** The event type the active revision starts on, so that an event finds its flows at once. */
   starterEvent?: string;
   paused?: { reason: string; at: number; by?: string };
@@ -123,7 +171,11 @@ export interface FlowRevisionRecord {
 }
 
 /** Whom a run runs as: a person, or a service account of the organization for an organization's flow (F3). */
-export interface RunActor { id: string; name: string; kind?: "person" | "agent" | "service" | "system" }
+export interface RunActor {
+  id: string;
+  name: string;
+  kind?: "person" | "agent" | "service" | "system";
+}
 
 /** One run of a flow kept as a file. Its state is its own: a run waits, fails and is resumed apart from its tasks. */
 export interface DocumentRun {
@@ -441,7 +493,14 @@ export interface AgentWatch {
   version: number;
 }
 
-export interface RunFilter { flow?: string; state?: FlowRunState; after?: number; before?: number; actor?: string; limit: number }
+export interface RunFilter {
+  flow?: string;
+  state?: FlowRunState;
+  after?: number;
+  before?: number;
+  actor?: string;
+  limit: number;
+}
 
 /** The mention and the progress needed to resume its conversation with the agent after a worker restarts. */
 export type StoredMentionTask = MentionTask & {
@@ -487,8 +546,14 @@ export type StoredMentionTask = MentionTask & {
 
 export interface AutomationRepository {
   /** Candidate types only. The ordinary lookup still checks the flow, filters and current access. */
-  eventInterests?(workspace: string, types: readonly string[]): Promise<{
-    flows: Set<string>; documents: Set<string>; waits: Set<string>; watches: boolean;
+  eventInterests?(
+    workspace: string,
+    types: readonly string[],
+  ): Promise<{
+    flows: Set<string>;
+    documents: Set<string>;
+    waits: Set<string>;
+    watches: boolean;
   }>;
   /** Only the selected flow revision can participate in the originating rule's commit. */
   withTransactionReads?<T>(read: () => Promise<T>): Promise<T>;
@@ -557,7 +622,13 @@ export interface AutomationRepository {
   putConnectorLink(link: ConnectorLink, expectedVersion?: number): Promise<boolean>;
   removeConnectorLink(workspace: string, id: string): Promise<void>;
   /** Records one call against an outside connection for (department, YYYY-MM) and returns the new monthly total across departments (V.6). */
-  recordConnectionUsage(workspace: string, connectionId: string, departmentId: string, month: string, at: number): Promise<number>;
+  recordConnectionUsage(
+    workspace: string,
+    connectionId: string,
+    departmentId: string,
+    month: string,
+    at: number,
+  ): Promise<number>;
   /**
    * Atomically checks whether the connection's monthly call total is strictly below `limit` (when positive) and,
    * if allowed, increments `(workspace, connectionId, departmentId, month)` in one transaction (V.6).
@@ -575,7 +646,10 @@ export interface AutomationRepository {
   /** Aggregated usage rows for one month, optionally filtered to one connection (V.6, S.1). */
   connectionUsage(workspace: string, filter: { month: string; connectionId?: string }): Promise<ConnectionUsageRow[]>;
   /** An organization's approvals, newest first. */
-  approvals(workspace: string, filter?: { state?: ApprovalState; connection?: string; flow?: string }): Promise<Approval[]>;
+  approvals(
+    workspace: string,
+    filter?: { state?: ApprovalState; connection?: string; flow?: string },
+  ): Promise<Approval[]>;
   approval(workspace: string, id: string): Promise<Approval | undefined>;
   /** The approval of a flow's use of a connection in one scope, if it was ever asked for. */
   approvalFor(workspace: string, connection: string, flow: string, scope: string): Promise<Approval | undefined>;
@@ -599,9 +673,27 @@ export interface AutomationRepository {
   waitOf(run: string, step: string): Promise<RunWait | undefined>;
   wait(workspace: string, id: string): Promise<RunWait | undefined>;
   /** Reviewer pages include run state and flow name. Announcements still need a live task-owner check. */
-  waits(workspace: string, filter: { reviewer?: string; kind?: RunWait["kind"]; state?: RunWait["state"]; eventType?: string; run?: string; flow?: string; before?: { at: number; id: string }; limit: number }): Promise<(RunWait & { inbox?: { waiting: boolean; name?: string } })[]>;
+  waits(
+    workspace: string,
+    filter: {
+      reviewer?: string;
+      kind?: RunWait["kind"];
+      state?: RunWait["state"];
+      eventType?: string;
+      run?: string;
+      flow?: string;
+      before?: { at: number; id: string };
+      limit: number;
+    },
+  ): Promise<(RunWait & { inbox?: { waiting: boolean; name?: string } })[]>;
   /** Ends a wait that is still pending: answers whether this call ended it. Two answers at once end it once. */
-  settleWait(id: string, state: "received" | "expired" | "cancelled", at: number, body?: unknown, by?: { id: string; name: string; agent?: { id: string; name: string } }): Promise<boolean>;
+  settleWait(
+    id: string,
+    state: "received" | "expired" | "cancelled",
+    at: number,
+    body?: unknown,
+    by?: { id: string; name: string; agent?: { id: string; name: string } },
+  ): Promise<boolean>;
   cancelRequestWaits(workspace: string, run: string, at: number): Promise<void>;
 
   /** What a flow that starts on a table has seen of it (F4). */
@@ -614,7 +706,12 @@ export interface AutomationRepository {
    * Moves a watch on from the version it was read at: answers whether this call moved it. Two reads of the same
    * change at once move it once.
    */
-  advanceTableWatch(workspace: string, flow: string, version: number, change: { seen: number; added: number; checkedAt: number }): Promise<boolean>;
+  advanceTableWatch(
+    workspace: string,
+    flow: string,
+    version: number,
+    change: { seen: number; added: number; checkedAt: number },
+  ): Promise<boolean>;
   removeTableWatch(workspace: string, flow: string): Promise<void>;
 
   /** A flow that starts on its agent's judgment (WA4). */
@@ -648,13 +745,19 @@ export interface AutomationRepository {
   runs(workspace: string, filter: { flow?: string; limit: number }): Promise<FlowRun[]>;
 
   // BP52 Data Sync in Flows (migration 585)
-  dataConnections(workspace: string, filter?: { layer?: DataConnectionLayer; ownerUserId?: string; departmentId?: string }): Promise<StoredDataConnection[]>;
+  dataConnections(
+    workspace: string,
+    filter?: { layer?: DataConnectionLayer; ownerUserId?: string; departmentId?: string },
+  ): Promise<StoredDataConnection[]>;
   dataConnection(workspace: string, id: string): Promise<StoredDataConnection | undefined>;
   putDataConnection(connection: StoredDataConnection, expectedVersion?: number): Promise<boolean>;
   recordDataConnectionUsage(workspace: string, id: string, at: number): Promise<void>;
   removeDataConnection(workspace: string, id: string): Promise<boolean>;
 
-  dataNodes(workspace: string, filter?: { connectionId?: string; layer?: "organization" | "department"; departmentId?: string }): Promise<StoredDataNode[]>;
+  dataNodes(
+    workspace: string,
+    filter?: { connectionId?: string; layer?: "organization" | "department"; departmentId?: string },
+  ): Promise<StoredDataNode[]>;
   dataNode(workspace: string, id: string): Promise<StoredDataNode | undefined>;
   putDataNode(node: StoredDataNode): Promise<void>;
   removeDataNode(workspace: string, id: string): Promise<boolean>;
@@ -663,7 +766,10 @@ export interface AutomationRepository {
   dataNodeVersion(workspace: string, nodeId: string, version: number): Promise<StoredDataNodeVersion | undefined>;
   putDataNodeVersion(record: StoredDataNodeVersion): Promise<void>;
 
-  dataNodeGrants(workspace: string, filter?: { nodeId?: string; subjectKind?: DataNodeGrantSubjectKind; subjectId?: string }): Promise<StoredDataNodeGrant[]>;
+  dataNodeGrants(
+    workspace: string,
+    filter?: { nodeId?: string; subjectKind?: DataNodeGrantSubjectKind; subjectId?: string },
+  ): Promise<StoredDataNodeGrant[]>;
   dataNodeGrant(workspace: string, id: string): Promise<StoredDataNodeGrant | undefined>;
   putDataNodeGrant(grant: StoredDataNodeGrant): Promise<void>;
   /** Atomically revokes `grantId` and every downstream grant descended via `parentGrantId`, returning all revoked grant ids. */
@@ -691,7 +797,13 @@ export interface AutomationRepository {
   removeIncomingWebhook(workspace: string, id: string): Promise<boolean>;
   removeIncomingWebhooksForFlow(workspace: string, flowId: string): Promise<StoredIncomingWebhook[]>;
   /** Atomically claims a replay id for a webhook; returns true if newly recorded, false if already seen (replay). */
-  claimIncomingWebhookReplay(workspace: string, webhookId: string, replayId: string, receivedAt: number, expiresAt: number): Promise<boolean>;
+  claimIncomingWebhookReplay(
+    workspace: string,
+    webhookId: string,
+    replayId: string,
+    receivedAt: number,
+    expiresAt: number,
+  ): Promise<boolean>;
   /** Prunes expired replay deduplication rows whose `expiresAt <= cutoffAt`. */
   pruneIncomingWebhookReplays(cutoffAt: number): Promise<number>;
 
@@ -840,25 +952,38 @@ export interface StoredIncomingWebhook {
   lastTriggeredAt?: number;
 }
 
-export const AUTOMATION_REPOSITORY = token<AutomationRepository>("automation.repository", "where flows and their runs are kept");
+export const AUTOMATION_REPOSITORY = token<AutomationRepository>(
+  "automation.repository",
+  "where flows and their runs are kept",
+);
 
 export const remoteMentionConflict = "The outside agent returned a task already bound to another mention.";
 
 /** Rows written before exclusive binding must establish ownership before exposing remote work. */
 export async function hasRemoteConflict(store: AutomationRepository, task: StoredMentionTask) {
-  return Boolean(task.remoteId && !task.remoteBound && await store.otherMentionOwnsRemote(task.workspace, task.connector, task.remoteId, task.id));
+  return Boolean(
+    task.remoteId &&
+    !task.remoteBound &&
+    (await store.otherMentionOwnsRemote(task.workspace, task.connector, task.remoteId, task.id)),
+  );
 }
 
 /**
  * Periodic worker sweep for BP52 Safeguard 2: enforces each organization's `automation.runDetailsRetentionDays`
  * (default 30 days) by pruning step inputs and sample outputs from finished runs past retention.
  */
-export async function purgeExpiredRunDetails(store: AutomationRepository, settings: ConfigurationService, now: number): Promise<number> {
+export async function purgeExpiredRunDetails(
+  store: AutomationRepository,
+  settings: ConfigurationService,
+  now: number,
+): Promise<number> {
   const workspaces = await store.workspacesWithDocumentRuns?.();
   if (!workspaces?.length) return 0;
   let total = 0;
   for (const organization of workspaces) {
-    const days = await settings.value<number>(RUN_DETAILS_RETENTION_DAYS, { organization }) ?? DEFAULT_RUN_DETAILS_RETENTION_DAYS;
+    const days =
+      (await settings.value<number>(RUN_DETAILS_RETENTION_DAYS, { organization })) ??
+      DEFAULT_RUN_DETAILS_RETENTION_DAYS;
     total += await store.pruneExpiredRunDetails(organization, now - days * 86_400_000);
   }
   return total;

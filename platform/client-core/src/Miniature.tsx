@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { kindById, type MiniatureProps } from "./apps";
+import { kindById } from "./apps";
+import type { MiniatureProps } from "./apps";
 import type { Kind } from "./model";
 import { File } from "./ui/icons";
 
@@ -7,9 +8,14 @@ import { File } from "./ui/icons";
 export function PlainMiniature({ kind, children }: { kind: Kind; children?: ReactNode }) {
   const known = kindById(kind);
   const Icon = known?.icon ?? File;
-  return <span className="ph-thumb" style={{ "--product": known?.color } as CSSProperties} aria-hidden>
-    <span className="ph-thumb-plain"><Icon size={48} filled/>{children}</span>
-  </span>;
+  return (
+    <span className="ph-thumb" style={{ "--product": known?.color } as CSSProperties} aria-hidden>
+      <span className="ph-thumb-plain">
+        <Icon size={48} filled />
+        {children}
+      </span>
+    </span>
+  );
 }
 
 /**
@@ -18,5 +24,5 @@ export function PlainMiniature({ kind, children }: { kind: Kind; children?: Reac
  */
 export function Miniature(props: MiniatureProps) {
   const Drawn = kindById(props.kind)?.Miniature;
-  return Drawn ? <Drawn {...props}/> : <PlainMiniature kind={props.kind}/>;
+  return Drawn ? <Drawn {...props} /> : <PlainMiniature kind={props.kind} />;
 }

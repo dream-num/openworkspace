@@ -7,7 +7,16 @@ import { WorkspaceError } from "@open-workspace/core/errors";
  * "12abc" is not a number, and nothing falls back silently to a default.
  */
 
-const truths = new Map([["true", true], ["1", true], ["yes", true], ["on", true], ["false", false], ["0", false], ["no", false], ["off", false]]);
+const truths = new Map([
+  ["true", true],
+  ["1", true],
+  ["yes", true],
+  ["on", true],
+  ["false", false],
+  ["0", false],
+  ["no", false],
+  ["off", false],
+]);
 
 export interface ServerConfigDefinition extends ConfigDefinition {
   /** A module's runtime validation and canonicalization after checking the declared type. */
@@ -41,17 +50,28 @@ export function fromText(definition: ServerConfigDefinition, raw: string): Confi
   switch (definition.type) {
     case "boolean": {
       const value = truths.get(text.toLowerCase());
-      if (value === undefined) throw new WorkspaceError("invalid_input", `${definition.key} is a switch: write true or false, not "${text}".`);
+      if (value === undefined)
+        throw new WorkspaceError("invalid_input", `${definition.key} is a switch: write true or false, not "${text}".`);
       return check(definition, value);
     }
     case "integer":
     case "number": {
       const pattern = definition.type === "integer" ? /^-?\d+$/ : /^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i;
-      if (!pattern.test(text)) throw new WorkspaceError("invalid_input", `${definition.key} is ${definition.type === "integer" ? "a whole number" : "a number"}, not "${text}".`);
+      if (!pattern.test(text))
+        throw new WorkspaceError(
+          "invalid_input",
+          `${definition.key} is ${definition.type === "integer" ? "a whole number" : "a number"}, not "${text}".`,
+        );
       return check(definition, Number(text));
     }
     case "list":
-      return check(definition, text.split(",").map((item) => item.trim()).filter(Boolean));
+      return check(
+        definition,
+        text
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean),
+      );
     default:
       return check(definition, text);
   }
@@ -64,7 +84,9 @@ export function check(definition: ServerConfigDefinition, raw: unknown): ConfigV
 }
 
 function checkType(definition: ServerConfigDefinition, value: unknown): ConfigValue {
-  const refuse = (what: string): never => { throw new WorkspaceError("invalid_input", `${definition.key} ${what}.`); };
+  const refuse = (what: string): never => {
+    throw new WorkspaceError("invalid_input", `${definition.key} ${what}.`);
+  };
   switch (definition.type) {
     case "boolean":
       if (typeof value !== "boolean") refuse("is a switch: true or false");
@@ -79,18 +101,25 @@ function checkType(definition: ServerConfigDefinition, value: unknown): ConfigVa
       return number;
     }
     case "list": {
-      if (!Array.isArray(value) || value.some((item) => typeof item !== "string" || !item.trim())) refuse("is a list of names");
+      if (!Array.isArray(value) || value.some((item) => typeof item !== "string" || !item.trim()))
+        refuse("is a list of names");
       const list = [...new Set((value as string[]).map((item) => item.trim()))];
-      if (definition.minimumItems !== undefined && list.length < definition.minimumItems) refuse(`needs at least ${definition.minimumItems} list entries`);
+      if (definition.minimumItems !== undefined && list.length < definition.minimumItems)
+        refuse(`needs at least ${definition.minimumItems} list entries`);
       return list;
     }
     case "enum":
-      if (typeof value !== "string" || !definition.options?.includes(value)) refuse(`is one of ${definition.options?.join(", ")}`);
+      if (typeof value !== "string" || !definition.options?.includes(value))
+        refuse(`is one of ${definition.options?.join(", ")}`);
       return value as string;
     case "url": {
       if (typeof value !== "string") refuse("is an address");
       let address: URL | undefined;
-      try { address = new URL(value as string); } catch { /* refused below */ }
+      try {
+        address = new URL(value as string);
+      } catch {
+        /* refused below */
+      }
       if (!address || !/^https?:$/.test(address.protocol)) refuse("is an http or https address");
       return value as string;
     }
@@ -105,7 +134,9 @@ function checkType(definition: ServerConfigDefinition, value: unknown): ConfigVa
 export function within(definition: ConfigDefinition, upper: ConfigValue, lower: ConfigValue): boolean {
   if (definition.type === "boolean") return upper === true || lower === false;
   if (definition.type === "integer" || definition.type === "number") {
-    return definition.higherIsStricter ? (lower as number) >= (upper as number) : (lower as number) <= (upper as number);
+    return definition.higherIsStricter
+      ? (lower as number) >= (upper as number)
+      : (lower as number) <= (upper as number);
   }
   if (definition.type === "list") return (lower as string[]).every((item) => (upper as string[]).includes(item));
   if (definition.type === "enum" && definition.options) {
@@ -116,5 +147,8 @@ export function within(definition: ConfigDefinition, upper: ConfigValue, lower: 
 }
 
 /** Which kinds of setting can be a limit. */
-export const narrowable = (definition: ConfigDefinition) => ["boolean", "integer", "number", "list"].includes(definition.type)
-  || (definition.type === "enum" && Boolean(definition.options?.length) && new Set(definition.options).size === definition.options!.length);
+export const narrowable = (definition: ConfigDefinition) =>
+  ["boolean", "integer", "number", "list"].includes(definition.type) ||
+  (definition.type === "enum" &&
+    Boolean(definition.options?.length) &&
+    new Set(definition.options).size === definition.options!.length);

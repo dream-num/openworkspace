@@ -20,7 +20,8 @@ export interface SubscriptionOwner {
 }
 
 /** The key subscriptions are found by their owner with: the app's grant, or the person. */
-export const ownerKey = (owner: Pick<SubscriptionOwner, "app" | "user">) => owner.app ? `grant:${owner.app.grant}` : `person:${owner.user.id}`;
+export const ownerKey = (owner: Pick<SubscriptionOwner, "app" | "user">) =>
+  owner.app ? `grant:${owner.app.grant}` : `person:${owner.user.id}`;
 
 export interface SubscriptionRecord {
   id: string;
@@ -46,7 +47,9 @@ export interface SubscriptionRecord {
 }
 
 /** What `change` may set; `null` takes an optional field away. */
-export type SubscriptionPatch = Partial<Pick<SubscriptionRecord, "address" | "types" | "state" | "secret" | "failures" | "updatedAt">> & {
+export type SubscriptionPatch = Partial<
+  Pick<SubscriptionRecord, "address" | "types" | "state" | "secret" | "failures" | "updatedAt">
+> & {
   resource?: SubscriptionRecord["resource"] | null;
   description?: string | null;
   paused?: SubscriptionRecord["paused"] | null;
@@ -75,7 +78,11 @@ export interface SubscriptionRepository {
   /** An organization's active subscriptions, of both kinds, for handing on its events. */
   active(workspace: string): Promise<SubscriptionRecord[]>;
   /** A subscription narrowed to a resource, of a kind: the callback of a task, say. */
-  byResource(workspace: string, kind: SubscriptionKind, resource: { type: string; id: string }): Promise<SubscriptionRecord | undefined>;
+  byResource(
+    workspace: string,
+    kind: SubscriptionKind,
+    resource: { type: string; id: string },
+  ): Promise<SubscriptionRecord | undefined>;
   /** How many subscriptions of a kind an owner has in an organization. */
   count(workspace: string, owner: string, kind: SubscriptionKind): Promise<number>;
   /** Changes what the patch names, and answers the subscription as it is after, or `undefined` when there is none. */
@@ -95,7 +102,10 @@ export interface SubscriptionRepository {
   atomically<T>(change: (store: SubscriptionRepository) => Promise<T>): Promise<T>;
 }
 
-export const SUBSCRIPTIONS_REPOSITORY = token<SubscriptionRepository>("workspace.subscriptions-repository", "the store of outside subscriptions");
+export const SUBSCRIPTIONS_REPOSITORY = token<SubscriptionRepository>(
+  "workspace.subscriptions-repository",
+  "the store of outside subscriptions",
+);
 
 /** Applies a patch to a record, as every store does. */
 export function patched(record: SubscriptionRecord, patch: SubscriptionPatch): SubscriptionRecord {
@@ -113,29 +123,50 @@ export function memorySubscriptions(): SubscriptionRepository {
   let subscriptions = new Map<string, SubscriptionRecord>();
   let deliveries: DeliveryRecord[] = [];
   const copy = <T>(value: T): T => structuredClone(value);
-  const newest = (left: SubscriptionRecord, right: SubscriptionRecord) => right.createdAt - left.createdAt || right.id.localeCompare(left.id);
+  const newest = (left: SubscriptionRecord, right: SubscriptionRecord) =>
+    right.createdAt - left.createdAt || right.id.localeCompare(left.id);
   const store: SubscriptionRepository = {
     async add(subscription) {
       if (subscriptions.has(subscription.id)) throw new Error(`There is a subscription ${subscription.id} already.`);
       subscriptions.set(subscription.id, copy(subscription));
     },
-    async get(id) { const found = subscriptions.get(id); return found && copy(found); },
+    async get(id) {
+      const found = subscriptions.get(id);
+      return found && copy(found);
+    },
     async list({ workspace, owner, kind, state, before, limit }) {
-      const mine = [...subscriptions.values()].filter((entry) => entry.workspace === workspace && (!owner || ownerKey(entry.owner) === owner)
-        && (!kind || entry.kind === kind) && (!state || entry.state === state)).sort(newest);
+      const mine = [...subscriptions.values()]
+        .filter(
+          (entry) =>
+            entry.workspace === workspace &&
+            (!owner || ownerKey(entry.owner) === owner) &&
+            (!kind || entry.kind === kind) &&
+            (!state || entry.state === state),
+        )
+        .sort(newest);
       const start = before === undefined ? 0 : mine.findIndex((entry) => entry.id === before) + 1;
       return (before !== undefined && start === 0 ? [] : mine.slice(start)).slice(0, limit).map(copy);
     },
     async active(workspace) {
-      return [...subscriptions.values()].filter((entry) => entry.workspace === workspace && entry.state === "active").sort(newest).map(copy);
+      return [...subscriptions.values()]
+        .filter((entry) => entry.workspace === workspace && entry.state === "active")
+        .sort(newest)
+        .map(copy);
     },
     async byResource(workspace, kind, resource) {
-      const found = [...subscriptions.values()].find((entry) => entry.workspace === workspace && entry.kind === kind
-        && entry.resource?.type === resource.type && entry.resource.id === resource.id);
+      const found = [...subscriptions.values()].find(
+        (entry) =>
+          entry.workspace === workspace &&
+          entry.kind === kind &&
+          entry.resource?.type === resource.type &&
+          entry.resource.id === resource.id,
+      );
       return found && copy(found);
     },
     async count(workspace, owner, kind) {
-      return [...subscriptions.values()].filter((entry) => entry.workspace === workspace && entry.kind === kind && ownerKey(entry.owner) === owner).length;
+      return [...subscriptions.values()].filter(
+        (entry) => entry.workspace === workspace && entry.kind === kind && ownerKey(entry.owner) === owner,
+      ).length;
     },
     async change(id, patch) {
       const found = subscriptions.get(id);
@@ -155,7 +186,9 @@ export function memorySubscriptions(): SubscriptionRepository {
       subscriptions.delete(id);
       deliveries = deliveries.filter((entry) => entry.subscription !== id);
     },
-    async addDelivery(delivery) { deliveries.push(copy(delivery)); },
+    async addDelivery(delivery) {
+      deliveries.push(copy(delivery));
+    },
     async deliveries({ subscription, before, limit }) {
       const mine = deliveries.filter((entry) => entry.subscription === subscription).reverse();
       const start = before === undefined ? 0 : mine.findIndex((entry) => entry.id === before) + 1;
@@ -163,11 +196,14 @@ export function memorySubscriptions(): SubscriptionRepository {
     },
     async purge(before) {
       deliveries = deliveries.filter((entry) => entry.at >= before);
-      for (const [id, entry] of subscriptions) if (entry.kind === "callback" && entry.state === "ended" && entry.updatedAt < before) subscriptions.delete(id);
+      for (const [id, entry] of subscriptions)
+        if (entry.kind === "callback" && entry.state === "ended" && entry.updatedAt < before) subscriptions.delete(id);
     },
     async atomically(change) {
       const before = { subscriptions: copy(subscriptions), deliveries: copy(deliveries) };
-      try { return await change(store); } catch (error) {
+      try {
+        return await change(store);
+      } catch (error) {
         subscriptions = before.subscriptions;
         deliveries = before.deliveries;
         throw error;

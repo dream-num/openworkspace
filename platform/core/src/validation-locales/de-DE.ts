@@ -55,8 +55,10 @@ export default {
   totalMin: (field, min) => `Die Summe von „${field}“ muss mindestens ${min} betragen.`,
   totalMax: (field, max) => `Die Summe von „${field}“ darf höchstens ${max} betragen.`,
   unknown: (key) => `Das unbekannte oder unzulässige Feld „${key}“ kann nicht gesendet werden.`,
-  skipped: (field) => `„${field}“ gehört zu einem übersprungenen Abschnitt und kann in diesem Zweig nicht gesendet werden.`,
-  skippedField: (field) => `„${field}“ gehört zu einem übersprungenen Abschnitt und kann in diesem Zweig nicht gesendet werden.`,
+  skipped: (field) =>
+    `„${field}“ gehört zu einem übersprungenen Abschnitt und kann in diesem Zweig nicht gesendet werden.`,
+  skippedField: (field) =>
+    `„${field}“ gehört zu einem übersprungenen Abschnitt und kann in diesem Zweig nicht gesendet werden.`,
   requiredField: (field) => `„${field}“ ist erforderlich.`,
   negativeField: (field) => `„${field}“ darf nicht negativ sein.`,
   cycle: "Die Verzweigungen der Formularabschnitte bilden eine Schleife.",

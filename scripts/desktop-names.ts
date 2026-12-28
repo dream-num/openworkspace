@@ -32,11 +32,17 @@ export function ofMap(text: string): Name[] {
   return [...functions].map(([, name, at]): Name => [Number.parseInt(at, 16) - start, name]).sort(([a], [b]) => a - b);
 }
 
-export const keep = (names: Name[], file: string) => writeFileSync(file, gzipSync(names.map(([at, name]) => `${at.toString(16)} ${name}\n`).join(""), { level: 9 }));
-export const kept = (file: string): Name[] => gunzipSync(readFileSync(file)).toString().trim().split("\n").map((line) => {
-  const [at, name] = line.split(" ", 2);
-  return [Number.parseInt(at, 16), name];
-});
+export const keep = (names: Name[], file: string) =>
+  writeFileSync(file, gzipSync(names.map(([at, name]) => `${at.toString(16)} ${name}\n`).join(""), { level: 9 }));
+export const kept = (file: string): Name[] =>
+  gunzipSync(readFileSync(file))
+    .toString()
+    .trim()
+    .split("\n")
+    .map((line) => {
+      const [at, name] = line.split(" ", 2);
+      return [Number.parseInt(at, 16), name];
+    });
 
 /** The report, with a name behind every place in the client. `read` makes names readable, all at once. */
 export function named(report: string, names: Name[], read = readable) {
@@ -44,8 +50,13 @@ export function named(report: string, names: Name[], read = readable) {
   const found = [...report.matchAll(place)].map(([, , at]) => {
     // What is written is where the call returns to, which can be the next function's beginning.
     const before = Number.parseInt(at, 16) - 1;
-    let low = 0, high = names.length;
-    while (low < high) { const middle = (low + high) >> 1; if (names[middle][0] <= before) low = middle + 1; else high = middle; }
+    let low = 0,
+      high = names.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (names[middle][0] <= before) low = middle + 1;
+      else high = middle;
+    }
     return names[low - 1]?.[1] ?? "?";
   });
   const words = read(found);

@@ -1,16 +1,21 @@
 export default {
-  "chat.agentDisputed.body": "Člen označil odpoveď agenta priestoru ako nesprávnu. Opravte ju vo vlákne a potom ju označte ako opravenú.",
+  "chat.agentDisputed.body":
+    "Člen označil odpoveď agenta priestoru ako nesprávnu. Opravte ju vo vlákne a potom ju označte ako opravenú.",
   "chat.agentDisputed.title": "Námietka proti odpovedi agenta",
   "chat.agentFlag.body": "Agent priestoru označil správu, aby správcovia overili jej súlad s pravidlami priestoru.",
   "chat.agentFlag.title": "Správa môže porušovať pravidlá priestoru",
   "chat.agentInactive.body": "Agent priestoru našiel neaktívnych členov na kontrolu správcami. Počet: {count, number}.",
   "chat.agentInactive.title": "Neaktívni členovia priestoru na kontrolu",
-  "chat.agentLimit.body": "Agent dosiahol limit samostatného zverejňovania správ v priestore. Na zvyšné otázky môžu odpovedať členovia.",
+  "chat.agentLimit.body":
+    "Agent dosiahol limit samostatného zverejňovania správ v priestore. Na zvyšné otázky môžu odpovedať členovia.",
   "chat.agentLimit.title": "Agent priestoru dočasne prestal odpovedať",
-  "chat.agentStopped.appointerLeft": "Agent {agent} už v priestore nekoná, pretože osoba, ktorá ho priradila, odišla alebo už nie je správcom. Agenta môže priradiť iný správca.",
-  "chat.agentStopped.expired": "Platnosť priradenia agenta {agent} k priestoru vypršala. Správca môže znova priradiť agenta.",
+  "chat.agentStopped.appointerLeft":
+    "Agent {agent} už v priestore nekoná, pretože osoba, ktorá ho priradila, odišla alebo už nie je správcom. Agenta môže priradiť iný správca.",
+  "chat.agentStopped.expired":
+    "Platnosť priradenia agenta {agent} k priestoru vypršala. Správca môže znova priradiť agenta.",
   "chat.agentStopped.other": "Agent {agent} už v priestore nekoná. Správca môže znova priradiť agenta.",
-  "chat.agentStopped.stopped": "Agent {agent} bol zastavený a už v priestore nekoná. Správca môže znova priradiť agenta.",
+  "chat.agentStopped.stopped":
+    "Agent {agent} bol zastavený a už v priestore nekoná. Správca môže znova priradiť agenta.",
   "chat.agentStopped.title": "Agent priestoru bol zastavený",
   "chat.answer.cannot": "Nemôžem tu odpovedať, lebo nie všetci v priestore môžu čítať potrebné zdroje.",
   "chat.answer.duplicate": "Táto otázka už bola položená a prediskutovaná: {link}",
@@ -43,8 +48,10 @@ export default {
   "chat.conclusion.decision": "Rozhodnutie: {decision}",
   "chat.conclusion.heading": "Záver",
   "chat.conclusion.outcome": "Výsledok: {outcome}",
-  "chat.decisionLog.card": "Denník priestoru uvádza pri každom rozhodnutí dátum, autora a vlákno. Členovia ho môžu upravovať.",
-  "chat.decisionLog.entry": "{date} · {decision}{hasAuthor, select, yes { · Autor rozhodnutia: {by}} other {}} · {link}",
+  "chat.decisionLog.card":
+    "Denník priestoru uvádza pri každom rozhodnutí dátum, autora a vlákno. Členovia ho môžu upravovať.",
+  "chat.decisionLog.entry":
+    "{date} · {decision}{hasAuthor, select, yes { · Autor rozhodnutia: {by}} other {}} · {link}",
   "chat.decisionLog.title": "Denník rozhodnutí · {space}",
   "chat.digest.daily": "Denný súhrn · {period}",
   "chat.digest.section.action": "Úlohy",
@@ -54,7 +61,8 @@ export default {
   "chat.digest.weekly": "Týždenný súhrn · {period}",
   "chat.digestReady.body": "Otvorte priestor a prečítajte si súhrn od agenta. Vidíte ho iba vy.",
   "chat.digestReady.title": "Súhrn priestoru je pripravený",
-  "chat.faqProposed.body": "Agent priestoru navrhuje pridať vyriešené vlákno medzi často kladené otázky. Návrh prijmite alebo odstráňte v nastaveniach agenta priestoru.",
+  "chat.faqProposed.body":
+    "Agent priestoru navrhuje pridať vyriešené vlákno medzi často kladené otázky. Návrh prijmite alebo odstráňte v nastaveniach agenta priestoru.",
   "chat.faqProposed.title": "Návrh často kladenej otázky",
   "chat.meeting.actions": "Úlohy:",
   "chat.meeting.agenda": "Program:\n{agenda}",
@@ -67,15 +75,19 @@ export default {
   "chat.meeting.minutesTitle": "Zápisnica · {title}",
   "chat.meeting.next": "Prejsť otvorené otázky vo vlákne a dohodnúť ďalšie kroky",
   "chat.meeting.noHighlights": "Zápisnicu zo stretnutia nájdete nižšie.",
-  "chat.meeting.noSlots": "V tomto období nie je spoločný voľný termín v pracovnom čase všetkých účastníkov. Rozšírte obdobie alebo skráťte stretnutie.",
+  "chat.meeting.noSlots":
+    "V tomto období nie je spoločný voľný termín v pracovnom čase všetkých účastníkov. Rozšírte obdobie alebo skráťte stretnutie.",
   "chat.meeting.now": "„{title}“ sa práve začína.",
-  "chat.meeting.poll": "Navrhované termíny stretnutia „{title}“ ({minutes, number} min). Hlasujte za vhodné časy, aby organizátor mohol potvrdiť termín:",
-  "chat.meeting.reminder": "Pripomienka: „{title}“ sa začne o {minutes, plural, one {# minútu} few {# minúty} many {# minúty} other {# minút}}.",
+  "chat.meeting.poll":
+    "Navrhované termíny stretnutia „{title}“ ({minutes, number} min). Hlasujte za vhodné časy, aby organizátor mohol potvrdiť termín:",
+  "chat.meeting.reminder":
+    "Pripomienka: „{title}“ sa začne o {minutes, plural, one {# minútu} few {# minúty} many {# minúty} other {# minút}}.",
   "chat.poll.anonymousTotal": "Počet hlasujúcich v anonymnom hlasovaní: {count, number}",
   "chat.poll.closed": "**Hlasovanie ukončené**: {question}",
   "chat.poll.open": "**Hlasovanie**: {question}",
   "chat.poll.option": "{option}: {count, plural, one {# hlas} few {# hlasy} many {# hlasu} other {# hlasov}} ({share})",
-  "chat.poll.reminder": "Hlasovanie „{question}“ stále prebieha. Počet členov, ktorí ešte nehlasovali: {count, number}.",
+  "chat.poll.reminder":
+    "Hlasovanie „{question}“ stále prebieha. Počet členov, ktorí ešte nehlasovali: {count, number}.",
   "chat.poll.total": "Počet hlasujúcich: {count, number}",
   "chat.report.answer": "{name}: {answer}",
   "chat.ruleStopped.connectionOff": "Pripojenie je vypnuté.",
@@ -99,7 +111,8 @@ export default {
   "chat.secretary.send": "Odoslať odpoveď od {name} do {destination}",
   "chat.secretary.single": "Jedna možnosť",
   "chat.secretary.survey": "Spustiť prieskum od {name} v {destination}",
-  "chat.server.notConfigured": "Organizácia nemá server správ pre čet. Správca ho nastaví v časti Správa › Aplikácie › Čet.",
+  "chat.server.notConfigured":
+    "Organizácia nemá server správ pre čet. Správca ho nastaví v časti Správa › Aplikácie › Čet.",
   "chat.spaceAgent.defaultName": "Asistent skupiny",
   "chat.standup.blockerQuestion": "Bráni vám niečo v práci?",
   "chat.standup.blockers": "**Prekážky**",
@@ -116,7 +129,8 @@ export default {
   "chat.summary.attachment": "Počas vytvárania súhrnu sa zmenil prístup k prílohe. Požiadajte znova.",
   "chat.summary.conversation": "Zhrnutie konverzácií vyžaduje službu modelov AI, ktorá na tomto serveri nie je.",
   "chat.summary.digest": "Súhrny vyžadujú službu modelov AI, ktorá na tomto serveri nie je.",
-  "chat.summary.duty": "Agent tohto priestoru nevytvára súhrny. Správca ich môže zapnúť v nastaveniach agenta priestoru.",
+  "chat.summary.duty":
+    "Agent tohto priestoru nevytvára súhrny. Správca ich môže zapnúť v nastaveniach agenta priestoru.",
   "chat.summary.encrypted": "Šifrované konverzácie sa na serveri nedajú zhrnúť.",
   "chat.summary.ephemeral": "Dočasné konverzácie sa na serveri nedajú zhrnúť.",
   "chat.summary.file": "Počas tvorby prehľadu sa zmenil váš prístup k prílohe. Požiadajte znova.",
@@ -137,7 +151,8 @@ export default {
   "chat.tasks.finish": "Po dokončení pridajte reakciu ✅ alebo odpovedzte „{reply}“.",
   "chat.tasks.late": "{mention}, termín úlohy „{title}“ uplynul.",
   "chat.tasks.overdue": "Po termíne",
-  "chat.tasks.proposed": "Úloha „{title}“ bola navrhnutá pre používateľa {owner}. Keď ju {owner} potvrdí, zobrazí sa na tabuli úloh tohto priestoru.",
+  "chat.tasks.proposed":
+    "Úloha „{title}“ bola navrhnutá pre používateľa {owner}. Keď ju {owner} potvrdí, zobrazí sa na tabuli úloh tohto priestoru.",
   "chat.tasks.reply": "hotovo",
   "chat.tasks.weekly": "Otvorené úlohy · {period}",
   "chat.todoReminder.before": "Pripomienka: Termín úlohy „{title}“ sa blíži",

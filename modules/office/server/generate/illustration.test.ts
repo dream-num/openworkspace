@@ -2,8 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { crc32, deflateSync } from "node:zlib";
 import {
-  buildIllustrationPrompt, decodeImageInput, fitDocImageSize, fitSlideImageBox,
-  MAX_IMAGE_BYTES, safeImageFilename, sanitizeAlt, validateImageBytes,
+  buildIllustrationPrompt,
+  decodeImageInput,
+  fitDocImageSize,
+  fitSlideImageBox,
+  MAX_IMAGE_BYTES,
+  safeImageFilename,
+  sanitizeAlt,
+  validateImageBytes,
 } from "./illustration.ts";
 
 function makePng(width: number, height: number): Uint8Array {
@@ -21,26 +27,41 @@ function makePng(width: number, height: number): Uint8Array {
   header[8] = 8;
   header[9] = 2;
   const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, 0x42)]);
-  return Uint8Array.from(Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk("IHDR", header),
-    chunk("IDAT", deflateSync(Buffer.concat(Array.from({ length: height }, () => row)))),
-    chunk("IEND", Buffer.alloc(0)),
-  ]));
+  return Uint8Array.from(
+    Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk("IHDR", header),
+      chunk("IDAT", deflateSync(Buffer.concat(Array.from({ length: height }, () => row)))),
+      chunk("IEND", Buffer.alloc(0)),
+    ]),
+  );
 }
 
 function makeMinimalJpeg(width: number, height: number): Uint8Array {
   // SOI + APP0 (empty) + SOF0 (length 11, precision 8, height, width, 1 component) + EOI.
   const buf = Buffer.alloc(2 + 4 + 13 + 2);
   let i = 0;
-  buf[i++] = 0xff; buf[i++] = 0xd8;
-  buf[i++] = 0xff; buf[i++] = 0xe0; buf.writeUInt16BE(2, i); i += 2;
-  buf[i++] = 0xff; buf[i++] = 0xc0; buf.writeUInt16BE(11, i); i += 2;
+  buf[i++] = 0xff;
+  buf[i++] = 0xd8;
+  buf[i++] = 0xff;
+  buf[i++] = 0xe0;
+  buf.writeUInt16BE(2, i);
+  i += 2;
+  buf[i++] = 0xff;
+  buf[i++] = 0xc0;
+  buf.writeUInt16BE(11, i);
+  i += 2;
   buf[i++] = 8;
-  buf.writeUInt16BE(height, i); i += 2;
-  buf.writeUInt16BE(width, i); i += 2;
-  buf[i++] = 1; buf[i++] = 1; buf[i++] = 0x11; buf[i++] = 0;
-  buf[i++] = 0xff; buf[i++] = 0xd9;
+  buf.writeUInt16BE(height, i);
+  i += 2;
+  buf.writeUInt16BE(width, i);
+  i += 2;
+  buf[i++] = 1;
+  buf[i++] = 1;
+  buf[i++] = 0x11;
+  buf[i++] = 0;
+  buf[i++] = 0xff;
+  buf[i++] = 0xd9;
   return Uint8Array.from(buf);
 }
 
@@ -53,8 +74,12 @@ function makeMinimalWebpVp8x(width: number, height: number): Uint8Array {
   buf.writeUInt32LE(10, 16);
   const w = width - 1;
   const h = height - 1;
-  buf[24] = w & 0xff; buf[25] = (w >> 8) & 0xff; buf[26] = (w >> 16) & 0xff;
-  buf[27] = h & 0xff; buf[28] = (h >> 8) & 0xff; buf[29] = (h >> 16) & 0xff;
+  buf[24] = w & 0xff;
+  buf[25] = (w >> 8) & 0xff;
+  buf[26] = (w >> 16) & 0xff;
+  buf[27] = h & 0xff;
+  buf[28] = (h >> 8) & 0xff;
+  buf[29] = (h >> 16) & 0xff;
   return Uint8Array.from(buf);
 }
 
@@ -85,9 +110,15 @@ describe("illustration helpers", () => {
   });
 
   it("sanitizes alt text and produces safe ASCII filenames", () => {
-    assert.equal(sanitizeAlt("  East Bridge <script>alert(1)</script>\n\tat sunrise  "), "East Bridge scriptalert(1)/script at sunrise");
+    assert.equal(
+      sanitizeAlt("  East Bridge <script>alert(1)</script>\n\tat sunrise  "),
+      "East Bridge scriptalert(1)/script at sunrise",
+    );
     assert.equal(sanitizeAlt("   ", "Fallback"), "Fallback");
-    assert.equal(safeImageFilename("East Bridge / ../../etc/passwd!", "image/png", "slide"), "slide-east-bridge-etc-passwd.png");
+    assert.equal(
+      safeImageFilename("East Bridge / ../../etc/passwd!", "image/png", "slide"),
+      "slide-east-bridge-etc-passwd.png",
+    );
     assert.equal(safeImageFilename("   ", "image/jpeg", "doc"), "doc.jpg");
   });
 
@@ -122,7 +153,11 @@ describe("illustration helpers", () => {
     assert.ok(withText.top + withText.height <= page.height);
 
     // Caller-supplied coordinates outside canvas are clamped inside.
-    const clamped = fitSlideImageBox(page, { width: 1024, height: 1024 }, { left: 900, top: 500, width: 400, height: 400 });
+    const clamped = fitSlideImageBox(
+      page,
+      { width: 1024, height: 1024 },
+      { left: 900, top: 500, width: 400, height: 400 },
+    );
     assert.ok(clamped.left + clamped.width <= page.width);
     assert.ok(clamped.top + clamped.height <= page.height);
   });

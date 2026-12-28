@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, setAccountLanguage, visit, workIn } from "./support/accounts";
 import { openSettingChoices } from "./support/admin";
 import { colors, expectContrast, expectReadableHover } from "./support/contrast";
@@ -10,7 +11,10 @@ async function expectToFit(panel: Locator) {
   await expect.poll(() => panel.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 }
 
-test("filtering settings and searching the console preserve a draft until Escape cancels it", async ({ page, request }) => {
+test("filtering settings and searching the console preserve a draft until Escape cancels it", async ({
+  page,
+  request,
+}) => {
   await startEmpty({ request });
   await page.goto("/#/admin/files");
   const filter = page.getByRole("searchbox", { name: "Filter settings on this page" });
@@ -85,7 +89,10 @@ test("service switches and record actions fit a compact Admin pane", async ({ pa
   }
 });
 
-test("organization service choices show names, keep essential services on and cancel a draft", async ({ page, request }) => {
+test("organization service choices show names, keep essential services on and cancel a draft", async ({
+  page,
+  request,
+}) => {
   await startEmpty({ request });
   await page.goto("/#/admin/workspace");
   const row = page.locator('[data-setting-key="workspace.servicesOff"]');
@@ -136,7 +143,9 @@ test("the flow module picker fits both packs and keeps keyboard selections reada
       await expectToFit(panel);
       await expect(panel).toBeInViewport({ ratio: 0.99 });
       for (const theme of ["light", "dark"]) {
-        await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+        await page.evaluate((theme) => {
+          document.documentElement.dataset.theme = theme;
+        }, theme);
         await search.hover();
         const selected = await colors(label, true);
         expect(selected.fill).not.toEqual((await colors(heading, true)).fill);
@@ -161,7 +170,9 @@ test("the flow module picker fits both packs and keeps keyboard selections reada
   }
 });
 
-test("flow restrictions use module names, preserve unavailable choices and keep ids across languages", async ({ browser }) => {
+test("flow restrictions use module names, preserve unavailable choices and keep ids across languages", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser);
   const [admin] = pages;
   const key = "automation.blockedModules";
@@ -218,8 +229,10 @@ test("flow restrictions use module names, preserve unavailable choices and keep 
     await expectToFit(row);
     await row.getByRole("button", { name: "保存" }).click();
     await expect(row.locator(".ad-value")).toContainText("聊天");
-    const settings = await call<{ key: string; own?: { value: string[] } }[]>(admin, "admin.setting.list", { scope: "organization" });
-    expect(settings.find(item => item.key === key)?.own?.value).toEqual(["mail", "chat"]);
+    const settings = await call<{ key: string; own?: { value: string[] } }[]>(admin, "admin.setting.list", {
+      scope: "organization",
+    });
+    expect(settings.find((item) => item.key === key)?.own?.value).toEqual(["mail", "chat"]);
   } finally {
     await closeAccounts(pages);
   }
@@ -232,7 +245,10 @@ test("personal data connections select departments by path and groups by name wi
     const org = await call<{ id: string }>(admin, "organization.organization.create", { name: "Connection choices" });
     await workIn(admin, org.id);
     const sales = await call<{ id: string }>(admin, "organization.department.create", { name: "Sales" });
-    const team = await call<{ id: string }>(admin, "organization.department.create", { name: "North", parentId: sales.id });
+    const team = await call<{ id: string }>(admin, "organization.department.create", {
+      name: "North",
+      parentId: sales.id,
+    });
     const group = await call<{ id: string }>(admin, "organization.group.save", { name: "Data, analytics" });
     await visit(admin, "#/admin/automation");
     const departments = "automation.personalConnections.departmentIds";
@@ -249,7 +265,7 @@ test("personal data connections select departments by path and groups by name wi
     await expect(row.locator(".ad-value")).toHaveText("/Sales/North");
 
     const list = admin.locator(`[data-setting-key="${groups}"]`);
-    await admin.route("**/capabilities/organization.group.list", route => route.abort(), { times: 1 });
+    await admin.route("**/capabilities/organization.group.list", (route) => route.abort(), { times: 1 });
     await list.getByRole("button", { name: "Change" }).click();
     await expect(list.getByRole("alert")).toContainText("Could not load");
     await expect(list.getByRole("button", { name: "Save" })).toBeDisabled();
@@ -260,9 +276,11 @@ test("personal data connections select departments by path and groups by name wi
     await panel.getByRole("button", { name: "Done" }).click();
     await list.getByRole("button", { name: "Save" }).click();
     await expect(list.locator(".ad-value")).toHaveText("Data, analytics");
-    const settings = await call<{ key: string; own?: { value: string[] } }[]>(admin, "admin.setting.list", { scope: "organization" });
-    expect(settings.find(item => item.key === departments)?.own?.value).toEqual([team.id]);
-    expect(settings.find(item => item.key === groups)?.own?.value).toEqual([group.id]);
+    const settings = await call<{ key: string; own?: { value: string[] } }[]>(admin, "admin.setting.list", {
+      scope: "organization",
+    });
+    expect(settings.find((item) => item.key === departments)?.own?.value).toEqual([team.id]);
+    expect(settings.find((item) => item.key === groups)?.own?.value).toEqual([group.id]);
   } finally {
     await closeAccounts(pages);
   }
@@ -327,12 +345,18 @@ test("populated Admin pages and a rule with multiple deciders fit narrow screens
   const pages = await prepareAccounts(browser);
   const [admin] = pages;
   try {
-    const org = await call<{ id: string }>(admin, "organization.organization.create", { name: `Admin layout ${Date.now()}` });
+    const org = await call<{ id: string }>(admin, "organization.organization.create", {
+      name: `Admin layout ${Date.now()}`,
+    });
     await workIn(admin, org.id);
     const main = admin.getByRole("main");
 
     const connector = await call<{ id: string }>(admin, "automation.admin.connector.create", {
-      kind: "http", name: "Team library", address: "https://example.com", signIn: { kind: "none" }, audience: { everyone: true },
+      kind: "http",
+      name: "Team library",
+      address: "https://example.com",
+      signIn: { kind: "none" },
+      audience: { everyone: true },
     });
     await admin.setViewportSize({ width: 320, height: 640 });
     await visit(admin, "#/admin/p/automation.connectors");
@@ -345,7 +369,12 @@ test("populated Admin pages and a rule with multiple deciders fit narrow screens
     await expectToFit(main);
 
     await admin.setViewportSize({ width: 961, height: 768 });
-    await call(admin, "admin.feedback.submit", { category: "usability", summary: "Toolbar spacing", description: "Check the spacing between actions.", pagePath: "#/projects" });
+    await call(admin, "admin.feedback.submit", {
+      category: "usability",
+      summary: "Toolbar spacing",
+      description: "Check the spacing between actions.",
+      pagePath: "#/projects",
+    });
     await visit(admin, "#/admin/p/console.feedback");
     await main.getByRole("button", { name: /Toolbar spacing/ }).click();
     await expect(main.getByRole("heading", { name: "Toolbar spacing" })).toBeVisible();
@@ -365,7 +394,6 @@ test("populated Admin pages and a rule with multiple deciders fit narrow screens
     await expect(admin.getByTestId("goal-policy-mode-everyone")).toBeVisible();
     await admin.setViewportSize({ width: 390, height: 844 });
     await expectToFit(main);
-
   } finally {
     await closeAccounts(pages);
   }

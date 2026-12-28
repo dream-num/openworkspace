@@ -3,9 +3,7 @@
   "description": "Workspaces and who belongs to them: members, groups, invitations and guests.",
   "order": 2,
   "core": true,
-  "requires": [
-    "identity"
-  ],
+  "requires": ["identity"],
   "translations": {
     "zh-CN": {
       "name": "组织",

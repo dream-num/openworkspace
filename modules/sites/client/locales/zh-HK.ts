@@ -3,7 +3,8 @@ export default {
   "sites.dashboard.create": "建立並連結範例試算表",
   "sites.dashboard.retry": "重試連結已建立的試算表",
   "sites.dashboard.growth": "選取日期（YYYY-MM-DD）、渠道、瀏覽次數及啟用次數。請使用非負數。資訊主頁會按日匯總。",
-  "sites.dashboard.revenue": "選取月份（YYYY-MM）、渠道、銷售額及退款額。請使用非負的美元（USD）金額。每月淨收入為銷售額減去退款額。",
+  "sites.dashboard.revenue":
+    "選取月份（YYYY-MM）、渠道、銷售額及退款額。請使用非負的美元（USD）金額。每月淨收入為銷售額減去退款額。",
   "sites.dashboard.day": "日",
   "sites.dashboard.month": "月",
   "sites.dashboard.channel": "渠道",
@@ -33,7 +34,8 @@ export default {
   "sites.admin.current": "目前的公司主頁",
   "sites.admin.designate": "指定",
   "sites.admin.designateAnother": "指定其他網站",
-  "sites.admin.designateHint": "指定後，網站會移至共用雲端硬碟，歸機構所有。建立者只保留你授予的權限。名稱、標誌、導覽、受眾、發佈者及網址維持不變。",
+  "sites.admin.designateHint":
+    "指定後，網站會移至共用雲端硬碟，歸機構所有。建立者只保留你授予的權限。名稱、標誌、導覽、受眾、發佈者及網址維持不變。",
   "sites.admin.designateNamed": "指定「{name}」",
   "sites.admin.designatedBy": "由 {name} 指定",
   "sites.admin.everyone": "機構內的所有人",
@@ -84,7 +86,8 @@ export default {
   "sites.admin.save": "儲存",
   "sites.admin.site": "公司主頁",
   "sites.admin.siteGone": "已不存在的網站",
-  "sites.admin.siteHint": "選擇在「網站」中建立並儲存在機構雲端硬碟的網站。其已發佈版本會成為公司主頁。你可以按名稱搜尋。",
+  "sites.admin.siteHint":
+    "選擇在「網站」中建立並儲存在機構雲端硬碟的網站。其已發佈版本會成為公司主頁。你可以按名稱搜尋。",
   "sites.admin.siteUnavailable": "網站已移至垃圾桶或已刪除。請在雲端硬碟還原，或指定其他網站。",
   "sites.admin.sitesFound": "找到的網站",
   "sites.admin.surface": "頁首背景",
@@ -287,7 +290,8 @@ export default {
   "sites.settingsBanner": "公告橫額",
   "sites.settingsBrand": "外觀",
   "sites.settingsLanguages": "語言",
-  "sites.languagesHint": "訪客會以在此選擇的語言瀏覽網站。若未選擇，網站會優先使用訪客本身的語言，不支援時則使用預設語言。你的語言設定不影響訪客。",
+  "sites.languagesHint":
+    "訪客會以在此選擇的語言瀏覽網站。若未選擇，網站會優先使用訪客本身的語言，不支援時則使用預設語言。你的語言設定不影響訪客。",
   "sites.languagesSupported": "頁面撰寫語言",
   "sites.languagesDefault": "預設語言",
   "sites.languagesRouting": "其他語言的頁面",
@@ -419,5 +423,5 @@ export default {
   "sites.app.sites.name": "網站",
   "sites.kind.site.label": "網站",
   "sites.kind.site.plural": "網站",
-  "sites.kind.site.title": "無標題網站"
+  "sites.kind.site.title": "無標題網站",
 };

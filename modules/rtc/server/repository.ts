@@ -1,13 +1,30 @@
 import type { AgentFace } from "@open-workspace/core/agent-face";
 import type {
-  AdmissionState, CallMode, CallPolicy, CallState, EndpointClientKind, EndpointMode, EndpointState, InvitationState, ParticipantRole, TrackSource,
+  AdmissionState,
+  CallMode,
+  CallPolicy,
+  CallState,
+  EndpointClientKind,
+  EndpointMode,
+  EndpointState,
+  InvitationState,
+  ParticipantRole,
+  TrackSource,
 } from "@open-workspace/core/call";
 import type { AgentBlock, AgentState } from "@open-workspace/core/call-agent";
 import type { CallCodecs } from "@open-workspace/core/call-signaling";
 import type { MediaRtpCapabilities } from "@open-workspace/core/media-service";
 import { token } from "@open-workspace/server-core/module";
 import type { RtcHearingRepository } from "./hearing-repository.ts";
-export type { CaptionPreferenceRecord, CaptionReaderRecord, CaptionRecord, CaptionTranslationRecord, ListeningRecord, RtcHearingRepository, VoiceUtteranceRecord } from "./hearing-repository.ts";
+export type {
+  CaptionPreferenceRecord,
+  CaptionReaderRecord,
+  CaptionRecord,
+  CaptionTranslationRecord,
+  ListeningRecord,
+  RtcHearingRepository,
+  VoiceUtteranceRecord,
+} from "./hearing-repository.ts";
 
 /*
  * What the RTC module keeps (RTC-015 to RTC-020; requirements, section 4.1): calls, invitations, participants, device sessions, where a call's media is and the media objects of its endpoints, every row with its organization. The SQL that answers it is in
@@ -139,7 +156,14 @@ export interface ParticipantRecord {
   /** Absent for a person. An agent's `user` is its agent account (AGH-100). */
   kind?: "agent";
   /** Whose agent it is, the appointment that put it here and the role it gives, and the face it is drawn with. */
-  agent?: { of: string; forName?: string; delegation: string; role: CallAgentRecord["role"]; face?: AgentFace; organizationAgent?: boolean };
+  agent?: {
+    of: string;
+    forName?: string;
+    delegation: string;
+    role: CallAgentRecord["role"];
+    face?: AgentFace;
+    organizationAgent?: boolean;
+  };
 }
 
 /**
@@ -217,7 +241,10 @@ export interface AttendanceInterval {
   /** Set for an agent's endpoint: a report lists agents apart from people (AGH-100). */
   agent?: boolean;
 }
-export interface AttendanceSetting { enabled: boolean; version: number }
+export interface AttendanceSetting {
+  enabled: boolean;
+  version: number;
+}
 
 export interface RtcRepository extends RtcHearingRepository {
   phoneSettings(): Promise<{ workspace_id: string; settings: string }[]>;
@@ -225,7 +252,10 @@ export interface RtcRepository extends RtcHearingRepository {
   putPhoneRecord(workspace: string, user: string, id: string, at: number, record: string): Promise<void>;
   phoneRecords(workspace: string, user: string, before: number, limit: number): Promise<string[]>;
   expirePhoneRecords(workspace: string, before: number): Promise<void>;
-  phoneUsage(workspace: string, since: number): Promise<{ line: string; incoming: boolean; calls: number; seconds: number; latest?: number; revision: number }[]>;
+  phoneUsage(
+    workspace: string,
+    since: number,
+  ): Promise<{ line: string; incoming: boolean; calls: number; seconds: number; latest?: number; revision: number }[]>;
   phoneOccupied(workspace: string, user: string): Promise<boolean>;
   attendanceSetting(workspace: string, call: string): Promise<AttendanceSetting | undefined>;
   putAttendanceSetting(workspace: string, call: string, setting: AttendanceSetting): Promise<void>;
@@ -252,7 +282,12 @@ export interface RtcRepository extends RtcHearingRepository {
 
   participants(workspace: string, call: string): Promise<ParticipantRecord[]>;
   /** Stage tiles, self, raised hands, agents, publishers and potential knocks. The service filters visibility. */
-  stageRoster(workspace: string, call: string, self: string, seats: number): Promise<{ participants: ParticipantRecord[]; endpoints: EndpointRecord[] }>;
+  stageRoster(
+    workspace: string,
+    call: string,
+    self: string,
+    seats: number,
+  ): Promise<{ participants: ParticipantRecord[]; endpoints: EndpointRecord[] }>;
   participant(workspace: string, id: string): Promise<ParticipantRecord | undefined>;
   /** A person's participant in a call: one per person and call, however many devices they join with (RTC-016). */
   participantOf(workspace: string, call: string, user: string): Promise<ParticipantRecord | undefined>;
@@ -274,7 +309,11 @@ export interface RtcRepository extends RtcHearingRepository {
   bindings(states: RoomBindingRecord["state"][], limit: number): Promise<RoomBindingRecord[]>;
   mediaObject(workspace: string, id: string): Promise<MediaObjectRecord | undefined>;
   /** A call's media objects that are not closed, oldest first. */
-  openMediaObjects(workspace: string, call: string, scope?: { endpoint: string; includeProducers?: boolean }): Promise<MediaObjectRecord[]>;
+  openMediaObjects(
+    workspace: string,
+    call: string,
+    scope?: { endpoint: string; includeProducers?: boolean },
+  ): Promise<MediaObjectRecord[]>;
   /** A call's media objects changed after a media version, in the order they changed, closed ones too. */
   mediaObjectsSince(workspace: string, call: string, version: number): Promise<MediaObjectRecord[]>;
   /**
@@ -284,7 +323,12 @@ export interface RtcRepository extends RtcHearingRepository {
    */
   receivers(workspace: string, call: string, mediaEpoch: number): Promise<CallCodecs[]>;
   /** The object an endpoint's operation made, for answering the same operation again. */
-  mediaObjectByOperation(workspace: string, call: string, endpoint: string, operationId: string): Promise<MediaObjectRecord | undefined>;
+  mediaObjectByOperation(
+    workspace: string,
+    call: string,
+    endpoint: string,
+    operationId: string,
+  ): Promise<MediaObjectRecord | undefined>;
   /** The object the media service knows by this handle, for what the service reports on its own. */
   mediaObjectByHandle(workspace: string, call: string, handle: string): Promise<MediaObjectRecord | undefined>;
   putMediaObject(object: MediaObjectRecord): Promise<void>;
@@ -309,4 +353,7 @@ export interface RtcRepository extends RtcHearingRepository {
   atomically<T>(organization: string, change: (store: RtcRepository) => Promise<T>): Promise<T>;
 }
 
-export const RTC_REPOSITORY = token<RtcRepository>("rtc.repository", "where calls, invitations, participants, device endpoints and their media are kept");
+export const RTC_REPOSITORY = token<RtcRepository>(
+  "rtc.repository",
+  "where calls, invitations, participants, device endpoints and their media are kept",
+);

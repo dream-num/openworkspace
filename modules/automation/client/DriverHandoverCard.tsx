@@ -22,13 +22,17 @@ export function DriverHandoverCard({ driver }: { driver: DeclaredProcessDriver }
       data-handover-state={driver.handoverState}
     >
       <div className="fl-driver-head">
-        <span className={`fl-badge ${isOutside ? "fl-driver-badge-outside" : "done"}`} data-testid="driver-ownership-badge">
+        <span
+          className={`fl-badge ${isOutside ? "fl-driver-badge-outside" : "done"}`}
+          data-testid="driver-ownership-badge"
+        >
           {isOutside ? <Globe size={14} /> : <Workflow size={14} />}
-          {isOutside
-            ? t("flows.driver.drivenByOutside", { system: systemName })
-            : t("flows.driver.drivenByWorkspace")}
+          {isOutside ? t("flows.driver.drivenByOutside", { system: systemName }) : t("flows.driver.drivenByWorkspace")}
         </span>
-        <span className={`fl-badge ${driver.handoverState === "completed_reported" ? "done" : driver.handoverState === "failed" ? "failed" : ""}`} data-testid="driver-handover-state">
+        <span
+          className={`fl-badge ${driver.handoverState === "completed_reported" ? "done" : driver.handoverState === "failed" ? "failed" : ""}`}
+          data-testid="driver-handover-state"
+        >
           {driver.handoverState === "completed_reported" && <CircleCheck size={14} />}
           {t(`flows.driver.state.${driver.handoverState}`)}
         </span>

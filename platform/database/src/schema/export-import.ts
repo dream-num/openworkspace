@@ -157,7 +157,9 @@ export function exportImportJobOf(row: ExportImportJobRow): StoredExportImportJo
     ...(row.payload_key !== null ? { payloadKey: row.payload_key } : {}),
     counts: JSON.parse(row.counts_json) as ExportImportCounts,
     warnings: JSON.parse(row.warnings_json) as string[],
-    ...(row.quota_check_json !== null ? { quotaCheck: JSON.parse(row.quota_check_json) as ExportImportQuotaCheck } : {}),
+    ...(row.quota_check_json !== null
+      ? { quotaCheck: JSON.parse(row.quota_check_json) as ExportImportQuotaCheck }
+      : {}),
     createdAt: Number(row.created_at),
     ...(row.expires_at !== null ? { expiresAt: Number(row.expires_at) } : {}),
     ...(row.started_at !== null ? { startedAt: Number(row.started_at) } : {}),
@@ -254,17 +256,21 @@ export function insertExportImportItemValues(workspace: string, item: ExportImpo
   ];
 }
 
-const jobPatchColumns: readonly { field: keyof ExportImportJobPatch; column: string; encode: (value: unknown) => unknown }[] = [
+const jobPatchColumns: readonly {
+  field: keyof ExportImportJobPatch;
+  column: string;
+  encode: (value: unknown) => unknown;
+}[] = [
   { field: "status", column: "status", encode: (v) => v },
   { field: "destinationFolderId", column: "destination_folder_id", encode: (v) => v ?? null },
   { field: "destinationFolderName", column: "destination_folder_name", encode: (v) => v ?? null },
   { field: "calendarId", column: "calendar_id", encode: (v) => v ?? null },
-  { field: "convertOffice", column: "convert_office", encode: (v) => v ? 1 : 0 },
+  { field: "convertOffice", column: "convert_office", encode: (v) => (v ? 1 : 0) },
   { field: "taskId", column: "task_id", encode: (v) => v ?? null },
   { field: "payloadKey", column: "payload_key", encode: (v) => v ?? null },
   { field: "counts", column: "counts_json", encode: (v) => JSON.stringify(v) },
   { field: "warnings", column: "warnings_json", encode: (v) => JSON.stringify(v) },
-  { field: "quotaCheck", column: "quota_check_json", encode: (v) => v === undefined ? null : JSON.stringify(v) },
+  { field: "quotaCheck", column: "quota_check_json", encode: (v) => (v === undefined ? null : JSON.stringify(v)) },
   { field: "expiresAt", column: "expires_at", encode: (v) => v ?? null },
   { field: "startedAt", column: "started_at", encode: (v) => v ?? null },
   { field: "completedAt", column: "completed_at", encode: (v) => v ?? null },
@@ -282,7 +288,11 @@ export function buildExportImportJobPatch(patch: ExportImportJobPatch): { column
   return { columns, values };
 }
 
-const itemPatchColumns: readonly { field: keyof ExportImportItemPatch; column: string; encode: (value: unknown) => unknown }[] = [
+const itemPatchColumns: readonly {
+  field: keyof ExportImportItemPatch;
+  column: string;
+  encode: (value: unknown) => unknown;
+}[] = [
   { field: "status", column: "status", encode: (v) => v },
   { field: "reason", column: "reason", encode: (v) => v ?? null },
   { field: "createdId", column: "created_id", encode: (v) => v ?? null },
@@ -302,7 +312,9 @@ export function buildExportImportItemPatch(patch: ExportImportItemPatch): { colu
   return { columns, values };
 }
 
-export function expectedImportStatusesOf(options?: ExportImportJobUpdateOptions): readonly ExportImportStatus[] | undefined {
+export function expectedImportStatusesOf(
+  options?: ExportImportJobUpdateOptions,
+): readonly ExportImportStatus[] | undefined {
   if (options?.expectedStatus === undefined) return undefined;
   return typeof options.expectedStatus === "string" ? [options.expectedStatus] : options.expectedStatus;
 }

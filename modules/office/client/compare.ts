@@ -8,12 +8,36 @@ import type { OfficeKind } from "./kinds";
  * so the comparison costs no editor and works on a draft read back from the server.
  */
 
-interface Cell { v?: unknown; t?: number; f?: string; si?: string; s?: unknown; p?: { body?: { dataStream?: string } } }
-interface Sheet { name?: string; cellData?: Record<string, Record<string, Cell | null> | null> }
-interface Workbook { sheets?: Record<string, Sheet>; sheetOrder?: string[] }
-interface TextRun { st: number; ed: number; ts?: Record<string, unknown>; [key: string]: unknown }
-interface ParagraphEntry { startIndex: number; [key: string]: unknown }
-interface SectionBreakEntry { startIndex: number; [key: string]: unknown }
+interface Cell {
+  v?: unknown;
+  t?: number;
+  f?: string;
+  si?: string;
+  s?: unknown;
+  p?: { body?: { dataStream?: string } };
+}
+interface Sheet {
+  name?: string;
+  cellData?: Record<string, Record<string, Cell | null> | null>;
+}
+interface Workbook {
+  sheets?: Record<string, Sheet>;
+  sheetOrder?: string[];
+}
+interface TextRun {
+  st: number;
+  ed: number;
+  ts?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+interface ParagraphEntry {
+  startIndex: number;
+  [key: string]: unknown;
+}
+interface SectionBreakEntry {
+  startIndex: number;
+  [key: string]: unknown;
+}
 interface DocumentBody {
   dataStream?: string;
   paragraphs?: ParagraphEntry[];
@@ -21,7 +45,9 @@ interface DocumentBody {
   textRuns?: TextRun[];
   [key: string]: unknown;
 }
-interface Document { body?: DocumentBody }
+interface Document {
+  body?: DocumentBody;
+}
 
 interface ParsedParagraph {
   text: string;
@@ -49,12 +75,14 @@ function parseDocParagraphs(doc: Document): ParsedParagraph[] {
   return parsed;
 }
 
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** A column's letters, as a spreadsheet names it: 0 is A, 26 is AA. */
 export function columnName(index: number) {
   let name = "";
-  for (let rest = index + 1; rest > 0; rest = Math.floor((rest - 1) / 26)) name = String.fromCharCode(65 + ((rest - 1) % 26)) + name;
+  for (let rest = index + 1; rest > 0; rest = Math.floor((rest - 1) / 26))
+    name = String.fromCharCode(65 + ((rest - 1) % 26)) + name;
   return name;
 }
 
@@ -69,8 +97,15 @@ function shown(cell: Cell | null | undefined) {
 
 function compareSheets(theirs: Workbook, mine: Workbook, limit: number): DraftDifference[] {
   const differences: DraftDifference[] = [];
-  const sheets = (book: Workbook) => isObject(book.sheets) ? book.sheets : {};
-  const order = [...new Set([...(mine.sheetOrder ?? []), ...(theirs.sheetOrder ?? []), ...Object.keys(sheets(mine)), ...Object.keys(sheets(theirs))])];
+  const sheets = (book: Workbook) => (isObject(book.sheets) ? book.sheets : {});
+  const order = [
+    ...new Set([
+      ...(mine.sheetOrder ?? []),
+      ...(theirs.sheetOrder ?? []),
+      ...Object.keys(sheets(mine)),
+      ...Object.keys(sheets(theirs)),
+    ]),
+  ];
   for (const id of order) {
     const left = sheets(theirs)[id];
     const right = sheets(mine)[id];
@@ -109,9 +144,15 @@ function compareDocuments(theirs: Document, mine: Document, limit: number): Draf
 }
 
 /** The comparison of a kind of file, for the kinds whose content compares as cells or text; others have none. */
-export function comparisonOf(kind: OfficeKind): ((theirs: unknown, mine: unknown, limit: number) => DraftDifference[]) | undefined {
-  if (kind === "sheet") return (theirs, mine, limit) => compareSheets(isObject(theirs) ? theirs as Workbook : {}, isObject(mine) ? mine as Workbook : {}, limit);
-  if (kind === "doc" || kind === "smartdoc") return (theirs, mine, limit) => compareDocuments(isObject(theirs) ? theirs as Document : {}, isObject(mine) ? mine as Document : {}, limit);
+export function comparisonOf(
+  kind: OfficeKind,
+): ((theirs: unknown, mine: unknown, limit: number) => DraftDifference[]) | undefined {
+  if (kind === "sheet")
+    return (theirs, mine, limit) =>
+      compareSheets(isObject(theirs) ? (theirs as Workbook) : {}, isObject(mine) ? (mine as Workbook) : {}, limit);
+  if (kind === "doc" || kind === "smartdoc")
+    return (theirs, mine, limit) =>
+      compareDocuments(isObject(theirs) ? (theirs as Document) : {}, isObject(mine) ? (mine as Document) : {}, limit);
   return undefined;
 }
 
@@ -149,11 +190,15 @@ export function canSelectDraftChanges(kind: OfficeKind, theirs: unknown, mine: u
   if (!isObject(theirs) || !isObject(mine)) return false;
   if (kind === "doc" || kind === "smartdoc") {
     // The paragraph writer rebases text runs, but cannot reposition other embedded ranges or sections.
-    return [theirs, mine].every(snapshot => {
+    return [theirs, mine].every((snapshot) => {
       const body = (snapshot as Document).body;
       if (!body?.dataStream || (body.sectionBreaks?.length ?? 0) > 1) return false;
-      return Object.entries(body).every(([key, value]) =>
-        ["dataStream", "paragraphs", "sectionBreaks", "textRuns"].includes(key) || !Array.isArray(value) || !value.length);
+      return Object.entries(body).every(
+        ([key, value]) =>
+          ["dataStream", "paragraphs", "sectionBreaks", "textRuns"].includes(key) ||
+          !Array.isArray(value) ||
+          !value.length,
+      );
     });
   }
   if (kind !== "sheet") return false;
@@ -161,7 +206,7 @@ export function canSelectDraftChanges(kind: OfficeKind, theirs: unknown, mine: u
   const right = (mine as Workbook).sheets ?? {};
   const ids = Object.keys(left);
   if (!ids.length || ids.length !== Object.keys(right).length) return false;
-  return ids.every(id => {
+  return ids.every((id) => {
     if (!right[id] || left[id].name !== right[id].name) return false;
     for (const sheet of [left[id], right[id]]) {
       for (const [row, cells] of Object.entries(sheet.cellData ?? {})) {
@@ -271,9 +316,7 @@ export function buildSelectiveSnapshot(
         const dstStart = dstCursor;
         const dstEnd = dstStart + item.text.length;
         newParagraphs.push(
-          item.parsed?.entry
-            ? { ...structuredClone(item.parsed.entry), startIndex: dstEnd }
-            : { startIndex: dstEnd },
+          item.parsed?.entry ? { ...structuredClone(item.parsed.entry), startIndex: dstEnd } : { startIndex: dstEnd },
         );
         if (hasTextRuns && item.parsed) {
           const srcStart = item.parsed.start;
@@ -299,9 +342,10 @@ export function buildSelectiveSnapshot(
 
       afterDoc.body.dataStream = mergedStream;
       afterDoc.body.paragraphs = newParagraphs;
-      const firstSectionBreak = Array.isArray(afterDoc.body.sectionBreaks) && afterDoc.body.sectionBreaks.length > 0
-        ? structuredClone(afterDoc.body.sectionBreaks[0]!)
-        : undefined;
+      const firstSectionBreak =
+        Array.isArray(afterDoc.body.sectionBreaks) && afterDoc.body.sectionBreaks.length > 0
+          ? structuredClone(afterDoc.body.sectionBreaks[0]!)
+          : undefined;
       afterDoc.body.sectionBreaks = [
         firstSectionBreak
           ? { ...firstSectionBreak, startIndex: mergedStream.length - 1 }

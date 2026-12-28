@@ -1,6 +1,6 @@
-import { lazy } from "react";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { KeyRound } from "@open-workspace/client-core/ui/icons";
+import { lazy } from "react";
 
 // The shell uses the route in sign-in redirects and assistant context. Only a tab-local reference may reach either.
 function keepAddressInTab() {
@@ -16,6 +16,12 @@ if (typeof window !== "undefined") {
 }
 
 export const platformLink: AppManifest = {
-  id: "platform-link", name: "Link your chat account", service: "identity", messages: "identity",
-  color: "#1a73e8", icon: KeyRound, account: () => false, Page: lazy(() => import("./PlatformLinkPage")),
+  id: "platform-link",
+  name: "Link your chat account",
+  service: "identity",
+  messages: "identity",
+  color: "#1a73e8",
+  icon: KeyRound,
+  account: () => false,
+  Page: lazy(() => import("./PlatformLinkPage")),
 };

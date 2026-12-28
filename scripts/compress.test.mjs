@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -20,7 +29,13 @@ test("a page's text files get smaller copies with their content and their time, 
   const sum = await compress(page);
   assert.deepEqual([sum.files, sum.before], [1, text.length]);
   assert.ok(sum.after < text.length / 10);
-  assert.deepEqual(readdirSync(join(page, "assets")).sort(), ["index-abc.js", "index-abc.js.br", "index-abc.js.gz", "photo-abc.png", "small-abc.js"]);
+  assert.deepEqual(readdirSync(join(page, "assets")).sort(), [
+    "index-abc.js",
+    "index-abc.js.br",
+    "index-abc.js.gz",
+    "photo-abc.png",
+    "small-abc.js",
+  ]);
   assert.deepEqual(readdirSync(page).sort(), ["assets", "index.html"]);
   const file = join(page, "assets", "index-abc.js");
   assert.equal(brotliDecompressSync(readFileSync(`${file}.br`)).toString(), text);
@@ -46,7 +61,9 @@ test("a file that gains nothing any more has no copy of what it was", async (con
 test("a folder named like a file and a link to somewhere else are passed over", async (context) => {
   const root = mkdtempSync(join(tmpdir(), "workspace-compress-"));
   context.after(() => rmSync(root, { recursive: true, force: true }));
-  const page = join(root, "page"), outside = join(root, "outside"), text = "kept to itself\n".repeat(200);
+  const page = join(root, "page"),
+    outside = join(root, "outside"),
+    text = "kept to itself\n".repeat(200);
   mkdirSync(join(page, "folder.js"), { recursive: true });
   mkdirSync(outside);
   writeFileSync(join(page, "folder.js", "inside.js"), text);

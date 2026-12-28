@@ -2,10 +2,7 @@
   "name": "Transcription",
   "description": "Transcripts of recordings, through the speech model an administrator chooses, with speakers and revisions.",
   "order": 36,
-  "requires": [
-    "recording",
-    "models"
-  ],
+  "requires": ["recording", "models"],
   "translations": {
     "zh-CN": {
       "name": "转写",

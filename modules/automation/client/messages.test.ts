@@ -1,24 +1,42 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dataConnectionKinds, sqlServiceKinds } from "@open-workspace/automation-contracts/data-sync";
-import { applyLocale, getLocale, loadLocale, locales, registerMessages, translate } from "@open-workspace/client-core/i18n";
+import {
+  applyLocale,
+  getLocale,
+  loadLocale,
+  locales,
+  registerMessages,
+  translate,
+} from "@open-workspace/client-core/i18n";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
 import { deriveContext } from "@open-workspace/intl/context";
 import { formatters } from "@open-workspace/intl/format";
 import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
-import { actionDescription, availabilityHint, eventDetails, eventName, inputOption, inputText, runDuration } from "./labels.ts";
-import english from "./messages.ts";
-import catalog from "./messages.zh-CN.ts";
 import descriptions from "./actions/messages.zh-CN.ts";
 import inputs from "./inputs/messages.zh-CN.ts";
+import {
+  actionDescription,
+  availabilityHint,
+  eventDetails,
+  eventName,
+  inputOption,
+  inputText,
+  runDuration,
+} from "./labels.ts";
+import english from "./messages.ts";
+import catalog from "./messages.zh-CN.ts";
 import "./action-catalogs.ts";
 
 const chinese: Record<string, string> = { ...catalog, ...descriptions, ...inputs };
 
-registerMessages("flows", { "en-US": () => import("./messages.ts"), "zh-CN": () => import("./messages.zh-CN.ts") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "flows",
+  { "en-US": () => import("./messages.ts"), "zh-CN": () => import("./messages.zh-CN.ts") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
-test("Flow details localize registry events and availability while preserving technical and external text (GLB-021)", async t => {
+test("Flow details localize registry events and availability while preserving technical and external text (GLB-021)", async (t) => {
   const original = getLocale();
   t.after(() => applyLocale(original));
   const reason = "Research in flows is turned off for your organization.";
@@ -37,11 +55,14 @@ test("Flow details localize registry events and availability while preserving te
     assert.deepEqual(eventDetails(custom, translate), { summary: custom.description });
     assert.equal(inputText(undefined, "label", custom.description), custom.description);
     assert.equal(availabilityHint(unavailable, translate, ""), translate("flows.add.not_enabled"));
-    assert.equal(availabilityHint({ id: unavailable.id, availability: { state: "ready" } }, translate, custom.description), custom.description);
+    assert.equal(
+      availabilityHint({ id: unavailable.id, availability: { state: "ready" } }, translate, custom.description),
+      custom.description,
+    );
   }
 });
 
-test("Flow choices distinguish schema meanings and preserve external values (GLB-021)", async t => {
+test("Flow choices distinguish schema meanings and preserve external values (GLB-021)", async (t) => {
   const original = getLocale();
   t.after(() => applyLocale(original));
   for (const language of ["en-US", "zh-CN", "de-DE"]) {
@@ -120,7 +141,7 @@ test("Flow choices distinguish schema meanings and preserve external values (GLB
   }
 });
 
-test("Flow choices stay distinguishable within one selector in every interface language (GLB-021)", async t => {
+test("Flow choices stay distinguishable within one selector in every interface language (GLB-021)", async (t) => {
   const original = getLocale();
   t.after(() => applyLocale(original));
   for (const locale of locales) {
@@ -145,19 +166,33 @@ test("Flow choices stay distinguishable within one selector in every interface l
   }
 });
 
-test("Flow descriptions and input hints preserve technical names, read semantics and defaults (GLB-021)", async t => {
+test("Flow descriptions and input hints preserve technical names, read semantics and defaults (GLB-021)", async (t) => {
   const original = getLocale();
   t.after(() => applyLocale(original));
-  const description = (id: string, text: string) => actionDescription({
-    id, name: `${id}:1@default`, version: 1, description: text,
-    effect: "none", availability: { state: "ready" }, input: { type: "object" }, output: { type: "object" },
-  });
+  const description = (id: string, text: string) =>
+    actionDescription({
+      id,
+      name: `${id}:1@default`,
+      version: 1,
+      description: text,
+      effect: "none",
+      availability: { state: "ready" },
+      input: { type: "object" },
+      output: { type: "object" },
+    });
   for (const locale of locales) {
     await applyLocale(locale);
     assert.match(description("organization.seats.get", "Read Business Plus seat usage."), /Business Plus/);
     assert.match(description("transcription.transcript.export", "Download WebVTT subtitles."), /WebVTT/);
-    const sources = inputText("copilot.run.start.sourceSelection", "hint", "Use IDs from automation.connection.operations and knowledge.source.list.");
-    assert.ok(sources.includes("automation.connection.operations") && sources.includes("knowledge.source.list"), locale);
+    const sources = inputText(
+      "copilot.run.start.sourceSelection",
+      "hint",
+      "Use IDs from automation.connection.operations and knowledge.source.list.",
+    );
+    assert.ok(
+      sources.includes("automation.connection.operations") && sources.includes("knowledge.source.list"),
+      locale,
+    );
     assert.match(inputText("office.document.create.text", "hint", "Use Markdown."), /Markdown/);
     const formats = inputText("office.document.export.format", "hint", "Formats include XLSX, DOCX, PPTX and PDF.");
     for (const extension of ["XLSX", "DOCX", "PPTX", "PDF"]) assert.ok(formats.includes(extension), locale);
@@ -166,24 +201,47 @@ test("Flow descriptions and input hints preserve technical names, read semantics
   }
   await applyLocale("zh-CN");
   assert.equal(description("office.range.read", "Read a named range by ID."), "按标识读取工作簿中的命名区域或表格。");
-  assert.equal(description("office.sheet.cell.get", "Read the computed value."), "读取单元格的计算结果，查看其中是否为普通输入。");
-  assert.equal(inputText("todos.item.create.busy", "hint", "Defaults to free for a shared project task and busy otherwise."),
-    "共享项目任务的计划时段默认标为空闲，其他任务默认标为忙碌。");
-  assert.equal(inputText("copilot.run.start.sourceSelection", "hint", "Read only these projects, outside accounts and workspace source types."),
-    "私人问题仅查所选项目、外部账号和工作区来源类型。请使用 automation.connection.operations 和 knowledge.source.list 中的准确标识。");
-  assert.equal(inputText("office.document.create.text", "hint", "Complete Markdown for doc or smartdoc."),
-    "普通文档和智能文档都支持 Markdown，段落间留空行。只有智能文档支持分栏组。");
-  assert.equal(inputText("office.document.export.format", "hint", "Defaults by file type."),
-    "默认将电子表格和智能表格导出为 XLSX，文档为 DOCX，演示文稿和白板为 PPTX，PDF 文件为 PDF。");
+  assert.equal(
+    description("office.sheet.cell.get", "Read the computed value."),
+    "读取单元格的计算结果，查看其中是否为普通输入。",
+  );
+  assert.equal(
+    inputText("todos.item.create.busy", "hint", "Defaults to free for a shared project task and busy otherwise."),
+    "共享项目任务的计划时段默认标为空闲，其他任务默认标为忙碌。",
+  );
+  assert.equal(
+    inputText(
+      "copilot.run.start.sourceSelection",
+      "hint",
+      "Read only these projects, outside accounts and workspace source types.",
+    ),
+    "私人问题仅查所选项目、外部账号和工作区来源类型。请使用 automation.connection.operations 和 knowledge.source.list 中的准确标识。",
+  );
+  assert.equal(
+    inputText("office.document.create.text", "hint", "Complete Markdown for doc or smartdoc."),
+    "普通文档和智能文档都支持 Markdown，段落间留空行。只有智能文档支持分栏组。",
+  );
+  assert.equal(
+    inputText("office.document.export.format", "hint", "Defaults by file type."),
+    "默认将电子表格和智能表格导出为 XLSX，文档为 DOCX，演示文稿和白板为 PPTX，PDF 文件为 PDF。",
+  );
   const minutes = "New meetings default to review. False allows automatic posting.";
   for (const operation of ["create", "update"]) {
-    assert.equal(inputText(`meet.meeting.${operation}.postMinutes.reviewBeforePost`, "hint", minutes),
-      "新会议默认由主持人先审核，选否允许自动发布。");
+    assert.equal(
+      inputText(`meet.meeting.${operation}.postMinutes.reviewBeforePost`, "hint", minutes),
+      "新会议默认由主持人先审核，选否允许自动发布。",
+    );
   }
   assert.equal(inputText(undefined, "hint", minutes), minutes);
   await applyLocale("de-DE");
-  assert.equal(description("office.range.read", "Read a named range by ID."), "Liest einen benannten Bereich oder eine Tabelle der Arbeitsmappe anhand der ID.");
-  assert.equal(description("office.sheet.cell.get", "Read the computed value."), "Liest den berechneten Zellwert und zeigt an, ob die Zelle eine einfache Eingabe enthält.");
+  assert.equal(
+    description("office.range.read", "Read a named range by ID."),
+    "Liest einen benannten Bereich oder eine Tabelle der Arbeitsmappe anhand der ID.",
+  );
+  assert.equal(
+    description("office.sheet.cell.get", "Read the computed value."),
+    "Liest den berechneten Zellwert und zeigt an, ob die Zelle eine einfache Eingabe enthält.",
+  );
 });
 
 test("Flow stage and trace durations follow the format region at unit boundaries (GLB-020)", () => {
@@ -211,15 +269,39 @@ test("Flow counts use the active language's number formats and plural rules (GLB
     assert.equal(translate(id, "en-US", { count: 2 }), many);
   }
   assert.equal(translate("flows.connections.some", "en-US", { people: 1, groups: 0 }), "1 person, 0 groups");
-  assert.equal(translate("flows.health.probeRecovered", "en-US", { name: "CRM", resumed: 1 }), "Probe succeeded for CRM: circuit breaker closed and 1 held run resumed.");
-  assert.equal(translate("flows.health.resetDone", "en-US", { name: "CRM", resumed: 1234 }), "Circuit breaker reset for CRM: 1,234 held runs resumed.");
-  assert.equal(translate("flows.health.tokensSummary", "en-US", { input: 2345, output: 1234 }), "Tokens: 2,345 in / 1,234 out");
-  assert.equal(translate("flows.stages.llmopsRate", "en-US", { percent: 0.346, count: 1234 }), "AI error rate (LLMOps): 35% (1,234)");
+  assert.equal(
+    translate("flows.health.probeRecovered", "en-US", { name: "CRM", resumed: 1 }),
+    "Probe succeeded for CRM: circuit breaker closed and 1 held run resumed.",
+  );
+  assert.equal(
+    translate("flows.health.resetDone", "en-US", { name: "CRM", resumed: 1234 }),
+    "Circuit breaker reset for CRM: 1,234 held runs resumed.",
+  );
+  assert.equal(
+    translate("flows.health.tokensSummary", "en-US", { input: 2345, output: 1234 }),
+    "Tokens: 2,345 in / 1,234 out",
+  );
+  assert.equal(
+    translate("flows.stages.llmopsRate", "en-US", { percent: 0.346, count: 1234 }),
+    "AI error rate (LLMOps): 35% (1,234)",
+  );
   assert.equal(translate("flows.stages.outcomesUnknown", "zh-CN", { percent: 0.5, count: 1234 }), "未知：1,234（50%）");
-  assert.equal(translate("flows.connectors.accessCounts", "en-US", { people: 1234, groups: 1, flows: 1 }), "1,234 people · 1 group · 1 flow");
-  assert.equal(translate("flows.datasync.runCounts", "en-US", { total: 1000, sample: 1 }), "1,000 rows synced · showing 1 sample row (max 20 kept in history)");
-  assert.equal(translate("flows.datasync.prunedNotice", "en-US", { count: 1, days: 2 }), "Pruned 1 step record older than 2 days.");
-  assert.equal(translate("flows.datasync.prunedNotice", "zh-CN", { count: 1000, days: 2 }), "已清理 1,000 条超过 2 天的步骤记录。");
+  assert.equal(
+    translate("flows.connectors.accessCounts", "en-US", { people: 1234, groups: 1, flows: 1 }),
+    "1,234 people · 1 group · 1 flow",
+  );
+  assert.equal(
+    translate("flows.datasync.runCounts", "en-US", { total: 1000, sample: 1 }),
+    "1,000 rows synced · showing 1 sample row (max 20 kept in history)",
+  );
+  assert.equal(
+    translate("flows.datasync.prunedNotice", "en-US", { count: 1, days: 2 }),
+    "Pruned 1 step record older than 2 days.",
+  );
+  assert.equal(
+    translate("flows.datasync.prunedNotice", "zh-CN", { count: 1000, days: 2 }),
+    "已清理 1,000 条超过 2 天的步骤记录。",
+  );
   assert.equal(translate("flows.chart.folded", "zh-CN", { count: 1000 }), "已折叠 1,000 个步骤");
   assert.equal(translate("flows.admin.steps", "ru-RU", { count: 2 }), "2 шага");
   assert.equal(translate("flows.admin.steps", "ru-RU", { count: 5 }), "5 шагов");
@@ -239,10 +321,10 @@ test("The Flows app's Chinese catalog has every message, with its English source
 
 test("BP52 connection providers, service hints, authentication modes and Studio tabs have bilingual labels", () => {
   const keys = [
-    ...dataConnectionKinds.map(kind => "flows.datasync.kind." + kind),
-    ...sqlServiceKinds.map(kind => "flows.hub.hint." + kind),
-    ...["none", "basic", "header", "bearer"].map(kind => "flows.hub.auth." + kind),
-    ...["mine", "shared", "catalog", "nodes"].map(tab => "flows.hub.tabs." + tab),
+    ...dataConnectionKinds.map((kind) => "flows.datasync.kind." + kind),
+    ...sqlServiceKinds.map((kind) => "flows.hub.hint." + kind),
+    ...["none", "basic", "header", "bearer"].map((kind) => "flows.hub.auth." + kind),
+    ...["mine", "shared", "catalog", "nodes"].map((tab) => "flows.hub.tabs." + tab),
   ];
   for (const locale of [english, chinese] as Record<string, string>[]) {
     for (const key of keys) assert.ok(locale[key]?.trim() && locale[key] !== key, key);
@@ -257,9 +339,12 @@ test("Studio names each discovery filter, template topic and search alias in bot
     for (const name of ["event", "query", "action", "data", "human", "wait"]) {
       assert.ok(locale[`flows.catalog.${name}`]?.trim(), name);
     }
-    const aliases = ["sendMail", "receiveMail", "sendChat", "receiveChat"].map(name => `flows.catalog.${name}`);
-    for (const key of [...aliases, ...Object.keys(english).filter(key => key.startsWith("flows.search."))]) {
-      assert.ok(locale[key]?.split("|").every(alias => alias.trim()), key);
+    const aliases = ["sendMail", "receiveMail", "sendChat", "receiveChat"].map((name) => `flows.catalog.${name}`);
+    for (const key of [...aliases, ...Object.keys(english).filter((key) => key.startsWith("flows.search."))]) {
+      assert.ok(
+        locale[key]?.split("|").every((alias) => alias.trim()),
+        key,
+      );
     }
   }
 });

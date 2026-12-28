@@ -7,7 +7,8 @@ export default {
   "workspace.desktop.for.windows.aarch64": "Windows على Arm",
   "workspace.desktop.for.windows.x86_64": "Windows",
   "workspace.desktop.get": "الحصول على تطبيق الكمبيوتر",
-  "workspace.desktop.getLead": "{product} في تطبيق مستقل: رسائلك وملفاتك وتقويمك ومكالماتك، مع وصول المستجدات حتى عند إغلاق المتصفّح.",
+  "workspace.desktop.getLead":
+    "{product} في تطبيق مستقل: رسائلك وملفاتك وتقويمك ومكالماتك، مع وصول المستجدات حتى عند إغلاق المتصفّح.",
   "workspace.desktop.install": "نزّل التطبيق وافتح الملف واتّبع خطوات النظام",
   "workspace.desktop.installed": "هل التطبيق مثبّت لديك؟ افتحه",
   "workspace.desktop.none": "لا توفّر مساحة العمل هذه تطبيقًا للكمبيوتر بعد. تواصل مع المشرف.",
@@ -22,7 +23,8 @@ export default {
   "workspace.desktop.connected": "تم ربط هذا الكمبيوتر",
   "workspace.desktop.connectLead": "يطلب تطبيق {product} للكمبيوتر تسجيل الدخول باسمك.",
   "workspace.desktop.connectTitle": "هل تريد ربط هذا الكمبيوتر؟",
-  "workspace.desktop.encryption": "تشترط مؤسستك استخدام اتصال مشفّر. افتح مساحة العمل عبر عنوان HTTPS الخاص بها وحاوِل مجددًا.",
+  "workspace.desktop.encryption":
+    "تشترط مؤسستك استخدام اتصال مشفّر. افتح مساحة العمل عبر عنوان HTTPS الخاص بها وحاوِل مجددًا.",
   "workspace.desktop.failed": "تعذّر ربط الكمبيوتر. حاوِل مجددًا.",
   "workspace.desktop.incomplete": "هذا العنوان غير مكتمل. ابدأ من جديد من تطبيق الكمبيوتر.",
   "workspace.desktop.noOrganization": "لا تنتمي إلى أي مؤسسة بعد، لذا لا يوجد ما يمكن الربط به.",
@@ -71,7 +73,8 @@ export default {
   "workspace.admin.noMatches": "لا توجد نتائج مطابقة. جرِّب بحثًا آخر.",
   "workspace.people.findMember": "البحث بالاسم أو البريد الإلكتروني",
   "workspace.people.findGroup": "البحث باسم المجموعة أو بريدها الإلكتروني",
-  "workspace.import.filesName": "{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}",
+  "workspace.import.filesName":
+    "{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}",
   "workspace.embedPickerTitle": "منتقي الملفات · Open Workspace",
   "workspace.embedEditorTitle": "محرّر المستندات · Open Workspace",
   "workspace.departments.unavailable": "القسم غير متاح",
@@ -1803,9 +1806,11 @@ export default {
   "workspace.capability.workspace.task.cancel": "إلغاء مهمة مساحة العمل",
   "workspace.capability.workspace.task.get": "عرض مهمة مساحة العمل",
   "workspace.capability.workspace.task.list": "عرض قائمة مهام مساحة العمل",
-  "workspace.learning.notice": "للمساعدة في تحسين سير العمل في مؤسستك، يسجّل Open Workspace تلقائيًا البيانات البنيوية فقط عن استخدام الذكاء الاصطناعي (معرّفات الإمكانات وأنواع الكائنات في الأنطولوجيا ونتائج القبول أو التعديل أو الرفض والتوقيتات). لا تُجمع المطالبات أو المسودّات أو التعديلات أو محتويات المستندات إلّا إذا فعّل مشرف جمع المحتوى لقسمك وتطبيقك. يمكنك إيقاف المشاركة أو طلب محو البيانات في أي وقت.",
+  "workspace.learning.notice":
+    "للمساعدة في تحسين سير العمل في مؤسستك، يسجّل Open Workspace تلقائيًا البيانات البنيوية فقط عن استخدام الذكاء الاصطناعي (معرّفات الإمكانات وأنواع الكائنات في الأنطولوجيا ونتائج القبول أو التعديل أو الرفض والتوقيتات). لا تُجمع المطالبات أو المسودّات أو التعديلات أو محتويات المستندات إلّا إذا فعّل مشرف جمع المحتوى لقسمك وتطبيقك. يمكنك إيقاف المشاركة أو طلب محو البيانات في أي وقت.",
   "workspace.learning.eraseTitle": "هل تريد محو بيانات التعلّم؟",
-  "workspace.learning.eraseBody": "سيؤدي هذا إلى حذف سجلات التعلّم الأولية فورًا واستبعادها من مجموعات البيانات المستقبلية. لا يمكن التراجع عن هذا الإجراء.",
+  "workspace.learning.eraseBody":
+    "سيؤدي هذا إلى حذف سجلات التعلّم الأولية فورًا واستبعادها من مجموعات البيانات المستقبلية. لا يمكن التراجع عن هذا الإجراء.",
   "workspace.learning.erase": "محو البيانات",
   "workspace.date.choose": "اختيار تاريخ",
   "workspace.time.choose": "اختيار وقت",
@@ -2032,7 +2037,8 @@ export default {
   "workspace.attention.defaultText.noUndoConfirmed": "لا يمكن التراجع بعد التأكيد.",
   "workspace.attention.defaultText.undoDocument": "يمكن التراجع عن التغييرات المؤكّدة في المستند بخطوة واحدة.",
   "workspace.attention.defaultText.reopenDecision": "يمكن إعادة فتح القرارات المتّخذة إذا تغيّرت الظروف.",
-  "workspace.attention.defaultText.expiredDraft": "لا يمكن استعادة المسودّات المنتهية الصلاحية. اطلب من الوكيل إنشاء مسودّة جديدة عند الحاجة.",
+  "workspace.attention.defaultText.expiredDraft":
+    "لا يمكن استعادة المسودّات المنتهية الصلاحية. اطلب من الوكيل إنشاء مسودّة جديدة عند الحاجة.",
   "workspace.attention.factType.request": "طلب",
   "workspace.attention.factType.document": "مستند",
   "workspace.interface.createDoc": "مستند",
@@ -2138,7 +2144,8 @@ export default {
   "workspace.editor.otherPeople": "الأشخاص الآخرون في هذا الملف",
   "workspace.firstDay.findColleague": "العثور على زميل",
   "workspace.firstDay.guide": "بدء استخدام Open Workspace",
-  "workspace.firstDay.guideText": "توجد ملفاتك في Drive. افتح ملفًا للعمل عليه أو استخدم «مشاركة» لدعوة شخص إليه. افتح «الوكيل» لمراجعة اقتراحاته. أنت من يقرّر أيّها ينفّذ.",
+  "workspace.firstDay.guideText":
+    "توجد ملفاتك في Drive. افتح ملفًا للعمل عليه أو استخدم «مشاركة» لدعوة شخص إليه. افتح «الوكيل» لمراجعة اقتراحاته. أنت من يقرّر أيّها ينفّذ.",
   "workspace.firstDay.unavailable": "هذا الرابط غير متاح في مساحة عملك.",
   "workspace.editorActions": "إجراءات أخرى",
   "workspace.embedConflict": "تغيّر الملف. أعِد تحميله لفتح أحدث إصدار.",
@@ -2191,18 +2198,22 @@ export default {
   "workspace.voice.reviewed": "النص جاهز للمراجعة",
   "workspace.voice.limit": "انتهى الوقت المحدّد للإدخال الصوتي. راجِع النص قبل إرساله.",
   "workspace.voice.cancelled": "تم إلغاء الإدخال الصوتي",
-  "workspace.voice.permission": "رُفض الوصول إلى الميكروفون. اسمح باستخدامه في إعدادات هذا الموقع في المتصفّح، ثم حاوِل مجددًا.",
+  "workspace.voice.permission":
+    "رُفض الوصول إلى الميكروفون. اسمح باستخدامه في إعدادات هذا الموقع في المتصفّح، ثم حاوِل مجددًا.",
   "workspace.voice.microphone": "لا يتوفر ميكروفون. وصّل ميكروفونًا وحاوِل مجددًا.",
   "workspace.voice.interrupted": "توقّف الميكروفون. يمكنك مراجعة الكلمات التي تم التعرّف عليها.",
   "workspace.voice.connection": "انقطع الاتصال. يمكنك مراجعة الكلمات التي تم التعرّف عليها.",
   "workspace.voice.unavailable": "الإدخال الصوتي غير متاح.",
-  "workspace.voice.deviceFailed": "تعذّر على هذا المتصفّح التعرّف على الكلام على هذا الجهاز. يمكنك مراجعة الكلمات التي تم التعرّف عليها.",
-  "workspace.voice.packNeeded": "لم تُثبَّت ميزة التعرّف على الكلام للغة {language} على هذا الجهاز بعد. نزّلها من إعدادات الإدخال الصوتي.",
+  "workspace.voice.deviceFailed":
+    "تعذّر على هذا المتصفّح التعرّف على الكلام على هذا الجهاز. يمكنك مراجعة الكلمات التي تم التعرّف عليها.",
+  "workspace.voice.packNeeded":
+    "لم تُثبَّت ميزة التعرّف على الكلام للغة {language} على هذا الجهاز بعد. نزّلها من إعدادات الإدخال الصوتي.",
   "workspace.voice.install": "تنزيل ميزة التعرّف على الكلام للغة {language}",
   "workspace.voice.installing": "جارٍ تنزيل ميزة التعرّف على الكلام للغة {language}",
   "workspace.voice.installFailed": "لم يكتمل التنزيل. حاوِل مجددًا.",
   "workspace.accessRemoved": "لم يعد بإمكانك الوصول إلى هذا الملف",
-  "workspace.accessRemovedHint": "غيّر المالك أو أحد المديرين من يمكنه فتح الملف. اطلب منه إذن الوصول لمواصلة العمل عليه.",
+  "workspace.accessRemovedHint":
+    "غيّر المالك أو أحد المديرين من يمكنه فتح الملف. اطلب منه إذن الوصول لمواصلة العمل عليه.",
   "workspace.localUser": "مستخدم محلي",
   "workspace.account": "الحساب",
   "workspace.actionsForName": "إجراءات {name}",
@@ -2239,18 +2250,23 @@ export default {
   "workspace.range.single": "يوم واحد",
   "workspace.range.interval": "نطاق",
   "workspace.range.choose": "اختيار تاريخ",
-  "workspace.range.days": "{count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
-  "workspace.grantDays": "{count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+  "workspace.range.days":
+    "{count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+  "workspace.grantDays":
+    "{count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
   "workspace.range.start": "اختيار اليوم الأول",
   "workspace.range.end": "اختيار اليوم الأخير",
   "workspace.range.previous": "الشهر السابق",
   "workspace.range.next": "الشهر التالي",
   "workspace.range.clear": "محو التواريخ",
-  "workspace.pauseMinutes": "{count, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
-  "workspace.pauseDurationHours": "{count, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
+  "workspace.pauseMinutes":
+    "{count, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+  "workspace.pauseDurationHours":
+    "{count, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
   "workspace.doNotDisturb": "عدم الإزعاج",
   "workspace.doNotDisturbOn": "وضع عدم الإزعاج مفعّل",
-  "workspace.quiet.hint": "أوقِف النوافذ المنبثقة والإشعارات الفورية في مساحة العمل مؤقتًا. تظلّ الرسائل متاحة ويستمر مساعدك في العمل.",
+  "workspace.quiet.hint":
+    "أوقِف النوافذ المنبثقة والإشعارات الفورية في مساحة العمل مؤقتًا. تظلّ الرسائل متاحة ويستمر مساعدك في العمل.",
   "workspace.quiet.minutesLeft": "الوقت المتبقي نحو {minutes} د",
   "workspace.quiet.hoursLeft": "الوقت المتبقي نحو {hours} س",
   "workspace.quiet.hoursMinutesLeft": "الوقت المتبقي نحو {hours} س و{minutes} د",
@@ -2283,9 +2299,11 @@ export default {
   "workspace.consentDeclined": "لم يُمنح إذن الوصول",
   "workspace.consentDone": "تم تسجيل دخولك",
   "workspace.consentIn": "في {name}",
-  "workspace.consentOrganizationOnly": "سيعمل تطبيق {app} في {organization} فقط. لاستخدامه في مؤسسة أخرى من مؤسساتك، اسمح به هناك أيضًا.",
+  "workspace.consentOrganizationOnly":
+    "سيعمل تطبيق {app} في {organization} فقط. لاستخدامه في مؤسسة أخرى من مؤسساتك، اسمح به هناك أيضًا.",
   "workspace.grantDuration": "المدة",
-  "workspace.grantNotice": "لا يمكن لهذا التطبيق سوى تنفيذ ما تحدّده أدناه ضمن نطاق أذوناتك. يمكنك لاحقًا إلغاء إذن الوصول لكل عنصر في حسابك.",
+  "workspace.grantNotice":
+    "لا يمكن لهذا التطبيق سوى تنفيذ ما تحدّده أدناه ضمن نطاق أذوناتك. يمكنك لاحقًا إلغاء إذن الوصول لكل عنصر في حسابك.",
   "workspace.grantSelect": "حدّد ما يمكن لتطبيق {app} الوصول إليه",
   "workspace.grantSelectAll": "تحديد الكل",
   "workspace.grantDetails": "عرض تفاصيل الوصول",
@@ -2300,12 +2318,16 @@ export default {
   "workspace.grantEvery.drive.file": "كل الملفات المتاحة",
   "workspace.grantEvery.drive.folder": "كل المجلدات المتاحة",
   "workspace.grantAllResources": "كل الموارد المتاحة من هذا النوع",
-  "workspace.grantAllowItems": "السماح بـ {count, plural, zero {# عنصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
+  "workspace.grantAllowItems":
+    "السماح بـ {count, plural, zero {# عنصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
   "workspace.grantAllowOnce": "السماح مرة واحدة: {action}",
-  "workspace.grantAllowDays": "السماح لمدة {count, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}: {action}",
+  "workspace.grantAllowDays":
+    "السماح لمدة {count, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}: {action}",
   "workspace.grantAllowUntilRevoked": "السماح حتى الإلغاء: {action}",
-  "workspace.grantEverything": "السماح لتطبيق {app} بتنفيذ كل ما تشمله الأذونات أعلاه على كل ما يمكنك الوصول إليه في {organization}",
-  "workspace.grantEverythingWarning": "هذا إذن واسع النطاق. لم يحدّد تطبيق {app} عناصر بعينها، لذا لن يطلب موافقتك مجددًا. طوال مدة الإذن، يمكنه قراءة كل ما تشمله هذه الأذونات وتغييره وإرساله وحذفه في جميع التطبيقات. أزِل علامة الاختيار لربط تطبيق {app} من دون منحه أي وصول. عندها سيطلب إذنك لكل عنصر يحتاج إليه.",
+  "workspace.grantEverything":
+    "السماح لتطبيق {app} بتنفيذ كل ما تشمله الأذونات أعلاه على كل ما يمكنك الوصول إليه في {organization}",
+  "workspace.grantEverythingWarning":
+    "هذا إذن واسع النطاق. لم يحدّد تطبيق {app} عناصر بعينها، لذا لن يطلب موافقتك مجددًا. طوال مدة الإذن، يمكنه قراءة كل ما تشمله هذه الأذونات وتغييره وإرساله وحذفه في جميع التطبيقات. أزِل علامة الاختيار لربط تطبيق {app} من دون منحه أي وصول. عندها سيطلب إذنك لكل عنصر يحتاج إليه.",
   "workspace.grantEverythingAction": "كل ما تشمله هذه الأذونات",
   "workspace.grantConnectOnly": "الربط من دون منح إذن الوصول",
   "workspace.grantAct.reach": "{form, select, other {تصفّح {resource}}}",
@@ -2392,7 +2414,8 @@ export default {
   "workspace.consentRead": "عرض ملفاتك ومحتواها ودليل مؤسستك",
   "workspace.consentTrust": "تأكّد من أنك تثق بتطبيق {app}. يمكنك مراجعة أذوناته وإلغاؤها في حسابك في أي وقت.",
   "workspace.trustTerminal": "الوثوق بهذه الطرفية",
-  "workspace.trustTerminalHelp": "ما دمت تثق بهذه الطرفية، ينفّذ تطبيق {app} من دون سؤالك إجراءات تتطلب عادةً تأكيدك، مثل الحذف النهائي أو الإرسال خارج مساحة العمل. تظلّ محظورات مؤسستك سارية. يمكنك إلغاء الثقة في أي وقت من «الأذونات والموافقات».",
+  "workspace.trustTerminalHelp":
+    "ما دمت تثق بهذه الطرفية، ينفّذ تطبيق {app} من دون سؤالك إجراءات تتطلب عادةً تأكيدك، مثل الحذف النهائي أو الإرسال خارج مساحة العمل. تظلّ محظورات مؤسستك سارية. يمكنك إلغاء الثقة في أي وقت من «الأذونات والموافقات».",
   "workspace.trustFor": "لمدة",
   "workspace.trust.PT1H": "ساعة واحدة",
   "workspace.trust.PT8H": "٨ ساعات",
@@ -2406,14 +2429,17 @@ export default {
   "workspace.consentGroups": "عرض المجموعات التي تنتمي إليها في {name}",
   "workspace.consentOpenid": "معرفة هويتك في {product}",
   "workspace.consentProfile": "عرض اسمك وصورتك الشخصية",
-  "workspace.consentSignInAgain": "يطلب منك تطبيق {app} إعادة تسجيل الدخول قبل إدخالك إلى التطبيق. ستعود إلى هنا بعد ذلك.",
-  "workspace.consentSignInOnly": "أضاف مشرفو {organization} تطبيق {app}، ولا يمكن تسجيل الدخول إليه إلّا لأعضاء هذه المؤسسة.",
+  "workspace.consentSignInAgain":
+    "يطلب منك تطبيق {app} إعادة تسجيل الدخول قبل إدخالك إلى التطبيق. ستعود إلى هنا بعد ذلك.",
+  "workspace.consentSignInOnly":
+    "أضاف مشرفو {organization} تطبيق {app}، ولا يمكن تسجيل الدخول إليه إلّا لأعضاء هذه المؤسسة.",
   "workspace.consentSignInTo": "تسجيل الدخول إلى {app}",
   "workspace.consentSigningIn": "جارٍ تسجيل الدخول إلى {app}…",
   "workspace.consentWillShare": "سيشارك {product} مع {app} ما يلي:",
   "workspace.endSessionFailed": "تعذّر تسجيل خروجك. حاوِل مجددًا.",
   "workspace.endSessionLead": "طلب تطبيق سجّلت الدخول إليه تسجيل خروجك من {product} أيضًا.",
-  "workspace.endSessionNote": "يؤدي تسجيل الخروج هنا إلى إنهاء جلسة {product} في هذا المتصفّح. ستبقى جلساتك في التطبيقات الأخرى مفتوحة.",
+  "workspace.endSessionNote":
+    "يؤدي تسجيل الخروج هنا إلى إنهاء جلسة {product} في هذا المتصفّح. ستبقى جلساتك في التطبيقات الأخرى مفتوحة.",
   "workspace.endSessionSignOut": "تسجيل الخروج",
   "workspace.signOut": "تسجيل الخروج",
   "workspace.owed.signOut": "تسجيل الخروج",
@@ -2476,7 +2502,8 @@ export default {
   "workspace.importing": "جارٍ الاستيراد…",
   "workspace.invitationTo": "دعوة إلى {name}",
   "workspace.invitedBy": "دعاك {name} للانضمام إلى {organization}.",
-  "workspace.itemsWillBeDeleted": "سيتم حذف {count, plural, zero {# عنصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}} نهائيًا من دون إمكانية الاستعادة.",
+  "workspace.itemsWillBeDeleted":
+    "سيتم حذف {count, plural, zero {# عنصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}} نهائيًا من دون إمكانية الاستعادة.",
   "workspace.join": "انضمام",
   "workspace.kind.folder.label": "مجلد",
   "workspace.picker.path": "مجلد",
@@ -2514,7 +2541,8 @@ export default {
   "workspace.moreOptions": "المزيد من الخيارات",
   "workspace.moreOptions2": "المزيد من الخيارات",
   "workspace.move": "نقل",
-  "workspace.moveItems": "{count, plural, one {نقل عنصر واحد} two {نقل عنصرين} few {نقل # عناصر} many {نقل # عنصرًا} other {نقل # عنصر}}",
+  "workspace.moveItems":
+    "{count, plural, one {نقل عنصر واحد} two {نقل عنصرين} few {نقل # عناصر} many {نقل # عنصرًا} other {نقل # عنصر}}",
   "workspace.moveName": "نقل «{name}»",
   "workspace.movedToTrash": "تم النقل إلى المهملات",
   "workspace.myFiles": "ملفاتي",
@@ -2532,7 +2560,8 @@ export default {
   "workspace.noKindsYet": "لا يوجد {lowerNoun} بعد",
   "workspace.noMatchingKinds": "لم يتم العثور على {lowerNoun} مطابق",
   "workspace.noOrganization": "لم تنضم إلى أي مؤسسة بعد",
-  "workspace.noOrganizationLead": "سجّلت الدخول، لكنك لست عضوًا في أي مؤسسة في مساحة العمل هذه. اطلب من مشرف إرسال دعوة إلى العنوان الذي سجّلت الدخول به.",
+  "workspace.noOrganizationLead":
+    "سجّلت الدخول، لكنك لست عضوًا في أي مؤسسة في مساحة العمل هذه. اطلب من مشرف إرسال دعوة إلى العنوان الذي سجّلت الدخول به.",
   "workspace.notSupportedByTheInstalledEditor": "لا يدعم المحرّر المثبّت هذه الميزة بعد",
   "workspace.offline": "بلا اتصال",
   "workspace.openAFile": "فتح ملف",
@@ -2607,8 +2636,10 @@ export default {
   "workspace.share.fromFolder": "من «{name}»",
   "workspace.share.generalAccess": "الوصول العام",
   "workspace.share.help": "مساعدة",
-  "workspace.share.inviteAsGuestBlockedDomain": "ليس {name} ({email}) عضوًا في مساحة العمل، و{domain} ليس ضمن نطاقات الشركاء الموثوقين في مؤسستك. أضِف {domain} في الإدارة › الأمان › النطاقات الموثوقة قبل إرسال دعوة ضيف إلى هذا الشخص.",
-  "workspace.share.inviteAsGuestFirst": "أرسل أولًا دعوة ضيف. لا ينتمي {name} ({email}) إلى مساحة العمل هذه بعد. قبل مشاركة الملف، ادعُ هذا الشخص كضيف وفقًا لسياسة النطاقات الموثوقة في مؤسستك.",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "ليس {name} ({email}) عضوًا في مساحة العمل، و{domain} ليس ضمن نطاقات الشركاء الموثوقين في مؤسستك. أضِف {domain} في الإدارة › الأمان › النطاقات الموثوقة قبل إرسال دعوة ضيف إلى هذا الشخص.",
+  "workspace.share.inviteAsGuestFirst":
+    "أرسل أولًا دعوة ضيف. لا ينتمي {name} ({email}) إلى مساحة العمل هذه بعد. قبل مشاركة الملف، ادعُ هذا الشخص كضيف وفقًا لسياسة النطاقات الموثوقة في مؤسستك.",
   "workspace.share.limitedByDrive": "مقيّد بمساحة التخزين السحابي المشتركة",
   "workspace.share.limitedByFolder": "مقيّد بواسطة «{name}»",
   "workspace.share.limitedByPolicy": "مقيّد بسياسة مؤسستك",
@@ -2620,7 +2651,8 @@ export default {
   "workspace.share.onlyManagersChangeSettings": "يمكن للمديرين فقط تغيير هذه الإعدادات.",
   "workspace.share.onlyPeopleWithAccess": "يمكن لمن لديه إذن الوصول فقط الفتح عبر الرابط",
   "workspace.share.peopleWithAccess": "الأشخاص الذين لديهم إذن وصول",
-  "workspace.share.projectAccessRemains": "عند إزالة الوصول المباشر هنا، يحتفظ من لديه إذن وصول عبر مساحة التخزين السحابي المشتركة بذلك الإذن.",
+  "workspace.share.projectAccessRemains":
+    "عند إزالة الوصول المباشر هنا، يحتفظ من لديه إذن وصول عبر مساحة التخزين السحابي المشتركة بذلك الإذن.",
   "workspace.share.removeDirectAccess": "إزالة الوصول المباشر",
   "workspace.share.removeName": "إزالة {name}",
   "workspace.recipients.remove": "إزالة {name}",
@@ -2660,7 +2692,8 @@ export default {
   "workspace.sort.title": "العنوان",
   "workspace.sortOptions": "خيارات الترتيب",
   "workspace.startANewKind": "بدء {lowerNoun} جديد",
-  "workspace.startTheWorkspaceServerPnpmServe": "شغّل خادم مساحة العمل (pnpm serve) لعرض الأغلفة المنشأة من محتوى كل ملف.",
+  "workspace.startTheWorkspaceServerPnpmServe":
+    "شغّل خادم مساحة العمل (pnpm serve) لعرض الأغلفة المنشأة من محتوى كل ملف.",
   "workspace.switchOrganization": "تبديل المؤسسة",
   "workspace.templateGallery": "معرض النماذج",
   "workspace.theAppThatOpensThisFile": "التطبيق الذي يفتح هذا الملف غير مثبّت",
@@ -2696,8 +2729,10 @@ export default {
   "workspace.viewOnlyMeans": "يمكنك عرض هذا الملف، لكن لا يمكنك تغييره. اطلب من المالك إذن التعديل.",
   "workspace.waitingInvitations": "دعوات تنتظر ردّك",
   "workspace.whereFilesAreSaved": "مكان حفظ الملفات",
-  "workspace.wordExcelAndPowerPointFilesBecome": "تُحوّل ملفات Word وExcel وPowerPoint إلى تنسيق المحرّرات عند رفعها. وإلّا فتحتفظ بتنسيقها الأصلي ويمكن فتحها بمحرّر لاحقًا.",
-  "workspace.yourBrowserBlockedAccessToThe": "حظر المتصفّح الوصول إلى الحافظة. استخدم اختصارات لوحة المفاتيح للقص والنسخ واللصق.",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "تُحوّل ملفات Word وExcel وPowerPoint إلى تنسيق المحرّرات عند رفعها. وإلّا فتحتفظ بتنسيقها الأصلي ويمكن فتحها بمحرّر لاحقًا.",
+  "workspace.yourBrowserBlockedAccessToThe":
+    "حظر المتصفّح الوصول إلى الحافظة. استخدم اختصارات لوحة المفاتيح للقص والنسخ واللصق.",
   "workspace.account.passkeyCancelled": "لم يُستخدم مفتاح المرور. حاوِل مجددًا أو استخدم كلمة المرور.",
   "workspace.account.wrong": "كلمة المرور غير صحيحة. حاوِل مجددًا أو انقر على «هل نسيت كلمة المرور؟» لإعادة ضبطها.",
   "workspace.account.slowDown": "عدد المحاولات كبير جدًا. انتظر بضع دقائق ثم حاوِل مجددًا.",
@@ -2741,28 +2776,36 @@ export default {
   "workspace.owed.setupKey": "مفتاح الإعداد",
   "workspace.owed.openInApp": "الفتح في تطبيق المصادقة",
   "workspace.owed.codesTitle": "الرموز الاحتياطية",
-  "workspace.owed.codesLead": "احتفظ بهذه الرموز في مكان آمن. إذا فقدت إمكانية الوصول إلى تطبيق المصادقة، يتيح لك كل رمز تسجيل الدخول مرة واحدة. لن تظهر الرموز إلّا الآن.",
+  "workspace.owed.codesLead":
+    "احتفظ بهذه الرموز في مكان آمن. إذا فقدت إمكانية الوصول إلى تطبيق المصادقة، يتيح لك كل رمز تسجيل الدخول مرة واحدة. لن تظهر الرموز إلّا الآن.",
   "workspace.owed.continue": "متابعة",
   "workspace.account.continue": "متابعة",
   "workspace.onboarding.continue": "متابعة",
-  "workspace.owed.presentLead": "تشترط {organization} التحقّق بخطوتين. أدخِل رمزًا من تطبيق المصادقة أو أحد الرموز الاحتياطية.",
-  "workspace.owed.signInWithPasskey": "تشترط {organization} التحقّق بخطوتين. أعِد تسجيل الدخول باستخدام مفتاح المرور المسجّل في حسابك.",
+  "workspace.owed.presentLead":
+    "تشترط {organization} التحقّق بخطوتين. أدخِل رمزًا من تطبيق المصادقة أو أحد الرموز الاحتياطية.",
+  "workspace.owed.signInWithPasskey":
+    "تشترط {organization} التحقّق بخطوتين. أعِد تسجيل الدخول باستخدام مفتاح المرور المسجّل في حسابك.",
   "workspace.owed.signInWithKey": "تشترط {organization} مفتاح أمان. أعِد تسجيل الدخول باستخدام المفتاح المسجّل في حسابك.",
   "workspace.owed.signInAgain": "تسجيل الدخول مجددًا",
   "workspace.owed.changeTitle": "غيّر كلمة المرور",
-  "workspace.owed.changeExpired": "انتهت صلاحية كلمة مرورك. تطلب منك {organization} اختيار كلمة مرور جديدة قبل المتابعة.",
-  "workspace.owed.changePolicy": "غيّرت {organization} قواعد كلمات المرور ولم تعد كلمة مرورك تستوفيها. اختر كلمة مرور جديدة قبل المتابعة.",
+  "workspace.owed.changeExpired":
+    "انتهت صلاحية كلمة مرورك. تطلب منك {organization} اختيار كلمة مرور جديدة قبل المتابعة.",
+  "workspace.owed.changePolicy":
+    "غيّرت {organization} قواعد كلمات المرور ولم تعد كلمة مرورك تستوفيها. اختر كلمة مرور جديدة قبل المتابعة.",
   "workspace.owed.currentPassword": "كلمة المرور الحالية",
   "workspace.owed.newPassword": "كلمة المرور الجديدة",
   "workspace.owed.changePassword": "تغيير كلمة المرور",
-  "workspace.owed.signInAgainReason": "يتوفر في حسابك أسلوب تسجيل دخول أكثر أمانًا من الأسلوب المستخدم في هذه الجلسة. سجّل الدخول مجددًا بهذا الأسلوب.",
+  "workspace.owed.signInAgainReason":
+    "يتوفر في حسابك أسلوب تسجيل دخول أكثر أمانًا من الأسلوب المستخدم في هذه الجلسة. سجّل الدخول مجددًا بهذا الأسلوب.",
   "workspace.account.passwordReused": "سبق لك استخدام كلمة المرور هذه. اختر كلمة أخرى.",
   "workspace.account.twoStepLead": "أدخِل الرمز المكوّن من ٦ أرقام من تطبيق المصادقة أو أحد الرموز الاحتياطية.",
   "workspace.account.enterCode": "أدخل الرمز",
   "workspace.account.recovery": "استرداد الحساب",
-  "workspace.account.recoveryLead": "تلقَّ عبر البريد الإلكتروني رابطًا لتسجيل الدخول مرة واحدة كي تضيف مفتاح مرور أو تختار كلمة مرور جديدة.",
+  "workspace.account.recoveryLead":
+    "تلقَّ عبر البريد الإلكتروني رابطًا لتسجيل الدخول مرة واحدة كي تضيف مفتاح مرور أو تختار كلمة مرور جديدة.",
   "workspace.account.sendLink": "إرسال الرابط",
-  "workspace.account.linkOnItsWay": "إذا كان هناك حساب يستخدم هذا العنوان، فسيصلك رابط قريبًا. يمكن استخدامه مرة واحدة خلال فترة قصيرة.",
+  "workspace.account.linkOnItsWay":
+    "إذا كان هناك حساب يستخدم هذا العنوان، فسيصلك رابط قريبًا. يمكن استخدامه مرة واحدة خلال فترة قصيرة.",
   "workspace.account.noMail": "يتعذّر إرسال البريد الإلكتروني من مساحة العمل هذه. اطلب رابط استرداد من أحد مشرفي مؤسستك.",
   "workspace.account.openingLink": "جارٍ فتح الرابط…",
   "workspace.account.linkEnded": "هذا الرابط لا يعمل",
@@ -2783,16 +2826,19 @@ export default {
   "workspace.account.yourName": "اسمك",
   "workspace.account.createPassword": "إنشاء كلمة مرور",
   "workspace.account.passwordHint": "استخدم ٨ أحرف على الأقل أو العدد الذي تشترطه مؤسستك. يسهل تذكّر بضع كلمات معًا.",
-  "workspace.account.passkeyLead": "يتيح لك مفتاح المرور تسجيل الدخول ببصمة الإصبع أو الوجه أو قفل الشاشة. لن تحتاج إلى تذكّر شيء ولا يمكن لأحد سرقته بالتصيّد الاحتيالي.",
+  "workspace.account.passkeyLead":
+    "يتيح لك مفتاح المرور تسجيل الدخول ببصمة الإصبع أو الوجه أو قفل الشاشة. لن تحتاج إلى تذكّر شيء ولا يمكن لأحد سرقته بالتصيّد الاحتيالي.",
   "workspace.account.usePasskeyInstead": "استخدام مفتاح مرور بدلًا من ذلك",
   "workspace.account.usePasswordInstead": "استخدام كلمة مرور بدلًا من ذلك",
   "workspace.account.createAccount": "إنشاء حساب",
   "workspace.account.createPasskey": "إنشاء مفتاح مرور",
   "workspace.account.recoverTitle": "استعادة الوصول إلى حسابك",
-  "workspace.account.recoverLead": "مرحبًا {name}. يتيح لك هذا الرابط تسجيل الدخول مرة واحدة. أضِف بعدها مفتاح مرور أو اختر كلمة مرور جديدة.",
+  "workspace.account.recoverLead":
+    "مرحبًا {name}. يتيح لك هذا الرابط تسجيل الدخول مرة واحدة. أضِف بعدها مفتاح مرور أو اختر كلمة مرور جديدة.",
   "workspace.account.activateAccount": "تفعيل حساب جديد",
   "workspace.account.activateTitle": "تفعيل حسابك",
-  "workspace.account.activateLookupLead": "أدخِل بريد العمل الإلكتروني ورمز التفعيل المكوّن من ٨ أحرف الذي حصلت عليه من المشرف.",
+  "workspace.account.activateLookupLead":
+    "أدخِل بريد العمل الإلكتروني ورمز التفعيل المكوّن من ٨ أحرف الذي حصلت عليه من المشرف.",
   "workspace.account.activationCode": "رمز التفعيل",
   "workspace.account.enterActivationCode": "أدخل رمز التفعيل المكوّن من 8 أحرف.",
   "workspace.account.activateJoinTitle": "تفعيل حساب {organization}",
@@ -2854,9 +2900,11 @@ export default {
   "workspace.onboarding.step.agent": "تعرّف على وكيلك",
   "workspace.onboarding.step.skills": "العمل والمهارات",
   "workspace.onboarding.profileTitle": "إعداد الملف الشخصي",
-  "workspace.onboarding.profileLead": "اختر كيف تظهر لزملائك في {organization}. يمكنك تغيير ذلك في أي وقت من قائمة الحساب.",
+  "workspace.onboarding.profileLead":
+    "اختر كيف تظهر لزملائك في {organization}. يمكنك تغيير ذلك في أي وقت من قائمة الحساب.",
   "workspace.onboarding.guestBadge": "وصول الضيوف",
-  "workspace.onboarding.guestHint": "انضممت إلى {organization} كضيف خارجي. أكّد كيف ستظهر للمتعاونين، ثم ادخل مساحة العمل.",
+  "workspace.onboarding.guestHint":
+    "انضممت إلى {organization} كضيف خارجي. أكّد كيف ستظهر للمتعاونين، ثم ادخل مساحة العمل.",
   "workspace.onboarding.photoHint": "PNG أو JPEG أو GIF أو WebP بحد أقصى 2 MiB. تُقتصّ تلقائيًا إلى مربع.",
   "workspace.onboarding.emailLabel": "البريد الإلكتروني للعمل",
   "workspace.onboarding.jobTitle": "المسمّى الوظيفي (اختياري)",
@@ -2864,7 +2912,8 @@ export default {
   "workspace.onboarding.skipForNow": "تخطّي الآن",
   "workspace.onboarding.saveAndEnter": "الحفظ والدخول إلى مساحة العمل",
   "workspace.onboarding.readyTitle": "أنت جاهز للبدء",
-  "workspace.onboarding.readyLead": "اكتمل إعدادك الشخصي في {organization}. يمكنك العودة إلى ملفك الشخصي في أي وقت من قائمة الحساب.",
+  "workspace.onboarding.readyLead":
+    "اكتمل إعدادك الشخصي في {organization}. يمكنك العودة إلى ملفك الشخصي في أي وقت من قائمة الحساب.",
   "workspace.onboarding.organizationSkillsHint": "توصيات لك في {organization}:",
   "workspace.people.agentOf": "وكيل {name}",
   "workspace.people.formerAgentOf": "وكيل {name} سابقًا · غير نشط",
@@ -2874,7 +2923,8 @@ export default {
   "workspace.people.formerMember": "عضو سابق",
   "workspace.people.deletedUser": "مستخدم محذوف",
   "workspace.people.departedOn": "تاريخ المغادرة: {date}",
-  "workspace.people.members": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
+  "workspace.people.members":
+    "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
   "workspace.people.guest": "ضيف",
   "workspace.account.role.guest": "ضيف",
   "workspace.people.people": "الأشخاص",
@@ -2897,7 +2947,8 @@ export default {
   "workspace.people.source.external": "خارجي",
   "workspace.people.source.label": "تصنيف",
   "workspace.people.source.role": "الدور في المؤسسة",
-  "workspace.people.labelContacts": "{count, plural, zero {لا جهات اتصال} one {جهة اتصال واحدة} two {جهتا اتصال} few {# جهات اتصال} other {# جهة اتصال}}",
+  "workspace.people.labelContacts":
+    "{count, plural, zero {لا جهات اتصال} one {جهة اتصال واحدة} two {جهتا اتصال} few {# جهات اتصال} other {# جهة اتصال}}",
   "workspace.people.organization": "المؤسسة: {organization}",
   "workspace.people.company": "الشركة: {company}",
   "workspace.people.phone": "الهاتف: {phone}",
@@ -2919,7 +2970,8 @@ export default {
   "workspace.people.department": "القسم: {department}",
   "workspace.people.reportsTo": "المدير المباشر: {manager}",
   "workspace.people.team": "الفريق",
-  "workspace.people.directReports": "{count, plural, zero {لا مرؤوسين مباشرين} one {مرؤوس مباشر واحد} two {مرؤوسان مباشران} few {# مرؤوسين مباشرين} many {# مرؤوسًا مباشرًا} other {# مرؤوس مباشر}}",
+  "workspace.people.directReports":
+    "{count, plural, zero {لا مرؤوسين مباشرين} one {مرؤوس مباشر واحد} two {مرؤوسان مباشران} few {# مرؤوسين مباشرين} many {# مرؤوسًا مباشرًا} other {# مرؤوس مباشر}}",
   "workspace.people.copyEmail": "نسخ عنوان البريد الإلكتروني",
   "workspace.people.copied": "تم النسخ",
   "workspace.people.unknown": "شخص غير معروف",
@@ -2932,14 +2984,17 @@ export default {
   "workspace.people.moreMembers": "وأعضاء آخرون",
   "workspace.people.manageInAdmin": "الإدارة في لوحة المشرف",
   "workspace.emergencyStop.manage": "الإدارة في لوحة المشرف",
-  "workspace.mention.willNotifyOne": "سيصل إشعار إلى {name} بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}",
-  "workspace.mention.willNotifyMany": "سيصل إشعار إلى {count, plural, zero {# شخص} one {شخص واحد} two {شخصين} few {# أشخاص} many {# شخصًا} other {# شخص}} بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}",
+  "workspace.mention.willNotifyOne":
+    "سيصل إشعار إلى {name} بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}",
+  "workspace.mention.willNotifyMany":
+    "سيصل إشعار إلى {count, plural, zero {# شخص} one {شخص واحد} two {شخصين} few {# أشخاص} many {# شخصًا} other {# شخص}} بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}",
   "workspace.mention.undo": "تراجع",
   "workspace.attention.undo": "تراجع",
   "workspace.productFeedback.undo": "تراجع",
   "workspace.annotator.undo": "تراجع",
   "workspace.mention.undone": "تم التراجع. لم يتلقَّ أحد إشعارًا.",
-  "workspace.mention.undoneDelivered": "تم التراجع. {count, plural, one {لن يتلقّى {name} إشعارًا بالإشارة، لكن سيظل بإمكانه رؤية الرسالة.} other {لن يتلقّى أحد إشعارًا بالإشارة، لكن ستظل الرسالة مرئية.}}",
+  "workspace.mention.undoneDelivered":
+    "تم التراجع. {count, plural, one {لن يتلقّى {name} إشعارًا بالإشارة، لكن سيظل بإمكانه رؤية الرسالة.} other {لن يتلقّى أحد إشعارًا بالإشارة، لكن ستظل الرسالة مرئية.}}",
   "workspace.mention.undoKeys": "التراجع باستخدام {keys}",
   "workspace.mention.tooLate": "فات وقت التراجع. أُرسل الإشعار بالفعل.",
   "workspace.recipients.me": "أنا",
@@ -2948,8 +3003,10 @@ export default {
   "workspace.recipients.outsidePeople": "الأشخاص الخارجيون",
   "workspace.recipients.meDetail": "{name} · محادثتك مع نفسك في الدردشة",
   "workspace.recipients.meOn": "أنا على {platform}",
-  "workspace.recipients.space": "مساحة · {count, plural, zero {# عضو} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
-  "workspace.recipients.group": "محادثة جماعية · {count, plural, zero {# شخص} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
+  "workspace.recipients.space":
+    "مساحة · {count, plural, zero {# عضو} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
+  "workspace.recipients.group":
+    "محادثة جماعية · {count, plural, zero {# شخص} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
   "workspace.recipients.outsideOn": "محادثة خارجية على {platform}",
   "workspace.recipients.encrypted": "هذه المحادثة مشفّرة، لذا تبقى رسائلها في مساحة العمل.",
   "workspace.recipients.failed": "تعذّر العثور على المستلمين حاليًا. حاوِل مجددًا.",
@@ -2957,11 +3014,15 @@ export default {
   "workspace.draft.label": "مسودّتك",
   "workspace.draft.keptTitle": "حُفظت تغييراتك كمسودّة",
   "workspace.draft.unsavedTitle": "تعذّر حفظ تغييراتك",
-  "workspace.draft.conflictText": "تغيّر الملف في مكان آخر أثناء تعديله، لذا تعذّر حفظ آخر تغييراتك. احتُفظ بها بجانب الملف في مسودّة لا يراها سواك.",
+  "workspace.draft.conflictText":
+    "تغيّر الملف في مكان آخر أثناء تعديله، لذا تعذّر حفظ آخر تغييراتك. احتُفظ بها بجانب الملف في مسودّة لا يراها سواك.",
   "workspace.draft.failedText": "تعذّر الحفظ عدة مرات، لذا احتُفظ بآخر تغييراتك بجانب الملف في مسودّة لا يراها سواك.",
-  "workspace.draft.pendingText": "لم تُحفظ تغييراتك على الخادم بعد. تحتفظ بها علامة التبويب هذه وتواصل محاولة حفظها. لا تغلقها حتى يكتمل الحفظ.",
-  "workspace.draft.protectedText": "هذا الملف محمي، لذا لم تُحفظ تغييراتك في أي مكان، لا في هذا المتصفّح ولا على الخادم. دوّن تغييراتك قبل متابعة العمل على الملف بحالته الحالية.",
-  "workspace.draft.localText": "تعذّر حفظ تغييراتك في هذا المتصفّح. نزّلها للاحتفاظ بها، ثم تابِع العمل على الملف بحالته الحالية.",
+  "workspace.draft.pendingText":
+    "لم تُحفظ تغييراتك على الخادم بعد. تحتفظ بها علامة التبويب هذه وتواصل محاولة حفظها. لا تغلقها حتى يكتمل الحفظ.",
+  "workspace.draft.protectedText":
+    "هذا الملف محمي، لذا لم تُحفظ تغييراتك في أي مكان، لا في هذا المتصفّح ولا على الخادم. دوّن تغييراتك قبل متابعة العمل على الملف بحالته الحالية.",
+  "workspace.draft.localText":
+    "تعذّر حفظ تغييراتك في هذا المتصفّح. نزّلها للاحتفاظ بها، ثم تابِع العمل على الملف بحالته الحالية.",
   "workspace.draft.compare": "مقارنة",
   "workspace.draft.compareLabel": "مقارنة مسودّتك بالملف",
   "workspace.draft.comparing": "جارٍ المقارنة…",
@@ -2972,7 +3033,8 @@ export default {
   "workspace.draft.theirs": "في الملف حاليًا",
   "workspace.draft.mine": "في مسودّتك",
   "workspace.draft.download": "تنزيل تغييراتي",
-  "workspace.draft.downloadNotAllowed": "لا تسمح إعدادات الملف بتنزيله. تبقى مسودّتك إلى أن تختار إبقاء الملف كما هو أو حفظ تغييراتك كنسخة.",
+  "workspace.draft.downloadNotAllowed":
+    "لا تسمح إعدادات الملف بتنزيله. تبقى مسودّتك إلى أن تختار إبقاء الملف كما هو أو حفظ تغييراتك كنسخة.",
   "workspace.draft.keepMine": "الاحتفاظ بإصداري كنسخة",
   "workspace.draft.copyNeedsServer": "متاح عند وصول مسودّتك إلى الخادم",
   "workspace.draft.later": "لاحقًا",
@@ -2991,15 +3053,18 @@ export default {
   "workspace.setup.progress": "اكتمل {done} من {total}",
   "workspace.setup.track.workspace": "مساحة العمل",
   "workspace.setup.track.personal": "وكيلك",
-  "workspace.setup.insecureMedia": "يحظر المتصفّح الكاميرا والميكروفون على هذا العنوان. لاستخدامهما، افتح مساحة العمل عبر اتصال HTTPS موثوق.",
+  "workspace.setup.insecureMedia":
+    "يحظر المتصفّح الكاميرا والميكروفون على هذا العنوان. لاستخدامهما، افتح مساحة العمل عبر اتصال HTTPS موثوق.",
   "workspace.setup.insecureMediaLink": "إعداد الثقة باتصال HTTPS المحلي ورمز QR للهاتف",
   "workspace.setup.opening": "جارٍ فتح الإعداد…",
   "workspace.setup.unavailable": "تعذّر الوصول إلى الإعداد. تحقّق من تشغيل خادم مساحة العمل ثم أعِد تحميل الصفحة.",
   "workspace.setup.resume": "استئناف الإعداد",
-  "workspace.setup.resumeLead": "عُد إلى علامة التبويب التي بدأت منها أو الصق أدناه الرابط الكامل الذي ظهر عند بدء تشغيل الخادم. لن تفقد صلاحية الرابط بفتحه مجددًا.",
+  "workspace.setup.resumeLead":
+    "عُد إلى علامة التبويب التي بدأت منها أو الصق أدناه الرابط الكامل الذي ظهر عند بدء تشغيل الخادم. لن تفقد صلاحية الرابط بفتحه مجددًا.",
   "workspace.setup.fullLink": "رابط الإعداد الكامل",
   "workspace.setup.invalidLink": "الصق رابط هذا الخادم بالكامل، بما في ذلك الجزء بعد ‎#/setup/‎.",
-  "workspace.setup.linkRejected": "لم يعد الخادم يقبل هذا الرابط. تابِع في علامة التبويب التي أرسلت منها نموذج المشرف أو استخدم أحدث رابط ظهر عند بدء تشغيل الخادم.",
+  "workspace.setup.linkRejected":
+    "لم يعد الخادم يقبل هذا الرابط. تابِع في علامة التبويب التي أرسلت منها نموذج المشرف أو استخدم أحدث رابط ظهر عند بدء تشغيل الخادم.",
   "workspace.setup.continue": "متابعة الإعداد",
   "workspace.setup.signIn": "سجّل الدخول لمتابعة الإعداد",
   "workspace.setup.notAdministrator": "يمكن لمشرفي مساحة العمل فقط إعدادها.",
@@ -3063,7 +3128,8 @@ export default {
   "workspace.templates.organizationEmpty": "لم تُنشر أي قوالب للمؤسسة لهذا المنتج بعد.",
   "workspace.creationDisabled": "أوقفت مؤسستك إنشاء ملفات جديدة.",
   "workspace.import.stepUpload": "اختيار أرشيف تصدير أو ملفات",
-  "workspace.import.lead": "استورد الملفات والتقاويم (.ics) وجهات الاتصال (.vcf و.csv و.xlsx) من Google Takeout أو Feishu أو DingTalk أو أي مجلد. تبدأ كل عملية استيراد بمحاكاة للمعاينة قبل إضافتها إلى قائمة الانتظار.",
+  "workspace.import.lead":
+    "استورد الملفات والتقاويم (.ics) وجهات الاتصال (.vcf و.csv و.xlsx) من Google Takeout أو Feishu أو DingTalk أو أي مجلد. تبدأ كل عملية استيراد بمحاكاة للمعاينة قبل إضافتها إلى قائمة الانتظار.",
   "workspace.import.sourceLabel": "تنسيق المصدر",
   "workspace.import.source.auto": "اكتشاف تلقائي",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -3199,13 +3265,17 @@ export default {
   "workspace.attention.snoozed": "تم تأجيل التذكير.",
   "workspace.attention.dismissed": "تم تجاهل العنصر.",
   "workspace.emergencyStop.active": "الإيقاف الطارئ مفعّل",
-  "workspace.emergencyStop.detail": "يتوقف تنشيط الوكلاء الاستباقي وجميع إجراءات AIOps التلقائية مؤقتًا حتى يرفع أحد المشرفين الإيقاف.",
+  "workspace.emergencyStop.detail":
+    "يتوقف تنشيط الوكلاء الاستباقي وجميع إجراءات AIOps التلقائية مؤقتًا حتى يرفع أحد المشرفين الإيقاف.",
   "workspace.aiDisclosure.activeText": "نص أنشأه الذكاء الاصطناعي",
-  "workspace.aiDisclosure.activeTextMeans": "يحتوي على نص كتبه الذكاء الاصطناعي. تختفي هذه العلامة عند التعديل وتبقى معلومات المصدر في السجلّ.",
+  "workspace.aiDisclosure.activeTextMeans":
+    "يحتوي على نص كتبه الذكاء الاصطناعي. تختفي هذه العلامة عند التعديل وتبقى معلومات المصدر في السجلّ.",
   "workspace.aiDisclosure.editedHistory": "بمساعدة الذكاء الاصطناعي (معدّل)",
-  "workspace.aiDisclosure.editedHistoryMeans": "تضمّن المستند في الأصل نصًا أنشأه الذكاء الاصطناعي ثم عدّله شخص. تبقى معلومات المصدر في السجلّ والملفات المصدّرة.",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "تضمّن المستند في الأصل نصًا أنشأه الذكاء الاصطناعي ثم عدّله شخص. تبقى معلومات المصدر في السجلّ والملفات المصدّرة.",
   "workspace.aiDisclosure.containsAi": "يحتوي على محتوى أنشأه الذكاء الاصطناعي",
-  "workspace.aiDisclosure.containsAiMeans": "يتضمن هذا المستند وسائط مضمّنة أنشأها الذكاء الاصطناعي مع بيانات وصفية للمصدر وفق C2PA / GB 45438.",
+  "workspace.aiDisclosure.containsAiMeans":
+    "يتضمن هذا المستند وسائط مضمّنة أنشأها الذكاء الاصطناعي مع بيانات وصفية للمصدر وفق C2PA / GB 45438.",
   "workspace.feedback.controlsLabel": "تقييم هذا الناتج من الذكاء الاصطناعي",
   "workspace.feedback.good": "جيد",
   "workspace.feedback.bad": "سيئ",
@@ -3241,7 +3311,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "تلخيص هذا الملف",
   "workspace.resourceCard.restricted": "ليس لديك إذن وصول",
   "workspace.parts.refusedTitle": "يحتوي هذا الملف على أجزاء محمية",
-  "workspace.parts.refused": "سيؤدي النسخ أو التنزيل إلى إزالة الحماية عن أجزاء لا يمكنك تغييرها. اطلب إذن الوصول إليها أو استعِن بشخص لديه هذا الإذن.",
+  "workspace.parts.refused":
+    "سيؤدي النسخ أو التنزيل إلى إزالة الحماية عن أجزاء لا يمكنك تغييرها. اطلب إذن الوصول إليها أو استعِن بشخص لديه هذا الإذن.",
   "workspace.parts.list": "الأجزاء المحمية التي لا يمكنك تغييرها",
   "workspace.parts.unnamed": "جزء محمي بلا اسم",
   "workspace.parts.ask": "طلب إذن الوصول",
@@ -3278,7 +3349,8 @@ export default {
   "workspace.productFeedback.menuEntry": "إرسال ملاحظات",
   "workspace.productFeedback.title": "إرسال ملاحظات",
   "workspace.productFeedback.submit": "إرسال ملاحظات",
-  "workspace.productFeedback.lead": "أبلغ عن خطأ أو أرسل ملاحظة بشأن سهولة الاستخدام أو اقتراحًا. لن تُرسل أي بيانات شخصية إلا إذا اخترت تضمين اسمك.",
+  "workspace.productFeedback.lead":
+    "أبلغ عن خطأ أو أرسل ملاحظة بشأن سهولة الاستخدام أو اقتراحًا. لن تُرسل أي بيانات شخصية إلا إذا اخترت تضمين اسمك.",
   "workspace.productFeedback.category": "الفئة",
   "workspace.productFeedback.category.bug": "بلاغ عن خطأ",
   "workspace.productFeedback.category.suggestion": "اقتراح",
@@ -3303,7 +3375,8 @@ export default {
   "workspace.productFeedback.privacyScreenshotOff": "غير مرفقة",
   "workspace.productFeedback.privacyDisplay": "سياق العرض",
   "workspace.productFeedback.privacyPersonalData": "البيانات الشخصية",
-  "workspace.productFeedback.privacyPersonalNone": "لا شيء، إرسال مجهول الهوية (بلا معرّف مستخدم أو بريد إلكتروني أو اسم أو بيانات جلسة)",
+  "workspace.productFeedback.privacyPersonalNone":
+    "لا شيء، إرسال مجهول الهوية (بلا معرّف مستخدم أو بريد إلكتروني أو اسم أو بيانات جلسة)",
   "workspace.productFeedback.privacyPersonalOptIn": "معرّف المستخدم واسم العرض في مساحة العمل (بموافقتك)",
   "workspace.productFeedback.sending": "جارٍ الإرسال…",
   "workspace.productFeedback.sentTitle": "تم إرسال الملاحظات",
@@ -3313,8 +3386,10 @@ export default {
   "workspace.help.title": "مركز المساعدة",
   "workspace.help.gettingStartedMenu": "دليل البدء",
   "workspace.help.heroTitle": "آلية عمل Open Workspace",
-  "workspace.help.heroLead": "استكشف المشاريع وسكرتيرك والتغييرات المعلّقة والعناصر التي تتطلب الانتباه والتدفّقات وحزم الميزات. استخدم قوائم التحقّق للبدء أو إعداد مساحة عملك.",
-  "workspace.help.modelFreeNote": "وضع العمل بلا نموذج مفعّل. تعمل كل الميزات الأساسية للتعاون والقرارات والتدفّقات والتصدير من دون ربط نموذج ذكاء اصطناعي.",
+  "workspace.help.heroLead":
+    "استكشف المشاريع وسكرتيرك والتغييرات المعلّقة والعناصر التي تتطلب الانتباه والتدفّقات وحزم الميزات. استخدم قوائم التحقّق للبدء أو إعداد مساحة عملك.",
+  "workspace.help.modelFreeNote":
+    "وضع العمل بلا نموذج مفعّل. تعمل كل الميزات الأساسية للتعاون والقرارات والتدفّقات والتصدير من دون ربط نموذج ذكاء اصطناعي.",
   "workspace.help.searchPlaceholder": "البحث عن مفاهيم أو أدلّة أو ميزات…",
   "workspace.help.filterLabel": "فلترة الأدلّة حسب الجمهور",
   "workspace.help.filter.admin": "المشرفون",
@@ -3325,37 +3400,51 @@ export default {
   "workspace.help.open": "فتح",
   "workspace.help.concept.projects.summary": "اجمع المواد ونسّق مع الآخرين وتابع الموافقات واستعدّ للمراجعة.",
   "workspace.help.concept.projects.bullet.0": "عند إنشاء مشروع، اختر مشروعًا مؤرشفًا لعرض قائمة التحقّق من الاستعداد.",
-  "workspace.help.concept.projects.bullet.1": "اختر إصدارًا من ملف أو أضِف محادثة من التطبيق الأصلي. تسري أذونات الوصول الأصلية.",
+  "workspace.help.concept.projects.bullet.1":
+    "اختر إصدارًا من ملف أو أضِف محادثة من التطبيق الأصلي. تسري أذونات الوصول الأصلية.",
   "workspace.help.concept.projects.keywords": "مشروع ملف إصدار تقرير موافقة سير العمل تقويم مراجعة",
   "workspace.help.concept.projects.action": "فتح المشاريع",
   "workspace.help.concept.secretary.title": "سكرتيرك والإفصاح عن استخدام الذكاء الاصطناعي",
-  "workspace.help.concept.secretary.summary": "عندما تربط مؤسستك نموذج ذكاء اصطناعي، يساعدك سكرتيرك الشخصي في إعداد الموجزات والمسودّات مع علامات واضحة لاستخدام الذكاء الاصطناعي وخيارات ملاحظات لا تقاطع عملك.",
-  "workspace.help.concept.secretary.bullet.0": "تحمل المقاطع التي أنشأها الذكاء الاصطناعي علامات ظاهرة وبيانات مصدر ليعرف زملاؤك دائمًا ما كتبه الذكاء الاصطناعي.",
-  "workspace.help.concept.secretary.bullet.1": "لم تُعدّ نموذجًا؟ يعمل Open Workspace بالكامل بلا نموذج ومن دون تنبيهات ذكاء اصطناعي مزعجة.",
+  "workspace.help.concept.secretary.summary":
+    "عندما تربط مؤسستك نموذج ذكاء اصطناعي، يساعدك سكرتيرك الشخصي في إعداد الموجزات والمسودّات مع علامات واضحة لاستخدام الذكاء الاصطناعي وخيارات ملاحظات لا تقاطع عملك.",
+  "workspace.help.concept.secretary.bullet.0":
+    "تحمل المقاطع التي أنشأها الذكاء الاصطناعي علامات ظاهرة وبيانات مصدر ليعرف زملاؤك دائمًا ما كتبه الذكاء الاصطناعي.",
+  "workspace.help.concept.secretary.bullet.1":
+    "لم تُعدّ نموذجًا؟ يعمل Open Workspace بالكامل بلا نموذج ومن دون تنبيهات ذكاء اصطناعي مزعجة.",
   "workspace.help.concept.secretary.keywords": "سكرتير Copilot وكيل ذكاء اصطناعي إفصاح علامات ملاحظات هادئة بلا نموذج",
   "workspace.help.concept.secretary.action": "فتح المساعد",
   "workspace.help.concept.pendingChanges.title": "التغييرات المعلّقة والموافقات",
-  "workspace.help.concept.pendingChanges.summary": "يقترح الوكلاء التعديلات والإجراءات قبل تغيير المستندات المشتركة أو الأنظمة الخارجية، ليبقى القرار بيد الأشخاص.",
+  "workspace.help.concept.pendingChanges.summary":
+    "يقترح الوكلاء التعديلات والإجراءات قبل تغيير المستندات المشتركة أو الأنظمة الخارجية، ليبقى القرار بيد الأشخاص.",
   "workspace.help.concept.pendingChanges.bullet.0": "راجِع الفروق الدقيقة والمصدر قبل التأكيد أو طلب تعديلات.",
-  "workspace.help.concept.pendingChanges.bullet.1": "تتّبع الموافقات الرسمية الأدوار وقواعد التفويض والفصل بين المهام في مؤسستك.",
+  "workspace.help.concept.pendingChanges.bullet.1":
+    "تتّبع الموافقات الرسمية الأدوار وقواعد التفويض والفصل بين المهام في مؤسستك.",
   "workspace.help.concept.pendingChanges.keywords": "تغييرات معلّقة موافقات اقتراح مراجعة تأكيد شجرة العمل وكيل",
   "workspace.help.concept.pendingChanges.action": "فتح الموافقات",
   "workspace.help.concept.attention.title": "الانتباه والموجز اليومي",
-  "workspace.help.concept.attention.summary": "يُبرز الفرز حسب الأولوية القرارات العاجلة ويجمع التحديثات الروتينية لتقليل المقاطعات.",
-  "workspace.help.concept.attention.bullet.0": "تُصنّف العناصر ضمن P0 (فوري) أو P1 (في اليوم نفسه) أو P2 (موجز مجمّع)، مع دعم ساعات الهدوء.",
+  "workspace.help.concept.attention.summary":
+    "يُبرز الفرز حسب الأولوية القرارات العاجلة ويجمع التحديثات الروتينية لتقليل المقاطعات.",
+  "workspace.help.concept.attention.bullet.0":
+    "تُصنّف العناصر ضمن P0 (فوري) أو P1 (في اليوم نفسه) أو P2 (موجز مجمّع)، مع دعم ساعات الهدوء.",
   "workspace.help.concept.attention.bullet.1": "حدّد المفوّضين ومسارات التصعيد حتى لا تتعطّل الأمور العاجلة أثناء غيابك.",
   "workspace.help.concept.attention.keywords": "الانتباه موجز يومي إشعارات P0 P1 P2 ساعات الهدوء مفوّض تصعيد",
   "workspace.help.concept.attention.action": "فتح التفضيلات",
   "workspace.help.concept.flows.title": "التدفّقات والاتصالات الخارجية",
-  "workspace.help.concept.flows.summary": "اربط CRM وERP والأدوات الخارجية عبر تدفّقات دائمة مع فحص حالة كل اتصال وقواطع حماية ومعايير عمليات مفتوحة.",
-  "workspace.help.concept.flows.bullet.0": "استقبل إشعارات Webhook وفق CloudEvents 1.0، واكتب النتائج مجددًا بأمان، وتتبّع مسارًا واحدًا عبر الأنظمة.",
-  "workspace.help.concept.flows.bullet.1": "صدّر مسارات العمليات الكاملة بتنسيق OCEL 2.0 JSON أو SQLite من دون الحاجة إلى نموذج ذكاء اصطناعي.",
+  "workspace.help.concept.flows.summary":
+    "اربط CRM وERP والأدوات الخارجية عبر تدفّقات دائمة مع فحص حالة كل اتصال وقواطع حماية ومعايير عمليات مفتوحة.",
+  "workspace.help.concept.flows.bullet.0":
+    "استقبل إشعارات Webhook وفق CloudEvents 1.0، واكتب النتائج مجددًا بأمان، وتتبّع مسارًا واحدًا عبر الأنظمة.",
+  "workspace.help.concept.flows.bullet.1":
+    "صدّر مسارات العمليات الكاملة بتنسيق OCEL 2.0 JSON أو SQLite من دون الحاجة إلى نموذج ذكاء اصطناعي.",
   "workspace.help.concept.flows.keywords": "تدفّقات أتمتة اتصالات خارجية Webhook حالة قاطع حماية OCEL CloudEvents تتبّع",
   "workspace.help.concept.flows.action": "فتح التدفّقات",
   "workspace.help.concept.featureSuites.title": "حزم الميزات والسياسات",
-  "workspace.help.concept.featureSuites.summary": "ابدأ بمساحة عمل بسيطة للمهام اليومية. عندما يصبح فريقك جاهزًا، فعّل الحوكمة المتقدمة أو السياسات السارية أو عمليات الذكاء الاصطناعي أو استخراج الأدلة.",
-  "workspace.help.concept.featureSuites.bullet.0": "أدِر الحزم القياسية الثماني في الإدارة › الحساب › حزم الميزات، مع التحقّق تلقائيًا من التبعيات.",
-  "workspace.help.concept.featureSuites.bullet.1": "تُخفى الحزم التي تتطلب نموذج ذكاء اصطناعي تلقائيًا حتى تفعيل اتصال بنموذج.",
+  "workspace.help.concept.featureSuites.summary":
+    "ابدأ بمساحة عمل بسيطة للمهام اليومية. عندما يصبح فريقك جاهزًا، فعّل الحوكمة المتقدمة أو السياسات السارية أو عمليات الذكاء الاصطناعي أو استخراج الأدلة.",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "أدِر الحزم القياسية الثماني في الإدارة › الحساب › حزم الميزات، مع التحقّق تلقائيًا من التبعيات.",
+  "workspace.help.concept.featureSuites.bullet.1":
+    "تُخفى الحزم التي تتطلب نموذج ذكاء اصطناعي تلقائيًا حتى تفعيل اتصال بنموذج.",
   "workspace.help.concept.featureSuites.keywords": "حزم الميزات سياسات حوكمة إدارة تفعيل تدريجي نموذج",
   "workspace.help.concept.featureSuites.action": "فتح حزم الميزات",
   "workspace.help.guidesHeading": "قوائم التحقّق للبدء",
@@ -3363,27 +3452,35 @@ export default {
   "workspace.help.memberGuide.title": "دليل تسجيل الدخول الأول (الأعضاء)",
   "workspace.help.memberGuide.lead": "خمس خطوات سريعة للتعرّف على Open Workspace.",
   "workspace.help.memberGuide.step.drive.title": "استكشاف Drive وOffice",
-  "workspace.help.memberGuide.step.drive.desc": "افتح «ملفاتي» أو مساحة تخزين سحابي مشتركة وأنشئ مستندًا أو جدول بيانات أو شريحة أو جدولًا ذكيًا.",
+  "workspace.help.memberGuide.step.drive.desc":
+    "افتح «ملفاتي» أو مساحة تخزين سحابي مشتركة وأنشئ مستندًا أو جدول بيانات أو شريحة أو جدولًا ذكيًا.",
   "workspace.help.memberGuide.step.attention.title": "مراجعة العناصر التي تتطلب الانتباه وساعات الهدوء",
-  "workspace.help.memberGuide.step.attention.desc": "راجِع تفضيلات الإشعارات لتصلك تنبيهات P0 من دون أن تزعجك التحديثات الروتينية.",
+  "workspace.help.memberGuide.step.attention.desc":
+    "راجِع تفضيلات الإشعارات لتصلك تنبيهات P0 من دون أن تزعجك التحديثات الروتينية.",
   "workspace.help.memberGuide.step.decision.title": "إضافة رسالة إلى مشروع",
-  "workspace.help.memberGuide.step.decision.desc": "ابحث عن مشروع يمكنك تعديله. في الدردشة أو البريد، افتح قائمة الرسالة واختر «إضافة إلى المشروع».",
+  "workspace.help.memberGuide.step.decision.desc":
+    "ابحث عن مشروع يمكنك تعديله. في الدردشة أو البريد، افتح قائمة الرسالة واختر «إضافة إلى المشروع».",
   "workspace.help.memberGuide.step.personalize.title": "تخصيص اللغة وصفحة البدء",
   "workspace.help.memberGuide.step.personalize.desc": "اختر لغة الواجهة وأول صفحة تُفتح بعد تسجيل الدخول.",
   "workspace.help.memberGuide.step.feedback.title": "تجربة خيار «إرسال ملاحظات»",
-  "workspace.help.memberGuide.step.feedback.desc": "يمكنك الإبلاغ عن مشكلة أو إرسال اقتراح في أي وقت من قائمة حسابك، وإرفاق لقطات شاشة بعد حجب المعلومات الحساسة إن أردت.",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "يمكنك الإبلاغ عن مشكلة أو إرسال اقتراح في أي وقت من قائمة حسابك، وإرفاق لقطات شاشة بعد حجب المعلومات الحساسة إن أردت.",
   "workspace.help.adminGuide.title": "دليل الإعداد الأولي (للمشرفين)",
   "workspace.help.adminGuide.lead": "خمس مراحل رئيسية لبدء تجربة لمدة أربعة أسابيع مع الفريق.",
   "workspace.help.adminGuide.step.suites.title": "مراجعة حزم الميزات",
-  "workspace.help.adminGuide.step.suites.desc": "راجِع الإعدادات في الإدارة › الحساب › حزم الميزات، واترك الحزم المتقدمة معطّلة إلى أن تحتاج إليها الفرق.",
+  "workspace.help.adminGuide.step.suites.desc":
+    "راجِع الإعدادات في الإدارة › الحساب › حزم الميزات، واترك الحزم المتقدمة معطّلة إلى أن تحتاج إليها الفرق.",
   "workspace.help.adminGuide.step.models.title": "ربط نموذج ذكاء اصطناعي (اختياري)",
-  "workspace.help.adminGuide.step.models.desc": "أضِف اتصالًا بنموذج إن أردت، أو أكمل الفترة التجريبية بالكامل من دون نموذج أو إعداد للذكاء الاصطناعي.",
+  "workspace.help.adminGuide.step.models.desc":
+    "أضِف اتصالًا بنموذج إن أردت، أو أكمل الفترة التجريبية بالكامل من دون نموذج أو إعداد للذكاء الاصطناعي.",
   "workspace.help.adminGuide.step.people.title": "دعوة الأشخاص وتنظيم الأقسام",
   "workspace.help.adminGuide.step.people.desc": "أضِف أعضاء الفريق واضبط الأقسام وراجِع أدوار المشرفين المفوّضة.",
   "workspace.help.adminGuide.step.connections.title": "ربط الخدمات الخارجية وإعداد استخدام التقاويم بالتوازي",
-  "workspace.help.adminGuide.step.connections.desc": "أعِدّ خطافات الويب أو تطبيقات MCP أو الاستخدام المتوازي للتقاويم الخارجية بما يناسب أدواتك الحالية.",
+  "workspace.help.adminGuide.step.connections.desc":
+    "أعِدّ خطافات الويب أو تطبيقات MCP أو الاستخدام المتوازي للتقاويم الخارجية بما يناسب أدواتك الحالية.",
   "workspace.help.adminGuide.step.trial.title": "بدء تجربة الفريق ومراجعة قائمة التحقّق للبدء السريع",
-  "workspace.help.adminGuide.step.trial.desc": "افتح قائمة التحقّق للبدء السريع في مساحة العمل لإكمال خطوات الإعداد المتبقية.",
+  "workspace.help.adminGuide.step.trial.desc":
+    "افتح قائمة التحقّق للبدء السريع في مساحة العمل لإكمال خطوات الإعداد المتبقية.",
   "workspace.annotator.title": "تعديل الصورة",
   "workspace.annotator.tools": "الأدوات",
   "workspace.annotator.tool.crop": "اقتصاص",
@@ -3421,8 +3518,10 @@ export default {
   "workspace.picker.left": "يمكن إضافة {count, number} أخرى",
   "workspace.picker.protected": "محمي: افتحه في متصفّح معتمد",
   "workspace.picker.already": "مضاف مسبقًا",
-  "workspace.picker.limitReached": "يمكنك إضافة {limit, plural, zero {# ملف} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} كحد أقصى",
-  "workspace.picker.notUploaded": "يمكنك إضافة {limit, plural, zero {# ملف} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} كحد أقصى. لم يُرفع {count, plural, zero {# ملف} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}.",
+  "workspace.picker.limitReached":
+    "يمكنك إضافة {limit, plural, zero {# ملف} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} كحد أقصى",
+  "workspace.picker.notUploaded":
+    "يمكنك إضافة {limit, plural, zero {# ملف} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} كحد أقصى. لم يُرفع {count, plural, zero {# ملف} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}.",
   "workspace.picker.oneOnly": "يمكنك إضافة ملف واحد. رُفع الملف الأول فقط.",
   "workspace.picker.dropHere": "اسحب ملفًا إلى هنا",
   "workspace.picker.browse": "تصفّح",
@@ -3461,7 +3560,8 @@ export default {
   "workspace.appearance.palette.slack.emerald": "زمردي",
   "workspace.appearance.palette.slack.plum": "برقوقي",
   "workspace.appearance.paletteLocked": "مقفل",
-  "workspace.interface.packChanged": "غيّرت مؤسستك واجهة مساحة العمل إلى {pack}. أعِد تحميل الصفحة عندما تكون مستعدًا لتطبيق التنسيق الجديد.",
+  "workspace.interface.packChanged":
+    "غيّرت مؤسستك واجهة مساحة العمل إلى {pack}. أعِد تحميل الصفحة عندما تكون مستعدًا لتطبيق التنسيق الجديد.",
   "workspace.interface.reloadNow": "إعادة التحميل الآن",
   "workspace.interface.toggleRail": "إظهار شريط التنقل أو إخفاؤه",
   "workspace.interface.workspaceNav": "التنقل في مساحة العمل",
@@ -3522,14 +3622,17 @@ export default {
   "workspace.send.unknownChat": "دردشة · {id}",
   "workspace.send.sameHint": "إرسال بطاقة ملف دون منح صلاحية وصول.",
   "workspace.send.commentHint": "القراءة والتعليق دون تعديل المحتوى.",
-  "workspace.send.many": "{count, plural, zero {لا مستلمين} one {مستلم واحد} two {مستلمان} few {# مستلمين} many {# مستلمًا} other {# مستلم}}",
-  "workspace.send.sentCount": "تم الإرسال إلى {count, plural, zero {٠ مستلم} one {مستلم واحد} two {مستلمين} few {# مستلمين} many {# مستلمًا} other {# مستلم}}.",
+  "workspace.send.many":
+    "{count, plural, zero {لا مستلمين} one {مستلم واحد} two {مستلمان} few {# مستلمين} many {# مستلمًا} other {# مستلم}}",
+  "workspace.send.sentCount":
+    "تم الإرسال إلى {count, plural, zero {٠ مستلم} one {مستلم واحد} two {مستلمين} few {# مستلمين} many {# مستلمًا} other {# مستلم}}.",
   "workspace.send.partial": "تم الإرسال إلى {count}. أعِد المحاولة للمستلمين المتبقين فقط.",
   "workspace.send.remove": "إزالة {name}",
   "workspace.send.viewHint": "فتح الملف وقراءته.",
   "workspace.send.editHint": "تعديل محتوى هذا الملف.",
   "workspace.send.manageBase": "تشمل هذه الأذونات جدول الردود بالكامل. حدِّد من يمكنه الرد من «نشر».",
-  "workspace.send.directGrant": "يغيّر هذا الإجراء الوصول فقط. استخدم خيارات المشاركة لإرسال رسالة أو كتابة مسودّة بريد إلكتروني.",
+  "workspace.send.directGrant":
+    "يغيّر هذا الإجراء الوصول فقط. استخدم خيارات المشاركة لإرسال رسالة أو كتابة مسودّة بريد إلكتروني.",
   "workspace.send.chat": "إرسال إلى الدردشة",
   "workspace.send.email": "إرسال عبر البريد الإلكتروني",
   "workspace.send.options": "خيارات المشاركة",
@@ -3537,7 +3640,8 @@ export default {
   "workspace.public.enabled": "نشط",
   "workspace.public.stopped": "غير نشط",
   "workspace.public.title": "رابط عام · للقراءة فقط",
-  "workspace.public.explain": "يمكن لأي شخص لديه الرابط قراءة النص المرئي دون تسجيل الدخول. يؤدي حفظ مراجعة جديدة إلى إبطال الرابط؛ انسخه قبل الإغلاق.",
+  "workspace.public.explain":
+    "يمكن لأي شخص لديه الرابط قراءة النص المرئي دون تسجيل الدخول. يؤدي حفظ مراجعة جديدة إلى إبطال الرابط؛ انسخه قبل الإغلاق.",
   "workspace.public.disabled": "عطّلت مؤسستك الروابط العامة.",
   "workspace.public.active": "ينتهي في {date}",
   "workspace.public.inactive": "غير نشط · {date}",
@@ -3556,8 +3660,10 @@ export default {
   "workspace.share.directoryHint": "ابحث بالاسم أو البريد الإلكتروني أو المجموعة أو القسم أو دور المؤسسة",
   "workspace.share.parts": "إدارة الأجزاء المحمية",
   "workspace.share.ask": "اسأل Copilot عن الوصول",
-  "workspace.share.helpText": "يشمل «المحرّرون ومن يملكون صلاحيات أعلى» المحرّرين والمديرين. يغطي نسخ المحتوى النص أو الخلايا المحدّدة، بينما ينطبق التنزيل والتصدير والطباعة وإنشاء نسخة على الملف بالكامل. لا يمنح دعوة الأشخاص تحكّمًا في هذه الإعدادات.",
-  "workspace.share.askPrompt": "@sharing-permissions تحقّق من صلاحيات الوصول إلى هذا الملف. من يمكنه نسخ المحتوى أو تنزيل الملف أو دعوة أشخاص؟ اشرح أي قيود موجودة. اقترح التغييرات فقط؛ لا تغيّر صلاحيات الوصول ولا ترسل أي شيء.",
+  "workspace.share.helpText":
+    "يشمل «المحرّرون ومن يملكون صلاحيات أعلى» المحرّرين والمديرين. يغطي نسخ المحتوى النص أو الخلايا المحدّدة، بينما ينطبق التنزيل والتصدير والطباعة وإنشاء نسخة على الملف بالكامل. لا يمنح دعوة الأشخاص تحكّمًا في هذه الإعدادات.",
+  "workspace.share.askPrompt":
+    "@sharing-permissions تحقّق من صلاحيات الوصول إلى هذا الملف. من يمكنه نسخ المحتوى أو تنزيل الملف أو دعوة أشخاص؟ اشرح أي قيود موجودة. اقترح التغييرات فقط؛ لا تغيّر صلاحيات الوصول ولا ترسل أي شيء.",
   "workspace.share.collaboration": "المشاركة وإمكانية الرؤية",
   "workspace.share.settingsHint": "اختر الحدّ الأدنى للدور المطلوب لكل إجراء. تسري التغييرات فورًا.",
   "workspace.share.setting.collaborators_invite": "من يمكنه دعوة الآخرين",
@@ -3569,7 +3675,8 @@ export default {
   "workspace.share.setting.duplicate": "من يمكنه إنشاء نسخة",
   "workspace.share.outputs": "تحديد قيود لكل إجراء على حدة",
   "workspace.share.outputHint": "يمكن أن يكون كل إجراء أكثر تقييدًا من الحدّ المشترك أعلاه.",
-  "workspace.share.outputCount": "قيود إضافية على {count, plural, zero {٠ إجراءات} one {إجراء واحد} two {إجراءين} few {# إجراءات} many {# إجراءً} other {# إجراء}}",
+  "workspace.share.outputCount":
+    "قيود إضافية على {count, plural, zero {٠ إجراءات} one {إجراء واحد} two {إجراءين} few {# إجراءات} many {# إجراءً} other {# إجراء}}",
   "workspace.share.setting.take_out": "من يمكنه التنزيل أو التصدير أو الطباعة أو إنشاء نسخة",
   "workspace.capability.drive.publiclink.get": "التحقق من الرابط العام لملف",
   "workspace.capability.drive.publiclink.create": "إنشاء رابط عام لملف",

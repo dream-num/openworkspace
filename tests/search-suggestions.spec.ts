@@ -1,6 +1,6 @@
-import { offerCapabilities } from "./support/workspace";
 import { expect, test } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";
+import { offerCapabilities } from "./support/workspace";
 
 test("Drive distinguishes file types and opens a spreadsheet and a calendar occurrence", async ({ page }, info) => {
   test.setTimeout(120_000);
@@ -9,16 +9,25 @@ test("Drive distinguishes file types and opens a spreadsheet and a calendar occu
     await page.goto(site.link);
     await makeAdministrator(page);
     async function create(capability: string, data: object) {
-      const response = await page.request.post(site.origin + "/workspace-api/capabilities/" + capability, { data, headers: { origin: site.origin } });
+      const response = await page.request.post(site.origin + "/workspace-api/capabilities/" + capability, {
+        data,
+        headers: { origin: site.origin },
+      });
       expect(response.ok(), await response.text()).toBe(true);
       return (await response.json()).id as string;
     }
-    const sheet = await create("office.document.create", { kind: "sheet", name: "Sequoia budget", rows: [["Total", 30]] });
+    const sheet = await create("office.document.create", {
+      kind: "sheet",
+      name: "Sequoia budget",
+      rows: [["Total", 30]],
+    });
     await create("office.document.create", { kind: "slide", name: "Sequoia slides" });
     await create("office.document.create", { kind: "doc", name: "Sequoia notes", text: "Minutes" });
     await offerCapabilities(page, "knowledge.answer");
-    const meeting = await create("calendar.event.create", { title: "Sequoia planning",
-      time: { kind: "zoned", start: "2027-01-12T09:00", end: "2027-01-12T09:30", timeZone: "UTC" } });
+    const meeting = await create("calendar.event.create", {
+      title: "Sequoia planning",
+      time: { kind: "zoned", start: "2027-01-12T09:00", end: "2027-01-12T09:30", timeZone: "UTC" },
+    });
     await page.goto(site.origin + "/#/files");
     const bar = page.getByTestId("drive-search-suggestions");
     const search = page.getByRole("searchbox", { name: "Search in Drive" });
@@ -35,11 +44,14 @@ test("Drive distinguishes file types and opens a spreadsheet and a calendar occu
     await expect(bar.getByText("Sequoia planning")).toHaveCount(0);
     const icons = bar.locator(".dr-suggest-mark .product-icon svg");
     await expect(icons).toHaveCount(3);
-    const marks = await icons.evaluateAll(elements => elements.map(element => ({
-      shape: element.querySelector("use")?.getAttribute("href") ?? element.querySelector("path")?.getAttribute("d"), color: getComputedStyle(element).color,
-    })));
-    expect(new Set(marks.map(mark => mark.shape)).size).toBe(3);
-    expect(new Set(marks.map(mark => mark.color)).size).toBe(3);
+    const marks = await icons.evaluateAll((elements) =>
+      elements.map((element) => ({
+        shape: element.querySelector("use")?.getAttribute("href") ?? element.querySelector("path")?.getAttribute("d"),
+        color: getComputedStyle(element).color,
+      })),
+    );
+    expect(new Set(marks.map((mark) => mark.shape)).size).toBe(3);
+    expect(new Set(marks.map((mark) => mark.color)).size).toBe(3);
     await info.attach("file-types", { body: await page.screenshot(), contentType: "image/png" });
     const opened = page.waitForEvent("popup");
     await bar.getByRole("option", { name: /Sequoia budget/ }).click();
@@ -66,21 +78,29 @@ test("Drive distinguishes file types and opens a spreadsheet and a calendar occu
     await expect(page.getByRole("heading", { name: "Search results" })).toBeVisible();
     // This workspace has indexed sources but no answer model.
     await expect(page.locator(".dr-overview")).toHaveCount(0);
-  } finally { await site.stop(); }
+  } finally {
+    await site.stop();
+  }
 });
 
-test("DS1: the Slack search card keeps file marks and migrates recent queries for one account", async ({ page }, info) => {
-  await page.route("**/workspace-api/**", route => route.abort());
+test("DS1: the Slack search card keeps file marks and migrates recent queries for one account", async ({
+  page,
+}, info) => {
+  await page.route("**/workspace-api/**", (route) => route.abort());
   await page.goto("/?pack=slack#/files");
   await expect(page.getByTestId("slack-topbar")).toBeVisible();
-  await page.evaluate(() => localStorage.setItem("ow.drive.recentSearches", JSON.stringify({ local: ["Studio", "Notes"], other: ["Other"] })));
+  await page.evaluate(() =>
+    localStorage.setItem("ow.drive.recentSearches", JSON.stringify({ local: ["Studio", "Notes"], other: ["Other"] })),
+  );
   const box = page.getByRole("searchbox", { name: "Search in Drive" });
   await box.click();
   const recent = page.getByRole("listbox", { name: "Recent searches" });
   await expect(recent.getByRole("option")).toHaveCount(2);
   await page.getByRole("button", { name: "Remove Notes from recent searches" }).click();
   await expect(recent.getByRole("option")).toHaveCount(1);
-  expect(await page.evaluate(() => localStorage.getItem("ow.drive.recentSearches"))).toEqual(JSON.stringify({ other: ["Other"] }));
+  expect(await page.evaluate(() => localStorage.getItem("ow.drive.recentSearches"))).toEqual(
+    JSON.stringify({ other: ["Other"] }),
+  );
   await page.reload();
   await box.click();
   await expect(recent.getByRole("option", { name: "Studio" })).toBeVisible();

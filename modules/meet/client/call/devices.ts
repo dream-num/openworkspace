@@ -8,7 +8,11 @@ import { canCapture, captureSource as captureScreen } from "@open-workspace/clie
 import type { Captured, LocalChoice, LocalSource } from "./local.ts";
 
 export type DeviceProblem = "denied" | "missing" | "busy" | "unsupported" | "failed";
-export interface Devices { microphones: MediaDeviceInfo[]; cameras: MediaDeviceInfo[]; speakers: MediaDeviceInfo[] }
+export interface Devices {
+  microphones: MediaDeviceInfo[];
+  cameras: MediaDeviceInfo[];
+  speakers: MediaDeviceInfo[];
+}
 
 /** What went wrong getting a device, as one of the cases a person can do something about. */
 export function problemOf(error: unknown): DeviceProblem {
@@ -21,7 +25,7 @@ export function problemOf(error: unknown): DeviceProblem {
 }
 
 export async function listDevices(): Promise<Devices> {
-  const all = await navigator.mediaDevices?.enumerateDevices?.().catch(() => []) ?? [];
+  const all = (await navigator.mediaDevices?.enumerateDevices?.().catch(() => [])) ?? [];
   return {
     microphones: all.filter((device) => device.kind === "audioinput"),
     cameras: all.filter((device) => device.kind === "videoinput"),
@@ -36,14 +40,22 @@ export async function routeSpeaker(element: HTMLAudioElement, sink = "") {
 
 /** The camera's constraints: the chosen device, or the front or back camera of a phone. */
 export const videoConstraints = (camera?: string, facing?: "user" | "environment"): MediaTrackConstraints => ({
-  ...(camera ? { deviceId: { exact: camera } } : facing ? { facingMode: facing } : {}), width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 },
+  ...(camera ? { deviceId: { exact: camera } } : facing ? { facingMode: facing } : {}),
+  width: { ideal: 1280 },
+  height: { ideal: 720 },
+  frameRate: { ideal: 30 },
 });
 export const audioConstraints = (microphone?: string, noiseSuppression = true): MediaTrackConstraints => ({
-  ...(microphone ? { deviceId: { exact: microphone } } : {}), echoCancellation: true, noiseSuppression, autoGainControl: true,
+  ...(microphone ? { deviceId: { exact: microphone } } : {}),
+  echoCancellation: true,
+  noiseSuppression,
+  autoGainControl: true,
 });
 
 /** Capture one device so that changing cameras never reopens a stopped microphone. */
-export async function capture(constraints: MediaStreamConstraints): Promise<{ stream?: MediaStream; problem?: DeviceProblem }> {
+export async function capture(
+  constraints: MediaStreamConstraints,
+): Promise<{ stream?: MediaStream; problem?: DeviceProblem }> {
   if (!navigator.mediaDevices?.getUserMedia) return { problem: "unsupported" };
   try {
     return { stream: await navigator.mediaDevices.getUserMedia(constraints) };
@@ -54,7 +66,9 @@ export async function capture(constraints: MediaStreamConstraints): Promise<{ st
 
 /** Some audio engines can set processing only when a microphone is opened. Keep the same selected device. */
 export async function reopenMicrophone(constraints: MediaTrackConstraints, deviceId: string, value: boolean) {
-  const { stream } = await capture({ audio: { ...constraints, deviceId: { exact: deviceId }, noiseSuppression: { exact: value } } });
+  const { stream } = await capture({
+    audio: { ...constraints, deviceId: { exact: deviceId }, noiseSuppression: { exact: value } },
+  });
   return stream?.getAudioTracks()[0];
 }
 
@@ -66,15 +80,26 @@ export const canShareScreen = () => canCapture();
  * where the capture source offers one. Its picker chooses what is shared, and closing it without choosing is no
  * problem: the person changed their mind.
  */
-export async function captureSource(source: LocalSource, choice: LocalChoice, phone: boolean, noiseSuppression = true): Promise<Captured> {
+export async function captureSource(
+  source: LocalSource,
+  choice: LocalChoice,
+  phone: boolean,
+  noiseSuppression = true,
+): Promise<Captured> {
   if (source === "screen") {
     // The workspace's one capture source (CAP-001): the browser's picker here, a shell's own elsewhere.
     const picked = await captureScreen().pick({ purpose: "share", sound: true });
-    if ("problem" in picked) return { tracks: {}, ...(picked.problem === "dismissed" ? {} : { problem: picked.problem }) };
-    const [screen] = picked.stream.getVideoTracks(), [sound] = picked.stream.getAudioTracks();
+    if ("problem" in picked)
+      return { tracks: {}, ...(picked.problem === "dismissed" ? {} : { problem: picked.problem }) };
+    const [screen] = picked.stream.getVideoTracks(),
+      [sound] = picked.stream.getAudioTracks();
     return { tracks: { ...(screen ? { screen } : {}), ...(sound ? { "screen-audio": sound } : {}) } };
   }
-  const captured = await capture(source === "microphone" ? { audio: audioConstraints(choice.microphone, noiseSuppression) } : { video: videoConstraints(choice.camera, phone ? choice.facing ?? "user" : undefined) });
+  const captured = await capture(
+    source === "microphone"
+      ? { audio: audioConstraints(choice.microphone, noiseSuppression) }
+      : { video: videoConstraints(choice.camera, phone ? (choice.facing ?? "user") : undefined) },
+  );
   const track = source === "microphone" ? captured.stream?.getAudioTracks()[0] : captured.stream?.getVideoTracks()[0];
   return { tracks: track ? { [source]: track } : {}, ...(captured.problem ? { problem: captured.problem } : {}) };
 }

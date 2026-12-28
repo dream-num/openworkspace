@@ -1,5 +1,4 @@
 import { defaultPostSubmit } from "@open-workspace/forms-contracts";
-import { chineseDefaults } from "./starters.zh-CN.ts";
 import arSA from "./starter-locales/ar-SA.ts";
 import caES from "./starter-locales/ca-ES.ts";
 import deDE from "./starter-locales/de-DE.ts";
@@ -17,6 +16,7 @@ import skSK from "./starter-locales/sk-SK.ts";
 import viVN from "./starter-locales/vi-VN.ts";
 import zhHK from "./starter-locales/zh-HK.ts";
 import zhTW from "./starter-locales/zh-TW.ts";
+import { chineseDefaults } from "./starters.zh-CN.ts";
 
 const englishDefaults = {
   title: "Untitled form",

@@ -12,7 +12,10 @@ const capabilities = [...Object.values(callAgentCapabilities), ...Object.values(
 const events = [...callAgentEvents, ...spaceAgentEvents];
 
 test("the declared capabilities are described for programs as the catalog's are (AGF-001, AGF-011)", () => {
-  assert.deepEqual(capabilities.flatMap((definition) => capabilityProblems(definition)), []);
+  assert.deepEqual(
+    capabilities.flatMap((definition) => capabilityProblems(definition)),
+    [],
+  );
   assert.equal(new Set(capabilities.map((definition) => definition.id)).size, capabilities.length);
 });
 
@@ -30,13 +33,18 @@ test("an act a role does without asking that this design declares is a command p
       // An act of an existing module is checked where it is registered.
       if (!definition || act.starts !== "free") continue;
       assert.equal(definition.kind, "command", act.capability);
-      assert.ok(definition.acts.some((each) => each.reaches?.includes("people")), act.capability);
+      assert.ok(
+        definition.acts.some((each) => each.reaches?.includes("people")),
+        act.capability,
+      );
     }
   }
 });
 
 test("an appointment's own capabilities are on every role's never list where the role's module declares them", () => {
   const never = (offer) => offer.filter((act) => act.most === "never").map((act) => act.capability);
-  for (const id of ["meet.agent.appoint", "meet.agent.update", "meet.agent.resume", "meet.listening.set"]) assert.ok(never(CALL_ROLE_ACTS.host).includes(id), id);
-  for (const id of ["chat.agent.appoint", "chat.agent.update", "chat.agent.mode.set"]) assert.ok(never(SPACE_ROLE_ACTS).includes(id), id);
+  for (const id of ["meet.agent.appoint", "meet.agent.update", "meet.agent.resume", "meet.listening.set"])
+    assert.ok(never(CALL_ROLE_ACTS.host).includes(id), id);
+  for (const id of ["chat.agent.appoint", "chat.agent.update", "chat.agent.mode.set"])
+    assert.ok(never(SPACE_ROLE_ACTS).includes(id), id);
 });

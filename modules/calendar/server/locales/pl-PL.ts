@@ -9,9 +9,11 @@ export default {
   "calendar.bookMail.heading": "Przypomnienie o spotkaniu",
   "calendar.bookMail.join": "Zaloguj się, aby dołączyć przez Open Meet:",
   "calendar.bookMail.passcode": "Kod dostępu do spotkania: {password}",
-  "calendar.bookMail.privacy": "Zachowaj tę wiadomość dla siebie. Każdy, kto ma link dla gościa, może odwołać spotkanie.",
+  "calendar.bookMail.privacy":
+    "Zachowaj tę wiadomość dla siebie. Każdy, kto ma link dla gościa, może odwołać spotkanie.",
   "calendar.bookMail.reminder": "{title} — przypomnienie o spotkaniu",
-  "calendar.bookMail.visitorReminder": "Aby dołączyć bez logowania, użyj prywatnego linku do spotkania i kodu dostępu z potwierdzenia rezerwacji.",
+  "calendar.bookMail.visitorReminder":
+    "Aby dołączyć bez logowania, użyj prywatnego linku do spotkania i kodu dostępu z potwierdzenia rezerwacji.",
   "calendar.import.booking": "Rezerwacja hotelu",
   "calendar.import.confirmation": "Potwierdzenie: {code}",
   "calendar.import.event": "Wydarzenie",
@@ -21,14 +23,20 @@ export default {
   "calendar.import.invitation": "Zaproszenie z kalendarza",
   "calendar.import.reservation": "Rezerwacja",
   "calendar.import.stay": "Pobyt w {hotel}",
-  "calendar.insightsDisabled": "W Twojej organizacji wyłączono analizę czasu. Administrator może ją włączyć w sekcji Administracja › Aplikacje › Kalendarz.",
+  "calendar.insightsDisabled":
+    "W Twojej organizacji wyłączono analizę czasu. Administrator może ją włączyć w sekcji Administracja › Aplikacje › Kalendarz.",
   "calendar.invitation.cancelled": "{actor} odwołuje {hasTitle, select, yes {„{title}”} other {wydarzenie}}",
-  "calendar.invitation.cancelledOccurrence": "{actor} odwołuje jedno wystąpienie wydarzenia {hasTitle, select, yes {„{title}”} other {w kalendarzu}}",
-  "calendar.invitation.changed": "{actor} zmienia godzinę wydarzenia {hasTitle, select, yes {„{title}”} other {w kalendarzu}}",
-  "calendar.invitation.changedOccurrence": "{actor} zmienia godzinę jednego wystąpienia wydarzenia {hasTitle, select, yes {„{title}”} other {w kalendarzu}}",
+  "calendar.invitation.cancelledOccurrence":
+    "{actor} odwołuje jedno wystąpienie wydarzenia {hasTitle, select, yes {„{title}”} other {w kalendarzu}}",
+  "calendar.invitation.changed":
+    "{actor} zmienia godzinę wydarzenia {hasTitle, select, yes {„{title}”} other {w kalendarzu}}",
+  "calendar.invitation.changedOccurrence":
+    "{actor} zmienia godzinę jednego wystąpienia wydarzenia {hasTitle, select, yes {„{title}”} other {w kalendarzu}}",
   "calendar.invitation.new": "{actor} zaprasza Cię na {hasTitle, select, yes {„{title}”} other {wydarzenie}}",
-  "calendar.invitation.newOccurrence": "{actor} zaprasza Cię na jedno wystąpienie wydarzenia {hasTitle, select, yes {„{title}”} other {w kalendarzu}}",
-  "calendar.invitation.when": "{allDay, select, yes {{start}, cały dzień} other {{start}}}{repeats, select, yes {, cyklicznie} other {}}",
+  "calendar.invitation.newOccurrence":
+    "{actor} zaprasza Cię na jedno wystąpienie wydarzenia {hasTitle, select, yes {„{title}”} other {w kalendarzu}}",
+  "calendar.invitation.when":
+    "{allDay, select, yes {{start}, cały dzień} other {{start}}}{repeats, select, yes {, cyklicznie} other {}}",
   "calendar.invitationMail.cancelled": "Odwołano: {title}",
   "calendar.invitationMail.subject": "Zaproszenie: {title}",
   "calendar.locationDisabled": "W Twojej organizacji wyłączono lokalizacje pracy.",
@@ -36,12 +44,18 @@ export default {
   "calendar.reconnect.title": "Połącz ponownie z {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Wydarzenie w kalendarzu}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}, cały dzień} other {Początek: {start}}}",
-  "calendar.syncConflict.address": "{dated, select, yes {Wystąpienie: {occurrence}. } other {}}Aby zsynchronizować spotkanie, dodaj adres e-mail każdego zaproszonego członka obszaru roboczego.",
-  "calendar.syncConflict.body": "{dated, select, yes {Wystąpienie: {occurrence}. } other {}}Zmiany w OWS i Kalendarzu Google są różne. Zachowano obie wersje. Pozostałe spotkania nadal się synchronizują.",
-  "calendar.syncConflict.paused": "Synchronizacja wstrzymana · {named, select, yes {{title}} other {Spotkanie bez tytułu}}",
-  "calendar.syncConflict.recurrence": "{dated, select, yes {Wystąpienie: {occurrence}. } other {}}OWS nie może zaimportować tej reguły powtarzania. Sprawdź serię w Kalendarzu Google.",
-  "calendar.syncConflict.roster": "{dated, select, yes {Wystąpienie: {occurrence}. } other {}}Google zwrócił niepełną listę gości. Zaktualizuj ją w Kalendarzu Google.",
-  "calendar.syncConflict.title": "Konflikt synchronizacji kalendarza · {named, select, yes {{title}} other {Spotkanie bez tytułu}}",
+  "calendar.syncConflict.address":
+    "{dated, select, yes {Wystąpienie: {occurrence}. } other {}}Aby zsynchronizować spotkanie, dodaj adres e-mail każdego zaproszonego członka obszaru roboczego.",
+  "calendar.syncConflict.body":
+    "{dated, select, yes {Wystąpienie: {occurrence}. } other {}}Zmiany w OWS i Kalendarzu Google są różne. Zachowano obie wersje. Pozostałe spotkania nadal się synchronizują.",
+  "calendar.syncConflict.paused":
+    "Synchronizacja wstrzymana · {named, select, yes {{title}} other {Spotkanie bez tytułu}}",
+  "calendar.syncConflict.recurrence":
+    "{dated, select, yes {Wystąpienie: {occurrence}. } other {}}OWS nie może zaimportować tej reguły powtarzania. Sprawdź serię w Kalendarzu Google.",
+  "calendar.syncConflict.roster":
+    "{dated, select, yes {Wystąpienie: {occurrence}. } other {}}Google zwrócił niepełną listę gości. Zaktualizuj ją w Kalendarzu Google.",
+  "calendar.syncConflict.title":
+    "Konflikt synchronizacji kalendarza · {named, select, yes {{title}} other {Spotkanie bez tytułu}}",
   "calendar.refusal.calendar": "Nie ma takiego kalendarza lub nie został Ci udostępniony.",
   "calendar.refusal.event": "Nie ma takiego wydarzenia lub nie możesz go zobaczyć.",
   "calendar.refusal.resource": "Tej sali lub zasobu nie można już zarezerwować. Wybierz coś innego.",

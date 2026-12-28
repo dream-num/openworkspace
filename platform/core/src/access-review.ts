@@ -1,8 +1,12 @@
-import { actions, roles, type AccessExplanation, type Role } from "./access.ts";
+import { actions, roles } from "./access.ts";
+import type { AccessExplanation, Role } from "./access.ts";
 import { escapeCsvCell } from "./admin-reports.ts";
-import { adminRoleScopeKinds, type AdminRoleScopeKind } from "./admin-roles.ts";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
-import { adminScopeTargetSchema, type AdminScopeTarget } from "./departments.ts";
+import { adminRoleScopeKinds } from "./admin-roles.ts";
+import type { AdminRoleScopeKind } from "./admin-roles.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
+import { adminScopeTargetSchema } from "./departments.ts";
+import type { AdminScopeTarget } from "./departments.ts";
 
 export interface DepartmentAssignment {
   primaryDepartmentId: string | null;
@@ -10,7 +14,9 @@ export interface DepartmentAssignment {
 }
 
 export const assignmentSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["primaryDepartmentId", "secondaryDepartmentIds"],
+  type: "object",
+  additionalProperties: false,
+  required: ["primaryDepartmentId", "secondaryDepartmentIds"],
   properties: {
     primaryDepartmentId: { type: ["string", "null"], minLength: 1 },
     secondaryDepartmentIds: { type: "array", maxItems: 100, items: { type: "string", minLength: 1 } },
@@ -51,12 +57,7 @@ export const accessReviewViaKinds = [
 ] as const;
 export type AccessReviewViaKind = (typeof accessReviewViaKinds)[number];
 
-export const accessReviewSubjectKinds = [
-  "group",
-  "organization.role",
-  "department",
-  "admin.role",
-] as const;
+export const accessReviewSubjectKinds = ["group", "organization.role", "department", "admin.role"] as const;
 export type AccessReviewSubjectKind = (typeof accessReviewSubjectKinds)[number];
 
 export const publicationActions = ["view", "view_closed_form", "respond", "book"] as const;
@@ -209,62 +210,117 @@ export interface AccessReviewExportResult {
 }
 
 /** What a part is and what it is inside, for a row of the export: the id of a part alone says nothing. */
-const partOf = ({ part }: AccessReviewResource) => (part ? `${part.name ? `"${part.name}" in ` : ""}${part.parent.type} ${part.parent.id}` : "");
+const partOf = ({ part }: AccessReviewResource) =>
+  part ? `${part.name ? `"${part.name}" in ` : ""}${part.parent.type} ${part.parent.id}` : "";
 
 /** Formats a by-person Access Review result as RFC 4180 CSV with OWASP formula-injection neutralization. */
 export function formatByPersonReviewCsv(result: AccessReviewByPersonResult): { csv: string; rowCount: number } {
   const header = [
-    "userId", "personName", "email", "category", "resourceType", "resourceId",
-    "coreRole", "appRoles", "via", "subjectKind", "subjectName", "explanation", "part", "resourceName", "effectiveRole", "owner", "inheritedFrom", "allowedActions", "protected",
-  ].map(escapeCsvCell).join(",");
+    "userId",
+    "personName",
+    "email",
+    "category",
+    "resourceType",
+    "resourceId",
+    "coreRole",
+    "appRoles",
+    "via",
+    "subjectKind",
+    "subjectName",
+    "explanation",
+    "part",
+    "resourceName",
+    "effectiveRole",
+    "owner",
+    "inheritedFrom",
+    "allowedActions",
+    "protected",
+  ]
+    .map(escapeCsvCell)
+    .join(",");
   const lines: string[] = [header];
   for (const entry of result.entries) {
     for (const source of entry.sources) {
-      lines.push([
-        result.person.userId,
-        result.person.name,
-        result.person.email ?? "",
-        "resource",
-        entry.resource.type,
-        entry.resource.id,
-        source.role,
-        entry.appRoles.join("; "),
-        source.via,
-        source.subjectKind,
-        source.subjectName ?? source.subjectId ?? "",
-        source.explanation,
-        partOf(entry.resource),
-        entry.name ?? "",
-        entry.role,
-        entry.owner ? "yes" : "",
-        source.inheritedFrom?.id ?? "",
-        entry.actions ? actions.filter(action => entry.actions?.[action]?.allowed).join("; ") : "",
-        entry.protected ? "yes" : "",
-      ].map(escapeCsvCell).join(","));
+      lines.push(
+        [
+          result.person.userId,
+          result.person.name,
+          result.person.email ?? "",
+          "resource",
+          entry.resource.type,
+          entry.resource.id,
+          source.role,
+          entry.appRoles.join("; "),
+          source.via,
+          source.subjectKind,
+          source.subjectName ?? source.subjectId ?? "",
+          source.explanation,
+          partOf(entry.resource),
+          entry.name ?? "",
+          entry.role,
+          entry.owner ? "yes" : "",
+          source.inheritedFrom?.id ?? "",
+          entry.actions ? actions.filter((action) => entry.actions?.[action]?.allowed).join("; ") : "",
+          entry.protected ? "yes" : "",
+        ]
+          .map(escapeCsvCell)
+          .join(","),
+      );
     }
   }
   for (const publication of result.publications ?? []) {
-    lines.push([
-      result.person.userId, result.person.name, result.person.email ?? "", "public_link", publication.type,
-      publication.id, "", "", "public_link", "", "", "Anyone with the link", "", publication.name, "", "", "", publication.action, "",
-    ].map(escapeCsvCell).join(","));
+    lines.push(
+      [
+        result.person.userId,
+        result.person.name,
+        result.person.email ?? "",
+        "public_link",
+        publication.type,
+        publication.id,
+        "",
+        "",
+        "public_link",
+        "",
+        "",
+        "Anyone with the link",
+        "",
+        publication.name,
+        "",
+        "",
+        "",
+        publication.action,
+        "",
+      ]
+        .map(escapeCsvCell)
+        .join(","),
+    );
   }
   for (const adminRole of result.adminRoles) {
-    lines.push([
-      result.person.userId,
-      result.person.name,
-      result.person.email ?? "",
-      "admin_role",
-      "admin.role",
-      adminRole.roleId,
-      "manager",
-      adminRole.roleName,
-      adminRole.source,
-      "admin.role",
-      adminRole.roleName,
-      adminRole.explanation,
-      "", "", "", "", "", "", "",
-    ].map(escapeCsvCell).join(","));
+    lines.push(
+      [
+        result.person.userId,
+        result.person.name,
+        result.person.email ?? "",
+        "admin_role",
+        "admin.role",
+        adminRole.roleId,
+        "manager",
+        adminRole.roleName,
+        adminRole.source,
+        "admin.role",
+        adminRole.roleName,
+        adminRole.explanation,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+      ]
+        .map(escapeCsvCell)
+        .join(","),
+    );
   }
   return { csv: lines.join("\r\n"), rowCount: lines.length - 1 };
 }
@@ -272,43 +328,66 @@ export function formatByPersonReviewCsv(result: AccessReviewByPersonResult): { c
 /** Formats a by-subject Access Review result as RFC 4180 CSV with OWASP formula-injection neutralization. */
 export function formatBySubjectReviewCsv(result: AccessReviewBySubjectResult): { csv: string; rowCount: number } {
   const header = [
-    "subjectKind", "subjectId", "subjectName", "recordType", "resourceType", "resourceId",
-    "coreRole", "appRoles", "userId", "personName", "email", "explanation", "part",
-  ].map(escapeCsvCell).join(",");
+    "subjectKind",
+    "subjectId",
+    "subjectName",
+    "recordType",
+    "resourceType",
+    "resourceId",
+    "coreRole",
+    "appRoles",
+    "userId",
+    "personName",
+    "email",
+    "explanation",
+    "part",
+  ]
+    .map(escapeCsvCell)
+    .join(",");
   const lines: string[] = [header];
   for (const grant of result.grants) {
-    lines.push([
-      result.subject.kind,
-      result.subject.id,
-      result.subject.name,
-      "grant",
-      grant.resource.type,
-      grant.resource.id,
-      grant.role,
-      grant.appRoles.join("; "),
-      "",
-      "",
-      "",
-      grant.viaSubjectName ? `Granted via ${grant.viaSubjectKind} '${grant.viaSubjectName}'` : `Direct grant on ${grant.viaSubjectKind}`,
-      partOf(grant.resource),
-    ].map(escapeCsvCell).join(","));
+    lines.push(
+      [
+        result.subject.kind,
+        result.subject.id,
+        result.subject.name,
+        "grant",
+        grant.resource.type,
+        grant.resource.id,
+        grant.role,
+        grant.appRoles.join("; "),
+        "",
+        "",
+        "",
+        grant.viaSubjectName
+          ? `Granted via ${grant.viaSubjectKind} '${grant.viaSubjectName}'`
+          : `Direct grant on ${grant.viaSubjectKind}`,
+        partOf(grant.resource),
+      ]
+        .map(escapeCsvCell)
+        .join(","),
+    );
   }
   for (const person of result.people) {
-    lines.push([
-      result.subject.kind,
-      result.subject.id,
-      result.subject.name,
-      "person",
-      "",
-      "",
-      "",
-      "",
-      person.userId,
-      person.name,
-      person.email ?? "",
-      person.explanation,
-      "",
-    ].map(escapeCsvCell).join(","));
+    lines.push(
+      [
+        result.subject.kind,
+        result.subject.id,
+        result.subject.name,
+        "person",
+        "",
+        "",
+        "",
+        "",
+        person.userId,
+        person.name,
+        person.email ?? "",
+        person.explanation,
+        "",
+      ]
+        .map(escapeCsvCell)
+        .join(","),
+    );
   }
   return { csv: lines.join("\r\n"), rowCount: lines.length - 1 };
 }
@@ -316,24 +395,50 @@ export function formatBySubjectReviewCsv(result: AccessReviewBySubjectResult): {
 // JSON Schemas & Capabilities
 
 const inheritedFromSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["id", "name"],
+  type: "object",
+  additionalProperties: false,
+  required: ["id", "name"],
   properties: { id: { type: "string" }, name: { type: "string" } },
 };
 
 const publicationSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["type", "id", "name", "action"],
+  type: "object",
+  additionalProperties: false,
+  required: ["type", "id", "name", "action"],
   properties: {
-    type: { type: "string" }, id: { type: "string" }, name: { type: "string" }, action: { enum: [...publicationActions] },
-    related: { type: "object", additionalProperties: false, required: ["type", "id"], properties: { type: { type: "string" }, id: { type: "string" } } },
+    type: { type: "string" },
+    id: { type: "string" },
+    name: { type: "string" },
+    action: { enum: [...publicationActions] },
+    related: {
+      type: "object",
+      additionalProperties: false,
+      required: ["type", "id"],
+      properties: { type: { type: "string" }, id: { type: "string" } },
+    },
   },
 };
 
 const decisionProperties = {
-  readScope: { enum: ["availability"] }, name: { type: "string" }, owner: { type: "boolean" }, protected: { type: "boolean" },
+  readScope: { enum: ["availability"] },
+  name: { type: "string" },
+  owner: { type: "boolean" },
+  protected: { type: "boolean" },
   limitNames: { type: "object", additionalProperties: { type: "string" } },
-  actions: { type: "object", additionalProperties: false, properties: Object.fromEntries(actions.map(action => [action, {
-    type: "object", required: ["allowed"], properties: { allowed: { type: "boolean" }, limitedBy: { type: "object" } },
-  }])) },
+  actions: {
+    type: "object",
+    additionalProperties: false,
+    properties: Object.fromEntries(
+      actions.map((action) => [
+        action,
+        {
+          type: "object",
+          required: ["allowed"],
+          properties: { allowed: { type: "boolean" }, limitedBy: { type: "object" } },
+        },
+      ]),
+    ),
+  },
 } satisfies Record<string, JsonSchema>;
 
 const accessReviewSourceSchema: JsonSchema = {
@@ -373,7 +478,12 @@ const accessReviewResourceSchema: JsonSchema = {
       required: ["name", "parent"],
       properties: {
         name: { type: "string" },
-        parent: { type: "object", additionalProperties: false, required: ["type", "id"], properties: { type: { type: "string" }, id: { type: "string" } } },
+        parent: {
+          type: "object",
+          additionalProperties: false,
+          required: ["type", "id"],
+          properties: { type: { type: "string" }, id: { type: "string" } },
+        },
       },
     },
   },
@@ -517,7 +627,8 @@ export const accessReviewCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: AUTHORIZATION_REVIEW_RESOURCE }],
-    description: "Reviews signed-in access through registered resource resolvers, including ownership, shared groups, inherited permission paths and protected parts. Lists public surfaces and scoped administrator roles separately. Requires authorization.review.read or audit.read and writes an audit record.",
+    description:
+      "Reviews signed-in access through registered resource resolvers, including ownership, shared groups, inherited permission paths and protected parts. Lists public surfaces and scoped administrator roles separately. Requires authorization.review.read or audit.read and writes an audit record.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -526,8 +637,17 @@ export const accessReviewCapabilities = {
         userId: { type: "string", minLength: 1, description: "Organization member user id to review." },
         assignment: assignmentSchema,
         offset: { type: "integer", minimum: 0 },
-        resourceType: { type: "string", minLength: 1, description: "Optional resource type filter (e.g. drive.file, drive.folder, chat.conversation)." },
-        limit: { type: "integer", minimum: 1, maximum: 2000, description: "Optional maximum number of resource entries to return (default 500)." },
+        resourceType: {
+          type: "string",
+          minLength: 1,
+          description: "Optional resource type filter (e.g. drive.file, drive.folder, chat.conversation).",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 2000,
+          description: "Optional maximum number of resource entries to return (default 500).",
+        },
       },
     },
     output: accessReviewByPersonSchema,
@@ -540,19 +660,41 @@ export const accessReviewCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: AUTHORIZATION_REVIEW_RESOURCE }],
-    description: "Reviews direct and inherited grants, ownership, effective member roles and separately available public surfaces for a resource in this organization. Requires access review permission.",
+    description:
+      "Reviews direct and inherited grants, ownership, effective member roles and separately available public surfaces for a resource in this organization. Requires access review permission.",
     input: {
-      type: "object", additionalProperties: false, required: ["type", "id"],
+      type: "object",
+      additionalProperties: false,
+      required: ["type", "id"],
       properties: { type: { type: "string", minLength: 1 }, id: { type: "string", minLength: 1 } },
     },
-    output: { type: "array", items: { type: "object", properties: {
-      kind: { type: "string" }, id: { type: "string" }, name: { type: "string" }, role: { type: "string" },
-      resourceName: { type: "string" }, inheritedFrom: inheritedFromSchema, path: { type: "array", items: { type: "string" } },
-      publication: publicationSchema,
-      people: { type: "array", items: { type: "object", properties: {
-        ...decisionProperties, userId: { type: "string" }, role: { enum: [...roles] },
-      } } },
-    } } },
+    output: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          kind: { type: "string" },
+          id: { type: "string" },
+          name: { type: "string" },
+          role: { type: "string" },
+          resourceName: { type: "string" },
+          inheritedFrom: inheritedFromSchema,
+          path: { type: "array", items: { type: "string" } },
+          publication: publicationSchema,
+          people: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                ...decisionProperties,
+                userId: { type: "string" },
+                role: { enum: [...roles] },
+              },
+            },
+          },
+        },
+      },
+    },
   },
   bySubject: {
     ...adminBase,
@@ -562,16 +704,29 @@ export const accessReviewCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: AUTHORIZATION_REVIEW_RESOURCE }],
-    description: "Reviews a group (standard, department, or dynamic), functional organization role, department, or administrator role, returning every resource grant assigned to it across every app and every active person who gains access through it with an explanation. Requires authorization.review.read or audit.read and writes an audit record.",
+    description:
+      "Reviews a group (standard, department, or dynamic), functional organization role, department, or administrator role, returning every resource grant assigned to it across every app and every active person who gains access through it with an explanation. Requires authorization.review.read or audit.read and writes an audit record.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["subjectKind", "subjectId"],
       properties: {
-        subjectKind: { enum: [...accessReviewSubjectKinds], description: "Kind of subject to review: group, organization.role, department, or admin.role." },
-        subjectId: { type: "string", minLength: 1, description: "Identifier of the group, organization role, department, or admin role." },
+        subjectKind: {
+          enum: [...accessReviewSubjectKinds],
+          description: "Kind of subject to review: group, organization.role, department, or admin.role.",
+        },
+        subjectId: {
+          type: "string",
+          minLength: 1,
+          description: "Identifier of the group, organization role, department, or admin role.",
+        },
         resourceType: { type: "string", minLength: 1, description: "Optional resource type filter." },
-        limit: { type: "integer", minimum: 1, maximum: 2000, description: "Optional maximum number of grants to return (default 500)." },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 2000,
+          description: "Optional maximum number of grants to return (default 500).",
+        },
       },
     },
     output: accessReviewBySubjectSchema,
@@ -584,13 +739,17 @@ export const accessReviewCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "export", resource: AUTHORIZATION_REVIEW_RESOURCE }],
-    description: "Exports a cross-app Access Review (by person or by group, organization role, department, or admin role) as OWASP spreadsheet-formula-safe CSV or structured JSON for compliance audits. Requires authorization.review.read or audit.read and writes an audit record.",
+    description:
+      "Exports a cross-app Access Review (by person or by group, organization role, department, or admin role) as OWASP spreadsheet-formula-safe CSV or structured JSON for compliance audits. Requires authorization.review.read or audit.read and writes an audit record.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["mode", "format"],
       properties: {
-        mode: { enum: ["by_person", "by_subject"], description: "Whether to export a person review or a subject (group/role/department) review." },
+        mode: {
+          enum: ["by_person", "by_subject"],
+          description: "Whether to export a person review or a subject (group/role/department) review.",
+        },
         format: { enum: ["csv", "json"], description: "Export format: csv (OWASP formula-neutralized) or json." },
         userId: { type: "string", minLength: 1, description: "Member user id when mode is by_person." },
         subjectKind: { enum: [...accessReviewSubjectKinds], description: "Subject kind when mode is by_subject." },
@@ -623,7 +782,8 @@ export const accessReviewCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "authorization.grant" }],
-    description: "Lists every module's declared resource-role mapping showing how each workspace resource kind and its app-specific roles map onto the four core roles (viewer, commenter, editor, manager), optionally filtered by module or resourceKind.",
+    description:
+      "Lists every module's declared resource-role mapping showing how each workspace resource kind and its app-specific roles map onto the four core roles (viewer, commenter, editor, manager), optionally filtered by module or resourceKind.",
     input: {
       type: "object",
       additionalProperties: false,

@@ -12,7 +12,9 @@ export interface HistoryPage<Event> {
 
 /** Recover the part between the previous sync checkpoint and a limited room timeline before committing the new checkpoint. */
 export async function roomTimeline<Event extends { event_id: string }>(
-  since: string | undefined, timeline: RoomTimeline<Event>, history: (from: string, to: string) => Promise<HistoryPage<Event>>,
+  since: string | undefined,
+  timeline: RoomTimeline<Event>,
+  history: (from: string, to: string) => Promise<HistoryPage<Event>>,
 ): Promise<Event[]> {
   const tail = timeline.events ?? [];
   if (!since || !timeline.limited) return tail;
@@ -29,9 +31,12 @@ export async function roomTimeline<Event extends { event_id: string }>(
   }
   // Backward pages are newest first. Use the server's timeline order even when the senders' clocks disagree.
   const seen = new Set<string>();
-  return earlier.reverse().concat(tail).filter((event) => {
-    if (seen.has(event.event_id)) return false;
-    seen.add(event.event_id);
-    return true;
-  });
+  return earlier
+    .reverse()
+    .concat(tail)
+    .filter((event) => {
+      if (seen.has(event.event_id)) return false;
+      seen.add(event.event_id);
+      return true;
+    });
 }

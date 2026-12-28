@@ -27,8 +27,16 @@ const map = ` ows_desktop
 `;
 
 test("a name is found by its place in the program, whichever system it is for", () => {
-  assert.deepEqual(ofSymbols(symbols), [[0x1000, "_first"], [0x1080, "_second"], [0x1200, "_third"]]);
-  assert.deepEqual(ofMap(map), [[0x1000, "first"], [0x1080, "second"], [0x1200, "third"]]);
+  assert.deepEqual(ofSymbols(symbols), [
+    [0x1000, "_first"],
+    [0x1080, "_second"],
+    [0x1200, "_third"],
+  ]);
+  assert.deepEqual(ofMap(map), [
+    [0x1000, "first"],
+    [0x1080, "second"],
+    [0x1200, "third"],
+  ]);
   // A program for Linux begins at nothing.
   assert.deepEqual(ofSymbols("0000000000001000 T first\n                 U taken\n"), [[0x1000, "first"]]);
 });
@@ -38,9 +46,13 @@ test("a report gets the names of the client's own functions and keeps everything
   try {
     const file = join(folder, "names.gz");
     keep(ofMap(map), file);
-    const report = "Open Workspace 1.0.0\nit failed at 12: open-workspace+0x1090\n\n  0: open-workspace+0x1080\n  1: open-workspace+0x1090\n  2: libsystem+0x1090\n  3: open-workspace+0x10\n";
+    const report =
+      "Open Workspace 1.0.0\nit failed at 12: open-workspace+0x1090\n\n  0: open-workspace+0x1080\n  1: open-workspace+0x1090\n  2: libsystem+0x1090\n  3: open-workspace+0x10\n";
     // The first returns to where the second function begins: it was the function before that called.
-    assert.equal(named(report, kept(file), (names) => names), "Open Workspace 1.0.0\nit failed at 12: open-workspace+0x1090\n\n  0: open-workspace+0x1080 first\n  1: open-workspace+0x1090 second\n  2: libsystem+0x1090\n  3: open-workspace+0x10 ?\n");
+    assert.equal(
+      named(report, kept(file), (names) => names),
+      "Open Workspace 1.0.0\nit failed at 12: open-workspace+0x1090\n\n  0: open-workspace+0x1080 first\n  1: open-workspace+0x1090 second\n  2: libsystem+0x1090\n  3: open-workspace+0x10 ?\n",
+    );
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

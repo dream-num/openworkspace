@@ -13,23 +13,45 @@ export function blocksText(target: FormatTarget) {
 }
 
 const formattingKeys = {
-  KeyB: "bold", KeyI: "italic", KeyU: "underline", "Shift+KeyX": "strikethrough",
-  "Shift+KeyL": "left", "Shift+KeyE": "center", "Shift+KeyR": "right",
+  KeyB: "bold",
+  KeyI: "italic",
+  KeyU: "underline",
+  "Shift+KeyX": "strikethrough",
+  "Shift+KeyL": "left",
+  "Shift+KeyE": "center",
+  "Shift+KeyR": "right",
 } as const;
 
-export type FormatKey = typeof formattingKeys[keyof typeof formattingKeys];
+export type FormatKey = (typeof formattingKeys)[keyof typeof formattingKeys];
 
 // Workspace shortcuts whose SDK binding is absent or runs a different command.
 const menuKeys: Record<string, string> = {
-  KeyO: "Mod+O", KeyP: "Mod+P", Slash: "Mod+/", Backslash: "Mod+\\",
-  "Shift+KeyH": "Mod+Shift+H", "Alt+KeyM": "Mod+Alt+M", "Shift+KeyP": "Mod+Shift+P",
-  "Shift+Period": "Mod+Shift+.", "Shift+Comma": "Mod+Shift+,",
-  BracketLeft: "Mod+[", BracketRight: "Mod+]", "Shift+Digit9": "Mod+Shift+9",
-  "Alt+KeyF": "Mod+Alt+F", "Shift+KeyV": "Mod+Shift+V", "Alt+KeyV": "Mod+Alt+V",
-  "Alt+KeyT": "Mod+Alt+T", "Alt+KeyG": "Mod+Alt+G", "Alt+Shift+KeyG": "Mod+Alt+Shift+G",
-  "Alt+Shift+KeyB": "Mod+Alt+Shift+B", Enter: "Mod+Enter", KeyD: "Mod+D", KeyF: "Mod+F",
-  ArrowUp: "Mod+ArrowUp", ArrowDown: "Mod+ArrowDown",
-  "Shift+ArrowUp": "Mod+Shift+ArrowUp", "Shift+ArrowDown": "Mod+Shift+ArrowDown",
+  KeyO: "Mod+O",
+  KeyP: "Mod+P",
+  Slash: "Mod+/",
+  Backslash: "Mod+\\",
+  "Shift+KeyH": "Mod+Shift+H",
+  "Alt+KeyM": "Mod+Alt+M",
+  "Shift+KeyP": "Mod+Shift+P",
+  "Shift+Period": "Mod+Shift+.",
+  "Shift+Comma": "Mod+Shift+,",
+  BracketLeft: "Mod+[",
+  BracketRight: "Mod+]",
+  "Shift+Digit9": "Mod+Shift+9",
+  "Alt+KeyF": "Mod+Alt+F",
+  "Shift+KeyV": "Mod+Shift+V",
+  "Alt+KeyV": "Mod+Alt+V",
+  "Alt+KeyT": "Mod+Alt+T",
+  "Alt+KeyG": "Mod+Alt+G",
+  "Alt+Shift+KeyG": "Mod+Alt+Shift+G",
+  "Alt+Shift+KeyB": "Mod+Alt+Shift+B",
+  Enter: "Mod+Enter",
+  KeyD: "Mod+D",
+  KeyF: "Mod+F",
+  ArrowUp: "Mod+ArrowUp",
+  ArrowDown: "Mod+ArrowDown",
+  "Shift+ArrowUp": "Mod+Shift+ArrowUp",
+  "Shift+ArrowDown": "Mod+Shift+ArrowDown",
 };
 
 function menuKey(event: KeyboardEvent, kind: OfficeKind) {
@@ -45,19 +67,30 @@ function menuKey(event: KeyboardEvent, kind: OfficeKind) {
 }
 
 /** Leave ordinary typing, clipboard commands and SDK text navigation with the focused editor. */
-export function officeShortcuts(container: HTMLElement, kind: OfficeKind, session: EditorSession): NonNullable<EditorSession["handleShortcut"]> {
+export function officeShortcuts(
+  container: HTMLElement,
+  kind: OfficeKind,
+  session: EditorSession,
+): NonNullable<EditorSession["handleShortcut"]> {
   return (event, invoke) => {
     if (!(event.ctrlKey || event.metaKey || event.shiftKey) || event.getModifierState("AltGraph")) return;
     const element = event.target;
     if (!(element instanceof Element)) return;
     if (element !== document.body && !container.contains(element)) return;
-    if (element.closest('[role="dialog"], [role="menu"], [data-u-comp="sidebar"], [data-u-comp="sidebar-header"]')) return;
+    if (element.closest('[role="dialog"], [role="menu"], [data-u-comp="sidebar"], [data-u-comp="sidebar-header"]'))
+      return;
     const editor = element.closest('[data-u-comp="editor"]');
     // The Smart Tables canvas uses a hidden input to route grid keys, even outside cell editing.
     const grid = kind === "base" && element.matches('[data-u-comp="base-canvas-keyboard-input"]');
     if (!editor && !grid && element.closest('input, textarea, [contenteditable="true"], [role="textbox"]')) return;
     // The embedded Docs editor binds subscript and superscript even when PDF cannot save the change.
-    if (kind === "pdf" && editor && !event.shiftKey && !event.altKey && (event.code === "Comma" || event.code === "Period")) {
+    if (
+      kind === "pdf" &&
+      editor &&
+      !event.shiftKey &&
+      !event.altKey &&
+      (event.code === "Comma" || event.code === "Period")
+    ) {
       event.preventDefault();
       event.stopImmediatePropagation();
       return;
@@ -68,7 +101,11 @@ export function officeShortcuts(container: HTMLElement, kind: OfficeKind, sessio
     const shortcut = menuKey(event, kind);
     if (!shortcut) return;
     // Let the focused text editor paste plain text without also pasting into the last grid range.
-    if (kind === "sheet" && shortcut === "Mod+Shift+V" && (session.isCellEditing?.() || session.selectedShape?.()?.editing)) {
+    if (
+      kind === "sheet" &&
+      shortcut === "Mod+Shift+V" &&
+      (session.isCellEditing?.() || session.selectedShape?.()?.editing)
+    ) {
       event.stopImmediatePropagation();
       return;
     }
@@ -84,16 +121,34 @@ export function officeShortcuts(container: HTMLElement, kind: OfficeKind, sessio
 
 // These editor shortcuts otherwise fall through to the paragraph or range behind a drawing.
 const rangeKeys = new Set([
-  "Backslash", "BracketLeft", "BracketRight", "Period", "Comma", "Shift+KeyJ", "Shift+Period", "Shift+Comma",
-  "Shift+Digit1", "Shift+Digit2", "Shift+Digit3", "Shift+Digit4", "Shift+Digit5", "Shift+Digit6",
-  "Shift+Digit7", "Shift+Digit8", "Shift+Digit9",
+  "Backslash",
+  "BracketLeft",
+  "BracketRight",
+  "Period",
+  "Comma",
+  "Shift+KeyJ",
+  "Shift+Period",
+  "Shift+Comma",
+  "Shift+Digit1",
+  "Shift+Digit2",
+  "Shift+Digit3",
+  "Shift+Digit4",
+  "Shift+Digit5",
+  "Shift+Digit6",
+  "Shift+Digit7",
+  "Shift+Digit8",
+  "Shift+Digit9",
 ]);
 
 /** Only claim keys sent to the live canvas. Sidebar fields, dialogs and comments own their own shortcuts. */
 function handleFormatShortcut(event: KeyboardEvent, session: EditorSession, element: Element) {
   if (!(event.ctrlKey || event.metaKey)) return;
   // A selected Slides chart can leave focus on the workbench itself.
-  if (!element.matches('[data-u-comp="workbench-layout"]') && !element.closest('[data-u-comp="editor"], [data-u-comp="render-canvas"]')) return;
+  if (
+    !element.matches('[data-u-comp="workbench-layout"]') &&
+    !element.closest('[data-u-comp="editor"], [data-u-comp="render-canvas"]')
+  )
+    return;
   if (event.altKey) {
     if (!event.shiftKey && /^Digit[0-5]$/.test(event.code)) {
       const target = formatTarget(session);

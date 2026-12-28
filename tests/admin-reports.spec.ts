@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
 import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { SERVER, startEmpty } from "./support/workspace";
 
@@ -12,7 +12,10 @@ import { SERVER, startEmpty } from "./support/workspace";
  * desktop (1440x900) and phone (390x844) viewports.
  */
 
-test("an administrator reviews organization trends, app adoption, and member activity reports and exports CSV", async ({ page, request }) => {
+test("an administrator reviews organization trends, app adoption, and member activity reports and exports CSV", async ({
+  page,
+  request,
+}) => {
   await startEmpty({ request });
 
   // Generate Drive create + download + admin activity in the workspace.
@@ -21,9 +24,14 @@ test("an administrator reviews organization trends, app adoption, and member act
   });
   expect(made.status()).toBe(201);
   const file = (await made.json()) as { id: string };
-  expect((await request.put(`${SERVER}/workspace-api/files/${file.id}/bytes`, {
-    data: Buffer.from("Q4-Sales"), headers: { "content-type": "application/octet-stream" },
-  })).ok()).toBe(true);
+  expect(
+    (
+      await request.put(`${SERVER}/workspace-api/files/${file.id}/bytes`, {
+        data: Buffer.from("Q4-Sales"),
+        headers: { "content-type": "application/octet-stream" },
+      })
+    ).ok(),
+  ).toBe(true);
   expect((await request.get(`${SERVER}/workspace-api/files/${file.id}/content`)).ok()).toBe(true);
 
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -50,7 +58,9 @@ test("an administrator reviews organization trends, app adoption, and member act
   ]);
   expect(csv.suggestedFilename()).toMatch(/^activity-\d{4}-\d{2}-\d{2}-\d{4}-\d{2}-\d{2}\.csv$/);
   const content = await readFile(await csv.path(), "utf8");
-  expect(content.split("\r\n")[0]).toBe("actor_id,actor_name,actor_kind,role,total_actions,succeeded_actions,refused_actions,admin_actions,apps_used,last_active_at");
+  expect(content.split("\r\n")[0]).toBe(
+    "actor_id,actor_name,actor_kind,role,total_actions,succeeded_actions,refused_actions,admin_actions,apps_used,last_active_at",
+  );
   expect(content).toContain("local-user");
 
   // 4. Phone viewport (390x844) must not overflow horizontally.
@@ -61,13 +71,19 @@ test("an administrator reviews organization trends, app adoption, and member act
   expect(overflow).toBeLessThanOrEqual(2);
 });
 
-test("an administrator reviews full trends and app adoption tables when organization headcount meets minimum group size", async ({ browser }) => {
+test("an administrator reviews full trends and app adoption tables when organization headcount meets minimum group size", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser, "Grace Hopper");
   const [hedy] = pages;
   const importedUserIds: string[] = [];
   try {
     const stamp = Date.now().toString(36);
-    const existing = await call<{ userId: string; state: string; role: string }[]>(hedy, "organization.member.list", {});
+    const existing = await call<{ userId: string; state: string; role: string }[]>(
+      hedy,
+      "organization.member.list",
+      {},
+    );
     const activeNonGuest = existing.filter((m) => m.state === "active" && m.role !== "guest").length;
     if (activeNonGuest < 10) {
       const needed = 10 - activeNonGuest;
@@ -75,10 +91,14 @@ test("an administrator reviews full trends and app adoption tables when organiza
       for (let i = 1; i <= needed; i++) {
         csvLines.push(`reports-cohort-${stamp}-${i}@example.com,Cohort Member ${i},member`);
       }
-      const imported = await call<{ rows: { userId?: string; action: string }[] }>(hedy, "organization.member.import.csv", {
-        csv: csvLines.join("\n"),
-        dryRun: false,
-      });
+      const imported = await call<{ rows: { userId?: string; action: string }[] }>(
+        hedy,
+        "organization.member.import.csv",
+        {
+          csv: csvLines.join("\n"),
+          dryRun: false,
+        },
+      );
       for (const row of imported.rows) {
         if (row.userId && row.action === "create") importedUserIds.push(row.userId);
       }
@@ -89,9 +109,14 @@ test("an administrator reviews full trends and app adoption tables when organiza
     });
     expect(made.status()).toBe(201);
     const file = (await made.json()) as { id: string };
-    expect((await hedy.request.put(api(`files/${file.id}/bytes`), {
-      data: Buffer.from("Q4-Sales"), headers: { "content-type": "application/octet-stream" },
-    })).ok()).toBe(true);
+    expect(
+      (
+        await hedy.request.put(api(`files/${file.id}/bytes`), {
+          data: Buffer.from("Q4-Sales"),
+          headers: { "content-type": "application/octet-stream" },
+        })
+      ).ok(),
+    ).toBe(true);
 
     await hedy.setViewportSize({ width: 1440, height: 900 });
     await visit(hedy, "#/admin");
@@ -112,7 +137,10 @@ test("an administrator reviews full trends and app adoption tables when organiza
   }
 });
 
-test("an administrator evaluates and triages security alerts in Alert center and investigates matching audit logs", async ({ page, request }) => {
+test("an administrator evaluates and triages security alerts in Alert center and investigates matching audit logs", async ({
+  page,
+  request,
+}) => {
   await startEmpty({ request });
 
   // Trigger a security-relevant event: request an organization data export (raises data_export_requested alert).
@@ -181,8 +209,9 @@ test("an administrator evaluates and triages security alerts in Alert center and
     const title = "組織データのエクスポートをリクエストしました";
     const row = page.getByRole("row").filter({ hasText: title }).filter({ hasText: "local-user" }).first();
     await row.getByRole("button", { name: "対応", exact: true }).click();
-    await expect(page.getByRole("dialog", { name: title }).getByRole("textbox").last())
-      .toHaveValue("Verified scheduled quarterly backup export.");
+    await expect(page.getByRole("dialog", { name: title }).getByRole("textbox").last()).toHaveValue(
+      "Verified scheduled quarterly backup export.",
+    );
   } finally {
     await resetPreferences({ request });
   }
@@ -193,7 +222,9 @@ test("audit results load in batches and a new filter starts with the newest matc
   const pages = await prepareAccounts(browser);
   const [page] = pages;
   try {
-    const { id } = await call<{ id: string }>(page, "organization.organization.create", { name: "Audit paging " + Date.now() });
+    const { id } = await call<{ id: string }>(page, "organization.organization.create", {
+      name: "Audit paging " + Date.now(),
+    });
     await workIn(page, id);
     for (let index = 0; index < 22; index++) {
       await call(page, "drive.folder.create", { name: `Audit folder ${index}` });

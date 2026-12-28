@@ -1,4 +1,5 @@
-import { createPrivateKey, generateKeyPairSync, randomUUID, X509Certificate, type KeyObject } from "node:crypto";
+import { createPrivateKey, generateKeyPairSync, randomUUID, X509Certificate } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { isIP } from "node:net";
 import { join } from "node:path";
@@ -17,10 +18,7 @@ export interface LanHttpsOptions {
   hostnames?: string[];
 }
 
-export type TlsModeSelection =
-  | { mode: "acme"; domain: string }
-  | { mode: "local-ca"; ip: string }
-  | { mode: "http" };
+export type TlsModeSelection = { mode: "acme"; domain: string } | { mode: "local-ca"; ip: string } | { mode: "http" };
 
 export function isPrivateIpv4(ip: string): boolean {
   if (isIP(ip) !== 4) return false;
@@ -33,13 +31,13 @@ function isLocalExtraIp(ip: string): boolean {
   if (ip.includes(".") || isIP(ip) !== 6) return false;
   const halves = ip.split("::");
   if (halves.length > 2) return false;
-  const parts = (text: string) => text ? text.split(":") : [];
+  const parts = (text: string) => (text ? text.split(":") : []);
   const before = parts(halves[0]!);
   const after = halves.length === 2 ? parts(halves[1]!) : [];
   const missing = halves.length === 2 ? 8 - before.length - after.length : 0;
   if (missing < 0) return false;
   const groups = halves.length === 2 ? [...before, ...Array(missing).fill("0"), ...after] : before;
-  if (groups.length !== 8 || groups.some(group => !/^[0-9a-fA-F]{1,4}$/.test(group))) return false;
+  if (groups.length !== 8 || groups.some((group) => !/^[0-9a-fA-F]{1,4}$/.test(group))) return false;
   const value = parseInt(groups[0]!, 16);
   // RFC 4193 Unique Local IPv6 Unicast Addresses (fc00::/7).
   return (value & 0xfe00) === 0xfc00;
@@ -50,10 +48,17 @@ const LOCAL_HOSTNAME_SUFFIXES = [".local", ".internal", ".lan", ".home.arpa", ".
 function validateHostname(host: string): string {
   const normalized = host.trim().toLowerCase();
   const labels = normalized.split(".");
-  if (!normalized || isIP(normalized) || normalized.length > 253 || labels.length < 2 ||
-      labels.some(label => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ||
-      !LOCAL_HOSTNAME_SUFFIXES.some(suffix => normalized.endsWith(suffix) && normalized.length > suffix.length)) {
-    throw new Error("Supply a multi-label local DNS hostname ending in .local, .internal, .lan, .home.arpa or .localdomain.");
+  if (
+    !normalized ||
+    isIP(normalized) ||
+    normalized.length > 253 ||
+    labels.length < 2 ||
+    labels.some((label) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ||
+    !LOCAL_HOSTNAME_SUFFIXES.some((suffix) => normalized.endsWith(suffix) && normalized.length > suffix.length)
+  ) {
+    throw new Error(
+      "Supply a multi-label local DNS hostname ending in .local, .internal, .lan, .home.arpa or .localdomain.",
+    );
   }
   return normalized;
 }
@@ -70,9 +75,13 @@ export function selectTlsMode(input: { domain?: string; ip?: string }): TlsModeS
   const ip = input.ip?.trim();
   if (domain) {
     const labels = domain.split(".");
-    if (isIP(domain) || domain.length > 253 || labels.length < 2 ||
-        labels.some(label => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ||
-        !/^[a-z][a-z0-9-]+$/.test(labels.at(-1)!)) {
+    if (
+      isIP(domain) ||
+      domain.length > 253 ||
+      labels.length < 2 ||
+      labels.some((label) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ||
+      !/^[a-z][a-z0-9-]+$/.test(labels.at(-1)!)
+    ) {
       throw new Error("Enter one fully qualified public DNS name.");
     }
     return { mode: "acme", domain };
@@ -105,7 +114,8 @@ function normalizeOptions(ip: string, options?: LanHttpsOptions): { extraIps: st
   for (const candidate of options?.extraIps ?? []) {
     const trimmed = candidate.trim();
     if (!trimmed || trimmed === ip) continue;
-    if (!isLocalExtraIp(trimmed)) throw new Error("Extra LAN SAN addresses must be private IPv4, loopback, or private IPv6 ULA (fc00::/7).");
+    if (!isLocalExtraIp(trimmed))
+      throw new Error("Extra LAN SAN addresses must be private IPv4, loopback, or private IPv6 ULA (fc00::/7).");
     if (!extraIps.includes(trimmed)) extraIps.push(trimmed);
   }
   const hostnames: string[] = [];
@@ -118,15 +128,21 @@ function normalizeOptions(ip: string, options?: LanHttpsOptions): { extraIps: st
 
 async function readLanSan(dir: string, ip: string): Promise<{ extraIps: string[]; hostnames: string[] }> {
   let text: string;
-  try { text = await readFile(join(dir, "san.json"), "utf8"); }
-  catch (error) {
+  try {
+    text = await readFile(join(dir, "san.json"), "utf8");
+  } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return { extraIps: [], hostnames: [] };
     throw error;
   }
   const parsed = JSON.parse(text) as { extraIps?: unknown; hostnames?: unknown };
-  if (!parsed || typeof parsed !== "object" ||
-      (parsed.extraIps !== undefined && (!Array.isArray(parsed.extraIps) || parsed.extraIps.some(v => typeof v !== "string"))) ||
-      (parsed.hostnames !== undefined && (!Array.isArray(parsed.hostnames) || parsed.hostnames.some(v => typeof v !== "string")))) {
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    (parsed.extraIps !== undefined &&
+      (!Array.isArray(parsed.extraIps) || parsed.extraIps.some((v) => typeof v !== "string"))) ||
+    (parsed.hostnames !== undefined &&
+      (!Array.isArray(parsed.hostnames) || parsed.hostnames.some((v) => typeof v !== "string")))
+  ) {
     throw new Error("Invalid LAN SAN configuration in san.json.");
   }
   return normalizeOptions(ip, {
@@ -135,17 +151,34 @@ async function readLanSan(dir: string, ip: string): Promise<{ extraIps: string[]
   });
 }
 
-function serverPem(ip: string, issuer: string, signer: KeyObject, now: number, extra: { extraIps: string[]; hostnames: string[] } = { extraIps: [], hostnames: [] }) {
+function serverPem(
+  ip: string,
+  issuer: string,
+  signer: KeyObject,
+  now: number,
+  extra: { extraIps: string[]; hostnames: string[] } = { extraIps: [], hostnames: [] },
+) {
   const ca = new X509Certificate(issuer);
-  if (ca.subject !== `O=${organization}\nCN=OWS issuer ${ip}`) throw new Error("The local HTTPS issuer does not match the enrolled address.");
+  if (ca.subject !== `O=${organization}\nCN=OWS issuer ${ip}`)
+    throw new Error("The local HTTPS issuer does not match the enrolled address.");
   if (!ca.checkPrivateKey(signer)) throw new Error("The local HTTPS issuer and key do not match.");
   const end = Math.min(now + 90 * day, Date.parse(ca.validTo));
-  if (end <= now || now < Date.parse(ca.validFrom)) throw new Error("The local HTTPS issuer is outside its validity period.");
+  if (end <= now || now < Date.parse(ca.validFrom))
+    throw new Error("The local HTTPS issuer is outside its validity period.");
   const leaf = keys();
   const names = [ip, ...extra.extraIps, ...extra.hostnames];
   const signed = certificate({
-    serial: newSerial(), subject: who("Open Workspace LAN server"), issuer: who(`OWS issuer ${ip}`), publicKey: leaf.publicKey, issuerPublicKey: ca.publicKey, signer,
-    authority: false, names, serverOnly: true, notBefore: new Date(now - 60_000), notAfter: new Date(end),
+    serial: newSerial(),
+    subject: who("Open Workspace LAN server"),
+    issuer: who(`OWS issuer ${ip}`),
+    publicKey: leaf.publicKey,
+    issuerPublicKey: ca.publicKey,
+    signer,
+    authority: false,
+    names,
+    serverOnly: true,
+    notBefore: new Date(now - 60_000),
+    notAfter: new Date(end),
   });
   return signed + issuer + pem(leaf.privateKey);
 }
@@ -155,8 +188,10 @@ export async function initializeLanHttps(data: string, ip: string, now = Date.no
   localAddress(ip);
   const extra = normalizeOptions(ip, options);
   const directory = join(data, "lan-https");
-  const root = keys(), issuer = keys();
-  const start = new Date(now - 60_000), end = new Date(now + 3650 * day);
+  const root = keys(),
+    issuer = keys();
+  const start = new Date(now - 60_000),
+    end = new Date(now + 3650 * day);
   const rootName = who(`OWS local HTTPS ${ip}`);
   const constraints = {
     permittedIp: ip,
@@ -164,27 +199,51 @@ export async function initializeLanHttps(data: string, ip: string, now = Date.no
     ...(extra.hostnames.length ? { permittedDns: extra.hostnames } : {}),
   };
   const anchor = certificate({
-    serial: newSerial(), subject: rootName, issuer: rootName, publicKey: root.publicKey, issuerPublicKey: root.publicKey, signer: root.privateKey,
-    authority: true, pathLength: 1, ...constraints, notBefore: start, notAfter: end,
+    serial: newSerial(),
+    subject: rootName,
+    issuer: rootName,
+    publicKey: root.publicKey,
+    issuerPublicKey: root.publicKey,
+    signer: root.privateKey,
+    authority: true,
+    pathLength: 1,
+    ...constraints,
+    notBefore: start,
+    notAfter: end,
   });
   const ca = certificate({
-    serial: newSerial(), subject: who(`OWS issuer ${ip}`), issuer: rootName, publicKey: issuer.publicKey, issuerPublicKey: root.publicKey, signer: root.privateKey,
-    authority: true, pathLength: 0, ...constraints, notBefore: start, notAfter: end,
+    serial: newSerial(),
+    subject: who(`OWS issuer ${ip}`),
+    issuer: rootName,
+    publicKey: issuer.publicKey,
+    issuerPublicKey: root.publicKey,
+    signer: root.privateKey,
+    authority: true,
+    pathLength: 0,
+    ...constraints,
+    notBefore: start,
+    notAfter: end,
   });
   await mkdir(data, { recursive: true, mode: 0o700 });
   const stage = await mkdtemp(join(data, ".lan-https-"));
   try {
     const files: Record<string, string> = {
-      "root.pem": anchor, "issuer.pem": ca, "issuer-key.pem": pem(issuer.privateKey), "ip": ip,
+      "root.pem": anchor,
+      "issuer.pem": ca,
+      "issuer-key.pem": pem(issuer.privateKey),
+      ip: ip,
       "server.pem": serverPem(ip, ca, issuer.privateKey, now, extra),
       ...(extra.extraIps.length || extra.hostnames.length ? { "san.json": JSON.stringify(extra) + "\n" } : {}),
     };
     for (const [name, value] of Object.entries(files)) await writeFile(join(stage, name), value, { mode: 0o600 });
     // Publishing the entire directory also makes concurrent first starts leave one installation identity.
-    try { await rename(stage, directory); } catch (error) {
+    try {
+      await rename(stage, directory);
+    } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       if (code !== "ENOTEMPTY" && code !== "EEXIST" && !(process.platform === "win32" && code === "EPERM")) throw error;
-      if (await readFile(join(directory, "ip"), "utf8") !== ip) throw new Error("This installation already has a different HTTPS address.");
+      if ((await readFile(join(directory, "ip"), "utf8")) !== ip)
+        throw new Error("This installation already has a different HTTPS address.");
     }
   } finally {
     await rm(stage, { recursive: true, force: true });

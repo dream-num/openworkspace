@@ -1,4 +1,5 @@
-import { hasLinks, type ChatMessage, type Mention, type SearchMessageType } from "@open-workspace/chat-contracts";
+import { hasLinks } from "@open-workspace/chat-contracts";
+import type { ChatMessage, Mention, SearchMessageType } from "@open-workspace/chat-contracts";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { StoredMessage } from "./repository.ts";
 
@@ -91,11 +92,16 @@ export function classifyMessageContent(
 export function storedMatchesType(message: StoredMessage, type: SearchMessageType): boolean {
   if (message.classifiedAt === undefined) return true;
   switch (type) {
-    case "image": return Boolean(message.hasImage);
-    case "video": return Boolean(message.hasVideo);
-    case "link": return Boolean(message.hasLink);
-    case "file": return Boolean(message.hasFile);
-    case "text": return !message.hasImage && !message.hasVideo && !message.hasFile && !message.voice;
+    case "image":
+      return Boolean(message.hasImage);
+    case "video":
+      return Boolean(message.hasVideo);
+    case "link":
+      return Boolean(message.hasLink);
+    case "file":
+      return Boolean(message.hasFile);
+    case "text":
+      return !message.hasImage && !message.hasVideo && !message.hasFile && !message.voice;
   }
 }
 

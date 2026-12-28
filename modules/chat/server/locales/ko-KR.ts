@@ -1,21 +1,30 @@
 export default {
-  "chat.agentDisputed.body": "구성원이 스페이스 에이전트의 답변을 오답으로 표시했습니다. 대화목록에서 답변을 수정한 후 수정됨으로 표시하세요.",
+  "chat.agentDisputed.body":
+    "구성원이 스페이스 에이전트의 답변을 오답으로 표시했습니다. 대화목록에서 답변을 수정한 후 수정됨으로 표시하세요.",
   "chat.agentDisputed.title": "에이전트 답변에 이의가 제기되었습니다",
   "chat.agentFlag.body": "스페이스 에이전트가 관리자가 스페이스 규칙에 따라 검토할 메시지를 표시했습니다.",
   "chat.agentFlag.title": "스페이스 규칙을 위반할 수 있는 메시지",
-  "chat.agentInactive.body": "스페이스 에이전트가 활동하지 않는 구성원 {count, number}명을 찾았습니다. 관리자가 검토해야 합니다.",
+  "chat.agentInactive.body":
+    "스페이스 에이전트가 활동하지 않는 구성원 {count, number}명을 찾았습니다. 관리자가 검토해야 합니다.",
   "chat.agentInactive.title": "활동하지 않는 스페이스 구성원 검토",
-  "chat.agentLimit.body": "스페이스에서 자동으로 게시할 수 있는 한도에 도달했습니다. 남은 질문에는 구성원이 직접 답변해야 합니다.",
+  "chat.agentLimit.body":
+    "스페이스에서 자동으로 게시할 수 있는 한도에 도달했습니다. 남은 질문에는 구성원이 직접 답변해야 합니다.",
   "chat.agentLimit.title": "스페이스 에이전트 자동 답변이 일시중지되었습니다",
-  "chat.agentStopped.appointerLeft": "{agent}을(를) 지정한 사용자가 나갔거나 더 이상 관리자가 아니어서 스페이스 활동이 중지되었습니다. 다른 관리자가 에이전트를 지정할 수 있습니다.",
-  "chat.agentStopped.expired": "스페이스에서 {agent}의 지정 기간이 끝났습니다. 관리자가 에이전트를 다시 지정할 수 있습니다.",
-  "chat.agentStopped.other": "{agent}이(가) 더 이상 스페이스에서 활동하지 않습니다. 관리자가 에이전트를 다시 지정할 수 있습니다.",
-  "chat.agentStopped.stopped": "{agent}이(가) 중지되어 더 이상 스페이스에서 활동하지 않습니다. 관리자가 에이전트를 다시 지정할 수 있습니다.",
+  "chat.agentStopped.appointerLeft":
+    "{agent}을(를) 지정한 사용자가 나갔거나 더 이상 관리자가 아니어서 스페이스 활동이 중지되었습니다. 다른 관리자가 에이전트를 지정할 수 있습니다.",
+  "chat.agentStopped.expired":
+    "스페이스에서 {agent}의 지정 기간이 끝났습니다. 관리자가 에이전트를 다시 지정할 수 있습니다.",
+  "chat.agentStopped.other":
+    "{agent}이(가) 더 이상 스페이스에서 활동하지 않습니다. 관리자가 에이전트를 다시 지정할 수 있습니다.",
+  "chat.agentStopped.stopped":
+    "{agent}이(가) 중지되어 더 이상 스페이스에서 활동하지 않습니다. 관리자가 에이전트를 다시 지정할 수 있습니다.",
   "chat.agentStopped.title": "스페이스 에이전트 중지됨",
-  "chat.answer.cannot": "답변에 필요한 자료를 이 스페이스의 모든 멤버가 읽을 수 있는 것은 아니므로 여기서는 답변할 수 없습니다.",
+  "chat.answer.cannot":
+    "답변에 필요한 자료를 이 스페이스의 모든 멤버가 읽을 수 있는 것은 아니므로 여기서는 답변할 수 없습니다.",
   "chat.answer.duplicate": "이 질문은 이전에도 올라와 논의되었습니다: {link}",
   "chat.answer.faq": "{answer}\n\n이 스페이스의 자주 묻는 질문에서 발췌: {link}",
-  "chat.answer.handover": "이 스페이스의 자료에서 답을 찾지 못했습니다. ‘{topic}’에 관해서는 {who} 님이 도와주실 수 있습니다.",
+  "chat.answer.handover":
+    "이 스페이스의 자료에서 답을 찾지 못했습니다. ‘{topic}’에 관해서는 {who} 님이 도와주실 수 있습니다.",
   "chat.answer.memory": "{notes}\n\n이 스페이스의 메모리에서 가져왔습니다.",
   "chat.answer.offTopic": "이 질문은 ‘{spaceName}’에 올리는 것이 더 적합할 수 있습니다: {link}",
   "chat.answer.unknown": "이 스페이스의 자료에서 답을 찾지 못했습니다.",
@@ -43,7 +52,8 @@ export default {
   "chat.conclusion.decision": "결정: {decision}",
   "chat.conclusion.heading": "결론",
   "chat.conclusion.outcome": "결과: {outcome}",
-  "chat.decisionLog.card": "이 스페이스의 결정 사항과 날짜, 결정자, 관련 스레드를 기록합니다. 멤버가 편집할 수 있습니다.",
+  "chat.decisionLog.card":
+    "이 스페이스의 결정 사항과 날짜, 결정자, 관련 스레드를 기록합니다. 멤버가 편집할 수 있습니다.",
   "chat.decisionLog.entry": "{date} · {decision}{hasAuthor, select, yes { · 결정자: {by}} other {}} · {link}",
   "chat.decisionLog.title": "결정 로그 · {space}",
   "chat.digest.daily": "일일 요약 · {period}",
@@ -54,7 +64,8 @@ export default {
   "chat.digest.weekly": "주간 요약 · {period}",
   "chat.digestReady.body": "스페이스를 열고 에이전트의 요약을 확인하세요. 나만 볼 수 있습니다.",
   "chat.digestReady.title": "스페이스 요약이 준비되었습니다",
-  "chat.faqProposed.body": "스페이스 에이전트가 해결된 대화목록을 자주 묻는 질문에 추가하자고 제안했습니다. 스페이스의 에이전트 설정에서 제안을 수락하거나 삭제하세요.",
+  "chat.faqProposed.body":
+    "스페이스 에이전트가 해결된 대화목록을 자주 묻는 질문에 추가하자고 제안했습니다. 스페이스의 에이전트 설정에서 제안을 수락하거나 삭제하세요.",
   "chat.faqProposed.title": "자주 묻는 질문이 제안되었습니다",
   "chat.meeting.actions": "실행 항목:",
   "chat.meeting.agenda": "안건:\n{agenda}",
@@ -67,9 +78,11 @@ export default {
   "chat.meeting.minutesTitle": "회의록 · {title}",
   "chat.meeting.next": "대화목록의 미해결 질문을 검토하고 다음 단계 합의",
   "chat.meeting.noHighlights": "회의록이 준비되었습니다. 아래 문서를 확인하세요.",
-  "chat.meeting.noSlots": "지정한 기간에 모두가 근무 시간 중에 비는 시간이 없습니다. 기간을 늘리거나 회의 시간을 줄여 보세요.",
+  "chat.meeting.noSlots":
+    "지정한 기간에 모두가 근무 시간 중에 비는 시간이 없습니다. 기간을 늘리거나 회의 시간을 줄여 보세요.",
   "chat.meeting.now": "‘{title}’ 회의가 지금 시작됩니다.",
-  "chat.meeting.poll": "‘{title}’({minutes, number}분) 후보 시간입니다. 가능한 시간에 투표하면 주최자가 확정할 수 있습니다.",
+  "chat.meeting.poll":
+    "‘{title}’({minutes, number}분) 후보 시간입니다. 가능한 시간에 투표하면 주최자가 확정할 수 있습니다.",
   "chat.meeting.reminder": "알림: ‘{title}’ 회의가 {minutes, number}분 후에 시작됩니다.",
   "chat.poll.anonymousTotal": "익명 투표 참여자 수: {count, number}명",
   "chat.poll.closed": "**투표 종료**: {question}",
@@ -99,7 +112,8 @@ export default {
   "chat.secretary.send": "{name} 이름으로 {destination}에 답장 보내기",
   "chat.secretary.single": "단일 선택",
   "chat.secretary.survey": "{name} 이름으로 {destination}에서 설문 시작",
-  "chat.server.notConfigured": "이 조직에 채팅 메시지 서버가 없습니다. 관리자가 관리 › 앱 › 채팅에서 설정할 수 있습니다.",
+  "chat.server.notConfigured":
+    "이 조직에 채팅 메시지 서버가 없습니다. 관리자가 관리 › 앱 › 채팅에서 설정할 수 있습니다.",
   "chat.spaceAgent.defaultName": "그룹 어시스턴트",
   "chat.standup.blockerQuestion": "진행을 가로막는 문제가 있나요?",
   "chat.standup.blockers": "**진행을 가로막는 문제**",
@@ -116,7 +130,8 @@ export default {
   "chat.summary.attachment": "요약을 생성하는 동안 첨부파일 액세스 권한이 변경되었습니다. 다시 요청하세요.",
   "chat.summary.conversation": "대화 요약에 필요한 AI 모델 서비스가 이 서버에 없습니다.",
   "chat.summary.digest": "요약에 필요한 AI 모델 서비스가 이 서버에 없습니다.",
-  "chat.summary.duty": "이 스페이스의 에이전트는 요약을 만들지 않습니다. 관리자가 스페이스 에이전트 설정에서 요약을 켤 수 있습니다.",
+  "chat.summary.duty":
+    "이 스페이스의 에이전트는 요약을 만들지 않습니다. 관리자가 스페이스 에이전트 설정에서 요약을 켤 수 있습니다.",
   "chat.summary.encrypted": "암호화된 대화는 서버에서 요약할 수 없습니다.",
   "chat.summary.ephemeral": "임시 대화는 서버에서 요약할 수 없습니다.",
   "chat.summary.file": "최근 활동을 요약하는 동안 첨부파일 액세스 권한이 변경되었습니다. 다시 요청하세요.",
@@ -137,7 +152,8 @@ export default {
   "chat.tasks.finish": "완료하면 ✅로 반응하거나 ‘{reply}’라고 답장하세요.",
   "chat.tasks.late": "{mention}님, ‘{title}’의 마감일이 지났습니다.",
   "chat.tasks.overdue": "기한 지남",
-  "chat.tasks.proposed": "{owner}님에게 ‘{title}’ 작업을 제안했습니다. {owner}님이 확인하면 이 스페이스의 작업 보드에 표시됩니다.",
+  "chat.tasks.proposed":
+    "{owner}님에게 ‘{title}’ 작업을 제안했습니다. {owner}님이 확인하면 이 스페이스의 작업 보드에 표시됩니다.",
   "chat.tasks.reply": "완료",
   "chat.tasks.weekly": "미완료 작업 · {period}",
   "chat.todoReminder.before": "알림: {title} 마감일이 다가옵니다",

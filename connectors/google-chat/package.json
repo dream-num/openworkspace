@@ -15,6 +15,16 @@
     "@open-workspace/server-core": "workspace:*"
   },
   "openWorkspace": {
-    "server": [{ "export": "googleChat", "from": "./server", "feature": "identity", "display": { "name": "Google Chat" }, "order": 36 }]
+    "server": [
+      {
+        "export": "googleChat",
+        "from": "./server",
+        "feature": "identity",
+        "display": {
+          "name": "Google Chat"
+        },
+        "order": 36
+      }
+    ]
   }
 }

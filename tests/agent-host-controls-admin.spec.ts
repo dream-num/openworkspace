@@ -1,7 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
-import { openAccountSettings } from "./support/workspace";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, setAccountLanguage, visit } from "./support/accounts";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { openAccountSettings } from "./support/workspace";
 
 /*
  * AX6 Admin & My agents UI (AGH-030 to AGH-034; HAT-16 to HAT-19):
@@ -13,7 +14,9 @@ import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
  */
 
 async function resetControls(hedy: Page) {
-  const list = await call<{ key: string; own?: { version: number; lock?: string } }[]>(hedy, "admin.setting.list", { scope: "organization" });
+  const list = await call<{ key: string; own?: { version: number; lock?: string } }[]>(hedy, "admin.setting.list", {
+    scope: "organization",
+  });
   const keys = ["copilot.agentHostRemoveParticipant", "models.budget.meetingLimit", "chat.agents.perHour"];
   for (const key of keys) {
     const entry = list.find((item) => item.key === key);
@@ -36,11 +39,16 @@ test.beforeAll(async ({ browser }) => {
   const hedy = accounts[0];
   await resetControls(hedy);
   const created = await call<{ id: string }>(hedy, "models.connection.create", {
-    preset: "openai-compatible", name: "AX6 Stand-in", address: stub.url, key: STUB_KEY,
+    preset: "openai-compatible",
+    name: "AX6 Stand-in",
+    address: stub.url,
+    key: STUB_KEY,
   });
   connectionId = created.id;
   await call(hedy, "models.connection.test", { id: connectionId });
-  const features = await call<{ features: { id: string; enabled: boolean; version: number; uses: { id: string; version?: number }[] }[] }>(hedy, "models.feature.list", {});
+  const features = await call<{
+    features: { id: string; enabled: boolean; version: number; uses: { id: string; version?: number }[] }[];
+  }>(hedy, "models.feature.list", {});
   const usesList = await call<{ uses: { id: string; version: number }[] }>(hedy, "models.use.list", {});
   for (const id of ["knowledge.answers", "copilot.assistant"]) {
     const found = features.features.find((feature) => feature.id === id);
@@ -147,7 +155,7 @@ test("Admin configures Meetings & Spaces agent controls, budgets, Activity + Und
   // 3. Create a Chat space, appoint its managing agent with housekeeping auto-pin, and trigger an agent pin.
   const stamp = Date.now();
   const spaceName = `AX6 Controls Space ${stamp}`;
-  const adaSession = await (await ada.request.get(api("session"))).json() as { principal: { user: { id: string } } };
+  const adaSession = (await (await ada.request.get(api("session"))).json()) as { principal: { user: { id: string } } };
   const adaId = adaSession.principal.user.id;
   await call(hedy, "copilot.agent.get", {});
   const created = await call<{ id: string }>(hedy, "chat.conversation.create", {
@@ -163,10 +171,15 @@ test("Admin configures Meetings & Spaces agent controls, budgets, Activity + Und
   const delegationId = appointed.delegation.id;
   await call(hedy, "chat.agent.mode.set", { conversation: created.id, mode: "managed" });
   await call(ada, "chat.message.send", { conversation: created.id, text: "Decision: Ship AX6 controls on Friday." });
-  await expect.poll(async () => {
-    const listed = await call<{ pins: { message: string }[] }>(hedy, "chat.pin.list", { conversation: created.id });
-    return listed.pins.length;
-  }, { timeout: 10_000 }).toBe(1);
+  await expect
+    .poll(
+      async () => {
+        const listed = await call<{ pins: { message: string }[] }>(hedy, "chat.pin.list", { conversation: created.id });
+        return listed.pins.length;
+      },
+      { timeout: 10_000 },
+    )
+    .toBe(1);
 
   // 4. Open My agents › Activity, filter to Meetings & spaces, verify attribution, and click Undo!
   await visit(hedy, "#/files");
@@ -189,7 +202,9 @@ test("Admin configures Meetings & Spaces agent controls, budgets, Activity + Und
   await step.getByRole("button", { name: /^Undo/ }).click();
   await expect(step.locator(".ma-chip")).toHaveText("Undone");
   await expect(step.getByRole("button", { name: /^Undo/ })).toHaveCount(0);
-  const pinsAfterUndo = await call<{ pins: { message: string }[] }>(hedy, "chat.pin.list", { conversation: created.id });
+  const pinsAfterUndo = await call<{ pins: { message: string }[] }>(hedy, "chat.pin.list", {
+    conversation: created.id,
+  });
   expect(pinsAfterUndo.pins.length).toBe(0);
 
   // 5. Switch to Admin › Apps › Workspace Agent › Activity and verify the delegated action & link to Audit.

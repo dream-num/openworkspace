@@ -1,21 +1,27 @@
 export default {
-  "chat.agentDisputed.body": "メンバーがスペースのエージェントの回答を誤りとして報告しました。スレッドで訂正してから、訂正済みとしてマークしてください。",
+  "chat.agentDisputed.body":
+    "メンバーがスペースのエージェントの回答を誤りとして報告しました。スレッドで訂正してから、訂正済みとしてマークしてください。",
   "chat.agentDisputed.title": "エージェントの回答に異議がありました",
-  "chat.agentFlag.body": "スペースのエージェントがメッセージにフラグを付けました。管理者はスペースのルールに照らして確認してください。",
+  "chat.agentFlag.body":
+    "スペースのエージェントがメッセージにフラグを付けました。管理者はスペースのルールに照らして確認してください。",
   "chat.agentFlag.title": "スペースのルールに違反している可能性があるメッセージ",
-  "chat.agentInactive.body": "スペースのエージェントが非アクティブなメンバーを {count, number} 人検出しました。管理者は確認してください。",
+  "chat.agentInactive.body":
+    "スペースのエージェントが非アクティブなメンバーを {count, number} 人検出しました。管理者は確認してください。",
   "chat.agentInactive.title": "スペースの非アクティブなメンバーの確認",
   "chat.agentLimit.body": "スペースで自動投稿できる上限に達しました。未回答の質問にはメンバーが回答してください。",
   "chat.agentLimit.title": "スペースのエージェントが自動回答を一時停止しました",
-  "chat.agentStopped.appointerLeft": "{agent} を指定した人が退出したか管理者ではなくなったため、スペースでの操作を終了しました。別の管理者がエージェントを指定できます。",
+  "chat.agentStopped.appointerLeft":
+    "{agent} を指定した人が退出したか管理者ではなくなったため、スペースでの操作を終了しました。別の管理者がエージェントを指定できます。",
   "chat.agentStopped.expired": "スペースでの {agent} の任期が終了しました。管理者はエージェントを再度指定できます。",
   "chat.agentStopped.other": "{agent} はスペースでの操作を終了しました。管理者はエージェントを再度指定できます。",
-  "chat.agentStopped.stopped": "{agent} が停止し、スペースでの操作を終了しました。管理者はエージェントを再度指定できます。",
+  "chat.agentStopped.stopped":
+    "{agent} が停止し、スペースでの操作を終了しました。管理者はエージェントを再度指定できます。",
   "chat.agentStopped.title": "スペースのエージェントが停止しました",
   "chat.answer.cannot": "回答に必要な資料をこのスペースの全員が読めるわけではないため、ここではお答えできません。",
   "chat.answer.duplicate": "この質問は以前にも取り上げられ、議論されています：{link}",
   "chat.answer.faq": "{answer}\n\nこのスペースのよくある質問より：{link}",
-  "chat.answer.handover": "このスペースの資料に答えが見つかりませんでした。「{topic}」については {who} さんに相談できます。",
+  "chat.answer.handover":
+    "このスペースの資料に答えが見つかりませんでした。「{topic}」については {who} さんに相談できます。",
   "chat.answer.memory": "{notes}\n\nこのスペースのメモリより。",
   "chat.answer.offTopic": "この質問は「{spaceName}」のほうが適しているかもしれません：{link}",
   "chat.answer.unknown": "このスペースの資料に答えが見つかりませんでした。",
@@ -54,7 +60,8 @@ export default {
   "chat.digest.weekly": "週間ダイジェスト · {period}",
   "chat.digestReady.body": "スペースを開いてエージェントのダイジェストをご覧ください。閲覧できるのはあなただけです。",
   "chat.digestReady.title": "スペースのダイジェストができました",
-  "chat.faqProposed.body": "スペースのエージェントが解決済みのスレッドをよくある質問に追加するよう提案しています。スペースのエージェント設定で承認または削除してください。",
+  "chat.faqProposed.body":
+    "スペースのエージェントが解決済みのスレッドをよくある質問に追加するよう提案しています。スペースのエージェント設定で承認または削除してください。",
   "chat.faqProposed.title": "よくある質問の追加が提案されました",
   "chat.meeting.actions": "アクション アイテム：",
   "chat.meeting.agenda": "議題：\n{agenda}",
@@ -67,9 +74,11 @@ export default {
   "chat.meeting.minutesTitle": "議事録 · {title}",
   "chat.meeting.next": "スレッドの未解決の問題を確認し、次の対応を決める",
   "chat.meeting.noHighlights": "議事録ができました。以下の文書をご覧ください。",
-  "chat.meeting.noSlots": "指定期間の勤務時間内に全員が空いている時間がありません。期間を広げるか、会議を短くしてください。",
+  "chat.meeting.noSlots":
+    "指定期間の勤務時間内に全員が空いている時間がありません。期間を広げるか、会議を短くしてください。",
   "chat.meeting.now": "「{title}」が始まります。",
-  "chat.meeting.poll": "「{title}」（{minutes, number} 分）の候補です。都合のよい時間に投票すると、主催者が確定できます。",
+  "chat.meeting.poll":
+    "「{title}」（{minutes, number} 分）の候補です。都合のよい時間に投票すると、主催者が確定できます。",
   "chat.meeting.reminder": "リマインダー：「{title}」は {minutes, number} 分後に始まります。",
   "chat.poll.anonymousTotal": "匿名投票の投票者数：{count, number}",
   "chat.poll.closed": "**投票終了**：{question}",
@@ -99,7 +108,8 @@ export default {
   "chat.secretary.send": "{name} として {destination} に返信",
   "chat.secretary.single": "単一選択",
   "chat.secretary.survey": "{name} として {destination} でアンケートを開始",
-  "chat.server.notConfigured": "この組織にはメッセージサーバーがありません。管理者が「管理 › アプリ › チャット」で設定できます。",
+  "chat.server.notConfigured":
+    "この組織にはメッセージサーバーがありません。管理者が「管理 › アプリ › チャット」で設定できます。",
   "chat.spaceAgent.defaultName": "グループ アシスタント",
   "chat.standup.blockerQuestion": "何か障害はありますか？",
   "chat.standup.blockers": "**障害**",
@@ -116,7 +126,8 @@ export default {
   "chat.summary.attachment": "要約中に添付ファイルへのアクセス権が変わりました。もう一度依頼してください。",
   "chat.summary.conversation": "会話の要約に必要な AI モデルサービスがこのサーバーにはありません。",
   "chat.summary.digest": "要約に必要な AI モデルサービスがこのサーバーにはありません。",
-  "chat.summary.duty": "このスペースのエージェントは要約を作成しません。管理者がスペースのエージェント設定で有効にできます。",
+  "chat.summary.duty":
+    "このスペースのエージェントは要約を作成しません。管理者がスペースのエージェント設定で有効にできます。",
   "chat.summary.encrypted": "暗号化された会話はサーバーで要約できません。",
   "chat.summary.ephemeral": "一時的な会話はサーバーで要約できません。",
   "chat.summary.file": "近況の要約中に添付ファイルへのアクセス権が変わりました。もう一度依頼してください。",
@@ -137,7 +148,8 @@ export default {
   "chat.tasks.finish": "完了したら ✅ を付けるか「{reply}」と返信してください。",
   "chat.tasks.late": "{mention} さん、「{title}」の期限が過ぎています。",
   "chat.tasks.overdue": "期限超過",
-  "chat.tasks.proposed": "{owner} さんに「{title}」を提案しました。{owner} さんが承認すると、このスペースのタスクボードに表示されます。",
+  "chat.tasks.proposed":
+    "{owner} さんに「{title}」を提案しました。{owner} さんが承認すると、このスペースのタスクボードに表示されます。",
   "chat.tasks.reply": "完了",
   "chat.tasks.weekly": "未完了のタスク · {period}",
   "chat.todoReminder.before": "リマインダー：「{title}」の期限が近づいています",

@@ -18,7 +18,7 @@ export function DiffSidebarCollapseButton(input: {
     <button
       aria-expanded
       aria-label={input.label}
-      className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       title={input.label}
       type="button"
       onClick={input.onCollapse}
@@ -42,14 +42,14 @@ export function DiffSidebarRail(input: {
       aria-label={input.label}
       className={cn(
         RAIL_WIDTH_CLASS,
-        "flex min-h-0 flex-col items-center gap-2 overflow-hidden border-r bg-card py-3 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        "flex min-h-0 flex-col items-center gap-2 overflow-hidden border-r bg-card py-3 text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
       )}
       title={input.label}
       type="button"
       onClick={input.onExpand}
     >
       <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />
-      <span className="[writing-mode:vertical-rl] text-[11px] font-bold tracking-[0.08em] uppercase">
+      <span className="text-[11px] font-bold tracking-[0.08em] uppercase [writing-mode:vertical-rl]">
         {input.label}
       </span>
       <Badge>{input.count}</Badge>

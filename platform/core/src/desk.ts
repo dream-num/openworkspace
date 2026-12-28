@@ -41,7 +41,7 @@ export const MAX_DESK_WIDGETS = 40;
 
 /** What a desk stands on. `calm` is the quiet ground of the interface, `own` a picture of the person's; the others are pictures the client ships. */
 export const deskBackdrops = ["calm", "alps", "dusk", "fjord", "lake", "peak", "sea", "dunes", "own"] as const;
-export type DeskBackdrop = typeof deskBackdrops[number];
+export type DeskBackdrop = (typeof deskBackdrops)[number];
 
 /** What a person's own picture can be: a file of theirs in Drive, which stays there. The largest is what Google Meet takes for a background. */
 export const deskPictureTypes = ["image/jpeg", "image/png", "image/webp"] as const;

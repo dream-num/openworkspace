@@ -10,17 +10,17 @@ publish.workspace = true
 # call: only the program that is released turns `webrtc` on.
 [features]
 webrtc = [
-    "dep:libwebrtc",
-    "dep:nokhwa",
-    "dep:tokio",
-    "dep:zune-jpeg",
-    "dep:block2",
-    "dep:dispatch2",
-    "dep:objc2",
-    "dep:objc2-av-foundation",
-    "dep:objc2-core-media",
-    "dep:objc2-core-video",
-    "dep:objc2-foundation",
+  "dep:libwebrtc",
+  "dep:nokhwa",
+  "dep:tokio",
+  "dep:zune-jpeg",
+  "dep:block2",
+  "dep:dispatch2",
+  "dep:objc2",
+  "dep:objc2-av-foundation",
+  "dep:objc2-core-media",
+  "dep:objc2-core-video",
+  "dep:objc2-foundation",
 ]
 # Pictures and sounds that are made up, in place of this computer's devices.
 testing = ["ows-calls/testing"]
@@ -39,30 +39,30 @@ block2 = { version = "0.6", optional = true }
 dispatch2 = { version = "0.3", optional = true }
 objc2 = { version = "0.6", optional = true }
 objc2-av-foundation = { workspace = true, features = [
-    "block2",
-    "dispatch2",
-    "objc2-core-media",
-    "AVCaptureDevice",
-    "AVCaptureInput",
-    "AVCaptureOutputBase",
-    "AVCaptureSession",
-    "AVCaptureSessionPreset",
-    "AVCaptureVideoDataOutput",
-    "AVMediaFormat",
-    "std",
+  "block2",
+  "dispatch2",
+  "objc2-core-media",
+  "AVCaptureDevice",
+  "AVCaptureInput",
+  "AVCaptureOutputBase",
+  "AVCaptureSession",
+  "AVCaptureSessionPreset",
+  "AVCaptureVideoDataOutput",
+  "AVMediaFormat",
+  "std",
 ], optional = true }
 objc2-core-media = { version = "0.3", default-features = false, features = [
-    "objc2-core-video",
-    "CMSampleBuffer",
-    "std",
+  "objc2-core-video",
+  "CMSampleBuffer",
+  "std",
 ], optional = true }
 objc2-core-video = { version = "0.3", default-features = false, features = [
-    "CVBase",
-    "CVBuffer",
-    "CVImageBuffer",
-    "CVPixelBuffer",
-    "CVReturn",
-    "std",
+  "CVBase",
+  "CVBuffer",
+  "CVImageBuffer",
+  "CVPixelBuffer",
+  "CVReturn",
+  "std",
 ], optional = true }
 objc2-foundation = { version = "0.3", optional = true }
 

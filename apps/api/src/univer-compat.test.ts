@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { readConfig } from "@open-workspace/server-core/config";
 import { compose } from "./server.ts";
@@ -29,12 +29,14 @@ let server: Awaited<ReturnType<typeof compose>>;
 
 before(async () => {
   dataDir = mkdtempSync(join(tmpdir(), "workspace-univer-compat-"));
-  server = await compose(readConfig({
-    WORKSPACE_DATA: dataDir,
-    WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process",
-    WORKSPACE_WORKER_INTERVAL: "50",
-    WORKSPACE_MODULES: "files,drive,office,organization,authorization,admin,localization",
-  }));
+  server = await compose(
+    readConfig({
+      WORKSPACE_DATA: dataDir,
+      WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process",
+      WORKSPACE_WORKER_INTERVAL: "50",
+      WORKSPACE_MODULES: "files,drive,office,organization,authorization,admin,localization",
+    }),
+  );
 });
 
 after(async () => {
@@ -44,9 +46,10 @@ after(async () => {
 
 async function api(method: "GET" | "POST" | "PUT", url: string, payload?: object) {
   const response = await server.app.inject({ method, url, payload });
-  const parsed = response.body.startsWith("{") || response.body.startsWith("[") || response.body.startsWith("\"")
-    ? JSON.parse(response.body)
-    : response.body;
+  const parsed =
+    response.body.startsWith("{") || response.body.startsWith("[") || response.body.startsWith('"')
+      ? JSON.parse(response.body)
+      : response.body;
   return { status: response.statusCode, body: parsed };
 }
 
@@ -56,7 +59,11 @@ async function capability<T = Record<string, unknown>>(id: string, input: object
   return response.body as T;
 }
 
-async function seedSavedSnapshot(kind: "doc" | "sheet" | "slide" | "base", name: string, fixtureFile: string): Promise<string> {
+async function seedSavedSnapshot(
+  kind: "doc" | "sheet" | "slide" | "base",
+  name: string,
+  fixtureFile: string,
+): Promise<string> {
   const snapshot = readFixture<Record<string, unknown>>(fixtureFile);
   const created = await api("POST", "/workspace-api/files", { kind, name, parentId: null });
   assert.equal(created.status, 201, JSON.stringify(created.body));
@@ -109,7 +116,10 @@ test("STAB-BP-AT-03: saved Univer Workbook snapshot preserves sheets, styles, fo
     formulas?: Record<string, string>;
   }>("office.sheet.read", { id, sheet: "Revenue" });
 
-  assert.deepEqual(revenue.sheets.map((s) => s.name), ["Revenue", "Summary"]);
+  assert.deepEqual(
+    revenue.sheets.map((s) => s.name),
+    ["Revenue", "Summary"],
+  );
   assert.equal(revenue.range, "A1:F5");
   assert.deepEqual(revenue.values.slice(0, 4), [
     ["Region", "Q1", "Q2", "Q3", "Total", "Average"],
@@ -122,7 +132,7 @@ test("STAB-BP-AT-03: saved Univer Workbook snapshot preserves sheets, styles, fo
   assert.equal(revenue.values[4][2], 5000);
   assert.equal(revenue.values[4][3], 5800);
   assert.equal(revenue.values[4][4], 15000);
-  assert.ok(Math.abs(Number(revenue.values[4][5]) - (5000 / 3)) < 1e-6);
+  assert.ok(Math.abs(Number(revenue.values[4][5]) - 5000 / 3) < 1e-6);
   assert.deepEqual(revenue.formulas, {
     E2: "=SUM(B2:D2)",
     F2: "=AVERAGE(B2:D2)",
@@ -145,7 +155,7 @@ test("STAB-BP-AT-03: saved Univer Workbook snapshot preserves sheets, styles, fo
   assert.equal(summary.values[0][0], "Metric");
   assert.equal(summary.values[1][0], "Grand Total");
   assert.equal(summary.values[1][1], 15000);
-  assert.ok(Math.abs(Number(summary.values[2][1]) - (5000 / 3)) < 1e-6);
+  assert.ok(Math.abs(Number(summary.values[2][1]) - 5000 / 3) < 1e-6);
   assert.equal(summary.values[3][1], "On Track");
   assert.deepEqual(summary.formulas, {
     B2: "=Revenue!E5",
@@ -155,8 +165,14 @@ test("STAB-BP-AT-03: saved Univer Workbook snapshot preserves sheets, styles, fo
 
   // Live formula recalculation on an old saved workbook: update North Q1 from 1200 -> 2200 (+1000).
   await capability("office.sheet.write", { id, sheet: "Revenue", cell: "B2", rows: [[2200]] });
-  const recalculatedRev = await capability<{ values: (string | number | boolean | null)[][] }>("office.sheet.read", { id, sheet: "Revenue" });
-  const recalculatedSum = await capability<{ values: (string | number | boolean | null)[][] }>("office.sheet.read", { id, sheet: "Summary" });
+  const recalculatedRev = await capability<{ values: (string | number | boolean | null)[][] }>("office.sheet.read", {
+    id,
+    sheet: "Revenue",
+  });
+  const recalculatedSum = await capability<{ values: (string | number | boolean | null)[][] }>("office.sheet.read", {
+    id,
+    sheet: "Summary",
+  });
   assert.equal(recalculatedRev.values[1][4], 5500);
   assert.equal(recalculatedRev.values[4][4], 16000);
   assert.equal(recalculatedSum.values[1][1], 16000);
@@ -171,7 +187,13 @@ test("STAB-BP-AT-03: saved Univer Slides snapshot preserves page dimensions, lay
     name: string;
     width: number;
     height: number;
-    slides: { id: string; number: number; layout?: string; notes?: string; elements: { role?: string; text?: string }[] }[];
+    slides: {
+      id: string;
+      number: number;
+      layout?: string;
+      notes?: string;
+      elements: { role?: string; text?: string }[];
+    }[];
   }>("office.slide.read", { id });
 
   assert.equal(deck.width, 960);
@@ -198,7 +220,10 @@ test("STAB-BP-AT-03: saved Univer Slides snapshot preserves page dimensions, lay
     id,
     slides: [{ layout: "title_only", title: "Post-Upgrade Slide", notes: "Verified after upgrade." }],
   });
-  const afterAdd = await capability<{ slides: { notes?: string; elements: { text?: string }[] }[] }>("office.slide.read", { id });
+  const afterAdd = await capability<{ slides: { notes?: string; elements: { text?: string }[] }[] }>(
+    "office.slide.read",
+    { id },
+  );
   assert.equal(afterAdd.slides.length, 4);
   assert.ok(afterAdd.slides[3].elements.some((el) => el.text === "Post-Upgrade Slide"));
 });
@@ -231,28 +256,57 @@ test("STAB-BP-AT-03: saved Univer Smart Table / Base snapshot preserves tables, 
   assert.equal(table.total, 3);
   const rows = table.records.map((r) => r.values);
   assert.deepEqual(rows, [
-    { [manifest.primaryBaseField]: "Schema snapshots gate", Owner: "Ada Lovelace", Status: "Done", Points: 5, Budget: 1200, Verified: true, Due: "2026-12-06" },
-    { [manifest.primaryBaseField]: "Multi-module upgrade drill", Owner: "Grace Hopper", Status: "In Progress", Points: 8, Budget: 2500, Verified: true, Due: "2026-12-08" },
-    { [manifest.primaryBaseField]: "LAN trial rollout", Owner: "Linus Kernel", Status: "Planned", Points: 3, Budget: 800, Verified: false, Due: "2026-12-12" },
+    {
+      [manifest.primaryBaseField]: "Schema snapshots gate",
+      Owner: "Ada Lovelace",
+      Status: "Done",
+      Points: 5,
+      Budget: 1200,
+      Verified: true,
+      Due: "2026-12-06",
+    },
+    {
+      [manifest.primaryBaseField]: "Multi-module upgrade drill",
+      Owner: "Grace Hopper",
+      Status: "In Progress",
+      Points: 8,
+      Budget: 2500,
+      Verified: true,
+      Due: "2026-12-08",
+    },
+    {
+      [manifest.primaryBaseField]: "LAN trial rollout",
+      Owner: "Linus Kernel",
+      Status: "Planned",
+      Points: 3,
+      Budget: 800,
+      Verified: false,
+      Due: "2026-12-12",
+    },
   ]);
 
   // Adding a new record to the old saved smart table works cleanly.
   await capability("office.base.write", {
     id,
     table: "Release Tasks",
-    records: [{
-      values: {
-        [manifest.primaryBaseField]: "Post-upgrade verification",
-        Owner: "Margaret Hamilton",
-        Status: "Done",
-        Points: 2,
-        Budget: 500,
-        Verified: true,
-        Due: "2026-12-15",
+    records: [
+      {
+        values: {
+          [manifest.primaryBaseField]: "Post-upgrade verification",
+          Owner: "Margaret Hamilton",
+          Status: "Done",
+          Points: 2,
+          Budget: 500,
+          Verified: true,
+          Due: "2026-12-15",
+        },
       },
-    }],
+    ],
   });
-  const afterWrite = await capability<{ total: number; records: { values: Record<string, unknown> }[] }>("office.base.read", { id, table: "Release Tasks" });
+  const afterWrite = await capability<{ total: number; records: { values: Record<string, unknown> }[] }>(
+    "office.base.read",
+    { id, table: "Release Tasks" },
+  );
   assert.equal(afterWrite.total, 4);
   assert.equal(afterWrite.records[3].values.Owner, "Margaret Hamilton");
   assert.equal(afterWrite.records[3].values.Status, "Done");

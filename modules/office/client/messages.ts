@@ -137,9 +137,11 @@ export default {
   "office.proofread.next": "Next suggestion",
   "office.proofread.counter": "{current} of {total}",
   "office.parts.title": "Protected parts",
-  "office.parts.hint": "Only whoever protected a part, the people it names and the file's owner change it. Everyone who has the file can see it. A copy of the whole file needs access to every part.",
+  "office.parts.hint":
+    "Only whoever protected a part, the people it names and the file's owner change it. Everyone who has the file can see it. A copy of the whole file needs access to every part.",
   "office.parts.loading": "Loading protected parts…",
-  "office.parts.none": "Nothing in this file is protected. Select a range, a sheet, a paragraph, a slide or an object and protect it there.",
+  "office.parts.none":
+    "Nothing in this file is protected. Select a range, a sheet, a paragraph, a slide or an object and protect it there.",
   "office.parts.by": "Protected by",
   "office.parts.youEdit": "You can change it",
   "office.parts.youDoNot": "You can't change it",
@@ -159,7 +161,8 @@ export default {
   "office.parts.save": "Save",
   "office.parts.change": "Protect or change",
   "office.parts.protected": "Protected",
-  "office.parts.notYours": "Only whoever protected this, and the file's owner and managers, change the protection. File › Protected parts shows who can change the part, and asks for access.",
+  "office.parts.notYours":
+    "Only whoever protected this, and the file's owner and managers, change the protection. File › Protected parts shows who can change the part, and asks for access.",
   "office.parts.failed": "The protection could not be read or saved. Try again.",
   "office.parts.kind.sheet.range": "Range",
   "office.parts.kind.sheet": "Sheet",
@@ -181,30 +184,45 @@ export default {
   "office.settings.base": "Settings for this smart table",
   "office.settings.loading": "Loading the settings…",
   "office.settings.contentLanguage": "Language of the content",
-  "office.settings.contentLanguageHelp": "What the text is written in, for spelling, fonts and screen readers. It does not translate anything and is the same for everyone.",
+  "office.settings.contentLanguageHelp":
+    "What the text is written in, for spelling, fonts and screen readers. It does not translate anything and is the same for everyone.",
   "office.settings.locale": "Locale",
-  "office.settings.localeHelp": "The region formulas and dates follow. Values, formulas and formats stay as they are stored.",
-  "office.settings.limitLocale": "The editor does not use it for function names yet: they follow each person's interface language until Univer reads the locale from the spreadsheet.",
+  "office.settings.localeHelp":
+    "The region formulas and dates follow. Values, formulas and formats stay as they are stored.",
+  "office.settings.limitLocale":
+    "The editor does not use it for function names yet: they follow each person's interface language until Univer reads the locale from the spreadsheet.",
   "office.settings.timeZone": "Time zone",
-  "office.settings.limitTimeZone": "Unavailable: NOW() and TODAY() follow the time zone of the browser or server that calculates until Univer takes a spreadsheet's own time zone. The zone is kept from the start.",
+  "office.settings.limitTimeZone":
+    "Unavailable: NOW() and TODAY() follow the time zone of the browser or server that calculates until Univer takes a spreadsheet's own time zone. The zone is kept from the start.",
   "office.settings.dateSystem": "Date system",
-  "office.settings.dateSystemHelp": "The spreadsheet's own, kept through Excel files. It is not changed here: that would move every date in it.",
+  "office.settings.dateSystemHelp":
+    "The spreadsheet's own, kept through Excel files. It is not changed here: that would move every date in it.",
   "office.settings.rightToLeft": "Right-to-left content",
-  "office.settings.limitDirection": "Unavailable: the editor lays content out left to right until Univer renders right-to-left text.",
-  "office.settings.imported": "Imported from a CSV file read as {encoding}, fields split at {delimiter}, decimals after {decimal}, dates in the order {dates}.",
+  "office.settings.limitDirection":
+    "Unavailable: the editor lays content out left to right until Univer renders right-to-left text.",
+  "office.settings.imported":
+    "Imported from a CSV file read as {encoding}, fields split at {delimiter}, decimals after {decimal}, dates in the order {dates}.",
   "office.settings.save": "Save settings",
-  "office.settings.conflict": "Someone changed these settings meanwhile. Close the dialog and open it again to see theirs.",
-  "office.agent.banner": "Working as {app}: what is changed here is the app's, and its changes to a reviewed document wait for a person's review.",
-  "office.agent.bannerUnnamed": "Working as an app: what is changed here is the app's, and its changes to a reviewed document wait for a person's review.",
+  "office.settings.conflict":
+    "Someone changed these settings meanwhile. Close the dialog and open it again to see theirs.",
+  "office.agent.banner":
+    "Working as {app}: what is changed here is the app's, and its changes to a reviewed document wait for a person's review.",
+  "office.agent.bannerUnnamed":
+    "Working as an app: what is changed here is the app's, and its changes to a reviewed document wait for a person's review.",
   "office.mention.inFormula": "A mention cannot be in a formula. Remove the mention, or write the cell as text.",
   "office.review.title": "Agent changes",
   "office.review.loading": "Loading the setting…",
   "office.review.enabled": "Agent changes need review",
-  "office.review.help": "While this is on, every change an agent, an app or a service account makes to this document's content goes into a worktree, which a person reviews and merges. People with edit access keep editing the document itself.",
-  "office.review.ownerOnly": "Only the document's owner, or whoever manages it in a shared drive, changes this. Edit access does not include it.",
-  "office.review.limitOrganization": "Unavailable: your organization does not offer worktrees. An administrator turns them on in Admin, under Features.",
-  "office.review.limitPdf": "Unavailable: the editor does not branch PDF files, so an agent's change to one cannot be kept apart for review.",
-  "office.review.limitService": "Unavailable: this server runs without the collaboration service, which keeps a document's worktrees.",
+  "office.review.help":
+    "While this is on, every change an agent, an app or a service account makes to this document's content goes into a worktree, which a person reviews and merges. People with edit access keep editing the document itself.",
+  "office.review.ownerOnly":
+    "Only the document's owner, or whoever manages it in a shared drive, changes this. Edit access does not include it.",
+  "office.review.limitOrganization":
+    "Unavailable: your organization does not offer worktrees. An administrator turns them on in Admin, under Features.",
+  "office.review.limitPdf":
+    "Unavailable: the editor does not branch PDF files, so an agent's change to one cannot be kept apart for review.",
+  "office.review.limitService":
+    "Unavailable: this server runs without the collaboration service, which keeps a document's worktrees.",
   "office.review.conflict": "Someone changed this meanwhile. What is shown now is theirs.",
   "office.review.worktrees": "Worktrees of this document",
   "office.review.noWorktrees": "No agent has written a worktree for this document yet.",
@@ -222,7 +240,8 @@ export default {
   "office.review.none": "—",
   "office.review.approved": "approved",
   "office.review.changesRequested": "asked for changes",
-  "office.review.local": "This workspace has no accounts: a program connected through MCP or the command line works as you, and its changes go to the document itself, not to a worktree.",
+  "office.review.local":
+    "This workspace has no accounts: a program connected through MCP or the command line works as you, and its changes go to the document itself, not to a worktree.",
   "office.review.join": "Open",
   "office.review.submit": "Submit for review",
   "office.review.merge": "Merge",
@@ -236,14 +255,19 @@ export default {
   "office.review.requestChanges": "Ask for changes",
   "office.review.discard": "Discard",
   "office.review.review": "Review changes",
-  "office.review.reviewHidden": "Only the document's owner, whoever manages it and its reviewers see what merging would make, since it holds changes nobody has merged yet.",
-  "office.review.openHidden": "Only those who may edit the document, its reviewers and the agent that wrote it open a worktree, since it holds changes nobody has merged yet.",
+  "office.review.reviewHidden":
+    "Only the document's owner, whoever manages it and its reviewers see what merging would make, since it holds changes nobody has merged yet.",
+  "office.review.openHidden":
+    "Only those who may edit the document, its reviewers and the agent that wrote it open a worktree, since it holds changes nobody has merged yet.",
   "office.review.reviewTitle": "Review agent changes",
   "office.review.reviewLoading": "Working out what merging would make of the document…",
   "office.review.reviewWritten": "Written by {who}",
-  "office.review.reviewFits": "These changes fit the document. The editor shows it as merging them would leave it; nothing is changed until you merge.",
-  "office.review.reviewBehind": "The document changed since the agent began, and its changes are applied over what people wrote meanwhile. The editor shows the result; nothing is changed until you merge.",
-  "office.review.reviewConflict": "These changes no longer fit the document as it is now, so there is nothing to merge. Ask the agent for changes, or discard them.",
+  "office.review.reviewFits":
+    "These changes fit the document. The editor shows it as merging them would leave it; nothing is changed until you merge.",
+  "office.review.reviewBehind":
+    "The document changed since the agent began, and its changes are applied over what people wrote meanwhile. The editor shows the result; nothing is changed until you merge.",
+  "office.review.reviewConflict":
+    "These changes no longer fit the document as it is now, so there is nothing to merge. Ask the agent for changes, or discard them.",
   "office.review.reviewMerged": "These changes are merged already.",
   "office.review.reviewResult": "After merging",
   "office.review.reviewChanges": "What merging changes",
@@ -288,11 +312,13 @@ export default {
   "office.admin.license.retry": "Univer could not update the free license. Office will retry at {time}.",
   "office.admin.license.file": "Univer license file (.zip or .json)",
   "office.admin.license.choose": "Choose license file",
-  "office.admin.license.fileError": "Choose a Univer ZIP archive (license.txt and licenseKey.txt) or JSON file containing license and licenseKey.",
+  "office.admin.license.fileError":
+    "Choose a Univer ZIP archive (license.txt and licenseKey.txt) or JSON file containing license and licenseKey.",
   "office.admin.license.save": "Verify and save license",
   "office.admin.license.saved": "License saved. This server still uses its own license.",
   "office.admin.license.savedLive": "License verified and applied. No restart needed.",
-  "office.admin.license.savedRestartBus": "License applied. Restart the Office servers one at a time to enable collaboration across servers.",
+  "office.admin.license.savedRestartBus":
+    "License applied. Restart the Office servers one at a time to enable collaboration across servers.",
   "office.admin.license.machine": "Machine",
   "office.admin.license.standing": "Reported status",
   "office.admin.license.machines": "Office machines",
@@ -313,28 +339,38 @@ export default {
   "office.admin.license.refresh": "Refresh node reports",
   "office.admin.license.expired": "This license has expired.",
   "office.admin.license.not_configured": "No license is active.",
-  "office.admin.collaboration.online": "{count, plural, one {# collaboration server online} other {# collaboration servers online}}",
-  "office.admin.collaboration.missing": "No collaboration server has reported yet. Check that the collaboration service is running.",
+  "office.admin.collaboration.online":
+    "{count, plural, one {# collaboration server online} other {# collaboration servers online}}",
+  "office.admin.collaboration.missing":
+    "No collaboration server has reported yet. Check that the collaboration service is running.",
   "office.admin.exchange.title": "Office import and export",
-  "office.admin.exchange.hint": "If large conversions slow down editing, you can add one dedicated server without using a collaboration slot.",
+  "office.admin.exchange.hint":
+    "If large conversions slow down editing, you can add one dedicated server without using a collaboration slot.",
   "office.admin.exchange.shared": "Handled in the background",
-  "office.admin.exchange.sharedHint": "No extra server is needed. To dedicate a server, create a join token for exchange in Cluster.",
+  "office.admin.exchange.sharedHint":
+    "No extra server is needed. To dedicate a server, create a join token for exchange in Cluster.",
   "office.admin.exchange.online": "Dedicated server online",
   "office.admin.exchange.onlineHint": "This server only handles Office imports and exports.",
   "office.admin.exchange.waiting": "Waiting for a status report",
-  "office.admin.exchange.waitingHint": "The import and export service hasn’t reported yet. Check that the dedicated server has started.",
+  "office.admin.exchange.waitingHint":
+    "The import and export service hasn’t reported yet. Check that the dedicated server has started.",
   "office.admin.collaboration.title": "Collaboration servers",
-  "office.admin.collaboration.hint": "Several people can edit together on one server. After enabling LAN access, share the LAN address with people on your network. localhost and 127.* only work on your device.",
+  "office.admin.collaboration.hint":
+    "Several people can edit together on one server. After enabling LAN access, share the LAN address with people on your network. localhost and 127.* only work on your device.",
   "office.admin.collaboration.one": "One machine",
   "office.admin.collaboration.oneHint": "A multi-node license is only needed for multiple collaboration servers.",
-  "office.admin.collaboration.localHint": "To edit together on your network, first obtain a license that covers the LAN address. Then enable LAN access and share that address.",
+  "office.admin.collaboration.localHint":
+    "To edit together on your network, first obtain a license that covers the LAN address. Then enable LAN access and share that address.",
   "office.admin.collaboration.several": "Editing across servers",
-  "office.admin.collaboration.severalHint": "Editors connected to different servers can work on the same document together.",
+  "office.admin.collaboration.severalHint":
+    "Editors connected to different servers can work on the same document together.",
   "office.admin.collaboration.refused": "Limited to one server",
-  "office.admin.collaboration.refusedHint": "Keep everyone on the same collaboration server so edits stay in sync. To use more servers, upload a multi-node license below.",
+  "office.admin.collaboration.refusedHint":
+    "Keep everyone on the same collaboration server so edits stay in sync. To use more servers, upload a multi-node license below.",
   "office.admin.collaboration.limit": "The Univer license allows {count, plural, one {# node} other {# nodes}}.",
   "office.admin.collaboration.noLimit": "The Univer license sets no limit on nodes.",
-  "office.admin.collaboration.beyond": "The server count exceeds the license limit. Reduce the number of servers or update your license.",
+  "office.admin.collaboration.beyond":
+    "The server count exceeds the license limit. Reduce the number of servers or update your license.",
   "office.admin.advanced": "Advanced settings",
   "office.admin.unavailable": "Couldn’t check Office services. Check your connection and refresh.",
   "office.admin.license.localCoverage": "For local development on localhost and 127.0.0.1 only.",
@@ -344,16 +380,20 @@ export default {
   "office.admin.license.checkServers": "Check the license on each server under Advanced settings.",
   "office.admin.collaboration.check": "Check license",
   "office.admin.exchange.offline": "Dedicated server unavailable",
-  "office.admin.exchange.offlineHint": "Imports and exports will wait. Restart this server or remove it from the cluster to let background services take over.",
+  "office.admin.exchange.offlineHint":
+    "Imports and exports will wait. Restart this server or remove it from the cluster to let background services take over.",
   "office.admin.exchange.missing": "No service detected",
-  "office.admin.exchange.missingHint": "Check that the background service (worker) is running. Imports and exports may have to wait.",
+  "office.admin.exchange.missingHint":
+    "Check that the background service (worker) is running. Imports and exports may have to wait.",
   "office.admin.exchange.license": "Check license",
-  "office.admin.exchange.licenseHint": "A conversion server reported a license problem. Check its details under Advanced settings.",
+  "office.admin.exchange.licenseHint":
+    "A conversion server reported a license problem. Check its details under Advanced settings.",
   "office.admin.exchange.cluster": "Open cluster settings",
   "office.admin.docMgmt.title": "Template library",
   "office.admin.docMgmt.lead": "Choose which templates people can use on each product home page.",
   "office.admin.docMgmt.brandingTitle": "Document branding",
-  "office.admin.docMgmt.brandingLead": "Automatically apply organization font, accent color, header text and slide theme whenever members create new documents.",
+  "office.admin.docMgmt.brandingLead":
+    "Automatically apply organization font, accent color, header text and slide theme whenever members create new documents.",
   "office.admin.docMgmt.enableBranding": "Apply branded document defaults automatically",
   "office.admin.docMgmt.useOrgBrand": "Inherit organization brand (Account › Brand) for inherited fields",
   "office.admin.docMgmt.fontFamily": "Default font family",
@@ -385,8 +425,10 @@ export default {
   "office.admin.library.active": "Available",
   "office.admin.library.manageFor": "Manage built-ins for",
   "office.admin.library.remove": "Remove",
-  "office.admin.library.confirmHide": "Remove this template from the gallery for {audience}? Existing files will stay unchanged.",
-  "office.admin.library.confirmRestore": "Restore this template for {audience}? Other audience restrictions will still apply.",
+  "office.admin.library.confirmHide":
+    "Remove this template from the gallery for {audience}? Existing files will stay unchanged.",
+  "office.admin.library.confirmRestore":
+    "Restore this template for {audience}? Other audience restrictions will still apply.",
   "office.admin.library.removed": "Removed {name} from this gallery.",
   "office.admin.library.restored": "Restored {name} to this gallery.",
   "office.admin.library.actions": "Actions for {name}",
@@ -418,9 +460,11 @@ export default {
   "office.admin.library.retiredHint": "This category is retired. Members cannot see these templates.",
   "office.admin.library.retireTitle": "Retire “{name}”?",
   "office.admin.library.restoreTitle": "Restore “{name}”?",
-  "office.admin.library.retireHint": "Templates in this category will be hidden from {audience}. Existing files are unaffected.",
+  "office.admin.library.retireHint":
+    "Templates in this category will be hidden from {audience}. Existing files are unaffected.",
   "office.admin.library.restoreHint": "Available templates will appear again for {audience}.",
-  "office.admin.library.defaultHint": "To move a default template, select it in another category. Clear that selection to move it back.",
+  "office.admin.library.defaultHint":
+    "To move a default template, select it in another category. Clear that selection to move it back.",
   "office.admin.library.type": "Template category",
   "office.admin.library.kind": "Target editor",
   "office.admin.library.audience": "Visible to",
@@ -430,7 +474,8 @@ export default {
   "office.admin.library.rank": "Display order",
   "office.admin.library.starters": "Built-in templates ({count} selected)",
   "office.admin.library.unavailableStarters": "Unavailable templates",
-  "office.admin.library.starterHint": "Select templates to group them here for this audience. Clear a selection to restore its usual category. Empty categories stay in Admin.",
+  "office.admin.library.starterHint":
+    "Select templates to group them here for this audience. Clear a selection to restore its usual category. Empty categories stay in Admin.",
   "office.admin.library.save": "Save changes",
   "office.admin.library.cancel": "Cancel",
   "office.admin.library.create": "Create category",
@@ -441,14 +486,17 @@ export default {
   "office.admin.library.edit": "Edit",
   "office.admin.library.manage": "Template categories",
   "office.admin.library.named": "Custom category for this organization",
-  "office.admin.library.help": "Each category sets the editor and who can use its templates. For example, you can share monthly spreadsheets with Finance. Retiring a category hides its templates and leaves existing files unchanged.",
+  "office.admin.library.help":
+    "Each category sets the editor and who can use its templates. For example, you can share monthly spreadsheets with Finance. Retiring a category hides its templates and leaves existing files unchanged.",
   "office.admin.library.success": "Template category saved.",
   "office.admin.library.upload": "Upload a template file",
   "office.admin.library.rights": "I can share this content with the selected audience.",
   "office.admin.library.replace": "Replace content (optional)",
   "office.admin.library.importFail": "Check the file type, editor and embedded images before uploading again.",
-  "office.admin.library.siteHelp": "Select index.html with its assets for one site, or separate standalone HTML files without index.html for a batch. Linked Drive media and bindings stay behind.",
-  "office.admin.library.fileHelp": "Select one or more files for this editor. Covers are queued automatically after publication.",
+  "office.admin.library.siteHelp":
+    "Select index.html with its assets for one site, or separate standalone HTML files without index.html for a batch. Linked Drive media and bindings stay behind.",
+  "office.admin.library.fileHelp":
+    "Select one or more files for this editor. Covers are queued automatically after publication.",
   "office.admin.library.confirmDelete": "Remove this template permanently?",
   "office.admin.library.working": "Preparing file…",
   "office.admin.library.clear": "Clear file",

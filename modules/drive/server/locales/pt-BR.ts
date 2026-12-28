@@ -12,5 +12,6 @@ export default {
   "drive.creation.kind.folder": "Pasta",
   "drive.creation.kind.upload": "Upload de arquivo",
   "drive.nearby.off": "Sua organização não permite obter arquivos de computadores próximos.",
-  "drive.approvals.categoryUnavailable": "As categorias de negócios estão indisponíveis. Limpe a categoria e tente novamente."
+  "drive.approvals.categoryUnavailable":
+    "As categorias de negócios estão indisponíveis. Limpe a categoria e tente novamente.",
 };

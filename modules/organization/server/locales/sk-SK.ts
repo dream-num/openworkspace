@@ -1,11 +1,13 @@
 export default {
   "organization.csv.accounts": "Služba poskytovania účtov nie je k dispozícii.",
   "organization.csv.admin": "Iba vlastník organizácie alebo supersprávca môže priradiť alebo zmeniť rolu správcu.",
-  "organization.csv.autoGroup": "Skupina „{name}“ sa spravuje automaticky podľa stromu oddelení a nedá sa upraviť ručne.",
+  "organization.csv.autoGroup":
+    "Skupina „{name}“ sa spravuje automaticky podľa stromu oddelení a nedá sa upraviť ručne.",
   "organization.csv.changeName": "meno: {before} → {after}",
   "organization.csv.changeRole": "rola: {before} → {after}",
   "organization.csv.changeState": "stav: {before} → {after}",
-  "organization.csv.computedGroup": "Členstvo v dynamickej skupine „{name}“ sa určuje automaticky podľa pravidla a nemožno ho zmeniť importom CSV.",
+  "organization.csv.computedGroup":
+    "Členstvo v dynamickej skupine „{name}“ sa určuje automaticky podľa pravidla a nemožno ho zmeniť importom CSV.",
   "organization.csv.control": "Pole {label} obsahuje riadiace znaky.",
   "organization.csv.cost": "nákladové stredisko: {value}",
   "organization.csv.create": "vytvoriť člena ({role})",
@@ -13,19 +15,22 @@ export default {
   "organization.csv.department": "oddelenie: {value}",
   "organization.csv.depth": "Cesta oddelenia „{path}“ prekračuje maximálnu hĺbku {limit}.",
   "organization.csv.duplicate": "Duplicitná e-mailová adresa „{email}“ v súbore CSV.",
-  "organization.csv.dynamicGroup": "„{name}“ je dynamická skupina spravovaná automaticky podľa pravidla a nemožno ju upraviť ručne.",
+  "organization.csv.dynamicGroup":
+    "„{name}“ je dynamická skupina spravovaná automaticky podľa pravidla a nemožno ju upraviť ručne.",
   "organization.csv.email": "E-mailová adresa chýba alebo je neplatná.",
   "organization.csv.employee": "ID zamestnanca: {value}",
   "organization.csv.empty": "Obsah CSV nesmie byť prázdny.",
   "organization.csv.forbidden": "Iba správcovia organizácie môžu hromadne importovať členov zo súboru CSV.",
-  "organization.csv.formula": "Pole {label} sa začína znakom vzorca tabuľky („{character}“), ktorý sa odmieta na ochranu pred vložením vzorcov do CSV.",
+  "organization.csv.formula":
+    "Pole {label} sa začína znakom vzorca tabuľky („{character}“), ktorý sa odmieta na ochranu pred vložením vzorcov do CSV.",
   "organization.csv.groupMissing": "Skupina „{name}“ neexistuje a možnosť createGroups je vypnutá.",
   "organization.csv.groups": "skupiny: {value}",
   "organization.csv.header": "Hlavička CSV musí obsahovať stĺpec email.",
   "organization.csv.lastOwner": "Posledného aktívneho vlastníka organizácie nemožno pozastaviť ani mu znížiť rolu.",
   "organization.csv.length": "Pole {label} presahuje maximálnu dĺžku {limit} znakov.",
   "organization.csv.limit": "Dosiahol sa limit miest v organizácii (počet licencií: {limit}).",
-  "organization.csv.managedGroup": "Skupina „{name}“ sa spravuje automaticky podľa stromu oddelení a nedá sa upraviť ručne.",
+  "organization.csv.managedGroup":
+    "Skupina „{name}“ sa spravuje automaticky podľa stromu oddelení a nedá sa upraviť ručne.",
   "organization.csv.manager": "nadriadený: {value}",
   "organization.csv.managerInactive": "Nadriadený „{email}“ musí byť aktívnym členom tejto organizácie bez roly hosťa.",
   "organization.csv.managerInvalid": "Neplatná hodnota manager_email „{email}“.",
@@ -52,48 +57,66 @@ export default {
   "organization.csv.value.member": "člen",
   "organization.csv.value.owner": "vlastník",
   "organization.csv.value.suspended": "pozastavený",
-  "organization.departmentCsv.add": "Riadok {row}: nie je povolené pridať vedľajšie oddelenie mimo delegovaného rozsahu.",
+  "organization.departmentCsv.add":
+    "Riadok {row}: nie je povolené pridať vedľajšie oddelenie mimo delegovaného rozsahu.",
   "organization.departmentCsv.admin": "Riadok {row}: správcovia oddelení nemôžu upravovať správcov organizácie.",
   "organization.departmentCsv.archived": "Riadok {row}: kód „{code}“ patrí archivovanému oddeleniu.",
-  "organization.departmentCsv.broader": "Riadok {row}: člena „{member}“ nemôžete presunúť do oddelenia, kde máte širšie oprávnenia na správu než v jeho súčasnom oddelení.",
+  "organization.departmentCsv.broader":
+    "Riadok {row}: člena „{member}“ nemôžete presunúť do oddelenia, kde máte širšie oprávnenia na správu než v jeho súčasnom oddelení.",
   "organization.departmentCsv.code": "Riadok {row}: neplatný kód oddelenia „{code}“.",
   "organization.departmentCsv.cost": "Riadok {row}: cost_center presahuje {limit} znakov.",
-  "organization.departmentCsv.create": "Riadok {row}: vytvorenie oddelenia „{path}“ je mimo rozsahu správy, ktorý vám bol delegovaný.",
+  "organization.departmentCsv.create":
+    "Riadok {row}: vytvorenie oddelenia „{path}“ je mimo rozsahu správy, ktorý vám bol delegovaný.",
   "organization.departmentCsv.cycle": "Riadok {row}: presunutím „{name}“ pod „{path}“ by vznikol cyklus.",
   "organization.departmentCsv.data": "CSV musí obsahovať riadok hlavičky a aspoň jeden riadok údajov.",
-  "organization.departmentCsv.depth": "Riadok {row}: cesta „{path}“ prekračuje povolenú hĺbku oddelení organizácie ({limit}).",
+  "organization.departmentCsv.depth":
+    "Riadok {row}: cesta „{path}“ prekračuje povolenú hĺbku oddelení organizácie ({limit}).",
   "organization.departmentCsv.destination": "Riadok {row}: v cieli už na rovnakej úrovni existuje oddelenie „{name}“.",
   "organization.departmentCsv.duplicate": "Riadok {row}: iné oddelenie na rovnakej úrovni sa už volá „{name}“.",
   "organization.departmentCsv.employee": "Riadok {row}: employee_id presahuje {limit} znakov.",
   "organization.departmentCsv.formula": "Riadok {row}: stĺpec „{column}“ sa začína nepovoleným znakom vzorca tabuľky.",
-  "organization.departmentCsv.header": "Hlavička CSV musí obsahovať aspoň jeden zo stĺpcov: department_path (alebo org_unit_path / primary_department_path), email alebo user_id.",
+  "organization.departmentCsv.header":
+    "Hlavička CSV musí obsahovať aspoň jeden zo stĺpcov: department_path (alebo org_unit_path / primary_department_path), email alebo user_id.",
   "organization.departmentCsv.inactive": "Riadok {row}: „{member}“ musí byť aktívnym členom bez roly hosťa.",
-  "organization.departmentCsv.invalid": "Riadok {row}: neplatná cesta oddelenia „{path}“ vo formáte Google. Použite formát ako /Sales/East.",
-  "organization.departmentCsv.manager": "Riadok {row}: nadriadený „{manager}“ sa nenašiel medzi aktívnymi členmi bez roly hosťa.",
-  "organization.departmentCsv.memberMove": "Riadok {row}: presun člena „{member}“ je mimo rozsahu vám zverených oddelení.",
+  "organization.departmentCsv.invalid":
+    "Riadok {row}: neplatná cesta oddelenia „{path}“ vo formáte Google. Použite formát ako /Sales/East.",
+  "organization.departmentCsv.manager":
+    "Riadok {row}: nadriadený „{manager}“ sa nenašiel medzi aktívnymi členmi bez roly hosťa.",
+  "organization.departmentCsv.memberMove":
+    "Riadok {row}: presun člena „{member}“ je mimo rozsahu vám zverených oddelení.",
   "organization.departmentCsv.missing": "Riadok {row}: člen „{member}“ sa v tejto organizácii nenašiel.",
-  "organization.departmentCsv.move": "Riadok {row}: presun oddelenia „{name}“ je mimo rozsahu správy, ktorý vám bol delegovaný.",
+  "organization.departmentCsv.move":
+    "Riadok {row}: presun oddelenia „{name}“ je mimo rozsahu správy, ktorý vám bol delegovaný.",
   "organization.departmentCsv.moveDepth": "Riadok {row}: presunutím „{name}“ by sa prekročil limit hĺbky {limit}.",
   "organization.departmentCsv.order": "Riadok {row}: hodnota sort_order „{order}“ musí byť celé číslo.",
-  "organization.departmentCsv.primary": "Riadok {row}: členovi „{member}“ nemožno priradiť vedľajšie oddelenia bez hlavného.",
-  "organization.departmentCsv.profile": "Riadok {row}: aktualizácia profilu člena „{member}“ je mimo rozsahu vám zverených oddelení.",
+  "organization.departmentCsv.primary":
+    "Riadok {row}: členovi „{member}“ nemožno priradiť vedľajšie oddelenia bez hlavného.",
+  "organization.departmentCsv.profile":
+    "Riadok {row}: aktualizácia profilu člena „{member}“ je mimo rozsahu vám zverených oddelení.",
   "organization.departmentCsv.refused": "Import CSV bol odmietnutý. Počet chýb overenia: {count}. {first}",
   "organization.departmentCsv.remove": "Riadok {row}: správcovia oddelení nemôžu odstrániť člena zo všetkých oddelení.",
-  "organization.departmentCsv.removeSecondary": "Riadok {row}: nie je povolené odstrániť vedľajšie oddelenie mimo delegovaného rozsahu.",
-  "organization.departmentCsv.repeat": "Riadok {row}: člen „{member}“ je už v riadku {previous}. Prednosť má neskorší riadok.",
-  "organization.departmentCsv.reportCycle": "Riadok {row}: priradenie nadriadeného by pre „{member}“ vytvorilo cyklus v hierarchii.",
+  "organization.departmentCsv.removeSecondary":
+    "Riadok {row}: nie je povolené odstrániť vedľajšie oddelenie mimo delegovaného rozsahu.",
+  "organization.departmentCsv.repeat":
+    "Riadok {row}: člen „{member}“ je už v riadku {previous}. Prednosť má neskorší riadok.",
+  "organization.departmentCsv.reportCycle":
+    "Riadok {row}: priradenie nadriadeného by pre „{member}“ vytvorilo cyklus v hierarchii.",
   "organization.departmentCsv.rows": "Súbor CSV obsahuje {rows} riadkov, čo prekračuje limit {limit}.",
   "organization.departmentCsv.scim": "Strom oddelení sa spravuje pomocou poskytovania cez SCIM.",
-  "organization.departmentCsv.secondary": "Riadok {row}: vedľajšie oddelenie „{path}“ je zhodné s hlavným a bolo preskočené.",
+  "organization.departmentCsv.secondary":
+    "Riadok {row}: vedľajšie oddelenie „{path}“ je zhodné s hlavným a bolo preskočené.",
   "organization.departmentCsv.self": "Riadok {row}: člen „{member}“ nemôže byť sám sebe nadriadeným.",
   "organization.departmentCsv.size": "Údaje CSV prekračujú povolenú veľkosť {limit} bajtov.",
-  "organization.departmentCsv.skipped": "Riadok {row} bol preskočený, pretože neobsahuje cestu oddelenia ani identifikátor člena.",
+  "organization.departmentCsv.skipped":
+    "Riadok {row} bol preskočený, pretože neobsahuje cestu oddelenia ani identifikátor člena.",
   "organization.departmentCsv.taken": "Riadok {row}: kód „{code}“ už používa iné oddelenie.",
   "organization.departmentCsv.title": "Riadok {row}: názov pozície presahuje {limit} znakov.",
-  "organization.departmentCsv.update": "Riadok {row}: aktualizácia oddelenia „{name}“ je mimo rozsahu správy, ktorý vám bol delegovaný.",
+  "organization.departmentCsv.update":
+    "Riadok {row}: aktualizácia oddelenia „{name}“ je mimo rozsahu správy, ktorý vám bol delegovaný.",
   "organization.groupMail.body": "(prázdna správa)",
   "organization.groupMail.subject": "(bez predmetu)",
-  "organization.inviteMail.body": "{name} vás pozýva do organizácie {organization} v Open Workspace.\n\nAk sa chcete pridať, otvorte tento jednorazový odkaz. Platí do {expiry}:\n{link}\n",
+  "organization.inviteMail.body":
+    "{name} vás pozýva do organizácie {organization} v Open Workspace.\n\nAk sa chcete pridať, otvorte tento jednorazový odkaz. Platí do {expiry}:\n{link}\n",
   "organization.inviteMail.subject": "{name} vás pozýva do organizácie {organization}",
   "organization.parse.empty": "Súbor CSV musí obsahovať hlavičku a aspoň jeden riadok údajov.",
   "organization.parse.quote": "Neočakávaná úvodzovka v poli CSV bez úvodzoviek.",
@@ -108,12 +131,17 @@ export default {
   "organization.roleCsv.rows": "Súbor CSV obsahuje {rows} riadkov, čo prekračuje limit {limit}.",
   "organization.roleCsv.scope": "Neplatný rozsah „{scope}“. Použite department_only alebo department_and_below.",
   "organization.roleCsv.size": "Obsah CSV prekračuje maximálnu veľkosť {limit} bajtov.",
-  "organization.sod.nested": "Konflikt oddelenia povinností: rozsah roly „{first}“ tejto osoby v {parent} sa prekrýva s rolou „{second}“ v {place}{suffix}.",
+  "organization.sod.nested":
+    "Konflikt oddelenia povinností: rozsah roly „{first}“ tejto osoby v {parent} sa prekrýva s rolou „{second}“ v {place}{suffix}.",
   "organization.sod.root": "koreň organizácie (/)",
-  "organization.sod.same": "Konflikt oddelenia povinností: táto osoba nemôže súčasne zastávať roly „{first}“ a „{second}“ v {place}{suffix}.",
-  "organization.sod.wide": "Konflikt oddelenia povinností: rozsah roly „{first}“ tejto osoby v celej organizácii sa prekrýva s rolou „{second}“ v {place}{suffix}.",
-  "organization.refusal.lockedGroup": "Táto skupina má roly správcu. Jej členov môže meniť iba správca s oprávneniami týchto rolí.",
-  "organization.refusal.selfEditable": "Ľudia si môžu sami upravovať {attribute, select, title {pracovnú pozíciu} other {miesto}}, preto toto pole nemôže rozhodovať o členstve v skupine. Najprv túto úpravu vypnite.",
+  "organization.sod.same":
+    "Konflikt oddelenia povinností: táto osoba nemôže súčasne zastávať roly „{first}“ a „{second}“ v {place}{suffix}.",
+  "organization.sod.wide":
+    "Konflikt oddelenia povinností: rozsah roly „{first}“ tejto osoby v celej organizácii sa prekrýva s rolou „{second}“ v {place}{suffix}.",
+  "organization.refusal.lockedGroup":
+    "Táto skupina má roly správcu. Jej členov môže meniť iba správca s oprávneniami týchto rolí.",
+  "organization.refusal.selfEditable":
+    "Ľudia si môžu sami upravovať {attribute, select, title {pracovnú pozíciu} other {miesto}}, preto toto pole nemôže rozhodovať o členstve v skupine. Najprv túto úpravu vypnite.",
   "organization.refusal.groupCreation": "Vo vašej organizácii môžu skupiny vytvárať iba správcovia.",
   "organization.refusal.alreadyMember": "Táto osoba už v skupine je. Zmeňte jej rolu v zozname členov.",
   "organization.refusal.departed": "Táto osoba odišla z organizácie. Pred zmenami ju prijmite späť.",

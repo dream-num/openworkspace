@@ -1,12 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { AgentView } from "../modules/copilot/contracts/index.ts";
 import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 import { attachChatScreen, chatViewports, seedChatTask } from "./support/chat-platforms";
 
 for (const viewport of chatViewports) {
   const size = `${viewport.width}x${viewport.height}`;
-  test(`AGP-090 opens a private platform task after sign-in, allows what the agent asks and cancels at ${size}`, async ({ browser }, info) => {
+  test(`AGP-090 opens a private platform task after sign-in, allows what the agent asks and cancels at ${size}`, async ({
+    browser,
+  }, info) => {
     test.setTimeout(120_000);
     const pages = await prepareAccounts(browser, "Ada Lovelace");
     const [admin, owner] = pages;
@@ -17,11 +20,17 @@ for (const viewport of chatViewports) {
     const button = (page: Page, name: string) => page.getByRole("main").getByRole("button", { name, exact: true });
     try {
       for (const page of pages) await page.setViewportSize(viewport);
-      const made = await call<{ installation: { id: string } }>(admin, "identity.platform.installation.create",
-        { platform: "test-chat", installation: "test-team-" + randomUUID(), appName: "Monthly reports" });
+      const made = await call<{ installation: { id: string } }>(admin, "identity.platform.installation.create", {
+        platform: "test-chat",
+        installation: "test-team-" + randomUUID(),
+        appName: "Monthly reports",
+      });
       installation = made.installation.id;
-      await call(admin, "identity.platform.installation.update", { id: installation, credentials: { signingSecret: "fixture-signing", botToken: "fixture-token" } });
-      const route = "#/platform-task/" + await seedChatTask(owner, installation);
+      await call(admin, "identity.platform.installation.update", {
+        id: installation,
+        credentials: { signingSecret: "fixture-signing", botToken: "fixture-token" },
+      });
+      const route = "#/platform-task/" + (await seedChatTask(owner, installation));
       const agent = await call<AgentView>(owner, "copilot.agent.get");
       const chosen = agent.name === "Vega" ? "Lyra" : "Vega";
       const shape = agent.face.shape === "ghost" ? "sprout" : "ghost";
@@ -40,20 +49,27 @@ for (const viewport of chatViewports) {
       const face = title.locator(".cp-face");
       await expect(title).toHaveAccessibleName(`Task with ${agent.name}`);
       await expect(face).toHaveAttribute("data-seed", agent.id);
-      await call(owner, "copilot.agent.update", { name: chosen, face: { ...agent.face, shape }, expectedVersion: agent.version });
+      await call(owner, "copilot.agent.update", {
+        name: chosen,
+        face: { ...agent.face, shape },
+        expectedVersion: agent.version,
+      });
       restore = agent;
       await expect(title).toHaveAccessibleName(`Task with ${chosen}`);
       await expect(face).toHaveAttribute("data-shape", shape);
       await expect(face).toHaveAttribute("data-state", "waiting");
       await expect(face.locator("canvas, svg").first()).toBeVisible();
       await expect(card.getByRole("status")).toHaveText("Waiting for your answer");
-      for (const text of ["Prepare the monthly summary.", "test-chat", "Monthly reports", "fixture-room"]) await expect(card).toContainText(text);
+      for (const text of ["Prepare the monthly summary.", "test-chat", "Monthly reports", "fixture-room"])
+        await expect(card).toContainText(text);
       const question = "May the agent send the monthly summary to the finance team?";
       await expect(card.getByText(question, { exact: true })).toBeVisible();
       // What the call would be made with is shown beside the question (requirements-agent-permissions, section 11 item 28).
       await expect(card.getByRole("heading", { name: "What it would be done with" })).toBeVisible();
       await expect(card.getByText(/finance@example\.com/)).toBeVisible();
-      const allow = button(owner, "Allow"), decline = button(owner, "Decline"), cancel = button(owner, "Cancel task");
+      const allow = button(owner, "Allow"),
+        decline = button(owner, "Decline"),
+        cancel = button(owner, "Cancel task");
       await expect(allow).toBeEnabled();
       await expect(decline).toBeEnabled();
       await expect(cancel).toBeEnabled();
@@ -67,7 +83,7 @@ for (const viewport of chatViewports) {
       await expect(cancel).toHaveCount(0);
       await screen(owner, "finished");
 
-      const next = "#/platform-task/" + await seedChatTask(owner, installation);
+      const next = "#/platform-task/" + (await seedChatTask(owner, installation));
       await visit(admin, next);
       await expect(admin.getByRole("main").getByRole("alert")).toHaveText("Task not found.");
       await expect(admin.getByRole("main").getByRole("heading", { level: 1 })).toHaveAccessibleName("Task");
@@ -96,11 +112,18 @@ for (const viewport of chatViewports) {
         if (copilotOff) await call(admin, "workspace.module.turn", { module: "copilot", on: true });
         if (restore) {
           const { version } = await call<AgentView>(owner, "copilot.agent.get");
-          await call(owner, "copilot.agent.update", { name: restore.name, face: restore.face, expectedVersion: version });
+          await call(owner, "copilot.agent.update", {
+            name: restore.name,
+            face: restore.face,
+            expectedVersion: version,
+          });
         }
       } finally {
-        try { if (installation) await call(admin, "identity.platform.installation.remove", { id: installation }); }
-        finally { await closeAccounts(pages); }
+        try {
+          if (installation) await call(admin, "identity.platform.installation.remove", { id: installation });
+        } finally {
+          await closeAccounts(pages);
+        }
       }
     }
   });

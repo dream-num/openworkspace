@@ -1,14 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MEDIA_RPC, type MediaCascade, type MediaEvent, type MediaNode } from "@open-workspace/core/media-service";
+import { MEDIA_RPC } from "@open-workspace/core/media-service";
+import type { MediaCascade, MediaEvent, MediaNode } from "@open-workspace/core/media-service";
 import { eventForOwner, pairId, pairOf } from "./media-cascade.ts";
-import { boundClient, chooseMediaNode, type MediaNodes } from "./media-cluster.ts";
 import type { MediaServiceClient } from "./media-client.ts";
+import { boundClient, chooseMediaNode } from "./media-cluster.ts";
+import type { MediaNodes } from "./media-cluster.ts";
 
-function target(id: string, role: MediaCascade["role"], consumers = 0, group = "local"): Awaited<ReturnType<MediaNodes>>[number] {
+function target(
+  id: string,
+  role: MediaCascade["role"],
+  consumers = 0,
+  group = "local",
+): Awaited<ReturnType<MediaNodes>>[number] {
   const description: MediaNode = {
-    nodeId: id, bootId: id, engine: { name: "test", version: "1" }, rooms: 0, protocol: MEDIA_RPC.version,
-    cascade: { role, group }, leases: true, consumers, capacity: { workers: 1, consumersPerWorker: 100 },
+    nodeId: id,
+    bootId: id,
+    engine: { name: "test", version: "1" },
+    rooms: 0,
+    protocol: MEDIA_RPC.version,
+    cascade: { role, group },
+    leases: true,
+    consumers,
+    capacity: { workers: 1, consumersPerWorker: 100 },
   };
   const call = async (method: string) => {
     assert.equal(method, "node.describe");
@@ -35,8 +49,18 @@ test("RTC-051: a scheduled pair selects a compatible edge and keeps draining mem
 });
 
 test("RTC-051: only the pinned receiver's transport closure is marked for the edge", () => {
-  const event: MediaEvent = { type: "object.closed", sequence: 1, at: 1, workspace: "test", callId: "a", epoch: 1,
-    endpointId: "b", kind: "transport", handle: "t", reason: "lease_expired" };
+  const event: MediaEvent = {
+    type: "object.closed",
+    sequence: 1,
+    at: 1,
+    workspace: "test",
+    callId: "a",
+    epoch: 1,
+    endpointId: "b",
+    kind: "transport",
+    handle: "t",
+    reason: "lease_expired",
+  };
   const pair = pairId("a", "b");
   assert.equal(eventForOwner(pair, "c", event), undefined);
   assert.equal(eventForOwner(pair, "a", event), event);

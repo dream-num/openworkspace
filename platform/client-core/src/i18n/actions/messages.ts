@@ -167,7 +167,8 @@ export default {
   "workspace.capability.automation.admin.connection.test": "Test organization connection",
   "workspace.capability.automation.admin.connection.update": "Update organization connection",
   "workspace.capability.automation.admin.connector.connection.create": "Add a connection to an organization connector",
-  "workspace.capability.automation.admin.connector.connection.remove": "Remove a connection from an organization connector",
+  "workspace.capability.automation.admin.connector.connection.remove":
+    "Remove a connection from an organization connector",
   "workspace.capability.automation.admin.connector.connection.update": "Update an organization connector’s connection",
   "workspace.capability.automation.admin.connector.connections": "List connections for an organization connector",
   "workspace.capability.automation.admin.connector.create": "Create organization connector",

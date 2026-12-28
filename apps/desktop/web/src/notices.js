@@ -5,15 +5,21 @@
   if (window.top !== window) return;
   const ask = window.fetch.bind(window);
   const without = {
-    "/notifications.attention.nextcard": ({ item, ...rest }) => rest,
+    "/notifications.attention.nextcard": ({ item: _item, ...rest }) => rest,
     "/rtc.call.ringing": (rest) => ({ ...rest, invitations: [] }),
   };
   window.fetch = (input, init) => {
     const answer = ask(input, init);
     const path = String(input?.url ?? input);
     const quiet = Object.keys(without).find((end) => path.endsWith(end));
-    return quiet ? answer.then(async (answer) => answer.ok
-      ? new Response(JSON.stringify(without[quiet](await answer.json())), { headers: { "Content-Type": "application/json" } })
-      : answer) : answer;
+    return quiet
+      ? answer.then(async (answer) =>
+          answer.ok
+            ? new Response(JSON.stringify(without[quiet](await answer.json())), {
+                headers: { "Content-Type": "application/json" },
+              })
+            : answer,
+        )
+      : answer;
   };
 })();

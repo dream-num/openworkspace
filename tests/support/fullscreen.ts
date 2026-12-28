@@ -1,14 +1,21 @@
-import { expect, test, type Browser, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Browser, Locator } from "@playwright/test";
 
 // A square SVG can still contain a wide fit-to-screen symbol. Measure the painted corners too.
 export async function fullscreenIcon(button: Locator) {
   const svg = button.locator("svg");
   await expect(svg).toBeVisible();
-  const icon = await svg.evaluate(node => {
+  const icon = await svg.evaluate((node) => {
     const box = node.getBoundingClientRect();
     const path = node.querySelector("path")!;
     const shape = path.getBoundingClientRect();
-    return { width: box.width, height: box.height, drawnWidth: shape.width, drawnHeight: shape.height, path: path.getAttribute("d") };
+    return {
+      width: box.width,
+      height: box.height,
+      drawnWidth: shape.width,
+      drawnHeight: shape.height,
+      path: path.getAttribute("d"),
+    };
   });
   expect(icon.width).toBe(icon.height);
   expect(icon.drawnWidth).toBeGreaterThan(0);
@@ -24,11 +31,16 @@ export async function fillsTheScreen(browser: Browser): Promise<boolean> {
   if (process.env.CI) return true;
   const page = await browser.newPage();
   try {
-    await page.setContent(`<button onclick="this.requestFullscreen().then(() => { document.title = 'granted'; }, () => { document.title = 'refused'; })">Fill</button>`);
+    await page.setContent(
+      `<button onclick="this.requestFullscreen().then(() => { document.title = 'granted'; }, () => { document.title = 'refused'; })">Fill</button>`,
+    );
     await page.getByRole("button").click();
     await expect(page).toHaveTitle(/granted|refused/);
-    const granted = await page.title() === "granted";
-    if (!granted) test.info().annotations.push({ type: "not checked", description: "This browser refuses full screen to every page" });
+    const granted = (await page.title()) === "granted";
+    if (!granted)
+      test
+        .info()
+        .annotations.push({ type: "not checked", description: "This browser refuses full screen to every page" });
     return granted;
   } finally {
     await page.close();

@@ -3,7 +3,8 @@ import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { EXPORT_IMPORT_MAX_ICS_BYTES, EXPORT_IMPORT_MAX_ICS_EVENTS } from "@open-workspace/core/export-import";
 import type { Instant, LocalDateTime, PlainDate } from "@open-workspace/core/localization";
 import type { CalendarComponent, CalendarProperty } from "@open-workspace/intl/icalendar";
-import { parseRecurrence, type EventSeries, type EventTime, type SeriesOverride } from "@open-workspace/intl/recurrence";
+import { parseRecurrence } from "@open-workspace/intl/recurrence";
+import type { EventSeries, EventTime, SeriesOverride } from "@open-workspace/intl/recurrence";
 import {
   addDays,
   epochMilliseconds,
@@ -15,8 +16,8 @@ import {
   parseLocalDateTime,
   parsePlainDate,
   plainDate,
-  type ITimeService,
 } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 
 /*
  * Linear-time, bounded RFC 5545 iCalendar (.ics) parser (BP53).
@@ -60,14 +61,14 @@ export interface ParsedIcsResult {
 
 /** Common Windows / Exchange / Feishu / DingTalk TZID aliases mapped to canonical IANA zones. */
 const TZID_ALIASES: Readonly<Record<string, string>> = {
-  "utc": "UTC",
-  "gmt": "UTC",
+  utc: "UTC",
+  gmt: "UTC",
   "etc/utc": "UTC",
   "etc/gmt": "UTC",
   "china standard time": "Asia/Shanghai",
-  "beijing": "Asia/Shanghai",
+  beijing: "Asia/Shanghai",
   "asia/beijing": "Asia/Shanghai",
-  "cst": "Asia/Shanghai",
+  cst: "Asia/Shanghai",
   "singapore standard time": "Asia/Singapore",
   "tokyo standard time": "Asia/Tokyo",
   "korea standard time": "Asia/Seoul",
@@ -86,8 +87,19 @@ const TZID_ALIASES: Readonly<Record<string, string>> = {
 };
 
 const MODELED_PROPS = new Set([
-  "UID", "DTSTART", "DTEND", "DURATION", "RRULE", "EXDATE", "RDATE",
-  "RECURRENCE-ID", "SUMMARY", "DESCRIPTION", "LOCATION", "TRANSP", "CLASS",
+  "UID",
+  "DTSTART",
+  "DTEND",
+  "DURATION",
+  "RRULE",
+  "EXDATE",
+  "RDATE",
+  "RECURRENCE-ID",
+  "SUMMARY",
+  "DESCRIPTION",
+  "LOCATION",
+  "TRANSP",
+  "CLASS",
 ]);
 
 function invalid(message: string): never {
@@ -102,8 +114,16 @@ export function unescapeIcsText(value: string): string {
     const ch = value[i];
     if (ch === "\\" && i + 1 < value.length) {
       const next = value[i + 1];
-      if (next === "n" || next === "N") { out += "\n"; i++; continue; }
-      if (next === "\\" || next === ";" || next === ",") { out += next; i++; continue; }
+      if (next === "n" || next === "N") {
+        out += "\n";
+        i++;
+        continue;
+      }
+      if (next === "\\" || next === ";" || next === ",") {
+        out += next;
+        i++;
+        continue;
+      }
     }
     out += ch;
   }
@@ -166,8 +186,11 @@ function parseContentLine(line: string): { name: string; params: Record<string, 
   let quoted = false;
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
-    if (ch === "\"") quoted = !quoted;
-    else if (ch === ":" && !quoted) { colon = i; break; }
+    if (ch === '"') quoted = !quoted;
+    else if (ch === ":" && !quoted) {
+      colon = i;
+      break;
+    }
   }
   if (colon < 1) {
     invalid(`Invalid iCalendar line "${line.slice(0, 48)}": missing property name or colon.`);
@@ -182,7 +205,7 @@ function parseContentLine(line: string): { name: string; params: Record<string, 
   quoted = false;
   for (let i = 0; i < header.length; i++) {
     const ch = header[i];
-    if (ch === "\"") quoted = !quoted;
+    if (ch === '"') quoted = !quoted;
     else if (ch === ";" && !quoted) {
       parts.push(header.slice(partStart, i));
       partStart = i + 1;
@@ -199,7 +222,7 @@ function parseContentLine(line: string): { name: string; params: Record<string, 
     if (eq <= 0) continue;
     const key = param.slice(0, eq).trim().toUpperCase();
     let val = param.slice(eq + 1).trim();
-    if (val.length >= 2 && val[0] === "\"" && val[val.length - 1] === "\"") {
+    if (val.length >= 2 && val[0] === '"' && val[val.length - 1] === '"') {
       val = val.slice(1, -1);
     }
     params[key] = val;
@@ -218,9 +241,11 @@ function parseDateValue(text: string): PlainDate {
 }
 
 function parseLocalValue(text: string): LocalDateTime {
-  return localDateTime(parseLocalDateTime(
-    `${text.slice(0, 4)}-${text.slice(4, 6)}-${text.slice(6, 8)}T${text.slice(9, 11)}:${text.slice(11, 13)}:${text.slice(13, 15)}`,
-  ));
+  return localDateTime(
+    parseLocalDateTime(
+      `${text.slice(0, 4)}-${text.slice(4, 6)}-${text.slice(6, 8)}T${text.slice(9, 11)}:${text.slice(11, 13)}:${text.slice(13, 15)}`,
+    ),
+  );
 }
 
 function parseMoment(property: CalendarProperty, rawValue = property.value): Moment {
@@ -271,7 +296,11 @@ function visibilityOf(raw: string | undefined): "default" | "public" | "private"
 }
 
 function parseAttendee(property: CalendarProperty): ParsedIcsAttendee | undefined {
-  const cleaned = property.value.trim().replace(/^mailto:/i, "").trim().toLowerCase();
+  const cleaned = property.value
+    .trim()
+    .replace(/^mailto:/i, "")
+    .trim()
+    .toLowerCase();
   if (!cleaned || !cleaned.includes("@") || cleaned.length > 320) return undefined;
   const cn = property.params.CN?.trim();
   return { email: cleaned, ...(cn ? { name: cn } : {}) };
@@ -280,11 +309,7 @@ function parseAttendee(property: CalendarProperty): ParsedIcsAttendee | undefine
 /**
  * Parses an RFC 5545 iCalendar (`.ics`) string into bounded, deduplicatable VEVENT records.
  */
-export function parseIcsEvents(
-  text: string,
-  time: ITimeService,
-  limits: IcsParseLimits = {},
-): ParsedIcsResult {
+export function parseIcsEvents(text: string, time: ITimeService, limits: IcsParseLimits = {}): ParsedIcsResult {
   const maxBytes = limits.maxBytes ?? EXPORT_IMPORT_MAX_ICS_BYTES;
   const maxEvents = limits.maxEvents ?? EXPORT_IMPORT_MAX_ICS_EVENTS;
   if (typeof text !== "string" || text.trim().length === 0) {
@@ -292,7 +317,9 @@ export function parseIcsEvents(
   }
   const byteLength = Buffer.byteLength(text, "utf8");
   if (byteLength > maxBytes) {
-    invalid(`The iCalendar (.ics) file exceeds the maximum allowed size (${Math.floor(maxBytes / (1024 * 1024))} MiB).`);
+    invalid(
+      `The iCalendar (.ics) file exceeds the maximum allowed size (${Math.floor(maxBytes / (1024 * 1024))} MiB).`,
+    );
   }
 
   const lines = unfoldIcsLines(text);
@@ -332,7 +359,7 @@ export function parseIcsEvents(
   }
 
   const vevents = root.components
-    .flatMap((comp) => comp.name === "VCALENDAR" ? comp.components : [comp])
+    .flatMap((comp) => (comp.name === "VCALENDAR" ? comp.components : [comp]))
     .filter((comp) => comp.name === "VEVENT");
 
   const warnings: string[] = [];
@@ -347,9 +374,14 @@ export function parseIcsEvents(
       const dtStart = component.properties.find((p) => p.name === "DTSTART")?.value ?? "";
       const dtEnd = component.properties.find((p) => p.name === "DTEND")?.value ?? "";
       const summary = component.properties.find((p) => p.name === "SUMMARY")?.value ?? "";
-      const hash = createHash("sha256").update(`${dtStart}\0${dtEnd}\0${summary}\0${syntheticCounter}`).digest("hex").slice(0, 24);
+      const hash = createHash("sha256")
+        .update(`${dtStart}\0${dtEnd}\0${summary}\0${syntheticCounter}`)
+        .digest("hex")
+        .slice(0, 24);
       uid = `ics-generated-${hash}@open-workspace.local`;
-      warnings.push(`Generated fallback UID for event "${unescapeIcsText(summary) || "(untitled)"}" missing a UID property.`);
+      warnings.push(
+        `Generated fallback UID for event "${unescapeIcsText(summary) || "(untitled)"}" missing a UID property.`,
+      );
     }
     const list = byUid.get(uid);
     if (list) list.push(component);
@@ -387,7 +419,8 @@ export function parseIcsEvents(
       if (start.kind === "instant") {
         const end = endProp ? parseMoment(endProp) : undefined;
         const startMs = epochMilliseconds(start.instant);
-        const endMs = end?.kind === "instant" ? Math.max(startMs, epochMilliseconds(end.instant)) : computeEndMs(startMs);
+        const endMs =
+          end?.kind === "instant" ? Math.max(startMs, epochMilliseconds(end.instant)) : computeEndMs(startMs);
         return { kind: "instant", start: start.instant, end: instant(endMs) };
       }
 
@@ -509,7 +542,9 @@ export function parseIcsEvents(
     events.push({
       series,
       title: summaryRaw !== undefined ? unescapeIcsText(summaryRaw).trim() : "",
-      ...(descriptionRaw !== undefined && descriptionRaw.length > 0 ? { description: unescapeIcsText(descriptionRaw) } : {}),
+      ...(descriptionRaw !== undefined && descriptionRaw.length > 0
+        ? { description: unescapeIcsText(descriptionRaw) }
+        : {}),
       ...(locationRaw !== undefined && locationRaw.length > 0 ? { location: unescapeIcsText(locationRaw).trim() } : {}),
       busy: transpRaw?.trim().toUpperCase() !== "TRANSPARENT",
       visibility: visibilityOf(classRaw),

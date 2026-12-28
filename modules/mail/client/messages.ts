@@ -10,7 +10,8 @@ export default {
   "mail.services.name": "Service name",
   "mail.services.scope": "Who can use this service",
   "mail.services.missingDepartment": "Unavailable department ({id})",
-  "mail.services.scopeHint": "Everyone by default. Select departments (including subdepartments) or individual members to limit access.",
+  "mail.services.scopeHint":
+    "Everyone by default. Select departments (including subdepartments) or individual members to limit access.",
   "mail.services.invalid": "Check the name, unique domain, allowed servers and selected members.",
   "mail.services.bound": "Disconnect the associated accounts before deleting this service or switching providers.",
   "mail.services.primary": "Primary",
@@ -29,14 +30,18 @@ export default {
   "mail.services.find": "Find a service or domain",
   "mail.services.allProviders": "All providers",
   "mail.services.allStates": "All states",
-  "mail.services.totals": "Managed services {services, number} · Hosted accounts {native, number} · Connected accounts {connected, number} · Shared {shared, number} · Reconnect {reconnect, number}",
+  "mail.services.totals":
+    "Managed services {services, number} · Hosted accounts {native, number} · Connected accounts {connected, number} · Shared {shared, number} · Reconnect {reconnect, number}",
   "mail.services.checkMx": "External mail allowed. Verify MX and delivery.",
   "mail.services.sesRegion": "Amazon SES region",
   "mail.services.sesApply": "Use SES SMTP endpoint",
-  "mail.services.sesHint": "Verify your sending domain and DKIM in SES. Use the SMTP credentials for this region and request production access before sending to unverified recipients.",
-  "mail.services.sesReceive": "For Amazon SES Mail Manager, use the ingress endpoint as the MX target. Create a relay rule to a separate OWS host and test delivery before changing DNS.",
+  "mail.services.sesHint":
+    "Verify your sending domain and DKIM in SES. Use the SMTP credentials for this region and request production access before sending to unverified recipients.",
+  "mail.services.sesReceive":
+    "For Amazon SES Mail Manager, use the ingress endpoint as the MX target. Create a relay rule to a separate OWS host and test delivery before changing DNS.",
   "mail.services.cutover": "Check the receiving service",
-  "mail.services.cutoverHint": "Verify a pilot mailbox first. Keep the current MX records for rollback. Change DNS at the domain provider, check again and confirm delivery from an outside address.",
+  "mail.services.cutoverHint":
+    "Verify a pilot mailbox first. Keep the current MX records for rollback. Change DNS at the domain provider, check again and confirm delivery from an outside address.",
   "mail.services.target": "Expected MX host",
   "mail.services.check": "Check live MX",
   "mail.services.observed": "Current MX records: {records}",
@@ -93,7 +98,8 @@ export default {
   "mail.sync.window": "Cache recent mail",
   "mail.sync.days": "{count, plural, one {# day} other {# days}}",
   "mail.sync.alerts": "Notify when Mail is closed",
-  "mail.sync.smartHint": "Only recent summaries and messages you open are cached temporarily. Older mail stays searchable. Attachments are not cached.",
+  "mail.sync.smartHint":
+    "Only recent summaries and messages you open are cached temporarily. Older mail stays searchable. Attachments are not cached.",
   "mail.sync.onDemandHint": "Mail is checked only while open. Background notifications and caching are off.",
   "mail.setup.advanced": "Advanced settings",
   "mail.setup.copyFailed": "Select the value and copy it manually.",
@@ -111,7 +117,8 @@ export default {
   "mail.setup.employee.signIn": "Sign in with your work account and authorize access.",
   "mail.setup.oauth": "Provider sign-in (OAuth)",
   "mail.setup.access": "Allow access from mail clients",
-  "mail.setup.register": "Register an OAuth application and add the redirect URI below. Grant the required mail permissions.",
+  "mail.setup.register":
+    "Register an OAuth application and add the redirect URI below. Grant the required mail permissions.",
   "mail.setup.enable": "Enable IMAP and SMTP for the employees who need them.",
   "mail.setup.policy": "Check organization access",
   "mail.setup.allowed": "Allowed servers · {hosts}",
@@ -132,32 +139,39 @@ export default {
   "mail.setup.removed": "Suggestion removed. Connected accounts are unchanged.",
   "mail.setup.available": "Available connections",
   "mail.setup.pilot": "Try one employee account",
-  "mail.setup.pilotHint": "Ask one employee to add their own mailbox, send a message and check the reply. Sharing an app password is unnecessary.",
+  "mail.setup.pilotHint":
+    "Ask one employee to add their own mailbox, send a message and check the reply. Sharing an app password is unnecessary.",
   "mail.setup.work": "Connect my work mailbox",
   "mail.setup.workHint": "Recommended by your organization · {host}",
   "mail.setup.code": "Enter the app password from your mail provider.",
   "mail.setup.login": "Confirm your email address, then sign in at your provider.",
   "mail.setup.chooseDomain": "Choose a mailbox domain",
   "mail.setup.verifyDomain": "Prove domain ownership",
-  "mail.setup.txt": "Add the TXT record from Domains to the domain root. Leave MX unchanged until mail routing is ready.",
+  "mail.setup.txt":
+    "Add the TXT record from Domains to the domain root. Leave MX unchanged until mail routing is ready.",
   "mail.setup.record": "TXT value",
   "mail.setup.newDomain": "New domain",
   "mail.setup.addDomain": "Add domain",
-  "mail.setup.verifyHint": "Confirm ownership before verifying. Deployment administrators can verify without a DNS lookup. The domain may also be used for organization membership.",
+  "mail.setup.verifyHint":
+    "Confirm ownership before verifying. Deployment administrators can verify without a DNS lookup. The domain may also be used for organization membership.",
   "mail.setup.verify": "Verify domain",
   "mail.setup.assign": "Assign a mailbox to a member",
   "mail.setup.assignHint": "Start with one member. Create an address or assign an existing mailbox on the mail server.",
-  "mail.setup.connectServer": "Connect the OWS mail service and confirm it hosts this domain before assigning addresses.",
+  "mail.setup.connectServer":
+    "Connect the OWS mail service and confirm it hosts this domain before assigning addresses.",
   "mail.setup.receiveQuestion": "Incoming mail route",
   "mail.setup.gateway": "Use a security gateway",
   "mail.setup.scan": "Connect scanning services",
   "mail.setup.direct": "Receive directly",
   "mail.setup.internal": "Receive internal mail only",
   "mail.setup.explain": "Help for “{title}”",
-  "mail.setup.gatewayHelp": "A gateway filters mail before forwarding it to OWS. Examples include Amazon SES Mail Manager and Proofpoint Email Protection.",
-  "mail.setup.scanHelp": "OWS asks your services to scan incoming mail. Rspamd checks for spam and ClamAV checks for malware.",
+  "mail.setup.gatewayHelp":
+    "A gateway filters mail before forwarding it to OWS. Examples include Amazon SES Mail Manager and Proofpoint Email Protection.",
+  "mail.setup.scanHelp":
+    "OWS asks your services to scan incoming mail. Rspamd checks for spam and ClamAV checks for malware.",
   "mail.setup.directHelp": "OWS accepts mail from the internet. Check spam and malware protection first.",
-  "mail.setup.internalHelp": "Only organization members can send to these mailboxes. You can still send through an SMTP relay.",
+  "mail.setup.internalHelp":
+    "Only organization members can send to these mailboxes. You can still send through an SMTP relay.",
   "mail.setup.flow": "Mail flow",
   "mail.setup.node.outside": "External sender",
   "mail.setup.node.gateway": "Security gateway",
@@ -172,7 +186,8 @@ export default {
   "mail.setup.applyInternal": "Only accept internal mail for this organization",
   "mail.setup.internalActive": "Receiving internal mail only",
   "mail.setup.pending": "Apply the internal mail rule",
-  "mail.setup.restricted": "The organization still accepts only internal mail. Review Routing & security before switching MX.",
+  "mail.setup.restricted":
+    "The organization still accepts only internal mail. Review Routing & security before switching MX.",
   "mail.setup.exceptions": "Review exceptions",
   "mail.setup.smtp": "SMTP settings",
   "mail.setup.smtpHost": "SMTP host",
@@ -181,7 +196,8 @@ export default {
   "mail.setup.testFailed": "Delivery failed. Check the sender and relay in Outgoing mail.",
   "mail.setup.submitted": "Submitted to the mail server. Check the inbox for {to}.",
   "mail.setup.smtpPassword": "SMTP password",
-  "mail.setup.fromHint": "Leave the address empty to keep each sender’s address. A fixed address applies to all outgoing relay mail.",
+  "mail.setup.fromHint":
+    "Leave the address empty to keep each sender’s address. A fixed address applies to all outgoing relay mail.",
   "mail.setup.saveTest": "Save and test connection",
   "mail.setup.testConnection": "Test connection",
   "mail.setup.accepted": "SMTP relay accepted the message. Check the inbox for {to}.",
@@ -192,10 +208,12 @@ export default {
   "mail.setup.allowPublic": "Enable TLS and allow incoming TCP traffic on port 25.",
   "mail.setup.scanHint": "Connect your scanners over a private network.",
   "mail.setup.scannerConfig": "Advanced settings · Scanner configuration",
-  "mail.setup.example": "Replace the example hosts with your service addresses. Apply only the settings you need to the OWS mail service, then restart it and check its logs.",
+  "mail.setup.example":
+    "Replace the example hosts with your service addresses. Apply only the settings you need to the OWS mail service, then restart it and check its logs.",
   "mail.setup.spam": "Spam scoring",
   "mail.setup.virus": "Malware scan",
-  "mail.setup.failMode": "If Rspamd is unavailable, closed returns a temporary SMTP error for retry. The default, open, continues delivery without that result.",
+  "mail.setup.failMode":
+    "If Rspamd is unavailable, closed returns a temporary SMTP error for retry. The default, open, continues delivery without that result.",
   "mail.setup.gatewayHost": "Gateway MX host",
   "mail.setup.mailHost": "Public mail host",
   "mail.setup.mxExample": "mx.gateway.example.com",
@@ -204,32 +222,41 @@ export default {
   "mail.setup.authorize": "Verify the sender and get SMTP credentials",
   "mail.setup.outgoing": "External delivery",
   "mail.setup.directSend": "Send directly from OWS",
-  "mail.setup.directSendHint": "Check outbound TCP port 25, reverse DNS and sender authentication with your network operator.",
+  "mail.setup.directSendHint":
+    "Check outbound TCP port 25, reverse DNS and sender authentication with your network operator.",
   "mail.setup.relay": "Use an SMTP relay",
-  "mail.setup.relayHelp": "The relay sends mail on behalf of employees. Even when the From address is the employee’s, recipients may see “via” and the provider’s domain. Check domain signing (DKIM) and the return address (MAIL FROM) with your provider.",
+  "mail.setup.relayHelp":
+    "The relay sends mail on behalf of employees. Even when the From address is the employee’s, recipients may see “via” and the provider’s domain. Check domain signing (DKIM) and the return address (MAIL FROM) with your provider.",
   "mail.setup.domainRoute": "Mail to a hosted domain",
   "mail.setup.localDelivery": "Deliver in OWS",
   "mail.setup.relayDelivery": "Send via SMTP relay",
   "mail.setup.localDeliveryHint": "Messages to this domain stay in OWS, including messages to yourself.",
-  "mail.setup.relayDeliveryHint": "Only use this for domains that receive mail elsewhere. Web Mail sends through the relay without a local inbox copy.",
+  "mail.setup.relayDeliveryHint":
+    "Only use this for domains that receive mail elsewhere. Web Mail sends through the relay without a local inbox copy.",
   "mail.setup.keepMx": "Keep your existing MX records. This setting only limits what OWS receives.",
   "mail.setup.expectedMx": "Expected MX host (optional)",
-  "mail.setup.relayDns": "Check the current MX, SPF and DMARC records. Confirm signing and reverse DNS with your relay provider.",
-  "mail.setup.dnsDetails": "DNS details · {count, plural, =0 {No issues} one {# item to review} other {# items to review}}",
+  "mail.setup.relayDns":
+    "Check the current MX, SPF and DMARC records. Confirm signing and reverse DNS with your relay provider.",
+  "mail.setup.dnsDetails":
+    "DNS details · {count, plural, =0 {No issues} one {# item to review} other {# items to review}}",
   "mail.setup.relayRecords": "Compare these examples with your provider’s records before making changes.",
   "mail.setup.relayTest": "This test always uses the relay. To check domain routing, send from an employee mailbox.",
   "mail.setup.confirm": "Organization defaults",
   "mail.setup.reviewHint": "Confirm the inbound route and test with an external mailbox.",
   "mail.setup.dns": "Check DNS before switching traffic",
-  "mail.setup.cutover": "Use the gateway or mail host as your MX target only when routing works. Keep existing sender records and merge any changes required by the sending provider.",
+  "mail.setup.cutover":
+    "Use the gateway or mail host as your MX target only when routing works. Keep existing sender records and merge any changes required by the sending provider.",
   "mail.setup.checkDomain": "Check the verified domain and server",
   "mail.setup.checkHost": "Enter the MX host",
   "mail.setup.identity": "Authorize the notification sender",
-  "mail.setup.identityHint": "For a separate SMTP relay, verify the sender address or domain and obtain the connection details. Skip this step if using the OWS mail server.",
+  "mail.setup.identityHint":
+    "For a separate SMTP relay, verify the sender address or domain and obtain the connection details. Skip this step if using the OWS mail server.",
   "mail.setup.sender": "Choose a sender and route",
-  "mail.setup.senderHint": "In Workspace mail, choose the OWS server or a separate SMTP relay. Set the sender name and address there. Employee delivery settings stay unchanged.",
+  "mail.setup.senderHint":
+    "In Workspace mail, choose the OWS server or a separate SMTP relay. Set the sender name and address there. Employee delivery settings stay unchanged.",
   "mail.setup.testSender": "Test a notification",
-  "mail.setup.sendTest": "In Workspace mail, send a test to an address you control and confirm receipt. Refresh here to check the sender status.",
+  "mail.setup.sendTest":
+    "In Workspace mail, send a test to an address you control and confirm receipt. Refresh here to check the sender status.",
   "mail.setup.openSender": "Open Workspace mail",
   "mail.setup.askOwner": "Ask a workspace administrator to configure notification delivery.",
   "mail.setup.ready": "Ready",
@@ -257,27 +284,36 @@ export default {
   "mail.admin.setupServer": "Configure the service that hosts your organization’s mailboxes.",
   "mail.admin.domainAdd": "Add your domain in Account › Domains and copy the TXT record.",
   "mail.admin.askForDomain": "Ask an administrator who manages domains to add the domain and share the TXT record.",
-  "mail.admin.domainVerify": "Publish that TXT record at your DNS provider. Return to Domains and verify it once the record is visible.",
-  "mail.admin.domainRoute": "Add the verified domain to your mail server and follow its MX instructions. Verifying ownership alone does not route mail.",
+  "mail.admin.domainVerify":
+    "Publish that TXT record at your DNS provider. Return to Domains and verify it once the record is visible.",
+  "mail.admin.domainRoute":
+    "Add the verified domain to your mail server and follow its MX instructions. Verifying ownership alone does not route mail.",
   "mail.admin.advanced": "Connection guide and local testing",
   "mail.admin.requiresServer": "Connect a working mail server to manage organization mailboxes.",
-  "mail.admin.googleGuide": "Configure the Google OAuth client and register the callback below. Members then sign in with Google.",
-  "mail.admin.microsoftGuide": "Configure the Microsoft app, tenant and callback. Members then authorize their mailbox.",
-  "mail.admin.appleGuide": "Allow both {imap} and {smtp}. In Mail, choose Other mail (IMAP), select iCloud Mail and enter an app-specific password.",
+  "mail.admin.googleGuide":
+    "Configure the Google OAuth client and register the callback below. Members then sign in with Google.",
+  "mail.admin.microsoftGuide":
+    "Configure the Microsoft app, tenant and callback. Members then authorize their mailbox.",
+  "mail.admin.appleGuide":
+    "Allow both {imap} and {smtp}. In Mail, choose Other mail (IMAP), select iCloud Mail and enter an app-specific password.",
   "mail.admin.openAdd": "Connect my mailbox in Mail",
   "mail.admin.needProvider": "Enable a provider and complete its settings below before connecting a mailbox.",
   "mail.admin.tabs.overview": "Setup",
-  "mail.admin.tabs.overviewHelp": "Employees can use existing company mailboxes or mailboxes hosted by OWS. Configure system notifications separately.",
+  "mail.admin.tabs.overviewHelp":
+    "Employees can use existing company mailboxes or mailboxes hosted by OWS. Configure system notifications separately.",
   "mail.admin.tabs.domains": "Domains",
-  "mail.admin.tabs.domainsHelp": "Verify domain ownership, then check whether your mail server accepts mail for that domain.",
+  "mail.admin.tabs.domainsHelp":
+    "Verify domain ownership, then check whether your mail server accepts mail for that domain.",
   "mail.admin.tabs.external": "Mail services",
   "mail.admin.tabs.externalHelp": "Manage email domains, provider access and server connections.",
   "mail.admin.tabs.mailboxes": "Mailboxes",
   "mail.admin.tabs.mailboxesHelp": "Find a member to assign a mailbox, manage shared addresses or hand over mail.",
   "mail.admin.tabs.rules": "Routing & security",
-  "mail.admin.tabs.rulesHelp": "Set delivery rules, allowed clients, filtering and gateway policies for organization mail.",
+  "mail.admin.tabs.rulesHelp":
+    "Set delivery rules, allowed clients, filtering and gateway policies for organization mail.",
   "mail.admin.tabs.migration": "Migration",
-  "mail.admin.tabs.migrationHelp": "Copy historical messages into organization mailboxes. Connecting a personal account is separate.",
+  "mail.admin.tabs.migrationHelp":
+    "Copy historical messages into organization mailboxes. Connecting a personal account is separate.",
   "mail.admin.tabs.delivery": "Delivery",
   "mail.admin.tabs.deliveryHelp": "Inspect delivery records and check sender domain configuration.",
   "mail.admin.tabs.server": "Mail server",
@@ -296,14 +332,16 @@ export default {
   "mail.import.personalTitle": "Import old mail",
   "mail.import.toPersonal": "Import into {address}",
   "mail.import.personalUnavailable": "Your organization does not allow new personal imports for this mailbox.",
-  "mail.admin.importScopes": "For old-mail imports, allow {google} in the Google application or the delegated permission {microsoft} with offline access in Microsoft Entra.",
+  "mail.admin.importScopes":
+    "For old-mail imports, allow {google} in the Google application or the delegated permission {microsoft} with offline access in Microsoft Entra.",
   "mail.import.authorizeAgain": "The source mailbox did not grant IMAP access. You can authorize the import again.",
   "mail.import.manualToken": "Use an existing IMAP access token",
   "mail.import.authorize": "Authorize this import with {service}",
   "mail.import.imapProvider": "Source mail service",
   "mail.import.customImap": "Other IMAP server",
   "mail.import.allowedHost": "Your organization must allow IMAP connections to {host} in its Mail settings.",
-  "mail.import.providerToken": "Signing in with the provider grants {scope} for {host} and lets OWS renew access during the import.",
+  "mail.import.providerToken":
+    "Signing in with the provider grants {scope} for {host} and lets OWS renew access during the import.",
   "mail.import.imapGuide": "Provider authorization guide",
   "mail.import.separate": "Use a sign-in for this import only",
   "mail.import.person": "Member whose mail is being imported",
@@ -321,12 +359,18 @@ export default {
   "mail.import.state.awaiting_source": "Waiting for private sign-in",
   "mail.import.signInFailed": "The source did not accept the private sign-in.",
   "mail.import.cutover": "Switch incoming mail to this server",
-  "mail.import.cutover.sample": "Run the import and open sample messages in Web Mail. Check attachments, folders and flags. Resolve failures before switching delivery.",
-  "mail.import.cutover.ttl": "Record the current MX destinations, priorities and TTL. Lower the TTL at your DNS provider and allow the previous TTL to expire.",
-  "mail.import.cutover.preflight": "Verify the mail hostname, fixed public IP and reverse DNS (PTR), TLS certificate, SPF, DKIM and DMARC. Test incoming SMTP on port 25. Test outgoing port 25 or the configured authenticated relay.",
-  "mail.import.cutover.switch": "Change the domain’s MX to the verified mail hostname. Keep the old server accepting mail. Use Run again until the import copies zero new messages and reports no unresolved failures.",
-  "mail.import.cutover.delivery": "Send a message from an independent external mailbox and reply to it from Web Mail. Confirm both arrive and compare folder counts and sample attachments across both mailboxes.",
-  "mail.import.cutover.end": "When the old server has stopped receiving mail and both directions work, choose End import to erase the working copy and import-only credentials.",
+  "mail.import.cutover.sample":
+    "Run the import and open sample messages in Web Mail. Check attachments, folders and flags. Resolve failures before switching delivery.",
+  "mail.import.cutover.ttl":
+    "Record the current MX destinations, priorities and TTL. Lower the TTL at your DNS provider and allow the previous TTL to expire.",
+  "mail.import.cutover.preflight":
+    "Verify the mail hostname, fixed public IP and reverse DNS (PTR), TLS certificate, SPF, DKIM and DMARC. Test incoming SMTP on port 25. Test outgoing port 25 or the configured authenticated relay.",
+  "mail.import.cutover.switch":
+    "Change the domain’s MX to the verified mail hostname. Keep the old server accepting mail. Use Run again until the import copies zero new messages and reports no unresolved failures.",
+  "mail.import.cutover.delivery":
+    "Send a message from an independent external mailbox and reply to it from Web Mail. Confirm both arrive and compare folder counts and sample attachments across both mailboxes.",
+  "mail.import.cutover.end":
+    "When the old server has stopped receiving mail and both directions work, choose End import to erase the working copy and import-only credentials.",
   "mail.import.title": "Bring mail in",
   "mail.import.hint": "Copy a connected IMAP mailbox into an existing mailbox on this organization’s mail server.",
   "mail.import.source": "Source mailbox",
@@ -345,7 +389,8 @@ export default {
   "mail.import.retry": "Retry failed messages",
   "mail.import.stop": "Stop import",
   "mail.import.end": "End import",
-  "mail.import.eraseHelp": "Ending erases the private working copy and its checkpoints. Both mailboxes retain their messages.",
+  "mail.import.eraseHelp":
+    "Ending erases the private working copy and its checkpoints. Both mailboxes retain their messages.",
   "mail.import.erase": "Erase working copy and end",
   "mail.import.cancel": "Cancel",
   "mail.import.failure": "{folder} · UID {uid} · {size} bytes · {reason}",
@@ -369,7 +414,8 @@ export default {
   "mail.import.reason.copy_failed": "Copy failed",
 
   "mail.import.wizard.title": "Bulk mail migration (up to 100 mailboxes)",
-  "mail.import.wizard.hint": "Migrate up to 100 mailboxes at once from a webmail or IMAP server with folder preservation, deduplication, and per-mailbox error tracking.",
+  "mail.import.wizard.hint":
+    "Migrate up to 100 mailboxes at once from a webmail or IMAP server with folder preservation, deduplication, and per-mailbox error tracking.",
   "mail.import.wizard.jobName": "Migration name",
   "mail.import.wizard.jobNamePlaceholder": "Q4 team mail migration",
   "mail.import.wizard.hostPlaceholder": "imap.example.com",
@@ -381,12 +427,14 @@ export default {
   "mail.import.wizard.mappings": "Mailbox mappings",
   "mail.import.wizard.mailboxCount": "{count} / {max} mailboxes",
   "mail.import.wizard.csvToggle": "Upload or paste CSV mailbox mapping",
-  "mail.import.wizard.csvHelp": "Use one row per mailbox: sourceAddress,targetAddress[,sourceUser[,password]]. Up to 100 mailboxes per job.",
+  "mail.import.wizard.csvHelp":
+    "Use one row per mailbox: sourceAddress,targetAddress[,sourceUser[,password]]. Up to 100 mailboxes per job.",
   "mail.import.wizard.csvFile": "CSV file",
   "mail.import.wizard.csvPaste": "Paste CSV rows",
   "mail.import.wizard.csvApply": "Load CSV rows",
   "mail.import.wizard.csvEmpty": "No valid mailbox mapping rows were found in the CSV.",
-  "mail.import.wizard.csvLoaded": "Loaded {count, plural, one {# mailbox mapping} other {# mailbox mappings}} from CSV.",
+  "mail.import.wizard.csvLoaded":
+    "Loaded {count, plural, one {# mailbox mapping} other {# mailbox mappings}} from CSV.",
   "mail.import.wizard.tooMany": "A bulk migration job supports at most {max} mailboxes.",
   "mail.import.wizard.password": "Password or token",
   "mail.import.wizard.addRow": "Add mailbox",
@@ -394,7 +442,7 @@ export default {
   "mail.import.wizard.start": "Start bulk migration",
   "mail.import.wizard.queue": "Save as queued",
   "mail.import.wizard.refresh": "Refresh jobs",
-  "mail.import.wizard.started": "Migration job \"{name}\" updated.",
+  "mail.import.wizard.started": 'Migration job "{name}" updated.',
   "mail.import.wizard.jobsList": "Bulk mail migration jobs",
   "mail.import.wizard.summary": "{completed}/{total} mailboxes · {copied} copied · {skipped} skipped · {failed} failed",
   "mail.import.wizard.retry": "Resume / retry failed",
@@ -423,16 +471,19 @@ export default {
   "mail.import.personal.workerToggle": "Advanced: private import worker enrollment",
 
   "mail.admin.title": "Mail",
-  "mail.admin.lead": "The organization's mail server: Open Workspace's native mail service, reached only by the workspace's server.",
+  "mail.admin.lead":
+    "The organization's mail server: Open Workspace's native mail service, reached only by the workspace's server.",
   "mail.admin.loading": "Loading…",
   "mail.admin.server": "OWS mail server status",
-  "mail.admin.serverHint": "Organizations that only connect existing mailboxes can leave the OWS mail server unconfigured.",
+  "mail.admin.serverHint":
+    "Organizations that only connect existing mailboxes can leave the OWS mail server unconfigured.",
   "mail.admin.notConfigured": "Not configured",
   "mail.admin.incomplete": "Not completely set",
   "mail.admin.runningTest": "Local test running",
   "mail.admin.connected": "Connected",
   "mail.admin.notAnswering": "Not answering",
-  "mail.admin.notOffered": "This deployment does not offer self-hosted mail. Its administrators turn it on with WORKSPACE_MAIL_SELF_HOSTED.",
+  "mail.admin.notOffered":
+    "This deployment does not offer self-hosted mail. Its administrators turn it on with WORKSPACE_MAIL_SELF_HOSTED.",
   "mail.admin.test": "Test the connection",
   "mail.admin.testing": "Testing…",
   "mail.admin.testResults": "Results of the connection test",
@@ -444,39 +495,49 @@ export default {
   "mail.admin.check.receive": "Bob receives it",
   "mail.admin.check.outside": "Mail to other domains refused",
   "mail.admin.startTest": "Start a local test",
-  "mail.admin.startTestHint": "Mail on this machine for the demonstration domain openworkspace.test, with Alice and Bob. Nothing reaches the internet.",
-  "mail.admin.startTestThen": "Run it in a terminal on the machine the workspace runs on, then start the workspace again. Running it again keeps the accounts and mail already there.",
+  "mail.admin.startTestHint":
+    "Mail on this machine for the demonstration domain openworkspace.test, with Alice and Bob. Nothing reaches the internet.",
+  "mail.admin.startTestThen":
+    "Run it in a terminal on the machine the workspace runs on, then start the workspace again. Running it again keeps the accounts and mail already there.",
   "mail.admin.checkAgain": "Check again",
   "mail.admin.connect": "Connect an existing mail server",
   "mail.admin.connectHint": "An instance the organization already runs, reached over HTTPS.",
-  "mail.admin.connectHow": "Set Mail server to connected, then its address, administrator and secret, in the settings below.",
+  "mail.admin.connectHow":
+    "Set Mail server to connected, then its address, administrator and secret, in the settings below.",
   "mail.admin.production": "Set up a production instance",
-  "mail.admin.productionHint": "Run open-workspace-mail for the organization, with its domain connected to the internet.",
+  "mail.admin.productionHint":
+    "Run open-workspace-mail for the organization, with its domain connected to the internet.",
   "mail.admin.productionGuide": "Open the deployment guide",
-  "mail.admin.productionLater": "The deployment guide and the checks of mail on the internet come with a later step (E5).",
+  "mail.admin.productionLater":
+    "The deployment guide and the checks of mail on the internet come with a later step (E5).",
   "mail.admin.address": "Address",
-  "mail.admin.addressHint": "Where the workspace's server reaches the mail server. Its credentials are kept on the server and never shown.",
+  "mail.admin.addressHint":
+    "Where the workspace's server reaches the mail server. Its credentials are kept on the server and never shown.",
   "mail.admin.thisMachine": "On this machine only.",
   "mail.admin.none": "None",
   "mail.admin.domains": "Domains",
   "mail.admin.domainsHint": "The mail domains the server holds.",
   "mail.admin.accounts": "{count, plural, one {# account} other {# accounts}}",
   "mail.admin.testMailboxes": "Test mailboxes",
-  "mail.admin.testMailboxesHint": "The demonstration mailboxes, bound to the workspace's administrators. Alice's inbox opens first.",
+  "mail.admin.testMailboxesHint":
+    "The demonstration mailboxes, bound to the workspace's administrators. Alice's inbox opens first.",
   "mail.admin.openWebMail": "Open in Web Mail",
   "mail.admin.settings": "Settings",
   "mail.admin.people": "People's mailboxes",
   "mail.admin.senders": "Organization sending addresses",
-  "mail.admin.sendersHint": "Choose a dedicated mailbox on this server. The service account can send new mail after the workflow’s reviewer approves.",
+  "mail.admin.sendersHint":
+    "Choose a dedicated mailbox on this server. The service account can send new mail after the workflow’s reviewer approves.",
   "mail.admin.senderAccount": "Service account",
   "mail.admin.chooseSender": "Choose a service account",
   "mail.admin.senderAddress": "Dedicated sending address",
-  "mail.admin.peopleHint": "Who has which mailbox on the mail server. A person opens theirs in Web Mail as their own, and reaches shared mailboxes through it.",
+  "mail.admin.peopleHint":
+    "Who has which mailbox on the mail server. A person opens theirs in Web Mail as their own, and reaches shared mailboxes through it.",
   "mail.admin.person": "Person",
   "mail.admin.mailbox": "Mailbox",
   "mail.admin.choosePerson": "Choose a person",
   "mail.admin.retain": "Retain a mailbox",
-  "mail.admin.retainHelp": "Suspend the departing member in the organization, disable direct sign-in on their mailbox, mark it as retained, and grant the successor read-only access.",
+  "mail.admin.retainHelp":
+    "Suspend the departing member in the organization, disable direct sign-in on their mailbox, mark it as retained, and grant the successor read-only access.",
   "mail.admin.formerMailbox": "Former member’s mailbox",
   "mail.admin.successorMailbox": "Successor’s mailbox",
   "mail.admin.retainedDone": "The successor can open the retained mailbox from their mailbox menu.",
@@ -484,7 +545,8 @@ export default {
   "mail.admin.give": "Give mailbox",
   "mail.admin.takeAway": "Take away",
   "mail.admin.shared": "Shared mailboxes",
-  "mail.admin.sharedHint": "Mailboxes such as support@ that members open with their own accounts. Reading, sending as the address and managing members are given apart.",
+  "mail.admin.sharedHint":
+    "Mailboxes such as support@ that members open with their own accounts. Reading, sending as the address and managing members are given apart.",
   "mail.admin.membersOf": "Members of {address}",
   "mail.admin.read": "Read",
   "mail.admin.sendAs": "Send as",
@@ -506,7 +568,8 @@ export default {
   "mail.folder.all": "All Mail",
   "mail.signature.title": "Signature",
   "mail.signature.text": "Signature text",
-  "mail.signature.help": "Web Mail adds this text to new messages, replies and forwards from {mailbox}. Clear the field to remove your signature.",
+  "mail.signature.help":
+    "Web Mail adds this text to new messages, replies and forwards from {mailbox}. Clear the field to remove your signature.",
   "mail.signature.missing": "The draft opened without a signature. {reason}",
   "mail.vacation.title": "Vacation responder",
   "mail.vacation.off": "Vacation responder off",
@@ -526,7 +589,8 @@ export default {
   "mail.web.hostingUnavailable": "This deployment does not offer self-hosted mail.",
   "mail.web.notSetUp": "Mail is not set up",
   "mail.web.noMailbox": "You have no mailbox yet",
-  "mail.web.noMailboxHint": "An administrator gives you one in Admin › Apps › Mail, or makes you a member of a shared mailbox.",
+  "mail.web.noMailboxHint":
+    "An administrator gives you one in Admin › Apps › Mail, or makes you a member of a shared mailbox.",
   "mail.web.mainMenu": "Main menu",
   "mail.rail.apps": "Communication apps",
   "mail.meet.calendar": "View in Calendar",
@@ -635,7 +699,8 @@ export default {
   "mail.compose.saveClose": "Save & close",
   "mail.compose.from": "From",
   "mail.compose.invalidRecipient": "Enter a valid email address for {address}.",
-  "mail.compose.localTestWarning": "This test mailbox only delivers within openworkspace.test. External addresses ({addresses}) will be refused unless a production mail server, outgoing SMTP gateway, or personal mailbox is connected.",
+  "mail.compose.localTestWarning":
+    "This test mailbox only delivers within openworkspace.test. External addresses ({addresses}) will be refused unless a production mail server, outgoing SMTP gateway, or personal mailbox is connected.",
   "mail.compose.to": "To",
   "mail.compose.cc": "Cc",
   "mail.compose.bcc": "Bcc",
@@ -713,12 +778,14 @@ export default {
   "mail.web.deliveryUnavailable": "Delivery information unavailable",
   "mail.web.removeConfirm": "Remove {address} from Web Mail? Its mail stays where it is.",
   "mail.web.connect.denied": "The mailbox was not connected: the sign-in was cancelled or refused.",
-  "mail.web.connect.unknown": "The mailbox was not connected: that sign-in was finished already, or started by someone else.",
+  "mail.web.connect.unknown":
+    "The mailbox was not connected: that sign-in was finished already, or started by someone else.",
   "mail.web.connect.expired": "The mailbox was not connected: the sign-in took too long. Try again.",
   "mail.web.connect.failed": "The mailbox could not be connected. Try again, or ask an administrator.",
   "mail.web.noMailboxConnect": "Add a mailbox you already have at Gmail, Microsoft 365 or another mail service.",
   "mail.web.connectedAt": "Connected at {provider}",
-  "mail.web.reconnectSays": "{address} needs to be reconnected: its provider no longer accepts the sign-in or the password.",
+  "mail.web.reconnectSays":
+    "{address} needs to be reconnected: its provider no longer accepts the sign-in or the password.",
   "mail.web.reconnect": "Reconnect",
   "mail.add.title": "Add a mailbox",
   "mail.add.reconnectTitle": "Reconnect a mailbox",
@@ -733,7 +800,8 @@ export default {
   "mail.add.name": "Name",
   "mail.add.user": "User name",
   "mail.add.password": "Password for apps",
-  "mail.add.passwordHint": "Use a password your mail service made for apps. It is kept sealed on the server and never shown again.",
+  "mail.add.passwordHint":
+    "Use a password your mail service made for apps. It is kept sealed on the server and never shown again.",
   "mail.add.imapServer": "Incoming mail (IMAP)",
   "mail.add.smtpServer": "Outgoing mail (SMTP)",
   "mail.add.host": "Server",
@@ -751,7 +819,8 @@ export default {
   "mail.add.sharedAddress": "Shared mailbox",
   "mail.add.open": "Open",
   "mail.add.delegated": "A mailbox delegated to you in Gmail",
-  "mail.add.delegatedHint": "Gmail says whether its owner delegated it to you and you accepted. You read, send and delete there as Gmail lets delegates; what you send shows you as its sender.",
+  "mail.add.delegatedHint":
+    "Gmail says whether its owner delegated it to you and you accepted. You read, send and delete there as Gmail lets delegates; what you send shows you as its sender.",
   "mail.add.delegatedAddress": "Delegated mailbox",
   "mail.add.found": "Shared mailboxes you may open",
   "mail.add.finding": "Looking for shared mailboxes…",
@@ -760,7 +829,8 @@ export default {
   "mail.add.method": "Sign in with",
   "mail.add.methodPassword": "A password for apps",
   "mail.add.methodOAuth": "Your account at the mail service",
-  "mail.add.oauthHint": "You sign in on your organization's sign-in page. The workspace keeps the sign-in sealed and never sees your password.",
+  "mail.add.oauthHint":
+    "You sign in on your organization's sign-in page. The workspace keeps the sign-in sealed and never sees your password.",
   "mail.add.presets": "Common mail providers",
   "mail.add.detectedProvider": "Detected {provider}",
   "mail.brand.outlook": "Outlook",
@@ -780,7 +850,8 @@ export default {
   "mail.brand.awsSes": "Amazon SES",
   "mail.add.signIn": "Sign in",
   "mail.admin.connected.title": "Mailboxes people connect",
-  "mail.admin.connected.hint": "Mailboxes people already have at Gmail, Microsoft 365 or on servers reached by IMAP and SMTP. Set the organization's applications and the servers allowed in the settings below.",
+  "mail.admin.connected.hint":
+    "Mailboxes people already have at Gmail, Microsoft 365 or on servers reached by IMAP and SMTP. Set the organization's applications and the servers allowed in the settings below.",
   "mail.admin.redirectUri": "Redirect URI to register at Google and Microsoft:",
   "mail.admin.region": "mail kept in {region}",
   "mail.admin.providers": "Where people may connect a mailbox",
@@ -797,7 +868,8 @@ export default {
   "mail.read.imagesBlocked": "Images are not displayed.",
   "mail.read.showImages": "Display images below",
   "mail.read.imagesLoading": "Getting images…",
-  "mail.read.someImagesFailed": "{count, plural, one {# image could not be fetched.} other {# images could not be fetched.}}",
+  "mail.read.someImagesFailed":
+    "{count, plural, one {# image could not be fetched.} other {# images could not be fetched.}}",
   "mail.read.body": "Body of the message from {from}",
   "mail.read.delivery": "Delivery",
   "mail.read.answers": "{count, plural, one {# answer} other {# answers}}",
@@ -813,7 +885,8 @@ export default {
   "mail.read.showOriginal": "Show original",
   "mail.read.forwardAttached": "Forward as attachment",
   "mail.read.openMessage": "Open {name}",
-  "mail.read.protection.ordinary": "Ordinary mail: encrypted between servers only where both support it, and not end-to-end encrypted.",
+  "mail.read.protection.ordinary":
+    "Ordinary mail: encrypted between servers only where both support it, and not end-to-end encrypted.",
   "mail.delivery.queued": "Queued",
   "mail.delivery.retrying": "Retrying",
   "mail.delivery.delivered": "Delivered to a local mailbox",
@@ -839,10 +912,12 @@ export default {
   "mail.compose.removeCard": "Remove {name}",
   "mail.compose.cannotOpenFile": "{addresses} can't open this file.",
   "mail.compose.unknownAccess": "We can't tell whether {addresses} can open this file.",
-  "mail.compose.outside": "{addresses} is outside your organization: the organization's rules for sharing outside apply.",
+  "mail.compose.outside":
+    "{addresses} is outside your organization: the organization's rules for sharing outside apply.",
   "mail.compose.shareInDrive": "Share in Drive",
   "mail.admin.delivery.title": "Delivery",
-  "mail.admin.delivery.hint": "What became of each recipient of mail sent from the organization's mail server. Searches are recorded in the audit log; no subject or text is kept.",
+  "mail.admin.delivery.hint":
+    "What became of each recipient of mail sent from the organization's mail server. Searches are recorded in the audit log; no subject or text is kept.",
   "mail.admin.delivery.search": "Find sent mail",
   "mail.admin.delivery.from": "Sender",
   "mail.admin.delivery.recipient": "Recipient",
@@ -882,7 +957,7 @@ export default {
   "mail.label.save": "Save",
   "mail.label.rename": "Edit label {name}",
   "mail.label.delete": "Remove label {name}",
-  "mail.label.deleteConfirm": "Remove the label \"{name}\"? Its conversations stay in All Mail.",
+  "mail.label.deleteConfirm": 'Remove the label "{name}"? Its conversations stay in All Mail.',
   "mail.compose.title.draft": "Draft",
   "mail.compose.saving": "Saving…",
   "mail.compose.saved": "Draft saved",
@@ -909,7 +984,8 @@ export default {
   "mail.blocked.list": "Blocked senders list",
   "mail.blocked.unblock": "Unblock",
   "mail.access.title": "POP & IMAP client setup",
-  "mail.access.help": "Connection details for external mail clients accessing {mailbox}. Use an app password if two-factor authentication is enabled.",
+  "mail.access.help":
+    "Connection details for external mail clients accessing {mailbox}. Use an app password if two-factor authentication is enabled.",
   "mail.access.imapHeading": "IMAP (incoming mail)",
   "mail.access.popHeading": "POP3 (incoming mail)",
   "mail.access.smtpHeading": "SMTP (outgoing mail)",
@@ -919,7 +995,8 @@ export default {
   "mail.access.imapDisabledNote": "Your organization administrator disabled external IMAP access.",
   "mail.access.popDisabledNote": "Your organization administrator disabled external POP access.",
   "mail.access.appPasswords.heading": "Application passwords",
-  "mail.access.appPasswords.help": "Create a dedicated password for Apple Mail, Thunderbird, or another external mail app. The password is shown only once.",
+  "mail.access.appPasswords.help":
+    "Create a dedicated password for Apple Mail, Thunderbird, or another external mail app. The password is shown only once.",
   "mail.access.appPasswords.nameLabel": "Client or device label",
   "mail.access.appPasswords.namePlaceholder": "MacBook Mail, Thunderbird…",
   "mail.access.appPasswords.createButton": "Create password",
@@ -930,9 +1007,11 @@ export default {
   "mail.access.appPasswords.empty": "No application passwords have been created.",
   "mail.access.appPasswords.prefix": "Prefix: {prefix}",
   "mail.access.appPasswords.revoke": "Revoke",
-  "mail.access.appPasswords.disabledNote": "External IMAP and POP access are disabled, so application passwords cannot be created.",
+  "mail.access.appPasswords.disabledNote":
+    "External IMAP and POP access are disabled, so application passwords cannot be created.",
   "mail.aliases.title": "My aliases",
-  "mail.aliases.help": "Email aliases that deliver into {mailbox}. Administrators manage aliases in Admin › Apps › Mail.",
+  "mail.aliases.help":
+    "Email aliases that deliver into {mailbox}. Administrators manage aliases in Admin › Apps › Mail.",
   "mail.aliases.none": "No aliases are assigned to this mailbox.",
   "mail.aliases.list": "Mailbox aliases",
   "mail.invite.title": "Calendar invitation",
@@ -948,7 +1027,8 @@ export default {
   "mail.merge.title": "Mail merge recipients",
   "mail.merge.toggle": "Mail merge",
   "mail.merge.standardMode": "Standard send",
-  "mail.merge.help": "Use placeholders such as '{{name}}' and '{{company}}' in the subject or message. Each recipient receives an individual email.",
+  "mail.merge.help":
+    "Use placeholders such as '{{name}}' and '{{company}}' in the subject or message. Each recipient receives an individual email.",
   "mail.merge.emailColumn": "Recipient email",
   "mail.merge.emailPlaceholder": "user@example.com",
   "mail.merge.nameColumn": "Recipient name",
@@ -985,23 +1065,31 @@ export default {
   "mail.routing.status": "External delivery and group sending",
   "mail.routing.active": "Active",
   "mail.routing.paused": "Paused",
-  "mail.routing.pauseHint": "Blocks external mail to this address and sending as the group. Internal group discussions continue.",
+  "mail.routing.pauseHint":
+    "Blocks external mail to this address and sending as the group. Internal group discussions continue.",
   "mail.routing.guide": "How to choose a scope or ask your assistant",
-  "mail.routing.guideScope": "Choose Group address to manage the list itself. To change personal mailboxes, choose Group members, Department or Person. Review the changes before saving.",
+  "mail.routing.guideScope":
+    "Choose Group address to manage the list itself. To change personal mailboxes, choose Group members, Department or Person. Review the changes before saving.",
   "mail.routing.examples": "Common setups",
   "mail.routing.partnerTitle": "Accept mail from a partner",
-  "mail.routing.partnerHelp": "Activate the group address. Under Incoming mail, choose Selected domains and enter the partner’s exact domain.",
+  "mail.routing.partnerHelp":
+    "Activate the group address. Under Incoming mail, choose Selected domains and enter the partner’s exact domain.",
   "mail.routing.teamTitle": "Keep replies with the team",
-  "mail.routing.teamHelp": "Let owners and managers send as the group. Set the reply destination to Entire group and allow incoming replies.",
+  "mail.routing.teamHelp":
+    "Let owners and managers send as the group. Set the reply destination to Entire group and allow incoming replies.",
   "mail.routing.accessTitle": "Check why someone can’t send",
-  "mail.routing.accessHelp": "Expand member permissions to check their role and mailbox. Choose Person to find the source of an outgoing restriction.",
-  "mail.routing.guideAgent": "In a private chat, ask your assistant to review this scope first. It uses your account’s permissions. Copying this request does not send it.",
-  "mail.routing.request": "@admin-group-mail Review external mail for {scope} ({target}). Explain who can send and receive, where replies go and which rules apply. Show any proposed changes first. Do not change settings or send email.",
+  "mail.routing.accessHelp":
+    "Expand member permissions to check their role and mailbox. Choose Person to find the source of an outgoing restriction.",
+  "mail.routing.guideAgent":
+    "In a private chat, ask your assistant to review this scope first. It uses your account’s permissions. Copying this request does not send it.",
+  "mail.routing.request":
+    "@admin-group-mail Review external mail for {scope} ({target}). Explain who can send and receive, where replies go and which rules apply. Show any proposed changes first. Do not change settings or send email.",
   "mail.routing.copy": "Copy request for assistant",
   "mail.routing.copied": "Request copied",
   "mail.routing.copyFailed": "Select the request above and copy it manually.",
   "mail.routing.title": "External mail & group addresses",
-  "mail.routing.hint": "Set who can receive and send external mail. Group addresses have their own rules, separate from members’ mailboxes.",
+  "mail.routing.hint":
+    "Set who can receive and send external mail. Group addresses have their own rules, separate from members’ mailboxes.",
   "mail.routing.apply": "Apply to",
   "mail.routing.target": "Choose a recipient",
   "mail.routing.organization": "Organization",
@@ -1040,19 +1128,28 @@ export default {
   "mail.routing.internalBadge": "Internal only",
   "mail.routing.empty": "No matching recipients",
   "mail.routing.loading": "Loading email rules…",
-  "mail.routing.replyHint": "Checks the original message and its recipients. A subject starting with Re: is insufficient.",
+  "mail.routing.replyHint":
+    "Checks the original message and its recipients. A subject starting with Re: is insufficient.",
   "mail.routing.addressHint": "Only this group address will change. Members keep their personal mailbox rules.",
-  "mail.routing.organizationHint": "These defaults apply across the organization. More specific rules may override them.",
+  "mail.routing.organizationHint":
+    "These defaults apply across the organization. More specific rules may override them.",
   "mail.routing.departmentHint": "Applies to personal mailboxes in this department and its subdepartments.",
-  "mail.routing.userHint": "Review this person’s mailbox rules and group sending identities below. The directory email may differ from the delivery mailbox.",
-  "mail.routing.activeHint": "When first activated, a group starts with internal mail only. Choose which outside senders to accept below.",
+  "mail.routing.userHint":
+    "Review this person’s mailbox rules and group sending identities below. The directory email may differ from the delivery mailbox.",
+  "mail.routing.activeHint":
+    "When first activated, a group starts with internal mail only. Choose which outside senders to accept below.",
   "mail.routing.domainHint": "Enter exact domains such as example.com. Add subdomains separately. Omit @ and *.",
-  "mail.routing.domainError": "Enter up to {limit, number} valid domains, separated by commas. Remove email addresses, wildcards and links.",
-  "mail.routing.inheritHint": "Inherit follows changes to the parent rule. Choosing a specific value keeps it fixed here.",
-  "mail.routing.sendHint": "Sending outside requires permission for both the group address and the person’s own mailbox.",
-  "mail.routing.customHint": "Replies can include private messages. Check that this address belongs to the intended recipient.",
+  "mail.routing.domainError":
+    "Enter up to {limit, number} valid domains, separated by commas. Remove email addresses, wildcards and links.",
+  "mail.routing.inheritHint":
+    "Inherit follows changes to the parent rule. Choosing a specific value keeps it fixed here.",
+  "mail.routing.sendHint":
+    "Sending outside requires permission for both the group address and the person’s own mailbox.",
+  "mail.routing.customHint":
+    "Replies can include private messages. Check that this address belongs to the intended recipient.",
   "mail.routing.groupReplyHint": "Replies go to the group. Its incoming rules still apply to outside replies.",
-  "mail.routing.managersHint": "Replies go to the group owners and managers. Their addresses can be visible to recipients.",
+  "mail.routing.managersHint":
+    "Replies go to the group owners and managers. Their addresses can be visible to recipients.",
   "mail.routing.selfJoin": "People can join this group themselves. Only owners and managers can send as the group.",
   "mail.routing.noIdentities": "This person has no group sending identities.",
   "mail.routing.reviewUnavailable": "Member permissions could not be verified. Review access in the group directory.",
@@ -1060,10 +1157,12 @@ export default {
   "mail.routing.emptyValue": "Not set",
   "mail.routing.pausedSave": "The address will remain paused. Saving these rules will not enable external delivery.",
   "mail.routing.changedAgain": "The rules changed again after saving. Reload to check the latest values.",
-  "mail.routing.unverified": "Saved, but the latest permissions could not be verified. Reload before making more changes.",
+  "mail.routing.unverified":
+    "Saved, but the latest permissions could not be verified. Reload before making more changes.",
   "mail.routing.reload": "Reload saved rules",
   "mail.routing.memberCheck": "Review member permissions ({count, number})",
-  "mail.routing.distributionOn": "Copies go to subscribed members with a local mailbox when the group accepts a message. The table shows saved permissions.",
+  "mail.routing.distributionOn":
+    "Copies go to subscribed members with a local mailbox when the group accepts a message. The table shows saved permissions.",
   "mail.routing.distributionOff": "Distribution is off. Enable it in group settings for members to receive copies.",
   "mail.routing.moderated": "Some messages may need approval before delivery.",
   "mail.routing.memberName": "Member",
@@ -1078,27 +1177,33 @@ export default {
   "mail.routing.noCopies": "No copies",
   "mail.routing.externalSender": "Internal and external",
   "mail.routing.noIdentity": "Unavailable",
-  "mail.routing.partial": "Showing {shown, number} of {total, number}. Choose Person to check another member’s permissions.",
+  "mail.routing.partial":
+    "Showing {shown, number} of {total, number}. Choose Person to check another member’s permissions.",
   "mail.routing.inactive": "External delivery inactive",
   "mail.routing.replyGroup": "Reply to group",
   "mail.routing.replySender": "Reply to sender",
-  "mail.routing.addressError": "Use a verified organization domain and an address not already used by a mailbox or alias.",
+  "mail.routing.addressError":
+    "Use a verified organization domain and an address not already used by a mailbox or alias.",
   "mail.routing.denied": "This action is restricted. Check membership rules and sending permissions.",
-  "mail.routing.conflict": "The policy changed. Reload and check the address, rules and member permissions before saving.",
+  "mail.routing.conflict":
+    "The policy changed. Reload and check the address, rules and member permissions before saving.",
   "mail.routing.reset": "Reset",
-  "mail.routing.groupHint": "Applies to each member’s personal mailbox. To manage the list itself, choose Group address.",
+  "mail.routing.groupHint":
+    "Applies to each member’s personal mailbox. To manage the list itself, choose Group address.",
   "mail.routing.addressSaved": "Group email is active",
   "mail.routing.unset": "Unavailable address",
   "mail.routing.changeTarget": "Choose a department, group or person",
   "mail.routing.source": "Source",
-  "mail.routing.addressSender": "Replies to mail sent as this group return to its address unless you select managers or a custom address.",
+  "mail.routing.addressSender":
+    "Replies to mail sent as this group return to its address unless you select managers or a custom address.",
   "mail.admin.access.title": "POP and IMAP access",
   "mail.admin.access.hint": "Control whether organization members may connect external mail clients over IMAP or POP3.",
   "mail.admin.access.allowImap": "Allow external IMAP clients",
   "mail.admin.access.allowPop": "Allow external POP3 clients",
   "mail.admin.access.ports": "Default ports: IMAP {imapPort} (TLS), POP3 {popPort} (TLS), SMTP {smtpPort} (STARTTLS).",
   "mail.admin.security.title": "Spam, malware, attachments & legal signature",
-  "mail.admin.security.hint": "Configure spam filtering, infected attachment blocking, attachment size limits (25 MB outbound, 50 MB inbound default), and the mandatory legal footer appended to every outgoing message.",
+  "mail.admin.security.hint":
+    "Configure spam filtering, infected attachment blocking, attachment size limits (25 MB outbound, 50 MB inbound default), and the mandatory legal footer appended to every outgoing message.",
   "mail.admin.security.spamFilter": "Filter spam messages",
   "mail.admin.security.virusScan": "Block infected mail and malware signatures",
   "mail.admin.security.blockExecutables": "Block executable attachments (.exe, .bat, .vbs)",
@@ -1111,10 +1216,12 @@ export default {
   "mail.admin.security.maxInboundMb": "Max inbound attachments (MB)",
   "mail.admin.security.legalSignature": "Mandatory legal signature",
   "mail.admin.security.legalPlaceholder": "Confidentiality notice appended to all outgoing email…",
-  "mail.admin.security.legalHint": "Appended automatically by the server to both plain-text and HTML outgoing messages; senders cannot remove it.",
+  "mail.admin.security.legalHint":
+    "Appended automatically by the server to both plain-text and HTML outgoing messages; senders cannot remove it.",
   "mail.admin.security.save": "Save security policy",
   "mail.admin.rules.title": "Organization mail filtering rules",
-  "mail.admin.rules.hint": "Rules evaluated automatically before incoming delivery or outgoing send to reject, quarantine, route, or tag matching mail.",
+  "mail.admin.rules.hint":
+    "Rules evaluated automatically before incoming delivery or outgoing send to reject, quarantine, route, or tag matching mail.",
   "mail.admin.rules.name": "Rule name",
   "mail.admin.rules.direction": "Direction",
   "mail.admin.rules.match": "Matches",
@@ -1158,7 +1265,8 @@ export default {
   "mail.admin.gateway.save": "Save gateway",
   "mail.admin.gateway.test": "Test gateway",
   // BP24: Mail AI — compose refinements, thread summary, meeting time suggestions, contextual replies, side panel & CRM context.
-  "mail.ai.unavailable": "Mail AI assistant is unavailable. An administrator can enable it in Admin › Apps › AI models and policies.",
+  "mail.ai.unavailable":
+    "Mail AI assistant is unavailable. An administrator can enable it in Admin › Apps › AI models and policies.",
   "mail.ai.threadActions": "Mail AI thread actions",
   "mail.ai.refine.title": "Refine draft",
   "mail.ai.refine.formalize": "Formalize",
@@ -1255,7 +1363,8 @@ export default {
   "mail.admin.deliverability.recommended": "Recommended",
   "mail.admin.deliverability.fix": "How to fix: {tip}",
   "mail.admin.deliverability.recordsTitle": "DNS records to publish",
-  "mail.admin.deliverability.recordsHint": "Copy and paste these records into your DNS provider, then run a live DNS check once propagation completes.",
+  "mail.admin.deliverability.recordsHint":
+    "Copy and paste these records into your DNS provider, then run a live DNS check once propagation completes.",
   "mail.admin.deliverability.recordsTable": "Expected DNS records",
   "mail.admin.deliverability.col.record": "Record",
   "mail.admin.deliverability.col.type": "Type",
@@ -1264,14 +1373,16 @@ export default {
   "mail.admin.deliverability.copy": "Copy",
   "mail.admin.deliverability.copied": "Copied",
   "mail.admin.deliverability.testSendTitle": "Diagnostic test send",
-  "mail.admin.deliverability.testSendHint": "Send a diagnostic message through your mail server or outgoing gateway to verify delivery and inspect authentication headers.",
+  "mail.admin.deliverability.testSendHint":
+    "Send a diagnostic message through your mail server or outgoing gateway to verify delivery and inspect authentication headers.",
   "mail.admin.deliverability.testTo": "Recipient address",
   "mail.admin.deliverability.testToPlaceholder": "verify@example.com",
   "mail.admin.deliverability.testFrom": "Sender address (optional)",
   "mail.admin.deliverability.testFromPlaceholder": "no-reply@example.com",
   "mail.admin.deliverability.sendTest": "Send test email",
   "mail.admin.deliverability.sending": "Sending…",
-  "mail.admin.deliverability.preflightNote": "DNS has {count, plural, one {# item} other {# items}} to review. Confirm delivery in the recipient’s inbox.",
+  "mail.admin.deliverability.preflightNote":
+    "DNS has {count, plural, one {# item} other {# items}} to review. Confirm delivery in the recipient’s inbox.",
   // BP40: external mail accounts policy, sync status, unified inbox, and disconnect controls.
   "mail.web.allInboxes": "All inboxes",
   "mail.web.allInboxesHint": "Unified inbox ({count} accounts)",
@@ -1291,9 +1402,12 @@ export default {
   // BP87: mailPart anchor navigation status banners.
   "mail.anchor.moved": "This passage moved.",
   "mail.anchor.unavailable.deleted": "The source location is unavailable: this message was deleted.",
-  "mail.anchor.unavailable.unreadable": "The source location is unavailable: you do not currently have permission to read this message.",
-  "mail.anchor.unavailable.versionNotRetained": "The source location is unavailable: the pinned version is no longer retained.",
-  "mail.anchor.unavailable.notFound": "The source location is unavailable: the cited passage could not be found in this message.",
+  "mail.anchor.unavailable.unreadable":
+    "The source location is unavailable: you do not currently have permission to read this message.",
+  "mail.anchor.unavailable.versionNotRetained":
+    "The source location is unavailable: the pinned version is no longer retained.",
+  "mail.anchor.unavailable.notFound":
+    "The source location is unavailable: the cited passage could not be found in this message.",
   "mail.evidence.useAsEvidence": "Add to project…",
   "mail.evidence.pickParagraph": "Choose a paragraph to add to the project",
   "mail.evidence.useSelectedText": "Use selected text",
@@ -1302,7 +1416,8 @@ export default {
   "mail.desk.none": "The inbox is empty",
   "mail.desk.unread": "{count, plural, other {# unread}}",
   "mail.desk.new": "Unread",
-  "mail.desk.latest": "{count, plural, =0 {{name}: {subject}} one {# unread email. {name}: {subject}} other {# unread emails. {name}: {subject}}}",
+  "mail.desk.latest":
+    "{count, plural, =0 {{name}: {subject}} one {# unread email. {name}: {subject}} other {# unread emails. {name}: {subject}}}",
   "mail.desk.open": "Open {subject}",
   "mail.desk.to": "Reply to {name}",
   "mail.desk.toMe": "To me, {time}",
@@ -1320,7 +1435,8 @@ export default {
   "mail.desk.drafted": "A reply is ready. Change what you like.",
   "mail.desk.sample.offer": "Two questions about your offer",
   "mail.desk.sample.offerFrom": "Globex Purchasing",
-  "mail.desk.sample.offerText": "Thank you for the offer. It looks good to us, two points are still open.\nIs payment in two parts or once after delivery? And can you deliver by February 20?\nPlease let us know by Monday so that we can approve it.",
+  "mail.desk.sample.offerText":
+    "Thank you for the offer. It looks good to us, two points are still open.\nIs payment in two parts or once after delivery? And can you deliver by February 20?\nPlease let us know by Monday so that we can approve it.",
   "mail.desk.sample.expenses": "December expenses close soon",
   "mail.desk.sample.expensesFrom": "Finance",
   "mail.desk.sample.expensesText": "Please hand in your December expenses by the 28th.",

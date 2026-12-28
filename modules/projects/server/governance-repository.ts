@@ -215,9 +215,12 @@ export function memoryProjectGovernanceRepository(): ProjectGovernanceRepository
 
     async listTypes(workspaceId, filter = {}) {
       return [...types.values()]
-        .filter((t) => t.workspaceId === workspaceId
-          && (!filter.enabledOnly || t.enabled)
-          && (!filter.starterOnly || Boolean(t.starterKey)))
+        .filter(
+          (t) =>
+            t.workspaceId === workspaceId &&
+            (!filter.enabledOnly || t.enabled) &&
+            (!filter.starterOnly || Boolean(t.starterKey)),
+        )
         .sort((a, b) => a.slug.localeCompare(b.slug) || a.id.localeCompare(b.id))
         .map(clone);
     },
@@ -248,10 +251,13 @@ export function memoryProjectGovernanceRepository(): ProjectGovernanceRepository
         : undefined;
       const limit = filter.limit ?? 200;
       return [...reviews.values()]
-        .filter((r) => r.workspaceId === workspaceId
-          && (!filter.decisionId || r.decisionId === filter.decisionId)
-          && (!statuses || statuses.has(r.status))
-          && (filter.dueBeforeMs === undefined || r.dueAt <= filter.dueBeforeMs))
+        .filter(
+          (r) =>
+            r.workspaceId === workspaceId &&
+            (!filter.decisionId || r.decisionId === filter.decisionId) &&
+            (!statuses || statuses.has(r.status)) &&
+            (filter.dueBeforeMs === undefined || r.dueAt <= filter.dueBeforeMs),
+        )
         .sort((a, b) => a.dueAt - b.dueAt || a.id.localeCompare(b.id))
         .slice(0, limit)
         .map(clone);
@@ -268,20 +274,26 @@ export function memoryProjectGovernanceRepository(): ProjectGovernanceRepository
 
     async listRetentionHolds(workspaceId, filter = {}) {
       return [...holds.values()]
-        .filter((h) => h.workspaceId === workspaceId
-          && (!filter.decisionId || h.decisionId === filter.decisionId)
-          && (!filter.projectId || h.projectId === filter.projectId)
-          && (!filter.holdId || h.holdId === filter.holdId)
-          && (!filter.activeOnly || h.releasedAt === null))
+        .filter(
+          (h) =>
+            h.workspaceId === workspaceId &&
+            (!filter.decisionId || h.decisionId === filter.decisionId) &&
+            (!filter.projectId || h.projectId === filter.projectId) &&
+            (!filter.holdId || h.holdId === filter.holdId) &&
+            (!filter.activeOnly || h.releasedAt === null),
+        )
         .sort((a, b) => b.placedAt - a.placedAt || a.id.localeCompare(b.id))
         .map(clone);
     },
 
     async listActiveHoldsForDecisionOrProject(workspaceId, decisionId, projectId) {
       return [...holds.values()]
-        .filter((h) => h.workspaceId === workspaceId
-          && h.releasedAt === null
-          && (h.decisionId === decisionId || (Boolean(projectId) && h.projectId === projectId)))
+        .filter(
+          (h) =>
+            h.workspaceId === workspaceId &&
+            h.releasedAt === null &&
+            (h.decisionId === decisionId || (Boolean(projectId) && h.projectId === projectId)),
+        )
         .sort((a, b) => a.placedAt - b.placedAt || a.id.localeCompare(b.id))
         .map(clone);
     },

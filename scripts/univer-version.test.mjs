@@ -4,7 +4,7 @@ import test from "node:test";
 import { UNIVER_RELEASE } from "../platform/core/src/files.ts";
 
 test("the editors, collaboration service, covers and exported snapshots use the same installed SDK", () => {
-  const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+  const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
   const version = JSON.parse(read("node_modules/@univerjs/core/package.json")).version;
   assert.equal(UNIVER_RELEASE, version);
   const pdf = "@univerjs-pro/exchange-pdf-node-binding";

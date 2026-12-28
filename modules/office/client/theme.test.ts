@@ -7,20 +7,27 @@ function fakeRoot(initial: Record<string, string>, theme?: string) {
   const vars = new Map(Object.entries(initial));
   const dataset: Record<string, string | undefined> = theme ? { theme } : {};
   const classes = new Map<string, boolean>();
-  const root = { dataset, classList: { toggle: (name: string, value: boolean) => classes.set(name, value) } } as unknown as HTMLElement;
+  const root = {
+    dataset,
+    classList: { toggle: (name: string, value: boolean) => classes.set(name, value) },
+  } as unknown as HTMLElement;
   const previousGetComputedStyle = globalThis.getComputedStyle;
   (globalThis as unknown as { getComputedStyle: typeof getComputedStyle }).getComputedStyle = (() => ({
     getPropertyValue: (name: string) => vars.get(name) ?? "",
   })) as unknown as typeof getComputedStyle;
   return {
-    root, classes,
-    setVar: (name: string, value: string) => { vars.set(name, value); },
+    root,
+    classes,
+    setVar: (name: string, value: string) => {
+      vars.set(name, value);
+    },
     setTheme: (next: string | undefined) => {
       if (next === undefined) delete dataset.theme;
       else dataset.theme = next;
     },
     restore: () => {
-      (globalThis as unknown as { getComputedStyle: typeof getComputedStyle }).getComputedStyle = previousGetComputedStyle;
+      (globalThis as unknown as { getComputedStyle: typeof getComputedStyle }).getComputedStyle =
+        previousGetComputedStyle;
     },
   };
 }
@@ -46,16 +53,25 @@ test("syncEditorTheme updates Univer live on token and dark-mode changes and uns
   let disconnected = false;
   const previousObserver = globalThis.MutationObserver;
   class FakeMutationObserver {
-    constructor(callback: () => void) { observerCallback = callback; }
+    constructor(callback: () => void) {
+      observerCallback = callback;
+    }
     observe() {}
-    disconnect() { disconnected = true; }
+    disconnect() {
+      disconnected = true;
+    }
   }
-  (globalThis as unknown as { MutationObserver: typeof MutationObserver }).MutationObserver = FakeMutationObserver as unknown as typeof MutationObserver;
+  (globalThis as unknown as { MutationObserver: typeof MutationObserver }).MutationObserver =
+    FakeMutationObserver as unknown as typeof MutationObserver;
   try {
     const stop = syncEditorTheme(
       {
-        setTheme: (theme) => { themes.push(theme.primary[600]); },
-        toggleDarkMode: (dark) => { darkModes.push(dark); },
+        setTheme: (theme) => {
+          themes.push(theme.primary[600]);
+        },
+        toggleDarkMode: (dark) => {
+          darkModes.push(dark);
+        },
       },
       { root: env.root, events },
     );
@@ -106,8 +122,12 @@ test("syncEditorTheme reconciles stale initial theme and darkMode immediately on
       {
         getCurrentTheme: () => staleTheme,
         isDarkMode: () => false,
-        setTheme: (theme) => { themes.push(theme.primary[600]); },
-        toggleDarkMode: (dark) => { darkModes.push(dark); },
+        setTheme: (theme) => {
+          themes.push(theme.primary[600]);
+        },
+        toggleDarkMode: (dark) => {
+          darkModes.push(dark);
+        },
       },
       { root: env.root, events },
     );
@@ -126,20 +146,25 @@ test("a private presentation override follows brand changes and restores the wor
   let override: boolean | undefined;
   let changed: (() => void) | undefined;
   try {
-    const stop = syncEditorTheme({
-      setTheme: theme => colors.push(theme.primary[600]),
-      toggleDarkMode: dark => applied.push(dark),
-    }, {
-      root: env.root,
-      events: { addEventListener() {}, removeEventListener() {} },
-      darkMode: {
-        getSnapshot: () => override,
-        subscribe(listener) {
-          changed = listener;
-          return () => { changed = undefined; };
+    const stop = syncEditorTheme(
+      {
+        setTheme: (theme) => colors.push(theme.primary[600]),
+        toggleDarkMode: (dark) => applied.push(dark),
+      },
+      {
+        root: env.root,
+        events: { addEventListener() {}, removeEventListener() {} },
+        darkMode: {
+          getSnapshot: () => override,
+          subscribe(listener) {
+            changed = listener;
+            return () => {
+              changed = undefined;
+            };
+          },
         },
       },
-    });
+    );
     override = false;
     changed?.();
     env.setVar("--ow-palette-primary-600", "#0f6cbd");

@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "استفاده از منطقهٔ زمانی این دستگاه",
   "localization.suggestion": "پیشنهاد این دستگاه: {values}.",
   "localization.useSuggestion": "استفاده از پیشنهادهای دستگاه",
-  "localization.locked": "{by, select, department {بخش شما این تنظیم را قفل کرده است.} group {طبق خط‌مشی گروه قفل شده است.} other {سازمان شما این تنظیم را قفل کرده است.}} {reason}",
+  "localization.locked":
+    "{by, select, department {بخش شما این تنظیم را قفل کرده است.} group {طبق خط‌مشی گروه قفل شده است.} other {سازمان شما این تنظیم را قفل کرده است.}} {reason}",
   "localization.inherit": "استفاده از پیش‌فرض سازمان",
   "localization.source.default": "به‌ارث‌رسیده از محصول",
   "localization.source.language": "مطابق زبان رابط کاربری",
@@ -27,13 +28,16 @@ export default {
   "localization.save": "ذخیره",
   "localization.saved": "تنظیمات برگزیده ذخیره شد.",
   "localization.loading": "در حال بارگیری تنظیمات زبان و منطقه.",
-  "localization.conflict": "از زمان باز کردن صفحه، تنظیمات تغییر کرده‌اند. پیش از ذخیرهٔ مجدد آن‌ها را دوباره بارگیری کنید.",
+  "localization.conflict":
+    "از زمان باز کردن صفحه، تنظیمات تغییر کرده‌اند. پیش از ذخیرهٔ مجدد آن‌ها را دوباره بارگیری کنید.",
   "localization.reload": "بارگیری دوبارهٔ تنظیمات",
   "localization.packs.title": "بسته‌های زبان",
-  "localization.packs.lead": "اعضا متن‌های رابط کاربری سازمان را به‌جای متن‌های پیش‌فرض می‌بینند. می‌توانید چند متن مثل نام محصولات را تغییر دهید یا در صورت مدیریت بسته‌ها در سطح استقرار، ترجمهٔ کامل یک زبان را ارائه کنید.",
+  "localization.packs.lead":
+    "اعضا متن‌های رابط کاربری سازمان را به‌جای متن‌های پیش‌فرض می‌بینند. می‌توانید چند متن مثل نام محصولات را تغییر دهید یا در صورت مدیریت بسته‌ها در سطح استقرار، ترجمهٔ کامل یک زبان را ارائه کنید.",
   "localization.packs.loading": "در حال بارگیری بسته‌های زبان.",
   "localization.packs.mode.bundled": "با بسته‌های داخلی، سازمان شما می‌تواند ترجمه‌های زبان‌های بازبینی‌شده را ویرایش کند.",
-  "localization.packs.mode.managed": "با بسته‌های مدیریت‌شده، سازمان شما می‌تواند برای زبان‌هایی که در انتظار بازبینی هستند نیز ترجمه منتشر کند.",
+  "localization.packs.mode.managed":
+    "با بسته‌های مدیریت‌شده، سازمان شما می‌تواند برای زبان‌هایی که در انتظار بازبینی هستند نیز ترجمه منتشر کند.",
   "localization.packs.languages": "زبان‌های رابط کاربری",
   "localization.packs.language": "زبان",
   "localization.packs.release": "در نسخه",
@@ -46,11 +50,13 @@ export default {
   "localization.packs.manage": "مدیریت",
   "localization.packs.open": "مدیریت بستهٔ {language}",
   "localization.packs.needsManaged": "به بسته‌های زبان مدیریت‌شده نیاز دارد",
-  "localization.packs.languageLead": "برای اعضایی که از این زبان استفاده می‌کنند، متن‌های منتشرشده در اینجا اولویت دارند. متن انگلیسی اصلی با هر ترجمه ذخیره می‌شود. اگر متن اصلی در نسخه‌ای تغییر کند، ترجمه تا زمان به‌روزرسانی پنهان می‌ماند.",
+  "localization.packs.languageLead":
+    "برای اعضایی که از این زبان استفاده می‌کنند، متن‌های منتشرشده در اینجا اولویت دارند. متن انگلیسی اصلی با هر ترجمه ذخیره می‌شود. اگر متن اصلی در نسخه‌ای تغییر کند، ترجمه تا زمان به‌روزرسانی پنهان می‌ماند.",
   "localization.packs.coverage": "پوشش",
   "localization.packs.current": "نسخهٔ {version}، منتشرشده در {when}",
   "localization.packs.notPublished": "سازمان شما بسته‌ای برای این زبان منتشر نکرده است.",
-  "localization.packs.counts": "پیام‌های ترجمه‌شده برای این نسخه: {translated} از {total}، بازبینی‌شده: {reviewed}، قدیمی: {stale}",
+  "localization.packs.counts":
+    "پیام‌های ترجمه‌شده برای این نسخه: {translated} از {total}، بازبینی‌شده: {reviewed}، قدیمی: {stale}",
   "localization.packs.texts": "متن‌ها",
   "localization.packs.messageId": "شناسهٔ پیام",
   "localization.packs.text": "متن",
@@ -99,7 +105,8 @@ export default {
   "localization.packs.restoreVersion": "انتشار دوبارهٔ نسخهٔ {version}",
   "localization.learning.title": "اطلاعیهٔ داده‌های یادگیری هوش مصنوعی",
   "localization.learning.contentOn": "گردآوری محتوا برای بخش شما در این برنامه‌ها فعال است: {apps}.",
-  "localization.learning.contentOff": "گردآوری محتوا برای بخش شما غیرفعال است. اگر مخالفت نکنید، فقط داده‌های ساختار گردش کار گردآوری می‌شوند.",
+  "localization.learning.contentOff":
+    "گردآوری محتوا برای بخش شما غیرفعال است. اگر مخالفت نکنید، فقط داده‌های ساختار گردش کار گردآوری می‌شوند.",
   "localization.learning.optOutContent": "مخالفت با گردآوری محتوا برای آموزش مدل",
   "localization.learning.optOutStructure": "مخالفت با گردآوری صرفاً ساختار گردش کار",
   "localization.learning.requestErasure": "پاک‌کردن داده‌های یادگیری من",
@@ -112,5 +119,5 @@ export default {
   "localization.startPage.useOrganization": "استفاده از صفحهٔ شروع سازمانم",
   "localization.startPage.saved": "تنظیم صفحهٔ شروع ذخیره شد.",
   "localization.app.settings.name": "تنظیمات",
-  "localization.admin.localization.packs.name": "بسته‌های زبان"
+  "localization.admin.localization.packs.name": "بسته‌های زبان",
 };

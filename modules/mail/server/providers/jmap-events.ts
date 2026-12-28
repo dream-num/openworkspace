@@ -1,19 +1,36 @@
 const MAX_EVENT_BYTES = 1024 * 1024;
 
 /** Read RFC 8620 state events. Ping and other accounts' updates never trigger a mailbox read. */
-export async function readMailEvents(body: ReadableStream<Uint8Array>, accountId: string, changed: () => void, activity: () => void) {
+export async function readMailEvents(
+  body: ReadableStream<Uint8Array>,
+  accountId: string,
+  changed: () => void,
+  activity: () => void,
+) {
   const reader = body.getReader();
   const decoder = new TextDecoder("utf-8", { ignoreBOM: true });
-  let buffer = new Uint8Array(512), length = 0, eventBytes = 0;
-  let first = true, afterCR = false, ended = false, event = "", data: string[] = [];
+  let buffer = new Uint8Array(512),
+    length = 0,
+    eventBytes = 0;
+  let first = true,
+    afterCR = false,
+    ended = false,
+    event = "",
+    data: string[] = [];
 
   function finishLine() {
     let line = decoder.decode(buffer.subarray(0, length));
-    if (first) { line = line.replace(/^\uFEFF/, ""); first = false; }
+    if (first) {
+      line = line.replace(/^\uFEFF/, "");
+      first = false;
+    }
     length = 0;
     if (!line) {
       if (event === "state" && data.length) {
-        const state = JSON.parse(data.join("\n")) as { "@type"?: string; changed?: Record<string, { Email?: unknown }> };
+        const state = JSON.parse(data.join("\n")) as {
+          "@type"?: string;
+          changed?: Record<string, { Email?: unknown }>;
+        };
         if (state?.["@type"] === "StateChange" && typeof state.changed?.[accountId]?.Email === "string") changed();
       }
       event = "";

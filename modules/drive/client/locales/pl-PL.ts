@@ -4,7 +4,8 @@ export default {
   "drive.approvals.category": "Kategoria biznesowa",
   "drive.approvals.unclassified": "Bez kategorii",
   "drive.approvals.categoryLabel": "Kategoria biznesowa · {name}",
-  "drive.approvals.categoriesUnavailable": "Nie udało się wczytać kategorii. Możesz poprosić o zatwierdzenie bez kategorii.",
+  "drive.approvals.categoriesUnavailable":
+    "Nie udało się wczytać kategorii. Możesz poprosić o zatwierdzenie bez kategorii.",
   "drive.review.fitContent": "Dopasuj do zawartości",
   "drive.review.nextSlide": "Następny slajd",
   "drive.review.previousSlide": "Poprzedni slajd",
@@ -42,7 +43,8 @@ export default {
   "drive.setup.samplesCreate": "Utwórz pliki przykładowe",
   "drive.setup.samplesCreating": "Tworzenie plików…",
   "drive.setup.sampleGuide": "Dokument wprowadzający",
-  "drive.setup.sampleSnapshot": "To migawka listy kontrolnej. Przy zapisywaniu zmian serwer nie może sprawdzić, kto może ją wyświetlać.",
+  "drive.setup.sampleSnapshot":
+    "To migawka listy kontrolnej. Przy zapisywaniu zmian serwer nie może sprawdzić, kto może ją wyświetlać.",
   "drive.setup.samplePaused": "Automatyczne aktualizacje tej listy są wstrzymane.",
   "drive.setup.sampleAdminSteps": "Zobacz bieżące kroki w panelu administratora",
   "drive.setup.sampleChecklist": "Arkusz z listą kontrolną konfiguracji",
@@ -51,7 +53,8 @@ export default {
   "drive.setup.sampleRemoveError": "Nie udało się usunąć przykładów. Spróbuj ponownie.",
   "drive.setup.sampleReadError": "Nie udało się wczytać przykładowych plików.",
   "drive.setup.sampleCreateError": "Nie udało się utworzyć przykładowych plików. Spróbuj ponownie.",
-  "drive.aProjectKeepsTheFilesOf": "Dysk współdzielony przechowuje pliki organizacji razem, osobno od sekcji „Moje pliki”.",
+  "drive.aProjectKeepsTheFilesOf":
+    "Dysk współdzielony przechowuje pliki organizacji razem, osobno od sekcji „Moje pliki”.",
   "drive.aProjectStaysAtTheTop": "Dysk współdzielony pozostaje na najwyższym poziomie.",
   "drive.actions": "Działania",
   "drive.actionsFor": "Działania dla „{name}”",
@@ -69,7 +72,8 @@ export default {
   "drive.adminFiles.choosePerson": "Wybierz osobę",
   "drive.adminFiles.created": "Data utworzenia",
   "drive.adminFiles.details": "Informacje o pliku",
-  "drive.adminFiles.detailsLead": "Tu zobaczysz informacje o pliku i osobach z dostępem. Zawartość pozostaje ukryta, a zarządzanie plikiem nie daje do niej dostępu.",
+  "drive.adminFiles.detailsLead":
+    "Tu zobaczysz informacje o pliku i osobach z dostępem. Zawartość pozostaje ukryta, a zarządzanie plikiem nie daje do niej dostępu.",
   "drive.adminFiles.everyone": "Wszyscy w organizacji",
   "drive.adminFiles.excludedBy.drive": "niedozwolone na dysku współdzielonym",
   "drive.adminFiles.excludedBy.folder": "niedozwolone w folderze",
@@ -81,7 +85,8 @@ export default {
   "drive.adminFiles.from.policy": "Zasady organizacji",
   "drive.adminFiles.fromFolder": "Folder nadrzędny",
   "drive.adminFiles.inTrash": "W koszu",
-  "drive.adminFiles.lead": "Znajdź dowolny plik, folder lub dysk współdzielony organizacji niezależnie od właściciela. Bez otwierania elementu możesz sprawdzić, kto ma dostęp, przeglądać, zmieniać i blokować ustawienia, odbierać dostęp oraz przenosić własność. Wyświetlenia i zmiany są rejestrowane w dzienniku audytu.",
+  "drive.adminFiles.lead":
+    "Znajdź dowolny plik, folder lub dysk współdzielony organizacji niezależnie od właściciela. Bez otwierania elementu możesz sprawdzić, kto ma dostęp, przeglądać, zmieniać i blokować ustawienia, odbierać dostęp oraz przenosić własność. Wyświetlenia i zmiany są rejestrowane w dzienniku audytu.",
   "drive.adminFiles.location": "Lokalizacja",
   "drive.adminFiles.lock": "Zablokuj",
   "drive.adminFiles.lockName": "Zablokuj „{setting}”",
@@ -118,7 +123,8 @@ export default {
   "drive.adminFiles.top": "Na najwyższym poziomie plików właściciela",
   "drive.adminFiles.transfer": "Przenieś własność",
   "drive.adminFiles.transferButton": "Przenieś",
-  "drive.adminFiles.transferLead": "Dla plików, których właściciel odszedł lub jest nieosiągalny. Plik przechodzi na nowego właściciela. Poprzedni może go edytować, dopóki należy do organizacji. Właściciele elementów w folderze się nie zmienią.",
+  "drive.adminFiles.transferLead":
+    "Dla plików, których właściciel odszedł lub jest nieosiągalny. Plik przechodzi na nowego właściciela. Poprzedni może go edytować, dopóki należy do organizacji. Właściciele elementów w folderze się nie zmienią.",
   "drive.adminFiles.type": "Typ",
   "drive.adminFiles.unlock": "Odblokuj",
   "drive.adminFiles.value": "Dozwolone dla",
@@ -160,9 +166,11 @@ export default {
   "drive.filterDrivesByName": "Filtruj według nazwy",
   "drive.fileUpload": "Prześlij plik",
   "drive.fileUploaded": "Przesłano plik",
-  "drive.filesAreStoredInThisBrowser": "Pliki są przechowywane w tej przeglądarce. Limit zależy od miejsca przydzielonego tej witrynie przez przeglądarkę.",
+  "drive.filesAreStoredInThisBrowser":
+    "Pliki są przechowywane w tej przeglądarce. Limit zależy od miejsca przydzielonego tej witrynie przez przeglądarkę.",
   "drive.filesOthersShareAppearHere": "Tutaj pojawią się pliki i foldery udostępnione Ci przez inne osoby.",
-  "drive.filesUploaded": "{count, plural, one {Przesłano # plik} few {Przesłano # pliki} many {Przesłano # plików} other {Przesłano # pliku}}",
+  "drive.filesUploaded":
+    "{count, plural, one {Przesłano # plik} few {Przesłano # pliki} many {Przesłano # plików} other {Przesłano # pliku}}",
   "drive.folder": "Folder",
   "drive.folderCreated": "Utworzono folder",
   "drive.folderInformation": "Informacje o folderze",
@@ -172,11 +180,16 @@ export default {
   "drive.gridLayout": "Widok siatki",
   "drive.quickGuide": "Krótki przewodnik po Dysku",
   "drive.help": "Pomoc",
-  "drive.itemsDeletedForever": "{count, plural, one {Usunięto na zawsze # element} few {Usunięto na zawsze # elementy} many {Usunięto na zawsze # elementów} other {Usunięto na zawsze # elementu}}",
-  "drive.itemsMoved": "{count, plural, one {Przeniesiono # element} few {Przeniesiono # elementy} many {Przeniesiono # elementów} other {Przeniesiono # elementu}}",
-  "drive.itemsMovedToTheTrashAppear": "Elementy przeniesione do kosza są tutaj widoczne, dopóki nie usuniesz ich na zawsze.",
-  "drive.itemsMovedToTrash": "{count, plural, one {Przeniesiono # element do kosza} few {Przeniesiono # elementy do kosza} many {Przeniesiono # elementów do kosza} other {Przeniesiono # elementu do kosza}}",
-  "drive.itemsRestored": "{count, plural, one {Przywrócono # element} few {Przywrócono # elementy} many {Przywrócono # elementów} other {Przywrócono # elementu}}",
+  "drive.itemsDeletedForever":
+    "{count, plural, one {Usunięto na zawsze # element} few {Usunięto na zawsze # elementy} many {Usunięto na zawsze # elementów} other {Usunięto na zawsze # elementu}}",
+  "drive.itemsMoved":
+    "{count, plural, one {Przeniesiono # element} few {Przeniesiono # elementy} many {Przeniesiono # elementów} other {Przeniesiono # elementu}}",
+  "drive.itemsMovedToTheTrashAppear":
+    "Elementy przeniesione do kosza są tutaj widoczne, dopóki nie usuniesz ich na zawsze.",
+  "drive.itemsMovedToTrash":
+    "{count, plural, one {Przeniesiono # element do kosza} few {Przeniesiono # elementy do kosza} many {Przeniesiono # elementów do kosza} other {Przeniesiono # elementu do kosza}}",
+  "drive.itemsRestored":
+    "{count, plural, one {Przywrócono # element} few {Przywrócono # elementy} many {Przywrócono # elementów} other {Przywrócono # elementu}}",
   "drive.itemsStayInTheTrashUntil": "Elementy pozostają w koszu, dopóki nie usuniesz ich na zawsze.",
   "drive.last30Days": "Ostatnie 30 dni",
   "drive.last7Days": "Ostatnie 7 dni",
@@ -238,21 +251,24 @@ export default {
   "drive.settings": "Ustawienia",
   "drive.share": "Udostępnij",
   "drive.askAccess.title": "Poproś o dostęp",
-  "drive.askAccess.hint": "Jeśli plik nie został Ci udostępniony, możesz poprosić o dostęp osoby z prawem do udostępniania.",
+  "drive.askAccess.hint":
+    "Jeśli plik nie został Ci udostępniony, możesz poprosić o dostęp osoby z prawem do udostępniania.",
   "drive.askAccess.role": "Dostęp",
   "drive.askAccess.role.viewer": "Wyświetlanie",
   "drive.askAccess.role.commenter": "Komentowanie",
   "drive.askAccess.role.editor": "Edytuj",
   "drive.askAccess.message": "Wiadomość (opcjonalna)",
   "drive.askAccess.ask": "Poproś o dostęp",
-  "drive.askAccess.asked": "Wysłano prośbę. Otrzymasz powiadomienie, gdy osoba z prawem udostępniania pliku podejmie decyzję.",
+  "drive.askAccess.asked":
+    "Wysłano prośbę. Otrzymasz powiadomienie, gdy osoba z prawem udostępniania pliku podejmie decyzję.",
   "drive.askAccess.follow": "Wyświetl prośbę",
   "drive.askAccess.quorumProgress": "Zatwierdziło {approved} z {required} osób",
   "drive.askAccess.approvedBy": "Zatwierdzone przez",
   "drive.askAccess.nothing": "Nie ma tu pliku, do którego można poprosić o dostęp.",
   "drive.askAccess.already": "Masz już dostęp. Odśwież stronę, aby otworzyć plik.",
   "drive.askAccess.failed": "Nie udało się wysłać prośby. Spróbuj ponownie.",
-  "drive.sharingNeedsTheServer": "Udostępnianie wymaga serwera obszaru roboczego. Tylko Ty masz dostęp do plików zapisanych w tej przeglądarce.",
+  "drive.sharingNeedsTheServer":
+    "Udostępnianie wymaga serwera obszaru roboczego. Tylko Ty masz dostęp do plików zapisanych w tej przeglądarce.",
   "drive.notificationSettings": "Ustawienia powiadomień",
   "drive.notificationSettingsSaved": "Zapisano ustawienia powiadomień",
   "drive.someoneElse": "Ktoś inny",
@@ -323,7 +339,8 @@ export default {
   "drive.protected": "Chroniony. Otwiera się tylko w zatwierdzonej przeglądarce",
   "drive.askForThisBrowser": "Poproś o otwarcie w tej przeglądarce",
   "drive.protected.title": "Chronione pliki",
-  "drive.protected.lead": "Zawartość chronionych dysków współdzielonych, folderów i plików można otwierać tylko w przeglądarkach zatwierdzonych przez uprawnioną osobę. Klucz bezpieczeństwa lub blokada urządzenia podlegają okresowej weryfikacji. Aplikacje, agenci i wiersz poleceń nie mają dostępu do treści. Nazwy pozostają na listach.",
+  "drive.protected.lead":
+    "Zawartość chronionych dysków współdzielonych, folderów i plików można otwierać tylko w przeglądarkach zatwierdzonych przez uprawnioną osobę. Klucz bezpieczeństwa lub blokada urządzenia podlegają okresowej weryfikacji. Aplikacje, agenci i wiersz poleceń nie mają dostępu do treści. Nazwy pozostają na listach.",
   "drive.protected.places": "Chronione lokalizacje",
   "drive.protected.place": "Dysk współdzielony, folder lub arkusz",
   "drive.protected.choose": "Wybierz…",
@@ -388,7 +405,8 @@ export default {
   "drive.labels.fieldType.date": "Data",
   "drive.labels.fieldType.boolean": "Tak / Nie",
   "drive.labels.admin.title": "Etykiety klasyfikacji",
-  "drive.labels.admin.lead": "Zdefiniuj etykiety i pola z określonym typem, które członkowie organizacji mogą przypisywać do plików na Dysku i wykorzystywać do filtrowania.",
+  "drive.labels.admin.lead":
+    "Zdefiniuj etykiety i pola z określonym typem, które członkowie organizacji mogą przypisywać do plików na Dysku i wykorzystywać do filtrowania.",
   "drive.labels.admin.createHeading": "Nowa etykieta klasyfikacji",
   "drive.labels.admin.editHeading": "Edytuj etykietę klasyfikacji",
   "drive.labels.admin.name": "Nazwa etykiety",
@@ -433,7 +451,8 @@ export default {
   "drive.storage.appMail": "Poczta: {size}",
   "drive.storage.appChat": "Czat: {size}",
   "drive.storage.appMeet": "Spotkania: {size}",
-  "drive.storage.poolSummary": "Wspólne miejsce organizacji: wykorzystano {used} z {total} na {seats} stanowiskach z licencją.",
+  "drive.storage.poolSummary":
+    "Wspólne miejsce organizacji: wykorzystano {used} z {total} na {seats} stanowiskach z licencją.",
   "drive.teamDrives.storageSummary": "Wykorzystano {used} · Elementy: {items}",
   "drive.teamDrives.storageWithLimit": "Wykorzystano {used} z {limit} · Elementy: {items}",
   "drive.teamDrives.storageAndLimits": "Miejsce na dane i limity",
@@ -465,7 +484,8 @@ export default {
   "drive.space.nothing": "Nie zwolniono miejsca. Plik używa teraz wszystkich obrazów.",
   "drive.space.confirmTitle": "Zwolnić {size}?",
   "drive.space.confirmCurrent": "Bieżąca zawartość pozostanie bez zmian.",
-  "drive.space.confirmVersions": "W starszych wersjach te obrazy będą widoczne jako usunięte, nawet po przywróceniu wersji, cofnięciu usunięcia lub wklejeniu wcześniej wyciętego obrazu.",
+  "drive.space.confirmVersions":
+    "W starszych wersjach te obrazy będą widoczne jako usunięte, nawet po przywróceniu wersji, cofnięciu usunięcia lub wklejeniu wcześniej wyciętego obrazu.",
   "drive.space.confirmForGood": "Tej czynności nie można cofnąć.",
   "drive.approvals.heading": "Zatwierdzenia i historia wersji",
   "drive.approvals.requestAction": "Poproś o zatwierdzenie",
@@ -531,7 +551,8 @@ export default {
   "drive.approvals.noManager": "Twoje konto nie ma aktywnego przełożonego. Wybierz inną osobę zatwierdzającą.",
   "drive.approvals.noHead": "Żaden kierownik działu nie może zatwierdzić tej prośby. Wybierz inną osobę.",
   "drive.approvals.emptyGroup": "W tej grupie nie ma osób uprawnionych do zatwierdzania. Wybierz inną grupę.",
-  "drive.approvals.memberEmail": "Ten adres należy do członka. Wybierz „Osoba” i wyszukaj po nazwie lub adresie e-mail.",
+  "drive.approvals.memberEmail":
+    "Ten adres należy do członka. Wybierz „Osoba” i wyszukaj po nazwie lub adresie e-mail.",
   "drive.approvals.errorSelectGroup": "Wybierz grupę do dodania.",
   "drive.approvals.errorExternalEmail": "Wpisz adres e-mail zewnętrznego zatwierdzającego.",
   "drive.approvals.errorNoApprovers": "Przed wysłaniem dodaj co najmniej jedną osobę zatwierdzającą.",
@@ -578,7 +599,8 @@ export default {
   "drive.teamDrives.governance.addApproverPlaceholder": "Wyszukaj osoby do dodania jako zatwierdzających…",
   "drive.teamDrives.governance.removeApprover": "Usuń {name} z listy zatwierdzających",
   "drive.teamDrives.governance.requiredApprovals": "Wymagane zatwierdzenia (N)",
-  "drive.teamDrives.governance.accessQuorumHint": "Dostęp zostanie nadany po zatwierdzeniu przez {count, plural, one {# uprawnioną osobę} other {# różnych uprawnionych osób}}.",
+  "drive.teamDrives.governance.accessQuorumHint":
+    "Dostęp zostanie nadany po zatwierdzeniu przez {count, plural, one {# uprawnioną osobę} other {# różnych uprawnionych osób}}.",
   "drive.teamDrives.governance.allowCrossDepartment": "Zezwól na prośby o dostęp między działami",
   "drive.teamDrives.governance.allowCrossOrganization": "Zezwól na prośby o dostęp między organizacjami",
   "drive.teamDrives.governance.crossOrgGuestsHint": "Włącz też opcję „Zezwól na gości organizacji”.",
@@ -586,7 +608,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "Zezwól członkom na przesyłanie wersji roboczych do publikacji",
   "drive.teamDrives.governance.publishApproverSource": "Źródło osób zatwierdzających publikację",
   "drive.teamDrives.governance.publishRequiredApprovals": "Wymagane zatwierdzenia publikacji (N)",
-  "drive.teamDrives.governance.publishQuorumHint": "Pliki zostaną opublikowane na tym dysku współdzielonym po zatwierdzeniu przez {count, plural, one {# uprawnioną osobę} other {# różnych uprawnionych osób}}.",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "Pliki zostaną opublikowane na tym dysku współdzielonym po zatwierdzeniu przez {count, plural, one {# uprawnioną osobę} other {# różnych uprawnionych osób}}.",
   "drive.teamDrives.governance.defaultLabel": "Domyślna etykieta klasyfikacji",
   "drive.teamDrives.governance.defaultLabelNone": "Brak",
   "drive.teamDrives.governance.lockOnPublish": "Automatycznie blokuj opublikowane pliki w trybie tylko do odczytu",
@@ -598,7 +621,8 @@ export default {
   "drive.publish.empty": "Żaden dysk współdzielony nie przyjmuje teraz zgłoszeń do kontrolowanej publikacji.",
   "drive.publish.targetDrive": "Docelowy dysk współdzielony",
   "drive.publish.selectDrivePlaceholder": "Wybierz dysk współdzielony…",
-  "drive.publish.requiredApprovals": "Przed publikacją wymagane jest zatwierdzenie przez {count, plural, one {# osobę} other {# różnych osób}}.",
+  "drive.publish.requiredApprovals":
+    "Przed publikacją wymagane jest zatwierdzenie przez {count, plural, one {# osobę} other {# różnych osób}}.",
   "drive.publish.autoLockOn": "Opublikowane pliki są automatycznie blokowane w trybie tylko do odczytu.",
   "drive.publish.autoLockOff": "Opublikowane pliki można nadal edytować zgodnie z uprawnieniami dysku.",
   "drive.publish.notEnabledHint": "Kontrolowane publikowanie jest wyłączone w ustawieniach zarządzania tym dyskiem.",
@@ -615,7 +639,8 @@ export default {
   "drive.aiDisclosure.containsAi": "Zawiera treści wygenerowane przez AI",
   "drive.aiDisclosure.means": "Plik zawiera metadane C2PA lub GB 45438 o pochodzeniu treści wygenerowanych przez AI.",
   "drive.preview.originalBadge": "{format} · Oryginał · Tylko do odczytu",
-  "drive.preview.originalTooltip": "Podgląd oryginału tylko do odczytu. Edycja tworzy osobną kopię do współpracy bez zmiany oryginału.",
+  "drive.preview.originalTooltip":
+    "Podgląd oryginału tylko do odczytu. Edycja tworzy osobną kopię do współpracy bez zmiany oryginału.",
   "drive.preview.edit": "Edytuj",
   "drive.preview.editWithApp": "Edytuj w {app}",
   "drive.preview.editOptions": "Więcej aplikacji do edycji",
@@ -626,7 +651,8 @@ export default {
   "drive.preview.openOriginal": "Podgląd oryginału (tylko do odczytu)",
   "drive.preview.editAsCopy": "Edytuj w {app} (utwórz kopię)",
   "drive.copyDialog.title": "Utworzyć kopię do edycji?",
-  "drive.copyDialog.body": "Oryginalny plik „{name}” nie zmieni się. Kopia do edycji otworzy się w aplikacji {app} w nowej karcie.",
+  "drive.copyDialog.body":
+    "Oryginalny plik „{name}” nie zmieni się. Kopia do edycji otworzy się w aplikacji {app} w nowej karcie.",
   "drive.copyDialog.nameLabel": "Nazwa kopii",
   "drive.copyDialog.appLabel": "Otwórz za pomocą",
   "drive.copyDialog.confirm": "Utwórz kopię i edytuj",
@@ -707,14 +733,17 @@ export default {
   "drive.desk.sample.launch": "Prezentacja na premierę",
   "drive.desk.sample.person": "Mei Tan",
   "drive.desk.sample.report": "Raport z testu obciążeniowego",
-  "drive.desk.sample.reportText": "Stabilnie 1240 żądań na sekundę, o 18% więcej niż w poprzedniej wersji.\nWynik\nMożna udostępniać zgodnie z planem. W szczycie w użyciu było 81% połączeń.",
+  "drive.desk.sample.reportText":
+    "Stabilnie 1240 żądań na sekundę, o 18% więcej niż w poprzedniej wersji.\nWynik\nMożna udostępniać zgodnie z planem. W szczycie w użyciu było 81% połączeń.",
   "drive.desk.sample.scope": "Zakres wydania",
-  "drive.desk.sample.scopeText": "To wydanie zawiera trzy rzeczy. Reszta przechodzi na styczeń.\nCo wchodzi\nPłatność: wszystkie trzy sposoby płacenia działają, brakuje tylko tekstów na stronie zwrotów.\nStrona główna: tytuł ustalony, obraz czeka na projekt.\nPamięć offline: przy słabej sieci otwiera się w 1,1 sekundy zamiast 4,2.",
+  "drive.desk.sample.scopeText":
+    "To wydanie zawiera trzy rzeczy. Reszta przechodzi na styczeń.\nCo wchodzi\nPłatność: wszystkie trzy sposoby płacenia działają, brakuje tylko tekstów na stronie zwrotów.\nStrona główna: tytuł ustalony, obraz czeka na projekt.\nPamięć offline: przy słabej sieci otwiera się w 1,1 sekundy zamiast 4,2.",
   "drive.desk.sample.suppliers": "Dostawcy",
   "drive.desk.sample.walk": "Przegląd strony głównej",
   "drive.desk.star": "Oznacz {name} gwiazdką",
   "drive.desk.unstar": "Usuń gwiazdkę: {name}",
-  "drive.widget.recent.description": "Plik do kontynuowania lub ostatnio używane jako strony, które można otworzyć, oznaczyć gwiazdką i przemianować.",
+  "drive.widget.recent.description":
+    "Plik do kontynuowania lub ostatnio używane jako strony, które można otworzyć, oznaczyć gwiazdką i przemianować.",
   "drive.widget.recent.label": "Ostatnie pliki",
   "drive.public.readOnly": "Widok tekstu publicznego · Tylko do odczytu",
   "drive.public.limited": "Zbyt wiele prób. Spróbuj ponownie później.",
@@ -728,5 +757,5 @@ export default {
   "drive.adminFiles.setting.download": "Pobieranie",
   "drive.adminFiles.setting.export": "Eksportowanie",
   "drive.adminFiles.setting.print": "Drukowanie",
-  "drive.adminFiles.setting.duplicate": "Tworzenie kopii"
+  "drive.adminFiles.setting.duplicate": "Tworzenie kopii",
 };

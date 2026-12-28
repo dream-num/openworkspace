@@ -2,12 +2,20 @@ import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { trashedIds } from "@open-workspace/core/files";
 import {
-  DEFAULT_STORAGE_PER_SEAT_BYTES, driveStorageSummaryCapability, emptyAppBreakdown, storageAlertLevel, storagePercent,
-  type PersonalStorageSummary, type StorageCleanupItem,
+  DEFAULT_STORAGE_PER_SEAT_BYTES,
+  driveStorageSummaryCapability,
+  emptyAppBreakdown,
+  storageAlertLevel,
+  storagePercent,
 } from "@open-workspace/core/storage-quota";
+import type { PersonalStorageSummary, StorageCleanupItem } from "@open-workspace/core/storage-quota";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Caller } from "@open-workspace/server-core/documents";
-import type { StorageDriveContribution, StorageQuotaPort, StorageUsageContributor } from "@open-workspace/server-core/storage-quota";
+import type {
+  StorageDriveContribution,
+  StorageQuotaPort,
+  StorageUsageContributor,
+} from "@open-workspace/server-core/storage-quota";
 import { driveIdOf } from "./access.ts";
 import type { FilesRepository } from "./repository.ts";
 
@@ -25,7 +33,11 @@ import type { FilesRepository } from "./repository.ts";
  * what is stored, and the parts it owns beside it in full (OD1). The usage report, the check of a move across a quota
  * boundary and a shared drive's own report all count by this, so that none of them says less than another.
  */
-export function countedBytes(file: { id: string; size?: number }, contentSizes: Record<string, number>, partSizes: Record<string, number>): number {
+export function countedBytes(
+  file: { id: string; size?: number },
+  contentSizes: Record<string, number>,
+  partSizes: Record<string, number>,
+): number {
   return Math.max(0, Math.round(Math.max(file.size ?? 0, contentSizes[file.id] ?? 0) + (partSizes[file.id] ?? 0)));
 }
 
@@ -38,7 +50,9 @@ export function driveStorageContributor(repository: FilesRepository): StorageUsa
         repository.catalog(workspace),
         repository.teamDrives(workspace, ""),
         repository.contentSizes ? repository.contentSizes(workspace) : Promise.resolve({} as Record<string, number>),
-        repository.draftSizes ? repository.draftSizes(workspace) : Promise.resolve({ count: 0, totalBytes: 0, byUser: {} as Record<string, number> }),
+        repository.draftSizes
+          ? repository.draftSizes(workspace)
+          : Promise.resolve({ count: 0, totalBytes: 0, byUser: {} as Record<string, number> }),
         repository.partSizes ? repository.partSizes(workspace) : Promise.resolve({} as Record<string, number>),
       ]);
 
@@ -58,7 +72,7 @@ export function driveStorageContributor(repository: FilesRepository): StorageUsa
 
       // Share this snapshot only within one quota measurement. Rebuilding the
       // entire catalog index for each private file stalls every other request.
-      const byId = new Map(catalog.map(file => [file.id, file]));
+      const byId = new Map(catalog.map((file) => [file.id, file]));
       const trash = trashedIds(catalog);
       for (const file of catalog) {
         if (file.kind === "folder" || file.kind === "project") continue;
@@ -70,12 +84,14 @@ export function driveStorageContributor(repository: FilesRepository): StorageUsa
 
         totalBytes += size;
         if (driveId) {
-          const entry = byDrive[driveId] ?? (byDrive[driveId] = {
-            name: byId.get(driveId)?.name ?? driveId,
-            bytes: 0,
-            fileCount: 0,
-            trashedBytes: 0,
-          });
+          const entry =
+            byDrive[driveId] ??
+            (byDrive[driveId] = {
+              name: byId.get(driveId)?.name ?? driveId,
+              bytes: 0,
+              fileCount: 0,
+              trashedBytes: 0,
+            });
           entry.bytes += size;
           entry.fileCount += 1;
           if (trashed) entry.trashedBytes += size;
@@ -139,7 +155,10 @@ export type DriveQuotaCheck = (
   operation?: "write" | "upload" | "copy" | "move",
 ) => Promise<void>;
 
-export function createDriveQuotaCheck(storageQuota: StorageQuotaPort | undefined, repository: FilesRepository): DriveQuotaCheck {
+export function createDriveQuotaCheck(
+  storageQuota: StorageQuotaPort | undefined,
+  repository: FilesRepository,
+): DriveQuotaCheck {
   return async (caller, target, deltaBytes, operation = "write") => {
     if (!storageQuota) return;
     if (Number.isFinite(deltaBytes) && deltaBytes <= 0) return;
@@ -171,7 +190,10 @@ export function createDriveQuotaCheck(storageQuota: StorageQuotaPort | undefined
   };
 }
 
-export function driveStorageSummaryCap(storageQuota: StorageQuotaPort | undefined, repository: FilesRepository): Capability {
+export function driveStorageSummaryCap(
+  storageQuota: StorageQuotaPort | undefined,
+  repository: FilesRepository,
+): Capability {
   const fallbackContributor = driveStorageContributor(repository);
   return {
     definition: driveStorageSummaryCapability,

@@ -14,23 +14,24 @@ import {
   isInFlightGrade,
   OUTCOMES_STAGES_EVENTS,
   outsideGradedOutcomeSchema,
-  type AttributedBusinessOutcomeLabel,
-  type GradedOutcomeState,
-  type GradedOutcomeSummary,
-  type OutsideGradedOutcomeRecord,
 } from "@open-workspace/core/outcomes-stages";
-import { externalRecordSchema, type ExternalRecordReference } from "@open-workspace/core/resource";
+import type {
+  AttributedBusinessOutcomeLabel,
+  GradedOutcomeState,
+  GradedOutcomeSummary,
+  OutsideGradedOutcomeRecord,
+} from "@open-workspace/core/outcomes-stages";
+import { externalRecordSchema } from "@open-workspace/core/resource";
+import type { ExternalRecordReference } from "@open-workspace/core/resource";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import {
-  memoryCrossSystemOutcomes,
-  type CrossSystemOutcomesRepository,
-  type OutcomeLabelsPort,
-} from "@open-workspace/server-core/outcomes-stages";
-import { getMinimumGroupSize, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
+import { memoryCrossSystemOutcomes } from "@open-workspace/server-core/outcomes-stages";
+import type { CrossSystemOutcomesRepository, OutcomeLabelsPort } from "@open-workspace/server-core/outcomes-stages";
+import { getMinimumGroupSize } from "@open-workspace/server-core/privacy";
+import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
+import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { AutomationRepository } from "./repository.ts";
 import { departmentSubtreeIds, evaluateDepartmentPrivacy } from "./stage-metrics.ts";
 
@@ -63,11 +64,22 @@ export const gradedOutcomesEvents: readonly EventDefinition[] = [
     type: OUTCOMES_STAGES_EVENTS.outcomeGraded,
     version: 1,
     resource: "automation.connection",
-    description: "An outside system write progressed to a graded Y.3 outcome state (sent, accepted, stored, completed_in_business_terms, or isolated unknown).",
+    description:
+      "An outside system write progressed to a graded Y.3 outcome state (sent, accepted, stored, completed_in_business_terms, or isolated unknown).",
     data: {
       type: "object",
       additionalProperties: false,
-      required: ["id", "correlationId", "connectionId", "operationId", "confirmationMethod", "gradedOutcome", "validFrom", "recordedAt", "excludedFromLearning"],
+      required: [
+        "id",
+        "correlationId",
+        "connectionId",
+        "operationId",
+        "confirmationMethod",
+        "gradedOutcome",
+        "validFrom",
+        "recordedAt",
+        "excludedFromLearning",
+      ],
       properties: {
         id: nonempty,
         correlationId: nonempty,
@@ -174,7 +186,8 @@ function emptyOutcomeSummary(workspaceId: string): GradedOutcomeSummary {
 
 export function createGradedOutcomesService(options: GradedOutcomesServiceOptions) {
   const repository = options.repository ?? memoryCrossSystemOutcomes();
-  const { automationRepository, events, adminPrivileges, decisions, minimumGroupSize, memberships, outcomeLabels } = options;
+  const { automationRepository, events, adminPrivileges, decisions, minimumGroupSize, memberships, outcomeLabels } =
+    options;
   const now = options.now ?? Date.now;
 
   async function hasOrgPrivilege(context: ExecutionContext, privileges: readonly string[]): Promise<boolean> {
@@ -212,11 +225,13 @@ export function createGradedOutcomesService(options: GradedOutcomesServiceOption
     }
     if (mode === "edit" && context.actor.kind !== "system") {
       const uid = context.actor.id;
-      const canEdit = decision.ownerId === uid
-        || decision.deciderIds.includes(uid)
-        || decision.consultedIds.includes(uid);
+      const canEdit =
+        decision.ownerId === uid || decision.deciderIds.includes(uid) || decision.consultedIds.includes(uid);
       if (!canEdit) {
-        throw new WorkspaceError("forbidden", "You do not have permission to record outside outcomes on this decision.");
+        throw new WorkspaceError(
+          "forbidden",
+          "You do not have permission to record outside outcomes on this decision.",
+        );
       }
     }
   }
@@ -323,7 +338,10 @@ export function createGradedOutcomesService(options: GradedOutcomesServiceOption
       if (input.id?.trim()) {
         const existing = await store.getGradedOutcome(context.workspace, recordId);
         if (existing) {
-          throw new WorkspaceError("conflict", `Graded outcome "${recordId}" already exists and cannot be overwritten.`);
+          throw new WorkspaceError(
+            "conflict",
+            `Graded outcome "${recordId}" already exists and cannot be overwritten.`,
+          );
         }
       }
       if (!isOpsAdmin) {
@@ -342,11 +360,7 @@ export function createGradedOutcomesService(options: GradedOutcomesServiceOption
           );
         }
       }
-      await store.supersedeGradedOutcomes(
-        context.workspace,
-        { correlationId, connectionId, operationId },
-        recordedAt,
-      );
+      await store.supersedeGradedOutcomes(context.workspace, { correlationId, connectionId, operationId }, recordedAt);
       await store.putGradedOutcome(record);
     });
 
@@ -365,21 +379,26 @@ export function createGradedOutcomesService(options: GradedOutcomesServiceOption
       }
     }
 
-    await events.publish(context, OUTCOMES_STAGES_EVENTS.outcomeGraded, {
-      id: record.id,
-      correlationId: record.correlationId,
-      ...(record.decisionId ? { decisionId: record.decisionId } : {}),
-      connectionId: record.connectionId,
-      operationId: record.operationId,
-      confirmationMethod: record.confirmationMethod,
-      gradedOutcome: record.gradedOutcome,
-      ...(record.aiOutputId ? { aiOutputId: record.aiOutputId } : {}),
-      ...(record.taskId ? { taskId: record.taskId } : {}),
-      validFrom: record.validFrom,
-      recordedAt: record.recordedAt,
-      excludedFromLearning,
-      attributedAsHighestWeightLabel: Boolean(labelAttribution?.attributed),
-    }, { subject: record.id });
+    await events.publish(
+      context,
+      OUTCOMES_STAGES_EVENTS.outcomeGraded,
+      {
+        id: record.id,
+        correlationId: record.correlationId,
+        ...(record.decisionId ? { decisionId: record.decisionId } : {}),
+        connectionId: record.connectionId,
+        operationId: record.operationId,
+        confirmationMethod: record.confirmationMethod,
+        gradedOutcome: record.gradedOutcome,
+        ...(record.aiOutputId ? { aiOutputId: record.aiOutputId } : {}),
+        ...(record.taskId ? { taskId: record.taskId } : {}),
+        validFrom: record.validFrom,
+        recordedAt: record.recordedAt,
+        excludedFromLearning,
+        attributedAsHighestWeightLabel: Boolean(labelAttribution?.attributed),
+      },
+      { subject: record.id },
+    );
 
     return {
       outcome: record,
@@ -448,9 +467,10 @@ export function createGradedOutcomesService(options: GradedOutcomesServiceOption
         if (headcount < minGroupSize || privacy.suppressedDeptIds.has(departmentId)) {
           return emptyOutcomeSummary(context.workspace);
         }
-        deptSubtree = privacy.departments.length > 0
-          ? departmentSubtreeIds(privacy.departments, departmentId)
-          : new Set([departmentId]);
+        deptSubtree =
+          privacy.departments.length > 0
+            ? departmentSubtreeIds(privacy.departments, departmentId)
+            : new Set([departmentId]);
       } else if (privacy.hasOrgMembers && privacy.orgPool.size < minGroupSize) {
         return emptyOutcomeSummary(context.workspace);
       }
@@ -524,9 +544,8 @@ export function createGradedOutcomesService(options: GradedOutcomesServiceOption
       unknownRate: totalOutcomes > 0 ? Number((unknownCount / totalOutcomes).toFixed(4)) : 0,
       knownOutcomesCount,
       successRate: knownOutcomesCount > 0 ? Number((succeededCount / knownOutcomesCount).toFixed(4)) : null,
-      businessCompletionRate: knownOutcomesCount > 0
-        ? Number((byGrade.completed_in_business_terms / knownOutcomesCount).toFixed(4))
-        : null,
+      businessCompletionRate:
+        knownOutcomesCount > 0 ? Number((byGrade.completed_in_business_terms / knownOutcomesCount).toFixed(4)) : null,
       excludedFromLearningCount: unknownCount,
     };
   }
@@ -575,7 +594,7 @@ export function createGradedOutcomesService(options: GradedOutcomesServiceOption
     },
   };
 
-  const define = <Input,>(
+  const define = <Input>(
     definition: CapabilityDefinition,
     run: (input: Input, context: ExecutionContext) => unknown,
   ): Capability => ({
@@ -588,118 +607,155 @@ export function createGradedOutcomesService(options: GradedOutcomesServiceOption
   });
 
   const capabilities: Capability[] = [
-    define<RecordGradedOutcomeInput>({
-      id: AUTOMATION_OUTCOME_CAPABILITIES.record,
-      version: 1,
-      module: "automation",
-      kind: "command",
-      effect: "write",
-      execution: "inline",
-      idempotent: false,
-      openWorld: false,
-      channels: [...allChannels],
-      requires: { scopes: ["write"] },
-      acts: [{ act: "edit", resource: "automation.connection" }],
-      description: "Records or advances an outside system write's Y.3 graded outcome (sent, accepted, stored, completed_in_business_terms, or unknown) using the operation's confirmation method, attributing completed_in_business_terms as the highest-weight N.6 label while excluding unknown.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["correlationId", "connectionId", "operationId"],
-        properties: {
-          id: { type: "string", minLength: 1, maxLength: 200 },
-          correlationId: { type: "string", minLength: 1, maxLength: 200, description: "Correlation ID linking the outside write to its process, AI outputs, and decision." },
-          decisionId: { type: "string", minLength: 1, maxLength: 200 },
-          connectionId: { type: "string", minLength: 1, maxLength: 200 },
-          operationId: { type: "string", minLength: 1, maxLength: 200 },
-          confirmationMethod: { type: "string", minLength: 1, maxLength: 64, description: "Confirmation method (e.g. http_2xx, webhook_receipt, poll_status, erp_business_event). Defaults to the connection operation's declared method." },
-          gradedOutcome: { type: "string", enum: [...GRADED_OUTCOME_STATES], description: "Explicit Y.3 outcome grade; if omitted, derived from httpStatus and confirmationMethod." },
-          httpStatus: { type: "integer", minimum: 100, maximum: 599, description: "Optional HTTP status code used to classify initial grade when gradedOutcome is omitted (e.g. 202 with no receipt -> accepted)." },
-          receipt: freeObj,
-          externalRecord: externalRecordSchema,
-          validFrom: { type: ["integer", "string"], description: "Valid-time timestamp (epoch ms or ISO-8601) when this business/technical state took effect." },
-          aiOutputId: { type: "string", minLength: 1, maxLength: 200 },
-          taskId: { type: "string", minLength: 1, maxLength: 200 },
+    define<RecordGradedOutcomeInput>(
+      {
+        id: AUTOMATION_OUTCOME_CAPABILITIES.record,
+        version: 1,
+        module: "automation",
+        kind: "command",
+        effect: "write",
+        execution: "inline",
+        idempotent: false,
+        openWorld: false,
+        channels: [...allChannels],
+        requires: { scopes: ["write"] },
+        acts: [{ act: "edit", resource: "automation.connection" }],
+        description:
+          "Records or advances an outside system write's Y.3 graded outcome (sent, accepted, stored, completed_in_business_terms, or unknown) using the operation's confirmation method, attributing completed_in_business_terms as the highest-weight N.6 label while excluding unknown.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["correlationId", "connectionId", "operationId"],
+          properties: {
+            id: { type: "string", minLength: 1, maxLength: 200 },
+            correlationId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Correlation ID linking the outside write to its process, AI outputs, and decision.",
+            },
+            decisionId: { type: "string", minLength: 1, maxLength: 200 },
+            connectionId: { type: "string", minLength: 1, maxLength: 200 },
+            operationId: { type: "string", minLength: 1, maxLength: 200 },
+            confirmationMethod: {
+              type: "string",
+              minLength: 1,
+              maxLength: 64,
+              description:
+                "Confirmation method (e.g. http_2xx, webhook_receipt, poll_status, erp_business_event). Defaults to the connection operation's declared method.",
+            },
+            gradedOutcome: {
+              type: "string",
+              enum: [...GRADED_OUTCOME_STATES],
+              description: "Explicit Y.3 outcome grade; if omitted, derived from httpStatus and confirmationMethod.",
+            },
+            httpStatus: {
+              type: "integer",
+              minimum: 100,
+              maximum: 599,
+              description:
+                "Optional HTTP status code used to classify initial grade when gradedOutcome is omitted (e.g. 202 with no receipt -> accepted).",
+            },
+            receipt: freeObj,
+            externalRecord: externalRecordSchema,
+            validFrom: {
+              type: ["integer", "string"],
+              description:
+                "Valid-time timestamp (epoch ms or ISO-8601) when this business/technical state took effect.",
+            },
+            aiOutputId: { type: "string", minLength: 1, maxLength: 200 },
+            taskId: { type: "string", minLength: 1, maxLength: 200 },
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["outcome", "excludedFromLearning"],
+          properties: {
+            outcome: outsideGradedOutcomeSchema,
+            excludedFromLearning: { type: "boolean" },
+            labelAttribution: freeObj,
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["outcome", "excludedFromLearning"],
-        properties: {
-          outcome: outsideGradedOutcomeSchema,
-          excludedFromLearning: { type: "boolean" },
-          labelAttribution: freeObj,
-        },
-      },
-    }, (input, context) => recordOutcome(context, input)),
+      (input, context) => recordOutcome(context, input),
+    ),
 
-    define<ListGradedOutcomesInput>({
-      id: AUTOMATION_OUTCOME_CAPABILITIES.list,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      execution: "inline",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.connection" }],
-      description: "Lists recorded Y.3 graded outcomes for outside writes filtered by correlation, decision, connection, operation, AI output, or grade, optionally including superseded progression history.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          correlationId: { type: "string", minLength: 1, maxLength: 200 },
-          decisionId: { type: "string", minLength: 1, maxLength: 200 },
-          connectionId: { type: "string", minLength: 1, maxLength: 200 },
-          operationId: { type: "string", minLength: 1, maxLength: 200 },
-          gradedOutcome: { type: "string", enum: [...GRADED_OUTCOME_STATES] },
-          aiOutputId: { type: "string", minLength: 1, maxLength: 200 },
-          taskId: { type: "string", minLength: 1, maxLength: 200 },
-          includeSuperseded: { type: "boolean" },
-          limit: { type: "integer", minimum: 1, maximum: 1000 },
+    define<ListGradedOutcomesInput>(
+      {
+        id: AUTOMATION_OUTCOME_CAPABILITIES.list,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        execution: "inline",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.connection" }],
+        description:
+          "Lists recorded Y.3 graded outcomes for outside writes filtered by correlation, decision, connection, operation, AI output, or grade, optionally including superseded progression history.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            correlationId: { type: "string", minLength: 1, maxLength: 200 },
+            decisionId: { type: "string", minLength: 1, maxLength: 200 },
+            connectionId: { type: "string", minLength: 1, maxLength: 200 },
+            operationId: { type: "string", minLength: 1, maxLength: 200 },
+            gradedOutcome: { type: "string", enum: [...GRADED_OUTCOME_STATES] },
+            aiOutputId: { type: "string", minLength: 1, maxLength: 200 },
+            taskId: { type: "string", minLength: 1, maxLength: 200 },
+            includeSuperseded: { type: "boolean" },
+            limit: { type: "integer", minimum: 1, maximum: 1000 },
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["outcomes"],
+          properties: {
+            outcomes: { type: "array", items: outsideGradedOutcomeSchema },
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["outcomes"],
-        properties: {
-          outcomes: { type: "array", items: outsideGradedOutcomeSchema },
-        },
-      },
-    }, (input, context) => listOutcomes(context, input)),
+      (input, context) => listOutcomes(context, input),
+    ),
 
-    define<SummarizeGradedOutcomesInput>({
-      id: AUTOMATION_OUTCOME_CAPABILITIES.summary,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      execution: "inline",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.connection" }],
-      description: "Summarizes active Y.3 graded outcomes with strict isolation of unknown outcomes: unknownCount and unknownRate are reported separately and strictly excluded from succeededCount, failedCount, successRate, and learning counts.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          correlationId: { type: "string", minLength: 1, maxLength: 200 },
-          decisionId: { type: "string", minLength: 1, maxLength: 200 },
-          connectionId: { type: "string", minLength: 1, maxLength: 200 },
-          operationId: { type: "string", minLength: 1, maxLength: 200 },
-          processId: { type: "string", minLength: 1, maxLength: 200 },
-          departmentId: { type: "string", minLength: 1, maxLength: 200 },
-          sinceMs: nonNegInt,
-          untilMs: nonNegInt,
+    define<SummarizeGradedOutcomesInput>(
+      {
+        id: AUTOMATION_OUTCOME_CAPABILITIES.summary,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        execution: "inline",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.connection" }],
+        description:
+          "Summarizes active Y.3 graded outcomes with strict isolation of unknown outcomes: unknownCount and unknownRate are reported separately and strictly excluded from succeededCount, failedCount, successRate, and learning counts.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            correlationId: { type: "string", minLength: 1, maxLength: 200 },
+            decisionId: { type: "string", minLength: 1, maxLength: 200 },
+            connectionId: { type: "string", minLength: 1, maxLength: 200 },
+            operationId: { type: "string", minLength: 1, maxLength: 200 },
+            processId: { type: "string", minLength: 1, maxLength: 200 },
+            departmentId: { type: "string", minLength: 1, maxLength: 200 },
+            sinceMs: nonNegInt,
+            untilMs: nonNegInt,
+          },
         },
+        output: gradedSummarySchema,
       },
-      output: gradedSummarySchema,
-    }, (input, context) => summarizeOutcomes(context, input)),
+      (input, context) => summarizeOutcomes(context, input),
+    ),
   ];
 
   return {

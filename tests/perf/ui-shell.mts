@@ -22,7 +22,9 @@ const baseUrl = arg("--url", "http://127.0.0.1:4382");
 const pack = arg("--pack", process.env.WORKSPACE_E2E_PACK || "google");
 const targetUrl = `${baseUrl}/?pack=${encodeURIComponent(pack)}`;
 
-const browser = await chromium.launch({ channel: "chrome", headless: true }).catch(() => chromium.launch({ headless: true }));
+const browser = await chromium
+  .launch({ channel: "chrome", headless: true })
+  .catch(() => chromium.launch({ headless: true }));
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -40,7 +42,11 @@ try {
 
   if (pack !== "google") {
     assert.equal(fontRequests.length, 0, `${pack} cold load fetched unexpected web fonts: ${fontRequests.join(", ")}`);
-    assert.equal(googleAssetRequests.length, 0, `${pack} cold load fetched Google pack assets: ${googleAssetRequests.join(", ")}`);
+    assert.equal(
+      googleAssetRequests.length,
+      0,
+      `${pack} cold load fetched Google pack assets: ${googleAssetRequests.join(", ")}`,
+    );
   }
 
   // 2. Warm reload FCP
@@ -70,7 +76,9 @@ try {
     void getComputedStyle(document.body).backgroundColor;
     const paletteMs = performance.now() - p0;
 
-    const sameShell = shell ? Boolean((document.querySelector(".ow-app") as unknown as Record<symbol, boolean> | null)?.[marker]) : true;
+    const sameShell = shell
+      ? Boolean((document.querySelector(".ow-app") as unknown as Record<symbol, boolean> | null)?.[marker])
+      : true;
     return { themeMs, paletteMs, sameShell };
   });
   assert.ok(toggleResult.themeMs < 16, `Theme toggle exceeded 16ms budget: ${toggleResult.themeMs.toFixed(2)}ms`);
@@ -86,7 +94,8 @@ try {
     for (let i = 0; i < 1200; i++) {
       const row = document.createElement("div");
       row.textContent = `Stress row ${i} — interface pack drag benchmark`;
-      row.style.cssText = "height:28px;display:flex;align-items:center;padding-inline:12px;border-block-end:1px solid var(--ow-color-outline-variant);";
+      row.style.cssText =
+        "height:28px;display:flex;align-items:center;padding-inline:12px;border-block-end:1px solid var(--ow-color-outline-variant);";
       frag.appendChild(row);
     }
     stress.appendChild(frag);
@@ -94,7 +103,9 @@ try {
 
     const frameTimes: number[] = [];
     let rootMutated = false;
-    const obs = new MutationObserver(() => { rootMutated = true; });
+    const obs = new MutationObserver(() => {
+      rootMutated = true;
+    });
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
 
     let prev = performance.now();
@@ -114,7 +125,10 @@ try {
     return { avgMs, fps, rootMutated };
   });
   assert.equal(dragResult.rootMutated, false, "Dragging width variables must never mutate :root inline styles");
-  assert.ok(dragResult.fps >= 45, `Drag FPS too low under 1,200 rows: ${dragResult.fps.toFixed(1)} FPS (avg ${dragResult.avgMs.toFixed(1)}ms)`);
+  assert.ok(
+    dragResult.fps >= 45,
+    `Drag FPS too low under 1,200 rows: ${dragResult.fps.toFixed(1)} FPS (avg ${dragResult.avgMs.toFixed(1)}ms)`,
+  );
 
   // 5. 50x rapid route switches verifying outer .ow-app & .ow-kept survival and stable DOM count
   const routes = ["#/files", "#/chat", "#/calendar", "#/contacts", "#/notifications"];
@@ -132,8 +146,12 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 150));
     const afterNodes = document.querySelectorAll("*").length;
     return {
-      shellSurvived: shell ? Boolean((document.querySelector(".ow-app") as unknown as Record<symbol, boolean> | null)?.[marker]) : true,
-      keptSurvived: kept ? Boolean((document.querySelector(".ow-kept") as unknown as Record<symbol, boolean> | null)?.[marker]) : true,
+      shellSurvived: shell
+        ? Boolean((document.querySelector(".ow-app") as unknown as Record<symbol, boolean> | null)?.[marker])
+        : true,
+      keptSurvived: kept
+        ? Boolean((document.querySelector(".ow-kept") as unknown as Record<symbol, boolean> | null)?.[marker])
+        : true,
       beforeNodes,
       afterNodes,
     };
@@ -141,19 +159,25 @@ try {
   assert.equal(routeResult.shellSurvived, true, "Persistent .ow-app must survive 50 rapid route switches");
   assert.equal(routeResult.keptSurvived, true, "Persistent .ow-kept must survive 50 rapid route switches");
 
-  console.log(JSON.stringify({
-    pack,
-    coldMs: Math.round(coldMs),
-    warmMs: Math.round(warmMs),
-    warmFcpMs: fcp,
-    fontRequests: fontRequests.length,
-    googleAssetRequests: googleAssetRequests.length,
-    themeToggleMs: Number(toggleResult.themeMs.toFixed(2)),
-    paletteToggleMs: Number(toggleResult.paletteMs.toFixed(2)),
-    dragAvgFrameMs: Number(dragResult.avgMs.toFixed(2)),
-    dragFps: Number(dragResult.fps.toFixed(1)),
-    routeSwitch50: routeResult,
-  }, null, 2));
+  console.log(
+    JSON.stringify(
+      {
+        pack,
+        coldMs: Math.round(coldMs),
+        warmMs: Math.round(warmMs),
+        warmFcpMs: fcp,
+        fontRequests: fontRequests.length,
+        googleAssetRequests: googleAssetRequests.length,
+        themeToggleMs: Number(toggleResult.themeMs.toFixed(2)),
+        paletteToggleMs: Number(toggleResult.paletteMs.toFixed(2)),
+        dragAvgFrameMs: Number(dragResult.avgMs.toFixed(2)),
+        dragFps: Number(dragResult.fps.toFixed(1)),
+        routeSwitch50: routeResult,
+      },
+      null,
+      2,
+    ),
+  );
 } finally {
   await browser.close();
 }

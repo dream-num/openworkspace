@@ -17,5 +17,9 @@ export function personCardOf(person: ChatPerson): DirectoryCard {
 
 export function External() {
   const t = useT();
-  return <span className="ch-chip external" title={t("chat.externalMeans")}>{t("chat.external")}</span>;
+  return (
+    <span className="ch-chip external" title={t("chat.externalMeans")}>
+      {t("chat.external")}
+    </span>
+  );
 }

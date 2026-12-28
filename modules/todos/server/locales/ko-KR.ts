@@ -21,5 +21,6 @@ export default {
   "todos.notify.reopened": "{actor}님이 ‘{title}’ 작업을 다시 열었습니다",
   "todos.notify.spaceProposed": "할 일 확인: {title}",
   "todos.error.members": "이 조직의 구성원만 할 일에 추가할 수 있습니다.",
-  "todos.error.move": "할 일은 소유자의 목록 사이에서만 이동할 수 있습니다. 다른 사람에게 넘기려면 그 사람에게 할당하세요.",
+  "todos.error.move":
+    "할 일은 소유자의 목록 사이에서만 이동할 수 있습니다. 다른 사람에게 넘기려면 그 사람에게 할당하세요.",
 };

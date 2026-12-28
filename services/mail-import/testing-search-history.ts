@@ -17,7 +17,8 @@ interface SearchHistory {
 export async function populateSearchHistory(history: SearchHistory) {
   const { accountId, address, domain, blobId, arrival, call } = history;
   const boxes = await call<{ created: { history: { id: string } } }>("Mailbox/set", {
-    accountId, create: { history: { name: "Private search history" } },
+    accountId,
+    create: { history: { name: "Private search history" } },
   });
   const folder = boxes.created.history.id;
   const batchSize = Math.min(256, history.maxObjectsInSet);
@@ -25,17 +26,26 @@ export async function populateSearchHistory(history: SearchHistory) {
   const total = 100_000;
   for (let offset = 0; offset < total; offset += batchSize) {
     const disk = await statfs(history.directory);
-    assert.ok(disk.bavail * disk.bsize > 2 * 1024 ** 3, "Keep at least 2 GiB free while preparing the disposable fixture");
+    assert.ok(
+      disk.bavail * disk.bsize > 2 * 1024 ** 3,
+      "Keep at least 2 GiB free while preparing the disposable fixture",
+    );
     const create: Record<string, object> = {};
     for (let id = offset; id < Math.min(offset + batchSize, total); id++) {
       const sameDate = id % 3 === 2;
-      const sender = sameDate ? "project-" + id % 43 : ["archive-postgres", "archive-sqlite"][id % 3];
+      const sender = sameDate ? "project-" + (id % 43) : ["archive-postgres", "archive-sqlite"][id % 3];
       create["e" + id] = {
-        mailboxIds: { [folder]: true }, from: [{ email: sender + "@" + domain }], to: [{ email: address }],
-        messageId: ["history-" + id + "@" + domain], subject: "Project " + id % 73 + " update " + id,
+        mailboxIds: { [folder]: true },
+        from: [{ email: sender + "@" + domain }],
+        to: [{ email: address }],
+        messageId: ["history-" + id + "@" + domain],
+        subject: "Project " + (id % 73) + " update " + id,
         receivedAt: sameDate ? arrival : new Date(Date.UTC(2018, 0, 1) + id * 1000).toISOString(),
-        textBody: [{ partId: "body", type: "text/plain" }], bodyValues: { body: { value: "Searchhistory item " + id } },
-        ...(id % 5 === 0 && { attachments: [{ blobId, type: "application/octet-stream", name: "notes.bin", disposition: "attachment" }] }),
+        textBody: [{ partId: "body", type: "text/plain" }],
+        bodyValues: { body: { value: "Searchhistory item " + id } },
+        ...(id % 5 === 0 && {
+          attachments: [{ blobId, type: "application/octet-stream", name: "notes.bin", disposition: "attachment" }],
+        }),
       };
     }
     const added = await call<{ created: Record<string, unknown> }>("Email/set", { accountId, create });
@@ -44,10 +54,16 @@ export async function populateSearchHistory(history: SearchHistory) {
   const deadline = performance.now() + 10 * 60_000;
   for (;;) {
     const page = await call<{ total: number }>("Email/query", {
-      accountId, filter: { inMailbox: folder, body: "searchhistory" }, calculateTotal: true, limit: 1,
+      accountId,
+      filter: { inMailbox: folder, body: "searchhistory" },
+      calculateTotal: true,
+      limit: 1,
     });
     if (page.total === total) return;
-    assert.ok(page.total < total && performance.now() < deadline, "Native full-text index contains " + page.total + " of " + total + " seeded messages");
+    assert.ok(
+      page.total < total && performance.now() < deadline,
+      "Native full-text index contains " + page.total + " of " + total + " seeded messages",
+    );
     await wait(500);
   }
 }

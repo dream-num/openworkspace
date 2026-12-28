@@ -1,11 +1,13 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { BRIDGE, type BridgeAnswer, type BridgeRequest, type SiteNavigationItem } from "@open-workspace/sites-contracts";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { openPublicFrame, publicFrameInfo, type Frame } from "./api";
+import { BRIDGE } from "@open-workspace/sites-contracts";
+import type { BridgeAnswer, BridgeRequest, SiteNavigationItem } from "@open-workspace/sites-contracts";
+import { useLayoutEffect, useEffect, useId, useRef, useState } from "react";
+import { openPublicFrame, publicFrameInfo } from "./api";
+import type { Frame } from "./api";
 import "./sites.css";
 
 /*
@@ -16,7 +18,11 @@ import "./sites.css";
  */
 
 function languageName(tag: string) {
-  try { return new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? tag; } catch { return tag; }
+  try {
+    return new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? tag;
+  } catch {
+    return tag;
+  }
 }
 
 const confined = new Set<string>();
@@ -34,7 +40,11 @@ export default function PublicSite({ route }: { route: string }) {
   const frameName = useId();
   const segments = route.replace(/^\/+/, "").split("/");
   const site = (() => {
-    try { return decodeURIComponent(segments[1] ?? ""); } catch { return ""; }
+    try {
+      return decodeURIComponent(segments[1] ?? "");
+    } catch {
+      return "";
+    }
   })();
   const page = segments.slice(2).join("/") || undefined;
 
@@ -45,7 +55,9 @@ export default function PublicSite({ route }: { route: string }) {
   const [failure, setFailure] = useState("");
 
   const texts = useRef(t);
-  texts.current = t;
+  useLayoutEffect(() => {
+    texts.current = t;
+  }, [t]);
 
   useEffect(() => {
     if (!site) {
@@ -55,18 +67,19 @@ export default function PublicSite({ route }: { route: string }) {
     let live = true;
     setFailure("");
     setFrame(undefined);
-    openPublicFrame({ site, ...(page ? { page } : {}), ...(chosen ? { language: chosen } : {}) }).then(
-      (answer) => {
+    openPublicFrame({ site, ...(page ? { page } : {}), ...(chosen ? { language: chosen } : {}) })
+      .then((answer) => {
         if (!live) return;
         setFrame(answer);
         setNavigation(answer.info.navigation ?? []);
         document.title = answer.info.name;
-      },
-      (error: unknown) => {
+      })
+      .catch((error: unknown) => {
         if (live) setFailure(errorText(error));
-      },
-    );
-    return () => { live = false; };
+      });
+    return () => {
+      live = false;
+    };
   }, [site, page, chosen]);
 
   useEffect(() => {
@@ -81,7 +94,8 @@ export default function PublicSite({ route }: { route: string }) {
       if (event.source !== element.current?.contentWindow) return;
       const request = event.data as Partial<BridgeRequest> | undefined;
       const port = event.ports[0];
-      if (!port || !request || request.bridge !== BRIDGE || typeof request.id !== "string" || request.ticket !== ticket) return;
+      if (!port || !request || request.bridge !== BRIDGE || typeof request.id !== "string" || request.ticket !== ticket)
+        return;
       const answer = (body: Omit<BridgeAnswer, "bridge" | "id">) => {
         port.postMessage({ bridge: BRIDGE, id: request.id, ...body });
         port.close();
@@ -97,7 +111,10 @@ export default function PublicSite({ route }: { route: string }) {
           setNavigation(info.navigation ?? []);
           answer({ ok: true, output: info });
         } catch (error) {
-          answer({ ok: false, error: { code: error instanceof CapabilityRefusal ? error.code : "internal", message: errorText(error) } });
+          answer({
+            ok: false,
+            error: { code: error instanceof CapabilityRefusal ? error.code : "internal", message: errorText(error) },
+          });
         }
         return;
       }
@@ -112,8 +129,20 @@ export default function PublicSite({ route }: { route: string }) {
     };
   }, [frame]);
 
-  if (failure) return <div className="ss-published"><div className="ss-frame-message" role="alert"><p>{failure}</p></div></div>;
-  if (!frame) return <div className="ss-published"><LoadingBar label={t("sites.opening")}/></div>;
+  if (failure)
+    return (
+      <div className="ss-published">
+        <div className="ss-frame-message" role="alert">
+          <p>{failure}</p>
+        </div>
+      </div>
+    );
+  if (!frame)
+    return (
+      <div className="ss-published">
+        <LoadingBar label={t("sites.opening")} />
+      </div>
+    );
 
   const root = new URL(frame.url);
   confine(root.origin);
@@ -123,35 +152,74 @@ export default function PublicSite({ route }: { route: string }) {
   const isHomePage = !page || page === "index.html";
   const showBanner = Boolean(banner?.enabled && banner.message && (!banner.homeOnly || isHomePage));
 
-  return <div className="ss-published">
-    <div className="ss-frame-shell ss-published-frame">
-      {showBanner && banner && (
-        <div className="ss-announcement-banner" role="region" aria-label={t("sites.banner.region")}
-          style={banner.color ? { backgroundColor: banner.color } : undefined}>
-          <span>{banner.message}</span>
-          {banner.linkUrl && (
-            <a href={banner.linkUrl} target={banner.linkUrl.startsWith("https://") ? "_blank" : undefined} rel="noopener noreferrer">
-              {banner.linkLabel || banner.linkUrl}
-            </a>
-          )}
-        </div>
-      )}
-      {language && language.supported.length > 1 && <div className="ss-frame-language">
-        <label htmlFor={`${frameName}-language`}>{t("sites.frameLanguage")}</label>
-        <SelectControl id={`${frameName}-language`} value={language.tag} onChange={(event) => setChosen(event.target.value)}>
-          {language.supported.map(({ tag, direction }) => <option key={tag} value={tag} lang={tag} dir={direction}>{languageName(tag)}</option>)}
-        </SelectControl>
-      </div>}
-      {navigation.length > 0 && <nav className="ss-site-navigation" aria-label={t("sites.settingsNavigation")}>
-        {navigation.map(({ label, target }, index) => {
-          if ("page" in target) return <a key={index} href={siteRoot + target.page} target={frameName}>{label}</a>;
-          if ("url" in target) return <a key={index} href={target.url} target="_blank" rel="noopener noreferrer">{label}</a>;
-          return null;
-        })}
-      </nav>}
-      <iframe ref={element} name={frameName} key={frame.url} className="ss-frame" title={frame.info.name || t("sites.publishedSite")}
-        src={frame.url} referrerPolicy="no-referrer" sandbox="allow-scripts"/>
-      {frame.aiNotice && <footer className="ss-published-source">{frame.aiNotice}</footer>}
+  return (
+    <div className="ss-published">
+      <div className="ss-frame-shell ss-published-frame">
+        {showBanner && banner && (
+          <section
+            className="ss-announcement-banner"
+            aria-label={t("sites.banner.region")}
+            style={banner.color ? { backgroundColor: banner.color } : undefined}
+          >
+            <span>{banner.message}</span>
+            {banner.linkUrl && (
+              <a
+                href={banner.linkUrl}
+                target={banner.linkUrl.startsWith("https://") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+              >
+                {banner.linkLabel || banner.linkUrl}
+              </a>
+            )}
+          </section>
+        )}
+        {language && language.supported.length > 1 && (
+          <div className="ss-frame-language">
+            <label htmlFor={`${frameName}-language`}>{t("sites.frameLanguage")}</label>
+            <SelectControl
+              id={`${frameName}-language`}
+              value={language.tag}
+              onChange={(event) => setChosen(event.target.value)}
+            >
+              {language.supported.map(({ tag, direction }) => (
+                <option key={tag} value={tag} lang={tag} dir={direction}>
+                  {languageName(tag)}
+                </option>
+              ))}
+            </SelectControl>
+          </div>
+        )}
+        {navigation.length > 0 && (
+          <nav className="ss-site-navigation" aria-label={t("sites.settingsNavigation")}>
+            {navigation.map(({ label, target }, index) => {
+              if ("page" in target)
+                return (
+                  <a key={index} href={siteRoot + target.page} target={frameName}>
+                    {label}
+                  </a>
+                );
+              if ("url" in target)
+                return (
+                  <a key={index} href={target.url} target="_blank" rel="noopener noreferrer">
+                    {label}
+                  </a>
+                );
+              return null;
+            })}
+          </nav>
+        )}
+        <iframe
+          ref={element}
+          name={frameName}
+          key={frame.url}
+          className="ss-frame"
+          title={frame.info.name || t("sites.publishedSite")}
+          src={frame.url}
+          referrerPolicy="no-referrer"
+          sandbox="allow-scripts"
+        />
+        {frame.aiNotice && <footer className="ss-published-source">{frame.aiNotice}</footer>}
+      </div>
     </div>
-  </div>;
+  );
 }

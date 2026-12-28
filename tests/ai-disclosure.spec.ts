@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { deflateSync } from "node:zlib";
+import { expect, test } from "@playwright/test";
 import { SERVER, startEmpty } from "./support/workspace";
 
 /*
@@ -62,13 +62,28 @@ function makeC2paPng(): Uint8Array {
     ReservedCode2: "Open Workspace",
   });
   const textPayload = Buffer.concat([Buffer.from("AIGC\0", "latin1"), Buffer.from(aigcJson, "utf8")]);
-  const c2paJsonBytes = Buffer.from(JSON.stringify({
-    claim_generator: "Open Workspace",
-    assertions: [{ label: "c2pa.actions", data: { actions: [{ action: "c2pa.created", digitalSourceType: "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia" }] } }],
-    modelUse: "office.slide.illustrate",
-    generatedAt: "2026-12-07T06:00:00.000Z",
-    humanEdited: false,
-  }), "utf8");
+  const c2paJsonBytes = Buffer.from(
+    JSON.stringify({
+      claim_generator: "Open Workspace",
+      assertions: [
+        {
+          label: "c2pa.actions",
+          data: {
+            actions: [
+              {
+                action: "c2pa.created",
+                digitalSourceType: "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+              },
+            ],
+          },
+        },
+      ],
+      modelUse: "office.slide.illustrate",
+      generatedAt: "2026-12-07T06:00:00.000Z",
+      humanEdited: false,
+    }),
+    "utf8",
+  );
   const bmffBox = (type: string, body: Buffer) => {
     const out = Buffer.alloc(8 + body.length);
     out.writeUInt32BE(out.length, 0);
@@ -76,7 +91,9 @@ function makeC2paPng(): Uint8Array {
     body.copy(out, 8);
     return out;
   };
-  const c2paUuid = Buffer.from([0x63, 0x32, 0x70, 0x61, 0x00, 0x11, 0x00, 0x10, 0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71]);
+  const c2paUuid = Buffer.from([
+    0x63, 0x32, 0x70, 0x61, 0x00, 0x11, 0x00, 0x10, 0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71,
+  ]);
   const jumdBody = Buffer.concat([c2paUuid, Buffer.from([0x03]), Buffer.from("c2pa\0", "latin1")]);
   const c2paPayload = bmffBox("jumb", Buffer.concat([bmffBox("jumd", jumdBody), bmffBox("json", c2paJsonBytes)]));
   const sig = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -97,7 +114,10 @@ function makeC2paPng(): Uint8Array {
   return out;
 }
 
-test("Admin AI disclosure page configures label style, inspects an uploaded C2PA image, and Drive displays Contains AI-generated content", async ({ page, request }) => {
+test("Admin AI disclosure page configures label style, inspects an uploaded C2PA image, and Drive displays Contains AI-generated content", async ({
+  page,
+  request,
+}) => {
   // 1. Upload a C2PA + GB 45438 PNG directly via Drive HTTP API.
   const pngBytes = makeC2paPng();
   const created = await request.post(`${SERVER}/workspace-api/files`, {
@@ -127,7 +147,9 @@ test("Admin AI disclosure page configures label style, inspects an uploaded C2PA
   await page.goto("/#/admin/p/models.disclosure");
   await expect(page.getByTestId("ai-disclosure-page")).toBeVisible();
   await expect(page.getByTestId("ai-disclosure-regime-card")).toBeVisible();
-  await expect(page.getByTestId("ai-disclosure-regime-card")).toContainText("Open Workspace has no option to remove AI labels");
+  await expect(page.getByTestId("ai-disclosure-regime-card")).toContainText(
+    "Open Workspace has no option to remove AI labels",
+  );
   await expect(page.getByTestId("ai-disclosure-policy-form")).toBeVisible();
 
   await page.getByTestId("ai-disclosure-style-media").selectOption("caption");
@@ -157,7 +179,10 @@ test("Admin AI disclosure page configures label style, inspects an uploaded C2PA
   await expect(auditSection).toContainText("individual user IDs and names are never stored");
 });
 
-test("Personal own-view AI badge preference toggles cleanly without affecting organization policy", async ({ page, request }) => {
+test("Personal own-view AI badge preference toggles cleanly without affecting organization policy", async ({
+  page,
+  request,
+}) => {
   // Ensure clean starting preference state even across reused testing DBs.
   const resetPref = await request.post(`${SERVER}/workspace-api/capabilities/models.disclosure.preferences.set`, {
     data: { hideBadgesOwnView: false },

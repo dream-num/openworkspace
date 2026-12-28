@@ -1,38 +1,49 @@
-import { createElement, Fragment } from "react";
-import { HorizontalAlign, IUniverInstanceService, mergeLocales, SheetTypes, VerticalAlign, WrapStrategy, type Injector, type IRange, type IWorkbookData, type Workbook as WorkbookModel } from "@univerjs/core";
-import { expandToContinuousRange, isSingleCellSelection, SheetsSelectionsService } from "@univerjs/sheets";
-import { TableManager } from "@univerjs/preset-sheets-table";
-import { SheetsPivotTableConfigModel } from "@univerjs/preset-sheets-advanced";
-import { ExchangeFormat } from "@univerjs-pro/exchange-client";
-import { createUniver } from "@univerjs/presets";
-import { dressComments } from "./comment-look";
-import { localTemplate, templateStyles } from "./templates";
-import { loadSheetTexts } from "./sheet-texts";
-import { prepareStarter, starterLocale } from "./starter-locale";
+import { translate, translateText } from "@open-workspace/client-core/i18n";
+import { capability, providerId } from "@open-workspace/client-core/surface";
 import { deriveContext } from "@open-workspace/intl/context";
 import { formatters } from "@open-workspace/intl/format";
-import { commandBridge, packLanguage, univerLocale, watermarkControl } from "./commands";
-import { watchPermissionAlerts } from "./permission-alerts";
-import { editorLocale, markContentLanguage } from "./locale";
-import { editorTheme, syncEditorTheme } from "./theme";
-import { inlineTextFormat, selectionTools, shapeFormatTabs, type SelectionTools } from "./SelectionMenu";
-import { focusedObject, focusedShape, formatShapeText } from "./shapes";
-import type { EditorSession, MountEditor } from "./session";
-import { capability, providerId } from "@open-workspace/client-core/surface";
+import { ExchangeFormat } from "@univerjs-pro/exchange-client";
+import {
+  HorizontalAlign,
+  IUniverInstanceService,
+  mergeLocales,
+  SheetTypes,
+  VerticalAlign,
+  WrapStrategy,
+} from "@univerjs/core";
+import type { Injector, IRange, IWorkbookData, Workbook as WorkbookModel } from "@univerjs/core";
+import { MessageType } from "@univerjs/design";
 import { IDrawingManagerService } from "@univerjs/drawing";
-import { focusMentionShape, shapeTexts } from "./mention-shapes";
-import { phoneFor, pluginsForPhone, presetsForPhone } from "./phone";
-import { sheetLocales, sheetPlugins, sheetPresets } from "./sheet.plugins";
+import { SheetsPivotTableConfigModel } from "@univerjs/preset-sheets-advanced";
+import { TableManager } from "@univerjs/preset-sheets-table";
+import { createUniver } from "@univerjs/presets";
+import { expandToContinuousRange, isSingleCellSelection, SheetsSelectionsService } from "@univerjs/sheets";
+import { IMessageService } from "@univerjs/ui";
+import { createElement, Fragment } from "react";
+import { AlternatingColorsPanel } from "./AlternatingColorsPanel";
+import type { AlternatingColorsControls } from "./AlternatingColorsPanel";
+import { commandBridge, packLanguage, univerLocale, watermarkControl } from "./commands";
+import { dressComments } from "./comment-look";
 import { resolveLicense } from "./license";
 import { parseSheetRangeTarget } from "./link-target";
-import { rebindSnapshotUnitId } from "./snapshot-unit";
+import { editorLocale, markContentLanguage } from "./locale";
+import { focusMentionShape, shapeTexts } from "./mention-shapes";
 import { holdsMention } from "./mention-text";
-import { translate, translateText } from "@open-workspace/client-core/i18n";
-import { IMessageService } from "@univerjs/ui";
-import { MessageType } from "@univerjs/design";
-import { AlternatingColorsPanel, type AlternatingColorsControls } from "./AlternatingColorsPanel";
-import { SheetSpellingPanel, type PanelToggleControls } from "./OfficeSpellingPanel";
+import { SheetSpellingPanel } from "./OfficeSpellingPanel";
+import type { PanelToggleControls } from "./OfficeSpellingPanel";
+import { watchPermissionAlerts } from "./permission-alerts";
+import { phoneFor, pluginsForPhone, presetsForPhone } from "./phone";
+import { inlineTextFormat, selectionTools, shapeFormatTabs } from "./SelectionMenu";
+import type { SelectionTools } from "./SelectionMenu";
+import type { EditorSession, MountEditor } from "./session";
+import { focusedObject, focusedShape, formatShapeText } from "./shapes";
 import { isRangeConvertibleToTable } from "./sheet-table-guard";
+import { loadSheetTexts } from "./sheet-texts";
+import { sheetLocales, sheetPlugins, sheetPresets } from "./sheet.plugins";
+import { rebindSnapshotUnitId } from "./snapshot-unit";
+import { prepareStarter, starterLocale } from "./starter-locale";
+import { localTemplate, templateStyles } from "./templates";
+import { editorTheme, syncEditorTheme } from "./theme";
 
 export { menus, toolbar } from "./sheet.menus";
 
@@ -74,15 +85,26 @@ async function starterFor(id: string, template: string, locale: string) {
 export const mount: MountEditor<SheetSession> = async (container, file, data, options) => {
   const { locale, formFactor } = options;
   const template = !options.collaboration && !data ? localTemplate(file.templateId, locale) : undefined;
-  const starter = template?.kind === "sheet" && !template.rows
-    ? await starterFor(file.id, template.id, locale) : undefined;
+  const starter =
+    template?.kind === "sheet" && !template.rows ? await starterFor(file.id, template.id, locale) : undefined;
   const placed = editorLocale(locale);
   const resolvedLicense = resolveLicense(Boolean(options.collaboration));
   // The content's language is the document's own, set on it, not the reader's (GLB-035).
   if (options.collaboration && !options.presentation) markContentLanguage(container, file.id);
   // A document collaborated on through the workspace server (W8) is loaded from it instead of made here.
   const together = options.collaboration ? await import("./collaboration") : undefined;
-  const joined = together && await together.collaborationPlugins("sheet", container, true, file.protected, file.id, options.view, options.presentation, file.capabilities);
+  const joined =
+    together &&
+    (await together.collaborationPlugins(
+      "sheet",
+      container,
+      true,
+      file.protected,
+      file.id,
+      options.view,
+      options.presentation,
+      file.capabilities,
+    ));
   const type = univerLocale(locale);
   const packs = await prepareLocale(locale);
   const phone = await phoneFor(formFactor, () => import("./phone.sheet"));
@@ -95,7 +117,9 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
     locales: { [type]: mergeLocales(...packs.map((pack) => pack.default)) },
     presets: phone ? presetsForPhone(phone, presets) : presets,
     // The collaboration client's plugins are swapped too: version history has a mobile part in Sheets and none in Docs.
-    plugins: phone ? pluginsForPhone(phone, [...sheetPlugins, ...joined?.plugins ?? []]) : [...sheetPlugins, ...joined?.plugins ?? []],
+    plugins: phone
+      ? pluginsForPhone(phone, [...sheetPlugins, ...(joined?.plugins ?? [])])
+      : [...sheetPlugins, ...(joined?.plugins ?? [])],
     ...(together ? { collaboration: true as const } : {}),
   });
 
@@ -105,7 +129,10 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
   try {
     watchPermissionAlerts(univer, file, options, joined?.worktree);
     if (together) await together.prepare(univer, univerAPI, "sheet", options, file, container);
-    const loaded = together && await together.loadUnit(univer, "sheet", file.id, !options.view) ? univerAPI.getWorkbook(file.id) : null;
+    const loaded =
+      together && (await together.loadUnit(univer, "sheet", file.id, !options.view))
+        ? univerAPI.getWorkbook(file.id)
+        : null;
     if (together && !loaded) throw new Error(translate("office.loadFailure.sheet", locale));
     const initial = data ? rebindSnapshotUnitId(data as IWorkbookData, file.id) : starter?.initial;
     const workbook = loaded || univerAPI.createWorkbook({ ...initial, id: file.id, name: file.name });
@@ -121,13 +148,25 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
     );
     // A mention is off inside a formula (MN2, decision 0094 point 4): the panel does not open there, and a cell whose
     // text was made a formula while it holds a mention is kept open with the reason; the server refuses it anyway.
-    const formulaGuard = together && !options.view ? univerAPI.addEvent(univerAPI.Event.BeforeSheetEditEnd, (event) => {
-      const body = event.value.getData().body;
-      if (!event.isConfirm || !/^[=\uff1d]/.test(body?.dataStream ?? "") || !holdsMention(body)) return;
-      event.cancel = true;
-      univer.__getInjector().get(IMessageService).show({ type: MessageType.Warning,
-        content: translateText("office.mention.inFormula", "A mention cannot be in a formula. Remove the mention, or write the cell as text.", locale) });
-    }) : undefined;
+    const formulaGuard =
+      together && !options.view
+        ? univerAPI.addEvent(univerAPI.Event.BeforeSheetEditEnd, (event) => {
+            const body = event.value.getData().body;
+            if (!event.isConfirm || !/^[=\uff1d]/.test(body?.dataStream ?? "") || !holdsMention(body)) return;
+            event.cancel = true;
+            univer
+              .__getInjector()
+              .get(IMessageService)
+              .show({
+                type: MessageType.Warning,
+                content: translateText(
+                  "office.mention.inFormula",
+                  "A mention cannot be in a formula. Remove the mention, or write the cell as text.",
+                  locale,
+                ),
+              });
+          })
+        : undefined;
     // A shared workbook opens on its first sheet, as Google's does: the sheet someone else, or a program, last
     // added or chose is theirs.
     const first = loaded?.getSheets().find((each) => !each.isSheetHidden());
@@ -142,7 +181,11 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
     // A template fills a new file once. A collaborated one starts with it on the server (Editor.tsx).
     if (template && rows?.length) {
       sheet.getRange(0, 0, rows.length, rows[0].length).setValues(rows);
-      sheet.getRange(0, 0, 1, rows[0].length).setBackground(templateStyles[template.style].accent).setFontColor("#ffffff").setFontWeight("bold");
+      sheet
+        .getRange(0, 0, 1, rows[0].length)
+        .setBackground(templateStyles[template.style].accent)
+        .setFontColor("#ffffff")
+        .setFontWeight("bold");
       for (let column = 0; column < rows[0].length; column++) sheet.setColumnWidth(column, 134);
     }
     if (options.readOnly) workbook.setEditable(false);
@@ -171,7 +214,9 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
       },
       subscribe(listener: () => void) {
         altColorsListeners.add(listener);
-        return () => { altColorsListeners.delete(listener); };
+        return () => {
+          altColorsListeners.delete(listener);
+        };
       },
     };
     const proofread: PanelToggleControls = {
@@ -192,7 +237,9 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
       },
       subscribe(listener: () => void) {
         proofreadListeners.add(listener);
-        return () => { proofreadListeners.delete(listener); };
+        return () => {
+          proofreadListeners.delete(listener);
+        };
       },
     };
 
@@ -212,7 +259,12 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
       for (let r = candidate.startRow; r <= maxRow && !hasAnyData; r++) {
         for (let c = candidate.startColumn; c <= maxCol; c++) {
           const cell = activeSheet.getCellRaw(r, c);
-          if (cell && ((cell.v !== undefined && cell.v !== null && cell.v !== "") || Boolean(cell.f) || Boolean(cell.p?.body?.dataStream?.trim()))) {
+          if (
+            cell &&
+            ((cell.v !== undefined && cell.v !== null && cell.v !== "") ||
+              Boolean(cell.f) ||
+              Boolean(cell.p?.body?.dataStream?.trim()))
+          ) {
             hasAnyData = true;
             break;
           }
@@ -222,8 +274,11 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
       const existingTableRanges: IRange[] = [];
       try {
         const tm = injector.get(TableManager);
-        for (const table of tm.getTablesBySubunitId(file.id, subUnitId) ?? []) existingTableRanges.push(table.getRange());
-      } catch { /* table plugin optional */ }
+        for (const table of tm.getTablesBySubunitId(file.id, subUnitId) ?? [])
+          existingTableRanges.push(table.getRange());
+      } catch {
+        /* table plugin optional */
+      }
       const pivotTableRanges: IRange[] = [];
       try {
         const pm = injector.get(SheetsPivotTableConfigModel);
@@ -238,7 +293,9 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
             }
           }
         }
-      } catch { /* pivot plugin optional */ }
+      } catch {
+        /* pivot plugin optional */
+      }
       return isRangeConvertibleToTable({
         isGridSheet,
         range: candidate,
@@ -251,24 +308,32 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
 
     const session: SheetSession = {
       ...tools,
-      formatShortcut: key => formatShapeText(session, key),
+      formatShortcut: (key) => formatShapeText(session, key),
       isCellEditing: () => workbook.isCellEditing(),
       selectedObject: () => focusedObject(injector, file.id),
-      selectedShape: () => tools.selectionTab(shapeFormatTabs.sheet) && focusedShape(injector, file.id, (id, sheetId) => workbook.getSheetBySheetId(sheetId)?.getShape(id)),
-      api: univerAPI, workbook, injector, commands: commandBridge(univer),
+      selectedShape: () =>
+        tools.selectionTab(shapeFormatTabs.sheet) &&
+        focusedShape(injector, file.id, (id, sheetId) => workbook.getSheetBySheetId(sheetId)?.getShape(id)),
+      api: univerAPI,
+      workbook,
+      injector,
+      commands: commandBridge(univer),
       // The Facade calls right alignment "normal".
-      alignRange: value => workbook.getActiveRange()?.setHorizontalAlignment(value === "right" ? "normal" : value),
+      alignRange: (value) => workbook.getActiveRange()?.setHorizontalAlignment(value === "right" ? "normal" : value),
       canConvertToTable,
       alternatingColors,
       proofread,
-      overlay: ({ file: currentFile, flush }) => createElement(
-        Fragment,
-        null,
-        createElement(AlternatingColorsPanel, { session, controls: alternatingColors }),
-        createElement(SheetSpellingPanel, { file: currentFile, flush, session, controls: proofread }),
-      ),
+      overlay: ({ file: currentFile, flush }) =>
+        createElement(
+          Fragment,
+          null,
+          createElement(AlternatingColorsPanel, { session, controls: alternatingColors }),
+          createElement(SheetSpellingPanel, { file: currentFile, flush, session, controls: proofread }),
+        ),
       readOnly: (locked) => workbook.setEditable(!locked),
-      ...(together ? { collaboration: together.collaborationState(univer, univerAPI, file.id, joined!.openHistory) } : {}),
+      ...(together
+        ? { collaboration: together.collaborationState(univer, univerAPI, file.id, joined!.openHistory) }
+        : {}),
       async focusPassage({ anchor }) {
         if (anchor.kind !== "cell" && anchor.kind !== "range" && anchor.kind !== "chart") return false;
         const target = workbook.getSheetBySheetId(anchor.sheetId);
@@ -284,11 +349,16 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
           } else if (position) {
             scrollToCell(target, position.row, position.column);
           }
-          univer.__getInjector().get(IDrawingManagerService).focusDrawing([{ unitId: file.id, subUnitId: anchor.sheetId, drawingId: anchor.chartId }]);
+          univer
+            .__getInjector()
+            .get(IDrawingManagerService)
+            .focusDrawing([{ unitId: file.id, subUnitId: anchor.sheetId, drawingId: anchor.chartId }]);
           return true;
         }
-        const [row, column, lastRow, lastColumn] = anchor.kind === "cell"
-          ? [anchor.row, anchor.column, anchor.row, anchor.column] : [anchor.startRow, anchor.startColumn, anchor.endRow, anchor.endColumn];
+        const [row, column, lastRow, lastColumn] =
+          anchor.kind === "cell"
+            ? [anchor.row, anchor.column, anchor.row, anchor.column]
+            : [anchor.startRow, anchor.startColumn, anchor.endRow, anchor.endColumn];
         if (lastRow >= target.getMaxRows() || lastColumn >= target.getMaxColumns()) return false;
         workbook.setActiveSheet(target);
         target.getRange(row, column, lastRow - row + 1, lastColumn - column + 1).activate();
@@ -297,7 +367,8 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
       },
       focusMentionShape(elementId, sheetId) {
         const target = sheetId && workbook.getSheetBySheetId(sheetId);
-        if (!target || target.isSheetHidden() || !target.getShapes().some(shape => shape.getId() === elementId)) return false;
+        if (!target || target.isSheetHidden() || !target.getShapes().some((shape) => shape.getId() === elementId))
+          return false;
         workbook.setActiveSheet(target);
         return focusMentionShape(univer.__getInjector().get(IDrawingManagerService), file.id, elementId, sheetId);
       },
@@ -332,17 +403,40 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
           return false;
         }
       },
-      save: () => workbook.save(), dispose: () => { stopTheme(); aiFormula.dispose(); formulaGuard?.dispose(); univer.dispose(); },
+      save: () => workbook.save(),
+      dispose: () => {
+        stopTheme();
+        aiFormula.dispose();
+        formulaGuard?.dispose();
+        univer.dispose();
+      },
       // @ in a cell, in the formula bar and in a shape, on a workbook shared through the workspace server (MN2).
-      ...(together && !options.view && !options.presentation ? { mentionHost: { kind: "sheet" as const, isCommentEditor, injector: univer.__getInjector(), shapes: () => shapeTexts(univerAPI, workbook.getSheets().flatMap((sheet) => sheet.getShapes())) } } : {}),
+      ...(together && !options.view && !options.presentation
+        ? {
+            mentionHost: {
+              kind: "sheet" as const,
+              isCommentEditor,
+              injector: univer.__getInjector(),
+              shapes: () =>
+                shapeTexts(
+                  univerAPI,
+                  workbook.getSheets().flatMap((sheet) => sheet.getShapes()),
+                ),
+            },
+          }
+        : {}),
       exchange: {
         imports: ["xlsx", "xls", "csv", "tsv"],
         importFile: (source) => univerAPI.importSheetToSnapshotAsync(source),
         exports: { xlsx: () => univerAPI.exportSheetBySnapshotAsync(workbook.save(), ExchangeFormat.XLSX) },
       },
       // The first rows and columns, within the sheet's own size: an imported sheet can be smaller than the preview.
-      preview: () => sheet.getRange(0, 0, Math.min(6, sheet.getMaxRows()), Math.min(5, sheet.getMaxColumns())).getDisplayValues()
-        .map((row) => row.map((value) => value.replace(/[\r\n\t]/g, " ").slice(0, 60)).join("\t")).join("\n"),
+      preview: () =>
+        sheet
+          .getRange(0, 0, Math.min(6, sheet.getMaxRows()), Math.min(5, sheet.getMaxColumns()))
+          .getDisplayValues()
+          .map((row) => row.map((value) => value.replace(/[\r\n\t]/g, " ").slice(0, 60)).join("\t"))
+          .join("\n"),
       zoom: (ratio) => workbook.getActiveSheet().zoom(ratio),
       selectAll: () => univerAPI.executeCommand("sheet.command.select-all"),
       // What is selected, for a reader such as Copilot (the context protocol): the sheet and the range, and how to read
@@ -361,7 +455,9 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
             sheet: together ? (saved ? { revision: model?.getRev() } : { unsaved: true }) : { standalone: true },
           },
           contentRefs: [
-            ...(range ? [capability("office.sheet.read", { id: file.id, sheet: name, sheetId, range }, "The selected cells")] : []),
+            ...(range
+              ? [capability("office.sheet.read", { id: file.id, sheet: name, sheetId, range }, "The selected cells")]
+              : []),
             capability("office.sheet.read", { id: file.id, sheet: name, sheetId }, "Everything on the open sheet"),
           ],
         };
@@ -373,14 +469,30 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
         if (inline) return { ...inline, size: inline.size ?? 11 };
         const style = workbook.getActiveRange()?.getCellStyleData();
         return {
-          bold: Boolean(style?.bl), italic: Boolean(style?.it),
-          underline: Boolean(style?.ul?.s), strikethrough: Boolean(style?.st?.s),
-          font: style?.ff ?? undefined, size: style?.fs ?? undefined,
-          textColor: style?.cl?.rgb ?? undefined, fillColor: style?.bg?.rgb ?? undefined,
-          align: style?.ht === HorizontalAlign.CENTER ? "center" : style?.ht === HorizontalAlign.RIGHT ? "right"
-            : style?.ht === HorizontalAlign.LEFT ? "left" : undefined,
-          valign: style?.vt === VerticalAlign.TOP ? "top" : style?.vt === VerticalAlign.MIDDLE ? "middle"
-            : style?.vt === VerticalAlign.BOTTOM ? "bottom" : undefined,
+          bold: Boolean(style?.bl),
+          italic: Boolean(style?.it),
+          underline: Boolean(style?.ul?.s),
+          strikethrough: Boolean(style?.st?.s),
+          font: style?.ff ?? undefined,
+          size: style?.fs ?? undefined,
+          textColor: style?.cl?.rgb ?? undefined,
+          fillColor: style?.bg?.rgb ?? undefined,
+          align:
+            style?.ht === HorizontalAlign.CENTER
+              ? "center"
+              : style?.ht === HorizontalAlign.RIGHT
+                ? "right"
+                : style?.ht === HorizontalAlign.LEFT
+                  ? "left"
+                  : undefined,
+          valign:
+            style?.vt === VerticalAlign.TOP
+              ? "top"
+              : style?.vt === VerticalAlign.MIDDLE
+                ? "middle"
+                : style?.vt === VerticalAlign.BOTTOM
+                  ? "bottom"
+                  : undefined,
           wrap: style?.tb === WrapStrategy.WRAP,
         };
       },

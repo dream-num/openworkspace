@@ -1,13 +1,36 @@
-import { conditionParts, expressionBody, isExpression, parse, pathOf, resolve, writePath, type Reference } from "@open-workspace/automation-contracts/expression";
-import { unfinishedCondition, type FlowNode } from "@open-workspace/automation-contracts/tree";
+import {
+  conditionParts,
+  expressionBody,
+  isExpression,
+  parse,
+  pathOf,
+  resolve,
+  writePath,
+} from "@open-workspace/automation-contracts/expression";
+import type { Reference } from "@open-workspace/automation-contracts/expression";
+import { unfinishedCondition } from "@open-workspace/automation-contracts/tree";
+import type { FlowNode } from "@open-workspace/automation-contracts/tree";
 
 export const OPERATORS = ["==", "!=", ">", ">=", "<", "<=", "contains", "empty"] as const;
 export type Operator = (typeof OPERATORS)[number];
-export interface Condition { left?: Reference; operator: Operator; right: string; missing?: boolean; quoted?: boolean; directContains?: boolean }
+export interface Condition {
+  left?: Reference;
+  operator: Operator;
+  right: string;
+  missing?: boolean;
+  quoted?: boolean;
+  directContains?: boolean;
+}
 
 export const operatorLabels = {
-  "==": "flows.operator.is", "!=": "flows.operator.isNot", ">": "flows.operator.more", ">=": "flows.operator.atLeast",
-  "<": "flows.operator.less", "<=": "flows.operator.atMost", contains: "flows.operator.contains", empty: "flows.operator.empty",
+  "==": "flows.operator.is",
+  "!=": "flows.operator.isNot",
+  ">": "flows.operator.more",
+  ">=": "flows.operator.atLeast",
+  "<": "flows.operator.less",
+  "<=": "flows.operator.atMost",
+  contains: "flows.operator.contains",
+  empty: "flows.operator.empty",
 };
 
 function literal(value: string) {
@@ -16,7 +39,9 @@ function literal(value: string) {
     const parsed = JSON.parse(value);
     if (typeof parsed === "string") return { right: parsed, quoted: true };
     if (typeof parsed === "number" || typeof parsed === "boolean") return { right: value };
-  } catch { /* A computed value stays in the expression editor. */ }
+  } catch {
+    /* A computed value stays in the expression editor. */
+  }
   return undefined;
 }
 
@@ -29,19 +54,25 @@ export function readCondition(when: string | undefined, item = false): Condition
   const empty = /^\((.+) == null or \1 == ""\)$/.exec(body);
   const compare = /^(.+?) (==|!=|>=|<=|>|<) (.+)$/.exec(body);
   const left = (source: string) => {
-    if (item && source.startsWith(".")) source = "$item" + (source === "." ? "" : source.startsWith(".[") ? source.slice(1) : source);
+    if (item && source.startsWith("."))
+      source = "$item" + (source === "." ? "" : source.startsWith(".[") ? source.slice(1) : source);
     try {
       const reference = pathOf(parse(source));
       // Do not simplify optional or computed paths when editing an adjacent comparison.
       return reference && (item || writePath(reference) === source) ? reference : undefined;
-    } catch { return undefined; }
+    } catch {
+      return undefined;
+    }
   };
   if (contains) {
     const reference = left(contains[1]);
     const value = literal(contains[3]);
     return reference && value && { left: reference, operator: "contains", directContains: !contains[2], ...value };
   }
-  if (empty) { const reference = left(empty[1]); return reference && { left: reference, operator: "empty", right: "" }; }
+  if (empty) {
+    const reference = left(empty[1]);
+    return reference && { left: reference, operator: "empty", right: "" };
+  }
   if (compare) {
     const reference = left(compare[1]);
     const value = literal(compare[3]);
@@ -51,7 +82,11 @@ export function readCondition(when: string | undefined, item = false): Condition
   return undefined;
 }
 
-export function writeCondition({ left, operator, right, directContains }: Condition, item = false, textValue = false): string {
+export function writeCondition(
+  { left, operator, right, directContains }: Condition,
+  item = false,
+  textValue = false,
+): string {
   if (!left) return unfinishedCondition;
   let path = writePath(left);
   if (item) {
@@ -110,7 +145,9 @@ export function readRules(when: string) {
   const body = isExpression(when) ? expressionBody(when) : when;
   try {
     return readGroup(body, 1);
-  } catch { return undefined; }
+  } catch {
+    return undefined;
+  }
 }
 
 export function joinRules(parts: string[], join: "and" | "or") {
@@ -118,7 +155,7 @@ export function joinRules(parts: string[], join: "and" | "or") {
 }
 
 function knownInputs(group: RuleGroup, input: Record<string, unknown>): boolean {
-  return group.rows.every(row => {
+  return group.rows.every((row) => {
     if ("rows" in row) return knownInputs(row, input);
     const { left, missing } = row;
     if (missing || left?.variable !== "workflow" || left.path.length !== 2 || left.path[0] !== "input") return false;
@@ -136,7 +173,9 @@ export function previewPath(first: FlowNode | undefined, input: Record<string, u
       if (!rules || rules.always || !knownInputs(rules, input)) return;
       try {
         if (!resolve(path.when, { input: null, variables: { workflow: { input } } })) continue;
-      } catch { return undefined; }
+      } catch {
+        return undefined;
+      }
     }
     const child = previewPath(path.steps[0], input);
     return child ? `${path.label} → ${child}` : path.label;

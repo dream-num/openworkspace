@@ -1,6 +1,8 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 
 /*
@@ -14,7 +16,9 @@ const SECRET = "bp42-e2e-secret";
 const RSA_2048_PUB = Buffer.alloc(270, 0x35).toString("base64");
 
 let standIn: { address: string; child: ChildProcess } | undefined;
-test.afterAll(() => { standIn?.child.kill(); });
+test.afterAll(() => {
+  standIn?.child.kill();
+});
 
 async function startStandIn() {
   if (standIn) return standIn.address;
@@ -32,7 +36,11 @@ async function setSetting(page: Page, key: string, value: unknown) {
   const list = await call<Setting[]>(page, "admin.setting.list", { scope: "organization" });
   const own = list.find((s) => s.key === key)?.own;
   if (value === undefined && !own) return;
-  await call(page, "admin.setting.change", { key, ...(value === undefined ? {} : { value }), expectedVersion: own?.version ?? 0 });
+  await call(page, "admin.setting.change", {
+    key,
+    ...(value === undefined ? {} : { value }),
+    expectedVersion: own?.version ?? 0,
+  });
 }
 
 async function assertNoHorizontalOverflow(page: Page, label: string) {
@@ -40,10 +48,15 @@ async function assertNoHorizontalOverflow(page: Page, label: string) {
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,
   }));
-  expect(metrics.scrollWidth, `${label}: horizontal overflow (${metrics.scrollWidth} > ${metrics.innerWidth})`).toBeLessThanOrEqual(metrics.innerWidth + 1);
+  expect(
+    metrics.scrollWidth,
+    `${label}: horizontal overflow (${metrics.scrollWidth} > ${metrics.innerWidth})`,
+  ).toBeLessThanOrEqual(metrics.innerWidth + 1);
 }
 
-test("DLV-AT-02: Admin runs live DNS deliverability checks, reviews copy-paste DNS records, and executes a test send across desktop, mobile, and zh-CN", async ({ browser }) => {
+test("DLV-AT-02: Admin runs live DNS deliverability checks, reviews copy-paste DNS records, and executes a test send across desktop, mobile, and zh-CN", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const accounts = await prepareAccounts(browser);
   const [admin] = accounts;
@@ -139,7 +152,11 @@ test("DLV-AT-02: Admin runs live DNS deliverability checks, reviews copy-paste D
     await assertNoHorizontalOverflow(admin, "mobile-en");
 
     // Switch to Simplified Chinese (zh-CN) via localization preferences and verify localized Deliverability & DNS UI with zero overflow.
-    const prefView = await call<{ preferences: { uiLocale: { version: number } } }>(admin, "localization.preferences.get", {});
+    const prefView = await call<{ preferences: { uiLocale: { version: number } } }>(
+      admin,
+      "localization.preferences.get",
+      {},
+    );
     await call(admin, "localization.preferences.update", {
       changes: { uiLocale: { value: "zh-CN", expectedVersion: prefView.preferences.uiLocale.version } },
     });
@@ -150,9 +167,15 @@ test("DLV-AT-02: Admin runs live DNS deliverability checks, reviews copy-paste D
     await expect(zhSection.getByRole("button", { name: "运行实时 DNS 检查" })).toBeVisible();
     await assertNoHorizontalOverflow(admin, "mobile-zh-CN");
   } finally {
-    const prefView = await call<{ preferences: { uiLocale: { own?: unknown; version: number } } }>(admin, "localization.preferences.get", {}).catch(() => undefined);
+    const prefView = await call<{ preferences: { uiLocale: { own?: unknown; version: number } } }>(
+      admin,
+      "localization.preferences.get",
+      {},
+    ).catch(() => undefined);
     if (prefView?.preferences.uiLocale.own !== undefined) {
-      await call(admin, "localization.preferences.reset", { expectedVersions: { uiLocale: prefView.preferences.uiLocale.version } }).catch(() => undefined);
+      await call(admin, "localization.preferences.reset", {
+        expectedVersions: { uiLocale: prefView.preferences.uiLocale.version },
+      }).catch(() => undefined);
     }
     await call(admin, "mailfixture.provider.point", { endpoints: {}, dns: { reset: true } }).catch(() => undefined);
     await call(admin, "organization.domain.remove", { domain: "acme.example" }).catch(() => undefined);

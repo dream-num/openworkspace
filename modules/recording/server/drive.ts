@@ -4,8 +4,14 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { fileRef } from "@open-workspace/core/files";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { Authorization } from "@open-workspace/server-core/authorization";
-import type { OriginEvents, OriginSchedule, OriginScheduleSource, OriginSchedules } from "@open-workspace/server-core/calls";
-import { callerOf, type Caller, type Documents } from "@open-workspace/server-core/documents";
+import type {
+  OriginEvents,
+  OriginSchedule,
+  OriginScheduleSource,
+  OriginSchedules,
+} from "@open-workspace/server-core/calls";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Caller, Documents } from "@open-workspace/server-core/documents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { DriveFiling, RecordingRecord } from "./repository.ts";
 
@@ -55,16 +61,29 @@ export function originSchedules() {
   };
   return {
     registry,
-    of: async (workspace: string, origin: { type: string; id: string }, at: number) => sources.get(origin.type)?.schedule(workspace, origin, at),
+    of: async (workspace: string, origin: { type: string; id: string }, at: number) =>
+      sources.get(origin.type)?.schedule(workspace, origin, at),
   };
 }
 
 /** A recording's name in Drive: its meeting's title, and when it started on its meeting's clock, as Google Meet names one. */
-export function recordingName(recording: Pick<RecordingRecord, "title" | "startedAt" | "requestedAt">, timeZone = "UTC") {
+export function recordingName(
+  recording: Pick<RecordingRecord, "title" | "startedAt" | "requestedAt">,
+  timeZone = "UTC",
+) {
   const at = new Date(recording.startedAt ?? recording.requestedAt);
   let parts: Intl.DateTimeFormatPart[];
   try {
-    parts = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "shortOffset" }).formatToParts(at);
+    parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZoneName: "shortOffset",
+    }).formatToParts(at);
   } catch {
     return recordingName(recording);
   }
@@ -100,15 +119,20 @@ export function driveFiling(options: FilingOptions) {
 
   /** Whose it is, whether it started within its meeting's time, and whom it is shared with. */
   async function plan(recording: RecordingRecord) {
-    const started = recording.startedAt ?? recording.requestedAt, starter = recording.startedBy.id;
+    const started = recording.startedAt ?? recording.requestedAt,
+      starter = recording.startedBy.id;
     const schedule = await options.schedule(recording.workspace, recording.origin, started);
-    const known = await roles(recording.workspace, [...new Set([starter, ...(schedule?.organizer ? [schedule.organizer] : []), ...(schedule?.invitees ?? [])])]);
+    const known = await roles(recording.workspace, [
+      ...new Set([starter, ...(schedule?.organizer ? [schedule.organizer] : []), ...(schedule?.invitees ?? [])]),
+    ]);
     const owner = schedule?.organizer && ofOrganization(known.get(schedule.organizer)) ? schedule.organizer : starter;
     const window = schedule?.scheduled;
     const scheduled = !!window && window.start <= started && started < window.end;
     const shared: DriveFiling["shared"] = starter !== owner ? [{ user: starter, role: "editor" }] : [];
     if (scheduled) {
-      for (const user of new Set(schedule!.invitees)) if (user !== owner && user !== starter && ofOrganization(known.get(user))) shared.push({ user, role: "viewer" });
+      for (const user of new Set(schedule!.invitees))
+        if (user !== owner && user !== starter && ofOrganization(known.get(user)))
+          shared.push({ user, role: "viewer" });
     }
     return { owner, role: known.get(owner), scheduled, shared, timeZone: window?.timeZone };
   }
@@ -119,7 +143,8 @@ export function driveFiling(options: FilingOptions) {
       const id = stableId("recording.folder", owner.workspace, owner.user, String(generation));
       const entry = await documents.entry(owner.workspace, id);
       if (entry) {
-        if (entry.kind === "folder" && !entry.inTrash && await documents.allowed(owner, id, "create_child")) return id;
+        if (entry.kind === "folder" && !entry.inTrash && (await documents.allowed(owner, id, "create_child")))
+          return id;
         continue;
       }
       try {
@@ -127,7 +152,10 @@ export function driveFiling(options: FilingOptions) {
         return id;
       } catch (error) {
         // Another process made it at the same moment: look at it again.
-        if (raced++ < 3 && await documents.entry(owner.workspace, id)) { generation--; continue; }
+        if (raced++ < 3 && (await documents.entry(owner.workspace, id))) {
+          generation--;
+          continue;
+        }
         throw error;
       }
     }
@@ -138,10 +166,17 @@ export function driveFiling(options: FilingOptions) {
    * Attaches the filed recording to the organizer's events that hold its meeting and were under way when it started,
    * as the organizer (calendar/server/attachments.ts). A calendar that fails leaves the recording filed without it.
    */
-  async function attach(owner: ExecutionContext, recording: RecordingRecord): Promise<NonNullable<DriveFiling["events"]>> {
+  async function attach(
+    owner: ExecutionContext,
+    recording: RecordingRecord,
+  ): Promise<NonNullable<DriveFiling["events"]>> {
     if (!options.calendar) return [];
     try {
-      const attached = await options.calendar.attach(owner, { origin: recording.origin, at: recording.startedAt ?? recording.requestedAt, file: fileRef(owner.workspace, recording.id) });
+      const attached = await options.calendar.attach(owner, {
+        origin: recording.origin,
+        at: recording.startedAt ?? recording.requestedAt,
+        file: fileRef(owner.workspace, recording.id),
+      });
       return attached.map(({ calendar, event }) => ({ calendar, event }));
     } catch (error) {
       options.log?.(error, "Attaching a recording to its meeting's calendar event failed");
@@ -153,33 +188,64 @@ export function driveFiling(options: FilingOptions) {
   async function file(recording: RecordingRecord): Promise<DriveFiling> {
     const { workspace } = recording;
     const planned = await plan(recording);
-    const name = planned.owner === recording.startedBy.id ? recording.startedBy.name
-      : (await memberships?.people(workspace, [planned.owner]).catch(() => []))?.[0]?.name ?? planned.owner;
-    const context: ExecutionContext = { workspace, actor: { id: planned.owner, name, kind: "person" }, ...(planned.role ? { role: planned.role } : {}),
-      scopes: ["read", "write"], channel: "automation", requestId: randomUUID() };
+    const name =
+      planned.owner === recording.startedBy.id
+        ? recording.startedBy.name
+        : ((await memberships?.people(workspace, [planned.owner]).catch(() => []))?.[0]?.name ?? planned.owner);
+    const context: ExecutionContext = {
+      workspace,
+      actor: { id: planned.owner, name, kind: "person" },
+      ...(planned.role ? { role: planned.role } : {}),
+      scopes: ["read", "write"],
+      channel: "automation",
+      requestId: randomUUID(),
+    };
     const owner = callerOf(context);
     const folder = await folderOf(owner);
-    if (!await documents.entry(workspace, recording.id)) {
+    if (!(await documents.entry(workspace, recording.id))) {
       try {
-        await documents.create(owner, { id: recording.id, kind: RECORDING_KIND, name: recordingName(recording, planned.timeZone), parentId: folder });
+        await documents.create(owner, {
+          id: recording.id,
+          kind: RECORDING_KIND,
+          name: recordingName(recording, planned.timeZone),
+          parentId: folder,
+        });
       } catch (error) {
-        if (!await documents.entry(workspace, recording.id)) throw error;
+        if (!(await documents.entry(workspace, recording.id))) throw error;
       }
     }
-    for (const { user, role } of planned.shared) await authorization.grant(context, fileRef(workspace, recording.id), { kind: "user", id: user }, role);
+    for (const { user, role } of planned.shared)
+      await authorization.grant(context, fileRef(workspace, recording.id), { kind: "user", id: user }, role);
     const events = await attach(context, recording);
-    return { file: recording.id, folder, owner: planned.owner, scheduled: planned.scheduled, shared: planned.shared, at: options.now(), ...(events.length ? { events } : {}) };
+    return {
+      file: recording.id,
+      folder,
+      owner: planned.owner,
+      scheduled: planned.scheduled,
+      shared: planned.shared,
+      at: options.now(),
+      ...(events.length ? { events } : {}),
+    };
   }
 
   /** What the caller may do with a filed recording: what they may do with its Drive file. */
   async function rights(context: ExecutionContext, filing: DriveFiling) {
     const caller = callerOf(context);
-    const capabilities: FileCapabilities | undefined = await documents.capabilities(caller, filing.file).catch(() => undefined);
+    const capabilities: FileCapabilities | undefined = await documents
+      .capabilities(caller, filing.file)
+      .catch(() => undefined);
     if (!capabilities?.canRead) return undefined;
     const owner = (await documents.entry(context.workspace, filing.file))?.accessOwner === context.actor.id;
     return {
-      ...(owner ? { role: "owner" as const } : capabilities.canEdit ? { role: "editor" as const } : { role: "viewer" as const }),
-      read: true, export: capabilities.canDownload, share: capabilities.canShare, delete: owner,
+      ...(owner
+        ? { role: "owner" as const }
+        : capabilities.canEdit
+          ? { role: "editor" as const }
+          : { role: "viewer" as const }),
+      read: true,
+      export: capabilities.canDownload,
+      share: capabilities.canShare,
+      delete: owner,
     };
   }
 

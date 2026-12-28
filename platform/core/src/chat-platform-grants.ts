@@ -15,9 +15,13 @@ export interface PlatformLinkGrant {
   delegation: Delegation;
 }
 
-export interface DelegatedPlatformMention extends PlatformLinkGrant, Pick<PlatformMention, "installation" | "speaker" | "conversation" | "deliveryId"> {}
+export interface DelegatedPlatformMention
+  extends PlatformLinkGrant, Pick<PlatformMention, "installation" | "speaker" | "conversation" | "deliveryId"> {}
 
 const id = { type: "string", minLength: 1 };
 export const platformDelegationSchema = {
-  type: "object", additionalProperties: false, required: ["client", "name", "grant"], properties: { client: id, name: id, grant: id },
+  type: "object",
+  additionalProperties: false,
+  required: ["client", "name", "grant"],
+  properties: { client: id, name: id, grant: id },
 };

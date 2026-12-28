@@ -1,6 +1,7 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { operationsCapabilities, type RestoreReport } from "@open-workspace/core/operations";
+import { operationsCapabilities } from "@open-workspace/core/operations";
+import type { RestoreReport } from "@open-workspace/core/operations";
 import type { Capability } from "../capabilities.ts";
 import type { Events } from "../events/bus.ts";
 import type { Identity } from "../identity.ts";
@@ -64,7 +65,12 @@ export interface Hold {
 /** The deployment's administrators: the scope signing in gives them (identity.ts). */
 const deploymentAdministrator = (scopes: readonly string[]) => scopes.includes("admin");
 
-export function createHold(options: { repository: RestoreRepository; events?: () => Events | undefined; onRelease?(report: RestoreReport): void | Promise<void>; now?: () => number }): Hold {
+export function createHold(options: {
+  repository: RestoreRepository;
+  events?: () => Events | undefined;
+  onRelease?(report: RestoreReport): void | Promise<void>;
+  now?: () => number;
+}): Hold {
   const now = options.now ?? Date.now;
   let last: RestoreReport | undefined;
   return {
@@ -75,14 +81,22 @@ export function createHold(options: { repository: RestoreRepository; events?: ()
     apart: () => Boolean(last?.apart),
     report: () => last,
     async release(id, context) {
-      if (!deploymentAdministrator(context.scopes)) throw new WorkspaceError("forbidden", "Only the deployment's administrators release a restored server.");
+      if (!deploymentAdministrator(context.scopes))
+        throw new WorkspaceError("forbidden", "Only the deployment's administrators release a restored server.");
       const current = await options.repository.latest();
-      if (!current || current.id !== id) throw new WorkspaceError("not_found", "There is no restore by that id.", { hint: "`workspace.restore.get` names the last one.", hintCapabilities: ["workspace.restore.get"] });
-      if (current.state === "released") return last = current;
+      if (!current || current.id !== id)
+        throw new WorkspaceError("not_found", "There is no restore by that id.", {
+          hint: "`workspace.restore.get` names the last one.",
+          hintCapabilities: ["workspace.restore.get"],
+        });
+      if (current.state === "released") return (last = current);
       const released = await options.repository.release(id, context.actor.id, now());
       if (!released) throw new WorkspaceError("not_found", "There is no restore by that id.");
       last = released;
-      await options.events?.()?.publish(context, "workspace.restore.released", { id, apart: Boolean(released.apart) }).catch(() => undefined);
+      await options
+        .events?.()
+        ?.publish(context, "workspace.restore.released", { id, apart: Boolean(released.apart) })
+        .catch(() => undefined);
       await options.onRelease?.(released);
       return released;
     },
@@ -108,31 +122,40 @@ export function heldIdentity(identity: Identity, hold: Hold): Identity {
 /** The capabilities a held server still runs: what reads, and the release. */
 export async function holdGate(hold: Hold, id: string, kind: "query" | "command"): Promise<void> {
   if (!hold.held() || kind === "query" || id === operationsCapabilities.restoreRelease.id) return;
-  throw new WorkspaceError("unavailable", "This workspace was restored from a backup and is held until one of the deployment's administrators releases it: nothing is changed until then.", {
-    hint: "An administrator reads workspace.restore.get and releases the hold with workspace.restore.release.",
-  });
+  throw new WorkspaceError(
+    "unavailable",
+    "This workspace was restored from a backup and is held until one of the deployment's administrators releases it: nothing is changed until then.",
+    {
+      hint: "An administrator reads workspace.restore.get and releases the hold with workspace.restore.release.",
+    },
+  );
 }
 
 /** `workspace.restore.get`, `workspace.restore.release` and `workspace.journal.check`, for the deployment's administrators. */
 export function operationsCapabilityList(hold: Hold, journal: Journal | undefined): Capability[] {
   const administering = (context: ExecutionContext) => {
-    if (!deploymentAdministrator(context.scopes)) throw new WorkspaceError("forbidden", "Only the deployment's administrators see its restores and its journal.");
+    if (!deploymentAdministrator(context.scopes))
+      throw new WorkspaceError("forbidden", "Only the deployment's administrators see its restores and its journal.");
   };
-  return [{
-    definition: operationsCapabilities.restoreGet,
-    run: async (_input, context) => {
-      administering(context);
-      return hold.report() ?? null;
+  return [
+    {
+      definition: operationsCapabilities.restoreGet,
+      run: async (_input, context) => {
+        administering(context);
+        return hold.report() ?? null;
+      },
     },
-  }, {
-    definition: operationsCapabilities.restoreRelease,
-    run: async (input, context) => hold.release((input as { id: string }).id, context),
-  }, {
-    definition: operationsCapabilities.journalCheck,
-    run: async (_input, context) => {
-      administering(context);
-      if (!journal) return { readable: false, entries: 0, problems: [] };
-      return journal.check();
+    {
+      definition: operationsCapabilities.restoreRelease,
+      run: async (input, context) => hold.release((input as { id: string }).id, context),
     },
-  }];
+    {
+      definition: operationsCapabilities.journalCheck,
+      run: async (_input, context) => {
+        administering(context);
+        if (!journal) return { readable: false, entries: 0, problems: [] };
+        return journal.check();
+      },
+    },
+  ];
 }

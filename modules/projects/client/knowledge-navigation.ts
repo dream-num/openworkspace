@@ -47,14 +47,14 @@ export function parseDecisionAnchorRoute(route: string): DecisionAnchorTarget | 
   const params = new URLSearchParams(rawQuery);
   let decisionId: string | undefined;
   if (
-    parts[1]
-    && parts[1] !== "records"
-    && parts[1] !== "p"
-    && parts[1] !== "proposals"
-    && parts[1] !== "new"
-    && parts[1] !== "my-inferred"
-    && parts[1] !== "precedents"
-    && parts[1] !== "policies"
+    parts[1] &&
+    parts[1] !== "records" &&
+    parts[1] !== "p" &&
+    parts[1] !== "proposals" &&
+    parts[1] !== "new" &&
+    parts[1] !== "my-inferred" &&
+    parts[1] !== "precedents" &&
+    parts[1] !== "policies"
   ) {
     decisionId = safeDecode(parts[1]);
   } else {
@@ -70,12 +70,12 @@ export function parseDecisionAnchorRoute(route: string): DecisionAnchorTarget | 
   const revision = params.get("revision")?.trim() || undefined;
   const passageId = params.get("passage")?.trim() || undefined;
   const anchor =
-    params.get("anchor") === "1"
-    || Boolean(optionId)
-    || version !== undefined
-    || Boolean(evidenceId)
-    || Boolean(passageId)
-    || Boolean(params.get("decision"));
+    params.get("anchor") === "1" ||
+    Boolean(optionId) ||
+    version !== undefined ||
+    Boolean(evidenceId) ||
+    Boolean(passageId) ||
+    Boolean(params.get("decision"));
 
   return {
     decisionId,

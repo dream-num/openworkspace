@@ -21,8 +21,9 @@ export function usePendingAction() {
     if (active.current) return;
     active.current = true;
     setPending(key);
-    try { return await operation(); }
-    finally {
+    try {
+      return await operation();
+    } finally {
       active.current = false;
       setPending(undefined);
     }

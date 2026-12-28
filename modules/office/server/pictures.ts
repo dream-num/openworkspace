@@ -1,6 +1,6 @@
-import type { IDatabaseAdapter } from "@univerjs-pro/collaboration-service";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { FILE_PART_NAME } from "@open-workspace/core/file-parts";
+import type { IDatabaseAdapter } from "@univerjs-pro/collaboration-service";
 
 /*
  * The pictures and attachments a document's content names (OD2): every kind of the editors keeps one as the place of
@@ -39,16 +39,28 @@ function shapeOf(source: string): Reference["type"] {
   return "UUID";
 }
 
-const PLACES = [["source", ["imageSourceType", "sourceType"]], ["fillImageSource", ["fillImageSourceType"]], ["poster", []]] as const;
+const PLACES = [
+  ["source", ["imageSourceType", "sourceType"]],
+  ["fillImageSource", ["fillImageSourceType"]],
+  ["poster", []],
+] as const;
 
 function* referencesOf(value: Record<string, unknown>): Generator<Reference> {
   for (const [sourceKey, typeKeys] of PLACES) {
     const source = value[sourceKey];
     if (typeof source !== "string" || !source) continue;
     const stated = typeKeys.find((key) => typeof value[key] === "string" && TYPES.has(value[key]));
-    if (stated) { yield { holder: value, sourceKey, typeKey: stated, type: value[stated] as Reference["type"] }; continue; }
+    if (stated) {
+      yield { holder: value, sourceKey, typeKey: stated, type: value[stated] as Reference["type"] };
+      continue;
+    }
     // A slide's or a board's image, its background and a placeholder's image have a type they may leave out.
-    const optional = sourceKey === "fillImageSource" ? "fillImageSourceType" : value.type === "image" || value.kind === "image" ? "imageSourceType" : undefined;
+    const optional =
+      sourceKey === "fillImageSource"
+        ? "fillImageSourceType"
+        : value.type === "image" || value.kind === "image"
+          ? "imageSourceType"
+          : undefined;
     yield { holder: value, sourceKey, ...(optional ? { typeKey: optional } : {}), type: shapeOf(source) };
   }
 }
@@ -57,14 +69,22 @@ function* referencesOf(value: Record<string, unknown>): Generator<Reference> {
 function parsed(text: string): unknown {
   const first = text.trimStart()[0];
   if (first !== "{" && first !== "[") return undefined;
-  try { return JSON.parse(text); } catch { return undefined; }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
 }
 
 /**
  * Visits every reference in `value`, the JSON text of resources included. `visit` may change a reference's holder and
  * answers whether it did; the resources it changed are written again. Answers whether anything changed.
  */
-async function walk(value: unknown, visit: (reference: Reference) => boolean | Promise<boolean>, seen = new Set<unknown>()): Promise<boolean> {
+async function walk(
+  value: unknown,
+  visit: (reference: Reference) => boolean | Promise<boolean>,
+  seen = new Set<unknown>(),
+): Promise<boolean> {
   if (!isObject(value) || seen.has(value)) return false;
   seen.add(value);
   let changed = false;
@@ -72,11 +92,11 @@ async function walk(value: unknown, visit: (reference: Reference) => boolean | P
   for (const [key, child] of Object.entries(value)) {
     if (key === "data" && typeof child === "string" && typeof value.name === "string") {
       const inner = parsed(child);
-      if (inner !== undefined && await walk(inner, visit, seen)) {
+      if (inner !== undefined && (await walk(inner, visit, seen))) {
         value.data = JSON.stringify(inner);
         changed = true;
       }
-    } else if (isObject(child) && await walk(child, visit, seen)) changed = true;
+    } else if (isObject(child) && (await walk(child, visit, seen))) changed = true;
   }
   return changed;
 }
@@ -92,12 +112,20 @@ const HISTORY_SLICE = 250;
  * taken out by an edit; a part no change names may still be on its way. The changes are searched as text, the newest
  * first; a name not found within `HISTORY_REVISIONS` is not said, which only leaves the part alone for longer.
  */
-export async function namedInHistory(database: Pick<IDatabaseAdapter, "getChangesets">, unit: string, head: number, arrived: readonly string[]): Promise<string[]> {
+export async function namedInHistory(
+  database: Pick<IDatabaseAdapter, "getChangesets">,
+  unit: string,
+  head: number,
+  arrived: readonly string[],
+): Promise<string[]> {
   // A short name a module gave could stand in a change by chance; the SDK's ids and hashes cannot.
   const open = new Set(arrived.filter((name) => name.length >= 16));
   const found: string[] = [];
   for (let to = head; to > 0 && open.size && head - to < HISTORY_REVISIONS; to -= HISTORY_SLICE) {
-    const records = await database.getChangesets({ userID: "workspace", customData: {}, request: {} }, unit, { from: Math.max(0, to - HISTORY_SLICE), to });
+    const records = await database.getChangesets({ userID: "workspace", customData: {}, request: {} }, unit, {
+      from: Math.max(0, to - HISTORY_SLICE),
+      to,
+    });
     if (!records) break;
     for (const { mutations } of records) {
       for (const name of open) {
@@ -115,7 +143,8 @@ export async function embeddedPicturesOnly(snapshot: unknown) {
   let valid = true;
   await walk(snapshot, ({ holder, sourceKey, typeKey, type }) => {
     // A board connector can refer to its source element by local id.
-    if (type === "UUID" && sourceKey === "source" && !typeKey && ("target" in holder || "targetId" in holder)) return false;
+    if (type === "UUID" && sourceKey === "source" && !typeKey && ("target" in holder || "targetId" in holder))
+      return false;
     const value = holder[sourceKey] as string;
     if (type !== "BASE64" || !/^data:image\/(?:jpeg|png|webp|gif);base64,[a-z0-9+/]+=*$/i.test(value)) valid = false;
     return false;
@@ -131,7 +160,10 @@ const DATA_URL = /^data:([^;,]*)(?:;[^,]*)?;base64,([\s\S]*)$/i;
  * when the bytes stay where they are, as a picture refused for its size does, and as those do in a place that cannot say
  * that its address is a name. The same bytes are put once. Answers how many pictures now name a part.
  */
-export async function inlinePicturesToParts(snapshot: unknown, put: (bytes: Uint8Array, mediaType: string) => Promise<string | undefined>): Promise<number> {
+export async function inlinePicturesToParts(
+  snapshot: unknown,
+  put: (bytes: Uint8Array, mediaType: string) => Promise<string | undefined>,
+): Promise<number> {
   const named = new Map<string, string | undefined>();
   let moved = 0;
   await walk(snapshot, async ({ holder, sourceKey, typeKey, type }) => {
@@ -141,7 +173,15 @@ export async function inlinePicturesToParts(snapshot: unknown, put: (bytes: Uint
     if (!found) return false;
     if (!named.has(source)) {
       const bytes = Buffer.from(found[2].replace(/\s+/g, ""), "base64");
-      named.set(source, bytes.byteLength ? await put(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength), found[1] || "application/octet-stream") : undefined);
+      named.set(
+        source,
+        bytes.byteLength
+          ? await put(
+              new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+              found[1] || "application/octet-stream",
+            )
+          : undefined,
+      );
     }
     const name = named.get(source);
     if (!name) return false;
@@ -158,14 +198,17 @@ export async function inlinePicturesToParts(snapshot: unknown, put: (bytes: Uint
  * inline already included. A picture counts each time the content holds it, as a document does twice, since that is
  * what is kept. `sizeOf` answers a part's size, or `undefined` for a name that stays a name. Nothing is changed.
  */
-export async function inlineBytes(snapshot: unknown, sizeOf: (name: string) => Promise<number | undefined>): Promise<number> {
+export async function inlineBytes(
+  snapshot: unknown,
+  sizeOf: (name: string) => Promise<number | undefined>,
+): Promise<number> {
   const sizes = new Map<string, number>();
   let total = 0;
   await walk(snapshot, async ({ holder, sourceKey, type }) => {
     const source = holder[sourceKey] as string;
-    if (type === "BASE64") total += Math.floor((source.length - source.indexOf(",") - 1) * 3 / 4);
+    if (type === "BASE64") total += Math.floor(((source.length - source.indexOf(",") - 1) * 3) / 4);
     else if (type === "UUID" && FILE_PART_NAME.test(source)) {
-      if (!sizes.has(source)) sizes.set(source, await sizeOf(source) ?? 0);
+      if (!sizes.has(source)) sizes.set(source, (await sizeOf(source)) ?? 0);
       total += sizes.get(source)!;
     }
     return false;

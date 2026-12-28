@@ -23,12 +23,16 @@ export default {
   "calendar.import.stay": "入住 {hotel}",
   "calendar.insightsDisabled": "你的機構已停用時間分析。管理員可在「管理控制台 › 應用程式 › 日曆」啟用。",
   "calendar.invitation.cancelled": "{actor} 取消了{hasTitle, select, yes {「{title}」} other {活動}}",
-  "calendar.invitation.cancelledOccurrence": "{actor} 取消了{hasTitle, select, yes {「{title}」} other {活動}}的其中一次活動",
+  "calendar.invitation.cancelledOccurrence":
+    "{actor} 取消了{hasTitle, select, yes {「{title}」} other {活動}}的其中一次活動",
   "calendar.invitation.changed": "{actor} 更改了{hasTitle, select, yes {「{title}」} other {活動}}的時間",
-  "calendar.invitation.changedOccurrence": "{actor} 更改了{hasTitle, select, yes {「{title}」} other {活動}}的其中一次活動的時間",
+  "calendar.invitation.changedOccurrence":
+    "{actor} 更改了{hasTitle, select, yes {「{title}」} other {活動}}的其中一次活動的時間",
   "calendar.invitation.new": "{actor} 邀請你參加{hasTitle, select, yes {「{title}」} other {活動}}",
-  "calendar.invitation.newOccurrence": "{actor} 邀請你參加{hasTitle, select, yes {「{title}」} other {活動}}的其中一次活動",
-  "calendar.invitation.when": "{allDay, select, yes {{start} 全天} other {{start}}}{repeats, select, yes {，重複活動} other {}}",
+  "calendar.invitation.newOccurrence":
+    "{actor} 邀請你參加{hasTitle, select, yes {「{title}」} other {活動}}的其中一次活動",
+  "calendar.invitation.when":
+    "{allDay, select, yes {{start} 全天} other {{start}}}{repeats, select, yes {，重複活動} other {}}",
   "calendar.invitationMail.cancelled": "已取消：{title}",
   "calendar.invitationMail.subject": "邀請：{title}",
   "calendar.locationDisabled": "你的機構已停用工作地點功能。",
@@ -36,11 +40,15 @@ export default {
   "calendar.reconnect.title": "重新連接 {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {日曆活動}}",
   "calendar.reminder.when": "{allDay, select, yes {{start} 全天} other {{start} 開始}}",
-  "calendar.syncConflict.address": "{dated, select, yes {原定時間為 {occurrence}。} other {}}請為每位獲邀的工作區成員加入電郵地址，以同步此會議。",
-  "calendar.syncConflict.body": "{dated, select, yes {原定時間為 {occurrence}。} other {}}OWS 和 Google 日曆各有不同的修改，兩個版本均已保留。其他會議會繼續同步。",
+  "calendar.syncConflict.address":
+    "{dated, select, yes {原定時間為 {occurrence}。} other {}}請為每位獲邀的工作區成員加入電郵地址，以同步此會議。",
+  "calendar.syncConflict.body":
+    "{dated, select, yes {原定時間為 {occurrence}。} other {}}OWS 和 Google 日曆各有不同的修改，兩個版本均已保留。其他會議會繼續同步。",
   "calendar.syncConflict.paused": "已暫停同步 · {named, select, yes {{title}} other {無標題會議}}",
-  "calendar.syncConflict.recurrence": "{dated, select, yes {原定時間為 {occurrence}。} other {}}OWS 無法匯入這項重複規則。請在 Google 日曆檢視這個會議系列。",
-  "calendar.syncConflict.roster": "{dated, select, yes {原定時間為 {occurrence}。} other {}}Google 只傳回部分邀請對象。請在 Google 日曆更新名單。",
+  "calendar.syncConflict.recurrence":
+    "{dated, select, yes {原定時間為 {occurrence}。} other {}}OWS 無法匯入這項重複規則。請在 Google 日曆檢視這個會議系列。",
+  "calendar.syncConflict.roster":
+    "{dated, select, yes {原定時間為 {occurrence}。} other {}}Google 只傳回部分邀請對象。請在 Google 日曆更新名單。",
   "calendar.syncConflict.title": "日曆同步衝突 · {named, select, yes {{title}} other {無標題會議}}",
   "calendar.refusal.calendar": "找不到此日曆，或未與你共用。",
   "calendar.refusal.event": "找不到此活動，或你無權查看。",

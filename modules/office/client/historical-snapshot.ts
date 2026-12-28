@@ -1,11 +1,12 @@
+import { callCapability } from "@open-workspace/client-core/capabilities";
+import { formFactor } from "@open-workspace/client-core/form-factor";
+import { translate } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import { createLoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { FileVersionApprovalStamp } from "@open-workspace/core/drive-approvals";
 import { documentRoute } from "@open-workspace/core/navigation";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import { callCapability } from "@open-workspace/client-core/capabilities";
-import { formFactor } from "@open-workspace/client-core/form-factor";
-import { translate, type Locale } from "@open-workspace/client-core/i18n";
-import { createLoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import type { OfficeKind } from "./kinds";
 import type { EditorSession } from "./session";
 import "./settings.css";
@@ -97,7 +98,10 @@ export async function mountHistoricalSnapshotOverlay(options: {
   if (payload.versionNumber !== undefined) {
     overlay.dataset.docVersion = String(payload.versionNumber);
   }
-  overlay.setAttribute("aria-label", translate("office.snapshot.viewingRevision", locale, { revision: String(payload.nativeRevision) }));
+  overlay.setAttribute(
+    "aria-label",
+    translate("office.snapshot.viewingRevision", locale, { revision: String(payload.nativeRevision) }),
+  );
 
   const banner = document.createElement("header");
   banner.className = "office-historical-banner";
@@ -109,9 +113,10 @@ export async function mountHistoricalSnapshotOverlay(options: {
 
   const title = document.createElement("strong");
   title.className = "office-historical-title";
-  title.textContent = payload.versionNumber !== undefined
-    ? translate("office.snapshot.viewingVersion", locale, { version: String(payload.versionNumber) })
-    : translate("office.snapshot.viewingRevision", locale, { revision: String(payload.nativeRevision) });
+  title.textContent =
+    payload.versionNumber !== undefined
+      ? translate("office.snapshot.viewingVersion", locale, { version: String(payload.versionNumber) })
+      : translate("office.snapshot.viewingRevision", locale, { revision: String(payload.nativeRevision) });
   info.appendChild(title);
 
   const metaParts: string[] = [];
@@ -119,7 +124,9 @@ export async function mountHistoricalSnapshotOverlay(options: {
   const note = cleanDisplayNote(payload.note);
   if (note) metaParts.push(note);
   if (payload.isHistorical) {
-    metaParts.push(translate("office.snapshot.currentVersionNote", locale, { current: String(payload.currentRevision) }));
+    metaParts.push(
+      translate("office.snapshot.currentVersionNote", locale, { current: String(payload.currentRevision) }),
+    );
   }
   if (metaParts.length > 0) {
     const meta = document.createElement("span");
@@ -209,17 +216,29 @@ export async function mountHistoricalSnapshotOverlay(options: {
       createdAt: payload.createdAt ?? Date.now(),
       modifiedAt: payload.createdAt ?? Date.now(),
       capabilities: {
-        canRead: true, canComment: false, canEdit: false, canCreateChild: false,
-        canMove: false, canTrash: false, canDelete: false, canSeeAccess: false,
-        canShare: false, canManageAccess: false, canCopy: true, canDuplicate: false,
-        canPrint: true, canDownload: false, canExport: false, canReadHistory: false,
+        canRead: true,
+        canComment: false,
+        canEdit: false,
+        canCreateChild: false,
+        canMove: false,
+        canTrash: false,
+        canDelete: false,
+        canSeeAccess: false,
+        canShare: false,
+        canManageAccess: false,
+        canCopy: true,
+        canDuplicate: false,
+        canPrint: true,
+        canDownload: false,
+        canExport: false,
+        canReadHistory: false,
       },
     };
-    const mounted = await product.mount(canvasHost, syntheticFile, payload.snapshot, {
+    const mounted = (await product.mount(canvasHost, syntheticFile, payload.snapshot, {
       locale,
       formFactor: formFactor(),
       readOnly: true,
-    }) as unknown as EditorSession;
+    })) as unknown as EditorSession;
     if (disposed) {
       mounted.dispose();
       return { dispose };
@@ -232,55 +251,70 @@ export async function mountHistoricalSnapshotOverlay(options: {
       const resource = { workspace: "default", type: FILE_RESOURCE, id: payload.fileId };
       const rev = String(payload.nativeRevision);
       if (focus.sheetId && focus.row !== undefined && focus.column !== undefined) {
-        await Promise.resolve(mounted.focusPassage({
-          id: "historical-cell",
-          resource,
-          revision: rev,
-          anchor: { kind: "cell", sheetId: focus.sheetId, row: focus.row, column: focus.column },
-          language: "und",
-          text: focus.quoteExact ?? "",
-          updatedAt: Date.now(),
-        })).catch(() => false);
+        await Promise.resolve(
+          mounted.focusPassage({
+            id: "historical-cell",
+            resource,
+            revision: rev,
+            anchor: { kind: "cell", sheetId: focus.sheetId, row: focus.row, column: focus.column },
+            language: "und",
+            text: focus.quoteExact ?? "",
+            updatedAt: Date.now(),
+          }),
+        ).catch(() => false);
       } else if (
-        focus.sheetId && focus.startRow !== undefined && focus.endRow !== undefined
-        && focus.startColumn !== undefined && focus.endColumn !== undefined
+        focus.sheetId &&
+        focus.startRow !== undefined &&
+        focus.endRow !== undefined &&
+        focus.startColumn !== undefined &&
+        focus.endColumn !== undefined
       ) {
-        await Promise.resolve(mounted.focusPassage({
-          id: "historical-range",
-          resource,
-          revision: rev,
-          anchor: {
-            kind: "range",
-            sheetId: focus.sheetId,
-            startRow: focus.startRow,
-            endRow: focus.endRow,
-            startColumn: focus.startColumn,
-            endColumn: focus.endColumn,
-          },
-          language: "und",
-          text: focus.quoteExact ?? "",
-          updatedAt: Date.now(),
-        })).catch(() => false);
+        await Promise.resolve(
+          mounted.focusPassage({
+            id: "historical-range",
+            resource,
+            revision: rev,
+            anchor: {
+              kind: "range",
+              sheetId: focus.sheetId,
+              startRow: focus.startRow,
+              endRow: focus.endRow,
+              startColumn: focus.startColumn,
+              endColumn: focus.endColumn,
+            },
+            language: "und",
+            text: focus.quoteExact ?? "",
+            updatedAt: Date.now(),
+          }),
+        ).catch(() => false);
       } else if (focus.start !== undefined) {
-        await Promise.resolve(mounted.focusPassage({
-          id: "historical-paragraph",
-          resource,
-          revision: rev,
-          anchor: { kind: "paragraph", start: focus.start, ...(focus.segmentId ? { segmentId: focus.segmentId } : {}) },
-          language: "und",
-          text: focus.quoteExact ?? "",
-          updatedAt: Date.now(),
-        })).catch(() => false);
+        await Promise.resolve(
+          mounted.focusPassage({
+            id: "historical-paragraph",
+            resource,
+            revision: rev,
+            anchor: {
+              kind: "paragraph",
+              start: focus.start,
+              ...(focus.segmentId ? { segmentId: focus.segmentId } : {}),
+            },
+            language: "und",
+            text: focus.quoteExact ?? "",
+            updatedAt: Date.now(),
+          }),
+        ).catch(() => false);
       } else if (focus.slideId) {
-        await Promise.resolve(mounted.focusPassage({
-          id: "historical-slide",
-          resource,
-          revision: rev,
-          anchor: { kind: "slide", slideId: focus.slideId },
-          language: "und",
-          text: focus.quoteExact ?? "",
-          updatedAt: Date.now(),
-        })).catch(() => false);
+        await Promise.resolve(
+          mounted.focusPassage({
+            id: "historical-slide",
+            resource,
+            revision: rev,
+            anchor: { kind: "slide", slideId: focus.slideId },
+            language: "und",
+            text: focus.quoteExact ?? "",
+            updatedAt: Date.now(),
+          }),
+        ).catch(() => false);
       }
     }
   } catch {

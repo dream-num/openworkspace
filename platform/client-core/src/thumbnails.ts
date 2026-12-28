@@ -46,19 +46,29 @@ async function vector(blob: Blob, width: number) {
     picture.src = url;
     await picture.decode();
     // One that names no size of its own is drawn as wide as the thumbnail.
-    return { picture, width: picture.naturalWidth || width, height: picture.naturalHeight || width, close: () => URL.revokeObjectURL(url) };
+    return {
+      picture,
+      width: picture.naturalWidth || width,
+      height: picture.naturalHeight || width,
+      close: () => URL.revokeObjectURL(url),
+    };
   } catch (error) {
     URL.revokeObjectURL(url);
     throw error;
   }
 }
 
-const PROLOGUE = [["<?xml", ">"], ["<!--", "-->"], ["<!doctype svg", ">"]] as const;
+const PROLOGUE = [
+  ["<?xml", ">"],
+  ["<!--", "-->"],
+  ["<!doctype svg", ">"],
+] as const;
 /** Whether a text begins as an SVG: its root after nothing but a declaration and comments. Each character is read once. */
 export function beginsAsSvg(start: string) {
   let rest = start.trimStart().toLowerCase();
   for (let next; (next = PROLOGUE.find(([opens]) => rest.startsWith(opens)));) {
-    const [opens, closes] = next, end = rest.indexOf(closes, opens.length);
+    const [opens, closes] = next,
+      end = rest.indexOf(closes, opens.length);
     if (end < 0) return false;
     rest = rest.slice(end + closes.length).trimStart();
   }
@@ -79,7 +89,10 @@ export async function imageThumbnail(blob: Blob, width = 416) {
   try {
     const bitmap = await decoded(blob, width);
     // A vector drawn small stays sharp when drawn larger, so one that is an icon fills the thumbnail's width, within reason for a tall one.
-    const scale = bitmap.picture instanceof Image ? Math.min(width / bitmap.width, 4 * width / bitmap.height) : Math.min(1, width / bitmap.width);
+    const scale =
+      bitmap.picture instanceof Image
+        ? Math.min(width / bitmap.width, (4 * width) / bitmap.height)
+        : Math.min(1, width / bitmap.width);
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));

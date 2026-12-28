@@ -1,13 +1,34 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
-  MAX_STORAGE_BYTES, STORAGE_QUOTA_EXCEEDED, defaultStorageQuotaConfig, emptyAppBreakdown, formatStorageBytes,
-  storageAlertLevel, storageApps, storageEvents, storagePercent,
-  type PersonalStorageSummary, type SetStorageLimitsInput, type StorageAlertLevel, type StorageApp,
-  type StorageAppBreakdown, type StorageCleanupItem, type StorageCleanupSummary, type StorageDriveUsage,
-  type StorageLimitsView, type StoragePoolOverview, type StorageQuotaCheckInput, type StorageQuotaConfig,
-  type StorageQuotaDecision, type StorageQuotaScope, type StorageSubjectKind, type StorageUsageSnapshot,
-  type StorageUserUsage,
+  MAX_STORAGE_BYTES,
+  STORAGE_QUOTA_EXCEEDED,
+  defaultStorageQuotaConfig,
+  emptyAppBreakdown,
+  formatStorageBytes,
+  storageAlertLevel,
+  storageApps,
+  storageEvents,
+  storagePercent,
+} from "@open-workspace/core/storage-quota";
+import type {
+  PersonalStorageSummary,
+  SetStorageLimitsInput,
+  StorageAlertLevel,
+  StorageApp,
+  StorageAppBreakdown,
+  StorageCleanupItem,
+  StorageCleanupSummary,
+  StorageDriveUsage,
+  StorageLimitsView,
+  StoragePoolOverview,
+  StorageQuotaCheckInput,
+  StorageQuotaConfig,
+  StorageQuotaDecision,
+  StorageQuotaScope,
+  StorageSubjectKind,
+  StorageUsageSnapshot,
+  StorageUserUsage,
 } from "@open-workspace/core/storage-quota";
 import type { Events } from "../events/bus.ts";
 import { token } from "../module.ts";
@@ -113,8 +134,17 @@ export interface StorageQuotaServiceOptions {
 }
 
 function validatePositiveBytes(value: number, label: string, allowZero: boolean): number {
-  if (typeof value !== "number" || !Number.isFinite(value) || !Number.isInteger(value) || value < (allowZero ? 0 : 1) || value > MAX_STORAGE_BYTES) {
-    throw new WorkspaceError("invalid_input", `${label} must be a whole number of bytes between ${allowZero ? 0 : 1} and ${MAX_STORAGE_BYTES}.`);
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    !Number.isInteger(value) ||
+    value < (allowZero ? 0 : 1) ||
+    value > MAX_STORAGE_BYTES
+  ) {
+    throw new WorkspaceError(
+      "invalid_input",
+      `${label} must be a whole number of bytes between ${allowZero ? 0 : 1} and ${MAX_STORAGE_BYTES}.`,
+    );
   }
   return value;
 }
@@ -149,7 +179,11 @@ function aggregateFromSnapshots(snapshots: readonly StorageUsageSnapshot[]): Sto
   return { totalBytes, byUser };
 }
 
-function remediationFor(scope: StorageQuotaScope, status: StorageAlertLevel, limitBytes: number | null): string | undefined {
+function remediationFor(
+  scope: StorageQuotaScope,
+  status: StorageAlertLevel,
+  limitBytes: number | null,
+): string | undefined {
   if (status === "ok") return undefined;
   const limitLabel = limitBytes !== null ? formatStorageBytes(limitBytes) : "the storage limit";
   if (scope === "drive") {
@@ -207,10 +241,12 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
     }
     const licensedSeats = Math.max(1, seats ?? activeLicensedCount);
     // An explicit unlimited override takes precedence over a finite default.
-    const personal = check && userLimitList.find(row => row.userId === check.userId);
-    const poolOnly = check && (check.driveId
-      ? !driveLimitList.some(row => row.driveId === check.driveId && row.limitBytes !== null)
-      : (personal ? personal.limitBytes : config.defaultUserLimitBytes) === null);
+    const personal = check && userLimitList.find((row) => row.userId === check.userId);
+    const poolOnly =
+      check &&
+      (check.driveId
+        ? !driveLimitList.some((row) => row.driveId === check.driveId && row.limitBytes !== null)
+        : (personal ? personal.limitBytes : config.defaultUserLimitBytes) === null);
     const poolTotalBytes = computePoolTotalBytes(licensedSeats, config.perSeatBytes, config.extraPoolBytes);
 
     const snapshotsByApp = new Map<StorageApp, StorageUsageSnapshot[]>();
@@ -240,21 +276,25 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
       return entry;
     };
 
-    const reports = await Promise.all(storageApps.map(async (app) => {
-      const snaps = snapshotsByApp.get(app) ?? [];
-      const appContributors = contributors.get(app);
-      if (!appContributors || appContributors.length === 0) {
-        return { app, reports: [aggregateFromSnapshots(snaps)] };
-      }
-      const measuredList = await Promise.all(appContributors.map(async (c): Promise<StorageUsageReport> => {
-        if (poolOnly && c.pooledBytes) {
-          const totalBytes = await c.pooledBytes(workspace);
-          if (totalBytes !== undefined) return { totalBytes, byUser: {} };
+    const reports = await Promise.all(
+      storageApps.map(async (app) => {
+        const snaps = snapshotsByApp.get(app) ?? [];
+        const appContributors = contributors.get(app);
+        if (!appContributors || appContributors.length === 0) {
+          return { app, reports: [aggregateFromSnapshots(snaps)] };
         }
-        return c.measure(workspace, snaps);
-      }));
-      return { app, reports: measuredList };
-    }));
+        const measuredList = await Promise.all(
+          appContributors.map(async (c): Promise<StorageUsageReport> => {
+            if (poolOnly && c.pooledBytes) {
+              const totalBytes = await c.pooledBytes(workspace);
+              if (totalBytes !== undefined) return { totalBytes, byUser: {} };
+            }
+            return c.measure(workspace, snaps);
+          }),
+        );
+        return { app, reports: measuredList };
+      }),
+    );
 
     for (const { app, reports: appReports } of reports) {
       for (const report of appReports) {
@@ -368,14 +408,16 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
         status,
       });
     }
-    return rows.sort((left, right) => right.usedBytes - left.usedBytes || left.name.localeCompare(right.name) || left.userId.localeCompare(right.userId));
+    return rows.sort(
+      (left, right) =>
+        right.usedBytes - left.usedBytes ||
+        left.name.localeCompare(right.name) ||
+        left.userId.localeCompare(right.userId),
+    );
   }
 
   function buildDriveRows(measured: MeasuredWorkspace): StorageDriveUsage[] {
-    const driveIds = new Set<string>([
-      ...measured.drives.keys(),
-      ...measured.driveLimits.keys(),
-    ]);
+    const driveIds = new Set<string>([...measured.drives.keys(), ...measured.driveLimits.keys()]);
     const rows: StorageDriveUsage[] = [];
     for (const driveId of driveIds) {
       const info = measured.drives.get(driveId);
@@ -401,7 +443,12 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
         status,
       });
     }
-    return rows.sort((left, right) => right.usedBytes - left.usedBytes || left.name.localeCompare(right.name) || left.driveId.localeCompare(right.driveId));
+    return rows.sort(
+      (left, right) =>
+        right.usedBytes - left.usedBytes ||
+        left.name.localeCompare(right.name) ||
+        left.driveId.localeCompare(right.driveId),
+    );
   }
 
   async function publishThreshold(
@@ -413,20 +460,34 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
     limitBytes: number,
   ): Promise<void> {
     if (!events) return;
-    await events.publish(ctx, storageEvents.thresholdReached.type, {
-      scope,
-      targetId,
-      level,
-      usedBytes,
-      limitBytes,
-      percentUsed: storagePercent(usedBytes, limitBytes),
-    }, { subject: targetId });
+    await events.publish(
+      ctx,
+      storageEvents.thresholdReached.type,
+      {
+        scope,
+        targetId,
+        level,
+        usedBytes,
+        limitBytes,
+        percentUsed: storagePercent(usedBytes, limitBytes),
+      },
+      { subject: targetId },
+    );
   }
 
   async function evaluateQuota(
     measured: MeasuredWorkspace,
     input: StorageQuotaCheckInput,
-  ): Promise<{ decision: StorageQuotaDecision; crossed?: { scope: StorageQuotaScope; targetId: string; level: "warning" | "critical" | "exceeded"; usedBytes: number; limitBytes: number } }> {
+  ): Promise<{
+    decision: StorageQuotaDecision;
+    crossed?: {
+      scope: StorageQuotaScope;
+      targetId: string;
+      level: "warning" | "critical" | "exceeded";
+      usedBytes: number;
+      limitBytes: number;
+    };
+  }> {
     if (typeof input.deltaBytes !== "number" || !Number.isFinite(input.deltaBytes)) {
       throw new WorkspaceError("invalid_input", "deltaBytes must be a finite number.");
     }
@@ -446,7 +507,13 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
       };
     }
 
-    type CrossedThreshold = { scope: StorageQuotaScope; targetId: string; level: "warning" | "critical" | "exceeded"; usedBytes: number; limitBytes: number };
+    type CrossedThreshold = {
+      scope: StorageQuotaScope;
+      targetId: string;
+      level: "warning" | "critical" | "exceeded";
+      usedBytes: number;
+      limitBytes: number;
+    };
     let scopeDecision: StorageQuotaDecision | undefined;
     let scopeCrossed: CrossedThreshold | undefined;
 
@@ -468,7 +535,13 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
           };
           return {
             decision,
-            crossed: { scope: "drive", targetId: input.driveId, level: "exceeded", usedBytes: projected, limitBytes: driveLimit },
+            crossed: {
+              scope: "drive",
+              targetId: input.driveId,
+              level: "exceeded",
+              usedBytes: projected,
+              limitBytes: driveLimit,
+            },
           };
         }
         const beforeLevel = storageAlertLevel(driveUsed, driveLimit, config.warningPercent, config.criticalPercent);
@@ -483,7 +556,13 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
             remediation: remediationFor("drive", afterLevel, driveLimit),
           };
           if (afterLevel !== beforeLevel) {
-            scopeCrossed = { scope: "drive", targetId: input.driveId, level: afterLevel, usedBytes: projected, limitBytes: driveLimit };
+            scopeCrossed = {
+              scope: "drive",
+              targetId: input.driveId,
+              level: afterLevel,
+              usedBytes: projected,
+              limitBytes: driveLimit,
+            };
           }
         }
       }
@@ -507,11 +586,27 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
           };
           return {
             decision,
-            crossed: { scope: "user", targetId: input.userId, level: "exceeded", usedBytes: projected, limitBytes: effectiveUserLimit },
+            crossed: {
+              scope: "user",
+              targetId: input.userId,
+              level: "exceeded",
+              usedBytes: projected,
+              limitBytes: effectiveUserLimit,
+            },
           };
         }
-        const beforeLevel = storageAlertLevel(userUsed, effectiveUserLimit, config.warningPercent, config.criticalPercent);
-        const afterLevel = storageAlertLevel(projected, effectiveUserLimit, config.warningPercent, config.criticalPercent);
+        const beforeLevel = storageAlertLevel(
+          userUsed,
+          effectiveUserLimit,
+          config.warningPercent,
+          config.criticalPercent,
+        );
+        const afterLevel = storageAlertLevel(
+          projected,
+          effectiveUserLimit,
+          config.warningPercent,
+          config.criticalPercent,
+        );
         if (afterLevel !== "ok") {
           scopeDecision = {
             allowed: true,
@@ -522,7 +617,13 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
             remediation: remediationFor("user", afterLevel, effectiveUserLimit),
           };
           if (afterLevel !== beforeLevel) {
-            scopeCrossed = { scope: "user", targetId: input.userId, level: afterLevel, usedBytes: projected, limitBytes: effectiveUserLimit };
+            scopeCrossed = {
+              scope: "user",
+              targetId: input.userId,
+              level: afterLevel,
+              usedBytes: projected,
+              limitBytes: effectiveUserLimit,
+            };
           }
         }
       }
@@ -533,14 +634,14 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
       return scopeDecision
         ? { decision: scopeDecision, ...(scopeCrossed ? { crossed: scopeCrossed } : {}) }
         : {
-          decision: {
-            allowed: true,
-            status: "ok",
-            usedBytes: orgUsed,
-            limitBytes: poolTotalBytes,
-            requestedBytes: requested,
-          },
-        };
+            decision: {
+              allowed: true,
+              status: "ok",
+              usedBytes: orgUsed,
+              limitBytes: poolTotalBytes,
+              requestedBytes: requested,
+            },
+          };
     }
 
     // 3. ALWAYS check organization storage pool ceiling, even if step 1 or 2 crossed a warning/critical threshold.
@@ -557,7 +658,13 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
       };
       return {
         decision,
-        crossed: { scope: "organization", targetId: config.workspace, level: "exceeded", usedBytes: orgProjected, limitBytes: poolTotalBytes },
+        crossed: {
+          scope: "organization",
+          targetId: config.workspace,
+          level: "exceeded",
+          usedBytes: orgProjected,
+          limitBytes: poolTotalBytes,
+        },
       };
     }
     const beforeOrg = storageAlertLevel(orgUsed, poolTotalBytes, config.warningPercent, config.criticalPercent);
@@ -570,12 +677,22 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
       requestedBytes: requested,
       ...(afterOrg !== "ok" ? { remediation: remediationFor("organization", afterOrg, poolTotalBytes) } : {}),
     };
-    const orgCrossed: CrossedThreshold | undefined = afterOrg !== "ok" && afterOrg !== beforeOrg
-      ? { scope: "organization", targetId: config.workspace, level: afterOrg, usedBytes: orgProjected, limitBytes: poolTotalBytes }
-      : undefined;
+    const orgCrossed: CrossedThreshold | undefined =
+      afterOrg !== "ok" && afterOrg !== beforeOrg
+        ? {
+            scope: "organization",
+            targetId: config.workspace,
+            level: afterOrg,
+            usedBytes: orgProjected,
+            limitBytes: poolTotalBytes,
+          }
+        : undefined;
 
     if (scopeDecision && alertSeverity[scopeDecision.status] >= alertSeverity[orgDecision.status]) {
-      return { decision: scopeDecision, ...(scopeCrossed ? { crossed: scopeCrossed } : orgCrossed ? { crossed: orgCrossed } : {}) };
+      return {
+        decision: scopeDecision,
+        ...(scopeCrossed ? { crossed: scopeCrossed } : orgCrossed ? { crossed: orgCrossed } : {}),
+      };
     }
     return {
       decision: orgDecision,
@@ -628,18 +745,23 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
 
     async setLimits(ctx, input) {
       const workspace = ctx.workspace;
-      const existing = await repository.getConfig(workspace) ?? defaultStorageQuotaConfig(workspace);
+      const existing = (await repository.getConfig(workspace)) ?? defaultStorageQuotaConfig(workspace);
       const timestamp = now();
 
-      const nextPerSeat = input.perSeatBytes !== undefined
-        ? validatePositiveBytes(input.perSeatBytes, "perSeatBytes", false)
-        : existing.perSeatBytes;
-      const nextExtraPool = input.extraPoolBytes !== undefined
-        ? validatePositiveBytes(input.extraPoolBytes, "extraPoolBytes", true)
-        : existing.extraPoolBytes;
-      const nextDefaultUser = input.defaultUserLimitBytes !== undefined
-        ? (input.defaultUserLimitBytes === null ? null : validatePositiveBytes(input.defaultUserLimitBytes, "defaultUserLimitBytes", true))
-        : existing.defaultUserLimitBytes;
+      const nextPerSeat =
+        input.perSeatBytes !== undefined
+          ? validatePositiveBytes(input.perSeatBytes, "perSeatBytes", false)
+          : existing.perSeatBytes;
+      const nextExtraPool =
+        input.extraPoolBytes !== undefined
+          ? validatePositiveBytes(input.extraPoolBytes, "extraPoolBytes", true)
+          : existing.extraPoolBytes;
+      const nextDefaultUser =
+        input.defaultUserLimitBytes !== undefined
+          ? input.defaultUserLimitBytes === null
+            ? null
+            : validatePositiveBytes(input.defaultUserLimitBytes, "defaultUserLimitBytes", true)
+          : existing.defaultUserLimitBytes;
       const nextWarning = input.warningPercent !== undefined ? input.warningPercent : existing.warningPercent;
       const nextCritical = input.criticalPercent !== undefined ? input.criticalPercent : existing.criticalPercent;
       if (!Number.isInteger(nextWarning) || nextWarning < 1 || nextWarning > 99) {
@@ -653,12 +775,13 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
       }
       const nextEnforce = input.enforceHardLimit !== undefined ? input.enforceHardLimit : existing.enforceHardLimit;
 
-      const configTouched = input.perSeatBytes !== undefined
-        || input.extraPoolBytes !== undefined
-        || input.defaultUserLimitBytes !== undefined
-        || input.warningPercent !== undefined
-        || input.criticalPercent !== undefined
-        || input.enforceHardLimit !== undefined;
+      const configTouched =
+        input.perSeatBytes !== undefined ||
+        input.extraPoolBytes !== undefined ||
+        input.defaultUserLimitBytes !== undefined ||
+        input.warningPercent !== undefined ||
+        input.criticalPercent !== undefined ||
+        input.enforceHardLimit !== undefined;
 
       // Validate userLimit and driveLimit ownership before mutating any state so a failed check never partially writes.
       let validatedUserLimit: { userId: string; limitBytes: number | null; note?: string } | undefined;
@@ -714,14 +837,19 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
           updatedBy: ctx.actor.id,
           updatedAt: timestamp,
         });
-        await events?.publish(ctx, storageEvents.limitChanged.type, {
-          scope: "organization",
-          targetId: workspace,
-          limitBytes: config.defaultUserLimitBytes,
-          perSeatBytes: config.perSeatBytes,
-          extraPoolBytes: config.extraPoolBytes,
-          enforceHardLimit: config.enforceHardLimit,
-        }, { subject: workspace });
+        await events?.publish(
+          ctx,
+          storageEvents.limitChanged.type,
+          {
+            scope: "organization",
+            targetId: workspace,
+            limitBytes: config.defaultUserLimitBytes,
+            perSeatBytes: config.perSeatBytes,
+            extraPoolBytes: config.extraPoolBytes,
+            enforceHardLimit: config.enforceHardLimit,
+          },
+          { subject: workspace },
+        );
       }
 
       if (validatedUserLimit) {
@@ -738,14 +866,19 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
             updatedAt: timestamp,
           });
         }
-        await events?.publish(ctx, storageEvents.limitChanged.type, {
-          scope: "user",
-          targetId: userId,
-          limitBytes,
-          perSeatBytes: config.perSeatBytes,
-          extraPoolBytes: config.extraPoolBytes,
-          enforceHardLimit: config.enforceHardLimit,
-        }, { subject: userId });
+        await events?.publish(
+          ctx,
+          storageEvents.limitChanged.type,
+          {
+            scope: "user",
+            targetId: userId,
+            limitBytes,
+            perSeatBytes: config.perSeatBytes,
+            extraPoolBytes: config.extraPoolBytes,
+            enforceHardLimit: config.enforceHardLimit,
+          },
+          { subject: userId },
+        );
       }
 
       if (validatedDriveLimit) {
@@ -762,14 +895,19 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
             updatedAt: timestamp,
           });
         }
-        await events?.publish(ctx, storageEvents.limitChanged.type, {
-          scope: "drive",
-          targetId: driveId,
-          limitBytes,
-          perSeatBytes: config.perSeatBytes,
-          extraPoolBytes: config.extraPoolBytes,
-          enforceHardLimit: config.enforceHardLimit,
-        }, { subject: driveId });
+        await events?.publish(
+          ctx,
+          storageEvents.limitChanged.type,
+          {
+            scope: "drive",
+            targetId: driveId,
+            limitBytes,
+            perSeatBytes: config.perSeatBytes,
+            extraPoolBytes: config.extraPoolBytes,
+            enforceHardLimit: config.enforceHardLimit,
+          },
+          { subject: driveId },
+        );
       }
 
       const [userLimits, driveLimits] = await Promise.all([
@@ -812,10 +950,12 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
       let rows = buildUserRows(measured);
       const q = filter.query?.trim().toLowerCase();
       if (q) {
-        rows = rows.filter((row) =>
-          row.name.toLowerCase().includes(q)
-          || row.userId.toLowerCase().includes(q)
-          || (row.email?.toLowerCase().includes(q) ?? false));
+        rows = rows.filter(
+          (row) =>
+            row.name.toLowerCase().includes(q) ||
+            row.userId.toLowerCase().includes(q) ||
+            (row.email?.toLowerCase().includes(q) ?? false),
+        );
       }
       return rows.slice(0, filter.limit ?? 100);
     },
@@ -825,9 +965,7 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
       let rows = buildDriveRows(measured);
       const q = filter.query?.trim().toLowerCase();
       if (q) {
-        rows = rows.filter((row) =>
-          row.name.toLowerCase().includes(q)
-          || row.driveId.toLowerCase().includes(q));
+        rows = rows.filter((row) => row.name.toLowerCase().includes(q) || row.driveId.toLowerCase().includes(q));
       }
       return rows.slice(0, filter.limit ?? 100);
     },
@@ -839,21 +977,29 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
       const override = measured.userLimits.get(userId);
       const limitBytes = override !== undefined ? override.limitBytes : measured.config.defaultUserLimitBytes;
       const orgRemaining = Math.max(0, measured.poolTotalBytes - measured.usedBytes);
-      const effectiveQuotaBytes = limitBytes !== null ? Math.min(limitBytes, measured.poolTotalBytes) : measured.poolTotalBytes;
+      const effectiveQuotaBytes =
+        limitBytes !== null ? Math.min(limitBytes, measured.poolTotalBytes) : measured.poolTotalBytes;
       const personalRemaining = limitBytes !== null ? Math.max(0, limitBytes - usedBytes) : orgRemaining;
       const remainingBytes = Math.min(personalRemaining, orgRemaining);
 
-      const userStatus = limitBytes !== null
-        ? storageAlertLevel(usedBytes, limitBytes, measured.config.warningPercent, measured.config.criticalPercent)
-        : "ok";
-      const orgStatus = storageAlertLevel(measured.usedBytes, measured.poolTotalBytes, measured.config.warningPercent, measured.config.criticalPercent);
+      const userStatus =
+        limitBytes !== null
+          ? storageAlertLevel(usedBytes, limitBytes, measured.config.warningPercent, measured.config.criticalPercent)
+          : "ok";
+      const orgStatus = storageAlertLevel(
+        measured.usedBytes,
+        measured.poolTotalBytes,
+        measured.config.warningPercent,
+        measured.config.criticalPercent,
+      );
 
       const severity: Record<StorageAlertLevel, number> = { ok: 0, warning: 1, critical: 2, exceeded: 3 };
       const governingOrg = severity[orgStatus] > severity[userStatus];
       const status = governingOrg ? orgStatus : userStatus;
-      const percentUsed = limitBytes !== null
-        ? storagePercent(usedBytes, limitBytes)
-        : storagePercent(measured.usedBytes, measured.poolTotalBytes);
+      const percentUsed =
+        limitBytes !== null
+          ? storagePercent(usedBytes, limitBytes)
+          : storagePercent(measured.usedBytes, measured.poolTotalBytes);
       const remediation = governingOrg
         ? remediationFor("organization", orgStatus, measured.poolTotalBytes)
         : remediationFor("user", userStatus, limitBytes);
@@ -896,11 +1042,19 @@ export function createStorageQuotaService(options: StorageQuotaServiceOptions): 
       const measured = await measureWorkspace(ctx.workspace, input);
       const { decision, crossed } = await evaluateQuota(measured, input);
       if (crossed) {
-        await publishThreshold(ctx, crossed.scope, crossed.targetId, crossed.level, crossed.usedBytes, crossed.limitBytes);
+        await publishThreshold(
+          ctx,
+          crossed.scope,
+          crossed.targetId,
+          crossed.level,
+          crossed.usedBytes,
+          crossed.limitBytes,
+        );
       }
       if (!decision.allowed) {
         const scope = decision.exceededScope ?? "user";
-        const message = decision.remediation ?? "Storage quota exceeded. Delete unused files or empty Trash to free space.";
+        const message =
+          decision.remediation ?? "Storage quota exceeded. Delete unused files or empty Trash to free space.";
         throw new WorkspaceError("forbidden", message, {
           detail: {
             reason: STORAGE_QUOTA_EXCEEDED,

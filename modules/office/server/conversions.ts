@@ -1,15 +1,23 @@
+import { buffer } from "node:stream/consumers";
 import { setTimeout as wait } from "node:timers/promises";
-import {
-  ExchangeServiceError, type ExchangeTask, type ExchangeTaskError, type ExportInput, type ExportTaskResult, type ImportInput, type ImportTaskResult, type IUniverExchangeService,
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { errorCodes, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
+import type { TaskView } from "@open-workspace/core/task";
+import { token } from "@open-workspace/server-core/module";
+import type { Tasks } from "@open-workspace/server-core/tasks";
+import { ExchangeServiceError } from "@univerjs-pro/collaboration-exchange-service";
+import type {
+  ExchangeTask,
+  ExchangeTaskError,
+  ExportInput,
+  ExportTaskResult,
+  ImportInput,
+  ImportTaskResult,
+  IUniverExchangeService,
 } from "@univerjs-pro/collaboration-exchange-service";
 import type { IUniverFileService } from "@univerjs-pro/collaboration-file-service";
-import { token } from "@open-workspace/server-core/module";
-import { buffer } from "node:stream/consumers";
 import type { CollabContext } from "@univerjs-pro/collaboration-service";
-import type { ExecutionContext } from "@open-workspace/core/context";
-import { errorCodes, type ErrorCode, WorkspaceError } from "@open-workspace/core/errors";
-import type { TaskView } from "@open-workspace/core/task";
-import type { Tasks } from "@open-workspace/server-core/tasks";
 
 /*
  * Import and export as the workspace's tasks (W8 with W14; decision 0016). The editors ask the Exchange Service's
@@ -32,32 +40,50 @@ export interface ConversionOptions {
   /** How often a running conversion is looked at, in milliseconds. */
   pollMs?: number;
   /** Additional formats executed by the same queue worker before export disclosure. */
-  additionalExport?: (input: DocumentExportInput, context: ExecutionContext, signal: AbortSignal) => Promise<ExportTaskResult | undefined>;
+  additionalExport?: (
+    input: DocumentExportInput,
+    context: ExecutionContext,
+    signal: AbortSignal,
+  ) => Promise<ExportTaskResult | undefined>;
   /** BP65 (W.3): post-processes completed exports to embed/preserve C2PA and China GB 45438 metadata. */
-  postProcessExport?: (input: ExportInput, result: ExportTaskResult, context: ExecutionContext) => Promise<ExportTaskResult>;
+  postProcessExport?: (
+    input: ExportInput,
+    result: ExportTaskResult,
+    context: ExecutionContext,
+  ) => Promise<ExportTaskResult>;
 }
 
 /** The SDK's view of the caller, from the workspace's context of a task. */
-const collabContext = (context: ExecutionContext): CollabContext => ({ userID: context.actor.id, customData: { context } });
+const collabContext = (context: ExecutionContext): CollabContext => ({
+  userID: context.actor.id,
+  customData: { context },
+});
 
 /** Why the SDK's conversion failed, as a refusal the task keeps. */
 function refusal(error: unknown): WorkspaceError {
   if (error instanceof WorkspaceError) return error;
   const code = (error as { code?: string } | undefined)?.code;
   const detail = (error as { message?: unknown } | undefined)?.message;
-  const message = typeof detail === "string" ? detail : typeof error === "string" ? error : "The file could not be converted.";
+  const message =
+    typeof detail === "string" ? detail : typeof error === "string" ? error : "The file could not be converted.";
   if (errorCodes.includes(code as ErrorCode)) return new WorkspaceError(code as ErrorCode, message);
   // A conversion the SDK refused stays refused; only one that broke down is worth another attempt.
   switch (code) {
-    case "PERMISSION_DENIED": return new WorkspaceError("forbidden", message);
-    case "UNAUTHENTICATED": return new WorkspaceError("unauthenticated", message);
+    case "PERMISSION_DENIED":
+      return new WorkspaceError("forbidden", message);
+    case "UNAUTHENTICATED":
+      return new WorkspaceError("unauthenticated", message);
     case "UNIT_NOT_FOUND":
-    case "FILE_NOT_FOUND": return new WorkspaceError("not_found", message);
-    case "UNSUPPORTED_FORMAT": return new WorkspaceError("unsupported", message);
+    case "FILE_NOT_FOUND":
+      return new WorkspaceError("not_found", message);
+    case "UNSUPPORTED_FORMAT":
+      return new WorkspaceError("unsupported", message);
     case "SERVICE_BUSY":
     case "SERVICE_DISPOSED":
-    case "INTERNAL_ERROR": return new WorkspaceError("unavailable", message);
-    default: return new WorkspaceError(code ? "invalid_input" : "unavailable", message);
+    case "INTERNAL_ERROR":
+      return new WorkspaceError("unavailable", message);
+    default:
+      return new WorkspaceError(code ? "invalid_input" : "unavailable", message);
   }
 }
 
@@ -67,15 +93,23 @@ function conversionError(task: TaskView): ExchangeTaskError {
   if (task.state === "cancelled") return { code: "CONVERSION_FAILED", message: "The conversion was stopped." };
   const message = task.error?.message ?? "The file could not be converted.";
   switch (task.error?.code) {
-    case "forbidden": return { code: "PERMISSION_DENIED", message };
-    case "unauthenticated": return { code: "UNAUTHENTICATED", message };
-    case "not_found": return { code: "FILE_NOT_FOUND", message };
-    case "invalid_input": return { code: "INVALID_REQUEST", message };
-    case "unsupported": return { code: "UNSUPPORTED_FORMAT", message };
+    case "forbidden":
+      return { code: "PERMISSION_DENIED", message };
+    case "unauthenticated":
+      return { code: "UNAUTHENTICATED", message };
+    case "not_found":
+      return { code: "FILE_NOT_FOUND", message };
+    case "invalid_input":
+      return { code: "INVALID_REQUEST", message };
+    case "unsupported":
+      return { code: "UNSUPPORTED_FORMAT", message };
     case "rate_limited":
-    case "unavailable": return { code: "SERVICE_BUSY", message };
-    case "internal": return { code: "INTERNAL_ERROR", message };
-    default: return { code: "CONVERSION_FAILED", message };
+    case "unavailable":
+      return { code: "SERVICE_BUSY", message };
+    case "internal":
+      return { code: "INTERNAL_ERROR", message };
+    default:
+      return { code: "CONVERSION_FAILED", message };
   }
 }
 
@@ -95,20 +129,39 @@ export function exchangeTask(task: TaskView, kind: ExchangeTask["kind"]): Exchan
 }
 
 /** The Exchange Service the endpoint serves, with every conversion queued as a task. */
-export function queuedConversions(service: IUniverExchangeService, tasks: Tasks, options: ConversionOptions): IUniverExchangeService {
+export function queuedConversions(
+  service: IUniverExchangeService,
+  tasks: Tasks,
+  options: ConversionOptions,
+): IUniverExchangeService {
   const concurrency = Math.max(1, options.concurrency);
   tasks.defineQueue({
-    name: CONVERSIONS_QUEUE, dedicatedRole: "exchange", concurrency, timeoutMs: 10 * 60_000,
-    maxWaiting: 10_000, maxWaitingPerOrganization: 500, organizationShare: Math.max(1, Math.ceil(concurrency / 2)),
+    name: CONVERSIONS_QUEUE,
+    dedicatedRole: "exchange",
+    concurrency,
+    timeoutMs: 10 * 60_000,
+    maxWaiting: 10_000,
+    maxWaitingPerOrganization: 500,
+    organizationShare: Math.max(1, Math.ceil(concurrency / 2)),
   });
   const pollMs = options.pollMs ?? 200;
 
-  async function convert(kind: "import" | "export", input: ImportInput | ExportInput, context: ExecutionContext, signal: AbortSignal) {
+  async function convert(
+    kind: "import" | "export",
+    input: ImportInput | ExportInput,
+    context: ExecutionContext,
+    signal: AbortSignal,
+  ) {
     const as = collabContext(context);
     let id: string;
     try {
-      id = kind === "import" ? await service.createImportTask(input as ImportInput, as) : await service.createExportTask(input as ExportInput, as);
-    } catch (error) { throw refusal(error); }
+      id =
+        kind === "import"
+          ? await service.createImportTask(input as ImportInput, as)
+          : await service.createExportTask(input as ExportInput, as);
+    } catch (error) {
+      throw refusal(error);
+    }
     for (;;) {
       const task = await service.getTask(id, as);
       if (task.status === "done") return task.result;
@@ -117,15 +170,20 @@ export function queuedConversions(service: IUniverExchangeService, tasks: Tasks,
     }
   }
   tasks.define({
-    kind: KINDS.import, queue: CONVERSIONS_QUEUE, maxAttempts: 2,
+    kind: KINDS.import,
+    queue: CONVERSIONS_QUEUE,
+    maxAttempts: 2,
     description: "Converts an uploaded Office or PDF file into a document of the editors.",
     run: (input: ImportInput, { context, signal }) => convert("import", input, context, signal),
   });
   tasks.define({
-    kind: KINDS.export, queue: CONVERSIONS_QUEUE, maxAttempts: 2,
+    kind: KINDS.export,
+    queue: CONVERSIONS_QUEUE,
+    maxAttempts: 2,
     description: "Converts a document of the editors into an Office or PDF file to download.",
     run: async (input: ExportInput, { context, signal }) => {
-      const result = (await options.additionalExport?.(input, context, signal) ?? await convert("export", input, context, signal)) as ExportTaskResult;
+      const result = ((await options.additionalExport?.(input, context, signal)) ??
+        (await convert("export", input, context, signal))) as ExportTaskResult;
       return options.postProcessExport ? await options.postProcessExport(input, result, context) : result;
     },
   });
@@ -134,7 +192,9 @@ export function queuedConversions(service: IUniverExchangeService, tasks: Tasks,
     const caller = context.customData?.context as ExecutionContext | undefined;
     if (!caller) throw new ExchangeServiceError("UNAUTHENTICATED", "Sign in to convert files.");
     // Someone waiting for a file goes before the batch work of programs.
-    return (await tasks.enqueue(KINDS[kind], input, caller, { priority: caller.channel === "page" ? "interactive" : "batch" })).id;
+    return (
+      await tasks.enqueue(KINDS[kind], input, caller, { priority: caller.channel === "page" ? "interactive" : "batch" })
+    ).id;
   }
 
   return {
@@ -157,9 +217,16 @@ export function queuedConversions(service: IUniverExchangeService, tasks: Tasks,
 
 /** Converts the authorized unit through the same queue and SDK file service the editors use. */
 export type DocumentExporter = (input: DocumentExportInput, caller: ExecutionContext) => Promise<Uint8Array>;
-export const DOCUMENT_EXPORT = token<{ convert?: DocumentExporter }>("exchange.document-export", "queued Office conversion for document tools");
+export const DOCUMENT_EXPORT = token<{ convert?: DocumentExporter }>(
+  "exchange.document-export",
+  "queued Office conversion for document tools",
+);
 
-export function documentExporter(service: IUniverExchangeService, files: IUniverFileService, tasks: Tasks): DocumentExporter {
+export function documentExporter(
+  service: IUniverExchangeService,
+  files: IUniverFileService,
+  tasks: Tasks,
+): DocumentExporter {
   return async (input, caller) => {
     const as = collabContext(caller);
     const id = await service.createExportTask(input, as);

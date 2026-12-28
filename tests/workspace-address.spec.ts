@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 
-test("an administrator can confirm the browser address or name a primary address and additional trusted origins", async ({ page }, info) => {
+test("an administrator can confirm the browser address or name a primary address and additional trusted origins", async ({
+  page,
+}, info) => {
   const server = await freshServer(CORE, "off", { WORKSPACE_URL: "" });
   try {
     const automatic = server.origin.replace("127.0.0.1", "localhost");
@@ -12,15 +14,23 @@ test("an administrator can confirm the browser address or name a primary address
     await page.getByRole("button", { name: "Open the workspace" }).click();
     await page.goto(server.origin + "/#/admin/p/console.https");
     const section = page.getByRole("region", { name: "Workspace address" });
-    await expect(section.getByRole("link", { name: "Check connection" }))
-      .toHaveAttribute("href", automatic + "/workspace-api/health/live");
-    await info.attach("automatic-address", { body: await section.screenshot({ path: info.outputPath("address.png") }), contentType: "image/png" });
+    await expect(section.getByRole("link", { name: "Check connection" })).toHaveAttribute(
+      "href",
+      automatic + "/workspace-api/health/live",
+    );
+    await info.attach("automatic-address", {
+      body: await section.screenshot({ path: info.outputPath("address.png") }),
+      contentType: "image/png",
+    });
     const save = section.getByRole("button", { name: "Save address settings" });
     await expect(save).toBeDisabled();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(section).toBeVisible();
-    expect(await section.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-    await info.attach("address-phone", { body: await section.screenshot({ path: info.outputPath("address-phone.png") }), contentType: "image/png" });
+    expect(await section.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await info.attach("address-phone", {
+      body: await section.screenshot({ path: info.outputPath("address-phone.png") }),
+      contentType: "image/png",
+    });
     await page.setViewportSize({ width: 1440, height: 900 });
     const remember = section.getByRole("checkbox", { name: "Remember " + server.origin });
     await remember.focus();
@@ -39,16 +49,25 @@ test("an administrator can confirm the browser address or name a primary address
     await section.getByLabel("Additional trusted addresses").fill("https://lan.example.org");
     await section.getByLabel("Trusted proxy IP addresses or CIDR ranges").fill("127.0.0.1");
     await expect(section.getByRole("status")).toHaveCount(0);
-    await info.attach("manual-address", { body: await section.screenshot({ path: info.outputPath("manual.png") }), contentType: "image/png" });
+    await info.attach("manual-address", {
+      body: await section.screenshot({ path: info.outputPath("manual.png") }),
+      contentType: "image/png",
+    });
     await section.getByRole("button", { name: "Save address settings" }).click();
-    await expect.poll(async () => {
-      const response = await page.request.post(server.origin + "/workspace-api/capabilities/workspace.address.get", { data: {} });
-      return (await response.json()).version;
-    }).toBe(2);
+    await expect
+      .poll(async () => {
+        const response = await page.request.post(server.origin + "/workspace-api/capabilities/workspace.address.get", {
+          data: {},
+        });
+        return (await response.json()).version;
+      })
+      .toBe(2);
     await page.reload();
     await expect(section.getByLabel("Primary address")).toHaveValue("https://team.example.org");
     await section.getByText("Advanced network settings").click();
     await expect(section.getByLabel("Additional trusted addresses")).toHaveValue("https://lan.example.org");
     await expect(section.getByLabel("Trusted proxy IP addresses or CIDR ranges")).toHaveValue("127.0.0.1");
-  } finally { await server.stop(); }
+  } finally {
+    await server.stop();
+  }
 });

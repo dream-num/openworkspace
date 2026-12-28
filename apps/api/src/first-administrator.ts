@@ -1,10 +1,12 @@
-import { publicOriginForStartup } from "@open-workspace/server-core/tls/public";
-import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openWorkspaceDatabase, type DatabaseKind } from "@open-workspace/database/open";
-import { readConfig, type Config } from "@open-workspace/server-core/config";
+import { openWorkspaceDatabase } from "@open-workspace/database/open";
+import type { DatabaseKind } from "@open-workspace/database/open";
 import { setupLink } from "@open-workspace/identity-server/own-accounts";
+import { workspaceOrigin } from "@open-workspace/server-core/address";
+import { readConfig } from "@open-workspace/server-core/config";
+import type { Config } from "@open-workspace/server-core/config";
+import { publicOriginForStartup } from "@open-workspace/server-core/tls/public";
 
 /*
  * Names the deployment's first administrator (ENV-05, AT-49), from the machine the server runs on: by the
@@ -19,14 +21,23 @@ import { setupLink } from "@open-workspace/identity-server/own-accounts";
 export class Refused extends Error {}
 
 export async function nameFirstAdministrator(config: Config, address: string): Promise<string> {
-  if (config.auth === "local") throw new Refused("This workspace has no accounts (WORKSPACE_AUTH=local): its one person administers it, and there is nobody to name.");
+  if (config.auth === "local")
+    throw new Refused(
+      "This workspace has no accounts (WORKSPACE_AUTH=local): its one person administers it, and there is nobody to name.",
+    );
   const email = address.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Refused(`"${address}" is not an address to sign in with.`);
   config = await publicOriginForStartup(config);
-  const database = await openWorkspaceDatabase(config.database as DatabaseKind, { directory: config.data, url: config.databaseUrl });
+  const database = await openWorkspaceDatabase(config.database as DatabaseKind, {
+    directory: config.data,
+    url: config.databaseUrl,
+  });
   try {
     return await database.accounts.atomically(async (store) => {
-      if ((await store.administrators()).length) throw new Refused("This workspace has an administrator already. Others are added in Admin, by an administrator.");
+      if ((await store.administrators()).length)
+        throw new Refused(
+          "This workspace has an administrator already. Others are added in Admin, by an administrator.",
+        );
       const now = Date.now();
       await store.addAdministrator(email, now);
       // With accounts of the workspace's own (K7) there is no provider to vouch for the address: this machine does,
@@ -46,7 +57,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const argv = process.argv.slice(2);
     if (argv.includes("--help") || argv.includes("-h")) {
-      console.log("Usage: pnpm admin:first <email> [--data <directory>]\n       pnpm ows admin first <email> [--data <directory>]\n\nName the deployment's first administrator by verified email address (runs once when accounts are enabled).");
+      console.log(
+        "Usage: pnpm admin:first <email> [--data <directory>]\n       pnpm ows admin first <email> [--data <directory>]\n\nName the deployment's first administrator by verified email address (runs once when accounts are enabled).",
+      );
       process.exit(0);
     }
     const env = { ...process.env };
@@ -67,7 +80,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         rest.push(arg);
       }
     }
-    if (rest.length !== 1) throw new Refused("Name the address the first administrator signs in with: pnpm admin:first ada@example.com");
+    if (rest.length !== 1)
+      throw new Refused("Name the address the first administrator signs in with: pnpm admin:first ada@example.com");
     console.log(await nameFirstAdministrator(readConfig(env), rest[0]!));
   } catch (error) {
     // The database's address may hold a password, so only the reason is printed.

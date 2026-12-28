@@ -109,7 +109,8 @@ export default {
   "fr-FR": {
     "models.tidying": {
       name: "Nettoyage de la dictée",
-      description: "Transmet les mots dictés dans la zone de rédaction pour supprimer les hésitations et faux départs avant l’envoi.",
+      description:
+        "Transmet les mots dictés dans la zone de rédaction pour supprimer les hésitations et faux départs avant l’envoi.",
     },
     "modelsfixture.dictation": {
       name: "Test de saisie vocale",
@@ -121,11 +122,13 @@ export default {
     },
     "modelsfixture.pictures": {
       name: "Test de création d’images",
-      description: "Dessine une image d’après une description. Déclaré par l’environnement de test du module de modèles.",
+      description:
+        "Dessine une image d’après une description. Déclaré par l’environnement de test du module de modèles.",
     },
     "modelsfixture.indexing": {
       name: "Test d’indexation",
-      description: "Convertit les textes en vecteurs en arrière-plan. Déclaré par l’environnement de test du module de modèles.",
+      description:
+        "Convertit les textes en vecteurs en arrière-plan. Déclaré par l’environnement de test du module de modèles.",
     },
     "modelsfixture.summaries": {
       name: "Test de résumés",
@@ -135,7 +138,8 @@ export default {
   "de-DE": {
     "models.tidying": {
       name: "Diktierten Text bereinigen",
-      description: "Übermittelt den diktierten Text aus dem Eingabefeld, um vor dem Senden Füllwörter und abgebrochene Satzanfänge zu entfernen.",
+      description:
+        "Übermittelt den diktierten Text aus dem Eingabefeld, um vor dem Senden Füllwörter und abgebrochene Satzanfänge zu entfernen.",
     },
     "modelsfixture.dictation": {
       name: "Spracheingabe testen",
@@ -161,7 +165,8 @@ export default {
   "es-ES": {
     "models.tidying": {
       name: "Limpieza del dictado",
-      description: "Envía las palabras dictadas en el editor para eliminar muletillas y falsos comienzos antes del envío.",
+      description:
+        "Envía las palabras dictadas en el editor para eliminar muletillas y falsos comienzos antes del envío.",
     },
     "modelsfixture.dictation": {
       name: "Prueba de entrada de voz",
@@ -177,7 +182,8 @@ export default {
     },
     "modelsfixture.indexing": {
       name: "Prueba de indexación",
-      description: "Convierte textos en vectores en segundo plano. Declarado por el entorno de prueba del módulo de modelos.",
+      description:
+        "Convierte textos en vectores en segundo plano. Declarado por el entorno de prueba del módulo de modelos.",
     },
     "modelsfixture.summaries": {
       name: "Prueba de resúmenes",
@@ -213,7 +219,8 @@ export default {
   "it-IT": {
     "models.tidying": {
       name: "Pulizia del dettato",
-      description: "Invia le parole dettate nel campo di scrittura per rimuovere intercalari e false partenze prima dell’invio.",
+      description:
+        "Invia le parole dettate nel campo di scrittura per rimuovere intercalari e false partenze prima dell’invio.",
     },
     "modelsfixture.dictation": {
       name: "Test dell’input vocale",
@@ -239,7 +246,8 @@ export default {
   "pt-BR": {
     "models.tidying": {
       name: "Ajuste do ditado",
-      description: "Envia as palavras ditadas no campo de composição para remover vícios de linguagem e falsos começos antes do envio.",
+      description:
+        "Envia as palavras ditadas no campo de composição para remover vícios de linguagem e falsos começos antes do envio.",
     },
     "modelsfixture.dictation": {
       name: "Teste de entrada de voz",
@@ -251,7 +259,8 @@ export default {
     },
     "modelsfixture.pictures": {
       name: "Teste de imagens",
-      description: "Desenha uma imagem a partir de uma descrição. Declaração do ambiente de teste do módulo de modelos.",
+      description:
+        "Desenha uma imagem a partir de uma descrição. Declaração do ambiente de teste do módulo de modelos.",
     },
     "modelsfixture.indexing": {
       name: "Teste de indexação",
@@ -265,7 +274,8 @@ export default {
   "ru-RU": {
     "models.tidying": {
       name: "Правка диктовки",
-      description: "Передаёт продиктованный в поле ввода текст, чтобы убрать слова-паразиты и оговорки до отправки сообщения.",
+      description:
+        "Передаёт продиктованный в поле ввода текст, чтобы убрать слова-паразиты и оговорки до отправки сообщения.",
     },
     "modelsfixture.dictation": {
       name: "Проверка голосового ввода",
@@ -291,7 +301,8 @@ export default {
   "pl-PL": {
     "models.tidying": {
       name: "Porządkowanie dyktowanego tekstu",
-      description: "Przekazuje słowa podyktowane w polu edycji, aby przed wysłaniem usunąć wtrącenia i urwane początki zdań.",
+      description:
+        "Przekazuje słowa podyktowane w polu edycji, aby przed wysłaniem usunąć wtrącenia i urwane początki zdań.",
     },
     "modelsfixture.dictation": {
       name: "Test wprowadzania głosowego",
@@ -317,7 +328,8 @@ export default {
   "sk-SK": {
     "models.tidying": {
       name: "Úprava diktovaného textu",
-      description: "Odošle text nadiktovaný do poľa na odstránenie výplňových slov a nedokončených začiatkov viet pred odoslaním správy.",
+      description:
+        "Odošle text nadiktovaný do poľa na odstránenie výplňových slov a nedokončených začiatkov viet pred odoslaním správy.",
     },
     "modelsfixture.dictation": {
       name: "Test hlasového zadávania",
@@ -343,7 +355,8 @@ export default {
   "id-ID": {
     "models.tidying": {
       name: "Perapian dikte",
-      description: "Mengirim kata-kata yang didiktekan ke kolom penulisan untuk menghapus kata pengisi dan awal kalimat yang keliru sebelum pesan dikirim.",
+      description:
+        "Mengirim kata-kata yang didiktekan ke kolom penulisan untuk menghapus kata pengisi dan awal kalimat yang keliru sebelum pesan dikirim.",
     },
     "modelsfixture.dictation": {
       name: "Uji input suara",
@@ -359,7 +372,8 @@ export default {
     },
     "modelsfixture.indexing": {
       name: "Uji pengindeksan",
-      description: "Mengubah teks menjadi vektor di latar belakang. Dideklarasikan oleh lingkungan pengujian modul model.",
+      description:
+        "Mengubah teks menjadi vektor di latar belakang. Dideklarasikan oleh lingkungan pengujian modul model.",
     },
     "modelsfixture.summaries": {
       name: "Uji ringkasan",
@@ -421,7 +435,8 @@ export default {
   "fa-IR": {
     "models.tidying": {
       name: "پالایش متن دیکته‌شده",
-      description: "واژه‌های دیکته‌شده در کادر نوشتن را می‌فرستد تا پیش از ارسال متن، کلمات زائد و شروع‌های ناتمام حذف شوند.",
+      description:
+        "واژه‌های دیکته‌شده در کادر نوشتن را می‌فرستد تا پیش از ارسال متن، کلمات زائد و شروع‌های ناتمام حذف شوند.",
     },
     "modelsfixture.dictation": {
       name: "آزمایش ورودی صوتی",

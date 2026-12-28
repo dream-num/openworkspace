@@ -12,23 +12,47 @@ import { restoreRepositoryContract } from "./testing.ts";
  */
 
 const report: RestoreReport = {
-  id: "restore-1", state: "held", restoredAt: 10, backup: { id: "set-1", takenAt: 5, database: "sqlite" },
-  journal: { read: 1, problems: [] }, applied: [], passedOver: [], invalidated: { sessions: 3 }, paused: 0,
+  id: "restore-1",
+  state: "held",
+  restoredAt: 10,
+  backup: { id: "set-1", takenAt: 5, database: "sqlite" },
+  journal: { read: 1, problems: [] },
+  applied: [],
+  passedOver: [],
+  invalidated: { sessions: 3 },
+  paused: 0,
 };
-const person = (scopes: string[]): Principal => ({ user: { id: scopes.includes("admin") ? "hedy" : "ada", name: "x" }, kind: "person", scopes: scopes as Principal["scopes"] });
-const context = (scopes: string[]): ExecutionContext => ({ workspace: "acme", actor: { id: "hedy", name: "Hedy", kind: "person" }, scopes: scopes as ExecutionContext["scopes"], channel: "http", requestId: "r" });
+const person = (scopes: string[]): Principal => ({
+  user: { id: scopes.includes("admin") ? "hedy" : "ada", name: "x" },
+  kind: "person",
+  scopes: scopes as Principal["scopes"],
+});
+const context = (scopes: string[]): ExecutionContext => ({
+  workspace: "acme",
+  actor: { id: "hedy", name: "Hedy", kind: "person" },
+  scopes: scopes as ExecutionContext["scopes"],
+  channel: "http",
+  requestId: "r",
+});
 
 test("held: only the deployment's administrators are let in, nothing changes but the release, then everything is", async () => {
   const repository = memoryRestores();
   await repository.put(report);
   const released: string[] = [];
-  const hold = createHold({ repository, now: () => 20, onRelease: (done) => { released.push(done.id); } });
+  const hold = createHold({
+    repository,
+    now: () => 20,
+    onRelease: (done) => {
+      released.push(done.id);
+    },
+  });
   await hold.load();
   assert.equal(hold.held(), true);
 
   let who = person(["read", "write"]);
   const identity: Identity = {
-    identify: async () => who, methods: () => [],
+    identify: async () => who,
+    methods: () => [],
     session: async () => ({ principal: who, methods: [], workspaces: [] }),
   };
   const held = heldIdentity(identity, hold);
@@ -39,15 +63,24 @@ test("held: only the deployment's administrators are let in, nothing changes but
 
   await holdGate(hold, "drive.file.list", "query");
   await holdGate(hold, "workspace.restore.release", "command");
-  await assert.rejects(holdGate(hold, "drive.access.grant", "command"), /held until one of the deployment's administrators releases it/);
+  await assert.rejects(
+    holdGate(hold, "drive.access.grant", "command"),
+    /held until one of the deployment's administrators releases it/,
+  );
 
   const [get, release] = operationsCapabilityList(hold, undefined);
   await assert.rejects(Promise.resolve(get!.run({}, context(["read"]))), /deployment's administrators/);
   assert.equal(((await get!.run({}, context(["read", "admin"]))) as RestoreReport).state, "held");
-  await assert.rejects(Promise.resolve(release!.run({ id: "restore-1" }, context(["write"]))), /deployment's administrators release/);
-  await assert.rejects(Promise.resolve(release!.run({ id: "another" }, context(["write", "admin"]))), /no restore by that id/);
+  await assert.rejects(
+    Promise.resolve(release!.run({ id: "restore-1" }, context(["write"]))),
+    /deployment's administrators release/,
+  );
+  await assert.rejects(
+    Promise.resolve(release!.run({ id: "another" }, context(["write", "admin"]))),
+    /no restore by that id/,
+  );
 
-  const done = await release!.run({ id: "restore-1" }, context(["write", "admin"])) as RestoreReport;
+  const done = (await release!.run({ id: "restore-1" }, context(["write", "admin"]))) as RestoreReport;
   assert.deepEqual([done.state, done.releasedBy, done.releasedAt], ["released", "hedy", 20]);
   assert.deepEqual(released, ["restore-1"]);
   assert.equal(hold.held(), false);

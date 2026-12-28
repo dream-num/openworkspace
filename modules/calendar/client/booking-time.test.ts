@@ -9,7 +9,11 @@ test("a compact day uses local digits without a suffix that wraps below the date
 });
 
 test("an appointment crossing the repeated New York hour shows the offset of each endpoint", () => {
-  const shown = appointmentTime({ start: "2026-11-01T05:30:00Z", end: "2026-11-01T06:00:00Z" }, "America/New_York", "en-US");
+  const shown = appointmentTime(
+    { start: "2026-11-01T05:30:00Z", end: "2026-11-01T06:00:00Z" },
+    "America/New_York",
+    "en-US",
+  );
   assert.match(shown, /1:30.*EDT.*1:00.*EST/);
 });
 

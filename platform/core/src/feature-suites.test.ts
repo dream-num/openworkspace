@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planFeatureSuiteToggle, resolveFeatureSuites, type FeatureSuiteId } from "./feature-suites.ts";
+import { planFeatureSuiteToggle, resolveFeatureSuites } from "./feature-suites.ts";
+import type { FeatureSuiteId } from "./feature-suites.ts";
 
 test("Feature suite previews follow the reviewed dependency graph in both directions", () => {
   // The default catalog currently has no edges. Model two paths to a common prerequisite.
@@ -9,9 +10,12 @@ test("Feature suite previews follow the reviewed dependency graph in both direct
     "projects.core": ["automation.flows"],
     policies: ["automation.flows"],
   };
-  const snapshot = (enabled: boolean) => resolveFeatureSuites([]).map(suite => ({
-    ...suite, enabled: suite.locked || enabled, requires: requires[suite.id] ?? suite.requires,
-  }));
+  const snapshot = (enabled: boolean) =>
+    resolveFeatureSuites([]).map((suite) => ({
+      ...suite,
+      enabled: suite.locked || enabled,
+      requires: requires[suite.id] ?? suite.requires,
+    }));
   assert.deepEqual(planFeatureSuiteToggle(snapshot(false), "ai.operations", true), [
     { suiteId: "projects.core", enabled: true },
     { suiteId: "policies", enabled: true },

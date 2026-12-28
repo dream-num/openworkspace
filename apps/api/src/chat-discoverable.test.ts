@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { toolName } from "@open-workspace/core/capability";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP0 Business Plus parity qualification: searchable/discoverable Chat spaces
@@ -56,49 +57,73 @@ for (const engine of ["sqlite", "postgres"] as const) {
     };
 
     // 1. Ada creates an open discoverable space, a private space, and an approval-gated discoverable space.
-    const openSpace = await ok<{ id: string; discoverable: boolean }>("chat.conversation.create", {
-      kind: "space",
-      name: "Company Engineering",
-      description: "Open engineering announcements",
-      people: [],
-      discoverable: true,
-    }, ada);
+    const openSpace = await ok<{ id: string; discoverable: boolean }>(
+      "chat.conversation.create",
+      {
+        kind: "space",
+        name: "Company Engineering",
+        description: "Open engineering announcements",
+        people: [],
+        discoverable: true,
+      },
+      ada,
+    );
     assert.equal(openSpace.discoverable, true);
 
-    const privateSpace = await ok<{ id: string; discoverable: boolean }>("chat.conversation.create", {
-      kind: "space",
-      name: "Board Confidential",
-      people: [],
-      discoverable: false,
-    }, ada);
+    const privateSpace = await ok<{ id: string; discoverable: boolean }>(
+      "chat.conversation.create",
+      {
+        kind: "space",
+        name: "Board Confidential",
+        people: [],
+        discoverable: false,
+      },
+      ada,
+    );
     assert.equal(privateSpace.discoverable, false);
 
-    const gatedSpace = await ok<{ id: string }>("chat.conversation.create", {
-      kind: "space",
-      name: "Security Guild",
-      description: "Manager approval required",
-      people: [],
-      discoverable: true,
-    }, ada);
-    await ok("chat.conversation.update", {
-      conversation: gatedSpace.id,
-      settings: { joinApproval: true },
-    }, ada);
+    const gatedSpace = await ok<{ id: string }>(
+      "chat.conversation.create",
+      {
+        kind: "space",
+        name: "Security Guild",
+        description: "Manager approval required",
+        people: [],
+        discoverable: true,
+      },
+      ada,
+    );
+    await ok(
+      "chat.conversation.update",
+      {
+        conversation: gatedSpace.id,
+        settings: { joinApproval: true },
+      },
+      ada,
+    );
 
     // 2. A space that allows guests cannot be made discoverable (CHAT-006).
-    const guestSpace = await ok<{ id: string; allowsGuests: boolean; discoverable: boolean }>("chat.conversation.create", {
-      kind: "space",
-      name: "Partner Room",
-      people: [],
-      allowsGuests: true,
-      discoverable: true,
-    }, ada);
+    const guestSpace = await ok<{ id: string; allowsGuests: boolean; discoverable: boolean }>(
+      "chat.conversation.create",
+      {
+        kind: "space",
+        name: "Partner Room",
+        people: [],
+        allowsGuests: true,
+        discoverable: true,
+      },
+      ada,
+    );
     assert.equal(guestSpace.allowsGuests, true);
     assert.equal(guestSpace.discoverable, false);
-    const makeGuestDiscoverable = await server.capability("chat.conversation.update", {
-      conversation: guestSpace.id,
-      discoverable: true,
-    }, ada);
+    const makeGuestDiscoverable = await server.capability(
+      "chat.conversation.update",
+      {
+        conversation: guestSpace.id,
+        discoverable: true,
+      },
+      ada,
+    );
     assert.equal(makeGuestDiscoverable.status, 403);
 
     // 3. Organization member Grace browses spaces over HTTP and MCP: sees only discoverable spaces, never private or guest spaces.
@@ -118,7 +143,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // 4. Grace joins the open discoverable space via HTTP; Bob joins via MCP.
     const joinedGrace = await ok<{ id: string }>("chat.conversation.join", { conversation: openSpace.id }, grace);
     assert.equal(joinedGrace.id, openSpace.id);
-    const joinedBob = await mcp<{ id: string }>("chat.conversation.join", { conversation: openSpace.id }, bobApp.headers);
+    const joinedBob = await mcp<{ id: string }>(
+      "chat.conversation.join",
+      { conversation: openSpace.id },
+      bobApp.headers,
+    );
     assert.equal(joinedBob.id, openSpace.id);
 
     const afterJoin = await ok<BrowseEntry[]>("chat.conversation.browse", {}, grace);
@@ -133,7 +162,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // 6. Direct join on an approval-gated space is refused (403) and directs to chat.join.request.
     const directGated = await server.capability("chat.conversation.join", { conversation: gatedSpace.id }, grace);
     assert.equal(directGated.status, 403);
-    const reqAnswer = await ok<{ admitted: boolean; request?: { id: string } }>("chat.join.request", { conversation: gatedSpace.id }, grace);
+    const reqAnswer = await ok<{ admitted: boolean; request?: { id: string } }>(
+      "chat.join.request",
+      { conversation: gatedSpace.id },
+      grace,
+    );
     assert.equal(reqAnswer.admitted, false);
     assert.ok(reqAnswer.request?.id);
 

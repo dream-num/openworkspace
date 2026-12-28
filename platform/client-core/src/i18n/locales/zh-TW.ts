@@ -7,7 +7,8 @@ export default {
   "workspace.desktop.for.windows.aarch64": "Arm 版 Windows",
   "workspace.desktop.for.windows.x86_64": "Windows",
   "workspace.desktop.get": "取得電腦版應用程式",
-  "workspace.desktop.getLead": "{product} 的獨立應用程式：訊息、檔案、日曆和通話一應俱全，關閉瀏覽器後仍可收到最新動態。",
+  "workspace.desktop.getLead":
+    "{product} 的獨立應用程式：訊息、檔案、日曆和通話一應俱全，關閉瀏覽器後仍可收到最新動態。",
   "workspace.desktop.install": "下載並開啟檔案，然後按照系統步驟安裝",
   "workspace.desktop.installed": "已經安裝？開啟應用程式",
   "workspace.desktop.none": "這個工作區尚未提供電腦版應用程式。請洽管理員。",
@@ -1803,7 +1804,8 @@ export default {
   "workspace.capability.workspace.task.cancel": "取消工作區任務",
   "workspace.capability.workspace.task.get": "查看工作區任務",
   "workspace.capability.workspace.task.list": "列出工作區任務",
-  "workspace.learning.notice": "為協助改善機構的工作流程，Open Workspace 預設只記錄 AI 使用情形的結構化資訊（功能 ID、本體物件類型、接受、編輯或拒絕的結果及時間資訊）。除非管理員為你的部門及應用程式啟用內容擷取，否則不會擷取提示詞、草稿、編輯內容或文件內容。你可以隨時選擇退出或要求清除資料。",
+  "workspace.learning.notice":
+    "為協助改善機構的工作流程，Open Workspace 預設只記錄 AI 使用情形的結構化資訊（功能 ID、本體物件類型、接受、編輯或拒絕的結果及時間資訊）。除非管理員為你的部門及應用程式啟用內容擷取，否則不會擷取提示詞、草稿、編輯內容或文件內容。你可以隨時選擇退出或要求清除資料。",
   "workspace.learning.eraseTitle": "要清除學習資料嗎？",
   "workspace.learning.eraseBody": "系統會立即刪除你的原始學習記錄，並從日後的資料集中排除這些記錄。這項操作無法復原。",
   "workspace.learning.erase": "清除資料",
@@ -2138,7 +2140,8 @@ export default {
   "workspace.editor.otherPeople": "檔案中的其他使用者",
   "workspace.firstDay.findColleague": "尋找同事",
   "workspace.firstDay.guide": "開始使用 Open Workspace",
-  "workspace.firstDay.guideText": "你的檔案都儲存在雲端硬碟。開啟檔案即可編輯，或使用「共用」邀請他人一起協作。開啟「代理程式」即可查看提案，並決定要讓它執行哪些提案。",
+  "workspace.firstDay.guideText":
+    "你的檔案都儲存在雲端硬碟。開啟檔案即可編輯，或使用「共用」邀請他人一起協作。開啟「代理程式」即可查看提案，並決定要讓它執行哪些提案。",
   "workspace.firstDay.unavailable": "你的工作區無法使用這個連結。",
   "workspace.editorActions": "更多操作",
   "workspace.embedConflict": "檔案已有變更。請重新載入以開啟最新版本。",
@@ -2283,7 +2286,8 @@ export default {
   "workspace.consentDeclined": "未授予存取權",
   "workspace.consentDone": "你已登入",
   "workspace.consentIn": "在「{name}」中",
-  "workspace.consentOrganizationOnly": "{app} 只能在「{organization}」中使用。如要在其他所屬機構使用，也請在該機構授權。",
+  "workspace.consentOrganizationOnly":
+    "{app} 只能在「{organization}」中使用。如要在其他所屬機構使用，也請在該機構授權。",
   "workspace.grantDuration": "持續時間",
   "workspace.grantNotice": "這個應用程式只能在你的權限範圍內執行下方勾選的操作。日後可在帳戶中逐項撤銷存取權。",
   "workspace.grantSelect": "選擇要讓 {app} 存取的項目",
@@ -2305,7 +2309,8 @@ export default {
   "workspace.grantAllowDays": "允許「{action}」{count, number} 天",
   "workspace.grantAllowUntilRevoked": "允許「{action}」直到撤銷為止",
   "workspace.grantEverything": "允許 {app} 對你在「{organization}」中能存取的所有項目，執行上述權限涵蓋的所有操作",
-  "workspace.grantEverythingWarning": "這項授權的範圍很廣。{app} 未指定個別項目，日後不會再詢問你。在授權有效期間，它可以在每個應用程式中讀取、修改、傳送及刪除這些權限涵蓋的所有內容。取消勾選即可連接 {app} 而不授予存取權，讓它必須逐項向你申請。",
+  "workspace.grantEverythingWarning":
+    "這項授權的範圍很廣。{app} 未指定個別項目，日後不會再詢問你。在授權有效期間，它可以在每個應用程式中讀取、修改、傳送及刪除這些權限涵蓋的所有內容。取消勾選即可連接 {app} 而不授予存取權，讓它必須逐項向你申請。",
   "workspace.grantEverythingAction": "這些權限涵蓋的所有操作",
   "workspace.grantConnectOnly": "連接但不授予存取權",
   "workspace.grantAct.reach": "{form, select, other {瀏覽{resource}}}",
@@ -2392,7 +2397,8 @@ export default {
   "workspace.consentRead": "查看你的檔案及其內容，以及你所屬機構的通訊錄",
   "workspace.consentTrust": "請確認你信任 {app}。你隨時可以在帳戶中查看及撤銷它的存取權。",
   "workspace.trustTerminal": "信任這個終端機",
-  "workspace.trustTerminalHelp": "在你信任此終端機期間，{app} 能直接執行原本需要你確認的操作，例如永久刪除或傳送到工作區外。機構禁止的操作仍然無法執行。你隨時可以在「權限與核准」中取消信任。",
+  "workspace.trustTerminalHelp":
+    "在你信任此終端機期間，{app} 能直接執行原本需要你確認的操作，例如永久刪除或傳送到工作區外。機構禁止的操作仍然無法執行。你隨時可以在「權限與核准」中取消信任。",
   "workspace.trustFor": "期限",
   "workspace.trust.PT1H": "1 小時",
   "workspace.trust.PT8H": "8 小時",
@@ -2532,7 +2538,8 @@ export default {
   "workspace.noKindsYet": "尚無{lowerNoun}",
   "workspace.noMatchingKinds": "沒有相符的{lowerNoun}",
   "workspace.noOrganization": "你尚未加入任何機構",
-  "workspace.noOrganizationLead": "你已登入，但尚未加入這個工作區中的任何機構。請管理員邀請你登入時使用的電子郵件地址。",
+  "workspace.noOrganizationLead":
+    "你已登入，但尚未加入這個工作區中的任何機構。請管理員邀請你登入時使用的電子郵件地址。",
   "workspace.notSupportedByTheInstalledEditor": "已安裝的編輯器尚不支援此功能",
   "workspace.offline": "離線",
   "workspace.openAFile": "開啟檔案",
@@ -2607,8 +2614,10 @@ export default {
   "workspace.share.fromFolder": "來自「{name}」",
   "workspace.share.generalAccess": "一般存取權",
   "workspace.share.help": "說明",
-  "workspace.share.inviteAsGuestBlockedDomain": "{name}（{email}）並非工作區成員，且 {domain} 不在你機構信任的合作夥伴網域中。請先前往「管理控制台 › 安全性 › 信任的網域」新增 {domain}，再邀請對方成為訪客。",
-  "workspace.share.inviteAsGuestFirst": "請先邀請對方成為訪客。{name}（{email}）還不是工作區成員。共用這個檔案前，請依機構的「信任的網域」政策邀請對方成為訪客。",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "{name}（{email}）並非工作區成員，且 {domain} 不在你機構信任的合作夥伴網域中。請先前往「管理控制台 › 安全性 › 信任的網域」新增 {domain}，再邀請對方成為訪客。",
+  "workspace.share.inviteAsGuestFirst":
+    "請先邀請對方成為訪客。{name}（{email}）還不是工作區成員。共用這個檔案前，請依機構的「信任的網域」政策邀請對方成為訪客。",
   "workspace.share.limitedByDrive": "受共用雲端硬碟限制",
   "workspace.share.limitedByFolder": "受「{name}」限制",
   "workspace.share.limitedByPolicy": "受機構政策限制",
@@ -2696,7 +2705,8 @@ export default {
   "workspace.viewOnlyMeans": "你可以檢視這個檔案，但無法修改。請向擁有者申請編輯權限。",
   "workspace.waitingInvitations": "待回覆的邀請",
   "workspace.whereFilesAreSaved": "檔案儲存位置",
-  "workspace.wordExcelAndPowerPointFilesBecome": "上傳時會將 Word、Excel 和 PowerPoint 檔案轉換成編輯器檔案。否則會保留原始格式，之後仍可使用編輯器開啟。",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "上傳時會將 Word、Excel 和 PowerPoint 檔案轉換成編輯器檔案。否則會保留原始格式，之後仍可使用編輯器開啟。",
   "workspace.yourBrowserBlockedAccessToThe": "瀏覽器已封鎖剪貼簿存取權。請使用鍵盤快速鍵剪下、複製及貼上。",
   "workspace.account.passkeyCancelled": "未使用密碼金鑰。請再試一次，或使用密碼。",
   "workspace.account.wrong": "密碼錯誤。請再試一次，或點選「忘記密碼？」重設密碼。",
@@ -2725,7 +2735,8 @@ export default {
   "workspace.account.forgotPassword": "忘記密碼？",
   "workspace.account.twoStep": "兩步驟驗證",
   "workspace.owed.twoStepTitle": "啟用兩步驟驗證",
-  "workspace.owed.twoStepLead": "「{organization}」要求使用兩步驟驗證。請先新增密碼金鑰或設定驗證器應用程式，再繼續操作。",
+  "workspace.owed.twoStepLead":
+    "「{organization}」要求使用兩步驟驗證。請先新增密碼金鑰或設定驗證器應用程式，再繼續操作。",
   "workspace.owed.keyTitle": "新增安全金鑰",
   "workspace.owed.addKey": "新增安全金鑰",
   "workspace.owed.keyLead": "「{organization}」要求使用安全金鑰登入。請先新增安全金鑰再繼續操作。",
@@ -2741,12 +2752,15 @@ export default {
   "workspace.owed.setupKey": "設定金鑰",
   "workspace.owed.openInApp": "在驗證器應用程式中開啟",
   "workspace.owed.codesTitle": "你的備用碼",
-  "workspace.owed.codesLead": "請妥善保存這些驗證碼。如果你無法使用驗證器，每組驗證碼都能用來登入一次。這些驗證碼只會顯示這一次。",
+  "workspace.owed.codesLead":
+    "請妥善保存這些驗證碼。如果你無法使用驗證器，每組驗證碼都能用來登入一次。這些驗證碼只會顯示這一次。",
   "workspace.owed.continue": "繼續",
   "workspace.account.continue": "繼續",
   "workspace.onboarding.continue": "繼續",
-  "workspace.owed.presentLead": "「{organization}」要求使用兩步驟驗證。請輸入驗證器應用程式提供的驗證碼，或輸入一組備用碼。",
-  "workspace.owed.signInWithPasskey": "「{organization}」要求使用兩步驟驗證。你的帳戶已有密碼金鑰，請使用該金鑰重新登入。",
+  "workspace.owed.presentLead":
+    "「{organization}」要求使用兩步驟驗證。請輸入驗證器應用程式提供的驗證碼，或輸入一組備用碼。",
+  "workspace.owed.signInWithPasskey":
+    "「{organization}」要求使用兩步驟驗證。你的帳戶已有密碼金鑰，請使用該金鑰重新登入。",
   "workspace.owed.signInWithKey": "「{organization}」要求使用安全金鑰。你的帳戶已有安全金鑰，請使用該金鑰重新登入。",
   "workspace.owed.signInAgain": "重新登入",
   "workspace.owed.changeTitle": "變更密碼",
@@ -2783,7 +2797,8 @@ export default {
   "workspace.account.yourName": "你的姓名",
   "workspace.account.createPassword": "建立密碼",
   "workspace.account.passwordHint": "請至少使用 8 個字元，或依機構的要求設定長度。將幾個詞組合起來會更容易記住。",
-  "workspace.account.passkeyLead": "使用密碼金鑰即可透過指紋、臉部辨識或螢幕鎖定方式登入。無須記住任何密碼，也不怕遭網路釣魚竊取。",
+  "workspace.account.passkeyLead":
+    "使用密碼金鑰即可透過指紋、臉部辨識或螢幕鎖定方式登入。無須記住任何密碼，也不怕遭網路釣魚竊取。",
   "workspace.account.usePasskeyInstead": "改用密碼金鑰",
   "workspace.account.usePasswordInstead": "改用密碼",
   "workspace.account.createAccount": "建立帳戶",
@@ -2856,7 +2871,8 @@ export default {
   "workspace.onboarding.profileTitle": "設定個人資料",
   "workspace.onboarding.profileLead": "選擇在 {organization} 中向同事顯示的個人資料。你隨時可以透過帳戶選單修改。",
   "workspace.onboarding.guestBadge": "訪客存取權",
-  "workspace.onboarding.guestHint": "你已以外部訪客身分加入「{organization}」。請確認協作者看到的個人資料，再進入工作區。",
+  "workspace.onboarding.guestHint":
+    "你已以外部訪客身分加入「{organization}」。請確認協作者看到的個人資料，再進入工作區。",
   "workspace.onboarding.photoHint": "支援 2 MiB 以下的 PNG、JPEG、GIF 或 WebP。會自動裁剪成正方形。",
   "workspace.onboarding.emailLabel": "公司電子郵件",
   "workspace.onboarding.jobTitle": "職稱（選填）",
@@ -2939,7 +2955,8 @@ export default {
   "workspace.productFeedback.undo": "復原",
   "workspace.annotator.undo": "復原",
   "workspace.mention.undone": "已復原。未通知任何人。",
-  "workspace.mention.undoneDelivered": "已復原。{count, plural, =1 {{name} 不會收到提及通知，但仍可看到這則訊息。} other {沒有人會收到提及通知，但仍可看到這則訊息。}}",
+  "workspace.mention.undoneDelivered":
+    "已復原。{count, plural, =1 {{name} 不會收到提及通知，但仍可看到這則訊息。} other {沒有人會收到提及通知，但仍可看到這則訊息。}}",
   "workspace.mention.undoKeys": "按 {keys} 復原",
   "workspace.mention.tooLate": "通知已送出，來不及復原。",
   "workspace.recipients.me": "我",
@@ -2957,10 +2974,12 @@ export default {
   "workspace.draft.label": "你的草稿",
   "workspace.draft.keptTitle": "你的變更已保留為草稿",
   "workspace.draft.unsavedTitle": "無法儲存你的變更",
-  "workspace.draft.conflictText": "你編輯這個檔案時，其他地方也有變更，因此無法儲存你最後的變更。這些變更已保留在檔案旁的私人草稿中，只有你能看到。",
+  "workspace.draft.conflictText":
+    "你編輯這個檔案時，其他地方也有變更，因此無法儲存你最後的變更。這些變更已保留在檔案旁的私人草稿中，只有你能看到。",
   "workspace.draft.failedText": "多次儲存失敗，因此你最後的變更已保留在檔案旁的私人草稿中，只有你能看到。",
   "workspace.draft.pendingText": "你的變更尚未儲存至伺服器。這個分頁會保留變更並持續嘗試儲存。儲存成功前請勿關閉分頁。",
-  "workspace.draft.protectedText": "這個檔案受保護，因此你的變更沒有儲存在任何地方，包括這個瀏覽器和伺服器。請先記下你的修改，再繼續使用目前的檔案。",
+  "workspace.draft.protectedText":
+    "這個檔案受保護，因此你的變更沒有儲存在任何地方，包括這個瀏覽器和伺服器。請先記下你的修改，再繼續使用目前的檔案。",
   "workspace.draft.localText": "無法在這個瀏覽器中儲存你的變更。請先下載變更以保留內容，再繼續使用目前的檔案。",
   "workspace.draft.compare": "比較",
   "workspace.draft.compareLabel": "草稿與檔案的比較",
@@ -2972,7 +2991,8 @@ export default {
   "workspace.draft.theirs": "目前檔案內容",
   "workspace.draft.mine": "你的草稿內容",
   "workspace.draft.download": "下載我的變更",
-  "workspace.draft.downloadNotAllowed": "檔案設定不允許下載。系統會保留草稿，直到你選擇保留目前的檔案或將自己的變更另存為副本。",
+  "workspace.draft.downloadNotAllowed":
+    "檔案設定不允許下載。系統會保留草稿，直到你選擇保留目前的檔案或將自己的變更另存為副本。",
   "workspace.draft.keepMine": "將我的版本另存為副本",
   "workspace.draft.copyNeedsServer": "伺服器收到草稿後即可使用",
   "workspace.draft.later": "稍後",
@@ -2996,16 +3016,19 @@ export default {
   "workspace.setup.opening": "正在開啟設定…",
   "workspace.setup.unavailable": "無法連上設定頁面。請確認工作區伺服器正在執行，然後重新載入。",
   "workspace.setup.resume": "繼續先前的設定",
-  "workspace.setup.resumeLead": "請回到開始設定的分頁，或在下方貼上伺服器啟動時提供的完整連結。重新開啟連結不會使它失效。",
+  "workspace.setup.resumeLead":
+    "請回到開始設定的分頁，或在下方貼上伺服器啟動時提供的完整連結。重新開啟連結不會使它失效。",
   "workspace.setup.fullLink": "完整設定連結",
   "workspace.setup.invalidLink": "貼上此伺服器的完整連結，包含 #/setup/ 後面的部分。",
-  "workspace.setup.linkRejected": "伺服器已不再接受這個連結。請回到提交管理員表單的分頁繼續操作，或使用伺服器啟動時提供的最新連結。",
+  "workspace.setup.linkRejected":
+    "伺服器已不再接受這個連結。請回到提交管理員表單的分頁繼續操作，或使用伺服器啟動時提供的最新連結。",
   "workspace.setup.continue": "繼續設定",
   "workspace.setup.signIn": "登入以繼續設定",
   "workspace.setup.notAdministrator": "只有工作區管理員可以進行設定。",
   "workspace.setup.finishedTitle": "工作區已就緒",
   "workspace.setup.finishedLead": "所有步驟均已完成。",
-  "workspace.setup.leftLead": "留待稍後完成的步驟有 {count} 個。管理控制台會在頂端列出這些步驟，以及每個步驟尚未完成所影響的項目。",
+  "workspace.setup.leftLead":
+    "留待稍後完成的步驟有 {count} 個。管理控制台會在頂端列出這些步驟，以及每個步驟尚未完成所影響的項目。",
   "workspace.setup.open": "開啟工作區",
   "workspace.setup.personalize": "自訂個人資料和代理程式",
   "workspace.setup.personalizeProfile": "自訂個人資料",
@@ -3063,7 +3086,8 @@ export default {
   "workspace.templates.organizationEmpty": "機構尚未發布適用於這項產品的範本。",
   "workspace.creationDisabled": "你的機構已停用建立新檔案的功能。",
   "workspace.import.stepUpload": "選取匯出的封存檔或個別檔案",
-  "workspace.import.lead": "從 Google Takeout、飛書、釘釘或任意資料夾匯入檔案、日曆（.ics）及聯絡人（.vcf、.csv、.xlsx）。每次匯入都會先模擬執行並顯示預覽，再加入佇列。",
+  "workspace.import.lead":
+    "從 Google Takeout、飛書、釘釘或任意資料夾匯入檔案、日曆（.ics）及聯絡人（.vcf、.csv、.xlsx）。每次匯入都會先模擬執行並顯示預覽，再加入佇列。",
   "workspace.import.sourceLabel": "來源格式",
   "workspace.import.source.auto": "自動偵測",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -3203,7 +3227,8 @@ export default {
   "workspace.aiDisclosure.activeText": "AI 生成的文字",
   "workspace.aiDisclosure.activeTextMeans": "含有 AI 撰寫的文字。編輯後這個標記會消失，但來源資訊會保留在歷史記錄中。",
   "workspace.aiDisclosure.editedHistory": "AI 協助撰寫（已編輯）",
-  "workspace.aiDisclosure.editedHistoryMeans": "這份文件原本含有 AI 生成的文字，之後已由人員編輯。歷史記錄及匯出的檔案仍會保留來源資訊。",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "這份文件原本含有 AI 生成的文字，之後已由人員編輯。歷史記錄及匯出的檔案仍會保留來源資訊。",
   "workspace.aiDisclosure.containsAi": "含有 AI 生成的內容",
   "workspace.aiDisclosure.containsAiMeans": "這份文件內嵌了 AI 生成的媒體，並附有 C2PA / GB 45438 來源中繼資料。",
   "workspace.feedback.controlsLabel": "為這個 AI 輸出結果評分",
@@ -3313,7 +3338,8 @@ export default {
   "workspace.help.title": "說明中心",
   "workspace.help.gettingStartedMenu": "入門指南",
   "workspace.help.heroTitle": "Open Workspace 的運作方式",
-  "workspace.help.heroLead": "探索專案、個人秘書、待處理的變更、待關注事項、流程和功能套件。使用檢查清單開始操作或設定工作區。",
+  "workspace.help.heroLead":
+    "探索專案、個人秘書、待處理的變更、待關注事項、流程和功能套件。使用檢查清單開始操作或設定工作區。",
   "workspace.help.modelFreeNote": "已啟用無模型模式。所有核心協作、決策、流程和匯出功能都能在未連接 AI 模型時使用。",
   "workspace.help.searchPlaceholder": "搜尋概念、指南或功能…",
   "workspace.help.filterLabel": "依適用對象篩選指南",
@@ -3329,13 +3355,17 @@ export default {
   "workspace.help.concept.projects.keywords": "專案 檔案 版本 報告 核准 工作流程 日曆 檢討",
   "workspace.help.concept.projects.action": "開啟專案",
   "workspace.help.concept.secretary.title": "你的秘書與 AI 使用揭露",
-  "workspace.help.concept.secretary.summary": "機構連接 AI 模型後，個人秘書能協助準備簡報和草稿，清楚標示 AI 撰寫的內容，並讓你在不受打擾的情況下提供意見。",
-  "workspace.help.concept.secretary.bullet.0": "AI 生成的段落會附上可見標記和來源標記，讓同事隨時辨識哪些內容由 AI 起草。",
-  "workspace.help.concept.secretary.bullet.1": "尚未設定模型嗎？Open Workspace 可在完全無模型的模式下運作，不會出現任何 AI 提示。",
+  "workspace.help.concept.secretary.summary":
+    "機構連接 AI 模型後，個人秘書能協助準備簡報和草稿，清楚標示 AI 撰寫的內容，並讓你在不受打擾的情況下提供意見。",
+  "workspace.help.concept.secretary.bullet.0":
+    "AI 生成的段落會附上可見標記和來源標記，讓同事隨時辨識哪些內容由 AI 起草。",
+  "workspace.help.concept.secretary.bullet.1":
+    "尚未設定模型嗎？Open Workspace 可在完全無模型的模式下運作，不會出現任何 AI 提示。",
   "workspace.help.concept.secretary.keywords": "秘書 Copilot 代理程式 AI 使用揭露 標記 靜默回饋 無模型",
   "workspace.help.concept.secretary.action": "開啟助理",
   "workspace.help.concept.pendingChanges.title": "待處理的變更與核准",
-  "workspace.help.concept.pendingChanges.summary": "代理程式會在變更共用文件或外部系統前先提出修改和操作建議，讓人員保有決定權。",
+  "workspace.help.concept.pendingChanges.summary":
+    "代理程式會在變更共用文件或外部系統前先提出修改和操作建議，讓人員保有決定權。",
   "workspace.help.concept.pendingChanges.bullet.0": "確認或要求修改前，請檢查實際差異和來源。",
   "workspace.help.concept.pendingChanges.bullet.1": "正式核准會遵循機構的角色、授權委派規則及職責分離原則。",
   "workspace.help.concept.pendingChanges.keywords": "待處理的變更 核准 提案 審查 確認 工作樹 代理程式",
@@ -3347,14 +3377,17 @@ export default {
   "workspace.help.concept.attention.keywords": "待關注事項 每日摘要 通知 P0 P1 P2 靜音時段 代理人 上報",
   "workspace.help.concept.attention.action": "開啟偏好設定",
   "workspace.help.concept.flows.title": "流程與外部連線",
-  "workspace.help.concept.flows.summary": "透過可持續執行的流程連接 CRM、ERP 和外部工具。每條連線都有健康狀態檢查與斷路器，並支援開放流程標準。",
+  "workspace.help.concept.flows.summary":
+    "透過可持續執行的流程連接 CRM、ERP 和外部工具。每條連線都有健康狀態檢查與斷路器，並支援開放流程標準。",
   "workspace.help.concept.flows.bullet.0": "接收 CloudEvents 1.0 Webhook，安全地回寫結果，並跨系統追蹤同一筆執行記錄。",
   "workspace.help.concept.flows.bullet.1": "無須 AI 模型即可將完整的流程追蹤記錄匯出為 OCEL 2.0 JSON 或 SQLite。",
   "workspace.help.concept.flows.keywords": "流程 自動化 外部連線 Webhook 健康狀態 斷路器 OCEL CloudEvents 追蹤",
   "workspace.help.concept.flows.action": "開啟流程",
   "workspace.help.concept.featureSuites.title": "功能套件與政策",
-  "workspace.help.concept.featureSuites.summary": "先使用簡潔的日常工作區，等團隊準備好後，再啟用進階治理、現行政策、AI 維運或證據擷取。",
-  "workspace.help.concept.featureSuites.bullet.0": "在「管理控制台 › 帳戶 › 功能套件」管理全部 8 個標準套件，系統會自動檢查相依性。",
+  "workspace.help.concept.featureSuites.summary":
+    "先使用簡潔的日常工作區，等團隊準備好後，再啟用進階治理、現行政策、AI 維運或證據擷取。",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "在「管理控制台 › 帳戶 › 功能套件」管理全部 8 個標準套件，系統會自動檢查相依性。",
   "workspace.help.concept.featureSuites.bullet.1": "需要 AI 模型的套件會自動隱藏，直到啟用模型連線為止。",
   "workspace.help.concept.featureSuites.keywords": "功能套件 政策 治理 管理 逐步啟用 模型",
   "workspace.help.concept.featureSuites.action": "開啟功能套件",
@@ -3363,19 +3396,23 @@ export default {
   "workspace.help.memberGuide.title": "首次登入指南（成員）",
   "workspace.help.memberGuide.lead": "透過五個簡單步驟熟悉 Open Workspace。",
   "workspace.help.memberGuide.step.drive.title": "探索雲端硬碟與 Office",
-  "workspace.help.memberGuide.step.drive.desc": "開啟「我的檔案」或共用雲端硬碟，再建立文件、試算表、投影片或智慧表格。",
+  "workspace.help.memberGuide.step.drive.desc":
+    "開啟「我的檔案」或共用雲端硬碟，再建立文件、試算表、投影片或智慧表格。",
   "workspace.help.memberGuide.step.attention.title": "查看待關注事項與靜音時段",
   "workspace.help.memberGuide.step.attention.desc": "檢查通知偏好設定，讓你收到 P0 快訊，同時減少例行事項的干擾。",
   "workspace.help.memberGuide.step.decision.title": "將訊息新增至專案",
-  "workspace.help.memberGuide.step.decision.desc": "找出你可以編輯的專案。在即時通訊或郵件中，開啟訊息選單並選擇「新增至專案」。",
+  "workspace.help.memberGuide.step.decision.desc":
+    "找出你可以編輯的專案。在即時通訊或郵件中，開啟訊息選單並選擇「新增至專案」。",
   "workspace.help.memberGuide.step.personalize.title": "自訂語言與起始頁面",
   "workspace.help.memberGuide.step.personalize.desc": "選擇介面語言，以及登入後要先開啟的頁面。",
   "workspace.help.memberGuide.step.feedback.title": "試用「提供意見」",
-  "workspace.help.memberGuide.step.feedback.desc": "隨時從帳戶選單回報問題或提出建議，也可以附上已遮蔽敏感資訊的螢幕截圖。",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "隨時從帳戶選單回報問題或提出建議，也可以附上已遮蔽敏感資訊的螢幕截圖。",
   "workspace.help.adminGuide.title": "初次設定指南（管理員）",
   "workspace.help.adminGuide.lead": "透過五個階段，讓團隊展開為期四週的試用。",
   "workspace.help.adminGuide.step.suites.title": "檢視功能套件",
-  "workspace.help.adminGuide.step.suites.desc": "前往「管理控制台 › 帳戶 › 功能套件」檢查設定，等團隊有需要時再啟用進階套件。",
+  "workspace.help.adminGuide.step.suites.desc":
+    "前往「管理控制台 › 帳戶 › 功能套件」檢查設定，等團隊有需要時再啟用進階套件。",
   "workspace.help.adminGuide.step.models.title": "連接 AI 模型（選用）",
   "workspace.help.adminGuide.step.models.desc": "可視需要新增模型連線，也可以完全不設定 AI，全程試用不含模型的功能。",
   "workspace.help.adminGuide.step.people.title": "邀請成員並規劃部門",
@@ -3537,7 +3574,8 @@ export default {
   "workspace.public.enabled": "已啟用",
   "workspace.public.stopped": "已停用",
   "workspace.public.title": "公開連結 · 唯讀",
-  "workspace.public.explain": "任何擁有此連結的人無需登入即可閱讀可見文字。儲存新修訂版本會使連結失效，請在關閉前先複製。",
+  "workspace.public.explain":
+    "任何擁有此連結的人無需登入即可閱讀可見文字。儲存新修訂版本會使連結失效，請在關閉前先複製。",
   "workspace.public.disabled": "你的機構已停用公開連結。",
   "workspace.public.active": "有效期限至 {date}",
   "workspace.public.inactive": "已停用 · {date}",
@@ -3556,8 +3594,10 @@ export default {
   "workspace.share.directoryHint": "依名稱、電子郵件、群組、部門或機構角色搜尋",
   "workspace.share.parts": "管理受保護的內容",
   "workspace.share.ask": "請秘書說明權限",
-  "workspace.share.helpText": "「編輯者以上」包含編輯者和管理者。複製內容涵蓋選取的文字或儲存格；下載、匯出、列印和建立副本則適用於整份檔案。允許邀請協作者不會同時授予變更這些設定的權限。",
-  "workspace.share.askPrompt": "@sharing-permissions 請檢查這份檔案的存取權。誰可以複製內容、下載檔案或邀請其他人？如有任何限制請說明原因。僅提供變更建議，請勿更改存取權或傳送任何訊息。",
+  "workspace.share.helpText":
+    "「編輯者以上」包含編輯者和管理者。複製內容涵蓋選取的文字或儲存格；下載、匯出、列印和建立副本則適用於整份檔案。允許邀請協作者不會同時授予變更這些設定的權限。",
+  "workspace.share.askPrompt":
+    "@sharing-permissions 請檢查這份檔案的存取權。誰可以複製內容、下載檔案或邀請其他人？如有任何限制請說明原因。僅提供變更建議，請勿更改存取權或傳送任何訊息。",
   "workspace.share.collaboration": "共用與可見性",
   "workspace.share.settingsHint": "選擇每項操作所需的最低角色。變更會立即生效。",
   "workspace.share.setting.collaborators_invite": "誰可以邀請其他人",

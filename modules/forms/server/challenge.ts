@@ -47,8 +47,8 @@ export class FormsPublicRateLimiter {
 
   private maybeSweep(cutoff: number, nowMs: number): void {
     if (
-      nowMs - this.lastSweep > this.windowMs
-      || (this.buckets.size >= this.maxBuckets && nowMs - this.lastSweep >= this.sweepCooldownMs)
+      nowMs - this.lastSweep > this.windowMs ||
+      (this.buckets.size >= this.maxBuckets && nowMs - this.lastSweep >= this.sweepCooldownMs)
     ) {
       this.sweep(cutoff, nowMs);
     }
@@ -110,7 +110,9 @@ export class FormsPublicRateLimiter {
     keyB: string,
     limitB: number,
     nowMs: number,
-  ): { allowed: true; countA: number; countB: number } | { allowed: false; bucket: "a" | "b"; retryAfterSeconds: number } {
+  ):
+    | { allowed: true; countA: number; countB: number }
+    | { allowed: false; bucket: "a" | "b"; retryAfterSeconds: number } {
     const cutoff = nowMs - this.windowMs;
     this.maybeSweep(cutoff, nowMs);
     const activeA = this.activeFor(keyA, cutoff);
@@ -118,12 +120,20 @@ export class FormsPublicRateLimiter {
     if (activeA.length >= limitA) {
       this.putLru(keyA, activeA);
       const oldest = activeA[0] ?? nowMs;
-      return { allowed: false, bucket: "a", retryAfterSeconds: Math.max(1, Math.ceil((oldest + this.windowMs - nowMs) / 1000)) };
+      return {
+        allowed: false,
+        bucket: "a",
+        retryAfterSeconds: Math.max(1, Math.ceil((oldest + this.windowMs - nowMs) / 1000)),
+      };
     }
     if (activeB.length >= limitB) {
       this.putLru(keyB, activeB);
       const oldest = activeB[0] ?? nowMs;
-      return { allowed: false, bucket: "b", retryAfterSeconds: Math.max(1, Math.ceil((oldest + this.windowMs - nowMs) / 1000)) };
+      return {
+        allowed: false,
+        bucket: "b",
+        retryAfterSeconds: Math.max(1, Math.ceil((oldest + this.windowMs - nowMs) / 1000)),
+      };
     }
     activeA.push(nowMs);
     activeB.push(nowMs);
@@ -153,7 +163,10 @@ export function extractClientIp(
   if (!peer || !trustedProxy(peer)) return peer || "unknown";
   const raw = request.headers["x-forwarded-for"];
   const text = Array.isArray(raw) ? raw.join(",") : typeof raw === "string" ? raw : "";
-  const hops = text.split(",").map((part) => stripMappedIpv6(part)).filter((ip) => isIP(ip) !== 0);
+  const hops = text
+    .split(",")
+    .map((part) => stripMappedIpv6(part))
+    .filter((ip) => isIP(ip) !== 0);
   for (let i = hops.length - 1; i >= 0; i--) {
     if (!trustedProxy(hops[i])) return hops[i];
   }

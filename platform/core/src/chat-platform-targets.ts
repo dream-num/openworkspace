@@ -1,7 +1,16 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
-import type { PlatformDelivery, PlatformCredentials, PlatformFailure, PlatformPrivateMessage, PlatformRequest, PlatformResponse } from "./chat-platform.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
+import type {
+  PlatformDelivery,
+  PlatformCredentials,
+  PlatformFailure,
+  PlatformPrivateMessage,
+  PlatformRequest,
+  PlatformResponse,
+} from "./chat-platform.ts";
 import type { EventDefinition } from "./event.ts";
-import { chatTargetSchema, targetAbilitiesSchema, type ChatTarget, type TargetAbilities } from "./recipient.ts";
+import { chatTargetSchema, targetAbilitiesSchema } from "./recipient.ts";
+import type { ChatTarget, TargetAbilities } from "./recipient.ts";
 
 /*
  * The connections an organization's administrators make to chat platforms, and the targets they reach (BRG-001 to
@@ -17,14 +26,23 @@ import { chatTargetSchema, targetAbilitiesSchema, type ChatTarget, type TargetAb
 // Why a send failed (BRG-004). The same reasons are given wherever a send to a target fails.
 
 export const targetFailures = [
-  "not_in_conversation", "may_not_post", "removed", "credentials_refused", "missing_permission", "rate_limited", "connection_off", "unreachable",
-  "not_allowed", "unknown",
+  "not_in_conversation",
+  "may_not_post",
+  "removed",
+  "credentials_refused",
+  "missing_permission",
+  "rate_limited",
+  "connection_off",
+  "unreachable",
+  "not_allowed",
+  "unknown",
 ] as const;
 export type TargetFailure = (typeof targetFailures)[number];
 
 /** In English, for programs and logs; the page shows its own words for `why`. */
 export const targetFailureReasons: Readonly<Record<TargetFailure, string>> = {
-  not_in_conversation: "The app is not in that conversation. Add it to the conversation on the platform, then try again.",
+  not_in_conversation:
+    "The app is not in that conversation. Add it to the conversation on the platform, then try again.",
   may_not_post: "The platform does not let it post in that conversation.",
   removed: "The webhook or the conversation was removed on the platform.",
   credentials_refused: "The platform refused the credentials.",
@@ -39,7 +57,16 @@ export const targetFailureReasons: Readonly<Record<TargetFailure, string>> = {
 /** What a send answers: sent, or why not. */
 export type TargetSent = { sent: true } | { sent: false; why: TargetFailure; reason: string };
 
-const sourceIssues = ["connection_off", "not_allowed", "not_in_conversation", "credentials_refused", "missing_permission", "unknown", "unreachable", "rate_limited"] as const;
+const sourceIssues = [
+  "connection_off",
+  "not_allowed",
+  "not_in_conversation",
+  "credentials_refused",
+  "missing_permission",
+  "unknown",
+  "unreachable",
+  "rate_limited",
+] as const;
 export type SourceAccess = { ready: true } | { ready: false; why: (typeof sourceIssues)[number] };
 
 /** The failure a connector's request names, in the words of a target: a platform that cannot answer now is unreachable. */
@@ -51,13 +78,23 @@ export function targetFailureOf(failure: PlatformFailure["failed"]): TargetFailu
 // What a connector declares for webhooks.
 
 /** How many posts a platform takes in a span of time (BRG-053). */
-export interface PostWindow { posts: number; seconds: number }
+export interface PostWindow {
+  posts: number;
+  seconds: number;
+}
 
 /** A secret a webhook keeps beside its address: Feishu's signing secret. */
-export interface WebhookSecretField { id: string; required: boolean }
+export interface WebhookSecretField {
+  id: string;
+  required: boolean;
+}
 
 /** A request to a webhook. Its address is the secret; the caller sends it at once, never queues, stores or logs it. */
-export interface WebhookPost { url: string; headers: Record<string, string>; body: string }
+export interface WebhookPost {
+  url: string;
+  headers: Record<string, string>;
+  body: string;
+}
 
 /**
  * One platform's incoming webhook: the address shape it accepts, the post of a text and the reading of the answer.
@@ -105,7 +142,10 @@ export interface ConversationLink {
 }
 
 /** A conversation as the platform names it. */
-export interface PlatformConversation { id: string; name: string }
+export interface PlatformConversation {
+  id: string;
+  name: string;
+}
 
 /** A conversation as the app reads it before it becomes a target. */
 export interface DescribedConversation {
@@ -138,30 +178,51 @@ export interface ConversationFiles {
 }
 /** Slack measures the escaped text received by its Web API and incoming webhooks. */
 export const slackTextLimit = 40_000;
-export const slackText = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+export const slackText = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 export const slackTextLength = (text: string) => [...slackText(text)].length;
 
 /** The exact retained message, on providers with an authoritative read by ID. */
 export interface PrivateConversationRevision {
   get(message: string, conversation: string): PlatformRequest;
-  read(response: PlatformResponse, original: PlatformPrivateMessage): { change?: PlatformPrivateMessage } | PlatformFailure;
+  read(
+    response: PlatformResponse,
+    original: PlatformPrivateMessage,
+  ): { change?: PlatformPrivateMessage } | PlatformFailure;
 }
 
 /** Pages of authoritative events read from an explicitly paired conversation. Event IDs stay inside the receiver. */
 export interface PrivateConversationEvents {
   /** Public installation field that identifies the provider tenant of an explicitly named channel. */
-  workspace?: { setting: string; of(conversation: string): string | undefined; includes(setting: string, workspace: string): boolean };
+  workspace?: {
+    setting: string;
+    of(conversation: string): string | undefined;
+    includes(setting: string, workspace: string): boolean;
+  };
   /** Every roster page must establish company-only membership before reading a private post. */
   verifyAllMembers?: boolean;
   current?: PrivateConversationRevision;
   scopes: readonly string[];
   list(conversation: string, start: number, end: number, cursor?: string): PlatformRequest;
-  read(response: PlatformResponse, conversation: string, installation: string, settings: PlatformCredentials, page?: { start: number; end: number; cursor?: string }):
-    { events: { id: string; at: number; message: PlatformPrivateMessage; threadName?: string }[]; next?: string } | PlatformFailure;
+  read(
+    response: PlatformResponse,
+    conversation: string,
+    installation: string,
+    settings: PlatformCredentials,
+    page?: { start: number; end: number; cursor?: string },
+  ):
+    | { events: { id: string; at: number; message: PlatformPrivateMessage; threadName?: string }[]; next?: string }
+    | PlatformFailure;
   /** Get the current visible text as that provider speaker, before projecting an outside post. */
   currentText?: {
     get(conversation: string, message: string): PlatformRequest;
-    read(response: PlatformResponse, conversation: string, message: string, speaker: string, settings: PlatformCredentials): { text?: string } | PlatformFailure;
+    read(
+      response: PlatformResponse,
+      conversation: string,
+      message: string,
+      speaker: string,
+      settings: PlatformCredentials,
+    ): { text?: string } | PlatformFailure;
   };
   /** Resolve a reply to the actual first message of that thread, where the provider has separate IDs. */
   root?(conversation: string, thread: string): PlatformRequest;
@@ -170,8 +231,15 @@ export interface PrivateConversationEvents {
 
 /** Routing facts extracted only after the provider callback has passed its token and origin checks. */
 export interface ChannelWriteProof {
-  target: string; nonce: string; route: string; tenant: string; channel: string; team?: string;
-  message: string; user: string; at: number;
+  target: string;
+  nonce: string;
+  route: string;
+  tenant: string;
+  channel: string;
+  team?: string;
+  message: string;
+  user: string;
+  at: number;
 }
 
 export interface ChannelWriteBinding {
@@ -201,11 +269,25 @@ export interface ChatConversations {
     post(conversation: string, text: string, marker: string, thread?: string, route?: string): PlatformRequest;
     revise(conversation: string, message: string, text?: string, route?: string): PlatformRequest;
     /** An edit to an already removed copy is final and has no successful delivery receipt. A non-retriable platform refusal on recall carries `reason`. */
-    revised(response: PlatformResponse, conversation: string, message: string, removed: boolean): { sent: boolean; reason?: string } | PlatformFailure;
+    revised(
+      response: PlatformResponse,
+      conversation: string,
+      message: string,
+      removed: boolean,
+    ): { sent: boolean; reason?: string } | PlatformFailure;
     /** Read the parent's actual thread before creating a paired provider reply. */
-    thread?: { get(conversation: string, message: string): PlatformRequest; read(response: PlatformResponse, conversation: string, message: string): { thread?: string } | PlatformFailure };
+    thread?: {
+      get(conversation: string, message: string): PlatformRequest;
+      read(response: PlatformResponse, conversation: string, message: string): { thread?: string } | PlatformFailure;
+    };
     history?(conversation: string, thread?: string, cursor?: string, marker?: string): PlatformRequest;
-    receipt?(response: PlatformResponse, bot: string, marker: string, thread?: string, conversation?: string): { message?: string; next?: string } | PlatformFailure;
+    receipt?(
+      response: PlatformResponse,
+      bot: string,
+      marker: string,
+      thread?: string,
+      conversation?: string,
+    ): { message?: string; next?: string } | PlatformFailure;
     /** The provider guarantees that repeating the same operation key within this interval cannot create a second message. */
     deduplicationMs?: number;
     /** An installed app whose provider omits an edit event may re-read one accepted human post by its original ID. */
@@ -225,7 +307,10 @@ export interface ChatConversations {
     /** Person tokens in the current message that can be labelled directly from this roster. */
     personReferences?(text: string): { user: string; start: number; end: number }[];
     list(conversation: string, cursor?: string): PlatformRequest;
-    read(response: PlatformResponse, settings?: PlatformCredentials): { members: string[]; next?: string; people?: { id: string; name: string }[] } | PlatformFailure;
+    read(
+      response: PlatformResponse,
+      settings?: PlatformCredentials,
+    ): { members: string[]; next?: string; people?: { id: string; name: string }[] } | PlatformFailure;
   };
   /** The platform's name, as people know it. */
   readonly name: string;
@@ -260,14 +345,25 @@ export interface ChatConversations {
  */
 export const targetAudiences = ["everyone", "groups", "rules"] as const;
 export type TargetAudienceKind = (typeof targetAudiences)[number];
-export interface TargetAudience { who: TargetAudienceKind; /** With groups: who may send; with rules: who may make a rule to it. */ groups?: string[] }
+export interface TargetAudience {
+  who: TargetAudienceKind;
+  /** With groups: who may send; with rules: who may make a rule to it. */ groups?: string[];
+}
 
 /** The last "Send test message" (BRG-004). */
-export interface TargetTest { at: number; sent: boolean; why?: TargetFailure; reason?: string }
+export interface TargetTest {
+  at: number;
+  sent: boolean;
+  why?: TargetFailure;
+  reason?: string;
+}
 
 /** A target as an administrator sees it. A webhook's address and secrets are said to be set, never shown. */
 export const writeStates = ["off", "waiting", "received", "checking", "ready", "expired"] as const;
-export interface TargetWriteStatus { state: (typeof writeStates)[number]; challenge?: string }
+export interface TargetWriteStatus {
+  state: (typeof writeStates)[number];
+  challenge?: string;
+}
 
 export interface AdministeredTarget extends ChatTarget {
   writeStatus?: TargetWriteStatus;
@@ -289,18 +385,46 @@ export const WEBHOOK_ADDRESS = "address";
 const id = { type: "string", minLength: 1 } as const;
 const label = (description: string): JsonSchema => ({ type: "string", minLength: 1, maxLength: 80, description });
 const time = { type: "integer" } as const;
-const object = (properties: Record<string, JsonSchema>, required = Object.keys(properties)) =>
-  ({ type: "object" as const, additionalProperties: false, properties, required });
+const object = (properties: Record<string, JsonSchema>, required = Object.keys(properties)) => ({
+  type: "object" as const,
+  additionalProperties: false,
+  properties,
+  required,
+});
 
-export const targetAudienceSchema = object({
-  who: { enum: [...targetAudiences], description: "everyone in the organization but guests; members of the groups named; or nobody but a conversation's rules." },
-  groups: { type: "array", uniqueItems: true, maxItems: 50, items: id, description: "With who=groups: the groups, by id, whose members may send to it. With who=rules: the groups whose members may make a rule to it; every member when absent." },
-}, ["who"]);
+export const targetAudienceSchema = object(
+  {
+    who: {
+      enum: [...targetAudiences],
+      description:
+        "everyone in the organization but guests; members of the groups named; or nobody but a conversation's rules.",
+    },
+    groups: {
+      type: "array",
+      uniqueItems: true,
+      maxItems: 50,
+      items: id,
+      description:
+        "With who=groups: the groups, by id, whose members may send to it. With who=rules: the groups whose members may make a rule to it; every member when absent.",
+    },
+  },
+  ["who"],
+);
 
-const failure = { enum: [...targetFailures], description: "Why it was not sent: not_in_conversation, may_not_post, removed, credentials_refused, missing_permission (the app lacks a scope: update it and reinstall), rate_limited, connection_off, unreachable, not_allowed (the sender may no longer send to it) or unknown." };
-export const targetTestSchema = object({ at: time, sent: { type: "boolean" }, why: failure, reason: { type: "string" } }, ["at", "sent"]);
+const failure = {
+  enum: [...targetFailures],
+  description:
+    "Why it was not sent: not_in_conversation, may_not_post, removed, credentials_refused, missing_permission (the app lacks a scope: update it and reinstall), rate_limited, connection_off, unreachable, not_allowed (the sender may no longer send to it) or unknown.",
+};
+export const targetTestSchema = object(
+  { at: time, sent: { type: "boolean" }, why: failure, reason: { type: "string" } },
+  ["at", "sent"],
+);
 export const targetSentSchema: JsonSchema = {
-  oneOf: [object({ sent: { const: true } }), object({ sent: { const: false }, why: failure, reason: { type: "string", description: "Why, in English." } })],
+  oneOf: [
+    object({ sent: { const: true } }),
+    object({ sent: { const: false }, why: failure, reason: { type: "string", description: "Why, in English." } }),
+  ],
 };
 
 const writeStatus = object({ state: { enum: [...writeStates] }, challenge: id }, ["state"]);
@@ -308,109 +432,256 @@ const writeStatus = object({ state: { enum: [...writeStates] }, challenge: id },
 export const administeredTargetSchema: JsonSchema = {
   ...chatTargetSchema,
   properties: {
-    ...(chatTargetSchema.properties as Record<string, JsonSchema>), writeStatus,
-    installation: { ...id, description: "For a target reached through an app: the installation, as identity.platform.installation.list gives it." },
+    ...(chatTargetSchema.properties as Record<string, JsonSchema>),
+    writeStatus,
+    installation: {
+      ...id,
+      description:
+        "For a target reached through an app: the installation, as identity.platform.installation.list gives it.",
+    },
     audience: targetAudienceSchema,
     sourceScopes: { type: "array", items: id },
-    secrets: { type: "array", items: object({ id, set: { type: "boolean" } }), description: "For a webhook: its address and its platform's secrets, whether each is set. Never their values." },
+    secrets: {
+      type: "array",
+      items: object({ id, set: { type: "boolean" } }),
+      description: "For a webhook: its address and its platform's secrets, whether each is set. Never their values.",
+    },
     tested: targetTestSchema,
-    createdAt: time, updatedAt: time, createdBy: id,
+    createdAt: time,
+    updatedAt: time,
+    createdBy: id,
   },
-  required: [...chatTargetSchema.required as string[], "audience", "createdAt", "updatedAt", "createdBy"],
+  required: [...(chatTargetSchema.required as string[]), "audience", "createdAt", "updatedAt", "createdBy"],
 };
 
 const prefix = "identity.platform.target";
-const base = { module: "identity", version: 1, administrative: true, channels: ["http", "cli"], leftOut: administrationLeftOut, execution: "inline" } as const;
-const query = { ...base, kind: "query", effect: "none", idempotent: true, openWorld: false, requires: { scopes: ["read"] } } as const;
-const command = { ...base, kind: "command", effect: "write", idempotent: false, openWorld: false, requires: { scopes: ["write"] } } as const;
-const address = { type: "string", minLength: 1, maxLength: 2048, description: "The webhook's address, as the platform gave it. Kept in the secret store and never answered again." } as const;
-const secrets = { type: "object", additionalProperties: { type: "string", minLength: 1, maxLength: 512 }, description: "The secrets the webhook's platform declares beside its address, by id: Feishu's and Lark's signingSecret. Kept in the secret store and never answered again." } as const;
+const base = {
+  module: "identity",
+  version: 1,
+  administrative: true,
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
+  execution: "inline",
+} as const;
+const query = {
+  ...base,
+  kind: "query",
+  effect: "none",
+  idempotent: true,
+  openWorld: false,
+  requires: { scopes: ["read"] },
+} as const;
+const command = {
+  ...base,
+  kind: "command",
+  effect: "write",
+  idempotent: false,
+  openWorld: false,
+  requires: { scopes: ["write"] },
+} as const;
+const address = {
+  type: "string",
+  minLength: 1,
+  maxLength: 2048,
+  description: "The webhook's address, as the platform gave it. Kept in the secret store and never answered again.",
+} as const;
+const secrets = {
+  type: "object",
+  additionalProperties: { type: "string", minLength: 1, maxLength: 512 },
+  description:
+    "The secrets the webhook's platform declares beside its address, by id: Feishu's and Lark's signingSecret. Kept in the secret store and never answered again.",
+} as const;
 
 export const chatTargetCapabilities = {
   webhooks: {
-    ...query, id: `${prefix}.webhook.list`, input: object({}),
+    ...query,
+    id: `${prefix}.webhook.list`,
+    input: object({}),
     acts: [{ act: "read", resource: "workspace.catalog" }],
-    description: "Lists the chat platforms whose incoming webhooks this server can post to: each platform's id and name, the secrets a webhook of it keeps beside its address, and what a webhook target can do (post only).",
-    output: { type: "array", items: object({ platform: id, name: id, secrets: { type: "array", items: object({ id, required: { type: "boolean" } }) }, can: targetAbilitiesSchema }) },
+    description:
+      "Lists the chat platforms whose incoming webhooks this server can post to: each platform's id and name, the secrets a webhook of it keeps beside its address, and what a webhook target can do (post only).",
+    output: {
+      type: "array",
+      items: object({
+        platform: id,
+        name: id,
+        secrets: { type: "array", items: object({ id, required: { type: "boolean" } }) },
+        can: targetAbilitiesSchema,
+      }),
+    },
   },
   conversations: {
-    ...query, id: `${prefix}.conversation.search`, openWorld: true,
+    ...query,
+    id: `${prefix}.conversation.search`,
+    openWorld: true,
     acts: [{ act: "read", resource: "identity.app" }],
-    description: "Finds conversations an installed app may list on its platform whose names start with the text, for adding them as targets. Answers each conversation's platform id and name; a platform whose app may not list conversations is refused as unsupported.",
-    input: object({ installation: { ...id, description: "The installation, as identity.platform.installation.list gives it." }, query: { type: "string", maxLength: 80, description: "The start of the conversation's name; empty for the first ones." } }, ["installation"]),
+    description:
+      "Finds conversations an installed app may list on its platform whose names start with the text, for adding them as targets. Answers each conversation's platform id and name; a platform whose app may not list conversations is refused as unsupported.",
+    input: object(
+      {
+        installation: { ...id, description: "The installation, as identity.platform.installation.list gives it." },
+        query: {
+          type: "string",
+          maxLength: 80,
+          description: "The start of the conversation's name; empty for the first ones.",
+        },
+      },
+      ["installation"],
+    ),
     output: object({ conversations: { type: "array", items: object({ id, name: id }) } }),
   },
   list: {
-    ...query, id: `${prefix}.list`, input: object({}),
+    ...query,
+    id: `${prefix}.list`,
+    input: object({}),
     acts: [{ act: "read", resource: "identity.app" }],
-    description: "Lists the organization's chat targets: webhooks and conversations reached through installed apps, each with its platform, workspace and conversation names, what it can do, who may send to it and its last test. A webhook's address and secrets are never answered.",
+    description:
+      "Lists the organization's chat targets: webhooks and conversations reached through installed apps, each with its platform, workspace and conversation names, what it can do, who may send to it and its last test. A webhook's address and secrets are never answered.",
     output: { type: "array", items: administeredTargetSchema },
   },
   get: {
-    ...query, id: `${prefix}.get`,
+    ...query,
+    id: `${prefix}.get`,
     acts: [{ act: "read", resource: "identity.app", target: "id" }],
     description: "Answers one of the organization's chat targets, as identity.platform.target.list does.",
-    input: object({ id: { ...id, description: "The target's id." } }), output: administeredTargetSchema,
+    input: object({ id: { ...id, description: "The target's id." } }),
+    output: administeredTargetSchema,
   },
   create: {
-    ...command, id: `${prefix}.create`,
+    ...command,
+    id: `${prefix}.create`,
     acts: [{ act: "create", resource: "identity.app", undo: `${prefix}.remove` }],
-    description: "Adds a chat target. A webhook (connection=webhook) takes the platform, its address and the secrets its platform declares, and the conversation's name to show (\"Sales\" shows as \"Feishu · Sales\"); the address must be that platform's own HTTPS webhook address, and the target can only post. A conversation reached through an installed app (connection=app) takes the installation and either a pasted link to the conversation or its id from identity.platform.target.conversation.search; the app reads the conversation first, which must be in the installation's workspace and not shared with another company (Slack Connect), and its name is the platform's unless given. One address, and one conversation, is one target. Names shown must differ within the organization. Who may send to it defaults to everyone.",
-    input: object({
-      platform: { ...id, description: "The platform's id, as identity.platform.target.webhook.list or identity.platform.list gives it." },
-      connection: { enum: ["webhook", "app"], description: "webhook for one conversation's incoming webhook; app for a conversation an installed app reaches." },
-      address, secrets,
-      installation: { ...id, description: "With connection=app: the installation, as identity.platform.installation.list gives it." },
-      link: { type: "string", minLength: 1, maxLength: 2048, description: "With connection=app: a link to the conversation copied from the platform." },
-      conversationId: { ...id, maxLength: 200, description: "With connection=app: the conversation's platform id, as identity.platform.target.conversation.search gives it." },
-      conversation: label("The conversation's name to show. Required for a webhook; for an app, read from the platform when absent."),
-      workspace: label("The name of the company's workspace on the platform to show, such as Univer in \"Univer Slack · #sales\"."),
-      audience: targetAudienceSchema,
-    }, ["platform", "connection"]),
+    description:
+      "Adds a chat target. A webhook (connection=webhook) takes the platform, its address and the secrets its platform declares, and the conversation's name to show (\"Sales\" shows as \"Feishu · Sales\"); the address must be that platform's own HTTPS webhook address, and the target can only post. A conversation reached through an installed app (connection=app) takes the installation and either a pasted link to the conversation or its id from identity.platform.target.conversation.search; the app reads the conversation first, which must be in the installation's workspace and not shared with another company (Slack Connect), and its name is the platform's unless given. One address, and one conversation, is one target. Names shown must differ within the organization. Who may send to it defaults to everyone.",
+    input: object(
+      {
+        platform: {
+          ...id,
+          description:
+            "The platform's id, as identity.platform.target.webhook.list or identity.platform.list gives it.",
+        },
+        connection: {
+          enum: ["webhook", "app"],
+          description:
+            "webhook for one conversation's incoming webhook; app for a conversation an installed app reaches.",
+        },
+        address,
+        secrets,
+        installation: {
+          ...id,
+          description: "With connection=app: the installation, as identity.platform.installation.list gives it.",
+        },
+        link: {
+          type: "string",
+          minLength: 1,
+          maxLength: 2048,
+          description: "With connection=app: a link to the conversation copied from the platform.",
+        },
+        conversationId: {
+          ...id,
+          maxLength: 200,
+          description:
+            "With connection=app: the conversation's platform id, as identity.platform.target.conversation.search gives it.",
+        },
+        conversation: label(
+          "The conversation's name to show. Required for a webhook; for an app, read from the platform when absent.",
+        ),
+        workspace: label(
+          'The name of the company\'s workspace on the platform to show, such as Univer in "Univer Slack · #sales".',
+        ),
+        audience: targetAudienceSchema,
+      },
+      ["platform", "connection"],
+    ),
     output: administeredTargetSchema,
   },
   update: {
-    ...command, id: `${prefix}.update`,
-    acts: [{ act: "edit", resource: "identity.app", target: "id" }, { act: "rotate", resource: "identity.app", when: "address" }],
-    description: "Changes a chat target: the names it is shown by, who may send to it, and for a webhook its address or secrets, which replace those kept and are never answered. An empty workspace name removes it.",
+    ...command,
+    id: `${prefix}.update`,
+    acts: [
+      { act: "edit", resource: "identity.app", target: "id" },
+      { act: "rotate", resource: "identity.app", when: "address" },
+    ],
+    description:
+      "Changes a chat target: the names it is shown by, who may send to it, and for a webhook its address or secrets, which replace those kept and are never answered. An empty workspace name removes it.",
     input: {
-      ...object({ id: { ...id, description: "The target's id." }, address, secrets, conversation: label("The conversation's name to show."),
-        workspace: { type: "string", maxLength: 80, description: "The workspace's name to show; empty to show none." }, audience: targetAudienceSchema }, ["id"]),
+      ...object(
+        {
+          id: { ...id, description: "The target's id." },
+          address,
+          secrets,
+          conversation: label("The conversation's name to show."),
+          workspace: {
+            type: "string",
+            maxLength: 80,
+            description: "The workspace's name to show; empty to show none.",
+          },
+          audience: targetAudienceSchema,
+        },
+        ["id"],
+      ),
       minProperties: 2,
     },
     output: administeredTargetSchema,
   },
   remove: {
-    ...command, effect: "destructive", idempotent: true, id: `${prefix}.remove`,
+    ...command,
+    effect: "destructive",
+    idempotent: true,
+    id: `${prefix}.remove`,
     acts: [{ act: "delete", resource: "identity.app", target: "id" }],
-    description: "Removes a chat target. A webhook's address and secrets are forgotten; nobody can send to it any more.",
-    input: object({ id: { ...id, description: "The target's id." } }), output: object({ removed: { type: "boolean" } }),
+    description:
+      "Removes a chat target. A webhook's address and secrets are forgotten; nobody can send to it any more.",
+    input: object({ id: { ...id, description: "The target's id." } }),
+    output: object({ removed: { type: "boolean" } }),
   },
   pairedWrite: {
-    ...command, id: `${prefix}.paired.write`,
+    ...command,
+    id: `${prefix}.paired.write`,
     acts: [{ act: "edit", resource: "identity.app", target: "id" }],
-    description: "For a named private-channel target, begin a separate Bot sending challenge, verify its exact channel and one test post or disable sending. Checking an unknown test receipt reads the original and never repeats the post. Existing receiving rules stay inbound.",
-    input: object({ id, action: { enum: ["begin", "check", "disable"] } }), output: writeStatus,
+    description:
+      "For a named private-channel target, begin a separate Bot sending challenge, verify its exact channel and one test post or disable sending. Checking an unknown test receipt reads the original and never repeats the post. Existing receiving rules stay inbound.",
+    input: object({ id, action: { enum: ["begin", "check", "disable"] } }),
+    output: writeStatus,
   },
   sourceCheck: {
-    ...query, id: `${prefix}.source.check`, openWorld: true,
+    ...query,
+    id: `${prefix}.source.check`,
+    openWorld: true,
     acts: [{ act: "read", resource: "identity.app", target: "id" }],
-    description: "Check current administrator consent, private space ownership, membership visibility and permission to read ordinary chat events at this installed target. Reads provider metadata without returning its content.",
-    input: object({ id }), output: object({ ready: { type: "boolean" }, why: { enum: sourceIssues } }, ["ready"]),
+    description:
+      "Check current administrator consent, private space ownership, membership visibility and permission to read ordinary chat events at this installed target. Reads provider metadata without returning its content.",
+    input: object({ id }),
+    output: object({ ready: { type: "boolean" }, why: { enum: sourceIssues } }, ["ready"]),
   },
   test: {
-    ...command, effect: "external", openWorld: true, id: `${prefix}.test`,
+    ...command,
+    effect: "external",
+    openWorld: true,
+    id: `${prefix}.test`,
     acts: [{ act: "send_external", resource: "identity.app", target: "id" }],
-    description: "Sends a short test message to the target, which a person there can recognize, and answers whether it was sent or why not in words: the app is not in the conversation, it may not post there, the webhook was removed, the credentials were refused, the platform limited the rate. The outcome is kept as the target's last test.",
-    input: object({ id: { ...id, description: "The target's id." } }), output: targetSentSchema,
+    description:
+      "Sends a short test message to the target, which a person there can recognize, and answers whether it was sent or why not in words: the app is not in the conversation, it may not post there, the webhook was removed, the credentials were refused, the platform limited the rate. The outcome is kept as the target's last test.",
+    input: object({ id: { ...id, description: "The target's id." } }),
+    output: targetSentSchema,
   },
 } satisfies Record<string, CapabilityDefinition>;
 
 export const chatTargetEvents = {
   changed: {
-    type: `${prefix}.changed`, version: 1,
-    description: "A chat target was added, changed, removed or tested. It names the target and what happened, never an address, a secret or a platform id.",
-    data: object({ id, platform: id, connection: { enum: ["webhook", "app"] }, change: { enum: ["created", "updated", "removed", "tested"] }, sent: { type: "boolean" } },
-      ["id", "platform", "connection", "change"]),
+    type: `${prefix}.changed`,
+    version: 1,
+    description:
+      "A chat target was added, changed, removed or tested. It names the target and what happened, never an address, a secret or a platform id.",
+    data: object(
+      {
+        id,
+        platform: id,
+        connection: { enum: ["webhook", "app"] },
+        change: { enum: ["created", "updated", "removed", "tested"] },
+        sent: { type: "boolean" },
+      },
+      ["id", "platform", "connection", "change"],
+    ),
   },
 } satisfies Record<string, EventDefinition>;

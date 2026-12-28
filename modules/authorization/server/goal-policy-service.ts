@@ -1,26 +1,24 @@
+import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { EventDefinition } from "@open-workspace/core/event";
 import {
   PROJECT_CAPABILITIES,
   PROJECT_EVENTS,
   GOAL_INITIATION_MODES,
   GOAL_INITIATION_POLICY_RESOURCE_TYPE,
   projectInitiationPolicySchema,
-  type GoalInitiationMode,
-  type ProjectInitiationPolicy,
 } from "@open-workspace/core/projects";
-import { WorkspaceError } from "@open-workspace/core/errors";
-import type { EventDefinition } from "@open-workspace/core/event";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import type { GoalInitiationMode, ProjectInitiationPolicy } from "@open-workspace/core/projects";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import type { ProjectInitiationPolicyPort } from "@open-workspace/server-core/projects";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
-import {
-  materializeProjectInitiationPolicy,
-  type ProjectInitiationPolicyRepository,
-} from "./goal-policy-repository.ts";
+import type { ProjectInitiationPolicyPort } from "@open-workspace/server-core/projects";
+import { materializeProjectInitiationPolicy } from "./goal-policy-repository.ts";
+import type { ProjectInitiationPolicyRepository } from "./goal-policy-repository.ts";
 
 /*
  * Project Initiation Policy Service (ADR 0117, ADR 0076).
@@ -35,7 +33,8 @@ export const goalPolicyEvents: EventDefinition[] = [
   {
     type: PROJECT_EVENTS.policyUpdated,
     version: 1,
-    description: "An organization's Project initiation policy changed (everyone vs scoped groups, departments, and users).",
+    description:
+      "An organization's Project initiation policy changed (everyone vs scoped groups, departments, and users).",
     resource: GOAL_INITIATION_POLICY_RESOURCE_TYPE,
     data: {
       type: "object",
@@ -87,11 +86,16 @@ export function createProjectInitiationPolicyService(deps: {
     if (priv) {
       const assignments = await priv.assignmentsForUser(context.workspace, context.actor.id);
       const hasOrgPrivilege = assignments.some(
-        (a) => a.scopeKind === "organization" && (a.effectivePrivileges ?? []).includes(adminPrivilegeIds.authorizationDecisionRightsManage),
+        (a) =>
+          a.scopeKind === "organization" &&
+          (a.effectivePrivileges ?? []).includes(adminPrivilegeIds.authorizationDecisionRightsManage),
       );
       if (hasOrgPrivilege) return;
     }
-    throw new WorkspaceError("forbidden", "Updating the Project initiation policy requires organization-wide project creation policy access.");
+    throw new WorkspaceError(
+      "forbidden",
+      "Updating the Project initiation policy requires organization-wide project creation policy access.",
+    );
   }
 
   const port: ProjectInitiationPolicyPort = {
@@ -112,12 +116,12 @@ export function createProjectInitiationPolicyService(deps: {
 
       if (mode === "scoped" && memberships) {
         for (const groupId of groupIds) {
-          if (memberships.groupExists && !await memberships.groupExists(context.workspace, groupId)) {
+          if (memberships.groupExists && !(await memberships.groupExists(context.workspace, groupId))) {
             throw new WorkspaceError("invalid_input", `Group "${groupId}" does not belong to this organization.`);
           }
         }
         for (const deptId of departmentIds) {
-          if (memberships.departmentExists && !await memberships.departmentExists(context.workspace, deptId)) {
+          if (memberships.departmentExists && !(await memberships.departmentExists(context.workspace, deptId))) {
             throw new WorkspaceError("invalid_input", `Department "${deptId}" does not belong to this organization.`);
           }
         }
@@ -133,37 +137,52 @@ export function createProjectInitiationPolicyService(deps: {
 
       let saved;
       try {
-        saved = await repository.put({
-          workspaceId: context.workspace,
-          mode,
-          groupIdsJson: JSON.stringify(groupIds),
-          departmentIdsJson: JSON.stringify(departmentIds),
-          userIdsJson: JSON.stringify(userIds),
-          updatedBy: context.actor.id,
-          updatedAt: now(),
-          version: input.expectedVersion ?? 0,
-        }, input.expectedVersion);
+        saved = await repository.put(
+          {
+            workspaceId: context.workspace,
+            mode,
+            groupIdsJson: JSON.stringify(groupIds),
+            departmentIdsJson: JSON.stringify(departmentIds),
+            userIdsJson: JSON.stringify(userIds),
+            updatedBy: context.actor.id,
+            updatedAt: now(),
+            version: input.expectedVersion ?? 0,
+          },
+          input.expectedVersion,
+        );
       } catch (error) {
         if (error instanceof Error && error.message.startsWith("GOAL_POLICY_VERSION_CONFLICT")) {
-          throw new WorkspaceError("conflict", "The Project initiation policy changed since you loaded it. Refresh and try again.");
+          throw new WorkspaceError(
+            "conflict",
+            "The Project initiation policy changed since you loaded it. Refresh and try again.",
+          );
         }
         throw error;
       }
 
       const policy = materializeProjectInitiationPolicy(context.workspace, saved);
-      await events?.publish(context, PROJECT_EVENTS.policyUpdated, {
-        mode: policy.mode,
-        version: policy.version,
-        groupCount: policy.groupIds.length,
-        departmentCount: policy.departmentIds.length,
-        userCount: policy.userIds.length,
-      }, { subject: context.workspace });
+      await events?.publish(
+        context,
+        PROJECT_EVENTS.policyUpdated,
+        {
+          mode: policy.mode,
+          version: policy.version,
+          groupCount: policy.groupIds.length,
+          departmentCount: policy.departmentIds.length,
+          userCount: policy.userIds.length,
+        },
+        { subject: context.workspace },
+      );
       return policy;
     },
 
     async canInitiateGoal(context) {
       if (context.actor.kind === "service") {
-        return { allowed: false, mode: "scoped", reason: "Only signed-in organization members may initiate a Project." };
+        return {
+          allowed: false,
+          mode: "scoped",
+          reason: "Only signed-in organization members may initiate a Project.",
+        };
       }
       if (context.role === "guest") {
         return { allowed: false, mode: "scoped", reason: "Guests cannot initiate Projects." };
@@ -195,7 +214,8 @@ export function createProjectInitiationPolicyService(deps: {
       return {
         allowed: false,
         mode: "scoped",
-        reason: "Initiating Projects is restricted by your organization administrator to selected groups, departments, or members.",
+        reason:
+          "Initiating Projects is restricted by your organization administrator to selected groups, departments, or members.",
       };
     },
   };
@@ -216,7 +236,8 @@ export function createProjectInitiationPolicyService(deps: {
         channels: allChannels,
         requires: { scopes: ["read"] },
         acts: [{ act: "read", resource: GOAL_INITIATION_POLICY_RESOURCE_TYPE }],
-        description: "Reads who may initiate Projects in this organization (everyone or specific groups, departments, and individual users).",
+        description:
+          "Reads who may initiate Projects in this organization (everyone or specific groups, departments, and individual users).",
         input: { type: "object", additionalProperties: false, properties: {} },
         output: {
           type: "object",
@@ -228,7 +249,10 @@ export function createProjectInitiationPolicyService(deps: {
           },
         },
       } satisfies CapabilityDefinition,
-      async run(_input, context): Promise<{ policy: ProjectInitiationPolicy; canInitiateGoal: boolean; reason?: string }> {
+      async run(
+        _input,
+        context,
+      ): Promise<{ policy: ProjectInitiationPolicy; canInitiateGoal: boolean; reason?: string }> {
         const [policy, check] = await Promise.all([port.getPolicy(context), port.canInitiateGoal(context)]);
         return { policy, canInitiateGoal: check.allowed, ...(check.reason ? { reason: check.reason } : {}) };
       },
@@ -248,7 +272,8 @@ export function createProjectInitiationPolicyService(deps: {
         channels: allChannels,
         requires: { scopes: ["write"] },
         acts: [{ act: "edit", resource: GOAL_INITIATION_POLICY_RESOURCE_TYPE }],
-        description: "Configures who may initiate Projects in this organization: either `everyone` (all members) or `scoped` (selected groups, departments, and individual users).",
+        description:
+          "Configures who may initiate Projects in this organization: either `everyone` (all members) or `scoped` (selected groups, departments, and individual users).",
         input: {
           type: "object",
           additionalProperties: false,
@@ -267,7 +292,16 @@ export function createProjectInitiationPolicyService(deps: {
           properties: { policy: projectInitiationPolicySchema },
         },
       } satisfies CapabilityDefinition,
-      async run(input: { mode: GoalInitiationMode; groupIds?: string[]; departmentIds?: string[]; userIds?: string[]; expectedVersion?: number }, context) {
+      async run(
+        input: {
+          mode: GoalInitiationMode;
+          groupIds?: string[];
+          departmentIds?: string[];
+          userIds?: string[];
+          expectedVersion?: number;
+        },
+        context,
+      ) {
         const policy = await port.setPolicy(context, input);
         return { policy };
       },

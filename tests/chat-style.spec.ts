@@ -1,8 +1,22 @@
 import type { ChatMessage, ConversationView } from "@open-workspace/chat-contracts";
 import type { Department } from "@open-workspace/core/departments";
-import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
-import { messageStylePresets, type MessageStyle, type MessageStylePolicyView, type MessageStyleView } from "../modules/chat/contracts/message-style.ts";
-import { call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit, workTogetherInNewOrganization } from "./support/accounts";
+import { expect, test } from "@playwright/test";
+import type { Browser, Locator, Page } from "@playwright/test";
+import { messageStylePresets } from "../modules/chat/contracts/message-style.ts";
+import type {
+  MessageStyle,
+  MessageStylePolicyView,
+  MessageStyleView,
+} from "../modules/chat/contracts/message-style.ts";
+import {
+  call,
+  closeAccounts,
+  prepareAccounts,
+  sessionUserId,
+  setAccountLanguage,
+  visit,
+  workTogetherInNewOrganization,
+} from "./support/accounts";
 import { expectContrast } from "./support/contrast";
 
 /*
@@ -10,42 +24,55 @@ import { expectContrast } from "./support/contrast";
  * settings, personal settings and Admin, and who may set what. The rules of the server are in apps/api/src/chat-style.test.ts.
  */
 
-const timeline = (page: Page) => page.getByRole("log", { name: "Messages" });
 const message = (page: Page, text: string) => page.getByRole("log").getByRole("article").filter({ hasText: text });
 const bubble = (page: Page, text: string) => message(page, text).locator("[data-message-content]");
 const menuOf = (page: Page, text: string) => message(page, text).getByRole("toolbar");
 const box = async (locator: Locator) => (await locator.boundingBox())!;
 /** Where the words of an element stand, whatever box they are in. */
-const words = (locator: Locator) => locator.evaluate(element => {
-  const range = document.createRange();
-  range.selectNodeContents(element);
-  const { x, y, width, height } = range.getBoundingClientRect();
-  return { x, y, width, height };
-});
+const words = (locator: Locator) =>
+  locator.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const { x, y, width, height } = range.getBoundingClientRect();
+    return { x, y, width, height };
+  });
 const nowhere = (page: Page) => page.mouse.move(2, 2);
 const panel = (page: Page) => page.getByTestId("chat-style");
-const choice = (scope: Locator, group: string, value: string | RegExp) => scope.getByRole("radiogroup", { name: group, exact: true }).getByRole("radio", { name: value });
+const choice = (scope: Locator, group: string, value: string | RegExp) =>
+  scope.getByRole("radiogroup", { name: group, exact: true }).getByRole("radio", { name: value });
 
 /** What the page shows messages in now, as the stylesheet reads it. */
 const expectStyle = async (page: Page, style: Partial<MessageStyle>) => {
-  for (const [field, value] of Object.entries(style)) await expect(page.locator(".ch-content").first()).toHaveAttribute(`data-${field}`, value);
+  for (const [field, value] of Object.entries(style))
+    await expect(page.locator(".ch-content").first()).toHaveAttribute(`data-${field}`, value);
 };
 
 /** A token as the browser computes it. */
-const token = (page: Page, name: string) => page.locator(".ch-content").first().evaluate((host, name) => {
-  const probe = host.appendChild(document.createElement("i"));
-  probe.style.background = `var(${name})`;
-  const color = getComputedStyle(probe).backgroundColor;
-  probe.remove();
-  return color;
-}, name);
+const token = (page: Page, name: string) =>
+  page
+    .locator(".ch-content")
+    .first()
+    .evaluate((host, name) => {
+      const probe = host.appendChild(document.createElement("i"));
+      probe.style.background = `var(${name})`;
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    }, name);
 
 /** The place of every message and what it holds, to see that pointing at one moves nothing. */
-const places = (page: Page) => page.getByRole("log").first().evaluate(log =>
-  [...log.querySelectorAll("article, article [data-message-content], .ch-name, .ch-gutter > *, .ch-receipt")].map(element => {
-    const { x, y, width, height } = element.getBoundingClientRect();
-    return [x, y, width, height].map(Math.round).join();
-  }));
+const places = (page: Page) =>
+  page
+    .getByRole("log")
+    .first()
+    .evaluate((log) =>
+      [...log.querySelectorAll("article, article [data-message-content], .ch-name, .ch-gutter > *, .ch-receipt")].map(
+        (element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return [x, y, width, height].map(Math.round).join();
+        },
+      ),
+    );
 
 const inSettings = async (page: Page) => {
   await page.getByRole("button", { name: "Chat settings" }).click();
@@ -66,10 +93,14 @@ test.describe("CHAT-175: the message style", () => {
     [hedy, ada, grace] = accounts;
     await workTogetherInNewOrganization(hedy, [ada, grace], `Message style ${Date.now()}`);
     graceId = await sessionUserId(grace);
-    group = await call(ada, "chat.conversation.create", { kind: "group", people: [graceId, await sessionUserId(hedy)] });
+    group = await call(ada, "chat.conversation.create", {
+      kind: "group",
+      people: [graceId, await sessionUserId(hedy)],
+    });
     direct = await call(ada, "chat.conversation.create", { kind: "direct", people: [graceId] });
     for (const { id } of [group, direct]) {
-      const say = (page: Page, text: string) => call<ChatMessage>(page, "chat.message.send", { conversation: id, text });
+      const say = (page: Page, text: string) =>
+        call<ChatMessage>(page, "chat.message.send", { conversation: id, text });
       await say(grace, "The plan is ready.");
       await say(grace, "Could you check page three?");
       await say(ada, "I will read it now.");
@@ -82,7 +113,9 @@ test.describe("CHAT-175: the message style", () => {
     await call(hedy, "chat.style.policy.update", { personal: null });
     for (const page of [ada, grace]) await call(page, "chat.style.update", { reset: true });
   });
-  test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+  test.afterAll(async () => {
+    await closeAccounts(accounts ?? []);
+  });
 
   const open = async (page: Page, conversation = group.id) => {
     await visit(page, `#/chat/c/${conversation}`);
@@ -92,8 +125,13 @@ test.describe("CHAT-175: the message style", () => {
 
   test("each preset draws bubbles, sides, the menu and the times, and pointing moves nothing", async () => {
     await open(ada);
-    const [surface, accent, clear] = [await token(ada, "--ow-color-surface-tonal"), await token(ada, "--ow-color-primary-container"), "rgba(0, 0, 0, 0)"];
-    const theirs = "Could you check page three?", mine = "Page three is right.";
+    const [surface, accent, clear] = [
+      await token(ada, "--ow-color-surface-tonal"),
+      await token(ada, "--ow-color-primary-container"),
+      "rgba(0, 0, 0, 0)",
+    ];
+    const theirs = "Could you check page three?",
+      mine = "Page three is right.";
 
     // Nobody chose: Google's, one's own at the end without a picture.
     await expectStyle(ada, messageStylePresets.google);
@@ -102,7 +140,11 @@ test.describe("CHAT-175: the message style", () => {
     let before = await places(ada);
     await bubble(ada, mine).hover();
     await expect(menuOf(ada, mine)).toBeVisible();
-    let [content, menu, row] = [await box(bubble(ada, mine)), await box(menuOf(ada, mine)), await box(message(ada, mine))];
+    let [content, menu, row] = [
+      await box(bubble(ada, mine)),
+      await box(menuOf(ada, mine)),
+      await box(message(ada, mine)),
+    ];
     expect(Math.round(row.x + row.width - content.x - content.width)).toBe(24);
     expect(menu.y).toBeLessThan(content.y);
     expect(menu.y + menu.height).toBeGreaterThan(content.y);
@@ -123,7 +165,10 @@ test.describe("CHAT-175: the message style", () => {
     await expectStyle(ada, messageStylePresets.slack);
     for (const text of [theirs, mine]) await expect(bubble(ada, text)).toHaveCSS("background-color", clear);
     expect((await box(bubble(ada, mine))).x).toBe((await box(bubble(ada, theirs))).x);
-    await expect(message(ada, "I will read it now.").locator(".ch-gutter .avatar, .ch-gutter img").first()).toHaveCSS("width", "36px");
+    await expect(message(ada, "I will read it now.").locator(".ch-gutter .avatar, .ch-gutter img").first()).toHaveCSS(
+      "width",
+      "36px",
+    );
     before = await places(ada);
     row = await box(message(ada, mine));
     // Anywhere on the row, far from its words.
@@ -178,7 +223,9 @@ test.describe("CHAT-175: the message style", () => {
     await expect(message(ada, "The plan is ready.")).toHaveAccessibleName(/^Message from Grace Hopper.*\d/);
   });
 
-  test("a gray bubble is told from the ground in Slack's dark theme, and the text on it is read", async ({ browser }) => {
+  test("a gray bubble is told from the ground in Slack's dark theme, and the text on it is read", async ({
+    browser,
+  }) => {
     const context = await browser.newContext({ storageState: await ada.context().storageState(), colorScheme: "dark" });
     try {
       const dark = await context.newPage();
@@ -188,7 +235,9 @@ test.describe("CHAT-175: the message style", () => {
       await expect(dark.locator("html")).toHaveAttribute("data-theme", "dark");
       await expect(gray).toHaveCSS("background-color", await token(dark, "--ow-color-surface-container-highest"));
       await expectContrast(gray);
-    } finally { await context.close(); }
+    } finally {
+      await context.close();
+    }
   });
 
   test("a narrow column, a finger and a language from right to left keep every style usable", async ({ browser }) => {
@@ -201,22 +250,38 @@ test.describe("CHAT-175: the message style", () => {
     const inThread = thread.getByRole("article").filter({ hasText: "Could you check page three?" });
     await inThread.locator("[data-message-content]").hover();
     await expect(inThread.getByRole("toolbar")).toBeVisible();
-    expect((await box(inThread.getByRole("toolbar"))).y).toBeLessThan((await box(inThread.locator("[data-message-content]"))).y);
+    expect((await box(inThread.getByRole("toolbar"))).y).toBeLessThan(
+      (await box(inThread.locator("[data-message-content]"))).y,
+    );
 
     // A finger holds a message: the sheet opens with its time, and no menu for a pointer.
-    const context = await browser.newContext({ storageState: await ada.context().storageState(), viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const context = await browser.newContext({
+      storageState: await ada.context().storageState(),
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
     try {
       const phone = await context.newPage();
       await visit(phone, `#/chat/c/${group.id}`);
       const held = message(phone, "Could you check page three?");
       await expect(held).toBeVisible();
       const place = await box(held.locator("[data-message-content]"));
-      const touch = { pointerId: 1, pointerType: "touch", isPrimary: true, bubbles: true, clientX: place.x + 20, clientY: place.y + 10 };
+      const touch = {
+        pointerId: 1,
+        pointerType: "touch",
+        isPrimary: true,
+        bubbles: true,
+        clientX: place.x + 20,
+        clientY: place.y + 10,
+      };
       await held.locator("[data-message-content]").dispatchEvent("pointerdown", touch);
       await expect(phone.getByTestId("chat-message-sheet")).toBeVisible();
       await expect(message(phone, "The plan is ready.").locator(".ch-row-time")).toHaveText(/\d/);
       await expect(held.locator(".ch-actions")).toBeHidden();
-    } finally { await context.close(); }
+    } finally {
+      await context.close();
+    }
 
     // Read from right to left, everyone's messages start at the right.
     await setAccountLanguage(ada, "ar-SA");
@@ -226,18 +291,25 @@ test.describe("CHAT-175: the message style", () => {
       await expect(message(ada, "Page three is right.")).toBeVisible();
       await expectStyle(ada, messageStylePresets.lark);
       await ada.waitForLoadState("networkidle");
-      const [content, row] = [await box(bubble(ada, "Page three is right.")), await box(message(ada, "Page three is right."))];
+      const [content, row] = [
+        await box(bubble(ada, "Page three is right.")),
+        await box(message(ada, "Page three is right.")),
+      ];
       expect(row.x + row.width - content.x - content.width).toBeLessThan(120);
       await bubble(ada, "Page three is right.").hover();
       await expect(menuOf(ada, "Page three is right.")).toBeVisible();
       const menu = await box(menuOf(ada, "Page three is right."));
       expect(menu.x + menu.width).toBeLessThan(content.x);
-    } finally { await setAccountLanguage(ada, "en-US"); }
+    } finally {
+      await setAccountLanguage(ada, "en-US");
+    }
   });
 
   /** Another window of the same person, who is signed in in both. */
   const another = async (browser: Browser, page: Page) =>
-    (await browser.newContext({ storageState: await page.context().storageState(), viewport: page.viewportSize() })).newPage();
+    (
+      await browser.newContext({ storageState: await page.context().storageState(), viewport: page.viewportSize() })
+    ).newPage();
 
   test("a choice holds at once, in Chat's settings, personal settings and every open page", async ({ browser }) => {
     test.setTimeout(60_000);
@@ -246,7 +318,13 @@ test.describe("CHAT-175: the message style", () => {
     try {
       await visit(second, "#/message-style");
       await expect(second.getByRole("heading", { name: "Message style" })).toBeVisible();
-      await expect(second.getByRole("navigation", { name: "Settings" }).or(second.locator(".ac-nav")).first().getByRole("link", { name: "Message style" })).toHaveAttribute("aria-current", "page");
+      await expect(
+        second
+          .getByRole("navigation", { name: "Settings" })
+          .or(second.locator(".ac-nav"))
+          .first()
+          .getByRole("link", { name: "Message style" }),
+      ).toHaveAttribute("aria-current", "page");
       await inSettings(ada);
       const [here, there] = [panel(ada), panel(second)];
       for (const at of [here, there]) {
@@ -257,7 +335,10 @@ test.describe("CHAT-175: the message style", () => {
       }
 
       await choice(here, "Style", /^Lark/).check();
-      await expect(here.getByRole("img", { name: "Preview of a group conversation" })).toHaveAttribute("data-menu", "beside");
+      await expect(here.getByRole("img", { name: "Preview of a group conversation" })).toHaveAttribute(
+        "data-menu",
+        "beside",
+      );
       await expectStyle(ada, messageStylePresets.lark);
       await expect(choice(there, "Style", /^Lark/)).toBeChecked();
       await expect(choice(there, "Message menu", "Next to the bubble")).toBeChecked();
@@ -273,7 +354,11 @@ test.describe("CHAT-175: the message style", () => {
       await expectStyle(ada, { side: "end", menu: "above", names: "compact" });
 
       // Refused: it goes back and says why.
-      await ada.route("**/capabilities/chat.style.update", route => route.fulfill({ status: 403, json: { code: "forbidden", message: "Not now." } }), { times: 1 });
+      await ada.route(
+        "**/capabilities/chat.style.update",
+        (route) => route.fulfill({ status: 403, json: { code: "forbidden", message: "Not now." } }),
+        { times: 1 },
+      );
       await choice(here, "Other people’s bubbles", "None").click();
       await expect(here.getByRole("alert")).toBeVisible();
       await expect(choice(here, "Other people’s bubbles", "Gray")).toBeChecked();
@@ -285,11 +370,15 @@ test.describe("CHAT-175: the message style", () => {
       // The next page opens in the style last seen here, before the server answers.
       await call(ada, "chat.style.update", { preset: "slack" });
       await expect(choice(here, "Style", /^Slack/)).toBeChecked();
-      await ada.route("**/capabilities/chat.style.get", () => { /* never answered */ });
+      await ada.route("**/capabilities/chat.style.get", () => {
+        /* never answered */
+      });
       await ada.reload();
       await expectStyle(ada, messageStylePresets.slack);
       await ada.unroute("**/capabilities/chat.style.get");
-    } finally { await second.context().close(); }
+    } finally {
+      await second.context().close();
+    }
   });
 
   test("the keyboard reaches every choice, and Chinese names them", async () => {
@@ -311,9 +400,15 @@ test.describe("CHAT-175: the message style", () => {
     await choice(at, "Names and times", "Standard").focus();
     await ada.keyboard.press("ArrowRight");
     await expect(choice(at, "Names and times", "Compact")).toBeChecked();
-    expect((await call<MessageStyleView>(ada, "chat.style.get")).style).toEqual({ ...messageStylePresets.slack, names: "compact" });
+    expect((await call<MessageStyleView>(ada, "chat.style.get")).style).toEqual({
+      ...messageStylePresets.slack,
+      names: "compact",
+    });
     // The picture is one thing to a screen reader, and no key stops in it.
-    await expect(at.getByRole("img", { name: "Preview of a group conversation" }).locator("> *")).toHaveAttribute("inert", "");
+    await expect(at.getByRole("img", { name: "Preview of a group conversation" }).locator("> *")).toHaveAttribute(
+      "inert",
+      "",
+    );
 
     await setAccountLanguage(ada, "zh-CN");
     try {
@@ -323,7 +418,9 @@ test.describe("CHAT-175: the message style", () => {
       await expect(choice(panel(ada), "姓名和时间", "简约")).toBeChecked();
       await expect(panel(ada)).toContainText("您自己的样式。");
       await expect(panel(ada)).not.toContainText(/chat\.style|\b(Gray|None|Left|Above)\b/);
-    } finally { await setAccountLanguage(ada, "en-US"); }
+    } finally {
+      await setAccountLanguage(ada, "en-US");
+    }
   });
 
   test("the organization sets a style and whether people choose, a department sets its own", async () => {
@@ -337,7 +434,9 @@ test.describe("CHAT-175: the message style", () => {
     await expect(policy).toContainText("Follows the workspace’s interface.");
     await choice(policy, "Style", /^Lark/).check();
     await expect(policy).toContainText("Set here.");
-    await expect.poll(async () => (await call<MessageStylePolicyView>(hedy, "chat.style.policy.get")).preset).toBe("lark");
+    await expect
+      .poll(async () => (await call<MessageStylePolicyView>(hedy, "chat.style.policy.get")).preset)
+      .toBe("lark");
     // Ada chose for herself, so nothing changes for her until people may not.
     await expectStyle(ada, messageStylePresets.slack);
     const people = policy.getByRole("switch", { name: "Let people choose their own style" });
@@ -377,16 +476,36 @@ test.describe("CHAT-175: the message style", () => {
   test("who administers Chat for a department has this panel alone, and only the department", async () => {
     test.setTimeout(120_000);
     const sales = await call<Department>(hedy, "organization.department.create", { name: "Sales" });
-    const east = await call<Department>(hedy, "organization.department.create", { name: "Sales East", parentId: sales.id });
+    const east = await call<Department>(hedy, "organization.department.create", {
+      name: "Sales East",
+      parentId: sales.id,
+    });
     const legal = await call<Department>(hedy, "organization.department.create", { name: "Legal" });
-    const role = await call<{ id: string }>(hedy, "admin.role.create", { name: `Chat for a department ${Date.now()}`, privileges: ["chat.policy.manage"] });
-    const refused: string[] = [], failed: string[] = [];
-    grace.on("response", response => { if (response.status() >= 400) refused.push(`${response.status()} ${response.url()}`); });
-    grace.on("console", entry => { if (entry.type() === "error") failed.push(entry.text()); });
+    const role = await call<{ id: string }>(hedy, "admin.role.create", {
+      name: `Chat for a department ${Date.now()}`,
+      privileges: ["chat.policy.manage"],
+    });
+    const refused: string[] = [],
+      failed: string[] = [];
+    grace.on("response", (response) => {
+      if (response.status() >= 400) refused.push(`${response.status()} ${response.url()}`);
+    });
+    grace.on("console", (entry) => {
+      if (entry.type() === "error") failed.push(entry.text());
+    });
     const tabs = grace.getByRole("tablist", { name: "Chat" }).getByRole("tab");
-    const assign = (scope: object) => call<{ id: string }>(hedy, "admin.role.assignment.assign", { roleId: role.id, principalKind: "user", principalId: graceId, ...scope });
+    const assign = (scope: object) =>
+      call<{ id: string }>(hedy, "admin.role.assignment.assign", {
+        roleId: role.id,
+        principalKind: "user",
+        principalId: graceId,
+        ...scope,
+      });
 
-    const scoped = await assign({ scopeKind: "department", scopes: [{ departmentId: sales.id, includeDescendants: true }] });
+    const scoped = await assign({
+      scopeKind: "department",
+      scopes: [{ departmentId: sales.id, includeDescendants: true }],
+    });
     // Another tab's address leads to the one there is.
     await visit(grace, "#/admin/p/chat.settings/service");
     await expect(tabs).toHaveText(["Message style"]);
@@ -411,7 +530,14 @@ test.describe("CHAT-175: the message style", () => {
     // The same role over the organization has every tab as before.
     const whole = await assign({ scopeKind: "organization" });
     await visit(grace, "#/admin/p/chat.settings");
-    await expect(tabs).toHaveText(["Messages & sharing", "Message style", "Conversations", "External connections", "Emoji", "Chat service"]);
+    await expect(tabs).toHaveText([
+      "Messages & sharing",
+      "Message style",
+      "Conversations",
+      "External connections",
+      "Emoji",
+      "Chat service",
+    ]);
     await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
     await tabs.nth(1).click();
     await expect(grace.getByLabel("Applies to")).toHaveValue("organization");

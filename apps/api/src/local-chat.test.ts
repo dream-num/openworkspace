@@ -6,29 +6,42 @@ import test from "node:test";
 import { openWorkspaceDatabase } from "@open-workspace/database/open";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { readConfig } from "@open-workspace/server-core/config";
 import { readNodeFile } from "@open-workspace/server-core/cluster/node-file";
+import { readConfig } from "@open-workspace/server-core/config";
 import { enrollLocalService, localServiceMembership, runCluster } from "./cluster-cli.ts";
 import { chatInstance, localChatOrganizations } from "./local-chat.ts";
 
 for (const engine of ["sqlite", "postgres"] as const) {
-  test(`N0: each installed Chat homeserver belongs to one organization and revocation stops only that service (${engine})`, async t => {
+  test(`N0: each installed Chat homeserver belongs to one organization and revocation stops only that service (${engine})`, async (t) => {
     const directory = await mkdtemp(join(tmpdir(), "workspace-local-chat-"));
     t.after(() => removeTestDirectory(directory));
     const pg = engine === "postgres" ? await startTestPostgres() : undefined;
     if (pg) t.after(() => pg.stop());
-    const env = { WORKSPACE_DATA: directory, WORKSPACE_DATABASE: engine, ...(pg && { WORKSPACE_DATABASE_URL: await pg.database() }) };
+    const env = {
+      WORKSPACE_DATA: directory,
+      WORKSPACE_DATABASE: engine,
+      ...(pg && { WORKSPACE_DATABASE_URL: await pg.database() }),
+    };
     const config = readConfig(env);
     const database = await openWorkspaceDatabase(engine, { directory, url: env.WORKSPACE_DATABASE_URL });
     t.after(() => database.close());
     await assert.rejects(enrollLocalService(config, "chat", 6167, "../other"), /organization/);
     await assert.rejects(enrollLocalService(config, "chat", 6167, "missing"), /no organization/);
-    await assert.rejects(enrollLocalService(readConfig({ ...env, WORKSPACE_CHAT_MATRIX_URL: "https://chat.example.test" }), "chat", 6167), /different Chat connection/);
+    await assert.rejects(
+      enrollLocalService(readConfig({ ...env, WORKSPACE_CHAT_MATRIX_URL: "https://chat.example.test" }), "chat", 6167),
+      /different Chat connection/,
+    );
     await enrollLocalService(config, "chat", 6167);
     const first = readNodeFile(chatInstance(directory, "default").directory)!;
     assert.deepEqual(first.roles, ["chat"]);
     assert.deepEqual(first.environment, {});
-    await database.organization.putOrganization({ id: "second", name: "Second", joinPolicy: "invitation", createdAt: Date.now(), createdBy: "operator" });
+    await database.organization.putOrganization({
+      id: "second",
+      name: "Second",
+      joinPolicy: "invitation",
+      createdAt: Date.now(),
+      createdBy: "operator",
+    });
     await assert.rejects(enrollLocalService(config, "chat", 6168), /--organization/);
     await assert.rejects(enrollLocalService(config, "chat", 6167, "second"), /already uses this port/);
     await assert.rejects(enrollLocalService(config, "recorder", 6167), /chat already uses this port/);
@@ -43,7 +56,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.notEqual(a.file.node, b.file.node);
     assert.notEqual(a.chat.serverName, b.chat.serverName);
     assert.notEqual(a.chat.jwtKey, b.chat.jwtKey);
-    assert.equal((await database.config.get("organization", "second", "chat.matrix.url"))?.value, JSON.stringify("http://127.0.0.1:6168"));
+    assert.equal(
+      (await database.config.get("organization", "second", "chat.matrix.url"))?.value,
+      JSON.stringify("http://127.0.0.1:6168"),
+    );
     const stored = await database.config.get("organization", "second", "chat.matrix.jwtKey");
     assert.match(stored!.value!, /^"secret:/);
     assert.deepEqual((await localChatOrganizations(directory)).sort(), ["default", "second"]);

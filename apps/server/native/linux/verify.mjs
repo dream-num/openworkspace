@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { enrollServiceHttps } from "../verify-https.mjs";
 import { spawnSync } from "node:child_process";
 import { access, mkdir, mkdtemp, readFile, readlink, realpath, rm, rmdir, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { join, resolve } from "node:path";
+import { enrollServiceHttps } from "../verify-https.mjs";
 import { packageScratch } from "./payload.mjs";
 
 export async function verifyLinuxPackage(packages) {
@@ -13,7 +13,9 @@ export async function verifyLinuxPackage(packages) {
   }
   const archive = resolve(path);
   const unit = "open-workspace.service";
-  const data = "/var/lib/open-workspace", envFile = "/etc/open-workspace/server.env", current = "/opt/open-workspace-native/current";
+  const data = "/var/lib/open-workspace",
+    envFile = "/etc/open-workspace/server.env",
+    current = "/opt/open-workspace-native/current";
   for (const path of [data, "/opt/open-workspace-native", "/etc/open-workspace", "/etc/systemd/system/" + unit]) {
     await assert.rejects(access(path), { code: "ENOENT" }, "Requires a clean machine: " + path);
   }
@@ -22,20 +24,27 @@ export async function verifyLinuxPackage(packages) {
   function run(program, args, options = {}) {
     const result = spawnSync(program, args, { encoding: "utf8", maxBuffer: 8 * 1024 * 1024, ...options });
     // A failed setup command can contain a one-time link. Keep command arguments out of the error.
-    if (result.error || result.status !== 0) throw new Error(program + " failed: " + (result.error?.code ?? result.status) + " " + result.stderr.replace(/#\/setup\/[\w-]+/gu, "#/setup/[redacted]"));
+    if (result.error || result.status !== 0)
+      throw new Error(
+        program +
+          " failed: " +
+          (result.error?.code ?? result.status) +
+          " " +
+          result.stderr.replace(/#\/setup\/[\w-]+/gu, "#/setup/[redacted]"),
+      );
     return result.stdout.trim();
   }
   const control = (command, ...args) => run("systemctl", [command, ...args]);
   const probe = createServer();
-  await new Promise(resolve => probe.listen(0, "127.0.0.1", resolve));
+  await new Promise((resolve) => probe.listen(0, "127.0.0.1", resolve));
   const port = probe.address().port;
-  await new Promise(resolve => probe.close(resolve));
+  await new Promise((resolve) => probe.close(resolve));
   const origin = "http://localhost:" + port;
   const overrides = "/run/systemd/system/" + unit + ".d";
   const override = join(overrides, "port-for-package-verification.conf");
   await assert.rejects(access(override), { code: "ENOENT" });
   const env = { ...process.env, XDG_CONFIG_HOME: client, WORKSPACE_SERVER: origin };
-  const install = file => packages.install(file, run);
+  const install = (file) => packages.install(file, run);
   const cli = (args, input) => run("/usr/bin/ows", args, { env, input });
   const release = () => readlink(current);
   const running = async (enabled = "enabled") => {
@@ -82,13 +91,37 @@ export async function verifyLinuxPackage(packages) {
     const journal = run("journalctl", ["_SYSTEMD_INVOCATION_ID=" + invocation, "--no-pager", "--output=cat"]);
     const link = journal.match(/Set up the workspace: (http:\/\/[^\s]+)/u)?.[1];
     assert.ok(link && new URL(link).origin === origin, "The first service start provides its local setup link");
-    cli(["setup", link, "--name", "Native Tester", "--email", "native@example.com", "--organization", "Native acceptance", "--password-stdin"], "installed lantern orchard river\n");
-    const doc = JSON.parse(cli(["office", "document", "create", "--input", "-"], JSON.stringify({ kind: "smartdoc", name: "Native installation", text: "Kept through upgrade" })));
+    cli(
+      [
+        "setup",
+        link,
+        "--name",
+        "Native Tester",
+        "--email",
+        "native@example.com",
+        "--organization",
+        "Native acceptance",
+        "--password-stdin",
+      ],
+      "installed lantern orchard river\n",
+    );
+    const doc = JSON.parse(
+      cli(
+        ["office", "document", "create", "--input", "-"],
+        JSON.stringify({ kind: "smartdoc", name: "Native installation", text: "Kept through upgrade" }),
+      ),
+    );
     const key = await readFile(join(data, "secret.key"));
-    assert.match(cli(["office", "doc", "read", "--input", "-"], JSON.stringify({ id: doc.id })), /Kept through upgrade/u);
+    assert.match(
+      cli(["office", "doc", "read", "--input", "-"], JSON.stringify({ id: doc.id })),
+      /Kept through upgrade/u,
+    );
     const credentials = { email: "native@example.com", password: "installed lantern orchard river" };
     const readDocument = await enrollServiceHttps({
-      data, port, credentials, cli: args => run("runuser", ["-u", "open-workspace", "--", "/usr/bin/ows", ...args]),
+      data,
+      port,
+      credentials,
+      cli: (args) => run("runuser", ["-u", "open-workspace", "--", "/usr/bin/ows", ...args]),
     });
     await writeFile(envFile, config);
     const retained = async (enabled = "enabled") => {
@@ -126,7 +159,11 @@ export async function verifyLinuxPackage(packages) {
     await retained();
     packages.purge(run);
     assert.deepEqual(await readFile(join(data, "secret.key")), key);
-    console.log("Native " + packages.name + " install, bundled Node, unprivileged systemd service, setup, upgrade, rollback, remove and reinstall passed.");
+    console.log(
+      "Native " +
+        packages.name +
+        " install, bundled Node, unprivileged systemd service, setup, upgrade, rollback, remove and reinstall passed.",
+    );
   } finally {
     await rm(override, { force: true });
     await rm(work, { recursive: true, force: true });

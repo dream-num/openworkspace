@@ -9,9 +9,10 @@ import {
   privacyCapabilities,
   privacyEvents,
   validateMinimumGroupSize,
-  type OrganizationPrivacySettings,
 } from "@open-workspace/core/privacy";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import type { OrganizationPrivacySettings } from "@open-workspace/core/privacy";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
@@ -25,24 +26,26 @@ import { privilegeRefusal } from "@open-workspace/server-core/refusals";
  * (or unrestricted org admin / Super administrator / Security admin). Every change is audited.
  */
 
-export const privacySettings: ConfigDefinition[] = [{
-  key: MINIMUM_GROUP_SIZE_SETTING_KEY,
-  version: 1,
-  type: "integer",
-  minimum: HARD_FLOOR_MINIMUM_GROUP_SIZE,
-  maximum: MAX_MINIMUM_GROUP_SIZE,
-  default: DEFAULT_MINIMUM_GROUP_SIZE,
-  scopes: ["organization"],
-  effect: "live",
-  label: "Minimum group size for people reports",
-  description: `Minimum number of people required in any cohort before dashboards or reports display aggregate metrics (default ${DEFAULT_MINIMUM_GROUP_SIZE}, hard floor ${HARD_FLOOR_MINIMUM_GROUP_SIZE}).`,
-  translations: {
-    "zh-CN": {
-      label: "人员统计报告最小群体人数",
-      description: `在任何人员看板或统计报告显示聚合指标前所需的最小群体人数（默认 ${DEFAULT_MINIMUM_GROUP_SIZE}，硬性下限 ${HARD_FLOOR_MINIMUM_GROUP_SIZE}）。`,
+export const privacySettings: ConfigDefinition[] = [
+  {
+    key: MINIMUM_GROUP_SIZE_SETTING_KEY,
+    version: 1,
+    type: "integer",
+    minimum: HARD_FLOOR_MINIMUM_GROUP_SIZE,
+    maximum: MAX_MINIMUM_GROUP_SIZE,
+    default: DEFAULT_MINIMUM_GROUP_SIZE,
+    scopes: ["organization"],
+    effect: "live",
+    label: "Minimum group size for people reports",
+    description: `Minimum number of people required in any cohort before dashboards or reports display aggregate metrics (default ${DEFAULT_MINIMUM_GROUP_SIZE}, hard floor ${HARD_FLOOR_MINIMUM_GROUP_SIZE}).`,
+    translations: {
+      "zh-CN": {
+        label: "人员统计报告最小群体人数",
+        description: `在任何人员看板或统计报告显示聚合指标前所需的最小群体人数（默认 ${DEFAULT_MINIMUM_GROUP_SIZE}，硬性下限 ${HARD_FLOOR_MINIMUM_GROUP_SIZE}）。`,
+      },
     },
   },
-}];
+];
 
 export function createPrivacySettings(options: {
   configuration?: ConfigurationService;
@@ -52,7 +55,9 @@ export function createPrivacySettings(options: {
   const { configuration, events, adminPrivileges } = options;
 
   async function readMinimumGroupSize(workspace: string): Promise<number> {
-    const raw = await configuration?.value<number>(MINIMUM_GROUP_SIZE_SETTING_KEY, { organization: workspace }).catch(() => undefined);
+    const raw = await configuration
+      ?.value<number>(MINIMUM_GROUP_SIZE_SETTING_KEY, { organization: workspace })
+      .catch(() => undefined);
     const checked = validateMinimumGroupSize(raw);
     return checked.ok ? checked.value : DEFAULT_MINIMUM_GROUP_SIZE;
   }
@@ -69,10 +74,17 @@ export function createPrivacySettings(options: {
   async function assertCanReadPrivacy(context: ExecutionContext): Promise<void> {
     if (isUnrestrictedOrgAdmin(context)) return;
     if (adminPrivileges) {
-      const scope = await adminPrivileges.scopeForPrivileges(context, ["organization.privacy.manage", "admin.reports.read", "audit.read"]);
+      const scope = await adminPrivileges.scopeForPrivileges(context, [
+        "organization.privacy.manage",
+        "admin.reports.read",
+        "audit.read",
+      ]);
       if (scope) return;
     }
-    throw new WorkspaceError("forbidden", "Only authorized organization administrators can read privacy threshold settings.");
+    throw new WorkspaceError(
+      "forbidden",
+      "Only authorized organization administrators can read privacy threshold settings.",
+    );
   }
 
   const port: MinimumGroupSizeService = {
@@ -110,17 +122,29 @@ export function createPrivacySettings(options: {
         await configuration.changeMany(
           "organization",
           at,
-          [{ key: MINIMUM_GROUP_SIZE_SETTING_KEY, value: checked.value, expectedVersion: current.version, actor: context.actor.id }],
+          [
+            {
+              key: MINIMUM_GROUP_SIZE_SETTING_KEY,
+              value: checked.value,
+              expectedVersion: current.version,
+              actor: context.actor.id,
+            },
+          ],
           context,
         );
         noteAudit(context, {
           service: "organization",
           resource: { workspace: context.workspace, type: "organization.privacy", id: MINIMUM_GROUP_SIZE_SETTING_KEY },
         });
-        await events?.publish(context, privacyEvents.changed.type, {
-          minimumGroupSize: checked.value,
-          previousMinimumGroupSize: previous,
-        }, { subject: context.workspace });
+        await events?.publish(
+          context,
+          privacyEvents.changed.type,
+          {
+            minimumGroupSize: checked.value,
+            previousMinimumGroupSize: previous,
+          },
+          { subject: context.workspace },
+        );
         return buildResult(context.workspace, checked.value);
       },
     },

@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "Allgemeiner Antrag",
-    "description": "Schreiben Sie einen Vorschlag und fügen Sie Belege bei.",
+    name: "Allgemeiner Antrag",
+    description: "Schreiben Sie einen Vorschlag und fügen Sie Belege bei.",
     "field.reason": "Vorschlag",
-    "node.manager": "Prüfung durch Führungskraft"
+    "node.manager": "Prüfung durch Führungskraft",
   },
   "simple-leave": {
-    "name": "Abwesenheit",
-    "description": "Wählen Sie die Daten und regeln Sie Ihre Vertretung.",
+    name: "Abwesenheit",
+    description: "Wählen Sie die Daten und regeln Sie Ihre Vertretung.",
     "field.startDate": "Startdatum",
     "field.endDate": "Enddatum",
     "field.reason": "Übergabenotizen",
-    "node.manager": "Prüfung durch Führungskraft"
+    "node.manager": "Prüfung durch Führungskraft",
   },
   "simple-expenses": {
-    "name": "Erstattung",
-    "description": "Geben Sie die Gesamtsumme an und fügen Sie Belege bei.",
+    name: "Erstattung",
+    description: "Geben Sie die Gesamtsumme an und fügen Sie Belege bei.",
     "field.reason": "Details",
     "field.amount": "Betrag",
     "field.currency": "Währung",
-    "node.manager": "Prüfung durch Führungskraft"
+    "node.manager": "Prüfung durch Führungskraft",
   },
   "simple-purchase": {
-    "name": "Einkauf",
-    "description": "Beschreiben Sie den Bedarf und die geschätzten Kosten.",
+    name: "Einkauf",
+    description: "Beschreiben Sie den Bedarf und die geschätzten Kosten.",
     "field.reason": "Einkaufsdetails",
     "field.amount": "Betrag",
     "field.currency": "Währung",
-    "node.manager": "Prüfung durch Führungskraft"
+    "node.manager": "Prüfung durch Führungskraft",
   },
   "expense-claim": {
-    "name": "Spesenabrechnung",
-    "description": "Geschäftsausgaben einzeln abrechnen und vom Server summieren lassen. Über 10.000 geht der Antrag nach Prüfung durch die Führungskraft an die Abteilungsleitung.",
+    name: "Spesenabrechnung",
+    description:
+      "Geschäftsausgaben einzeln abrechnen und vom Server summieren lassen. Über 10.000 geht der Antrag nach Prüfung durch die Führungskraft an die Abteilungsleitung.",
     "field.title": "Titel der Ausgabe",
     "field.title.placeholder": "Erstattung der Reisekosten für Kundenbesuche im 4. Quartal",
     "field.currency": "Währung",
@@ -49,11 +50,12 @@ export default {
     "node.branch-high-value.legacy": "Hohe Beträge an Finanzabteilung eskalieren",
     "branch.over-10000": "Summe über 10.000",
     "node.step-finance-head": "Genehmigung durch Abteilungsleitung (über 10.000)",
-    "node.step-finance-head.legacy": "Genehmigung durch Finanzabteilung (über 10.000)"
+    "node.step-finance-head.legacy": "Genehmigung durch Finanzabteilung (über 10.000)",
   },
   "leave-request": {
-    "name": "Urlaubsantrag",
-    "description": "Jahresurlaub, Krankheits-, Sonder- oder Elternurlaub beantragen. Über 5 Tage geht der Antrag an die Abteilungsleitung.",
+    name: "Urlaubsantrag",
+    description:
+      "Jahresurlaub, Krankheits-, Sonder- oder Elternurlaub beantragen. Über 5 Tage geht der Antrag an die Abteilungsleitung.",
     "field.leaveType": "Urlaubsart",
     "field.leaveType.option.0": "Jahresurlaub",
     "field.leaveType.option.1": "Krankheit",
@@ -67,11 +69,12 @@ export default {
     "node.step-manager": "Genehmigung durch direkte Führungskraft",
     "node.branch-long-leave": "Eskalation bei längerer Abwesenheit",
     "branch.over-5-days": "Mehr als 5 Tage",
-    "node.step-dept-head": "Genehmigung durch Abteilungsleitung"
+    "node.step-dept-head": "Genehmigung durch Abteilungsleitung",
   },
   "business-trip": {
-    "name": "Dienstreise",
-    "description": "Reiseplan und Kostenschätzung vorab genehmigen lassen. Über 5.000 ist die Zustimmung der Abteilungsleitung erforderlich.",
+    name: "Dienstreise",
+    description:
+      "Reiseplan und Kostenschätzung vorab genehmigen lassen. Über 5.000 ist die Zustimmung der Abteilungsleitung erforderlich.",
     "field.destination": "Reiseziel",
     "field.startDate": "Abreisedatum",
     "field.endDate": "Rückreisedatum",
@@ -81,11 +84,12 @@ export default {
     "node.step-manager": "Genehmigung durch direkte Führungskraft",
     "node.branch-trip-cost": "Hohes Reisebudget",
     "branch.over-5000": "Geschätzte Kosten über 5.000",
-    "node.step-dept-head": "Genehmigung durch Abteilungsleitung"
+    "node.step-dept-head": "Genehmigung durch Abteilungsleitung",
   },
   "purchase-request": {
-    "name": "Beschaffungsantrag",
-    "description": "Waren oder Software mit Einzelpreisen beschaffen. Die Genehmigung geht gemäß den Vollmachtsgrenzen (DoA) an die nächsthöhere Führungsebene.",
+    name: "Beschaffungsantrag",
+    description:
+      "Waren oder Software mit Einzelpreisen beschaffen. Die Genehmigung geht gemäß den Vollmachtsgrenzen (DoA) an die nächsthöhere Führungsebene.",
     "field.vendor": "Lieferantenname",
     "field.category": "Einkaufskategorie",
     "field.category.option.0": "Software",
@@ -100,11 +104,12 @@ export default {
     "field.items.column.subtotal": "Zwischensumme",
     "field.totalAmount": "Gesamtkaufbetrag",
     "field.justification": "Geschäftliche Begründung",
-    "node.step-doa-chain": "DoA-Genehmigungskette (bis zur ausreichenden Vollmacht)"
+    "node.step-doa-chain": "DoA-Genehmigungskette (bis zur ausreichenden Vollmacht)",
   },
   "contract-review": {
-    "name": "Vertragsprüfung",
-    "description": "Vor der Unterzeichnung gehen Verträge zuerst an die direkte Führungskraft und dann an die Abteilungsleitung.",
+    name: "Vertragsprüfung",
+    description:
+      "Vor der Unterzeichnung gehen Verträge zuerst an die direkte Führungskraft und dann an die Abteilungsleitung.",
     "field.counterparty": "Vertragspartei",
     "field.contractType": "Vertragsart",
     "field.contractType.option.0": "MSA",
@@ -117,11 +122,12 @@ export default {
     "field.effectiveDate": "Datum des Inkrafttretens",
     "field.summary": "Kernklauseln und Risikoübersicht",
     "node.step-manager": "Prüfung durch direkte Führungskraft",
-    "node.step-dept-head": "Prüfung durch Abteilungsleitung"
+    "node.step-dept-head": "Prüfung durch Abteilungsleitung",
   },
   "engagement-signoff-discount": {
-    "name": "Auftrags- und Rabattfreigabe",
-    "description": "Neue Leistungsbeschreibungen, Festpreiszusagen und Sonderrabatte auf Listenpreise vor dem Versand an Kunden freigeben.",
+    name: "Auftrags- und Rabattfreigabe",
+    description:
+      "Neue Leistungsbeschreibungen, Festpreiszusagen und Sonderrabatte auf Listenpreise vor dem Versand an Kunden freigeben.",
     "field.clientName": "Kundenname",
     "field.engagementTitle": "Auftragsname",
     "field.feeStructure": "Vergütungsmodell",
@@ -139,11 +145,11 @@ export default {
     "node.step-practice-lead": "Prüfung durch Bereichsleitung",
     "node.branch-partner-signoff": "An Partner bei Rabatt > 15 % oder Wert > 50.000",
     "branch.partner-required": "Rabatt > 15 % oder Wert > 50.000",
-    "node.step-partner": "Freigabe durch Auftragspartner"
+    "node.step-partner": "Freigabe durch Auftragspartner",
   },
   "campaign-budget-release": {
-    "name": "Freigabe von Kampagnenbudget und externer Veröffentlichung",
-    "description": "Vor dem Start Werbebudgets, Kreativmaterial und Presse- oder Social-Media-Beiträge freigeben.",
+    name: "Freigabe von Kampagnenbudget und externer Veröffentlichung",
+    description: "Vor dem Start Werbebudgets, Kreativmaterial und Presse- oder Social-Media-Beiträge freigeben.",
     "field.campaignName": "Kampagnen- oder Veröffentlichungstitel",
     "field.channel": "Hauptkanal",
     "field.channel.option.0": "Bezahlte Suche / soziale Medien",
@@ -159,13 +165,15 @@ export default {
     "field.externalRelease.option.1": "Nein",
     "field.kpiAndBrief": "Ziel-KPIs, Zielgruppe und Materialübersicht",
     "node.step-campaign-lead": "Prüfung durch Kampagnenleitung",
-    "node.branch-brand-director": "Markenleitung genehmigt bei Ausgaben > 10.000 oder externer Presse- oder Logoveröffentlichung",
+    "node.branch-brand-director":
+      "Markenleitung genehmigt bei Ausgaben > 10.000 oder externer Presse- oder Logoveröffentlichung",
     "branch.director-signoff": "Budget > 10.000 oder externe PR",
-    "node.step-brand-director": "Freigabe durch Markenleitung"
+    "node.step-brand-director": "Freigabe durch Markenleitung",
   },
   "carrier-emergency-freight": {
-    "name": "Freigabe neuer Frachtführer und Eilfracht",
-    "description": "Neue Frachtführer oder Eiltransporte per Luftfracht oder Sonder-Lkw über dem üblichen Streckenbudget genehmigen.",
+    name: "Freigabe neuer Frachtführer und Eilfracht",
+    description:
+      "Neue Frachtführer oder Eiltransporte per Luftfracht oder Sonder-Lkw über dem üblichen Streckenbudget genehmigen.",
     "field.requestType": "Antragsart",
     "field.requestType.option.0": "Aufnahme eines Frachtführers",
     "field.requestType.option.1": "Eilige Luftfracht",
@@ -180,11 +188,12 @@ export default {
     "node.step-wh-supervisor": "Prüfung durch Lager- / Versandleitung",
     "node.branch-sc-director": "Freigabe durch Lieferkettenleitung über 5.000 oder bei neuem Frachtführer",
     "branch.director-required": "Kosten > 5.000 oder neuer Frachtführer",
-    "node.step-sc-director": "Genehmigung durch Lieferkettenleitung"
+    "node.step-sc-director": "Genehmigung durch Lieferkettenleitung",
   },
   "variation-order-payment-cert": {
-    "name": "Änderungsauftrag und Abschlagszahlungsbescheinigung",
-    "description": "Nach Prüfung der Mengen durch den Kostenplaner Änderungsaufträge und Abschlagszahlungsbescheinigungen von Subunternehmen genehmigen.",
+    name: "Änderungsauftrag und Abschlagszahlungsbescheinigung",
+    description:
+      "Nach Prüfung der Mengen durch den Kostenplaner Änderungsaufträge und Abschlagszahlungsbescheinigungen von Subunternehmen genehmigen.",
     "field.projectCode": "Projekt- / WBS-Code",
     "field.certificateType": "Bescheinigungsart",
     "field.certificateType.option.0": "Änderungsauftrag (VO)",
@@ -198,11 +207,12 @@ export default {
     "node.step-qs-review": "Prüfung durch Kosten- oder Bauleitung",
     "node.branch-project-director": "Projektleitung genehmigt über 25.000 oder bei Verzögerung",
     "branch.director-approval": "Betrag > 25.000 oder Verzögerung > 0 Tage",
-    "node.step-project-director": "Genehmigung durch Projektleitung"
+    "node.step-project-director": "Genehmigung durch Projektleitung",
   },
   "medical-supply-requisition": {
-    "name": "Anforderung von Medizinbedarf",
-    "description": "Verbrauchsmaterial, Impfstoffe oder Diagnosereagenzien nachbestellen. Weiterleitung nach Kühlkette und Dringlichkeit.",
+    name: "Anforderung von Medizinbedarf",
+    description:
+      "Verbrauchsmaterial, Impfstoffe oder Diagnosereagenzien nachbestellen. Weiterleitung nach Kühlkette und Dringlichkeit.",
     "field.clinicUnit": "Klinische Abteilung",
     "field.clinicUnit.option.0": "Grundversorgung",
     "field.clinicUnit.option.1": "Pflege und Behandlung",
@@ -221,11 +231,12 @@ export default {
     "node.step-ops-manager": "Prüfung durch Klinikbetrieb oder Apotheke",
     "node.branch-medical-director": "Ärztliche Leitung genehmigt über 3.000 oder bei Notfällen",
     "branch.director-signoff": "Summe > 3.000 oder Notfall",
-    "node.step-medical-director": "Genehmigung durch ärztliche Leitung"
+    "node.step-medical-director": "Genehmigung durch ärztliche Leitung",
   },
   "clinical-incident-review": {
-    "name": "Prüfung klinischer Vorfälle",
-    "description": "Anonymisierte klinische Sicherheitsvorfälle und Beinaheunfälle erfassen und an ärztliche Leitung und Qualitätssicherung weitergeben.",
+    name: "Prüfung klinischer Vorfälle",
+    description:
+      "Anonymisierte klinische Sicherheitsvorfälle und Beinaheunfälle erfassen und an ärztliche Leitung und Qualitätssicherung weitergeben.",
     "field.incidentDate": "Vorfallsdatum",
     "field.severity": "Schweregrad",
     "field.severity.option.0": "Beinaheunfall",
@@ -233,16 +244,18 @@ export default {
     "field.severity.option.2": "Mittel",
     "field.severity.option.3": "Kritisch / Sentinel-Ereignis",
     "field.departmentUnit": "Klinischer Bereich",
-    "field.patientPrivacyCheck": "Bestätigt, dass das Formular keine identifizierbaren geschützten Gesundheitsdaten (PHI) enthält?",
+    "field.patientPrivacyCheck":
+      "Bestätigt, dass das Formular keine identifizierbaren geschützten Gesundheitsdaten (PHI) enthält?",
     "field.patientPrivacyCheck.option.0": "Ja, anonymisiert",
     "field.summary": "Anonymisierte Zusammenfassung und Sofortmaßnahmen",
     "field.preventiveAction": "Vorgeschlagene Präventionsmaßnahme",
     "node.step-nurse-ops": "Prüfung durch Stationsleitung",
-    "node.step-med-director": "Abschluss durch ärztliche Leitung und Qualitätssicherung"
+    "node.step-med-director": "Abschluss durch ärztliche Leitung und Qualitätssicherung",
   },
   "course-launch-approval": {
-    "name": "Freigabe eines neuen Kurses",
-    "description": "Vor Anmeldebeginn Lehrplan, Lehrkräfteeinsatz und angestrebte Teilnehmerzahl eines neuen Kurses prüfen und freigeben.",
+    name: "Freigabe eines neuen Kurses",
+    description:
+      "Vor Anmeldebeginn Lehrplan, Lehrkräfteeinsatz und angestrebte Teilnehmerzahl eines neuen Kurses prüfen und freigeben.",
     "field.courseTitle": "Kurstitel",
     "field.modality": "Unterrichtsform",
     "field.modality.option.0": "Präsenz",
@@ -254,11 +267,12 @@ export default {
     "field.instructorLead": "Leitende Lehrkraft",
     "field.syllabusSummary": "Lernziele, Dauer und Prüfungsübersicht",
     "node.step-faculty-lead": "Prüfung durch Lehrplanleitung",
-    "node.step-academic-dean": "Freigabe durch Studiendekanat"
+    "node.step-academic-dean": "Freigabe durch Studiendekanat",
   },
   "scholarship-refund-approval": {
-    "name": "Freigabe von Stipendien und Erstattungen",
-    "description": "Leistungs- oder bedarfsabhängige Stipendien und Studiengebührenerstattungen gemäß Erstattungsplan der Einrichtung freigeben.",
+    name: "Freigabe von Stipendien und Erstattungen",
+    description:
+      "Leistungs- oder bedarfsabhängige Stipendien und Studiengebührenerstattungen gemäß Erstattungsplan der Einrichtung freigeben.",
     "field.requestKind": "Antragsart",
     "field.requestKind.option.0": "Leistungsstipendium",
     "field.requestKind.option.1": "Bedarfsabhängige Förderung",
@@ -274,6 +288,6 @@ export default {
     "node.step-coordinator": "Prüfung durch Programmkoordination oder Zulassungsstelle",
     "node.branch-admissions-dean": "Eskalation über 1.000 oder bei Ausnahmen",
     "branch.escalate-high": "Betrag > 1.000 oder Ausnahme",
-    "node.step-dean-admissions": "Freigabe durch Zulassungsleitung oder Dekanat"
-  }
+    "node.step-dean-admissions": "Freigabe durch Zulassungsleitung oder Dekanat",
+  },
 };

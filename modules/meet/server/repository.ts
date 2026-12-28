@@ -1,13 +1,28 @@
 import type { DelegationLists } from "@open-workspace/core/agent-delegation";
+import type {
+  ActionFollowupState,
+  MeetingConversationLink,
+  MeetingMinutesPostPreview,
+  MeetingMinutesPostState,
+  MeetingPostMinutesSettings,
+  MinutesShareRole,
+} from "@open-workspace/core/call-after-meeting";
 import type { MeetingAgenda } from "@open-workspace/core/call-agenda";
-import type { AttendeeLeaveReason, AttendeeNoteItem, CallAgentAdmitRule, CallAnswerChannel, CallAnswerStatus, CallHostActNotice, CallSourceCitation } from "@open-workspace/core/call-agent";
-import type { ActionFollowupState, MeetingConversationLink, MeetingMinutesPostPreview, MeetingMinutesPostState, MeetingPostMinutesSettings, MinutesShareRole } from "@open-workspace/core/call-after-meeting";
-import type { AppearanceTouchUp, GuestLinkMode, MeetingAutoCapture } from "@open-workspace/core/call-management";
+import type {
+  AttendeeLeaveReason,
+  AttendeeNoteItem,
+  CallAgentAdmitRule,
+  CallAnswerChannel,
+  CallAnswerStatus,
+  CallHostActNotice,
+  CallSourceCitation,
+} from "@open-workspace/core/call-agent";
 import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
-import type { LocaleTag } from "@open-workspace/core/localization";
-import type { EventTime } from "@open-workspace/intl/recurrence";
-import { createTimeService, epochMilliseconds, icalendarDstPolicy } from "@open-workspace/intl/time";
+import type { AppearanceTouchUp, GuestLinkMode, MeetingAutoCapture } from "@open-workspace/core/call-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import type { LocaleTag } from "@open-workspace/core/localization";
+import type { EventTime, EventSeries } from "@open-workspace/intl/recurrence";
+import { createTimeService, epochMilliseconds, icalendarDstPolicy } from "@open-workspace/intl/time";
 import { token } from "@open-workspace/server-core/module";
 
 /*
@@ -38,7 +53,8 @@ export function linkedScheduleTime(when: EventTime, roomZone: string, clock = cr
     if (when.kind === "instant") return Date.parse(value);
     const local = when.kind === "allDay" ? value + "T00:00:00" : value;
     const result = clock.toInstant(local, timeZone, when.kind === "zoned" ? when.dst : icalendarDstPolicy);
-    if (!result.instant) throw new WorkspaceError("invalid_input", "The event time cannot be scheduled in this time zone.");
+    if (!result.instant)
+      throw new WorkspaceError("invalid_input", "The event time cannot be scheduled in this time zone.");
     return epochMilliseconds(result.instant);
   };
   return { start: millis(when.start), end: millis(when.end), timeZone };
@@ -47,7 +63,11 @@ export function linkedScheduleTime(when: EventTime, roomZone: string, clock = cr
 export interface MeetingRecord {
   id: string;
   workspace: string;
-  calendarSchedule?: { event: string; series?: import("@open-workspace/intl/recurrence").EventSeries; cancelled?: boolean };
+  calendarSchedule?: {
+    event: string;
+    series?: EventSeries;
+    cancelled?: boolean;
+  };
   /** The code in its link, `abc-defg-hij`: unique across the deployment. */
   code: string;
   title?: string;
@@ -156,7 +176,20 @@ export interface AgentAppointmentRecord {
   /** For a recurring meeting: every occurrence's call gets an appointment of its own (AGH-003). */
   series: boolean;
   /** What the host chose: the lists, admission rule, attendance, hosting skill, extra instructions, and hearing/voice/post-meeting rules (MA2, MA3, MA8, MA9, AX4). */
-  settings: { lists?: DelegationLists; hear?: boolean; notes?: boolean; voice?: string; language?: string; quiet?: boolean; admitRule?: CallAgentAdmitRule; attendance?: boolean; reviewBeforePost?: boolean; minutesShare?: MinutesShareRole; skill?: string; instructions?: string };
+  settings: {
+    lists?: DelegationLists;
+    hear?: boolean;
+    notes?: boolean;
+    voice?: string;
+    language?: string;
+    quiet?: boolean;
+    admitRule?: CallAgentAdmitRule;
+    attendance?: boolean;
+    reviewBeforePost?: boolean;
+    minutesShare?: MinutesShareRole;
+    skill?: string;
+    instructions?: string;
+  };
   revision: number;
   updatedAt: number;
 }
@@ -366,7 +399,11 @@ export interface UserPreferencesRecord {
 
 export interface MeetRepository {
   /** Project the organizer event while Calendar holds its transaction. Lock and reread the room before applying the change. */
-  projectSchedule(workspace: string, id: string, change: (room: MeetingRecord) => MeetingRecord | undefined): Promise<MeetingRecord | undefined>;
+  projectSchedule(
+    workspace: string,
+    id: string,
+    change: (room: MeetingRecord) => MeetingRecord | undefined,
+  ): Promise<MeetingRecord | undefined>;
   agentAppointment(workspace: string, meeting: string): Promise<AgentAppointmentRecord | undefined>;
   /** The appointment in force for a call. */
   agentAppointmentOfCall(workspace: string, call: string): Promise<AgentAppointmentRecord | undefined>;
@@ -397,7 +434,11 @@ export interface MeetRepository {
   putCallAnswer(answer: CallAnswerRecord): Promise<void>;
   callAnswer(workspace: string, call: string, id: string): Promise<CallAnswerRecord | undefined>;
   /** Lists public answers, or one user's own private answers when `privateFor` is set (never another user's). */
-  callAnswers(workspace: string, call: string, options?: { visibility?: "public" | "private"; privateFor?: string; limit?: number }): Promise<CallAnswerRecord[]>;
+  callAnswers(
+    workspace: string,
+    call: string,
+    options?: { visibility?: "public" | "private"; privateFor?: string; limit?: number },
+  ): Promise<CallAnswerRecord[]>;
   setAnswerOpenQuestion(workspace: string, call: string, answerId: string, openQuestionId: string): Promise<void>;
   /** Notes a public open question for a call's minutes (MA6; AGH-153, HAT-49). */
   putOpenQuestion(entry: CallOpenQuestionRecord): Promise<void>;
@@ -427,12 +468,25 @@ export interface MeetRepository {
   putCallInteractionSettings(settings: CallInteractionSettingsRecord): Promise<void>;
   /** Minutes post-back state per summary (MA9; AGH-180). */
   minutesPost(workspace: string, summary: string): Promise<MinutesPostRecord | undefined>;
-  minutesPosts(workspace: string, filter?: { meeting?: string; call?: string; limit?: number }): Promise<MinutesPostRecord[]>;
+  minutesPosts(
+    workspace: string,
+    filter?: { meeting?: string; call?: string; limit?: number },
+  ): Promise<MinutesPostRecord[]>;
   putMinutesPost(record: MinutesPostRecord): Promise<void>;
   /** Action-item follow-up tracker records (MA9; AGH-183). */
   actionFollowup(workspace: string, id: string): Promise<ActionFollowupRecord | undefined>;
   actionFollowupByTodo(workspace: string, todoId: string): Promise<ActionFollowupRecord | undefined>;
-  actionFollowups(workspace: string, filter?: { meeting?: string; call?: string; owner?: string; host?: string; state?: ActionFollowupState; limit?: number }): Promise<ActionFollowupRecord[]>;
+  actionFollowups(
+    workspace: string,
+    filter?: {
+      meeting?: string;
+      call?: string;
+      owner?: string;
+      host?: string;
+      state?: ActionFollowupState;
+      limit?: number;
+    },
+  ): Promise<ActionFollowupRecord[]>;
   putActionFollowup(record: ActionFollowupRecord): Promise<void>;
   /** Attending agent plans per meeting and person (MA10; AGH-190). */
   attendeeAgent(workspace: string, meeting: string, person: string): Promise<AttendeeAgentRecord | undefined>;
@@ -457,4 +511,7 @@ export interface MeetRepository {
   atomically<T>(change: (store: MeetRepository) => Promise<T>): Promise<T>;
 }
 
-export const MEET_REPOSITORY = token<MeetRepository>("meet.repository", "where meetings and the messages of their calls are kept");
+export const MEET_REPOSITORY = token<MeetRepository>(
+  "meet.repository",
+  "where meetings and the messages of their calls are kept",
+);

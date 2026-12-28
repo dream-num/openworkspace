@@ -1,21 +1,22 @@
-import type { Role, Subject } from "@open-workspace/core/access";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import {
-  PROJECT_CAPABILITIES,
-  type ProjectRecord,
-  type ProjectRole,
-  type ProjectState,
-  type ProjectIdentitySnapshot,
-  type GoalAdvisorFinding,
-  type GoalAdvisorStatus,
-  type GoalBinding,
-  type GoalBindingRole,
-  type GoalReportArtifact,
-  type GoalReportFormat,
-  type GoalShareGrantView,
-  type GoalWatch,
-  type GoalWatchKind,
-  type GoalWatchStatus,
+import type { Role, Subject } from "@open-workspace/core/access";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type {
+  ProjectRecord,
+  ProjectRole,
+  ProjectState,
+  ProjectIdentitySnapshot,
+  GoalAdvisorFinding,
+  GoalAdvisorStatus,
+  GoalBinding,
+  GoalBindingRole,
+  GoalReportArtifact,
+  GoalReportFormat,
+  GoalShareGrantView,
+  GoalWatch,
+  GoalWatchKind,
+  GoalWatchStatus,
+  ProgressChange,
 } from "@open-workspace/core/projects";
 import type { ResourceRef } from "@open-workspace/core/resource";
 
@@ -33,9 +34,18 @@ export const projectApi = {
     return callCapability<ProjectIdentitySnapshot>(PROJECT_CAPABILITIES.identityMe, { bindingTargets });
   },
 
-  listCards(filter: { state: ProjectState; scope: ProjectListScope; limit: number; query?: string; suggestionCursor?: { updatedAt: number; id: string } }) {
+  listCards(filter: {
+    state: ProjectState;
+    scope: ProjectListScope;
+    limit: number;
+    query?: string;
+    suggestionCursor?: { updatedAt: number; id: string };
+  }) {
     type Card = Pick<ProjectRecord, "id" | "title" | "summary" | "updatedAt">;
-    return callCapability<{ cards: Card[]; nextCursor?: { updatedAt: number; id: string } }>(PROJECT_CAPABILITIES.goalList, { ...filter, cards: true });
+    return callCapability<{ cards: Card[]; nextCursor?: { updatedAt: number; id: string } }>(
+      PROJECT_CAPABILITIES.goalList,
+      { ...filter, cards: true },
+    );
   },
 
   listGoals(filter?: {
@@ -51,7 +61,7 @@ export const projectApi = {
     );
   },
 
-  progress(input: import("@open-workspace/core/projects").ProgressChange) {
+  progress(input: ProgressChange) {
     return callCapability<ProjectRecord>(PROJECT_CAPABILITIES.progressChange, input);
   },
 
@@ -65,7 +75,13 @@ export const projectApi = {
     plan?: ProjectRecord["plan"];
     deadlineAt?: string;
     participants?: Array<{ userId: string; role: ProjectRole; responsibility?: string }>;
-    bindings?: Array<{ resource: ResourceRef; bindingRole: GoalBindingRole; title?: string; pinnedRevision?: string; pinnedNativeRevision?: number }>;
+    bindings?: Array<{
+      resource: ResourceRef;
+      bindingRole: GoalBindingRole;
+      title?: string;
+      pinnedRevision?: string;
+      pinnedNativeRevision?: number;
+    }>;
   }): Promise<ProjectRecord> {
     return callCapability<ProjectRecord>(PROJECT_CAPABILITIES.goalCreate, input);
   },
@@ -83,7 +99,10 @@ export const projectApi = {
     return callCapability<ProjectRecord>(PROJECT_CAPABILITIES.goalUpdate, input);
   },
 
-  setParticipants(projectId: string, participants: Array<{ userId: string; role: ProjectRole; responsibility?: string }>): Promise<ProjectRecord> {
+  setParticipants(
+    projectId: string,
+    participants: Array<{ userId: string; role: ProjectRole; responsibility?: string }>,
+  ): Promise<ProjectRecord> {
     return callCapability<ProjectRecord>(PROJECT_CAPABILITIES.goalParticipantsSet, { projectId, participants });
   },
 
@@ -164,10 +183,9 @@ export const projectApi = {
   },
 
   evaluateWatches(projectId: string): Promise<{ evaluated: number; triggered: GoalWatch[] }> {
-    return callCapability<{ evaluated: number; triggered: GoalWatch[] }>(
-      PROJECT_CAPABILITIES.watchEvaluate,
-      { projectId },
-    );
+    return callCapability<{ evaluated: number; triggered: GoalWatch[] }>(PROJECT_CAPABILITIES.watchEvaluate, {
+      projectId,
+    });
   },
 
   dismissWatch(projectId: string, watchId: string): Promise<GoalWatch> {
@@ -194,24 +212,35 @@ export const projectApi = {
   },
 
   listShares(projectId: string): Promise<{ ownerId: string; grants: GoalShareGrantView[] }> {
-    return callCapability<{ ownerId: string; grants: GoalShareGrantView[] }>(
-      PROJECT_CAPABILITIES.goalShareList,
-      { projectId },
-    );
+    return callCapability<{ ownerId: string; grants: GoalShareGrantView[] }>(PROJECT_CAPABILITIES.goalShareList, {
+      projectId,
+    });
   },
 
-  grantShare(projectId: string, subject: Subject, role: Role, progressOnly = false): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
-    return callCapability<{ goal: ProjectRecord; grants: GoalShareGrantView[] }>(
-      PROJECT_CAPABILITIES.goalShareGrant,
-      { projectId, subject, role, progressOnly },
-    );
+  grantShare(
+    projectId: string,
+    subject: Subject,
+    role: Role,
+    progressOnly = false,
+  ): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
+    return callCapability<{ goal: ProjectRecord; grants: GoalShareGrantView[] }>(PROJECT_CAPABILITIES.goalShareGrant, {
+      projectId,
+      subject,
+      role,
+      progressOnly,
+    });
   },
 
-  revokeShare(projectId: string, subject: Subject, progressOnly = false): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
-    return callCapability<{ goal: ProjectRecord; grants: GoalShareGrantView[] }>(
-      PROJECT_CAPABILITIES.goalShareRevoke,
-      { projectId, subject, progressOnly },
-    );
+  revokeShare(
+    projectId: string,
+    subject: Subject,
+    progressOnly = false,
+  ): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
+    return callCapability<{ goal: ProjectRecord; grants: GoalShareGrantView[] }>(PROJECT_CAPABILITIES.goalShareRevoke, {
+      projectId,
+      subject,
+      progressOnly,
+    });
   },
 
   startApproval(input: {

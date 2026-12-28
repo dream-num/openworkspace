@@ -1,22 +1,27 @@
 export default {
   "mail.welcome.subject": "Welcome to your Open Workspace",
   "mail.welcome.hello": "I'm your Workspace Agent.",
-  "mail.welcome.work": "When your administrator has connected a model, open Agent to read a file you upload, plan this week's calendar, or draft a note inviting your team.",
+  "mail.welcome.work":
+    "When your administrator has connected a model, open Agent to read a file you upload, plan this week's calendar, or draft a note inviting your team.",
   "mail.welcome.guide": "Read the getting-started guide",
   "mail.welcome.invite": "Invite a colleague",
   "mail.welcome.people": "Find your colleagues",
   "mail.welcome.phone": "Open your workspace on your phone",
-  "mail.outbound.problem.noServer": "The organization has no mail server: an administrator configures the native mail service in Admin › Apps › Mail.",
+  "mail.outbound.problem.noServer":
+    "The organization has no mail server: an administrator configures the native mail service in Admin › Apps › Mail.",
   "mail.outbound.problem.notReady": "The native mail server reported that it is not ready.",
   "mail.outbound.problem.noAnswer": "The organization's native mail server does not answer: {detail}",
-  "mail.outbound.problem.unset": "The mail server's address is not set. An administrator sets it in Admin › Apps › Mail.",
+  "mail.outbound.problem.unset":
+    "The mail server's address is not set. An administrator sets it in Admin › Apps › Mail.",
   "mail.outbound.problem.empty": "The native mail server address cannot be empty.",
   "mail.outbound.problem.space": "The native mail server address must not contain whitespace.",
-  "mail.outbound.problem.socket": "A unix:// native mail server address must name an absolute socket path such as unix:///var/run/open-workspace-mail.sock.",
+  "mail.outbound.problem.socket":
+    "A unix:// native mail server address must name an absolute socket path such as unix:///var/run/open-workspace-mail.sock.",
   "mail.outbound.problem.syntax": "Invalid native mail server address.",
   "mail.outbound.problem.protocol": "The native mail server is reached over unix://, HTTP, or HTTPS.",
   "mail.outbound.problem.credentials": "The native mail server address must not embed credentials.",
-  "mail.outbound.problem.local": "The local test listens only on this machine: its address is 127.0.0.1, localhost, or a unix:// socket.",
+  "mail.outbound.problem.local":
+    "The local test listens only on this machine: its address is 127.0.0.1, localhost, or a unix:// socket.",
   "mail.outbound.problem.remote": "An instance on another machine is reached over HTTPS or a unix:// socket.",
   "mail.sync.arrival": "You have new mail.",
   "mail.gateway.hostedOnly": "Choose a domain hosted on this organization's mail server.",
@@ -27,12 +32,15 @@ export default {
   "mail.delivery.gmail": "Gmail does not say what became of a message after it took it.",
   "mail.delivery.microsoft": "Microsoft Graph does not say what became of a message after it took it.",
   "mail.delivery.imap": "SMTP says only that the server took a message, not what became of it.",
-  "mail.delivery.missingRecord": "The workspace has no delivery record of this message: it was not sent through the workspace, or it is older than the organization keeps delivery records.",
-  "mail.accounts.application": "The organization has not set its application at {provider}. An administrator sets it in Admin › Apps › Mail.",
+  "mail.delivery.missingRecord":
+    "The workspace has no delivery record of this message: it was not sent through the workspace, or it is older than the organization keeps delivery records.",
+  "mail.accounts.application":
+    "The organization has not set its application at {provider}. An administrator sets it in Admin › Apps › Mail.",
   "mail.accounts.disabled": "External mail accounts are disabled by your organization administrator.",
   "mail.accounts.providerDisabled": "The organization does not let people connect mailboxes here.",
   "mail.accounts.secrets": "This server keeps no sealed secrets.",
-  "mail.accounts.imap": "The organization allows no IMAP server yet. An administrator names them in Admin › Apps › Mail.",
+  "mail.accounts.imap":
+    "The organization allows no IMAP server yet. An administrator names them in Admin › Apps › Mail.",
   "mail.import.notify.started": "{actor} started copying your mailbox.",
   "mail.import.notify.ended": "{actor} ended your mailbox migration.",
   "mail.refusal.notConnected": "You have not connected the mailbox {address}.",

@@ -51,9 +51,18 @@ test("attentionKindProblems refuses missing defaultLevel and decision kind witho
       description: "Task due.",
     },
   ]);
-  assert.ok(problems.some((p) => p.includes("defaultLevel")), `expected defaultLevel error: ${problems.join("; ")}`);
-  assert.ok(problems.some((p) => p.includes("defaultActions")), `expected defaultActions error: ${problems.join("; ")}`);
-  assert.ok(problems.some((p) => p.includes("p0Criteria")), `expected p0Criteria error: ${problems.join("; ")}`);
+  assert.ok(
+    problems.some((p) => p.includes("defaultLevel")),
+    `expected defaultLevel error: ${problems.join("; ")}`,
+  );
+  assert.ok(
+    problems.some((p) => p.includes("defaultActions")),
+    `expected defaultActions error: ${problems.join("; ")}`,
+  );
+  assert.ok(
+    problems.some((p) => p.includes("p0Criteria")),
+    `expected p0Criteria error: ${problems.join("; ")}`,
+  );
 });
 
 test("attentionKindProblems refuses duplicate ids and mismatched module prefixes", () => {
@@ -83,6 +92,12 @@ test("attentionKindProblems refuses duplicate ids and mismatched module prefixes
       description: "Second declaration.",
     },
   ]);
-  assert.ok(problems.some((p) => p.includes("owning module prefix")), `expected prefix error: ${problems.join("; ")}`);
-  assert.ok(problems.some((p) => p.includes("declared twice")), `expected duplicate error: ${problems.join("; ")}`);
+  assert.ok(
+    problems.some((p) => p.includes("owning module prefix")),
+    `expected prefix error: ${problems.join("; ")}`,
+  );
+  assert.ok(
+    problems.some((p) => p.includes("declared twice")),
+    `expected duplicate error: ${problems.join("; ")}`,
+  );
 });

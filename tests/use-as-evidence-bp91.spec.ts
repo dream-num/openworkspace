@@ -1,10 +1,11 @@
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { spawn, type ChildProcess } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
-import { expect, test, type Page } from "@playwright/test";
-import type { EvidenceItem } from "@open-workspace/core/project-records";
 import type { ProjectRecord } from "@open-workspace/core/projects";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { finishedRecording } from "../apps/api/src/transcription.testing.ts";
 import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
 import { api, call, closeAccounts, prepareAccounts, remove, visit, workIn } from "./support/accounts";
@@ -34,19 +35,15 @@ async function startNativeMailStandIn(): Promise<string> {
     env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET },
     stdio: ["ignore", "pipe", "inherit"],
   });
-  const line = await new Promise<string>((resolve) =>
-    createInterface({ input: child.stdout! }).once("line", resolve),
-  );
+  const line = await new Promise<string>((resolve) => createInterface({ input: child.stdout! }).once("line", resolve));
   nativeMailStandIn = { address: /(http:\/\/\S+)/.exec(line)![1], child };
   return nativeMailStandIn.address;
 }
 
 async function setOrgSetting(page: Page, key: string, value: unknown) {
-  const settings = await call<{ key: string; own?: { version: number } }[]>(
-    page,
-    "admin.setting.list",
-    { scope: "organization" },
-  );
+  const settings = await call<{ key: string; own?: { version: number } }[]>(page, "admin.setting.list", {
+    scope: "organization",
+  });
   await call(page, "admin.setting.change", {
     key,
     value,
@@ -92,7 +89,8 @@ test("BP91: add selected communications without creating decision evidence", asy
       await addToProject.getByRole("button", { name: "Add to project", exact: true }).click();
       await expect(addToProject.getByRole("status")).toContainText(project.title, { timeout: 30_000 });
       await expect(addToProject.getByRole("link", { name: "Open project" })).toHaveAttribute(
-        "href", `#/projects/p/${project.id}?section=communication`,
+        "href",
+        `#/projects/p/${project.id}?section=communication`,
       );
     };
     const closeCommunication = async () => {
@@ -145,7 +143,11 @@ test("BP91: add selected communications without creating decision evidence", asy
     });
 
     await visit(ada, "#/mail");
-    await ada.getByRole("list", { name: "Messages" }).getByRole("link", { name: new RegExp(mailSubject) }).first().click();
+    await ada
+      .getByRole("list", { name: "Messages" })
+      .getByRole("link", { name: new RegExp(mailSubject) })
+      .first()
+      .click();
     await expect(ada.getByRole("heading", { name: mailSubject, level: 2 })).toBeVisible();
 
     await ada.getByRole("button", { name: "Add to project…", exact: true }).click();
@@ -154,7 +156,7 @@ test("BP91: add selected communications without creating decision evidence", asy
     await saveCommunication("Email paragraph", mailPara2);
     await closeCommunication();
     const afterMail = await readProject();
-    const mail = afterMail.bindings.find(item => item.communication?.anchor.kind === "mailPart")?.communication;
+    const mail = afterMail.bindings.find((item) => item.communication?.anchor.kind === "mailPart")?.communication;
     if (!mail || mail.anchor.kind !== "mailPart") throw new Error("Expected an email passage.");
     expect(mail.resource.type).toBe("mail.message");
     expect(mail.revision).toBeTruthy();
@@ -221,7 +223,7 @@ test("BP91: add selected communications without creating decision evidence", asy
     await saveCommunication("Office comment", commentText);
     const afterComment = await readProject();
     expect(afterComment.bindings).toHaveLength(3);
-    const comment = afterComment.bindings.find(item => item.communication?.anchor.kind === "comment")?.communication;
+    const comment = afterComment.bindings.find((item) => item.communication?.anchor.kind === "comment")?.communication;
     if (!comment || comment.anchor.kind !== "comment") throw new Error("Expected a file comment.");
     expect(comment.resource.id).toBe(sheet.id);
     expect(comment.revision).toBeTruthy();
@@ -314,12 +316,13 @@ test("BP91: add selected communications without creating decision evidence", asy
     await saved(ada, 60_000);
     await verifyTools();
   } finally {
-    if (projectId) await call(ada, "projects.project.archive", { projectId, note: "Communication verified" }).catch(() => undefined);
+    if (projectId)
+      await call(ada, "projects.project.archive", { projectId, note: "Communication verified" }).catch(() => undefined);
     if (createdFiles.length) await remove(ada, ...createdFiles).catch(() => undefined);
     for (const binding of (
-      await call<{ bindings?: { user: string; address: string }[] }>(hedy, "mail.admin.overview.get").catch(
-        () => ({ bindings: [] }),
-      )
+      await call<{ bindings?: { user: string; address: string }[] }>(hedy, "mail.admin.overview.get").catch(() => ({
+        bindings: [],
+      }))
     ).bindings ?? []) {
       await call(hedy, "mail.admin.binding.set", { ...binding, bound: false }).catch(() => undefined);
     }
@@ -347,12 +350,21 @@ test("DEC-AT-109 (BP91): Meet transcript segments and minutes stay free of decis
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(server.link);
     await makeAdministrator(page);
-    if (await page.getByRole("heading", { name: "Workspace starter pack" }).isVisible({ timeout: 5_000 }).catch(() => false)) {
+    if (
+      await page
+        .getByRole("heading", { name: "Workspace starter pack" })
+        .isVisible({ timeout: 5_000 })
+        .catch(() => false)
+    ) {
       await skipStarterPack(page);
     }
-    await expect.poll(async () =>
-      Boolean((await (await page.request.get(`${server.origin}/workspace-api/session`)).json()).principal?.workspace?.id),
-    ).toBe(true);
+    await expect
+      .poll(async () =>
+        Boolean(
+          (await (await page.request.get(`${server.origin}/workspace-api/session`)).json()).principal?.workspace?.id,
+        ),
+      )
+      .toBe(true);
 
     const session = (await (await page.request.get(`${server.origin}/workspace-api/session`)).json()) as {
       modelsConfigured?: boolean;

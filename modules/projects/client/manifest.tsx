@@ -1,20 +1,24 @@
-import { Suspense, lazy } from "react";
 import { useFeatureSuite } from "@open-workspace/client-core/account";
 import type { AppManifest } from "@open-workspace/client-core/apps";
-import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
-import { registerProjectCommunicationPicker } from "@open-workspace/client-core/project-communication";
-import { registerTaskDiscussion, type TaskDiscussionProps, registerEditorGoalSlot, type EditorGoalSlotProps } from "@open-workspace/client-core/project-identity";
 import { registerMessages } from "@open-workspace/client-core/i18n";
+import { registerProjectCommunicationPicker } from "@open-workspace/client-core/project-communication";
+import { registerTaskDiscussion, registerEditorGoalSlot } from "@open-workspace/client-core/project-identity";
+import type { TaskDiscussionProps, EditorGoalSlotProps } from "@open-workspace/client-core/project-identity";
 import { Flag } from "@open-workspace/client-core/ui/icons";
 import { loadDialog } from "@open-workspace/client-core/ui/LoadingBar";
 import { artworkIcon } from "@open-workspace/client-core/ui/symbol";
+import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
+import { Suspense, lazy } from "react";
 import sprite from "./product-mark.svg?no-inline";
 
-registerMessages("projects", {
-  "en-US": () => import("./messages"),
-  "zh-CN": () => import("./messages.zh-CN"),
-},
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "projects",
+  {
+    "en-US": () => import("./messages"),
+    "zh-CN": () => import("./messages.zh-CN"),
+  },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 const LazyEditorGoalBar = lazy(() => import("./EditorGoalBar"));
 
@@ -33,7 +37,11 @@ registerEditorGoalSlot(LazyEditorGoalSlotRenderer);
 const EmbeddedDiscussion = lazy(() => import("./TaskDiscussion"));
 function TaskSlot(props: TaskDiscussionProps) {
   const enabled = useFeatureSuite(FEATURE_SUITES.projectsCore);
-  return enabled ? <Suspense fallback={null}><EmbeddedDiscussion {...props}/></Suspense> : null;
+  return enabled ? (
+    <Suspense fallback={null}>
+      <EmbeddedDiscussion {...props} />
+    </Suspense>
+  ) : null;
 }
 registerTaskDiscussion(TaskSlot);
 

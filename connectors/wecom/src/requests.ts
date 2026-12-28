@@ -1,5 +1,18 @@
 import { formatChatPlatformDisclosure } from "@open-workspace/core/ai-disclosure";
-import type { PlatformAnswer, PlatformBearer, PlatformCredentialRequest, PlatformCredentials, PlatformFailure, PlatformIdentified, PlatformReplyTarget, PlatformRequest, PlatformResponse, PlatformSent, PlatformSpeaker, PlatformState } from "@open-workspace/core/chat-platform";
+import type {
+  PlatformAnswer,
+  PlatformBearer,
+  PlatformCredentialRequest,
+  PlatformCredentials,
+  PlatformFailure,
+  PlatformIdentified,
+  PlatformReplyTarget,
+  PlatformRequest,
+  PlatformResponse,
+  PlatformSent,
+  PlatformSpeaker,
+  PlatformState,
+} from "@open-workspace/core/chat-platform";
 import { entered } from "./crypto.ts";
 import { directConversation } from "./receive.ts";
 
@@ -13,7 +26,8 @@ const agentGetPath = "/cgi-bin/agent/get";
 const messageSendPath = "/cgi-bin/message/send";
 const appchatSendPath = "/cgi-bin/appchat/send";
 
-const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 const id = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 const numericAgentId = (value: string | undefined): number | undefined => {
   if (!value || !/^\d+$/.test(value)) return undefined;
@@ -42,16 +56,28 @@ export function wecomRequests(agentId?: string) {
   };
 
   const post = (path: string, body: object): Sendable => ({
-    kind: "request", method: "POST", url: wecomHost + path, authorization: "bearer", headers: jsonHeaders, body: JSON.stringify(body),
+    kind: "request",
+    method: "POST",
+    url: wecomHost + path,
+    authorization: "bearer",
+    headers: jsonHeaders,
+    body: JSON.stringify(body),
   });
 
-  const toUser = (user: string, content: string): Sendable => post(messageSendPath, {
-    touser: user, msgtype: "text", agentid: numericAgent(), text: { content },
-  });
+  const toUser = (user: string, content: string): Sendable =>
+    post(messageSendPath, {
+      touser: user,
+      msgtype: "text",
+      agentid: numericAgent(),
+      text: { content },
+    });
 
-  const toGroup = (chatid: string, content: string): Sendable => post(appchatSendPath, {
-    chatid, msgtype: "text", text: { content },
-  });
+  const toGroup = (chatid: string, content: string): Sendable =>
+    post(appchatSendPath, {
+      chatid,
+      msgtype: "text",
+      text: { content },
+    });
 
   function message(target: PlatformReplyTarget, content: string, messageId?: string): PlatformRequest {
     if (messageId !== undefined) return { kind: "unsupported", feature: "editAnswer" };
@@ -69,8 +95,12 @@ export function wecomRequests(agentId?: string) {
       const value = entered(credentials, "agentId");
       if (numericAgentId(value) === undefined) return { kind: "unsupported", feature: "identify" };
       return {
-        kind: "request", method: "GET", url: `${wecomHost}${agentGetPath}?agentid=${encodeURIComponent(value!)}`,
-        authorization: "bearer", headers: {}, body: "",
+        kind: "request",
+        method: "GET",
+        url: `${wecomHost}${agentGetPath}?agentid=${encodeURIComponent(value!)}`,
+        authorization: "bearer",
+        headers: {},
+        body: "",
       };
     },
 
@@ -92,8 +122,14 @@ export function wecomRequests(agentId?: string) {
 
     /** Sends a private message to one speaker through the self-built app (`cgi-bin/message/send`). */
     private(target: PlatformReplyTarget, speaker: PlatformSpeaker, content: string): PlatformRequest {
-      if (speaker.platform !== "wecom" || !speaker.user.trim()) return { kind: "unsupported", feature: "privateReplies" };
-      const body = target.aiDisclosure ? formatChatPlatformDisclosure(content, { ...target.aiDisclosure, agentName: target.personalAgent?.name ?? target.aiDisclosure.agentName }) : content;
+      if (speaker.platform !== "wecom" || !speaker.user.trim())
+        return { kind: "unsupported", feature: "privateReplies" };
+      const body = target.aiDisclosure
+        ? formatChatPlatformDisclosure(content, {
+            ...target.aiDisclosure,
+            agentName: target.personalAgent?.name ?? target.aiDisclosure.agentName,
+          })
+        : content;
       return toUser(speaker.user, body);
     },
 
@@ -103,13 +139,27 @@ export function wecomRequests(agentId?: string) {
       if (reply.files?.length) return { kind: "unsupported", feature: "files" };
       if (reply.links?.length) return { kind: "unsupported", feature: "links" };
       const base = reply.personalAgent ? `${reply.personalAgent.name}\n${reply.text}` : reply.text;
-      const text = reply.aiDisclosure ? formatChatPlatformDisclosure(reply.text, { ...reply.aiDisclosure, agentName: reply.personalAgent?.name ?? reply.aiDisclosure.agentName }) : base;
+      const text = reply.aiDisclosure
+        ? formatChatPlatformDisclosure(reply.text, {
+            ...reply.aiDisclosure,
+            agentName: reply.personalAgent?.name ?? reply.aiDisclosure.agentName,
+          })
+        : base;
       return message(reply, text);
     },
 
     /** Each task state is posted as a plain text message; WeCom text messages cannot be edited in place. */
     state: (target: PlatformReplyTarget, shown: PlatformState, messageId?: string): PlatformRequest =>
-      message(target, target.aiDisclosure ? formatChatPlatformDisclosure(shown.text, { ...target.aiDisclosure, agentName: target.personalAgent?.name ?? target.aiDisclosure.agentName }) : shown.text, messageId),
+      message(
+        target,
+        target.aiDisclosure
+          ? formatChatPlatformDisclosure(shown.text, {
+              ...target.aiDisclosure,
+              agentName: target.personalAgent?.name ?? target.aiDisclosure.agentName,
+            })
+          : shown.text,
+        messageId,
+      ),
   };
 }
 
@@ -150,7 +200,10 @@ const identifyRefusals: Record<number, Reason> = {
   // so entering the wrong AgentId is rejected without revoking the app secret.
 };
 
-function answered({ status, body }: PlatformResponse, refusals: Record<number, Reason>): { data: Record<string, unknown> } | PlatformFailure {
+function answered(
+  { status, body }: PlatformResponse,
+  refusals: Record<number, Reason>,
+): { data: Record<string, unknown> } | PlatformFailure {
   if (status === 429) return { failed: "rate_limited" };
   if (status >= 500) return { failed: "unavailable" };
   const result = typeof body === "string" ? parsedJson(body) : undefined;
@@ -172,11 +225,12 @@ export function wecomIdentified(response: PlatformResponse): PlatformIdentified 
   const result = answered(response, identifyRefusals);
   if ("failed" in result) return result;
   const rawAgent = result.data.agentid;
-  const agent = typeof rawAgent === "number" && Number.isSafeInteger(rawAgent) && rawAgent > 0
-    ? String(rawAgent)
-    : id(rawAgent) && /^\d+$/.test(rawAgent)
-      ? rawAgent
-      : undefined;
+  const agent =
+    typeof rawAgent === "number" && Number.isSafeInteger(rawAgent) && rawAgent > 0
+      ? String(rawAgent)
+      : id(rawAgent) && /^\d+$/.test(rawAgent)
+        ? rawAgent
+        : undefined;
   return agent !== undefined ? { botUserId: agent } : { failed: "unknown" };
 }
 

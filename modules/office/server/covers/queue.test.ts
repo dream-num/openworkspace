@@ -8,8 +8,14 @@ import { coverClient } from "./client.ts";
 import { createCoverQueue } from "./queue.ts";
 import { createCoverStore } from "./store.ts";
 
-const PNG_A = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==", "base64");
-const PNG_B = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPgPAAEDAQAIicLsAAAAASUVORK5CYII=", "base64");
+const PNG_A = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==",
+  "base64",
+);
+const PNG_B = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPgPAAEDAQAIicLsAAAAASUVORK5CYII=",
+  "base64",
+);
 const WEBP_A = Buffer.from("UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=", "base64");
 
 function memoryArea(): BlobStorage {
@@ -33,7 +39,9 @@ function memoryArea(): BlobStorage {
         async abort() {},
       };
     },
-    async resume() { throw new Error("unused"); },
+    async resume() {
+      throw new Error("unused");
+    },
     async read(key) {
       const data = map.get(key);
       if (!data) throw new Error(`missing ${key}`);
@@ -43,12 +51,18 @@ function memoryArea(): BlobStorage {
       const data = map.get(key);
       return data ? { key, size: data.byteLength, modifiedAt: Date.now() } : undefined;
     },
-    async copy() { return undefined; },
-    async remove(key) { map.delete(key); },
+    async copy() {
+      return undefined;
+    },
+    async remove(key) {
+      map.delete(key);
+    },
     async *list() {
       for (const [key, data] of map.entries()) yield { key, size: data.byteLength, modifiedAt: Date.now() };
     },
-    async abandon() { return 0; },
+    async abandon() {
+      return 0;
+    },
   };
 }
 
@@ -84,12 +98,21 @@ test("CoverStore persists covers in BlobStorage, invalidates old revisions, and 
   // Out-of-order older revision write must never delete a newer persisted revision.
   await store.write("ws1", "f2", 200, { bytes: PNG_B, contentType: "image/png", crop: "0,0,2,2" });
   await store.write("ws1", "f2", 100, { bytes: PNG_A, contentType: "image/png" });
-  assert.deepEqual(await store.read("ws1", "f2", 200), { bytes: PNG_B, contentType: "image/png", crop: "0,0,2,2", revision: 200 });
+  assert.deepEqual(await store.read("ws1", "f2", 200), {
+    bytes: PNG_B,
+    contentType: "image/png",
+    crop: "0,0,2,2",
+    revision: 200,
+  });
 
   // WebP covers persist and read back with image/webp; sweepStale removes older revisions across restarts.
   const afterRestart = createCoverStore(area);
   await afterRestart.write("ws1", "f2", 300, { bytes: WEBP_A, contentType: "image/webp" });
-  assert.deepEqual(await afterRestart.read("ws1", "f2", 300), { bytes: WEBP_A, contentType: "image/webp", revision: 300 });
+  assert.deepEqual(await afterRestart.read("ws1", "f2", 300), {
+    bytes: WEBP_A,
+    contentType: "image/webp",
+    revision: 300,
+  });
   const swept = await afterRestart.sweepStale();
   assert.ok(swept >= 3, `expected stale rev 100/200 png + crop blobs swept, got ${swept}`);
   const remaining: string[] = [];
@@ -99,18 +122,26 @@ test("CoverStore persists covers in BlobStorage, invalidates old revisions, and 
 
 test("a legacy form cover refreshes once at the same revision when the renderer is available", async () => {
   const area = memoryArea();
-  const source: CoverSource = { id: "survey", kind: "form", name: "Survey", revision: 4, protected: false, inTrash: false };
+  const source: CoverSource = {
+    id: "survey",
+    kind: "form",
+    name: "Survey",
+    revision: 4,
+    protected: false,
+    inTrash: false,
+  };
   await createCoverStore(area).write("ws", source.id, source.revision, { bytes: WEBP_A, contentType: "image/webp" });
   let renders = 0;
-  const start = (available: boolean, current = source) => createCoverQueue({
-    store: createCoverStore(area),
-    loadSource: async () => current,
-    renderSource: async () => {
-      if (!available) return coverClient().render("form", {});
-      renders++;
-      return { bytes: PNG_B, contentType: "image/png" };
-    },
-  });
+  const start = (available: boolean, current = source) =>
+    createCoverQueue({
+      store: createCoverStore(area),
+      loadSource: async () => current,
+      renderSource: async () => {
+        if (!available) return coverClient().render("form", {});
+        renders++;
+        return { bytes: PNG_B, contentType: "image/png" };
+      },
+    });
   assert.deepEqual((await start(false).getOrRender("ws", source.id, source)).bytes, WEBP_A);
   await assert.rejects(start(false, { ...source, protected: true }).getOrRender("ws", source.id, source));
   await assert.rejects(start(false, { ...source, revision: 5 }).getOrRender("ws", source.id, source));
@@ -128,8 +159,18 @@ test("CoverQueue never persists a cover if remove() races with an in-flight rend
   const area = memoryArea();
   const store = createCoverStore(area);
   let releaseRender!: () => void;
-  const renderBlocked = new Promise<void>((resolve) => { releaseRender = resolve; });
-  const source: CoverSource = { id: "race-1", kind: "doc", name: "Secret", revision: 1, protected: false, inTrash: false, snapshot: { body: "v1" } };
+  const renderBlocked = new Promise<void>((resolve) => {
+    releaseRender = resolve;
+  });
+  const source: CoverSource = {
+    id: "race-1",
+    kind: "doc",
+    name: "Secret",
+    revision: 1,
+    protected: false,
+    inTrash: false,
+    snapshot: { body: "v1" },
+  };
 
   const queue = createCoverQueue({
     store,
@@ -146,7 +187,11 @@ test("CoverQueue never persists a cover if remove() races with an in-flight rend
   await queue.remove("ws1", "race-1");
   releaseRender();
   await pending;
-  assert.equal(await store.has("ws1", "race-1"), false, "removed file cover must not be resurrected by in-flight render");
+  assert.equal(
+    await store.has("ws1", "race-1"),
+    false,
+    "removed file cover must not be resurrected by in-flight render",
+  );
   queue.close();
 });
 
@@ -154,9 +199,19 @@ test("CoverQueue never persists a cover if live source becomes protected mid-ren
   const area = memoryArea();
   const store = createCoverStore(area);
   let releaseRender!: () => void;
-  const renderBlocked = new Promise<void>((resolve) => { releaseRender = resolve; });
+  const renderBlocked = new Promise<void>((resolve) => {
+    releaseRender = resolve;
+  });
   let protectedNow = false;
-  const source: CoverSource = { id: "race-2", kind: "doc", name: "FolderChild", revision: 1, protected: false, inTrash: false, snapshot: { body: "v1" } };
+  const source: CoverSource = {
+    id: "race-2",
+    kind: "doc",
+    name: "FolderChild",
+    revision: 1,
+    protected: false,
+    inTrash: false,
+    snapshot: { body: "v1" },
+  };
 
   const queue = createCoverQueue({
     store,
@@ -173,18 +228,34 @@ test("CoverQueue never persists a cover if live source becomes protected mid-ren
   protectedNow = true;
   releaseRender();
   await assert.rejects(() => pending, /protected/i);
-  assert.equal(await store.has("ws1", "race-2"), false, "mid-render folder/cross-node protection must block persistence");
+  assert.equal(
+    await store.has("ws1", "race-2"),
+    false,
+    "mid-render folder/cross-node protection must block persistence",
+  );
   queue.close();
 });
 
-test("a save during the first render publishes the latest cover without waiting for an editor to open", async t => {
+test("a save during the first render publishes the latest cover without waiting for an editor to open", async (t) => {
   const store = createCoverStore(memoryArea());
-  const first: CoverSource = { id: "budget", kind: "sheet", name: "Budget", revision: 1, protected: false, inTrash: false, snapshot: { title: "Draft" } };
+  const first: CoverSource = {
+    id: "budget",
+    kind: "sheet",
+    name: "Budget",
+    revision: 1,
+    protected: false,
+    inTrash: false,
+    snapshot: { title: "Draft" },
+  };
   const latest = { ...first, revision: 2, snapshot: { title: "Reviewed" } };
   const queue = createCoverQueue({
-    store, concurrency: 1,
+    store,
+    concurrency: 1,
     loadSource: async () => latest,
-    renderSource: async source => ({ bytes: source.revision === first.revision ? PNG_A : PNG_B, contentType: "image/png" }),
+    renderSource: async (source) => ({
+      bytes: source.revision === first.revision ? PNG_A : PNG_B,
+      contentType: "image/png",
+    }),
   });
   t.after(() => queue.close());
   const cover = await queue.getOrRender("ws", first.id, first);
@@ -197,7 +268,15 @@ test("a save during the first render publishes the latest cover without waiting 
 test("CoverQueue renders missing covers immediately, debounces continuous saves, and deduplicates concurrent requests", async () => {
   const store = createCoverStore(memoryArea());
   let renders = 0;
-  let current: CoverSource = { id: "f1", kind: "doc", name: "Notes", revision: 1, protected: false, inTrash: false, snapshot: { body: "v1" } };
+  let current: CoverSource = {
+    id: "f1",
+    kind: "doc",
+    name: "Notes",
+    revision: 1,
+    protected: false,
+    inTrash: false,
+    snapshot: { body: "v1" },
+  };
 
   const queue = createCoverQueue({
     store,
@@ -238,7 +317,15 @@ test("CoverQueue renders missing covers immediately, debounces continuous saves,
   assert.deepEqual(latest?.bytes, PNG_B);
 
   // 4. First-ever save for a new file with no cover renders immediately without waiting for debounceMs.
-  current = { id: "f2", kind: "doc", name: "Fresh", revision: 10, protected: false, inTrash: false, snapshot: { body: "fresh" } };
+  current = {
+    id: "f2",
+    kind: "doc",
+    name: "Fresh",
+    revision: 10,
+    protected: false,
+    inTrash: false,
+    snapshot: { body: "fresh" },
+  };
   queue.schedule("ws1", "f2", "save");
   await new Promise((r) => setTimeout(r, 50));
   assert.equal(renders, 3, "missing cover rendered immediately without waiting for debounce");
@@ -248,25 +335,36 @@ test("CoverQueue renders missing covers immediately, debounces continuous saves,
 });
 
 test("simultaneous grid requests share render capacity and one draw per revision", async () => {
-  let active = 0, peak = 0, draws = 0;
+  let active = 0,
+    peak = 0,
+    draws = 0;
   const sources = Array.from({ length: 6 }, (_, i) => ({
-    id: String(i), kind: "site", name: "Site", revision: 1, protected: false, inTrash: false,
+    id: String(i),
+    kind: "site",
+    name: "Site",
+    revision: 1,
+    protected: false,
+    inTrash: false,
   }));
   const queue = createCoverQueue({
     store: createCoverStore(memoryArea()),
-    loadSource: async (_workspace, id) => sources.find(source => source.id === id),
+    loadSource: async (_workspace, id) => sources.find((source) => source.id === id),
     renderSource: async () => {
       draws++;
       peak = Math.max(peak, ++active);
-      await new Promise(resolve => setTimeout(resolve, 5));
+      await new Promise((resolve) => setTimeout(resolve, 5));
       active--;
       return { bytes: WEBP_A, contentType: "image/webp" };
     },
   });
   try {
-    const results = await Promise.all([...sources, ...sources].map(source => queue.getOrRender("ws1", source.id, source)));
+    const results = await Promise.all(
+      [...sources, ...sources].map((source) => queue.getOrRender("ws1", source.id, source)),
+    );
     assert.equal(peak, 2);
     assert.equal(draws, sources.length);
-    assert.ok(results.every(image => image.contentType === "image/webp"));
-  } finally { queue.close(); }
+    assert.ok(results.every((image) => image.contentType === "image/webp"));
+  } finally {
+    queue.close();
+  }
 });

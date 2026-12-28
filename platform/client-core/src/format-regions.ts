@@ -13,14 +13,14 @@ export function browserFormatLocale() {
 
 /** Keep full locale tags on the wire. Only show the language when a region has several conventions. */
 export function formatRegionChoices(uiLocale: string, ...extra: string[]) {
-  const tags = new Set(interfaceLanguages.map(language => language.tag));
+  const tags = new Set(interfaceLanguages.map((language) => language.tag));
   tags.add("en-GB");
   for (const tag of extra) tags.add(tag);
   const regions = new Intl.DisplayNames(uiLocale, { type: "region" });
   const languages = new Intl.DisplayNames(uiLocale, { type: "language" });
-  const choices = [...tags].map(tag => ({ tag, region: new Intl.Locale(tag).region }));
+  const choices = [...tags].map((tag) => ({ tag, region: new Intl.Locale(tag).region }));
   return choices.map(({ tag, region }) => {
-    const unique = region && !choices.some(other => other.tag !== tag && other.region === region);
+    const unique = region && !choices.some((other) => other.tag !== tag && other.region === region);
     const name = unique ? regions.of(region) : languages.of(tag);
     return { tag, name: name ?? tag };
   });

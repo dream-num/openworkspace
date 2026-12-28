@@ -27,7 +27,13 @@ export interface KeptTranslation {
 
 export interface TranslationRepository {
   /** The translations kept for these messages of one conversation into one language with one glossary. */
-  find(workspace: string, conversation: string, messages: string[], to: string, glossary: string): Promise<KeptTranslation[]>;
+  find(
+    workspace: string,
+    conversation: string,
+    messages: string[],
+    to: string,
+    glossary: string,
+  ): Promise<KeptTranslation[]>;
   /** Keeps a translation; one kept already under the same key stays as it is. */
   keep(workspace: string, translation: KeptTranslation): Promise<void>;
   /** Removes every translation of one message, or of every message of a conversation. Answers how many went. */
@@ -35,17 +41,30 @@ export interface TranslationRepository {
   atomically<T>(work: (repository: TranslationRepository) => Promise<T>): Promise<T>;
 }
 
-export const TRANSLATION_REPOSITORY = token<TranslationRepository>("translation.repository", "kept translations of Chat messages");
+export const TRANSLATION_REPOSITORY = token<TranslationRepository>(
+  "translation.repository",
+  "kept translations of Chat messages",
+);
 
 /** A repository in memory, for the module's own tests and a server without a database. */
 export function memoryTranslations(): TranslationRepository {
   const rows = new Map<string, KeptTranslation & { workspace: string }>();
-  const keyOf = (workspace: string, entry: Pick<KeptTranslation, "conversation" | "message" | "source" | "to" | "glossary">) =>
-    JSON.stringify([workspace, entry.conversation, entry.message, entry.source, entry.to, entry.glossary]);
+  const keyOf = (
+    workspace: string,
+    entry: Pick<KeptTranslation, "conversation" | "message" | "source" | "to" | "glossary">,
+  ) => JSON.stringify([workspace, entry.conversation, entry.message, entry.source, entry.to, entry.glossary]);
   const repository: TranslationRepository = {
     async find(workspace, conversation, messages, to, glossary) {
-      return [...rows.values()].filter((row) => row.workspace === workspace && row.conversation === conversation && messages.includes(row.message)
-        && row.to === to && row.glossary === glossary).map(({ workspace: _workspace, ...kept }) => structuredClone(kept));
+      return [...rows.values()]
+        .filter(
+          (row) =>
+            row.workspace === workspace &&
+            row.conversation === conversation &&
+            messages.includes(row.message) &&
+            row.to === to &&
+            row.glossary === glossary,
+        )
+        .map(({ workspace: _workspace, ...kept }) => structuredClone(kept));
     },
     async keep(workspace, translation) {
       const key = keyOf(workspace, translation);
@@ -54,7 +73,14 @@ export function memoryTranslations(): TranslationRepository {
     async remove(workspace, conversation, message) {
       let removed = 0;
       for (const [key, row] of rows) {
-        if (row.workspace === workspace && row.conversation === conversation && (message === undefined || row.message === message)) { rows.delete(key); removed++; }
+        if (
+          row.workspace === workspace &&
+          row.conversation === conversation &&
+          (message === undefined || row.message === message)
+        ) {
+          rows.delete(key);
+          removed++;
+        }
       }
       return removed;
     },

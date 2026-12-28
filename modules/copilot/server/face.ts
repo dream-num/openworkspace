@@ -1,7 +1,7 @@
-import { WorkspaceError } from "@open-workspace/core/errors";
-import { renderAvatarSvg } from "open-bot-avatar";
 import type { AgentFace, FaceMood, FaceState } from "@open-workspace/copilot-contracts";
 import { shapeDefinition } from "@open-workspace/copilot-contracts/shapes";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import { renderAvatarSvg } from "open-bot-avatar";
 
 /*
  * The agent's face on the server (decision 0061, points 5 and 7): a face's definition is checked with Open Bot
@@ -14,7 +14,10 @@ export function checkedDefinition(face: AgentFace) {
   try {
     return shapeDefinition(face.shape);
   } catch (failure) {
-    throw new WorkspaceError("invalid_input", `The face cannot be drawn: ${failure instanceof Error ? failure.message : String(failure)}`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `The face cannot be drawn: ${failure instanceof Error ? failure.message : String(failure)}`,
+    );
   }
 }
 
@@ -42,9 +45,15 @@ const escaped = (text: string) => text.replace(/[&<>"']/g, (character) => `&#${c
 export function stillSvg(face: AgentFace, { label, state = "idle", mood = "neutral", size }: StillOptions): string {
   const definition = checkedDefinition(face);
   const svg = renderAvatarSvg(definition, {
-    color: face.color, eyeColor: face.eyes, state, mood, reducedMotion: true,
+    color: face.color,
+    eyeColor: face.eyes,
+    state,
+    mood,
+    reducedMotion: true,
     ...(size === undefined ? {} : { size: Math.min(STILL_MAX, Math.max(STILL_MIN, Math.round(size))) }),
   });
   const name = escaped(definition.name);
-  return svg.replace(`aria-label="${name}"`, () => `aria-label="${escaped(label)}"`).replace(`<title>${name}</title>`, () => `<title>${escaped(label)}</title>`);
+  return svg
+    .replace(`aria-label="${name}"`, () => `aria-label="${escaped(label)}"`)
+    .replace(`<title>${name}</title>`, () => `<title>${escaped(label)}</title>`);
 }

@@ -5,16 +5,34 @@ import type { ChatMessage } from "@open-workspace/chat-contracts";
 import { mergeTimeline, timelineCache, timelineReader } from "./timeline-cache.ts";
 
 const row = (position: number, text = String(position)): ChatMessage => ({
-  id: String(position), position, conversation: "room", text, sentAt: position,
-  sender: { kind: "person", id: "ada", name: "Ada" }, everyone: false, files: [], mentions: [], reactions: [],
+  id: String(position),
+  position,
+  conversation: "room",
+  text,
+  sentAt: position,
+  sender: { kind: "person", id: "ada", name: "Ada" },
+  everyone: false,
+  files: [],
+  mentions: [],
+  reactions: [],
 });
-const page = (reuse: number[] | undefined, ...messages: ChatMessage[]) => ({ windowToken: "window", reuse, messages, older: true, newer: false, firstPosition: 0 });
+const page = (reuse: number[] | undefined, ...messages: ChatMessage[]) => ({
+  windowToken: "window",
+  reuse,
+  messages,
+  older: true,
+  newer: false,
+  firstPosition: 0,
+});
 
 test("CHAT-122: mixed pages keep existing rows in server order, including after an edit and eviction", () => {
   const saved = page(undefined, row(1), row(2), row(3));
   const delta = page([-1, 2, -2, -1], row(2, "Edited"), row(4, "Fresh only"), row(5));
   const merged = mergeTimeline("room", saved, delta);
-  assert.deepEqual(merged?.messages.map(message => message.text), ["Edited", "3", "Fresh only", "5"]);
+  assert.deepEqual(
+    merged?.messages.map((message) => message.text),
+    ["Edited", "3", "Fresh only", "5"],
+  );
   assert.equal(merged?.messages[1], saved.messages[2]);
   assert.deepEqual(mergeTimeline("room", saved, page([]))?.messages, []);
 });
@@ -27,9 +45,16 @@ test("CHAT-155: an incomplete, reordered or foreign delta requires a fresh page"
   assert.equal(mergeTimeline("other", saved, page([0])), undefined);
 });
 
-const room = { id: "room", kind: "space" as const, encrypted: false, historyEnabled: true, timelineRevision: "plain", people: [{ id: "ada", name: "Ada" }] };
+const room = {
+  id: "room",
+  kind: "space" as const,
+  encrypted: false,
+  historyEnabled: true,
+  timelineRevision: "plain",
+  people: [{ id: "ada", name: "Ada" }],
+};
 
-test("CHAT-122: authorization does not use up the disk wait and a blocked read falls back only once", async t => {
+test("CHAT-122: authorization does not use up the disk wait and a blocked read falls back only once", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const saved = page(undefined, row(1));
   const read = timelineReader(timers.setTimeout(179, saved));

@@ -48,7 +48,10 @@ export function mask(text: string): string {
     .replace(/\bowj_[A-Za-z0-9._-]+/g, "owj_***")
     .replace(/\bowe_[A-Za-z0-9_-]+/g, "owe_***")
     .replace(/\bwhsec_[A-Za-z0-9+/=_-]+/g, "whsec_***")
-    .replace(/(?:__Host-|__Secure-)?\b(ow_session|ow_[a-z_]+_session|ow_sign_in|ow_installation|ow_org_oidc|ow_org_saml|ow_bound)=[^;\s]+/g, "$1=***");
+    .replace(
+      /(?:__Host-|__Secure-)?\b(ow_session|ow_[a-z_]+_session|ow_sign_in|ow_installation|ow_org_oidc|ow_org_saml|ow_bound)=[^;\s]+/g,
+      "$1=***",
+    );
 }
 
 /** An error as a line may carry it: never a driver's `detail`, which may quote a row. */
@@ -57,14 +60,17 @@ export function errorFields(error: unknown): LogFields {
   const { code, retryable } = error as { code?: unknown; retryable?: unknown };
   return {
     error: {
-      type: error.name, message: error.message,
-      ...(typeof code === "string" || typeof code === "number" ? { code } : {}), ...(retryable === true ? { retryable } : {}),
+      type: error.name,
+      message: error.message,
+      ...(typeof code === "string" || typeof code === "number" ? { code } : {}),
+      ...(retryable === true ? { retryable } : {}),
       ...(error.stack ? { stack: error.stack } : {}),
     },
   };
 }
 
-const SENSITIVE_KEY = /^(password|passphrase|secret|client_?secret|access_?token|refresh_?token|id_?token|authorization|cookie|private_?key|api_?key)$/i;
+const SENSITIVE_KEY =
+  /^(password|passphrase|secret|client_?secret|access_?token|refresh_?token|id_?token|authorization|cookie|private_?key|api_?key)$/i;
 
 /** A value fit for a line: what JSON cannot carry is said in words, and nothing nests deeper than four levels. */
 function plain(value: unknown, depth = 0): unknown {
@@ -77,7 +83,10 @@ function plain(value: unknown, depth = 0): unknown {
   if (Array.isArray(value)) return value.slice(0, 50).map((entry) => plain(entry, depth + 1));
   const out: Record<string, unknown> = {};
   for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
-    if (SENSITIVE_KEY.test(key)) { out[key] = "***"; continue; }
+    if (SENSITIVE_KEY.test(key)) {
+      out[key] = "***";
+      continue;
+    }
     const kept = plain(entry, depth + 1);
     if (kept !== undefined) out[key] = kept;
   }
@@ -91,7 +100,8 @@ export interface LogOptions extends LogSettings {
   now?(): number;
 }
 
-const standardWrite = (line: string, level: LogLevel) => (level === "error" || level === "warn" ? process.stderr : process.stdout).write(`${line}\n`);
+const standardWrite = (line: string, level: LogLevel) =>
+  (level === "error" || level === "warn" ? process.stderr : process.stdout).write(`${line}\n`);
 
 export function createLogger(options: LogOptions, bound: LogFields = {}): Logger {
   const write = options.write ?? standardWrite;
@@ -100,13 +110,25 @@ export function createLogger(options: LogOptions, bound: LogFields = {}): Logger
   const line = (level: LogLevel, message: string, fields: LogFields = {}) => {
     if (rank[level] > threshold) return;
     const requestId = currentRequestId();
-    const all = plain({ ...bound, ...(requestId && !("requestId" in fields) ? { requestId } : {}), ...fields }) as LogFields;
+    const all = plain({
+      ...bound,
+      ...(requestId && !("requestId" in fields) ? { requestId } : {}),
+      ...fields,
+    }) as LogFields;
     const time = new Date(now()).toISOString();
     if (options.format === "json") return write(JSON.stringify({ time, level, msg: mask(message), ...all }), level);
-    const rest = Object.entries(all).filter(([key]) => key !== "error")
-      .map(([key, value]) => `${key}=${typeof value === "string" && !/[\s"=]/.test(value) ? value : JSON.stringify(value)}`);
+    const rest = Object.entries(all)
+      .filter(([key]) => key !== "error")
+      .map(
+        ([key, value]) =>
+          `${key}=${typeof value === "string" && !/[\s"=]/.test(value) ? value : JSON.stringify(value)}`,
+      );
     const error = all.error as { stack?: string; message?: string } | undefined;
-    write([time, level.toUpperCase().padEnd(5), mask(message), ...rest].join(" ") + (error ? `\n${error.stack ?? error.message ?? ""}` : ""), level);
+    write(
+      [time, level.toUpperCase().padEnd(5), mask(message), ...rest].join(" ") +
+        (error ? `\n${error.stack ?? error.message ?? ""}` : ""),
+      level,
+    );
   };
   return {
     error: (message, fields) => line("error", message, fields),
@@ -119,7 +141,14 @@ export function createLogger(options: LogOptions, bound: LogFields = {}): Logger
 }
 
 /** A log that writes nothing, for what is given none. */
-export const silent: Logger = { error() {}, warn() {}, info() {}, debug() {}, enabled: () => false, with: () => silent };
+export const silent: Logger = {
+  error() {},
+  warn() {},
+  info() {},
+  debug() {},
+  enabled: () => false,
+  with: () => silent,
+};
 
 /**
  * The log as Fastify asks for one (`loggerInstance`), with pino's shape: `log.error(error)`, `log.info({ fields }, "message")`
@@ -127,23 +156,46 @@ export const silent: Logger = { error() {}, warn() {}, info() {}, debug() {}, en
  * one line per request instead. What Fastify adds that could carry a person's data, the request and the reply, is left out.
  */
 export function fastifyLogger(log: Logger): FastifyLog {
-  const call = (level: LogLevel) => (first?: unknown, second?: unknown, ...rest: unknown[]) => {
-    if (!log.enabled(level)) return;
-    if (first instanceof Error) return log[level](typeof second === "string" ? second : first.message, errorFields(first));
-    if (first && typeof first === "object") {
-      const { req: _req, res: _res, request: _request, reply: _reply, err, error, reqId, ...fields } = first as Record<string, unknown>;
-      const failure = err ?? error;
-      const message = typeof second === "string" ? format(second, ...rest) : failure instanceof Error ? failure.message : "";
-      return log[level](message, { ...fields, ...(typeof reqId === "string" ? { requestId: reqId } : {}), ...(failure !== undefined ? errorFields(failure) : {}) });
-    }
-    // pino's callers pass fewer arguments than the shape allows: what was not passed is not written as "undefined".
-    const given = [first, second, ...rest];
-    while (given.length > 1 && given[given.length - 1] === undefined) given.pop();
-    log[level](format(...given));
-  };
+  const call =
+    (level: LogLevel) =>
+    (first?: unknown, second?: unknown, ...rest: unknown[]) => {
+      if (!log.enabled(level)) return;
+      if (first instanceof Error)
+        return log[level](typeof second === "string" ? second : first.message, errorFields(first));
+      if (first && typeof first === "object") {
+        const {
+          req: _req,
+          res: _res,
+          request: _request,
+          reply: _reply,
+          err,
+          error,
+          reqId,
+          ...fields
+        } = first as Record<string, unknown>;
+        const failure = err ?? error;
+        const message =
+          typeof second === "string" ? format(second, ...rest) : failure instanceof Error ? failure.message : "";
+        return log[level](message, {
+          ...fields,
+          ...(typeof reqId === "string" ? { requestId: reqId } : {}),
+          ...(failure !== undefined ? errorFields(failure) : {}),
+        });
+      }
+      // pino's callers pass fewer arguments than the shape allows: what was not passed is not written as "undefined".
+      const given = [first, second, ...rest];
+      while (given.length > 1 && given[given.length - 1] === undefined) given.pop();
+      log[level](format(...given));
+    };
   const made: FastifyLog = {
     level: "info",
-    fatal: call("error"), error: call("error"), warn: call("warn"), info: call("info"), debug: call("debug"), trace: call("debug"), silent: () => {},
+    fatal: call("error"),
+    error: call("error"),
+    warn: call("warn"),
+    info: call("info"),
+    debug: call("debug"),
+    trace: call("debug"),
+    silent: () => {},
     child: (bindings: Record<string, unknown>) => {
       const { reqId, ...rest } = bindings ?? {};
       return fastifyLogger(log.with({ ...rest, ...(typeof reqId === "string" ? { requestId: reqId } : {}) }));
@@ -183,12 +235,23 @@ export interface RequestEnd {
  * request through every machine), the id kept for every line written while it is handled, and `ended` told when its
  * answer is sent. `routeOf` names a route Fastify did not match, such as collaboration's.
  */
-export function observeRequests(server: Server, options: {
-  routeOf(request: Routed): string; started?(): void; ended(end: RequestEnd): void; upgraded?(request: IncomingMessage, socket: NodeJS.EventEmitter): void;
-}) {
+export function observeRequests(
+  server: Server,
+  options: {
+    routeOf(request: Routed): string;
+    started?(): void;
+    ended(end: RequestEnd): void;
+    upgraded?(request: IncomingMessage, socket: NodeJS.EventEmitter): void;
+  },
+) {
   const emit = server.emit;
   server.emit = function (this: Server, event: string | symbol, ...input: unknown[]) {
-    if (event !== "request" && event !== "upgrade") return (emit as (this: Server, event: string | symbol, ...rest: unknown[]) => boolean).call(this, event, ...input);
+    if (event !== "request" && event !== "upgrade")
+      return (emit as (this: Server, event: string | symbol, ...rest: unknown[]) => boolean).call(
+        this,
+        event,
+        ...input,
+      );
     const request = input[0] as Routed;
     const given = request.headers["x-request-id"];
     const requestId = typeof given === "string" && REQUEST_ID.test(given) ? given : randomUUID();
@@ -204,13 +267,18 @@ export function observeRequests(server: Server, options: {
         if (told) return;
         told = true;
         options.ended({
-          requestId, method: request.method ?? "GET", route: options.routeOf(request), status: response.writableFinished ? response.statusCode : 0,
+          requestId,
+          method: request.method ?? "GET",
+          route: options.routeOf(request),
+          status: response.writableFinished ? response.statusCode : 0,
           seconds: Number(process.hrtime.bigint() - started) / 1e9,
         });
       };
       response.once("finish", tell).once("close", tell);
     }
-    return current.run({ requestId }, () => (emit as (this: Server, event: string | symbol, ...rest: unknown[]) => boolean).call(this, event, ...input));
+    return current.run({ requestId }, () =>
+      (emit as (this: Server, event: string | symbol, ...rest: unknown[]) => boolean).call(this, event, ...input),
+    );
   } as typeof server.emit;
 }
 
@@ -219,12 +287,26 @@ export function observeRequests(server: Server, options: {
  * collector reads every line the same way. Answers the function that puts `console` back.
  */
 export function logConsole(log: Logger): () => void {
-  const saved = { log: console.log, info: console.info, warn: console.warn, error: console.error, debug: console.debug };
+  const saved = {
+    log: console.log,
+    info: console.info,
+    warn: console.warn,
+    error: console.error,
+    debug: console.debug,
+  };
   const lineOf = (input: unknown[]) => {
     const failure = input.find((entry) => entry instanceof Error);
-    return { message: format(...input.filter((entry) => entry !== failure)), fields: failure ? errorFields(failure) : {} };
+    return {
+      message: format(...input.filter((entry) => entry !== failure)),
+      fields: failure ? errorFields(failure) : {},
+    };
   };
-  const to = (level: LogLevel) => (...input: unknown[]) => { const { message, fields } = lineOf(input); log[level](message, fields); };
+  const to =
+    (level: LogLevel) =>
+    (...input: unknown[]) => {
+      const { message, fields } = lineOf(input);
+      log[level](message, fields);
+    };
   console.log = to("info");
   console.info = to("info");
   console.warn = to("warn");

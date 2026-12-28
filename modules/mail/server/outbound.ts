@@ -1,10 +1,11 @@
-import english from "./messages.ts";
-import { texts, type Text } from "./texts.ts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { OrganizationMailServer } from "@open-workspace/server-core/outbound-mail";
+import english from "./messages.ts";
 import type { SelfHostedMailBackend } from "./providers/backend.ts";
 import { nativeClient } from "./providers/native.ts";
 import type { MailSettings, NativeMailConnection } from "./settings.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * The organization's native mail server (`open-workspace-mail`, decision 0105) as the way the workspace's own mail
@@ -15,15 +16,20 @@ import type { MailSettings, NativeMailConnection } from "./settings.ts";
 const MODULE = "mail";
 
 /** Whether a host is a name a DNS record can name: not an IP literal, not this machine. */
-const isDnsName = (host: string) => /[a-z]/i.test(host) && !host.includes(":") && !/^(localhost|.*\.localhost)$/i.test(host) && /\./.test(host);
+const isDnsName = (host: string) =>
+  /[a-z]/i.test(host) && !host.includes(":") && !/^(localhost|.*\.localhost)$/i.test(host) && /\./.test(host);
 
 /** Generic `OUTBOUND_MAIL` adapter over any `SelfHostedMailBackend` (`native`, decision 0105). */
-export function selfHostedOutbound(backend: SelfHostedMailBackend, hostOf?: (workspace: string) => Promise<string | undefined>): OrganizationMailServer {
+export function selfHostedOutbound(
+  backend: SelfHostedMailBackend,
+  hostOf?: (workspace: string) => Promise<string | undefined>,
+): OrganizationMailServer {
   return {
     module: MODULE,
     async state(workspace) {
       const status = await backend.state(workspace);
-      if (!status.ready) return { ready: false, reason: status.reason ?? "The organization's mail server is not ready." };
+      if (!status.ready)
+        return { ready: false, reason: status.reason ?? "The organization's mail server is not ready." };
       const host = (await hostOf?.(workspace))?.replace(/^\[|\]$/g, "");
       return { ready: true, ...(host && isDnsName(host) ? { host } : {}) };
     },
@@ -31,8 +37,12 @@ export function selfHostedOutbound(backend: SelfHostedMailBackend, hostOf?: (wor
       const client = await backend.client(workspace);
       try {
         await client.submitOwn({
-          from: message.from, to: message.to, subject: message.subject, text: message.text,
-          ...(message.language ? { language: message.language } : {}), ...(message.calendar ? { calendar: message.calendar } : {}),
+          from: message.from,
+          to: message.to,
+          subject: message.subject,
+          text: message.text,
+          ...(message.language ? { language: message.language } : {}),
+          ...(message.calendar ? { calendar: message.calendar } : {}),
         });
       } catch (error) {
         if (error instanceof WorkspaceError && error.code === "unavailable") throw new Error(error.message);
@@ -41,7 +51,12 @@ export function selfHostedOutbound(backend: SelfHostedMailBackend, hostOf?: (wor
     },
     async records(workspace, domain) {
       const client = await backend.client(workspace);
-      return (await client.dkimRecords(domain)).map((record) => ({ purpose: "dkim" as const, type: "TXT" as const, name: `${record.selector}._domainkey.${domain}`, value: record.value }));
+      return (await client.dkimRecords(domain)).map((record) => ({
+        purpose: "dkim" as const,
+        type: "TXT" as const,
+        name: `${record.selector}._domainkey.${domain}`,
+        value: record.value,
+      }));
     },
   };
 }
@@ -55,7 +70,10 @@ export interface NativeRoute {
 const NO_MAIL_SERVER_REASON = english["mail.outbound.problem.noServer"];
 
 export function nativeOutbound(route: NativeRoute): OrganizationMailServer {
-  const options = { ...(route.fetch ? { fetch: route.fetch } : {}), ...(route.timeoutMs ? { timeoutMs: route.timeoutMs } : {}) };
+  const options = {
+    ...(route.fetch ? { fetch: route.fetch } : {}),
+    ...(route.timeoutMs ? { timeoutMs: route.timeoutMs } : {}),
+  };
   async function client(workspace: string) {
     const connection = await route.connection(workspace);
     if (!connection) throw new WorkspaceError("not_configured", NO_MAIL_SERVER_REASON);
@@ -83,8 +101,12 @@ export function nativeOutbound(route: NativeRoute): OrganizationMailServer {
       const { native } = await client(workspace);
       try {
         await native.submitOwn({
-          from: message.from, to: message.to, subject: message.subject, text: message.text,
-          ...(message.language ? { language: message.language } : {}), ...(message.calendar ? { calendar: message.calendar } : {}),
+          from: message.from,
+          to: message.to,
+          subject: message.subject,
+          text: message.text,
+          ...(message.language ? { language: message.language } : {}),
+          ...(message.calendar ? { calendar: message.calendar } : {}),
         });
       } catch (error) {
         if (error instanceof WorkspaceError && error.code === "unavailable") throw new Error(error.message);
@@ -93,7 +115,12 @@ export function nativeOutbound(route: NativeRoute): OrganizationMailServer {
     },
     async records(workspace, domain) {
       const { native } = await client(workspace);
-      return (await native.dkimRecords(domain)).map((record) => ({ purpose: "dkim" as const, type: "TXT" as const, name: `${record.selector}._domainkey.${domain}`, value: record.value }));
+      return (await native.dkimRecords(domain)).map((record) => ({
+        purpose: "dkim" as const,
+        type: "TXT" as const,
+        name: `${record.selector}._domainkey.${domain}`,
+        value: record.value,
+      }));
     },
   };
 }

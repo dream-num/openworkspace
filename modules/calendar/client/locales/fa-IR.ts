@@ -2,7 +2,8 @@ export default {
   "calendar.tasks.addProject": "افزودن به پروژه",
   "calendar.tasks.openProject": "باز کردن پروژه",
   "calendar.desk.free": "آزاد",
-  "calendar.desk.left": "{date}. {count, plural, =0 {امروز رویداد دیگری نیست} one {امروز # رویداد مانده است} other {امروز # رویداد مانده است}}",
+  "calendar.desk.left":
+    "{date}. {count, plural, =0 {امروز رویداد دیگری نیست} one {امروز # رویداد مانده است} other {امروز # رویداد مانده است}}",
   "calendar.desk.more": "{count} مورد دیگر",
   "calendar.desk.none": "برای هفت روز آینده برنامه‌ای نیست",
   "calendar.desk.sample.call": "تماس با مشتری",
@@ -32,13 +33,16 @@ export default {
   "calendar.desk.removed": "{title}: حذف شد",
   "calendar.desk.sample.planning": "برنامه‌ریزی",
   "calendar.desk.skip": "شرکت نمی‌کنم",
-  "calendar.desk.span": "{hours, plural, =0 {} one {# ساعت} other {# ساعت}}{minutes, plural, =0 {} one { # دقیقه} other { # دقیقه}}",
+  "calendar.desk.span":
+    "{hours, plural, =0 {} one {# ساعت} other {# ساعت}}{minutes, plural, =0 {} one { # دقیقه} other { # دقیقه}}",
   "calendar.desk.underWay": "در جریان، {left} دقیقه مانده",
-  "calendar.widget.agenda.description": "تاریخ امروز و آنچه از روز مانده، رویداد بعدی با زمان باقی‌مانده تا شروع، یا روزهای پیش رو.",
+  "calendar.widget.agenda.description":
+    "تاریخ امروز و آنچه از روز مانده، رویداد بعدی با زمان باقی‌مانده تا شروع، یا روزهای پیش رو.",
   "calendar.widget.agenda.label": "تقویم",
   "calendar.widget.focus.description": "امروز چقدر زمان بدون وقفه باقی مانده، و با یک ضربه آن را خالی نگه دارید.",
   "calendar.widget.focus.label": "زمان تمرکز",
-  "calendar.widget.tasks.description": "کاری که الان باید انجام شود، کارهای امروز و روزهای بعد، با امکان تیک زدن، تغییر تاریخ یا اصلاح عنوان در همان‌جا.",
+  "calendar.widget.tasks.description":
+    "کاری که الان باید انجام شود، کارهای امروز و روزهای بعد، با امکان تیک زدن، تغییر تاریخ یا اصلاح عنوان در همان‌جا.",
   "calendar.widget.tasks.label": "کارها",
   "calendar.addDescription": "افزودن توضیحات",
   "calendar.addGuests": "افزودن مهمان",
@@ -79,7 +83,8 @@ export default {
   "calendar.admin.resourceKind": "نوع",
   "calendar.admin.resourceName": "نام",
   "calendar.admin.resourceNamePlaceholder": "اتاق جلسه A",
-  "calendar.admin.resourcesSubtitle": "ساختمان‌ها، اتاق‌های جلسه و تجهیزات قابل رزرو را برای رزرو خودکار بدون تداخل تنظیم کنید.",
+  "calendar.admin.resourcesSubtitle":
+    "ساختمان‌ها، اتاق‌های جلسه و تجهیزات قابل رزرو را برای رزرو خودکار بدون تداخل تنظیم کنید.",
   "calendar.admin.resourcesTitle": "منابع تقویم",
   "calendar.admin.roomsAndEquipment": "اتاق‌ها و تجهیزات",
   "calendar.agent.attendingLabel": "عامل به‌جای من شرکت می‌کند",
@@ -88,7 +93,8 @@ export default {
   "calendar.agent.hostDisabled": "میزبان امکان شرکت عامل‌ها در این جلسه را غیرفعال کرده است.",
   "calendar.agent.saved": "ذخیره شد. عامل شما در جلسه شرکت می‌کند و یادداشت‌های خصوصی را برایتان می‌فرستد.",
   "calendar.agent.saveUpdate": "ذخیرهٔ گزارش",
-  "calendar.agent.updateHint": "اگر به عامل شما فرصت صحبت داده شود، فقط این گزارش را می‌خواند. هرگز رأی نمی‌دهد و تعهدی نمی‌پذیرد و یادداشت‌های خصوصی را فقط برای شما می‌فرستد.",
+  "calendar.agent.updateHint":
+    "اگر به عامل شما فرصت صحبت داده شود، فقط این گزارش را می‌خواند. هرگز رأی نمی‌دهد و تعهدی نمی‌پذیرد و یادداشت‌های خصوصی را فقط برای شما می‌فرستد.",
   "calendar.agent.updateLabel": "گزارش آماده (اختیاری)",
   "calendar.agent.updatePlaceholder": "گزارش کوتاهی بنویسید تا اگر از عامل شما خواستند صحبت کند، آن را بخواند…",
   "calendar.ai.findSlots": "یافتن بهترین زمان‌ها",
@@ -110,7 +116,8 @@ export default {
   "calendar.app.tasks.name": "کارها",
   "calendar.applied.earlier": "با عقب کشیدن ساعت، زمان شروع دو بار رخ می‌دهد. بار اول انتخاب شده است.",
   "calendar.applied.later": "با عقب کشیدن ساعت، زمان شروع دو بار رخ می‌دهد. بار دوم انتخاب شده است.",
-  "calendar.applied.shiftForward": "زمان شروع در ساعتی است که با جلو کشیدن ساعت از آن می‌گذریم. رویداد پس از تغییر ساعت آغاز می‌شود.",
+  "calendar.applied.shiftForward":
+    "زمان شروع در ساعتی است که با جلو کشیدن ساعت از آن می‌گذریم. رویداد پس از تغییر ساعت آغاز می‌شود.",
   "calendar.attachFile": "افزودن پیوست از درایو",
   "calendar.attachments": "پیوست‌ها",
   "calendar.backToCalendar": "بازگشت به تقویم",
@@ -120,7 +127,8 @@ export default {
   "calendar.booking.cancelAppointment": "لغو قرار ملاقات",
   "calendar.booking.cancelled": "وقت ملاقات لغو شد",
   "calendar.booking.cancelQuestion": "قرار ملاقات لغو شود؟",
-  "calendar.booking.cannotSchedule": "زمان‌بندی جلسه در اینجا ممکن نیست. مجوز ویرایش تقویم و دسترسی به سرویس جلسه را بررسی کنید.",
+  "calendar.booking.cannotSchedule":
+    "زمان‌بندی جلسه در اینجا ممکن نیست. مجوز ویرایش تقویم و دسترسی به سرویس جلسه را بررسی کنید.",
   "calendar.booking.change": "نیاز به تغییر دارید؟",
   "calendar.booking.confirmCancel": "تأیید لغو",
   "calendar.booking.confirmed": "رزرو تأیید شد",
@@ -157,7 +165,8 @@ export default {
   "calendar.booking.unavailable": "این پیوند رزرو در دسترس نیست.",
   "calendar.booking.verification": "راستی‌آزمایی: {prompt}",
   "calendar.booking.verificationLoading": "در حال بارگیری پرسش راستی‌آزمایی…",
-  "calendar.booking.verifiedOnly": "فقط گیرنده‌ای که نشانی ایمیلش تأیید شده است می‌تواند این قرار را اینجا باز کند. می‌توانید از پیوند خصوصی مهمان در ایمیل تأیید هم استفاده کنید.",
+  "calendar.booking.verifiedOnly":
+    "فقط گیرنده‌ای که نشانی ایمیلش تأیید شده است می‌تواند این قرار را اینجا باز کند. می‌توانید از پیوند خصوصی مهمان در ایمیل تأیید هم استفاده کنید.",
   "calendar.booking.videoHint": "Open Meet · اطلاعات پیوستن از طریق ایمیل ارسال می‌شود",
   "calendar.booking.yearEmpty": "تا یک سال آینده زمانی برای رزرو وجود ندارد",
   "calendar.busy": "مشغول",
@@ -199,16 +208,19 @@ export default {
   "calendar.coex.admin.enabled": "فعال",
   "calendar.coex.admin.endpointOptionalPlaceholder": "نشانی URL پایهٔ سفارشی API (اختیاری)",
   "calendar.coex.admin.endpointUrl": "نشانی URL نقطهٔ پایانی",
-  "calendar.coex.admin.privacyBoundary": "فقط بازه‌های پر ضروری برای تنظیم زمان اعلان‌ها و زمان‌بندی در حافظهٔ نهان ذخیره می‌شوند. عنوان رویدادهای خارجی، رونوشت‌ها و سابقهٔ گفتگوها هرگز گردآوری نمی‌شوند.",
+  "calendar.coex.admin.privacyBoundary":
+    "فقط بازه‌های پر ضروری برای تنظیم زمان اعلان‌ها و زمان‌بندی در حافظهٔ نهان ذخیره می‌شوند. عنوان رویدادهای خارجی، رونوشت‌ها و سابقهٔ گفتگوها هرگز گردآوری نمی‌شوند.",
   "calendar.coex.admin.providerKind": "ارائه‌دهنده",
   "calendar.coex.admin.secretSealed": "کلید محرمانه رمزگذاری شد",
-  "calendar.coex.admin.subtitle": "برای تنظیم زمان اعلان‌ها، بررسی دوطرفهٔ زمان‌های آزاد و در صورت تمایل ثبت رویدادها در تقویم خارجی، Google Calendar، Microsoft 365 یا CalDAV را متصل کنید.",
+  "calendar.coex.admin.subtitle":
+    "برای تنظیم زمان اعلان‌ها، بررسی دوطرفهٔ زمان‌های آزاد و در صورت تمایل ثبت رویدادها در تقویم خارجی، Google Calendar، Microsoft 365 یا CalDAV را متصل کنید.",
   "calendar.coex.admin.title": "ارائه‌دهندگان تقویم",
   "calendar.coex.admin.toggleEnabledFor": "فعال کردن «{name}»",
   "calendar.coex.admin.toggleOrgWriteFor": "اجازهٔ ثبت در «{name}»",
   "calendar.coex.admin.updated": "ارائه‌دهندهٔ تقویم به‌روز شد",
   "calendar.coex.alsoWriteExternal": "ایجاد نسخه‌ای در «{label}» (تغییرات بعدی فقط در Open Calendar می‌مانند)",
-  "calendar.coex.awaitingSync": "حساب ذخیره شد. برای تکرار اولین همگام‌سازی زمان‌های آزاد، روی دکمهٔ تازه‌سازی کنار حساب بزنید.",
+  "calendar.coex.awaitingSync":
+    "حساب ذخیره شد. برای تکرار اولین همگام‌سازی زمان‌های آزاد، روی دکمهٔ تازه‌سازی کنار حساب بزنید.",
   "calendar.coex.busySpanSummary": "{count, number} بازهٔ زمانی پر و فعال در حافظهٔ نهان ذخیره شد",
   "calendar.coex.chooseCalendar": "انتخاب تقویم",
   "calendar.coex.chooseTime": "انتخاب زمان برای این نوبت",
@@ -226,7 +238,8 @@ export default {
   "calendar.coex.meetingsRefreshed": "جلسات و زمان‌های آزاد به‌روز شدند",
   "calendar.coex.newAccessToken": "توکن دسترسی جدید Google",
   "calendar.coex.noAccounts": "هنوز تقویم خارجی متصل نشده است.",
-  "calendar.coex.noOrgProviders": "هیچ ارائه‌دهندهٔ تقویم خارجی برای سازمان شما فعال نیست. مدیر می‌تواند Google Calendar، Microsoft 365 یا CalDAV را در مدیریت › برنامه‌ها › تقویم متصل کند.",
+  "calendar.coex.noOrgProviders":
+    "هیچ ارائه‌دهندهٔ تقویم خارجی برای سازمان شما فعال نیست. مدیر می‌تواند Google Calendar، Microsoft 365 یا CalDAV را در مدیریت › برنامه‌ها › تقویم متصل کند.",
   "calendar.coex.notSupported": "پشتیبانی نمی‌شود",
   "calendar.coex.oauth.active": "تمدید خودکار فعال است",
   "calendar.coex.oauth.changed": "تنظیمات اتصال را بررسی کنید و حساب اصلی Google را انتخاب کنید.",
@@ -234,14 +247,17 @@ export default {
   "calendar.coex.oauth.connected": "Google Calendar متصل شد",
   "calendar.coex.oauth.denied": "ورود به Google لغو شد. تنظیمات تقویمتان تغییری نکرد.",
   "calendar.coex.oauth.failed": "اتصال برقرار نشد. دوباره وارد شوید و مجوزهای درخواستی تقویم را بدهید.",
-  "calendar.coex.oauth.hint": "برای همگام‌سازی زمان‌های آزاد وارد شوید. پس از اتصال می‌توانید همگام‌سازی دوطرفهٔ جلسات را جداگانه فعال کنید.",
+  "calendar.coex.oauth.hint":
+    "برای همگام‌سازی زمان‌های آزاد وارد شوید. پس از اتصال می‌توانید همگام‌سازی دوطرفهٔ جلسات را جداگانه فعال کنید.",
   "calendar.coex.oauth.reconnect": "اتصال مجدد به Google",
   "calendar.coex.oauth.redirect": "نشانی URI مجاز برای تغییر مسیر Google Cloud",
   "calendar.coex.oauth.renewed": "تمدید خودکار در {time} انجام شد",
-  "calendar.coex.orgWriteOffHint": "ثبت در تقویم خارجی برای سازمان غیرفعال است. تا وقتی مدیر آن را فعال کند، رویدادها در Open Workspace می‌مانند.",
+  "calendar.coex.orgWriteOffHint":
+    "ثبت در تقویم خارجی برای سازمان غیرفعال است. تا وقتی مدیر آن را فعال کند، رویدادها در Open Workspace می‌مانند.",
   "calendar.coex.password": "گذرواژهٔ برنامه",
   "calendar.coex.pendingMeetings": "هنوز {count, number} جلسه در انتظار است. برای دیدن جزئیات اعلان‌ها را بررسی کنید.",
-  "calendar.coex.privacyNote": "به‌طور پیش‌فرض فقط زمان‌های پر ذخیره می‌شوند. برای ذخیرهٔ جزئیات رویدادها در تقویم خصوصی فضای کاری، همگام‌سازی دوطرفهٔ جلسات را جداگانه فعال کنید.",
+  "calendar.coex.privacyNote":
+    "به‌طور پیش‌فرض فقط زمان‌های پر ذخیره می‌شوند. برای ذخیرهٔ جزئیات رویدادها در تقویم خصوصی فضای کاری، همگام‌سازی دوطرفهٔ جلسات را جداگانه فعال کنید.",
   "calendar.coex.privateMeetings": "همگام‌سازی دوطرفهٔ جزئیات جلسات، مهمانان و پاسخ‌ها با تقویم خصوصی فضای کاری",
   "calendar.coex.provider.caldav": "CalDAV",
   "calendar.coex.provider.google": "Google Calendar",
@@ -377,7 +393,8 @@ export default {
   "calendar.lanes.locate": "نمایش فرد بعدی با تداخل زمانی",
   "calendar.lanes.me": "من · ",
   "calendar.lanes.more": "شرکت‌کنندگان بیشتر",
-  "calendar.lanes.move": "برای انتخاب زمان بکشید. با کلیدهای بالا و پایین جابه‌جا شوید و برای تغییر زمان پایان Shift را نگه دارید.",
+  "calendar.lanes.move":
+    "برای انتخاب زمان بکشید. با کلیدهای بالا و پایین جابه‌جا شوید و برای تغییر زمان پایان Shift را نگه دارید.",
   "calendar.lanes.prior": "شرکت‌کنندگان قبلی",
   "calendar.lanes.reset": "انتخاب {count} دقیقه",
   "calendar.lanes.retry": "بررسی دوبارهٔ زمان‌های آزاد",
@@ -397,7 +414,8 @@ export default {
   "calendar.mail.category.hotel": "هتل",
   "calendar.mail.category.invite": "دعوت",
   "calendar.mail.category.reservation": "رزرو",
-  "calendar.mail.description": "پروازها، اقامت در هتل، رزروها و دعوت‌نامه‌ها را به‌طور خودکار از ایمیل‌هایی که اجازهٔ خواندنشان را دارید اضافه کنید.",
+  "calendar.mail.description":
+    "پروازها، اقامت در هتل، رزروها و دعوت‌نامه‌ها را به‌طور خودکار از ایمیل‌هایی که اجازهٔ خواندنشان را دارید اضافه کنید.",
   "calendar.mail.enableToggle": "افزودن خودکار رویدادها از ایمیل",
   "calendar.mail.importedTotal": "تاکنون {count, number} رویداد از ایمیل وارد شده است",
   "calendar.mail.locked": "مدیر سازمانتان این گزینه را قفل کرده است.",
@@ -406,7 +424,8 @@ export default {
   "calendar.mail.provenance": "از ایمیل اضافه شد: {subject}",
   "calendar.mail.scanning": "در حال اسکن ایمیل…",
   "calendar.mail.scanNow": "اسکن ایمیل اکنون",
-  "calendar.mail.scanSummary": "پیام‌های اسکن‌شده: {scanned}. رویدادهای افزوده‌شده: {created}. رویدادهای موجود در تقویم: {skipped}.",
+  "calendar.mail.scanSummary":
+    "پیام‌های اسکن‌شده: {scanned}. رویدادهای افزوده‌شده: {created}. رویدادهای موجود در تقویم: {skipped}.",
   "calendar.mail.syncedToast": "{count, number} رویداد از ایمیل اضافه شد",
   "calendar.mail.title": "رویدادهای ایمیل",
   "calendar.mainMenu": "منوی اصلی",
@@ -481,7 +500,8 @@ export default {
   "calendar.project.unpin": "بازگرداندن به ردیف رویدادها",
   "calendar.range.duration": "{hours, number} ساعت و {minutes, number} دقیقه",
   "calendar.reminder.custom": "زمان دلخواه",
-  "calendar.reminder.lead": "{minutes, select, 0 {هنگام شروع} 60 {۱ ساعت پیش از شروع} 1440 {۱ روز پیش از شروع} 10080 {۱ هفته پیش از شروع} other {{minutes, number} دقیقه پیش از شروع}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {هنگام شروع} 60 {۱ ساعت پیش از شروع} 1440 {۱ روز پیش از شروع} 10080 {۱ هفته پیش از شروع} other {{minutes, number} دقیقه پیش از شروع}}",
   "calendar.reminder.minutes": "تعداد دقایق پیش از هر نوبت",
   "calendar.reminder.off": "بدون یادآور",
   "calendar.reminder.save": "ذخیرهٔ یادآور من",
@@ -498,7 +518,8 @@ export default {
   "calendar.repeat.yearly": "سالانه",
   "calendar.repeatInterval": "تکرار هر",
   "calendar.repeats": "تکرار",
-  "calendar.repeatUnit": "{count, plural, other {{unit, select, DAILY {روز} WEEKLY {هفته} MONTHLY {ماه} YEARLY {سال} HOURLY {ساعت} other {دقیقه}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, other {{unit, select, DAILY {روز} WEEKLY {هفته} MONTHLY {ماه} YEARLY {سال} HOURLY {ساعت} other {دقیقه}}}}",
   "calendar.resource.addPrompt": "افزودن اتاق یا تجهیزات",
   "calendar.resource.busyTag": "مشغول",
   "calendar.resource.capacity": "تعداد صندلی‌ها: {count}",
@@ -553,7 +574,8 @@ export default {
   "calendar.schedule.days": "{count, number} روز",
   "calendar.schedule.dayUnit": "روز",
   "calendar.schedule.description": "توضیحات",
-  "calendar.schedule.descriptionHint": "یادداشتی دربارهٔ خدماتتان بنویسید. این متن در صفحهٔ رزرو و ایمیل‌های تأیید نمایش داده می‌شود.",
+  "calendar.schedule.descriptionHint":
+    "یادداشتی دربارهٔ خدماتتان بنویسید. این متن در صفحهٔ رزرو و ایمیل‌های تأیید نمایش داده می‌شود.",
   "calendar.schedule.discard": "صرف‌نظر",
   "calendar.schedule.discardQuestion": "تغییرات ذخیره‌نشده کنار گذاشته شوند؟",
   "calendar.schedule.draft": "پیش‌نویس",
@@ -585,7 +607,8 @@ export default {
   "calendar.schedule.link": "درج پیوند",
   "calendar.schedule.linkText": "متن نمایشی",
   "calendar.schedule.loading": "در حال بارگیری صفحه‌های رزرو…",
-  "calendar.schedule.longDescription": "توضیحات را کوتاه‌تر یا قالب‌بندی را ساده‌تر کنید. حداکثر ۸٬۰۰۰ نویسه با احتساب نشانی پیوندها مجاز است.",
+  "calendar.schedule.longDescription":
+    "توضیحات را کوتاه‌تر یا قالب‌بندی را ساده‌تر کنید. حداکثر ۸٬۰۰۰ نویسه با احتساب نشانی پیوندها مجاز است.",
   "calendar.schedule.mail": "ایمیل تأیید",
   "calendar.schedule.meet": "Open Meet",
   "calendar.schedule.meetingHint": "نحوهٔ برگزاری ملاقات را انتخاب کنید.",
@@ -601,7 +624,8 @@ export default {
   "calendar.schedule.pages": "صفحه‌های رزرو",
   "calendar.schedule.phone": "شماره تلفن",
   "calendar.schedule.preview": "پیش‌نمایش هفتگی",
-  "calendar.schedule.previewHint": "ساعت‌های هفتگی و زمان‌های مشغول نمایش داده می‌شوند. محدودیت‌های رزرو در صفحهٔ عمومی اعمال می‌شوند.",
+  "calendar.schedule.previewHint":
+    "ساعت‌های هفتگی و زمان‌های مشغول نمایش داده می‌شوند. محدودیت‌های رزرو در صفحهٔ عمومی اعمال می‌شوند.",
   "calendar.schedule.publish": "انتشار صفحهٔ رزرو",
   "calendar.schedule.published": "منتشر شد",
   "calendar.schedule.question": "پرسش",
@@ -909,5 +933,5 @@ export default {
   "calendar.workloc.thisDay": "فقط این روز",
   "calendar.workloc.title": "محل کار",
   "calendar.workloc.weekdays": "تکرار در",
-  "calendar.workloc.weeklyRepeat": "برنامهٔ هفتگی"
+  "calendar.workloc.weeklyRepeat": "برنامهٔ هفتگی",
 };

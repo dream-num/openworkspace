@@ -29,14 +29,18 @@ export default {
   "mail.services.find": "搜索服务名称或域名",
   "mail.services.allProviders": "全部服务商",
   "mail.services.allStates": "全部状态",
-  "mail.services.totals": "邮件服务 {services, number} · 托管账号 {native, number} · 已连接账号 {connected, number} · 共享邮箱 {shared, number} · 需重新授权 {reconnect, number}",
+  "mail.services.totals":
+    "邮件服务 {services, number} · 托管账号 {native, number} · 已连接账号 {connected, number} · 共享邮箱 {shared, number} · 需重新授权 {reconnect, number}",
   "mail.services.checkMx": "允许外部来信，需核对 MX 和实际投递。",
   "mail.services.sesRegion": "Amazon SES 区域",
   "mail.services.sesApply": "使用 SES 发信地址",
-  "mail.services.sesHint": "先在 SES 验证发信域名并配置 DKIM。使用该区域的 SMTP 凭据，向未验证的收件人发信前请申请生产访问权限。",
-  "mail.services.sesReceive": "使用 Amazon SES Mail Manager 时，将入站端点作为 MX 目标。先设置中继规则，转交到独立的 OWS 收信主机，测试投递成功后再改 DNS。",
+  "mail.services.sesHint":
+    "先在 SES 验证发信域名并配置 DKIM。使用该区域的 SMTP 凭据，向未验证的收件人发信前请申请生产访问权限。",
+  "mail.services.sesReceive":
+    "使用 Amazon SES Mail Manager 时，将入站端点作为 MX 目标。先设置中继规则，转交到独立的 OWS 收信主机，测试投递成功后再改 DNS。",
   "mail.services.cutover": "检查收信服务",
-  "mail.services.cutoverHint": "先用试点邮箱验证收信，保留原 MX 记录以便回退。在域名服务商处切换 DNS 后重新检查，并用外部邮箱验证投递。",
+  "mail.services.cutoverHint":
+    "先用试点邮箱验证收信，保留原 MX 记录以便回退。在域名服务商处切换 DNS 后重新检查，并用外部邮箱验证投递。",
   "mail.services.target": "目标 MX 主机",
   "mail.services.check": "检查当前 MX",
   "mail.services.observed": "当前 MX 记录为 {records}",
@@ -195,7 +199,8 @@ export default {
   "mail.setup.example": "将示例主机换成实际服务地址。按需设置 OWS 邮件服务的环境变量，重启服务并检查日志。",
   "mail.setup.spam": "垃圾邮件评分",
   "mail.setup.virus": "恶意软件检测",
-  "mail.setup.failMode": "Rspamd 不可用时，closed 会返回临时 SMTP 错误，等待对方重试。默认的 open 会跳过这项结果继续投递。",
+  "mail.setup.failMode":
+    "Rspamd 不可用时，closed 会返回临时 SMTP 错误，等待对方重试。默认的 open 会跳过这项结果继续投递。",
   "mail.setup.gatewayHost": "网关提供的 MX 主机",
   "mail.setup.mailHost": "公网收信主机",
   "mail.setup.mxExample": "mx.gateway.example.com",
@@ -206,7 +211,8 @@ export default {
   "mail.setup.directSend": "OWS 直接投递",
   "mail.setup.directSendHint": "请运维人员检查出站 TCP 25 端口、反向 DNS 和发件域名认证。",
   "mail.setup.relay": "使用 SMTP 中继",
-  "mail.setup.relayHelp": "中继代员工发信。即使发件人是员工本人，收件方也可能显示“由服务商代发”。可在发信平台核对域名签名（DKIM）和退信地址（MAIL FROM）。",
+  "mail.setup.relayHelp":
+    "中继代员工发信。即使发件人是员工本人，收件方也可能显示“由服务商代发”。可在发信平台核对域名签名（DKIM）和退信地址（MAIL FROM）。",
   "mail.setup.domainRoute": "同域邮件投递",
   "mail.setup.localDelivery": "投递到 OWS",
   "mail.setup.relayDelivery": "转交 SMTP 中继",
@@ -221,13 +227,16 @@ export default {
   "mail.setup.confirm": "组织默认规则",
   "mail.setup.reviewHint": "确认收信路径已部署，再与外部邮箱互发测试。",
   "mail.setup.dns": "切换收信前核对 DNS",
-  "mail.setup.cutover": "确认投递正常后，再将 MX 指向网关或收信主机。保留现有发件认证记录，并按发信服务商要求合并调整。",
+  "mail.setup.cutover":
+    "确认投递正常后，再将 MX 指向网关或收信主机。保留现有发件认证记录，并按发信服务商要求合并调整。",
   "mail.setup.checkDomain": "检查域名验证与邮件服务",
   "mail.setup.checkHost": "填写 MX 主机",
   "mail.setup.identity": "授权通知发件人",
-  "mail.setup.identityHint": "使用独立 SMTP 中继时，先验证发件地址或域名，并获取连接参数。使用 OWS 邮件服务器时可跳过此步。",
+  "mail.setup.identityHint":
+    "使用独立 SMTP 中继时，先验证发件地址或域名，并获取连接参数。使用 OWS 邮件服务器时可跳过此步。",
   "mail.setup.sender": "选择发件人和发信方式",
-  "mail.setup.senderHint": "在“工作区邮件”中选择 OWS 邮件服务器或独立 SMTP 中继，设置发件人名称和地址。员工邮箱的发信设置保持不变。",
+  "mail.setup.senderHint":
+    "在“工作区邮件”中选择 OWS 邮件服务器或独立 SMTP 中继，设置发件人名称和地址。员工邮箱的发信设置保持不变。",
   "mail.setup.testSender": "测试系统通知",
   "mail.setup.sendTest": "在“工作区邮件”中向自己的地址发送测试邮件，确认收到后回到这里刷新状态。",
   "mail.setup.openSender": "打开工作区邮件",
@@ -258,16 +267,19 @@ export default {
   "mail.admin.domainAdd": "进入「账号 → 网域」，添加域名并复制系统生成的 TXT 记录。",
   "mail.admin.askForDomain": "请有网域管理权限的管理员添加域名，并提供 TXT 记录。",
   "mail.admin.domainVerify": "在 DNS 服务商处添加 TXT 记录。记录生效后，回到网域页面点击验证。",
-  "mail.admin.domainRoute": "在邮件服务器上添加该域名，并按服务商提供的值设置 MX 记录。验证所有权不会自动更改收信路由。",
+  "mail.admin.domainRoute":
+    "在邮件服务器上添加该域名，并按服务商提供的值设置 MX 记录。验证所有权不会自动更改收信路由。",
   "mail.admin.advanced": "连接说明与本地测试",
   "mail.admin.requiresServer": "如需管理组织邮箱，请先接入可用的邮件服务器。",
   "mail.admin.googleGuide": "配置 Google OAuth 客户端并登记下方回调地址。成员随后使用 Google 账号授权。",
   "mail.admin.microsoftGuide": "配置 Microsoft 应用、租户与回调地址。成员随后授权访问邮箱。",
-  "mail.admin.appleGuide": "请同时允许 {imap} 和 {smtp}。成员在邮件应用中选择「其他邮箱（IMAP）」下的 iCloud 邮箱，输入 App 专用密码。",
+  "mail.admin.appleGuide":
+    "请同时允许 {imap} 和 {smtp}。成员在邮件应用中选择「其他邮箱（IMAP）」下的 iCloud 邮箱，输入 App 专用密码。",
   "mail.admin.openAdd": "前往邮件应用绑定我的邮箱",
   "mail.admin.needProvider": "请先允许相应的服务并填好下方接入配置，再由成员绑定邮箱。",
   "mail.admin.tabs.overview": "接入概览",
-  "mail.admin.tabs.overviewHelp": "员工可以在 OWS 中收发已有企业邮箱的邮件，也可以使用由 OWS 托管的邮箱。系统通知单独配置。",
+  "mail.admin.tabs.overviewHelp":
+    "员工可以在 OWS 中收发已有企业邮箱的邮件，也可以使用由 OWS 托管的邮箱。系统通知单独配置。",
   "mail.admin.tabs.domains": "绑定域名",
   "mail.admin.tabs.domainsHelp": "先验证域名所有权，再确认邮件服务器已接入该域名。",
   "mail.admin.tabs.external": "邮件服务",
@@ -296,7 +308,8 @@ export default {
   "mail.import.personalTitle": "导入旧邮件",
   "mail.import.toPersonal": "导入到 {address}",
   "mail.import.personalUnavailable": "组织未允许为此邮箱开始个人导入。",
-  "mail.admin.importScopes": "导入旧邮件时，请在 Google 应用中允许 {google}，或在 Microsoft Entra 中允许委派权限 {microsoft} 和脱机访问。",
+  "mail.admin.importScopes":
+    "导入旧邮件时，请在 Google 应用中允许 {google}，或在 Microsoft Entra 中允许委派权限 {microsoft} 和脱机访问。",
   "mail.import.authorizeAgain": "来源邮箱未授予 IMAP 访问权限。您可以重新授权此次导入。",
   "mail.import.manualToken": "使用已有的 IMAP 访问令牌",
   "mail.import.authorize": "通过 {service} 授权此次导入",
@@ -321,12 +334,17 @@ export default {
   "mail.import.state.awaiting_source": "等待填写专用登录凭据",
   "mail.import.signInFailed": "源邮箱未接受此登录凭据。",
   "mail.import.cutover": "将收件服务切换到此服务器",
-  "mail.import.cutover.sample": "运行导入，在网页邮箱中打开几封样本邮件，核对附件、文件夹和标记。切换收件前先处理失败项。",
+  "mail.import.cutover.sample":
+    "运行导入，在网页邮箱中打开几封样本邮件，核对附件、文件夹和标记。切换收件前先处理失败项。",
   "mail.import.cutover.ttl": "记下当前 MX 的目标主机、优先级和 TTL，在 DNS 服务商处调低 TTL，等待原 TTL 到期。",
-  "mail.import.cutover.preflight": "核对邮件主机名、固定公网 IP、反向 DNS（PTR）、TLS 证书、SPF、DKIM 和 DMARC。测试接收邮件的 25 端口，并测试外发的 25 端口或已配置的认证中继。",
-  "mail.import.cutover.switch": "将域名的 MX 指向已验证的邮件主机，保持旧服务器继续收件。反复选择“再次运行”，直到新增复制数为零且所有失败项都已处理。",
-  "mail.import.cutover.delivery": "从一个独立的外部邮箱发送测试邮件，再从网页邮箱回复。确认双向送达，并核对新旧邮箱的文件夹邮件数和抽样附件。",
-  "mail.import.cutover.end": "确认旧服务器不再收到新邮件且收发正常后，选择“结束导入”以清除工作副本和本次导入专用的凭据。",
+  "mail.import.cutover.preflight":
+    "核对邮件主机名、固定公网 IP、反向 DNS（PTR）、TLS 证书、SPF、DKIM 和 DMARC。测试接收邮件的 25 端口，并测试外发的 25 端口或已配置的认证中继。",
+  "mail.import.cutover.switch":
+    "将域名的 MX 指向已验证的邮件主机，保持旧服务器继续收件。反复选择“再次运行”，直到新增复制数为零且所有失败项都已处理。",
+  "mail.import.cutover.delivery":
+    "从一个独立的外部邮箱发送测试邮件，再从网页邮箱回复。确认双向送达，并核对新旧邮箱的文件夹邮件数和抽样附件。",
+  "mail.import.cutover.end":
+    "确认旧服务器不再收到新邮件且收发正常后，选择“结束导入”以清除工作副本和本次导入专用的凭据。",
   "mail.import.title": "导入邮件",
   "mail.import.hint": "将已连接的 IMAP 邮箱复制到组织邮件服务器上的现有邮箱。",
   "mail.import.source": "来源邮箱",
@@ -369,7 +387,8 @@ export default {
   "mail.import.reason.copy_failed": "复制失败",
 
   "mail.import.wizard.title": "批量邮件迁移（最多 100 个邮箱）",
-  "mail.import.wizard.hint": "一次从网页邮箱或 IMAP 服务器迁移最多 100 个邮箱，保留文件夹结构、支持断点去重并逐邮箱记录错误。",
+  "mail.import.wizard.hint":
+    "一次从网页邮箱或 IMAP 服务器迁移最多 100 个邮箱，保留文件夹结构、支持断点去重并逐邮箱记录错误。",
   "mail.import.wizard.jobName": "迁移任务名称",
   "mail.import.wizard.jobNamePlaceholder": "团队邮件批量迁移",
   "mail.import.wizard.hostPlaceholder": "imap.example.com",
@@ -381,7 +400,8 @@ export default {
   "mail.import.wizard.mappings": "邮箱映射列表",
   "mail.import.wizard.mailboxCount": "{count} / {max} 个邮箱",
   "mail.import.wizard.csvToggle": "上传或粘贴 CSV 邮箱映射",
-  "mail.import.wizard.csvHelp": "每行一个邮箱：sourceAddress,targetAddress[,sourceUser[,password]]，单个任务最多 100 个邮箱。",
+  "mail.import.wizard.csvHelp":
+    "每行一个邮箱：sourceAddress,targetAddress[,sourceUser[,password]]，单个任务最多 100 个邮箱。",
   "mail.import.wizard.csvFile": "CSV 文件",
   "mail.import.wizard.csvPaste": "粘贴 CSV 行",
   "mail.import.wizard.csvApply": "加载 CSV 映射",
@@ -445,7 +465,8 @@ export default {
   "mail.admin.check.outside": "拒绝发往其他域的邮件",
   "mail.admin.startTest": "启动本地测试",
   "mail.admin.startTestHint": "在本机为演示域 openworkspace.test 提供邮件，含 Alice 和 Bob。不会连接互联网。",
-  "mail.admin.startTestThen": "在运行工作区的机器的终端中执行此命令，然后重新启动工作区。再次执行会保留已有的账号和邮件。",
+  "mail.admin.startTestThen":
+    "在运行工作区的机器的终端中执行此命令，然后重新启动工作区。再次执行会保留已有的账号和邮件。",
   "mail.admin.checkAgain": "重新检查",
   "mail.admin.connect": "连接现有的邮件服务器",
   "mail.admin.connectHint": "组织已在运行的实例，通过 HTTPS 访问。",
@@ -474,7 +495,8 @@ export default {
   "mail.admin.senderAccount": "服务账号",
   "mail.admin.chooseSender": "选择服务账号",
   "mail.admin.senderAddress": "专用发件地址",
-  "mail.admin.peopleHint": "谁在邮件服务器上拥有哪个邮箱。成员在网页邮件中把它作为自己的邮箱打开，并通过它访问共享邮箱。",
+  "mail.admin.peopleHint":
+    "谁在邮件服务器上拥有哪个邮箱。成员在网页邮件中把它作为自己的邮箱打开，并通过它访问共享邮箱。",
   "mail.admin.person": "成员",
   "mail.admin.mailbox": "邮箱",
   "mail.admin.choosePerson": "选择成员",
@@ -638,7 +660,8 @@ export default {
   "mail.compose.saveClose": "保存并关闭",
   "mail.compose.from": "发件人",
   "mail.compose.invalidRecipient": "请补全或更正邮箱地址 {address}。",
-  "mail.compose.localTestWarning": "当前测试邮箱仅支持在 openworkspace.test 域内收发。外部地址（{addresses}）会被拒收，如需发往外部邮箱，请连接正式邮件服务器、在管理后台配置外发 SMTP 网关，或从右上角添加个人邮箱。",
+  "mail.compose.localTestWarning":
+    "当前测试邮箱仅支持在 openworkspace.test 域内收发。外部地址（{addresses}）会被拒收，如需发往外部邮箱，请连接正式邮件服务器、在管理后台配置外发 SMTP 网关，或从右上角添加个人邮箱。",
   "mail.compose.to": "收件人",
   "mail.compose.cc": "抄送",
   "mail.compose.bcc": "密送",
@@ -754,7 +777,8 @@ export default {
   "mail.add.sharedAddress": "共享邮箱",
   "mail.add.open": "打开",
   "mail.add.delegated": "在 Gmail 中委托给你的邮箱",
-  "mail.add.delegatedHint": "由 Gmail 判断邮箱所有者是否已将其委托给你且你已接受。你可以按 Gmail 对代理人的允许阅读、发送和删除邮件；你发送的邮件会显示你为发件人。",
+  "mail.add.delegatedHint":
+    "由 Gmail 判断邮箱所有者是否已将其委托给你且你已接受。你可以按 Gmail 对代理人的允许阅读、发送和删除邮件；你发送的邮件会显示你为发件人。",
   "mail.add.delegatedAddress": "被委托的邮箱",
   "mail.add.found": "你可以打开的共享邮箱",
   "mail.add.finding": "正在查找共享邮箱…",
@@ -783,7 +807,8 @@ export default {
   "mail.brand.awsSes": "Amazon SES",
   "mail.add.signIn": "登录",
   "mail.admin.connected.title": "成员连接的邮箱",
-  "mail.admin.connected.hint": "成员在 Gmail、Microsoft 365 或可通过 IMAP 和 SMTP 访问的服务器上已有的邮箱。请在下方设置中配置组织的应用和允许的服务器。",
+  "mail.admin.connected.hint":
+    "成员在 Gmail、Microsoft 365 或可通过 IMAP 和 SMTP 访问的服务器上已有的邮箱。请在下方设置中配置组织的应用和允许的服务器。",
   "mail.admin.redirectUri": "需在 Google 和 Microsoft 注册的重定向 URI：",
   "mail.admin.region": "邮件存放于{region}",
   "mail.admin.providers": "成员可以连接邮箱的服务",
@@ -845,7 +870,8 @@ export default {
   "mail.compose.outside": "{addresses} 不在您的组织内：适用组织对外共享的规则。",
   "mail.compose.shareInDrive": "在云端硬盘中共享",
   "mail.admin.delivery.title": "投递",
-  "mail.admin.delivery.hint": "从组织邮件服务器发出的邮件对每位收件人的投递结果。搜索会记入审计日志；不保留主题或正文。",
+  "mail.admin.delivery.hint":
+    "从组织邮件服务器发出的邮件对每位收件人的投递结果。搜索会记入审计日志；不保留主题或正文。",
   "mail.admin.delivery.search": "查找已发送邮件",
   "mail.admin.delivery.from": "发件人",
   "mail.admin.delivery.recipient": "收件人",
@@ -990,7 +1016,8 @@ export default {
   "mail.routing.paused": "暂停",
   "mail.routing.pauseHint": "暂停后，外部不能向该地址发信，成员也不能以群组身份发信。内部群组讨论保持不变。",
   "mail.routing.guide": "如何选择范围或请秘书帮忙",
-  "mail.routing.guideScope": "让客户联系团队，选「群组邮箱」。调整个人邮箱，选「群组成员」「部门」或「个人」。保存前请核对下方的最终权限。",
+  "mail.routing.guideScope":
+    "让客户联系团队，选「群组邮箱」。调整个人邮箱，选「群组成员」「部门」或「个人」。保存前请核对下方的最终权限。",
   "mail.routing.examples": "常见配置",
   "mail.routing.partnerTitle": "只接收合作方的外部来信",
   "mail.routing.partnerHelp": "启用群组邮箱，将“允许来信”设为“指定域名”，填入合作方的完整域名。",
@@ -999,7 +1026,8 @@ export default {
   "mail.routing.accessTitle": "排查某位成员无法代发的原因",
   "mail.routing.accessHelp": "展开“查看成员权限”，检查角色和邮箱。将应用范围切换到“个人”，可查看外发限制来自哪条规则。",
   "mail.routing.guideAgent": "私聊秘书时，可以先请它查看当前范围。秘书使用你的账号权限。复制后不会自动发送。",
-  "mail.routing.request": "@admin-group-mail 请检查{scope}（{target}）的外部邮件权限，说明谁可以收发、回复会发给谁、规则来自哪里。先列出建议，暂不改设置，也不要发送邮件。",
+  "mail.routing.request":
+    "@admin-group-mail 请检查{scope}（{target}）的外部邮件权限，说明谁可以收发、回复会发给谁、规则来自哪里。先列出建议，暂不改设置，也不要发送邮件。",
   "mail.routing.copy": "复制给秘书的请求",
   "mail.routing.copied": "已复制请求",
   "mail.routing.copyFailed": "请选中上方请求并手动复制。",
@@ -1081,7 +1109,8 @@ export default {
   "mail.routing.noCopies": "不接收副本",
   "mail.routing.externalSender": "内部及外部",
   "mail.routing.noIdentity": "不可用",
-  "mail.routing.partial": "已显示 {shown, number} 人，共 {total, number} 人。要核对其他成员的权限，请将应用范围切换至“个人”。",
+  "mail.routing.partial":
+    "已显示 {shown, number} 人，共 {total, number} 人。要核对其他成员的权限，请将应用范围切换至“个人”。",
   "mail.routing.inactive": "暂未启用外部投递",
   "mail.routing.replyGroup": "回复群组",
   "mail.routing.replySender": "回复发件人",
@@ -1101,7 +1130,8 @@ export default {
   "mail.admin.access.allowPop": "允许外部 POP3 客户端",
   "mail.admin.access.ports": "默认端口：IMAP {imapPort}（TLS）、POP3 {popPort}（TLS）、SMTP {smtpPort}（STARTTLS）。",
   "mail.admin.security.title": "垃圾邮件、恶意软件、附件限制与法律声明",
-  "mail.admin.security.hint": "配置垃圾邮件过滤、感染附件拦截、附件大小上限（默认外发 25 MB、接收 50 MB）以及自动附加到每封外发邮件的强制法律声明。",
+  "mail.admin.security.hint":
+    "配置垃圾邮件过滤、感染附件拦截、附件大小上限（默认外发 25 MB、接收 50 MB）以及自动附加到每封外发邮件的强制法律声明。",
   "mail.admin.security.spamFilter": "启用垃圾邮件过滤",
   "mail.admin.security.virusScan": "拦截受感染邮件与恶意特征",
   "mail.admin.security.blockExecutables": "拦截可执行附件（.exe、.bat、.vbs）",
@@ -1267,7 +1297,8 @@ export default {
   "mail.admin.deliverability.copy": "复制",
   "mail.admin.deliverability.copied": "已复制",
   "mail.admin.deliverability.testSendTitle": "外发诊断测试",
-  "mail.admin.deliverability.testSendHint": "通过组织邮件服务器或外发网关发送一封诊断测试邮件，以验证投递链路并检查邮件头认证结果。",
+  "mail.admin.deliverability.testSendHint":
+    "通过组织邮件服务器或外发网关发送一封诊断测试邮件，以验证投递链路并检查邮件头认证结果。",
   "mail.admin.deliverability.testTo": "收件人地址",
   "mail.admin.deliverability.testToPlaceholder": "verify@example.com",
   "mail.admin.deliverability.testFrom": "发件人地址（可选）",
@@ -1323,7 +1354,8 @@ export default {
   "mail.desk.drafted": "回复拟好了，改一改就能发",
   "mail.desk.sample.offer": "关于报价的两点确认",
   "mail.desk.sample.offerFrom": "Globex 采购部",
-  "mail.desk.sample.offerText": "你好，报价收到了，整体没有问题，还有两点想确认。\n付款分两期，还是验收后一次付清？交付日期能不能定在 2 月 20 日？\n请在周一前回复，我们好走内部审批。",
+  "mail.desk.sample.offerText":
+    "你好，报价收到了，整体没有问题，还有两点想确认。\n付款分两期，还是验收后一次付清？交付日期能不能定在 2 月 20 日？\n请在周一前回复，我们好走内部审批。",
   "mail.desk.sample.expenses": "12 月报销截止提醒",
   "mail.desk.sample.expensesFrom": "财务",
   "mail.desk.sample.expensesText": "12 月的报销请在 28 号前提交。",

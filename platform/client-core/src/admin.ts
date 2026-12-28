@@ -1,14 +1,25 @@
-import { mayOpenAdminPage, type AdminGrants } from "./admin-access";
-import { createContext, useContext, useEffect, useLayoutEffect, useState, type ComponentType, type ReactNode } from "react";
 import type { AdminPrivilegeId } from "@open-workspace/core/admin-privileges";
 import type { AdminRoleAssignment } from "@open-workspace/core/admin-roles";
 import type { AdminScope } from "@open-workspace/core/departments";
 import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
-import { platformSteps, type SetupStepView } from "@open-workspace/core/setup";
+import { platformSteps } from "@open-workspace/core/setup";
+import type { SetupStepView } from "@open-workspace/core/setup";
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from "react";
+import type { ComponentType, ReactNode } from "react";
+import { mayOpenAdminPage } from "./admin-access";
+import type { AdminGrants } from "./admin-access";
 import { callCapability } from "./capabilities";
 
 export { useAdminList } from "./admin-list";
-export { administersOrganization, adminPanels, holdsPrivilege, holdsPrivilegeSomewhere, isSuperAdministrator, mayOpenAdminPage, type AdminGrants } from "./admin-access";
+export {
+  administersOrganization,
+  adminPanels,
+  holdsPrivilege,
+  holdsPrivilegeSomewhere,
+  isSuperAdministrator,
+  mayOpenAdminPage,
+  type AdminGrants,
+} from "./admin-access";
 
 /*
  * What modules add to the Admin console (ADM-02). The console is laid out as Google's: Home, then Directory, Devices,
@@ -20,11 +31,35 @@ export { administersOrganization, adminPanels, holdsPrivilege, holdsPrivilegeSom
  * Every module's settings are pages too, under Apps, drawn by the console from their definitions.
  */
 
-export type AdminSection = "directory" | "devices" | "apps" | "connections" | "security" | "reporting" | "billing" | "account";
-export const adminSections: readonly AdminSection[] = ["directory", "devices", "apps", "connections", "security", "reporting", "billing", "account"];
+export type AdminSection =
+  | "directory"
+  | "devices"
+  | "apps"
+  | "connections"
+  | "security"
+  | "reporting"
+  | "billing"
+  | "account";
+export const adminSections: readonly AdminSection[] = [
+  "directory",
+  "devices",
+  "apps",
+  "connections",
+  "security",
+  "reporting",
+  "billing",
+  "account",
+];
 
 /** What an Admin page is given: the address after `#/admin/p/<id>`, if any. */
-export interface AdminPageProps { route: string; panel?: string; settingsRevision?: number; settings?: ReactNode; delegatedScopes?: AdminScope[]; roleAssignments?: AdminRoleAssignment[] }
+export interface AdminPageProps {
+  route: string;
+  panel?: string;
+  settingsRevision?: number;
+  settings?: ReactNode;
+  delegatedScopes?: AdminScope[];
+  roleAssignments?: AdminRoleAssignment[];
+}
 
 /** In-memory editor state is scoped to the mounted console, never to the browser or module singleton. */
 export const AdminPageMemory = createContext<Map<symbol, unknown> | undefined>(undefined);
@@ -33,15 +68,22 @@ export function adminDraft<T>(initial: T) {
   const key = Symbol();
   return function useAdminDraft() {
     const memory = useContext(AdminPageMemory);
-    const [value, setValue] = useState<T>(() => memory?.has(key) ? memory.get(key) as T : initial);
-    useLayoutEffect(() => { memory?.set(key, value); }, [memory, value]);
+    const [value, setValue] = useState<T>(() => (memory?.has(key) ? (memory.get(key) as T) : initial));
+    useLayoutEffect(() => {
+      memory?.set(key, value);
+    }, [memory, value]);
     return [value, setValue] as const;
   };
 }
 
 /** Resolves the signed-in member's active delegated department admin scopes and BP57 admin role assignments. */
 export function useDelegatedAdminScopes(identity?: string, route = "") {
-  const [result, setResult] = useState<{ identity: string; route: string; scopes: AdminScope[]; roleAssignments: AdminRoleAssignment[] }>();
+  const [result, setResult] = useState<{
+    identity: string;
+    route: string;
+    scopes: AdminScope[];
+    roleAssignments: AdminRoleAssignment[];
+  }>();
   useEffect(() => {
     if (!identity) return;
     let current = true;
@@ -49,15 +91,24 @@ export function useDelegatedAdminScopes(identity?: string, route = "") {
     const read = () => {
       const pass = ++version;
       void Promise.all([
-        callCapability<{ scopes: AdminScope[] }>("organization.adminscope.list", { mine: true }).then((a) => a.scopes ?? [], () => [] as AdminScope[]),
-        callCapability<{ assignments: AdminRoleAssignment[] }>("admin.role.assignment.list", { mine: true }).then((a) => a.assignments ?? [], () => [] as AdminRoleAssignment[]),
+        callCapability<{ scopes: AdminScope[] }>("organization.adminscope.list", { mine: true }).then(
+          (a) => a.scopes ?? [],
+          () => [] as AdminScope[],
+        ),
+        callCapability<{ assignments: AdminRoleAssignment[] }>("admin.role.assignment.list", { mine: true }).then(
+          (a) => a.assignments ?? [],
+          () => [] as AdminRoleAssignment[],
+        ),
       ]).then(([scopes, roleAssignments]) => {
         if (current && pass === version) setResult({ identity, route, scopes, roleAssignments });
       });
     };
     read();
     window.addEventListener("focus", read);
-    return () => { current = false; window.removeEventListener("focus", read); };
+    return () => {
+      current = false;
+      window.removeEventListener("focus", read);
+    };
   }, [identity, route]);
   return result?.identity === identity && result?.route === route ? result : undefined;
 }
@@ -66,7 +117,9 @@ export function useDelegatedAdminScopes(identity?: string, route = "") {
 export const AdminGrantsContext = createContext<AdminGrants | undefined>(undefined);
 export const useAdminGrants = () => useContext(AdminGrantsContext);
 
-export type AdminPrivileges = "any" | { organization?: readonly AdminPrivilegeId[]; department?: readonly AdminPrivilegeId[] };
+export type AdminPrivileges =
+  | "any"
+  | { organization?: readonly AdminPrivilegeId[]; department?: readonly AdminPrivilegeId[] };
 
 export interface AdminPage {
   /** `<module>.<page>`, such as organization.users. The page's address is `#/admin/p/<id>`. */
@@ -101,7 +154,9 @@ export interface AdminPage {
   panels?: {
     title: string;
     items: readonly {
-      id: string; label: string; help: string;
+      id: string;
+      label: string;
+      help: string;
       /** Who sees this panel, read as the page's own `privileges`. Without it, whoever opens the page. */
       privileges?: AdminPrivileges;
       /** Optional picker for mutually independent groups of credentials. Ungrouped settings stay visible. */
@@ -148,7 +203,8 @@ export interface SetupStepPage {
 }
 
 /** The set-up's step pages every installed module draws, by step id. */
-export const setupStepPages = () => new Map(installed.flatMap((page) => page.setup ?? []).map((entry) => [entry.step, entry.Step]));
+export const setupStepPages = () =>
+  new Map(installed.flatMap((page) => page.setup ?? []).map((entry) => [entry.step, entry.Step]));
 
 let installed: AdminPage[] = [];
 
@@ -157,7 +213,8 @@ export function installAdminPages(pages: AdminPage[]) {
   const ids = new Set<string>();
   for (const page of pages) {
     if (ids.has(page.id)) throw new Error(`Two Admin pages have the id ${page.id}.`);
-    if (!adminSections.includes(page.section)) throw new Error(`The Admin page ${page.id} names the section ${page.section}, which the console does not have.`);
+    if (!adminSections.includes(page.section))
+      throw new Error(`The Admin page ${page.id} names the section ${page.section}, which the console does not have.`);
     ids.add(page.id);
   }
   installed = [...pages];
@@ -168,5 +225,9 @@ export const adminPages = () => installed;
 /** Keep cross-links to organization settings in sync with the target page's grants. */
 export function useOrganizationAdminLink(href: `#/admin/p/${string}`) {
   const grants = useAdminGrants();
-  return adminPages().some(page => `#/admin/p/${page.id}` === href && !page.deployment && (!grants || mayOpenAdminPage(page, grants))) ? href : undefined;
+  return adminPages().some(
+    (page) => `#/admin/p/${page.id}` === href && !page.deployment && (!grants || mayOpenAdminPage(page, grants)),
+  )
+    ? href
+    : undefined;
 }

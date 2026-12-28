@@ -1,7 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
-import type { IconComponent } from "./symbol";
-import { translate, translateText, type Locale } from "../i18n";
+import { translate, translateText } from "../i18n";
+import type { Locale } from "../i18n";
 import { filesPlace } from "../storage";
+import type { IconComponent } from "./symbol";
 
 /**
  * Why an entry that exists in the reference product cannot run here:
@@ -19,7 +20,21 @@ import { filesPlace } from "../storage";
  * - `agent`: the page works for an app, as a browser agent's page does, and the action is the person's own.
  * - `selection`: the action applies only when a matching element (such as a table) is selected.
  */
-export type UnavailableReason = "plugin" | "server" | "offline" | "files" | "planned" | "unsupported" | "pages" | "pageless" | "local" | "kept" | "access" | "organization" | "agent" | "selection";
+export type UnavailableReason =
+  | "plugin"
+  | "server"
+  | "offline"
+  | "files"
+  | "planned"
+  | "unsupported"
+  | "pages"
+  | "pageless"
+  | "local"
+  | "kept"
+  | "access"
+  | "organization"
+  | "agent"
+  | "selection";
 
 export interface MenuAction<C> {
   id: string;
@@ -101,7 +116,9 @@ const reasons: Record<UnavailableReason, string> = {
 export function entryLabel<C>(namespace: string, entry: MenuAction<C>, locale: Locale, context: C): string {
   const variant = entry.labelFor?.(context);
   if (entry.literal) return variant?.label ?? entry.label;
-  return variant ? translateText(`${namespace}.menu.${entry.id}.${variant.key}`, variant.label, locale) : translateText(`${namespace}.menu.${entry.id}`, entry.label, locale);
+  return variant
+    ? translateText(`${namespace}.menu.${entry.id}.${variant.key}`, variant.label, locale)
+    : translateText(`${namespace}.menu.${entry.id}`, entry.label, locale);
 }
 
 /**
@@ -115,7 +132,12 @@ export function menuTexts<C>(namespace: string, groups: MenuGroup<C>[], context:
     for (const entry of entries) {
       if (entry === "separator") continue;
       const variant = entry.labelFor?.(context);
-      if (!entry.literal) found.push(variant ? [`${namespace}.menu.${entry.id}.${variant.key}`, variant.label] : [`${namespace}.menu.${entry.id}`, entry.label]);
+      if (!entry.literal)
+        found.push(
+          variant
+            ? [`${namespace}.menu.${entry.id}.${variant.key}`, variant.label]
+            : [`${namespace}.menu.${entry.id}`, entry.label],
+        );
       if (entry.children) walk(entry.children);
     }
   };
@@ -127,7 +149,8 @@ export function menuTexts<C>(namespace: string, groups: MenuGroup<C>[], context:
 }
 
 /** The label of a menu group, such as "File", under `<namespace>.menu.<group id>`. */
-export const groupLabel = <C>(namespace: string, group: MenuGroup<C>, locale: Locale) => translateText(`${namespace}.menu.${group.id}`, group.label, locale);
+export const groupLabel = <C>(namespace: string, group: MenuGroup<C>, locale: Locale) =>
+  translateText(`${namespace}.menu.${group.id}`, group.label, locale);
 
 export function reasonFor(reason: UnavailableReason, locale: Locale) {
   // What "offline" means depends on where the files are kept, which the storage knows.
@@ -144,6 +167,8 @@ const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
 /** "Mod+Z" becomes "⌘Z" on macOS and "Ctrl+Z" elsewhere, matching how Google prints shortcuts. */
 export function shortcutText(shortcut: string) {
-  const keys = shortcut.split("+").map((key) => key === "Mod" ? (isMac ? "⌘" : "Ctrl") : key === "Alt" && isMac ? "Option" : key);
+  const keys = shortcut
+    .split("+")
+    .map((key) => (key === "Mod" ? (isMac ? "⌘" : "Ctrl") : key === "Alt" && isMac ? "Option" : key));
   return isMac && keys.length === 2 && keys[0] === "⌘" ? keys.join("") : keys.join("+");
 }

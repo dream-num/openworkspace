@@ -31,7 +31,10 @@
       "fieldConfig": {
         "defaults": {
           "mappings": [
-            { "options": { "0": { "color": "red", "text": "Not Ready" }, "1": { "color": "green", "text": "Ready" } }, "type": "value" }
+            {
+              "options": { "0": { "color": "red", "text": "Not Ready" }, "1": { "color": "green", "text": "Ready" } },
+              "type": "value"
+            }
           ]
         },
         "overrides": []
@@ -40,16 +43,17 @@
       "id": 2,
       "title": "Server Ready",
       "type": "stat",
-      "targets": [
-        { "expr": "workspace_ready", "refId": "A" }
-      ]
+      "targets": [{ "expr": "workspace_ready", "refId": "A" }]
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
       "fieldConfig": {
         "defaults": {
           "mappings": [
-            { "options": { "0": { "color": "red", "text": "Down" }, "1": { "color": "green", "text": "Up" } }, "type": "value" }
+            {
+              "options": { "0": { "color": "red", "text": "Down" }, "1": { "color": "green", "text": "Up" } },
+              "type": "value"
+            }
           ]
         },
         "overrides": []
@@ -58,16 +62,17 @@
       "id": 3,
       "title": "Database",
       "type": "stat",
-      "targets": [
-        { "expr": "workspace_database_up", "refId": "A" }
-      ]
+      "targets": [{ "expr": "workspace_database_up", "refId": "A" }]
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
       "fieldConfig": {
         "defaults": {
           "mappings": [
-            { "options": { "0": { "color": "red", "text": "Down" }, "1": { "color": "green", "text": "Up" } }, "type": "value" }
+            {
+              "options": { "0": { "color": "red", "text": "Down" }, "1": { "color": "green", "text": "Up" } },
+              "type": "value"
+            }
           ]
         },
         "overrides": []
@@ -76,16 +81,17 @@
       "id": 4,
       "title": "File Storage",
       "type": "stat",
-      "targets": [
-        { "expr": "workspace_storage_up", "refId": "A" }
-      ]
+      "targets": [{ "expr": "workspace_storage_up", "refId": "A" }]
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
       "fieldConfig": {
         "defaults": {
           "mappings": [
-            { "options": { "0": { "color": "red", "text": "Down" }, "1": { "color": "green", "text": "Up" } }, "type": "value" }
+            {
+              "options": { "0": { "color": "red", "text": "Down" }, "1": { "color": "green", "text": "Up" } },
+              "type": "value"
+            }
           ]
         },
         "overrides": []
@@ -94,9 +100,7 @@
       "id": 5,
       "title": "Event Bus",
       "type": "stat",
-      "targets": [
-        { "expr": "workspace_bus_up", "refId": "A" }
-      ]
+      "targets": [{ "expr": "workspace_bus_up", "refId": "A" }]
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
@@ -108,9 +112,7 @@
       "id": 6,
       "title": "Disk Usage",
       "type": "stat",
-      "targets": [
-        { "expr": "workspace_storage_disk_usage_ratio", "refId": "A" }
-      ]
+      "targets": [{ "expr": "workspace_storage_disk_usage_ratio", "refId": "A" }]
     },
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
@@ -122,9 +124,7 @@
       "id": 7,
       "title": "Min TLS Cert Days Left",
       "type": "stat",
-      "targets": [
-        { "expr": "min(workspace_tls_certificate_expiry_seconds) / 86400", "refId": "A" }
-      ]
+      "targets": [{ "expr": "min(workspace_tls_certificate_expiry_seconds) / 86400", "refId": "A" }]
     },
     {
       "collapsed": false,

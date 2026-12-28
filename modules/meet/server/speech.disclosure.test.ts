@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import { withAppointment } from "@open-workspace/server-core/agent-delegations";
+import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import type { CallAgents } from "@open-workspace/server-core/call-agents";
 import type { ModelService } from "@open-workspace/server-core/models";
 import { speechCapabilities } from "./speech.ts";
@@ -114,7 +114,12 @@ test("BP65 Scenario 2: Meet voice agent self-announces as AI on first speech onl
     disclosure: () => disclosure,
     async inForce() {
       return {
-        row: { workspace: "default", call: "call-1", delegation: "del-1", settings: { voice: "alloy", language: "en-US" } } as never,
+        row: {
+          workspace: "default",
+          call: "call-1",
+          delegation: "del-1",
+          settings: { voice: "alloy", language: "en-US" },
+        } as never,
         delegation: delegation as never,
         meeting: undefined,
       };
@@ -162,7 +167,10 @@ test("BP65 Scenario 2: Meet voice agent self-announces as AI on first speech onl
 
   // Explicit self-introduction prefix at the start of turn 1 does not double-announce.
   forgetCall("default", "call-1");
-  const fourth = (await say.run({ call: "call-1", text: "Hello, I am Ada's Assistant, an AI assistant in this meeting. Ready to begin." }, ctx)) as {
+  const fourth = (await say.run(
+    { call: "call-1", text: "Hello, I am Ada's Assistant, an AI assistant in this meeting. Ready to begin." },
+    ctx,
+  )) as {
     announced?: boolean;
     spokenText?: string;
   };
@@ -171,10 +179,13 @@ test("BP65 Scenario 2: Meet voice agent self-announces as AI on first speech onl
   assert.equal(spokenInputs[4], "Let's begin.");
   assert.equal(recordedDisclosures.length, 3);
 
-  const host = withAppointment({
-    ...ctx,
-    actor: { ...ctx.actor, agent: { id: delegation.agent.id, name: "Mochi", onItsOwn: true } },
-  }, { id: delegation.id });
+  const host = withAppointment(
+    {
+      ...ctx,
+      actor: { ...ctx.actor, agent: { id: delegation.agent.id, name: "Mochi", onItsOwn: true } },
+    },
+    { id: delegation.id },
+  );
   delegation.agent.name = "Mochi";
   forgetCall("default", "call-1");
   playedMs = 0;

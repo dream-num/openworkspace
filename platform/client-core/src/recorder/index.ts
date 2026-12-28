@@ -12,7 +12,10 @@ import { withWebmDuration } from "./webm.ts";
  * then shows no length and cannot seek.
  */
 
-export interface RecordingType { mimeType: string; extension: "mp4" | "webm" }
+export interface RecordingType {
+  mimeType: string;
+  extension: "mp4" | "webm";
+}
 
 export const RECORDING_TYPES: readonly RecordingType[] = [
   { mimeType: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", extension: "mp4" },
@@ -38,9 +41,18 @@ export function recordingType(): RecordingType | undefined {
 export const canRecord = () => Boolean(recordingType());
 
 /** Bits a second: enough for a face at 720p and for text on a screen at 1080p to stay readable. */
-export const CAMERA_BITS = 1_500_000, SCREEN_BITS = 2_500_000, SOUND_BITS = 96_000;
+export const CAMERA_BITS = 1_500_000,
+  SCREEN_BITS = 2_500_000,
+  SOUND_BITS = 96_000;
 
-export interface Recording { blob: Blob; mediaType: string; extension: "mp4" | "webm"; seconds: number; width: number; height: number }
+export interface Recording {
+  blob: Blob;
+  mediaType: string;
+  extension: "mp4" | "webm";
+  seconds: number;
+  width: number;
+  height: number;
+}
 export type RecordingEnd = "stopped" | "limit" | "ended";
 
 export interface RecordingOptions {
@@ -82,10 +94,16 @@ function openRecorder(Recorder: RecorderClass, stream: MediaStream, videoBitsPer
   for (const type of RECORDING_TYPES) {
     if (!Recorder.isTypeSupported(type.mimeType)) continue;
     try {
-      const recorder = new Recorder(stream, { mimeType: type.mimeType, videoBitsPerSecond, audioBitsPerSecond: SOUND_BITS });
+      const recorder = new Recorder(stream, {
+        mimeType: type.mimeType,
+        videoBitsPerSecond,
+        audioBitsPerSecond: SOUND_BITS,
+      });
       recorder.start(1000);
       return { recorder, type };
-    } catch { /* Try the next supported format before giving up the stream. */ }
+    } catch {
+      /* Try the next supported format before giving up the stream. */
+    }
   }
 }
 
@@ -94,15 +112,29 @@ function openRecorder(Recorder: RecorderClass, stream: MediaStream, videoBitsPer
  * are stopped when the recording ends, however it ends: a recording never leaves a camera, a microphone or a shared
  * screen on behind it.
  */
-export function startRecording(picture: MediaStream, sounds: MediaStream[], options: RecordingOptions): ActiveRecording {
+export function startRecording(
+  picture: MediaStream,
+  sounds: MediaStream[],
+  options: RecordingOptions,
+): ActiveRecording {
   const Recorder = recorderClass();
   const streams = [picture, ...sounds];
-  const release = () => { for (const stream of streams) for (const track of stream.getTracks()) track.stop(); };
+  const release = () => {
+    for (const stream of streams) for (const track of stream.getTracks()) track.stop();
+  };
   let mixer: AudioContext | undefined;
   function failed(): ActiveRecording {
     release();
     void mixer?.close().catch(() => {});
-    return { pause() {}, resume() {}, paused: () => false, seconds: () => 0, stop: async () => undefined, discard() {}, done: Promise.resolve(undefined) };
+    return {
+      pause() {},
+      resume() {},
+      paused: () => false,
+      seconds: () => 0,
+      stop: async () => undefined,
+      discard() {},
+      done: Promise.resolve(undefined),
+    };
   }
 
   const [video] = picture.getVideoTracks();
@@ -126,10 +158,17 @@ export function startRecording(picture: MediaStream, sounds: MediaStream[], opti
   if (!opened) return failed();
   const { recorder, type } = opened;
   const chunks: Blob[] = [];
-  let ran = 0, since = performance.now(), paused = false, kept = true, ended = false, reason: RecordingEnd = "stopped";
+  let ran = 0,
+    since = performance.now(),
+    paused = false,
+    kept = true,
+    ended = false,
+    reason: RecordingEnd = "stopped";
   const milliseconds = () => ran + (paused || ended ? 0 : performance.now() - since);
   let settle!: (recording: Recording | undefined) => void;
-  const done = new Promise<Recording | undefined>((resolve) => { settle = resolve; });
+  const done = new Promise<Recording | undefined>((resolve) => {
+    settle = resolve;
+  });
 
   const timer = setInterval(() => {
     const seconds = milliseconds() / 1000;
@@ -153,32 +192,66 @@ export function startRecording(picture: MediaStream, sounds: MediaStream[], opti
     release();
     void mixer?.close().catch(() => {});
     try {
-      settle(kept && chunks.length ? {
-        blob: await finished(chunks, type, recorder.mimeType || type.mimeType, ran),
-        mediaType: (recorder.mimeType || type.mimeType).split(";")[0]!, extension: type.extension,
-        seconds: Math.max(1, Math.round(ran / 1000)), width: settings?.width ?? 0, height: settings?.height ?? 0,
-      } : undefined);
+      settle(
+        kept && chunks.length
+          ? {
+              blob: await finished(chunks, type, recorder.mimeType || type.mimeType, ran),
+              mediaType: (recorder.mimeType || type.mimeType).split(";")[0]!,
+              extension: type.extension,
+              seconds: Math.max(1, Math.round(ran / 1000)),
+              width: settings?.width ?? 0,
+              height: settings?.height ?? 0,
+            }
+          : undefined,
+      );
     } catch {
       settle(undefined);
     }
     if (kept) options.onEnd?.(reason);
   }
 
-  recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
-  recorder.onstop = () => { end("ended"); void close(); };
-  recorder.onerror = () => { kept = false; end("stopped"); };
+  recorder.ondataavailable = (event) => {
+    if (event.data.size) chunks.push(event.data);
+  };
+  recorder.onstop = () => {
+    end("ended");
+    void close();
+  };
+  recorder.onerror = () => {
+    kept = false;
+    end("stopped");
+  };
   // The browser's own "Stop sharing", an unplugged camera or a closed window ends what is captured: so does this.
   video.addEventListener("ended", () => end("ended"));
 
   return {
-    pause() { if (!paused && !ended) { ran = milliseconds(); paused = true; recorder.pause(); } },
-    resume() { if (paused && !ended) { paused = false; since = performance.now(); recorder.resume(); } },
+    pause() {
+      if (!paused && !ended) {
+        ran = milliseconds();
+        paused = true;
+        recorder.pause();
+      }
+    },
+    resume() {
+      if (paused && !ended) {
+        paused = false;
+        since = performance.now();
+        recorder.resume();
+      }
+    },
     paused: () => paused,
     seconds: () => milliseconds() / 1000,
-    stop() { end("stopped"); return done; },
+    stop() {
+      end("stopped");
+      return done;
+    },
     // Nothing is kept, so nothing waits for the recorder's last piece: what was captured is let go in this very call,
     // and the browser's "sharing your screen" goes with it.
-    discard() { kept = false; release(); end("stopped"); },
+    discard() {
+      kept = false;
+      release();
+      end("stopped");
+    },
     done,
   };
 }

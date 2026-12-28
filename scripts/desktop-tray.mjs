@@ -11,7 +11,10 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const to = fileURLToPath(new URL("../apps/desktop/computer/tray/", import.meta.url));
-const symbols = join(dirname(createRequire(import.meta.url).resolve("@material-symbols/svg-400/package.json")), "outlined");
+const symbols = join(
+  dirname(createRequire(import.meta.url).resolve("@material-symbols/svg-400/package.json")),
+  "outlined",
+);
 mkdirSync(to, { recursive: true });
 const signs = [
   ["even", "cloud_done", "#2f7ff0"],
@@ -22,7 +25,10 @@ const signs = [
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage();
 for (const [name, icon, color] of signs) {
-  for (const [kind, size, fill, file] of [["template", 36, "#000", icon], ["color", 32, color, `${icon}-fill`]]) {
+  for (const [kind, size, fill, file] of [
+    ["template", 36, "#000", icon],
+    ["color", 32, color, `${icon}-fill`],
+  ]) {
     await page.setViewportSize({ width: size, height: size });
     await page.setContent(`<style>
       body { margin: 0; background: transparent; }
@@ -30,14 +36,17 @@ for (const [name, icon, color] of signs) {
     </style>${readFileSync(join(symbols, `${file}.svg`), "utf8")}`);
     const picture = await page.screenshot({ path: `${to}${name}-${kind}.png`, omitBackground: true });
     if (kind === "template") continue;
-    const points = await page.evaluate(async ([source, side]) => {
-      const image = new Image();
-      image.src = source;
-      await image.decode();
-      const canvas = new OffscreenCanvas(side, side).getContext("2d");
-      canvas.drawImage(image, 0, 0);
-      return [...canvas.getImageData(0, 0, side, side).data];
-    }, [`data:image/png;base64,${picture.toString("base64")}`, size]);
+    const points = await page.evaluate(
+      async ([source, side]) => {
+        const image = new Image();
+        image.src = source;
+        await image.decode();
+        const canvas = new OffscreenCanvas(side, side).getContext("2d");
+        canvas.drawImage(image, 0, 0);
+        return [...canvas.getImageData(0, 0, side, side).data];
+      },
+      [`data:image/png;base64,${picture.toString("base64")}`, size],
+    );
     writeFileSync(`${to}${name}.argb`, Buffer.from(points.map((_, at) => points[at % 4 ? at - 1 : at + 3])));
   }
 }

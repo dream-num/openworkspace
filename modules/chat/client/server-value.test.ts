@@ -6,10 +6,13 @@ type View = { a: number; b: number };
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason: unknown) => void;
-  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
   return { promise, resolve, reject };
 }
-const settled = () => new Promise(resolve => setImmediate(resolve));
+const settled = () => new Promise((resolve) => setImmediate(resolve));
 
 test("a change shows at once, and goes back alone when the server refuses it", async () => {
   let kept: View = { a: 0, b: 0 };
@@ -17,7 +20,10 @@ test("a change shows at once, and goes back alone when the server refuses it", a
   let sent = 0;
   const value = serverValue<View, Partial<View>>({
     load: async () => kept,
-    send: async change => { await answers[sent++].promise; return kept = { ...kept, ...change }; },
+    send: async (change) => {
+      await answers[sent++].promise;
+      return (kept = { ...kept, ...change });
+    },
     apply: (view, change) => ({ ...view, ...change }),
   });
   await value.refresh();
@@ -40,8 +46,11 @@ test("an answer asked for before a change never replaces it", async () => {
   let loads = 0;
   const value = serverValue<View, Partial<View>>({
     first: { a: 0, b: 0 },
-    load: () => { loads++; return slow.promise; },
-    send: async change => ({ a: 0, b: 0, ...change }),
+    load: () => {
+      loads++;
+      return slow.promise;
+    },
+    send: async (change) => ({ a: 0, b: 0, ...change }),
     apply: (view, change) => ({ ...view, ...change }),
   });
   const refreshing = value.refresh();

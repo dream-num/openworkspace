@@ -71,10 +71,14 @@ export interface AccessRepository {
   withTransactionReads?<T>(work: () => Promise<T>): Promise<T>;
 }
 
-export const ACCESS_REPOSITORY = token<AccessRepository>("authorization.repository", "where grants and settings are kept");
+export const ACCESS_REPOSITORY = token<AccessRepository>(
+  "authorization.repository",
+  "where grants and settings are kept",
+);
 
 /** A subject as one key, for maps and rows. */
-export const subjectKey = (subject: Subject) => subject.kind === "members" ? "members" : `${subject.kind}:${subject.id}`;
+export const subjectKey = (subject: Subject) =>
+  subject.kind === "members" ? "members" : `${subject.kind}:${subject.id}`;
 export const sameSubject = (left: Subject, right: Subject) => subjectKey(left) === subjectKey(right);
 
 /** A protected place as it is kept: its setting and who protected it. */

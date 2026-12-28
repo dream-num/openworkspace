@@ -10,14 +10,16 @@ export default {
   "images.change.background.working": "Quitando el fondo…",
   "images.change.cancel": "Cancelar",
   "images.change.cancelling": "Cancelando…",
-  "images.change.conflict": "La imagen se guardó en otro lugar mientras el modelo trabajaba. No se aplicó ningún cambio. Inténtalo de nuevo.",
+  "images.change.conflict":
+    "La imagen se guardó en otro lugar mientras el modelo trabajaba. No se aplicó ningún cambio. Inténtalo de nuevo.",
   "images.change.dismiss": "Cerrar",
   "images.change.failed": "No se pudo modificar la imagen. Inténtalo de nuevo.",
   "images.change.prompt": "Describe un cambio en esta imagen",
   "images.change.prompt.area": "Describe un cambio en el área seleccionada",
   "images.change.prompt.working": "Modificando la imagen…",
   "images.change.send": "Modificar imagen",
-  "images.change.sent": "El modelo de imágenes de tu organización recibe la imagen tal como se muestra, sin las partes recortadas.",
+  "images.change.sent":
+    "El modelo de imágenes de tu organización recibe la imagen tal como se muestra, sin las partes recortadas.",
   "images.change.text": "Texto",
   "images.change.text.working": "Modificando el texto…",
   "images.change.title": "Editar imagen con IA",
@@ -26,12 +28,15 @@ export default {
   "images.import.animated": "No puedes editar imágenes animadas aquí porque solo se conservaría el primer fotograma.",
   "images.import.bytes": "Sin el servidor del espacio de trabajo puedes editar imágenes de hasta 24 MB.",
   "images.import.decode": "No se pudo leer esta imagen.",
-  "images.import.heic": "Este espacio de trabajo no tiene lector de imágenes HEIC. Un administrador puede añadirlo. También puedes guardar la imagen como JPEG o PNG y subirla.",
+  "images.import.heic":
+    "Este espacio de trabajo no tiene lector de imágenes HEIC. Un administrador puede añadirlo. También puedes guardar la imagen como JPEG o PNG y subirla.",
   "images.import.large": "La imagen es demasiado grande para editarla aquí.",
   "images.import.pages": "No puedes editar un TIFF de varias páginas aquí porque solo se conservaría la primera.",
-  "images.import.renderer": "Para editar un TIFF se necesita el servicio de imágenes, que no está activo en este espacio. Un administrador puede configurarlo.",
+  "images.import.renderer":
+    "Para editar un TIFF se necesita el servicio de imágenes, que no está activo en este espacio. Un administrador puede configurarlo.",
   "images.import.time": "Leer esta imagen requiere demasiado tiempo o memoria.",
-  "images.import.type": "No se puede editar este tipo de imagen aquí. El editor abre imágenes PNG, JPEG, WebP, BMP, AVIF, SVG y TIFF.",
+  "images.import.type":
+    "No se puede editar este tipo de imagen aquí. El editor abre imágenes PNG, JPEG, WebP, BMP, AVIF, SVG y TIFF.",
   "images.kind.image.label": "Imagen",
   "images.kind.image.plural": "Imágenes",
   "images.kind.image.title": "Imagen sin título",
@@ -78,5 +83,5 @@ export default {
   "images.transform.subtitle": "Ajustar el marco",
   "images.transform.title": "Transformar",
   "images.transform.turn": "Girar 90° a la izquierda",
-  "images.unreadable": "No se puede mostrar este archivo porque no contiene una imagen creada con este editor."
+  "images.unreadable": "No se puede mostrar este archivo porque no contiene una imagen creada con este editor.",
 };

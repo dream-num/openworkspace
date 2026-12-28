@@ -1,37 +1,41 @@
-import { readDraft, rememberChoices, savedChoices, startOf, useApprovalScope, writeDraft } from "./drafts";
-import { DefinitionChoice, DefinitionRequest, useDefinitions } from "./DefinitionRequest";
-import { formKey, TemplateChooser } from "./TemplateChooser";
-import { LeaveCover } from "./CoverFields";
-import type { ApprovalCover } from "@open-workspace/core/approvals";
 import type { ApprovalFormProps } from "@open-workspace/client-core/apps";
-import { displayMoney } from "@open-workspace/client-core/localization";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayMoney } from "@open-workspace/client-core/localization";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { ConfirmAction, errorText, Modal } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { CircleAlert, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
+import { CircleAlert, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { savedStarterText, starterSchema } from "@open-workspace/core/approval-starters";
+import type {
+  ApprovalCover,
+  ApprovalAttachment,
+  ApprovalRequestDetail,
+  ApprovalRoutePreview,
+  ApprovalTemplateView,
+  ApprovalCategory,
+} from "@open-workspace/core/approvals";
 import {
   answersInCurrency,
   approvalFormFieldsOf,
   currencyChoice,
   normalizeFieldOptions,
-  type ApprovalAttachment,
-  type ApprovalRequestDetail,
-  type ApprovalRoutePreview,
-  type ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { approvalsApi } from "./api";
-import { savedStarterText, starterSchema } from "@open-workspace/core/approval-starters";
 import ApprovalMaterials from "./ApprovalMaterials";
+import { LeaveCover } from "./CoverFields";
+import { DefinitionChoice, DefinitionRequest, useDefinitions } from "./DefinitionRequest";
+import { readDraft, rememberChoices, savedChoices, startOf, useApprovalScope, writeDraft } from "./drafts";
 import { FormFieldsInput } from "./FormFieldsInput";
+import { formKey, TemplateChooser } from "./TemplateChooser";
 import "./approvals.css";
 
 interface RequestModalProps {
-  categories?: import("@open-workspace/core/approvals").ApprovalCategory[];
+  categories?: ApprovalCategory[];
   templates: ApprovalTemplateView[];
   initialTemplateId?: string;
   onOpenTemplates?: () => void;
@@ -61,8 +65,21 @@ function initialValuesFor(template?: ApprovalTemplateView): Record<string, unkno
 
 function OnBehalfOf({ userId, name, template }: { userId?: string; name: string; template: string }) {
   const [before, after = ""] = template.split("\u0000");
-  if (!userId) return <>{before}{name}{after}</>;
-  return <>{before}<PersonChip id={userId} name={name} size={18} />{after}</>;
+  if (!userId)
+    return (
+      <>
+        {before}
+        {name}
+        {after}
+      </>
+    );
+  return (
+    <>
+      {before}
+      <PersonChip id={userId} name={name} size={18} />
+      {after}
+    </>
+  );
 }
 
 interface FormDraft {
@@ -75,8 +92,9 @@ interface FormDraft {
 }
 
 function publishedTemplates(templates: ApprovalTemplateView[]) {
-  return templates.filter(item => item.status === "published")
-    .map(item => item.publishedForm ? { ...item, ...item.publishedForm } : item);
+  return templates
+    .filter((item) => item.status === "published")
+    .map((item) => (item.publishedForm ? { ...item, ...item.publishedForm } : item));
 }
 
 export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
@@ -88,22 +106,48 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
   const definitions = useDefinitions(!direct && !props.initialTemplateId, scope);
   const [editing, edit] = useState(false);
   const owned = definitions.data?.types.length ? definitions.data : undefined;
-  if (owned && (editing || !published.length)) return <DefinitionRequest key={scope} data={owned} close={props.onClose}/>;
-  const current = published.find(item => item.id === selection) ?? (direct || published.length === 1 ? published[0] : undefined);
+  if (owned && (editing || !published.length))
+    return <DefinitionRequest key={scope} data={owned} close={props.onClose} />;
+  const current =
+    published.find((item) => item.id === selection) ?? (direct || published.length === 1 ? published[0] : undefined);
   const draftKey = !direct && current ? formKey(scope, current) : "";
-  return <RequestForm key={[scope, current?.id, current?.activeVersion, reset].join(":")} props={props} template={current}
-    definitions={definitions} openDefinition={owned ? () => edit(true) : undefined}
-    scope={scope} draftKey={draftKey} select={select} reset={() => setReset(reset + 1)}/>;
+  return (
+    <RequestForm
+      key={[scope, current?.id, current?.activeVersion, reset].join(":")}
+      props={props}
+      template={current}
+      definitions={definitions}
+      openDefinition={owned ? () => edit(true) : undefined}
+      scope={scope}
+      draftKey={draftKey}
+      select={select}
+      reset={() => setReset(reset + 1)}
+    />
+  );
 }
 
-function RequestForm({ props, template, scope, draftKey, select, reset, definitions, openDefinition }: {
-  definitions: ReturnType<typeof useDefinitions>; openDefinition?: () => void;
-  props: RequestModalProps | ApprovalFormProps; template?: ApprovalTemplateView;
-  scope: string; draftKey: string; select: (id: string) => void; reset: () => void;
+function RequestForm({
+  props,
+  template,
+  scope,
+  draftKey,
+  select,
+  reset,
+  definitions,
+  openDefinition,
+}: {
+  definitions: ReturnType<typeof useDefinitions>;
+  openDefinition?: () => void;
+  props: RequestModalProps | ApprovalFormProps;
+  template?: ApprovalTemplateView;
+  scope: string;
+  draftKey: string;
+  select: (id: string) => void;
+  reset: () => void;
 }) {
   const { templates, onClose } = props;
   const categories = "categories" in props ? props.categories : undefined;
-  const category = categories?.find(c => c.id === (template?.publishedCategory ?? template?.category));
+  const category = categories?.find((c) => c.id === (template?.publishedCategory ?? template?.category));
   const host = "onSubmit" in props ? props : undefined;
   const { onOpenTemplates } = "onCreated" in props ? props : {};
   const initialTitle = host?.initialTitle ?? "";
@@ -120,11 +164,16 @@ function RequestForm({ props, template, scope, draftKey, select, reset, definiti
   const templateId = template?.id ?? "";
 
   const locale = useLocale();
-  const schema = useMemo(() => template && starterSchema(template.slug, template.formSchema, locale), [template, locale]);
+  const schema = useMemo(
+    () => template && starterSchema(template.slug, template.formSchema, locale),
+    [template, locale],
+  );
   const [submitted, setSubmitted] = useState(false);
   const [title, setTitle] = useState(saved?.title ?? initialTitle);
   // Kept from when the form opened: a setting changed meanwhile is for the next request, not for the one being written.
-  const [initial] = useState(() => !host ? initialValuesFor(template) : template ? answersInCurrency(template.formSchema, {}, startOf(template)) : {});
+  const [initial] = useState(() =>
+    !host ? initialValuesFor(template) : template ? answersInCurrency(template.formSchema, {}, startOf(template)) : {},
+  );
   const [formValues, setFormValues] = useState<Record<string, unknown>>(saved?.formValues ?? initial);
   const [cover, setCover] = useState<ApprovalCover | undefined>(saved?.cover);
   const [files, setFiles] = useState<ApprovalAttachment[]>(saved?.files ?? []);
@@ -136,17 +185,27 @@ function RequestForm({ props, template, scope, draftKey, select, reset, definiti
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const dirty = !host && !!templateId && !!(title || cover || files.length || relatedRequestIds.length || copyTo.length ||
-    JSON.stringify(formValues) !== JSON.stringify(initial));
+  const dirty =
+    !host &&
+    !!templateId &&
+    !!(
+      title ||
+      cover ||
+      files.length ||
+      relatedRequestIds.length ||
+      copyTo.length ||
+      JSON.stringify(formValues) !== JSON.stringify(initial)
+    );
   useEffect(() => {
     if (host || !templateId) return;
     const draft = dirty ? { title, formValues, cover, files, relatedRequestIds, copyTo } : undefined;
     const ok = writeDraft(draftKey, draft);
+    // oxlint-disable-next-line react/set-state-in-effect -- The close warning depends on the actual outcome of writing the draft to browser storage.
     setFailed(!ok && dirty);
   }, [draftKey, title, formValues, cover, files, relatedRequestIds, copyTo, dirty]);
 
   function close() {
-    if (busy || failed && !window.confirm(t("approvals.chooser.lost"))) return;
+    if (busy || (failed && !window.confirm(t("approvals.chooser.lost")))) return;
     onClose();
   }
   function pick(id: string) {
@@ -155,39 +214,44 @@ function RequestForm({ props, template, scope, draftKey, select, reset, definiti
   }
 
   // Live pre-submit route preview whenever template or form values change (B.3)
-  useEffect(() => {
-    if (!templateId) {
-      setPreview(null);
-      return;
-    }
-    let live = true;
-    setPreviewLoading(true);
-    setPreviewError("");
-    const timer = setTimeout(() => {
-      approvalsApi
-        .previewRoute({ templateId, formValues })
-        .then((res) => {
-          if (live) {
-            setPreview(res);
-            setPreviewLoading(false);
-          }
-        })
-        .catch((cause) => {
-          if (live) {
-            setPreview(null);
-            setPreviewError(errorText(cause));
-            setPreviewLoading(false);
-          }
-        });
-    }, 180);
-    return () => {
-      live = false;
-      clearTimeout(timer);
-    };
-  }, [templateId, formValues, locale]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!templateId) {
+          setPreview(null);
+          return;
+        }
+        let live = true;
+        setPreviewLoading(true);
+        setPreviewError("");
+        const timer = setTimeout(() => {
+          approvalsApi
+            .previewRoute({ templateId, formValues })
+            .then((res) => {
+              if (live) {
+                setPreview(res);
+                setPreviewLoading(false);
+              }
+            })
+            .catch((cause) => {
+              if (live) {
+                setPreview(null);
+                setPreviewError(errorText(cause));
+                setPreviewLoading(false);
+              }
+            });
+        }, 180);
+        return () => {
+          live = false;
+          clearTimeout(timer);
+        };
+      }),
+    [templateId, formValues, locale],
+  );
 
   const fieldErrors = preview?.fieldErrors ?? [];
-  const routingErrors = preview?.blockingErrors.filter(message => !fieldErrors.some(issue => issue.message === message)) ?? [];
+  const routingErrors =
+    preview?.blockingErrors.filter((message) => !fieldErrors.some((issue) => issue.message === message)) ?? [];
 
   async function submit() {
     setSubmitted(true);
@@ -214,11 +278,14 @@ function RequestForm({ props, template, scope, draftKey, select, reset, definiti
       if ("onSubmit" in props) await props.onSubmit(input);
       else {
         const created = await approvalsApi.createRequest({
-          ...input, leaveCover: cover, attachments: files.map(({ fileId }) => ({ fileId })), relatedRequestIds,
+          ...input,
+          leaveCover: cover,
+          attachments: files.map(({ fileId }) => ({ fileId })),
+          relatedRequestIds,
         });
         writeDraft(draftKey);
         const recent = scope && scope + ".recent";
-        rememberChoices(recent, [templateId, ...savedChoices(recent).filter(id => id !== templateId)].slice(0, 5));
+        rememberChoices(recent, [templateId, ...savedChoices(recent).filter((id) => id !== templateId)].slice(0, 5));
         props.onCreated(created);
       }
     } catch (cause) {
@@ -235,190 +302,274 @@ function RequestForm({ props, template, scope, draftKey, select, reset, definiti
         <IconButton icon={X} label={t("approvals.action.close")} disabled={busy} onClick={close} />
       </div>
 
-      {!host && !busy && (openDefinition || definitions.failed) &&
-        <DefinitionChoice open={openDefinition} failed={definitions.failed} retry={definitions.retry}/>}
-      {!published.length && definitions.loading ? <LoadingBar label={t("approvals.loading")}/> : published.length === 0 ? (
-        <p className="ap-modal-body ap-muted">{t(onOpenTemplates ? "approvals.new.noTemplates" : "approvals.new.askAdmin")}</p>
+      {!host && !busy && (openDefinition || definitions.failed) && (
+        <DefinitionChoice open={openDefinition} failed={definitions.failed} retry={definitions.retry} />
+      )}
+      {!published.length && definitions.loading ? (
+        <LoadingBar label={t("approvals.loading")} />
+      ) : published.length === 0 ? (
+        <p className="ap-modal-body ap-muted">
+          {t(onOpenTemplates ? "approvals.new.noTemplates" : "approvals.new.askAdmin")}
+        </p>
       ) : (
         <div className={choosing ? "ap-modal-body" : "ap-modal-body ap-modal-grid"}>
-          {choosing ? <TemplateChooser categories={categories} templates={published} scope={scope} pick={pick}/> : <>
-          <div className="ap-form" ref={fields}>
-            <div className="ap-row">
-              <label className="ap-field" style={{ flex: 1 }}>
-                <span>{t("approvals.new.template")}</span>
-                <SelectControl data-testid={host?.testIds?.template} value={templateId} onChange={e => pick(e.target.value)} disabled={busy || published.length === 1}>
-                  {published.map(item => <option key={item.id} value={item.id}>{savedStarterText(item.slug, "name", item.name, locale)}</option>)}
-                </SelectControl>
-              </label>
-              {!host && published.length > 1 && <button type="button" disabled={busy} onClick={() => pick("")}>{t("approvals.chooser.browse")}</button>}
-            </div>
-            {dirty && <div className="ap-step-head">
-              <small className={failed ? "ap-error" : "ap-muted"}>{t(failed ? "approvals.chooser.failed" : saved ? "approvals.chooser.restored" : "approvals.chooser.saved")}</small>
-              <button type="button" disabled={busy} onClick={() => setDiscard(true)}>{t("approvals.chooser.discard")}</button>
-              {discard && <ConfirmAction title={t("approvals.chooser.discardConfirm")} action={t("approvals.chooser.discard")}
-                onClose={() => setDiscard(false)} onConfirm={() => { writeDraft(draftKey); reset(); }}>
-                <p>{title || template?.name}</p>
-              </ConfirmAction>}
-            </div>}
-
-            {category && <span className="ap-muted">{t("approvals.categoryLabel", { name: category.name })}</span>}
-            {template?.description && <p className="ap-muted">{savedStarterText(template.slug, "description", template.description, locale)}</p>}
-
-            <label className="ap-field">
-              <span>{t("approvals.new.customTitle")}</span>
-              <input
-                type="text"
-                value={title}
-                placeholder={t("approvals.new.customTitlePlaceholder")}
-                disabled={busy}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </label>
-
-            {template && schema && (
-              <FormFieldsInput key={template.id} schema={schema} templateSlug={template.slug} values={formValues}
-                onChange={setFormValues} disabled={busy} fieldErrors={fieldErrors} submitted={submitted} />
-            )}
-
-            {schema && host?.supplement?.({ schema, values: formValues, onChange: setFormValues, disabled: busy })}
-
-            {!host && schema?.leaveDates && <LeaveCover value={cover} onChange={setCover} templates={published} busy={busy}/>}
-            {!host && template && <ApprovalMaterials files={files} requestIds={relatedRequestIds} disabled={busy}
-              onChange={(attachments, ids) => { setFiles(attachments); setRelatedRequestIds(ids); }}/>}
-
-            <details className="ap-field ap-copy-to" open={!!copyTo.length}>
-              <summary>{t("approvals.new.copyTo")}</summary>
-              <PeoplePicker
-                label={t("approvals.new.copyTo")}
-                placeholder={t("approvals.new.copyToPlaceholder")}
-                kinds={["person"]}
-                disabled={busy}
-                exclude={copyTo.map((p) => p.id)}
-                onPick={(entry) => setCopyTo((prev) => (prev.some((p) => p.id === entry.id) ? prev : [...prev, { id: entry.id, name: entry.name }]))}
-              />
-              {copyTo.length > 0 && (
-                <div className="ap-chip-row">
-                  {copyTo.map((person) => (
-                    <span key={person.id} className="ap-pill" style={{ paddingBlock: 2, paddingInline: "3px 6px" }}>
-                      <PersonChip id={person.id} name={person.name} size={20} />
-                      <button
-                        type="button"
-                        aria-label={t("approvals.action.remove")}
-                        style={{ padding: 2 }}
-                        onClick={() => setCopyTo((prev) => prev.filter((p) => p.id !== person.id))}
-                      >
-                        <X size={14} />
-                      </button>
-                    </span>
-                  ))}
+          {choosing ? (
+            <TemplateChooser categories={categories} templates={published} scope={scope} pick={pick} />
+          ) : (
+            <>
+              <div className="ap-form" ref={fields}>
+                <div className="ap-row">
+                  <label className="ap-field" style={{ flex: 1 }}>
+                    <span>{t("approvals.new.template")}</span>
+                    <SelectControl
+                      data-testid={host?.testIds?.template}
+                      value={templateId}
+                      onChange={(e) => pick(e.target.value)}
+                      disabled={busy || published.length === 1}
+                    >
+                      {published.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {savedStarterText(item.slug, "name", item.name, locale)}
+                        </option>
+                      ))}
+                    </SelectControl>
+                  </label>
+                  {!host && published.length > 1 && (
+                    <button type="button" disabled={busy} onClick={() => pick("")}>
+                      {t("approvals.chooser.browse")}
+                    </button>
+                  )}
                 </div>
-              )}
-            </details>
-          </div>
+                {dirty && (
+                  <div className="ap-step-head">
+                    <small className={failed ? "ap-error" : "ap-muted"}>
+                      {t(
+                        failed
+                          ? "approvals.chooser.failed"
+                          : saved
+                            ? "approvals.chooser.restored"
+                            : "approvals.chooser.saved",
+                      )}
+                    </small>
+                    <button type="button" disabled={busy} onClick={() => setDiscard(true)}>
+                      {t("approvals.chooser.discard")}
+                    </button>
+                    {discard && (
+                      <ConfirmAction
+                        title={t("approvals.chooser.discardConfirm")}
+                        action={t("approvals.chooser.discard")}
+                        onClose={() => setDiscard(false)}
+                        onConfirm={() => {
+                          writeDraft(draftKey);
+                          reset();
+                        }}
+                      >
+                        <p>{title || template?.name}</p>
+                      </ConfirmAction>
+                    )}
+                  </div>
+                )}
 
-          <aside ref={routePreview} tabIndex={-1} className="ap-section-box ap-section-tonal" aria-live="polite">
-            <div className="ap-row" style={{ justifyContent: "space-between" }}>
-              <h3 className="ap-btn-inline" style={{ margin: 0 }}>
-                <ShieldCheck size={16} />
-                {t("approvals.preview.title")}
-              </h3>
-              {preview && <span className="ap-pill">{t("approvals.versionBadge", { version: preview.templateVersion })}</span>}
-            </div>
-
-            {previewLoading && <LoadingBar label={t("approvals.preview.loading")}/>}
-            {previewError && (
-              <p role="alert" className="ap-error">
-                {previewError}
-              </p>
-            )}
-
-            {preview && (
-              <>
-                {preview.amount !== undefined && (
+                {category && <span className="ap-muted">{t("approvals.categoryLabel", { name: category.name })}</span>}
+                {template?.description && (
                   <p className="ap-muted">
-                    {t("approvals.preview.total", {
-                      amount: displayMoney(preview.amount, preview.currency ?? "USD"),
-                    })}
+                    {savedStarterText(template.slug, "description", template.description, locale)}
                   </p>
                 )}
 
-                {fieldErrors.length > 0 && <p className="ap-muted">{t("approvals.preview.incomplete")}</p>}
-                {routingErrors.length > 0 && (
-                  <div role="alert" className="ap-error">
-                    {routingErrors.map((msg, i) => (
-                      <div key={i} className="ap-btn-inline">
-                        <CircleAlert size={14} />
-                        <span>{msg}</span>
-                      </div>
-                    ))}
-                  </div>
+                <label className="ap-field">
+                  <span>{t("approvals.new.customTitle")}</span>
+                  <input
+                    type="text"
+                    value={title}
+                    placeholder={t("approvals.new.customTitlePlaceholder")}
+                    disabled={busy}
+                    onChange={(e) => setTitle(e.target.value)}
+                  />
+                </label>
+
+                {template && schema && (
+                  <FormFieldsInput
+                    key={template.id}
+                    schema={schema}
+                    templateSlug={template.slug}
+                    values={formValues}
+                    onChange={setFormValues}
+                    disabled={busy}
+                    fieldErrors={fieldErrors}
+                    submitted={submitted}
+                  />
                 )}
 
-                {preview.warnings.length > 0 && (
-                  <div className="ap-muted">
-                    {preview.warnings.map((msg, i) => (
-                      <div key={i}>{msg}</div>
-                    ))}
-                  </div>
+                {schema && host?.supplement?.({ schema, values: formValues, onChange: setFormValues, disabled: busy })}
+
+                {!host && schema?.leaveDates && (
+                  <LeaveCover value={cover} onChange={setCover} templates={published} busy={busy} />
+                )}
+                {!host && template && (
+                  <ApprovalMaterials
+                    files={files}
+                    requestIds={relatedRequestIds}
+                    disabled={busy}
+                    onChange={(attachments, ids) => {
+                      setFiles(attachments);
+                      setRelatedRequestIds(ids);
+                    }}
+                  />
                 )}
 
-                <div className="ap-steps">
-                  {preview.steps.map((step) => (
-                    <div key={`${step.stepOrder}-${step.stepSpecId}`} className="ap-step">
-                      <div className="ap-step-head">
-                        <strong>
-                          {step.stepOrder + 1}. {step.label}
-                        </strong>
-                        {step.approvers.length > 1 && <span className="ap-pill">
-                          {step.mode === "all" ? t("approvals.mode.all") : t("approvals.mode.any_one")}
-                        </span>}
-                      </div>
-                      {step.skippedReason ? (
-                        <small className="ap-muted">{step.skippedReason}</small>
-                      ) : (
-                        <div className="ap-chip-row">
-                          {step.approvers.map((person) => (
-                            <span
-                              key={person.userId}
-                              className={`ap-pill${person.delegatedFromName ? " ap-pill-delegate" : ""}`}
-                              style={{ paddingBlock: 2, paddingInline: "3px 10px" }}
-                            >
-                              <PersonChip id={person.userId} name={person.name} size={20} />
-                              {person.roleName ? ` (${person.roleName})` : ""}
-                              {person.approvalLimit
-                                ? ` · ${displayMoney(person.approvalLimit.amount, person.approvalLimit.currency)}`
-                                : ""}
-                              {person.limitSource === "template" && ` · ${t("approvals.limits.template")}`}
-                              {person.delegatedFromName ? (
-                                <span className="ap-proxy"><OnBehalfOf userId={person.delegatedFromUserId} name={person.delegatedFromName} template={onBehalfTemplate} /></span>
-                              ) : null}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      {step.autoPassCandidate && (
-                        <small className="ap-muted">{t("approvals.preview.autoPassHint")}</small>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                {preview.copyTo.length > 0 && (
-                  <div>
-                    <small className="ap-muted">{t("approvals.preview.copyToList")}</small>
-                    <div className="ap-chip-row" style={{ marginTop: 4 }}>
-                      {preview.copyTo.map((c) => (
-                        <span key={c.userId} className="ap-pill" style={{ paddingBlock: 2, paddingInline: "3px 10px" }}>
-                          <PersonChip id={c.userId} name={c.name} size={20} />
+                <details className="ap-field ap-copy-to" open={!!copyTo.length}>
+                  <summary>{t("approvals.new.copyTo")}</summary>
+                  <PeoplePicker
+                    label={t("approvals.new.copyTo")}
+                    placeholder={t("approvals.new.copyToPlaceholder")}
+                    kinds={["person"]}
+                    disabled={busy}
+                    exclude={copyTo.map((p) => p.id)}
+                    onPick={(entry) =>
+                      setCopyTo((prev) =>
+                        prev.some((p) => p.id === entry.id) ? prev : [...prev, { id: entry.id, name: entry.name }],
+                      )
+                    }
+                  />
+                  {copyTo.length > 0 && (
+                    <div className="ap-chip-row">
+                      {copyTo.map((person) => (
+                        <span key={person.id} className="ap-pill" style={{ paddingBlock: 2, paddingInline: "3px 6px" }}>
+                          <PersonChip id={person.id} name={person.name} size={20} />
+                          <button
+                            type="button"
+                            aria-label={t("approvals.action.remove")}
+                            style={{ padding: 2 }}
+                            onClick={() => setCopyTo((prev) => prev.filter((p) => p.id !== person.id))}
+                          >
+                            <X size={14} />
+                          </button>
                         </span>
                       ))}
                     </div>
-                  </div>
+                  )}
+                </details>
+              </div>
+
+              <aside ref={routePreview} tabIndex={-1} className="ap-section-box ap-section-tonal" aria-live="polite">
+                <div className="ap-row" style={{ justifyContent: "space-between" }}>
+                  <h3 className="ap-btn-inline" style={{ margin: 0 }}>
+                    <ShieldCheck size={16} />
+                    {t("approvals.preview.title")}
+                  </h3>
+                  {preview && (
+                    <span className="ap-pill">{t("approvals.versionBadge", { version: preview.templateVersion })}</span>
+                  )}
+                </div>
+
+                {previewLoading && <LoadingBar label={t("approvals.preview.loading")} />}
+                {previewError && (
+                  <p role="alert" className="ap-error">
+                    {previewError}
+                  </p>
                 )}
-              </>
-            )}
-          </aside>
-          </>}
+
+                {preview && (
+                  <>
+                    {preview.amount !== undefined && (
+                      <p className="ap-muted">
+                        {t("approvals.preview.total", {
+                          amount: displayMoney(preview.amount, preview.currency ?? "USD"),
+                        })}
+                      </p>
+                    )}
+
+                    {fieldErrors.length > 0 && <p className="ap-muted">{t("approvals.preview.incomplete")}</p>}
+                    {routingErrors.length > 0 && (
+                      <div role="alert" className="ap-error">
+                        {routingErrors.map((msg, i) => (
+                          <div key={i} className="ap-btn-inline">
+                            <CircleAlert size={14} />
+                            <span>{msg}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {preview.warnings.length > 0 && (
+                      <div className="ap-muted">
+                        {preview.warnings.map((msg, i) => (
+                          <div key={i}>{msg}</div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="ap-steps">
+                      {preview.steps.map((step) => (
+                        <div key={`${step.stepOrder}-${step.stepSpecId}`} className="ap-step">
+                          <div className="ap-step-head">
+                            <strong>
+                              {step.stepOrder + 1}. {step.label}
+                            </strong>
+                            {step.approvers.length > 1 && (
+                              <span className="ap-pill">
+                                {step.mode === "all" ? t("approvals.mode.all") : t("approvals.mode.any_one")}
+                              </span>
+                            )}
+                          </div>
+                          {step.skippedReason ? (
+                            <small className="ap-muted">{step.skippedReason}</small>
+                          ) : (
+                            <div className="ap-chip-row">
+                              {step.approvers.map((person) => (
+                                <span
+                                  key={person.userId}
+                                  className={`ap-pill${person.delegatedFromName ? " ap-pill-delegate" : ""}`}
+                                  style={{ paddingBlock: 2, paddingInline: "3px 10px" }}
+                                >
+                                  <PersonChip id={person.userId} name={person.name} size={20} />
+                                  {person.roleName ? ` (${person.roleName})` : ""}
+                                  {person.approvalLimit
+                                    ? ` · ${displayMoney(person.approvalLimit.amount, person.approvalLimit.currency)}`
+                                    : ""}
+                                  {person.limitSource === "template" && ` · ${t("approvals.limits.template")}`}
+                                  {person.delegatedFromName ? (
+                                    <span className="ap-proxy">
+                                      <OnBehalfOf
+                                        userId={person.delegatedFromUserId}
+                                        name={person.delegatedFromName}
+                                        template={onBehalfTemplate}
+                                      />
+                                    </span>
+                                  ) : null}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          {step.autoPassCandidate && (
+                            <small className="ap-muted">{t("approvals.preview.autoPassHint")}</small>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    {preview.copyTo.length > 0 && (
+                      <div>
+                        <small className="ap-muted">{t("approvals.preview.copyToList")}</small>
+                        <div className="ap-chip-row" style={{ marginTop: 4 }}>
+                          {preview.copyTo.map((c) => (
+                            <span
+                              key={c.userId}
+                              className="ap-pill"
+                              style={{ paddingBlock: 2, paddingInline: "3px 10px" }}
+                            >
+                              <PersonChip id={c.userId} name={c.name} size={20} />
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </aside>
+            </>
+          )}
         </div>
       )}
 
@@ -447,16 +598,26 @@ function RequestForm({ props, template, scope, draftKey, select, reset, definiti
           <button
             type="button"
             className="ap-primary"
-            disabled={busy || !!cover && (!cover.delegateUserId || cover.templateIds?.length === 0) || !templateId || previewLoading || !preview || routingErrors.length > 0}
+            disabled={
+              busy ||
+              (!!cover && (!cover.delegateUserId || cover.templateIds?.length === 0)) ||
+              !templateId ||
+              previewLoading ||
+              !preview ||
+              routingErrors.length > 0
+            }
             data-testid={host?.testIds?.submit}
             onClick={submit}
           >
             {t("approvals.action.submit")}
           </button>
-        ) : !definitions.loading && onOpenTemplates && (
-          <button type="button" className="ap-primary" onClick={onOpenTemplates}>
-            {t("approvals.new.openTemplates")}
-          </button>
+        ) : (
+          !definitions.loading &&
+          onOpenTemplates && (
+            <button type="button" className="ap-primary" onClick={onOpenTemplates}>
+              {t("approvals.new.openTemplates")}
+            </button>
+          )
         )}
       </footer>
     </Modal>

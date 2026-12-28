@@ -86,4 +86,7 @@ export interface RegionPolicyService {
   declareProviders(module: string, source: (workspace: string) => Promise<ProviderPlacement[]>): void;
 }
 
-export const REGION_POLICY = token<RegionPolicyService>("region.policy", "the check of where an organization's data may be stored, processed and sent");
+export const REGION_POLICY = token<RegionPolicyService>(
+  "region.policy",
+  "the check of where an organization's data may be stored, processed and sent",
+);

@@ -36,7 +36,7 @@ function buildRawZip(
     const nameBytes = Buffer.from(entry.name, "utf8");
     const method = entry.method ?? 8;
     const payload = method === 8 ? deflateRawSync(entry.data) : entry.data;
-    const checksum = entry.overrideCrc ?? (crc32(entry.data) >>> 0);
+    const checksum = entry.overrideCrc ?? crc32(entry.data) >>> 0;
     const uncompressedSize = entry.overrideUncompressedSize ?? entry.data.length;
     const flags = entry.flags ?? 0x0800;
     const versionMadeBy = entry.versionMadeBy ?? (3 << 8) | 20;
@@ -91,7 +91,8 @@ function makeSimpleXlsx(rows: string[][]): Buffer {
     sharedIdx.set(s, idx);
     return idx;
   };
-  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const esc = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const colName = (index: number): string => {
     let n = index + 1;
     let out = "";
@@ -103,14 +104,18 @@ function makeSimpleXlsx(rows: string[][]): Buffer {
     return out;
   };
 
-  const rowXml = rows.map((row, rIdx) => {
-    const cells = row.map((cell, cIdx) => {
-      const ref = `${colName(cIdx)}${rIdx + 1}`;
-      const idx = intern(cell);
-      return `<c r="${ref}" t="s"><v>${idx}</v></c>`;
-    }).join("");
-    return `<row r="${rIdx + 1}">${cells}</row>`;
-  }).join("");
+  const rowXml = rows
+    .map((row, rIdx) => {
+      const cells = row
+        .map((cell, cIdx) => {
+          const ref = `${colName(cIdx)}${rIdx + 1}`;
+          const idx = intern(cell);
+          return `<c r="${ref}" t="s"><v>${idx}</v></c>`;
+        })
+        .join("");
+      return `<row r="${rIdx + 1}">${cells}</row>`;
+    })
+    .join("");
 
   const sharedXml = `<?xml version="1.0" encoding="UTF-8"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${shared.length}" uniqueCount="${shared.length}">${shared.map((s) => `<si><t>${esc(s)}</t></si>`).join("")}</sst>`;
   const sheetXml = `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rowXml}</sheetData></worksheet>`;
@@ -130,7 +135,15 @@ exportImportRepositoryContract("memory", memoryExportImports);
 test("zip security: rejects zip-slip traversal, absolute paths, Windows drives, null bytes, symlinks, encrypted entries, and zip bombs", () => {
   // Path sanitization edge cases.
   assert.equal(sanitizeRelativeImportPath("Takeout/Drive/Docs/plan.docx"), "Takeout/Drive/Docs/plan.docx");
-  for (const bad of ["../evil.txt", "a/../../etc/passwd", "/etc/passwd", "\\windows\\win.ini", "C:\\Windows\\cmd.exe", "a/b\0c.txt", "a/./b.txt"]) {
+  for (const bad of [
+    "../evil.txt",
+    "a/../../etc/passwd",
+    "/etc/passwd",
+    "\\windows\\win.ini",
+    "C:\\Windows\\cmd.exe",
+    "a/b\0c.txt",
+    "a/./b.txt",
+  ]) {
     assert.throws(() => sanitizeRelativeImportPath(bad), { code: "invalid_input" });
   }
 
@@ -143,11 +156,13 @@ test("zip security: rejects zip-slip traversal, absolute paths, Windows drives, 
   assert.throws(() => readArchiveSafely(absZip), /absolute paths/i);
 
   // Unix symlink inside ZIP archive (S_IFLNK = 0o120777 << 16).
-  const symlinkZip = buildRawZip([{
-    name: "Takeout/Drive/link.txt",
-    data: Buffer.from("/etc/passwd"),
-    externalAttrs: (0o120777 << 16) >>> 0,
-  }]);
+  const symlinkZip = buildRawZip([
+    {
+      name: "Takeout/Drive/link.txt",
+      data: Buffer.from("/etc/passwd"),
+      externalAttrs: (0o120777 << 16) >>> 0,
+    },
+  ]);
   assert.throws(() => readArchiveSafely(symlinkZip), /symbolic link/i);
 
   // Encrypted ZIP entry.
@@ -160,13 +175,18 @@ test("zip security: rejects zip-slip traversal, absolute paths, Windows drives, 
   assert.throws(() => readArchiveSafely(bombZip, { maxCompressionRatio: 100 }), /compression ratio|zip bomb/i);
 
   // Forged uncompressedSize (header claims 10 bytes, actual inflate outputs 200 KiB).
-  const forgedZip = buildRawZip([{
-    name: "forged.txt",
-    data: Buffer.alloc(200 * 1024, 0x42),
-    method: 8,
-    overrideUncompressedSize: 10,
-  }]);
-  assert.throws(() => readArchiveSafely(forgedZip, { maxCompressionRatio: 100 }), /zip bomb|exceeded safety limit|size does not match/i);
+  const forgedZip = buildRawZip([
+    {
+      name: "forged.txt",
+      data: Buffer.alloc(200 * 1024, 0x42),
+      method: 8,
+      overrideUncompressedSize: 10,
+    },
+  ]);
+  assert.throws(
+    () => readArchiveSafely(forgedZip, { maxCompressionRatio: 100 }),
+    /zip bomb|exceeded safety limit|size does not match/i,
+  );
 
   // Entry count limit.
   const tooMany = buildRawZip(Array.from({ length: 12 }, (_, i) => ({ name: `f${i}.txt`, data: Buffer.from("x") })));
@@ -218,7 +238,7 @@ test("ics parser: unfolds CRLF+space/tab, handles UTC, TZID, Windows TZ alias, f
     "DTSTART:20261210T090000Z",
     "DTEND:20261210T103000Z",
     "RRULE:FREQ=WEEKLY;COUNT=4",
-    "ATTENDEE;CN=\"Ada Lovelace\":mailto:ada@example.com",
+    'ATTENDEE;CN="Ada Lovelace":mailto:ada@example.com',
     "ATTENDEE:mailto:grace@example.com",
     "END:VEVENT",
     "BEGIN:VEVENT",
@@ -230,8 +250,8 @@ test("ics parser: unfolds CRLF+space/tab, handles UTC, TZID, Windows TZ alias, f
     "BEGIN:VEVENT",
     "UID:evt-tz-3@example.com",
     "SUMMARY:Shanghai Standup",
-    "DTSTART;TZID=\"China Standard Time\":20261211T100000",
-    "DTEND;TZID=\"China Standard Time\":20261211T103000",
+    'DTSTART;TZID="China Standard Time":20261211T100000',
+    'DTEND;TZID="China Standard Time":20261211T103000',
     "END:VEVENT",
     "BEGIN:VEVENT",
     "SUMMARY:Floating Reminder",
@@ -254,7 +274,10 @@ test("ics parser: unfolds CRLF+space/tab, handles UTC, TZID, Windows TZ alias, f
   assert.equal(utc.location, "Room 402; Floor 4");
   assert.equal(utc.series.time.kind, "instant");
   assert.equal(utc.series.recurrence, "FREQ=WEEKLY;COUNT=4");
-  assert.deepEqual(utc.attendees.map((a) => a.email), ["ada@example.com", "grace@example.com"]);
+  assert.deepEqual(
+    utc.attendees.map((a) => a.email),
+    ["ada@example.com", "grace@example.com"],
+  );
   assert.equal(utc.attendees[0].name, "Ada Lovelace");
 
   const allDay = parsed.events.find((e) => e.series.uid === "evt-allday-2@example.com")!;
@@ -280,27 +303,49 @@ test("ics parser: unfolds CRLF+space/tab, handles UTC, TZID, Windows TZ alias, f
   // Linear-time stress check (100 KiB folded description must finish in milliseconds).
   const hugeDesc = `DESCRIPTION:${"a".repeat(50_000)}\r\n ${"b".repeat(50_000)}`;
   const start = Date.now();
-  const stress = parseIcsEvents(`BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:stress\r\nSUMMARY:Big\r\n${hugeDesc}\r\nDTSTART:20261210T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR`, time);
+  const stress = parseIcsEvents(
+    `BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:stress\r\nSUMMARY:Big\r\n${hugeDesc}\r\nDTSTART:20261210T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR`,
+    time,
+  );
   assert.equal(stress.events[0].description?.length, 100_000);
   assert.ok(Date.now() - start < 2000);
 });
 
 test("saved XLSX values keep sheet relationships, sparse coordinates and explicit false results", () => {
   const workbook = createZipArchive([
-    { path: "xl/workbook.xml", data: Buffer.from('<sheets><sheet name="A &amp; B" r:id="r2"/><sheet name="Totals" r:id="r1"/></sheets>') },
-    { path: "xl/_rels/workbook.xml.rels", data: Buffer.from('<Relationships>' +
-      '<Relationship Id="r1" Target="/xl/worksheets/sheet1.xml"/><Relationship Id="r2" Target="worksheets/sheet3.xml"/></Relationships>') },
+    {
+      path: "xl/workbook.xml",
+      data: Buffer.from('<sheets><sheet name="A &amp; B" r:id="r2"/><sheet name="Totals" r:id="r1"/></sheets>'),
+    },
+    {
+      path: "xl/_rels/workbook.xml.rels",
+      data: Buffer.from(
+        "<Relationships>" +
+          '<Relationship Id="r1" Target="/xl/worksheets/sheet1.xml"/><Relationship Id="r2" Target="worksheets/sheet3.xml"/></Relationships>',
+      ),
+    },
     { path: "xl/sharedStrings.xml", data: Buffer.from("<sst><si><t>Saved</t></si></sst>") },
-    { path: "xl/worksheets/sheet3.xml", data: Buffer.from('<row r="9"><c r="C9" t="s"><v>0</v></c><c t="b"><f>TRUE()</f></c></row>' +
-      '<row/><row><c t="b"><v>0</v></c><c r="XFD11"><v>42</v></c></row>') },
-    { path: "xl/worksheets/sheet1.xml", data: Buffer.from('<row><c r="A4" t="str"><f>CONCAT(A2,A3)</f><v>A &amp; B</v></c></row>') },
+    {
+      path: "xl/worksheets/sheet3.xml",
+      data: Buffer.from(
+        '<row r="9"><c r="C9" t="s"><v>0</v></c><c t="b"><f>TRUE()</f></c></row>' +
+          '<row/><row><c t="b"><v>0</v></c><c r="XFD11"><v>42</v></c></row>',
+      ),
+    },
+    {
+      path: "xl/worksheets/sheet1.xml",
+      data: Buffer.from('<row><c r="A4" t="str"><f>CONCAT(A2,A3)</f><v>A &amp; B</v></c></row>'),
+    },
   ]);
-  assert.deepEqual([...savedXlsxCells(readArchiveSafely(workbook))], [
-    { sheet: "A & B", row: 8, column: 2, value: "Saved" },
-    { sheet: "A & B", row: 10, column: 0, value: false },
-    { sheet: "A & B", row: 10, column: 16383, value: "42" },
-    { sheet: "Totals", row: 3, column: 0, value: "A & B" },
-  ]);
+  assert.deepEqual(
+    [...savedXlsxCells(readArchiveSafely(workbook))],
+    [
+      { sheet: "A & B", row: 8, column: 2, value: "Saved" },
+      { sheet: "A & B", row: 10, column: 0, value: false },
+      { sheet: "A & B", row: 10, column: 16383, value: "42" },
+      { sheet: "Totals", row: 3, column: 0, value: "A & B" },
+    ],
+  );
   assert.deepEqual(readXlsxRows(workbook), [["", "", "Saved", ""], ["FALSE"]]);
 });
 
@@ -310,15 +355,22 @@ test("contacts table & xlsx parser: parses Feishu/DingTalk Chinese and English h
   assert.equal(neutralizeFormulaCell("+2+3"), "'+2+3");
   assert.equal(neutralizeFormulaCell("-1+1"), "'-1+1");
   assert.equal(neutralizeFormulaCell("@SUM(1+1)"), "'@SUM(1+1)");
-  assert.equal(neutralizeFormulaCell("  =HYPERLINK(\"http://evil\")"), "'=HYPERLINK(\"http://evil\")");
+  assert.equal(neutralizeFormulaCell('  =HYPERLINK("http://evil")'), '\'=HYPERLINK("http://evil")');
   assert.equal(neutralizeFormulaCell("+86 13800138000", { allowPhonePlus: true }), "+86 13800138000");
   assert.equal(neutralizeFormulaCell("+cmd|calc", { allowPhonePlus: true }), "'+cmd|calc");
 
   // Feishu/DingTalk Chinese XLSX address book.
   const xlsxBuf = makeSimpleXlsx([
     ["\u59d3\u540d", "\u90ae\u7bb1", "\u624b\u673a\u53f7", "\u90e8\u95e8", "\u804c\u4f4d", "\u516c\u53f8"],
-    ["\u5f20\u4e09", "zhangsan@acme.example", "+86 13800138000", "\u7814\u53d1\u90e8", "\u9ad8\u7ea7\u5de5\u7a0b\u5e08", "\u661f\u8fb0\u79d1\u6280"],
-    ["=SUM(A1:A2)", "evil@acme.example", "+1-555-0101", "=HYPERLINK(\"http://x\")", "@Admin", "-Corp"],
+    [
+      "\u5f20\u4e09",
+      "zhangsan@acme.example",
+      "+86 13800138000",
+      "\u7814\u53d1\u90e8",
+      "\u9ad8\u7ea7\u5de5\u7a0b\u5e08",
+      "\u661f\u8fb0\u79d1\u6280",
+    ],
+    ["=SUM(A1:A2)", "evil@acme.example", "+1-555-0101", '=HYPERLINK("http://x")', "@Admin", "-Corp"],
   ]);
   const rows = readXlsxRows(xlsxBuf);
   assert.equal(rows.length, 3);
@@ -338,35 +390,52 @@ test("contacts table & xlsx parser: parses Feishu/DingTalk Chinese and English h
   assert.equal(parsed.entries[1].name.full, "'=SUM(A1:A2)");
   assert.equal(parsed.entries[1].title, "'@Admin");
   assert.equal(parsed.entries[1].company, "'-Corp");
-  assert.deepEqual(parsed.entries[1].labels, ["'=HYPERLINK(\"http://x\")"]);
+  assert.deepEqual(parsed.entries[1].labels, ['\'=HYPERLINK("http://x")']);
 
   // Reject XXE DOCTYPE inside XLSX worksheet, workbook.xml, and workbook.xml.rels.
   const xxeXlsx = createZipArchive([
-    { path: "xl/worksheets/sheet1.xml", data: Buffer.from("<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]><worksheet/>", "utf8") },
+    {
+      path: "xl/worksheets/sheet1.xml",
+      data: Buffer.from('<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><worksheet/>', "utf8"),
+    },
   ]);
   assert.throws(() => readXlsxRows(xxeXlsx), /DTD/i);
   const xxeWorkbook = createZipArchive([
-    { path: "xl/workbook.xml", data: Buffer.from("<!DOCTYPE wb [<!ENTITY e \"x\">]><workbook/>", "utf8") },
+    { path: "xl/workbook.xml", data: Buffer.from('<!DOCTYPE wb [<!ENTITY e "x">]><workbook/>', "utf8") },
     { path: "xl/_rels/workbook.xml.rels", data: Buffer.from("<Relationships/>", "utf8") },
     { path: "xl/worksheets/sheet1.xml", data: Buffer.from("<worksheet><sheetData/></worksheet>", "utf8") },
   ]);
   assert.throws(() => readXlsxRows(xxeWorkbook), /DTD/i);
   const xxeRels = createZipArchive([
     { path: "xl/workbook.xml", data: Buffer.from("<workbook/>", "utf8") },
-    { path: "xl/_rels/workbook.xml.rels", data: Buffer.from("<!DOCTYPE rels [<!ENTITY e \"x\">]><Relationships/>", "utf8") },
+    {
+      path: "xl/_rels/workbook.xml.rels",
+      data: Buffer.from('<!DOCTYPE rels [<!ENTITY e "x">]><Relationships/>', "utf8"),
+    },
     { path: "xl/worksheets/sheet1.xml", data: Buffer.from("<worksheet><sheetData/></worksheet>", "utf8") },
   ]);
   assert.throws(() => readXlsxRows(xxeRels), /DTD/i);
 
   // Pretty-printed multiline <si\n> and <row\n> XML tags parse cleanly.
   const multilineXlsx = createZipArchive([
-    { path: "xl/sharedStrings.xml", data: Buffer.from("<sst><si\n><t>Name</t></si><si\r\n><t>Ada</t></si></sst>", "utf8") },
-    { path: "xl/worksheets/sheet1.xml", data: Buffer.from("<worksheet><sheetData><row\n r=\"1\"><c\n r=\"A1\" t=\"s\"><v>0</v></c></row><row\t r=\"2\"><c\t r=\"A2\" t=\"s\"><v>1</v></c></row></sheetData></worksheet>", "utf8") },
+    {
+      path: "xl/sharedStrings.xml",
+      data: Buffer.from("<sst><si\n><t>Name</t></si><si\r\n><t>Ada</t></si></sst>", "utf8"),
+    },
+    {
+      path: "xl/worksheets/sheet1.xml",
+      data: Buffer.from(
+        '<worksheet><sheetData><row\n r="1"><c\n r="A1" t="s"><v>0</v></c></row><row\t r="2"><c\t r="A2" t="s"><v>1</v></c></row></sheetData></worksheet>',
+        "utf8",
+      ),
+    },
   ]);
   assert.deepEqual(readXlsxRows(multilineXlsx), [["Name"], ["Ada"]]);
 
   // CSV parsing check.
-  const csvRows = parseCsvRows("Name,Email,Mobile,Department,Title,Organization\nAlice,alice@example.com,+1 555-0199,Product,PM,Acme\n");
+  const csvRows = parseCsvRows(
+    "Name,Email,Mobile,Department,Title,Organization\nAlice,alice@example.com,+1 555-0199,Product,PM,Acme\n",
+  );
   const csvParsed = parseContactsTable(csvRows);
   assert.equal(csvParsed.entries[0].name.full, "Alice");
   assert.equal(csvParsed.entries[0].company, "Acme");
@@ -374,18 +443,30 @@ test("contacts table & xlsx parser: parses Feishu/DingTalk Chinese and English h
 
 test("classifier: auto-detects Google Takeout, Feishu, DingTalk, skips chat history/sidecars/executables, and preserves folder trees", () => {
   const time = createTimeService();
-  const sampleIcs = Buffer.from("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:u1\r\nSUMMARY:Sync\r\nDTSTART:20261210T090000Z\r\nDTEND:20261210T100000Z\r\nEND:VEVENT\r\nEND:VCALENDAR", "utf8");
-  const sampleVcf = Buffer.from("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Linus\r\nEMAIL:linus@example.com\r\nEND:VCARD\r\n", "utf8");
+  const sampleIcs = Buffer.from(
+    "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:u1\r\nSUMMARY:Sync\r\nDTSTART:20261210T090000Z\r\nDTEND:20261210T100000Z\r\nEND:VEVENT\r\nEND:VCALENDAR",
+    "utf8",
+  );
+  const sampleVcf = Buffer.from(
+    "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Linus\r\nEMAIL:linus@example.com\r\nEND:VCARD\r\n",
+    "utf8",
+  );
 
-  const takeout = classifyImportBundle("job-1", [
-    { path: "Takeout/Drive/Projects/Q4/Roadmap.docx", data: Buffer.from("docx-bytes") },
-    { path: "Takeout/Drive/Projects/Q4/Roadmap.docx.json", data: Buffer.from("{}") },
-    { path: "Takeout/Drive/Notes.md", data: Buffer.from("# Notes") },
-    { path: "Takeout/Calendar/primary.ics", data: sampleIcs },
-    { path: "Takeout/Contacts/All Contacts/contacts.vcf", data: sampleVcf },
-    { path: "Takeout/Google Chat/Groups/Space1/messages.json", data: Buffer.from("[]") },
-    { path: "Takeout/Drive/script.sh", data: Buffer.from("#!/bin/sh\necho hi") },
-  ], "takeout-2026.zip", "auto", { time, convertOffice: true, destinationFolderLabel: "Google Takeout Import" });
+  const takeout = classifyImportBundle(
+    "job-1",
+    [
+      { path: "Takeout/Drive/Projects/Q4/Roadmap.docx", data: Buffer.from("docx-bytes") },
+      { path: "Takeout/Drive/Projects/Q4/Roadmap.docx.json", data: Buffer.from("{}") },
+      { path: "Takeout/Drive/Notes.md", data: Buffer.from("# Notes") },
+      { path: "Takeout/Calendar/primary.ics", data: sampleIcs },
+      { path: "Takeout/Contacts/All Contacts/contacts.vcf", data: sampleVcf },
+      { path: "Takeout/Google Chat/Groups/Space1/messages.json", data: Buffer.from("[]") },
+      { path: "Takeout/Drive/script.sh", data: Buffer.from("#!/bin/sh\necho hi") },
+    ],
+    "takeout-2026.zip",
+    "auto",
+    { time, convertOffice: true, destinationFolderLabel: "Google Takeout Import" },
+  );
 
   assert.equal(takeout.sourceDetected, "google_takeout");
   assert.equal(takeout.counts.willImport, 4);
@@ -422,11 +503,17 @@ test("classifier: auto-detects Google Takeout, Feishu, DingTalk, skips chat hist
     ["Category", "Q1", "Q2"],
     ["Hosting", "1000", "1200"],
   ]);
-  const feishu = classifyImportBundle("job-2", [
-    { path: "Feishu/Docs/Budget.xlsx", data: budgetXlsx },
-    { path: "Feishu/Directory.xlsx", data: contactsXlsx },
-    { path: "Feishu/\u804a\u5929\u8bb0\u5f55.json", data: Buffer.from("[]") },
-  ], "feishu-export.zip", "auto", { time, convertOffice: true, destinationFolderLabel: "Feishu Import" });
+  const feishu = classifyImportBundle(
+    "job-2",
+    [
+      { path: "Feishu/Docs/Budget.xlsx", data: budgetXlsx },
+      { path: "Feishu/Directory.xlsx", data: contactsXlsx },
+      { path: "Feishu/\u804a\u5929\u8bb0\u5f55.json", data: Buffer.from("[]") },
+    ],
+    "feishu-export.zip",
+    "auto",
+    { time, convertOffice: true, destinationFolderLabel: "Feishu Import" },
+  );
 
   assert.equal(feishu.sourceDetected, "feishu");
   assert.equal(feishu.counts.driveFiles, 1);
@@ -438,12 +525,18 @@ test("classifier: auto-detects Google Takeout, Feishu, DingTalk, skips chat hist
   assert.equal(feishu.items.find((i) => i.sourcePath.endsWith("Directory.xlsx"))?.targetApp, "contacts");
 
   // English chat history filenames in HTML, CSV, and TXT formats are skipped cleanly; oversized vCard (>10 MiB) is skipped.
-  const extraChecks = classifyImportBundle("job-3", [
-    { path: "exports/team_chat_history.html", data: Buffer.from("<html>chat</html>") },
-    { path: "exports/chathistory.csv", data: Buffer.from("a,b\n1,2\n") },
-    { path: "exports/hangouts.txt", data: Buffer.from("hello") },
-    { path: "exports/huge.vcf", data: Buffer.alloc(10 * 1024 * 1024 + 16, 0x41) },
-  ], "export.zip", "files", { time, convertOffice: true, destinationFolderLabel: "Imported Files" });
+  const extraChecks = classifyImportBundle(
+    "job-3",
+    [
+      { path: "exports/team_chat_history.html", data: Buffer.from("<html>chat</html>") },
+      { path: "exports/chathistory.csv", data: Buffer.from("a,b\n1,2\n") },
+      { path: "exports/hangouts.txt", data: Buffer.from("hello") },
+      { path: "exports/huge.vcf", data: Buffer.alloc(10 * 1024 * 1024 + 16, 0x41) },
+    ],
+    "export.zip",
+    "files",
+    { time, convertOffice: true, destinationFolderLabel: "Imported Files" },
+  );
   assert.equal(extraChecks.counts.chatSkipped, 3);
   assert.equal(extraChecks.counts.willImport, 0);
   assert.equal(extraChecks.counts.willSkip, 4);

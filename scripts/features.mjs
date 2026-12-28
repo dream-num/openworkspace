@@ -20,7 +20,6 @@ import { ReadStream, WriteStream } from "node:tty";
 import { fileURLToPath } from "node:url";
 import { installerLanguage } from "../apps/cli/src/installer-messages.ts";
 import { featureMenuMessages } from "./feature-menu-messages.ts";
-
 import { contributionSource } from "./workspace.mjs";
 
 export const SELECTION_FILE = "workspace.features.json";
@@ -43,12 +42,20 @@ export function loadFeatures(root) {
     const file = join(modules, id, "module.json");
     if (!existsSync(file)) continue;
     const described = JSON.parse(readFileSync(file, "utf8"));
-    if (!described.name || !described.description) problems.push(`modules/${id}/module.json needs "name" and "description".`);
+    if (!described.name || !described.description)
+      problems.push(`modules/${id}/module.json needs "name" and "description".`);
     if (!Number.isFinite(described.order)) problems.push(`modules/${id}/module.json needs "order".`);
-    const sides = ["server", "client"].map((side) => plannedSide(root, `modules/${id}/${side}`)).filter((side) => side !== undefined);
+    const sides = ["server", "client"]
+      .map((side) => plannedSide(root, `modules/${id}/${side}`))
+      .filter((side) => side !== undefined);
     features.push({
-      id, name: described.name, description: described.description, order: described.order ?? 0,
-      core: described.core === true, requires: described.requires ?? [], translations: described.translations ?? {},
+      id,
+      name: described.name,
+      description: described.description,
+      order: described.order ?? 0,
+      core: described.core === true,
+      requires: described.requires ?? [],
+      translations: described.translations ?? {},
       // A module with no side yet, or whose every side is planned, is planned.
       planned: sides.every(Boolean),
     });
@@ -65,7 +72,8 @@ export function loadFeatures(root) {
     if (!described.id || !described.name || !described.description) {
       problems.push(`interfaces/${dir}/package.json openWorkspace.interface needs "id", "name" and "description".`);
     }
-    if (!Number.isFinite(described.order)) problems.push(`interfaces/${dir}/package.json openWorkspace.interface needs "order".`);
+    if (!Number.isFinite(described.order))
+      problems.push(`interfaces/${dir}/package.json openWorkspace.interface needs "order".`);
     features.push({
       id: `interface-${described.id ?? dir}`,
       name: described.name ?? dir,
@@ -82,8 +90,10 @@ export function loadFeatures(root) {
   const ids = new Set(features.map((feature) => feature.id));
   for (const feature of features) {
     for (const needed of feature.requires) {
-      if (!ids.has(needed)) problems.push(`modules/${feature.id}/module.json requires "${needed}", which is no module.`);
-      else if (feature.core && !features.find((other) => other.id === needed).core) problems.push(`${feature.id} is core and requires ${needed}, which is not.`);
+      if (!ids.has(needed))
+        problems.push(`modules/${feature.id}/module.json requires "${needed}", which is no module.`);
+      else if (feature.core && !features.find((other) => other.id === needed).core)
+        problems.push(`${feature.id} is core and requires ${needed}, which is not.`);
     }
   }
   if (problems.length) throw new Error(`The features do not all say what they are:\n  ${problems.join("\n  ")}`);
@@ -97,7 +107,11 @@ export function complete(features, chosen) {
     added = false;
     for (const feature of features) {
       if (!selected.has(feature.id)) continue;
-      for (const needed of feature.requires) if (!selected.has(needed)) { selected.add(needed); added = true; }
+      for (const needed of feature.requires)
+        if (!selected.has(needed)) {
+          selected.add(needed);
+          added = true;
+        }
     }
   }
   const packs = features.filter((feature) => feature.kind === "interface");
@@ -114,7 +128,9 @@ export function without(features, selected, id) {
     const feature = features.find((entry) => entry.id === gone);
     if (!feature || feature.core) return;
     if (feature.kind === "interface") {
-      const remaining = features.filter((entry) => entry.kind === "interface" && next.has(entry.id) && entry.id !== gone);
+      const remaining = features.filter(
+        (entry) => entry.kind === "interface" && next.has(entry.id) && entry.id !== gone,
+      );
       if (remaining.length === 0) return;
     }
     if (!next.delete(gone)) return;
@@ -133,11 +149,18 @@ export function readSelection(root) {
 
 export function writeSelection(root, features, selected) {
   const optional = features.filter((feature) => !feature.core);
-  writeFileSync(join(root, SELECTION_FILE), `${JSON.stringify({
-    $comment: "The features this copy of the workspace installs, chosen with `pnpm features`. Not committed.",
-    chosen: optional.filter((feature) => selected.has(feature.id)).map((feature) => feature.id),
-    offered: optional.map((feature) => feature.id),
-  }, null, 2)}\n`);
+  writeFileSync(
+    join(root, SELECTION_FILE),
+    `${JSON.stringify(
+      {
+        $comment: "The features this copy of the workspace installs, chosen with `pnpm features`. Not committed.",
+        chosen: optional.filter((feature) => selected.has(feature.id)).map((feature) => feature.id),
+        offered: optional.map((feature) => feature.id),
+      },
+      null,
+      2,
+    )}\n`,
+  );
 }
 
 /**
@@ -147,15 +170,26 @@ export function writeSelection(root, features, selected) {
 export function resolveSelection(features, { stored, variable } = {}) {
   const optional = features.filter((feature) => !feature.core).map((feature) => feature.id);
   if (variable !== undefined && variable.trim() !== "") {
-    const listed = variable.split(",").map((id) => id.trim()).filter(Boolean);
-    if (listed.length === 1 && listed[0] === "all") return { selected: complete(features, optional), undecided: [], source: "variable" };
+    const listed = variable
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean);
+    if (listed.length === 1 && listed[0] === "all")
+      return { selected: complete(features, optional), undecided: [], source: "variable" };
     const unknown = listed.filter((id) => !features.some((feature) => feature.id === id));
-    if (unknown.length) throw new Error(`WORKSPACE_FEATURES names ${unknown.join(", ")}, which ${unknown.length === 1 ? "is" : "are"} no feature. There are ${features.map((feature) => feature.id).join(", ")}.`);
+    if (unknown.length)
+      throw new Error(
+        `WORKSPACE_FEATURES names ${unknown.join(", ")}, which ${unknown.length === 1 ? "is" : "are"} no feature. There are ${features.map((feature) => feature.id).join(", ")}.`,
+      );
     return { selected: complete(features, listed), undecided: [], source: "variable" };
   }
   if (!stored) return { selected: complete(features, optional), undecided: optional, source: "default" };
   const added = optional.filter((id) => !stored.offered.includes(id));
-  return { selected: complete(features, [...stored.chosen.filter((id) => optional.includes(id)), ...added]), undecided: added, source: "file" };
+  return {
+    selected: complete(features, [...stored.chosen.filter((id) => optional.includes(id)), ...added]),
+    undecided: added,
+    source: "file",
+  };
 }
 
 /** What this copy installs, for scripts/modules.mjs. */
@@ -166,7 +200,8 @@ export function installedFeatures(root, env = process.env) {
 
 // The list in the terminal.
 
-const environmentLocale = () => process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale;
+const environmentLocale = () =>
+  process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale;
 const featureText = (feature, language, field) => feature.translations[language]?.[field] || feature[field];
 
 /** Columns a string takes in a terminal: two for the wide characters of Chinese, Japanese and Korean. */
@@ -174,8 +209,17 @@ function columns(value) {
   let width = 0;
   for (const character of value) {
     const code = character.codePointAt(0);
-    width += code >= 0x1100 && (code <= 0x115f || (code >= 0x2e80 && code <= 0xa4cf) || (code >= 0xac00 && code <= 0xd7a3)
-      || (code >= 0xf900 && code <= 0xfaff) || (code >= 0xfe30 && code <= 0xfe4f) || (code >= 0xff00 && code <= 0xff60) || (code >= 0xffe0 && code <= 0xffe6)) ? 2 : 1;
+    width +=
+      code >= 0x1100 &&
+      (code <= 0x115f ||
+        (code >= 0x2e80 && code <= 0xa4cf) ||
+        (code >= 0xac00 && code <= 0xd7a3) ||
+        (code >= 0xf900 && code <= 0xfaff) ||
+        (code >= 0xfe30 && code <= 0xfe4f) ||
+        (code >= 0xff00 && code <= 0xff60) ||
+        (code >= 0xffe0 && code <= 0xffe6))
+        ? 2
+        : 1;
   }
   return width;
 }
@@ -201,7 +245,14 @@ export function terminal() {
   try {
     const stdin = new ReadStream(openSync("/dev/tty", "r"));
     const stdout = new WriteStream(openSync("/dev/tty", "w"));
-    return { stdin, stdout, close() { stdin.destroy(); stdout.destroy(); } };
+    return {
+      stdin,
+      stdout,
+      close() {
+        stdin.destroy();
+        stdout.destroy();
+      },
+    };
   } catch {
     return undefined;
   }
@@ -211,7 +262,7 @@ export function terminal() {
 export function choose(features, selected, { stdin, stdout } = process, locale = environmentLocale()) {
   const language = installerLanguage(locale);
   const text = featureMenuMessages[language];
-  const nameOf = feature => featureText(feature, language, "name");
+  const nameOf = (feature) => featureText(feature, language, "name");
   const optional = features.filter((feature) => !feature.core);
   const core = features.filter((feature) => feature.core);
   let chosen = new Set(selected);
@@ -227,9 +278,19 @@ export function choose(features, selected, { stdin, stdout } = process, locale =
       ...optional.map((feature, index) => {
         const here = index === cursor;
         const needs = feature.requires.filter((id) => !features.find((other) => other.id === id).core);
-        const tail = [feature.planned ? text.planned : "", needs.length ? `${text.needs} ${needs.map((id) => nameOf(features.find((other) => other.id === id))).join(", ")}` : ""].filter(Boolean).join(" · ");
+        const tail = [
+          feature.planned ? text.planned : "",
+          needs.length
+            ? `${text.needs} ${needs.map((id) => nameOf(features.find((other) => other.id === id))).join(", ")}`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
         // Six columns go to the pointer and the box.
-        const words = fit(`${nameOf(feature)}${tail ? ` (${tail})` : ""} — ${featureText(feature, language, "description")}`, width - 6);
+        const words = fit(
+          `${nameOf(feature)}${tail ? ` (${tail})` : ""} — ${featureText(feature, language, "description")}`,
+          width - 6,
+        );
         return `${here ? "\x1b[36m›\x1b[39m" : " "} ${chosen.has(feature.id) ? "\x1b[32m[x]\x1b[39m" : "[ ]"} ${here ? `\x1b[1m${words}\x1b[22m` : words}`;
       }),
       dim(fit(text.keys, width)),
@@ -246,6 +307,7 @@ export function choose(features, selected, { stdin, stdout } = process, locale =
     };
     // One read may hold several keys, as when they are typed fast or pasted.
     const onKey = (chunk) => {
+      // oxlint-disable-next-line no-control-regex -- Arrow keys arrive as ANSI escape sequences.
       for (const pressed of chunk.toString().match(/\u001b\[[A-D]|[\s\S]/g) ?? []) {
         if (pressed === "\u0003" || pressed === "\u001b" || pressed === "q") return finish(undefined);
         if (pressed === "\r" || pressed === "\n") return finish(chosen);
@@ -253,9 +315,16 @@ export function choose(features, selected, { stdin, stdout } = process, locale =
         else if (pressed === "\u001b[B" || pressed === "j") cursor = (cursor + 1) % optional.length;
         else if (pressed === " ") {
           const feature = optional[cursor];
-          chosen = chosen.has(feature.id) ? without(features, chosen, feature.id) : complete(features, [...chosen, feature.id]);
+          chosen = chosen.has(feature.id)
+            ? without(features, chosen, feature.id)
+            : complete(features, [...chosen, feature.id]);
         } else if (pressed === "a") {
-          chosen = optional.every((feature) => chosen.has(feature.id)) ? complete(features, []) : complete(features, optional.map((feature) => feature.id));
+          chosen = optional.every((feature) => chosen.has(feature.id))
+            ? complete(features, [])
+            : complete(
+                features,
+                optional.map((feature) => feature.id),
+              );
         }
       }
       draw();
@@ -283,7 +352,7 @@ function formatFeaturesHelp() {
     "  --help, -h          Show this help message",
     "",
     "Environment:",
-    "  WORKSPACE_FEATURES=office,mail   Override enabled features for one run (or \"all\")",
+    '  WORKSPACE_FEATURES=office,mail   Override enabled features for one run (or "all")',
   ].join("\n");
 }
 
@@ -299,19 +368,31 @@ async function main(argv) {
     if (arg === "--") continue;
     if (arg === "--only") {
       const value = argv[++i];
-      if (!value || value.startsWith("-")) throw new Error("--only requires a comma-separated list of feature IDs (for example: pnpm features --only office,mail).");
+      if (!value || value.startsWith("-"))
+        throw new Error(
+          "--only requires a comma-separated list of feature IDs (for example: pnpm features --only office,mail).",
+        );
       parsed.only = value;
     } else if (arg.startsWith("--only=")) {
       const value = arg.slice("--only=".length);
-      if (!value) throw new Error("--only requires a comma-separated list of feature IDs (for example: pnpm features --only office,mail).");
+      if (!value)
+        throw new Error(
+          "--only requires a comma-separated list of feature IDs (for example: pnpm features --only office,mail).",
+        );
       parsed.only = value;
     } else if (arg === "--without") {
       const value = argv[++i];
-      if (!value || value.startsWith("-")) throw new Error("--without requires a comma-separated list of feature IDs (for example: pnpm features --without chat,meet).");
+      if (!value || value.startsWith("-"))
+        throw new Error(
+          "--without requires a comma-separated list of feature IDs (for example: pnpm features --without chat,meet).",
+        );
       parsed.without = value;
     } else if (arg.startsWith("--without=")) {
       const value = arg.slice("--without=".length);
-      if (!value) throw new Error("--without requires a comma-separated list of feature IDs (for example: pnpm features --without chat,meet).");
+      if (!value)
+        throw new Error(
+          "--without requires a comma-separated list of feature IDs (for example: pnpm features --without chat,meet).",
+        );
       parsed.without = value;
     } else if (knownFlags.has(arg)) {
       parsed[arg.slice(2)] = true;
@@ -336,23 +417,37 @@ async function main(argv) {
     }
   };
   const named = (value) => {
-    const ids = value.split(",").map((id) => id.trim()).filter(Boolean);
+    const ids = value
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean);
     const unknown = ids.filter((id) => !features.some((feature) => feature.id === id));
-    if (unknown.length) throw new Error(`There is no feature ${unknown.join(", ")}. There are ${features.map((feature) => feature.id).join(", ")}.`);
+    if (unknown.length)
+      throw new Error(
+        `There is no feature ${unknown.join(", ")}. There are ${features.map((feature) => feature.id).join(", ")}.`,
+      );
     return ids;
   };
 
   let next;
   let showList = parsed.list;
-  if (parsed.all) next = complete(features, features.map((feature) => feature.id));
+  if (parsed.all)
+    next = complete(
+      features,
+      features.map((feature) => feature.id),
+    );
   else if (parsed.only !== undefined) next = complete(features, named(parsed.only));
-  else if (parsed.without !== undefined) next = named(parsed.without).reduce((choice, id) => without(features, choice, id), current.selected);
+  else if (parsed.without !== undefined)
+    next = named(parsed.without).reduce((choice, id) => without(features, choice, id), current.selected);
   else if (parsed.install) {
     // The feature list itself needs no interactive prompt.
     // Existing explicit selections in workspace.features.json stay intact while auto-adding new features.
     if (stored && current.undecided.length) next = current.selected;
   } else if (interactive) {
-    if (!asking) throw new Error("There is no terminal to ask in. Use --all, --only a,b or --without a,b, or set WORKSPACE_FEATURES.");
+    if (!asking)
+      throw new Error(
+        "There is no terminal to ask in. Use --all, --only a,b or --without a,b, or set WORKSPACE_FEATURES.",
+      );
     next = await ask();
     if (!next) console.log(text.kept);
   } else {
@@ -362,7 +457,9 @@ async function main(argv) {
   const installed = next ?? current.selected;
   if (showList) {
     for (const feature of features) {
-      console.log(`${installed.has(feature.id) ? "[x]" : "[ ]"} ${feature.id.padEnd(14)} ${featureText(feature, language, "name")}${feature.core ? ` (${text.core})` : ""}${feature.planned ? ` (${text.planned})` : ""}`);
+      console.log(
+        `${installed.has(feature.id) ? "[x]" : "[ ]"} ${feature.id.padEnd(14)} ${featureText(feature, language, "name")}${feature.core ? ` (${text.core})` : ""}${feature.planned ? ` (${text.planned})` : ""}`,
+      );
     }
     if (!argv.includes("--list")) {
       console.log("\nChange features by command: pnpm features --all | --only a,b | --without a,b | --interactive");

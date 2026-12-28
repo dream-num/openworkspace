@@ -1,5 +1,6 @@
 import type { HeadlessUniverFactory } from "@univer-cli/headless-univer";
-import { IPermissionService, type UniverInstanceType } from "@univerjs/core";
+import { IPermissionService } from "@univerjs/core";
+import type { UniverInstanceType } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 
 /*
@@ -15,7 +16,10 @@ import type { FUniver } from "@univerjs/core/facade";
 
 export type HeadlessLicense = string | (() => string);
 
-interface Runtime { create: HeadlessUniverFactory; facade(univer: Awaited<ReturnType<HeadlessUniverFactory>>): FUniver }
+interface Runtime {
+  create: HeadlessUniverFactory;
+  facade(univer: Awaited<ReturnType<HeadlessUniverFactory>>): FUniver;
+}
 
 async function prepareLinuxFormulaBinding() {
   if (process.platform !== "linux" || process.env.UNIVER_NODE_SDK_RUNTIME_DIR_OVERRIDE !== undefined) return;
@@ -28,7 +32,9 @@ async function prepareLinuxFormulaBinding() {
     // addresses for that report can block the worker past its lease. Restore the setting before yielding.
     report.excludeNetwork = true;
     return loadNativeBinding();
-  } finally { report.excludeNetwork = previous; }
+  } finally {
+    report.excludeNetwork = previous;
+  }
 }
 
 let loading: Promise<Runtime> | undefined;
@@ -38,7 +44,7 @@ function runtime(source: HeadlessLicense) {
   const license = typeof source === "function" ? source() : source;
   if (loading && loadedLicense === license) return loading;
   loadedLicense = license;
-  return loading = import("@univer-cli/headless-univer")
+  return (loading = import("@univer-cli/headless-univer")
     .then(async ({ createStandardHeadlessUniverFactory, createStandardHeadlessUniverFacade }): Promise<Runtime> => {
       await prepareLinuxFormulaBinding();
       return { create: createStandardHeadlessUniverFactory({ license }), facade: createStandardHeadlessUniverFacade };
@@ -46,9 +52,12 @@ function runtime(source: HeadlessLicense) {
     .catch((error: unknown) => {
       loading = undefined;
       // A server whose packages predate these tools still starts; it says what is missing when one is called.
-      if ((error as NodeJS.ErrnoException).code === "ERR_MODULE_NOT_FOUND") throw new Error("The packages for working on documents are not installed. Run `pnpm install` and start the server again.");
+      if ((error as NodeJS.ErrnoException).code === "ERR_MODULE_NOT_FOUND")
+        throw new Error(
+          "The packages for working on documents are not installed. Run `pnpm install` and start the server again.",
+        );
       throw error;
-    });
+    }));
 }
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -59,7 +68,9 @@ const turns = new Map<string, Promise<void>>();
 export async function withUnitTurn<T>(id: string, work: (open: typeof inEditor) => Promise<T>): Promise<T> {
   const previous = turns.get(id);
   let release!: () => void;
-  const promise = new Promise<void>(resolve => { release = resolve; });
+  const promise = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   turns.set(id, promise);
   try {
     await previous;
@@ -70,12 +81,20 @@ export async function withUnitTurn<T>(id: string, work: (open: typeof inEditor) 
   }
 }
 
-export function withUniver<T>(license: HeadlessLicense, unit: { id: string; type: UniverInstanceType; keepNativePermissions?: boolean }, work: (api: FUniver) => T | Promise<T>): Promise<T> {
-  return withUnitTurn(unit.id, open => open(license, unit, work));
+export function withUniver<T>(
+  license: HeadlessLicense,
+  unit: { id: string; type: UniverInstanceType; keepNativePermissions?: boolean },
+  work: (api: FUniver) => T | Promise<T>,
+): Promise<T> {
+  return withUnitTurn(unit.id, (open) => open(license, unit, work));
 }
 
 /** A single Facade owns the process until disposal, even for different files. */
-function inEditor<T>(license: HeadlessLicense, unit: { id: string; type: UniverInstanceType; keepNativePermissions?: boolean }, work: (api: FUniver) => T | Promise<T>): Promise<T> {
+function inEditor<T>(
+  license: HeadlessLicense,
+  unit: { id: string; type: UniverInstanceType; keepNativePermissions?: boolean },
+  work: (api: FUniver) => T | Promise<T>,
+): Promise<T> {
   const run = async () => {
     const { create, facade } = await runtime(license);
     const univer = await create({ unitId: unit.id, unitType: unit.type });
@@ -84,8 +103,17 @@ function inEditor<T>(license: HeadlessLicense, unit: { id: string; type: UniverI
     // open, so that the change is recorded and refused there, never silently dropped.
     const permissions = univer.__getInjector().get(IPermissionService);
     // Approval reporting sets and verifies the native record lock inside this session.
-    const open = unit.keepNativePermissions ? undefined : permissions.permissionPointUpdate$.subscribe((point) => { if (point.value === false) permissions.updatePermissionPoint(point.id, true); });
-    try { return await work(facade(univer)); } finally { open?.unsubscribe(); univer.dispose(); }
+    const open = unit.keepNativePermissions
+      ? undefined
+      : permissions.permissionPointUpdate$.subscribe((point) => {
+          if (point.value === false) permissions.updatePermissionPoint(point.id, true);
+        });
+    try {
+      return await work(facade(univer));
+    } finally {
+      open?.unsubscribe();
+      univer.dispose();
+    }
   };
   const result = queue.then(run, run);
   queue = result.catch(() => undefined);
@@ -100,6 +128,8 @@ function inEditor<T>(license: HeadlessLicense, unit: { id: string; type: UniverI
 export function keepResources<S extends object>(saved: S, before: unknown): S {
   type Resource = { name: string };
   const now = (saved as { resources?: Resource[] }).resources ?? [];
-  const lost = ((before as { resources?: Resource[] } | undefined)?.resources ?? []).filter((old) => !now.some((kept) => kept.name === old.name));
+  const lost = ((before as { resources?: Resource[] } | undefined)?.resources ?? []).filter(
+    (old) => !now.some((kept) => kept.name === old.name),
+  );
   return lost.length ? { ...saved, resources: [...now, ...lost] } : saved;
 }

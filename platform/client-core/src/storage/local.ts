@@ -1,5 +1,7 @@
-import { openDB, type DBSchema } from "idb";
-import { CatalogError, planConversion, planCopy, planCreate, planRemoval, planSave, planUpdate, type WorkspaceFile } from "../model";
+import { openDB } from "idb";
+import type { DBSchema } from "idb";
+import { CatalogError, planConversion, planCopy, planCreate, planRemoval, planSave, planUpdate } from "../model";
+import type { WorkspaceFile } from "../model";
 import type { FileStore } from "./store";
 
 /*
@@ -8,7 +10,13 @@ import type { FileStore } from "./store";
  */
 
 /** A picture of a file's first page, with the content revision it was drawn from and the color at its edge. */
-export interface Cover { blob: Blob; revision: number; width: number; height: number; edge: string }
+export interface Cover {
+  blob: Blob;
+  revision: number;
+  width: number;
+  height: number;
+  edge: string;
+}
 
 interface WorkspaceDB extends DBSchema {
   files: { key: string; value: WorkspaceFile };
@@ -19,28 +27,35 @@ interface WorkspaceDB extends DBSchema {
 // The sample files of a workspace that is opened for the first time. The platform has none of its own.
 let starter: () => WorkspaceFile[] = () => [];
 /** Says what a new workspace starts with. Called before the catalog is first read. */
-export function setStarterFiles(files: () => WorkspaceFile[]) { starter = files; }
+export function setStarterFiles(files: () => WorkspaceFile[]) {
+  starter = files;
+}
 
-const open = () => openDB<WorkspaceDB>("open-workspace", 2, {
-  upgrade(db, oldVersion) {
-    if (oldVersion < 1) {
-      const files = db.createObjectStore("files", { keyPath: "id" });
-      db.createObjectStore("content");
-      for (const file of starter()) void files.put(file);
-    }
-    // Version 2 adds covers. They are kept apart from the catalog, which every page reads whole.
-    if (oldVersion < 2) db.createObjectStore("covers");
-  },
-  // A tab running a newer build cannot upgrade the database while this one holds it open. Reloading lets go of
-  // it the way any reload does, pending save included, and brings this tab to the same build.
-  blocking() { window.location.reload(); },
-});
+const open = () =>
+  openDB<WorkspaceDB>("open-workspace", 2, {
+    upgrade(db, oldVersion) {
+      if (oldVersion < 1) {
+        const files = db.createObjectStore("files", { keyPath: "id" });
+        db.createObjectStore("content");
+        for (const file of starter()) void files.put(file);
+      }
+      // Version 2 adds covers. They are kept apart from the catalog, which every page reads whole.
+      if (oldVersion < 2) db.createObjectStore("covers");
+    },
+    // A tab running a newer build cannot upgrade the database while this one holds it open. Reloading lets go of
+    // it the way any reload does, pending save included, and brings this tab to the same build.
+    blocking() {
+      window.location.reload();
+    },
+  });
 // Opened on first use, once the apps have said what a new workspace starts with.
 let connection: ReturnType<typeof open> | undefined;
-const database = () => connection ??= open();
+const database = () => (connection ??= open());
 
 export const readCover = async (id: string) => (await database()).get("covers", id);
-export const saveCover = async (id: string, cover: Cover) => { await (await database()).put("covers", cover, id); };
+export const saveCover = async (id: string, cover: Cover) => {
+  await (await database()).put("covers", cover, id);
+};
 /** A copy has the same content as its source, so the source's cover is right for it. */
 export async function copyCover(from: string, to: WorkspaceFile) {
   const db = await database();

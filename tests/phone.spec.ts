@@ -1,12 +1,32 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { AppliedStarterPack } from "../platform/core/src/starter-packs";
-import { CORE, freshServer, makeAdministrator } from "./support/first-run";
+import {
+  api,
+  call,
+  closeAccounts,
+  prepareAccounts,
+  sessionUserId,
+  setAccountLanguage,
+  visit,
+} from "./support/accounts";
 import { expectContrast } from "./support/contrast";
+import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 import { openPhonePeer } from "./support/phone-peer";
-import { api, call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit } from "./support/accounts";
 
-test.skip(process.env.WORKSPACE_TESTING !== "1" || !process.env.WORKSPACE_PHONE_BINARY, "Requires an isolated phone test installation");
-test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"] } });
+test.skip(
+  process.env.WORKSPACE_TESTING !== "1" || !process.env.WORKSPACE_PHONE_BINARY,
+  "Requires an isolated phone test installation",
+);
+test.use({
+  launchOptions: {
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--autoplay-policy=no-user-gesture-required",
+    ],
+  },
+});
 
 async function measureAudio(page: Page) {
   await page.addInitScript(() => {
@@ -23,7 +43,9 @@ async function heard(page: Page) {
     const peer = (window as Window & { phonePeer?: RTCPeerConnection }).phonePeer;
     if (!peer) return false;
     const report = await peer.getStats();
-    return Array.from(report.values()).some(stat => stat.type === "inbound-rtp" && stat.packetsReceived > 10 && stat.totalAudioEnergy > 0);
+    return Array.from(report.values()).some(
+      (stat) => stat.type === "inbound-rtp" && stat.packetsReceived > 10 && stat.totalAudioEnergy > 0,
+    );
   });
 }
 
@@ -52,14 +74,19 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
     const initial = await settings();
     expect(initial.ready).toBe(true);
     expect(initial.lines).toHaveLength(0);
-    const adminId = await sessionUserId(owner), user = await sessionUserId(person);
+    const adminId = await sessionUserId(owner),
+      user = await sessionUserId(person);
     const reset = { enabled: false, extensions: [], lines: [], revision: initial.revision, retention: 90 };
     if (initial.enabled) await call(owner, "rtc.phone.configure", reset);
     const forbidden = await person.request.post(api("capabilities/rtc.phone.settings"), { data: {} });
     expect(forbidden.ok()).toBe(false);
     await setAccountLanguage(owner, "zh-CN");
     await setAccountLanguage(person, "zh-CN");
-    await call(owner, "organization.starterpack.apply", { packId: "sales-support", components: ["departments"], locale: "zh-CN" });
+    await call(owner, "organization.starterpack.apply", {
+      packId: "sales-support",
+      components: ["departments"],
+      locale: "zh-CN",
+    });
     await visit(owner, "#/admin/p/organization.starterPacks");
     await expect(owner.getByRole("link", { name: "分配电话分机" })).toHaveCount(0);
     await visit(owner, "#/admin/p/rtc.settings");
@@ -81,7 +108,12 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
     await expect(panel.getByLabel("Hedy Lamarr 的分机")).toHaveValue("1001");
     await expect(panel.getByLabel("Ada Lovelace 的分机")).toHaveValue("1002");
     const collision = await owner.request.post(api("capabilities/rtc.phone.configure"), {
-      data: { ...reset, revision: cfg.revision, enabled: true, extensions: cfg.extensions.map(e => ({ ...e, number: "1002" })) },
+      data: {
+        ...reset,
+        revision: cfg.revision,
+        enabled: true,
+        extensions: cfg.extensions.map((e) => ({ ...e, number: "1002" })),
+      },
     });
     expect(collision.ok()).toBe(false);
     await capture(owner, "admin");
@@ -106,7 +138,8 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
     await visit(owner, "#/meet/calls");
     await expect(person.locator(".mp-info")).toContainText("1002");
     await owner.locator(".mp-toggle").click();
-    for (const digit of "1002") await owner.locator(".mp-keys").getByRole("button", { name: digit, exact: true }).click();
+    for (const digit of "1002")
+      await owner.locator(".mp-keys").getByRole("button", { name: digit, exact: true }).click();
     const dial = owner.getByRole("button", { name: "拨打 1002" });
     await expect(dial).toBeEnabled();
     await expect(person.getByRole("alertdialog", { name: "电话来电" })).toHaveCount(0);
@@ -153,7 +186,13 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
     await mic.selectOption({ index: 1 });
     await expect(mic).toBeEnabled();
     await expect(mic).not.toHaveValue("");
-    await expect.poll(() => owner.evaluate(() => (window as Window & { phonePeer?: RTCPeerConnection }).phonePeer?.getSenders()[0].track?.enabled)).toBe(false);
+    await expect
+      .poll(() =>
+        owner.evaluate(
+          () => (window as Window & { phonePeer?: RTCPeerConnection }).phonePeer?.getSenders()[0].track?.enabled,
+        ),
+      )
+      .toBe(false);
     await audio.getByRole("button", { name: "关闭" }).click();
     await capture(person, "mobile-connected");
     await person.setViewportSize({ width: 1440, height: 940 });
@@ -171,7 +210,9 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
     await expect(controls.getByRole("button", { name: "取消静音" })).toBeVisible();
     await expect.poll(() => heard(owner)).toBe(true);
     await capture(owner, "muted");
-    await owner.evaluate(() => { location.hash = "#/files"; });
+    await owner.evaluate(() => {
+      location.hash = "#/files";
+    });
     // The dock can render while the previous application is still mounted.
     await expect(owner.locator(".mh-calls")).toHaveCount(0);
     await expect(owner.locator(".mc-mini")).toBeVisible();
@@ -181,7 +222,12 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
     await expect(person.locator(".mp-active")).toHaveCount(0);
     for (const page of pages) await expect(page.locator(".mh-history")).toContainText("已接通");
     await capture(person, "history");
-    await owner.locator(".mh-history li").filter({ hasText: "1002" }).first().getByRole("button", { name: "查看号码" }).click();
+    await owner
+      .locator(".mh-history li")
+      .filter({ hasText: "1002" })
+      .first()
+      .getByRole("button", { name: "查看号码" })
+      .click();
     await expect(dial).toBeEnabled();
     await dial.click();
     await incoming.getByRole("button", { name: "拒绝" }).click();
@@ -193,10 +239,14 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
     await owner.locator(".mp-active .mc-mini-leave").click();
     await expect(incoming).toHaveCount(0);
     await expect(person.locator(".mh-history")).toContainText("未接来电");
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("PHONE-010 · one employee list preserves personal extensions across languages and bulk assignment", async ({ browser }) => {
+test("PHONE-010 · one employee list preserves personal extensions across languages and bulk assignment", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace");
   const [owner, member] = pages;
   try {
@@ -204,7 +254,11 @@ test("PHONE-010 · one employee list preserves personal extensions across langua
     const settings = () => call<Settings>(owner, "rtc.phone.settings");
     const { revision } = await settings();
     await call(owner, "rtc.phone.configure", {
-      enabled: true, revision, retention: 90, extensions: [{ user: id, number: "4321" }], lines: [],
+      enabled: true,
+      revision,
+      retention: 90,
+      extensions: [{ user: id, number: "4321" }],
+      lines: [],
     });
     await setAccountLanguage(owner, "en-US");
     const panel = owner.locator(".bp-phone");
@@ -213,14 +267,19 @@ test("PHONE-010 · one employee list preserves personal extensions across langua
       await visit(owner, `?pack=${pack}#/admin/p/rtc.settings`);
       const guide = panel.getByRole("button", { name: "Internal call setup" });
       const access = panel.getByRole("button", { name: "External lines for Ada Lovelace" });
-      for (const [width, height] of [[1440, 940], [390, 844]]) {
+      for (const [width, height] of [
+        [1440, 940],
+        [390, 844],
+      ]) {
         await owner.setViewportSize({ width, height });
         for (const theme of ["light", "dark"]) {
-          await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          await owner.evaluate((value) => {
+            document.documentElement.dataset.theme = value;
+          }, theme);
           await access.hover();
           await expectContrast(access.locator(".bp-direct"));
           await expectContrast(access.locator(".bp-permission"));
-          expect(await panel.locator(".bp-roster").evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+          expect(await panel.locator(".bp-roster").evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
         }
       }
       await access.click();
@@ -228,17 +287,22 @@ test("PHONE-010 · one employee list preserves personal extensions across langua
       await expect(panel.locator(".bp-wizard")).toBeVisible();
       await panel.getByRole("button", { name: "Cancel" }).click();
       await guide.click();
-      for (const [width, height] of [[1440, 940], [390, 844]]) {
+      for (const [width, height] of [
+        [1440, 940],
+        [390, 844],
+      ]) {
         await owner.setViewportSize({ width, height });
         for (const theme of ["light", "dark"]) {
-          await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          await owner.evaluate((value) => {
+            document.documentElement.dataset.theme = value;
+          }, theme);
           const next = panel.getByRole("button", { name: "Next", exact: true });
           await next.hover();
           await expectContrast(next);
           await next.click();
           const field = panel.getByLabel("Extension for Ada Lovelace");
           await expect(field).toHaveValue("4321");
-          expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+          expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
           await panel.getByRole("button", { name: "Back", exact: true }).click();
         }
       }
@@ -246,17 +310,25 @@ test("PHONE-010 · one employee list preserves personal extensions across langua
       await expect(panel.getByRole("button", { name: "Assign by industry" })).toHaveCount(0);
       await panel.getByRole("searchbox").fill("Hedy");
       await expect(assign).toContainText("(1)");
-      for (const [width, height] of [[1440, 940], [390, 844]]) {
+      for (const [width, height] of [
+        [1440, 940],
+        [390, 844],
+      ]) {
         await owner.setViewportSize({ width, height });
         for (const theme of ["light", "dark"]) {
-          await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          await owner.evaluate((value) => {
+            document.documentElement.dataset.theme = value;
+          }, theme);
           await assign.hover();
           await expectContrast(assign);
           const list = panel.locator(".bp-roster");
-          expect(await list.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+          expect(await list.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
           if (screenshots) {
             await list.scrollIntoViewIfNeeded();
-            await list.screenshot({ path: `${screenshots}/roster-${pack}-${width}-${theme}.png`, animations: "disabled" });
+            await list.screenshot({
+              path: `${screenshots}/roster-${pack}-${width}-${theme}.png`,
+              animations: "disabled",
+            });
           }
         }
       }
@@ -283,18 +355,30 @@ test("PHONE-010 · one employee list preserves personal extensions across langua
     await owner.keyboard.press("Escape");
     await expect(panel.getByRole("switch")).toBeChecked();
     expect((await settings()).extensions).toEqual([{ user: id, number: "4321" }]);
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("PHAT-08 to PHAT-10 · SIP registration, call challenge, two-way media, keypad, incoming routing and remote hang-up", async ({ browser }) => {
-  test.skip(process.env.WORKSPACE_PHONE_SIP_BIND !== "127.0.0.1:16576" || process.env.WORKSPACE_PHONE_HOSTS !== "127.0.0.1:16577", "Local SIP fixture only");
+test("PHAT-08 to PHAT-10 · SIP registration, call challenge, two-way media, keypad, incoming routing and remote hang-up", async ({
+  browser,
+}) => {
+  test.skip(
+    process.env.WORKSPACE_PHONE_SIP_BIND !== "127.0.0.1:16576" ||
+      process.env.WORKSPACE_PHONE_HOSTS !== "127.0.0.1:16577",
+    "Local SIP fixture only",
+  );
   const peer = await openPhonePeer(16577, 16576);
   const pages = await prepareAccounts(browser, "Ada Lovelace");
   const [owner, member] = pages;
   const get = () => call<Settings>(owner, "rtc.phone.settings");
   const original = await get();
-  const adminId = await sessionUserId(owner), user = await sessionUserId(member);
-  const extensions = [{ user: adminId, number: "1001" }, { user, number: "1002" }];
+  const adminId = await sessionUserId(owner),
+    user = await sessionUserId(member);
+  const extensions = [
+    { user: adminId, number: "1001" },
+    { user, number: "1002" },
+  ];
   const profile = { enabled: true, extensions, retention: 90 };
   try {
     expect(original.lines).toHaveLength(0);
@@ -342,7 +426,11 @@ test("PHAT-08 to PHAT-10 · SIP registration, call challenge, two-way media, key
       await panel.getByText("检查配置").click();
       await panel.getByText("保存线路").click();
       await expect(access).toContainText(allow ? "已开启" : "已关闭");
-      expect((await get()).lines[0]).toMatchObject({ recipient: user, callers: allow ? [adminId, user] : [adminId], prefixes: ["+1202"] });
+      expect((await get()).lines[0]).toMatchObject({
+        recipient: user,
+        callers: allow ? [adminId, user] : [adminId],
+        prefixes: ["+1202"],
+      });
     }
     for (const direct of [false, true]) {
       await access.click();
@@ -357,7 +445,11 @@ test("PHAT-08 to PHAT-10 · SIP registration, call challenge, two-way media, key
     expect(JSON.stringify(current)).not.toContain('"secret"');
     expect(JSON.stringify(current)).not.toContain('"password"');
     const device = crypto.randomUUID();
-    for (const [page, number] of [[owner, "911"], [owner, "+44205550142"], [member, "+12025550144"]] as const) {
+    for (const [page, number] of [
+      [owner, "911"],
+      [owner, "+44205550142"],
+      [member, "+12025550144"],
+    ] as const) {
       const reply = await page.request.post(api("capabilities/rtc.phone.prepare"), { data: { number, device } });
       expect(reply.ok()).toBe(false);
     }
@@ -441,7 +533,9 @@ test("PHAT-08 to PHAT-10 · SIP registration, call challenge, two-way media, key
     await panel.getByRole("button", { name: "暂停", exact: true }).click();
     await expect(panel.locator(".bp-line")).toContainText("已暂停");
     await expect(access).toContainText("已暂停");
-    const denied = await owner.request.post(api("capabilities/rtc.phone.prepare"), { data: { number: "+12025550144", device } });
+    const denied = await owner.request.post(api("capabilities/rtc.phone.prepare"), {
+      data: { number: "+12025550144", device },
+    });
     expect(denied.ok()).toBe(false);
     const beforeResume = peer.evidence.registered;
     await panel.getByRole("button", { name: "恢复", exact: true }).click();
@@ -454,10 +548,13 @@ test("PHAT-08 to PHAT-10 · SIP registration, call challenge, two-way media, key
     await panel.getByText("下一步").click();
     await panel.getByLabel("来电响铃成员").selectOption(user);
     await panel.locator(".bp-group summary").click();
-    await panel.locator(".bp-group").getByLabel(/Hedy Lamarr/).check();
+    await panel
+      .locator(".bp-group")
+      .getByLabel(/Hedy Lamarr/)
+      .check();
     await capture(owner, "group");
     await owner.setViewportSize({ width: 390, height: 844 });
-    await expect.poll(() => panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await expect.poll(() => panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await capture(owner, "mobile-group");
     await owner.setViewportSize({ width: 1440, height: 940 });
     await panel.getByText("检查配置").click();
@@ -495,26 +592,40 @@ test("PHAT-08 to PHAT-10 · SIP registration, call challenge, two-way media, key
     await capture(owner, "rejected");
   } finally {
     console.info("Local SIP fixture", peer.evidence);
-    if (original.lines.length === 0) await call(owner, "rtc.phone.configure", { ...profile, revision: (await get()).revision, lines: [], terminate: true });
+    if (original.lines.length === 0)
+      await call(owner, "rtc.phone.configure", {
+        ...profile,
+        revision: (await get()).revision,
+        lines: [],
+        terminate: true,
+      });
     peer.close();
     await closeAccounts(pages);
   }
 });
 
-test("PHAT-01, PHAT-03 and PHAT-04 · Contacts, blocked microphone, meeting busy, reload and disabling only Phone", async ({ browser }) => {
+test("PHAT-01, PHAT-03 and PHAT-04 · Contacts, blocked microphone, meeting busy, reload and disabling only Phone", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace");
   const [owner, member] = pages;
   const get = () => call<Settings>(owner, "rtc.phone.settings");
   const initial = await get();
   try {
     expect(initial.lines).toHaveLength(0);
-    const user = await sessionUserId(member), adminId = await sessionUserId(owner);
-    const extensions = [{ user: adminId, number: "1001" }, { user, number: "1002" }];
+    const user = await sessionUserId(member),
+      adminId = await sessionUserId(owner);
+    const extensions = [
+      { user: adminId, number: "1001" },
+      { user, number: "1002" },
+    ];
     const profile = { enabled: true, extensions, lines: [], retention: 90 };
     await call(owner, "rtc.phone.configure", { ...profile, revision: initial.revision });
     for (const page of pages) await setAccountLanguage(page, "en-US");
     const name = `Office phone ${crypto.randomUUID().slice(0, 6)}`;
-    await call(owner, "contacts.contact.create", { contact: { name: { full: name }, phones: [{ value: "1002", kind: "work" }] } });
+    await call(owner, "contacts.contact.create", {
+      contact: { name: { full: name }, phones: [{ value: "1002", kind: "work" }] },
+    });
     await visit(owner, "#/contacts");
     await owner.locator(".ct-book-row").filter({ hasText: name }).getByText(name, { exact: true }).click();
     await expect(owner.locator('a[href="tel:1002"]')).toBeVisible();
@@ -524,7 +635,9 @@ test("PHAT-01, PHAT-03 and PHAT-04 · Contacts, blocked microphone, meeting busy
     const status = () => call<{ call?: { id: string } }>(member, "rtc.phone.status");
     expect((await status()).call).toBeUndefined();
     await owner.evaluate(() => {
-      navigator.mediaDevices.getUserMedia = async () => { throw Object.assign(Error("Permission denied"), { name: "NotAllowedError" }); };
+      navigator.mediaDevices.getUserMedia = async () => {
+        throw Object.assign(Error("Permission denied"), { name: "NotAllowedError" });
+      };
     });
     await dial.click();
     await expect(owner.getByRole("alert").filter({ hasText: "Allow microphone access" })).toBeVisible();
@@ -560,18 +673,31 @@ test("PHAT-01, PHAT-03 and PHAT-04 · Contacts, blocked microphone, meeting busy
     await expect(owner.locator(".mp-toggle")).toHaveCount(0);
     await expect(owner.locator(".mh-people")).toContainText("Ada Lovelace");
     await capture(owner, "disabled");
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("PHAT-02 · Calls keeps recipients visible across searches and aligns names with and without extensions", async ({ browser }) => {
+test("PHAT-02 · Calls keeps recipients visible across searches and aligns names with and without extensions", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper", "Katherine Johnson");
   const [owner, ada] = pages;
   const settings = () => call<Settings>(owner, "rtc.phone.settings");
   const initial = await settings();
   try {
     expect(initial.lines).toHaveLength(0);
-    const extensions = [{ user: await sessionUserId(owner), number: "1001" }, { user: await sessionUserId(ada), number: "1002" }];
-    await call(owner, "rtc.phone.configure", { enabled: true, extensions, lines: [], retention: 90, revision: initial.revision });
+    const extensions = [
+      { user: await sessionUserId(owner), number: "1001" },
+      { user: await sessionUserId(ada), number: "1002" },
+    ];
+    await call(owner, "rtc.phone.configure", {
+      enabled: true,
+      extensions,
+      lines: [],
+      retention: 90,
+      revision: initial.revision,
+    });
     for (const pack of ["google", "slack"]) {
       const chinese = pack === "slack";
       await setAccountLanguage(owner, chinese ? "zh-CN" : "en-US");
@@ -584,7 +710,8 @@ test("PHAT-02 · Calls keeps recipients visible across searches and aligns names
       const row = (name: string) => directory.locator(":scope > li").filter({ hasText: name });
       await expect(extension).toBeEnabled();
       await expect(directory).not.toContainText("Hedy Lamarr");
-      for (const name of ["Grace Hopper", "Ada Lovelace", "Katherine Johnson"]) await row(name).getByRole("checkbox").check();
+      for (const name of ["Grace Hopper", "Ada Lovelace", "Katherine Johnson"])
+        await row(name).getByRole("checkbox").check();
       await expect(recipients.locator(":scope > li")).toHaveCount(3);
       await expect(owner.getByRole("button", { name: chinese ? "呼叫 3 人" : "Call 3 people" })).toBeVisible();
       await expect(extension).toBeDisabled();
@@ -596,8 +723,10 @@ test("PHAT-02 · Calls keeps recipients visible across searches and aligns names
         const start = async (name: string) => (await row(name).locator("strong").boundingBox())!.x;
         expect(await start("Ada Lovelace")).toBeCloseTo(await start("Grace Hopper"), 0);
         const avatar = (await row("Ada Lovelace").locator(".pp-avatar").boundingBox())!;
-        expect(await start("Ada Lovelace") - avatar.x - avatar.width).toBeLessThanOrEqual(14);
-        expect(await owner.locator(".mh-calls").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+        expect((await start("Ada Lovelace")) - avatar.x - avatar.width).toBeLessThanOrEqual(14);
+        expect(await owner.locator(".mh-calls").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(
+          1,
+        );
         const person = row("Ada Lovelace").locator(".pc-face");
         await person.locator(".pp-avatar").hover();
         const card = person.getByRole("dialog");
@@ -612,7 +741,9 @@ test("PHAT-02 · Calls keeps recipients visible across searches and aligns names
         await expect(card).toHaveCount(0);
         await expect(directory.getByRole("checkbox", { checked: true })).toHaveCount(3);
         for (const theme of ["light", "dark"]) {
-          await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          await owner.evaluate((value) => {
+            document.documentElement.dataset.theme = value;
+          }, theme);
           await clear.hover();
           await expectContrast(clear);
           await row("Ada Lovelace").locator("strong").hover();
@@ -624,7 +755,9 @@ test("PHAT-02 · Calls keeps recipients visible across searches and aligns names
       }
       await search.fill("Grace");
       await expect(directory).not.toContainText("Ada Lovelace");
-      await recipients.getByRole("button", { name: chinese ? "移除 Ada Lovelace" : "Remove Ada Lovelace" }).press("Enter");
+      await recipients
+        .getByRole("button", { name: chinese ? "移除 Ada Lovelace" : "Remove Ada Lovelace" })
+        .press("Enter");
       await expect(search).toBeFocused();
       await expect(search).toHaveValue("Grace");
       await expect(recipients.locator(":scope > li")).toHaveCount(2);
@@ -638,9 +771,14 @@ test("PHAT-02 · Calls keeps recipients visible across searches and aligns names
       await expect(owner.locator(".mp-readout input")).toHaveValue("1002");
     }
   } finally {
-    if (!initial.lines.length) await call(owner, "rtc.phone.configure", {
-      enabled: initial.enabled, extensions: initial.extensions, lines: [], retention: initial.retention, revision: (await settings()).revision,
-    });
+    if (!initial.lines.length)
+      await call(owner, "rtc.phone.configure", {
+        enabled: initial.enabled,
+        extensions: initial.extensions,
+        lines: [],
+        retention: initial.retention,
+        revision: (await settings()).revision,
+      });
     await closeAccounts(pages);
   }
 });
@@ -648,7 +786,10 @@ test("PHAT-02 · Calls keeps recipients visible across searches and aligns names
 function teamServer() {
   const modules = `${CORE},files,drive,office,exchange,covers,features,approvals,automation,chat,calendar,projects,todos,notifications,rtc,meet,workbench`;
   return freshServer(modules, "embedded", {
-    WORKSPACE_PHONE_SIP_BIND: "", WORKSPACE_PHONE_HOSTS: "", WORKSPACE_PHONE_SOURCES: "", WORKSPACE_PHONE_PUBLIC_IP: "",
+    WORKSPACE_PHONE_SIP_BIND: "",
+    WORKSPACE_PHONE_HOSTS: "",
+    WORKSPACE_PHONE_SOURCES: "",
+    WORKSPACE_PHONE_PUBLIC_IP: "",
   });
 }
 
@@ -664,7 +805,10 @@ async function installTeam(page: Page, link: string) {
   await page.addLocatorHandler(notice, () => notice.click(), { noWaitAfter: true });
 }
 
-test("SET-015 and PHAT-03 · two employees sign in from Calls and Workbench and call each other without a carrier", async ({ page, browser }) => {
+test("SET-015 and PHAT-03 · two employees sign in from Calls and Workbench and call each other without a carrier", async ({
+  page,
+  browser,
+}) => {
   const server = await teamServer();
   const first = await browser.newPage();
   const second = await browser.newPage();
@@ -720,7 +864,10 @@ test("SET-015 and PHAT-03 · two employees sign in from Calls and Workbench and 
     await join(second, "Amina Khan", "8014");
     await page.goto(origin + "/#/admin/p/rtc.settings");
     await expect(panel.getByText("Sign-in enabled", { exact: true })).toHaveCount(2);
-    for (const [caller, callee, from, to] of [[first, second, "8011", "8014"], [second, first, "8014", "8011"]] as const) {
+    for (const [caller, callee, from, to] of [
+      [first, second, "8011", "8014"],
+      [second, first, "8014", "8011"],
+    ] as const) {
       await caller.getByRole("button", { name: "Extension " + to }).click();
       await caller.getByRole("button", { name: "Call " + to }).click();
       const incoming = callee.getByRole("alertdialog", { name: "Incoming phone call" });
@@ -740,11 +887,15 @@ test("SET-015 and PHAT-03 · two employees sign in from Calls and Workbench and 
   }
 });
 
-test("SET-015 and PHAT-03 · an employee keeps the same extension through temporary calls, activation and cleanup", async ({ page, browser }) => {
+test("SET-015 and PHAT-03 · an employee keeps the same extension through temporary calls, activation and cleanup", async ({
+  page,
+  browser,
+}) => {
   const server = await teamServer();
   const colleague = await browser.newPage();
   const origin = server.origin;
-  const post = (tab: Page, path: string, data: object) => tab.request.post(origin + "/workspace-api/" + path, { headers: { origin }, data });
+  const post = (tab: Page, path: string, data: object) =>
+    tab.request.post(origin + "/workspace-api/" + path, { headers: { origin }, data });
   const request = async (id: string, data: object = {}) => {
     const response = await post(page, "capabilities/" + id, data);
     expect(response.ok(), id).toBe(true);
@@ -789,7 +940,9 @@ test("SET-015 and PHAT-03 · an employee keeps the same extension through tempor
     await panel.getByRole("button", { name: "Save changes" }).click();
     await expect(panel.getByRole("heading", { name: "Extensions are set up" })).toBeVisible();
     expect(await request("rtc.phone.settings")).toMatchObject({
-      enabled: true, extensions: [...initial, { user: principal.user.id, number: "1001" }], lines: [],
+      enabled: true,
+      extensions: [...initial, { user: principal.user.id, number: "1001" }],
+      lines: [],
     });
     const employee = panel.locator(".bp-member").filter({ hasText: "Ari Feld" });
     await expect(employee).toContainText("8011");
@@ -811,11 +964,15 @@ test("SET-015 and PHAT-03 · an employee keeps the same extension through tempor
     await expectContrast(signIn);
     await expect(employee).toContainText("Internal only");
     const roster = panel.locator(".bp-roster");
-    for (const [width, height] of [[390, 844], [1440, 940]]) {
+    for (const [width, height] of [
+      [390, 844],
+      [1440, 940],
+    ]) {
       await page.setViewportSize({ width, height });
       await expect(employee.locator(".bp-permission")).toBeVisible();
-      expect(await roster.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-      if (screenshots) await roster.screenshot({ path: `${screenshots}/employees-${width}.png`, animations: "disabled" });
+      expect(await roster.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      if (screenshots)
+        await roster.screenshot({ path: `${screenshots}/employees-${width}.png`, animations: "disabled" });
     }
     const search = panel.getByRole("searchbox");
     await search.fill("8011");
@@ -835,7 +992,9 @@ test("SET-015 and PHAT-03 · an employee keeps the same extension through tempor
     const providerGuide = dialog.getByRole("link", { name: "Provider guide" });
     await expect(providerGuide).toHaveAttribute("href", /developers\.telnyx\.com/);
     for (const theme of ["dark", "light"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await providerGuide.hover();
       await expectContrast(providerGuide);
     }
@@ -868,11 +1027,18 @@ test("SET-015 and PHAT-03 · an employee keeps the same extension through tempor
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Clear selection" }).click();
     await expect(extension).toBeDisabled();
-    const access = { workspace: installed.workspace, packId: installed.packId, spaceId: team.spaceId, memberId: team.memberIds[10] };
+    const access = {
+      workspace: installed.workspace,
+      packId: installed.packId,
+      spaceId: team.spaceId,
+      memberId: team.memberIds[10],
+    };
     const result = await post(page, "account/sample-access", { ...access, action: "issue" });
     expect(result.ok()).toBe(true);
     const { issued } = await result.json();
-    expect((await post(colleague, "account/sign-in/password", { email: issued.username, password: issued.password })).ok()).toBe(true);
+    expect(
+      (await post(colleague, "account/sign-in/password", { email: issued.username, password: issued.password })).ok(),
+    ).toBe(true);
     await colleague.goto(origin + "/#/meet/calls");
     await expect(colleague.getByRole("button", { name: "Extension 1001" })).toBeEnabled();
     await expect(extension).toBeEnabled();
@@ -917,9 +1083,12 @@ test("SET-015 and PHAT-03 · an employee keeps the same extension through tempor
     await colleague.getByRole("button", { name: "Activate account" }).click();
     await expect(colleague).toHaveURL(origin + "/#/onboarding");
     await request("organization.starterpack.remove", { packId: installed.packId });
-    await expect.poll(async () => (await request("rtc.phone.settings")).extensions).toEqual([
-      { user: team.memberIds[10], number: "4321" }, { user: principal.user.id, number: "1001" },
-    ]);
+    await expect
+      .poll(async () => (await request("rtc.phone.settings")).extensions)
+      .toEqual([
+        { user: team.memberIds[10], number: "4321" },
+        { user: principal.user.id, number: "1001" },
+      ]);
     await page.goto(origin + "/#/admin/p/rtc.settings");
     await expect(employee.getByRole("textbox")).toHaveValue("4321");
     await expect(employee.getByRole("button", { name: /External lines for Ari Feld/ })).toBeEnabled();
@@ -930,7 +1099,9 @@ test("SET-015 and PHAT-03 · an employee keeps the same extension through tempor
   }
 });
 
-test("PEO-002 and PHAT-03 · the directory card calls only the displayed extension and keeps the current page", async ({ browser }) => {
+test("PEO-002 and PHAT-03 · the directory card calls only the displayed extension and keeps the current page", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [owner, ada, grace] = pages;
   const settings = () => call<Settings>(owner, "rtc.phone.settings");
@@ -969,7 +1140,9 @@ test("PEO-002 and PHAT-03 · the directory card calls only the displayed extensi
     await expect(unassigned).toBeHidden();
 
     let attempts = 0;
-    owner.on("request", request => { if (request.url().endsWith("/rtc.phone.prepare")) attempts++; });
+    owner.on("request", (request) => {
+      if (request.url().endsWith("/rtc.phone.prepare")) attempts++;
+    });
     for (const pack of ["slack", "google"]) {
       const chinese = pack === "slack";
       await setAccountLanguage(owner, chinese ? "zh-CN" : "en-US");
@@ -977,15 +1150,23 @@ test("PEO-002 and PHAT-03 · the directory card calls only the displayed extensi
       for (const width of [390, 1440]) {
         await owner.setViewportSize({ width, height: 844 });
         const profileCard = await open("Ada Lovelace");
-        const button = profileCard.getByRole("button", { name: chinese ? "从 1001 拨打分机 1002" : "Call extension 1002 from 1001" });
+        const button = profileCard.getByRole("button", {
+          name: chinese ? "从 1001 拨打分机 1002" : "Call extension 1002 from 1001",
+        });
         await expect(profileCard).toContainText(chinese ? "分机号：1002" : "Extension: 1002");
         await expect(button).toBeInViewport({ ratio: 1 });
         await button.hover();
         for (const theme of ["dark", "light"]) {
-          await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          await owner.evaluate((value) => {
+            document.documentElement.dataset.theme = value;
+          }, theme);
           await expectContrast(button, 3);
           await expectContrast(profileCard.getByText("1002", { exact: true }));
-          if (screenshots) await profileCard.screenshot({ path: `${screenshots}/card-${pack}-${width}-${theme}.png`, animations: "disabled" });
+          if (screenshots)
+            await profileCard.screenshot({
+              path: `${screenshots}/card-${pack}-${width}-${theme}.png`,
+              animations: "disabled",
+            });
         }
         await owner.mouse.move(1, 1);
         await expect(profileCard).toBeHidden();
@@ -995,10 +1176,18 @@ test("PEO-002 and PHAT-03 · the directory card calls only the displayed extensi
     const card = await open("Ada Lovelace");
     const dial = card.getByRole("button", { name: "Call extension 1002 from 1001" });
     // Reassign after activation but before the server resolves the displayed number.
-    await owner.route("**/capabilities/rtc.phone.prepare", async route => {
-      await call(owner, "rtc.phone.configure", { ...profile, extensions: [from, { ...to, user: other }], revision: (await settings()).revision });
-      await route.continue();
-    }, { times: 1 });
+    await owner.route(
+      "**/capabilities/rtc.phone.prepare",
+      async (route) => {
+        await call(owner, "rtc.phone.configure", {
+          ...profile,
+          extensions: [from, { ...to, user: other }],
+          revision: (await settings()).revision,
+        });
+        await route.continue();
+      },
+      { times: 1 },
+    );
     await dial.click();
     await expect(owner.getByRole("status").filter({ hasText: "This extension is no longer available" })).toBeVisible();
     await expect(dial).toHaveCount(0);
@@ -1017,13 +1206,25 @@ test("PEO-002 and PHAT-03 · the directory card calls only the displayed extensi
     await owner.locator(".mp-dock .mc-mini-leave").click();
     await expect(ada.locator(".mp-active")).toHaveCount(0);
   } finally {
-    if (!initial.lines.length) await call(owner, "rtc.phone.configure", { ...profile, enabled: false, extensions: [], revision: (await settings()).revision });
+    if (!initial.lines.length)
+      await call(owner, "rtc.phone.configure", {
+        ...profile,
+        enabled: false,
+        extensions: [],
+        revision: (await settings()).revision,
+      });
     await closeAccounts(pages);
   }
 });
 
-test("PHAT-08 and PHAT-11 · office IP line, PCMA audio, pause drains the active call, emergency stop releases it", async ({ browser }) => {
-  test.skip(process.env.WORKSPACE_PHONE_SIP_BIND !== "127.0.0.1:16576" || process.env.WORKSPACE_PHONE_HOSTS !== "127.0.0.1:16577", "Local SIP fixture only");
+test("PHAT-08 and PHAT-11 · office IP line, PCMA audio, pause drains the active call, emergency stop releases it", async ({
+  browser,
+}) => {
+  test.skip(
+    process.env.WORKSPACE_PHONE_SIP_BIND !== "127.0.0.1:16576" ||
+      process.env.WORKSPACE_PHONE_HOSTS !== "127.0.0.1:16577",
+    "Local SIP fixture only",
+  );
   const pages = await prepareAccounts(browser);
   const [owner] = pages;
   const get = () => call<Settings>(owner, "rtc.phone.settings");
@@ -1033,9 +1234,26 @@ test("PHAT-08 and PHAT-11 · office IP line, PCMA audio, pause drains the active
   const profile = { enabled: true, extensions: [{ user, number: "1001" }], retention: 90 };
   try {
     expect(original.lines).toHaveLength(0);
-    const line = { id: "", name: "Office", provider: "sip", office: true, server: "127.0.0.1:16577", number: "301", auth: "ip",
-      transport: "udp", codec: "auto", pcma: false, username: "", callers: [user], prefixes: ["20"], recipient: "", peers: [], paused: false,
-      concurrency: 1, maxMinutes: 2 };
+    const line = {
+      id: "",
+      name: "Office",
+      provider: "sip",
+      office: true,
+      server: "127.0.0.1:16577",
+      number: "301",
+      auth: "ip",
+      transport: "udp",
+      codec: "auto",
+      pcma: false,
+      username: "",
+      callers: [user],
+      prefixes: ["20"],
+      recipient: "",
+      peers: [],
+      paused: false,
+      concurrency: 1,
+      maxMinutes: 2,
+    };
     await call(owner, "rtc.phone.configure", { ...profile, revision: original.revision, lines: [line] });
     await measureAudio(owner);
     await visit(owner, "#/meet/calls");
@@ -1058,7 +1276,9 @@ test("PHAT-08 and PHAT-11 · office IP line, PCMA audio, pause drains the active
       await expect.poll(() => heard(owner)).toBe(true);
     }
     expect(peer.evidence.invites).toBe(3);
-    await owner.evaluate(() => { location.hash = "#/admin/p/rtc.settings"; });
+    await owner.evaluate(() => {
+      location.hash = "#/admin/p/rtc.settings";
+    });
     const panel = owner.locator(".bp-phone");
     await panel.getByRole("button", { name: "Pause", exact: true }).click();
     await expect(panel.locator(".bp-line")).toContainText("Paused");
@@ -1071,7 +1291,13 @@ test("PHAT-08 and PHAT-11 · office IP line, PCMA audio, pause drains the active
     await expect(owner.locator(".mc-mini")).toHaveCount(0);
     expect((await get()).enabled).toBe(false);
   } finally {
-    if (!original.lines.length) await call(owner, "rtc.phone.configure", { ...profile, enabled: false, lines: [], revision: (await get()).revision });
+    if (!original.lines.length)
+      await call(owner, "rtc.phone.configure", {
+        ...profile,
+        enabled: false,
+        lines: [],
+        revision: (await get()).revision,
+      });
     peer.close();
     await closeAccounts(pages);
   }
@@ -1084,12 +1310,24 @@ test("PHAT-02 · keypad geometry, contact suggestions and touch shortcuts in bot
   const initial = await settings();
   try {
     expect(initial.lines).toHaveLength(0);
-    const extensions = [{ user: await sessionUserId(owner), number: "1001" }, { user: await sessionUserId(member), number: "1002" }];
-    await call(owner, "rtc.phone.configure", { enabled: true, extensions, lines: [], retention: 90, revision: initial.revision });
+    const extensions = [
+      { user: await sessionUserId(owner), number: "1001" },
+      { user: await sessionUserId(member), number: "1002" },
+    ];
+    await call(owner, "rtc.phone.configure", {
+      enabled: true,
+      extensions,
+      lines: [],
+      retention: 90,
+      revision: initial.revision,
+    });
     await setAccountLanguage(owner, "zh-CN");
     await setAccountLanguage(member, "zh-CN");
     await visit(member, "#/meet/calls");
-    for (const [full, value] of [["Grace Hopper", "+12025550144"], ["Alan Turing", "+12025550148"]]) {
+    for (const [full, value] of [
+      ["Grace Hopper", "+12025550144"],
+      ["Alan Turing", "+12025550148"],
+    ]) {
       await call(owner, "contacts.contact.create", { contact: { name: { full }, phones: [{ value, kind: "work" }] } });
     }
     const field = owner.locator(".mp-readout input");
@@ -1110,7 +1348,9 @@ test("PHAT-02 · keypad geometry, contact suggestions and touch shortcuts in bot
       await expect(dial).toBeEnabled();
       expect(await key("2").boundingBox()).toEqual(position);
       for (const theme of ["light", "dark"]) {
-        await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+        await owner.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
         await expectContrast(key("2").locator(".mp-digit"));
         await expectContrast(key("2").locator(".mp-letters"));
         await expectContrast(dial, 3);
@@ -1130,7 +1370,9 @@ test("PHAT-02 · keypad geometry, contact suggestions and touch shortcuts in bot
       await expect(owner.locator(".mp-active [role=timer]")).toBeVisible();
       const end = owner.locator(".mp-tools .mc-mini-leave");
       for (const theme of ["light", "dark"]) {
-        await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+        await owner.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
         await expectContrast(owner.locator(".mp-party h2"));
         await expectContrast(owner.locator(".mp-party p"));
         await expectContrast(end);
@@ -1146,7 +1388,9 @@ test("PHAT-02 · keypad geometry, contact suggestions and touch shortcuts in bot
       await end.click();
       await expect(member.locator(".mp-active")).toHaveCount(0);
       await expect(field).toHaveValue("1002");
-      await owner.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+      await owner.evaluate(() => {
+        document.documentElement.dataset.theme = "light";
+      });
       await erase.click();
       await expect(field).toHaveValue("100");
       await erase.click({ delay: 620 });
@@ -1167,17 +1411,24 @@ test("PHAT-02 · keypad geometry, contact suggestions and touch shortcuts in bot
       const size = await key("2").boundingBox();
       expect(size?.width).toEqual(size?.height);
       expect(size?.width).toBeGreaterThanOrEqual(44);
-      expect(await field.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      expect(await field.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       await field.press("Escape");
       await expect(owner.locator(".mp-toggle")).toBeFocused();
       await expect(owner.locator(".mh-calls-input input")).toHaveValue("+12025550144");
-      expect((await call<{ call?: unknown }>(owner, "rtc.phone.status", { device: crypto.randomUUID() })).call).toBeUndefined();
+      expect(
+        (await call<{ call?: unknown }>(owner, "rtc.phone.status", { device: crypto.randomUUID() })).call,
+      ).toBeUndefined();
       await owner.setViewportSize({ width: 1440, height: 940 });
     }
   } finally {
-    if (!initial.lines.length) await call(owner, "rtc.phone.configure", {
-      enabled: initial.enabled, extensions: initial.extensions, lines: [], retention: initial.retention, revision: (await settings()).revision,
-    });
+    if (!initial.lines.length)
+      await call(owner, "rtc.phone.configure", {
+        enabled: initial.enabled,
+        extensions: initial.extensions,
+        lines: [],
+        retention: initial.retention,
+        revision: (await settings()).revision,
+      });
     await closeAccounts(pages);
   }
 });

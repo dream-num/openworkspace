@@ -4,7 +4,7 @@ import { normalizeAnchorQuote } from "@open-workspace/core/knowledge";
 
 /** Matches `normalizeDocStreamWithOffsets`: collapses `\r\n`/`\r` to `\n` and replaces other control chars with `" "`. */
 function normalizeDocSegment(raw: string): string {
-  return raw.replace(/\r\n?/gu, "\n").replace(/[\u0000-\u0008\u000b-\u000c\u000e-\u001f]/gu, " ");
+  return raw.replace(/\r\n?/gu, "\n").replace(/[^\t\n\r\x20-\u{10ffff}]/gu, " ");
 }
 
 export function buildOfficeCommentEvidenceTarget(input: {

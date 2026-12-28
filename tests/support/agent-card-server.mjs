@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import dns from "node:dns";
 import { createServer } from "node:http";
 import { syncBuiltinESMExports } from "node:module";
+import { compose, installed } from "../../apps/api/src/server.ts";
 import { automationModule } from "../../modules/automation/server/index.ts";
 import { sendOutside } from "../../modules/automation/server/testing.ts";
 import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
 import { readConfig } from "../../platform/server-core/src/config.ts";
-import { compose, installed } from "../../apps/api/src/server.ts";
 
 const hostname = "agents.example";
 const lookup = dns.lookup;
@@ -29,13 +29,25 @@ const automation = automationModule((outgoing) => {
   if (url.hostname !== hostname) return sendOutside(outgoing);
   assert.equal(url.protocol, "https:");
   assert.deepEqual(outgoing.rules, { privateNetworks: false, loopback: false });
-  return sendOutside({ ...outgoing, url: "http://127.0.0.1:" + stub.address().port + url.pathname, rules: { ...outgoing.rules, loopback: true } });
+  return sendOutside({
+    ...outgoing,
+    url: "http://127.0.0.1:" + stub.address().port + url.pathname,
+    rules: { ...outgoing.rules, loopback: true },
+  });
 });
 const database = process.env.WORKSPACE_DATABASE === "postgres" ? await startTestPostgres() : undefined;
-const config = readConfig({ WORKSPACE_DATA: process.argv[2], WORKSPACE_DATABASE: database ? "postgres" : "sqlite",
-  WORKSPACE_DATABASE_URL: await database?.database(), WORKSPACE_WEB_ROOT: "dist", WORKSPACE_TESTING: "1",
-  WORKSPACE_MODULES: "organization,authorization,files,drive,admin,automation" });
-const server = await compose(config, installed.map((entry) => entry.manifest.id === "automation" ? automation : entry));
+const config = readConfig({
+  WORKSPACE_DATA: process.argv[2],
+  WORKSPACE_DATABASE: database ? "postgres" : "sqlite",
+  WORKSPACE_DATABASE_URL: await database?.database(),
+  WORKSPACE_WEB_ROOT: "dist",
+  WORKSPACE_TESTING: "1",
+  WORKSPACE_MODULES: "organization,authorization,files,drive,admin,automation",
+});
+const server = await compose(
+  config,
+  installed.map((entry) => (entry.manifest.id === "automation" ? automation : entry)),
+);
 const origin = await server.app.listen({ port: 0, host: "127.0.0.1" });
 process.send({ origin, address: "https://" + hostname });
 process.on("message", async (message) => {

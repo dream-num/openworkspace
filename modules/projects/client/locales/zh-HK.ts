@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "新要求",
   "projects.pulse.linked": "已連結任務",
   "projects.pulse.structure": "重用項目版面配置",
-  "projects.pulse.structureHelp": "複製階段、欄位定義、檢視版面及里程碑。成員、檔案、審批、篩選條件、留言及任務會保留在原項目中。",
+  "projects.pulse.structureHelp":
+    "複製階段、欄位定義、檢視版面及里程碑。成員、檔案、審批、篩選條件、留言及任務會保留在原項目中。",
   "projects.pulse.relative": "調整里程碑結束日期至",
   "projects.pulse.blank": "從空白開始",
   "projects.pulse.select": "選擇項目",
@@ -84,7 +85,8 @@ export default {
   "projects.collab.auto": "秘書自動整理 · 僅你可見",
   "projects.collab.since": "上次分享後完成 {done} 項",
   "projects.collab.shared": "已分享的進度",
-  "projects.collab.audience": "所有可檢視專案的人都會看到你撰寫的內容。已勾選的任務會從佇列中移除。討論內容會保留在聊天中。",
+  "projects.collab.audience":
+    "所有可檢視專案的人都會看到你撰寫的內容。已勾選的任務會從佇列中移除。討論內容會保留在聊天中。",
   "projects.collab.assist": "請秘書草擬",
   "projects.collab.publish": "確認分享",
   "projects.collab.latest": "只顯示最新更新",
@@ -524,9 +526,11 @@ export default {
   "projects.summary.channelCount": "已連結 {count, number} 份會議記錄",
   "projects.summary.manageSchedule": "管理日程",
   "projects.secretary.start": "與秘書一起規劃",
-  "projects.secretary.prompt": "請幫我開展項目。先問我想達成的目標，再尋找我有權存取的類似封存項目。建議標題、參與人員、準備清單及實用的工作流程。建立項目或邀請任何人之前，請先讓我查看建議。",
+  "projects.secretary.prompt":
+    "請幫我開展項目。先問我想達成的目標，再尋找我有權存取的類似封存項目。建議標題、參與人員、準備清單及實用的工作流程。建立項目或邀請任何人之前，請先讓我查看建議。",
   "projects.secretary.workflow": "詢問秘書",
-  "projects.secretary.flowPrompt": "請幫我規劃此項目的工作流程。詢問觸發條件、步驟及收件人。在 Studio 建立已停用的草稿前，先檢查參照項目及權限。啟用前請讓我檢閱。",
+  "projects.secretary.flowPrompt":
+    "請幫我規劃此項目的工作流程。詢問觸發條件、步驟及收件人。在 Studio 建立已停用的草稿前，先檢查參照項目及權限。啟用前請讓我檢閱。",
   "projects.watchTarget": "提醒時間",
   "projects.watchChanges": "「{name}」更改時",
   "projects.watchTime": "指定時間",
@@ -539,7 +543,8 @@ export default {
   "projects.month.today": "今日",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "活動記錄",
-  "projects.schedule.scope": "從連結時起檢視目前可見的活動。選擇日期或報告或審批申請的提交時間。時間以日曆記錄更改的時間為準。此畫面為唯讀。",
+  "projects.schedule.scope":
+    "從連結時起檢視目前可見的活動。選擇日期或報告或審批申請的提交時間。時間以日曆記錄更改的時間為準。此畫面為唯讀。",
   "projects.schedule.day": "當日結束時",
   "projects.schedule.moment": "報告或審批申請提交時間",
   "projects.schedule.all": "所有更改",
@@ -1071,5 +1076,5 @@ export default {
   "projects.desk.tasksLeft": "{count, plural, other {尚餘 # 項待辦事項}}",
   "projects.desk.today": "今天",
   "projects.widget.progress.description": "項目進度、各項目現況，以及未來三個月的里程碑。",
-  "projects.widget.progress.label": "項目"
+  "projects.widget.progress.label": "項目",
 };

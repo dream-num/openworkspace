@@ -41,17 +41,21 @@ export default {
   "chat.admin.platforms": "Gestiona les plataformes de xat connectades",
   "chat.admin.spacesDenied": "Per gestionar converses necessites el privilegi de gestionar espais.",
   "chat.admin.tabs.policy": "Missatges i compartició",
-  "chat.admin.tabs.policyHelp": "Gestiona l’historial de converses, la retirada de missatges, les invitacions, els fitxers adjunts i els participants externs.",
+  "chat.admin.tabs.policyHelp":
+    "Gestiona l’historial de converses, la retirada de missatges, les invitacions, els fitxers adjunts i els participants externs.",
   "chat.admin.tabs.style": "Estil dels missatges",
   "chat.admin.tabs.styleHelp": "Tria l’aspecte dels missatges i si cadascú pot triar el seu.",
   "chat.admin.tabs.spaces": "Converses",
-  "chat.admin.tabs.spacesHelp": "Obre una conversa per carregar-ne els membres i gestionar els rols. El contingut dels missatges continua sent privat.",
+  "chat.admin.tabs.spacesHelp":
+    "Obre una conversa per carregar-ne els membres i gestionar els rols. El contingut dels missatges continua sent privat.",
   "chat.admin.tabs.connections": "Connexions externes",
-  "chat.admin.tabs.connectionsHelp": "Connecta plataformes de xat i controla des de quines converses s’hi poden reenviar missatges.",
+  "chat.admin.tabs.connectionsHelp":
+    "Connecta plataformes de xat i controla des de quines converses s’hi poden reenviar missatges.",
   "chat.admin.tabs.emoji": "Emoji",
   "chat.admin.tabs.emojiHelp": "Revisa i gestiona els emojis personalitzats de l’organització.",
   "chat.admin.tabs.service": "Servei de xat",
-  "chat.admin.tabs.serviceHelp": "Comprova l’estat del servei i l’emmagatzematge. Matrix és opcional si fas servir el xat integrat.",
+  "chat.admin.tabs.serviceHelp":
+    "Comprova l’estat del servei i l’emmagatzematge. Matrix és opcional si fas servir el xat integrat.",
   "chat.sources.direct": "Afegit directament",
   "chat.sources.group": "A través de {name}",
   "chat.sources.hidden": "A través d’un grup",
@@ -74,7 +78,8 @@ export default {
   "chat.board.empty": "No hi ha més recursos per suggerir.",
   "chat.board.link": "Enllaç (https://…)",
   "chat.board.post": "Comparteix i fixa",
-  "chat.board.disclose": "Els enllaços i fitxers de Drive nous s’enviaran a aquesta conversa i s’hi fixaran. L’accés als fitxers no canviarà.",
+  "chat.board.disclose":
+    "Els enllaços i fitxers de Drive nous s’enviaran a aquesta conversa i s’hi fixaran. L’accés als fitxers no canviarà.",
   "chat.board.retry": "S’ha compartit al xat. Torna-ho a provar de fixar.",
   "chat.board.pin": "Fixa un recurs",
   "chat.board.invalid": "Introdueix un enllaç http o https.",
@@ -113,8 +118,10 @@ export default {
   "chat.rules.receiveOnly": "Rep en aquest espai els missatges de text nous d’aquest canal privat de {platform}",
   "chat.rules.incomingDirection": "{source} ← {target}",
   "chat.rules.sourceHeader": "S’està rebent de {targets}",
-  "chat.rules.receivePrivateText": "Rep també en aquest espai els missatges de text nous d’aquest canal privat de {platform}",
-  "chat.rules.receivingPrivateText": "Els missatges nous de la conversa privada enllaçada apareixen en aquest espai amb l’autor original.",
+  "chat.rules.receivePrivateText":
+    "Rep també en aquest espai els missatges de text nous d’aquest canal privat de {platform}",
+  "chat.rules.receivingPrivateText":
+    "Els missatges nous de la conversa privada enllaçada apareixen en aquest espai amb l’autor original.",
   "chat.rules.title": "Reenviament automàtic",
   "chat.rules.direction": "{source} → {target}",
   "chat.rules.state.active": "S’estan reenviant els missatges nous",
@@ -171,7 +178,8 @@ export default {
   "chat.forward.sent": "Lliurat",
   "chat.forward.queued": "A la cua d’enviament",
   "chat.forward.refused": "No s’ha pogut lliurar",
-  "chat.forward.refusal.textLimit": "El missatge complet i els enllaços als fitxers superen el límit d’aquesta destinació. Escurça la nota o tria una altra destinació.",
+  "chat.forward.refusal.textLimit":
+    "El missatge complet i els enllaços als fitxers superen el límit d’aquesta destinació. Escurça la nota o tria una altra destinació.",
   "chat.forward.refusal.encrypted": "Els missatges encriptats només es poden reenviar dins de l’espai de treball.",
   "chat.forward.refusal.guest": "Els convidats només poden reenviar missatges dins de l’espai de treball.",
   "chat.forward.refusal.platform": "Aquest missatge només es pot tornar a enviar a la plataforma d’origen.",
@@ -186,21 +194,26 @@ export default {
   "chat.spaceQuestion.unavailable": "Aquest agent ja no està disponible en aquest espai.",
   "chat.spaceQuestion.home": "Pregunta a un agent de l’organització",
   "chat.spaceQuestion.prompt": "La teva pregunta",
-  "chat.spaceQuestion.private": "Només tu veus aquesta resposta. Es basa en els fitxers compartits aquí que tant l’espai com l’agent poden llegir.",
+  "chat.spaceQuestion.private":
+    "Només tu veus aquesta resposta. Es basa en els fitxers compartits aquí que tant l’espai com l’agent poden llegir.",
   "chat.spaceQuestion.ask": "Pregunta",
   "chat.spaceQuestion.empty": "No he trobat cap resposta als fitxers compartits que puc llegir.",
   "chat.spaceQuestion.source": "Obre el fitxer d’origen",
   "chat.spaceQuestion.withMessages": "Pregunta a {name} per aquest espai",
-  "chat.spaceQuestion.messagesPrivate": "Només tu veus aquesta resposta. Pot citar fitxers compartits i missatges visibles per a tots els membres actuals de l’espai.",
-  "chat.spaceQuestion.messagesEmpty": "No he trobat cap resposta als fitxers compartits ni als missatges d’aquest espai.",
+  "chat.spaceQuestion.messagesPrivate":
+    "Només tu veus aquesta resposta. Pot citar fitxers compartits i missatges visibles per a tots els membres actuals de l’espai.",
+  "chat.spaceQuestion.messagesEmpty":
+    "No he trobat cap resposta als fitxers compartits ni als missatges d’aquest espai.",
   "chat.spaceQuestion.message": "Obre el missatge original",
   "chat.spaceQuestion.extractTopics": "Inclou els missatges d’aquest espai en extreure temes de coneixement",
-  "chat.spaceQuestion.allowMessages": "Permet a l’agent de l’organització citar missatges que tots els membres actuals de l’espai poden llegir",
+  "chat.spaceQuestion.allowMessages":
+    "Permet a l’agent de l’organització citar missatges que tots els membres actuals de l’espai poden llegir",
   "chat.appLabel": "Aplicació",
   "chat.task.details": "Detalls de la tasca",
   "chat.task.open": "Obre la tasca",
   "chat.task.viewAnswer": "Mostra la resposta a la tasca",
-  "chat.task.kept.audience": "La resposta és a la pàgina de la tasca perquè l’aplicació no pot respondre a tothom d’aquí.",
+  "chat.task.kept.audience":
+    "La resposta és a la pàgina de la tasca perquè l’aplicació no pot respondre a tothom d’aquí.",
   "chat.task.kept.files": "La resposta és a la pàgina de la tasca perquè algú d’aquí no pot obrir la font utilitzada.",
   "chat.task.back": "Torna a la conversa",
   "chat.task.read": "Recursos llegits",
@@ -235,9 +248,11 @@ export default {
   "chat.receipts.personal": "Deixa que cadascú triï",
   "chat.receipts.on": "Sempre activades",
   "chat.receipts.off": "Sempre desactivades",
-  "chat.receipts.forcedOn": "L’organització exigeix confirmacions de lectura. Tothom qui pugui veure un missatge de grup podrà veure que l’has llegit.",
+  "chat.receipts.forcedOn":
+    "L’organització exigeix confirmacions de lectura. Tothom qui pugui veure un missatge de grup podrà veure que l’has llegit.",
   "chat.receipts.forcedOff": "L’organització ha desactivat les confirmacions de lectura.",
-  "chat.receipts.hint": "Fes saber a l’altra persona que has llegit el seu missatge. Als grups, tothom qui vegi un missatge podrà veure que l’has llegit.",
+  "chat.receipts.hint":
+    "Fes saber a l’altra persona que has llegit el seu missatge. Als grups, tothom qui vegi un missatge podrà veure que l’has llegit.",
   "chat.receipts.read": "Llegit",
   "chat.receipts.pending": "Encara no hi ha confirmació de lectura",
   "chat.receipts.count": "Llegit per {count, number}",
@@ -253,7 +268,8 @@ export default {
   "chat.settings.fromDeployment": "Configurat per a aquest espai de treball.",
   "chat.settings.fromOrganization": "Configurat per l’organització.",
   "chat.settings.fromYou": "Ho has configurat tu.",
-  "chat.settings.locked": "{level, select, deployment {Bloquejat per a aquest espai de treball: {reason}} other {Bloquejat per l’organització: {reason}}}",
+  "chat.settings.locked":
+    "{level, select, deployment {Bloquejat per a aquest espai de treball: {reason}} other {Bloquejat per l’organització: {reason}}}",
   "chat.accessRole": "Accés",
   "chat.add": "Afegeix",
   "chat.addButton": "Afegeix",
@@ -263,17 +279,20 @@ export default {
   "chat.addPeopleField": "Afegeix persones per nom o correu electrònic",
   "chat.addReaction": "Afegeix una reacció",
   "chat.addingGuests": "Estàs afegint persones externes a l’organització. Portaran l’etiqueta «Extern».",
-  "chat.inviteExternalFirst": "{name} ({email}) encara no és membre d’aquest espai de treball. Convida aquesta persona com a convidada abans d’iniciar un xat.",
+  "chat.inviteExternalFirst":
+    "{name} ({email}) encara no és membre d’aquest espai de treball. Convida aquesta persona com a convidada abans d’iniciar un xat.",
   "chat.adminActivity": "Última activitat",
   "chat.adminBackup": "Última còpia de seguretat",
   "chat.adminConversations": "Converses",
-  "chat.adminCounts": "{conversations, plural, one {# conversa} other {# converses}}, {messages, plural, one {# missatge} other {# missatges}}",
+  "chat.adminCounts":
+    "{conversations, plural, one {# conversa} other {# converses}}, {messages, plural, one {# missatge} other {# missatges}}",
   "chat.adminDirect": "Missatge directe",
   "chat.adminSelf": "Conversa amb tu mateix",
   "chat.adminGroup": "Conversa de grup",
   "chat.adminHolds": "Contingut emmagatzemat",
   "chat.adminKind": "Tipus",
-  "chat.adminLead": "El servidor de missatges, les converses de l’organització i els seus membres. Aquí no es mostra el contingut dels missatges.",
+  "chat.adminLead":
+    "El servidor de missatges, les converses de l’organització i els seus membres. Aquí no es mostra el contingut dels missatges.",
   "chat.adminMembers": "Membres",
   "chat.adminName": "Nom",
   "chat.adminNoBackup": "Encara sense registrar",
@@ -311,7 +330,8 @@ export default {
   "chat.bulletedList": "Llista amb pics",
   "chat.cancel": "Cancel·la",
   "chat.cannotOpen": "No pots obrir aquesta conversa",
-  "chat.cannotOpenFile": "{count, plural, one {# persona no pot obrir {name}} other {# persones no poden obrir {name}}}: {people}",
+  "chat.cannotOpenFile":
+    "{count, plural, one {# persona no pot obrir {name}} other {# persones no poden obrir {name}}}: {people}",
   "chat.cannotShare": "No pots compartir aquests fitxers. Qui no els pugui obrir veurà que no hi té accés.",
   "chat.clearSearch": "Esborra la cerca",
   "chat.close": "Tanca",
@@ -327,15 +347,18 @@ export default {
   "chat.dm.delete": "Suprimeix la conversa",
   "chat.dm.confirmDelete": "Suprimeix",
   "chat.dm.deleteTitle": "Vols suprimir aquesta conversa?",
-  "chat.dm.deleteHint": "La conversa amb {name} se suprimirà permanentment del teu historial. L’altra persona la podrà continuar veient.",
+  "chat.dm.deleteHint":
+    "La conversa amb {name} se suprimirà permanentment del teu historial. L’altra persona la podrà continuar veient.",
   "chat.dm.blockTitle": "Bloqueja {name}",
-  "chat.dm.blockHint": "{name} no et podrà enviar missatges directes. No veuràs els seus missatges als espais i grups que compartiu. Podrà continuar llegint el que hi publiquis.",
+  "chat.dm.blockHint":
+    "{name} no et podrà enviar missatges directes. No veuràs els seus missatges als espais i grups que compartiu. Podrà continuar llegint el que hi publiquis.",
   "chat.dm.blocked": "Has bloquejat {name}.",
   "chat.dm.hiddenPost": "Missatge d’una persona bloquejada",
   "chat.dm.showPost": "Mostra el missatge",
   "chat.why.directUnavailable": "Els missatges directes no estan disponibles.",
   "chat.deleteSpace": "Suprimeix l’espai",
-  "chat.deleteText": "Ningú podrà accedir a l’espai ni als seus missatges. Els fitxers enviats continuaran al Drive dels propietaris.",
+  "chat.deleteText":
+    "Ningú podrà accedir a l’espai ni als seus missatges. Els fitxers enviats continuaran al Drive dels propietaris.",
   "chat.deleteTitle": "Vols suprimir «{name}»?",
   "chat.privateAgent": "El teu agent",
   "chat.agents": "Agents",
@@ -369,7 +392,8 @@ export default {
   "chat.emoji.upload": "Penja un emoji",
   "chat.emoji.file": "Tria una imatge per a l’emoji",
   "chat.emoji.name": "Nom de l’emoji",
-  "chat.emoji.hint": "PNG, GIF, WebP o JPEG de fins a 256 KB i 1024 × 1024. Fes servir entre 2 i 32 lletres minúscules, dígits o guions baixos.",
+  "chat.emoji.hint":
+    "PNG, GIF, WebP o JPEG de fins a 256 KB i 1024 × 1024. Fes servir entre 2 i 32 lletres minúscules, dígits o guions baixos.",
   "chat.emoji.pending": "Pendent de revisió",
   "chat.emoji.requiresReview": "Un administrador revisarà la imatge que pengis.",
   "chat.emoji.approve": "Aprova",
@@ -393,12 +417,14 @@ export default {
   "chat.emoji.symbols": "Símbols",
   "chat.emoji.flags": "Banderes",
   "chat.emoji.empty": "No hi ha emojis que coincideixin",
-  "chat.emoji.unavailable": "No s’ha pogut carregar el catàleg d’emojis. Torna a obrir el selector per tornar-ho a provar.",
+  "chat.emoji.unavailable":
+    "No s’ha pogut carregar el catàleg d’emojis. Torna a obrir el selector per tornar-ho a provar.",
   "chat.everyone": "Tothom",
   "chat.external": "Extern",
   "chat.externalConversation": "En aquesta conversa hi participen persones externes a l’organització.",
   "chat.externalMeans": "Fora de l’organització",
-  "chat.externalWarning": "En aquesta conversa hi participen persones externes a l’organització. Revisa el contingut abans de compartir-lo.",
+  "chat.externalWarning":
+    "En aquesta conversa hi participen persones externes a l’organització. Revisa el contingut abans de compartir-lo.",
   "chat.externalWarningTitle": "Compartició amb persones externes a l’organització",
   "chat.fileCard": "Fitxer: {name}",
   "chat.files": "Fitxers",
@@ -531,7 +557,8 @@ export default {
   "chat.notOnServer": "Aquest servidor de l’espai de treball no té xat.",
   "chat.notSent": "Sense enviar",
   "chat.notSetUp": "Xat sense configurar",
-  "chat.notSetUpHint": "L’organització encara no té cap servidor de missatges de xat. Un administrador el pot configurar a Administració › Aplicacions › Xat.",
+  "chat.notSetUpHint":
+    "L’organització encara no té cap servidor de missatges de xat. Un administrador el pot configurar a Administració › Aplicacions › Xat.",
   "chat.notice.added": "S’ha afegit {people} ({count}) amb accés a {history}",
   "chat.notice.created": "{name} ha creat aquesta conversa",
   "chat.notice.guestsOff": "{by} ha desactivat els convidats",
@@ -646,7 +673,8 @@ export default {
   "chat.shared.viewer": "Pot veure",
   "chat.shared.editor": "Pot editar",
   "chat.digest.title": "Resum",
-  "chat.digest.means": "Decisions, preguntes pendents, fitxers nous i accions pendents, amb enllaços als fils corresponents. Si no hi ha novetats, no es crea cap resum.",
+  "chat.digest.means":
+    "Decisions, preguntes pendents, fitxers nous i accions pendents, amb enllaços als fils corresponents. Si no hi ha novetats, no es crea cap resum.",
   "chat.digest.frequency": "Freqüència",
   "chat.digest.off": "Desactivades",
   "chat.digest.daily": "Cada dia",
@@ -658,7 +686,8 @@ export default {
   "chat.digest.is.weekly": "Aquest espai té configurat un resum setmanal.",
   "chat.digest.none": "Aquest espai no té cap resum configurat.",
   "chat.digest.goes.posted": "Es publica a l’espai a les {time} ({zone}).",
-  "chat.digest.goes.private": "S’envia en privat a les {time} ({zone}) als membres que ho demanin. Només es publica si el mode gestionat està activat.",
+  "chat.digest.goes.private":
+    "S’envia en privat a les {time} ({zone}) als membres que ho demanin. Només es publica si el mode gestionat està activat.",
   "chat.digest.subscribe": "Envia’m el resum en privat",
   "chat.digest.subscribeMeans": "Es crea amb el contingut que pots llegir. Només tu el veus.",
   "chat.digest.mine": "El teu resum · {period}",
@@ -674,7 +703,8 @@ export default {
   "chat.catchUp.private": "Només visible per a tu",
   "chat.catchUp.source": "Missatge {number}",
   "chat.catchUp.nothing": "No hi ha missatges sense llegir per resumir.",
-  "chat.catchUp.from": "{count, plural, one {A partir d’un missatge sense llegir} other {A partir de # missatges sense llegir}}",
+  "chat.catchUp.from":
+    "{count, plural, one {A partir d’un missatge sense llegir} other {A partir de # missatges sense llegir}}",
   "chat.catchUp.more": "S’han resumit els missatges més antics.",
   "chat.catchUp.unavailable": "Ara no es pot crear un resum de novetats.",
   "chat.unread": "Sense llegir",
@@ -682,7 +712,8 @@ export default {
   "chat.unreadMessages": "{count, plural, one {# missatge sense llegir} other {# missatges sense llegir}}",
   "chat.unreadOnly": "Sense llegir",
   "chat.unreadReplies": "{count, plural, one {# resposta sense llegir} other {# respostes sense llegir}}",
-  "chat.unreadThreads": "{count, plural, one {# fil amb respostes sense llegir} other {# fils amb respostes sense llegir}}",
+  "chat.unreadThreads":
+    "{count, plural, one {# fil amb respostes sense llegir} other {# fils amb respostes sense llegir}}",
   "chat.unstar": "Deixa de destacar",
   "chat.uploadFromDevice": "Penja des del dispositiu",
   "chat.uploading": "S’està penjant…",
@@ -697,7 +728,8 @@ export default {
   "chat.voice.dictateHelp": "Converteix la veu en text editable",
   "chat.voice.hideTranscript": "Amaga la transcripció",
   "chat.voice.interrupted": "La gravació ha acabat perquè el micròfon ha deixat de funcionar.",
-  "chat.voice.limit": "Un missatge de veu pot durar fins a {minutes, plural, one {# minut} other {# minuts}}. Escolta’l i envia’l o torna’l a gravar.",
+  "chat.voice.limit":
+    "Un missatge de veu pot durar fins a {minutes, plural, one {# minut} other {# minuts}}. Escolta’l i envia’l o torna’l a gravar.",
   "chat.voice.listen": "Escolta la gravació",
   "chat.voice.message": "Missatge de veu",
   "chat.voice.messageHelp": "Grava àudio per enviar-lo",
@@ -706,7 +738,8 @@ export default {
   "chat.voice.noTranscript": "No s’ha pogut generar la transcripció.",
   "chat.voice.nothing": "No s’ha gravat res.",
   "chat.voice.pause": "Posa en pausa",
-  "chat.voice.permission": "El micròfon està bloquejat. Permet que aquest lloc el faci servir des de la barra d’adreces del navegador i torna a gravar.",
+  "chat.voice.permission":
+    "El micròfon està bloquejat. Permet que aquest lloc el faci servir des de la barra d’adreces del navegador i torna a gravar.",
   "chat.voice.play": "Reprodueix el missatge de veu",
   "chat.voice.record": "Grava un missatge de veu",
   "chat.voice.recorded": "Gravació acabada. Escolta-la i envia-la o torna-la a gravar.",
@@ -719,14 +752,16 @@ export default {
   "chat.voice.stop": "Atura la gravació",
   "chat.voice.transcribing": "S’està transcrivint…",
   "chat.voice.viewTranscript": "Mostra la transcripció",
-  "chat.why.callsOff": "La teva organització ha desactivat les trucades. Un administrador pot activar Trucades a Administració › Aplicacions.",
+  "chat.why.callsOff":
+    "La teva organització ha desactivat les trucades. Un administrador pot activar Trucades a Administració › Aplicacions.",
   "chat.why.direct": "Els missatges directes són entre dues persones.",
   "chat.why.self": "A la conversa amb tu mateix només hi ets tu.",
   "chat.why.guest": "Els convidats no poden fer això.",
   "chat.why.guestsManagers": "Només els administradors de l’espai poden afegir convidats.",
   "chat.why.guestsNobody": "La teva organització no permet que ningú afegeixi convidats.",
   "chat.why.guestsOff": "La teva organització no permet als convidats fer servir el Xat.",
-  "chat.why.later": "Les aplicacions i les tasques dels agents estaran disponibles després de la primera versió del Xat.",
+  "chat.why.later":
+    "Les aplicacions i les tasques dels agents estaran disponibles després de la primera versió del Xat.",
   "chat.why.managers": "Només els administradors de l’espai poden fer això.",
   "chat.why.noGuests": "Només els espais que admeten convidats en poden tenir.",
   "chat.why.notSpace": "Aquesta funció només està disponible als espais.",
@@ -783,12 +818,14 @@ export default {
   "chat.spaceAgent.instructionsPlaceholder": "Orientacions opcionals per gestionar aquest espai (només instruccions)",
   "chat.spaceAgent.skillSecurityNote": "Les habilitats i les instruccions mai no amplien els permisos de l’agent.",
   "chat.spaceAgent.sources": "Fonts",
-  "chat.spaceAgent.sourcesMeans": "Fonts que pot fer servir l’agent a més dels missatges i fitxers de l’espai. No utilitzarà en públic les fonts que algun membre no pugui obrir.",
+  "chat.spaceAgent.sourcesMeans":
+    "Fonts que pot fer servir l’agent a més dels missatges i fitxers de l’espai. No utilitzarà en públic les fonts que algun membre no pugui obrir.",
   "chat.spaceAgent.noSources": "No hi ha altres fonts a banda d’aquest espai.",
   "chat.spaceAgent.addSource": "Afegeix des de Drive",
   "chat.spaceAgent.removeSource": "Suprimeix {name}",
   "chat.spaceAgent.sourceRestricted": "Font que no pots obrir",
-  "chat.spaceAgent.unreadableBy": "{count, plural, =0 {Tots els membres la poden obrir} one {No s’utilitza en públic perquè # membre no la pot obrir} other {No s’utilitza en públic perquè # membres no la poden obrir}}",
+  "chat.spaceAgent.unreadableBy":
+    "{count, plural, =0 {Tots els membres la poden obrir} one {No s’utilitza en públic perquè # membre no la pot obrir} other {No s’utilitza en públic perquè # membres no la poden obrir}}",
   "chat.spaceAgent.appointedBy": "Designat per {name}",
   "chat.spaceAgent.whom": "Consulta-ho amb {name} o un altre administrador d’aquest espai.",
   "chat.spaceAgent.until": "La designació és vàlida fins al {date}.",
@@ -797,19 +834,26 @@ export default {
   "chat.spaceAgent.save": "Desa",
   "chat.spaceAgent.stop": "Atura l’agent",
   "chat.spaceAgent.stopTitle": "Vols aturar {name}?",
-  "chat.spaceAgent.stopText": "Deixarà d’actuar en aquest espai. Es conservaran els missatges anteriors i un administrador podrà tornar a designar un agent.",
+  "chat.spaceAgent.stopText":
+    "Deixarà d’actuar en aquest espai. Es conservaran els missatges anteriors i un administrador podrà tornar a designar un agent.",
   "chat.spaceAgent.mention": "Agent d’aquest espai",
   "chat.notice.agentAppointed": "{by} ha designat {agent} per a aquest espai. L’agent actua quan un membre l’esmenta.",
-  "chat.notice.agentManaged": "{by} ha activat el mode gestionat. Ara {agent} respon i compleix les seves funcions encara que no se l’esmenti.",
+  "chat.notice.agentManaged":
+    "{by} ha activat el mode gestionat. Ara {agent} respon i compleix les seves funcions encara que no se l’esmenti.",
   "chat.notice.agentMentioned": "{by} ha desactivat el mode gestionat. {agent} només actua quan un membre l’esmenta.",
   "chat.notice.agentStoppedBy": "{by} ha aturat {agent}. L’agent ja no actua en aquest espai.",
-  "chat.notice.agentStopped": "{agent} ja no actua en aquest espai.{reason, select, appointer_left { Qui el va designar ha marxat o ja no és administrador.} expired { La designació ha caducat.} agent_paused { L’agent s’ha posat en pausa.} removed { L’organització ha recuperat la gestió de l’espai.} other {}}",
+  "chat.notice.agentStopped":
+    "{agent} ja no actua en aquest espai.{reason, select, appointer_left { Qui el va designar ha marxat o ja no és administrador.} expired { La designació ha caducat.} agent_paused { L’agent s’ha posat en pausa.} removed { L’organització ha recuperat la gestió de l’espai.} other {}}",
   "chat.notice.agentName": "{agent} · {whose}",
-  "chat.why.agentEncrypted": "Els espais xifrats no tenen agent perquè l’espai de treball no pot llegir el contingut per a l’agent.",
+  "chat.why.agentEncrypted":
+    "Els espais xifrats no tenen agent perquè l’espai de treball no pot llegir el contingut per a l’agent.",
   "chat.why.agentsNotInstalled": "Els agents per a espais no estan instal·lats en aquest espai de treball.",
-  "chat.why.agentsOff": "La teva organització ha desactivat els agents d’espai o la funció d’IA que necessiten. Un administrador els pot activar a Administració.",
-  "chat.why.agentsNoModel": "No s’ha triat cap model per als agents d’espai. Un administrador en pot triar un a Administració › Aplicacions › Models i polítiques d’IA.",
-  "chat.why.agentsUnavailable": "Els agents d’espai no estan disponibles ara mateix. Torna-ho a provar d’aquí a una estona.",
+  "chat.why.agentsOff":
+    "La teva organització ha desactivat els agents d’espai o la funció d’IA que necessiten. Un administrador els pot activar a Administració.",
+  "chat.why.agentsNoModel":
+    "No s’ha triat cap model per als agents d’espai. Un administrador en pot triar un a Administració › Aplicacions › Models i polítiques d’IA.",
+  "chat.why.agentsUnavailable":
+    "Els agents d’espai no estan disponibles ara mateix. Torna-ho a provar d’aquí a una estona.",
   "chat.answer.feedback": "Aquesta resposta era correcta?",
   "chat.answer.helpful": "Útil",
   "chat.answer.wrong": "Incorrecta",
@@ -818,7 +862,8 @@ export default {
   "chat.thread.resolve": "Resol",
   "chat.thread.resolved": "Resolt",
   "chat.spaceAgent.contacts": "Qui respon a cada tema",
-  "chat.spaceAgent.contactsMeans": "Si les fonts no responen una pregunta sobre el tema, l’agent esmenta aquesta persona un cop en lloc de fer suposicions.",
+  "chat.spaceAgent.contactsMeans":
+    "Si les fonts no responen una pregunta sobre el tema, l’agent esmenta aquesta persona un cop en lloc de fer suposicions.",
   "chat.spaceAgent.topic": "Tema",
   "chat.spaceAgent.person": "Persona",
   "chat.spaceAgent.addContact": "Afegeix un tema",
@@ -838,7 +883,8 @@ export default {
   "chat.tooLong": "El missatge superaria el límit de caràcters.",
   "chat.tasks.new": "Crea una tasca",
   "chat.tasks.spaceHint": "Tots els membres d’aquest espai poden veure aquesta tasca.",
-  "chat.tasks.invitationHint": "La tasca és privada mentre està pendent. Quan la persona assignada l’accepti o la rebutgi, tothom de l’espai la podrà veure.",
+  "chat.tasks.invitationHint":
+    "La tasca és privada mentre està pendent. Quan la persona assignada l’accepti o la rebutgi, tothom de l’espai la podrà veure.",
   "chat.tasks.personalHint": "La tasca es desarà a Les meves tasques sense publicar-se al xat.",
   "chat.tasks.column": "Títol",
   "chat.tasks.notes": "Detalls",
@@ -888,7 +934,8 @@ export default {
   "chat.todoReminder.card": "Recordatori de tasca",
   "chat.meeting.arrange": "Organitza una reunió",
   "chat.meeting.arrangeTitle": "Organitza una reunió",
-  "chat.meeting.arrangeMeans": "L’agent de l’espai només consulta la disponibilitat i l’horari laboral dels membres, mai els títols dels esdeveniments. Publica una enquesta amb fins a tres horaris.",
+  "chat.meeting.arrangeMeans":
+    "L’agent de l’espai només consulta la disponibilitat i l’horari laboral dels membres, mai els títols dels esdeveniments. Publica una enquesta amb fins a tres horaris.",
   "chat.meeting.titleField": "Títol de la reunió",
   "chat.meeting.titlePlaceholder": "P. ex. Coordinació del llançament del quart trimestre",
   "chat.meeting.duration": "Durada",
@@ -911,7 +958,8 @@ export default {
   "chat.meeting.reviewMinutes": "Revisa l’acta abans de publicar-la",
   "chat.meeting.minutesAccess": "Accés dels membres de l’espai a l’acta",
   "chat.joinApproval": "Cal l’aprovació d’un administrador per unir-s’hi",
-  "chat.joinApprovalMeans": "Els membres que visiten l’espai sol·liciten unir-s’hi i qualsevol administrador pot decidir.",
+  "chat.joinApprovalMeans":
+    "Els membres que visiten l’espai sol·liciten unir-s’hi i qualsevol administrador pot decidir.",
   "chat.requestToJoin": "Sol·licita unir-t’hi",
   "chat.joinRequested": "Sol·licitud enviada",
   "chat.pins": "Missatges fixats",
@@ -920,7 +968,8 @@ export default {
   "chat.pin.unpin": "Desfixa",
   "chat.pin.byAgent": "Fixat per l’agent",
   "chat.spaceAgent.rules": "Regles de l’espai i benvinguda",
-  "chat.spaceAgent.rulesMeans": "Aquestes regles es comparteixen en donar la benvinguda als nous membres i es consulten en avisar els administradors en privat de les infraccions.",
+  "chat.spaceAgent.rulesMeans":
+    "Aquestes regles es comparteixen en donar la benvinguda als nous membres i es consulten en avisar els administradors en privat de les infraccions.",
   "chat.spaceAgent.ruleItem": "Regla {index}",
   "chat.spaceAgent.rulePlaceholder": "Escriu una regla clara per a aquest espai",
   "chat.spaceAgent.addRule": "Afegeix una regla",
@@ -930,7 +979,8 @@ export default {
   "chat.spaceAgent.welcomeStart": "Per on començar",
   "chat.spaceAgent.welcomeStartPlaceholder": "Enllaços importants o primers passos per als nous membres",
   "chat.spaceAgent.actRules": "Regles del mode gestionat",
-  "chat.spaceAgent.actRulesMeans": "Tria si l’agent executa cada acció directament, la proposa als administradors o no la fa mai.",
+  "chat.spaceAgent.actRulesMeans":
+    "Tria si l’agent executa cada acció directament, la proposa als administradors o no la fa mai.",
   "chat.spaceAgent.noPersonalDrive": "Els agents exclusius no tenen cap unitat personal per al registre de decisions.",
   "chat.spaceAgent.actNeverLocked": "Mai per part de l’agent",
   "chat.spaceAgent.ruling.free": "Executa",
@@ -944,7 +994,8 @@ export default {
   "chat.spaceAgent.act.chat_member_remove": "Treu un membre",
   "chat.spaceAgent.act.chat_conversation_update": "Canvia la configuració de l’espai",
   "chat.governance.title": "Gestió de l’espai",
-  "chat.governance.means": "Només ho veuen els administradors. Revisa les sol·licituds d’adhesió, les propostes de l’agent, els avisos d’infraccions i els membres inactius.",
+  "chat.governance.means":
+    "Només ho veuen els administradors. Revisa les sol·licituds d’adhesió, les propostes de l’agent, els avisos d’infraccions i els membres inactius.",
   "chat.governance.proposals": "Propostes i sol·licituds d’adhesió pendents",
   "chat.governance.noProposals": "No hi ha propostes ni sol·licituds d’adhesió pendents.",
   "chat.governance.joinFrom": "Sol·licitud d’adhesió de {name}",
@@ -1002,8 +1053,10 @@ export default {
   "chat.survey.descriptionField": "Descripció (opcional)",
   "chat.survey.descriptionPlaceholder": "Context per als membres que responguin al qüestionari",
   "chat.survey.anonymous": "Qüestionari anònim",
-  "chat.survey.anonymousMeans": "Les respostes es desen sense noms ni marques de temps. Ningú, ni els administradors, pot vincular una resposta a un membre.",
-  "chat.survey.anonymousNotice": "Aquest qüestionari és anònim. Les respostes es desen sense el teu nom ni l’hora d’enviament.",
+  "chat.survey.anonymousMeans":
+    "Les respostes es desen sense noms ni marques de temps. Ningú, ni els administradors, pot vincular una resposta a un membre.",
+  "chat.survey.anonymousNotice":
+    "Aquest qüestionari és anònim. Les respostes es desen sense el teu nom ni l’hora d’enviament.",
   "chat.survey.questionNumber": "Pregunta {number}",
   "chat.survey.questionPrompt": "Enunciat de la pregunta {number}",
   "chat.survey.questionPlaceholder": "Escriu la pregunta",
@@ -1027,7 +1080,8 @@ export default {
   "chat.survey.submitAnswer": "Envia en privat",
   "chat.survey.noTextAnswers": "No hi ha respostes escrites.",
   "chat.spaceMemory.title": "Memòria de l’espai",
-  "chat.spaceMemory.intro": "Notes compartides a partir del contingut que tots els membres poden llegir. Es desen separades de la memòria personal de cada membre i es conserven si es designa l’agent d’un altre administrador.",
+  "chat.spaceMemory.intro":
+    "Notes compartides a partir del contingut que tots els membres poden llegir. Es desen separades de la memòria personal de cada membre i es conserven si es designa l’agent d’un altre administrador.",
   "chat.spaceMemory.empty": "Encara no s’ha desat res a la memòria d’aquest espai.",
   "chat.spaceMemory.categoryLabel": "Categoria",
   "chat.spaceMemory.category.decision": "Decisió",
@@ -1048,10 +1102,12 @@ export default {
   "chat.spaceMemory.forget": "Oblida",
   "chat.spaceMemory.clear": "Esborra la memòria de l’espai",
   "chat.why.adminsOnly": "Només els administradors de l’organització poden fer això.",
-  "chat.why.externalMessagingOff": "La teva organització no permet missatges directes ni de grup amb persones externes.",
+  "chat.why.externalMessagingOff":
+    "La teva organització no permet missatges directes ni de grup amb persones externes.",
   "chat.why.externalSpacesOff": "La teva organització no permet espais amb membres externs.",
   "chat.why.fileSharingOff": "La teva organització ha desactivat la compartició de fitxers al Xat.",
-  "chat.why.fileSharingExternalOff": "La teva organització no permet compartir fitxers en converses amb persones externes.",
+  "chat.why.fileSharingExternalOff":
+    "La teva organització no permet compartir fitxers en converses amb persones externes.",
   "chat.why.historyLocked": "La teva organització ha bloquejat la configuració de l’historial de converses.",
   "chat.why.thirdPartyAppsOff": "La teva organització ha desactivat les aplicacions de Xat de tercers.",
   "chat.why.departed": "Aquest membre ha deixat l’organització.",
@@ -1061,17 +1117,21 @@ export default {
   "chat.history.isOff": "L’historial està desactivat",
   "chat.history.turnOn": "Activa l’historial",
   "chat.history.turnOff": "Desactiva l’historial",
-  "chat.history.offBanner": "Historial desactivat. Els missatges nous caduquen al cap de {hours, plural, one {# hora} other {# hores}}",
+  "chat.history.offBanner":
+    "Historial desactivat. Els missatges nous caduquen al cap de {hours, plural, one {# hora} other {# hores}}",
   "chat.history.setting": "Historial de converses",
   "chat.history.settingMeans": "Desa els missatges a l’historial d’aquesta conversa.",
   "chat.invitations.title": "Invitacions",
   "chat.invitations.from": "Invitació de {name}",
   "chat.invitations.accept": "Accepta",
   "chat.invitations.decline": "Rebutja",
-  "chat.offline.banner": "No tens connexió. Els esborranys i els missatges es desen en aquest dispositiu i s’enviaran automàticament quan recuperis la connexió.",
-  "chat.offline.queued": "No tens connexió. {count, plural, one {Hi ha # missatge a la cua en aquest dispositiu. S’enviarà} other {Hi ha # missatges a la cua en aquest dispositiu. S’enviaran}} automàticament quan recuperis la connexió.",
+  "chat.offline.banner":
+    "No tens connexió. Els esborranys i els missatges es desen en aquest dispositiu i s’enviaran automàticament quan recuperis la connexió.",
+  "chat.offline.queued":
+    "No tens connexió. {count, plural, one {Hi ha # missatge a la cua en aquest dispositiu. S’enviarà} other {Hi ha # missatges a la cua en aquest dispositiu. S’enviaran}} automàticament quan recuperis la connexió.",
   "chat.policy.title": "Polítiques del Xat",
-  "chat.policy.lead": "Configura els valors predeterminats de l’organització per a l’historial, la caducitat automàtica dels missatges mitjançant la interfície de retenció, l’acceptació d’invitacions, els missatges i espais externs, els límits de compartició de fitxers i les aplicacions de Xat de tercers.",
+  "chat.policy.lead":
+    "Configura els valors predeterminats de l’organització per a l’historial, la caducitat automàtica dels missatges mitjançant la interfície de retenció, l’acceptació d’invitacions, els missatges i espais externs, els límits de compartició de fitxers i les aplicacions de Xat de tercers.",
   "chat.policy.saved": "S’han desat les polítiques del Xat.",
   "chat.policy.saving": "S’està desant…",
   "chat.policy.save": "Desa les polítiques",
@@ -1102,15 +1162,20 @@ export default {
   "chat.policy.appsOff": "Bloca les aplicacions de Xat de tercers",
   "chat.policy.thirdPartyAppsAllowlist": "Identificadors d’aplicacions de tercers de confiança",
   "chat.policy.thirdPartyAppsAllowlistHint": "Identificadors de connectors o aplicacions separats per comes",
-  "chat.policy.trustedDomainsActive": "La restricció als dominis de socis de confiança està activa a tota l’organització i també s’aplica al Xat.",
-  "chat.policy.identityTrustedAppsActive": "A Seguretat › Control d’accés de les aplicacions, l’accés a l’organització està limitat a les aplicacions de confiança.",
+  "chat.policy.trustedDomainsActive":
+    "La restricció als dominis de socis de confiança està activa a tota l’organització i també s’aplica al Xat.",
+  "chat.policy.identityTrustedAppsActive":
+    "A Seguretat › Control d’accés de les aplicacions, l’accés a l’organització està limitat a les aplicacions de confiança.",
   "chat.policy.previewSweep": "Previsualitza la neteja de missatges caducats",
   "chat.policy.runSweep": "Neteja ara els missatges caducats",
-  "chat.policy.confirmSweepPrompt": "Vols suprimir definitivament els missatges que compleixin els requisits i no estiguin subjectes a retenció legal?",
+  "chat.policy.confirmSweepPrompt":
+    "Vols suprimir definitivament els missatges que compleixin els requisits i no estiguin subjectes a retenció legal?",
   "chat.policy.confirmSweep": "Confirma la neteja de missatges caducats",
   "chat.policy.openRetention": "Gestiona les regles de conservació i les retencions legals",
-  "chat.policy.sweepPreviewResult": "Previsualització. Missatges revisats: {checked}. Se suprimirien: {removed}. Conservats per retenció legal: {holds}. Conservats per regles: {rules}.",
-  "chat.policy.sweepResult": "Neteja completada. Missatges revisats: {checked}. Suprimits: {removed}. Conservats per retenció legal: {holds}. Conservats per regles: {rules}.",
+  "chat.policy.sweepPreviewResult":
+    "Previsualització. Missatges revisats: {checked}. Se suprimirien: {removed}. Conservats per retenció legal: {holds}. Conservats per regles: {rules}.",
+  "chat.policy.sweepResult":
+    "Neteja completada. Missatges revisats: {checked}. Suprimits: {removed}. Conservats per retenció legal: {holds}. Conservats per regles: {rules}.",
   "chat.approvalCard.card": "Targeta de sol·licitud d’aprovació",
   "chat.approvalCard.approve": "Aprova",
   "chat.approvalCard.decline": "Rebutja",
@@ -1122,7 +1187,8 @@ export default {
   "chat.approvalCard.status.withdrawn": "Retirada",
   "chat.approvalCard.status.expired": "Caducat",
   "chat.aiDisclosure.containsAi": "Conté contingut generat per IA",
-  "chat.aiDisclosure.fileMeans": "El fitxer inclou metadades C2PA o GB 45438 sobre l’origen del contingut generat per IA.",
+  "chat.aiDisclosure.fileMeans":
+    "El fitxer inclou metadades C2PA o GB 45438 sobre l’origen del contingut generat per IA.",
   "chat.personAction.common": "Xats en comú",
   "chat.personAction.viewCommon": "Mostra els xats",
   "chat.common.empty": "Encara no hi ha xats en comú",
@@ -1132,22 +1198,29 @@ export default {
   "chat.personAction.viewHistory": "Mostra l’historial de xat",
   "chat.formerMember": "Antic membre",
   "chat.deletedUser": "Usuari suprimit",
-  "chat.readonly.departed": "{name} ha deixat l’organització. Pots veure l’historial de xat, però ja no pots enviar missatges.",
-  "chat.readonly.erased": "S’ha suprimit el compte d’aquest usuari. Pots veure l’historial de xat, però ja no pots enviar missatges.",
+  "chat.readonly.departed":
+    "{name} ha deixat l’organització. Pots veure l’historial de xat, però ja no pots enviar missatges.",
+  "chat.readonly.erased":
+    "S’ha suprimit el compte d’aquest usuari. Pots veure l’historial de xat, però ja no pots enviar missatges.",
   "chat.recall": "Retira",
   "chat.recalledBy": "{name} ha retirat un missatge",
   "chat.youRecalled": "Has retirat un missatge",
   "chat.reedit": "Torna a editar",
   "chat.managerRemoved": "Un administrador ha suprimit un missatge de {name}",
-  "chat.recall.expiredMinutes": "Pots retirar els missatges fins {count, plural, one {# minut} other {# minuts}} després d’enviar-los",
-  "chat.recall.expiredHours": "Pots retirar els missatges fins {count, plural, one {# hora} other {# hores}} després d’enviar-los",
-  "chat.recall.expiredDays": "Pots retirar els missatges fins {count, plural, one {# dia} other {# dies}} després d’enviar-los",
+  "chat.recall.expiredMinutes":
+    "Pots retirar els missatges fins {count, plural, one {# minut} other {# minuts}} després d’enviar-los",
+  "chat.recall.expiredHours":
+    "Pots retirar els missatges fins {count, plural, one {# hora} other {# hores}} després d’enviar-los",
+  "chat.recall.expiredDays":
+    "Pots retirar els missatges fins {count, plural, one {# dia} other {# dies}} després d’enviar-los",
   "chat.bridgeWarning.dismiss": "Tanca l’avís de retirada",
   "chat.policy.takeBack.title": "Retirada i supressió de missatges",
   "chat.policy.takeBack.removeLabel": "Suprimeix (com a Google Chat)",
-  "chat.policy.takeBack.removeMeans": "Els autors poden suprimir els seus missatges en qualsevol moment. La resta veurà «Missatge suprimit».",
+  "chat.policy.takeBack.removeMeans":
+    "Els autors poden suprimir els seus missatges en qualsevol moment. La resta veurà «Missatge suprimit».",
   "chat.policy.takeBack.recallLabel": "Retira (com a WeChat, Feishu i DingTalk)",
-  "chat.policy.takeBack.recallMeans": "Els autors poden retirar els missatges dins d’un termini. Tothom veu qui ha retirat un missatge. Un cop vençut el termini, els missatges es conserven.",
+  "chat.policy.takeBack.recallMeans":
+    "Els autors poden retirar els missatges dins d’un termini. Tothom veu qui ha retirat un missatge. Un cop vençut el termini, els missatges es conserven.",
   "chat.policy.takeBack.windowLabel": "Termini de retirada",
   "chat.policy.takeBack.windowUnit": "Unitat del termini de retirada",
   "chat.policy.takeBack.unitMinutes": "minuts",
@@ -1156,17 +1229,22 @@ export default {
   "chat.policy.takeBack.windowHint": "Entre 2 minuts i 7 dies (24 hores per defecte).",
   "chat.policy.takeBack.reeditLabel": "Permet que els autors tornin a editar el text retirat",
   "chat.policy.takeBack.reeditMinutesLabel": "Termini per tornar a editar (minuts, de l’1 al 60)",
-  "chat.policy.takeBack.note": "Els administradors d’un espai poden continuar suprimint qualsevol missatge en qualsevol moment. Als missatges retirats se’ls apliquen les regles de conservació i les retencions legals. El canvi s’aplica a partir d’ara.",
+  "chat.policy.takeBack.note":
+    "Els administradors d’un espai poden continuar suprimint qualsevol missatge en qualsevol moment. Als missatges retirats se’ls apliquen les regles de conservació i les retencions legals. El canvi s’aplica a partir d’ara.",
   "chat.policy.takeBack.helpSummary": "Quant als modes Suprimeix i Retira",
-  "chat.policy.takeBack.helpModes": "Suprimeix funciona com a Google Chat. Els autors poden suprimir els seus missatges en qualsevol moment i la resta veu «Missatge suprimit». Retira funciona com a WeChat, Feishu i DingTalk. Els autors només poden retirar missatges dins del termini i tothom veu qui els ha retirat. El canvi de mode no afecta els missatges anteriors.",
-  "chat.policy.takeBack.helpDefaults": "Els valors per defecte segueixen els usos laborals habituals. El termini de 24 hores (1.440 minuts) és el predeterminat per a organitzacions a Feishu. El mínim de 2 minuts i el termini de 5 minuts per tornar a editar coincideixen amb WeChat. El màxim és de 7 dies (10.080 minuts).",
-  "chat.policy.takeBack.helpGuide": "Consulta la guia d’administració del xat per obtenir informació sobre la conservació, les retencions legals i la retirada de missatges als ponts entre plataformes.",
+  "chat.policy.takeBack.helpModes":
+    "Suprimeix funciona com a Google Chat. Els autors poden suprimir els seus missatges en qualsevol moment i la resta veu «Missatge suprimit». Retira funciona com a WeChat, Feishu i DingTalk. Els autors només poden retirar missatges dins del termini i tothom veu qui els ha retirat. El canvi de mode no afecta els missatges anteriors.",
+  "chat.policy.takeBack.helpDefaults":
+    "Els valors per defecte segueixen els usos laborals habituals. El termini de 24 hores (1.440 minuts) és el predeterminat per a organitzacions a Feishu. El mínim de 2 minuts i el termini de 5 minuts per tornar a editar coincideixen amb WeChat. El màxim és de 7 dies (10.080 minuts).",
+  "chat.policy.takeBack.helpGuide":
+    "Consulta la guia d’administració del xat per obtenir informació sobre la conservació, les retencions legals i la retirada de missatges als ponts entre plataformes.",
   "chat.dropFilesHint": "Deixa anar fitxers per adjuntar-los",
   "chat.attachmentsQueue": "Adjunts a la cua",
   "chat.upload.ready": "A punt",
   "chat.upload.failed": "No s’ha pogut pujar",
   "chat.upload.retryAttachment": "Torna a pujar {name}",
-  "chat.upload.waitBeforeSend": "Abans d’enviar, espera que acabin les pujades o treu els adjunts que no s’hagin pogut pujar.",
+  "chat.upload.waitBeforeSend":
+    "Abans d’enviar, espera que acabin les pujades o treu els adjunts que no s’hagin pogut pujar.",
   "chat.attachment.unavailable": "Ara mateix no es poden afegir més adjunts a aquesta conversa.",
   "chat.media.preview": "Previsualitza {name}",
   "chat.media.edit": "Edita",
@@ -1184,7 +1262,8 @@ export default {
   "chat.media.playVideo": "Reprodueix el vídeo {name}",
   "chat.media.closeVideo": "Tanca el reproductor de vídeo",
   "chat.media.videoError": "Aquest navegador no pot reproduir aquest vídeo.",
-  "chat.media.videoNoRange": "Aquesta font no permet saltar a un altre punt del vídeo. Obre’l al Drive per accedir a totes les funcions de reproducció.",
+  "chat.media.videoNoRange":
+    "Aquesta font no permet saltar a un altre punt del vídeo. Obre’l al Drive per accedir a totes les funcions de reproducció.",
   "chat.pinned": "Fixats",
   "chat.pin": "Fixa",
   "chat.pinConversation": "Fixa la conversa",
@@ -1198,31 +1277,41 @@ export default {
   "chat.searchType.file": "Fitxers",
   "chat.clearHistory.action": "Esborra el meu historial de xat",
   "chat.clearHistory.title": "Vols esborrar l’historial de {name}?",
-  "chat.clearHistory.text": "Només s’esborra l’historial d’aquesta conversa que veus als teus dispositius. Els altres membres conserven l’historial i els missatges nous es mostraran amb normalitat.",
+  "chat.clearHistory.text":
+    "Només s’esborra l’historial d’aquesta conversa que veus als teus dispositius. Els altres membres conserven l’historial i els missatges nous es mostraran amb normalitat.",
   "chat.clearHistory.confirm": "Esborra l’historial",
   "chat.edit.disabled": "La teva organització no permet editar missatges enviats.",
-  "chat.edit.expiredMinutes": "Pots editar els missatges fins {count, plural, one {# minut} other {# minuts}} després d’enviar-los",
-  "chat.edit.expiredHours": "Pots editar els missatges fins {count, plural, one {# hora} other {# hores}} després d’enviar-los",
-  "chat.edit.expiredDays": "Pots editar els missatges fins {count, plural, one {# dia} other {# dies}} després d’enviar-los",
+  "chat.edit.expiredMinutes":
+    "Pots editar els missatges fins {count, plural, one {# minut} other {# minuts}} després d’enviar-los",
+  "chat.edit.expiredHours":
+    "Pots editar els missatges fins {count, plural, one {# hora} other {# hores}} després d’enviar-los",
+  "chat.edit.expiredDays":
+    "Pots editar els missatges fins {count, plural, one {# dia} other {# dies}} després d’enviar-los",
   "chat.delete.disabled": "La teva organització no permet suprimir missatges enviats.",
-  "chat.delete.expiredMinutes": "Pots suprimir els missatges fins {count, plural, one {# minut} other {# minuts}} després d’enviar-los",
-  "chat.delete.expiredHours": "Pots suprimir els missatges fins {count, plural, one {# hora} other {# hores}} després d’enviar-los",
-  "chat.delete.expiredDays": "Pots suprimir els missatges fins {count, plural, one {# dia} other {# dies}} després d’enviar-los",
+  "chat.delete.expiredMinutes":
+    "Pots suprimir els missatges fins {count, plural, one {# minut} other {# minuts}} després d’enviar-los",
+  "chat.delete.expiredHours":
+    "Pots suprimir els missatges fins {count, plural, one {# hora} other {# hores}} després d’enviar-los",
+  "chat.delete.expiredDays":
+    "Pots suprimir els missatges fins {count, plural, one {# dia} other {# dies}} després d’enviar-los",
   "chat.policy.windows.title": "Edició i supressió de missatges",
   "chat.policy.windows.editEnabled": "Permet que els autors editin els missatges enviats",
   "chat.policy.windows.editWindowMinutes": "Termini d’edició (minuts, 0 = sense límit, màxim 10.080)",
   "chat.policy.windows.deleteEnabled": "Permet que els autors suprimeixin els missatges enviats",
   "chat.policy.windows.deleteWindowMinutes": "Termini de supressió (minuts, 0 = sense límit, màxim 10.080)",
-  "chat.policy.windows.note": "Els administradors de l’espai i de l’organització poden continuar moderant els missatges dels altres membres sense límit de temps.",
+  "chat.policy.windows.note":
+    "Els administradors de l’espai i de l’organització poden continuar moderant els missatges dels altres membres sense límit de temps.",
   "chat.why.ephemeral": "Aquesta acció no està disponible a les converses efímeres de text sense format.",
   "chat.why.ephemeralOff": "La teva organització ha desactivat les converses efímeres.",
   "chat.why.ephemeralEnded": "Aquesta conversa efímera ha finalitzat.",
   "chat.why.notEphemeral": "Només les converses efímeres es poden finalitzar per a tots dos participants.",
-  "chat.notice.ephemeralTimer": "{by} ha configurat els missatges nous perquè desapareguin {read} després de llegir-los ({unread} si no es llegeixen)",
+  "chat.notice.ephemeralTimer":
+    "{by} ha configurat els missatges nous perquè desapareguin {read} després de llegir-los ({unread} si no es llegeixen)",
   "chat.notice.ephemeralEnded": "{by} ha finalitzat aquesta conversa efímera per a tots dos participants",
   "chat.ephemeral.start": "Inicia un xat efímer",
   "chat.ephemeral.dialogTitle": "Inicia un xat efímer",
-  "chat.ephemeral.dialogLead": "Conversa individual de text sense format separada dels missatges directes habituals. Els missatges desapareixen automàticament després de llegir-los o si queden sense llegir.",
+  "chat.ephemeral.dialogLead":
+    "Conversa individual de text sense format separada dels missatges directes habituals. Els missatges desapareixen automàticament després de llegir-los o si queden sense llegir.",
   "chat.ephemeral.personLabel": "Destinatari",
   "chat.ephemeral.readTimerLabel": "Desapareix després de llegir (segons)",
   "chat.ephemeral.unreadLifetimeLabel": "Desapareix si no es llegeix (segons)",
@@ -1234,14 +1323,18 @@ export default {
   "chat.ephemeral.notificationBody": "Missatge temporal nou",
   "chat.ephemeral.bannerTimers": "Desapareix {read} després de llegir-lo · {unread} si no es llegeix.",
   "chat.ephemeral.bannerEndRights": "Qualsevol dels participants pot finalitzar el xat per a tots dos.",
-  "chat.ephemeral.bannerLimits": "Els missatges temporals no impedeixen les captures de pantalla ni les còpies de seguretat i no esborren el text ja copiat.",
-  "chat.ephemeral.endedBanner": "Aquesta conversa efímera ha finalitzat per a tots dos participants. Ja no s’hi poden enviar missatges.",
+  "chat.ephemeral.bannerLimits":
+    "Els missatges temporals no impedeixen les captures de pantalla ni les còpies de seguretat i no esborren el text ja copiat.",
+  "chat.ephemeral.endedBanner":
+    "Aquesta conversa efímera ha finalitzat per a tots dos participants. Ja no s’hi poden enviar missatges.",
   "chat.ephemeral.timersAction": "Temporitzadors",
   "chat.ephemeral.timersTitle": "Actualitza els temporitzadors dels missatges temporals",
-  "chat.ephemeral.timersNote": "Els canvis només s’apliquen als missatges futurs. Els missatges existents conserven els terminis actuals.",
+  "chat.ephemeral.timersNote":
+    "Els canvis només s’apliquen als missatges futurs. Els missatges existents conserven els terminis actuals.",
   "chat.ephemeral.endAction": "Finalitza per a tots dos",
   "chat.ephemeral.endTitle": "Vols finalitzar el xat efímer per a tots dos?",
-  "chat.ephemeral.endText": "En finalitzar la conversa s’impedeix immediatament enviar més missatges i se suprimeixen els d’aquesta sessió per a tots dos. Això no afectarà els missatges directes habituals amb {name}.",
+  "chat.ephemeral.endText":
+    "En finalitzar la conversa s’impedeix immediatament enviar més missatges i se suprimeixen els d’aquesta sessió per a tots dos. Això no afectarà els missatges directes habituals amb {name}.",
   "chat.ephemeral.countdownRead": "Desapareix d’aquí a {remaining}",
   "chat.ephemeral.countdownUnread": "Sense llegir · resten {remaining}",
   "chat.ephemeral.plainTextPlaceholder": "Escriu un missatge temporal de text sense format a {name}",
@@ -1257,7 +1350,8 @@ export default {
   "chat.policy.ephemeral.minUnread": "Durada mínima dels missatges sense llegir (segons)",
   "chat.policy.ephemeral.defaultUnread": "Durada per defecte dels missatges sense llegir (segons)",
   "chat.policy.ephemeral.maxUnread": "Durada màxima dels missatges sense llegir (segons)",
-  "chat.policy.ephemeral.note": "Desactivat per defecte. Les converses efímeres estan separades dels missatges directes habituals, només admeten text sense format i sempre respecten les retencions legals vigents i les regles de conservació.",
+  "chat.policy.ephemeral.note":
+    "Desactivat per defecte. Les converses efímeres estan separades dels missatges directes habituals, només admeten text sense format i sempre respecten les retencions legals vigents i les regles de conservació.",
   "chat.useAsEvidence": "Afegeix al projecte…",
   "chat.removeLinkPreview": "Treu la previsualització de l’enllaç",
   "chat.preview.card": "[{kind}] {title}",
@@ -1297,12 +1391,14 @@ export default {
   "chat.cardAccess.removeSpace": "Treu l’accés de l’espai",
   "chat.cardAccess.removeDirect": "Treu l’accés",
   "chat.cardAccess.openSettings": "Obre la configuració de compartició",
-  "chat.forward.cannotOpen": "{file} · {count, plural, one {# membre no el pot obrir} other {# membres no el poden obrir}}",
+  "chat.forward.cannotOpen":
+    "{file} · {count, plural, one {# membre no el pot obrir} other {# membres no el poden obrir}}",
   "chat.forward.grantViewer": "Dona accés de lector",
   "chat.linkPreview.card": "Previsualització de l’enllaç: {title}",
   "chat.linkPreview.remove": "Treu la previsualització de l’enllaç",
   "chat.settings.outsideLinkPreviews": "Previsualitza els enllaços externs que envio",
-  "chat.settings.outsideLinkPreviewsHint": "Mostra una targeta de previsualització dels enllaços https externs que enviïs. Si ho desactives, només es mostraran els enllaços.",
+  "chat.settings.outsideLinkPreviewsHint":
+    "Mostra una targeta de previsualització dels enllaços https externs que enviïs. Si ho desactives, només es mostraran els enllaços.",
   "chat.style.title": "Estil dels missatges",
   "chat.style.help": "Com veus els missatges, al navegador i a l’aplicació d’escriptori.",
   "chat.style.preset": "Estil",
@@ -1335,7 +1431,8 @@ export default {
   "chat.style.compactHint": "Noms només als grups. Hores quan assenyales un missatge.",
   "chat.style.locked": "L’organització defineix l’estil dels missatges.",
   "chat.style.kept": "El teu estil es conserva i torna quan puguis triar de nou.",
-  "chat.style.from": "{level, select, person {El teu propi estil.} group {Configurat per al teu grup.} department {Configurat pel teu departament.} organization {Configurat per l’organització.} deployment {Configurat per a aquest espai de treball.} other {Segueix la interfície de l’espai de treball.}}",
+  "chat.style.from":
+    "{level, select, person {El teu propi estil.} group {Configurat per al teu grup.} department {Configurat pel teu departament.} organization {Configurat per l’organització.} deployment {Configurat per a aquest espai de treball.} other {Segueix la interfície de l’espai de treball.}}",
   "chat.style.reset": "Utilitza l’estil predeterminat",
   "chat.style.preview": "Previsualització d’una conversa de grup",
   "chat.style.sampleName": "Maya Lin",
@@ -1351,7 +1448,8 @@ export default {
   "chat.style.admin.personal": "Permet que cadascú triï el seu estil",
   "chat.style.admin.personalHint": "Si es desactiva, tothom a qui s’aplica veu l’estil de dalt.",
   "chat.style.admin.personalDefault": "Activat si no ho desactives.",
-  "chat.style.admin.from": "{level, select, here {Configurat aquí.} group {Heretat d’un grup.} department {Heretat d’un departament superior.} organization {Heretat de l’organització.} deployment {Configurat per a aquest espai de treball.} other {Segueix la interfície de l’espai de treball.}}",
+  "chat.style.admin.from":
+    "{level, select, here {Configurat aquí.} group {Heretat d’un grup.} department {Heretat d’un departament superior.} organization {Heretat de l’organització.} deployment {Configurat per a aquest espai de treball.} other {Segueix la interfície de l’espai de treball.}}",
   "chat.style.admin.inherit": "Hereta",
   "chat.style.admin.inheritStyle": "Hereta l’estil dels missatges",
   "chat.style.admin.inheritPersonal": "Hereta si cadascú pot triar el seu estil",
@@ -1361,7 +1459,8 @@ export default {
   "chat.policy.linkPreviews.withGuests": "Permet previsualitzar enllaços externs en converses amb convidats",
   "chat.policy.linkPreviews.cacheMinutes": "Durada de la memòria cau de previsualitzacions (minuts, 0 la desactiva)",
   "chat.policy.linkPreviews.blockedDomains": "Dominis bloquejats per a les previsualitzacions d’enllaços",
-  "chat.policy.linkPreviews.allowedDomains": "Dominis permesos per a les previsualitzacions d’enllaços (deixa-ho en blanc per permetre tots els que no estiguin bloquejats)",
+  "chat.policy.linkPreviews.allowedDomains":
+    "Dominis permesos per a les previsualitzacions d’enllaços (deixa-ho en blanc per permetre tots els que no estiguin bloquejats)",
   "chat.policy.linkPreviews.domainsHint": "example.com, docs.partner.org",
   "chat.deleteMessage": "Suprimeix",
   "chat.linkCopied": "S’ha copiat l’enllaç",
@@ -1390,7 +1489,8 @@ export default {
   "chat.capture.screenshotName": "Captura de pantalla",
   "chat.capture.recordingName": "Enregistrament de pantalla",
   "chat.capture.problem.unsupported": "El navegador no pot capturar la pantalla aquí.",
-  "chat.capture.problem.busy": "Comprova el permís per enregistrar la pantalla a la configuració del sistema i tria una finestra oberta.",
+  "chat.capture.problem.busy":
+    "Comprova el permís per enregistrar la pantalla a la configuració del sistema i tria una finestra oberta.",
   "chat.capture.loadFailed": "No s’han pogut carregar les eines de captura. Comprova la connexió i torna-ho a provar.",
   "chat.capture.problem.failed": "No s’ha pogut fer la captura. Torna-ho a provar.",
   "chat.capture.addToMessage": "Afegeix al missatge",
@@ -1453,7 +1553,8 @@ export default {
   "chat.notice.avatarCleared": "{by} ha restaurat la portada predeterminada",
   "chat.why.notGroupOrSpace": "Només les converses de grup i els espais poden tenir una portada personalitzada.",
   "chat.why.encrypted": "Les converses xifrades no admeten portades personalitzades.",
-  "chat.why.groupManagers": "Només l’administrador del grup o els administradors de l’organització poden canviar la portada.",
+  "chat.why.groupManagers":
+    "Només l’administrador del grup o els administradors de l’organització poden canviar la portada.",
   "chat.admin.chat.settings.name": "Xat",
   "chat.app.chat.description": "Missatges directes, converses de grup i espais.",
   "chat.app.chat.name": "Xat",
@@ -1461,7 +1562,8 @@ export default {
   "chat.desk.file": "Ha compartit {name}",
   "chat.desk.files": "Compartits aquí",
   "chat.desk.headline": "{count, plural, one {# conversa té missatges nous} other {# converses tenen missatges nous}}",
-  "chat.desk.latest": "{count, plural, =0 {{name}: {text}} one {# conversa sense llegir. {name}: {text}} other {# converses sense llegir. {name}: {text}}}",
+  "chat.desk.latest":
+    "{count, plural, =0 {{name}: {text}} one {# conversa sense llegir. {name}: {text}} other {# converses sense llegir. {name}: {text}}}",
   "chat.desk.like": "Reacciona amb 👍",
   "chat.desk.liked": "👍 enviat a {name}",
   "chat.desk.lines": "Darrers missatges amb {name}",
@@ -1494,12 +1596,16 @@ export default {
   "chat.desk.show": "Missatges amb {name}",
   "chat.desk.showNew": "Missatges nous amb {name}",
   "chat.desk.unread": "sense llegir",
-  "chat.secretary.access": "{members, plural, one {# membre necessita accés} other {# membres necessiten accés}} · {files, plural, one {# fitxer} other {# fitxers}}",
-  "chat.secretary.accessUnknown": "{files, plural, one {Alguns membres no poden obrir aquest fitxer} other {L’accés a # fitxers està limitat}}",
+  "chat.secretary.access":
+    "{members, plural, one {# membre necessita accés} other {# membres necessiten accés}} · {files, plural, one {# fitxer} other {# fitxers}}",
+  "chat.secretary.accessUnknown":
+    "{files, plural, one {Alguns membres no poden obrir aquest fitxer} other {L’accés a # fitxers està limitat}}",
   "chat.secretary.shareFiles": "Comparteix fitxers",
   "chat.secretary.backToDraft": "Torna a l’esborrany",
-  "chat.secretary.shareNote": "L’accés es concedeix immediatament. La resposta es queda als esborranys fins que l’enviïs.",
-  "chat.post.restricted": "{count, plural, one {# recurs té l’accés restringit} other {# recursos tenen l’accés restringit}}",
+  "chat.secretary.shareNote":
+    "L’accés es concedeix immediatament. La resposta es queda als esborranys fins que l’enviïs.",
+  "chat.post.restricted":
+    "{count, plural, one {# recurs té l’accés restringit} other {# recursos tenen l’accés restringit}}",
   "chat.secretary.invalidPost": "L’assistent no ha pogut crear la targeta. Torna-ho a demanar.",
   "chat.widget.messages.description": "El que t’han escrit, una bafarada per persona, amb la resposta allà mateix.",
   "chat.widget.messages.label": "Xat",

@@ -6,7 +6,10 @@ import type { MailCalendarInvite } from "@open-workspace/mail-contracts";
  */
 
 function unfold(raw: string): string[] {
-  return raw.replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "").split(/\r?\n/);
+  return raw
+    .replace(/\r\n[ \t]/g, "")
+    .replace(/\n[ \t]/g, "")
+    .split(/\r?\n/);
 }
 
 function unescapeText(value: string): string {
@@ -26,8 +29,14 @@ export function parseCalendarInvite(raw: string): MailCalendarInvite | undefined
   let organizer: string | undefined;
 
   for (const line of lines) {
-    if (line === "BEGIN:VEVENT") { inEvent = true; continue; }
-    if (line === "END:VEVENT") { inEvent = false; continue; }
+    if (line === "BEGIN:VEVENT") {
+      inEvent = true;
+      continue;
+    }
+    if (line === "END:VEVENT") {
+      inEvent = false;
+      continue;
+    }
     const colon = line.indexOf(":");
     if (colon < 0) continue;
     const key = line.slice(0, colon).split(";")[0].trim().toUpperCase();
@@ -39,7 +48,11 @@ export function parseCalendarInvite(raw: string): MailCalendarInvite | undefined
     else if (key === "DTSTART" && !start) start = value;
     else if (key === "DTEND" && !end) end = value;
     else if (key === "LOCATION" && !location) location = unescapeText(value);
-    else if (key === "ORGANIZER" && !organizer) organizer = value.replace(/^mailto:/i, "").trim().toLowerCase();
+    else if (key === "ORGANIZER" && !organizer)
+      organizer = value
+        .replace(/^mailto:/i, "")
+        .trim()
+        .toLowerCase();
   }
   if (!uid && !summary) return undefined;
   return {

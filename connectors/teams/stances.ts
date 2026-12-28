@@ -2,16 +2,14 @@ import {
   decodePlatformStanceValue,
   PLATFORM_STANCE_BUTTONS,
   platformStanceFooter,
-  type PlatformStanceAction,
-  type PlatformStanceProposalPrompt,
 } from "@open-workspace/core/chat-platform";
+import type { PlatformStanceAction, PlatformStanceProposalPrompt } from "@open-workspace/core/chat-platform";
 
 /*
  * BP90 — Microsoft Teams Adaptive Card (`Action.Submit`) 4-stance builder & callback parser (Z.17 E.15).
  */
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
 export function buildTeamsStanceAdaptiveCard(prompt: PlatformStanceProposalPrompt): Record<string, unknown> {
@@ -48,9 +46,9 @@ export function buildTeamsStanceAdaptiveCard(prompt: PlatformStanceProposalPromp
 export function parseTeamsStanceAction(payload: unknown): PlatformStanceAction | undefined {
   if (!isRecord(payload)) return undefined;
   const value = isRecord(payload.value)
-    ? (isRecord(payload.value.action) && isRecord(payload.value.action.data)
+    ? isRecord(payload.value.action) && isRecord(payload.value.action.data)
       ? payload.value.action.data
-      : payload.value)
+      : payload.value
     : undefined;
   if (!value) return undefined;
 
@@ -64,19 +62,16 @@ export function parseTeamsStanceAction(payload: unknown): PlatformStanceAction |
   const tenant = isRecord(channelData?.tenant) ? channelData.tenant : undefined;
 
   const userId =
-    (nonEmpty(from?.aadObjectId) ? from.aadObjectId : undefined) ??
-    (nonEmpty(from?.id) ? from.id : undefined);
+    (nonEmpty(from?.aadObjectId) ? from.aadObjectId : undefined) ?? (nonEmpty(from?.id) ? from.id : undefined);
   const convId = nonEmpty(conversation?.id) ? conversation.id : undefined;
   const installation =
-    (nonEmpty(recipient?.id) ? recipient.id : undefined) ??
-    (nonEmpty(tenant?.id) ? tenant.id : undefined);
+    (nonEmpty(recipient?.id) ? recipient.id : undefined) ?? (nonEmpty(tenant?.id) ? tenant.id : undefined);
   const workspace =
     (nonEmpty(tenant?.id) ? tenant.id : undefined) ??
     (nonEmpty(conversation?.tenantId) ? conversation.tenantId : undefined) ??
     installation;
   const messageId =
-    (nonEmpty(payload.replyToId) ? payload.replyToId : undefined) ??
-    (nonEmpty(payload.id) ? payload.id : undefined);
+    (nonEmpty(payload.replyToId) ? payload.replyToId : undefined) ?? (nonEmpty(payload.id) ? payload.id : undefined);
 
   if (!userId || !convId || !installation || !workspace || !messageId) return undefined;
 
@@ -93,8 +88,7 @@ export function parseTeamsStanceAction(payload: unknown): PlatformStanceAction |
     decoded.conditionText ??
     (decoded.stance === "agree_with_conditions" ? "Condition to be added in thread" : undefined);
   const questionText =
-    decoded.questionText ??
-    (decoded.stance === "question" ? "Question to be added in thread" : undefined);
+    decoded.questionText ?? (decoded.stance === "question" ? "Question to be added in thread" : undefined);
 
   return {
     installation,

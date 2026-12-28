@@ -6,7 +6,8 @@ export default {
   "mail.access.appPasswords.disabledNote": "چون دسترسی خارجی IMAP و POP غیرفعال است، نمی‌توانید گذرواژهٔ برنامه بسازید.",
   "mail.access.appPasswords.empty": "هنوز گذرواژه‌ای برای برنامه‌ها ایجاد نشده است.",
   "mail.access.appPasswords.heading": "گذرواژه‌های برنامه",
-  "mail.access.appPasswords.help": "برای Apple Mail، Thunderbird یا برنامهٔ ایمیل خارجی دیگری گذرواژه‌ای اختصاصی بسازید. گذرواژه فقط یک بار نمایش داده می‌شود.",
+  "mail.access.appPasswords.help":
+    "برای Apple Mail، Thunderbird یا برنامهٔ ایمیل خارجی دیگری گذرواژه‌ای اختصاصی بسازید. گذرواژه فقط یک بار نمایش داده می‌شود.",
   "mail.access.appPasswords.nameLabel": "برچسب کلاینت یا دستگاه",
   "mail.access.appPasswords.namePlaceholder": "MacBook Mail، Thunderbird…",
   "mail.access.appPasswords.prefix": "پیشوند: {prefix}",
@@ -14,7 +15,8 @@ export default {
   "mail.access.appPasswords.secretBanner": "همین حالا این گذرواژهٔ برنامه را کپی کنید. دوباره نمایش داده نمی‌شود.",
   "mail.access.disabled": "مدیر غیرفعال کرده است",
   "mail.access.enabled": "مجاز",
-  "mail.access.help": "اطلاعات اتصال برنامه‌های ایمیل خارجی برای دسترسی به {mailbox}. اگر احراز هویت دومرحله‌ای فعال است، از گذرواژهٔ برنامه استفاده کنید.",
+  "mail.access.help":
+    "اطلاعات اتصال برنامه‌های ایمیل خارجی برای دسترسی به {mailbox}. اگر احراز هویت دومرحله‌ای فعال است، از گذرواژهٔ برنامه استفاده کنید.",
   "mail.access.hostNotSet": "روی سرور ایمیل تنظیم شده است",
   "mail.access.imapDisabledNote": "مدیر سازمانتان دسترسی خارجی IMAP را غیرفعال کرده است.",
   "mail.access.imapHeading": "IMAP (ایمیل ورودی)",
@@ -29,7 +31,8 @@ export default {
   "mail.add.close": "بستن",
   "mail.add.delegated": "صندوق پستی واگذارشده به شما در Gmail",
   "mail.add.delegatedAddress": "صندوق پستی واگذارشده",
-  "mail.add.delegatedHint": "Gmail بررسی می‌کند که مالک صندوق پستی را به شما واگذار کرده و شما پذیرفته‌اید. می‌توانید در چارچوب مجوزهای نمایندگان در Gmail پیام‌ها را بخوانید، بفرستید و حذف کنید. در پیام‌هایی که می‌فرستید شما به‌عنوان فرستنده نمایش داده می‌شوید.",
+  "mail.add.delegatedHint":
+    "Gmail بررسی می‌کند که مالک صندوق پستی را به شما واگذار کرده و شما پذیرفته‌اید. می‌توانید در چارچوب مجوزهای نمایندگان در Gmail پیام‌ها را بخوانید، بفرستید و حذف کنید. در پیام‌هایی که می‌فرستید شما به‌عنوان فرستنده نمایش داده می‌شوید.",
   "mail.add.detectedProvider": "{provider} شناسایی شد",
   "mail.add.finding": "در حال جستجوی صندوق‌های پستی مشترک…",
   "mail.add.found": "صندوق‌های پستی مشترکی که می‌توانید باز کنید",
@@ -45,11 +48,13 @@ export default {
   "mail.add.name": "نام",
   "mail.add.none": "هیچ‌کدام (فقط این دستگاه)",
   "mail.add.notOffered": "سازمانتان این گزینه را ارائه نمی‌دهد.",
-  "mail.add.oauthHint": "در صفحهٔ ورود سازمانتان وارد می‌شوید. فضای کاری اطلاعات ورود را رمزگذاری کرده و نگه می‌دارد و هرگز به گذرواژهٔ شما دسترسی ندارد.",
+  "mail.add.oauthHint":
+    "در صفحهٔ ورود سازمانتان وارد می‌شوید. فضای کاری اطلاعات ورود را رمزگذاری کرده و نگه می‌دارد و هرگز به گذرواژهٔ شما دسترسی ندارد.",
   "mail.add.open": "باز کردن",
   "mail.add.opened": "در منوی شما",
   "mail.add.password": "گذرواژهٔ برنامه",
-  "mail.add.passwordHint": "از گذرواژهٔ برنامه‌ای که سرویس ایمیل شما ساخته است استفاده کنید. گذرواژه به‌صورت رمزگذاری‌شده در سرور ذخیره می‌شود و دیگر نمایش داده نخواهد شد.",
+  "mail.add.passwordHint":
+    "از گذرواژهٔ برنامه‌ای که سرویس ایمیل شما ساخته است استفاده کنید. گذرواژه به‌صورت رمزگذاری‌شده در سرور ذخیره می‌شود و دیگر نمایش داده نخواهد شد.",
   "mail.add.port": "درگاه",
   "mail.add.presets": "ارائه‌دهندگان رایج ایمیل",
   "mail.add.reconnect": "اتصال مجدد",
@@ -68,26 +73,31 @@ export default {
   "mail.add.user": "نام کاربری",
   "mail.admin.access.allowImap": "اجازه به کلاینت‌های بیرونی IMAP",
   "mail.admin.access.allowPop": "اجازه به کلاینت‌های بیرونی POP3",
-  "mail.admin.access.hint": "تعیین کنید اعضای سازمان می‌توانند کلاینت‌های ایمیل بیرونی را از طریق IMAP یا POP3 متصل کنند یا خیر.",
-  "mail.admin.access.ports": "درگاه‌های پیش‌فرض: IMAP {imapPort} (TLS)، POP3 {popPort} (TLS)، SMTP {smtpPort} (STARTTLS).",
+  "mail.admin.access.hint":
+    "تعیین کنید اعضای سازمان می‌توانند کلاینت‌های ایمیل بیرونی را از طریق IMAP یا POP3 متصل کنند یا خیر.",
+  "mail.admin.access.ports":
+    "درگاه‌های پیش‌فرض: IMAP {imapPort} (TLS)، POP3 {popPort} (TLS)، SMTP {smtpPort} (STARTTLS).",
   "mail.admin.access.title": "دسترسی POP و IMAP",
   "mail.admin.accounts": "{count, number} حساب",
   "mail.admin.add": "افزودن",
   "mail.admin.addMember": "افزودن عضو با مجوز خواندن",
   "mail.admin.address": "نشانی",
-  "mail.admin.addressHint": "نشانی اتصال سرور فضای کاری به سرور ایمیل. اطلاعات ورود در سرور نگهداری می‌شود و هرگز نمایش داده نمی‌شود.",
+  "mail.admin.addressHint":
+    "نشانی اتصال سرور فضای کاری به سرور ایمیل. اطلاعات ورود در سرور نگهداری می‌شود و هرگز نمایش داده نمی‌شود.",
   "mail.admin.advanced": "راهنمای اتصال و آزمایش محلی",
   "mail.admin.aliases.add": "افزودن نام مستعار",
   "mail.admin.aliases.added": "نام مستعار اضافه شد.",
   "mail.admin.aliases.alias": "نشانی مستعار",
-  "mail.admin.aliases.hint": "نشانی‌های اضافی دامنهٔ شما که پیام‌ها را مستقیم به صندوق پستی اصلی یکی از اعضا تحویل می‌دهند.",
+  "mail.admin.aliases.hint":
+    "نشانی‌های اضافی دامنهٔ شما که پیام‌ها را مستقیم به صندوق پستی اصلی یکی از اعضا تحویل می‌دهند.",
   "mail.admin.aliases.remove": "حذف",
   "mail.admin.aliases.removed": "نام مستعار حذف شد.",
   "mail.admin.aliases.target": "صندوق پستی مقصد",
   "mail.admin.aliases.title": "نام‌های مستعار صندوق پستی",
   "mail.admin.allDepartments": "همهٔ بخش‌های قابل مشاهده",
   "mail.admin.alreadyMember": "این فرد قبلاً عضو صندوق پستی شده است. مجوزهای او را در فهرست اعضا ویرایش کنید.",
-  "mail.admin.appleGuide": "هر دو مورد {imap} و {smtp} را مجاز کنید. در «ایمیل»، «سرویس ایمیل دیگر (IMAP)» و سپس iCloud Mail را انتخاب و گذرواژهٔ مخصوص برنامه را وارد کنید.",
+  "mail.admin.appleGuide":
+    "هر دو مورد {imap} و {smtp} را مجاز کنید. در «ایمیل»، «سرویس ایمیل دیگر (IMAP)» و سپس iCloud Mail را انتخاب و گذرواژهٔ مخصوص برنامه را وارد کنید.",
   "mail.admin.askForDomain": "از سرپرست دامنه‌ها بخواهید دامنه را اضافه کند و رکورد TXT را در اختیارتان بگذارد.",
   "mail.admin.check.domains": "فقط دامنهٔ نمایشی",
   "mail.admin.check.outside": "ایمیل به دامنه‌های دیگر رد شد",
@@ -100,11 +110,13 @@ export default {
   "mail.admin.chooseSender": "انتخاب حساب سرویس",
   "mail.admin.connect": "اتصال سرور ایمیل موجود",
   "mail.admin.connected": "متصل",
-  "mail.admin.connected.hint": "صندوق‌های پستی اعضا در Gmail، Microsoft 365 یا سرورهای قابل دسترسی از طریق IMAP و SMTP. برنامه‌های سازمان و سرورهای مجاز را در زیر تنظیم کنید.",
+  "mail.admin.connected.hint":
+    "صندوق‌های پستی اعضا در Gmail، Microsoft 365 یا سرورهای قابل دسترسی از طریق IMAP و SMTP. برنامه‌های سازمان و سرورهای مجاز را در زیر تنظیم کنید.",
   "mail.admin.connected.title": "صندوق‌های پستی متصل‌شده توسط اعضا",
   "mail.admin.connectedMailboxes": "صندوق‌های پستی متصل",
   "mail.admin.connectHint": "نمونه‌ای که سازمان از قبل اجرا می‌کند و از طریق HTTPS در دسترس است.",
-  "mail.admin.connectHow": "در تنظیمات زیر، «سرور ایمیل» را روی «متصل» بگذارید و نشانی، سرپرست و کلید محرمانهٔ آن را وارد کنید.",
+  "mail.admin.connectHow":
+    "در تنظیمات زیر، «سرور ایمیل» را روی «متصل» بگذارید و نشانی، سرپرست و کلید محرمانهٔ آن را وارد کنید.",
   "mail.admin.createMailbox": "ایجاد و اختصاص صندوق پستی",
   "mail.admin.createShared": "ایجاد صندوق پستی مشترک",
   "mail.admin.deliverability.checking": "در حال بررسی DNS…",
@@ -127,9 +139,11 @@ export default {
   "mail.admin.deliverability.mailHostPlaceholder": "mail.example.com",
   "mail.admin.deliverability.outboundIp": "نشانی IP خروجی (اختیاری)",
   "mail.admin.deliverability.outboundIpPlaceholder": "198.51.101.25",
-  "mail.admin.deliverability.preflightNote": "در DNS باید {count, number} مورد بررسی شود. تحویل پیام را در صندوق ورودی گیرنده تأیید کنید.",
+  "mail.admin.deliverability.preflightNote":
+    "در DNS باید {count, number} مورد بررسی شود. تحویل پیام را در صندوق ورودی گیرنده تأیید کنید.",
   "mail.admin.deliverability.recommended": "پیشنهادی",
-  "mail.admin.deliverability.recordsHint": "این رکوردها را در تنظیمات ارائه‌دهندهٔ DNS کپی و جای‌گذاری کنید و پس از انتشار کامل تغییرات، بررسی زندهٔ DNS را اجرا کنید.",
+  "mail.admin.deliverability.recordsHint":
+    "این رکوردها را در تنظیمات ارائه‌دهندهٔ DNS کپی و جای‌گذاری کنید و پس از انتشار کامل تغییرات، بررسی زندهٔ DNS را اجرا کنید.",
   "mail.admin.deliverability.recordsTable": "رکوردهای DNS مورد انتظار",
   "mail.admin.deliverability.recordsTitle": "رکوردهای DNS برای انتشار",
   "mail.admin.deliverability.refreshRecords": "نمایش رکوردهای مورد انتظار",
@@ -144,7 +158,8 @@ export default {
   "mail.admin.deliverability.status.warn": "هشدار",
   "mail.admin.deliverability.testFrom": "نشانی فرستنده (اختیاری)",
   "mail.admin.deliverability.testFromPlaceholder": "no-reply@example.com",
-  "mail.admin.deliverability.testSendHint": "برای تأیید تحویل و بررسی سرآیندهای احراز هویت، یک پیام عیب‌یابی از طریق سرور ایمیل یا دروازهٔ خروجی بفرستید.",
+  "mail.admin.deliverability.testSendHint":
+    "برای تأیید تحویل و بررسی سرآیندهای احراز هویت، یک پیام عیب‌یابی از طریق سرور ایمیل یا دروازهٔ خروجی بفرستید.",
   "mail.admin.deliverability.testSendTitle": "ارسال آزمایشی برای عیب‌یابی",
   "mail.admin.deliverability.testTo": "نشانی گیرنده",
   "mail.admin.deliverability.testToPlaceholder": "verify@example.com",
@@ -154,8 +169,10 @@ export default {
   "mail.admin.delivery.before": "ارسال تا تاریخ",
   "mail.admin.delivery.find": "جستجو",
   "mail.admin.delivery.from": "فرستنده",
-  "mail.admin.delivery.hint": "نتیجهٔ تحویل پیام‌های ارسالی از سرور سازمان را برای هر گیرنده ببینید. جستجوها در گزارش ممیزی ثبت می‌شوند و موضوع یا متن پیام ذخیره نمی‌شود.",
-  "mail.admin.delivery.kept": "سوابق تحویل برای {days} روز نگهداری می‌شوند (در پایین mail.delivery.retentionDays را ببینید).",
+  "mail.admin.delivery.hint":
+    "نتیجهٔ تحویل پیام‌های ارسالی از سرور سازمان را برای هر گیرنده ببینید. جستجوها در گزارش ممیزی ثبت می‌شوند و موضوع یا متن پیام ذخیره نمی‌شود.",
+  "mail.admin.delivery.kept":
+    "سوابق تحویل برای {days} روز نگهداری می‌شوند (در پایین mail.delivery.retentionDays را ببینید).",
   "mail.admin.delivery.messageId": "Message-ID",
   "mail.admin.delivery.nothing": "پیام ارسال‌شدهٔ منطبق یافت نشد.",
   "mail.admin.delivery.reason": "پاسخ سرور",
@@ -167,12 +184,14 @@ export default {
   "mail.admin.delivery.updated": "آخرین تغییر",
   "mail.admin.department": "فیلتر بر اساس بخش",
   "mail.admin.domainAdd": "دامنه را در «حساب › دامنه‌ها» اضافه و رکورد TXT را کپی کنید.",
-  "mail.admin.domainRoute": "دامنهٔ تأییدشده را به سرور ایمیل اضافه و دستورالعمل MX آن را دنبال کنید. تأیید مالکیت به‌تنهایی مسیریابی ایمیل را تنظیم نمی‌کند.",
+  "mail.admin.domainRoute":
+    "دامنهٔ تأییدشده را به سرور ایمیل اضافه و دستورالعمل MX آن را دنبال کنید. تأیید مالکیت به‌تنهایی مسیریابی ایمیل را تنظیم نمی‌کند.",
   "mail.admin.domains": "دامنه‌ها",
   "mail.admin.domainsHint": "دامنه‌های ایمیلی که سرور میزبانی می‌کند.",
   "mail.admin.domainUnverified": "تأییدنشده",
   "mail.admin.domainVerified": "تأییدشده",
-  "mail.admin.domainVerify": "این رکورد TXT را نزد ارائه‌دهندهٔ DNS منتشر کنید. وقتی رکورد نمایان شد، به «دامنه‌ها» برگردید و دامنه را تأیید کنید.",
+  "mail.admin.domainVerify":
+    "این رکورد TXT را نزد ارائه‌دهندهٔ DNS منتشر کنید. وقتی رکورد نمایان شد، به «دامنه‌ها» برگردید و دامنه را تأیید کنید.",
   "mail.admin.endAll": "پایان اتصال‌های {name}",
   "mail.admin.external.allow": "مجاز کردن حساب‌های ایمیل خارجی",
   "mail.admin.external.lastSynced": "آخرین همگام‌سازی",
@@ -201,12 +220,15 @@ export default {
   "mail.admin.gateway.title": "دروازهٔ ایمیل خروجی",
   "mail.admin.gateway.user": "نام کاربری (اختیاری)",
   "mail.admin.give": "اختصاص صندوق پستی",
-  "mail.admin.googleGuide": "کلاینت OAuth Google را تنظیم و نشانی فراخوانی برگشتی زیر را ثبت کنید. سپس اعضا می‌توانند با Google وارد شوند.",
+  "mail.admin.googleGuide":
+    "کلاینت OAuth Google را تنظیم و نشانی فراخوانی برگشتی زیر را ثبت کنید. سپس اعضا می‌توانند با Google وارد شوند.",
   "mail.admin.imapServers": "سرورهای مجاز IMAP و SMTP: {servers}",
   "mail.admin.imapSettings": "iCloud و سایر حساب‌های IMAP",
-  "mail.admin.importScopes": "برای وارد کردن ایمیل‌های قدیمی، در برنامهٔ Google به {google} یا در Microsoft Entra به مجوز تفویض‌شدهٔ {microsoft} همراه با دسترسی آفلاین اجازه دهید.",
+  "mail.admin.importScopes":
+    "برای وارد کردن ایمیل‌های قدیمی، در برنامهٔ Google به {google} یا در Microsoft Entra به مجوز تفویض‌شدهٔ {microsoft} همراه با دسترسی آفلاین اجازه دهید.",
   "mail.admin.incomplete": "پیکربندی ناقص",
-  "mail.admin.lead": "سرور ایمیل سازمان از سرویس داخلی ایمیل Open Workspace استفاده می‌کند که تنها از طریق سرور فضای کاری در دسترس است.",
+  "mail.admin.lead":
+    "سرور ایمیل سازمان از سرویس داخلی ایمیل Open Workspace استفاده می‌کند که تنها از طریق سرور فضای کاری در دسترس است.",
   "mail.admin.loading": "در حال بارگیری…",
   "mail.admin.mail.settings.name": "ایمیل",
   "mail.admin.mailbox": "صندوق پستی",
@@ -214,7 +236,8 @@ export default {
   "mail.admin.manage": "مدیریت",
   "mail.admin.manageDomains": "مدیریت دامنه‌های شرکت",
   "mail.admin.membersOf": "اعضای {address}",
-  "mail.admin.microsoftGuide": "برنامهٔ Microsoft، مستأجر و نشانی فراخوانی برگشتی را تنظیم کنید. سپس اعضا اجازهٔ دسترسی به صندوق پستی خود را می‌دهند.",
+  "mail.admin.microsoftGuide":
+    "برنامهٔ Microsoft، مستأجر و نشانی فراخوانی برگشتی را تنظیم کنید. سپس اعضا اجازهٔ دسترسی به صندوق پستی خود را می‌دهند.",
   "mail.admin.needProvider": "پیش از اتصال صندوق پستی، ارائه‌دهنده‌ای را فعال و تنظیمات آن را در زیر تکمیل کنید.",
   "mail.admin.nextPage": "صفحه بعد",
   "mail.admin.noImapServers": "هنوز هیچ سرور IMAP یا SMTP مجاز نشده است.",
@@ -223,14 +246,16 @@ export default {
   "mail.admin.none": "هیچ‌کدام",
   "mail.admin.notAnswering": "پاسخ نمی‌دهد",
   "mail.admin.notConfigured": "پیکربندی نشده",
-  "mail.admin.notOffered": "ایمیل با میزبانی شخصی در این استقرار ارائه نمی‌شود. سرپرستان می‌توانند آن را با WORKSPACE_MAIL_SELF_HOSTED فعال کنند.",
+  "mail.admin.notOffered":
+    "ایمیل با میزبانی شخصی در این استقرار ارائه نمی‌شود. سرپرستان می‌توانند آن را با WORKSPACE_MAIL_SELF_HOSTED فعال کنند.",
   "mail.admin.notOfferedYet": "ارائه نمی‌شود",
   "mail.admin.offered": "ارائه می‌شود",
   "mail.admin.openAdd": "اتصال صندوق پستی من در «ایمیل»",
   "mail.admin.openWebMail": "باز کردن در ایمیل تحت وب",
   "mail.admin.passed": "موفق",
   "mail.admin.people": "صندوق‌های پستی اعضا",
-  "mail.admin.peopleHint": "ببینید هر صندوق پستی روی سرور ایمیل به چه کسی اختصاص دارد. هر عضو صندوق خود را در ایمیل تحت وب باز می‌کند و از آنجا به صندوق‌های مشترک دسترسی دارد.",
+  "mail.admin.peopleHint":
+    "ببینید هر صندوق پستی روی سرور ایمیل به چه کسی اختصاص دارد. هر عضو صندوق خود را در ایمیل تحت وب باز می‌کند و از آنجا به صندوق‌های مشترک دسترسی دارد.",
   "mail.admin.person": "شخص",
   "mail.admin.previousPage": "صفحه قبل",
   "mail.admin.production": "راه‌اندازی نمونهٔ عملیاتی",
@@ -252,7 +277,8 @@ export default {
   "mail.admin.requiresServer": "برای مدیریت صندوق‌های پستی سازمان، یک سرور ایمیل فعال را متصل کنید.",
   "mail.admin.retain": "نگهداری صندوق پستی",
   "mail.admin.retainedDone": "جانشین می‌تواند از منوی صندوق پستی خود، صندوق نگهداری‌شده را باز کند.",
-  "mail.admin.retainHelp": "عضویت فردی را که سازمان را ترک می‌کند معلق کنید، ورود مستقیم به صندوق پستی او را غیرفعال کنید، صندوق را برای نگهداری علامت بزنید و به جانشینش دسترسی فقط‌خواندنی بدهید.",
+  "mail.admin.retainHelp":
+    "عضویت فردی را که سازمان را ترک می‌کند معلق کنید، ورود مستقیم به صندوق پستی او را غیرفعال کنید، صندوق را برای نگهداری علامت بزنید و به جانشینش دسترسی فقط‌خواندنی بدهید.",
   "mail.admin.right.manage": "{name} می‌تواند اعضای این صندوق پستی را مدیریت کند",
   "mail.admin.right.read": "{name} می‌تواند ایمیل‌های این صندوق را بخواند",
   "mail.admin.right.sendAs": "{name} می‌تواند از این نشانی ایمیل بفرستد",
@@ -271,7 +297,8 @@ export default {
   "mail.admin.rules.dir.outbound": "خروجی",
   "mail.admin.rules.direction": "جهت",
   "mail.admin.rules.domainPlaceholder": "example.com",
-  "mail.admin.rules.hint": "قواعد پیش از تحویل ایمیل ورودی یا ارسال ایمیل خروجی خودکار بررسی می‌شوند تا پیام‌های منطبق رد، قرنطینه، مسیریابی یا برچسب‌گذاری شوند.",
+  "mail.admin.rules.hint":
+    "قواعد پیش از تحویل ایمیل ورودی یا ارسال ایمیل خروجی خودکار بررسی می‌شوند تا پیام‌های منطبق رد، قرنطینه، مسیریابی یا برچسب‌گذاری شوند.",
   "mail.admin.rules.match": "شرایط تطبیق",
   "mail.admin.rules.name": "نام قاعده",
   "mail.admin.rules.senderDomain": "دامنهٔ فرستنده",
@@ -287,8 +314,10 @@ export default {
   "mail.admin.security.action.reject": "رد پیام",
   "mail.admin.security.action.spam": "تحویل به پوشهٔ هرزنامه",
   "mail.admin.security.blockExecutables": "مسدودسازی پیوست‌های اجرایی (.exe، .bat، .vbs)",
-  "mail.admin.security.hint": "فیلتر هرزنامه، مسدودسازی پیوست‌های آلوده، محدودیت اندازهٔ پیوست‌ها (پیش‌فرض ۲۵ مگابایت برای ارسال و ۵۰ مگابایت برای دریافت) و اطلاعیهٔ حقوقی الزامی در انتهای هر پیام خروجی را تنظیم کنید.",
-  "mail.admin.security.legalHint": "سرور آن را خودکار به انتهای پیام‌های خروجی در قالب متن ساده و HTML می‌افزاید. فرستندگان نمی‌توانند آن را حذف کنند.",
+  "mail.admin.security.hint":
+    "فیلتر هرزنامه، مسدودسازی پیوست‌های آلوده، محدودیت اندازهٔ پیوست‌ها (پیش‌فرض ۲۵ مگابایت برای ارسال و ۵۰ مگابایت برای دریافت) و اطلاعیهٔ حقوقی الزامی در انتهای هر پیام خروجی را تنظیم کنید.",
+  "mail.admin.security.legalHint":
+    "سرور آن را خودکار به انتهای پیام‌های خروجی در قالب متن ساده و HTML می‌افزاید. فرستندگان نمی‌توانند آن را حذف کنند.",
   "mail.admin.security.legalPlaceholder": "اطلاعیهٔ محرمانگی افزوده‌شده به انتهای تمام ایمیل‌های خروجی…",
   "mail.admin.security.legalSignature": "اطلاعیهٔ حقوقی الزامی",
   "mail.admin.security.maxInboundMb": "حداکثر اندازهٔ پیوست‌های ورودی (مگابایت)",
@@ -303,7 +332,8 @@ export default {
   "mail.admin.senderAccount": "حساب سرویس",
   "mail.admin.senderAddress": "نشانی ارسال اختصاصی",
   "mail.admin.senders": "نشانی‌های ارسال سازمان",
-  "mail.admin.sendersHint": "صندوق پستی اختصاصی روی این سرور انتخاب کنید. حساب سرویس پس از تأیید بازبین گردش کار می‌تواند ایمیل جدید بفرستد.",
+  "mail.admin.sendersHint":
+    "صندوق پستی اختصاصی روی این سرور انتخاب کنید. حساب سرویس پس از تأیید بازبین گردش کار می‌تواند ایمیل جدید بفرستد.",
   "mail.admin.server": "وضعیت",
   "mail.admin.serverHint": "نشان می‌دهد سازمان سرور ایمیل دارد یا خیر و آیا اکنون پاسخ می‌دهد.",
   "mail.admin.settings": "تنظیمات",
@@ -312,34 +342,44 @@ export default {
   "mail.admin.setupServer": "سرویس میزبان صندوق‌های پستی سازمانتان را تنظیم کنید.",
   "mail.admin.shared": "صندوق‌های پستی مشترک",
   "mail.admin.sharedAddress": "نشانی",
-  "mail.admin.sharedHint": "اعضا صندوق‌هایی مانند support@ را با حساب خود باز می‌کنند. مجوزهای خواندن، ارسال از این نشانی و مدیریت اعضا جداگانه داده می‌شوند.",
+  "mail.admin.sharedHint":
+    "اعضا صندوق‌هایی مانند support@ را با حساب خود باز می‌کنند. مجوزهای خواندن، ارسال از این نشانی و مدیریت اعضا جداگانه داده می‌شوند.",
   "mail.admin.sharedName": "نام",
   "mail.admin.startTest": "شروع آزمایش محلی",
-  "mail.admin.startTestHint": "ایمیل دامنهٔ نمایشی openworkspace.test را روی این دستگاه با Alice و Bob آزمایش کنید. چیزی به اینترنت فرستاده نمی‌شود.",
-  "mail.admin.startTestThen": "فرمان را در پایانهٔ دستگاهی که فضای کاری روی آن اجرا می‌شود اجرا کنید، سپس فضای کاری را دوباره راه‌اندازی کنید. در اجرای مجدد، حساب‌ها و ایمیل‌های موجود حفظ می‌شوند.",
+  "mail.admin.startTestHint":
+    "ایمیل دامنهٔ نمایشی openworkspace.test را روی این دستگاه با Alice و Bob آزمایش کنید. چیزی به اینترنت فرستاده نمی‌شود.",
+  "mail.admin.startTestThen":
+    "فرمان را در پایانهٔ دستگاهی که فضای کاری روی آن اجرا می‌شود اجرا کنید، سپس فضای کاری را دوباره راه‌اندازی کنید. در اجرای مجدد، حساب‌ها و ایمیل‌های موجود حفظ می‌شوند.",
   "mail.admin.state": "وضعیت",
   "mail.admin.successorMailbox": "صندوق پستی جانشین",
   "mail.admin.tabs.delivery": "تحویل",
   "mail.admin.tabs.deliveryHelp": "گزارش‌های تحویل و پیکربندی دامنهٔ فرستنده را بررسی کنید.",
   "mail.admin.tabs.domains": "دامنه‌ها",
-  "mail.admin.tabs.domainsHelp": "مالکیت دامنه را تأیید کنید، سپس بررسی کنید که سرور ایمیل برای آن دامنه ایمیل می‌پذیرد یا خیر.",
+  "mail.admin.tabs.domainsHelp":
+    "مالکیت دامنه را تأیید کنید، سپس بررسی کنید که سرور ایمیل برای آن دامنه ایمیل می‌پذیرد یا خیر.",
   "mail.admin.tabs.external": "سرویس‌های ایمیل",
-  "mail.admin.tabs.externalHelp": "ارائه‌دهندگانی را که اعضا می‌توانند متصل کنند انتخاب کنید. هر عضو در «ایمیل» به صندوق پستی خود وارد می‌شود.",
+  "mail.admin.tabs.externalHelp":
+    "ارائه‌دهندگانی را که اعضا می‌توانند متصل کنند انتخاب کنید. هر عضو در «ایمیل» به صندوق پستی خود وارد می‌شود.",
   "mail.admin.tabs.mailboxes": "صندوق‌های پستی",
-  "mail.admin.tabs.mailboxesHelp": "برای اختصاص صندوق پستی، مدیریت نشانی‌های مشترک یا واگذاری ایمیل‌ها، عضوی را پیدا کنید.",
+  "mail.admin.tabs.mailboxesHelp":
+    "برای اختصاص صندوق پستی، مدیریت نشانی‌های مشترک یا واگذاری ایمیل‌ها، عضوی را پیدا کنید.",
   "mail.admin.tabs.migration": "انتقال",
-  "mail.admin.tabs.migrationHelp": "پیام‌های قدیمی را در صندوق‌های پستی سازمان کپی کنید. اتصال حساب شخصی جداگانه انجام می‌شود.",
+  "mail.admin.tabs.migrationHelp":
+    "پیام‌های قدیمی را در صندوق‌های پستی سازمان کپی کنید. اتصال حساب شخصی جداگانه انجام می‌شود.",
   "mail.admin.tabs.overview": "راه‌اندازی",
-  "mail.admin.tabs.overviewHelp": "شیوهٔ دریافت ایمیل را انتخاب کنید. از دامنهٔ خود برای صندوق‌های پستی سازمان استفاده کنید یا به اعضا اجازه دهید حساب‌های موجودشان را متصل کنند.",
+  "mail.admin.tabs.overviewHelp":
+    "شیوهٔ دریافت ایمیل را انتخاب کنید. از دامنهٔ خود برای صندوق‌های پستی سازمان استفاده کنید یا به اعضا اجازه دهید حساب‌های موجودشان را متصل کنند.",
   "mail.admin.tabs.rules": "مسیریابی و امنیت",
   "mail.admin.tabs.rulesHelp": "قواعد تحویل، کلاینت‌های مجاز و خط‌مشی‌های فیلتر و دروازهٔ ایمیل سازمان را تعیین کنید.",
   "mail.admin.tabs.server": "سرور ایمیل",
-  "mail.admin.tabs.serverHelp": "یک سرویس ایمیل انتخاب و اتصال آن را پیکربندی کنید. برای آزمایش به «راه‌اندازی» برگردید.",
+  "mail.admin.tabs.serverHelp":
+    "یک سرویس ایمیل انتخاب و اتصال آن را پیکربندی کنید. برای آزمایش به «راه‌اندازی» برگردید.",
   "mail.admin.takeAway": "لغو تخصیص",
   "mail.admin.test": "آزمایش اتصال",
   "mail.admin.testing": "در حال آزمایش…",
   "mail.admin.testMailboxes": "صندوق‌های پستی آزمایشی",
-  "mail.admin.testMailboxesHint": "صندوق‌های پستی نمایشی به سرپرستان فضای کاری متصل‌اند. ابتدا صندوق ورودی Alice باز می‌شود.",
+  "mail.admin.testMailboxesHint":
+    "صندوق‌های پستی نمایشی به سرپرستان فضای کاری متصل‌اند. ابتدا صندوق ورودی Alice باز می‌شود.",
   "mail.admin.testResults": "نتایج آزمایش اتصال",
   "mail.admin.thisMachine": "فقط روی این دستگاه.",
   "mail.admin.title": "ایمیل",
@@ -413,10 +453,12 @@ export default {
   "mail.ai.tone.direct": "صریح",
   "mail.ai.tone.friendly": "دوستانه",
   "mail.ai.tone.professional": "حرفه‌ای",
-  "mail.ai.unavailable": "دستیار هوش مصنوعی ایمیل در دسترس نیست. مدیر می‌تواند آن را در مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی فعال کند.",
+  "mail.ai.unavailable":
+    "دستیار هوش مصنوعی ایمیل در دسترس نیست. مدیر می‌تواند آن را در مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی فعال کند.",
   "mail.aiDisclosure.containsAi": "حاوی محتوای تولیدشده با هوش مصنوعی",
   "mail.aiDisclosure.sentByAi": "تولیدشده با هوش مصنوعی و ارسال‌شده توسط دستیار هوش مصنوعی",
-  "mail.aliases.help": "پیام‌های ارسالی به این نام‌های مستعار به {mailbox} می‌رسند. مدیران نام‌های مستعار را در مدیریت › برنامه‌ها › ایمیل مدیریت می‌کنند.",
+  "mail.aliases.help":
+    "پیام‌های ارسالی به این نام‌های مستعار به {mailbox} می‌رسند. مدیران نام‌های مستعار را در مدیریت › برنامه‌ها › ایمیل مدیریت می‌کنند.",
   "mail.aliases.list": "نام‌های مستعار صندوق پستی",
   "mail.aliases.none": "هیچ نام مستعاری به این صندوق پستی اختصاص نیافته است.",
   "mail.aliases.title": "نام‌های مستعار من",
@@ -503,11 +545,13 @@ export default {
   "mail.compose.linkPlaceholder": "https://example.com",
   "mail.compose.linkText": "متن نمایشی",
   "mail.compose.linkUrl": "نشانی وب یا ایمیل",
-  "mail.compose.localTestWarning": "این صندوق آزمایشی فقط در openworkspace.test پیام تحویل می‌دهد. تا وقتی سرور ایمیل عملیاتی، دروازهٔ خروجی SMTP یا صندوق پستی شخصی متصل نباشد، نشانی‌های خارجی ({addresses}) رد می‌شوند.",
+  "mail.compose.localTestWarning":
+    "این صندوق آزمایشی فقط در openworkspace.test پیام تحویل می‌دهد. تا وقتی سرور ایمیل عملیاتی، دروازهٔ خروجی SMTP یا صندوق پستی شخصی متصل نباشد، نشانی‌های خارجی ({addresses}) رد می‌شوند.",
   "mail.compose.minimize": "کمینه کردن",
   "mail.compose.notSaved": "پیش‌نویس ذخیره نشد: {reason}",
   "mail.compose.numberedList": "فهرست شماره‌دار",
-  "mail.compose.outside": "این نشانی‌ها خارج از سازمانتان هستند: {addresses}. قوانین سازمان برای هم‌رسانی خارج از سازمان اعمال می‌شوند.",
+  "mail.compose.outside":
+    "این نشانی‌ها خارج از سازمانتان هستند: {addresses}. قوانین سازمان برای هم‌رسانی خارج از سازمان اعمال می‌شوند.",
   "mail.compose.photoInvalid": "تصویری با قالب PNG، JPEG، GIF، WebP یا BMP انتخاب کنید.",
   "mail.compose.quote": "نقل‌قول",
   "mail.compose.quoteNote": "پیامی که به آن پاسخ می‌دهید زیر متن شما نقل‌قول می‌شود.",
@@ -536,7 +580,8 @@ export default {
   "mail.compose.title.reply": "پاسخ",
   "mail.compose.title.replyAll": "پاسخ به همه",
   "mail.compose.to": "به",
-  "mail.compose.tooLarge": "حجم کل فایل‌ها حداکثر {megabytes} مگابایت است. فایل‌های بزرگ‌تر را از درایو به اشتراک بگذارید.",
+  "mail.compose.tooLarge":
+    "حجم کل فایل‌ها حداکثر {megabytes} مگابایت است. فایل‌های بزرگ‌تر را از درایو به اشتراک بگذارید.",
   "mail.compose.tryAgain": "تلاش دوباره",
   "mail.compose.underline": "زیرخط",
   "mail.compose.undo": "لغو ویرایش",
@@ -551,7 +596,8 @@ export default {
   "mail.desk.archived": "بایگانی شد: {subject}",
   "mail.desk.drafted": "پاسخ آماده است. هر چه خواستید تغییر دهید.",
   "mail.desk.headline": "{count, plural, one {# ایمیل خوانده‌نشده} other {# ایمیل خوانده‌نشده}}",
-  "mail.desk.latest": "{count, plural, =0 {{name}: {subject}} one {# ایمیل خوانده‌نشده. {name}: {subject}} other {# ایمیل خوانده‌نشده. {name}: {subject}}}",
+  "mail.desk.latest":
+    "{count, plural, =0 {{name}: {subject}} one {# ایمیل خوانده‌نشده. {name}: {subject}} other {# ایمیل خوانده‌نشده. {name}: {subject}}}",
   "mail.desk.marked": "به‌عنوان خوانده‌شده علامت خورد: {subject}",
   "mail.desk.new": "خوانده‌نشده",
   "mail.desk.none": "صندوق ورودی خالی است",
@@ -572,7 +618,8 @@ export default {
   "mail.desk.sample.notesText": "صورت‌جلسهٔ سه‌شنبه آماده است. چیزی از قلم افتاده؟",
   "mail.desk.sample.offer": "دو پرسش دربارهٔ پیشنهاد شما",
   "mail.desk.sample.offerFrom": "واحد خرید Globex",
-  "mail.desk.sample.offerText": "از پیشنهادتان سپاسگزاریم. به نظرمان خوب است، فقط دو نکته باقی مانده.\nپرداخت در دو قسط است یا یک‌جا پس از تحویل؟ و آیا می‌توانید تا ۲۰ فوریه تحویل دهید؟\nلطفاً تا دوشنبه خبر دهید تا بتوانیم تأییدش کنیم.",
+  "mail.desk.sample.offerText":
+    "از پیشنهادتان سپاسگزاریم. به نظرمان خوب است، فقط دو نکته باقی مانده.\nپرداخت در دو قسط است یا یک‌جا پس از تحویل؟ و آیا می‌توانید تا ۲۰ فوریه تحویل دهید؟\nلطفاً تا دوشنبه خبر دهید تا بتوانیم تأییدش کنیم.",
   "mail.desk.send": "ارسال پاسخ",
   "mail.desk.sent": "پاسخ برای {name} ارسال شد",
   "mail.desk.text": "متن ایمیل",
@@ -613,15 +660,22 @@ export default {
   "mail.import.credential": "گذرواژه یا توکن اختصاصی",
   "mail.import.customImap": "سرور IMAP دیگر",
   "mail.import.cutover": "انتقال دریافت ایمیل به این سرور",
-  "mail.import.cutover.delivery": "از یک صندوق پستی بیرونی مستقل پیامی بفرستید و از ایمیل تحت وب به آن پاسخ دهید. مطمئن شوید هر دو پیام رسیده‌اند و تعداد پیام‌های هر پوشه و چند پیوست را در دو صندوق مقایسه کنید.",
-  "mail.import.cutover.end": "وقتی سرور قدیمی دیگر ایمیل دریافت نمی‌کند و ارسال و دریافت هر دو کار می‌کنند، «پایان واردسازی» را انتخاب کنید تا نسخهٔ کاری و اطلاعات ورود مخصوص واردسازی پاک شوند.",
-  "mail.import.cutover.preflight": "نام میزبان ایمیل، IP عمومی ثابت، DNS معکوس (PTR)، گواهی TLS، SPF، DKIM و DMARC را بررسی کنید. دریافت SMTP را روی درگاه ۲۵ و ارسال را از طریق درگاه ۲۵ یا رلهٔ احرازهویت‌شدهٔ پیکربندی‌شده آزمایش کنید.",
-  "mail.import.cutover.sample": "واردسازی را اجرا کنید و چند پیام را در ایمیل تحت وب باز کنید. پیوست‌ها، پوشه‌ها و پرچم‌ها را بررسی کنید. پیش از تغییر مسیر تحویل، خطاها را رفع کنید.",
-  "mail.import.cutover.switch": "مقصد MX دامنه را به نام میزبان ایمیل تأییدشده تغییر دهید. دریافت ایمیل روی سرور قبلی را فعال نگه دارید. «اجرای دوباره» را تکرار کنید تا هیچ پیام جدیدی کپی نشود و خطای برطرف‌نشده‌ای گزارش نشود.",
-  "mail.import.cutover.ttl": "مقصدهای MX، اولویت‌ها و TTL فعلی را یادداشت کنید. TTL را نزد ارائه‌دهندهٔ DNS کاهش دهید و منتظر بمانید تا TTL قبلی منقضی شود.",
+  "mail.import.cutover.delivery":
+    "از یک صندوق پستی بیرونی مستقل پیامی بفرستید و از ایمیل تحت وب به آن پاسخ دهید. مطمئن شوید هر دو پیام رسیده‌اند و تعداد پیام‌های هر پوشه و چند پیوست را در دو صندوق مقایسه کنید.",
+  "mail.import.cutover.end":
+    "وقتی سرور قدیمی دیگر ایمیل دریافت نمی‌کند و ارسال و دریافت هر دو کار می‌کنند، «پایان واردسازی» را انتخاب کنید تا نسخهٔ کاری و اطلاعات ورود مخصوص واردسازی پاک شوند.",
+  "mail.import.cutover.preflight":
+    "نام میزبان ایمیل، IP عمومی ثابت، DNS معکوس (PTR)، گواهی TLS، SPF، DKIM و DMARC را بررسی کنید. دریافت SMTP را روی درگاه ۲۵ و ارسال را از طریق درگاه ۲۵ یا رلهٔ احرازهویت‌شدهٔ پیکربندی‌شده آزمایش کنید.",
+  "mail.import.cutover.sample":
+    "واردسازی را اجرا کنید و چند پیام را در ایمیل تحت وب باز کنید. پیوست‌ها، پوشه‌ها و پرچم‌ها را بررسی کنید. پیش از تغییر مسیر تحویل، خطاها را رفع کنید.",
+  "mail.import.cutover.switch":
+    "مقصد MX دامنه را به نام میزبان ایمیل تأییدشده تغییر دهید. دریافت ایمیل روی سرور قبلی را فعال نگه دارید. «اجرای دوباره» را تکرار کنید تا هیچ پیام جدیدی کپی نشود و خطای برطرف‌نشده‌ای گزارش نشود.",
+  "mail.import.cutover.ttl":
+    "مقصدهای MX، اولویت‌ها و TTL فعلی را یادداشت کنید. TTL را نزد ارائه‌دهندهٔ DNS کاهش دهید و منتظر بمانید تا TTL قبلی منقضی شود.",
   "mail.import.end": "پایان واردسازی",
   "mail.import.erase": "پاک کردن نسخهٔ کاری و پایان",
-  "mail.import.eraseHelp": "با پایان واردسازی، نسخهٔ کاری خصوصی و نقاط وارسی آن پاک می‌شوند. پیام‌های هر دو صندوق پستی باقی می‌مانند.",
+  "mail.import.eraseHelp":
+    "با پایان واردسازی، نسخهٔ کاری خصوصی و نقاط وارسی آن پاک می‌شوند. پیام‌های هر دو صندوق پستی باقی می‌مانند.",
   "mail.import.failed": "ناموفق",
   "mail.import.failure": "{folder} · UID {uid} · {size} بایت · {reason}",
   "mail.import.folder": "پوشه",
@@ -668,7 +722,8 @@ export default {
   "mail.import.personalUnavailable": "سازمانتان اجازهٔ وارد کردن مجدد ایمیل شخصی به این صندوق پستی را نمی‌دهد.",
   "mail.import.port": "درگاه IMAP",
   "mail.import.prepare": "ادامه با اطلاعات ورود اختصاصی",
-  "mail.import.providerToken": "ورود از طریق ارائه‌دهنده مجوز {scope} را برای {host} می‌دهد و به OWS اجازه می‌دهد حین وارد کردن، دسترسی را تمدید کند.",
+  "mail.import.providerToken":
+    "ورود از طریق ارائه‌دهنده مجوز {scope} را برای {host} می‌دهد و به OWS اجازه می‌دهد حین وارد کردن، دسترسی را تمدید کند.",
   "mail.import.reason.ambiguous": "پیام‌های مبدأ قابل تشخیص از یکدیگر نبودند",
   "mail.import.reason.copy_failed": "کپی ناموفق بود",
   "mail.import.reason.disk_full": "فضای ذخیره‌سازی پر است",
@@ -702,14 +757,16 @@ export default {
   "mail.import.wizard.csvApply": "بارگیری ردیف‌های CSV",
   "mail.import.wizard.csvEmpty": "هیچ ردیف معتبری برای نگاشت صندوق‌های پستی در CSV پیدا نشد.",
   "mail.import.wizard.csvFile": "فایل CSV",
-  "mail.import.wizard.csvHelp": "هر صندوق پستی را در یک ردیف با قالب sourceAddress,targetAddress[,sourceUser[,password]] وارد کنید. هر کار حداکثر ۱۰۰ صندوق پستی دارد.",
+  "mail.import.wizard.csvHelp":
+    "هر صندوق پستی را در یک ردیف با قالب sourceAddress,targetAddress[,sourceUser[,password]] وارد کنید. هر کار حداکثر ۱۰۰ صندوق پستی دارد.",
   "mail.import.wizard.csvLoaded": "{count, number} نگاشت صندوق پستی از CSV بارگیری شد.",
   "mail.import.wizard.csvPaste": "جای‌گذاری ردیف‌های CSV",
   "mail.import.wizard.csvPlaceholder": "source@legacy.example,alice@openworkspace.test",
   "mail.import.wizard.csvToggle": "بارگذاری یا جای‌گذاری نگاشت صندوق‌های پستی با قالب CSV",
   "mail.import.wizard.folderMap": "نگاشت پوشه‌ها (اختیاری)",
   "mail.import.wizard.folderMapPlaceholder": "OldProjects=Projects",
-  "mail.import.wizard.hint": "در هر نوبت تا ۱۰۰ صندوق پستی را از سرور ایمیل تحت وب یا IMAP منتقل کنید. پوشه‌ها حفظ، موارد تکراری حذف و خطاها برای هر صندوق جداگانه ثبت می‌شوند.",
+  "mail.import.wizard.hint":
+    "در هر نوبت تا ۱۰۰ صندوق پستی را از سرور ایمیل تحت وب یا IMAP منتقل کنید. پوشه‌ها حفظ، موارد تکراری حذف و خطاها برای هر صندوق جداگانه ثبت می‌شوند.",
   "mail.import.wizard.hostPlaceholder": "imap.example.com",
   "mail.import.wizard.jobName": "نام انتقال",
   "mail.import.wizard.jobNamePlaceholder": "انتقال ایمیل تیم در سه‌ماههٔ چهارم",
@@ -724,7 +781,8 @@ export default {
   "mail.import.wizard.sourcePlaceholder": "user@legacy.example",
   "mail.import.wizard.start": "شروع انتقال گروهی",
   "mail.import.wizard.started": "کار انتقال «{name}» به‌روز شد.",
-  "mail.import.wizard.summary": "{completed} از {total} صندوق پستی · کپی‌شده: {copied} · ردشده: {skipped} · ناموفق: {failed}",
+  "mail.import.wizard.summary":
+    "{completed} از {total} صندوق پستی · کپی‌شده: {copied} · ردشده: {skipped} · ناموفق: {failed}",
   "mail.import.wizard.targetPlaceholder": "user@openworkspace.test",
   "mail.import.wizard.title": "انتقال گروهی ایمیل (تا ۱۰۰ صندوق پستی)",
   "mail.import.wizard.tooMany": "هر کار انتقال گروهی حداکثر از {max} صندوق پستی پشتیبانی می‌کند.",
@@ -787,7 +845,8 @@ export default {
   "mail.merge.draftCleanupFailed": "حذف پیش‌نویس ممکن نشد: {reason}",
   "mail.merge.emailColumn": "ایمیل گیرنده",
   "mail.merge.emailPlaceholder": "user@example.com",
-  "mail.merge.help": "در موضوع یا متن پیام از جای‌نگهدارهایی مانند '{{name}}' و '{{company}}' استفاده کنید. هر گیرنده ایمیلی جداگانه دریافت می‌کند.",
+  "mail.merge.help":
+    "در موضوع یا متن پیام از جای‌نگهدارهایی مانند '{{name}}' و '{{company}}' استفاده کنید. هر گیرنده ایمیلی جداگانه دریافت می‌کند.",
   "mail.merge.importCsv": "جای‌گذاری CSV (email,name,company)",
   "mail.merge.nameColumn": "نام گیرنده",
   "mail.merge.namePlaceholder": "نام ('{{name}}')",
@@ -821,27 +880,34 @@ export default {
   "mail.read.nextTry": "تلاش بعدی: {time}",
   "mail.read.openMessage": "باز کردن {name}",
   "mail.read.original": "پیام اصلی",
-  "mail.read.protection.ordinary": "ایمیل عادی: انتقال بین دو سرور فقط در صورت پشتیبانی هر دو رمزگذاری می‌شود. رمزگذاری سرتاسری ندارد.",
+  "mail.read.protection.ordinary":
+    "ایمیل عادی: انتقال بین دو سرور فقط در صورت پشتیبانی هر دو رمزگذاری می‌شود. رمزگذاری سرتاسری ندارد.",
   "mail.read.showImages": "نمایش تصاویر زیر",
   "mail.read.showOriginal": "نمایش نسخهٔ اصلی",
   "mail.read.someImagesFailed": "دریافت {count, number} تصویر ممکن نشد.",
   "mail.read.tries": "{count, number} تلاش",
-  "mail.routing.accessHelp": "مجوزهای اعضا را باز کنید تا نقش و صندوق پستی فرد را بررسی کنید. برای یافتن منشأ محدودیت ارسال، «شخص» را انتخاب کنید.",
+  "mail.routing.accessHelp":
+    "مجوزهای اعضا را باز کنید تا نقش و صندوق پستی فرد را بررسی کنید. برای یافتن منشأ محدودیت ارسال، «شخص» را انتخاب کنید.",
   "mail.routing.accessTitle": "بررسی علت ناتوانی یک عضو در ارسال ایمیل",
   "mail.routing.active": "فعال",
-  "mail.routing.activeHint": "هنگام اولین فعال‌سازی، گروه فقط ایمیل داخلی می‌پذیرد. فرستندگان بیرونی مجاز را در زیر انتخاب کنید.",
+  "mail.routing.activeHint":
+    "هنگام اولین فعال‌سازی، گروه فقط ایمیل داخلی می‌پذیرد. فرستندگان بیرونی مجاز را در زیر انتخاب کنید.",
   "mail.routing.address": "نشانی گروه",
-  "mail.routing.addressError": "از دامنهٔ تأییدشدهٔ سازمان و نشانی‌ای استفاده کنید که هنوز به صندوق پستی یا نام مستعاری اختصاص نیافته باشد.",
+  "mail.routing.addressError":
+    "از دامنهٔ تأییدشدهٔ سازمان و نشانی‌ای استفاده کنید که هنوز به صندوق پستی یا نام مستعاری اختصاص نیافته باشد.",
   "mail.routing.addressHint": "فقط این نشانی گروه تغییر می‌کند. قواعد صندوق‌های پستی شخصی اعضا حفظ می‌شوند.",
   "mail.routing.addressSaved": "ایمیل گروه فعال است",
-  "mail.routing.addressSender": "پاسخ ایمیل‌های ارسالی از طرف این گروه به نشانی گروه بازمی‌گردد، مگر اینکه مدیران یا نشانی سفارشی را انتخاب کنید.",
+  "mail.routing.addressSender":
+    "پاسخ ایمیل‌های ارسالی از طرف این گروه به نشانی گروه بازمی‌گردد، مگر اینکه مدیران یا نشانی سفارشی را انتخاب کنید.",
   "mail.routing.all": "همهٔ فرستندگان",
   "mail.routing.allow": "مجاز",
   "mail.routing.apply": "اعمال بر",
   "mail.routing.available": "هویت‌های فرستندهٔ موجود",
-  "mail.routing.changedAgain": "قواعد پس از ذخیره دوباره تغییر کردند. برای بررسی آخرین مقادیر، صفحه را دوباره بارگیری کنید.",
+  "mail.routing.changedAgain":
+    "قواعد پس از ذخیره دوباره تغییر کردند. برای بررسی آخرین مقادیر، صفحه را دوباره بارگیری کنید.",
   "mail.routing.changeTarget": "انتخاب بخش، گروه یا شخص",
-  "mail.routing.conflict": "خط‌مشی تغییر کرده است. صفحه را دوباره بارگیری کنید و پیش از ذخیره، نشانی، قواعد و مجوزهای اعضا را بررسی کنید.",
+  "mail.routing.conflict":
+    "خط‌مشی تغییر کرده است. صفحه را دوباره بارگیری کنید و پیش از ذخیره، نشانی، قواعد و مجوزهای اعضا را بررسی کنید.",
   "mail.routing.copied": "درخواست کپی شد",
   "mail.routing.copies": "رونوشت‌های ایمیل گروه",
   "mail.routing.copy": "کپی درخواست برای دستیار",
@@ -854,9 +920,12 @@ export default {
   "mail.routing.department": "بخش",
   "mail.routing.departmentHint": "برای صندوق‌های پستی شخصی این بخش و زیربخش‌های آن اعمال می‌شود.",
   "mail.routing.distributionOff": "توزیع غیرفعال است. آن را در تنظیمات گروه فعال کنید تا اعضا نسخه‌ای دریافت کنند.",
-  "mail.routing.distributionOn": "وقتی گروه پیامی را می‌پذیرد، اعضای مشترک دارای صندوق پستی محلی نسخه‌ای دریافت می‌کنند. جدول مجوزهای ذخیره‌شده را نشان می‌دهد.",
-  "mail.routing.domainError": "حداکثر {limit, number} دامنهٔ معتبر با ویرگول از هم جدا کنید. نشانی‌های ایمیل، نویسه‌های عام و پیوندها را حذف کنید.",
-  "mail.routing.domainHint": "نام دقیق دامنه‌ها مانند example.com را وارد کنید. زیردامنه‌ها را جداگانه اضافه کنید. @ و * را ننویسید.",
+  "mail.routing.distributionOn":
+    "وقتی گروه پیامی را می‌پذیرد، اعضای مشترک دارای صندوق پستی محلی نسخه‌ای دریافت می‌کنند. جدول مجوزهای ذخیره‌شده را نشان می‌دهد.",
+  "mail.routing.domainError":
+    "حداکثر {limit, number} دامنهٔ معتبر با ویرگول از هم جدا کنید. نشانی‌های ایمیل، نویسه‌های عام و پیوندها را حذف کنید.",
+  "mail.routing.domainHint":
+    "نام دقیق دامنه‌ها مانند example.com را وارد کنید. زیردامنه‌ها را جداگانه اضافه کنید. @ و * را ننویسید.",
   "mail.routing.domainList": "دامنه‌های مجاز، جداشده با ویرگول",
   "mail.routing.domains": "دامنه‌های انتخابی",
   "mail.routing.effective": "مجوزهای مؤثر",
@@ -868,25 +937,32 @@ export default {
   "mail.routing.file": "فایل پیکربندی",
   "mail.routing.from": "از {source}",
   "mail.routing.group": "اعضای گروه",
-  "mail.routing.groupHint": "برای صندوق پستی شخصی هر عضو اعمال می‌شود. برای مدیریت خود فهرست، «نشانی گروه» را انتخاب کنید.",
+  "mail.routing.groupHint":
+    "برای صندوق پستی شخصی هر عضو اعمال می‌شود. برای مدیریت خود فهرست، «نشانی گروه» را انتخاب کنید.",
   "mail.routing.groupReply": "کل گروه",
-  "mail.routing.groupReplyHint": "پاسخ‌ها به گروه فرستاده می‌شوند. قواعد ورودی گروه همچنان برای پاسخ‌های بیرونی اعمال می‌شوند.",
+  "mail.routing.groupReplyHint":
+    "پاسخ‌ها به گروه فرستاده می‌شوند. قواعد ورودی گروه همچنان برای پاسخ‌های بیرونی اعمال می‌شوند.",
   "mail.routing.groupSender": "ارسال از طرف گروه",
   "mail.routing.guide": "روش انتخاب محدوده یا پرسیدن از دستیار",
-  "mail.routing.guideAgent": "در گفتگوی خصوصی، ابتدا از دستیار بخواهید این محدوده را بررسی کند. دستیار از مجوزهای حساب شما استفاده می‌کند. کپی کردن درخواست آن را نمی‌فرستد.",
-  "mail.routing.guideScope": "برای مدیریت خود فهرست، «نشانی گروه» را انتخاب کنید. برای تغییر صندوق‌های پستی شخصی، «اعضای گروه»، «بخش» یا «شخص» را انتخاب کنید. پیش از ذخیره، تغییرات را بررسی کنید.",
-  "mail.routing.hint": "تعیین کنید چه کسانی می‌توانند ایمیل بیرونی دریافت و ارسال کنند. نشانی‌های گروه قواعدی مستقل از صندوق‌های پستی اعضا دارند.",
+  "mail.routing.guideAgent":
+    "در گفتگوی خصوصی، ابتدا از دستیار بخواهید این محدوده را بررسی کند. دستیار از مجوزهای حساب شما استفاده می‌کند. کپی کردن درخواست آن را نمی‌فرستد.",
+  "mail.routing.guideScope":
+    "برای مدیریت خود فهرست، «نشانی گروه» را انتخاب کنید. برای تغییر صندوق‌های پستی شخصی، «اعضای گروه»، «بخش» یا «شخص» را انتخاب کنید. پیش از ذخیره، تغییرات را بررسی کنید.",
+  "mail.routing.hint":
+    "تعیین کنید چه کسانی می‌توانند ایمیل بیرونی دریافت و ارسال کنند. نشانی‌های گروه قواعدی مستقل از صندوق‌های پستی اعضا دارند.",
   "mail.routing.inactive": "تحویل بیرونی غیرفعال است",
   "mail.routing.inbound": "ایمیل ورودی",
   "mail.routing.inherit": "ارث‌بری",
-  "mail.routing.inheritHint": "با ارث‌بری، تغییرات قاعدهٔ بالادستی اعمال می‌شود. اگر مقدار مشخصی انتخاب کنید، همان مقدار در اینجا ثابت می‌ماند.",
+  "mail.routing.inheritHint":
+    "با ارث‌بری، تغییرات قاعدهٔ بالادستی اعمال می‌شود. اگر مقدار مشخصی انتخاب کنید، همان مقدار در اینجا ثابت می‌ماند.",
   "mail.routing.installation": "تنظیمات استقرار",
   "mail.routing.internal": "فقط درون سازمان",
   "mail.routing.internalBadge": "فقط داخلی",
   "mail.routing.loading": "در حال بارگیری قواعد ایمیل…",
   "mail.routing.manager": "مدیر",
   "mail.routing.managers": "مالکان و مدیران",
-  "mail.routing.managersHint": "پاسخ‌ها برای مالکان و مدیران گروه فرستاده می‌شوند. ممکن است گیرندگان نشانی‌های آن‌ها را ببینند.",
+  "mail.routing.managersHint":
+    "پاسخ‌ها برای مالکان و مدیران گروه فرستاده می‌شوند. ممکن است گیرندگان نشانی‌های آن‌ها را ببینند.",
   "mail.routing.member": "عضو",
   "mail.routing.memberCheck": "بررسی مجوزهای اعضا ({count, number})",
   "mail.routing.memberName": "عضو",
@@ -898,15 +974,19 @@ export default {
   "mail.routing.noMailbox": "بدون صندوق پستی محلی",
   "mail.routing.off": "هیچ‌کس",
   "mail.routing.organization": "سازمان",
-  "mail.routing.organizationHint": "این پیش‌فرض‌ها در سراسر سازمان اعمال می‌شوند. قواعد خاص‌تر می‌توانند آن‌ها را بازنویسی کنند.",
+  "mail.routing.organizationHint":
+    "این پیش‌فرض‌ها در سراسر سازمان اعمال می‌شوند. قواعد خاص‌تر می‌توانند آن‌ها را بازنویسی کنند.",
   "mail.routing.outbound": "گیرندگان بیرونی",
   "mail.routing.owner": "مالک",
-  "mail.routing.partial": "{shown, number} از {total, number} نمایش داده شده است. برای بررسی مجوزهای عضو دیگری، «شخص» را انتخاب کنید.",
-  "mail.routing.partnerHelp": "نشانی گروه را فعال کنید. در «ایمیل ورودی»، «دامنه‌های انتخابی» را انتخاب و دامنهٔ دقیق شریک را وارد کنید.",
+  "mail.routing.partial":
+    "{shown, number} از {total, number} نمایش داده شده است. برای بررسی مجوزهای عضو دیگری، «شخص» را انتخاب کنید.",
+  "mail.routing.partnerHelp":
+    "نشانی گروه را فعال کنید. در «ایمیل ورودی»، «دامنه‌های انتخابی» را انتخاب و دامنهٔ دقیق شریک را وارد کنید.",
   "mail.routing.partnerTitle": "پذیرش ایمیل از شریک",
   "mail.routing.paused": "متوقف موقت",
   "mail.routing.pausedSave": "نشانی در حالت توقف موقت می‌ماند. ذخیرهٔ این قواعد، تحویل بیرونی را فعال نمی‌کند.",
-  "mail.routing.pauseHint": "ایمیل‌های بیرونی به این نشانی و ارسال از طرف گروه مسدود می‌شوند. گفتگوهای داخلی گروه ادامه دارند.",
+  "mail.routing.pauseHint":
+    "ایمیل‌های بیرونی به این نشانی و ارسال از طرف گروه مسدود می‌شوند. گفتگوهای داخلی گروه ادامه دارند.",
   "mail.routing.pending": "تغییرات برای ذخیره",
   "mail.routing.personalOutbound": "ارسال بیرونی شخصی",
   "mail.routing.reload": "بارگیری دوبارهٔ قواعد ذخیره‌شده",
@@ -916,26 +996,32 @@ export default {
   "mail.routing.replyGroup": "پاسخ به گروه",
   "mail.routing.replyHint": "پیام اصلی و گیرندگانش بررسی می‌شوند. شروع موضوع با «Re:» به‌تنهایی کافی نیست.",
   "mail.routing.replySender": "پاسخ به فرستنده",
-  "mail.routing.request": "@admin-group-mail ایمیل بیرونی را برای {scope} ({target}) بررسی کن. توضیح بده چه کسانی می‌توانند ایمیل بفرستند و دریافت کنند، پاسخ‌ها کجا می‌روند و کدام قواعد اعمال می‌شوند. ابتدا تغییرات پیشنهادی را نشان بده. تنظیمات را تغییر نده و ایمیل نفرست.",
+  "mail.routing.request":
+    "@admin-group-mail ایمیل بیرونی را برای {scope} ({target}) بررسی کن. توضیح بده چه کسانی می‌توانند ایمیل بفرستند و دریافت کنند، پاسخ‌ها کجا می‌روند و کدام قواعد اعمال می‌شوند. ابتدا تغییرات پیشنهادی را نشان بده. تنظیمات را تغییر نده و ایمیل نفرست.",
   "mail.routing.reset": "بازنشانی",
   "mail.routing.reviewUnavailable": "مجوزهای اعضا تأیید نشدند. دسترسی را در فهرست گروه‌ها بررسی کنید.",
   "mail.routing.save": "ذخیره تغییرات",
   "mail.routing.saved": "قواعد ایمیل ذخیره شدند",
-  "mail.routing.selfJoin": "کاربران می‌توانند خودشان به این گروه بپیوندند. فقط مالکان و مدیران می‌توانند از طرف گروه ایمیل بفرستند.",
+  "mail.routing.selfJoin":
+    "کاربران می‌توانند خودشان به این گروه بپیوندند. فقط مالکان و مدیران می‌توانند از طرف گروه ایمیل بفرستند.",
   "mail.routing.sendAs": "چه کسانی می‌توانند از طرف این گروه ایمیل بفرستند",
   "mail.routing.sender": "فرستندهٔ اصلی",
-  "mail.routing.sendHint": "برای ارسال به بیرون، هم نشانی گروه و هم صندوق پستی شخصی باید مجوز ارسال بیرونی داشته باشند.",
+  "mail.routing.sendHint":
+    "برای ارسال به بیرون، هم نشانی گروه و هم صندوق پستی شخصی باید مجوز ارسال بیرونی داشته باشند.",
   "mail.routing.source": "منبع",
   "mail.routing.status": "تحویل بیرونی و ارسال از طرف گروه",
   "mail.routing.subscribed": "مشترک",
   "mail.routing.target": "انتخاب گیرنده",
-  "mail.routing.teamHelp": "به مالکان و مدیران اجازه دهید از طرف گروه ایمیل بفرستند. مقصد پاسخ را «کل گروه» تعیین و دریافت پاسخ را مجاز کنید.",
+  "mail.routing.teamHelp":
+    "به مالکان و مدیران اجازه دهید از طرف گروه ایمیل بفرستند. مقصد پاسخ را «کل گروه» تعیین و دریافت پاسخ را مجاز کنید.",
   "mail.routing.teamTitle": "نگه داشتن پاسخ‌ها در تیم",
   "mail.routing.title": "ایمیل بیرونی و نشانی‌های گروه",
   "mail.routing.unset": "نشانی در دسترس نیست",
-  "mail.routing.unverified": "ذخیره شد، اما آخرین مجوزها تأیید نشدند. پیش از تغییرات بیشتر، صفحه را دوباره بارگیری کنید.",
+  "mail.routing.unverified":
+    "ذخیره شد، اما آخرین مجوزها تأیید نشدند. پیش از تغییرات بیشتر، صفحه را دوباره بارگیری کنید.",
   "mail.routing.user": "شخص",
-  "mail.routing.userHint": "قواعد صندوق پستی و هویت‌های ارسال گروهی این فرد را در زیر بررسی کنید. نشانی ایمیل در فهرست ممکن است با صندوق دریافت ایمیل فرق داشته باشد.",
+  "mail.routing.userHint":
+    "قواعد صندوق پستی و هویت‌های ارسال گروهی این فرد را در زیر بررسی کنید. نشانی ایمیل در فهرست ممکن است با صندوق دریافت ایمیل فرق داشته باشد.",
   "mail.services.add": "افزودن سرویس",
   "mail.services.additional": "اجازه افزودن صندوق خارج از این دامنه‌ها",
   "mail.services.allProviders": "همه ارائه‌دهندگان",
@@ -947,7 +1033,8 @@ export default {
   "mail.services.checkMx": "دریافت از بیرون مجاز است. MX و تحویل را بررسی کنید.",
   "mail.services.confirm": "سرویس {domain} حذف شود؟",
   "mail.services.cutover": "بررسی دریافت ایمیل",
-  "mail.services.cutoverHint": "یک صندوق را آزمایش و MX را برای بازگشت ذخیره کنید. DNS را نزد ارائه‌دهنده تغییر دهید، دوباره بررسی کنید و دریافت از نشانی بیرونی را تأیید کنید.",
+  "mail.services.cutoverHint":
+    "یک صندوق را آزمایش و MX را برای بازگشت ذخیره کنید. DNS را نزد ارائه‌دهنده تغییر دهید، دوباره بررسی کنید و دریافت از نشانی بیرونی را تأیید کنید.",
   "mail.services.disable": "غیرفعال کردن",
   "mail.services.disabled": "غیرفعال",
   "mail.services.discard": "حذف پیش‌نویس",
@@ -974,12 +1061,15 @@ export default {
   "mail.services.scopeHint": "پیش‌فرض همه هستند. برای محدود کردن دسترسی، بخش‌ها با زیربخش‌ها یا اعضا را انتخاب کنید.",
   "mail.services.scopeSend": "پیش‌فرض سازمان تغییر می‌کند. استثناهای بخش‌ها و اعضا همچنان برقرارند.",
   "mail.services.sesApply": "استفاده از نقطه پایانی SMTP در SES",
-  "mail.services.sesHint": "دامنه و DKIM را در SES تأیید کنید. از اطلاعات SMTP منطقه استفاده کنید و پیش از ارسال به نشانی‌های تأییدنشده دسترسی تولید بگیرید.",
-  "mail.services.sesReceive": "ورودی Amazon SES Mail Manager را مقصد MX قرار دهید. قانون انتقال به میزبان جداگانه OWS بسازید و پیش از تغییر DNS تحویل را آزمایش کنید.",
+  "mail.services.sesHint":
+    "دامنه و DKIM را در SES تأیید کنید. از اطلاعات SMTP منطقه استفاده کنید و پیش از ارسال به نشانی‌های تأییدنشده دسترسی تولید بگیرید.",
+  "mail.services.sesReceive":
+    "ورودی Amazon SES Mail Manager را مقصد MX قرار دهید. قانون انتقال به میزبان جداگانه OWS بسازید و پیش از تغییر DNS تحویل را آزمایش کنید.",
   "mail.services.sesRegion": "منطقه Amazon SES",
   "mail.services.setPrimary": "انتخاب به عنوان اصلی",
   "mail.services.target": "میزبان MX مورد انتظار",
-  "mail.services.totals": "سرویس‌ها {services, number} · میزبانی‌شده {native, number} · متصل {connected, number} · مشترک {shared, number} · اتصال مجدد {reconnect, number}",
+  "mail.services.totals":
+    "سرویس‌ها {services, number} · میزبانی‌شده {native, number} · متصل {connected, number} · مشترک {shared, number} · اتصال مجدد {reconnect, number}",
   "mail.services.unfinished": "راه‌اندازی در جریان است",
   "mail.setup.accepted": "رلهٔ SMTP پیام را پذیرفت. صندوق ورودی {to} را بررسی کنید.",
   "mail.setup.access": "اجازهٔ دسترسی از برنامه‌های ایمیل",
@@ -988,7 +1078,8 @@ export default {
   "mail.setup.alibaba": "Alibaba Mail",
   "mail.setup.allowBoth": "به کارکنان اجازه دهید از طریق این سرورها ایمیل ارسال، دریافت و وارد کنند.",
   "mail.setup.allowed": "سرورهای مجاز · {hosts}",
-  "mail.setup.allowGateway": "از TLS استفاده کنید و فقط نشانی‌های IP دروازه را مجاز کنید. پیش از تغییر MX، بازارسال را آزمایش کنید.",
+  "mail.setup.allowGateway":
+    "از TLS استفاده کنید و فقط نشانی‌های IP دروازه را مجاز کنید. پیش از تغییر MX، بازارسال را آزمایش کنید.",
   "mail.setup.allowHint": "به کارکنان اجازه دهید به {hosts} متصل شوند و ایمیل‌ها را وارد کنند.",
   "mail.setup.allowPublic": "TLS را فعال کنید و به ترافیک ورودی TCP روی درگاه 25 اجازه دهید.",
   "mail.setup.allowServers": "افزودن میزبان‌ها به فهرست مجاز",
@@ -1013,12 +1104,14 @@ export default {
   "mail.setup.confirm": "پیش‌فرض‌های سازمان",
   "mail.setup.connectServer": "پیش از اختصاص نشانی‌ها، سرویس ایمیل OWS را متصل کنید و مطمئن شوید میزبان این دامنه است.",
   "mail.setup.copyFailed": "مقدار را انتخاب و دستی کپی کنید.",
-  "mail.setup.cutover": "تنها پس از اطمینان از کارکرد مسیریابی، دروازه یا میزبان ایمیل را مقصد MX قرار دهید. رکوردهای فعلی فرستنده را حفظ و تغییرات موردنیاز ارائه‌دهندهٔ خدمات ارسال را در آن‌ها ادغام کنید.",
+  "mail.setup.cutover":
+    "تنها پس از اطمینان از کارکرد مسیریابی، دروازه یا میزبان ایمیل را مقصد MX قرار دهید. رکوردهای فعلی فرستنده را حفظ و تغییرات موردنیاز ارائه‌دهندهٔ خدمات ارسال را در آن‌ها ادغام کنید.",
   "mail.setup.defaults": "پیشنهاد صندوق پستی به کارکنان",
   "mail.setup.direct": "دریافت مستقیم",
   "mail.setup.directHelp": "OWS از اینترنت ایمیل می‌پذیرد. ابتدا محافظت در برابر هرزنامه و بدافزار را بررسی کنید.",
   "mail.setup.directSend": "ارسال مستقیم از OWS",
-  "mail.setup.directSendHint": "درگاه خروجی TCP شمارهٔ 25، DNS معکوس و احراز هویت فرستنده را با اپراتور شبکه بررسی کنید.",
+  "mail.setup.directSendHint":
+    "درگاه خروجی TCP شمارهٔ 25، DNS معکوس و احراز هویت فرستنده را با اپراتور شبکه بررسی کنید.",
   "mail.setup.discard": "لغو تغییرات",
   "mail.setup.displayName": "نام نمایشی برای کارکنان (اختیاری)",
   "mail.setup.dns": "بررسی DNS پیش از تغییر مسیر ترافیک",
@@ -1029,24 +1122,31 @@ export default {
   "mail.setup.employee.existing": "ایمیل را باز کنید و اجازهٔ دسترسی به صندوق پستی خود را بدهید.",
   "mail.setup.employee.hosted": "پس از اختصاص صندوق پستی، ایمیل را در OWS باز کنید. گذرواژهٔ جداگانه لازم نیست.",
   "mail.setup.employee.notices": "نیازی به راه‌اندازی نیست. اعلان‌ها به نشانی ایمیل هر شخص می‌رسند.",
-  "mail.setup.employee.relay": "از OWS ایمیل بفرستید. پیام‌های ارسالی به این دامنه را در صندوق ورودی فعلی‌تان بررسی کنید.",
+  "mail.setup.employee.relay":
+    "از OWS ایمیل بفرستید. پیام‌های ارسالی به این دامنه را در صندوق ورودی فعلی‌تان بررسی کنید.",
   "mail.setup.employee.signIn": "با حساب کاری وارد شوید و اجازهٔ دسترسی بدهید.",
   "mail.setup.enable": "IMAP و SMTP را برای کارکنانی که به آن‌ها نیاز دارند فعال کنید.",
-  "mail.setup.example": "میزبان‌های نمونه را با نشانی سرویس‌هایتان جایگزین کنید. فقط تنظیمات لازم را روی سرویس ایمیل OWS اعمال کنید، سپس آن را دوباره راه‌اندازی و گزارش‌هایش را بررسی کنید.",
+  "mail.setup.example":
+    "میزبان‌های نمونه را با نشانی سرویس‌هایتان جایگزین کنید. فقط تنظیمات لازم را روی سرویس ایمیل OWS اعمال کنید، سپس آن را دوباره راه‌اندازی و گزارش‌هایش را بررسی کنید.",
   "mail.setup.exceptions": "بررسی استثناها",
   "mail.setup.existing": "اتصال صندوق‌های پستی موجود",
-  "mail.setup.existingHint": "ارائه‌دهنده همچنان ایمیل‌ها را دریافت می‌کند. کارکنان در OWS ایمیل‌ها را می‌خوانند و می‌فرستند.",
+  "mail.setup.existingHint":
+    "ارائه‌دهنده همچنان ایمیل‌ها را دریافت می‌کند. کارکنان در OWS ایمیل‌ها را می‌خوانند و می‌فرستند.",
   "mail.setup.expectedMx": "میزبان MX مورد انتظار (اختیاری)",
   "mail.setup.explain": "راهنمای «{title}»",
   "mail.setup.failing": "آخرین تحویل ناموفق بود",
-  "mail.setup.failMode": "اگر Rspamd در دسترس نباشد، حالت closed برای تلاش مجدد خطای موقت SMTP برمی‌گرداند. حالت پیش‌فرض open تحویل را بدون این نتیجه ادامه می‌دهد.",
+  "mail.setup.failMode":
+    "اگر Rspamd در دسترس نباشد، حالت closed برای تلاش مجدد خطای موقت SMTP برمی‌گرداند. حالت پیش‌فرض open تحویل را بدون این نتیجه ادامه می‌دهد.",
   "mail.setup.finish": "بازگشت به نمای کلی",
   "mail.setup.flow": "جریان ایمیل",
   "mail.setup.forward": "بازارسال ایمیل‌های پذیرفته‌شده به OWS",
-  "mail.setup.forwardHint": "از میزبان اختصاصی SMTP برای OWS استفاده کنید. بازارسال به MX عمومی ممکن است حلقه ایجاد کند.",
-  "mail.setup.fromHint": "برای حفظ نشانی هر فرستنده فیلد را خالی بگذارید. نشانی ثابت برای همهٔ پیام‌های ارسالی از طریق رله به کار می‌رود.",
+  "mail.setup.forwardHint":
+    "از میزبان اختصاصی SMTP برای OWS استفاده کنید. بازارسال به MX عمومی ممکن است حلقه ایجاد کند.",
+  "mail.setup.fromHint":
+    "برای حفظ نشانی هر فرستنده فیلد را خالی بگذارید. نشانی ثابت برای همهٔ پیام‌های ارسالی از طریق رله به کار می‌رود.",
   "mail.setup.gateway": "استفاده از دروازهٔ امنیتی",
-  "mail.setup.gatewayHelp": "دروازه‌ای مانند Amazon SES Mail Manager یا Proofpoint Email Protection ایمیل‌ها را پیش از بازارسال به OWS فیلتر می‌کند.",
+  "mail.setup.gatewayHelp":
+    "دروازه‌ای مانند Amazon SES Mail Manager یا Proofpoint Email Protection ایمیل‌ها را پیش از بازارسال به OWS فیلتر می‌کند.",
   "mail.setup.gatewayHost": "میزبان MX دروازه",
   "mail.setup.heading.connect": "کدام سرویس میزبان ایمیل شماست؟",
   "mail.setup.heading.domain": "راه‌اندازی دامنه و اختصاص صندوق‌های پستی",
@@ -1058,13 +1158,15 @@ export default {
   "mail.setup.hosted": "میزبانی صندوق‌های پستی در OWS",
   "mail.setup.hostedHint": "صندوق‌های پستی را اختصاص دهید و روش دریافت ایمیل و ارسال آن از طریق SMTP را انتخاب کنید.",
   "mail.setup.identity": "دادن مجوز به فرستندهٔ اعلان‌ها",
-  "mail.setup.identityHint": "اگر از رلهٔ SMTP جداگانه استفاده می‌کنید، نشانی یا دامنهٔ فرستنده را تأیید کنید و اطلاعات اتصال را بگیرید. اگر از سرور ایمیل OWS استفاده می‌کنید، از این مرحله بگذرید.",
+  "mail.setup.identityHint":
+    "اگر از رلهٔ SMTP جداگانه استفاده می‌کنید، نشانی یا دامنهٔ فرستنده را تأیید کنید و اطلاعات اتصال را بگیرید. اگر از سرور ایمیل OWS استفاده می‌کنید، از این مرحله بگذرید.",
   "mail.setup.imapExample": "imap.example.com",
   "mail.setup.imapSettings": "تنظیمات IMAP و SMTP",
   "mail.setup.ingress": "شنوندهٔ SMTP",
   "mail.setup.internal": "فقط دریافت ایمیل داخلی",
   "mail.setup.internalActive": "فقط ایمیل داخلی دریافت می‌شود",
-  "mail.setup.internalHelp": "فقط اعضای سازمان می‌توانند به این صندوق‌ها ایمیل بفرستند. همچنان می‌توانید از طریق رلهٔ SMTP ایمیل بفرستید.",
+  "mail.setup.internalHelp":
+    "فقط اعضای سازمان می‌توانند به این صندوق‌ها ایمیل بفرستند. همچنان می‌توانید از طریق رلهٔ SMTP ایمیل بفرستید.",
   "mail.setup.internalHint": "نیازی به تغییر MX نیست. مجوزهای ارسال و استثناهای فردی همچنان برقرارند.",
   "mail.setup.internalTitle": "پیش‌فرض سازمان",
   "mail.setup.intro": "صندوق‌های پستی کارکنان یا اعلان‌های سیستم را تنظیم کنید.",
@@ -1072,7 +1174,8 @@ export default {
   "mail.setup.keep": "ارائه‌دهنده همچنان ایمیل‌ها را دریافت می‌کند. نیازی به تغییر رکوردهای MX نیست.",
   "mail.setup.keepMx": "رکوردهای فعلی MX را نگه دارید. این تنظیم فقط ایمیل‌های دریافتی OWS را محدود می‌کند.",
   "mail.setup.localDelivery": "تحویل در OWS",
-  "mail.setup.localDeliveryHint": "پیام‌های ارسالی به این دامنه، از جمله پیام‌هایی که برای خودتان می‌فرستید، در OWS می‌مانند.",
+  "mail.setup.localDeliveryHint":
+    "پیام‌های ارسالی به این دامنه، از جمله پیام‌هایی که برای خودتان می‌فرستید، در OWS می‌مانند.",
   "mail.setup.login": "نشانی ایمیلتان را تأیید کنید، سپس وارد حساب خود نزد ارائه‌دهنده شوید.",
   "mail.setup.mailboxes": "صندوق‌های پستی کارکنان",
   "mail.setup.mailExample": "mail.example.com",
@@ -1103,7 +1206,8 @@ export default {
   "mail.setup.pending": "اعمال قانون ایمیل داخلی",
   "mail.setup.pickHint": "انتخاب کنید از کجا شروع کنید. می‌توانید این گزینه‌ها را با هم به کار ببرید.",
   "mail.setup.pilot": "آزمایش با حساب یک کارمند",
-  "mail.setup.pilotHint": "از یک کارمند بخواهید صندوق پستی خودش را اضافه کند، پیامی بفرستد و پاسخ را بررسی کند. نیازی به هم‌رسانی گذرواژهٔ برنامه نیست.",
+  "mail.setup.pilotHint":
+    "از یک کارمند بخواهید صندوق پستی خودش را اضافه کند، پیامی بفرستد و پاسخ را بررسی کند. نیازی به هم‌رسانی گذرواژهٔ برنامه نیست.",
   "mail.setup.policy": "بررسی دسترسی سازمان",
   "mail.setup.publish": "ذخیرهٔ سرورهای پیشنهادی",
   "mail.setup.ready": "آماده",
@@ -1112,11 +1216,15 @@ export default {
   "mail.setup.register": "یک برنامهٔ OAuth ثبت کنید و URI تغییر مسیر زیر را اضافه کنید. مجوزهای لازم ایمیل را بدهید.",
   "mail.setup.relay": "استفاده از رلهٔ SMTP",
   "mail.setup.relayDelivery": "ارسال از طریق رلهٔ SMTP",
-  "mail.setup.relayDeliveryHint": "فقط برای دامنه‌هایی استفاده کنید که ایمیل را جای دیگری دریافت می‌کنند. ایمیل تحت وب از رله می‌فرستد و نسخه‌ای در صندوق ورودی محلی نگه نمی‌دارد.",
-  "mail.setup.relayDns": "رکوردهای فعلی MX، SPF و DMARC را بررسی کنید. امضا و DNS معکوس را با ارائه‌دهندهٔ رله تأیید کنید.",
-  "mail.setup.relayHelp": "رله ایمیل را از طرف کارکنان می‌فرستد. حتی اگر نشانی From متعلق به کارمند باشد، ممکن است گیرندگان «via» و دامنهٔ ارائه‌دهنده را ببینند. امضای دامنه (DKIM) و نشانی برگشت (MAIL FROM) را با ارائه‌دهنده بررسی کنید.",
+  "mail.setup.relayDeliveryHint":
+    "فقط برای دامنه‌هایی استفاده کنید که ایمیل را جای دیگری دریافت می‌کنند. ایمیل تحت وب از رله می‌فرستد و نسخه‌ای در صندوق ورودی محلی نگه نمی‌دارد.",
+  "mail.setup.relayDns":
+    "رکوردهای فعلی MX، SPF و DMARC را بررسی کنید. امضا و DNS معکوس را با ارائه‌دهندهٔ رله تأیید کنید.",
+  "mail.setup.relayHelp":
+    "رله ایمیل را از طرف کارکنان می‌فرستد. حتی اگر نشانی From متعلق به کارمند باشد، ممکن است گیرندگان «via» و دامنهٔ ارائه‌دهنده را ببینند. امضای دامنه (DKIM) و نشانی برگشت (MAIL FROM) را با ارائه‌دهنده بررسی کنید.",
   "mail.setup.relayRecords": "پیش از هر تغییری، این نمونه‌ها را با رکوردهای ارائه‌دهنده‌تان مقایسه کنید.",
-  "mail.setup.relayTest": "این آزمایش همیشه از رله استفاده می‌کند. برای بررسی مسیریابی دامنه، از صندوق پستی یکی از کارکنان ایمیل بفرستید.",
+  "mail.setup.relayTest":
+    "این آزمایش همیشه از رله استفاده می‌کند. برای بررسی مسیریابی دامنه، از صندوق پستی یکی از کارکنان ایمیل بفرستید.",
   "mail.setup.remove": "حذف پیشنهاد",
   "mail.setup.removed": "پیشنهاد حذف شد. حساب‌های متصل تغییری نکردند.",
   "mail.setup.replace": "با ذخیره، پیشنهاد «{name}» جایگزین می‌شود. تنظیمات صندوق‌های پستی متصل تغییری نمی‌کند.",
@@ -1127,12 +1235,15 @@ export default {
   "mail.setup.route.smtp": "رلهٔ SMTP",
   "mail.setup.saveTest": "ذخیره و آزمایش اتصال",
   "mail.setup.scan": "اتصال سرویس‌های اسکن",
-  "mail.setup.scanHelp": "OWS از سرویس‌های شما می‌خواهد ایمیل‌های ورودی را اسکن کنند. Rspamd هرزنامه و ClamAV بدافزار را بررسی می‌کند.",
+  "mail.setup.scanHelp":
+    "OWS از سرویس‌های شما می‌خواهد ایمیل‌های ورودی را اسکن کنند. Rspamd هرزنامه و ClamAV بدافزار را بررسی می‌کند.",
   "mail.setup.scanHint": "اسکنرها را از طریق شبکهٔ خصوصی متصل کنید.",
   "mail.setup.scannerConfig": "تنظیمات پیشرفته · پیکربندی اسکنر",
   "mail.setup.sender": "انتخاب فرستنده و مسیر",
-  "mail.setup.senderHint": "در «ایمیل فضای کاری»، سرور OWS یا یک رلهٔ SMTP جداگانه را انتخاب و نام و نشانی فرستنده را همان‌جا تنظیم کنید. تنظیمات تحویل ایمیل کارکنان تغییر نمی‌کند.",
-  "mail.setup.sendTest": "در «ایمیل فضای کاری»، پیامی آزمایشی به نشانی‌ای که مدیریت می‌کنید بفرستید و دریافت آن را بررسی کنید. این صفحه را تازه‌سازی کنید تا وضعیت فرستنده را ببینید.",
+  "mail.setup.senderHint":
+    "در «ایمیل فضای کاری»، سرور OWS یا یک رلهٔ SMTP جداگانه را انتخاب و نام و نشانی فرستنده را همان‌جا تنظیم کنید. تنظیمات تحویل ایمیل کارکنان تغییر نمی‌کند.",
+  "mail.setup.sendTest":
+    "در «ایمیل فضای کاری»، پیامی آزمایشی به نشانی‌ای که مدیریت می‌کنید بفرستید و دریافت آن را بررسی کنید. این صفحه را تازه‌سازی کنید تا وضعیت فرستنده را ببینید.",
   "mail.setup.smtp": "تنظیمات SMTP",
   "mail.setup.smtpExample": "smtp.example.com",
   "mail.setup.smtpHost": "میزبان SMTP",
@@ -1156,16 +1267,19 @@ export default {
   "mail.setup.testHint": "یک پیام به نشانی‌ای بفرستید که بتوانید بررسی کنید.",
   "mail.setup.testSender": "آزمایش اعلان",
   "mail.setup.title": "راهنمای راه‌اندازی",
-  "mail.setup.txt": "رکورد TXT را از بخش دامنه‌ها به ریشهٔ دامنه اضافه کنید. تا زمانی که مسیریابی ایمیل آماده نشده است MX را تغییر ندهید.",
+  "mail.setup.txt":
+    "رکورد TXT را از بخش دامنه‌ها به ریشهٔ دامنه اضافه کنید. تا زمانی که مسیریابی ایمیل آماده نشده است MX را تغییر ندهید.",
   "mail.setup.unsaved": "پیش از رفتن به مرحلهٔ دیگر تغییرات را ذخیره یا لغو کنید.",
   "mail.setup.verify": "تأیید دامنه",
   "mail.setup.verifyDomain": "اثبات مالکیت دامنه",
-  "mail.setup.verifyHint": "پیش از تأیید دامنه از مالکیت آن مطمئن شوید. مدیران استقرار می‌توانند بدون جستجوی DNS دامنه را تأیید کنند. ممکن است از دامنه برای تعیین عضویت سازمان هم استفاده شود.",
+  "mail.setup.verifyHint":
+    "پیش از تأیید دامنه از مالکیت آن مطمئن شوید. مدیران استقرار می‌توانند بدون جستجوی DNS دامنه را تأیید کنند. ممکن است از دامنه برای تعیین عضویت سازمان هم استفاده شود.",
   "mail.setup.virus": "اسکن بدافزار",
   "mail.setup.work": "اتصال صندوق پستی کاری من",
   "mail.setup.workHint": "پیشنهاد سازمان شما · {host}",
   "mail.setup.zoho": "Zoho Mail",
-  "mail.signature.help": "ایمیل تحت وب این متن را به پیام‌های جدید، پاسخ‌ها و پیام‌های بازارسال‌شده از {mailbox} اضافه می‌کند. برای حذف امضا این فیلد را خالی کنید.",
+  "mail.signature.help":
+    "ایمیل تحت وب این متن را به پیام‌های جدید، پاسخ‌ها و پیام‌های بازارسال‌شده از {mailbox} اضافه می‌کند. برای حذف امضا این فیلد را خالی کنید.",
   "mail.signature.missing": "پیش‌نویس بدون امضا باز شد. {reason}",
   "mail.signature.text": "متن امضا",
   "mail.signature.title": "امضا",
@@ -1174,18 +1288,22 @@ export default {
   "mail.sync.days": "{count, number} روز",
   "mail.sync.mode": "حالت همگام‌سازی",
   "mail.sync.onDemand": "بنا به درخواست",
-  "mail.sync.onDemandHint": "ایمیل فقط زمانی بررسی می‌شود که باز باشد. اعلان‌های پس‌زمینه و ذخیره در حافظهٔ نهان غیرفعال‌اند.",
+  "mail.sync.onDemandHint":
+    "ایمیل فقط زمانی بررسی می‌شود که باز باشد. اعلان‌های پس‌زمینه و ذخیره در حافظهٔ نهان غیرفعال‌اند.",
   "mail.sync.smart": "همگام‌سازی هوشمند",
-  "mail.sync.smartHint": "فقط خلاصه‌های اخیر و پیام‌هایی که باز می‌کنید به‌طور موقت در حافظهٔ نهان ذخیره می‌شوند. جستجوی ایمیل‌های قدیمی همچنان ممکن است. پیوست‌ها در حافظهٔ نهان ذخیره نمی‌شوند.",
+  "mail.sync.smartHint":
+    "فقط خلاصه‌های اخیر و پیام‌هایی که باز می‌کنید به‌طور موقت در حافظهٔ نهان ذخیره می‌شوند. جستجوی ایمیل‌های قدیمی همچنان ممکن است. پیوست‌ها در حافظهٔ نهان ذخیره نمی‌شوند.",
   "mail.sync.window": "ذخیرهٔ ایمیل‌های اخیر در حافظهٔ نهان",
   "mail.undo.help": "ایمیل پیش از تحویل پیام شما این مدت صبر می‌کند.",
   "mail.undo.inherit": "طبق تنظیمات سازمان ({seconds} ثانیه)",
   "mail.undo.locked": "تنظیم‌شده توسط سازمانتان: {reason}",
   "mail.undo.period": "مهلت لغو",
   "mail.undo.seconds": "{seconds} ثانیه",
-  "mail.undo.sessionChanged": "فضای کاری یا حسابتان تغییر کرده است. برای ویرایش این تنظیمات ایمیل را دوباره بارگیری کنید.",
+  "mail.undo.sessionChanged":
+    "فضای کاری یا حسابتان تغییر کرده است. برای ویرایش این تنظیمات ایمیل را دوباره بارگیری کنید.",
   "mail.undo.title": "لغو ارسال",
-  "mail.vacation.filter": "یک فیلتر فعال ایمیل تحویل را کنترل می‌کند. پیش از ویرایش پاسخ‌های خودکار تعطیلات آن قانون را تغییر دهید.",
+  "mail.vacation.filter":
+    "یک فیلتر فعال ایمیل تحویل را کنترل می‌کند. پیش از ویرایش پاسخ‌های خودکار تعطیلات آن قانون را تغییر دهید.",
   "mail.vacation.first": "روز آغاز (اختیاری)",
   "mail.vacation.last": "روز پایان (اختیاری)",
   "mail.vacation.message": "پیام",
@@ -1193,10 +1311,12 @@ export default {
   "mail.vacation.on": "فعال کردن پاسخ خودکار در تعطیلات",
   "mail.vacation.recipient": "کسانی که به {mailbox} ایمیل می‌فرستند ممکن است این پاسخ را دریافت کنند.",
   "mail.vacation.reload": "بارگیری دوبارهٔ تنظیمات",
-  "mail.vacation.rich": "این صندوق پستی از پاسخی با متن قالب‌بندی‌شده استفاده می‌کند. می‌توانید آن را اینجا فعال یا غیرفعال کنید.",
+  "mail.vacation.rich":
+    "این صندوق پستی از پاسخی با متن قالب‌بندی‌شده استفاده می‌کند. می‌توانید آن را اینجا فعال یا غیرفعال کنید.",
   "mail.vacation.save": "ذخیره تغییرات",
   "mail.vacation.title": "پاسخ خودکار در تعطیلات",
-  "mail.vacation.zone": "تاریخ‌ها بر اساس منطقهٔ زمانی {zone} هستند. روز پایان را خالی بگذارید تا ارسال پاسخ‌ها تا زمان غیرفعال کردنشان ادامه یابد.",
+  "mail.vacation.zone":
+    "تاریخ‌ها بر اساس منطقهٔ زمانی {zone} هستند. روز پایان را خالی بگذارید تا ارسال پاسخ‌ها تا زمان غیرفعال کردنشان ادامه یابد.",
   "mail.web.addMailbox": "افزودن صندوق پستی دیگر",
   "mail.web.after": "پس از تاریخ",
   "mail.web.allInboxes": "همهٔ صندوق‌های ورودی",
@@ -1254,7 +1374,8 @@ export default {
   "mail.web.newMail": "ایمیل جدید رسید.",
   "mail.web.noMailbox": "هنوز صندوق پستی ندارید",
   "mail.web.noMailboxConnect": "صندوق پستی موجودتان در Gmail، Microsoft 365 یا سرویس ایمیل دیگری را اضافه کنید.",
-  "mail.web.noMailboxHint": "مدیر می‌تواند در مدیریت › برنامه‌ها › ایمیل به شما صندوق پستی اختصاص دهد یا شما را به صندوق پستی مشترک اضافه کند.",
+  "mail.web.noMailboxHint":
+    "مدیر می‌تواند در مدیریت › برنامه‌ها › ایمیل به شما صندوق پستی اختصاص دهد یا شما را به صندوق پستی مشترک اضافه کند.",
   "mail.web.noRecipients": "بدون گیرنده",
   "mail.web.noSubject": "(بدون موضوع)",
   "mail.web.nothingFound": "هیچ پیامی با جستجوی شما مطابقت ندارد.",
@@ -1292,7 +1413,8 @@ export default {
   "mail.web.sharedRead": "مشترک: امکان خواندن پیام‌ها",
   "mail.web.sharedSend": "مشترک: امکان خواندن و ارسال از این نشانی",
   "mail.web.spamCount": "هرزنامه: {count}",
-  "mail.web.spamNote": "پیام‌های علامت‌گذاری‌شده به‌عنوان هرزنامه و پیام‌های فرستندگان مسدودشده اینجا می‌مانند تا آن‌ها را به صندوق ورودی برگردانید.",
+  "mail.web.spamNote":
+    "پیام‌های علامت‌گذاری‌شده به‌عنوان هرزنامه و پیام‌های فرستندگان مسدودشده اینجا می‌مانند تا آن‌ها را به صندوق ورودی برگردانید.",
   "mail.web.star": "ستاره‌دار کردن پیام",
   "mail.web.starred": "ستاره‌دار",
   "mail.web.subject": "موضوع",
@@ -1309,7 +1431,8 @@ export default {
   "mail.web.unstar": "برداشتن ستاره",
   "mail.web.unstarred": "بدون ستاره",
   "mail.web.withAttachment": "دارای پیوست",
-  "mail.widget.inbox.description": "تازه‌ترین ایمیل یا سه ایمیل آخر، با امکان پاسخ، بایگانی و علامت‌گذاری به‌عنوان خوانده‌شده در همین‌جا.",
+  "mail.widget.inbox.description":
+    "تازه‌ترین ایمیل یا سه ایمیل آخر، با امکان پاسخ، بایگانی و علامت‌گذاری به‌عنوان خوانده‌شده در همین‌جا.",
   "mail.widget.inbox.label": "ایمیل",
   "mail.writing.addWord": "درج «{after}»",
   "mail.writing.apply": "اعمال اصلاحات",
@@ -1328,5 +1451,5 @@ export default {
   "mail.writing.tooLong": "بازبینی برای پیش‌نویس کامل با حداکثر {count, number} نویسه امکان‌پذیر است.",
   "mail.writing.unavailable": "کمک در نوشتن ایمیل در دسترس نیست.",
   "mail.writing.unchanged": "اصلاحی پیشنهاد نشد",
-  "mail.writing.working": "در حال نوشتن…"
+  "mail.writing.working": "در حال نوشتن…",
 };

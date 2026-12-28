@@ -2,22 +2,32 @@ import type { FlowDocument, FlowFunction, FlowStarter } from "@open-workspace/au
 import { aiSteps } from "@open-workspace/automation-contracts/ai";
 import { chatMessageCreated, personalMentionEvent } from "@open-workspace/automation-contracts/chat";
 import { decisionSteps } from "@open-workspace/automation-contracts/durable";
-import { valueOf, type Reference } from "@open-workspace/automation-contracts/expression";
+import { valueOf } from "@open-workspace/automation-contracts/expression";
+import type { Reference } from "@open-workspace/automation-contracts/expression";
 import { isSheetRangeEvent } from "@open-workspace/automation-contracts/sheet-ranges";
 import { ADD_RECORD, TABLE_RECORD_ADDED, tableSteps } from "@open-workspace/automation-contracts/tables";
 import type { Slot } from "@open-workspace/automation-contracts/tree";
+import type { useT } from "@open-workspace/client-core/i18n";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
 import { fileSavedEvent, isFolderItemEvent } from "@open-workspace/core/files";
 import { chatFlowSend } from "@open-workspace/core/recipient";
-import type { useT } from "@open-workspace/client-core/i18n";
 import { chipLabel } from "./Chart";
 import { isIncomingMail, starterKind } from "./discovery";
 import { typesOf, variablesForSlot } from "./Variables";
 
-export interface Suggestion { reason: string; list?: string }
+export interface Suggestion {
+  reason: string;
+  list?: string;
+}
 
 /** Rank by the closest visible output first, then by the starter. The picker intersects these with its ready entries. */
-export function suggestedSteps(definition: FlowDocument, slot: Slot, functions: Map<string, FlowFunction>, starters: FlowStarter[], t: ReturnType<typeof useT>) {
+export function suggestedSteps(
+  definition: FlowDocument,
+  slot: Slot,
+  functions: Map<string, FlowFunction>,
+  starters: FlowStarter[],
+  t: ReturnType<typeof useT>,
+) {
   const suggestions = new Map<string, Suggestion>();
   function suggest(id: string, reason: string, source?: Reference) {
     if (suggestions.has(id)) return;

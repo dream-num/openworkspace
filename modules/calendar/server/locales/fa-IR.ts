@@ -9,9 +9,11 @@ export default {
   "calendar.bookMail.heading": "یادآوری وقت ملاقات",
   "calendar.bookMail.join": "برای پیوستن از طریق Open Meet وارد شوید:",
   "calendar.bookMail.passcode": "رمز ورود به جلسه: {password}",
-  "calendar.bookMail.privacy": "این پیام را محرمانه نگه دارید. هر کسی که پیوند مهمان را داشته باشد می‌تواند وقت ملاقاتتان را لغو کند.",
+  "calendar.bookMail.privacy":
+    "این پیام را محرمانه نگه دارید. هر کسی که پیوند مهمان را داشته باشد می‌تواند وقت ملاقاتتان را لغو کند.",
   "calendar.bookMail.reminder": "{title} — یادآوری وقت ملاقات",
-  "calendar.bookMail.visitorReminder": "برای پیوستن بدون ورود به حساب، از پیوند خصوصی جلسه و رمز درج‌شده در تأییدیهٔ رزرو استفاده کنید.",
+  "calendar.bookMail.visitorReminder":
+    "برای پیوستن بدون ورود به حساب، از پیوند خصوصی جلسه و رمز درج‌شده در تأییدیهٔ رزرو استفاده کنید.",
   "calendar.import.booking": "رزرو هتل",
   "calendar.import.confirmation": "تأیید: {code}",
   "calendar.import.event": "رویداد",
@@ -21,14 +23,19 @@ export default {
   "calendar.import.invitation": "دعوت‌نامهٔ تقویم",
   "calendar.import.reservation": "رزرو",
   "calendar.import.stay": "اقامت در {hotel}",
-  "calendar.insightsDisabled": "تحلیل زمان برای سازمان شما غیرفعال است. مدیر می‌تواند آن را در مدیریت › برنامه‌ها › تقویم فعال کند.",
+  "calendar.insightsDisabled":
+    "تحلیل زمان برای سازمان شما غیرفعال است. مدیر می‌تواند آن را در مدیریت › برنامه‌ها › تقویم فعال کند.",
   "calendar.invitation.cancelled": "{actor} {hasTitle, select, yes {«{title}»} other {رویداد}} را لغو کرد",
-  "calendar.invitation.cancelledOccurrence": "{actor} یکی از نوبت‌های {hasTitle, select, yes {«{title}»} other {رویداد}} را لغو کرد",
+  "calendar.invitation.cancelledOccurrence":
+    "{actor} یکی از نوبت‌های {hasTitle, select, yes {«{title}»} other {رویداد}} را لغو کرد",
   "calendar.invitation.changed": "{actor} زمان {hasTitle, select, yes {«{title}»} other {رویداد}} را تغییر داد",
-  "calendar.invitation.changedOccurrence": "{actor} زمان یکی از نوبت‌های {hasTitle, select, yes {«{title}»} other {رویداد}} را تغییر داد",
+  "calendar.invitation.changedOccurrence":
+    "{actor} زمان یکی از نوبت‌های {hasTitle, select, yes {«{title}»} other {رویداد}} را تغییر داد",
   "calendar.invitation.new": "{actor} شما را به {hasTitle, select, yes {«{title}»} other {رویداد}} دعوت کرد",
-  "calendar.invitation.newOccurrence": "{actor} شما را به یکی از نوبت‌های {hasTitle, select, yes {«{title}»} other {رویداد}} دعوت کرد",
-  "calendar.invitation.when": "{allDay, select, yes {{start}، تمام روز} other {{start}}}{repeats, select, yes {، تکرارشونده} other {}}",
+  "calendar.invitation.newOccurrence":
+    "{actor} شما را به یکی از نوبت‌های {hasTitle, select, yes {«{title}»} other {رویداد}} دعوت کرد",
+  "calendar.invitation.when":
+    "{allDay, select, yes {{start}، تمام روز} other {{start}}}{repeats, select, yes {، تکرارشونده} other {}}",
   "calendar.invitationMail.cancelled": "لغو شد: {title}",
   "calendar.invitationMail.subject": "دعوت‌نامه: {title}",
   "calendar.locationDisabled": "قابلیت محل کار برای سازمان شما غیرفعال است.",
@@ -36,11 +43,15 @@ export default {
   "calendar.reconnect.title": "اتصال دوباره به {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {رویداد تقویم}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}، تمام روز} other {شروع: {start}}}",
-  "calendar.syncConflict.address": "{dated, select, yes {نوبت: {occurrence}. } other {}}برای همگام‌سازی جلسه، نشانی ایمیل هر عضو دعوت‌شده از فضای کاری را اضافه کنید.",
-  "calendar.syncConflict.body": "{dated, select, yes {نوبت: {occurrence}. } other {}}تغییرات OWS و «تقویم Google» متفاوت‌اند. هر دو نسخه حفظ شده‌اند و همگام‌سازی سایر جلسات ادامه دارد.",
+  "calendar.syncConflict.address":
+    "{dated, select, yes {نوبت: {occurrence}. } other {}}برای همگام‌سازی جلسه، نشانی ایمیل هر عضو دعوت‌شده از فضای کاری را اضافه کنید.",
+  "calendar.syncConflict.body":
+    "{dated, select, yes {نوبت: {occurrence}. } other {}}تغییرات OWS و «تقویم Google» متفاوت‌اند. هر دو نسخه حفظ شده‌اند و همگام‌سازی سایر جلسات ادامه دارد.",
   "calendar.syncConflict.paused": "همگام‌سازی موقتاً متوقف شد · {named, select, yes {{title}} other {جلسهٔ بدون عنوان}}",
-  "calendar.syncConflict.recurrence": "{dated, select, yes {نوبت: {occurrence}. } other {}}OWS نمی‌تواند این قاعدهٔ تکرار را وارد کند. مجموعه رویدادها را در «تقویم Google» بررسی کنید.",
-  "calendar.syncConflict.roster": "{dated, select, yes {نوبت: {occurrence}. } other {}}Google فقط بخشی از فهرست مهمانان را برگرداند. فهرست را در «تقویم Google» به‌روز کنید.",
+  "calendar.syncConflict.recurrence":
+    "{dated, select, yes {نوبت: {occurrence}. } other {}}OWS نمی‌تواند این قاعدهٔ تکرار را وارد کند. مجموعه رویدادها را در «تقویم Google» بررسی کنید.",
+  "calendar.syncConflict.roster":
+    "{dated, select, yes {نوبت: {occurrence}. } other {}}Google فقط بخشی از فهرست مهمانان را برگرداند. فهرست را در «تقویم Google» به‌روز کنید.",
   "calendar.syncConflict.title": "تداخل در همگام‌سازی تقویم · {named, select, yes {{title}} other {جلسهٔ بدون عنوان}}",
   "calendar.refusal.calendar": "چنین تقویمی وجود ندارد یا با شما به اشتراک گذاشته نشده است.",
   "calendar.refusal.event": "چنین رویدادی وجود ندارد یا نمی‌توانید آن را ببینید.",

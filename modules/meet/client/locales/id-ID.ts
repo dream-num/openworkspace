@@ -1,16 +1,19 @@
 export default {
   "meet.phone.target": "Ekstensi tujuan",
   "meet.phone.inactiveExtension": "{number} · Tidak aktif",
-  "meet.phone.inactiveReason": "Administrator harus mengaktifkan akses masuk anggota ini sebelum Anda dapat meneleponnya.",
+  "meet.phone.inactiveReason":
+    "Administrator harus mengaktifkan akses masuk anggota ini sebelum Anda dapat meneleponnya.",
   "meet.phone.cardExtension": "Ekstensi: {number}",
   "meet.phone.callExtension": "Hubungi ekstensi {number} dari {from}",
   "meet.phone.extensionUnavailable": "Ekstensi ini sudah tidak tersedia. Periksa kartu profil dan coba lagi.",
-  "meet.phone.refused": "Panggilan gagal. Periksa nomor, lalu beri tahu administrator waktu panggilan dan kode kesalahan jika ada.",
+  "meet.phone.refused":
+    "Panggilan gagal. Periksa nomor, lalu beri tahu administrator waktu panggilan dan kode kesalahan jika ada.",
   "meet.phone.hold": "Tahan",
   "meet.phone.resume": "Lanjutkan panggilan",
   "meet.phone.held": "Ditahan",
   "meet.phone.transfer": "Alihkan",
-  "meet.phone.transferHint": "Anda akan keluar dari panggilan begitu ekstensi berdering. Jika tidak ada yang menjawab, panggilan akan berakhir.",
+  "meet.phone.transferHint":
+    "Anda akan keluar dari panggilan begitu ekstensi berdering. Jika tidak ada yang menjawab, panggilan akan berakhir.",
   "meet.phone.choose": "Pilih ekstensi",
   "meet.phone.transferred": "Dialihkan",
   "meet.phone.elsewhere": "Dijawab di tempat lain",
@@ -96,7 +99,8 @@ export default {
   "meet.visitor.revoked": "Link tamu dicabut.",
   "meet.visitor.refused": "Link ini tidak tersedia. Minta undangan baru kepada penyelenggara.",
   "meet.guest.title": "Gabung sebagai tamu",
-  "meet.guest.hint": "Peserta lain akan melihat nama tampilan Anda. Mikrofon dan kamera akan nonaktif saat Anda bergabung.",
+  "meet.guest.hint":
+    "Peserta lain akan melihat nama tampilan Anda. Mikrofon dan kamera akan nonaktif saat Anda bergabung.",
   "meet.guest.name": "Nama tampilan",
   "meet.guest.password": "Kode akses rapat",
   "meet.guest.refused": "Periksa tautan dan kode akses dalam undangan atau hubungi penyelenggara.",
@@ -147,7 +151,8 @@ export default {
   "meet.effects.missing": "Tidak dapat memuat latar ini. Coba lagi.",
   "meet.effects.colors": "Warna",
   "meet.agent.awaiting": "{name} mendengar Anda. Apa yang ingin Anda lakukan?",
-  "meet.agent.disclosure": "Peserta lain dapat mendengar Anda. Saat mendengarkan, layanan suara ruang kerja mentranskripsikan audio mikrofon Anda. Hanya permintaan untuk agen yang masuk ke chat pribadi.",
+  "meet.agent.disclosure":
+    "Peserta lain dapat mendengar Anda. Saat mendengarkan, layanan suara ruang kerja mentranskripsikan audio mikrofon Anda. Hanya permintaan untuk agen yang masuk ke chat pribadi.",
   "meet.agent.tools": "Alat agen pribadi untuk {name}",
   "meet.agent.stopNow": "Berhenti mendengarkan",
   "meet.agent.start": "Izinkan {name} mendengarkan mikrofon saya",
@@ -207,7 +212,8 @@ export default {
   "meet.home.viewInvitation": "Lihat undangan",
   "meet.home.manageSchedule": "Kelola acara",
   "meet.home.openCalendar": "Buka kalender",
-  "meet.home.callsOff": "Organisasi Anda menonaktifkan panggilan. Rapat masih dapat direncanakan dan dibagikan. Tidak ada yang bisa memulai atau bergabung sampai admin mengaktifkan Panggilan di Admin › Aplikasi.",
+  "meet.home.callsOff":
+    "Organisasi Anda menonaktifkan panggilan. Rapat masih dapat direncanakan dan dibagikan. Tidak ada yang bisa memulai atau bergabung sampai admin mengaktifkan Panggilan di Admin › Aplikasi.",
   "meet.home.nothingToday": "Tidak ada rapat terjadwal hari ini",
   "meet.home.nothingTodayText": "Rapat yang Anda buat dan yang mengundang Anda muncul di sini.",
   "meet.home.now": "Sekarang",
@@ -242,8 +248,10 @@ export default {
   "meet.green.more": "{count} orang lagi",
   "meet.recording.unavailable": "Perekaman otomatis tidak dapat dimulai. Buka catatan rapat AI untuk detailnya.",
   "meet.green.bothHint": "Rapat ini direkam dengan video untuk catatan AI dan transkrip.",
-  "meet.green.recordingAccess": "Secara default, hanya penyelenggara yang dapat melihat catatan dan transkrip. Rekan yang diundang mungkin dapat memutar rekaman.",
-  "meet.green.legacyVideo": "Setelan sebelumnya akan merekam video. Aktifkan catatan untuk menambahkan ringkasan dan transkrip.",
+  "meet.green.recordingAccess":
+    "Secara default, hanya penyelenggara yang dapat melihat catatan dan transkrip. Rekan yang diundang mungkin dapat memutar rekaman.",
+  "meet.green.legacyVideo":
+    "Setelan sebelumnya akan merekam video. Aktifkan catatan untuk menambahkan ringkasan dan transkrip.",
   "meet.green.scheduledVideo": "Perekaman video dijadwalkan. Catatan rapat AI tidak tersedia.",
   "meet.green.scheduledAudio": "Perekaman audio dijadwalkan. Catatan rapat AI tidak tersedia.",
   "meet.green.cancelVideo": "Nonaktifkan perekaman terjadwal",
@@ -260,7 +268,8 @@ export default {
   "meet.green.microphone": "Mikrofon",
   "meet.green.speaker": "Speaker",
   "meet.green.systemSpeaker": "Bawaan sistem",
-  "meet.green.speakerWhy": "Browser ini tidak mengizinkan halaman memilih speaker. Suara diputar melalui speaker yang digunakan sistem.",
+  "meet.green.speakerWhy":
+    "Browser ini tidak mengizinkan halaman memilih speaker. Suara diputar melalui speaker yang digunakan sistem.",
   "meet.green.camera": "Kamera",
   "meet.camera.paused": "Kamera dijeda.",
   "meet.camera.ended": "Kamera berhenti. Matikan lalu nyalakan lagi untuk mencoba kembali.",
@@ -320,7 +329,8 @@ export default {
   "meet.call.you": "Anda",
   "meet.call.handRaised": "Tangan diangkat",
   "meet.call.mediaUnavailable": "Audio, video, dan berbagi layar tidak tersedia dalam panggilan ini.",
-  "meet.call.mediaUnreachable": "Audio dan video saat ini tidak tersedia. Anda sudah dalam panggilan. Keluar lalu bergabung lagi untuk mencoba kembali.",
+  "meet.call.mediaUnreachable":
+    "Audio dan video saat ini tidak tersedia. Anda sudah dalam panggilan. Keluar lalu bergabung lagi untuk mencoba kembali.",
   "meet.call.mediaConnecting": "Menyiapkan audio dan video…",
   "meet.call.media.reconnecting": "Menghubungkan ulang audio dan video…",
   "meet.call.personReconnecting": "Menghubungkan ulang…",
@@ -342,7 +352,8 @@ export default {
   "meet.devices.unlock": "Izinkan akses mikrofon untuk menampilkan daftar mikrofon dan speaker.",
   "meet.devices.unnamed": "Perangkat {number}",
   "meet.call.media.no_device": "Anda sudah dalam panggilan. Browser tidak dapat memulai audio dan video.",
-  "meet.call.media.unsupported": "Browser ini tidak mendukung satu pun format audio dan video panggilan (Opus, VP8, H.264).",
+  "meet.call.media.unsupported":
+    "Browser ini tidak mendukung satu pun format audio dan video panggilan (Opus, VP8, H.264).",
   "meet.call.media.ended": "Audio dan video perangkat ini berakhir. Keluar dan bergabung lagi untuk melanjutkan.",
   "meet.call.publishNotAllowed": "Aturan panggilan tidak mengizinkan Anda mengaktifkan fitur ini.",
   "meet.call.cannotSend": "Browser tidak mendukung format yang diperlukan untuk mengirimnya dalam panggilan.",
@@ -351,7 +362,8 @@ export default {
   "meet.call.screenOf": "{name} (presentasi)",
   "meet.call.soundBlocked": "Browser memblokir suara panggilan sampai Anda mengizinkannya di sini.",
   "meet.call.soundOn": "Aktifkan suara",
-  "meet.call.stoppedByHost": "Host mematikan mikrofon atau kamera Anda. Anda bisa menyalakannya lagi jika aturan panggilan mengizinkan.",
+  "meet.call.stoppedByHost":
+    "Host mematikan mikrofon atau kamera Anda. Anda bisa menyalakannya lagi jika aturan panggilan mengizinkan.",
   "meet.call.trackUnsupported": "Browser tidak dapat menampilkan format video ini",
   "meet.call.micOff": "Mikrofon nonaktif",
   "meet.call.waiting": "{count, plural, =1 {{name} ingin bergabung} other {# orang ingin bergabung}}",
@@ -368,10 +380,12 @@ export default {
   "meet.panel.host": "Kontrol host",
   "meet.panel.settings": "Setelan",
   "meet.panel.recording": "Perekaman",
-  "meet.recording.noMicrophone": "Tidak ada audio mikrofon yang direkam sehingga transkrip dan ringkasan tidak tersedia.",
+  "meet.recording.noMicrophone":
+    "Tidak ada audio mikrofon yang direkam sehingga transkrip dan ringkasan tidak tersedia.",
   "meet.recording.preparingNotes": "Menyiapkan transkrip dan ringkasan…",
   "meet.recording.audioActive": "Menyimpan audio untuk diputar ulang.",
-  "meet.recording.upgradeHint": "Audio yang sudah direkam disimpan. Mulai sekarang kamera dan layar bersama disertakan dalam rekaman yang sama. Transkrip akan mengikuti video.",
+  "meet.recording.upgradeHint":
+    "Audio yang sudah direkam disimpan. Mulai sekarang kamera dan layar bersama disertakan dalam rekaman yang sama. Transkrip akan mengikuti video.",
   "meet.recording.addVideo": "Tambahkan video ke catatan",
   "meet.recording.startNotes": "Mulai catatan rapat AI",
   "meet.recording.videoNotesPill": "Merekam video · Catatan AI",
@@ -380,23 +394,30 @@ export default {
   "meet.recording.notesTitle": "Ringkasan, transkrip, dan rekaman",
   "meet.recording.stopNotes": "Berhenti membuat catatan",
   "meet.recording.stopNotesTitle": "Berhenti membuat catatan?",
-  "meet.recording.stopNotesText": "Perekaman akan berhenti. Penyelenggara akan menerima ringkasan, transkrip, dan rekaman rapat hingga saat ini.",
+  "meet.recording.stopNotesText":
+    "Perekaman akan berhenti. Penyelenggara akan menerima ringkasan, transkrip, dan rekaman rapat hingga saat ini.",
   "meet.recording.notesUnavailable": "Catatan rapat memerlukan transkripsi dan notula rapat yang diaktifkan.",
   "meet.recording.title": "Rekam panggilan video",
-  "meet.recording.tracks": "Rekaman video menyatukan suara, kamera, dan layar bersama. Tanpa sumber video, hanya audio yang disimpan.",
-  "meet.recording.private": "Rekaman milik orang yang memulainya. Orang lain tidak bisa memutar atau mengunduhnya sampai pemilik membagikannya.",
-  "meet.recording.encryption": "Panggilan dienkripsi saat transit tanpa enkripsi menyeluruh. Ini memungkinkan ruang kerja merekam panggilan.",
+  "meet.recording.tracks":
+    "Rekaman video menyatukan suara, kamera, dan layar bersama. Tanpa sumber video, hanya audio yang disimpan.",
+  "meet.recording.private":
+    "Rekaman milik orang yang memulainya. Orang lain tidak bisa memutar atau mengunduhnya sampai pemilik membagikannya.",
+  "meet.recording.encryption":
+    "Panggilan dienkripsi saat transit tanpa enkripsi menyeluruh. Ini memungkinkan ruang kerja merekam panggilan.",
   "meet.recording.requestNotes": "Minta catatan pribadi",
-  "meet.recording.notesScope": "Dapatkan ringkasan dan transkrip pribadi dari seluruh rekaman. Pilih bagian untuk memutarnya.",
+  "meet.recording.notesScope":
+    "Dapatkan ringkasan dan transkrip pribadi dari seluruh rekaman. Pilih bagian untuk memutarnya.",
   "meet.recording.notesRequested": "Catatan pribadi untuk rekaman ini diminta.",
   "meet.recording.start": "Mulai merekam",
   "meet.recording.stop": "Hentikan perekaman",
   "meet.recording.saving": "Perekaman berhenti dan hasilnya sedang disimpan.",
   "meet.recording.confirmTitle": "Pastikan semua orang siap",
-  "meet.recording.confirmText": "Semua peserta, termasuk yang bergabung nanti, akan melihat bahwa panggilan direkam. Pastikan mereka setuju untuk direkam.",
+  "meet.recording.confirmText":
+    "Semua peserta, termasuk yang bergabung nanti, akan melihat bahwa panggilan direkam. Pastikan mereka setuju untuk direkam.",
   "meet.recording.confirmStart": "Mulai",
   "meet.recording.stopTitle": "Hentikan perekaman?",
-  "meet.recording.stopText": "Rekaman akan disimpan dan diperiksa. Setelah itu pemilik dapat memutar dan membagikannya.",
+  "meet.recording.stopText":
+    "Rekaman akan disimpan dan diperiksa. Setelah itu pemilik dapat memutar dan membagikannya.",
   "meet.recording.cancel": "Batal",
   "meet.recording.list": "Rekaman",
   "meet.recording.none": "Tidak ada rekaman yang dapat Anda buka.",
@@ -411,7 +432,8 @@ export default {
   "meet.recording.take": "{source} · rekaman {number}",
   "meet.recording.segment": "{source} · segmen {number}",
   "meet.recording.play": "Putar rekaman",
-  "meet.recording.partial": "Sebagian rekaman hilang. Bagian yang tersimpan dapat diputar dan bagian yang hilang ditandai.",
+  "meet.recording.partial":
+    "Sebagian rekaman hilang. Bagian yang tersimpan dapat diputar dan bagian yang hilang ditandai.",
   "meet.recording.state.requested": "Memulai",
   "meet.recording.state.starting": "Memulai",
   "meet.recording.state.recording": "Sedang merekam",
@@ -419,7 +441,8 @@ export default {
   "meet.recording.state.ready": "Siap",
   "meet.recording.state.partial": "Disimpan sebagian",
   "meet.recording.state.failed": "Belum disimpan",
-  "meet.recording.drive": "Rekaman disimpan di folder “Meet Recordings” di Drive penyelenggara. Jika dimulai pada waktu yang dijadwalkan, undangan dari organisasi Anda dapat memutarnya. Untuk orang lain, penyelenggara harus membagikannya.",
+  "meet.recording.drive":
+    "Rekaman disimpan di folder “Meet Recordings” di Drive penyelenggara. Jika dimulai pada waktu yang dijadwalkan, undangan dari organisasi Anda dapat memutarnya. Untuk orang lain, penyelenggara harus membagikannya.",
   "meet.minutes.edit": "Edit poin",
   "meet.minutes.editText": "Teks poin",
   "meet.minutes.save": "Simpan perubahan",
@@ -439,7 +462,8 @@ export default {
   "meet.minutes.openTask": "Buka tugas",
   "meet.minutes.proposeTasks": "Usulkan tindakan kepada penanggung jawab",
   "meet.minutes.evidenceAccess": "Bagikan bukti rapat",
-  "meet.minutes.evidenceScope": "Karyawan dapat membuka seluruh rekaman, transkrip, dan notula. Mencabut akses pelihat langsung tidak menghapus peran lain atau akses melalui grup atau folder.",
+  "meet.minutes.evidenceScope":
+    "Karyawan dapat membuka seluruh rekaman, transkrip, dan notula. Mencabut akses pelihat langsung tidak menghapus peran lain atau akses melalui grup atau folder.",
   "meet.minutes.evidenceEmployee": "Pilih karyawan",
   "meet.minutes.shareEvidence": "Bagikan dengan {name}",
   "meet.minutes.unshareEvidence": "Cabut akses lihat {name}",
@@ -463,7 +487,8 @@ export default {
   "meet.minutes.state.running": "Menyusun draf notula rapat",
   "meet.minutes.state.ready": "Notula siap",
   "meet.minutes.state.partial": "Sebagian notula tidak lengkap.",
-  "meet.minutes.modelDenied": "Penyedia menolak akses ke model. Admin dapat memeriksa koneksi atau menetapkan model cadangan yang tersedia untuk notula.",
+  "meet.minutes.modelDenied":
+    "Penyedia menolak akses ke model. Admin dapat memeriksa koneksi atau menetapkan model cadangan yang tersedia untuk notula.",
   "meet.minutes.state.failed": "Notula tidak dapat dibuat. Periksa izin model dan sumber.",
   "meet.minutes.state.cancelled": "Pembuatan notula dibatalkan",
   "meet.minutes.kind.topic": "Topik",
@@ -495,7 +520,8 @@ export default {
   "meet.transcript.download": "Download subtitel (.vtt)",
   "meet.transcript.title": "Transkrip",
   "meet.transcript.destination": "Model suara organisasi Anda akan memproses audio mikrofon dalam rekaman ini.",
-  "meet.transcript.queueFull": "Transkripsi otomatis tidak dapat dimasukkan ke antrean. Minta lagi jika ruang tersedia.",
+  "meet.transcript.queueFull":
+    "Transkripsi otomatis tidak dapat dimasukkan ke antrean. Minta lagi jika ruang tersedia.",
   "meet.transcript.generate": "Buat transkrip",
   "meet.transcript.mark.overlap": "Ucapan tumpang tindih",
   "meet.transcript.mark.inaudible": "Bagian tak terdengar",
@@ -506,21 +532,26 @@ export default {
   "meet.transcript.estimatedVoice": "Perkiraan suara {voice}",
   "meet.transcript.endpoint": "Mikrofon {endpoint}",
   "meet.transcript.silence": "Tidak ada ucapan yang dikenali.",
-  "meet.transcript.queuePosition": "{count, plural, =0 {Berikutnya dalam antrean transkripsi} other {Ada # tugas transkripsi di depan}}",
-  "meet.transcript.retryTime": "Transkripsi menunggu. Percobaan berikutnya paling cepat {time, date, medium} pukul {time, time, medium}.",
+  "meet.transcript.queuePosition":
+    "{count, plural, =0 {Berikutnya dalam antrean transkripsi} other {Ada # tugas transkripsi di depan}}",
+  "meet.transcript.retryTime":
+    "Transkripsi menunggu. Percobaan berikutnya paling cepat {time, date, medium} pukul {time, time, medium}.",
   "meet.transcript.state.queued": "Menunggu transkripsi",
   "meet.transcript.state.running": "Mentranskripsikan rekaman",
   "meet.transcript.state.ready": "Transkripsi selesai",
   "meet.transcript.state.partial": "Hanya sebagian trek mikrofon yang dapat ditranskripsikan.",
-  "meet.transcript.historicalIncomplete": "Trek mikrofon asli hilang atau tidak cocok dengan linimasa rekaman. Pulihkan sumber asli yang utuh untuk mentranskripsikannya.",
-  "meet.transcript.historicalRecorder": "Trek mikrofon lama ini memerlukan perekam privat. Periksa koneksi perekam di setelan deployment.",
+  "meet.transcript.historicalIncomplete":
+    "Trek mikrofon asli hilang atau tidak cocok dengan linimasa rekaman. Pulihkan sumber asli yang utuh untuk mentranskripsikannya.",
+  "meet.transcript.historicalRecorder":
+    "Trek mikrofon lama ini memerlukan perekam privat. Periksa koneksi perekam di setelan deployment.",
   "meet.transcript.state.failed": "Transkripsi gagal. Periksa model suara dan izin sumber.",
   "meet.transcript.state.cancelled": "Transkripsi dibatalkan",
   "meet.recordingFile.back": "Kembali",
   "meet.recordingFile.loading": "Membuka rekaman",
   "meet.recordingFile.download": "Download",
   "meet.ended.accessChanged": "Anda tidak lagi memiliki akses ke panggilan ini",
-  "meet.people.inviteUnavailable": "Anda tidak bisa menambahkan orang selama panggilan. Mulai panggilan grup dari Panggilan atau bagikan link rapat.",
+  "meet.people.inviteUnavailable":
+    "Anda tidak bisa menambahkan orang selama panggilan. Mulai panggilan grup dari Panggilan atau bagikan link rapat.",
   "meet.people.add": "Tambahkan orang",
   "meet.people.waiting": "Menunggu untuk bergabung",
   "meet.people.admit": "Izinkan masuk",
@@ -548,7 +579,8 @@ export default {
   "meet.info.joining": "Info bergabung",
   "meet.info.copy": "Salin info bergabung",
   "meet.info.code": "Kode rapat: {code}",
-  "meet.info.files": "Bergabung ke rapat tidak memberi akses ke file atau percakapan. Setiap item dibagikan secara terpisah.",
+  "meet.info.files":
+    "Bergabung ke rapat tidak memberi akses ke file atau percakapan. Setiap item dibagikan secara terpisah.",
   "meet.host.intro": "Gunakan setelan ini untuk mengelola rapat. Hanya host dan rekan host yang memiliki akses.",
   "meet.host.lock": "Kunci rapat",
   "meet.host.letEveryone": "Izinkan semua orang",
@@ -573,7 +605,8 @@ export default {
   "meet.present.resumeAfterQuestions": "Lanjutkan pemaparan setelah menjawab pertanyaan",
   "meet.present.pickTitle": "Presentasikan file ruang kerja",
   "meet.present.startPresenting": "Mulai presentasi",
-  "meet.present.takeoverNote": "{name} sedang mempresentasikan. Saat memulai presentasi, Anda akan mengambil alih kendali.",
+  "meet.present.takeoverNote":
+    "{name} sedang mempresentasikan. Saat memulai presentasi, Anda akan mengambil alih kendali.",
   "meet.present.loadingFiles": "Memuat file Anda…",
   "meet.present.noFiles": "Tidak ditemukan presentasi, spreadsheet, dokumen, atau PDF di Drive Anda.",
   "meet.present.kind.slide": "Presentasi",
@@ -610,10 +643,13 @@ export default {
   "meet.present.speakerNotesPrivate": "Hanya Anda yang melihat catatan ini.",
   "meet.present.noNotes": "Slide ini tidak memiliki catatan pembicara.",
   "meet.present.lectureChoice": "Mulai pemaparan AI bersamaan dengan presentasi",
-  "meet.present.lectureNotice": "Agen akan membacakan catatan pembicara atau menjelaskan tiap halaman kepada semua orang.",
-  "meet.present.lectureAppoint": "Agen akan bergabung sebagai rekan host dan membacakan catatan pembicara atau menjelaskan tiap halaman kepada semua orang.",
+  "meet.present.lectureNotice":
+    "Agen akan membacakan catatan pembicara atau menjelaskan tiap halaman kepada semua orang.",
+  "meet.present.lectureAppoint":
+    "Agen akan bergabung sebagai rekan host dan membacakan catatan pembicara atau menjelaskan tiap halaman kepada semua orang.",
   "meet.present.voiceChoice": "Izinkan agen mendengarkan rapat untuk kontrol suara",
-  "meet.present.voiceHint": "Audio rapat ditranskripsikan. Sebut nama agen lalu “presentasikan file Q4 Brief” untuk mencarinya, “jeda pemaparan”, atau “lanjutkan pemaparan”. Agen terus mendengarkan sampai Anda mematikannya di kontrol host.",
+  "meet.present.voiceHint":
+    "Audio rapat ditranskripsikan. Sebut nama agen lalu “presentasikan file Q4 Brief” untuk mencarinya, “jeda pemaparan”, atau “lanjutkan pemaparan”. Agen terus mendengarkan sampai Anda mematikannya di kontrol host.",
   "meet.present.preparingLecture": "Menyiapkan pemaparan…",
   "meet.present.startLecture": "Mulai pemaparan AI",
   "meet.present.pauseLecture": "Jeda pemaparan",
@@ -628,7 +664,8 @@ export default {
   "meet.present.viewOnlyChoice": "Peserta hanya dapat melihat presentasi ini",
   "meet.present.viewOnlyByOrg": "Diwajibkan organisasi Anda",
   "meet.present.temporaryAccessOnly": "Anda hanya dapat melihat file ini selama presentasi",
-  "meet.present.viewOnlyOrgBanner": "Hanya lihat · Organisasi membatasi file yang dipresentasikan agar hanya bisa dilihat.",
+  "meet.present.viewOnlyOrgBanner":
+    "Hanya lihat · Organisasi membatasi file yang dipresentasikan agar hanya bisa dilihat.",
   "meet.present.viewOnlyPresenterBanner": "Hanya lihat · {name} menyetel presentasi ini agar hanya bisa dilihat.",
   "meet.present.presenterOnSlide": "{name} berada di slide {n}",
   "meet.present.presenterAtCell": "{name} berada di {cell}",
@@ -652,7 +689,8 @@ export default {
   "meet.hosting.owner": "{name} · agen milik {owner}",
   "meet.hosting.pill": "{name} memimpin rapat",
   "meet.hosting.title": "Agen host",
-  "meet.hosting.explain": "Agen ruang kerja Anda bergabung sebagai rekan host dengan label AI dan tetap hadir saat Anda menutup halaman ini. Anda dapat mengambil alih atau menghentikannya kapan saja.",
+  "meet.hosting.explain":
+    "Agen ruang kerja Anda bergabung sebagai rekan host dengan label AI dan tetap hadir saat Anda menutup halaman ini. Anda dapat mengambil alih atau menghentikannya kapan saja.",
   "meet.hosting.appoint": "Izinkan agen saya memimpin",
   "meet.hosting.hold": "Ambil alih",
   "meet.hosting.resume": "Lanjutkan",
@@ -660,14 +698,18 @@ export default {
   "meet.hosting.onlyAppointer": "Hanya orang yang menunjuk agen yang dapat mengizinkannya memimpin kembali.",
   "meet.hosting.refusal.not_host": "Hanya host rapat yang dapat menunjuk agen, dan hanya agennya sendiri.",
   "meet.hosting.refusal.not_meeting": "Agen hanya dapat memimpin panggilan rapat.",
-  "meet.hosting.refusal.organization": "Organisasi Anda tidak mengizinkan agen memimpin rapat. Administrator dapat mengubahnya di Admin.",
-  "meet.hosting.refusal.no_media": "Ruang kerja ini tidak memiliki layanan media sehingga agen tidak dapat bergabung dalam panggilan. Administrator dapat menghubungkannya di Admin › Aplikasi › Panggilan.",
+  "meet.hosting.refusal.organization":
+    "Organisasi Anda tidak mengizinkan agen memimpin rapat. Administrator dapat mengubahnya di Admin.",
+  "meet.hosting.refusal.no_media":
+    "Ruang kerja ini tidak memiliki layanan media sehingga agen tidak dapat bergabung dalam panggilan. Administrator dapat menghubungkannya di Admin › Aplikasi › Panggilan.",
   "meet.hosting.refusal.not_installed": "Instalasi ini tidak menyertakan agen dalam panggilan.",
-  "meet.hosting.refusal.no_agent": "Anda belum memiliki agen ruang kerja. Buka agen Anda sekali lalu tunjuk agen tersebut.",
+  "meet.hosting.refusal.no_agent":
+    "Anda belum memiliki agen ruang kerja. Buka agen Anda sekali lalu tunjuk agen tersebut.",
   "meet.hosting.refusal.agent_paused": "Agen Anda dijeda. Aktifkan kembali di Agen saya, lalu tunjuk agen tersebut.",
   "meet.hosting.refusal.another_agent": "Agen lain memimpin panggilan ini.",
   "meet.hosting.refusal.agent": "Agen tidak dapat menunjuk agen lain.",
-  "meet.hosting.refusal.not_in_person": "Anda harus melakukannya sendiri. Aplikasi yang mewakili Anda tidak dapat menunjuk agen, mengambil alih, atau menghentikan agen Anda.",
+  "meet.hosting.refusal.not_in_person":
+    "Anda harus melakukannya sendiri. Aplikasi yang mewakili Anda tidak dapat menunjuk agen, mengambil alih, atau menghentikan agen Anda.",
   "meet.hosting.lobbyTitle": "Izinkan agen Anda memimpin",
   "meet.hosting.lobbyLine": "Bergabung sebagai rekan host dengan label AI",
   "meet.hosting.lobbyAppoint": "Tunjuk",
@@ -683,7 +725,8 @@ export default {
   "meet.hosting.listeningStopped": "{name} berhenti mendengarkan",
   "meet.hosting.hearLabel": "Izinkan agen mendengarkan rapat",
   "meet.hosting.notesLabel": "Buat catatan",
-  "meet.hosting.notesHint": "Menyimpan transkrip langsung sebagai transkrip rapat Anda dan memberi tahu semua orang bahwa pencatatan berlangsung.",
+  "meet.hosting.notesHint":
+    "Menyimpan transkrip langsung sebagai transkrip rapat Anda dan memberi tahu semua orang bahwa pencatatan berlangsung.",
   "meet.hosting.skillLabel": "Keterampilan memimpin",
   "meet.hosting.skillChoose": "Versi keterampilan",
   "meet.hosting.skillDefault": "Setelan bawaan organisasi",
@@ -752,18 +795,21 @@ export default {
   "meet.agenda.instructHeading": "Beri petunjuk kepada agen host",
   "meet.agenda.instructPlaceholder": "Misalnya, beri waktu lima menit lagi",
   "meet.agenda.send": "Kirim",
-  "meet.sources.intro": "Jawaban publik hanya menggunakan sumber yang dapat dibaca semua peserta panggilan. Setiap kutipan terbuka dengan hak akses Anda sendiri.",
+  "meet.sources.intro":
+    "Jawaban publik hanya menggunakan sumber yang dapat dibaca semua peserta panggilan. Setiap kutipan terbuka dengan hak akses Anda sendiri.",
   "meet.sources.scopeLabel": "Siapa yang melihat jawaban",
   "meet.sources.scopePublic": "Semua orang",
   "meet.sources.scopePrivate": "Pribadi (hanya Anda)",
-  "meet.sources.privateNote": "Hanya Anda yang melihatnya. Jawaban tidak dibacakan atau ditambahkan ke notula. Hanya materi yang dapat Anda dan host baca yang digunakan.",
+  "meet.sources.privateNote":
+    "Hanya Anda yang melihatnya. Jawaban tidak dibacakan atau ditambahkan ke notula. Hanya materi yang dapat Anda dan host baca yang digunakan.",
   "meet.sources.ownAgent": "Tanyakan file dan email Anda kepada agen Anda sendiri",
   "meet.sources.askPlaceholder": "Tanya agen rapat…",
   "meet.sources.askPrivatePlaceholder": "Tanya agen secara pribadi…",
   "meet.sources.askSend": "Tanya",
   "meet.sources.asking": "Sedang bertanya…",
   "meet.sources.agentHeld": "Host telah mengambil alih. Agen dijeda dan tidak dapat menjawab sekarang.",
-  "meet.sources.noAgent": "Belum ada agen host di panggilan ini. Jawaban dengan kutipan akan muncul di sini setelah agen ditunjuk.",
+  "meet.sources.noAgent":
+    "Belum ada agen host di panggilan ini. Jawaban dengan kutipan akan muncul di sini setelah agen ditunjuk.",
   "meet.sources.publicHeading": "Jawaban dengan kutipan",
   "meet.sources.privateHeading": "Jawaban pribadi · Hanya Anda",
   "meet.sources.openQuestionsHeading": "Pertanyaan terbuka untuk notula",
@@ -868,7 +914,8 @@ export default {
   "meet.hosting.admitOrg": "Otomatis izinkan anggota organisasi masuk",
   "meet.hosting.attendanceLabel": "Catat kehadiran otomatis",
   "meet.hosting.activityTitle": "Aktivitas agen host",
-  "meet.hosting.act.mutedYouReason": "{agent} membisukan mikrofon Anda ({reason}). Anda dapat mengaktifkannya kembali kapan saja.",
+  "meet.hosting.act.mutedYouReason":
+    "{agent} membisukan mikrofon Anda ({reason}). Anda dapat mengaktifkannya kembali kapan saja.",
   "meet.hosting.act.mutedYou": "{agent} membisukan mikrofon Anda. Anda dapat mengaktifkannya kembali kapan saja.",
   "meet.hosting.act.muted": "{agent} membisukan {target}",
   "meet.hosting.act.restricted": "{agent} menghentikan media {target}",
@@ -883,7 +930,8 @@ export default {
   "meet.hosting.act.attendance": "{agent} memperbarui pelacakan kehadiran",
   "meet.hosting.act.generic": "{agent} menjalankan {capability}",
   "meet.seriesMemory.title": "Memori rangkaian rapat",
-  "meet.seriesMemory.intro": "Keputusan, tindak lanjut terbuka, butir tertunda, dan preferensi memimpin akan diingatkan saat rapat berikutnya dimulai. Data ini disimpan terpisah dari memori pribadi.",
+  "meet.seriesMemory.intro":
+    "Keputusan, tindak lanjut terbuka, butir tertunda, dan preferensi memimpin akan diingatkan saat rapat berikutnya dimulai. Data ini disimpan terpisah dari memori pribadi.",
   "meet.seriesMemory.empty": "Belum ada yang disimpan untuk rangkaian rapat ini.",
   "meet.seriesMemory.categoryLabel": "Kategori",
   "meet.seriesMemory.category.decision": "Keputusan",
@@ -907,7 +955,8 @@ export default {
   "meet.afterMeeting.conversation": "Posting notula ke percakapan",
   "meet.afterMeeting.noConversation": "Tidak ada",
   "meet.afterMeeting.reviewBeforePost": "Tampilkan notula sebelum diposting",
-  "meet.afterMeeting.reviewHint": "Jika nonaktif, notula otomatis diposting ke percakapan tertaut setelah siap. Jika aktif, notula menunggu persetujuan Anda.",
+  "meet.afterMeeting.reviewHint":
+    "Jika nonaktif, notula otomatis diposting ke percakapan tertaut setelah siap. Jika aktif, notula menunggu persetujuan Anda.",
   "meet.afterMeeting.shareAccess": "Akses anggota percakapan",
   "meet.afterMeeting.shareViewer": "Dapat melihat",
   "meet.afterMeeting.shareEditor": "Dapat mengedit",
@@ -920,7 +969,8 @@ export default {
   "meet.hosting.releaseFloor": "Ambil kembali giliran bicara",
   "meet.host.allowAttendingAgents": "Izinkan agen hadir",
   "meet.attend.lobbyTitle": "Kirim agen saya",
-  "meet.attend.lobbyLine": "Agen Anda bergabung, hanya membacakan kabar yang Anda siapkan jika diminta, lalu mengirim catatan pribadi kepada Anda.",
+  "meet.attend.lobbyLine":
+    "Agen Anda bergabung, hanya membacakan kabar yang Anda siapkan jika diminta, lalu mengirim catatan pribadi kepada Anda.",
   "meet.attend.send": "Kirim agen saya",
   "meet.attend.cancel": "Batalkan kehadiran agen",
   "meet.attend.save": "Simpan laporan",
@@ -945,7 +995,8 @@ export default {
   "meet.enhance.appearance.off": "Nonaktif",
   "meet.enhance.appearance.subtle": "Ringan",
   "meet.enhance.appearance.smooth": "Halus",
-  "meet.assistant.intro": "Tanyakan rapat yang berlangsung atau ikuti perkembangannya berdasarkan percakapan, agenda, dan file rapat yang dapat Anda akses.",
+  "meet.assistant.intro":
+    "Tanyakan rapat yang berlangsung atau ikuti perkembangannya berdasarkan percakapan, agenda, dan file rapat yang dapat Anda akses.",
   "meet.assistant.quickActions": "Bantuan AI dalam panggilan",
   "meet.assistant.mode.ask": "Tanya tentang rapat",
   "meet.assistant.mode.summary": "Ringkas hingga saat ini",
@@ -961,7 +1012,8 @@ export default {
   "meet.recording.quality.screen_hd": "Layar bersama dengan detail tinggi (1080p)",
   "meet.transcript.openInDrive": "Buka di Drive: {name}",
   "meet.transcript.shareDocument": "Bagikan dokumen transkrip",
-  "meet.transcript.saveAudience": "Menyimpan tidak menambah pelihat. Gunakan Bagikan dokumen transkrip untuk memeriksa akses dan memilih penerima.",
+  "meet.transcript.saveAudience":
+    "Menyimpan tidak menambah pelihat. Gunakan Bagikan dokumen transkrip untuk memeriksa akses dan memilih penerima.",
   "meet.transcript.saveToDrive": "Simpan transkrip ke Drive",
   "meet.transcript.updateDrive": "Perbarui transkrip di Drive",
   "meet.people.inviteExternal": "Undang tamu eksternal",
@@ -989,22 +1041,31 @@ export default {
   "meet.network.state.degraded": "Terbatas",
   "meet.network.state.failed": "Tidak tersedia",
   "meet.network.code.media_ready": "Layanan audio dan video siap.",
-  "meet.network.code.media_not_configured": "Layanan media belum dikonfigurasi. Panggilan berdering dan dapat diikuti tanpa audio atau video.",
+  "meet.network.code.media_not_configured":
+    "Layanan media belum dikonfigurasi. Panggilan berdering dan dapat diikuti tanpa audio atau video.",
   "meet.network.code.media_unavailable": "Layanan media tidak tersedia karena kebijakan organisasi.",
   "meet.network.code.direct_srflx": "Penelusuran NAT langsung (STUN) berhasil dari browser ini.",
-  "meet.network.code.direct_host": "Antarmuka jaringan lokal dapat dijangkau. Panggilan langsung berfungsi di jaringan terbuka.",
+  "meet.network.code.direct_host":
+    "Antarmuka jaringan lokal dapat dijangkau. Panggilan langsung berfungsi di jaringan terbuka.",
   "meet.network.code.direct_none": "Tidak ditemukan kandidat ICE langsung. Relai TURN disarankan di jaringan ini.",
   "meet.network.code.webrtc_unsupported": "WebRTC tidak tersedia di browser ini.",
-  "meet.network.code.relay_gathered_tls443": "Kandidat relai TURN ditemukan. Relai TLS di port 443 siap untuk firewall perusahaan yang ketat.",
+  "meet.network.code.relay_gathered_tls443":
+    "Kandidat relai TURN ditemukan. Relai TLS di port 443 siap untuk firewall perusahaan yang ketat.",
   "meet.network.code.relay_gathered": "Kandidat relai TURN ditemukan dari browser ini.",
-  "meet.network.code.relay_tls443_configured": "TURN melalui TLS di port 443 dikonfigurasi dengan kredensial per perangkat untuk proksi yang hanya mengizinkan port 443.",
-  "meet.network.code.relay_tcp_configured": "TURN melalui TCP atau TLS telah dikonfigurasi. Tambahkan relai turns: di port 443 untuk proksi yang hanya mengizinkan port 443.",
-  "meet.network.code.relay_udp_only": "TURN hanya dikonfigurasi melalui UDP. Jaringan yang memblokir UDP memerlukan TCP atau TLS di port 443.",
-  "meet.network.code.relay_misconfigured": "Alamat TURN belum memiliki rahasia bersama. Administrator harus mengaturnya di Admin › Aplikasi › Panggilan.",
-  "meet.network.code.relay_not_configured": "Belum ada relai TURN. Panggilan berfungsi di jaringan terbuka. Jaringan yang memblokir UDP memerlukan relai TURN.",
+  "meet.network.code.relay_tls443_configured":
+    "TURN melalui TLS di port 443 dikonfigurasi dengan kredensial per perangkat untuk proksi yang hanya mengizinkan port 443.",
+  "meet.network.code.relay_tcp_configured":
+    "TURN melalui TCP atau TLS telah dikonfigurasi. Tambahkan relai turns: di port 443 untuk proksi yang hanya mengizinkan port 443.",
+  "meet.network.code.relay_udp_only":
+    "TURN hanya dikonfigurasi melalui UDP. Jaringan yang memblokir UDP memerlukan TCP atau TLS di port 443.",
+  "meet.network.code.relay_misconfigured":
+    "Alamat TURN belum memiliki rahasia bersama. Administrator harus mengaturnya di Admin › Aplikasi › Panggilan.",
+  "meet.network.code.relay_not_configured":
+    "Belum ada relai TURN. Panggilan berfungsi di jaringan terbuka. Jaringan yang memblokir UDP memerlukan relai TURN.",
   "meet.network.candidates": "Kandidat terkumpul dalam {durationMs} md: lokal {host}, NAT {srflx}, relai {relay}.",
   "meet.network.relayOnlyLabel": "Gunakan relai saja (firewall ketat / port 443)",
-  "meet.network.relayOnlyDisabled": "Tersedia setelah administrator mengonfigurasi relai TURN di Admin › Aplikasi › Panggilan.",
+  "meet.network.relayOnlyDisabled":
+    "Tersedia setelah administrator mengonfigurasi relai TURN di Admin › Aplikasi › Panggilan.",
   "meet.green.elsewhere": "Anda sedang menelepon di tab lain browser ini. Keluar dari sana untuk bergabung di sini.",
   "meet.window.minimize": "Minimalkan panggilan",
   "meet.window.expand": "Buka tampilan panggilan lengkap",
@@ -1022,7 +1083,8 @@ export default {
   "meet.float.choice.always": "Selalu",
   "meet.settings.title": "Setelan",
   "meet.settings.general": "Umum",
-  "meet.settings.floatingHint": "Pertahankan panggilan di jendela mengambang saat beralih tab atau berbagi jendela atau layar. Tersedia di Chrome pada komputer.",
+  "meet.settings.floatingHint":
+    "Pertahankan panggilan di jendela mengambang saat beralih tab atau berbagi jendela atau layar. Tersedia di Chrome pada komputer.",
   "meet.float.back": "Kembali ke tab",
   "meet.float.presenting": "{name} sedang mempresentasikan",
   "meet.float.unsupported": "Gambar dalam gambar tersedia di Chrome pada komputer.",
@@ -1036,5 +1098,5 @@ export default {
   "meet.kind.recording.title": "Rekaman",
   "meet.afterMeeting.shareCommenter": "Dapat berkomentar",
   "meet.sound.mute": "Bisukan bunyi rapat",
-  "meet.sound.unmute": "Aktifkan bunyi rapat"
+  "meet.sound.unmute": "Aktifkan bunyi rapat",
 };

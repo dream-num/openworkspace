@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -10,7 +11,7 @@ import { downloadSnapshot, saved } from "./support/workspace";
  * the document on a click. The image engine is the stand-in of tests/support.
  */
 
-async function setUp(page: import("@playwright/test").Page, enableIllustrations = false) {
+async function setUp(page: Page, enableIllustrations = false) {
   const site = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -22,39 +23,64 @@ async function setUp(page: import("@playwright/test").Page, enableIllustrations 
     expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
     return response.json();
   };
-  const connection = await call("models.connection.create", { preset: "openai-compatible", name: "Image model", address: model.url, key: STUB_KEY });
+  const connection = await call("models.connection.create", {
+    preset: "openai-compatible",
+    name: "Image model",
+    address: model.url,
+    key: STUB_KEY,
+  });
   await call("models.connection.test", { id: connection.id });
   await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
   await call("models.default.set", { kind: "image", model: { connection: connection.id, model: "gpt-image-1" } });
-  await turnOnWithDefaults(call, enableIllustrations ? ["copilot.assistant", "office.illustrations"] : ["copilot.assistant"]);
+  await turnOnWithDefaults(
+    call,
+    enableIllustrations ? ["copilot.assistant", "office.illustrations"] : ["copilot.assistant"],
+  );
   await page.request.post("http://127.0.0.1:" + model.port + "/stub/reset");
   return { site, model, call };
 }
 
-const openPanelForSlide = async (page: import("@playwright/test").Page) => {
-  const ready = page.waitForResponse(async (response) => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok() &&
-    typeof (await response.json()).viewState?.presentation?.revision === "number");
+const openPanelForSlide = async (page: Page) => {
+  const ready = page.waitForResponse(
+    async (response) =>
+      response.url().endsWith("/capabilities/copilot.context.resolve") &&
+      response.ok() &&
+      typeof (await response.json()).viewState?.presentation?.revision === "number",
+  );
   await page.locator('button[data-panel="copilot"]').click();
   await ready;
   return page.getByRole("complementary", { name: /^Ask / });
 };
 
-const openPanelForDoc = async (page: import("@playwright/test").Page) => {
-  const ready = page.waitForResponse(async (response) => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok() &&
-    typeof (await response.json()).viewState?.document?.revision === "number");
+const openPanelForDoc = async (page: Page) => {
+  const ready = page.waitForResponse(
+    async (response) =>
+      response.url().endsWith("/capabilities/copilot.context.resolve") &&
+      response.ok() &&
+      typeof (await response.json()).viewState?.document?.revision === "number",
+  );
   await page.locator('button[data-panel="copilot"]').click();
   await ready;
   return page.getByRole("complementary", { name: /^Ask / });
 };
 
-test("GEN-AT-10: a Slides author describes an illustration, sees the preview before anything changes, and inserts it onto the slide on a click", async ({ page }, info) => {
+test("GEN-AT-10: a Slides author describes an illustration, sees the preview before anything changes, and inserts it onto the slide on a click", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const { site, model, call } = await setUp(page, false);
   try {
     const deck = await call("office.document.create", {
       kind: "slide",
       name: "East Bridge Presentation",
-      slides: [{ layout: "title_and_body", title: "East Bridge Reopening", body: "Load test passed\nTwo piers rebuilt", notes: "Opening slide." }],
+      slides: [
+        {
+          layout: "title_and_body",
+          title: "East Bridge Reopening",
+          body: "Load test passed\nTwo piers rebuilt",
+          notes: "Opening slide.",
+        },
+      ],
     });
     await page.goto(site.origin + "/#/file/" + deck.id);
     await saved(page);
@@ -83,7 +109,10 @@ test("GEN-AT-10: a Slides author describes an illustration, sees the preview bef
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 
     // Checked context checkbox includes the selected slide's text in the draw prompt.
-    const slideReqs = (await (await page.request.get("http://127.0.0.1:" + model.port + "/stub/requests")).json()) as { path: string; prompt?: string }[];
+    const slideReqs = (await (await page.request.get("http://127.0.0.1:" + model.port + "/stub/requests")).json()) as {
+      path: string;
+      prompt?: string;
+    }[];
     const slideDraw = slideReqs.find((req) => req.path === "/v1/images/generations");
     expect(slideDraw?.prompt).toContain("East Bridge Reopening");
 
@@ -93,7 +122,9 @@ test("GEN-AT-10: a Slides author describes an illustration, sees the preview bef
     await info.attach("slide-illustration-preview", { body: await side.screenshot(), contentType: "image/png" });
 
     await form.getByRole("button", { name: "Insert", exact: true }).click();
-    await expect(form.getByRole("status").filter({ hasText: "The illustration was inserted into this slide." })).toBeVisible();
+    await expect(
+      form.getByRole("status").filter({ hasText: "The illustration was inserted into this slide." }),
+    ).toBeVisible();
 
     const after = await call("office.slide.read", { id: deck.id });
     const images = after.slides[0].elements.filter((el: { type: string }) => el.type === "image");
@@ -104,17 +135,32 @@ test("GEN-AT-10: a Slides author describes an illustration, sees the preview bef
     expect(images[0].top + images[0].height).toBeLessThanOrEqual(after.height);
 
     // Live open Slides editor received the collaborative update.
-    await expect.poll(async () => {
-      const snap = await downloadSnapshot(page);
-      const slide = Object.values(snap.data.slides ?? {})[0] as { elements?: Record<string, { type?: string; imageSourceType?: string }> } | undefined;
-      return Object.values(slide?.elements ?? {}).filter((el) => el.type === "image" && el.imageSourceType === "UUID").length;
-    }, { timeout: 20_000 }).toBe(1);
+    await expect
+      .poll(
+        async () => {
+          const snap = await downloadSnapshot(page);
+          const slide = Object.values(snap.data.slides ?? {})[0] as
+            | { elements?: Record<string, { type?: string; imageSourceType?: string }> }
+            | undefined;
+          return Object.values(slide?.elements ?? {}).filter(
+            (el) => el.type === "image" && el.imageSourceType === "UUID",
+          ).length;
+        },
+        { timeout: 20_000 },
+      )
+      .toBe(1);
   } finally {
-    try { await model.close(); } finally { await site.stop(); }
+    try {
+      await model.close();
+    } finally {
+      await site.stop();
+    }
   }
 });
 
-test("GEN-AT-10: a Docs author describes an image, sees the preview before anything changes, and inserts it into the document on a click", async ({ page }, info) => {
+test("GEN-AT-10: a Docs author describes an image, sees the preview before anything changes, and inserts it into the document on a click", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const { site, model, call } = await setUp(page, false);
   try {
@@ -151,7 +197,10 @@ test("GEN-AT-10: a Docs author describes an image, sees the preview before anyth
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 
     // Verify unchecked context checkbox did NOT forward document text even for a brief prompt (B2).
-    const docReqs = (await (await page.request.get("http://127.0.0.1:" + model.port + "/stub/requests")).json()) as { path: string; prompt?: string }[];
+    const docReqs = (await (await page.request.get("http://127.0.0.1:" + model.port + "/stub/requests")).json()) as {
+      path: string;
+      prompt?: string;
+    }[];
     const docDraw = docReqs.find((req) => req.path === "/v1/images/generations");
     expect(docDraw?.prompt).toContain("Steel arch bridge");
     expect(docDraw?.prompt).not.toContain("East Bridge reopens this Friday");
@@ -162,17 +211,30 @@ test("GEN-AT-10: a Docs author describes an image, sees the preview before anyth
     await info.attach("doc-image-preview", { body: await side.screenshot(), contentType: "image/png" });
 
     await form.getByRole("button", { name: "Insert", exact: true }).click();
-    await expect(form.getByRole("status").filter({ hasText: "The image was inserted into this document." })).toBeVisible();
+    await expect(
+      form.getByRole("status").filter({ hasText: "The image was inserted into this document." }),
+    ).toBeVisible();
 
     // Live open Docs editor received the inline image drawing.
-    await expect.poll(async () => {
-      const snap = await downloadSnapshot(page);
-      const order: string[] = snap.data.drawingsOrder ?? [];
-      if (!order.length) return 0;
-      const drawing = snap.data.drawings?.[order[0]];
-      return drawing?.imageSourceType === "UUID" && (snap.data.body?.customBlocks?.length ?? 0) >= 1 ? order.length : 0;
-    }, { timeout: 20_000 }).toBe(1);
+    await expect
+      .poll(
+        async () => {
+          const snap = await downloadSnapshot(page);
+          const order: string[] = snap.data.drawingsOrder ?? [];
+          if (!order.length) return 0;
+          const drawing = snap.data.drawings?.[order[0]];
+          return drawing?.imageSourceType === "UUID" && (snap.data.body?.customBlocks?.length ?? 0) >= 1
+            ? order.length
+            : 0;
+        },
+        { timeout: 20_000 },
+      )
+      .toBe(1);
   } finally {
-    try { await model.close(); } finally { await site.stop(); }
+    try {
+      await model.close();
+    } finally {
+      await site.stop();
+    }
   }
 });

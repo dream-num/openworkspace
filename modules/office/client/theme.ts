@@ -1,7 +1,8 @@
-import type { MountOptions } from "@open-workspace/client-core/editor/session";
 import { TOKENS_CHANGED } from "@open-workspace/client-core/brand";
+import type { MountOptions } from "@open-workspace/client-core/editor/session";
 import { themeFromTokens } from "@open-workspace/client-core/theme";
-import { defaultTheme, type Theme } from "@univerjs/themes";
+import { defaultTheme } from "@univerjs/themes";
+import type { Theme } from "@univerjs/themes";
 
 export interface EditorThemeTarget {
   setTheme(theme: Theme): void;
@@ -22,7 +23,11 @@ export function editorTheme(root: HTMLElement = document.documentElement) {
  */
 export function syncEditorTheme(
   target: EditorThemeTarget,
-  { darkMode, root = document.documentElement, events = window }: {
+  {
+    darkMode,
+    root = document.documentElement,
+    events = window,
+  }: {
     darkMode?: NonNullable<MountOptions["presentation"]>["darkMode"];
     root?: HTMLElement;
     events?: Pick<EventTarget, "addEventListener" | "removeEventListener">;

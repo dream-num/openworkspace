@@ -1,16 +1,27 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { IMutationInfo } from "@univerjs/core";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { isWorkspaceError, type ErrorBody, WorkspaceError } from "@open-workspace/core/errors";
-import { recordDocumentSave, savedDocument, type DocumentSave } from "@open-workspace/server-core/document-review";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorBody } from "@open-workspace/core/errors";
+import { recordDocumentSave, savedDocument } from "@open-workspace/server-core/document-review";
+import type { DocumentSave } from "@open-workspace/server-core/document-review";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { TaskRun } from "@open-workspace/server-core/tasks";
+import type { IMutationInfo } from "@univerjs/core";
 import type { Collaboration } from "../collaboration.ts";
 import type { ToolChange } from "../tool-changes.ts";
 
-type Progress = { stage: "done"; file: string; output: unknown; receipt?: DocumentSave } | {
-  stage: "submit"; file: string; output: unknown; mutations: IMutationInfo[]; revision: number; change: ToolChange; target?: string | null;
-};
+type Progress =
+  | { stage: "done"; file: string; output: unknown; receipt?: DocumentSave }
+  | {
+      stage: "submit";
+      file: string;
+      output: unknown;
+      mutations: IMutationInfo[];
+      revision: number;
+      change: ToolChange;
+      target?: string | null;
+    };
 export type Checkpoint = Progress | { stage: "failed"; file?: string; error: ErrorBody; previous?: Progress };
 
 function progress(value: unknown) {
@@ -24,11 +35,21 @@ export async function privateDiagnostics(run: TaskRun, file: string | undefined,
     await work();
   } catch (error) {
     if (run.signal.aborted) throw error;
-    const detail = isWorkspaceError(error) ? error.toBody() : new WorkspaceError("internal", error instanceof Error ? error.message : String(error)).toBody();
+    const detail = isWorkspaceError(error)
+      ? error.toBody()
+      : new WorkspaceError("internal", error instanceof Error ? error.message : String(error)).toBody();
     // A failed catalog transaction can roll back both a snapshot and its checkpoint.
     const previous = progress(await run.readCheckpoint());
-    await run.saveCheckpoint({ stage: "failed", file: file ?? previous?.file, error: detail, previous } satisfies Checkpoint);
-    throw new WorkspaceError(detail.code, "The Office tool failed. Its caller can read the details with office.tool.result.");
+    await run.saveCheckpoint({
+      stage: "failed",
+      file: file ?? previous?.file,
+      error: detail,
+      previous,
+    } satisfies Checkpoint);
+    throw new WorkspaceError(
+      detail.code,
+      "The Office tool failed. Its caller can read the details with office.tool.result.",
+    );
   }
 }
 
@@ -43,32 +64,70 @@ export async function savedResult(file: string, output: unknown) {
 }
 
 /** The workspace and SDK use separate transactions. Save the original mutations and response before sending them to the SDK. */
-export async function submitToolChange(collaboration: Collaboration, context: ExecutionContext, file: string, mutations: IMutationInfo[], revision: number, change: ToolChange, output: unknown) {
+export async function submitToolChange(
+  collaboration: Collaboration,
+  context: ExecutionContext,
+  file: string,
+  mutations: IMutationInfo[],
+  revision: number,
+  change: ToolChange,
+  output: unknown,
+) {
   const run = attempt.getStore();
   if (run) change = { ...change, operationId: run.task.id };
-  const committed = await collaboration.submit(callerOf(context), file, mutations, revision, change, run && {
-    // Persist after the route is resolved but before either SDK receives the mutations.
-    prepare: (target, base) => run.saveCheckpoint({ stage: "submit", file, mutations, revision: base, change, output, target } satisfies Checkpoint),
-  });
+  const committed = await collaboration.submit(
+    callerOf(context),
+    file,
+    mutations,
+    revision,
+    change,
+    run && {
+      // Persist after the route is resolved but before either SDK receives the mutations.
+      prepare: (target, base) =>
+        run.saveCheckpoint({
+          stage: "submit",
+          file,
+          mutations,
+          revision: base,
+          change,
+          output,
+          target,
+        } satisfies Checkpoint),
+    },
+  );
   await savedResult(file, output);
   return committed;
 }
 
-export async function resumeTool(run: TaskRun, documents: Documents, collaboration: Collaboration | undefined, work: () => Promise<unknown>) {
+export async function resumeTool(
+  run: TaskRun,
+  documents: Documents,
+  collaboration: Collaboration | undefined,
+  work: () => Promise<unknown>,
+) {
   const saved = progress(run.checkpoint);
   run.signal.throwIfAborted();
   if (!saved) return attempt.run(run, work);
   const caller = callerOf(run.context);
-  if (!await documents.allowed(caller, saved.file, saved.stage === "submit" ? "edit" : "read")) {
+  if (!(await documents.allowed(caller, saved.file, saved.stage === "submit" ? "edit" : "read"))) {
     throw new WorkspaceError("forbidden", "You no longer have access to this document.");
   }
   if (saved.stage === "submit") {
-    if (!collaboration) throw new WorkspaceError("not_configured", "The collaboration service is needed to finish this change.");
+    if (!collaboration)
+      throw new WorkspaceError("not_configured", "The collaboration service is needed to finish this change.");
     // Old checkpoints cannot prove whether the mutations were prepared on main or on a draft.
-    if (saved.target === undefined) throw new WorkspaceError("conflict", "The original edit destination is unknown. Read the document again.");
-    await collaboration.submit(caller, saved.file, saved.mutations, saved.revision, saved.change, { target: saved.target });
+    if (saved.target === undefined)
+      throw new WorkspaceError("conflict", "The original edit destination is unknown. Read the document again.");
+    await collaboration.submit(caller, saved.file, saved.mutations, saved.revision, saved.change, {
+      target: saved.target,
+    });
     const receipt = savedDocument(run.context, saved.file);
-    await run.saveCheckpoint({ stage: "done", file: saved.file, output: saved.output, ...(receipt && { receipt }) } satisfies Checkpoint);
+    await run.saveCheckpoint({
+      stage: "done",
+      file: saved.file,
+      output: saved.output,
+      ...(receipt && { receipt }),
+    } satisfies Checkpoint);
   } else if (saved.receipt?.file === saved.file) {
     recordDocumentSave(run.context, saved.receipt);
   }

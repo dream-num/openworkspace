@@ -3,14 +3,34 @@ import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Node } from "tsrs/ast";
-import { isArrowFunction, isCallExpression, isIdentifier, isObjectLiteralExpression, isPropertyAssignment, isStringLiteral, isTemplateExpression, SyntaxKind } from "tsrs/ast";
+import {
+  isArrowFunction,
+  isCallExpression,
+  isIdentifier,
+  isObjectLiteralExpression,
+  isPropertyAssignment,
+  isStringLiteral,
+  isTemplateExpression,
+  SyntaxKind,
+} from "tsrs/ast";
 import { API } from "tsrs/sync";
 import { packLanguage } from "../../modules/office/client/commands.ts";
 import { interfaceLanguages } from "../../platform/core/src/localization.ts";
 import { compareCatalogs } from "../../platform/intl/src/messages.ts";
 
 /** Keep the original GLB-004 cohort identifiable inside the current decision 0009 product inventory. */
-export const firstTen = ["en-US", "zh-CN", "zh-TW", "ja-JP", "ko-KR", "de-DE", "fr-FR", "es-ES", "pt-BR", "ar-SA"] as const;
+export const firstTen = [
+  "en-US",
+  "zh-CN",
+  "zh-TW",
+  "ja-JP",
+  "ko-KR",
+  "de-DE",
+  "fr-FR",
+  "es-ES",
+  "pt-BR",
+  "ar-SA",
+] as const;
 type Catalog = Record<string, string>;
 type Sources = Map<string, Map<string, string>>;
 
@@ -21,21 +41,34 @@ function inspect(compiler: API, path: string, sources: Sources, sdk: Map<string,
   function visit(node: Node) {
     if (isCallExpression(node) && isIdentifier(node.expression) && node.expression.text === "registerMessages") {
       const [name, loaders, loadTranslation] = node.arguments;
-      if (!isStringLiteral(name) || !isObjectLiteralExpression(loaders)) throw Error("Unrecognized message registration in " + path);
+      if (!isStringLiteral(name) || !isObjectLiteralExpression(loaders))
+        throw Error("Unrecognized message registration in " + path);
       const byLocale = sources.get(name.text) ?? new Map<string, string>();
       for (const prop of loaders.properties) {
-        if (!isPropertyAssignment(prop) || !isStringLiteral(prop.name) || !isArrowFunction(prop.initializer)) throw Error("Unrecognized catalog in " + path);
+        if (!isPropertyAssignment(prop) || !isStringLiteral(prop.name) || !isArrowFunction(prop.initializer))
+          throw Error("Unrecognized catalog in " + path);
         const load = prop.initializer.body;
-        if (!isCallExpression(load) || load.expression.kind !== SyntaxKind.ImportKeyword || !isStringLiteral(load.arguments[0])) throw Error("Unrecognized catalog loader in " + path);
+        if (
+          !isCallExpression(load) ||
+          load.expression.kind !== SyntaxKind.ImportKeyword ||
+          !isStringLiteral(load.arguments[0])
+        )
+          throw Error("Unrecognized catalog loader in " + path);
         const file = resolve(dirname(path), load.arguments[0].text.replace(/\.ts$/, "") + ".ts");
-        if (byLocale.has(prop.name.text) && byLocale.get(prop.name.text) !== file) throw Error("Conflicting catalog for " + name.text + " " + prop.name.text);
+        if (byLocale.has(prop.name.text) && byLocale.get(prop.name.text) !== file)
+          throw Error("Conflicting catalog for " + name.text + " " + prop.name.text);
         byLocale.set(prop.name.text, file);
       }
       if (loadTranslation) {
-        if (!isArrowFunction(loadTranslation) || !isCallExpression(loadTranslation.body) ||
-          loadTranslation.body.expression.kind !== SyntaxKind.ImportKeyword) throw Error("Unrecognized translation loader in " + path);
+        if (
+          !isArrowFunction(loadTranslation) ||
+          !isCallExpression(loadTranslation.body) ||
+          loadTranslation.body.expression.kind !== SyntaxKind.ImportKeyword
+        )
+          throw Error("Unrecognized translation loader in " + path);
         const template = loadTranslation.body.arguments[0];
-        if (!isTemplateExpression(template) || template.templateSpans.length !== 1) throw Error("Expected a locale path in " + path);
+        if (!isTemplateExpression(template) || template.templateSpans.length !== 1)
+          throw Error("Expected a locale path in " + path);
         const [span] = template.templateSpans;
         for (const { tag, state } of interfaceLanguages) {
           if (tag === "en-US" || state === "fallback" || byLocale.has(tag)) continue;
@@ -44,7 +77,11 @@ function inspect(compiler: API, path: string, sources: Sources, sdk: Map<string,
       }
       sources.set(name.text, byLocale);
     }
-    if (isCallExpression(node) && node.expression.kind === SyntaxKind.ImportKeyword && isStringLiteral(node.arguments[0])) {
+    if (
+      isCallExpression(node) &&
+      node.expression.kind === SyntaxKind.ImportKeyword &&
+      isStringLiteral(node.arguments[0])
+    ) {
       const match = /^(@univerjs(?:-pro)?\/[^/]+\/locales?)\/([^/]+)$/.exec(node.arguments[0].text);
       if (match) {
         const active = sdk.get(match[1]) ?? new Set<string>();
@@ -62,8 +99,10 @@ export async function releaseLanguageReport() {
   using compiler = new API({ cwd: process.cwd() });
   const sources: Sources = new Map();
   const sdk = new Map<string, Set<string>>();
-  const files = globSync(["modules/*/client/**/*.{ts,tsx}", "platform/client-core/src/i18n/index.ts"], { exclude: ["**/node_modules/**"] });
-  for (const path of files.filter(path => !path.endsWith(".test.ts")).sort()) inspect(compiler, path, sources, sdk);
+  const files = globSync(["modules/*/client/**/*.{ts,tsx}", "platform/client-core/src/i18n/index.ts"], {
+    exclude: ["**/node_modules/**"],
+  });
+  for (const path of files.filter((path) => !path.endsWith(".test.ts")).sort()) inspect(compiler, path, sources, sdk);
   const catalogs = new Map<string, Map<string, Catalog>>();
   for (const [namespace, files] of sources) {
     const translated = new Map<string, Catalog>();
@@ -83,23 +122,43 @@ export async function releaseLanguageReport() {
         const labels = translations.get("zh-CN") ?? {};
         const pack = translations.get(locale) ?? {};
         if (locale !== "en-US" && declared.state !== "fallback") {
-          const missing = Object.keys(labels).filter(id => !pack[id]?.trim());
+          const missing = Object.keys(labels).filter((id) => !pack[id]?.trim());
           if (missing.length) throw Error(`${locale} is missing ${missing.length} labels in ${name}: ${missing[0]}`);
         }
         continue;
       }
       const own = translations.get(locale) ?? {};
       const keys = Object.keys(english);
-      const covered = Object.fromEntries(keys.filter(key => typeof own[key] === "string" && own[key].trim()).map(key => [key, own[key]]));
+      const covered = Object.fromEntries(
+        keys.filter((key) => typeof own[key] === "string" && own[key].trim()).map((key) => [key, own[key]]),
+      );
       const problems = await compareCatalogs(english, covered, false);
-      modules.push({ name, source: keys.length, own: Object.keys(covered).length, fallback: keys.length - Object.keys(covered).length, invalid: problems });
+      modules.push({
+        name,
+        source: keys.length,
+        own: Object.keys(covered).length,
+        fallback: keys.length - Object.keys(covered).length,
+        invalid: problems,
+      });
     }
-    const absent = [...sdk.keys()].filter(prefix => {
-      try { require.resolve(prefix + "/" + locale); return false; } catch { return true; }
+    const absent = [...sdk.keys()].filter((prefix) => {
+      try {
+        require.resolve(prefix + "/" + locale);
+        return false;
+      } catch {
+        return true;
+      }
     });
-    const bundled = [...sdk.values()].filter(tags => tags.has(locale)).length;
-    languages.push({ locale, declared: declared.state, direction: declared.direction, source: modules.reduce((n, row) => n + row.source, 0),
-      fallback: modules.reduce((n, row) => n + row.fallback, 0), modules, sdk: { installed: sdk.size - absent.length, bundled, selected: packLanguage(locale), total: sdk.size, absent } });
+    const bundled = [...sdk.values()].filter((tags) => tags.has(locale)).length;
+    languages.push({
+      locale,
+      declared: declared.state,
+      direction: declared.direction,
+      source: modules.reduce((n, row) => n + row.source, 0),
+      fallback: modules.reduce((n, row) => n + row.fallback, 0),
+      modules,
+      sdk: { installed: sdk.size - absent.length, bundled, selected: packLanguage(locale), total: sdk.size, absent },
+    });
   }
   return { languages, inline };
 }

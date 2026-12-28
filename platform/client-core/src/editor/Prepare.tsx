@@ -22,7 +22,9 @@ export default function Prepare({ route }: { route: string }) {
     void Promise.allSettled([import("./Editor"), loadSkinPart("editor"), ...kinds.map(one)]).then(() => {
       if (live) document.documentElement.dataset.prepared = kinds.join(" ");
     });
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [route, locale]);
   return null;
 }

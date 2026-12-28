@@ -1,26 +1,28 @@
-import { displayDate } from "@open-workspace/client-core/model";
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { callCapability as capability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Lock, ShieldCheck } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { adminPrivilegeIds, type AdminMeResult } from "@open-workspace/core/admin-roles";
-import {
-  aiContentKinds,
-  aiExplicitPlacements,
-  type AiContentKind,
-  type AiDisclosureRecord,
-  type AiDisclosureStyleConfig,
-  type AiExplicitPlacement,
-  type AiExplicitStyle,
-  type AiTextMark,
-  type EffectiveAiDisclosurePolicy,
+import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
+import type { AdminMeResult } from "@open-workspace/core/admin-roles";
+import { aiContentKinds, aiExplicitPlacements } from "@open-workspace/core/ai-disclosure";
+import type {
+  AiContentKind,
+  AiDisclosureRecord,
+  AiDisclosureStyleConfig,
+  AiExplicitPlacement,
+  AiExplicitStyle,
+  AiTextMark,
+  EffectiveAiDisclosurePolicy,
 } from "@open-workspace/core/ai-disclosure";
 import { administers } from "@open-workspace/core/organization";
+import { useCallback, useEffect, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import "./models.css";
 
 interface PolicyResponse extends EffectiveAiDisclosurePolicy {
@@ -87,16 +89,22 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
   useEffect(() => {
     let alive = true;
     void capability<AdminMeResult>("admin.me", {})
-      .then((res) => { if (alive) setAdminMe(res); })
-      .catch(() => { if (alive) setAdminMe(null); });
-    return () => { alive = false; };
+      .then((res) => {
+        if (alive) setAdminMe(res);
+      })
+      .catch(() => {
+        if (alive) setAdminMe(null);
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const canManage = Boolean(
-    deployment
-    || administers(principal?.workspace?.role)
-    || adminMe?.isUnrestrictedAdmin
-    || adminMe?.privileges.includes(adminPrivilegeIds.modelsDisclosureManage),
+    deployment ||
+    administers(principal?.workspace?.role) ||
+    adminMe?.isUnrestrictedAdmin ||
+    adminMe?.privileges.includes(adminPrivilegeIds.modelsDisclosureManage),
   );
 
   const applyPolicy = useCallback((res: PolicyResponse) => {
@@ -132,9 +140,13 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
     }
   }, [canManage, applyPolicy]);
 
-  useEffect(() => {
-    if (adminMe !== undefined && canManage) void load();
-  }, [adminMe, canManage, load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (adminMe !== undefined && canManage) void load();
+      }),
+    [adminMe, canManage, load],
+  );
 
   async function savePolicy(event: FormEvent) {
     event.preventDefault();
@@ -214,10 +226,14 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
   }
 
   if (adminMe === undefined) {
-    return <LoadingBar label={t("models.disclosure.loading")}/>;
+    return <LoadingBar label={t("models.disclosure.loading")} />;
   }
   if (!canManage) {
-    return <p className="ad-message" role="alert">{t("models.disclosure.forbidden")}</p>;
+    return (
+      <p className="ad-message" role="alert">
+        {t("models.disclosure.forbidden")}
+      </p>
+    );
   }
 
   const regimeKey = policy ? `models.disclosure.regime.${policy.jurisdiction.regime}` : "";
@@ -231,21 +247,28 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
       </header>
 
       {!modelsConfigured && (
-        <p className="md-notice" role="status" data-testid="ai-disclosure-no-model-notice">
-          {t("models.disclosure.noModelNotice")}
+        <p className="md-notice" data-testid="ai-disclosure-no-model-notice">
+          <output>{t("models.disclosure.noModelNotice")}</output>
         </p>
       )}
 
-      {failure && <p className="ad-error" role="alert" data-testid="ai-disclosure-error">{failure}</p>}
-      {notice && <p className="ad-notice" role="status" data-testid="ai-disclosure-notice">{notice}</p>}
+      {failure && (
+        <p className="ad-error" role="alert" data-testid="ai-disclosure-error">
+          {failure}
+        </p>
+      )}
+      {notice && (
+        <p className="ad-notice" data-testid="ai-disclosure-notice">
+          <output>{notice}</output>
+        </p>
+      )}
 
       {policy && (
         <section className="ad-card md-disclosure-regime" data-testid="ai-disclosure-regime-card">
           <div className="md-heading">
             <div>
               <h2>
-                <ShieldCheck size={20} aria-hidden="true" />{" "}
-                {t("models.disclosure.regimeHeading")}
+                <ShieldCheck size={20} aria-hidden="true" /> {t("models.disclosure.regimeHeading")}
               </h2>
               <p className="md-sub">
                 {t("models.disclosure.regionLine", {
@@ -254,18 +277,26 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
                 })}
               </p>
             </div>
-            <span className="md-chip" data-testid="ai-disclosure-regime-badge">{t(regimeKey)}</span>
+            <span className="md-chip" data-testid="ai-disclosure-regime-badge">
+              {t(regimeKey)}
+            </span>
           </div>
           <p className="md-disclosure-citation">{policy.jurisdiction.label}</p>
           {policy.jurisdiction.citation && (
-            <p className="md-disclosure-citations" data-testid="ai-disclosure-citation">{policy.jurisdiction.citation}</p>
+            <p className="md-disclosure-citations" data-testid="ai-disclosure-citation">
+              {policy.jurisdiction.citation}
+            </p>
           )}
           <p className="md-disclosure-immutable">{t("models.disclosure.noRemovalNote")}</p>
         </section>
       )}
 
       {policy && styles && (
-        <form className="ad-card md-disclosure-form" onSubmit={(e) => void savePolicy(e)} data-testid="ai-disclosure-policy-form">
+        <form
+          className="ad-card md-disclosure-form"
+          onSubmit={(e) => void savePolicy(e)}
+          data-testid="ai-disclosure-policy-form"
+        >
           <h2>{t("models.disclosure.policyHeading")}</h2>
 
           <div className="md-disclosure-toggles">
@@ -275,6 +306,7 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
                 role="switch"
                 data-testid="ai-disclosure-toggle-explicit"
                 checked={explicitEnabled}
+                aria-checked={explicitEnabled}
                 disabled={busy || Boolean(locks?.explicitLocked || locks?.publishedExplicitLocked)}
                 onChange={(e) => setExplicitEnabled(e.target.checked)}
               />
@@ -295,6 +327,7 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
                 role="switch"
                 data-testid="ai-disclosure-toggle-implicit"
                 checked={implicitEnabled}
+                aria-checked={implicitEnabled}
                 disabled={busy || Boolean(locks?.implicitLocked)}
                 onChange={(e) => setImplicitEnabled(e.target.checked)}
               />
@@ -315,6 +348,7 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
                 role="switch"
                 data-testid="ai-disclosure-toggle-interaction"
                 checked={interactionEnabled}
+                aria-checked={interactionEnabled}
                 disabled={busy || Boolean(locks?.interactionLocked)}
                 onChange={(e) => setInteractionEnabled(e.target.checked)}
               />
@@ -334,7 +368,10 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
             <span>
               {t("models.disclosure.providerCodeLabel")}
               {policy.jurisdiction.serviceProviderCodeRequired && (
-                <> — <em className="md-required-note">{t("models.disclosure.providerCodeRequired")}</em></>
+                <>
+                  {" "}
+                  — <em className="md-required-note">{t("models.disclosure.providerCodeRequired")}</em>
+                </>
               )}
             </span>
             <input
@@ -366,7 +403,9 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
                   const allowed = policy.allowedStylesByKind[kind] ?? [];
                   return (
                     <tr key={kind}>
-                      <td className="ad-record-title"><strong>{t(`models.disclosure.kind.${kind}`)}</strong></td>
+                      <td className="ad-record-title">
+                        <strong>{t(`models.disclosure.kind.${kind}`)}</strong>
+                      </td>
                       <td data-label={t("models.disclosure.colStyle")}>
                         <SelectControl
                           aria-label={t("models.disclosure.styleFor", { kind: t(`models.disclosure.kind.${kind}`) })}
@@ -376,20 +415,26 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
                           onChange={(e) => updateKindStyle(kind, { style: e.target.value as AiExplicitStyle })}
                         >
                           {allowed.map((st) => (
-                            <option key={st} value={st}>{t(`models.disclosure.style.${st}`)}</option>
+                            <option key={st} value={st}>
+                              {t(`models.disclosure.style.${st}`)}
+                            </option>
                           ))}
                         </SelectControl>
                       </td>
                       <td data-label={t("models.disclosure.colPlacement")}>
                         <SelectControl
-                          aria-label={t("models.disclosure.placementFor", { kind: t(`models.disclosure.kind.${kind}`) })}
+                          aria-label={t("models.disclosure.placementFor", {
+                            kind: t(`models.disclosure.kind.${kind}`),
+                          })}
                           data-testid={`ai-disclosure-placement-${kind}`}
                           value={cfg.placement ?? "inline"}
                           disabled={busy}
                           onChange={(e) => updateKindStyle(kind, { placement: e.target.value as AiExplicitPlacement })}
                         >
                           {aiExplicitPlacements.map((pl) => (
-                            <option key={pl} value={pl}>{t(`models.disclosure.placement.${pl}`)}</option>
+                            <option key={pl} value={pl}>
+                              {t(`models.disclosure.placement.${pl}`)}
+                            </option>
                           ))}
                         </SelectControl>
                       </td>
@@ -433,7 +478,12 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
             disabled={inspectBusy}
             onChange={(e) => setInspectFileId(e.target.value)}
           />
-          <button type="submit" className="ad-button" disabled={inspectBusy || !inspectFileId.trim()} data-testid="ai-disclosure-inspect-btn">
+          <button
+            type="submit"
+            className="ad-button"
+            disabled={inspectBusy || !inspectFileId.trim()}
+            data-testid="ai-disclosure-inspect-btn"
+          >
             {t("models.disclosure.inspectAction")}
           </button>
           <label className="ad-button">
@@ -496,10 +546,14 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
           >
             <option value="">{t("models.disclosure.allKinds")}</option>
             {aiContentKinds.map((kind) => (
-              <option key={kind} value={kind}>{t(`models.disclosure.kind.${kind}`)}</option>
+              <option key={kind} value={kind}>
+                {t(`models.disclosure.kind.${kind}`)}
+              </option>
             ))}
           </SelectControl>
-          <button type="submit" className="ad-button">{t("models.disclosure.filterApply")}</button>
+          <button type="submit" className="ad-button">
+            {t("models.disclosure.filterApply")}
+          </button>
         </form>
 
         {audit && (
@@ -534,12 +588,22 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
                   <tbody>
                     {audit.records.map((rec) => (
                       <tr key={rec.id}>
-                        <td className="ad-record-title">{displayDate(rec.createdAt, locale, { dateStyle: "short", timeStyle: "short" })}</td>
-                        <td data-label={t("models.disclosure.auditColUse")}><code>{rec.modelUse}</code></td>
-                        <td data-label={t("models.disclosure.colKind")}>{t(`models.disclosure.kind.${rec.contentKind}`)}</td>
-                        <td data-label={t("models.disclosure.auditColOrigin")}>{t(`models.disclosure.origin.${rec.sourceOrigin}`)}</td>
+                        <td className="ad-record-title">
+                          {displayDate(rec.createdAt, locale, { dateStyle: "short", timeStyle: "short" })}
+                        </td>
+                        <td data-label={t("models.disclosure.auditColUse")}>
+                          <code>{rec.modelUse}</code>
+                        </td>
+                        <td data-label={t("models.disclosure.colKind")}>
+                          {t(`models.disclosure.kind.${rec.contentKind}`)}
+                        </td>
+                        <td data-label={t("models.disclosure.auditColOrigin")}>
+                          {t(`models.disclosure.origin.${rec.sourceOrigin}`)}
+                        </td>
                         <td data-label={t("models.disclosure.inspectStandards")}>{rec.standards.join(", ") || "—"}</td>
-                        <td data-label={t("models.disclosure.inspectHumanEdited")}>{rec.humanEdited ? t("models.disclosure.yes") : t("models.disclosure.no")}</td>
+                        <td data-label={t("models.disclosure.inspectHumanEdited")}>
+                          {rec.humanEdited ? t("models.disclosure.yes") : t("models.disclosure.no")}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

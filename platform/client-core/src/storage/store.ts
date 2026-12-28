@@ -2,7 +2,9 @@ import type { FilePatch, Kind, NewFile, WorkspaceFile } from "../model";
 import type { FilePartsStore } from "./parts";
 
 /** `asPart`: the editor keeps the upload's bytes as a part of the new file, so one that could not be a part is refused. */
-export interface ConvertOptions { asPart?: boolean }
+export interface ConvertOptions {
+  asPart?: boolean;
+}
 
 /**
  * Where the file catalog and the content are kept. There are two answers: the workspace server

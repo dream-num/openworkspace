@@ -5,15 +5,15 @@ import type { IconComponent } from "./symbol";
 
 export type MenuEntry =
   | {
-    id: string;
-    label: ReactNode;
-    icon?: IconComponent;
-    disabled?: boolean;
-    danger?: boolean;
-    /** Given for a choice among others: the entry says whether it is the present one. */
-    checked?: boolean;
-    onSelect: () => void;
-  }
+      id: string;
+      label: ReactNode;
+      icon?: IconComponent;
+      disabled?: boolean;
+      danger?: boolean;
+      /** Given for a choice among others: the entry says whether it is the present one. */
+      checked?: boolean;
+      onSelect: () => void;
+    }
   | { id: string; separator: true };
 
 export interface MenuProps {
@@ -54,15 +54,22 @@ export function Menu({
         >
           <BaseMenu.Popup className={`ow-ui-menu ${className}`.trim()}>
             {entries.map((entry) => {
-              if ("separator" in entry) return <BaseMenu.Separator key={entry.id} className="ow-ui-menu-sep"/>;
+              if ("separator" in entry) return <BaseMenu.Separator key={entry.id} className="ow-ui-menu-sep" />;
               const Icon = entry.icon;
-              if (entry.checked !== undefined) return (
-                <BaseMenu.CheckboxItem key={entry.id} className="ow-ui-menu-item" disabled={entry.disabled}
-                  checked={entry.checked} closeOnClick onCheckedChange={entry.onSelect}>
-                  <Check size={18} aria-hidden style={{ visibility: entry.checked ? undefined : "hidden" }}/>
-                  <span>{entry.label}</span>
-                </BaseMenu.CheckboxItem>
-              );
+              if (entry.checked !== undefined)
+                return (
+                  <BaseMenu.CheckboxItem
+                    key={entry.id}
+                    className="ow-ui-menu-item"
+                    disabled={entry.disabled}
+                    checked={entry.checked}
+                    closeOnClick
+                    onCheckedChange={entry.onSelect}
+                  >
+                    <Check size={18} aria-hidden style={{ visibility: entry.checked ? undefined : "hidden" }} />
+                    <span>{entry.label}</span>
+                  </BaseMenu.CheckboxItem>
+                );
               return (
                 <BaseMenu.Item
                   key={entry.id}
@@ -71,7 +78,7 @@ export function Menu({
                   data-tone={entry.danger ? "danger" : undefined}
                   onClick={entry.onSelect}
                 >
-                  {Icon && <Icon size={18} aria-hidden/>}
+                  {Icon && <Icon size={18} aria-hidden />}
                   <span>{entry.label}</span>
                 </BaseMenu.Item>
               );

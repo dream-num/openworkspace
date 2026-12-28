@@ -1,10 +1,4 @@
-import type {
-  IDocumentBody,
-  IDocumentData,
-  IParagraph,
-  ITableRow,
-  ITextStyle,
-} from "@univerjs/core";
+import type { IDocumentBody, IDocumentData, IParagraph, ITableRow, ITextStyle } from "@univerjs/core";
 import {
   BooleanNumber,
   DataStreamTreeTokenType,
@@ -20,19 +14,16 @@ import {
   TextXActionType,
   Tools,
 } from "@univerjs/core";
+import type { IUnitComparisonChange, UnitComparisonProductContext } from "../comparison-types.js";
 import type {
   DocumentComparisonParagraph,
   DocumentComparisonRow,
   UnitStructuralDiffItem,
 } from "../shared/structural-diff.js";
-import type { IUnitComparisonChange, UnitComparisonProductContext } from "../comparison-types.js";
 
 export interface DocumentComparisonInput {
   readonly items: readonly UnitStructuralDiffItem[];
-  readonly alignment: Extract<
-    UnitComparisonProductContext,
-    { kind: "doc" }
-  >["paragraphAlignment"]["rows"];
+  readonly alignment: Extract<UnitComparisonProductContext, { kind: "doc" }>["paragraphAlignment"]["rows"];
   readonly selectedItemId?: string;
 }
 
@@ -198,17 +189,14 @@ function decorateBody(
     const styleItem = styleItems.get(row.stableId);
     const emphasized =
       comparison.selectedItemId !== undefined &&
-      (paragraphItem?.id === comparison.selectedItemId ||
-        styleItem?.id === comparison.selectedItemId);
+      (paragraphItem?.id === comparison.selectedItemId || styleItem?.id === comparison.selectedItemId);
     if (row.left === null || row.right === null) {
       const tone: ComparisonTone = own === null ? "delete" : row.moved ? "update" : "insert";
       ranges.push({ start: rendered.start, end: rendered.end, tone, emphasized });
       applyParagraphTone(rendered.paragraph, tone, emphasized);
       continue;
     }
-    const textChange = paragraphItem?.changes.find(
-      (change) => change.path.length === 1 && change.path[0] === "text",
-    );
+    const textChange = paragraphItem?.changes.find((change) => change.path.length === 1 && change.path[0] === "text");
     if (textChange?.segments !== undefined) {
       const textRanges = buildTextRanges(textChange.segments, rendered.start, rendered.start);
       ranges.push(...textRanges[side].map((range) => ({ ...range, emphasized })));
@@ -230,11 +218,9 @@ function projectParagraph(
   span: ParagraphSpan | undefined,
 ): DocumentComparisonParagraph | null {
   if (body === undefined || span === undefined) return null;
-  const structure = [
-    ...(body.tables ?? []),
-    ...(body.columnGroups ?? []),
-    ...(body.blockRanges ?? []),
-  ].find((range) => span.end > range.startIndex && span.end < range.endIndex);
+  const structure = [...(body.tables ?? []), ...(body.columnGroups ?? []), ...(body.blockRanges ?? [])].find(
+    (range) => span.end > range.startIndex && span.end < range.endIndex,
+  );
   return {
     stableId,
     paragraphId: span.id,
@@ -307,17 +293,13 @@ function insertMissingContent(
       (range) =>
         !sourceRanges.some(
           (parent) =>
-            parent !== range &&
-            parent.startOffset <= range.startOffset &&
-            parent.endOffset >= range.endOffset,
+            parent !== range && parent.startOffset <= range.startOffset && parent.endOffset >= range.endOffset,
         ),
     )
     .map((range) => {
       const rowIndices = rows.flatMap((row, index) => {
         const source = row[peerSide];
-        return source !== null && source.end >= range.startOffset && source.end < range.endOffset
-          ? [index]
-          : [];
+        return source !== null && source.end >= range.startOffset && source.end < range.endOffset ? [index] : [];
       });
       return { range, firstRow: rowIndices[0], lastRow: rowIndices[rowIndices.length - 1] };
     });
@@ -330,37 +312,22 @@ function insertMissingContent(
     if (fragment === undefined && (row[side] !== null || source === null)) continue;
     const nestedOffset =
       fragment === undefined && source?.structureId !== undefined
-        ? nestedParagraphInsertionOffset(
-            current,
-            sourceContainers,
-            rows,
-            rowIndex,
-            side,
-            ghostParagraphIds,
-          )
+        ? nestedParagraphInsertionOffset(current, sourceContainers, rows, rowIndex, side, ghostParagraphIds)
         : undefined;
-    if (fragment === undefined && source?.structureId !== undefined && nestedOffset === undefined)
-      continue;
+    if (fragment === undefined && source?.structureId !== undefined && nestedOffset === undefined) continue;
     const insertionBody =
       fragment === undefined
         ? paragraphInsertionBody(peer, source!)
         : Tools.deepClone(
-            getBodySliceForTextXAction(
-              peer,
-              fragment.range.startOffset,
-              fragment.range.endOffset,
-              false,
-            ),
+            getBodySliceForTextXAction(peer, fragment.range.startOffset, fragment.range.endOffset, false),
           );
     const nextRow = (fragment?.lastRow ?? rowIndex) + 1;
-    const insertionOffset =
-      nestedOffset ?? ghostInsertionOffset(current, rows.slice(nextRow), side, ghostParagraphIds);
+    const insertionOffset = nestedOffset ?? ghostInsertionOffset(current, rows.slice(nextRow), side, ghostParagraphIds);
     const ids = insertGhostBody(current, insertionBody, insertionOffset, side, rowIndex);
     for (const candidate of fragment === undefined ? [row] : rows.slice(rowIndex, nextRow)) {
       const sourceId = candidate[peerSide]?.paragraphId;
       const ghostId = sourceId === undefined ? undefined : ids.get(sourceId);
-      if (candidate[side] === null && ghostId !== undefined)
-        ghostParagraphIds.set(candidate.id, ghostId);
+      if (candidate[side] === null && ghostId !== undefined) ghostParagraphIds.set(candidate.id, ghostId);
     }
   }
   return ghostParagraphIds;
@@ -377,9 +344,7 @@ function paragraphContainers(body: IDocumentBody): ParagraphContainer[] {
     ...getBlockRangeInterval(block),
     contentEnd: block.endIndex,
   }));
-  const sections = new Map(
-    body.sectionBreaks?.map((section) => [section.startIndex, section.sectionId]),
-  );
+  const sections = new Map(body.sectionBreaks?.map((section) => [section.startIndex, section.sectionId]));
   for (const table of body.tables ?? []) {
     let rowIndex = 0;
     for (let offset = table.startIndex + 1; offset < table.endIndex; offset++) {
@@ -400,9 +365,7 @@ function paragraphContainers(body: IDocumentBody): ParagraphContainer[] {
         const interval = getTableCellTokenInterval(body.dataStream, cellOffset);
         if (interval === null) continue;
         const contentEnd =
-          body.dataStream[interval.endOffset - 2] === T.SECTION_BREAK
-            ? interval.endOffset - 2
-            : interval.endOffset - 1;
+          body.dataStream[interval.endOffset - 2] === T.SECTION_BREAK ? interval.endOffset - 2 : interval.endOffset - 1;
         containers.push({
           kind: "cell",
           parentId: table.tableId,
@@ -437,17 +400,14 @@ function paragraphContainers(body: IDocumentBody): ParagraphContainer[] {
       offset = endOffset - 1;
     }
   }
-  return containers.sort(
-    (left, right) => left.endOffset - left.startOffset - (right.endOffset - right.startOffset),
-  );
+  return containers.sort((left, right) => left.endOffset - left.startOffset - (right.endOffset - right.startOffset));
 }
 
 function columnEndOffset(stream: string, start: number): number | undefined {
   let depth = 0;
   for (let offset = start; offset < stream.length; offset++) {
     if (stream[offset] === DataStreamTreeTokenType.COLUMN_START) depth++;
-    else if (stream[offset] === DataStreamTreeTokenType.COLUMN_END && --depth === 0)
-      return offset + 1;
+    else if (stream[offset] === DataStreamTreeTokenType.COLUMN_END && --depth === 0) return offset + 1;
   }
   return undefined;
 }
@@ -464,9 +424,7 @@ function matchingContainer(
   side: ComparisonSide,
   spans: ReadonlyMap<string, ParagraphSpan>,
 ): ParagraphContainer | undefined {
-  const candidates = targets.filter(
-    (target) => target.kind === source.kind && target.parentId === source.parentId,
-  );
+  const candidates = targets.filter((target) => target.kind === source.kind && target.parentId === source.parentId);
   if (source.nativeId !== undefined) {
     const native = candidates.find((target) => target.nativeId === source.nativeId);
     if (native !== undefined) return native;
@@ -474,12 +432,7 @@ function matchingContainer(
   if (source.kind === "row") {
     const cellIds = new Set(
       sources
-        .filter(
-          (cell) =>
-            cell.kind === "cell" &&
-            cell.parentId === source.parentId &&
-            cell.rowIndex === source.index,
-        )
+        .filter((cell) => cell.kind === "cell" && cell.parentId === source.parentId && cell.rowIndex === source.index)
         .flatMap((cell) => (cell.nativeId === undefined ? [] : [cell.nativeId])),
     );
     const cell = targets.find(
@@ -489,8 +442,7 @@ function matchingContainer(
         target.nativeId !== undefined &&
         cellIds.has(target.nativeId),
     );
-    if (cell !== undefined)
-      return candidates.find((target) => containsParagraph(target, cell.startOffset + 1));
+    if (cell !== undefined) return candidates.find((target) => containsParagraph(target, cell.startOffset + 1));
   }
   const peerSide = side === "left" ? "right" : "left";
   for (const row of rows) {
@@ -504,20 +456,13 @@ function matchingContainer(
   if (source.kind === "cell") {
     const parent = sources.find(
       (candidate) =>
-        candidate.kind === "row" &&
-        candidate.parentId === source.parentId &&
-        candidate.index === source.rowIndex,
+        candidate.kind === "row" && candidate.parentId === source.parentId && candidate.index === source.rowIndex,
     );
-    const targetRow =
-      parent === undefined
-        ? undefined
-        : matchingContainer(parent, sources, targets, rows, side, spans);
+    const targetRow = parent === undefined ? undefined : matchingContainer(parent, sources, targets, rows, side, spans);
     if (targetRow !== undefined) {
       const sourceCells = sources.filter(
         (candidate) =>
-          candidate.kind === "cell" &&
-          candidate.parentId === source.parentId &&
-          candidate.rowIndex === source.rowIndex,
+          candidate.kind === "cell" && candidate.parentId === source.parentId && candidate.rowIndex === source.rowIndex,
       );
       const targetCells = candidates.filter((candidate) => candidate.rowIndex === targetRow.index);
       // A paragraph replacement can regenerate the cell's section ID without inserting a cell.
@@ -543,9 +488,7 @@ function insertMissingSlots(
   const initialSpans = new Map(paragraphSpans(current).map((span) => [span.id, span]));
   const candidates = sources.filter((source) => {
     if (source.kind === "block") return false;
-    const contained = rows.filter(
-      (row) => row[peerSide] !== null && containsParagraph(source, row[peerSide]!.end),
-    );
+    const contained = rows.filter((row) => row[peerSide] !== null && containsParagraph(source, row[peerSide]!.end));
     return (
       contained.length > 0 &&
       contained.every((row) => row[side] === null) &&
@@ -557,9 +500,7 @@ function insertMissingSlots(
       (source) =>
         !candidates.some(
           (parent) =>
-            parent !== source &&
-            parent.startOffset < source.startOffset &&
-            parent.endOffset > source.endOffset,
+            parent !== source && parent.startOffset < source.startOffset && parent.endOffset > source.endOffset,
         ),
     )
     .sort((left, right) => right.startOffset - left.startOffset);
@@ -572,9 +513,7 @@ function insertMissingSlots(
       source.kind === "cell"
         ? sources.find(
             (candidate) =>
-              candidate.kind === "row" &&
-              candidate.parentId === source.parentId &&
-              candidate.index === source.rowIndex,
+              candidate.kind === "row" && candidate.parentId === source.parentId && candidate.index === source.rowIndex,
           )
         : undefined;
     const targetRow = parentRow === undefined ? undefined : match(parentRow);
@@ -616,9 +555,7 @@ function insertMissingSlots(
           (source.kind !== "cell" || candidate.rowIndex === targetRow?.index),
       ).length;
     if (!insertSlotMetadata(current, peer, source, index, targetRow?.index, tables)) continue;
-    const insertion = Tools.deepClone(
-      getBodySliceForTextXAction(peer, source.startOffset, source.endOffset, false),
-    );
+    const insertion = Tools.deepClone(getBodySliceForTextXAction(peer, source.startOffset, source.endOffset, false));
     const ids = insertGhostBody(
       current,
       insertion,
@@ -628,8 +565,7 @@ function insertMissingSlots(
     );
     for (const row of rows) {
       const paragraph = row[peerSide];
-      if (row[side] !== null || paragraph === null || !containsParagraph(source, paragraph.end))
-        continue;
+      if (row[side] !== null || paragraph === null || !containsParagraph(source, paragraph.end)) continue;
       const id = ids.get(paragraph.paragraphId);
       if (id !== undefined) ghosts.set(row.id, id);
     }
@@ -645,15 +581,12 @@ function insertSlotMetadata(
   tables: TableSources,
 ): boolean {
   if (source.kind === "column") {
-    const group = current.columnGroups?.find(
-      (candidate) => candidate.columnGroupId === source.parentId,
-    );
-    const descriptor = peer.columnGroups?.find(
-      (candidate) => candidate.columnGroupId === source.parentId,
-    )?.columns?.[source.index];
+    const group = current.columnGroups?.find((candidate) => candidate.columnGroupId === source.parentId);
+    const descriptor = peer.columnGroups?.find((candidate) => candidate.columnGroupId === source.parentId)?.columns?.[
+      source.index
+    ];
     if (group === undefined) return false;
-    if (descriptor !== undefined)
-      (group.columns ??= []).splice(index, 0, Tools.deepClone(descriptor));
+    if (descriptor !== undefined) (group.columns ??= []).splice(index, 0, Tools.deepClone(descriptor));
     return true;
   }
   const table = tables.current?.[source.parentId];
@@ -667,8 +600,7 @@ function insertSlotMetadata(
     table.tableRows.splice(index, 0, Tools.deepClone(row));
   } else if (source.kind === "cell") {
     const row = targetRowIndex === undefined ? undefined : table.tableRows[targetRowIndex];
-    const peerRow =
-      source.rowIndex === undefined ? undefined : peerTable.tableRows[source.rowIndex];
+    const peerRow = source.rowIndex === undefined ? undefined : peerTable.tableRows[source.rowIndex];
     const cell = peerRow?.tableCells[source.index];
     if (row === undefined || peerRow === undefined || cell === undefined) return false;
     targetColumn = tableCellGridColumn(row, index);
@@ -700,10 +632,7 @@ function insertSlotMetadata(
 
 function tableCellGridColumn(row: ITableRow, index: number): number {
   // Cell ordinals are not grid columns: preceding cells can span columns or start after a gap.
-  return (
-    (row.gridBefore ?? 0) +
-    row.tableCells.slice(0, index).reduce((sum, cell) => sum + (cell.columnSpan ?? 1), 0)
-  );
+  return (row.gridBefore ?? 0) + row.tableCells.slice(0, index).reduce((sum, cell) => sum + (cell.columnSpan ?? 1), 0);
 }
 
 function decorateCellPresence(
@@ -720,15 +649,11 @@ function decorateCellPresence(
       tones.set(own.paragraphId, row.moved ? "update" : "insert");
   }
   const paragraphs = paragraphSpans(body);
-  for (const container of paragraphContainers(body).filter(
-    (candidate) => candidate.kind === "cell",
-  )) {
+  for (const container of paragraphContainers(body).filter((candidate) => candidate.kind === "cell")) {
     const contained = paragraphs.filter((paragraph) => containsParagraph(container, paragraph.end));
     const tone = contained.length === 0 ? undefined : tones.get(contained[0]!.id);
-    if (tone === undefined || !contained.every((paragraph) => tones.get(paragraph.id) === tone))
-      continue;
-    const cell =
-      tables?.[container.parentId]?.tableRows[container.rowIndex!]?.tableCells[container.index];
+    if (tone === undefined || !contained.every((paragraph) => tones.get(paragraph.id) === tone)) continue;
+    const cell = tables?.[container.parentId]?.tableRows[container.rowIndex!]?.tableCells[container.index];
     if (cell !== undefined) cell.backgroundColor = { rgb: PARAGRAPH_TONE_COLOR[tone] };
   }
 }
@@ -749,21 +674,13 @@ function nestedParagraphInsertionOffset(
   const spans = new Map(paragraphSpans(current).map((span) => [span.id, span]));
   // Older column snapshots may omit column IDs. Use an SDK-paired paragraph within that column,
   // never its ordinal: an inserted adjacent cell/column must not steal this placeholder.
-  const target = matchingContainer(
-    container,
-    sourceContainers,
-    paragraphContainers(current),
-    rows,
-    side,
-    spans,
-  );
+  const target = matchingContainer(container, sourceContainers, paragraphContainers(current), rows, side, spans);
   if (target === undefined) return undefined;
   for (const row of rows.slice(rowIndex + 1)) {
     const id = row[side]?.paragraphId ?? ghostIds.get(row.id);
     const span = id === undefined ? undefined : spans.get(id);
     // Include current-only paragraphs in the SDK order when two replacements share a native slot.
-    if (span !== undefined && containsParagraph(target, span.end))
-      return paragraphInlineStart(current, span.start);
+    if (span !== undefined && containsParagraph(target, span.end)) return paragraphInlineStart(current, span.start);
   }
   return target.contentEnd;
 }
@@ -782,9 +699,7 @@ function ghostInsertionOffset(
     // An aligned paragraph inside a table/column/block is not a root-level insertion point.
     return structuralRanges(current).reduce(
       (offset, range) =>
-        range.startOffset <= span.end && span.end < range.endOffset
-          ? Math.min(offset, range.startOffset)
-          : offset,
+        range.startOffset <= span.end && span.end < range.endOffset ? Math.min(offset, range.startOffset) : offset,
       span.start,
     );
   }
@@ -811,10 +726,7 @@ function insertGhostBody(
     applyTone(insertion, { start: span.start, end: span.end, tone: "delete" });
   }
   const insertedIds = new Map(
-    insertion.paragraphs?.map((paragraph) => [
-      offset + paragraph.startIndex,
-      paragraph.paragraphId,
-    ]),
+    insertion.paragraphs?.map((paragraph) => [offset + paragraph.startIndex, paragraph.paragraphId]),
   );
   const existingSections = new Set(current.sectionBreaks?.map((section) => section.sectionId));
   const insertedSections = new Map<number, string>();
@@ -842,10 +754,7 @@ function insertGhostBody(
   return ids;
 }
 
-function paragraphInsertionBody(
-  source: IDocumentBody,
-  paragraph: DocumentComparisonParagraph,
-): IDocumentBody {
+function paragraphInsertionBody(source: IDocumentBody, paragraph: DocumentComparisonParagraph): IDocumentBody {
   const start = paragraphInlineStart(source, paragraph.start);
   return Tools.deepClone(getBodySliceForTextXAction(source, start, paragraph.end + 1, false));
 }
@@ -862,9 +771,7 @@ function paragraphInlineStart(body: IDocumentBody, offset: number): number {
 }
 
 function findSentinelOffset(body: IDocumentBody): number {
-  const sentinel = (body.paragraphs ?? []).find(
-    (paragraph) => body.dataStream[paragraph.startIndex] === "\0",
-  );
+  const sentinel = (body.paragraphs ?? []).find((paragraph) => body.dataStream[paragraph.startIndex] === "\0");
   return (
     sentinel?.startIndex ??
     (body.dataStream.endsWith(DataStreamTreeTokenType.SECTION_BREAK)
@@ -1045,11 +952,7 @@ function decorateStructuredRanges(
       const range = rendered.get(item.nativeStableIds?.[side] ?? item.stableId);
       if (range === undefined) continue;
       const tone: ComparisonTone =
-        item.kind === "update"
-          ? "update"
-          : (item.kind === "insert") === (side === "right")
-            ? "insert"
-            : "delete";
+        item.kind === "update" ? "update" : (item.kind === "insert") === (side === "right") ? "insert" : "delete";
       const emphasized = item.id === selectedItemId;
       for (const paragraph of paragraphSpans(current)) {
         const start = Math.max(paragraph.start, range.startIndex);
@@ -1066,19 +969,14 @@ function decorateStructuredRanges(
 function indexedRanges(
   value: unknown,
   idKey: "blockId" | "rangeId" | "columnGroupId",
-): Map<
-  string,
-  { readonly startIndex: number; readonly endIndex: number; readonly [key: string]: unknown }
-> {
+): Map<string, { readonly startIndex: number; readonly endIndex: number; readonly [key: string]: unknown }> {
   const values = Array.isArray(value) ? value : [];
   return new Map(
     values.flatMap((entry) => {
       if (typeof entry !== "object" || entry === null) return [];
       const range = entry as Record<string, unknown>;
       const id = range[idKey];
-      return typeof id === "string" &&
-        typeof range.startIndex === "number" &&
-        typeof range.endIndex === "number"
+      return typeof id === "string" && typeof range.startIndex === "number" && typeof range.endIndex === "number"
         ? [
             [
               id,
@@ -1130,8 +1028,7 @@ function decorateTables(
   side: ComparisonSide,
   selectedItemId: string | undefined,
 ): void {
-  const renderedTables =
-    asRecord((decorated as IDocumentData & Record<string, unknown>).tableSource) ?? {};
+  const renderedTables = asRecord((decorated as IDocumentData & Record<string, unknown>).tableSource) ?? {};
   for (const item of items.filter((candidate) => candidate.entityType === "table")) {
     const table = asRecord(renderedTables[item.stableId]);
     const rows = Array.isArray(table?.tableRows) ? table.tableRows : [];
@@ -1141,8 +1038,7 @@ function decorateTables(
       const path = change.sourcePath ?? change.path;
       const rowIndex = path.indexOf("tableRows");
       const cellIndex = path.indexOf("tableCells");
-      if (rowIndex >= 0 && cellIndex >= 0)
-        changedCells.add(`${path[rowIndex + 1]}:${path[cellIndex + 1]}`);
+      if (rowIndex >= 0 && cellIndex >= 0) changedCells.add(`${path[rowIndex + 1]}:${path[cellIndex + 1]}`);
       else wholeTable = true;
     }
     for (let rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
@@ -1153,16 +1049,9 @@ function decorateTables(
         const cell = asRecord(cells[columnIndex]);
         if (cell === undefined) continue;
         const tone: ComparisonTone =
-          item.kind === "update"
-            ? "update"
-            : (item.kind === "insert") === (side === "right")
-              ? "insert"
-              : "delete";
+          item.kind === "update" ? "update" : (item.kind === "insert") === (side === "right") ? "insert" : "delete";
         cell.backgroundColor = {
-          rgb:
-            item.id === selectedItemId
-              ? EMPHASIZED_PARAGRAPH_TONE_COLOR[tone]
-              : PARAGRAPH_TONE_COLOR[tone],
+          rgb: item.id === selectedItemId ? EMPHASIZED_PARAGRAPH_TONE_COLOR[tone] : PARAGRAPH_TONE_COLOR[tone],
         };
       }
     }

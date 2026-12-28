@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "Data {name}",
   "sites.dashboard.create": "Buat dan tautkan spreadsheet contoh",
   "sites.dashboard.retry": "Coba tautkan lagi spreadsheet yang dibuat",
-  "sites.dashboard.growth": "Pilih hari (YYYY-MM-DD), saluran, kunjungan, dan aktivasi. Gunakan angka nonnegatif. Dasbor menjumlahkan baris per hari.",
-  "sites.dashboard.revenue": "Pilih bulan (YYYY-MM), saluran, penjualan, dan pengembalian dana. Gunakan nilai nonnegatif dalam USD. Pendapatan bersih bulanan adalah penjualan dikurangi pengembalian dana.",
+  "sites.dashboard.growth":
+    "Pilih hari (YYYY-MM-DD), saluran, kunjungan, dan aktivasi. Gunakan angka nonnegatif. Dasbor menjumlahkan baris per hari.",
+  "sites.dashboard.revenue":
+    "Pilih bulan (YYYY-MM), saluran, penjualan, dan pengembalian dana. Gunakan nilai nonnegatif dalam USD. Pendapatan bersih bulanan adalah penjualan dikurangi pengembalian dana.",
   "sites.dashboard.day": "Hari",
   "sites.dashboard.month": "Bulan",
   "sites.dashboard.channel": "Saluran",
@@ -18,7 +20,8 @@ export default {
   "sites.admin.previousPeople": "Anggota sebelumnya",
   "sites.admin.nextPeople": "Anggota berikutnya",
   "sites.buildWithAi": "Buat dengan AI",
-  "sites.buildPrompt": "Bantu saya membuat situs web. Tanyakan dahulu siapa audiens saya, tujuan, dan halaman yang dibutuhkan. Lalu buat draf untuk saya pratinjau sebelum dipublikasikan.",
+  "sites.buildPrompt":
+    "Bantu saya membuat situs web. Tanyakan dahulu siapa audiens saya, tujuan, dan halaman yang dibutuhkan. Lalu buat draf untuk saya pratinjau sebelum dipublikasikan.",
   "sites.accept": "Terima",
   "sites.addItem": "Tambahkan item",
   "sites.addressStays": "Situs dibuka melalui alamat ini. Alamat tetap sama saat dipublikasikan ulang.",
@@ -27,18 +30,21 @@ export default {
   "sites.admin.addGroup": "Tambahkan grup",
   "sites.admin.addPerson": "Tambahkan orang",
   "sites.admin.audience": "Audiens",
-  "sites.admin.audienceHint": "Beranda perusahaan yang dipublikasikan dapat dibuka oleh seluruh organisasi, grup, atau orang tertentu. Tamu harus disebutkan secara khusus untuk melihatnya.",
+  "sites.admin.audienceHint":
+    "Beranda perusahaan yang dipublikasikan dapat dibuka oleh seluruh organisasi, grup, atau orang tertentu. Tamu harus disebutkan secara khusus untuk melihatnya.",
   "sites.admin.audienceNone": "Belum ada. Hanya penerbit dan anggota drive bersama yang dapat membukanya.",
   "sites.admin.change": "Ubah",
   "sites.admin.current": "Beranda perusahaan saat ini",
   "sites.admin.designate": "Tetapkan",
   "sites.admin.designateAnother": "Tetapkan situs lain",
-  "sites.admin.designateHint": "Situs yang ditetapkan dipindahkan ke drive bersama dan menjadi milik organisasi. Pembuat hanya mempertahankan akses yang Anda berikan. Nama, logo, navigasi, audiens, penerbit, dan alamat tetap sama.",
+  "sites.admin.designateHint":
+    "Situs yang ditetapkan dipindahkan ke drive bersama dan menjadi milik organisasi. Pembuat hanya mempertahankan akses yang Anda berikan. Nama, logo, navigasi, audiens, penerbit, dan alamat tetap sama.",
   "sites.admin.designateNamed": "Tetapkan {name}",
   "sites.admin.designatedBy": "Ditetapkan oleh {name}",
   "sites.admin.everyone": "Semua orang di organisasi",
   "sites.admin.everyoneHint": "Semua orang di organisasi kecuali tamu",
-  "sites.admin.fileHint": "Tempel tautan atau ID file Drive. Orang yang tidak dapat membukanya tidak akan melihat item ini.",
+  "sites.admin.fileHint":
+    "Tempel tautan atau ID file Drive. Orang yang tidak dapat membukanya tidak akan melihat item ini.",
   "sites.admin.findSite": "Cari situs menurut nama",
   "sites.admin.inDrive": "Di drive bersama {drive}",
   "sites.admin.itemKind": "Jenis tujuan item {number}",
@@ -48,7 +54,8 @@ export default {
   "sites.admin.kind.page": "Halaman situs",
   "sites.admin.kind.url": "Alamat web",
   "sites.admin.label": "Label",
-  "sites.admin.lead": "Beranda perusahaan adalah situs milik organisasi. Ruang kerja menampilkan versi terbitnya di alamat tersendiri, di bawah header berisi logo dan navigasi Anda.",
+  "sites.admin.lead":
+    "Beranda perusahaan adalah situs milik organisasi. Ruang kerja menampilkan versi terbitnya di alamat tersendiri, di bawah header berisi logo dan navigasi Anda.",
   "sites.admin.leadsTo.file": "File di Drive: {value}",
   "sites.admin.leadsTo.page": "Halaman: {value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -61,7 +68,8 @@ export default {
   "sites.admin.moveUp": "Pindahkan item {number} ke atas",
   "sites.admin.name": "Nama",
   "sites.admin.navigation": "Navigasi",
-  "sites.admin.navigationHint": "Tautan di header sesuai urutan. Perubahan langsung terlihat tanpa menerbitkan ulang situs.",
+  "sites.admin.navigationHint":
+    "Tautan di header sesuai urutan. Perubahan langsung terlihat tanpa menerbitkan ulang situs.",
   "sites.admin.noNavigation": "Belum ada tautan",
   "sites.admin.noSites": "Tidak ada situs dengan nama itu. Buat di Situs, lalu tetapkan di sini.",
   "sites.admin.notDesignated": "Belum ada beranda perusahaan",
@@ -73,7 +81,8 @@ export default {
   "sites.admin.placeholder.url": "https://",
   "sites.admin.primary": "Warna utama",
   "sites.admin.publishers": "Penerbit",
-  "sites.admin.publishersHint": "Orang dan grup yang dapat melihat pratinjau draf, menerbitkan versi, dan memulihkan versi sebelumnya.",
+  "sites.admin.publishersHint":
+    "Orang dan grup yang dapat melihat pratinjau draf, menerbitkan versi, dan memulihkan versi sebelumnya.",
   "sites.admin.publishersNone": "Belum ada. Hanya pengelola drive bersama yang dapat menerbitkan.",
   "sites.admin.release": "Versi {number}, dipublikasikan {when}",
   "sites.admin.remove": "Hapus",
@@ -84,8 +93,10 @@ export default {
   "sites.admin.save": "Simpan",
   "sites.admin.site": "Beranda perusahaan",
   "sites.admin.siteGone": "Situs yang sudah tidak ada",
-  "sites.admin.siteHint": "Pilih situs yang dibuat di Situs dan disimpan di Drive organisasi. Versi terbitnya akan menjadi beranda perusahaan. Anda dapat mencari berdasarkan nama.",
-  "sites.admin.siteUnavailable": "Situs berada di Sampah atau sudah dihapus. Pulihkan di Drive atau tetapkan situs lain.",
+  "sites.admin.siteHint":
+    "Pilih situs yang dibuat di Situs dan disimpan di Drive organisasi. Versi terbitnya akan menjadi beranda perusahaan. Anda dapat mencari berdasarkan nama.",
+  "sites.admin.siteUnavailable":
+    "Situs berada di Sampah atau sudah dihapus. Pulihkan di Drive atau tetapkan situs lain.",
   "sites.admin.sitesFound": "Situs yang ditemukan",
   "sites.admin.surface": "Latar header",
   "sites.admin.title": "Situs",
@@ -109,7 +120,8 @@ export default {
   "sites.bound.inForm": "Di formulir",
   "sites.bound.manage": "Data dari spreadsheet",
   "sites.bound.name": "Nama di halaman",
-  "sites.bound.nameHint": "Awali dengan huruf. Gunakan huruf kecil, angka, dan tanda hubung. Halaman mendeklarasikan daftar dan formulir dengan nama ini.",
+  "sites.bound.nameHint":
+    "Awali dengan huruf. Gunakan huruf kecil, angka, dan tanda hubung. Halaman mendeklarasikan daftar dan formulir dengan nama ini.",
   "sites.bound.namedRange": "{name} ({range}), rentang bernama",
   "sites.bound.noHeaders": "Baris pertama kosong. Isikan judul kolom di baris pertama.",
   "sites.bound.none": "Situs ini tidak menampilkan data spreadsheet.",
@@ -123,9 +135,11 @@ export default {
   "sites.bound.problem.table": "Tabel tertaut telah dihapus. Tautkan ulang.",
   "sites.bound.publishAnyway": "Tetap publikasikan",
   "sites.bound.range": "Rentang",
-  "sites.bound.rangeHint": "Baris pertama berisi judul kolom. Rentang disimpan dengan nama agar data tetap berada di dalamnya saat baris disisipkan di atas.",
+  "sites.bound.rangeHint":
+    "Baris pertama berisi judul kolom. Rentang disimpan dengan nama agar data tetap berada di dalamnya saat baris disisipkan di atas.",
   "sites.bound.readColumns": "Baca kolom",
-  "sites.bound.readersNote": "Pengunjung melihat dan menambah data sesuai akses mereka ke spreadsheet. Membagikan situs tidak membagikan spreadsheet.",
+  "sites.bound.readersNote":
+    "Pengunjung melihat dan menambah data sesuai akses mereka ke spreadsheet. Membagikan situs tidak membagikan spreadsheet.",
   "sites.bound.removeName": "Hapus {name}",
   "sites.bound.role.none": "Di luar formulir",
   "sites.bound.role.required": "Wajib",
@@ -145,20 +159,23 @@ export default {
   "sites.bound.table": "{name} ({range}), tabel",
   "sites.bound.target": "Data",
   "sites.bound.text.cannotDownload": "Anda tidak diizinkan mengunduh data ini.",
-  "sites.bound.text.cannotSubmit": "Anda dapat melihat data. Untuk menambah catatan, minta izin mengedit kepada pemilik spreadsheet.",
+  "sites.bound.text.cannotSubmit":
+    "Anda dapat melihat data. Untuk menambah catatan, minta izin mengedit kepada pemilik spreadsheet.",
   "sites.bound.text.download": "Download",
   "sites.bound.text.downloadAll": "Unduh semua catatan daftar ini sebagai file CSV",
   "sites.bound.text.downloaded": "{records} catatan diunduh",
   "sites.bound.text.empty": "Belum ada apa pun di sini.",
   "sites.bound.text.next": "Berikutnya",
-  "sites.bound.text.noAccess": "Anda dapat membuka halaman ini, tetapi spreadsheet berisi datanya belum dibagikan kepada Anda. Minta akses kepada pemiliknya.",
+  "sites.bound.text.noAccess":
+    "Anda dapat membuka halaman ini, tetapi spreadsheet berisi datanya belum dibagikan kepada Anda. Minta akses kepada pemiliknya.",
   "sites.bound.text.previous": "Sebelumnya",
   "sites.bound.text.range": "{from}–{to} dari {total}",
   "sites.bound.text.sending": "Mengirim…",
   "sites.bound.text.submit": "Kirim",
   "sites.bound.text.submitted": "Disimpan. Catatan Anda telah ditambahkan.",
   "sites.bound.text.trying": "Menghitung…",
-  "sites.bound.text.unavailable": "Bagian halaman ini tidak tersedia. Editor situs harus menautkannya lagi ke spreadsheet.",
+  "sites.bound.text.unavailable":
+    "Bagian halaman ini tidak tersedia. Editor situs harus menautkannya lagi ke spreadsheet.",
   "sites.bound.text.unsaved": "Belum disimpan. Catatan dengan nilai ini akan terlihat seperti ini:",
   "sites.bound.title": "Tampilkan data spreadsheet",
   "sites.bound.type": "Jenis",
@@ -173,12 +190,14 @@ export default {
   "sites.byVia": "{name} melalui {via}",
   "sites.cancel": "Batal",
   "sites.cannotOpen": "Situs ini tidak dapat dibuka",
-  "sites.cannotPublish": "Anda bisa mengedit situs ini, tetapi tidak dapat menerbitkannya. Pemilik bisa mengizinkan editor menerbitkan melalui Bagikan › Setelan.",
+  "sites.cannotPublish":
+    "Anda bisa mengedit situs ini, tetapi tidak dapat menerbitkannya. Pemilik bisa mengizinkan editor menerbitkan melalui Bagikan › Setelan.",
   "sites.changedElsewhere": "Draf diubah di tempat lain. Perubahan terakhir Anda tidak disimpan.",
   "sites.company.backToFiles": "Buka Drive",
   "sites.company.navigation": "Beranda perusahaan",
   "sites.company.needAccess": "Anda memerlukan akses",
-  "sites.company.needAccessHint": "Beranda perusahaan hanya untuk orang yang dipilih administrator organisasi. Minta salah satunya menambahkan Anda.",
+  "sites.company.needAccessHint":
+    "Beranda perusahaan hanya untuk orang yang dipilih administrator organisasi. Minta salah satunya menambahkan Anda.",
   "sites.company.none": "Belum ada beranda perusahaan",
   "sites.company.noneHint": "Administrator organisasi belum menetapkan beranda perusahaan.",
   "sites.company.notPublished": "Belum ada yang dipublikasikan",
@@ -244,8 +263,10 @@ export default {
   "sites.notPublishedYet": "Belum dipublikasikan",
   "sites.notSaved": "Belum disimpan",
   "sites.opening": "Membuka…",
-  "sites.starterPreview": "Pratinjau template. Untuk meninjau perubahan, menghubungkan data langsung, atau memublikasikan, minta administrator menyetel WORKSPACE_SITES_ORIGIN.",
-  "sites.originRequired": "Untuk meninjau atau menerbitkan situs ini, minta administrator mengatur nama host terpisah untuk Situs (WORKSPACE_SITES_ORIGIN).",
+  "sites.starterPreview":
+    "Pratinjau template. Untuk meninjau perubahan, menghubungkan data langsung, atau memublikasikan, minta administrator menyetel WORKSPACE_SITES_ORIGIN.",
+  "sites.originRequired":
+    "Untuk meninjau atau menerbitkan situs ini, minta administrator mengatur nama host terpisah untuk Situs (WORKSPACE_SITES_ORIGIN).",
   "sites.page": "Halaman",
   "sites.pageActions": "Tindakan untuk {page}",
   "sites.pageLabel": "Halaman",
@@ -287,7 +308,8 @@ export default {
   "sites.settingsBanner": "Banner pengumuman",
   "sites.settingsBrand": "Tampilan",
   "sites.settingsLanguages": "Bahasa",
-  "sites.languagesHint": "Pengunjung melihat situs dalam bahasa yang dipilih di sini. Jika tidak memilih, bahasa mereka digunakan bila tersedia, atau bahasa default. Bahasa Anda tidak memengaruhi pilihan itu.",
+  "sites.languagesHint":
+    "Pengunjung melihat situs dalam bahasa yang dipilih di sini. Jika tidak memilih, bahasa mereka digunakan bila tersedia, atau bahasa default. Bahasa Anda tidak memengaruhi pilihan itu.",
   "sites.languagesSupported": "Bahasa penulisan halaman",
   "sites.languagesDefault": "Bahasa default",
   "sites.languagesRouting": "Halaman dalam bahasa lain",
@@ -309,7 +331,8 @@ export default {
   "sites.share.manage": "Kelola",
   "sites.share.noPublishedPeople": "Belum ada yang ditambahkan berdasarkan nama.",
   "sites.share.onlyAdded": "Hanya orang yang ditambahkan yang dapat membuka draf",
-  "sites.share.onlyNamed": "{count, plural, =0 {Hanya editor situs yang dapat melihatnya} other {# orang atau grup yang ditambahkan dapat melihatnya}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {Hanya editor situs yang dapat melihatnya} other {# orang atau grup yang ditambahkan dapat melihatnya}}",
   "sites.share.onlyOwners": "Hanya pemilik situs yang dapat mengubahnya.",
   "sites.share.organizationEdits": "Siapa saja di organisasi ini dapat mengedit draf",
   "sites.share.organizationViews": "Siapa saja di organisasi ini dapat melihat situs yang dipublikasikan",
@@ -363,7 +386,8 @@ export default {
   "sites.customDomainHint": "Arahkan data DNS CNAME domain Anda ke server ruang kerja ini.",
   "sites.analyticsIdLabel": "ID pengukuran Analytics",
   "sites.analyticsIdPlaceholder": "G-XXXXXXXXXX",
-  "sites.analyticsHint": "Penghitung bawaan mencatat tampilan halaman secara otomatis tanpa cookie dan menjaga privasi.",
+  "sites.analyticsHint":
+    "Penghitung bawaan mencatat tampilan halaman secara otomatis tanpa cookie dan menjaga privasi.",
   "sites.analyticsTotalViews": "{count} tayangan dalam {days} hari terakhir",
   "sites.analyticsPageViews": "{count} tayangan",
   "sites.banner.region": "Pengumuman situs",
@@ -415,9 +439,10 @@ export default {
   "sites.template.site.launch.subtitle": "Produk",
   "sites.admin.sites.settings.name": "Situs",
   "sites.app.company.name": "Beranda perusahaan",
-  "sites.app.sites.description": "Buat situs dari template atau dengan AI, edit bersama, dan pratinjau sebelum dipublikasikan.",
+  "sites.app.sites.description":
+    "Buat situs dari template atau dengan AI, edit bersama, dan pratinjau sebelum dipublikasikan.",
   "sites.app.sites.name": "Situs",
   "sites.kind.site.label": "Situs",
   "sites.kind.site.plural": "Situs",
-  "sites.kind.site.title": "Situs tanpa judul"
+  "sites.kind.site.title": "Situs tanpa judul",
 };

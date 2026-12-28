@@ -3,16 +3,14 @@ import {
   encodePlatformStanceValue,
   PLATFORM_STANCE_BUTTONS,
   platformStanceFooter,
-  type PlatformStanceAction,
-  type PlatformStanceProposalPrompt,
 } from "@open-workspace/core/chat-platform";
+import type { PlatformStanceAction, PlatformStanceProposalPrompt } from "@open-workspace/core/chat-platform";
 
 /*
  * BP90 — Feishu / Lark interactive card 4-stance builder & callback parser (Z.17 E.15).
  */
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
 export function buildFeishuStanceCard(prompt: PlatformStanceProposalPrompt): Record<string, unknown> {
@@ -97,9 +95,7 @@ export function parseFeishuStanceAction(
   if (!installation || !tenant || !conversation || !messageId) return undefined;
 
   const actionId =
-    isRecord(action.value) && nonEmpty(action.value.actionId)
-      ? action.value.actionId
-      : `ow_stance_${decoded.stance}`;
+    isRecord(action.value) && nonEmpty(action.value.actionId) ? action.value.actionId : `ow_stance_${decoded.stance}`;
   const eventTime = nonEmpty(header?.create_time) ? header.create_time : "";
   const deliveryId =
     (nonEmpty(header?.event_id) ? header.event_id : undefined) ??
@@ -110,8 +106,7 @@ export function parseFeishuStanceAction(
     decoded.conditionText ??
     (decoded.stance === "agree_with_conditions" ? "Condition to be added in thread" : undefined);
   const questionText =
-    decoded.questionText ??
-    (decoded.stance === "question" ? "Question to be added in thread" : undefined);
+    decoded.questionText ?? (decoded.stance === "question" ? "Question to be added in thread" : undefined);
 
   return {
     installation,

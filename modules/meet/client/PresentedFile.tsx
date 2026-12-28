@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import type { CallPresentation } from "@open-workspace/core/call-presentation";
+import { useCallback, useEffect, useState } from "react";
 import { MEET_EVENTS } from "./common";
 import { createFileAppearance, PresentationStage } from "./Presentation";
 
@@ -24,42 +24,61 @@ export default function PresentedFile({ call, query }: { call: string; query: st
   const dark = led.get("dark");
   const [presenting, setPresenting] = useState<CallPresentation>();
   const [changes, setChanges] = useState(0);
-  const changed = () => setChanges(count => count + 1);
-  useLiveEvents([MEET_EVENTS.presentationStarted, MEET_EVENTS.presentationStopped], event => {
-    if (event.subject === call) changed();
-  }, changed);
+  const changed = () => setChanges((count) => count + 1);
+  useLiveEvents(
+    [MEET_EVENTS.presentationStarted, MEET_EVENTS.presentationStopped],
+    (event) => {
+      if (event.subject === call) changed();
+    },
+    changed,
+  );
   useEffect(() => {
     let live = true;
     void callCapability<{ presentation?: CallPresentation }>("meet.present.get", { call }).then(({ presentation }) => {
       if (live) setPresenting(presentation);
     }, nothing);
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [call, at, changes]);
   const [appearance] = useState(() => {
     const made = createFileAppearance();
     if (dark) made.setDarkMode(dark === "1");
     return made;
   });
-  useEffect(() => { if (dark) appearance.setDarkMode(dark === "1"); }, [appearance, dark]);
+  useEffect(() => {
+    if (dark) appearance.setDarkMode(dark === "1");
+  }, [appearance, dark]);
   const onFollows = useCallback((follows: boolean) => {
     const [path, now] = location.hash.split("?");
     const next = new URLSearchParams(now);
     if (follows !== next.has("own")) return;
-    if (follows) next.delete("own"); else next.set("own", "1");
+    if (follows) next.delete("own");
+    else next.set("own", "1");
     location.replace(`${path}?${next}`);
   }, []);
-  return <div className="mc mc-file-alone">
-    {presenting && <PresentationStage
-      key={`${presenting.file.id}:${presenter ? "presenter" : "follower"}:${presenting.viewOnly ? "ro" : "rw"}`}
-      call={call}
-      presenting={presenting}
-      appearance={appearance}
-      isPresenter={presenter}
-      host={false}
-      phone={false}
-      led={{ follows: !led.has("own"), onFollows, turn: Number(led.get("turn")), slide: led.get("slide") ?? undefined, plays: led.has("play") }}
-      onChanged={nothing}
-      onError={nothing}
-    />}
-  </div>;
+  return (
+    <div className="mc mc-file-alone">
+      {presenting && (
+        <PresentationStage
+          key={`${presenting.file.id}:${presenter ? "presenter" : "follower"}:${presenting.viewOnly ? "ro" : "rw"}`}
+          call={call}
+          presenting={presenting}
+          appearance={appearance}
+          isPresenter={presenter}
+          host={false}
+          phone={false}
+          led={{
+            follows: !led.has("own"),
+            onFollows,
+            turn: Number(led.get("turn")),
+            slide: led.get("slide") ?? undefined,
+            plays: led.has("play"),
+          }}
+          onChanged={nothing}
+          onError={nothing}
+        />
+      )}
+    </div>
+  );
 }

@@ -16,6 +16,7 @@ packages:
 optimisticRepeatInstall: false
 
 minimumReleaseAgeExclude:
+  - "@amamo/*"
   - "@univer-cli/*"
   - "@univerjs/*"
   - "@univerjs-pro/*"

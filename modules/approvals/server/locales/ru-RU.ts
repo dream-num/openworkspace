@@ -1,6 +1,8 @@
 export default {
-  "approvals.error.authorityStep": "На этом этапе требуется уполномоченный согласующий. Добавьте проверяющего после этого этапа.",
-  "approvals.design.limitChanged": "Лимит черновика больше не соответствует роли или процессу. Отмените изменение и проверьте текущий лимит.",
+  "approvals.error.authorityStep":
+    "На этом этапе требуется уполномоченный согласующий. Добавьте проверяющего после этого этапа.",
+  "approvals.design.limitChanged":
+    "Лимит черновика больше не соответствует роли или процессу. Отмените изменение и проверьте текущий лимит.",
   "approvals.route.fallbackRole": "{role} (резервное согласование)",
   "approvals.design.limitManager": "Администратор ролей должен проверить и опубликовать новые лимиты.",
   "approvals.design.fallback": "Назначьте активного сотрудника и сопоставимый лимит для резервной роли {role}.",
@@ -20,12 +22,16 @@ export default {
   "approvals.structure.questionSection": "Вопрос «{title}» ссылается на неизвестный раздел «{id}».",
   "approvals.structure.pattern": "Шаблон проверки некорректен или небезопасен.",
   "approvals.structure.option": "Вариант «{title}» ведёт в неизвестный раздел «{id}».",
-  "approvals.design.unconfirmed": "По вашим указаниям не удалось подтвердить предложенного проверяющего. Повторите попытку, указав полное имя или рабочую почту.",
-  "approvals.design.requester": "Этот пользователь не может подать заявку по этому шаблону. Выберите пользователя с правом подачи.",
+  "approvals.design.unconfirmed":
+    "По вашим указаниям не удалось подтвердить предложенного проверяющего. Повторите попытку, указав полное имя или рабочую почту.",
+  "approvals.design.requester":
+    "Этот пользователь не может подать заявку по этому шаблону. Выберите пользователя с правом подачи.",
   "approvals.design.override": "Для каждого отдела действует только один маршрут. Объедините дубликаты.",
-  "approvals.design.person": "Укажите рабочую почту пользователя {name}, чтобы однозначно определить активного проверяющего.",
+  "approvals.design.person":
+    "Укажите рабочую почту пользователя {name}, чтобы однозначно определить активного проверяющего.",
   "approvals.design.name": "Введите название шаблона.",
-  "approvals.design.heads": "В каждом выбранном отделе нужен действующий руководитель. Для совместной проверки нужны как минимум два разных человека.",
+  "approvals.design.heads":
+    "В каждом выбранном отделе нужен действующий руководитель. Для совместной проверки нужны как минимум два разных человека.",
   "approvals.design.inactive": "Проверяющий недоступен. Выберите активного участника.",
   "approvals.design.structure": "Проверьте поля, адресатов согласования и структуру ветвления.",
   "approvals.design.fields": "Добавьте поле и назначьте каждому полю уникальный идентификатор.",
@@ -42,8 +48,10 @@ export default {
   "approvals.design.repeat": "На соседних шагах одно правило выбора проверяющего. Убедитесь, что нужны оба.",
   "approvals.design.empty": "Добавьте шаг согласования.",
   "approvals.design.changed": "Шаблон изменился. Откройте его заново и проверьте изменения перед сохранением.",
-  "approvals.design.model": "Помощник не смог подготовить изменение. Укажите шаги и проверяющих или отредактируйте вручную.",
-  "approvals.design.noModel": "Попросите администратора включить черновики согласований в моделях ИИ или отредактируйте вручную.",
+  "approvals.design.model":
+    "Помощник не смог подготовить изменение. Укажите шаги и проверяющих или отредактируйте вручную.",
+  "approvals.design.noModel":
+    "Попросите администратора включить черновики согласований в моделях ИИ или отредактируйте вручную.",
   "approvals.design.missing": "Выбранный шаг больше недоступен. Обновите черновик.",
   "approvals.design.ambiguous": "Однозначно укажите отдел в справочнике организации.",
   "approvals.design.review": "Перед публикацией проверьте именно эту версию черновика.",
@@ -68,10 +76,12 @@ export default {
   "approvals.error.reportName": "Укажите уникальное название отчёта.",
   "approvals.error.reportDates": "Дата окончания не может быть раньше даты начала.",
   "approvals.error.reportingNotifications": "Включите уведомления, чтобы получать сводки отчётов.",
-  "approvals.route.departments": "Для шага «{step}» нужны подходящие проверяющие хотя бы из двух отделов. Проверьте руководителей и повторные назначения.",
+  "approvals.route.departments":
+    "Для шага «{step}» нужны подходящие проверяющие хотя бы из двух отделов. Проверьте руководителей и повторные назначения.",
   "approvals.error.awayConflict": "Выбранный заместитель отсутствует в эти дни. Выберите другого.",
   "approvals.error.coverScope": "Для делегирования выберите опубликованный шаблон.",
-  "approvals.error.existingCover": "Замещение уже запланировано. Проверьте его в центре согласований, прежде чем назначать новое.",
+  "approvals.error.existingCover":
+    "Замещение уже запланировано. Проверьте его в центре согласований, прежде чем назначать новое.",
   "approvals.route.awayConflict": "Заместитель также отсутствует. Сохранён исходный проверяющий ({step}).",
   "approvals.progress.upcoming": "Предстоящая проверка",
   "approvals.attention.needed": "Требуется согласование: {title} ({step})",
@@ -86,7 +96,8 @@ export default {
   "approvals.error.attachment": "Выберите файл для вложения.",
   "approvals.error.requestMissing": "Заявка на согласование не найдена или у вас нет права на просмотр.",
   "approvals.error.management": "Для управления шаблонами согласования нужно право approvals.templates.manage.",
-  "approvals.error.departmentScope": "Администраторы отделов могут управлять шаблонами только в рамках порученных им отделов (укажите scopeDepartmentId).",
+  "approvals.error.departmentScope":
+    "Администраторы отделов могут управлять шаблонами только в рамках порученных им отделов (укажите scopeDepartmentId).",
   "approvals.error.departmentMissing": "Указанный отдел не существует.",
   "approvals.error.name": "Укажите название шаблона.",
   "approvals.error.fields": "В formSchema шаблона нужно задать хотя бы одно поле или вопрос.",
@@ -96,7 +107,8 @@ export default {
   "approvals.error.submitDenied": "У вас нет права подавать заявки по этому шаблону согласования.",
   "approvals.error.unpublished": "Для подачи заявки нужен опубликованный шаблон согласования.",
   "approvals.error.audience": "Вы не входите в круг заявителей этого шаблона.",
-  "approvals.error.paused": "Ваш личный агент рабочего пространства приостановлен или неактивен и не может принимать решения по заявкам.",
+  "approvals.error.paused":
+    "Ваш личный агент рабочего пространства приостановлен или неактивен и не может принимать решения по заявкам.",
   "approvals.error.adHoc": "Без явного делегирования для конкретного шаблона агенты не могут решать разовые заявки.",
   "approvals.error.expired": "Срок делегирования согласований агенту для этого шаблона истёк.",
   "approvals.error.agent": "Вы не делегировали этому агенту право согласования явно.",
@@ -123,7 +135,8 @@ export default {
   "approvals.error.comment": "Введите текст комментария.",
   "approvals.error.noPending": "Сейчас не ожидается действий от активных согласующих.",
   "approvals.error.allDecided": "Все назначенные на этот шаг согласующие уже приняли решение.",
-  "approvals.error.reporting": "Укажите ID файла умной таблицы отчётов (baseFileId) или сначала привяжите его к шаблону.",
+  "approvals.error.reporting":
+    "Укажите ID файла умной таблицы отчётов (baseFileId) или сначала привяжите его к шаблону.",
   "approvals.error.office": "Для синхронизации отчётов в умных таблицах нужен модуль Office.",
   "approvals.error.away": "Делегирование на время отсутствия настраивается лично. Агентам это запрещено.",
   "approvals.error.delegateSelf": "Нельзя делегировать согласования себе.",
@@ -131,8 +144,10 @@ export default {
   "approvals.error.delegateDate": "Для делегирования endsAt должно быть позже startsAt.",
   "approvals.error.delegateAgent": "Делегирование согласований агенту настраивается лично. Агентам это запрещено.",
   "approvals.error.maxAmount": "Значение maxAmount для агента должно быть конечным неотрицательным числом.",
-  "approvals.error.retention": "Служба хранения и запретов на удаление недоступна. Удаление записей согласования отклонено.",
-  "approvals.error.cardSignIn": "Решения по карточкам согласования в чате может принимать только вошедший пользователь.",
+  "approvals.error.retention":
+    "Служба хранения и запретов на удаление недоступна. Удаление записей согласования отклонено.",
+  "approvals.error.cardSignIn":
+    "Решения по карточкам согласования в чате может принимать только вошедший пользователь.",
   "approvals.error.cardMissing": "Карточка согласования не найдена или не соответствует этому сообщению.",
   "approvals.error.cardOwner": "Карточка выдана другому согласующему.",
   "approvals.error.missing": "Заявка на согласование не найдена.",
@@ -145,9 +160,12 @@ export default {
   "approvals.error.scope": "Отдел «{scopeDepartmentId}» вне ваших делегированных полномочий.",
   "approvals.error.duplicateSlug": "Шаблон согласования со слагом «{slug}» уже существует.",
   "approvals.error.currency": "Валюта полномочий ({expectedCurrency}) не совпадает с валютой заявки ({reqCurrency}).",
-  "approvals.error.exceeded": "Сумма заявки ({reqAmount} {reqCurrency}) превышает лимит агента ({maxAmount} {expectedCurrency}).",
-  "approvals.error.agentDenied": "Агенту запрещено одобрять или отклонять заявки без явного делегирования для этого шаблона.",
-  "approvals.error.sod": "Разделение обязанностей запрещает вам принимать решение на этом шаге, поскольку вы уже согласовали шаг с несовместимой ролью{reason}.",
+  "approvals.error.exceeded":
+    "Сумма заявки ({reqAmount} {reqCurrency}) превышает лимит агента ({maxAmount} {expectedCurrency}).",
+  "approvals.error.agentDenied":
+    "Агенту запрещено одобрять или отклонять заявки без явного делегирования для этого шаблона.",
+  "approvals.error.sod":
+    "Разделение обязанностей запрещает вам принимать решение на этом шаге, поскольку вы уже согласовали шаг с несовместимой ролью{reason}.",
   "approvals.error.sodAdd": "Из-за нарушения разделения обязанностей нельзя добавить согласующего ({reason}).",
   "approvals.error.roleConflict": "несовместимые роли",
   "approvals.record.autoComment": "Автоматическое согласование: {name} уже одобрил заявку на предыдущем шаге.",
@@ -163,10 +181,12 @@ export default {
   "approvals.record.added": "{actor} добавил согласующего {user}",
   "approvals.record.inserted": "Вставлено пользователем {actor}",
   "approvals.record.additional": "Дополнительная проверка",
-  "approvals.record.addedNote": "Добавлен согласующий ({position, select, current_step {текущий шаг} other {следующий шаг}}).",
+  "approvals.record.addedNote":
+    "Добавлен согласующий ({position, select, current_step {текущий шаг} other {следующий шаг}}).",
   "approvals.record.reminded": "Отправлено напоминание тем, кто ещё не принял решение на шаге «{step}».",
   "approvals.record.none": "Кроме заявителя подходящих согласующих нет. Самосогласование запрещено.",
-  "approvals.record.noneAfter": "После повторной подачи нет подходящих согласующих, кроме заявителя. Самосогласование запрещено.",
+  "approvals.record.noneAfter":
+    "После повторной подачи нет подходящих согласующих, кроме заявителя. Самосогласование запрещено.",
   "approvals.route.level": "{step} (уровень {level})",
   "approvals.route.roles": "Служба ролей организации недоступна.",
   "approvals.route.inherited": "Унаследовано от отдела {department}",
@@ -180,14 +200,17 @@ export default {
   "approvals.route.exchange": "Шаг «{step}»: нет курса для перевода суммы из {from} в валюту DoA {to}.",
   "approvals.route.covered": "{step} (полномочий DoA достаточно)",
   "approvals.route.manager": "{step} (руководитель уровня {level})",
-  "approvals.route.limit": "Лимит согласования {amount} {currency} ({covers, select, yes {покрывает} other {ниже}} {required} {unit})",
+  "approvals.route.limit":
+    "Лимит согласования {amount} {currency} ({covers, select, yes {покрывает} other {ниже}} {required} {unit})",
   "approvals.route.escalate": "Лимит DoA не назначен. Эскалация на сумму {required} {unit}",
   "approvals.route.authority": "{role} (полномочия DoA)",
   "approvals.route.roleCovers": "Лимит роли DoA {amount} {currency} покрывает {required} {unit}",
-  "approvals.route.compare": "Шаг «{step}»: нет курса для сравнения {amount} {from} с лимитами ролей DoA в {currencies}.",
+  "approvals.route.compare":
+    "Шаг «{step}»: нет курса для сравнения {amount} {from} с лимитами ролей DoA в {currencies}.",
   "approvals.route.noLimit": "В цепочке нет согласующего с лимитом DoA не ниже {required} {unit}.",
   "approvals.route.roleLimit": "Лимит роли: {amount} {currency}",
-  "approvals.route.noHolder": "При эскалации по ролям DoA не найден активный исполнитель с лимитом не ниже {required} {unit}.",
+  "approvals.route.noHolder":
+    "При эскалации по ролям DoA не найден активный исполнитель с лимитом не ниже {required} {unit}.",
   "approvals.route.separation": "Конфликт разделения обязанностей между «{first}» и «{second}»{reason}",
   "approvals.route.away": "Заместитель пользователя {user} пропущен, так как он заявитель.",
   "approvals.route.delegate": "Направлено пользователю {delegate} вместо отсутствующего пользователя {original}",
@@ -196,35 +219,44 @@ export default {
   "approvals.route.department": "Резервный маршрут: передано по иерархии руководителю отдела {department}",
   "approvals.route.supervisor": "Резервный маршрут: передано руководителю заявителя",
   "approvals.route.admins": "Резервный маршрут: передано администраторам шаблона",
-  "approvals.route.selfEscalated": "Заявитель оказался согласующим. Передано вышестоящему руководителю (самосогласование запрещено)",
+  "approvals.route.selfEscalated":
+    "Заявитель оказался согласующим. Передано вышестоящему руководителю (самосогласование запрещено)",
   "approvals.route.selfRemoved": "Заявитель исключён из согласующих (нет вышестоящего руководителя)",
   "approvals.route.selfSkipped": "Заявитель пропущен как согласующий (самосогласование запрещено)",
   "approvals.route.conflict": "Шаг «{step}»: исключён пользователь {user}. Причина: {reason}.",
   "approvals.route.excluded": "Причина исключения: {reason}",
   "approvals.route.skipped": "Согласующий — заявитель (пропущен)",
-  "approvals.route.missing": "На шаге «{step}» нет подходящего согласующего. До подачи назначьте руководителя, исполнителя роли или обновите правила маршрутизации шаблона.",
+  "approvals.route.missing":
+    "На шаге «{step}» нет подходящего согласующего. До подачи назначьте руководителя, исполнителя роли или обновите правила маршрутизации шаблона.",
   "approvals.route.fallback": "На шаге «{step}» нет прямого согласующего. Использован резервный маршрут.",
-  "approvals.route.unresolved": "Даже на резервном маршруте шага «{step}» не нашлось подходящих согласующих, кроме заявителя.",
+  "approvals.route.unresolved":
+    "Даже на резервном маршруте шага «{step}» не нашлось подходящих согласующих, кроме заявителя.",
   "approvals.route.duplicate": "Возможно автосогласование: согласующий уже есть на предыдущем шаге",
   "approvals.route.fallbackStep": "Резервный маршрут согласования",
-  "approvals.route.rerouted": "Все настроенные шаги пропущены. Направлено резервному согласующему, отличному от заявителя.",
+  "approvals.route.rerouted":
+    "Все настроенные шаги пропущены. Направлено резервному согласующему, отличному от заявителя.",
   "approvals.route.fallbackApproval": "Резервное согласование",
   "approvals.route.fallbackRequired": "Все шаги пропущены. Нужен резервный согласующий (самосогласование запрещено).",
-  "approvals.route.self": "После построения цепочки нет подходящих согласующих, кроме заявителя. Самосогласование запрещено.",
+  "approvals.route.self":
+    "После построения цепочки нет подходящих согласующих, кроме заявителя. Самосогласование запрещено.",
   "approvals.summary.flow": "Процесс: {name}",
   "approvals.summary.flowApproval": "Согласование процесса",
   "approvals.summary.total": "Итоговая сумма по проверке сервера: {amount}",
   "approvals.summary.high": "Заявка на крупную сумму ({amount} превышает порог {limit}).",
-  "approvals.summary.returned": "Заявка возвращена и повторно подана {count, plural, one {# раз} few {# раза} many {# раз} other {# раза}}.",
+  "approvals.summary.returned":
+    "Заявка возвращена и повторно подана {count, plural, one {# раз} few {# раза} many {# раз} other {# раза}}.",
   "approvals.summary.overdue": "Текущий шаг «{step}» просрочен по SLA.",
-  "approvals.summary.delegated": "Действует замещение на время отсутствия. Решение записано от имени исходного согласующего.",
+  "approvals.summary.delegated":
+    "Действует замещение на время отсутствия. Решение записано от имени исходного согласующего.",
   "approvals.summary.duplicate": "Шаг с повторным согласующим автоматически пройден.",
   "approvals.summary.separation": "Самосогласование заблокировано, разделение обязанностей проверено.",
   "approvals.summary.default": "Согласование",
-  "approvals.summary.description": "{template} «{title}». Заявитель: {requester} (статус: {status}, выполнено шагов: {completed, number}/{count, number}{hasAmount, select, yes {, сумма: {amount}} other {}}{waiting, select, yes {, ожидание «{step}»} other {}}).",
+  "approvals.summary.description":
+    "{template} «{title}». Заявитель: {requester} (статус: {status}, выполнено шагов: {completed, number}/{count, number}{hasAmount, select, yes {, сумма: {amount}} other {}}{waiting, select, yes {, ожидание «{step}»} other {}}).",
   "approvals.summary.confirm": "Проверка «{title}» завершена. Подтвердите: {risk}",
   "approvals.summary.complete": "Проверка «{title}» завершена. Похоже, все поля заполнены и проверки правил выполнены.",
-  "approvals.summary.notice": "Секретарь может составлять сводки и напоминать. Решение об одобрении или отклонении остаётся за человеком, если нет явного делегирования для этого шаблона.",
+  "approvals.summary.notice":
+    "Секретарь может составлять сводки и напоминать. Решение об одобрении или отклонении остаётся за человеком, если нет явного делегирования для этого шаблона.",
   "approvals.summary.status.pending": "Ожидает",
   "approvals.summary.status.returned": "Возвращено",
   "approvals.summary.status.approved": "одобрено",
@@ -235,7 +267,8 @@ export default {
   "approvals.notify.assigned": "Требуется согласование: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Вам направлена копия заявки на согласование: {title}",
-  "approvals.notify.completed": "Заявка: {outcome, select, approved {одобрена} declined {отклонена} returned {возвращена} expired {просрочена} withdrawn {отозвана} other {обработана}} · {title}",
+  "approvals.notify.completed":
+    "Заявка: {outcome, select, approved {одобрена} declined {отклонена} returned {возвращена} expired {просрочена} withdrawn {отозвана} other {обработана}} · {title}",
   "approvals.notify.returned": "Заявка возвращена на доработку: {title}",
-  "approvals.notify.reminder": "Напоминание: «{title}» ({step}) ждёт вашего согласования"
+  "approvals.notify.reminder": "Напоминание: «{title}» ({step}) ждёт вашего согласования",
 };

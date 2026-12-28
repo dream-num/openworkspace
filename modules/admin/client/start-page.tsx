@@ -1,12 +1,14 @@
-import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { useStartPageOptions } from "./setting-choices";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import { useStartPageOptions } from "./setting-choices";
 
 /*
  * Admin › Account › Start page (HP1; HOME-001 to HOME-004):
@@ -57,7 +59,10 @@ export default function StartPageAdmin(_props: AdminPageProps) {
         callCapability<GroupSummary[]>("organization.group.list", {}).catch(() => [] as GroupSummary[]),
       ]);
       setView(policy);
-      setOrgTarget(policy.organizationDefault || (policy.companyHomeAvailable && policy.startPage === "company" ? "company" : "drive"));
+      setOrgTarget(
+        policy.organizationDefault ||
+          (policy.companyHomeAvailable && policy.startPage === "company" ? "company" : "drive"),
+      );
       setGroups(orgGroups);
       setFailure(undefined);
     } catch (refusal) {
@@ -67,28 +72,33 @@ export default function StartPageAdmin(_props: AdminPageProps) {
           : errorText(refusal),
       );
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const options = useStartPageOptions(view?.companyHomeAvailable);
   const optionLabels = useMemo(() => new Map(options.map((item) => [item.id, item.label])), [options]);
   const overrides = view?.groupOverrides ?? [];
   const overriddenIds = useMemo(() => new Set(overrides.map((entry) => entry.groupId)), [overrides]);
-  const availableGroups = useMemo(() => groups.filter((group) => !overriddenIds.has(group.id)), [groups, overriddenIds]);
+  const availableGroups = useMemo(
+    () => groups.filter((group) => !overriddenIds.has(group.id)),
+    [groups, overriddenIds],
+  );
 
-  useEffect(() => {
-    if (newGroupId && !availableGroups.some((group) => group.id === newGroupId)) {
-      setNewGroupId("");
-    }
-  }, [availableGroups, newGroupId]);
+  if (newGroupId && !availableGroups.some((group) => group.id === newGroupId)) {
+    setNewGroupId("");
+  }
 
-  useEffect(() => {
-    if (options.length > 0 && !options.some((item) => item.id === newGroupTarget)) {
-      setNewGroupTarget(options[0].id);
-    }
-  }, [options, newGroupTarget]);
+  if (options.length > 0 && !options.some((item) => item.id === newGroupTarget)) {
+    setNewGroupTarget(options[0].id);
+  }
 
   async function saveOrg(event: FormEvent) {
     event.preventDefault();
@@ -101,7 +111,10 @@ export default function StartPageAdmin(_props: AdminPageProps) {
         target: orgTarget || null,
       });
       setView(updated);
-      setOrgTarget(updated.organizationDefault || (updated.companyHomeAvailable && updated.startPage === "company" ? "company" : "drive"));
+      setOrgTarget(
+        updated.organizationDefault ||
+          (updated.companyHomeAvailable && updated.startPage === "company" ? "company" : "drive"),
+      );
       setNotice(t("admin.startPage.saved"));
     } catch (err) {
       setFailure(errorText(err));
@@ -176,159 +189,184 @@ export default function StartPageAdmin(_props: AdminPageProps) {
     }
   }
 
-  return <>
-    <h1>{t("admin.startPage.title")}</h1>
-    <p className="ad-lead">{t("admin.startPage.lead")}</p>
-    {failure && <p className="ad-message" role="alert">{failure}</p>}
-    {notice && <p className="ad-message" role="status">{notice}</p>}
-    {!view && !failure && <LoadingBar label={t("admin.loading")}/>}
-    {view && <>
-      <section className="ad-setting" aria-labelledby="ad-startpage-org-heading">
-        <div className="ad-setting-head">
-          <h3 id="ad-startpage-org-heading">{t("admin.startPage.organizationDefault")}</h3>
-          <p>{t("admin.startPage.organizationDefaultHint")}</p>
-        </div>
-        <div className="ad-setting-body">
-          <form onSubmit={(event) => void saveOrg(event)}>
-            <label htmlFor="ad-startpage-org-select" className="ad-value">{t("admin.startPage.title")}</label>
-            <div className="ad-actions">
-              <SelectControl
-                id="ad-startpage-org-select"
-                className="ad-input"
-                value={orgTarget}
-                disabled={busy}
-                onChange={(event) => setOrgTarget(event.target.value)}
-              >
-                {options.map((option) => (
-                  <option key={option.id} value={option.id}>{option.label}</option>
-                ))}
-                {orgTarget && !optionLabels.has(orgTarget) && (
-                  <option value={orgTarget}>{orgTarget}</option>
-                )}
-              </SelectControl>
-              <button type="submit" className="ad-button primary" disabled={busy}>
-                {t("admin.save")}
-              </button>
+  return (
+    <>
+      <h1>{t("admin.startPage.title")}</h1>
+      <p className="ad-lead">{t("admin.startPage.lead")}</p>
+      {failure && (
+        <p className="ad-message" role="alert">
+          {failure}
+        </p>
+      )}
+      {notice && (
+        <p className="ad-message">
+          <output>{notice}</output>
+        </p>
+      )}
+      {!view && !failure && <LoadingBar label={t("admin.loading")} />}
+      {view && (
+        <>
+          <section className="ad-setting" aria-labelledby="ad-startpage-org-heading">
+            <div className="ad-setting-head">
+              <h3 id="ad-startpage-org-heading">{t("admin.startPage.organizationDefault")}</h3>
+              <p>{t("admin.startPage.organizationDefaultHint")}</p>
             </div>
-          </form>
-        </div>
-      </section>
+            <div className="ad-setting-body">
+              <form onSubmit={(event) => void saveOrg(event)}>
+                <label htmlFor="ad-startpage-org-select" className="ad-value">
+                  {t("admin.startPage.title")}
+                </label>
+                <div className="ad-actions">
+                  <SelectControl
+                    id="ad-startpage-org-select"
+                    className="ad-input"
+                    value={orgTarget}
+                    disabled={busy}
+                    onChange={(event) => setOrgTarget(event.target.value)}
+                  >
+                    {options.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}
+                      </option>
+                    ))}
+                    {orgTarget && !optionLabels.has(orgTarget) && <option value={orgTarget}>{orgTarget}</option>}
+                  </SelectControl>
+                  <button type="submit" className="ad-button primary" disabled={busy}>
+                    {t("admin.save")}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
 
-      <section className="ad-setting" aria-labelledby="ad-startpage-personal-heading">
-        <div className="ad-setting-head">
-          <h3 id="ad-startpage-personal-heading">{t("admin.startPage.personalHeading")}</h3>
-          <p>{t("admin.startPage.personalHint")}</p>
-        </div>
-        <div className="ad-setting-body">
-          <label className="ad-switch">
-            <input
-              id="ad-startpage-personal-toggle"
-              type="checkbox"
-              role="switch"
-              checked={view.personalAllowed}
-              disabled={busy}
-              onChange={(event) => void togglePersonal(event.target.checked)}
-            />
-            <span>{t("admin.startPage.allowPersonal")}</span>
-          </label>
-        </div>
-      </section>
+          <section className="ad-setting" aria-labelledby="ad-startpage-personal-heading">
+            <div className="ad-setting-head">
+              <h3 id="ad-startpage-personal-heading">{t("admin.startPage.personalHeading")}</h3>
+              <p>{t("admin.startPage.personalHint")}</p>
+            </div>
+            <div className="ad-setting-body">
+              <label className="ad-switch">
+                <input
+                  id="ad-startpage-personal-toggle"
+                  type="checkbox"
+                  role="switch"
+                  checked={view.personalAllowed}
+                  aria-checked={view.personalAllowed}
+                  disabled={busy}
+                  onChange={(event) => void togglePersonal(event.target.checked)}
+                />
+                <span>{t("admin.startPage.allowPersonal")}</span>
+              </label>
+            </div>
+          </section>
 
-      <section className="ad-setting" aria-labelledby="ad-startpage-groups-heading">
-        <div className="ad-setting-head">
-          <h3 id="ad-startpage-groups-heading">{t("admin.startPage.groupOverrides")}</h3>
-          <p>{t("admin.startPage.groupOverridesHint")}</p>
-        </div>
-        <div className="ad-setting-body">
-          {overrides.length === 0 ? (
-            <p className="ad-message">{t("admin.startPage.noGroupOverrides")}</p>
-          ) : (
-            <table className="ad-table">
-              <thead>
-                <tr>
-                  <th>{t("admin.startPage.priorityColumn")}</th>
-                  <th>{t("admin.startPage.groupColumn")}</th>
-                  <th>{t("admin.startPage.targetColumn")}</th>
-                  <th>{t("admin.startPage.actionsColumn")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {overrides.map((entry, index) => (
-                  <tr key={entry.groupId}>
-                    <td>{index + 1}</td>
-                    <td>{entry.groupName}</td>
-                    <td>
-                      <SelectControl
-                        className="ad-input"
-                        aria-label={t("admin.startPage.groupTargetLabel", { group: entry.groupName })}
-                        value={entry.target}
-                        disabled={busy}
-                        onChange={(event) => void saveGroupOverride(entry.groupId, event.target.value)}
-                      >
-                        {options.map((option) => (
-                          <option key={option.id} value={option.id}>{option.label}</option>
-                        ))}
-                        {!optionLabels.has(entry.target) && (
-                          <option value={entry.target}>{entry.target}</option>
-                        )}
-                      </SelectControl>
-                    </td>
-                    <td>
-                      <div className="ad-actions">
-                        <button
-                          type="button"
-                          className="ad-button"
-                          disabled={busy || index === 0}
-                          onClick={() => void moveGroup(index, -1)}
-                        >
-                          {t("admin.startPage.moveUp")}
-                        </button>
-                        <button
-                          type="button"
-                          className="ad-button"
-                          disabled={busy || index === overrides.length - 1}
-                          onClick={() => void moveGroup(index, 1)}
-                        >
-                          {t("admin.startPage.moveDown")}
-                        </button>
-                        <button
-                          type="button"
-                          className="ad-button"
-                          disabled={busy}
-                          onClick={() => void saveGroupOverride(entry.groupId, null)}
-                        >
-                          {t("admin.startPage.remove")}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          <section className="ad-setting" aria-labelledby="ad-startpage-groups-heading">
+            <div className="ad-setting-head">
+              <h3 id="ad-startpage-groups-heading">{t("admin.startPage.groupOverrides")}</h3>
+              <p>{t("admin.startPage.groupOverridesHint")}</p>
+            </div>
+            <div className="ad-setting-body">
+              {overrides.length === 0 ? (
+                <p className="ad-message">{t("admin.startPage.noGroupOverrides")}</p>
+              ) : (
+                <table className="ad-table">
+                  <thead>
+                    <tr>
+                      <th>{t("admin.startPage.priorityColumn")}</th>
+                      <th>{t("admin.startPage.groupColumn")}</th>
+                      <th>{t("admin.startPage.targetColumn")}</th>
+                      <th>{t("admin.startPage.actionsColumn")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {overrides.map((entry, index) => (
+                      <tr key={entry.groupId}>
+                        <td>{index + 1}</td>
+                        <td>{entry.groupName}</td>
+                        <td>
+                          <SelectControl
+                            className="ad-input"
+                            aria-label={t("admin.startPage.groupTargetLabel", { group: entry.groupName })}
+                            value={entry.target}
+                            disabled={busy}
+                            onChange={(event) => void saveGroupOverride(entry.groupId, event.target.value)}
+                          >
+                            {options.map((option) => (
+                              <option key={option.id} value={option.id}>
+                                {option.label}
+                              </option>
+                            ))}
+                            {!optionLabels.has(entry.target) && <option value={entry.target}>{entry.target}</option>}
+                          </SelectControl>
+                        </td>
+                        <td aria-label={t("admin.startPage.actionsColumn")}>
+                          <div className="ad-actions">
+                            <button
+                              type="button"
+                              className="ad-button"
+                              disabled={busy || index === 0}
+                              onClick={() => void moveGroup(index, -1)}
+                            >
+                              {t("admin.startPage.moveUp")}
+                            </button>
+                            <button
+                              type="button"
+                              className="ad-button"
+                              disabled={busy || index === overrides.length - 1}
+                              onClick={() => void moveGroup(index, 1)}
+                            >
+                              {t("admin.startPage.moveDown")}
+                            </button>
+                            <button
+                              type="button"
+                              className="ad-button"
+                              disabled={busy}
+                              onClick={() => void saveGroupOverride(entry.groupId, null)}
+                            >
+                              {t("admin.startPage.remove")}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
 
-          {availableGroups.length > 0 && (
-            <form className="ad-actions" onSubmit={(event) => void addGroupOverride(event)}>
-              <PeopleSelect className="ad-input" label={t("admin.startPage.selectGroup")} value={newGroupId} disabled={busy} required
-                groups={availableGroups} empty={t("admin.startPage.selectGroup")} onChange={setNewGroupId}/>
-              <SelectControl
-                className="ad-input"
-                aria-label={t("admin.startPage.selectTarget")}
-                value={newGroupTarget}
-                disabled={busy}
-                onChange={(event) => setNewGroupTarget(event.target.value)}
-              >
-                {options.map((option) => (
-                  <option key={option.id} value={option.id}>{option.label}</option>
-                ))}
-              </SelectControl>
-              <button type="submit" className="ad-button" disabled={busy || !newGroupId}>
-                {t("admin.startPage.addGroupOverride")}
-              </button>
-            </form>
-          )}
-        </div>
-      </section>
-    </>}
-  </>;
+              {availableGroups.length > 0 && (
+                <form className="ad-actions" onSubmit={(event) => void addGroupOverride(event)}>
+                  <PeopleSelect
+                    className="ad-input"
+                    label={t("admin.startPage.selectGroup")}
+                    value={newGroupId}
+                    disabled={busy}
+                    required
+                    groups={availableGroups}
+                    empty={t("admin.startPage.selectGroup")}
+                    onChange={setNewGroupId}
+                  />
+                  <SelectControl
+                    className="ad-input"
+                    aria-label={t("admin.startPage.selectTarget")}
+                    value={newGroupTarget}
+                    disabled={busy}
+                    onChange={(event) => setNewGroupTarget(event.target.value)}
+                  >
+                    {options.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </SelectControl>
+                  <button type="submit" className="ad-button" disabled={busy || !newGroupId}>
+                    {t("admin.startPage.addGroupOverride")}
+                  </button>
+                </form>
+              )}
+            </div>
+          </section>
+        </>
+      )}
+    </>
+  );
 }

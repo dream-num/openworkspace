@@ -1,18 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { savedStarterText, starterChain, starterChoice, starterSchema, starterSummary, starterText } from "./approval-starters.ts";
-import { approvalStarterTemplates, type ApprovalChainNode } from "./approvals.ts";
+import {
+  savedStarterText,
+  starterChain,
+  starterChoice,
+  starterSchema,
+  starterSummary,
+  starterText,
+} from "./approval-starters.ts";
+import { approvalStarterTemplates } from "./approvals.ts";
+import type { ApprovalChainNode } from "./approvals.ts";
 import { interfaceLanguages } from "./localization.ts";
 import { STARTER_PACKS } from "./starter-packs.ts";
 
 test("approval starters translate registered defaults in every language without mutating answers or routing", async () => {
-  const industry = STARTER_PACKS.flatMap(pack => pack.customApprovals ?? []);
+  const industry = STARTER_PACKS.flatMap((pack) => pack.customApprovals ?? []);
   const sources = [...approvalStarterTemplates, ...industry];
   const before = structuredClone(sources);
   for (const { tag } of interfaceLanguages) {
     if (tag === "en-US" || tag === "zh-CN") continue;
-    const labels: Record<string, Record<string, string>> = (await import(`./approval-starter-locales/${tag}.ts`)).default;
-    assert.deepEqual(Object.keys(labels).sort(), sources.map(item => item.slug).sort());
+    const labels: Record<string, Record<string, string>> = (await import(`./approval-starter-locales/${tag}.ts`))
+      .default;
+    assert.deepEqual(Object.keys(labels).sort(), sources.map((item) => item.slug).sort());
     for (const item of sources) {
       const { slug, formSchema, chainSpec } = item;
       const words = labels[slug];

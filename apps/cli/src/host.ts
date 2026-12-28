@@ -1,22 +1,27 @@
 import { randomUUID, X509Certificate } from "node:crypto";
-import { inflateRawSync } from "node:zlib";
 import { existsSync } from "node:fs";
 import { mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
-import { parseEnv } from "node:util";
 import { isIP } from "node:net";
 import { homedir } from "node:os";
 import { extname, join, resolve } from "node:path";
-import {
-  exportLanRoot, lanTrustArtifact, lanTrustCommands, openLanEnrollment,
-  type EnrollmentFormat,
-} from "@open-workspace/server-core/tls/enrollment";
-import { initializeLanHttps, readLanAddress, renewLanHttps, selectTlsMode, type TlsModeSelection } from "@open-workspace/server-core/tls/lan";
-import { renderEnrollmentQrSvg } from "@open-workspace/server-core/tls/qr";
+import { parseEnv } from "node:util";
+import { inflateRawSync } from "node:zlib";
 import { nodeFilePath } from "@open-workspace/server-core/cluster/node-file";
 import { readDeploymentFile } from "@open-workspace/server-core/config/loader";
+import {
+  exportLanRoot,
+  lanTrustArtifact,
+  lanTrustCommands,
+  openLanEnrollment,
+} from "@open-workspace/server-core/tls/enrollment";
+import type { EnrollmentFormat } from "@open-workspace/server-core/tls/enrollment";
+import { initializeLanHttps, readLanAddress, renewLanHttps, selectTlsMode } from "@open-workspace/server-core/tls/lan";
+import type { TlsModeSelection } from "@open-workspace/server-core/tls/lan";
+import { renderEnrollmentQrSvg } from "@open-workspace/server-core/tls/qr";
+import { CliError, exitCodes } from "./cli.ts";
+import type { Terminal } from "./cli.ts";
 import { DEPLOYMENT_FILE } from "./installer.ts";
 import { chooseRecorder, installRecorderTools, recorderHome, recorderMode } from "./recorder-tools.ts";
-import { CliError, exitCodes, type Terminal } from "./cli.ts";
 
 /*
  * Single-machine host operations for `ows` (BP41; OPS-001 to OPS-006):
@@ -45,7 +50,7 @@ const usageError = (message: string) => new CliError(message, exitCodes.usage);
 
 function option(args: string[], name: string): string | undefined {
   const prefix = `${name}=`;
-  const at = args.findIndex(entry => entry === name || entry.startsWith(prefix));
+  const at = args.findIndex((entry) => entry === name || entry.startsWith(prefix));
   if (at < 0) return undefined;
   if (args[at]!.startsWith(prefix)) {
     const value = args[at]!.slice(prefix.length);
@@ -167,19 +172,29 @@ function defaultDataDir(explicit: string | undefined, env: Record<string, string
 const MAX_LICENSE_ARCHIVE_BYTES = 256 * 1024;
 const MAX_LICENSE_ENTRIES = 32;
 const MAX_LICENSE_ENTRY_BYTES = 64 * 1024;
-const LICENSE_CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
+const LICENSE_CONTROL_CHAR_RE = /[^\x20-\x7e\u0080-\uffff]/;
 
 function isZipBytes(bytes: Uint8Array): boolean {
-  return bytes.byteLength >= 22
-    && bytes[0] === 0x50 && bytes[1] === 0x4b
-    && ((bytes[2] === 0x03 && bytes[3] === 0x04) || (bytes[2] === 0x05 && bytes[3] === 0x06));
+  return (
+    bytes.byteLength >= 22 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    ((bytes[2] === 0x03 && bytes[3] === 0x04) || (bytes[2] === 0x05 && bytes[3] === 0x06))
+  );
 }
 
 function parseLicenseZip(bytes: Uint8Array): { license: string; licenseKey: string } {
   if (bytes.byteLength < 22 || bytes.byteLength > MAX_LICENSE_ARCHIVE_BYTES) {
-    throw new CliError("Supply a Univer license ZIP (license.txt and licenseKey.txt) or JSON with nonempty license and licenseKey strings.", exitCodes.invalid_input);
+    throw new CliError(
+      "Supply a Univer license ZIP (license.txt and licenseKey.txt) or JSON with nonempty license and licenseKey strings.",
+      exitCodes.invalid_input,
+    );
   }
-  const fail = () => new CliError("Supply a Univer license ZIP (license.txt and licenseKey.txt) or JSON with nonempty license and licenseKey strings.", exitCodes.invalid_input);
+  const fail = () =>
+    new CliError(
+      "Supply a Univer license ZIP (license.txt and licenseKey.txt) or JSON with nonempty license and licenseKey strings.",
+      exitCodes.invalid_input,
+    );
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let eocd = -1;
   const minOffset = Math.max(0, bytes.byteLength - 65557);
@@ -195,7 +210,8 @@ function parseLicenseZip(bytes: Uint8Array): { license: string; licenseKey: stri
   const entryCount = view.getUint16(eocd + 10, true);
   const cdSize = view.getUint32(eocd + 12, true);
   const cdOffset = view.getUint32(eocd + 16, true);
-  if (disk !== 0 || cdDisk !== 0 || entryCount === 0 || entryCount > MAX_LICENSE_ENTRIES || cdOffset + cdSize > eocd) throw fail();
+  if (disk !== 0 || cdDisk !== 0 || entryCount === 0 || entryCount > MAX_LICENSE_ENTRIES || cdOffset + cdSize > eocd)
+    throw fail();
 
   let license: string | undefined;
   let licenseKey: string | undefined;
@@ -219,15 +235,34 @@ function parseLicenseZip(bytes: Uint8Array): { license: string; licenseKey: stri
     const normalized = name.replaceAll("\\", "/");
     const nonEmpty = normalized.split("/").filter(Boolean);
     const baseName = nonEmpty[nonEmpty.length - 1] ?? "";
-    if (!nonEmpty.length || nonEmpty[0] === "__MACOSX" || baseName === ".DS_Store" || baseName === "Thumbs.db" || baseName === "desktop.ini" || baseName.startsWith("._")) continue;
+    if (
+      !nonEmpty.length ||
+      nonEmpty[0] === "__MACOSX" ||
+      baseName === ".DS_Store" ||
+      baseName === "Thumbs.db" ||
+      baseName === "desktop.ini" ||
+      baseName.startsWith("._")
+    )
+      continue;
     if (normalized.endsWith("/")) continue;
-    if (name.length > 512 || LICENSE_CONTROL_CHAR_RE.test(name) || normalized.startsWith("/") || /^[A-Za-z]:/.test(normalized)) throw fail();
+    if (
+      name.length > 512 ||
+      LICENSE_CONTROL_CHAR_RE.test(name) ||
+      normalized.startsWith("/") ||
+      /^[A-Za-z]:/.test(normalized)
+    )
+      throw fail();
     const segments = normalized.split("/");
-    if (segments.length > 4 || segments.some(segment => !segment || segment === "." || segment === ".." || /^[A-Za-z]:/.test(segment))) throw fail();
+    if (
+      segments.length > 4 ||
+      segments.some((segment) => !segment || segment === "." || segment === ".." || /^[A-Za-z]:/.test(segment))
+    )
+      throw fail();
 
     const key = baseName.toLowerCase();
     if (key !== "license.txt" && key !== "licensekey.txt") continue;
-    if (uncompressedSize === 0 || uncompressedSize > MAX_LICENSE_ENTRY_BYTES || compressedSize > bytes.byteLength) throw fail();
+    if (uncompressedSize === 0 || uncompressedSize > MAX_LICENSE_ENTRY_BYTES || compressedSize > bytes.byteLength)
+      throw fail();
     if (localOffset + 30 > bytes.byteLength || view.getUint32(localOffset, true) !== 0x04034b50) throw fail();
     const localNameLength = view.getUint16(localOffset + 26, true);
     const localExtraLength = view.getUint16(localOffset + 28, true);
@@ -266,10 +301,20 @@ function parseLicenseZip(bytes: Uint8Array): { license: string; licenseKey: stri
 /** Validate a deployment license JSON payload without ever echoing secrets on failure. */
 export function parseLicenseJson(text: string): { license: string; licenseKey: string } {
   let value: unknown;
-  try { value = JSON.parse(text); } catch { /* One sanitized error message without echoing input. */ }
+  try {
+    value = JSON.parse(text);
+  } catch {
+    /* One sanitized error message without echoing input. */
+  }
   const record = value as Record<string, unknown> | null;
-  if (!record || typeof record !== "object" || typeof record.license !== "string" || !record.license.trim() ||
-      typeof record.licenseKey !== "string" || !record.licenseKey.trim()) {
+  if (
+    !record ||
+    typeof record !== "object" ||
+    typeof record.license !== "string" ||
+    !record.license.trim() ||
+    typeof record.licenseKey !== "string" ||
+    !record.licenseKey.trim()
+  ) {
     throw new CliError("Supply JSON with nonempty license and licenseKey strings.", exitCodes.invalid_input);
   }
   return { license: record.license.trim(), licenseKey: record.licenseKey.trim() };
@@ -277,9 +322,10 @@ export function parseLicenseJson(text: string): { license: string; licenseKey: s
 
 /** Store the deployment license pair (from JSON or a Univer ZIP archive) atomically with owner-only permissions (0600). */
 export async function saveDeploymentLicense(dataDir: string, input: string | Uint8Array): Promise<string> {
-  const pair = input instanceof Uint8Array && isZipBytes(input)
-    ? parseLicenseZip(input)
-    : parseLicenseJson(input instanceof Uint8Array ? Buffer.from(input).toString("utf8") : input);
+  const pair =
+    input instanceof Uint8Array && isZipBytes(input)
+      ? parseLicenseZip(input)
+      : parseLicenseJson(input instanceof Uint8Array ? Buffer.from(input).toString("utf8") : input);
   await mkdir(dataDir, { recursive: true, mode: 0o700 });
   const temporary = join(dataDir, `.license-${randomUUID()}`);
   const target = join(dataDir, "license.json");
@@ -297,17 +343,24 @@ export async function saveDeploymentLicense(dataDir: string, input: string | Uin
 }
 
 const cleanServiceText = (value: string) => {
-  if (!value || /[\u0000-\u001f\u007f]/u.test(value)) throw usageError("A service setting contains an empty value or control character.");
+  if (!value || /[^\x20-\x7e\u0080-\u{10ffff}]/u.test(value))
+    throw usageError("A service setting contains an empty value or control character.");
   return value;
 };
-const systemdQuote = (value: string) => `"${cleanServiceText(value).replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%").replaceAll("$", () => "$$")}"`;
-const xmlEscape = (value: string) => cleanServiceText(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const systemdQuote = (value: string) =>
+  `"${cleanServiceText(value)
+    .replaceAll("\\", "\\\\")
+    .replaceAll('"', '\\"')
+    .replaceAll("%", "%%")
+    .replaceAll("$", () => "$$")}"`;
+const xmlEscape = (value: string) =>
+  cleanServiceText(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const psQuote = (value: string) => `'${cleanServiceText(value).replaceAll("'", "''")}'`;
 /** Quote one Windows command-line argument according to CommandLineToArgvW rules. */
 const winQuoteArg = (value: string) => {
   const clean = cleanServiceText(value);
   if (!/[\s"]/u.test(clean)) return clean;
-  return `"${clean.replace(/(\\*)"/g, "$1$1\\\"").replace(/(\\+)$/, "$1$1")}"`;
+  return `"${clean.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`;
 };
 
 /** Generate a systemd unit (Linux), launchd plist (macOS), or PowerShell service helper (Windows). */
@@ -351,7 +404,8 @@ export function renderServiceDefinition(options: {
     return {
       filename: "open-workspace.service",
       content: lines.join("\n"),
-      installHint: "sudo cp open-workspace.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now open-workspace.service",
+      installHint:
+        "sudo cp open-workspace.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now open-workspace.service",
     };
   }
 
@@ -360,13 +414,15 @@ export function renderServiceDefinition(options: {
     const lines = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
-      "<plist version=\"1.0\"><dict>",
+      '<plist version="1.0"><dict>',
       `<key>Label</key><string>${label}</string>`,
       `<key>UserName</key><string>${xmlEscape(user)}</string>`,
       "<key>ProgramArguments</key><array>",
-      ...args.map(arg => `  <string>${xmlEscape(arg)}</string>`),
+      ...args.map((arg) => `  <string>${xmlEscape(arg)}</string>`),
       "</array>",
-      ...(options.lanHttps ? ["<key>EnvironmentVariables</key><dict><key>WORKSPACE_SERVICE_LAN_HTTPS</key><string>true</string></dict>"] : []),
+      ...(options.lanHttps
+        ? ["<key>EnvironmentVariables</key><dict><key>WORKSPACE_SERVICE_LAN_HTTPS</key><string>true</string></dict>"]
+        : []),
       "<key>RunAtLoad</key><true/>",
       "<key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>",
       "</dict></plist>",
@@ -405,7 +461,10 @@ export function renderServiceDefinition(options: {
   };
 }
 
-export function resolveFirewallBackend(preferred: string | undefined, platform: string = process.platform): FirewallBackend {
+export function resolveFirewallBackend(
+  preferred: string | undefined,
+  platform: string = process.platform,
+): FirewallBackend {
   const chosen = (preferred ?? "auto").toLowerCase();
   if (chosen === "ufw" || chosen === "firewalld" || chosen === "windows" || chosen === "pf") return chosen;
   if (chosen !== "auto") throw usageError("Choose --backend auto, ufw, firewalld, windows or pf.");
@@ -447,18 +506,22 @@ export function renderFirewallRules(options: {
   const backend = resolveFirewallBackend(options.backend, options.platform);
   const httpsPort = options.httpsPort ?? 443;
   const mediaPorts = options.mediaPorts ?? { first: 44000, last: 44099 };
-  if (!Number.isInteger(httpsPort) || httpsPort < 1 || httpsPort > 65535) throw usageError("HTTPS port must be between 1 and 65535.");
+  if (!Number.isInteger(httpsPort) || httpsPort < 1 || httpsPort > 65535)
+    throw usageError("HTTPS port must be between 1 and 65535.");
   const ipFamily = options.ip ? isIP(options.ip) : 0;
   if (options.ip && ipFamily === 0) throw usageError("Supply a valid IP address with --ip.");
   const parsedSubnet = options.subnet ? parseSubnet(options.subnet) : undefined;
   if (ipFamily && parsedSubnet && ipFamily !== parsedSubnet.family) {
     throw usageError("--ip and --subnet must use the same IP address family.");
   }
-  const family: 4 | 6 = (ipFamily === 6 || parsedSubnet?.family === 6) ? 6 : 4;
-  if (options.iface && !/^[a-zA-Z0-9][\w.:-]{0,14}$/.test(options.iface)) throw usageError("Supply a valid network interface name with --interface.");
+  const family: 4 | 6 = ipFamily === 6 || parsedSubnet?.family === 6 ? 6 : 4;
+  if (options.iface && !/^[a-zA-Z0-9][\w.:-]{0,14}$/.test(options.iface))
+    throw usageError("Supply a valid network interface name with --interface.");
 
-  const udpDash = mediaPorts.first === mediaPorts.last ? String(mediaPorts.first) : `${mediaPorts.first}-${mediaPorts.last}`;
-  const udpColon = mediaPorts.first === mediaPorts.last ? String(mediaPorts.first) : `${mediaPorts.first}:${mediaPorts.last}`;
+  const udpDash =
+    mediaPorts.first === mediaPorts.last ? String(mediaPorts.first) : `${mediaPorts.first}-${mediaPorts.last}`;
+  const udpColon =
+    mediaPorts.first === mediaPorts.last ? String(mediaPorts.first) : `${mediaPorts.first}:${mediaPorts.last}`;
 
   if (backend === "ufw") {
     const scope = [
@@ -466,12 +529,14 @@ export function renderFirewallRules(options: {
       ...(parsedSubnet ? [`from ${parsedSubnet.cidr}`] : []),
       ...(options.ip ? [`to ${options.ip}`] : ["to any"]),
     ].join(" ");
-    const tcp = options.iface || parsedSubnet || options.ip
-      ? `sudo ufw allow ${scope} port ${httpsPort} proto tcp comment "Open Workspace HTTPS"`
-      : `sudo ufw allow ${httpsPort}/tcp comment "Open Workspace HTTPS"`;
-    const udp = options.iface || parsedSubnet || options.ip
-      ? `sudo ufw allow ${scope} port ${udpColon} proto udp comment "Open Workspace Meet Media"`
-      : `sudo ufw allow ${udpColon}/udp comment "Open Workspace Meet Media"`;
+    const tcp =
+      options.iface || parsedSubnet || options.ip
+        ? `sudo ufw allow ${scope} port ${httpsPort} proto tcp comment "Open Workspace HTTPS"`
+        : `sudo ufw allow ${httpsPort}/tcp comment "Open Workspace HTTPS"`;
+    const udp =
+      options.iface || parsedSubnet || options.ip
+        ? `sudo ufw allow ${scope} port ${udpColon} proto udp comment "Open Workspace Meet Media"`
+        : `sudo ufw allow ${udpColon}/udp comment "Open Workspace Meet Media"`;
     return { backend, httpsPort, mediaPorts, rules: [tcp, udp], commands: [tcp, udp, "sudo ufw status verbose"] };
   }
 
@@ -491,7 +556,13 @@ export function renderFirewallRules(options: {
     }
     const tcp = `sudo firewall-cmd --permanent --add-port=${httpsPort}/tcp`;
     const udp = `sudo firewall-cmd --permanent --add-port=${udpDash}/udp`;
-    return { backend, httpsPort, mediaPorts, rules: [`${httpsPort}/tcp`, `${udpDash}/udp`], commands: [tcp, udp, "sudo firewall-cmd --reload"] };
+    return {
+      backend,
+      httpsPort,
+      mediaPorts,
+      rules: [`${httpsPort}/tcp`, `${udpDash}/udp`],
+      commands: [tcp, udp, "sudo firewall-cmd --reload"],
+    };
   }
 
   if (backend === "windows") {
@@ -523,7 +594,10 @@ export interface UpgradeCheckItem {
 }
 
 /** Run pre-upgrade safety checks against an installation's data directory. */
-export async function checkUpgradeReadiness(dataDir: string, env: Record<string, string | undefined>): Promise<{
+export async function checkUpgradeReadiness(
+  dataDir: string,
+  env: Record<string, string | undefined>,
+): Promise<{
   ok: boolean;
   data: string;
   checks: UpgradeCheckItem[];
@@ -540,7 +614,11 @@ export async function checkUpgradeReadiness(dataDir: string, env: Record<string,
       checks.push({ name: "data_directory", status: "fail", message: `${dataDir} is not a directory.` });
     }
   } catch {
-    checks.push({ name: "data_directory", status: "fail", message: `Data directory ${dataDir} does not exist. Run ows install or pass --data.` });
+    checks.push({
+      name: "data_directory",
+      status: "fail",
+      message: `Data directory ${dataDir} does not exist. Run ows install or pass --data.`,
+    });
   }
 
   const dbEngine = (env.WORKSPACE_DATABASE ?? "sqlite").trim().toLowerCase();
@@ -548,7 +626,11 @@ export async function checkUpgradeReadiness(dataDir: string, env: Record<string,
     if (env.WORKSPACE_DATABASE_URL?.trim()) {
       checks.push({ name: "database", status: "ok", message: "PostgreSQL database URL is configured." });
     } else {
-      checks.push({ name: "database", status: "fail", message: "WORKSPACE_DATABASE=postgres requires WORKSPACE_DATABASE_URL." });
+      checks.push({
+        name: "database",
+        status: "fail",
+        message: "WORKSPACE_DATABASE=postgres requires WORKSPACE_DATABASE_URL.",
+      });
     }
   } else if (dataExists) {
     const sqlitePath = join(dataDir, "workspace.sqlite");
@@ -565,14 +647,30 @@ export async function checkUpgradeReadiness(dataDir: string, env: Record<string,
       const serverPem = await readFile(join(dataDir, "lan-https", "server.pem"), "utf8");
       const leaf = new X509Certificate(serverPem);
       if (!leaf.checkIP(ip)) {
-        checks.push({ name: "tls", status: "fail", message: `LAN HTTPS server certificate does not match enrolled IP ${ip}.` });
+        checks.push({
+          name: "tls",
+          status: "fail",
+          message: `LAN HTTPS server certificate does not match enrolled IP ${ip}.`,
+        });
       } else if (Date.parse(leaf.validTo) <= Date.now()) {
-        checks.push({ name: "tls", status: "warn", message: `LAN HTTPS certificate for ${ip} expired on ${leaf.validTo}. Run ows https renew.` });
+        checks.push({
+          name: "tls",
+          status: "warn",
+          message: `LAN HTTPS certificate for ${ip} expired on ${leaf.validTo}. Run ows https renew.`,
+        });
       } else {
-        checks.push({ name: "tls", status: "ok", message: `LAN HTTPS certificate for ${ip} is valid until ${leaf.validTo}.` });
+        checks.push({
+          name: "tls",
+          status: "ok",
+          message: `LAN HTTPS certificate for ${ip} is valid until ${leaf.validTo}.`,
+        });
       }
     } catch (error) {
-      checks.push({ name: "tls", status: "fail", message: error instanceof Error ? error.message : "LAN HTTPS files could not be verified." });
+      checks.push({
+        name: "tls",
+        status: "fail",
+        message: error instanceof Error ? error.message : "LAN HTTPS files could not be verified.",
+      });
     }
   }
 
@@ -581,18 +679,22 @@ export async function checkUpgradeReadiness(dataDir: string, env: Record<string,
       parseLicenseJson(await readFile(join(dataDir, "license.json"), "utf8"));
       checks.push({ name: "license", status: "ok", message: "Deployment license file is present and well-formed." });
     } catch {
-      checks.push({ name: "license", status: "fail", message: "Deployment license file is invalid. Re-run ows license set." });
+      checks.push({
+        name: "license",
+        status: "fail",
+        message: "Deployment license file is invalid. Re-run ows license set.",
+      });
     }
   }
 
-  const ok = checks.every(item => item.status !== "fail");
-  const nextSteps = ok ? [
-    `1. Take a verified backup first: ows backup --to backup-pre-upgrade`,
-    "2. Upgrade the server package or container image and restart the service.",
-    "3. Confirm readiness at GET /workspace-api/health/ready.",
-  ] : [
-    "Fix every failed pre-check above before upgrading.",
-  ];
+  const ok = checks.every((item) => item.status !== "fail");
+  const nextSteps = ok
+    ? [
+        `1. Take a verified backup first: ows backup --to backup-pre-upgrade`,
+        "2. Upgrade the server package or container image and restart the service.",
+        "3. Confirm readiness at GET /workspace-api/health/ready.",
+      ]
+    : ["Fix every failed pre-check above before upgrading."];
   return { ok, data: dataDir, checks, nextSteps };
 }
 
@@ -635,8 +737,11 @@ export async function hostCommand(
     nothingElse(args);
     let raw: string | Uint8Array;
     if (file) {
-      try { raw = await readFile(resolve(terminal.cwd ?? ".", file)); }
-      catch { throw new CliError(`The license file ${file} cannot be read.`, exitCodes.failed); }
+      try {
+        raw = await readFile(resolve(terminal.cwd ?? ".", file));
+      } catch {
+        throw new CliError(`The license file ${file} cannot be read.`, exitCodes.failed);
+      }
     } else if (terminal.stdin && !terminal.stdinIsTTY) {
       raw = await terminal.stdin();
     } else {
@@ -654,7 +759,10 @@ export async function hostCommand(
       return exitCodes.ok;
     }
     const sub = args[0] && !args[0].startsWith("--") ? args.shift() : "rules";
-    if (sub !== "rules" && sub !== "show") throw usageError("Use: ows firewall [rules|show] [--backend auto|ufw|firewalld|windows|pf] [--https-port 443] [--media-ports 44000-44099]");
+    if (sub !== "rules" && sub !== "show")
+      throw usageError(
+        "Use: ows firewall [rules|show] [--backend auto|ufw|firewalld|windows|pf] [--https-port 443] [--media-ports 44000-44099]",
+      );
     const backend = option(args, "--backend");
     const httpsPort = parsePort(option(args, "--https-port") ?? option(args, "--port"), 443, "HTTPS port");
     const mediaPorts = parsePortRange(option(args, "--media-ports"));
@@ -666,7 +774,9 @@ export async function hostCommand(
     if (json) {
       terminal.out(JSON.stringify(result, null, 2));
     } else {
-      terminal.out(`Firewall rules (${result.backend}) for HTTPS TCP ${result.httpsPort} and Meet media UDP ${result.mediaPorts.first}-${result.mediaPorts.last}:`);
+      terminal.out(
+        `Firewall rules (${result.backend}) for HTTPS TCP ${result.httpsPort} and Meet media UDP ${result.mediaPorts.first}-${result.mediaPorts.last}:`,
+      );
       for (const line of result.commands) terminal.out(`  ${line}`);
     }
     return exitCodes.ok;
@@ -682,11 +792,14 @@ export async function hostCommand(
     const rollback = flag(args, "--rollback") || sub === "rollback";
     const dryRun = flag(args, "--dry-run");
     if (sub && sub !== "check" && sub !== "rollback" && sub !== "status") {
-      throw usageError("Use: ows upgrade [--check | --rollback | status] [--data DIR] [--backup-dir DIR] [--key-file FILE] [--mail-dir DIR] [--dry-run] [--json]");
+      throw usageError(
+        "Use: ows upgrade [--check | --rollback | status] [--data DIR] [--backup-dir DIR] [--key-file FILE] [--mail-dir DIR] [--dry-run] [--json]",
+      );
     }
     const data = defaultDataDir(option(args, "--data"), env, terminal.cwd);
     if (checkOnly) {
-      if (rollback || dryRun || sub === "status") throw usageError("--check cannot be combined with --rollback, --dry-run or status.");
+      if (rollback || dryRun || sub === "status")
+        throw usageError("--check cannot be combined with --rollback, --dry-run or status.");
       nothingElse(args);
       const report = await checkUpgradeReadiness(data, env);
       if (json) {
@@ -710,13 +823,27 @@ export async function hostCommand(
     const healthUrl = option(args, "--health-url");
     nothingElse(args);
     if (sub === "status") {
-      if (rollback || dryRun || applyCommand || fromBackup || healthUrl || fromVersion || toVersion || keyFile || secretKeyFile || mailDir || journalPath) {
+      if (
+        rollback ||
+        dryRun ||
+        applyCommand ||
+        fromBackup ||
+        healthUrl ||
+        fromVersion ||
+        toVersion ||
+        keyFile ||
+        secretKeyFile ||
+        mailDir ||
+        journalPath
+      ) {
         throw usageError("upgrade status accepts only --data, --backup-dir and --json.");
       }
     }
     if (rollback) {
       if (dryRun || applyCommand || fromVersion || toVersion) {
-        throw usageError("--rollback cannot be combined with --dry-run, --apply-command, --from-version or --to-version.");
+        throw usageError(
+          "--rollback cannot be combined with --dry-run, --apply-command, --from-version or --to-version.",
+        );
       }
     }
     if (fromBackup && !rollback) throw usageError("--from is only valid with --rollback.");
@@ -763,7 +890,21 @@ export async function hostCommand(
         });
         const commands = lanTrustCommands(ip, result.fingerprint);
         if (json) {
-          terminal.out(JSON.stringify({ ip, directory: result.directory, rootCert: join(result.directory, "root.pem"), fingerprint: result.fingerprint, extraIps, hostnames, trustCommands: commands }, null, 2));
+          terminal.out(
+            JSON.stringify(
+              {
+                ip,
+                directory: result.directory,
+                rootCert: join(result.directory, "root.pem"),
+                fingerprint: result.fingerprint,
+                extraIps,
+                hostnames,
+                trustCommands: commands,
+              },
+              null,
+              2,
+            ),
+          );
         } else {
           terminal.out(`Public certificate: ${join(result.directory, "root.pem")}`);
           terminal.out(`SHA-256: ${result.fingerprint}`);
@@ -809,7 +950,14 @@ export async function hostCommand(
         const target = resolve(terminal.cwd ?? ".", out);
         const content = artifact.encoding === "base64" ? Buffer.from(artifact.content, "base64") : artifact.content;
         await writeFile(target, content, { flag: "wx", mode: 0o644 });
-        if (json) terminal.out(JSON.stringify({ out: target, filename: artifact.filename, ip: artifact.ip, fingerprint: artifact.fingerprint }, null, 2));
+        if (json)
+          terminal.out(
+            JSON.stringify(
+              { out: target, filename: artifact.filename, ip: artifact.ip, fingerprint: artifact.fingerprint },
+              null,
+              2,
+            ),
+          );
         else terminal.out(`Trust helper written to ${target}\nVerify SHA-256: ${artifact.fingerprint}`);
       } else if (json) {
         terminal.out(JSON.stringify(artifact, null, 2));
@@ -824,7 +972,8 @@ export async function hostCommand(
       const format = (option(args, "--format") ?? "cer") as EnrollmentFormat;
       const port = parsePort(option(args, "--port"), 0, "Enrollment port");
       nothingElse(args);
-      if (!out || extname(out).toLowerCase() !== ".svg") throw usageError("Supply --out FILE.svg for the enrollment QR code.");
+      if (!out || extname(out).toLowerCase() !== ".svg")
+        throw usageError("Supply --out FILE.svg for the enrollment QR code.");
       const ip = await requireLanAddress(data);
       const transfer = await openLanEnrollment(data, ip, format, port);
       const target = resolve(terminal.cwd ?? ".", out);
@@ -836,7 +985,9 @@ export async function hostCommand(
       }
       const lifetime = 5 * 60_000;
       const expiresAt = new Date(Date.now() + lifetime).toISOString();
-      const closeTransfer = () => { transfer.server.close(); };
+      const closeTransfer = () => {
+        transfer.server.close();
+      };
       const timer = setTimeout(closeTransfer, lifetime);
       timer.unref();
       process.once("SIGINT", closeTransfer);
@@ -846,8 +997,14 @@ export async function hostCommand(
         process.off("SIGINT", closeTransfer);
         process.off("SIGTERM", closeTransfer);
       });
-      if (json) terminal.out(JSON.stringify({ out: target, url: transfer.url, fingerprint: transfer.fingerprint, expiresAt }, null, 2));
-      else terminal.out(`QR code written to ${target}\nOne-time URL: ${transfer.url}\nVerify SHA-256: ${transfer.fingerprint}\nExpires at ${expiresAt}. Ctrl+C cancels the transfer.`);
+      if (json)
+        terminal.out(
+          JSON.stringify({ out: target, url: transfer.url, fingerprint: transfer.fingerprint, expiresAt }, null, 2),
+        );
+      else
+        terminal.out(
+          `QR code written to ${target}\nOne-time URL: ${transfer.url}\nVerify SHA-256: ${transfer.fingerprint}\nExpires at ${expiresAt}. Ctrl+C cancels the transfer.`,
+        );
       return exitCodes.ok;
     }
     throw usageError("Use: ows https init|renew|export|trust|enroll");
@@ -871,10 +1028,14 @@ export async function hostCommand(
   const downloadRecorder = flag(args, "--recorder");
   const skipRecorder = flag(args, "--no-recorder");
   const buildRecorder = flag(args, "--build-recorder");
-  if ([downloadRecorder, skipRecorder, buildRecorder].filter(Boolean).length > 1) throw usageError("Choose one of --recorder, --no-recorder or --build-recorder.");
+  if ([downloadRecorder, skipRecorder, buildRecorder].filter(Boolean).length > 1)
+    throw usageError("Choose one of --recorder, --no-recorder or --build-recorder.");
   const tls: TlsModeSelection = (() => {
-    try { return selectTlsMode({ domain, ip }); }
-    catch (error) { throw new CliError(error instanceof Error ? error.message : String(error), exitCodes.invalid_input); }
+    try {
+      return selectTlsMode({ domain, ip });
+    } catch (error) {
+      throw new CliError(error instanceof Error ? error.message : String(error), exitCodes.invalid_input);
+    }
   })();
   const defaultHttpsPort = tls.mode === "acme" ? 443 : port;
   const httpsPort = parsePort(option(args, "--https-port"), defaultHttpsPort, "HTTPS port");
@@ -905,13 +1066,18 @@ export async function hostCommand(
   const deployment = join(data, DEPLOYMENT_FILE);
   const file = envFile && resolve(terminal.cwd ?? ".", envFile);
   const serviceEnv = file && existsSync(file) ? { ...env, ...parseEnv(await readFile(file, "utf8")) } : env;
-  const settings = readDeploymentFile(serviceEnv.WORKSPACE_CONFIG_FILE || (existsSync(deployment) ? deployment : undefined));
+  const settings = readDeploymentFile(
+    serviceEnv.WORKSPACE_CONFIG_FILE || (existsSync(deployment) ? deployment : undefined),
+  );
   const home = recorderHome(data);
   // A manually enrolled service already has its own toolchain and lifecycle.
   const enrolled = existsSync(nodeFilePath(home));
   const recorder = await chooseRecorder({
-    home, env: serviceEnv, mode: skipRecorder ? "off" : recorderMode(serviceEnv, settings),
-    explicit: downloadRecorder || buildRecorder, retry: "ows install --recorder",
+    home,
+    env: serviceEnv,
+    mode: skipRecorder ? "off" : recorderMode(serviceEnv, settings),
+    explicit: downloadRecorder || buildRecorder,
+    retry: "ows install --recorder",
     ask: terminal.interactive && !enrolled && !dryRun && !json ? terminal.ask : undefined,
   });
   let recorderStatus = recorder;
@@ -920,12 +1086,19 @@ export async function hostCommand(
       await installRecorderTools(home, recorder, terminal.fetch, terminal.err, buildRecorder);
     } catch (error) {
       const reason = error instanceof Error ? error.message.split("\n")[0] : String(error);
-      if (recorder !== "local" || downloadRecorder || buildRecorder || serviceEnv.WORKSPACE_LOCAL_RECORDER?.trim().toLowerCase() === "on") {
+      if (
+        recorder !== "local" ||
+        downloadRecorder ||
+        buildRecorder ||
+        serviceEnv.WORKSPACE_LOCAL_RECORDER?.trim().toLowerCase() === "on"
+      ) {
         throw new CliError("Could not install the meeting recorder on this server. " + reason, exitCodes.failed, {
           hint: "Check the recorder download and build tools, or run ows install --no-recorder to skip it.",
         });
       }
-      terminal.err("The meeting recorder is unavailable on this server. Run ows install --recorder to retry. " + reason);
+      terminal.err(
+        "The meeting recorder is unavailable on this server. Run ows install --recorder to retry. " + reason,
+      );
       recorderStatus = "skip";
     }
     await mkdir(join(data, "service"), { recursive: true, mode: 0o700 });
@@ -953,11 +1126,12 @@ export async function hostCommand(
     ...(trustCommands ? { trustCommands } : {}),
     service: { ...service, ...(servicePath ? { path: servicePath } : {}) },
     firewall,
-    origin: tls.mode === "acme"
-      ? `https://${tls.domain}${httpsPort === 443 ? "" : `:${httpsPort}`}`
-      : tls.mode === "local-ca"
-        ? `https://${tls.ip}:${httpsPort}`
-        : `http://127.0.0.1:${port}`,
+    origin:
+      tls.mode === "acme"
+        ? `https://${tls.domain}${httpsPort === 443 ? "" : `:${httpsPort}`}`
+        : tls.mode === "local-ca"
+          ? `https://${tls.ip}:${httpsPort}`
+          : `http://127.0.0.1:${port}`,
   };
 
   if (json) {

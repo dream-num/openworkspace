@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  DATA_EXPORT_DEFAULT_RETENTION_DAYS, DATA_EXPORT_ID, dataExportCapabilities, dataExportEvents, dataExportRoutes,
+  DATA_EXPORT_DEFAULT_RETENTION_DAYS,
+  DATA_EXPORT_ID,
+  dataExportCapabilities,
+  dataExportEvents,
+  dataExportRoutes,
   sanitizeExportPathSegment,
 } from "./data-export.ts";
 
@@ -14,20 +18,27 @@ test("data export contracts define flat capability schemas, routes and events", 
 
   for (const definition of Object.values(dataExportCapabilities)) {
     for (const forbidden of ["oneOf", "anyOf", "allOf"]) {
-      assert.equal(Object.hasOwn(definition.input, forbidden), false, `${definition.id} must not use top-level ${forbidden}`);
+      assert.equal(
+        Object.hasOwn(definition.input, forbidden),
+        false,
+        `${definition.id} must not use top-level ${forbidden}`,
+      );
     }
     const isPersonal = definition.id.startsWith("admin.export.personal.");
     assert.equal("administrative" in definition && definition.administrative === true, !isPersonal, definition.id);
   }
 
-  assert.deepEqual(Object.values(dataExportEvents).map((entry) => entry.type), [
-    "admin.export.requested",
-    "admin.export.completed",
-    "admin.export.failed",
-    "admin.export.downloaded",
-    "admin.export.deleted",
-    "admin.export.expired",
-  ]);
+  assert.deepEqual(
+    Object.values(dataExportEvents).map((entry) => entry.type),
+    [
+      "admin.export.requested",
+      "admin.export.completed",
+      "admin.export.failed",
+      "admin.export.downloaded",
+      "admin.export.deleted",
+      "admin.export.expired",
+    ],
+  );
 });
 
 test("sanitizeExportPathSegment strips traversal and unsafe characters", () => {

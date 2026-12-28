@@ -1,4 +1,3 @@
-import { texts, type Text } from "./texts.ts";
 import { randomUUID } from "node:crypto";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -8,7 +7,8 @@ import {
   isFormulaInjectionRisk,
   parseCsvTable,
 } from "@open-workspace/core/csv-import";
-import { ancestorIdsOf, formatDepartmentPath, isDescendantPath, type Department } from "@open-workspace/core/departments";
+import { ancestorIdsOf, formatDepartmentPath, isDescendantPath } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
   CURRENCY_CODE_PATTERN,
@@ -19,18 +19,21 @@ import {
   orgRoleCapabilities,
   orgRoleEvents,
   organizationRoleScopes,
-  type ApprovalLimit,
-  type OrgRoleCsvImportResult,
-  type OrgRoleCsvImportRowResult,
-  type OrganizationRole,
-  type OrganizationRoleAttributes,
-  type OrganizationRoleConflict,
-  type OrganizationRoleHolder,
-  type OrganizationRoleScope,
-  type ResolvedRoleHolder,
-  type ResolvedRoleHolders,
 } from "@open-workspace/core/org-roles";
-import { administers, type Member } from "@open-workspace/core/organization";
+import type {
+  ApprovalLimit,
+  OrgRoleCsvImportResult,
+  OrgRoleCsvImportRowResult,
+  OrganizationRole,
+  OrganizationRoleAttributes,
+  OrganizationRoleConflict,
+  OrganizationRoleHolder,
+  OrganizationRoleScope,
+  ResolvedRoleHolder,
+  ResolvedRoleHolders,
+} from "@open-workspace/core/org-roles";
+import { administers } from "@open-workspace/core/organization";
+import type { Member } from "@open-workspace/core/organization";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -38,6 +41,8 @@ import type { OrganizationRolesPort } from "@open-workspace/server-core/org-role
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { OrganizationRepository } from "./repository.ts";
 import { normalizeDepartmentPathInput } from "./scim-directory.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * Functional organization roles, department holders with Workday-style nearest-ancestor inheritance
@@ -47,7 +52,8 @@ import { normalizeDepartmentPathInput } from "./scim-directory.ts";
 
 function requireDirectoryMember(context: ExecutionContext, allowAutomationService = false) {
   if (allowAutomationService && context.actor.kind === "service" && context.channel === "automation") return;
-  if (context.role === "guest") throw new WorkspaceError("forbidden", "Guests do not see the organization's directory.");
+  if (context.role === "guest")
+    throw new WorkspaceError("forbidden", "Guests do not see the organization's directory.");
 }
 
 async function requireAdmin(context: ExecutionContext) {
@@ -61,10 +67,16 @@ function validateApprovalLimit(raw: ApprovalLimit | null | undefined): ApprovalL
   const amount = Number(raw.amount);
   const currency = typeof raw.currency === "string" ? raw.currency.trim().toUpperCase() : "";
   if (!Number.isFinite(amount) || amount < 0) {
-    throw new WorkspaceError("invalid_input", "Approval limit amount must be a finite number greater than or equal to 0.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "Approval limit amount must be a finite number greater than or equal to 0.",
+    );
   }
   if (!CURRENCY_CODE_PATTERN.test(currency)) {
-    throw new WorkspaceError("invalid_input", "Approval limit currency must be a 3-letter uppercase ISO currency code (such as USD or CNY).");
+    throw new WorkspaceError(
+      "invalid_input",
+      "Approval limit currency must be a 3-letter uppercase ISO currency code (such as USD or CNY).",
+    );
   }
   return { amount, currency };
 }
@@ -90,7 +102,8 @@ export function resolveRoleHoldersPure(params: {
   displayPaths: ReadonlyMap<string, string>;
 }): ResolvedRoleHolders {
   const { role, departmentId, departments, holders, membersById, displayPaths } = params;
-  const deptById = params.activeDepartments ?? new Map(departments.filter((d) => d.state === "active").map((d) => [d.id, d]));
+  const deptById =
+    params.activeDepartments ?? new Map(departments.filter((d) => d.state === "active").map((d) => [d.id, d]));
   const activeHolders = holders.filter((h) => {
     if (h.roleId !== role.id) return false;
     const m = membersById.get(h.userId);
@@ -206,37 +219,72 @@ export function findSodViolationForPair(params: {
 
   const activeDeptById = new Map(departments.filter((d) => d.state === "active").map((d) => [d.id, d]));
   const activeFor = (roleId: string) =>
-    holders.filter((h) => h.userId === userId && h.roleId === roleId && (h.departmentId === null || activeDeptById.has(h.departmentId)));
+    holders.filter(
+      (h) =>
+        h.userId === userId && h.roleId === roleId && (h.departmentId === null || activeDeptById.has(h.departmentId)),
+    );
   const userA = activeFor(roleA.id);
   const userB = activeFor(roleB.id);
   if (!userA.length || !userB.length) return undefined;
 
   const suffix = reason ? ` (${reason})` : "";
   const describePlace = (deptId: string | null) =>
-    deptId ? (displayPaths.get(deptId) ?? deptId) : t?.("organization.sod.root") ?? "organization root (/)";
+    deptId ? (displayPaths.get(deptId) ?? deptId) : (t?.("organization.sod.root") ?? "organization root (/)");
 
   for (const a of userA) {
     for (const b of userB) {
       if (a.departmentId === b.departmentId) {
-        if (t) return t("organization.sod.same", { first: roleA.name, second: roleB.name, place: describePlace(a.departmentId), suffix });
+        if (t)
+          return t("organization.sod.same", {
+            first: roleA.name,
+            second: roleB.name,
+            place: describePlace(a.departmentId),
+            suffix,
+          });
         return `Separation of duties conflict: this person cannot hold both "${roleA.name}" and "${roleB.name}" in ${describePlace(a.departmentId)}${suffix}.`;
       }
       if (a.departmentId === null) {
-        if (t) return t("organization.sod.wide", { first: roleA.name, second: roleB.name, place: describePlace(b.departmentId), suffix });
+        if (t)
+          return t("organization.sod.wide", {
+            first: roleA.name,
+            second: roleB.name,
+            place: describePlace(b.departmentId),
+            suffix,
+          });
         return `Separation of duties conflict: this person's organization-wide "${roleA.name}" scope overlaps "${roleB.name}" in ${describePlace(b.departmentId)}${suffix}.`;
       }
       if (b.departmentId === null) {
-        if (t) return t("organization.sod.wide", { first: roleB.name, second: roleA.name, place: describePlace(a.departmentId), suffix });
+        if (t)
+          return t("organization.sod.wide", {
+            first: roleB.name,
+            second: roleA.name,
+            place: describePlace(a.departmentId),
+            suffix,
+          });
         return `Separation of duties conflict: this person's organization-wide "${roleB.name}" scope overlaps "${roleA.name}" in ${describePlace(a.departmentId)}${suffix}.`;
       }
       const deptA = activeDeptById.get(a.departmentId)!;
       const deptB = activeDeptById.get(b.departmentId)!;
       if (a.scope === "department_and_below" && isDescendantPath(deptB.path, deptA.path)) {
-        if (t) return t("organization.sod.nested", { first: roleA.name, second: roleB.name, parent: describePlace(deptA.id), place: describePlace(deptB.id), suffix });
+        if (t)
+          return t("organization.sod.nested", {
+            first: roleA.name,
+            second: roleB.name,
+            parent: describePlace(deptA.id),
+            place: describePlace(deptB.id),
+            suffix,
+          });
         return `Separation of duties conflict: this person's "${roleA.name}" scope over ${describePlace(deptA.id)} overlaps "${roleB.name}" in ${describePlace(deptB.id)}${suffix}.`;
       }
       if (b.scope === "department_and_below" && isDescendantPath(deptA.path, deptB.path)) {
-        if (t) return t("organization.sod.nested", { first: roleB.name, second: roleA.name, parent: describePlace(deptB.id), place: describePlace(deptA.id), suffix });
+        if (t)
+          return t("organization.sod.nested", {
+            first: roleB.name,
+            second: roleA.name,
+            parent: describePlace(deptB.id),
+            place: describePlace(deptA.id),
+            suffix,
+          });
         return `Separation of duties conflict: this person's "${roleB.name}" scope over ${describePlace(deptB.id)} overlaps "${roleA.name}" in ${describePlace(deptA.id)}${suffix}.`;
       }
     }
@@ -299,8 +347,9 @@ export function checkCandidateHolderSod(params: {
   if (!relevantConflicts.length) return undefined;
 
   // Build candidate holders list (replacing any existing assignment for the same role+dept+user).
-  const nextHolders = existingHolders.filter((h) =>
-    !(h.roleId === candidate.roleId && h.departmentId === candidate.departmentId && h.userId === candidate.userId),
+  const nextHolders = existingHolders.filter(
+    (h) =>
+      !(h.roleId === candidate.roleId && h.departmentId === candidate.departmentId && h.userId === candidate.userId),
   );
   nextHolders.push(candidate);
 
@@ -372,14 +421,19 @@ export function createOrganizationRoles(options: {
     rolesHeldBy: (workspace, userId) => repository.activeOrgRoleIds(workspace, userId),
     getRole: (workspace, roleId) => repository.orgRole(workspace, roleId),
     listRoles: (workspace) => repository.orgRoles(workspace),
-    resolveHolders: (workspace, roleId, departmentId) => resolveHoldersInternal(repository, workspace, roleId, departmentId),
+    resolveHolders: (workspace, roleId, departmentId) =>
+      resolveHoldersInternal(repository, workspace, roleId, departmentId),
     async holderLookup(workspace) {
       const [departments, assignments, members] = await Promise.all([
-        repository.departments(workspace, { includeArchived: false }), repository.orgRoleHolders(workspace), repository.members(workspace),
+        repository.departments(workspace, { includeArchived: false }),
+        repository.orgRoleHolders(workspace),
+        repository.members(workspace),
       ]);
-      const membersById = new Map(members.map(member => [member.userId, member]));
+      const membersById = new Map(members.map((member) => [member.userId, member]));
       const displayPaths = buildDepartmentDisplayPaths(departments);
-      const activeDepartments = new Map(departments.filter(dept => dept.state === "active").map(dept => [dept.id, dept]));
+      const activeDepartments = new Map(
+        departments.filter((dept) => dept.state === "active").map((dept) => [dept.id, dept]),
+      );
       const byRole = new Map<string, OrganizationRoleHolder[]>();
       for (const holder of assignments) {
         const list = byRole.get(holder.roleId) ?? [];
@@ -387,9 +441,16 @@ export function createOrganizationRoles(options: {
         byRole.set(holder.roleId, list);
       }
       return {
-        resolve: (role, departmentId) => resolveRoleHoldersPure({
-          role, departmentId, departments, activeDepartments, holders: byRole.get(role.id) ?? [], membersById, displayPaths,
-        }),
+        resolve: (role, departmentId) =>
+          resolveRoleHoldersPure({
+            role,
+            departmentId,
+            departments,
+            activeDepartments,
+            holders: byRole.get(role.id) ?? [],
+            membersById,
+            displayPaths,
+          }),
         managerOf(userId) {
           const manager = membersById.get(membersById.get(userId)?.managerId ?? "");
           return manager?.state === "active" && manager.role !== "guest" ? manager.userId : undefined;
@@ -440,7 +501,7 @@ export function createOrganizationRoles(options: {
     },
   };
 
-  const make = <Input,>(
+  const make = <Input>(
     definition: CapabilityDefinition,
     run: (input: Input, context: ExecutionContext) => unknown,
   ): Capability => ({ definition, run: run as Capability["run"] });
@@ -451,7 +512,9 @@ export function createOrganizationRoles(options: {
       let roles = await repository.orgRoles(context.workspace);
       const needle = input.search?.trim().toLowerCase();
       if (needle) {
-        roles = roles.filter((r) => r.name.toLowerCase().includes(needle) || r.description.toLowerCase().includes(needle));
+        roles = roles.filter(
+          (r) => r.name.toLowerCase().includes(needle) || r.description.toLowerCase().includes(needle),
+        );
       }
       return { roles };
     }),
@@ -463,73 +526,87 @@ export function createOrganizationRoles(options: {
       return role;
     }),
 
-    make<{ roleId: string; departmentId?: string | null; userId?: string }>(orgRoleCapabilities.resolve, async (input, context) => {
-      requireDirectoryMember(context, true);
-      let departmentId: string | null = input.departmentId ?? null;
-      if (input.departmentId === undefined && input.userId) {
-        const memberDepts = await repository.memberDepartments(context.workspace, input.userId);
-        departmentId = memberDepts.primaryDepartmentId;
-      }
-      if (departmentId !== null) {
-        const dept = await repository.department(context.workspace, departmentId);
-        if (!dept || dept.state !== "active") {
-          throw new WorkspaceError("not_found", "That department does not exist or is archived.");
-        }
-      }
-      const resolved = await resolveHoldersInternal(repository, context.workspace, input.roleId, departmentId);
-      if (!resolved) throw new WorkspaceError("not_found", "There is no such organization role in this organization.");
-      return resolved;
-    }),
-
-    make<{ name: string; description?: string; approvalLimit?: ApprovalLimit | null; attributes?: OrganizationRoleAttributes }>(
-      orgRoleCapabilities.create,
+    make<{ roleId: string; departmentId?: string | null; userId?: string }>(
+      orgRoleCapabilities.resolve,
       async (input, context) => {
-        await requireAdmin(context);
-        const name = input.name.trim();
-        if (!name || name.length > ORG_ROLE_NAME_MAX) {
-          throw new WorkspaceError("invalid_input", `Role name must be between 1 and ${ORG_ROLE_NAME_MAX} characters.`);
+        requireDirectoryMember(context, true);
+        let departmentId: string | null = input.departmentId ?? null;
+        if (input.departmentId === undefined && input.userId) {
+          const memberDepts = await repository.memberDepartments(context.workspace, input.userId);
+          departmentId = memberDepts.primaryDepartmentId;
         }
-        const description = (input.description ?? "").trim();
-        if (description.length > ORG_ROLE_DESCRIPTION_MAX) {
-          throw new WorkspaceError("invalid_input", `Role description must be at most ${ORG_ROLE_DESCRIPTION_MAX} characters.`);
+        if (departmentId !== null) {
+          const dept = await repository.department(context.workspace, departmentId);
+          if (!dept || dept.state !== "active") {
+            throw new WorkspaceError("not_found", "That department does not exist or is archived.");
+          }
         }
-        const approvalLimit = validateApprovalLimit(input.approvalLimit);
-        const attributes: OrganizationRoleAttributes = { ...(input.attributes ?? {}) };
-        if (approvalLimit) attributes.approvalLimit = approvalLimit;
-        else delete attributes.approvalLimit;
+        const resolved = await resolveHoldersInternal(repository, context.workspace, input.roleId, departmentId);
+        if (!resolved)
+          throw new WorkspaceError("not_found", "There is no such organization role in this organization.");
+        return resolved;
+      },
+    ),
 
-        const timestamp = clock();
-        const role: OrganizationRole = {
-          id: randomUUID(),
-          workspaceId: context.workspace,
-          name,
-          description,
-          ...(approvalLimit ? { approvalLimit } : {}),
-          ...(Object.keys(attributes).length ? { attributes } : {}),
-          createdAt: timestamp,
-          createdBy: context.actor.id,
-          updatedAt: timestamp,
-          version: 1,
-        };
-        return repository.atomically(async (store) => {
-          const existing = await store.orgRoleByName(context.workspace, name);
-          if (existing) throw new WorkspaceError("conflict", `An organization role named "${name}" already exists.`);
-          const saved = await store.createOrgRole(role);
-          noteAudit(context, {
-            service: "organization",
-            resource: { workspace: context.workspace, type: ORGANIZATION_ROLE_RESOURCE, id: saved.id },
-          });
-          await events?.publish(context, orgRoleEvents.roleChanged.type, {
+    make<{
+      name: string;
+      description?: string;
+      approvalLimit?: ApprovalLimit | null;
+      attributes?: OrganizationRoleAttributes;
+    }>(orgRoleCapabilities.create, async (input, context) => {
+      await requireAdmin(context);
+      const name = input.name.trim();
+      if (!name || name.length > ORG_ROLE_NAME_MAX) {
+        throw new WorkspaceError("invalid_input", `Role name must be between 1 and ${ORG_ROLE_NAME_MAX} characters.`);
+      }
+      const description = (input.description ?? "").trim();
+      if (description.length > ORG_ROLE_DESCRIPTION_MAX) {
+        throw new WorkspaceError(
+          "invalid_input",
+          `Role description must be at most ${ORG_ROLE_DESCRIPTION_MAX} characters.`,
+        );
+      }
+      const approvalLimit = validateApprovalLimit(input.approvalLimit);
+      const attributes: OrganizationRoleAttributes = { ...input.attributes };
+      if (approvalLimit) attributes.approvalLimit = approvalLimit;
+      else delete attributes.approvalLimit;
+
+      const timestamp = clock();
+      const role: OrganizationRole = {
+        id: randomUUID(),
+        workspaceId: context.workspace,
+        name,
+        description,
+        ...(approvalLimit ? { approvalLimit } : {}),
+        ...(Object.keys(attributes).length ? { attributes } : {}),
+        createdAt: timestamp,
+        createdBy: context.actor.id,
+        updatedAt: timestamp,
+        version: 1,
+      };
+      return repository.atomically(async (store) => {
+        const existing = await store.orgRoleByName(context.workspace, name);
+        if (existing) throw new WorkspaceError("conflict", `An organization role named "${name}" already exists.`);
+        const saved = await store.createOrgRole(role);
+        noteAudit(context, {
+          service: "organization",
+          resource: { workspace: context.workspace, type: ORGANIZATION_ROLE_RESOURCE, id: saved.id },
+        });
+        await events?.publish(
+          context,
+          orgRoleEvents.roleChanged.type,
+          {
             action: "created",
             roleId: saved.id,
             name: saved.name,
             ...(saved.approvalLimit ? { approvalLimit: saved.approvalLimit } : {}),
             version: saved.version,
-          }, { subject: saved.id });
-          return saved;
-        });
-      },
-    ),
+          },
+          { subject: saved.id },
+        );
+        return saved;
+      });
+    }),
 
     make<{
       id: string;
@@ -542,9 +619,13 @@ export function createOrganizationRoles(options: {
       await requireAdmin(context);
       return repository.atomically(async (store) => {
         const existing = await store.orgRole(context.workspace, input.id);
-        if (!existing) throw new WorkspaceError("not_found", "There is no such organization role in this organization.");
+        if (!existing)
+          throw new WorkspaceError("not_found", "There is no such organization role in this organization.");
         if (input.expectedVersion !== undefined && existing.version !== input.expectedVersion) {
-          throw new WorkspaceError("conflict", "That organization role was changed by someone else. Read it again and retry.");
+          throw new WorkspaceError(
+            "conflict",
+            "That organization role was changed by someone else. Read it again and retry.",
+          );
         }
 
         const nextName = input.name !== undefined ? input.name.trim() : existing.name;
@@ -553,19 +634,20 @@ export function createOrganizationRoles(options: {
         }
         const nextDesc = input.description !== undefined ? input.description.trim() : existing.description;
         if (nextDesc.length > ORG_ROLE_DESCRIPTION_MAX) {
-          throw new WorkspaceError("invalid_input", `Role description must be at most ${ORG_ROLE_DESCRIPTION_MAX} characters.`);
+          throw new WorkspaceError(
+            "invalid_input",
+            `Role description must be at most ${ORG_ROLE_DESCRIPTION_MAX} characters.`,
+          );
         }
         const dup = await store.orgRoleByName(context.workspace, nextName);
         if (dup && dup.id !== existing.id) {
           throw new WorkspaceError("conflict", `An organization role named "${nextName}" already exists.`);
         }
 
-        const nextLimit = input.approvalLimit === undefined
-          ? existing.approvalLimit
-          : validateApprovalLimit(input.approvalLimit);
-        const nextAttrs: OrganizationRoleAttributes = input.attributes !== undefined
-          ? { ...input.attributes }
-          : { ...(existing.attributes ?? {}) };
+        const nextLimit =
+          input.approvalLimit === undefined ? existing.approvalLimit : validateApprovalLimit(input.approvalLimit);
+        const nextAttrs: OrganizationRoleAttributes =
+          input.attributes !== undefined ? { ...input.attributes } : { ...existing.attributes };
         if (nextLimit) nextAttrs.approvalLimit = nextLimit;
         else delete nextAttrs.approvalLimit;
 
@@ -586,13 +668,18 @@ export function createOrganizationRoles(options: {
           service: "organization",
           resource: { workspace: context.workspace, type: ORGANIZATION_ROLE_RESOURCE, id: saved.id },
         });
-        await events?.publish(context, orgRoleEvents.roleChanged.type, {
-          action: "updated",
-          roleId: saved.id,
-          name: saved.name,
-          ...(saved.approvalLimit ? { approvalLimit: saved.approvalLimit } : {}),
-          version: saved.version,
-        }, { subject: saved.id });
+        await events?.publish(
+          context,
+          orgRoleEvents.roleChanged.type,
+          {
+            action: "updated",
+            roleId: saved.id,
+            name: saved.name,
+            ...(saved.approvalLimit ? { approvalLimit: saved.approvalLimit } : {}),
+            version: saved.version,
+          },
+          { subject: saved.id },
+        );
         return saved;
       });
     }),
@@ -601,18 +688,24 @@ export function createOrganizationRoles(options: {
       await requireAdmin(context);
       return repository.atomically(async (store) => {
         const existing = await store.orgRole(context.workspace, id);
-        if (!existing) throw new WorkspaceError("not_found", "There is no such organization role in this organization.");
+        if (!existing)
+          throw new WorkspaceError("not_found", "There is no such organization role in this organization.");
         await store.deleteOrgRole(context.workspace, id);
         noteAudit(context, {
           service: "organization",
           resource: { workspace: context.workspace, type: ORGANIZATION_ROLE_RESOURCE, id },
         });
-        await events?.publish(context, orgRoleEvents.roleChanged.type, {
-          action: "deleted",
-          roleId: id,
-          name: existing.name,
-          version: existing.version,
-        }, { subject: id });
+        await events?.publish(
+          context,
+          orgRoleEvents.roleChanged.type,
+          {
+            action: "deleted",
+            roleId: id,
+            name: existing.name,
+            version: existing.version,
+          },
+          { subject: id },
+        );
         return { deleted: id };
       });
     }),
@@ -642,9 +735,8 @@ export function createOrganizationRoles(options: {
       async (input, context) => {
         await requireAdmin(context);
         const departmentId = input.departmentId ?? null;
-        const scope: OrganizationRoleScope = departmentId === null
-          ? "department_and_below"
-          : (input.scope ?? "department_and_below");
+        const scope: OrganizationRoleScope =
+          departmentId === null ? "department_and_below" : (input.scope ?? "department_and_below");
         const timestamp = clock();
 
         return repository.atomically(async (store) => {
@@ -653,13 +745,15 @@ export function createOrganizationRoles(options: {
 
           const member = await store.member(context.workspace, input.userId);
           if (!member) throw new WorkspaceError("not_found", "That person is not a member of this organization.");
-          if (member.state !== "active") throw new WorkspaceError("conflict", "Cannot assign an organization role to a suspended member.");
+          if (member.state !== "active")
+            throw new WorkspaceError("conflict", "Cannot assign an organization role to a suspended member.");
           if (member.role === "guest") throw new WorkspaceError("forbidden", "Guests cannot hold organization roles.");
 
           if (departmentId !== null) {
             const dept = await store.department(context.workspace, departmentId);
             if (!dept) throw new WorkspaceError("not_found", "There is no such department in this organization.");
-            if (dept.state !== "active") throw new WorkspaceError("conflict", "Cannot assign a role holder to an archived department.");
+            if (dept.state !== "active")
+              throw new WorkspaceError("conflict", "Cannot assign a role holder to an archived department.");
           }
 
           // Enforce Separation of Duties (SoD) against all conflict rules and effective department coverage.
@@ -703,14 +797,19 @@ export function createOrganizationRoles(options: {
             service: "organization",
             resource: { workspace: context.workspace, type: ORGANIZATION_ROLE_RESOURCE, id: role.id },
           });
-          await events?.publish(context, orgRoleEvents.holderChanged.type, {
-            action: "assigned",
-            assignmentId: enriched.id,
-            roleId: enriched.roleId,
-            departmentId: enriched.departmentId,
-            userId: enriched.userId,
-            scope: enriched.scope,
-          }, { subject: enriched.roleId });
+          await events?.publish(
+            context,
+            orgRoleEvents.holderChanged.type,
+            {
+              action: "assigned",
+              assignmentId: enriched.id,
+              roleId: enriched.roleId,
+              departmentId: enriched.departmentId,
+              userId: enriched.userId,
+              scope: enriched.scope,
+            },
+            { subject: enriched.roleId },
+          );
           return enriched;
         });
       },
@@ -726,14 +825,19 @@ export function createOrganizationRoles(options: {
           service: "organization",
           resource: { workspace: context.workspace, type: ORGANIZATION_ROLE_RESOURCE, id: existing.roleId },
         });
-        await events?.publish(context, orgRoleEvents.holderChanged.type, {
-          action: "removed",
-          assignmentId: existing.id,
-          roleId: existing.roleId,
-          departmentId: existing.departmentId,
-          userId: existing.userId,
-          scope: existing.scope,
-        }, { subject: existing.roleId });
+        await events?.publish(
+          context,
+          orgRoleEvents.holderChanged.type,
+          {
+            action: "removed",
+            assignmentId: existing.id,
+            roleId: existing.roleId,
+            departmentId: existing.departmentId,
+            userId: existing.userId,
+            scope: existing.scope,
+          },
+          { subject: existing.roleId },
+        );
         return { removed: id };
       });
     }),
@@ -748,20 +852,30 @@ export function createOrganizationRoles(options: {
       async (input, context) => {
         await requireAdmin(context);
         if (input.roleAId === input.roleBId) {
-          throw new WorkspaceError("invalid_input", "A separation of duties conflict requires two distinct organization roles.");
+          throw new WorkspaceError(
+            "invalid_input",
+            "A separation of duties conflict requires two distinct organization roles.",
+          );
         }
         const reason = (input.reason ?? "").trim();
         if (reason.length > ORG_ROLE_REASON_MAX) {
-          throw new WorkspaceError("invalid_input", `Conflict reason must be at most ${ORG_ROLE_REASON_MAX} characters.`);
+          throw new WorkspaceError(
+            "invalid_input",
+            `Conflict reason must be at most ${ORG_ROLE_REASON_MAX} characters.`,
+          );
         }
-        const [roleAId, roleBId] = input.roleAId < input.roleBId ? [input.roleAId, input.roleBId] : [input.roleBId, input.roleAId];
+        const [roleAId, roleBId] =
+          input.roleAId < input.roleBId ? [input.roleAId, input.roleBId] : [input.roleBId, input.roleAId];
         const timestamp = clock();
 
         return repository.atomically(async (store) => {
           const roleA = await store.orgRole(context.workspace, roleAId);
           const roleB = await store.orgRole(context.workspace, roleBId);
           if (!roleA || !roleB) {
-            throw new WorkspaceError("not_found", "Both conflicting organization roles must exist in this organization.");
+            throw new WorkspaceError(
+              "not_found",
+              "Both conflicting organization roles must exist in this organization.",
+            );
           }
 
           // Refuse creating a conflict pair if any existing active holder already violates it.
@@ -770,7 +884,9 @@ export function createOrganizationRoles(options: {
           const members = await store.members(context.workspace);
           const membersById = new Map(members.map((m) => [m.userId, m]));
           const displayPaths = buildDepartmentDisplayPaths(departments);
-          const candidateUsers = new Set(holders.filter((h) => h.roleId === roleAId || h.roleId === roleBId).map((h) => h.userId));
+          const candidateUsers = new Set(
+            holders.filter((h) => h.roleId === roleAId || h.roleId === roleBId).map((h) => h.userId),
+          );
           for (const userId of candidateUsers) {
             const violation = findSodViolationForPair({
               userId,
@@ -784,7 +900,10 @@ export function createOrganizationRoles(options: {
             });
             if (violation) {
               const who = membersById.get(userId)?.name ?? userId;
-              throw new WorkspaceError("conflict", `Cannot add conflict rule because ${who} already violates it: ${violation}`);
+              throw new WorkspaceError(
+                "conflict",
+                `Cannot add conflict rule because ${who} already violates it: ${violation}`,
+              );
             }
           }
 
@@ -801,12 +920,17 @@ export function createOrganizationRoles(options: {
             service: "organization",
             resource: { workspace: context.workspace, type: ORGANIZATION_ROLE_RESOURCE, id: saved.id },
           });
-          await events?.publish(context, orgRoleEvents.conflictChanged.type, {
-            action: "added",
-            conflictId: saved.id,
-            roleAId: saved.roleAId,
-            roleBId: saved.roleBId,
-          }, { subject: saved.id });
+          await events?.publish(
+            context,
+            orgRoleEvents.conflictChanged.type,
+            {
+              action: "added",
+              conflictId: saved.id,
+              roleAId: saved.roleAId,
+              roleBId: saved.roleBId,
+            },
+            { subject: saved.id },
+          );
           return saved;
         });
       },
@@ -822,188 +946,286 @@ export function createOrganizationRoles(options: {
           service: "organization",
           resource: { workspace: context.workspace, type: ORGANIZATION_ROLE_RESOURCE, id },
         });
-        await events?.publish(context, orgRoleEvents.conflictChanged.type, {
-          action: "removed",
-          conflictId: existing.id,
-          roleAId: existing.roleAId,
-          roleBId: existing.roleBId,
-        }, { subject: existing.id });
+        await events?.publish(
+          context,
+          orgRoleEvents.conflictChanged.type,
+          {
+            action: "removed",
+            conflictId: existing.id,
+            roleAId: existing.roleAId,
+            roleBId: existing.roleBId,
+          },
+          { subject: existing.id },
+        );
         return { removed: id };
       });
     }),
 
-    make<{ csv: string; dryRun?: boolean }>(orgRoleCapabilities.importCsv, async (input, context): Promise<OrgRoleCsvImportResult> => {
-      const t = await texts(context);
-      await requireAdmin(context);
-      const csvBytes = Buffer.byteLength(input.csv ?? "", "utf8");
-      if (csvBytes === 0) throw new WorkspaceError("invalid_input", t("organization.roleCsv.empty"));
-      if (csvBytes > CSV_IMPORT_MAX_BYTES) {
-        throw new WorkspaceError("invalid_input", t("organization.roleCsv.size", { limit: CSV_IMPORT_MAX_BYTES }));
-      }
-      const parsed = parseCsvTable(input.csv, issue => t(`organization.parse.${issue}`));
-      if ("error" in parsed) throw new WorkspaceError("invalid_input", parsed.error);
-      if (parsed.rows.length > CSV_IMPORT_MAX_ROWS) {
-        throw new WorkspaceError("invalid_input", t("organization.roleCsv.rows", { rows: parsed.rows.length, limit: CSV_IMPORT_MAX_ROWS }));
-      }
-
-      const roleCol = columnIndex(parsed.headers, ["role", "role_name", "organization_role"]);
-      const emailCol = columnIndex(parsed.headers, ["email", "user_email", "member_email"]);
-      if (roleCol === -1 || emailCol === -1) {
-        throw new WorkspaceError("invalid_input", t("organization.roleCsv.header"));
-      }
-      const deptCol = columnIndex(parsed.headers, ["department_path", "department", "org_unit", "ou"]);
-      const scopeCol = columnIndex(parsed.headers, ["scope", "inheritance"]);
-      const dryRun = input.dryRun !== false;
-
-      const timestamp = clock();
-      return repository.atomically(async (store) => {
-        const allRoles = await store.orgRoles(context.workspace);
-        const conflicts = await store.orgRoleConflicts(context.workspace);
-        const departments = await store.departments(context.workspace, { includeArchived: false });
-        const existingHolders = await store.orgRoleHolders(context.workspace);
-        const members = await store.members(context.workspace);
-
-        const rolesById = new Map(allRoles.map((r) => [r.id, r]));
-        const roleByName = new Map(allRoles.map((r) => [r.name.toLowerCase(), r]));
-        const membersById = new Map(members.map((m) => [m.userId, m]));
-        const memberByEmail = new Map(members.filter((m) => m.email).map((m) => [m.email!.toLowerCase(), m]));
-        const displayPaths = buildDepartmentDisplayPaths(departments);
-        const deptByPath = new Map<string, Department>();
-        for (const dept of departments) {
-          const display = displayPaths.get(dept.id);
-          if (display) deptByPath.set(display.toLowerCase(), dept);
+    make<{ csv: string; dryRun?: boolean }>(
+      orgRoleCapabilities.importCsv,
+      async (input, context): Promise<OrgRoleCsvImportResult> => {
+        const t = await texts(context);
+        await requireAdmin(context);
+        const csvBytes = Buffer.byteLength(input.csv ?? "", "utf8");
+        if (csvBytes === 0) throw new WorkspaceError("invalid_input", t("organization.roleCsv.empty"));
+        if (csvBytes > CSV_IMPORT_MAX_BYTES) {
+          throw new WorkspaceError("invalid_input", t("organization.roleCsv.size", { limit: CSV_IMPORT_MAX_BYTES }));
+        }
+        const parsed = parseCsvTable(input.csv, (issue) => t(`organization.parse.${issue}`));
+        if ("error" in parsed) throw new WorkspaceError("invalid_input", parsed.error);
+        if (parsed.rows.length > CSV_IMPORT_MAX_ROWS) {
+          throw new WorkspaceError(
+            "invalid_input",
+            t("organization.roleCsv.rows", { rows: parsed.rows.length, limit: CSV_IMPORT_MAX_ROWS }),
+          );
         }
 
-        // Accumulate simulated holders as valid rows are accepted so intra-CSV SoD conflicts are caught too!
-        const workingHolders: OrganizationRoleHolder[] = [...existingHolders];
-        const rows: OrgRoleCsvImportRowResult[] = [];
-        let assigned = 0;
-        let unchanged = 0;
-        let errors = 0;
-        const toApply: OrganizationRoleHolder[] = [];
+        const roleCol = columnIndex(parsed.headers, ["role", "role_name", "organization_role"]);
+        const emailCol = columnIndex(parsed.headers, ["email", "user_email", "member_email"]);
+        if (roleCol === -1 || emailCol === -1) {
+          throw new WorkspaceError("invalid_input", t("organization.roleCsv.header"));
+        }
+        const deptCol = columnIndex(parsed.headers, ["department_path", "department", "org_unit", "ou"]);
+        const scopeCol = columnIndex(parsed.headers, ["scope", "inheritance"]);
+        const dryRun = input.dryRun !== false;
 
-        for (let i = 0; i < parsed.rows.length; i++) {
-          const rowNum = i + 2;
-          const cells = parsed.rows[i];
-          const rawRole = (cells[roleCol] ?? "").trim();
-          const rawEmail = (cells[emailCol] ?? "").trim();
-          const rawDept = deptCol === -1 ? "" : (cells[deptCol] ?? "").trim();
-          const rawScope = scopeCol === -1 ? "" : (cells[scopeCol] ?? "").trim().toLowerCase();
+        const timestamp = clock();
+        return repository.atomically(async (store) => {
+          const allRoles = await store.orgRoles(context.workspace);
+          const conflicts = await store.orgRoleConflicts(context.workspace);
+          const departments = await store.departments(context.workspace, { includeArchived: false });
+          const existingHolders = await store.orgRoleHolders(context.workspace);
+          const members = await store.members(context.workspace);
 
-          let scope: OrganizationRoleScope = "department_and_below";
-          if (rawScope) {
-            if ((organizationRoleScopes as readonly string[]).includes(rawScope)) {
-              scope = rawScope as OrganizationRoleScope;
+          const rolesById = new Map(allRoles.map((r) => [r.id, r]));
+          const roleByName = new Map(allRoles.map((r) => [r.name.toLowerCase(), r]));
+          const membersById = new Map(members.map((m) => [m.userId, m]));
+          const memberByEmail = new Map(members.filter((m) => m.email).map((m) => [m.email!.toLowerCase(), m]));
+          const displayPaths = buildDepartmentDisplayPaths(departments);
+          const deptByPath = new Map<string, Department>();
+          for (const dept of departments) {
+            const display = displayPaths.get(dept.id);
+            if (display) deptByPath.set(display.toLowerCase(), dept);
+          }
+
+          // Accumulate simulated holders as valid rows are accepted so intra-CSV SoD conflicts are caught too!
+          const workingHolders: OrganizationRoleHolder[] = [...existingHolders];
+          const rows: OrgRoleCsvImportRowResult[] = [];
+          let assigned = 0;
+          let unchanged = 0;
+          let errors = 0;
+          const toApply: OrganizationRoleHolder[] = [];
+
+          for (let i = 0; i < parsed.rows.length; i++) {
+            const rowNum = i + 2;
+            const cells = parsed.rows[i];
+            const rawRole = (cells[roleCol] ?? "").trim();
+            const rawEmail = (cells[emailCol] ?? "").trim();
+            const rawDept = deptCol === -1 ? "" : (cells[deptCol] ?? "").trim();
+            const rawScope = scopeCol === -1 ? "" : (cells[scopeCol] ?? "").trim().toLowerCase();
+
+            let scope: OrganizationRoleScope = "department_and_below";
+            if (rawScope) {
+              if ((organizationRoleScopes as readonly string[]).includes(rawScope)) {
+                scope = rawScope as OrganizationRoleScope;
+              } else {
+                rows.push({
+                  row: rowNum,
+                  role: rawRole,
+                  email: rawEmail,
+                  departmentPath: rawDept || "/",
+                  scope,
+                  action: "error",
+                  error: t("organization.roleCsv.scope", { scope: rawScope }),
+                });
+                errors++;
+                continue;
+              }
+            }
+
+            if (
+              isFormulaInjectionRisk(rawRole) ||
+              isFormulaInjectionRisk(rawEmail) ||
+              isFormulaInjectionRisk(rawDept)
+            ) {
+              rows.push({
+                row: rowNum,
+                role: rawRole,
+                email: rawEmail,
+                departmentPath: rawDept || "/",
+                scope,
+                action: "error",
+                error: t("organization.roleCsv.formula"),
+              });
+              errors++;
+              continue;
+            }
+
+            const role = roleByName.get(rawRole.toLowerCase());
+            if (!role) {
+              rows.push({
+                row: rowNum,
+                role: rawRole,
+                email: rawEmail,
+                departmentPath: rawDept || "/",
+                scope,
+                action: "error",
+                error: t("organization.roleCsv.role", { role: rawRole }),
+              });
+              errors++;
+              continue;
+            }
+
+            const member = memberByEmail.get(rawEmail.toLowerCase());
+            if (!member || member.state !== "active" || member.role === "guest") {
+              rows.push({
+                row: rowNum,
+                role: role.name,
+                email: rawEmail,
+                departmentPath: rawDept || "/",
+                scope,
+                action: "error",
+                error: t("organization.roleCsv.member", { email: rawEmail }),
+              });
+              errors++;
+              continue;
+            }
+
+            let departmentId: string | null = null;
+            let normalizedDisplay = "/";
+            if (rawDept && rawDept !== "/") {
+              const segments = normalizeDepartmentPathInput(rawDept);
+              if (!segments?.length) {
+                rows.push({
+                  row: rowNum,
+                  role: role.name,
+                  email: rawEmail,
+                  departmentPath: rawDept,
+                  scope,
+                  action: "error",
+                  error: t("organization.roleCsv.path", { path: rawDept }),
+                });
+                errors++;
+                continue;
+              }
+              const display = formatDepartmentPath(segments);
+              const dept = deptByPath.get(display.toLowerCase());
+              if (!dept) {
+                rows.push({
+                  row: rowNum,
+                  role: role.name,
+                  email: rawEmail,
+                  departmentPath: display,
+                  scope,
+                  action: "error",
+                  error: t("organization.roleCsv.department", { path: display }),
+                });
+                errors++;
+                continue;
+              }
+              departmentId = dept.id;
+              normalizedDisplay = display;
             } else {
-              rows.push({ row: rowNum, role: rawRole, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: t("organization.roleCsv.scope", { scope: rawScope }) });
+              scope = "department_and_below";
+            }
+
+            const existing = workingHolders.find(
+              (h) => h.roleId === role.id && h.departmentId === departmentId && h.userId === member.userId,
+            );
+            if (existing && existing.scope === scope) {
+              rows.push({
+                row: rowNum,
+                role: role.name,
+                email: member.email ?? rawEmail,
+                departmentPath: normalizedDisplay,
+                scope,
+                action: "unchanged",
+              });
+              unchanged++;
+              continue;
+            }
+
+            const candidate: OrganizationRoleHolder = {
+              id: existing?.id ?? randomUUID(),
+              workspaceId: context.workspace,
+              roleId: role.id,
+              departmentId,
+              userId: member.userId,
+              scope,
+              createdAt: existing?.createdAt ?? timestamp,
+              createdBy: existing?.createdBy ?? context.actor.id,
+              updatedAt: timestamp,
+            };
+            const sodViolation = checkCandidateHolderSod({
+              t,
+              candidate,
+              rolesById,
+              conflicts,
+              departments,
+              existingHolders: workingHolders,
+              membersById,
+              displayPaths,
+            });
+            if (sodViolation) {
+              rows.push({
+                row: rowNum,
+                role: role.name,
+                email: member.email ?? rawEmail,
+                departmentPath: normalizedDisplay,
+                scope,
+                action: "error",
+                error: sodViolation,
+              });
               errors++;
               continue;
             }
+
+            // Update working set so subsequent CSV rows see this assignment for SoD checks.
+            const idx = workingHolders.findIndex(
+              (h) => h.roleId === role.id && h.departmentId === departmentId && h.userId === member.userId,
+            );
+            if (idx >= 0) workingHolders[idx] = candidate;
+            else workingHolders.push(candidate);
+
+            toApply.push(candidate);
+            rows.push({
+              row: rowNum,
+              role: role.name,
+              email: member.email ?? rawEmail,
+              departmentPath: normalizedDisplay,
+              scope,
+              action: "assign",
+            });
+            assigned++;
           }
 
-          if (isFormulaInjectionRisk(rawRole) || isFormulaInjectionRisk(rawEmail) || isFormulaInjectionRisk(rawDept)) {
-            rows.push({ row: rowNum, role: rawRole, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: t("organization.roleCsv.formula") });
-            errors++;
-            continue;
-          }
-
-          const role = roleByName.get(rawRole.toLowerCase());
-          if (!role) {
-            rows.push({ row: rowNum, role: rawRole, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: t("organization.roleCsv.role", { role: rawRole }) });
-            errors++;
-            continue;
-          }
-
-          const member = memberByEmail.get(rawEmail.toLowerCase());
-          if (!member || member.state !== "active" || member.role === "guest") {
-            rows.push({ row: rowNum, role: role.name, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: t("organization.roleCsv.member", { email: rawEmail }) });
-            errors++;
-            continue;
-          }
-
-          let departmentId: string | null = null;
-          let normalizedDisplay = "/";
-          if (rawDept && rawDept !== "/") {
-            const segments = normalizeDepartmentPathInput(rawDept);
-            if (!segments?.length) {
-              rows.push({ row: rowNum, role: role.name, email: rawEmail, departmentPath: rawDept, scope, action: "error", error: t("organization.roleCsv.path", { path: rawDept }) });
-              errors++;
-              continue;
+          if (!dryRun && toApply.length > 0) {
+            for (const holder of toApply) {
+              const saved = await store.putOrgRoleHolder(holder);
+              await events?.publish(
+                context,
+                orgRoleEvents.holderChanged.type,
+                {
+                  action: "assigned",
+                  assignmentId: saved.id,
+                  roleId: saved.roleId,
+                  departmentId: saved.departmentId,
+                  userId: saved.userId,
+                  scope: saved.scope,
+                },
+                { subject: saved.roleId },
+              );
             }
-            const display = formatDepartmentPath(segments);
-            const dept = deptByPath.get(display.toLowerCase());
-            if (!dept) {
-              rows.push({ row: rowNum, role: role.name, email: rawEmail, departmentPath: display, scope, action: "error", error: t("organization.roleCsv.department", { path: display }) });
-              errors++;
-              continue;
-            }
-            departmentId = dept.id;
-            normalizedDisplay = display;
-          } else {
-            scope = "department_and_below";
+            noteAudit(context, {
+              service: "organization",
+              resource: { workspace: context.workspace, type: ORGANIZATION_ROLE_RESOURCE, id: context.workspace },
+            });
           }
 
-          const existing = workingHolders.find((h) => h.roleId === role.id && h.departmentId === departmentId && h.userId === member.userId);
-          if (existing && existing.scope === scope) {
-            rows.push({ row: rowNum, role: role.name, email: member.email ?? rawEmail, departmentPath: normalizedDisplay, scope, action: "unchanged" });
-            unchanged++;
-            continue;
-          }
-
-          const candidate: OrganizationRoleHolder = {
-            id: existing?.id ?? randomUUID(),
-            workspaceId: context.workspace,
-            roleId: role.id,
-            departmentId,
-            userId: member.userId,
-            scope,
-            createdAt: existing?.createdAt ?? timestamp,
-            createdBy: existing?.createdBy ?? context.actor.id,
-            updatedAt: timestamp,
-          };
-          const sodViolation = checkCandidateHolderSod({
-            t, candidate, rolesById, conflicts, departments,
-            existingHolders: workingHolders,
-            membersById,
-            displayPaths,
-          });
-          if (sodViolation) {
-            rows.push({ row: rowNum, role: role.name, email: member.email ?? rawEmail, departmentPath: normalizedDisplay, scope, action: "error", error: sodViolation });
-            errors++;
-            continue;
-          }
-
-          // Update working set so subsequent CSV rows see this assignment for SoD checks.
-          const idx = workingHolders.findIndex((h) => h.roleId === role.id && h.departmentId === departmentId && h.userId === member.userId);
-          if (idx >= 0) workingHolders[idx] = candidate;
-          else workingHolders.push(candidate);
-
-          toApply.push(candidate);
-          rows.push({ row: rowNum, role: role.name, email: member.email ?? rawEmail, departmentPath: normalizedDisplay, scope, action: "assign" });
-          assigned++;
-        }
-
-        if (!dryRun && toApply.length > 0) {
-          for (const holder of toApply) {
-            const saved = await store.putOrgRoleHolder(holder);
-            await events?.publish(context, orgRoleEvents.holderChanged.type, {
-              action: "assigned",
-              assignmentId: saved.id,
-              roleId: saved.roleId,
-              departmentId: saved.departmentId,
-              userId: saved.userId,
-              scope: saved.scope,
-            }, { subject: saved.roleId });
-          }
-          noteAudit(context, {
-            service: "organization",
-            resource: { workspace: context.workspace, type: ORGANIZATION_ROLE_RESOURCE, id: context.workspace },
-          });
-        }
-
-        return { dryRun, totalRows: parsed.rows.length, assigned, unchanged, errors, rows };
-      });
-    }),
+          return { dryRun, totalRows: parsed.rows.length, assigned, unchanged, errors, rows };
+        });
+      },
+    ),
   ];
 
   return { capabilities, port };

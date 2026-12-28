@@ -1,11 +1,11 @@
-import type { FileCapabilities } from "@open-workspace/core/access";
-import {
-  activePresentationPageId,
-  type PresentableKind,
-  type PresentationEffectiveRights,
-  type PresentationViewState,
-} from "@open-workspace/core/call-presentation";
 import type { PresentationDeckState } from "@open-workspace/client-core/editor/session";
+import type { FileCapabilities } from "@open-workspace/core/access";
+import { activePresentationPageId } from "@open-workspace/core/call-presentation";
+import type {
+  PresentableKind,
+  PresentationEffectiveRights,
+  PresentationViewState,
+} from "@open-workspace/core/call-presentation";
 
 /** Converts a 0-based spreadsheet column index into A1 column letters (0 -> "A", 25 -> "Z", 26 -> "AA"). */
 export function columnToLetters(col: number): string {
@@ -95,10 +95,21 @@ export function intersectFollowerCapabilities(
 ): FileCapabilities {
   if (!effectiveRights || effectiveRights.access === "temporary") {
     return {
-      canRead: true, canComment: false, canEdit: false, canCreateChild: false,
-      canMove: false, canTrash: false, canDelete: false,
-      canSeeAccess: false, canShare: false, canManageAccess: false,
-      canCopy: false, canDuplicate: false, canPrint: false, canDownload: false, canExport: false,
+      canRead: true,
+      canComment: false,
+      canEdit: false,
+      canCreateChild: false,
+      canMove: false,
+      canTrash: false,
+      canDelete: false,
+      canSeeAccess: false,
+      canShare: false,
+      canManageAccess: false,
+      canCopy: false,
+      canDuplicate: false,
+      canPrint: false,
+      canDownload: false,
+      canExport: false,
       canReadHistory: false,
     };
   }
@@ -124,11 +135,20 @@ export function intersectFollowerCapabilities(
 }
 
 /** Preserve recency and duplicate names within each rank. A match never selects a file automatically. */
-export function matchingFiles<T extends { name: string; kind: string }>(files: T[], query: string, kind?: PresentableKind): T[] {
-  const normalize = (text: string) => text.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]+/gu, "");
+export function matchingFiles<T extends { name: string; kind: string }>(
+  files: T[],
+  query: string,
+  kind?: PresentableKind,
+): T[] {
+  const normalize = (text: string) =>
+    text
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[\s\p{P}]+/gu, "");
   const wanted = normalize(query);
-  if (!wanted) return kind ? files.filter(file => file.kind === kind) : files;
-  const exact: T[] = [], partial: T[] = [];
+  if (!wanted) return kind ? files.filter((file) => file.kind === kind) : files;
+  const exact: T[] = [],
+    partial: T[] = [];
   for (const file of files) {
     if (kind && file.kind !== kind) continue;
     const name = normalize(file.name);

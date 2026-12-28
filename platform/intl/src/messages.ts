@@ -1,5 +1,8 @@
-import type { Formatters } from "./format.ts";
+import type * as IcuMessageformatParserModule from "@formatjs/icu-messageformat-parser";
 import type { LocaleTag } from "@open-workspace/core/localization";
+import type * as IntlMessageformatModule from "intl-messageformat";
+import type { IntlMessageFormat } from "intl-messageformat";
+import type { Formatters } from "./format.ts";
 
 /*
  * Messages (GLB-019, GLB-020). A message is ICU MessageFormat text under a stable id; its arguments, plurals and
@@ -12,7 +15,7 @@ import type { LocaleTag } from "@open-workspace/core/localization";
 
 export type MessageParams = Record<string, string | number | boolean | Date>;
 
-type Formatter = typeof import("intl-messageformat").IntlMessageFormat;
+type Formatter = typeof IntlMessageformatModule.IntlMessageFormat;
 let Format: Formatter | undefined;
 
 /** Loads the formatter. Awaited once before anything is shown; formatting is synchronous afterwards. */
@@ -24,7 +27,7 @@ export async function loadMessageRuntime() {
 const plain = (source: string) => !/[{}'<]/.test(source);
 
 const LIMIT = 2048;
-const compiled = new Map<string, import("intl-messageformat").IntlMessageFormat>();
+const compiled = new Map<string, IntlMessageFormat>();
 
 function formatter(locale: LocaleTag, source: string, display?: Formatters["messages"]) {
   if (!Format) throw new Error("Messages with arguments need the formatter: await loadMessageRuntime() first.");
@@ -39,13 +42,27 @@ function formatter(locale: LocaleTag, source: string, display?: Formatters["mess
 }
 
 /** A message in `locale` with its arguments filled in. */
-export function formatMessage(locale: LocaleTag, source: string, params?: MessageParams, display?: Formatters["messages"]): string {
+export function formatMessage(
+  locale: LocaleTag,
+  source: string,
+  params?: MessageParams,
+  display?: Formatters["messages"],
+): string {
   return plain(source) ? source : String(formatter(locale, source, display).format(params));
 }
 
 /** Opaque arguments keep their place in the translation. Only the caller decides how to render them. */
-export function formatMessageParts<T extends object>(locale: LocaleTag, source: string, params: Record<string, MessageParams[string] | T>, display?: Formatters["messages"]): (string | T)[] {
-  return plain(source) ? [source] : formatter(locale, source, display).formatToParts<T>(params).map(part => part.value);
+export function formatMessageParts<T extends object>(
+  locale: LocaleTag,
+  source: string,
+  params: Record<string, MessageParams[string] | T>,
+  display?: Formatters["messages"],
+): (string | T)[] {
+  return plain(source)
+    ? [source]
+    : formatter(locale, source, display)
+        .formatToParts<T>(params)
+        .map((part) => part.value);
 }
 
 /**
@@ -59,7 +76,7 @@ export function nounParams(noun: string) {
 /** Arguments that are forms of one value, of which a translation may use any: those of `nounParams`. */
 const interchangeable = [["noun", "lowerNoun"]];
 const form = (name: string) => interchangeable.find((names) => names.includes(name))?.[0] ?? name;
-let parser: typeof import("@formatjs/icu-messageformat-parser") | undefined;
+let parser: typeof IcuMessageformatParserModule | undefined;
 
 /** The names of the arguments a message uses, or a syntax error. */
 export async function argumentsOf(source: string): Promise<Set<string>> {
@@ -71,9 +88,13 @@ export async function argumentsOf(source: string): Promise<Set<string>> {
   const walk = (elements: Element[]) => {
     for (const element of elements) {
       if (element.type === TYPE.literal || element.type === TYPE.pound) continue;
-      if (element.type === TYPE.tag) { walk(element.children); continue; }
+      if (element.type === TYPE.tag) {
+        walk(element.children);
+        continue;
+      }
       names.add(element.value);
-      if (element.type === TYPE.plural || element.type === TYPE.select) for (const option of Object.values(element.options)) walk(option.value);
+      if (element.type === TYPE.plural || element.type === TYPE.select)
+        for (const option of Object.values(element.options)) walk(option.value);
     }
   };
   walk(parse(source, { ignoreTag: true }));
@@ -88,14 +109,20 @@ export function argumentDifference(wanted: Set<string>, got: Set<string>): strin
   const forms = (names: Set<string>) => new Set([...names].map(form));
   const missing = [...forms(wanted)].filter((name) => !forms(got).has(name));
   const extra = [...forms(got)].filter((name) => !forms(wanted).has(name));
-  return missing.length || extra.length ? [...missing.map((name) => `-${name}`), ...extra.map((name) => `+${name}`)].join(" ") : undefined;
+  return missing.length || extra.length
+    ? [...missing.map((name) => `-${name}`), ...extra.map((name) => `+${name}`)].join(" ")
+    : undefined;
 }
 
 /**
  * What is wrong with a translation of a catalog: ids it lacks or has in addition, messages that do not parse, and
  * messages whose arguments differ from the source's. A pack with any of these is refused (GLB-021).
  */
-export async function compareCatalogs(source: Record<string, string>, translation: Record<string, string>, complete = true): Promise<string[]> {
+export async function compareCatalogs(
+  source: Record<string, string>,
+  translation: Record<string, string>,
+  complete = true,
+): Promise<string[]> {
   const problems: string[] = [];
   for (const id of Object.keys(translation)) if (!(id in source)) problems.push(`${id}: not in the source catalog`);
   for (const [id, text] of Object.entries(source)) {

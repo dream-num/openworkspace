@@ -7,7 +7,8 @@ export default {
   "contacts.address": "Riadky adresy",
   "contacts.admin.allOrg": "Celá organizácia",
   "contacts.admin.ask": "Opýtať sa môjho asistenta",
-  "contacts.admin.askPrompt": "Pomôž mi usporiadať zdieľané externé kontakty. Vyžiadaj si zoznam a okruh používateľov, skontroluj duplicity a zobraz ukážku. Pred pridaním čohokoľvek počkaj na moje potvrdenie.",
+  "contacts.admin.askPrompt":
+    "Pomôž mi usporiadať zdieľané externé kontakty. Vyžiadaj si zoznam a okruh používateľov, skontroluj duplicity a zobraz ukážku. Pred pridaním čohokoľvek počkaj na moje potvrdenie.",
   "contacts.admin.contacts.external.name": "Kontakty",
   "contacts.admin.create": "Pridať externý kontakt",
   "contacts.admin.csv": "Importovať CSV",
@@ -17,15 +18,18 @@ export default {
   "contacts.admin.csvDone": "Pridané kontakty: {count}. Preskočené duplikáty: {duplicates}.",
   "contacts.admin.csvFile": "Súbor CSV",
   "contacts.admin.csvInvalid": "Skontrolujte hlavičky CSV, kontaktné údaje a veľkosť súboru a skúste to znova.",
-  "contacts.admin.csvLimit": "Vyberte súbor CSV z Kontaktov Google alebo Outlooku s najviac 500 kontaktmi a veľkosťou do 512 KiB. Pred importom potvrďte, kto kontakty uvidí.",
+  "contacts.admin.csvLimit":
+    "Vyberte súbor CSV z Kontaktov Google alebo Outlooku s najviac 500 kontaktmi a veľkosťou do 512 KiB. Pred importom potvrďte, kto kontakty uvidí.",
   "contacts.admin.csvPreview": "Ukážka importu",
-  "contacts.admin.csvSummary": "Na pridanie: {count}. Duplicitné položky na preskočenie: {duplicates}. Zobrazuje sa najviac päť záznamov.",
+  "contacts.admin.csvSummary":
+    "Na pridanie: {count}. Duplicitné položky na preskočenie: {duplicates}. Zobrazuje sa najviac päť záznamov.",
   "contacts.admin.delete": "Odstrániť externý kontakt",
   "contacts.admin.deleteConfirm": "Odstrániť zdieľaný externý kontakt „{name}“?",
   "contacts.admin.deleted": "Zdieľaný externý kontakt sa odstránil.",
   "contacts.admin.departments": "Oddelenia s prístupom (pre celú organizáciu nič nezačiarknite)",
   "contacts.admin.edit": "Upraviť externý kontakt",
-  "contacts.admin.lead": "Spravujte externé kontakty (dodávateľov, partnerov a klientov) dostupné celej organizácii v nástroji PeoplePicker a v Kontaktoch.",
+  "contacts.admin.lead":
+    "Spravujte externé kontakty (dodávateľov, partnerov a klientov) dostupné celej organizácii v nástroji PeoplePicker a v Kontaktoch.",
   "contacts.admin.moreContacts": "Načítať ďalšie kontakty",
   "contacts.admin.saved": "Zdieľaný externý kontakt sa uložil.",
   "contacts.admin.title": "Zdieľané externé kontakty",
@@ -38,7 +42,8 @@ export default {
   "contacts.cancel": "Zrušiť",
   "contacts.carddav.copied": "URL skopírovaná",
   "contacts.carddav.copy": "Kopírovať URL",
-  "contacts.carddav.lead": "Pripojte Kontakty Apple, Thunderbird alebo DAVx⁵ pre Android a synchronizujte svoje osobné kontakty.",
+  "contacts.carddav.lead":
+    "Pripojte Kontakty Apple, Thunderbird alebo DAVx⁵ pre Android a synchronizujte svoje osobné kontakty.",
   "contacts.carddav.title": "Synchronizácia CardDAV",
   "contacts.carddav.url": "URL servera CardDAV",
   "contacts.carddavSource": "CardDAV",
@@ -132,7 +137,8 @@ export default {
   "contacts.match": "Zhodné polia: {fields}",
   "contacts.merge": "Zlúčiť kontakty",
   "contacts.mergeAll": "Zlúčiť všetko",
-  "contacts.mergeConfirm": "Ponechať kontakt {name} a zlúčiť s ním kontakt {duplicate}? Údaje a zdroje oboch kontaktov sa zachovajú.",
+  "contacts.mergeConfirm":
+    "Ponechať kontakt {name} a zlúčiť s ním kontakt {duplicate}? Údaje a zdroje oboch kontaktov sa zachovajú.",
   "contacts.mergeFix.empty": "Nenašli sa žiadne duplicitné kontakty.",
   "contacts.mergeFix.merge": "Zlúčiť",
   "contacts.mergeFix.title": "Zlúčiť a opraviť",
@@ -201,5 +207,5 @@ export default {
   "contacts.undo": "Späť",
   "contacts.vcard": "Importovaná vizitka vCard",
   "contacts.video": "Video",
-  "contacts.year": "Rok (nepovinné)"
+  "contacts.year": "Rok (nepovinné)",
 };

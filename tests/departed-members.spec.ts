@@ -1,10 +1,12 @@
-import { fork, type ChildProcess } from "node:child_process";
+import { fork } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { ChatMessage, ConversationView } from "../modules/chat/contracts/index.ts";
 
 /*
@@ -134,7 +136,11 @@ for (const viewport of [
         text: "@Mochi what is the refund window?",
         mentions: [
           {
-            ref: { kind: "agent", id: "agent-ada", resource: { workspace: "default", type: "chat.conversation", id: space.id } },
+            ref: {
+              kind: "agent",
+              id: "agent-ada",
+              resource: { workspace: "default", type: "chat.conversation", id: space.id },
+            },
             start: 0,
             length: 6,
           },
@@ -143,13 +149,16 @@ for (const viewport of [
 
       // Wait until Mochi posts its reply before offboarding Ada.
       await expect
-        .poll(async () => {
-          const threadPage = await call<{ messages: ChatMessage[] }>(gracePage, "chat.message.list", {
-            conversation: space.id,
-            thread: askMsg.id,
-          });
-          return threadPage.messages.some((m) => m.text.includes("The refund window is 30 days"));
-        }, { timeout: 30_000 })
+        .poll(
+          async () => {
+            const threadPage = await call<{ messages: ChatMessage[] }>(gracePage, "chat.message.list", {
+              conversation: space.id,
+              thread: askMsg.id,
+            });
+            return threadPage.messages.some((m) => m.text.includes("The refund window is 30 days"));
+          },
+          { timeout: 30_000 },
+        )
         .toBe(true);
 
       // 4. Owner offboards Ada and verifies Ada appears in Admin › Directory › Users › Former members.
@@ -183,7 +192,9 @@ for (const viewport of [
 
       await expect(gracePage).toHaveURL(new RegExp(`#/chat/c/${dm.id}`));
       await expect(gracePage.locator('[data-testid="chat-peer-departed-badge"]')).toHaveText("Former member");
-      await expect(gracePage.locator(".ch-message").filter({ hasText: "Hey Ada, archiving Q4 docs." })).toBeVisible({ timeout: 15_000 });
+      await expect(gracePage.locator(".ch-message").filter({ hasText: "Hey Ada, archiving Q4 docs." })).toBeVisible({
+        timeout: 15_000,
+      });
       await expect(gracePage.locator(".ch-message").filter({ hasText: "Thanks Grace, all set!" })).toBeVisible();
       const readonlyBanner = gracePage.locator('[data-testid="chat-departed-readonly-banner"]');
       await expect(readonlyBanner).toBeVisible();
@@ -213,7 +224,9 @@ for (const viewport of [
       await expect(mochiAvatar).toBeVisible();
       await expect(mochiAvatar).toHaveAttribute("data-owner-kind", "person");
       await expect(mochiAvatar).toHaveAttribute("data-owner-state", "departed");
-      await expect(mochiAvatar.locator(".ow-agent-avatar-owner.ow-agent-avatar-departed img.ow-agent-avatar-img")).toBeVisible();
+      await expect(
+        mochiAvatar.locator(".ow-agent-avatar-owner.ow-agent-avatar-departed img.ow-agent-avatar-img"),
+      ).toBeVisible();
       await expect(mochiAvatar.locator('[data-testid="agent-avatar-badge"]')).toBeVisible();
 
       await mochiMsg.locator(".ch-name .pc-trigger").click();
@@ -235,11 +248,16 @@ for (const viewport of [
       await expect(toggle).not.toBeChecked();
 
       await gracePage.reload();
-      const mochiMsgNoPhoto = gracePage.locator(".ch-thread .ch-message").filter({ hasText: "The refund window is 30 days" });
+      const mochiMsgNoPhoto = gracePage
+        .locator(".ch-thread .ch-message")
+        .filter({ hasText: "The refund window is 30 days" });
       await expect(mochiMsgNoPhoto).toBeVisible({ timeout: 20_000 });
       const mochiAvatarNoPhoto = mochiMsgNoPhoto.locator('[data-testid="agent-avatar"][data-composite="true"]');
       await expect(mochiAvatarNoPhoto.locator("img.ow-agent-avatar-img")).toHaveCount(0);
-      await expect(mochiAvatarNoPhoto.locator(".ow-agent-avatar-owner.ow-agent-avatar-departed")).toHaveAttribute("data-initial", "A");
+      await expect(mochiAvatarNoPhoto.locator(".ow-agent-avatar-owner.ow-agent-avatar-departed")).toHaveAttribute(
+        "data-initial",
+        "A",
+      );
 
       await gracePage.goto(`${origin}/#/chat/c/${space.id}`);
       const adaMsgNoPhoto = gracePage.locator(".ch-message").filter({ hasText: "Release checklist is ready." });

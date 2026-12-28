@@ -52,16 +52,19 @@ export default {
   "projects.report.openDashboard": "فتح لوحة الهدف",
   "projects.report.advisor": "مستشار المشروع والتذكيرات",
   "projects.report.steps": "الخطوات التالية",
-  "projects.report.access": "تُفتح المراجع أدناه وفق أذونات الزائر الحالية في مساحة العمل. تُفتح اللقطات التاريخية المثبتة للقراءة فقط.",
+  "projects.report.access":
+    "تُفتح المراجع أدناه وفق أذونات الزائر الحالية في مساحة العمل. تُفتح اللقطات التاريخية المثبتة للقراءة فقط.",
   "projects.report.tailored": "مخصّص للفئة التالية: {audience}.",
   "projects.report.trigger": "[تم تفعيل المراقبة] {summary}",
   "projects.report.clear": "لا توجد ملاحظات مستشار معلقة أو تذكيرات مفعّلة.",
   "projects.report.monitor": "راقب التذكيرات النشطة ({count, number}) لرصد الانحرافات أو ما يستدعي مراجعة لاحقة.",
-  "projects.report.review": "راجع روابط الأدلة الموثّقة في مصادر المشروع المرفقة وشاركها مع أصحاب المصلحة حسب أذونات الوصول الحالية.",
+  "projects.report.review":
+    "راجع روابط الأدلة الموثّقة في مصادر المشروع المرفقة وشاركها مع أصحاب المصلحة حسب أذونات الوصول الحالية.",
   "projects.report.meta": "الهدف: {goal} · الحالة: {state} · المسؤول: {owner} · تاريخ الإنشاء: {date}",
   "projects.report.audience": "الجمهور المستهدف: {audience}",
   "projects.report.snapshot": "اللقطة المؤرشفة: {date}",
-  "projects.report.sourceInfo": "يرتبط كل عنصر بمصدره الرسمي في مساحة العمل أو بلقطة إصدار سابق. تُطبّق أذونات الزائر الحالية عند الفتح.",
+  "projects.report.sourceInfo":
+    "يرتبط كل عنصر بمصدره الرسمي في مساحة العمل أو بلقطة إصدار سابق. تُطبّق أذونات الزائر الحالية عند الفتح.",
   "projects.report.noBound": "لم تُرفق موارد مرتبطة أو أدلة عند إنشاء التقرير.",
   "projects.report.slideTitle": "المشروع: {goal} ({state})",
   "projects.report.owner": "المسؤول: {owner} · التاريخ: {date}",
@@ -135,5 +138,5 @@ export default {
   "projects.notify.policyUpdated": "تم تحديث السياسة: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "يسري اعتبارًا من {effectiveFrom}: {summary}",
   "projects.availability.guest": "لا يمكن للضيوف الوصول إلى مسارات عمل المشاريع في مساحة العمل.",
-  "projects.availability.service": "لا يمكن لحسابات الخدمة الوصول إلى مسارات عمل مشاريع الأعضاء."
+  "projects.availability.service": "لا يمكن لحسابات الخدمة الوصول إلى مسارات عمل مشاريع الأعضاء.",
 };

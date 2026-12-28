@@ -14,16 +14,19 @@ function header(headers: PlatformDelivery["headers"], name: string): string | un
   return Array.isArray(value) && value.length === 1 && typeof value[0] === "string" ? value[0] : false;
 }
 
-const base64url = (part: string) => /^[A-Za-z0-9_-]+$/.test(part) ? Buffer.from(part, "base64url") : undefined;
+const base64url = (part: string) => (/^[A-Za-z0-9_-]+$/.test(part) ? Buffer.from(part, "base64url") : undefined);
 
 /** The bearer token's three parts, read but not yet trusted. */
 export function bearerToken(delivery: PlatformDelivery) {
   if (!delivery?.headers || typeof delivery.headers !== "object") return undefined;
   const value = header(delivery.headers, "authorization");
-  const token = typeof value === "string" ? value.match(/^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i)?.[1] : undefined;
+  const token =
+    typeof value === "string"
+      ? value.match(/^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i)?.[1]
+      : undefined;
   if (!token) return undefined;
   const [head, body, signature] = token.split(".");
-  const decoded = [head, body].map(part => base64url(part)?.toString("utf8"));
+  const decoded = [head, body].map((part) => base64url(part)?.toString("utf8"));
   const protectedHeader = decoded[0] === undefined ? undefined : parsed(decoded[0]);
   const claims = decoded[1] === undefined ? undefined : parsed(decoded[1]);
   const signed = base64url(signature);
@@ -31,10 +34,11 @@ export function bearerToken(delivery: PlatformDelivery) {
   return { header: protectedHeader, claims, signed: head + "." + body, signature: signed };
 }
 
-const seconds = (value: unknown) => typeof value === "number" && Number.isFinite(value) ? value * 1000 : undefined;
+const seconds = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value * 1000 : undefined);
 
 /** The interaction event a delivery carries, or nothing when its body is not one. */
-export const eventOf = (delivery: PlatformDelivery) => typeof delivery?.rawBody === "string" ? parsed(delivery.rawBody) : undefined;
+export const eventOf = (delivery: PlatformDelivery) =>
+  typeof delivery?.rawBody === "string" ? parsed(delivery.rawBody) : undefined;
 
 /** When the event happened, in Unix milliseconds: its `eventTime`, a timestamp in RFC 3339. */
 export function eventTime(event: Record<string, unknown>): number | undefined {
@@ -51,26 +55,50 @@ export function eventTime(event: Record<string, unknown>): number | undefined {
  * token's life of now, a space that names its Google Workspace customer must name the installation's, and the person
  * who acted, and the message's sender, must be of the installation's Google Workspace domain.
  */
-export function validGoogleChatDelivery(delivery: PlatformDelivery, credentials: PlatformCredentials, now: number, keys?: string): boolean {
-  const project = entered(credentials, "projectNumber"), customer = entered(credentials, "customerId"), domain = entered(credentials, "domainId");
+export function validGoogleChatDelivery(
+  delivery: PlatformDelivery,
+  credentials: PlatformCredentials,
+  now: number,
+  keys?: string,
+): boolean {
+  const project = entered(credentials, "projectNumber"),
+    customer = entered(credentials, "customerId"),
+    domain = entered(credentials, "domainId");
   const published = readKeys(keys);
-  if (!project || !projectNumber.test(project) || !customer || !customerId.test(customer) || !domain || !domainId.test(domain) || !published || typeof delivery?.rawBody !== "string" || !Number.isFinite(now)) return false;
+  if (
+    !project ||
+    !projectNumber.test(project) ||
+    !customer ||
+    !customerId.test(customer) ||
+    !domain ||
+    !domainId.test(domain) ||
+    !published ||
+    typeof delivery?.rawBody !== "string" ||
+    !Number.isFinite(now)
+  )
+    return false;
   const token = bearerToken(delivery);
   if (!token) return false;
   const { header: head, claims } = token;
   // A header that names extensions the reader must understand (RFC 7515, `crit`) names none this connector does.
   if (head.alg !== "RS256" || !id(head.kid) || "crit" in head) return false;
-  const key = published.keys.find(candidate => candidate.kid === head.kid);
+  const key = published.keys.find((candidate) => candidate.kid === head.kid);
   if (!key) return false;
   let valid = false;
   try {
-    valid = verify("RSA-SHA256", Buffer.from(token.signed), createPublicKey({ key: { kty: "RSA", n: key.n, e: key.e }, format: "jwk" }), token.signature);
+    valid = verify(
+      "RSA-SHA256",
+      Buffer.from(token.signed),
+      createPublicKey({ key: { kty: "RSA", n: key.n, e: key.e }, format: "jwk" }),
+      token.signature,
+    );
   } catch {
     return false;
   }
   if (!valid) return false;
   if (claims.iss !== published.issuer || claims.aud !== project) return false;
-  const issued = seconds(claims.iat), expires = seconds(claims.exp);
+  const issued = seconds(claims.iat),
+    expires = seconds(claims.exp);
   if (issued === undefined || expires === undefined || expires >= now + maxTokenLife) return false;
   if (now < issued - clockSkew || now > expires + clockSkew) return false;
   const event = parsed(delivery.rawBody);
@@ -96,5 +124,5 @@ export function validGoogleChatDelivery(delivery: PlatformDelivery, credentials:
 /** Whether the keys hold the one the delivery's token names, so that a refusal reads them again only when not. */
 export function googleChatKeyKnown(delivery: PlatformDelivery, keys: string): boolean {
   const named = bearerToken(delivery)?.header.kid;
-  return id(named) && (readKeys(keys)?.keys.some(key => key.kid === named) ?? false);
+  return id(named) && (readKeys(keys)?.keys.some((key) => key.kid === named) ?? false);
 }

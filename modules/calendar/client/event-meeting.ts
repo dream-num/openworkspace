@@ -5,7 +5,13 @@ import type { TimeInput } from "./api";
 const clock = createTimeService();
 
 /** Both Calendar composers own the event and attach the same room when saving is retried. */
-export async function createEventMeeting(time: TimeInput, timeZone: string, title: string, recurrence: string | null | undefined, invitees: string[]) {
+export async function createEventMeeting(
+  time: TimeInput,
+  timeZone: string,
+  title: string,
+  recurrence: string | null | undefined,
+  invitees: string[],
+) {
   let start: number | undefined, end: number | undefined;
   if (time.kind === "instant") {
     start = Date.parse(time.start);
@@ -14,13 +20,19 @@ export async function createEventMeeting(time: TimeInput, timeZone: string, titl
     const policy = time.dst ?? icalendarDstPolicy;
     const from = clock.toInstant(time.start, time.timeZone, policy).instant;
     const to = clock.toInstant(time.end, time.timeZone, policy).instant;
-    if (from && to) { start = epochMilliseconds(from); end = epochMilliseconds(to); }
+    if (from && to) {
+      start = epochMilliseconds(from);
+      end = epochMilliseconds(to);
+    }
   }
   const name = title.trim().slice(0, 200);
   const { meeting } = await callCapability<{ meeting: { id: string } }>("meet.meeting.create", {
-    calendarEvent: false, timeZone,
+    calendarEvent: false,
+    timeZone,
     ...(name ? { title: name } : {}),
-    ...(start !== undefined && end !== undefined && Number.isFinite(start) && Number.isFinite(end) && end > start ? { start, end } : {}),
+    ...(start !== undefined && end !== undefined && Number.isFinite(start) && Number.isFinite(end) && end > start
+      ? { start, end }
+      : {}),
     ...(recurrence && recurrence.length <= 500 ? { recurrence } : {}),
     ...(invitees.length ? { invitees } : {}),
   });

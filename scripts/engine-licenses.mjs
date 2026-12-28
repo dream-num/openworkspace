@@ -6,22 +6,19 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const read = path => readFileSync(path, "utf8").replaceAll("\r\n", "\n");
-const key = pkg => pkg.name + "@" + pkg.version;
+const read = (path) => readFileSync(path, "utf8").replaceAll("\r\n", "\n");
+const key = (pkg) => pkg.name + "@" + pkg.version;
 const inventory = (root, workspace = "engines") => join(root, workspace, "crates.json");
 const lockfile = (root, workspace = "engines") => read(join(root, workspace, "Cargo.lock"));
-const digest = text => createHash("sha256").update(text).digest("hex");
+const digest = (text) => createHash("sha256").update(text).digest("hex");
 
 // Public crates.io releases required by services/mail for RFC 7162 CONDSTORE/QRESYNC, RFC 2971 ID,
 // RFC 2342 NAMESPACE, and RFC 5258 LIST-EXTENDED (decision 0105). Pinned by exact version and SHA-256.
-const allowedPrereleases = new Set([
-  "imap-codec@2.0.0-alpha.10",
-  "imap-types@2.0.0-alpha.8",
-]);
+const allowedPrereleases = new Set(["imap-codec@2.0.0-alpha.10", "imap-types@2.0.0-alpha.8"]);
 
 export function cargoWorkspaces(root) {
   const candidates = ["engines", "services/mail", "services/phone"];
-  return candidates.filter(dir => existsSync(join(root, dir, "Cargo.toml")) || existsSync(inventory(root, dir)));
+  return candidates.filter((dir) => existsSync(join(root, dir, "Cargo.toml")) || existsSync(inventory(root, dir)));
 }
 
 export function workspaceCrates(root, workspace = "engines") {
@@ -29,9 +26,11 @@ export function workspaceCrates(root, workspace = "engines") {
   const lock = lockfile(root, workspace);
   const { sha256, packages, texts } = JSON.parse(read(inventory(root, workspace)));
   if (digest(lock) !== sha256 || packages.length !== lock.match(/^\[\[package\]\]$/gm)?.length) {
-    throw new Error(`Rust dependencies in ${workspace} changed. Regenerate the inventory with node scripts/engine-licenses.mjs.`);
+    throw new Error(
+      `Rust dependencies in ${workspace} changed. Regenerate the inventory with node scripts/engine-licenses.mjs.`,
+    );
   }
-  return packages.map(pkg => ({ ...pkg, texts: pkg.notices.map(index => texts[index]) }));
+  return packages.map((pkg) => ({ ...pkg, texts: pkg.notices.map((index) => texts[index]) }));
 }
 
 export function engineCrates(root) {
@@ -42,7 +41,7 @@ export function engineCrates(root) {
       if (!seen.has(id)) seen.set(id, pkg);
     }
   }
-  return [...seen.values()].sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
+  return [...seen.values()].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
 }
 
 function notices(root, pkg, packages) {
@@ -59,14 +58,20 @@ function notices(root, pkg, packages) {
   }
   if (pkg.name === "r-efi") {
     const authors = read(join(path, "AUTHORS"));
-    return [authors.slice(authors.indexOf("COPYRIGHT:"), authors.indexOf("AUTHORS:")),
-      authors.slice(authors.indexOf("AUTHORS-MIT:"), authors.indexOf("AUTHORS-ASL:"))];
+    return [
+      authors.slice(authors.indexOf("COPYRIGHT:"), authors.indexOf("AUTHORS:")),
+      authors.slice(authors.indexOf("AUTHORS-MIT:"), authors.indexOf("AUTHORS-ASL:")),
+    ];
   }
-  const files = readdirSync(path).filter(name => /^(?:licen[cs]e|mit-license|notice|copying|copyright)\b/i.test(name));
-  const selected = files.filter(name => !/^license-(apache|bsd)/i.test(name) || !pkg.license.includes("MIT"));
+  const files = readdirSync(path).filter((name) =>
+    /^(?:licen[cs]e|mit-license|notice|copying|copyright)\b/i.test(name),
+  );
+  const selected = files.filter((name) => !/^license-(apache|bsd)/i.test(name) || !pkg.license.includes("MIT"));
   if (pkg.name === "tantivy") selected.push("AUTHORS");
-  if (selected.length) return selected.sort().map(name => read(join(path, name)));
-  const parent = packages.find(other => other.repository === pkg.repository && ["tantivy", "winapi"].includes(other.name));
+  if (selected.length) return selected.sort().map((name) => read(join(path, name)));
+  const parent = packages.find(
+    (other) => other.repository === pkg.repository && ["tantivy", "winapi"].includes(other.name),
+  );
   if (parent && parent !== pkg) return notices(root, parent, packages);
   // For crates without a license file, use the unmodified Apache text without the project's copyright.
   if (!/\bAND\b/i.test(pkg.license) && /\bApache-2\.0\b/.test(pkg.license)) {
@@ -77,38 +82,56 @@ function notices(root, pkg, packages) {
 
 function generate(root, workspace = "engines") {
   const lock = lockfile(root, workspace);
-  const metadata = JSON.parse(execFileSync("cargo", ["metadata", "--locked", "--format-version", "1"], {
-    cwd: join(root, workspace), encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
-  }));
-  const byId = new Map(metadata.packages.map(pkg => [pkg.id, key(pkg)]));
-  const edges = new Map(metadata.resolve.nodes.map(node => [node.id, node.dependencies.map(id => byId.get(id)).sort()]));
+  const metadata = JSON.parse(
+    execFileSync("cargo", ["metadata", "--locked", "--format-version", "1"], {
+      cwd: join(root, workspace),
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    }),
+  );
+  const byId = new Map(metadata.packages.map((pkg) => [pkg.id, key(pkg)]));
+  const edges = new Map(
+    metadata.resolve.nodes.map((node) => [node.id, node.dependencies.map((id) => byId.get(id)).sort()]),
+  );
   const checksums = new Map();
   for (const section of lock.split("[[package]]").slice(1)) {
-    const field = name => section.match(new RegExp('^' + name + ' = "([^"]+)"$', "m"))?.[1];
+    const field = (name) => section.match(new RegExp("^" + name + ' = "([^"]+)"$', "m"))?.[1];
     checksums.set(field("name") + "@" + field("version"), field("checksum"));
   }
   const texts = [];
-  const packages = metadata.packages.sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0).map(pkg => {
-    const id = key(pkg);
-    const isPrerelease = pkg.version.split("+")[0].includes("-");
-    if (!pkg.license || pkg.source && (pkg.source !== "registry+https://github.com/rust-lang/crates.io-index"
-      || !checksums.get(id) || (isPrerelease && !allowedPrereleases.has(id)))) {
-      throw new Error("Expected a licensed release from crates.io for " + id);
-    }
-    const indices = notices(root, pkg, metadata.packages).map(raw => {
-      const text = raw.trim();
-      if (!text) throw new Error("Empty notice for " + id);
-      if (!texts.includes(text)) texts.push(text);
-      return texts.indexOf(text);
+  const packages = metadata.packages
+    .sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))
+    .map((pkg) => {
+      const id = key(pkg);
+      const isPrerelease = pkg.version.split("+")[0].includes("-");
+      if (
+        !pkg.license ||
+        (pkg.source &&
+          (pkg.source !== "registry+https://github.com/rust-lang/crates.io-index" ||
+            !checksums.get(id) ||
+            (isPrerelease && !allowedPrereleases.has(id))))
+      ) {
+        throw new Error("Expected a licensed release from crates.io for " + id);
+      }
+      const indices = notices(root, pkg, metadata.packages).map((raw) => {
+        const text = raw.trim();
+        if (!text) throw new Error("Empty notice for " + id);
+        if (!texts.includes(text)) texts.push(text);
+        return texts.indexOf(text);
+      });
+      return {
+        name: pkg.name,
+        version: pkg.version,
+        license: pkg.license.replace(/\s*\/\s*/g, " OR "),
+        ...(pkg.source
+          ? { checksum: checksums.get(id) }
+          : { engine: relative(root, dirname(pkg.manifest_path)).replaceAll("\\", "/") }),
+        dependencies: edges.get(pkg.id),
+        notices: indices,
+      };
     });
-    return {
-      name: pkg.name, version: pkg.version, license: pkg.license.replace(/\s*\/\s*/g, " OR "),
-      ...(pkg.source ? { checksum: checksums.get(id) } : { engine: relative(root, dirname(pkg.manifest_path)).replaceAll("\\", "/") }),
-      dependencies: edges.get(pkg.id), notices: indices,
-    };
-  });
   // One entry per line keeps a lockfile update reviewable and shares repeated notices.
-  const rows = items => items.map(item => "    " + JSON.stringify(item)).join(",\n");
+  const rows = (items) => items.map((item) => "    " + JSON.stringify(item)).join(",\n");
   return `{\n  "sha256": "${digest(lock)}",\n  "packages": [\n${rows(packages)}\n  ],\n  "texts": [\n${rows(texts)}\n  ]\n}\n`;
 }
 
@@ -116,9 +139,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const root = fileURLToPath(new URL("..", import.meta.url));
   const check = process.argv.includes("--check");
   const wsIndex = process.argv.indexOf("--workspace");
-  const targets = wsIndex > 0 && process.argv[wsIndex + 1]
-    ? [process.argv[wsIndex + 1]]
-    : cargoWorkspaces(root);
+  const targets = wsIndex > 0 && process.argv[wsIndex + 1] ? [process.argv[wsIndex + 1]] : cargoWorkspaces(root);
   let total = 0;
   for (const workspace of targets) {
     const actual = generate(root, workspace);
@@ -135,6 +156,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.log(`Verified ${count} Cargo packages in ${workspace}.`);
   }
   if (targets.length > 1) {
-    console.log(`Verified ${total} Cargo package entries across ${targets.length} workspaces (${engineCrates(root).length} unique).`);
+    console.log(
+      `Verified ${total} Cargo package entries across ${targets.length} workspaces (${engineCrates(root).length} unique).`,
+    );
   }
 }

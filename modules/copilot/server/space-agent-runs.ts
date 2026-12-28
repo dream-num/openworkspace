@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { knowledgeAnswerUse } from "@open-workspace/core/knowledge";
 import { carryAppointment } from "@open-workspace/server-core/agent-delegations";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
@@ -32,7 +33,13 @@ export function spaceAgentRuns(deps: {
   const running = new Map<string, { delegation: string; managed: boolean; controller: AbortController }>();
   return {
     async available(workspace) {
-      const context: ExecutionContext = { workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "automation", requestId: randomUUID() };
+      const context: ExecutionContext = {
+        workspace,
+        actor: SYSTEM_ACTOR,
+        scopes: [],
+        channel: "automation",
+        requestId: randomUUID(),
+      };
       return deps.models.available(knowledgeAnswerUse, context);
     },
     async wake(context, wake, started, signal) {
@@ -43,22 +50,42 @@ export function spaceAgentRuns(deps: {
       running.set(run, { delegation: wake.delegation.id, managed: wake.reason === "managed", controller });
       // Built field by field, as every call of a run is: only the mark of this run is carried onto it.
       const call: ExecutionContext = {
-        workspace: context.workspace, ...(context.role ? { role: context.role } : {}), actor: context.actor, scopes: context.scopes, channel: "automation",
-        requestId: randomUUID(), correlationId: run, ...(context.causationId ? { causationId: context.causationId } : {}), ...(context.localization ? { localization: context.localization } : {}),
+        workspace: context.workspace,
+        ...(context.role ? { role: context.role } : {}),
+        actor: context.actor,
+        scopes: context.scopes,
+        channel: "automation",
+        requestId: randomUUID(),
+        correlationId: run,
+        ...(context.causationId ? { causationId: context.causationId } : {}),
+        ...(context.localization ? { localization: context.localization } : {}),
       };
       const resolved = deps.skills?.forRole
-        ? (await deps.skills.forRole(context.workspace, "spaceAgent", wake.space.skill).catch(() => undefined))
-          ?? (await deps.skills.forRole(context.workspace, "spaceAgent").catch(() => undefined))
+        ? ((await deps.skills.forRole(context.workspace, "spaceAgent", wake.space.skill).catch(() => undefined)) ??
+          (await deps.skills.forRole(context.workspace, "spaceAgent").catch(() => undefined)))
         : undefined;
       try {
-        await deps.registry.execute("chat.agent.answer", { conversation: wake.space.conversation, message: wake.message }, carryAppointment(context, call), controller.signal);
+        await deps.registry.execute(
+          "chat.agent.answer",
+          { conversation: wake.space.conversation, message: wake.message },
+          carryAppointment(context, call),
+          controller.signal,
+        );
         if (resolved && deps.work && context.actor.kind === "person") {
-          await deps.work.record(context, {
-            capability: "chat.agent.answer", effect: "write", outcome: "done",
-            source: { kind: "conversation", resource: { workspace: context.workspace, type: "chat.conversation", id: wake.space.conversation } },
-            chain: run, request: call.requestId,
-            skill: { id: resolved.id, name: resolved.name, source: resolved.source },
-          }).catch(() => undefined);
+          await deps.work
+            .record(context, {
+              capability: "chat.agent.answer",
+              effect: "write",
+              outcome: "done",
+              source: {
+                kind: "conversation",
+                resource: { workspace: context.workspace, type: "chat.conversation", id: wake.space.conversation },
+              },
+              chain: run,
+              request: call.requestId,
+              skill: { id: resolved.id, name: resolved.name, source: resolved.source },
+            })
+            .catch(() => undefined);
         }
       } catch (error) {
         // What fails is the run's own: the pipeline refused it, the appointment ended or the model failed. Nothing is posted.
@@ -68,7 +95,8 @@ export function spaceAgentRuns(deps: {
       }
     },
     async cancel(_workspace, delegation, only) {
-      for (const entry of running.values()) if (entry.delegation === delegation && (!only || entry.managed)) entry.controller.abort();
+      for (const entry of running.values())
+        if (entry.delegation === delegation && (!only || entry.managed)) entry.controller.abort();
     },
   };
 }

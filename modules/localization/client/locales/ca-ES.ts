@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "Segueix el fus horari d’aquest dispositiu",
   "localization.suggestion": "Aquest dispositiu suggereix {values}.",
   "localization.useSuggestion": "Utilitza els suggeriments del dispositiu",
-  "localization.locked": "{by, select, department {Ho ha bloquejat el teu departament.} group {Ho ha bloquejat una política de grup.} other {Ho ha bloquejat la teva organització.}} {reason}",
+  "localization.locked":
+    "{by, select, department {Ho ha bloquejat el teu departament.} group {Ho ha bloquejat una política de grup.} other {Ho ha bloquejat la teva organització.}} {reason}",
   "localization.inherit": "Utilitza el valor per defecte de l’organització",
   "localization.source.default": "Heretat del producte",
   "localization.source.language": "Segons l’idioma de la interfície",
@@ -27,13 +28,17 @@ export default {
   "localization.save": "Desa",
   "localization.saved": "S’han desat les preferències.",
   "localization.loading": "S’està carregant la configuració d’idioma i regió.",
-  "localization.conflict": "La configuració ha canviat des que has obert la pàgina. Torna a carregar-la abans de desar-la.",
+  "localization.conflict":
+    "La configuració ha canviat des que has obert la pàgina. Torna a carregar-la abans de desar-la.",
   "localization.reload": "Torna a carregar la configuració",
   "localization.packs.title": "Paquets d’idiomes",
-  "localization.packs.lead": "Els membres veuen els textos de la teva organització amb preferència als de la versió. Canvia alguns textos, com ara noms de productes, o aporta un idioma sencer si el desplegament gestiona els paquets.",
+  "localization.packs.lead":
+    "Els membres veuen els textos de la teva organització amb preferència als de la versió. Canvia alguns textos, com ara noms de productes, o aporta un idioma sencer si el desplegament gestiona els paquets.",
   "localization.packs.loading": "S’estan carregant els paquets d’idiomes.",
-  "localization.packs.mode.bundled": "Amb els paquets inclosos, la vostra organització pot editar les traduccions dels idiomes revisats.",
-  "localization.packs.mode.managed": "Amb els paquets gestionats, la vostra organització també pot publicar traduccions dels idiomes pendents de revisió.",
+  "localization.packs.mode.bundled":
+    "Amb els paquets inclosos, la vostra organització pot editar les traduccions dels idiomes revisats.",
+  "localization.packs.mode.managed":
+    "Amb els paquets gestionats, la vostra organització també pot publicar traduccions dels idiomes pendents de revisió.",
   "localization.packs.languages": "Idiomes de la interfície",
   "localization.packs.language": "Idioma",
   "localization.packs.release": "A la versió",
@@ -41,16 +46,19 @@ export default {
   "localization.packs.state.complete": "Complet",
   "localization.packs.state.partial": "Pendent de revisió",
   "localization.packs.state.fallback": "Sense traduir",
-  "localization.packs.version": "Versió {version} · {entries, plural, one {# text} other {# textos}}, revisats: {reviewed}",
+  "localization.packs.version":
+    "Versió {version} · {entries, plural, one {# text} other {# textos}}, revisats: {reviewed}",
   "localization.packs.none": "Cap",
   "localization.packs.manage": "Gestiona",
   "localization.packs.open": "Gestiona el paquet de {language}",
   "localization.packs.needsManaged": "Calen paquets d’idiomes gestionats",
-  "localization.packs.languageLead": "Els membres que utilitzen aquest idioma veuen preferentment els textos publicats aquí. Cada traducció conserva l’original anglès. Si canvia en una versió, la traducció s’oculta fins que s’actualitzi.",
+  "localization.packs.languageLead":
+    "Els membres que utilitzen aquest idioma veuen preferentment els textos publicats aquí. Cada traducció conserva l’original anglès. Si canvia en una versió, la traducció s’oculta fins que s’actualitzi.",
   "localization.packs.coverage": "Cobertura",
   "localization.packs.current": "Versió {version}, publicada el {when}",
   "localization.packs.notPublished": "La teva organització no ha publicat cap paquet per a aquest idioma.",
-  "localization.packs.counts": "Missatges traduïts per a aquesta versió: {translated} de {total}, revisats: {reviewed}, obsolets: {stale}",
+  "localization.packs.counts":
+    "Missatges traduïts per a aquesta versió: {translated} de {total}, revisats: {reviewed}, obsolets: {stale}",
   "localization.packs.texts": "Textos",
   "localization.packs.messageId": "ID del missatge",
   "localization.packs.text": "Text",
@@ -70,8 +78,10 @@ export default {
   "localization.packs.glossary": "ID del glossari (opcional)",
   "localization.packs.check": "Comprova",
   "localization.packs.publish": "Publica",
-  "localization.packs.valid": "A punt per publicar: {entries, plural, one {# text} other {# textos}}, revisats: {reviewed}.",
-  "localization.packs.invalid": "{count, plural, one {# problema impedeix} other {# problemes impedeixen}} publicar el paquet.",
+  "localization.packs.valid":
+    "A punt per publicar: {entries, plural, one {# text} other {# textos}}, revisats: {reviewed}.",
+  "localization.packs.invalid":
+    "{count, plural, one {# problema impedeix} other {# problemes impedeixen}} publicar el paquet.",
   "localization.packs.finding.locale": "Aquesta llengua de la interfície no és compatible.",
   "localization.packs.finding.mode": "Cal el mode gestionat per publicar aquest paquet.",
   "localization.packs.finding.id": "L’ID del missatge no és vàlid. Utilitzeu un nom com ara drive.moveToTrash.",
@@ -98,8 +108,10 @@ export default {
   "localization.packs.restore": "Torna a publicar",
   "localization.packs.restoreVersion": "Torna a publicar la versió {version}",
   "localization.learning.title": "Avís sobre les dades d’aprenentatge de la IA",
-  "localization.learning.contentOn": "El teu departament té activada la recollida de contingut en aquestes aplicacions: {apps}.",
-  "localization.learning.contentOff": "El teu departament té desactivada la recollida de contingut. Si no t’hi oposes, només es recullen dades sobre l’estructura dels fluxos de treball.",
+  "localization.learning.contentOn":
+    "El teu departament té activada la recollida de contingut en aquestes aplicacions: {apps}.",
+  "localization.learning.contentOff":
+    "El teu departament té desactivada la recollida de contingut. Si no t’hi oposes, només es recullen dades sobre l’estructura dels fluxos de treball.",
   "localization.learning.optOutContent": "Rebutja la recollida de contingut per entrenar models",
   "localization.learning.optOutStructure": "Rebutja també la recollida de l’estructura dels fluxos",
   "localization.learning.requestErasure": "Esborra les meves dades d’aprenentatge",
@@ -112,5 +124,5 @@ export default {
   "localization.startPage.useOrganization": "Utilitza la pàgina d’inici de la meva organització",
   "localization.startPage.saved": "S’ha desat la preferència de pàgina d’inici.",
   "localization.app.settings.name": "Configuració",
-  "localization.admin.localization.packs.name": "Paquets d’idiomes"
+  "localization.admin.localization.packs.name": "Paquets d’idiomes",
 };

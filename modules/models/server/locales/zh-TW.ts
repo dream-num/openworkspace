@@ -8,13 +8,16 @@ export default {
   "models.connect.noAnswer": "{model} 傳回空白回覆。未儲存任何資料。請改用其他服務供應商，或手動新增連線。",
   "models.feature.allOff": "已停用 {name} 的所有用途。",
   "models.feature.changed": "推薦內容已變更。請重新檢閱可用的 AI 功能。",
-  "models.feature.noModel": "尚未為「{name}」選擇可用的模型。管理員可在「管理控制台 › 應用程式 › AI 模型與政策 › 功能」中選擇。",
+  "models.feature.noModel":
+    "尚未為「{name}」選擇可用的模型。管理員可在「管理控制台 › 應用程式 › AI 模型與政策 › 功能」中選擇。",
   "models.feature.off": "貴組織已停用「{name}」。管理員可以在「管理控制台 › 應用程式 › AI 模型與政策 › 功能」中啟用。",
   "models.feature.queues": "此伺服器未執行佇列（WORKSPACE_WORKER 已關閉），而模型必須透過佇列呼叫。",
   "models.feature.withheld": "此部署未提供「{name}」。部署管理員可從 {setting} 移除 {id} 來提供此功能。",
-  "models.learning.erasure.notify.body": "一位參與者要求刪除學習資料，涉及 {count, number} 個已匯出的版本（{releases}）。後續版本將排除這位參與者的資料，已訓練的外部模型則須重新訓練。",
+  "models.learning.erasure.notify.body":
+    "一位參與者要求刪除學習資料，涉及 {count, number} 個已匯出的版本（{releases}）。後續版本將排除這位參與者的資料，已訓練的外部模型則須重新訓練。",
   "models.learning.erasure.notify.title": "刪除學習資料會影響已匯出的資料集版本",
-  "models.learning.proposal.flow.body": "已連續 {count, number} 週在{weekday}執行「{label}」。前往「我的學習資料」審核並接受建議，即可建立排程流程草稿。",
+  "models.learning.proposal.flow.body":
+    "已連續 {count, number} 週在{weekday}執行「{label}」。前往「我的學習資料」審核並接受建議，即可建立排程流程草稿。",
   "models.learning.proposal.flow.friday": "星期五",
   "models.learning.proposal.flow.monday": "星期一",
   "models.learning.proposal.flow.saturday": "星期六",
@@ -27,7 +30,8 @@ export default {
   "models.member.failed": "無法驗證或連上個人模型。請檢查金鑰與模型。",
   "models.provider.degraded.body": "用途 {use} 的模型供應商暫時無法使用。例行規則會繼續執行，不使用 AI 模型。",
   "models.provider.degraded.title": "AI 模型暫時無法使用，已切換為僅執行規則",
-  "models.release.guardrail.breach.body": "流程或注意力指標超出安全門檻，已一次撤回部門部署。請查看 AI 發布記錄以瞭解詳情。",
+  "models.release.guardrail.breach.body":
+    "流程或注意力指標超出安全門檻，已一次撤回部門部署。請查看 AI 發布記錄以瞭解詳情。",
   "models.release.guardrail.breach.title": "P0：AI 版本 {release} 已自動復原至先前版本",
   "models.refusal.choice": "你已無法選擇「{model}」。請選擇其他模型。",
   "models.refusal.evaluateFirst": "請先評估此模型，再將其推廣使用。",
@@ -36,7 +40,9 @@ export default {
   "models.learning.erasure.open": "開啟學習資料",
   "models.release.open": "開啟 AI 版本",
   "models.provider.open": "開啟 AI 連線",
-  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {首次通過率} overdueShare {逾期比例} discardRate {捨棄率} cardConfirmRate {卡片確認率} escalationRate {P0 升級率} detailOpenRate {詳細資料開啟率} badFeedbackRate {「不佳」評價比例} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number, ::percent .#}（限值 {limit, number, ::percent .#}）",
-  "models.release.guardrail.breach.number": "{measure, select, cycleTime {週期時間（分鐘）} costPerCase {每個案例的費用（美元）} satisfaction {滿意度分數} throughput {每人每週案例數} p0Alerts {每人每日 P0 警示數} timeToDecision {決策時間（分鐘）} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number}（限值 {limit, number}）",
+  "models.release.guardrail.breach.share":
+    "{measure, select, firstPassYield {首次通過率} overdueShare {逾期比例} discardRate {捨棄率} cardConfirmRate {卡片確認率} escalationRate {P0 升級率} detailOpenRate {詳細資料開啟率} badFeedbackRate {「不佳」評價比例} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number, ::percent .#}（限值 {limit, number, ::percent .#}）",
+  "models.release.guardrail.breach.number":
+    "{measure, select, cycleTime {週期時間（分鐘）} costPerCase {每個案例的費用（美元）} satisfaction {滿意度分數} throughput {每人每週案例數} p0Alerts {每人每日 P0 警示數} timeToDecision {決策時間（分鐘）} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number}（限值 {limit, number}）",
   "models.refusal.replayBudget": "此次重播約需 {cost}，本月的重播預算還剩 {left}。管理員可以提高預算。",
 };

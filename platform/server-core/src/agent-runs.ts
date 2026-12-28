@@ -11,15 +11,16 @@ export type AgentRunRequest = {
   /** The mention task this request belongs to. */
   task: string;
   prompt: string;
-} & (
+} &
   /** A connector mention limits outside tools to the named operations on that connector. */
-  | { connector: string; operations: readonly string[]; tools?: never }
-  /** A mention of the workspace bot in an outside chat uses the person's own agent tools under that person's rules.
-   * `confirmChanges` where the platform's statement of who spoke does not cover the message: every call that writes,
-   * sends or deletes then waits for its person's own yes, whatever their rules allow (requirements-agent-permissions
-   * 13.1). A rule that forbids still forbids. */
-  | { tools: "own"; connector?: never; operations?: never; confirmChanges?: true }
-);
+  (
+    | { connector: string; operations: readonly string[]; tools?: never }
+    /** A mention of the workspace bot in an outside chat uses the person's own agent tools under that person's rules.
+     * `confirmChanges` where the platform's statement of who spoke does not cover the message: every call that writes,
+     * sends or deletes then waits for its person's own yes, whatever their rules allow (requirements-agent-permissions
+     * 13.1). A rule that forbids still forbids. */
+    | { tools: "own"; connector?: never; operations?: never; confirmChanges?: true }
+  );
 
 export type AgentRunUpdate =
   | { state: Exclude<ChatTaskState, "waiting_for_input" | "completed" | "failed"> }
@@ -38,12 +39,20 @@ export interface AgentRuns {
    * Run as the person in context, reporting progress and the final answer to the originating task.
    * Return `no_model` before starting if no model is configured. A mentioned tool uses this answer to report the missing model.
    */
-  start(request: AgentRunRequest, context: ExecutionContext, report: (update: AgentRunUpdate) => Promise<void>, signal?: AbortSignal): Promise<void | { reason: AgentRunStartReason }>;
+  start(
+    request: AgentRunRequest,
+    context: ExecutionContext,
+    report: (update: AgentRunUpdate) => Promise<void>,
+    signal?: AbortSignal,
+  ): Promise<void | { reason: AgentRunStartReason }>;
   /** Settle a pending write approval as its requesting person. A stale ask is a conflict. Absent where runs take no approvals. */
   answer?(decision: { task: string; ask: string; allow: boolean }, context: ExecutionContext): Promise<void>;
 }
 
-export const AGENT_RUNS = token<AgentRuns>("workspace.agent-runs", "run a person's Workspace Agent with its own tools or one connector's allowed operations");
+export const AGENT_RUNS = token<AgentRuns>(
+  "workspace.agent-runs",
+  "run a person's Workspace Agent with its own tools or one connector's allowed operations",
+);
 
 /** The owner explicitly hands a confirmed to-do to their personal agent for a private editable draft. */
 export interface PersonalTodoAgent {
@@ -52,12 +61,30 @@ export interface PersonalTodoAgent {
   /** A current, authorized personal agent for a task-planning suggestion the employee explicitly accepts. */
   forTaskRules?(context: ExecutionContext): Promise<ExecutionContext>;
   /** Links the editable delivery and its run in the employee's existing private agent activity. */
-  delivered(context: ExecutionContext, delivery: { item: string; run: string; attempt: string; file: string; title: string }): Promise<void>;
-  draft(context: ExecutionContext, task: {
-    item: string; title: string; notes?: string; due?: string; instruction?: string; feedback?: string; previous?: string;
-  }, signal: AbortSignal, started: (run: string) => Promise<void>): Promise<{ run: string; text: string }>;
+  delivered(
+    context: ExecutionContext,
+    delivery: { item: string; run: string; attempt: string; file: string; title: string },
+  ): Promise<void>;
+  draft(
+    context: ExecutionContext,
+    task: {
+      item: string;
+      title: string;
+      notes?: string;
+      due?: string;
+      instruction?: string;
+      feedback?: string;
+      previous?: string;
+    },
+    signal: AbortSignal,
+    started: (run: string) => Promise<void>,
+  ): Promise<{ run: string; text: string }>;
 }
-export const PERSONAL_TODO_AGENT = token<PersonalTodoAgent>("copilot.todo-agent", "a private draft by the employee's Workspace Agent", "on-use");
+export const PERSONAL_TODO_AGENT = token<PersonalTodoAgent>(
+  "copilot.todo-agent",
+  "a private draft by the employee's Workspace Agent",
+  "on-use",
+);
 
 /** Employee-owned Tasks rules evaluated by the person's existing scheduled agent. */
 export interface PersonalTaskRules {
@@ -65,7 +92,11 @@ export interface PersonalTaskRules {
   enabled(context: ExecutionContext): Promise<boolean>;
   run(context: ExecutionContext, acting: ExecutionContext): Promise<void>;
 }
-export const PERSONAL_TASK_RULES = token<PersonalTaskRules>("todos.personal-rules", "employee-owned task planning and confirmation", "on-use");
+export const PERSONAL_TASK_RULES = token<PersonalTaskRules>(
+  "todos.personal-rules",
+  "employee-owned task planning and confirmation",
+  "on-use",
+);
 
 /**
  * Start a person's own agent for what they asked themselves, from inside the task of the app that carried the asking:
@@ -76,15 +107,27 @@ export const PERSONAL_TASK_RULES = token<PersonalTaskRules>("todos.personal-rule
  * task's admitted reach, kept under symbols, is not passed on. It is refused outside an app's delegated task, and for
  * anyone but that task's person in its organization.
  */
-export function startOwnRun(runs: AgentRuns, request: AgentRunRequest & { tools: "own" }, context: ExecutionContext,
-  report: (update: AgentRunUpdate) => Promise<void>, signal?: AbortSignal): Promise<void | { reason: AgentRunStartReason }> {
+export function startOwnRun(
+  runs: AgentRuns,
+  request: AgentRunRequest & { tools: "own" },
+  context: ExecutionContext,
+  report: (update: AgentRunUpdate) => Promise<void>,
+  signal?: AbortSignal,
+): Promise<void | { reason: AgentRunStartReason }> {
   if (context.actor.kind !== "person" || agentCall(context)) {
     return Promise.reject(new WorkspaceError("forbidden", "Only a person's own context starts their own agent."));
   }
   // Only from inside the app's task that carried this person's asking, and for that person alone.
   const task = taskPrincipal.getStore();
-  if (!task?.delegation || task.workspace !== context.workspace || task.actor.id !== context.actor.id || task.actor.kind !== context.actor.kind) {
-    return Promise.reject(new WorkspaceError("forbidden", "A person's own run starts only from the app's task that carried their asking."));
+  if (
+    !task?.delegation ||
+    task.workspace !== context.workspace ||
+    task.actor.id !== context.actor.id ||
+    task.actor.kind !== context.actor.kind
+  ) {
+    return Promise.reject(
+      new WorkspaceError("forbidden", "A person's own run starts only from the app's task that carried their asking."),
+    );
   }
   const inTask = AsyncResource.bind(report);
   // The named fields alone: what a queue admitted the app's task with is kept under symbols, and stays with that task.

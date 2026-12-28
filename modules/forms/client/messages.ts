@@ -114,7 +114,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "Form header",
   "forms.header.hint": "This image appears above the title and in form thumbnails.",
-  "forms.header.external": "This header uses an external image. Choose More options → From URL to copy it into thumbnails.",
+  "forms.header.external":
+    "This header uses an external image. Choose More options → From URL to copy it into thumbnails.",
   "forms.header.crop": "The form saves the whole image. Adjust the framing here or change it later.",
   "forms.header.respondent": "On the form",
   "forms.header.thumbnail": "Thumbnail",
@@ -230,10 +231,12 @@ export default {
   "forms.publish.manageCollaborators": "Manage editors & viewers",
   "forms.publish.prefillFailed": "Could not create the prefilled link.",
   "forms.publish.prefillHeading": "Prefilled link",
-  "forms.publish.publicPolicyDisabledHint": "Public links are disabled by organization policy. An administrator can enable them in Admin › Apps › Forms.",
+  "forms.publish.publicPolicyDisabledHint":
+    "Public links are disabled by organization policy. An administrator can enable them in Admin › Apps › Forms.",
   "forms.publish.publishButton": "Publish form",
   "forms.publish.publishedNotice": "Form published.",
-  "forms.publish.signInRequiredWarning": "Current form settings or file upload questions require sign-in; public access will be refused.",
+  "forms.publish.signInRequiredWarning":
+    "Current form settings or file upload questions require sign-in; public access will be refused.",
   "forms.publish.targetIdsLabel": "Target IDs (comma-separated)",
   "forms.publish.title": "Publish & share",
   "forms.qtype.checkboxGrid": "Checkbox grid",
@@ -269,7 +272,8 @@ export default {
   "forms.responses.acceptingLabel": "Accepting responses",
   "forms.responses.acceptingOff": "Responses paused.",
   "forms.responses.acceptingOn": "Accepting responses.",
-  "forms.responses.aiNeedsText": "Add a short answer or paragraph question and collect a written response to summarize.",
+  "forms.responses.aiNeedsText":
+    "Add a short answer or paragraph question and collect a written response to summarize.",
   "forms.responses.aiSummarize": "Summarize with AI",
   "forms.responses.aiSummaryHeading": "AI response summary",
   "forms.responses.anonymousRespondent": "Anonymous respondent",
@@ -290,14 +294,16 @@ export default {
   "forms.responses.recordLocked": "Record locked",
   "forms.responses.recordLockedDeleteHint": "Locked responses cannot be deleted.",
   "forms.responses.sheetLinked": "Linked spreadsheet synced with {count} responses.",
-  "forms.responses.smartTableOneWayHint": "New submissions sync automatically to the bound smart table. Edits made directly in the smart table do not alter the original submission log here.",
+  "forms.responses.smartTableOneWayHint":
+    "New submissions sync automatically to the bound smart table. Edits made directly in the smart table do not alter the original submission log here.",
   "forms.responses.statAvg": "Avg: {value}",
   "forms.responses.statMax": "Max: {value}",
   "forms.responses.statMin": "Min: {value}",
   "forms.responses.tabIndividual": "Individual",
   "forms.responses.tabQuestion": "Question",
   "forms.responses.tabSummary": "Summary",
-  "forms.runner.anonymousBanner": "Anonymous internal form: your identity is verified for one response per person and never shown to response readers.",
+  "forms.runner.anonymousBanner":
+    "Anonymous internal form: your identity is verified for one response per person and never shown to response readers.",
   "forms.runner.challengeAnswerLabel": "Verification answer",
   "forms.runner.challengeFailed": "Could not load the verification question.",
   "forms.runner.challengeHeading": "Quick verification required",

@@ -16,7 +16,8 @@ export interface Frame {
 
 function header(bytes: Uint8Array): [string, string] {
   const reader = protobuf.Reader.create(bytes);
-  let key = "", value = "";
+  let key = "",
+    value = "";
   while (reader.pos < reader.len) {
     const tag = reader.uint32();
     if (tag === 10) key = reader.string();
@@ -32,25 +33,52 @@ export function decodeFrame(data: Uint8Array): Frame {
   while (reader.pos < reader.len) {
     const tag = reader.uint32();
     switch (tag) {
-      case 8: frame.seq = reader.uint64().toString(); break;
-      case 16: frame.log = reader.uint64().toString(); break;
-      case 24: frame.service = reader.int32(); break;
-      case 32: frame.method = reader.int32(); break;
-      case 42: frame.headers.push(header(reader.bytes())); break;
-      case 50: frame.encoding = reader.string(); break;
-      case 58: frame.type = reader.string(); break;
-      case 66: frame.payload = reader.bytes(); break;
-      case 74: frame.trace = reader.string(); break;
-      default: reader.skipType(tag & 7);
+      case 8:
+        frame.seq = reader.uint64().toString();
+        break;
+      case 16:
+        frame.log = reader.uint64().toString();
+        break;
+      case 24:
+        frame.service = reader.int32();
+        break;
+      case 32:
+        frame.method = reader.int32();
+        break;
+      case 42:
+        frame.headers.push(header(reader.bytes()));
+        break;
+      case 50:
+        frame.encoding = reader.string();
+        break;
+      case 58:
+        frame.type = reader.string();
+        break;
+      case 66:
+        frame.payload = reader.bytes();
+        break;
+      case 74:
+        frame.trace = reader.string();
+        break;
+      default:
+        reader.skipType(tag & 7);
     }
   }
   return frame;
 }
 
 export function encodeFrame(frame: Frame): Uint8Array {
-  const writer = protobuf.Writer.create().uint32(8).uint64(frame.seq).uint32(16).uint64(frame.log)
-    .uint32(24).int32(frame.service).uint32(32).int32(frame.method);
-  for (const [key, value] of frame.headers) writer.uint32(42).fork().uint32(10).string(key).uint32(18).string(value).ldelim();
+  const writer = protobuf.Writer.create()
+    .uint32(8)
+    .uint64(frame.seq)
+    .uint32(16)
+    .uint64(frame.log)
+    .uint32(24)
+    .int32(frame.service)
+    .uint32(32)
+    .int32(frame.method);
+  for (const [key, value] of frame.headers)
+    writer.uint32(42).fork().uint32(10).string(key).uint32(18).string(value).ldelim();
   if (frame.encoding !== undefined) writer.uint32(50).string(frame.encoding);
   if (frame.type !== undefined) writer.uint32(58).string(frame.type);
   if (frame.payload) writer.uint32(66).bytes(frame.payload);

@@ -6,9 +6,11 @@ import type {
   StoredPolicyUserView,
   StoredWorkspacePolicy,
 } from "@open-workspace/projects-server/policy-repository";
-import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP84-Lite: Policies in Force Lite (DEC-BP-080 to 083, DEC-BP-AT-26 to 29; reserved migrations 820–821).
@@ -109,11 +111,7 @@ export const projectPoliciesMigrations: Migration[] = [
   },
 ];
 
-export const projectPoliciesTables = [
-  "workspace_policies",
-  "decision_policy_pins",
-  "policy_user_views",
-] as const;
+export const projectPoliciesTables = ["workspace_policies", "decision_policy_pins", "policy_user_views"] as const;
 
 interface PolicyRow {
   id: string;
@@ -360,9 +358,7 @@ export function sqliteProjectPolicies(database: SqliteDatabase): ProjectPolicies
         ELSE policy_user_views.last_seen_version
       END,
       last_seen_at = excluded.last_seen_at`);
-  const getView = sql(
-    "SELECT * FROM policy_user_views WHERE workspace_id = ? AND policy_slug = ? AND user_id = ?",
-  );
+  const getView = sql("SELECT * FROM policy_user_views WHERE workspace_id = ? AND policy_slug = ? AND user_id = ?");
   const listViews = sql(
     "SELECT * FROM policy_user_views WHERE workspace_id = ? AND user_id = ? ORDER BY last_seen_at DESC",
   );
@@ -410,16 +406,18 @@ export function sqliteProjectPolicies(database: SqliteDatabase): ProjectPolicies
         }
       }
       if (filter.asOfMs !== undefined) {
-        where.push("effective_from IS NOT NULL", "effective_from <= ?", "(effective_until IS NULL OR effective_until > ?)");
+        where.push(
+          "effective_from IS NOT NULL",
+          "effective_from <= ?",
+          "(effective_until IS NULL OR effective_until > ?)",
+        );
         params.push(filter.asOfMs, filter.asOfMs);
       }
       if (filter.afterId !== undefined) {
         where.push("id > ?");
         params.push(filter.afterId);
       }
-      const orderBy = filter.afterId !== undefined
-        ? "id ASC"
-        : "slug ASC, version_number DESC, created_at DESC";
+      const orderBy = filter.afterId !== undefined ? "id ASC" : "slug ASC, version_number DESC, created_at DESC";
       let query = `SELECT * FROM workspace_policies WHERE ${where.join(" AND ")} ORDER BY ${orderBy}`;
       if (filter.limit !== undefined) {
         query += " LIMIT ?";
@@ -554,14 +552,19 @@ export function postgresProjectPolicies(database: PostgresDatabase): ProjectPoli
       if (filter.asOfMs !== undefined) {
         const p1 = next(filter.asOfMs);
         const p2 = next(filter.asOfMs);
-        where.push("effective_from IS NOT NULL", `effective_from <= ${p1}`, `(effective_until IS NULL OR effective_until > ${p2})`);
+        where.push(
+          "effective_from IS NOT NULL",
+          `effective_from <= ${p1}`,
+          `(effective_until IS NULL OR effective_until > ${p2})`,
+        );
       }
       if (filter.afterId !== undefined) {
         where.push(`id COLLATE "C" > ${next(filter.afterId)}`);
       }
-      const orderBy = filter.afterId !== undefined
-        ? 'id COLLATE "C" ASC'
-        : 'slug COLLATE "C" ASC, version_number DESC, created_at DESC';
+      const orderBy =
+        filter.afterId !== undefined
+          ? 'id COLLATE "C" ASC'
+          : 'slug COLLATE "C" ASC, version_number DESC, created_at DESC';
       let query = `SELECT * FROM workspace_policies WHERE ${where.join(" AND ")} ORDER BY ${orderBy}`;
       if (filter.limit !== undefined) {
         query += ` LIMIT ${next(Math.max(1, filter.limit))}`;

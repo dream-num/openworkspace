@@ -34,11 +34,14 @@ export default {
   "calendar.desk.skip": "Tidak hadir",
   "calendar.desk.span": "{hours, plural, =0 {} other {# jam}}{minutes, plural, =0 {} other { # mnt}}",
   "calendar.desk.underWay": "Sekarang, sisa {left} mnt",
-  "calendar.widget.agenda.description": "Tanggal hari ini dan sisa acaranya, acara berikutnya beserta waktu menuju mulainya, atau hari-hari mendatang.",
+  "calendar.widget.agenda.description":
+    "Tanggal hari ini dan sisa acaranya, acara berikutnya beserta waktu menuju mulainya, atau hari-hari mendatang.",
   "calendar.widget.agenda.label": "Kalender",
-  "calendar.widget.focus.description": "Berapa banyak waktu tanpa gangguan yang tersisa hari ini, dan satu tekan untuk menjaganya tetap kosong.",
+  "calendar.widget.focus.description":
+    "Berapa banyak waktu tanpa gangguan yang tersisa hari ini, dan satu tekan untuk menjaganya tetap kosong.",
   "calendar.widget.focus.label": "Waktu fokus",
-  "calendar.widget.tasks.description": "Tugas yang perlu dikerjakan sekarang, hari ini, dan hari-hari berikutnya, dengan tanda centang, tanggal baru, atau judul yang lebih baik langsung di tempatnya.",
+  "calendar.widget.tasks.description":
+    "Tugas yang perlu dikerjakan sekarang, hari ini, dan hari-hari berikutnya, dengan tanda centang, tanggal baru, atau judul yang lebih baik langsung di tempatnya.",
   "calendar.widget.tasks.label": "Tugas",
   "calendar.addDescription": "Tambahkan deskripsi",
   "calendar.addGuests": "Tambahkan tamu",
@@ -79,7 +82,8 @@ export default {
   "calendar.admin.resourceKind": "Jenis",
   "calendar.admin.resourceName": "Nama",
   "calendar.admin.resourceNamePlaceholder": "Ruang rapat A",
-  "calendar.admin.resourcesSubtitle": "Siapkan gedung, ruang rapat, dan peralatan yang dapat dipesan agar pemesanan otomatis tidak bentrok.",
+  "calendar.admin.resourcesSubtitle":
+    "Siapkan gedung, ruang rapat, dan peralatan yang dapat dipesan agar pemesanan otomatis tidak bentrok.",
   "calendar.admin.resourcesTitle": "Fasilitas kalender",
   "calendar.admin.roomsAndEquipment": "Ruangan dan peralatan",
   "calendar.agent.attendingLabel": "Agen akan hadir",
@@ -88,7 +92,8 @@ export default {
   "calendar.agent.hostDisabled": "Penyelenggara menonaktifkan kehadiran agen dalam rapat ini.",
   "calendar.agent.saved": "Disimpan. Agen Anda akan hadir dan mengirimkan catatan pribadi kepada Anda.",
   "calendar.agent.saveUpdate": "Simpan laporan",
-  "calendar.agent.updateHint": "Jika diberi kesempatan berbicara, agen hanya membacakan laporan ini. Agen tidak pernah memberikan suara atau membuat komitmen dan akan mengirimkan catatan pribadi kepada Anda.",
+  "calendar.agent.updateHint":
+    "Jika diberi kesempatan berbicara, agen hanya membacakan laporan ini. Agen tidak pernah memberikan suara atau membuat komitmen dan akan mengirimkan catatan pribadi kepada Anda.",
   "calendar.agent.updateLabel": "Laporan yang disiapkan (opsional)",
   "calendar.agent.updatePlaceholder": "Tulis laporan singkat untuk dibacakan agen Anda jika diminta…",
   "calendar.ai.findSlots": "Cari waktu terbaik",
@@ -110,7 +115,8 @@ export default {
   "calendar.app.tasks.name": "Tugas",
   "calendar.applied.earlier": "Waktu mulai terjadi dua kali saat jam dimundurkan. Waktu yang pertama digunakan.",
   "calendar.applied.later": "Waktu mulai terjadi dua kali saat jam dimundurkan. Waktu yang kedua digunakan.",
-  "calendar.applied.shiftForward": "Waktu mulai berada dalam jam yang dilewati saat jam dimajukan. Acara dimulai setelah penyesuaian jam.",
+  "calendar.applied.shiftForward":
+    "Waktu mulai berada dalam jam yang dilewati saat jam dimajukan. Acara dimulai setelah penyesuaian jam.",
   "calendar.attachFile": "Tambahkan lampiran dari Drive",
   "calendar.attachments": "Lampiran",
   "calendar.backToCalendar": "Kembali ke Kalender",
@@ -120,7 +126,8 @@ export default {
   "calendar.booking.cancelAppointment": "Batalkan janji temu",
   "calendar.booking.cancelled": "Janji temu dibatalkan",
   "calendar.booking.cancelQuestion": "Batalkan janji temu?",
-  "calendar.booking.cannotSchedule": "Tidak dapat menjadwalkan rapat di sini. Periksa izin mengedit kalender dan ketersediaan layanan rapat.",
+  "calendar.booking.cannotSchedule":
+    "Tidak dapat menjadwalkan rapat di sini. Periksa izin mengedit kalender dan ketersediaan layanan rapat.",
   "calendar.booking.change": "Perlu perubahan?",
   "calendar.booking.confirmCancel": "Konfirmasi pembatalan",
   "calendar.booking.confirmed": "Pemesanan dikonfirmasi",
@@ -157,7 +164,8 @@ export default {
   "calendar.booking.unavailable": "Link pemesanan ini tidak tersedia.",
   "calendar.booking.verification": "Verifikasi: {prompt}",
   "calendar.booking.verificationLoading": "Memuat verifikasi…",
-  "calendar.booking.verifiedOnly": "Hanya penerima dengan alamat email terverifikasi yang dapat membuka janji temu ini di sini. Anda juga dapat menggunakan link tamu pribadi di email konfirmasi.",
+  "calendar.booking.verifiedOnly":
+    "Hanya penerima dengan alamat email terverifikasi yang dapat membuka janji temu ini di sini. Anda juga dapat menggunakan link tamu pribadi di email konfirmasi.",
   "calendar.booking.videoHint": "Open Meet · Info bergabung akan dikirim melalui email",
   "calendar.booking.yearEmpty": "Tidak ada waktu yang tersedia dalam setahun ke depan",
   "calendar.busy": "Sibuk",
@@ -199,16 +207,19 @@ export default {
   "calendar.coex.admin.enabled": "Aktif",
   "calendar.coex.admin.endpointOptionalPlaceholder": "URL dasar API khusus (opsional)",
   "calendar.coex.admin.endpointUrl": "URL endpoint",
-  "calendar.coex.admin.privacyBoundary": "Hanya waktu sibuk yang diperlukan untuk mengatur waktu notifikasi dan penjadwalan yang disimpan dalam cache. Judul acara eksternal, transkrip, dan histori chat tidak pernah dikumpulkan.",
+  "calendar.coex.admin.privacyBoundary":
+    "Hanya waktu sibuk yang diperlukan untuk mengatur waktu notifikasi dan penjadwalan yang disimpan dalam cache. Judul acara eksternal, transkrip, dan histori chat tidak pernah dikumpulkan.",
   "calendar.coex.admin.providerKind": "Penyedia",
   "calendar.coex.admin.secretSealed": "Rahasia dienkripsi",
-  "calendar.coex.admin.subtitle": "Hubungkan Google Calendar, Microsoft 365, atau CalDAV untuk mengatur waktu notifikasi, memeriksa ketersediaan dua arah, dan jika diinginkan, menulis balik acara ke kalender eksternal.",
+  "calendar.coex.admin.subtitle":
+    "Hubungkan Google Calendar, Microsoft 365, atau CalDAV untuk mengatur waktu notifikasi, memeriksa ketersediaan dua arah, dan jika diinginkan, menulis balik acara ke kalender eksternal.",
   "calendar.coex.admin.title": "Penyedia kalender",
   "calendar.coex.admin.toggleEnabledFor": "Aktifkan {name}",
   "calendar.coex.admin.toggleOrgWriteFor": "Izinkan penulisan balik untuk {name}",
   "calendar.coex.admin.updated": "Penyedia kalender diperbarui",
   "calendar.coex.alsoWriteExternal": "Buat salinan di {label} (perubahan berikutnya tetap di Open Calendar)",
-  "calendar.coex.awaitingSync": "Akun disimpan. Gunakan tombol muat ulang di samping akun untuk mencoba lagi sinkronisasi ketersediaan pertama.",
+  "calendar.coex.awaitingSync":
+    "Akun disimpan. Gunakan tombol muat ulang di samping akun untuk mencoba lagi sinkronisasi ketersediaan pertama.",
   "calendar.coex.busySpanSummary": "{count, number} periode sibuk aktif tersimpan dalam cache",
   "calendar.coex.chooseCalendar": "Pilih kalender",
   "calendar.coex.chooseTime": "Pilih waktu untuk kejadian ini",
@@ -226,7 +237,8 @@ export default {
   "calendar.coex.meetingsRefreshed": "Rapat dan ketersediaan dimuat ulang",
   "calendar.coex.newAccessToken": "Token akses Google baru",
   "calendar.coex.noAccounts": "Belum ada kalender eksternal yang terhubung.",
-  "calendar.coex.noOrgProviders": "Belum ada penyedia kalender eksternal yang diaktifkan untuk organisasi Anda. Administrator dapat menghubungkan Google Calendar, Microsoft 365, atau CalDAV di Admin › Aplikasi › Kalender.",
+  "calendar.coex.noOrgProviders":
+    "Belum ada penyedia kalender eksternal yang diaktifkan untuk organisasi Anda. Administrator dapat menghubungkan Google Calendar, Microsoft 365, atau CalDAV di Admin › Aplikasi › Kalender.",
   "calendar.coex.notSupported": "Tidak didukung",
   "calendar.coex.oauth.active": "Perpanjangan otomatis aktif",
   "calendar.coex.oauth.changed": "Periksa setelan koneksi dan pilih Akun Google semula.",
@@ -234,15 +246,20 @@ export default {
   "calendar.coex.oauth.connected": "Google Calendar terhubung",
   "calendar.coex.oauth.denied": "Login ke Google dibatalkan. Setelan kalender Anda tidak berubah.",
   "calendar.coex.oauth.failed": "Tidak dapat terhubung. Login lagi dan berikan izin kalender yang diminta.",
-  "calendar.coex.oauth.hint": "Login untuk menyinkronkan ketersediaan. Setelah terhubung, Anda dapat mengaktifkan sinkronisasi rapat dua arah secara terpisah.",
+  "calendar.coex.oauth.hint":
+    "Login untuk menyinkronkan ketersediaan. Setelah terhubung, Anda dapat mengaktifkan sinkronisasi rapat dua arah secara terpisah.",
   "calendar.coex.oauth.reconnect": "Hubungkan kembali dengan Google",
   "calendar.coex.oauth.redirect": "URI pengalihan yang diizinkan untuk Google Cloud",
   "calendar.coex.oauth.renewed": "Diperpanjang otomatis pada {time}",
-  "calendar.coex.orgWriteOffHint": "Penulisan balik dinonaktifkan di organisasi. Acara tetap di Open Workspace hingga administrator mengaktifkannya.",
+  "calendar.coex.orgWriteOffHint":
+    "Penulisan balik dinonaktifkan di organisasi. Acara tetap di Open Workspace hingga administrator mengaktifkannya.",
   "calendar.coex.password": "Sandi aplikasi",
-  "calendar.coex.pendingMeetings": "Masih ada {count, number} rapat yang tertunda. Periksa notifikasi untuk melihat detailnya.",
-  "calendar.coex.privacyNote": "Secara default, hanya waktu sibuk yang disimpan. Aktifkan sinkronisasi rapat dua arah secara terpisah untuk menyimpan detail acara di kalender pribadi ruang kerja Anda.",
-  "calendar.coex.privateMeetings": "Sinkronkan detail rapat, tamu, dan balasan secara dua arah dengan kalender pribadi ruang kerja",
+  "calendar.coex.pendingMeetings":
+    "Masih ada {count, number} rapat yang tertunda. Periksa notifikasi untuk melihat detailnya.",
+  "calendar.coex.privacyNote":
+    "Secara default, hanya waktu sibuk yang disimpan. Aktifkan sinkronisasi rapat dua arah secara terpisah untuk menyimpan detail acara di kalender pribadi ruang kerja Anda.",
+  "calendar.coex.privateMeetings":
+    "Sinkronkan detail rapat, tamu, dan balasan secara dua arah dengan kalender pribadi ruang kerja",
   "calendar.coex.provider.caldav": "CalDAV",
   "calendar.coex.provider.google": "Google Calendar",
   "calendar.coex.provider.microsoft": "Microsoft 365",
@@ -312,7 +329,8 @@ export default {
   "calendar.find.loading": "Menelusuri kalender…",
   "calendar.find.more": "Tampilkan acara lainnya",
   "calendar.find.options": "Opsi penelusuran",
-  "calendar.find.range": "Pilih rentang tanggal maksimal sebelas tahun, dengan tanggal akhir sama dengan atau setelah tanggal mulai.",
+  "calendar.find.range":
+    "Pilih rentang tanggal maksimal sebelas tahun, dengan tanggal akhir sama dengan atau setelah tanggal mulai.",
   "calendar.find.results": "Ditemukan {count, number} acara",
   "calendar.find.switch": "Kalender dan Tugas",
   "calendar.find.to": "Hingga",
@@ -377,7 +395,8 @@ export default {
   "calendar.lanes.locate": "Tampilkan peserta berikutnya yang jadwalnya bentrok",
   "calendar.lanes.me": "Saya · ",
   "calendar.lanes.more": "Peserta lainnya",
-  "calendar.lanes.move": "Tarik untuk memilih waktu. Gunakan panah atas atau bawah untuk memindahkan waktu dan tahan Shift untuk mengubah waktu selesai.",
+  "calendar.lanes.move":
+    "Tarik untuk memilih waktu. Gunakan panah atas atau bawah untuk memindahkan waktu dan tahan Shift untuk mengubah waktu selesai.",
   "calendar.lanes.prior": "Peserta sebelumnya",
   "calendar.lanes.reset": "Gunakan {count} menit",
   "calendar.lanes.retry": "Periksa lagi ketersediaan",
@@ -397,7 +416,8 @@ export default {
   "calendar.mail.category.hotel": "Hotel",
   "calendar.mail.category.invite": "Undangan",
   "calendar.mail.category.reservation": "Reservasi",
-  "calendar.mail.description": "Tambahkan penerbangan, masa inap di hotel, reservasi, dan undangan secara otomatis dari email yang dapat Anda baca.",
+  "calendar.mail.description":
+    "Tambahkan penerbangan, masa inap di hotel, reservasi, dan undangan secara otomatis dari email yang dapat Anda baca.",
   "calendar.mail.enableToggle": "Tambahkan acara dari Email secara otomatis",
   "calendar.mail.importedTotal": "Sejauh ini {count, number} acara diimpor dari Email",
   "calendar.mail.locked": "Dikunci oleh administrator organisasi Anda.",
@@ -406,7 +426,8 @@ export default {
   "calendar.mail.provenance": "Ditambahkan dari Email: {subject}",
   "calendar.mail.scanning": "Memindai Email…",
   "calendar.mail.scanNow": "Pindai Email sekarang",
-  "calendar.mail.scanSummary": "Pesan yang dipindai: {scanned}. Acara yang ditambahkan: {created}. Sudah ada di kalender: {skipped}.",
+  "calendar.mail.scanSummary":
+    "Pesan yang dipindai: {scanned}. Acara yang ditambahkan: {created}. Sudah ada di kalender: {skipped}.",
   "calendar.mail.syncedToast": "Menambahkan {count, number} acara dari Email",
   "calendar.mail.title": "Acara dari Email",
   "calendar.mainMenu": "Menu utama",
@@ -481,7 +502,8 @@ export default {
   "calendar.project.unpin": "Kembalikan ke jalur acara",
   "calendar.range.duration": "{hours, number} jam {minutes, number} menit",
   "calendar.reminder.custom": "Waktu kustom",
-  "calendar.reminder.lead": "{minutes, select, 0 {Saat mulai} 60 {1 jam sebelumnya} 1440 {1 hari sebelumnya} 10080 {1 minggu sebelumnya} other {{minutes, number} menit sebelumnya}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {Saat mulai} 60 {1 jam sebelumnya} 1440 {1 hari sebelumnya} 10080 {1 minggu sebelumnya} other {{minutes, number} menit sebelumnya}}",
   "calendar.reminder.minutes": "Menit sebelum setiap acara",
   "calendar.reminder.off": "Tanpa pengingat",
   "calendar.reminder.save": "Simpan pengingat saya",
@@ -498,7 +520,8 @@ export default {
   "calendar.repeat.yearly": "Setiap tahun",
   "calendar.repeatInterval": "Ulangi setiap",
   "calendar.repeats": "Berulang",
-  "calendar.repeatUnit": "{count, plural, other {{unit, select, DAILY {hari} WEEKLY {minggu} MONTHLY {bulan} YEARLY {tahun} HOURLY {jam} other {menit}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, other {{unit, select, DAILY {hari} WEEKLY {minggu} MONTHLY {bulan} YEARLY {tahun} HOURLY {jam} other {menit}}}}",
   "calendar.resource.addPrompt": "Tambahkan ruangan atau peralatan",
   "calendar.resource.busyTag": "Sibuk",
   "calendar.resource.capacity": "Jumlah kursi: {count}",
@@ -553,7 +576,8 @@ export default {
   "calendar.schedule.days": "{count, number} hari",
   "calendar.schedule.dayUnit": "hari",
   "calendar.schedule.description": "Deskripsi",
-  "calendar.schedule.descriptionHint": "Tambahkan catatan yang menjelaskan layanan Anda. Catatan ini akan muncul di halaman pemesanan dan email konfirmasi.",
+  "calendar.schedule.descriptionHint":
+    "Tambahkan catatan yang menjelaskan layanan Anda. Catatan ini akan muncul di halaman pemesanan dan email konfirmasi.",
   "calendar.schedule.discard": "Buang",
   "calendar.schedule.discardQuestion": "Buang perubahan yang belum disimpan?",
   "calendar.schedule.draft": "Draf",
@@ -573,8 +597,10 @@ export default {
   "calendar.schedule.hours": "{count, number} jam",
   "calendar.schedule.hourUnit": "jam",
   "calendar.schedule.identity": "Nama halaman pemesanan",
-  "calendar.schedule.invalid": "Pastikan setiap periode berakhir setelah waktu mulai dan tidak ada periode yang tumpang tindih.",
-  "calendar.schedule.invalidReminder": "Pilih bilangan bulat untuk pengingat sejak empat minggu sebelum janji temu hingga waktu mulai.",
+  "calendar.schedule.invalid":
+    "Pastikan setiap periode berakhir setelah waktu mulai dan tidak ada periode yang tumpang tindih.",
+  "calendar.schedule.invalidReminder":
+    "Pilih bilangan bulat untuk pengingat sejak empat minggu sebelum janji temu hingga waktu mulai.",
   "calendar.schedule.invite": "Tambahkan undangan (membagikan alamat email saya)",
   "calendar.schedule.italic": "Miring",
   "calendar.schedule.itemType": "Jenis pertanyaan",
@@ -585,7 +611,8 @@ export default {
   "calendar.schedule.link": "Sisipkan link",
   "calendar.schedule.linkText": "Teks yang ditampilkan",
   "calendar.schedule.loading": "Memuat halaman pemesanan…",
-  "calendar.schedule.longDescription": "Persingkat deskripsi atau sederhanakan formatnya. Batasnya 8.000 karakter termasuk alamat link.",
+  "calendar.schedule.longDescription":
+    "Persingkat deskripsi atau sederhanakan formatnya. Batasnya 8.000 karakter termasuk alamat link.",
   "calendar.schedule.mail": "Email konfirmasi",
   "calendar.schedule.meet": "Open Meet",
   "calendar.schedule.meetingHint": "Pilih cara Anda bertemu.",
@@ -608,7 +635,8 @@ export default {
   "calendar.schedule.range": "Periode pemesanan",
   "calendar.schedule.rangeHint": "Paling awal {days} hari dan paling lambat {notice} sebelumnya",
   "calendar.schedule.refresh": "Muat ulang halaman pemesanan",
-  "calendar.schedule.reminderHint": "Orang yang membuat janji temu akan menerima email pengingat sebelum janji temu dimulai.",
+  "calendar.schedule.reminderHint":
+    "Orang yang membuat janji temu akan menerima email pengingat sebelum janji temu dimulai.",
   "calendar.schedule.reminderTime": "Pengingat {count}",
   "calendar.schedule.removePeriod": "Hapus periode waktu",
   "calendar.schedule.removeQuestion": "Hapus {label}",
@@ -629,7 +657,8 @@ export default {
   "calendar.schedule.weeks": "{count, number} minggu",
   "calendar.schedule.weekUnit": "minggu",
   "calendar.schedule.withdraw": "Batalkan publikasi halaman",
-  "calendar.schedule.withdrawNote": "Membatalkan publikasi menonaktifkan link publik ini. Pemesanan yang ada tetap berlaku.",
+  "calendar.schedule.withdrawNote":
+    "Membatalkan publikasi menonaktifkan link publik ini. Pemesanan yang ada tetap berlaku.",
   "calendar.scheduleEmpty": "Tidak ada acara mendatang dalam rentang ini.",
   "calendar.scope.all": "Semua acara",
   "calendar.scope.following": "Acara ini dan berikutnya",
@@ -746,7 +775,8 @@ export default {
   "calendar.tasks.off": "Tugas tidak tersedia di server ini atau di organisasi Anda.",
   "calendar.tasks.openDetails": "Detail dan jadwal",
   "calendar.tasks.openNamedSource": "Buka sumber ({name})",
-  "calendar.tasks.openStepsQuestion": "Tugas ini memiliki {count, number} subtugas yang belum selesai. Selesaikan juga?",
+  "calendar.tasks.openStepsQuestion":
+    "Tugas ini memiliki {count, number} subtugas yang belum selesai. Selesaikan juga?",
   "calendar.tasks.overdueOn": "Terlambat, tenggat: {when}",
   "calendar.tasks.pendingCount": "{count, number} tugas untuk dikonfirmasi",
   "calendar.tasks.planned": "Jadwal",
@@ -764,7 +794,8 @@ export default {
   "calendar.tasks.rule.organizedMeeting": "Konfirmasikan tindak lanjut bertenggat dari rapat yang saya selenggarakan",
   "calendar.tasks.rule.weeklyPlan": "Jadwalkan tugas yang jatuh tempo minggu ini dalam jam kerja saya",
   "calendar.tasks.ruleAccept": "Terima saran",
-  "calendar.tasks.ruleBy.organizedMeeting": "{agent} mengonfirmasi tindak lanjut bertenggat ini sesuai aturan penyelenggara rapat.",
+  "calendar.tasks.ruleBy.organizedMeeting":
+    "{agent} mengonfirmasi tindak lanjut bertenggat ini sesuai aturan penyelenggara rapat.",
   "calendar.tasks.ruleBy.weeklyPlan": "{agent} menjadwalkan blok ini dalam jam kerja Anda.",
   "calendar.tasks.ruleConfirm": "Konfirmasikan tindak lanjut bertenggat ini dari rapat yang Anda selenggarakan",
   "calendar.tasks.ruleFailed": "Tidak dapat memuat saran.",
@@ -909,5 +940,5 @@ export default {
   "calendar.workloc.thisDay": "Hanya hari ini",
   "calendar.workloc.title": "Lokasi kerja",
   "calendar.workloc.weekdays": "Ulangi pada",
-  "calendar.workloc.weeklyRepeat": "Jadwal mingguan"
+  "calendar.workloc.weeklyRepeat": "Jadwal mingguan",
 };

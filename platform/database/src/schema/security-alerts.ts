@@ -1,5 +1,8 @@
 import type {
-  SecurityAlertAuditFilter, SecurityAlertKind, SecurityAlertSeverity, SecurityAlertStatus,
+  SecurityAlertAuditFilter,
+  SecurityAlertKind,
+  SecurityAlertSeverity,
+  SecurityAlertStatus,
 } from "@open-workspace/core/admin-reports";
 import type { StoredSecurityAlert } from "@open-workspace/server-core/security-alerts";
 import type { Migration } from "./migration.ts";
@@ -79,9 +82,14 @@ function readSummary(summary: string): Pick<StoredSecurityAlert, "summary" | "di
     try {
       const value = JSON.parse(summary);
       const display = value.display;
-      if (typeof value.summary === "string" && typeof display?.variant === "string"
-        && display.parameters && typeof display.parameters === "object" && !Array.isArray(display.parameters)
-        && Object.values(display.parameters).every((v) => typeof v === "string" || typeof v === "number")) {
+      if (
+        typeof value.summary === "string" &&
+        typeof display?.variant === "string" &&
+        display.parameters &&
+        typeof display.parameters === "object" &&
+        !Array.isArray(display.parameters) &&
+        Object.values(display.parameters).every((v) => typeof v === "string" || typeof v === "number")
+      ) {
         return { summary: value.summary, display };
       }
     } catch {
@@ -120,17 +128,31 @@ export const securityAlertColumns = `
   workspace_id, id, kind, severity, status, title, summary, dedupe_key,
   actor_id, actor_name, resource_type, resource_id, event_count,
   first_seen_at, last_seen_at, assignee, resolution_note, updated_by, updated_at, audit_filter
-`.trim().replaceAll(/\s+/g, " ");
+`
+  .trim()
+  .replaceAll(/\s+/g, " ");
 
 export function securityAlertValues(alert: StoredSecurityAlert) {
   return [
-    alert.workspace, alert.id, alert.kind, alert.severity, alert.status,
-    alert.title, securityAlertSummary(alert), alert.dedupeKey,
-    alert.actorId ?? null, alert.actorName ?? null,
-    alert.resourceType ?? null, alert.resourceId ?? null,
-    alert.eventCount, alert.firstSeenAt, alert.lastSeenAt,
-    alert.assignee ?? null, alert.resolutionNote ?? null,
-    alert.updatedBy ?? null, alert.updatedAt,
+    alert.workspace,
+    alert.id,
+    alert.kind,
+    alert.severity,
+    alert.status,
+    alert.title,
+    securityAlertSummary(alert),
+    alert.dedupeKey,
+    alert.actorId ?? null,
+    alert.actorName ?? null,
+    alert.resourceType ?? null,
+    alert.resourceId ?? null,
+    alert.eventCount,
+    alert.firstSeenAt,
+    alert.lastSeenAt,
+    alert.assignee ?? null,
+    alert.resolutionNote ?? null,
+    alert.updatedBy ?? null,
+    alert.updatedAt,
     JSON.stringify(alert.auditFilter),
   ];
 }

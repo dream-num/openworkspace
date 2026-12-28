@@ -1,10 +1,10 @@
-import { calendarDays } from "@open-workspace/intl/time";
 // The file model is shared with the workspace server, which keeps the same catalog by the same rules.
 import type { FileCapabilities } from "@open-workspace/core/access";
 import type { FileAccess, WorkspaceFile as Entry } from "@open-workspace/core/files";
 import { formatStorageBytes } from "@open-workspace/core/storage-quota";
-import { getLocale } from "./i18n";
 import type { InstantValue } from "@open-workspace/intl/format";
+import { calendarDays } from "@open-workspace/intl/time";
+import { getLocale } from "./i18n";
 import { displayFormats, displayNumber, displayTimeZone } from "./localization";
 export * from "@open-workspace/core/files";
 
@@ -25,7 +25,10 @@ export function formatDate(time: number) {
   return displayDate(time, getLocale(), { month: "short", day: "numeric", year: "numeric" });
 }
 
-export function displayDateFormatter(locale: string, options: Omit<Intl.DateTimeFormatOptions, "timeZone">): (time: number) => string {
+export function displayDateFormatter(
+  locale: string,
+  options: Omit<Intl.DateTimeFormatOptions, "timeZone">,
+): (time: number) => string {
   const formats = displayFormats();
   return formats ? (time) => formats.dateTime(time, options) : new Intl.DateTimeFormat(locale, options).format;
 }
@@ -41,9 +44,14 @@ export function displayDateTime(time: InstantValue, locale = getLocale()) {
 /** The time for something that happened today and the date otherwise, as the Google home screens show activity. */
 export function formatActivity(time: number, locale: string) {
   const formats = displayFormats();
-  const today = formats ? formats.day(Date.now()) === formats.day(time) : new Date().toDateString() === new Date(time).toDateString();
-  return displayDate(time, locale, today ? { hour: "numeric", minute: "2-digit" }
-    : { month: "short", day: "numeric", year: "numeric" });
+  const today = formats
+    ? formats.day(Date.now()) === formats.day(time)
+    : new Date().toDateString() === new Date(time).toDateString();
+  return displayDate(
+    time,
+    locale,
+    today ? { hour: "numeric", minute: "2-digit" } : { month: "short", day: "numeric", year: "numeric" },
+  );
 }
 
 /** How a file list dates activity: the time for today, the day within this year, and the full date before that. */
@@ -54,8 +62,15 @@ export function formatWhen(time: number, locale: string) {
   const today = formats ? formats.day(now) : now.toDateString();
   const when = formats ? formats.day(then) : then.toDateString();
   const sameYear = formats ? today.slice(0, 4) === when.slice(0, 4) : now.getFullYear() === then.getFullYear();
-  return displayDate(time, locale, today === when ? { hour: "numeric", minute: "2-digit" }
-    : sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
+  return displayDate(
+    time,
+    locale,
+    today === when
+      ? { hour: "numeric", minute: "2-digit" }
+      : sameYear
+        ? { month: "short", day: "numeric" }
+        : { month: "short", day: "numeric", year: "numeric" },
+  );
 }
 
 function byteAmount(value: number, digits: number) {

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { SERVER, startEmpty } from "./support/workspace";
 import { resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
+import { SERVER, startEmpty } from "./support/workspace";
 
 /*
  * BP82 RD.3 & RD.4 Chrome E2E — Account-Menu "Send feedback" with Editable Screenshot Canvas
@@ -13,7 +13,10 @@ test.beforeEach(resetOrganizationLanguage);
 test.beforeEach(resetPreferences);
 test.afterEach(resetPreferences);
 
-test("BP82: Send feedback redacts screenshot with zero personal data, persists feedback-labelled issue, and Help Centre + checklists work in EN & zh-CN", async ({ page, request }) => {
+test("BP82: Send feedback redacts screenshot with zero personal data, persists feedback-labelled issue, and Help Centre + checklists work in EN & zh-CN", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -130,9 +133,15 @@ test("BP82: Send feedback redacts screenshot with zero personal data, persists f
   // Admin First Set-Up guide links directly to Feature suites and AI models (`#/admin/p/models.ai`)
   const adminGuide = helpPage.getByTestId("help-admin-guide");
   await expect(adminGuide).toBeVisible();
-  await expect(helpPage.getByTestId("help-admin-link-suites")).toHaveAttribute("href", "#/admin/p/workspace.featureSuites");
+  await expect(helpPage.getByTestId("help-admin-link-suites")).toHaveAttribute(
+    "href",
+    "#/admin/p/workspace.featureSuites",
+  );
   await expect(helpPage.getByTestId("help-admin-link-models")).toHaveAttribute("href", "#/admin/p/models.ai");
-  await expect(helpPage.getByTestId("help-concept-attention").locator("a")).toHaveAttribute("href", "#/notifications/settings");
+  await expect(helpPage.getByTestId("help-concept-attention").locator("a")).toHaveAttribute(
+    "href",
+    "#/notifications/settings",
+  );
 
   // -------------------------------------------------------------------------
   // 3. Switch to Simplified Chinese (`zh-CN`) and verify 100% localized Help Centre & Send Feedback
@@ -155,13 +164,15 @@ test("BP82: Send feedback redacts screenshot with zero personal data, persists f
   await expect(page.getByTestId("product-feedback-dialog")).toContainText("将发送哪些内容");
 
   const missingZh = await page.evaluate(() =>
-    (globalThis as unknown as { openWorkspaceMessages: { missing: (loc: string) => Array<{ id: string }> } })
-      .openWorkspaceMessages.missing("zh-CN"),
+    (
+      globalThis as unknown as { openWorkspaceMessages: { missing: (loc: string) => Array<{ id: string }> } }
+    ).openWorkspaceMessages.missing("zh-CN"),
   );
-  const bp82Missing = missingZh.filter((entry) =>
-    entry.id.startsWith("workspace.help.")
-    || entry.id.startsWith("workspace.productFeedback.")
-    || entry.id.startsWith("admin.feedback."),
+  const bp82Missing = missingZh.filter(
+    (entry) =>
+      entry.id.startsWith("workspace.help.") ||
+      entry.id.startsWith("workspace.productFeedback.") ||
+      entry.id.startsWith("admin.feedback."),
   );
   expect(bp82Missing).toEqual([]);
 });

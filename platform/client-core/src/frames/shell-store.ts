@@ -1,5 +1,12 @@
-import { createElement, Fragment, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import type { PageAccountStatus, PageAssistantStarters, PageAssistantTool, PageHelpExtras, PageMode } from "./places.ts";
+import { createElement, Fragment, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
+import type {
+  PageAccountStatus,
+  PageAssistantStarters,
+  PageAssistantTool,
+  PageHelpExtras,
+  PageMode,
+} from "./places.ts";
 
 /*
  * Split static/dynamic external store connecting route-level `<PageSurface>` declarations to the persistent outer
@@ -67,9 +74,9 @@ export function updateSurfaceRegistration(token: symbol, meta: ShellMeta, contri
   activeRegistration = { token, meta, contributions };
 
   if (
-    currentMeta.mode !== meta.mode
-    || currentMeta.hasSidebar !== meta.hasSidebar
-    || currentMeta.appId !== meta.appId
+    currentMeta.mode !== meta.mode ||
+    currentMeta.hasSidebar !== meta.hasSidebar ||
+    currentMeta.appId !== meta.appId
   ) {
     currentMeta = meta;
     notifyMeta();
@@ -96,7 +103,9 @@ export function clearSurfaceRegistration(token: symbol) {
 
 export function subscribeShellMeta(listener: () => void) {
   metaListeners.add(listener);
-  return () => { metaListeners.delete(listener); };
+  return () => {
+    metaListeners.delete(listener);
+  };
 }
 
 export function getShellMeta(): ShellMeta {
@@ -110,7 +119,9 @@ export function subscribeShellSlot(key: ShellContributionKey, listener: () => vo
     slotListeners.set(key, set);
   }
   set.add(listener);
-  return () => { set.delete(listener); };
+  return () => {
+    set.delete(listener);
+  };
 }
 
 export function getShellContribution<K extends ShellContributionKey>(key: K): ShellContributions[K] {
@@ -132,7 +143,13 @@ export function useShellContribution<K extends ShellContributionKey>(key: K): Sh
 }
 
 /** Renders a single contributed `ReactNode` slot inside the outer `<AppShell>` without re-rendering siblings. */
-export function ShellSlot({ name, fallback = null }: { name: "barSearch" | "accountItems" | "title"; fallback?: ReactNode }) {
+export function ShellSlot({
+  name,
+  fallback = null,
+}: {
+  name: "barSearch" | "accountItems" | "title";
+  fallback?: ReactNode;
+}) {
   const value = useShellContribution(name);
   return createElement(Fragment, null, value ?? fallback);
 }
@@ -141,14 +158,12 @@ export function ShellSlot({ name, fallback = null }: { name: "barSearch" | "acco
  * Registers the active `<PageSurface>`'s metadata and dynamic slot contributions synchronously before paint.
  * Uses a per-instance symbol token so a departing page's cleanup never wipes a newly mounted page's contributions.
  */
-export function useRegisterPageSurface(
-  active: boolean,
-  meta: ShellMeta,
-  contributions: ShellContributions,
-) {
+export function useRegisterPageSurface(active: boolean, meta: ShellMeta, contributions: ShellContributions) {
   const tokenRef = useRef<symbol | undefined>(undefined);
   const latestRef = useRef({ meta, contributions });
-  latestRef.current = { meta, contributions };
+  useLayoutEffect(() => {
+    latestRef.current = { meta, contributions };
+  });
 
   useLayoutEffect(() => {
     if (!active) return;

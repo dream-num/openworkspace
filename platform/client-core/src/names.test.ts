@@ -15,7 +15,18 @@ test("GAT-25: names are ordered by the interface language's collation, digits by
 });
 
 test("GAT-26: a name is found by the rules of its own language, whatever the interface is in", () => {
-  const names = ["Release notes.txt", "notes.md", "Website relaunch", "Roadmap", "Portal budget", "季度销售报告", "東京都庁の地図", "京都の地図", "تقرير المبيعات", "Résumé"];
+  const names = [
+    "Release notes.txt",
+    "notes.md",
+    "Website relaunch",
+    "Roadmap",
+    "Portal budget",
+    "季度销售报告",
+    "東京都庁の地図",
+    "京都の地図",
+    "تقرير المبيعات",
+    "Résumé",
+  ];
   const found = (query: string, locale = "en-US") => names.filter(nameFilter(query, locale));
   assert.deepEqual(found(""), names);
   assert.deepEqual(found("   "), names);

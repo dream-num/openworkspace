@@ -1,6 +1,6 @@
-import type { ComponentType } from "react";
 import type { DirectoryCard } from "@open-workspace/core/people";
 import type { Recipient } from "@open-workspace/core/recipient";
+import type { ComponentType } from "react";
 
 /*
  * The actions and custom sections installed apps put on the person card and the group card (PEO-002, PEO-009):
@@ -49,7 +49,13 @@ export type PersonCardSection = {
 
 /** Chat supplies the same lazy avatar to every app using the recipient picker (BRG-011). */
 export type ConversationAvatarComponent = ComponentType<{
-  conversation: { id: string; name: string; kind?: Recipient["conversationKind"]; avatarUrl?: string; avatarPeople?: Recipient["avatarPeople"] };
+  conversation: {
+    id: string;
+    name: string;
+    kind?: Recipient["conversationKind"];
+    avatarUrl?: string;
+    avatarPeople?: Recipient["avatarPeople"];
+  };
   size: number;
 }>;
 let avatar: (() => Promise<ConversationAvatarComponent>) | undefined;
@@ -78,10 +84,11 @@ export function registerPersonAction(action: PersonAction): void {
 export function personActions(entry: DirectoryCard, servicesOff?: readonly string[]): PersonAction[] {
   const departed = entry.memberState === "departed" || entry.memberState === "erased";
   return [...actions.values()]
-    .filter((action) =>
-      isServiceEnabled(action.service, servicesOff)
-      && (!departed || action.allowDeparted === true)
-      && (action.applies?.(entry) ?? entry.kind === "person"),
+    .filter(
+      (action) =>
+        isServiceEnabled(action.service, servicesOff) &&
+        (!departed || action.allowDeparted === true) &&
+        (action.applies?.(entry) ?? entry.kind === "person"),
     )
     .sort((a, b) => (a.order ?? DEFAULT_ORDER) - (b.order ?? DEFAULT_ORDER));
 }
@@ -95,10 +102,11 @@ export function registerPersonSection(section: PersonCardSection): void {
 export function personSections(entry: DirectoryCard, servicesOff?: readonly string[]): PersonCardSection[] {
   const departed = entry.memberState === "departed" || entry.memberState === "erased";
   return [...sections.values()]
-    .filter((section) =>
-      isServiceEnabled(section.service, servicesOff)
-      && (!departed || section.allowDeparted === true)
-      && (section.applies?.(entry) ?? entry.kind === "person"),
+    .filter(
+      (section) =>
+        isServiceEnabled(section.service, servicesOff) &&
+        (!departed || section.allowDeparted === true) &&
+        (section.applies?.(entry) ?? entry.kind === "person"),
     )
     .sort((a, b) => (a.order ?? DEFAULT_ORDER) - (b.order ?? DEFAULT_ORDER));
 }

@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "Новые запросы",
   "projects.pulse.linked": "Связанная задача",
   "projects.pulse.structure": "Использовать структуру проекта",
-  "projects.pulse.structureHelp": "Копируются этапы, настройки полей, макеты представлений и вехи. Участники, файлы, согласования, фильтры, комментарии и задачи остаются в исходном проекте.",
+  "projects.pulse.structureHelp":
+    "Копируются этапы, настройки полей, макеты представлений и вехи. Участники, файлы, согласования, фильтры, комментарии и задачи остаются в исходном проекте.",
   "projects.pulse.relative": "Сдвинуть вехи к дате завершения",
   "projects.pulse.blank": "Начать с нуля",
   "projects.pulse.select": "Выберите проект",
@@ -26,10 +27,12 @@ export default {
   "projects.pulse.work": "Работа",
   "projects.pulse.overlap": "Пересекающиеся задачи",
   "projects.pulse.duration": "Плановые часы",
-  "projects.pulse.unique": "Каждая задача учитывается в этой выборке один раз. Плановое время не включает незапланированные работы.",
+  "projects.pulse.unique":
+    "Каждая задача учитывается в этой выборке один раз. Плановое время не включает незапланированные работы.",
   "projects.pulse.scope": "Проекты в этой группе",
   "projects.pulse.link": "Обзор команды",
-  "projects.pulse.shared": "Включает этот проект и видимые зависимости с другими проектами. Передача ссылки не меняет текущие права доступа.",
+  "projects.pulse.shared":
+    "Включает этот проект и видимые зависимости с другими проектами. Передача ссылки не меняет текущие права доступа.",
   "projects.pulse.copy": "Копировать ссылку",
   "projects.pulse.copied": "Ссылка скопирована",
   "projects.pulse.downstream": "Зависимые задачи",
@@ -41,7 +44,8 @@ export default {
   "projects.pulse.search": "Найти в этих проектах",
   "projects.pulse.projects": "Проекты",
   "projects.pulse.details": "Показать задачи",
-  "projects.pulse.loadHelp": "Сумма плановых часов по открытым задачам, включая пересекающиеся интервалы. Это не оценка доступного ресурса.",
+  "projects.pulse.loadHelp":
+    "Сумма плановых часов по открытым задачам, включая пересекающиеся интервалы. Это не оценка доступного ресурса.",
   "projects.work.inWeek": "В ближайшие 7 дней",
   "projects.work.today": "Сегодня",
   "projects.work.link": "Копировать ссылку на задачу",
@@ -64,12 +68,14 @@ export default {
   "projects.work.unsaved": "Появилось более новое изменение. Проверьте актуальное значение перед повторной попыткой.",
   "projects.work.pasteInvalid": "Проверьте строку {row, number}, столбец {column, number}. Изменения не сохранены.",
   "projects.collab.only": "Только опубликованные обновления",
-  "projects.collab.teamHint": "Участники группы получают права на редактирование проекта, им можно назначать задачи. Чат и электронная почта необязательны.",
+  "projects.collab.teamHint":
+    "Участники группы получают права на редактирование проекта, им можно назначать задачи. Чат и электронная почта необязательны.",
   "projects.collab.team": "Команда исполнителей",
   "projects.collab.direct": "Только непосредственные участники",
   "projects.collab.room": "Пространство для обсуждений",
   "projects.collab.choose": "Выберите пространство",
-  "projects.collab.accessHint": "Выберите группу редакторов для назначения задач. При выборе связанного пространства в чат никто не добавляется.",
+  "projects.collab.accessHint":
+    "Выберите группу редакторов для назначения задач. При выборе связанного пространства в чат никто не добавляется.",
   "projects.collab.progress": "Ход выполнения проекта",
   "projects.collab.facts": "Выполнено {done} из {total} · Открыто {open} · Просрочено {late}",
   "projects.collab.waiting": "Ожидают завершения других задач · {count}",
@@ -84,7 +90,8 @@ export default {
   "projects.collab.auto": "Автоматическая сводка · Только для вас",
   "projects.collab.since": "Выполнено с последней публикации · {done}",
   "projects.collab.shared": "Опубликованный прогресс",
-  "projects.collab.audience": "Ваш текст увидят все, у кого есть доступ к просмотру проекта. Отмеченные задачи будут удалены из очереди. Обсуждения останутся в чате.",
+  "projects.collab.audience":
+    "Ваш текст увидят все, у кого есть доступ к просмотру проекта. Отмеченные задачи будут удалены из очереди. Обсуждения останутся в чате.",
   "projects.collab.assist": "Черновик с ИИ",
   "projects.collab.publish": "Подтвердить и поделиться",
   "projects.collab.latest": "Показать только последнее обновление",
@@ -92,9 +99,11 @@ export default {
   "projects.collab.submit": "Отправить обновление",
   "projects.collab.withdraw": "Отозвать обновление",
   "projects.collab.queued": "Отправлено руководителю проекта на проверку. Ничего не опубликовано.",
-  "projects.collab.noRoom": "Нет доступных пространств для обсуждений. Вы по-прежнему можете отправить эту задачу на проверку.",
+  "projects.collab.noRoom":
+    "Нет доступных пространств для обсуждений. Вы по-прежнему можете отправить эту задачу на проверку.",
   "projects.collab.history": "История действий",
-  "projects.collab.first": "При первом ответе в пространстве {room} появится ссылка на задачу. Обсуждение смогут прочитать все участники пространства.",
+  "projects.collab.first":
+    "При первом ответе в пространстве {room} появится ссылка на задачу. Обсуждение смогут прочитать все участники пространства.",
   "projects.collab.visible": "Ответы видны всем участникам пространства {room}.",
   "projects.updates.compose": "Поделиться прогрессом",
   "projects.updates.noUpdates": "Прогресс пока не опубликован.",
@@ -102,7 +111,8 @@ export default {
   "projects.updates.rules": "Правила перехода",
   "projects.updates.destination": "Целевой этап",
   "projects.updates.contact": "Контакт на этапе",
-  "projects.updates.ruleHint": "Выберите этап и укажите условия перехода. Оставьте поля пустыми для свободного перехода.",
+  "projects.updates.ruleHint":
+    "Выберите этап и укажите условия перехода. Оставьте поля пустыми для свободного перехода.",
   "projects.updates.inherit": "Также действуют общие правила для всех задач.",
   "projects.updates.portfolio": "Портфели",
   "projects.updates.follow": "Отслеживать",
@@ -119,7 +129,8 @@ export default {
   "projects.updates.flow": "Создать неактивный черновик в Studio",
   "projects.updates.weekly": "Подготовить отчёт за неделю",
   "projects.updates.suggest": "Предложить задачи",
-  "projects.updates.sources": "ИИ читает связанные групповые чаты, выдержки и выбранные поручения со встреч. Проверьте заголовки перед добавлением.",
+  "projects.updates.sources":
+    "ИИ читает связанные групповые чаты, выдержки и выбранные поручения со встреч. Проверьте заголовки перед добавлением.",
   "projects.updates.minutes": "Ссылка на протокол (необязательно)",
   "projects.work.personal": "Только я",
   "projects.work.pasteError": "Проверьте вставленные значения и число видимых строк.",
@@ -419,7 +430,8 @@ export default {
   "projects.graph.arrange": "Компоновка графа…",
   "projects.review.share": "Проверить и поделиться",
   "projects.review.shareTitle": "Поделиться итоговым документом",
-  "projects.review.check": "Откройте документ и проверьте текст и ссылки. Удалите сведения, которые не должны видеть читатели.",
+  "projects.review.check":
+    "Откройте документ и проверьте текст и ссылки. Удалите сведения, которые не должны видеть читатели.",
   "projects.review.access": "Доступ откроется только к документу. Права на проект и источники сохранятся.",
   "projects.review.audience": "Выбрать читателей",
   "projects.review.cannotShare": "Документ недоступен или у вас нет права им делиться.",
@@ -432,7 +444,8 @@ export default {
   "projects.graph.actual": "Исходное время",
   "projects.graph.earlier": "На час раньше",
   "projects.graph.later": "На час позже",
-  "projects.graph.overlap": "Расчётное пересечение с {start} до {end}. Проверьте вместимость, прежде чем считать это конфликтом.",
+  "projects.graph.overlap":
+    "Расчётное пересечение с {start} до {end}. Проверьте вместимость, прежде чем считать это конфликтом.",
   "projects.graph.separate": "Видимые бронирования не пересекаются.",
   "projects.nav.graph": "Граф связей",
   "projects.graph.map": "Граф",
@@ -471,7 +484,8 @@ export default {
   "projects.graph.next": "Далее",
   "projects.graph.count": "Объекты: {count, number}",
   "projects.graph.ask": "Спросить секретаря",
-  "projects.graph.why": "Объясните связь «{title}» с выбранными проектами. Сошлитесь на исходные записи и различайте версии.",
+  "projects.graph.why":
+    "Объясните связь «{title}» с выбранными проектами. Сошлитесь на исходные записи и различайте версии.",
   "projects.context.ask": "Спросить об этом проекте",
   "projects.graph.current": "Текущий проект",
   "projects.graph.compare": "Сравнение",
@@ -504,7 +518,8 @@ export default {
   "projects.scope.event": "Выбрать события",
   "projects.scope.calendar": "Весь календарь",
   "projects.scope.eventHelp": "Свяжите одно событие. Для повторяющегося события включается вся серия.",
-  "projects.scope.calendarHelp": "Показывает текущие и будущие события календаря. Каждый видит лишь те события, которые может открыть.",
+  "projects.scope.calendarHelp":
+    "Показывает текущие и будущие события календаря. Каждый видит лишь те события, которые может открыть.",
   "projects.summary.tasks": "Статус задачи",
   "projects.summary.approvals": "Ожидают согласования",
   "projects.summary.activity": "Коммуникации",
@@ -524,9 +539,11 @@ export default {
   "projects.summary.channelCount": "Связанные записи встреч: {count, number}",
   "projects.summary.manageSchedule": "Управление расписанием",
   "projects.secretary.start": "Спланировать с секретарём",
-  "projects.secretary.prompt": "Помоги мне начать проект. Спроси о моей цели и найди похожие архивные проекты, доступные мне. Предложи название, участников, список подготовки и полезные рабочие процессы. Покажи предложение до создания проекта или приглашения людей.",
+  "projects.secretary.prompt":
+    "Помоги мне начать проект. Спроси о моей цели и найди похожие архивные проекты, доступные мне. Предложи название, участников, список подготовки и полезные рабочие процессы. Покажи предложение до создания проекта или приглашения людей.",
   "projects.secretary.workflow": "Спросить секретаря",
-  "projects.secretary.flowPrompt": "Помоги спланировать рабочий процесс проекта. Спроси о триггере, шагах и получателях. Проверь ссылки и разрешения до создания отключённого черновика в Studio. Дай мне проверить его перед включением.",
+  "projects.secretary.flowPrompt":
+    "Помоги спланировать рабочий процесс проекта. Спроси о триггере, шагах и получателях. Проверь ссылки и разрешения до создания отключённого черновика в Studio. Дай мне проверить его перед включением.",
   "projects.watchTarget": "Когда напомнить",
   "projects.watchChanges": "При изменении «{name}»",
   "projects.watchTime": "В определённое время",
@@ -539,7 +556,8 @@ export default {
   "projects.month.today": "Сегодня",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "История события",
-  "projects.schedule.scope": "Проверьте видимое событие с момента привязки. Выберите день или время отправки отчёта либо заявки на согласование. Время соответствует записи изменения в календаре. Режим только для чтения.",
+  "projects.schedule.scope":
+    "Проверьте видимое событие с момента привязки. Выберите день или время отправки отчёта либо заявки на согласование. Время соответствует записи изменения в календаре. Режим только для чтения.",
   "projects.schedule.day": "На конец дня",
   "projects.schedule.moment": "Отправка отчёта или заявки на согласование",
   "projects.schedule.all": "Все изменения",
@@ -548,10 +566,12 @@ export default {
   "projects.schedule.skipped": "Пропущено",
   "projects.schedule.unknown": "Расписание на тот момент проверить не удалось.",
   "projects.schedule.partial": "Часть изменений отсутствует. Проверьте актуальное время в календаре.",
-  "projects.schedule.unavailable": "Доступной истории нет. Изменения местных событий записываются, когда включены «Знания».",
+  "projects.schedule.unavailable":
+    "Доступной истории нет. Изменения местных событий записываются, когда включены «Знания».",
   "projects.workspace.members": "Все в организации",
   "projects.workspace.shareManager": "Администратор",
-  "projects.workspace.allNotice": "Все в организации смогут видеть этот проект. Права на файлы, беседы и согласования не изменятся.",
+  "projects.workspace.allNotice":
+    "Все в организации смогут видеть этот проект. Права на файлы, беседы и согласования не изменятся.",
   "projects.nav.overview": "Обзор",
   "projects.nav.communication": "Общение",
   "projects.nav.people": "Доступ и совместная работа",
@@ -617,15 +637,18 @@ export default {
   "projects.head.docHint": "Поделиться письменной сводкой",
   "projects.head.progressQuestion": "Как идут дела?",
   "projects.head.reviewQuestion": "Чему мы научились?",
-  "projects.head.reviewLead": "Сравните результаты с исходной целью, объясните расхождения и решите, что изменить в следующий раз.",
+  "projects.head.reviewLead":
+    "Сравните результаты с исходной целью, объясните расхождения и решите, что изменить в следующий раз.",
   "projects.head.fallbackTitle": "Шаблон сохранён",
-  "projects.head.fallback": "ИИ не смог создать подходящий черновик. По записям проекта сохранён шаблон. Повтор создаст отдельный файл.",
+  "projects.head.fallback":
+    "ИИ не смог создать подходящий черновик. По записям проекта сохранён шаблон. Повтор создаст отдельный файл.",
   "projects.head.retry": "Повторить с ИИ",
   "projects.retro.ai": "С помощью ИИ",
   "projects.retro.template": "Шаблон",
   "projects.head.reviewTemplate": "ИИ не настроен. В документ войдут ваши заметки и доступные записи проекта.",
   "projects.head.archiveTitle": "Архивировать «{name}»?",
-  "projects.head.archiveBody": "Проект станет доступен только для чтения. Его можно открыть снова из архива. Связанные файлы и согласования останутся в исходных приложениях.",
+  "projects.head.archiveBody":
+    "Проект станет доступен только для чтения. Его можно открыть снова из архива. Связанные файлы и согласования останутся в исходных приложениях.",
   "projects.head.archiveCounts": "Незавершённые задачи: {tasks, number} · Открытые замечания: {issues, number}",
   "projects.head.archiveNote": "Примечание к архиву (необязательно)",
   "projects.head.archiveHint": "Зафиксируйте итог или причину закрытия",
@@ -646,8 +669,10 @@ export default {
   "projects.head.memberList": "Команда проекта",
   "projects.head.dismiss": "Закрыть",
   "projects.head.saveFailed": "Не удалось загрузить права доступа. Повторите попытку.",
-  "projects.head.retention": "Создание отчёта сохраняет связи с источниками и исключает окончательное удаление проекта.",
-  "projects.head.protected": "Отчёты или согласования сохраняют связи с источниками и исключают окончательное удаление проекта.",
+  "projects.head.retention":
+    "Создание отчёта сохраняет связи с источниками и исключает окончательное удаление проекта.",
+  "projects.head.protected":
+    "Отчёты или согласования сохраняют связи с источниками и исключают окончательное удаление проекта.",
   "projects.links.owner": "Владелец",
   "projects.links.state": "Статус",
   "projects.links.deadline": "Срок выполнения",
@@ -704,7 +729,8 @@ export default {
   "projects.approval.stamped": "Версия на Диске {version} · Одобрено",
   "projects.approval.version": "Версия на Диске {version}",
   "projects.approval.unmapped": "Нет подходящей версии на Диске",
-  "projects.approval.filesHelp": "Ссылки ведут только на отмеченные версии. Доступ не меняется. Убедитесь, что проверяющие могут открыть файлы.",
+  "projects.approval.filesHelp":
+    "Ссылки ведут только на отмеченные версии. Доступ не меняется. Убедитесь, что проверяющие могут открыть файлы.",
   "projects.approval.changed": "Выбранный источник изменился или недоступен. Откройте форму снова и проверьте выбор.",
   "projects.approval.state.pending": "Ожидает",
   "projects.approval.state.returned": "Возвращено на доработку",
@@ -734,7 +760,8 @@ export default {
   "projects.team.noGroups": "Других доступных групп нет",
   "projects.team.create": "Создать группу проекта",
   "projects.team.name": "Название группы",
-  "projects.team.initial": "В закрытой группе изначально {count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}. Изменения проекта не повлияют на её состав.",
+  "projects.team.initial":
+    "В закрытой группе изначально {count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}. Изменения проекта не повлияют на её состав.",
   "projects.team.chat": "Создать пространство чата и синхронизировать участников группы",
   "projects.team.mail": "Включить почту группы",
   "projects.team.address": "Почта группы (необязательно)",
@@ -747,10 +774,14 @@ export default {
   "projects.team.notify": "Отправить приветствие в группу",
   "projects.team.welcome": "Добро пожаловать в «{name}». Обсуждайте проект и делитесь новостями в этой группе.",
   "projects.team.restricted": "Группа недоступна или ограничена",
-  "projects.team.members": "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
-  "projects.team.duplicate": "Видимая группа уже использует это имя или адрес. Свяжите её или выберите другие имя и адрес.",
-  "projects.team.linkFailed": "Группа «{name}» создана. Нажмите «Связать существующую группу», чтобы привязать её к проекту.",
-  "projects.team.chatFailed": "Группа создана. Перед повторной попыткой проверьте пространство чата в настройках группы.",
+  "projects.team.members":
+    "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
+  "projects.team.duplicate":
+    "Видимая группа уже использует это имя или адрес. Свяжите её или выберите другие имя и адрес.",
+  "projects.team.linkFailed":
+    "Группа «{name}» создана. Нажмите «Связать существующую группу», чтобы привязать её к проекту.",
+  "projects.team.chatFailed":
+    "Группа создана. Перед повторной попыткой проверьте пространство чата в настройках группы.",
   "projects.team.notificationFailed": "Группа создана. Проверьте в обсуждениях, отправлено ли приветствие.",
   "projects.added": "Добавлено {date}",
   "projects.saved": "Последняя версия сохранена {date}",
@@ -765,7 +796,8 @@ export default {
   "projects.context.choose": "Выбрать проект",
   "projects.context.change": "Сменить проект",
   "projects.communication.saved": "Добавлено в «Общение» проекта «{project}».",
-  "projects.communication.privacy": "Сохранится только показанный текст. Чтобы его увидеть, участникам нужен доступ к оригиналу. Вложения и другие сообщения не сохраняются.",
+  "projects.communication.privacy":
+    "Сохранится только показанный текст. Чтобы его увидеть, участникам нужен доступ к оригиналу. Вложения и другие сообщения не сохраняются.",
   "projects.communication.noText": "Выберите сообщение или комментарий с текстом.",
   "projects.communication.none": "Нет активных проектов, в которые это можно добавить.",
   "projects.communication.browse": "Перейти к проектам",
@@ -802,10 +834,12 @@ export default {
   "projects.panel.add.reference": "Выбрать прошлый проект",
   "projects.panel.add.flow": "Связать процесс",
   "projects.panel.empty.progress": "Нет связанных задач, календарей или событий.",
-  "projects.panel.empty.communication": "Выберите «Добавить в проект» у сообщения, абзаца письма или комментария к документу, чтобы сохранить цитату здесь.",
+  "projects.panel.empty.communication":
+    "Выберите «Добавить в проект» у сообщения, абзаца письма или комментария к документу, чтобы сохранить цитату здесь.",
   "projects.panel.empty.related": "Связанных зависимостей нет. У каждого проекта свои расписание и настройки доступа.",
   "projects.panel.empty.automation": "Нет связанных процессов. Привязка не меняет настройки и триггеры.",
-  "projects.panel.empty.reference": "Выберите архивный проект, чтобы увидеть список подготовки и пригодные для повторного использования процессы.",
+  "projects.panel.empty.reference":
+    "Выберите архивный проект, чтобы увидеть список подготовки и пригодные для повторного использования процессы.",
   "projects.panel.status.active": "В работе",
   "projects.panel.status.archived": "В архиве",
   "projects.panel.status.cancelled": "Отменено",
@@ -847,8 +881,10 @@ export default {
   "projects.panel.check.approvals": "Уточнить этапы согласования и подписантов",
   "projects.panel.check.flows": "Проверить процессы и триггеры",
   "projects.panel.precedent": "Прежнее количество · {count}",
-  "projects.panel.noCopy": "Используйте числа при планировании. Люди, закрытые материалы и права остаются в исходном проекте.",
-  "projects.panel.flowCopyNotice": "Копии изначально отключены. До включения проверьте в Studio каждый шаг, получателя и ресурс.",
+  "projects.panel.noCopy":
+    "Используйте числа при планировании. Люди, закрытые материалы и права остаются в исходном проекте.",
+  "projects.panel.flowCopyNotice":
+    "Копии изначально отключены. До включения проверьте в Studio каждый шаг, получателя и ресурс.",
   "projects.panel.copyFlow": "Скопировать как отключённый черновик",
   "projects.panel.flowName": "{project} · {flow}",
   "projects.panel.archiveNote": "Примечание к архиву · {note}",
@@ -932,7 +968,8 @@ export default {
   "projects.editorBar.working": "Обработка…",
   "projects.editorBar.attachedChain": "Посмотреть источники ({count})",
   "projects.editorBar.drawerHeading": "Источники отчёта",
-  "projects.editorBar.drawerLead": "Источники откроются в новой вкладке. Закреплённые файлы откроются в версии, указанной в отчёте.",
+  "projects.editorBar.drawerLead":
+    "Источники откроются в новой вкладке. Закреплённые файлы откроются в версии, указанной в отчёте.",
   "projects.editorBar.openGoalFromReport": "Открыть проект",
   "projects.editorBar.noEvidenceRefs": "К отчёту не приложены ссылки на проверенные источники.",
   "projects.editorBar.jumpToSource": "Посмотреть источник",
@@ -980,7 +1017,8 @@ export default {
   "projects.workspace.watchDateLabel": "Время напоминания",
   "projects.workspace.addWatchSubmit": "Сохранить напоминание",
   "projects.workspace.reportsHeading": "Создать отчёт о ходе работ",
-  "projects.workspace.reportsLead": "Расскажите команде о выполненных задачах, ожидаемых согласованиях и дальнейших планах.",
+  "projects.workspace.reportsLead":
+    "Расскажите команде о выполненных задачах, ожидаемых согласованиях и дальнейших планах.",
   "projects.workspace.reportAudiencePlaceholder": "Например, команда запуска",
   "projects.workspace.reportPromptPlaceholder": "Например, уделить внимание препятствиям",
   "projects.workspace.generating": "Генерация…",
@@ -992,10 +1030,12 @@ export default {
   "projects.workspace.reportFormat.smartdoc": "Смарт-документ",
   "projects.workspace.reportFormat.doc": "Документ",
   "projects.workspace.reportFormat.slide": "Презентации",
-  "projects.workspace.evidenceRefsCount": "{count, plural, one {# проверенный источник} few {# проверенных источника} many {# проверенных источников} other {# проверенного источника}}",
+  "projects.workspace.evidenceRefsCount":
+    "{count, plural, one {# проверенный источник} few {# проверенных источника} many {# проверенных источников} other {# проверенного источника}}",
   "projects.workspace.shareButton": "Поделиться",
   "projects.workspace.shareHeading": "Поделиться проектом",
-  "projects.workspace.shareLead": "Доступ распространяется на этот проект. У файлов, сообщений и согласований сохраняются свои права доступа.",
+  "projects.workspace.shareLead":
+    "Доступ распространяется на этот проект. У файлов, сообщений и согласований сохраняются свои права доступа.",
   "projects.workspace.shareTabUser": "Пользователь",
   "projects.workspace.shareTabGroup": "Группа",
   "projects.workspace.shareTabDepartment": "Отдел",
@@ -1017,7 +1057,8 @@ export default {
   "projects.nav.library": "Библиотека",
   "projects.nav.libraryPrecedents": "Прецеденты и правила",
   "projects.workspace.advisorFocusHeading": "Что нужно проверить",
-  "projects.workspace.focusCountBadge": "{count, plural, one {# приоритетный пункт} few {# приоритетных пункта} many {# приоритетных пунктов} other {# приоритетного пункта}}",
+  "projects.workspace.focusCountBadge":
+    "{count, plural, one {# приоритетный пункт} few {# приоритетных пункта} many {# приоритетных пунктов} other {# приоритетного пункта}}",
   "projects.workspace.runAdvisorShort": "Проверить сейчас",
   "projects.workspace.advisorAllClear": "Сейчас нет неотложных рисков.",
   "projects.workspace.advisorOtherToggle": "Показать другие обновления и решённые вопросы ({count, number})",
@@ -1029,13 +1070,16 @@ export default {
   "projects.workspace.reportPromptLabel": "Основные вопросы или указания (необязательно)",
   "projects.workspace.accessButton": "Доступ",
   "projects.app.projects.name": "Проекты",
-  "projects.app.projects.description": "Планируйте работу, сотрудничайте, отправляйте запросы на согласование и проверяйте результаты в одном проекте.",
+  "projects.app.projects.description":
+    "Планируйте работу, сотрудничайте, отправляйте запросы на согласование и проверяйте результаты в одном проекте.",
   "projects.desk.allReached": "Все вехи достигнуты",
   "projects.desk.date": "Дата",
   "projects.desk.deadline": "Срок: {date}",
   "projects.desk.done": "Достигнуто",
-  "projects.desk.due": "{days, plural, =0 {Сегодня} =1 {Завтра} one {Через # день} few {Через # дня} many {Через # дней} other {Через # дня}}, {date}",
-  "projects.desk.late": "{days, plural, one {Опоздание на # день} few {Опоздание на # дня} many {Опоздание на # дней} other {Опоздание на # дня}}, {date}",
+  "projects.desk.due":
+    "{days, plural, =0 {Сегодня} =1 {Завтра} one {Через # день} few {Через # дня} many {Через # дней} other {Через # дня}}, {date}",
+  "projects.desk.late":
+    "{days, plural, one {Опоздание на # день} few {Опоздание на # дня} many {Опоздание на # дней} other {Опоздание на # дня}}, {date}",
   "projects.desk.mark": "{title}, {date}",
   "projects.desk.milestones": "{done} из {total, plural, one {# вехи} few {# вех} many {# вех} other {# вехи}}",
   "projects.desk.move": "Перенести",
@@ -1068,8 +1112,10 @@ export default {
   "projects.desk.share": "{name}: выполнено {share}",
   "projects.desk.tasks": "{done} из {total, plural, one {# задачи} few {# задач} many {# задач} other {# задачи}}",
   "projects.desk.tasksDone": "Все задачи выполнены",
-  "projects.desk.tasksLeft": "{count, plural, one {Осталась # задача} few {Остались # задачи} many {Осталось # задач} other {Осталось # задачи}}",
+  "projects.desk.tasksLeft":
+    "{count, plural, one {Осталась # задача} few {Остались # задачи} many {Осталось # задач} other {Осталось # задачи}}",
   "projects.desk.today": "Сегодня",
-  "projects.widget.progress.description": "Насколько продвинулись ваши проекты, где находится каждый и вехи на три месяца вперёд.",
-  "projects.widget.progress.label": "Проекты"
+  "projects.widget.progress.description":
+    "Насколько продвинулись ваши проекты, где находится каждый и вехи на три месяца вперёд.",
+  "projects.widget.progress.label": "Проекты",
 };

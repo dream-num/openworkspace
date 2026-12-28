@@ -1,11 +1,24 @@
 import {
-  MESSAGE_STYLE_CHANGED, MESSAGE_STYLE_POLICY_CHANGED, changeMessageStyle, messageStyleFields, messageStylePreset, messageStylePresets,
-  messageStyleText, parseMessageStyle, type MessageStyle, type MessageStyleChange, type MessageStylePolicyView, type MessageStyleView,
+  MESSAGE_STYLE_CHANGED,
+  MESSAGE_STYLE_POLICY_CHANGED,
+  changeMessageStyle,
+  messageStyleFields,
+  messageStylePreset,
+  messageStylePresets,
+  messageStyleText,
+  parseMessageStyle,
+} from "@open-workspace/chat-contracts/message-style";
+import type {
+  MessageStyle,
+  MessageStyleChange,
+  MessageStylePolicyView,
+  MessageStyleView,
 } from "@open-workspace/chat-contracts/message-style";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { chatApi } from "./api";
-import { serverValue, type ServerValue } from "./server-value.ts";
+import { serverValue } from "./server-value.ts";
+import type { ServerValue } from "./server-value.ts";
 
 /*
  * How messages look to the reader (CHAT-175; docs/ui/chat.md, "Message style"). A container that shows messages carries
@@ -16,13 +29,16 @@ export const MessageStyleContext = createContext<MessageStyle>(messageStylePrese
 
 /** The attributes the stylesheet reads, one for each choice. */
 export const messageStyleData = (style: MessageStyle) =>
-  Object.fromEntries(messageStyleFields.map(field => [`data-${field}`, style[field]])) as Record<`data-${keyof MessageStyle}`, string>;
+  Object.fromEntries(messageStyleFields.map((field) => [`data-${field}`, style[field]])) as Record<
+    `data-${keyof MessageStyle}`,
+    string
+  >;
 
 /** Without any bubble the rows are flat: bigger pictures with small corners. */
 export const flatMessages = (style: MessageStyle) => style.others === "none" && style.own === "none";
 
 /** The style a change leads to, as the server decides it. */
-function changed(style: MessageStyle, { preset, reset: _, ...fields }: MessageStyleChange): MessageStyle {
+function changed(style: MessageStyle, { preset, reset: _reset, ...fields }: MessageStyleChange): MessageStyle {
   return changeMessageStyle(preset ? messageStylePresets[preset] : style, fields);
 }
 const styled = (style: MessageStyle) => ({ style, preset: messageStylePreset(style) });
@@ -33,10 +49,16 @@ function lastSeen(scope: string): MessageStyleView | undefined {
   try {
     const view = JSON.parse(localStorage.getItem(kept(scope)) ?? "") as MessageStyleView;
     return parseMessageStyle(messageStyleText(view.style)) && view.inherited ? view : undefined;
-  } catch { return undefined; }
+  } catch {
+    return undefined;
+  }
 }
 function remember(scope: string, view: MessageStyleView) {
-  try { localStorage.setItem(kept(scope), JSON.stringify(view)); } catch { /* storage full or off */ }
+  try {
+    localStorage.setItem(kept(scope), JSON.stringify(view));
+  } catch {
+    /* storage full or off */
+  }
 }
 
 // Chat, its settings dialog and personal settings show one value, so that a choice in one is in the others at once.
@@ -46,10 +68,14 @@ function styleOf(workspace: string, user: string) {
   let value = styles.get(scope);
   if (!value) {
     value = serverValue<MessageStyleView, MessageStyleChange>({
-      first: lastSeen(scope), keep: view => remember(scope, view),
-      load: chatApi.style, send: chatApi.changeStyle,
-      apply: (view, change) => change.reset ? { ...view, ...view.inherited, chosen: false }
-        : { ...view, ...styled(changed(view.style, change)), level: "person", chosen: true },
+      first: lastSeen(scope),
+      keep: (view) => remember(scope, view),
+      load: chatApi.style,
+      send: chatApi.changeStyle,
+      apply: (view, change) =>
+        change.reset
+          ? { ...view, ...view.inherited, chosen: false }
+          : { ...view, ...styled(changed(view.style, change)), level: "person", chosen: true },
     });
     styles.set(scope, value);
   }
@@ -61,7 +87,10 @@ const STYLE_EVENTS = [MESSAGE_STYLE_CHANGED, MESSAGE_STYLE_POLICY_CHANGED];
 /** Shows a value of the server, asks for it on opening, and again when `events` say that it changed. */
 function useServerValue<View, Change>(value: ServerValue<View, Change> | undefined, events: readonly string[]) {
   const [failure, setFailure] = useState<unknown>();
-  const view = useSyncExternalStore(useCallback(listener => value?.listen(listener) ?? (() => {}), [value]), () => value?.shown());
+  const view = useSyncExternalStore(
+    useCallback((listener) => value?.listen(listener) ?? (() => {}), [value]),
+    () => value?.shown(),
+  );
   const refresh = useCallback(() => {
     value?.refresh().then(() => setFailure(undefined), setFailure);
   }, [value]);
@@ -72,7 +101,10 @@ function useServerValue<View, Change>(value: ServerValue<View, Change> | undefin
 
 /** The caller's message style with whose choice it is, following their other pages and their organization. */
 export function useMessageStyle(workspace: string | undefined, user: string | undefined) {
-  return useServerValue(useMemo(() => workspace && user ? styleOf(workspace, user) : undefined, [workspace, user]), STYLE_EVENTS);
+  return useServerValue(
+    useMemo(() => (workspace && user ? styleOf(workspace, user) : undefined), [workspace, user]),
+    STYLE_EVENTS,
+  );
 }
 
 export type MessageStylePlace = { departmentId?: string; groupId?: string };
@@ -83,14 +115,23 @@ export function useMessageStylePolicy({ departmentId, groupId }: MessageStylePla
   const value = useMemo(() => {
     const place = departmentId ? { departmentId } : groupId ? { groupId } : {};
     return serverValue<MessageStylePolicyView, MessageStylePolicyChange>({
-      load: () => chatApi.stylePolicy(place), send: change => chatApi.changeStylePolicy({ ...place, ...change }),
+      load: () => chatApi.stylePolicy(place),
+      send: (change) => chatApi.changeStylePolicy({ ...place, ...change }),
       apply(view, { personal, ...change }) {
-        const level = departmentId ? "department" as const : groupId ? "group" as const : "organization" as const;
-        const next = change.reset ? { ...view, ...view.inherited, chosen: false }
-          : Object.keys(change).length ? { ...view, ...styled(changed(view.style, change)), level, chosen: true } : view;
+        const level = departmentId ? ("department" as const) : groupId ? ("group" as const) : ("organization" as const);
+        const next = change.reset
+          ? { ...view, ...view.inherited, chosen: false }
+          : Object.keys(change).length
+            ? { ...view, ...styled(changed(view.style, change)), level, chosen: true }
+            : view;
         if (personal === undefined) return next;
-        return { ...next, personal: personal === null ? { ...view.personal, ...view.personal.inherited, chosen: false }
-          : { ...view.personal, value: personal, level, chosen: true } };
+        return {
+          ...next,
+          personal:
+            personal === null
+              ? { ...view.personal, ...view.personal.inherited, chosen: false }
+              : { ...view.personal, value: personal, level, chosen: true },
+        };
       },
     });
   }, [departmentId, groupId]);
@@ -116,10 +157,12 @@ export function rowTimes() {
       else rows.delete(row);
       for (const listener of listeners) listener();
     },
-    of: (row: string) => [...rows.get(row)?.values() ?? []].at(-1),
+    of: (row: string) => [...(rows.get(row)?.values() ?? [])].at(-1),
     listen(listener: () => void) {
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
   };
 }

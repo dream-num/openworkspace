@@ -1,5 +1,7 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { defaultCurrencyOf } from "@open-workspace/core/localization";
 import { administers } from "@open-workspace/core/organization";
@@ -28,45 +30,54 @@ import {
   templateById,
   validateAllReachableAnswers,
   validateFormStructure,
-  type EffectiveFormsPolicy,
-  type FileUploadAnswerItem,
-  type FormAnswers,
-  type FormAudience,
-  type FormDefinition,
-  type FormPostSubmit,
-  type FormPublishing,
-  type FormQuestion,
-  type FormQuizConfig,
-  type FormResponseSummary,
-  type FormResponseView,
-  type FormSection,
-  type FormTheme,
-  type ManualQuestionGrade,
-  type PublicChallengePayload,
-  type PublicChallengeSubmission,
-  type RespondentFormView,
+} from "@open-workspace/forms-contracts";
+import type {
+  EffectiveFormsPolicy,
+  FileUploadAnswerItem,
+  FormAnswers,
+  FormAudience,
+  FormDefinition,
+  FormPostSubmit,
+  FormPublishing,
+  FormQuestion,
+  FormQuizConfig,
+  FormResponseSummary,
+  FormResponseView,
+  FormSection,
+  FormTheme,
+  ManualQuestionGrade,
+  PublicChallengePayload,
+  PublicChallengeSubmission,
+  RespondentFormView,
 } from "@open-workspace/forms-contracts";
 import { coverOf } from "@open-workspace/forms-contracts/cover";
+import { agentCall } from "@open-workspace/server-core/agents";
+import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import type { Sealer } from "@open-workspace/server-core/config/sealer";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { FileLabelsPort } from "@open-workspace/server-core/data-sync";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
-import { detectEicarSignature, type MalwareScanner } from "@open-workspace/server-core/malware";
+import { detectEicarSignature } from "@open-workspace/server-core/malware";
+import type { MalwareScanner } from "@open-workspace/server-core/malware";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { DesiredBaseField, OfficeFormsPort } from "@open-workspace/server-core/office-tables";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
 import type { RetentionPort } from "@open-workspace/server-core/retention";
-import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
-import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
-import { agentCall } from "@open-workspace/server-core/agents";
-import { starterDefaults } from "./starters.ts";
-import { templateKeywords } from "./starters.zh-CN.ts";
-import { draftFormWithModel, suggestOptionsWithModel, suggestQuestionsWithModel, summarizeResponsesWithModel } from "./ai.ts";
+import {
+  draftFormWithModel,
+  suggestOptionsWithModel,
+  suggestQuestionsWithModel,
+  summarizeResponsesWithModel,
+} from "./ai.ts";
 import { FormsPublicRateLimiter, generateLocalChallenge, hashClientIp, verifyChallengeToken } from "./challenge.ts";
 import type { FormsRepository, StoredForm, StoredFormResponse } from "./repository.ts";
+import { starterDefaults } from "./starters.ts";
+import { templateKeywords } from "./starters.zh-CN.ts";
 
 /*
  * Forms domain service (BP56 C.1–C.5):
@@ -118,7 +129,7 @@ const ACTIVE_CONTENT_MEDIA_TYPES = new Set([
   "application/xml",
   "application/x-shockwave-flash",
 ]);
-const INVALID_FILENAME_CHAR_RE = /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]/;
+const INVALID_FILENAME_CHAR_RE = /(?:[^\x20-\x7e\u0080-\uffff]|[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c])/;
 
 function anonymizedContext(context: ExecutionContext): ExecutionContext {
   return {
@@ -160,15 +171,18 @@ function requireMemberOrAdminService(context: ExecutionContext, action: string):
 function validateUploadFileName(raw: string): string {
   const trimmed = raw.trim();
   if (
-    !trimmed
-    || trimmed === "."
-    || trimmed === ".."
-    || /(^|[\\/])\.\.?($|[\\/])/.test(trimmed)
-    || INVALID_FILENAME_CHAR_RE.test(raw)
+    !trimmed ||
+    trimmed === "." ||
+    trimmed === ".." ||
+    /(^|[\\/])\.\.?($|[\\/])/.test(trimmed) ||
+    INVALID_FILENAME_CHAR_RE.test(raw)
   ) {
     throw new WorkspaceError("invalid_input", "Uploaded file name contains invalid path or control characters.");
   }
-  const cleanName = trimmed.replace(/[/\\?%*:|"<>]/g, "_").trim().slice(0, 180);
+  const cleanName = trimmed
+    .replace(/[/\\?%*:|"<>]/g, "_")
+    .trim()
+    .slice(0, 180);
   if (!cleanName || cleanName === "." || cleanName === "..") {
     throw new WorkspaceError("invalid_input", "Uploaded file name is invalid.");
   }
@@ -181,7 +195,12 @@ function sanitizeUploadMediaType(raw: string | undefined): string {
   if (!MIME_TYPE_RE.test(base)) {
     throw new WorkspaceError("invalid_input", "Uploaded file mediaType is not a valid MIME type.");
   }
-  if (ACTIVE_CONTENT_MEDIA_TYPES.has(base) || base.endsWith("+xml") || base.includes("javascript") || base.includes("html")) {
+  if (
+    ACTIVE_CONTENT_MEDIA_TYPES.has(base) ||
+    base.endsWith("+xml") ||
+    base.includes("javascript") ||
+    base.includes("html")
+  ) {
     return "application/octet-stream";
   }
   return base;
@@ -259,23 +278,31 @@ function trimTitleFormat(raw: string, theme: FormTheme) {
   const format = theme.header?.titleFormat;
   if (!format || raw === raw.trim()) return;
   const leading = raw.slice(0, raw.length - raw.trimStart().length).split("\n");
-  const titleFormat = raw.trim().split("\n").map((line, index) => {
-    const offset = index === 0 ? leading.at(-1)!.length : 0;
-    const runs = [];
-    for (const run of format[leading.length - 1 + index]?.runs ?? []) {
-      if (run.end <= offset || !line.length) continue;
-      runs.push({ ...run, end: Math.min(line.length, run.end - offset) });
-      if (run.end >= line.length + offset) break;
-    }
-    return { runs };
-  });
+  const titleFormat = raw
+    .trim()
+    .split("\n")
+    .map((line, index) => {
+      const offset = index === 0 ? leading.at(-1)!.length : 0;
+      const runs = [];
+      for (const run of format[leading.length - 1 + index]?.runs ?? []) {
+        if (run.end <= offset || !line.length) continue;
+        runs.push({ ...run, end: Math.min(line.length, run.end - offset) });
+        if (run.end >= line.length + offset) break;
+      }
+      return { runs };
+    });
   theme.header = { ...theme.header, titleFormat };
 }
 
-function defaultSectionsAndQuestions(words: ReturnType<typeof starterDefaults>): { sections: FormSection[]; questions: FormQuestion[] } {
+function defaultSectionsAndQuestions(words: ReturnType<typeof starterDefaults>): {
+  sections: FormSection[];
+  questions: FormQuestion[];
+} {
   return {
     sections: [{ id: "sec-1", title: words.section, description: "", order: 0, nextAction: { kind: "submit" } }],
-    questions: [{ id: "q-1", sectionId: "sec-1", order: 0, type: "short_answer", title: words.question, required: false }],
+    questions: [
+      { id: "q-1", sectionId: "sec-1", order: 0, type: "short_answer", title: words.question, required: false },
+    ],
   };
 }
 
@@ -302,14 +329,20 @@ export function createFormsService(options: FormsServiceOptions) {
 
   async function visibleStarters(context: ExecutionContext) {
     const hidden = new Set(await officeForms.hiddenFormStarters?.(context));
-    return formTemplates.filter(template => !hidden.has(template.id));
+    return formTemplates.filter((template) => !hidden.has(template.id));
   }
 
   async function coverableForm(workspace: string, fileId: string) {
     const form = await repository.getFormByFileId(workspace, fileId);
     if (!form) return;
     const base = await documents.entry(workspace, form.baseFileId);
-    if (!base || base.inTrash || base.protected || await documents.permitsCover?.(workspace, form.baseFileId) === false) return;
+    if (
+      !base ||
+      base.inTrash ||
+      base.protected ||
+      (await documents.permitsCover?.(workspace, form.baseFileId)) === false
+    )
+      return;
     return form;
   }
 
@@ -322,7 +355,11 @@ export function createFormsService(options: FormsServiceOptions) {
         retryAfter: missCheck.allowed ? 60 : missCheck.retryAfterSeconds,
       });
     }
-    const ceilingCheck = publicLookupRateLimiter.check(`${bucket}:ip:${clientHash}`, PUBLIC_LOOKUP_IP_CEILING_PER_MINUTE, ts);
+    const ceilingCheck = publicLookupRateLimiter.check(
+      `${bucket}:ip:${clientHash}`,
+      PUBLIC_LOOKUP_IP_CEILING_PER_MINUTE,
+      ts,
+    );
     if (!ceilingCheck.allowed) {
       throw new WorkspaceError("rate_limited", message, {
         retryable: true,
@@ -350,16 +387,7 @@ export function createFormsService(options: FormsServiceOptions) {
 
   async function effectivePolicy(workspace: string, user?: string): Promise<EffectiveFormsPolicy> {
     const at = placesOf(workspace, user);
-    const [
-      pub,
-      anon,
-      extUp,
-      maxBytes,
-      retention,
-      ipLimit,
-      formLimit,
-      challengeAfter,
-    ] = await Promise.all([
+    const [pub, anon, extUp, maxBytes, retention, ipLimit, formLimit, challengeAfter] = await Promise.all([
       configuration.resolve("forms.public.allowed", at),
       configuration.resolve("forms.anonymous.allowed", at),
       configuration.resolve("forms.externalUploads.allowed", at),
@@ -370,11 +398,31 @@ export function createFormsService(options: FormsServiceOptions) {
       configuration.value<number>("forms.public.challengeAfter", at),
     ]);
     return {
-      publicAllowed: { value: Boolean(pub.value ?? false), source: pub.source, ...(pub.locked ? { locked: true } : {}) },
-      anonymousAllowed: { value: Boolean(anon.value ?? true), source: anon.source, ...(anon.locked ? { locked: true } : {}) },
-      externalUploadsAllowed: { value: Boolean(extUp.value ?? false), source: extUp.source, ...(extUp.locked ? { locked: true } : {}) },
-      uploadMaxBytes: { value: Number(maxBytes.value ?? 10 * 1024 * 1024), source: maxBytes.source, ...(maxBytes.locked ? { locked: true } : {}) },
-      retentionDefaultDays: { value: Number(retention.value ?? 365), source: retention.source, ...(retention.locked ? { locked: true } : {}) },
+      publicAllowed: {
+        value: Boolean(pub.value ?? false),
+        source: pub.source,
+        ...(pub.locked ? { locked: true } : {}),
+      },
+      anonymousAllowed: {
+        value: Boolean(anon.value ?? true),
+        source: anon.source,
+        ...(anon.locked ? { locked: true } : {}),
+      },
+      externalUploadsAllowed: {
+        value: Boolean(extUp.value ?? false),
+        source: extUp.source,
+        ...(extUp.locked ? { locked: true } : {}),
+      },
+      uploadMaxBytes: {
+        value: Number(maxBytes.value ?? 10 * 1024 * 1024),
+        source: maxBytes.source,
+        ...(maxBytes.locked ? { locked: true } : {}),
+      },
+      retentionDefaultDays: {
+        value: Number(retention.value ?? 365),
+        source: retention.source,
+        ...(retention.locked ? { locked: true } : {}),
+      },
       publicRateLimitPerIpPerMinute: Number(ipLimit ?? 10),
       publicRateLimitPerFormPerMinute: Number(formLimit ?? 120),
       publicChallengeAfter: Number(challengeAfter ?? 2),
@@ -399,7 +447,10 @@ export function createFormsService(options: FormsServiceOptions) {
   async function requireReader(context: ExecutionContext, form: StoredForm): Promise<void> {
     const canRead = await documents.allowed(callerOf(context), form.baseFileId, "read");
     if (!canRead) {
-      throw new WorkspaceError("forbidden", "Reading responses requires read permission on this form's bound smart table.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Reading responses requires read permission on this form's bound smart table.",
+      );
     }
   }
 
@@ -474,18 +525,28 @@ export function createFormsService(options: FormsServiceOptions) {
   async function uploaderTagFor(form: StoredForm, userId: string): Promise<string> {
     if (!form.publishing.anonymousInternal) return userId;
     const key = await ensureDedupKey(form.workspaceId, form.id);
-    const digest = createHmac("sha256", key).update(`forms.upload.v1:${form.workspaceId}:${form.id}:${userId}`).digest("hex").slice(0, 32);
+    const digest = createHmac("sha256", key)
+      .update(`forms.upload.v1:${form.workspaceId}:${form.id}:${userId}`)
+      .digest("hex")
+      .slice(0, 32);
     return `anon:${digest}`;
   }
 
   async function saveUploadFolder(form: StoredForm, folderId: string, caller: ReturnType<typeof callerOf>) {
     const updated = { ...form, uploadFolderId: folderId, version: form.version + 1, updatedAt: now() };
-    return repository.atomically(async store => {
+    return repository.atomically(async (store) => {
       const saved = await store.updateForm(updated, form.version);
       if (saved && caller.context) {
-        await events?.publish(caller.context, formEvents.formChanged.type, {
-          formId: form.id, baseFileId: form.baseFileId, version: updated.version,
-        }, { subject: form.id });
+        await events?.publish(
+          caller.context,
+          formEvents.formChanged.type,
+          {
+            formId: form.id,
+            baseFileId: form.baseFileId,
+            version: updated.version,
+          },
+          { subject: form.id },
+        );
       }
       return saved;
     });
@@ -533,7 +594,11 @@ export function createFormsService(options: FormsServiceOptions) {
     return promise;
   }
 
-  async function ensureDedupKey(workspaceId: string, formId: string, store: FormsRepository = repository): Promise<Buffer> {
+  async function ensureDedupKey(
+    workspaceId: string,
+    formId: string,
+    store: FormsRepository = repository,
+  ): Promise<Buffer> {
     const existing = await store.getDedupKey(workspaceId, formId);
     if (existing) {
       return Buffer.from(sealer.open(existing.sealedKey), "base64");
@@ -555,9 +620,7 @@ export function createFormsService(options: FormsServiceOptions) {
     peopleById: Map<string, { name: string; email?: string }> = new Map(),
   ): FormResponseView {
     const person = stored.respondentUserId ? peopleById.get(stored.respondentUserId) : undefined;
-    const computed = form.quizConfig.enabled
-      ? gradeQuizResponse(form, stored.answers, stored.manualGrades)
-      : undefined;
+    const computed = form.quizConfig.enabled ? gradeQuizResponse(form, stored.answers, stored.manualGrades) : undefined;
     return {
       id: stored.id,
       workspaceId: stored.workspaceId,
@@ -601,7 +664,9 @@ export function createFormsService(options: FormsServiceOptions) {
       rowMap[resp.id] = idx + 2;
       return [
         new Date(resp.createdAt).toISOString(),
-        ...(form.publishing.anonymousInternal ? [] : [neutralizeSpreadsheetFormula(resp.respondentUserId ?? resp.respondentInputEmail ?? "Anonymous")]),
+        ...(form.publishing.anonymousInternal
+          ? []
+          : [neutralizeSpreadsheetFormula(resp.respondentUserId ?? resp.respondentInputEmail ?? "Anonymous")]),
         ...sortedQs.map((q) => formatAnswerForSheet(q, resp.answers[q.id] ?? null)),
         ...(form.quizConfig.enabled ? [resp.scoreEarned ?? null, resp.gradeStatus] : []),
       ];
@@ -642,7 +707,13 @@ export function createFormsService(options: FormsServiceOptions) {
       unlocked.map((r) => r.baseRecordId),
       true,
     );
-    await repository.markResponsesLocked(form.workspaceId, form.id, unlocked.map((r) => r.id), true, now());
+    await repository.markResponsesLocked(
+      form.workspaceId,
+      form.id,
+      unlocked.map((r) => r.id),
+      true,
+      now(),
+    );
     return result.updated;
   }
 
@@ -662,7 +733,11 @@ export function createFormsService(options: FormsServiceOptions) {
     if (reason === "paused") throw new WorkspaceError("forbidden", "This form is not currently accepting responses.");
     // Only the submission path locks records. Access review must be read-only.
     await lockClosedFormRecordsIfNeeded(form, context).catch(() => undefined);
-    if (reason === "expired") throw new WorkspaceError("forbidden", "This form has passed its closing date and is no longer accepting responses.");
+    if (reason === "expired")
+      throw new WorkspaceError(
+        "forbidden",
+        "This form has passed its closing date and is no longer accepting responses.",
+      );
     throw new WorkspaceError("forbidden", "This form has reached its maximum number of responses.");
   }
 
@@ -707,12 +782,16 @@ export function createFormsService(options: FormsServiceOptions) {
       if (field.fieldId && bound.has(field.fieldId)) {
         throw new WorkspaceError("invalid_input", starterDefaults(context.localization?.uiLocale).invalidBinding);
       }
-      if (field.linkedField && (!field.fieldId || !tableId || q.allowOther || !questionTypesForField(field).includes(q.type))) {
+      if (
+        field.linkedField &&
+        (!field.fieldId || !tableId || q.allowOther || !questionTypesForField(field).includes(q.type))
+      ) {
         throw new WorkspaceError("invalid_input", starterDefaults(context.localization?.uiLocale).invalidBinding);
       }
       if (field.fieldId) bound.add(field.fieldId);
     }
-    const synced = await officeForms.syncBaseFields(callerOf(context), baseFileId, tableId, desired, mappedFieldsOnly)
+    const synced = await officeForms
+      .syncBaseFields(callerOf(context), baseFileId, tableId, desired, mappedFieldsOnly)
       .catch((error) => fieldError(context, error));
     const updatedQuestions = questions.map((q) => ({
       ...q,
@@ -773,7 +852,10 @@ export function createFormsService(options: FormsServiceOptions) {
 
   async function requireResponseDeletion(context: ExecutionContext, form: StoredForm, stored: StoredFormResponse) {
     if (stored.recordLocked) {
-      throw new WorkspaceError("forbidden", "This response is locked read-only (graded quiz or closed form) and cannot be deleted.");
+      throw new WorkspaceError(
+        "forbidden",
+        "This response is locked read-only (graded quiz or closed form) and cannot be deleted.",
+      );
     }
     const retentionPort = options.retention?.();
     if (retentionPort) {
@@ -817,7 +899,12 @@ export function createFormsService(options: FormsServiceOptions) {
         if (evaluateSignInRequirement(form).required) continue;
         if (!(await effectivePolicy(workspace, form.createdBy)).publicAllowed.value) continue;
         if (await checkNoExternalSharingLabel(workspace, form.baseFileId)) continue;
-        result.push({ id: form.id, name: form.title, fileId: form.fileId, closed: Boolean(await responseClosure(form)) });
+        result.push({
+          id: form.id,
+          name: form.title,
+          fileId: form.fileId,
+          closed: Boolean(await responseClosure(form)),
+        });
       }
       return result;
     },
@@ -828,14 +915,18 @@ export function createFormsService(options: FormsServiceOptions) {
       async versionFor(context: ExecutionContext, id: string) {
         const form = await coverableForm(context.workspace, id);
         if (!form) return;
-        if (await documents.allowed(callerOf(context), form.baseFileId, "read") || await isInPublishedAudience(context, form)) return form.version;
+        if (
+          (await documents.allowed(callerOf(context), form.baseFileId, "read")) ||
+          (await isInPublishedAudience(context, form))
+        )
+          return form.version;
       },
       async snapshot(workspace: string, id: string, version: number) {
         const form = await coverableForm(workspace, id);
         if (form?.version === version) return coverOf(form);
       },
       async relatedFiles(workspace: string, baseId: string) {
-        return (await repository.listFormsByBaseFile(workspace, baseId)).map(form => form.fileId);
+        return (await repository.listFormsByBaseFile(workspace, baseId)).map((form) => form.fileId);
       },
     },
     effectivePolicy,
@@ -847,25 +938,46 @@ export function createFormsService(options: FormsServiceOptions) {
       requireMemberOrAdminService(context, "list form templates");
       const catalog = await starterCatalog(context.localization?.uiLocale);
       const currency = defaultCurrencyOf(context.localization);
-      return (await visibleStarters(context)).map(template => {
+      return (await visibleStarters(context)).map((template) => {
         const localized = localizeStarter(template, catalog);
-        return { ...localized, questions: localized.questions.map(question => questionInCurrency(question, currency)) };
+        return {
+          ...localized,
+          questions: localized.questions.map((question) => questionInCurrency(question, currency)),
+        };
       });
     },
-    async searchTemplates(context: ExecutionContext, { query, offset = 0, limit = 5 }: { query: string; offset?: number; limit?: number }) {
+    async searchTemplates(
+      context: ExecutionContext,
+      { query, offset = 0, limit = 5 }: { query: string; offset?: number; limit?: number },
+    ) {
       requireMemberOrAdminService(context, "search form templates");
       const terms = query.trim().toLowerCase().split(/\s+/);
-      if (!terms[0]) throw new WorkspaceError("invalid_input", "Give a keyword to search template names or categories.");
+      if (!terms[0])
+        throw new WorkspaceError("invalid_input", "Give a keyword to search template names or categories.");
       const templates = [];
       let matched = 0;
       const catalog = await starterCatalog(context.localization?.uiLocale);
       for (const template of await visibleStarters(context)) {
         const { id, name, zhName, category, description, zhDescription } = template;
         const localized = catalog[id];
-        const keywords = Object.hasOwn(templateKeywords, id) ? templateKeywords[id as keyof typeof templateKeywords] : "";
-        const text = [id, name, zhName, category, description, zhDescription, keywords,
-          localized?.name, localized?.category, localized?.description].join(" ").toLowerCase();
-        if (!terms.every(term => text.includes(term)) || matched++ < offset) continue;
+        const keywords = Object.hasOwn(templateKeywords, id)
+          ? templateKeywords[id as keyof typeof templateKeywords]
+          : "";
+        const text = [
+          id,
+          name,
+          zhName,
+          category,
+          description,
+          zhDescription,
+          keywords,
+          localized?.name,
+          localized?.category,
+          localized?.description,
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!terms.every((term) => text.includes(term)) || matched++ < offset) continue;
         if (templates.length === limit) return { templates, next: offset + limit };
         templates.push({ id, name: localized?.name ?? name, category, headerArtwork: template.theme.headerArtwork });
       }
@@ -875,7 +987,7 @@ export function createFormsService(options: FormsServiceOptions) {
     async formFields(context: ExecutionContext, input: { baseFileId: string; tableId?: string }) {
       requireMemberOrAdminService(context, "choose form fields");
       const caller = callerOf(context);
-      if (!await documents.allowed(caller, input.baseFileId, "edit")) {
+      if (!(await documents.allowed(caller, input.baseFileId, "edit"))) {
         throw new WorkspaceError("forbidden", starterDefaults(context.localization?.uiLocale).fieldAccess);
       }
       return officeForms.readBaseSchema(caller, input.baseFileId, input.tableId);
@@ -911,19 +1023,32 @@ export function createFormsService(options: FormsServiceOptions) {
 
       const tpl = source && localizeStarter(source, await starterCatalog(locale));
       const defaults = defaultSectionsAndQuestions(words);
-      const sections: FormSection[] = input.sections?.length
-        ? input.sections
-        : tpl?.sections ?? defaults.sections;
+      const sections: FormSection[] = input.sections?.length ? input.sections : (tpl?.sections ?? defaults.sections);
       const currency = defaultCurrencyOf(context.localization);
-      const questions = (input.questions ?? tpl?.questions ?? defaults.questions).map(question => questionInCurrency(question, currency));
+      const questions = (input.questions ?? tpl?.questions ?? defaults.questions).map((question) =>
+        questionInCurrency(question, currency),
+      );
       if (!input.baseFileId && questions.some((q) => q.linkedField)) {
         throw new WorkspaceError("invalid_input", words.invalidBinding);
       }
-      const theme: FormTheme = { ...defaultTheme(), ...(tpl?.theme ?? {}), ...(input.theme ?? {}) };
-      const quizConfig: FormQuizConfig = { ...defaultQuizConfig(), ...(tpl?.quizConfig ?? {}), ...(input.quizConfig ?? {}) };
-      const publishing: FormPublishing = { ...defaultPublishing(), ...(tpl?.publishing ?? {}), ...(input.publishing ?? {}) };
+      const theme: FormTheme = { ...defaultTheme(), ...tpl?.theme, ...input.theme };
+      const quizConfig: FormQuizConfig = {
+        ...defaultQuizConfig(),
+        ...tpl?.quizConfig,
+        ...input.quizConfig,
+      };
+      const publishing: FormPublishing = {
+        ...defaultPublishing(),
+        ...tpl?.publishing,
+        ...input.publishing,
+      };
       publishing.mappedFieldsOnly = questions.some((q) => q.linkedField) || undefined;
-      const postSubmit: FormPostSubmit = { ...defaultPostSubmit(), confirmationMessage: words.confirmation, ...(tpl?.postSubmit ?? {}), ...(input.postSubmit ?? {}) };
+      const postSubmit: FormPostSubmit = {
+        ...defaultPostSubmit(),
+        confirmationMessage: words.confirmation,
+        ...tpl?.postSubmit,
+        ...input.postSubmit,
+      };
 
       const structureIssues = validateFormStructure({ sections, questions, theme }, words);
       if (structureIssues.length) {
@@ -949,8 +1074,11 @@ export function createFormsService(options: FormsServiceOptions) {
         if (!existingBase || existingBase.kind !== "base") {
           throw new WorkspaceError("not_found", "Bound smart table not found or is not a smart table (base).");
         }
-        if (!await documents.allowed(caller, baseFileId, "edit")) {
-          throw new WorkspaceError("forbidden", "Creating a form on an existing smart table requires edit permission on that smart table.");
+        if (!(await documents.allowed(caller, baseFileId, "edit"))) {
+          throw new WorkspaceError(
+            "forbidden",
+            "Creating a form on an existing smart table requires edit permission on that smart table.",
+          );
         }
         parentId = input.folder !== undefined ? input.folder : existingBase.parentId;
       } else {
@@ -965,7 +1093,13 @@ export function createFormsService(options: FormsServiceOptions) {
       }
 
       // Sync form questions 1:1 to smart table fields via OFFICE_FORMS_PORT.
-      const synced = await syncFormQuestionsToBase(context, baseFileId, input.tableId, questions, publishing.mappedFieldsOnly);
+      const synced = await syncFormQuestionsToBase(
+        context,
+        baseFileId,
+        input.tableId,
+        questions,
+        publishing.mappedFieldsOnly,
+      );
 
       // Create the Drive catalog entry for the form itself (`kind: "form"`).
       const formId = randomUUID();
@@ -1010,25 +1144,34 @@ export function createFormsService(options: FormsServiceOptions) {
         if (stored.publishing.anonymousInternal) {
           await ensureDedupKey(context.workspace, formId, store);
         }
-        await events?.publish(context, formEvents.formCreated.type, {
-          formId: stored.id,
-          fileId: stored.fileId,
-          baseFileId: stored.baseFileId,
-          tableId: stored.tableId,
-          ...(stored.templateId ? { templateId: stored.templateId } : {}),
-        }, { subject: stored.id });
+        await events?.publish(
+          context,
+          formEvents.formCreated.type,
+          {
+            formId: stored.id,
+            fileId: stored.fileId,
+            baseFileId: stored.baseFileId,
+            tableId: stored.tableId,
+            ...(stored.templateId ? { templateId: stored.templateId } : {}),
+          },
+          { subject: stored.id },
+        );
       });
 
-      const recordDisclosure = (modelUse: string) => options.aiDisclosure?.()?.recordDisclosure({
-        workspace: context.workspace,
-        resourceType: "forms.form",
-        resourceId: stored.id,
-        contentKind: "published",
-        modelUse,
-        standards: ["c2pa", "gb45438"],
-        humanEdited: false,
-        sourceOrigin: "generated",
-      }).catch(() => undefined);
+      const recordDisclosure = (modelUse: string) =>
+        options
+          .aiDisclosure?.()
+          ?.recordDisclosure({
+            workspace: context.workspace,
+            resourceType: "forms.form",
+            resourceId: stored.id,
+            contentKind: "published",
+            modelUse,
+            standards: ["c2pa", "gb45438"],
+            humanEdited: false,
+            sourceOrigin: "generated",
+          })
+          .catch(() => undefined);
       if (agentCall(context) || context.actor.kind === "service") await recordDisclosure("forms.agent.create");
       if (input.fromAiDraft) await recordDisclosure("forms.draft");
 
@@ -1047,57 +1190,82 @@ export function createFormsService(options: FormsServiceOptions) {
       form?: FormDefinition;
       respondentForm?: RespondentFormView;
     }> {
-      const stored = (await repository.getForm(context.workspace, formId))
-        ?? (await repository.getFormByFileId(context.workspace, formId));
+      const stored =
+        (await repository.getForm(context.workspace, formId)) ??
+        (await repository.getFormByFileId(context.workspace, formId));
       if (!stored) throw new WorkspaceError("not_found", "Form not found.");
       const caller = callerOf(context);
       const canEdit = await documents.allowed(caller, stored.baseFileId, "edit");
-      const canRead = canEdit || await documents.allowed(caller, stored.baseFileId, "read");
+      const canRead = canEdit || (await documents.allowed(caller, stored.baseFileId, "read"));
       const signIn = evaluateSignInRequirement(stored);
       if (canEdit) {
-        return { mode: "editor", canEdit: true, canReadResponses: true, requiresSignIn: signIn.required, signInReasons: signIn.reasons, form: stored };
+        return {
+          mode: "editor",
+          canEdit: true,
+          canReadResponses: true,
+          requiresSignIn: signIn.required,
+          signInReasons: signIn.reasons,
+          form: stored,
+        };
       }
       if (canRead) {
-        return { mode: "reader", canEdit: false, canReadResponses: true, requiresSignIn: signIn.required, signInReasons: signIn.reasons, form: sanitizeFormForReader(stored) };
+        return {
+          mode: "reader",
+          canEdit: false,
+          canReadResponses: true,
+          requiresSignIn: signIn.required,
+          signInReasons: signIn.reasons,
+          form: sanitizeFormForReader(stored),
+        };
       }
       if (await isInPublishedAudience(context, stored)) {
-        const aiDisclosure = (await options.aiDisclosure?.()?.summariesFor(stored.workspaceId, "forms.form", [stored.id]).catch(() => new Map()))?.get(stored.id);
+        const aiDisclosure = (
+          await options
+            .aiDisclosure?.()
+            ?.summariesFor(stored.workspaceId, "forms.form", [stored.id])
+            .catch(() => new Map())
+        )?.get(stored.id);
         return {
           mode: "respondent",
           canEdit: false,
           canReadResponses: false,
           requiresSignIn: signIn.required,
           signInReasons: signIn.reasons,
-          respondentForm: sanitizeFormForRespondent(stored, { ...(aiDisclosure?.containsAiGenerated ? { aiDisclosure } : {}) }),
+          respondentForm: sanitizeFormForRespondent(stored, aiDisclosure?.containsAiGenerated ? { aiDisclosure } : {}),
         };
       }
       throw new WorkspaceError("not_found", "Form not found or you do not have access to it.");
     },
 
-    async listForms(context: ExecutionContext, options?: { status?: string }): Promise<{
-      id: string;
-      fileId: string;
-      baseFileId?: string;
-      tableId?: string;
-      linkedSheetFileId?: string | null;
-      title: string;
-      description: string;
-      status: FormDefinition["status"];
-      role: "editor" | "reader" | "respondent";
-      responseCount?: number;
-      quizEnabled: boolean;
-      themeAccentColor?: string;
-      publicToken?: string | null;
-      updatedAt: number;
-      createdAt: number;
-    }[]> {
+    async listForms(
+      context: ExecutionContext,
+      options?: { status?: string },
+    ): Promise<
+      {
+        id: string;
+        fileId: string;
+        baseFileId?: string;
+        tableId?: string;
+        linkedSheetFileId?: string | null;
+        title: string;
+        description: string;
+        status: FormDefinition["status"];
+        role: "editor" | "reader" | "respondent";
+        responseCount?: number;
+        quizEnabled: boolean;
+        themeAccentColor?: string;
+        publicToken?: string | null;
+        updatedAt: number;
+        createdAt: number;
+      }[]
+    > {
       const all = await repository.listForms(context.workspace);
       const caller = callerOf(context);
       const out = [];
       for (const f of all) {
         if (options?.status && f.status !== options.status) continue;
         const canEdit = await documents.allowed(caller, f.baseFileId, "edit");
-        const canRead = canEdit || await documents.allowed(caller, f.baseFileId, "read");
+        const canRead = canEdit || (await documents.allowed(caller, f.baseFileId, "read"));
         if (canEdit || canRead) {
           const responseCount = await repository.countResponses(context.workspace, f.id);
           out.push({
@@ -1109,7 +1277,7 @@ export function createFormsService(options: FormsServiceOptions) {
             title: f.title,
             description: f.description,
             status: f.status,
-            role: canEdit ? "editor" as const : "reader" as const,
+            role: canEdit ? ("editor" as const) : ("reader" as const),
             responseCount,
             quizEnabled: f.quizConfig.enabled,
             themeAccentColor: f.theme.accentColor,
@@ -1157,7 +1325,10 @@ export function createFormsService(options: FormsServiceOptions) {
       if (!existing) throw new WorkspaceError("not_found", "Form not found.");
       await requireEditor(context, existing);
       if (input.expectedVersion !== undefined && input.expectedVersion !== existing.version) {
-        throw new WorkspaceError("conflict", `Form was modified elsewhere (version ${existing.version}, expected ${input.expectedVersion}).`);
+        throw new WorkspaceError(
+          "conflict",
+          `Form was modified elsewhere (version ${existing.version}, expected ${input.expectedVersion}).`,
+        );
       }
 
       const nextTitle = input.title !== undefined ? input.title.trim() : existing.title;
@@ -1166,35 +1337,42 @@ export function createFormsService(options: FormsServiceOptions) {
       // An autosave can finish while the author is still editing a new question.
       // Keep the assigned column by question ID even if the next draft predates that response.
       const savedQuestions = new Map(existing.questions.map((q) => [q.id, q]));
-      const nextQuestions = input.questions?.map((question) => {
-        // A question that was already about money and names no currency is in USD; only one that is new to it gets a default.
-        // Sent back without its currency, it keeps the one it was saved with.
-        const before = savedQuestions.get(question.id);
-        const q = before?.type !== question.type ? questionInCurrency(question, defaultCurrencyOf(context.localization)) : {
-          ...question,
-          ...(!question.currencyCode && before.currencyCode ? { currencyCode: before.currencyCode } : {}),
-          ...(!question.lineItemCurrency && before.lineItemCurrency ? { lineItemCurrency: before.lineItemCurrency } : {}),
-        };
-        if (!existing.publishing.mappedFieldsOnly) return q;
-        const saved = savedQuestions.get(q.id);
-        if (!saved?.baseFieldId || (q.baseFieldId && q.baseFieldId !== saved.baseFieldId)) return q;
-        return { ...q, baseFieldId: saved.baseFieldId, linkedField: saved.linkedField || q.linkedField };
-      }) ?? existing.questions;
+      const nextQuestions =
+        input.questions?.map((question) => {
+          // A question that was already about money and names no currency is in USD; only one that is new to it gets a default.
+          // Sent back without its currency, it keeps the one it was saved with.
+          const before = savedQuestions.get(question.id);
+          const q =
+            before?.type !== question.type
+              ? questionInCurrency(question, defaultCurrencyOf(context.localization))
+              : {
+                  ...question,
+                  ...(!question.currencyCode && before.currencyCode ? { currencyCode: before.currencyCode } : {}),
+                  ...(!question.lineItemCurrency && before.lineItemCurrency
+                    ? { lineItemCurrency: before.lineItemCurrency }
+                    : {}),
+                };
+          if (!existing.publishing.mappedFieldsOnly) return q;
+          const saved = savedQuestions.get(q.id);
+          if (!saved?.baseFieldId || (q.baseFieldId && q.baseFieldId !== saved.baseFieldId)) return q;
+          return { ...q, baseFieldId: saved.baseFieldId, linkedField: saved.linkedField || q.linkedField };
+        }) ?? existing.questions;
       const nextPublishing: FormPublishing = {
         ...existing.publishing,
-        ...(input.publishing ?? {}),
+        ...input.publishing,
         audience: input.publishing?.audience ?? existing.publishing.audience,
         mappedFieldsOnly: existing.publishing.mappedFieldsOnly || nextQuestions.some((q) => q.linkedField) || undefined,
       };
-      const nextQuizConfig: FormQuizConfig = { ...existing.quizConfig, ...(input.quizConfig ?? {}) };
-      const nextTheme: FormTheme = { ...existing.theme, ...(input.theme ?? {}) };
+      const nextQuizConfig: FormQuizConfig = { ...existing.quizConfig, ...input.quizConfig };
+      const nextTheme: FormTheme = { ...existing.theme, ...input.theme };
       // A plain-text update must not transfer old links to unrelated replacement text.
       if (nextTheme.header && !input.theme?.header) {
         nextTheme.header = { ...nextTheme.header };
         if (nextTitle !== existing.title) delete nextTheme.header.titleFormat;
-        if (input.description !== undefined && input.description !== existing.description) delete nextTheme.header.descriptionFormat;
+        if (input.description !== undefined && input.description !== existing.description)
+          delete nextTheme.header.descriptionFormat;
       }
-      const nextPostSubmit: FormPostSubmit = { ...existing.postSubmit, ...(input.postSubmit ?? {}) };
+      const nextPostSubmit: FormPostSubmit = { ...existing.postSubmit, ...input.postSubmit };
 
       const issues = validateFormStructure(
         { sections: nextSections, questions: nextQuestions, theme: nextTheme },
@@ -1218,16 +1396,28 @@ export function createFormsService(options: FormsServiceOptions) {
       if (nextPublishing.audience.kind === "public") {
         const pol = await effectivePolicy(context.workspace, context.actor.id);
         if (!pol.publicAllowed.value) {
-          throw new WorkspaceError("forbidden", "Public forms (anyone with the link) are disabled by organization policy.");
+          throw new WorkspaceError(
+            "forbidden",
+            "Public forms (anyone with the link) are disabled by organization policy.",
+          );
         }
         const label = await checkNoExternalSharingLabel(context.workspace, existing.baseFileId);
         if (label) {
-          throw new WorkspaceError("forbidden", `Bound smart table carries sensitivity label "${label}" forbidding external sharing; public access is refused.`);
+          throw new WorkspaceError(
+            "forbidden",
+            `Bound smart table carries sensitivity label "${label}" forbidding external sharing; public access is refused.`,
+          );
         }
       }
 
       const synced = input.questions
-        ? await syncFormQuestionsToBase(context, existing.baseFileId, existing.tableId, nextQuestions, nextPublishing.mappedFieldsOnly)
+        ? await syncFormQuestionsToBase(
+            context,
+            existing.baseFileId,
+            existing.tableId,
+            nextQuestions,
+            nextPublishing.mappedFieldsOnly,
+          )
         : { tableId: existing.tableId, tableName: existing.tableName, questions: existing.questions };
 
       const ts = now();
@@ -1253,19 +1443,29 @@ export function createFormsService(options: FormsServiceOptions) {
         if (updated.publishing.anonymousInternal) {
           await ensureDedupKey(context.workspace, updated.id, store);
         }
-        await events?.publish(context, formEvents.formChanged.type, {
-          formId: updated.id,
-          baseFileId: updated.baseFileId,
-          version: updated.version,
-          ...(updated.linkedSheetFileId ? { linkedSheetFileId: updated.linkedSheetFileId } : {}),
-        }, { subject: updated.id });
+        await events?.publish(
+          context,
+          formEvents.formChanged.type,
+          {
+            formId: updated.id,
+            baseFileId: updated.baseFileId,
+            version: updated.version,
+            ...(updated.linkedSheetFileId ? { linkedSheetFileId: updated.linkedSheetFileId } : {}),
+          },
+          { subject: updated.id },
+        );
       });
 
       if (nextTitle !== existing.title && documents.rename) {
-        const renamed = await documents.rename(callerOf(context), existing.fileId, nextTitle).then(() => true, () => false);
+        const renamed = await documents.rename(callerOf(context), existing.fileId, nextTitle).then(
+          () => true,
+          () => false,
+        );
         if (!renamed) {
           const ownerId = await resolveBaseOwnerId(existing.workspaceId, existing.fileId, existing.createdBy);
-          await documents.rename(callerOf(ownerContextOf(existing.workspaceId, ownerId, context)), existing.fileId, nextTitle).catch(() => undefined);
+          await documents
+            .rename(callerOf(ownerContextOf(existing.workspaceId, ownerId, context)), existing.fileId, nextTitle)
+            .catch(() => undefined);
         }
       }
 
@@ -1283,7 +1483,7 @@ export function createFormsService(options: FormsServiceOptions) {
 
       const nextPublishing: FormPublishing = {
         ...existing.publishing,
-        ...(input.publishing ?? {}),
+        ...input.publishing,
         audience: input.audience ?? input.publishing?.audience ?? existing.publishing.audience,
         acceptingResponses: input.publishing?.acceptingResponses ?? true,
         mappedFieldsOnly: existing.publishing.mappedFieldsOnly,
@@ -1300,11 +1500,17 @@ export function createFormsService(options: FormsServiceOptions) {
       let publicToken = existing.publicToken ?? null;
       if (nextPublishing.audience.kind === "public") {
         if (!pol.publicAllowed.value) {
-          throw new WorkspaceError("forbidden", "Publishing forms to anyone with the link is disabled by organization policy.");
+          throw new WorkspaceError(
+            "forbidden",
+            "Publishing forms to anyone with the link is disabled by organization policy.",
+          );
         }
         const blockedLabel = await checkNoExternalSharingLabel(context.workspace, existing.baseFileId);
         if (blockedLabel) {
-          throw new WorkspaceError("forbidden", `Cannot publish publicly: bound smart table carries sensitivity label "${blockedLabel}" with noExternalSharing.`);
+          throw new WorkspaceError(
+            "forbidden",
+            `Cannot publish publicly: bound smart table carries sensitivity label "${blockedLabel}" with noExternalSharing.`,
+          );
         }
         if (!publicToken) {
           publicToken = randomBytes(24).toString("base64url");
@@ -1331,11 +1537,16 @@ export function createFormsService(options: FormsServiceOptions) {
         if (updated.publishing.anonymousInternal) {
           await ensureDedupKey(context.workspace, updated.id, store);
         }
-        await events?.publish(context, formEvents.formPublished.type, {
-          formId: updated.id,
-          audienceKind: updated.publishing.audience.kind,
-          requiresSignIn: signIn.required,
-        }, { subject: updated.id });
+        await events?.publish(
+          context,
+          formEvents.formPublished.type,
+          {
+            formId: updated.id,
+            audienceKind: updated.publishing.audience.kind,
+            requiresSignIn: signIn.required,
+          },
+          { subject: updated.id },
+        );
       });
 
       return {
@@ -1361,7 +1572,7 @@ export function createFormsService(options: FormsServiceOptions) {
         ...existing,
         status: targetStatus,
         publishing: { ...existing.publishing, acceptingResponses: false },
-        closedAt: targetStatus === "closed" ? ts : existing.closedAt ?? null,
+        closedAt: targetStatus === "closed" ? ts : (existing.closedAt ?? null),
         version: existing.version + 1,
         updatedAt: ts,
       };
@@ -1374,11 +1585,16 @@ export function createFormsService(options: FormsServiceOptions) {
       await repository.atomically(async (store) => {
         const ok = await store.updateForm(updated, existing.version);
         if (!ok) throw new WorkspaceError("conflict", "Form changed concurrently.");
-        await events?.publish(context, formEvents.formUnpublished.type, {
-          formId: updated.id,
-          status: targetStatus,
-          lockedRecords,
-        }, { subject: updated.id });
+        await events?.publish(
+          context,
+          formEvents.formUnpublished.type,
+          {
+            formId: updated.id,
+            status: targetStatus,
+            lockedRecords,
+          },
+          { subject: updated.id },
+        );
       });
 
       return { form: updated, lockedRecords };
@@ -1394,17 +1610,27 @@ export function createFormsService(options: FormsServiceOptions) {
 
       await repository.atomically(async (store) => {
         await store.deleteForm(context.workspace, formId);
-        await events?.publish(context, formEvents.formDeleted.type, {
-          formId: existing.id,
-          baseFileId: existing.baseFileId,
-        }, { subject: existing.id });
+        await events?.publish(
+          context,
+          formEvents.formDeleted.type,
+          {
+            formId: existing.id,
+            baseFileId: existing.baseFileId,
+          },
+          { subject: existing.id },
+        );
       });
       // Trash the Drive `kind: "form"` catalog entry so deleting a form leaves no orphaned file in Drive.
       if (documents.trash) {
-        const trashed = await documents.trash(callerOf(context), existing.fileId).then(() => true, () => false);
+        const trashed = await documents.trash(callerOf(context), existing.fileId).then(
+          () => true,
+          () => false,
+        );
         if (!trashed) {
           const ownerId = await resolveBaseOwnerId(existing.workspaceId, existing.fileId, existing.createdBy);
-          await documents.trash(callerOf(ownerContextOf(existing.workspaceId, ownerId, context)), existing.fileId).catch(() => undefined);
+          await documents
+            .trash(callerOf(ownerContextOf(existing.workspaceId, ownerId, context)), existing.fileId)
+            .catch(() => undefined);
         }
       }
       return { deleted: true, id: formId };
@@ -1426,7 +1652,7 @@ export function createFormsService(options: FormsServiceOptions) {
         if (!sheet || sheet.kind !== "sheet") {
           throw new WorkspaceError("not_found", "Target spreadsheet not found or is not a sheet.");
         }
-        if (!await documents.allowed(caller, sheetFileId, "edit")) {
+        if (!(await documents.allowed(caller, sheetFileId, "edit"))) {
           throw new WorkspaceError("forbidden", "Linking a spreadsheet requires edit permission on that spreadsheet.");
         }
       } else {
@@ -1450,12 +1676,17 @@ export function createFormsService(options: FormsServiceOptions) {
       await repository.atomically(async (store) => {
         const ok = await store.updateForm(updated, existing.version);
         if (!ok) throw new WorkspaceError("conflict", "Form changed while linking spreadsheet.");
-        await events?.publish(context, formEvents.formChanged.type, {
-          formId: updated.id,
-          baseFileId: updated.baseFileId,
-          version: updated.version,
-          linkedSheetFileId: sheetFileId,
-        }, { subject: updated.id });
+        await events?.publish(
+          context,
+          formEvents.formChanged.type,
+          {
+            formId: updated.id,
+            baseFileId: updated.baseFileId,
+            version: updated.version,
+            linkedSheetFileId: sheetFileId,
+          },
+          { subject: updated.id },
+        );
       });
 
       await syncLinkedSheetIfConfigured(updated, context);
@@ -1474,11 +1705,14 @@ export function createFormsService(options: FormsServiceOptions) {
     }> {
       const form = await repository.getForm(context.workspace, input.formId);
       if (!form) throw new WorkspaceError("not_found", "Form not found.");
-      if (context.role === "guest" && await checkNoExternalSharingLabel(form.workspaceId, form.baseFileId)) {
-        throw new WorkspaceError("forbidden", "This form is restricted from external access by organization sensitivity policy.");
+      if (context.role === "guest" && (await checkNoExternalSharingLabel(form.workspaceId, form.baseFileId))) {
+        throw new WorkspaceError(
+          "forbidden",
+          "This form is restricted from external access by organization sensitivity policy.",
+        );
       }
       const canEdit = await documents.allowed(callerOf(context), form.baseFileId, "edit");
-      const inAudience = canEdit || await isInPublishedAudience(context, form);
+      const inAudience = canEdit || (await isInPublishedAudience(context, form));
       if (!inAudience) {
         throw new WorkspaceError("forbidden", "You are not in the respondent audience for this form.");
       }
@@ -1497,15 +1731,12 @@ export function createFormsService(options: FormsServiceOptions) {
         rawAnswers: input.answers ?? {},
         respondentUserId: form.publishing.anonymousInternal ? null : context.actor.id,
         signingUserId: context.actor.id,
-        respondentInputEmail: form.publishing.anonymousInternal ? null : (input.respondentInputEmail?.trim() || null),
+        respondentInputEmail: form.publishing.anonymousInternal ? null : input.respondentInputEmail?.trim() || null,
         isPublicUnauthenticated: false,
       });
     },
 
-    async getPublicForm(
-      publicToken: string,
-      clientIp: string,
-    ): Promise<RespondentFormView> {
+    async getPublicForm(publicToken: string, clientIp: string): Promise<RespondentFormView> {
       const ts = now();
       const clientHash = hashClientIp(signingKey(), clientIp);
       assertPreLookupAllowed(
@@ -1563,8 +1794,17 @@ export function createFormsService(options: FormsServiceOptions) {
         }
       }
 
-      const aiDisclosure = (await options.aiDisclosure?.()?.summariesFor(form.workspaceId, "forms.form", [form.id]).catch(() => new Map()))?.get(form.id);
-      return sanitizeFormForRespondent(form, { challengeRequired, challenge, ...(aiDisclosure?.containsAiGenerated ? { aiDisclosure } : {}) });
+      const aiDisclosure = (
+        await options
+          .aiDisclosure?.()
+          ?.summariesFor(form.workspaceId, "forms.form", [form.id])
+          .catch(() => new Map())
+      )?.get(form.id);
+      return sanitizeFormForRespondent(form, {
+        challengeRequired,
+        challenge,
+        ...(aiDisclosure?.containsAiGenerated ? { aiDisclosure } : {}),
+      });
     },
 
     async issuePublicChallenge(publicToken: string, clientIp: string): Promise<PublicChallengePayload> {
@@ -1611,10 +1851,14 @@ export function createFormsService(options: FormsServiceOptions) {
         ts,
       );
       if (!chCheck.allowed) {
-        throw new WorkspaceError("rate_limited", "Too many verification challenge requests. Please wait a minute and try again.", {
-          retryable: true,
-          retryAfter: chCheck.retryAfterSeconds,
-        });
+        throw new WorkspaceError(
+          "rate_limited",
+          "Too many verification challenge requests. Please wait a minute and try again.",
+          {
+            retryable: true,
+            retryAfter: chCheck.retryAfterSeconds,
+          },
+        );
       }
       const generated = generateLocalChallenge(signingKey(), form.workspaceId, form.id, clientHash, ts);
       await repository.createChallenge({
@@ -1703,16 +1947,24 @@ export function createFormsService(options: FormsServiceOptions) {
 
       try {
         if (memIpHits >= pol.publicRateLimitPerIpPerMinute) {
-          throw new WorkspaceError("rate_limited", "Too many submissions from your network address. Please wait a minute and try again.", {
-            retryable: true,
-            retryAfter: 60,
-          });
+          throw new WorkspaceError(
+            "rate_limited",
+            "Too many submissions from your network address. Please wait a minute and try again.",
+            {
+              retryable: true,
+              retryAfter: 60,
+            },
+          );
         }
         if (memFormHits >= pol.publicRateLimitPerFormPerMinute) {
-          throw new WorkspaceError("rate_limited", "This form is receiving too many submissions right now. Please try again shortly.", {
-            retryable: true,
-            retryAfter: 60,
-          });
+          throw new WorkspaceError(
+            "rate_limited",
+            "This form is receiving too many submissions right now. Please try again shortly.",
+            {
+              retryable: true,
+              retryAfter: 60,
+            },
+          );
         }
 
         await maybePrunePublicState(ts);
@@ -1724,19 +1976,30 @@ export function createFormsService(options: FormsServiceOptions) {
         const currentFormHits = Math.max(memFormHits, freshMemFormHits, dbFormHits);
 
         if (currentIpHits >= pol.publicRateLimitPerIpPerMinute) {
-          throw new WorkspaceError("rate_limited", "Too many submissions from your network address. Please wait a minute and try again.", {
-            retryable: true,
-            retryAfter: 60,
-          });
+          throw new WorkspaceError(
+            "rate_limited",
+            "Too many submissions from your network address. Please wait a minute and try again.",
+            {
+              retryable: true,
+              retryAfter: 60,
+            },
+          );
         }
         if (currentFormHits >= pol.publicRateLimitPerFormPerMinute) {
-          throw new WorkspaceError("rate_limited", "This form is receiving too many submissions right now. Please try again shortly.", {
-            retryable: true,
-            retryAfter: 60,
-          });
+          throw new WorkspaceError(
+            "rate_limited",
+            "This form is receiving too many submissions right now. Please try again shortly.",
+            {
+              retryable: true,
+              retryAfter: 60,
+            },
+          );
         }
 
-        const issueFreshChallenge = async (reason: "challenge_required" | "challenge_invalid", message: string): Promise<never> => {
+        const issueFreshChallenge = async (
+          reason: "challenge_required" | "challenge_invalid",
+          message: string,
+        ): Promise<never> => {
           const chCheck = challengeRateLimiter.checkTwo(
             `${form.workspaceId}:${form.id}:ch-ip:${clientHash}`,
             pol.publicRateLimitPerIpPerMinute,
@@ -1745,10 +2008,14 @@ export function createFormsService(options: FormsServiceOptions) {
             ts,
           );
           if (!chCheck.allowed) {
-            throw new WorkspaceError("rate_limited", "Too many verification challenge attempts. Please wait a minute and try again.", {
-              retryable: true,
-              retryAfter: chCheck.retryAfterSeconds,
-            });
+            throw new WorkspaceError(
+              "rate_limited",
+              "Too many verification challenge attempts. Please wait a minute and try again.",
+              {
+                retryable: true,
+                retryAfter: chCheck.retryAfterSeconds,
+              },
+            );
           }
           const generated = generateLocalChallenge(signingKey(), form.workspaceId, form.id, clientHash, ts);
           await repository.createChallenge({
@@ -1776,25 +2043,35 @@ export function createFormsService(options: FormsServiceOptions) {
         if (currentIpHits >= pol.publicChallengeAfter) {
           releaseInflight();
           if (!input.challenge) {
-            await issueFreshChallenge("challenge_required", "Complete the verification challenge before submitting again.");
+            await issueFreshChallenge(
+              "challenge_required",
+              "Complete the verification challenge before submitting again.",
+            );
           }
           const sub = input.challenge!;
-          const hasValidShape = typeof sub.nonce === "string" && sub.nonce.length > 0
-            && typeof sub.token === "string" && sub.token.length > 0
-            && typeof sub.answer === "string" && sub.answer.trim().length > 0;
+          const hasValidShape =
+            typeof sub.nonce === "string" &&
+            sub.nonce.length > 0 &&
+            typeof sub.token === "string" &&
+            sub.token.length > 0 &&
+            typeof sub.answer === "string" &&
+            sub.answer.trim().length > 0;
           const storedChallenge = hasValidShape
             ? await repository.getChallenge(form.workspaceId, sub.nonce)
             : undefined;
           const hmacOk = Boolean(
-            storedChallenge
-            && storedChallenge.formId === form.id
-            && storedChallenge.clientHash === clientHash
-            && storedChallenge.usedAt === null
-            && storedChallenge.expiresAt >= ts
-            && verifyChallengeToken(signingKey(), form.workspaceId, form.id, clientHash, storedChallenge.expiresAt, sub),
+            storedChallenge &&
+            storedChallenge.formId === form.id &&
+            storedChallenge.clientHash === clientHash &&
+            storedChallenge.usedAt === null &&
+            storedChallenge.expiresAt >= ts &&
+            verifyChallengeToken(signingKey(), form.workspaceId, form.id, clientHash, storedChallenge.expiresAt, sub),
           );
           if (!hmacOk) {
-            await issueFreshChallenge("challenge_invalid", "The verification challenge token or answer was invalid or expired. Try the new challenge.");
+            await issueFreshChallenge(
+              "challenge_invalid",
+              "The verification challenge token or answer was invalid or expired. Try the new challenge.",
+            );
           }
           // Atomically consume the single-use challenge nonce in DB (prevents concurrent replay).
           const consumed = await repository.consumeChallenge(
@@ -1806,7 +2083,10 @@ export function createFormsService(options: FormsServiceOptions) {
             ts,
           );
           if (!consumed) {
-            await issueFreshChallenge("challenge_invalid", "The verification challenge answer was invalid or expired. Try the new challenge.");
+            await issueFreshChallenge(
+              "challenge_invalid",
+              "The verification challenge answer was invalid or expired. Try the new challenge.",
+            );
           }
         }
 
@@ -1820,12 +2100,16 @@ export function createFormsService(options: FormsServiceOptions) {
         );
         releaseInflight();
         if (!slot.allowed) {
-          throw new WorkspaceError("rate_limited", slot.bucket === "a"
-            ? "Too many submissions from your network address. Please wait a minute and try again."
-            : "This form is receiving too many submissions right now. Please try again shortly.", {
-            retryable: true,
-            retryAfter: slot.retryAfterSeconds,
-          });
+          throw new WorkspaceError(
+            "rate_limited",
+            slot.bucket === "a"
+              ? "Too many submissions from your network address. Please wait a minute and try again."
+              : "This form is receiving too many submissions right now. Please try again shortly.",
+            {
+              retryable: true,
+              retryAfter: slot.retryAfterSeconds,
+            },
+          );
         }
       } finally {
         releaseInflight();
@@ -1875,15 +2159,20 @@ export function createFormsService(options: FormsServiceOptions) {
 
       const canReadTable = await documents.allowed(callerOf(context), form.baseFileId, "read");
       if (canReadTable) {
-        const people = !form.publishing.anonymousInternal && stored.respondentUserId && memberships
-          ? await memberships.people(context.workspace, [stored.respondentUserId])
-          : [];
+        const people =
+          !form.publishing.anonymousInternal && stored.respondentUserId && memberships
+            ? await memberships.people(context.workspace, [stored.respondentUserId])
+            : [];
         const peopleById = new Map(people.map((p) => [p.id, { name: p.name, email: p.email }]));
         return toResponseView(form, stored, peopleById);
       }
 
       // Respondent of ONE response: signed-in user may view their own non-anonymous response ONLY!
-      if (!form.publishing.anonymousInternal && stored.respondentUserId && stored.respondentUserId === context.actor.id) {
+      if (
+        !form.publishing.anonymousInternal &&
+        stored.respondentUserId &&
+        stored.respondentUserId === context.actor.id
+      ) {
         const view = toResponseView(form, stored);
         return sanitizeResponseForRespondent(form, view);
       }
@@ -1915,18 +2204,22 @@ export function createFormsService(options: FormsServiceOptions) {
         throw new WorkspaceError("forbidden", "Editing responses after submission is disabled on this form.");
       }
       if (
-        stored.recordLocked
-        || stored.gradeStatus === "graded"
-        || stored.gradeStatus === "released"
-        || Object.keys(stored.manualGrades).length > 0
+        stored.recordLocked ||
+        stored.gradeStatus === "graded" ||
+        stored.gradeStatus === "released" ||
+        Object.keys(stored.manualGrades).length > 0
       ) {
-        throw new WorkspaceError("forbidden", "This response is graded or locked read-only and can no longer be edited.");
+        throw new WorkspaceError(
+          "forbidden",
+          "This response is graded or locked read-only and can no longer be edited.",
+        );
       }
       await ensureClosedNotExpired(form, context);
 
-      const nextInputEmail = input.respondentInputEmail !== undefined
-        ? (input.respondentInputEmail.trim() || null)
-        : stored.respondentInputEmail;
+      const nextInputEmail =
+        input.respondentInputEmail !== undefined
+          ? input.respondentInputEmail.trim() || null
+          : stored.respondentInputEmail;
       if (form.publishing.collectIdentity === "respondent_input" && !form.publishing.anonymousInternal) {
         if (!nextInputEmail || !EMAIL_RE.test(nextInputEmail)) {
           throw new WorkspaceError("invalid_input", "A valid email address is required by this form.");
@@ -1939,10 +2232,17 @@ export function createFormsService(options: FormsServiceOptions) {
       if (path.cycleDetected || !path.completed) {
         throw new WorkspaceError("invalid_input", "Form section branching contains an invalid loop.");
       }
-      const { normalized, issues } = validateAllReachableAnswers(form, path.reachableQuestionIds, input.answers ?? {}, context.localization?.uiLocale);
+      const { normalized, issues } = validateAllReachableAnswers(
+        form,
+        path.reachableQuestionIds,
+        input.answers ?? {},
+        context.localization?.uiLocale,
+      );
       if (issues.length) {
         throw new WorkspaceError("invalid_input", issues.map((i) => i.message).join(" "), {
-          detail: { issues: issues.map((i) => ({ ...(i.questionId ? { questionId: i.questionId } : {}), message: i.message })) },
+          detail: {
+            issues: issues.map((i) => ({ ...(i.questionId ? { questionId: i.questionId } : {}), message: i.message })),
+          },
         });
       }
       const uploadIds = await verifyDirectoryAndUploadAnswers(form, context, normalized, stored.id);
@@ -1955,16 +2255,18 @@ export function createFormsService(options: FormsServiceOptions) {
           : null;
       }
       const ownerId = await resolveBaseOwnerId(form.workspaceId, form.baseFileId, form.createdBy);
-      await officeForms.writeRecordScoped({
-        workspace: form.workspaceId,
-        baseFileId: form.baseFileId,
-        tableId: form.tableId,
-        ownerId,
-        recordId: stored.baseRecordId,
-        linkedFields: linkedFields(form),
-        valuesByFieldId,
-        context,
-      }).catch((error) => fieldError(context, error));
+      await officeForms
+        .writeRecordScoped({
+          workspace: form.workspaceId,
+          baseFileId: form.baseFileId,
+          tableId: form.tableId,
+          ownerId,
+          recordId: stored.baseRecordId,
+          linkedFields: linkedFields(form),
+          valuesByFieldId,
+          context,
+        })
+        .catch((error) => fieldError(context, error));
 
       const ts = now();
       const grade = gradeQuizResponse(form, normalized, stored.manualGrades, path.reachableQuestionIds);
@@ -1986,12 +2288,17 @@ export function createFormsService(options: FormsServiceOptions) {
         if (uploadIds.length) {
           await store.linkUploadsToResponse(form.workspaceId, form.id, uploadIds, updated.id);
         }
-        await events?.publish(context, formEvents.responseChanged.type, {
-          formId: form.id,
-          responseId: updated.id,
-          baseRecordId: updated.baseRecordId,
-          version: updated.version,
-        }, { subject: updated.id });
+        await events?.publish(
+          context,
+          formEvents.responseChanged.type,
+          {
+            formId: form.id,
+            responseId: updated.id,
+            baseRecordId: updated.baseRecordId,
+            version: updated.version,
+          },
+          { subject: updated.id },
+        );
       });
 
       await syncLinkedSheetIfConfigured(form, context);
@@ -2018,11 +2325,16 @@ export function createFormsService(options: FormsServiceOptions) {
 
       await repository.atomically(async (store) => {
         await store.deleteResponse(context.workspace, responseId);
-        await events?.publish(context, formEvents.responseDeleted.type, {
-          formId: form.id,
-          responseId: stored.id,
-          baseRecordId: stored.baseRecordId,
-        }, { subject: stored.id });
+        await events?.publish(
+          context,
+          formEvents.responseDeleted.type,
+          {
+            formId: form.id,
+            responseId: stored.id,
+            baseRecordId: stored.baseRecordId,
+          },
+          { subject: stored.id },
+        );
       });
 
       await syncLinkedSheetIfConfigured(form, context);
@@ -2085,7 +2397,9 @@ export function createFormsService(options: FormsServiceOptions) {
             // Unlock in the authoritative Forms repository BEFORE deleting from the Base smart table so BASE_RECORD_LOCKS allows the purge.
             await repository.markResponsesLocked(workspaceId, form.id, [r.id], false, atMs);
             const ownerCaller = callerOf(ownerContextOf(form.workspaceId, ownerId, sysContext));
-            await officeForms.setRecordsReadOnly(ownerCaller, form.baseFileId, form.tableId, [r.baseRecordId], false).catch(() => undefined);
+            await officeForms
+              .setRecordsReadOnly(ownerCaller, form.baseFileId, form.tableId, [r.baseRecordId], false)
+              .catch(() => undefined);
           }
           try {
             await officeForms.deleteRecordScoped({
@@ -2102,7 +2416,9 @@ export function createFormsService(options: FormsServiceOptions) {
             if (wasLocked) {
               await repository.markResponsesLocked(workspaceId, form.id, [r.id], true, atMs).catch(() => undefined);
               const ownerCaller = callerOf(ownerContextOf(form.workspaceId, ownerId, sysContext));
-              await officeForms.setRecordsReadOnly(ownerCaller, form.baseFileId, form.tableId, [r.baseRecordId], true).catch(() => undefined);
+              await officeForms
+                .setRecordsReadOnly(ownerCaller, form.baseFileId, form.tableId, [r.baseRecordId], true)
+                .catch(() => undefined);
             }
             preserved += 1;
             continue;
@@ -2110,19 +2426,26 @@ export function createFormsService(options: FormsServiceOptions) {
 
           await repository.atomically(async (store) => {
             await store.deleteResponse(workspaceId, r.id);
-            await events?.publish(sysContext, formEvents.responseDeleted.type, {
-              formId: form.id,
-              responseId: r.id,
-              baseRecordId: r.baseRecordId,
-            }, { subject: r.id });
+            await events?.publish(
+              sysContext,
+              formEvents.responseDeleted.type,
+              {
+                formId: form.id,
+                responseId: r.id,
+                baseRecordId: r.baseRecordId,
+              },
+              { subject: r.id },
+            );
           });
 
-          await retentionPort.recordPolicyDeletion(sysContext, {
-            app: "forms",
-            resourceType: FORM_RESPONSE_RESOURCE_TYPE,
-            resourceId: r.id,
-            count: 1,
-          }).catch(() => undefined);
+          await retentionPort
+            .recordPolicyDeletion(sysContext, {
+              app: "forms",
+              resourceType: FORM_RESPONSE_RESOURCE_TYPE,
+              resourceId: r.id,
+              count: 1,
+            })
+            .catch(() => undefined);
           purged += 1;
           formPurged = true;
         }
@@ -2138,7 +2461,10 @@ export function createFormsService(options: FormsServiceOptions) {
       if (!form) throw new WorkspaceError("not_found", "Form not found.");
       await requireReader(context, form);
       const rows = await repository.listResponses(context.workspace, form.id);
-      return computeFormSummary(form, rows.map((r) => toResponseView(form, r)));
+      return computeFormSummary(
+        form,
+        rows.map((r) => toResponseView(form, r)),
+      );
     },
 
     async gradeQuiz(
@@ -2178,13 +2504,20 @@ export function createFormsService(options: FormsServiceOptions) {
 
       const path = evaluateFormPath(form, stored.answers);
       const computed = gradeQuizResponse(form, stored.answers, mergedManual, path.reachableQuestionIds);
-      const shouldRelease = Boolean(input.releaseNow) || (form.quizConfig.releaseMode === "immediately" && !computed.hasManualPending);
-      const nextGradeStatus = shouldRelease ? "released" : (computed.hasManualPending ? "pending_review" : "graded");
+      const shouldRelease =
+        Boolean(input.releaseNow) || (form.quizConfig.releaseMode === "immediately" && !computed.hasManualPending);
+      const nextGradeStatus = shouldRelease ? "released" : computed.hasManualPending ? "pending_review" : "graded";
 
       // Lock the response record read-only via Univer Bases record permissions (C.3).
       let locked = stored.recordLocked;
       if (form.quizConfig.lockRecordsOnGrade !== false) {
-        await officeForms.setRecordsReadOnly(callerOf(context), form.baseFileId, form.tableId, [stored.baseRecordId], true);
+        await officeForms.setRecordsReadOnly(
+          callerOf(context),
+          form.baseFileId,
+          form.tableId,
+          [stored.baseRecordId],
+          true,
+        );
         locked = true;
       }
 
@@ -2203,14 +2536,19 @@ export function createFormsService(options: FormsServiceOptions) {
       await repository.atomically(async (store) => {
         const ok = await store.updateResponse(updated, stored.version);
         if (!ok) throw new WorkspaceError("conflict", "Response changed while grading.");
-        await events?.publish(context, formEvents.quizGraded.type, {
-          formId: form.id,
-          responseId: updated.id,
-          gradeStatus: updated.gradeStatus,
-          scoreEarned: computed.scoreEarned,
-          scorePossible: computed.scorePossible,
-          released: shouldRelease,
-        }, { subject: updated.id });
+        await events?.publish(
+          context,
+          formEvents.quizGraded.type,
+          {
+            formId: form.id,
+            responseId: updated.id,
+            gradeStatus: updated.gradeStatus,
+            scoreEarned: computed.scoreEarned,
+            scorePossible: computed.scorePossible,
+            released: shouldRelease,
+          },
+          { subject: updated.id },
+        );
         if (shouldRelease && updated.respondentUserId && notifications) {
           await notifications.notify(context, {
             recipients: [updated.respondentUserId],
@@ -2218,7 +2556,10 @@ export function createFormsService(options: FormsServiceOptions) {
             category: "quiz_grade",
             key: `forms:grade:${updated.id}:${updated.version}`,
             title: { id: "forms.notify.gradeReleased.title", params: { title: form.title } },
-            body: { id: "forms.notify.gradeReleased.body", params: { score: String(computed.scoreEarned), possible: String(computed.scorePossible) } },
+            body: {
+              id: "forms.notify.gradeReleased.body",
+              params: { score: String(computed.scoreEarned), possible: String(computed.scorePossible) },
+            },
             link: `#/forms/${form.id}/responses/${updated.id}`,
             actor: context.actor.id,
           });
@@ -2273,14 +2614,19 @@ export function createFormsService(options: FormsServiceOptions) {
           const ok = await store.updateResponse(updated, r.version);
           if (!ok) continue;
           releasedIds.push(updated.id);
-          await events?.publish(context, formEvents.quizGraded.type, {
-            formId: form.id,
-            responseId: updated.id,
-            gradeStatus: "released",
-            scoreEarned: updated.scoreEarned ?? 0,
-            scorePossible: updated.scorePossible ?? 0,
-            released: true,
-          }, { subject: updated.id });
+          await events?.publish(
+            context,
+            formEvents.quizGraded.type,
+            {
+              formId: form.id,
+              responseId: updated.id,
+              gradeStatus: "released",
+              scoreEarned: updated.scoreEarned ?? 0,
+              scorePossible: updated.scorePossible ?? 0,
+              released: true,
+            },
+            { subject: updated.id },
+          );
           if (updated.respondentUserId && notifications) {
             await notifications.notify(context, {
               recipients: [updated.respondentUserId],
@@ -2288,7 +2634,10 @@ export function createFormsService(options: FormsServiceOptions) {
               category: "quiz_grade",
               key: `forms:grade:${updated.id}:released`,
               title: { id: "forms.notify.gradeReleased.title", params: { title: form.title } },
-              body: { id: "forms.notify.gradeReleased.body", params: { score: String(updated.scoreEarned ?? 0), possible: String(updated.scorePossible ?? 0) } },
+              body: {
+                id: "forms.notify.gradeReleased.body",
+                params: { score: String(updated.scoreEarned ?? 0), possible: String(updated.scorePossible ?? 0) },
+              },
               link: `#/forms/${form.id}/responses/${updated.id}`,
               actor: context.actor.id,
             });
@@ -2306,11 +2655,14 @@ export function createFormsService(options: FormsServiceOptions) {
     ): Promise<FileUploadAnswerItem> {
       const form = await repository.getForm(context.workspace, input.formId);
       if (!form) throw new WorkspaceError("not_found", "Form not found.");
-      if (context.role === "guest" && await checkNoExternalSharingLabel(form.workspaceId, form.baseFileId)) {
-        throw new WorkspaceError("forbidden", "This form is restricted from external access by organization sensitivity policy.");
+      if (context.role === "guest" && (await checkNoExternalSharingLabel(form.workspaceId, form.baseFileId))) {
+        throw new WorkspaceError(
+          "forbidden",
+          "This form is restricted from external access by organization sensitivity policy.",
+        );
       }
       const canEdit = await documents.allowed(callerOf(context), form.baseFileId, "edit");
-      const inAudience = canEdit || await isInPublishedAudience(context, form);
+      const inAudience = canEdit || (await isInPublishedAudience(context, form));
       if (!inAudience) {
         throw new WorkspaceError("forbidden", "You are not allowed to upload files for this form.");
       }
@@ -2323,7 +2675,10 @@ export function createFormsService(options: FormsServiceOptions) {
 
       const pol = await effectivePolicy(context.workspace, context.actor.id);
       if (context.role === "guest" && !pol.externalUploadsAllowed.value) {
-        throw new WorkspaceError("forbidden", "External/guest file uploads on forms are disabled by organization policy.");
+        throw new WorkspaceError(
+          "forbidden",
+          "External/guest file uploads on forms are disabled by organization policy.",
+        );
       }
 
       const questionLimitBytes = question.validation?.maxFileSizeMb
@@ -2334,7 +2689,10 @@ export function createFormsService(options: FormsServiceOptions) {
         throw new WorkspaceError("invalid_input", "Uploaded file cannot be empty.");
       }
       if (input.bytes.byteLength > limit) {
-        throw new WorkspaceError("invalid_input", `File exceeds maximum allowed size (${Math.max(1, Math.floor(limit / 1048576))} MB).`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `File exceeds maximum allowed size (${Math.max(1, Math.floor(limit / 1048576))} MB).`,
+        );
       }
 
       const cleanName = validateUploadFileName(input.fileName);
@@ -2343,7 +2701,10 @@ export function createFormsService(options: FormsServiceOptions) {
         const ext = cleanName.split(".").pop()?.toLowerCase() ?? "";
         const allowed = question.validation.allowedExtensions.map((e) => e.toLowerCase().replace(/^\./, ""));
         if (!allowed.includes(ext)) {
-          throw new WorkspaceError("invalid_input", `File extension .${ext} is not allowed. Allowed: ${allowed.join(", ")}.`);
+          throw new WorkspaceError(
+            "invalid_input",
+            `File extension .${ext} is not allowed. Allowed: ${allowed.join(", ")}.`,
+          );
         }
       }
 
@@ -2357,9 +2718,13 @@ export function createFormsService(options: FormsServiceOptions) {
           sizeBytes: input.bytes.byteLength,
         });
         if (!scan.clean) {
-          throw new WorkspaceError("forbidden", `File upload rejected by malware scanner${scan.threat ? ` (${scan.threat})` : ""}.`, {
-            detail: { reason: "malware_detected", ...(scan.threat ? { threat: scan.threat } : {}) },
-          });
+          throw new WorkspaceError(
+            "forbidden",
+            `File upload rejected by malware scanner${scan.threat ? ` (${scan.threat})` : ""}.`,
+            {
+              detail: { reason: "malware_detected", ...(scan.threat ? { threat: scan.threat } : {}) },
+            },
+          );
         }
         scanStatus = "clean";
       } else if (detectEicarSignature(input.bytes)) {
@@ -2410,7 +2775,10 @@ export function createFormsService(options: FormsServiceOptions) {
       };
     },
 
-    async aiDraft(context: ExecutionContext, input: { prompt: string; quiz?: boolean; language?: string; create?: boolean; folder?: string | null }) {
+    async aiDraft(
+      context: ExecutionContext,
+      input: { prompt: string; quiz?: boolean; language?: string; create?: boolean; folder?: string | null },
+    ) {
       requireMemberOrAdminService(context, "use AI form drafting");
       const drafted = await draftFormWithModel(models, context, input);
       if (input.create) {
@@ -2421,7 +2789,9 @@ export function createFormsService(options: FormsServiceOptions) {
           folder: input.folder,
           sections: drafted.sections,
           questions: drafted.questions,
-          postSubmit: { confirmationMessage: starterDefaults(input.language ?? context.localization?.uiLocale).confirmation },
+          postSubmit: {
+            confirmationMessage: starterDefaults(input.language ?? context.localization?.uiLocale).confirmation,
+          },
           ...(drafted.isQuiz ? { quizConfig: { enabled: true, releaseMode: "after_review" } } : {}),
         });
         return { draft: drafted, form: created };
@@ -2448,7 +2818,12 @@ export function createFormsService(options: FormsServiceOptions) {
       if (!form) throw new WorkspaceError("not_found", "Form not found.");
       await requireReader(context, form);
       const rows = await repository.listResponses(context.workspace, form.id);
-      const summary = await summarizeResponsesWithModel(models, context, form, rows.map((r) => toResponseView(form, r)));
+      const summary = await summarizeResponsesWithModel(
+        models,
+        context,
+        form,
+        rows.map((r) => toResponseView(form, r)),
+      );
       return { formId: form.id, totalResponses: rows.length, ...summary };
     },
   };
@@ -2489,18 +2864,22 @@ export function createFormsService(options: FormsServiceOptions) {
           seen.add(item.uploadId);
           const uploadRec = await repository.getUpload(form.workspaceId, item.uploadId);
           const ownedByCaller = uploadRec?.uploadedBy === expectedUploader;
-          const unboundOrSameResponse = uploadRec?.responseId === null
-            || (currentResponseId !== undefined && uploadRec?.responseId === currentResponseId);
+          const unboundOrSameResponse =
+            uploadRec?.responseId === null ||
+            (currentResponseId !== undefined && uploadRec?.responseId === currentResponseId);
           if (
-            !uploadRec
-            || uploadRec.formId !== form.id
-            || uploadRec.questionId !== q.id
-            || uploadRec.driveFileId !== item.driveFileId
-            || !ownedByCaller
-            || !unboundOrSameResponse
-            || uploadRec.scanStatus === "rejected"
+            !uploadRec ||
+            uploadRec.formId !== form.id ||
+            uploadRec.questionId !== q.id ||
+            uploadRec.driveFileId !== item.driveFileId ||
+            !ownedByCaller ||
+            !unboundOrSameResponse ||
+            uploadRec.scanStatus === "rejected"
           ) {
-            throw new WorkspaceError("invalid_input", `"${q.title}" references an unverified or unauthorized file upload.`);
+            throw new WorkspaceError(
+              "invalid_input",
+              `"${q.title}" references an unverified or unauthorized file upload.`,
+            );
           }
           // Replace client-supplied file metadata with authoritative server-verified upload metadata.
           authoritative.push({
@@ -2532,7 +2911,15 @@ export function createFormsService(options: FormsServiceOptions) {
     showSubmitAnother: boolean;
     allowEditAfterSubmit: boolean;
   }> {
-    const { form, context, rawAnswers, respondentUserId, signingUserId, respondentInputEmail, isPublicUnauthenticated } = params;
+    const {
+      form,
+      context,
+      rawAnswers,
+      respondentUserId,
+      signingUserId,
+      respondentInputEmail,
+      isPublicUnauthenticated,
+    } = params;
     const isAnonymous = form.publishing.anonymousInternal || isPublicUnauthenticated;
     const publishContext = isAnonymous ? anonymizedContext(context) : context;
 
@@ -2549,10 +2936,17 @@ export function createFormsService(options: FormsServiceOptions) {
     if (path.cycleDetected || !path.completed) {
       throw new WorkspaceError("invalid_input", "This form has an invalid section branching cycle.");
     }
-    const { normalized, issues } = validateAllReachableAnswers(form, path.reachableQuestionIds, rawAnswers, context.localization?.uiLocale);
+    const { normalized, issues } = validateAllReachableAnswers(
+      form,
+      path.reachableQuestionIds,
+      rawAnswers,
+      context.localization?.uiLocale,
+    );
     if (issues.length) {
       throw new WorkspaceError("invalid_input", issues.map((i) => i.message).join(" "), {
-        detail: { issues: issues.map((i) => ({ ...(i.questionId ? { questionId: i.questionId } : {}), message: i.message })) },
+        detail: {
+          issues: issues.map((i) => ({ ...(i.questionId ? { questionId: i.questionId } : {}), message: i.message })),
+        },
       });
     }
     const uploadIds = await verifyDirectoryAndUploadAnswers(form, context, normalized);
@@ -2584,21 +2978,24 @@ export function createFormsService(options: FormsServiceOptions) {
     }
 
     const ownerId = await resolveBaseOwnerId(form.workspaceId, form.baseFileId, form.createdBy);
-    const written = await officeForms.writeRecordScoped({
-      workspace: form.workspaceId,
-      baseFileId: form.baseFileId,
-      tableId: form.tableId,
-      ownerId,
-      linkedFields: linkedFields(form),
-      valuesByFieldId,
-      context: publishContext,
-    }).catch((error) => fieldError(context, error));
+    const written = await officeForms
+      .writeRecordScoped({
+        workspace: form.workspaceId,
+        baseFileId: form.baseFileId,
+        tableId: form.tableId,
+        ownerId,
+        linkedFields: linkedFields(form),
+        valuesByFieldId,
+        context: publishContext,
+      })
+      .catch((error) => fieldError(context, error));
 
     // 4. Auto-grade quiz if enabled; defer Bases record lock until AFTER atomic commit succeeds
     // so concurrent dedup/maxResponses rollbacks can delete the extra Base record cleanly (no locked orphans).
     const ts = now();
     const grade = gradeQuizResponse(form, normalized, {}, path.reachableQuestionIds);
-    const shouldLockRecord = form.quizConfig.enabled && grade.gradeStatus === "released" && form.quizConfig.lockRecordsOnGrade !== false;
+    const shouldLockRecord =
+      form.quizConfig.enabled && grade.gradeStatus === "released" && form.quizConfig.lockRecordsOnGrade !== false;
 
     const responseId = randomUUID();
     const stored: StoredFormResponse = {
@@ -2633,14 +3030,19 @@ export function createFormsService(options: FormsServiceOptions) {
       if (uploadIds.length) {
         await store.linkUploadsToResponse(form.workspaceId, form.id, uploadIds, stored.id);
       }
-      await events?.publish(publishContext, formEvents.responseSubmitted.type, {
-        formId: form.id,
-        responseId: stored.id,
-        baseFileId: form.baseFileId,
-        baseRecordId: stored.baseRecordId,
-        anonymous: isAnonymous,
-        gradeStatus: stored.gradeStatus,
-      }, { subject: stored.id });
+      await events?.publish(
+        publishContext,
+        formEvents.responseSubmitted.type,
+        {
+          formId: form.id,
+          responseId: stored.id,
+          baseFileId: form.baseFileId,
+          baseRecordId: stored.baseRecordId,
+          anonymous: isAnonymous,
+          gradeStatus: stored.gradeStatus,
+        },
+        { subject: stored.id },
+      );
 
       // Owner notifications on submit (anonymized context ensures anonymous forms never leak actorid!).
       if (form.publishing.notifyOwners && notifications && form.createdBy && form.createdBy !== respondentUserId) {
@@ -2671,14 +3073,16 @@ export function createFormsService(options: FormsServiceOptions) {
 
     if (commitOutcome !== "ok") {
       // Compensate concurrent duplicate or maxResponses overshoot by removing the Base record.
-      await officeForms.deleteRecordScoped({
-        workspace: form.workspaceId,
-        baseFileId: form.baseFileId,
-        tableId: form.tableId,
-        ownerId,
-        recordId: written.recordId,
-        context: publishContext,
-      }).catch(() => undefined);
+      await officeForms
+        .deleteRecordScoped({
+          workspace: form.workspaceId,
+          baseFileId: form.baseFileId,
+          tableId: form.tableId,
+          ownerId,
+          recordId: written.recordId,
+          context: publishContext,
+        })
+        .catch(() => undefined);
       if (commitOutcome === "max_responses") {
         await lockClosedFormRecordsIfNeeded(form, publishContext).catch(() => undefined);
         throw new WorkspaceError("forbidden", "This form has reached its maximum number of responses.");
@@ -2688,16 +3092,21 @@ export function createFormsService(options: FormsServiceOptions) {
 
     if (shouldLockRecord) {
       const ownerCaller = callerOf(ownerContextOf(form.workspaceId, ownerId, publishContext));
-      await officeForms.setRecordsReadOnly(ownerCaller, form.baseFileId, form.tableId, [written.recordId], true).catch(() => undefined);
+      await officeForms
+        .setRecordsReadOnly(ownerCaller, form.baseFileId, form.tableId, [written.recordId], true)
+        .catch(() => undefined);
     }
 
     await syncLinkedSheetIfConfigured(form, publishContext);
 
     return {
-      response: sanitizeResponseForRespondent(form, toResponseView(form, stored), { isPublic: isPublicUnauthenticated }),
+      response: sanitizeResponseForRespondent(form, toResponseView(form, stored), {
+        isPublic: isPublicUnauthenticated,
+      }),
       confirmationMessage: form.postSubmit.confirmationMessage,
       showSubmitAnother: form.postSubmit.showSubmitAnother && !form.publishing.limitOneResponse,
-      allowEditAfterSubmit: form.publishing.allowEditAfterSubmit && !form.publishing.anonymousInternal && !shouldLockRecord,
+      allowEditAfterSubmit:
+        form.publishing.allowEditAfterSubmit && !form.publishing.anonymousInternal && !shouldLockRecord,
     };
   }
 }

@@ -3,13 +3,15 @@ export default {
   "workbench.desk.added": "S'ha afegit {widget}",
   "workbench.desk.already": "Ja afegit",
   "workbench.desk.apps": "Aplicacions",
-  "workbench.desk.changed": "La disposició ha canviat en una altra finestra o l'ha canviat el teu agent. Estàs veient la darrera versió.",
+  "workbench.desk.changed":
+    "La disposició ha canviat en una altra finestra o l'ha canviat el teu agent. Estàs veient la darrera versió.",
   "workbench.desk.done": "Fet",
   "workbench.desk.earlier": "Mou abans",
   "workbench.desk.edit": "Edita la disposició",
   "workbench.desk.empty": "Encara no hi ha cap giny aquí.",
   "workbench.desk.general": "General",
-  "workbench.desk.help": "Les tecles de fletxa mouen aquest giny. Al menú d’opcions pots canviar-ne la mida o treure’l.",
+  "workbench.desk.help":
+    "Les tecles de fletxa mouen aquest giny. Al menú d’opcions pots canviar-ne la mida o treure’l.",
   "workbench.desk.later": "Mou després",
   "workbench.desk.moved": "{widget} s'ha mogut a la posició {position} de {count}",
   "workbench.desk.arrange": "Arrossega per moure. Fes servir ⋯ per canviar la mida o treure.",
@@ -53,11 +55,13 @@ export default {
   "workbench.rhythm.files": "Fitxers modificats",
   "workbench.rhythm.none": "La teva feina registrada apareixerà aquí",
   "workbench.rhythm.tasks": "Tasques fetes",
-  "workbench.rhythm.total": "{count, plural, one {# cosa feta} other {# coses fetes}} en {weeks, plural, one {# setmana} other {# setmanes}}",
+  "workbench.rhythm.total":
+    "{count, plural, one {# cosa feta} other {# coses fetes}} en {weeks, plural, one {# setmana} other {# setmanes}}",
   "workbench.rhythm.week": "Aquesta setmana",
   "workbench.rhythm.ask": "Resumeix què he fet aquesta setmana",
   "workbench.noDesk": "«La meva feina» no està disponible per a aquest compte.",
-  "workbench.widget.rhythm.description": "Dotze setmanes de la teva feina registrada en un mapa de calor, un quadrat per dia.",
+  "workbench.widget.rhythm.description":
+    "Dotze setmanes de la teva feina registrada en un mapa de calor, un quadrat per dia.",
   "workbench.widget.rhythm.label": "Ritme de treball",
   "workbench.app.workbench.name": "Espai de treball",
   "workbench.backdrop.alps": "Cim nevat",
@@ -87,7 +91,8 @@ export default {
   "workbench.manage.drive": "Unitats compartides",
   "workbench.manage.editor": "Editor",
   "workbench.manage.empty": "Quan assumeixis una responsabilitat, aquí veuràs els recursos que gestiones.",
-  "workbench.manage.failed": "Alguns resultats no estan disponibles. Actualitza la pàgina per tornar-ho a provar ({apps}).",
+  "workbench.manage.failed":
+    "Alguns resultats no estan disponibles. Actualitza la pàgina per tornar-ho a provar ({apps}).",
   "workbench.manage.filter": "Filtra per aplicació",
   "workbench.manage.flows": "Automatitzacions",
   "workbench.manage.groups": "Grups",
@@ -116,17 +121,22 @@ export default {
   "workbench.search": "Cerca en aquest espai de treball",
   "workbench.template.everyday.description": "Una mica de tot: el que t’espera, el dia, les persones i els fitxers.",
   "workbench.template.everyday.label": "Dia a dia",
-  "workbench.template.lead.description": "Per a qui els altres esperen: primer les decisions, després l’estat dels projectes.",
+  "workbench.template.lead.description":
+    "Per a qui els altres esperen: primer les decisions, després l’estat dels projectes.",
   "workbench.template.lead.label": "Direcció",
-  "workbench.template.maker.description": "Per a disseny i enginyeria: primer el temps sense reunions, la teva feina en gran i la resta en petit.",
+  "workbench.template.maker.description":
+    "Per a disseny i enginyeria: primer el temps sense reunions, la teva feina en gran i la resta en petit.",
   "workbench.template.maker.label": "Creació",
-  "workbench.template.people.description": "Per a vendes, suport i persones: xat i correu en gran, amb la propera reunió al costat.",
+  "workbench.template.people.description":
+    "Per a vendes, suport i persones: xat i correu en gran, amb la propera reunió al costat.",
   "workbench.template.people.label": "Converses",
   "workbench.template.project.description": "Per a producte i projectes: com van, què ve després i els fitxers.",
   "workbench.template.project.label": "Projectes",
-  "workbench.template.quiet.description": "La teva llista, la propera reunió i el fitxer on eres. La resta són uns quants números.",
+  "workbench.template.quiet.description":
+    "La teva llista, la propera reunió i el fitxer on eres. La resta són uns quants números.",
   "workbench.template.quiet.label": "Tranquil",
-  "workbench.template.week.description": "Per a dies plens de reunions: la setmana com un horari, amb el forat que queda cada dia.",
+  "workbench.template.week.description":
+    "Per a dies plens de reunions: la setmana com un horari, amb el forat que queda cada dia.",
   "workbench.template.week.label": "Calendari ple",
   "workbench.untitled": "Sense títol",
 };

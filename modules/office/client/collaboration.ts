@@ -1,33 +1,55 @@
-import { ICommandService, IMentionIOService, LocaleService, ObjectPermissionService, UniverInstanceType, UserManagerService, type Plugin, type PluginCtor, type Univer } from "@univerjs/core";
-import { UniverThreadCommentPlugin } from "@univerjs/thread-comment";
-import { IMessageService, ISidebarService } from "@univerjs/ui";
-import type { FUniver } from "@univerjs/core/facade";
-import "@univerjs/thread-comment/facade";
-import "@univerjs/ui/facade";
-import { RevisionService, UniverCollaborationPlugin } from "@univerjs-pro/collaboration";
-import { CollaborationController, CollaborationStatus, DataLoaderService, getLocalCacheKey, ILocalCacheService, MemberService, UniverCollaborationClientPlugin } from "@univerjs-pro/collaboration-client";
-import { BrowserCollaborationSocketService, UniverCollaborationClientUIPlugin } from "@univerjs-pro/collaboration-client-ui";
-import { UniverThreadCommentDataSourcePlugin } from "@univerjs-pro/thread-comment-datasource";
-import { UnitObject } from "@univerjs/protocol";
-import { catchError, distinctUntilChanged, EMPTY, from, map, of, startWith, switchMap } from "rxjs";
-import "@univerjs-pro/collaboration-client-ui/lib/index.css";
-import "./collaboration.css";
-import { flushCollaborationCache, leaving, waitForCollaborationFlush } from "./collaboration-cache";
 import type { CollaborationState } from "@open-workspace/client-core/editor/session";
 import { isFileOffline } from "@open-workspace/client-core/home/offline";
-import { behindClient } from "@open-workspace/client-core/server";
-import { ClientStore, quietRetries, tellClient } from "./client-store";
 import type { Locale } from "@open-workspace/client-core/i18n";
+import { translateText } from "@open-workspace/client-core/i18n";
+import "@univerjs/thread-comment/facade";
+import "@univerjs/ui/facade";
+import { behindClient } from "@open-workspace/client-core/server";
 import type { FileCapabilities } from "@open-workspace/core/access";
 import { routes } from "@open-workspace/core/api";
-import { isPresentableKind, type PresentableKind } from "@open-workspace/core/call-presentation";
-import { officeReviewCapabilities, type DocumentWorktree } from "@open-workspace/core/office-review";
-import type { OfficeKind } from "./kinds";
-import type { OfficeMountOptions } from "./session";
+import { isPresentableKind } from "@open-workspace/core/call-presentation";
+import type { PresentableKind } from "@open-workspace/core/call-presentation";
+import { officeReviewCapabilities } from "@open-workspace/core/office-review";
+import type { DocumentWorktree } from "@open-workspace/core/office-review";
+import { RevisionService, UniverCollaborationPlugin } from "@univerjs-pro/collaboration";
+import "@univerjs-pro/collaboration-client-ui/lib/index.css";
+import "./collaboration.css";
+import {
+  CollaborationController,
+  CollaborationStatus,
+  DataLoaderService,
+  getLocalCacheKey,
+  ILocalCacheService,
+  MemberService,
+  UniverCollaborationClientPlugin,
+} from "@univerjs-pro/collaboration-client";
+import {
+  BrowserCollaborationSocketService,
+  UniverCollaborationClientUIPlugin,
+} from "@univerjs-pro/collaboration-client-ui";
+import { UniverThreadCommentDataSourcePlugin } from "@univerjs-pro/thread-comment-datasource";
+import {
+  ICommandService,
+  IMentionIOService,
+  LocaleService,
+  ObjectPermissionService,
+  UniverInstanceType,
+  UserManagerService,
+} from "@univerjs/core";
+import type { Plugin, PluginCtor, Univer } from "@univerjs/core";
+import type { FUniver } from "@univerjs/core/facade";
+import { UnitObject } from "@univerjs/protocol";
+import { UniverThreadCommentPlugin } from "@univerjs/thread-comment";
+import { IMessageService, ISidebarService } from "@univerjs/ui";
+import { catchError, distinctUntilChanged, EMPTY, from, map, of, startWith, switchMap } from "rxjs";
 import { agentApp, onAgentPage, setAgentApp, takeHeldToken } from "./agent-page";
+import { ClientStore, quietRetries, tellClient } from "./client-store";
+import { flushCollaborationCache, leaving, waitForCollaborationFlush } from "./collaboration-cache";
+import { packLanguage, univerLocale } from "./commands";
+import type { PackLanguage } from "./commands";
+import type { OfficeKind } from "./kinds";
 import { WorkspaceMentionIOService } from "./mention-io";
-import { translateText } from "@open-workspace/client-core/i18n";
-import { type PackLanguage, packLanguage, univerLocale } from "./commands";
+import type { OfficeMountOptions } from "./session";
 
 /*
  * The editors on the workspace server's collaboration (W8; modules/office/server/collaboration.ts). Every product
@@ -41,13 +63,34 @@ const base = () => `${window.location.origin}/universer-api`;
 
 /** Each product's version history, loaded with it. */
 const histories = {
-  sheet: () => import("@univerjs-pro/sheets-history-ui").then((module) => ({ plugin: module.UniverSheetsHistoryUIPlugin, open: "univer.operation.toggle-edit-history" })),
-  doc: () => import("@univerjs-pro/docs-history-ui").then((module) => ({ plugin: module.UniverDocsHistoryUIPlugin, open: "docs-history-ui.operation.open" })),
-  slide: () => import("@univerjs-pro/slides-history-ui").then((module) => ({ plugin: module.UniverSlidesHistoryUIPlugin, open: "slides-history-ui.operation.open" })),
-  base: () => import("@univerjs-pro/bases-history-ui").then((module) => ({ plugin: module.UniverBasesHistoryUIPlugin, open: "bases-history-ui.operation.open" })),
-  board: () => import("@univerjs-pro/boards-history-ui").then((module) => ({ plugin: module.UniverBoardsHistoryUIPlugin, open: "boards-history-ui.operation.open" })),
+  sheet: () =>
+    import("@univerjs-pro/sheets-history-ui").then((module) => ({
+      plugin: module.UniverSheetsHistoryUIPlugin,
+      open: "univer.operation.toggle-edit-history",
+    })),
+  doc: () =>
+    import("@univerjs-pro/docs-history-ui").then((module) => ({
+      plugin: module.UniverDocsHistoryUIPlugin,
+      open: "docs-history-ui.operation.open",
+    })),
+  slide: () =>
+    import("@univerjs-pro/slides-history-ui").then((module) => ({
+      plugin: module.UniverSlidesHistoryUIPlugin,
+      open: "slides-history-ui.operation.open",
+    })),
+  base: () =>
+    import("@univerjs-pro/bases-history-ui").then((module) => ({
+      plugin: module.UniverBasesHistoryUIPlugin,
+      open: "bases-history-ui.operation.open",
+    })),
+  board: () =>
+    import("@univerjs-pro/boards-history-ui").then((module) => ({
+      plugin: module.UniverBoardsHistoryUIPlugin,
+      open: "boards-history-ui.operation.open",
+    })),
 };
-const historyOf = (kind: OfficeKind) => kind === "smartdoc" ? histories.doc : kind === "pdf" ? undefined : histories[kind];
+const historyOf = (kind: OfficeKind) =>
+  kind === "smartdoc" ? histories.doc : kind === "pdf" ? undefined : histories[kind];
 // Docs and Slides render their history panel with edit-history-ui's shared styles.
 const historyStyles: Record<string, () => Promise<unknown>> = {
   sheet: () => import("@univerjs-pro/sheets-history-ui/lib/index.css"),
@@ -71,8 +114,8 @@ async function historyViewerPlugins(kind: OfficeKind): Promise<Array<[PluginCtor
       import("@univerjs/preset-docs-advanced"),
     ]);
     plugins.push([UniverDocsTocPlugin as PluginCtor<Plugin>], [UniverDocsSdtPlugin as PluginCtor<Plugin>]);
-    const reference = UniverDocsAdvancedPreset().plugins
-      .map((entry) => Array.isArray(entry) ? entry[0] : entry)
+    const reference = UniverDocsAdvancedPreset()
+      .plugins.map((entry) => (Array.isArray(entry) ? entry[0] : entry))
       .find((plugin) => (plugin as PluginCtor<Plugin>).pluginName === "UNIVER_DOCS_REFERENCE_PLUGIN");
     if (reference) plugins.push([reference as PluginCtor<Plugin>]);
   }
@@ -237,7 +280,9 @@ export async function collaborationTexts(kind: OfficeKind, locale: Locale) {
   const language = packLanguage(locale);
   const history = historyTexts[kind === "smartdoc" ? "doc" : kind]?.[language];
   const panel = kind === "sheet" || kind === "pdf" ? undefined : historyPanelTexts[language];
-  return (await Promise.all([clientTexts[language](), history?.(), panel?.()])).filter((pack) => pack !== undefined).map((pack) => pack!.default);
+  return (await Promise.all([clientTexts[language](), history?.(), panel?.()]))
+    .filter((pack) => pack !== undefined)
+    .map((pack) => pack!.default);
 }
 
 /** A plugin as `createUniver` and `registerPlugin` take it: alone, or with its configuration. */
@@ -267,8 +312,20 @@ export async function collaborationPlugins(
   // the worktree's own snapshot, changeset and session addresses, so a person with edit access works in an agent's
   // worktree as in the document, beside the agent. On a browser agent's page, the worktree is the agent's own, which
   // the workspace answers its app. Loaded only then, so that no other document carries it.
-  const worktree = view || presenting ? undefined : unit && onAgentPage(unit, window.location.hash) ? await agentWorktree(unit) : unit ? worktreeIn(unit) : undefined;
-  const branch = worktree ? (await import("@univerjs-pro/collaboration-worktree-client")).createWorktreeCollaborationConfig({ origin: window.location.origin, worktreeID: worktree }) : undefined;
+  const worktree =
+    view || presenting
+      ? undefined
+      : unit && onAgentPage(unit, window.location.hash)
+        ? await agentWorktree(unit)
+        : unit
+          ? worktreeIn(unit)
+          : undefined;
+  const branch = worktree
+    ? (await import("@univerjs-pro/collaboration-worktree-client")).createWorktreeCollaborationConfig({
+        origin: window.location.origin,
+        worktreeID: worktree,
+      })
+    : undefined;
   // The history viewer mounts inside the editor's container, which it finds by id. A document only shown has none.
   container.id ||= `univer-${crypto.randomUUID()}`;
   const history = view || presenting ? undefined : await historyOf(kind)?.();
@@ -276,59 +333,96 @@ export async function collaborationPlugins(
   const viewerPlugins = history ? await historyViewerPlugins(kind) : undefined;
   const plugins: Entry[] = [
     ...(withCore ? [[UniverCollaborationPlugin as PluginCtor<Plugin>, undefined] as Entry] : []),
-    [UniverCollaborationClientPlugin, {
-      socketService: BrowserCollaborationSocketService,
-      // A protected file, a call presentation (AGH-131), or a file not marked available offline keeps no offline cache.
-      enableOfflineEditing: !protectedFile && !view && !presenting && Boolean(unit && isFileOffline(unit, protectedFile)),
-      // Several tabs of one person each take part on their own, as several people do.
-      enableSingleActiveInstanceLock: false,
-      enableAuthServer: true,
-      // A document only shown, or a follower without edit/comment rights (view-only presentation, Drive viewer, or
-      // temporary viewer), is held view-only via `/authz/view`; a follower with own Drive edit or comment rights uses
-      // `/authz` so Univer enforces their exact Drive permissions (AGH-136, AGH-137).
-      authzUrl: view || (presentation?.role === "follower" && !(fileCapabilities?.canEdit || fileCapabilities?.canComment))
-        ? `${base()}/authz/view`
-        : `${base()}/authz`,
-      // The people the SDK asks for come from the workspace's directory: its own source asks a route the workspace
-      // does not serve (MN2, mention-io.ts).
-      override: [[IMentionIOService, { useClass: WorkspaceMentionIOService }], ...view?.override ?? []],
-      // Protected parts beyond a workbook's ranges and sheets (PP1, decision 0095), which every editor of the SDK but
-      // the PDF's offers. The workspace answers each as a part under the file and checks every change against it. The
-      // document itself is among them: an editor asks about the parts of a document only once it asked about that.
-      objectPermissionTypes: [
-        UnitObject.Document, UnitObject.Slide, UnitObject.Base, UnitObject.Board,
-        UnitObject.DocumentSection, UnitObject.DocumentParagraph, UnitObject.DocumentEntity, UnitObject.SlidePage, UnitObject.SlideMaster, UnitObject.SlideElement,
-        UnitObject.BaseTable, UnitObject.BaseField, UnitObject.BaseRecord, UnitObject.BaseView, UnitObject.BaseDashboard, UnitObject.BoardElement,
-      ],
-      // Shown from the SDK's own configuration, such as the merge preview's snapshot in memory: no session, no saves.
-      ...(view ? { enableCollaboration: false } : {}),
-      snapshotServerUrl: view?.snapshotServerUrl ?? branch?.snapshotServerUrl ?? `${base()}/snapshot`,
-      collabSubmitChangesetUrl: branch?.collabSubmitChangesetUrl ?? `${base()}/comb`,
-      collabWebSocketUrl: `${branch?.collabWebSocketUrl ?? `${base().replace(/^http/, "ws")}/comb/connect`}${forUnit}`,
-      loginUrlKey: `${window.location.origin}/`,
-      // A picture is uploaded for the unit in focus, which is this document, and kept as a part of its Drive file (OD2).
-      // Its address names the document too: a copy owns pictures of the same names, under its own access.
-      uploadFileServerUrl: `${base()}/stream/file/upload`,
-      signUrlServerUrl: `${base()}/file/{fileID}/sign-url${forUnit}`,
-      downloadEndpointUrl: `${window.location.origin}/`,
-      wsSessionTicketUrl: `${branch?.wsSessionTicketUrl ?? `${base()}/user/session-ticket`}${forUnit}`,
-      sendChangesetTimeout: 200,
-    }],
+    [
+      UniverCollaborationClientPlugin,
+      {
+        socketService: BrowserCollaborationSocketService,
+        // A protected file, a call presentation (AGH-131), or a file not marked available offline keeps no offline cache.
+        enableOfflineEditing:
+          !protectedFile && !view && !presenting && Boolean(unit && isFileOffline(unit, protectedFile)),
+        // Several tabs of one person each take part on their own, as several people do.
+        enableSingleActiveInstanceLock: false,
+        enableAuthServer: true,
+        // A document only shown, or a follower without edit/comment rights (view-only presentation, Drive viewer, or
+        // temporary viewer), is held view-only via `/authz/view`; a follower with own Drive edit or comment rights uses
+        // `/authz` so Univer enforces their exact Drive permissions (AGH-136, AGH-137).
+        authzUrl:
+          view || (presentation?.role === "follower" && !(fileCapabilities?.canEdit || fileCapabilities?.canComment))
+            ? `${base()}/authz/view`
+            : `${base()}/authz`,
+        // The people the SDK asks for come from the workspace's directory: its own source asks a route the workspace
+        // does not serve (MN2, mention-io.ts).
+        override: [[IMentionIOService, { useClass: WorkspaceMentionIOService }], ...(view?.override ?? [])],
+        // Protected parts beyond a workbook's ranges and sheets (PP1, decision 0095), which every editor of the SDK but
+        // the PDF's offers. The workspace answers each as a part under the file and checks every change against it. The
+        // document itself is among them: an editor asks about the parts of a document only once it asked about that.
+        objectPermissionTypes: [
+          UnitObject.Document,
+          UnitObject.Slide,
+          UnitObject.Base,
+          UnitObject.Board,
+          UnitObject.DocumentSection,
+          UnitObject.DocumentParagraph,
+          UnitObject.DocumentEntity,
+          UnitObject.SlidePage,
+          UnitObject.SlideMaster,
+          UnitObject.SlideElement,
+          UnitObject.BaseTable,
+          UnitObject.BaseField,
+          UnitObject.BaseRecord,
+          UnitObject.BaseView,
+          UnitObject.BaseDashboard,
+          UnitObject.BoardElement,
+        ],
+        // Shown from the SDK's own configuration, such as the merge preview's snapshot in memory: no session, no saves.
+        ...(view ? { enableCollaboration: false } : {}),
+        snapshotServerUrl: view?.snapshotServerUrl ?? branch?.snapshotServerUrl ?? `${base()}/snapshot`,
+        collabSubmitChangesetUrl: branch?.collabSubmitChangesetUrl ?? `${base()}/comb`,
+        collabWebSocketUrl: `${branch?.collabWebSocketUrl ?? `${base().replace(/^http/, "ws")}/comb/connect`}${forUnit}`,
+        loginUrlKey: `${window.location.origin}/`,
+        // A picture is uploaded for the unit in focus, which is this document, and kept as a part of its Drive file (OD2).
+        // Its address names the document too: a copy owns pictures of the same names, under its own access.
+        uploadFileServerUrl: `${base()}/stream/file/upload`,
+        signUrlServerUrl: `${base()}/file/{fileID}/sign-url${forUnit}`,
+        downloadEndpointUrl: `${window.location.origin}/`,
+        wsSessionTicketUrl: `${branch?.wsSessionTicketUrl ?? `${base()}/user/session-ticket`}${forUnit}`,
+        sendChangesetTimeout: 200,
+      },
+    ],
     // The editor shell answers a conflict itself (ENT-001): it keeps what the person changed as a draft and offers to
     // compare, keep theirs or keep theirs as a copy, where the SDK's own notice would only offer to reload.
-    [UniverCollaborationClientUIPlugin, {
-      enableDefaultConflictUI: false,
-      // The desktop client keeps what was not sent, in place of the web view.
-      override: behindClient ? [[ILocalCacheService, {
-        useFactory: (revisions: RevisionService, people: UserManagerService) => new ClientStore(revisions, people), deps: [RevisionService, UserManagerService],
-      }]] : [],
-    }],
+    [
+      UniverCollaborationClientUIPlugin,
+      {
+        enableDefaultConflictUI: false,
+        // The desktop client keeps what was not sent, in place of the web view.
+        override: behindClient
+          ? [
+              [
+                ILocalCacheService,
+                {
+                  useFactory: (revisions: RevisionService, people: UserManagerService) =>
+                    new ClientStore(revisions, people),
+                  deps: [RevisionService, UserManagerService],
+                },
+              ],
+            ]
+          : [],
+      },
+    ],
     [UniverThreadCommentDataSourcePlugin, undefined],
-    ...(history ? [[history.plugin, {
-      univerContainerId: container.id,
-      historyServerUrl: `${base()}/history`,
-      ...(viewerPlugins ? { viewerPlugins } : {}),
-    }] as Entry] : []),
+    ...(history
+      ? [
+          [
+            history.plugin,
+            {
+              univerContainerId: container.id,
+              historyServerUrl: `${base()}/history`,
+              ...(viewerPlugins ? { viewerPlugins } : {}),
+            },
+          ] as Entry,
+        ]
+      : []),
   ];
   return { plugins, openHistory: history?.open, worktree };
 }
@@ -342,15 +436,24 @@ export async function collaborationPlugins(
 async function agentWorktree(unit: string): Promise<string | undefined> {
   // The page's token is taken once, here, and kept from now on by this editor alone (`prepare` takes it next).
   const token = takeHeldToken(unit);
-  if (!token) throw new Error("This page is for a browser agent: open it with ?token= and the access token of the app the agent is.");
+  if (!token)
+    throw new Error(
+      "This page is for a browser agent: open it with ?token= and the access token of the app the agent is.",
+    );
   appTokens.set(unit, token);
   const response = await fetch(routes.capability(officeReviewCapabilities.open), {
-    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ id: unit }), cache: "no-store",
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ id: unit }),
+    cache: "no-store",
   });
-  const body = await response.json().catch(() => ({})) as Partial<DocumentWorktree> & { code?: string; message?: string };
+  const body = (await response.json().catch(() => ({}))) as Partial<DocumentWorktree> & {
+    code?: string;
+    message?: string;
+  };
   const by = body.written?.by;
   // The page says whom it works as: the app, or for a service account the account itself.
-  setAgentApp(unit, response.ok ? by?.app?.name ?? by?.agent?.name ?? by?.name ?? "" : "");
+  setAgentApp(unit, response.ok ? (by?.app?.name ?? by?.agent?.name ?? by?.name ?? "") : "");
   if (response.ok && body.id) return body.id;
   if (body.code === "invalid_input" || body.code === "not_enabled") return undefined;
   throw new Error(body.message ?? response.statusText);
@@ -373,7 +476,12 @@ export function register(univer: Univer, plugins: Entry[]) {
 /** Stashes the Univer instance for a call presentation mount so `registry.ts` can attach `PresentationBridge`. */
 const presentationTargets = new WeakMap<HTMLElement, { univer: Univer; kind: PresentableKind; fileId: string }>();
 
-export function registerPresentationTarget(container: HTMLElement, univer: Univer, kind: PresentableKind, fileId: string) {
+export function registerPresentationTarget(
+  container: HTMLElement,
+  univer: Univer,
+  kind: PresentableKind,
+  fileId: string,
+) {
   presentationTargets.set(container, { univer, kind, fileId });
 }
 
@@ -384,11 +492,20 @@ export function takePresentationTarget(container: HTMLElement) {
 }
 
 /** The person the client works as, and its texts in the editor's language. */
-export async function prepare(univer: Univer, api: FUniver, kind: OfficeKind, options: OfficeMountOptions, file?: { id: string; protected?: boolean }, container?: HTMLElement) {
+export async function prepare(
+  univer: Univer,
+  api: FUniver,
+  kind: OfficeKind,
+  options: OfficeMountOptions,
+  file?: { id: string; protected?: boolean },
+  container?: HTMLElement,
+) {
   const { user } = options.collaboration!;
   const injector = univer.__getInjector();
   // A protected file, a call presentation (AGH-131), or a file not marked available offline disables local cache before load.
-  const disableCache = Boolean(file?.protected || options.view || options.presentation || (file && !isFileOffline(file.id, file.protected)));
+  const disableCache = Boolean(
+    file?.protected || options.view || options.presentation || (file && !isFileOffline(file.id, file.protected)),
+  );
   if (disableCache) {
     const cache = injector.get(ILocalCacheService);
     cache.disableLocalCache();
@@ -401,7 +518,9 @@ export async function prepare(univer: Univer, api: FUniver, kind: OfficeKind, op
       cache.loadOfflineData = async () => null;
     }
     if (file && (file.protected || !isFileOffline(file.id, file.protected))) {
-      await Promise.all([cache.clearOfflineData(file.id, null), cache.clearOfflineData(file.id, user.id)]).catch(() => undefined);
+      await Promise.all([cache.clearOfflineData(file.id, null), cache.clearOfflineData(file.id, user.id)]).catch(
+        () => undefined,
+      );
     }
   }
   if (options.presentation && container && file && isPresentableKind(kind)) {
@@ -419,7 +538,8 @@ export async function prepare(univer: Univer, api: FUniver, kind: OfficeKind, op
     const { registerCommentMedia } = await import("./comment-media");
     registerCommentMedia(api, file.id);
   }
-  for (const pack of await collaborationTexts(kind, options.locale)) injector.get(LocaleService).load({ [univerLocale(options.locale)]: pack as never });
+  for (const pack of await collaborationTexts(kind, options.locale))
+    injector.get(LocaleService).load({ [univerLocale(options.locale)]: pack as never });
   if (file) {
     // Only the document that is open has protected parts. The small documents an editor types in, a cell's, the formula
     // bar's, a comment's, are units of the same kinds, and the server, which knows none of them, would refuse each.
@@ -428,7 +548,8 @@ export async function prepare(univer: Univer, api: FUniver, kind: OfficeKind, op
     objects.supports = (target) => target.unitId === file.id && supports(target);
   }
   // Whom a protection names is chosen with the workspace's picker of people, in the editor's own panels (PP1).
-  if (file && kind !== "pdf" && !options.view && !options.presentation) await (await import("./parts-ui")).sharedPartPeople(univer, kind, file.id);
+  if (file && kind !== "pdf" && !options.view && !options.presentation)
+    await (await import("./parts-ui")).sharedPartPeople(univer, kind, file.id);
   injector.get(UserManagerService).setCurrentUser({ userID: user.id, name: user.name, avatar: user.avatar ?? "" });
 }
 
@@ -439,8 +560,13 @@ export async function prepare(univer: Univer, api: FUniver, kind: OfficeKind, op
  */
 
 const types: Record<OfficeKind, UniverInstanceType> = {
-  sheet: UniverInstanceType.UNIVER_SHEET, doc: UniverInstanceType.UNIVER_DOC, smartdoc: UniverInstanceType.UNIVER_DOC,
-  slide: UniverInstanceType.UNIVER_SLIDE, base: UniverInstanceType.UNIVER_BASE, board: UniverInstanceType.UNIVER_BOARD, pdf: UniverInstanceType.UNIVER_PDF,
+  sheet: UniverInstanceType.UNIVER_SHEET,
+  doc: UniverInstanceType.UNIVER_DOC,
+  smartdoc: UniverInstanceType.UNIVER_DOC,
+  slide: UniverInstanceType.UNIVER_SLIDE,
+  base: UniverInstanceType.UNIVER_BASE,
+  board: UniverInstanceType.UNIVER_BOARD,
+  pdf: UniverInstanceType.UNIVER_PDF,
 };
 
 /**
@@ -453,8 +579,17 @@ function workingAs(container: HTMLElement, file: string, locale: Locale) {
   banner.className = "office-agent-banner";
   banner.setAttribute("role", "status");
   banner.appendChild(document.createElement("span")).textContent = name
-    ? translateText("office.agent.banner", "Working as {app}: what is changed here is the app's, and its changes to a reviewed document wait for a person's review.", locale, { app: name })
-    : translateText("office.agent.bannerUnnamed", "Working as an app: what is changed here is the app's, and its changes to a reviewed document wait for a person's review.", locale);
+    ? translateText(
+        "office.agent.banner",
+        "Working as {app}: what is changed here is the app's, and its changes to a reviewed document wait for a person's review.",
+        locale,
+        { app: name },
+      )
+    : translateText(
+        "office.agent.bannerUnnamed",
+        "Working as an app: what is changed here is the app's, and its changes to a reviewed document wait for a person's review.",
+        locale,
+      );
   // The line stands over the editor's top edge, whatever the product draws there.
   if (getComputedStyle(container).position === "static") container.style.position = "relative";
   container.append(banner);
@@ -469,13 +604,17 @@ function workingAs(container: HTMLElement, file: string, locale: Locale) {
 async function asTheApp(univer: Univer, token: string) {
   // Univer's network package is the docs preset's; this chunk loads on a browser agent's page alone.
   const { HTTPService } = await import("@univerjs/preset-docs-core");
-  const interceptor = univer.__getInjector().get(HTTPService).registerHTTPInterceptor({
-    priority: 100,
-    interceptor: (request, next) => {
-      if (new URL(request.url, window.location.href).origin === window.location.origin) request.headers.set("Authorization", `Bearer ${token}`);
-      return next(request);
-    },
-  });
+  const interceptor = univer
+    .__getInjector()
+    .get(HTTPService)
+    .registerHTTPInterceptor({
+      priority: 100,
+      interceptor: (request, next) => {
+        if (new URL(request.url, window.location.href).origin === window.location.origin)
+          request.headers.set("Authorization", `Bearer ${token}`);
+        return next(request);
+      },
+    });
   // The token goes with the editor.
   univer.onDispose(() => interceptor.dispose());
 }
@@ -486,13 +625,18 @@ async function asTheApp(univer: Univer, token: string) {
  */
 export async function loadUnit(univer: Univer, kind: OfficeKind, id: string, together = true) {
   const injector = univer.__getInjector();
-  if (!await injector.get(DataLoaderService).loadUnit(id, types[kind])) return false;
+  if (!(await injector.get(DataLoaderService).loadUnit(id, types[kind]))) return false;
   if (together) await injector.get(CollaborationController).readyForCollab(id);
   return true;
 }
 
 /** Where the document stands with the server, in the shell's terms. */
-export function collaborationState(univer: Univer, api: FUniver, unitId: string, openHistory: string | undefined): CollaborationState {
+export function collaborationState(
+  univer: Univer,
+  api: FUniver,
+  unitId: string,
+  openHistory: string | undefined,
+): CollaborationState {
   const injector = univer.__getInjector();
   const controller = injector.get(CollaborationController);
   const cache = injector.get(ILocalCacheService);
@@ -506,43 +650,59 @@ export function collaborationState(univer: Univer, api: FUniver, unitId: string,
 
   const pendingCache = () => cache.saveTaskMap.has(cacheKey);
   const pending = () => controller.hasWritePending(unitId);
-  const acknowledged = () => pending() ? "saving" as const : "saved" as const;
+  const acknowledged = () => (pending() ? ("saving" as const) : ("saved" as const));
   const status = () => controller.getCollabEntity(unitId)?.state.status ?? CollaborationStatus.NOT_COLLAB;
   return {
     people(listener) {
       const members = injector.get(MemberService);
-      const room = controller.getCollabEntity$(unitId).pipe(
-        switchMap(entity => entity?.status$ ?? of(CollaborationStatus.NOT_COLLAB)),
-        map(status => status !== CollaborationStatus.NOT_COLLAB && status !== CollaborationStatus.OFFLINE && status !== CollaborationStatus.CONFLICT),
-        distinctUntilChanged(),
-        switchMap(connected => connected ? members.waitForRoom$(unitId).pipe(switchMap(room => room.members$)) : of(undefined)),
-      ).subscribe(present => {
-        // The SDK identifies connections separately. Two tabs from one person have a single portrait in the header.
-        const people = new Map<string, { id: string; name: string }>();
-        for (const member of present?.values() ?? []) {
-          if (member.userID && member.userID !== self && member.name) people.set(member.userID, { id: member.userID, name: member.name });
-        }
-        listener([...people.values()]);
-      });
+      const room = controller
+        .getCollabEntity$(unitId)
+        .pipe(
+          switchMap((entity) => entity?.status$ ?? of(CollaborationStatus.NOT_COLLAB)),
+          map(
+            (status) =>
+              status !== CollaborationStatus.NOT_COLLAB &&
+              status !== CollaborationStatus.OFFLINE &&
+              status !== CollaborationStatus.CONFLICT,
+          ),
+          distinctUntilChanged(),
+          switchMap((connected) =>
+            connected ? members.waitForRoom$(unitId).pipe(switchMap((room) => room.members$)) : of(undefined),
+          ),
+        )
+        .subscribe((present) => {
+          // The SDK identifies connections separately. Two tabs from one person have a single portrait in the header.
+          const people = new Map<string, { id: string; name: string }>();
+          for (const member of present?.values() ?? []) {
+            if (member.userID && member.userID !== self && member.name)
+              people.set(member.userID, { id: member.userID, name: member.name });
+          }
+          listener([...people.values()]);
+        });
       return () => room.unsubscribe();
     },
     watch(listener) {
-      const subscription = controller.getCollabEntity$(unitId).pipe(
-        switchMap((entity) => entity?.status$ ?? of(CollaborationStatus.NOT_COLLAB)),
-        switchMap((now) => {
-          if (now === CollaborationStatus.SYNCED) {
-            // Acknowledgement queues a write to the SDK's offline cache. Until it finishes, a reload can
-            // replay an edit the server already committed. A newer status cancels this notification.
-            if (!pendingCache()) return of(acknowledged());
-            return from(flushCollaborationCache(cache, cacheKey, Date.now() + 30_000)).pipe(
-              map(acknowledged), catchError(() => of("error" as const)), startWith("saving" as const),
-            );
-          }
-          if (now === CollaborationStatus.NOT_COLLAB) return of("saved" as const);
-          if (now === CollaborationStatus.OFFLINE) return of("offline" as const);
-          return of(now === CollaborationStatus.CONFLICT ? "conflict" as const : "saving" as const);
-        }),
-      ).subscribe(listener);
+      const subscription = controller
+        .getCollabEntity$(unitId)
+        .pipe(
+          switchMap((entity) => entity?.status$ ?? of(CollaborationStatus.NOT_COLLAB)),
+          switchMap((now) => {
+            if (now === CollaborationStatus.SYNCED) {
+              // Acknowledgement queues a write to the SDK's offline cache. Until it finishes, a reload can
+              // replay an edit the server already committed. A newer status cancels this notification.
+              if (!pendingCache()) return of(acknowledged());
+              return from(flushCollaborationCache(cache, cacheKey, Date.now() + 30_000)).pipe(
+                map(acknowledged),
+                catchError(() => of("error" as const)),
+                startWith("saving" as const),
+              );
+            }
+            if (now === CollaborationStatus.NOT_COLLAB) return of("saved" as const);
+            if (now === CollaborationStatus.OFFLINE) return of("offline" as const);
+            return of(now === CollaborationStatus.CONFLICT ? ("conflict" as const) : ("saving" as const));
+          }),
+        )
+        .subscribe(listener);
       return () => subscription.unsubscribe();
     },
     // The status follows an edit a moment after it is made, so what waits to be sent is asked as well. Someone who
@@ -556,21 +716,29 @@ export function collaborationState(univer: Univer, api: FUniver, unitId: string,
     // Told once a unit enters the SDK's conflict, after its offline cache was cleared: the local edits the server had not
     // acknowledged are what the shell keeps as a draft (Editor.tsx).
     conflicts(listener) {
-      const subscription = controller.getCollabEntity$(unitId).pipe(switchMap((entity) => entity?.conflict$ ?? EMPTY)).subscribe((conflict) => {
-        const local = conflict.localChanges;
-        listener({ reason: conflict.reason, unsaved: Boolean(local && (local.awaitingChangeset || local.mutations.length)) });
-      });
+      const subscription = controller
+        .getCollabEntity$(unitId)
+        .pipe(switchMap((entity) => entity?.conflict$ ?? EMPTY))
+        .subscribe((conflict) => {
+          const local = conflict.localChanges;
+          listener({
+            reason: conflict.reason,
+            unsaved: Boolean(local && (local.awaitingChangeset || local.mutations.length)),
+          });
+        });
       return () => subscription.unsubscribe();
     },
     // The history viewer registers its command once it has started, and not at all on phones: until it has, the
     // button says it is not available.
     get history() {
-      return openHistory && injector.get(ICommandService).hasCommand(openHistory) ? () => {
-        if (injector.has(ISidebarService) && injector.get(ISidebarService).visible) {
-          injector.get(ISidebarService).close();
-        }
-        return api.executeCommand(openHistory);
-      } : undefined;
+      return openHistory && injector.get(ICommandService).hasCommand(openHistory)
+        ? () => {
+            if (injector.has(ISidebarService) && injector.get(ISidebarService).visible) {
+              injector.get(ISidebarService).close();
+            }
+            return api.executeCommand(openHistory);
+          }
+        : undefined;
     },
   };
 }

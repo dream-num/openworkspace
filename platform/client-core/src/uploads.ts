@@ -1,8 +1,8 @@
 import { markdownUpload } from "@open-workspace/core/drive-ai";
-import type { IconComponent } from "./ui/symbol";
 import { fileKinds } from "./apps";
-import type { Kind, WorkspaceFile } from "./model";
 import { attachmentIcons } from "./attachment-icons";
+import type { Kind, WorkspaceFile } from "./model";
+import type { IconComponent } from "./ui/symbol";
 
 /*
  * Uploaded files: what kind of thing the bytes are, how to show them, and which apps can take them in.
@@ -13,7 +13,7 @@ export type Viewer = "image" | "video" | "audio" | "pdf" | "markdown" | "text" |
 
 /** An iframe must receive PDF bytes with an explicit PDF type, even when the original had no type. */
 export async function pdfForPreview(blob: Blob): Promise<Blob | undefined> {
-  if (await blob.slice(0, 5).text() !== "%PDF-") return undefined;
+  if ((await blob.slice(0, 5).text()) !== "%PDF-") return undefined;
   return blob.slice(0, blob.size, "application/pdf");
 }
 
@@ -23,7 +23,31 @@ export const extension = (name: string) => /\.([^.\\/]+)$/.exec(name)?.[1].toLow
 
 const markdown = ["md", "markdown", "mdx"];
 const data = ["json", "jsonl", "xml", "yaml", "yml", "toml", "ini", "env"];
-const code = ["html", "htm", "css", "js", "mjs", "cjs", "ts", "tsx", "jsx", "py", "rb", "go", "rs", "java", "kt", "swift", "c", "h", "cpp", "cs", "php", "sh", "sql"];
+const code = [
+  "html",
+  "htm",
+  "css",
+  "js",
+  "mjs",
+  "cjs",
+  "ts",
+  "tsx",
+  "jsx",
+  "py",
+  "rb",
+  "go",
+  "rs",
+  "java",
+  "kt",
+  "swift",
+  "c",
+  "h",
+  "cpp",
+  "cs",
+  "php",
+  "sh",
+  "sql",
+];
 const text = ["txt", "log", "csv", "tsv", ...data, ...code];
 const images = ["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "ico"];
 const videos = ["mp4", "webm", "mov", "m4v", "ogv"];
@@ -48,7 +72,9 @@ export function viewerFor(file: Named): Viewer {
  * extensions its editor takes; the first kind in launcher order is the default.
  */
 export const editorsFor = (file: Named): Kind[] =>
-  fileKinds().filter((kind) => kind.converts?.includes(officeExtension(file) ?? extension(file.name))).map((kind) => kind.id);
+  fileKinds()
+    .filter((kind) => kind.converts?.includes(officeExtension(file) ?? extension(file.name)))
+    .map((kind) => kind.id);
 
 /** The kind an upload becomes as it arrives, when the person has "Convert uploads" on. A PDF or a CSV stays as it is. */
 export const convertsOnUpload = (name: string): Kind | undefined =>
@@ -57,30 +83,76 @@ export const convertsOnUpload = (name: string): Kind | undefined =>
 type Family = keyof typeof attachmentIcons;
 
 const families: Record<Family, readonly string[]> = {
-  sheet: ["xlsx", "xls", "ods", "csv", "tsv"], doc: ["docx", "doc", "odt", "rtf"], slide: ["pptx", "ppt", "odp", "key"],
-  md: markdown, pdf: ["pdf"], txt: ["txt", "log"], image: images, video: videos, audio, svg: ["svg"],
-  code, data,
-  archive: ["zip", "gz", "tgz", "tar", "tar.gz", "rar", "7z"], email: ["eml", "msg"], calendar: ["ics"], contact: ["vcf"], unknown: [],
+  sheet: ["xlsx", "xls", "ods", "csv", "tsv"],
+  doc: ["docx", "doc", "odt", "rtf"],
+  slide: ["pptx", "ppt", "odp", "key"],
+  md: markdown,
+  pdf: ["pdf"],
+  txt: ["txt", "log"],
+  image: images,
+  video: videos,
+  audio,
+  svg: ["svg"],
+  code,
+  data,
+  archive: ["zip", "gz", "tgz", "tar", "tar.gz", "rar", "7z"],
+  email: ["eml", "msg"],
+  calendar: ["ics"],
+  contact: ["vcf"],
+  unknown: [],
 };
 const familyByExtension = new Map<string, Family>();
 for (const [family, extensions] of Object.entries(families)) {
   for (const ext of extensions) familyByExtension.set(ext, family as Family);
 }
 
-const mimeExtensions = new Map(Object.entries({
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx", "application/vnd.ms-excel": "xls",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx", "application/msword": "doc",
-  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx", "application/vnd.ms-powerpoint": "ppt",
-  "application/vnd.oasis.opendocument.spreadsheet": "ods", "application/vnd.oasis.opendocument.text": "odt",
-  "application/vnd.oasis.opendocument.presentation": "odp", "application/vnd.apple.keynote": "key",
-  "text/csv": "csv", "text/tab-separated-values": "tsv", "application/rtf": "rtf", "text/rtf": "rtf",
-  "application/pdf": "pdf", "text/markdown": "md", "text/plain": "txt", "image/svg+xml": "svg",
-  "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp", "image/avif": "avif",
-  "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm", "audio/mpeg": "mp3", "audio/wav": "wav", "audio/flac": "flac",
-  "application/json": "json", "application/yaml": "yaml", "application/toml": "toml", "application/xml": "xml",
-  "text/html": "html", "text/css": "css", "text/javascript": "js", "application/zip": "zip", "application/x-7z-compressed": "7z",
-  "message/rfc822": "eml", "application/vnd.ms-outlook": "msg", "text/calendar": "ics", "text/vcard": "vcf", "text/x-vcard": "vcf",
-}));
+const mimeExtensions = new Map(
+  Object.entries({
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+    "application/vnd.ms-excel": "xls",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+    "application/msword": "doc",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+    "application/vnd.ms-powerpoint": "ppt",
+    "application/vnd.oasis.opendocument.spreadsheet": "ods",
+    "application/vnd.oasis.opendocument.text": "odt",
+    "application/vnd.oasis.opendocument.presentation": "odp",
+    "application/vnd.apple.keynote": "key",
+    "text/csv": "csv",
+    "text/tab-separated-values": "tsv",
+    "application/rtf": "rtf",
+    "text/rtf": "rtf",
+    "application/pdf": "pdf",
+    "text/markdown": "md",
+    "text/plain": "txt",
+    "image/svg+xml": "svg",
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/gif": "gif",
+    "image/webp": "webp",
+    "image/avif": "avif",
+    "video/mp4": "mp4",
+    "video/quicktime": "mov",
+    "video/webm": "webm",
+    "audio/mpeg": "mp3",
+    "audio/wav": "wav",
+    "audio/flac": "flac",
+    "application/json": "json",
+    "application/yaml": "yaml",
+    "application/toml": "toml",
+    "application/xml": "xml",
+    "text/html": "html",
+    "text/css": "css",
+    "text/javascript": "js",
+    "application/zip": "zip",
+    "application/x-7z-compressed": "7z",
+    "message/rfc822": "eml",
+    "application/vnd.ms-outlook": "msg",
+    "text/calendar": "ics",
+    "text/vcard": "vcf",
+    "text/x-vcard": "vcf",
+  }),
+);
 
 function knownFormat(file: Named): string | undefined {
   const ext = extension(file.name);
@@ -93,11 +165,16 @@ function attachmentFamily(file: Named): Family {
   const format = knownFormat(file);
   if (format) return familyByExtension.get(format)!;
   switch (viewerFor(file)) {
-    case "image": return "image";
-    case "video": return "video";
-    case "audio": return "audio";
-    case "text": return "txt";
-    default: return "unknown";
+    case "image":
+      return "image";
+    case "video":
+      return "video";
+    case "audio":
+      return "audio";
+    case "text":
+      return "txt";
+    default:
+      return "unknown";
   }
 }
 

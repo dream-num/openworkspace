@@ -9,7 +9,8 @@ export default {
   "admin.indexing.verify": "3 · Uji pencarian",
   "admin.indexing.example": "Teks dokumen",
   "admin.indexing.search": "Cek hasil",
-  "admin.indexing.readable": "Cari frasa di folder. Hanya dokumen yang bisa dibaca yang tampil. Indeks tidak memberi akses.",
+  "admin.indexing.readable":
+    "Cari frasa di folder. Hanya dokumen yang bisa dibaca yang tampil. Indeks tidak memberi akses.",
   "admin.indexing.noHit": "Tidak ada hasil yang bisa dibaca. Cek sumber dan indeks lalu coba lagi.",
   "admin.indexing.advanced": "Lanjutan · OCR, pencarian dan ontologi",
   "admin.indexing.stop": "Hentikan indeks",
@@ -36,7 +37,8 @@ export default {
   "admin.notices.irreversible": "Tidak dapat ditarik kembali. Batalkan untuk mengubah pengumuman atau penerima.",
   "admin.notices.uncertain": "Pengiriman belum pasti. Cek daftar terkirim sebelum membuat pengumuman baru.",
   "admin.review.reload": "Periksa lagi",
-  "admin.review.jobs": "Anggota kehilangan aplikasi dan alatnya. Tugas berhenti di langkah berikutnya. Hasil sebelumnya tetap ada. Jumlah tugas aktif tidak diketahui.",
+  "admin.review.jobs":
+    "Anggota kehilangan aplikasi dan alatnya. Tugas berhenti di langkah berikutnya. Hasil sebelumnya tetap ada. Jumlah tugas aktif tidak diketahui.",
   "admin.review.consumers": "Layanan pengguna antarmuka · {names}",
   "admin.review.none": "Tidak ada deklarasi",
   "admin.review.saving": "Menerapkan…",
@@ -46,17 +48,20 @@ export default {
   "admin.review.direct": "Dipilih",
   "admin.review.related": "Perubahan dependensi",
   "admin.review.unchanged": "Tetap",
-  "admin.review.visibility": "Berlaku untuk anggota, alat dan tugas terjadwal. Pengaktifan tidak memberikan atau memulihkan izin.",
+  "admin.review.visibility":
+    "Berlaku untuk anggota, alat dan tugas terjadwal. Pengaktifan tidak memberikan atau memulihkan izin.",
   "admin.review.onlyEnabled": "Hanya paket aktif",
   "admin.phone.memberColumn": "Anggota",
-  "admin.phone.memberHint": "Pilih anggota untuk menetapkan ekstensi. Edit nomor di sini dan simpan sebelum menyiapkan saluran eksternal.",
+  "admin.phone.memberHint":
+    "Pilih anggota untuk menetapkan ekstensi. Edit nomor di sini dan simpan sebelum menyiapkan saluran eksternal.",
   "admin.phone.direct": "Saluran langsung",
   "admin.phone.permission": "Panggilan keluar",
   "admin.phone.setupLine": "Atur saluran",
   "admin.phone.accessFor": "Saluran eksternal untuk {name}",
   "admin.phone.keepRoute": "Sisakan minimal satu penerima atau penelepon. Pilih Kelola untuk mengubah penetapan.",
   "admin.phone.saveFirst": "Simpan atau batalkan perubahan sebelum menyiapkan saluran eksternal.",
-  "admin.phone.deploy": "Minta pengelola server mengatur pendengar SIP dan jaringan yang diizinkan, lalu memulai ulang layanan. Setelah itu, muat ulang status saluran.",
+  "admin.phone.deploy":
+    "Minta pengelola server mengatur pendengar SIP dan jaringan yang diizinkan, lalu memulai ulang layanan. Setelah itu, muat ulang status saluran.",
   "admin.phone.unlink": "Lepaskan anggota dari saluran eksternal sebelum menghapus ekstensinya.",
   "admin.phone.allowedPrefixes": "Prefiks yang diizinkan",
   "admin.phone.internalOnly": "Internal saja",
@@ -66,13 +71,17 @@ export default {
   "admin.phone.numbersStep": "Ekstensi",
   "admin.phone.try": "Uji coba",
   "admin.phone.selectPeople": "Siapa yang perlu ekstensi?",
-  "admin.phone.selectHint": "Pilih diri Anda juga untuk uji panggilan. Setiap orang mendapat nomor pendek untuk panggilan internal.",
+  "admin.phone.selectHint":
+    "Pilih diri Anda juga untuk uji panggilan. Setiap orang mendapat nomor pendek untuk panggilan internal.",
   "admin.phone.selected": "{count} dipilih",
   "admin.phone.checkNumbers": "Konfirmasi nomor ekstensi",
-  "admin.phone.numberHint": "Gunakan nomor yang disarankan atau ubah di sini. Simpan untuk mengaktifkan panggilan internal tanpa operator.",
+  "admin.phone.numberHint":
+    "Gunakan nomor yang disarankan atau ubah di sini. Simpan untuk mengaktifkan panggilan internal tanpa operator.",
   "admin.phone.setUp": "Ekstensi siap",
-  "admin.phone.tryHint": "Minta rekan masuk dari perangkat lain. Buka Panggilan di Meet, hubungi ekstensinya, lalu pastikan Anda berdua bisa saling mendengar.",
-  "admin.phone.askHint": "Minta dua anggota dengan ekstensi masuk dan saling menelepon di Meet. Untuk menelepon dari akun ini, beri diri Anda ekstensi.",
+  "admin.phone.tryHint":
+    "Minta rekan masuk dari perangkat lain. Buka Panggilan di Meet, hubungi ekstensinya, lalu pastikan Anda berdua bisa saling mendengar.",
+  "admin.phone.askHint":
+    "Minta dua anggota dengan ekstensi masuk dan saling menelepon di Meet. Untuk menelepon dari akun ini, beri diri Anda ekstensi.",
   "admin.phone.openCalls": "Buka panggilan",
   "admin.phone.done": "Selesai",
   "admin.phone.formatExtension": "Masukkan 4 hingga 8 digit tanpa nol di awal.",
@@ -87,48 +96,61 @@ export default {
   "admin.phone.network": "Setelan rapat dan diagnostik jaringan",
   "admin.phone.rosterError": "Gagal memuat karyawan.",
   "admin.phone.addNumber": "Tambahkan nomor",
-  "admin.phone.reuse": "Gunakan kembali koneksi ini beserta kredensialnya. Atur izin menerima dan melakukan panggilan untuk nomor baru secara terpisah.",
-  "admin.phone.affects": "Perubahan koneksi juga berlaku untuk {count} nomor lain. Setiap nomor tetap memiliki izinnya sendiri.",
+  "admin.phone.reuse":
+    "Gunakan kembali koneksi ini beserta kredensialnya. Atur izin menerima dan melakukan panggilan untuk nomor baru secara terpisah.",
+  "admin.phone.affects":
+    "Perubahan koneksi juga berlaku untuk {count} nomor lain. Setiap nomor tetap memiliki izinnya sendiri.",
   "admin.phone.auto": "Otomatis · sesuaikan dengan penyedia layanan",
   "admin.phone.srtp": "Wajibkan audio terenkripsi (SRTP)",
   "admin.phone.plain": "RTP tanpa enkripsi",
-  "admin.phone.needTls": "Minta administrator sistem mengonfigurasi alamat dan sertifikat TLS untuk menerima panggilan masuk.",
+  "admin.phone.needTls":
+    "Minta administrator sistem mengonfigurasi alamat dan sertifikat TLS untuk menerima panggilan masuk.",
   "admin.phone.region": "Nomor tanpa kode negara",
   "admin.phone.global": "Sertakan kode negara",
   "admin.phone.us": "Amerika Utara (+1)",
   "admin.phone.cn": "Ponsel Tiongkok daratan (+86)",
   "admin.phone.ringGroup": "Berdering bersamaan",
   "admin.phone.routeHint": "Pilih anggota yang teleponnya akan berdering bersamaan saat ada panggilan ke nomor ini.",
-  "admin.phone.callerHint": "Pilih siapa yang dapat menelepon dari nomor ini, lalu tetapkan tujuan yang diizinkan dan batas penggunaan.",
-  "admin.phone.firstAnswer": "Pilih anggota tambahan. Orang pertama yang menjawab akan menerima panggilan. Jika seseorang menolak, hanya teleponnya yang berhenti berdering.",
+  "admin.phone.callerHint":
+    "Pilih siapa yang dapat menelepon dari nomor ini, lalu tetapkan tujuan yang diizinkan dan batas penggunaan.",
+  "admin.phone.firstAnswer":
+    "Pilih anggota tambahan. Orang pertama yang menjawab akan menerima panggilan. Jika seseorang menolak, hanya teleponnya yang berhenti berdering.",
   "admin.phone.diagnostics": "Uji dan diagnosis",
   "admin.phone.probe": "Pensinyalan SIP",
   "admin.phone.authorized": "Anggota yang diizinkan menelepon · {count}",
-  "admin.phone.noDial": "OPTIONS hanya memeriksa pensinyalan. Sebagian penyedia layanan tidak meresponsnya. Pemeriksaan ini tidak pernah melakukan panggilan.",
+  "admin.phone.noDial":
+    "OPTIONS hanya memeriksa pensinyalan. Sebagian penyedia layanan tidak meresponsnya. Pemeriksaan ini tidak pernah melakukan panggilan.",
   "admin.phone.checkSip": "Periksa pensinyalan",
   "admin.phone.noResponse": "Tidak ada respons · {time}",
   "admin.phone.testNumber": "Nomor tujuan uji coba",
   "admin.phone.preview": "Tinjau di Meet",
   "admin.phone.charge": "Periksa nomor tujuan dan ID penelepon di Meet. Panggilan mungkin dikenai biaya.",
-  "admin.phone.receiveTest": "Hubungi {number} dari telepon lain. Jawab di Meet dan pastikan kedua pihak bisa saling mendengar.",
-  "admin.phone.telnyxSteps": "Di Telnyx, tetapkan nomor ini dan Outbound Voice Profile yang aktif ke koneksi yang sama. Periksa Allowed Destinations dan batasan masa uji coba.",
-  "admin.phone.twilioSteps": "Di Twilio, periksa nomor yang ditetapkan ke trunk, URI asal, akses terminasi, dan izin geografis.",
-  "admin.phone.sipSteps": "Periksa ID penelepon, aturan pemanggilan, rute panggilan masuk, dan format audio yang didukung penyedia layanan.",
-  "admin.phone.verification": "Akun ini hanya dapat menelepon nomor yang sudah diverifikasi. Periksa nomor penerima dan tingkat akun.",
+  "admin.phone.receiveTest":
+    "Hubungi {number} dari telepon lain. Jawab di Meet dan pastikan kedua pihak bisa saling mendengar.",
+  "admin.phone.telnyxSteps":
+    "Di Telnyx, tetapkan nomor ini dan Outbound Voice Profile yang aktif ke koneksi yang sama. Periksa Allowed Destinations dan batasan masa uji coba.",
+  "admin.phone.twilioSteps":
+    "Di Twilio, periksa nomor yang ditetapkan ke trunk, URI asal, akses terminasi, dan izin geografis.",
+  "admin.phone.sipSteps":
+    "Periksa ID penelepon, aturan pemanggilan, rute panggilan masuk, dan format audio yang didukung penyedia layanan.",
+  "admin.phone.verification":
+    "Akun ini hanya dapat menelepon nomor yang sudah diverifikasi. Periksa nomor penerima dan tingkat akun.",
   "admin.phone.country": "Periksa Allowed Destinations di profil panggilan keluar.",
   "admin.phone.outboundProfile": "Tautkan Outbound Voice Profile yang aktif ke koneksi ini.",
   "admin.phone.identity": "Pastikan penyedia layanan mengizinkan ID penelepon ini untuk panggilan keluar.",
   "admin.phone.budget": "Periksa saldo, batas pengeluaran harian, dan tarif maksimum untuk tujuan tersebut.",
   "admin.phone.limit": "Periksa batas panggilan bersamaan pada akun, profil panggilan keluar, dan koneksi.",
   "admin.phone.credentials": "Periksa nama pengguna dan kata sandi SIP yang diberikan penyedia layanan.",
-  "admin.phone.rejected": "Panggilan ditolak. Konfirmasikan ID penelepon, tujuan yang diizinkan, dan status akun kepada penyedia layanan.",
+  "admin.phone.rejected":
+    "Panggilan ditolak. Konfirmasikan ID penelepon, tujuan yang diizinkan, dan status akun kepada penyedia layanan.",
   "admin.phone.destination": "Periksa nomor tujuan dan kode negara.",
   "admin.phone.incompatible": "Periksa kodek audio, enkripsi, dan jaringan media di kedua sisi.",
   "admin.phone.busy": "Nomor tujuan sedang sibuk. Coba lagi nanti.",
   "admin.phone.unreachable": "Periksa server SIP dan log penyedia layanan pada waktu yang ditampilkan.",
   "admin.phone.primary": "Saluran default untuk panggilan keluar",
   "admin.phone.makePrimary": "Jadikan default",
-  "admin.phone.install": "Untuk menyediakan ekstensi atau saluran telepon, minta administrator server menginstal OWS Phone dengan perintah ows add phone.",
+  "admin.phone.install":
+    "Untuk menyediakan ekstensi atau saluran telepon, minta administrator server menginstal OWS Phone dengan perintah ows add phone.",
   "admin.phone.refresh": "Muat ulang status saluran",
   "admin.phone.connected": "Terhubung pada {time} · Periksa audio bersama lawan bicara",
   "admin.phone.failedRegistration": "Pendaftaran gagal. Periksa kredensial dan server Anda.",
@@ -137,12 +159,15 @@ export default {
   "admin.phone.resume": "Lanjutkan",
   "admin.phone.stop": "Nonaktifkan telepon bisnis dan akhiri semua panggilan telepon",
   "admin.phone.confirmStop": "Konfirmasi dan tutup telepon",
-  "admin.phone.disconnect": "Semua panggilan melalui ekstensi dan saluran eksternal di organisasi ini akan langsung berakhir. Rapat dan panggilan di ruang kerja tetap berlangsung.",
-  "admin.phone.drain": "Saat dijeda, panggilan masuk dan keluar yang baru akan diblokir. Panggilan yang sedang berlangsung bisa dilanjutkan hingga selesai.",
+  "admin.phone.disconnect":
+    "Semua panggilan melalui ekstensi dan saluran eksternal di organisasi ini akan langsung berakhir. Rapat dan panggilan di ruang kerja tetap berlangsung.",
+  "admin.phone.drain":
+    "Saat dijeda, panggilan masuk dan keluar yang baru akan diblokir. Panggilan yang sedang berlangsung bisa dilanjutkan hingga selesai.",
   "admin.phone.title": "Telepon bisnis",
   "admin.phone.on": "Aktif",
   "admin.phone.off": "Nonaktif",
-  "admin.phone.intro": "Tetapkan ekstensi agar anggota dapat saling menelepon di Meet. Tambahkan penyedia layanan hanya untuk melakukan atau menerima panggilan dari luar ruang kerja.",
+  "admin.phone.intro":
+    "Tetapkan ekstensi agar anggota dapat saling menelepon di Meet. Tambahkan penyedia layanan hanya untuk melakukan atau menerima panggilan dari luar ruang kerja.",
   "admin.phone.offline": "Layanan telepon tidak tersedia. Minta administrator sistem untuk memeriksanya.",
   "admin.phone.extensions": "Daftar ekstensi",
   "admin.phone.extension": "Ekstensi",
@@ -158,7 +183,8 @@ export default {
   "admin.phone.registered": "Terdaftar",
   "admin.phone.pending": "Menunggu pendaftaran",
   "admin.phone.unverified": "Perlu panggilan uji coba",
-  "admin.phone.lineHint": "Simpan ekstensi terlebih dahulu. Gunakan akun dan nomor yang sudah Anda miliki dari penyedia layanan. Panggilan eksternal mungkin dikenai biaya.",
+  "admin.phone.lineHint":
+    "Simpan ekstensi terlebih dahulu. Gunakan akun dan nomor yang sudah Anda miliki dari penyedia layanan. Panggilan eksternal mungkin dikenai biaya.",
   "admin.phone.noSip": "Sebelum menambahkan penyedia layanan, minta admin deployment mengaktifkan koneksi SIP.",
   "admin.phone.twilio": "Twilio",
   "admin.phone.telnyx": "Telnyx",
@@ -166,8 +192,10 @@ export default {
   "admin.phone.connect": "Hubungkan penyedia layanan",
   "admin.phone.assign": "Tetapkan nomor",
   "admin.phone.review": "Periksa dan aktifkan",
-  "admin.phone.twilioHint": "Gunakan Elastic SIP Trunking. Masukkan domain terminasi dan cocokkan daftar kredensial atau daftar IP yang diizinkan dengan yang ada di Twilio. Tidak perlu mendaftar.",
-  "admin.phone.telnyxHint": "Gunakan koneksi SIP Telnyx Anda. Tetapkan nomor ke koneksi tersebut dan tautkan Outbound Voice Profile untuk melakukan panggilan keluar.",
+  "admin.phone.twilioHint":
+    "Gunakan Elastic SIP Trunking. Masukkan domain terminasi dan cocokkan daftar kredensial atau daftar IP yang diizinkan dengan yang ada di Twilio. Tidak perlu mendaftar.",
+  "admin.phone.telnyxHint":
+    "Gunakan koneksi SIP Telnyx Anda. Tetapkan nomor ke koneksi tersebut dan tautkan Outbound Voice Profile untuk melakukan panggilan keluar.",
   "admin.phone.sipHint": "Gunakan server dan akun dari operator atau administrator telepon kantor Anda.",
   "admin.phone.guide": "Panduan penyedia layanan",
   "admin.phone.name": "Nama saluran",
@@ -198,7 +226,8 @@ export default {
   "admin.phone.duration": "Batas menit per panggilan",
   "admin.phone.concurrent": "Batas panggilan bersamaan",
   "admin.phone.checked": "Konfigurasi dan DNS telah diperiksa. Tidak ada panggilan yang dilakukan.",
-  "admin.phone.caution": "Periksa ID penelepon, izin, dan biaya. Setelah diaktifkan, uji panggilan masuk dan keluar secara terpisah. Dalam keadaan darurat, gunakan layanan panggilan darurat setempat.",
+  "admin.phone.caution":
+    "Periksa ID penelepon, izin, dan biaya. Setelah diaktifkan, uji panggilan masuk dan keluar secara terpisah. Dalam keadaan darurat, gunakan layanan panggilan darurat setempat.",
   "admin.phone.cutover": "Mendaftarkan akun ini dapat memutus sambungan telepon yang sudah digunakan.",
   "admin.phone.check": "Periksa konfigurasi",
   "admin.phone.next": "Berikutnya",
@@ -211,7 +240,8 @@ export default {
   "admin.category.defaults": "Setelan default organisasi",
   "admin.assistant.settings": "Setelan organisasi",
   "admin.assistant.title": "Copilot untuk karyawan",
-  "admin.assistant.scope": "Tetapkan setelan default dan batas untuk semua orang di organisasi ini. Untuk mengubah asisten Anda saja, gunakan setelan pribadi.",
+  "admin.assistant.scope":
+    "Tetapkan setelan default dan batas untuk semua orang di organisasi ini. Untuk mengubah asisten Anda saja, gunakan setelan pribadi.",
   "admin.assistant.mine": "Preferensi saya",
   "admin.assistant.default": "Default · anggota dapat mengubahnya",
   "admin.assistant.enforced": "Dikunci untuk semua orang",
@@ -246,27 +276,38 @@ export default {
   "admin.driveFileEvents": "Peristiwa file",
   "admin.driveActions": "Tindakan dan peristiwa lainnya",
   "admin.filterRegions": "Cari berdasarkan nama atau ID wilayah",
-  "admin.blockedModulesHint": "Pilih modul yang tidak boleh digunakan sebagai pemicu atau langkah alur. Alur yang menggunakannya tidak akan lolos validasi sampai Anda mengizinkannya kembali.",
-  "admin.connectionDepartmentsHint": "Jika akses dibatasi untuk anggota tertentu, anggota departemen ini dan subdepartemennya dapat menambahkan koneksi data pribadi.",
-  "admin.connectionGroupsHint": "Jika akses dibatasi untuk anggota tertentu, anggota grup ini dapat menambahkan koneksi data pribadi.",
-  "admin.creationKindsHint": "Pilih jenis file yang dapat dibuat atau diupload oleh anggota. Grup hanya dapat mempersempit pilihan organisasi.",
-  "admin.visibleDepartmentsHint": "Jika visibilitas direktori dibatasi ke departemen tertentu, anggota dapat melihat departemen yang Anda pilih beserta subdepartemennya.",
+  "admin.blockedModulesHint":
+    "Pilih modul yang tidak boleh digunakan sebagai pemicu atau langkah alur. Alur yang menggunakannya tidak akan lolos validasi sampai Anda mengizinkannya kembali.",
+  "admin.connectionDepartmentsHint":
+    "Jika akses dibatasi untuk anggota tertentu, anggota departemen ini dan subdepartemennya dapat menambahkan koneksi data pribadi.",
+  "admin.connectionGroupsHint":
+    "Jika akses dibatasi untuk anggota tertentu, anggota grup ini dapat menambahkan koneksi data pribadi.",
+  "admin.creationKindsHint":
+    "Pilih jenis file yang dapat dibuat atau diupload oleh anggota. Grup hanya dapat mempersempit pilihan organisasi.",
+  "admin.visibleDepartmentsHint":
+    "Jika visibilitas direktori dibatasi ke departemen tertentu, anggota dapat melihat departemen yang Anda pilih beserta subdepartemennya.",
   "admin.unlockAndInherit": "Buka kunci dan gunakan nilai yang diwarisi",
   "admin.excludedStartPages": "Layanan yang dikecualikan dari pilihan halaman awal",
   "admin.languageRequired": "Pilih setidaknya satu bahasa yang tersedia.",
   "admin.languagesHint": "Pilih bahasa antarmuka yang tersedia bagi anggota.",
   "admin.unavailableChoice": "{id} (tidak tersedia)",
   "admin.choicesFailed": "Tidak dapat memuat opsi yang tersedia.",
-  "admin.groupServicesHint": "Pilih layanan yang akan dikecualikan dari pilihan halaman awal grup ini. Anggota tetap dapat menggunakannya. Untuk menonaktifkan layanan bagi semua orang, buka Aplikasi › Ringkasan.",
-  "admin.servicesHint": "Pilih layanan yang akan dinonaktifkan bagi semua orang. Aplikasinya akan hilang dari peluncur, panggilan ke layanan diblokir, dan tugas berhenti pada langkah berikutnya. Layanan wajib tetap aktif.",
+  "admin.groupServicesHint":
+    "Pilih layanan yang akan dikecualikan dari pilihan halaman awal grup ini. Anggota tetap dapat menggunakannya. Untuk menonaktifkan layanan bagi semua orang, buka Aplikasi › Ringkasan.",
+  "admin.servicesHint":
+    "Pilih layanan yang akan dinonaktifkan bagi semua orang. Aplikasinya akan hilang dari peluncur, panggilan ke layanan diblokir, dan tugas berhenti pada langkah berikutnya. Layanan wajib tetap aktif.",
   "admin.myPreferences": "Bahasa dan wilayah saya",
-  "admin.preferencesLead": "Ini adalah setelan default organisasi. Anggota dapat mengubah bahasa, wilayah format, dan zona waktu masing-masing kecuali jika Anda mengunci setelan tersebut.",
+  "admin.preferencesLead":
+    "Ini adalah setelan default organisasi. Anggota dapat mengubah bahasa, wilayah format, dan zona waktu masing-masing kecuali jika Anda mengunci setelan tersebut.",
   "admin.managedPreference": "Dikelola oleh administrator",
   "admin.memberPreference": "Dapat disesuaikan oleh anggota",
   "admin.followsLanguage": "Mengikuti bahasa antarmuka setiap orang",
-  "admin.noDepartmentOverrides": "Departemen ini mewarisi kebijakan dari departemen induknya. Untuk mengubah kebijakan, pilih layanan atau cari kebijakan tersebut.",
-  "admin.noGroupOverrides": "Tidak ada pengecualian untuk grup ini. Untuk menambahkan pengecualian, filter menurut layanan atau cari kebijakan.",
-  "admin.groupPoliciesLead": "Setelah Anda menyimpan pengecualian, hanya administrator yang dapat mengubah keanggotaan grup ini.",
+  "admin.noDepartmentOverrides":
+    "Departemen ini mewarisi kebijakan dari departemen induknya. Untuk mengubah kebijakan, pilih layanan atau cari kebijakan tersebut.",
+  "admin.noGroupOverrides":
+    "Tidak ada pengecualian untuk grup ini. Untuk menambahkan pengecualian, filter menurut layanan atau cari kebijakan.",
+  "admin.groupPoliciesLead":
+    "Setelah Anda menyimpan pengecualian, hanya administrator yang dapat mengubah keanggotaan grup ini.",
   "admin.searchAllPolicies": "Cari di semua kebijakan dan layanan",
   "admin.allPolicies": "Semua kebijakan",
   "admin.departmentOverrides": "Ditetapkan untuk departemen ini",
@@ -276,9 +317,11 @@ export default {
   "admin.category.signIn": "Login dan kepercayaan",
   "admin.category.runtime": "Operasi dan pemantauan",
   "admin.category.services": "Koneksi layanan",
-  "admin.mappings.typeHint": "Gunakan org. diikuti nama yang diawali huruf kapital, seperti org.Contract. Pemilik dapat mengajukan perubahan definisi di pusat persetujuan.",
+  "admin.mappings.typeHint":
+    "Gunakan org. diikuti nama yang diawali huruf kapital, seperti org.Contract. Pemilik dapat mengajukan perubahan definisi di pusat persetujuan.",
   "admin.mappings.ownerId": "Pemilik jenis (opsional)",
-  "admin.departmentPoliciesLead": "Anggota mengikuti kebijakan departemen utamanya. Subdepartemen mewarisi kebijakan departemen induk. Kebijakan yang dikunci di tingkat atas tidak dapat diubah.",
+  "admin.departmentPoliciesLead":
+    "Anggota mengikuti kebijakan departemen utamanya. Subdepartemen mewarisi kebijakan departemen induk. Kebijakan yang dikunci di tingkat atas tidak dapat diubah.",
   "admin.settingLockReason": "Alasan penguncian (wajib)",
   "admin.lockReasonHelp": "Jelaskan kepada anggota mengapa setelan ini wajib diterapkan",
   "admin.developer.findEvent": "Cari skema peristiwa",
@@ -286,7 +329,8 @@ export default {
   "admin.tasks.search": "Cari di 200 tugas terbaru berdasarkan jenis, orang, atau status",
   "admin.retention.checkMember": "Anggota (opsional)",
   "admin.retention.pickUsers": "Tambahkan orang yang datanya tidak boleh dihapus untuk keperluan hukum",
-  "admin.storage.firstPage": "Maksimal {count} hasil ditampilkan berdasarkan jumlah ruang penyimpanan yang digunakan. Persempit pencarian untuk menemukan entri tertentu.",
+  "admin.storage.firstPage":
+    "Maksimal {count} hasil ditampilkan berdasarkan jumlah ruang penyimpanan yang digunakan. Persempit pencarian untuk menemukan entri tertentu.",
   "admin.storage.searchDrives": "Cari drive bersama",
   "admin.storage.searchUsers": "Cari berdasarkan nama atau email",
   "admin.access.action": "Tindakan",
@@ -304,7 +348,8 @@ export default {
   "admin.access.browser": "{name} di {system}",
   "admin.access.browser.pending": "{browser} menunggu persetujuan.",
   "admin.access.browser.revoked": "Persetujuan untuk {browser} dicabut. Konten yang dilindungi tidak dapat dibuka.",
-  "admin.access.browser.unapproved": "{browser} belum disetujui untuk semua lokasi terlindungi. Persetujuan ditolak, dicabut, atau kedaluwarsa.",
+  "admin.access.browser.unapproved":
+    "{browser} belum disetujui untuk semua lokasi terlindungi. Persetujuan ditolak, dicabut, atau kedaluwarsa.",
   "admin.access.choosePerson": "Pilih orang",
   "admin.access.direct": "Berbagi langsung",
   "admin.access.explain": "Jelaskan",
@@ -314,7 +359,8 @@ export default {
   "admin.access.granted": "Peran pada file: {role}. Diberikan melalui: {sources}.",
   "admin.access.hardware": "{browser} disetujui hingga {until}. Kuncinya terikat pada perangkat keras perangkat.",
   "admin.access.inBrowser": "{browser} disetujui hingga {until}. Kunci disimpan di browser.",
-  "admin.access.inactive": "Bukan anggota aktif. Orang ini belum pernah bergabung, ditangguhkan, atau dihapus sehingga tidak dapat mengakses organisasi.",
+  "admin.access.inactive":
+    "Bukan anggota aktif. Orang ini belum pernah bergabung, ditangguhkan, atau dihapus sehingga tidak dapat mengakses organisasi.",
   "admin.access.inactiveRole": "Tidak ada peran karena bukan anggota aktif.",
   "admin.access.kind.agent": "Aturan agen",
   "admin.access.kind.browser": "Browser yang disetujui",
@@ -326,7 +372,8 @@ export default {
   "admin.access.kind.revocation": "Akses yang dicabut",
   "admin.access.kind.role": "Peran",
   "admin.access.kind.setting": "Setelan file",
-  "admin.access.lead": "Periksa apakah seseorang dapat membuka, mengubah, mendownload, atau membagikan file beserta alasannya. Lihat keanggotaan, peran dan asalnya, setelan dan perlindungan file, browser yang disetujui, serta akses yang dicabut. Isi file tidak dibaca.",
+  "admin.access.lead":
+    "Periksa apakah seseorang dapat membuka, mengubah, mendownload, atau membagikan file beserta alasannya. Lihat keanggotaan, peran dan asalnya, setelan dan perlindungan file, browser yang disetujui, serta akses yang dicabut. Isi file tidak dibaca.",
   "admin.access.limited": "Dibatasi oleh: {rule}.",
   "admin.access.locked": "Dikunci",
   "admin.access.managers": "Admin organisasi atau pengelola drive bersama",
@@ -336,11 +383,14 @@ export default {
   "admin.access.noProtection": "Tidak ada batasan lain terkait tempat file dapat dibuka.",
   "admin.access.noRevocations": "Tidak ada akses ke file ini yang dicabut.",
   "admin.access.noRole": "Orang ini tidak memiliki peran pada file.",
-  "admin.access.noneApproved": "Belum ada browser yang disetujui. Buka file di browser yang ingin digunakan untuk meminta persetujuan.",
-  "admin.access.notShared": "Tidak ada peran. File tidak dibagikan kepada orang ini, grupnya, atau organisasi. Orang ini juga bukan anggota drive bersama.",
+  "admin.access.noneApproved":
+    "Belum ada browser yang disetujui. Buka file di browser yang ingin digunakan untuk meminta persetujuan.",
+  "admin.access.notShared":
+    "Tidak ada peran. File tidak dibagikan kepada orang ini, grupnya, atau organisasi. Orang ini juga bukan anggota drive bersama.",
   "admin.access.owner": "Orang ini adalah pemilik file.",
   "admin.access.person": "Orang",
-  "admin.access.protected": "{place} dilindungi. Hanya browser yang disetujui dapat membuka isinya. Pemberi persetujuan: {approval}. Persetujuan berlaku {days, number} hari. Kunci yang disimpan di browser diperiksa setiap {hours, number} jam.",
+  "admin.access.protected":
+    "{place} dilindungi. Hanya browser yang disetujui dapat membuka isinya. Pemberi persetujuan: {approval}. Persetujuan berlaku {days, number} hari. Kunci yang disimpan di browser diperiksa setiap {hours, number} jam.",
   "admin.access.protection": "Perlindungan dan browser yang disetujui",
   "admin.access.reasons": "Alasan",
   "admin.access.removed": "{by} mencabut akses {subject}.",
@@ -357,11 +407,13 @@ export default {
   "admin.access.where": "Ditetapkan di {where}.",
   "admin.access.yes": "Ya",
   "admin.address.advanced": "Setelan jaringan lanjutan",
-  "admin.address.advancedHint": "Satu entri per baris. Sertakan skema dan port nonstandar. Hanya percayai proxy yang menimpa header host dan protokol yang diteruskan.",
+  "admin.address.advancedHint":
+    "Satu entri per baris. Sertakan skema dan port nonstandar. Hanya percayai proxy yang menimpa header host dan protokol yang diteruskan.",
   "admin.address.aliases": "Alamat tepercaya lainnya",
   "admin.address.auto": "Deteksi otomatis",
   "admin.address.check": "Periksa koneksi",
-  "admin.address.checkHint": "Pemeriksaan ini menguji layanan web dari browser Anda. Untuk memeriksa akses eksternal, ulangi di jaringan lain. Audio dan video menggunakan port terpisah.",
+  "admin.address.checkHint":
+    "Pemeriksaan ini menguji layanan web dari browser Anda. Untuk memeriksa akses eksternal, ulangi di jaringan lain. Audio dan video menggunakan port terpisah.",
   "admin.address.confirm": "Ingat {address} untuk link dan callback",
   "admin.address.current": "Alamat aktif",
   "admin.address.hint": "Undangan, link berbagi, dan callback login menggunakan alamat ini.",
@@ -370,7 +422,8 @@ export default {
   "admin.address.mode": "Pemilihan alamat",
   "admin.address.primary": "Alamat utama",
   "admin.address.proxies": "Alamat IP atau rentang CIDR proxy tepercaya",
-  "admin.address.restart": "Setelan disimpan. Mulai ulang ruang kerja dan proses pekerja untuk menerapkannya. Perbarui semua callback login yang terdaftar.",
+  "admin.address.restart":
+    "Setelan disimpan. Mulai ulang ruang kerja dan proses pekerja untuk menerapkannya. Perbarui semua callback login yang terdaftar.",
   "admin.address.retry": "Coba lagi",
   "admin.address.save": "Simpan setelan alamat",
   "admin.address.saved": "Setelan alamat disimpan.",
@@ -415,7 +468,8 @@ export default {
   "admin.admin.ontology.Conversation": "Pesan langsung, percakapan grup, atau ruang.",
   "admin.admin.ontology.Customer": "Perusahaan atau perorangan yang membeli dari organisasi.",
   "admin.admin.ontology.Decision": "Keputusan beserta tempat dan orang yang membuatnya.",
-  "admin.admin.ontology.Document": "File yang berisi konten, seperti dokumen, spreadsheet, presentasi, atau file yang diupload.",
+  "admin.admin.ontology.Document":
+    "File yang berisi konten, seperti dokumen, spreadsheet, presentasi, atau file yang diupload.",
   "admin.admin.ontology.Drive": "Drive bersama dengan file milik tim, bukan perorangan.",
   "admin.admin.ontology.Event": "Entri di kalender.",
   "admin.admin.ontology.Folder": "Folder berisi file.",
@@ -425,28 +479,41 @@ export default {
   "admin.admin.ontology.Message": "Pesan di linimasa utama percakapan atau di rangkaian pesan.",
   "admin.admin.ontology.Organization": "Organisasi pemanggil atau perusahaan yang bekerja sama dengannya.",
   "admin.admin.ontology.Person": "Anggota atau tamu organisasi, atau orang yang dihubungi organisasi.",
-  "admin.admin.ontology.Policy": "Aturan atau kebijakan aktif yang disetujui dengan tanggal berlaku untuk organisasi, departemen, atau jenis keputusan.",
+  "admin.admin.ontology.Policy":
+    "Aturan atau kebijakan aktif yang disetujui dengan tanggal berlaku untuk organisasi, departemen, atau jenis keputusan.",
   "admin.admin.ontology.Project": "Pekerjaan bersama beberapa orang selama jangka waktu tertentu untuk suatu tujuan.",
   "admin.admin.ontology.Site": "Situs yang terdiri dari halaman, dengan draf dan versi yang dipublikasikan.",
   "admin.admin.ontology.Todo": "Hal yang dicatat seseorang untuk dikerjakan.",
   "admin.admin.ontology.Topic": "Topik dalam tulisan yang tidak sesuai dengan jenis lain.",
-  "admin.admin.ontology.about": "Yang pertama membahas yang kedua, seperti dokumen tentang proyek atau pesan tentang pelanggan.",
-  "admin.admin.ontology.appliesTo": "Yang pertama adalah kebijakan yang berlaku untuk yang kedua, yaitu organisasi, departemen, grup, atau jenis keputusan.",
+  "admin.admin.ontology.about":
+    "Yang pertama membahas yang kedua, seperti dokumen tentang proyek atau pesan tentang pelanggan.",
+  "admin.admin.ontology.appliesTo":
+    "Yang pertama adalah kebijakan yang berlaku untuk yang kedua, yaitu organisasi, departemen, grup, atau jenis keputusan.",
   "admin.admin.ontology.assignedTo": "Yang pertama adalah tugas yang diberikan kepada yang kedua.",
   "admin.admin.ontology.authorOf": "Yang pertama menulis atau membuat yang kedua.",
-  "admin.admin.ontology.decidedIn": "Yang pertama adalah keputusan yang dibuat dalam yang kedua, seperti rapat, percakapan, atau dokumen.",
-  "admin.admin.ontology.followsFrom": "Yang pertama berasal dari yang kedua, seperti tindak lanjut rapat atau dokumen yang dihasilkan dari dokumen lain.",
-  "admin.admin.ontology.memberOf": "Yang pertama merupakan anggota dari yang kedua, misalnya orang dalam grup, organisasi, percakapan, atau proyek.",
+  "admin.admin.ontology.decidedIn":
+    "Yang pertama adalah keputusan yang dibuat dalam yang kedua, seperti rapat, percakapan, atau dokumen.",
+  "admin.admin.ontology.followsFrom":
+    "Yang pertama berasal dari yang kedua, seperti tindak lanjut rapat atau dokumen yang dihasilkan dari dokumen lain.",
+  "admin.admin.ontology.memberOf":
+    "Yang pertama merupakan anggota dari yang kedua, misalnya orang dalam grup, organisasi, percakapan, atau proyek.",
   "admin.admin.ontology.mentions": "Yang pertama menyebut yang kedua dalam kontennya.",
-  "admin.admin.ontology.minutes.SpokenPassage": "Pernyataan yang dikutip dalam notulen rapat dengan identitas pembicara di transkrip yang dikonfirmasi oleh manusia.",
-  "admin.admin.ontology.minutes.speakerOf": "Orang tersebut dikonfirmasi sebagai pembicara yang membuat pernyataan yang dikutip dari rapat.",
+  "admin.admin.ontology.minutes.SpokenPassage":
+    "Pernyataan yang dikutip dalam notulen rapat dengan identitas pembicara di transkrip yang dikonfirmasi oleh manusia.",
+  "admin.admin.ontology.minutes.speakerOf":
+    "Orang tersebut dikonfirmasi sebagai pembicara yang membuat pernyataan yang dikutip dari rapat.",
   "admin.admin.ontology.owns": "Yang pertama memiliki atau bertanggung jawab atas yang kedua.",
-  "admin.admin.ontology.partOf": "Yang pertama adalah bagian dari yang kedua, seperti pesan dalam percakapan, file dalam folder, atau keputusan dalam proyek.",
-  "admin.admin.ontology.projects.Approval": "Permintaan persetujuan alur kerja OA atau persetujuan file Drive yang ditautkan ke proyek.",
-  "admin.admin.ontology.projects.Project": "Proyek mandiri yang mengelompokkan persetujuan OA dan file, materi ruang kerja yang ditautkan, temuan penasihat, pantauan, dan laporan eksekutif.",
+  "admin.admin.ontology.partOf":
+    "Yang pertama adalah bagian dari yang kedua, seperti pesan dalam percakapan, file dalam folder, atau keputusan dalam proyek.",
+  "admin.admin.ontology.projects.Approval":
+    "Permintaan persetujuan alur kerja OA atau persetujuan file Drive yang ditautkan ke proyek.",
+  "admin.admin.ontology.projects.Project":
+    "Proyek mandiri yang mengelompokkan persetujuan OA dan file, materi ruang kerja yang ditautkan, temuan penasihat, pantauan, dan laporan eksekutif.",
   "admin.admin.ontology.projects.discussedIn": "Tugas ditautkan secara eksplisit ke acara kalender atau rapat instan.",
-  "admin.admin.ontology.projects.governs": "Proyek mengelola tugas, acara, dokumen, rapat, percakapan, atau persetujuan terkait.",
-  "admin.admin.ontology.projects.producedReport": "Proyek menghasilkan situs ringkasan, dokumen cerdas, dokumen, atau presentasi untuk pimpinan.",
+  "admin.admin.ontology.projects.governs":
+    "Proyek mengelola tugas, acara, dokumen, rapat, percakapan, atau persetujuan terkait.",
+  "admin.admin.ontology.projects.producedReport":
+    "Proyek menghasilkan situs ringkasan, dokumen cerdas, dokumen, atau presentasi untuk pimpinan.",
   "admin.admin.ontology.supersedes": "Kebijakan pertama menggantikan versi sebelumnya dari kebijakan yang sama.",
   "admin.admin.organization.groups.name": "Grup",
   "admin.admin.organization.units.name": "Unit organisasi",
@@ -487,8 +554,10 @@ export default {
   "admin.aiops.anyState": "Semua status",
   "admin.aiops.askSecretary": "Tanya sekretaris",
   "admin.aiops.askSecretaryAlertPrompt": "Selidiki peringatan keamanan “{title}” dan sarankan langkah selanjutnya.",
-  "admin.aiops.askSecretaryIncidentPrompt": "Diagnosis insiden “{title}” dan rangkum rencana perbaikan yang disarankan.",
-  "admin.aiops.askSecretarySettingPrompt": "Mengapa pengaturan {key} tidak berlaku dan tingkat mana yang mengendalikannya?",
+  "admin.aiops.askSecretaryIncidentPrompt":
+    "Diagnosis insiden “{title}” dan rangkum rencana perbaikan yang disarankan.",
+  "admin.aiops.askSecretarySettingPrompt":
+    "Mengapa pengaturan {key} tidak berlaku dan tingkat mana yang mengendalikannya?",
   "admin.aiops.check.fail": "Gagal",
   "admin.aiops.check.ok": "Normal",
   "admin.aiops.check.skipped": "Dilewati",
@@ -498,20 +567,25 @@ export default {
   "admin.aiops.diagnosisHeading": "Diagnosis hanya baca",
   "admin.aiops.emergencyStop.activate": "Aktifkan penghentian darurat",
   "admin.aiops.emergencyStop.activatedAt": "Diaktifkan: {time}",
-  "admin.aiops.emergencyStop.activatedNotice": "Penghentian darurat aktif. Aktivasi proaktif agen dan tindakan otomatis AIOps dijeda.",
+  "admin.aiops.emergencyStop.activatedNotice":
+    "Penghentian darurat aktif. Aktivasi proaktif agen dan tindakan otomatis AIOps dijeda.",
   "admin.aiops.emergencyStop.activeBadge": "Aktif",
   "admin.aiops.emergencyStop.activeSummary": "Penghentian darurat aktif: {reason}",
   "admin.aiops.emergencyStop.confirmActivate": "Aktifkan sekarang",
-  "admin.aiops.emergencyStop.dialogLead": "Semua aktivasi proaktif agen langsung dijeda dan pemeriksaan serta perbaikan otomatis AIOps diblokir. Setiap aktivasi dan pencabutan dicatat dalam log audit.",
+  "admin.aiops.emergencyStop.dialogLead":
+    "Semua aktivasi proaktif agen langsung dijeda dan pemeriksaan serta perbaikan otomatis AIOps diblokir. Setiap aktivasi dan pencabutan dicatat dalam log audit.",
   "admin.aiops.emergencyStop.dialogTitle": "Aktifkan penghentian darurat di seluruh organisasi",
   "admin.aiops.emergencyStop.inactiveBadge": "Tidak aktif",
-  "admin.aiops.emergencyStop.lead": "Langsung menjeda aktivasi proaktif agen ruang kerja serta pemeriksaan dan perbaikan otomatis AIOps di seluruh organisasi hingga penghentian dicabut.",
+  "admin.aiops.emergencyStop.lead":
+    "Langsung menjeda aktivasi proaktif agen ruang kerja serta pemeriksaan dan perbaikan otomatis AIOps di seluruh organisasi hingga penghentian dicabut.",
   "admin.aiops.emergencyStop.lift": "Cabut penghentian darurat",
-  "admin.aiops.emergencyStop.liftedNotice": "Penghentian darurat dicabut. Aktivasi proaktif agen dan tindakan AIOps dapat dilanjutkan.",
+  "admin.aiops.emergencyStop.liftedNotice":
+    "Penghentian darurat dicabut. Aktivasi proaktif agen dan tindakan AIOps dapat dilanjutkan.",
   "admin.aiops.emergencyStop.noReason": "alasan tidak diberikan",
   "admin.aiops.emergencyStop.reasonLabel": "Alasan",
   "admin.aiops.emergencyStop.reasonPlaceholder": "Jelaskan alasan menjeda agen proaktif dan tindakan AIOps otomatis",
-  "admin.aiops.emergencyStop.restrictedHint": "Hanya admin super dan admin keamanan yang dapat mengaktifkan atau mencabut penghentian darurat.",
+  "admin.aiops.emergencyStop.restrictedHint":
+    "Hanya admin super dan admin keamanan yang dapat mengaktifkan atau mencabut penghentian darurat.",
   "admin.aiops.emergencyStop.title": "Penghentian darurat seluruh organisasi",
   "admin.aiops.evidenceCount": "{count, number} sinyal terkait",
   "admin.aiops.evidenceHeading": "Bukti terkait ({count, number})",
@@ -522,7 +596,8 @@ export default {
   "admin.aiops.homeTitle": "Insiden operasional terkait",
   "admin.aiops.incident": "Insiden",
   "admin.aiops.inspect": "Periksa dan diagnosis",
-  "admin.aiops.noModelNotice": "Belum ada model AI yang dikonfigurasi. Peringatan tetap dikelompokkan menjadi insiden dan pemeriksaan berbasis aturan tetap berjalan. Tambahkan koneksi di “Model dan kebijakan AI” untuk mengaktifkan diagnosis asisten.",
+  "admin.aiops.noModelNotice":
+    "Belum ada model AI yang dikonfigurasi. Peringatan tetap dikelompokkan menjadi insiden dan pemeriksaan berbasis aturan tetap berjalan. Tambahkan koneksi di “Model dan kebijakan AI” untuk mengaktifkan diagnosis asisten.",
   "admin.aiops.noOpenIncidents": "Saat ini tidak ada insiden terbuka.",
   "admin.aiops.noReason": "alasan tidak diberikan",
   "admin.aiops.none": "Tidak ada insiden terkait yang cocok dengan filter saat ini.",
@@ -530,7 +605,8 @@ export default {
   "admin.aiops.openCount": "Terbuka: {count, number}",
   "admin.aiops.patrol.latestTitle": "Pemeriksaan harian terakhir",
   "admin.aiops.patrol.pausedNotice": "Pemeriksaan harian dilewati karena penghentian darurat aktif.",
-  "admin.aiops.patrol.ranNotice": "Pemeriksaan harian selesai. Insiden dibuka atau diperbarui: {count, number}. Prediksi: {predictions, number}.",
+  "admin.aiops.patrol.ranNotice":
+    "Pemeriksaan harian selesai. Insiden dibuka atau diperbarui: {count, number}. Prediksi: {predictions, number}.",
   "admin.aiops.patrol.run": "Jalankan pemeriksaan harian",
   "admin.aiops.patrol.status.incidents_opened": "Insiden dibuka",
   "admin.aiops.patrol.status.ok": "Normal",
@@ -543,15 +619,18 @@ export default {
   "admin.aiops.remediate.verifiedNotice": "Perbaikan dijalankan dan verifikasi setelahnya berhasil.",
   "admin.aiops.remediate.verifyLabel": "Pemeriksaan setelah tindakan: {check}",
   "admin.aiops.remediationsHeading": "Usulan langkah perbaikan",
-  "admin.aiops.remediationsLead": "Perbaikan yang mengubah data memerlukan konfirmasi eksplisit dari seseorang dan diverifikasi setelah dijalankan.",
+  "admin.aiops.remediationsLead":
+    "Perbaikan yang mengubah data memerlukan konfirmasi eksplisit dari seseorang dan diverifikasi setelah dijalankan.",
   "admin.aiops.resolve": "Selesaikan",
   "admin.aiops.resolvedNotice": "Insiden diselesaikan.",
   "admin.aiops.revisionProposed": "Revisi diusulkan",
   "admin.aiops.runbook": "Keterampilan panduan operasi",
   "admin.aiops.runbookLabel": "Panduan operasi: {skill}",
   "admin.aiops.runbookStats": "Efektivitas panduan operasi",
-  "admin.aiops.runbookStatsSummary": "Percobaan: {attempts, number} · Terverifikasi: {successes, number} · Gagal: {failures, number}",
-  "admin.aiops.sectionLead": "Sinyal operasional terkait dalam rentang waktu yang sama digabung menjadi satu insiden dan hanya diteruskan kepada admin dengan hak akses yang sesuai.",
+  "admin.aiops.runbookStatsSummary":
+    "Percobaan: {attempts, number} · Terverifikasi: {successes, number} · Gagal: {failures, number}",
+  "admin.aiops.sectionLead":
+    "Sinyal operasional terkait dalam rentang waktu yang sama digabung menjadi satu insiden dan hanya diteruskan kepada admin dengan hak akses yang sesuai.",
   "admin.aiops.sectionTitle": "Insiden operasional terkait",
   "admin.aiops.severity": "Tingkat keparahan",
   "admin.aiops.state": "Status",
@@ -582,7 +661,8 @@ export default {
   "admin.alerts.kind.saml_sso_failure": "Kegagalan SAML / SSO",
   "admin.alerts.kind.untrusted_domain_sharing_refused": "Berbagi dengan pihak tak tepercaya ditolak",
   "admin.alerts.lastSeen": "Terakhir terdeteksi",
-  "admin.alerts.lead": "Tinjau dan tangani peringatan keamanan terkait autentikasi, perubahan hak akses, penolakan berbagi eksternal, unduhan massal, dan ekspor data.",
+  "admin.alerts.lead":
+    "Tinjau dan tangani peringatan keamanan terkait autentikasi, perubahan hak akses, penolakan berbagi eksternal, unduhan massal, dan ekspor data.",
   "admin.alerts.none": "Tidak ada peringatan keamanan yang sesuai dengan filter saat ini.",
   "admin.alerts.openAudit": "Buka di log audit",
   "admin.alerts.refresh": "Muat ulang",
@@ -661,7 +741,8 @@ export default {
   "admin.audit.changeKind.topic_manage": "Pengelolaan topik",
   "admin.audit.changeKind.update": "Diperbarui",
   "admin.audit.clearAdvanced": "Hapus filter lanjutan",
-  "admin.audit.copiesLeft": "Salinan yang telah diunduh atau dicetak tidak dapat ditarik kembali. Setiap unduhan dicatat di sini agar Anda dapat melihat salinan yang keluar dari organisasi.",
+  "admin.audit.copiesLeft":
+    "Salinan yang telah diunduh atau dicetak tidak dapat ditarik kembali. Setiap unduhan dicatat di sini agar Anda dapat melihat salinan yang keluar dari organisasi.",
   "admin.audit.correlationId": "ID korelasi",
   "admin.audit.deliveryStatus.blocked": "Diblokir",
   "admin.audit.deliveryStatus.bounced": "Dikembalikan",
@@ -735,7 +816,8 @@ export default {
   "admin.audit.kind.signIn": "Login dan akun",
   "admin.audit.kind.sites": "Situs",
   "admin.audit.kind.spaceAgents": "Agen pengelola ruang",
-  "admin.audit.lead": "Lihat pelaku, saluran, dan hasil setiap perubahan serta permintaan yang ditolak di organisasi Anda. Isi file tidak dicatat di sini.",
+  "admin.audit.lead":
+    "Lihat pelaku, saluran, dan hasil setiap perubahan serta permintaan yang ditolak di organisasi Anda. Isi file tidak dicatat di sini.",
   "admin.audit.mail.deliveryStatus": "Status pengiriman",
   "admin.audit.mail.messageId": "ID pesan",
   "admin.audit.mail.messageIdHint": "ID pesan atau pengiriman",
@@ -793,16 +875,21 @@ export default {
   "admin.audit.when": "Waktu",
   "admin.audit.who": "Pelaksana",
   "admin.brand.advanced": "Setelan lanjutan",
-  "admin.brand.advancedHint": "Upload gambar lain untuk tempat tertentu. Gambar biasa berlaku untuk kedua tema kecuali Anda juga mengatur versi gelap. Hapus penggantian untuk kembali ke logo bersama.",
+  "admin.brand.advancedHint":
+    "Upload gambar lain untuk tempat tertentu. Gambar biasa berlaku untuk kedua tema kecuali Anda juga mengatur versi gelap. Hapus penggantian untuk kembali ke logo bersama.",
   "admin.brand.builtIn": "Menggunakan logo Open Workspace",
   "admin.brand.color": "Warna merek",
   "admin.brand.colorForm": "Masukkan warna dalam format #rrggbb, misalnya #0b5c4a.",
-  "admin.brand.colorHint": "Tombol, tautan, dan item terpilih memakai warna ini. Rona lebih terang dan gelap di sebelahnya dihitung dari warna ini.",
+  "admin.brand.colorHint":
+    "Tombol, tautan, dan item terpilih memakai warna ini. Rona lebih terang dan gelap di sebelahnya dihitung dari warna ini.",
   "admin.brand.colorNone": "Warna belum diatur. Antarmuka tetap memakai warnanya sendiri.",
   "admin.brand.colorPick": "Pilih warna",
-  "admin.brand.colorReadable": "Terbaca. Kontras teks pada rona terang adalah {onTint}:1 dan kontras teks putih pada warna ini {underWhite}:1. Perlu rasio {needed, number}:1.",
-  "admin.brand.colorUnreadableOnTint": "Teks berwarna ini sulit dibaca pada rona terangnya. Kontras {ratio}:1. Perlu rasio {needed, number}:1.",
-  "admin.brand.colorUnreadableUnderWhite": "Teks putih sulit dibaca pada warna ini. Kontras {ratio}:1. Perlu rasio {needed, number}:1.",
+  "admin.brand.colorReadable":
+    "Terbaca. Kontras teks pada rona terang adalah {onTint}:1 dan kontras teks putih pada warna ini {underWhite}:1. Perlu rasio {needed, number}:1.",
+  "admin.brand.colorUnreadableOnTint":
+    "Teks berwarna ini sulit dibaca pada rona terangnya. Kontras {ratio}:1. Perlu rasio {needed, number}:1.",
+  "admin.brand.colorUnreadableUnderWhite":
+    "Teks putih sulit dibaca pada warna ini. Kontras {ratio}:1. Perlu rasio {needed, number}:1.",
   "admin.brand.colorUseNearest": "Gunakan {color}",
   "admin.brand.discard": "Buang perubahan",
   "admin.brand.entry": "Nama produk dan logo bersama",
@@ -815,10 +902,14 @@ export default {
   "admin.brand.font.default": "Default antarmuka",
   "admin.brand.font.serif": "Serif",
   "admin.brand.font.system": "Font perangkat",
-  "admin.brand.fontHint": "Font antarmuka hanya berasal dari perangkat pengguna atau ruang kerja, tidak pernah dari situs lain.",
-  "admin.brand.imageLimits": "Upload PNG, JPEG, GIF, WebP, atau SVG statis hingga {kilobytes, number} KB dan {width, number} × {height, number} piksel. Ukuran SVG disesuaikan lalu disimpan sebagai PNG.",
-  "admin.brand.invalidImage": "Periksa ukuran file dan dimensi gambar. Gunakan PNG, JPEG, GIF, WebP, atau SVG statis tanpa skrip dan sumber daya eksternal.",
-  "admin.brand.lead": "Sesuaikan nama, logo, warna, font, bentuk sudut, dan tautan ruang kerja dengan identitas organisasi. Semua anggota akan melihat merek Anda di setiap aplikasi.",
+  "admin.brand.fontHint":
+    "Font antarmuka hanya berasal dari perangkat pengguna atau ruang kerja, tidak pernah dari situs lain.",
+  "admin.brand.imageLimits":
+    "Upload PNG, JPEG, GIF, WebP, atau SVG statis hingga {kilobytes, number} KB dan {width, number} × {height, number} piksel. Ukuran SVG disesuaikan lalu disimpan sebagai PNG.",
+  "admin.brand.invalidImage":
+    "Periksa ukuran file dan dimensi gambar. Gunakan PNG, JPEG, GIF, WebP, atau SVG statis tanpa skrip dan sumber daya eksternal.",
+  "admin.brand.lead":
+    "Sesuaikan nama, logo, warna, font, bentuk sudut, dan tautan ruang kerja dengan identitas organisasi. Semua anggota akan melihat merek Anda di setiap aplikasi.",
   "admin.brand.linkAdd": "Tambahkan tautan",
   "admin.brand.linkAddress": "Alamat tautan {number, number}",
   "admin.brand.linkLabel": "Label tautan {number, number}",
@@ -842,12 +933,15 @@ export default {
   "admin.brand.markDarkHint": "Menggantikan logo ringkas dalam mode gelap.",
   "admin.brand.markDarkRemove": "Hapus logo ringkas tema gelap",
   "admin.brand.markFile": "Gambar logo ringkas",
-  "admin.brand.markHint": "Gambar persegi kecil yang muncul saat logo tidak muat di ponsel. Juga digunakan sebagai avatar pemilik agen organisasi.",
+  "admin.brand.markHint":
+    "Gambar persegi kecil yang muncul saat logo tidak muat di ponsel. Juga digunakan sebagai avatar pemilik agen organisasi.",
   "admin.brand.markRemove": "Hapus logo ringkas",
   "admin.brand.name": "Nama merek",
-  "admin.brand.nameHint": "Nama tampil di sebelah logo atau di tempatnya jika tidak ada logo. Kosongkan untuk menyembunyikan nama.",
+  "admin.brand.nameHint":
+    "Nama tampil di sebelah logo atau di tempatnya jika tidak ada logo. Kosongkan untuk menyembunyikan nama.",
   "admin.brand.navigation": "Tautan navigasi",
-  "admin.brand.navigationHint": "Hingga {count, number} tautan ke sistem Anda di bawah aplikasi dalam peluncur. Gunakan alamat berawalan https:// atau halaman ruang kerja seperti #/files.",
+  "admin.brand.navigationHint":
+    "Hingga {count, number} tautan ke sistem Anda di bawah aplikasi dalam peluncur. Gunakan alamat berawalan https:// atau halaman ruang kerja seperti #/files.",
   "admin.brand.noOverride": "Tanpa penggantian",
   "admin.brand.organization": "Organisasi dan tampilan",
   "admin.brand.otherTheme": "Menggunakan logo tema lain",
@@ -857,7 +951,8 @@ export default {
   "admin.brand.private": "Setelan ini berlaku setelah login. Organisasi default mengelola halaman login publik.",
   "admin.brand.productHint": "Ditampilkan di judul browser dan halaman masuk.",
   "admin.brand.productName": "Nama produk",
-  "admin.brand.public": "Nama produk, logo bersama, ikon tab browser, dan logo login dapat dilihat siapa saja di halaman login server ini.",
+  "admin.brand.public":
+    "Nama produk, logo bersama, ikon tab browser, dan logo login dapat dilihat siapa saja di halaman login server ini.",
   "admin.brand.remove": "Hapus",
   "admin.brand.replace": "Ganti",
   "admin.brand.sampleButton": "Tombol",
@@ -876,10 +971,12 @@ export default {
   "admin.brand.sharedLogoDark": "Logo tema gelap",
   "admin.brand.sharedLogoDarkCurrent": "Logo tema gelap saat ini",
   "admin.brand.sharedLogoDarkFile": "Gambar logo tema gelap",
-  "admin.brand.sharedLogoDarkHint": "Pilih logo yang jelas di latar gelap. Jika hanya satu logo yang diupload, kedua tema akan menggunakannya.",
+  "admin.brand.sharedLogoDarkHint":
+    "Pilih logo yang jelas di latar gelap. Jika hanya satu logo yang diupload, kedua tema akan menggunakannya.",
   "admin.brand.sharedLogoDarkRemove": "Hapus logo tema gelap",
   "admin.brand.sharedLogoFile": "Gambar logo tema terang",
-  "admin.brand.sharedLogoHint": "Digunakan secara default di tab browser, halaman login, header aplikasi, dan perangkat seluler.",
+  "admin.brand.sharedLogoHint":
+    "Digunakan secara default di tab browser, halaman login, header aplikasi, dan perangkat seluler.",
   "admin.brand.sharedLogoRemove": "Hapus logo tema terang",
   "admin.brand.signInLogo": "Logo halaman login",
   "admin.brand.signInLogoCurrent": "Logo halaman login saat ini",
@@ -903,20 +1000,30 @@ export default {
   "admin.calls.check.region": "Wilayah media",
   "admin.calls.check.relay": "Relai TURN",
   "admin.calls.check.turn": "STUN dan TURN",
-  "admin.calls.checkHelp.grantKey": "Kunci untuk menandatangani kredensial perangkat saat mengakses media panggilan. Semua server ruang kerja harus memakai kunci yang sama.",
-  "admin.calls.checkHelp.lease": "Memeriksa apakah layanan otomatis memutus audio dan video perangkat saat ruang kerja berhenti memperpanjang izin. Peserta yang dikeluarkan akan kehilangan akses meski ruang kerja tidak dapat menghubungi layanan.",
-  "admin.calls.checkHelp.media": "Memeriksa apakah layanan audio dan video merespons sesuai protokol ruang kerja dengan tanda tangan menggunakan kunci rahasianya.",
-  "admin.calls.checkHelp.network": "Alamat dan port tujuan pengiriman media yang diberikan layanan kepada browser. Firewall harus membuka akses bagi peserta panggilan.",
-  "admin.calls.checkHelp.provider": "Mesin media yang terhubung ke panggilan, protokol yang didukung, dan klien eksternal yang dapat bergabung.",
-  "admin.calls.checkHelp.region": "Memeriksa apakah organisasi mengizinkan pemrosesan datanya di wilayah yang dinyatakan oleh layanan media.",
-  "admin.calls.checkHelp.relay": "Menguji tiap alamat STUN dan TURN seperti browser lewat UDP, TCP, atau TLS dengan kredensial yang dibuat seperti untuk perangkat. Menunjukkan tahap yang terhenti dan apakah TURN meneruskan lalu lintas pihak asing.",
-  "admin.calls.checkHelp.turn": "Menampilkan server STUN dan TURN yang diberikan ke perangkat dan memeriksa akses media lewat TURN melalui TCP atau TLS saat jaringan memblokir UDP.",
+  "admin.calls.checkHelp.grantKey":
+    "Kunci untuk menandatangani kredensial perangkat saat mengakses media panggilan. Semua server ruang kerja harus memakai kunci yang sama.",
+  "admin.calls.checkHelp.lease":
+    "Memeriksa apakah layanan otomatis memutus audio dan video perangkat saat ruang kerja berhenti memperpanjang izin. Peserta yang dikeluarkan akan kehilangan akses meski ruang kerja tidak dapat menghubungi layanan.",
+  "admin.calls.checkHelp.media":
+    "Memeriksa apakah layanan audio dan video merespons sesuai protokol ruang kerja dengan tanda tangan menggunakan kunci rahasianya.",
+  "admin.calls.checkHelp.network":
+    "Alamat dan port tujuan pengiriman media yang diberikan layanan kepada browser. Firewall harus membuka akses bagi peserta panggilan.",
+  "admin.calls.checkHelp.provider":
+    "Mesin media yang terhubung ke panggilan, protokol yang didukung, dan klien eksternal yang dapat bergabung.",
+  "admin.calls.checkHelp.region":
+    "Memeriksa apakah organisasi mengizinkan pemrosesan datanya di wilayah yang dinyatakan oleh layanan media.",
+  "admin.calls.checkHelp.relay":
+    "Menguji tiap alamat STUN dan TURN seperti browser lewat UDP, TCP, atau TLS dengan kredensial yang dibuat seperti untuk perangkat. Menunjukkan tahap yang terhenti dan apakah TURN meneruskan lalu lintas pihak asing.",
+  "admin.calls.checkHelp.turn":
+    "Menampilkan server STUN dan TURN yang diberikan ke perangkat dan memeriksa akses media lewat TURN melalui TCP atau TLS saat jaringan memblokir UDP.",
   "admin.calls.checks": "Pemeriksaan",
   "admin.calls.engine": "Penyedia",
   "admin.calls.interoperation": "Klien eksternal yang dapat bergabung",
-  "admin.calls.lead": "Lihat layanan yang mengirim audio dan video panggilan Meet dan Chat, lokasi berjalannya, dan hal yang belum disiapkan. Tanpa layanan ini, panggilan tetap berdering dan dapat diikuti, tetapi tanpa audio dan video.",
+  "admin.calls.lead":
+    "Lihat layanan yang mengirim audio dan video panggilan Meet dan Chat, lokasi berjalannya, dan hal yang belum disiapkan. Tanpa layanan ini, panggilan tetap berdering dan dapat diikuti, tetapi tanpa audio dan video.",
   "admin.calls.mediaProtocol": "protokol media {version}",
-  "admin.calls.noInteroperation": "Tidak ada. Hanya klien milik ruang kerja ini yang dapat bergabung. Klien Matrix, SIP, dan jaringan telepon tidak didukung.",
+  "admin.calls.noInteroperation":
+    "Tidak ada. Hanya klien milik ruang kerja ini yang dapat bergabung. Klien Matrix, SIP, dan jaringan telepon tidak didukung.",
   "admin.calls.noNode": "Tidak merespons atau belum disetel",
   "admin.calls.node": "Merespons sebagai {engine} dengan {rooms, number} ruang dan {workers, number} proses pekerja",
   "admin.calls.protocols": "Protokol",
@@ -944,7 +1051,8 @@ export default {
   "admin.calls.relays.testing": "Menguji relai…",
   "admin.calls.relays.title": "Relai panggilan",
   "admin.calls.relays.tls443Badge": "TLS 443",
-  "admin.calls.relays.tls443Hint": "Tambahkan {url} agar peserta di balik proxy perusahaan yang hanya membuka port 443 dapat bergabung.",
+  "admin.calls.relays.tls443Hint":
+    "Tambahkan {url} agar peserta di balik proxy perusahaan yang hanya membuka port 443 dapat bergabung.",
   "admin.calls.relays.tls443Missing": "Tidak ada relai TLS 443 yang dapat dijangkau",
   "admin.calls.relays.tls443Ready": "TLS 443 siap",
   "admin.calls.title": "Panggilan",
@@ -986,23 +1094,27 @@ export default {
   "admin.cluster.heartbeat": "Sinyal aktif terakhir",
   "admin.cluster.id": "ID cluster",
   "admin.cluster.joinCommand": "Perintah bergabung",
-  "admin.cluster.lead": "Mesin yang menjalankan ruang kerja dan token untuk bergabung. Mesin baru menggunakan ows join dan token yang dibuat di sini, lalu hanya menerima setelan yang diperlukan perannya.",
+  "admin.cluster.lead":
+    "Mesin yang menjalankan ruang kerja dan token untuk bergabung. Mesin baru menggunakan ows join dan token yang dibuat di sini, lalu hanya menerima setelan yang diperlukan perannya.",
   "admin.cluster.load": "Beban",
   "admin.cluster.madeBy": "Dibuat oleh",
-  "admin.cluster.madeNotice": "Jalankan di mesin baru. Token hanya ditampilkan sekarang. Salin sebelum menutup dialog ini.",
+  "admin.cluster.madeNotice":
+    "Jalankan di mesin baru. Token hanya ditampilkan sekarang. Salin sebelum menutup dialog ini.",
   "admin.cluster.make": "Buat token",
   "admin.cluster.makeToken": "Buat token bergabung",
   "admin.cluster.memory": "Memori {value}",
   "admin.cluster.name": "Nama",
   "admin.cluster.needsShared": "Memerlukan PostgreSQL, penyimpanan objek, dan Redis bersama",
-  "admin.cluster.noNodes": "Belum ada mesin yang bergabung. Jalankan ows init di satu-satunya mesin ruang kerja ini untuk menjadikannya mesin pertama dalam cluster.",
+  "admin.cluster.noNodes":
+    "Belum ada mesin yang bergabung. Jalankan ows init di satu-satunya mesin ruang kerja ini untuk menjadikannya mesin pertama dalam cluster.",
   "admin.cluster.noTokens": "Belum ada token bergabung.",
   "admin.cluster.nodes": "Mesin",
   "admin.cluster.note": "Catatan",
   "admin.cluster.oneMachine": "Hanya satu mesin",
   "admin.cluster.remove": "Hapus",
   "admin.cluster.removeNamed": "Hapus {name}",
-  "admin.cluster.removeNotice": "Sertifikat dicabut. Mesin lain langsung menolaknya, tugas kembali ke antrean, dan mesin berhenti pada sinyal aktif berikutnya. Untuk bergabung lagi diperlukan token baru.",
+  "admin.cluster.removeNotice":
+    "Sertifikat dicabut. Mesin lain langsung menolaknya, tugas kembali ke antrean, dan mesin berhenti pada sinyal aktif berikutnya. Untuk bergabung lagi diperlukan token baru.",
   "admin.cluster.removeTitle": "Hapus “{name}”?",
   "admin.cluster.revoke": "Cabut",
   "admin.cluster.revokeNamed": "Cabut token untuk {roles}",
@@ -1021,7 +1133,8 @@ export default {
   "admin.cluster.token.usable": "Dapat digunakan",
   "admin.cluster.token.used": "Sudah digunakan",
   "admin.cluster.tokens": "Token bergabung",
-  "admin.cluster.tokensHint": "Token menentukan peran yang dapat dijalankan mesin. Secara default token berlaku satu jam untuk sekali pakai dan hanya ditampilkan saat dibuat.",
+  "admin.cluster.tokensHint":
+    "Token menentukan peran yang dapat dijalankan mesin. Secara default token berlaku satu jam untuk sekali pakai dan hanya ditampilkan saat dibuat.",
   "admin.cluster.uses": "Jumlah mesin yang dapat bergabung dengan token ini",
   "admin.cluster.usesLeft": "Sisa penggunaan",
   "admin.cluster.version": "Versi",
@@ -1031,7 +1144,8 @@ export default {
   "admin.conflicts.empty": "Tidak ada konflik pengetahuan yang cocok dengan filter ini.",
   "admin.conflicts.extracted": "Diekstrak ({confidence})",
   "admin.conflicts.filter": "Filter status konflik",
-  "admin.conflicts.lead": "Tinjau fakta dengan masa berlaku tumpang tindih yang nilainya berbeda di dua sumber. Sebelum konflik diselesaikan, jawaban mengutip kedua nilai beserta sumbernya.",
+  "admin.conflicts.lead":
+    "Tinjau fakta dengan masa berlaku tumpang tindih yang nilainya berbeda di dua sumber. Sebelum konflik diselesaikan, jawaban mengutip kedua nilai beserta sumbernya.",
   "admin.conflicts.loading": "Memuat konflik…",
   "admin.conflicts.note": "Catatan penyelesaian",
   "admin.conflicts.noteInput": "Catatan penyelesaian (opsional)",
@@ -1070,17 +1184,20 @@ export default {
   "admin.dataExport.entrySize": "Ukuran",
   "admin.dataExport.expires": "Kedaluwarsa",
   "admin.dataExport.history": "Riwayat ekspor",
-  "admin.dataExport.lead": "Ekspor data organisasi per aplikasi ke arsip ZIP portabel dengan manifes SHA-256. Proses pekerja menjalankan ekspor di latar belakang. Arsip disimpan di penyimpanan organisasi hingga kedaluwarsa.",
+  "admin.dataExport.lead":
+    "Ekspor data organisasi per aplikasi ke arsip ZIP portabel dengan manifes SHA-256. Proses pekerja menjalankan ekspor di latar belakang. Arsip disimpan di penyimpanan organisasi hingga kedaluwarsa.",
   "admin.dataExport.manifest": "Manifes",
   "admin.dataExport.manifestTitle": "Manifes arsip",
   "admin.dataExport.none": "Belum ada permintaan ekspor data.",
-  "admin.dataExport.privacyNote": "Rahasia, hash sandi, rahasia OAuth dan TOTP, token sesi, kode pemulihan, dan kunci pribadi selalu dikecualikan. Setiap permintaan, penyelesaian, dan unduhan dicatat dalam log audit.",
+  "admin.dataExport.privacyNote":
+    "Rahasia, hash sandi, rahasia OAuth dan TOTP, token sesi, kode pemulihan, dan kunci pribadi selalu dikecualikan. Setiap permintaan, penyelesaian, dan unduhan dicatat dalam log audit.",
   "admin.dataExport.refresh": "Muat ulang",
   "admin.dataExport.retentionDays": "Simpan arsip (hari)",
   "admin.dataExport.selectApps": "Aplikasi yang diekspor",
   "admin.dataExport.start": "Mulai ekspor",
   "admin.dataExport.startConfirm": "Mulai ekspor",
-  "admin.dataExport.startLead": "Pilih aplikasi yang akan dimasukkan ke arsip. Proses pekerja menjalankan ekspor di latar belakang.",
+  "admin.dataExport.startLead":
+    "Pilih aplikasi yang akan dimasukkan ke arsip. Proses pekerja menjalankan ekspor di latar belakang.",
   "admin.dataExport.startTitle": "Mulai ekspor data organisasi",
   "admin.dataExport.startedNotice": "Ekspor data masuk antrean pekerja.",
   "admin.dataExport.status": "Status",
@@ -1092,16 +1209,19 @@ export default {
   "admin.dataExport.status.running": "Berjalan",
   "admin.dataExport.title": "Ekspor data",
   "admin.dataExport.viewAudit": "Lihat audit Takeout",
-  "admin.dataImport.lead": "Pindahkan file, kalender, dan kontak dari Google Takeout, Feishu, DingTalk, atau file ekspor ke akun ruang kerja anggota aktif mana pun. Setiap impor menampilkan pratinjau, melewati riwayat chat, dan mencatat jejak audit.",
+  "admin.dataImport.lead":
+    "Pindahkan file, kalender, dan kontak dari Google Takeout, Feishu, DingTalk, atau file ekspor ke akun ruang kerja anggota aktif mana pun. Setiap impor menampilkan pratinjau, melewati riwayat chat, dan mencatat jejak audit.",
   "admin.dataImport.title": "Impor data",
   "admin.dataImport.viewAudit": "Lihat log audit impor",
   "admin.departmentPolicies": "Kebijakan departemen",
   "admin.deploymentLanguages": "Bahasa dan wilayah deployment",
   "admin.deploymentOnly": "Variabel {variable}",
   "admin.deploymentSwitch": "{label} untuk semua organisasi",
-  "admin.deploymentSwitchHint": "Setiap organisasi mewarisi setelan ini dan dapat menonaktifkannya sendiri. Mengizinkan perekaman tidak memulai rekaman.",
+  "admin.deploymentSwitchHint":
+    "Setiap organisasi mewarisi setelan ini dan dapat menonaktifkannya sendiri. Mengizinkan perekaman tidak memulai rekaman.",
   "admin.deploymentSwitchHost": "Perekaman dinonaktifkan di host. Periksa {variable} dan file deployment.",
-  "admin.deploymentSwitchOff": "Admin deployment harus mengizinkan perekaman sebelum organisasi ini dapat mengaktifkannya.",
+  "admin.deploymentSwitchOff":
+    "Admin deployment harus mengizinkan perekaman sebelum organisasi ini dapat mengaktifkannya.",
   "admin.developer.access": "Akses",
   "admin.developer.activeGrants": "Izin aktif: {count, number}",
   "admin.developer.allSubscriptions": "Semua langganan",
@@ -1145,7 +1265,8 @@ export default {
   "admin.developer.resume": "Lanjutkan langganan",
   "admin.developer.retryAt": "Percobaan berikutnya: {time}",
   "admin.developer.revoke": "Cabut akses",
-  "admin.developer.revokeNotice": "Cabut akses yang diberikan {user} kepada {app}? Token saat ini untuk izin tersebut tidak akan berfungsi lagi.",
+  "admin.developer.revokeNotice":
+    "Cabut akses yang diberikan {user} kepada {app}? Token saat ini untuk izin tersebut tidak akan berfungsi lagi.",
   "admin.developer.scopes": "Cakupan",
   "admin.developer.search": "Cari kemampuan",
   "admin.developer.sendTest": "Kirim uji coba",
@@ -1165,11 +1286,13 @@ export default {
   "admin.developer.unavailable": "Tidak tersedia",
   "admin.diagnostics.details": "Detail teknis",
   "admin.disabledSuitePage.action": "Buka Paket fitur",
-  "admin.disabledSuitePage.body": "Halaman ini memerlukan paket fitur {suite}. Aktifkan di Konsol admin › Akun › Paket fitur.",
+  "admin.disabledSuitePage.body":
+    "Halaman ini memerlukan paket fitur {suite}. Aktifkan di Konsol admin › Akun › Paket fitur.",
   "admin.exceptionOrder": "Prioritas pengecualian",
   "admin.exceptionOrderAdd": "Tambahkan grup ke daftar prioritas",
   "admin.exceptionOrderEmpty": "Urutan prioritas khusus belum ditetapkan.",
-  "admin.exceptionOrderLead": "Jika anggota tergabung dalam beberapa grup dengan pengecualian untuk setelan ini, grup pertama dalam daftar diutamakan.",
+  "admin.exceptionOrderLead":
+    "Jika anggota tergabung dalam beberapa grup dengan pengecualian untuk setelan ini, grup pertama dalam daftar diutamakan.",
   "admin.exceptionOrderMoveDown": "Turunkan",
   "admin.exceptionOrderMoveUp": "Naikkan",
   "admin.exceptionOrderRemove": "Hapus",
@@ -1183,44 +1306,60 @@ export default {
   "admin.featureSuites.group.policies": "Kebijakan",
   "admin.featureSuites.group.projects": "Proyek",
   "admin.featureSuites.group.workspace": "Ruang kerja",
-  "admin.featureSuites.lead": "Pilih fitur yang diaktifkan untuk ruang kerja. Paket yang memerlukan model AI otomatis disembunyikan hingga koneksi model disiapkan.",
-  "admin.featureSuites.noModelBanner": "Koneksi model AI belum disiapkan. Paket AI tersembunyi bagi anggota hingga model ditambahkan.",
+  "admin.featureSuites.lead":
+    "Pilih fitur yang diaktifkan untuk ruang kerja. Paket yang memerlukan model AI otomatis disembunyikan hingga koneksi model disiapkan.",
+  "admin.featureSuites.noModelBanner":
+    "Koneksi model AI belum disiapkan. Paket AI tersembunyi bagi anggota hingga model ditambahkan.",
   "admin.featureSuites.noticeDisabled": "Paket {suite} telah dinonaktifkan.",
-  "admin.featureSuites.noticeDisabledCascade": "Paket {suite} telah dinonaktifkan. Paket yang bergantung padanya juga dinonaktifkan: {others}.",
+  "admin.featureSuites.noticeDisabledCascade":
+    "Paket {suite} telah dinonaktifkan. Paket yang bergantung padanya juga dinonaktifkan: {others}.",
   "admin.featureSuites.noticeEnabled": "Paket {suite} telah diaktifkan.",
-  "admin.featureSuites.noticeEnabledCascade": "Paket {suite} telah diaktifkan. Paket yang diperlukan juga diaktifkan: {others}.",
+  "admin.featureSuites.noticeEnabledCascade":
+    "Paket {suite} telah diaktifkan. Paket yang diperlukan juga diaktifkan: {others}.",
   "admin.featureSuites.suite.ai.assistant.include.0": "Copilot ruang kerja dan agen pribadi",
   "admin.featureSuites.suite.ai.assistant.include.1": "Penyusunan notula rapat dan bantuan transkripsi",
   "admin.featureSuites.suite.ai.assistant.include.2": "Ringkasan proyek dan laporan",
   "admin.featureSuites.suite.ai.assistant.name": "Asisten AI sehari-hari",
-  "admin.featureSuites.suite.ai.assistant.summary": "Copilot, notula rapat, ringkasan proyek, dan laporan. Otomatis disembunyikan jika model AI belum disiapkan.",
+  "admin.featureSuites.suite.ai.assistant.summary":
+    "Copilot, notula rapat, ringkasan proyek, dan laporan. Otomatis disembunyikan jika model AI belum disiapkan.",
   "admin.featureSuites.suite.ai.operations.include.0": "Rilis konfigurasi LLMOps, sandbox, dan peluncuran bertahap",
   "admin.featureSuites.suite.ai.operations.include.1": "Dasbor pembelajaran, kebijakan pengumpulan, dan evaluasi",
   "admin.featureSuites.suite.ai.operations.name": "Operasi AI dan set data",
-  "admin.featureSuites.suite.ai.operations.summary": "Kelola rilis model, evaluasi, dan data pembelajaran. Otomatis disembunyikan jika model AI belum disiapkan.",
-  "admin.featureSuites.suite.automation.flows.include.0": "Pusat persetujuan terpadu dan formulir yang terhubung ke tabel pintar",
+  "admin.featureSuites.suite.ai.operations.summary":
+    "Kelola rilis model, evaluasi, dan data pembelajaran. Otomatis disembunyikan jika model AI belum disiapkan.",
+  "admin.featureSuites.suite.automation.flows.include.0":
+    "Pusat persetujuan terpadu dan formulir yang terhubung ke tabel pintar",
   "admin.featureSuites.suite.automation.flows.include.1": "Alur ruang kerja, webhook masuk, dan otomatisasi terjadwal",
   "admin.featureSuites.suite.automation.flows.include.2": "Koneksi eksternal dan pelacakan lintas sistem",
   "admin.featureSuites.suite.automation.flows.name": "Otomatisasi dan alur",
-  "admin.featureSuites.suite.automation.flows.summary": "Persetujuan, Formulir, Alur, Koneksi eksternal dan pelacakan lintas sistem.",
-  "admin.featureSuites.suite.policies.include.0": "Kebijakan yang disetujui dan dikunci beserta tanggal berlaku dan riwayat penggantian",
-  "admin.featureSuites.suite.policies.include.1": "Tampilan pribadi “Kebijakan saya” dan jawaban asisten berdasarkan tanggal",
+  "admin.featureSuites.suite.automation.flows.summary":
+    "Persetujuan, Formulir, Alur, Koneksi eksternal dan pelacakan lintas sistem.",
+  "admin.featureSuites.suite.policies.include.0":
+    "Kebijakan yang disetujui dan dikunci beserta tanggal berlaku dan riwayat penggantian",
+  "admin.featureSuites.suite.policies.include.1":
+    "Tampilan pribadi “Kebijakan saya” dan jawaban asisten berdasarkan tanggal",
   "admin.featureSuites.suite.policies.name": "Kebijakan yang berlaku",
-  "admin.featureSuites.suite.policies.summary": "Kebijakan yang disetujui dan dikunci beserta tanggal berlaku, “Kebijakan saya” dan jawaban asisten berdasarkan tanggal.",
-  "admin.featureSuites.suite.projects.core.include.0": "Izin pembuatan proyek, dasbor bersama, peran peserta, permintaan persetujuan, dan referensi historis",
+  "admin.featureSuites.suite.policies.summary":
+    "Kebijakan yang disetujui dan dikunci beserta tanggal berlaku, “Kebijakan saya” dan jawaban asisten berdasarkan tanggal.",
+  "admin.featureSuites.suite.projects.core.include.0":
+    "Izin pembuatan proyek, dasbor bersama, peran peserta, permintaan persetujuan, dan referensi historis",
   "admin.featureSuites.suite.projects.core.include.1": "Pesan, rapat, dan versi file tertaut",
   "admin.featureSuites.suite.projects.core.include.2": "Kemajuan, pengingat, laporan, dan retrospektif",
   "admin.featureSuites.suite.projects.core.name": "Proyek",
-  "admin.featureSuites.suite.projects.core.summary": "Atur peserta, komunikasi, versi file, tugas, jadwal, persetujuan, laporan, dan tinjauan per proyek.",
-  "admin.featureSuites.suite.workspace.core.include.0": "Drive, Drive bersama, dan editor Office (Dokumen, Spreadsheet, Presentasi, Tabel pintar, Papan tulis, PDF)",
+  "admin.featureSuites.suite.projects.core.summary":
+    "Atur peserta, komunikasi, versi file, tugas, jadwal, persetujuan, laporan, dan tinjauan per proyek.",
+  "admin.featureSuites.suite.workspace.core.include.0":
+    "Drive, Drive bersama, dan editor Office (Dokumen, Spreadsheet, Presentasi, Tabel pintar, Papan tulis, PDF)",
   "admin.featureSuites.suite.workspace.core.include.1": "Chat, Email, Kalender, Tugas, Kontak, dan Rapat",
   "admin.featureSuites.suite.workspace.core.include.2": "Akun dasar, direktori organisasi, dan izin ruang kerja",
   "admin.featureSuites.suite.workspace.core.name": "Ruang kerja inti",
-  "admin.featureSuites.suite.workspace.core.summary": "Kolaborasi sehari-hari dengan Drive, Office, Chat, Email, Kalender, Tugas, dan Rapat.",
+  "admin.featureSuites.suite.workspace.core.summary":
+    "Kolaborasi sehari-hari dengan Drive, Office, Chat, Email, Kalender, Tugas, dan Rapat.",
   "admin.featureSuites.title": "Paket fitur",
   "admin.featureSuites.toggleLabel": "Aktifkan {suite}",
   "admin.feedback.empty": "Belum ada masukan produk.",
-  "admin.feedback.lead": "Tinjau masukan dan tangkapan layar hasil edit dari anggota. Kiriman bersifat anonim kecuali anggota memilih menyertakan nama.",
+  "admin.feedback.lead":
+    "Tinjau masukan dan tangkapan layar hasil edit dari anggota. Kiriman bersifat anonim kecuali anggota memilih menyertakan nama.",
   "admin.feedback.loading": "Memuat masukan…",
   "admin.feedback.refresh": "Muat ulang",
   "admin.feedback.reporterAnonymous": "Anonim (tanpa data pribadi)",
@@ -1236,7 +1375,8 @@ export default {
   "admin.goalPolicy.departmentsLabel": "Departemen yang diizinkan",
   "admin.goalPolicy.groupsLabel": "Grup yang diizinkan",
   "admin.goalPolicy.heading": "Siapa yang dapat membuat proyek",
-  "admin.goalPolicy.lead": "Pilih anggota yang dapat membuat proyek. Pemilik dan admin organisasi selalu dapat membuat proyek. Tamu tidak bisa.",
+  "admin.goalPolicy.lead":
+    "Pilih anggota yang dapat membuat proyek. Pemilik dan admin organisasi selalu dapat membuat proyek. Tamu tidak bisa.",
   "admin.goalPolicy.modeEveryone": "Semua anggota aktif organisasi",
   "admin.goalPolicy.modeScoped": "Grup, departemen, atau orang tertentu",
   "admin.goalPolicy.noneAvailable": "Tidak ada pilihan",
@@ -1256,11 +1396,14 @@ export default {
   "admin.https.confirm": "Konfirmasi",
   "admin.https.createQr": "Buat kode QR pendaftaran",
   "admin.https.desktopTrust": "Percayai dengan sekali klik di desktop",
-  "admin.https.desktopTrustHint": "Unduh sertifikat root publik atau skrip kepercayaan sistem untuk macOS, Windows, atau Linux. Skrip memverifikasi sidik jari SHA-256 sebelum memercayai root.",
-  "admin.https.deviceHint": "Untuk perangkat di LAN yang sama dengan instalasi terdaftar, unduh alat bantu kepercayaan sekali klik atau pindai kode QR dengan ponsel. Cocokkan sidik jari SHA-256 sebelum memberikan kepercayaan di perangkat. Kode baru menggantikan kode sebelumnya.",
+  "admin.https.desktopTrustHint":
+    "Unduh sertifikat root publik atau skrip kepercayaan sistem untuk macOS, Windows, atau Linux. Skrip memverifikasi sidik jari SHA-256 sebelum memercayai root.",
+  "admin.https.deviceHint":
+    "Untuk perangkat di LAN yang sama dengan instalasi terdaftar, unduh alat bantu kepercayaan sekali klik atau pindai kode QR dengan ponsel. Cocokkan sidik jari SHA-256 sebelum memberikan kepercayaan di perangkat. Kode baru menggantikan kode sebelumnya.",
   "admin.https.devices": "Pendaftaran perangkat di jaringan pribadi",
   "admin.https.disable": "Nonaktifkan HTTPS publik",
-  "admin.https.disableConfirm": "Hentikan listener publik ini dan perpanjangan otomatis serta hapus kredensial DNS yang disimpan?",
+  "admin.https.disableConfirm":
+    "Hentikan listener publik ini dan perpanjangan otomatis serta hapus kredensial DNS yang disimpan?",
   "admin.https.domain": "Domain publik",
   "admin.https.downloadLinuxCert": "Sertifikat Linux (.crt)",
   "admin.https.downloadLinuxScript": "Skrip Linux (.sh)",
@@ -1271,37 +1414,47 @@ export default {
   "admin.https.downloaded": "{filename} telah diunduh. Cocokkan sidik jari SHA-256 sebelum menyetujui kepercayaan.",
   "admin.https.email": "Email akun ACME",
   "admin.https.expires": "Berlaku hingga {when}",
-  "admin.https.external": "Pengujian menggunakan lingkungan staging Let's Encrypt dan membuat data DNS TXT sementara. Pada penggunaan pertama, klien lego diunduh dan checksum diverifikasi. Penerbitan berarti Anda menerima ketentuan CA. Izinkan port TCP yang dipilih di firewall host.",
+  "admin.https.external":
+    "Pengujian menggunakan lingkungan staging Let's Encrypt dan membuat data DNS TXT sementara. Pada penggunaan pertama, klien lego diunduh dan checksum diverifikasi. Penerbitan berarti Anda menerima ketentuan CA. Izinkan port TCP yang dipilih di firewall host.",
   "admin.https.format": "Profil perangkat",
   "admin.https.issue": "Terbitkan atau perpanjang sertifikat",
   "admin.https.lanEnrolled": "Otoritas HTTPS lokal terdaftar untuk {ip} di LAN.",
-  "admin.https.lanNotEnrolled": "Belum ada otoritas untuk IPv4 pribadi yang terdaftar. Jalankan {command} di server untuk mengaktifkan HTTPS di jaringan lokal.",
+  "admin.https.lanNotEnrolled":
+    "Belum ada otoritas untuk IPv4 pribadi yang terdaftar. Jalankan {command} di server untuk mengaktifkan HTTPS di jaringan lokal.",
   "admin.https.live": "Sertifikat yang disajikan host ini",
   "admin.https.mediaPorts": "Periksa port UDP dan TCP node media di Panggilan",
   "admin.https.phoneQr": "Kode QR pendaftaran ponsel",
   "admin.https.port": "Port HTTPS publik (TCP)",
   "admin.https.production": "Sertifikat produksi",
   "admin.https.provider": "Penyedia DNS",
-  "admin.https.publishConfirm": "Sajikan {domain} di port TCP publik {port} dengan sertifikat produksi dan aktifkan perpanjangan otomatis?",
+  "admin.https.publishConfirm":
+    "Sajikan {domain} di port TCP publik {port} dengan sertifikat produksi dan aktifkan perpanjangan otomatis?",
   "admin.https.qrAlt": "Kode QR sekali pakai untuk pendaftaran perangkat di jaringan pribadi",
   "admin.https.qrUntil": "Satu kali unduhan sebelum {when}",
-  "admin.https.restart": "Mulai ulang layanan ruang kerja untuk menggunakan alamat ini untuk login, akses program, dan pembaruan langsung. Untuk penyedia identitas eksternal, daftarkan alamat callback yang baru terlebih dahulu.",
-  "admin.https.result.challengeFailed": "Otoritas sertifikat tidak mengembalikan sertifikat. Periksa kredensial DNS, delegasi zona, dan konektivitas keluar.",
-  "admin.https.result.clientUnavailable": "Klien lego yang terverifikasi tidak dapat diinstal. Periksa akses ke rilis GitHub dan utilitas tar di host.",
+  "admin.https.restart":
+    "Mulai ulang layanan ruang kerja untuk menggunakan alamat ini untuk login, akses program, dan pembaruan langsung. Untuk penyedia identitas eksternal, daftarkan alamat callback yang baru terlebih dahulu.",
+  "admin.https.result.challengeFailed":
+    "Otoritas sertifikat tidak mengembalikan sertifikat. Periksa kredensial DNS, delegasi zona, dan konektivitas keluar.",
+  "admin.https.result.clientUnavailable":
+    "Klien lego yang terverifikasi tidak dapat diinstal. Periksa akses ke rilis GitHub dan utilitas tar di host.",
   "admin.https.result.invalidCertificate": "Verifikasi sertifikat, rantai, kunci, atau masa berlaku gagal.",
   "admin.https.result.listenerFailed": "Listener publik tidak dapat diaktifkan. Periksa port dan izin akun layanan.",
   "admin.https.result.ok": "Selesai",
   "admin.https.result.unsupportedHost": "Klien ACME tidak tersedia untuk arsitektur host ini.",
   "admin.https.save": "Simpan setelan",
-  "admin.https.savedKey": "Kredensial telah disimpan. Masukkan kredensial baru saat melakukan rotasi atau mengganti domain maupun penyedia.",
-  "admin.https.scope": "Gunakan kredensial yang dibatasi untuk zona DNS ini. Cloudflare memerlukan izin Zone Read dan DNS Edit.",
+  "admin.https.savedKey":
+    "Kredensial telah disimpan. Masukkan kredensial baru saat melakukan rotasi atau mengganti domain maupun penyedia.",
+  "admin.https.scope":
+    "Gunakan kredensial yang dibatasi untuk zona DNS ini. Cloudflare memerlukan izin Zone Read dan DNS Edit.",
   "admin.https.secret": "Rahasia kunci akses",
   "admin.https.source": "Setelan sertifikat",
   "admin.https.staging": "Uji DNS di staging",
-  "admin.https.startup": "Host ini tidak dapat membaca konfigurasi tersimpan atau memulai listener. Periksa kunci penginstalan, validitas sertifikat, dan ketersediaan port.",
+  "admin.https.startup":
+    "Host ini tidak dapat membaca konfigurasi tersimpan atau memulai listener. Periksa kunci penginstalan, validitas sertifikat, dan ketersediaan port.",
   "admin.https.test": "Uji tantangan DNS",
   "admin.https.token": "Token API zona",
-  "admin.https.unsupported": "HTTPS terkelola memerlukan satu mesin yang menjalankan API berbasis akun dan kolaborasi di 127.0.0.1 dengan port backend tetap. Gateway dalam cluster menggunakan setelan TLS sendiri.",
+  "admin.https.unsupported":
+    "HTTPS terkelola memerlukan satu mesin yang menjalankan API berbasis akun dan kolaborasi di 127.0.0.1 dengan port backend tetap. Gateway dalam cluster menggunakan setelan TLS sendiri.",
   "admin.https.validation": "Verifikasi dan publikasikan",
   "admin.https.working": "Menunggu penyedia DNS dan otoritas sertifikat…",
   "admin.indexing.find": "Cari folder dan drive bersama",
@@ -1319,17 +1472,21 @@ export default {
   "admin.inherit": "Gunakan nilai yang diwarisi",
   "admin.interface.active": "Aktif",
   "admin.interface.confirmApply": "Ubah tata letak",
-  "admin.interface.confirmBody": "Alihkan organisasi ke {pack}? Semua anggota akan melihat tata letak ini saat memuat ulang halaman.",
-  "admin.interface.confirmReloadNote": "Tab terbuka menampilkan banner tanpa mengganggu pekerjaan agar anggota memuat ulang saat siap.",
+  "admin.interface.confirmBody":
+    "Alihkan organisasi ke {pack}? Semua anggota akan melihat tata letak ini saat memuat ulang halaman.",
+  "admin.interface.confirmReloadNote":
+    "Tab terbuka menampilkan banner tanpa mengganggu pekerjaan agar anggota memuat ulang saat siap.",
   "admin.interface.confirmTitle": "Ubah tata letak organisasi?",
   "admin.interface.lead": "Pilih tata letak dan warna default organisasi.",
   "admin.interface.defaultPalettePolicy": "Kebijakan palet warna default organisasi",
   "admin.interface.lockPalette": "Kunci palet untuk semua anggota",
-  "admin.interface.lockPaletteHint": "Anggota tetap dapat beralih antara mode terang dan gelap, tetapi tidak dapat mengganti palet organisasi.",
+  "admin.interface.lockPaletteHint":
+    "Anggota tetap dapat beralih antara mode terang dan gelap, tetapi tidak dapat mengganti palet organisasi.",
   "admin.interface.packHeading": "Paket antarmuka",
   "admin.interface.packHint": "Untuk memilih aplikasi yang dibuka pertama kali, buka Akun › Halaman awal.",
   "admin.interface.paletteHeading": "Palet warna default",
-  "admin.interface.paletteHint": "Anggota dapat menyesuaikan palet kecuali jika Anda mengunci palet default organisasi di bawah.",
+  "admin.interface.paletteHint":
+    "Anggota dapat menyesuaikan palet kecuali jika Anda mengunci palet default organisasi di bawah.",
   "admin.interface.reloadNow": "Muat ulang sekarang",
   "admin.interface.saved": "Setelan antarmuka disimpan.",
   "admin.interface.title": "Antarmuka",
@@ -1348,15 +1505,19 @@ export default {
   "admin.mail.again": "Periksa lagi",
   "admin.mail.chooseRoute": "Pilih server email organisasi atau relai SMTP.",
   "admin.mail.from": "Pengirim",
-  "admin.mail.from.domain": "Menggunakan no-reply di domain utama, yaitu domain pertama yang diverifikasi, kecuali jika Anda mengatur alamat di bawah.",
+  "admin.mail.from.domain":
+    "Menggunakan no-reply di domain utama, yaitu domain pertama yang diverifikasi, kecuali jika Anda mengatur alamat di bawah.",
   "admin.mail.from.none": "Belum ada alamat. Verifikasi domain atau atur alamat pengirim di bawah.",
   "admin.mail.from.setting": "Alamat pengirim yang diatur di bawah.",
-  "admin.mail.from.unverified": "Alamat ini bukan dari domain yang diverifikasi organisasi. Server penerima dapat menandai emailnya sebagai spam.",
+  "admin.mail.from.unverified":
+    "Alamat ini bukan dari domain yang diverifikasi organisasi. Server penerima dapat menandai emailnya sebagai spam.",
   "admin.mail.guide": "Siapkan domain pengiriman",
-  "admin.mail.guide.lead": "Server penerima memercayai domain yang menyebutkan siapa yang boleh mengirim atas namanya. Lakukan langkah ini sekali untuk domain alamat pengirim.",
+  "admin.mail.guide.lead":
+    "Server penerima memercayai domain yang menyebutkan siapa yang boleh mengirim atas namanya. Lakukan langkah ini sekali untuk domain alamat pengirim.",
   "admin.mail.lastFailure": "Kegagalan terakhir",
   "admin.mail.lastSent": "Terakhir dikirim",
-  "admin.mail.lead": "Pilih cara ruang kerja mengirim undangan, email notifikasi seperti undangan kalender, dan pengumuman secara otomatis. Tidak ada yang dikirim sebelum Anda memilih. Setiap pesan masuk antrean dan akan dicoba lagi jika server sibuk.",
+  "admin.mail.lead":
+    "Pilih cara ruang kerja mengirim undangan, email notifikasi seperti undangan kalender, dan pengumuman secara otomatis. Tidak ada yang dikirim sebelum Anda memilih. Setiap pesan masuk antrean dan akan dicoba lagi jika server sibuk.",
   "admin.mail.never": "Belum ada",
   "admin.mail.none": "Tidak ada",
   "admin.mail.record": "Data",
@@ -1367,7 +1528,8 @@ export default {
   "admin.mail.record.type": "Jenis",
   "admin.mail.record.unknown.dkim": "Penyedia relai memberikan pemilih dan kunci.",
   "admin.mail.record.unknown.dmarc": "Tanyakan kepada pengelola server pengiriman.",
-  "admin.mail.record.unknown.spf": "Penyedia relai menentukan nilai yang perlu disertakan, misalnya v=spf1 include:_spf.google.com ~all untuk Google Workspace.",
+  "admin.mail.record.unknown.spf":
+    "Penyedia relai menentukan nilai yang perlu disertakan, misalnya v=spf1 include:_spf.google.com ~all untuk Google Workspace.",
   "admin.mail.record.value": "Nilai",
   "admin.mail.records": "Data DNS",
   "admin.mail.records.none": "Data akan muncul setelah organisasi memiliki domain pengiriman.",
@@ -1383,24 +1545,32 @@ export default {
   "admin.mail.state.not_configured": "Belum dikonfigurasi",
   "admin.mail.state.ready": "Siap",
   "admin.mail.step.dkim": "4. Aktifkan DKIM",
-  "admin.mail.step.dkim.text": "DKIM menandatangani setiap pesan agar server penerima dapat mendeteksi perubahan selama pengiriman. Server pengirim membuat kunci. Tambahkan data TXT yang diberikan ke host di bawah, lalu aktifkan penandatanganan sesuai petunjuk.",
+  "admin.mail.step.dkim.text":
+    "DKIM menandatangani setiap pesan agar server penerima dapat mendeteksi perubahan selama pengiriman. Server pengirim membuat kunci. Tambahkan data TXT yang diberikan ke host di bawah, lalu aktifkan penandatanganan sesuai petunjuk.",
   "admin.mail.step.dmarc": "5. Tambahkan data DMARC",
-  "admin.mail.step.dmarc.text": "DMARC memberi tahu server penerima cara menangani email yang gagal SPF dan DKIM serta ke mana laporan dikirim. Mulai dengan none, baca laporan selama beberapa minggu, lalu beralih ke quarantine dan kemudian reject.",
+  "admin.mail.step.dmarc.text":
+    "DMARC memberi tahu server penerima cara menangani email yang gagal SPF dan DKIM serta ke mana laporan dikirim. Mulai dengan none, baca laporan selama beberapa minggu, lalu beralih ke quarantine dan kemudian reject.",
   "admin.mail.step.route": "2. Pilih cara pengiriman",
-  "admin.mail.step.route.relay": "Gunakan host, port, dan akun dari penyedia, misalnya smtp-relay.gmail.com untuk relai SMTP Google Workspace atau smtp.office365.com untuk Microsoft 365. Keduanya mendukung STARTTLS di port 587.",
-  "admin.mail.step.route.text": "Di bawah, pilih server untuk memakai server organisasi yang dikelola aplikasi Email atau smtp untuk relai SMTP.",
+  "admin.mail.step.route.relay":
+    "Gunakan host, port, dan akun dari penyedia, misalnya smtp-relay.gmail.com untuk relai SMTP Google Workspace atau smtp.office365.com untuk Microsoft 365. Keduanya mendukung STARTTLS di port 587.",
+  "admin.mail.step.route.text":
+    "Di bawah, pilih server untuk memakai server organisasi yang dikelola aplikasi Email atau smtp untuk relai SMTP.",
   "admin.mail.step.spf": "3. Tambahkan data SPF",
-  "admin.mail.step.spf.text": "SPF mencantumkan server yang boleh mengirim atas nama domain Anda. Tambahkan data TXT di bawah pada penyedia domain. Setiap domain hanya boleh memiliki satu data SPF. Jika sudah ada, tambahkan server baru ke data tersebut.",
+  "admin.mail.step.spf.text":
+    "SPF mencantumkan server yang boleh mengirim atas nama domain Anda. Tambahkan data TXT di bawah pada penyedia domain. Setiap domain hanya boleh memiliki satu data SPF. Jika sudah ada, tambahkan server baru ke data tersebut.",
   "admin.mail.step.test": "6. Kirim pesan uji",
-  "admin.mail.step.test.text": "Perubahan DNS dapat memakan waktu hingga 48 jam. Setelah itu kirim pesan uji di atas dan pastikan pesan tiba tanpa masuk spam.",
+  "admin.mail.step.test.text":
+    "Perubahan DNS dapat memakan waktu hingga 48 jam. Setelah itu kirim pesan uji di atas dan pastikan pesan tiba tanpa masuk spam.",
   "admin.mail.step.verify": "1. Verifikasi domain",
   "admin.mail.step.verify.done": "Terverifikasi: {domains}. Domain utama: {primary}.",
   "admin.mail.step.verify.none": "Organisasi belum memverifikasi domain apa pun.",
   "admin.mail.step.verify.open": "Buka Domain",
-  "admin.mail.step.verify.text": "Tambahkan data TXT dari halaman Domain di penyedia domain untuk membuktikan kepemilikan organisasi. Domain pertama yang diverifikasi menjadi domain utama. Jika tidak diatur lain, pengirimnya no-reply di domain tersebut.",
+  "admin.mail.step.verify.text":
+    "Tambahkan data TXT dari halaman Domain di penyedia domain untuk membuktikan kepemilikan organisasi. Domain pertama yang diverifikasi menjadi domain utama. Jika tidak diatur lain, pengirimnya no-reply di domain tersebut.",
   "admin.mail.test": "Kirim pesan uji",
   "admin.mail.test.needsRoute": "Pilih dahulu cara pengiriman di setelan di bawah.",
-  "admin.mail.test.queued": "Pesan uji sedang dikirim. Status di atas menunjukkan apakah pesan sudah diserahkan ke server.",
+  "admin.mail.test.queued":
+    "Pesan uji sedang dikirim. Status di atas menunjukkan apakah pesan sudah diserahkan ke server.",
   "admin.mail.test.send": "Kirim pesan uji",
   "admin.mail.test.to": "Kirim pesan uji ke",
   "admin.mail.title": "Email ruang kerja",
@@ -1415,7 +1585,8 @@ export default {
   "admin.mappings.chooseVersion": "Pilih versi",
   "admin.mappings.confirmRemove": "Konfirmasi penghapusan",
   "admin.mappings.connection": "ID koneksi Studio",
-  "admin.mappings.connectionHint": "Hanya referensi yang dapat diakses pada koneksi aktif ini yang ditampilkan. Status menunjukkan pengamatan terakhir beserta waktunya.",
+  "admin.mappings.connectionHint":
+    "Hanya referensi yang dapat diakses pada koneksi aktif ini yang ditampilkan. Status menunjukkan pengamatan terakhir beserta waktunya.",
   "admin.mappings.description": "Makna",
   "admin.mappings.details": "Lihat data sumber",
   "admin.mappings.draft": "Draf disimpan",
@@ -1472,7 +1643,8 @@ export default {
   "admin.mappings.unavailable": "Tidak ada koneksi cocok yang tersedia untuk Anda. Periksa ID dan hak akses Anda.",
   "admin.mappings.unknownStates": "Tambahkan nilai berikut ke Status bisnis terlebih dahulu: {names}",
   "admin.mappings.unsaved": "Perubahan belum disimpan",
-  "admin.mappings.vocabularyHint": "Pisahkan nilai dengan koma. Status yang dipantau harus sama persis dengan salah satu status dalam daftar.",
+  "admin.mappings.vocabularyHint":
+    "Pisahkan nilai dengan koma. Status yang dipantau harus sama persis dengan salah satu status dalam daftar.",
   "admin.mappings.watchStates": "Status yang dipantau",
   "admin.mappings.watched": "Dipantau",
   "admin.mappings.zoomIn": "Perbesar",
@@ -1492,11 +1664,13 @@ export default {
   "admin.nav.sharedContacts": "Kontak bersama",
   "admin.nav.signIn": "Login dan akun",
   "admin.navigation": "Konsol admin",
-  "admin.nextcloudHelp": "Konektor yang tersedia adalah Nextcloud. Tetapkan URL server di sini. Anggota menautkan akun masing-masing dengan sandi aplikasi untuk menjelajahi dan membuka file eksternal dalam mode hanya baca.",
+  "admin.nextcloudHelp":
+    "Konektor yang tersedia adalah Nextcloud. Tetapkan URL server di sini. Anggota menautkan akun masing-masing dengan sandi aplikasi untuk menjelajahi dan membuka file eksternal dalam mode hanya baca.",
   "admin.noGroupAccess": "Anda tidak memiliki izin untuk membuka halaman admin ini.",
   "admin.noGroupHistory": "Tidak ada perubahan yang tercatat untuk kebijakan ini.",
   "admin.noModelPage.action": "Buka “Model dan kebijakan AI”",
-  "admin.noModelPage.body": "Halaman ini memerlukan koneksi model AI. Tambahkan koneksi di “Model dan kebijakan AI” untuk mengaktifkannya.",
+  "admin.noModelPage.body":
+    "Halaman ini memerlukan koneksi model AI. Tambahkan koneksi di “Model dan kebijakan AI” untuk mengaktifkannya.",
   "admin.noPage": "Halaman ini tidak ada di konsol.",
   "admin.noServer": "Server ruang kerja yang diperlukan konsol admin tidak merespons.",
   "admin.noSettings": "Tidak ada setelan yang cocok.",
@@ -1517,7 +1691,8 @@ export default {
   "admin.notices.kind.organization": "Semua orang di organisasi",
   "admin.notices.kind.person": "Satu orang",
   "admin.notices.language": "Gunakan bahasa yang dipahami organisasi Anda. Teks akan dikirim apa adanya.",
-  "admin.notices.lead": "Kirim pengumuman ke seluruh organisasi, grup, atau satu orang. Tulis sekali saja. Setiap orang menerimanya di notifikasi, ponsel, atau email dengan petunjuk dalam bahasa masing-masing.",
+  "admin.notices.lead":
+    "Kirim pengumuman ke seluruh organisasi, grup, atau satu orang. Tulis sekali saja. Setiap orang menerimanya di notifikasi, ponsel, atau email dengan petunjuk dalam bahasa masing-masing.",
   "admin.notices.list": "Pengumuman terkirim",
   "admin.notices.mailNote": "Email hanya diterima jika organisasi Anda mengaktifkan pengiriman email.",
   "admin.notices.mailSettings": "Email ruang kerja",
@@ -1536,7 +1711,8 @@ export default {
   "admin.notices.when": "Waktu pengiriman",
   "admin.notices.where": "Tampilkan di",
   "admin.notices.write": "Tulis pengumuman",
-  "admin.ocr.benchmark": "Akurasi keseluruhan adalah rata-rata tertimbang PaddleOCR untuk {scenarios, number} skenario pengenalan teks. PaddleOCR mengukur waktu per gambar pada Xeon 8350C dengan OpenVINO. Hasil bervariasi menurut file dan perangkat keras.",
+  "admin.ocr.benchmark":
+    "Akurasi keseluruhan adalah rata-rata tertimbang PaddleOCR untuk {scenarios, number} skenario pengenalan teks. PaddleOCR mengukur waktu per gambar pada Xeon 8350C dengan OpenVINO. Hasil bervariasi menurut file dan perangkat keras.",
   "admin.ocr.failed": "Layanan OCR yang dipilih tidak dapat dijangkau dengan setelan ini.",
   "admin.ocr.localMissing": "Belum ada layanan lokal yang dikonfigurasi di komputer ini untuk model yang dipilih.",
   "admin.ocr.localReady": "Layanan OCR lokal dapat dijangkau.",
@@ -1628,12 +1804,14 @@ export default {
   "admin.operations.kind.storage": "Penyimpanan",
   "admin.operations.language": "Bahasa",
   "admin.operations.languages": "Bahasa",
-  "admin.operations.lead": "Lingkungan dan keterbatasan server. Masalah yang hanya memengaruhi tampilan diberi tanda. Jika pemeriksaan wajib tidak dapat dilakukan, pekerjaan dihentikan.",
+  "admin.operations.lead":
+    "Lingkungan dan keterbatasan server. Masalah yang hanya memengaruhi tampilan diberi tanda. Jika pemeriksaan wajib tidak dapat dilakukan, pekerjaan dihentikan.",
   "admin.operations.missing": "Pesan yang tidak ada di halaman ini",
   "admin.operations.missingCount": "{count, number} pesan",
   "admin.operations.no": "Tidak",
   "admin.operations.noFonts": "Tidak ada set font terdaftar",
-  "admin.operations.noProviders": "Tidak ada modul yang mendeklarasikan penyedia di luar penyimpanan ruang kerja sendiri.",
+  "admin.operations.noProviders":
+    "Tidak ada modul yang mendeklarasikan penyedia di luar penyimpanan ruang kerja sendiri.",
   "admin.operations.noneMissing": "Tidak ada",
   "admin.operations.nonePending": "Tidak ada perubahan setelan yang menunggu server dimulai ulang.",
   "admin.operations.notAllowed": "Tidak diizinkan",
@@ -1678,7 +1856,8 @@ export default {
   "admin.outcome.unsupported": "Tidak didukung",
   "admin.overview.empty": "Tidak ada layanan yang cocok.",
   "admin.overview.essential": "Layanan ini selalu aktif karena semua layanan lain bergantung padanya.",
-  "admin.overview.lead": "Aktifkan atau nonaktifkan layanan untuk seluruh organisasi. Menonaktifkan layanan memblokir panggilan baru dan menghentikan tugas di langkah berikutnya. Pekerjaan yang selesai tetap tersimpan. WORKSPACE_MODULES menentukan layanan yang dimuat server.",
+  "admin.overview.lead":
+    "Aktifkan atau nonaktifkan layanan untuk seluruh organisasi. Menonaktifkan layanan memblokir panggilan baru dan menghentikan tugas di langkah berikutnya. Pekerjaan yang selesai tetap tersimpan. WORKSPACE_MODULES menentukan layanan yang dimuat server.",
   "admin.overview.offForEveryone": "Nonaktif untuk semua orang",
   "admin.overview.onForEveryone": "Aktif untuk semua orang",
   "admin.overview.organization": "Untuk organisasi Anda",
@@ -1689,9 +1868,11 @@ export default {
   "admin.pending": "Berlaku saat server dimulai ulang",
   "admin.pendingPolicy": "Tinjau kebijakan perubahan tertunda agen",
   "admin.planned.comesWith": "Akan tersedia dalam paket kerja {package}.",
-  "admin.planned.lead": "Bagian konsol ini belum dibuat. Seperti di konsol Google, tempatnya disediakan agar modul dapat menambahkan halaman tanpa mengubah konsol.",
+  "admin.planned.lead":
+    "Bagian konsol ini belum dibuat. Seperti di konsol Google, tempatnya disediakan agar modul dapat menambahkan halaman tanpa mengubah konsol.",
   "admin.planned.notPlanned": "Belum termasuk dalam paket kerja mana pun.",
-  "admin.policyImpact": "Anggota yang diperiksa: {count, number}. Perubahan nilai efektif atau penguncian: {changed, number}. Ditampilkan: {shown, number}.",
+  "admin.policyImpact":
+    "Anggota yang diperiksa: {count, number}. Perubahan nilai efektif atau penguncian: {changed, number}. Ditampilkan: {shown, number}.",
   "admin.posture.all": "Semua",
   "admin.posture.category.authentication": "Autentikasi",
   "admin.posture.category.directory": "Direktori",
@@ -1709,7 +1890,8 @@ export default {
   "admin.posture.grade.good": "Baik",
   "admin.posture.grade.needs_attention": "Perlu perhatian",
   "admin.posture.grade.strong": "Kuat",
-  "admin.posture.lead": "Evaluasi langsung kontrol autentikasi, transmisi, berbagi, email, direktori, dan tata kelola organisasi dengan tautan perbaikan menurut prioritas.",
+  "admin.posture.lead":
+    "Evaluasi langsung kontrol autentikasi, transmisi, berbagi, email, direktori, dan tata kelola organisasi dengan tautan perbaikan menurut prioritas.",
   "admin.posture.metricActionNeeded": "Perlu tindakan",
   "admin.posture.metricHighRisk": "Risiko tinggi",
   "admin.posture.metricMediumRisk": "Risiko sedang",
@@ -1732,7 +1914,8 @@ export default {
   "admin.regions.always": "Sejak organisasi dibuat",
   "admin.regions.asked": "Direncanakan oleh {person}, {when}",
   "admin.regions.authorized": "Dimulai oleh {person}",
-  "admin.regions.blocked": "Pemeriksaan memblokir rencana ini. Atasi masalah, batalkan rencana, lalu buat rencana baru.",
+  "admin.regions.blocked":
+    "Pemeriksaan memblokir rencana ini. Atasi masalah, batalkan rencana, lalu buat rencana baru.",
   "admin.regions.cancelMove": "Batalkan pemindahan",
   "admin.regions.check": "Pemeriksaan",
   "admin.regions.check.backups": "Cadangan",
@@ -1747,7 +1930,8 @@ export default {
   "admin.regions.check.verify": "Perbandingan dengan sumber",
   "admin.regions.checks": "Hasil pemeriksaan",
   "admin.regions.choose": "Pilih region",
-  "admin.regions.compliance.lead": "Memeriksa region penyimpanan data semua layanan tahap 1 ({services}) berdasarkan kebijakan residensi.",
+  "admin.regions.compliance.lead":
+    "Memeriksa region penyimpanan data semua layanan tahap 1 ({services}) berdasarkan kebijakan residensi.",
   "admin.regions.compliance.none": "Penyedia tidak dinyatakan",
   "admin.regions.compliance.providers": "Penyedia penyimpanan dan pemrosesan",
   "admin.regions.compliance.region": "Wilayah",
@@ -1758,7 +1942,8 @@ export default {
   "admin.regions.compliance.status.attention_needed": "Perlu perhatian",
   "admin.regions.compliance.status.compliant": "Patuh",
   "admin.regions.compliance.status.non_compliant": "Tidak patuh",
-  "admin.regions.compliance.summary": "Layanan yang patuh: {compliant, number} dari {total, plural, other {#}} · Penggantian departemen: {overrides, plural, other {#}}",
+  "admin.regions.compliance.summary":
+    "Layanan yang patuh: {compliant, number} dari {total, plural, other {#}} · Penggantian departemen: {overrides, plural, other {#}}",
   "admin.regions.compliance.title": "Cakupan dan kepatuhan data tersimpan per layanan",
   "admin.regions.compliance.undeclared": "Tidak dinyatakan",
   "admin.regions.computes": "Komputasi",
@@ -1767,9 +1952,11 @@ export default {
   "admin.regions.departments.clear": "Warisi dari induk",
   "admin.regions.departments.department": "Departemen",
   "admin.regions.departments.effective": "Region yang berlaku",
-  "admin.regions.departments.empty": "Belum ada departemen. Buat departemen di Direktori › Departemen untuk menetapkan region data.",
+  "admin.regions.departments.empty":
+    "Belum ada departemen. Buat departemen di Direktori › Departemen untuk menetapkan region data.",
   "admin.regions.departments.inherited": "Diwarisi",
-  "admin.regions.departments.lead": "Departemen mewarisi region data organisasi kecuali admin menetapkan region terdaftar lain.",
+  "admin.regions.departments.lead":
+    "Departemen mewarisi region data organisasi kecuali admin menetapkan region terdaftar lain.",
   "admin.regions.departments.override": "Ditetapkan langsung",
   "admin.regions.departments.save": "Tetapkan region",
   "admin.regions.departments.source": "Penetapan",
@@ -1781,13 +1968,16 @@ export default {
   "admin.regions.id": "ID region",
   "admin.regions.inventory": "Sudah disalin: {items}",
   "admin.regions.keeps": "Penyimpanan",
-  "admin.regions.lead": "Lihat lokasi data organisasi, lokasi lain yang diizinkan untuk penyimpanan, pemrosesan, atau pengiriman, serta cara memindahkannya ke region lain. Perubahan bahasa, wilayah format, atau zona waktu tidak memindahkan data.",
+  "admin.regions.lead":
+    "Lihat lokasi data organisasi, lokasi lain yang diizinkan untuk penyimpanan, pemrosesan, atau pengiriman, serta cara memindahkannya ke region lain. Perubahan bahasa, wilayah format, atau zona waktu tidak memindahkan data.",
   "admin.regions.move": "Pindah ke region lain",
-  "admin.regions.moveLead": "Rencanakan dan periksa pemindahan di sini. Admin deployment memulainya di latar belakang. Pekerjaan berlanjut selama penyalinan. Penulisan berhenti sejenak saat peralihan. Sampai saat itu, organisasi tetap di region semula.",
+  "admin.regions.moveLead":
+    "Rencanakan dan periksa pemindahan di sini. Admin deployment memulainya di latar belakang. Pekerjaan berlanjut selama penyalinan. Penulisan berhenti sejenak saat peralihan. Sampai saat itu, organisasi tetap di region semula.",
   "admin.regions.moveTo": "Pindah ke {region}",
   "admin.regions.name": "Nama",
   "admin.regions.noLimit": "Batas belum ditetapkan",
-  "admin.regions.noOther": "Hanya ada satu region. Admin deployment harus mendaftarkan region lain sebelum pemindahan dapat direncanakan.",
+  "admin.regions.noOther":
+    "Hanya ada satu region. Admin deployment harus mendaftarkan region lain sebelum pemindahan dapat direncanakan.",
   "admin.regions.notLaw": "Kebijakan adalah batas teknis dan tidak menyatakan kepatuhan terhadap hukum apa pun.",
   "admin.regions.notRegistered": "Belum terdaftar di sini",
   "admin.regions.note": "Alasan (opsional)",
@@ -1799,13 +1989,15 @@ export default {
   "admin.regions.ownOnly": "Hanya di region sendiri",
   "admin.regions.plan": "Rencanakan pemindahan",
   "admin.regions.policy": "Kebijakan residensi data",
-  "admin.regions.policyLead": "Tentukan tujuan data di luar region organisasi. Batas ditetapkan di tingkat deployment dan organisasi hanya dapat memperketatnya.",
+  "admin.regions.policyLead":
+    "Tentukan tujuan data di luar region organisasi. Batas ditetapkan di tingkat deployment dan organisasi hanya dapat memperketatnya.",
   "admin.regions.processed": "Lokasi pemrosesan yang diizinkan",
   "admin.regions.refusals": "Catatan operasi yang ditolak kebijakan beserta tujuannya:",
   "admin.regions.region": "Wilayah",
   "admin.regions.register": "Daftarkan region",
   "admin.regions.registerAction": "Daftarkan",
-  "admin.regions.registerHint": "Region adalah lokasi yang dikelola operator dengan ID pilihannya, misalnya eu-central. Pendaftaran tidak memindahkan data.",
+  "admin.regions.registerHint":
+    "Region adalah lokasi yang dikelola operator dengan ID pilihannya, misalnya eu-central. Pendaftaran tidak memindahkan data.",
   "admin.regions.registerOperators": "Admin deployment mendaftarkan region.",
   "admin.regions.remove": "Hapus",
   "admin.regions.removeNamed": "Hapus {region}",
@@ -1841,7 +2033,8 @@ export default {
   "admin.regions.thisDeployment": "Deployment ini",
   "admin.regions.title": "Wilayah data",
   "admin.regions.trail": "Histori pemindahan",
-  "admin.regions.unknown": "Region dalam kebijakan ini belum terdaftar: {regions}. Region tersebut tidak cocok dengan lokasi mana pun sampai didaftarkan oleh admin deployment.",
+  "admin.regions.unknown":
+    "Region dalam kebijakan ini belum terdaftar: {regions}. Region tersebut tidak cocok dengan lokasi mana pun sampai didaftarkan oleh admin deployment.",
   "admin.regions.where": "Lokasi",
   "admin.regions.yours": "Lokasi data organisasi Anda",
   "admin.reload": "Muat ulang",
@@ -1867,7 +2060,8 @@ export default {
   "admin.reports.app.meet": "Rapat",
   "admin.reports.app.office": "Dokumen, spreadsheet, dan presentasi",
   "admin.reports.app.sites": "Situs",
-  "admin.reports.appsSummary": "Anggota organisasi yang aktif selama periode ini: {active, number} dari {total, number}.",
+  "admin.reports.appsSummary":
+    "Anggota organisasi yang aktif selama periode ini: {active, number} dari {total, number}.",
   "admin.reports.col.actions": "Tindakan",
   "admin.reports.col.activity": "Peristiwa",
   "admin.reports.col.actor": "Anggota atau administrator",
@@ -1885,7 +2079,8 @@ export default {
   "admin.reports.investigate": "Selidiki",
   "admin.reports.kindFilter": "Awalan tindakan",
   "admin.reports.kindHint": "Mis. drive. atau admin.",
-  "admin.reports.lead": "Pantau tren aktivitas organisasi, adopsi aplikasi ruang kerja, serta aktivitas anggota dan administrator di seluruh organisasi.",
+  "admin.reports.lead":
+    "Pantau tren aktivitas organisasi, adopsi aplikasi ruang kerja, serta aktivitas anggota dan administrator di seluruh organisasi.",
   "admin.reports.metric.activeUsers": "Pengguna aktif",
   "admin.reports.metric.adminActions": "Tindakan admin",
   "admin.reports.metric.aiRuns": "Eksekusi AI",
@@ -1917,7 +2112,8 @@ export default {
   "admin.reports.tab.apps": "Adopsi aplikasi",
   "admin.reports.tab.trends": "Tren",
   "admin.reports.tabs": "Bagian laporan",
-  "admin.reports.threshold": "Anggota grup ini kurang dari {count, number} orang. Laporan akan tersedia setelah jumlah minimum tercapai.",
+  "admin.reports.threshold":
+    "Anggota grup ini kurang dari {count, number} orang. Laporan akan tersedia setelah jumlah minimum tercapai.",
   "admin.reports.title": "Laporan",
   "admin.restore.action.access": "Cabut akses {subject} ke {resource}.",
   "admin.restore.action.appGrant": "Cabut izin yang diberikan {user} kepada {app}.",
@@ -1934,8 +2130,10 @@ export default {
   "admin.restore.backup": "Tanggal cadangan sumber",
   "admin.restore.cancel": "Batal",
   "admin.restore.facts": "Detail pemulihan",
-  "admin.restore.held": "Ditangguhkan. Periksa entri yang diterapkan kembali sebelum mencabut penangguhan. Pengguna dapat login lagi dan pengiriman, email, serta alur yang tertunda akan dilanjutkan.",
-  "admin.restore.heldApart": "Dipulihkan terpisah untuk latihan dan ditangguhkan. Langganan eksternal tetap dijeda setelah penangguhan dicabut. Salinan ini tidak menulis jurnal.",
+  "admin.restore.held":
+    "Ditangguhkan. Periksa entri yang diterapkan kembali sebelum mencabut penangguhan. Pengguna dapat login lagi dan pengiriman, email, serta alur yang tertunda akan dilanjutkan.",
+  "admin.restore.heldApart":
+    "Dipulihkan terpisah untuk latihan dan ditangguhkan. Langganan eksternal tetap dijeda setelah penangguhan dicabut. Salinan ini tidak menulis jurnal.",
   "admin.restore.howToBackUp": "Buat cadangan saat server berjalan:",
   "admin.restore.invalidated": "Dibatalkan",
   "admin.restore.invalidated.appCodes": "Kode otorisasi aplikasi",
@@ -1951,16 +2149,19 @@ export default {
   "admin.restore.journalEntries": "Entri",
   "admin.restore.journalLast": "Entri terakhir",
   "admin.restore.journalLastEntry": "{seq}, {when}",
-  "admin.restore.journalNone": "Penerapan ini tidak menulis jurnal (WORKSPACE_JOURNAL). Atur jurnal di volume lain, syslog, atau bucket agar pencabutan akses setelah pencadangan dapat diterapkan lagi saat pemulihan.",
+  "admin.restore.journalNone":
+    "Penerapan ini tidak menulis jurnal (WORKSPACE_JOURNAL). Atur jurnal di volume lain, syslog, atau bucket agar pencabutan akses setelah pencadangan dapat diterapkan lagi saat pemulihan.",
   "admin.restore.journalRead": "Membaca {count, number} entri yang lebih baru dari cadangan dari {source}",
   "admin.restore.journalTitle": "Jurnal pencabutan",
   "admin.restore.journalWhere": "Lokasi penulisan",
   "admin.restore.journalWhole": "Semua entri lengkap, berurutan, dan ditandatangani dengan kunci penerapan ini.",
   "admin.restore.last": "Pemulihan terakhir",
-  "admin.restore.lead": "Gunakan ows backup dan ows restore di mesin server. Setelah pemulihan, hanya admin penerapan yang dapat login. Perubahan dan pengiriman ditangguhkan sampai salah satu admin mencabut penangguhan di sini.",
+  "admin.restore.lead":
+    "Gunakan ows backup dan ows restore di mesin server. Setelah pemulihan, hanya admin penerapan yang dapat login. Perubahan dan pengiriman ditangguhkan sampai salah satu admin mencabut penangguhan di sini.",
   "admin.restore.never": "Penerapan ini belum pernah dipulihkan dari cadangan.",
   "admin.restore.no": "Tidak",
-  "admin.restore.noJournal": "Jurnal tidak diberikan. Pencabutan akses setelah pencadangan tidak dapat diterapkan kembali.",
+  "admin.restore.noJournal":
+    "Jurnal tidak diberikan. Pencabutan akses setelah pencadangan tidak dapat diterapkan kembali.",
   "admin.restore.noneApplied": "Tidak ada akses yang dicabut setelah pencadangan.",
   "admin.restore.nonePassedOver": "Tidak ada entri yang dilewati.",
   "admin.restore.passedOver": "Dilewati",
@@ -1968,11 +2169,13 @@ export default {
   "admin.restore.problem.chain": "Entri {seq} tidak tersambung ke {previous}. Salah satunya telah diganti.",
   "admin.restore.problem.gap": "Entri {from} sampai {to} tidak ada.",
   "admin.restore.problem.missing": "Entri {seq} tidak ada.",
-  "admin.restore.problem.signature": "Entri {seq} tidak memiliki tanda tangan penerapan ini. Entri diubah atau ditulis oleh penerapan lain.",
+  "admin.restore.problem.signature":
+    "Entri {seq} tidak memiliki tanda tangan penerapan ini. Entri diubah atau ditulis oleh penerapan lain.",
   "admin.restore.problem.unreadable": "Salah satu baris jurnal bukan entri yang valid.",
   "admin.restore.problems": "Masalah jurnal",
   "admin.restore.release": "Cabut penangguhan",
-  "admin.restore.releaseConfirm": "Semua orang dapat login kembali dan semua yang tertunda akan dikirimkan. Penangguhan tidak dapat diberlakukan lagi.",
+  "admin.restore.releaseConfirm":
+    "Semua orang dapat login kembali dan semua yang tertunda akan dikirimkan. Penangguhan tidak dapat diberlakukan lagi.",
   "admin.restore.releaseNow": "Cabut",
   "admin.restore.released": "Penangguhan dicabut pada {when} oleh {who}.",
   "admin.restore.restoredAt": "Waktu pemulihan",
@@ -1980,7 +2183,8 @@ export default {
   "admin.restore.skip.empty": "Tidak ada yang perlu diterapkan.",
   "admin.restore.skip.ended": "Sudah berakhir dalam cadangan.",
   "admin.restore.skip.invalidated": "Pemulihan membatalkan semua sesi, token, dan persetujuan.",
-  "admin.restore.skip.manual": "Versi ini tidak dapat menerapkan entri. Periksa secara manual sebelum mencabut penangguhan.",
+  "admin.restore.skip.manual":
+    "Versi ini tidak dapat menerapkan entri. Periksa secara manual sebelum mencabut penangguhan.",
   "admin.restore.skip.noAccess": "File tidak ada di cadangan atau akses sudah dicabut.",
   "admin.restore.skip.noDelegation": "Cadangan tidak memuat penugasan ini.",
   "admin.restore.skip.noDriveMember": "Drive bersama tidak ada di cadangan atau orang tersebut sudah keluar.",
@@ -2011,7 +2215,8 @@ export default {
   "admin.retention.checkButton": "Periksa kebijakan",
   "admin.retention.checkContainer": "ID wadah atau cakupan",
   "admin.retention.checkHeading": "Pemeriksaan penghapusan berdasarkan kebijakan",
-  "admin.retention.checkLead": "Periksa apakah penangguhan hukum dan aturan retensi aktif mengizinkan penghapusan sumber daya berdasarkan kebijakan.",
+  "admin.retention.checkLead":
+    "Periksa apakah penangguhan hukum dan aturan retensi aktif mengizinkan penghapusan sumber daya berdasarkan kebijakan.",
   "admin.retention.checkResourceId": "ID sumber daya",
   "admin.retention.col.action": "Tindakan",
   "admin.retention.col.actions": "Tindakan",
@@ -2028,7 +2233,8 @@ export default {
   "admin.retention.createHoldTitle": "Buat penangguhan hukum",
   "admin.retention.csvPlaceholder": "ID dipisahkan koma (opsional)",
   "admin.retention.daysValue": "{days, number} hari",
-  "admin.retention.discoveryNotice": "Catatan yang disimpan di sini dapat diminta dalam proses hukum. Apa pun yang dicakup penangguhan hukum tetap disimpan setelah kedaluwarsa selama masih ada penangguhan yang aktif.",
+  "admin.retention.discoveryNotice":
+    "Catatan yang disimpan di sini dapat diminta dalam proses hukum. Apa pun yang dicakup penangguhan hukum tetap disimpan setelah kedaluwarsa selama masih ada penangguhan yang aktif.",
   "admin.retention.delete": "Hapus",
   "admin.retention.deleteRuleLead": "Hapus aturan retensi “{name}”? Penangguhan hukum aktif tidak terpengaruh.",
   "admin.retention.deleteRuleTitle": "Hapus aturan retensi?",
@@ -2044,9 +2250,11 @@ export default {
   "admin.retention.holdState.active": "Aktif",
   "admin.retention.holdState.released": "Dicabut",
   "admin.retention.holdsHeading": "Penangguhan penghapusan untuk keperluan hukum",
-  "admin.retention.holdsHint": "Penangguhan hukum aktif selalu didahulukan dari aturan retensi dan mencegah penghapusan berdasarkan kebijakan.",
+  "admin.retention.holdsHint":
+    "Penangguhan hukum aktif selalu didahulukan dari aturan retensi dan mencegah penghapusan berdasarkan kebijakan.",
   "admin.retention.indefinite": "Tanpa batas waktu",
-  "admin.retention.lead": "Atur aturan retensi organisasi per aplikasi dan terapkan penangguhan hukum yang mengesampingkan kedaluwarsa otomatis.",
+  "admin.retention.lead":
+    "Atur aturan retensi organisasi per aplikasi dan terapkan penangguhan hukum yang mengesampingkan kedaluwarsa otomatis.",
   "admin.retention.noHolds": "Belum ada penangguhan hukum yang diterapkan.",
   "admin.retention.noRules": "Belum ada aturan retensi yang diatur.",
   "admin.retention.optionalPlaceholder": "Opsional",
@@ -2054,7 +2262,8 @@ export default {
   "admin.retention.refresh": "Muat ulang",
   "admin.retention.release": "Cabut",
   "admin.retention.releaseHoldConfirm": "Cabut penangguhan",
-  "admin.retention.releaseHoldLead": "Cabut penangguhan hukum “{name}”? Aturan kedaluwarsa retensi dapat berlaku lagi untuk item terkait.",
+  "admin.retention.releaseHoldLead":
+    "Cabut penangguhan hukum “{name}”? Aturan kedaluwarsa retensi dapat berlaku lagi untuk item terkait.",
   "admin.retention.releaseHoldTitle": "Cabut penangguhan hukum?",
   "admin.retention.releaseReason": "Alasan pencabutan",
   "admin.retention.releasedWithReason": "Catatan pencabutan: {reason}",
@@ -2091,14 +2300,17 @@ export default {
   "admin.searchBackend.result.incompatible": "Endpoint tidak mengidentifikasi dirinya sebagai OpenSearch.",
   "admin.searchBackend.result.not_configured": "Tetapkan URL cluster sebelum menguji.",
   "admin.searchBackend.result.ready": "Cluster mengindeks, menemukan, dan menghapus data uji.",
-  "admin.searchBackend.result.unavailable": "Pengujian tidak dapat diselesaikan. Periksa URL, kredensial, aturan residensi data, dan izin indeks.",
-  "admin.searchBackend.statistics": "{docs, number} bagian · {lag, number} sumber daya tertunda · {bytes, number} byte pada disk",
+  "admin.searchBackend.result.unavailable":
+    "Pengujian tidak dapat diselesaikan. Periksa URL, kredensial, aturan residensi data, dan izin indeks.",
+  "admin.searchBackend.statistics":
+    "{docs, number} bagian · {lag, number} sumber daya tertunda · {bytes, number} byte pada disk",
   "admin.searchBackend.sync": "Penelusuran kata kunci berjalan secara lokal saat OpenSearch disinkronkan.",
   "admin.searchBackend.test": "Uji koneksi OpenSearch",
   "admin.searchBackend.title": "Koneksi indeks penelusuran",
   "admin.searchResults": "Hasil penelusuran",
   "admin.searchSettings": "Cari halaman dan setelan",
-  "admin.secretHint": "Biarkan kosong untuk mempertahankan rahasia saat ini. Setelah disimpan, rahasia tidak akan ditampilkan lagi.",
+  "admin.secretHint":
+    "Biarkan kosong untuk mempertahankan rahasia saat ini. Setelah disimpan, rahasia tidak akan ditampilkan lagi.",
   "admin.secretNotSet": "Belum ditetapkan",
   "admin.secretSet": "Ditetapkan",
   "admin.section.account": "Akun",
@@ -2109,13 +2321,15 @@ export default {
   "admin.section.directory": "Organisasi dan anggota",
   "admin.section.reporting": "Laporan",
   "admin.section.security": "Keamanan",
-  "admin.serverLead": "Saat dimulai, server membaca setelan ini dari lingkungan atau file deployment. Konsol admin menampilkannya. Ubah di sumbernya.",
+  "admin.serverLead":
+    "Saat dimulai, server membaca setelan ini dari lingkungan atau file deployment. Konsol admin menampilkannya. Ubah di sumbernya.",
   "admin.settingCount": "{count, plural, other {# setelan}}",
   "admin.settingVersion": "Versi {version}",
   "admin.setup.continue": "Lanjutkan",
   "admin.setup.dismiss": "Abaikan",
   "admin.setup.interface.apply": "Gunakan {pack} dan lanjutkan",
-  "admin.setup.interface.description": "Pilih cara tim membuka aplikasi. Tata letak dapat diubah nanti di konsol admin.",
+  "admin.setup.interface.description":
+    "Pilih cara tim membuka aplikasi. Tata letak dapat diubah nanti di konsol admin.",
   "admin.setup.interface.saving": "Menyimpan tata letak…",
   "admin.setup.interface.title": "Pilih tata letak ruang kerja",
   "admin.setup.later": "Ditunda",
@@ -2140,14 +2354,16 @@ export default {
   "admin.startPage.companyHome": "Beranda perusahaan",
   "admin.startPage.groupColumn": "Grup",
   "admin.startPage.groupOverrides": "Pengecualian grup",
-  "admin.startPage.groupOverridesHint": "Tetapkan halaman awal lain untuk grup tertentu. Jika seseorang tergabung dalam beberapa grup, grup teratas diutamakan.",
+  "admin.startPage.groupOverridesHint":
+    "Tetapkan halaman awal lain untuk grup tertentu. Jika seseorang tergabung dalam beberapa grup, grup teratas diutamakan.",
   "admin.startPage.groupTargetLabel": "Halaman awal untuk {group}",
   "admin.startPage.lead": "Halaman yang dibuka setelah login",
   "admin.startPage.moveDown": "Turunkan",
   "admin.startPage.moveUp": "Naikkan",
   "admin.startPage.noGroupOverrides": "Belum ada pengecualian grup.",
   "admin.startPage.organizationDefault": "Halaman awal organisasi",
-  "admin.startPage.organizationDefaultHint": "Aplikasi default saat anggota login atau membuka alamat utama ruang kerja. Tautan langsung selalu membuka tujuannya.",
+  "admin.startPage.organizationDefaultHint":
+    "Aplikasi default saat anggota login atau membuka alamat utama ruang kerja. Tautan langsung selalu membuka tujuannya.",
   "admin.startPage.personalHeading": "Halaman awal pribadi",
   "admin.startPage.personalHint": "Setiap anggota dapat memilih halaman awal di Setelan › Umum.",
   "admin.startPage.priorityColumn": "Prioritas",
@@ -2186,7 +2402,8 @@ export default {
   "admin.storage.drivesHeading": "Penggunaan ruang drive bersama",
   "admin.storage.editDriveLimitTitle": "Atur batas penyimpanan untuk {name}",
   "admin.storage.editUserLimitTitle": "Atur batas penyimpanan untuk {name}",
-  "admin.storage.enforceHardLimit": "Tolak unggahan baru dan penulisan file saat penggunaan mencapai 100%. Penghapusan dan pengosongan sampah selalu diizinkan.",
+  "admin.storage.enforceHardLimit":
+    "Tolak unggahan baru dan penulisan file saat penggunaan mencapai 100%. Penghapusan dan pengosongan sampah selalu diizinkan.",
   "admin.storage.extraPoolLabel": "Tambahan kapasitas bersama",
   "admin.storage.extraPoolUnit": "Satuan tambahan",
   "admin.storage.invalidExtraPool": "Tambahan kapasitas harus nol atau lebih.",
@@ -2194,7 +2411,8 @@ export default {
   "admin.storage.invalidThresholds": "Ambang peringatan (1–99%) tidak boleh melampaui ambang kritis (1–100%).",
   "admin.storage.invalidUserLimit": "Masukkan batas valid minimal nol atau kosongkan untuk memakai ruang bersama.",
   "admin.storage.largestFilesHeading": "File terbesar",
-  "admin.storage.lead": "Pantau ruang penyimpanan bersama organisasi untuk Drive, email, chat, dan rapat. Tambah kapasitas, atur batas per pengguna dan drive bersama, serta tinjau saran pembersihan.",
+  "admin.storage.lead":
+    "Pantau ruang penyimpanan bersama organisasi untuk Drive, email, chat, dan rapat. Tambah kapasitas, atur batas per pengguna dan drive bersama, serta tinjau saran pembersihan.",
   "admin.storage.limitSavedNotice": "Batas kuota penyimpanan diperbarui.",
   "admin.storage.noDrives": "Tidak ditemukan drive bersama.",
   "admin.storage.noLargestFiles": "Tidak ada file besar untuk dibersihkan.",
@@ -2244,9 +2462,11 @@ export default {
   "admin.tasks.attempts": "Percobaan",
   "admin.tasks.attemptsOf": "{attempts, number}/{most, number}",
   "admin.tasks.failed": "Gagal",
-  "admin.tasks.lead": "Ruang kerja meneruskan peristiwa dan menjalankan alur di latar belakang. Nantinya, ruang kerja juga akan mengonversi file dan membuat rekaman. Pantau progres tiap tugas dan coba lagi tugas yang gagal.",
+  "admin.tasks.lead":
+    "Ruang kerja meneruskan peristiwa dan menjalankan alur di latar belakang. Nantinya, ruang kerja juga akan mengonversi file dan membuat rekaman. Pantau progres tiap tugas dan coba lagi tugas yang gagal.",
   "admin.tasks.limits": "Batas",
-  "admin.tasks.limitsOf": "{concurrency, number} sekaligus, {share, number} per organisasi, hingga {waiting, number} dalam antrean",
+  "admin.tasks.limitsOf":
+    "{concurrency, number} sekaligus, {share, number} per organisasi, hingga {waiting, number} dalam antrean",
   "admin.tasks.none": "Organisasi Anda belum memiliki tugas.",
   "admin.tasks.position": "Urutan ke-{position, number} dalam antrean",
   "admin.tasks.queue": "Antrean",
@@ -2260,12 +2480,13 @@ export default {
   "admin.tasks.what": "Tugas",
   "admin.welcome": "Selamat datang di konsol admin",
   "admin.brand.sound": "Paket suara",
-  "admin.brand.soundHint": "Gaya akustik dan melodi bawaan untuk panggilan suara cepat, nada dering panggilan, dan bunyi rapat. Disintesis di browser tanpa file audio eksternal.",
+  "admin.brand.soundHint":
+    "Gaya akustik dan melodi bawaan untuk panggilan suara cepat, nada dering panggilan, dan bunyi rapat. Disintesis di browser tanpa file audio eksternal.",
   "admin.brand.sound.crystal": "Crystal · Lonceng jernih (Default)",
   "admin.brand.sound.marimba": "Marimba · Perkusi kayu hangat",
   "admin.brand.sound.rhodes": "Warm Rhodes · Akor piano elektrik",
   "admin.brand.soundPreview": "Pratinjau paket suara",
   "admin.brand.soundPreviewRing": "Pratinjau nada dering",
   "admin.brand.soundPreviewJoin": "Pratinjau gabung",
-  "admin.brand.soundPreviewVoice": "Pratinjau suara"
+  "admin.brand.soundPreviewVoice": "Pratinjau suara",
 };

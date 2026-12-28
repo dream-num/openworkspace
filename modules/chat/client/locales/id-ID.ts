@@ -15,7 +15,8 @@ export default {
   "chat.upload.tooMany": "Batas file per pesan: {max}. Tidak ada file yang ditambahkan.",
   "chat.secretary.pick": "Sekretaris saya · Semua orang di sini melihat permintaan",
   "chat.secretary.groupSettings": "Setelan grup",
-  "chat.secretary.policy": "Semua orang dapat melihat pertanyaan. Hanya penanya yang dapat meninjau dan mengirim balasan.",
+  "chat.secretary.policy":
+    "Semua orang dapat melihat pertanyaan. Hanya penanya yang dapat meninjau dan mengirim balasan.",
   "chat.secretary.allow": "Izinkan anggota menyebut sekretarisnya dengan @",
   "chat.secretary.profile": "Sekretaris {owner}",
   "chat.secretary.identity": "{name} · Sekretaris {owner}",
@@ -41,17 +42,20 @@ export default {
   "chat.admin.platforms": "Kelola platform chat yang terhubung",
   "chat.admin.spacesDenied": "Untuk mengelola percakapan, Anda memerlukan hak pengelolaan ruang.",
   "chat.admin.tabs.policy": "Pesan dan berbagi",
-  "chat.admin.tabs.policyHelp": "Kelola histori percakapan, penarikan pesan, undangan, lampiran, dan peserta eksternal.",
+  "chat.admin.tabs.policyHelp":
+    "Kelola histori percakapan, penarikan pesan, undangan, lampiran, dan peserta eksternal.",
   "chat.admin.tabs.style": "Gaya pesan",
   "chat.admin.tabs.styleHelp": "Pilih tampilan pesan, dan apakah orang boleh memilih sendiri.",
   "chat.admin.tabs.spaces": "Percakapan",
   "chat.admin.tabs.spacesHelp": "Buka percakapan untuk memuat anggota dan mengelola peran. Isi pesan tetap pribadi.",
   "chat.admin.tabs.connections": "Koneksi eksternal",
-  "chat.admin.tabs.connectionsHelp": "Hubungkan platform chat, lalu tentukan percakapan yang dapat meneruskan pesan ke platform tersebut.",
+  "chat.admin.tabs.connectionsHelp":
+    "Hubungkan platform chat, lalu tentukan percakapan yang dapat meneruskan pesan ke platform tersebut.",
   "chat.admin.tabs.emoji": "Emoji",
   "chat.admin.tabs.emojiHelp": "Tinjau dan kelola emoji kustom organisasi Anda.",
   "chat.admin.tabs.service": "Layanan chat",
-  "chat.admin.tabs.serviceHelp": "Periksa kondisi layanan dan penyimpanan. Matrix bersifat opsional saat menggunakan chat bawaan.",
+  "chat.admin.tabs.serviceHelp":
+    "Periksa kondisi layanan dan penyimpanan. Matrix bersifat opsional saat menggunakan chat bawaan.",
   "chat.sources.direct": "Ditambahkan langsung",
   "chat.sources.group": "Melalui {name}",
   "chat.sources.hidden": "Melalui grup",
@@ -74,7 +78,8 @@ export default {
   "chat.board.empty": "Tidak ada lagi saran sumber daya.",
   "chat.board.link": "Link (https://…)",
   "chat.board.post": "Bagikan dan sematkan",
-  "chat.board.disclose": "Link baru dan file Drive akan dikirim dan disematkan ke percakapan ini. Akses file tetap sama.",
+  "chat.board.disclose":
+    "Link baru dan file Drive akan dikirim dan disematkan ke percakapan ini. Akses file tetap sama.",
   "chat.board.retry": "Dibagikan di chat. Coba sematkan lagi.",
   "chat.board.pin": "Sematkan sumber daya",
   "chat.board.invalid": "Masukkan link http atau https.",
@@ -114,7 +119,8 @@ export default {
   "chat.rules.incomingDirection": "{source} ← {target}",
   "chat.rules.sourceHeader": "Menerima dari {targets}",
   "chat.rules.receivePrivateText": "Terima juga pesan teks baru dari channel pribadi {platform} ini di ruang ini",
-  "chat.rules.receivingPrivateText": "Postingan baru dari percakapan pribadi yang disandingkan akan muncul di ruang ini beserta penulis aslinya.",
+  "chat.rules.receivingPrivateText":
+    "Postingan baru dari percakapan pribadi yang disandingkan akan muncul di ruang ini beserta penulis aslinya.",
   "chat.rules.title": "Penerusan otomatis",
   "chat.rules.direction": "{source} → {target}",
   "chat.rules.state.active": "Meneruskan pesan baru",
@@ -171,7 +177,8 @@ export default {
   "chat.forward.sent": "Terkirim",
   "chat.forward.queued": "Dalam antrean pengiriman",
   "chat.forward.refused": "Tidak dapat dikirim",
-  "chat.forward.refusal.textLimit": "Pesan lengkap dengan link file melampaui batas tujuan ini. Persingkat catatan atau pilih tujuan lain.",
+  "chat.forward.refusal.textLimit":
+    "Pesan lengkap dengan link file melampaui batas tujuan ini. Persingkat catatan atau pilih tujuan lain.",
   "chat.forward.refusal.encrypted": "Pesan terenkripsi hanya dapat diteruskan di dalam ruang kerja.",
   "chat.forward.refusal.guest": "Tamu hanya dapat meneruskan pesan di dalam ruang kerja.",
   "chat.forward.refusal.platform": "Pesan ini hanya dapat dikirim kembali ke platform asalnya.",
@@ -186,21 +193,25 @@ export default {
   "chat.spaceQuestion.unavailable": "Agen ini tidak lagi tersedia di ruang ini.",
   "chat.spaceQuestion.home": "Tanya agen organisasi",
   "chat.spaceQuestion.prompt": "Pertanyaan Anda",
-  "chat.spaceQuestion.private": "Hanya Anda yang melihat jawaban ini. Jawaban menggunakan file yang dibagikan di sini dan dapat dibaca oleh ruang dan agen.",
+  "chat.spaceQuestion.private":
+    "Hanya Anda yang melihat jawaban ini. Jawaban menggunakan file yang dibagikan di sini dan dapat dibaca oleh ruang dan agen.",
   "chat.spaceQuestion.ask": "Tanya",
   "chat.spaceQuestion.empty": "Saya tidak menemukan jawaban di file bersama yang dapat saya baca.",
   "chat.spaceQuestion.source": "Buka file sumber",
   "chat.spaceQuestion.withMessages": "Tanya {name} tentang ruang ini",
-  "chat.spaceQuestion.messagesPrivate": "Hanya Anda yang melihat jawaban ini. Jawaban dapat mengutip file bersama dan pesan yang terlihat oleh semua anggota ruang saat ini.",
+  "chat.spaceQuestion.messagesPrivate":
+    "Hanya Anda yang melihat jawaban ini. Jawaban dapat mengutip file bersama dan pesan yang terlihat oleh semua anggota ruang saat ini.",
   "chat.spaceQuestion.messagesEmpty": "Saya tidak menemukan jawaban di file bersama atau pesan dalam ruang ini.",
   "chat.spaceQuestion.message": "Buka pesan asli",
   "chat.spaceQuestion.extractTopics": "Sertakan pesan ruang ini dalam ekstraksi topik pengetahuan",
-  "chat.spaceQuestion.allowMessages": "Izinkan agen organisasi mengutip pesan yang dapat dibaca oleh semua anggota ruang saat ini",
+  "chat.spaceQuestion.allowMessages":
+    "Izinkan agen organisasi mengutip pesan yang dapat dibaca oleh semua anggota ruang saat ini",
   "chat.appLabel": "Aplikasi",
   "chat.task.details": "Detail tugas",
   "chat.task.open": "Buka tugas",
   "chat.task.viewAnswer": "Lihat jawaban di tugas",
-  "chat.task.kept.audience": "Jawaban ada di halaman tugas karena aplikasi tidak diizinkan membalas semua orang di sini.",
+  "chat.task.kept.audience":
+    "Jawaban ada di halaman tugas karena aplikasi tidak diizinkan membalas semua orang di sini.",
   "chat.task.kept.files": "Jawaban ada di halaman tugas karena ada orang di sini yang tidak dapat membuka sumbernya.",
   "chat.task.back": "Kembali ke percakapan",
   "chat.task.read": "Sumber daya yang dibaca",
@@ -235,9 +246,11 @@ export default {
   "chat.receipts.personal": "Biarkan setiap orang memilih",
   "chat.receipts.on": "Selalu aktif",
   "chat.receipts.off": "Selalu nonaktif",
-  "chat.receipts.forcedOn": "Organisasi mewajibkan tanda dibaca. Siapa pun yang dapat melihat pesan grup juga dapat melihat bahwa Anda telah membacanya.",
+  "chat.receipts.forcedOn":
+    "Organisasi mewajibkan tanda dibaca. Siapa pun yang dapat melihat pesan grup juga dapat melihat bahwa Anda telah membacanya.",
   "chat.receipts.forcedOff": "Organisasi Anda menonaktifkan tanda dibaca.",
-  "chat.receipts.hint": "Beri tahu pengirim bahwa Anda telah membaca pesannya. Di grup, siapa pun yang dapat melihat pesan juga dapat melihat bahwa Anda telah membacanya.",
+  "chat.receipts.hint":
+    "Beri tahu pengirim bahwa Anda telah membaca pesannya. Di grup, siapa pun yang dapat melihat pesan juga dapat melihat bahwa Anda telah membacanya.",
   "chat.receipts.read": "Dibaca",
   "chat.receipts.pending": "Belum ada tanda dibaca",
   "chat.receipts.count": "Dibaca oleh {count, number} orang",
@@ -253,7 +266,8 @@ export default {
   "chat.settings.fromDeployment": "Ditetapkan untuk ruang kerja ini.",
   "chat.settings.fromOrganization": "Ditetapkan oleh organisasi Anda.",
   "chat.settings.fromYou": "Ditetapkan oleh Anda.",
-  "chat.settings.locked": "{level, select, deployment {Dikunci untuk ruang kerja ini: {reason}} other {Dikunci oleh organisasi Anda: {reason}}}",
+  "chat.settings.locked":
+    "{level, select, deployment {Dikunci untuk ruang kerja ini: {reason}} other {Dikunci oleh organisasi Anda: {reason}}}",
   "chat.accessRole": "Akses",
   "chat.add": "Tambahkan",
   "chat.addButton": "Tambahkan",
@@ -263,7 +277,8 @@ export default {
   "chat.addPeopleField": "Tambahkan orang dengan nama atau email",
   "chat.addReaction": "Tambahkan reaksi",
   "chat.addingGuests": "Anda menambahkan orang dari luar organisasi. Mereka akan diberi label Eksternal.",
-  "chat.inviteExternalFirst": "{name} ({email}) belum menjadi anggota ruang kerja ini. Undang sebagai tamu terlebih dahulu sebelum memulai chat.",
+  "chat.inviteExternalFirst":
+    "{name} ({email}) belum menjadi anggota ruang kerja ini. Undang sebagai tamu terlebih dahulu sebelum memulai chat.",
   "chat.adminActivity": "Aktivitas terakhir",
   "chat.adminBackup": "Pencadangan terakhir",
   "chat.adminConversations": "Percakapan",
@@ -312,7 +327,8 @@ export default {
   "chat.cancel": "Batal",
   "chat.cannotOpen": "Anda tidak dapat membuka percakapan ini",
   "chat.cannotOpenFile": "{count, number} orang tidak dapat membuka {name}: {people}",
-  "chat.cannotShare": "Anda tidak dapat membagikan file ini. Orang yang tidak dapat membukanya akan melihat pemberitahuan bahwa mereka tidak memiliki akses.",
+  "chat.cannotShare":
+    "Anda tidak dapat membagikan file ini. Orang yang tidak dapat membukanya akan melihat pemberitahuan bahwa mereka tidak memiliki akses.",
   "chat.clearSearch": "Hapus penelusuran",
   "chat.close": "Tutup",
   "chat.closeThread": "Tutup rangkaian pesan",
@@ -327,15 +343,18 @@ export default {
   "chat.dm.delete": "Hapus percakapan",
   "chat.dm.confirmDelete": "Hapus",
   "chat.dm.deleteTitle": "Hapus percakapan ini?",
-  "chat.dm.deleteHint": "Percakapan dengan {name} akan dihapus permanen dari histori Anda. Lawan bicara masih dapat melihatnya.",
+  "chat.dm.deleteHint":
+    "Percakapan dengan {name} akan dihapus permanen dari histori Anda. Lawan bicara masih dapat melihatnya.",
   "chat.dm.blockTitle": "Blokir {name}",
-  "chat.dm.blockHint": "{name} tidak akan dapat mengirimi Anda pesan langsung. Pesannya di ruang dan grup bersama akan disembunyikan dari Anda. Dia masih dapat membaca postingan Anda di sana.",
+  "chat.dm.blockHint":
+    "{name} tidak akan dapat mengirimi Anda pesan langsung. Pesannya di ruang dan grup bersama akan disembunyikan dari Anda. Dia masih dapat membaca postingan Anda di sana.",
   "chat.dm.blocked": "Anda memblokir {name}.",
   "chat.dm.hiddenPost": "Pesan dari orang yang diblokir",
   "chat.dm.showPost": "Tampilkan pesan",
   "chat.why.directUnavailable": "Pesan langsung tidak tersedia.",
   "chat.deleteSpace": "Hapus ruang",
-  "chat.deleteText": "Semua orang akan kehilangan akses ke ruang dan pesannya. File yang dikirim tetap ada di Drive pemiliknya.",
+  "chat.deleteText":
+    "Semua orang akan kehilangan akses ke ruang dan pesannya. File yang dikirim tetap ada di Drive pemiliknya.",
   "chat.deleteTitle": "Hapus “{name}”?",
   "chat.privateAgent": "Agen Anda",
   "chat.agents": "Agen",
@@ -369,7 +388,8 @@ export default {
   "chat.emoji.upload": "Upload emoji",
   "chat.emoji.file": "Pilih gambar emoji",
   "chat.emoji.name": "Nama emoji",
-  "chat.emoji.hint": "PNG, GIF, WebP, atau JPEG hingga 256 KB dan 1024 × 1024. Gunakan 2–32 huruf kecil, angka, atau garis bawah.",
+  "chat.emoji.hint":
+    "PNG, GIF, WebP, atau JPEG hingga 256 KB dan 1024 × 1024. Gunakan 2–32 huruf kecil, angka, atau garis bawah.",
   "chat.emoji.pending": "Menunggu peninjauan",
   "chat.emoji.requiresReview": "Administrator akan meninjau upload Anda.",
   "chat.emoji.approve": "Setujui",
@@ -521,7 +541,8 @@ export default {
   "chat.noMessagesYet": "Belum ada pesan",
   "chat.self.name": "{name} (Anda)",
   "chat.self.subtitle": "Hanya Anda yang dapat melihat percakapan ini",
-  "chat.self.empty": "Simpan catatan di sini dan kirim pesan ke diri sendiri. Orang lain tidak dapat membaca percakapan ini.",
+  "chat.self.empty":
+    "Simpan catatan di sini dan kirim pesan ke diri sendiri. Orang lain tidak dapat membaca percakapan ini.",
   "chat.self.open": "Kirim pesan ke diri sendiri",
   "chat.noResults": "Tidak ada pesan yang cocok",
   "chat.noSpaces": "Belum ada ruang",
@@ -531,7 +552,8 @@ export default {
   "chat.notOnServer": "Server ruang kerja ini tidak menyediakan chat.",
   "chat.notSent": "Tidak terkirim",
   "chat.notSetUp": "Chat belum disiapkan",
-  "chat.notSetUpHint": "Organisasi Anda belum memiliki server pesan chat. Administrator dapat menyiapkannya di Admin › Aplikasi › Chat.",
+  "chat.notSetUpHint":
+    "Organisasi Anda belum memiliki server pesan chat. Administrator dapat menyiapkannya di Admin › Aplikasi › Chat.",
   "chat.notice.added": "{people} ({count} orang) ditambahkan dan dapat melihat {history}",
   "chat.notice.created": "{name} membuat percakapan ini",
   "chat.notice.guestsOff": "{by} menonaktifkan tamu",
@@ -546,7 +568,8 @@ export default {
   "chat.notify.on": "Aktif",
   "chat.notify.ignored": "Percakapan diabaikan",
   "chat.notify.ignoredHint": "Diabaikan. Sebutan tetap ditandai.",
-  "chat.notify.ignoreHint": "Tanpa pemberitahuan atau pemindahan ke atas. Hanya rangkaian yang diikuti muncul di Beranda.",
+  "chat.notify.ignoreHint":
+    "Tanpa pemberitahuan atau pemindahan ke atas. Hanya rangkaian yang diikuti muncul di Beranda.",
   "chat.notify.all": "Semua",
   "chat.notify.allMeans": "Semua pesan dan balasan",
   "chat.notify.default": "Default",
@@ -646,7 +669,8 @@ export default {
   "chat.shared.viewer": "Dapat melihat",
   "chat.shared.editor": "Dapat mengedit",
   "chat.digest.title": "Ringkasan",
-  "chat.digest.means": "Keputusan, pertanyaan terbuka, file baru, dan tindak lanjut beserta link ke rangkaian pesan masing-masing. Jika tidak ada kabar baru, ringkasan tidak dibuat.",
+  "chat.digest.means":
+    "Keputusan, pertanyaan terbuka, file baru, dan tindak lanjut beserta link ke rangkaian pesan masing-masing. Jika tidak ada kabar baru, ringkasan tidak dibuat.",
   "chat.digest.frequency": "Frekuensi",
   "chat.digest.off": "Nonaktif",
   "chat.digest.daily": "Harian",
@@ -658,7 +682,8 @@ export default {
   "chat.digest.is.weekly": "Ringkasan mingguan diatur untuk ruang ini.",
   "chat.digest.none": "Ruang ini tidak memiliki ringkasan.",
   "chat.digest.goes.posted": "Diposting di ruang pada {time} ({zone}).",
-  "chat.digest.goes.private": "Dikirim secara pribadi pukul {time} ({zone}) kepada anggota yang meminta. Hanya diposting jika mode terkelola aktif.",
+  "chat.digest.goes.private":
+    "Dikirim secara pribadi pukul {time} ({zone}) kepada anggota yang meminta. Hanya diposting jika mode terkelola aktif.",
   "chat.digest.subscribe": "Kirim ringkasan kepada saya secara pribadi",
   "chat.digest.subscribeMeans": "Dibuat dari konten yang boleh Anda baca. Hanya Anda yang melihatnya.",
   "chat.digest.mine": "Ringkasan Anda · {period}",
@@ -706,7 +731,8 @@ export default {
   "chat.voice.noTranscript": "Transkrip tidak dapat dibuat.",
   "chat.voice.nothing": "Tidak ada suara yang terekam.",
   "chat.voice.pause": "Jeda",
-  "chat.voice.permission": "Mikrofon diblokir. Izinkan situs ini mengakses mikrofon melalui kolom URL browser, lalu rekam lagi.",
+  "chat.voice.permission":
+    "Mikrofon diblokir. Izinkan situs ini mengakses mikrofon melalui kolom URL browser, lalu rekam lagi.",
   "chat.voice.play": "Putar pesan suara",
   "chat.voice.record": "Rekam pesan suara",
   "chat.voice.recorded": "Perekaman selesai. Dengarkan, lalu kirim atau rekam lagi.",
@@ -719,7 +745,8 @@ export default {
   "chat.voice.stop": "Hentikan perekaman",
   "chat.voice.transcribing": "Membuat transkrip…",
   "chat.voice.viewTranscript": "Lihat transkrip",
-  "chat.why.callsOff": "Organisasi Anda menonaktifkan panggilan. Administrator dapat mengaktifkan Panggilan di Admin › Aplikasi.",
+  "chat.why.callsOff":
+    "Organisasi Anda menonaktifkan panggilan. Administrator dapat mengaktifkan Panggilan di Admin › Aplikasi.",
   "chat.why.direct": "Pesan langsung hanya untuk dua orang.",
   "chat.why.self": "Hanya Anda yang ada di percakapan dengan diri sendiri.",
   "chat.why.guest": "Tamu tidak dapat melakukan ini.",
@@ -740,7 +767,8 @@ export default {
   "chat.spaceAgent.organization": "Agen organisasi",
   "chat.spaceAgent.mode.mentioned": "Saat disebut",
   "chat.spaceAgent.mode.managed": "Mode terkelola",
-  "chat.spaceAgent.mode.mentionedMeans": "Agen hanya bertindak saat disebut oleh anggota dan tidak memposting apa pun atas inisiatif sendiri.",
+  "chat.spaceAgent.mode.mentionedMeans":
+    "Agen hanya bertindak saat disebut oleh anggota dan tidak memposting apa pun atas inisiatif sendiri.",
   "chat.spaceAgent.mode.managedMeans": "Agen juga menjawab dan menjalankan tugas tanpa harus disebut.",
   "chat.spaceAgent.title": "Agen untuk ruang ini",
   "chat.spaceAgent.about": "Tentang agen ini",
@@ -758,7 +786,8 @@ export default {
   "chat.spaceAgent.which": "Agen",
   "chat.spaceAgent.own": "{name}, agen Anda",
   "chat.spaceAgent.ofOrganization": "{name}, agen organisasi",
-  "chat.spaceAgent.noOwn": "Anda tidak memiliki agen untuk ditugaskan atau agen dijeda. Buka agen Anda terlebih dahulu.",
+  "chat.spaceAgent.noOwn":
+    "Anda tidak memiliki agen untuk ditugaskan atau agen dijeda. Buka agen Anda terlebih dahulu.",
   "chat.spaceAgent.appoint": "Tugaskan",
   "chat.spaceAgent.duties": "Tugas",
   "chat.spaceAgent.duty.answering": "Menjawab pertanyaan",
@@ -783,12 +812,14 @@ export default {
   "chat.spaceAgent.instructionsPlaceholder": "Panduan opsional untuk mengelola ruang ini (hanya petunjuk)",
   "chat.spaceAgent.skillSecurityNote": "Keterampilan dan petunjuk tidak pernah memperluas izin agen.",
   "chat.spaceAgent.sources": "Sumber",
-  "chat.spaceAgent.sourcesMeans": "Sumber yang boleh digunakan agen selain pesan dan file di ruang ini. Sumber yang tidak dapat dibuka oleh sebagian anggota tidak digunakan secara publik.",
+  "chat.spaceAgent.sourcesMeans":
+    "Sumber yang boleh digunakan agen selain pesan dan file di ruang ini. Sumber yang tidak dapat dibuka oleh sebagian anggota tidak digunakan secara publik.",
   "chat.spaceAgent.noSources": "Tidak ada sumber selain ruang ini.",
   "chat.spaceAgent.addSource": "Tambahkan dari Drive",
   "chat.spaceAgent.removeSource": "Hapus {name}",
   "chat.spaceAgent.sourceRestricted": "Sumber yang tidak dapat Anda buka",
-  "chat.spaceAgent.unreadableBy": "{count, plural, =0 {Semua anggota dapat membukanya} other {Tidak digunakan secara publik karena # anggota tidak dapat membukanya}}",
+  "chat.spaceAgent.unreadableBy":
+    "{count, plural, =0 {Semua anggota dapat membukanya} other {Tidak digunakan secara publik karena # anggota tidak dapat membukanya}}",
   "chat.spaceAgent.appointedBy": "Ditugaskan oleh {name}",
   "chat.spaceAgent.whom": "Tanyakan kepada {name} atau pengelola lain di ruang ini.",
   "chat.spaceAgent.until": "Penugasan berlaku hingga {date}.",
@@ -797,18 +828,24 @@ export default {
   "chat.spaceAgent.save": "Simpan",
   "chat.spaceAgent.stop": "Hentikan agen",
   "chat.spaceAgent.stopTitle": "Hentikan {name}?",
-  "chat.spaceAgent.stopText": "Agen tidak akan lagi bertindak di ruang ini. Pesan sebelumnya tetap ada dan pengelola dapat menugaskan agen lagi.",
+  "chat.spaceAgent.stopText":
+    "Agen tidak akan lagi bertindak di ruang ini. Pesan sebelumnya tetap ada dan pengelola dapat menugaskan agen lagi.",
   "chat.spaceAgent.mention": "Agen ruang ini",
   "chat.notice.agentAppointed": "{by} menugaskan {agent} di ruang ini. Agen bertindak saat disebut oleh anggota.",
-  "chat.notice.agentManaged": "{by} mengaktifkan mode terkelola. Kini {agent} juga menjawab dan menjalankan tugas tanpa harus disebut.",
+  "chat.notice.agentManaged":
+    "{by} mengaktifkan mode terkelola. Kini {agent} juga menjawab dan menjalankan tugas tanpa harus disebut.",
   "chat.notice.agentMentioned": "{by} menonaktifkan mode terkelola. {agent} hanya bertindak saat disebut oleh anggota.",
   "chat.notice.agentStoppedBy": "{by} menghentikan {agent}. Agen tidak lagi bertindak di ruang ini.",
-  "chat.notice.agentStopped": "{agent} tidak lagi bertindak di ruang ini.{reason, select, appointer_left { Pemberi tugas telah keluar atau bukan lagi pengelola.} expired { Penugasannya berakhir.} agent_paused { Agen dijeda.} removed { Organisasi mengambil alih kembali ruang ini.} other {}}",
+  "chat.notice.agentStopped":
+    "{agent} tidak lagi bertindak di ruang ini.{reason, select, appointer_left { Pemberi tugas telah keluar atau bukan lagi pengelola.} expired { Penugasannya berakhir.} agent_paused { Agen dijeda.} removed { Organisasi mengambil alih kembali ruang ini.} other {}}",
   "chat.notice.agentName": "{agent} · {whose}",
-  "chat.why.agentEncrypted": "Ruang terenkripsi tidak memiliki agen karena ruang kerja tidak dapat membaca pesan untuk agen.",
+  "chat.why.agentEncrypted":
+    "Ruang terenkripsi tidak memiliki agen karena ruang kerja tidak dapat membaca pesan untuk agen.",
   "chat.why.agentsNotInstalled": "Agen untuk ruang belum diinstal di ruang kerja ini.",
-  "chat.why.agentsOff": "Agen ruang atau fitur AI yang diperlukan dinonaktifkan untuk organisasi Anda. Administrator dapat mengaktifkannya di Admin.",
-  "chat.why.agentsNoModel": "Belum ada model yang dipilih untuk agen ruang. Administrator dapat memilihnya di Admin › Aplikasi › Model dan kebijakan AI.",
+  "chat.why.agentsOff":
+    "Agen ruang atau fitur AI yang diperlukan dinonaktifkan untuk organisasi Anda. Administrator dapat mengaktifkannya di Admin.",
+  "chat.why.agentsNoModel":
+    "Belum ada model yang dipilih untuk agen ruang. Administrator dapat memilihnya di Admin › Aplikasi › Model dan kebijakan AI.",
   "chat.why.agentsUnavailable": "Agen ruang saat ini tidak tersedia. Coba lagi sebentar lagi.",
   "chat.answer.feedback": "Apakah jawaban ini benar?",
   "chat.answer.helpful": "Membantu",
@@ -818,7 +855,8 @@ export default {
   "chat.thread.resolve": "Tandai selesai",
   "chat.thread.resolved": "Diselesaikan",
   "chat.spaceAgent.contacts": "Penanggung jawab tiap topik",
-  "chat.spaceAgent.contactsMeans": "Jika sumber tidak menjawab pertanyaan tentang suatu topik, agen akan menyebut orang ini satu kali tanpa menebak.",
+  "chat.spaceAgent.contactsMeans":
+    "Jika sumber tidak menjawab pertanyaan tentang suatu topik, agen akan menyebut orang ini satu kali tanpa menebak.",
   "chat.spaceAgent.topic": "Topik",
   "chat.spaceAgent.person": "Orang",
   "chat.spaceAgent.addContact": "Tambahkan topik",
@@ -838,7 +876,8 @@ export default {
   "chat.tooLong": "Pesan akan melebihi batas karakter.",
   "chat.tasks.new": "Buat tugas",
   "chat.tasks.spaceHint": "Semua orang di ruang ini dapat melihat tugas ini.",
-  "chat.tasks.invitationHint": "Tugas bersifat pribadi selama menunggu jawaban. Saat penerima tugas menerima atau menolak, semua orang di ruang ini dapat melihatnya.",
+  "chat.tasks.invitationHint":
+    "Tugas bersifat pribadi selama menunggu jawaban. Saat penerima tugas menerima atau menolak, semua orang di ruang ini dapat melihatnya.",
   "chat.tasks.personalHint": "Tugas ini akan disimpan ke Tugas Saya tanpa diposting ke chat.",
   "chat.tasks.column": "Judul",
   "chat.tasks.notes": "Detail",
@@ -888,7 +927,8 @@ export default {
   "chat.todoReminder.card": "Pengingat tugas",
   "chat.meeting.arrange": "Atur rapat",
   "chat.meeting.arrangeTitle": "Atur rapat",
-  "chat.meeting.arrangeMeans": "Agen ruang hanya memeriksa ketersediaan dan jam kerja anggota, tanpa membaca judul acara. Agen memposting jajak pendapat dengan maksimal tiga pilihan waktu.",
+  "chat.meeting.arrangeMeans":
+    "Agen ruang hanya memeriksa ketersediaan dan jam kerja anggota, tanpa membaca judul acara. Agen memposting jajak pendapat dengan maksimal tiga pilihan waktu.",
   "chat.meeting.titleField": "Judul rapat",
   "chat.meeting.titlePlaceholder": "Misalnya, koordinasi peluncuran kuartal IV",
   "chat.meeting.duration": "Durasi",
@@ -911,7 +951,8 @@ export default {
   "chat.meeting.reviewMinutes": "Tinjau notulen sebelum memposting",
   "chat.meeting.minutesAccess": "Akses anggota ruang ke notulen",
   "chat.joinApproval": "Wajibkan persetujuan pengelola untuk bergabung",
-  "chat.joinApprovalMeans": "Anggota yang melihat ruang ini meminta untuk bergabung. Pengelola mana pun dapat memutuskan.",
+  "chat.joinApprovalMeans":
+    "Anggota yang melihat ruang ini meminta untuk bergabung. Pengelola mana pun dapat memutuskan.",
   "chat.requestToJoin": "Minta bergabung",
   "chat.joinRequested": "Permintaan terkirim",
   "chat.pins": "Pesan yang disematkan",
@@ -920,7 +961,8 @@ export default {
   "chat.pin.unpin": "Lepas sematan",
   "chat.pin.byAgent": "Disematkan oleh agen",
   "chat.spaceAgent.rules": "Aturan ruang dan sambutan",
-  "chat.spaceAgent.rulesMeans": "Aturan dibagikan saat menyambut anggota baru dan diperiksa saat melaporkan pelanggaran secara pribadi kepada pengelola.",
+  "chat.spaceAgent.rulesMeans":
+    "Aturan dibagikan saat menyambut anggota baru dan diperiksa saat melaporkan pelanggaran secara pribadi kepada pengelola.",
   "chat.spaceAgent.ruleItem": "Aturan {index}",
   "chat.spaceAgent.rulePlaceholder": "Tulis aturan yang jelas untuk ruang ini",
   "chat.spaceAgent.addRule": "Tambahkan aturan",
@@ -930,7 +972,8 @@ export default {
   "chat.spaceAgent.welcomeStart": "Mulai dari mana",
   "chat.spaceAgent.welcomeStartPlaceholder": "Tautan penting atau langkah awal bagi anggota baru",
   "chat.spaceAgent.actRules": "Aturan mode terkelola",
-  "chat.spaceAgent.actRulesMeans": "Untuk setiap tindakan, pilih apakah agen menjalankannya langsung, mengusulkannya kepada pengelola, atau tidak pernah melakukannya.",
+  "chat.spaceAgent.actRulesMeans":
+    "Untuk setiap tindakan, pilih apakah agen menjalankannya langsung, mengusulkannya kepada pengelola, atau tidak pernah melakukannya.",
   "chat.spaceAgent.noPersonalDrive": "Agen khusus tidak memiliki Drive pribadi untuk log keputusan.",
   "chat.spaceAgent.actNeverLocked": "Tidak pernah dilakukan agen",
   "chat.spaceAgent.ruling.free": "Jalankan",
@@ -944,7 +987,8 @@ export default {
   "chat.spaceAgent.act.chat_member_remove": "Hapus anggota",
   "chat.spaceAgent.act.chat_conversation_update": "Ubah setelan ruang",
   "chat.governance.title": "Tata kelola ruang",
-  "chat.governance.means": "Hanya terlihat oleh pengelola. Tinjau permintaan bergabung, usulan agen, tanda pelanggaran aturan, dan anggota tidak aktif.",
+  "chat.governance.means":
+    "Hanya terlihat oleh pengelola. Tinjau permintaan bergabung, usulan agen, tanda pelanggaran aturan, dan anggota tidak aktif.",
   "chat.governance.proposals": "Usulan dan permintaan bergabung yang tertunda",
   "chat.governance.noProposals": "Tidak ada usulan atau permintaan bergabung yang tertunda.",
   "chat.governance.joinFrom": "Permintaan bergabung dari {name}",
@@ -1002,7 +1046,8 @@ export default {
   "chat.survey.descriptionField": "Deskripsi (opsional)",
   "chat.survey.descriptionPlaceholder": "Latar belakang bagi anggota yang mengisi survei",
   "chat.survey.anonymous": "Survei anonim",
-  "chat.survey.anonymousMeans": "Jawaban disimpan tanpa nama responden atau stempel waktu, sehingga tidak ada yang dapat mengaitkan jawaban dengan anggota, termasuk pengelola.",
+  "chat.survey.anonymousMeans":
+    "Jawaban disimpan tanpa nama responden atau stempel waktu, sehingga tidak ada yang dapat mengaitkan jawaban dengan anggota, termasuk pengelola.",
   "chat.survey.anonymousNotice": "Survei ini anonim. Jawaban disimpan tanpa nama Anda atau waktu pengiriman.",
   "chat.survey.questionNumber": "Pertanyaan {number}",
   "chat.survey.questionPrompt": "Teks pertanyaan {number}",
@@ -1027,7 +1072,8 @@ export default {
   "chat.survey.submitAnswer": "Kirim secara pribadi",
   "chat.survey.noTextAnswers": "Tidak ada jawaban tertulis.",
   "chat.spaceMemory.title": "Memori ruang",
-  "chat.spaceMemory.intro": "Catatan bersama dari konten yang dapat dibaca semua anggota ruang. Disimpan terpisah dari memori pribadi setiap orang dan tetap ada saat agen milik pengelola lain ditugaskan.",
+  "chat.spaceMemory.intro":
+    "Catatan bersama dari konten yang dapat dibaca semua anggota ruang. Disimpan terpisah dari memori pribadi setiap orang dan tetap ada saat agen milik pengelola lain ditugaskan.",
   "chat.spaceMemory.empty": "Belum ada yang disimpan dalam memori ruang ini.",
   "chat.spaceMemory.categoryLabel": "Kategori",
   "chat.spaceMemory.category.decision": "Keputusan",
@@ -1039,7 +1085,8 @@ export default {
   "chat.spaceMemory.category.contact": "Kontak",
   "chat.spaceMemory.category.open_item": "Hal yang perlu ditindaklanjuti",
   "chat.spaceMemory.category.note": "Catatan",
-  "chat.spaceMemory.placeholder": "Tambahkan aturan, hal untuk ditindaklanjuti, atau keputusan yang aman dibaca semua anggota",
+  "chat.spaceMemory.placeholder":
+    "Tambahkan aturan, hal untuk ditindaklanjuti, atau keputusan yang aman dibaca semua anggota",
   "chat.spaceMemory.add": "Tambahkan catatan",
   "chat.spaceMemory.edit": "Edit",
   "chat.spaceMemory.editText": "Edit teks catatan",
@@ -1051,7 +1098,8 @@ export default {
   "chat.why.externalMessagingOff": "Organisasi Anda tidak mengizinkan pesan langsung atau grup dengan orang luar.",
   "chat.why.externalSpacesOff": "Organisasi Anda tidak mengizinkan ruang dengan anggota eksternal.",
   "chat.why.fileSharingOff": "Organisasi Anda menonaktifkan berbagi file di Chat.",
-  "chat.why.fileSharingExternalOff": "Organisasi Anda tidak mengizinkan berbagi file dalam percakapan dengan orang luar.",
+  "chat.why.fileSharingExternalOff":
+    "Organisasi Anda tidak mengizinkan berbagi file dalam percakapan dengan orang luar.",
   "chat.why.historyLocked": "Organisasi Anda mengunci setelan histori percakapan.",
   "chat.why.thirdPartyAppsOff": "Organisasi Anda menonaktifkan aplikasi Chat pihak ketiga.",
   "chat.why.departed": "Anggota ini telah keluar dari organisasi.",
@@ -1068,10 +1116,13 @@ export default {
   "chat.invitations.from": "Diundang oleh {name}",
   "chat.invitations.accept": "Terima",
   "chat.invitations.decline": "Tolak",
-  "chat.offline.banner": "Anda sedang offline. Draf dan pesan disimpan di perangkat ini dan akan dikirim otomatis saat Anda terhubung kembali.",
-  "chat.offline.queued": "Anda sedang offline. Ada {count, number} pesan dalam antrean di perangkat ini yang akan dikirim otomatis saat Anda terhubung kembali.",
+  "chat.offline.banner":
+    "Anda sedang offline. Draf dan pesan disimpan di perangkat ini dan akan dikirim otomatis saat Anda terhubung kembali.",
+  "chat.offline.queued":
+    "Anda sedang offline. Ada {count, number} pesan dalam antrean di perangkat ini yang akan dikirim otomatis saat Anda terhubung kembali.",
   "chat.policy.title": "Kebijakan Chat",
-  "chat.policy.lead": "Atur setelan bawaan organisasi untuk histori percakapan, kedaluwarsa pesan otomatis melalui antarmuka retensi, penerimaan undangan, pesan dan ruang eksternal, batas berbagi file, serta aplikasi Chat pihak ketiga.",
+  "chat.policy.lead":
+    "Atur setelan bawaan organisasi untuk histori percakapan, kedaluwarsa pesan otomatis melalui antarmuka retensi, penerimaan undangan, pesan dan ruang eksternal, batas berbagi file, serta aplikasi Chat pihak ketiga.",
   "chat.policy.saved": "Kebijakan Chat disimpan.",
   "chat.policy.saving": "Menyimpan…",
   "chat.policy.save": "Simpan kebijakan",
@@ -1102,15 +1153,20 @@ export default {
   "chat.policy.appsOff": "Blokir aplikasi Chat pihak ketiga",
   "chat.policy.thirdPartyAppsAllowlist": "ID aplikasi pihak ketiga tepercaya",
   "chat.policy.thirdPartyAppsAllowlistHint": "ID konektor atau aplikasi, dipisahkan dengan koma",
-  "chat.policy.trustedDomainsActive": "Pembatasan domain mitra tepercaya aktif di seluruh organisasi dan juga berlaku untuk Chat.",
-  "chat.policy.identityTrustedAppsActive": "Di Keamanan › Kontrol akses aplikasi, akses ke organisasi dibatasi untuk aplikasi tepercaya.",
+  "chat.policy.trustedDomainsActive":
+    "Pembatasan domain mitra tepercaya aktif di seluruh organisasi dan juga berlaku untuk Chat.",
+  "chat.policy.identityTrustedAppsActive":
+    "Di Keamanan › Kontrol akses aplikasi, akses ke organisasi dibatasi untuk aplikasi tepercaya.",
   "chat.policy.previewSweep": "Pratinjau pembersihan pesan kedaluwarsa",
   "chat.policy.runSweep": "Bersihkan pesan kedaluwarsa sekarang",
-  "chat.policy.confirmSweepPrompt": "Hapus permanen pesan yang memenuhi syarat dan tidak tunduk pada penangguhan hukum?",
+  "chat.policy.confirmSweepPrompt":
+    "Hapus permanen pesan yang memenuhi syarat dan tidak tunduk pada penangguhan hukum?",
   "chat.policy.confirmSweep": "Konfirmasi pembersihan pesan kedaluwarsa",
   "chat.policy.openRetention": "Kelola aturan retensi dan penangguhan hukum",
-  "chat.policy.sweepPreviewResult": "Pratinjau. Diperiksa: {checked}. Akan dihapus: {removed}. Disimpan karena penangguhan hukum: {holds}. Disimpan sesuai aturan retensi: {rules}.",
-  "chat.policy.sweepResult": "Pembersihan selesai. Diperiksa: {checked}. Dihapus: {removed}. Disimpan karena penangguhan hukum: {holds}. Disimpan sesuai aturan retensi: {rules}.",
+  "chat.policy.sweepPreviewResult":
+    "Pratinjau. Diperiksa: {checked}. Akan dihapus: {removed}. Disimpan karena penangguhan hukum: {holds}. Disimpan sesuai aturan retensi: {rules}.",
+  "chat.policy.sweepResult":
+    "Pembersihan selesai. Diperiksa: {checked}. Dihapus: {removed}. Disimpan karena penangguhan hukum: {holds}. Disimpan sesuai aturan retensi: {rules}.",
   "chat.approvalCard.card": "Kartu permintaan persetujuan",
   "chat.approvalCard.approve": "Setujui",
   "chat.approvalCard.decline": "Tolak",
@@ -1132,8 +1188,10 @@ export default {
   "chat.personAction.viewHistory": "Lihat histori chat",
   "chat.formerMember": "Mantan anggota",
   "chat.deletedUser": "Pengguna dihapus",
-  "chat.readonly.departed": "{name} telah keluar dari organisasi. Anda masih dapat melihat histori chat, tetapi tidak dapat lagi mengirim pesan.",
-  "chat.readonly.erased": "Akun pengguna ini telah dihapus. Anda masih dapat melihat histori chat, tetapi tidak dapat lagi mengirim pesan.",
+  "chat.readonly.departed":
+    "{name} telah keluar dari organisasi. Anda masih dapat melihat histori chat, tetapi tidak dapat lagi mengirim pesan.",
+  "chat.readonly.erased":
+    "Akun pengguna ini telah dihapus. Anda masih dapat melihat histori chat, tetapi tidak dapat lagi mengirim pesan.",
   "chat.recall": "Tarik",
   "chat.recalledBy": "{name} menarik pesan",
   "chat.youRecalled": "Anda menarik pesan",
@@ -1145,9 +1203,11 @@ export default {
   "chat.bridgeWarning.dismiss": "Tutup pemberitahuan penarikan",
   "chat.policy.takeBack.title": "Penarikan dan penghapusan pesan",
   "chat.policy.takeBack.removeLabel": "Hapus (seperti di Google Chat)",
-  "chat.policy.takeBack.removeMeans": "Penulis dapat menghapus pesan mereka sendiri kapan saja. Orang lain melihat “Pesan dihapus”.",
+  "chat.policy.takeBack.removeMeans":
+    "Penulis dapat menghapus pesan mereka sendiri kapan saja. Orang lain melihat “Pesan dihapus”.",
   "chat.policy.takeBack.recallLabel": "Tarik (seperti di WeChat, Feishu, dan DingTalk)",
-  "chat.policy.takeBack.recallMeans": "Penulis dapat menarik pesan dalam batas waktu tertentu. Semua orang dapat melihat siapa yang menarik pesan. Setelah batas waktu berlalu, pesan tetap ada.",
+  "chat.policy.takeBack.recallMeans":
+    "Penulis dapat menarik pesan dalam batas waktu tertentu. Semua orang dapat melihat siapa yang menarik pesan. Setelah batas waktu berlalu, pesan tetap ada.",
   "chat.policy.takeBack.windowLabel": "Batas waktu penarikan",
   "chat.policy.takeBack.windowUnit": "Satuan batas waktu penarikan",
   "chat.policy.takeBack.unitMinutes": "menit",
@@ -1156,17 +1216,22 @@ export default {
   "chat.policy.takeBack.windowHint": "Antara 2 menit dan 7 hari (default 24 jam).",
   "chat.policy.takeBack.reeditLabel": "Izinkan penulis mengedit ulang teks yang ditarik",
   "chat.policy.takeBack.reeditMinutesLabel": "Waktu untuk mengedit ulang (menit, 1 hingga 60)",
-  "chat.policy.takeBack.note": "Pengelola ruang tetap dapat menghapus pesan apa pun kapan saja. Pesan yang ditarik tetap tunduk pada aturan retensi dan kewajiban penyimpanan hukum Anda. Perubahan berlaku mulai sekarang.",
+  "chat.policy.takeBack.note":
+    "Pengelola ruang tetap dapat menghapus pesan apa pun kapan saja. Pesan yang ditarik tetap tunduk pada aturan retensi dan kewajiban penyimpanan hukum Anda. Perubahan berlaku mulai sekarang.",
   "chat.policy.takeBack.helpSummary": "Tentang mode Hapus dan Tarik",
-  "chat.policy.takeBack.helpModes": "Mode Hapus berfungsi seperti di Google Chat. Penulis dapat menghapus pesan sendiri kapan saja dan orang lain melihat “Pesan dihapus”. Mode Tarik berfungsi seperti di WeChat, Feishu, dan DingTalk. Penulis hanya dapat menarik pesan dalam batas waktu yang ditentukan dan semua orang melihat siapa yang menariknya. Perubahan mode tidak memengaruhi pesan sebelumnya.",
-  "chat.policy.takeBack.helpDefaults": "Nilai default mengikuti praktik kerja umum. Batas 24 jam (1.440 menit) sama dengan default organisasi di Feishu. Batas minimum 2 menit dan waktu edit ulang 5 menit sama dengan WeChat. Batas maksimum adalah 7 hari (10.080 menit).",
-  "chat.policy.takeBack.helpGuide": "Lihat panduan administrator Chat untuk mengetahui tentang retensi, kewajiban penyimpanan hukum, dan penarikan pesan melalui jembatan lintas platform.",
+  "chat.policy.takeBack.helpModes":
+    "Mode Hapus berfungsi seperti di Google Chat. Penulis dapat menghapus pesan sendiri kapan saja dan orang lain melihat “Pesan dihapus”. Mode Tarik berfungsi seperti di WeChat, Feishu, dan DingTalk. Penulis hanya dapat menarik pesan dalam batas waktu yang ditentukan dan semua orang melihat siapa yang menariknya. Perubahan mode tidak memengaruhi pesan sebelumnya.",
+  "chat.policy.takeBack.helpDefaults":
+    "Nilai default mengikuti praktik kerja umum. Batas 24 jam (1.440 menit) sama dengan default organisasi di Feishu. Batas minimum 2 menit dan waktu edit ulang 5 menit sama dengan WeChat. Batas maksimum adalah 7 hari (10.080 menit).",
+  "chat.policy.takeBack.helpGuide":
+    "Lihat panduan administrator Chat untuk mengetahui tentang retensi, kewajiban penyimpanan hukum, dan penarikan pesan melalui jembatan lintas platform.",
   "chat.dropFilesHint": "Lepaskan file untuk melampirkannya",
   "chat.attachmentsQueue": "Lampiran dalam antrean",
   "chat.upload.ready": "Siap",
   "chat.upload.failed": "Gagal mengupload",
   "chat.upload.retryAttachment": "Coba upload {name} lagi",
-  "chat.upload.waitBeforeSend": "Tunggu hingga upload selesai atau hapus lampiran yang gagal diupload sebelum mengirim.",
+  "chat.upload.waitBeforeSend":
+    "Tunggu hingga upload selesai atau hapus lampiran yang gagal diupload sebelum mengirim.",
   "chat.attachment.unavailable": "Saat ini percakapan ini tidak dapat menerima lampiran tambahan.",
   "chat.media.preview": "Pratinjau {name}",
   "chat.media.edit": "Edit",
@@ -1184,7 +1249,8 @@ export default {
   "chat.media.playVideo": "Putar video {name}",
   "chat.media.closeVideo": "Tutup pemutar video",
   "chat.media.videoError": "Video ini tidak dapat diputar di browser ini.",
-  "chat.media.videoNoRange": "Sumber video ini tidak mendukung pencarian posisi pemutaran. Buka di Drive untuk menggunakan semua fitur pemutaran.",
+  "chat.media.videoNoRange":
+    "Sumber video ini tidak mendukung pencarian posisi pemutaran. Buka di Drive untuk menggunakan semua fitur pemutaran.",
   "chat.pinned": "Disematkan",
   "chat.pin": "Sematkan",
   "chat.pinConversation": "Sematkan percakapan",
@@ -1198,7 +1264,8 @@ export default {
   "chat.searchType.file": "File",
   "chat.clearHistory.action": "Hapus histori chat saya",
   "chat.clearHistory.title": "Hapus histori di {name}?",
-  "chat.clearHistory.text": "Tindakan ini hanya menghapus histori percakapan yang terlihat oleh Anda di semua perangkat Anda. Histori anggota lain tetap ada dan pesan baru akan muncul seperti biasa.",
+  "chat.clearHistory.text":
+    "Tindakan ini hanya menghapus histori percakapan yang terlihat oleh Anda di semua perangkat Anda. Histori anggota lain tetap ada dan pesan baru akan muncul seperti biasa.",
   "chat.clearHistory.confirm": "Hapus histori",
   "chat.edit.disabled": "Organisasi Anda tidak mengizinkan pengeditan pesan terkirim.",
   "chat.edit.expiredMinutes": "Pesan dapat diedit dalam waktu {count, number} menit setelah dikirim",
@@ -1213,16 +1280,19 @@ export default {
   "chat.policy.windows.editWindowMinutes": "Batas waktu edit (menit, 0 = tanpa batas, maks. 10.080)",
   "chat.policy.windows.deleteEnabled": "Izinkan penulis menghapus pesan terkirim",
   "chat.policy.windows.deleteWindowMinutes": "Batas waktu hapus (menit, 0 = tanpa batas, maks. 10.080)",
-  "chat.policy.windows.note": "Pengelola ruang dan administrator organisasi tetap dapat memoderasi pesan anggota lain tanpa batas waktu.",
+  "chat.policy.windows.note":
+    "Pengelola ruang dan administrator organisasi tetap dapat memoderasi pesan anggota lain tanpa batas waktu.",
   "chat.why.ephemeral": "Tindakan ini tidak tersedia dalam percakapan sementara berformat teks biasa.",
   "chat.why.ephemeralOff": "Organisasi Anda menonaktifkan percakapan sementara.",
   "chat.why.ephemeralEnded": "Percakapan sementara ini telah berakhir.",
   "chat.why.notEphemeral": "Hanya percakapan sementara yang dapat diakhiri untuk kedua peserta.",
-  "chat.notice.ephemeralTimer": "{by} mengatur pesan berikutnya agar menghilang {read} setelah dibaca ({unread} jika belum dibaca)",
+  "chat.notice.ephemeralTimer":
+    "{by} mengatur pesan berikutnya agar menghilang {read} setelah dibaca ({unread} jika belum dibaca)",
   "chat.notice.ephemeralEnded": "{by} mengakhiri percakapan sementara ini untuk kedua peserta",
   "chat.ephemeral.start": "Mulai chat sementara",
   "chat.ephemeral.dialogTitle": "Mulai chat sementara",
-  "chat.ephemeral.dialogLead": "Sesi pribadi dengan teks biasa yang terpisah dari pesan langsung biasa Anda. Pesan otomatis menghilang setelah dibaca atau jika dibiarkan belum dibaca.",
+  "chat.ephemeral.dialogLead":
+    "Sesi pribadi dengan teks biasa yang terpisah dari pesan langsung biasa Anda. Pesan otomatis menghilang setelah dibaca atau jika dibiarkan belum dibaca.",
   "chat.ephemeral.personLabel": "Penerima",
   "chat.ephemeral.readTimerLabel": "Hilang setelah dibaca (detik)",
   "chat.ephemeral.unreadLifetimeLabel": "Hilang jika belum dibaca (detik)",
@@ -1234,14 +1304,18 @@ export default {
   "chat.ephemeral.notificationBody": "Pesan sementara baru",
   "chat.ephemeral.bannerTimers": "Hilang {read} setelah dibaca · {unread} jika belum dibaca.",
   "chat.ephemeral.bannerEndRights": "Salah satu peserta dapat mengakhiri chat ini untuk keduanya.",
-  "chat.ephemeral.bannerLimits": "Pesan sementara tidak dapat mencegah screenshot atau pencadangan, maupun menghapus teks yang sudah disalin.",
-  "chat.ephemeral.endedBanner": "Percakapan sementara ini diakhiri untuk kedua peserta. Pesan tidak dapat dikirim lagi.",
+  "chat.ephemeral.bannerLimits":
+    "Pesan sementara tidak dapat mencegah screenshot atau pencadangan, maupun menghapus teks yang sudah disalin.",
+  "chat.ephemeral.endedBanner":
+    "Percakapan sementara ini diakhiri untuk kedua peserta. Pesan tidak dapat dikirim lagi.",
   "chat.ephemeral.timersAction": "Timer",
   "chat.ephemeral.timersTitle": "Perbarui timer pesan sementara",
-  "chat.ephemeral.timersNote": "Perubahan hanya berlaku untuk pesan berikutnya. Pesan yang sudah ada tetap mengikuti batas waktu semula.",
+  "chat.ephemeral.timersNote":
+    "Perubahan hanya berlaku untuk pesan berikutnya. Pesan yang sudah ada tetap mengikuti batas waktu semula.",
   "chat.ephemeral.endAction": "Akhiri untuk keduanya",
   "chat.ephemeral.endTitle": "Akhiri chat sementara untuk kedua peserta?",
-  "chat.ephemeral.endText": "Mengakhiri percakapan ini langsung menghentikan pengiriman pesan baru dan menghapus pesan sesi untuk kedua peserta. Pesan langsung biasa Anda dengan {name} tidak akan terpengaruh.",
+  "chat.ephemeral.endText":
+    "Mengakhiri percakapan ini langsung menghentikan pengiriman pesan baru dan menghapus pesan sesi untuk kedua peserta. Pesan langsung biasa Anda dengan {name} tidak akan terpengaruh.",
   "chat.ephemeral.countdownRead": "Hilang dalam {remaining}",
   "chat.ephemeral.countdownUnread": "Belum dibaca · tersisa {remaining}",
   "chat.ephemeral.plainTextPlaceholder": "Tulis pesan sementara berformat teks biasa untuk {name}",
@@ -1257,7 +1331,8 @@ export default {
   "chat.policy.ephemeral.minUnread": "Masa simpan minimum pesan belum dibaca (detik)",
   "chat.policy.ephemeral.defaultUnread": "Masa simpan default pesan belum dibaca (detik)",
   "chat.policy.ephemeral.maxUnread": "Masa simpan maksimum pesan belum dibaca (detik)",
-  "chat.policy.ephemeral.note": "Dinonaktifkan secara default. Percakapan sementara terpisah dari pesan langsung biasa, hanya mengizinkan teks biasa, dan selalu mengikuti kewajiban penyimpanan hukum yang aktif serta aturan retensi.",
+  "chat.policy.ephemeral.note":
+    "Dinonaktifkan secara default. Percakapan sementara terpisah dari pesan langsung biasa, hanya mengizinkan teks biasa, dan selalu mengikuti kewajiban penyimpanan hukum yang aktif serta aturan retensi.",
   "chat.useAsEvidence": "Tambahkan ke proyek…",
   "chat.removeLinkPreview": "Hapus pratinjau link",
   "chat.preview.card": "[{kind}] {title}",
@@ -1302,7 +1377,8 @@ export default {
   "chat.linkPreview.card": "Pratinjau link: {title}",
   "chat.linkPreview.remove": "Hapus pratinjau link",
   "chat.settings.outsideLinkPreviews": "Tampilkan pratinjau link eksternal yang saya kirim",
-  "chat.settings.outsideLinkPreviewsHint": "Tampilkan kartu pratinjau untuk link https eksternal yang Anda kirim. Jika dinonaktifkan, hanya link yang ditampilkan.",
+  "chat.settings.outsideLinkPreviewsHint":
+    "Tampilkan kartu pratinjau untuk link https eksternal yang Anda kirim. Jika dinonaktifkan, hanya link yang ditampilkan.",
   "chat.style.title": "Gaya pesan",
   "chat.style.help": "Tampilan pesan bagi Anda, di browser dan di aplikasi desktop.",
   "chat.style.preset": "Gaya",
@@ -1335,7 +1411,8 @@ export default {
   "chat.style.compactHint": "Nama hanya di grup. Waktu saat Anda menunjuk pesan.",
   "chat.style.locked": "Organisasi Anda menetapkan gaya pesan.",
   "chat.style.kept": "Gaya Anda disimpan dan kembali saat Anda dapat memilih lagi.",
-  "chat.style.from": "{level, select, person {Gaya Anda sendiri.} group {Ditetapkan untuk grup Anda.} department {Ditetapkan oleh departemen Anda.} organization {Ditetapkan oleh organisasi Anda.} deployment {Ditetapkan untuk ruang kerja ini.} other {Mengikuti antarmuka ruang kerja.}}",
+  "chat.style.from":
+    "{level, select, person {Gaya Anda sendiri.} group {Ditetapkan untuk grup Anda.} department {Ditetapkan oleh departemen Anda.} organization {Ditetapkan oleh organisasi Anda.} deployment {Ditetapkan untuk ruang kerja ini.} other {Mengikuti antarmuka ruang kerja.}}",
   "chat.style.reset": "Gunakan gaya default",
   "chat.style.preview": "Pratinjau percakapan grup",
   "chat.style.sampleName": "Maya Lin",
@@ -1351,7 +1428,8 @@ export default {
   "chat.style.admin.personal": "Izinkan orang memilih gaya sendiri",
   "chat.style.admin.personalHint": "Jika nonaktif, semua orang yang tercakup melihat gaya di atas.",
   "chat.style.admin.personalDefault": "Aktif kecuali Anda menonaktifkannya.",
-  "chat.style.admin.from": "{level, select, here {Ditetapkan di sini.} group {Diwarisi dari grup.} department {Diwarisi dari departemen di atasnya.} organization {Diwarisi dari organisasi.} deployment {Ditetapkan untuk ruang kerja ini.} other {Mengikuti antarmuka ruang kerja.}}",
+  "chat.style.admin.from":
+    "{level, select, here {Ditetapkan di sini.} group {Diwarisi dari grup.} department {Diwarisi dari departemen di atasnya.} organization {Diwarisi dari organisasi.} deployment {Ditetapkan untuk ruang kerja ini.} other {Mengikuti antarmuka ruang kerja.}}",
   "chat.style.admin.inherit": "Warisi",
   "chat.style.admin.inheritStyle": "Warisi gaya pesan",
   "chat.style.admin.inheritPersonal": "Warisi izin memilih gaya sendiri",
@@ -1361,7 +1439,8 @@ export default {
   "chat.policy.linkPreviews.withGuests": "Izinkan pratinjau link eksternal dalam percakapan dengan tamu",
   "chat.policy.linkPreviews.cacheMinutes": "Masa simpan cache pratinjau (menit, 0 untuk menonaktifkan)",
   "chat.policy.linkPreviews.blockedDomains": "Domain yang diblokir untuk pratinjau link",
-  "chat.policy.linkPreviews.allowedDomains": "Domain yang diizinkan untuk pratinjau link (kosongkan untuk mengizinkan semua yang tidak diblokir)",
+  "chat.policy.linkPreviews.allowedDomains":
+    "Domain yang diizinkan untuk pratinjau link (kosongkan untuk mengizinkan semua yang tidak diblokir)",
   "chat.policy.linkPreviews.domainsHint": "example.com, docs.partner.org",
   "chat.deleteMessage": "Hapus",
   "chat.linkCopied": "Link disalin",
@@ -1501,7 +1580,8 @@ export default {
   "chat.secretary.shareNote": "Berbagi langsung berlaku. Balasan tetap ada di draf hingga Anda mengirimnya.",
   "chat.post.restricted": "Akses ke {count, number} referensi dibatasi",
   "chat.secretary.invalidPost": "Sekretaris Anda tidak dapat membuat kartu. Ajukan permintaan lagi.",
-  "chat.widget.messages.description": "Apa yang ditulis orang kepada Anda, satu gelembung untuk tiap orang, dengan balasan langsung di tempatnya.",
+  "chat.widget.messages.description":
+    "Apa yang ditulis orang kepada Anda, satu gelembung untuk tiap orang, dengan balasan langsung di tempatnya.",
   "chat.widget.messages.label": "Chat",
-  "chat.shared.commenter": "Dapat berkomentar"
+  "chat.shared.commenter": "Dapat berkomentar",
 };

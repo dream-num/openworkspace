@@ -88,7 +88,8 @@ export default {
   "calendar.agent.hostDisabled": "主持人已關閉這場會議的代理程式代為出席功能。",
   "calendar.agent.saved": "已儲存。您的代理程式會代為出席，並只向您傳送私人筆記。",
   "calendar.agent.saveUpdate": "儲存發言內容",
-  "calendar.agent.updateHint": "代理程式只會在獲准發言時朗讀這段內容，不會投票或代您做出承諾。會後只會向您傳送私人筆記。",
+  "calendar.agent.updateHint":
+    "代理程式只會在獲准發言時朗讀這段內容，不會投票或代您做出承諾。會後只會向您傳送私人筆記。",
   "calendar.agent.updateLabel": "預備發言內容（選填）",
   "calendar.agent.updatePlaceholder": "簡短寫下進度，讓代理程式在獲邀發言時朗讀…",
   "calendar.ai.findSlots": "尋找最佳時段",
@@ -157,7 +158,8 @@ export default {
   "calendar.booking.unavailable": "這個預約連結無法使用。",
   "calendar.booking.verification": "驗證：{prompt}",
   "calendar.booking.verificationLoading": "正在載入驗證問題…",
-  "calendar.booking.verifiedOnly": "只有已驗證電子郵件地址的預約收件人才能在此開啟預約。您也可以使用確認信中的訪客專屬連結。",
+  "calendar.booking.verifiedOnly":
+    "只有已驗證電子郵件地址的預約收件人才能在此開啟預約。您也可以使用確認信中的訪客專屬連結。",
   "calendar.booking.videoHint": "Open Meet · 參加會議的資訊將透過電子郵件寄送",
   "calendar.booking.yearEmpty": "未來一年沒有可預約時段",
   "calendar.busy": "忙碌",
@@ -199,10 +201,12 @@ export default {
   "calendar.coex.admin.enabled": "已啟用",
   "calendar.coex.admin.endpointOptionalPlaceholder": "自訂 API 基礎 URL（選填）",
   "calendar.coex.admin.endpointUrl": "端點 URL",
-  "calendar.coex.admin.privacyBoundary": "只快取調整通知時機和排程所需的最少忙碌時段資料，絕不擷取外部活動標題、逐字稿或聊天記錄。",
+  "calendar.coex.admin.privacyBoundary":
+    "只快取調整通知時機和排程所需的最少忙碌時段資料，絕不擷取外部活動標題、逐字稿或聊天記錄。",
   "calendar.coex.admin.providerKind": "服務供應商",
   "calendar.coex.admin.secretSealed": "密鑰已加密",
-  "calendar.coex.admin.subtitle": "連結 Google Calendar、Microsoft 365 或 CalDAV，以便調整通知時機、雙向查詢空閒與忙碌時段，並可選擇寫回活動。",
+  "calendar.coex.admin.subtitle":
+    "連結 Google Calendar、Microsoft 365 或 CalDAV，以便調整通知時機、雙向查詢空閒與忙碌時段，並可選擇寫回活動。",
   "calendar.coex.admin.title": "日曆服務供應商",
   "calendar.coex.admin.toggleEnabledFor": "啟用「{name}」",
   "calendar.coex.admin.toggleOrgWriteFor": "允許寫回「{name}」",
@@ -226,7 +230,8 @@ export default {
   "calendar.coex.meetingsRefreshed": "已重新整理會議和空閒時段",
   "calendar.coex.newAccessToken": "新的 Google 存取權杖",
   "calendar.coex.noAccounts": "尚未連結任何外部日曆。",
-  "calendar.coex.noOrgProviders": "你的機構尚未啟用外部日曆供應商。管理員可以在「管理 › 應用程式 › 日曆」連結 Google Calendar、Microsoft 365 或 CalDAV。",
+  "calendar.coex.noOrgProviders":
+    "你的機構尚未啟用外部日曆供應商。管理員可以在「管理 › 應用程式 › 日曆」連結 Google Calendar、Microsoft 365 或 CalDAV。",
   "calendar.coex.notSupported": "不支援",
   "calendar.coex.oauth.active": "已啟用自動續期",
   "calendar.coex.oauth.changed": "請檢查連線設定，並選取原本的 Google 帳戶。",
@@ -241,7 +246,8 @@ export default {
   "calendar.coex.orgWriteOffHint": "機構目前已關閉寫回功能。管理員啟用前，活動只會保留在 Open Workspace。",
   "calendar.coex.password": "應用程式密碼",
   "calendar.coex.pendingMeetings": "仍有 {count, number} 場會議待處理。請查看通知以瞭解詳情。",
-  "calendar.coex.privacyNote": "預設只會儲存忙碌時段。如要在工作區的私人日曆中儲存活動詳細資料，請另外開啟會議雙向同步功能。",
+  "calendar.coex.privacyNote":
+    "預設只會儲存忙碌時段。如要在工作區的私人日曆中儲存活動詳細資料，請另外開啟會議雙向同步功能。",
   "calendar.coex.privateMeetings": "與工作區的私人日曆雙向同步會議詳細資料、邀請對象和回覆",
   "calendar.coex.provider.caldav": "CalDAV",
   "calendar.coex.provider.google": "Google Calendar",
@@ -481,7 +487,8 @@ export default {
   "calendar.project.unpin": "移回活動列",
   "calendar.range.duration": "{hours, number} 小時 {minutes, number} 分鐘",
   "calendar.reminder.custom": "自訂時間",
-  "calendar.reminder.lead": "{minutes, select, 0 {開始時} 60 {提前 1 小時} 1440 {提前 1 天} 10080 {提前 1 週} other {提前 {minutes, number} 分鐘}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {開始時} 60 {提前 1 小時} 1440 {提前 1 天} 10080 {提前 1 週} other {提前 {minutes, number} 分鐘}}",
   "calendar.reminder.minutes": "每次活動開始前幾分鐘",
   "calendar.reminder.off": "不提醒",
   "calendar.reminder.save": "儲存我的提醒",
@@ -498,7 +505,8 @@ export default {
   "calendar.repeat.yearly": "每年",
   "calendar.repeatInterval": "每隔",
   "calendar.repeats": "重複規則",
-  "calendar.repeatUnit": "{count, plural, other {{unit, select, DAILY {天} WEEKLY {週} MONTHLY {個月} YEARLY {年} HOURLY {小時} other {分鐘}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, other {{unit, select, DAILY {天} WEEKLY {週} MONTHLY {個月} YEARLY {年} HOURLY {小時} other {分鐘}}}}",
   "calendar.resource.addPrompt": "新增會議室或設備",
   "calendar.resource.busyTag": "忙碌",
   "calendar.resource.capacity": "可容納 {count} 人",
@@ -909,5 +917,5 @@ export default {
   "calendar.workloc.thisDay": "僅限當天",
   "calendar.workloc.title": "工作地點",
   "calendar.workloc.weekdays": "重複日期",
-  "calendar.workloc.weeklyRepeat": "每週排程"
+  "calendar.workloc.weeklyRepeat": "每週排程",
 };

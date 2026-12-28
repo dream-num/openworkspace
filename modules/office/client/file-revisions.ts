@@ -1,7 +1,7 @@
-import { lazy } from "react";
 import type { FileRevisions } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type { FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
+import { lazy } from "react";
 import type { OfficeKind } from "./kinds";
 
 const Comparison = lazy(() => import("./comparison/Revisions"));
@@ -10,10 +10,19 @@ export function fileRevisions(kind: OfficeKind): FileRevisions {
   return {
     async current(fileId, signal) {
       const result = await callCapability<{ fileId: string; kind: string; nativeRevision?: number }>(
-        "office.version.current", { id: fileId }, { signal },
+        "office.version.current",
+        { id: fileId },
+        { signal },
       );
       const revision = result.nativeRevision;
-      if (result.fileId !== fileId || result.kind !== kind || !revision || !Number.isSafeInteger(revision) || revision < 1) return;
+      if (
+        result.fileId !== fileId ||
+        result.kind !== kind ||
+        !revision ||
+        !Number.isSafeInteger(revision) ||
+        revision < 1
+      )
+        return;
       return revision;
     },
     async history(fileId, signal) {

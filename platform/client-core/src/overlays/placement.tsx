@@ -1,4 +1,5 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext } from "react";
+import type { ReactNode } from "react";
 
 export interface PopoverPlacementOptions {
   side?: "top" | "bottom" | "left" | "right";
@@ -15,5 +16,7 @@ export function usePopoverPlacement(): PopoverPlacementOptions {
 
 /** Provides default popover placement for triggers rendered inside a shell region such as a vertical rail footer. */
 export function PopoverPlacement({ side, align, offset, children }: PopoverPlacementOptions & { children: ReactNode }) {
-  return <PopoverPlacementContext.Provider value={{ side, align, offset }}>{children}</PopoverPlacementContext.Provider>;
+  return (
+    <PopoverPlacementContext.Provider value={{ side, align, offset }}>{children}</PopoverPlacementContext.Provider>
+  );
 }

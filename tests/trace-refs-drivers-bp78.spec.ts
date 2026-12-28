@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { outsideRecordAnchorHref } from "../modules/automation/client/knowledge-navigation";
 import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
 
@@ -63,10 +64,12 @@ test("BP78: Unified Trace Timeline (traceparent + stage badges + outside driver 
 
   // Tie the trace to an ordinary flow owned by Ada. Only the administrator records global timings.
   const correlationId = `corr-bp78-e2e-${stamp}`;
-  const flow = await call<{ id: string }>(ada, "automation.flow.create", { definition: {
-    document: { dsl: "1.0.0", namespace: "default", name: "erp-purchase", version: "1.0.0", title: "ERP purchase" },
-    do: [],
-  } });
+  const flow = await call<{ id: string }>(ada, "automation.flow.create", {
+    definition: {
+      document: { dsl: "1.0.0", namespace: "default", name: "erp-purchase", version: "1.0.0", title: "ERP purchase" },
+      do: [],
+    },
+  });
   const declared = await call<{ id: string }>(ada, "automation.driver.declare", {
     targetKind: "flow",
     targetId: flow.id,
@@ -74,7 +77,11 @@ test("BP78: Unified Trace Timeline (traceparent + stage badges + outside driver 
     driverSystemName: "SAP ERP",
     connectionId: crmConnId,
     startHandover: { kind: "webhook", name: "erp.purchase.requested" },
-    endHandover: { kind: "cloudevent", name: "erp.purchase.handoverCompleted", eventType: "automation.driver.handoverCompleted" },
+    endHandover: {
+      kind: "cloudevent",
+      name: "erp.purchase.handoverCompleted",
+      eventType: "automation.driver.handoverCompleted",
+    },
   });
 
   const reported = await call<{ reported: boolean; traceparent: string }>(ada, "automation.driver.reportHandover", {
@@ -167,10 +174,20 @@ test("BP78: Unified Trace Timeline (traceparent + stage badges + outside driver 
   await expect(detail).toBeVisible();
   await expect(detail).toHaveAttribute("data-anchor-focused", "true");
   await expect(detail.getByTestId("outside-record-anchor-banner")).toHaveAttribute("data-anchor-focused", "true");
-  await expect(detail.getByTestId("outside-record-highlighted-field")).toHaveAttribute("data-anchor-field", "discount_pct");
-  await expect(detail.getByTestId("outside-record-status-as-of")).toContainText("Proposal Approved — status as of 2026-12-09T09:30:00.000Z, from Acme CRM");
-  await expect(detail.getByTestId("outside-record-no-copy-note")).toContainText("never a copy of remote record payloads");
-  await expect(detail.getByTestId("outside-record-external-link")).toHaveAttribute("href", `https://crm.example.com/opportunities/${recordId}`);
+  await expect(detail.getByTestId("outside-record-highlighted-field")).toHaveAttribute(
+    "data-anchor-field",
+    "discount_pct",
+  );
+  await expect(detail.getByTestId("outside-record-status-as-of")).toContainText(
+    "Proposal Approved — status as of 2026-12-09T09:30:00.000Z, from Acme CRM",
+  );
+  await expect(detail.getByTestId("outside-record-no-copy-note")).toContainText(
+    "never a copy of remote record payloads",
+  );
+  await expect(detail.getByTestId("outside-record-external-link")).toHaveAttribute(
+    "href",
+    `https://crm.example.com/opportunities/${recordId}`,
+  );
 
   // Update observed status manually (100% model-free)
   await detail.locator("input").fill("Closed Won in CRM");

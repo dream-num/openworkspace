@@ -4,8 +4,11 @@ import { registerMessages } from "@open-workspace/client-core/i18n";
 import { FileImage } from "@open-workspace/client-core/ui/icons";
 import { ImageMiniature } from "./ImageMiniature";
 
-registerMessages("images", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "images",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 /**
  * Images: the image editor of the media module. An image file is made from an uploaded picture, which stays as it
@@ -22,19 +25,24 @@ export const media: AppManifest = {
   // Pictures open from Drive. Keep the file editor and existing links without a separate app tile.
   launcher: false,
   Page: FileAppHome,
-  kinds: [{
-    // Written into every image file; the contract names it IMAGE_KIND. Spelled out here so the first script stays small.
-    id: "image",
-    label: "Image", plural: "Images", title: "Untitled image",
-    color: "#d93025", icon: FileImage,
-    frame: "sheet",
-    Miniature: ImageMiniature,
-    // An image file starts from a picture, never from nothing.
-    creatable: false,
-    // The same list as IMPORTS in ./editor, which loads only when a file opens, and TIFF and HEIC, which the server converts or refuses.
-    converts: ["png", "jpg", "jpeg", "webp", "bmp", "avif", "svg", "tif", "tiff", "heic", "heif"],
-    fromUpload: async (upload, name) => (await import("./make")).fromUpload(upload, name),
-    picture: async (file) => (await import("./picture")).picture(file),
-    editor: async () => (await import("./editor")).editor,
-  }],
+  kinds: [
+    {
+      // Written into every image file; the contract names it IMAGE_KIND. Spelled out here so the first script stays small.
+      id: "image",
+      label: "Image",
+      plural: "Images",
+      title: "Untitled image",
+      color: "#d93025",
+      icon: FileImage,
+      frame: "sheet",
+      Miniature: ImageMiniature,
+      // An image file starts from a picture, never from nothing.
+      creatable: false,
+      // The same list as IMPORTS in ./editor, which loads only when a file opens, and TIFF and HEIC, which the server converts or refuses.
+      converts: ["png", "jpg", "jpeg", "webp", "bmp", "avif", "svg", "tif", "tiff", "heic", "heif"],
+      fromUpload: async (upload, name) => (await import("./make")).fromUpload(upload, name),
+      picture: async (file) => (await import("./picture")).picture(file),
+      editor: async () => (await import("./editor")).editor,
+    },
+  ],
 };

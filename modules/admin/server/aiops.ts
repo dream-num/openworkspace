@@ -1,10 +1,5 @@
-import { displayCheck, displayPrediction } from "./patrol-text.ts";
-import english from "./messages.ts";
-import chinese from "./messages.zh-CN.ts";
-import { productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
-import { texts, type Text } from "./texts.ts";
 import { randomUUID } from "node:crypto";
-import type { FastifyInstance } from "fastify";
+import { privilegeCoversSettingKey } from "@open-workspace/core/admin-roles";
 import {
   ADMIN_EMERGENCY_STOP_RESOURCE,
   ADMIN_INCIDENT_RESOURCE,
@@ -15,39 +10,38 @@ import {
   EMERGENCY_STOP_ROUTE,
   RUNBOOK_REVISION_FAILURE_RATIO,
   RUNBOOK_REVISION_MIN_FAILURES,
-  type CorrelateSignalsResult,
-  type EmergencyStopState,
-  type Incident,
-  type IncidentActionRecord,
-  type IncidentDiagnosisResult,
-  type IncidentEvidenceItem,
-  type IncidentRemediationResult,
-  type IncidentSeverity,
-  type IncidentSignalInput,
-  type IncidentState,
-  type IncidentTimelineEntry,
-  type OpsRunbookSkillId,
-  type PatrolCheckResult,
-  type PatrolPrediction,
-  type PatrolRun,
-  type RemediationStepProposal,
-  type RunbookEffectivenessStat,
-  type SettingExplanation,
-  type SettingExplanationLayer,
 } from "@open-workspace/core/aiops";
-import { privilegeCoversSettingKey } from "@open-workspace/core/admin-roles";
+import type {
+  CorrelateSignalsResult,
+  EmergencyStopState,
+  Incident,
+  IncidentActionRecord,
+  IncidentDiagnosisResult,
+  IncidentEvidenceItem,
+  IncidentRemediationResult,
+  IncidentSeverity,
+  IncidentSignalInput,
+  IncidentState,
+  IncidentTimelineEntry,
+  PatrolCheckResult,
+  PatrolPrediction,
+  PatrolRun,
+  RemediationStepProposal,
+  RunbookEffectivenessStat,
+  SettingExplanation,
+  SettingExplanationLayer,
+} from "@open-workspace/core/aiops";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ConfigLayer, ConfigValue } from "@open-workspace/core/configuration";
-import { formatters } from "@open-workspace/intl/format";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { administers } from "@open-workspace/core/organization";
-import {
-  grantedAdminPrivilege,
-  isUnrestrictedOrgAdmin,
-  type AdminPrivilegeService,
-} from "@open-workspace/server-core/admin-roles";
+import { formatters } from "@open-workspace/intl/format";
+import { grantedAdminPrivilege, isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import { agentCall } from "@open-workspace/server-core/agents";
 import type {
   AiopsAutomationHealthPort,
   AiopsBackupStatusPort,
@@ -56,19 +50,30 @@ import type {
   AiopsSignalIngestionPort,
   EmergencyStopPort,
 } from "@open-workspace/server-core/aiops";
-import { noteAudit, recordedFirst, Unrecorded, type AuditRepository } from "@open-workspace/server-core/audit";
-import { agentCall } from "@open-workspace/server-core/agents";
-import { askedInPerson, verifiedConfirmationOf, type Capability, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { fingerprintOf } from "@open-workspace/server-core/idempotency";
-import { placesOf, type ConfigContext, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { noteAudit, recordedFirst, Unrecorded } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
+import { askedInPerson, verifiedConfirmationOf } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigContext, ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
+import { fingerprintOf } from "@open-workspace/server-core/idempotency";
+import { productLocalization } from "@open-workspace/server-core/localization";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { isModelConfigured, type ModelService } from "@open-workspace/server-core/models";
+import { isModelConfigured } from "@open-workspace/server-core/models";
+import type { ModelService } from "@open-workspace/server-core/models";
+import type { ServerContext } from "@open-workspace/server-core/module";
 import type { MonitoringHealthProvider, MonitoringHealthSnapshot } from "@open-workspace/server-core/monitoring";
 import type { Notifications } from "@open-workspace/server-core/notifications";
-import type { ServerContext } from "@open-workspace/server-core/module";
 import type { Tasks } from "@open-workspace/server-core/tasks";
+import type { FastifyInstance } from "fastify";
 import { classifySignal, higherSeverity, runbookRegistry } from "./aiops-runbooks.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
+import { displayCheck, displayPrediction } from "./patrol-text.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * Part O AIOps Service (BP63):
@@ -174,8 +179,22 @@ export function aiopsService(options: AiopsServiceOptions): {
   serve(app: FastifyInstance, allow: ServerContext["allow"]): void;
 } {
   const {
-    repository, adminPrivileges, configuration, events, notifications, memberships, monitoring, audit,
-    capabilities: capabilitiesProvider, tasks, backupStatus, automationHealth, modelsHealth, models, testing, postVerifyProbe,
+    repository,
+    adminPrivileges,
+    configuration,
+    events,
+    notifications,
+    memberships,
+    monitoring,
+    audit,
+    capabilities: capabilitiesProvider,
+    tasks,
+    backupStatus,
+    automationHealth,
+    modelsHealth,
+    models,
+    testing,
+    postVerifyProbe,
   } = options;
   const now = options.now ?? Date.now;
 
@@ -183,7 +202,10 @@ export function aiopsService(options: AiopsServiceOptions): {
   async function readers(context: ExecutionContext, recipients: string[]) {
     const groups = new Map<string, { t: Text; recipients: string[] }>();
     for (const user of recipients) {
-      const localization = await options.localization?.resolve({ workspace: context.workspace, user }).catch(() => undefined) ?? context.localization ?? productLocalization;
+      const localization =
+        (await options.localization?.resolve({ workspace: context.workspace, user }).catch(() => undefined)) ??
+        context.localization ??
+        productLocalization;
       const key = JSON.stringify(localization);
       let group = groups.get(key);
       if (!group) {
@@ -196,7 +218,7 @@ export function aiopsService(options: AiopsServiceOptions): {
   }
 
   // Register localized notification templates for incident & patrol routing (K3 + O.6).
-  notifications?.catalog("admin", { "en-US": english, "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`));
+  notifications?.catalog("admin", { "en-US": english, "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));
 
   function requireRepo(): AiopsRepository {
     if (!repository) {
@@ -241,9 +263,7 @@ export function aiopsService(options: AiopsServiceOptions): {
       const orgHolders = result.holders.filter((h) => h.scopeKind === "organization");
       const holderIds = [...new Set(orgHolders.map((h) => h.userId))];
       // Prefer a specialist holder assigned via direct/group role when present, else first holder.
-      const specialist = orgHolders.find((h) =>
-        h.via.some((v) => v.source === "direct" || v.source === "group"),
-      );
+      const specialist = orgHolders.find((h) => h.via.some((v) => v.source === "direct" || v.source === "group"));
       const ownerUserId = specialist?.userId ?? holderIds[0];
       return { privilege: effectivePrivilege, holderIds, ownerUserId };
     } catch {
@@ -277,7 +297,7 @@ export function aiopsService(options: AiopsServiceOptions): {
   }
 
   async function assertCanAccessIncident(context: ExecutionContext, incident: Incident): Promise<void> {
-    if (!await canAccessIncident(context, incident)) {
+    if (!(await canAccessIncident(context, incident))) {
       throw new WorkspaceError(
         "forbidden",
         `Accessing this ${incident.component} incident requires the "${incident.requiredPrivilege}" administrative privilege.`,
@@ -346,7 +366,7 @@ export function aiopsService(options: AiopsServiceOptions): {
     const windowMs = Math.max(1, windowMinutes) * 60_000;
     const sinceMs = at - windowMs;
     const systemBypass = options?.systemBypass === true;
-    const unrestricted = systemBypass || await isCallerUnrestricted(context);
+    const unrestricted = systemBypass || (await isCallerUnrestricted(context));
     const orgPrivs = unrestricted ? undefined : await callerOrgWidePrivileges(context);
 
     for (const signal of signals) {
@@ -358,7 +378,11 @@ export function aiopsService(options: AiopsServiceOptions): {
             "Only unrestricted organization administrators may specify requiredPrivilege or correlationKey overrides.",
           );
         }
-        if (signal.requiredPrivilege !== undefined && adminPrivileges && !adminPrivileges.privilege(signal.requiredPrivilege)) {
+        if (
+          signal.requiredPrivilege !== undefined &&
+          adminPrivileges &&
+          !adminPrivileges.privilege(signal.requiredPrivilege)
+        ) {
           throw new WorkspaceError("invalid_input", `Unknown administrative privilege "${signal.requiredPrivilege}".`);
         }
       }
@@ -367,9 +391,14 @@ export function aiopsService(options: AiopsServiceOptions): {
     const batchHasMailSignal = signals.some((s) => {
       const k = s.kind.trim().toLowerCase();
       const c = (s.component ?? "").trim().toLowerCase();
-      return k.startsWith("mail.") || c.includes("mail") || /\b(mail|bounce|dkim|spf|dmarc|smtp)\b/i.test(`${s.title} ${s.summary ?? ""}`);
+      return (
+        k.startsWith("mail.") ||
+        c.includes("mail") ||
+        /\b(mail|bounce|dkim|spf|dmarc|smtp)\b/i.test(`${s.title} ${s.summary ?? ""}`)
+      );
     });
-    const canPeekMail = unrestricted || Boolean(orgPrivs?.has("mail.policy.manage") || orgPrivs?.has("outbound.mail.manage"));
+    const canPeekMail =
+      unrestricted || Boolean(orgPrivs?.has("mail.policy.manage") || orgPrivs?.has("outbound.mail.manage"));
     const activeMailIncident = canPeekMail
       ? Boolean(await repo.findCorrelatableIncident(context.workspace, "mail.delivery", sinceMs))
       : false;
@@ -394,7 +423,11 @@ export function aiopsService(options: AiopsServiceOptions): {
         );
       }
       for (const cls of classifications) {
-        const sigRoute = await resolvePrivilegeRouting(context.workspace, cls.requiredPrivilege, cls.fallbackPrivileges);
+        const sigRoute = await resolvePrivilegeRouting(
+          context.workspace,
+          cls.requiredPrivilege,
+          cls.fallbackPrivileges,
+        );
         if (!orgPrivs?.has(sigRoute.privilege)) {
           throw new WorkspaceError(
             "forbidden",
@@ -422,24 +455,28 @@ export function aiopsService(options: AiopsServiceOptions): {
       batchSeverity = higherSeverity(batchSeverity, sigSev);
     }
 
-    const stewardUserIds = [...new Set(
-      signals.flatMap((s) => {
-        const list = s.details?.stewardUserIds;
-        return Array.isArray(list) ? list.filter((id): id is string => typeof id === "string" && id.trim().length > 0) : [];
-      }),
-    )];
+    const stewardUserIds = [
+      ...new Set(
+        signals.flatMap((s) => {
+          const list = s.details?.stewardUserIds;
+          return Array.isArray(list)
+            ? list.filter((id): id is string => typeof id === "string" && id.trim().length > 0)
+            : [];
+        }),
+      ),
+    ];
     const routedIds = [...new Set([...routing.holderIds, ...stewardUserIds])];
     const effectiveOwner = routing.ownerUserId ?? stewardUserIds[0];
 
     const t = await texts(context);
-    const generatedTitle: GeneratedTitle | undefined = signals.length === 1
-      ? options?.generatedTitle
-      : unified.component === "mail.delivery"
-        ? { kind: "mail", params: { count: signals.length } }
-        : { kind: "multiple", params: { component: unified.component, count: signals.length } };
-    const incidentTitle = (t: Text) => generatedTitle
-      ? t(incidentTitles[generatedTitle.kind], generatedTitle.params)
-      : first.title.trim();
+    const generatedTitle: GeneratedTitle | undefined =
+      signals.length === 1
+        ? options?.generatedTitle
+        : unified.component === "mail.delivery"
+          ? { kind: "mail", params: { count: signals.length } }
+          : { kind: "multiple", params: { component: unified.component, count: signals.length } };
+    const incidentTitle = (t: Text) =>
+      generatedTitle ? t(incidentTitles[generatedTitle.kind], generatedTitle.params) : first.title.trim();
     const result = await repo.atomically(async (store) => {
       const existing = await store.findCorrelatableIncident(context.workspace, unified.correlationKey, sinceMs);
       if (existing) {
@@ -457,17 +494,22 @@ export function aiopsService(options: AiopsServiceOptions): {
             addedCount++;
           }
         }
-        const mergedAlerts = [...new Set([
-          ...existing.linkedAlertIds,
-          ...signals.map((s) => s.alertId).filter((id): id is string => Boolean(id)),
-        ])];
+        const mergedAlerts = [
+          ...new Set([
+            ...existing.linkedAlertIds,
+            ...signals.map((s) => s.alertId).filter((id): id is string => Boolean(id)),
+          ]),
+        ];
         const nextSeverity = higherSeverity(existing.severity, batchSeverity);
         const timelineEntry: IncidentTimelineEntry = {
           id: randomUUID(),
           at,
           kind: "correlated",
           actorId: context.actor.id,
-          summary: t("admin.incidentText.correlated", { count: addedCount || signals.length, titles: signals.map((s) => s.title).join("; ") }),
+          summary: t("admin.incidentText.correlated", {
+            count: addedCount || signals.length,
+            titles: signals.map((s) => s.title).join("; "),
+          }),
           detail: { signalKinds: signals.map((s) => s.kind), addedCount },
         };
         const mergedRouted = [...new Set([...(existing.routedUserIds ?? []), ...routedIds])];
@@ -482,15 +524,20 @@ export function aiopsService(options: AiopsServiceOptions): {
           updatedAt: at,
         };
         const saved = await store.saveIncident(updated);
-        await events?.publish(context, aiopsEvents.changed.type, {
-          id: saved.id,
-          change: "correlated",
-          state: saved.state,
-          severity: saved.severity,
-          ...(saved.ownerUserId ? { ownerUserId: saved.ownerUserId } : {}),
-          actorId: context.actor.id,
-          summary: timelineEntry.summary,
-        }, { subject: saved.id });
+        await events?.publish(
+          context,
+          aiopsEvents.changed.type,
+          {
+            id: saved.id,
+            change: "correlated",
+            state: saved.state,
+            severity: saved.severity,
+            ...(saved.ownerUserId ? { ownerUserId: saved.ownerUserId } : {}),
+            actorId: context.actor.id,
+            summary: timelineEntry.summary,
+          },
+          { subject: saved.id },
+        );
         return { incident: saved, created: false, correlatedCount: mergedEvidence.length };
       }
 
@@ -501,7 +548,10 @@ export function aiopsService(options: AiopsServiceOptions): {
         kind: "opened",
         actorId: context.actor.id,
         summary: t(stewardUserIds.length ? "admin.incidentText.stewards" : "admin.incidentText.opened", {
-          severity: batchSeverity.toUpperCase(), count: signals.length, privilege: routing.privilege, stewards: stewardUserIds.length,
+          severity: batchSeverity.toUpperCase(),
+          count: signals.length,
+          privilege: routing.privilege,
+          stewards: stewardUserIds.length,
         }),
         detail: {
           signalKinds: signals.map((s) => s.kind),
@@ -530,17 +580,22 @@ export function aiopsService(options: AiopsServiceOptions): {
         updatedAt: at,
       };
       const saved = await store.saveIncident(createdIncident);
-      await events?.publish(context, aiopsEvents.opened.type, {
-        id: saved.id,
-        title: saved.title,
-        severity: saved.severity,
-        component: saved.component,
-        requiredPrivilege: saved.requiredPrivilege,
-        ...(saved.ownerUserId ? { ownerUserId: saved.ownerUserId } : {}),
-        runbookSkill: saved.runbookSkill,
-        correlationKey: saved.correlationKey,
-        signalCount: saved.evidence.length,
-      }, { subject: saved.id });
+      await events?.publish(
+        context,
+        aiopsEvents.opened.type,
+        {
+          id: saved.id,
+          title: saved.title,
+          severity: saved.severity,
+          component: saved.component,
+          requiredPrivilege: saved.requiredPrivilege,
+          ...(saved.ownerUserId ? { ownerUserId: saved.ownerUserId } : {}),
+          runbookSkill: saved.runbookSkill,
+          correlationKey: saved.correlationKey,
+          signalCount: saved.evidence.length,
+        },
+        { subject: saved.id },
+      );
       return { incident: saved, created: true, correlatedCount: saved.evidence.length };
     });
 
@@ -549,7 +604,8 @@ export function aiopsService(options: AiopsServiceOptions): {
     if (result.created && routedIds.length > 0 && notifications) {
       const incidentLink = `/#/admin/p/console.alerts?incident=${encodeURIComponent(result.incident.id)}`;
       for (const { t, recipients } of await readers(context, routedIds)) {
-        const firstPlanStep = runbookRegistry[result.incident.runbookSkill]?.diagnose(t, result.incident).proposedPlan[0];
+        const firstPlanStep = runbookRegistry[result.incident.runbookSkill]?.diagnose(t, result.incident)
+          .proposedPlan[0];
         const incidentActions = [
           {
             id: "diagnose",
@@ -559,15 +615,19 @@ export function aiopsService(options: AiopsServiceOptions): {
             fingerprint: `incident:${result.incident.id}:diagnose`,
             style: "outlined" as const,
           },
-          ...(firstPlanStep ? [{
-            id: "remediate",
-            label: firstPlanStep.title,
-            capability: aiopsCapabilities.incidentRemediate.id,
-            input: { id: result.incident.id, stepId: firstPlanStep.stepId, confirmed: true },
-            fingerprint: `incident:${result.incident.id}:remediate:${firstPlanStep.stepId}`,
-            primary: true,
-            style: "primary" as const,
-          }] : []),
+          ...(firstPlanStep
+            ? [
+                {
+                  id: "remediate",
+                  label: firstPlanStep.title,
+                  capability: aiopsCapabilities.incidentRemediate.id,
+                  input: { id: result.incident.id, stepId: firstPlanStep.stepId, confirmed: true },
+                  fingerprint: `incident:${result.incident.id}:remediate:${firstPlanStep.stepId}`,
+                  primary: true,
+                  style: "primary" as const,
+                },
+              ]
+            : []),
           {
             id: "resolve",
             label: t("admin.incidentText.resolve"),
@@ -577,48 +637,58 @@ export function aiopsService(options: AiopsServiceOptions): {
             style: "outlined" as const,
           },
         ];
-        const delivered = await notifications.notify(context, {
-          recipients,
-          includeActor: true,
-          app: "admin",
-          category: "alert",
-          key: `admin.incident.opened:${result.incident.id}`,
-          link: incidentLink,
-          resource: { type: ADMIN_INCIDENT_RESOURCE, id: result.incident.id },
-          urgency: result.incident.severity === "p0" ? "high" : "normal",
-          title: {
-            id: "admin.notify.incident.opened",
-            params: { severity: result.incident.severity.toUpperCase(), title: options?.notificationTitle?.(t) ?? incidentTitle(t) },
-          },
-          body: {
-            id: "admin.notify.incident.openedBody",
-            params: { component: result.incident.component, privilege: result.incident.requiredPrivilege },
-          },
-          attention: {
-            kind: "admin.incident",
-            level: result.incident.severity === "p0" ? "P0" : result.incident.severity === "p1" ? "P1" : "P2",
-            levelReason: t("admin.incidentText.reason", { severity: result.incident.severity.toUpperCase(), component: result.incident.component }),
-            decision: true,
-            requiresDetailReview: true,
-            requiredPrivilege: result.incident.requiredPrivilege,
-            actions: incidentActions,
-            facts: {
-              kind: "request",
-              capability: firstPlanStep?.capability ?? aiopsCapabilities.incidentRemediate.id,
-              summaryLines: [
-                t("admin.incidentText.component", { component: result.incident.component }),
-                t("admin.incidentText.runbook", { skill: result.incident.runbookSkill }),
-                t("admin.incidentText.privilege", { privilege: result.incident.requiredPrivilege }),
-                t("admin.incidentText.count", { count: result.incident.evidence.length }),
+        const delivered = await notifications
+          .notify(context, {
+            recipients,
+            includeActor: true,
+            app: "admin",
+            category: "alert",
+            key: `admin.incident.opened:${result.incident.id}`,
+            link: incidentLink,
+            resource: { type: ADMIN_INCIDENT_RESOURCE, id: result.incident.id },
+            urgency: result.incident.severity === "p0" ? "high" : "normal",
+            title: {
+              id: "admin.notify.incident.opened",
+              params: {
+                severity: result.incident.severity.toUpperCase(),
+                title: options?.notificationTitle?.(t) ?? incidentTitle(t),
+              },
+            },
+            body: {
+              id: "admin.notify.incident.openedBody",
+              params: { component: result.incident.component, privilege: result.incident.requiredPrivilege },
+            },
+            attention: {
+              kind: "admin.incident",
+              level: result.incident.severity === "p0" ? "P0" : result.incident.severity === "p1" ? "P1" : "P2",
+              levelReason: t("admin.incidentText.reason", {
+                severity: result.incident.severity.toUpperCase(),
+                component: result.incident.component,
+              }),
+              decision: true,
+              requiresDetailReview: true,
+              requiredPrivilege: result.incident.requiredPrivilege,
+              actions: incidentActions,
+              facts: {
+                kind: "request",
+                capability: firstPlanStep?.capability ?? aiopsCapabilities.incidentRemediate.id,
+                summaryLines: [
+                  t("admin.incidentText.component", { component: result.incident.component }),
+                  t("admin.incidentText.runbook", { skill: result.incident.runbookSkill }),
+                  t("admin.incidentText.privilege", { privilege: result.incident.requiredPrivilege }),
+                  t("admin.incidentText.count", { count: result.incident.evidence.length }),
+                ],
+              },
+              secondLevelLinks: [
+                {
+                  kind: "other",
+                  label: t("admin.incidentText.open"),
+                  href: incidentLink,
+                },
               ],
             },
-            secondLevelLinks: [{
-              kind: "other",
-              label: t("admin.incidentText.open"),
-              href: incidentLink,
-            }],
-          },
-        }).catch(() => ({ told: [] as string[] }));
+          })
+          .catch(() => ({ told: [] as string[] }));
         notifiedUserIds.push(...delivered.told);
       }
     }
@@ -664,41 +734,60 @@ export function aiopsService(options: AiopsServiceOptions): {
           const securityTitle = (t: Text) => {
             const count = data.eventCount ?? 1;
             switch (data.kind) {
-              case "brute_force_signin": return t("admin.alertText.signin", { count });
-              case "saml_sso_failure": return t("admin.alertText.saml");
-              case "untrusted_domain_sharing_refused": return t("admin.alertText.refused");
-              case "mass_download": return t("admin.alertText.downloads", { count });
-              case "data_export_requested": return t("admin.alertText.export");
-              case "admin_privilege_granted": return t("admin.alertText.grant");
-              default: return data.title!;
+              case "brute_force_signin":
+                return t("admin.alertText.signin", { count });
+              case "saml_sso_failure":
+                return t("admin.alertText.saml");
+              case "untrusted_domain_sharing_refused":
+                return t("admin.alertText.refused");
+              case "mass_download":
+                return t("admin.alertText.downloads", { count });
+              case "data_export_requested":
+                return t("admin.alertText.export");
+              case "admin_privilege_granted":
+                return t("admin.alertText.grant");
+              default:
+                return data.title!;
             }
           };
-          await ingestAndCorrelateSignals(ctx, [{
-            kind: `security.${data.kind ?? "alert"}`,
-            component: "identity.signin",
-            // The stored alert can carry details (such as the granted role) missing from the event fields.
-            title: data.title,
-            summary: t("admin.incidentText.security", { kind: securityTitle(t), count: data.eventCount ?? 1 }),
-            severity,
-            alertId: data.id,
-            source: "alert_center",
-            occurredAt,
-          }], undefined, { systemBypass: true, notificationTitle: securityTitle });
+          await ingestAndCorrelateSignals(
+            ctx,
+            [
+              {
+                kind: `security.${data.kind ?? "alert"}`,
+                component: "identity.signin",
+                // The stored alert can carry details (such as the granted role) missing from the event fields.
+                title: data.title,
+                summary: t("admin.incidentText.security", { kind: securityTitle(t), count: data.eventCount ?? 1 }),
+                severity,
+                alertId: data.id,
+                source: "alert_center",
+                occurredAt,
+              },
+            ],
+            undefined,
+            { systemBypass: true, notificationTitle: securityTitle },
+          );
           return;
         }
         if (event.type === "models.provider.degraded") {
           const data = (event.data ?? {}) as { useId?: string; reason?: string; degradedTo?: string };
           const useId = data.useId ?? "unknown";
-          await ingestGenerated(ctx, t, {
-            kind: "models.provider_degraded",
-            component: "models",
-            title: { kind: "provider", params: { use: useId } },
-            summary: data.reason || t("admin.incidentText.fallback", { use: useId }),
-            severity: "p1",
-            source: "models",
-            details: { useId, ...(data.degradedTo ? { degradedTo: data.degradedTo } : {}) },
-            occurredAt,
-          }, true);
+          await ingestGenerated(
+            ctx,
+            t,
+            {
+              kind: "models.provider_degraded",
+              component: "models",
+              title: { kind: "provider", params: { use: useId } },
+              summary: data.reason || t("admin.incidentText.fallback", { use: useId }),
+              severity: "p1",
+              source: "models",
+              details: { useId, ...(data.degradedTo ? { degradedTo: data.degradedTo } : {}) },
+              occurredAt,
+            },
+            true,
+          );
           return;
         }
         if (event.type === "workspace.task.failed") {
@@ -710,40 +799,50 @@ export function aiopsService(options: AiopsServiceOptions): {
           };
           if (!data.id) return;
           const label = data.capability || data.kind || "background_task";
-          await ingestGenerated(ctx, t, {
-            kind: "queue.task_failed",
-            component: "queues",
-            title: { kind: "task", params: { label } },
-            summary: data.error?.message || t("admin.incidentText.retries", { id: data.id, label }),
-            severity: "p1",
-            source: "queues",
-            details: {
-              taskId: data.id,
-              ...(data.kind ? { kind: data.kind } : {}),
-              ...(data.capability ? { capability: data.capability } : {}),
-              ...(data.error?.code ? { errorCode: data.error.code } : {}),
+          await ingestGenerated(
+            ctx,
+            t,
+            {
+              kind: "queue.task_failed",
+              component: "queues",
+              title: { kind: "task", params: { label } },
+              summary: data.error?.message || t("admin.incidentText.retries", { id: data.id, label }),
+              severity: "p1",
+              source: "queues",
+              details: {
+                taskId: data.id,
+                ...(data.kind ? { kind: data.kind } : {}),
+                ...(data.capability ? { capability: data.capability } : {}),
+                ...(data.error?.code ? { errorCode: data.error.code } : {}),
+              },
+              occurredAt,
             },
-            occurredAt,
-          }, true);
+            true,
+          );
           return;
         }
         if (event.type === "automation.flow.failing") {
           const data = (event.data ?? {}) as { id?: string; run?: string; code?: string; message?: string };
           if (!data.id) return;
-          await ingestGenerated(ctx, t, {
-            kind: "flow.failing",
-            component: "data.sync",
-            title: { kind: "flow", params: { id: data.id } },
-            summary: data.message || t("admin.incidentText.failure", { id: data.id, code: data.code ?? "error" }),
-            severity: "p1",
-            source: "automation",
-            details: {
-              flowId: data.id,
-              ...(data.run ? { runId: data.run } : {}),
-              ...(data.code ? { code: data.code } : {}),
+          await ingestGenerated(
+            ctx,
+            t,
+            {
+              kind: "flow.failing",
+              component: "data.sync",
+              title: { kind: "flow", params: { id: data.id } },
+              summary: data.message || t("admin.incidentText.failure", { id: data.id, code: data.code ?? "error" }),
+              severity: "p1",
+              source: "automation",
+              details: {
+                flowId: data.id,
+                ...(data.run ? { runId: data.run } : {}),
+                ...(data.code ? { code: data.code } : {}),
+              },
+              occurredAt,
             },
-            occurredAt,
-          }, true);
+            true,
+          );
           return;
         }
         if (event.type === "automation.datasync.schemadrift") {
@@ -755,32 +854,41 @@ export function aiopsService(options: AiopsServiceOptions): {
             added?: string[];
           };
           if (!data.flowId) return;
-          await ingestGenerated(ctx, t, {
-            kind: "data_sync.schema_drift",
-            component: "data.sync",
-            title: { kind: "drift", params: { id: data.flowId } },
-            summary: t("admin.incidentText.paused", { id: data.flowId, missing: data.missing?.length ?? 0, added: data.added?.length ?? 0 }),
-            severity: "p1",
-            source: "automation",
-            details: {
-              flowId: data.flowId,
-              ...(data.stepKey ? { stepKey: data.stepKey } : {}),
-              ...(data.runId ? { runId: data.runId } : {}),
+          await ingestGenerated(
+            ctx,
+            t,
+            {
+              kind: "data_sync.schema_drift",
+              component: "data.sync",
+              title: { kind: "drift", params: { id: data.flowId } },
+              summary: t("admin.incidentText.paused", {
+                id: data.flowId,
+                missing: data.missing?.length ?? 0,
+                added: data.added?.length ?? 0,
+              }),
+              severity: "p1",
+              source: "automation",
+              details: {
+                flowId: data.flowId,
+                ...(data.stepKey ? { stepKey: data.stepKey } : {}),
+                ...(data.runId ? { runId: data.runId } : {}),
+              },
+              occurredAt,
             },
-            occurredAt,
-          }, true);
+            true,
+          );
         }
       },
     });
   }
 
-  const make = <Input,>(
+  const make = <Input>(
     definition: CapabilityDefinition,
     run: (input: Input, context: ExecutionContext) => unknown,
     extra?: Pick<Capability, "alwaysRequireConfirmation">,
   ): Capability => ({
     definition,
-    ...(extra ?? {}),
+    ...extra,
     run: run as Capability["run"],
   });
 
@@ -819,21 +927,30 @@ export function aiopsService(options: AiopsServiceOptions): {
         status: "paused_emergency_stop",
       };
       const saved = await repo.savePatrolRun(pausedRun);
-      noteAudit(context, { service: "admin", resource: { workspace: context.workspace, type: ADMIN_PATROL_RESOURCE, id: saved.id } });
+      noteAudit(context, {
+        service: "admin",
+        resource: { workspace: context.workspace, type: ADMIN_PATROL_RESOURCE, id: saved.id },
+      });
       return saved;
     }
 
     const [snapshot, liveBackup, liveAutomation, liveModels] = await Promise.all([
       monitoring ? monitoring.snapshot().catch(() => undefined) : Promise.resolve(undefined),
-      input.backupAgeHours === undefined && backupStatus ? backupStatus.latestBackup().catch(() => undefined) : Promise.resolve(undefined),
-      (input.failedFlows === undefined || input.syncErrors === undefined)
-        ? automationHealth?.()?.summary(context.workspace, ranAt - DAY_MS).catch(() => undefined) ?? Promise.resolve(undefined)
+      input.backupAgeHours === undefined && backupStatus
+        ? backupStatus.latestBackup().catch(() => undefined)
+        : Promise.resolve(undefined),
+      input.failedFlows === undefined || input.syncErrors === undefined
+        ? (automationHealth?.()
+            ?.summary(context.workspace, ranAt - DAY_MS)
+            .catch(() => undefined) ?? Promise.resolve(undefined))
         : Promise.resolve(undefined),
       input.budgetUsageRatio === undefined
-        ? modelsHealth?.()?.health(context.workspace, ranAt).catch(() => undefined) ?? Promise.resolve(undefined)
+        ? (modelsHealth?.()
+            ?.health(context.workspace, ranAt)
+            .catch(() => undefined) ?? Promise.resolve(undefined))
         : Promise.resolve(undefined),
     ]);
-    const unrestricted = systemBypass || await isCallerUnrestricted(context);
+    const unrestricted = systemBypass || (await isCallerUnrestricted(context));
     const orgPrivs = unrestricted ? undefined : await callerOrgWidePrivileges(context);
     const canDomain = (priv: string) => unrestricted || Boolean(orgPrivs?.has(priv));
     const checks: PatrolCheckResult[] = [];
@@ -841,19 +958,35 @@ export function aiopsService(options: AiopsServiceOptions): {
     const patrolSignals: { signal: GeneratedSignal; requiredPrivilege: string }[] = [];
 
     // Resolve privilege routing per patrol domain up front so synthetic overrides can be authorized strictly.
-    const backupRoute = await resolvePrivilegeRouting(context.workspace, "admin.retention.manage", ["admin.security.manage"]);
-    const certRoute = await resolvePrivilegeRouting(context.workspace, "admin.security.manage", ["identity.transport.read"]);
-    const storageRoute = await resolvePrivilegeRouting(context.workspace, "admin.storage.manage", ["admin.settings.manage"]);
+    const backupRoute = await resolvePrivilegeRouting(context.workspace, "admin.retention.manage", [
+      "admin.security.manage",
+    ]);
+    const certRoute = await resolvePrivilegeRouting(context.workspace, "admin.security.manage", [
+      "identity.transport.read",
+    ]);
+    const storageRoute = await resolvePrivilegeRouting(context.workspace, "admin.storage.manage", [
+      "admin.settings.manage",
+    ]);
     const queueRoute = await resolvePrivilegeRouting(context.workspace, "admin.tasks.manage", ["admin.events.read"]);
-    const syncRoute = await resolvePrivilegeRouting(context.workspace, "automation.connections.manage", ["automation.flows.manage", "admin.tasks.manage"]);
-    const modelRoute = await resolvePrivilegeRouting(context.workspace, "models.connections.manage", ["models.budget.manage", "admin.settings.manage"]);
+    const syncRoute = await resolvePrivilegeRouting(context.workspace, "automation.connections.manage", [
+      "automation.flows.manage",
+      "admin.tasks.manage",
+    ]);
+    const modelRoute = await resolvePrivilegeRouting(context.workspace, "models.connections.manage", [
+      "models.budget.manage",
+      "admin.settings.manage",
+    ]);
 
     if (!unrestricted) {
       const overrideChecks: [boolean, string, string][] = [
         [input.backupAgeHours !== undefined, backupRoute.privilege, "backupAgeHours"],
         [input.certificateDaysRemaining !== undefined, certRoute.privilege, "certificateDaysRemaining"],
         [input.diskSamples !== undefined, storageRoute.privilege, "diskSamples"],
-        [input.failedFlows !== undefined || input.syncErrors !== undefined, syncRoute.privilege, "failedFlows/syncErrors"],
+        [
+          input.failedFlows !== undefined || input.syncErrors !== undefined,
+          syncRoute.privilege,
+          "failedFlows/syncErrors",
+        ],
         [input.budgetUsageRatio !== undefined, modelRoute.privilege, "budgetUsageRatio"],
       ];
       for (const [supplied, neededPriv, field] of overrideChecks) {
@@ -879,31 +1012,29 @@ export function aiopsService(options: AiopsServiceOptions): {
             ? "warning"
             : "ok";
     if (canDomain(backupRoute.privilege)) {
-      checks.push(displayCheck(t, {
-        id: "patrol.backups",
-        area: "backups",
-        status: backupCheckStatus,
-        requiredPrivilege: backupRoute.privilege,
-        runbookSkill: "ops-backups",
-        routedUserIds: backupRoute.holderIds,
-        detail: {
-          ...(backupAge !== undefined ? { backupAgeHours: backupAge } : { verifiedBackupFound: false }),
-          held: backupHeld,
-          source: input.backupAgeHours !== undefined ? "override" : (liveBackup?.source ?? "none"),
-        },
-      }));
+      checks.push(
+        displayCheck(t, {
+          id: "patrol.backups",
+          area: "backups",
+          status: backupCheckStatus,
+          requiredPrivilege: backupRoute.privilege,
+          runbookSkill: "ops-backups",
+          routedUserIds: backupRoute.holderIds,
+          detail: {
+            ...(backupAge !== undefined ? { backupAgeHours: backupAge } : { verifiedBackupFound: false }),
+            held: backupHeld,
+            source: input.backupAgeHours !== undefined ? "override" : (liveBackup?.source ?? "none"),
+          },
+        }),
+      );
       if (backupHeld || (backupAge !== undefined && backupAge > 24)) {
         patrolSignals.push({
           requiredPrivilege: backupRoute.privilege,
           signal: {
             kind: "backup.stale",
             component: "backups",
-            title: backupHeld
-              ? { kind: "restore" }
-              : { kind: "overdue", params: { hours: backupAge! } },
-            summary: backupHeld
-              ? t("admin.patrol.verify")
-              : t("admin.patrol.age", { hours: backupAge! }),
+            title: backupHeld ? { kind: "restore" } : { kind: "overdue", params: { hours: backupAge! } },
+            summary: backupHeld ? t("admin.patrol.verify") : t("admin.patrol.age", { hours: backupAge! }),
             severity: backupCheckStatus === "critical" ? "p0" : "p1",
             source: "patrol",
           },
@@ -916,23 +1047,19 @@ export function aiopsService(options: AiopsServiceOptions): {
       ? Math.min(...snapshot.tls.certificates.map((c) => c.expiresInSeconds / 86_400))
       : undefined;
     const certDays = input.certificateDaysRemaining ?? snapshotMinCertDays;
-    const certStatus = certDays === undefined
-      ? "ok"
-      : certDays <= 3
-        ? "critical"
-        : certDays <= 14
-          ? "warning"
-          : "ok";
+    const certStatus = certDays === undefined ? "ok" : certDays <= 3 ? "critical" : certDays <= 14 ? "warning" : "ok";
     if (canDomain(certRoute.privilege)) {
-      checks.push(displayCheck(t, {
-        id: "patrol.certificates",
-        area: "certificates",
-        status: certStatus,
-        requiredPrivilege: certRoute.privilege,
-        runbookSkill: "ops-certificates",
-        routedUserIds: certRoute.holderIds,
-        detail: certDays !== undefined ? { daysRemaining: Math.round(certDays) } : { monitoredCertificates: 0 },
-      }));
+      checks.push(
+        displayCheck(t, {
+          id: "patrol.certificates",
+          area: "certificates",
+          status: certStatus,
+          requiredPrivilege: certRoute.privilege,
+          runbookSkill: "ops-certificates",
+          routedUserIds: certRoute.holderIds,
+          detail: certDays !== undefined ? { daysRemaining: Math.round(certDays) } : { monitoredCertificates: 0 },
+        }),
+      );
       if (certDays !== undefined && certStatus !== "ok") {
         const days = Math.max(0, Math.min(MAX_PROJECTION_DAYS, Math.round(certDays)));
         const projectedAt = new Date(ranAt + days * DAY_MS).toISOString();
@@ -1016,30 +1143,35 @@ export function aiopsService(options: AiopsServiceOptions): {
       }
     }
     const diskRatio = latestDisk?.usageRatio ?? 0;
-    const diskStatus = diskRatio >= 0.95 || (diskDaysRemaining !== undefined && diskDaysRemaining <= 7)
-      ? "critical"
-      : diskRatio >= 0.8 || (diskDaysRemaining !== undefined && diskDaysRemaining <= 30)
-        ? "warning"
-        : "ok";
+    const diskStatus =
+      diskRatio >= 0.95 || (diskDaysRemaining !== undefined && diskDaysRemaining <= 7)
+        ? "critical"
+        : diskRatio >= 0.8 || (diskDaysRemaining !== undefined && diskDaysRemaining <= 30)
+          ? "warning"
+          : "ok";
     if (canDomain(storageRoute.privilege)) {
-      checks.push(displayCheck(t, {
-        id: "patrol.disk",
-        area: "disk",
-        status: diskStatus,
-        requiredPrivilege: storageRoute.privilege,
-        runbookSkill: "ops-disk-and-storage",
-        routedUserIds: storageRoute.holderIds,
-        detail: {
-          usageRatio: Number(diskRatio.toFixed(4)),
-          ...(latestDisk ? {
-            usedBytes: latestDisk.usedBytes,
-            totalBytes: latestDisk.totalBytes,
-            availableBytes: latestDisk.availableBytes,
-          } : {}),
-          ...(diskDaysRemaining !== undefined ? { daysRemaining: diskDaysRemaining } : {}),
-          ...(diskProjectedAt !== undefined ? { projectedAt: diskProjectedAt } : {}),
-        },
-      }));
+      checks.push(
+        displayCheck(t, {
+          id: "patrol.disk",
+          area: "disk",
+          status: diskStatus,
+          requiredPrivilege: storageRoute.privilege,
+          runbookSkill: "ops-disk-and-storage",
+          routedUserIds: storageRoute.holderIds,
+          detail: {
+            usageRatio: Number(diskRatio.toFixed(4)),
+            ...(latestDisk
+              ? {
+                  usedBytes: latestDisk.usedBytes,
+                  totalBytes: latestDisk.totalBytes,
+                  availableBytes: latestDisk.availableBytes,
+                }
+              : {}),
+            ...(diskDaysRemaining !== undefined ? { daysRemaining: diskDaysRemaining } : {}),
+            ...(diskProjectedAt !== undefined ? { projectedAt: diskProjectedAt } : {}),
+          },
+        }),
+      );
       if (diskDaysRemaining !== undefined && diskProjectedAt && diskDaysRemaining <= 60) {
         const predSeverity: IncidentSeverity = diskDaysRemaining <= 7 ? "p0" : diskDaysRemaining <= 30 ? "p1" : "p2";
         const predSummary = t("admin.patrol.full", { days: diskDaysRemaining, date: Date.parse(diskProjectedAt) });
@@ -1074,17 +1206,20 @@ export function aiopsService(options: AiopsServiceOptions): {
     // 4. Queue depth & outbox lag
     const failedTasks = snapshot?.queues.totalFailed ?? 0;
     const queuedTasks = snapshot?.queues.totalQueued ?? 0;
-    const queueStatus = failedTasks >= 10 || queuedTasks >= 500 ? "critical" : failedTasks > 0 || queuedTasks >= 100 ? "warning" : "ok";
+    const queueStatus =
+      failedTasks >= 10 || queuedTasks >= 500 ? "critical" : failedTasks > 0 || queuedTasks >= 100 ? "warning" : "ok";
     if (canDomain(queueRoute.privilege)) {
-      checks.push(displayCheck(t, {
-        id: "patrol.queues",
-        area: "queues",
-        status: queueStatus,
-        requiredPrivilege: queueRoute.privilege,
-        runbookSkill: "ops-queues-and-workers",
-        routedUserIds: queueRoute.holderIds,
-        detail: { queuedTasks, failedTasks },
-      }));
+      checks.push(
+        displayCheck(t, {
+          id: "patrol.queues",
+          area: "queues",
+          status: queueStatus,
+          requiredPrivilege: queueRoute.privilege,
+          runbookSkill: "ops-queues-and-workers",
+          routedUserIds: queueRoute.holderIds,
+          detail: { queuedTasks, failedTasks },
+        }),
+      );
       if (queueStatus !== "ok") {
         patrolSignals.push({
           requiredPrivilege: queueRoute.privilege,
@@ -1105,24 +1240,28 @@ export function aiopsService(options: AiopsServiceOptions): {
     const flowStatus = failedFlows >= 10 ? "critical" : failedFlows > 0 ? "warning" : "ok";
     const syncStatus = syncErrors >= 5 ? "critical" : syncErrors > 0 ? "warning" : "ok";
     if (canDomain(syncRoute.privilege)) {
-      checks.push(displayCheck(t, {
-        id: "patrol.flows",
-        area: "flows",
-        status: flowStatus,
-        requiredPrivilege: syncRoute.privilege,
-        runbookSkill: "ops-data-sync",
-        routedUserIds: syncRoute.holderIds,
-        detail: { failedFlows },
-      }));
-      checks.push(displayCheck(t, {
-        id: "patrol.data_sync",
-        area: "data_sync",
-        status: syncStatus,
-        requiredPrivilege: syncRoute.privilege,
-        runbookSkill: "ops-data-sync",
-        routedUserIds: syncRoute.holderIds,
-        detail: { syncErrors },
-      }));
+      checks.push(
+        displayCheck(t, {
+          id: "patrol.flows",
+          area: "flows",
+          status: flowStatus,
+          requiredPrivilege: syncRoute.privilege,
+          runbookSkill: "ops-data-sync",
+          routedUserIds: syncRoute.holderIds,
+          detail: { failedFlows },
+        }),
+      );
+      checks.push(
+        displayCheck(t, {
+          id: "patrol.data_sync",
+          area: "data_sync",
+          status: syncStatus,
+          requiredPrivilege: syncRoute.privilege,
+          runbookSkill: "ops-data-sync",
+          routedUserIds: syncRoute.holderIds,
+          detail: { syncErrors },
+        }),
+      );
       if (failedFlows > 0 || syncErrors > 0) {
         patrolSignals.push({
           requiredPrivilege: syncRoute.privilege,
@@ -1140,31 +1279,37 @@ export function aiopsService(options: AiopsServiceOptions): {
     // 7. Model spend vs budgets (real models health port — never hardcoded 0.25!)
     const budgetRatio = input.budgetUsageRatio ?? liveModels?.usageRatio;
     const degradedProviders = liveModels?.degradedProviders ?? 0;
-    const modelStatus = (budgetRatio !== undefined && budgetRatio >= 1.0)
-      ? "critical"
-      : (budgetRatio !== undefined && budgetRatio >= 0.85) || degradedProviders > 0
-        ? "warning"
-        : "ok";
+    const modelStatus =
+      budgetRatio !== undefined && budgetRatio >= 1.0
+        ? "critical"
+        : (budgetRatio !== undefined && budgetRatio >= 0.85) || degradedProviders > 0
+          ? "warning"
+          : "ok";
     if (canDomain(modelRoute.privilege)) {
-      checks.push(displayCheck(t, {
-        id: "patrol.models_budget",
-        area: "models",
-        status: modelStatus,
-        requiredPrivilege: modelRoute.privilege,
-        runbookSkill: "ops-model-providers",
-        routedUserIds: modelRoute.holderIds,
-        detail: {
-          ...(budgetRatio !== undefined ? { budgetUsageRatio: budgetRatio } : { budgetConfigured: false }),
-          ...(liveModels ? {
-            spentMicros: liveModels.spentMicros,
-            ...(liveModels.limitMicros !== undefined ? { limitMicros: liveModels.limitMicros } : {}),
-            degradedProviders,
-            totalConnections: liveModels.totalConnections,
-          } : {}),
-        },
-      }));
+      checks.push(
+        displayCheck(t, {
+          id: "patrol.models_budget",
+          area: "models",
+          status: modelStatus,
+          requiredPrivilege: modelRoute.privilege,
+          runbookSkill: "ops-model-providers",
+          routedUserIds: modelRoute.holderIds,
+          detail: {
+            ...(budgetRatio !== undefined ? { budgetUsageRatio: budgetRatio } : { budgetConfigured: false }),
+            ...(liveModels
+              ? {
+                  spentMicros: liveModels.spentMicros,
+                  ...(liveModels.limitMicros !== undefined ? { limitMicros: liveModels.limitMicros } : {}),
+                  degradedProviders,
+                  totalConnections: liveModels.totalConnections,
+                }
+              : {}),
+          },
+        }),
+      );
       if (budgetRatio !== undefined && budgetRatio >= 0.85) {
-        const daysLeft = budgetRatio >= 1 ? 0 : Math.max(1, Math.min(MAX_PROJECTION_DAYS, Math.round((1 - budgetRatio) * 30)));
+        const daysLeft =
+          budgetRatio >= 1 ? 0 : Math.max(1, Math.min(MAX_PROJECTION_DAYS, Math.round((1 - budgetRatio) * 30)));
         const projectedAt = new Date(ranAt + daysLeft * DAY_MS).toISOString();
         predictions.push({
           id: randomUUID(),
@@ -1208,45 +1353,53 @@ export function aiopsService(options: AiopsServiceOptions): {
       for (const pred of predictions) {
         if (!pred.projectedAt || pred.routedUserIds.length === 0) continue;
         for (const { t, recipients } of await readers(context, pred.routedUserIds)) {
-          await notifications.notify(context, {
-            recipients,
-            includeActor: true,
-            app: "admin",
-            category: "alert",
-            key: `admin.patrol.prediction:${context.workspace}:${pred.kind}:${dayKey}`,
-            link: "/#/admin/p/console.alerts",
-            resource: { type: ADMIN_PATROL_RESOURCE, id: pred.id },
-            urgency: pred.severity === "p0" ? "high" : "normal",
-            title: {
-              id: `admin.notify.patrol.${pred.kind}`,
-              params: { severity: pred.severity.toUpperCase(), days: pred.daysRemaining },
-            },
-            body: {
-              id: `admin.notify.patrol.${pred.kind}.body`,
-              params: { days: pred.daysRemaining, date: { instant: pred.projectedAt, style: "date" }, percent: Math.round((budgetRatio ?? 0) * 100) },
-            },
-            attention: {
-              kind: "admin.patrol.prediction",
-              level: pred.severity === "p0" ? "P0" : pred.severity === "p1" ? "P1" : "P2",
-              levelReason: t(`admin.incidentText.predicted.${pred.kind}`, { date: Date.parse(pred.projectedAt) }),
-              decision: false,
-              requiredPrivilege: pred.requiredPrivilege,
-              facts: {
-                kind: "request",
-                summaryLines: [
-                  t("admin.incidentText.date", { date: Date.parse(pred.projectedAt) }),
-                  t("admin.incidentText.days", { days: pred.daysRemaining }),
-                  t("admin.incidentText.runbook", { skill: pred.runbookSkill }),
-                  t("admin.incidentText.privilege", { privilege: pred.requiredPrivilege }),
+          await notifications
+            .notify(context, {
+              recipients,
+              includeActor: true,
+              app: "admin",
+              category: "alert",
+              key: `admin.patrol.prediction:${context.workspace}:${pred.kind}:${dayKey}`,
+              link: "/#/admin/p/console.alerts",
+              resource: { type: ADMIN_PATROL_RESOURCE, id: pred.id },
+              urgency: pred.severity === "p0" ? "high" : "normal",
+              title: {
+                id: `admin.notify.patrol.${pred.kind}`,
+                params: { severity: pred.severity.toUpperCase(), days: pred.daysRemaining },
+              },
+              body: {
+                id: `admin.notify.patrol.${pred.kind}.body`,
+                params: {
+                  days: pred.daysRemaining,
+                  date: { instant: pred.projectedAt, style: "date" },
+                  percent: Math.round((budgetRatio ?? 0) * 100),
+                },
+              },
+              attention: {
+                kind: "admin.patrol.prediction",
+                level: pred.severity === "p0" ? "P0" : pred.severity === "p1" ? "P1" : "P2",
+                levelReason: t(`admin.incidentText.predicted.${pred.kind}`, { date: Date.parse(pred.projectedAt) }),
+                decision: false,
+                requiredPrivilege: pred.requiredPrivilege,
+                facts: {
+                  kind: "request",
+                  summaryLines: [
+                    t("admin.incidentText.date", { date: Date.parse(pred.projectedAt) }),
+                    t("admin.incidentText.days", { days: pred.daysRemaining }),
+                    t("admin.incidentText.runbook", { skill: pred.runbookSkill }),
+                    t("admin.incidentText.privilege", { privilege: pred.requiredPrivilege }),
+                  ],
+                },
+                secondLevelLinks: [
+                  {
+                    kind: "other",
+                    label: t("admin.incidentText.predictions"),
+                    href: "/#/admin/p/console.alerts",
+                  },
                 ],
               },
-              secondLevelLinks: [{
-                kind: "other",
-                label: t("admin.incidentText.predictions"),
-                href: "/#/admin/p/console.alerts",
-              }],
-            },
-          }).catch(() => undefined);
+            })
+            .catch(() => undefined);
         }
       }
     }
@@ -1271,7 +1424,10 @@ export function aiopsService(options: AiopsServiceOptions): {
       status: incidentsOpened > 0 ? "incidents_opened" : hasWarnings ? "warnings" : "ok",
     };
     const saved = await repo.savePatrolRun(run);
-    noteAudit(context, { service: "admin", resource: { workspace: context.workspace, type: ADMIN_PATROL_RESOURCE, id: saved.id } });
+    noteAudit(context, {
+      service: "admin",
+      resource: { workspace: context.workspace, type: ADMIN_PATROL_RESOURCE, id: saved.id },
+    });
     return saved;
   }
 
@@ -1307,66 +1463,76 @@ export function aiopsService(options: AiopsServiceOptions): {
   }
 
   const capabilities: Capability[] = [
-    make<{ state?: IncidentState; severity?: IncidentSeverity; component?: string; ownerUserId?: string; limit?: number }>(
-      aiopsCapabilities.incidentList,
-      async (input, context) => {
-        await requireAnyAdminStanding(context);
-        const repo = requireRepo();
-        const t = await texts(context);
-        if (await isCallerUnrestricted(context)) {
-          const incidents = await repo.listIncidents(context.workspace, input);
-          return incidents.map(incident => displayIncident(t, incident));
-        }
-        const standing = adminPrivileges ? await adminPrivileges.myStanding(context) : undefined;
-        const orgWidePrivileges = standing?.orgWidePrivileges ?? [];
-        if (orgWidePrivileges.length === 0) return [];
-        const incidents = await repo.listIncidents(context.workspace, { ...input, requiredPrivileges: orgWidePrivileges });
-        return incidents.map(incident => displayIncident(t, incident));
-      },
-    ),
+    make<{
+      state?: IncidentState;
+      severity?: IncidentSeverity;
+      component?: string;
+      ownerUserId?: string;
+      limit?: number;
+    }>(aiopsCapabilities.incidentList, async (input, context) => {
+      await requireAnyAdminStanding(context);
+      const repo = requireRepo();
+      const t = await texts(context);
+      if (await isCallerUnrestricted(context)) {
+        const incidents = await repo.listIncidents(context.workspace, input);
+        return incidents.map((incident) => displayIncident(t, incident));
+      }
+      const standing = adminPrivileges ? await adminPrivileges.myStanding(context) : undefined;
+      const orgWidePrivileges = standing?.orgWidePrivileges ?? [];
+      if (orgWidePrivileges.length === 0) return [];
+      const incidents = await repo.listIncidents(context.workspace, {
+        ...input,
+        requiredPrivileges: orgWidePrivileges,
+      });
+      return incidents.map((incident) => displayIncident(t, incident));
+    }),
 
-    make<{ id: string }>(
-      aiopsCapabilities.incidentGet,
-      async ({ id }, context) => {
-        await requireAnyAdminStanding(context);
-        const repo = requireRepo();
-        const incident = await repo.getIncident(context.workspace, id);
-        if (!incident) throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
-        await assertCanAccessIncident(context, incident);
-        const runbookStats = await repo.getRunbookStat(context.workspace, incident.runbookSkill);
-        return { incident: displayIncident(await texts(context), incident), ...(runbookStats ? { runbookStats } : {}) };
-      },
-    ),
+    make<{ id: string }>(aiopsCapabilities.incidentGet, async ({ id }, context) => {
+      await requireAnyAdminStanding(context);
+      const repo = requireRepo();
+      const incident = await repo.getIncident(context.workspace, id);
+      if (!incident)
+        throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
+      await assertCanAccessIncident(context, incident);
+      const runbookStats = await repo.getRunbookStat(context.workspace, incident.runbookSkill);
+      return { incident: displayIncident(await texts(context), incident), ...(runbookStats ? { runbookStats } : {}) };
+    }),
 
-    make<{ id: string; note?: string }>(
-      aiopsCapabilities.incidentAcknowledge,
-      async ({ id, note }, context) => {
-        const repo = requireRepo();
-        const existing = await repo.getIncident(context.workspace, id);
-        if (!existing) throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
-        await assertCanAccessIncident(context, existing);
-        const at = now();
-        const updated = await repo.atomically(async (store) => {
-          const current = await store.getIncident(context.workspace, id);
-          if (!current) throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
-          const nextState: IncidentState = current.state === "open" ? "investigating" : current.state;
-          const summary = note?.trim()
-            ? `Acknowledged by ${context.actor.name}: ${note.trim()}`
-            : `Acknowledged by ${context.actor.name}.`;
-          const saved = await store.saveIncident({
-            ...current,
-            state: nextState,
-            ownerUserId: current.ownerUserId ?? context.actor.id,
-            timeline: [...current.timeline, {
+    make<{ id: string; note?: string }>(aiopsCapabilities.incidentAcknowledge, async ({ id, note }, context) => {
+      const repo = requireRepo();
+      const existing = await repo.getIncident(context.workspace, id);
+      if (!existing)
+        throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
+      await assertCanAccessIncident(context, existing);
+      const at = now();
+      const updated = await repo.atomically(async (store) => {
+        const current = await store.getIncident(context.workspace, id);
+        if (!current)
+          throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
+        const nextState: IncidentState = current.state === "open" ? "investigating" : current.state;
+        const summary = note?.trim()
+          ? `Acknowledged by ${context.actor.name}: ${note.trim()}`
+          : `Acknowledged by ${context.actor.name}.`;
+        const saved = await store.saveIncident({
+          ...current,
+          state: nextState,
+          ownerUserId: current.ownerUserId ?? context.actor.id,
+          timeline: [
+            ...current.timeline,
+            {
               id: randomUUID(),
               at,
               kind: "acknowledged",
               actorId: context.actor.id,
               summary,
-            }],
-            updatedAt: at,
-          });
-          await events?.publish(context, aiopsEvents.changed.type, {
+            },
+          ],
+          updatedAt: at,
+        });
+        await events?.publish(
+          context,
+          aiopsEvents.changed.type,
+          {
             id: saved.id,
             change: "acknowledged",
             state: saved.state,
@@ -1374,26 +1540,34 @@ export function aiopsService(options: AiopsServiceOptions): {
             ...(saved.ownerUserId ? { ownerUserId: saved.ownerUserId } : {}),
             actorId: context.actor.id,
             summary,
-          }, { subject: saved.id });
-          return saved;
-        });
-        noteAudit(context, { service: "admin", resource: { workspace: context.workspace, type: ADMIN_INCIDENT_RESOURCE, id: updated.id } });
-        return updated;
-      },
-    ),
+          },
+          { subject: saved.id },
+        );
+        return saved;
+      });
+      noteAudit(context, {
+        service: "admin",
+        resource: { workspace: context.workspace, type: ADMIN_INCIDENT_RESOURCE, id: updated.id },
+      });
+      return updated;
+    }),
 
     make<{ id: string; ownerUserId: string; note?: string }>(
       aiopsCapabilities.incidentAssign,
       async ({ id, ownerUserId, note }, context) => {
         const repo = requireRepo();
         const existing = await repo.getIncident(context.workspace, id);
-        if (!existing) throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
+        if (!existing)
+          throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
         await assertCanAccessIncident(context, existing);
         const targetUser = ownerUserId.trim();
         if (memberships?.memberIds) {
           const members = await memberships.memberIds(context.workspace);
           if (!members.includes(targetUser)) {
-            throw new WorkspaceError("invalid_input", "The incident owner must be an active member of this organization.");
+            throw new WorkspaceError(
+              "invalid_input",
+              "The incident owner must be an active member of this organization.",
+            );
           }
         }
         if (adminPrivileges) {
@@ -1414,35 +1588,47 @@ export function aiopsService(options: AiopsServiceOptions): {
         const at = now();
         const updated = await repo.atomically(async (store) => {
           const current = await store.getIncident(context.workspace, id);
-          if (!current) throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
+          if (!current)
+            throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
           const summary = note?.trim()
             ? `Assigned to ${targetUser} by ${context.actor.name}: ${note.trim()}`
             : `Assigned to ${targetUser} by ${context.actor.name}.`;
           const saved = await store.saveIncident({
             ...current,
             ownerUserId: targetUser,
-            timeline: [...current.timeline, {
-              id: randomUUID(),
-              at,
-              kind: "assigned",
-              actorId: context.actor.id,
-              summary,
-              detail: { ownerUserId: targetUser },
-            }],
+            timeline: [
+              ...current.timeline,
+              {
+                id: randomUUID(),
+                at,
+                kind: "assigned",
+                actorId: context.actor.id,
+                summary,
+                detail: { ownerUserId: targetUser },
+              },
+            ],
             updatedAt: at,
           });
-          await events?.publish(context, aiopsEvents.changed.type, {
-            id: saved.id,
-            change: "assigned",
-            state: saved.state,
-            severity: saved.severity,
-            ownerUserId: targetUser,
-            actorId: context.actor.id,
-            summary,
-          }, { subject: saved.id });
+          await events?.publish(
+            context,
+            aiopsEvents.changed.type,
+            {
+              id: saved.id,
+              change: "assigned",
+              state: saved.state,
+              severity: saved.severity,
+              ownerUserId: targetUser,
+              actorId: context.actor.id,
+              summary,
+            },
+            { subject: saved.id },
+          );
           return saved;
         });
-        noteAudit(context, { service: "admin", resource: { workspace: context.workspace, type: ADMIN_INCIDENT_RESOURCE, id: updated.id } });
+        noteAudit(context, {
+          service: "admin",
+          resource: { workspace: context.workspace, type: ADMIN_INCIDENT_RESOURCE, id: updated.id },
+        });
         return updated;
       },
     ),
@@ -1452,49 +1638,67 @@ export function aiopsService(options: AiopsServiceOptions): {
       async ({ id, state = "resolved", summary }, context) => {
         const repo = requireRepo();
         const existing = await repo.getIncident(context.workspace, id);
-        if (!existing) throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
+        if (!existing)
+          throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
         await assertCanAccessIncident(context, existing);
         const at = now();
         const noteText = summary?.trim() || (state === "resolved" ? "Incident resolved." : "Incident mitigated.");
         const updated = await repo.atomically(async (store) => {
           const current = await store.getIncident(context.workspace, id);
-          if (!current) throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
+          if (!current)
+            throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
           const saved = await store.saveIncident({
             ...current,
             state,
             ...(state === "resolved" ? { resolvedAt: at, resolvedBy: context.actor.id } : {}),
-            timeline: [...current.timeline, {
-              id: randomUUID(),
-              at,
-              kind: state === "resolved" ? "resolved" : "mitigated",
-              actorId: context.actor.id,
-              summary: noteText,
-            }],
+            timeline: [
+              ...current.timeline,
+              {
+                id: randomUUID(),
+                at,
+                kind: state === "resolved" ? "resolved" : "mitigated",
+                actorId: context.actor.id,
+                summary: noteText,
+              },
+            ],
             updatedAt: at,
           });
           if (state === "resolved") {
-            await events?.publish(context, aiopsEvents.resolved.type, {
-              id: saved.id,
-              component: saved.component,
-              runbookSkill: saved.runbookSkill,
-              resolvedBy: context.actor.id,
-              resolvedAt: at,
-              summary: noteText,
-            }, { subject: saved.id });
+            await events?.publish(
+              context,
+              aiopsEvents.resolved.type,
+              {
+                id: saved.id,
+                component: saved.component,
+                runbookSkill: saved.runbookSkill,
+                resolvedBy: context.actor.id,
+                resolvedAt: at,
+                summary: noteText,
+              },
+              { subject: saved.id },
+            );
           } else {
-            await events?.publish(context, aiopsEvents.changed.type, {
-              id: saved.id,
-              change: "mitigated",
-              state: saved.state,
-              severity: saved.severity,
-              ...(saved.ownerUserId ? { ownerUserId: saved.ownerUserId } : {}),
-              actorId: context.actor.id,
-              summary: noteText,
-            }, { subject: saved.id });
+            await events?.publish(
+              context,
+              aiopsEvents.changed.type,
+              {
+                id: saved.id,
+                change: "mitigated",
+                state: saved.state,
+                severity: saved.severity,
+                ...(saved.ownerUserId ? { ownerUserId: saved.ownerUserId } : {}),
+                actorId: context.actor.id,
+                summary: noteText,
+              },
+              { subject: saved.id },
+            );
           }
           return saved;
         });
-        noteAudit(context, { service: "admin", resource: { workspace: context.workspace, type: ADMIN_INCIDENT_RESOURCE, id: updated.id } });
+        noteAudit(context, {
+          service: "admin",
+          resource: { workspace: context.workspace, type: ADMIN_INCIDENT_RESOURCE, id: updated.id },
+        });
         return updated;
       },
     ),
@@ -1521,7 +1725,8 @@ export function aiopsService(options: AiopsServiceOptions): {
       async ({ id }, context): Promise<IncidentDiagnosisResult> => {
         const repo = requireRepo();
         const existing = await repo.getIncident(context.workspace, id);
-        if (!existing) throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
+        if (!existing)
+          throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
         await assertCanAccessIncident(context, existing);
         const descriptor = runbookRegistry[existing.runbookSkill];
         const snapshot = monitoring ? await monitoring.snapshot().catch(() => undefined) : undefined;
@@ -1529,10 +1734,13 @@ export function aiopsService(options: AiopsServiceOptions): {
         const { readOnlyChecks, likelyCauses, proposedPlan } = descriptor.diagnose(t, existing, snapshot);
         const modelConfigured = await isModelConfigured(models?.(), context.workspace);
         const secretaryDiagnosisAvailable = modelConfigured;
-        const secretaryDiagnosisNote = modelConfigured
-          ? undefined
-          : t("admin.patrol.diagnosis");
-        const diagnosisSummary = t("admin.patrol.result", { skill: existing.runbookSkill, causes: likelyCauses.join(" "), failed: readOnlyChecks.filter((c) => c.status === "fail").length, count: proposedPlan.length });
+        const secretaryDiagnosisNote = modelConfigured ? undefined : t("admin.patrol.diagnosis");
+        const diagnosisSummary = t("admin.patrol.result", {
+          skill: existing.runbookSkill,
+          causes: likelyCauses.join(" "),
+          failed: readOnlyChecks.filter((c) => c.status === "fail").length,
+          count: proposedPlan.length,
+        });
         // Strictly read-only query: never mutates incident state, timeline, updatedAt, or emits outbox events.
         const runbookStats = await repo.getRunbookStat(context.workspace, existing.runbookSkill);
         return {
@@ -1561,7 +1769,11 @@ export function aiopsService(options: AiopsServiceOptions): {
       aiopsCapabilities.incidentRemediate,
       async (input, context): Promise<IncidentRemediationResult> => {
         // Autonomous agents, background agent wakes, and service accounts may NEVER execute mutating remediations.
-        if (context.actor.kind === "agent" || context.actor.kind === "service" || context.actor.agent?.onItsOwn === true) {
+        if (
+          context.actor.kind === "agent" ||
+          context.actor.kind === "service" ||
+          context.actor.agent?.onItsOwn === true
+        ) {
           throw new WorkspaceError(
             "forbidden",
             "Autonomous agents and service accounts cannot execute mutating incident remediations without interactive human confirmation.",
@@ -1569,7 +1781,8 @@ export function aiopsService(options: AiopsServiceOptions): {
         }
         const repo = requireRepo();
         const existing = await repo.getIncident(context.workspace, input.id);
-        if (!existing) throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
+        if (!existing)
+          throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
         await assertCanAccessIncident(context, existing);
 
         // Part O.6: Emergency Stop blocks all remediation executions immediately until lifted.
@@ -1615,7 +1828,10 @@ export function aiopsService(options: AiopsServiceOptions): {
         const stepIndex = proposedPlan.findIndex((p) => p.stepId === input.stepId);
         const step = stepIndex >= 0 ? proposedPlan[stepIndex] : undefined;
         if (!step) {
-          throw new WorkspaceError("invalid_input", t("admin.refusal.step"), { hint: "`admin.incident.diagnose` lists the steps.", hintCapabilities: ["admin.incident.diagnose"] });
+          throw new WorkspaceError("invalid_input", t("admin.refusal.step"), {
+            hint: "`admin.incident.diagnose` lists the steps.",
+            hintCapabilities: ["admin.incident.diagnose"],
+          });
         }
 
         const at = now();
@@ -1624,7 +1840,11 @@ export function aiopsService(options: AiopsServiceOptions): {
         // Forward caller identity & scopes into the inner capability call (dropping idempotencyKey to avoid outer collision).
         // When an agent/delegated-app call passed server-verified human confirmation on the outer remediation step,
         // propagate single-step in-person confirmation for that declared capability while keeping recordedFirst auditing intact.
-        const buildInnerCtx = (capId: string, capInput: Record<string, unknown>, confirmedStep = false): ExecutionContext => {
+        const buildInnerCtx = (
+          capId: string,
+          capInput: Record<string, unknown>,
+          confirmedStep = false,
+        ): ExecutionContext => {
           const { idempotencyKey: _outerKey, ...restCtx } = context;
           const inner: ExecutionContext = {
             ...restCtx,
@@ -1638,9 +1858,12 @@ export function aiopsService(options: AiopsServiceOptions): {
         };
 
         // Snapshot domain-specific state before executing so post-verification can compare before vs after.
-        const beforeAutomation = existing.runbookSkill === "ops-data-sync"
-          ? await automationHealth?.()?.summary(context.workspace, at - DAY_MS).catch(() => undefined)
-          : undefined;
+        const beforeAutomation =
+          existing.runbookSkill === "ops-data-sync"
+            ? await automationHealth?.()
+                ?.summary(context.workspace, at - DAY_MS)
+                .catch(() => undefined)
+            : undefined;
 
         let executionResult: unknown;
         let executionError: string | undefined;
@@ -1662,9 +1885,10 @@ export function aiopsService(options: AiopsServiceOptions): {
         };
 
         // Real remediation capability execution (Part O.4): only declared runbook step capabilities may run.
-        const testOutcomeOverride = testing === true && (input.verificationOutcome === "pass" || input.verificationOutcome === "fail")
-          ? input.verificationOutcome
-          : undefined;
+        const testOutcomeOverride =
+          testing === true && (input.verificationOutcome === "pass" || input.verificationOutcome === "fail")
+            ? input.verificationOutcome
+            : undefined;
 
         if (!testOutcomeOverride && step.capability && registry) {
           try {
@@ -1688,7 +1912,9 @@ export function aiopsService(options: AiopsServiceOptions): {
               case "mail.restore-dns-dkim": {
                 let to = typeof stepInput.to === "string" && stepInput.to.trim() ? stepInput.to.trim() : undefined;
                 if (!to && memberships?.memberProfiles) {
-                  const profiles = await memberships.memberProfiles(context.workspace, [context.actor.id]).catch(() => undefined);
+                  const profiles = await memberships
+                    .memberProfiles(context.workspace, [context.actor.id])
+                    .catch(() => undefined);
                   to = profiles?.get(context.actor.id)?.email;
                 }
                 if (!to) to = "ops-verification@example.invalid";
@@ -1727,9 +1953,10 @@ export function aiopsService(options: AiopsServiceOptions): {
                     break;
                   }
                 }
-                const providedConnectionId = typeof stepInput.connectionId === "string" && stepInput.connectionId.trim()
-                  ? stepInput.connectionId.trim()
-                  : undefined;
+                const providedConnectionId =
+                  typeof stepInput.connectionId === "string" && stepInput.connectionId.trim()
+                    ? stepInput.connectionId.trim()
+                    : undefined;
                 if (incidentConnectionId && providedConnectionId && providedConnectionId !== incidentConnectionId) {
                   throw new WorkspaceError(
                     "forbidden",
@@ -1743,7 +1970,8 @@ export function aiopsService(options: AiopsServiceOptions): {
                   executionResult = await runInner("automation.health.probe", {
                     connectionId: targetConnectionId,
                     force: true,
-                    ...(testing === true && (stepInput.simulatedOutcome === "ok" || stepInput.simulatedOutcome === "error")
+                    ...(testing === true &&
+                    (stepInput.simulatedOutcome === "ok" || stepInput.simulatedOutcome === "error")
                       ? { simulatedOutcome: stepInput.simulatedOutcome }
                       : {}),
                   });
@@ -1754,7 +1982,9 @@ export function aiopsService(options: AiopsServiceOptions): {
                 if (typeof stepInput.id === "string" && stepInput.id.trim()) {
                   executionResult = await runInner("models.connection.test", { id: stepInput.id.trim() });
                 } else {
-                  const mh = await modelsHealth?.()?.health(context.workspace, at).catch(() => undefined);
+                  const mh = await modelsHealth?.()
+                    ?.health(context.workspace, at)
+                    .catch(() => undefined);
                   const targetIds = mh?.unhealthyConnectionIds ?? [];
                   if (targetIds.length > 0) {
                     const results: unknown[] = [];
@@ -1763,7 +1993,10 @@ export function aiopsService(options: AiopsServiceOptions): {
                     }
                     executionResult = results;
                   } else {
-                    const listed = await runInner("models.connection.list", {}) as { id: string; enabled?: boolean }[];
+                    const listed = (await runInner("models.connection.list", {})) as {
+                      id: string;
+                      enabled?: boolean;
+                    }[];
                     const firstEnabled = Array.isArray(listed) ? listed.find((c) => c.enabled !== false) : undefined;
                     if (!firstEnabled) {
                       executionError = t("admin.verify.noModel");
@@ -1778,7 +2011,10 @@ export function aiopsService(options: AiopsServiceOptions): {
                 if (typeof stepInput.key === "string" && stepInput.key.trim()) {
                   const targetKey = stepInput.key.trim();
                   if (!/^(identity|security|admin)\./.test(targetKey)) {
-                    throw new WorkspaceError("forbidden", `Runbook step "${step.stepId}" may only modify identity/security/admin settings, not "${targetKey}".`);
+                    throw new WorkspaceError(
+                      "forbidden",
+                      `Runbook step "${step.stepId}" may only modify identity/security/admin settings, not "${targetKey}".`,
+                    );
                   }
                   executionResult = await runInner("admin.setting.change", stepInput);
                 } else {
@@ -1799,9 +2035,14 @@ export function aiopsService(options: AiopsServiceOptions): {
             }
             executionError = err instanceof Error ? err.message : String(err);
           }
-        } else if (!testOutcomeOverride && step.stepId === "upgrades.verify-or-rollback" && beforeSnapshot?.worker.state === "held" && registry) {
+        } else if (
+          !testOutcomeOverride &&
+          step.stepId === "upgrades.verify-or-rollback" &&
+          beforeSnapshot?.worker.state === "held" &&
+          registry
+        ) {
           try {
-            const report = await runInner("workspace.restore.get", {}) as { id?: string; state?: string } | undefined;
+            const report = (await runInner("workspace.restore.get", {})) as { id?: string; state?: string } | undefined;
             if (report?.id && report.state === "held") {
               executionResult = await runInner("workspace.restore.release", { id: report.id });
             }
@@ -1817,7 +2058,9 @@ export function aiopsService(options: AiopsServiceOptions): {
         let probeError: string | undefined;
         if (testOutcomeOverride) {
           verified = testOutcomeOverride === "pass";
-          verificationSummary = t(verified ? "admin.verify.testPass" : "admin.verify.testFail", { check: step.verifyCheck });
+          verificationSummary = t(verified ? "admin.verify.testPass" : "admin.verify.testFail", {
+            check: step.verifyCheck,
+          });
         } else if (postVerifyProbe) {
           const probe = await postVerifyProbe({
             incident: existing,
@@ -1830,13 +2073,17 @@ export function aiopsService(options: AiopsServiceOptions): {
           verificationSummary = probe.summary;
         } else if (executionError) {
           verified = false;
-          verificationSummary = t("admin.verify.failed", { capability: dispatchedCapability ?? step.capability ?? step.stepId });
+          verificationSummary = t("admin.verify.failed", {
+            capability: dispatchedCapability ?? step.capability ?? step.stepId,
+          });
         } else {
           const afterSnapshot = monitoring ? await monitoring.snapshot().catch(() => undefined) : undefined;
           const result = (success: boolean, detail: string) =>
             t(success ? "admin.verify.confirmed" : "admin.verify.unconfirmed", { detail });
-          const ready = () => afterSnapshot ? t(afterSnapshot.ready ? "admin.verify.yes" : "admin.verify.no") : t("admin.verify.unknown");
-          const worker = () => afterSnapshot ? t(`admin.runbook.state.${afterSnapshot.worker.state}`) : t("admin.verify.unknown");
+          const ready = () =>
+            afterSnapshot ? t(afterSnapshot.ready ? "admin.verify.yes" : "admin.verify.no") : t("admin.verify.unknown");
+          const worker = () =>
+            afterSnapshot ? t(`admin.runbook.state.${afterSnapshot.worker.state}`) : t("admin.verify.unknown");
           switch (existing.runbookSkill) {
             case "ops-queues-and-workers": {
               const beforeFailed = beforeSnapshot?.queues.totalFailed ?? 0;
@@ -1844,13 +2091,20 @@ export function aiopsService(options: AiopsServiceOptions): {
               const afterQueued = afterSnapshot?.queues.totalQueued ?? 0;
               const afterLag = afterSnapshot?.outbox.lagSeconds ?? 0;
               const workerHeld = afterSnapshot?.worker.state === "held";
-              verified = !workerHeld && (
-                (afterFailed === 0 && afterQueued < 100 && afterLag <= 60)
-                || (beforeFailed > 0 && afterFailed < beforeFailed)
+              verified =
+                !workerHeld &&
+                ((afterFailed === 0 && afterQueued < 100 && afterLag <= 60) ||
+                  (beforeFailed > 0 && afterFailed < beforeFailed));
+              verificationSummary = result(
+                verified,
+                t("admin.verify.queues", {
+                  failed: afterFailed,
+                  before: beforeFailed,
+                  queued: afterQueued,
+                  lag: Math.round(afterLag),
+                  worker: worker(),
+                }),
               );
-              verificationSummary = result(verified, t("admin.verify.queues", {
-                failed: afterFailed, before: beforeFailed, queued: afterQueued, lag: Math.round(afterLag), worker: worker(),
-              }));
               break;
             }
             case "ops-mail-delivery": {
@@ -1859,7 +2113,10 @@ export function aiopsService(options: AiopsServiceOptions): {
               let senderReady = false;
               if (registry) {
                 try {
-                  const sender = await runProbeInner("outbound.sender.get", {}) as { state?: string; reason?: string };
+                  const sender = (await runProbeInner("outbound.sender.get", {})) as {
+                    state?: string;
+                    reason?: string;
+                  };
                   senderReady = sender?.state === "ready";
                   if (!senderReady) probeError = sender?.reason ?? sender?.state;
                 } catch (error) {
@@ -1868,14 +2125,24 @@ export function aiopsService(options: AiopsServiceOptions): {
               }
               if (step.stepId === "mail.restore-dns-dkim") {
                 verified = senderReady && expiring.length === 0;
-                verificationSummary = result(verified, !senderReady
-                  ? t("admin.verify.senderUnavailable")
-                  : expiring.length ? t("admin.verify.expiring", { count: expiring.length }) : t("admin.verify.sender"));
+                verificationSummary = result(
+                  verified,
+                  !senderReady
+                    ? t("admin.verify.senderUnavailable")
+                    : expiring.length
+                      ? t("admin.verify.expiring", { count: expiring.length })
+                      : t("admin.verify.sender"),
+                );
               } else {
                 verified = certs.length > 0 ? expiring.length === 0 : senderReady;
-                verificationSummary = result(verified, expiring.length
-                  ? t("admin.verify.expiring", { count: expiring.length })
-                  : certs.length ? t("admin.verify.tls") : t(verified ? "admin.verify.senderReady" : "admin.verify.noTls"));
+                verificationSummary = result(
+                  verified,
+                  expiring.length
+                    ? t("admin.verify.expiring", { count: expiring.length })
+                    : certs.length
+                      ? t("admin.verify.tls")
+                      : t(verified ? "admin.verify.senderReady" : "admin.verify.noTls"),
+                );
               }
               break;
             }
@@ -1888,7 +2155,10 @@ export function aiopsService(options: AiopsServiceOptions): {
               } else {
                 const freed = beforeDisk ? afterDisk.availableBytes > beforeDisk.availableBytes : false;
                 verified = afterDisk.usageRatio < 0.85 || (freed && afterDisk.usageRatio < 0.95);
-                verificationSummary = result(verified, t("admin.patrol.usage", { percent: Math.round(afterDisk.usageRatio * 100) }));
+                verificationSummary = result(
+                  verified,
+                  t("admin.patrol.usage", { percent: Math.round(afterDisk.usageRatio * 100) }),
+                );
               }
               break;
             }
@@ -1896,47 +2166,80 @@ export function aiopsService(options: AiopsServiceOptions): {
               const certs = afterSnapshot?.tls.certificates ?? [];
               const expiring = certs.filter((c) => c.expiresInSeconds <= 14 * 86_400);
               verified = expiring.length === 0 && (certs.length > 0 || afterSnapshot?.ready === true);
-              verificationSummary = result(verified, expiring.length
-                ? t("admin.verify.expiring", { count: expiring.length })
-                : t(verified ? "admin.verify.tls" : "admin.verify.noTls"));
+              verificationSummary = result(
+                verified,
+                expiring.length
+                  ? t("admin.verify.expiring", { count: expiring.length })
+                  : t(verified ? "admin.verify.tls" : "admin.verify.noTls"),
+              );
               break;
             }
             case "ops-backups": {
               const bStatus = await backupStatus?.latestBackup().catch(() => undefined);
               verified = Boolean(bStatus && !bStatus.held && bStatus.ageHours !== undefined && bStatus.ageHours <= 24);
-              verificationSummary = result(verified, bStatus?.held ? t("admin.patrol.backupHeld")
-                : bStatus?.ageHours === undefined ? t("admin.patrol.backupMissing")
-                : t(verified ? "admin.patrol.backupRecent" : "admin.patrol.backupStale", { hours: bStatus.ageHours }));
+              verificationSummary = result(
+                verified,
+                bStatus?.held
+                  ? t("admin.patrol.backupHeld")
+                  : bStatus?.ageHours === undefined
+                    ? t("admin.patrol.backupMissing")
+                    : t(verified ? "admin.patrol.backupRecent" : "admin.patrol.backupStale", {
+                        hours: bStatus.ageHours,
+                      }),
+              );
               break;
             }
             case "ops-data-sync": {
-              const afterAuto = await automationHealth?.()?.summary(context.workspace, at - DAY_MS).catch(() => undefined);
+              const afterAuto = await automationHealth?.()
+                ?.summary(context.workspace, at - DAY_MS)
+                .catch(() => undefined);
               const improved = Boolean(
-                beforeAutomation && afterAuto && afterAuto.failingFlowIds.length < beforeAutomation.failingFlowIds.length,
+                beforeAutomation &&
+                afterAuto &&
+                afterAuto.failingFlowIds.length < beforeAutomation.failingFlowIds.length,
               );
-              verified = afterAuto !== undefined && ((afterAuto.failedFlows === 0 && afterAuto.syncErrors === 0) || improved);
-              verificationSummary = result(verified, afterAuto
-                ? t("admin.verify.sync", { failed: afterAuto.failedFlows, errors: afterAuto.syncErrors })
-                : t("admin.verify.noSync"));
+              verified =
+                afterAuto !== undefined && ((afterAuto.failedFlows === 0 && afterAuto.syncErrors === 0) || improved);
+              verificationSummary = result(
+                verified,
+                afterAuto
+                  ? t("admin.verify.sync", { failed: afterAuto.failedFlows, errors: afterAuto.syncErrors })
+                  : t("admin.verify.noSync"),
+              );
               break;
             }
             case "ops-outside-connections": {
-              const probeRes = executionResult as { ok?: boolean; health?: { breakerState?: string }; resumedRunsCount?: number } | undefined;
+              const probeRes = executionResult as
+                | { ok?: boolean; health?: { breakerState?: string }; resumedRunsCount?: number }
+                | undefined;
               verified = Boolean(probeRes && probeRes.ok === true && probeRes.health?.breakerState === "closed");
-              verificationSummary = result(verified, verified
-                ? t("admin.verify.breaker", { count: probeRes?.resumedRunsCount ?? 0 })
-                : t("admin.verify.breakerOpen"));
+              verificationSummary = result(
+                verified,
+                verified
+                  ? t("admin.verify.breaker", { count: probeRes?.resumedRunsCount ?? 0 })
+                  : t("admin.verify.breakerOpen"),
+              );
               break;
             }
             case "ops-model-providers": {
-              const afterModels = await modelsHealth?.()?.health(context.workspace, at).catch(() => undefined);
+              const afterModels = await modelsHealth?.()
+                ?.health(context.workspace, at)
+                .catch(() => undefined);
               const testOk = Array.isArray(executionResult)
                 ? executionResult.every((r) => (r as { ok?: boolean })?.ok === true)
                 : (executionResult as { ok?: boolean } | undefined)?.ok !== false;
-              verified = Boolean(afterModels && afterModels.totalConnections > 0 && afterModels.degradedProviders === 0 && testOk);
-              verificationSummary = result(verified, afterModels
-                ? t("admin.verify.providers", { count: afterModels.totalConnections, degraded: afterModels.degradedProviders })
-                : t("admin.verify.noProviders"));
+              verified = Boolean(
+                afterModels && afterModels.totalConnections > 0 && afterModels.degradedProviders === 0 && testOk,
+              );
+              verificationSummary = result(
+                verified,
+                afterModels
+                  ? t("admin.verify.providers", {
+                      count: afterModels.totalConnections,
+                      degraded: afterModels.degradedProviders,
+                    })
+                  : t("admin.verify.noProviders"),
+              );
               break;
             }
             case "ops-sign-in-anomalies": {
@@ -1949,7 +2252,7 @@ export function aiopsService(options: AiopsServiceOptions): {
                 posture = executionResult as PostureProbe | undefined;
               } else if (registry) {
                 try {
-                  posture = await runProbeInner("admin.security.posture.get", {}) as PostureProbe | undefined;
+                  posture = (await runProbeInner("admin.security.posture.get", {})) as PostureProbe | undefined;
                 } catch (error) {
                   probeError = error instanceof Error ? error.message : String(error);
                 }
@@ -1958,31 +2261,46 @@ export function aiopsService(options: AiopsServiceOptions): {
                 verified = false;
                 verificationSummary = t("admin.verify.noSecurity");
               } else {
-                const failingHighChecks = posture.checks.filter((c) => c.status === "action_needed" && c.severity === "high").length;
+                const failingHighChecks = posture.checks.filter(
+                  (c) => c.status === "action_needed" && c.severity === "high",
+                ).length;
                 const highRiskOpen = Math.max(
                   failingHighChecks,
                   typeof posture.summary?.highRiskOpen === "number" ? posture.summary.highRiskOpen : 0,
                 );
                 verified = highRiskOpen === 0;
-                verificationSummary = result(verified, verified
-                  ? t("admin.verify.secure")
-                  : t("admin.verify.risk", { count: highRiskOpen }));
+                verificationSummary = result(
+                  verified,
+                  verified ? t("admin.verify.secure") : t("admin.verify.risk", { count: highRiskOpen }),
+                );
               }
               break;
             }
             case "ops-collaboration": {
               verified = Boolean(afterSnapshot?.ready === true && afterSnapshot.database.state === "up");
-              verificationSummary = result(verified, verified ? t("admin.verify.collaboration") : t("admin.verify.notReady", {
-                ready: ready(),
-                database: afterSnapshot ? t(afterSnapshot.database.state === "up" ? "admin.verify.yes" : "admin.verify.no") : t("admin.verify.unknown"),
-              }));
+              verificationSummary = result(
+                verified,
+                verified
+                  ? t("admin.verify.collaboration")
+                  : t("admin.verify.notReady", {
+                      ready: ready(),
+                      database: afterSnapshot
+                        ? t(afterSnapshot.database.state === "up" ? "admin.verify.yes" : "admin.verify.no")
+                        : t("admin.verify.unknown"),
+                    }),
+              );
               break;
             }
             case "ops-upgrades": {
               verified = Boolean(afterSnapshot?.ready === true && afterSnapshot.worker.state !== "held");
-              verificationSummary = result(verified, t("admin.verify.upgrade", {
-                version: afterSnapshot?.version ?? t("admin.verify.unknown"), ready: ready(), worker: worker(),
-              }));
+              verificationSummary = result(
+                verified,
+                t("admin.verify.upgrade", {
+                  version: afterSnapshot?.version ?? t("admin.verify.unknown"),
+                  ready: ready(),
+                  worker: worker(),
+                }),
+              );
               break;
             }
           }
@@ -1990,7 +2308,11 @@ export function aiopsService(options: AiopsServiceOptions): {
 
         const nextPlanStep = proposedPlan[stepIndex + 1];
         const fallbackNextStep = nextPlanStep
-          ? t("admin.verify.next", { id: nextPlanStep.stepId, title: nextPlanStep.title, fallback: step.fallbackNextStep })
+          ? t("admin.verify.next", {
+              id: nextPlanStep.stepId,
+              title: nextPlanStep.title,
+              fallback: step.fallbackNextStep,
+            })
           : step.fallbackNextStep;
 
         if (!verified) {
@@ -2009,24 +2331,26 @@ export function aiopsService(options: AiopsServiceOptions): {
           effectPreview: step.effectPreview,
           verified,
           verificationSummary,
-          ...(!verified ? {
-            fallbackNextStep,
-            error: executionError ?? probeError ?? t("admin.verify.notVerified"),
-          } : {}),
+          ...(!verified
+            ? {
+                fallbackNextStep,
+                error: executionError ?? probeError ?? t("admin.verify.notVerified"),
+              }
+            : {}),
         };
 
         const outcome = await repo.atomically(async (store) => {
           const current = await store.getIncident(context.workspace, input.id);
-          if (!current) throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
+          if (!current)
+            throw new WorkspaceError("not_found", "There is no such operational incident in this organization.");
 
           const prevStats = await store.getRunbookStat(context.workspace, current.runbookSkill);
           const attempts = (prevStats?.attempts ?? 0) + 1;
           const successes = (prevStats?.successes ?? 0) + (verified ? 1 : 0);
           const failures = (prevStats?.failures ?? 0) + (verified ? 0 : 1);
           const failureRatio = attempts > 0 ? failures / attempts : 0;
-          const shouldProposeRevision = !verified
-            && failures >= RUNBOOK_REVISION_MIN_FAILURES
-            && failureRatio >= RUNBOOK_REVISION_FAILURE_RATIO;
+          const shouldProposeRevision =
+            !verified && failures >= RUNBOOK_REVISION_MIN_FAILURES && failureRatio >= RUNBOOK_REVISION_FAILURE_RATIO;
           const revisionProposedAt = prevStats?.revisionProposedAt ?? (shouldProposeRevision ? at : undefined);
 
           const savedStats: RunbookEffectivenessStat = await store.saveRunbookStat({
@@ -2040,11 +2364,8 @@ export function aiopsService(options: AiopsServiceOptions): {
             updatedAt: at,
           });
 
-          const nextState: IncidentState = current.state === "resolved"
-            ? "resolved"
-            : verified
-              ? "mitigated"
-              : "investigating";
+          const nextState: IncidentState =
+            current.state === "resolved" ? "resolved" : verified ? "mitigated" : "investigating";
 
           const execution = { title: step.title, note: input.note?.trim() ? ` (${input.note.trim()})` : "" };
           const timelineEntries: IncidentTimelineEntry[] = [
@@ -2085,15 +2406,20 @@ export function aiopsService(options: AiopsServiceOptions): {
             updatedAt: at + 1,
           });
 
-          await events?.publish(context, aiopsEvents.changed.type, {
-            id: savedIncident.id,
-            change: "remediated",
-            state: savedIncident.state,
-            severity: savedIncident.severity,
-            ...(savedIncident.ownerUserId ? { ownerUserId: savedIncident.ownerUserId } : {}),
-            actorId: context.actor.id,
-            summary: verificationSummary,
-          }, { subject: savedIncident.id });
+          await events?.publish(
+            context,
+            aiopsEvents.changed.type,
+            {
+              id: savedIncident.id,
+              change: "remediated",
+              state: savedIncident.state,
+              severity: savedIncident.severity,
+              ...(savedIncident.ownerUserId ? { ownerUserId: savedIncident.ownerUserId } : {}),
+              actorId: context.actor.id,
+              summary: verificationSummary,
+            },
+            { subject: savedIncident.id },
+          );
 
           return {
             incident: savedIncident,
@@ -2120,39 +2446,30 @@ export function aiopsService(options: AiopsServiceOptions): {
       { alwaysRequireConfirmation: true },
     ),
 
-    make<PatrolRunInput>(
-      aiopsCapabilities.patrolRun,
-      (input, context) => executePatrol(input, context),
-    ),
+    make<PatrolRunInput>(aiopsCapabilities.patrolRun, (input, context) => executePatrol(input, context)),
 
-    make<{ limit?: number }>(
-      aiopsCapabilities.patrolList,
-      async ({ limit }, context) => {
-        await requireAnyAdminStanding(context);
-        const t = await texts(context);
-        const saved = await requireRepo().listPatrolRuns(context.workspace, limit ?? 20);
-        const runs = saved.map(run => ({
-          ...run,
-          checks: run.checks.map(check => displayCheck(t, check)),
-          predictions: run.predictions.map(prediction => displayPrediction(t, prediction, run.checks)),
-        }));
-        if (await isCallerUnrestricted(context)) return runs;
-        const orgPrivs = await callerOrgWidePrivileges(context);
-        return runs.map((run) => ({
-          ...run,
-          checks: run.checks.filter((c) => orgPrivs.has(c.requiredPrivilege)),
-          predictions: run.predictions.filter((p) => orgPrivs.has(p.requiredPrivilege)),
-        }));
-      },
-    ),
+    make<{ limit?: number }>(aiopsCapabilities.patrolList, async ({ limit }, context) => {
+      await requireAnyAdminStanding(context);
+      const t = await texts(context);
+      const saved = await requireRepo().listPatrolRuns(context.workspace, limit ?? 20);
+      const runs = saved.map((run) => ({
+        ...run,
+        checks: run.checks.map((check) => displayCheck(t, check)),
+        predictions: run.predictions.map((prediction) => displayPrediction(t, prediction, run.checks)),
+      }));
+      if (await isCallerUnrestricted(context)) return runs;
+      const orgPrivs = await callerOrgWidePrivileges(context);
+      return runs.map((run) => ({
+        ...run,
+        checks: run.checks.filter((c) => orgPrivs.has(c.requiredPrivilege)),
+        predictions: run.predictions.filter((p) => orgPrivs.has(p.requiredPrivilege)),
+      }));
+    }),
 
-    make<Record<string, never>>(
-      aiopsCapabilities.emergencyStopGet,
-      async (_input, context) => {
-        await requireAnyAdminStanding(context);
-        return readEmergencyStop(context.workspace);
-      },
-    ),
+    make<Record<string, never>>(aiopsCapabilities.emergencyStopGet, async (_input, context) => {
+      await requireAnyAdminStanding(context);
+      return readEmergencyStop(context.workspace);
+    }),
 
     make<{ reason: string }>(
       aiopsCapabilities.emergencyStopActivate,
@@ -2189,49 +2506,64 @@ export function aiopsService(options: AiopsServiceOptions): {
             outcome: "done",
           },
         });
-        await events?.publish(context, aiopsEvents.emergencyStopChanged.type, {
-          active: true,
-          at,
-        }, { subject: context.workspace }).catch(() => undefined);
+        await events
+          ?.publish(
+            context,
+            aiopsEvents.emergencyStopChanged.type,
+            {
+              active: true,
+              at,
+            },
+            { subject: context.workspace },
+          )
+          .catch(() => undefined);
         if (notifications) {
-          const routing = await resolvePrivilegeRouting(context.workspace, "admin.emergencystop.manage", ["admin.security.manage"]);
-          const users = [...new Set([...routing.holderIds, ...(context.actor.kind === "person" ? [context.actor.id] : [])])];
+          const routing = await resolvePrivilegeRouting(context.workspace, "admin.emergencystop.manage", [
+            "admin.security.manage",
+          ]);
+          const users = [
+            ...new Set([...routing.holderIds, ...(context.actor.kind === "person" ? [context.actor.id] : [])]),
+          ];
           for (const { t, recipients } of await readers(context, users)) {
-            await notifications.notify(context, {
-              recipients,
-              includeActor: true,
-              app: "admin",
-              category: "alert",
-              key: `admin.emergencystop.activated:${context.workspace}:${at}`,
-              link: "/#/admin/p/console.alerts",
-              resource: { type: ADMIN_EMERGENCY_STOP_RESOURCE, id: context.workspace },
-              urgency: "high",
-              title: { id: "admin.notify.emergencyStop.activated" },
-              body: {
-                id: "admin.notify.emergencyStop.activatedBody",
-                params: { actor: context.actor.name || context.actor.id, reason: trimmed },
-              },
-              attention: {
-                kind: "admin.emergencystop",
-                level: "P0",
-                levelReason: t("admin.notify.emergencyStop.activated"),
-                decision: false,
-                requiredPrivilege: "admin.emergencystop.manage",
-                facts: {
-                  kind: "request",
-                  summaryLines: [
-                    t("admin.stop.activated"),
-                    t("admin.stop.by", { actor: context.actor.name || context.actor.id }),
-                    t("admin.stop.reason", { reason: trimmed }),
+            await notifications
+              .notify(context, {
+                recipients,
+                includeActor: true,
+                app: "admin",
+                category: "alert",
+                key: `admin.emergencystop.activated:${context.workspace}:${at}`,
+                link: "/#/admin/p/console.alerts",
+                resource: { type: ADMIN_EMERGENCY_STOP_RESOURCE, id: context.workspace },
+                urgency: "high",
+                title: { id: "admin.notify.emergencyStop.activated" },
+                body: {
+                  id: "admin.notify.emergencyStop.activatedBody",
+                  params: { actor: context.actor.name || context.actor.id, reason: trimmed },
+                },
+                attention: {
+                  kind: "admin.emergencystop",
+                  level: "P0",
+                  levelReason: t("admin.notify.emergencyStop.activated"),
+                  decision: false,
+                  requiredPrivilege: "admin.emergencystop.manage",
+                  facts: {
+                    kind: "request",
+                    summaryLines: [
+                      t("admin.stop.activated"),
+                      t("admin.stop.by", { actor: context.actor.name || context.actor.id }),
+                      t("admin.stop.reason", { reason: trimmed }),
+                    ],
+                  },
+                  secondLevelLinks: [
+                    {
+                      kind: "other",
+                      label: t("admin.stop.manage"),
+                      href: "/#/admin/p/console.alerts",
+                    },
                   ],
                 },
-                secondLevelLinks: [{
-                  kind: "other",
-                  label: t("admin.stop.manage"),
-                  href: "/#/admin/p/console.alerts",
-                }],
-              },
-            }).catch(() => undefined);
+              })
+              .catch(() => undefined);
           }
         }
         return saved;
@@ -2272,52 +2604,67 @@ export function aiopsService(options: AiopsServiceOptions): {
             outcome: "done",
           },
         });
-        await events?.publish(context, aiopsEvents.emergencyStopChanged.type, {
-          active: false,
-          at,
-        }, { subject: context.workspace }).catch(() => undefined);
+        await events
+          ?.publish(
+            context,
+            aiopsEvents.emergencyStopChanged.type,
+            {
+              active: false,
+              at,
+            },
+            { subject: context.workspace },
+          )
+          .catch(() => undefined);
         if (notifications) {
-          const routing = await resolvePrivilegeRouting(context.workspace, "admin.emergencystop.manage", ["admin.security.manage"]);
-          const users = [...new Set([...routing.holderIds, ...(context.actor.kind === "person" ? [context.actor.id] : [])])];
+          const routing = await resolvePrivilegeRouting(context.workspace, "admin.emergencystop.manage", [
+            "admin.security.manage",
+          ]);
+          const users = [
+            ...new Set([...routing.holderIds, ...(context.actor.kind === "person" ? [context.actor.id] : [])]),
+          ];
           for (const { t, recipients } of await readers(context, users)) {
-            await notifications.notify(context, {
-              recipients,
-              includeActor: true,
-              app: "admin",
-              category: "alert",
-              key: `admin.emergencystop.lifted:${context.workspace}:${at}`,
-              link: "/#/admin/p/console.alerts",
-              resource: { type: ADMIN_EMERGENCY_STOP_RESOURCE, id: context.workspace },
-              urgency: "high",
-              title: { id: "admin.notify.emergencyStop.lifted" },
-              body: {
-                id: "admin.notify.emergencyStop.liftedBody",
-                params: {
-                  actor: context.actor.name || context.actor.id,
-                  note: note?.trim() ? t("admin.notify.emergencyStop.liftNote", { note: note.trim() }) : "",
+            await notifications
+              .notify(context, {
+                recipients,
+                includeActor: true,
+                app: "admin",
+                category: "alert",
+                key: `admin.emergencystop.lifted:${context.workspace}:${at}`,
+                link: "/#/admin/p/console.alerts",
+                resource: { type: ADMIN_EMERGENCY_STOP_RESOURCE, id: context.workspace },
+                urgency: "high",
+                title: { id: "admin.notify.emergencyStop.lifted" },
+                body: {
+                  id: "admin.notify.emergencyStop.liftedBody",
+                  params: {
+                    actor: context.actor.name || context.actor.id,
+                    note: note?.trim() ? t("admin.notify.emergencyStop.liftNote", { note: note.trim() }) : "",
+                  },
                 },
-              },
-              attention: {
-                kind: "admin.emergencystop",
-                level: "P0",
-                levelReason: t("admin.notify.emergencyStop.lifted"),
-                decision: false,
-                requiredPrivilege: "admin.emergencystop.manage",
-                facts: {
-                  kind: "request",
-                  summaryLines: [
-                    t("admin.stop.lifted"),
-                    t("admin.stop.liftedBy", { actor: context.actor.name || context.actor.id }),
-                    ...(note?.trim() ? [t("admin.stop.note", { note: note.trim() })] : []),
+                attention: {
+                  kind: "admin.emergencystop",
+                  level: "P0",
+                  levelReason: t("admin.notify.emergencyStop.lifted"),
+                  decision: false,
+                  requiredPrivilege: "admin.emergencystop.manage",
+                  facts: {
+                    kind: "request",
+                    summaryLines: [
+                      t("admin.stop.lifted"),
+                      t("admin.stop.liftedBy", { actor: context.actor.name || context.actor.id }),
+                      ...(note?.trim() ? [t("admin.stop.note", { note: note.trim() })] : []),
+                    ],
+                  },
+                  secondLevelLinks: [
+                    {
+                      kind: "other",
+                      label: t("admin.stop.open"),
+                      href: "/#/admin/p/console.alerts",
+                    },
                   ],
                 },
-                secondLevelLinks: [{
-                  kind: "other",
-                  label: t("admin.stop.open"),
-                  href: "/#/admin/p/console.alerts",
-                }],
-              },
-            }).catch(() => undefined);
+              })
+              .catch(() => undefined);
           }
         }
         return saved;
@@ -2330,246 +2677,284 @@ export function aiopsService(options: AiopsServiceOptions): {
       departmentId?: string;
       groupId?: string;
       userId?: string;
-    }>(
-      aiopsCapabilities.explainSetting,
-      async (input, context): Promise<SettingExplanation> => {
-        await requireAnyAdminStanding(context);
-        const key = input.key.trim();
-        const definition = configuration.definition(key);
-        if (!definition) {
-          throw new WorkspaceError("not_found", `${key} is not a setting of this server.`);
-        }
-        // Deployment-only settings (environment/file only) are strictly restricted to deployment administrators.
-        if (!definition.scopes.length && !context.scopes.includes("admin")) {
-          throw new WorkspaceError("forbidden", `Deployment-only setting "${key}" can only be inspected by deployment administrators.`);
-        }
+    }>(aiopsCapabilities.explainSetting, async (input, context): Promise<SettingExplanation> => {
+      await requireAnyAdminStanding(context);
+      const key = input.key.trim();
+      const definition = configuration.definition(key);
+      if (!definition) {
+        throw new WorkspaceError("not_found", `${key} is not a setting of this server.`);
+      }
+      // Deployment-only settings (environment/file only) are strictly restricted to deployment administrators.
+      if (!definition.scopes.length && !context.scopes.includes("admin")) {
+        throw new WorkspaceError(
+          "forbidden",
+          `Deployment-only setting "${key}" can only be inspected by deployment administrators.`,
+        );
+      }
 
-        const deptId = input.departmentId?.trim() || undefined;
-        const groupId = input.groupId?.trim() || undefined;
-        const userId = input.userId?.trim() || undefined;
-        const targetScope: "organization" | "department" | "group" | "user" = input.scope
-          ?? (deptId ? "department" : groupId ? "group" : userId ? "user" : "organization");
+      const deptId = input.departmentId?.trim() || undefined;
+      const groupId = input.groupId?.trim() || undefined;
+      const userId = input.userId?.trim() || undefined;
+      const targetScope: "organization" | "department" | "group" | "user" =
+        input.scope ?? (deptId ? "department" : groupId ? "group" : userId ? "user" : "organization");
 
-        const unrestricted = await isCallerUnrestricted(context);
-        const grant = grantedAdminPrivilege(context);
-        if (!unrestricted) {
-          if (!grant) {
+      const unrestricted = await isCallerUnrestricted(context);
+      const grant = grantedAdminPrivilege(context);
+      if (!unrestricted) {
+        if (!grant) {
+          throw new WorkspaceError("forbidden", `Your administrative privileges do not cover setting "${key}".`);
+        }
+        if (grant.mode === "department") {
+          if (!deptId || targetScope !== "department" || groupId || userId) {
+            throw new WorkspaceError(
+              "forbidden",
+              "Department-scoped administrators may only inspect department-scoped settings for their assigned departments.",
+            );
+          }
+          if (!definition.scopes.includes("department")) {
+            throw new WorkspaceError(
+              "forbidden",
+              `Setting "${key}" is not department-scoped and cannot be inspected by department-scoped administrators.`,
+            );
+          }
+          if (memberships?.departmentExists && !(await memberships.departmentExists(context.workspace, deptId))) {
+            throw new WorkspaceError("not_found", "There is no such department in this organization.");
+          }
+          const deptPrefixes = adminPrivileges
+            ? await adminPrivileges.settingPrefixesFor(context, { scope: "department", departmentId: deptId })
+            : grant.settingPrefixes;
+          if (!deptPrefixes || !privilegeCoversSettingKey({ settingPrefixes: deptPrefixes }, key)) {
+            throw new WorkspaceError(
+              "forbidden",
+              `Your department administrative privileges do not cover setting "${key}".`,
+            );
+          }
+        } else {
+          const orgPrefixes = adminPrivileges
+            ? await adminPrivileges.settingPrefixesFor(context, { scope: "organization" })
+            : grant.settingPrefixes;
+          if (!orgPrefixes || !privilegeCoversSettingKey({ settingPrefixes: orgPrefixes }, key)) {
             throw new WorkspaceError("forbidden", `Your administrative privileges do not cover setting "${key}".`);
           }
-          if (grant.mode === "department") {
-            if (!deptId || targetScope !== "department" || groupId || userId) {
-              throw new WorkspaceError(
-                "forbidden",
-                "Department-scoped administrators may only inspect department-scoped settings for their assigned departments.",
-              );
-            }
-            if (!definition.scopes.includes("department")) {
-              throw new WorkspaceError(
-                "forbidden",
-                `Setting "${key}" is not department-scoped and cannot be inspected by department-scoped administrators.`,
-              );
-            }
-            if (memberships?.departmentExists && !await memberships.departmentExists(context.workspace, deptId)) {
-              throw new WorkspaceError("not_found", "There is no such department in this organization.");
-            }
-            const deptPrefixes = adminPrivileges
-              ? await adminPrivileges.settingPrefixesFor(context, { scope: "department", departmentId: deptId })
-              : grant.settingPrefixes;
-            if (!deptPrefixes || !privilegeCoversSettingKey({ settingPrefixes: deptPrefixes }, key)) {
-              throw new WorkspaceError("forbidden", `Your department administrative privileges do not cover setting "${key}".`);
-            }
-          } else {
-            const orgPrefixes = adminPrivileges
-              ? await adminPrivileges.settingPrefixesFor(context, { scope: "organization" })
-              : grant.settingPrefixes;
-            if (!orgPrefixes || !privilegeCoversSettingKey({ settingPrefixes: orgPrefixes }, key)) {
-              throw new WorkspaceError("forbidden", `Your administrative privileges do not cover setting "${key}".`);
-            }
-          }
         }
+      }
 
-        if (deptId && memberships?.departmentExists && !await memberships.departmentExists(context.workspace, deptId)) {
-          throw new WorkspaceError("not_found", "There is no such department in this organization.");
+      if (deptId && memberships?.departmentExists && !(await memberships.departmentExists(context.workspace, deptId))) {
+        throw new WorkspaceError("not_found", "There is no such department in this organization.");
+      }
+      if (groupId && memberships?.groupExists && !(await memberships.groupExists(context.workspace, groupId))) {
+        throw new WorkspaceError("not_found", "There is no such group in this organization.");
+      }
+      if (userId && memberships?.memberIds) {
+        const members = await memberships.memberIds(context.workspace);
+        if (!members.includes(userId)) {
+          throw new WorkspaceError("not_found", "There is no such member in this organization.");
         }
-        if (groupId && memberships?.groupExists && !await memberships.groupExists(context.workspace, groupId)) {
-          throw new WorkspaceError("not_found", "There is no such group in this organization.");
-        }
-        if (userId && memberships?.memberIds) {
-          const members = await memberships.memberIds(context.workspace);
-          if (!members.includes(userId)) {
-            throw new WorkspaceError("not_found", "There is no such member in this organization.");
-          }
-        }
+      }
 
-        const at: ConfigContext = {
-          organization: context.workspace,
-          ...(deptId ? { department: deptId } : {}),
-          ...(groupId ? { group: groupId } : {}),
-          ...(userId ? { user: userId } : targetScope === "user" ? { user: context.actor.id } : {}),
-        };
-        const effective = await configuration.resolve(key, at);
-        const isSecret = definition.type === "secret";
+      const at: ConfigContext = {
+        organization: context.workspace,
+        ...(deptId ? { department: deptId } : {}),
+        ...(groupId ? { group: groupId } : {}),
+        ...(userId ? { user: userId } : targetScope === "user" ? { user: context.actor.id } : {}),
+      };
+      const effective = await configuration.resolve(key, at);
+      const isSecret = definition.type === "secret";
 
-        const t = await texts(context);
-        const reader = context.localization ?? productLocalization;
-        const display = formatters(reader);
-        const translation = definition.translations?.[reader.uiLocale];
-        const layerName = (layer: ConfigLayer) => t(`admin.explain.layer.${layer}`);
-        const layerNote = (layer: ConfigLayer, active: boolean, reason?: string) => {
-          if (reason) return t("admin.explain.lock", { layer: layerName(layer), reason });
-          return t(active ? "admin.explain.active" : "admin.explain.stored", { layer: layerName(layer) });
-        };
-        function show(value: ConfigValue | undefined): string {
-          if (isSecret) return t(effective.set ? "admin.explain.secretSet" : "admin.explain.notSet");
-          if (value === undefined) return t("admin.explain.notSet");
-          if (typeof value === "number") return display.number(value, { maximumSignificantDigits: 21 });
-          if (typeof value === "boolean") return t(value ? "admin.posture.value.on" : "admin.posture.value.off");
-          if (Array.isArray(value)) return display.list(value);
-          if (definition?.type === "enum" && definition.options?.includes(value)) {
-            return translation?.options?.[value] ?? definition.optionLabels?.[value] ?? value;
-          }
-          return value;
+      const t = await texts(context);
+      const reader = context.localization ?? productLocalization;
+      const display = formatters(reader);
+      const translation = definition.translations?.[reader.uiLocale];
+      const layerName = (layer: ConfigLayer) => t(`admin.explain.layer.${layer}`);
+      const layerNote = (layer: ConfigLayer, active: boolean, reason?: string) => {
+        if (reason) return t("admin.explain.lock", { layer: layerName(layer), reason });
+        return t(active ? "admin.explain.active" : "admin.explain.stored", { layer: layerName(layer) });
+      };
+      function show(value: ConfigValue | undefined): string {
+        if (isSecret) return t(effective.set ? "admin.explain.secretSet" : "admin.explain.notSet");
+        if (value === undefined) return t("admin.explain.notSet");
+        if (typeof value === "number") return display.number(value, { maximumSignificantDigits: 21 });
+        if (typeof value === "boolean") return t(value ? "admin.posture.value.on" : "admin.posture.value.off");
+        if (Array.isArray(value)) return display.list(value);
+        if (definition?.type === "enum" && definition.options?.includes(value)) {
+          return translation?.options?.[value] ?? definition.optionLabels?.[value] ?? value;
         }
+        return value;
+      }
 
-        const layers: SettingExplanationLayer[] = [];
-        // A default that follows another setting is not in the definition: the resolved value is what there is to show.
-        const initial = definition.default ?? (effective.source === "default" ? effective.value : undefined);
+      const layers: SettingExplanationLayer[] = [];
+      // A default that follows another setting is not in the definition: the resolved value is what there is to show.
+      const initial = definition.default ?? (effective.source === "default" ? effective.value : undefined);
+      layers.push({
+        layer: "default",
+        ...(isSecret ? { set: definition.default !== undefined } : initial !== undefined ? { value: initial } : {}),
+        active: effective.source === "default",
+        note: layerNote("default", effective.source === "default"),
+      });
+      if (effective.source === "file" || effective.source === "environment") {
         layers.push({
-          layer: "default",
-          ...(isSecret ? { set: definition.default !== undefined } : initial !== undefined ? { value: initial } : {}),
-          active: effective.source === "default",
-          note: layerNote("default", effective.source === "default"),
+          layer: effective.source,
+          ...(isSecret ? { set: effective.set } : { value: effective.value }),
+          active: true,
+          note: layerNote(effective.source, true),
         });
-        if (effective.source === "file" || effective.source === "environment") {
+      }
+      const orgStored = definition.scopes.includes("organization")
+        ? await configuration.stored(key, "organization", placesOf(context.workspace))
+        : undefined;
+      if (orgStored && (orgStored.value !== undefined || orgStored.set || orgStored.lock)) {
+        layers.push({
+          layer: "organization",
+          scopeId: context.workspace,
+          ...(isSecret ? { set: orgStored.set } : orgStored.value !== undefined ? { value: orgStored.value } : {}),
+          ...(orgStored.lock ? { lock: orgStored.lock } : {}),
+          active: effective.source === "organization",
+          note: layerNote("organization", effective.source === "organization", orgStored.lock),
+        });
+      }
+      let own = orgStored;
+      if (deptId && definition.scopes.includes("department")) {
+        const deptStored = await configuration.stored(key, "department", {
+          organization: context.workspace,
+          department: deptId,
+        });
+        if (targetScope === "department") own = deptStored;
+        if (deptStored.value !== undefined || deptStored.set || deptStored.lock) {
           layers.push({
-            layer: effective.source,
-            ...(isSecret ? { set: effective.set } : { value: effective.value }),
-            active: true,
-            note: layerNote(effective.source, true),
+            layer: "department",
+            scopeId: deptId,
+            ...(isSecret ? { set: deptStored.set } : deptStored.value !== undefined ? { value: deptStored.value } : {}),
+            ...(deptStored.lock ? { lock: deptStored.lock } : {}),
+            active: effective.source === "department" && effective.sourceDepartment === deptId,
+            note: layerNote(
+              "department",
+              effective.source === "department" && effective.sourceDepartment === deptId,
+              deptStored.lock,
+            ),
           });
         }
-        const orgStored = definition.scopes.includes("organization")
-          ? await configuration.stored(key, "organization", placesOf(context.workspace))
-          : undefined;
-        if (orgStored && (orgStored.value !== undefined || orgStored.set || orgStored.lock)) {
+      }
+      if (groupId && definition.scopes.includes("group")) {
+        const groupStored = await configuration.stored(key, "group", {
+          organization: context.workspace,
+          group: groupId,
+        });
+        if (targetScope === "group") own = groupStored;
+        if (groupStored.value !== undefined || groupStored.set || groupStored.lock) {
           layers.push({
-            layer: "organization",
-            scopeId: context.workspace,
-            ...(isSecret ? { set: orgStored.set } : orgStored.value !== undefined ? { value: orgStored.value } : {}),
-            ...(orgStored.lock ? { lock: orgStored.lock } : {}),
-            active: effective.source === "organization",
-            note: layerNote("organization", effective.source === "organization", orgStored.lock),
+            layer: "group",
+            scopeId: groupId,
+            ...(isSecret
+              ? { set: groupStored.set }
+              : groupStored.value !== undefined
+                ? { value: groupStored.value }
+                : {}),
+            ...(groupStored.lock ? { lock: groupStored.lock } : {}),
+            active: effective.source === "group" && Boolean(effective.sourceGroups?.includes(groupId)),
+            note: layerNote(
+              "group",
+              effective.source === "group" && Boolean(effective.sourceGroups?.includes(groupId)),
+              groupStored.lock,
+            ),
           });
         }
-        let own = orgStored;
-        if (deptId && definition.scopes.includes("department")) {
-          const deptStored = await configuration.stored(key, "department", { organization: context.workspace, department: deptId });
-          if (targetScope === "department") own = deptStored;
-          if (deptStored.value !== undefined || deptStored.set || deptStored.lock) {
-            layers.push({
-              layer: "department",
-              scopeId: deptId,
-              ...(isSecret ? { set: deptStored.set } : deptStored.value !== undefined ? { value: deptStored.value } : {}),
-              ...(deptStored.lock ? { lock: deptStored.lock } : {}),
-              active: effective.source === "department" && effective.sourceDepartment === deptId,
-              note: layerNote("department", effective.source === "department" && effective.sourceDepartment === deptId, deptStored.lock),
-            });
-          }
+      }
+      if ((userId || targetScope === "user") && definition.scopes.includes("user")) {
+        const targetUserId = userId ?? context.actor.id;
+        const userStored = await configuration.stored(key, "user", {
+          organization: context.workspace,
+          user: targetUserId,
+        });
+        if (targetScope === "user") own = userStored;
+        if (userStored.value !== undefined || userStored.set) {
+          layers.push({
+            layer: "user",
+            scopeId: targetUserId,
+            ...(isSecret ? { set: userStored.set } : userStored.value !== undefined ? { value: userStored.value } : {}),
+            active: effective.source === "user",
+            note: layerNote("user", effective.source === "user"),
+          });
         }
-        if (groupId && definition.scopes.includes("group")) {
-          const groupStored = await configuration.stored(key, "group", { organization: context.workspace, group: groupId });
-          if (targetScope === "group") own = groupStored;
-          if (groupStored.value !== undefined || groupStored.set || groupStored.lock) {
-            layers.push({
-              layer: "group",
-              scopeId: groupId,
-              ...(isSecret ? { set: groupStored.set } : groupStored.value !== undefined ? { value: groupStored.value } : {}),
-              ...(groupStored.lock ? { lock: groupStored.lock } : {}),
-              active: effective.source === "group" && Boolean(effective.sourceGroups?.includes(groupId)),
-              note: layerNote("group", effective.source === "group" && Boolean(effective.sourceGroups?.includes(groupId)), groupStored.lock),
-            });
-          }
-        }
-        if ((userId || targetScope === "user") && definition.scopes.includes("user")) {
-          const targetUserId = userId ?? context.actor.id;
-          const userStored = await configuration.stored(key, "user", { organization: context.workspace, user: targetUserId });
-          if (targetScope === "user") own = userStored;
-          if (userStored.value !== undefined || userStored.set) {
-            layers.push({
-              layer: "user",
-              scopeId: targetUserId,
-              ...(isSecret ? { set: userStored.set } : userStored.value !== undefined ? { value: userStored.value } : {}),
-              active: effective.source === "user",
-              note: layerNote("user", effective.source === "user"),
-            });
-          }
-        }
+      }
 
-        const locked = Boolean(effective.locked);
-        const lockLayer = effective.locked?.by;
-        const lockReason = effective.locked?.reason;
-        const ownValue = isSecret ? undefined : own?.value;
-        const effectiveValue = isSecret ? undefined : effective.value;
-        const sourceId = effective.sourceDepartment ?? (effective.sourceGroups?.length ? display.list(effective.sourceGroups) : undefined);
-        const source = layerName(effective.source);
-        const setting = { key, value: show(effectiveValue), source: sourceId ? `${source} (${sourceId})` : source };
-        const overridden = Boolean(
-          (locked && lockLayer !== targetScope)
-          || (ownValue !== undefined && JSON.stringify(ownValue) !== JSON.stringify(effectiveValue))
-          || (effective.source !== targetScope && (effective.source === "environment" || effective.source === "file" || effective.source === "organization" || effective.source === "department")),
-        );
+      const locked = Boolean(effective.locked);
+      const lockLayer = effective.locked?.by;
+      const lockReason = effective.locked?.reason;
+      const ownValue = isSecret ? undefined : own?.value;
+      const effectiveValue = isSecret ? undefined : effective.value;
+      const sourceId =
+        effective.sourceDepartment ??
+        (effective.sourceGroups?.length ? display.list(effective.sourceGroups) : undefined);
+      const source = layerName(effective.source);
+      const setting = { key, value: show(effectiveValue), source: sourceId ? `${source} (${sourceId})` : source };
+      const overridden = Boolean(
+        (locked && lockLayer !== targetScope) ||
+        (ownValue !== undefined && JSON.stringify(ownValue) !== JSON.stringify(effectiveValue)) ||
+        (effective.source !== targetScope &&
+          (effective.source === "environment" ||
+            effective.source === "file" ||
+            effective.source === "organization" ||
+            effective.source === "department")),
+      );
 
-        let reason: string;
-        if (locked && lockLayer) {
-          const lock = lockReason ? `${layerName(lockLayer)} (${lockReason})` : layerName(lockLayer);
-          reason = lockLayer === targetScope
+      let reason: string;
+      if (locked && lockLayer) {
+        const lock = lockReason ? `${layerName(lockLayer)} (${lockReason})` : layerName(lockLayer);
+        reason =
+          lockLayer === targetScope
             ? t("admin.explain.locked", { ...setting, lock })
             : t("admin.explain.blocked", { ...setting, lock, scope: layerName(targetScope) });
-        } else if ((definition.floor || definition.narrows) && ownValue !== undefined && JSON.stringify(ownValue) !== JSON.stringify(effectiveValue)) {
-          reason = t("admin.explain.narrowed", {
-            ...setting, own: show(ownValue), scope: layerName(targetScope),
-            rule: t(definition.floor ? "admin.explain.floor" : "admin.explain.limit"),
-          });
-        } else {
-          reason = t(effective.source === targetScope ? "admin.explain.direct" : "admin.explain.inherited", setting);
-        }
+      } else if (
+        (definition.floor || definition.narrows) &&
+        ownValue !== undefined &&
+        JSON.stringify(ownValue) !== JSON.stringify(effectiveValue)
+      ) {
+        reason = t("admin.explain.narrowed", {
+          ...setting,
+          own: show(ownValue),
+          scope: layerName(targetScope),
+          rule: t(definition.floor ? "admin.explain.floor" : "admin.explain.limit"),
+        });
+      } else {
+        reason = t(effective.source === targetScope ? "admin.explain.direct" : "admin.explain.inherited", setting);
+      }
 
-        return {
-          key: definition.key,
-          label: translation?.label ?? definition.label,
-          description: translation?.description ?? definition.description,
-          module: definition.key.split(".")[0],
-          scope: targetScope,
-          ...(isSecret ? { effectiveSet: Boolean(effective.set) } : effectiveValue !== undefined ? { effectiveValue } : {}),
-          effectiveSource: effective.source,
-          ...(effective.sourceDepartment ? { sourceDepartment: effective.sourceDepartment } : {}),
-          ...(effective.sourceGroups ? { sourceGroups: effective.sourceGroups } : {}),
-          ...(effective.sourceGroupRank !== undefined ? { sourceGroupRank: effective.sourceGroupRank } : {}),
-          locked,
-          ...(lockLayer ? { lockLayer } : {}),
-          ...(lockReason ? { lockReason } : {}),
-          ...(effective.locked?.departmentId ? { lockDepartmentId: effective.locked.departmentId } : {}),
-          ...(effective.locked?.groupId ? { lockGroupId: effective.locked.groupId } : {}),
-          floor: Boolean(definition.floor),
-          narrows: Boolean(definition.narrows),
-          ...(ownValue !== undefined ? { ownValue } : {}),
-          ...(own?.version !== undefined ? { ownVersion: own.version } : {}),
-          overridden,
-          reason,
-          layers,
-        };
-      },
-    ),
+      return {
+        key: definition.key,
+        label: translation?.label ?? definition.label,
+        description: translation?.description ?? definition.description,
+        module: definition.key.split(".")[0],
+        scope: targetScope,
+        ...(isSecret
+          ? { effectiveSet: Boolean(effective.set) }
+          : effectiveValue !== undefined
+            ? { effectiveValue }
+            : {}),
+        effectiveSource: effective.source,
+        ...(effective.sourceDepartment ? { sourceDepartment: effective.sourceDepartment } : {}),
+        ...(effective.sourceGroups ? { sourceGroups: effective.sourceGroups } : {}),
+        ...(effective.sourceGroupRank !== undefined ? { sourceGroupRank: effective.sourceGroupRank } : {}),
+        locked,
+        ...(lockLayer ? { lockLayer } : {}),
+        ...(lockReason ? { lockReason } : {}),
+        ...(effective.locked?.departmentId ? { lockDepartmentId: effective.locked.departmentId } : {}),
+        ...(effective.locked?.groupId ? { lockGroupId: effective.locked.groupId } : {}),
+        floor: Boolean(definition.floor),
+        narrows: Boolean(definition.narrows),
+        ...(ownValue !== undefined ? { ownValue } : {}),
+        ...(own?.version !== undefined ? { ownVersion: own.version } : {}),
+        overridden,
+        reason,
+        layers,
+      };
+    }),
   ];
 
   const signalIngestionPort: AiopsSignalIngestionPort = {
     async correlateSystemSignal(workspaceId, signal) {
-      const correlated = await ingestAndCorrelateSignals(
-        systemContext(workspaceId),
-        [signal],
-        30,
-        { systemBypass: true },
-      );
+      const correlated = await ingestAndCorrelateSignals(systemContext(workspaceId), [signal], 30, {
+        systemBypass: true,
+      });
       return { incidentId: correlated.incident.id, created: correlated.created };
     },
     async appendSystemNote(workspaceId, incidentId, summary, opts) {
@@ -2596,24 +2981,34 @@ export function aiopsService(options: AiopsServiceOptions): {
           ...(shouldResolve ? { resolvedAt: at, resolvedBy: SYSTEM_ACTOR.id } : {}),
         });
         if (shouldResolve) {
-          await events?.publish(ctx, aiopsEvents.resolved.type, {
-            id: saved.id,
-            component: saved.component,
-            runbookSkill: saved.runbookSkill,
-            resolvedBy: SYSTEM_ACTOR.id,
-            resolvedAt: at,
-            summary,
-          }, { subject: saved.id });
+          await events?.publish(
+            ctx,
+            aiopsEvents.resolved.type,
+            {
+              id: saved.id,
+              component: saved.component,
+              runbookSkill: saved.runbookSkill,
+              resolvedBy: SYSTEM_ACTOR.id,
+              resolvedAt: at,
+              summary,
+            },
+            { subject: saved.id },
+          );
         } else {
-          await events?.publish(ctx, aiopsEvents.changed.type, {
-            id: saved.id,
-            change: "mitigated",
-            state: saved.state,
-            severity: saved.severity,
-            ...(saved.ownerUserId ? { ownerUserId: saved.ownerUserId } : {}),
-            actorId: SYSTEM_ACTOR.id,
-            summary,
-          }, { subject: saved.id });
+          await events?.publish(
+            ctx,
+            aiopsEvents.changed.type,
+            {
+              id: saved.id,
+              change: "mitigated",
+              state: saved.state,
+              severity: saved.severity,
+              ...(saved.ownerUserId ? { ownerUserId: saved.ownerUserId } : {}),
+              actorId: SYSTEM_ACTOR.id,
+              summary,
+            },
+            { subject: saved.id },
+          );
         }
       });
     },
@@ -2625,29 +3020,33 @@ export function aiopsService(options: AiopsServiceOptions): {
     signalIngestionPort,
     runScheduledPatrol,
     serve(app: FastifyInstance, allow: ServerContext["allow"]) {
-      app.get(EMERGENCY_STOP_ROUTE, {
-        preHandler: allow("read"),
-        schema: {
-          summary: "Organization Emergency Stop status for the workspace shell banner",
-          tags: ["admin"],
+      app.get(
+        EMERGENCY_STOP_ROUTE,
+        {
+          preHandler: allow("read"),
+          schema: {
+            summary: "Organization Emergency Stop status for the workspace shell banner",
+            tags: ["admin"],
+          },
         },
-      }, async (request) => {
-        const workspace = request.principal?.workspace;
-        if (!workspace?.id) {
-          throw new WorkspaceError("forbidden", "An active organization is required.");
-        }
-        if (workspace.role === "guest") {
-          return { workspaceId: workspace.id, active: false, updatedAt: 0 };
-        }
-        const state = await readEmergencyStop(workspace.id);
-        // Minimize disclosure on the workspace-wide banner route: never expose actor IDs or historical post-lift reasons.
-        return {
-          workspaceId: workspace.id,
-          active: state.active,
-          ...(state.active && state.reason ? { reason: state.reason } : {}),
-          updatedAt: state.updatedAt,
-        };
-      });
+        async (request) => {
+          const workspace = request.principal?.workspace;
+          if (!workspace?.id) {
+            throw new WorkspaceError("forbidden", "An active organization is required.");
+          }
+          if (workspace.role === "guest") {
+            return { workspaceId: workspace.id, active: false, updatedAt: 0 };
+          }
+          const state = await readEmergencyStop(workspace.id);
+          // Minimize disclosure on the workspace-wide banner route: never expose actor IDs or historical post-lift reasons.
+          return {
+            workspaceId: workspace.id,
+            active: state.active,
+            ...(state.active && state.reason ? { reason: state.reason } : {}),
+            updatedAt: state.updatedAt,
+          };
+        },
+      );
     },
   };
 }

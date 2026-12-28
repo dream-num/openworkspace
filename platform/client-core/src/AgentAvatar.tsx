@@ -57,18 +57,28 @@ export function AgentAvatar({
     composite,
   });
 
-  const label = model.ownerKind === "organization"
-    ? t("workspace.agentAvatar.organizationOf", { agent: agentName, organization: model.ownerName ?? "" }).trim()
-    : model.ownerKind === "person" && model.ownerName
-      ? (model.departed
-        ? t("workspace.agentAvatar.formerOwnerOf", { agent: agentName, person: model.ownerName })
-        : t("workspace.agentAvatar.ownerOf", { agent: agentName, person: model.ownerName }))
-      : agentName;
+  const label =
+    model.ownerKind === "organization"
+      ? t("workspace.agentAvatar.organizationOf", { agent: agentName, organization: model.ownerName ?? "" }).trim()
+      : model.ownerKind === "person" && model.ownerName
+        ? model.departed
+          ? t("workspace.agentAvatar.formerOwnerOf", { agent: agentName, person: model.ownerName })
+          : t("workspace.agentAvatar.ownerOf", { agent: agentName, person: model.ownerName })
+        : agentName;
 
   const renderFace = (faceSize: number) =>
-    Face
-      ? <Face face={model.resolvedFace} seed={agentId} label={agentName} size={faceSize} state={state} still={model.stillFace}/>
-      : <Assistant size={Math.max(12, Math.round(faceSize * 0.78))} aria-hidden="true"/>;
+    Face ? (
+      <Face
+        face={model.resolvedFace}
+        seed={agentId}
+        label={agentName}
+        size={faceSize}
+        state={state}
+        still={model.stillFace}
+      />
+    ) : (
+      <Assistant size={Math.max(12, Math.round(faceSize * 0.78))} aria-hidden="true" />
+    );
 
   if (!model.composite) {
     return (
@@ -91,7 +101,9 @@ export function AgentAvatar({
     "ow-agent-avatar-owner",
     model.ownerKind === "organization" ? "ow-agent-avatar-org" : "",
     model.departed ? "ow-agent-avatar-departed" : "",
-  ].filter(Boolean).join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const showInitial = !model.ownerImage && !model.erased && !(model.ownerKind === "organization" && !model.ownerName);
 
@@ -113,11 +125,18 @@ export function AgentAvatar({
         data-initial={showInitial ? model.ownerInitial : undefined}
       >
         {model.ownerImage ? (
-          <img className="ow-agent-avatar-img" src={model.ownerImage} alt="" width={size} height={size} draggable={false}/>
+          <img
+            className="ow-agent-avatar-img"
+            src={model.ownerImage}
+            alt=""
+            width={size}
+            height={size}
+            draggable={false}
+          />
         ) : model.erased ? (
-          <Users size={Math.max(14, Math.round(size * 0.52))}/>
+          <Users size={Math.max(14, Math.round(size * 0.52))} />
         ) : model.ownerKind === "organization" && !model.ownerName ? (
-          <Building size={Math.max(14, Math.round(size * 0.52))}/>
+          <Building size={Math.max(14, Math.round(size * 0.52))} />
         ) : null}
       </span>
       <span

@@ -81,7 +81,8 @@ export default {
   "calendar.timeGrid": "Schedule grid",
   "calendar.applied.earlier": "Its start comes twice as the clocks go back: it is the first of the two.",
   "calendar.applied.later": "Its start comes twice as the clocks go back: it is the second of the two.",
-  "calendar.applied.shiftForward": "Its start falls in the hour the clocks skip: it starts when they have moved forward.",
+  "calendar.applied.shiftForward":
+    "Its start falls in the hour the clocks skip: it starts when they have moved forward.",
   "calendar.attachments": "Attachments",
   "calendar.busy": "Busy",
   "calendar.calendar": "Calendar",
@@ -131,7 +132,8 @@ export default {
   "calendar.booking.verification": "Verification: {prompt}",
   "calendar.booking.verificationLoading": "Loading verification…",
   "calendar.booking.rateLimited": "Too many booking requests. Wait a moment and try again.",
-  "calendar.booking.verifiedOnly": "Only the verified recipient can open this appointment here. You can also use the private guest link in your confirmation email.",
+  "calendar.booking.verifiedOnly":
+    "Only the verified recipient can open this appointment here. You can also use the private guest link in your confirmation email.",
   "calendar.booking.reference": "Booking reference: {reference}",
   "calendar.booking.unavailable": "This booking link is unavailable.",
   "calendar.cancel": "Cancel",
@@ -166,7 +168,8 @@ export default {
   "calendar.agent.hostDisabled": "The host turned off attending agents for this meeting.",
   "calendar.agent.updateLabel": "Prepared update (optional)",
   "calendar.agent.updatePlaceholder": "Write a short update for your agent to read aloud if called on…",
-  "calendar.agent.updateHint": "Your agent reads only this update if given the floor, never votes or makes commitments, and sends private notes back to you.",
+  "calendar.agent.updateHint":
+    "Your agent reads only this update if given the floor, never votes or makes commitments, and sends private notes back to you.",
   "calendar.agent.saveUpdate": "Save update",
   "calendar.agent.saved": "Saved. Your agent will attend and send private notes back to you.",
   "calendar.respondRecurring": "RSVP to recurring event",
@@ -215,7 +218,8 @@ export default {
   "calendar.reminder.off": "No reminder",
   "calendar.reminder.custom": "Custom time",
   "calendar.reminder.minutes": "Minutes before each occurrence",
-  "calendar.reminder.lead": "{minutes, select, 0 {At the start} 60 {1 hour before} 1440 {1 day before} 10080 {1 week before} other {{minutes} minutes before}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {At the start} 60 {1 hour before} 1440 {1 day before} 10080 {1 week before} other {{minutes} minutes before}}",
   "calendar.reminder.save": "Save my reminder",
   "calendar.repeat": "Repeat",
   "calendar.repeat.daily": "Daily",
@@ -223,7 +227,8 @@ export default {
   "calendar.repeat.minutely": "Every minute",
   "calendar.repeat.monthDate": "Monthly on the same date",
   "calendar.repeatInterval": "Repeat every",
-  "calendar.repeatUnit": "{unit, select, DAILY {{count, plural, one {day} other {days}}} WEEKLY {{count, plural, one {week} other {weeks}}} MONTHLY {{count, plural, one {month} other {months}}} YEARLY {{count, plural, one {year} other {years}}} HOURLY {{count, plural, one {hour} other {hours}}} other {{count, plural, one {minute} other {minutes}}}}",
+  "calendar.repeatUnit":
+    "{unit, select, DAILY {{count, plural, one {day} other {days}}} WEEKLY {{count, plural, one {week} other {weeks}}} MONTHLY {{count, plural, one {month} other {months}}} YEARLY {{count, plural, one {year} other {years}}} HOURLY {{count, plural, one {hour} other {hours}}} other {{count, plural, one {minute} other {minutes}}}}",
   "calendar.repeat.monthly": "Monthly on the same weekday",
   "calendar.repeat.none": "Does not repeat",
   "calendar.repeat.weekdays": "Every weekday (Monday to Friday)",
@@ -255,7 +260,8 @@ export default {
   "calendar.schedule.minutes": "{count, plural, one {# minute} other {# minutes}}",
   "calendar.schedule.hours": "{count, plural, one {# hour} other {# hours}}",
   "calendar.schedule.custom": "Custom duration",
-  "calendar.range.duration": "{hours, plural, one {# hour} other {# hours}} {minutes, plural, one {# minute} other {# minutes}}",
+  "calendar.range.duration":
+    "{hours, plural, one {# hour} other {# hours}} {minutes, plural, one {# minute} other {# minutes}}",
   "calendar.schedule.durationTitle": "Appointment duration",
   "calendar.schedule.durationHint": "How long should each appointment last?",
   "calendar.schedule.weeklyHint": "Choose the hours you offer each week.",
@@ -280,7 +286,8 @@ export default {
   "calendar.schedule.question": "Question",
   "calendar.schedule.removeQuestion": "Remove {label}",
   "calendar.schedule.emailReminder": "Email reminder",
-  "calendar.schedule.reminderHint": "The person who made the appointment will get a reminder email before the appointment.",
+  "calendar.schedule.reminderHint":
+    "The person who made the appointment will get a reminder email before the appointment.",
   "calendar.schedule.reminderTime": "Reminder {count}",
   "calendar.schedule.atStart": "When event starts",
   "calendar.schedule.before": "{time} before",
@@ -308,9 +315,11 @@ export default {
   "calendar.schedule.clear": "Remove formatting",
   "calendar.schedule.linkText": "Text to display",
   "calendar.schedule.address": "Web address (https:// or http://)",
-  "calendar.schedule.longDescription": "Shorten the description or simplify the formatting. The limit is 8,000 characters including link addresses.",
+  "calendar.schedule.longDescription":
+    "Shorten the description or simplify the formatting. The limit is 8,000 characters including link addresses.",
   "calendar.schedule.description": "Description",
-  "calendar.schedule.descriptionHint": "Add a note that explains your service. This will appear on your booking page and in confirmation emails.",
+  "calendar.schedule.descriptionHint":
+    "Add a note that explains your service. This will appear on your booking page and in confirmation emails.",
   "calendar.schedule.form": "Booking form",
   "calendar.schedule.formHint": "First name · Last name · Email address · Verification",
   "calendar.schedule.confirmations": "Booking confirmations and reminders",
@@ -460,7 +469,8 @@ export default {
   "calendar.tasks.ruleUpdated": "Task updated",
   "calendar.tasks.minutesChanged": "The meeting action changed. Review this task before confirming.",
   "calendar.tasks.acceptedInMeeting": "Accepted in the meeting",
-  "calendar.tasks.openStepsQuestion": "{count, plural, one {This task has # open step. Complete it too?} other {This task has # open steps. Complete them too?}}",
+  "calendar.tasks.openStepsQuestion":
+    "{count, plural, one {This task has # open step. Complete it too?} other {This task has # open steps. Complete them too?}}",
   "calendar.tasks.overdueOn": "Overdue, was due {when}",
   "calendar.tasks.pendingCount": "{count, plural, one {# task to confirm} other {# tasks to confirm}}",
   "calendar.tasks.planned": "Schedule",
@@ -511,7 +521,8 @@ export default {
   "calendar.tasks.yesterday": "Yesterday",
   "calendar.addPeopleOrGroups": "Add people or groups",
   "calendar.admin.resourcesTitle": "Calendar resources",
-  "calendar.admin.resourcesSubtitle": "Configure buildings, conference rooms and bookable equipment for automatic conflict-free booking.",
+  "calendar.admin.resourcesSubtitle":
+    "Configure buildings, conference rooms and bookable equipment for automatic conflict-free booking.",
   "calendar.admin.buildings": "Buildings",
   "calendar.admin.building": "Building",
   "calendar.admin.buildingName": "Building name",
@@ -617,11 +628,13 @@ export default {
   "calendar.team.kind.personal": "Personal calendar",
   "calendar.team.kind.team": "Shared team calendar",
   "calendar.mail.title": "Events from Mail",
-  "calendar.mail.description": "Automatically add flights, hotel stays, reservations and invitations from your readable emails.",
+  "calendar.mail.description":
+    "Automatically add flights, hotel stays, reservations and invitations from your readable emails.",
   "calendar.mail.enableToggle": "Automatically add events from Mail",
   "calendar.mail.orgDisabled": "Disabled by your organization administrator.",
   "calendar.mail.locked": "Locked by your organization administrator.",
-  "calendar.mail.importedTotal": "{count, plural, one {# event imported from Mail so far} other {# events imported from Mail so far}}",
+  "calendar.mail.importedTotal":
+    "{count, plural, one {# event imported from Mail so far} other {# events imported from Mail so far}}",
   "calendar.mail.scanNow": "Scan Mail now",
   "calendar.mail.scanning": "Scanning Mail…",
   "calendar.mail.syncedToast": "{count, plural, one {Added # event from Mail} other {Added # events from Mail}}",
@@ -715,7 +728,8 @@ export default {
   "calendar.coex.oauth.redirect": "Authorized redirect URI for Google Cloud",
   "calendar.coex.oauth.renewed": "Automatically renewed on {time}",
   "calendar.coex.oauth.active": "Automatic renewal is on",
-  "calendar.coex.oauth.hint": "Sign in to sync availability. You can enable two-way meeting sync separately after connecting.",
+  "calendar.coex.oauth.hint":
+    "Sign in to sync availability. You can enable two-way meeting sync separately after connecting.",
   "calendar.coex.oauth.connect": "Connect with Google",
   "calendar.coex.oauth.reconnect": "Reconnect with Google",
   "calendar.coex.oauth.connected": "Google Calendar connected",
@@ -723,10 +737,12 @@ export default {
   "calendar.coex.oauth.failed": "Couldn’t connect. Sign in again and allow the requested calendar permissions.",
   "calendar.coex.oauth.changed": "Check the connection settings and choose the original Google account.",
   "calendar.coex.title": "External calendars",
-  "calendar.coex.privateMeetings": "Sync meeting details, guests and replies both ways with a private workspace calendar",
+  "calendar.coex.privateMeetings":
+    "Sync meeting details, guests and replies both ways with a private workspace calendar",
   "calendar.coex.chooseCalendar": "Choose a calendar",
   "calendar.coex.refreshCalendar": "Refresh meetings and availability",
-  "calendar.coex.pendingMeetings": "{count, plural, one {# meeting is still pending. Check notifications for details.} other {# meetings are still pending. Check notifications for details.}}",
+  "calendar.coex.pendingMeetings":
+    "{count, plural, one {# meeting is still pending. Check notifications for details.} other {# meetings are still pending. Check notifications for details.}}",
   "calendar.coex.meetingsRefreshed": "Meetings and availability refreshed",
   "calendar.coex.googleCalendar": "Google calendar to synchronize",
   "calendar.coex.joinGoogle": "Join video meeting",
@@ -737,11 +753,13 @@ export default {
   "calendar.coex.timePending": "Your choice is saved. Calendar will retry synchronization automatically.",
   "calendar.coex.timeSaved": "Time saved for this occurrence",
   "calendar.coex.syncUpdated": "Meeting sync settings updated",
-  "calendar.coex.privacyNote": "By default only busy times are stored. Turn on two-way meeting sync separately to store event details in your private workspace calendar.",
+  "calendar.coex.privacyNote":
+    "By default only busy times are stored. Turn on two-way meeting sync separately to store event details in your private workspace calendar.",
   "calendar.coex.connectedAccounts": "Connected accounts",
   "calendar.coex.noAccounts": "No external calendars connected yet.",
   "calendar.coex.connectNew": "Connect an external calendar",
-  "calendar.coex.noOrgProviders": "No external calendar providers are enabled for your organization. An administrator can connect Google Calendar, Microsoft 365, or CalDAV in Admin › Apps › Calendar.",
+  "calendar.coex.noOrgProviders":
+    "No external calendar providers are enabled for your organization. An administrator can connect Google Calendar, Microsoft 365, or CalDAV in Admin › Apps › Calendar.",
   "calendar.coex.providerSelect": "Provider",
   "calendar.coex.accountLabel": "External account",
   "calendar.coex.accountLabelPlaceholder": "name@example.com",
@@ -751,7 +769,8 @@ export default {
   "calendar.coex.password": "App password",
   "calendar.coex.userWriteToggle": "Allow writing workspace events to this outside calendar",
   "calendar.coex.toggleUserWriteFor": "Toggle external calendar write-back for {label}",
-  "calendar.coex.orgWriteOffHint": "Organization write-back is currently off; events stay in Open Workspace until an administrator enables it.",
+  "calendar.coex.orgWriteOffHint":
+    "Organization write-back is currently off; events stay in Open Workspace until an administrator enables it.",
   "calendar.coex.newAccessToken": "New Google access token",
   "calendar.coex.reconnectButton": "Reconnect calendar",
   "calendar.coex.connectButton": "Connect calendar",
@@ -761,10 +780,13 @@ export default {
   "calendar.coex.disconnectNamed": "Disconnect {label}",
   "calendar.coex.connectedToast": "External calendar connected",
   "calendar.coex.writeUpdated": "External write-back preference saved",
-  "calendar.coex.syncedToast": "{count, plural, one {Synced # busy span from external calendar} other {Synced # busy spans from external calendar}}",
+  "calendar.coex.syncedToast":
+    "{count, plural, one {Synced # busy span from external calendar} other {Synced # busy spans from external calendar}}",
   "calendar.coex.disconnectedToast": "External calendar disconnected",
-  "calendar.coex.awaitingSync": "Account saved. Use the refresh button next to the account to retry the first availability sync.",
-  "calendar.coex.busySpanSummary": "{count, plural, one {# active busy span cached} other {# active busy spans cached}}",
+  "calendar.coex.awaitingSync":
+    "Account saved. Use the refresh button next to the account to retry the first availability sync.",
+  "calendar.coex.busySpanSummary":
+    "{count, plural, one {# active busy span cached} other {# active busy spans cached}}",
   "calendar.coex.savedLocally": "Event saved in Open Calendar. The external calendar copy could not be created.",
   "calendar.coex.alsoWriteExternal": "Create a copy in {label} (later changes stay in Open Calendar)",
   "calendar.coex.supported": "Supported",
@@ -783,8 +805,10 @@ export default {
   "calendar.coex.ability.rooms": "Rooms",
   "calendar.coex.ability.changeNotifications": "Change notifications",
   "calendar.coex.admin.title": "Calendar providers",
-  "calendar.coex.admin.subtitle": "Connect Google Calendar, Microsoft 365, or CalDAV for coexistence with attention pacing, two-way free/busy, and optional event write-back.",
-  "calendar.coex.admin.privacyBoundary": "Only minimal busy spans are cached for attention pacing and scheduling; outside event titles, transcripts, and chat histories are never ingested.",
+  "calendar.coex.admin.subtitle":
+    "Connect Google Calendar, Microsoft 365, or CalDAV for coexistence with attention pacing, two-way free/busy, and optional event write-back.",
+  "calendar.coex.admin.privacyBoundary":
+    "Only minimal busy spans are cached for attention pacing and scheduling; outside event titles, transcripts, and chat histories are never ingested.",
   "calendar.coex.admin.addProviderHeading": "Add calendar provider",
   "calendar.coex.admin.configuredHeading": "Configured providers",
   "calendar.coex.admin.abilitiesHeading": "Provider capabilities",
@@ -850,7 +874,8 @@ export default {
   "calendar.todoDesk.sample.roster": "Update the on-call roster",
   "calendar.todoDesk.sample.room": "Confirm the review room",
   "calendar.todoDesk.sample.notes": "Draft the release notes",
-  "calendar.desk.left": "{date}. {count, plural, =0 {Nothing left today} one {# event left today} other {# events left today}}",
+  "calendar.desk.left":
+    "{date}. {count, plural, =0 {Nothing left today} one {# event left today} other {# events left today}}",
   "calendar.desk.none": "Nothing planned for the next seven days",
   "calendar.desk.more": "{count} more",
   "calendar.desk.free": "Free",

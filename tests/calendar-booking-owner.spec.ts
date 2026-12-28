@@ -1,8 +1,11 @@
-import { expect, test } from "@playwright/test";
 import type { AppointmentSchedule } from "@open-workspace/calendar-contracts/booking";
+import { expect, test } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 
-test("BP2: an organizer creates, publishes, updates and withdraws a booking page from Calendar", async ({ page, browser }, info) => {
+test("BP2: an organizer creates, publishes, updates and withdraws a booking page from Calendar", async ({
+  page,
+  browser,
+}, info) => {
   test.setTimeout(90_000);
   const server = await freshServer(`${CORE},calendar,todos`);
   const visitor = await browser.newContext();
@@ -11,9 +14,12 @@ test("BP2: an organizer creates, publishes, updates and withdraws a booking page
     await makeAdministrator(page);
     await skipStarterPack(page);
     await expect(page.getByRole("heading", { name: "Your workspace is ready" })).toBeVisible();
-    const event = await page.request.post(`${server.origin}/workspace-api/capabilities/calendar.event.create`, { data: {
-      title: "Private review", time: { kind: "zoned", start: "2026-12-16T12:00", end: "2026-12-16T13:00", timeZone: "UTC" },
-    } });
+    const event = await page.request.post(`${server.origin}/workspace-api/capabilities/calendar.event.create`, {
+      data: {
+        title: "Private review",
+        time: { kind: "zoned", start: "2026-12-16T12:00", end: "2026-12-16T13:00", timeZone: "UTC" },
+      },
+    });
     expect(event.ok()).toBe(true);
     await page.goto(`${server.origin}/?ref=private-calendar#/calendar/week/2026-12-16`);
     await page.getByRole("button", { name: "Create", exact: true }).click();
@@ -41,7 +47,8 @@ test("BP2: an organizer creates, publishes, updates and withdraws a booking page
     }
     expect((await dialog.locator(".cs-panel").boundingBox())?.width).toBe(448);
     await info.attach("organizer-schedule", { body: await page.screenshot(), contentType: "image/png" });
-    for (let index = 0; index < 5; index++) await dialog.getByRole("button", { name: "Remove time period" }).last().click();
+    for (let index = 0; index < 5; index++)
+      await dialog.getByRole("button", { name: "Remove time period" }).last().click();
     await expect(periods).toHaveCount(0);
     await dialog.getByLabel("Appointment duration", { exact: true }).selectOption("30");
     await dialog.getByText("Scheduling window", { exact: true }).click();
@@ -59,7 +66,10 @@ test("BP2: an organizer creates, publishes, updates and withdraws a booking page
     await tuesday.getByRole("button", { name: "Add a time period" }).click();
     await expect(tuesday.getByLabel("From", { exact: true }).last()).toHaveValue("09:00");
     await tuesday.getByRole("button", { name: "Remove time period" }).last().click();
-    await dialog.getByRole("group", { name: "Thu", exact: true }).getByRole("button", { name: "Add a time period" }).click();
+    await dialog
+      .getByRole("group", { name: "Thu", exact: true })
+      .getByRole("button", { name: "Add a time period" })
+      .click();
     await expect(periods).toHaveCount(2);
     await expect(preview).toContainText("UTC");
     expect((await periods.first().boundingBox())?.height).toBe(192);
@@ -74,34 +84,54 @@ test("BP2: an organizer creates, publishes, updates and withdraws a booking page
     await next.click();
     await expect(dialog.getByLabel("Public host name")).toHaveValue("Ada Lovelace");
     const list = async (): Promise<AppointmentSchedule[]> => {
-      const res = await page.request.post(`${server.origin}/workspace-api/capabilities/calendar.appointment.list`, { data: { calendar } });
+      const res = await page.request.post(`${server.origin}/workspace-api/capabilities/calendar.appointment.list`, {
+        data: { calendar },
+      });
       expect(res.ok()).toBe(true);
       return res.json();
     };
     const create = "**/workspace-api/capabilities/calendar.appointment.create";
     let release!: () => void;
-    const held = new Promise<void>(resolve => { release = resolve; });
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
     let committed = false;
-    await page.route(create, async route => {
-      expect((await route.fetch()).ok()).toBe(true);
-      committed = true;
-      await held;
-      await route.abort("failed");
-    }, { times: 1 });
+    await page.route(
+      create,
+      async (route) => {
+        expect((await route.fetch()).ok()).toBe(true);
+        committed = true;
+        await held;
+        await route.abort("failed");
+      },
+      { times: 1 },
+    );
     await dialog.getByRole("button", { name: "Save draft" }).click();
     try {
       await expect.poll(() => committed).toBe(true);
       await expect(dialog.getByLabel("Schedule title")).toBeDisabled();
       await expect(dialog.getByRole("button", { name: "Back", exact: true })).toBeDisabled();
-    } finally { release(); }
+    } finally {
+      release();
+    }
     await expect(dialog.getByRole("alert")).toBeVisible();
     await expect(dialog.getByLabel("Schedule title")).toBeDisabled();
     await dialog.getByRole("button", { name: "Retry the same change" }).click();
     await expect(dialog.getByText("Draft", { exact: true })).toBeVisible();
     const drafts = await list();
     expect(drafts).toHaveLength(1);
-    expect(drafts[0]).toMatchObject({ title: "Book a review", durationMinutes: 30, dailyLimit: 2, bufferMinutes: 15, minimumLeadMinutes: 240, advanceDays: 21,
-      windows: [{ weekday: 2, startMinute: 1200, endMinute: 1440 }, { weekday: 4, startMinute: 540, endMinute: 1020 }] });
+    expect(drafts[0]).toMatchObject({
+      title: "Book a review",
+      durationMinutes: 30,
+      dailyLimit: 2,
+      bufferMinutes: 15,
+      minimumLeadMinutes: 240,
+      advanceDays: 21,
+      windows: [
+        { weekday: 2, startMinute: 1200, endMinute: 1440 },
+        { weekday: 4, startMinute: 540, endMinute: 1020 },
+      ],
+    });
     await dialog.getByRole("button", { name: "Publish booking page" }).click();
     const link = dialog.getByRole("link", { name: "Open booking page" });
     await expect(link).toBeVisible();
@@ -110,14 +140,24 @@ test("BP2: an organizer creates, publishes, updates and withdraws a booking page
     const share = dialog.getByLabel("Public link for anyone to book");
     await expect(share).toHaveValue(publicUrl);
     await page.evaluate(() => {
-      Object.defineProperty(navigator, "clipboard", { value: { writeText: async (value: string) => { document.body.dataset.copied = value; } } });
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (value: string) => {
+            document.body.dataset.copied = value;
+          },
+        },
+      });
     });
     await dialog.getByRole("button", { name: "Copy link" }).click();
     await expect(page.locator("body")).toHaveAttribute("data-copied", publicUrl);
     await expect(dialog.getByRole("button", { name: "Link copied" })).toBeVisible();
     await info.attach("booking-share", { body: await page.screenshot(), contentType: "image/png" });
     await share.focus();
-    expect(await share.evaluate((field: HTMLInputElement) => field.value.slice(field.selectionStart ?? 0, field.selectionEnd ?? 0))).toBe(publicUrl);
+    expect(
+      await share.evaluate((field: HTMLInputElement) =>
+        field.value.slice(field.selectionStart ?? 0, field.selectionEnd ?? 0),
+      ),
+    ).toBe(publicUrl);
     const guest = await visitor.newPage();
     await guest.goto(publicUrl);
     await expect(guest.getByRole("heading", { name: "Book a review" })).toBeVisible();
@@ -126,10 +166,24 @@ test("BP2: an organizer creates, publishes, updates and withdraws a booking page
     await dialog.getByLabel("Schedule title").fill("Updated review");
     // Another authorized client changed the same live schedule after the form opened.
     const [saved] = await list();
-    const later = await page.request.post(`${server.origin}/workspace-api/capabilities/calendar.appointment.update`, { data: {
-      calendar, id: saved.id, expectedVersion: saved.version, settings: { title: "Another editor's review", description: saved.description,
-        timeZone: saved.timeZone, windows: saved.windows, durationMinutes: saved.durationMinutes, minimumLeadMinutes: saved.minimumLeadMinutes,
-        advanceDays: saved.advanceDays, bufferMinutes: saved.bufferMinutes, dailyLimit: saved.dailyLimit } } });
+    const later = await page.request.post(`${server.origin}/workspace-api/capabilities/calendar.appointment.update`, {
+      data: {
+        calendar,
+        id: saved.id,
+        expectedVersion: saved.version,
+        settings: {
+          title: "Another editor's review",
+          description: saved.description,
+          timeZone: saved.timeZone,
+          windows: saved.windows,
+          durationMinutes: saved.durationMinutes,
+          minimumLeadMinutes: saved.minimumLeadMinutes,
+          advanceDays: saved.advanceDays,
+          bufferMinutes: saved.bufferMinutes,
+          dailyLimit: saved.dailyLimit,
+        },
+      },
+    });
     expect(later.ok()).toBe(true);
     await next.click();
     await dialog.getByRole("button", { name: "Update public page" }).click();
@@ -161,16 +215,29 @@ test("BP2: an organizer creates, publishes, updates and withdraws a booking page
     await expect(link).toBeVisible();
     expect(new URL((await link.getAttribute("href"))!, server.origin).href).not.toBe(publicUrl);
   } finally {
-    try { await visitor.close(); } finally {
-      try { await page.close(); } finally { await server.stop(); }
+    try {
+      await visitor.close();
+    } finally {
+      try {
+        await page.close();
+      } finally {
+        await server.stop();
+      }
     }
   }
 });
 
-test("BP2: published working hours follow the visitor's viewport, month and keyboard selection", async ({ page, browser }, info) => {
+test("BP2: published working hours follow the visitor's viewport, month and keyboard selection", async ({
+  page,
+  browser,
+}, info) => {
   test.setTimeout(90_000);
   const server = await freshServer(`${CORE},calendar,todos`);
-  const visitor = await browser.newContext({ locale: "en-US", timezoneId: "Asia/Shanghai", viewport: { width: 1280, height: 780 } });
+  const visitor = await browser.newContext({
+    locale: "en-US",
+    timezoneId: "Asia/Shanghai",
+    viewport: { width: 1280, height: 780 },
+  });
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
@@ -203,7 +270,7 @@ test("BP2: published working hours follow the visitor's viewport, month and keyb
     await monday.getByRole("checkbox", { name: "Sat" }).check();
     await monday.getByRole("button", { name: "Apply" }).click();
     await expect(dialog.locator(".cs-band")).toHaveCount(6);
-    expect(await dialog.locator(".cs-scroll").evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect(await dialog.locator(".cs-scroll").evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     await info.attach("schedule-mobile", { body: await page.screenshot(), contentType: "image/png" });
     await dialog.getByRole("button", { name: "Weekly preview" }).click();
     await expect(dialog.getByRole("region", { name: "Weekly preview" })).toBeVisible();
@@ -213,7 +280,10 @@ test("BP2: published working hours follow the visitor's viewport, month and keyb
     await expect(dialog.getByLabel("Schedule title")).toHaveValue("Product consultation");
     await expect(dialog.getByLabel("From", { exact: true })).toHaveCount(6);
     await page.keyboard.press("Escape");
-    await page.getByRole("dialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Cancel" }).click();
+    await page
+      .getByRole("dialog", { name: "Discard unsaved changes?" })
+      .getByRole("button", { name: "Cancel" })
+      .click();
     await expect(dialog.getByLabel("Time zone")).toHaveValue("Asia/Shanghai");
     await dialog.getByRole("button", { name: "Weekly preview" }).click();
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -253,7 +323,11 @@ test("BP2: published working hours follow the visitor's viewport, month and keyb
     await info.attach("weekly-dialog", { body: await guest.screenshot(), contentType: "image/png" });
     await guest.keyboard.press("Escape");
     await expect(guest.getByRole("dialog")).toHaveCount(0);
-    for (const [width, count] of [[1024, 5], [768, 3], [390, 2]]) {
+    for (const [width, count] of [
+      [1024, 5],
+      [768, 3],
+      [390, 2],
+    ]) {
       await guest.setViewportSize({ width, height: 844 });
       await expect(guest.locator(".cb-day")).toHaveCount(count);
       expect(await guest.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -269,6 +343,10 @@ test("BP2: published working hours follow the visitor's viewport, month and keyb
     await expect(selected).toHaveAttribute("data-date", /-02$/);
     await expect(selected).toBeFocused();
   } finally {
-    try { await visitor.close(); } finally { await server.stop(); }
+    try {
+      await visitor.close();
+    } finally {
+      await server.stop();
+    }
   }
 });

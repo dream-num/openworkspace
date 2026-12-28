@@ -1,8 +1,11 @@
-import { progressSchema, taskThreadSchema, projectWorkSchema, type ProjectProgress, type TaskThread, type ProjectActionSource, type ProjectWork } from "./project-work.ts";
+import { progressSchema, taskThreadSchema, projectWorkSchema } from "./project-work.ts";
+import type { ProjectProgress, TaskThread, ProjectActionSource, ProjectWork } from "./project-work.ts";
 export * from "./project-work.ts";
+import { passageAnchorHref, pinnedAnchorSchema } from "./anchors.ts";
+import type { PinnedAnchor } from "./anchors.ts";
 import type { JsonSchema } from "./capability.ts";
-import { passageAnchorHref, pinnedAnchorSchema, type PinnedAnchor } from "./anchors.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
 
 /*
  * Shared Project, Project access, Asynchronous Advisor, Reminders,
@@ -18,7 +21,10 @@ export const PROGRESS_RESOURCE_TYPE = "projects.progress";
 /** Only counts from the reader's projection can enter the suggested text or its model prompt. */
 export function projectProgressFacts(goal: Pick<ProjectRecord, "bindings" | "progress" | "plan">) {
   const since = goal.progress?.updates.at(-1)?.at;
-  let open = 0, completed = 0, finished = 0, overdue = 0;
+  let open = 0,
+    completed = 0,
+    finished = 0,
+    overdue = 0;
   const unfinished = new Set<string>();
   const seen = new Set<string>();
   for (const { resource, taskSchedule: item } of goal.bindings) {
@@ -33,7 +39,7 @@ export function projectProgressFacts(goal: Pick<ProjectRecord, "bindings" | "pro
       if (item.overdue) overdue++;
     }
   }
-  const submitted = new Set(goal.progress?.pending.map(item => item.taskId)).size;
+  const submitted = new Set(goal.progress?.pending.map((item) => item.taskId)).size;
   const waiting = new Set<string>();
   for (const edge of goal.plan?.dependencies ?? []) {
     if (unfinished.has(edge.before) && unfinished.has(edge.after)) waiting.add(edge.after);
@@ -44,13 +50,17 @@ export function projectProgressFacts(goal: Pick<ProjectRecord, "bindings" | "pro
 /** Edits to project views, rules and updates leave membership and personal schedules untouched. */
 export function isProjectContentChange(event: { type: string; data: unknown }) {
   const fields = (event.data as { fields?: unknown } | undefined)?.fields;
-  return event.type === PROJECT_EVENTS.goalUpdated && Array.isArray(fields) && fields.length > 0 &&
-    fields.every(field => field === "work" || field === "progress" || field === "thread");
+  return (
+    event.type === PROJECT_EVENTS.goalUpdated &&
+    Array.isArray(fields) &&
+    fields.length > 0 &&
+    fields.every((field) => field === "work" || field === "progress" || field === "thread")
+  );
 }
 
 /** Calendar and Tasks resolve this shared scope through the project's live membership. */
 export const projectScheduleId = (project: string) => "project:" + project;
-export const scheduleProjectId = (id: string) => id.startsWith("project:") ? id.slice(8) : undefined;
+export const scheduleProjectId = (id: string) => (id.startsWith("project:") ? id.slice(8) : undefined);
 
 /** Keep the selected text out of URLs. The source already has a message, paragraph or comment locator. */
 export function projectCommunicationHref({ resource, anchor, revision }: PinnedAnchor) {
@@ -58,7 +68,11 @@ export function projectCommunicationHref({ resource, anchor, revision }: PinnedA
   return passageAnchorHref(resource, { ...anchor, quote: undefined }, { revision });
 }
 
-export interface TaskBaseline { taskId: string; start: string; end: string }
+export interface TaskBaseline {
+  taskId: string;
+  start: string;
+  end: string;
+}
 export interface ScheduleChange {
   name?: string;
   by: string;
@@ -68,11 +82,16 @@ export interface ScheduleChange {
   to?: string;
 }
 export const scheduleChangeSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["by", "at", "fields"],
+  type: "object",
+  additionalProperties: false,
+  required: ["by", "at", "fields"],
   properties: {
     name: { type: "string" },
-    by: { type: "string" }, at: { type: "string" }, fields: { type: "array", items: { type: "string" } },
-    from: { type: "string" }, to: { type: "string" },
+    by: { type: "string" },
+    at: { type: "string" },
+    fields: { type: "array", items: { type: "string" } },
+    from: { type: "string" },
+    to: { type: "string" },
   },
 };
 
@@ -192,7 +211,10 @@ export type ProjectSignal = {
   summary?: string;
   evidence?: { relation: "resolves" | "reopens"; href: string; at: number; text: string };
 };
-export interface ProjectDigest { signals: ProjectSignal[]; partial: boolean }
+export interface ProjectDigest {
+  signals: ProjectSignal[];
+  partial: boolean;
+}
 
 export interface ProjectMilestone {
   id: string;
@@ -224,32 +246,60 @@ export interface ProjectPlan {
 
 const planId = { type: "string", minLength: 1, maxLength: 256 };
 export const projectPlanSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["milestones", "dependencies"],
+  type: "object",
+  additionalProperties: false,
+  required: ["milestones", "dependencies"],
   properties: {
     work: projectWorkSchema,
     objective: { type: "string", maxLength: 1000 },
-    discussions: { type: "array", maxItems: 20000, items: {
-      type: "object", additionalProperties: false, required: ["taskId", "type", "id"],
-      properties: { taskId: planId, type: { type: "string", enum: ["calendar.event", "meet.meeting"] }, id: planId },
-    } },
-    featuredEvents: { type: "array", maxItems: 20000, items: planId },
-    baselines: { type: "array", maxItems: 20000, items: {
-      type: "object", additionalProperties: false, required: ["taskId", "start", "end"],
-      properties: { taskId: planId, start: { type: "string" }, end: { type: "string" } },
-    } },
-    criteria: { type: "string", maxLength: 4000 },
-    milestones: { type: "array", maxItems: 200, items: {
-      type: "object", additionalProperties: false, required: ["id", "title", "date", "done", "taskIds"],
-      properties: {
-        id: planId, title: { type: "string", minLength: 1, maxLength: 240 },
-        date: { type: "string", pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }, done: { type: "boolean" },
-        taskIds: { type: "array", items: planId, maxItems: 5000 },
+    discussions: {
+      type: "array",
+      maxItems: 20000,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["taskId", "type", "id"],
+        properties: { taskId: planId, type: { type: "string", enum: ["calendar.event", "meet.meeting"] }, id: planId },
       },
-    } },
-    dependencies: { type: "array", maxItems: 10000, items: {
-      type: "object", additionalProperties: false, required: ["before", "after"],
-      properties: { before: planId, after: planId },
-    } },
+    },
+    featuredEvents: { type: "array", maxItems: 20000, items: planId },
+    baselines: {
+      type: "array",
+      maxItems: 20000,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["taskId", "start", "end"],
+        properties: { taskId: planId, start: { type: "string" }, end: { type: "string" } },
+      },
+    },
+    criteria: { type: "string", maxLength: 4000 },
+    milestones: {
+      type: "array",
+      maxItems: 200,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["id", "title", "date", "done", "taskIds"],
+        properties: {
+          id: planId,
+          title: { type: "string", minLength: 1, maxLength: 240 },
+          date: { type: "string", pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          done: { type: "boolean" },
+          taskIds: { type: "array", items: planId, maxItems: 5000 },
+        },
+      },
+    },
+    dependencies: {
+      type: "array",
+      maxItems: 10000,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["before", "after"],
+        properties: { before: planId, after: planId },
+      },
+    },
   },
 };
 
@@ -412,10 +462,19 @@ export interface ProjectIdentitySnapshot {
   updatedAt: string;
 }
 
-export function projectIncludesEvent(goal: ActiveGoalSummary, { event, calendar }: { event: string; calendar: string }) {
-  return goal.state === "active" && (scheduleProjectId(calendar) === goal.id || goal.boundResources.some(link =>
-    (link.type === DISCUSSION_EVENT && link.id === event) || (link.type === "calendar.calendar" && link.id === calendar),
-  ));
+export function projectIncludesEvent(
+  goal: ActiveGoalSummary,
+  { event, calendar }: { event: string; calendar: string },
+) {
+  return (
+    goal.state === "active" &&
+    (scheduleProjectId(calendar) === goal.id ||
+      goal.boundResources.some(
+        (link) =>
+          (link.type === DISCUSSION_EVENT && link.id === event) ||
+          (link.type === "calendar.calendar" && link.id === calendar),
+      ))
+  );
 }
 
 /** Match only readable references. A shared calendar or overlapping events may name several projects. */
@@ -423,7 +482,7 @@ export function projectForSchedule(
   goals: ActiveGoalSummary[],
   occurrences: { event: string; calendar: string }[],
 ): ActiveGoalSummary | undefined {
-  const matches = goals.filter(goal => occurrences.some(item => projectIncludesEvent(goal, item)));
+  const matches = goals.filter((goal) => occurrences.some((item) => projectIncludesEvent(goal, item)));
   return matches.length === 1 ? matches[0] : undefined;
 }
 
@@ -542,46 +601,124 @@ export const goalBindingSchema: JsonSchema = {
     bindingRole: { type: "string", enum: [...GOAL_BINDING_ROLES] },
     title: { type: "string" },
     space: {
-      type: "object", additionalProperties: false, required: ["name", "people", "mayPost"],
+      type: "object",
+      additionalProperties: false,
+      required: ["name", "people", "mayPost"],
       properties: {
-        name: { type: "string" }, mayPost: { type: "boolean" },
-        people: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "name"],
-          properties: { id: { type: "string" }, name: { type: "string" }, picture: { type: "string" } } } },
+        name: { type: "string" },
+        mayPost: { type: "boolean" },
+        people: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["id", "name"],
+            properties: { id: { type: "string" }, name: { type: "string" }, picture: { type: "string" } },
+          },
+        },
       },
     },
     eventSchedule: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       required: ["calendar", "title", "startAt", "endAt", "allDay", "attendees", "attachments", "resources"],
       properties: {
-        calendar: { type: "string" }, title: { type: "string" }, updatedAt: { type: "string" },
-        startAt: { type: "string" }, endAt: { type: "string" }, allDay: { type: "boolean" },
-        attendees: { type: "array", items: { type: "object", additionalProperties: false, required: ["id"], properties: { id: { type: "string" } } } },
-        attachments: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "type"],
-          properties: { id: { type: "string" }, type: { type: "string" } } } },
-        resources: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "name", "status"],
-          properties: { id: { type: "string" }, name: { type: "string" }, status: { type: "string", enum: ["accepted", "declined"] } } } },
+        calendar: { type: "string" },
+        title: { type: "string" },
+        updatedAt: { type: "string" },
+        startAt: { type: "string" },
+        endAt: { type: "string" },
+        allDay: { type: "boolean" },
+        attendees: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["id"],
+            properties: { id: { type: "string" } },
+          },
+        },
+        attachments: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["id", "type"],
+            properties: { id: { type: "string" }, type: { type: "string" } },
+          },
+        },
+        resources: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["id", "name", "status"],
+            properties: {
+              id: { type: "string" },
+              name: { type: "string" },
+              status: { type: "string", enum: ["accepted", "declined"] },
+            },
+          },
+        },
       },
     },
     taskSchedule: {
-      type: "object", additionalProperties: false, required: ["state", "overdue"],
+      type: "object",
+      additionalProperties: false,
+      required: ["state", "overdue"],
       properties: {
         state: { type: "string", enum: ["pending", "open", "done", "dismissed"] },
-        projectList: { type: "string" }, space: { type: "string" }, createdAt: { type: "string" },
+        projectList: { type: "string" },
+        space: { type: "string" },
+        createdAt: { type: "string" },
         createdBy: {
-          type: "object", additionalProperties: false, required: ["kind", "id"],
-          properties: { kind: { type: "string", enum: ["person", "agent", "app"] }, id: { type: "string" }, name: { type: "string" } },
+          type: "object",
+          additionalProperties: false,
+          required: ["kind", "id"],
+          properties: {
+            kind: { type: "string", enum: ["person", "agent", "app"] },
+            id: { type: "string" },
+            name: { type: "string" },
+          },
         },
-        version: { type: "integer" }, editable: { type: "boolean" },
-        assignee: { type: "object", required: ["id"], properties: { id: { type: "string" }, name: { type: "string" } } },
-        source: { type: "object", required: ["type", "id"], properties: {
-          type: { type: "string" }, id: { type: "string" },
-          anchor: { type: "object", required: ["kind", "id"], properties: {
-            kind: { type: "string" }, id: { type: "string" }, thread: { type: "string" }, at: { type: "integer" },
-          } },
-        } },
-        completedAt: { type: "string" }, updatedAt: { type: "string" }, overdue: { type: "boolean" },
-        due: { type: "object", required: ["date"], properties: { date: { type: "string" }, timeZone: { type: "string" }, at: { type: "string" } } },
-        planned: { type: "object", required: ["startAt", "endAt"], properties: { startAt: { type: "string" }, timeZone: { type: "string" }, endAt: { type: "string" } } },
+        version: { type: "integer" },
+        editable: { type: "boolean" },
+        assignee: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" }, name: { type: "string" } },
+        },
+        source: {
+          type: "object",
+          required: ["type", "id"],
+          properties: {
+            type: { type: "string" },
+            id: { type: "string" },
+            anchor: {
+              type: "object",
+              required: ["kind", "id"],
+              properties: {
+                kind: { type: "string" },
+                id: { type: "string" },
+                thread: { type: "string" },
+                at: { type: "integer" },
+              },
+            },
+          },
+        },
+        completedAt: { type: "string" },
+        updatedAt: { type: "string" },
+        overdue: { type: "boolean" },
+        due: {
+          type: "object",
+          required: ["date"],
+          properties: { date: { type: "string" }, timeZone: { type: "string" }, at: { type: "string" } },
+        },
+        planned: {
+          type: "object",
+          required: ["startAt", "endAt"],
+          properties: { startAt: { type: "string" }, timeZone: { type: "string" }, endAt: { type: "string" } },
+        },
       },
     },
     communication: pinnedAnchorSchema,
@@ -596,7 +733,19 @@ export const goalBindingSchema: JsonSchema = {
 export const goalAdvisorFindingSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "projectId", "kind", "severity", "title", "summary", "anchors", "status", "sourcePath", "createdAt", "updatedAt"],
+  required: [
+    "id",
+    "projectId",
+    "kind",
+    "severity",
+    "title",
+    "summary",
+    "anchors",
+    "status",
+    "sourcePath",
+    "createdAt",
+    "updatedAt",
+  ],
   properties: {
     id: { type: "string" },
     projectId: { type: "string" },
@@ -652,7 +801,19 @@ export const goalReportEvidenceRefSchema: JsonSchema = {
 export const goalReportArtifactSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "projectId", "format", "resource", "title", "companionReportIds", "evidenceRefs", "generatedByKind", "href", "createdBy", "createdAt"],
+  required: [
+    "id",
+    "projectId",
+    "format",
+    "resource",
+    "title",
+    "companionReportIds",
+    "evidenceRefs",
+    "generatedByKind",
+    "href",
+    "createdBy",
+    "createdAt",
+  ],
   properties: {
     id: { type: "string" },
     projectId: { type: "string" },
@@ -674,9 +835,20 @@ export const projectRecordSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   required: [
-    "id", "workspaceId", "title", "state", "ownerId",
-    "participants", "bindings", "openFindingsCount", "activeWatchesCount", "reportsCount",
-    "createdBy", "createdAt", "updatedAt", "version",
+    "id",
+    "workspaceId",
+    "title",
+    "state",
+    "ownerId",
+    "participants",
+    "bindings",
+    "openFindingsCount",
+    "activeWatchesCount",
+    "reportsCount",
+    "createdBy",
+    "createdAt",
+    "updatedAt",
+    "version",
   ],
   properties: {
     id: { type: "string" },
@@ -686,9 +858,18 @@ export const projectRecordSchema: JsonSchema = {
     state: { type: "string", enum: [...PROJECT_STATES] },
     ownerId: { type: "string" },
     scheduleId: { type: "string" },
-    teamMembers: { type: "array", items: { type: "object", required: ["userId"], properties: {
-      userId: { type: "string" }, name: { type: "string" }, email: { type: "string" },
-    } } },
+    teamMembers: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["userId"],
+        properties: {
+          userId: { type: "string" },
+          name: { type: "string" },
+          email: { type: "string" },
+        },
+      },
+    },
     progress: progressSchema,
     threads: { type: "array", items: taskThreadSchema },
     unavailableDiscussions: { type: "array", items: { type: "string" } },
@@ -715,8 +896,15 @@ export const activeGoalSummarySchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   required: [
-    "id", "title", "state", "myRole", "canCollectEvidence", "canDecide",
-    "canManageGoal", "openFindingsCount", "boundResources",
+    "id",
+    "title",
+    "state",
+    "myRole",
+    "canCollectEvidence",
+    "canDecide",
+    "canManageGoal",
+    "openFindingsCount",
+    "boundResources",
   ],
   properties: {
     id: { type: "string" },
@@ -749,8 +937,14 @@ export const projectIdentitySnapshotSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   required: [
-    "workspaceId", "userId", "canInitiateGoal", "initiationPolicyMode",
-    "activeGoals", "hasActiveCollectorIdentity", "hasActiveDeciderIdentity", "updatedAt",
+    "workspaceId",
+    "userId",
+    "canInitiateGoal",
+    "initiationPolicyMode",
+    "activeGoals",
+    "hasActiveCollectorIdentity",
+    "hasActiveDeciderIdentity",
+    "updatedAt",
   ],
   properties: {
     workspaceId: { type: "string" },

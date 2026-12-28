@@ -1,9 +1,29 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asksOwnWork, authoringGuide, baseOnly, baseCellLayout, continuesOfficeFile, continuesPresentation, continuesDraft, continuesFolder, continuesTodo, editsSiteHours, officeFilename, officeGuideRequest, officeTargets, workspaceResearch } from "./authoring.ts";
+import {
+  asksOwnWork,
+  authoringGuide,
+  baseOnly,
+  baseCellLayout,
+  continuesOfficeFile,
+  continuesPresentation,
+  continuesDraft,
+  continuesFolder,
+  continuesTodo,
+  editsSiteHours,
+  officeFilename,
+  officeGuideRequest,
+  officeTargets,
+  workspaceResearch,
+} from "./authoring.ts";
 
 test("smart tables keep a record schema while explicit cross-editor requests retain both editors", () => {
-  for (const prompt of ["新建智能表格《周报》，不要做成电子表格", "创建多维表格", "创建智能 表格，渠道单选官网、门店。011官网0次", "Make a smart table, not a spreadsheet."]) {
+  for (const prompt of [
+    "新建智能表格《周报》，不要做成电子表格",
+    "创建多维表格",
+    "创建智能 表格，渠道单选官网、门店。011官网0次",
+    "Make a smart table, not a spreadsheet.",
+  ]) {
     assert.equal(baseOnly(prompt), true);
     assert.equal(officeGuideRequest(prompt)?.unit, "base");
     assert.match(authoringGuide(prompt), /office_base_write/);
@@ -75,19 +95,41 @@ test("only a presentation revision can inherit an unnamed page or notes", () => 
 });
 
 test("an in-place edit can forbid a replacement without losing the previous file", () => {
-  for (const prompt of ["再加一列负责人，不要新建、分享或导出。", "按库存降序排序，不新建文件", "核对刚才保存的文件，不要修改", "Edit it. Don't create a copy."]) {
+  for (const prompt of [
+    "再加一列负责人，不要新建、分享或导出。",
+    "按库存降序排序，不新建文件",
+    "核对刚才保存的文件，不要修改",
+    "Edit it. Don't create a copy.",
+  ]) {
     assert.equal(continuesOfficeFile(prompt), true, prompt);
   }
-  for (const prompt of ["再加一列到《另一张表》", "再加一行后另存副本", "给刚才的表新建副本", "Edit another file", "Sort it into a new file"]) {
+  for (const prompt of [
+    "再加一列到《另一张表》",
+    "再加一行后另存副本",
+    "给刚才的表新建副本",
+    "Edit another file",
+    "Sort it into a new file",
+  ]) {
     assert.equal(continuesOfficeFile(prompt), false, prompt);
   }
 });
 
 test("evidence requests preserve explicit search limits and the destination's format", () => {
-  for (const prompt of ["跨文件汇总", "根据已有文件生成报告", "查阅《甲》和《乙》", "Search across files for a decision", "Create a report using existing documents"]) {
+  for (const prompt of [
+    "跨文件汇总",
+    "根据已有文件生成报告",
+    "查阅《甲》和《乙》",
+    "Search across files for a decision",
+    "Create a report using existing documents",
+  ]) {
     assert.equal(workspaceResearch(prompt), true, prompt);
   }
-  for (const prompt of ["生成一份传统文档", "只用下面的数字，跨文件示例", "不要检索已有文件", "Create a document without searching the workspace"]) {
+  for (const prompt of [
+    "生成一份传统文档",
+    "只用下面的数字，跨文件示例",
+    "不要检索已有文件",
+    "Create a document without searching the workspace",
+  ]) {
     assert.equal(workspaceResearch(prompt), false, prompt);
   }
   assert.match(authoringGuide("结合已有表格制作一份智能文档"), /Both use Markdown/);
@@ -97,7 +139,11 @@ test("evidence requests preserve explicit search limits and the destination's fo
 });
 
 test("site creation keeps the action verb even when selecting the destination after source instructions", () => {
-  for (const prompt of ["做一个书展网站，首日读书会，次日签售", "根据《日程》生成一个活动网站", "Create a landing page from this brief"]) {
+  for (const prompt of [
+    "做一个书展网站，首日读书会，次日签售",
+    "根据《日程》生成一个活动网站",
+    "Create a landing page from this brief",
+  ]) {
     const guide = authoringGuide(prompt);
     assert.match(guide, /Never invent dates/);
     assert.match(guide, /sites_project_create once with name and files/);
@@ -123,7 +169,11 @@ test("authoring reads only the task-specific CLI reference and respects explicit
     ["智能表公式", "base", "formulas"],
     ["给新人做四页四分钟演示，每页备注标秒数", "slide", undefined],
   ] as const) {
-    assert.deepEqual(officeGuideRequest(prompt), { unit, start: true, ...(ref && { resource: "references/" + ref + ".md" }) });
+    assert.deepEqual(officeGuideRequest(prompt), {
+      unit,
+      start: true,
+      ...(ref && { resource: "references/" + ref + ".md" }),
+    });
   }
   assert.equal(officeGuideRequest("用网站展示思维导图"), undefined);
   assert.equal(officeGuideRequest("做一份活动报名表"), undefined);
@@ -134,18 +184,55 @@ test("authoring reads only the task-specific CLI reference and respects explicit
 
 test("a question about the person's own work in a period is recognized, and one about others or a plan is not", () => {
   for (const prompt of [
-    "总结我这周做了什么", "我上周完成了哪些任务？", "我这个月批了多少审批", "帮我写周报", "工作总结",
-    "帮我总结一下我本周的工作", "总结一下这周的工作", "回顾我上个月的工作成果", "把本周的工作汇总一下", "梳理过去两周的进展",
-    "Summarize what I did this week", "What have I finished in November?", "Recap my week", "Draft my monthly report",
-    "List what I've finished since Monday", "写一份工作总结", "总结一下这周做了什么", "Write my weekly report for my manager",
-  ]) assert.equal(asksOwnWork(prompt), true, prompt);
+    "总结我这周做了什么",
+    "我上周完成了哪些任务？",
+    "我这个月批了多少审批",
+    "帮我写周报",
+    "工作总结",
+    "帮我总结一下我本周的工作",
+    "总结一下这周的工作",
+    "回顾我上个月的工作成果",
+    "把本周的工作汇总一下",
+    "梳理过去两周的进展",
+    "Summarize what I did this week",
+    "What have I finished in November?",
+    "Recap my week",
+    "Draft my monthly report",
+    "List what I've finished since Monday",
+    "写一份工作总结",
+    "总结一下这周做了什么",
+    "Write my weekly report for my manager",
+  ])
+    assert.equal(asksOwnWork(prompt), true, prompt);
   for (const prompt of [
-    "我们这周做了什么决定", "Ada 上周做了什么", "帮我安排下周的工作", "这份合同写了什么",
-    "总结我们本周的工作", "总结一下小李本周的工作", "总结这份工作计划", "总结本周的会议纪要", "总结这个文档",
-    "本月报销了多少", "今日报价单在哪里", "总结小李的周报", "把这份周报翻译成英文", "我的同事做了什么", "我经理上周做了什么", "我想知道他完成了没有", "帮我看看小李做了什么", "写一份销售月报",
-    "Write a monthly report on sales for the board", "Translate my weekly report into French", "Summarize Lee's weekly report",
-    "What did Ada do last week?", "Plan my week", "What should I do today?", "Explain what I should do next", "Summarize this document",
-  ]) assert.equal(asksOwnWork(prompt), false, prompt);
+    "我们这周做了什么决定",
+    "Ada 上周做了什么",
+    "帮我安排下周的工作",
+    "这份合同写了什么",
+    "总结我们本周的工作",
+    "总结一下小李本周的工作",
+    "总结这份工作计划",
+    "总结本周的会议纪要",
+    "总结这个文档",
+    "本月报销了多少",
+    "今日报价单在哪里",
+    "总结小李的周报",
+    "把这份周报翻译成英文",
+    "我的同事做了什么",
+    "我经理上周做了什么",
+    "我想知道他完成了没有",
+    "帮我看看小李做了什么",
+    "写一份销售月报",
+    "Write a monthly report on sales for the board",
+    "Translate my weekly report into French",
+    "Summarize Lee's weekly report",
+    "What did Ada do last week?",
+    "Plan my week",
+    "What should I do today?",
+    "Explain what I should do next",
+    "Summarize this document",
+  ])
+    assert.equal(asksOwnWork(prompt), false, prompt);
 });
 
 test("editor discovery preserves the active file and every requested destination", () => {

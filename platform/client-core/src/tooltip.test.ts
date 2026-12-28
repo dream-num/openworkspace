@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findTooltipControl, findTooltipTarget, isExternallyManagedTooltip, tooltipText, type TooltipElement, type TooltipNode } from "./tooltip.ts";
+import { findTooltipControl, findTooltipTarget, isExternallyManagedTooltip, tooltipText } from "./tooltip.ts";
+import type { TooltipElement, TooltipNode } from "./tooltip.ts";
 
 class FakeText implements TooltipNode {
   readonly nodeType = 3;
   readonly textContent: string;
   readonly firstChild = null;
   nextSibling: TooltipNode | null = null;
-  constructor(text: string) { this.textContent = text; }
+  constructor(text: string) {
+    this.textContent = text;
+  }
 }
 
 interface FakeDoc {
@@ -29,9 +32,15 @@ class FakeElement implements TooltipElement {
     for (const [key, value] of Object.entries(attrs)) this.attrs.set(key, value);
   }
 
-  get id(): string { return this.attrs.get("id") ?? ""; }
-  get textContent(): string { return this.children.map((c) => c.textContent ?? "").join(""); }
-  get firstChild(): TooltipNode | null { return this.children[0] ?? null; }
+  get id(): string {
+    return this.attrs.get("id") ?? "";
+  }
+  get textContent(): string {
+    return this.children.map((c) => c.textContent ?? "").join("");
+  }
+  get firstChild(): TooltipNode | null {
+    return this.children[0] ?? null;
+  }
   nextSibling: TooltipNode | null = null;
 
   readonly classList = {
@@ -48,8 +57,12 @@ class FakeElement implements TooltipElement {
     return this;
   }
 
-  getAttribute(name: string): string | null { return this.attrs.get(name) ?? null; }
-  hasAttribute(name: string): boolean { return this.attrs.has(name); }
+  getAttribute(name: string): string | null {
+    return this.attrs.get(name) ?? null;
+  }
+  hasAttribute(name: string): boolean {
+    return this.attrs.has(name);
+  }
 
   matchesSingle(selector: string): boolean {
     const trimmed = selector.trim();
@@ -68,7 +81,8 @@ class FakeElement implements TooltipElement {
   }
 
   closest(selector: string): FakeElement | null {
-    for (let cur: FakeElement | null = this; cur; cur = cur.parentElement) {
+    if (this.matches(selector)) return this;
+    for (let cur: FakeElement | null = this.parentElement; cur; cur = cur.parentElement) {
       if (cur.matches(selector)) return cur;
     }
     return null;
@@ -127,7 +141,10 @@ test("skips Univer editor controls inside .univer-mount and .univer-host", () =>
   const host = new FakeElement("div", doc, { class: "univer-host" });
   const mount = new FakeElement("div", doc, { class: "univer-mount" });
   const floatBar = new FakeElement("div", doc, { "data-doc-float-toolbar": "true" });
-  const linkBtn = iconButton(doc, { "data-u-command": "doc.operation.toggle-edit-hyperlink", "aria-label": "添加链接" });
+  const linkBtn = iconButton(doc, {
+    "data-u-command": "doc.operation.toggle-edit-hyperlink",
+    "aria-label": "添加链接",
+  });
   const colorMoreBtn = iconButton(doc, { "aria-label": "文本背景色 更多" });
   floatBar.append(linkBtn, colorMoreBtn);
   mount.append(floatBar);
@@ -182,12 +199,17 @@ test("skips Univer controls rendered in body-level portals outside .univer-mount
 test("expanded triggers stay suppressed via findTooltipControl without showing a popup, and labeled data-tooltip controls resolve", () => {
   const doc = makeDoc();
   const expanded = iconButton(doc, { "aria-label": "Menu", title: "Menu", "aria-expanded": "true" });
-  const labeled = new FakeElement("button", doc, { "aria-label": "Save", title: "Save" })
-    .append(new FakeElement("svg", doc), new FakeText("Save"));
-  const modeTrigger = new FakeElement("button", doc, { "aria-label": "Editing mode", "data-tooltip": "Editing mode" })
-    .append(new FakeElement("svg", doc), new FakeText("Editing"));
-  const imgIconBtn = new FakeElement("button", doc, { "aria-label": "Ask Copilot", title: "Ask Copilot" })
-    .append(new FakeElement("img", doc, { alt: "" }));
+  const labeled = new FakeElement("button", doc, { "aria-label": "Save", title: "Save" }).append(
+    new FakeElement("svg", doc),
+    new FakeText("Save"),
+  );
+  const modeTrigger = new FakeElement("button", doc, {
+    "aria-label": "Editing mode",
+    "data-tooltip": "Editing mode",
+  }).append(new FakeElement("svg", doc), new FakeText("Editing"));
+  const imgIconBtn = new FakeElement("button", doc, { "aria-label": "Ask Copilot", title: "Ask Copilot" }).append(
+    new FakeElement("img", doc, { alt: "" }),
+  );
   doc.body.append(expanded, labeled, modeTrigger, imgIconBtn);
 
   assert.equal(findTooltipControl(expanded), expanded);

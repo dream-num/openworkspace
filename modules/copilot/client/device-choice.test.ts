@@ -1,14 +1,40 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ruledVersion, type DeviceAllowance, type DeviceVersionRule, type DeviceView } from "@open-workspace/copilot-contracts";
-import { choose, chosen, isWithin, levelOf, obstacle, rightsOf, ruleVersion, trouble, unruleVersion } from "./device-choice.ts";
+import { ruledVersion } from "@open-workspace/copilot-contracts";
+import type { DeviceAllowance, DeviceVersionRule, DeviceView } from "@open-workspace/copilot-contracts";
+import {
+  choose,
+  chosen,
+  isWithin,
+  levelOf,
+  obstacle,
+  rightsOf,
+  ruleVersion,
+  trouble,
+  unruleVersion,
+} from "./device-choice.ts";
 
 const models: DeviceView["models"] = [
-  { id: "large", name: "Large", efforts: ["low", "medium", "high"], effort: "medium", speeds: [{ id: "fast", name: "Fast" }], preset: true },
+  {
+    id: "large",
+    name: "Large",
+    efforts: ["low", "medium", "high"],
+    effort: "medium",
+    speeds: [{ id: "fast", name: "Fast" }],
+    preset: true,
+  },
   { id: "small", name: "Small", efforts: ["low", "medium"], effort: "low" },
   { id: "plain", name: "Plain" },
 ];
-const allowed: DeviceAllowance = { agents: ["codex"], reach: "read", changes: false, outside: false, remote: true, asks: "outside", versions: [] };
+const allowed: DeviceAllowance = {
+  agents: ["codex"],
+  reach: "read",
+  changes: false,
+  outside: false,
+  remote: true,
+  asks: "outside",
+  versions: [],
+};
 const device = { remote: true, online: true, models, choice: {} } as unknown as DeviceView;
 
 test("a connected program answers with its own defaults until its person chooses", () => {
@@ -17,12 +43,18 @@ test("a connected program answers with its own defaults until its person chooses
   assert.deepEqual(chosen({ models: models.slice(1), choice: {} }), {});
   assert.deepEqual(chosen({ models: [], choice: { model: "large" } }), {});
   // What the program no longer offers is not sent on as if it did.
-  assert.deepEqual(chosen({ models, choice: { model: "gone", effort: "extreme", speed: "gone" } }), { model: models[0], effort: "medium", speed: undefined });
+  assert.deepEqual(chosen({ models, choice: { model: "gone", effort: "extreme", speed: "gone" } }), {
+    model: models[0],
+    effort: "medium",
+    speed: undefined,
+  });
 });
 
 test("a change keeps what the new model offers too, and leaves the program's defaults out", () => {
   assert.deepEqual(choose(device, { effort: "high" }), { effort: "high" });
-  assert.deepEqual(choose({ models, choice: { effort: "high", speed: "fast" } }, { model: "small" }), { model: "small" });
+  assert.deepEqual(choose({ models, choice: { effort: "high", speed: "fast" } }, { model: "small" }), {
+    model: "small",
+  });
   assert.deepEqual(choose({ models, choice: { model: "small", effort: "medium" } }, { model: "large" }), {});
   assert.deepEqual(choose({ models, choice: { model: "small" } }, { model: "plain" }), { model: "plain" });
   assert.deepEqual(choose(device, { speed: "fast" }), { speed: "fast" });
@@ -60,7 +92,10 @@ test("a new version is allowed with its series, a faulty one stopped alone, and 
   // Allowed again, there is one word on it and not two.
   assert.deepEqual(ruleVersion(allowedNow, "codex", "0.190.4", "allow"), allowedNow);
   const stopped = ruleVersion(allowedNow, "codex", "0.190.4", "stop");
-  assert.deepEqual([ruledVersion(stopped, "codex", "0.190.4"), ruledVersion(stopped, "codex", "0.190.5")], [false, true]);
+  assert.deepEqual(
+    [ruledVersion(stopped, "codex", "0.190.4"), ruledVersion(stopped, "codex", "0.190.5")],
+    [false, true],
+  );
   assert.deepEqual(ruleVersion(stopped, "codex", "0.190.4", "stop"), stopped);
   assert.deepEqual(unruleVersion(stopped, "codex", "0.190.4"), allowedNow);
   assert.deepEqual(unruleVersion(allowedNow, "codex", "0.190.4"), [claude]);

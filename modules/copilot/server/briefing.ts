@@ -1,18 +1,19 @@
 import { randomUUID } from "node:crypto";
+import { COPILOT_SPEECH_USE } from "@open-workspace/copilot-contracts";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { DailyBriefingHighlight, DailyBriefingView } from "@open-workspace/core/outside-connections";
-import { COPILOT_SPEECH_USE } from "@open-workspace/copilot-contracts";
-import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import type { Events } from "@open-workspace/server-core/events";
-import { assertModelConfigured, requireConfiguredModelAvailability, type ModelService } from "@open-workspace/server-core/models";
-import type { OutsideConnectionsService } from "@open-workspace/server-core/outside-connections";
-import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
-import type { CopilotRepository } from "./repository.ts";
 import { formatMoney, formatters } from "@open-workspace/intl/format";
 import { isInstant, isPlainDate } from "@open-workspace/intl/time";
+import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { Events } from "@open-workspace/server-core/events";
 import { productLocalization } from "@open-workspace/server-core/localization";
+import { assertModelConfigured, requireConfiguredModelAvailability } from "@open-workspace/server-core/models";
+import type { ModelService } from "@open-workspace/server-core/models";
+import type { OutsideConnectionsService } from "@open-workspace/server-core/outside-connections";
+import type { CopilotRepository } from "./repository.ts";
 import { copilotMessages } from "./run-messages.ts";
 import { CHAT_USE } from "./runs.ts";
 
@@ -32,7 +33,8 @@ export const briefingEvents: EventDefinition[] = [
   {
     type: "copilot.briefing.created",
     version: 1,
-    description: "Copilot generated a daily workspace briefing for a person, with spoken audio when a speech model is available.",
+    description:
+      "Copilot generated a daily workspace briefing for a person, with spoken audio when a speech model is available.",
     data: {
       type: "object",
       required: ["briefingId", "day", "spoken", "highlightCount"],
@@ -67,7 +69,18 @@ const highlightSchema: JsonSchema = {
 
 const briefingSchema: JsonSchema = {
   type: "object",
-  required: ["id", "workspace", "userId", "day", "summary", "script", "highlights", "appsIncluded", "spoken", "createdAt"],
+  required: [
+    "id",
+    "workspace",
+    "userId",
+    "day",
+    "summary",
+    "script",
+    "highlights",
+    "appsIncluded",
+    "spoken",
+    "createdAt",
+  ],
   properties: {
     id: { type: "string" },
     workspace: { type: "string" },
@@ -80,7 +93,10 @@ const briefingSchema: JsonSchema = {
     spoken: { type: "boolean" },
     audio: { type: "string", description: "Base64-encoded spoken audio when spoken is true." },
     audioMediaType: { type: "string", description: "MIME type of the spoken audio, such as audio/wav or audio/mpeg." },
-    speechUnavailableReason: { type: "string", description: "Why spoken audio was not synthesized when spoken is false." },
+    speechUnavailableReason: {
+      type: "string",
+      description: "Why spoken audio was not synthesized when spoken is false.",
+    },
     createdAt: { type: "number" },
   },
 };
@@ -102,58 +118,82 @@ export interface BriefingsOptions {
 export function createBriefings(options: BriefingsOptions): { capabilities: Capability[]; events: EventDefinition[] } {
   const { repository, registry, models, connectors, events, aiFeedback } = options;
 
-  async function collectHighlights(context: ExecutionContext, day: string): Promise<{ highlights: DailyBriefingHighlight[]; appsIncluded: string[] }> {
+  async function collectHighlights(
+    context: ExecutionContext,
+    day: string,
+  ): Promise<{ highlights: DailyBriefingHighlight[]; appsIncluded: string[] }> {
     const t = await copilotMessages(context);
     const display = formatters(context.localization ?? productLocalization);
     const highlights: DailyBriefingHighlight[] = [];
     const apps = new Set<string>();
 
     // Calendar events for the day
-    const cal = await registry.execute("calendar.event.list", {
-      from: `${day}T00:00:00.000Z`,
-      to: `${day}T23:59:59.999Z`,
-    }, context).catch(() => undefined) as { events?: { id: string; title?: string; summary?: string; start?: string }[] } | undefined;
+    const cal = (await registry
+      .execute(
+        "calendar.event.list",
+        {
+          from: `${day}T00:00:00.000Z`,
+          to: `${day}T23:59:59.999Z`,
+        },
+        context,
+      )
+      .catch(() => undefined)) as
+      | { events?: { id: string; title?: string; summary?: string; start?: string }[] }
+      | undefined;
     for (const ev of (cal?.events ?? []).slice(0, 5)) {
       apps.add("calendar");
       highlights.push({
         app: "calendar",
         title: ev.title ?? ev.summary ?? t("copilot.briefing.event"),
         detail: isInstant(ev.start)
-          ? t("copilot.briefing.starts", { time: display.dateTime(ev.start, { timeStyle: "short", dateStyle: "medium" }) })
+          ? t("copilot.briefing.starts", {
+              time: display.dateTime(ev.start, { timeStyle: "short", dateStyle: "medium" }),
+            })
           : t("copilot.briefing.today"),
       });
     }
 
     // Open tasks
-    const todos = await registry.execute("todos.item.list", { limit: 8 }, context).catch(() => undefined) as
-      { items?: { id: string; title: string; state?: string; due?: { date: string; at?: string } }[] } | undefined;
+    const todos = (await registry.execute("todos.item.list", { limit: 8 }, context).catch(() => undefined)) as
+      | { items?: { id: string; title: string; state?: string; due?: { date: string; at?: string } }[] }
+      | undefined;
     for (const item of (todos?.items ?? []).filter((t) => t.state !== "completed").slice(0, 5)) {
       apps.add("todos");
       highlights.push({
         app: "todos",
         title: item.title,
-        detail: item.due && isPlainDate(item.due.date)
-          ? t("copilot.briefing.due", { date: isInstant(item.due.at)
-            ? display.dateTime(item.due.at, { dateStyle: "medium", timeStyle: "short" }) : display.plainDate(item.due.date) })
-          : t("copilot.briefing.task"),
+        detail:
+          item.due && isPlainDate(item.due.date)
+            ? t("copilot.briefing.due", {
+                date: isInstant(item.due.at)
+                  ? display.dateTime(item.due.at, { dateStyle: "medium", timeStyle: "short" })
+                  : display.plainDate(item.due.date),
+              })
+            : t("copilot.briefing.task"),
       });
     }
 
     // Recent mail messages
-    const mail = await registry.execute("mail.message.search", { query: "", limit: 5 }, context).catch(() => undefined) as
-      { messages?: { id: string; subject?: string; from?: string; snippet?: string }[] } | undefined;
+    const mail = (await registry
+      .execute("mail.message.search", { query: "", limit: 5 }, context)
+      .catch(() => undefined)) as
+      | { messages?: { id: string; subject?: string; from?: string; snippet?: string }[] }
+      | undefined;
     for (const msg of (mail?.messages ?? []).slice(0, 3)) {
       apps.add("mail");
       highlights.push({
         app: "mail",
         title: msg.subject ?? t("copilot.briefing.mail"),
-        detail: msg.snippet ?? (msg.from ? t("copilot.briefing.from", { sender: msg.from }) : t("copilot.briefing.recent")),
+        detail:
+          msg.snippet ?? (msg.from ? t("copilot.briefing.from", { sender: msg.from }) : t("copilot.briefing.recent")),
       });
     }
 
     // Recent Drive files
-    const drive = await registry.execute("drive.file.list", {}, context).catch(() => undefined) as
-      { id: string; name: string; kind?: string }[] | { files?: { id: string; name: string; kind?: string }[] } | undefined;
+    const drive = (await registry.execute("drive.file.list", {}, context).catch(() => undefined)) as
+      | { id: string; name: string; kind?: string }[]
+      | { files?: { id: string; name: string; kind?: string }[] }
+      | undefined;
     const files = Array.isArray(drive) ? drive : (drive?.files ?? []);
     for (const file of files.slice(0, 3)) {
       apps.add("drive");
@@ -176,14 +216,19 @@ export function createBriefings(options: BriefingsOptions): { capabilities: Capa
           highlights.push({
             app: "crm",
             title: opp.name,
-            detail: opp.amount === undefined ? opp.stage : `${opp.stage} (${formatMoney(display, opp.amount, opp.currency ?? "")})`,
-            ...(meta ? {
-              connectionName: meta.connectionName,
-              operation: meta.operation,
-              sentArguments: meta.sentArguments,
-              outsideOrg: true,
-              ...(meta.injectionFlagged ? { injectionFlagged: true } : {}),
-            } : {}),
+            detail:
+              opp.amount === undefined
+                ? opp.stage
+                : `${opp.stage} (${formatMoney(display, opp.amount, opp.currency ?? "")})`,
+            ...(meta
+              ? {
+                  connectionName: meta.connectionName,
+                  operation: meta.operation,
+                  sentArguments: meta.sentArguments,
+                  outsideOrg: true,
+                  ...(meta.injectionFlagged ? { injectionFlagged: true } : {}),
+                }
+              : {}),
           });
         }
       }
@@ -192,41 +237,52 @@ export function createBriefings(options: BriefingsOptions): { capabilities: Capa
     return { highlights, appsIncluded: [...apps] };
   }
 
-  const define = <Input>(definition: CapabilityDefinition, run: Capability<Input>["run"]): Capability => ({
-    definition,
-    availability: (context) => requireConfiguredModelAvailability(models, context),
-    run: async (input: Input, context, signal) => {
-      await assertModelConfigured(models, context);
-      return run(input, context, signal);
-    },
-  }) as Capability;
+  const define = <Input>(definition: CapabilityDefinition, run: Capability<Input>["run"]): Capability =>
+    ({
+      definition,
+      availability: (context) => requireConfiguredModelAvailability(models, context),
+      run: async (input: Input, context, signal) => {
+        await assertModelConfigured(models, context);
+        return run(input, context, signal);
+      },
+    }) as Capability;
 
   const capabilities: Capability[] = [
-    define<{ day?: string; voice?: string; refresh?: boolean }>({
-      ...base,
-      id: "copilot.briefing.daily",
-      acts: [{ act: "run_once", resource: "copilot.run" }],
-      kind: "command",
-      effect: "write",
-      idempotent: false,
-      channels: all,
-      requires: { scopes: ["write"] },
-      description: "Compiles the caller's daily workspace briefing from authorized Calendar, Tasks, Mail, Chat and Drive items and produces a spoken audio summary via the speech model, degrading gracefully to text when no speech model is configured.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          day: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Optional ISO date YYYY-MM-DD (defaults to today UTC)." },
-          voice: { type: "string", maxLength: 64, description: "Optional speech voice name for the speech model." },
-          refresh: { type: "boolean", description: "When true, compiles a fresh briefing even if one was already created for the day." },
+    define<{ day?: string; voice?: string; refresh?: boolean }>(
+      {
+        ...base,
+        id: "copilot.briefing.daily",
+        acts: [{ act: "run_once", resource: "copilot.run" }],
+        kind: "command",
+        effect: "write",
+        idempotent: false,
+        channels: all,
+        requires: { scopes: ["write"] },
+        description:
+          "Compiles the caller's daily workspace briefing from authorized Calendar, Tasks, Mail, Chat and Drive items and produces a spoken audio summary via the speech model, degrading gracefully to text when no speech model is configured.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            day: {
+              type: "string",
+              pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+              description: "Optional ISO date YYYY-MM-DD (defaults to today UTC).",
+            },
+            voice: { type: "string", maxLength: 64, description: "Optional speech voice name for the speech model." },
+            refresh: {
+              type: "boolean",
+              description: "When true, compiles a fresh briefing even if one was already created for the day.",
+            },
+          },
+        },
+        output: {
+          type: "object",
+          required: ["briefing"],
+          properties: { briefing: briefingSchema },
         },
       },
-      output: {
-        type: "object",
-        required: ["briefing"],
-        properties: { briefing: briefingSchema },
-      },
-    }, async (input, context) => {
+      async (input, context) => {
         const day = todayIso(input.day);
         if (!input.refresh) {
           const existing = await repository.dailyBriefing(context.workspace, context.actor.id, day);
@@ -239,16 +295,27 @@ export function createBriefings(options: BriefingsOptions): { capabilities: Capa
         const display = formatters(reader);
         const date = isPlainDate(day) ? display.plainDate(day) : day;
         const names = new Map([
-          ["calendar", t("copilot.briefing.calendar")], ["todos", t("copilot.briefing.todos")],
-          ["mail", t("copilot.lookup.mail")], ["drive", t("copilot.lookup.drive")], ["crm", "CRM"],
+          ["calendar", t("copilot.briefing.calendar")],
+          ["todos", t("copilot.briefing.todos")],
+          ["mail", t("copilot.lookup.mail")],
+          ["drive", t("copilot.lookup.drive")],
+          ["crm", "CRM"],
         ]);
         const appName = (id: string) => names.get(id) ?? id;
         const fallbackSummary = highlights.length
-          ? t("copilot.briefing.summary", { day: date, count: highlights.length, apps: display.list(appsIncluded.map(appName)) })
+          ? t("copilot.briefing.summary", {
+              day: date,
+              count: highlights.length,
+              apps: display.list(appsIncluded.map(appName)),
+            })
           : t("copilot.briefing.clear", { day: date });
         const fallbackScript = highlights.length
-          ? [t("copilot.briefing.intro", { day: date }), ...highlights.map(({ app, title, detail }) =>
-            t("copilot.briefing.item", { app: appName(app), title, detail }))].join(" ")
+          ? [
+              t("copilot.briefing.intro", { day: date }),
+              ...highlights.map(({ app, title, detail }) =>
+                t("copilot.briefing.item", { app: appName(app), title, detail }),
+              ),
+            ].join(" ")
           : t("copilot.briefing.empty", { day: date });
 
         let summary = fallbackSummary;
@@ -256,24 +323,30 @@ export function createBriefings(options: BriefingsOptions): { capabilities: Capa
 
         const chatAvail = await models.available(CHAT_USE, context);
         if (chatAvail.state === "ready") {
-          const generated = await models.generate({
-            use: CHAT_USE,
-            messages: [
+          const generated = await models
+            .generate(
               {
-                role: "system",
-                content: `Write a concise, natural daily spoken briefing in ${reader.uiLocale} (3 to 5 sentences, plain text without Markdown symbols) summarizing only the authorized workspace items provided. Preserve names and identifiers.`,
+                use: CHAT_USE,
+                messages: [
+                  {
+                    role: "system",
+                    content: `Write a concise, natural daily spoken briefing in ${reader.uiLocale} (3 to 5 sentences, plain text without Markdown symbols) summarizing only the authorized workspace items provided. Preserve names and identifiers.`,
+                  },
+                  {
+                    role: "user",
+                    content: highlights.length
+                      ? `Date: ${day}\nItems:\n${highlights.map((h) => `- [${h.app}] ${h.title}: ${h.detail}`).join("\n")}`
+                      : `Date: ${day}\nNo upcoming meetings, unread mail, or open tasks were found.`,
+                  },
+                ],
               },
-              {
-                role: "user",
-                content: highlights.length
-                  ? `Date: ${day}\nItems:\n${highlights.map((h) => `- [${h.app}] ${h.title}: ${h.detail}`).join("\n")}`
-                  : `Date: ${day}\nNo upcoming meetings, unread mail, or open tasks were found.`,
-              },
-            ],
-          }, context).catch(() => undefined);
+              context,
+            )
+            .catch(() => undefined);
           if (generated?.text.trim()) {
             script = generated.text.trim().slice(0, 2_000);
-            summary = script.split(/(?<=[.!?\u061f])\s+|(?<=[\u3002\uff01\uff1f])/u)[0]?.slice(0, 300) || fallbackSummary;
+            summary =
+              script.split(/(?<=[.!?\u061f])\s+|(?<=[\u3002\uff01\uff1f])/u)[0]?.slice(0, 300) || fallbackSummary;
           }
         }
 
@@ -285,11 +358,14 @@ export function createBriefings(options: BriefingsOptions): { capabilities: Capa
         const speechAvail = await models.available(COPILOT_SPEECH_USE, context);
         if (speechAvail.state === "ready") {
           try {
-            const voiceAudio = await models.speak({
-              use: COPILOT_SPEECH_USE,
-              text: script,
-              ...(input.voice?.trim() ? { voice: input.voice.trim() } : {}),
-            }, context);
+            const voiceAudio = await models.speak(
+              {
+                use: COPILOT_SPEECH_USE,
+                text: script,
+                ...(input.voice?.trim() ? { voice: input.voice.trim() } : {}),
+              },
+              context,
+            );
             spoken = true;
             audio = Buffer.from(voiceAudio.bytes).toString("base64");
             audioMediaType = voiceAudio.mediaType;
@@ -316,52 +392,72 @@ export function createBriefings(options: BriefingsOptions): { capabilities: Capa
           createdAt: Date.now(),
         };
         await repository.putDailyBriefing(briefing);
-        await aiFeedback?.registerOutput({
-          workspace: context.workspace,
-          outputId: briefing.id,
-          outputKind: "proactive_message",
-          app: "copilot",
-          useId: CHAT_USE,
-          ...(context.correlationId ? { correlationId: context.correlationId } : {}),
-          recipientUserId: context.actor.id,
-          outputText: briefing.summary,
-        }).catch(() => undefined);
-        await events?.publish(context, "copilot.briefing.created", {
-          briefingId: briefing.id,
-          day: briefing.day,
-          spoken: briefing.spoken,
-          highlightCount: briefing.highlights.length,
-        }, { subject: briefing.id });
+        await aiFeedback
+          ?.registerOutput({
+            workspace: context.workspace,
+            outputId: briefing.id,
+            outputKind: "proactive_message",
+            app: "copilot",
+            useId: CHAT_USE,
+            ...(context.correlationId ? { correlationId: context.correlationId } : {}),
+            recipientUserId: context.actor.id,
+            outputText: briefing.summary,
+          })
+          .catch(() => undefined);
+        await events?.publish(
+          context,
+          "copilot.briefing.created",
+          {
+            briefingId: briefing.id,
+            day: briefing.day,
+            spoken: briefing.spoken,
+            highlightCount: briefing.highlights.length,
+          },
+          { subject: briefing.id },
+        );
         return { briefing };
-    }),
-    define<{ limit?: number }>({
-      ...base,
-      id: "copilot.briefing.list",
-      acts: [{ act: "read", resource: "copilot.run" }],
-      kind: "query",
-      effect: "none",
-      idempotent: true,
-      channels: all,
-      requires: { scopes: ["read"] },
-      description: "Lists recent daily briefings generated for the caller in their organization, newest first.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          limit: { type: "integer", minimum: 1, maximum: 30, description: "Maximum number of briefings to return (default 10)." },
+      },
+    ),
+    define<{ limit?: number }>(
+      {
+        ...base,
+        id: "copilot.briefing.list",
+        acts: [{ act: "read", resource: "copilot.run" }],
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        channels: all,
+        requires: { scopes: ["read"] },
+        description: "Lists recent daily briefings generated for the caller in their organization, newest first.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            limit: {
+              type: "integer",
+              minimum: 1,
+              maximum: 30,
+              description: "Maximum number of briefings to return (default 10).",
+            },
+          },
+        },
+        output: {
+          type: "object",
+          required: ["briefings"],
+          properties: {
+            briefings: { type: "array", items: briefingSchema },
+          },
         },
       },
-      output: {
-        type: "object",
-        required: ["briefings"],
-        properties: {
-          briefings: { type: "array", items: briefingSchema },
-        },
+      async ({ limit }, context) => {
+        const briefings = await repository.dailyBriefings(
+          context.workspace,
+          context.actor.id,
+          Math.min(Math.max(1, limit ?? 10), 30),
+        );
+        return { briefings };
       },
-    }, async ({ limit }, context) => {
-      const briefings = await repository.dailyBriefings(context.workspace, context.actor.id, Math.min(Math.max(1, limit ?? 10), 30));
-      return { briefings };
-    }),
+    ),
   ];
 
   return { capabilities, events: briefingEvents };

@@ -2,9 +2,7 @@
   "name": "Sites",
   "description": "Build a site from a template or with AI, edit it together and preview it before publishing.",
   "order": 40,
-  "requires": [
-    "drive"
-  ],
+  "requires": ["drive"],
   "translations": {
     "zh-CN": {
       "name": "网站",

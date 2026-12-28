@@ -1,6 +1,7 @@
 export default {
   "approvals.error.authorityStep": "이 단계에는 권한이 있는 승인자가 필요합니다. 검토자는 이 단계 다음에 추가하세요.",
-  "approvals.design.limitChanged": "초안 한도가 역할 또는 흐름과 일치하지 않습니다. 변경을 취소하고 현재 한도를 확인하세요.",
+  "approvals.design.limitChanged":
+    "초안 한도가 역할 또는 흐름과 일치하지 않습니다. 변경을 취소하고 현재 한도를 확인하세요.",
   "approvals.route.fallbackRole": "{role} (대체 승인)",
   "approvals.design.limitManager": "역할 관리자가 보류 중인 한도를 검토하고 게시해야 합니다.",
   "approvals.design.fallback": "대체 역할 {role}에 활성 담당자와 비교 가능한 한도를 지정하세요.",
@@ -20,12 +21,14 @@ export default {
   "approvals.structure.questionSection": "‘{title}’ 질문이 알 수 없는 섹션 ‘{id}’를 참조합니다.",
   "approvals.structure.pattern": "유효성 검사 패턴이 잘못되었거나 안전하지 않습니다.",
   "approvals.structure.option": "‘{title}’ 옵션의 분기 대상 섹션 ‘{id}’를 찾을 수 없습니다.",
-  "approvals.design.unconfirmed": "지시 내용으로는 제안된 검토자를 확인할 수 없습니다. 전체 이름이나 회사 이메일을 입력하고 다시 시도하세요.",
+  "approvals.design.unconfirmed":
+    "지시 내용으로는 제안된 검토자를 확인할 수 없습니다. 전체 이름이나 회사 이메일을 입력하고 다시 시도하세요.",
   "approvals.design.requester": "이 사용자는 이 템플릿으로 제출할 수 없습니다. 제출 대상자 중에서 선택하세요.",
   "approvals.design.override": "부서당 하나의 경로만 적용할 수 있습니다. 중복 경로를 병합하세요.",
   "approvals.design.person": "활성 검토자 한 명을 식별하려면 {name}의 회사 이메일을 입력하세요.",
   "approvals.design.name": "템플릿 이름을 입력하세요.",
-  "approvals.design.heads": "선택한 부서마다 활성 상태인 부서장이 필요합니다. 공동 검토에는 서로 다른 두 명 이상이 필요합니다.",
+  "approvals.design.heads":
+    "선택한 부서마다 활성 상태인 부서장이 필요합니다. 공동 검토에는 서로 다른 두 명 이상이 필요합니다.",
   "approvals.design.inactive": "검토자를 사용할 수 없습니다. 활성 멤버를 선택하세요.",
   "approvals.design.structure": "필드, 승인 대상, 분기 구조를 확인하세요.",
   "approvals.design.fields": "필드를 추가하고 각 필드에 고유한 ID를 지정하세요.",
@@ -68,7 +71,8 @@ export default {
   "approvals.error.reportName": "고유한 보고서 이름을 입력하세요.",
   "approvals.error.reportDates": "종료일은 시작일보다 빠를 수 없습니다.",
   "approvals.error.reportingNotifications": "보고서 요약을 받으려면 알림을 켜세요.",
-  "approvals.route.departments": "{step}에는 두 부서 이상의 적격 검토자가 필요합니다. 각 부서장과 중복 배정을 확인하세요.",
+  "approvals.route.departments":
+    "{step}에는 두 부서 이상의 적격 검토자가 필요합니다. 각 부서장과 중복 배정을 확인하세요.",
   "approvals.error.awayConflict": "선택한 대리인이 이 기간에 부재중입니다. 다른 사람을 선택하세요.",
   "approvals.error.coverScope": "위임할 게시된 템플릿을 선택하세요.",
   "approvals.error.existingCover": "이미 예정된 위임이 있습니다. 새 대리인을 지정하기 전에 승인 센터에서 확인하세요.",
@@ -86,7 +90,8 @@ export default {
   "approvals.error.attachment": "첨부할 파일을 선택하세요.",
   "approvals.error.requestMissing": "승인 요청을 찾을 수 없거나 볼 권한이 없습니다.",
   "approvals.error.management": "승인 템플릿을 관리하려면 approvals.templates.manage 권한이 필요합니다.",
-  "approvals.error.departmentScope": "부서 관리자는 위임받은 부서로 범위가 한정된 템플릿만 관리할 수 있습니다(scopeDepartmentId 필요).",
+  "approvals.error.departmentScope":
+    "부서 관리자는 위임받은 부서로 범위가 한정된 템플릿만 관리할 수 있습니다(scopeDepartmentId 필요).",
   "approvals.error.departmentMissing": "대상 부서가 존재하지 않습니다.",
   "approvals.error.name": "템플릿 이름은 필수입니다.",
   "approvals.error.fields": "템플릿의 formSchema에 필드 또는 질문을 하나 이상 정의해야 합니다.",
@@ -145,9 +150,11 @@ export default {
   "approvals.error.scope": "‘{scopeDepartmentId}’ 부서는 위임받은 관리 범위에 포함되지 않습니다.",
   "approvals.error.duplicateSlug": "슬러그가 ‘{slug}’인 승인 템플릿이 이미 있습니다.",
   "approvals.error.currency": "위임 통화({expectedCurrency})와 요청 통화({reqCurrency})가 다릅니다.",
-  "approvals.error.exceeded": "요청 금액({reqAmount} {reqCurrency})이 에이전트 위임 한도({maxAmount} {expectedCurrency})를 초과합니다.",
+  "approvals.error.exceeded":
+    "요청 금액({reqAmount} {reqCurrency})이 에이전트 위임 한도({maxAmount} {expectedCurrency})를 초과합니다.",
   "approvals.error.agentDenied": "이 승인 템플릿에 대한 명시적 위임이 없으면 에이전트는 승인 또는 거절할 수 없습니다.",
-  "approvals.error.sod": "상충하는 역할의 단계를 이미 승인했으므로 직무 분리 원칙에 따라 이 단계를 결정할 수 없습니다{reason}.",
+  "approvals.error.sod":
+    "상충하는 역할의 단계를 이미 승인했으므로 직무 분리 원칙에 따라 이 단계를 결정할 수 없습니다{reason}.",
   "approvals.error.sodAdd": "직무 분리 충돌로 승인자를 추가할 수 없습니다({reason}).",
   "approvals.error.roleConflict": "역할 충돌",
   "approvals.record.autoComment": "자동 통과: {name} 님이 이 요청의 앞 단계에서 이미 승인했습니다.",
@@ -163,7 +170,8 @@ export default {
   "approvals.record.added": "{actor} 님이 {user} 님을 승인자로 추가함",
   "approvals.record.inserted": "{actor} 님이 삽입함",
   "approvals.record.additional": "추가 검토",
-  "approvals.record.addedNote": "승인자를 추가했습니다({position, select, current_step {현재 단계} other {다음 단계}}).",
+  "approvals.record.addedNote":
+    "승인자를 추가했습니다({position, select, current_step {현재 단계} other {다음 단계}}).",
   "approvals.record.reminded": "‘{step}’에서 대기 중인 승인자에게 알림을 보냈습니다.",
   "approvals.record.none": "제출자 외에 적격 승인자가 없습니다. 자기 승인은 금지됩니다.",
   "approvals.record.noneAfter": "다시 제출한 후 제출자 외에 적격 승인자가 없습니다. 자기 승인은 금지됩니다.",
@@ -177,17 +185,20 @@ export default {
   "approvals.route.top": "‘{step}’ 단계가 중지 조건을 충족하기 전에 보고 체계 최상위에 도달했습니다.",
   "approvals.route.depth": "{step}(부서 깊이 {level})",
   "approvals.route.negative": "‘{step}’ 단계: DoA 승인 한도 확인 시 금액은 음수일 수 없습니다.",
-  "approvals.route.exchange": "‘{step}’ 단계: 환율 설정이 없어 요청 금액을 {from}에서 DoA 통화 {to}로 변환할 수 없습니다.",
+  "approvals.route.exchange":
+    "‘{step}’ 단계: 환율 설정이 없어 요청 금액을 {from}에서 DoA 통화 {to}로 변환할 수 없습니다.",
   "approvals.route.covered": "{step}(DoA 권한 충족)",
   "approvals.route.manager": "{step}(관리자 등급 {level})",
   "approvals.route.limit": "승인 한도 {amount} {currency}({required} {unit} {covers, select, yes {충족} other {미만}})",
   "approvals.route.escalate": "DoA 승인 한도 없음. {required} {unit} 상위 결재 요청",
   "approvals.route.authority": "{role}(DoA 권한)",
   "approvals.route.roleCovers": "DoA 역할 한도 {amount} {currency}로 {required} {unit} 충족",
-  "approvals.route.compare": "‘{step}’ 단계: 환율이 없어 {amount} {from}을 {currencies} 기준 DoA 역할 한도와 비교할 수 없습니다.",
+  "approvals.route.compare":
+    "‘{step}’ 단계: 환율이 없어 {amount} {from}을 {currencies} 기준 DoA 역할 한도와 비교할 수 없습니다.",
   "approvals.route.noLimit": "결재선에 DoA 한도가 {required} {unit} 이상인 승인자가 없습니다.",
   "approvals.route.roleLimit": "역할 한도 {amount} {currency}",
-  "approvals.route.noHolder": "DoA 역할 상향 요청에서 승인 한도가 {required} {unit} 이상인 활성 담당자를 찾지 못했습니다.",
+  "approvals.route.noHolder":
+    "DoA 역할 상향 요청에서 승인 한도가 {required} {unit} 이상인 활성 담당자를 찾지 못했습니다.",
   "approvals.route.separation": "‘{first}’ 및 ‘{second}’ 사이의 직무 분리 충돌{reason}",
   "approvals.route.away": "{user} 님의 부재중 대리인이 제출자라 건너뛰었습니다.",
   "approvals.route.delegate": "부재중인 {original} 님을 대신해 {delegate} 님에게 전달",
@@ -202,7 +213,8 @@ export default {
   "approvals.route.conflict": "‘{step}’ 단계: {user} 제외. 사유: {reason}.",
   "approvals.route.excluded": "제외 사유: {reason}",
   "approvals.route.skipped": "승인자와 제출자 동일(건너뜀)",
-  "approvals.route.missing": "‘{step}’ 단계에 적격 승인자가 없습니다. 제출 전 관리자나 역할 담당자를 지정하거나 템플릿의 경로 규칙을 업데이트하세요.",
+  "approvals.route.missing":
+    "‘{step}’ 단계에 적격 승인자가 없습니다. 제출 전 관리자나 역할 담당자를 지정하거나 템플릿의 경로 규칙을 업데이트하세요.",
   "approvals.route.fallback": "‘{step}’ 단계에 직접 승인자가 없어 대체 경로를 사용했습니다.",
   "approvals.route.unresolved": "‘{step}’ 단계에서 대체 경로로도 제출자 외의 적격 승인자를 찾지 못했습니다.",
   "approvals.route.duplicate": "자동 통과 가능: 앞 단계와 승인자 중복",
@@ -221,10 +233,12 @@ export default {
   "approvals.summary.duplicate": "중복 승인자 단계를 자동으로 통과했습니다.",
   "approvals.summary.separation": "자기 승인을 차단하고 직무 분리를 확인했습니다.",
   "approvals.summary.default": "승인",
-  "approvals.summary.description": "{requester} 님이 {template} ‘{title}’을 제출했습니다(상태: {status}, {completed, number}/{count, number}단계 완료{hasAmount, select, yes {, 총액: {amount}} other {}}{waiting, select, yes {, ‘{step}’ 대기 중} other {}}).",
+  "approvals.summary.description":
+    "{requester} 님이 {template} ‘{title}’을 제출했습니다(상태: {status}, {completed, number}/{count, number}단계 완료{hasAmount, select, yes {, 총액: {amount}} other {}}{waiting, select, yes {, ‘{step}’ 대기 중} other {}}).",
   "approvals.summary.confirm": "‘{title}’ 검토 완료. 확인할 사항: {risk}",
   "approvals.summary.complete": "‘{title}’ 검토 결과, 양식 입력과 정책 확인이 완료된 것으로 보입니다.",
-  "approvals.summary.notice": "비서는 요약과 알림을 제공할 수 있습니다. 이 템플릿에 대해 명시적으로 위임하지 않으면 승인이나 거절은 본인이 결정해야 합니다.",
+  "approvals.summary.notice":
+    "비서는 요약과 알림을 제공할 수 있습니다. 이 템플릿에 대해 명시적으로 위임하지 않으면 승인이나 거절은 본인이 결정해야 합니다.",
   "approvals.summary.status.pending": "대기 중",
   "approvals.summary.status.returned": "반려됨",
   "approvals.summary.status.approved": "승인함",
@@ -235,7 +249,8 @@ export default {
   "approvals.notify.assigned": "승인 필요: {title}({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "승인 참조: {title}",
-  "approvals.notify.completed": "승인 결과: {outcome, select, approved {승인됨} declined {거절됨} returned {반려됨} expired {만료됨} withdrawn {철회됨} other {처리됨}} · {title}",
+  "approvals.notify.completed":
+    "승인 결과: {outcome, select, approved {승인됨} declined {거절됨} returned {반려됨} expired {만료됨} withdrawn {철회됨} other {처리됨}} · {title}",
   "approvals.notify.returned": "승인 요청 수정 필요: {title}",
-  "approvals.notify.reminder": "승인 알림: {title}({step})에 대한 처리가 필요합니다"
+  "approvals.notify.reminder": "승인 알림: {title}({step})에 대한 처리가 필요합니다",
 };

@@ -5,8 +5,8 @@ import type {
   DecisionRightsSubject,
   DecisionType,
 } from "@open-workspace/core/project-records";
-import type { AgentDecisionDelegationRecord } from "@open-workspace/server-core/projects";
 import { token } from "@open-workspace/server-core/module";
+import type { AgentDecisionDelegationRecord } from "@open-workspace/server-core/projects";
 
 /*
  * Repository contract for Decision Rights, AX1 Agent Decision Delegations, and Atomic Daily Usage Caps
@@ -15,11 +15,7 @@ import { token } from "@open-workspace/server-core/module";
  * and in-memory below for isolated unit tests.
  */
 
-export type AgentDecisionUsageMode =
-  | "with_review"
-  | "without_review"
-  | "recommended_only"
-  | "refused_outside_content";
+export type AgentDecisionUsageMode = "with_review" | "without_review" | "recommended_only" | "refused_outside_content";
 
 export interface StoredDecisionRightsRule {
   id: string;
@@ -113,7 +109,10 @@ export interface ReleaseDailyCapInput {
 export interface DecisionRightsRepository {
   atomically<T>(work: (store: DecisionRightsRepository) => Promise<T>): Promise<T>;
 
-  listRules(workspaceId: string, filter?: { decisionTypeId?: string; departmentId?: string }): Promise<StoredDecisionRightsRule[]>;
+  listRules(
+    workspaceId: string,
+    filter?: { decisionTypeId?: string; departmentId?: string },
+  ): Promise<StoredDecisionRightsRule[]>;
   getRule(workspaceId: string, id: string): Promise<StoredDecisionRightsRule | undefined>;
   putRule(rule: StoredDecisionRightsRule): Promise<void>;
   deleteRule(workspaceId: string, id: string): Promise<boolean>;
@@ -136,7 +135,12 @@ export interface DecisionRightsRepository {
   getDelegation(workspaceId: string, id: string): Promise<StoredAgentDecisionDelegation | undefined>;
   listDelegations(
     workspaceId: string,
-    filter?: { delegatingUserId?: string; agentId?: string; decisionTypeId?: string; status?: "active" | "revoked" | "expired" },
+    filter?: {
+      delegatingUserId?: string;
+      agentId?: string;
+      decisionTypeId?: string;
+      status?: "active" | "revoked" | "expired";
+    },
   ): Promise<StoredAgentDecisionDelegation[]>;
   revokeDelegation(workspaceId: string, id: string, revokedBy: string, revokedAt: number): Promise<boolean>;
 }
@@ -149,7 +153,9 @@ export const DECISION_RIGHTS_REPOSITORY = token<DecisionRightsRepository>(
 export function materializeDecisionRightsRule(stored: StoredDecisionRightsRule): DecisionRightsRule {
   const condition: DecisionRightsCondition = {
     ...stored.condition,
-    ...(stored.departmentId ? { departmentId: stored.departmentId, includeDescendants: stored.includeDescendants } : {}),
+    ...(stored.departmentId
+      ? { departmentId: stored.departmentId, includeDescendants: stored.includeDescendants }
+      : {}),
   };
   return {
     id: stored.id,
@@ -234,12 +240,25 @@ export function memoryDecisionRightsRepository(): DecisionRightsRepository {
       const ck = capKey(input.workspaceId, input.scopeKey, input.dayKey);
       const current = caps.get(ck) ?? 0;
       if (current >= input.dailyCap) {
-        return { allowed: false, usedToday: current, dailyCap: input.dailyCap, dayKey: input.dayKey, scopeKey: input.scopeKey };
+        return {
+          allowed: false,
+          usedToday: current,
+          dailyCap: input.dailyCap,
+          dayKey: input.dayKey,
+          scopeKey: input.scopeKey,
+        };
       }
       const next = current + 1;
       caps.set(ck, next);
       usages.set(key(input.usage.workspaceId, input.usage.id), structuredClone(input.usage));
-      return { allowed: true, usedToday: next, dailyCap: input.dailyCap, dayKey: input.dayKey, scopeKey: input.scopeKey, usageId: input.usage.id };
+      return {
+        allowed: true,
+        usedToday: next,
+        dailyCap: input.dailyCap,
+        dayKey: input.dayKey,
+        scopeKey: input.scopeKey,
+        usageId: input.usage.id,
+      };
     },
     async releaseWithoutReviewDailyCap(input) {
       const ck = capKey(input.workspaceId, input.scopeKey, input.dayKey);

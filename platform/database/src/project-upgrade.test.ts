@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { openPostgres } from "./postgres/database.ts";
 import { workspaceMigrations } from "./schema/index.ts";
-import { decisionEvidenceFromRow, type DecisionEvidenceRow } from "./schema/project-evidence.ts";
+import { decisionEvidenceFromRow } from "./schema/project-evidence.ts";
+import type { DecisionEvidenceRow } from "./schema/project-evidence.ts";
 import { openDatabase } from "./sqlite/database.ts";
 import { removeTestDirectory } from "./testing/directory.ts";
 import { startTestPostgres } from "./testing/postgres.ts";
@@ -17,13 +18,35 @@ test("project evidence keeps the pinned source and never substitutes a parent fo
     revision: "4",
   };
   const row: DecisionEvidenceRow = {
-    id: "fact", workspace_id: "ws", decision_id: "record", kind: "fact", stance: null,
-    option_id: null, option_version: null, anchor_json: JSON.stringify(anchor), quote_json: null,
-    author_id: "ada", author_kind: "person", valid_from: 1, valid_to: null, recorded_at: 2,
-    superseded_at: null, superseded_by_id: null, assertion: "stated", confirmed_by: null,
-    confirmed_at: null, rejected_by: null, rejected_at: null, conditions_json: null, scope: null,
-    outcome_step_key: null, graded_outcome: null, provenance_json: "{}", summary: null,
-    basis_json: null, metadata_json: null,
+    id: "fact",
+    workspace_id: "ws",
+    decision_id: "record",
+    kind: "fact",
+    stance: null,
+    option_id: null,
+    option_version: null,
+    anchor_json: JSON.stringify(anchor),
+    quote_json: null,
+    author_id: "ada",
+    author_kind: "person",
+    valid_from: 1,
+    valid_to: null,
+    recorded_at: 2,
+    superseded_at: null,
+    superseded_by_id: null,
+    assertion: "stated",
+    confirmed_by: null,
+    confirmed_at: null,
+    rejected_by: null,
+    rejected_at: null,
+    conditions_json: null,
+    scope: null,
+    outcome_step_key: null,
+    graded_outcome: null,
+    provenance_json: "{}",
+    summary: null,
+    basis_json: null,
+    metadata_json: null,
   };
   assert.deepEqual(decisionEvidenceFromRow(row).anchor, anchor);
   for (const anchor_json of ["", "{", "null", "{}"]) {
@@ -31,8 +54,8 @@ test("project evidence keeps the pinned source and never substitutes a parent fo
   }
 });
 
-const before = workspaceMigrations.filter(step => step.id < 862);
-const beforeCollaboration = workspaceMigrations.filter(step => step.id < 888);
+const before = workspaceMigrations.filter((step) => step.id < 862);
+const beforeCollaboration = workspaceMigrations.filter((step) => step.id < 888);
 const publication = { id: "status", text: "In review", health: "onTrack", author: "ada", at: "2026-10-01T00:00:00Z" };
 const note = { id: "note", text: "A private detail", taskId: "task", author: "bob", at: publication.at };
 const saved = [
@@ -63,31 +86,41 @@ async function verify(query: (sql: string) => Promise<unknown[]>) {
   assert.equal(title, "Renewal");
   assert.deepEqual(JSON.parse(plan_json), { milestones: [] });
   const [progress] = await query("SELECT payload FROM project_progress WHERE project_id='renewal'");
-  assert.deepEqual(JSON.parse((progress as { payload: string }).payload), { updates: [publication], history: [note], pending: [] });
+  assert.deepEqual(JSON.parse((progress as { payload: string }).payload), {
+    updates: [publication],
+    history: [note],
+    pending: [],
+  });
   const [prefs] = await query("SELECT payload FROM project_preferences WHERE scope='renewal'");
   assert.deepEqual(JSON.parse((prefs as { payload: string }).payload), { pinnedTabs: ["people", "graph"] });
   const [pin] = await query(`SELECT b.id, b.pinned_revision, m.binding_id FROM decision_goal_bindings b
     LEFT JOIN project_material_versions m ON b.workspace_id = m.workspace_id AND b.id = m.binding_id WHERE b.id = 'pin'`);
-  assert.deepEqual({ ...pin as object }, { id: "pin", pinned_revision: "collab:4", binding_id: null });
+  assert.deepEqual({ ...(pin as object) }, { id: "pin", pinned_revision: "collab:4", binding_id: null });
   const suites = await query("SELECT suite_id, enabled, updated_by FROM workspace_feature_suites ORDER BY suite_id");
-  assert.deepEqual(suites.map(item => ({ ...(item as object) })), [
-    { suite_id: "policies", enabled: 0, updated_by: "ada" },
-    { suite_id: "projects.core", enabled: 0, updated_by: "ada" },
-    { suite_id: "projects.governance", enabled: 1, updated_by: "bob" },
-  ]);
+  assert.deepEqual(
+    suites.map((item) => ({ ...(item as object) })),
+    [
+      { suite_id: "policies", enabled: 0, updated_by: "ada" },
+      { suite_id: "projects.core", enabled: 0, updated_by: "ada" },
+      { suite_id: "projects.governance", enabled: 1, updated_by: "bob" },
+    ],
+  );
   for (const table of ["config_values", "config_history"]) {
     const settings = await query(`SELECT key, value FROM ${table} WHERE changed_by IN ('ada','alice') ORDER BY key`);
-    assert.deepEqual(settings.map(item => ({ ...(item as object) })), [
-      { key: "projects.managerVisibility", value: "false" },
-      { key: "workspace.servicesOff", value: '["projects","calendar"]' },
-      { key: "workspace.startPage", value: '"projects"' },
-    ]);
+    assert.deepEqual(
+      settings.map((item) => ({ ...(item as object) })),
+      [
+        { key: "projects.managerVisibility", value: "false" },
+        { key: "workspace.servicesOff", value: '["projects","calendar"]' },
+        { key: "workspace.startPage", value: '"projects"' },
+      ],
+    );
   }
   const [role] = await query("SELECT privileges_json FROM workspace_admin_roles WHERE id = 'custom'");
-  assert.deepEqual({ ...role as object }, { privileges_json: '["admin.projects.manage","admin.reports.read"]' });
+  assert.deepEqual({ ...(role as object) }, { privileges_json: '["admin.projects.manage","admin.reports.read"]' });
 }
 
-test("SQLite upgrades existing project visibility, module preferences and custom roles", async t => {
+test("SQLite upgrades existing project visibility, module preferences and custom roles", async (t) => {
   const directory = mkdtempSync(join(tmpdir(), "ows-projects-"));
   t.after(() => removeTestDirectory(directory));
   const previous = openDatabase(directory, before);
@@ -104,13 +137,13 @@ test("SQLite upgrades existing project visibility, module preferences and custom
   }
   const database = openDatabase(directory, workspaceMigrations);
   try {
-    await verify(async sql => database.prepare(sql).all());
+    await verify(async (sql) => database.prepare(sql).all());
   } finally {
     database.close();
   }
 });
 
-test("PostgreSQL upgrades existing project visibility, module preferences and custom roles", async t => {
+test("PostgreSQL upgrades existing project visibility, module preferences and custom roles", async (t) => {
   const pg = await startTestPostgres();
   t.after(() => pg.stop());
   const url = await pg.database();
@@ -128,7 +161,7 @@ test("PostgreSQL upgrades existing project visibility, module preferences and cu
   }
   const database = await openPostgres(url, workspaceMigrations);
   try {
-    await verify(async sql => (await database.pool.query(sql)).rows);
+    await verify(async (sql) => (await database.pool.query(sql)).rows);
   } finally {
     await database.close();
   }

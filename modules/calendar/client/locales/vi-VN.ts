@@ -34,11 +34,14 @@ export default {
   "calendar.desk.skip": "Không tham gia",
   "calendar.desk.span": "{hours, plural, =0 {} other {# giờ}}{minutes, plural, =0 {} other { # phút}}",
   "calendar.desk.underWay": "Đang diễn ra, còn {left} phút",
-  "calendar.widget.agenda.description": "Ngày hôm nay và phần còn lại trong ngày, sự kiện tiếp theo cùng thời gian còn lại, hoặc những ngày sắp tới.",
+  "calendar.widget.agenda.description":
+    "Ngày hôm nay và phần còn lại trong ngày, sự kiện tiếp theo cùng thời gian còn lại, hoặc những ngày sắp tới.",
   "calendar.widget.agenda.label": "Lịch",
-  "calendar.widget.focus.description": "Hôm nay còn bao nhiêu thời gian không bị gián đoạn, và chỉ một lần nhấn để giữ trống.",
+  "calendar.widget.focus.description":
+    "Hôm nay còn bao nhiêu thời gian không bị gián đoạn, và chỉ một lần nhấn để giữ trống.",
   "calendar.widget.focus.label": "Thời gian tập trung",
-  "calendar.widget.tasks.description": "Việc cần làm ngay, hôm nay và những ngày sau, có thể đánh dấu xong, đổi ngày hoặc sửa tiêu đề ngay tại chỗ.",
+  "calendar.widget.tasks.description":
+    "Việc cần làm ngay, hôm nay và những ngày sau, có thể đánh dấu xong, đổi ngày hoặc sửa tiêu đề ngay tại chỗ.",
   "calendar.widget.tasks.label": "Việc cần làm",
   "calendar.addDescription": "Thêm mô tả",
   "calendar.addGuests": "Thêm khách",
@@ -79,7 +82,8 @@ export default {
   "calendar.admin.resourceKind": "Loại",
   "calendar.admin.resourceName": "Tên",
   "calendar.admin.resourceNamePlaceholder": "Phòng họp A",
-  "calendar.admin.resourcesSubtitle": "Thiết lập tòa nhà, phòng họp và thiết bị có thể đặt trước để tự động đặt mà không trùng lịch.",
+  "calendar.admin.resourcesSubtitle":
+    "Thiết lập tòa nhà, phòng họp và thiết bị có thể đặt trước để tự động đặt mà không trùng lịch.",
   "calendar.admin.resourcesTitle": "Tài nguyên lịch",
   "calendar.admin.roomsAndEquipment": "Phòng họp và thiết bị",
   "calendar.agent.attendingLabel": "Tác nhân sẽ tham dự thay",
@@ -88,7 +92,8 @@ export default {
   "calendar.agent.hostDisabled": "Người tổ chức đã tắt quyền tham dự của tác nhân trong cuộc họp này.",
   "calendar.agent.saved": "Đã lưu. Tác nhân sẽ tham dự và gửi ghi chú riêng cho bạn.",
   "calendar.agent.saveUpdate": "Lưu nội dung cập nhật",
-  "calendar.agent.updateHint": "Khi được mời phát biểu, tác nhân chỉ đọc nội dung này. Tác nhân không bao giờ bỏ phiếu hay đưa ra cam kết và sẽ gửi ghi chú riêng cho bạn.",
+  "calendar.agent.updateHint":
+    "Khi được mời phát biểu, tác nhân chỉ đọc nội dung này. Tác nhân không bao giờ bỏ phiếu hay đưa ra cam kết và sẽ gửi ghi chú riêng cho bạn.",
   "calendar.agent.updateLabel": "Nội dung cập nhật chuẩn bị sẵn (không bắt buộc)",
   "calendar.agent.updatePlaceholder": "Viết vài dòng về tiến độ để tác nhân đọc khi được mời phát biểu…",
   "calendar.ai.findSlots": "Tìm thời gian phù hợp nhất",
@@ -110,7 +115,8 @@ export default {
   "calendar.app.tasks.name": "Việc cần làm",
   "calendar.applied.earlier": "Khi đồng hồ được chỉnh lùi, giờ bắt đầu xuất hiện hai lần. Hệ thống dùng lần đầu.",
   "calendar.applied.later": "Khi đồng hồ được chỉnh lùi, giờ bắt đầu xuất hiện hai lần. Hệ thống dùng lần thứ hai.",
-  "calendar.applied.shiftForward": "Giờ bắt đầu nằm trong khoảng bị bỏ qua khi chỉnh đồng hồ tiến lên. Sự kiện bắt đầu sau khi đổi giờ.",
+  "calendar.applied.shiftForward":
+    "Giờ bắt đầu nằm trong khoảng bị bỏ qua khi chỉnh đồng hồ tiến lên. Sự kiện bắt đầu sau khi đổi giờ.",
   "calendar.attachFile": "Thêm tệp đính kèm từ Drive",
   "calendar.attachments": "Tệp đính kèm",
   "calendar.backToCalendar": "Quay lại Lịch",
@@ -120,7 +126,8 @@ export default {
   "calendar.booking.cancelAppointment": "Hủy cuộc hẹn",
   "calendar.booking.cancelled": "Đã hủy lịch hẹn",
   "calendar.booking.cancelQuestion": "Hủy cuộc hẹn?",
-  "calendar.booking.cannotSchedule": "Không thể lên lịch ở đây. Hãy kiểm tra quyền chỉnh sửa lịch và xem dịch vụ họp có sẵn không.",
+  "calendar.booking.cannotSchedule":
+    "Không thể lên lịch ở đây. Hãy kiểm tra quyền chỉnh sửa lịch và xem dịch vụ họp có sẵn không.",
   "calendar.booking.change": "Bạn cần thay đổi?",
   "calendar.booking.confirmCancel": "Xác nhận hủy",
   "calendar.booking.confirmed": "Đã xác nhận đặt hẹn",
@@ -157,7 +164,8 @@ export default {
   "calendar.booking.unavailable": "Liên kết đặt hẹn này không khả dụng.",
   "calendar.booking.verification": "Xác minh: {prompt}",
   "calendar.booking.verificationLoading": "Đang tải câu hỏi xác minh…",
-  "calendar.booking.verifiedOnly": "Chỉ người nhận đã xác minh địa chỉ email mới có thể mở cuộc hẹn này tại đây. Bạn cũng có thể dùng liên kết riêng dành cho khách trong email xác nhận.",
+  "calendar.booking.verifiedOnly":
+    "Chỉ người nhận đã xác minh địa chỉ email mới có thể mở cuộc hẹn này tại đây. Bạn cũng có thể dùng liên kết riêng dành cho khách trong email xác nhận.",
   "calendar.booking.videoHint": "Open Meet · Thông tin tham gia sẽ được gửi qua email",
   "calendar.booking.yearEmpty": "Không có khung giờ trống trong một năm tới",
   "calendar.busy": "Bận",
@@ -181,7 +189,8 @@ export default {
   "calendar.coex.admin.abilitiesHeading": "Khả năng của nhà cung cấp",
   "calendar.coex.admin.addProvider": "Thêm nhà cung cấp",
   "calendar.coex.admin.addProviderHeading": "Thêm nhà cung cấp lịch",
-  "calendar.coex.admin.allowOrgWrite": "Cho phép thành viên chọn ghi ngược sự kiện trong không gian làm việc vào lịch của nhà cung cấp này",
+  "calendar.coex.admin.allowOrgWrite":
+    "Cho phép thành viên chọn ghi ngược sự kiện trong không gian làm việc vào lịch của nhà cung cấp này",
   "calendar.coex.admin.allowOrgWriteShort": "Cho phép ghi ngược",
   "calendar.coex.admin.builtIn": "Tích hợp",
   "calendar.coex.admin.caldavUrlPlaceholder": "https://caldav.example.com/calendars/user/",
@@ -199,16 +208,19 @@ export default {
   "calendar.coex.admin.enabled": "Đã bật",
   "calendar.coex.admin.endpointOptionalPlaceholder": "URL cơ sở API tùy chỉnh (không bắt buộc)",
   "calendar.coex.admin.endpointUrl": "URL điểm cuối",
-  "calendar.coex.admin.privacyBoundary": "Hệ thống chỉ lưu vào bộ nhớ đệm những khoảng thời gian bận cần thiết để điều chỉnh thời điểm thông báo và lên lịch. Hệ thống không bao giờ thu thập tiêu đề sự kiện bên ngoài, bản chép lời hay lịch sử trò chuyện.",
+  "calendar.coex.admin.privacyBoundary":
+    "Hệ thống chỉ lưu vào bộ nhớ đệm những khoảng thời gian bận cần thiết để điều chỉnh thời điểm thông báo và lên lịch. Hệ thống không bao giờ thu thập tiêu đề sự kiện bên ngoài, bản chép lời hay lịch sử trò chuyện.",
   "calendar.coex.admin.providerKind": "Nhà cung cấp",
   "calendar.coex.admin.secretSealed": "Đã mã hóa khóa bí mật",
-  "calendar.coex.admin.subtitle": "Kết nối Google Calendar, Microsoft 365 hoặc CalDAV để điều chỉnh thời điểm thông báo, kiểm tra lịch rảnh/bận hai chiều và tùy chọn ghi ngược sự kiện.",
+  "calendar.coex.admin.subtitle":
+    "Kết nối Google Calendar, Microsoft 365 hoặc CalDAV để điều chỉnh thời điểm thông báo, kiểm tra lịch rảnh/bận hai chiều và tùy chọn ghi ngược sự kiện.",
   "calendar.coex.admin.title": "Nhà cung cấp lịch",
   "calendar.coex.admin.toggleEnabledFor": "Bật {name}",
   "calendar.coex.admin.toggleOrgWriteFor": "Cho phép ghi ngược cho {name}",
   "calendar.coex.admin.updated": "Đã cập nhật nhà cung cấp lịch",
   "calendar.coex.alsoWriteExternal": "Tạo bản sao trong {label} (các thay đổi sau này chỉ lưu trong Open Calendar)",
-  "calendar.coex.awaitingSync": "Đã lưu tài khoản. Dùng nút làm mới bên cạnh tài khoản để thử lại lần đồng bộ hóa thời gian rảnh đầu tiên.",
+  "calendar.coex.awaitingSync":
+    "Đã lưu tài khoản. Dùng nút làm mới bên cạnh tài khoản để thử lại lần đồng bộ hóa thời gian rảnh đầu tiên.",
   "calendar.coex.busySpanSummary": "Đã lưu {count, number} khoảng thời gian bận còn hiệu lực vào bộ nhớ đệm",
   "calendar.coex.chooseCalendar": "Chọn lịch",
   "calendar.coex.chooseTime": "Chọn thời gian cho lần này",
@@ -226,7 +238,8 @@ export default {
   "calendar.coex.meetingsRefreshed": "Đã làm mới cuộc họp và thời gian rảnh",
   "calendar.coex.newAccessToken": "Mã truy cập Google mới",
   "calendar.coex.noAccounts": "Chưa kết nối lịch bên ngoài nào.",
-  "calendar.coex.noOrgProviders": "Tổ chức của bạn chưa bật nhà cung cấp lịch bên ngoài nào. Quản trị viên có thể kết nối Google Calendar, Microsoft 365 hoặc CalDAV trong phần Quản trị › Ứng dụng › Lịch.",
+  "calendar.coex.noOrgProviders":
+    "Tổ chức của bạn chưa bật nhà cung cấp lịch bên ngoài nào. Quản trị viên có thể kết nối Google Calendar, Microsoft 365 hoặc CalDAV trong phần Quản trị › Ứng dụng › Lịch.",
   "calendar.coex.notSupported": "Không được hỗ trợ",
   "calendar.coex.oauth.active": "Đã bật tự động gia hạn",
   "calendar.coex.oauth.changed": "Hãy kiểm tra chế độ cài đặt kết nối và chọn Tài khoản Google ban đầu.",
@@ -234,15 +247,19 @@ export default {
   "calendar.coex.oauth.connected": "Đã kết nối với Google Calendar",
   "calendar.coex.oauth.denied": "Đã hủy đăng nhập vào Google. Chế độ cài đặt lịch không thay đổi.",
   "calendar.coex.oauth.failed": "Không kết nối được. Hãy đăng nhập lại và cấp các quyền truy cập lịch được yêu cầu.",
-  "calendar.coex.oauth.hint": "Đăng nhập để đồng bộ hóa thời gian rảnh. Sau khi kết nối, bạn có thể bật riêng tính năng đồng bộ hóa cuộc họp hai chiều.",
+  "calendar.coex.oauth.hint":
+    "Đăng nhập để đồng bộ hóa thời gian rảnh. Sau khi kết nối, bạn có thể bật riêng tính năng đồng bộ hóa cuộc họp hai chiều.",
   "calendar.coex.oauth.reconnect": "Kết nối lại với Google",
   "calendar.coex.oauth.redirect": "URI chuyển hướng được ủy quyền cho Google Cloud",
   "calendar.coex.oauth.renewed": "Đã tự động gia hạn vào {time}",
-  "calendar.coex.orgWriteOffHint": "Tổ chức đã tắt tính năng ghi ngược. Sự kiện chỉ được lưu trong Open Workspace cho đến khi quản trị viên bật tính năng này.",
+  "calendar.coex.orgWriteOffHint":
+    "Tổ chức đã tắt tính năng ghi ngược. Sự kiện chỉ được lưu trong Open Workspace cho đến khi quản trị viên bật tính năng này.",
   "calendar.coex.password": "Mật khẩu ứng dụng",
   "calendar.coex.pendingMeetings": "Vẫn còn {count, number} cuộc họp đang chờ xử lý. Xem thông báo để biết chi tiết.",
-  "calendar.coex.privacyNote": "Theo mặc định, hệ thống chỉ lưu các khoảng thời gian bận. Hãy bật riêng tính năng đồng bộ hóa cuộc họp hai chiều để lưu chi tiết sự kiện vào lịch riêng tư trong không gian làm việc.",
-  "calendar.coex.privateMeetings": "Đồng bộ hóa hai chiều thông tin cuộc họp, khách mời và phản hồi với lịch riêng tư trong không gian làm việc",
+  "calendar.coex.privacyNote":
+    "Theo mặc định, hệ thống chỉ lưu các khoảng thời gian bận. Hãy bật riêng tính năng đồng bộ hóa cuộc họp hai chiều để lưu chi tiết sự kiện vào lịch riêng tư trong không gian làm việc.",
+  "calendar.coex.privateMeetings":
+    "Đồng bộ hóa hai chiều thông tin cuộc họp, khách mời và phản hồi với lịch riêng tư trong không gian làm việc",
   "calendar.coex.provider.caldav": "CalDAV",
   "calendar.coex.provider.google": "Google Calendar",
   "calendar.coex.provider.microsoft": "Microsoft 365",
@@ -397,7 +414,8 @@ export default {
   "calendar.mail.category.hotel": "Khách sạn",
   "calendar.mail.category.invite": "Lời mời",
   "calendar.mail.category.reservation": "Đặt chỗ",
-  "calendar.mail.description": "Tự động thêm chuyến bay, kỳ lưu trú tại khách sạn, thông tin đặt chỗ và lời mời từ email bạn có thể đọc.",
+  "calendar.mail.description":
+    "Tự động thêm chuyến bay, kỳ lưu trú tại khách sạn, thông tin đặt chỗ và lời mời từ email bạn có thể đọc.",
   "calendar.mail.enableToggle": "Tự động thêm sự kiện từ Thư",
   "calendar.mail.importedTotal": "Đến nay đã nhập {count, number} sự kiện từ Thư",
   "calendar.mail.locked": "Quản trị viên tổ chức đã khóa tùy chọn này.",
@@ -406,7 +424,8 @@ export default {
   "calendar.mail.provenance": "Đã thêm từ Thư: {subject}",
   "calendar.mail.scanning": "Đang quét Thư…",
   "calendar.mail.scanNow": "Quét Thư ngay",
-  "calendar.mail.scanSummary": "Đã quét {scanned} thư, thêm {created} sự kiện và bỏ qua {skipped} sự kiện đã có trên lịch.",
+  "calendar.mail.scanSummary":
+    "Đã quét {scanned} thư, thêm {created} sự kiện và bỏ qua {skipped} sự kiện đã có trên lịch.",
   "calendar.mail.syncedToast": "Đã thêm {count, number} sự kiện từ Thư",
   "calendar.mail.title": "Sự kiện từ Thư",
   "calendar.mainMenu": "Trình đơn chính",
@@ -481,7 +500,8 @@ export default {
   "calendar.project.unpin": "Đưa về hàng sự kiện",
   "calendar.range.duration": "{hours, number} giờ {minutes, number} phút",
   "calendar.reminder.custom": "Thời gian tùy chỉnh",
-  "calendar.reminder.lead": "{minutes, select, 0 {Khi bắt đầu} 60 {Trước 1 giờ} 1440 {Trước 1 ngày} 10080 {Trước 1 tuần} other {Trước {minutes, number} phút}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {Khi bắt đầu} 60 {Trước 1 giờ} 1440 {Trước 1 ngày} 10080 {Trước 1 tuần} other {Trước {minutes, number} phút}}",
   "calendar.reminder.minutes": "Số phút trước mỗi lần diễn ra",
   "calendar.reminder.off": "Không nhắc",
   "calendar.reminder.save": "Lưu lời nhắc của tôi",
@@ -498,7 +518,8 @@ export default {
   "calendar.repeat.yearly": "Hằng năm",
   "calendar.repeatInterval": "Lặp lại mỗi",
   "calendar.repeats": "Lặp lại",
-  "calendar.repeatUnit": "{count, plural, other {{unit, select, DAILY {ngày} WEEKLY {tuần} MONTHLY {tháng} YEARLY {năm} HOURLY {giờ} other {phút}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, other {{unit, select, DAILY {ngày} WEEKLY {tuần} MONTHLY {tháng} YEARLY {năm} HOURLY {giờ} other {phút}}}}",
   "calendar.resource.addPrompt": "Thêm phòng họp hoặc thiết bị",
   "calendar.resource.busyTag": "Bận",
   "calendar.resource.capacity": "Số chỗ: {count}",
@@ -553,7 +574,8 @@ export default {
   "calendar.schedule.days": "{count, number} ngày",
   "calendar.schedule.dayUnit": "ngày",
   "calendar.schedule.description": "Mô tả",
-  "calendar.schedule.descriptionHint": "Thêm ghi chú mô tả dịch vụ của bạn. Ghi chú sẽ xuất hiện trên trang đặt hẹn và trong email xác nhận.",
+  "calendar.schedule.descriptionHint":
+    "Thêm ghi chú mô tả dịch vụ của bạn. Ghi chú sẽ xuất hiện trên trang đặt hẹn và trong email xác nhận.",
   "calendar.schedule.discard": "Huỷ thay đổi",
   "calendar.schedule.discardQuestion": "Hủy các thay đổi chưa lưu?",
   "calendar.schedule.draft": "Bản nháp",
@@ -585,7 +607,8 @@ export default {
   "calendar.schedule.link": "Chèn liên kết",
   "calendar.schedule.linkText": "Văn bản hiển thị",
   "calendar.schedule.loading": "Đang tải trang đặt hẹn…",
-  "calendar.schedule.longDescription": "Rút ngắn mô tả hoặc đơn giản hóa định dạng. Giới hạn là 8.000 ký tự, kể cả địa chỉ liên kết.",
+  "calendar.schedule.longDescription":
+    "Rút ngắn mô tả hoặc đơn giản hóa định dạng. Giới hạn là 8.000 ký tự, kể cả địa chỉ liên kết.",
   "calendar.schedule.mail": "Email xác nhận",
   "calendar.schedule.meet": "Open Meet",
   "calendar.schedule.meetingHint": "Chọn hình thức gặp mặt.",
@@ -601,7 +624,8 @@ export default {
   "calendar.schedule.pages": "Trang đặt hẹn",
   "calendar.schedule.phone": "Số điện thoại",
   "calendar.schedule.preview": "Xem trước theo tuần",
-  "calendar.schedule.previewHint": "Hiển thị lịch hằng tuần và thời gian bận. Các giới hạn đặt hẹn áp dụng trên trang công khai.",
+  "calendar.schedule.previewHint":
+    "Hiển thị lịch hằng tuần và thời gian bận. Các giới hạn đặt hẹn áp dụng trên trang công khai.",
   "calendar.schedule.publish": "Xuất bản trang đặt hẹn",
   "calendar.schedule.published": "Đã xuất bản",
   "calendar.schedule.question": "Câu hỏi",
@@ -629,7 +653,8 @@ export default {
   "calendar.schedule.weeks": "{count, number} tuần",
   "calendar.schedule.weekUnit": "tuần",
   "calendar.schedule.withdraw": "Hủy xuất bản trang",
-  "calendar.schedule.withdrawNote": "Khi hủy xuất bản, liên kết công khai này sẽ ngừng hoạt động. Các lịch hẹn đã đặt vẫn được giữ nguyên.",
+  "calendar.schedule.withdrawNote":
+    "Khi hủy xuất bản, liên kết công khai này sẽ ngừng hoạt động. Các lịch hẹn đã đặt vẫn được giữ nguyên.",
   "calendar.scheduleEmpty": "Không có sự kiện sắp tới trong khoảng thời gian này.",
   "calendar.scope.all": "Tất cả sự kiện",
   "calendar.scope.following": "Sự kiện này và các sự kiện sau",
@@ -746,7 +771,8 @@ export default {
   "calendar.tasks.off": "Tính năng Việc cần làm không có trên máy chủ này hoặc trong tổ chức của bạn.",
   "calendar.tasks.openDetails": "Chi tiết và lịch trình",
   "calendar.tasks.openNamedSource": "Mở nguồn ({name})",
-  "calendar.tasks.openStepsQuestion": "Việc này còn {count, number} việc phụ chưa hoàn thành. Bạn có muốn hoàn thành luôn không?",
+  "calendar.tasks.openStepsQuestion":
+    "Việc này còn {count, number} việc phụ chưa hoàn thành. Bạn có muốn hoàn thành luôn không?",
   "calendar.tasks.overdueOn": "Quá hạn, hạn chót ban đầu: {when}",
   "calendar.tasks.pendingCount": "{count, number} việc cần xác nhận",
   "calendar.tasks.planned": "Lịch trình",
@@ -764,7 +790,8 @@ export default {
   "calendar.tasks.rule.organizedMeeting": "Xác nhận các đầu việc có hạn chót từ cuộc họp do tôi tổ chức",
   "calendar.tasks.rule.weeklyPlan": "Xếp các việc đến hạn tuần này vào giờ làm việc của tôi",
   "calendar.tasks.ruleAccept": "Chấp nhận đề xuất",
-  "calendar.tasks.ruleBy.organizedMeeting": "{agent} đã xác nhận đầu việc có hạn chót này theo quy tắc của người tổ chức cuộc họp.",
+  "calendar.tasks.ruleBy.organizedMeeting":
+    "{agent} đã xác nhận đầu việc có hạn chót này theo quy tắc của người tổ chức cuộc họp.",
   "calendar.tasks.ruleBy.weeklyPlan": "{agent} đã xếp khung giờ này trong giờ làm việc của bạn.",
   "calendar.tasks.ruleConfirm": "Xác nhận đầu việc có hạn chót này từ cuộc họp do bạn tổ chức",
   "calendar.tasks.ruleFailed": "Không thể tải đề xuất.",
@@ -909,5 +936,5 @@ export default {
   "calendar.workloc.thisDay": "Chỉ ngày này",
   "calendar.workloc.title": "Địa điểm làm việc",
   "calendar.workloc.weekdays": "Lặp lại vào",
-  "calendar.workloc.weeklyRepeat": "Lịch hằng tuần"
+  "calendar.workloc.weeklyRepeat": "Lịch hằng tuần",
 };

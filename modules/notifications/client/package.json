@@ -15,8 +15,14 @@
   },
   "openWorkspace": {
     "admin": [
-      { "export": "adminNotifications", "order": 47 },
-      { "export": "pushDiagnostics", "order": 48 }
+      {
+        "export": "adminNotifications",
+        "order": 47
+      },
+      {
+        "export": "pushDiagnostics",
+        "order": 48
+      }
     ],
     "client": [
       {

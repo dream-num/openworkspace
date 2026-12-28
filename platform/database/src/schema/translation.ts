@@ -21,17 +21,47 @@ const table = (time: string) => `
     PRIMARY KEY (workspace_id, conversation_id, message_id, source_hash, target_language, glossary)
   );
 `;
-export const translationMigration: Migration = { id: 182, name: "kept translations of Chat messages", sqlite: table("INTEGER"), postgres: table("BIGINT") };
+export const translationMigration: Migration = {
+  id: 182,
+  name: "kept translations of Chat messages",
+  sqlite: table("INTEGER"),
+  postgres: table("BIGINT"),
+};
 export const translationTables = ["translation_messages"] as const;
 
 export interface KeptTranslationRow {
-  conversation_id: string; message_id: string; source_hash: string; target_language: string; glossary: string; source_language: string | null;
-  text: string; mentions: string; kept_at: number | string;
+  conversation_id: string;
+  message_id: string;
+  source_hash: string;
+  target_language: string;
+  glossary: string;
+  source_language: string | null;
+  text: string;
+  mentions: string;
+  kept_at: number | string;
 }
 export const keptTranslationOf = (row: KeptTranslationRow): KeptTranslation => ({
-  conversation: row.conversation_id, message: row.message_id, source: row.source_hash, to: row.target_language, glossary: row.glossary,
-  ...(row.source_language ? { from: row.source_language } : {}), text: row.text, mentions: JSON.parse(row.mentions), keptAt: Number(row.kept_at),
+  conversation: row.conversation_id,
+  message: row.message_id,
+  source: row.source_hash,
+  to: row.target_language,
+  glossary: row.glossary,
+  ...(row.source_language ? { from: row.source_language } : {}),
+  text: row.text,
+  mentions: JSON.parse(row.mentions),
+  keptAt: Number(row.kept_at),
 });
-export const keptTranslationColumns = "workspace_id, conversation_id, message_id, source_hash, target_language, glossary, source_language, text, mentions, kept_at";
-export const keptTranslationValues = (workspace: string, entry: KeptTranslation) => [workspace, entry.conversation, entry.message, entry.source, entry.to,
-  entry.glossary, entry.from ?? null, entry.text, JSON.stringify(entry.mentions), entry.keptAt];
+export const keptTranslationColumns =
+  "workspace_id, conversation_id, message_id, source_hash, target_language, glossary, source_language, text, mentions, kept_at";
+export const keptTranslationValues = (workspace: string, entry: KeptTranslation) => [
+  workspace,
+  entry.conversation,
+  entry.message,
+  entry.source,
+  entry.to,
+  entry.glossary,
+  entry.from ?? null,
+  entry.text,
+  JSON.stringify(entry.mentions),
+  entry.keptAt,
+];

@@ -21,5 +21,6 @@ export default {
   "todos.notify.reopened": "Ponownie otwarto „{title}”. Autor zmiany: {actor}",
   "todos.notify.spaceProposed": "Potwierdź zadanie: {title}",
   "todos.error.members": "Do zadania można dodać tylko członków tej organizacji.",
-  "todos.error.move": "Zadanie można przenosić tylko między listami jego właściciela. Aby je komuś przekazać, przypisz je tej osobie.",
+  "todos.error.move":
+    "Zadanie można przenosić tylko między listami jego właściciela. Aby je komuś przekazać, przypisz je tej osobie.",
 };

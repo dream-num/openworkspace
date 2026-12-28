@@ -35,7 +35,7 @@ export const IMAGE_VERSION = 2;
  * PNG once, when the image file is made, and the upload beside it stays as it arrived.
  */
 export const SOURCE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/bmp", "image/avif"] as const;
-export type SourceType = typeof SOURCE_TYPES[number];
+export type SourceType = (typeof SOURCE_TYPES)[number];
 
 /**
  * The largest source a page without a server takes, in bytes: there the content carries it, whole with every save
@@ -48,14 +48,30 @@ export const ANGLE_LIMIT = 90;
 /** The smallest side of a frame, in source pixels. */
 export const MIN_FRAME = 8;
 
-export interface ImageSize { width: number; height: number }
+export interface ImageSize {
+  width: number;
+  height: number;
+}
 /** The picture as it arrived: its type, its upright size in pixels, and the name of the part of the file that holds its bytes. */
-export interface ImageSource extends ImageSize { type: SourceType; part: string }
+export interface ImageSource extends ImageSize {
+  type: SourceType;
+  part: string;
+}
 /** The picture as version 1 kept it: its bytes in base64 inside the content, its type, and its upright size in pixels. */
-export interface InlineSource extends ImageSize { type: SourceType; data: string }
+export interface InlineSource extends ImageSize {
+  type: SourceType;
+  data: string;
+}
 /** The part of the turned picture that is shown, in source pixels. */
-export interface ImageFrame extends ImageSize { cx: number; cy: number }
-export interface ImageTransform { turns: 0 | 1 | 2 | 3; angle: number; frame: ImageFrame }
+export interface ImageFrame extends ImageSize {
+  cx: number;
+  cy: number;
+}
+export interface ImageTransform {
+  turns: 0 | 1 | 2 | 3;
+  angle: number;
+  frame: ImageFrame;
+}
 /** The content of an image file, as the editor saves it where files own parts. */
 export interface ImageDocument {
   version: 2;
@@ -65,41 +81,65 @@ export interface ImageDocument {
   original?: ImageSource;
 }
 /** The content of an image file of version 1, with its source inside. Read for good; written only where files own no parts. */
-export interface InlineImageDocument { version: 1; source: InlineSource; transform: ImageTransform }
+export interface InlineImageDocument {
+  version: 1;
+  source: InlineSource;
+  transform: ImageTransform;
+}
 /** What an image file may hold: either version. */
 export type ImageContent = ImageDocument | InlineImageDocument;
 
 /** How far past the edge a corner may lie, in source pixels: what turning a frame back and forth costs in arithmetic. */
 const TOLERANCE = 1e-6;
-const radians = (degrees: number) => degrees * Math.PI / 180;
+const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** The picture's size after its quarter turns. */
 export const turnedSize = (source: ImageSize, turns: number): ImageSize =>
   turns % 2 ? { width: source.height, height: source.width } : { width: source.width, height: source.height };
 
 /** The whole picture, unturned. */
-export const wholeFrame = (size: ImageSize): ImageFrame => ({ cx: size.width / 2, cy: size.height / 2, width: size.width, height: size.height });
+export const wholeFrame = (size: ImageSize): ImageFrame => ({
+  cx: size.width / 2,
+  cy: size.height / 2,
+  width: size.width,
+  height: size.height,
+});
 export const identity = (source: ImageSize): ImageTransform => ({ turns: 0, angle: 0, frame: wholeFrame(source) });
 
 /** A point of the result, measured from the frame's centre, as a point of the turned picture. */
 export function toPicture(frame: ImageFrame, angle: number, x: number, y: number): { x: number; y: number } {
-  const turn = radians(-angle), cos = Math.cos(turn), sin = Math.sin(turn);
+  const turn = radians(-angle),
+    cos = Math.cos(turn),
+    sin = Math.sin(turn);
   return { x: frame.cx + x * cos - y * sin, y: frame.cy + x * sin + y * cos };
 }
 
 /** Whether every corner of the frame lies on the picture. */
 export function fits(size: ImageSize, frame: ImageFrame, angle: number): boolean {
   if (!(frame.width > 0) || !(frame.height > 0)) return false;
-  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    const corner = toPicture(frame, angle, sx * frame.width / 2, sy * frame.height / 2);
-    if (corner.x < -TOLERANCE || corner.y < -TOLERANCE || corner.x > size.width + TOLERANCE || corner.y > size.height + TOLERANCE) return false;
+  for (const [sx, sy] of [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ]) {
+    const corner = toPicture(frame, angle, (sx * frame.width) / 2, (sy * frame.height) / 2);
+    if (
+      corner.x < -TOLERANCE ||
+      corner.y < -TOLERANCE ||
+      corner.x > size.width + TOLERANCE ||
+      corner.y > size.height + TOLERANCE
+    )
+      return false;
   }
   return true;
 }
 
 const between = (from: ImageFrame, to: ImageFrame, share: number): ImageFrame => ({
-  cx: from.cx + (to.cx - from.cx) * share, cy: from.cy + (to.cy - from.cy) * share,
-  width: from.width + (to.width - from.width) * share, height: from.height + (to.height - from.height) * share,
+  cx: from.cx + (to.cx - from.cx) * share,
+  cy: from.cy + (to.cy - from.cy) * share,
+  width: from.width + (to.width - from.width) * share,
+  height: from.height + (to.height - from.height) * share,
 });
 
 /**
@@ -108,10 +148,12 @@ const between = (from: ImageFrame, to: ImageFrame, share: number): ImageFrame =>
  */
 export function limit(size: ImageSize, from: ImageFrame, to: ImageFrame, angle: number): ImageFrame {
   if (fits(size, to, angle)) return to;
-  let low = 0, high = 1;
+  let low = 0,
+    high = 1;
   for (let step = 0; step < 32; step++) {
     const middle = (low + high) / 2;
-    if (fits(size, between(from, to, middle), angle)) low = middle; else high = middle;
+    if (fits(size, between(from, to, middle), angle)) low = middle;
+    else high = middle;
   }
   return between(from, to, low);
 }
@@ -122,40 +164,61 @@ export function shrunk(size: ImageSize, frame: ImageFrame, angle: number): Image
 }
 
 /** The largest frame of the proportion `ratio` (width over height) around a centre, the picture's own by default. */
-export function largest(size: ImageSize, angle: number, ratio: number, centre?: { cx: number; cy: number }): ImageFrame {
-  const cx = Math.min(size.width, Math.max(0, centre?.cx ?? size.width / 2)), cy = Math.min(size.height, Math.max(0, centre?.cy ?? size.height / 2));
+export function largest(
+  size: ImageSize,
+  angle: number,
+  ratio: number,
+  centre?: { cx: number; cy: number },
+): ImageFrame {
+  const cx = Math.min(size.width, Math.max(0, centre?.cx ?? size.width / 2)),
+    cy = Math.min(size.height, Math.max(0, centre?.cy ?? size.height / 2));
   // Nothing wider than twice the longer side fits, whatever the angle.
   const reach = 2 * Math.max(size.width, size.height);
-  const width = ratio >= 1 ? reach : reach * ratio, height = width / ratio;
+  const width = ratio >= 1 ? reach : reach * ratio,
+    height = width / ratio;
   return limit(size, { cx, cy, width: 0, height: 0 }, { cx, cy, width, height }, angle);
 }
 
 /** One more quarter turn counterclockwise: the frame turns with the picture, so the result turns as a whole. */
 export function turned(source: ImageSize, transform: ImageTransform): ImageTransform {
-  const before = turnedSize(source, transform.turns), { frame } = transform;
+  const before = turnedSize(source, transform.turns),
+    { frame } = transform;
   return {
-    turns: ((transform.turns + 1) % 4) as ImageTransform["turns"], angle: transform.angle,
+    turns: ((transform.turns + 1) % 4) as ImageTransform["turns"],
+    angle: transform.angle,
     frame: { cx: frame.cy, cy: before.width - frame.cx, width: frame.height, height: frame.width },
   };
 }
 
 /** The result's size in pixels. */
-export const outputSize = (transform: ImageTransform): ImageSize =>
-  ({ width: Math.max(1, Math.round(transform.frame.width)), height: Math.max(1, Math.round(transform.frame.height)) });
+export const outputSize = (transform: ImageTransform): ImageSize => ({
+  width: Math.max(1, Math.round(transform.frame.width)),
+  height: Math.max(1, Math.round(transform.frame.height)),
+});
 
 const number = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
 /** A transform as it may be kept for `source`, or the reason it may not. */
-export function checkedTransform(source: ImageSize, value: unknown): { transform: ImageTransform } | { reason: string } {
-  const given = value as Partial<ImageTransform> | null | undefined, frame = given?.frame as Partial<ImageFrame> | undefined;
-  if (!given || typeof given !== "object" || !frame || typeof frame !== "object") return { reason: "A transform names its turns, its angle and its frame." };
-  if (![0, 1, 2, 3].includes(given.turns as number)) return { reason: "Turns are 0, 1, 2 or 3 quarter turns counterclockwise." };
-  if (!number(given.angle) || Math.abs(given.angle) > ANGLE_LIMIT) return { reason: `The angle is between -${ANGLE_LIMIT} and ${ANGLE_LIMIT} degrees.` };
-  if (!number(frame.cx) || !number(frame.cy) || !number(frame.width) || !number(frame.height)) return { reason: "A frame names its centre and its size in source pixels." };
+export function checkedTransform(
+  source: ImageSize,
+  value: unknown,
+): { transform: ImageTransform } | { reason: string } {
+  const given = value as Partial<ImageTransform> | null | undefined,
+    frame = given?.frame as Partial<ImageFrame> | undefined;
+  if (!given || typeof given !== "object" || !frame || typeof frame !== "object")
+    return { reason: "A transform names its turns, its angle and its frame." };
+  if (![0, 1, 2, 3].includes(given.turns as number))
+    return { reason: "Turns are 0, 1, 2 or 3 quarter turns counterclockwise." };
+  if (!number(given.angle) || Math.abs(given.angle) > ANGLE_LIMIT)
+    return { reason: `The angle is between -${ANGLE_LIMIT} and ${ANGLE_LIMIT} degrees.` };
+  if (!number(frame.cx) || !number(frame.cy) || !number(frame.width) || !number(frame.height))
+    return { reason: "A frame names its centre and its size in source pixels." };
   if (frame.width < 1 || frame.height < 1) return { reason: "A frame is at least one pixel wide and high." };
   const kept: ImageFrame = { cx: frame.cx, cy: frame.cy, width: frame.width, height: frame.height };
-  const angle = given.angle, turns = given.turns as ImageTransform["turns"];
-  if (!fits(turnedSize(source, turns), kept, angle)) return { reason: "The frame reaches beyond the picture at this angle." };
+  const angle = given.angle,
+    turns = given.turns as ImageTransform["turns"];
+  if (!fits(turnedSize(source, turns), kept, angle))
+    return { reason: "The frame reaches beyond the picture at this angle." };
   return { transform: { turns, angle, frame: kept } };
 }
 
@@ -165,7 +228,12 @@ function partSource(value: unknown): ImageSource | undefined {
   if (!given || typeof given !== "object" || !SOURCE_TYPES.includes(given.type as SourceType)) return undefined;
   if (!number(given.width) || !number(given.height) || given.width < 1 || given.height < 1) return undefined;
   if (typeof given.part !== "string" || !FILE_PART_NAME.test(given.part)) return undefined;
-  return { type: given.type as SourceType, part: given.part, width: Math.round(given.width), height: Math.round(given.height) };
+  return {
+    type: given.type as SourceType,
+    part: given.part,
+    width: Math.round(given.width),
+    height: Math.round(given.height),
+  };
 }
 
 /**
@@ -173,15 +241,28 @@ function partSource(value: unknown): ImageSource | undefined {
  * broken frame falls back to the whole picture, so a file always opens.
  */
 export function imageDocument(value: unknown): ImageContent | undefined {
-  const given = value as { version?: unknown; source?: unknown; transform?: unknown; original?: unknown } | null | undefined;
+  const given = value as
+    | { version?: unknown; source?: unknown; transform?: unknown; original?: unknown }
+    | null
+    | undefined;
   const source = given?.source as Partial<ImageSource & InlineSource> | undefined;
-  if (!given || typeof given !== "object" || (given.version !== 1 && given.version !== 2) || !source || typeof source !== "object") return undefined;
+  if (
+    !given ||
+    typeof given !== "object" ||
+    (given.version !== 1 && given.version !== 2) ||
+    !source ||
+    typeof source !== "object"
+  )
+    return undefined;
   if (!SOURCE_TYPES.includes(source.type as SourceType)) return undefined;
   if (!number(source.width) || !number(source.height) || source.width < 1 || source.height < 1) return undefined;
-  const type = source.type as SourceType, size = { width: Math.round(source.width), height: Math.round(source.height) };
-  const checked = checkedTransform(size, given.transform), transform = "transform" in checked ? checked.transform : identity(size);
+  const type = source.type as SourceType,
+    size = { width: Math.round(source.width), height: Math.round(source.height) };
+  const checked = checkedTransform(size, given.transform),
+    transform = "transform" in checked ? checked.transform : identity(size);
   if (given.version === 2) {
-    const part = partSource(source), original = partSource(given.original);
+    const part = partSource(source),
+      original = partSource(given.original);
     return part && { version: 2, source: part, transform, ...(original ? { original } : {}) };
   }
   if (typeof source.data !== "string" || !source.data) return undefined;
@@ -192,17 +273,24 @@ export function imageDocument(value: unknown): ImageContent | undefined {
 export const isInline = (document: ImageContent): document is InlineImageDocument => document.version === 1;
 
 /** A new image file's content, its source the part named `part` and the whole of it in the frame. */
-export const partDocument = (type: SourceType, size: ImageSize, part: string): ImageDocument =>
-  ({ version: 2, source: { type, part, width: size.width, height: size.height }, transform: identity(size) });
+export const partDocument = (type: SourceType, size: ImageSize, part: string): ImageDocument => ({
+  version: 2,
+  source: { type, part, width: size.width, height: size.height },
+  transform: identity(size),
+});
 
 /** What a file holds once a model has made a new picture of its result: that one whole, and still the one that arrived. */
-export const changedDocument = (document: ImageDocument, source: ImageSource): ImageDocument =>
-  ({ ...partDocument(source.type, source, source.part), original: document.original ?? document.source });
+export const changedDocument = (document: ImageDocument, source: ImageSource): ImageDocument => ({
+  ...partDocument(source.type, source, source.part),
+  original: document.original ?? document.source,
+});
 
 /** The content of a file returned to its picture as it arrived, whole and unturned. */
 export function resetDocument<Content extends ImageContent>(document: Content): Content | ImageDocument {
   const original = isInline(document) ? undefined : (document as ImageDocument).original;
-  return original ? partDocument(original.type, original, original.part) : { ...document, transform: identity(document.source) };
+  return original
+    ? partDocument(original.type, original, original.part)
+    : { ...document, transform: identity(document.source) };
 }
 
 /**

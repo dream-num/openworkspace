@@ -8,12 +8,15 @@ import {
   aiDisclosureUserPrefsValues,
   aiTextMarkFromRow,
   aiTextMarkValues,
-  type AiDisclosurePolicyRow,
-  type AiDisclosureRecordRow,
-  type AiDisclosureUserPrefsRow,
-  type AiTextMarkRow,
 } from "../schema/ai-disclosure.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type {
+  AiDisclosurePolicyRow,
+  AiDisclosureRecordRow,
+  AiDisclosureUserPrefsRow,
+  AiTextMarkRow,
+} from "../schema/ai-disclosure.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 const marks = (n: number) => Array(n).fill("?").join(", ");
 
@@ -53,7 +56,9 @@ export function sqliteAiDisclosure(database: SqliteDatabase): AiDisclosureReposi
       details_json = excluded.details_json,
       updated_at = excluded.updated_at`);
   const getRecord = sql("SELECT * FROM models_ai_disclosure_records WHERE workspace_id = ? AND id = ?");
-  const markHumanEdited = sql("UPDATE models_ai_disclosure_records SET human_edited = 1, updated_at = ? WHERE workspace_id = ? AND resource_type = ? AND resource_id = ? AND human_edited = 0");
+  const markHumanEdited = sql(
+    "UPDATE models_ai_disclosure_records SET human_edited = 1, updated_at = ? WHERE workspace_id = ? AND resource_type = ? AND resource_id = ? AND human_edited = 0",
+  );
 
   const putTextMark = sql(`INSERT INTO models_ai_text_marks (
       workspace_id, id, file_id, block_key, excerpt, model_use, generated_at, human_edited, human_edited_at, revision, created_at, updated_at
@@ -64,9 +69,15 @@ export function sqliteAiDisclosure(database: SqliteDatabase): AiDisclosureReposi
       human_edited_at = excluded.human_edited_at,
       revision = excluded.revision,
       updated_at = excluded.updated_at`);
-  const listTextMarks = sql("SELECT * FROM models_ai_text_marks WHERE workspace_id = ? AND file_id = ? ORDER BY created_at DESC, id ASC");
-  const markAllTextEdited = sql("UPDATE models_ai_text_marks SET human_edited = 1, human_edited_at = ?, updated_at = ? WHERE workspace_id = ? AND file_id = ? AND human_edited = 0");
-  const markBlockTextEdited = sql("UPDATE models_ai_text_marks SET human_edited = 1, human_edited_at = ?, updated_at = ? WHERE workspace_id = ? AND file_id = ? AND block_key = ? AND human_edited = 0");
+  const listTextMarks = sql(
+    "SELECT * FROM models_ai_text_marks WHERE workspace_id = ? AND file_id = ? ORDER BY created_at DESC, id ASC",
+  );
+  const markAllTextEdited = sql(
+    "UPDATE models_ai_text_marks SET human_edited = 1, human_edited_at = ?, updated_at = ? WHERE workspace_id = ? AND file_id = ? AND human_edited = 0",
+  );
+  const markBlockTextEdited = sql(
+    "UPDATE models_ai_text_marks SET human_edited = 1, human_edited_at = ?, updated_at = ? WHERE workspace_id = ? AND file_id = ? AND block_key = ? AND human_edited = 0",
+  );
 
   return repositoryOf<AiDisclosureRepository>(database, {
     getPolicy(workspace) {
@@ -95,25 +106,50 @@ export function sqliteAiDisclosure(database: SqliteDatabase): AiDisclosureReposi
     listRecords(workspace, filter = {}) {
       const where = ["workspace_id = ?"];
       const values: unknown[] = [workspace];
-      if (filter.modelUse) { where.push("model_use = ?"); values.push(filter.modelUse); }
-      if (filter.contentKind) { where.push("content_kind = ?"); values.push(filter.contentKind); }
-      if (filter.sourceOrigin) { where.push("source_origin = ?"); values.push(filter.sourceOrigin); }
-      if (filter.resourceType) { where.push("resource_type = ?"); values.push(filter.resourceType); }
-      if (filter.resourceId) { where.push("resource_id = ?"); values.push(filter.resourceId); }
-      if (filter.from !== undefined) { where.push("created_at >= ?"); values.push(filter.from); }
-      if (filter.to !== undefined) { where.push("created_at <= ?"); values.push(filter.to); }
+      if (filter.modelUse) {
+        where.push("model_use = ?");
+        values.push(filter.modelUse);
+      }
+      if (filter.contentKind) {
+        where.push("content_kind = ?");
+        values.push(filter.contentKind);
+      }
+      if (filter.sourceOrigin) {
+        where.push("source_origin = ?");
+        values.push(filter.sourceOrigin);
+      }
+      if (filter.resourceType) {
+        where.push("resource_type = ?");
+        values.push(filter.resourceType);
+      }
+      if (filter.resourceId) {
+        where.push("resource_id = ?");
+        values.push(filter.resourceId);
+      }
+      if (filter.from !== undefined) {
+        where.push("created_at >= ?");
+        values.push(filter.from);
+      }
+      if (filter.to !== undefined) {
+        where.push("created_at <= ?");
+        values.push(filter.to);
+      }
       values.push(Math.max(1, Math.min(500, filter.limit ?? 100)));
-      const rows = database.prepare(
-        `SELECT * FROM models_ai_disclosure_records WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`,
-      ).all(...values) as AiDisclosureRecordRow[];
+      const rows = database
+        .prepare(
+          `SELECT * FROM models_ai_disclosure_records WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`,
+        )
+        .all(...values) as AiDisclosureRecordRow[];
       return rows.map(aiDisclosureRecordFromRow);
     },
     listRecordsForResources(workspace, resourceType, resourceIds) {
       if (!resourceIds.length) return [];
       const unique = [...new Set(resourceIds)];
-      const rows = database.prepare(
-        `SELECT * FROM models_ai_disclosure_records WHERE workspace_id = ? AND resource_type = ? AND resource_id IN (${marks(unique.length)}) ORDER BY updated_at DESC, created_at DESC, id ASC`,
-      ).all(workspace, resourceType, ...unique) as AiDisclosureRecordRow[];
+      const rows = database
+        .prepare(
+          `SELECT * FROM models_ai_disclosure_records WHERE workspace_id = ? AND resource_type = ? AND resource_id IN (${marks(unique.length)}) ORDER BY updated_at DESC, created_at DESC, id ASC`,
+        )
+        .all(workspace, resourceType, ...unique) as AiDisclosureRecordRow[];
       return rows.map(aiDisclosureRecordFromRow);
     },
     markRecordsHumanEdited(workspace, resourceType, resourceId, updatedAt) {

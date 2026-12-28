@@ -13,6 +13,16 @@ const scope = self as unknown as {
 scope.onrtctransform = ({ transformer }) => {
   const row = { primary: transformer.options.primary, frames: 0 };
   counts.push(row);
-  void transformer.readable.pipeTo(new WritableStream({ write() { row.frames++; } })).catch(() => { failures++; });
+  void transformer.readable
+    .pipeTo(
+      new WritableStream({
+        write() {
+          row.frames++;
+        },
+      }),
+    )
+    .catch(() => {
+      failures++;
+    });
 };
 scope.onmessage = () => scope.postMessage({ counts, failures, at: performance.now() });

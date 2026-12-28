@@ -1,5 +1,7 @@
-import { toolName, type CapabilityDefinition, type CatalogEntry } from "@open-workspace/core/capability";
-import { errorForChannel, WorkspaceError, type ErrorBody } from "@open-workspace/core/errors";
+import { toolName } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, CatalogEntry } from "@open-workspace/core/capability";
+import { errorForChannel, WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorBody } from "@open-workspace/core/errors";
 import { Picture } from "@open-workspace/server-core/capabilities";
 
 /*
@@ -26,7 +28,12 @@ export interface OfferedTool {
  * that it can ask the person first: whether it only reads, whether it may remove what cannot be brought back, whether
  * calling it again with the same arguments does more, and whether it reaches beyond the workspace (AGF-002).
  */
-export interface ToolAnnotations { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean }
+export interface ToolAnnotations {
+  readOnlyHint: boolean;
+  destructiveHint: boolean;
+  idempotentHint: boolean;
+  openWorldHint: boolean;
+}
 
 /** A tool's annotations, from its capability's effect, idempotency and reach; all four on every tool. */
 export const annotationsOf = (definition: CapabilityDefinition): ToolAnnotations => ({
@@ -44,8 +51,10 @@ export const annotationsOf = (definition: CapabilityDefinition): ToolAnnotations
  */
 export const IDEMPOTENCY_ARGUMENT = "idempotencyKey";
 const idempotencyArgument = {
-  type: "string", pattern: "^[A-Za-z0-9._:/-]{1,200}$",
-  description: "Names this change: sent again with the same key and arguments within a day, it answers with the first answer and does nothing twice. Give one when you may have to send it again.",
+  type: "string",
+  pattern: "^[A-Za-z0-9._:/-]{1,200}$",
+  description:
+    "Names this change: sent again with the same key and arguments within a day, it answers with the first answer and does nothing twice. Give one when you may have to send it again.",
 };
 
 /** A tool's arguments: its capability's input, and for a command the idempotency key. */
@@ -55,16 +64,21 @@ export function inputSchemaOf(entry: CapabilityDefinition): CatalogEntry["input"
   return { ...entry.input, properties: { ...properties, [IDEMPOTENCY_ARGUMENT]: idempotencyArgument } };
 }
 
-export const toolsOf = (catalog: CatalogEntry[]): OfferedTool[] => catalog
-  .filter((entry) => entry.channels.includes("mcp") && entry.availability.state === "ready")
-  .map((entry) => ({
-    name: toolName(entry.id), id: entry.id, description: entry.description, inputSchema: inputSchemaOf(entry), annotations: annotationsOf(entry),
-    _meta: {
-      "open-workspace/acts": entry.acts,
-      ...(entry.targetKinds && { "open-workspace/targetKinds": entry.targetKinds }),
-      ...(entry.inputByKind && { "open-workspace/inputByKind": entry.inputByKind }),
-    },
-  }));
+export const toolsOf = (catalog: CatalogEntry[]): OfferedTool[] =>
+  catalog
+    .filter((entry) => entry.channels.includes("mcp") && entry.availability.state === "ready")
+    .map((entry) => ({
+      name: toolName(entry.id),
+      id: entry.id,
+      description: entry.description,
+      inputSchema: inputSchemaOf(entry),
+      annotations: annotationsOf(entry),
+      _meta: {
+        "open-workspace/acts": entry.acts,
+        ...(entry.targetKinds && { "open-workspace/targetKinds": entry.targetKinds }),
+        ...(entry.inputByKind && { "open-workspace/inputByKind": entry.inputByKind }),
+      },
+    }));
 
 /** How many tools one answer to tools/list carries. */
 export const TOOLS_PAGE = 50;
@@ -77,7 +91,11 @@ export class BadCursor extends Error {}
  * before, so a page asked for after tools came or went still starts where the last one ended: nothing is listed
  * twice and nothing that stayed is skipped. It is opaque to clients, as the protocol has it.
  */
-export function pageOf(tools: OfferedTool[], cursor?: string, size = TOOLS_PAGE): { tools: OfferedTool[]; nextCursor?: string } {
+export function pageOf(
+  tools: OfferedTool[],
+  cursor?: string,
+  size = TOOLS_PAGE,
+): { tools: OfferedTool[]; nextCursor?: string } {
   let after = "";
   if (cursor !== undefined) {
     try {
@@ -88,10 +106,15 @@ export function pageOf(tools: OfferedTool[], cursor?: string, size = TOOLS_PAGE)
       throw new BadCursor("That cursor is not one this server handed out. List the tools again from the start.");
     }
   }
-  const ordered = [...tools].sort((left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0).filter((tool) => tool.name > after);
+  const ordered = [...tools]
+    .sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0))
+    .filter((tool) => tool.name > after);
   const page = ordered.slice(0, size);
   return ordered.length > size
-    ? { tools: page, nextCursor: Buffer.from(JSON.stringify({ after: page[page.length - 1].name })).toString("base64url") }
+    ? {
+        tools: page,
+        nextCursor: Buffer.from(JSON.stringify({ after: page[page.length - 1].name })).toString("base64url"),
+      }
     : { tools: page };
 }
 
@@ -102,7 +125,8 @@ export const PICTURE_LIMIT = 1024 * 1024;
 
 /** A capability's output as the content of a tool result: a picture as an image, text as it is, the rest as JSON. */
 export function contentOf(output: unknown) {
-  if (output instanceof Picture) return [{ type: "image" as const, data: Buffer.from(output.bytes).toString("base64"), mimeType: output.mimeType }];
+  if (output instanceof Picture)
+    return [{ type: "image" as const, data: Buffer.from(output.bytes).toString("base64"), mimeType: output.mimeType }];
   return [text(typeof output === "string" ? output : JSON.stringify(output))];
 }
 
@@ -111,6 +135,13 @@ export function contentOf(output: unknown) {
  * and the whole error, its hint naming tools, as structured content.
  */
 export function refusalOf(error: ErrorBody | WorkspaceError) {
-  const body = errorForChannel(error instanceof WorkspaceError ? error : new WorkspaceError(error.code, error.message, error), "mcp");
-  return { isError: true, content: [text(body.hint ? `${body.message}\n\nHint: ${body.hint}` : body.message)], structuredContent: body as unknown as Record<string, unknown> };
+  const body = errorForChannel(
+    error instanceof WorkspaceError ? error : new WorkspaceError(error.code, error.message, error),
+    "mcp",
+  );
+  return {
+    isError: true,
+    content: [text(body.hint ? `${body.message}\n\nHint: ${body.hint}` : body.message)],
+    structuredContent: body as unknown as Record<string, unknown>,
+  };
 }

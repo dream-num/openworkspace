@@ -19,5 +19,5 @@ export default {
   fieldAccess: "請選擇您可以編輯的智慧表格。",
   fieldChanged: "連結的欄位已變更。請表單編輯者重新選取欄位。",
   invalidBinding: "請從同一份資料表選取欄位，每個欄位限選一次。請檢查欄位類型和選項。",
-  options: ["選項 1","選項 2"],
+  options: ["選項 1", "選項 2"],
 };

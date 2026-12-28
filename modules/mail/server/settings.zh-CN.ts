@@ -2,10 +2,14 @@ import type { SettingTranslation } from "@open-workspace/core/configuration";
 
 export default {
   "mail.external.inbound": {
-    label: "接收外部邮件", description: "选择仅限内部、仅允许回复、允许指定域名或允许所有外部来信。",
+    label: "接收外部邮件",
+    description: "选择仅限内部、仅允许回复、允许指定域名或允许所有外部来信。",
     options: { internal: "仅限内部", replies: "仅允许回复", domains: "指定域名", all: "所有发件人" },
   },
-  "mail.external.domains": { label: "允许的发件域名", description: "选择指定域名时，来信的发件域名必须与列表中的域名完全匹配。" },
+  "mail.external.domains": {
+    label: "允许的发件域名",
+    description: "选择指定域名时，来信的发件域名必须与列表中的域名完全匹配。",
+  },
   "mail.external.outbound": { label: "向外部发信", description: "允许发件人向组织外部发送邮件。" },
   "mail.selfHosted": {
     label: "自托管邮件",
@@ -13,16 +17,19 @@ export default {
   },
   "mail.native.mode": {
     label: "邮件服务器",
-    description: "可关闭服务，在工作区所在机器上使用仅限 openworkspace.test 演示网域的本地测试模式（ows add mail --test），或通过 Unix 套接字、HTTP 或 HTTPS 连接 open-workspace-mail。",
+    description:
+      "可关闭服务，在工作区所在机器上使用仅限 openworkspace.test 演示网域的本地测试模式（ows add mail --test），或通过 Unix 套接字、HTTP 或 HTTPS 连接 open-workspace-mail。",
     options: { off: "关闭", test: "本地测试", connected: "连接邮件服务" },
   },
   "mail.native.url": {
     label: "邮件服务器地址",
-    description: "工作区访问 open-workspace-mail 的地址，例如 unix:///var/run/open-workspace-mail.sock、测试用的 http://127.0.0.1:8026 或集群中的 https://mail-internal.example.com。",
+    description:
+      "工作区访问 open-workspace-mail 的地址，例如 unix:///var/run/open-workspace-mail.sock、测试用的 http://127.0.0.1:8026 或集群中的 https://mail-internal.example.com。",
   },
   "mail.native.secret": {
     label: "邮件服务器内部密钥",
-    description: "用于调用 open-workspace-mail 内部 API 的共享 Bearer 密钥。密钥在服务器上加密保存，不会显示在页面或日志中。",
+    description:
+      "用于调用 open-workspace-mail 内部 API 的共享 Bearer 密钥。密钥在服务器上加密保存，不会显示在页面或日志中。",
   },
   "mail.import.personal": {
     label: "允许成员导入自己的邮件",
@@ -30,28 +37,36 @@ export default {
   },
   "mail.import.url": {
     label: "专用邮件导入服务",
-    description: "受此部署信任的邮件迁移服务。导入时，工作区会向该服务提供邮箱凭据。使用回环地址以外的地址时必须使用 HTTPS。",
+    description:
+      "受此部署信任的邮件迁移服务。导入时，工作区会向该服务提供邮箱凭据。使用回环地址以外的地址时必须使用 HTTPS。",
   },
   "mail.import.secret": {
     label: "邮件导入服务凭据",
     description: "此部署与专用导入服务共享的凭据，在工作区服务器上加密保存。",
   },
   "mail.sync.mode": {
-    label: "同步方式", description: "智能同步会在后台检查员工连接的工作邮箱。按需读取仅在使用邮件时检查。",
+    label: "同步方式",
+    description: "智能同步会在后台检查员工连接的工作邮箱。按需读取仅在使用邮件时检查。",
     options: { smart: "智能同步", onDemand: "按需读取" },
   },
   "mail.sync.days": {
-    label: "近期邮件范围", description: "仅在有限的内存中缓存近期摘要和已打开的邮件，较早的邮件仍可搜索。",
+    label: "近期邮件范围",
+    description: "仅在有限的内存中缓存近期摘要和已打开的邮件，较早的邮件仍可搜索。",
     options: { "7": "7 天", "30": "30 天", "90": "90 天" },
   },
-  "mail.sync.background": { label: "后台新邮件提醒", description: "关闭邮件页面后仍可收到新邮件提醒，遵循员工的个人通知偏好。" },
+  "mail.sync.background": {
+    label: "后台新邮件提醒",
+    description: "关闭邮件页面后仍可收到新邮件提醒，遵循员工的个人通知偏好。",
+  },
   "mail.externalAccounts.allowed": {
     label: "允许使用外部邮箱",
-    description: "允许成员连接和同步 Gmail、Microsoft 365 和 IMAP/SMTP 等个人外部邮箱。关闭后，整个组织都不能新建连接、读取、同步或发送外部邮件。",
+    description:
+      "允许成员连接和同步 Gmail、Microsoft 365 和 IMAP/SMTP 等个人外部邮箱。关闭后，整个组织都不能新建连接、读取、同步或发送外部邮件。",
   },
   "mail.connect.providers": {
     label: "允许连接的邮箱类型",
-    description: "可选 gmail（Gmail）、microsoft（Microsoft 365）或 imap（通过 IMAP 和 SMTP 连接）。使用前两项还需在下方配置组织的应用。",
+    description:
+      "可选 gmail（Gmail）、microsoft（Microsoft 365）或 imap（通过 IMAP 和 SMTP 连接）。使用前两项还需在下方配置组织的应用。",
   },
   "mail.connect.services": {
     label: "企业邮件服务",
@@ -63,11 +78,13 @@ export default {
   },
   "mail.imap.servers": {
     label: "允许使用的 IMAP 和 SMTP 服务器",
-    description: "填写 IMAP 和 SMTP 主机名（如 imap.example.com）或网域通配符（如 *.example.com）。默认列表为空，无法连接未列出的服务器。",
+    description:
+      "填写 IMAP 和 SMTP 主机名（如 imap.example.com）或网域通配符（如 *.example.com）。默认列表为空，无法连接未列出的服务器。",
   },
   "mail.google.clientId": {
     label: "Google 应用客户端 ID",
-    description: "填写组织在 Google 注册的内部 Web 应用的 OAuth 客户端 ID。内部应用无需审核 Gmail 受限权限。请使用“管理控制台 › 应用 › 邮件”显示的重定向 URI。",
+    description:
+      "填写组织在 Google 注册的内部 Web 应用的 OAuth 客户端 ID。内部应用无需审核 Gmail 受限权限。请使用“管理控制台 › 应用 › 邮件”显示的重定向 URI。",
   },
   "mail.google.clientSecret": {
     label: "Google 应用客户端密钥",
@@ -75,7 +92,8 @@ export default {
   },
   "mail.microsoft.clientId": {
     label: "Microsoft 应用客户端 ID",
-    description: "组织在 Microsoft Entra 注册的应用程序（客户端）ID。请使用“管理控制台 › 应用 › 邮件”显示的重定向 URI，并由管理员同意委托权限 Mail.ReadWrite、Mail.Send、Mail.ReadWrite.Shared、Mail.Send.Shared 和 User.Read。",
+    description:
+      "组织在 Microsoft Entra 注册的应用程序（客户端）ID。请使用“管理控制台 › 应用 › 邮件”显示的重定向 URI，并由管理员同意委托权限 Mail.ReadWrite、Mail.Send、Mail.ReadWrite.Shared、Mail.Send.Shared 和 User.Read。",
   },
   "mail.microsoft.tenant": {
     label: "Microsoft 租户",
@@ -87,15 +105,18 @@ export default {
   },
   "mail.google.serviceAccount": {
     label: "委托邮箱的 Google 服务账号密钥",
-    description: "填写由 Google Workspace 管理员为 https://www.googleapis.com/auth/gmail.modify 授予全网域委托的服务账号 JSON 密钥。工作区会向 Google 确认用户已接受 Gmail 委托，只为该用户访问委托邮箱。未配置时不提供委托邮箱。密钥加密保存在服务器上，不会显示在页面或日志中。",
+    description:
+      "填写由 Google Workspace 管理员为 https://www.googleapis.com/auth/gmail.modify 授予全网域委托的服务账号 JSON 密钥。工作区会向 Google 确认用户已接受 Gmail 委托，只为该用户访问委托邮箱。未配置时不提供委托邮箱。密钥加密保存在服务器上，不会显示在页面或日志中。",
   },
   "mail.microsoft.sharedMailboxes": {
     label: "可查找的 Microsoft 365 共享邮箱",
-    description: "填写地址或“名称 <地址>”。Microsoft Graph 不提供共享邮箱列表，因此工作区会用成员本人的身份逐一查询，仅显示其有权打开的邮箱。成员仍可通过地址打开未列出的共享邮箱。",
+    description:
+      "填写地址或“名称 <地址>”。Microsoft Graph 不提供共享邮箱列表，因此工作区会用成员本人的身份逐一查询，仅显示其有权打开的邮箱。成员仍可通过地址打开未列出的共享邮箱。",
   },
   "mail.imap.oauth.authorizeEndpoint": {
     label: "IMAP 服务器 OAuth 登录地址",
-    description: "组织的 IMAP 和 SMTP 服务器使用的 OAuth 2.0 授权端点，例如 https://sso.example.com/oauth2/authorize。配合令牌地址和客户端 ID，成员可在此登录，无需应用密码。服务器登录使用 OAUTHBEARER（RFC 7628）或 XOAUTH2。请使用 HTTPS 或本机地址。",
+    description:
+      "组织的 IMAP 和 SMTP 服务器使用的 OAuth 2.0 授权端点，例如 https://sso.example.com/oauth2/authorize。配合令牌地址和客户端 ID，成员可在此登录，无需应用密码。服务器登录使用 OAUTHBEARER（RFC 7628）或 XOAUTH2。请使用 HTTPS 或本机地址。",
   },
   "mail.imap.oauth.tokenEndpoint": {
     label: "IMAP 服务器 OAuth 令牌地址",
@@ -111,23 +132,28 @@ export default {
   },
   "mail.imap.oauth.scope": {
     label: "IMAP 服务器 OAuth 授权范围",
-    description: "允许使用令牌登录 IMAP 和 SMTP 服务器的权限范围，以空格分隔。例如 Gmail 使用 https://mail.google.com/，Exchange Online 使用 https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access。若服务器要求显式申请刷新令牌，请包含 offline_access。",
+    description:
+      "允许使用令牌登录 IMAP 和 SMTP 服务器的权限范围，以空格分隔。例如 Gmail 使用 https://mail.google.com/，Exchange Online 使用 https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access。若服务器要求显式申请刷新令牌，请包含 offline_access。",
   },
   "mail.google.region": {
     label: "Gmail 数据区域",
-    description: "填写“管理控制台 › 账号 › 数据区域”中对应的 Gmail（Google Workspace）邮件存储区域。留空表示未声明，限制邮件存储区域的政策将阻止连接。",
+    description:
+      "填写“管理控制台 › 账号 › 数据区域”中对应的 Gmail（Google Workspace）邮件存储区域。留空表示未声明，限制邮件存储区域的政策将阻止连接。",
   },
   "mail.microsoft.region": {
     label: "Microsoft 365 数据区域",
-    description: "填写“管理控制台 › 账号 › 数据区域”中对应的 Exchange Online（Microsoft 365）邮箱存储区域。留空表示未声明，限制邮件存储区域的政策将阻止连接。",
+    description:
+      "填写“管理控制台 › 账号 › 数据区域”中对应的 Exchange Online（Microsoft 365）邮箱存储区域。留空表示未声明，限制邮件存储区域的政策将阻止连接。",
   },
   "mail.imap.region": {
     label: "IMAP 服务器数据区域",
-    description: "填写“管理控制台 › 账号 › 数据区域”中对应的 IMAP 邮件存储区域。留空表示未声明，限制邮件存储区域的政策将阻止连接。",
+    description:
+      "填写“管理控制台 › 账号 › 数据区域”中对应的 IMAP 邮件存储区域。留空表示未声明，限制邮件存储区域的政策将阻止连接。",
   },
   "mail.delivery.retentionDays": {
     label: "投递记录保留天数",
-    description: "记录组织发出的邮件向每位收件人投递的结果。默认保留 90 天，可设为 7 天至 2 年。记录不含主题、正文和附件，到期后随发送记录一起删除。",
+    description:
+      "记录组织发出的邮件向每位收件人投递的结果。默认保留 90 天，可设为 7 天至 2 年。记录不含主题、正文和附件，到期后随发送记录一起删除。",
   },
   "mail.imapEnabled": {
     label: "允许外部 IMAP 客户端",
@@ -201,7 +227,8 @@ export default {
   },
   "mail.gateway.from": {
     label: "外发网关发件人地址",
-    description: "可选的已验证发件邮箱（如 no-reply@example.com），用于通过网关外发时的 MAIL FROM 与 From；留空则沿用原邮箱地址。",
+    description:
+      "可选的已验证发件邮箱（如 no-reply@example.com），用于通过网关外发时的 MAIL FROM 与 From；留空则沿用原邮箱地址。",
   },
   "mail.gateway.fromName": {
     label: "外发网关发件人名称",

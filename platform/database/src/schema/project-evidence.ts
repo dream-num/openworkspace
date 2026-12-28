@@ -1,4 +1,5 @@
 import { isPinnedAnchor } from "@open-workspace/core/anchors";
+import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import type {
   DecisionScope,
   EvidenceAssertion,
@@ -8,7 +9,6 @@ import type {
   RecommendationAdoptionLabel,
   StanceKind,
 } from "@open-workspace/core/project-records";
-import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import type {
   StoredDecisionEvidence,
   StoredRecommendationLabel,
@@ -115,10 +115,7 @@ export const projectEvidenceMigrations: Migration[] = [
   },
 ];
 
-export const projectEvidenceTables = [
-  "decision_evidence",
-  "decision_recommendation_labels",
-] as const;
+export const projectEvidenceTables = ["decision_evidence", "decision_recommendation_labels"] as const;
 
 function parseJson<T>(raw: string | null | undefined, fallback: T): T {
   if (!raw) return fallback;

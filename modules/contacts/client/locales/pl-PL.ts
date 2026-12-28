@@ -7,7 +7,8 @@ export default {
   "contacts.address": "Wiersze adresu",
   "contacts.admin.allOrg": "Cała organizacja",
   "contacts.admin.ask": "Zapytaj mojego asystenta",
-  "contacts.admin.askPrompt": "Pomóż mi uporządkować udostępnione kontakty zewnętrzne. Poproś o listę i określenie odbiorców, sprawdź duplikaty i pokaż podgląd. Poczekaj na moje potwierdzenie przed dodaniem czegokolwiek.",
+  "contacts.admin.askPrompt":
+    "Pomóż mi uporządkować udostępnione kontakty zewnętrzne. Poproś o listę i określenie odbiorców, sprawdź duplikaty i pokaż podgląd. Poczekaj na moje potwierdzenie przed dodaniem czegokolwiek.",
   "contacts.admin.contacts.external.name": "Kontakty",
   "contacts.admin.create": "Dodaj kontakt zewnętrzny",
   "contacts.admin.csv": "Importuj CSV",
@@ -17,15 +18,18 @@ export default {
   "contacts.admin.csvDone": "Dodane kontakty: {count}. Pominięte duplikaty: {duplicates}.",
   "contacts.admin.csvFile": "Plik CSV",
   "contacts.admin.csvInvalid": "Sprawdź nagłówki CSV, dane kontaktów oraz rozmiar pliku i spróbuj ponownie.",
-  "contacts.admin.csvLimit": "Wybierz plik CSV z Kontaktów Google lub Outlooka z maksymalnie 500 kontaktami i o rozmiarze do 512 KiB. Przed importem potwierdź, kto będzie widzieć kontakty.",
+  "contacts.admin.csvLimit":
+    "Wybierz plik CSV z Kontaktów Google lub Outlooka z maksymalnie 500 kontaktami i o rozmiarze do 512 KiB. Przed importem potwierdź, kto będzie widzieć kontakty.",
   "contacts.admin.csvPreview": "Podgląd importu",
-  "contacts.admin.csvSummary": "Do dodania: {count}. Duplikaty do pominięcia: {duplicates}. Wyświetlono do pięciu wpisów.",
+  "contacts.admin.csvSummary":
+    "Do dodania: {count}. Duplikaty do pominięcia: {duplicates}. Wyświetlono do pięciu wpisów.",
   "contacts.admin.delete": "Usuń kontakt zewnętrzny",
   "contacts.admin.deleteConfirm": "Usunąć udostępniony kontakt zewnętrzny „{name}”?",
   "contacts.admin.deleted": "Usunięto udostępniony kontakt zewnętrzny.",
   "contacts.admin.departments": "Działy z dostępem (nie zaznaczaj żadnego, aby udostępnić całej organizacji)",
   "contacts.admin.edit": "Edytuj kontakt zewnętrzny",
-  "contacts.admin.lead": "Zarządzaj kontaktami zewnętrznymi (dostawcami, partnerami i klientami) dostępnymi dla całej organizacji w PeoplePicker i Kontaktach.",
+  "contacts.admin.lead":
+    "Zarządzaj kontaktami zewnętrznymi (dostawcami, partnerami i klientami) dostępnymi dla całej organizacji w PeoplePicker i Kontaktach.",
   "contacts.admin.moreContacts": "Wczytaj więcej kontaktów",
   "contacts.admin.saved": "Zapisano udostępniony kontakt zewnętrzny.",
   "contacts.admin.title": "Udostępnione kontakty zewnętrzne",
@@ -38,7 +42,8 @@ export default {
   "contacts.cancel": "Anuluj",
   "contacts.carddav.copied": "Skopiowano URL",
   "contacts.carddav.copy": "Kopiuj URL",
-  "contacts.carddav.lead": "Połącz Kontakty Apple, Thunderbird lub DAVx⁵ na Androida, aby synchronizować osobiste kontakty.",
+  "contacts.carddav.lead":
+    "Połącz Kontakty Apple, Thunderbird lub DAVx⁵ na Androida, aby synchronizować osobiste kontakty.",
   "contacts.carddav.title": "Synchronizacja CardDAV",
   "contacts.carddav.url": "Adres URL serwera CardDAV",
   "contacts.carddavSource": "CardDAV",
@@ -113,7 +118,8 @@ export default {
   "contacts.importFormatCsv": "Google / Outlook CSV",
   "contacts.importFormatVcard": "vCard (.vcf)",
   "contacts.imported": "Zaimportowano: {created}. Już w kontaktach: {existing}.",
-  "contacts.importedCsv": "Zaimportowano z CSV: {created}. Istniejące: {existing}. Utworzone etykiety: {labelsCreated}.",
+  "contacts.importedCsv":
+    "Zaimportowano z CSV: {created}. Istniejące: {existing}. Utworzone etykiety: {labelsCreated}.",
   "contacts.jobTitle": "Stanowisko",
   "contacts.keepEditing": "Kontynuuj edycję",
   "contacts.labels.assign": "Etykiety",
@@ -132,7 +138,8 @@ export default {
   "contacts.match": "Zgodne pola: {fields}",
   "contacts.merge": "Scal kontakty",
   "contacts.mergeAll": "Scal wszystko",
-  "contacts.mergeConfirm": "Zachować kontakt {name} i dołączyć do niego kontakt {duplicate}? Dane i źródła obu kontaktów zostaną zachowane.",
+  "contacts.mergeConfirm":
+    "Zachować kontakt {name} i dołączyć do niego kontakt {duplicate}? Dane i źródła obu kontaktów zostaną zachowane.",
   "contacts.mergeFix.empty": "Nie znaleziono zduplikowanych kontaktów.",
   "contacts.mergeFix.merge": "Scal",
   "contacts.mergeFix.title": "Scal i popraw",
@@ -201,5 +208,5 @@ export default {
   "contacts.undo": "Cofnij",
   "contacts.vcard": "Zaimportowana wizytówka vCard",
   "contacts.video": "Wideo",
-  "contacts.year": "Rok (opcjonalnie)"
+  "contacts.year": "Rok (opcjonalnie)",
 };

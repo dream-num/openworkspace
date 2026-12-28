@@ -19,5 +19,5 @@ export default {
   fieldAccess: "Vyberte inteligentnú tabuľku, ktorú môžete upravovať.",
   fieldChanged: "Prepojené pole sa zmenilo. Editor formulára ho musí znova vybrať.",
   invalidBinding: "Každé pole vyberte raz z rovnakej tabuľky. Skontrolujte typy polí a možnosti.",
-  options: ["Možnosť 1","Možnosť 2"],
+  options: ["Možnosť 1", "Možnosť 2"],
 };

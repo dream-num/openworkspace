@@ -68,7 +68,10 @@ export interface ProcessOpsStore {
   putReplay(replay: ReleaseReplayRecord): Promise<void>;
 
   // Release rollouts (667)
-  listReleaseRollouts(workspace: string, filter?: { releaseId?: string; status?: ReleaseRolloutStatus }): Promise<ReleaseRolloutRecord[]>;
+  listReleaseRollouts(
+    workspace: string,
+    filter?: { releaseId?: string; status?: ReleaseRolloutStatus },
+  ): Promise<ReleaseRolloutRecord[]>;
   listAllActiveReleaseRollouts(): Promise<ReleaseRolloutRecord[]>;
   getReleaseRollout(workspace: string, id: string): Promise<ReleaseRolloutRecord | undefined>;
   putReleaseRollout(rollout: ReleaseRolloutRecord): Promise<void>;
@@ -179,9 +182,12 @@ export function memoryProcessOps(): ProcessOpsRepository {
 
     async listReleaseRollouts(workspace, filter = {}) {
       return [...rollouts.values()]
-        .filter((r) => r.workspace === workspace
-          && (!filter.releaseId || r.releaseId === filter.releaseId)
-          && (!filter.status || r.status === filter.status))
+        .filter(
+          (r) =>
+            r.workspace === workspace &&
+            (!filter.releaseId || r.releaseId === filter.releaseId) &&
+            (!filter.status || r.status === filter.status),
+        )
         .sort((a, b) => b.startedAt - a.startedAt || a.id.localeCompare(b.id))
         .map(clone);
     },
@@ -209,16 +215,19 @@ export function memoryProcessOps(): ProcessOpsRepository {
     async listCallTraces(workspace, filter = {}) {
       const limit = filter.limit ?? 200;
       return [...traces.values()]
-        .filter((t) => t.workspace === workspace
-          && (!filter.useId || t.useId === filter.useId)
-          && (!filter.taskId || t.taskId === filter.taskId)
-          && (!filter.processId || t.processId === filter.processId)
-          && (!filter.releaseId || t.releaseId === filter.releaseId)
-          && (!filter.departmentId || t.departmentId === filter.departmentId)
-          && (!filter.correlationId || t.correlationId === filter.correlationId)
-          && (!filter.status || t.status === filter.status)
-          && (filter.from === undefined || t.createdAt >= filter.from)
-          && (filter.to === undefined || t.createdAt <= filter.to))
+        .filter(
+          (t) =>
+            t.workspace === workspace &&
+            (!filter.useId || t.useId === filter.useId) &&
+            (!filter.taskId || t.taskId === filter.taskId) &&
+            (!filter.processId || t.processId === filter.processId) &&
+            (!filter.releaseId || t.releaseId === filter.releaseId) &&
+            (!filter.departmentId || t.departmentId === filter.departmentId) &&
+            (!filter.correlationId || t.correlationId === filter.correlationId) &&
+            (!filter.status || t.status === filter.status) &&
+            (filter.from === undefined || t.createdAt >= filter.from) &&
+            (filter.to === undefined || t.createdAt <= filter.to),
+        )
         .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
         .slice(0, limit)
         .map(clone);
@@ -275,11 +284,14 @@ export function memoryProcessOps(): ProcessOpsRepository {
     async listProcessInstances(workspace, filter = {}) {
       const limit = filter.limit ?? 1000;
       return [...instances.values()]
-        .filter((i) => i.workspace === workspace
-          && (!filter.processId || i.processId === filter.processId)
-          && (!filter.departmentId || i.departmentId === filter.departmentId)
-          && (filter.from === undefined || i.startedAt >= filter.from)
-          && (filter.to === undefined || i.startedAt <= filter.to))
+        .filter(
+          (i) =>
+            i.workspace === workspace &&
+            (!filter.processId || i.processId === filter.processId) &&
+            (!filter.departmentId || i.departmentId === filter.departmentId) &&
+            (filter.from === undefined || i.startedAt >= filter.from) &&
+            (filter.to === undefined || i.startedAt <= filter.to),
+        )
         .sort((a, b) => b.startedAt - a.startedAt || a.id.localeCompare(b.id))
         .slice(0, limit)
         .map(clone);
@@ -288,11 +300,14 @@ export function memoryProcessOps(): ProcessOpsRepository {
     async listProposals(workspace, filter = {}) {
       const limit = filter.limit ?? 200;
       return [...proposals.values()]
-        .filter((p) => p.workspace === workspace
-          && (!filter.kind || p.kind === filter.kind)
-          && (!filter.targetScope || p.targetScope === filter.targetScope)
-          && (!filter.targetUserId || p.targetUserId === filter.targetUserId)
-          && (!filter.status || p.status === filter.status))
+        .filter(
+          (p) =>
+            p.workspace === workspace &&
+            (!filter.kind || p.kind === filter.kind) &&
+            (!filter.targetScope || p.targetScope === filter.targetScope) &&
+            (!filter.targetUserId || p.targetUserId === filter.targetUserId) &&
+            (!filter.status || p.status === filter.status),
+        )
         .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
         .slice(0, limit)
         .map(clone);

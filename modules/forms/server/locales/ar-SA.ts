@@ -4,5 +4,5 @@ export default {
   "forms.notify.newResponse.body": "تم تسجيل رد جديد على «{title}».",
   "forms.notify.newResponse.title": "رد جديد على «{title}»",
   "forms.notify.responseCopy.body": "تم حفظ ردّك على «{title}». افتح الرابط لعرضه.",
-  "forms.notify.responseCopy.title": "نسخة من ردّك على «{title}»"
+  "forms.notify.responseCopy.title": "نسخة من ردّك على «{title}»",
 };

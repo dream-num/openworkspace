@@ -183,7 +183,10 @@ export interface MailCalendarInvite {
 export function renderMailMergeTemplate(template: string, fields: Record<string, string> | undefined): string {
   const map = new Map<string, string>();
   for (const [key, value] of Object.entries(fields ?? {})) map.set(key.trim().toLowerCase(), value);
-  return template.replace(/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g, (_match, rawKey: string) => map.get(rawKey.toLowerCase()) ?? "");
+  return template.replace(
+    /\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g,
+    (_match, rawKey: string) => map.get(rawKey.toLowerCase()) ?? "",
+  );
 }
 
 /** Appends the organization's mandatory legal signature to plain-text body, idempotently. */
@@ -212,7 +215,10 @@ export function appendLegalSignatureHtml(html: string, signature: string): strin
   const beforeEnd = (bodyClose ? html.slice(0, bodyClose.index) : html).trimEnd();
   if (beforeEnd.endsWith(block)) return html;
   // Strip any caller-supplied marker attributes (including inside comments or hidden tags) before appending the canonical footer.
-  const cleaned = html.replace(/data-ow-legal-signature\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "data-ow-untrusted-signature=\"0\"");
+  const cleaned = html.replace(
+    /data-ow-legal-signature\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,
+    'data-ow-untrusted-signature="0"',
+  );
   return /<\/body>/i.test(cleaned) ? cleaned.replace(/<\/body>/i, `${block}</body>`) : `${cleaned}${block}`;
 }
 
@@ -220,42 +226,64 @@ const str = (description: string) => ({ type: "string", description });
 
 export const mailCoreEvents: EventDefinition[] = [
   {
-    type: "mail.alias.added", version: 1, resource: "mail.mailbox",
+    type: "mail.alias.added",
+    version: 1,
+    resource: "mail.mailbox",
     description: "An administrator added an email alias address pointing to a primary organization mailbox.",
     data: {
-      type: "object", required: ["alias", "mailbox"],
-      properties: { alias: str("The alias email address."), mailbox: str("The primary mailbox address receiving mail for the alias.") },
+      type: "object",
+      required: ["alias", "mailbox"],
+      properties: {
+        alias: str("The alias email address."),
+        mailbox: str("The primary mailbox address receiving mail for the alias."),
+      },
     },
   },
   {
-    type: "mail.alias.removed", version: 1, resource: "mail.mailbox",
+    type: "mail.alias.removed",
+    version: 1,
+    resource: "mail.mailbox",
     description: "An administrator removed an email alias address from an organization mailbox.",
     data: {
-      type: "object", required: ["alias", "mailbox"],
-      properties: { alias: str("The removed alias email address."), mailbox: str("The primary mailbox address it previously routed to.") },
+      type: "object",
+      required: ["alias", "mailbox"],
+      properties: {
+        alias: str("The removed alias email address."),
+        mailbox: str("The primary mailbox address it previously routed to."),
+      },
     },
   },
   {
-    type: "mail.routing.policy.changed", version: 1,
+    type: "mail.routing.policy.changed",
+    version: 1,
     description: "An administrator changed external mail or group sending permissions.",
     data: {
-      type: "object", required: ["scope", "target"],
+      type: "object",
+      required: ["scope", "target"],
       properties: { scope: { type: "string" }, target: { type: "string" } },
     },
   },
   {
-    type: "mail.access.policy.changed", version: 1,
+    type: "mail.access.policy.changed",
+    version: 1,
     description: "An administrator updated the organization's external POP and IMAP client access policy.",
     data: {
-      type: "object", required: ["imapEnabled", "popEnabled"],
-      properties: { imapEnabled: { type: "boolean", description: "Whether external IMAP clients are allowed." }, popEnabled: { type: "boolean", description: "Whether external POP clients are allowed." } },
+      type: "object",
+      required: ["imapEnabled", "popEnabled"],
+      properties: {
+        imapEnabled: { type: "boolean", description: "Whether external IMAP clients are allowed." },
+        popEnabled: { type: "boolean", description: "Whether external POP clients are allowed." },
+      },
     },
   },
   {
-    type: "mail.security.policy.changed", version: 1,
-    description: "An administrator updated the organization's mail spam, malware, attachment size, or mandatory legal signature policy.",
+    type: "mail.security.policy.changed",
+    version: 1,
+    description:
+      "An administrator updated the organization's mail spam, malware, attachment size, or mandatory legal signature policy.",
     data: {
-      type: "object", required: ["spamFilterEnabled", "virusScanEnabled", "maxOutboundAttachmentBytes", "maxInboundAttachmentBytes"],
+      type: "object",
+      required: ["spamFilterEnabled", "virusScanEnabled", "maxOutboundAttachmentBytes", "maxInboundAttachmentBytes"],
       properties: {
         spamFilterEnabled: { type: "boolean", description: "Whether spam filtering is enabled." },
         virusScanEnabled: { type: "boolean", description: "Whether infected mail blocking is enabled." },
@@ -266,35 +294,52 @@ export const mailCoreEvents: EventDefinition[] = [
     },
   },
   {
-    type: "mail.security.blocked", version: 1, resource: "mail.mailbox",
-    description: "A message was blocked by the organization's malware scanner, attachment limit, or mail filtering policy.",
+    type: "mail.security.blocked",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "A message was blocked by the organization's malware scanner, attachment limit, or mail filtering policy.",
     data: {
-      type: "object", required: ["mailbox", "direction", "reason"],
+      type: "object",
+      required: ["mailbox", "direction", "reason"],
       properties: {
         mailbox: str("The mailbox involved."),
-        direction: { type: "string", enum: ["inbound", "outbound"], description: "Whether the message was incoming or outgoing." },
+        direction: {
+          type: "string",
+          enum: ["inbound", "outbound"],
+          description: "Whether the message was incoming or outgoing.",
+        },
         reason: str("Structured reason code for the block."),
         ruleId: str("The filtering rule ID if blocked by an organization rule."),
       },
     },
   },
   {
-    type: "mail.security.flagged", version: 1, resource: "mail.mailbox",
+    type: "mail.security.flagged",
+    version: 1,
+    resource: "mail.mailbox",
     description: "An incoming message was flagged as spam or quarantined by the mail security filter.",
     data: {
-      type: "object", required: ["mailbox", "action", "score"],
+      type: "object",
+      required: ["mailbox", "action", "score"],
       properties: {
         mailbox: str("The target mailbox address."),
-        action: { type: "string", enum: ["spam", "quarantine", "reject"], description: "Action taken on the flagged message." },
+        action: {
+          type: "string",
+          enum: ["spam", "quarantine", "reject"],
+          description: "Action taken on the flagged message.",
+        },
         score: { type: "number", description: "Computed spam score." },
       },
     },
   },
   {
-    type: "mail.org.rule.changed", version: 1,
+    type: "mail.org.rule.changed",
+    version: 1,
     description: "An administrator created, updated, or deleted an organization mail filtering rule.",
     data: {
-      type: "object", required: ["id", "name", "state"],
+      type: "object",
+      required: ["id", "name", "state"],
       properties: {
         id: str("The filtering rule's ID."),
         name: str("The filtering rule's display name."),
@@ -304,10 +349,12 @@ export const mailCoreEvents: EventDefinition[] = [
     },
   },
   {
-    type: "mail.gateway.changed", version: 1,
+    type: "mail.gateway.changed",
+    version: 1,
     description: "An administrator changed the organization-wide outgoing SMTP mail gateway configuration.",
     data: {
-      type: "object", required: ["enabled"],
+      type: "object",
+      required: ["enabled"],
       properties: {
         enabled: { type: "boolean", description: "Whether the outgoing SMTP gateway is enabled." },
         relayDomains: { type: "array", items: str("A hosted recipient domain routed through the relay when enabled.") },
@@ -317,26 +364,42 @@ export const mailCoreEvents: EventDefinition[] = [
     },
   },
   {
-    type: "mail.sender.blocked", version: 1,
+    type: "mail.sender.blocked",
+    version: 1,
     description: "A user added a sender address or domain to their personal blocked senders list.",
     data: {
-      type: "object", required: ["user", "sender", "action"],
-      properties: { user: str("The user's ID."), sender: str("The blocked sender address or @domain."), action: { type: "string", enum: [...mailBlockedActions], description: "Folder where messages from this sender are routed." } },
+      type: "object",
+      required: ["user", "sender", "action"],
+      properties: {
+        user: str("The user's ID."),
+        sender: str("The blocked sender address or @domain."),
+        action: {
+          type: "string",
+          enum: [...mailBlockedActions],
+          description: "Folder where messages from this sender are routed.",
+        },
+      },
     },
   },
   {
-    type: "mail.sender.unblocked", version: 1,
+    type: "mail.sender.unblocked",
+    version: 1,
     description: "A user removed a sender address or domain from their personal blocked senders list.",
     data: {
-      type: "object", required: ["user", "sender"],
+      type: "object",
+      required: ["user", "sender"],
       properties: { user: str("The user's ID."), sender: str("The unblocked sender address or @domain.") },
     },
   },
   {
-    type: "mail.bulk.sent", version: 1, resource: "mail.mailbox",
-    description: "Someone sent a personalized bulk email (mail merge) batch from a mailbox they may send as, delivering individual messages without exposing other recipients.",
+    type: "mail.bulk.sent",
+    version: 1,
+    resource: "mail.mailbox",
+    description:
+      "Someone sent a personalized bulk email (mail merge) batch from a mailbox they may send as, delivering individual messages without exposing other recipients.",
     data: {
-      type: "object", required: ["mailbox", "batchId", "total", "sent", "failed"],
+      type: "object",
+      required: ["mailbox", "batchId", "total", "sent", "failed"],
       properties: {
         mailbox: str("The sending mailbox address."),
         batchId: str("The bulk send batch ID."),
@@ -347,10 +410,13 @@ export const mailCoreEvents: EventDefinition[] = [
     },
   },
   {
-    type: "mail.app.password.created", version: 1,
-    description: "A member created an application-specific password for external IMAP, POP, or SMTP clients. Never carries the secret or hash.",
+    type: "mail.app.password.created",
+    version: 1,
+    description:
+      "A member created an application-specific password for external IMAP, POP, or SMTP clients. Never carries the secret or hash.",
     data: {
-      type: "object", required: ["id", "user", "name", "prefix"],
+      type: "object",
+      required: ["id", "user", "name", "prefix"],
       properties: {
         id: str("The app password record ID."),
         user: str("The user ID that owns the app password."),
@@ -360,10 +426,13 @@ export const mailCoreEvents: EventDefinition[] = [
     },
   },
   {
-    type: "mail.app.password.revoked", version: 1,
-    description: "A member revoked an application-specific password so external IMAP, POP, or SMTP clients using it can no longer sign in.",
+    type: "mail.app.password.revoked",
+    version: 1,
+    description:
+      "A member revoked an application-specific password so external IMAP, POP, or SMTP clients using it can no longer sign in.",
     data: {
-      type: "object", required: ["id", "user"],
+      type: "object",
+      required: ["id", "user"],
       properties: {
         id: str("The revoked app password record ID."),
         user: str("The user ID that owns the app password."),

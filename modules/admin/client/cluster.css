@@ -1,7 +1,32 @@
 /* Account › Cluster (N2): the console's tables and fields, as docs/ui/admin.md records them; only what they lack here. */
-.cl-scroll { overflow-x: auto; }
-.cl-roles { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 16px; padding: 0; border: 0; }
-.cl-roles legend { margin-bottom: 8px; padding: 0; color: var(--ow-color-on-surface-variant); font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-display); }
-.cl-roles .ad-hint { margin-inline-start: 4px; }
-.cl-command { height: auto; max-width: none; padding: 8px 12px; font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-mono); resize: none; }
-.cl-field { margin-top: 12px; max-width: none; }
+.cl-scroll {
+  overflow-x: auto;
+}
+.cl-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.cl-roles legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-display);
+}
+.cl-roles .ad-hint {
+  margin-inline-start: 4px;
+}
+.cl-command {
+  height: auto;
+  max-width: none;
+  padding: 8px 12px;
+  font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-mono);
+  resize: none;
+}
+.cl-field {
+  margin-top: 12px;
+  max-width: none;
+}

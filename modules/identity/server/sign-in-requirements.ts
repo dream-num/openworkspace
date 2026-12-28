@@ -1,5 +1,5 @@
-import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import { signInRequirementKeys } from "@open-workspace/core/accounts";
+import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { SignInWay, StoredPasskey } from "./repository.ts";
 
@@ -21,30 +21,72 @@ export const requirementKeys = signInRequirementKeys;
 
 const DAY = 24 * 60 * 60 * 1000;
 
-export const requirementSettings: ConfigDefinition[] = [{
-  key: requirementKeys.secondStep, version: 1, type: "enum", options: ["required", "optional"], label: "Second step when signing in",
-  description: "required: a member who signs in with a workspace password must also give a code from their authenticator app, or sign in with a passkey; one who has no second step sets it up at their next sign-in before anything else. optional: each person decides. A group may require it where the organization does not. Members who sign in through the company's sign-in service are not affected: it answers for how they sign in.",
-  default: "optional", scopes: ["organization", "group"], narrows: true, effect: "live",
-}, {
-  // Google lets a group's setting override the organization's, turning 2-Step Verification off for that group. Group
-  // values here may only narrow, so the exemption is a switch a group turns off; a member of any exempt group is exempt.
-  key: requirementKeys.secondStepApplies, version: 1, type: "boolean", label: "Second step asked of this group",
-  description: "Off for a group: its members are not asked the second step even where the organization requires it, as in Google Workspace a group's setting overrides the organization's. On unless changed. A member of any group that turns it off is not asked. It does not touch a security key a group requires.",
-  default: true, scopes: ["group"], narrows: true, effect: "live",
-}, {
-  key: requirementKeys.from, version: 1, type: "string", label: "Second step required from",
-  description: "A date as YYYY-MM-DD from which the requirement holds, so that people can be told first. Not set: at once. A value that is not a date counts as at once.",
-  scopes: ["organization"], effect: "live",
-}, {
-  // Google's "New user enrollment period" offers none, a day, a week, two weeks and one, three or six months.
-  key: requirementKeys.enrollmentDays, version: 1, type: "integer", label: "Days a new member has to set up the second step",
-  description: "Days after their account was made that a new member may sign in without the second step or a security key, to set it up. 0, the default as in Google Workspace: none.",
-  default: 0, minimum: 0, maximum: 180, scopes: ["organization"], effect: "live",
-}, {
-  key: requirementKeys.securityKey, version: 1, type: "enum", options: ["required", "optional"], label: "Security key when signing in",
-  description: "required: a member signs in with a security key, a passkey whose authenticator says it cannot be backed up or synced; a password, a code or a synced passkey is not enough. optional: not asked. Set it for a group to require it of chosen people. Members who sign in through the company's sign-in service are not affected.",
-  default: "optional", scopes: ["organization", "group"], narrows: true, effect: "live",
-}];
+export const requirementSettings: ConfigDefinition[] = [
+  {
+    key: requirementKeys.secondStep,
+    version: 1,
+    type: "enum",
+    options: ["required", "optional"],
+    label: "Second step when signing in",
+    description:
+      "required: a member who signs in with a workspace password must also give a code from their authenticator app, or sign in with a passkey; one who has no second step sets it up at their next sign-in before anything else. optional: each person decides. A group may require it where the organization does not. Members who sign in through the company's sign-in service are not affected: it answers for how they sign in.",
+    default: "optional",
+    scopes: ["organization", "group"],
+    narrows: true,
+    effect: "live",
+  },
+  {
+    // Google lets a group's setting override the organization's, turning 2-Step Verification off for that group. Group
+    // values here may only narrow, so the exemption is a switch a group turns off; a member of any exempt group is exempt.
+    key: requirementKeys.secondStepApplies,
+    version: 1,
+    type: "boolean",
+    label: "Second step asked of this group",
+    description:
+      "Off for a group: its members are not asked the second step even where the organization requires it, as in Google Workspace a group's setting overrides the organization's. On unless changed. A member of any group that turns it off is not asked. It does not touch a security key a group requires.",
+    default: true,
+    scopes: ["group"],
+    narrows: true,
+    effect: "live",
+  },
+  {
+    key: requirementKeys.from,
+    version: 1,
+    type: "string",
+    label: "Second step required from",
+    description:
+      "A date as YYYY-MM-DD from which the requirement holds, so that people can be told first. Not set: at once. A value that is not a date counts as at once.",
+    scopes: ["organization"],
+    effect: "live",
+  },
+  {
+    // Google's "New user enrollment period" offers none, a day, a week, two weeks and one, three or six months.
+    key: requirementKeys.enrollmentDays,
+    version: 1,
+    type: "integer",
+    label: "Days a new member has to set up the second step",
+    description:
+      "Days after their account was made that a new member may sign in without the second step or a security key, to set it up. 0, the default as in Google Workspace: none.",
+    default: 0,
+    minimum: 0,
+    maximum: 180,
+    scopes: ["organization"],
+    effect: "live",
+  },
+  {
+    key: requirementKeys.securityKey,
+    version: 1,
+    type: "enum",
+    options: ["required", "optional"],
+    label: "Security key when signing in",
+    description:
+      "required: a member signs in with a security key, a passkey whose authenticator says it cannot be backed up or synced; a password, a code or a synced passkey is not enough. optional: not asked. Set it for a group to require it of chosen people. Members who sign in through the company's sign-in service are not affected.",
+    default: "optional",
+    scopes: ["organization", "group"],
+    narrows: true,
+    effect: "live",
+  },
+];
 
 /** What a session still owes before it counts. */
 /** `password-change` is the password policy's (password-policy.ts), asked after the requirements here. */
@@ -71,16 +113,26 @@ export function signInRequirements(configuration: ConfigurationService | undefin
      * What a session of an account of the workspace's own owes in the organization it works in. `accountSince` is when
      * the account was made. A session of the company's provider owes nothing here.
      */
-    async owed(session: { method?: SignInWay }, member: { organization: string; user: string; accountSince?: number }, now: number): Promise<OwedAnswer> {
+    async owed(
+      session: { method?: SignInWay },
+      member: { organization: string; user: string; accountSince?: number },
+      now: number,
+    ): Promise<OwedAnswer> {
       if (session.method === "provider") return undefined;
       if (!configuration) return undefined;
-      let step: string | undefined, key: string | undefined, from: string | undefined, days: number | undefined, applies: boolean | undefined;
+      let step: string | undefined,
+        key: string | undefined,
+        from: string | undefined,
+        days: number | undefined,
+        applies: boolean | undefined;
       try {
         // The person is named so that the strictest of their groups holds for them.
         const at = { organization: member.organization, user: member.user };
         [step, key, from, days, applies] = await Promise.all([
-          configuration.value<string>(requirementKeys.secondStep, at), configuration.value<string>(requirementKeys.securityKey, at),
-          configuration.value<string>(requirementKeys.from, { organization: member.organization }), configuration.value<number>(requirementKeys.enrollmentDays, { organization: member.organization }),
+          configuration.value<string>(requirementKeys.secondStep, at),
+          configuration.value<string>(requirementKeys.securityKey, at),
+          configuration.value<string>(requirementKeys.from, { organization: member.organization }),
+          configuration.value<number>(requirementKeys.enrollmentDays, { organization: member.organization }),
           configuration.value<boolean>(requirementKeys.secondStepApplies, at),
         ]);
       } catch {

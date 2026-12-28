@@ -1,17 +1,17 @@
-import { builtinModules } from "node:module";
 import { existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { builtinModules } from "node:module";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { isCallExpression, isTemplateExpression, SyntaxKind } from "tsrs/ast";
 import { ModuleKind, ScriptTarget } from "tsrs/proto";
 import { API } from "tsrs/sync";
-import { copyNpmDocuments, npmAppManifest, readManifest, workspacePackages } from "../../scripts/workspace.mjs";
-import { engines, platforms } from "../../scripts/engines.mjs";
-import { bundleUniver } from "./univer.mjs";
 import { interfaceLanguages } from "../../platform/core/src/localization.ts";
+import { engines, platforms } from "../../scripts/engines.mjs";
+import { copyNpmDocuments, npmAppManifest, readManifest, workspacePackages } from "../../scripts/workspace.mjs";
 import { recorderRelease } from "../cli/src/recorder-build.ts";
+import { bundleUniver } from "./univer.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
@@ -27,8 +27,8 @@ const dependencies = { uqr: main.dependencies.uqr };
 const versions = new Map(Object.entries(main.dependencies));
 const compiled = new Set();
 const builtins = new Set(builtinModules);
-const unix = path => path.split(sep).join("/");
-const asJavaScript = path => path.replace(/\.ts$/, ".js");
+const unix = (path) => path.split(sep).join("/");
+const asJavaScript = (path) => path.replace(/\.ts$/, ".js");
 
 for (const dir of workspacePackages(root)) {
   const part = readManifest(root, dir);
@@ -48,9 +48,12 @@ function catalogImports(sourceFile) {
   function visit(node) {
     if (isCallExpression(node) && node.expression.kind === SyntaxKind.ImportKeyword) {
       const [specifier] = node.arguments;
-      if (isTemplateExpression(specifier) && specifier.templateSpans.length === 1
-        && specifier.templateSpans[0].literal.text === ".ts"
-        && /^\.\.?\/(?:locales|starter-locales|starter-pack-locales|skill-templates)\/$/u.test(specifier.head.text)) {
+      if (
+        isTemplateExpression(specifier) &&
+        specifier.templateSpans.length === 1 &&
+        specifier.templateSpans[0].literal.text === ".ts" &&
+        /^\.\.?\/(?:locales|starter-locales|starter-pack-locales|skill-templates)\/$/u.test(specifier.head.text)
+      ) {
         catalogs.push(specifier);
       }
     }
@@ -65,7 +68,7 @@ async function compile(path) {
   compiled.add(path);
   const destination = join(temp, "runtime", asJavaScript(relative(root, path)));
   await mkdir(dirname(destination), { recursive: true });
-  if (/\.json$/u.test(path)) {
+  if (path.endsWith(".json")) {
     await cp(path, destination);
     return;
   }
@@ -89,7 +92,10 @@ async function compile(path) {
     const target = spec.startsWith(".") ? resolve(dirname(path), spec) : internals.get(spec);
     if (!target) {
       if (builtins.has(spec) || spec.startsWith("node:")) continue;
-      const name = spec.split("/").slice(0, spec.startsWith("@") ? 2 : 1).join("/");
+      const name = spec
+        .split("/")
+        .slice(0, spec.startsWith("@") ? 2 : 1)
+        .join("/");
       const version = versions.get(name);
       if (!version) throw new Error("Undeclared server import " + spec + " from " + relative(root, path));
       dependencies[name] = version;
@@ -104,7 +110,18 @@ async function compile(path) {
 }
 
 try {
-  for (const entry of ["apps/api/src/main.ts", "apps/api/src/first-administrator.ts", "apps/api/src/cluster-cli.ts", "apps/api/src/lan-https.ts", "apps/cli/src/main.ts", "apps/cli/src/installer.ts", "apps/cli/src/start-addresses.ts", "services/recorder/main.ts", "platform/server-core/src/tls/lan.ts"]) await compile(join(root, entry));
+  for (const entry of [
+    "apps/api/src/main.ts",
+    "apps/api/src/first-administrator.ts",
+    "apps/api/src/cluster-cli.ts",
+    "apps/api/src/lan-https.ts",
+    "apps/cli/src/main.ts",
+    "apps/cli/src/installer.ts",
+    "apps/cli/src/start-addresses.ts",
+    "services/recorder/main.ts",
+    "platform/server-core/src/tls/lan.ts",
+  ])
+    await compile(join(root, entry));
   // Exchange loads its native PDF binding at runtime when the PDF adapter is registered.
   if (dependencies["@univerjs-pro/exchange-node"]) {
     dependencies["@univerjs-pro/exchange-pdf-node-binding"] = versions.get("@univerjs-pro/exchange-pdf-node-binding");
@@ -114,12 +131,21 @@ try {
   // for a module's server side. Every one is copied, as the server reads them from where its code is.
   const skills = new Set();
   for (const dir of workspacePackages(root)) {
-    for (const folder of [join(dir, "skills"), join(dirname(dir), "skills")]) if (existsSync(join(root, folder))) skills.add(unix(folder));
+    for (const folder of [join(dir, "skills"), join(dirname(dir), "skills")])
+      if (existsSync(join(root, folder))) skills.add(unix(folder));
   }
-  for (const asset of [...skills, "modules/automation/server/schema", "modules/office/cli-guides", "modules/office/server/manifest.txt"]) {
+  for (const asset of [
+    ...skills,
+    "modules/automation/server/schema",
+    "modules/office/cli-guides",
+    "modules/office/server/manifest.txt",
+  ]) {
     await cp(join(root, asset), join(temp, "runtime", asset), { recursive: true });
   }
-  await writeFile(join(temp, "runtime/package.json"), JSON.stringify({ type: "module", version: main.version, recorderRelease }) + "\n");
+  await writeFile(
+    join(temp, "runtime/package.json"),
+    JSON.stringify({ type: "module", version: main.version, recorderRelease }) + "\n",
+  );
   await cp(join(here, "bin"), join(temp, "bin"), { recursive: true });
   await copyNpmDocuments(root, here, temp);
   await readFile(join(root, "dist/index.html"));
@@ -130,8 +156,10 @@ try {
     for (const platform of platforms) optionalDependencies[engine.npmPrefix + "-" + platform] = engine.version;
   }
   const manifest = {
-    ...application, optionalDependencies,
-    bundledDependencies, dependencies: Object.fromEntries(Object.entries(dependencies).sort(([a], [b]) => a.localeCompare(b))),
+    ...application,
+    optionalDependencies,
+    bundledDependencies,
+    dependencies: Object.fromEntries(Object.entries(dependencies).sort(([a], [b]) => a.localeCompare(b))),
   };
   await writeFile(join(temp, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
   await rm(output, { recursive: true, force: true });

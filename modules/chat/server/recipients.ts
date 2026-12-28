@@ -1,10 +1,23 @@
-import { chatConversationAvatarUrl, type ChatPerson } from "@open-workspace/chat-contracts";
+import { chatConversationAvatarUrl } from "@open-workspace/chat-contracts";
+import type { ChatPerson } from "@open-workspace/chat-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { peopleCapabilities, type DirectoryEntry, type PeopleSearchResult } from "@open-workspace/core/people";
+import { peopleCapabilities } from "@open-workspace/core/people";
+import type { DirectoryEntry, PeopleSearchResult } from "@open-workspace/core/people";
 import {
-  offersMe, RECIPIENT_SEARCH_LIMIT, recipientSection, recipientSections, targetName, type ChatTarget, type Recipient, type RecipientKind, type RecipientRefusal,
-  type RecipientSearchInput, type RecipientSearchResult,
+  offersMe,
+  RECIPIENT_SEARCH_LIMIT,
+  recipientSection,
+  recipientSections,
+  targetName,
+} from "@open-workspace/core/recipient";
+import type {
+  ChatTarget,
+  Recipient,
+  RecipientKind,
+  RecipientRefusal,
+  RecipientSearchInput,
+  RecipientSearchResult,
 } from "@open-workspace/core/recipient";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ChatTargets, ChatTargetUse } from "@open-workspace/server-core/chat-targets";
@@ -46,11 +59,16 @@ export function matchesName(query: string, ...names: (string | undefined)[]) {
   if (!wanted) return true;
   return names.some((name) => {
     const text = name?.toLocaleLowerCase();
-    return Boolean(text && (text.startsWith(wanted) || text.split(/[\s@._-]+/).some((word) => word.startsWith(wanted))));
+    return Boolean(
+      text && (text.startsWith(wanted) || text.split(/[\s@._-]+/).some((word) => word.startsWith(wanted))),
+    );
   });
 }
 
-const encrypted: RecipientRefusal = { why: "encrypted", reason: "This conversation is encrypted: its messages go only to people and conversations in the workspace." };
+const encrypted: RecipientRefusal = {
+  why: "encrypted",
+  reason: "This conversation is encrypted: its messages go only to people and conversations in the workspace.",
+};
 
 export function chatRecipients(deps: RecipientDeps) {
   const { chat, settings } = deps;
@@ -59,7 +77,11 @@ export function chatRecipients(deps: RecipientDeps) {
   async function directory(context: ExecutionContext, query: string, limit: number): Promise<DirectoryEntry[]> {
     // Without the directory (a server that runs no organization module) only the caller's own conversations are offered.
     if (!deps.registry?.definitions().some((definition) => definition.id === peopleCapabilities.search.id)) return [];
-    const found = await deps.registry.execute(peopleCapabilities.search.id, { query, kinds: ["person"], limit }, context) as PeopleSearchResult;
+    const found = (await deps.registry.execute(
+      peopleCapabilities.search.id,
+      { query, kinds: ["person"], limit },
+      context,
+    )) as PeopleSearchResult;
     return found.results.filter((entry) => entry.kind === "person");
   }
 
@@ -72,8 +94,12 @@ export function chatRecipients(deps: RecipientDeps) {
     const guest = context.role === "guest";
     // Chat's own places are offered where the organization has a message server and Chat admits the caller; the
     // outside ones do not depend on it, so the search answers either way (a flow may send outside without Chat).
-    const inside = await settings.configured(workspace) && (!guest || await settings.guestsAllowed(workspace));
-    if (purpose === "rule" && !input.from) throw new WorkspaceError("invalid_input", "A rule's recipients are found for the conversation it forwards: name it in from.");
+    const inside = (await settings.configured(workspace)) && (!guest || (await settings.guestsAllowed(workspace)));
+    if (purpose === "rule" && !input.from)
+      throw new WorkspaceError(
+        "invalid_input",
+        "A rule's recipients are found for the conversation it forwards: name it in from.",
+      );
     // The source is one the caller reads; an encrypted one's messages stay in the workspace (BRG-014).
     const within = input.from ? await chat.within(context, input.from) : undefined;
     const source = within?.conversation;
@@ -81,7 +107,11 @@ export function chatRecipients(deps: RecipientDeps) {
       throw new WorkspaceError("forbidden", "Only the space's managers set its automatic forwarding.");
     }
     const outside = source?.encrypted ? { unavailable: encrypted } : {};
-    const use: ChatTargetUse = { purpose, ...(input.from ? { from: input.from } : {}), ...(input.message ? { message: input.message } : {}) };
+    const use: ChatTargetUse = {
+      purpose,
+      ...(input.from ? { from: input.from } : {}),
+      ...(input.message ? { message: input.message } : {}),
+    };
     const targets = guest ? undefined : deps.targets?.();
     const found: Recipient[] = [];
 
@@ -89,9 +119,16 @@ export function chatRecipients(deps: RecipientDeps) {
     if (wants("me") && offersMe(purpose, input.shared)) {
       const names = [context.actor.name, "me", input.meName];
       if (inside && matchesName(query, ...names)) found.push({ kind: "me", name: context.actor.name });
-      for (const target of await targets?.mine(context, use) ?? []) {
+      for (const target of (await targets?.mine(context, use)) ?? []) {
         if (!target.can.directMessages || !matchesName(query, ...names, target.display.platform)) continue;
-        found.push({ kind: "me", id: target.id, name: context.actor.name, detail: targetName(target.display), target, ...outside });
+        found.push({
+          kind: "me",
+          id: target.id,
+          name: context.actor.name,
+          detail: targetName(target.display),
+          target,
+          ...outside,
+        });
       }
     }
 
@@ -103,30 +140,45 @@ export function chatRecipients(deps: RecipientDeps) {
       const members = new Map<string, string[]>();
       const previews: { entry: Recipient; members: string[]; avatarPeople: ChatPerson[] }[] = [];
       for (const place of places) {
-        if (place.kind === "direct" || place.kind === "group") members.set(place.id, await chat.repository.activeMemberIds(workspace, place.id, true));
+        if (place.kind === "direct" || place.kind === "group")
+          members.set(place.id, await chat.repository.activeMemberIds(workspace, place.id, true));
       }
       const people = await chat.people(workspace, [...new Set([...members.values()].flat())]);
       for (const place of places) {
         // Enough to say there are more: what is not read is not needed.
         if (insideCount > limit) break;
         if (place.kind === "self" || place.kind === "ephemeral") continue;
-        const others = (members.get(place.id) ?? []).filter((user) => user !== context.actor.id).map((user) => people.get(user)).filter((person) => person !== undefined);
+        const others = (members.get(place.id) ?? [])
+          .filter((user) => user !== context.actor.id)
+          .map((user) => people.get(user))
+          .filter((person) => person !== undefined);
         if (place.kind === "direct") {
           const other = others[0];
           if (!other || !wants("member") || !matchesName(query, other.name, other.email)) continue;
           offered.add(other.id);
           insideCount++;
-          found.push({ kind: "member", id: other.id, name: other.name, ...(other.email ? { detail: other.email } : {}), ...(other.picture ? { picture: other.picture } : {}), ...(other.external ? { external: true } : {}) });
+          found.push({
+            kind: "member",
+            id: other.id,
+            name: other.name,
+            ...(other.email ? { detail: other.email } : {}),
+            ...(other.picture ? { picture: other.picture } : {}),
+            ...(other.external ? { external: true } : {}),
+          });
           continue;
         }
         if (!wants("conversation")) continue;
         const name = place.kind === "space" ? place.name : others.map((person) => person.name).join(", ");
         if (!matchesName(query, name, ...(place.kind === "group" ? others.map((person) => person.name) : []))) continue;
-        const ids = members.get(place.id) ?? await chat.repository.activeMemberIds(workspace, place.id, true);
+        const ids = members.get(place.id) ?? (await chat.repository.activeMemberIds(workspace, place.id, true));
         const roles = await chat.rolesOf(workspace, ids);
-        const active = ids.filter(user => roles.has(user));
+        const active = ids.filter((user) => roles.has(user));
         const entry: Recipient = {
-          kind: "conversation", id: place.id, name, conversationKind: place.kind, memberCount: active.length,
+          kind: "conversation",
+          id: place.id,
+          name,
+          conversationKind: place.kind,
+          memberCount: active.length,
           ...(place.avatarKey ? { picture: chatConversationAvatarUrl(place.id, place.avatarKey) } : {}),
           ...([...roles.values()].includes("guest") ? { external: true } : {}),
         };
@@ -137,7 +189,11 @@ export function chatRecipients(deps: RecipientDeps) {
 
       await chat.fillCollages(workspace, previews, people);
       for (const { entry, avatarPeople } of previews) {
-        entry.avatarPeople = avatarPeople.map(({ id, name, picture }) => ({ id, name, ...(picture ? { picture } : {}) }));
+        entry.avatarPeople = avatarPeople.map(({ id, name, picture }) => ({
+          id,
+          name,
+          ...(picture ? { picture } : {}),
+        }));
       }
     }
 
@@ -149,7 +205,14 @@ export function chatRecipients(deps: RecipientDeps) {
         if (entry.guest && (guest || !guests.allowed)) continue;
         if (guest && !guests.directMessages) continue;
         offered.add(entry.id);
-        found.push({ kind: "member", id: entry.id, name: entry.name, ...(entry.email ? { detail: entry.email } : {}), ...(entry.picture ? { picture: entry.picture } : {}), ...(entry.guest ? { external: true } : {}) });
+        found.push({
+          kind: "member",
+          id: entry.id,
+          name: entry.name,
+          ...(entry.email ? { detail: entry.email } : {}),
+          ...(entry.picture ? { picture: entry.picture } : {}),
+          ...(entry.guest ? { external: true } : {}),
+        });
       }
     }
 
@@ -159,12 +222,23 @@ export function chatRecipients(deps: RecipientDeps) {
     }
     if (targets && wants("outsidePerson")) {
       for (const person of await targets.people(context, asked)) {
-        found.push({ kind: "outsidePerson", id: person.id, name: person.name, account: person.account, detail: `${person.account} · ${person.target.display.platform}`,
-          ...(person.picture ? { picture: person.picture } : {}), target: person.target, ...outside });
+        found.push({
+          kind: "outsidePerson",
+          id: person.id,
+          name: person.name,
+          account: person.account,
+          detail: `${person.account} · ${person.target.display.platform}`,
+          ...(person.picture ? { picture: person.picture } : {}),
+          target: person.target,
+          ...outside,
+        });
       }
     }
 
-    const mayForward = source && found.some(recipient => recipient.target) ? await outsideAudience(chat, settings, workspace, source.id) : undefined;
+    const mayForward =
+      source && found.some((recipient) => recipient.target)
+        ? await outsideAudience(chat, settings, workspace, source.id)
+        : undefined;
     if (source && input.message) {
       const message = await chat.message(context, { conversation: source.id, message: input.message });
       const platform = (message.sender.kind === "app" && message.sender.platform) || message.forwarded?.platform;
@@ -173,12 +247,21 @@ export function chatRecipients(deps: RecipientDeps) {
           recipient.unavailable = { why: "platform", reason: "This message can only return to its original platform." };
       }
     }
-    const permitted = found.filter(recipient => !recipient.target || !mayForward?.(recipient.target.id));
-    const ordered = recipientSections.flatMap((section) => permitted.filter((recipient) => recipientSection(recipient) === section));
+    const permitted = found.filter((recipient) => !recipient.target || !mayForward?.(recipient.target.id));
+    const ordered = recipientSections.flatMap((section) =>
+      permitted.filter((recipient) => recipientSection(recipient) === section),
+    );
     return { results: ordered.slice(0, limit), more: ordered.length > limit };
   };
 }
 
 function targetRecipient(target: ChatTarget, outside: { unavailable?: RecipientRefusal }): Recipient {
-  return { kind: "target", id: target.id, name: targetName(target.display), detail: target.display.platform, target, ...outside };
+  return {
+    kind: "target",
+    id: target.id,
+    name: targetName(target.display),
+    detail: target.display.platform,
+    target,
+    ...outside,
+  };
 }

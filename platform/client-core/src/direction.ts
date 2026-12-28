@@ -12,11 +12,15 @@
 
 function values(value: string): string[] {
   const parts: string[] = [];
-  let depth = 0, current = "";
+  let depth = 0,
+    current = "";
   for (const character of value.trim()) {
     if (character === "(") depth++;
     if (character === ")") depth--;
-    if (character === " " && depth === 0) { if (current) parts.push(current); current = ""; } else current += character;
+    if (character === " " && depth === 0) {
+      if (current) parts.push(current);
+      current = "";
+    } else current += character;
   }
   if (current) parts.push(current);
   return parts;
@@ -36,16 +40,27 @@ export function physicalSides(css: string): string[] {
       const at = declaration.indexOf(":");
       if (at < 0) continue;
       const property = declaration.slice(0, at).trim();
-      const value = declaration.slice(at + 1).trim().replace(/\s*!important$/, "");
+      const value = declaration
+        .slice(at + 1)
+        .trim()
+        .replace(/\s*!important$/, "");
       const four = values(value);
-      const physical = /^(margin|padding)-(left|right)$/.test(property)
-        || /^border-(left|right)(-color|-width|-style)?$/.test(property)
-        || /^border-(top|bottom)-(left|right)-radius$/.test(property)
-        || property === "left" || property === "right"
-        || ((property === "text-align" || property === "float" || property === "clear") && (value === "left" || value === "right"))
+      const physical =
+        /^(margin|padding)-(left|right)$/.test(property) ||
+        /^border-(left|right)(-color|-width|-style)?$/.test(property) ||
+        /^border-(top|bottom)-(left|right)-radius$/.test(property) ||
+        property === "left" ||
+        property === "right" ||
+        ((property === "text-align" || property === "float" || property === "clear") &&
+          (value === "left" || value === "right")) ||
         // Four values name top, right, bottom and left. They are physical once the right differs from the left.
-        || ((property === "margin" || property === "padding" || property === "inset") && four.length === 4 && four[1] !== four[3])
-        || (property === "border-radius" && !value.includes("/") && four.length === 4 && (four[0] !== four[1] || four[2] !== four[3]));
+        ((property === "margin" || property === "padding" || property === "inset") &&
+          four.length === 4 &&
+          four[1] !== four[3]) ||
+        (property === "border-radius" &&
+          !value.includes("/") &&
+          four.length === 4 &&
+          (four[0] !== four[1] || four[2] !== four[3]));
       if (physical) found.push(`${selector} { ${property}: ${value} }`);
     }
   }

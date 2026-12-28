@@ -1,30 +1,38 @@
 export default {
   "office.admin.advanced": "詳細設定",
-  "office.admin.collaboration.beyond": "サーバー数がライセンスの上限を超えています。サーバーを減らすか、ライセンスを更新してください。",
+  "office.admin.collaboration.beyond":
+    "サーバー数がライセンスの上限を超えています。サーバーを減らすか、ライセンスを更新してください。",
   "office.admin.collaboration.check": "ライセンスを確認",
-  "office.admin.collaboration.hint": "1 台のサーバーで複数人が共同編集できます。LAN アクセスを有効にしたら、同じネットワークのユーザーに LAN アドレスを共有してください。localhost と 127.* は自分のデバイスでのみ使えます。",
+  "office.admin.collaboration.hint":
+    "1 台のサーバーで複数人が共同編集できます。LAN アクセスを有効にしたら、同じネットワークのユーザーに LAN アドレスを共有してください。localhost と 127.* は自分のデバイスでのみ使えます。",
   "office.admin.collaboration.limit": "Univer ライセンスでは {count, plural, other {# ノード}}まで利用できます。",
-  "office.admin.collaboration.localHint": "ネットワークで共同編集するには、まず LAN アドレスが対象のライセンスを取得してください。次に LAN アクセスを有効にしてアドレスを共有します。",
-  "office.admin.collaboration.missing": "共同編集サーバーからの報告がまだありません。共同編集サービスが実行中か確認してください。",
+  "office.admin.collaboration.localHint":
+    "ネットワークで共同編集するには、まず LAN アドレスが対象のライセンスを取得してください。次に LAN アクセスを有効にしてアドレスを共有します。",
+  "office.admin.collaboration.missing":
+    "共同編集サーバーからの報告がまだありません。共同編集サービスが実行中か確認してください。",
   "office.admin.collaboration.noLimit": "Univer ライセンスにノード数の制限はありません。",
   "office.admin.collaboration.one": "1 台のマシン",
-  "office.admin.collaboration.oneHint": "複数ノード用ライセンスが必要なのは、複数の共同編集サーバーを使う場合だけです。",
+  "office.admin.collaboration.oneHint":
+    "複数ノード用ライセンスが必要なのは、複数の共同編集サーバーを使う場合だけです。",
   "office.admin.collaboration.online": "{count, plural, other {共同編集サーバー # 台がオンライン}}",
   "office.admin.collaboration.refused": "サーバー 1 台に制限",
-  "office.admin.collaboration.refusedHint": "編集内容を同期するには、全員が同じ共同編集サーバーを使ってください。複数台で使うには、下で複数ノード用ライセンスをアップロードします。",
+  "office.admin.collaboration.refusedHint":
+    "編集内容を同期するには、全員が同じ共同編集サーバーを使ってください。複数台で使うには、下で複数ノード用ライセンスをアップロードします。",
   "office.admin.collaboration.several": "サーバー間の編集",
   "office.admin.collaboration.severalHint": "異なるサーバーに接続したユーザーが同じドキュメントを共同編集できます。",
   "office.admin.collaboration.title": "共同編集サーバー",
   "office.admin.docMgmt.accentColor": "メインのアクセント カラー",
   "office.admin.docMgmt.accentPlaceholder": "inherit または #1a73e8",
   "office.admin.docMgmt.archiveTemplate": "アーカイブ",
-  "office.admin.docMgmt.brandingLead": "メンバーが新しいドキュメントを作成するときに、組織のフォント、アクセント カラー、ヘッダー テキスト、スライド テーマを自動的に適用します。",
+  "office.admin.docMgmt.brandingLead":
+    "メンバーが新しいドキュメントを作成するときに、組織のフォント、アクセント カラー、ヘッダー テキスト、スライド テーマを自動的に適用します。",
   "office.admin.docMgmt.brandingSaved": "ドキュメントのブランドの既定値を保存しました。",
   "office.admin.docMgmt.brandingTitle": "ドキュメントのブランド設定",
   "office.admin.docMgmt.defaultCategory": "一般",
   "office.admin.docMgmt.deleteTemplate": "削除",
   "office.admin.docMgmt.effectivePreview": "適用される既定値",
-  "office.admin.docMgmt.effectiveSummary": "フォント：{font} · アクセント：{color} · ヘッダー：{header} · スライド テーマ：{theme}",
+  "office.admin.docMgmt.effectiveSummary":
+    "フォント：{font} · アクセント：{color} · ヘッダー：{header} · スライド テーマ：{theme}",
   "office.admin.docMgmt.enableBranding": "ドキュメントにブランドの既定値を自動適用",
   "office.admin.docMgmt.fontFamily": "既定のフォント ファミリー",
   "office.admin.docMgmt.headerNone": "なし",
@@ -35,7 +43,8 @@ export default {
   "office.admin.docMgmt.publishTemplate": "テンプレートを公開",
   "office.admin.docMgmt.restoreTemplate": "公開",
   "office.admin.docMgmt.saveBranding": "ブランドの既定値を保存",
-  "office.admin.docMgmt.sheetHeaderStyle": "新しいスプレッドシートで 1 行目の見出しセルのスタイルとシートタブの色を設定",
+  "office.admin.docMgmt.sheetHeaderStyle":
+    "新しいスプレッドシートで 1 行目の見出しセルのスタイルとシートタブの色を設定",
   "office.admin.docMgmt.slideTheme": "既定のスライド テーマ",
   "office.admin.docMgmt.slideTheme.dark": "ダーク",
   "office.admin.docMgmt.slideTheme.light": "ライト",
@@ -60,21 +69,27 @@ export default {
   "office.admin.docMgmt.title": "テンプレート ライブラリ",
   "office.admin.docMgmt.useOrgBrand": "継承するフィールドに組織のブランド設定（アカウント › ブランド）を使用",
   "office.admin.exchange.cluster": "クラスター設定を開く",
-  "office.admin.exchange.hint": "大きなファイルの変換で編集が遅くなる場合、共同編集用の枠を使わずに専用サーバーを 1 台追加できます。",
+  "office.admin.exchange.hint":
+    "大きなファイルの変換で編集が遅くなる場合、共同編集用の枠を使わずに専用サーバーを 1 台追加できます。",
   "office.admin.exchange.license": "ライセンスを確認",
-  "office.admin.exchange.licenseHint": "変換サーバーからライセンスの問題が報告されました。[詳細設定] で詳細を確認してください。",
+  "office.admin.exchange.licenseHint":
+    "変換サーバーからライセンスの問題が報告されました。[詳細設定] で詳細を確認してください。",
   "office.admin.exchange.missing": "サービスが検出されません",
-  "office.admin.exchange.missingHint": "バックグラウンド サービス（worker）が実行中か確認してください。インポートとエクスポートは待機する場合があります。",
+  "office.admin.exchange.missingHint":
+    "バックグラウンド サービス（worker）が実行中か確認してください。インポートとエクスポートは待機する場合があります。",
   "office.admin.exchange.offline": "専用サーバーを利用できません",
-  "office.admin.exchange.offlineHint": "インポートとエクスポートは待機します。このサーバーを再起動するか、クラスターから削除してバックグラウンド サービスに処理を引き継がせてください。",
+  "office.admin.exchange.offlineHint":
+    "インポートとエクスポートは待機します。このサーバーを再起動するか、クラスターから削除してバックグラウンド サービスに処理を引き継がせてください。",
   "office.admin.exchange.online": "専用サーバーがオンライン",
   "office.admin.exchange.onlineHint": "このサーバーは Office のインポートとエクスポートのみを処理します。",
   "office.admin.exchange.settings.name": "Univer Office の設定",
   "office.admin.exchange.shared": "バックグラウンドで処理",
-  "office.admin.exchange.sharedHint": "追加のサーバーは不要です。専用サーバーを使うには、[クラスター] で exchange 用の参加トークンを作成してください。",
+  "office.admin.exchange.sharedHint":
+    "追加のサーバーは不要です。専用サーバーを使うには、[クラスター] で exchange 用の参加トークンを作成してください。",
   "office.admin.exchange.title": "Office のインポートとエクスポート",
   "office.admin.exchange.waiting": "ステータス報告を待機中",
-  "office.admin.exchange.waitingHint": "インポートおよびエクスポート サービスからの報告がまだありません。専用サーバーが起動しているか確認してください。",
+  "office.admin.exchange.waitingHint":
+    "インポートおよびエクスポート サービスからの報告がまだありません。専用サーバーが起動しているか確認してください。",
   "office.admin.lead": "有効なライセンスと、編集やファイル変換を処理するサービスを確認します。",
   "office.admin.library.actions": "「{name}」の操作",
   "office.admin.library.active": "利用可能",
@@ -85,8 +100,10 @@ export default {
   "office.admin.library.cancel": "キャンセル",
   "office.admin.library.clear": "ファイルの選択を解除",
   "office.admin.library.confirmDelete": "このテンプレートを完全に削除しますか？",
-  "office.admin.library.confirmHide": "{audience} のギャラリーからこのテンプレートを削除しますか？既存のファイルは変更されません。",
-  "office.admin.library.confirmRestore": "{audience} に対してこのテンプレートを復元しますか？他の対象者の制限は引き続き適用されます。",
+  "office.admin.library.confirmHide":
+    "{audience} のギャラリーからこのテンプレートを削除しますか？既存のファイルは変更されません。",
+  "office.admin.library.confirmRestore":
+    "{audience} に対してこのテンプレートを復元しますか？他の対象者の制限は引き続き適用されます。",
   "office.admin.library.count": "{count, plural, other {テンプレート # 件}}",
   "office.admin.library.cover.failed": "失敗",
   "office.admin.library.cover.queued": "レンダリング中",
@@ -94,17 +111,21 @@ export default {
   "office.admin.library.create": "カテゴリを作成",
   "office.admin.library.customCategory": "カスタム カテゴリ",
   "office.admin.library.defaultCategory": "既定のカテゴリ",
-  "office.admin.library.defaultHint": "既定のテンプレートを移動するには、別のカテゴリで選択します。選択を解除すると元に戻ります。",
+  "office.admin.library.defaultHint":
+    "既定のテンプレートを移動するには、別のカテゴリで選択します。選択を解除すると元に戻ります。",
   "office.admin.library.department": "部門",
   "office.admin.library.deployment": "デプロイ全体",
   "office.admin.library.edit": "編集",
   "office.admin.library.editCategory": "カテゴリを編集",
   "office.admin.library.editTitle": "テンプレートを編集",
   "office.admin.library.empty": "テンプレートの公開前に部門のカテゴリを作成してください。",
-  "office.admin.library.emptyHint": "利用できるテンプレートがありません。このカテゴリは管理コンソールにのみ表示されます。",
-  "office.admin.library.fileHelp": "このエディタ用のファイルを 1 つ以上選択してください。公開後、表紙の生成が自動的にキューに追加されます。",
+  "office.admin.library.emptyHint":
+    "利用できるテンプレートがありません。このカテゴリは管理コンソールにのみ表示されます。",
+  "office.admin.library.fileHelp":
+    "このエディタ用のファイルを 1 つ以上選択してください。公開後、表紙の生成が自動的にキューに追加されます。",
   "office.admin.library.fileTitle": "「{name}」のタイトル",
-  "office.admin.library.help": "カテゴリごとにエディタとテンプレートの利用者を設定します。たとえば、月次のスプレッドシートを財務部と共有できます。カテゴリを廃止するとテンプレートが非表示になりますが、既存のファイルには影響しません。",
+  "office.admin.library.help":
+    "カテゴリごとにエディタとテンプレートの利用者を設定します。たとえば、月次のスプレッドシートを財務部と共有できます。カテゴリを廃止するとテンプレートが非表示になりますが、既存のファイルには影響しません。",
   "office.admin.library.hidden": "削除済み",
   "office.admin.library.importFail": "再アップロードの前に、ファイル形式、エディタ、埋め込み画像を確認してください。",
   "office.admin.library.inactive": "削除またはアーカイブ済み",
@@ -136,10 +157,12 @@ export default {
   "office.admin.library.restoreTitle": "「{name}」を復元しますか？",
   "office.admin.library.restored": "このギャラリーに「{name}」を復元しました。",
   "office.admin.library.retire": "廃止",
-  "office.admin.library.retireHint": "このカテゴリのテンプレートは {audience} に表示されなくなります。既存のファイルには影響しません。",
+  "office.admin.library.retireHint":
+    "このカテゴリのテンプレートは {audience} に表示されなくなります。既存のファイルには影響しません。",
   "office.admin.library.retireTitle": "「{name}」を廃止しますか？",
   "office.admin.library.retired": "廃止済み",
-  "office.admin.library.retiredHint": "このカテゴリは廃止されました。メンバーにはこれらのテンプレートは表示されません。",
+  "office.admin.library.retiredHint":
+    "このカテゴリは廃止されました。メンバーにはこれらのテンプレートは表示されません。",
   "office.admin.library.retry": "失敗したファイルを再試行",
   "office.admin.library.rights": "選択した対象者とこのコンテンツを共有する権限があります。",
   "office.admin.library.save": "変更を保存",
@@ -148,10 +171,12 @@ export default {
   "office.admin.library.selected": "選択したファイル",
   "office.admin.library.selectedCount": "{count} 件選択中",
   "office.admin.library.shared": "共有",
-  "office.admin.library.siteHelp": "1 サイトの場合は index.html と関連ファイルを選択します。一括処理の場合は index.html を含めず、独立した HTML ファイルを選択します。ドライブのリンク済みメディアとバインディングは引き継がれません。",
+  "office.admin.library.siteHelp":
+    "1 サイトの場合は index.html と関連ファイルを選択します。一括処理の場合は index.html を含めず、独立した HTML ファイルを選択します。ドライブのリンク済みメディアとバインディングは引き継がれません。",
   "office.admin.library.source": "元ファイルの ID またはアップロード",
   "office.admin.library.sources": "すべてのテンプレート",
-  "office.admin.library.starterHint": "この対象者向けにここでまとめるテンプレートを選択します。選択を解除すると元のカテゴリに戻ります。空のカテゴリは管理コンソールに残ります。",
+  "office.admin.library.starterHint":
+    "この対象者向けにここでまとめるテンプレートを選択します。選択を解除すると元のカテゴリに戻ります。空のカテゴリは管理コンソールに残ります。",
   "office.admin.library.starters": "組み込みテンプレート（{count} 件選択中）",
   "office.admin.library.success": "テンプレート カテゴリを保存しました。",
   "office.admin.library.templates": "テンプレート",
@@ -164,7 +189,8 @@ export default {
   "office.admin.library.working": "ファイルを準備中…",
   "office.admin.license.admin": "管理コンソールのライセンス",
   "office.admin.license.automatic": "Univer の無料ライセンス",
-  "office.admin.license.checkFailed": "ライセンス確認をリクエストできませんでした。ステータスを更新してもう一度お試しください。",
+  "office.admin.license.checkFailed":
+    "ライセンス確認をリクエストできませんでした。ステータスを更新してもう一度お試しください。",
   "office.admin.license.checkNow": "ライセンスの更新を確認",
   "office.admin.license.checkServers": "[詳細設定] で各サーバーのライセンスを確認してください。",
   "office.admin.license.checked": "ライセンスの確認が完了しました。",
@@ -178,12 +204,16 @@ export default {
   "office.admin.license.expires": "無料ライセンスの有効期限は {time} です。",
   "office.admin.license.expiry": "ライセンスの有効期限は {time} です。",
   "office.admin.license.file": "Univer ライセンス ファイル（.zip または .json）",
-  "office.admin.license.fileError": "Univer の ZIP ファイル（license.txt と licenseKey.txt）または license と licenseKey を含む JSON ファイルを選択してください。",
-  "office.admin.license.hint": "複数の共同編集サーバーが必要な場合は、Univer のライセンス ファイルをアップロードしてください。",
+  "office.admin.license.fileError":
+    "Univer の ZIP ファイル（license.txt と licenseKey.txt）または license と licenseKey を含む JSON ファイルを選択してください。",
+  "office.admin.license.hint":
+    "複数の共同編集サーバーが必要な場合は、Univer のライセンス ファイルをアップロードしてください。",
   "office.admin.license.host": "ホスト管理のライセンス",
-  "office.admin.license.hostHint": "このサーバーは独自のライセンスを使用します。ここでファイルをアップロードしても上書きされません。",
+  "office.admin.license.hostHint":
+    "このサーバーは独自のライセンスを使用します。ここでファイルをアップロードしても上書きされません。",
   "office.admin.license.inactive": "自動ライセンス付与は無効です。構成の詳細は [詳細設定] をご覧ください。",
-  "office.admin.license.invalid": "Univer がこのライセンスの組み合わせを受け付けませんでした。両方の項目と有効期限を確認してください。",
+  "office.admin.license.invalid":
+    "Univer がこのライセンスの組み合わせを受け付けませんでした。両方の項目と有効期限を確認してください。",
   "office.admin.license.lastCheck": "最終確認：{time}。",
   "office.admin.license.localCoverage": "localhost と 127.0.0.1 でのローカル開発専用です。",
   "office.admin.license.machine": "マシン",
@@ -199,10 +229,12 @@ export default {
   "office.admin.license.save": "ライセンスを検証して保存",
   "office.admin.license.saved": "ライセンスを保存しました。このサーバーは引き続き独自のライセンスを使います。",
   "office.admin.license.savedLive": "ライセンスを検証して適用しました。再起動は不要です。",
-  "office.admin.license.savedRestartBus": "ライセンスを適用しました。サーバー間で共同編集するには、Office サーバーを 1 台ずつ再起動してください。",
+  "office.admin.license.savedRestartBus":
+    "ライセンスを適用しました。サーバー間で共同編集するには、Office サーバーを 1 台ずつ再起動してください。",
   "office.admin.license.sdkHint": "各共同編集サーバーの共有接続とライセンスを確認してください。",
   "office.admin.license.sdkRefused": "サーバー間で編集内容が同期されていません",
-  "office.admin.license.single": "この Univer ライセンスは 1 ノード専用です。複数ノード用ライセンスを指定してください。",
+  "office.admin.license.single":
+    "この Univer ライセンスは 1 ノード専用です。複数ノード用ライセンスを指定してください。",
   "office.admin.license.splitRoles": "報告があったのは {roles} のみです。このサーバーの他のサービスは未確認です。",
   "office.admin.license.splitUnknown": "このサーバーは実行中のサービスをまだ報告していません。",
   "office.admin.license.standing": "報告された状態",
@@ -216,8 +248,10 @@ export default {
   "office.admin.reportedAt": "ステータスの最終更新：{time}",
   "office.admin.title": "Univer Office の設定",
   "office.admin.unavailable": "Office サービスを確認できませんでした。接続を確認して更新してください。",
-  "office.agent.banner": "{app} として作業中です。ここでの変更はアプリによるものとして記録され、レビュー対象のドキュメントでは人による確認を待ちます。",
-  "office.agent.bannerUnnamed": "アプリとして作業中です。ここでの変更はアプリによるものとして記録され、レビュー対象のドキュメントでは人による確認を待ちます。",
+  "office.agent.banner":
+    "{app} として作業中です。ここでの変更はアプリによるものとして記録され、レビュー対象のドキュメントでは人による確認を待ちます。",
+  "office.agent.bannerUnnamed":
+    "アプリとして作業中です。ここでの変更はアプリによるものとして記録され、レビュー対象のドキュメントでは人による確認を待ちます。",
   "office.altColors.addCustom": "カスタム スタイルを追加",
   "office.altColors.applyToRange": "範囲に適用",
   "office.altColors.color1": "色 1",
@@ -335,7 +369,8 @@ export default {
   "office.comparison.revision": "リビジョン {revision}",
   "office.comparison.target": "比較対象",
   "office.comparison.title": "版を比較",
-  "office.comparison.unavailable": "一方または両方のバージョンを開けませんでした。アクセス権を確認するか、もう一度お試しください。",
+  "office.comparison.unavailable":
+    "一方または両方のバージョンを開けませんでした。アクセス権を確認するか、もう一度お試しください。",
   "office.imageInsertFailed": "画像を挿入できませんでした。",
   "office.kind.base.label": "スマートテーブル",
   "office.kind.base.plural": "スマートテーブル",
@@ -362,13 +397,16 @@ export default {
   "office.loadFailure.board": "ワークスペース サーバーからこのホワイトボードを取得できませんでした。",
   "office.loadFailure.doc": "ワークスペース サーバーからこのドキュメントを取得できませんでした。",
   "office.loadFailure.pdf": "ワークスペース サーバーからこの PDF を取得できませんでした。",
-  "office.pdf.exportFailedPrint": "PDF をエクスポートできませんでした。印刷ダイアログで「PDF に保存」をお試しください。",
+  "office.pdf.exportFailedPrint":
+    "PDF をエクスポートできませんでした。印刷ダイアログで「PDF に保存」をお試しください。",
   "office.starter.failed": "テンプレートを準備できませんでした。もう一度お試しください。",
   "office.sheetAi.emptyPrompt": "AI: プロンプトを入力してください",
-  "office.sheetAi.functionHelp": "セルからワークスペースの AI モデルを呼び出します。スプレッドシートのアシスタントで計算してください。",
+  "office.sheetAi.functionHelp":
+    "セルからワークスペースの AI モデルを呼び出します。スプレッドシートのアシスタントで計算してください。",
   "office.loadFailure.sheet": "ワークスペース サーバーからこのスプレッドシートを取得できませんでした。",
   "office.loadFailure.slide": "ワークスペース サーバーからこのプレゼンテーションを取得できませんでした。",
-  "office.mention.inFormula": "数式にはメンションを含められません。メンションを削除するか、セルにテキストとして入力してください。",
+  "office.mention.inFormula":
+    "数式にはメンションを含められません。メンションを削除するか、セルにテキストとして入力してください。",
   "office.mention.located": "メンションの場所を開きました。",
   "office.mention.quiet": "通知なしでメンション",
   "office.mention.quietError": "同期できませんでした。このエディタではメンションの通知は送信されません。",
@@ -382,7 +420,8 @@ export default {
   "office.parts.change": "保護または変更",
   "office.parts.everyone": "組織内の全員",
   "office.parts.failed": "保護設定を読み取りまたは保存できませんでした。もう一度お試しください。",
-  "office.parts.hint": "保護したユーザー、指定されたユーザー、ファイルのオーナーだけがその部分を変更できます。ファイルにアクセスできる全員が閲覧できます。ファイル全体のコピーにはすべての部分へのアクセス権が必要です。",
+  "office.parts.hint":
+    "保護したユーザー、指定されたユーザー、ファイルのオーナーだけがその部分を変更できます。ファイルにアクセスできる全員が閲覧できます。ファイル全体のコピーにはすべての部分へのアクセス権が必要です。",
   "office.parts.kind.base.dashboard": "ダッシュボード",
   "office.parts.kind.base.field": "フィールド",
   "office.parts.kind.base.record": "レコード",
@@ -400,8 +439,10 @@ export default {
   "office.parts.loading": "保護された部分を読み込んでいます…",
   "office.parts.named": "変更できるユーザー",
   "office.parts.namesNobody": "ユーザーの指定がないため、ファイルのオーナーのみが変更できます。",
-  "office.parts.none": "このファイルには保護された部分がありません。範囲、シート、段落、スライド、オブジェクトを選択し、そこで保護を設定してください。",
-  "office.parts.notYours": "保護を変更できるのは設定したユーザー、ファイルのオーナー、管理者だけです。[ファイル] › [保護された部分] で変更できるユーザーを確認し、アクセスをリクエストできます。",
+  "office.parts.none":
+    "このファイルには保護された部分がありません。範囲、シート、段落、スライド、オブジェクトを選択し、そこで保護を設定してください。",
+  "office.parts.notYours":
+    "保護を変更できるのは設定したユーザー、ファイルのオーナー、管理者だけです。[ファイル] › [保護された部分] で変更できるユーザーを確認し、アクセスをリクエストできます。",
   "office.parts.peopleHint": "追加するユーザーには、ファイル自体の編集権限も必要です。",
   "office.parts.protected": "保護中",
   "office.parts.reach.all": "ファイルを編集できる全員",
@@ -472,19 +513,26 @@ export default {
   "office.review.enabled": "エージェントの変更にレビューが必要",
   "office.review.excluded": "除外した変更 · {count}",
   "office.review.feedback": "修正指示",
-  "office.review.help": "有効にすると、エージェント、アプリ、サービス アカウントがこのドキュメントに加えた変更はすべて作業ツリーに入り、人がレビューして統合します。編集権限のあるユーザーは引き続きドキュメントを直接編集できます。",
+  "office.review.help":
+    "有効にすると、エージェント、アプリ、サービス アカウントがこのドキュメントに加えた変更はすべて作業ツリーに入り、人がレビューして統合します。編集権限のあるユーザーは引き続きドキュメントを直接編集できます。",
   "office.review.join": "開く",
-  "office.review.limitOrganization": "組織で作業ツリーを利用できません。管理者が管理コンソールの「機能」で有効にできます。",
-  "office.review.limitPdf": "現在利用できません。エディタは PDF ファイルを分岐できないため、エージェントの変更をレビュー用に分けて保存できません。",
-  "office.review.limitService": "このサーバーではドキュメントの作業ツリーを管理する共同編集サービスが動作していないため、エージェントの変更をレビュー用に別途保存できません。",
+  "office.review.limitOrganization":
+    "組織で作業ツリーを利用できません。管理者が管理コンソールの「機能」で有効にできます。",
+  "office.review.limitPdf":
+    "現在利用できません。エディタは PDF ファイルを分岐できないため、エージェントの変更をレビュー用に分けて保存できません。",
+  "office.review.limitService":
+    "このサーバーではドキュメントの作業ツリーを管理する共同編集サービスが動作していないため、エージェントの変更をレビュー用に別途保存できません。",
   "office.review.loading": "設定を読み込んでいます…",
-  "office.review.local": "このワークスペースにはアカウントがありません。MCP またはコマンドライン経由で接続したプログラムは、あなたとして動作し、作業ツリーを介さずドキュメントを直接変更します。",
+  "office.review.local":
+    "このワークスペースにはアカウントがありません。MCP またはコマンドライン経由で接続したプログラムは、あなたとして動作し、作業ツリーを介さずドキュメントを直接変更します。",
   "office.review.merge": "統合",
   "office.review.merged": "統合者",
   "office.review.noWorktrees": "このドキュメントにはまだエージェントが作成した作業ツリーがありません。",
   "office.review.none": "—",
-  "office.review.openHidden": "作業ツリーには統合前の変更が含まれるため、開けるのはドキュメントの編集者、レビュー担当者、作成したエージェントだけです。",
-  "office.review.ownerOnly": "変更できるのはドキュメントのオーナーまたは共有ドライブでの管理者だけです。編集権限だけでは変更できません。",
+  "office.review.openHidden":
+    "作業ツリーには統合前の変更が含まれるため、開けるのはドキュメントの編集者、レビュー担当者、作成したエージェントだけです。",
+  "office.review.ownerOnly":
+    "変更できるのはドキュメントのオーナーまたは共有ドライブでの管理者だけです。編集権限だけでは変更できません。",
   "office.review.reject": "却下",
   "office.review.rejectChangeFor": "{place} の変更を却下",
   "office.review.rejectPrompt": "この下書きを破棄しますか？保存済みのファイルは変わりません。",
@@ -492,12 +540,16 @@ export default {
   "office.review.review": "変更を確認",
   "office.review.reviewAfter": "統合後",
   "office.review.reviewBack": "一覧に戻る",
-  "office.review.reviewBehind": "エージェントの作業開始後にドキュメントが変更されました。その間のユーザーの編集にエージェントの変更を重ねた結果を表示しています。統合するまで変更は反映されません。",
+  "office.review.reviewBehind":
+    "エージェントの作業開始後にドキュメントが変更されました。その間のユーザーの編集にエージェントの変更を重ねた結果を表示しています。統合するまで変更は反映されません。",
   "office.review.reviewChanges": "統合による変更点",
-  "office.review.reviewConflict": "現在のドキュメントに変更を適用できないため、統合できる内容がありません。エージェントに修正を依頼するか、変更を破棄してください。",
+  "office.review.reviewConflict":
+    "現在のドキュメントに変更を適用できないため、統合できる内容がありません。エージェントに修正を依頼するか、変更を破棄してください。",
   "office.review.reviewDecision": "保持",
-  "office.review.reviewFits": "これらの変更はドキュメントに適用できます。エディタには統合後のプレビューが表示されます。統合するまで実際の変更はありません。",
-  "office.review.reviewHidden": "統合前の変更が含まれるため、統合結果のプレビューはドキュメントのオーナー、管理者、レビュー担当者のみが閲覧できます。",
+  "office.review.reviewFits":
+    "これらの変更はドキュメントに適用できます。エディタには統合後のプレビューが表示されます。統合するまで実際の変更はありません。",
+  "office.review.reviewHidden":
+    "統合前の変更が含まれるため、統合結果のプレビューはドキュメントのオーナー、管理者、レビュー担当者のみが閲覧できます。",
   "office.review.reviewLoading": "統合後のドキュメントを計算しています…",
   "office.review.reviewMerged": "これらの変更は統合済みです。",
   "office.review.reviewMore": "ほかにも変更があります。エディタですべて確認できます。",
@@ -505,7 +557,8 @@ export default {
   "office.review.reviewNow": "現在",
   "office.review.reviewPlace": "場所",
   "office.review.reviewResult": "統合後",
-  "office.review.reviewSame": "概要にセルや段落の変更はありません。その他の変更はバージョンを比較して確認してください。",
+  "office.review.reviewSame":
+    "概要にセルや段落の変更はありません。その他の変更はバージョンを比較して確認してください。",
   "office.review.reviewTitle": "エージェントの変更をレビュー",
   "office.review.reviewWritten": "作成者：{who}",
   "office.review.reviewed": "レビュー担当者",
@@ -527,16 +580,23 @@ export default {
   "office.review.worktrees": "このドキュメントの作業ツリー",
   "office.review.wrote": "作成者",
   "office.settings.base": "このスマートテーブルの設定",
-  "office.settings.conflict": "その間に他のユーザーが設定を変更しました。ダイアログを閉じて開き直すと新しい設定を確認できます。",
+  "office.settings.conflict":
+    "その間に他のユーザーが設定を変更しました。ダイアログを閉じて開き直すと新しい設定を確認できます。",
   "office.settings.contentLanguage": "コンテンツの言語",
-  "office.settings.contentLanguageHelp": "スペルチェック、フォント、スクリーン リーダーで使用する文章の言語です。翻訳は行われず、全員に同じ設定が適用されます。",
+  "office.settings.contentLanguageHelp":
+    "スペルチェック、フォント、スクリーン リーダーで使用する文章の言語です。翻訳は行われず、全員に同じ設定が適用されます。",
   "office.settings.dateSystem": "日付システム",
-  "office.settings.dateSystemHelp": "スプレッドシート固有の設定で、Excel ファイルでも保持されます。すべての日付がずれるため、ここでは変更できません。",
+  "office.settings.dateSystemHelp":
+    "スプレッドシート固有の設定で、Excel ファイルでも保持されます。すべての日付がずれるため、ここでは変更できません。",
   "office.settings.document": "このドキュメントの設定",
-  "office.settings.imported": "CSV ファイルを文字コード {encoding}、区切り文字 {delimiter}、小数点 {decimal}、日付の順序 {dates} でインポートしました。",
-  "office.settings.limitDirection": "現在利用できません。Univer が右から左のテキスト表示に対応するまで、エディタでは左から右に配置します。",
-  "office.settings.limitLocale": "関数名にはまだこの設定が適用されません。Univer がスプレッドシートのロケールを読み取れるようになるまでは、各自の表示言語が使われます。",
-  "office.settings.limitTimeZone": "現在利用できません。Univer がスプレッドシート固有のタイムゾーンに対応するまで、NOW() と TODAY() は計算を行うブラウザまたはサーバーのタイムゾーンを使います。元のタイムゾーンは作成時から保持されます。",
+  "office.settings.imported":
+    "CSV ファイルを文字コード {encoding}、区切り文字 {delimiter}、小数点 {decimal}、日付の順序 {dates} でインポートしました。",
+  "office.settings.limitDirection":
+    "現在利用できません。Univer が右から左のテキスト表示に対応するまで、エディタでは左から右に配置します。",
+  "office.settings.limitLocale":
+    "関数名にはまだこの設定が適用されません。Univer がスプレッドシートのロケールを読み取れるようになるまでは、各自の表示言語が使われます。",
+  "office.settings.limitTimeZone":
+    "現在利用できません。Univer がスプレッドシート固有のタイムゾーンに対応するまで、NOW() と TODAY() は計算を行うブラウザまたはサーバーのタイムゾーンを使います。元のタイムゾーンは作成時から保持されます。",
   "office.settings.loading": "設定を読み込んでいます…",
   "office.settings.locale": "言語と地域",
   "office.settings.localeHelp": "数式と日付に使用する地域です。値、数式、書式は保存時のまま維持されます。",
@@ -554,7 +614,8 @@ export default {
   "office.sourceLocationUnavailable": "参照元の場所を利用できません。",
   "office.sourceLocationUnavailable.deleted": "参照元の場所は削除されたため利用できません。",
   "office.sourceLocationUnavailable.unreadable": "参照元の場所を読み取れなくなりました。",
-  "office.sourceLocationUnavailable.versionNotRetained": "バージョンが保持されていないため、参照元の場所を利用できません。",
+  "office.sourceLocationUnavailable.versionNotRetained":
+    "バージョンが保持されていないため、参照元の場所を利用できません。",
   "office.tablePicker.label": "表を挿入",
   "office.template.base.bookings.name": "スタジオカレンダー",
   "office.template.base.bookings.subtitle": "予約、専門分野、締め切り",
@@ -885,7 +946,7 @@ export default {
   "office.template.sheet.todo.cell.3.2": "金曜日",
   "office.template.sheet.todo.cell.3.3": "いいえ",
   "office.template.sheet.todo.cell.4.0": "未完了のタスク",
-  "office.template.sheet.todo.cell.4.1": "=COUNTIF(D2:D4,\"いいえ\")",
+  "office.template.sheet.todo.cell.4.1": '=COUNTIF(D2:D4,"いいえ")',
   "office.template.sheet.todo.name": "やることリスト",
   "office.template.sheet.todo.subtitle": "タスクを追跡",
   "office.template.sheet.wallet.name": "月間支出",
@@ -1068,5 +1129,5 @@ export default {
   "office.wordCount.ok": "OK",
   "office.wordCount.pages": "ページ数",
   "office.wordCount.title": "文字カウント",
-  "office.wordCount.words": "単語数"
+  "office.wordCount.words": "単語数",
 };

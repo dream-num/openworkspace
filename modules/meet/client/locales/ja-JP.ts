@@ -4,8 +4,10 @@ export default {
   "meet.phone.inactiveReason": "管理者がこのメンバーのログインを有効にすると、内線に発信できます。",
   "meet.phone.cardExtension": "内線番号：{number}",
   "meet.phone.callExtension": "{from} から内線 {number} に発信",
-  "meet.phone.extensionUnavailable": "この内線は利用できなくなりました。プロフィールカードで番号を確認してから再度お試しください。",
-  "meet.phone.refused": "通話できませんでした。番号を確認し、発信時刻とエラーコードが表示された場合はそのコードを管理者にお知らせください。",
+  "meet.phone.extensionUnavailable":
+    "この内線は利用できなくなりました。プロフィールカードで番号を確認してから再度お試しください。",
+  "meet.phone.refused":
+    "通話できませんでした。番号を確認し、発信時刻とエラーコードが表示された場合はそのコードを管理者にお知らせください。",
   "meet.phone.hold": "保留",
   "meet.phone.resume": "保留を解除",
   "meet.phone.held": "保留中",
@@ -101,7 +103,8 @@ export default {
   "meet.guest.password": "会議のパスコード",
   "meet.guest.refused": "招待状のリンクとパスコードを確認するか、主催者にお問い合わせください。",
   "meet.guest.limited": "試行回数が多すぎます。1 分後にもう一度お試しください。",
-  "meet.guest.accountNotice": "ゲストはこのメールアドレスでログインします。会議のリンクはご自身でゲストに共有してください。",
+  "meet.guest.accountNotice":
+    "ゲストはこのメールアドレスでログインします。会議のリンクはご自身でゲストに共有してください。",
   "meet.guest.emailNotice": "専用リンクとパスコードがゲストにメールで届きます。ログインは不要です。",
   "meet.panel.effects": "背景とエフェクト",
   "meet.settings.video": "動画",
@@ -147,7 +150,8 @@ export default {
   "meet.effects.missing": "この背景を読み込めませんでした。もう一度お試しください。",
   "meet.effects.colors": "色",
   "meet.agent.awaiting": "{name} が聞き取りました。何をしますか？",
-  "meet.agent.disclosure": "通話中の他の参加者にも声が聞こえます。リスニング中はワークスペースの音声サービスがマイクの音声を文字に起こします。非公開チャットに送られるのはエージェント宛ての依頼だけです。",
+  "meet.agent.disclosure":
+    "通話中の他の参加者にも声が聞こえます。リスニング中はワークスペースの音声サービスがマイクの音声を文字に起こします。非公開チャットに送られるのはエージェント宛ての依頼だけです。",
   "meet.agent.tools": "{name} の非公開エージェントツール",
   "meet.agent.stopNow": "リスニングを停止",
   "meet.agent.start": "{name} にマイクの音声を聞かせる",
@@ -187,7 +191,8 @@ export default {
   "meet.home.product": "会議",
   "meet.home.codePlaceholder": "コードまたはリンクを入力",
   "meet.home.join": "参加",
-  "meet.home.badCode": "コードを確認してください。abc-defg-hij のような英字 10 文字か、そのコードで終わるリンクを入力します。",
+  "meet.home.badCode":
+    "コードを確認してください。abc-defg-hij のような英字 10 文字か、そのコードで終わるリンクを入力します。",
   "meet.home.new": "新規",
   "meet.home.newMeeting": "新しい会議",
   "meet.home.forLater": "後で使用する会議を作成",
@@ -207,7 +212,8 @@ export default {
   "meet.home.viewInvitation": "招待を表示",
   "meet.home.manageSchedule": "予定を管理",
   "meet.home.openCalendar": "カレンダーを開く",
-  "meet.home.callsOff": "組織が通話を無効にしています。会議の予定と共有はできます。管理者が [管理] › [アプリ] で通話を有効にするまで、会議の開始や参加はできません。",
+  "meet.home.callsOff":
+    "組織が通話を無効にしています。会議の予定と共有はできます。管理者が [管理] › [アプリ] で通話を有効にするまで、会議の開始や参加はできません。",
   "meet.home.nothingToday": "今日の会議の予定はありません",
   "meet.home.nothingTodayText": "作成した会議や招待された会議がここに表示されます。",
   "meet.home.now": "今すぐ",
@@ -242,7 +248,8 @@ export default {
   "meet.green.more": "他 {count} 名",
   "meet.recording.unavailable": "自動録画を開始できませんでした。詳しくは AI 会議メモを開いてください。",
   "meet.green.bothHint": "AI メモと文字起こしのために、この会議は映像付きで録画されます。",
-  "meet.green.recordingAccess": "既定ではメモと文字起こしは主催者だけが閲覧できます。招待された同僚は録画を再生できる場合があります。",
+  "meet.green.recordingAccess":
+    "既定ではメモと文字起こしは主催者だけが閲覧できます。招待された同僚は録画を再生できる場合があります。",
   "meet.green.legacyVideo": "以前の設定で録画されます。メモを有効にすると概要と文字起こしが追加されます。",
   "meet.green.scheduledVideo": "録画が予定されています。AI 会議メモは利用できません。",
   "meet.green.scheduledAudio": "録音が予定されています。AI 会議メモは利用できません。",
@@ -260,7 +267,8 @@ export default {
   "meet.green.microphone": "マイク",
   "meet.green.speaker": "スピーカー",
   "meet.green.systemSpeaker": "システムの既定値",
-  "meet.green.speakerWhy": "このブラウザではページからスピーカーを選択できません。システムで使用中のスピーカーから再生します。",
+  "meet.green.speakerWhy":
+    "このブラウザではページからスピーカーを選択できません。システムで使用中のスピーカーから再生します。",
   "meet.green.camera": "カメラ",
   "meet.camera.paused": "カメラは一時停止中です。",
   "meet.camera.ended": "カメラが停止しました。オフにしてからオンにして再試行してください。",
@@ -320,7 +328,8 @@ export default {
   "meet.call.you": "自分",
   "meet.call.handRaised": "挙手中",
   "meet.call.mediaUnavailable": "この通話では音声、映像、画面共有を利用できません。",
-  "meet.call.mediaUnreachable": "現在、音声と映像を利用できません。通話には参加中です。再試行するには退出して参加し直してください。",
+  "meet.call.mediaUnreachable":
+    "現在、音声と映像を利用できません。通話には参加中です。再試行するには退出して参加し直してください。",
   "meet.call.mediaConnecting": "音声と映像を設定しています…",
   "meet.call.media.reconnecting": "音声と映像を再接続しています…",
   "meet.call.personReconnecting": "再接続中…",
@@ -336,7 +345,8 @@ export default {
   "meet.devices.test": "スピーカーをテスト",
   "meet.devices.testing": "テスト音を再生中…",
   "meet.devices.testFailed": "テスト音を再生できません。音声の権限を確認するか別のスピーカーを選択してください。",
-  "meet.devices.outputFailed": "選択したスピーカーは使用できません。別のスピーカーかシステムの既定値を選択してください。",
+  "meet.devices.outputFailed":
+    "選択したスピーカーは使用できません。別のスピーカーかシステムの既定値を選択してください。",
   "meet.devices.allowAudio": "マイクの使用を許可",
   "meet.devices.allowVideo": "カメラの使用を許可",
   "meet.devices.unlock": "マイクとスピーカーを一覧表示するにはマイクの使用を許可してください。",
@@ -351,7 +361,8 @@ export default {
   "meet.call.screenOf": "{name}（プレゼンテーション）",
   "meet.call.soundBlocked": "ここで許可するまでブラウザが通話音声をブロックしています。",
   "meet.call.soundOn": "音声をオンにする",
-  "meet.call.stoppedByHost": "主催者がマイクまたはカメラをオフにしました。通話ルールで許可されていれば再度オンにできます。",
+  "meet.call.stoppedByHost":
+    "主催者がマイクまたはカメラをオフにしました。通話ルールで許可されていれば再度オンにできます。",
   "meet.call.trackUnsupported": "このブラウザはこの動画形式を表示できません",
   "meet.call.micOff": "マイクはオフです",
   "meet.call.waiting": "{count, plural, =1 {{name} が参加を希望しています} other {# 人が参加を希望しています}}",
@@ -371,7 +382,8 @@ export default {
   "meet.recording.noMicrophone": "マイク音声が録音されなかったため、文字起こしと概要はありません。",
   "meet.recording.preparingNotes": "文字起こしと概要を準備しています…",
   "meet.recording.audioActive": "再生用の音声を保存しています。",
-  "meet.recording.upgradeHint": "これまでの音声を残し、今後はカメラ映像と共有画面も同じ記録に含めます。文字起こしは映像に同期します。",
+  "meet.recording.upgradeHint":
+    "これまでの音声を残し、今後はカメラ映像と共有画面も同じ記録に含めます。文字起こしは映像に同期します。",
   "meet.recording.addVideo": "メモに映像を追加",
   "meet.recording.startNotes": "AI 会議メモを開始",
   "meet.recording.videoNotesPill": "録画中 · AI メモ",
@@ -380,12 +392,15 @@ export default {
   "meet.recording.notesTitle": "概要、文字起こし、再生",
   "meet.recording.stopNotes": "メモの作成を停止",
   "meet.recording.stopNotesTitle": "メモの作成を停止しますか？",
-  "meet.recording.stopNotesText": "録音・録画を停止します。主催者にはここまでの会議の概要、文字起こし、記録が届きます。",
+  "meet.recording.stopNotesText":
+    "録音・録画を停止します。主催者にはここまでの会議の概要、文字起こし、記録が届きます。",
   "meet.recording.notesUnavailable": "会議メモを使うには文字起こしと議事録を有効にしてください。",
   "meet.recording.title": "ビデオ通話を録画",
   "meet.recording.tracks": "録画には音声、カメラ映像、共有画面が含まれます。映像がない場合は音声だけを保存します。",
-  "meet.recording.private": "録音・録画の所有者は開始した人です。所有者が共有するまでは他の人は再生もダウンロードもできません。",
-  "meet.recording.encryption": "通話は通信中に暗号化されます。エンドツーエンド暗号化ではないため、ワークスペースで録音・録画できます。",
+  "meet.recording.private":
+    "録音・録画の所有者は開始した人です。所有者が共有するまでは他の人は再生もダウンロードもできません。",
+  "meet.recording.encryption":
+    "通話は通信中に暗号化されます。エンドツーエンド暗号化ではないため、ワークスペースで録音・録画できます。",
   "meet.recording.requestNotes": "非公開メモをリクエスト",
   "meet.recording.notesScope": "記録全体の非公開の概要と文字起こしを取得します。該当箇所を選択すると再生できます。",
   "meet.recording.notesRequested": "この記録の非公開メモをリクエストしました。",
@@ -393,7 +408,8 @@ export default {
   "meet.recording.stop": "録音・録画を停止",
   "meet.recording.saving": "録音・録画を停止し、保存しています。",
   "meet.recording.confirmTitle": "全員の準備ができているか確認してください",
-  "meet.recording.confirmText": "通話中と後から参加する全員に録音・録画中と表示されます。全員の同意を確認してください。",
+  "meet.recording.confirmText":
+    "通話中と後から参加する全員に録音・録画中と表示されます。全員の同意を確認してください。",
   "meet.recording.confirmStart": "開始",
   "meet.recording.stopTitle": "録音・録画を停止しますか？",
   "meet.recording.stopText": "記録を保存して確認します。その後、所有者が再生や共有を行えます。",
@@ -419,7 +435,8 @@ export default {
   "meet.recording.state.ready": "準備完了",
   "meet.recording.state.partial": "一部保存済み",
   "meet.recording.state.failed": "未保存",
-  "meet.recording.drive": "記録は主催者のドライブの「Meet Recordings」に保存されます。予定された会議時間内に開始した場合は組織内の招待者が再生できます。他の人には主催者からの共有が必要です。",
+  "meet.recording.drive":
+    "記録は主催者のドライブの「Meet Recordings」に保存されます。予定された会議時間内に開始した場合は組織内の招待者が再生できます。他の人には主催者からの共有が必要です。",
   "meet.minutes.edit": "要点を編集",
   "meet.minutes.editText": "要点の内容",
   "meet.minutes.save": "変更を保存",
@@ -439,7 +456,8 @@ export default {
   "meet.minutes.openTask": "タスクを開く",
   "meet.minutes.proposeTasks": "担当者に対応事項を提案",
   "meet.minutes.evidenceAccess": "会議の根拠資料を共有",
-  "meet.minutes.evidenceScope": "従業員は記録、文字起こし、議事録の全体を開けます。直接付与した閲覧権限を削除しても、他のロールやグループ、フォルダ経由のアクセス権は残ります。",
+  "meet.minutes.evidenceScope":
+    "従業員は記録、文字起こし、議事録の全体を開けます。直接付与した閲覧権限を削除しても、他のロールやグループ、フォルダ経由のアクセス権は残ります。",
   "meet.minutes.evidenceEmployee": "従業員を選択",
   "meet.minutes.shareEvidence": "{name} と共有",
   "meet.minutes.unshareEvidence": "{name} の閲覧権限を削除",
@@ -447,7 +465,8 @@ export default {
   "meet.minutes.evidenceRemoved": "{name} に直接付与した閲覧権限を削除しました。",
   "meet.minutes.tasksProposed": "対応事項を {count, number} 件処理しました。",
   "meet.transcript.playReplay": "会議の記録で再生",
-  "meet.transcript.fileUnavailable": "文字起こしドキュメントを開けません。ドライブのアクセス権を確認して再試行してください。",
+  "meet.transcript.fileUnavailable":
+    "文字起こしドキュメントを開けません。ドライブのアクセス権を確認して再試行してください。",
   "meet.transcript.citationUnavailable": "引用された文字起こしの箇所は利用できないか、変更されています。",
   "meet.transcript.passageMoved": "この文章は移動しました。",
   "meet.transcript.passageChanged": "この箇所はその後変更されました。",
@@ -455,7 +474,8 @@ export default {
   "meet.minutes.download": "Markdown をダウンロード",
   "meet.minutes.sourcePassages": "再生に移動",
   "meet.minutes.title": "議事録",
-  "meet.minutes.destination": "この議事録の下書き作成のため、文字起こしの抜粋がワークスペースのテキストモデルに送信されます。",
+  "meet.minutes.destination":
+    "この議事録の下書き作成のため、文字起こしの抜粋がワークスペースのテキストモデルに送信されます。",
   "meet.minutes.generate": "議事録を生成",
   "meet.minutes.empty": "この議事録に要点はありません。",
   "meet.minutes.uncited": "未引用の文字起こし箇所（{count}）",
@@ -463,7 +483,8 @@ export default {
   "meet.minutes.state.running": "議事録の下書きを作成中",
   "meet.minutes.state.ready": "議事録ができました",
   "meet.minutes.state.partial": "議事録の一部が未完成です。",
-  "meet.minutes.modelDenied": "プロバイダーがモデルへのアクセスを拒否しました。管理者に接続の確認か、議事録用の利用可能な予備モデルの指定を依頼してください。",
+  "meet.minutes.modelDenied":
+    "プロバイダーがモデルへのアクセスを拒否しました。管理者に接続の確認か、議事録用の利用可能な予備モデルの指定を依頼してください。",
   "meet.minutes.state.failed": "議事録を生成できません。モデルとソースの権限を確認してください。",
   "meet.minutes.state.cancelled": "議事録の生成をキャンセルしました",
   "meet.minutes.kind.topic": "トピック",
@@ -495,7 +516,8 @@ export default {
   "meet.transcript.download": "字幕をダウンロード（.vtt）",
   "meet.transcript.title": "文字起こし",
   "meet.transcript.destination": "組織の音声モデルがこの記録のマイク音声を処理します。",
-  "meet.transcript.queueFull": "自動文字起こしをキューに追加できませんでした。空きができたら再度リクエストしてください。",
+  "meet.transcript.queueFull":
+    "自動文字起こしをキューに追加できませんでした。空きができたら再度リクエストしてください。",
   "meet.transcript.generate": "文字起こしを生成",
   "meet.transcript.mark.overlap": "同時発話",
   "meet.transcript.mark.inaudible": "聞き取れない箇所",
@@ -512,15 +534,18 @@ export default {
   "meet.transcript.state.running": "記録を文字起こし中",
   "meet.transcript.state.ready": "文字起こし完了",
   "meet.transcript.state.partial": "一部のマイク音声しか文字起こしできませんでした。",
-  "meet.transcript.historicalIncomplete": "元のマイク音声がないか、記録の時間軸と一致しません。文字起こしには完全な元データを復元してください。",
-  "meet.transcript.historicalRecorder": "この古いマイク音声には専用の録音サービスが必要です。デプロイ設定で接続を確認してください。",
+  "meet.transcript.historicalIncomplete":
+    "元のマイク音声がないか、記録の時間軸と一致しません。文字起こしには完全な元データを復元してください。",
+  "meet.transcript.historicalRecorder":
+    "この古いマイク音声には専用の録音サービスが必要です。デプロイ設定で接続を確認してください。",
   "meet.transcript.state.failed": "文字起こしに失敗しました。音声モデルとソースの権限を確認してください。",
   "meet.transcript.state.cancelled": "文字起こしをキャンセルしました",
   "meet.recordingFile.back": "戻る",
   "meet.recordingFile.loading": "記録を開いています",
   "meet.recordingFile.download": "ダウンロード",
   "meet.ended.accessChanged": "この通話へのアクセス権がなくなりました",
-  "meet.people.inviteUnavailable": "通話中にユーザーを追加できません。[通話] からグループ通話を開始するか、会議リンクを共有してください。",
+  "meet.people.inviteUnavailable":
+    "通話中にユーザーを追加できません。[通話] からグループ通話を開始するか、会議リンクを共有してください。",
   "meet.people.add": "ユーザーを追加",
   "meet.people.waiting": "参加待ち",
   "meet.people.admit": "参加を許可",
@@ -611,9 +636,11 @@ export default {
   "meet.present.noNotes": "このスライドにスピーカーノートはありません。",
   "meet.present.lectureChoice": "発表と同時に AI 講義を開始",
   "meet.present.lectureNotice": "エージェントが全員にスピーカーノートを読み上げるか、各ページを音声で説明します。",
-  "meet.present.lectureAppoint": "エージェントが共同主催者として参加し、全員にスピーカーノートを読み上げるか、各ページを音声で説明します。",
+  "meet.present.lectureAppoint":
+    "エージェントが共同主催者として参加し、全員にスピーカーノートを読み上げるか、各ページを音声で説明します。",
   "meet.present.voiceChoice": "音声操作のためエージェントに会議の音声を聞かせる",
-  "meet.present.voiceHint": "会議音声が文字起こしされます。エージェントの名前に続けて「ファイルQ4 Briefを発表して」と言うとファイルを探せます。「講義を一時停止して」「講義を再開して」も使えます。主催者用設定でオフにするまで聞き取りは続きます。",
+  "meet.present.voiceHint":
+    "会議音声が文字起こしされます。エージェントの名前に続けて「ファイルQ4 Briefを発表して」と言うとファイルを探せます。「講義を一時停止して」「講義を再開して」も使えます。主催者用設定でオフにするまで聞き取りは続きます。",
   "meet.present.preparingLecture": "講義を準備しています…",
   "meet.present.startLecture": "AI 講義を開始",
   "meet.present.pauseLecture": "講義を一時停止",
@@ -652,7 +679,8 @@ export default {
   "meet.hosting.owner": "{name} · {owner} のエージェント",
   "meet.hosting.pill": "{name} が進行中",
   "meet.hosting.title": "進行役のエージェント",
-  "meet.hosting.explain": "ワークスペース エージェントが AI と明示された共同主催者として参加し、このページを閉じても会議に残ります。いつでも進行を引き継いだり、エージェントを停止したりできます。",
+  "meet.hosting.explain":
+    "ワークスペース エージェントが AI と明示された共同主催者として参加し、このページを閉じても会議に残ります。いつでも進行を引き継いだり、エージェントを停止したりできます。",
   "meet.hosting.appoint": "自分のエージェントに進行を任せる",
   "meet.hosting.hold": "引き継ぐ",
   "meet.hosting.resume": "再開",
@@ -660,14 +688,19 @@ export default {
   "meet.hosting.onlyAppointer": "再び進行を任せられるのはエージェントを指名した人だけです。",
   "meet.hosting.refusal.not_host": "エージェントを指名できるのは会議の主催者だけで、自分のエージェントに限ります。",
   "meet.hosting.refusal.not_meeting": "エージェントが進行できるのは会議の通話だけです。",
-  "meet.hosting.refusal.organization": "組織でエージェントによる会議の進行が許可されていません。管理者は管理画面で設定を変更できます。",
-  "meet.hosting.refusal.no_media": "このワークスペースにメディア サービスがないため、エージェントは通話に参加できません。管理者は［管理］›［アプリ］›［通話］で接続できます。",
+  "meet.hosting.refusal.organization":
+    "組織でエージェントによる会議の進行が許可されていません。管理者は管理画面で設定を変更できます。",
+  "meet.hosting.refusal.no_media":
+    "このワークスペースにメディア サービスがないため、エージェントは通話に参加できません。管理者は［管理］›［アプリ］›［通話］で接続できます。",
   "meet.hosting.refusal.not_installed": "この環境には通話用エージェントがインストールされていません。",
-  "meet.hosting.refusal.no_agent": "ワークスペース エージェントがまだありません。一度エージェントを開いてから指名してください。",
-  "meet.hosting.refusal.agent_paused": "エージェントは一時停止中です。［マイ エージェント］で再開してから指名してください。",
+  "meet.hosting.refusal.no_agent":
+    "ワークスペース エージェントがまだありません。一度エージェントを開いてから指名してください。",
+  "meet.hosting.refusal.agent_paused":
+    "エージェントは一時停止中です。［マイ エージェント］で再開してから指名してください。",
   "meet.hosting.refusal.another_agent": "別のエージェントがこの通話を進行しています。",
   "meet.hosting.refusal.agent": "エージェントは別のエージェントを指名できません。",
-  "meet.hosting.refusal.not_in_person": "この操作はご本人に限られます。代理で動作するアプリはエージェントの指名、進行の引き継ぎ、停止を行えません。",
+  "meet.hosting.refusal.not_in_person":
+    "この操作はご本人に限られます。代理で動作するアプリはエージェントの指名、進行の引き継ぎ、停止を行えません。",
   "meet.hosting.lobbyTitle": "エージェントに進行を任せる",
   "meet.hosting.lobbyLine": "AI と明示された共同主催者として参加します",
   "meet.hosting.lobbyAppoint": "指名",
@@ -683,7 +716,8 @@ export default {
   "meet.hosting.listeningStopped": "{name} が聞き取りを停止しました",
   "meet.hosting.hearLabel": "エージェントに会議の音声を聞かせる",
   "meet.hosting.notesLabel": "メモを取る",
-  "meet.hosting.notesHint": "リアルタイムの文字起こしをこの会議の記録として保存し、メモを取っていることを全員に通知します。",
+  "meet.hosting.notesHint":
+    "リアルタイムの文字起こしをこの会議の記録として保存し、メモを取っていることを全員に通知します。",
   "meet.hosting.skillLabel": "進行スキル",
   "meet.hosting.skillChoose": "スキルのバージョン",
   "meet.hosting.skillDefault": "組織のデフォルト",
@@ -752,18 +786,21 @@ export default {
   "meet.agenda.instructHeading": "進行役のエージェントに指示",
   "meet.agenda.instructPlaceholder": "例：あと 5 分延長して",
   "meet.agenda.send": "送信",
-  "meet.sources.intro": "公開回答には通話の全員が閲覧できる情報源のみを使います。引用を開く際にはご自身のアクセス権が適用されます。",
+  "meet.sources.intro":
+    "公開回答には通話の全員が閲覧できる情報源のみを使います。引用を開く際にはご自身のアクセス権が適用されます。",
   "meet.sources.scopeLabel": "回答を表示できる人",
   "meet.sources.scopePublic": "全員",
   "meet.sources.scopePrivate": "非公開（自分のみ）",
-  "meet.sources.privateNote": "表示されるのは自分だけで、読み上げや議事録への追加は行いません。自分と主催者の両方が閲覧できる情報のみを使います。",
+  "meet.sources.privateNote":
+    "表示されるのは自分だけで、読み上げや議事録への追加は行いません。自分と主催者の両方が閲覧できる情報のみを使います。",
   "meet.sources.ownAgent": "自分のファイルやメールについては自分のエージェントに質問してください",
   "meet.sources.askPlaceholder": "会議エージェントに質問…",
   "meet.sources.askPrivatePlaceholder": "エージェントに非公開で質問…",
   "meet.sources.askSend": "質問する",
   "meet.sources.asking": "質問中…",
   "meet.sources.agentHeld": "主催者が進行を引き継いだため、エージェントは一時停止中で現在回答できません。",
-  "meet.sources.noAgent": "まだこの通話の進行役のエージェントがいません。指名すると引用付きの回答がここに表示されます。",
+  "meet.sources.noAgent":
+    "まだこの通話の進行役のエージェントがいません。指名すると引用付きの回答がここに表示されます。",
   "meet.sources.publicHeading": "引用付きの回答",
   "meet.sources.privateHeading": "非公開の回答 · 自分のみ",
   "meet.sources.openQuestionsHeading": "議事録に残す未解決の質問",
@@ -868,7 +905,8 @@ export default {
   "meet.hosting.admitOrg": "組織のメンバーを自動承認",
   "meet.hosting.attendanceLabel": "出席状況を自動記録",
   "meet.hosting.activityTitle": "進行役のエージェントの履歴",
-  "meet.hosting.act.mutedYouReason": "{agent} があなたのマイクをミュートしました（{reason}）。いつでも自分で解除できます。",
+  "meet.hosting.act.mutedYouReason":
+    "{agent} があなたのマイクをミュートしました（{reason}）。いつでも自分で解除できます。",
   "meet.hosting.act.mutedYou": "{agent} があなたのマイクをミュートしました。いつでも自分で解除できます。",
   "meet.hosting.act.muted": "{agent} が {target} をミュートしました",
   "meet.hosting.act.restricted": "{agent} が {target} のメディアを停止しました",
@@ -883,7 +921,8 @@ export default {
   "meet.hosting.act.attendance": "{agent} が出席状況の記録設定を更新しました",
   "meet.hosting.act.generic": "{agent} が {capability} を実行しました",
   "meet.seriesMemory.title": "定例会議のメモリ",
-  "meet.seriesMemory.intro": "次回の冒頭で決定事項、未完了の対応事項、保留中の議題、進行の設定を振り返ります。個人のメモリとは別に保存されます。",
+  "meet.seriesMemory.intro":
+    "次回の冒頭で決定事項、未完了の対応事項、保留中の議題、進行の設定を振り返ります。個人のメモリとは別に保存されます。",
   "meet.seriesMemory.empty": "この定例会議にはまだ何も記憶されていません。",
   "meet.seriesMemory.categoryLabel": "カテゴリ",
   "meet.seriesMemory.category.decision": "決定",
@@ -907,7 +946,8 @@ export default {
   "meet.afterMeeting.conversation": "会話に議事録を投稿",
   "meet.afterMeeting.noConversation": "なし",
   "meet.afterMeeting.reviewBeforePost": "投稿前に議事録を確認する",
-  "meet.afterMeeting.reviewHint": "オフの場合、議事録ができ次第リンクされた会話に自動投稿します。オンの場合は承認されるまで投稿を保留します。",
+  "meet.afterMeeting.reviewHint":
+    "オフの場合、議事録ができ次第リンクされた会話に自動投稿します。オンの場合は承認されるまで投稿を保留します。",
   "meet.afterMeeting.shareAccess": "会話のメンバーのアクセス権",
   "meet.afterMeeting.shareViewer": "閲覧可",
   "meet.afterMeeting.shareEditor": "編集可",
@@ -920,7 +960,8 @@ export default {
   "meet.hosting.releaseFloor": "発言権を戻す",
   "meet.host.allowAttendingAgents": "エージェントの代理出席を許可",
   "meet.attend.lobbyTitle": "自分のエージェントを参加させる",
-  "meet.attend.lobbyLine": "エージェントが代理で参加し、指名された場合のみ、用意した近況報告を読み上げます。メモはあなただけに送ります。",
+  "meet.attend.lobbyLine":
+    "エージェントが代理で参加し、指名された場合のみ、用意した近況報告を読み上げます。メモはあなただけに送ります。",
   "meet.attend.send": "自分のエージェントを参加させる",
   "meet.attend.cancel": "代理出席を取り消す",
   "meet.attend.save": "報告を保存",
@@ -945,7 +986,8 @@ export default {
   "meet.enhance.appearance.off": "オフ",
   "meet.enhance.appearance.subtle": "控えめ",
   "meet.enhance.appearance.smooth": "なめらか",
-  "meet.assistant.intro": "発言内容、議題、閲覧できる会議ファイルをもとに、進行中の会議について質問したり、これまでの内容を確認したりできます。",
+  "meet.assistant.intro":
+    "発言内容、議題、閲覧できる会議ファイルをもとに、進行中の会議について質問したり、これまでの内容を確認したりできます。",
   "meet.assistant.quickActions": "通話中の AI アシスタント",
   "meet.assistant.mode.ask": "会議について質問",
   "meet.assistant.mode.summary": "ここまでを要約",
@@ -961,7 +1003,8 @@ export default {
   "meet.recording.quality.screen_hd": "高精細な画面共有（1080p）",
   "meet.transcript.openInDrive": "ドライブで開く：{name}",
   "meet.transcript.shareDocument": "文字起こしのドキュメントを共有",
-  "meet.transcript.saveAudience": "保存しても閲覧者は追加されません。［文字起こしのドキュメントを共有］でアクセス権を確認し、送信先を選んでください。",
+  "meet.transcript.saveAudience":
+    "保存しても閲覧者は追加されません。［文字起こしのドキュメントを共有］でアクセス権を確認し、送信先を選んでください。",
   "meet.transcript.saveToDrive": "文字起こしをドライブに保存",
   "meet.transcript.updateDrive": "ドライブの文字起こしを更新",
   "meet.people.inviteExternal": "外部ゲストを招待",
@@ -989,20 +1032,30 @@ export default {
   "meet.network.state.degraded": "制限あり",
   "meet.network.state.failed": "利用不可",
   "meet.network.code.media_ready": "音声と映像のメディア サービスを利用できます。",
-  "meet.network.code.media_not_configured": "メディア サービスが未設定です。着信と参加はできますが、音声と映像は使えません。",
+  "meet.network.code.media_not_configured":
+    "メディア サービスが未設定です。着信と参加はできますが、音声と映像は使えません。",
   "meet.network.code.media_unavailable": "組織のポリシーによりメディア サービスを利用できません。",
   "meet.network.code.direct_srflx": "このブラウザから直接 NAT 越え（STUN）に成功しました。",
-  "meet.network.code.direct_host": "ローカル ネットワーク インターフェースに接続できます。開放されたネットワークで直接通話できます。",
-  "meet.network.code.direct_none": "直接接続の ICE 候補が見つかりません。このネットワークでは TURN リレーをおすすめします。",
+  "meet.network.code.direct_host":
+    "ローカル ネットワーク インターフェースに接続できます。開放されたネットワークで直接通話できます。",
+  "meet.network.code.direct_none":
+    "直接接続の ICE 候補が見つかりません。このネットワークでは TURN リレーをおすすめします。",
   "meet.network.code.webrtc_unsupported": "このブラウザでは WebRTC を利用できません。",
-  "meet.network.code.relay_gathered_tls443": "TURN リレー候補を取得しました。厳格な企業ファイアウォール向けに TLS ポート 443 のリレーを利用できます。",
+  "meet.network.code.relay_gathered_tls443":
+    "TURN リレー候補を取得しました。厳格な企業ファイアウォール向けに TLS ポート 443 のリレーを利用できます。",
   "meet.network.code.relay_gathered": "このブラウザから TURN リレー候補を取得しました。",
-  "meet.network.code.relay_tls443_configured": "443 のみを許可するプロキシ向けに、端末別の認証情報でポート 443 の TURN over TLS を設定済みです。",
-  "meet.network.code.relay_tcp_configured": "TCP または TLS 経由の TURN を設定済みです。443 のみを許可するプロキシにはポート 443 の turns: リレーを追加してください。",
-  "meet.network.code.relay_udp_only": "TURN は UDP のみに設定されています。UDP を遮断するネットワークにはポート 443 の TCP または TLS が必要です。",
-  "meet.network.code.relay_misconfigured": "TURN アドレスは設定済みですが共有シークレットがありません。管理者は［管理］›［アプリ］›［通話］で設定してください。",
-  "meet.network.code.relay_not_configured": "TURN リレーが未設定です。開放されたネットワークでは通話できますが、UDP を遮断するネットワークでは TURN リレーが必要です。",
-  "meet.network.candidates": "{durationMs} ミリ秒でローカル {host} 件、NAT {srflx} 件、リレー {relay} 件の候補を取得しました。",
+  "meet.network.code.relay_tls443_configured":
+    "443 のみを許可するプロキシ向けに、端末別の認証情報でポート 443 の TURN over TLS を設定済みです。",
+  "meet.network.code.relay_tcp_configured":
+    "TCP または TLS 経由の TURN を設定済みです。443 のみを許可するプロキシにはポート 443 の turns: リレーを追加してください。",
+  "meet.network.code.relay_udp_only":
+    "TURN は UDP のみに設定されています。UDP を遮断するネットワークにはポート 443 の TCP または TLS が必要です。",
+  "meet.network.code.relay_misconfigured":
+    "TURN アドレスは設定済みですが共有シークレットがありません。管理者は［管理］›［アプリ］›［通話］で設定してください。",
+  "meet.network.code.relay_not_configured":
+    "TURN リレーが未設定です。開放されたネットワークでは通話できますが、UDP を遮断するネットワークでは TURN リレーが必要です。",
+  "meet.network.candidates":
+    "{durationMs} ミリ秒でローカル {host} 件、NAT {srflx} 件、リレー {relay} 件の候補を取得しました。",
   "meet.network.relayOnlyLabel": "リレーのみを使用（厳格なファイアウォール／ポート 443）",
   "meet.network.relayOnlyDisabled": "管理者が［管理］›［アプリ］›［通話］で TURN リレーを設定すると利用できます。",
   "meet.green.elsewhere": "このブラウザの別のタブで通話中です。ここから参加するにはそちらの通話から退出してください。",
@@ -1022,11 +1075,13 @@ export default {
   "meet.float.choice.always": "常に",
   "meet.settings.title": "設定",
   "meet.settings.general": "一般",
-  "meet.settings.floatingHint": "タブの切り替えやウィンドウ、画面の共有時に、通話をフローティング ウィンドウに表示します。パソコン版 Chrome で利用できます。",
+  "meet.settings.floatingHint":
+    "タブの切り替えやウィンドウ、画面の共有時に、通話をフローティング ウィンドウに表示します。パソコン版 Chrome で利用できます。",
   "meet.float.back": "タブに戻る",
   "meet.float.presenting": "{name} が発表中です",
   "meet.float.unsupported": "ピクチャー イン ピクチャーはパソコン版 Chrome で利用できます。",
-  "meet.float.refused": "ピクチャー イン ピクチャーが自動で開きませんでした。［その他のオプション］から開いてください。",
+  "meet.float.refused":
+    "ピクチャー イン ピクチャーが自動で開きませんでした。［その他のオプション］から開いてください。",
   "meet.ring.sendAgent": "{agent} に代理出席を依頼",
   "meet.ring.inCallAgentHint": "すでに通話中です。{agent} に代理出席を依頼しても通話は中断されません。",
   "meet.app.meet.description": "画面共有、字幕、録画に対応したビデオ会議を開けます。",
@@ -1036,5 +1091,5 @@ export default {
   "meet.kind.recording.title": "録画",
   "meet.afterMeeting.shareCommenter": "コメント可",
   "meet.sound.mute": "会議の通知音をミュート",
-  "meet.sound.unmute": "会議の通知音をオン"
+  "meet.sound.unmute": "会議の通知音をオン",
 };

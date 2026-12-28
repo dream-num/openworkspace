@@ -30,9 +30,15 @@ test("breakoutOpen rolls back state and closes already-started RTC calls on part
 
   let startCount = 0;
   const calls = {
-    async get() { return mainCall; },
-    async participant() { return hostParticipant; },
-    async participants() { return [hostParticipant]; },
+    async get() {
+      return mainCall;
+    },
+    async participant() {
+      return hostParticipant;
+    },
+    async participants() {
+      return [hostParticipant];
+    },
     async start(_ctx: ExecutionContext, input: { title?: string }) {
       startCount += 1;
       if (startCount === 2) throw new Error("Simulated RTC start failure on room 2");
@@ -64,10 +70,9 @@ test("breakoutOpen rolls back state and closes already-started RTC calls on part
   const before = await repository.breakout("default", "main-call");
   assert.equal(before?.state, "draft");
 
-  await assert.rejects(
-    async () => { await openCap.run({ call: "main-call", durationSeconds: 300 }, hostCtx); },
-    /Simulated RTC start failure on room 2/,
-  );
+  await assert.rejects(async () => {
+    await openCap.run({ call: "main-call", durationSeconds: 300 }, hostCtx);
+  }, /Simulated RTC start failure on room 2/);
 
   // Room 1's started RTC call must be closed cleanly, and breakout state restored to draft!
   assert.deepEqual(startedCalls, ["breakout-call-1"]);

@@ -1,18 +1,47 @@
 import type { CalendarProviderContext } from "./types.ts";
 
-export interface GoogleDate { dateTime?: string; date?: string; timeZone?: string }
-export interface GoogleGuest { email: string; displayName?: string; responseStatus?: string; self?: boolean; organizer?: boolean }
-export interface GoogleChange {
-  id: string; etag?: string; status?: string; eventType?: string; iCalUID?: string;
-  summary?: string; description?: string; location?: string;
-  start?: GoogleDate; end?: GoogleDate; recurrence?: string[];
-  recurringEventId?: string; originalStartTime?: GoogleDate;
-  organizer?: { email?: string; self?: boolean }; attendees?: GoogleGuest[];
-  hangoutLink?: string; conferenceData?: { entryPoints?: { entryPointType?: string; uri?: string }[] };
-  transparency?: string; attendeesOmitted?: boolean;
+export interface GoogleDate {
+  dateTime?: string;
+  date?: string;
+  timeZone?: string;
 }
-export interface GoogleMeeting extends GoogleChange { etag: string }
-export type GoogleChanges = { items?: GoogleChange[]; nextPageToken?: string; nextSyncToken?: string; timeZone?: string };
+export interface GoogleGuest {
+  email: string;
+  displayName?: string;
+  responseStatus?: string;
+  self?: boolean;
+  organizer?: boolean;
+}
+export interface GoogleChange {
+  id: string;
+  etag?: string;
+  status?: string;
+  eventType?: string;
+  iCalUID?: string;
+  summary?: string;
+  description?: string;
+  location?: string;
+  start?: GoogleDate;
+  end?: GoogleDate;
+  recurrence?: string[];
+  recurringEventId?: string;
+  originalStartTime?: GoogleDate;
+  organizer?: { email?: string; self?: boolean };
+  attendees?: GoogleGuest[];
+  hangoutLink?: string;
+  conferenceData?: { entryPoints?: { entryPointType?: string; uri?: string }[] };
+  transparency?: string;
+  attendeesOmitted?: boolean;
+}
+export interface GoogleMeeting extends GoogleChange {
+  etag: string;
+}
+export type GoogleChanges = {
+  items?: GoogleChange[];
+  nextPageToken?: string;
+  nextSyncToken?: string;
+  timeZone?: string;
+};
 export type GoogleMutation = Partial<GoogleMeeting>;
 
 export interface GoogleMeetingTransport {
@@ -37,15 +66,24 @@ export function googleMeetingTransport(
       let page: string | undefined;
       do {
         if (page) params.set("pageToken", page);
-        const reply: { items?: { id: string; summary?: string }[]; nextPageToken?: string } = await request(ctx, "/calendar/v3/users/me/calendarList?" + params);
-        result.push(...(reply.items ?? []).map(item => ({ id: item.id, name: item.summary || item.id })));
+        const reply: { items?: { id: string; summary?: string }[]; nextPageToken?: string } = await request(
+          ctx,
+          "/calendar/v3/users/me/calendarList?" + params,
+        );
+        result.push(...(reply.items ?? []).map((item) => ({ id: item.id, name: item.summary || item.id })));
         page = reply.nextPageToken;
       } while (page);
       return result;
     },
     changes(ctx, cursor, page) {
-      const query = new URLSearchParams({ singleEvents: "false", showDeleted: "true", maxResults: "250", eventTypes: "default",
-        fields: "nextPageToken,nextSyncToken,timeZone,items(id,etag,status,eventType,iCalUID,summary,description,location,start,end,recurrence,recurringEventId,originalStartTime,organizer(email,self),attendees(email,displayName,responseStatus,self,organizer),hangoutLink,conferenceData(entryPoints),transparency,attendeesOmitted)" });
+      const query = new URLSearchParams({
+        singleEvents: "false",
+        showDeleted: "true",
+        maxResults: "250",
+        eventTypes: "default",
+        fields:
+          "nextPageToken,nextSyncToken,timeZone,items(id,etag,status,eventType,iCalUID,summary,description,location,start,end,recurrence,recurringEventId,originalStartTime,organizer(email,self),attendees(email,displayName,responseStatus,self,organizer),hangoutLink,conferenceData(entryPoints),transparency,attendeesOmitted)",
+      });
       if (cursor) query.set("syncToken", cursor);
       if (page) query.set("pageToken", page);
       return request(ctx, path(ctx) + "?" + query);
@@ -55,12 +93,19 @@ export function googleMeetingTransport(
       const query = new URLSearchParams({ originalStart, showDeleted: "true" });
       return request(ctx, eventPath(ctx, id) + "/instances?" + query);
     },
-    create: (ctx, event) => request(ctx, path(ctx) + "?sendUpdates=all", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(event),
-    }),
-    patch: (ctx, id, etag, fields) => request(ctx, eventPath(ctx, id) + "?sendUpdates=all", {
-      method: "PATCH", headers: { "content-type": "application/json", "if-match": etag }, body: JSON.stringify(fields),
-    }),
-    cancel: (ctx, id, etag) => request(ctx, eventPath(ctx, id) + "?sendUpdates=all", { method: "DELETE", headers: { "if-match": etag } }),
+    create: (ctx, event) =>
+      request(ctx, path(ctx) + "?sendUpdates=all", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(event),
+      }),
+    patch: (ctx, id, etag, fields) =>
+      request(ctx, eventPath(ctx, id) + "?sendUpdates=all", {
+        method: "PATCH",
+        headers: { "content-type": "application/json", "if-match": etag },
+        body: JSON.stringify(fields),
+      }),
+    cancel: (ctx, id, etag) =>
+      request(ctx, eventPath(ctx, id) + "?sendUpdates=all", { method: "DELETE", headers: { "if-match": etag } }),
   };
 }

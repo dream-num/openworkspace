@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { STATUS_CODES, type IncomingMessage } from "node:http";
+import { STATUS_CODES } from "node:http";
+import type { IncomingMessage } from "node:http";
 import type { Socket } from "node:net";
 import type { Duplex } from "node:stream";
 
@@ -15,11 +16,24 @@ import type { Duplex } from "node:stream";
 const GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 /** How long the closing handshake may take before the connection is cut. */
 const CLOSING_MS = 5_000;
-const TEXT = 0x1, BINARY = 0x2, CONTINUATION = 0x0, CLOSE = 0x8, PING = 0x9, PONG = 0xa;
+const TEXT = 0x1,
+  BINARY = 0x2,
+  CONTINUATION = 0x0,
+  CLOSE = 0x8,
+  PING = 0x9,
+  PONG = 0xa;
 
 /** The close codes this side sends (RFC 6455, section 7.4.1). */
 export const closeCodes = {
-  normal: 1000, goingAway: 1001, protocolError: 1002, unsupportedData: 1003, invalidData: 1007, policy: 1008, tooBig: 1009, internal: 1011, tryAgainLater: 1013,
+  normal: 1000,
+  goingAway: 1001,
+  protocolError: 1002,
+  unsupportedData: 1003,
+  invalidData: 1007,
+  policy: 1008,
+  tooBig: 1009,
+  internal: 1011,
+  tryAgainLater: 1013,
 } as const;
 
 export interface WebSocketOptions {
@@ -35,7 +49,12 @@ export interface WebSocketOptions {
  * One accepted connection. `message` carries each text message, `binary` each binary one where the endpoint accepts
  * them; `close` comes once, with the code and the reason.
  */
-export class WebSocketConnection extends EventEmitter<{ message: [text: string]; binary: [data: Buffer]; pong: []; close: [code: number, reason: string] }> {
+export class WebSocketConnection extends EventEmitter<{
+  message: [text: string];
+  binary: [data: Buffer];
+  pong: [];
+  close: [code: number, reason: string];
+}> {
   /** The subprotocol agreed on, or "" when none was. */
   readonly protocol: string;
   #socket: Duplex;
@@ -50,15 +69,22 @@ export class WebSocketConnection extends EventEmitter<{ message: [text: string];
   }
 
   /** Whether messages can still be sent. */
-  get open() { return this.#state === "open"; }
+  get open() {
+    return this.#state === "open";
+  }
   /** Bytes written and not sent yet: what a reader that does not keep up lets pile up. */
-  get buffered() { return this.#socket.writableLength; }
+  get buffered() {
+    return this.#socket.writableLength;
+  }
 
   /** Keep the original frames separate while allowing a single vectored write. */
   batch(write: () => void) {
     this.#socket.cork();
-    try { write(); }
-    finally { this.#socket.uncork(); }
+    try {
+      write();
+    } finally {
+      this.#socket.uncork();
+    }
   }
 
   writable(timeout: number): Promise<void> | undefined {
@@ -70,8 +96,14 @@ export class WebSocketConnection extends EventEmitter<{ message: [text: string];
         socket.off("drain", ready);
         socket.off("close", stopped);
       };
-      const ready = () => { clear(); resolve(); };
-      const stopped = () => { clear(); reject(new Error("The socket did not drain.")); };
+      const ready = () => {
+        clear();
+        resolve();
+      };
+      const stopped = () => {
+        clear();
+        reject(new Error("The socket did not drain."));
+      };
       const timer = setTimeout(stopped, timeout);
       timer.unref();
       socket.once("drain", ready);
@@ -167,7 +199,8 @@ export class WebSocketConnection extends EventEmitter<{ message: [text: string];
 const broadcasts = new WeakMap<object, { text: string; bytes: Buffer }>();
 
 /** The codes an endpoint may put in a close frame (RFC 6455, section 7.4). */
-const sendable = (code: number) => (code >= 1000 && code <= 1014 && ![1004, 1005, 1006].includes(code)) || (code >= 3000 && code <= 4999);
+const sendable = (code: number) =>
+  (code >= 1000 && code <= 1014 && ![1004, 1005, 1006].includes(code)) || (code >= 3000 && code <= 4999);
 
 /** A frame as the server sends it: whole, and not masked. */
 function frame(opcode: number, payload: Buffer) {
@@ -175,18 +208,37 @@ function frame(opcode: number, payload: Buffer) {
   const head = Buffer.alloc(length < 126 ? 2 : length < 65_536 ? 4 : 10);
   head[0] = 0x80 | opcode;
   if (length < 126) head[1] = length;
-  else if (length < 65_536) { head[1] = 126; head.writeUInt16BE(length, 2); }
-  else { head[1] = 127; head.writeBigUInt64BE(BigInt(length), 2); }
+  else if (length < 65_536) {
+    head[1] = 126;
+    head.writeUInt16BE(length, 2);
+  } else {
+    head[1] = 127;
+    head.writeBigUInt64BE(BigInt(length), 2);
+  }
   return Buffer.concat([head, payload]);
 }
 
 const strict = new TextDecoder("utf-8", { fatal: true });
-const isWhole = (bytes: Uint8Array) => { try { strict.decode(bytes); return true; } catch { return false; } };
+const isWhole = (bytes: Uint8Array) => {
+  try {
+    strict.decode(bytes);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 /** Answers a handshake that cannot be accepted, and ends the connection. */
 function refuse(socket: Duplex, status: number, text: string, headers: Record<string, string> = {}) {
   const body = Buffer.from(text, "utf8");
-  const lines = Object.entries({ Connection: "close", "Content-Type": "text/plain; charset=utf-8", "Content-Length": String(body.length), ...headers }).map(([name, value]) => `${name}: ${value}\r\n`).join("");
+  const lines = Object.entries({
+    Connection: "close",
+    "Content-Type": "text/plain; charset=utf-8",
+    "Content-Length": String(body.length),
+    ...headers,
+  })
+    .map(([name, value]) => `${name}: ${value}\r\n`)
+    .join("");
   socket.end(Buffer.concat([Buffer.from(`HTTP/1.1 ${status} ${STATUS_CODES[status]}\r\n${lines}\r\n`), body]));
   return undefined;
 }
@@ -196,20 +248,41 @@ function refuse(socket: Duplex, status: number, text: string, headers: Record<st
  * its head. Answers `undefined` when the request was not a WebSocket handshake this side accepts, having said why
  * and ended the connection.
  */
-export function acceptWebSocket(request: IncomingMessage, socket: Duplex, head: Buffer, options: WebSocketOptions = {}): WebSocketConnection | undefined {
+export function acceptWebSocket(
+  request: IncomingMessage,
+  socket: Duplex,
+  head: Buffer,
+  options: WebSocketOptions = {},
+): WebSocketConnection | undefined {
   const maxMessage = options.maxMessageBytes ?? 64 * 1024;
   if (request.method !== "GET") return refuse(socket, 405, "A WebSocket is opened with GET.", { Allow: "GET" });
   const key = request.headers["sec-websocket-key"];
-  const connection = String(request.headers.connection ?? "").toLowerCase().split(",").map((part) => part.trim());
-  if (String(request.headers.upgrade ?? "").toLowerCase() !== "websocket" || !connection.includes("upgrade") || typeof key !== "string" || Buffer.from(key, "base64").length !== 16) {
+  const connection = String(request.headers.connection ?? "")
+    .toLowerCase()
+    .split(",")
+    .map((part) => part.trim());
+  if (
+    String(request.headers.upgrade ?? "").toLowerCase() !== "websocket" ||
+    !connection.includes("upgrade") ||
+    typeof key !== "string" ||
+    Buffer.from(key, "base64").length !== 16
+  ) {
     return refuse(socket, 400, "This address speaks WebSocket only.");
   }
-  if (request.headers["sec-websocket-version"] !== "13") return refuse(socket, 426, "This server speaks WebSocket version 13.", { "Sec-WebSocket-Version": "13" });
-  const offered = String(request.headers["sec-websocket-protocol"] ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
+  if (request.headers["sec-websocket-version"] !== "13")
+    return refuse(socket, 426, "This server speaks WebSocket version 13.", { "Sec-WebSocket-Version": "13" });
+  const offered = String(request.headers["sec-websocket-protocol"] ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
   const protocol = options.protocols?.find((entry) => offered.includes(entry)) ?? "";
 
-  const accept = createHash("sha1").update(key + GUID).digest("base64");
-  socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n${protocol ? `Sec-WebSocket-Protocol: ${protocol}\r\n` : ""}\r\n`);
+  const accept = createHash("sha1")
+    .update(key + GUID)
+    .digest("base64");
+  socket.write(
+    `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n${protocol ? `Sec-WebSocket-Protocol: ${protocol}\r\n` : ""}\r\n`,
+  );
   // Messages are small and go at once; a quiet connection is the pings' business, not a timeout's.
   const tcp = socket as Partial<Socket>;
   tcp.setNoDelay?.(true);
@@ -222,7 +295,10 @@ export function acceptWebSocket(request: IncomingMessage, socket: Duplex, head: 
   let partsLength = 0;
   let partsBinary = false;
   let failed = false;
-  const fail = (code: number, reason: string) => { failed = true; websocket.fail(code, reason); };
+  const fail = (code: number, reason: string) => {
+    failed = true;
+    websocket.fail(code, reason);
+  };
 
   function read(chunk: Buffer) {
     if (failed) return;
@@ -246,8 +322,10 @@ export function acceptWebSocket(request: IncomingMessage, socket: Duplex, head: 
         at = 10;
       }
       const control = opcode >= 0x8;
-      if (control && (!fin || length > 125)) return fail(closeCodes.protocolError, "A control frame is whole and short.");
-      if (!control && partsLength + length > maxMessage) return fail(closeCodes.tooBig, `A message holds at most ${maxMessage} bytes.`);
+      if (control && (!fin || length > 125))
+        return fail(closeCodes.protocolError, "A control frame is whole and short.");
+      if (!control && partsLength + length > maxMessage)
+        return fail(closeCodes.tooBig, `A message holds at most ${maxMessage} bytes.`);
       if (pending.length < at + 4 + length) return;
       const mask = pending.subarray(at, at + 4);
       const payload = Buffer.from(pending.subarray(at + 4, at + 4 + length));
@@ -256,20 +334,26 @@ export function acceptWebSocket(request: IncomingMessage, socket: Duplex, head: 
 
       if (opcode === BINARY && !options.binary) return fail(closeCodes.unsupportedData, "This channel speaks text.");
       if (opcode === TEXT || opcode === BINARY || opcode === CONTINUATION) {
-        if (opcode !== CONTINUATION && parts) return fail(closeCodes.protocolError, "A message began before the last one ended.");
-        if (opcode === CONTINUATION && !parts) return fail(closeCodes.protocolError, "A continuation came without a message to continue.");
+        if (opcode !== CONTINUATION && parts)
+          return fail(closeCodes.protocolError, "A message began before the last one ended.");
+        if (opcode === CONTINUATION && !parts)
+          return fail(closeCodes.protocolError, "A continuation came without a message to continue.");
         if (opcode !== CONTINUATION) partsBinary = opcode === BINARY;
-        parts = [...parts ?? [], payload];
+        parts = [...(parts ?? []), payload];
         partsLength += length;
         if (!fin) continue;
         const message = parts.length === 1 ? parts[0] : Buffer.concat(parts);
         parts = undefined;
         partsLength = 0;
-        if (partsBinary) { websocket.received(BINARY, message); continue; }
+        if (partsBinary) {
+          websocket.received(BINARY, message);
+          continue;
+        }
         if (!isWhole(message)) return fail(closeCodes.invalidData, "A text message is UTF-8.");
         websocket.received(TEXT, message);
       } else if (opcode === CLOSE || opcode === PING || opcode === PONG) {
-        if (opcode === CLOSE && (length === 1 || (length > 2 && !isWhole(payload.subarray(2))))) return fail(closeCodes.protocolError, "A close frame holds a code and a reason in UTF-8.");
+        if (opcode === CLOSE && (length === 1 || (length > 2 && !isWhole(payload.subarray(2)))))
+          return fail(closeCodes.protocolError, "A close frame holds a code and a reason in UTF-8.");
         websocket.received(opcode, payload);
       } else {
         return fail(closeCodes.protocolError, `There is no frame of kind ${opcode}.`);

@@ -13,7 +13,8 @@ import type { UploadPassages } from "@open-workspace/server-core/knowledge";
 import type { Memberships, Person } from "@open-workspace/server-core/memberships";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { ResourceLinkModuleResolver, ResourceLinkResolveItem } from "@open-workspace/server-core/resource-links";
-import { driveIdOf, type FilesAccess } from "./access.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
 import type { FilesRepository, OwnedFile } from "./repository.ts";
 
 /*
@@ -27,13 +28,7 @@ import type { FilesRepository, OwnedFile } from "./repository.ts";
 
 export const driveResourceLinks: ResourceLinkDeclaration = {
   module: "drive",
-  patterns: [
-    "/d/:file",
-    "#/file/:file",
-    "#/open/:file",
-    "#/drive/folder/:folder",
-    "#/folder/:folder",
-  ],
+  patterns: ["/d/:file", "#/file/:file", "#/open/:file", "#/drive/folder/:folder", "#/folder/:folder"],
   types: ["drive.file", "drive.folder"],
   patternTypes: {
     "/d/:file": "drive.file",
@@ -145,16 +140,26 @@ export function driveResourceLinkResolver(options: DriveResourceLinkResolverOpti
       const fileIds = [...accessibleIds];
       const [marks, shielded, labels, editors, modelReady] = fileIds.length
         ? await Promise.all([
-          repository.marks(context.workspace, context.actor.id, fileIds).catch((): Record<string, { openedAt?: number }> => ({})),
-          access.protectedIds(context.workspace, catalog),
-          repository.fileLabelRules(context.workspace, fileIds),
-          editorIds(repository, context.workspace, fileIds),
-          canSummarize(models, context),
-        ])
-        : [{} as Record<string, { openedAt?: number }>, new Set<string>(), [], new Map<string, string>(), false] as const;
+            repository
+              .marks(context.workspace, context.actor.id, fileIds)
+              .catch((): Record<string, { openedAt?: number }> => ({})),
+            access.protectedIds(context.workspace, catalog),
+            repository.fileLabelRules(context.workspace, fileIds),
+            editorIds(repository, context.workspace, fileIds),
+            canSummarize(models, context),
+          ])
+        : ([
+            {} as Record<string, { openedAt?: number }>,
+            new Set<string>(),
+            [],
+            new Map<string, string>(),
+            false,
+          ] as const);
 
-      const recognizes = modelReady && accessibleFiles.some(file => ocrImageType(file.mediaType))
-        ? await options.uploadReader?.ocrPolicy?.(context.workspace).catch(() => undefined) : undefined;
+      const recognizes =
+        modelReady && accessibleFiles.some((file) => ocrImageType(file.mediaType))
+          ? await options.uploadReader?.ocrPolicy?.(context.workspace).catch(() => undefined)
+          : undefined;
       const labelInfo = new Set<string>();
       for (const { fileId, rules } of labels) {
         if (rules?.noDownload || (rules as { noPreview?: boolean } | undefined)?.noPreview) labelInfo.add(fileId);
@@ -168,9 +173,10 @@ export function driveResourceLinkResolver(options: DriveResourceLinkResolverOpti
         const editor = editors.get(file.id);
         if (editor) personIds.add(editor);
       }
-      const peopleList: Person[] = personIds.size && memberships
-        ? await memberships.people(context.workspace, [...personIds]).catch(() => [])
-        : [];
+      const peopleList: Person[] =
+        personIds.size && memberships
+          ? await memberships.people(context.workspace, [...personIds]).catch(() => [])
+          : [];
       const peopleById = new Map(peopleList.map((person) => [person.id, person]));
 
       // Same-workspace restricted cards offer access requests only when Drive's request workflow is enabled,
@@ -196,28 +202,32 @@ export function driveResourceLinkResolver(options: DriveResourceLinkResolverOpti
         const ownerPerson = !driveId ? peopleById.get(file.owner) : undefined;
         const owner = driveId
           ? {
-            id: driveId,
-            name: driveVisible ? (byId.get(driveId)?.name ?? "") : "",
-            isCaller: false,
-          }
+              id: driveId,
+              name: driveVisible ? (byId.get(driveId)?.name ?? "") : "",
+              isCaller: false,
+            }
           : {
-            id: file.owner,
-            name: ownerPerson?.name || file.ownerName || (file.owner === context.actor.id ? context.actor.name : file.owner),
-            ...(ownerPerson?.picture ? { avatar: ownerPerson.picture } : {}),
-            isCaller: file.owner === context.actor.id,
-          };
+              id: file.owner,
+              name:
+                ownerPerson?.name ||
+                file.ownerName ||
+                (file.owner === context.actor.id ? context.actor.name : file.owner),
+              ...(ownerPerson?.picture ? { avatar: ownerPerson.picture } : {}),
+              isCaller: file.owner === context.actor.id,
+            };
 
         const editor = editors.get(file.id);
         const editorPerson = editor ? peopleById.get(editor) : undefined;
         const lastEditorName = editor
-          ? (editorPerson?.name
-            || (editor === context.actor.id ? context.actor.name : undefined)
-            || (!memberships ? editor : undefined))
+          ? editorPerson?.name ||
+            (editor === context.actor.id ? context.actor.name : undefined) ||
+            (!memberships ? editor : undefined)
           : undefined;
         const rawOpenedAt = marks[file.id]?.openedAt;
-        const openedAt = typeof rawOpenedAt === "number" && Number.isFinite(rawOpenedAt) && rawOpenedAt >= 0
-          ? Math.trunc(rawOpenedAt)
-          : undefined;
+        const openedAt =
+          typeof rawOpenedAt === "number" && Number.isFinite(rawOpenedAt) && rawOpenedAt >= 0
+            ? Math.trunc(rawOpenedAt)
+            : undefined;
         const savedAt = Math.max(0, Math.trunc(file.savedAt ?? file.modifiedAt ?? file.createdAt));
 
         const isProtected = shielded.has(file.id) || Boolean(file.protected);
@@ -225,9 +235,14 @@ export function driveResourceLinkResolver(options: DriveResourceLinkResolverOpti
         const cover = !isProtected && !previewForbidden ? coverFor(file) : undefined;
         const reader = attachmentReadCapability(file);
         const imageType = ocrImageType(file.mediaType);
-        const summarize = Boolean(modelReady && !isProtected && !previewForbidden && reader &&
+        const summarize = Boolean(
+          modelReady &&
+          !isProtected &&
+          !previewForbidden &&
+          reader &&
           (file.kind !== "upload" || granted.capabilities.canDownload) &&
-          (reader !== "drive.image.read" || imageType && recognizes?.(imageType, file.size ?? 0)));
+          (reader !== "drive.image.read" || (imageType && recognizes?.(imageType, file.size ?? 0))),
+        );
 
         return {
           ...base,

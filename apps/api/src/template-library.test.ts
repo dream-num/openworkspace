@@ -1,18 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import fastify from "fastify";
 import { localBlobStores } from "@open-workspace/connector-storage";
 import { portableSnapshot } from "@open-workspace/core/files";
 import { organizationStyleTemplates } from "@open-workspace/office-server/repository";
+import fastify from "fastify";
 import { accountsServer } from "./testing.ts";
 
 const options = {
   WORKSPACE_MODULES: "organization,admin,authorization,files,drive,exchange,office,sites",
-  WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50",
+  WORKSPACE_WORKER: "embedded",
+  WORKSPACE_WORKER_INTERVAL: "50",
 };
 
-test("a delegated template administrator cannot reach sibling templates or widen the audience", async t => {
+test("a delegated template administrator cannot reach sibling templates or widen the audience", async (t) => {
   const { capability, person, organization, database, mcp } = await accountsServer(t, options);
   await organization("other", "Other");
   const owner = await person("owner", "owner");
@@ -27,27 +28,43 @@ test("a delegated template administrator cannot reach sibling templates or widen
 
   const engineering = await ok("organization.department.create", { name: "Engineering", code: "ENG" });
   const finance = await ok("organization.department.create", { name: "Finance", code: "FIN" });
-  const move = (primaryDepartmentId: string) => ok("organization.member.departments.set", { userId: "reader", primaryDepartmentId });
+  const move = (primaryDepartmentId: string) =>
+    ok("organization.member.departments.set", { userId: "reader", primaryDepartmentId });
   await move(engineering.id);
   const role = await ok("admin.role.create", {
-    name: "Local templates", description: "Manage one library", privileges: ["office.library.manage"],
+    name: "Local templates",
+    description: "Manage one library",
+    privileges: ["office.library.manage"],
   });
   const grant = await ok("admin.role.assignment.assign", {
-    roleId: role.id, principalKind: "user", principalId: "manager", scopeKind: "department",
+    roleId: role.id,
+    principalKind: "user",
+    principalId: "manager",
+    scopeKind: "department",
     scopes: [{ departmentId: engineering.id, includeDescendants: false }],
   });
   const settings = await ok("office.template.type.list", {}, manager);
   assert.equal(settings.organization, false);
   assert.equal(settings.deployment, false);
-  assert.deepEqual(settings.departments.map((item: { id: string }) => item.id), [engineering.id]);
+  assert.deepEqual(
+    settings.departments.map((item: { id: string }) => item.id),
+    [engineering.id],
+  );
   const starter = { kind: "doc", scope: "department", departmentId: engineering.id, id: "annualreport", hidden: true };
   const visibility = "office.template.builtin.visibility";
   const hidden = "office.template.builtin.hidden";
   assert.equal((await capability(visibility, { ...starter, departmentId: finance.id }, manager)).status, 403);
-  assert.equal((await capability(visibility, { ...starter, scope: "organization", departmentId: undefined }, manager)).status, 403);
+  assert.equal(
+    (await capability(visibility, { ...starter, scope: "organization", departmentId: undefined }, manager)).status,
+    403,
+  );
   await ok(visibility, starter, manager);
   assert.deepEqual(await ok(hidden, {}, reader), [{ id: "annualreport", kind: "doc" }]);
-  const hiddenTool = await mcp("tools/call", { name: "office_template_builtin_hidden", arguments: { kind: "doc" } }, reader);
+  const hiddenTool = await mcp(
+    "tools/call",
+    { name: "office_template_builtin_hidden", arguments: { kind: "doc" } },
+    reader,
+  );
   assert.match(JSON.stringify(hiddenTool.body.result), /annualreport/);
   assert.deepEqual(await ok(hidden, { managedOnly: true }, reader), []);
   assert.deepEqual(await ok(hidden, {}, outside), []);
@@ -58,25 +75,64 @@ test("a delegated template administrator cannot reach sibling templates or widen
   assert.deepEqual(await ok(hidden, {}, reader), []);
   const brief = { name: "Briefs", scope: "department", kind: "doc" };
   const gallery = "office.template.builtin.gallery";
-  const group = await ok("office.template.type.create", {
-    ...brief, name: "Team reports", departmentId: engineering.id, starterIds: [starter.id],
-  }, manager);
+  const group = await ok(
+    "office.template.type.create",
+    {
+      ...brief,
+      name: "Team reports",
+      departmentId: engineering.id,
+      starterIds: [starter.id],
+    },
+    manager,
+  );
   const reports = () => ok(gallery, { kind: "doc" }, reader);
-  assert.equal((await capability("office.template.type.create", {
-    ...brief, name: "Duplicate", departmentId: engineering.id, starterIds: [starter.id],
-  }, manager)).status, 409);
-  const empty = await ok("office.template.type.create", { ...brief, name: "Waiting", departmentId: engineering.id }, manager);
-  assert.equal((await capability("office.template.type.update", {
-    id: empty.id, expectedVersion: 1, starterIds: [starter.id],
-  }, manager)).status, 409);
-  assert.deepEqual((await reports()).categories.map((row: { id: string }) => row.id), [group.id]);
+  assert.equal(
+    (
+      await capability(
+        "office.template.type.create",
+        {
+          ...brief,
+          name: "Duplicate",
+          departmentId: engineering.id,
+          starterIds: [starter.id],
+        },
+        manager,
+      )
+    ).status,
+    409,
+  );
+  const empty = await ok(
+    "office.template.type.create",
+    { ...brief, name: "Waiting", departmentId: engineering.id },
+    manager,
+  );
+  assert.equal(
+    (
+      await capability(
+        "office.template.type.update",
+        {
+          id: empty.id,
+          expectedVersion: 1,
+          starterIds: [starter.id],
+        },
+        manager,
+      )
+    ).status,
+    409,
+  );
+  assert.deepEqual(
+    (await reports()).categories.map((row: { id: string }) => row.id),
+    [group.id],
+  );
   assert.deepEqual((await ok(gallery, { kind: "sheet" }, reader)).categories, []);
   assert.deepEqual((await ok(gallery, { kind: "doc" }, outside)).categories, []);
   const tool = await mcp("tools/call", { name: "office_template_builtin_gallery", arguments: { kind: "doc" } }, reader);
   assert.match(JSON.stringify(tool.body.result), /Team reports/);
   await ok(visibility, starter, manager);
   assert.deepEqual(await reports(), { hidden: [starter.id], categories: [] });
-  assert.ok((await ok("office.template.type.list", {}, manager)).types.some((type: { id: string }) => type.id === group.id));
+  assert.ok(
+    (await ok("office.template.type.list", {}, manager)).types.some((type: { id: string }) => type.id === group.id),
+  );
   await move(finance.id);
   assert.deepEqual(await reports(), { hidden: [], categories: [] });
   await move(engineering.id);
@@ -89,14 +145,26 @@ test("a delegated template administrator cannot reach sibling templates or widen
   for (const scope of ["organization", "deployment"]) {
     assert.equal((await capability("office.template.type.create", { ...brief, scope }, manager)).status, 403);
   }
-  assert.equal((await capability("office.template.type.create", { ...brief, departmentId: finance.id }, manager)).status, 403);
-  assert.equal((await capability("office.template.org.publish", { title: "Bypass", kind: "doc" }, manager)).status, 403);
-  assert.equal((await capability("office.template.org.publish", { title: "Bypass", typeId: sibling.id }, manager)).status, 404);
+  assert.equal(
+    (await capability("office.template.type.create", { ...brief, departmentId: finance.id }, manager)).status,
+    403,
+  );
+  assert.equal(
+    (await capability("office.template.org.publish", { title: "Bypass", kind: "doc" }, manager)).status,
+    403,
+  );
+  assert.equal(
+    (await capability("office.template.org.publish", { title: "Bypass", typeId: sibling.id }, manager)).status,
+    404,
+  );
   const title = "Quarterly brief";
   await ok("office.template.org.publish", { title, typeId: sibling.id, text: "Finance only" });
   const entry = await ok("office.template.org.publish", { title, typeId: team.id, text: "Engineering only" }, manager);
   const list = (as: typeof owner) => ok("office.template.org.list", { kind: "doc" }, as);
-  assert.deepEqual((await list(reader)).map((row: { id: string }) => row.id), [entry.id]);
+  assert.deepEqual(
+    (await list(reader)).map((row: { id: string }) => row.id),
+    [entry.id],
+  );
   assert.deepEqual(await list(outside), []);
   assert.deepEqual(await organizationStyleTemplates(database.office, "default"), []);
   const cover = (as: typeof owner, managedOnly = false) =>
@@ -108,8 +176,16 @@ test("a delegated template administrator cannot reach sibling templates or widen
   assert.equal((await use(outside)).status, 404);
   const made = await use(reader);
   assert.equal(made.status, 200, JSON.stringify(made.body));
-  assert.equal((await capability("office.template.type.update", { id: team.id, name: "Fake", expectedVersion: 2 }, manager)).status, 409);
-  await ok("office.template.type.update", { id: team.id, expectedVersion: 1, name: "New briefs", position: 3 }, manager);
+  assert.equal(
+    (await capability("office.template.type.update", { id: team.id, name: "Fake", expectedVersion: 2 }, manager))
+      .status,
+    409,
+  );
+  await ok(
+    "office.template.type.update",
+    { id: team.id, expectedVersion: 1, name: "New briefs", position: 3 },
+    manager,
+  );
   assert.equal((await list(reader))[0].category, "New briefs");
   await ok("office.template.type.update", { id: team.id, expectedVersion: 2, archived: true }, manager);
   assert.equal((await use(reader)).status, 404);
@@ -122,14 +198,21 @@ test("a delegated template administrator cannot reach sibling templates or widen
   assert.equal((await cover(reader)).status, 404);
   assert.equal((await use(reader)).status, 404);
   assert.equal((await list(reader))[0].typeId, sibling.id);
-  assert.equal((await capability("office.template.org.delete", { id: entry.id, expectedVersion: 2 }, manager)).status, 409);
+  assert.equal(
+    (await capability("office.template.org.delete", { id: entry.id, expectedVersion: 2 }, manager)).status,
+    409,
+  );
   await ok("admin.role.assignment.revoke", { id: grant.id }, owner);
-  assert.equal((await capability("office.template.org.update", { id: entry.id, expectedVersion: 1, title: "Forbidden" }, manager)).status, 403);
+  assert.equal(
+    (await capability("office.template.org.update", { id: entry.id, expectedVersion: 1, title: "Forbidden" }, manager))
+      .status,
+    403,
+  );
   assert.equal((await ok("office.template.org.delete", { id: entry.id, expectedVersion: 1 })).deleted, true);
   assert.match(JSON.stringify(await ok("office.doc.read", { id: made.body.id }, reader)), /Engineering only/);
 });
 
-test("edited defaults follow explicit moves and retain their identity through retirement and renaming", async t => {
+test("edited defaults follow explicit moves and retain their identity through retirement and renaming", async (t) => {
   const { capability, person } = await accountsServer(t, options);
   const owner = await person("owner", "owner");
   const reader = await person("reader", "member");
@@ -145,10 +228,18 @@ test("edited defaults follow explicit moves and retain their identity through re
   assert.equal(base.defaultCategory, "finance");
   assert.equal((await capability(create, { ...input, defaultCategory: "unknown" }, owner)).status, 400);
   assert.equal((await capability(create, { ...input, defaultCategory: "constructor" }, owner)).status, 400);
-  assert.equal((await capability("office.template.org.publish", { title: "Upload", typeId: base.id, rows: [["Value"]] }, owner)).status, 400);
+  assert.equal(
+    (await capability("office.template.org.publish", { title: "Upload", typeId: base.id, rows: [["Value"]] }, owner))
+      .status,
+    400,
+  );
   assert.deepEqual((await gallery()).categories[0].starterIds, finance);
   assert.equal((await capability(create, { ...input, name: "Duplicate" }, owner)).status, 409);
-  const { body: custom } = await capability(create, { kind, scope: input.scope, name: "Cash", starterIds: ["cashflow"] }, owner);
+  const { body: custom } = await capability(
+    create,
+    { kind, scope: input.scope, name: "Cash", starterIds: ["cashflow"] },
+    owner,
+  );
   const groups = (await gallery()).categories;
   assert.deepEqual(groups[0].starterIds, finance.slice(1));
   assert.deepEqual(groups[1].starterIds, ["cashflow"]);
@@ -156,21 +247,34 @@ test("edited defaults follow explicit moves and retain their identity through re
   assert.deepEqual((await gallery()).hidden, finance.slice(1));
   assert.equal((await capability(update, { id: custom.id, expectedVersion: 1, starterIds: [] }, owner)).status, 200);
   assert.deepEqual((await gallery()).hidden, finance);
-  assert.equal((await capability(update, { id: base.id, expectedVersion: 2, archived: false, name: "Forecast" }, owner)).status, 200);
+  assert.equal(
+    (await capability(update, { id: base.id, expectedVersion: 2, archived: false, name: "Forecast" }, owner)).status,
+    200,
+  );
   const restored = await gallery();
   assert.equal(restored.categories[0].name, "Forecast");
   assert.deepEqual(restored.categories[0].starterIds, finance);
   assert.deepEqual(restored.hidden, []);
 });
 
-test("Forms starter categories follow the library without enabling Office snapshot publication", async t => {
-  const { capability, person } = await accountsServer(t, { ...options, WORKSPACE_MODULES: options.WORKSPACE_MODULES + ",forms" });
+test("Forms starter categories follow the library without enabling Office snapshot publication", async (t) => {
+  const { capability, person } = await accountsServer(t, {
+    ...options,
+    WORKSPACE_MODULES: options.WORKSPACE_MODULES + ",forms",
+  });
   const owner = await person("owner", "owner");
   const member = await person("member", "member");
   const id = "event-registration";
-  const { body: category, status } = await capability("office.template.type.create", {
-    name: "Sign-ups", kind: "form", scope: "organization", starterIds: [id],
-  }, owner);
+  const { body: category, status } = await capability(
+    "office.template.type.create",
+    {
+      name: "Sign-ups",
+      kind: "form",
+      scope: "organization",
+      starterIds: [id],
+    },
+    owner,
+  );
   assert.equal(status, 200);
   const list = async () => {
     const result = await capability("forms.templates.list", {}, member);
@@ -184,7 +288,11 @@ test("Forms starter categories follow the library without enabling Office snapsh
   };
   assert.ok((await list()).includes(id));
   assert.deepEqual(await search(), [id]);
-  assert.equal((await capability("office.template.org.publish", { title: "Not an Office snapshot", typeId: category.id }, owner)).status, 400);
+  assert.equal(
+    (await capability("office.template.org.publish", { title: "Not an Office snapshot", typeId: category.id }, owner))
+      .status,
+    400,
+  );
   const update = (archived: boolean, expectedVersion: number) =>
     capability("office.template.type.update", { id: category.id, expectedVersion, archived }, owner);
   assert.equal((await update(true, 1)).status, 200);
@@ -196,7 +304,7 @@ test("Forms starter categories follow the library without enabling Office snapsh
   assert.ok((await list()).includes(id));
 });
 
-test("only a deployment administrator can share across organizations", async t => {
+test("only a deployment administrator can share across organizations", async (t) => {
   const { capability, database, person, organization } = await accountsServer(t, options);
   await organization("other", "Other");
   const owner = await person("owner", "owner");
@@ -208,30 +316,60 @@ test("only a deployment administrator can share across organizations", async t =
   assert.equal((await capability("office.template.type.create", input, owner)).status, 403);
   const type = await capability("office.template.type.create", input, admin);
   assert.equal(type.status, 200, JSON.stringify(type.body));
-  const shared = await capability("office.template.org.publish", { typeId: type.body.id, title: "Expenses", rows: [["Total"], [250]] }, admin);
+  const shared = await capability(
+    "office.template.org.publish",
+    { typeId: type.body.id, title: "Expenses", rows: [["Total"], [250]] },
+    admin,
+  );
   assert.equal(shared.status, 200, JSON.stringify(shared.body));
   const id = shared.body.id;
   assert.deepEqual(await organizationStyleTemplates(database.office, "default"), []);
   for (const rules of [{ noDownload: true }, { noExternalSharing: true }]) {
-    const source = await capability("office.document.create", { kind: "sheet", name: "Restricted", rows: [["Internal"]] }, admin);
+    const source = await capability(
+      "office.document.create",
+      { kind: "sheet", name: "Restricted", rows: [["Internal"]] },
+      admin,
+    );
     const label = await capability("drive.label.definition.create", { name: Object.keys(rules)[0], rules }, admin);
-    const applied = await capability("drive.file.label.set", { id: source.body.id, labelId: label.body.id, values: {} }, admin);
+    const applied = await capability(
+      "drive.file.label.set",
+      { id: source.body.id, labelId: label.body.id, values: {} },
+      admin,
+    );
     assert.equal(applied.status, 200, JSON.stringify(applied.body));
     const restricted = { sourceFileId: source.body.id };
-    assert.equal((await capability("office.template.org.publish", { ...restricted, typeId: type.body.id, title: "Internal" }, admin)).status, 403);
-    assert.equal((await capability("office.template.org.update", { ...restricted, id, expectedVersion: 1 }, admin)).status, 403);
+    assert.equal(
+      (
+        await capability(
+          "office.template.org.publish",
+          { ...restricted, typeId: type.body.id, title: "Internal" },
+          admin,
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (await capability("office.template.org.update", { ...restricted, id, expectedVersion: 1 }, admin)).status,
+      403,
+    );
   }
   const list = await capability("office.template.org.list", {}, outside);
   assert.equal(list.body.length, 1);
   assert.equal(list.body[0].scope, "deployment");
   assert.equal(list.body[0].createdBy, "");
   assert.equal((await capability("office.template.org.use", { id }, outside)).status, 200);
-  assert.equal((await capability("office.template.org.update", { id, expectedVersion: 1, title: "Override" }, outside)).status, 404);
+  assert.equal(
+    (await capability("office.template.org.update", { id, expectedVersion: 1, title: "Override" }, outside)).status,
+    404,
+  );
   await database.accounts.removeAdministrator("admin@example.com");
-  assert.equal((await capability("office.template.org.update", { id, expectedVersion: 1, status: "archived" }, admin)).status, 404);
+  assert.equal(
+    (await capability("office.template.org.update", { id, expectedVersion: 1, status: "archived" }, admin)).status,
+    404,
+  );
 });
 
-test("a shared Site starts as an unbound draft, without the source workbook or future edits", async t => {
+test("a shared Site starts as an unbound draft, without the source workbook or future edits", async (t) => {
   const { capability, person } = await accountsServer(t, options);
   const owner = await person("owner", "owner");
   const reader = await person("reader", "member");
@@ -247,12 +385,23 @@ test("a shared Site starts as an unbound draft, without the source workbook or f
     assert.equal((await capability("office.template.org.publish", { ...publish, files }, owner)).status, 400);
   }
   assert.deepEqual(await ok("office.template.org.list", {}, reader), []);
-  const source = await ok("office.document.create", { kind: "sheet", name: "Private totals", rows: [["Visitor"], [100]] });
+  const source = await ok("office.document.create", {
+    kind: "sheet",
+    name: "Private totals",
+    rows: [["Visitor"], [100]],
+  });
   const site = await ok("sites.project.create", { name: "Old report", template: "growth" });
-  await ok("sites.binding.create", { site: site.id, baseVersion: 1, binding: {
-    name: "totals", source: source.id, target: { range: "A1:A2", as: "Totals" }, operations: ["list"],
-    fields: [{ header: "Visitor", type: "number" }],
-  } });
+  await ok("sites.binding.create", {
+    site: site.id,
+    baseVersion: 1,
+    binding: {
+      name: "totals",
+      source: source.id,
+      target: { range: "A1:A2", as: "Totals" },
+      operations: ["list"],
+      fields: [{ header: "Visitor", type: "number" }],
+    },
+  });
   const { id } = await ok("office.template.org.publish", { ...publish, sourceFileId: site.id });
   const copy = await ok("office.template.org.use", { id }, reader);
   const draft = await ok("sites.project.get", { site: copy.id }, reader);
@@ -267,14 +416,25 @@ test("a shared Site starts as an unbound draft, without the source workbook or f
   assert.notEqual(await read(copy.id), home.content);
 });
 
-test("an existing organization template grant covers types and retired types leave organization learning", async t => {
+test("an existing organization template grant covers types and retired types leave organization learning", async (t) => {
   const { capability, person, database } = await accountsServer(t, options);
   const owner = await person("owner", "owner");
   const manager = await person("manager", "member");
-  const role = await capability("admin.role.create", { name: "Branding", description: "Maintain templates", privileges: ["office.templates.manage"] }, owner);
-  const assigned = await capability("admin.role.assignment.assign", {
-    roleId: role.body.id, principalKind: "user", principalId: "manager", scopeKind: "organization",
-  }, owner);
+  const role = await capability(
+    "admin.role.create",
+    { name: "Branding", description: "Maintain templates", privileges: ["office.templates.manage"] },
+    owner,
+  );
+  const assigned = await capability(
+    "admin.role.assignment.assign",
+    {
+      roleId: role.body.id,
+      principalKind: "user",
+      principalId: "manager",
+      scopeKind: "organization",
+    },
+    owner,
+  );
   assert.equal(assigned.status, 200, JSON.stringify(assigned.body));
   async function asManager(name: string, input: object) {
     const result = await capability(name, input, manager);
@@ -284,7 +444,8 @@ test("an existing organization template grant covers types and retired types lea
   assert.equal((await asManager("office.template.type.list", {})).organization, true);
   const { id } = await asManager("office.template.type.create", { name: "Briefs", kind: "doc", scope: "organization" });
   await asManager("office.template.org.publish", { typeId: id, title: "Launch", text: "A public brief" });
-  const categories = async () => (await organizationStyleTemplates(database.office, "default")).map(item => item.category);
+  const categories = async () =>
+    (await organizationStyleTemplates(database.office, "default")).map((item) => item.category);
   await asManager("office.template.type.update", { id, expectedVersion: 1, name: "Announcements" });
   assert.deepEqual(await categories(), ["Announcements"]);
   await asManager("office.template.type.update", { id, expectedVersion: 2, archived: true });
@@ -292,15 +453,22 @@ test("an existing organization template grant covers types and retired types lea
   await asManager("office.template.type.update", { id, expectedVersion: 3, archived: false });
   assert.deepEqual(await categories(), ["Announcements"]);
   const events = (await capability("admin.event.list", { limit: 200 }, owner)).body;
-  assert.equal((events.events ?? events).filter((event: { type: string }) => event.type === "office.template.type.changed").length, 4);
+  assert.equal(
+    (events.events ?? events).filter((event: { type: string }) => event.type === "office.template.type.changed").length,
+    4,
+  );
 });
 
-test("an uploaded portable snapshot is validated before publishing or replacing a template", async t => {
+test("an uploaded portable snapshot is validated before publishing or replacing a template", async (t) => {
   const { capability, person } = await accountsServer(t, options);
   const admin = await person("admin", "owner");
   const member = await person("member", "member");
   const template = { title: "Store counts" };
-  const file = await capability("office.document.create", { name: "Source", kind: "sheet", rows: [["Apples", 5]] }, admin);
+  const file = await capability(
+    "office.document.create",
+    { name: "Source", kind: "sheet", rows: [["Apples", 5]] },
+    admin,
+  );
   async function read(id: string, as: typeof admin) {
     const payload = JSON.parse((await capability("drive.file.read", { id }, as)).body);
     return typeof payload === "string" ? JSON.parse(payload) : payload;
@@ -309,7 +477,11 @@ test("an uploaded portable snapshot is validated before publishing or replacing 
   const publish = (upload: string) => capability("office.template.org.publish", { ...template, upload }, admin);
   const sheet = (payload: object) => portableSnapshot("sheet", template.title, payload);
   const broken = [
-    "null", "not-json", sheet({}), sheet({ ...source, sheetOrder: ["absent"] }), portableSnapshot("doc", template.title, source),
+    "null",
+    "not-json",
+    sheet({}),
+    sheet({ ...source, sheetOrder: ["absent"] }),
+    portableSnapshot("doc", template.title, source),
     sheet({ ...source, drawings: { a: { source: "https://example.org/image.png" } } }),
     sheet({ ...source, resources: [{ name: "unsafe", data: JSON.stringify({ fillImageSource: "secret-part" }) }] }),
     sheet({ ...source, formula: { f: '=IMAGE("https://example.org/track")' } }),
@@ -320,7 +492,10 @@ test("an uploaded portable snapshot is validated before publishing or replacing 
   assert.equal(result.status, 200, JSON.stringify(result.body));
   assert.match(result.body.preview, /Apples\t5/);
   const { id, version } = result.body;
-  assert.equal((await capability("office.template.org.update", { id, expectedVersion: version, upload: broken[2] }, admin)).status, 400);
+  assert.equal(
+    (await capability("office.template.org.update", { id, expectedVersion: version, upload: broken[2] }, admin)).status,
+    400,
+  );
   const used = await capability("office.template.org.use", { id }, member);
   const copy = await read(used.body.id, member);
   assert.notEqual(copy.id, file.body.id);
@@ -328,9 +503,10 @@ test("an uploaded portable snapshot is validated before publishing or replacing 
   assert.equal(copy.sheets[copy.sheetOrder[0]].cellData[0][0].v, "Apples");
 });
 
-test("publishing queues one cover per current version and skips a deleted template", async t => {
+test("publishing queues one cover per current version and skips a deleted template", async (t) => {
   const provider = fastify();
-  const image = "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGOsNvrAQApgIkn1qIZRDUNKAwAhfAG9746y8gAAAABJRU5ErkJggg==";
+  const image =
+    "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGOsNvrAQApgIkn1qIZRDUNKAwAhfAG9746y8gAAAABJRU5ErkJggg==";
   const rendered: string[] = [];
   let hold = true;
   provider.post("/cover/doc", async (request, reply) => {
@@ -339,7 +515,10 @@ test("publishing queues one cover per current version and skips a deleted templa
     return reply.type("image/png").send(Buffer.from(image, "base64"));
   });
   const address = await provider.listen({ host: "127.0.0.1", port: 0 });
-  t.after(async () => { hold = false; await provider.close(); });
+  t.after(async () => {
+    hold = false;
+    await provider.close();
+  });
   const { capability, person, mcp, data } = await accountsServer(t, { ...options, WORKSPACE_COVERS_URL: address });
   const admin = await person("owner", "owner");
   const reader = await person("reader", "member");
@@ -360,7 +539,9 @@ test("publishing queues one cover per current version and skips a deleted templa
     assert.equal((await cover(1)).status, 404);
     assert.equal((await cover(2)).body.state, "queued");
     assert.equal(rendered.length, 1);
-  } finally { hold = false; }
+  } finally {
+    hold = false;
+  }
   for (let i = 0; i < 100 && (await cover(2)).body.state === "queued"; i++) await wait(50);
   assert.deepEqual((await cover(2)).body, { state: "ready", image: `data:image/png;base64,${image}` });
   const tool = await mcp("tools/call", { name: "office_template_org_cover", arguments: { id, version: 2 } }, reader);

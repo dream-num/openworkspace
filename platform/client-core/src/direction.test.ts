@@ -30,9 +30,19 @@ test("GAT-23: the check finds every way a stylesheet names a physical side, and 
     .c { padding: 0 12px 0 16px; margin: 1px 2px 3px 4px !important; inset: 0 auto 0 0; border-radius: 0 8px 8px 0; }
     @media (max-width: 600px) { .d { text-align: right; } }`;
   assert.deepEqual(physicalSides(physical), [
-    ".a { margin-left: 4px }", ".a { padding-right: 8px }", ".a { border-left: 1px solid red }", ".a { border-right-color: blue }",
-    ".b { left: 0 }", ".b { right: 12px }", ".b { text-align: left }", ".b { float: right }", ".b { border-top-left-radius: 4px }",
-    ".c { padding: 0 12px 0 16px }", ".c { margin: 1px 2px 3px 4px }", ".c { inset: 0 auto 0 0 }", ".c { border-radius: 0 8px 8px 0 }",
+    ".a { margin-left: 4px }",
+    ".a { padding-right: 8px }",
+    ".a { border-left: 1px solid red }",
+    ".a { border-right-color: blue }",
+    ".b { left: 0 }",
+    ".b { right: 12px }",
+    ".b { text-align: left }",
+    ".b { float: right }",
+    ".b { border-top-left-radius: 4px }",
+    ".c { padding: 0 12px 0 16px }",
+    ".c { margin: 1px 2px 3px 4px }",
+    ".c { inset: 0 auto 0 0 }",
+    ".c { border-radius: 0 8px 8px 0 }",
     ".d { text-align: right }",
   ]);
   const logical = `
@@ -50,6 +60,8 @@ test("GAT-23: no stylesheet of the client core or of a pack's skin names a physi
   const files = [here, ...skins].flatMap(stylesheets);
   assert.ok(files.length >= 5, "the stylesheets were found");
   assert.ok(skins.length >= 1, "the packs' skins were found");
-  const found = files.flatMap((file) => physicalSides(readFileSync(file, "utf8")).map((declaration) => `${relative(root, file)}: ${declaration}`));
+  const found = files.flatMap((file) =>
+    physicalSides(readFileSync(file, "utf8")).map((declaration) => `${relative(root, file)}: ${declaration}`),
+  );
   assert.deepEqual(found, []);
 });

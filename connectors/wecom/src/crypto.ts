@@ -27,7 +27,8 @@ export function queryParam(query: PlatformDelivery["query"], name: string): stri
   if (!query || typeof query !== "object") return undefined;
   const value = query[name];
   if (typeof value === "string") return value.length > 0 ? value : undefined;
-  if (Array.isArray(value) && value.length === 1 && typeof value[0] === "string" && value[0].length > 0) return value[0];
+  if (Array.isArray(value) && value.length === 1 && typeof value[0] === "string" && value[0].length > 0)
+    return value[0];
   return undefined;
 }
 
@@ -49,7 +50,13 @@ export function wecomSignature(token: string, timestamp: string, nonce: string, 
 }
 
 /** Constant-time verification of a 40-character hexadecimal WeCom SHA-1 `msg_signature`. */
-export function verifyWecomSignature(signature: string, token: string, timestamp: string, nonce: string, encrypted: string): boolean {
+export function verifyWecomSignature(
+  signature: string,
+  token: string,
+  timestamp: string,
+  nonce: string,
+  encrypted: string,
+): boolean {
   if (!/^[0-9a-fA-F]{40}$/.test(signature)) return false;
   const parts = [token, timestamp, nonce, encrypted].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const expected = createHash("sha1").update(parts.join(""), "utf8").digest();
@@ -124,7 +131,10 @@ export function encryptWecom(plain: string, encodingAesKey: string, receiveId: s
 }
 
 function isChallengeRequest(delivery: PlatformDelivery): boolean {
-  return delivery.method === "GET" || (delivery.method === undefined && delivery.rawBody === "" && queryParam(delivery.query, "echostr") !== undefined);
+  return (
+    delivery.method === "GET" ||
+    (delivery.method === undefined && delivery.rawBody === "" && queryParam(delivery.query, "echostr") !== undefined)
+  );
 }
 
 /**
@@ -133,7 +143,14 @@ function isChallengeRequest(delivery: PlatformDelivery): boolean {
  * - `POST` XML callback: checks `msg_signature`, `timestamp`, `nonce` in query, replay window, and `<Encrypt>` in XML.
  */
 export function validWecomDelivery(delivery: PlatformDelivery, credentials: PlatformCredentials, now: number): boolean {
-  if (!delivery || typeof delivery.rawBody !== "string" || !delivery.headers || typeof delivery.headers !== "object" || !Number.isFinite(now)) return false;
+  if (
+    !delivery ||
+    typeof delivery.rawBody !== "string" ||
+    !delivery.headers ||
+    typeof delivery.headers !== "object" ||
+    !Number.isFinite(now)
+  )
+    return false;
   const token = entered(credentials, "token");
   if (token === undefined) return false;
   const msgSignature = queryParam(delivery.query, "msg_signature");
@@ -154,7 +171,10 @@ export function validWecomDelivery(delivery: PlatformDelivery, credentials: Plat
 }
 
 /** Strips any spoofed internal headers before attaching the cryptographically verified CorpID. */
-function sanitizedHeaders(headers: PlatformDelivery["headers"], corpId?: string): Record<string, string | readonly string[] | undefined> {
+function sanitizedHeaders(
+  headers: PlatformDelivery["headers"],
+  corpId?: string,
+): Record<string, string | readonly string[] | undefined> {
   const clean: Record<string, string | readonly string[] | undefined> = {};
   for (const [key, value] of Object.entries(headers)) {
     if (key.toLowerCase() === verifiedCorpHeader) continue;
@@ -171,7 +191,8 @@ function sanitizedHeaders(headers: PlatformDelivery["headers"], corpId?: string)
  *   `corpId`, and returns the plaintext XML delivery.
  */
 export function openWecom(delivery: PlatformDelivery, credentials: PlatformCredentials): PlatformDelivery | undefined {
-  if (!delivery || typeof delivery.rawBody !== "string" || !delivery.headers || typeof delivery.headers !== "object") return undefined;
+  if (!delivery || typeof delivery.rawBody !== "string" || !delivery.headers || typeof delivery.headers !== "object")
+    return undefined;
   const encodingAesKey = entered(credentials, "encodingAesKey");
   const corpId = entered(credentials, "corpId");
   if (encodingAesKey === undefined || corpId === undefined) return undefined;
@@ -181,7 +202,12 @@ export function openWecom(delivery: PlatformDelivery, credentials: PlatformCrede
     if (!echostr) return undefined;
     const plain = decryptWecom(echostr, encodingAesKey, corpId);
     if (plain === undefined) return undefined;
-    return { headers: sanitizedHeaders(delivery.headers, corpId), rawBody: plain, query: delivery.query, method: "GET" };
+    return {
+      headers: sanitizedHeaders(delivery.headers, corpId),
+      rawBody: plain,
+      query: delivery.query,
+      method: "GET",
+    };
   }
 
   const encrypted = extractEncrypt(delivery.rawBody);
@@ -192,5 +218,10 @@ export function openWecom(delivery: PlatformDelivery, credentials: PlatformCrede
   if (!parsed) return undefined;
   // When the inner XML names <ToUserName>, it must also match the authenticated CorpID.
   if (parsed.fields.ToUserName !== undefined && !sameSecret(parsed.fields.ToUserName, corpId)) return undefined;
-  return { headers: sanitizedHeaders(delivery.headers, corpId), rawBody: plainXml, query: delivery.query, method: "POST" };
+  return {
+    headers: sanitizedHeaders(delivery.headers, corpId),
+    rawBody: plainXml,
+    query: delivery.query,
+    method: "POST",
+  };
 }

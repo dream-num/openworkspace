@@ -34,13 +34,21 @@ export async function compress(folder) {
   async function work() {
     for (let file = files.pop(); file; file = files.pop()) {
       const whole = await readFile(file);
-      const [small, common] = whole.length < LEAST ? [whole, whole] : await Promise.all([
-        asBrotli(whole, { params: { [constants.BROTLI_PARAM_QUALITY]: QUALITY, [constants.BROTLI_PARAM_SIZE_HINT]: whole.length } }),
-        asGzip(whole, { level: 9 }),
-      ]);
+      const [small, common] =
+        whole.length < LEAST
+          ? [whole, whole]
+          : await Promise.all([
+              asBrotli(whole, {
+                params: { [constants.BROTLI_PARAM_QUALITY]: QUALITY, [constants.BROTLI_PARAM_SIZE_HINT]: whole.length },
+              }),
+              asGzip(whole, { level: 9 }),
+            ]);
       const { atime, mtime } = await stat(file);
       let copies = 0;
-      for (const [end, bytes] of [["br", small], ["gz", common]]) {
+      for (const [end, bytes] of [
+        ["br", small],
+        ["gz", common],
+      ]) {
         const copy = `${file}.${end}`;
         // One from an earlier time goes first: the server would hand it out as this file, also when there is no new one.
         await rm(copy, { force: true });

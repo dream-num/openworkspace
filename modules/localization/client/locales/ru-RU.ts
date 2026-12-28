@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "Использовать часовой пояс устройства",
   "localization.suggestion": "Рекомендации устройства: {values}.",
   "localization.useSuggestion": "Применить рекомендации устройства",
-  "localization.locked": "{by, select, department {Заблокировано вашим отделом.} group {Заблокировано групповой политикой.} other {Заблокировано вашей организацией.}} {reason}",
+  "localization.locked":
+    "{by, select, department {Заблокировано вашим отделом.} group {Заблокировано групповой политикой.} other {Заблокировано вашей организацией.}} {reason}",
   "localization.inherit": "Использовать настройку организации",
   "localization.source.default": "Унаследовано от продукта",
   "localization.source.language": "По языку интерфейса",
@@ -30,10 +31,13 @@ export default {
   "localization.conflict": "После открытия страницы настройки изменились. Загрузите их заново перед сохранением.",
   "localization.reload": "Загрузить настройки заново",
   "localization.packs.title": "Языковые пакеты",
-  "localization.packs.lead": "Участники видят тексты интерфейса организации вместо стандартных. Измените отдельные надписи, например названия продуктов, или добавьте перевод целиком, если пакеты управляются на уровне развёртывания.",
+  "localization.packs.lead":
+    "Участники видят тексты интерфейса организации вместо стандартных. Измените отдельные надписи, например названия продуктов, или добавьте перевод целиком, если пакеты управляются на уровне развёртывания.",
   "localization.packs.loading": "Загрузка языковых пакетов.",
-  "localization.packs.mode.bundled": "При использовании встроенных пакетов организация может редактировать переводы для языков, прошедших проверку.",
-  "localization.packs.mode.managed": "При использовании управляемых пакетов организация также может публиковать переводы для языков, ожидающих проверки.",
+  "localization.packs.mode.bundled":
+    "При использовании встроенных пакетов организация может редактировать переводы для языков, прошедших проверку.",
+  "localization.packs.mode.managed":
+    "При использовании управляемых пакетов организация также может публиковать переводы для языков, ожидающих проверки.",
   "localization.packs.languages": "Языки интерфейса",
   "localization.packs.language": "Язык",
   "localization.packs.release": "В поставке",
@@ -41,16 +45,19 @@ export default {
   "localization.packs.state.complete": "Полный",
   "localization.packs.state.partial": "Ожидает проверки",
   "localization.packs.state.fallback": "Не переведено",
-  "localization.packs.version": "Версия {version} · {entries, plural, one {# текст} few {# текста} many {# текстов} other {# текста}}, проверено: {reviewed}",
+  "localization.packs.version":
+    "Версия {version} · {entries, plural, one {# текст} few {# текста} many {# текстов} other {# текста}}, проверено: {reviewed}",
   "localization.packs.none": "Нет",
   "localization.packs.manage": "Управление",
   "localization.packs.open": "Управление пакетом «{language}»",
   "localization.packs.needsManaged": "Нужны управляемые языковые пакеты",
-  "localization.packs.languageLead": "Для участников, выбравших этот язык, тексты отсюда имеют приоритет над стандартными. С каждым переводом хранится английский оригинал. Если в новой версии он изменится, перевод не будет виден до обновления.",
+  "localization.packs.languageLead":
+    "Для участников, выбравших этот язык, тексты отсюда имеют приоритет над стандартными. С каждым переводом хранится английский оригинал. Если в новой версии он изменится, перевод не будет виден до обновления.",
   "localization.packs.coverage": "Охват",
   "localization.packs.current": "Версия {version}, опубликована {when}",
   "localization.packs.notPublished": "Организация ещё не опубликовала пакет для этого языка.",
-  "localization.packs.counts": "Переведено для этой версии: {translated} из {total}, проверено: {reviewed}, устарело: {stale}",
+  "localization.packs.counts":
+    "Переведено для этой версии: {translated} из {total}, проверено: {reviewed}, устарело: {stale}",
   "localization.packs.texts": "Тексты",
   "localization.packs.messageId": "ID сообщения",
   "localization.packs.text": "Текст",
@@ -66,7 +73,8 @@ export default {
   "localization.packs.draft": "(черновик)",
   "localization.packs.remove": "Удалить",
   "localization.packs.removeText": "Удалить текст {id}",
-  "localization.packs.more": "В пакете ещё {count, plural, one {# текст} few {# текста} many {# текстов} other {# текста}}.",
+  "localization.packs.more":
+    "В пакете ещё {count, plural, one {# текст} few {# текста} many {# текстов} other {# текста}}.",
   "localization.packs.glossary": "ID глоссария (необязательно)",
   "localization.packs.check": "Проверить",
   "localization.packs.publish": "Опубликовать",
@@ -99,7 +107,8 @@ export default {
   "localization.packs.restoreVersion": "Снова опубликовать версию {version}",
   "localization.learning.title": "Уведомление о данных для обучения ИИ",
   "localization.learning.contentOn": "В вашем отделе включён сбор содержимого в приложениях: {apps}.",
-  "localization.learning.contentOff": "В вашем отделе сбор содержимого отключён. Если вы не откажетесь, будут собираться только данные о структуре рабочих процессов.",
+  "localization.learning.contentOff":
+    "В вашем отделе сбор содержимого отключён. Если вы не откажетесь, будут собираться только данные о структуре рабочих процессов.",
   "localization.learning.optOutContent": "Отказаться от сбора содержимого для обучения моделей",
   "localization.learning.optOutStructure": "Отказаться даже от сбора структуры процессов",
   "localization.learning.requestErasure": "Удалить мои данные для обучения",
@@ -112,5 +121,5 @@ export default {
   "localization.startPage.useOrganization": "Использовать начальную страницу организации",
   "localization.startPage.saved": "Настройка начальной страницы сохранена.",
   "localization.app.settings.name": "Настройки",
-  "localization.admin.localization.packs.name": "Языковые пакеты"
+  "localization.admin.localization.packs.name": "Языковые пакеты",
 };

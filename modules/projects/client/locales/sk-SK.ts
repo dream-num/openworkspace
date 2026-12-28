@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "Nové požiadavky",
   "projects.pulse.linked": "Prepojená úloha",
   "projects.pulse.structure": "Znovu použiť rozloženie projektu",
-  "projects.pulse.structureHelp": "Skopíruje fázy, definície polí, rozloženia zobrazení a míľniky. Ľudia, súbory, schválenia, filtre, komentáre a úlohy zostanú v pôvodnom projekte.",
+  "projects.pulse.structureHelp":
+    "Skopíruje fázy, definície polí, rozloženia zobrazení a míľniky. Ľudia, súbory, schválenia, filtre, komentáre a úlohy zostanú v pôvodnom projekte.",
   "projects.pulse.relative": "Posunúť koniec míľnikov na",
   "projects.pulse.blank": "Začať od nuly",
   "projects.pulse.select": "Vyberte projekt",
@@ -29,7 +30,8 @@ export default {
   "projects.pulse.unique": "Každá úloha sa v tomto výbere počíta iba raz. Plánovaný čas nezahŕňa nenaplánovanú prácu.",
   "projects.pulse.scope": "Projekty v tejto skupine",
   "projects.pulse.link": "Prehľad tímu",
-  "projects.pulse.shared": "Zahŕňa tento projekt a jeho viditeľné projektové závislosti. Zdieľanie tohto odkazu zachová existujúce oprávnenia.",
+  "projects.pulse.shared":
+    "Zahŕňa tento projekt a jeho viditeľné projektové závislosti. Zdieľanie tohto odkazu zachová existujúce oprávnenia.",
   "projects.pulse.copy": "Kopírovať odkaz",
   "projects.pulse.copied": "Odkaz skopírovaný",
   "projects.pulse.downstream": "Závislé úlohy",
@@ -41,7 +43,8 @@ export default {
   "projects.pulse.search": "Hľadať v týchto projektoch",
   "projects.pulse.projects": "Projekty",
   "projects.pulse.details": "Zobraziť úlohy",
-  "projects.pulse.loadHelp": "Celkový počet plánovaných hodín pre otvorené úlohy vrátane prekrývajúcich sa intervalov. Nejde o odhad kapacity.",
+  "projects.pulse.loadHelp":
+    "Celkový počet plánovaných hodín pre otvorené úlohy vrátane prekrývajúcich sa intervalov. Nejde o odhad kapacity.",
   "projects.work.inWeek": "V najbližších 7 dňoch",
   "projects.work.today": "Dnes",
   "projects.work.link": "Kopírovať odkaz na úlohu",
@@ -62,14 +65,17 @@ export default {
   "projects.work.requiredFields": "Povinné pri vstupe",
   "projects.work.preview": "Náhľad",
   "projects.work.unsaved": "Je k dispozícii novšia zmena. Pred opätovným pokusom skontrolujte najnovšiu hodnotu.",
-  "projects.work.pasteInvalid": "Skontrolujte riadok {row, number}, stĺpec {column, number}. Žiadne zmeny sa neuložili.",
+  "projects.work.pasteInvalid":
+    "Skontrolujte riadok {row, number}, stĺpec {column, number}. Žiadne zmeny sa neuložili.",
   "projects.collab.only": "Iba zverejnené aktualizácie",
-  "projects.collab.teamHint": "Členovia skupiny získajú oprávnenie upravovať projekt a možno im priraďovať úlohy. Chat a e-mail sú voliteľné.",
+  "projects.collab.teamHint":
+    "Členovia skupiny získajú oprávnenie upravovať projekt a možno im priraďovať úlohy. Chat a e-mail sú voliteľné.",
   "projects.collab.team": "Realizačný tím",
   "projects.collab.direct": "Iba priami účastníci",
   "projects.collab.room": "Priestor na diskusiu",
   "projects.collab.choose": "Vyberte priestor",
-  "projects.collab.accessHint": "Vyberte skupinu editorov na priraďovanie úloh. Výberom prepojeného priestoru sa do Chatu nikto nepridá.",
+  "projects.collab.accessHint":
+    "Vyberte skupinu editorov na priraďovanie úloh. Výberom prepojeného priestoru sa do Chatu nikto nepridá.",
   "projects.collab.progress": "Priebeh projektu",
   "projects.collab.facts": "Dokončené {done} z {total} · Otvorené {open} · Po termíne {late}",
   "projects.collab.waiting": "Čaká sa na predošlé úlohy · {count}",
@@ -84,7 +90,8 @@ export default {
   "projects.collab.auto": "Automatický súhrn len pre vás",
   "projects.collab.since": "Dokončené od posledného zdieľania · {done}",
   "projects.collab.shared": "Zdieľaný pokrok",
-  "projects.collab.audience": "Váš text uvidia všetci používatelia s prístupom na čítanie projektu. Začiarknuté úlohy sa odstránia z frontu. Diskusie zostanú v Chate.",
+  "projects.collab.audience":
+    "Váš text uvidia všetci používatelia s prístupom na čítanie projektu. Začiarknuté úlohy sa odstránia z frontu. Diskusie zostanú v Chate.",
   "projects.collab.assist": "Návrh s AI",
   "projects.collab.publish": "Potvrdiť a zdieľať",
   "projects.collab.latest": "Zobraziť iba najnovšie",
@@ -94,7 +101,8 @@ export default {
   "projects.collab.queued": "Odoslané vedúcemu projektu na kontrolu. Zatiaľ nebolo nič zverejnené.",
   "projects.collab.noRoom": "Nemáte prístup k žiadnemu priestoru na diskusiu. Úlohu môžete aj tak odoslať na kontrolu.",
   "projects.collab.history": "História aktivít",
-  "projects.collab.first": "Prvou odpoveďou sa v priestore {room} vytvorí odkaz na úlohu. Diskusiu si môžu prečítať všetci členovia priestoru.",
+  "projects.collab.first":
+    "Prvou odpoveďou sa v priestore {room} vytvorí odkaz na úlohu. Diskusiu si môžu prečítať všetci členovia priestoru.",
   "projects.collab.visible": "Odpovede sú viditeľné pre všetkých členov priestoru {room}.",
   "projects.updates.compose": "Zdieľať pokrok",
   "projects.updates.noUpdates": "Zatiaľ nebol zdieľaný žiadny pokrok.",
@@ -119,7 +127,8 @@ export default {
   "projects.updates.flow": "Vytvoriť neaktívny návrh v Studio",
   "projects.updates.weekly": "Pripraviť týždenný prehľad",
   "projects.updates.suggest": "Navrhnúť úlohy",
-  "projects.updates.sources": "AI číta prepojené skupinové čety, úryvky a voliteľné úlohy zo stretnutí. Pred pridaním skontrolujte názvy.",
+  "projects.updates.sources":
+    "AI číta prepojené skupinové čety, úryvky a voliteľné úlohy zo stretnutí. Pred pridaním skontrolujte názvy.",
   "projects.updates.minutes": "Odkaz na zápisnicu (voliteľné)",
   "projects.work.personal": "Iba ja",
   "projects.work.pasteError": "Skontrolujte vložené hodnoty a počet viditeľných riadkov.",
@@ -419,7 +428,8 @@ export default {
   "projects.graph.arrange": "Usporiadava sa graf…",
   "projects.review.share": "Skontrolovať a zdieľať",
   "projects.review.shareTitle": "Zdieľať dokument hodnotenia",
-  "projects.review.check": "Otvorte dokument a skontrolujte text aj citácie. Odstráňte informácie, ktoré čitatelia nemajú vidieť.",
+  "projects.review.check":
+    "Otvorte dokument a skontrolujte text aj citácie. Odstráňte informácie, ktoré čitatelia nemajú vidieť.",
   "projects.review.access": "Zdieľať sa bude iba tento dokument. Projekt a zdroje si zachovajú svoje povolenia.",
   "projects.review.audience": "Vybrať čitateľov",
   "projects.review.cannotShare": "Dokument nie je dostupný alebo nemáte povolenie na jeho zdieľanie.",
@@ -471,7 +481,8 @@ export default {
   "projects.graph.next": "Ďalej",
   "projects.graph.count": "Objekty: {count, number}",
   "projects.graph.ask": "Opýtať sa tajomníka",
-  "projects.graph.why": "Vysvetlite súvislosť „{title}“ s vybranými projektmi. Citujte pôvodné záznamy a rozlíšte verzie.",
+  "projects.graph.why":
+    "Vysvetlite súvislosť „{title}“ s vybranými projektmi. Citujte pôvodné záznamy a rozlíšte verzie.",
   "projects.context.ask": "Opýtať sa na tento projekt",
   "projects.graph.current": "Aktuálny projekt",
   "projects.graph.compare": "Porovnanie",
@@ -504,7 +515,8 @@ export default {
   "projects.scope.event": "Vybrať udalosti",
   "projects.scope.calendar": "Celý kalendár",
   "projects.scope.eventHelp": "Prepojte jednu udalosť. Pri opakovanej udalosti sa zahrnie celá séria.",
-  "projects.scope.calendarHelp": "Zobrazí aktuálne a budúce udalosti kalendára. Každý vidí len tie, ktoré môže otvoriť.",
+  "projects.scope.calendarHelp":
+    "Zobrazí aktuálne a budúce udalosti kalendára. Každý vidí len tie, ktoré môže otvoriť.",
   "projects.summary.tasks": "Stav úlohy",
   "projects.summary.approvals": "Čaká na schválenie",
   "projects.summary.activity": "Komunikácia",
@@ -524,9 +536,11 @@ export default {
   "projects.summary.channelCount": "Prepojené záznamy stretnutí: {count, number}",
   "projects.summary.manageSchedule": "Spravovať harmonogram",
   "projects.secretary.start": "Plánovať so sekretárom",
-  "projects.secretary.prompt": "Pomôž mi začať projekt. Spýtaj sa na môj cieľ a nájdi podobné archivované projekty, ku ktorým mám prístup. Navrhni názov, účastníkov, zoznam príprav a užitočné pracovné postupy. Ukáž návrh pred vytvorením projektu alebo pozvaním kohokoľvek.",
+  "projects.secretary.prompt":
+    "Pomôž mi začať projekt. Spýtaj sa na môj cieľ a nájdi podobné archivované projekty, ku ktorým mám prístup. Navrhni názov, účastníkov, zoznam príprav a užitočné pracovné postupy. Ukáž návrh pred vytvorením projektu alebo pozvaním kohokoľvek.",
   "projects.secretary.workflow": "Opýtať sa sekretára",
-  "projects.secretary.flowPrompt": "Pomôž mi naplánovať pracovný postup projektu. Spýtaj sa na spúšťač, kroky a príjemcov. Pred vytvorením vypnutého návrhu v Studio skontroluj odkazy a povolenia. Pred aktiváciou mi ho daj na kontrolu.",
+  "projects.secretary.flowPrompt":
+    "Pomôž mi naplánovať pracovný postup projektu. Spýtaj sa na spúšťač, kroky a príjemcov. Pred vytvorením vypnutého návrhu v Studio skontroluj odkazy a povolenia. Pred aktiváciou mi ho daj na kontrolu.",
   "projects.watchTarget": "Kedy pripomenúť",
   "projects.watchChanges": "Pri zmene {name}",
   "projects.watchTime": "V určenom čase",
@@ -539,7 +553,8 @@ export default {
   "projects.month.today": "Dnes",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "História udalosti",
-  "projects.schedule.scope": "Skontrolujte viditeľnú udalosť od prepojenia. Vyberte deň alebo čas odoslania správy či žiadosti o schválenie. Časy zodpovedajú záznamu zmien v kalendári. Zobrazenie iba na čítanie.",
+  "projects.schedule.scope":
+    "Skontrolujte viditeľnú udalosť od prepojenia. Vyberte deň alebo čas odoslania správy či žiadosti o schválenie. Časy zodpovedajú záznamu zmien v kalendári. Zobrazenie iba na čítanie.",
   "projects.schedule.day": "Na konci dňa",
   "projects.schedule.moment": "Odoslanie správy alebo žiadosti o schválenie",
   "projects.schedule.all": "Všetky zmeny",
@@ -548,10 +563,12 @@ export default {
   "projects.schedule.skipped": "Preskočené",
   "projects.schedule.unknown": "Vtedajší harmonogram sa nepodarilo overiť.",
   "projects.schedule.partial": "Niektoré zmeny chýbajú. Skontrolujte aktuálny čas v kalendári.",
-  "projects.schedule.unavailable": "Nie je k dispozícii história. Zmeny lokálnych udalostí sa zaznamenávajú pri zapnutej funkcii Znalosti.",
+  "projects.schedule.unavailable":
+    "Nie je k dispozícii história. Zmeny lokálnych udalostí sa zaznamenávajú pri zapnutej funkcii Znalosti.",
   "projects.workspace.members": "Všetci v organizácii",
   "projects.workspace.shareManager": "Správca",
-  "projects.workspace.allNotice": "Každý v organizácii uvidí tento projekt. Súbory, konverzácie a schválenia si ponechajú svoje povolenia.",
+  "projects.workspace.allNotice":
+    "Každý v organizácii uvidí tento projekt. Súbory, konverzácie a schválenia si ponechajú svoje povolenia.",
   "projects.nav.overview": "Prehľad",
   "projects.nav.communication": "Komunikácia",
   "projects.nav.people": "Prístup a zdieľanie",
@@ -617,15 +634,18 @@ export default {
   "projects.head.docHint": "Zdieľať písomný prehľad",
   "projects.head.progressQuestion": "Ako sme na tom?",
   "projects.head.reviewQuestion": "Čo sme sa naučili?",
-  "projects.head.reviewLead": "Porovnajte výsledky s pôvodným cieľom, vysvetlite rozdiely a rozhodnite, čo nabudúce zmeniť.",
+  "projects.head.reviewLead":
+    "Porovnajte výsledky s pôvodným cieľom, vysvetlite rozdiely a rozhodnite, čo nabudúce zmeniť.",
   "projects.head.fallbackTitle": "Šablóna uložená",
-  "projects.head.fallback": "AI nevytvorila použiteľný návrh. Uložili sme šablónu zo záznamov projektu. Opakovaním vznikne samostatný súbor.",
+  "projects.head.fallback":
+    "AI nevytvorila použiteľný návrh. Uložili sme šablónu zo záznamov projektu. Opakovaním vznikne samostatný súbor.",
   "projects.head.retry": "Skúsiť znova s AI",
   "projects.retro.ai": "S pomocou AI",
   "projects.retro.template": "Šablóna",
   "projects.head.reviewTemplate": "AI nie je nastavená. Dokument zahrnie vaše poznámky a dostupné záznamy projektu.",
   "projects.head.archiveTitle": "Archivovať „{name}“?",
-  "projects.head.archiveBody": "Projekt bude iba na čítanie. Z archívu ho môžete znova otvoriť. Prepojené súbory a schválenia zostanú v pôvodných aplikáciách.",
+  "projects.head.archiveBody":
+    "Projekt bude iba na čítanie. Z archívu ho môžete znova otvoriť. Prepojené súbory a schválenia zostanú v pôvodných aplikáciách.",
   "projects.head.archiveCounts": "Nedokončené úlohy: {tasks, number} · Otvorené zistenia: {issues, number}",
   "projects.head.archiveNote": "Poznámka k archivácii (voliteľné)",
   "projects.head.archiveHint": "Zaznamenajte výsledok alebo dôvod ukončenia",
@@ -646,8 +666,10 @@ export default {
   "projects.head.memberList": "Projektový tím",
   "projects.head.dismiss": "Zavrieť",
   "projects.head.saveFailed": "Prístup sa nepodarilo načítať. Skúste to znova.",
-  "projects.head.retention": "Vytvorenie správy ponechá uložené zdroje prepojené a zabráni trvalému odstráneniu projektu.",
-  "projects.head.protected": "Správy alebo schválenia ponechávajú uložené zdroje prepojené a bránia trvalému odstráneniu projektu.",
+  "projects.head.retention":
+    "Vytvorenie správy ponechá uložené zdroje prepojené a zabráni trvalému odstráneniu projektu.",
+  "projects.head.protected":
+    "Správy alebo schválenia ponechávajú uložené zdroje prepojené a bránia trvalému odstráneniu projektu.",
   "projects.links.owner": "Vlastník",
   "projects.links.state": "Stav",
   "projects.links.deadline": "Termín",
@@ -658,7 +680,8 @@ export default {
   "projects.links.openRun": "Zobraziť spustenie",
   "projects.links.unlink": "Zrušiť prepojenie „{name}“?",
   "projects.links.unlinkProject": "Odstráni sa len prepojenie. Druhý projekt, jeho členovia a ich prístup sa nezmenia.",
-  "projects.links.unlinkFlow": "Postup zostane v Studio. Zrušením prepojenia sa nezastavia spúšťače ani spustené postupy.",
+  "projects.links.unlinkFlow":
+    "Postup zostane v Studio. Zrušením prepojenia sa nezastavia spúšťače ani spustené postupy.",
   "projects.links.keep": "Ponechať prepojenie",
   "projects.links.remove": "Potvrdiť zrušenie prepojenia",
   "projects.links.copyTitle": "Kopírovať postup do projektu",
@@ -667,7 +690,8 @@ export default {
   "projects.links.copySuccess": "Vypnutý návrh sa prepojil s automatizáciou.",
   "projects.links.flowHint": "Prepojenie postupu zachová aktuálne spúšťače a nastavenia. Spravujte ho v Studio.",
   "projects.links.referenceHint": "Vyberte archivovaný projekt a zobrazte jeho zoznam. Vytvorte len potrebné úlohy.",
-  "projects.links.relatedHint": "Projekt závisí od prepojených projektov. Každý má vlastný harmonogram a nastavenia prístupu.",
+  "projects.links.relatedHint":
+    "Projekt závisí od prepojených projektov. Každý má vlastný harmonogram a nastavenia prístupu.",
   "projects.links.historyPeople": "Predošlí účastníci",
   "projects.links.workflows": "Opakovane použiteľné postupy",
   "projects.links.off": "Tento postup je vypnutý.",
@@ -704,7 +728,8 @@ export default {
   "projects.approval.stamped": "Verzia na Disku {version} · Schválené",
   "projects.approval.version": "Verzia na Disku {version}",
   "projects.approval.unmapped": "Žiadna zhodná verzia na Disku",
-  "projects.approval.filesHelp": "Odkazy smerujú len na označené verzie. Prístup sa nemení. Overte, či kontrolóri môžu súbory otvoriť.",
+  "projects.approval.filesHelp":
+    "Odkazy smerujú len na označené verzie. Prístup sa nemení. Overte, či kontrolóri môžu súbory otvoriť.",
   "projects.approval.changed": "Vybraný zdroj sa zmenil alebo nie je dostupný. Znovu otvorte formulár a overte výber.",
   "projects.approval.state.pending": "Čaká na spracovanie",
   "projects.approval.state.returned": "Vrátené na úpravy",
@@ -734,7 +759,8 @@ export default {
   "projects.team.noGroups": "Žiadne ďalšie dostupné skupiny",
   "projects.team.create": "Vytvoriť skupinu projektu",
   "projects.team.name": "Názov skupiny",
-  "projects.team.initial": "Počiatočný počet zainteresovaných osôb v súkromnej skupine: {count, number}. Neskoršie zmeny projektu jej členstvo nezmenia.",
+  "projects.team.initial":
+    "Počiatočný počet zainteresovaných osôb v súkromnej skupine: {count, number}. Neskoršie zmeny projektu jej členstvo nezmenia.",
   "projects.team.chat": "Vytvoriť priestor četu a synchronizovať členov skupiny",
   "projects.team.mail": "Zapnúť skupinový e-mail",
   "projects.team.address": "E-mailová adresa skupiny (voliteľné)",
@@ -748,10 +774,13 @@ export default {
   "projects.team.welcome": "Vitajte v skupine {name}. Diskutujte tu o projekte a zdieľajte novinky.",
   "projects.team.restricted": "Skupina nedostupná alebo obmedzená",
   "projects.team.members": "{count, plural, one {# člen} few {# členovia} many {# člena} other {# členov}}",
-  "projects.team.duplicate": "Viditeľná skupina už má tento názov alebo e-mail. Prepojte ju alebo vyberte iný názov a adresu.",
-  "projects.team.linkFailed": "Skupina {name} bola vytvorená. Na spojenie s projektom vyberte „Prepojiť existujúcu skupinu“.",
+  "projects.team.duplicate":
+    "Viditeľná skupina už má tento názov alebo e-mail. Prepojte ju alebo vyberte iný názov a adresu.",
+  "projects.team.linkFailed":
+    "Skupina {name} bola vytvorená. Na spojenie s projektom vyberte „Prepojiť existujúcu skupinu“.",
   "projects.team.chatFailed": "Skupina vytvorená. Pred ďalším pokusom overte priestor četu v nastaveniach skupiny.",
-  "projects.team.notificationFailed": "Skupina vytvorená. V diskusiách skontrolujte, či bola uverejnená uvítacia správa.",
+  "projects.team.notificationFailed":
+    "Skupina vytvorená. V diskusiách skontrolujte, či bola uverejnená uvítacia správa.",
   "projects.added": "Pridané {date}",
   "projects.saved": "Najnovšia verzia uložená {date}",
   "projects.accessNote": "Prepojenie súboru nemení jeho povolenia.",
@@ -765,7 +794,8 @@ export default {
   "projects.context.choose": "Vybrať projekt",
   "projects.context.change": "Zmeniť projekt",
   "projects.communication.saved": "Pridané do časti Komunikácia v projekte {project}.",
-  "projects.communication.privacy": "Uloží sa iba zobrazený text. Členovia projektu na jeho zobrazenie potrebujú prístup k originálu. Prílohy a ostatné správy sa vynechajú.",
+  "projects.communication.privacy":
+    "Uloží sa iba zobrazený text. Členovia projektu na jeho zobrazenie potrebujú prístup k originálu. Prílohy a ostatné správy sa vynechajú.",
   "projects.communication.noText": "Vyberte správu alebo komentár s textom.",
   "projects.communication.none": "Nemáte aktívne projekty, do ktorých môžete pridávať.",
   "projects.communication.browse": "Prejsť na projekty",
@@ -802,10 +832,12 @@ export default {
   "projects.panel.add.reference": "Vybrať minulý projekt",
   "projects.panel.add.flow": "Prepojiť postup",
   "projects.panel.empty.progress": "Žiadne prepojené úlohy, kalendáre ani udalosti.",
-  "projects.panel.empty.communication": "Pri správe četu, odseku e-mailu alebo komentári dokumentu vyberte „Pridať do projektu“ na uloženie citácie sem.",
+  "projects.panel.empty.communication":
+    "Pri správe četu, odseku e-mailu alebo komentári dokumentu vyberte „Pridať do projektu“ na uloženie citácie sem.",
   "projects.panel.empty.related": "Žiadne prepojené závislosti. Každý projekt má vlastný harmonogram a prístup.",
   "projects.panel.empty.automation": "Žiadne prepojené postupy. Prepojenie nemení nastavenia ani spúšťače.",
-  "projects.panel.empty.reference": "Vyberte archivovaný projekt a zobrazte zoznam príprav a opakovane použiteľné postupy.",
+  "projects.panel.empty.reference":
+    "Vyberte archivovaný projekt a zobrazte zoznam príprav a opakovane použiteľné postupy.",
   "projects.panel.status.active": "Prebieha",
   "projects.panel.status.archived": "Archivované",
   "projects.panel.status.cancelled": "Zrušené",
@@ -847,8 +879,10 @@ export default {
   "projects.panel.check.approvals": "Potvrdiť kroky schvaľovania a podpisujúcich",
   "projects.panel.check.flows": "Skontrolovať postupy a spúšťače",
   "projects.panel.precedent": "Predošlý počet · {count}",
-  "projects.panel.noCopy": "Použite počty na plánovanie. Ľudia, súkromný obsah a povolenia zostanú v pôvodnom projekte.",
-  "projects.panel.flowCopyNotice": "Kópie sú najprv vypnuté. Pred zapnutím skontrolujte v Studio každý krok, príjemcu aj zdroj.",
+  "projects.panel.noCopy":
+    "Použite počty na plánovanie. Ľudia, súkromný obsah a povolenia zostanú v pôvodnom projekte.",
+  "projects.panel.flowCopyNotice":
+    "Kópie sú najprv vypnuté. Pred zapnutím skontrolujte v Studio každý krok, príjemcu aj zdroj.",
   "projects.panel.copyFlow": "Kopírovať ako vypnutý návrh",
   "projects.panel.flowName": "{project} · {flow}",
   "projects.panel.archiveNote": "Poznámka k archivácii · {note}",
@@ -932,7 +966,8 @@ export default {
   "projects.editorBar.working": "Spracúva sa…",
   "projects.editorBar.attachedChain": "Zobraziť zdroje ({count})",
   "projects.editorBar.drawerHeading": "Zdroje správy",
-  "projects.editorBar.drawerLead": "Zdroje sa otvoria na novej karte. Pripnuté súbory sa otvoria vo verzii citovanej v správe.",
+  "projects.editorBar.drawerLead":
+    "Zdroje sa otvoria na novej karte. Pripnuté súbory sa otvoria vo verzii citovanej v správe.",
   "projects.editorBar.openGoalFromReport": "Otvoriť projekt",
   "projects.editorBar.noEvidenceRefs": "K správe nie sú pripojené odkazy na overené podklady.",
   "projects.editorBar.jumpToSource": "Zobraziť zdroj",
@@ -992,10 +1027,12 @@ export default {
   "projects.workspace.reportFormat.smartdoc": "Inteligentný dokument",
   "projects.workspace.reportFormat.doc": "Dokument",
   "projects.workspace.reportFormat.slide": "Prezentácie",
-  "projects.workspace.evidenceRefsCount": "{count, plural, one {# overený zdroj} few {# overené zdroje} other {# overených zdrojov}}",
+  "projects.workspace.evidenceRefsCount":
+    "{count, plural, one {# overený zdroj} few {# overené zdroje} other {# overených zdrojov}}",
   "projects.workspace.shareButton": "Zdieľať",
   "projects.workspace.shareHeading": "Zdieľať projekt",
-  "projects.workspace.shareLead": "Prístup sa vzťahuje na tento projekt. Súbory, správy a schválenia si zachovajú vlastné povolenia.",
+  "projects.workspace.shareLead":
+    "Prístup sa vzťahuje na tento projekt. Súbory, správy a schválenia si zachovajú vlastné povolenia.",
   "projects.workspace.shareTabUser": "Osoba",
   "projects.workspace.shareTabGroup": "Skupina",
   "projects.workspace.shareTabDepartment": "Oddelenie",
@@ -1017,7 +1054,8 @@ export default {
   "projects.nav.library": "Knižnica",
   "projects.nav.libraryPrecedents": "Precedensy a zásady",
   "projects.workspace.advisorFocusHeading": "Položky na kontrolu",
-  "projects.workspace.focusCountBadge": "{count, plural, one {# prioritná položka} few {# prioritné položky} other {# prioritných položiek}}",
+  "projects.workspace.focusCountBadge":
+    "{count, plural, one {# prioritná položka} few {# prioritné položky} other {# prioritných položiek}}",
   "projects.workspace.runAdvisorShort": "Skontrolovať teraz",
   "projects.workspace.advisorAllClear": "Momentálne nehrozia žiadne naliehavé riziká.",
   "projects.workspace.advisorOtherToggle": "Zobraziť ďalšie aktualizácie a vyriešené položky ({count, number})",
@@ -1029,15 +1067,19 @@ export default {
   "projects.workspace.reportPromptLabel": "Zameranie alebo pokyny (nepovinné)",
   "projects.workspace.accessButton": "Prístup",
   "projects.app.projects.name": "Projekty",
-  "projects.app.projects.description": "Organizujte prácu, spolupracujte, žiadajte o schválenie a kontrolujte výsledky v jednom projekte.",
+  "projects.app.projects.description":
+    "Organizujte prácu, spolupracujte, žiadajte o schválenie a kontrolujte výsledky v jednom projekte.",
   "projects.desk.allReached": "Všetky míľniky sú dosiahnuté",
   "projects.desk.date": "Dátum",
   "projects.desk.deadline": "Termín {date}",
   "projects.desk.done": "Dosiahnuté",
-  "projects.desk.due": "{days, plural, =0 {Dnes} =1 {Zajtra} one {O # deň} few {O # dni} many {O # dňa} other {O # dní}}, {date}",
-  "projects.desk.late": "{days, plural, one {Meškanie # deň} few {Meškanie # dni} many {Meškanie # dňa} other {Meškanie # dní}}, {date}",
+  "projects.desk.due":
+    "{days, plural, =0 {Dnes} =1 {Zajtra} one {O # deň} few {O # dni} many {O # dňa} other {O # dní}}, {date}",
+  "projects.desk.late":
+    "{days, plural, one {Meškanie # deň} few {Meškanie # dni} many {Meškanie # dňa} other {Meškanie # dní}}, {date}",
   "projects.desk.mark": "{title}, {date}",
-  "projects.desk.milestones": "{done} z {total, plural, one {# míľnika} few {# míľnikov} many {# míľnika} other {# míľnikov}}",
+  "projects.desk.milestones":
+    "{done} z {total, plural, one {# míľnika} few {# míľnikov} many {# míľnika} other {# míľnikov}}",
   "projects.desk.move": "Presunúť",
   "projects.desk.moved": "{title}: presunuté na {date}",
   "projects.desk.noDate": "Dátum nie je nastavený",
@@ -1068,8 +1110,10 @@ export default {
   "projects.desk.share": "{name}: hotové {share}",
   "projects.desk.tasks": "{done} z {total, plural, one {# úlohy} few {# úloh} many {# úlohy} other {# úloh}}",
   "projects.desk.tasksDone": "Všetky úlohy sú hotové",
-  "projects.desk.tasksLeft": "{count, plural, one {Zostáva # úloha} few {Zostávajú # úlohy} many {Zostáva # úlohy} other {Zostáva # úloh}}",
+  "projects.desk.tasksLeft":
+    "{count, plural, one {Zostáva # úloha} few {Zostávajú # úlohy} many {Zostáva # úlohy} other {Zostáva # úloh}}",
   "projects.desk.today": "Dnes",
-  "projects.widget.progress.description": "Ako ďaleko sú vaše projekty, v akom stave je každý z nich a míľniky na tri mesiace dopredu.",
-  "projects.widget.progress.label": "Projekty"
+  "projects.widget.progress.description":
+    "Ako ďaleko sú vaše projekty, v akom stave je každý z nich a míľniky na tri mesiace dopredu.",
+  "projects.widget.progress.label": "Projekty",
 };

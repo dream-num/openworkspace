@@ -12,5 +12,5 @@ export default {
   "drive.creation.kind.folder": "Папка",
   "drive.creation.kind.upload": "Загрузить файл",
   "drive.nearby.off": "Ваша организация не разрешает получать файлы с компьютеров поблизости.",
-  "drive.approvals.categoryUnavailable": "Бизнес-категории недоступны. Уберите категорию и повторите попытку."
+  "drive.approvals.categoryUnavailable": "Бизнес-категории недоступны. Уберите категорию и повторите попытку.",
 };

@@ -6,12 +6,21 @@ import { UniverBoardsThreadCommentMobileUIPlugin } from "@univerjs-pro/boards-th
 import { UniverBoardsMobileUIPlugin } from "@univerjs-pro/boards-ui";
 import { UniverDocsLatexMobileUIPlugin } from "@univerjs-pro/docs-latex-ui";
 import { UniverResourcesUIPlugin } from "@univerjs-pro/resources-ui";
-import { phonePlugins } from "./phone.ts";
 import { sharedPhonePlugins, workbench } from "./phone.shared.ts";
+import { phonePlugins } from "./phone.ts";
 
 // Whiteboards on a phone.
-export default phonePlugins([
-  ...sharedPhonePlugins, UniverBoardsMobileUIPlugin, UniverBoardsChartMobileUIPlugin, UniverBoardsMindMobileUIPlugin,
-  UniverResourcesUIPlugin, UniverBoardsResourcesMobileUIPlugin, UniverBoardsTableMobileUIPlugin, UniverBoardsThreadCommentMobileUIPlugin,
-  UniverDocsLatexMobileUIPlugin,
-], workbench);
+export default phonePlugins(
+  [
+    ...sharedPhonePlugins,
+    UniverBoardsMobileUIPlugin,
+    UniverBoardsChartMobileUIPlugin,
+    UniverBoardsMindMobileUIPlugin,
+    UniverResourcesUIPlugin,
+    UniverBoardsResourcesMobileUIPlugin,
+    UniverBoardsTableMobileUIPlugin,
+    UniverBoardsThreadCommentMobileUIPlugin,
+    UniverDocsLatexMobileUIPlugin,
+  ],
+  workbench,
+);

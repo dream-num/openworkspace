@@ -26,7 +26,13 @@ export interface SharedPlaces {
 }
 
 /** A member's Workspace Agent as the directory lists it. */
-export interface DirectoryAgent { id: string; name: string; picture?: string; of: string; face?: AgentFace }
+export interface DirectoryAgent {
+  id: string;
+  name: string;
+  picture?: string;
+  of: string;
+  face?: AgentFace;
+}
 
 /** The members' agents. */
 export interface AgentSource {
@@ -41,4 +47,7 @@ export interface Directory {
 }
 
 /** The organization module provides it. */
-export const DIRECTORY = token<Directory>("workspace.directory", "the directory people are found in, and the places they share");
+export const DIRECTORY = token<Directory>(
+  "workspace.directory",
+  "the directory people are found in, and the places they share",
+);

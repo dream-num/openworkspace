@@ -1,5 +1,13 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
-import type { DstPolicy, Instant, LocalDateTime, PlainDate, PlainTime, TimeZoneId, WeekDay } from "@open-workspace/core/localization";
+import type {
+  DstPolicy,
+  Instant,
+  LocalDateTime,
+  PlainDate,
+  PlainTime,
+  TimeZoneId,
+  WeekDay,
+} from "@open-workspace/core/localization";
 
 /*
  * Time with Temporal's semantics (GLB-027 to GLB-030, GLB-034; docs/design/globalization.md, section 6). Five kinds
@@ -20,8 +28,17 @@ import type { DstPolicy, Instant, LocalDateTime, PlainDate, PlainTime, TimeZoneI
 
 export type { DstPolicy, Instant, LocalDateTime, PlainDate, PlainTime, TimeZoneId, WeekDay };
 
-export interface DateFields { year: number; month: number; day: number }
-export interface TimeFields { hour: number; minute: number; second: number; millisecond: number }
+export interface DateFields {
+  year: number;
+  month: number;
+  day: number;
+}
+export interface TimeFields {
+  hour: number;
+  minute: number;
+  second: number;
+  millisecond: number;
+}
 export type DateTimeFields = DateFields & TimeFields;
 
 const DAY_MS = 86_400_000;
@@ -53,7 +70,9 @@ function dateOfEpochDay(days: number): DateFields {
   const z = days + 719468;
   const era = Math.floor(z / 146097);
   const dayOfEra = z - era * 146097;
-  const yearOfEra = Math.floor((dayOfEra - Math.floor(dayOfEra / 1460) + Math.floor(dayOfEra / 36524) - Math.floor(dayOfEra / 146096)) / 365);
+  const yearOfEra = Math.floor(
+    (dayOfEra - Math.floor(dayOfEra / 1460) + Math.floor(dayOfEra / 36524) - Math.floor(dayOfEra / 146096)) / 365,
+  );
   const dayOfYear = dayOfEra - (365 * yearOfEra + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100));
   const shifted = Math.floor((5 * dayOfYear + 2) / 153);
   const day = dayOfYear - Math.floor((153 * shifted + 2) / 5) + 1;
@@ -67,7 +86,8 @@ function dateFields(text: string, what: string): DateFields {
   const match = DATE.exec(text);
   if (!match) invalid(`"${text}" is not ${what}: a date is written YYYY-MM-DD, such as 2026-11-20.`);
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) invalid(`"${text}" is not a day of the calendar.`);
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month))
+    invalid(`"${text}" is not a day of the calendar.`);
   return { year, month, day };
 }
 function timeFields(text: string, what: string): TimeFields {
@@ -89,23 +109,36 @@ export function parseLocalDateTime(value: LocalDateTime): DateTimeFields {
   const text = typeof value === "string" ? value : String(value);
   const at = text.indexOf("T");
   if (at < 0 || /[zZ]|[+-]\d{2}:?\d{2}$/.test(text.slice(at))) {
-    invalid(`"${text}" is not a local date and time: it is written YYYY-MM-DDTHH:MM without a zone or an offset, such as 2026-11-20T09:00.`);
+    invalid(
+      `"${text}" is not a local date and time: it is written YYYY-MM-DDTHH:MM without a zone or an offset, such as 2026-11-20T09:00.`,
+    );
   }
-  return { ...dateFields(text.slice(0, at), "a local date and time"), ...timeFields(text.slice(at + 1), "a local date and time") };
+  return {
+    ...dateFields(text.slice(0, at), "a local date and time"),
+    ...timeFields(text.slice(at + 1), "a local date and time"),
+  };
 }
 /** The milliseconds since the epoch of an instant. An instant is written in UTC with `Z`; anything else is refused. */
 export function epochMilliseconds(value: Instant): number {
   const match = INSTANT.exec(typeof value === "string" ? value : String(value));
-  if (!match) invalid(`"${String(value)}" is not an instant: it is written in UTC with a Z, such as 2026-11-20T03:00:00.000Z.`);
+  if (!match)
+    invalid(`"${String(value)}" is not an instant: it is written in UTC with a Z, such as 2026-11-20T03:00:00.000Z.`);
   const date = dateFields(match[1], "an instant");
   const time = timeFields(match[2], "an instant");
   return epochDay(date) * DAY_MS + time.hour * 3_600_000 + time.minute * 60_000 + time.second * 1000 + time.millisecond;
 }
 
-const check = (read: (value: string) => unknown) => (value: unknown): boolean => {
-  if (typeof value !== "string") return false;
-  try { read(value); return true; } catch { return false; }
-};
+const check =
+  (read: (value: string) => unknown) =>
+  (value: unknown): boolean => {
+    if (typeof value !== "string") return false;
+    try {
+      read(value);
+      return true;
+    } catch {
+      return false;
+    }
+  };
 export const isPlainDate = check(parsePlainDate) as (value: unknown) => value is PlainDate;
 export const isPlainTime = check(parsePlainTime) as (value: unknown) => value is PlainTime;
 export const isLocalDateTime = check(parseLocalDateTime) as (value: unknown) => value is LocalDateTime;
@@ -132,13 +165,23 @@ export function localMilliseconds(value: LocalDateTime): number {
   return wallMilliseconds(parseLocalDateTime(value));
 }
 function wallMilliseconds(fields: DateTimeFields): number {
-  return epochDay(fields) * DAY_MS + fields.hour * 3_600_000 + fields.minute * 60_000 + fields.second * 1000 + fields.millisecond;
+  return (
+    epochDay(fields) * DAY_MS +
+    fields.hour * 3_600_000 +
+    fields.minute * 60_000 +
+    fields.second * 1000 +
+    fields.millisecond
+  );
 }
 export function localFromMilliseconds(ms: number): LocalDateTime {
   const day = Math.floor(ms / DAY_MS);
   const rest = ms - day * DAY_MS;
   return localDateTime({
-    ...dateOfEpochDay(day), hour: Math.floor(rest / 3_600_000), minute: Math.floor(rest / 60_000) % 60, second: Math.floor(rest / 1000) % 60, millisecond: rest % 1000,
+    ...dateOfEpochDay(day),
+    hour: Math.floor(rest / 3_600_000),
+    minute: Math.floor(rest / 60_000) % 60,
+    second: Math.floor(rest / 1000) % 60,
+    millisecond: rest % 1000,
   });
 }
 
@@ -147,15 +190,18 @@ export function localFromMilliseconds(ms: number): LocalDateTime {
 export const dateOf = (value: LocalDateTime): PlainDate => plainDate(parseLocalDateTime(value));
 export const timeOf = (value: LocalDateTime): PlainTime => plainTime(parseLocalDateTime(value));
 /** A date and a clock time put together. It is still local: it has no zone until `toInstant` is given one. */
-export const atTime = (date: PlainDate, time: PlainTime): LocalDateTime => localDateTime({ ...parsePlainDate(date), ...parsePlainTime(time) });
+export const atTime = (date: PlainDate, time: PlainTime): LocalDateTime =>
+  localDateTime({ ...parsePlainDate(date), ...parsePlainTime(time) });
 
-export const addDays = (date: PlainDate, days: number): PlainDate => plainDate(dateOfEpochDay(epochDay(parsePlainDate(date)) + days));
+export const addDays = (date: PlainDate, days: number): PlainDate =>
+  plainDate(dateOfEpochDay(epochDay(parsePlainDate(date)) + days));
 /** Whole days from one date to another: positive when `to` is later. */
-export const daysBetween = (from: PlainDate, to: PlainDate): number => epochDay(parsePlainDate(to)) - epochDay(parsePlainDate(from));
+export const daysBetween = (from: PlainDate, to: PlainDate): number =>
+  epochDay(parsePlainDate(to)) - epochDay(parsePlainDate(from));
 /** Monday is 1 and Sunday 7, as ISO 8601 counts. */
 export function weekDayOf(date: PlainDate): WeekDay {
   // 1970-01-01 was a Thursday.
-  return ((((epochDay(parsePlainDate(date)) + 3) % 7) + 7) % 7 + 1) as WeekDay;
+  return (((((epochDay(parsePlainDate(date)) + 3) % 7) + 7) % 7) + 1) as WeekDay;
 }
 /**
  * The same day of the month a number of calendar months later. A month that has no such day gives its last day
@@ -164,21 +210,25 @@ export function weekDayOf(date: PlainDate): WeekDay {
 export function addMonths(date: PlainDate, months: number, overflow: "constrain" | "reject" = "constrain"): PlainDate {
   const { year, month, day } = parsePlainDate(date);
   const index = year * 12 + (month - 1) + months;
-  const target = { year: Math.floor(index / 12), month: (index % 12 + 12) % 12 + 1 };
+  const target = { year: Math.floor(index / 12), month: (((index % 12) + 12) % 12) + 1 };
   const last = daysInMonth(target.year, target.month);
   if (day > last && overflow === "reject") invalid(`${pad(target.year, 4)}-${pad(target.month)} has no day ${day}.`);
   return plainDate({ ...target, day: Math.min(day, last) });
 }
 export const compareDates = (left: PlainDate, right: PlainDate): number => daysBetween(right, left);
 /** Wall-clock arithmetic on a local date and time: it moves the hands, and knows nothing of any zone's changes. */
-export const addLocal = (value: LocalDateTime, milliseconds: number): LocalDateTime => localFromMilliseconds(localMilliseconds(value) + milliseconds);
+export const addLocal = (value: LocalDateTime, milliseconds: number): LocalDateTime =>
+  localFromMilliseconds(localMilliseconds(value) + milliseconds);
 
 /**
  * An all-day span, such as an event or a holiday (GLB-029): dates, with an end that is exclusive as iCalendar's
  * `DTEND;VALUE=DATE` is. A one-day event on 20 November ends on the 21st. It is the same days for everyone,
  * wherever they are, and it has no instants until someone asks for a day's bounds in a zone.
  */
-export interface AllDaySpan { start: PlainDate; end: PlainDate }
+export interface AllDaySpan {
+  start: PlainDate;
+  end: PlainDate;
+}
 export function allDay(start: PlainDate, days = 1): AllDaySpan {
   if (!Number.isInteger(days) || days < 1) invalid("An all-day span lasts at least one day.");
   return { start: plainDate(parsePlainDate(start)), end: addDays(start, days) };
@@ -207,7 +257,15 @@ export interface FixedClock extends IClock {
 }
 export function fixedClock(at: Instant): FixedClock {
   let now = epochMilliseconds(at);
-  return { now: () => instant(now), set(next) { now = epochMilliseconds(next); }, advance(milliseconds) { now += milliseconds; } };
+  return {
+    now: () => instant(now),
+    set(next) {
+      now = epochMilliseconds(next);
+    },
+    advance(milliseconds) {
+      now += milliseconds;
+    },
+  };
 }
 
 /* ---- The rules of the time zones. ---- */
@@ -232,8 +290,17 @@ function formatOf(zone: string) {
   if (format === undefined) {
     try {
       format = new Intl.DateTimeFormat("en-US", {
-        timeZone: zone, calendar: "gregory", numberingSystem: "latn", hourCycle: "h23", era: "short",
-        year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+        timeZone: zone,
+        calendar: "gregory",
+        numberingSystem: "latn",
+        hourCycle: "h23",
+        era: "short",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
       });
     } catch {
       format = null;
@@ -258,8 +325,11 @@ export const intlZoneRules: ZoneRules = {
     const parts: Record<string, string> = {};
     for (const { type, value } of format.formatToParts(new Date(epochMs))) parts[type] = value;
     if (parts.era !== "AD") return undefined;
-    const local = epochDay({ year: Number(parts.year), month: Number(parts.month), day: Number(parts.day) }) * 86_400
-      + Number(parts.hour) * 3600 + Number(parts.minute) * 60 + Number(parts.second);
+    const local =
+      epochDay({ year: Number(parts.year), month: Number(parts.month), day: Number(parts.day) }) * 86_400 +
+      Number(parts.hour) * 3600 +
+      Number(parts.minute) * 60 +
+      Number(parts.second);
     const offset = local - Math.floor(epochMs / 1000);
     if (offsets.size >= 4096) offsets.clear();
     offsets.set(key, offset);
@@ -275,7 +345,11 @@ export const intlZoneRules: ZoneRules = {
  * Rules as another release of the time zone data would have them: the base's, except that from an instant on a zone
  * has another offset. For comparing what a change of the rules moves (GLB-034) without waiting for one.
  */
-export function withZoneChange(base: ZoneRules, version: string, changes: { zone: TimeZoneId; from: Instant; offsetSeconds: number }[]): ZoneRules {
+export function withZoneChange(
+  base: ZoneRules,
+  version: string,
+  changes: { zone: TimeZoneId; from: Instant; offsetSeconds: number }[],
+): ZoneRules {
   const changed = changes.map((change) => ({ ...change, fromMs: epochMilliseconds(change.from) }));
   return {
     version,
@@ -317,19 +391,39 @@ export interface TimeRuntime {
   authoritative: boolean;
 }
 export function timeRuntime(rules: ZoneRules = intlZoneRules): TimeRuntime {
-  const failed = probes.filter(([zone, at, expected]) => {
-    try { return rules.offsetSeconds(zone, epochMilliseconds(at)) !== expected; } catch { return true; }
-  }).map(([zone, at]) => `${zone} at ${at}`);
+  const failed = probes
+    .filter(([zone, at, expected]) => {
+      try {
+        return rules.offsetSeconds(zone, epochMilliseconds(at)) !== expected;
+      } catch {
+        return true;
+      }
+    })
+    .map(([zone, at]) => `${zone} at ${at}`);
   let zones = 0;
-  try { zones = rules.zones().length; } catch { /* a runtime without the list has none to offer */ }
+  try {
+    zones = rules.zones().length;
+  } catch {
+    /* a runtime without the list has none to offer */
+  }
   const ok = failed.length === 0;
-  return { tzdb: rules.version, zones, failed, ok, authoritative: ok && rules.version !== "unknown" && rules.version !== "" };
+  return {
+    tzdb: rules.version,
+    zones,
+    failed,
+    ok,
+    authoritative: ok && rules.version !== "unknown" && rules.version !== "",
+  };
 }
 
 /* ---- Local times in a zone. ---- */
 
 /** A local date and time that is one instant in its zone. */
-export interface ExactLocal { kind: "exact"; instant: Instant; offsetSeconds: number }
+export interface ExactLocal {
+  kind: "exact";
+  instant: Instant;
+  offsetSeconds: number;
+}
 /** A local date and time the zone's clocks skip: they go from `offsetBefore` to `offsetAfter` at `transition`. */
 export interface SkippedLocal {
   kind: "skipped";
@@ -396,12 +490,16 @@ export function offsetName(seconds: number): string {
 export function explainResolution(local: LocalDateTime, zone: TimeZoneId, resolution: LocalResolution): string {
   const shown = local.replace("T", " ");
   if (resolution.kind === "skipped") {
-    return `${shown} does not exist in ${zone}: at ${resolution.transition} its clocks go from ${offsetName(resolution.offsetBefore)} to ${offsetName(resolution.offsetAfter)}. `
-      + `Skip it, or move it forward to ${resolution.shiftedForward.local.replace("T", " ")} (${resolution.shiftedForward.instant}).`;
+    return (
+      `${shown} does not exist in ${zone}: at ${resolution.transition} its clocks go from ${offsetName(resolution.offsetBefore)} to ${offsetName(resolution.offsetAfter)}. ` +
+      `Skip it, or move it forward to ${resolution.shiftedForward.local.replace("T", " ")} (${resolution.shiftedForward.instant}).`
+    );
   }
   if (resolution.kind === "repeated") {
-    return `${shown} happens twice in ${zone}: at ${resolution.transition} its clocks go from ${offsetName(resolution.earlier.offsetSeconds)} back to ${offsetName(resolution.later.offsetSeconds)}. `
-      + `Choose the earlier (${resolution.earlier.instant}) or the later (${resolution.later.instant}).`;
+    return (
+      `${shown} happens twice in ${zone}: at ${resolution.transition} its clocks go from ${offsetName(resolution.earlier.offsetSeconds)} back to ${offsetName(resolution.later.offsetSeconds)}. ` +
+      `Choose the earlier (${resolution.earlier.instant}) or the later (${resolution.later.instant}).`
+    );
   }
   return `${shown} in ${zone} is ${resolution.instant} (${offsetName(resolution.offsetSeconds)}).`;
 }
@@ -410,22 +508,29 @@ export function createTimeService(options: { clock?: IClock; rules?: ZoneRules }
   const clock = options.clock ?? systemClock;
   const rules = options.rules ?? intlZoneRules;
   let checked: TimeRuntime | undefined;
-  const runtime = () => checked ??= timeRuntime(rules);
+  const runtime = () => (checked ??= timeRuntime(rules));
 
   const offsetAt = (zone: TimeZoneId, epochMs: number): number => {
     // A runtime whose zones are wrong shows wrong times without saying so: nothing is worked out on it.
-    if (!runtime().ok) throw new WorkspaceError("unavailable", `Time zones cannot be trusted in this environment: it has ${runtime().failed.join(", ")} wrong.`);
+    if (!runtime().ok)
+      throw new WorkspaceError(
+        "unavailable",
+        `Time zones cannot be trusted in this environment: it has ${runtime().failed.join(", ")} wrong.`,
+      );
     const offset = rules.offsetSeconds(zone, epochMs);
-    if (offset === undefined) invalid(`"${String(zone)}" is not a time zone known here. Use an IANA id, such as Asia/Tokyo.`);
+    if (offset === undefined)
+      invalid(`"${String(zone)}" is not a time zone known here. Use an IANA id, such as Asia/Tokyo.`);
     return offset;
   };
   /** The instant, to the second, at which a zone's offset changes between two instants that have different offsets. */
   const transitionBetween = (zone: TimeZoneId, beforeMs: number, afterMs: number): number => {
     const first = offsetAt(zone, beforeMs);
-    let low = Math.floor(beforeMs / 1000), high = Math.ceil(afterMs / 1000);
+    let low = Math.floor(beforeMs / 1000),
+      high = Math.ceil(afterMs / 1000);
     while (high - low > 1) {
       const middle = Math.floor((low + high) / 2);
-      if (offsetAt(zone, middle * 1000) === first) low = middle; else high = middle;
+      if (offsetAt(zone, middle * 1000) === first) low = middle;
+      else high = middle;
     }
     return high * 1000;
   };
@@ -433,26 +538,35 @@ export function createTimeService(options: { clock?: IClock; rules?: ZoneRules }
   function resolveWall(wall: number, zone: TimeZoneId): LocalResolution {
     // The offsets a day before and a day after bracket any change; an instant is right when the zone, asked at that
     // instant, gives back the offset it was made with.
-    const before = offsetAt(zone, wall - DAY_MS), after = offsetAt(zone, wall + DAY_MS);
+    const before = offsetAt(zone, wall - DAY_MS),
+      after = offsetAt(zone, wall + DAY_MS);
     if (before === after) {
       const ms = wall - before * 1000;
       if (offsetAt(zone, ms) === before) return { kind: "exact", instant: instant(ms), offsetSeconds: before };
     }
-    const candidates = [...new Set([before, after])].map((offset) => ({ offset, ms: wall - offset * 1000 })).filter(({ offset, ms }) => offsetAt(zone, ms) === offset)
+    const candidates = [...new Set([before, after])]
+      .map((offset) => ({ offset, ms: wall - offset * 1000 }))
+      .filter(({ offset, ms }) => offsetAt(zone, ms) === offset)
       .sort((left, right) => left.ms - right.ms);
-    if (candidates.length === 1) return { kind: "exact", instant: instant(candidates[0].ms), offsetSeconds: candidates[0].offset };
+    if (candidates.length === 1)
+      return { kind: "exact", instant: instant(candidates[0].ms), offsetSeconds: candidates[0].offset };
     if (candidates.length === 2) {
       const [earlier, later] = candidates;
       return {
-        kind: "repeated", transition: instant(transitionBetween(zone, earlier.ms, later.ms)),
-        earlier: { instant: instant(earlier.ms), offsetSeconds: earlier.offset }, later: { instant: instant(later.ms), offsetSeconds: later.offset },
+        kind: "repeated",
+        transition: instant(transitionBetween(zone, earlier.ms, later.ms)),
+        earlier: { instant: instant(earlier.ms), offsetSeconds: earlier.offset },
+        later: { instant: instant(later.ms), offsetSeconds: later.offset },
       };
     }
     // Nothing fits: the clocks jumped over this time. Read with the offset from before the jump, it lands after it,
     // moved on by the length of the gap: RFC 5545's reading of such a time, and Temporal's `later`.
     const shifted = wall - before * 1000;
     return {
-      kind: "skipped", transition: instant(transitionBetween(zone, wall - after * 1000, shifted)), offsetBefore: before, offsetAfter: after,
+      kind: "skipped",
+      transition: instant(transitionBetween(zone, wall - after * 1000, shifted)),
+      offsetBefore: before,
+      offsetAfter: after,
       shiftedForward: { local: localFromMilliseconds(shifted + after * 1000), instant: instant(shifted) },
     };
   }
@@ -465,19 +579,47 @@ export function createTimeService(options: { clock?: IClock; rules?: ZoneRules }
     const fields = parseLocalDateTime(local);
     const resolution = resolveWall(wallMilliseconds(fields), zone);
     const normal = localDateTime(fields);
-    if (resolution.kind === "exact") return { instant: resolution.instant, applied: "exact", local: normal, resolution };
+    if (resolution.kind === "exact")
+      return { instant: resolution.instant, applied: "exact", local: normal, resolution };
     if (resolution.kind === "skipped") {
       if (policy.skipped === "skip") return { applied: "skip", resolution };
-      if (policy.skipped === "shiftForward") return { instant: resolution.shiftedForward.instant, applied: "shiftForward", local: resolution.shiftedForward.local, resolution };
+      if (policy.skipped === "shiftForward")
+        return {
+          instant: resolution.shiftedForward.instant,
+          applied: "shiftForward",
+          local: resolution.shiftedForward.local,
+          resolution,
+        };
     } else {
-      if (policy.repeated === "earlier") return { instant: resolution.earlier.instant, applied: "earlier", local: normal, resolution };
-      if (policy.repeated === "later") return { instant: resolution.later.instant, applied: "later", local: normal, resolution };
+      if (policy.repeated === "earlier")
+        return { instant: resolution.earlier.instant, applied: "earlier", local: normal, resolution };
+      if (policy.repeated === "later")
+        return { instant: resolution.later.instant, applied: "later", local: normal, resolution };
     }
     throw new WorkspaceError("invalid_input", explainResolution(local, zone, resolution), {
-      detail: resolution.kind === "skipped"
-        ? { kind: "skipped", local: normal, timeZone: zone, transition: resolution.transition, shiftedForward: resolution.shiftedForward.instant, choices: ["skip", "shiftForward"] }
-        : { kind: "repeated", local: normal, timeZone: zone, transition: resolution.transition, earlier: resolution.earlier.instant, later: resolution.later.instant, choices: ["earlier", "later"] },
-      hint: resolution.kind === "skipped" ? "Choose another time, or say what to do with a time that is skipped: skip or shiftForward." : "Say which of the two is meant: earlier or later.",
+      detail:
+        resolution.kind === "skipped"
+          ? {
+              kind: "skipped",
+              local: normal,
+              timeZone: zone,
+              transition: resolution.transition,
+              shiftedForward: resolution.shiftedForward.instant,
+              choices: ["skip", "shiftForward"],
+            }
+          : {
+              kind: "repeated",
+              local: normal,
+              timeZone: zone,
+              transition: resolution.transition,
+              earlier: resolution.earlier.instant,
+              later: resolution.later.instant,
+              choices: ["earlier", "later"],
+            },
+      hint:
+        resolution.kind === "skipped"
+          ? "Choose another time, or say what to do with a time that is skipped: skip or shiftForward."
+          : "Say which of the two is meant: earlier or later.",
     });
   }
 
@@ -489,11 +631,16 @@ export function createTimeService(options: { clock?: IClock; rules?: ZoneRules }
   const startOfDay = (date: PlainDate, zone: TimeZoneId): Instant => {
     const midnight = atTime(date, "00:00");
     const found = resolve(midnight, zone);
-    return found.kind === "exact" ? found.instant : found.kind === "repeated" ? found.earlier.instant : found.transition;
+    return found.kind === "exact"
+      ? found.instant
+      : found.kind === "repeated"
+        ? found.earlier.instant
+        : found.transition;
   };
 
   return {
-    clock, rules,
+    clock,
+    rules,
     now: () => clock.now(),
     zones: () => rules.zones(),
     isZone: (zone) => typeof zone === "string" && rules.offsetSeconds(zone, 0) !== undefined,
@@ -501,8 +648,16 @@ export function createTimeService(options: { clock?: IClock; rules?: ZoneRules }
     runtime,
     assertAuthoritative() {
       const state = runtime();
-      if (!state.ok) throw new WorkspaceError("unavailable", `Time zones cannot be trusted in this environment: it has ${state.failed.join(", ")} wrong.`);
-      if (!state.authoritative) throw new WorkspaceError("unavailable", "This environment does not say which release of the time zone database it has, so nothing is scheduled by it.");
+      if (!state.ok)
+        throw new WorkspaceError(
+          "unavailable",
+          `Time zones cannot be trusted in this environment: it has ${state.failed.join(", ")} wrong.`,
+        );
+      if (!state.authoritative)
+        throw new WorkspaceError(
+          "unavailable",
+          "This environment does not say which release of the time zone database it has, so nothing is scheduled by it.",
+        );
     },
     offsetSeconds: (zone, at) => offsetAt(zone, epochMilliseconds(at)),
     toLocal,
@@ -525,7 +680,10 @@ export function calendarDays(zone: TimeZoneId, now = Date.now()) {
   const year = Number(today.slice(0, 4));
   const start = (date: string) => epochMilliseconds(timeService.dayBounds(date, zone).start);
   return {
-    day, today, year, start,
+    day,
+    today,
+    year,
+    start,
     /** Search input can come from a URL, including dates whose boundaries fall outside the instant range. */
     bounds(date: string) {
       if (!isPlainDate(date)) return undefined;

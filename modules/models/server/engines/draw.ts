@@ -1,8 +1,9 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { generateImage } from "ai";
 import type { ImageShape } from "@open-workspace/server-core/models";
-import { failureOf, ProviderFailure, type Endpoint } from "../providers/index.ts";
+import { generateImage } from "ai";
+import { failureOf, ProviderFailure } from "../providers/index.ts";
+import type { Endpoint } from "../providers/index.ts";
 
 /*
  * The engines that draw a picture from a description (BP19; GEN-010): image generation. One kind of service so far,
@@ -52,7 +53,12 @@ const fileOf = (bytes: Uint8Array, type: string) => new Blob([Uint8Array.from(by
 /** OpenAI's GPT image models always answer in base64 and refuse to be asked for it; other models answer an address unless asked. */
 const answersBase64 = (model: string) => /^(gpt-image|chatgpt-image)/i.test(model.split("/").at(-1) ?? model);
 
-async function editImage(send: typeof fetch, baseURL: string, key: string | undefined, request: DrawingRequest): Promise<{ bytes: Uint8Array; mediaType: string }> {
+async function editImage(
+  send: typeof fetch,
+  baseURL: string,
+  key: string | undefined,
+  request: DrawingRequest,
+): Promise<{ bytes: Uint8Array; mediaType: string }> {
   const source = request.sourceImage!;
   const form = new FormData();
   form.set("model", request.model);
@@ -65,10 +71,15 @@ async function editImage(send: typeof fetch, baseURL: string, key: string | unde
   if (request.mask) form.set("mask", fileOf(request.mask, "image/png"), "mask.png");
   const headers: Record<string, string> = {};
   if (key) headers.Authorization = `Bearer ${key}`;
-  const response = await send(`${baseURL}/images/edits`, { method: "POST", headers, body: form, signal: request.signal });
+  const response = await send(`${baseURL}/images/edits`, {
+    method: "POST",
+    headers,
+    body: form,
+    signal: request.signal,
+  });
   if (!response.ok) {
     const retryAfter = response.headers.get("retry-after");
-    const body = await response.json().catch(() => ({})) as { error?: { message?: string } };
+    const body = (await response.json().catch(() => ({}))) as { error?: { message?: string } };
     const message = body.error?.message ?? `The image edit endpoint answered ${response.status}.`;
     if (response.status === 429) {
       const parsed = retryAfter ? Number(retryAfter) : Number.NaN;
@@ -79,7 +90,7 @@ async function editImage(send: typeof fetch, baseURL: string, key: string | unde
     }
     throw new ProviderFailure(response.status >= 400 && response.status < 500 ? "refused" : "failed", message);
   }
-  const payload = await response.json() as { data?: { b64_json?: string }[] };
+  const payload = (await response.json()) as { data?: { b64_json?: string }[] };
   const encoded = payload.data?.[0]?.b64_json;
   if (!encoded) throw new ProviderFailure("failed", "The provider answered without an edited image.");
   return { bytes: Uint8Array.from(Buffer.from(encoded, "base64")), mediaType: "image/png" };
@@ -90,14 +101,33 @@ export function drawingEngineFor(endpoint: Endpoint): DrawingEngine {
   return {
     async draw(request) {
       if (endpoint.family !== "openai" && endpoint.family !== "openai-compatible") {
-        throw new ProviderFailure("refused", "This kind of connection offers no image generation the workspace can call: use an OpenAI or OpenAI-compatible one.");
+        throw new ProviderFailure(
+          "refused",
+          "This kind of connection offers no image generation the workspace can call: use an OpenAI or OpenAI-compatible one.",
+        );
       }
       try {
-        if (request.sourceImage) return await editImage(endpoint.transport?.send ?? fetch, baseURL, endpoint.key, request);
-        const model = endpoint.family === "openai"
-          ? createOpenAI({ baseURL, fetch: endpoint.transport?.send, apiKey: endpoint.key ?? "" }).image(request.model)
-          : createOpenAICompatible({ name: "connection", baseURL, fetch: endpoint.transport?.send, apiKey: endpoint.key }).imageModel(request.model);
-        const answer = await generateImage({ model, prompt: request.prompt, n: 1, size: sizeOf(request.model, request.shape), maxRetries: 0, abortSignal: request.signal });
+        if (request.sourceImage)
+          return await editImage(endpoint.transport?.send ?? fetch, baseURL, endpoint.key, request);
+        const model =
+          endpoint.family === "openai"
+            ? createOpenAI({ baseURL, fetch: endpoint.transport?.send, apiKey: endpoint.key ?? "" }).image(
+                request.model,
+              )
+            : createOpenAICompatible({
+                name: "connection",
+                baseURL,
+                fetch: endpoint.transport?.send,
+                apiKey: endpoint.key,
+              }).imageModel(request.model);
+        const answer = await generateImage({
+          model,
+          prompt: request.prompt,
+          n: 1,
+          size: sizeOf(request.model, request.shape),
+          maxRetries: 0,
+          abortSignal: request.signal,
+        });
         return { bytes: answer.image.uint8Array, mediaType: answer.image.mediaType || "image/png" };
       } catch (error) {
         if (error instanceof ProviderFailure) throw error;

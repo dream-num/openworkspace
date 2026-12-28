@@ -6,7 +6,9 @@ const clock = createTimeService();
 
 // Calendar supplies occurrences in start order. Instant rooms have a link time but no scheduled end.
 export function orderDiscussions(items: ProjectItem[], now: number) {
-  const active: ProjectItem[] = [], upcoming: ProjectItem[] = [], recent: ProjectItem[] = [];
+  const active: ProjectItem[] = [],
+    upcoming: ProjectItem[] = [],
+    recent: ProjectItem[] = [];
   for (const item of items) {
     if (item.kind === "meeting") recent.push(item);
     else if (item.start !== undefined && item.start > now) upcoming.push(item);

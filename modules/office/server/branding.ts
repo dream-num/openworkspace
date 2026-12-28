@@ -1,10 +1,17 @@
-import { DocumentFlavor, getDocsEmptySnapshot, LocaleType, type IDocumentData, type IWorkbookData } from "@univerjs/core";
-import { getSlidesEmptySnapshot, SlideBackgroundTypeEnum, type ISlideData } from "@univerjs-pro/slides";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
-  BRANDING_FONTS, HEX_COLOR_PATTERN, officeBrandingEvents, SLIDE_THEMES,
-  type BrandingDefaultsSettings, type BrandingFontChoice, type EffectiveBrandingDefaults, type SlideThemeChoice,
+  BRANDING_FONTS,
+  HEX_COLOR_PATTERN,
+  officeBrandingEvents,
+  SLIDE_THEMES,
+} from "@open-workspace/core/document-management";
+import type {
+  BrandingDefaultsSettings,
+  BrandingFontChoice,
+  EffectiveBrandingDefaults,
+  SlideThemeChoice,
 } from "@open-workspace/core/document-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
@@ -12,6 +19,10 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { Events } from "@open-workspace/server-core/events";
+import { getSlidesEmptySnapshot, SlideBackgroundTypeEnum } from "@univerjs-pro/slides";
+import type { ISlideData } from "@univerjs-pro/slides";
+import { DocumentFlavor, getDocsEmptySnapshot, LocaleType } from "@univerjs/core";
+import type { IDocumentData, IWorkbookData } from "@univerjs/core";
 
 /*
  * Default branded documents and themes (BP30; DOCM-003).
@@ -49,7 +60,7 @@ function normalizeAccentColor(raw: unknown): string {
   return text.toLowerCase();
 }
 
-const HEADER_CONTROL_CHARS = /[\r\n\u0000-\u001f\u007f]+/g;
+const HEADER_CONTROL_CHARS = /(?:[^\x20-\x7e\u0080-\uffff]|[\r\n])+/g;
 
 function sanitizeHeaderText(raw: string): string {
   return raw.replace(HEADER_CONTROL_CHARS, " ").trim();
@@ -65,39 +76,84 @@ function normalizeHeaderText(raw: unknown): string {
 
 export const brandingSettings: ServerConfigDefinition[] = [
   {
-    key: BRANDING_KEYS.enabled, version: 1, type: "boolean", label: "Apply branded document defaults",
-    description: "Automatically apply organization font, accent color, header text and slide theme to newly created Docs, Smart Docs, Sheets and Slides.",
-    default: false, scopes: ["organization"], effect: "live",
+    key: BRANDING_KEYS.enabled,
+    version: 1,
+    type: "boolean",
+    label: "Apply branded document defaults",
+    description:
+      "Automatically apply organization font, accent color, header text and slide theme to newly created Docs, Smart Docs, Sheets and Slides.",
+    default: false,
+    scopes: ["organization"],
+    effect: "live",
   },
   {
-    key: BRANDING_KEYS.useOrgBrand, version: 1, type: "boolean", label: "Inherit organization brand",
-    description: "Pull default font, accent color and document header text from Account › Brand when Office-specific values are set to inherit.",
-    default: true, scopes: ["organization"], effect: "live",
+    key: BRANDING_KEYS.useOrgBrand,
+    version: 1,
+    type: "boolean",
+    label: "Inherit organization brand",
+    description:
+      "Pull default font, accent color and document header text from Account › Brand when Office-specific values are set to inherit.",
+    default: true,
+    scopes: ["organization"],
+    effect: "live",
   },
   {
-    key: BRANDING_KEYS.fontFamily, version: 1, type: "enum", options: [...BRANDING_FONTS], label: "Default document font",
-    description: "Default font family applied to newly created Docs, Sheets and Slides. Choose inherit to follow Account › Brand.",
-    default: "inherit", scopes: ["organization"], effect: "live",
+    key: BRANDING_KEYS.fontFamily,
+    version: 1,
+    type: "enum",
+    options: [...BRANDING_FONTS],
+    label: "Default document font",
+    description:
+      "Default font family applied to newly created Docs, Sheets and Slides. Choose inherit to follow Account › Brand.",
+    default: "inherit",
+    scopes: ["organization"],
+    effect: "live",
   },
   {
-    key: BRANDING_KEYS.accentColor, version: 1, type: "string", label: "Default document accent color",
-    description: "Primary accent color (#rrggbb) for document headers, spreadsheet headers/tabs and slide themes, or inherit to follow Account › Brand.",
-    default: "inherit", scopes: ["organization"], effect: "live", normalize: normalizeAccentColor,
+    key: BRANDING_KEYS.accentColor,
+    version: 1,
+    type: "string",
+    label: "Default document accent color",
+    description:
+      "Primary accent color (#rrggbb) for document headers, spreadsheet headers/tabs and slide themes, or inherit to follow Account › Brand.",
+    default: "inherit",
+    scopes: ["organization"],
+    effect: "live",
+    normalize: normalizeAccentColor,
   },
   {
-    key: BRANDING_KEYS.headerText, version: 1, type: "string", label: "Default document header text",
-    description: "Default header text added to newly created paged documents and slides. Use inherit to pull the organization Brand name, or none to omit.",
-    default: "inherit", scopes: ["organization"], effect: "live", normalize: normalizeHeaderText,
+    key: BRANDING_KEYS.headerText,
+    version: 1,
+    type: "string",
+    label: "Default document header text",
+    description:
+      "Default header text added to newly created paged documents and slides. Use inherit to pull the organization Brand name, or none to omit.",
+    default: "inherit",
+    scopes: ["organization"],
+    effect: "live",
+    normalize: normalizeHeaderText,
   },
   {
-    key: BRANDING_KEYS.slideTheme, version: 1, type: "enum", options: [...SLIDE_THEMES], label: "Default slide theme",
+    key: BRANDING_KEYS.slideTheme,
+    version: 1,
+    type: "enum",
+    options: [...SLIDE_THEMES],
+    label: "Default slide theme",
     description: "Default slide background theme applied to newly created presentations: light, tinted or dark.",
-    default: "light", scopes: ["organization"], effect: "live",
+    default: "light",
+    scopes: ["organization"],
+    effect: "live",
   },
   {
-    key: BRANDING_KEYS.sheetHeaderStyle, version: 1, type: "boolean", label: "Style spreadsheet header rows",
-    description: "Apply the organization accent color and brand font to row 1 header cells and worksheet tabs in newly created Sheets.",
-    default: true, scopes: ["organization"], effect: "live",
+    key: BRANDING_KEYS.sheetHeaderStyle,
+    version: 1,
+    type: "boolean",
+    label: "Style spreadsheet header rows",
+    description:
+      "Apply the organization accent color and brand font to row 1 header cells and worksheet tabs in newly created Sheets.",
+    default: true,
+    scopes: ["organization"],
+    effect: "live",
   },
 ];
 
@@ -125,9 +181,23 @@ export async function readBrandingDefaults(
     return (await configuration.stored(key, "organization", at)).version;
   };
   const [
-    enabled, useOrgBrand, fontFamily, accentColor, headerText, slideTheme, sheetHeaderStyle,
-    orgName, orgColor, orgFont,
-    vEnabled, vUseOrg, vFont, vAccent, vHeader, vSlide, vSheet,
+    enabled,
+    useOrgBrand,
+    fontFamily,
+    accentColor,
+    headerText,
+    slideTheme,
+    sheetHeaderStyle,
+    orgName,
+    orgColor,
+    orgFont,
+    vEnabled,
+    vUseOrg,
+    vFont,
+    vAccent,
+    vHeader,
+    vSlide,
+    vSheet,
   ] = await Promise.all([
     readVal<boolean>(BRANDING_KEYS.enabled, false),
     readVal<boolean>(BRANDING_KEYS.useOrgBrand, true),
@@ -148,17 +218,22 @@ export async function readBrandingDefaults(
     readVersion(BRANDING_KEYS.sheetHeaderStyle),
   ]);
 
-  const effectiveFont = fontFamily !== "inherit"
-    ? fontFamily
-    : (useOrgBrand && orgFont && ORG_BRAND_FONT_MAP[orgFont]) || DEFAULT_FONT;
-  const effectiveAccent = accentColor !== "inherit" && HEX_COLOR_PATTERN.test(accentColor)
-    ? accentColor.toLowerCase()
-    : (useOrgBrand && orgColor && HEX_COLOR_PATTERN.test(orgColor) ? orgColor.toLowerCase() : DEFAULT_ACCENT);
-  const rawHeader = headerText === "none"
-    ? ""
-    : headerText !== "inherit"
-      ? headerText
-      : (useOrgBrand && typeof orgName === "string" ? orgName : "");
+  const effectiveFont =
+    fontFamily !== "inherit" ? fontFamily : (useOrgBrand && orgFont && ORG_BRAND_FONT_MAP[orgFont]) || DEFAULT_FONT;
+  const effectiveAccent =
+    accentColor !== "inherit" && HEX_COLOR_PATTERN.test(accentColor)
+      ? accentColor.toLowerCase()
+      : useOrgBrand && orgColor && HEX_COLOR_PATTERN.test(orgColor)
+        ? orgColor.toLowerCase()
+        : DEFAULT_ACCENT;
+  const rawHeader =
+    headerText === "none"
+      ? ""
+      : headerText !== "inherit"
+        ? headerText
+        : useOrgBrand && typeof orgName === "string"
+          ? orgName
+          : "";
   const effectiveHeader = sanitizeHeaderText(rawHeader) || null;
 
   const effective: EffectiveBrandingDefaults = {
@@ -171,11 +246,22 @@ export async function readBrandingDefaults(
   };
 
   return {
-    enabled, useOrgBrand, fontFamily, accentColor, headerText, slideTheme, sheetHeaderStyle,
+    enabled,
+    useOrgBrand,
+    fontFamily,
+    accentColor,
+    headerText,
+    slideTheme,
+    sheetHeaderStyle,
     effective,
     versions: {
-      enabled: vEnabled, useOrgBrand: vUseOrg, fontFamily: vFont, accentColor: vAccent,
-      headerText: vHeader, slideTheme: vSlide, sheetHeaderStyle: vSheet,
+      enabled: vEnabled,
+      useOrgBrand: vUseOrg,
+      fontFamily: vFont,
+      accentColor: vAccent,
+      headerText: vHeader,
+      slideTheme: vSlide,
+      sheetHeaderStyle: vSheet,
     },
   };
 }
@@ -217,7 +303,9 @@ export function applyBrandingToDocSnapshot(
           headerId,
           body: {
             dataStream: `${text}\r\n`,
-            textRuns: [{ st: 0, ed: text.length, ts: { ff: effective.fontFamily, fs: 10, cl: { rgb: effective.accentColor } } }],
+            textRuns: [
+              { st: 0, ed: text.length, ts: { ff: effective.fontFamily, fs: 10, cl: { rgb: effective.accentColor } } },
+            ],
             paragraphs: [{ paragraphId: "brand-header-p1", startIndex: text.length, paragraphStyle: {} }],
             sectionBreaks: [{ sectionId: "brand-header-s1", startIndex: text.length + 1 }],
           },
@@ -261,17 +349,15 @@ export function applyBrandingToWorkbookSnapshot(
 }
 
 /** Applies effective organization branding defaults onto a Univer Slides presentation snapshot. */
-export function applyBrandingToSlideSnapshot(
-  snapshot: ISlideData,
-  effective: EffectiveBrandingDefaults,
-): ISlideData {
+export function applyBrandingToSlideSnapshot(snapshot: ISlideData, effective: EffectiveBrandingDefaults): ISlideData {
   if (!effective.enabled) return snapshot;
   const next: ISlideData = structuredClone(snapshot);
-  const bgColor = effective.slideTheme === "dark"
-    ? "#1f2937"
-    : effective.slideTheme === "tinted"
-      ? tintHex(effective.accentColor)
-      : "#ffffff";
+  const bgColor =
+    effective.slideTheme === "dark"
+      ? "#1f2937"
+      : effective.slideTheme === "tinted"
+        ? tintHex(effective.accentColor)
+        : "#ffffff";
   const textColor = effective.slideTheme === "dark" ? "#ffffff" : "#202124";
   next.theme = {
     ...next.theme,
@@ -317,7 +403,14 @@ export function brandedBlankSnapshot(
   }
   if (kind === "sheet") {
     const base: IWorkbookData = {
-      id, rev: 1, name, appVersion: "", locale: LocaleType.EN_US, sheetOrder: ["sheet-1"], styles: {}, resources: [],
+      id,
+      rev: 1,
+      name,
+      appVersion: "",
+      locale: LocaleType.EN_US,
+      sheetOrder: ["sheet-1"],
+      styles: {},
+      resources: [],
       sheets: { "sheet-1": { id: "sheet-1", name: "Sheet1", rowCount: 1000, columnCount: 26, cellData: {} } },
     };
     return applyBrandingToWorkbookSnapshot(base, effective);
@@ -331,7 +424,17 @@ export function brandedBlankSnapshot(
 
 const defaultsSchema: JsonSchema = {
   type: "object",
-  required: ["enabled", "useOrgBrand", "fontFamily", "accentColor", "headerText", "slideTheme", "sheetHeaderStyle", "effective", "versions"],
+  required: [
+    "enabled",
+    "useOrgBrand",
+    "fontFamily",
+    "accentColor",
+    "headerText",
+    "slideTheme",
+    "sheetHeaderStyle",
+    "effective",
+    "versions",
+  ],
   properties: {
     enabled: { type: "boolean" },
     useOrgBrand: { type: "boolean" },
@@ -356,10 +459,7 @@ const defaultsSchema: JsonSchema = {
   },
 };
 
-export function brandingCapabilities(options: {
-  configuration?: ConfigurationService;
-  events?: Events;
-}): Capability[] {
+export function brandingCapabilities(options: { configuration?: ConfigurationService; events?: Events }): Capability[] {
   const { configuration, events } = options;
   const base = { version: 1, module: "office", execution: "inline", openWorld: false } as const;
 
@@ -372,7 +472,8 @@ export function brandingCapabilities(options: {
     channels: ["http", "mcp", "cli", "automation"],
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "office.branding" }],
-    description: "Reads the organization's default branded document settings and resolved effective defaults (font family, accent color, header text, slide theme and spreadsheet header style) applied automatically to newly created Docs, Sheets and Slides.",
+    description:
+      "Reads the organization's default branded document settings and resolved effective defaults (font family, accent color, header text, slide theme and spreadsheet header style) applied automatically to newly created Docs, Sheets and Slides.",
     input: { type: "object", additionalProperties: false, properties: {} },
     output: defaultsSchema,
   };
@@ -389,19 +490,29 @@ export function brandingCapabilities(options: {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "office.branding" }],
-    description: "Updates the organization's default branded document settings and themes (enabled switch, org Brand inheritance, font family, accent color, header text, slide theme and spreadsheet header style). For organization owners and administrators. Publishes office.branding.defaults.changed.",
+    description:
+      "Updates the organization's default branded document settings and themes (enabled switch, org Brand inheritance, font family, accent color, header text, slide theme and spreadsheet header style). For organization owners and administrators. Publishes office.branding.defaults.changed.",
     input: {
       type: "object",
       additionalProperties: false,
       minProperties: 1,
       properties: {
-        enabled: { type: "boolean", description: "Turn automatic branding defaults on or off for newly created Office documents." },
-        useOrgBrand: { type: "boolean", description: "Inherit font, accent color and header text from Account › Brand when set to inherit." },
+        enabled: {
+          type: "boolean",
+          description: "Turn automatic branding defaults on or off for newly created Office documents.",
+        },
+        useOrgBrand: {
+          type: "boolean",
+          description: "Inherit font, accent color and header text from Account › Brand when set to inherit.",
+        },
         fontFamily: { enum: [...BRANDING_FONTS], description: "Default font family, or inherit." },
         accentColor: { type: "string", description: "Default accent color (#rrggbb) or inherit." },
         headerText: { type: "string", maxLength: 120, description: "Default document header text, inherit or none." },
         slideTheme: { enum: [...SLIDE_THEMES], description: "Default slide theme: light, tinted or dark." },
-        sheetHeaderStyle: { type: "boolean", description: "Style row 1 header cells and worksheet tab color in new Sheets." },
+        sheetHeaderStyle: {
+          type: "boolean",
+          description: "Style row 1 header cells and worksheet tab color in new Sheets.",
+        },
       },
     },
     output: defaultsSchema,
@@ -410,13 +521,25 @@ export function brandingCapabilities(options: {
   return [
     {
       definition: getDef,
-      run: (_input: Record<string, never>, context: ExecutionContext) => readBrandingDefaults(configuration, context.workspace),
+      run: (_input: Record<string, never>, context: ExecutionContext) =>
+        readBrandingDefaults(configuration, context.workspace),
     } as Capability,
     {
       definition: setDef,
-      run: async (input: Partial<Pick<BrandingDefaultsSettings, "enabled" | "useOrgBrand" | "fontFamily" | "accentColor" | "headerText" | "slideTheme" | "sheetHeaderStyle">>, context: ExecutionContext) => {
+      run: async (
+        input: Partial<
+          Pick<
+            BrandingDefaultsSettings,
+            "enabled" | "useOrgBrand" | "fontFamily" | "accentColor" | "headerText" | "slideTheme" | "sheetHeaderStyle"
+          >
+        >,
+        context: ExecutionContext,
+      ) => {
         if (!administers(context.role)) {
-          throw new WorkspaceError("forbidden", "Only organization administrators can change default branded document settings.");
+          throw new WorkspaceError(
+            "forbidden",
+            "Only organization administrators can change default branded document settings.",
+          );
         }
         if (!configuration) throw new WorkspaceError("not_configured", "Configuration service is unavailable.");
         const current = await readBrandingDefaults(configuration, context.workspace);
@@ -437,13 +560,22 @@ export function brandingCapabilities(options: {
         queue("useOrgBrand", input.useOrgBrand);
         queue("fontFamily", input.fontFamily);
         queue("accentColor", input.accentColor);
-        queue("headerText", input.headerText !== undefined ? (sanitizeHeaderText(input.headerText) || "none") : undefined);
+        queue(
+          "headerText",
+          input.headerText !== undefined ? sanitizeHeaderText(input.headerText) || "none" : undefined,
+        );
         queue("slideTheme", input.slideTheme);
         queue("sheetHeaderStyle", input.sheetHeaderStyle);
-        if (!requests.length) throw new WorkspaceError("invalid_input", "Provide at least one branding setting to update.");
+        if (!requests.length)
+          throw new WorkspaceError("invalid_input", "Provide at least one branding setting to update.");
         await configuration.changeMany("organization", at, requests, context);
         const updated = await readBrandingDefaults(configuration, context.workspace);
-        await events?.publish(context, officeBrandingEvents.changed.type, { enabled: updated.enabled, fields }, { subject: context.workspace });
+        await events?.publish(
+          context,
+          officeBrandingEvents.changed.type,
+          { enabled: updated.enabled, fields },
+          { subject: context.workspace },
+        );
         return updated;
       },
     } as Capability,

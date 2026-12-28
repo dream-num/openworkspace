@@ -1,10 +1,41 @@
-import type { AdminScope, Department, DepartmentHead, DepartmentMember, DepartmentState, MemberProfileFields } from "@open-workspace/core/departments";
+import type {
+  AdminScope,
+  Department,
+  DepartmentHead,
+  DepartmentMember,
+  DepartmentState,
+  MemberProfileFields,
+} from "@open-workspace/core/departments";
 import type { DirectoryAttributeDefinition, DirectoryAttributeValue } from "@open-workspace/core/directory-admin";
 import type { DynamicGroupRuleRecord, MemberCustomAttribute } from "@open-workspace/core/dynamic-groups";
-import type { GroupPreference, GroupJoinRequest, GroupJoinRequestState, GroupPost, GroupRole, GroupSettings, GroupTopic, TargetAudience } from "@open-workspace/core/groups";
-import type { OrganizationRole, OrganizationRoleConflict, OrganizationRoleHolder } from "@open-workspace/core/org-roles";
 import type {
-  Group, GroupMember, GroupMembersVisibility, Invitation, InvitationDestination, JoinPolicy, Member, MemberResponsibilities, MembershipState, Organization, OrganizationDomain, WorkspaceRole,
+  GroupPreference,
+  GroupJoinRequest,
+  GroupJoinRequestState,
+  GroupPost,
+  GroupRole,
+  GroupSettings,
+  GroupTopic,
+  TargetAudience,
+} from "@open-workspace/core/groups";
+import type {
+  OrganizationRole,
+  OrganizationRoleConflict,
+  OrganizationRoleHolder,
+} from "@open-workspace/core/org-roles";
+import type {
+  Group,
+  GroupMember,
+  GroupMembersVisibility,
+  Invitation,
+  InvitationDestination,
+  JoinPolicy,
+  Member,
+  MemberResponsibilities,
+  MembershipState,
+  Organization,
+  OrganizationDomain,
+  WorkspaceRole,
 } from "@open-workspace/core/organization";
 import type { AppliedStarterPack, StarterPackId } from "@open-workspace/core/starter-packs";
 import type { TrustedDomain } from "@open-workspace/core/trusted-domains";
@@ -18,13 +49,25 @@ import { token } from "@open-workspace/server-core/module";
  */
 
 /** A membership as a person's own list shows it. */
-export interface MembershipOf { workspace: string; name: string; role: WorkspaceRole; state: MembershipState }
+export interface MembershipOf {
+  workspace: string;
+  name: string;
+  role: WorkspaceRole;
+  state: MembershipState;
+}
 
 /** An invitation with what its invited person is shown of it. */
-export interface InvitationFor extends Invitation { destination?: InvitationDestination; workspaceName: string; invitedByName: string }
+export interface InvitationFor extends Invitation {
+  destination?: InvitationDestination;
+  workspaceName: string;
+  invitedByName: string;
+}
 
 /** The enrollment stores the invitation provenance privately. Earlier memberships may hold only their destination. */
-export interface AcceptedDestination extends InvitationDestination { inviter?: string; receipt?: string }
+export interface AcceptedDestination extends InvitationDestination {
+  inviter?: string;
+  receipt?: string;
+}
 export const publicDestination = (accepted?: AcceptedDestination): InvitationDestination | undefined =>
   accepted && { type: accepted.type, id: accepted.id };
 
@@ -50,7 +93,10 @@ export type DirectoryCandidates = { text: string } | { emails: string[] };
 export function directoryCandidates(query: string): DirectoryCandidates | undefined {
   // A plain word must occur in one field. More complex spellings stay with the locale-aware matcher.
   const [local] = query.trim().split("@");
-  const word = local.split(/[\s._-]+/).filter(part => /^[a-z0-9]+$|^[\u4e00-\u9fff]+$/i.test(part)).sort((a, b) => b.length - a.length)[0];
+  const word = local
+    .split(/[\s._-]+/)
+    .filter((part) => /^[a-z0-9]+$|^[\u4e00-\u9fff]+$/i.test(part))
+    .sort((a, b) => b.length - a.length)[0];
   return word ? { text: word.toLowerCase() } : undefined;
 }
 
@@ -88,19 +134,36 @@ export interface OrganizationRepository extends AdminRoleRepository {
   /** Only the active roles of the requested users. Callers look them up by user ID. */
   activeRoles(workspace: string, userIds: string[]): Promise<ActiveMemberRole[]>;
   /** Makes a person a member, or changes their role and state; the date they joined stays. */
-  putMember(workspace: string, userId: string, role: WorkspaceRole, state: MembershipState, source: string, now: number, destination?: AcceptedDestination): Promise<void>;
+  putMember(
+    workspace: string,
+    userId: string,
+    role: WorkspaceRole,
+    state: MembershipState,
+    source: string,
+    now: number,
+    destination?: AcceptedDestination,
+  ): Promise<void>;
   /** The accepted invitation's private reference, only on the active membership created by that invitation. */
   arrival(workspace: string, userId: string): Promise<InvitationDestination | undefined>;
   acceptedDestination(workspace: string, userId: string): Promise<AcceptedDestination | undefined>;
   removeMember(workspace: string, userId: string): Promise<void>;
   /** Marks a member as departed, recording who offboarded them, when, and their frozen profile snapshot (OFF1). */
-  offboardMember(workspace: string, userId: string, departedBy: string, departedAt: number, snapshot: MemberDepartureSnapshot): Promise<boolean>;
+  offboardMember(
+    workspace: string,
+    userId: string,
+    departedBy: string,
+    departedAt: number,
+    snapshot: MemberDepartureSnapshot,
+  ): Promise<boolean>;
   /** Restores an un-erased departed member back to active with the given role, clearing departure metadata (OFF1). */
   rehireMember(workspace: string, userId: string, role: WorkspaceRole): Promise<boolean>;
   /** Permanently erases a departed member's personal snapshot fields and marks `erased_at` (OFF1). */
   eraseDepartedMember(workspace: string, userId: string, erasedAt: number): Promise<boolean>;
   /** Lists departed members of an organization with their archived snapshots, most recently departed first (OFF1). */
-  formerMembers(workspace: string, options?: { query?: string; limit?: number; offset?: number }): Promise<{ members: MemberSnapshotRecord[]; total: number }>;
+  formerMembers(
+    workspace: string,
+    options?: { query?: string; limit?: number; offset?: number },
+  ): Promise<{ members: MemberSnapshotRecord[]; total: number }>;
   /** Batch-reads members (active, suspended, departed, erased) together with any archived snapshot department paths (OFF1). */
   memberSnapshots(workspace: string, userIds: string[]): Promise<MemberSnapshotRecord[]>;
   /** Sets or, with `undefined`, removes how a member's name is read. Answers whether they are a member. */
@@ -144,7 +207,13 @@ export interface OrganizationRepository extends AdminRoleRepository {
   putGroup(group: Omit<Group, "memberCount" | "membershipLocked" | "membershipLockSettings">): Promise<void>;
   removeGroup(workspace: string, id: string): Promise<void>;
   groupMembers(workspace: string, group: string): Promise<GroupMember[]>;
-  addGroupMember(workspace: string, group: string, kind: GroupMember["kind"], id: string, role?: GroupRole): Promise<void>;
+  addGroupMember(
+    workspace: string,
+    group: string,
+    kind: GroupMember["kind"],
+    id: string,
+    role?: GroupRole,
+  ): Promise<void>;
   setGroupMemberRole(workspace: string, group: string, userId: string, role: GroupRole): Promise<boolean>;
   groupMemberRole(workspace: string, group: string, userId: string): Promise<GroupRole | undefined>;
   /** Only direct appointments carry management duties, even in nested groups. */
@@ -153,7 +222,9 @@ export interface OrganizationRepository extends AdminRoleRepository {
   /** Atomically replaces all direct user members of a system-managed department or dynamic group (DEP-022; BP57 Step C). */
   setGroupUserMembers(workspace: string, group: string, userIds: string[]): Promise<void>;
   /** All direct group membership edges in `workspace` (used for topological dynamic group sync and Access Review). */
-  allGroupMemberEdges(workspace: string): Promise<{ groupId: string; memberKind: "user" | "group"; memberId: string }[]>;
+  allGroupMemberEdges(
+    workspace: string,
+  ): Promise<{ groupId: string; memberKind: "user" | "group"; memberId: string }[]>;
   /** Lists all dynamic group rule definitions in `workspace` (BP57 Step C). */
   dynamicGroupRules(workspace: string): Promise<DynamicGroupRuleRecord[]>;
   /** Returns one dynamic group rule definition by group id (BP57 Step C). */
@@ -161,7 +232,12 @@ export interface OrganizationRepository extends AdminRoleRepository {
   /** Creates or updates a dynamic group rule definition (BP57 Step C). */
   putDynamicGroupRule(record: DynamicGroupRuleRecord): Promise<DynamicGroupRuleRecord>;
   /** Updates `memberCount` and `lastEvaluatedAt` after recomputing a dynamic group (BP57 Step C). */
-  updateDynamicGroupEvaluation(workspace: string, groupId: string, memberCount: number, lastEvaluatedAt: number): Promise<void>;
+  updateDynamicGroupEvaluation(
+    workspace: string,
+    groupId: string,
+    memberCount: number,
+    lastEvaluatedAt: number,
+  ): Promise<void>;
   /** Lists strictly administrator-managed member custom attributes (all members or one `userId`; BP57 Step C). */
   memberCustomAttributes(workspace: string, userId?: string): Promise<MemberCustomAttribute[]>;
   /** Creates or updates one administrator-managed member custom attribute (BP57 Step C). */
@@ -207,11 +283,37 @@ export interface OrganizationRepository extends AdminRoleRepository {
   /** Creates a department row. */
   createDepartment(department: Omit<Department, "displayPath" | "heads" | "directMemberCount">): Promise<void>;
   /** Updates a department's name, code, sortOrder, state, updatedAt and version. */
-  updateDepartment(workspace: string, id: string, fields: { name: string; code?: string; sortOrder: number; state: DepartmentState; updatedAt: number; version: number }): Promise<void>;
+  updateDepartment(
+    workspace: string,
+    id: string,
+    fields: {
+      name: string;
+      code?: string;
+      sortOrder: number;
+      state: DepartmentState;
+      updatedAt: number;
+      version: number;
+    },
+  ): Promise<void>;
   /** Sets or clears a department's linked Chat space id and descendant tracking mode (DEP-023). */
-  setDepartmentChatSpace(workspace: string, id: string, chatSpaceId: string | null, includeDescendants: boolean, updatedAt: number, version: number): Promise<void>;
+  setDepartmentChatSpace(
+    workspace: string,
+    id: string,
+    chatSpaceId: string | null,
+    includeDescendants: boolean,
+    updatedAt: number,
+    version: number,
+  ): Promise<void>;
   /** Re-parents a department and atomically rewrites the ancestor-id path of its whole subtree. */
-  moveDepartmentSubtree(workspace: string, id: string, newParentId: string | null, newSortOrder: number, oldPath: string, newPath: string, now: number): Promise<string[]>;
+  moveDepartmentSubtree(
+    workspace: string,
+    id: string,
+    newParentId: string | null,
+    newSortOrder: number,
+    oldPath: string,
+    newPath: string,
+    now: number,
+  ): Promise<string[]>;
   /** Lists ordered heads of one department, or all departments in a workspace when departmentId is omitted. */
   departmentHeads(workspace: string, departmentId?: string): Promise<DepartmentHead[]>;
   /** Organization business heads in approval order. No administrative role is implied. */
@@ -224,11 +326,23 @@ export interface OrganizationRepository extends AdminRoleRepository {
   /** Lists members of a department, optionally including all descendant departments. */
   departmentMembers(workspace: string, departmentId: string, includeDescendants: boolean): Promise<DepartmentMember[]>;
   /** Returns a member's primary and secondary department ids. */
-  memberDepartments(workspace: string, userId: string): Promise<{ primaryDepartmentId: string | null; secondaryDepartmentIds: string[] }>;
+  memberDepartments(
+    workspace: string,
+    userId: string,
+  ): Promise<{ primaryDepartmentId: string | null; secondaryDepartmentIds: string[] }>;
   /** Returns primary and secondary department ids for members in a workspace. */
-  allMemberDepartments(workspace: string, userIds?: string[]): Promise<Map<string, { primaryDepartmentId: string | null; secondaryDepartmentIds: string[] }>>;
+  allMemberDepartments(
+    workspace: string,
+    userIds?: string[],
+  ): Promise<Map<string, { primaryDepartmentId: string | null; secondaryDepartmentIds: string[] }>>;
   /** Replaces a member's primary and secondary departments atomically. */
-  setMemberDepartments(workspace: string, userId: string, primaryDepartmentId: string | null, secondaryDepartmentIds: string[], now: number): Promise<void>;
+  setMemberDepartments(
+    workspace: string,
+    userId: string,
+    primaryDepartmentId: string | null,
+    secondaryDepartmentIds: string[],
+    now: number,
+  ): Promise<void>;
   /** Updates a member's profile fields (title, managerId, employeeId, costCenter). Returns whether the member exists. */
   updateMemberProfile(workspace: string, userId: string, profile: MemberProfileFields): Promise<boolean>;
   /** Updates directory administration fields on a member (phone, location, hiddenFromDirectory, customAttributes; BP38). */
@@ -275,11 +389,16 @@ export interface OrganizationRepository extends AdminRoleRepository {
   /** Distinct functional roles held by an active non-guest at the root or in active departments. */
   activeOrgRoleIds(workspace: string, userId: string): Promise<string[]>;
   /** Lists functional organization role holders, optionally filtered by roleId, departmentId, or userId. */
-  orgRoleHolders(workspace: string, filter?: { roleId?: string; departmentId?: string | null; userId?: string }): Promise<OrganizationRoleHolder[]>;
+  orgRoleHolders(
+    workspace: string,
+    filter?: { roleId?: string; departmentId?: string | null; userId?: string },
+  ): Promise<OrganizationRoleHolder[]>;
   /** Returns one organization role holder assignment by id. */
   orgRoleHolder(workspace: string, id: string): Promise<OrganizationRoleHolder | undefined>;
   /** Creates or updates a holder assignment for (workspace, roleId, departmentId, userId). */
-  putOrgRoleHolder(holder: Omit<OrganizationRoleHolder, "roleName" | "departmentName" | "departmentPath" | "userName" | "userEmail">): Promise<OrganizationRoleHolder>;
+  putOrgRoleHolder(
+    holder: Omit<OrganizationRoleHolder, "roleName" | "departmentName" | "departmentPath" | "userName" | "userEmail">,
+  ): Promise<OrganizationRoleHolder>;
   /** Removes an organization role holder assignment by id. */
   removeOrgRoleHolder(workspace: string, id: string): Promise<boolean>;
   /** Lists all Separation of Duties conflict pairs configured in an organization. */
@@ -287,7 +406,9 @@ export interface OrganizationRepository extends AdminRoleRepository {
   /** Returns one Separation of Duties conflict pair by id. */
   orgRoleConflict(workspace: string, id: string): Promise<OrganizationRoleConflict | undefined>;
   /** Creates or updates a Separation of Duties conflict pair (roleAId < roleBId). */
-  putOrgRoleConflict(conflict: Omit<OrganizationRoleConflict, "roleAName" | "roleBName">): Promise<OrganizationRoleConflict>;
+  putOrgRoleConflict(
+    conflict: Omit<OrganizationRoleConflict, "roleAName" | "roleBName">,
+  ): Promise<OrganizationRoleConflict>;
   /** Removes a Separation of Duties conflict pair by id. */
   removeOrgRoleConflict(workspace: string, id: string): Promise<boolean>;
 
@@ -306,4 +427,7 @@ export interface OrganizationRepository extends AdminRoleRepository {
 }
 
 /** The store of organizations. The server entry binds the database layer's answer to it. */
-export const ORGANIZATION_REPOSITORY = token<OrganizationRepository>("organization.repository", "the store of organizations and their members");
+export const ORGANIZATION_REPOSITORY = token<OrganizationRepository>(
+  "organization.repository",
+  "the store of organizations and their members",
+);

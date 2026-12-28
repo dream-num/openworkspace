@@ -10,7 +10,12 @@ export const PROGRAM_WORK_LIST = "copilot.device.work.list";
 export const PROGRAM_WORK_LOOK_MS = 2_000;
 
 /** Where it was asked: the app, the place in it, as a conversation, and the thing there that asked, as a message. */
-export interface ProgramWorkPlace { app: string; place: string; item: string; thread?: string }
+export interface ProgramWorkPlace {
+  app: string;
+  place: string;
+  item: string;
+  thread?: string;
+}
 
 /** What the program wants to do and its person has to allow, on the computer as `copilot.device.act` carries it. */
 export interface ProgramWorkAsk {

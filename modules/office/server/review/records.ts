@@ -19,7 +19,26 @@ export interface DocumentReviewRecord {
   updatedBy: string;
 }
 
-export interface WorktreeRecord extends Pick<DocumentWorktree, "id" | "file" | "state" | "task" | "baseRevision" | "written" | "submitted" | "reviewed" | "merged" | "discarded" | "pendingChangeId" | "storageBytes" | "lastSyncedAt" | "remindedAt" | "siblingConflict" | "siblingConflictMessage" | "editedByPerson"> {
+export interface WorktreeRecord extends Pick<
+  DocumentWorktree,
+  | "id"
+  | "file"
+  | "state"
+  | "task"
+  | "baseRevision"
+  | "written"
+  | "submitted"
+  | "reviewed"
+  | "merged"
+  | "discarded"
+  | "pendingChangeId"
+  | "storageBytes"
+  | "lastSyncedAt"
+  | "remindedAt"
+  | "siblingConflict"
+  | "siblingConflictMessage"
+  | "editedByPerson"
+> {
   workspace: string;
   /** The acting identity and what it came through, as one key: an author has one open worktree per document and scope. */
   author: string;

@@ -9,9 +9,11 @@ export default {
   "calendar.bookMail.heading": "Promemoria appuntamento",
   "calendar.bookMail.join": "Accedi per partecipare con Open Meet:",
   "calendar.bookMail.passcode": "Codice di accesso alla riunione: {password}",
-  "calendar.bookMail.privacy": "Non condividere questo messaggio. Chiunque abbia il link per gli ospiti può annullare il tuo appuntamento.",
+  "calendar.bookMail.privacy":
+    "Non condividere questo messaggio. Chiunque abbia il link per gli ospiti può annullare il tuo appuntamento.",
   "calendar.bookMail.reminder": "{title} — Promemoria appuntamento",
-  "calendar.bookMail.visitorReminder": "Usa il link privato alla riunione e il codice di accesso nella conferma della prenotazione per partecipare senza effettuare l’accesso.",
+  "calendar.bookMail.visitorReminder":
+    "Usa il link privato alla riunione e il codice di accesso nella conferma della prenotazione per partecipare senza effettuare l’accesso.",
   "calendar.import.booking": "Prenotazione hotel",
   "calendar.import.confirmation": "Conferma: {code}",
   "calendar.import.event": "Evento",
@@ -21,14 +23,20 @@ export default {
   "calendar.import.invitation": "Invito di calendario",
   "calendar.import.reservation": "Prenotazione",
   "calendar.import.stay": "Soggiorno presso {hotel}",
-  "calendar.insightsDisabled": "L’analisi del tempo è disattivata per la tua organizzazione. Un amministratore può attivarla in Amministrazione › App › Calendario.",
+  "calendar.insightsDisabled":
+    "L’analisi del tempo è disattivata per la tua organizzazione. Un amministratore può attivarla in Amministrazione › App › Calendario.",
   "calendar.invitation.cancelled": "{actor} ha annullato {hasTitle, select, yes {«{title}»} other {un evento}}",
-  "calendar.invitation.cancelledOccurrence": "{actor} ha annullato una ricorrenza di {hasTitle, select, yes {«{title}»} other {un evento}}",
-  "calendar.invitation.changed": "{actor} ha cambiato l’orario di {hasTitle, select, yes {«{title}»} other {un evento}}",
-  "calendar.invitation.changedOccurrence": "{actor} ha cambiato l’orario di una ricorrenza di {hasTitle, select, yes {«{title}»} other {un evento}}",
+  "calendar.invitation.cancelledOccurrence":
+    "{actor} ha annullato una ricorrenza di {hasTitle, select, yes {«{title}»} other {un evento}}",
+  "calendar.invitation.changed":
+    "{actor} ha cambiato l’orario di {hasTitle, select, yes {«{title}»} other {un evento}}",
+  "calendar.invitation.changedOccurrence":
+    "{actor} ha cambiato l’orario di una ricorrenza di {hasTitle, select, yes {«{title}»} other {un evento}}",
   "calendar.invitation.new": "{actor} ti ha invitato a {hasTitle, select, yes {«{title}»} other {un evento}}",
-  "calendar.invitation.newOccurrence": "{actor} ti ha invitato a una ricorrenza di {hasTitle, select, yes {«{title}»} other {un evento}}",
-  "calendar.invitation.when": "{allDay, select, yes {{start}, tutto il giorno} other {{start}}}{repeats, select, yes {, ricorrente} other {}}",
+  "calendar.invitation.newOccurrence":
+    "{actor} ti ha invitato a una ricorrenza di {hasTitle, select, yes {«{title}»} other {un evento}}",
+  "calendar.invitation.when":
+    "{allDay, select, yes {{start}, tutto il giorno} other {{start}}}{repeats, select, yes {, ricorrente} other {}}",
   "calendar.invitationMail.cancelled": "Annullamento: {title}",
   "calendar.invitationMail.subject": "Invito: {title}",
   "calendar.locationDisabled": "Le sedi di lavoro sono disattivate per la tua organizzazione.",
@@ -36,12 +44,18 @@ export default {
   "calendar.reconnect.title": "Riconnetti {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Evento del calendario}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}, tutto il giorno} other {Inizio: {start}}}",
-  "calendar.syncConflict.address": "{dated, select, yes {Occorrenza del {occurrence}. } other {}}Per sincronizzare la riunione, aggiungi un indirizzo email per ogni membro invitato dell’area di lavoro.",
-  "calendar.syncConflict.body": "{dated, select, yes {Occorrenza del {occurrence}. } other {}}Le modifiche in OWS e Google Calendar sono diverse. Entrambe le versioni vengono conservate. Le altre riunioni continuano a sincronizzarsi.",
-  "calendar.syncConflict.paused": "Sincronizzazione in pausa · {named, select, yes {{title}} other {Riunione senza titolo}}",
-  "calendar.syncConflict.recurrence": "{dated, select, yes {Occorrenza del {occurrence}. } other {}}OWS non può importare questa regola di ricorrenza. Controlla la serie in Google Calendar.",
-  "calendar.syncConflict.roster": "{dated, select, yes {Occorrenza del {occurrence}. } other {}}Google ha restituito solo una parte dell’elenco degli invitati. Aggiornalo in Google Calendar.",
-  "calendar.syncConflict.title": "Conflitto di sincronizzazione del calendario · {named, select, yes {{title}} other {Riunione senza titolo}}",
+  "calendar.syncConflict.address":
+    "{dated, select, yes {Occorrenza del {occurrence}. } other {}}Per sincronizzare la riunione, aggiungi un indirizzo email per ogni membro invitato dell’area di lavoro.",
+  "calendar.syncConflict.body":
+    "{dated, select, yes {Occorrenza del {occurrence}. } other {}}Le modifiche in OWS e Google Calendar sono diverse. Entrambe le versioni vengono conservate. Le altre riunioni continuano a sincronizzarsi.",
+  "calendar.syncConflict.paused":
+    "Sincronizzazione in pausa · {named, select, yes {{title}} other {Riunione senza titolo}}",
+  "calendar.syncConflict.recurrence":
+    "{dated, select, yes {Occorrenza del {occurrence}. } other {}}OWS non può importare questa regola di ricorrenza. Controlla la serie in Google Calendar.",
+  "calendar.syncConflict.roster":
+    "{dated, select, yes {Occorrenza del {occurrence}. } other {}}Google ha restituito solo una parte dell’elenco degli invitati. Aggiornalo in Google Calendar.",
+  "calendar.syncConflict.title":
+    "Conflitto di sincronizzazione del calendario · {named, select, yes {{title}} other {Riunione senza titolo}}",
   "calendar.refusal.calendar": "Questo calendario non esiste o non è condiviso con te.",
   "calendar.refusal.event": "Questo evento non esiste o non puoi vederlo.",
   "calendar.refusal.resource": "Questa sala o risorsa non può più essere prenotata. Scegline un’altra.",

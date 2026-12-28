@@ -21,7 +21,8 @@ test("the calls are allowed in client-core's three folders and refused everywher
     "platform/client-core/src/floating/index.ts": "window.documentPictureInPicture.requestWindow();",
     "modules/chat/client/Composer.tsx": "const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });",
     "modules/meet/client/Room.tsx": "video.requestPictureInPicture();\nconst r = new MediaRecorder(s);",
-    "modules/meet/client/ok.ts": "// getDisplayMedia is reached through the capture source.\n/* new MediaRecorder lives in client-core */\nexport const x = 1;",
+    "modules/meet/client/ok.ts":
+      "// getDisplayMedia is reached through the capture source.\n/* new MediaRecorder lives in client-core */\nexport const x = 1;",
     "modules/meet/client/call/devices.test.ts": "navigator.mediaDevices.getDisplayMedia({});",
   });
   try {

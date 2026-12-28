@@ -1,6 +1,7 @@
 import type { JsonSchema } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { plainDateSchema, plainTimeSchema, timeZoneSchema, type PlainDate, type PlainTime, type TimeZoneId, type WeekDay } from "@open-workspace/core/localization";
+import { plainDateSchema, plainTimeSchema, timeZoneSchema } from "@open-workspace/core/localization";
+import type { PlainDate, PlainTime, TimeZoneId, WeekDay } from "@open-workspace/core/localization";
 import { addDays, daysBetween, parsePlainDate, parsePlainTime, plainDate, plainTime, weekDayOf } from "./time.ts";
 
 /*
@@ -14,7 +15,10 @@ import { addDays, daysBetween, parsePlainDate, parsePlainTime, plainDate, plainT
  * changes nothing that was already worked out until someone asks what it would change (`deadlineEffects`).
  */
 
-export interface WorkingHours { start: PlainTime; end: PlainTime }
+export interface WorkingHours {
+  start: PlainTime;
+  end: PlainTime;
+}
 export interface Holiday {
   date: PlainDate;
   name: string;
@@ -44,51 +48,105 @@ export interface BusinessCalendarRules {
   exceptions: CalendarException[];
 }
 /** Which calendar, at which version: what a schedule or a deadline keeps instead of the rules themselves (GLB-009). */
-export interface BusinessCalendarRef { id: string; version: number }
+export interface BusinessCalendarRef {
+  id: string;
+  version: number;
+}
 
 const hoursSchema: JsonSchema = {
-  type: "array", maxItems: 12, description: "The hours of a working day, as segments from start to end.",
-  items: { type: "object", additionalProperties: false, required: ["start", "end"], properties: { start: plainTimeSchema, end: plainTimeSchema } },
+  type: "array",
+  maxItems: 12,
+  description: "The hours of a working day, as segments from start to end.",
+  items: {
+    type: "object",
+    additionalProperties: false,
+    required: ["start", "end"],
+    properties: { start: plainTimeSchema, end: plainTimeSchema },
+  },
 };
 export const businessCalendarRulesSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["timeZone", "workingDays", "hours", "holidays", "exceptions"],
+  type: "object",
+  additionalProperties: false,
+  required: ["timeZone", "workingDays", "hours", "holidays", "exceptions"],
   properties: {
     timeZone: timeZoneSchema,
-    workingDays: { type: "array", uniqueItems: true, maxItems: 7, items: { type: "integer", minimum: 1, maximum: 7 }, description: "The days of the week that are worked: Monday is 1, Sunday 7." },
+    workingDays: {
+      type: "array",
+      uniqueItems: true,
+      maxItems: 7,
+      items: { type: "integer", minimum: 1, maximum: 7 },
+      description: "The days of the week that are worked: Monday is 1, Sunday 7.",
+    },
     hours: hoursSchema,
     effectiveFrom: { ...plainDateSchema, description: "The first day these rules hold on." },
-    effectiveUntil: { ...plainDateSchema, description: "The day these rules stop holding on: the day after their last day." },
+    effectiveUntil: {
+      ...plainDateSchema,
+      description: "The day these rules stop holding on: the day after their last day.",
+    },
     holidays: {
-      type: "array", maxItems: 2000, description: "Public holidays: days off whatever the day of the week.",
-      items: { type: "object", additionalProperties: false, required: ["date", "name"], properties: { date: plainDateSchema, name: { type: "string", minLength: 1, maxLength: 200 } } },
+      type: "array",
+      maxItems: 2000,
+      description: "Public holidays: days off whatever the day of the week.",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["date", "name"],
+        properties: { date: plainDateSchema, name: { type: "string", minLength: 1, maxLength: 200 } },
+      },
     },
     holidaySource: {
-      type: "object", additionalProperties: false, required: ["provider", "version"], description: "Where the list of holidays came from, and which edition of it.",
-      properties: { provider: { type: "string", minLength: 1, maxLength: 200 }, version: { type: "string", minLength: 1, maxLength: 100 } },
+      type: "object",
+      additionalProperties: false,
+      required: ["provider", "version"],
+      description: "Where the list of holidays came from, and which edition of it.",
+      properties: {
+        provider: { type: "string", minLength: 1, maxLength: 200 },
+        version: { type: "string", minLength: 1, maxLength: 100 },
+      },
     },
     exceptions: {
-      type: "array", maxItems: 2000, description: "The organization's own days, which win over the week and the holidays: a shifted working day, a day off.",
+      type: "array",
+      maxItems: 2000,
+      description:
+        "The organization's own days, which win over the week and the holidays: a shifted working day, a day off.",
       items: {
-        type: "object", additionalProperties: false, required: ["date", "working"],
-        properties: { date: plainDateSchema, working: { type: "boolean" }, hours: hoursSchema, reason: { type: "string", maxLength: 500 } },
+        type: "object",
+        additionalProperties: false,
+        required: ["date", "working"],
+        properties: {
+          date: plainDateSchema,
+          working: { type: "boolean" },
+          hours: hoursSchema,
+          reason: { type: "string", maxLength: 500 },
+        },
       },
     },
   },
 };
 export const businessCalendarRefSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["id", "version"], description: "A business calendar at one of its versions.",
+  type: "object",
+  additionalProperties: false,
+  required: ["id", "version"],
+  description: "A business calendar at one of its versions.",
   properties: { id: { type: "string", minLength: 1, maxLength: 128 }, version: { type: "integer", minimum: 1 } },
 };
 
 function invalid(message: string): never {
   throw new WorkspaceError("invalid_input", message);
 }
-const minutesOf = (time: PlainTime) => { const { hour, minute } = parsePlainTime(time); return hour * 60 + minute; };
+const minutesOf = (time: PlainTime) => {
+  const { hour, minute } = parsePlainTime(time);
+  return hour * 60 + minute;
+};
 function checkedHours(hours: WorkingHours[], where: string): WorkingHours[] {
-  const sorted = hours.map(({ start, end }) => ({ start: plainTime(parsePlainTime(start)), end: plainTime(parsePlainTime(end)) })).sort((left, right) => left.start.localeCompare(right.start));
+  const sorted = hours
+    .map(({ start, end }) => ({ start: plainTime(parsePlainTime(start)), end: plainTime(parsePlainTime(end)) }))
+    .sort((left, right) => left.start.localeCompare(right.start));
   sorted.forEach((segment, index) => {
-    if (minutesOf(segment.end) <= minutesOf(segment.start)) invalid(`${where}: working hours end after they start, on the same day.`);
-    if (index && minutesOf(segment.start) < minutesOf(sorted[index - 1].end)) invalid(`${where}: two segments of working hours overlap.`);
+    if (minutesOf(segment.end) <= minutesOf(segment.start))
+      invalid(`${where}: working hours end after they start, on the same day.`);
+    if (index && minutesOf(segment.start) < minutesOf(sorted[index - 1].end))
+      invalid(`${where}: two segments of working hours overlap.`);
   });
   return sorted;
 }
@@ -97,24 +155,36 @@ function checkedHours(hours: WorkingHours[], where: string): WorkingHours[] {
 export function checkedRules(rules: BusinessCalendarRules, isZone: (zone: string) => boolean): BusinessCalendarRules {
   if (!isZone(rules.timeZone)) invalid(`"${rules.timeZone}" is not a time zone known here.`);
   const workingDays = [...new Set(rules.workingDays)].sort((left, right) => left - right);
-  if (workingDays.some((day) => !Number.isInteger(day) || day < 1 || day > 7)) invalid("Working days are days of the week, Monday 1 to Sunday 7.");
+  if (workingDays.some((day) => !Number.isInteger(day) || day < 1 || day > 7))
+    invalid("Working days are days of the week, Monday 1 to Sunday 7.");
   const once = <T extends { date: PlainDate }>(entries: T[], what: string): T[] => {
     const seen = new Set<string>();
-    return entries.map((entry) => {
-      const date = plainDate(parsePlainDate(entry.date));
-      if (seen.has(date)) invalid(`${date} is named twice among the ${what}.`);
-      seen.add(date);
-      return { ...entry, date };
-    }).sort((left, right) => left.date.localeCompare(right.date));
+    return entries
+      .map((entry) => {
+        const date = plainDate(parsePlainDate(entry.date));
+        if (seen.has(date)) invalid(`${date} is named twice among the ${what}.`);
+        seen.add(date);
+        return { ...entry, date };
+      })
+      .sort((left, right) => left.date.localeCompare(right.date));
   };
   const effectiveFrom = rules.effectiveFrom === undefined ? undefined : plainDate(parsePlainDate(rules.effectiveFrom));
-  const effectiveUntil = rules.effectiveUntil === undefined ? undefined : plainDate(parsePlainDate(rules.effectiveUntil));
-  if (effectiveFrom && effectiveUntil && effectiveUntil <= effectiveFrom) invalid("The rules stop holding after they start to.");
+  const effectiveUntil =
+    rules.effectiveUntil === undefined ? undefined : plainDate(parsePlainDate(rules.effectiveUntil));
+  if (effectiveFrom && effectiveUntil && effectiveUntil <= effectiveFrom)
+    invalid("The rules stop holding after they start to.");
   return {
-    timeZone: rules.timeZone, workingDays, hours: checkedHours(rules.hours, "The calendar"),
-    ...(effectiveFrom ? { effectiveFrom } : {}), ...(effectiveUntil ? { effectiveUntil } : {}),
-    holidays: once(rules.holidays, "holidays"), ...(rules.holidaySource ? { holidaySource: rules.holidaySource } : {}),
-    exceptions: once(rules.exceptions, "exceptions").map((exception) => ({ ...exception, ...(exception.hours ? { hours: checkedHours(exception.hours, exception.date) } : {}) })),
+    timeZone: rules.timeZone,
+    workingDays,
+    hours: checkedHours(rules.hours, "The calendar"),
+    ...(effectiveFrom ? { effectiveFrom } : {}),
+    ...(effectiveUntil ? { effectiveUntil } : {}),
+    holidays: once(rules.holidays, "holidays"),
+    ...(rules.holidaySource ? { holidaySource: rules.holidaySource } : {}),
+    exceptions: once(rules.exceptions, "exceptions").map((exception) => ({
+      ...exception,
+      ...(exception.hours ? { hours: checkedHours(exception.hours, exception.date) } : {}),
+    })),
   };
 }
 
@@ -131,9 +201,17 @@ export interface DayStatus {
 }
 export function dayStatus(rules: BusinessCalendarRules, date: PlainDate): DayStatus {
   const day = plainDate(parsePlainDate(date));
-  if ((rules.effectiveFrom && day < rules.effectiveFrom) || (rules.effectiveUntil && day >= rules.effectiveUntil)) return { date: day, working: false, rule: "outside", hours: [] };
+  if ((rules.effectiveFrom && day < rules.effectiveFrom) || (rules.effectiveUntil && day >= rules.effectiveUntil))
+    return { date: day, working: false, rule: "outside", hours: [] };
   const exception = rules.exceptions.find((entry) => entry.date === day);
-  if (exception) return { date: day, working: exception.working, rule: "exception", ...(exception.reason ? { name: exception.reason } : {}), hours: exception.working ? exception.hours ?? rules.hours : [] };
+  if (exception)
+    return {
+      date: day,
+      working: exception.working,
+      rule: "exception",
+      ...(exception.reason ? { name: exception.reason } : {}),
+      hours: exception.working ? (exception.hours ?? rules.hours) : [],
+    };
   const holiday = rules.holidays.find((entry) => entry.date === day);
   if (holiday) return { date: day, working: false, rule: "holiday", name: holiday.name, hours: [] };
   const working = rules.workingDays.includes(weekDayOf(day));
@@ -153,12 +231,18 @@ export function addWorkingDays(rules: BusinessCalendarRules, start: PlainDate, d
   const step = days < 0 ? -1 : 1;
   let date = plainDate(parsePlainDate(start));
   let left = Math.abs(days);
-  if (left === 0) { if (isWorkingDay(rules, date)) return date; left = 1; }
+  if (left === 0) {
+    if (isWorkingDay(rules, date)) return date;
+    left = 1;
+  }
   for (let looked = 0; looked < HORIZON + Math.abs(days) * 7; looked++) {
     date = addDays(date, step);
     if (isWorkingDay(rules, date) && --left === 0) return date;
   }
-  throw new WorkspaceError("precondition_failed", "This calendar has no such working day within ten years: check its working days and the dates its rules hold between.");
+  throw new WorkspaceError(
+    "precondition_failed",
+    "This calendar has no such working day within ten years: check its working days and the dates its rules hold between.",
+  );
 }
 
 /** How many working days lie from one date to another: the first is not counted and the last is. */
@@ -166,21 +250,34 @@ export function workingDaysBetween(rules: BusinessCalendarRules, from: PlainDate
   const span = daysBetween(from, to);
   if (Math.abs(span) > HORIZON * 3) invalid("The two dates are too far apart to count working days between.");
   let count = 0;
-  for (let offset = 1; offset <= Math.abs(span); offset++) if (isWorkingDay(rules, addDays(from, span < 0 ? -offset : offset))) count++;
+  for (let offset = 1; offset <= Math.abs(span); offset++)
+    if (isWorkingDay(rules, addDays(from, span < 0 ? -offset : offset))) count++;
   return span < 0 ? -count : count;
 }
 
 /** A day whose answer differs between two sets of rules. */
-export interface DayChange { date: PlainDate; was: DayStatus; now: DayStatus }
+export interface DayChange {
+  date: PlainDate;
+  was: DayStatus;
+  now: DayStatus;
+}
 /** The days from `from` up to `until` (exclusive) that one set of rules works and the other does not, or works at other hours. */
-export function calendarChanges(was: BusinessCalendarRules, now: BusinessCalendarRules, from: PlainDate, until: PlainDate): DayChange[] {
+export function calendarChanges(
+  was: BusinessCalendarRules,
+  now: BusinessCalendarRules,
+  from: PlainDate,
+  until: PlainDate,
+): DayChange[] {
   const span = daysBetween(from, until);
-  if (span < 0 || span > HORIZON) invalid("Changes are listed for a range of up to ten years that ends after it starts.");
+  if (span < 0 || span > HORIZON)
+    invalid("Changes are listed for a range of up to ten years that ends after it starts.");
   const changes: DayChange[] = [];
   for (let offset = 0; offset < span; offset++) {
     const date = addDays(from, offset);
-    const before = dayStatus(was, date), after = dayStatus(now, date);
-    if (before.working !== after.working || JSON.stringify(before.hours) !== JSON.stringify(after.hours)) changes.push({ date, was: before, now: after });
+    const before = dayStatus(was, date),
+      after = dayStatus(now, date);
+    if (before.working !== after.working || JSON.stringify(before.hours) !== JSON.stringify(after.hours))
+      changes.push({ date, was: before, now: after });
   }
   return changes;
 }
@@ -192,8 +289,18 @@ export interface WorkingDayDeadline {
   due: PlainDate;
   calendar: BusinessCalendarRef;
 }
-export function deadline(rules: BusinessCalendarRules, calendar: BusinessCalendarRef, start: PlainDate, workingDays: number): WorkingDayDeadline {
-  return { start: plainDate(parsePlainDate(start)), workingDays, due: addWorkingDays(rules, start, workingDays), calendar: { id: calendar.id, version: calendar.version } };
+export function deadline(
+  rules: BusinessCalendarRules,
+  calendar: BusinessCalendarRef,
+  start: PlainDate,
+  workingDays: number,
+): WorkingDayDeadline {
+  return {
+    start: plainDate(parsePlainDate(start)),
+    workingDays,
+    due: addWorkingDays(rules, start, workingDays),
+    calendar: { id: calendar.id, version: calendar.version },
+  };
 }
 
 /** What another version of a calendar would make of a deadline: listed for a person to accept, never applied here. */
@@ -204,9 +311,15 @@ export interface DeadlineEffect {
   changed: boolean;
 }
 /** The deadlines of this calendar, each with the date another version gives it. The deadlines themselves are not touched (GLB-033). */
-export function deadlineEffects(deadlines: WorkingDayDeadline[], rules: BusinessCalendarRules, calendar: BusinessCalendarRef): DeadlineEffect[] {
-  return deadlines.filter((entry) => entry.calendar.id === calendar.id).map((entry) => {
-    const due = addWorkingDays(rules, entry.start, entry.workingDays);
-    return { deadline: entry, due, changed: due !== entry.due };
-  });
+export function deadlineEffects(
+  deadlines: WorkingDayDeadline[],
+  rules: BusinessCalendarRules,
+  calendar: BusinessCalendarRef,
+): DeadlineEffect[] {
+  return deadlines
+    .filter((entry) => entry.calendar.id === calendar.id)
+    .map((entry) => {
+      const due = addWorkingDays(rules, entry.start, entry.workingDays);
+      return { deadline: entry, due, changed: due !== entry.due };
+    });
 }

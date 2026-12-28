@@ -1,16 +1,9 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { meetingCodeOf } from "@open-workspace/core/meeting-code";
-import type {
-  ResolvedCard,
-  ResolvedCardReader,
-  ResourceLinkDeclaration,
-} from "@open-workspace/core/resource-links";
+import type { ResolvedCard, ResolvedCardReader, ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import type {
-  ResourceLinkModuleResolver,
-  ResourceLinkResolveItem,
-} from "@open-workspace/server-core/resource-links";
+import type { ResourceLinkModuleResolver, ResourceLinkResolveItem } from "@open-workspace/server-core/resource-links";
 import type { TrustedDomains } from "@open-workspace/server-core/trusted-domains";
 import type { MeetingAccess, MeetingRecord, MeetRepository } from "./repository.ts";
 import { MEETING_ORIGIN } from "./service.ts";
@@ -25,11 +18,7 @@ import { MEETING_ORIGIN } from "./service.ts";
 
 export const meetResourceLinks: ResourceLinkDeclaration = {
   module: "meet",
-  patterns: [
-    "#/meet/call/:meeting",
-    "#/meet/join/:meeting",
-    "#/meet/:meeting",
-  ],
+  patterns: ["#/meet/call/:meeting", "#/meet/join/:meeting", "#/meet/:meeting"],
   types: ["meet.meeting"],
   idParam: "meeting",
 };
@@ -66,7 +55,10 @@ export function meetResourceLinkResolver(options: {
 
   return {
     declaration: meetResourceLinks,
-    async resolve(context: ExecutionContext, items: readonly ResourceLinkResolveItem[]): Promise<readonly ResolvedCard[]> {
+    async resolve(
+      context: ExecutionContext,
+      items: readonly ResourceLinkResolveItem[],
+    ): Promise<readonly ResolvedCard[]> {
       const results: ResolvedCard[] = [];
       for (const item of items) {
         if (item.ref.type !== "meet.meeting") {
@@ -105,7 +97,10 @@ export function meetResourceLinkResolver(options: {
           }
           const trusted = trustedDomains?.();
           if (trusted) {
-            const allowedDomain = await trusted.checkUser(context.workspace, context.actor.id, "invite").then(() => true, () => false);
+            const allowedDomain = await trusted.checkUser(context.workspace, context.actor.id, "invite").then(
+              () => true,
+              () => false,
+            );
             if (!allowedDomain) {
               results.push(restrictedOf(item));
               continue;
@@ -130,7 +125,9 @@ export function meetResourceLinkResolver(options: {
         }
 
         const host = (await memberships?.people(meeting.workspace, [meeting.host]).catch(() => []))?.[0];
-        const running = await calls.running(meeting.workspace, { type: MEETING_ORIGIN, id: meeting.id }).catch(() => undefined);
+        const running = await calls
+          .running(meeting.workspace, { type: MEETING_ORIGIN, id: meeting.id })
+          .catch(() => undefined);
         const ownerId = meeting.host || "unknown";
         results.push({
           ref: item.ref,

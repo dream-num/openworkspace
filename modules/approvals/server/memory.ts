@@ -15,7 +15,7 @@ import type {
 
 /* In-memory repository for unit testing `modules/approvals/server` without a database. */
 
-const clone = <T,>(value: T): T => structuredClone(value);
+const clone = <T>(value: T): T => structuredClone(value);
 
 export function memoryApprovals(): ApprovalsRepository {
   const settings = new Map<string, ApprovalSettings>();
@@ -36,18 +36,26 @@ export function memoryApprovals(): ApprovalsRepository {
     },
 
     async categoryUsage(workspace) {
-      return [...templates.values()].filter(t => t.workspaceId === workspace).map(t => ({
-        id: t.id, category: t.category, published: versions.get(k(workspace, t.id, t.activeVersion))?.category ?? null,
-      }));
+      return [...templates.values()]
+        .filter((t) => t.workspaceId === workspace)
+        .map((t) => ({
+          id: t.id,
+          category: t.category,
+          published: versions.get(k(workspace, t.id, t.activeVersion))?.category ?? null,
+        }));
     },
-    async settings(workspace, owner) { return clone(settings.get(k(workspace, owner))); },
+    async settings(workspace, owner) {
+      return clone(settings.get(k(workspace, owner)));
+    },
     async saveSettings(row) {
       const key = k(row.workspaceId, row.ownerId);
       if ((settings.get(key)?.revision ?? 0) + 1 !== row.revision) return false;
       settings.set(key, clone(row));
       return true;
     },
-    async dueReports(at) { return [...settings.values()].filter(r => r.dueAt !== undefined && r.dueAt <= at).map(clone); },
+    async dueReports(at) {
+      return [...settings.values()].filter((r) => r.dueAt !== undefined && r.dueAt <= at).map(clone);
+    },
 
     async listTemplates(workspaceId, filter: ApprovalTemplateFilter = {}) {
       return [...templates.values()]
@@ -98,7 +106,7 @@ export function memoryApprovals(): ApprovalsRepository {
     async listRequests(workspaceId, filter: ApprovalRequestFilter = {}) {
       const byCompletion = filter.completedFrom !== undefined || filter.completedBefore !== undefined;
       const timeOf = (r: StoredApprovalRequest) =>
-        byCompletion ? r.completedAt ?? 0 : filter.order === "updated" ? r.updatedAt : r.createdAt;
+        byCompletion ? (r.completedAt ?? 0) : filter.order === "updated" ? r.updatedAt : r.createdAt;
       const involves = (r: StoredApprovalRequest) => {
         if (!filter.involving) return true;
         const { userId, part, administers = [] } = filter.involving;
@@ -109,10 +117,17 @@ export function memoryApprovals(): ApprovalsRepository {
         if (part === "assigned") {
           return r.status === "pending" && own.some((s) => s.status === "active" && s.assignedUserIds.includes(userId));
         }
-        return decided || r.requesterId === userId || r.copyToUserIds.includes(userId) ||
+        return (
+          decided ||
+          r.requesterId === userId ||
+          r.copyToUserIds.includes(userId) ||
           Boolean(r.templateId && administers.includes(r.templateId)) ||
-          own.some((s) => s.assignedUserIds.includes(userId) ||
-            s.assignedMeta.some((m) => m.userId === userId || m.onBehalfOfUserId === userId));
+          own.some(
+            (s) =>
+              s.assignedUserIds.includes(userId) ||
+              s.assignedMeta.some((m) => m.userId === userId || m.onBehalfOfUserId === userId),
+          )
+        );
       };
       const list = [...requests.values()]
         .filter((r) => r.workspaceId === workspaceId)
@@ -121,9 +136,18 @@ export function memoryApprovals(): ApprovalsRepository {
         .filter((r) => !filter.requesterId || r.requesterId === filter.requesterId)
         .filter((r) => filter.dateFrom === undefined || r.createdAt >= filter.dateFrom)
         .filter((r) => filter.dateTo === undefined || r.createdAt <= filter.dateTo)
-        .filter((r) => filter.completedFrom === undefined || (r.completedAt !== null && r.completedAt >= filter.completedFrom))
-        .filter((r) => filter.completedBefore === undefined || (r.completedAt !== null && r.completedAt < filter.completedBefore))
-        .filter((r) => !filter.after || timeOf(r) < filter.after.at || (timeOf(r) === filter.after.at && r.id > filter.after.id))
+        .filter(
+          (r) =>
+            filter.completedFrom === undefined || (r.completedAt !== null && r.completedAt >= filter.completedFrom),
+        )
+        .filter(
+          (r) =>
+            filter.completedBefore === undefined || (r.completedAt !== null && r.completedAt < filter.completedBefore),
+        )
+        .filter(
+          (r) =>
+            !filter.after || timeOf(r) < filter.after.at || (timeOf(r) === filter.after.at && r.id > filter.after.id),
+        )
         .filter(involves)
         .sort((a, b) => timeOf(b) - timeOf(a) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
       return list.slice(0, filter.limit ?? 200).map(clone);
@@ -185,7 +209,9 @@ export function memoryApprovals(): ApprovalsRepository {
     },
     async listActiveStepsDue(workspaceId, beforeMs, limit = 100) {
       return [...steps.values()]
-        .filter((s) => s.workspaceId === workspaceId && s.status === "active" && s.dueAt !== null && s.dueAt <= beforeMs)
+        .filter(
+          (s) => s.workspaceId === workspaceId && s.status === "active" && s.dueAt !== null && s.dueAt <= beforeMs,
+        )
         .sort((a, b) => (a.dueAt ?? 0) - (b.dueAt ?? 0) || a.id.localeCompare(b.id))
         .slice(0, limit)
         .map(clone);
@@ -226,9 +252,7 @@ export function memoryApprovals(): ApprovalsRepository {
     },
     async listChatCardsByMessages(workspaceId, messageIds) {
       const set = new Set(messageIds);
-      return [...chatCards.values()]
-        .filter((c) => c.workspaceId === workspaceId && set.has(c.messageId))
-        .map(clone);
+      return [...chatCards.values()].filter((c) => c.workspaceId === workspaceId && set.has(c.messageId)).map(clone);
     },
     async listChatCardsForRequest(workspaceId, requestId) {
       return [...chatCards.values()]

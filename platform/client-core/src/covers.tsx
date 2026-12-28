@@ -1,13 +1,15 @@
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import type { OrgTemplateSummary, TemplateCover } from "@open-workspace/core/document-management";
-import { callCapability } from "./capabilities";
+import { Suspense, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { kindById } from "./apps";
+import { callCapability } from "./capabilities";
 import { Miniature } from "./Miniature";
-import { uploadTone } from "./uploads";
-import { contentRevision, isDocument, type Kind, type WorkspaceFile } from "./model";
+import { contentRevision, isDocument } from "./model";
+import type { Kind, WorkspaceFile } from "./model";
 import { COVER_CROP, coverTargetFor, routes, serverStatus } from "./server";
 import { listFiles, readContent, readCover, readFile, saveCover } from "./storage";
 import { Lock } from "./ui/icons";
+import { uploadTone } from "./uploads";
 import "./covers.css";
 
 /*
@@ -42,8 +44,17 @@ const SETTLE = 4000;
 /** How long to wait before asking again for a cover the server could not draw because it was busy. */
 const RETRY = 5000;
 
-interface Shown { url: string; revision: number; edge: string; width: number; height: number }
-interface QueuedItem { revision: number; file: WorkspaceFile }
+interface Shown {
+  url: string;
+  revision: number;
+  edge: string;
+  width: number;
+  height: number;
+}
+interface QueuedItem {
+  revision: number;
+  file: WorkspaceFile;
+}
 const shown = new Map<string, Shown>();
 const listeners = new Map<string, Set<() => void>>();
 const queued = new Map<string, QueuedItem>();
@@ -89,7 +100,13 @@ async function load(id: string, refresh = false) {
   if (!cover) return undefined;
   const previous = shown.get(id);
   if (previous?.revision === cover.revision) return previous;
-  const next = { url: URL.createObjectURL(cover.blob), revision: cover.revision, edge: cover.edge, width: cover.width, height: cover.height };
+  const next = {
+    url: URL.createObjectURL(cover.blob),
+    revision: cover.revision,
+    edge: cover.edge,
+    width: cover.width,
+    height: cover.height,
+  };
   shown.set(id, next);
   if (retries.get(id)?.revision === cover.revision) clearRetry(id);
   if (previous) window.setTimeout(() => URL.revokeObjectURL(previous.url), 1000);
@@ -104,12 +121,19 @@ async function load(id: string, refresh = false) {
  */
 async function shrink(image: Blob, crop: string | null, needsEdge = false) {
   const bitmap = await createImageBitmap(image);
-  if (!crop && !needsEdge && image.type === "image/webp" && bitmap.width <= WIDTH && bitmap.height <= Math.ceil(bitmap.width * TALLEST)) {
+  if (
+    !crop &&
+    !needsEdge &&
+    image.type === "image/webp" &&
+    bitmap.width <= WIDTH &&
+    bitmap.height <= Math.ceil(bitmap.width * TALLEST)
+  ) {
     const result = { blob: image, width: bitmap.width, height: bitmap.height, edge: "rgb(255 255 255)" };
     bitmap.close();
     return result;
   }
-  const [left = 0, top = 0, width = bitmap.width, height = bitmap.height] = crop?.split(",").map(Number).filter(Number.isFinite) ?? [];
+  const [left = 0, top = 0, width = bitmap.width, height = bitmap.height] =
+    crop?.split(",").map(Number).filter(Number.isFinite) ?? [];
   const scale = Math.min(1, WIDTH / width);
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(width * scale));
@@ -135,25 +159,35 @@ async function cacheServerCover(file: WorkspaceFile, signal?: AbortSignal) {
   if (file.kind !== "upload" && !file.savedAt) return;
   const revision = contentRevision(file);
   if ((await readCover(id))?.revision === revision) return void load(id, true);
-  const response = await fetch(window.location.origin + routes.fileCover(encodeURIComponent(id)), { cache: "no-store", signal });
+  const response = await fetch(window.location.origin + routes.fileCover(encodeURIComponent(id)), {
+    cache: "no-store",
+    signal,
+  });
   // 403/404/422 mean protected, empty, missing, or unrenderable: stop retrying until the file changes.
   if (response.status === 403 || response.status === 404 || response.status === 422) {
     return void failed.set(id, revision);
   }
   if (!response.ok) throw new Error(`The cover could not be loaded (${response.status}).`);
   const target = coverOf(file);
-  await saveCover(id, { ...await shrink(await response.blob(), response.headers.get(COVER_CROP), Boolean(target?.ownBackground)), revision });
+  await saveCover(id, {
+    ...(await shrink(await response.blob(), response.headers.get(COVER_CROP), Boolean(target?.ownBackground))),
+    revision,
+  });
   await load(id, true);
   channel.postMessage(id);
 }
 
 /** Prime the same cache used by visible cards without opening editors or reading snapshots. */
-export async function prepareFileCovers(ids: readonly string[], signal: AbortSignal, progress: (index: number, total: number) => void) {
+export async function prepareFileCovers(
+  ids: readonly string[],
+  signal: AbortSignal,
+  progress: (index: number, total: number) => void,
+) {
   if (!ids.length || signal.aborted) return;
   const status = await serverStatus();
   if (signal.aborted || !status?.modules.files || !status.modules.covers?.ready) return;
   const files = await listFiles();
-  const byId = new Map(files.map(file => [file.id, file]));
+  const byId = new Map(files.map((file) => [file.id, file]));
   // The renderer handles one page at a time. A visible card retries normally after an outage.
   for (const [index, id] of ids.entries()) {
     if (signal.aborted) return;
@@ -181,11 +215,13 @@ async function draw(id: string, hintedFile: WorkspaceFile) {
   const content = await readContent(id);
   if (content === undefined || content instanceof Blob) return;
   const response = await fetch(window.location.origin + routes.cover(target.unit), {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(content),
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(content),
   });
   if (response.status === 422) return void failed.set(id, revision);
   if (!response.ok) throw new Error(`The cover could not be drawn (${response.status}).`);
-  await saveCover(id, { ...await shrink(await response.blob(), response.headers.get(COVER_CROP)), revision });
+  await saveCover(id, { ...(await shrink(await response.blob(), response.headers.get(COVER_CROP))), revision });
   await load(id, true);
   channel.postMessage(id);
 }
@@ -217,7 +253,9 @@ async function work() {
       try {
         await draw(id, item.file);
         if (retries.get(id)?.revision === item.revision) clearRetry(id);
-      } catch { retry(id, item); }
+      } catch {
+        retry(id, item);
+      }
     }
   } finally {
     working = false;
@@ -229,7 +267,12 @@ export function requestCover(file: WorkspaceFile) {
   if (!hasCover(file) || file.importName || file.protected) return;
   if (file.kind !== "upload" && !file.savedAt) return;
   const revision = contentRevision(file);
-  if (shown.get(file.id)?.revision === revision || failed.get(file.id) === revision || queued.get(file.id)?.revision === revision) return;
+  if (
+    shown.get(file.id)?.revision === revision ||
+    failed.get(file.id) === revision ||
+    queued.get(file.id)?.revision === revision
+  )
+    return;
   if (retries.get(file.id)?.revision === revision) return;
   clearRetry(file.id);
   queued.set(file.id, { revision, file });
@@ -239,7 +282,15 @@ export function requestCover(file: WorkspaceFile) {
 /** Called when an editor closes: draws the cover from what was just saved. */
 export function coverAfterEditing(id: string) {
   // The editor's last save is still on its way to storage when it unmounts.
-  window.setTimeout(() => void readFile(id).then((file) => { if (file) requestCover(file); }).catch(() => {}), 1200);
+  window.setTimeout(
+    () =>
+      void readFile(id)
+        .then((file) => {
+          if (file) requestCover(file);
+        })
+        .catch(() => {}),
+    1200,
+  );
 }
 
 /** The stored cover of a file, or `undefined` while it has none. Asks for a new one when it is out of date. */
@@ -263,9 +314,12 @@ export function useCover(file: WorkspaceFile) {
     return () => {
       window.clearTimeout(timer);
       set.delete(listener);
-      if (!set.size) { listeners.delete(file.id); clearRetry(file.id); }
+      if (!set.size) {
+        listeners.delete(file.id);
+        clearRetry(file.id);
+      }
     };
-  // The file object is new on every catalog read; only its identity, name, and content version matter here.
+    // The file object is new on every catalog read; only its identity, name, and content version matter here.
   }, [file.id, file.name, file.mediaType, revision, supported]);
   return supported ? shown.get(file.id) : undefined;
 }
@@ -277,26 +331,42 @@ export function coverMargins(file: WorkspaceFile) {
 
 /** Restricted cards show the same lock without looking up the file or its cached cover. */
 export function RestrictedFileCover() {
-  return <span className="ow-restricted-file-cover" aria-hidden="true"><Lock size={48}/></span>;
+  return (
+    <span className="ow-restricted-file-cover" aria-hidden="true">
+      <Lock size={48} />
+    </span>
+  );
 }
 
 /** Drive's catalog preview. Keep protected content out of both the renderer and the inline image path. */
 export function CatalogThumbnail({ file, children }: { file: WorkspaceFile; children: ReactNode }) {
   if (isDocument(file.kind)) {
-    if (file.protected) return <Miniature kind={file.kind} templateId={file.templateId}/>;
-    return <Cover file={file}>{file.preview || file.templateId
-      ? <Miniature kind={file.kind} templateId={file.templateId} preview={file.preview}/>
-      : children}</Cover>;
+    if (file.protected) return <Miniature kind={file.kind} templateId={file.templateId} />;
+    return (
+      <Cover file={file}>
+        {file.preview || file.templateId ? (
+          <Miniature kind={file.kind} templateId={file.templateId} preview={file.preview} />
+        ) : (
+          children
+        )}
+      </Cover>
+    );
   }
   if (file.protected) return <>{children}</>;
-  if (file.preview?.startsWith("data:image/")) return <img src={file.preview} alt="" loading="lazy" draggable={false}/>;
+  if (file.preview?.startsWith("data:image/"))
+    return <img src={file.preview} alt="" loading="lazy" draggable={false} />;
   return hasCover(file) ? <Cover file={file}>{children}</Cover> : <>{children}</>;
 }
 
 /** Use the file kind's icon or fallback children until a saved file has a rendered image. */
 export function Cover({ file, children }: { file: WorkspaceFile; children: ReactNode }) {
   const SavedCover = kindById(file.kind)?.SavedCover;
-  if (SavedCover) return <Suspense fallback={children}><SavedCover file={file}>{children}</SavedCover></Suspense>;
+  if (SavedCover)
+    return (
+      <Suspense fallback={children}>
+        <SavedCover file={file}>{children}</SavedCover>
+      </Suspense>
+    );
   return <SnapshotCover file={file}>{children}</SnapshotCover>;
 }
 
@@ -307,7 +377,11 @@ function SnapshotCover({ file, children }: { file: WorkspaceFile; children: Reac
     const kind = kindById(file.kind);
     if (!kind?.cover || !file.savedAt) return <>{children}</>;
     const Icon = kind.icon;
-    return <span className="file-cover-icon" aria-hidden="true" style={{ color: kind.color }}><Icon size={40}/></span>;
+    return (
+      <span className="file-cover-icon" aria-hidden="true" style={{ color: kind.color }}>
+        <Icon size={40} />
+      </span>
+    );
   }
   return coverImage(coverOf(file), cover);
 }
@@ -315,14 +389,28 @@ function SnapshotCover({ file, children }: { file: WorkspaceFile; children: Reac
 function coverImage(drawn: ReturnType<typeof coverOf>, cover: Omit<Shown, "revision">) {
   // A slide/PPTX that is actually a tall portrait canvas/flowchart (`height > width * 1.15`) fills the card width
   // from the top instead of shrinking into a thin centered vertical strip.
-  const whole = Boolean(drawn?.whole && !(drawn.unit === "slide" && cover.width > 0 && cover.height > cover.width * 1.15));
-  return whole
-    ? <img className="file-cover whole" src={cover.url} alt="" draggable={false} style={drawn?.ownBackground ? { background: cover.edge } : undefined}/>
-    : <img className="file-cover" src={cover.url} alt="" draggable={false}/>;
+  const whole = Boolean(
+    drawn?.whole && !(drawn.unit === "slide" && cover.width > 0 && cover.height > cover.width * 1.15),
+  );
+  return whole ? (
+    <img
+      className="file-cover whole"
+      src={cover.url}
+      alt=""
+      draggable={false}
+      style={drawn?.ownBackground ? { background: cover.edge } : undefined}
+    />
+  ) : (
+    <img className="file-cover" src={cover.url} alt="" draggable={false} />
+  );
 }
 
 /** Template images are authorized per version and never enter the Drive file cache. */
-export function TemplatePicture({ template, manage = false, onState }: {
+export function TemplatePicture({
+  template,
+  manage = false,
+  onState,
+}: {
   template: OrgTemplateSummary;
   manage?: boolean;
   onState?: (state: TemplateCover["state"]) => void;
@@ -339,7 +427,11 @@ export function TemplatePicture({ template, manage = false, onState }: {
     let delay = 1000;
     async function loadPicture() {
       try {
-        const cover = await callCapability<TemplateCover>("office.template.org.cover", { id, version, managedOnly: manage });
+        const cover = await callCapability<TemplateCover>("office.template.org.cover", {
+          id,
+          version,
+          managedOnly: manage,
+        });
         if (!active) return;
         if (cover.state === "queued") {
           onState?.("queued");
@@ -352,7 +444,7 @@ export function TemplatePicture({ template, manage = false, onState }: {
           return;
         }
         const [header, data] = cover.image.split(",");
-        const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+        const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
         const type = header.startsWith("data:image/webp") ? "image/webp" : "image/png";
         const { blob, edge, width, height } = await shrink(new Blob([bytes], { type }), cover.crop ?? null, sampleEdge);
         if (!active) return;
@@ -363,11 +455,14 @@ export function TemplatePicture({ template, manage = false, onState }: {
         if (active) onState?.("failed");
       }
     }
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      observer.disconnect();
-      void loadPicture();
-    }, { rootMargin: "160px" });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        void loadPicture();
+      },
+      { rootMargin: "160px" },
+    );
     observer.observe(ref.current!);
     return () => {
       active = false;
@@ -378,10 +473,15 @@ export function TemplatePicture({ template, manage = false, onState }: {
   }, [id, version, manage, sampleEdge, onState]);
 
   const ready = image?.revision === version;
-  return <span ref={ref} className={ready && kindById(kind)?.margins ? "template-cover-inset" : undefined}
-    style={{ display: "block", width: "100%", height: "100%", overflow: "hidden" }}>
-    {ready ? coverImage(drawn, image) : <Miniature kind={kind} preview={template.preview}/>}
-  </span>;
+  return (
+    <span
+      ref={ref}
+      className={ready && kindById(kind)?.margins ? "template-cover-inset" : undefined}
+      style={{ display: "block", width: "100%", height: "100%", overflow: "hidden" }}
+    >
+      {ready ? coverImage(drawn, image) : <Miniature kind={kind} preview={template.preview} />}
+    </span>
+  );
 }
 
 export { SavedFileCover } from "./saved-cover";

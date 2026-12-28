@@ -7,7 +7,10 @@ import { readDeploymentSettings } from "./operations.ts";
 // The deployment that writes the live database is stopped before the CLI moves its directory.
 const config = readDeploymentSettings(process.env);
 if (config.database !== "sqlite" && config.database !== "postgres") throw new Error("Unknown test database.");
-const db = await openWorkspaceDatabase(config.database, { directory: config.data, ...(config.databaseUrl ? { url: config.databaseUrl } : {}) });
+const db = await openWorkspaceDatabase(config.database, {
+  directory: config.data,
+  ...(config.databaseUrl ? { url: config.databaseUrl } : {}),
+});
 try {
   const now = Date.now();
   switch (process.argv[2]) {

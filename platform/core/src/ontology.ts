@@ -47,10 +47,18 @@ export interface OntologyRelation {
 }
 
 const schema = (name: string) => "https://schema.org/" + name;
-const name: OntologyProperty = { id: "name", description: "What it is called, as its source shows it to the reader.", sameAs: schema("name") };
+const name: OntologyProperty = {
+  id: "name",
+  description: "What it is called, as its source shows it to the reader.",
+  sameAs: schema("name"),
+};
 const due: OntologyProperty = { id: "due", description: "When it is to be done by." };
-const type = (id: string, description: string, sameAs?: string, properties: OntologyProperty[] = [name]): OntologyType =>
-  ({ id, description, ...(sameAs ? { sameAs: schema(sameAs) } : {}), properties });
+const type = (
+  id: string,
+  description: string,
+  sameAs?: string,
+  properties: OntologyProperty[] = [name],
+): OntologyType => ({ id, description, ...(sameAs ? { sameAs: schema(sameAs) } : {}), properties });
 
 /** Who can act or belong: the only types a fact may name by an account's, a group's or an agent's id. */
 export const PRINCIPAL_TYPES: readonly string[] = ["Person", "Group", "Agent", "Organization"];
@@ -75,29 +83,70 @@ export const coreTypes: readonly OntologyType[] = [
   type("Project", "Work several people share over time, with a goal.", "Project"),
   type("Customer", "A company or a person the organization sells to."),
   type("Topic", "A subject people write about that fits no other type."),
-  type("Policy", "An approved rule or policy in force with effective dates for an organization, department, or decision type."),
+  type(
+    "Policy",
+    "An approved rule or policy in force with effective dates for an organization, department, or decision type.",
+  ),
 ];
 
 const acting = ["Person", "Group", "Agent"];
-const relation = (id: string, description: string, ends: Pick<OntologyRelation, "from" | "to"> = {}, same: Pick<OntologyRelation, "sameAs" | "inverseOf"> = {}): OntologyRelation =>
-  ({ id, description, ...same, ...ends });
+const relation = (
+  id: string,
+  description: string,
+  ends: Pick<OntologyRelation, "from" | "to"> = {},
+  same: Pick<OntologyRelation, "sameAs" | "inverseOf"> = {},
+): OntologyRelation => ({ id, description, ...same, ...ends });
 
 export const coreRelations: readonly OntologyRelation[] = [
-  relation("memberOf", "The first belongs to the second: a person to a group, an organization, a conversation or a project.",
-    { from: acting, to: ["Group", "Organization", "Conversation", "Project", "Drive"] }, { sameAs: schema("memberOf") }),
+  relation(
+    "memberOf",
+    "The first belongs to the second: a person to a group, an organization, a conversation or a project.",
+    { from: acting, to: ["Group", "Organization", "Conversation", "Project", "Drive"] },
+    { sameAs: schema("memberOf") },
+  ),
   relation("authorOf", "The first wrote or made the second.", { from: acting }, { inverseOf: schema("author") }),
   relation("mentions", "The first names the second in its content.", {}, { sameAs: schema("mentions") }),
-  relation("about", "The first is about the second: a document about a project, a message about a customer.", {}, { sameAs: schema("about") }),
-  relation("decidedIn", "The first, a decision, was made in the second: a meeting, a conversation, a document.",
-    { from: ["Decision"], to: ["Meeting", "Conversation", "Message", "Mail", "Document", "Event"] }),
-  relation("owns", "The first owns the second or answers for it.", { from: [...acting, "Organization"] }, { sameAs: schema("owns") }),
-  relation("assignedTo", "The first, something to do, is the second's to do.", { from: ["Todo", "ActionItem"], to: acting }),
-  relation("partOf", "The first is a part of the second: a message of a conversation, a file of a folder, a decision of a project.", {}, { sameAs: schema("isPartOf") }),
-  relation("followsFrom", "The first came out of the second: an action item out of a meeting, a document out of another.", {}, { sameAs: schema("isBasedOn") }),
-  relation("appliesTo", "The first, a policy, applies to the second: an organization, a department, a group, or a decision type.",
-    { from: ["Policy"] }),
-  relation("supersedes", "The first, a policy, supersedes an earlier version of the same policy.",
-    { from: ["Policy"], to: ["Policy"] }),
+  relation(
+    "about",
+    "The first is about the second: a document about a project, a message about a customer.",
+    {},
+    { sameAs: schema("about") },
+  ),
+  relation("decidedIn", "The first, a decision, was made in the second: a meeting, a conversation, a document.", {
+    from: ["Decision"],
+    to: ["Meeting", "Conversation", "Message", "Mail", "Document", "Event"],
+  }),
+  relation(
+    "owns",
+    "The first owns the second or answers for it.",
+    { from: [...acting, "Organization"] },
+    { sameAs: schema("owns") },
+  ),
+  relation("assignedTo", "The first, something to do, is the second's to do.", {
+    from: ["Todo", "ActionItem"],
+    to: acting,
+  }),
+  relation(
+    "partOf",
+    "The first is a part of the second: a message of a conversation, a file of a folder, a decision of a project.",
+    {},
+    { sameAs: schema("isPartOf") },
+  ),
+  relation(
+    "followsFrom",
+    "The first came out of the second: an action item out of a meeting, a document out of another.",
+    {},
+    { sameAs: schema("isBasedOn") },
+  ),
+  relation(
+    "appliesTo",
+    "The first, a policy, applies to the second: an organization, a department, a group, or a decision type.",
+    { from: ["Policy"] },
+  ),
+  relation("supersedes", "The first, a policy, supersedes an earlier version of the same policy.", {
+    from: ["Policy"],
+    to: ["Policy"],
+  }),
 ];
 
 /** Where a fact takes one of its two ends from. */
@@ -165,65 +214,91 @@ export function typeFits(id: string, allowed: readonly string[] | undefined, typ
  * not declare, a field the event's data does not have, an end whose type the relation does not take. A module uses the
  * core's types and relations and its own, never another module's: what two modules both need belongs to the core.
  */
-export function declarationProblems(module: string, declaration: KnowledgeDeclaration, events: readonly EventDefinition[]): string[] {
+export function declarationProblems(
+  module: string,
+  declaration: KnowledgeDeclaration,
+  events: readonly EventDefinition[],
+): string[] {
   const problems: string[] = [];
-  const say = (problem: string) => { problems.push(`${module}: ${problem}`); };
-  const types = new Map(coreTypes.map(entry => [entry.id, entry]));
-  const relations = new Map(coreRelations.map(entry => [entry.id, entry]));
+  const say = (problem: string) => {
+    problems.push(`${module}: ${problem}`);
+  };
+  const types = new Map(coreTypes.map((entry) => [entry.id, entry]));
+  const relations = new Map(coreRelations.map((entry) => [entry.id, entry]));
   const own = (id: string, form: RegExp) => id.startsWith(module + ".") && form.test(id.slice(module.length + 1));
 
   for (const entry of declaration.types ?? []) {
-    if (!own(entry.id, CORE_TYPE)) say(`the type ${entry.id} is not ${module}.<Name>, a name of its own in Pascal case`);
+    if (!own(entry.id, CORE_TYPE))
+      say(`the type ${entry.id} is not ${module}.<Name>, a name of its own in Pascal case`);
     else if (types.has(entry.id)) say(`the type ${entry.id} is declared twice`);
     if (!entry.description?.trim()) say(`the type ${entry.id} says what it is in its description`);
     types.set(entry.id, entry);
   }
   for (const entry of declaration.types ?? []) {
-    if (entry.kindOf !== undefined && (!types.has(entry.kindOf) || entry.kindOf === entry.id)) say(`the type ${entry.id} is a kind of ${entry.kindOf}, which is neither a core type nor one of its own`);
+    if (entry.kindOf !== undefined && (!types.has(entry.kindOf) || entry.kindOf === entry.id))
+      say(`the type ${entry.id} is a kind of ${entry.kindOf}, which is neither a core type nor one of its own`);
   }
   for (const entry of declaration.relations ?? []) {
-    if (!own(entry.id, CORE_RELATION)) say(`the relation ${entry.id} is not ${module}.<name>, a name of its own in camel case`);
+    if (!own(entry.id, CORE_RELATION))
+      say(`the relation ${entry.id} is not ${module}.<name>, a name of its own in camel case`);
     else if (relations.has(entry.id)) say(`the relation ${entry.id} is declared twice`);
     if (!entry.description?.trim()) say(`the relation ${entry.id} says what it means in its description`);
-    for (const end of [...entry.from ?? [], ...entry.to ?? []]) {
-      if (!types.has(end)) say(`the relation ${entry.id} links ${end}, which is neither a core type nor one of its own`);
+    for (const end of [...(entry.from ?? []), ...(entry.to ?? [])]) {
+      if (!types.has(end))
+        say(`the relation ${entry.id} links ${end}, which is neither a core type nor one of its own`);
     }
     relations.set(entry.id, entry);
   }
 
-  const declared = new Map(events.map(event => [event.type, event]));
+  const declared = new Map(events.map((event) => [event.type, event]));
   for (const binding of declaration.bindings ?? []) {
     if (!types.has(binding.type)) say(`unknown bound type ${binding.type}`);
-    if (!RESOURCE_TYPE.test(binding.resource) || !binding.resource.startsWith(module + ".")) say(`invalid bound resource ${binding.resource}`);
+    if (!RESOURCE_TYPE.test(binding.resource) || !binding.resource.startsWith(module + "."))
+      say(`invalid bound resource ${binding.resource}`);
     for (const event of binding.events) if (!declared.has(event)) say(`unknown bound event ${event}`);
   }
   (declaration.facts ?? []).forEach((fact, position) => {
     const where = `fact ${position + 1} (${fact.event})`;
     const event = declared.get(fact.event);
-    if (!event) { say(`${where} is fed by an event the module does not declare`); return; }
+    if (!event) {
+      say(`${where} is fed by an event the module does not declare`);
+      return;
+    }
     const fields = (event.data.properties ?? {}) as Record<string, unknown>;
     const field = (value: string, what: string) => {
-      if (!Object.hasOwn(fields, value)) say(`${where} reads ${what} from ${value}, which is not a field of the event's data`);
+      if (!Object.hasOwn(fields, value))
+        say(`${where} reads ${what} from ${value}, which is not a field of the event's data`);
     };
-    if (!RESOURCE_TYPE.test(fact.source?.resource ?? "")) say(`${where} names its source's resource type as <module>.<type>`);
+    if (!RESOURCE_TYPE.test(fact.source?.resource ?? ""))
+      say(`${where} names its source's resource type as <module>.<type>`);
     field(fact.source?.id ?? "", "its source's id");
     if (fact.when) {
       field(fact.when.field, "its condition");
-      if (!fact.when.in?.length === !fact.when.notIn?.length) say(`${where} has a condition with either in or notIn, a list of values`);
+      if (!fact.when.in?.length === !fact.when.notIn?.length)
+        say(`${where} has a condition with either in or notIn, a list of values`);
     }
     if (!fact.relations?.length) say(`${where} states no relation`);
     for (const stated of fact.relations ?? []) {
       const known = relations.get(stated.type);
       if (!known) say(`${where} states ${stated.type}, which is neither a core relation nor one of its own`);
-      for (const [side, end] of [["from", stated.from], ["to", stated.to]] as const) {
+      for (const [side, end] of [
+        ["from", stated.from],
+        ["to", stated.to],
+      ] as const) {
         let ends: string[];
         if ("actor" in end) ends = ["Person", "Agent"];
         else {
-          if (!types.has(end.type)) { say(`${where} names ${end.type}, which is neither a core type nor one of its own`); continue; }
+          if (!types.has(end.type)) {
+            say(`${where} names ${end.type}, which is neither a core type nor one of its own`);
+            continue;
+          }
           const principal = PRINCIPAL_TYPES.includes(rootOf(end.type, types));
           if ("principal" in end) {
             field(end.principal, "a principal's id");
-            if (!principal) say(`${where} names a ${end.type} by a principal's id; only ${PRINCIPAL_TYPES.join(", ")} and their kinds are`);
+            if (!principal)
+              say(
+                `${where} names a ${end.type} by a principal's id; only ${PRINCIPAL_TYPES.join(", ")} and their kinds are`,
+              );
           } else {
             field(end.id, "a resource's id");
             if (!RESOURCE_TYPE.test(end.resource)) say(`${where} names a resource type as <module>.<type>`);
@@ -232,7 +307,7 @@ export function declarationProblems(module: string, declaration: KnowledgeDeclar
           ends = [end.type];
         }
         // Whoever caused an event may be a person or an agent: the relation has to take one of them.
-        if (known && !ends.some(candidate => typeFits(candidate, known[side], types))) {
+        if (known && !ends.some((candidate) => typeFits(candidate, known[side], types))) {
           say(`${where} states ${stated.type} ${side} a ${ends.join(" or ")}, which the relation does not take`);
         }
       }

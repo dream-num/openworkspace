@@ -1,14 +1,19 @@
 export default {
   "models.connections.start": "Thiết lập AI",
   "models.connections.verify": "Kết nối và tiếp tục",
-  "models.connections.guide": "Chúng tôi sẽ yêu cầu mô hình gửi lời chào ngắn và chỉ lưu kết nối nếu mô hình trả lời. Sau đó bạn sẽ chọn tính năng cần bật.",
+  "models.connections.guide":
+    "Chúng tôi sẽ yêu cầu mô hình gửi lời chào ngắn và chỉ lưu kết nối nếu mô hình trả lời. Sau đó bạn sẽ chọn tính năng cần bật.",
   "models.connections.startHint": "Thiết lập AI để kiểm tra nhà cung cấp, xem các mô hình đề xuất và chọn tính năng.",
-  "models.connections.testHint": "Kiểm tra kết nối để tải mô hình. Sau đó, mở phần thiết lập nhanh để chọn mô hình và tính năng.",
+  "models.connections.testHint":
+    "Kiểm tra kết nối để tải mô hình. Sau đó, mở phần thiết lập nhanh để chọn mô hình và tính năng.",
   "models.tab.advanced": "Cài đặt nâng cao",
-  "models.usage.noPrice": "Một số lệnh gọi chưa có chi phí ước tính. Hãy đặt giá đầu vào và đầu ra cho mỗi triệu token trong mục Mô hình để ước tính chi phí sau này.",
+  "models.usage.noPrice":
+    "Một số lệnh gọi chưa có chi phí ước tính. Hãy đặt giá đầu vào và đầu ra cho mỗi triệu token trong mục Mô hình để ước tính chi phí sau này.",
   "models.usage.noMatch": "Không có lệnh gọi nào khớp với bộ lọc này.",
-  "models.usage.firstCall": "Không tính các lần kiểm tra kết nối và lời chào khi thiết lập. Bật và sử dụng một tính năng AI để xem các lệnh gọi ở đây.",
-  "models.setup.suggested": "Mô hình chính trả lời câu hỏi. Bạn có thể giữ các mô hình đề xuất rồi chọn tính năng cần bật.",
+  "models.usage.firstCall":
+    "Không tính các lần kiểm tra kết nối và lời chào khi thiết lập. Bật và sử dụng một tính năng AI để xem các lệnh gọi ở đây.",
+  "models.setup.suggested":
+    "Mô hình chính trả lời câu hỏi. Bạn có thể giữ các mô hình đề xuất rồi chọn tính năng cần bật.",
   "models.setup.otherRoles": "Cài đặt nâng cao (đã gán thêm {count} vai trò)",
   "models.setup.chooseMain": "Chọn mô hình chính để tiếp tục.",
   "models.setup.customize": "Tự chọn tính năng",
@@ -23,13 +28,15 @@ export default {
   "models.admin.preset.google.model.gemini-3.1-flash-tts-preview.note": "Bản xem trước Gemini 3.1 Flash TTS",
   "models.admin.preset.google.model.gemini-3.8-flash-lite-tts.note": "Giọng nói có độ trễ thấp, tiết kiệm chi phí",
   "models.admin.preset.google.model.gemini-3.8-flash-tts.note": "Giọng nói đa ngôn ngữ chất lượng phòng thu",
-  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note": "ASR tiếng Trung và tiếng Anh tốc độ cao (SiliconFlow / FunASR)",
+  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note":
+    "ASR tiếng Trung và tiếng Anh tốc độ cao (SiliconFlow / FunASR)",
   "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note": "TTS có thể điều chỉnh, tương thích với OpenAI",
   "models.admin.preset.openai-compatible.model.kokoro.note": "Kokoro TTS với trọng số mở (Speaches / Kokoro-FastAPI)",
   "models.admin.preset.openai-compatible.model.tts-1-hd.note": "TTS chất lượng cao tương thích với OpenAI",
   "models.admin.preset.openai-compatible.model.tts-1.note": "TTS tiêu chuẩn tương thích với OpenAI",
   "models.admin.preset.openai-compatible.model.whisper-1.note": "Whisper tiêu chuẩn tương thích với OpenAI",
-  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note": "Whisper đa ngôn ngữ tốc độ cao (Groq / vLLM / SiliconFlow)",
+  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note":
+    "Whisper đa ngôn ngữ tốc độ cao (Groq / vLLM / SiliconFlow)",
   "models.admin.preset.openai-compatible.model.whisper-large-v3.note": "Whisper đa ngôn ngữ có độ chính xác cao",
   "models.admin.preset.openai.model.gpt-4o-mini-transcribe.note": "Nhanh, chính xác, chi phí thấp",
   "models.admin.preset.openai.model.gpt-4o-mini-tts.note": "Giọng nói tự nhiên, điều chỉnh được, chi phí thấp",
@@ -41,7 +48,8 @@ export default {
   "models.admin.preset.openrouter.model.elevenlabs.eleven-v4-turbo.note": "ElevenLabs v4 Turbo, giàu biểu cảm",
   "models.admin.preset.openrouter.model.fish-audio.s3-pro.note": "Fish Audio S3 Pro, tiếng Trung và tiếng Anh",
   "models.admin.preset.openrouter.model.google.gemini-3.1-flash-tts-preview.note": "Bản xem trước Gemini 3.1 Flash TTS",
-  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note": "Gemini 3.8 Flash-Lite TTS, độ trễ thấp",
+  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note":
+    "Gemini 3.8 Flash-Lite TTS, độ trễ thấp",
   "models.admin.preset.openrouter.model.google.gemini-3.8-flash-tts.note": "Gemini 3.8 Flash TTS, đa ngôn ngữ",
   "models.admin.preset.openrouter.model.microsoft.mai-voice-2.1-flash.note": "Microsoft MAI-Voice 2.1 Flash",
   "models.admin.preset.openrouter.model.openai.gpt-4o-mini-transcribe.note": "Nhanh, chính xác, chi phí thấp",
@@ -66,111 +74,158 @@ export default {
   "models.admin.preset.self-hosted.model.whisper-large-v3.note": "Whisper đa ngôn ngữ có độ chính xác cao",
   "models.admin.use.approvals.design.description": "Đề xuất sửa các bước và trường phê duyệt để người dùng xem xét.",
   "models.admin.use.approvals.design.label": "Trình thiết kế phê duyệt",
-  "models.admin.use.automation.document.description": "Soạn tài liệu theo chỉ dẫn của bước trong luồng và các giá trị từ bước trước. Bước này lưu tài liệu thành tệp mới trên Drive của chủ sở hữu.",
+  "models.admin.use.automation.document.description":
+    "Soạn tài liệu theo chỉ dẫn của bước trong luồng và các giá trị từ bước trước. Bước này lưu tài liệu thành tệp mới trên Drive của chủ sở hữu.",
   "models.admin.use.automation.document.label": "Tài liệu do luồng soạn",
-  "models.admin.use.automation.draft.description": "Phác thảo luồng hoặc đề xuất bước dựa trên mục tiêu và danh mục có sẵn. Người dùng chọn nội dung cần giữ.",
+  "models.admin.use.automation.draft.description":
+    "Phác thảo luồng hoặc đề xuất bước dựa trên mục tiêu và danh mục có sẵn. Người dùng chọn nội dung cần giữ.",
   "models.admin.use.automation.draft.label": "Tạo quy trình từ mô tả",
-  "models.admin.use.automation.research.description": "Viết báo cáo về câu hỏi của bước dựa trên các đoạn tri thức trong không gian làm việc mà chủ luồng được phép đọc.",
+  "models.admin.use.automation.research.description":
+    "Viết báo cáo về câu hỏi của bước dựa trên các đoạn tri thức trong không gian làm việc mà chủ luồng được phép đọc.",
   "models.admin.use.automation.research.label": "Nghiên cứu trong quy trình",
-  "models.admin.use.automation.step.description": "Thực hiện các bước Hỏi, Trích xuất, Tóm tắt, Phân loại, Viết và Quyết định theo chỉ dẫn của bước và dữ liệu luồng thu thập, chẳng hạn nội dung email.",
+  "models.admin.use.automation.step.description":
+    "Thực hiện các bước Hỏi, Trích xuất, Tóm tắt, Phân loại, Viết và Quyết định theo chỉ dẫn của bước và dữ liệu luồng thu thập, chẳng hạn nội dung email.",
   "models.admin.use.automation.step.label": "Bước AI trong quy trình",
-  "models.admin.use.calendar.scheduling.description": "Đề xuất thời gian, phòng và bản nháp cuộc họp phù hợp với lịch trống chung, giờ và địa điểm làm việc của người tham dự.",
+  "models.admin.use.calendar.scheduling.description":
+    "Đề xuất thời gian, phòng và bản nháp cuộc họp phù hợp với lịch trống chung, giờ và địa điểm làm việc của người tham dự.",
   "models.admin.use.calendar.scheduling.label": "Đề xuất lịch họp trong Lịch",
-  "models.admin.use.chat.catchUp.description": "Tóm tắt riêng cho người đọc những tin nhắn chưa đọc mà họ được phép xem trong không gian, nêu tin nhắn nguồn cho từng ý.",
+  "models.admin.use.chat.catchUp.description":
+    "Tóm tắt riêng cho người đọc những tin nhắn chưa đọc mà họ được phép xem trong không gian, nêu tin nhắn nguồn cho từng ý.",
   "models.admin.use.chat.catchUp.label": "Tóm tắt tin chưa đọc trong Trò chuyện",
-  "models.admin.use.chat.spaceAsync.description": "Tóm tắt câu trả lời khảo sát ẩn danh dạng văn bản và cập nhật họp nhanh hằng ngày trong không gian Trò chuyện. Bình chọn và khảo sát vẫn hoạt động khi không có mô hình.",
+  "models.admin.use.chat.spaceAsync.description":
+    "Tóm tắt câu trả lời khảo sát ẩn danh dạng văn bản và cập nhật họp nhanh hằng ngày trong không gian Trò chuyện. Bình chọn và khảo sát vẫn hoạt động khi không có mô hình.",
   "models.admin.use.chat.spaceAsync.label": "Khảo sát và họp nhanh của tác nhân không gian",
-  "models.admin.use.chat.spaceSummaries.description": "Soạn và đăng bản tin hằng ngày hoặc hằng tuần của tác nhân không gian và kết luận của luồng đã giải quyết chỉ từ tin nhắn mọi người đều đọc được. Bản tin cá nhân theo quyền đọc của từng thành viên.",
+  "models.admin.use.chat.spaceSummaries.description":
+    "Soạn và đăng bản tin hằng ngày hoặc hằng tuần của tác nhân không gian và kết luận của luồng đã giải quyết chỉ từ tin nhắn mọi người đều đọc được. Bản tin cá nhân theo quyền đọc của từng thành viên.",
   "models.admin.use.chat.spaceSummaries.label": "Bản tóm tắt của tác nhân không gian",
-  "models.admin.use.chat.spaceTodos.description": "Nhận biết cam kết cá nhân trong tin nhắn của không gian Trò chuyện để tác nhân đề xuất việc cần làm cho người phụ trách xác nhận.",
+  "models.admin.use.chat.spaceTodos.description":
+    "Nhận biết cam kết cá nhân trong tin nhắn của không gian Trò chuyện để tác nhân đề xuất việc cần làm cho người phụ trách xác nhận.",
   "models.admin.use.chat.spaceTodos.label": "Việc cần làm của tác nhân không gian",
-  "models.admin.use.chat.voice.description": "Chuyển lời nói thành văn bản trong ô soạn Trò chuyện, ngay khi nói nếu mô hình hỗ trợ truyền trực tuyến. Văn bản được gửi như tin nhắn thường, âm thanh không được lưu.",
+  "models.admin.use.chat.voice.description":
+    "Chuyển lời nói thành văn bản trong ô soạn Trò chuyện, ngay khi nói nếu mô hình hỗ trợ truyền trực tuyến. Văn bản được gửi như tin nhắn thường, âm thanh không được lưu.",
   "models.admin.use.chat.voice.label": "Nhập bằng giọng nói trong Trò chuyện",
-  "models.admin.use.chat.voiceMessage.description": "Chép lời tin nhắn thoại trong nền sau khi gửi. Bản chép lời trở thành nội dung văn bản có thể mở và tìm kiếm của tin nhắn.",
+  "models.admin.use.chat.voiceMessage.description":
+    "Chép lời tin nhắn thoại trong nền sau khi gửi. Bản chép lời trở thành nội dung văn bản có thể mở và tìm kiếm của tin nhắn.",
   "models.admin.use.chat.voiceMessage.label": "Bản chép lời tin nhắn thoại trong Trò chuyện",
-  "models.admin.use.copilot.autonomous.description": "Tác nhân không gian làm việc tự hành động thay người dùng theo lịch trong giờ làm việc và khi có việc liên quan, dùng các tính năng của không gian trong phạm vi quy tắc của tác nhân.",
+  "models.admin.use.copilot.autonomous.description":
+    "Tác nhân không gian làm việc tự hành động thay người dùng theo lịch trong giờ làm việc và khi có việc liên quan, dùng các tính năng của không gian trong phạm vi quy tắc của tác nhân.",
   "models.admin.use.copilot.autonomous.label": "Tác nhân không gian làm việc tự hoạt động",
-  "models.admin.use.copilot.callHost.description": "Điều khiển lượt nói của tác nhân chủ trì trong cuộc gọi trực tiếp, chỉ dùng nguồn mà mọi người đều được đọc và thao tác được người chủ trì ủy quyền.",
+  "models.admin.use.copilot.callHost.description":
+    "Điều khiển lượt nói của tác nhân chủ trì trong cuộc gọi trực tiếp, chỉ dùng nguồn mà mọi người đều được đọc và thao tác được người chủ trì ủy quyền.",
   "models.admin.use.copilot.callHost.label": "Tác nhân chủ trì cuộc gọi",
-  "models.admin.use.copilot.callTurn.description": "Xác định tác nhân chủ trì có cần phản hồi nhận xét không hướng đến ai trong cuộc gọi để chỉ chạy mô hình chính khi cần.",
+  "models.admin.use.copilot.callTurn.description":
+    "Xác định tác nhân chủ trì có cần phản hồi nhận xét không hướng đến ai trong cuộc gọi để chỉ chạy mô hình chính khi cần.",
   "models.admin.use.copilot.callTurn.label": "Quyết định lượt nói của người chủ trì cuộc gọi",
-  "models.admin.use.copilot.chat.description": "Trả lời trong bảng Copilot và làm trợ lý thay mặt người dùng thực hiện thao tác bằng các tính năng của không gian làm việc.",
+  "models.admin.use.copilot.chat.description":
+    "Trả lời trong bảng Copilot và làm trợ lý thay mặt người dùng thực hiện thao tác bằng các tính năng của không gian làm việc.",
   "models.admin.use.copilot.chat.label": "Trò chuyện với Copilot",
-  "models.admin.use.copilot.image.description": "Tạo và chỉnh sửa hình ảnh từ câu lệnh trong Copilot bằng mô hình hình ảnh tiêu chuẩn của tổ chức.",
+  "models.admin.use.copilot.image.description":
+    "Tạo và chỉnh sửa hình ảnh từ câu lệnh trong Copilot bằng mô hình hình ảnh tiêu chuẩn của tổ chức.",
   "models.admin.use.copilot.image.label": "Tạo hình ảnh trong Copilot",
-  "models.admin.use.copilot.speech.description": "Đọc câu trả lời của Copilot theo yêu cầu. Chỉ gửi nội dung trả lời, không kèm lệnh gọi công cụ hay kết quả. Không lưu âm thanh. Nếu chưa có mô hình, dùng giọng đọc của thiết bị khi tổ chức cho phép dùng bộ máy cục bộ.",
+  "models.admin.use.copilot.speech.description":
+    "Đọc câu trả lời của Copilot theo yêu cầu. Chỉ gửi nội dung trả lời, không kèm lệnh gọi công cụ hay kết quả. Không lưu âm thanh. Nếu chưa có mô hình, dùng giọng đọc của thiết bị khi tổ chức cho phép dùng bộ máy cục bộ.",
   "models.admin.use.copilot.speech.label": "Đọc to câu trả lời của Copilot",
-  "models.admin.use.copilot.triage.description": "Phân loại thay đổi liên quan đến người dùng từ lần kiểm tra trước và chỉ gọi mô hình chính khi tác nhân cần hành động.",
+  "models.admin.use.copilot.triage.description":
+    "Phân loại thay đổi liên quan đến người dùng từ lần kiểm tra trước và chỉ gọi mô hình chính khi tác nhân cần hành động.",
   "models.admin.use.copilot.triage.label": "Tác nhân không gian làm việc phân loại thay đổi",
-  "models.admin.use.copilot.voice.description": "Chuyển lời nói thành câu lệnh trong ô soạn Copilot, ngay khi nói nếu mô hình hỗ trợ truyền trực tuyến. Văn bản được gửi dưới dạng tin nhắn của người dùng, âm thanh không được lưu.",
+  "models.admin.use.copilot.voice.description":
+    "Chuyển lời nói thành câu lệnh trong ô soạn Copilot, ngay khi nói nếu mô hình hỗ trợ truyền trực tuyến. Văn bản được gửi dưới dạng tin nhắn của người dùng, âm thanh không được lưu.",
   "models.admin.use.copilot.voice.label": "Nhập bằng giọng nói trong Copilot",
-  "models.admin.use.drive.ai.description": "Trả lời câu hỏi về PDF kèm số trang và đề xuất cách sắp xếp tệp trên Drive bằng thư mục và nhãn.",
+  "models.admin.use.drive.ai.description":
+    "Trả lời câu hỏi về PDF kèm số trang và đề xuất cách sắp xếp tệp trên Drive bằng thư mục và nhãn.",
   "models.admin.use.drive.ai.label": "Trợ lý AI của Drive",
   "models.admin.use.drive.speech.description": "Tổng hợp giọng đọc bản tóm tắt tài liệu PDF trên Drive.",
   "models.admin.use.drive.speech.label": "Tóm tắt PDF bằng giọng nói",
-  "models.admin.use.forms.draft.description": "Soạn biểu mẫu có cấu trúc gồm các phần, câu hỏi, lựa chọn, quy tắc xác thực và đáp án tùy chọn theo yêu cầu bằng ngôn ngữ tự nhiên.",
+  "models.admin.use.forms.draft.description":
+    "Soạn biểu mẫu có cấu trúc gồm các phần, câu hỏi, lựa chọn, quy tắc xác thực và đáp án tùy chọn theo yêu cầu bằng ngôn ngữ tự nhiên.",
   "models.admin.use.forms.draft.label": "Soạn biểu mẫu theo mô tả",
   "models.admin.use.forms.suggest.description": "Đề xuất câu hỏi bổ sung phù hợp và cách cải thiện biểu mẫu hiện có.",
   "models.admin.use.forms.suggest.label": "Gợi ý câu hỏi cho biểu mẫu",
-  "models.admin.use.forms.summarize.description": "Tóm tắt câu trả lời trong biểu mẫu và nhóm câu trả lời mở theo chủ đề.",
+  "models.admin.use.forms.summarize.description":
+    "Tóm tắt câu trả lời trong biểu mẫu và nhóm câu trả lời mở theo chủ đề.",
   "models.admin.use.forms.summarize.label": "Tóm tắt câu trả lời trong biểu mẫu",
-  "models.admin.use.knowledge.answer.description": "Trả lời câu hỏi dựa trên các đoạn người dùng được phép đọc và nêu rõ các đoạn làm căn cứ.",
+  "models.admin.use.knowledge.answer.description":
+    "Trả lời câu hỏi dựa trên các đoạn người dùng được phép đọc và nêu rõ các đoạn làm căn cứ.",
   "models.admin.use.knowledge.answer.label": "Hỏi đáp dựa trên tri thức",
-  "models.admin.use.knowledge.embedding.description": "Biểu diễn các đoạn đã lập chỉ mục dưới dạng vectơ để tìm kiếm theo ngữ nghĩa.",
+  "models.admin.use.knowledge.embedding.description":
+    "Biểu diễn các đoạn đã lập chỉ mục dưới dạng vectơ để tìm kiếm theo ngữ nghĩa.",
   "models.admin.use.knowledge.embedding.label": "Vectơ nhúng tri thức",
-  "models.admin.use.knowledge.extract.description": "Xác định quyết định và hành động có trích dẫn trong biên bản họp cùng các thực thể được nêu tên trong tin nhắn Trò chuyện có quyền đọc.",
+  "models.admin.use.knowledge.extract.description":
+    "Xác định quyết định và hành động có trích dẫn trong biên bản họp cùng các thực thể được nêu tên trong tin nhắn Trò chuyện có quyền đọc.",
   "models.admin.use.knowledge.extract.label": "Trích xuất tri thức",
-  "models.admin.use.mail.assistant.description": "Tóm tắt chuỗi email, gợi ý trả lời theo ngữ cảnh, giải đáp thắc mắc về thư được phép đọc và nhận biết ý định lên lịch họp.",
+  "models.admin.use.mail.assistant.description":
+    "Tóm tắt chuỗi email, gợi ý trả lời theo ngữ cảnh, giải đáp thắc mắc về thư được phép đọc và nhận biết ý định lên lịch họp.",
   "models.admin.use.mail.assistant.label": "Trợ lý thư",
-  "models.admin.use.mail.compose.description": "Đề xuất nội dung email theo chỉ dẫn của người viết, điều chỉnh giọng văn hay độ dài hoặc hiệu đính nội dung bản nháp đã gửi.",
+  "models.admin.use.mail.compose.description":
+    "Đề xuất nội dung email theo chỉ dẫn của người viết, điều chỉnh giọng văn hay độ dài hoặc hiệu đính nội dung bản nháp đã gửi.",
   "models.admin.use.mail.compose.label": "Soạn email",
-  "models.admin.use.media.background.description": "Xóa nền trong trình chỉnh sửa hình ảnh và giữ lại chủ thể trên nền trong suốt.",
+  "models.admin.use.media.background.description":
+    "Xóa nền trong trình chỉnh sửa hình ảnh và giữ lại chủ thể trên nền trong suốt.",
   "models.admin.use.media.background.label": "Xóa nền hình ảnh",
-  "models.admin.use.media.edit.description": "Sửa toàn bộ hoặc một phần hình ảnh trong trình chỉnh sửa theo mô tả của người dùng.",
+  "models.admin.use.media.edit.description":
+    "Sửa toàn bộ hoặc một phần hình ảnh trong trình chỉnh sửa theo mô tả của người dùng.",
   "models.admin.use.media.edit.label": "Sửa hình ảnh theo mô tả",
   "models.admin.use.meet.agentLive.description": "Trả lời câu hỏi nói công khai bằng mô hình âm thanh gốc.",
   "models.admin.use.meet.agentLive.label": "Hỏi đáp bằng giọng nói trong cuộc họp",
-  "models.admin.use.meet.agentSpeech.description": "Tổng hợp giọng nói của tác nhân chủ trì cuộc họp để mọi người trong cuộc gọi đều nghe thấy.",
+  "models.admin.use.meet.agentSpeech.description":
+    "Tổng hợp giọng nói của tác nhân chủ trì cuộc họp để mọi người trong cuộc gọi đều nghe thấy.",
   "models.admin.use.meet.agentSpeech.label": "Giọng của tác nhân chủ trì cuộc họp",
-  "models.admin.use.meet.captionTranslation.description": "Dịch phụ đề trực tiếp sang các ngôn ngữ người dự họp yêu cầu.",
+  "models.admin.use.meet.captionTranslation.description":
+    "Dịch phụ đề trực tiếp sang các ngôn ngữ người dự họp yêu cầu.",
   "models.admin.use.meet.captionTranslation.label": "Dịch phụ đề cuộc họp",
-  "models.admin.use.meet.interpretation.description": "Tổng hợp phụ đề cuộc họp đã dịch thành âm thanh phiên dịch riêng cho người nghe đã bật tính năng này.",
+  "models.admin.use.meet.interpretation.description":
+    "Tổng hợp phụ đề cuộc họp đã dịch thành âm thanh phiên dịch riêng cho người nghe đã bật tính năng này.",
   "models.admin.use.meet.interpretation.label": "Phiên dịch bằng giọng nói trong cuộc họp",
   "models.admin.use.meet.liveInterpretation.description": "Dịch một lượt nói thành âm thanh riêng cho từng người nghe.",
   "models.admin.use.meet.liveInterpretation.label": "Dịch trực tiếp giọng nói",
-  "models.admin.use.minutes.summary.description": "Soạn dự thảo biên bản kèm dẫn chứng từ các đoạn chép lời được phép dùng.",
+  "models.admin.use.minutes.summary.description":
+    "Soạn dự thảo biên bản kèm dẫn chứng từ các đoạn chép lời được phép dùng.",
   "models.admin.use.minutes.summary.label": "Biên bản cuộc họp",
-  "models.admin.use.models.voiceTidy.description": "Nếu tổ chức bật tính năng chỉnh lời cho đầu vào giọng nói này, mô hình bỏ từ đệm và phần nói hụt, sửa dấu câu trước khi gửi. Chỉ lời đã nói được chuyển đi và kết quả chỉ được dùng khi không thêm từ nào.",
+  "models.admin.use.models.voiceTidy.description":
+    "Nếu tổ chức bật tính năng chỉnh lời cho đầu vào giọng nói này, mô hình bỏ từ đệm và phần nói hụt, sửa dấu câu trước khi gửi. Chỉ lời đã nói được chuyển đi và kết quả chỉ được dùng khi không thêm từ nào.",
   "models.admin.use.models.voiceTidy.label": "Chỉnh sửa lời đọc",
-  "models.admin.use.modelsfixture.document.description": "Tóm tắt tài liệu trong một câu. Do môi trường kiểm thử của mô-đun mô hình khai báo.",
+  "models.admin.use.modelsfixture.document.description":
+    "Tóm tắt tài liệu trong một câu. Do môi trường kiểm thử của mô-đun mô hình khai báo.",
   "models.admin.use.modelsfixture.document.label": "Kiểm thử tóm tắt tài liệu",
-  "models.admin.use.modelsfixture.index.description": "Chuyển văn bản thành vectơ. Do môi trường kiểm thử của mô-đun mô hình khai báo.",
+  "models.admin.use.modelsfixture.index.description":
+    "Chuyển văn bản thành vectơ. Do môi trường kiểm thử của mô-đun mô hình khai báo.",
   "models.admin.use.modelsfixture.index.label": "Chỉ mục thử nghiệm",
-  "models.admin.use.modelsfixture.picture.description": "Vẽ ảnh theo mô tả. Do môi trường kiểm thử của mô-đun mô hình khai báo.",
+  "models.admin.use.modelsfixture.picture.description":
+    "Vẽ ảnh theo mô tả. Do môi trường kiểm thử của mô-đun mô hình khai báo.",
   "models.admin.use.modelsfixture.picture.label": "Kiểm thử tạo hình ảnh",
-  "models.admin.use.modelsfixture.summary.description": "Tóm tắt văn bản trong một câu. Do môi trường kiểm thử của mô-đun mô hình khai báo.",
+  "models.admin.use.modelsfixture.summary.description":
+    "Tóm tắt văn bản trong một câu. Do môi trường kiểm thử của mô-đun mô hình khai báo.",
   "models.admin.use.modelsfixture.summary.label": "Kiểm thử tóm tắt",
-  "models.admin.use.modelsfixture.voice.description": "Chuyển lời nói thành văn bản trong ô soạn thảo. Do môi trường kiểm thử của mô-đun mô hình khai báo.",
+  "models.admin.use.modelsfixture.voice.description":
+    "Chuyển lời nói thành văn bản trong ô soạn thảo. Do môi trường kiểm thử của mô-đun mô hình khai báo.",
   "models.admin.use.modelsfixture.voice.label": "Kiểm thử nhập bằng giọng nói",
-  "models.admin.use.office.draft.description": "Lập dàn ý bài thuyết trình theo chỉ dẫn và tài liệu được chỉ định. Viết nội dung và ghi chú diễn giả cho mỗi trang chiếu theo dàn ý đã duyệt, soạn hay sửa từng trang chiếu và soạn thảo, hiệu đính hoặc rút gọn tài liệu.",
+  "models.admin.use.office.draft.description":
+    "Lập dàn ý bài thuyết trình theo chỉ dẫn và tài liệu được chỉ định. Viết nội dung và ghi chú diễn giả cho mỗi trang chiếu theo dàn ý đã duyệt, soạn hay sửa từng trang chiếu và soạn thảo, hiệu đính hoặc rút gọn tài liệu.",
   "models.admin.use.office.draft.label": "Tạo bản trình bày",
-  "models.admin.use.office.illustration.description": "Vẽ minh họa cho trang chiếu hoặc tài liệu theo mô tả và có thể dùng thêm ngữ cảnh của trang chiếu hoặc tài liệu đang mở.",
+  "models.admin.use.office.illustration.description":
+    "Vẽ minh họa cho trang chiếu hoặc tài liệu theo mô tả và có thể dùng thêm ngữ cảnh của trang chiếu hoặc tài liệu đang mở.",
   "models.admin.use.office.illustration.label": "Hình minh họa và hình ảnh",
-  "models.admin.use.office.imageIsolate.description": "Tách chủ thể chính khỏi hình và xóa nền để tạo tệp PNG trong suốt cho Tài liệu và Trang trình bày.",
+  "models.admin.use.office.imageIsolate.description":
+    "Tách chủ thể chính khỏi hình và xóa nền để tạo tệp PNG trong suốt cho Tài liệu và Trang trình bày.",
   "models.admin.use.office.imageIsolate.label": "Tách chủ thể trong ảnh",
-  "models.admin.use.office.sheetAi.description": "Xử lý câu lệnh và dải ô của =AI(), tạo và chỉnh sửa bảng tính có công thức, đồng thời tạo khung bảng tính có thể chỉnh sửa.",
+  "models.admin.use.office.sheetAi.description":
+    "Xử lý câu lệnh và dải ô của =AI(), tạo và chỉnh sửa bảng tính có công thức, đồng thời tạo khung bảng tính có thể chỉnh sửa.",
   "models.admin.use.office.sheetAi.label": "AI trong Trang tính",
-  "models.admin.use.office.speech.description": "Đọc từng phần tài liệu và lưu tệp âm thanh cạnh bản gốc trên Drive, đồng thời đọc lời thuyết minh của từng trang chiếu.",
+  "models.admin.use.office.speech.description":
+    "Đọc từng phần tài liệu và lưu tệp âm thanh cạnh bản gốc trên Drive, đồng thời đọc lời thuyết minh của từng trang chiếu.",
   "models.admin.use.office.speech.label": "Đọc tài liệu và thuyết minh trang chiếu",
-  "models.admin.use.projects.brief.description": "Tóm tắt tiến độ và soạn báo cáo dự án chỉ từ các nguồn người đọc có quyền truy cập.",
+  "models.admin.use.projects.brief.description":
+    "Tóm tắt tiến độ và soạn báo cáo dự án chỉ từ các nguồn người đọc có quyền truy cập.",
   "models.admin.use.projects.brief.label": "Tóm tắt và báo cáo dự án",
-  "models.admin.use.transcription.live.description": "Nhận dạng theo thời gian thực lời mỗi người nói qua micrô trong cuộc gọi.",
+  "models.admin.use.transcription.live.description":
+    "Nhận dạng theo thời gian thực lời mỗi người nói qua micrô trong cuộc gọi.",
   "models.admin.use.transcription.live.label": "Phụ đề trực tiếp",
   "models.admin.use.transcription.speech.description": "Nhận dạng lời nói ghi từ các micrô và trả về mốc thời gian.",
   "models.admin.use.transcription.speech.label": "Chép lời cuộc họp",
   "models.admin.use.translation.document.description": "Dịch văn bản trong tài liệu, bảng tính hoặc bài thuyết trình.",
   "models.admin.use.translation.document.label": "Dịch tài liệu",
-  "models.admin.use.translation.message.description": "Dịch tin nhắn Trò chuyện theo yêu cầu người đọc. Khi bật dịch tự động, tin nhắn bằng ngôn ngữ khác cũng được dịch lúc hiển thị.",
+  "models.admin.use.translation.message.description":
+    "Dịch tin nhắn Trò chuyện theo yêu cầu người đọc. Khi bật dịch tự động, tin nhắn bằng ngôn ngữ khác cũng được dịch lúc hiển thị.",
   "models.admin.use.translation.message.label": "Dịch tin nhắn",
   "models.app.my-learning.name": "Công việc của tôi được dùng để học",
   "models.cancel": "Hủy",
@@ -189,7 +244,8 @@ export default {
   "models.close": "Đóng",
   "models.connections.add": "Thêm kết nối",
   "models.connections.addAction": "Thêm",
-  "models.connections.addLead": "Kết nối tài khoản nhà cung cấp mô hình, dịch vụ chuyển tiếp hoặc máy chủ mô hình riêng. Sau đó kiểm tra kết nối để lấy danh sách mô hình.",
+  "models.connections.addLead":
+    "Kết nối tài khoản nhà cung cấp mô hình, dịch vụ chuyển tiếp hoặc máy chủ mô hình riêng. Sau đó kiểm tra kết nối để lấy danh sách mô hình.",
   "models.connections.address": "Địa chỉ",
   "models.connections.addressHint": "https://models.example.com/v1",
   "models.connections.advanced": "Cài đặt kết nối nâng cao",
@@ -205,10 +261,12 @@ export default {
   "models.connections.keyNotSet": "Chưa đặt",
   "models.connections.keySet": "Đã đặt",
   "models.connections.kind": "Nhà cung cấp",
-  "models.connections.lead": "Nhà cung cấp mô hình, dịch vụ chuyển tiếp và máy chủ mô hình riêng mà không gian làm việc này có thể gọi. Chỉ quản trị viên triển khai mới có thể thêm hoặc thay đổi.",
+  "models.connections.lead":
+    "Nhà cung cấp mô hình, dịch vụ chuyển tiếp và máy chủ mô hình riêng mà không gian làm việc này có thể gọi. Chỉ quản trị viên triển khai mới có thể thêm hoặc thay đổi.",
   "models.connections.leaves": "Gửi ra ngoài công ty",
   "models.connections.models": "Mô hình (không bắt buộc)",
-  "models.connections.modelsHint": "Với máy chủ không cung cấp /v1/models, bạn có thể nhập các ID mô hình phân tách bằng dấu phẩy. Khi kiểm tra, danh sách được cập nhật từ máy chủ.",
+  "models.connections.modelsHint":
+    "Với máy chủ không cung cấp /v1/models, bạn có thể nhập các ID mô hình phân tách bằng dấu phẩy. Khi kiểm tra, danh sách được cập nhật từ máy chủ.",
   "models.connections.modelsPlaceholder": "qwen2.5-0.5b-instruct, nomic-embed-text-v1.5",
   "models.connections.newKey": "Khóa API mới",
   "models.connections.none": "Chưa kết nối với nhà cung cấp mô hình nào.",
@@ -216,7 +274,8 @@ export default {
   "models.connections.private": "Chạy trên máy của công ty",
   "models.connections.region": "Khu vực",
   "models.connections.reload": "Tải lại kết nối",
-  "models.connections.removeLead": "Các mô hình và khóa của kết nối sẽ bị xóa. Những mục đích sử dụng đã chỉ định các mô hình này sẽ chuyển sang mô hình dự phòng.",
+  "models.connections.removeLead":
+    "Các mô hình và khóa của kết nối sẽ bị xóa. Những mục đích sử dụng đã chỉ định các mô hình này sẽ chuyển sang mô hình dự phòng.",
   "models.connections.removeName": "Xóa {name}",
   "models.connections.removeTitle": "Xoá “{name}”?",
   "models.connections.selfHostedAddressHint": "http://127.0.0.1:3060/v1",
@@ -240,20 +299,23 @@ export default {
   "models.disclosure.auditColUse": "Mục đích sử dụng mô hình",
   "models.disclosure.auditEmpty": "Chưa có bản ghi công bố AI nào khớp với bộ lọc này.",
   "models.disclosure.auditHeading": "Kiểm tra việc tạo và công bố",
-  "models.disclosure.auditPrivacyNote": "Chỉ ghi theo mục đích sử dụng mô hình và loại nội dung. Bản ghi công bố không bao giờ lưu mã nhận dạng hoặc tên người dùng cá nhân.",
+  "models.disclosure.auditPrivacyNote":
+    "Chỉ ghi theo mục đích sử dụng mô hình và loại nội dung. Bản ghi công bố không bao giờ lưu mã nhận dạng hoặc tên người dùng cá nhân.",
   "models.disclosure.auditTotal": "Tổng số bản ghi",
   "models.disclosure.colCustomLabel": "Nhãn tuỳ chỉnh",
   "models.disclosure.colKind": "Loại nội dung",
   "models.disclosure.colPlacement": "Vị trí",
   "models.disclosure.colStyle": "Kiểu",
   "models.disclosure.defaultLabelPlaceholder": "Do AI tạo",
-  "models.disclosure.explicitHelp": "Hiển thị nhãn rõ ràng trên hình ảnh, tài liệu, âm thanh và trang đã xuất bản do AI tạo.",
+  "models.disclosure.explicitHelp":
+    "Hiển thị nhãn rõ ràng trên hình ảnh, tài liệu, âm thanh và trang đã xuất bản do AI tạo.",
   "models.disclosure.explicitLabel": "Nhãn hiển thị rõ ràng",
   "models.disclosure.filterApply": "Lọc",
   "models.disclosure.filterContentKind": "Lọc theo loại nội dung",
   "models.disclosure.filterModelUse": "Lọc theo mục đích sử dụng mô hình (ví dụ: office.slide.illustrate)",
   "models.disclosure.forbidden": "Bạn cần có quyền quản trị viên tổ chức để quản lý việc công bố nội dung AI.",
-  "models.disclosure.implicitHelp": "Nhúng thông tin xác thực nội dung C2PA JUMBF và siêu dữ liệu AIGC theo GB 45438-2025 vào tệp được tạo và xuất.",
+  "models.disclosure.implicitHelp":
+    "Nhúng thông tin xác thực nội dung C2PA JUMBF và siêu dữ liệu AIGC theo GB 45438-2025 vào tệp được tạo và xuất.",
   "models.disclosure.implicitLabel": "Siêu dữ liệu ngầm máy có thể đọc (C2PA + GB 45438)",
   "models.disclosure.inspectAction": "Kiểm tra tệp",
   "models.disclosure.inspectDetected": "Có nội dung do AI tạo",
@@ -262,10 +324,12 @@ export default {
   "models.disclosure.inspectModelUse": "Mục đích sử dụng mô hình",
   "models.disclosure.inspectNone": "Không phát hiện siêu dữ liệu nguồn gốc AI",
   "models.disclosure.inspectorHeading": "Trình kiểm tra nguồn gốc tệp",
-  "models.disclosure.inspectorLead": "Kiểm tra tệp trên Drive hoặc tệp tải lên để tìm thông tin xác thực nội dung C2PA, siêu dữ liệu AIGC theo GB 45438-2025 hoặc dữ liệu nguồn gốc IPTC/XMP.",
+  "models.disclosure.inspectorLead":
+    "Kiểm tra tệp trên Drive hoặc tệp tải lên để tìm thông tin xác thực nội dung C2PA, siêu dữ liệu AIGC theo GB 45438-2025 hoặc dữ liệu nguồn gốc IPTC/XMP.",
   "models.disclosure.inspectStandards": "Tiêu chuẩn đã phát hiện",
   "models.disclosure.inspectUploadAction": "Kiểm tra tệp cục bộ…",
-  "models.disclosure.interactionHelp": "Xác định trợ lý AI trong cuộc họp, Trò chuyện, Thư, Phê duyệt, bình luận và các nền tảng trò chuyện đã kết nối.",
+  "models.disclosure.interactionHelp":
+    "Xác định trợ lý AI trong cuộc họp, Trò chuyện, Thư, Phê duyệt, bình luận và các nền tảng trò chuyện đã kết nối.",
   "models.disclosure.interactionLabel": "Công bố tương tác với AI",
   "models.disclosure.kind.audio": "Âm thanh và bản tóm tắt bằng giọng nói",
   "models.disclosure.kind.interaction": "Tương tác với AI (Cuộc họp, Trò chuyện, Thư, nền tảng)",
@@ -273,17 +337,22 @@ export default {
   "models.disclosure.kind.published": "Trang web và biểu mẫu đã xuất bản, đường liên kết được chia sẻ",
   "models.disclosure.kind.text": "Văn bản do AI viết trong trình chỉnh sửa",
   "models.disclosure.labelFor": "Nhãn tuỳ chỉnh cho {kind}",
-  "models.disclosure.lead": "Thiết lập nhãn hiển thị cho nội dung do AI tạo và hoạt động tương tác với AI, thông tin xác thực nội dung C2PA và siêu dữ liệu ngầm theo tiêu chuẩn GB 45438-2025 của Trung Quốc.",
+  "models.disclosure.lead":
+    "Thiết lập nhãn hiển thị cho nội dung do AI tạo và hoạt động tương tác với AI, thông tin xác thực nội dung C2PA và siêu dữ liệu ngầm theo tiêu chuẩn GB 45438-2025 của Trung Quốc.",
   "models.disclosure.loading": "Đang tải chính sách công bố nội dung AI…",
   "models.disclosure.lockedByPolicy": "Bị khoá theo chính sách khu vực",
   "models.disclosure.no": "Không",
-  "models.disclosure.noModelNotice": "Chưa định cấu hình mô hình AI. Không gian làm việc này không tạo hay gắn nhãn nội dung. Trình kiểm tra nguồn gốc bên dưới vẫn đọc được nhãn C2PA và GB 45438 trên các tệp nhận được.",
-  "models.disclosure.noRemovalNote": "Open Workspace không có tuỳ chọn xoá nhãn AI hoặc siêu dữ liệu nguồn gốc C2PA và GB 45438.",
+  "models.disclosure.noModelNotice":
+    "Chưa định cấu hình mô hình AI. Không gian làm việc này không tạo hay gắn nhãn nội dung. Trình kiểm tra nguồn gốc bên dưới vẫn đọc được nhãn C2PA và GB 45438 trên các tệp nhận được.",
+  "models.disclosure.noRemovalNote":
+    "Open Workspace không có tuỳ chọn xoá nhãn AI hoặc siêu dữ liệu nguồn gốc C2PA và GB 45438.",
   "models.disclosure.origin.exported": "Đã xuất",
   "models.disclosure.origin.generated": "Tạo trên nền tảng",
   "models.disclosure.origin.uploaded": "Tải lên từ bên ngoài",
-  "models.disclosure.ownViewBoundary": "Chỉ ảnh hưởng đến màn hình của bạn. Nội dung chia sẻ hoặc gửi cho người khác luôn giữ nhãn công bố của tổ chức và siêu dữ liệu C2PA / GB 45438.",
-  "models.disclosure.ownViewLead": "Chọn có ẩn huy hiệu AI nhỏ trong chế độ xem không gian làm việc của riêng bạn hay không.",
+  "models.disclosure.ownViewBoundary":
+    "Chỉ ảnh hưởng đến màn hình của bạn. Nội dung chia sẻ hoặc gửi cho người khác luôn giữ nhãn công bố của tổ chức và siêu dữ liệu C2PA / GB 45438.",
+  "models.disclosure.ownViewLead":
+    "Chọn có ẩn huy hiệu AI nhỏ trong chế độ xem không gian làm việc của riêng bạn hay không.",
   "models.disclosure.ownViewSaved": "Đã lưu tuỳ chọn huy hiệu AI trong chế độ xem của bạn.",
   "models.disclosure.ownViewTitle": "Tuỳ chọn hiển thị công bố AI",
   "models.disclosure.ownViewToggle": "Ẩn huy hiệu AI trong chế độ xem của tôi",
@@ -295,7 +364,8 @@ export default {
   "models.disclosure.placement.top-right": "Trên cùng bên phải",
   "models.disclosure.placementFor": "Vị trí cho {kind}",
   "models.disclosure.policyHeading": "Quy tắc công bố của tổ chức",
-  "models.disclosure.providerCodeHelp": "Được nhúng vào siêu dữ liệu ngầm GB 45438-2025. Không bao giờ chứa mã nhận dạng hay tên của từng người dùng.",
+  "models.disclosure.providerCodeHelp":
+    "Được nhúng vào siêu dữ liệu ngầm GB 45438-2025. Không bao giờ chứa mã nhận dạng hay tên của từng người dùng.",
   "models.disclosure.providerCodeLabel": "Mã nhà cung cấp dịch vụ (ContentProducer / ContentPropagator)",
   "models.disclosure.providerCodePlaceholder": "Ví dụ: OW-CN-0001",
   "models.disclosure.providerCodeRequired": "Bắt buộc ở Trung Quốc đại lục",
@@ -321,7 +391,8 @@ export default {
   "models.disclosure.title": "Công bố nội dung do AI tạo",
   "models.disclosure.yes": "Có",
   "models.edit": "Chỉnh sửa",
-  "models.features.arrived": "{count, plural, other {Có thể bật # tính năng AI mới: {names}. Các tính năng vẫn tắt cho đến khi bạn bật.}}",
+  "models.features.arrived":
+    "{count, plural, other {Có thể bật # tính năng AI mới: {names}. Các tính năng vẫn tắt cho đến khi bạn bật.}}",
   "models.features.calls": "Lượt gọi trong 30 ngày",
   "models.features.callsValue": "{count, plural, other {# lượt gọi}}",
   "models.features.choose": "Chọn mô hình",
@@ -333,7 +404,8 @@ export default {
   "models.features.followRoleUse": "Đặt lại {use} để kế thừa vai trò",
   "models.features.followsRole": "Kế thừa {role}",
   "models.features.gotIt": "Đã hiểu",
-  "models.features.lead": "Mọi tính năng AI của các mô-đun đã cài đặt, dữ liệu gửi cho mô hình và thời điểm chạy. Mỗi tính năng vẫn tắt cho đến khi bạn bật và xác nhận mô hình.",
+  "models.features.lead":
+    "Mọi tính năng AI của các mô-đun đã cài đặt, dữ liệu gửi cho mô hình và thời điểm chạy. Mỗi tính năng vẫn tắt cho đến khi bạn bật và xác nhận mô hình.",
   "models.features.manageRoles": "Quản lý vai trò",
   "models.features.needsModel": "Cần có mô hình cho từng mục đích trước khi bật tính năng.",
   "models.features.new": "Mới",
@@ -352,7 +424,8 @@ export default {
   "models.features.proposedFollows": "Đề xuất: kế thừa {role} ({model})",
   "models.features.ready": "Sẵn sàng",
   "models.features.review": "Xem lại",
-  "models.features.rolesNotice": "Mỗi tính năng đang bật dùng mô hình của vai trò trừ khi có ghi đè. Cấu hình vai trò ở thẻ Vai trò.",
+  "models.features.rolesNotice":
+    "Mỗi tính năng đang bật dùng mô hình của vai trò trừ khi có ghi đè. Cấu hình vai trò ở thẻ Vai trò.",
   "models.features.runs.asked": "Khi được yêu cầu",
   "models.features.runs.asked.about": "Chạy khi có yêu cầu từ người dùng hoặc chương trình.",
   "models.features.runs.itself": "Chạy tự động",
@@ -380,10 +453,12 @@ export default {
   "models.feedback.byRequest": "Theo yêu cầu phản hồi",
   "models.feedback.bySkill": "Theo kỹ năng",
   "models.feedback.byTask": "Theo nhiệm vụ",
-  "models.feedback.candidateAccepted": "Đã chấp nhận trường hợp đề xuất để kiểm tra bằng cách chạy lại trong môi trường cô lập.",
+  "models.feedback.candidateAccepted":
+    "Đã chấp nhận trường hợp đề xuất để kiểm tra bằng cách chạy lại trong môi trường cô lập.",
   "models.feedback.candidateDismissed": "Đã bỏ qua trường hợp đề xuất.",
   "models.feedback.candidateFilter": "Trạng thái",
-  "models.feedback.candidatesLead": "Đánh giá kém có ghi chú được đề xuất làm ca kiểm thử hồi quy ẩn danh để chạy lại trong môi trường cô lập. Không bao giờ hiện danh tính người đánh giá và chỉ hiện trích đoạn kết quả nếu đã bật thu thập nội dung.",
+  "models.feedback.candidatesLead":
+    "Đánh giá kém có ghi chú được đề xuất làm ca kiểm thử hồi quy ẩn danh để chạy lại trong môi trường cô lập. Không bao giờ hiện danh tính người đánh giá và chỉ hiện trích đoạn kết quả nếu đã bật thu thập nội dung.",
   "models.feedback.candidateState.accepted": "Đã chấp nhận",
   "models.feedback.candidateState.dismissed": "Đã bỏ qua",
   "models.feedback.candidateState.none": "Không có",
@@ -426,7 +501,8 @@ export default {
   "models.feedback.questionText": "Câu hỏi (không bắt buộc)",
   "models.feedback.refresh": "Làm mới",
   "models.feedback.requestCreated": "Đã bắt đầu yêu cầu phản hồi có mục tiêu.",
-  "models.feedback.requestsLead": "Yêu cầu các phòng ban hoặc nhóm đã chọn phản hồi ngắn về một tính năng, nhiệm vụ, kỹ năng hoặc đợt triển khai bản phát hành mà không chặn thao tác. Nền tảng vẫn giới hạn 1 lời nhắc mỗi người mỗi ngày và không bao giờ làm gián đoạn cuộc họp, thời gian tập trung hoặc giờ yên tĩnh.",
+  "models.feedback.requestsLead":
+    "Yêu cầu các phòng ban hoặc nhóm đã chọn phản hồi ngắn về một tính năng, nhiệm vụ, kỹ năng hoặc đợt triển khai bản phát hành mà không chặn thao tác. Nền tảng vẫn giới hạn 1 lời nhắc mỗi người mỗi ngày và không bao giờ làm gián đoạn cuộc họp, thời gian tập trung hoặc giờ yên tĩnh.",
   "models.feedback.requestStatus.active": "Đang thực hiện",
   "models.feedback.requestStatus.ended": "Đã kết thúc",
   "models.feedback.requestStatus.stopped": "Đã dừng",
@@ -434,11 +510,13 @@ export default {
   "models.feedback.requestStopped": "Đã dừng yêu cầu phản hồi.",
   "models.feedback.selectDepartment": "Chọn phòng ban",
   "models.feedback.selectGroup": "Chọn nhóm",
-  "models.feedback.statsLead": "Tổng hợp tỷ lệ đánh giá tốt và kém cùng lý do chính theo nhiệm vụ, bản phát hành, kỹ năng, phòng ban và yêu cầu phản hồi. Các nhóm dưới ngưỡng bảo mật tự động bị ẩn và không tiết lộ danh tính cá nhân.",
+  "models.feedback.statsLead":
+    "Tổng hợp tỷ lệ đánh giá tốt và kém cùng lý do chính theo nhiệm vụ, bản phát hành, kỹ năng, phòng ban và yêu cầu phản hồi. Các nhóm dưới ngưỡng bảo mật tự động bị ẩn và không tiết lộ danh tính cá nhân.",
   "models.feedback.statsTitle": "Đánh giá kết quả AI và lý do",
   "models.feedback.stopRequest": "Dừng",
   "models.feedback.suppressed": "Đã ẩn ({count, plural, other {dưới # người}})",
-  "models.feedback.suppressedBreakdowns": "Số liệu theo nhiệm vụ, bản phát hành, kỹ năng, phòng ban và yêu cầu phản hồi sẽ bị ẩn cho đến khi không gian làm việc đạt ngưỡng bảo mật.",
+  "models.feedback.suppressedBreakdowns":
+    "Số liệu theo nhiệm vụ, bản phát hành, kỹ năng, phòng ban và yêu cầu phản hồi sẽ bị ẩn cho đến khi không gian làm việc đạt ngưỡng bảo mật.",
   "models.feedback.tagRelease": "Bản phát hành: {id}",
   "models.feedback.tagSkill": "Kỹ năng: {id}",
   "models.feedback.tagTask": "Nhiệm vụ: {id}",
@@ -464,10 +542,12 @@ export default {
   "models.keys.drive": "Drive",
   "models.keys.everyone": "Tất cả thành viên",
   "models.keys.full": "Toàn quyền truy cập Copilot",
-  "models.keys.hint": "Thành viên tự thanh toán cho nhà cung cấp. Các quyền và quy tắc phê duyệt hiện có của không gian làm việc vẫn áp dụng.",
+  "models.keys.hint":
+    "Thành viên tự thanh toán cho nhà cung cấp. Các quyền và quy tắc phê duyệt hiện có của không gian làm việc vẫn áp dụng.",
   "models.keys.limited": "Danh sách kết nối được phép của tổ chức chặn các dịch vụ cá nhân.",
   "models.keys.mail": "Thư",
-  "models.keys.notice": "Thành viên có thể gửi dữ liệu không gian làm việc mà họ có quyền truy cập cho nhà cung cấp đã chọn.",
+  "models.keys.notice":
+    "Thành viên có thể gửi dữ liệu không gian làm việc mà họ có quyền truy cập cho nhà cung cấp đã chọn.",
   "models.keys.off": "Tắt",
   "models.keys.providers": "Nhà cung cấp được phê duyệt",
   "models.keys.scope": "Chỉ nhóm và thành viên trực thuộc phòng ban",
@@ -486,7 +566,8 @@ export default {
   "models.learning.cohortPeople": "{name}, {count, plural, other {# người}}",
   "models.learning.confirmRate": "Tỷ lệ xác nhận",
   "models.learning.consentAcksTitle": "Xác nhận nghĩa vụ khu vực đã ghi nhận",
-  "models.learning.contentCapture": "Bật thu thập nội dung cho phạm vi và ứng dụng này (tôn trọng lựa chọn từ chối của nhân viên)",
+  "models.learning.contentCapture":
+    "Bật thu thập nội dung cho phạm vi và ứng dụng này (tôn trọng lựa chọn từ chối của nhân viên)",
   "models.learning.contentCaptureShort": "Thu thập nội dung",
   "models.learning.createDataset": "Tạo định nghĩa tập dữ liệu",
   "models.learning.createRollout": "Bắt đầu triển khai",
@@ -513,7 +594,8 @@ export default {
   "models.learning.evalName": "Tên đánh giá",
   "models.learning.evalNamePlaceholder": "Đánh giá mô hình ứng viên",
   "models.learning.evalRolloutTitle": "Đánh giá mô hình và triển khai theo phòng ban",
-  "models.learning.evalSummary": "Ứng viên {candScore}% so với mốc {baseScore}% (số lần ứng viên thắng: {wins, number}/{total, number})",
+  "models.learning.evalSummary":
+    "Ứng viên {candScore}% so với mốc {baseScore}% (số lần ứng viên thắng: {wins, number}/{total, number})",
   "models.learning.excludedProviders": "Nhà cung cấp bị loại trừ (phân tách bằng dấu phẩy)",
   "models.learning.excludedProvidersPlaceholder": "openai, anthropic",
   "models.learning.exportConnection": "Kết nối nhà cung cấp",
@@ -540,7 +622,8 @@ export default {
   "models.learning.kind.org_style": "Phong cách và mẫu của tổ chức",
   "models.learning.kind.preference_pairs": "Cặp ưu tiên (chỉnh sửa và phê duyệt)",
   "models.learning.kind.trajectories": "Quỹ đạo sử dụng công cụ (học có giám sát)",
-  "models.learning.lead": "Quản lý tập dữ liệu học của tổ chức, để người kiểm duyệt xem xét trước khi xuất theo định dạng TRL và Croissant-RAI, so sánh các mô hình đã huấn luyện và triển khai theo phòng ban với khả năng khôi phục tức thì.",
+  "models.learning.lead":
+    "Quản lý tập dữ liệu học của tổ chức, để người kiểm duyệt xem xét trước khi xuất theo định dạng TRL và Croissant-RAI, so sánh các mô hình đã huấn luyện và triển khai theo phòng ban với khả năng khôi phục tức thì.",
   "models.learning.manageReleases": "Mở Bản phát hành",
   "models.learning.mode.content": "Nội dung",
   "models.learning.mode.structure_only": "Chỉ cấu trúc",
@@ -552,11 +635,13 @@ export default {
   "models.learning.on": "Bật",
   "models.learning.ontologyVersion": "Bản thể học",
   "models.learning.openReviewQueue": "Xem xét mẫu",
-  "models.learning.overviewLead": "Tỷ lệ xác nhận, chỉnh sửa và loại bỏ của tổ chức và từng phòng ban. Các nhóm nhỏ hơn ngưỡng riêng tư sẽ bị ẩn.",
+  "models.learning.overviewLead":
+    "Tỷ lệ xác nhận, chỉnh sửa và loại bỏ của tổ chức và từng phòng ban. Các nhóm nhỏ hơn ngưỡng riêng tư sẽ bị ẩn.",
   "models.learning.overviewTitle": "Tổng quan chu trình học",
   "models.learning.periodEnd": "Kết thúc kỳ (UTC)",
   "models.learning.periodStart": "Bắt đầu kỳ (UTC)",
-  "models.learning.policyLead": "Mặc định chỉ thu thập cấu trúc, không lưu câu lệnh hay nội dung. Tính năng thu thập nội dung mặc định tắt và được bật riêng theo phòng ban và ứng dụng.",
+  "models.learning.policyLead":
+    "Mặc định chỉ thu thập cấu trúc, không lưu câu lệnh hay nội dung. Tính năng thu thập nội dung mặc định tắt và được bật riêng theo phòng ban và ứng dụng.",
   "models.learning.policySaved": "Đã lưu chính sách thu thập.",
   "models.learning.policyTitle": "Chính sách thu thập",
   "models.learning.proposalAccept": "Chấp nhận và tạo bản nháp",
@@ -568,18 +653,23 @@ export default {
   "models.learning.proposalsTitle": "Đề xuất kỹ năng và luồng của chu trình nhanh",
   "models.learning.readinessCost": "Chi hiện tại: {cost}/tháng · Tiết kiệm ước tính: {saving}/tháng",
   "models.learning.readinessKeepFast": "Tiếp tục dùng chu trình nhanh",
-  "models.learning.readinessLead": "Các tổ chức nhỏ thường dùng chu trình nhanh (kỹ năng, câu lệnh và luồng) trong vài tháng trước khi việc huấn luyện mô hình chuyên biệt mang lại hiệu quả tương xứng.",
+  "models.learning.readinessLead":
+    "Các tổ chức nhỏ thường dùng chu trình nhanh (kỹ năng, câu lệnh và luồng) trong vài tháng trước khi việc huấn luyện mô hình chuyên biệt mang lại hiệu quả tương xứng.",
   "models.learning.readinessQuality": "Chất lượng hiện tại {current}% → ước tính với mô hình chuyên biệt {est}%",
   "models.learning.readinessReady": "Sẵn sàng huấn luyện",
-  "models.learning.readinessSamples": "{confirmed, plural, other {# mẫu đã xác nhận}} · {pairs, plural, other {# cặp ưu tiên}}",
+  "models.learning.readinessSamples":
+    "{confirmed, plural, other {# mẫu đã xác nhận}} · {pairs, plural, other {# cặp ưu tiên}}",
   "models.learning.readinessTitle": "Mức sẵn sàng huấn luyện mô hình chuyên biệt theo tác vụ",
   "models.learning.recentReleasesTitle": "Bản phát hành cấu hình AI gần đây",
-  "models.learning.regionalDutiesConfirm": "Xác nhận tham vấn đại diện lao động EU và thông báo cho nhân viên theo APPI của Nhật Bản",
-  "models.learning.regionalDutiesLead": "Trước khi bật thu thập nội dung, hãy xác nhận đã tham vấn đại diện người lao động hoặc hội đồng lao động tại các khu vực áp dụng ở EU và hoàn tất nghĩa vụ thông báo cho nhân viên theo APPI của Nhật Bản.",
+  "models.learning.regionalDutiesConfirm":
+    "Xác nhận tham vấn đại diện lao động EU và thông báo cho nhân viên theo APPI của Nhật Bản",
+  "models.learning.regionalDutiesLead":
+    "Trước khi bật thu thập nội dung, hãy xác nhận đã tham vấn đại diện người lao động hoặc hội đồng lao động tại các khu vực áp dụng ở EU và hoàn tất nghĩa vụ thông báo cho nhân viên theo APPI của Nhật Bản.",
   "models.learning.regionalDutiesTitle": "Cần xác nhận nghĩa vụ pháp lý theo khu vực (phần L.6)",
   "models.learning.rejectSample": "Từ chối",
   "models.learning.releaseApproved": "Đã duyệt bản phát hành để xuất.",
-  "models.learning.releaseBuilt": "Đã tạo bản phát hành v{version} với {count, plural, other {# mẫu đã loại bỏ thông tin định danh}}.",
+  "models.learning.releaseBuilt":
+    "Đã tạo bản phát hành v{version} với {count, plural, other {# mẫu đã loại bỏ thông tin định danh}}.",
   "models.learning.releaseCol": "Bản phát hành",
   "models.learning.releasesTitle": "Bản phát hành",
   "models.learning.reviewQueue": "Hàng đợi kiểm duyệt thủ công",
@@ -602,7 +692,8 @@ export default {
   "models.learning.selectRelease": "Chọn bản phát hành",
   "models.learning.selectUse": "Chọn mục đích dùng AI",
   "models.learning.startExport": "Xuất gói",
-  "models.learning.structureCapture": "Chỉ thu thập cấu trúc (ID chức năng, loại đối tượng bản thể học, kết quả, thời gian, không thu nội dung)",
+  "models.learning.structureCapture":
+    "Chỉ thu thập cấu trúc (ID chức năng, loại đối tượng bản thể học, kết quả, thời gian, không thu nội dung)",
   "models.learning.structureCaptureShort": "Thu thập cấu trúc",
   "models.learning.target.download": "Tải xuống",
   "models.learning.target.huggingface": "Hugging Face",
@@ -624,10 +715,12 @@ export default {
   "models.mine.contentState": "Thu thập nội dung: {state}",
   "models.mine.department": "Phòng ban của bạn: {name}",
   "models.mine.erasedActive": "Đã bật chế độ xoá — công việc của bạn bị loại khỏi các tập dữ liệu học",
-  "models.mine.erasureLead": "Yêu cầu xoá các bản ghi của bạn đã thu thập để học. Dữ liệu thô sẽ bị xoá ngay, các bản phát hành chưa xuất sẽ được thay thế và dữ liệu của bạn sẽ bị loại khỏi các tập dữ liệu sau này.",
+  "models.mine.erasureLead":
+    "Yêu cầu xoá các bản ghi của bạn đã thu thập để học. Dữ liệu thô sẽ bị xoá ngay, các bản phát hành chưa xuất sẽ được thay thế và dữ liệu của bạn sẽ bị loại khỏi các tập dữ liệu sau này.",
   "models.mine.erasureReason": "Lý do (không bắt buộc)",
   "models.mine.erasureReasonPlaceholder": "Ghi chú cho bản ghi xoá (không bắt buộc)",
-  "models.mine.erasureRequested": "Đã ghi nhận yêu cầu xoá. {purged, plural, other {Đã xoá # bản ghi thô}}, {affected, plural, other {# bản phát hành bị ảnh hưởng}}.",
+  "models.mine.erasureRequested":
+    "Đã ghi nhận yêu cầu xoá. {purged, plural, other {Đã xoá # bản ghi thô}}, {affected, plural, other {# bản phát hành bị ảnh hưởng}}.",
   "models.mine.erasureTitle": "Xóa dữ liệu học của tôi",
   "models.mine.feedbackColNote": "Ghi chú",
   "models.mine.feedbackColOutput": "Kết quả AI",
@@ -636,18 +729,23 @@ export default {
   "models.mine.feedbackDelete": "Xóa",
   "models.mine.feedbackDeleted": "Đã xoá phản hồi khỏi tất cả tập dữ liệu.",
   "models.mine.feedbackEmpty": "Bạn chưa gửi phản hồi nào về kết quả AI.",
-  "models.mine.feedbackListLead": "Xem lại hoặc xoá phản hồi bạn đã gửi về kết quả AI. Khi xoá một mục, mục đó sẽ bị xoá vĩnh viễn khỏi mọi tập dữ liệu học và đánh giá.",
+  "models.mine.feedbackListLead":
+    "Xem lại hoặc xoá phản hồi bạn đã gửi về kết quả AI. Khi xoá một mục, mục đó sẽ bị xoá vĩnh viễn khỏi mọi tập dữ liệu học và đánh giá.",
   "models.mine.feedbackListTitle": "Phản hồi của tôi về AI",
-  "models.mine.feedbackPrefsLead": "Chọn có cho phép tổ chức thỉnh thoảng hiển thị yêu cầu phản hồi ngay cuối kết quả AI hay không.",
+  "models.mine.feedbackPrefsLead":
+    "Chọn có cho phép tổ chức thỉnh thoảng hiển thị yêu cầu phản hồi ngay cuối kết quả AI hay không.",
   "models.mine.feedbackPrefsSaved": "Đã lưu tuỳ chọn yêu cầu phản hồi.",
   "models.mine.feedbackPrefsTitle": "Lời nhắc yêu cầu phản hồi",
-  "models.mine.feedbackRequestsHint": "Khi tắt yêu cầu phản hồi, bạn sẽ không nhận lời nhắc có mục tiêu. Các nút “Tốt” và “Kém” vẫn có trên kết quả AI mà không kèm lời nhắc.",
+  "models.mine.feedbackRequestsHint":
+    "Khi tắt yêu cầu phản hồi, bạn sẽ không nhận lời nhắc có mục tiêu. Các nút “Tốt” và “Kém” vẫn có trên kết quả AI mà không kèm lời nhắc.",
   "models.mine.feedbackRequestsToggle": "Cho phép yêu cầu phản hồi có mục tiêu",
   "models.mine.flowDisabledNote": "Đã lưu dưới dạng bản nháp chưa bật trong Luồng. Hãy xem lại và bật khi sẵn sàng.",
   "models.mine.flowDraftCreated": "Đã tạo bản nháp luồng",
-  "models.mine.lead": "Công việc của bạn không bao giờ được dùng để đánh giá cá nhân. Xem cài đặt thu thập áp dụng cho phòng ban, quản lý lựa chọn từ chối và xem xét đề xuất kỹ năng hoặc luồng cá nhân.",
+  "models.mine.lead":
+    "Công việc của bạn không bao giờ được dùng để đánh giá cá nhân. Xem cài đặt thu thập áp dụng cho phòng ban, quản lý lựa chọn từ chối và xem xét đề xuất kỹ năng hoặc luồng cá nhân.",
   "models.mine.noContentApps": "Đã tắt thu thập nội dung cho tất cả ứng dụng.",
-  "models.mine.noModelBody": "Không gian làm việc này chưa định cấu hình mô hình AI nên tính năng thu thập dữ liệu học, đề xuất và điều khiển phản hồi chưa hoạt động.",
+  "models.mine.noModelBody":
+    "Không gian làm việc này chưa định cấu hình mô hình AI nên tính năng thu thập dữ liệu học, đề xuất và điều khiển phản hồi chưa hoạt động.",
   "models.mine.noModelTitle": "Chưa định cấu hình mô hình AI",
   "models.mine.noProposals": "Không có đề xuất kỹ năng hoặc luồng cá nhân nào đang chờ bạn.",
   "models.mine.openFlowEditor": "Mở trong trình chỉnh sửa Luồng",
@@ -670,10 +768,12 @@ export default {
   "models.models.can": "Khả năng",
   "models.models.connection": "Kết nối",
   "models.models.corrected": "Do quản trị viên đặt",
-  "models.models.editLead": "Nếu danh mục có lỗi, hãy sửa khả năng của mô hình và đặt giá để ước tính chi phí sử dụng. Các cài đặt vẫn được giữ khi kiểm tra kết nối.",
+  "models.models.editLead":
+    "Nếu danh mục có lỗi, hãy sửa khả năng của mô hình và đặt giá để ước tính chi phí sử dụng. Các cài đặt vẫn được giữ khi kiểm tra kết nối.",
   "models.models.editName": "Chỉnh sửa {name}",
   "models.models.editTitle": "Chỉnh sửa {name}",
-  "models.models.lead": "Các mô hình do kết nối cung cấp và khả năng của từng mô hình. Tắt mô hình để ngăn mọi hoạt động sử dụng mô hình đó.",
+  "models.models.lead":
+    "Các mô hình do kết nối cung cấp và khả năng của từng mô hình. Tắt mô hình để ngăn mọi hoạt động sử dụng mô hình đó.",
   "models.models.model": "Mô hình",
   "models.models.none": "Chưa có mô hình. Hãy kiểm tra kết nối để lấy mô hình.",
   "models.models.on": "Bật",
@@ -686,23 +786,29 @@ export default {
   "models.name": "Tên",
   "models.network.default": "Mặc định của máy chủ",
   "models.network.direct": "Kết nối trực tiếp",
-  "models.network.envHint": "Dùng HTTPS_PROXY hoặc HTTP_PROXY trên máy chủ. Kết nối trực tiếp với các đích trong NO_PROXY.",
-  "models.network.help": "Chỉ ảnh hưởng đến kết nối nhà cung cấp này trên máy chủ OWS. Hãy lưu rồi kiểm tra để so sánh thời gian tải danh sách mô hình.",
+  "models.network.envHint":
+    "Dùng HTTPS_PROXY hoặc HTTP_PROXY trên máy chủ. Kết nối trực tiếp với các đích trong NO_PROXY.",
+  "models.network.help":
+    "Chỉ ảnh hưởng đến kết nối nhà cung cấp này trên máy chủ OWS. Hãy lưu rồi kiểm tra để so sánh thời gian tải danh sách mô hình.",
   "models.network.label": "Cài đặt proxy",
-  "models.network.macHint": "Dùng proxy HTTPS cục bộ trên máy Mac chạy OWS. Thay đổi cổng áp dụng cho các yêu cầu mới. Nếu proxy dừng, các yêu cầu sẽ không thành công.",
+  "models.network.macHint":
+    "Dùng proxy HTTPS cục bộ trên máy Mac chạy OWS. Thay đổi cổng áp dụng cho các yêu cầu mới. Nếu proxy dừng, các yêu cầu sẽ không thành công.",
   "models.network.macos": "Dùng proxy macOS cục bộ",
   "models.network.missing": "Tuyến không khả dụng · chọn tuyến khác",
   "models.network.named": "Chọn proxy đã lưu",
   "models.network.namedHint": "Máy chủ lưu địa chỉ và thông tin xác thực của proxy. Hãy lưu rồi kiểm tra kết nối này.",
-  "models.network.none": "Bật proxy HTTPS cục bộ trên máy Mac chạy OWS rồi mở lại hộp thoại này hoặc đặt HTTPS_PROXY trên máy chủ.",
-  "models.network.private": "Chọn kết nối HTTPS công khai để dùng proxy. Chọn “Kết nối trực tiếp” để bỏ qua proxy của máy chủ.",
+  "models.network.none":
+    "Bật proxy HTTPS cục bộ trên máy Mac chạy OWS rồi mở lại hộp thoại này hoặc đặt HTTPS_PROXY trên máy chủ.",
+  "models.network.private":
+    "Chọn kết nối HTTPS công khai để dùng proxy. Chọn “Kết nối trực tiếp” để bỏ qua proxy của máy chủ.",
   "models.network.profile": "Proxy · {name}",
   "models.network.profileName": "Proxy đã lưu",
   "models.network.system": "Dùng proxy trong môi trường máy chủ",
   "models.network.test": "{route} · danh sách mô hình trong {ms} mili giây",
   "models.network.unavailable": "Không phát hiện proxy cục bộ",
   "models.noModelTab.action": "Mở Kết nối",
-  "models.noModelTab.body": "Trước tiên, hãy định cấu hình kết nối mô hình AI để dùng Vai trò, Dữ liệu học và Bản phát hành.",
+  "models.noModelTab.body":
+    "Trước tiên, hãy định cấu hình kết nối mô hình AI để dùng Vai trò, Dữ liệu học và Bản phát hành.",
   "models.noServer": "Máy chủ không gian làm việc không phản hồi.",
   "models.notAdministrator": "Chỉ quản trị viên tổ chức mới được quản lý mô hình AI của tổ chức.",
   "models.off": "Tắt",
@@ -713,7 +819,8 @@ export default {
   "models.outcome.rate_limited": "Bị giới hạn tần suất",
   "models.outcome.timeout": "Hết thời gian chờ",
   "models.outcome.waited": "Chờ quá lâu",
-  "models.policies.agentLimits": "Mỗi khoản của tác nhân dừng khi đạt hạn mức riêng. Hãy đặt giá mô hình để dùng khoản có hạn mức. Công việc tự chủ còn tuân theo giới hạn lượt gọi hằng ngày.",
+  "models.policies.agentLimits":
+    "Mỗi khoản của tác nhân dừng khi đạt hạn mức riêng. Hãy đặt giá mô hình để dùng khoản có hạn mức. Công việc tự chủ còn tuân theo giới hạn lượt gọi hằng ngày.",
   "models.policies.allow": "Cho phép {name} của {connection}",
   "models.policies.allowance.docStyleImitation": "Mô phỏng định dạng hoặc văn phong tài liệu (mỗi tháng)",
   "models.policies.allowance.driveOrganize": "Sắp xếp tệp trên Drive bằng mô hình (mỗi tháng)",
@@ -723,33 +830,40 @@ export default {
   "models.policies.allowance.sheetCanvas": "Tạo khung bảng tính (mỗi tháng)",
   "models.policies.allowance.sheetGeneration": "Tạo và chỉnh sửa bảng tính (mỗi tháng)",
   "models.policies.allowances": "Hạn mức AI",
-  "models.policies.allowancesLead": "Hạn mức tạo nội dung mỗi người, mặc định theo Google Workspace Business Plus. Bộ đếm đặt lại vào đầu mỗi tháng hoặc ngày (UTC). Đặt 0 để tạm dừng.",
+  "models.policies.allowancesLead":
+    "Hạn mức tạo nội dung mỗi người, mặc định theo Google Workspace Business Plus. Bộ đếm đặt lại vào đầu mỗi tháng hoặc ngày (UTC). Đặt 0 để tạm dừng.",
   "models.policies.allowed": "Được phép",
   "models.policies.budget": "Ngân sách",
-  "models.policies.budgetLead": "Ngân sách tính theo tháng dương lịch UTC. Khi chạm mức ngân sách tổ chức hoặc tổng hạn mức cá nhân, tác vụ nền tạm dừng. Tác vụ tương tác tuân theo cài đặt trên.",
+  "models.policies.budgetLead":
+    "Ngân sách tính theo tháng dương lịch UTC. Khi chạm mức ngân sách tổ chức hoặc tổng hạn mức cá nhân, tác vụ nền tạm dừng. Tác vụ tương tác tuân theo cài đặt trên.",
   "models.policies.byMeter": "Tháng này theo phân bổ chi phí",
   "models.policies.conversationLimit": "Cuộc trò chuyện mỗi người mỗi tháng (USD)",
   "models.policies.data": "Nơi được phép gửi dữ liệu",
   "models.policies.dataKinds": "Giữ trên máy chủ riêng của công ty",
-  "models.policies.dataLead": "Dữ liệu đã chọn chỉ được gửi tới kết nối đánh dấu riêng tư trên máy của công ty. Lệnh gọi sẽ chờ hoặc thất bại kèm lý do, không bao giờ chuyển sang nhà cung cấp bên ngoài.",
+  "models.policies.dataLead":
+    "Dữ liệu đã chọn chỉ được gửi tới kết nối đánh dấu riêng tư trên máy của công ty. Lệnh gọi sẽ chờ hoặc thất bại kèm lý do, không bao giờ chuyển sang nhà cung cấp bên ngoài.",
   "models.policies.diagnosis": "Câu lệnh và câu trả lời không được lưu ở đâu. Hiện chưa hỗ trợ lưu tạm để chẩn đoán.",
   "models.policies.interactive": "Tác vụ người dùng đang chờ khi hết ngân sách",
   "models.policies.interactive.refuse": "Từ chối",
   "models.policies.interactive.warn": "Cảnh báo và tiếp tục",
-  "models.policies.lead": "Tổ chức quy định mô hình AI được phép dùng, quyền tự chọn mô hình, dữ liệu phải lưu trên máy chủ riêng và giới hạn chi tiêu hằng tháng. Xem từng chế độ cài đặt và nguồn tại Bảng điều khiển quản trị › Ứng dụng › Mô hình.",
+  "models.policies.lead":
+    "Tổ chức quy định mô hình AI được phép dùng, quyền tự chọn mô hình, dữ liệu phải lưu trên máy chủ riêng và giới hạn chi tiêu hằng tháng. Xem từng chế độ cài đặt và nguồn tại Bảng điều khiển quản trị › Ứng dụng › Mô hình.",
   "models.policies.limit": "Ngân sách hằng tháng (USD)",
   "models.policies.limitModels": "Chỉ cho phép các mô hình bật bên dưới",
   "models.policies.locked": "Do bản triển khai đặt: {reason}",
   "models.policies.meetingLimit": "Ngân sách mỗi cuộc họp (USD)",
   "models.policies.models": "Mô hình được phép dùng",
-  "models.policies.modelsLead": "Chỉ được dùng mô hình cho phép tại đây cho từng mục đích, phương án dự phòng và lựa chọn cá nhân. Mục đích bị loại hết mô hình sẽ không khả dụng và có nêu lý do.",
+  "models.policies.modelsLead":
+    "Chỉ được dùng mô hình cho phép tại đây cho từng mục đích, phương án dự phòng và lựa chọn cá nhân. Mục đích bị loại hết mô hình sẽ không khả dụng và có nêu lý do.",
   "models.policies.no": "Không được phép",
   "models.policies.none": "Không có",
   "models.policies.ownWorkLimit": "Công việc tự chủ mỗi người mỗi tháng (USD)",
   "models.policies.personal": "Người dùng tự chọn mô hình",
-  "models.policies.personalLead": "Chọn trong các mô hình được phép cho Copilot và hỗ trợ viết. Nếu lựa chọn không còn được phép, hệ thống chuyển về mô hình của tổ chức và thông báo cho người dùng.",
+  "models.policies.personalLead":
+    "Chọn trong các mô hình được phép cho Copilot và hỗ trợ viết. Nếu lựa chọn không còn được phép, hệ thống chuyển về mô hình của tổ chức và thông báo cho người dùng.",
   "models.policies.quota": "Hạn mức hằng tháng mỗi người (USD)",
-  "models.policies.regions": "Chính sách lưu trú dữ liệu của tổ chức (Bảng điều khiển quản trị › Tài khoản › Khu vực dữ liệu) quy định khu vực được xử lý và gửi dữ liệu. Mọi lệnh gọi mô hình đều được kiểm tra theo chính sách này.",
+  "models.policies.regions":
+    "Chính sách lưu trú dữ liệu của tổ chức (Bảng điều khiển quản trị › Tài khoản › Khu vực dữ liệu) quy định khu vực được xử lý và gửi dữ liệu. Mọi lệnh gọi mô hình đều được kiểm tra theo chính sách này.",
   "models.policies.replayLimit": "Ngân sách hằng tháng cho chạy lại trong môi trường cách ly (USD)",
   "models.policies.spaceLimit": "Ngân sách hằng tháng mỗi không gian (USD)",
   "models.policies.spent": "Ước tính theo giá mô hình, {month} đã chi {spent} trong hạn mức {limit}.",
@@ -769,7 +883,8 @@ export default {
   "models.preset.google.name": "Google Gemini",
   "models.preset.grok.description": "Mô hình Grok của xAI.",
   "models.preset.grok.name": "xAI · Grok",
-  "models.preset.openai-compatible.description": "Dịch vụ hoặc máy chủ mô hình riêng có API tương thích với OpenAI, như vLLM, SGLang, Ollama hoặc Xinference.",
+  "models.preset.openai-compatible.description":
+    "Dịch vụ hoặc máy chủ mô hình riêng có API tương thích với OpenAI, như vLLM, SGLang, Ollama hoặc Xinference.",
   "models.preset.openai-compatible.name": "Máy chủ tương thích với OpenAI",
   "models.preset.openai.description": "Mô hình GPT, vectơ nhúng và dịch vụ giọng nói của OpenAI.",
   "models.preset.openai.name": "OpenAI",
@@ -777,7 +892,8 @@ export default {
   "models.preset.openrouter.name": "OpenRouter",
   "models.preset.qwen.description": "Mô hình Qwen qua API tương thích của Alibaba Cloud Model Studio.",
   "models.preset.qwen.name": "Alibaba Qwen (Bailian)",
-  "models.preset.self-hosted.description": "Máy chủ mô hình do tổ chức vận hành (vLLM, SGLang, Ollama, Xinference hoặc services/llm cục bộ của Open Workspace). Chính sách chỉ dùng máy chủ riêng cho phép gửi dữ liệu tới máy chủ này.",
+  "models.preset.self-hosted.description":
+    "Máy chủ mô hình do tổ chức vận hành (vLLM, SGLang, Ollama, Xinference hoặc services/llm cục bộ của Open Workspace). Chính sách chỉ dùng máy chủ riêng cho phép gửi dữ liệu tới máy chủ này.",
   "models.preset.self-hosted.name": "Máy chủ mô hình tự lưu trữ",
   "models.processes.aiBadge": "Tác vụ AI",
   "models.processes.aiopsOutsideErrors": "Lỗi bên ngoài (AIOps): {count}",
@@ -793,7 +909,8 @@ export default {
   "models.processes.firstPassYield": "Tỷ lệ đạt ở lần đầu",
   "models.processes.hideTraces": "Ẩn dấu vết",
   "models.processes.inspect": "Xem bản đồ và chỉ số",
-  "models.processes.lead": "Theo dõi quy trình nghiệp vụ liên ứng dụng, chỉ số kết quả, mục tiêu SLO và bản đồ quy trình thể hiện điểm nghẽn cùng sự tham gia của tác vụ AI.",
+  "models.processes.lead":
+    "Theo dõi quy trình nghiệp vụ liên ứng dụng, chỉ số kết quả, mục tiêu SLO và bản đồ quy trình thể hiện điểm nghẽn cùng sự tham gia của tác vụ AI.",
   "models.processes.llmopsErrorRate": "Tỷ lệ lỗi AI (LLMOps): {percent}% ({count})",
   "models.processes.mapTitle": "Bản đồ quy trình",
   "models.processes.metricsTitle": "Chỉ số kết quả",
@@ -825,8 +942,10 @@ export default {
   "models.processes.standards.colSummary": "Tóm tắt",
   "models.processes.standards.downloadFile": "Tải tệp xuống",
   "models.processes.standards.exportButton": "Xuất cho công cụ phân tích quy trình",
-  "models.processes.standards.exportCounts": "{events, plural, other {# sự kiện}} · {objects, plural, other {# đối tượng}} · {cases, plural, other {# trường hợp}} · {decisions, plural, other {# quyết định}} · {evidence, plural, other {# bằng chứng}}",
-  "models.processes.standards.exportHint": "Tải hoạt động, quyết định và bằng chứng của không gian làm việc để dùng với công cụ phân tích quy trình bên ngoài hoặc xuất một phần sơ đồ quy trình. Mặc định, thông tin nhận dạng cá nhân được khử định danh.",
+  "models.processes.standards.exportCounts":
+    "{events, plural, other {# sự kiện}} · {objects, plural, other {# đối tượng}} · {cases, plural, other {# trường hợp}} · {decisions, plural, other {# quyết định}} · {evidence, plural, other {# bằng chứng}}",
+  "models.processes.standards.exportHint":
+    "Tải hoạt động, quyết định và bằng chứng của không gian làm việc để dùng với công cụ phân tích quy trình bên ngoài hoặc xuất một phần sơ đồ quy trình. Mặc định, thông tin nhận dạng cá nhân được khử định danh.",
   "models.processes.standards.exportReady": "Sẵn sàng xuất: {fileName} ({bytes, plural, other {# byte}})",
   "models.processes.standards.exportScopeAll": "Mọi hoạt động trong không gian làm việc",
   "models.processes.standards.exportScopeLabel": "Nội dung cần đưa vào",
@@ -843,10 +962,13 @@ export default {
   "models.processes.standards.format.xes": "Nhật ký sự kiện theo từng trường hợp (XES)",
   "models.processes.standards.formatLabel": "Định dạng tệp (nâng cao)",
   "models.processes.standards.importButton": "Nhập nhật ký hoặc sơ đồ quy trình",
-  "models.processes.standards.importDone": "Đã nhập “{process}” ({cases, plural, other {# trường hợp}}, {events, plural, other {# sự kiện}}, {objects, plural, other {# đối tượng}}).",
-  "models.processes.standards.importHint": "Nhập nhật ký hoạt động hoặc sơ đồ quy trình từ công cụ khác để thêm hoặc cập nhật quy trình trong danh mục.",
+  "models.processes.standards.importDone":
+    "Đã nhập “{process}” ({cases, plural, other {# trường hợp}}, {events, plural, other {# sự kiện}}, {objects, plural, other {# đối tượng}}).",
+  "models.processes.standards.importHint":
+    "Nhập nhật ký hoạt động hoặc sơ đồ quy trình từ công cụ khác để thêm hoặc cập nhật quy trình trong danh mục.",
   "models.processes.standards.importTitle": "Nhập nhật ký hoặc sơ đồ quy trình",
-  "models.processes.standards.partialNotice": "Xuất một phần sơ đồ. Định dạng có thể thực thi vẫn là Open Workflow. Chi tiết bị bỏ qua:",
+  "models.processes.standards.partialNotice":
+    "Xuất một phần sơ đồ. Định dạng có thể thực thi vẫn là Open Workflow. Chi tiết bị bỏ qua:",
   "models.processes.standards.payloadLabel": "Hoặc dán nội dung tệp (JSON, XML hoặc SQLite mã hoá Base64)",
   "models.processes.standards.processNameLabel": "Tên quy trình (không bắt buộc)",
   "models.processes.standards.recentImports": "Các lần nhập gần đây",
@@ -857,15 +979,18 @@ export default {
   "models.processes.traceCost": "Chi phí",
   "models.processes.traceDetailTitle": "Chi tiết dấu vết",
   "models.processes.traceFallbackUsed": "Đã dùng phương án dự phòng",
-  "models.processes.traceIoWithheld": "Không hiển thị bản tóm tắt đầu vào và đầu ra đã che dữ liệu vì phòng ban này đã tắt tính năng thu thập nội dung.",
+  "models.processes.traceIoWithheld":
+    "Không hiển thị bản tóm tắt đầu vào và đầu ra đã che dữ liệu vì phòng ban này đã tắt tính năng thu thập nội dung.",
   "models.processes.traceLatency": "Độ trễ",
   "models.processes.traceLatencyValue": "{ms} ms",
-  "models.processes.traceMeta": "Mô hình {model} · Token đầu vào / đầu ra: {tokensIn, number} / {tokensOut, number} · {latency, number} ms · {cost}",
+  "models.processes.traceMeta":
+    "Mô hình {model} · Token đầu vào / đầu ra: {tokensIn, number} / {tokensOut, number} · {latency, number} ms · {cost}",
   "models.processes.traceModel": "Mô hình",
   "models.processes.traceOutput": "Tóm tắt đầu ra đã che dữ liệu",
   "models.processes.tracePrompt": "Tóm tắt câu lệnh đã che dữ liệu",
   "models.processes.tracesAllStatuses": "Mọi trạng thái",
-  "models.processes.tracesPrivacyHint": "Dấu vết được che dữ liệu theo bản thể học và được kiểm tra. Tính năng lọc theo từng người đã tắt.",
+  "models.processes.tracesPrivacyHint":
+    "Dấu vết được che dữ liệu theo bản thể học và được kiểm tra. Tính năng lọc theo từng người đã tắt.",
   "models.processes.tracesRefresh": "Làm mới dấu vết",
   "models.processes.tracesScope": "Phạm vi theo dõi",
   "models.processes.tracesScopeAll": "Tất cả quy trình",
@@ -894,7 +1019,8 @@ export default {
   "models.releases.assetSensitivity": "ID nhãn độ nhạy cảm",
   "models.releases.assetsTitle": "Tài sản mô hình chuyên biệt đã huấn luyện",
   "models.releases.baseline": "Bản phát hành cơ sở",
-  "models.releases.budgetPreview": "Ngân sách chạy lại ước tính: {cost} cho {total, plural, other {# trường hợp}} (đã thu thập: {captured, number}, mô phỏng: {simulated, number}). Không có tác động thực tế.",
+  "models.releases.budgetPreview":
+    "Ngân sách chạy lại ước tính: {cost} cho {total, plural, other {# trường hợp}} (đã thu thập: {captured, number}, mô phỏng: {simulated, number}). Không có tác động thực tế.",
   "models.releases.candidate": "Bản phát hành ứng viên",
   "models.releases.checkGuardrails": "Kiểm tra quy tắc bảo vệ",
   "models.releases.compare": "So sánh",
@@ -904,13 +1030,16 @@ export default {
   "models.releases.evaluateAb": "Kiểm tra ý nghĩa thống kê A/B",
   "models.releases.failingCases": "Trường hợp chạy lại thất bại",
   "models.releases.feedbackDefaultAsker": "Nhóm phát hành AI",
-  "models.releases.feedbackOfferLead": "Đã bắt đầu triển khai {release}. Hãy thu thập phản hồi ngắn từ các phòng ban tham gia trong khi theo dõi các quy tắc bảo vệ.",
+  "models.releases.feedbackOfferLead":
+    "Đã bắt đầu triển khai {release}. Hãy thu thập phản hồi ngắn từ các phòng ban tham gia trong khi theo dõi các quy tắc bảo vệ.",
   "models.releases.feedbackOfferTitle": "Thu thập phản hồi về đợt triển khai",
   "models.releases.feedbackRequestStarted": "Đã bắt đầu yêu cầu phản hồi từ các phòng ban tham gia triển khai.",
-  "models.releases.guardrailsBreached": "Vi phạm quy tắc bảo vệ: {count, plural, other {đã tự động khôi phục # đợt triển khai}} kèm cảnh báo P0.",
+  "models.releases.guardrailsBreached":
+    "Vi phạm quy tắc bảo vệ: {count, plural, other {đã tự động khôi phục # đợt triển khai}} kèm cảnh báo P0.",
   "models.releases.guardrailsOk": "Mọi quy tắc bảo vệ của các đợt triển khai đang hoạt động đều ổn.",
   "models.releases.keepCurrent": "Giữ mô hình hiện tại",
-  "models.releases.lead": "Quản lý phiên bản toàn bộ cấu hình AI của tổ chức (vai trò mô hình, ghi đè, kỹ năng, câu lệnh và chính sách), chạy lại từng thay đổi trong môi trường cách ly, triển khai theo phòng ban với quy tắc bảo vệ hoặc thử nghiệm A/B và khôi phục trong một bước.",
+  "models.releases.lead":
+    "Quản lý phiên bản toàn bộ cấu hình AI của tổ chức (vai trò mô hình, ghi đè, kỹ năng, câu lệnh và chính sách), chạy lại từng thay đổi trong môi trường cách ly, triển khai theo phòng ban với quy tắc bảo vệ hoặc thử nghiệm A/B và khôi phục trong một bước.",
   "models.releases.listTitle": "Bản phát hành cấu hình AI",
   "models.releases.maxAttentionP0": "Số cảnh báo P0 tối đa mỗi người mỗi ngày",
   "models.releases.maxBadFeedbackPlaceholder": "Ví dụ: 25",
@@ -944,10 +1073,13 @@ export default {
   "models.releases.proposed": "Đã đề xuất bản phát hành v{version}.",
   "models.releases.proposeTitle": "Đề xuất bản phát hành mới",
   "models.releases.registerAsset": "Đăng ký tài sản đã huấn luyện",
-  "models.releases.replayBudgetCapNote": "Ngân sách chạy lại hằng tháng: đã dùng {spent} trên {limit} (còn {remaining}).",
-  "models.releases.replayFailed": "Chạy lại trong môi trường cách ly không đạt tiêu chí ({failed, plural, other {# trường hợp giảm chất lượng}}). Đã chặn nâng cấp.",
+  "models.releases.replayBudgetCapNote":
+    "Ngân sách chạy lại hằng tháng: đã dùng {spent} trên {limit} (còn {remaining}).",
+  "models.releases.replayFailed":
+    "Chạy lại trong môi trường cách ly không đạt tiêu chí ({failed, plural, other {# trường hợp giảm chất lượng}}). Đã chặn nâng cấp.",
   "models.releases.replayFailedSummary": "{acc}% (không đạt, {count, plural, other {# trường hợp}})",
-  "models.releases.replayPassed": "Chạy lại trong môi trường cách ly đạt yêu cầu (độ chính xác {acc}%, {intercepted, plural, other {# tác động phụ được mô phỏng}}, thực thi 0).",
+  "models.releases.replayPassed":
+    "Chạy lại trong môi trường cách ly đạt yêu cầu (độ chính xác {acc}%, {intercepted, plural, other {# tác động phụ được mô phỏng}}, thực thi 0).",
   "models.releases.replayPassedSummary": "{acc}% (đạt, {count, plural, other {# trường hợp}})",
   "models.releases.replayScore": "Lần chạy lại mới nhất",
   "models.releases.replayShortFail": "{acc}% (không đạt)",
@@ -959,7 +1091,8 @@ export default {
   "models.releases.rolloutTitle": "Triển khai theo phòng ban và thử nghiệm A/B",
   "models.releases.runReplay": "Chạy lại trong môi trường cách ly",
   "models.releases.selectRelease": "Chọn bản phát hành đã chạy lại đạt yêu cầu",
-  "models.releases.smallOrgProcessNote": "Ở tổ chức nhỏ, số liệu quy trình trực tiếp có thể cập nhật chậm và nhiễu. Hãy chạy lại trong môi trường cách ly và triển khai theo phòng ban có quy tắc bảo vệ trước khi chia nhóm thử nghiệm A/B thống kê.",
+  "models.releases.smallOrgProcessNote":
+    "Ở tổ chức nhỏ, số liệu quy trình trực tiếp có thể cập nhật chậm và nhiễu. Hãy chạy lại trong môi trường cách ly và triển khai theo phòng ban có quy tắc bảo vệ trước khi chia nhóm thử nghiệm A/B thống kê.",
   "models.releases.startFeedbackRequest": "Yêu cầu phản hồi từ các phòng ban tham gia triển khai",
   "models.releases.startRollout": "Bắt đầu triển khai",
   "models.releases.status": "Trạng thái",
@@ -968,8 +1101,10 @@ export default {
   "models.roles.change": "Thay đổi",
   "models.roles.changeName": "Thay đổi {role}",
   "models.roles.chat": "Mô hình chính",
-  "models.roles.chat.about": "Mô hình thư ký cho Copilot, công việc tự chủ, hỗ trợ viết, biên bản, luồng và hỏi đáp dựa trên tri thức",
-  "models.roles.editLead": "Đổi vai trò này sẽ cập nhật cùng lúc mọi tính năng đang bật kế thừa vai trò. Các mục ghi đè rõ ràng vẫn giữ mô hình riêng.",
+  "models.roles.chat.about":
+    "Mô hình thư ký cho Copilot, công việc tự chủ, hỗ trợ viết, biên bản, luồng và hỏi đáp dựa trên tri thức",
+  "models.roles.editLead":
+    "Đổi vai trò này sẽ cập nhật cùng lúc mọi tính năng đang bật kế thừa vai trò. Các mục ghi đè rõ ràng vẫn giữ mô hình riêng.",
   "models.roles.editTitle": "Thay đổi {role}",
   "models.roles.embedding": "Vectơ nhúng",
   "models.roles.embedding.about": "Chuyển văn bản thành vectơ để tìm kiếm tri thức",
@@ -983,16 +1118,20 @@ export default {
   "models.roles.handlesImagesIn": "Cũng xử lý hình ảnh đầu vào",
   "models.roles.image": "Hình ảnh đầu ra",
   "models.roles.image.about": "Tạo hình ảnh và hình minh họa",
-  "models.roles.impactAffected": "{count, plural, other {# tính năng đang bật sẽ chuyển ngay sang mô hình này: {names}}}",
+  "models.roles.impactAffected":
+    "{count, plural, other {# tính năng đang bật sẽ chuyển ngay sang mô hình này: {names}}}",
   "models.roles.impactCost": "Chi phí ước tính trong 30 ngày: {current} → {projected} ({delta})",
   "models.roles.impactLoading": "Đang tính tác động…",
   "models.roles.impactNone": "Không tính năng đang bật nào kế thừa vai trò này. Lưu vai trò không bật tính năng nào.",
-  "models.roles.impactNoPrice": "Chi tiêu 30 ngày hiện tại: {current}. Đặt giá ở mục Mô hình để ước tính thay đổi chi phí.",
+  "models.roles.impactNoPrice":
+    "Chi tiêu 30 ngày hiện tại: {current}. Đặt giá ở mục Mô hình để ước tính thay đổi chi phí.",
   "models.roles.impactOverrides": "{count, plural, other {# mục ghi đè rõ ràng vẫn giữ mô hình riêng.}}",
   "models.roles.impactTitle": "Tóm tắt tác động",
-  "models.roles.lead": "Chọn mô hình cho từng vai trò. Mỗi tính năng AI dùng mô hình của vai trò trừ khi bạn ghi đè. Cấu hình vai trò không bật tính năng nào.",
+  "models.roles.lead":
+    "Chọn mô hình cho từng vai trò. Mỗi tính năng AI dùng mô hình của vai trò trừ khi bạn ghi đè. Cấu hình vai trò không bật tính năng nào.",
   "models.roles.model": "Mô hình",
-  "models.roles.noConnections": "Chưa kết nối nhà cung cấp mô hình nào. Hãy thêm kết nối trước khi gán mô hình cho vai trò.",
+  "models.roles.noConnections":
+    "Chưa kết nối nhà cung cấp mô hình nào. Hãy thêm kết nối trước khi gán mô hình cho vai trò.",
   "models.roles.noFallback": "Không có",
   "models.roles.overrideBy": "Do {who} đặt",
   "models.roles.overrideNoReason": "chưa nêu lý do",
@@ -1000,8 +1139,10 @@ export default {
   "models.roles.overridesOf": "Hiện mục ghi đè cho {role}",
   "models.roles.reasoningEffortBadge": "Suy luận: {effort}",
   "models.roles.replayFirst": "Chạy lại trước",
-  "models.roles.replayFirstFailed": "Bản phát hành ứng viên v{version} không đạt khi chạy lại trong môi trường cách ly ({failed, plural, other {# trường hợp giảm chất lượng}}). Kiểm tra các trường hợp thất bại bên dưới trước khi nâng cấp.",
-  "models.roles.replayFirstPassed": "Bản phát hành ứng viên v{version} đã chạy lại đạt yêu cầu trong môi trường cách ly (độ chính xác {acc}%, {intercepted, plural, other {# tác động phụ được mô phỏng}}). Hãy xem xét rồi triển khai hoặc nâng cấp bên dưới.",
+  "models.roles.replayFirstFailed":
+    "Bản phát hành ứng viên v{version} không đạt khi chạy lại trong môi trường cách ly ({failed, plural, other {# trường hợp giảm chất lượng}}). Kiểm tra các trường hợp thất bại bên dưới trước khi nâng cấp.",
+  "models.roles.replayFirstPassed":
+    "Bản phát hành ứng viên v{version} đã chạy lại đạt yêu cầu trong môi trường cách ly (độ chính xác {acc}%, {intercepted, plural, other {# tác động phụ được mô phỏng}}). Hãy xem xét rồi triển khai hoặc nâng cấp bên dưới.",
   "models.roles.replaying": "Đang chạy lại…",
   "models.roles.replayReleaseDescription": "Bản phát hành ứng viên đổi {role} thành {model}",
   "models.roles.replayReleaseName": "Cập nhật {role}",
@@ -1027,13 +1168,15 @@ export default {
   "models.setup.allOn": "Mọi tính năng đều đã bật.",
   "models.setup.backRoles": "Quay lại vai trò",
   "models.setup.boundaries.autonomy.forMe": "Hành động thay thành viên — hỏi trước khi ảnh hưởng đến người khác",
-  "models.setup.boundaries.autonomy.forMeAndOthers": "Cho phép quy tắc của thành viên cho hành động nhóm (vẫn chờ xem xét)",
+  "models.setup.boundaries.autonomy.forMeAndOthers":
+    "Cho phép quy tắc của thành viên cho hành động nhóm (vẫn chờ xem xét)",
   "models.setup.boundaries.autonomy.label": "Giới hạn quyền tự chủ của tác nhân",
   "models.setup.boundaries.autonomy.suggest": "Chỉ đề xuất — luôn hỏi trước khi hành động",
   "models.setup.boundaries.currentEffect": "Đang áp dụng: {value}",
   "models.setup.boundaries.inherit": "Dùng mặc định của không gian làm việc",
   "models.setup.boundaries.locked": "Bị khóa theo chính sách triển khai: {reason}",
-  "models.setup.boundaries.note": "Tác nhân chuẩn bị và đề xuất. Theo mặc định, hành động tự chủ được giữ dưới dạng thay đổi chờ xem xét.",
+  "models.setup.boundaries.note":
+    "Tác nhân chuẩn bị và đề xuất. Theo mặc định, hành động tự chủ được giữ dưới dạng thay đổi chờ xem xét.",
   "models.setup.boundaries.personalSkills.false": "Chỉ kỹ năng tổ chức — tắt kỹ năng cá nhân",
   "models.setup.boundaries.personalSkills.label": "Kỹ năng cá nhân do thành viên tạo",
   "models.setup.boundaries.personalSkills.true": "Cho phép — thành viên có thể tạo và dùng kỹ năng cá nhân",
@@ -1045,13 +1188,16 @@ export default {
   "models.setup.confirm": "Bật các tính năng đã chọn",
   "models.setup.confirmMain": "Xác nhận mô hình chính",
   "models.setup.connect": "Kết nối",
-  "models.setup.connection.description": "Bạn có khóa nhà cung cấp hoặc mô hình cục bộ? Hãy kết nối bên dưới. Chỉ lưu kết nối sau khi mô hình phản hồi.",
+  "models.setup.connection.description":
+    "Bạn có khóa nhà cung cấp hoặc mô hình cục bộ? Hãy kết nối bên dưới. Chỉ lưu kết nối sau khi mô hình phản hồi.",
   "models.setup.connection.meanwhile": "Tác nhân không thể trả lời và không thể bật tính năng AI nào.",
-  "models.setup.connection.optionalNote": "Bạn có thể dùng không gian làm việc và khám phá ví dụ theo ngành mà không cần AI. Để thêm trợ lý sau này, vào Bảng điều khiển quản trị › Ứng dụng › Mô hình và chính sách AI.",
+  "models.setup.connection.optionalNote":
+    "Bạn có thể dùng không gian làm việc và khám phá ví dụ theo ngành mà không cần AI. Để thêm trợ lý sau này, vào Bảng điều khiển quản trị › Ứng dụng › Mô hình và chính sách AI.",
   "models.setup.connection.skip": "Tạm bỏ qua thiết lập AI",
   "models.setup.connection.title": "Mô hình hoạt động được",
   "models.setup.fast": "Mô hình nhanh (không bắt buộc)",
-  "models.setup.fastHint": "Dùng để trả lời nhanh, chỉnh lời đọc và dịch trực tiếp khi không có trình dịch chuyên dụng.",
+  "models.setup.fastHint":
+    "Dùng để trả lời nhanh, chỉnh lời đọc và dịch trực tiếp khi không có trình dịch chuyên dụng.",
   "models.setup.features.alsoSelect": "Chọn thêm {feature} để dùng các tính năng đã chọn.",
   "models.setup.features.batchAllOnDemand": "Chọn tất cả tính năng theo yêu cầu",
   "models.setup.features.batchClearAll": "Xoá tất cả",
@@ -1059,19 +1205,23 @@ export default {
   "models.setup.features.clear": "Xoá",
   "models.setup.features.clearGroup": "Bỏ chọn trong {group}",
   "models.setup.features.confirm": "{count, plural, other {Bật # tính năng}}",
-  "models.setup.features.description": "Xem xét các tính năng được đề xuất và dữ liệu được gửi. Sau khi bạn xác nhận, các thành viên có thể sử dụng những tính năng này. Micrô vẫn tắt cho đến khi được dùng trong cuộc gọi. Chọn bộ tính năng đề xuất hoặc chọn từng tính năng.",
+  "models.setup.features.description":
+    "Xem xét các tính năng được đề xuất và dữ liệu được gửi. Sau khi bạn xác nhận, các thành viên có thể sử dụng những tính năng này. Micrô vẫn tắt cho đến khi được dùng trong cuộc gọi. Chọn bộ tính năng đề xuất hoặc chọn từng tính năng.",
   "models.setup.features.followsRole": "Kế thừa {role} ({model})",
   "models.setup.features.groupBackground": "Tính năng tự chạy trong nền",
-  "models.setup.features.groupBackgroundHint": "Tự chạy theo lịch hoặc sự kiện. Không bao giờ được chọn sẵn. Hãy kiểm tra dữ liệu từng tính năng gửi đi trước khi bật.",
+  "models.setup.features.groupBackgroundHint":
+    "Tự chạy theo lịch hoặc sự kiện. Không bao giờ được chọn sẵn. Hãy kiểm tra dữ liệu từng tính năng gửi đi trước khi bật.",
   "models.setup.features.groupOnDemand": "Tính năng AI theo yêu cầu",
   "models.setup.features.groupOnDemandHint": "Chỉ chạy khi thành viên hoặc chương trình yêu cầu rõ ràng.",
   "models.setup.features.itself": "Tự chạy và gửi {sends}. Không bao giờ được chọn sẵn.",
   "models.setup.features.meanwhile": "Chưa bật tính năng AI nào.",
-  "models.setup.features.missingCapabilities": "Cần {needs} (mô hình {model} hiện tại của {role} không khai báo hỗ trợ)",
+  "models.setup.features.missingCapabilities":
+    "Cần {needs} (mô hình {model} hiện tại của {role} không khai báo hỗ trợ)",
   "models.setup.features.missingRole": "Cần mô hình cho {role}",
   "models.setup.features.model": "Dùng {model}",
   "models.setup.features.noModel": "Chưa có mô hình phù hợp",
-  "models.setup.features.noneReady": "Chưa có tính năng AI bổ sung nào sẵn sàng với các mô hình hiện tại. Bạn có thể tiếp tục và bật sau tại Bảng điều khiển quản trị › Ứng dụng › Mô hình và chính sách AI.",
+  "models.setup.features.noneReady":
+    "Chưa có tính năng AI bổ sung nào sẵn sàng với các mô hình hiện tại. Bạn có thể tiếp tục và bật sau tại Bảng điều khiển quản trị › Ứng dụng › Mô hình và chính sách AI.",
   "models.setup.features.selectAll": "Chọn tất cả",
   "models.setup.features.selectAllGroup": "Chọn tất cả trong {group}",
   "models.setup.features.selectedCount": "Đã chọn {selected} trong số {ready} sẵn sàng",
@@ -1081,25 +1231,32 @@ export default {
   "models.setup.keyHint": "Được lưu mã hóa trên máy chủ và không hiển thị lại.",
   "models.setup.keyOptional": "Khóa API, nếu cần",
   "models.setup.later": "Để sau",
-  "models.setup.lead": "Xem dữ liệu mà từng tính năng gửi đi. Bạn có thể bật các tính năng được đề xuất hoặc tự chọn. Các tính năng chạy nền ban đầu không được chọn.",
+  "models.setup.lead":
+    "Xem dữ liệu mà từng tính năng gửi đi. Bạn có thể bật các tính năng được đề xuất hoặc tự chọn. Các tính năng chạy nền ban đầu không được chọn.",
   "models.setup.main": "Mô hình chính",
   "models.setup.mainHint": "Dùng cho trò chuyện với Copilot, hỗ trợ viết, phân tích chuyên sâu và biên bản họp.",
-  "models.setup.mainLead": "Đề xuất từ {connection}. Các tính năng dùng mô hình này khi bạn bật chúng. Xác nhận mô hình không bật tính năng nào.",
+  "models.setup.mainLead":
+    "Đề xuất từ {connection}. Các tính năng dùng mô hình này khi bạn bật chúng. Xác nhận mô hình không bật tính năng nào.",
   "models.setup.mainTitle": "Mô hình chính",
-  "models.setup.moreLead": "Xem lại các mô hình đề xuất trước khi xác nhận. Bạn có thể thay đổi và đặt mô hình dự phòng tại Bảng điều khiển quản trị › Ứng dụng › Mô hình và chính sách AI.",
+  "models.setup.moreLead":
+    "Xem lại các mô hình đề xuất trước khi xác nhận. Bạn có thể thay đổi và đặt mô hình dự phòng tại Bảng điều khiển quản trị › Ứng dụng › Mô hình và chính sách AI.",
   "models.setup.nextFeatures": "Lưu vai trò và tiếp tục",
   "models.setup.none": "Tạm thời không dùng",
-  "models.setup.offer": "Thêm kết nối không bật tính năng AI nào. Hãy chọn các tính năng cần bật và mô hình tương ứng trong phần thiết lập nhanh.",
+  "models.setup.offer":
+    "Thêm kết nối không bật tính năng AI nào. Hãy chọn các tính năng cần bật và mô hình tương ứng trong phần thiết lập nhanh.",
   "models.setup.open": "Thiết lập nhanh",
   "models.setup.provider": "Nhà cung cấp",
   "models.setup.reasoningEffort": "Mức suy luận",
-  "models.setup.reasoningEffortHint": "Kiểm soát độ sâu suy luận trước khi mô hình trả lời. Có thể đổi theo vai trò sau này tại Bảng điều khiển quản trị › Ứng dụng › Mô hình và chính sách AI.",
-  "models.setup.recommendations.allowRecording": "Cho phép người chủ trì có quyền trong mọi tổ chức ghi lại cuộc họp. Chế độ triển khai riêng này không tự động bắt đầu ghi.",
+  "models.setup.reasoningEffortHint":
+    "Kiểm soát độ sâu suy luận trước khi mô hình trả lời. Có thể đổi theo vai trò sau này tại Bảng điều khiển quản trị › Ứng dụng › Mô hình và chính sách AI.",
+  "models.setup.recommendations.allowRecording":
+    "Cho phép người chủ trì có quyền trong mọi tổ chức ghi lại cuộc họp. Chế độ triển khai riêng này không tự động bắt đầu ghi.",
   "models.setup.recommendations.data": "Các tính năng này có thể gửi {data} đến {models}.",
   "models.setup.recommendations.done": "Đã bật các tính năng được đề xuất.",
   "models.setup.recommendations.enable": "Bật các tính năng được đề xuất",
   "models.setup.recommendations.list": "Đề xuất cho tổ chức của bạn: {names}.",
-  "models.setup.recommendations.meetings": "Có thể tạo bản chép lời và biên bản cuộc họp theo yêu cầu hoặc theo chính sách tự động hóa hiện có. Các chế độ ghi hình tự động không thay đổi.",
+  "models.setup.recommendations.meetings":
+    "Có thể tạo bản chép lời và biên bản cuộc họp theo yêu cầu hoặc theo chính sách tự động hóa hiện có. Các chế độ ghi hình tự động không thay đổi.",
   "models.setup.rolesLead": "Chọn mô hình cho các vai trò của tổ chức trước. Đặt vai trò không bật tính năng nào.",
   "models.setup.scope.deployment": "Cài đặt triển khai · áp dụng cho toàn bộ không gian làm việc",
   "models.setup.scope.organization": "Cài đặt tổ chức · áp dụng cho mọi thành viên",
@@ -1107,25 +1264,32 @@ export default {
   "models.setup.speech.connectDedicated": "Kết nối nhà cung cấp giọng nói chuyên dụng",
   "models.setup.speech.continue": "Tiếp tục",
   "models.setup.speech.customModelId": "Mã mô hình chép lời tùy chỉnh",
-  "models.setup.speech.customModelIdHint": "Nhập mã mô hình chép lời được điểm cuối /audio/transcriptions của nhà cung cấp này hỗ trợ.",
-  "models.setup.speech.description": "Chuyển giọng nói nhập vào và bản ghi cuộc họp thành văn bản. Chọn mô hình từ kết nối hiện có hoặc kết nối nhà cung cấp chuyên chuyển giọng nói thành văn bản. Bạn có thể thiết lập sau.",
-  "models.setup.speech.meanwhile": "Tính năng nhập bằng giọng nói chưa khả dụng. Thông báo sẽ cho biết cần có mô hình giọng nói.",
+  "models.setup.speech.customModelIdHint":
+    "Nhập mã mô hình chép lời được điểm cuối /audio/transcriptions của nhà cung cấp này hỗ trợ.",
+  "models.setup.speech.description":
+    "Chuyển giọng nói nhập vào và bản ghi cuộc họp thành văn bản. Chọn mô hình từ kết nối hiện có hoặc kết nối nhà cung cấp chuyên chuyển giọng nói thành văn bản. Bạn có thể thiết lập sau.",
+  "models.setup.speech.meanwhile":
+    "Tính năng nhập bằng giọng nói chưa khả dụng. Thông báo sẽ cho biết cần có mô hình giọng nói.",
   "models.setup.speech.model": "Mô hình chuyển giọng nói thành văn bản",
   "models.setup.speech.modelAuto": "Tự phát hiện từ nhà cung cấp",
   "models.setup.speech.modelChoice": "Mô hình chép lời",
-  "models.setup.speech.modelChoiceHint": "Chọn mô hình tích hợp của nhà cung cấp, tự phát hiện từ danh sách hoặc nhập mã mô hình tùy chỉnh.",
+  "models.setup.speech.modelChoiceHint":
+    "Chọn mô hình tích hợp của nhà cung cấp, tự phát hiện từ danh sách hoặc nhập mã mô hình tùy chỉnh.",
   "models.setup.speech.modelCustomOption": "Mã mô hình tùy chỉnh…",
-  "models.setup.speech.modelIdPlaceholder": "ví dụ: whisper-large-v3-turbo, gpt-4o-mini-transcribe hoặc qwen3-asr-flash",
+  "models.setup.speech.modelIdPlaceholder":
+    "ví dụ: whisper-large-v3-turbo, gpt-4o-mini-transcribe hoặc qwen3-asr-flash",
   "models.setup.speech.modelOption": "{id} — {note}",
   "models.setup.speech.modelRecommended": "{id} (đề xuất) — {note}",
-  "models.setup.speech.none": "Các kết nối hiện tại đều không có mô hình chuyển giọng nói thành văn bản. Ví dụ: DeepSeek và Anthropic không cung cấp /audio/transcriptions. Hãy kết nối nhà cung cấp giọng nói chuyên dụng bên dưới hoặc để sau.",
+  "models.setup.speech.none":
+    "Các kết nối hiện tại đều không có mô hình chuyển giọng nói thành văn bản. Ví dụ: DeepSeek và Anthropic không cung cấp /audio/transcriptions. Hãy kết nối nhà cung cấp giọng nói chuyên dụng bên dưới hoặc để sau.",
   "models.setup.speech.probing": "Đang thử /audio/transcriptions với 0,5 giây âm thanh im lặng trước khi lưu…",
   "models.setup.speech.provider": "Nhà cung cấp chuyển giọng nói thành văn bản",
   "models.setup.speech.testAndConnect": "Xác minh và kết nối",
   "models.setup.speech.testing": "Đang xác minh tính năng chép lời…",
   "models.setup.speech.title": "Mô hình chuyển giọng nói thành văn bản",
   "models.setup.speech.useExisting": "Chọn từ kết nối hiện có",
-  "models.setup.speech.verifiedDetail": "{model} trên {connection} phản hồi lần thử chép lời thực tế sau {ms} mili giây và được đặt cho tính năng nhập bằng giọng nói và chép lời cuộc họp.",
+  "models.setup.speech.verifiedDetail":
+    "{model} trên {connection} phản hồi lần thử chép lời thực tế sau {ms} mili giây và được đặt cho tính năng nhập bằng giọng nói và chép lời cuộc họp.",
   "models.setup.speech.verifiedTitle": "Đã xác minh mô hình chuyển giọng nói thành văn bản",
   "models.setup.stepFeatures": "Bước 2/2: Chọn tính năng",
   "models.setup.stepRoles": "Bước 1/2: Xác nhận mô hình",
@@ -1136,14 +1300,18 @@ export default {
   "models.setup.tts.connectOption": "Kết nối nhà cung cấp chuyển văn bản thành giọng nói…",
   "models.setup.tts.customModelId": "Mã mô hình chuyển văn bản thành giọng nói tùy chỉnh",
   "models.setup.tts.customModelIdHint": "Nhập mã mô hình chuyển văn bản thành giọng nói mà nhà cung cấp này hỗ trợ.",
-  "models.setup.tts.description": "Không bắt buộc. Dùng để đọc to, phiên dịch cuộc họp và tạo giọng nói tác nhân. Chọn Không có để bỏ qua tổng hợp giọng nói.",
+  "models.setup.tts.description":
+    "Không bắt buộc. Dùng để đọc to, phiên dịch cuộc họp và tạo giọng nói tác nhân. Chọn Không có để bỏ qua tổng hợp giọng nói.",
   "models.setup.tts.key": "Khóa API chuyển văn bản thành giọng nói",
   "models.setup.tts.keyOptional": "Khóa API chuyển văn bản thành giọng nói, nếu cần",
   "models.setup.tts.model": "Mô hình đọc to",
   "models.setup.tts.modelChoice": "Mô hình chuyển văn bản thành giọng nói",
-  "models.setup.tts.modelChoiceHint": "Chọn mô hình đọc to tích hợp của nhà cung cấp, tự phát hiện từ danh sách hoặc nhập mã mô hình tùy chỉnh.",
-  "models.setup.tts.modelIdPlaceholder": "ví dụ: gpt-4o-mini-tts, gemini-3.8-flash-tts hoặc google/gemini-3.8-flash-tts",
-  "models.setup.tts.noneHint": "Các kết nối hiện tại chưa có mô hình chuyển văn bản thành giọng nói. OpenAI, Google Gemini, OpenRouter và máy chủ tương thích với OpenAI hỗ trợ đọc to. Hãy tạm bỏ qua hoặc chọn “Kết nối nhà cung cấp chuyển văn bản thành giọng nói…” ở trên.",
+  "models.setup.tts.modelChoiceHint":
+    "Chọn mô hình đọc to tích hợp của nhà cung cấp, tự phát hiện từ danh sách hoặc nhập mã mô hình tùy chỉnh.",
+  "models.setup.tts.modelIdPlaceholder":
+    "ví dụ: gpt-4o-mini-tts, gemini-3.8-flash-tts hoặc google/gemini-3.8-flash-tts",
+  "models.setup.tts.noneHint":
+    "Các kết nối hiện tại chưa có mô hình chuyển văn bản thành giọng nói. OpenAI, Google Gemini, OpenRouter và máy chủ tương thích với OpenAI hỗ trợ đọc to. Hãy tạm bỏ qua hoặc chọn “Kết nối nhà cung cấp chuyển văn bản thành giọng nói…” ở trên.",
   "models.setup.tts.noneOption": "Không có (tạm bỏ qua)",
   "models.setup.tts.probing": "Đang kiểm tra nhanh khả năng chuyển văn bản thành giọng nói thực tế trước khi lưu…",
   "models.setup.tts.provider": "Nhà cung cấp chuyển văn bản thành giọng nói",
@@ -1153,7 +1321,8 @@ export default {
   "models.setup.tts.testAndConnect": "Xác minh và kết nối giọng nói",
   "models.setup.tts.testing": "Đang xác minh tính năng tổng hợp giọng nói…",
   "models.setup.tts.title": "Đọc to (chuyển văn bản thành giọng nói)",
-  "models.setup.tts.verifiedDetail": "{model} trên {connection} phản hồi lần thử tổng hợp giọng nói thực tế sau {ms} mili giây và được đặt để đọc to.",
+  "models.setup.tts.verifiedDetail":
+    "{model} trên {connection} phản hồi lần thử tổng hợp giọng nói thực tế sau {ms} mili giây và được đặt để đọc to.",
   "models.setup.tts.verifiedTitle": "Đã xác minh mô hình đọc to",
   "models.state.accepted": "Đã chấp nhận",
   "models.state.active": "Đang hoạt động",
@@ -1185,7 +1354,8 @@ export default {
   "models.state.unavailable": "Không có sẵn",
   "models.state.unsupported": "Chưa hỗ trợ",
   "models.suiteDisabledTab.action": "Mở Bộ tính năng",
-  "models.suiteDisabledTab.body": "Để dùng Dữ liệu học và Bản phát hành, hãy bật “Vận hành AI và tập dữ liệu” trong Bảng điều khiển quản trị › Tài khoản › Bộ tính năng.",
+  "models.suiteDisabledTab.body":
+    "Để dùng Dữ liệu học và Bản phát hành, hãy bật “Vận hành AI và tập dữ liệu” trong Bảng điều khiển quản trị › Tài khoản › Bộ tính năng.",
   "models.tab.connections": "Kết nối",
   "models.tab.features": "Tính năng",
   "models.tab.learning": "Dữ liệu học",
@@ -1204,7 +1374,8 @@ export default {
   "models.usage.more": "Hiện thêm",
   "models.usage.none": "Chưa gọi mô hình nào.",
   "models.usage.outcome": "Kết quả",
-  "models.usage.outside": "Tác nhân bên ngoài dùng mô hình riêng nên tổ chức không tốn phí mô hình. Mỗi ứng dụng chỉ liệt kê các dịch vụ không gian làm việc mà tác nhân gọi.",
+  "models.usage.outside":
+    "Tác nhân bên ngoài dùng mô hình riêng nên tổ chức không tốn phí mô hình. Mỗi ứng dụng chỉ liệt kê các dịch vụ không gian làm việc mà tác nhân gọi.",
   "models.usage.refresh": "Làm mới",
   "models.usage.seconds": "{seconds} giây",
   "models.usage.through": "qua {app}",
@@ -1221,5 +1392,5 @@ export default {
   "models.uses.removeFallback": "Xóa mô hình dự phòng {model}",
   "models.uses.status": "Trạng thái",
   "models.uses.turn": "Dùng AI cho {use}",
-  "models.uses.use": "Mục đích"
+  "models.uses.use": "Mục đích",
 };

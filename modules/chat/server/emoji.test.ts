@@ -4,12 +4,19 @@ import type { ChatEmoji, ChatEmojiList, ChatMessage, ConversationView } from "@o
 import { as, chatFor, startHomeserver } from "./testing-setup.ts";
 
 let homeserver: Awaited<ReturnType<typeof startHomeserver>>;
-before(async () => { homeserver = await startHomeserver(); });
-after(async () => { await homeserver.stop(); });
+before(async () => {
+  homeserver = await startHomeserver();
+});
+after(async () => {
+  await homeserver.stop();
+});
 
 // Two one-pixel frames. Round-trip both image descriptors and the delay between them.
 const frame = "21f904000a0000002c0000000001000100000202440100";
-const content = Buffer.from("47494638396101000100800000000000ffffff" + frame + frame.replace("4401", "4c01") + "3b", "hex").toString("base64");
+const content = Buffer.from(
+  "47494638396101000100800000000000ffffff" + frame + frame.replace("4401", "4c01") + "3b",
+  "hex",
+).toString("base64");
 
 test("organization emoji respect upload, review and removal across messages, reactions and image reads", async () => {
   const { call, chat, settingsValues, of } = chatFor(homeserver.url);
@@ -28,7 +35,9 @@ test("organization emoji respect upload, review and removal across messages, rea
   await assert.rejects(call("chat.emoji.upload", { ...input, content: "PHN2Zy8+" }, member), { code: "invalid_input" });
   const oversized = Buffer.from(content, "base64");
   oversized.writeUInt16LE(1025, 6);
-  await assert.rejects(call("chat.emoji.upload", { ...input, content: oversized.toString("base64") }, member), { code: "invalid_input" });
+  await assert.rejects(call("chat.emoji.upload", { ...input, content: oversized.toString("base64") }, member), {
+    code: "invalid_input",
+  });
   const tooLarge = Buffer.alloc(256 * 1024 + 1).toString("base64");
   await assert.rejects(call("chat.emoji.upload", { ...input, content: tooLarge }, member), { code: "invalid_input" });
   const pending = await upload();
@@ -39,7 +48,11 @@ test("organization emoji respect upload, review and removal across messages, rea
   assert.equal(await chat.emoji.read("acme", input.name, "grace", false, pending.id), undefined);
   assert.equal((await chat.emoji.read("acme", input.name, "ada", true, pending.id))?.bytes.toString("base64"), content);
   await assert.rejects(call("chat.admin.emoji.review", review, member), { code: "forbidden" });
-  const room = await call<ConversationView>("chat.conversation.create", { kind: "space", name: "Emoji", people: ["grace"] }, member);
+  const room = await call<ConversationView>(
+    "chat.conversation.create",
+    { kind: "space", name: "Emoji", people: ["grace"] },
+    member,
+  );
   const send = (text: string) => call<ChatMessage>("chat.message.send", { conversation: room.id, text }, member);
   const first = await send(":blob_joy:");
   const reaction = { conversation: room.id, message: first.id, emoji: token };
@@ -54,7 +67,10 @@ test("organization emoji respect upload, review and removal across messages, rea
   assert.equal(await chat.emoji.read("other", input.name, "ada", true), undefined);
   assert.equal((await chat.emoji.read("acme", input.name, "grace", false))?.mediaType, "image/gif");
   assert.equal((await send(token)).text, token);
-  assert.equal((await call<ChatEmojiList>("chat.emoji.list", {}, { ...other, channel: "mcp" })).items[0].name, input.name);
+  assert.equal(
+    (await call<ChatEmojiList>("chat.emoji.list", {}, { ...other, channel: "mcp" })).items[0].name,
+    input.name,
+  );
   const reacted = await call<ChatMessage>("chat.reaction.add", reaction, { ...other, channel: "mcp" });
   assert.equal(reacted.reactions[0].emoji, token);
   assert.equal(await chat.emoji.available("acme", token), true);
@@ -69,7 +85,8 @@ test("organization emoji respect upload, review and removal across messages, rea
 
 test("rejection frees an unpublished name and new submissions follow the current review switch", async () => {
   const { call, settingsValues } = chatFor(homeserver.url, { "chat.emojiUploads": true });
-  const upload = () => call<ChatEmoji>("chat.emoji.upload", { name: "hello", content }, { ...as("bob"), channel: "mcp" });
+  const upload = () =>
+    call<ChatEmoji>("chat.emoji.upload", { name: "hello", content }, { ...as("bob"), channel: "mcp" });
   const item = await upload();
   await call("chat.admin.emoji.review", { id: item.id, action: "reject" }, as("ada"));
   settingsValues["chat.emojiReview"] = false;

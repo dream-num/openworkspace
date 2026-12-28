@@ -80,7 +80,7 @@ export const faIRUnitComparisonViewerMessages = {
     emptyText: "(خالی)",
     noActiveSheet: "برگهٔ فعالی وجود ندارد",
     noCompareData: "داده‌ای برای مقایسه وجود ندارد",
-    row: (index) => `ردیف`,
+    row: (_index) => `ردیف`,
     styles: "سبک‌ها",
     workbookRoot: "کارپوشه",
     titles: {

@@ -3,13 +3,15 @@ import {
   DEFAULT_FAILURE_THRESHOLD,
   DEFAULT_OPEN_DURATION_MS,
   extractOtelGenAiTelemetry,
-  type BreakerState,
-  type CredentialIssueKind,
-  type OutsideAgentChannel,
-  type OutsideAgentTelemetryRecord,
-  type OutsideBreakerHeldRun,
-  type OutsideConnectionHealth,
-  type OutsideContact,
+} from "@open-workspace/core/outside-health-telemetry";
+import type {
+  BreakerState,
+  CredentialIssueKind,
+  OutsideAgentChannel,
+  OutsideAgentTelemetryRecord,
+  OutsideBreakerHeldRun,
+  OutsideConnectionHealth,
+  OutsideContact,
 } from "@open-workspace/core/outside-health-telemetry";
 import { token } from "./module.ts";
 
@@ -116,7 +118,11 @@ export interface OutsideHealthTelemetryRepository {
   addHeldRun(record: OutsideBreakerHeldRun): Promise<OutsideBreakerHeldRun>;
   listHeldRuns(workspaceId: string, filter?: OutsideHeldRunsFilter): Promise<OutsideBreakerHeldRun[]>;
   countActiveHeldRuns(workspaceId: string, connectionId?: string): Promise<Map<string, number>>;
-  claimResumableHeldRuns(workspaceId: string, connectionId: string, resumedAt: number): Promise<OutsideBreakerHeldRun[]>;
+  claimResumableHeldRuns(
+    workspaceId: string,
+    connectionId: string,
+    resumedAt: number,
+  ): Promise<OutsideBreakerHeldRun[]>;
 
   putAgentTelemetry(record: OutsideAgentTelemetryRecord): Promise<OutsideAgentTelemetryRecord>;
   listAgentTelemetry(workspaceId: string, filter?: OutsideAgentTelemetryFilter): Promise<OutsideAgentTelemetryRecord[]>;
@@ -203,8 +209,9 @@ export function memoryOutsideHealthTelemetry(): OutsideHealthTelemetryRepository
       return cloneHealth(saved);
     },
     async configureSteward(input) {
-      const existing = healthMap.get(hKey(input.workspaceId, input.connectionId))
-        ?? defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
+      const existing =
+        healthMap.get(hKey(input.workspaceId, input.connectionId)) ??
+        defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
       const next: OutsideConnectionHealth = {
         ...cloneHealth(existing),
         ...(input.stewardUserIds !== undefined ? { stewardUserIds: [...new Set(input.stewardUserIds)] } : {}),
@@ -228,8 +235,9 @@ export function memoryOutsideHealthTelemetry(): OutsideHealthTelemetryRepository
       return cloneHealth(next);
     },
     async recordObservationAtomic(input) {
-      const existing = healthMap.get(hKey(input.workspaceId, input.connectionId))
-        ?? defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
+      const existing =
+        healthMap.get(hKey(input.workspaceId, input.connectionId)) ??
+        defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
       const prev = existing.breakerState;
       const previousIncidentId = existing.activeIncidentId;
       const next = cloneHealth(existing);
@@ -302,7 +310,10 @@ export function memoryOutsideHealthTelemetry(): OutsideHealthTelemetryRepository
       if (!existing || existing.breakerState === "closed") {
         return { allow: true, isProbe: false };
       }
-      if (existing.breakerState === "open" && (existing.nextProbeAt === undefined || input.at >= existing.nextProbeAt)) {
+      if (
+        existing.breakerState === "open" &&
+        (existing.nextProbeAt === undefined || input.at >= existing.nextProbeAt)
+      ) {
         const next: OutsideConnectionHealth = {
           ...cloneHealth(existing),
           breakerState: "half_open",
@@ -314,10 +325,10 @@ export function memoryOutsideHealthTelemetry(): OutsideHealthTelemetryRepository
       }
       for (const active of heldRuns.values()) {
         if (
-          active.workspaceId === input.workspaceId
-          && active.connectionId === input.connectionId
-          && active.flowRunId === input.flowRunId
-          && active.resumedAt === undefined
+          active.workspaceId === input.workspaceId &&
+          active.connectionId === input.connectionId &&
+          active.flowRunId === input.flowRunId &&
+          active.resumedAt === undefined
         ) {
           return {
             allow: false,
@@ -392,10 +403,10 @@ export function memoryOutsideHealthTelemetry(): OutsideHealthTelemetryRepository
     async addHeldRun(record) {
       for (const existing of heldRuns.values()) {
         if (
-          existing.workspaceId === record.workspaceId
-          && existing.connectionId === record.connectionId
-          && existing.flowRunId === record.flowRunId
-          && existing.resumedAt === undefined
+          existing.workspaceId === record.workspaceId &&
+          existing.connectionId === record.connectionId &&
+          existing.flowRunId === record.flowRunId &&
+          existing.resumedAt === undefined
         ) {
           return { ...existing };
         }
@@ -446,7 +457,8 @@ export function memoryOutsideHealthTelemetry(): OutsideHealthTelemetryRepository
       if (filter.decisionId) rows = rows.filter((r) => r.decisionId === filter.decisionId);
       if (filter.correlationId) rows = rows.filter((r) => r.correlationId === filter.correlationId);
       if (filter.channel) rows = rows.filter((r) => r.channel === filter.channel);
-      if (filter.telemetryPresent !== undefined) rows = rows.filter((r) => r.telemetryPresent === filter.telemetryPresent);
+      if (filter.telemetryPresent !== undefined)
+        rows = rows.filter((r) => r.telemetryPresent === filter.telemetryPresent);
       if (filter.sinceMs !== undefined) rows = rows.filter((r) => r.recordedAt >= filter.sinceMs!);
       if (filter.untilMs !== undefined) rows = rows.filter((r) => r.recordedAt <= filter.untilMs!);
       rows.sort((a, b) => b.recordedAt - a.recordedAt || a.id.localeCompare(b.id));

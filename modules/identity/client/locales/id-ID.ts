@@ -6,11 +6,13 @@ export default {
   "identity.request.admin.notice": "Pilih pengumuman yang terkirim",
   "identity.transport.solo": "Perlu akun ruang kerja. Atur HTTPS dan kepercayaan perangkat di server.",
   "identity.transport.browser": "Peramban · {protocol}",
-  "identity.transport.recheck": "Kebijakan saat ini tidak dapat dikonfirmasi. Periksa kembali koneksi administrator sebelum mencoba lagi.",
+  "identity.transport.recheck":
+    "Kebijakan saat ini tidak dapat dikonfirmasi. Periksa kembali koneksi administrator sebelum mencoba lagi.",
   "identity.transport.verify": "Cek koneksi admin",
   "identity.transport.verified": "HTTPS terverifikasi",
   "identity.transport.blocked": "Belum ada akses HTTPS terverifikasi",
-  "identity.transport.reconnect": "Biarkan halaman ini terbuka. Masuk lagi lewat alamat HTTPS dari admin lalu periksa halaman ini sebelum mewajibkan HTTPS.",
+  "identity.transport.reconnect":
+    "Biarkan halaman ini terbuka. Masuk lagi lewat alamat HTTPS dari admin lalu periksa halaman ini sebelum mewajibkan HTTPS.",
   "identity.transport.certificates": "HTTPS dan kepercayaan perangkat",
   "identity.transport.enable": "Wajibkan HTTPS untuk organisasi",
   "identity.transport.disable": "Izinkan koneksi tanpa enkripsi",
@@ -20,7 +22,8 @@ export default {
   "identity.request.definition.approve": "Setujui dan terbitkan",
   "identity.request.definition.approved": "Diterbitkan",
   "identity.request.definition.back": "Pusat persetujuan",
-  "identity.request.definition.effect": "Setelah disetujui, perubahan ini akan diterbitkan untuk seluruh organisasi. Hak akses ke data sumber tetap sama.",
+  "identity.request.definition.effect":
+    "Setelah disetujui, perubahan ini akan diterbitkan untuk seluruh organisasi. Hak akses ke data sumber tetap sama.",
   "identity.request.definition.pending": "Menunggu peninjauan oleh admin organisasi. Definisi saat ini tetap berlaku.",
   "identity.request.definition.done": "Diterbitkan untuk seluruh organisasi. Izin akses tidak berubah.",
   "identity.request.definition.ended": "Permintaan ini tidak mengubah definisi bisnis organisasi.",
@@ -47,12 +50,14 @@ export default {
   "identity.shared.needsOwner": "Perlu dialihkan",
   "identity.shared.maintainer": "Pengelola",
   "identity.shared.removeAction": "Hapus",
-  "identity.shared.removeHint": "Akses langsung untuk mengelola {name} akan dihapus. Izin departemen dan organisasi tetap berlaku.",
+  "identity.shared.removeHint":
+    "Akses langsung untuk mengelola {name} akan dihapus. Izin departemen dan organisasi tetap berlaku.",
   "identity.shared.discard": "Buang perubahan?",
   "identity.shared.discardAction": "Buang",
   "identity.shared.unsaved": "Perubahan Anda pada profil ini belum disimpan.",
   "identity.shared.saveFirst": "Simpan atau batalkan perubahan profil sebelum mengubah akses.",
-  "identity.shared.lead": "Kelola akun layanan yang menjadi tanggung jawab Anda. Agen pribadi Anda, percakapannya, dan izinnya tetap terpisah.",
+  "identity.shared.lead":
+    "Kelola akun layanan yang menjadi tanggung jawab Anda. Agen pribadi Anda, percakapannya, dan izinnya tetap terpisah.",
   "identity.shared.root": "Organisasi",
   "identity.shared.unit": "Bagian dari",
   "identity.shared.create": "Buat agen bersama",
@@ -63,8 +68,10 @@ export default {
   "identity.shared.transfer": "Alihkan tanggung jawab",
   "identity.shared.remove": "Hapus {name}",
   "identity.shared.pick": "Cari anggota organisasi",
-  "identity.shared.application": "Ini akan membuat akun layanan tanpa kunci login. Berikan akses ke file dan ruang secara terpisah.",
-  "identity.shared.access": "Hak pengelolaan tidak memberikan akses ke kredensial, file, atau alur kerja. Kelola setiap sumber daya di tempatnya dibagikan.",
+  "identity.shared.application":
+    "Ini akan membuat akun layanan tanpa kunci login. Berikan akses ke file dan ruang secara terpisah.",
+  "identity.shared.access":
+    "Hak pengelolaan tidak memberikan akses ke kredensial, file, atau alur kerja. Kelola setiap sumber daya di tempatnya dibagikan.",
   "identity.shared.unavailable": "Departemen tidak tersedia",
   "identity.shared.spaceUnavailable": "Ruang saat ini tidak tersedia",
   "identity.shared.inactive": "Penanggung jawab tidak aktif. Alihkan tanggung jawab kepada anggota aktif.",
@@ -78,7 +85,8 @@ export default {
   "identity.shared.precise": "Presisi",
   "identity.shared.direct": "Lugas",
   "identity.shared.saved": "Perubahan disimpan",
-  "identity.shared.warn": "Alihkan tanggung jawab kepada {name}? Penanggung jawab sebelumnya akan kehilangan akses pemilik.",
+  "identity.shared.warn":
+    "Alihkan tanggung jawab kepada {name}? Penanggung jawab sebelumnya akan kehilangan akses pemilik.",
   "identity.shared.stop": "Nonaktifkan {name}? Panggilan dan kredensial aktifnya tidak akan berfungsi lagi.",
   "identity.shared.other": "Pilih orang lain",
   "identity.shared.filter": "Cari agen atau departemen",
@@ -87,13 +95,16 @@ export default {
   "identity.shared.noSpace": "Tidak ada ruang utama",
   "identity.shared.missing": "Anda tidak lagi dapat menggunakan agen ini.",
   "identity.apps.off": "Pengelolaan akses aplikasi tidak tersedia",
-  "identity.apps.offHint": "Ruang kerja ini tidak mendukung otorisasi aplikasi. Tanyakan setelan deployment kepada administrator.",
-  "identity.sa.unavailable": "Akun layanan memungkinkan program bekerja atas nama organisasi Anda. Minta administrator deployment memastikan akun organisasi dan pengelolaan akun layanan telah diaktifkan. Setelah itu, administrator dapat membuat akun layanan di sini.",
+  "identity.apps.offHint":
+    "Ruang kerja ini tidak mendukung otorisasi aplikasi. Tanyakan setelan deployment kepada administrator.",
+  "identity.sa.unavailable":
+    "Akun layanan memungkinkan program bekerja atas nama organisasi Anda. Minta administrator deployment memastikan akun organisasi dan pengelolaan akun layanan telah diaktifkan. Setelah itu, administrator dapat membuat akun layanan di sini.",
   "identity.apps.checkFailed": "Tidak dapat memeriksa kontrol akses yang tersedia.",
   "identity.apps.retry": "Coba lagi",
   "identity.apps.access": "Akses",
   "identity.apps.accessOf": "Akses {app}",
-  "identity.apps.allowedToolsetsHint": "Nama modul atau kumpulan alat yang dipisahkan dengan koma (misalnya drive, office). Kosongkan untuk mengizinkan semua.",
+  "identity.apps.allowedToolsetsHint":
+    "Nama modul atau kumpulan alat yang dipisahkan dengan koma (misalnya drive, office). Kosongkan untuk mengizinkan semua.",
   "identity.apps.allowedToolsetsLabel": "Kumpulan alat yang diizinkan",
   "identity.apps.allowedToolsetsPlaceholder": "drive, office",
   "identity.apps.app": "Aplikasi",
@@ -104,12 +115,14 @@ export default {
   "identity.apps.audienceRestricted": "Hanya orang, grup, atau departemen yang dipilih",
   "identity.apps.audienceUsers": "ID pengguna yang diizinkan (pisahkan dengan koma)",
   "identity.apps.blocked": "Diblokir",
-  "identity.apps.blockedLabelsHint": "Nama atau ID label sensitivitas yang tidak boleh dibaca atau dicantumkan oleh aplikasi atau agen eksternal ini, dipisahkan dengan koma.",
+  "identity.apps.blockedLabelsHint":
+    "Nama atau ID label sensitivitas yang tidak boleh dibaca atau dicantumkan oleh aplikasi atau agen eksternal ini, dipisahkan dengan koma.",
   "identity.apps.blockedLabelsLabel": "Label sensitivitas yang diblokir",
   "identity.apps.blockedLabelsPlaceholder": "Rahasia, Terbatas",
   "identity.apps.editRules": "Edit aturan",
   "identity.apps.editRulesOf": "Edit aturan untuk {app}",
-  "identity.apps.lead": "Aplikasi yang diberi akses ke akun oleh anggota organisasi. Aplikasi tepercaya tetap dapat digunakan meski organisasi hanya mengizinkan aplikasi tepercaya. Aplikasi yang diblokir langsung berhenti berfungsi untuk semua orang.",
+  "identity.apps.lead":
+    "Aplikasi yang diberi akses ke akun oleh anggota organisasi. Aplikasi tepercaya tetap dapat digunakan meski organisasi hanya mengizinkan aplikasi tepercaya. Aplikasi yang diblokir langsung berhenti berfungsi untuk semua orang.",
   "identity.apps.none": "Belum ada anggota organisasi yang memberikan akses ke aplikasi.",
   "identity.apps.people": "Jumlah pengguna",
   "identity.apps.readOnlyHint": "Menghapus izin tulis dan administrasi serta menolak semua operasi selain baca.",
@@ -130,8 +143,10 @@ export default {
   "identity.agents.recentActs": "Aktivitas terbaru yang diaudit",
   "identity.sa.actions": "Tindakan",
   "identity.sa.active": "Aktif",
-  "identity.sa.administerClosed": "Izin administrasi tidak berlaku karena organisasi belum mengizinkan administrasi melalui program.",
-  "identity.sa.administerNote": "Hanya berlaku jika organisasi mengizinkan administrasi melalui program (administrasi melalui MCP).",
+  "identity.sa.administerClosed":
+    "Izin administrasi tidak berlaku karena organisasi belum mengizinkan administrasi melalui program.",
+  "identity.sa.administerNote":
+    "Hanya berlaku jika organisasi mengizinkan administrasi melalui program (administrasi melalui MCP).",
   "identity.sa.cancel": "Batal",
   "identity.sa.chooseResponsible": "Pilih anggota",
   "identity.sa.clientId": "ID klien",
@@ -152,13 +167,17 @@ export default {
   "identity.sa.editTitle": "Edit {name}",
   "identity.sa.enable": "Aktifkan",
   "identity.sa.enableOf": "Aktifkan {name}",
-  "identity.sa.howToSignIn": "Program meminta token dari endpoint token dengan grant_type=client_credentials lalu menggunakannya untuk memanggil API, MCP, atau baris perintah. Token berlaku satu jam.",
+  "identity.sa.howToSignIn":
+    "Program meminta token dari endpoint token dengan grant_type=client_credentials lalu menggunakannya untuk memanggil API, MCP, atau baris perintah. Token berlaku satu jam.",
   "identity.sa.issuedTitle": "Kredensial {name}",
   "identity.sa.key": "Pasangan kunci",
-  "identity.sa.keyNote": "Program menyimpan kunci pribadi dan login dengan pernyataan bertanda tangan. Hanya kunci publik yang didaftarkan di sini.",
-  "identity.sa.keyRegistered": "Kunci publik telah didaftarkan. Program login dengan pernyataan yang ditandatangani menggunakan kunci pribadinya.",
+  "identity.sa.keyNote":
+    "Program menyimpan kunci pribadi dan login dengan pernyataan bertanda tangan. Hanya kunci publik yang didaftarkan di sini.",
+  "identity.sa.keyRegistered":
+    "Kunci publik telah didaftarkan. Program login dengan pernyataan yang ditandatangani menggunakan kunci pribadinya.",
   "identity.sa.lastCalled": "Panggilan terakhir",
-  "identity.sa.lead": "Akun layanan dipakai program yang melakukan panggilan atas nama organisasi, bukan individu. Akun ini tidak mengambil jatah anggota, tidak dapat login ke halaman web, dan hanya dapat mengakses sumber daya yang diberikan secara eksplisit kepadanya.",
+  "identity.sa.lead":
+    "Akun layanan dipakai program yang melakukan panggilan atas nama organisasi, bukan individu. Akun ini tidak mengambil jatah anggota, tidak dapat login ke halaman web, dan hanya dapat mengakses sumber daya yang diberikan secara eksplisit kepadanya.",
   "identity.sa.loading": "Memuat…",
   "identity.sa.may": "Izin",
   "identity.sa.name": "Nama",
@@ -174,15 +193,18 @@ export default {
   "identity.sa.publicKey": "Kunci publik (JSON Web Key)",
   "identity.sa.publicKeyInvalid": "Ini bukan JSON. Tempel kunci publik dalam format JSON Web Key.",
   "identity.sa.purpose": "Tujuan",
-  "identity.sa.reachLead": "Sumber daya yang perannya diberikan langsung kepada akun layanan ini. Berikan atau cabut peran di setelan berbagi file atau folder.",
+  "identity.sa.reachLead":
+    "Sumber daya yang perannya diberikan langsung kepada akun layanan ini. Berikan atau cabut peran di setelan berbagi file atau folder.",
   "identity.sa.reachNone": "Belum ada izin yang diberikan, jadi akun tidak dapat mengakses apa pun.",
-  "identity.sa.reachNote": "Akun layanan tidak dapat mengakses apa pun sampai diberi peran secara langsung pada file, folder, atau sumber daya lain.",
+  "identity.sa.reachNote":
+    "Akun layanan tidak dapat mengakses apa pun sampai diberi peran secara langsung pada file, folder, atau sumber daya lain.",
   "identity.sa.reachOf": "Sumber daya yang dapat diakses {name}",
   "identity.sa.reachTitle": "Sumber daya yang dapat diakses {name}",
   "identity.sa.resource": "Sumber daya",
   "identity.sa.responsible": "Penanggung jawab",
   "identity.sa.revoke": "Cabut kredensial",
-  "identity.sa.revokeNotice": "Semua kredensial {name} dan token yang dibuat dengannya akan langsung berhenti berfungsi. Izin tetap berlaku. Lakukan rotasi untuk memberikan kredensial baru.",
+  "identity.sa.revokeNotice":
+    "Semua kredensial {name} dan token yang dibuat dengannya akan langsung berhenti berfungsi. Izin tetap berlaku. Lakukan rotasi untuk memberikan kredensial baru.",
   "identity.sa.revokeOf": "Cabut kredensial {name}",
   "identity.sa.revokeTitle": "Cabut kredensial {name}?",
   "identity.sa.role.commenter": "Pemberi komentar",
@@ -191,8 +213,10 @@ export default {
   "identity.sa.role.viewer": "Pelihat",
   "identity.sa.roleGiven": "Peran",
   "identity.sa.rotate": "Rotasi kredensial",
-  "identity.sa.rotateAlready": "Kredensial yang diganti sebelumnya masih berlaku hingga {date}, tetapi tidak melebihi jangka waktu yang dipilih di bawah.",
-  "identity.sa.rotateLead": "Akun layanan akan mendapatkan kredensial baru. Kredensial saat ini tetap berfungsi selama jangka waktu yang Anda pilih, lalu kedaluwarsa.",
+  "identity.sa.rotateAlready":
+    "Kredensial yang diganti sebelumnya masih berlaku hingga {date}, tetapi tidak melebihi jangka waktu yang dipilih di bawah.",
+  "identity.sa.rotateLead":
+    "Akun layanan akan mendapatkan kredensial baru. Kredensial saat ini tetap berfungsi selama jangka waktu yang Anda pilih, lalu kedaluwarsa.",
   "identity.sa.rotateOf": "Rotasi kredensial {name}",
   "identity.sa.rotateTitle": "Rotasi kredensial {name}",
   "identity.sa.save": "Simpan",
@@ -201,7 +225,8 @@ export default {
   "identity.sa.scopeWrite": "Tulis",
   "identity.sa.secret": "Rahasia",
   "identity.sa.secretNote": "Ruang kerja membuat rahasia dan hanya menampilkannya sekali.",
-  "identity.sa.secretOnce": "Salin rahasia sekarang. Rahasia hanya ditampilkan kali ini. Ruang kerja hanya menyimpan hash dan tidak dapat menampilkannya lagi.",
+  "identity.sa.secretOnce":
+    "Salin rahasia sekarang. Rahasia hanya ditampilkan kali ini. Ruang kerja hanya menyimpan hash dan tidak dapat menampilkannya lagi.",
   "identity.sa.state": "Status",
   "identity.sa.title": "Akun layanan",
   "identity.sa.tokenEndpoint": "Endpoint token",
@@ -232,8 +257,10 @@ export default {
   "identity.platformSetup.addressLater": "Alamat permintaan akan muncul di sini setelah Anda mengisi {field} di bawah.",
   "identity.platformSetup.create": "Buat konfigurasi",
   "identity.platformSetup.configuration": "Konfigurasi aplikasi",
-  "identity.platformSetup.copyInstructions": "Gunakan manifes ini untuk membuat aplikasi di platform. Jika platform meminta URL peristiwa, salin alamat permintaan.",
-  "identity.platformSetup.privateChannelMessages": "Terima pesan dari channel pribadi {platform} yang disandingkan. Terapkan izin aplikasi yang diperbarui di {platform} sebelum menyandingkan channel.",
+  "identity.platformSetup.copyInstructions":
+    "Gunakan manifes ini untuk membuat aplikasi di platform. Jika platform meminta URL peristiwa, salin alamat permintaan.",
+  "identity.platformSetup.privateChannelMessages":
+    "Terima pesan dari channel pribadi {platform} yang disandingkan. Terapkan izin aplikasi yang diperbarui di {platform} sebelum menyandingkan channel.",
   "identity.platformSetup.manifest": "Manifes aplikasi",
   "identity.platformSetup.address": "Alamat permintaan",
   "identity.platformSetup.copyOf": "Salin {label}",
@@ -282,20 +309,25 @@ export default {
   "identity.platformCredential.discord.botToken": "Bot Token",
   "identity.platformCredential.discord.guildIds": "ID server",
   "identity.platformSetup.connectedNow": "Terhubung",
-  "identity.platformSetup.note.public_bot": "Siapa pun yang mengetahui alamat bot dapat menambahkannya ke server sendiri. Nonaktifkan Public Bot di setelan developer platform. Penginstalan ini hanya merespons di server yang ditentukan.",
-  "identity.platformSetup.keptConnection": "{platform} mengirim melalui koneksi yang dijaga tetap terbuka oleh proses latar belakang ruang kerja, jadi penginstalan ini tidak memiliki alamat permintaan.",
+  "identity.platformSetup.note.public_bot":
+    "Siapa pun yang mengetahui alamat bot dapat menambahkannya ke server sendiri. Nonaktifkan Public Bot di setelan developer platform. Penginstalan ini hanya merespons di server yang ditentukan.",
+  "identity.platformSetup.keptConnection":
+    "{platform} mengirim melalui koneksi yang dijaga tetap terbuka oleh proses latar belakang ruang kerja, jadi penginstalan ini tidak memiliki alamat permintaan.",
   "identity.platformSetup.connection": "Koneksi",
   "identity.platformSetup.connected": "Terhubung sejak {time}",
   "identity.platformSetup.reconnecting": "Menghubungkan kembali: {reason}",
   "identity.platformSetup.connectionOff": "Ditutup saat penginstalan tidak menerima pesan",
   "identity.platformSetup.reason.starting": "proses latar belakang sedang membuka koneksi.",
-  "identity.platformSetup.reason.unheld": "tidak ada proses yang mempertahankan koneksi. Proses latar belakang akan membukanya atau mengambil alih sesaat setelah proses sebelumnya berhenti.",
+  "identity.platformSetup.reason.unheld":
+    "tidak ada proses yang mempertahankan koneksi. Proses latar belakang akan membukanya atau mengambil alih sesaat setelah proses sebelumnya berhenti.",
   "identity.platformSetup.reason.dropped": "koneksi ditutup dan sedang dibuka kembali.",
   "identity.platformSetup.reason.unreachable": "platform tidak dapat dijangkau.",
-  "identity.platformSetup.reason.intents": "platform menolak permintaan data yang akan diterima koneksi. Periksa setelan bot di platform.",
+  "identity.platformSetup.reason.intents":
+    "platform menolak permintaan data yang akan diterima koneksi. Periksa setelan bot di platform.",
   "identity.platformSetup.reason.rate_limited": "platform meminta untuk menunggu.",
   "identity.platformSetup.reason.session_limit": "batas harian koneksi baru platform telah tercapai.",
-  "identity.platformSetup.reason.another_application": "token bot milik aplikasi yang berbeda dari aplikasi pada penginstalan ini.",
+  "identity.platformSetup.reason.another_application":
+    "token bot milik aplikasi yang berbeda dari aplikasi pada penginstalan ini.",
   "identity.platformSetup.reason.rejected": "platform menolak koneksi.",
   "identity.platformSetup.identifyOnSave": "Saat kredensial disimpan, {platform} memberikan ID pengguna bot.",
   "identity.platformSetup.setTo": "Ditetapkan: {value}",
@@ -315,14 +347,17 @@ export default {
   "identity.platformSetup.turnOff": "Nonaktifkan",
   "identity.platformSetup.remove": "Hapus",
   "identity.platformSetup.removeNamed": "Hapus “{name}”?",
-  "identity.platformSetup.removeNote": "Menghapus penginstalan ini akan menghapus kredensial dan catatan pengiriman yang disimpan. Alamat permintaan tidak akan menerima peristiwa lagi.",
+  "identity.platformSetup.removeNote":
+    "Menghapus penginstalan ini akan menghapus kredensial dan catatan pengiriman yang disimpan. Alamat permintaan tidak akan menerima peristiwa lagi.",
   "identity.platformSetup.cancel": "Batal",
   "identity.platformSetup.loading": "Memuat platform chat…",
   "identity.platformSetup.missing": "Penginstalan atau platform ini tidak tersedia.",
-  "identity.platformSetup.loadError": "Tidak dapat memuat platform chat. Pastikan Anda memiliki akses administrator dan coba lagi.",
+  "identity.platformSetup.loadError":
+    "Tidak dapat memuat platform chat. Pastikan Anda memiliki akses administrator dan coba lagi.",
   "identity.platformSetup.publicUrl": "Sebelum membuat penginstalan, konfigurasi alamat HTTPS publik ruang kerja.",
   "identity.platformSetup.conflict": "ID penginstalan platform ini sudah terdaftar.",
-  "identity.platformSetup.createError": "Tidak dapat membuat penginstalan. Periksa nama aplikasi dan ID penginstalan, lalu coba lagi.",
+  "identity.platformSetup.createError":
+    "Tidak dapat membuat penginstalan. Periksa nama aplikasi dan ID penginstalan, lalu coba lagi.",
   "identity.platformSetup.updateError": "Tidak dapat memperbarui penginstalan. Muat ulang statusnya dan coba lagi.",
   "identity.platformSetup.removeError": "Tidak dapat menghapus penginstalan. Coba lagi.",
   "identity.platformSetup.enterValue": "Masukkan nilai sebelum menyimpan.",
@@ -330,38 +365,51 @@ export default {
   "identity.connect.vscode": "VS Code · .vscode/mcp.json",
   "identity.connect.claudeCode": "Claude Code · terminal",
   "identity.connect.address": "Alamat",
-  "identity.connect.cliLead": "Untuk agen pemrograman, skrip, dan CI yang menjalankan perintah. Baris perintah tidak menyimpan daftar alat dalam konteks agen dan hanya menampilkan bantuan jika diminta.",
+  "identity.connect.cliLead":
+    "Untuk agen pemrograman, skrip, dan CI yang menjalankan perintah. Baris perintah tidak menyimpan daftar alat dalam konteks agen dan hanya menampilkan bantuan jika diminta.",
   "identity.connect.cliTitle": "Dengan baris perintah",
   "identity.connect.copyFailed": "Tidak dapat menyalin. Pilih teks dan salin secara manual.",
   "identity.connect.copied": "Disalin",
   "identity.connect.copy": "Salin",
   "identity.connect.copyOf": "Salin {what}",
   "identity.connect.fromCopy": "Login dari salinan repositori",
-  "identity.connect.deviceCode": "Buka link yang muncul di terminal, masukkan kode, lalu konfirmasikan organisasi. Perintah ini meminta akses baca. Untuk mengedit file, login lagi dengan --scope \"read write\".",
-  "identity.connect.localCli": "Tidak perlu login. Jalankan perintah di bawah di terminal yang sudah logout dari ruang kerja lain. Di PowerShell, setel $env:WORKSPACE_SERVER ke alamat ruang kerja terlebih dahulu, lalu jalankan pnpm cli skills get core.",
+  "identity.connect.deviceCode":
+    'Buka link yang muncul di terminal, masukkan kode, lalu konfirmasikan organisasi. Perintah ini meminta akses baca. Untuk mengedit file, login lagi dengan --scope "read write".',
+  "identity.connect.localCli":
+    "Tidak perlu login. Jalankan perintah di bawah di terminal yang sudah logout dari ruang kerja lain. Di PowerShell, setel $env:WORKSPACE_SERVER ke alamat ruang kerja terlebih dahulu, lalu jalankan pnpm cli skills get core.",
   "identity.connect.install": "Instal",
-  "identity.connect.installLater": "Alat baris perintah belum tersedia di registri publik. Gunakan Node.js 24.7.0 atau yang lebih baru dan pnpm di repositori dream-num/openworkspace. Jalankan pnpm install --frozen-lockfile sekali, lalu gunakan pnpm cli.",
+  "identity.connect.installLater":
+    "Alat baris perintah belum tersedia di registri publik. Gunakan Node.js 24.7.0 atau yang lebih baru dan pnpm di repositori dream-num/openworkspace. Jalankan pnpm install --frozen-lockfile sekali, lalu gunakan pnpm cli.",
   "identity.connect.lead": "Hubungkan asisten dengan MCP atau jalankan CLI dari terminal.",
-  "identity.connect.mcpLead": "Berikan alamat ini ke asisten mana pun, termasuk di aplikasi chat atau ponsel. Tidak perlu menginstal apa pun.",
+  "identity.connect.mcpLead":
+    "Berikan alamat ini ke asisten mana pun, termasuk di aplikasi chat atau ponsel. Tidak perlu menginstal apa pun.",
   "identity.connect.mcpTitle": "Dengan MCP",
-  "identity.connect.noTokens": "Ruang kerja ini tidak memiliki akun, jadi tidak ada aplikasi yang menyimpan token untuknya.",
+  "identity.connect.noTokens":
+    "Ruang kerja ini tidak memiliki akun, jadi tidak ada aplikasi yang menyimpan token untuknya.",
   "identity.connect.scopes": "Izin yang diminta",
   "identity.connect.signIn": "Login",
-  "identity.connect.signInAccounts": "Asisten membuka halaman ruang kerja ini untuk Anda login sekali dan memberikan izin yang diminta:",
-  "identity.connect.signInLocal": "Ruang kerja ini tidak memiliki akun. Asisten di komputer ini terhubung tanpa login dan alamat hanya merespons di komputer ini.",
+  "identity.connect.signInAccounts":
+    "Asisten membuka halaman ruang kerja ini untuk Anda login sekali dan memberikan izin yang diminta:",
+  "identity.connect.signInLocal":
+    "Ruang kerja ini tidak memiliki akun. Asisten di komputer ini terhubung tanpa login dan alamat hanya merespons di komputer ini.",
   "identity.connect.skills": "Keterampilan",
-  "identity.connect.skillsLead": "Ruang kerja memberikan petunjuk kepada agen sesuai versi server ini. Agen membacanya sebelum melakukan perubahan pertama.",
+  "identity.connect.skillsLead":
+    "Ruang kerja memberikan petunjuk kepada agen sesuai versi server ini. Agen membacanya sebelum melakukan perubahan pertama.",
   "identity.connect.title": "Setelan MCP / CLI",
   "identity.connect.tools": "Alat yang tercantum",
-  "identity.connect.toolAccess": "Memilih semua alat hanya mengubah daftar. Alat yang dapat digunakan asisten ditentukan oleh izin akun, akses yang Anda berikan, dan setelan organisasi.",
+  "identity.connect.toolAccess":
+    "Memilih semua alat hanya mengubah daftar. Alat yang dapat digunakan asisten ditentukan oleh izin akun, akses yang Anda berikan, dan setelan organisasi.",
   "identity.connect.toolsAll": "Semua alat",
   "identity.connect.toolsCore": "Alat inti: file, dokumen, dan spreadsheet (direkomendasikan)",
   "identity.security.title": "Login dan keamanan",
-  "identity.security.lead": "Pilih cara login ke Open Workspace. Kunci sandi paling aman. Untuk sandi, Anda dapat menambahkan langkah kedua.",
-  "identity.security.notOwn": "Akun ini tidak memiliki sandi atau kunci sandi ruang kerja. Akun menggunakan cara lain, seperti layanan login organisasi.",
+  "identity.security.lead":
+    "Pilih cara login ke Open Workspace. Kunci sandi paling aman. Untuk sandi, Anda dapat menambahkan langkah kedua.",
+  "identity.security.notOwn":
+    "Akun ini tidak memiliki sandi atau kunci sandi ruang kerja. Akun menggunakan cara lain, seperti layanan login organisasi.",
   "identity.security.boundTo": "Akun Anda terhubung ke {provider}. Organisasi Anda mungkin meminta Anda login di sana.",
   "identity.security.passkeys": "Kunci sandi",
-  "identity.security.passkeysLead": "Kunci sandi memungkinkan login dengan sidik jari, wajah, atau kunci layar. Namai setiap kunci sesuai perangkat tempatnya disimpan.",
+  "identity.security.passkeysLead":
+    "Kunci sandi memungkinkan login dengan sidik jari, wajah, atau kunci layar. Namai setiap kunci sesuai perangkat tempatnya disimpan.",
   "identity.security.passkeyName": "Nama",
   "identity.security.save": "Simpan",
   "identity.security.cancel": "Batal",
@@ -387,24 +435,29 @@ export default {
   "identity.security.twoStep": "Verifikasi 2 Langkah",
   "identity.security.twoStepOn": "Aktif sejak {date}. Sisa kode cadangan: {count}.",
   "identity.security.twoStepOff": "Nonaktif. Tambahkan kode dari aplikasi autentikator selain sandi Anda.",
-  "identity.security.twoStepNeedsPassword": "Verifikasi 2 Langkah berlaku untuk sandi. Kunci sandi tidak memerlukannya.",
+  "identity.security.twoStepNeedsPassword":
+    "Verifikasi 2 Langkah berlaku untuk sandi. Kunci sandi tidak memerlukannya.",
   "identity.security.setUp": "Siapkan",
   "identity.security.turnOn": "Aktifkan",
   "identity.security.turnOff": "Nonaktifkan",
-  "identity.security.scanLead": "Tambahkan kunci ini ke aplikasi autentikator atau buka di aplikasi, lalu masukkan kode yang ditampilkan.",
+  "identity.security.scanLead":
+    "Tambahkan kunci ini ke aplikasi autentikator atau buka di aplikasi, lalu masukkan kode yang ditampilkan.",
   "identity.security.setupKey": "Kunci penyiapan",
   "identity.security.openInApp": "Buka di aplikasi autentikator",
   "identity.security.backupCodes": "Kode cadangan",
-  "identity.security.backupCodesLead": "Simpan kode di tempat aman. Jika ponsel hilang, setiap kode dapat digunakan untuk login sekali. Kode tidak akan ditampilkan lagi.",
+  "identity.security.backupCodesLead":
+    "Simpan kode di tempat aman. Jika ponsel hilang, setiap kode dapat digunakan untuk login sekali. Kode tidak akan ditampilkan lagi.",
   "identity.sso.title": "Aplikasi web dan seluler",
   "identity.sso.heading": "Aplikasi dengan login melalui Open Workspace",
   "identity.sso.add": "Tambahkan aplikasi",
-  "identity.sso.lead": "Anggota organisasi dapat login ke alat perusahaan lainnya dengan akun Open Workspace melalui OpenID Connect. Tambahkan setiap alat di sini beserta alamat pengalihan dan data yang boleh diterimanya. Alat hanya menerima data tersebut dan hanya anggota aktif organisasi yang dapat login.",
+  "identity.sso.lead":
+    "Anggota organisasi dapat login ke alat perusahaan lainnya dengan akun Open Workspace melalui OpenID Connect. Tambahkan setiap alat di sini beserta alamat pengalihan dan data yang boleh diterimanya. Alat hanya menerima data tersebut dan hanya anggota aktif organisasi yang dapat login.",
   "identity.sso.issuer": "Penerbit yang perlu disetel di setiap alat: {issuer}",
   "identity.sso.none": "Belum ada aplikasi yang menggunakan Open Workspace untuk login.",
   "identity.sso.name": "Nama",
   "identity.sso.receives": "Informasi yang diterima",
-  "identity.sso.receivesNote": "Selain identitas pengguna, aplikasi hanya menerima data berikut dan hanya jika diminta.",
+  "identity.sso.receivesNote":
+    "Selain identitas pengguna, aplikasi hanya menerima data berikut dan hanya jika diminta.",
   "identity.sso.people": "Pengguna",
   "identity.sso.lastSignIn": "Login terakhir",
   "identity.sso.onlyWho": "Hanya identitas pengguna",
@@ -412,9 +465,11 @@ export default {
   "identity.sso.claimEmail": "Alamat email",
   "identity.sso.claimGroups": "Grup yang diikuti pengguna",
   "identity.sso.public": "Aplikasi publik",
-  "identity.sso.publicNote": "Untuk aplikasi di browser atau perangkat yang tidak dapat menyimpan rahasia dengan aman. Verifikasi hanya menggunakan PKCE.",
+  "identity.sso.publicNote":
+    "Untuk aplikasi di browser atau perangkat yang tidak dapat menyimpan rahasia dengan aman. Verifikasi hanya menggunakan PKCE.",
   "identity.sso.confidential": "Server dengan rahasia klien",
-  "identity.sso.confidentialNote": "Untuk alat yang berjalan di server dan menyimpan rahasia klien di sana. Direkomendasikan.",
+  "identity.sso.confidentialNote":
+    "Untuk alat yang berjalan di server dan menyimpan rahasia klien di sana. Direkomendasikan.",
   "identity.sso.kind": "Jenis aplikasi",
   "identity.sso.on": "Sumber daya",
   "identity.sso.off": "Nonaktif",
@@ -425,33 +480,42 @@ export default {
   "identity.sso.rotate": "Rahasia baru",
   "identity.sso.rotateOf": "Rahasia baru untuk {name}",
   "identity.sso.rotateTitle": "Buat rahasia baru untuk {name}?",
-  "identity.sso.rotateNotice": "{name} akan mendapatkan rahasia klien baru dan rahasia saat ini langsung berhenti berfungsi. Segera masukkan rahasia baru ke alat tersebut.",
+  "identity.sso.rotateNotice":
+    "{name} akan mendapatkan rahasia klien baru dan rahasia saat ini langsung berhenti berfungsi. Segera masukkan rahasia baru ke alat tersebut.",
   "identity.sso.remove": "Hapus",
   "identity.sso.removeOf": "Hapus {name}",
   "identity.sso.removeTitle": "Hapus “{name}”?",
-  "identity.sso.removeNotice": "Tidak ada yang dapat login lagi melalui {name} dan semua izin yang diberikan pengguna akan dihapus. Jika ditambahkan kembali, alat ini mendapat ID klien baru.",
+  "identity.sso.removeNotice":
+    "Tidak ada yang dapat login lagi melalui {name} dan semua izin yang diberikan pengguna akan dihapus. Jika ditambahkan kembali, alat ini mendapat ID klien baru.",
   "identity.sso.homePage": "Halaman beranda (opsional)",
   "identity.sso.redirectUris": "Alamat pengalihan setelah login, satu per baris",
   "identity.sso.logoutUris": "Alamat pengalihan setelah logout, satu per baris (opsional)",
-  "identity.sso.addressesNote": "Setiap alamat harus sama persis. Gunakan HTTPS, atau HTTP di 127.0.0.1 atau localhost untuk alat di komputer yang sama.",
+  "identity.sso.addressesNote":
+    "Setiap alamat harus sama persis. Gunakan HTTPS, atau HTTP di 127.0.0.1 atau localhost untuk alat di komputer yang sama.",
   "identity.sso.issuedTitle": "Konfigurasikan {name}",
-  "identity.sso.secretOnce": "Salin rahasia klien sekarang. Rahasia ini hanya ditampilkan sekali. Ruang kerja hanya menyimpan hash dan tidak dapat menampilkannya lagi.",
+  "identity.sso.secretOnce":
+    "Salin rahasia klien sekarang. Rahasia ini hanya ditampilkan sekali. Ruang kerja hanya menyimpan hash dan tidak dapat menampilkannya lagi.",
   "identity.sso.publicIssued": "Aplikasi ini tidak menyimpan rahasia. Berikan ID klien dan penerbit.",
   "identity.sso.issuerLabel": "Penerbit",
-  "identity.sso.howToConfigure": "Di alat, pilih OpenID Connect, masukkan penerbit, ID klien, dan rahasia, lalu minta cakupan openid, profile, email, atau groups. Alat menemukan informasi lainnya di /.well-known/openid-configuration milik penerbit.",
+  "identity.sso.howToConfigure":
+    "Di alat, pilih OpenID Connect, masukkan penerbit, ID klien, dan rahasia, lalu minta cakupan openid, profile, email, atau groups. Alat menemukan informasi lainnya di /.well-known/openid-configuration milik penerbit.",
   "identity.browsers.title": "Browser untuk file yang dilindungi",
-  "identity.browsers.lead": "File yang dilindungi hanya dapat dibuka di browser yang disetujui pemberi persetujuan. Tiap browser meminta persetujuan sekali dengan kunci keamanan atau kunci perangkat Anda dan melakukan verifikasi ulang dari waktu ke waktu.",
+  "identity.browsers.lead":
+    "File yang dilindungi hanya dapat dibuka di browser yang disetujui pemberi persetujuan. Tiap browser meminta persetujuan sekali dengan kunci keamanan atau kunci perangkat Anda dan melakukan verifikasi ulang dari waktu ke waktu.",
   "identity.browsers.askTitle": "Minta izin membuka file yang dilindungi di browser ini",
-  "identity.browsers.askLead": "{count, number} lokasi yang dilindungi meminta persetujuan browser ini. Verifikasi dengan kunci keamanan atau kunci perangkat Anda. Setelah itu, pemberi persetujuan akan menyetujui browser ini.",
+  "identity.browsers.askLead":
+    "{count, number} lokasi yang dilindungi meminta persetujuan browser ini. Verifikasi dengan kunci keamanan atau kunci perangkat Anda. Setelah itu, pemberi persetujuan akan menyetujui browser ini.",
   "identity.browsers.ask": "Minta persetujuan",
   "identity.browsers.asked": "Permintaan dikirim. Pemberi persetujuan akan menyetujui browser ini.",
-  "identity.browsers.noAuthenticator": "Browser ini tidak dapat menggunakan kunci keamanan atau kunci perangkat, sehingga tidak dapat disetujui.",
+  "identity.browsers.noAuthenticator":
+    "Browser ini tidak dapat menggunakan kunci keamanan atau kunci perangkat, sehingga tidak dapat disetujui.",
   "identity.browsers.unavailable": "Browser untuk file yang dilindungi tidak tersedia di ruang kerja ini.",
   "identity.browsers.none": "Belum ada browser Anda yang meminta izin membuka file yang dilindungi.",
   "identity.browsers.generic": "Browser",
   "identity.browsers.unknownSystem": "Sistem tidak dikenal",
   "identity.browsers.noKey": "Browser ini belum memiliki kunci.",
-  "identity.browsers.revokeNeedsAuthenticator": "Untuk mencabut akses browser, gunakan autentikator yang telah didaftarkan sebelumnya.",
+  "identity.browsers.revokeNeedsAuthenticator":
+    "Untuk mencabut akses browser, gunakan autentikator yang telah didaftarkan sebelumnya.",
   "identity.browsers.serverError": "Server ruang kerja menampilkan kesalahan (HTTP {status}).",
   "identity.browsers.failed": "Verifikasi browser tidak dapat diselesaikan. Coba lagi.",
   "identity.browsers.name": "{name} di {system}",
@@ -468,7 +532,8 @@ export default {
   "identity.browsers.revoke": "Logout",
   "identity.browsers.revokeOf": "Logout dari {name} di {system}",
   "identity.browsers.revokedNow": "Logout berhasil. Browser tersebut tidak dapat lagi membuka file yang dilindungi.",
-  "identity.browsers.howToAsk": "Untuk meminta persetujuan browser ini, buka file yang dilindungi di sini. Opsi untuk mengajukan permintaan akan muncul.",
+  "identity.browsers.howToAsk":
+    "Untuk meminta persetujuan browser ini, buka file yang dilindungi di sini. Opsi untuk mengajukan permintaan akan muncul.",
   "identity.platformLink.title": "Tautkan akun chat Anda",
   "identity.platformLink.review": "Tinjau akun yang akan ditautkan",
   "identity.platformLink.speaker": "Akun chat",
@@ -481,8 +546,10 @@ export default {
   "identity.platformLink.declined": "Akses ditolak. Anda dapat menutup halaman ini.",
   "identity.platformLink.loading": "Memeriksa link…",
   "identity.platformLink.done": "Akun chat Anda sudah ditautkan. Anda dapat kembali ke percakapan.",
-  "identity.platformLink.unavailable": "Link ini sudah digunakan, kedaluwarsa, atau tidak tersedia di organisasi ini. Sebut aplikasi lagi untuk mendapatkan link baru.",
-  "identity.platformLink.changed": "Akun atau akses yang diminta berubah. Muat ulang halaman ini untuk meninjaunya kembali.",
+  "identity.platformLink.unavailable":
+    "Link ini sudah digunakan, kedaluwarsa, atau tidak tersedia di organisasi ini. Sebut aplikasi lagi untuk mendapatkan link baru.",
+  "identity.platformLink.changed":
+    "Akun atau akses yang diminta berubah. Muat ulang halaman ini untuk meninjaunya kembali.",
   "identity.platformLink.failed": "Ruang kerja tidak dapat memeriksa link. Muat ulang halaman ini untuk mencoba lagi.",
   "identity.platformTask.title": "Tugas",
   "identity.platformTask.namedTitle": "Tugas bersama {name}",
@@ -511,7 +578,8 @@ export default {
   "identity.platformTask.actionFailed": "Tidak dapat memperbarui tugas. Periksa statusnya dan coba lagi.",
   "identity.platformTask.input": "Konten yang akan digunakan",
   "identity.platformTask.answer": "Jawaban agen Anda",
-  "identity.platformTask.private": "Agen Anda menjawab secara pribadi di sini. Peserta percakapan lain hanya akan melihat jawaban ini jika Anda mempostingnya.",
+  "identity.platformTask.private":
+    "Agen Anda menjawab secara pribadi di sini. Peserta percakapan lain hanya akan melihat jawaban ini jika Anda mempostingnya.",
   "identity.platformTask.post": "Posting ke percakapan",
   "identity.platformTask.posted": "Jawaban Anda sedang diposting ke percakapan.",
   "identity.request.heading": "Permintaan",
@@ -539,10 +607,12 @@ export default {
   "identity.request.title.exception": "{who} meminta pengecualian aturan",
   "identity.request.title.grant": "{who} meminta izin",
   "identity.request.title.plan": "{who} meminta Anda menyetujui rencana",
-  "identity.request.title.access": "{who} meminta izin untuk {access, select, edit {mengedit} comment {mengomentari} other {membuka}} {named, select, yes {{name}} other {file}}",
+  "identity.request.title.access":
+    "{who} meminta izin untuk {access, select, edit {mengedit} comment {mengomentari} other {membuka}} {named, select, yes {{name}} other {file}}",
   "identity.request.message": "Pesan pemohon",
   "identity.request.reply.body": "Balasan yang akan dikirim",
-  "identity.request.reply.revise": "Buka chat pribadi dengan asisten untuk mempersingkat balasan ini dan meminta persetujuan lagi.",
+  "identity.request.reply.revise":
+    "Buka chat pribadi dengan asisten untuk mempersingkat balasan ini dan meminta persetujuan lagi.",
   "identity.request.openFile": "Buka file",
   "identity.request.fact.for": "Atas nama",
   "identity.request.fact.resource": "Sumber daya",
@@ -556,18 +626,25 @@ export default {
   "identity.request.mail.preview": "Pratinjau email",
   "identity.request.mail.noSubject": "(Tanpa subjek)",
   "identity.request.meeting.highlights": "Poin utama rapat yang akan dikirim",
-  "identity.request.meeting.unavailable": "Teks yang disetujui tidak tersedia. Buka kembali notulen untuk meminta peninjauan versi terbaru.",
+  "identity.request.meeting.unavailable":
+    "Teks yang disetujui tidak tersedia. Buka kembali notulen untuk meminta peninjauan versi terbaru.",
   "identity.request.mail.body": "Isi email",
   "identity.request.mail.empty": "(Pesan kosong)",
-  "identity.request.mail.unavailable": "Isi lengkap email tidak tersedia. Muat ulang permintaan ini. Jika pratinjau masih tidak muncul, minta pengirim untuk mengajukan ulang permintaan.",
-  "identity.request.decider.taskOwner": "Penanggung jawab tugas yang ditunjuk atau administrator organisasi saat ini jika posisi tersebut kosong",
+  "identity.request.mail.unavailable":
+    "Isi lengkap email tidak tersedia. Muat ulang permintaan ini. Jika pratinjau masih tidak muncul, minta pengirim untuk mengajukan ulang permintaan.",
+  "identity.request.decider.taskOwner":
+    "Penanggung jawab tugas yang ditunjuk atau administrator organisasi saat ini jika posisi tersebut kosong",
   "identity.request.fact.guests": "Tamu",
-  "identity.request.calendar.title": "{who} ingin {action, select, create {menjadwalkan} update {mengubah} other {membatalkan}} acara",
-  "identity.request.calendar.approve": "Setujui {action, select, create {penjadwalan} update {perubahan} other {pembatalan}}",
-  "identity.request.calendar.effect": "Setelah disetujui, {action, select, create {acara ini akan ditambahkan ke kalender.} update {perubahan yang ditampilkan akan diterapkan pada acara ini.} other {acara ini akan dibatalkan.}} Setiap perubahan pada permintaan memerlukan persetujuan baru.",
+  "identity.request.calendar.title":
+    "{who} ingin {action, select, create {menjadwalkan} update {mengubah} other {membatalkan}} acara",
+  "identity.request.calendar.approve":
+    "Setujui {action, select, create {penjadwalan} update {perubahan} other {pembatalan}}",
+  "identity.request.calendar.effect":
+    "Setelah disetujui, {action, select, create {acara ini akan ditambahkan ke kalender.} update {perubahan yang ditampilkan akan diterapkan pada acara ini.} other {acara ini akan dibatalkan.}} Setiap perubahan pada permintaan memerlukan persetujuan baru.",
   "identity.request.calendar.untitled": "Acara tanpa judul",
   "identity.request.calendar.scope": "Berlaku untuk",
-  "identity.request.calendar.scopeValue": "{scope, select, this {Hanya acara kali ini} following {Acara kali ini dan berikutnya} other {Semua pengulangan acara}}",
+  "identity.request.calendar.scopeValue":
+    "{scope, select, this {Hanya acara kali ini} following {Acara kali ini dan berikutnya} other {Semua pengulangan acara}}",
   "identity.request.fact.review": "Alasan persetujuan diperlukan",
   "identity.request.organizationReview": "Tugas organisasi ini memerlukan keputusan dari peninjau yang ditunjuk.",
   "identity.request.calendar.name": "Kalender",
@@ -591,10 +668,12 @@ export default {
   "identity.request.file.version": "Versi",
   "identity.request.file.due": "Batas waktu peninjauan",
   "identity.request.file.approve": "Setujui versi",
-  "identity.request.file.effect": "Keputusan Anda berlaku untuk versi ini. File akan dikunci setelah semua persetujuan yang diperlukan diterima.",
+  "identity.request.file.effect":
+    "Keputusan Anda berlaku untuk versi ini. File akan dikunci setelah semua persetujuan yang diperlukan diterima.",
   "identity.request.fact.targetVersion": "Versi yang akan diubah",
   "identity.request.fact.rule": "Aturan",
-  "identity.request.fact.ruleLevel": "{rule}, {level, select, deployment {diatur di tingkat penerapan} organization {diatur oleh organisasi} group {diatur oleh grup} person {diatur oleh Anda} other {bawaan}}",
+  "identity.request.fact.ruleLevel":
+    "{rule}, {level, select, deployment {diatur di tingkat penerapan} organization {diatur oleh organisasi} group {diatur oleh grup} person {diatur oleh Anda} other {bawaan}}",
   "identity.request.fact.deciders": "Pengambil keputusan",
   "identity.request.fact.until": "Menunggu hingga",
   "identity.request.fact.decidedBy": "Diputuskan oleh",
@@ -610,12 +689,16 @@ export default {
   "identity.request.state.approved": "Disetujui",
   "identity.request.state.lapsed": "Permintaan kedaluwarsa karena tidak ada yang mengambil keputusan tepat waktu.",
   "identity.request.state.cancelled": "Ditarik kembali",
-  "identity.request.effect.confirmation": "Persetujuan hanya mengizinkan tindakan ini dijalankan sekali. Jika ada perubahan, persetujuan akan diminta lagi.",
-  "identity.request.effect.mail": "Setelah disetujui, email di atas akan dikirim satu kali. Perubahan isi atau penerima memerlukan persetujuan baru.",
-  "identity.request.effect.exception": "Persetujuan mengizinkan tindakan ini dijalankan sekali sebagai pengecualian dari aturan.",
+  "identity.request.effect.confirmation":
+    "Persetujuan hanya mengizinkan tindakan ini dijalankan sekali. Jika ada perubahan, persetujuan akan diminta lagi.",
+  "identity.request.effect.mail":
+    "Setelah disetujui, email di atas akan dikirim satu kali. Perubahan isi atau penerima memerlukan persetujuan baru.",
+  "identity.request.effect.exception":
+    "Persetujuan mengizinkan tindakan ini dijalankan sekali sebagai pengecualian dari aturan.",
   "identity.request.effect.grant": "Persetujuan akan memberikan izin yang diminta.",
   "identity.request.effect.access": "Setelah disetujui, file akan dibagikan kepada mereka dengan tingkat akses ini.",
-  "identity.request.effect.plan": "Persetujuan mengizinkan setiap tindakan dijalankan satu kali sesuai urutan ini atas nama Anda. Tindakan lain akan meminta persetujuan lagi.",
+  "identity.request.effect.plan":
+    "Persetujuan mengizinkan setiap tindakan dijalankan satu kali sesuai urutan ini atas nama Anda. Tindakan lain akan meminta persetujuan lagi.",
   "identity.request.plan.acts": "Tindakan yang akan dilakukan",
   "identity.request.plan.why": "Alasan: {why}",
   "identity.request.plan.on": "Pada {type} {id}",
@@ -627,10 +710,13 @@ export default {
   "identity.request.approve.mail": "Setujui pengiriman ke {count, plural, =1 {{recipient}} other {# penerima}}",
   "identity.request.approve.once.to": "Izinkan pengiriman ke {recipients} sekali ini",
   "identity.request.approve.plan": "Izinkan {count, number} tindakan ini",
-  "identity.request.approve.access": "Izinkan {who} {access, select, edit {mengedit} comment {mengomentari} other {membuka}} file",
+  "identity.request.approve.access":
+    "Izinkan {who} {access, select, edit {mengedit} comment {mengomentari} other {membuka}} file",
   "identity.agents.title": "Izin dan persetujuan",
-  "identity.agents.lead": "Pilih tindakan yang dapat dilakukan asisten dan aplikasi terhubung atas nama Anda serta kapan harus meminta persetujuan.",
-  "identity.agents.noAccounts": "Ruang kerja ini tidak memiliki akun. Semua program di komputer ini bertindak atas nama Anda tanpa login, jadi hanya agen Anda sendiri yang dapat dikenali di sini.",
+  "identity.agents.lead":
+    "Pilih tindakan yang dapat dilakukan asisten dan aplikasi terhubung atas nama Anda serta kapan harus meminta persetujuan.",
+  "identity.agents.noAccounts":
+    "Ruang kerja ini tidak memiliki akun. Semua program di komputer ini bertindak atas nama Anda tanpa login, jadi hanya agen Anda sendiri yang dapat dikenali di sini.",
   "identity.agents.loading": "Memuat…",
   "identity.agents.tab.activity": "Log aktivitas",
   "identity.agents.none": "Belum ada agen atau aplikasi yang bertindak atas nama Anda.",
@@ -642,17 +728,20 @@ export default {
   "identity.agents.state.active": "Aktif",
   "identity.agents.state.paused": "Dijeda",
   "identity.agents.state.suspended": "Ditangguhkan",
-  "identity.agents.pausedSince": "Chat dan tugas latar belakang dijeda sejak {date}. Anda masih dapat meninjau tindakan sebelumnya di log aktivitas.",
+  "identity.agents.pausedSince":
+    "Chat dan tugas latar belakang dijeda sejak {date}. Anda masih dapat meninjau tindakan sebelumnya di log aktivitas.",
   "identity.agents.suspended": "Ditangguhkan selama Anda bukan anggota aktif organisasi ini.",
   "identity.agents.insideMay": "Agen Anda menggunakan hak akses Anda sesuai aturan di bawah ini.",
-  "identity.agents.pauseEffect": "Menjeda {agent} akan menonaktifkan chat dan tugas latar belakang serta mengakhiri penugasan aktif.",
+  "identity.agents.pauseEffect":
+    "Menjeda {agent} akan menonaktifkan chat dan tugas latar belakang serta mengakhiri penugasan aktif.",
   "identity.agents.pauseOf": "Jeda {agent}",
   "identity.agents.resumeOf": "Lanjutkan {agent}",
   "identity.agents.elsewhere": "Beralihlah ke {organization} untuk mengubah pengaturan ini.",
   "identity.agents.granted": "Terhubung sejak {date}",
   "identity.agents.lastUsed": "Terakhir digunakan {date}",
   "identity.agents.neverUsed": "Belum digunakan",
-  "identity.agents.signInOnly": "Aplikasi mengenali Anda saat login. Aplikasi tidak dapat melakukan tindakan apa pun di ruang kerja.",
+  "identity.agents.signInOnly":
+    "Aplikasi mengenali Anda saat login. Aplikasi tidak dapat melakukan tindakan apa pun di ruang kerja.",
   "identity.agents.itemsOf": "Tindakan yang diizinkan untuk {agent}",
   "identity.agents.noItems": "Saat ini tidak ada tindakan yang diizinkan. Semua izin telah berakhir atau dicabut.",
   "identity.agents.everything": "Semua tindakan baca dan tulis yang diizinkan untuk akun Anda",
@@ -665,13 +754,17 @@ export default {
   "identity.agents.ends": "Berakhir pada {date}",
   "identity.agents.untilRevoked": "Hingga Anda mencabutnya",
   "identity.agents.appointments": "Penugasan",
-  "identity.agents.appointmentsLead": "Lihat tindakan agen atas nama Anda di rapat atau ruang tertentu yang tidak perlu izin, yang harus meminta izin terlebih dahulu, dan yang tidak pernah dilakukan. Pencabutan penugasan berlaku mulai tindakan berikutnya.",
+  "identity.agents.appointmentsLead":
+    "Lihat tindakan agen atas nama Anda di rapat atau ruang tertentu yang tidak perlu izin, yang harus meminta izin terlebih dahulu, dan yang tidak pernah dilakukan. Pencabutan penugasan berlaku mulai tindakan berikutnya.",
   "identity.agents.appointmentsEnded": "{count, number} penugasan berakhir",
-  "identity.agents.appointment.title": "{role, select, host {Memimpin} attendee {Mewakili Anda di} spaceAgent {Mengelola} other {Bertindak di}} {place}",
+  "identity.agents.appointment.title":
+    "{role, select, host {Memimpin} attendee {Mewakili Anda di} spaceAgent {Mengelola} other {Bertindak di}} {place}",
   "identity.agents.appointment.place.rtc.call": "rapat",
   "identity.agents.appointment.place.chat.conversation": "ruang chat",
-  "identity.agents.appointment.source": "Ditugaskan {source, select, consent {oleh Anda} administrator {oleh administrator} other {berdasarkan aturan}}",
-  "identity.agents.appointment.ended": "Berakhir pada {date}: {reason, select, stopped {penugasan dicabut} expired {waktu habis} place_ended {rapat atau ruang berakhir} appointer_left {pemberi tugas tidak lagi berwenang} agent_paused {agen Anda dijeda} removed {agen Anda dihapus} replaced {digantikan penugasan lain} other {penugasan berakhir}}",
+  "identity.agents.appointment.source":
+    "Ditugaskan {source, select, consent {oleh Anda} administrator {oleh administrator} other {berdasarkan aturan}}",
+  "identity.agents.appointment.ended":
+    "Berakhir pada {date}: {reason, select, stopped {penugasan dicabut} expired {waktu habis} place_ended {rapat atau ruang berakhir} appointer_left {pemberi tugas tidak lagi berwenang} agent_paused {agen Anda dijeda} removed {agen Anda dihapus} replaced {digantikan penugasan lain} other {penugasan berakhir}}",
   "identity.agents.appointment.free": "Tanpa bertanya: {acts}",
   "identity.agents.appointment.ask": "Bertanya dahulu: {acts}",
   "identity.agents.appointment.never": "Tidak pernah: {acts}",
@@ -683,7 +776,8 @@ export default {
   "identity.agents.narrow": "Batasi",
   "identity.agents.narrowOf": "Batasi untuk {agent} di {organization}: {what}",
   "identity.agents.narrowTitle": "Batasi izin ini",
-  "identity.agents.narrowLead": "Anda hanya dapat mempersempit cakupannya. Untuk memperluasnya, aplikasi akan kembali meminta izin Anda.",
+  "identity.agents.narrowLead":
+    "Anda hanya dapat mempersempit cakupannya. Untuk memperluasnya, aplikasi akan kembali meminta izin Anda.",
   "identity.agents.narrowActs": "Pertahankan tindakan ini",
   "identity.agents.narrowEnd": "Tanggal berakhir",
   "identity.agents.narrowConfirm": "Minta izin saya sebelum setiap penggunaan",
@@ -694,7 +788,8 @@ export default {
   "identity.agents.expired": "Berakhir pada {date}",
   "identity.agents.disconnect": "Putuskan koneksi",
   "identity.agents.trustedUntil": "Dipercaya hingga {time}",
-  "identity.agents.trustedLead": "Anda memercayai terminal yang digunakan untuk login. Hingga saat itu, tindakan yang biasanya memerlukan konfirmasi, seperti menghapus permanen atau mengirim ke luar ruang kerja, akan berjalan tanpa bertanya. Tindakan terlarang tetap dilarang.",
+  "identity.agents.trustedLead":
+    "Anda memercayai terminal yang digunakan untuk login. Hingga saat itu, tindakan yang biasanya memerlukan konfirmasi, seperti menghapus permanen atau mengirim ke luar ruang kerja, akan berjalan tanpa bertanya. Tindakan terlarang tetap dilarang.",
   "identity.agents.stopTrusting": "Berhenti memercayai",
   "identity.agents.stopTrustingOf": "Berhenti memercayai terminal {agent} di {organization}",
   "identity.agents.step.trusted": "Dijalankan tanpa bertanya karena Anda memercayai terminal asalnya.",
@@ -703,7 +798,8 @@ export default {
   "identity.agents.filterRules": "Filter aturan",
   "identity.agents.noRules": "Tidak ada aturan yang cocok dengan pencarian Anda.",
   "identity.agents.rules": "Aturan untuk agen Anda",
-  "identity.agents.rulesLead": "Aturan ini berlaku untuk semua agen dan aplikasi yang bertindak atas nama Anda di {organization}. Aturan paling ketat diutamakan.",
+  "identity.agents.rulesLead":
+    "Aturan ini berlaku untuk semua agen dan aplikasi yang bertindak atas nama Anda di {organization}. Aturan paling ketat diutamakan.",
   "identity.agents.effect.none": "Membaca",
   "identity.agents.effect.write": "Perubahan di ruang kerja",
   "identity.agents.effect.external": "Tindakan yang berdampak di luar ruang kerja",
@@ -773,10 +869,12 @@ export default {
   "identity.agents.step.recipients": "Kepada {names}",
   "identity.agents.step.outside": "Melalui koneksi {connection}",
   "identity.agents.step.revision": "Versi {revision}",
-  "identity.agents.step.attempts": "Tercatat {count} kali karena tindakan yang sama dicoba ulang, bukan {count} tindakan berbeda.",
+  "identity.agents.step.attempts":
+    "Tercatat {count} kali karena tindakan yang sama dicoba ulang, bukan {count} tindakan berbeda.",
   "identity.agents.step.queued": "Dijalankan sebagai tugas {task}",
   "identity.agents.step.queuedState": "Dijalankan sebagai tugas {task}. Status saat ini: {state}",
-  "identity.agents.step.request": "Menunggu keputusan atas permintaan {request}. Jawab di halaman peninjauan permintaan.",
+  "identity.agents.step.request":
+    "Menunggu keputusan atas permintaan {request}. Jawab di halaman peninjauan permintaan.",
   "identity.agents.step.rule": "Aturan {rule}, {level}",
   "identity.agents.step.why.sign_in": "Agen belum login.",
   "identity.agents.step.why.approve_yourself": "Anda belum mengizinkan tindakan ini.",
@@ -800,11 +898,14 @@ export default {
   "identity.agents.scopes": "Cakupan yang diizinkan token: {scopes}",
   "identity.agents.step.sources": "Agen membaca {count, number} sumber untuk mengambil keputusan.",
   "identity.agents.unnamed": "sumber daya yang tidak dapat Anda lihat di sini",
-  "identity.agents.activityIn": "Tindakan agen atas nama Anda di {organization}. Untuk melihat aktivitas di organisasi lain, beralih organisasi dari menu akun.",
+  "identity.agents.activityIn":
+    "Tindakan agen atas nama Anda di {organization}. Untuk melihat aktivitas di organisasi lain, beralih organisasi dari menu akun.",
   "identity.agents.step.resource": "Sumber daya",
-  "identity.platformSetup.lead": "Hubungkan layanan chat yang digunakan perusahaan Anda. Webhook memposting ke satu percakapan. Aplikasi yang diinstal di akun perusahaan dapat memposting ke beberapa percakapan dan menerima sebutan.",
+  "identity.platformSetup.lead":
+    "Hubungkan layanan chat yang digunakan perusahaan Anda. Webhook memposting ke satu percakapan. Aplikasi yang diinstal di akun perusahaan dapat memposting ke beberapa percakapan dan menerima sebutan.",
   "identity.platformTarget.title": "Tujuan",
-  "identity.platformTarget.lead": "Percakapan di platform chat yang dapat dikirimi pesan oleh anggota. Mereka hanya melihat nama, tanpa alamat atau ID.",
+  "identity.platformTarget.lead":
+    "Percakapan di platform chat yang dapat dikirimi pesan oleh anggota. Mereka hanya melihat nama, tanpa alamat atau ID.",
   "identity.platformTarget.addWebhook": "Tambahkan webhook",
   "identity.platformTarget.addConversation": "Tambahkan percakapan dari aplikasi",
   "identity.platformTarget.empty": "Organisasi Anda belum memiliki tujuan chat.",
@@ -822,22 +923,29 @@ export default {
   "identity.platformTarget.notTested": "Belum diuji",
   "identity.platformTarget.sentAt": "Dikirim pukul {time}",
   "identity.platformTarget.failedAt": "Tidak terkirim pukul {time}: {reason}",
-  "identity.platformTarget.why.not_in_conversation": "Aplikasi belum ada di percakapan. Tambahkan aplikasi, lalu coba lagi.",
+  "identity.platformTarget.why.not_in_conversation":
+    "Aplikasi belum ada di percakapan. Tambahkan aplikasi, lalu coba lagi.",
   "identity.platformTarget.why.may_not_post": "Platform tidak mengizinkan aplikasi memposting di percakapan tersebut.",
   "identity.platformTarget.why.removed": "Webhook atau percakapan telah dihapus dari platform.",
   "identity.platformTarget.why.credentials_refused": "Platform menolak kredensial.",
-  "identity.platformTarget.why.rate_limited": "Platform membatasi frekuensi pengiriman. Tunggu sebentar, lalu coba lagi.",
+  "identity.platformTarget.why.rate_limited":
+    "Platform membatasi frekuensi pengiriman. Tunggu sebentar, lalu coba lagi.",
   "identity.platformTarget.why.connection_off": "Aplikasi yang diinstal dinonaktifkan atau belum siap.",
   "identity.platformTarget.why.unreachable": "Platform tidak dapat dijangkau.",
   "identity.platformTarget.audience.rulesNamed": "Aturan buatan anggota {groups}",
-  "identity.platformTarget.audience.ruleGroups": "Anggota grup yang dipilih dapat membuat aturan untuk tujuan ini. Jika tidak ada grup yang dipilih, semua anggota dapat membuatnya.",
-  "identity.platformTarget.why.missing_permission": "Aplikasi kekurangan izin. Perbarui cakupan izin di platform dan instal ulang aplikasi.",
+  "identity.platformTarget.audience.ruleGroups":
+    "Anggota grup yang dipilih dapat membuat aturan untuk tujuan ini. Jika tidak ada grup yang dipilih, semua anggota dapat membuatnya.",
+  "identity.platformTarget.why.missing_permission":
+    "Aplikasi kekurangan izin. Perbarui cakupan izin di platform dan instal ulang aplikasi.",
   "identity.platformTarget.why.not_allowed": "Pengirim tidak lagi boleh mengirim pesan ke tujuan ini.",
-  "identity.platformTarget.why.unknown": "Pengiriman tidak dapat dikonfirmasi. Periksa percakapan asal sebelum melanjutkan.",
+  "identity.platformTarget.why.unknown":
+    "Pengiriman tidak dapat dikonfirmasi. Periksa percakapan asal sebelum melanjutkan.",
   "identity.platformTarget.secret.signingSecret": "Rahasia penandatanganan",
-  "identity.platformTarget.webhookLead": "Tempel alamat webhook masuk dari platform dan beri nama percakapan tujuan. Webhook hanya dapat mengirim pesan.",
+  "identity.platformTarget.webhookLead":
+    "Tempel alamat webhook masuk dari platform dan beri nama percakapan tujuan. Webhook hanya dapat mengirim pesan.",
   "identity.platformTarget.address": "Alamat webhook",
-  "identity.platformTarget.addressNote": "Disimpan secara rahasia dan tidak akan ditampilkan lagi kepada siapa pun, termasuk Anda.",
+  "identity.platformTarget.addressNote":
+    "Disimpan secara rahasia dan tidak akan ditampilkan lagi kepada siapa pun, termasuk Anda.",
   "identity.platformTarget.secretRequired": "{name}",
   "identity.platformTarget.secretOptional": "{name} (jika webhook memverifikasi tanda tangan)",
   "identity.platformTarget.conversationName": "Nama percakapan",
@@ -855,28 +963,39 @@ export default {
   "identity.platformTarget.addNamed": "Tambahkan {name}",
   "identity.platformTarget.test": "Uji",
   "identity.platformTarget.sendTest": "Kirim pesan uji",
-  "identity.platformTarget.scopeNote.googlechat": "Google memerlukan izin pengelolaan ruang untuk menunjukkan apakah ruang bersifat pribadi. OWS hanya menggunakan kredensial ini untuk membaca.",
+  "identity.platformTarget.scopeNote.googlechat":
+    "Google memerlukan izin pengelolaan ruang untuk menunjukkan apakah ruang bersifat pribadi. OWS hanya menggunakan kredensial ini untuk membaca.",
   "identity.platformTarget.privateText": "Terima teks dari ruang pribadi",
   "identity.platformTarget.requiresPairing": "Perlu memasangkan ruang",
-  "identity.platformTarget.sourceWhy.not_allowed": "Pilih ruang milik organisasi yang dikonfigurasi, khusus undangan dan tanpa akses bagi pengguna eksternal.",
-  "identity.platformTarget.sourceWhy.unknown": "Penyedia tidak dapat mengonfirmasi akses. Periksa instalasi ini dan coba lagi.",
+  "identity.platformTarget.sourceWhy.not_allowed":
+    "Pilih ruang milik organisasi yang dikonfigurasi, khusus undangan dan tanpa akses bagi pengguna eksternal.",
+  "identity.platformTarget.sourceWhy.unknown":
+    "Penyedia tidak dapat mengonfirmasi akses. Periksa instalasi ini dan coba lagi.",
   "identity.platformTarget.sourceTitle": "Sumber peristiwa ruang pribadi",
   "identity.platformTarget.writeTitle": "Pengiriman ke kanal pribadi ini",
-  "identity.platformTarget.write.off": "Penerimaan dapat berjalan sendiri. Aktifkan pengiriman bot di kanal ini agar pengelola ruang dapat membuat aturan teks dua arah.",
-  "identity.platformTarget.write.waiting": "Di {platform}, buat postingan utama baru di kanal pribadi ini. Sebut bot yang diinstal, lalu tempel perintah ini. Perintah kedaluwarsa dalam 15 menit.",
-  "identity.platformTarget.write.received": "Aktivitas bot diterima. Cocokkan dengan postingan asli di kanal, lalu kirim satu pesan uji untuk mengaktifkan rute ini.",
-  "identity.platformTarget.write.checking": "Pengiriman uji telah dicoba. Periksa kembali tanda terimanya. OWS tidak mengirim salinan tambahan selama hasilnya belum diketahui.",
-  "identity.platformTarget.write.ready": "Postingan uji bot di kanal pribadi ini telah diverifikasi. Kini pengelola ruang OWS dapat mengaktifkan teks dua arah saat membuat aturan.",
+  "identity.platformTarget.write.off":
+    "Penerimaan dapat berjalan sendiri. Aktifkan pengiriman bot di kanal ini agar pengelola ruang dapat membuat aturan teks dua arah.",
+  "identity.platformTarget.write.waiting":
+    "Di {platform}, buat postingan utama baru di kanal pribadi ini. Sebut bot yang diinstal, lalu tempel perintah ini. Perintah kedaluwarsa dalam 15 menit.",
+  "identity.platformTarget.write.received":
+    "Aktivitas bot diterima. Cocokkan dengan postingan asli di kanal, lalu kirim satu pesan uji untuk mengaktifkan rute ini.",
+  "identity.platformTarget.write.checking":
+    "Pengiriman uji telah dicoba. Periksa kembali tanda terimanya. OWS tidak mengirim salinan tambahan selama hasilnya belum diketahui.",
+  "identity.platformTarget.write.ready":
+    "Postingan uji bot di kanal pribadi ini telah diverifikasi. Kini pengelola ruang OWS dapat mengaktifkan teks dua arah saat membuat aturan.",
   "identity.platformTarget.write.expired": "Perintah penyiapan kedaluwarsa. Mulai pemeriksaan baru.",
   "identity.platformTarget.writeBegin": "Siapkan pengiriman bot",
   "identity.platformTarget.writeCheck": "Kirim uji dan aktifkan",
   "identity.platformTarget.writeRefresh": "Periksa tanda terima",
   "identity.platformTarget.writeDisable": "Nonaktifkan pengiriman bot",
   "identity.platformTarget.writeUpdate": "Periksa aktivitas bot",
-  "identity.platformTarget.writeError": "Tidak dapat memverifikasi kanal pribadi, keanggotaan perusahaan, dan pesan asli bot. Periksa instalasi dan izin, lalu coba lagi.",
+  "identity.platformTarget.writeError":
+    "Tidak dapat memverifikasi kanal pribadi, keanggotaan perusahaan, dan pesan asli bot. Periksa instalasi dan izin, lalu coba lagi.",
   "identity.platformTarget.sourceCheck": "Periksa akses baca",
-  "identity.platformTarget.sourceScopes": "Administrator platform harus menyetujui izin ini dan menambahkan aplikasi ke ruang pribadi ini.",
-  "identity.platformTarget.sourceReady": "Aplikasi dapat membaca ruang pribadi ini beserta peristiwanya. Pengelola dapat memasangkannya dengan ruang OWS.",
+  "identity.platformTarget.sourceScopes":
+    "Administrator platform harus menyetujui izin ini dan menambahkan aplikasi ke ruang pribadi ini.",
+  "identity.platformTarget.sourceReady":
+    "Aplikasi dapat membaca ruang pribadi ini beserta peristiwanya. Pengelola dapat memasangkannya dengan ruang OWS.",
   "identity.platformTarget.testNote": "Mengirim pesan singkat yang dapat dikenali peserta percakapan.",
   "identity.platformTarget.sent": "Pesan uji terkirim.",
   "identity.platformTarget.notSent": "Tidak terkirim: {reason}",
@@ -896,10 +1015,13 @@ export default {
   "identity.platformTarget.setHidden": "Sudah diatur, tidak akan ditampilkan lagi",
   "identity.platformTarget.replace": "Ganti",
   "identity.platformTarget.saveAudience": "Simpan",
-  "identity.platformTarget.removeNote": "Tidak ada lagi yang dapat mengirim pesan ke percakapan ini dari ruang kerja. Alamat dan rahasia webhook akan dihapus.",
+  "identity.platformTarget.removeNote":
+    "Tidak ada lagi yang dapat mengirim pesan ke percakapan ini dari ruang kerja. Alamat dan rahasia webhook akan dihapus.",
   "identity.platformTarget.missing": "Tujuan ini tidak tersedia.",
-  "identity.platformTarget.error.invalid": "Periksa masukan Anda. Gunakan alamat webhook milik platform tersebut dan link ke percakapan yang dapat diakses aplikasi.",
-  "identity.platformTarget.error.conflict": "Tujuan lain memakai nama ini atau mengarah ke percakapan yang sama. Beri nama yang membedakannya.",
+  "identity.platformTarget.error.invalid":
+    "Periksa masukan Anda. Gunakan alamat webhook milik platform tersebut dan link ke percakapan yang dapat diakses aplikasi.",
+  "identity.platformTarget.error.conflict":
+    "Tujuan lain memakai nama ini atau mengarah ke percakapan yang sama. Beri nama yang membedakannya.",
   "identity.platformTarget.error.unsupported": "Aplikasi platform ini tidak mendukung fitur tersebut.",
   "identity.platformTarget.error.unavailable": "Platform tidak merespons. Coba lagi.",
   "identity.platformTarget.error.missing": "Instalasi atau tujuan tidak ada lagi. Muat ulang halaman.",
@@ -913,23 +1035,29 @@ export default {
   "identity.sessions.hours": "{count, number} jam",
   "identity.sessions.days": "{count, number} hari",
   "identity.sessions.web.title": "Kontrol sesi ruang kerja",
-  "identity.sessions.web.lead": "Durasi login ruang kerja di browser sebelum pengguna harus login lagi. Di setiap perangkat, sesi yang melewati batas akan diakhiri pada permintaan berikutnya.",
+  "identity.sessions.web.lead":
+    "Durasi login ruang kerja di browser sebelum pengguna harus login lagi. Di setiap perangkat, sesi yang melewati batas akan diakhiri pada permintaan berikutnya.",
   "identity.sessions.web.label": "Durasi sesi web",
   "identity.sessions.apps.title": "Aplikasi dan program terhubung",
-  "identity.sessions.apps.lead": "Durasi sebelum pengguna harus login lagi ke aplikasi, asisten, atau baris perintah yang terhubung. Setelah itu token ditolak dan aplikasi meminta login ulang. Izin yang diberikan tetap berlaku. Akun layanan memakai kredensial sendiri dan tidak terpengaruh.",
+  "identity.sessions.apps.lead":
+    "Durasi sebelum pengguna harus login lagi ke aplikasi, asisten, atau baris perintah yang terhubung. Setelah itu token ditolak dan aplikasi meminta login ulang. Izin yang diberikan tetap berlaku. Akun layanan memakai kredensial sendiri dan tidak terpengaruh.",
   "identity.sessions.apps.scope": "Berlaku untuk",
   "identity.sessions.apps.scope.administration": "Aplikasi dengan hak administrator",
   "identity.sessions.apps.scope.all": "Semua aplikasi terhubung",
-  "identity.sessions.apps.scopeNote": "Aplikasi lain mengikuti durasi sesi web. Terminal tepercaya memakai batas waktu kepercayaannya sendiri kecuali jika memiliki hak administrator.",
+  "identity.sessions.apps.scopeNote":
+    "Aplikasi lain mengikuti durasi sesi web. Terminal tepercaya memakai batas waktu kepercayaannya sendiri kecuali jika memiliki hak administrator.",
   "identity.sessions.apps.label": "Login ulang setiap",
   "identity.sessions.apps.exempt": "Kecualikan aplikasi tepercaya",
-  "identity.sessions.apps.exemptNote": "Aplikasi yang ditandai tepercaya di Kontrol akses aplikasi tetap berjalan hingga izinnya berakhir.",
+  "identity.sessions.apps.exemptNote":
+    "Aplikasi yang ditandai tepercaya di Kontrol akses aplikasi tetap berjalan hingga izinnya berakhir.",
   "identity.sessions.members.title": "Perangkat yang login",
-  "identity.sessions.members.lead": "Lihat tempat anggota login ke organisasi ini. Keluarkan dari satu browser atau semua browser dan aplikasi yang dihubungkan anggota di organisasi ini. Sesi di organisasi lain tidak ditampilkan atau diubah. Anggota dapat langsung login lagi. Untuk mencegahnya, tangguhkan atau hapus anggota di Pengguna.",
+  "identity.sessions.members.lead":
+    "Lihat tempat anggota login ke organisasi ini. Keluarkan dari satu browser atau semua browser dan aplikasi yang dihubungkan anggota di organisasi ini. Sesi di organisasi lain tidak ditampilkan atau diubah. Anggota dapat langsung login lagi. Untuk mencegahnya, tangguhkan atau hapus anggota di Pengguna.",
   "identity.sessions.members.member": "Anggota",
   "identity.sessions.members.choose": "Pilih anggota",
   "identity.sessions.members.none": "{name} tidak sedang login ke organisasi ini di perangkat mana pun.",
-  "identity.sessions.members.nothingToEnd": "Tidak ada sesi atau aplikasi terhubung milik {name} di organisasi ini yang dapat dikeluarkan.",
+  "identity.sessions.members.nothingToEnd":
+    "Tidak ada sesi atau aplikasi terhubung milik {name} di organisasi ini yang dapat dikeluarkan.",
   "identity.sessions.members.tableOf": "Sesi {name}",
   "identity.sessions.members.device": "Perangkat",
   "identity.sessions.members.signedIn": "Waktu login",
@@ -938,17 +1066,21 @@ export default {
   "identity.sessions.members.signOut": "Logout",
   "identity.sessions.members.signOutOf": "Keluarkan {name} dari {device}",
   "identity.sessions.members.signOutAll": "Keluar dari organisasi ini",
-  "identity.sessions.members.apps": "{count, plural, =0 {Tidak ada aplikasi terhubung} other {# aplikasi terhubung}} di organisasi ini.",
+  "identity.sessions.members.apps":
+    "{count, plural, =0 {Tidak ada aplikasi terhubung} other {# aplikasi terhubung}} di organisasi ini.",
   "identity.sessions.members.allTitle": "Keluarkan {name} dari organisasi ini?",
-  "identity.sessions.members.allNotice": "{name} harus login lagi di setiap browser yang terhubung ke organisasi ini. Sesi lama di organisasi lain tidak dapat lagi beralih ke sini. Aplikasi yang dihubungkan di organisasi ini dan antrean tugasnya berhenti hingga pengguna login lagi. Izin tetap berlaku dan sesi di organisasi lain tidak berubah.",
+  "identity.sessions.members.allNotice":
+    "{name} harus login lagi di setiap browser yang terhubung ke organisasi ini. Sesi lama di organisasi lain tidak dapat lagi beralih ke sini. Aplikasi yang dihubungkan di organisasi ini dan antrean tugasnya berhenti hingga pengguna login lagi. Izin tetap berlaku dan sesi di organisasi lain tidak berubah.",
   "identity.sessions.deviceOn": "{browser} di {system}",
   "identity.sessions.deviceUnknown": "Perangkat tidak dikenal",
   "identity.sessions.endedOne": "{name} telah dikeluarkan dari perangkat tersebut.",
-  "identity.sessions.endedAll": "{name} telah dikeluarkan dari organisasi ini: {sessions, number} sesi dan {apps, number} aplikasi.",
+  "identity.sessions.endedAll":
+    "{name} telah dikeluarkan dari organisasi ini: {sessions, number} sesi dan {apps, number} aplikasi.",
   "identity.auth.title": "Autentikasi",
   "identity.auth.saved": "Disimpan. Perubahan berlaku mulai permintaan berikutnya dari setiap pengguna.",
   "identity.auth.twoStep": "Verifikasi 2 Langkah",
-  "identity.auth.twoStepLead": "Minta langkah kedua bagi anggota yang login dengan sandi ruang kerja, berupa kode aplikasi autentikator atau kunci sandi. Anggota yang belum menyiapkannya harus melakukannya terlebih dahulu saat login berikutnya. Anggota yang memakai layanan login perusahaan tidak terpengaruh.",
+  "identity.auth.twoStepLead":
+    "Minta langkah kedua bagi anggota yang login dengan sandi ruang kerja, berupa kode aplikasi autentikator atau kunci sandi. Anggota yang belum menyiapkannya harus melakukannya terlebih dahulu saat login berikutnya. Anggota yang memakai layanan login perusahaan tidak terpengaruh.",
   "identity.auth.enforcement": "Pemberlakuan",
   "identity.auth.off": "Nonaktif",
   "identity.auth.required": "Aktif",
@@ -959,52 +1091,63 @@ export default {
   "identity.auth.enrollmentNote": "Waktu sejak akun dibuat hingga persyaratan berlaku bagi anggota baru.",
   "identity.auth.none": "Tidak ada",
   "identity.auth.keys": "Kunci keamanan",
-  "identity.auth.keysLead": "Wajibkan kunci keamanan, yaitu kunci sandi yang menurut autentikator tidak dapat dicadangkan atau disinkronkan. Sandi, kode, atau kunci sandi tersinkronisasi tidak cukup. Biasanya diatur untuk grup yang memerlukannya.",
+  "identity.auth.keysLead":
+    "Wajibkan kunci keamanan, yaitu kunci sandi yang menurut autentikator tidak dapat dicadangkan atau disinkronkan. Sandi, kode, atau kunci sandi tersinkronisasi tidak cukup. Biasanya diatur untuk grup yang memerlukannya.",
   "identity.auth.keyRequired": "Wajibkan kunci keamanan",
   "identity.auth.groups": "Grup",
-  "identity.auth.groupsLead": "Grup dapat menerapkan persyaratan yang lebih ketat dari organisasi, tetapi tidak lebih longgar. Anggota harus memenuhi persyaratan semua grupnya.",
+  "identity.auth.groupsLead":
+    "Grup dapat menerapkan persyaratan yang lebih ketat dari organisasi, tetapi tidak lebih longgar. Anggota harus memenuhi persyaratan semua grupnya.",
   "identity.auth.group": "Grup",
   "identity.auth.chooseGroup": "Pilih grup",
   "identity.auth.noGroups": "Organisasi belum memiliki grup. Buat di Direktori › Grup.",
   "identity.auth.groupTwoStep": "Verifikasi 2 Langkah untuk {group}",
   "identity.auth.groupKey": "Kunci keamanan untuk {group}",
   "identity.auth.help": "Bantu anggota yang terkunci",
-  "identity.auth.helpLead": "Untuk anggota yang kehilangan aplikasi autentikator dan kode cadangan. Langkah kedua dinonaktifkan dan semua sesinya diakhiri. Jika diwajibkan, anggota harus menyiapkannya lagi saat login berikutnya. Tindakan ini tidak menampilkan kode atau membuat siapa pun login.",
+  "identity.auth.helpLead":
+    "Untuk anggota yang kehilangan aplikasi autentikator dan kode cadangan. Langkah kedua dinonaktifkan dan semua sesinya diakhiri. Jika diwajibkan, anggota harus menyiapkannya lagi saat login berikutnya. Tindakan ini tidak menampilkan kode atau membuat siapa pun login.",
   "identity.auth.reset": "Nonaktifkan Verifikasi 2 Langkah",
   "identity.auth.pickMember": "Pilih anggota terlebih dahulu.",
   "identity.auth.resetTitle": "Nonaktifkan Verifikasi 2 Langkah untuk {name}?",
-  "identity.auth.resetNotice": "Kunci autentikator dan kode cadangan akan dihapus. Anggota akan logout di semua tempat, termasuk aplikasi. Kunci sandi tetap tersimpan. Pastikan permintaan benar-benar berasal dari anggota tersebut sebelum melanjutkan.",
+  "identity.auth.resetNotice":
+    "Kunci autentikator dan kode cadangan akan dihapus. Anggota akan logout di semua tempat, termasuk aplikasi. Kunci sandi tetap tersimpan. Pastikan permintaan benar-benar berasal dari anggota tersebut sebelum melanjutkan.",
   "identity.auth.resetDone": "Verifikasi 2 Langkah untuk {name} dinonaktifkan dan semua sesinya diakhiri.",
   "identity.auth.resetNone": "Verifikasi 2 Langkah untuk {name} tidak aktif. Tidak ada perubahan.",
   "identity.auth.exempt": "Kecualikan {group} dari Verifikasi 2 Langkah",
-  "identity.auth.exemptNote": "Seperti di Google Workspace, setelan grup mengesampingkan setelan organisasi. Anggota tidak diminta melakukan langkah kedua meskipun diwajibkan organisasi. Persyaratan kunci keamanan tetap berlaku.",
+  "identity.auth.exemptNote":
+    "Seperti di Google Workspace, setelan grup mengesampingkan setelan organisasi. Anggota tidak diminta melakukan langkah kedua meskipun diwajibkan organisasi. Persyaratan kunci keamanan tetap berlaku.",
   "identity.auth.passkeys": "Kunci sandi",
   "identity.auth.noPasskeys": "Anggota ini tidak memiliki kunci sandi.",
   "identity.auth.isKey": "Kunci keamanan",
   "identity.auth.isPasskey": "Kunci sandi",
   "identity.auth.removePasskey": "Hapus",
   "identity.auth.removeTitle": "Hapus kunci sandi “{name}”?",
-  "identity.auth.removeNotice": "Kunci ini tidak dapat lagi digunakan untuk login dan anggota akan logout dari semua tempat, termasuk aplikasi. Jika kunci keamanan diwajibkan, anggota harus menambahkan kunci lain saat login berikutnya. Jika ini satu-satunya cara login, buatkan link pemulihan. Pastikan dahulu permintaan berasal dari anggota itu sendiri.",
+  "identity.auth.removeNotice":
+    "Kunci ini tidak dapat lagi digunakan untuk login dan anggota akan logout dari semua tempat, termasuk aplikasi. Jika kunci keamanan diwajibkan, anggota harus menambahkan kunci lain saat login berikutnya. Jika ini satu-satunya cara login, buatkan link pemulihan. Pastikan dahulu permintaan berasal dari anggota itu sendiri.",
   "identity.auth.passkeyRemoved": "Kunci sandi “{name}” milik {member} dihapus dan semua sesinya diakhiri.",
   "identity.auth.keylessTitle": "Wajibkan kunci keamanan bagi semua orang?",
-  "identity.auth.keylessNotice": "Ada {count, number} administrator tanpa kunci keamanan: {names}. Setelah kunci diwajibkan, mereka hanya dapat mengakses langkah penambahan kunci. Jika kunci hilang, administrator lain harus menghapusnya.",
+  "identity.auth.keylessNotice":
+    "Ada {count, number} administrator tanpa kunci keamanan: {names}. Setelah kunci diwajibkan, mereka hanya dapat mengakses langkah penambahan kunci. Jika kunci hilang, administrator lain harus menghapusnya.",
   "identity.auth.requireAnyway": "Tetap wajibkan",
   "identity.passwords.title": "Pengelolaan sandi",
   "identity.passwords.saved": "Disimpan. Perubahan berlaku saat setiap anggota login atau mengubah sandi berikutnya.",
   "identity.passwords.policy": "Kebijakan sandi",
-  "identity.passwords.policyLead": "Berlaku bagi anggota yang login dengan sandi ruang kerja. Pengguna layanan login perusahaan tidak terpengaruh. Jika anggota tergabung dalam beberapa organisasi, kebijakan paling ketat berlaku.",
+  "identity.passwords.policyLead":
+    "Berlaku bagi anggota yang login dengan sandi ruang kerja. Pengguna layanan login perusahaan tidak terpengaruh. Jika anggota tergabung dalam beberapa organisasi, kebijakan paling ketat berlaku.",
   "identity.passwords.minLength": "Panjang minimum",
   "identity.passwords.maxLength": "Panjang maksimum",
   "identity.passwords.lengthNote": "Antara 8 dan 128 karakter, default 8.",
   "identity.passwords.saveLengths": "Simpan batas panjang",
   "identity.passwords.reuse": "Izinkan penggunaan ulang sandi",
-  "identity.passwords.reuseNote": "Jika dinonaktifkan, sandi yang diingat sesuai setelan di bawah tidak dapat digunakan lagi.",
+  "identity.passwords.reuseNote":
+    "Jika dinonaktifkan, sandi yang diingat sesuai setelan di bawah tidak dapat digunakan lagi.",
   "identity.passwords.expiry": "Masa berlaku",
   "identity.passwords.never": "Tidak pernah kedaluwarsa",
   "identity.passwords.enforce": "Terapkan kebijakan sandi saat login berikutnya",
-  "identity.passwords.enforceNote": "Anggota dengan sandi yang tidak sesuai kebijakan harus mengubahnya terlebih dahulu saat login berikutnya. Jika dinonaktifkan, kebijakan baru berlaku saat sandi diubah lagi.",
+  "identity.passwords.enforceNote":
+    "Anggota dengan sandi yang tidak sesuai kebijakan harus mengubahnya terlebih dahulu saat login berikutnya. Jika dinonaktifkan, kebijakan baru berlaku saat sandi diubah lagi.",
   "identity.passwords.report": "Laporan sandi",
-  "identity.passwords.reportLead": "Lihat kepatuhan anggota yang login dengan sandi ruang kerja terhadap kebijakan organisasi. Sandi tidak pernah ditampilkan atau disimpan dalam bentuk yang dapat dibaca.",
+  "identity.passwords.reportLead":
+    "Lihat kepatuhan anggota yang login dengan sandi ruang kerja terhadap kebijakan organisasi. Sandi tidak pernah ditampilkan atau disimpan dalam bentuk yang dapat dibaca.",
   "identity.passwords.none": "Tidak ada anggota organisasi ini yang login dengan sandi ruang kerja.",
   "identity.passwords.member": "Anggota",
   "identity.passwords.lengthColumn": "Panjang",
@@ -1020,17 +1163,21 @@ export default {
   "identity.passwords.on": "Aktif",
   "identity.passwords.off": "Nonaktif",
   "identity.passwords.strong": "Wajibkan sandi kuat",
-  "identity.passwords.strongNote": "Sandi yang umum, mudah ditebak, atau dibuat dari nama atau alamat anggota ditolak berapa pun panjangnya.",
+  "identity.passwords.strongNote":
+    "Sandi yang umum, mudah ditebak, atau dibuat dari nama atau alamat anggota ditolak berapa pun panjangnya.",
   "identity.passwords.history": "Sandi yang diingat",
   "identity.passwords.historyCount": "{count, plural, =1 {Sandi saat ini} other {# sandi terakhir}}",
   "identity.transport.title": "Koneksi terenkripsi",
   "identity.transport.saved": "Disimpan. Berlaku mulai permintaan berikutnya.",
   "identity.transport.policy": "Kebijakan transportasi data",
-  "identity.transport.policyLead": "Wajibkan TLS untuk setiap login, permintaan token OAuth, dan panggilan API organisasi ini.",
+  "identity.transport.policyLead":
+    "Wajibkan TLS untuk setiap login, permintaan token OAuth, dan panggilan API organisasi ini.",
   "identity.transport.require": "Wajibkan koneksi terenkripsi (HTTPS)",
-  "identity.transport.requireNote": "Jika aktif, permintaan HTTP tanpa enkripsi ditolak beserta alasannya dan respons terenkripsi menyertakan Strict-Transport-Security. Di balik proksi balik, X-Forwarded-Proto hanya diterima dari pihak dalam WORKSPACE_TRUSTED_PROXIES.",
+  "identity.transport.requireNote":
+    "Jika aktif, permintaan HTTP tanpa enkripsi ditolak beserta alasannya dan respons terenkripsi menyertakan Strict-Transport-Security. Di balik proksi balik, X-Forwarded-Proto hanya diterima dari pihak dalam WORKSPACE_TRUSTED_PROXIES.",
   "identity.transport.posture": "Koneksi saat ini dan proksi tepercaya",
-  "identity.transport.postureLead": "Jalur permintaan ini ke server ruang kerja dan proksi balik yang dipercaya oleh penerapan ini.",
+  "identity.transport.postureLead":
+    "Jalur permintaan ini ke server ruang kerja dan proksi balik yang dipercaya oleh penerapan ini.",
   "identity.transport.current": "Permintaan saat ini",
   "identity.transport.via.tls": "Terenkripsi (TLS langsung)",
   "identity.transport.via.trusted_proxy": "Terenkripsi (HTTPS melalui proksi tepercaya)",
@@ -1041,18 +1188,22 @@ export default {
   "identity.sso.template": "Prasetel katalog aplikasi (opsional)",
   "identity.sso.templateCustom": "Aplikasi OIDC khusus",
   "identity.ssoPage.title": "Login tunggal",
-  "identity.ssoPage.lead": "Siapkan login tunggal dua arah. Anggota dapat login melalui penyedia identitas OpenID Connect atau SAML 2.0 perusahaan dan memakai akun Open Workspace untuk masuk ke alat perusahaan lainnya.",
+  "identity.ssoPage.lead":
+    "Siapkan login tunggal dua arah. Anggota dapat login melalui penyedia identitas OpenID Connect atau SAML 2.0 perusahaan dan memakai akun Open Workspace untuk masuk ke alat perusahaan lainnya.",
   "identity.ssoPage.providersHeading": "Penyedia identitas perusahaan",
-  "identity.ssoPage.providersLead": "Izinkan anggota login melalui penyedia identitas eksternal OpenID Connect atau SAML 2.0 yang sesuai dengan domain email mereka.",
+  "identity.ssoPage.providersLead":
+    "Izinkan anggota login melalui penyedia identitas eksternal OpenID Connect atau SAML 2.0 yang sesuai dengan domain email mereka.",
   "identity.ssoPage.addProvider": "Tambahkan penyedia identitas",
   "identity.ssoPage.noneProviders": "Belum ada penyedia identitas eksternal yang dikonfigurasi untuk organisasi ini.",
   "identity.ssoPage.protocol": "Protokol",
   "identity.ssoPage.protocolSaml": "SAML 2.0",
-  "identity.ssoPage.protocolSamlNote": "Penyedia layanan ringan (HTTP-Redirect AuthnRequest, HTTP-POST ACS dengan verifikasi tanda tangan X.509).",
+  "identity.ssoPage.protocolSamlNote":
+    "Penyedia layanan ringan (HTTP-Redirect AuthnRequest, HTTP-POST ACS dengan verifikasi tanda tangan X.509).",
   "identity.ssoPage.protocolOidc": "OpenID Connect",
   "identity.ssoPage.protocolOidcNote": "Alur kode otorisasi dengan PKCE melalui penerbit OIDC perusahaan.",
   "identity.ssoPage.domains": "Domain email",
-  "identity.ssoPage.domainsNote": "Domain dipisahkan koma (misalnya acme.example). Hanya alamat terverifikasi di domain tersebut yang diterima.",
+  "identity.ssoPage.domainsNote":
+    "Domain dipisahkan koma (misalnya acme.example). Hanya alamat terverifikasi di domain tersebut yang diterima.",
   "identity.ssoPage.configuration": "Konfigurasi",
   "identity.ssoPage.secretSet": "Rahasia klien disegel",
   "identity.ssoPage.publicClient": "Klien publik (PKCE)",
@@ -1060,7 +1211,8 @@ export default {
   "identity.ssoPage.setup": "Informasi penyiapan",
   "identity.ssoPage.setupOf": "Informasi penyiapan {name}",
   "identity.ssoPage.setupTitle": "Penyiapan penyedia layanan untuk {name}",
-  "identity.ssoPage.samlSetupLead": "Salin nilai penyedia layanan ini ke konsol penyedia identitas SAML 2.0 atau impor XML metadata.",
+  "identity.ssoPage.samlSetupLead":
+    "Salin nilai penyedia layanan ini ke konsol penyedia identitas SAML 2.0 atau impor XML metadata.",
   "identity.ssoPage.oidcSetupLead": "Daftarkan alamat pengalihan ini di penyedia identitas OpenID Connect Anda.",
   "identity.ssoPage.spEntityId": "ID entitas SP",
   "identity.ssoPage.acsUrl": "URL layanan penerima pernyataan (ACS)",
@@ -1076,7 +1228,8 @@ export default {
   "identity.ssoPage.certificate": "Sertifikat penandatanganan X.509 IdP (PEM)",
   "identity.ssoPage.certKeepHint": "Kosongkan untuk mempertahankan sertifikat saat ini",
   "identity.ssoPage.enableNow": "Aktifkan login melalui penyedia ini",
-  "identity.ssoPage.removeProviderNotice": "Penyedia {name} beserta rahasia klien yang disegel akan dihapus. Anggota tidak lagi dapat login melalui penyedia ini.",
+  "identity.ssoPage.removeProviderNotice":
+    "Penyedia {name} beserta rahasia klien yang disegel akan dihapus. Anggota tidak lagi dapat login melalui penyedia ini.",
   "identity.ssoPage.domainsPlaceholder": "acme.example",
   "identity.ssoPage.issuerPlaceholder": "https://idp.acme.example",
   "identity.ssoPage.idpEntityPlaceholder": "https://idp.acme.example/metadata",
@@ -1088,15 +1241,19 @@ export default {
   "identity.agents.filterAll": "Semua aktivitas",
   "identity.agents.filterPlaces": "Rapat dan ruang",
   "identity.scim.title": "Penyediaan SCIM",
-  "identity.scim.lead": "Hubungkan Okta, Microsoft Entra ID, atau Google Cloud Identity melalui SCIM 2.0 untuk menyediakan pengguna, departemen, dan grup secara otomatis serta langsung mencabut sesi saat akun dinonaktifkan.",
+  "identity.scim.lead":
+    "Hubungkan Okta, Microsoft Entra ID, atau Google Cloud Identity melalui SCIM 2.0 untuk menyediakan pengguna, departemen, dan grup secara otomatis serta langsung mencabut sesi saat akun dinonaktifkan.",
   "identity.scim.endpointHeading": "Endpoint SCIM 2.0",
-  "identity.scim.endpointLead": "Masukkan URL dasar ini dan token Bearer yang cakupannya terbatas pada organisasi di setelan penyediaan SCIM 2.0 penyedia identitas Anda.",
+  "identity.scim.endpointLead":
+    "Masukkan URL dasar ini dan token Bearer yang cakupannya terbatas pada organisasi di setelan penyediaan SCIM 2.0 penyedia identitas Anda.",
   "identity.scim.baseUrlLabel": "URL dasar SCIM 2.0",
-  "identity.scim.idpGuide": "Endpoint yang didukung: /ServiceProviderConfig, /Schemas, /ResourceTypes, /Users (dengan ekstensi Enterprise User untuk department, costCenter, employeeNumber, manager), dan /Groups. Kompatibel dengan Okta, Microsoft Entra ID, dan Google Cloud Identity.",
+  "identity.scim.idpGuide":
+    "Endpoint yang didukung: /ServiceProviderConfig, /Schemas, /ResourceTypes, /Users (dengan ekstensi Enterprise User untuk department, costCenter, employeeNumber, manager), dan /Groups. Kompatibel dengan Okta, Microsoft Entra ID, dan Google Cloud Identity.",
   "identity.scim.copy": "Salin",
   "identity.scim.copied": "Disalin",
   "identity.scim.tokensHeading": "Token Bearer",
-  "identity.scim.tokensLead": "Setiap token hanya terikat pada organisasi ini, ditampilkan sekali saat dibuat, dan disimpan hanya sebagai hash SHA-256 dengan salt.",
+  "identity.scim.tokensLead":
+    "Setiap token hanya terikat pada organisasi ini, ditampilkan sekali saat dibuat, dan disimpan hanya sebagai hash SHA-256 dengan salt.",
   "identity.scim.createToken": "Buat token SCIM",
   "identity.scim.none": "Belum ada token Bearer SCIM.",
   "identity.scim.colName": "Nama",
@@ -1117,16 +1274,21 @@ export default {
   "identity.scim.expiresDaysLabel": "Masa berlaku dalam hari (opsional)",
   "identity.scim.expiresDaysHint": "Kosongkan agar token tidak kedaluwarsa, atau masukkan 1 hingga 730 hari.",
   "identity.scim.issuedTitle": "Token SCIM untuk {name}",
-  "identity.scim.issuedOnceWarning": "Salin token Bearer ini sekarang. Token hanya ditampilkan sekali dan tidak dapat diambil lagi setelah Anda menutup dialog ini.",
+  "identity.scim.issuedOnceWarning":
+    "Salin token Bearer ini sekarang. Token hanya ditampilkan sekali dan tidak dapat diambil lagi setelah Anda menutup dialog ini.",
   "identity.scim.bearerTokenLabel": "Token Bearer SCIM",
   "identity.scim.revokeTitle": "Cabut {name}?",
-  "identity.scim.revokeNotice": "Pencabutan {name} langsung memblokir semua permintaan SCIM 2.0 yang menggunakan token ini.",
+  "identity.scim.revokeNotice":
+    "Pencabutan {name} langsung memblokir semua permintaan SCIM 2.0 yang menggunakan token ini.",
   "identity.scim.deptOwnershipHeading": "Kepemilikan hierarki departemen",
-  "identity.scim.deptOwnershipLead": "Jika diaktifkan dengan token SCIM aktif, penyediaan SCIM masuk menjadi acuan hierarki departemen. Departemen tidak dapat dibuat, diedit, dipindahkan, atau diarsipkan secara manual.",
+  "identity.scim.deptOwnershipLead":
+    "Jika diaktifkan dengan token SCIM aktif, penyediaan SCIM masuk menjadi acuan hierarki departemen. Departemen tidak dapat dibuat, diedit, dipindahkan, atau diarsipkan secara manual.",
   "identity.scim.ownsDepartmentTreeLabel": "SCIM mengelola hierarki departemen",
-  "identity.scim.ownsDepartmentTreeNeedsToken": "Penguncian berlaku setelah setidaknya satu token Bearer SCIM aktif dikonfigurasi di bawah.",
+  "identity.scim.ownsDepartmentTreeNeedsToken":
+    "Penguncian berlaku setelah setidaknya satu token Bearer SCIM aktif dikonfigurasi di bawah.",
   "identity.agents.tab.pending": "Perubahan tertunda",
-  "identity.agents.pending.lead": "Perubahan yang disiapkan oleh agen eksternal atau Agen Ruang Kerja Anda menunggu peninjauan Anda sebelum diterapkan.",
+  "identity.agents.pending.lead":
+    "Perubahan yang disiapkan oleh agen eksternal atau Agen Ruang Kerja Anda menunggu peninjauan Anda sebelum diterapkan.",
   "identity.agents.pending.empty": "Tidak ada perubahan yang menunggu peninjauan.",
   "identity.agents.pending.viewDetails": "Lihat detail",
   "identity.agents.pending.hideDetails": "Sembunyikan detail",
@@ -1136,7 +1298,8 @@ export default {
   "identity.agents.pending.undo": "Urungkan",
   "identity.agents.pending.openToConfirm": "Buka detail terlebih dahulu untuk mengonfirmasi perubahan ini.",
   "identity.agents.pending.cannotUndo": "Tidak dapat diurungkan setelah dikonfirmasi.",
-  "identity.agents.pending.conflict": "File telah berubah sejak perubahan ini disiapkan. Tinjau detailnya sebelum mengonfirmasi.",
+  "identity.agents.pending.conflict":
+    "File telah berubah sejak perubahan ini disiapkan. Tinjau detailnya sebelum mengonfirmasi.",
   "identity.agents.pending.confirmedNotice": "Perubahan dikonfirmasi dan diterapkan.",
   "identity.agents.pending.discardedNotice": "Perubahan tertunda dibuang.",
   "identity.agents.pending.undoneNotice": "Perubahan diurungkan.",
@@ -1159,28 +1322,38 @@ export default {
   "identity.admin.identity.sso.name": "Login tunggal",
   "identity.admin.identity.scim.name": "Penyediaan SCIM",
   "identity.setup.administrator.title": "Administrator dan organisasi",
-  "identity.setup.administrator.description": "Tetapkan admin ruang kerja dan cara loginnya, serta nama, bahasa, format, dan zona waktu organisasi.",
+  "identity.setup.administrator.description":
+    "Tetapkan admin ruang kerja dan cara loginnya, serta nama, bahasa, format, dan zona waktu organisasi.",
   "identity.platformSetup.choose": "Pilih platform",
   "identity.platformSetup.createApp": "Buat aplikasi",
   "identity.platformSetup.enterCredentials": "Masukkan kredensial",
   "identity.platformSetup.verify": "Verifikasi koneksi",
   "identity.platformSetup.progress": "Progres penyiapan bot",
   "identity.platformSetup.prepare": "Sebelum menghubungkan {platform}",
-  "identity.platformSetup.workspace": "Pilih ruang kerja tempat Anda dapat menginstal aplikasi atau mengajukan persetujuan.",
-  "identity.platformSetup.slackPrepare": "Buat konfigurasi di sini terlebih dahulu. Pada langkah berikutnya, gunakan manifes untuk membuat aplikasi Slack atau memperbarui aplikasi yang sudah ada.",
-  "identity.platformSetup.feishuPrepare": "Temukan App ID dan App Secret di bagian Credentials & Basic Info, lalu masukkan di sini pada langkah berikutnya.",
-  "identity.platformSetup.network": "Pastikan worker tetap berjalan dengan akses HTTPS dan WebSocket keluar. Anggota juga harus dapat membuka URL ruang kerja.",
+  "identity.platformSetup.workspace":
+    "Pilih ruang kerja tempat Anda dapat menginstal aplikasi atau mengajukan persetujuan.",
+  "identity.platformSetup.slackPrepare":
+    "Buat konfigurasi di sini terlebih dahulu. Pada langkah berikutnya, gunakan manifes untuk membuat aplikasi Slack atau memperbarui aplikasi yang sudah ada.",
+  "identity.platformSetup.feishuPrepare":
+    "Temukan App ID dan App Secret di bagian Credentials & Basic Info, lalu masukkan di sini pada langkah berikutnya.",
+  "identity.platformSetup.network":
+    "Pastikan worker tetap berjalan dengan akses HTTPS dan WebSocket keluar. Anggota juga harus dapat membuka URL ruang kerja.",
   "identity.platformSetup.callbackHelp": "Pilih ini jika platform dapat menjangkau endpoint HTTPS publik Anda.",
   "identity.platformSetup.import": "Impor ke Slack",
-  "identity.platformSetup.slackKeys": "Dapatkan Bot User OAuth Token (xoxb-) dari OAuth & Permissions setelah menginstal aplikasi.",
-  "identity.platformSetup.feishuKeys": "Salin App ID dan App Secret dari Credentials & Basic Info untuk aplikasi kustom yang sama.",
-  "identity.platformSetup.secretHint": "Menyimpan konfigurasi akan memeriksa identitas bot setelah kredensial wajib tersedia. Rahasia yang sudah disimpan tidak akan ditampilkan lagi.",
+  "identity.platformSetup.slackKeys":
+    "Dapatkan Bot User OAuth Token (xoxb-) dari OAuth & Permissions setelah menginstal aplikasi.",
+  "identity.platformSetup.feishuKeys":
+    "Salin App ID dan App Secret dari Credentials & Basic Info untuk aplikasi kustom yang sama.",
+  "identity.platformSetup.secretHint":
+    "Menyimpan konfigurasi akan memeriksa identitas bot setelah kredensial wajib tersedia. Rahasia yang sudah disimpan tidak akan ditampilkan lagi.",
   "identity.platformSetup.apply": "Minta izin",
-  "identity.platformSetup.applyHint": "Di bawah Permissions, pilih izin tenant lalu cari setiap kode di bawah ini. Ajukan persetujuan jika diperlukan.",
+  "identity.platformSetup.applyHint":
+    "Di bawah Permissions, pilih izin tenant lalu cari setiap kode di bawah ini. Ajukan persetujuan jika diperlukan.",
   "identity.platformSetup.tenantScopes": "Izin tenant ({count})",
   "identity.platformSetup.botScopes": "Cakupan token bot ({count})",
   "identity.platformSetup.events": "Langganan peristiwa",
-  "identity.platformSetup.slackEvents": "Di Event Subscriptions, aktifkan peristiwa dan centang Subscribe to bot events. Biarkan Socket Mode tetap aktif.",
+  "identity.platformSetup.slackEvents":
+    "Di Event Subscriptions, aktifkan peristiwa dan centang Subscribe to bot events. Biarkan Socket Mode tetap aktif.",
   "identity.platformSetup.viewManifest": "Lihat JSON konfigurasi",
   "identity.platformSetup.mentions": "Baca sebutan terhadap bot",
   "identity.platformSetup.direct": "Baca pesan yang dikirim langsung ke bot",
@@ -1198,49 +1371,70 @@ export default {
   "identity.platformSetup.checkedAt": "Status diperiksa pada {time}",
   "identity.platformSetup.checking": "Memeriksa…",
   "identity.platformSetup.confirm": "Periksa pengiriman peristiwa",
-  "identity.platformSetup.worker": "Menunggu worker. Periksa status koneksi di atas dan muat ulang halaman setelah mengatasi masalah yang ada.",
-  "identity.platformSetup.verifyAddress": "Menunggu platform memverifikasi URL permintaan ini. Simpan URL tersebut di konsol developer.",
-  "identity.platformSetup.transportReady": "Koneksi sudah terverifikasi. Periksa langganan peristiwa, lalu uji kirim pesan di aplikasi.",
+  "identity.platformSetup.worker":
+    "Menunggu worker. Periksa status koneksi di atas dan muat ulang halaman setelah mengatasi masalah yang ada.",
+  "identity.platformSetup.verifyAddress":
+    "Menunggu platform memverifikasi URL permintaan ini. Simpan URL tersebut di konsol developer.",
+  "identity.platformSetup.transportReady":
+    "Koneksi sudah terverifikasi. Periksa langganan peristiwa, lalu uji kirim pesan di aplikasi.",
   "identity.platformSetup.manual": "Periksa balasan di aplikasi chat. Halaman ini tidak mengirim pesan uji.",
-  "identity.platformSetup.testInvite": "Kirim pesan langsung ke {app}, atau undang ke grup internal lalu @sebut bot tersebut.",
-  "identity.platformSetup.testLink": "Pada penggunaan pertama, buka link pribadi, login ke ruang kerja, dan izinkan balasan.",
-  "identity.platformSetup.testReply": "Kirim pesan lagi dan periksa balasannya. Jawaban yang menggunakan data ruang kerja tetap bersifat pribadi sampai Anda memilih untuk membagikannya.",
-  "identity.platformSetup.testHelp": "Tidak menerima link? Periksa audiens aplikasi dan langganan peristiwa. Masih belum ada balasan setelah ditautkan? Periksa model chat ruang kerja.",
+  "identity.platformSetup.testInvite":
+    "Kirim pesan langsung ke {app}, atau undang ke grup internal lalu @sebut bot tersebut.",
+  "identity.platformSetup.testLink":
+    "Pada penggunaan pertama, buka link pribadi, login ke ruang kerja, dan izinkan balasan.",
+  "identity.platformSetup.testReply":
+    "Kirim pesan lagi dan periksa balasannya. Jawaban yang menggunakan data ruang kerja tetap bersifat pribadi sampai Anda memilih untuk membagikannya.",
+  "identity.platformSetup.testHelp":
+    "Tidak menerima link? Periksa audiens aplikasi dan langganan peristiwa. Masih belum ada balasan setelah ditautkan? Periksa model chat ruang kerja.",
   "identity.platformSetup.details": "Fitur dan kredensial",
   "identity.platformSetup.both": "Koneksi panjang atau callback HTTPS",
   "identity.platformSetup.transport": "Metode koneksi",
   "identity.platformSetup.socket": "Koneksi panjang",
   "identity.platformSetup.callback": "Callback HTTPS",
   "identity.platformSetup.socketHint": "Disarankan untuk jaringan pribadi. Tidak memerlukan URL callback publik.",
-  "identity.platformSetup.callbackHint": "Tetapkan WORKSPACE_URL ke alamat HTTPS publik ruang kerja Anda sebelum membuat konfigurasi.",
+  "identity.platformSetup.callbackHint":
+    "Tetapkan WORKSPACE_URL ke alamat HTTPS publik ruang kerja Anda sebelum membuat konfigurasi.",
   "identity.platformSetup.change": "Ubah metode koneksi",
-  "identity.platformSetup.switchNote": "Ini akan menghentikan koneksi saat ini dan menghapus kredensial yang khusus untuk metode tersebut. Kredensial bersama dan akun tertaut tetap dipertahankan. Perbarui juga pengaturan aplikasi di platform.",
+  "identity.platformSetup.switchNote":
+    "Ini akan menghentikan koneksi saat ini dan menghapus kredensial yang khusus untuk metode tersebut. Kredensial bersama dan akun tertaut tetap dipertahankan. Perbarui juga pengaturan aplikasi di platform.",
   "identity.platformSetup.connecting": "Menunggu koneksi",
   "identity.platformSetup.console": "Buka konsol developer {platform}",
   "identity.platformSetup.teamHint": "Buka Slack di browser dan salin segmen T… dari app.slack.com/client/T…/C….",
-  "identity.platformSetup.slackApp": "Pilih Create New App → From a manifest. Pilih ruang kerja yang sesuai lalu tempel JSON-nya. Untuk aplikasi yang sudah ada, perbarui App Manifest.",
-  "identity.platformSetup.slackSocket": "Aktifkan Socket Mode. Di Basic Information → App-Level Tokens, buat token dengan cakupan ini.",
-  "identity.platformSetup.slackCallback": "Nonaktifkan Socket Mode. Simpan Signing Secret dari Basic Information di sini sebelum memverifikasi URL permintaan di Event Subscriptions.",
-  "identity.platformSetup.slackInstall": "Tinjau izin bot, lalu instal atau instal ulang aplikasi. Minta persetujuan admin Slack jika diminta.",
+  "identity.platformSetup.slackApp":
+    "Pilih Create New App → From a manifest. Pilih ruang kerja yang sesuai lalu tempel JSON-nya. Untuk aplikasi yang sudah ada, perbarui App Manifest.",
+  "identity.platformSetup.slackSocket":
+    "Aktifkan Socket Mode. Di Basic Information → App-Level Tokens, buat token dengan cakupan ini.",
+  "identity.platformSetup.slackCallback":
+    "Nonaktifkan Socket Mode. Simpan Signing Secret dari Basic Information di sini sebelum memverifikasi URL permintaan di Event Subscriptions.",
+  "identity.platformSetup.slackInstall":
+    "Tinjau izin bot, lalu instal atau instal ulang aplikasi. Minta persetujuan admin Slack jika diminta.",
   "identity.platformSetup.feishuApp": "Buat aplikasi kustom di konsol developer. Di bagian Add features, aktifkan Bot.",
   "identity.platformSetup.feishuSubscribe": "Di Events & Callbacks, pilih koneksi panjang dan tambahkan peristiwa ini.",
-  "identity.platformSetup.feishuSocket": "Setelah terhubung di OWS, buka Events & Callbacks, pilih koneksi panjang, lalu tambahkan peristiwa ini.",
-  "identity.platformSetup.feishuCallback": "Simpan Verification Token dan Encrypt Key di sini terlebih dahulu. Di Events & Callbacks, masukkan URL permintaan yang dibuat dan tambahkan peristiwa ini.",
-  "identity.platformSetup.feishuInstall": "Buat versi, atur siapa saja yang dapat menggunakan aplikasi, lalu kirim untuk publikasi.",
+  "identity.platformSetup.feishuSocket":
+    "Setelah terhubung di OWS, buka Events & Callbacks, pilih koneksi panjang, lalu tambahkan peristiwa ini.",
+  "identity.platformSetup.feishuCallback":
+    "Simpan Verification Token dan Encrypt Key di sini terlebih dahulu. Di Events & Callbacks, masukkan URL permintaan yang dibuat dan tambahkan peristiwa ini.",
+  "identity.platformSetup.feishuInstall":
+    "Buat versi, atur siapa saja yang dapat menggunakan aplikasi, lalu kirim untuk publikasi.",
   "identity.platformSetup.tryBot": "Uji di chat",
   "identity.platformSetup.reference": "Periksa izin dan peristiwa ({count} cakupan bot)",
-  "identity.platformSetup.checkCredentials": "Pastikan kredensial aplikasi dan bot berasal dari ruang kerja yang dipilih, lalu coba lagi.",
+  "identity.platformSetup.checkCredentials":
+    "Pastikan kredensial aplikasi dan bot berasal dari ruang kerja yang dipilih, lalu coba lagi.",
   "identity.platformCredential.slack.appToken": "Token tingkat aplikasi (xapp-)",
   "identity.platformLink.accounts": "Akun chat tertaut",
-  "identity.platformLink.start": "Untuk menautkan akun, kirim pesan ke bot organisasi Anda atau sebut bot di saluran internal. Buka link sekali pakai yang dikirim hanya kepada Anda. Jika sudah kedaluwarsa, minta lagi ke bot.",
+  "identity.platformLink.start":
+    "Untuk menautkan akun, kirim pesan ke bot organisasi Anda atau sebut bot di saluran internal. Buka link sekali pakai yang dikirim hanya kepada Anda. Jika sudah kedaluwarsa, minta lagi ke bot.",
   "identity.platformLink.remove": "Putuskan tautan",
-  "identity.platformLink.stop": "Akun chat ini akan kehilangan akses ke agen Anda. Sebut bot lagi untuk menghubungkan ulang.",
+  "identity.platformLink.stop":
+    "Akun chat ini akan kehilangan akses ke agen Anda. Sebut bot lagi untuk menghubungkan ulang.",
   "identity.platformLink.confirmRemove": "Konfirmasi pemutusan tautan",
-  "identity.platformLink.privacy": "Izinkan bot membalas pesan langsung dan sebutan grup Anda. Agen Anda menggunakan izin ruang kerja Anda. Balasan berdasarkan data ruang kerja tetap bersifat pribadi hingga Anda memilih untuk membagikannya.",
-  "identity.platformLink.next": "Kirim ulang permintaan Anda. Di dalam grup, sebut bot setiap kali meminta. Gunakan link tugas pribadi untuk meninjau tindakan atau membagikan jawaban.",
+  "identity.platformLink.privacy":
+    "Izinkan bot membalas pesan langsung dan sebutan grup Anda. Agen Anda menggunakan izin ruang kerja Anda. Balasan berdasarkan data ruang kerja tetap bersifat pribadi hingga Anda memilih untuk membagikannya.",
+  "identity.platformLink.next":
+    "Kirim ulang permintaan Anda. Di dalam grup, sebut bot setiap kali meminta. Gunakan link tugas pribadi untuk meninjau tindakan atau membagikan jawaban.",
   "identity.platformLink.manage": "Kelola akun chat di Agen saya",
   "identity.platformName.dingtalk": "DingTalk",
   "identity.platformTask.kept": "Anda menyimpan jawaban ini sebagai pribadi.",
   "identity.platformTask.review": "Tinjau sebelum membagikan",
-  "identity.platformTask.keep": "Simpan sebagai pribadi"
+  "identity.platformTask.keep": "Simpan sebagai pribadi",
 };

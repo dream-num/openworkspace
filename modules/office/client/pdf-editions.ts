@@ -1,8 +1,10 @@
+import { serif, white } from "./pdf-layout";
+import type { Publication } from "./pdf-layout";
 import type { PdfTexts } from "./pdf-texts";
-import { serif, white, type Publication } from "./pdf-layout";
 
 export function archive({ page }: Publication, { archive: t }: PdfTexts) {
-  const blue = "#0a1525", gold = "#f0bf73";
+  const blue = "#0a1525",
+    gold = "#f0bf73";
   const a = page();
   a.rect(0, 0, 595, 842, blue);
   a.text(t.title, 31, 35, 541, 72, gold, true);
@@ -23,7 +25,8 @@ export function archive({ page }: Publication, { archive: t }: PdfTexts) {
 }
 
 export function postmark({ page }: Publication, { postmark: t }: PdfTexts) {
-  const ink = "#211c51", pink = "#ffbabe";
+  const ink = "#211c51",
+    pink = "#ffbabe";
   const a = page();
   a.rect(0, 0, 595, 842, "#f4ecda");
   a.text(t.series, 34, 36, 368, 11, ink, true);
@@ -56,7 +59,8 @@ export function postmark({ page }: Publication, { postmark: t }: PdfTexts) {
 }
 
 export function orchard({ page }: Publication, { orchard: t }: PdfTexts) {
-  const green = "#1b4938", blush = "#ffd7ca";
+  const green = "#1b4938",
+    blush = "#ffd7ca";
   const a = page();
   a.rect(0, 0, 595, 842, green);
   a.rect(16, 16, 563, 810, blush);
@@ -87,7 +91,9 @@ export function orchard({ page }: Publication, { orchard: t }: PdfTexts) {
 }
 
 export function farmfold({ page }: Publication, { farmfold: t }: PdfTexts) {
-  const fern = "#18483a", wheat = "#ffd46c", paper = "#fff5df";
+  const fern = "#18483a",
+    wheat = "#ffd46c",
+    paper = "#fff5df";
   const a = page(true);
   a.rect(0, 0, 842, 595, paper);
   a.rect(280, 0, 281, 595, fern);
@@ -126,7 +132,8 @@ export function farmfold({ page }: Publication, { farmfold: t }: PdfTexts) {
 }
 
 export function imprint({ page }: Publication, { imprint: t }: PdfTexts) {
-  const black = "#191715", cream = "#f5f1ea";
+  const black = "#191715",
+    cream = "#f5f1ea";
   const a = page();
   a.rect(0, 0, 595, 842, black);
   a.photo("veil", 0, 162, 595, 595);

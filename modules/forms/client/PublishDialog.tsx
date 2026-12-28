@@ -1,18 +1,19 @@
-import { workspaceOrigin } from "@open-workspace/client-core/server";
-import { useEffect, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { Check, Copy, Info, Link, Lock, UserPlus, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  evaluateSignInRequirement,
-  type EffectiveFormsPolicy,
-  type FormAudience,
-  type FormAudienceKind,
-  type FormDefinition,
+import { evaluateSignInRequirement } from "@open-workspace/forms-contracts";
+import type {
+  EffectiveFormsPolicy,
+  FormAudience,
+  FormAudienceKind,
+  FormDefinition,
 } from "@open-workspace/forms-contracts";
-import { formsApi, type FormDepartmentOption } from "./api";
+import { useEffect, useState } from "react";
+import { formsApi } from "./api";
+import type { FormDepartmentOption } from "./api";
 
 interface PublishDialogProps {
   form: FormDefinition;
@@ -23,7 +24,14 @@ interface PublishDialogProps {
   onClose: () => void;
 }
 
-export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCollaborators, onClose }: PublishDialogProps) {
+export function PublishDialog({
+  form,
+  onUpdated,
+  onPublished,
+  onClosed,
+  onOpenCollaborators,
+  onClose,
+}: PublishDialogProps) {
   const t = useT();
   const [policy, setPolicy] = useState<EffectiveFormsPolicy | null>(null);
   const [kind, setKind] = useState<FormAudienceKind>(form.publishing.audience.kind);
@@ -48,11 +56,20 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    void formsApi.policy().then(setPolicy).catch(() => undefined);
-    void formsApi.listDepartments().then(setDepartments).catch(() => undefined);
+    void formsApi
+      .policy()
+      .then(setPolicy)
+      .catch(() => undefined);
+    void formsApi
+      .listDepartments()
+      .then(setDepartments)
+      .catch(() => undefined);
   }, []);
 
-  const selectedTokens = idList.split(",").map((s) => s.trim()).filter(Boolean);
+  const selectedTokens = idList
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
   const addTargetId = (id: string, label?: string) => {
     if (!id) return;
     if (label) setPickedLabels((prev) => ({ ...prev, [id]: label }));
@@ -67,14 +84,26 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
   const publicDisabledByPolicy = policy !== null && !policy.publicAllowed.value;
 
   const buildAudience = (): FormAudience => {
-    const tokens = idList.split(",").map((s) => s.trim()).filter(Boolean);
+    const tokens = idList
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
     switch (kind) {
-      case "users": return { kind: "users", userIds: tokens };
-      case "groups": return { kind: "groups", groupIds: tokens };
-      case "org_roles": return { kind: "org_roles", orgRoleIds: tokens };
-      case "departments": return { kind: "departments", departments: tokens.map((departmentId) => ({ departmentId, includeDescendants })) };
-      case "public": return { kind: "public" };
-      default: return { kind: "organization" };
+      case "users":
+        return { kind: "users", userIds: tokens };
+      case "groups":
+        return { kind: "groups", groupIds: tokens };
+      case "org_roles":
+        return { kind: "org_roles", orgRoleIds: tokens };
+      case "departments":
+        return {
+          kind: "departments",
+          departments: tokens.map((departmentId) => ({ departmentId, includeDescendants })),
+        };
+      case "public":
+        return { kind: "public" };
+      default:
+        return { kind: "organization" };
     }
   };
 
@@ -145,29 +174,50 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
     window.setTimeout(() => setCopiedKey((cur) => (cur === which ? null : cur)), 1800);
   };
 
-  const respondLink = form.publicToken && form.publishing.audience.kind === "public"
-    ? `${workspaceOrigin()}/#/public-forms/${form.publicToken}`
-    : `${workspaceOrigin()}/#/forms/${form.id}/respond`;
+  const respondLink =
+    form.publicToken && form.publishing.audience.kind === "public"
+      ? `${workspaceOrigin()}/#/public-forms/${form.publicToken}`
+      : `${workspaceOrigin()}/#/forms/${form.id}/respond`;
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}
-      title={t("forms.publish.title")} closeLabel={busy ? undefined : t("forms.action.close")}
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !busy) onClose();
+      }}
+      title={t("forms.publish.title")}
+      closeLabel={busy ? undefined : t("forms.action.close")}
       className="fm-builder-dialog fm-dialog"
       actions={
         <div className="fm-dialog-footer">
           {form.status === "published" ? (
-            <button type="button" className="fm-btn fm-btn-danger" disabled={busy} onClick={() => void handleCloseForm()}>
+            <button
+              type="button"
+              className="fm-btn fm-btn-danger"
+              disabled={busy}
+              onClick={() => void handleCloseForm()}
+            >
               {t("forms.publish.closeForm")}
             </button>
-          ) : <span />}
+          ) : (
+            <span />
+          )}
           <div className="fm-row">
-            <button type="button" className="fm-btn" disabled={busy} onClick={onClose}>{t("forms.action.close")}</button>
-            <button type="button" className="fm-btn fm-btn-primary" disabled={busy} onClick={() => void handlePublish()}>
+            <button type="button" className="fm-btn" disabled={busy} onClick={onClose}>
+              {t("forms.action.close")}
+            </button>
+            <button
+              type="button"
+              className="fm-btn fm-btn-primary"
+              disabled={busy}
+              onClick={() => void handlePublish()}
+            >
               {t("forms.publish.publishButton")}
             </button>
           </div>
         </div>
-      }>
+      }
+    >
       <div className="fm-field">
         <label htmlFor="fm-audience-kind">{t("forms.publish.audienceLabel")}</label>
         <SelectControl
@@ -200,7 +250,9 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
               <label>{kind === "users" ? t("forms.publish.pickUsers") : t("forms.publish.pickGroups")}</label>
               <PeoplePicker
                 label={kind === "users" ? t("forms.publish.pickUsers") : t("forms.publish.pickGroups")}
-                placeholder={kind === "users" ? t("forms.publish.pickUsersPlaceholder") : t("forms.publish.pickGroupsPlaceholder")}
+                placeholder={
+                  kind === "users" ? t("forms.publish.pickUsersPlaceholder") : t("forms.publish.pickGroupsPlaceholder")
+                }
                 kinds={kind === "users" ? ["person"] : ["group"]}
                 exclude={selectedTokens}
                 onPick={(entry) => addTargetId(entry.id, entry.name)}
@@ -223,7 +275,9 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
                 {departments
                   .filter((d) => !selectedTokens.includes(d.id))
                   .map((d) => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
                   ))}
               </SelectControl>
             </div>
@@ -238,7 +292,14 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
                     <button
                       type="button"
                       aria-label={t("forms.builder.removeOption")}
-                      style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "inline-flex", color: "inherit" }}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        padding: 0,
+                        cursor: "pointer",
+                        display: "inline-flex",
+                        color: "inherit",
+                      }}
                       onClick={() => removeTargetId(tok)}
                     >
                       <X size={14} />
@@ -263,6 +324,7 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
                 type="checkbox"
                 role="switch"
                 checked={includeDescendants}
+                aria-checked={includeDescendants}
                 onChange={(e) => setIncludeDescendants(e.target.checked)}
               />
               <span>{t("forms.publish.includeDescendants")}</span>
@@ -290,6 +352,7 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
                 aria-label={t("forms.responses.acceptingLabel")}
                 disabled={busy}
                 checked={form.publishing.acceptingResponses}
+                aria-checked={form.publishing.acceptingResponses}
                 onChange={(e) => void handleToggleAccepting(e.target.checked)}
               />
             </label>
@@ -298,11 +361,7 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
             <label htmlFor="fm-respond-link">{t("forms.publish.linkLabel")}</label>
             <div className="fm-copy-row">
               <input id="fm-respond-link" className="fm-input" readOnly value={respondLink} />
-              <button
-                type="button"
-                className="fm-btn"
-                onClick={() => handleCopy("main", respondLink)}
-              >
+              <button type="button" className="fm-btn" onClick={() => handleCopy("main", respondLink)}>
                 {copiedKey === "main" ? <Check size={16} /> : <Copy size={16} />}
                 {copiedKey === "main" ? t("forms.action.copied") : t("forms.action.copy")}
               </button>
@@ -333,18 +392,23 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
       )}
 
       <details className="fm-subpanel">
-        <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 500 }}>{t("forms.publish.prefillHeading")}</summary>
+        <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 500 }}>
+          {t("forms.publish.prefillHeading")}
+        </summary>
         <div className="fm-col" style={{ marginTop: 10 }}>
-          {form.questions.filter((q) => q.type !== "file_upload" && q.type !== "line_items").slice(0, 6).map((q) => (
-            <div key={q.id} className="fm-field">
-              <label>{q.title}</label>
-              <input
-                className="fm-input"
-                value={prefillValues[q.id] ?? ""}
-                onChange={(e) => setPrefillValues((prev) => ({ ...prev, [q.id]: e.target.value }))}
-              />
-            </div>
-          ))}
+          {form.questions
+            .filter((q) => q.type !== "file_upload" && q.type !== "line_items")
+            .slice(0, 6)
+            .map((q) => (
+              <div key={q.id} className="fm-field">
+                <label>{q.title}</label>
+                <input
+                  className="fm-input"
+                  value={prefillValues[q.id] ?? ""}
+                  onChange={(e) => setPrefillValues((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                />
+              </div>
+            ))}
           <div>
             <button type="button" className="fm-btn fm-btn-sm" onClick={() => void handleBuildPrefill()}>
               <Link size={16} /> {t("forms.publish.generatePrefill")}
@@ -353,11 +417,7 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
           {prefillUrl && (
             <div className="fm-copy-row">
               <input className="fm-input" readOnly value={prefillUrl} />
-              <button
-                type="button"
-                className="fm-btn fm-btn-sm"
-                onClick={() => handleCopy("prefill", prefillUrl)}
-              >
+              <button type="button" className="fm-btn fm-btn-sm" onClick={() => handleCopy("prefill", prefillUrl)}>
                 {copiedKey === "prefill" ? <Check size={16} /> : <Copy size={16} />}
                 {copiedKey === "prefill" ? t("forms.action.copied") : t("forms.action.copy")}
               </button>
@@ -366,8 +426,12 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
         </div>
       </details>
 
-      {message && <div className="fm-banner fm-banner-success" role="status">{message}</div>}
-      {error && <div className="fm-banner fm-banner-error" role="alert">{error}</div>}
+      {message && <output className="fm-banner fm-banner-success">{message}</output>}
+      {error && (
+        <div className="fm-banner fm-banner-error" role="alert">
+          {error}
+        </div>
+      )}
     </Dialog>
   );
 }

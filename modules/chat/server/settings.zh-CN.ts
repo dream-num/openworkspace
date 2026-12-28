@@ -8,16 +8,19 @@ export default {
   },
   "chat.provider": {
     label: "Chat 存储后端",
-    description: "选择 Chat 消息内容和语音录音的存储方式：auto（默认）在配置了 chat.matrix.url 时使用 Matrix，否则使用内置工作区数据库（SQLite/PostgreSQL）；builtin 强制使用内置数据库；matrix 要求外部 Matrix 服务器（Tuwunel）；none 禁用此组织的 Chat。",
-    options: { "auto": "自动选择", "builtin": "内置数据库", "matrix": "Matrix", "none": "停用聊天" },
+    description:
+      "选择 Chat 消息内容和语音录音的存储方式：auto（默认）在配置了 chat.matrix.url 时使用 Matrix，否则使用内置工作区数据库（SQLite/PostgreSQL）；builtin 强制使用内置数据库；matrix 要求外部 Matrix 服务器（Tuwunel）；none 禁用此组织的 Chat。",
+    options: { auto: "自动选择", builtin: "内置数据库", matrix: "Matrix", none: "停用聊天" },
   },
   "chat.matrix.url": {
     label: "可选 Matrix 消息服务器",
-    description: "可选的组织 Matrix 服务器（Tuwunel）地址，仅由工作区服务端访问。留空则默认使用内置 Chat；与 chat.matrix.jwtKey 一同配置后将替代内置 Chat。",
+    description:
+      "可选的组织 Matrix 服务器（Tuwunel）地址，仅由工作区服务端访问。留空则默认使用内置 Chat；与 chat.matrix.jwtKey 一同配置后将替代内置 Chat。",
   },
   "chat.agents.inactiveDays": {
     label: "判定聊天室成员长期未活跃的天数",
-    description: "成员超过此天数既未阅读也未发言时，聊天室智能体会向管理员提议审核：默认 90 天。智能体不会自行移除成员。",
+    description:
+      "成员超过此天数既未阅读也未发言时，聊天室智能体会向管理员提议审核：默认 90 天。智能体不会自行移除成员。",
   },
   "chat.agents.welcomeBatchSeconds": {
     label: "聊天室智能体合并欢迎新成员的时间窗口（秒）",
@@ -26,7 +29,7 @@ export default {
   "chat.historyDefault": {
     label: "默认会话历史记录",
     description: "新建聊天室和会话时默认开启还是关闭历史记录。",
-    options: { "on": "开启", "off": "关闭" },
+    options: { on: "开启", off: "关闭" },
   },
   "chat.historyDefaultLocked": {
     label: "锁定会话历史记录设置",
@@ -34,8 +37,9 @@ export default {
   },
   "chat.historyToggleAllowedBy": {
     label: "允许谁更改会话历史记录",
-    description: "当未锁定历史记录时，控制谁可以开启或关闭单个会话的历史记录：participants（聊天室管理员、私聊/群聊参与者或组织管理员）、managers（聊天室管理员或组织管理员）或 admins（仅限组织管理员）。",
-    options: { "participants": "参与者", "managers": "管理者", "admins": "管理员" },
+    description:
+      "当未锁定历史记录时，控制谁可以开启或关闭单个会话的历史记录：participants（聊天室管理员、私聊/群聊参与者或组织管理员）、managers（聊天室管理员或组织管理员）或 admins（仅限组织管理员）。",
+    options: { participants: "参与者", managers: "管理者", admins: "管理员" },
   },
   "chat.historyOffExpiryHours": {
     label: "关闭历史记录后的消息过期时间（小时）",
@@ -43,7 +47,8 @@ export default {
   },
   "chat.messageExpiryDays": {
     label: "组织消息自动过期天数",
-    description: "组织聊天消息通过保留策略端口自动过期的天数（0 表示关闭）。有效的法律保全和保留规则始终会保护消息不被删除。",
+    description:
+      "组织聊天消息通过保留策略端口自动过期的天数（0 表示关闭）。有效的法律保全和保留规则始终会保护消息不被删除。",
   },
   "chat.emojiUploads": {
     label: "允许成员上传表情",
@@ -55,22 +60,26 @@ export default {
   },
   "chat.autoAcceptInvitations": {
     label: "自动接受聊天邀请",
-    description: "开启时，受邀加入内部聊天室或私聊的组织成员会自动加入；关闭时，邀请会进入待处理队列，需成员手动接受或拒绝。",
+    description:
+      "开启时，受邀加入内部聊天室或私聊的组织成员会自动加入；关闭时，邀请会进入待处理队列，需成员手动接受或拒绝。",
   },
   "chat.externalMessaging": {
     label: "外部消息策略",
-    description: "控制与外部成员（组织访客）的私聊和群聊：off 禁止全部外部消息，trusted_domains 仅允许受信任合作伙伴域的访客，anyone 允许所有已准入访客。",
-    options: { "off": "关闭", "trusted_domains": "仅限受信任的网域", "anyone": "任何人" },
+    description:
+      "控制与外部成员（组织访客）的私聊和群聊：off 禁止全部外部消息，trusted_domains 仅允许受信任合作伙伴域的访客，anyone 允许所有已准入访客。",
+    options: { off: "关闭", trusted_domains: "仅限受信任的网域", anyone: "任何人" },
   },
   "chat.externalSpaces": {
     label: "外部聊天室策略",
-    description: "控制包含外部成员的聊天室：off 禁止创建外部聊天室或添加外部成员，trusted_domains 仅允许受信任合作伙伴域的访客，anyone 允许所有已准入访客。",
-    options: { "off": "关闭", "trusted_domains": "仅限受信任的网域", "anyone": "任何人" },
+    description:
+      "控制包含外部成员的聊天室：off 禁止创建外部聊天室或添加外部成员，trusted_domains 仅允许受信任合作伙伴域的访客，anyone 允许所有已准入访客。",
+    options: { off: "关闭", trusted_domains: "仅限受信任的网域", anyone: "任何人" },
   },
   "chat.fileSharing": {
     label: "会话中的文件共享限制",
-    description: "控制在聊天会话中发送、上传或授权云端硬盘文件：all 允许所有会话，internal_only 禁止在包含外部成员的会话中共享文件，off 在所有聊天会话中禁用文件共享。",
-    options: { "off": "关闭", "internal_only": "仅限内部会话", "all": "所有会话" },
+    description:
+      "控制在聊天会话中发送、上传或授权云端硬盘文件：all 允许所有会话，internal_only 禁止在包含外部成员的会话中共享文件，off 在所有聊天会话中禁用文件共享。",
+    options: { off: "关闭", internal_only: "仅限内部会话", all: "所有会话" },
   },
   "chat.externalFileSharing": {
     label: "允许在外部会话中共享文件",
@@ -78,8 +87,9 @@ export default {
   },
   "chat.thirdPartyApps": {
     label: "第三方聊天应用管控",
-    description: "控制聊天室和会话中的第三方聊天应用和连接器：allowed 允许已批准应用，trusted_only 仅允许管理员信任的应用，off 禁用第三方聊天应用。",
-    options: { "off": "关闭", "trusted_only": "仅限受信任的应用", "allowed": "允许使用" },
+    description:
+      "控制聊天室和会话中的第三方聊天应用和连接器：allowed 允许已批准应用，trusted_only 仅允许管理员信任的应用，off 禁用第三方聊天应用。",
+    options: { off: "关闭", trusted_only: "仅限受信任的应用", allowed: "允许使用" },
   },
   "chat.thirdPartyApps.allowlist": {
     label: "受信任的第三方聊天应用列表",
@@ -88,7 +98,7 @@ export default {
   "chat.messageTakeBack": {
     label: "消息撤回/删除模式",
     description: "作者收回已发消息的方式：remove（默认）不限时删除消息，recall 在限时内撤回并保留撤回提示。",
-    options: { "remove": "删除消息", "recall": "限时撤回" },
+    options: { remove: "删除消息", recall: "限时撤回" },
   },
   "chat.recallWindowMinutes": {
     label: "消息撤回时限（分钟）",
@@ -116,7 +126,8 @@ export default {
   },
   "chat.messageDeleteWindowMinutes": {
     label: "消息删除时限（分钟）",
-    description: "作者发送普通消息后允许删除或移除的分钟数（0 表示不限时，最高 10080 即 7 天）。聊天室管理员与组织管理员不受时限约束。",
+    description:
+      "作者发送普通消息后允许删除或移除的分钟数（0 表示不限时，最高 10080 即 7 天）。聊天室管理员与组织管理员不受时限约束。",
   },
   "chat.ephemeral.enabled": {
     label: "阅后即焚会话",
@@ -153,11 +164,12 @@ export default {
   "chat.readReceipts": {
     label: "已读回执",
     description: "由个人选择是否发送已读回执，或在整个组织强制开启或关闭。",
-    options: { "personal": "由个人选择", "on": "强制开启", "off": "强制关闭" },
+    options: { personal: "由个人选择", on: "强制开启", off: "强制关闭" },
   },
   "chat.linkPreviews.outside": {
     label: "外部链接预览",
-    description: "是否为外部 https 链接由服务端为发送者抓取预览卡片，并将图片转存至工作区对象存储，使阅读者绝不直接访问外部站点。",
+    description:
+      "是否为外部 https 链接由服务端为发送者抓取预览卡片，并将图片转存至工作区对象存储，使阅读者绝不直接访问外部站点。",
   },
   "chat.linkPreviews.withGuests": {
     label: "含访客会话中的外部链接预览",
@@ -173,23 +185,27 @@ export default {
   },
   "chat.screenshots.enabled": {
     label: "输入框截图",
-    description: "输入框是否提供“截图”：成员选择标签页、窗口或屏幕，对截到的图片裁剪和标注后添加到消息中。图片和粘贴的图片一样，保存在发送者的云端硬盘里。默认开启。Google Chat 没有这个按钮，这里沿用大家熟悉的聊天工具的做法。",
+    description:
+      "输入框是否提供“截图”：成员选择标签页、窗口或屏幕，对截到的图片裁剪和标注后添加到消息中。图片和粘贴的图片一样，保存在发送者的云端硬盘里。默认开启。Google Chat 没有这个按钮，这里沿用大家熟悉的聊天工具的做法。",
   },
   "chat.screenRecording.enabled": {
     label: "输入框录屏",
-    description: "输入框是否提供“录屏”：成员录制标签页、窗口或屏幕，可选择同时录下自己的讲解，然后把视频添加到消息中。成员在通话中时不提供录屏，会议自己的录制会告知所有参会者。默认开启。",
+    description:
+      "输入框是否提供“录屏”：成员录制标签页、窗口或屏幕，可选择同时录下自己的讲解，然后把视频添加到消息中。成员在通话中时不提供录屏，会议自己的录制会告知所有参会者。默认开启。",
   },
   "chat.screenRecording.maxSeconds": {
     label: "录屏最长时长（秒）",
-    description: "输入框录屏的最长时长，单位为秒（10 到 1800）。默认 180 秒，与 Google Chat 录制消息的三分钟一致；上限为 Google Vids 录屏工具的 30 分钟。",
+    description:
+      "输入框录屏的最长时长，单位为秒（10 到 1800）。默认 180 秒，与 Google Chat 录制消息的三分钟一致；上限为 Google Vids 录屏工具的 30 分钟。",
   },
   "chat.videoMessages.enabled": {
     label: "视频消息",
-    description: "输入框的录制菜单是否提供“视频消息”：成员录制自己的摄像头和麦克风，回看后可以重录或发送。视频和其他上传一样，保存在发送者的 Drive 中。默认开启，与 Google Chat 一致。"
+    description:
+      "输入框的录制菜单是否提供“视频消息”：成员录制自己的摄像头和麦克风，回看后可以重录或发送。视频和其他上传一样，保存在发送者的 Drive 中。默认开启，与 Google Chat 一致。",
   },
   "chat.videoMessage.maxSeconds": {
     label: "视频消息最长时长（秒）",
-    description: "视频消息的最长时长，单位为秒（10 到 180）。默认值和上限都是 Google Chat 的三分钟。"
+    description: "视频消息的最长时长，单位为秒（10 到 180）。默认值和上限都是 Google Chat 的三分钟。",
   },
   "chat.linkPreviews.cacheMinutes": {
     label: "外部链接预览缓存时长（分钟）",
@@ -199,14 +215,19 @@ export default {
     label: "预览我发送的外部链接",
     description: "个人偏好设置：关闭后，你发送的外部 https 链接保持为普通链接，不附带预览卡片。",
   },
-  "chat.notificationPauseMinutes": { label: "聊天免打扰时长", description: "暂停所有聊天通知时可选的预设时长，以分钟为单位。" },
+  "chat.notificationPauseMinutes": {
+    label: "聊天免打扰时长",
+    description: "暂停所有聊天通知时可选的预设时长，以分钟为单位。",
+  },
   "chat.messageStyle": {
     label: "消息样式",
-    description: "聊天中消息的显示方式。可填 google、slack 或 lark，也可用 JSON 填写 others、own、side、menu 和 names 五项。组织的样式是部门和群组的默认值，部门和群组的样式是其成员的默认值。未设置时跟随界面外观。",
+    description:
+      "聊天中消息的显示方式。可填 google、slack 或 lark，也可用 JSON 填写 others、own、side、menu 和 names 五项。组织的样式是部门和群组的默认值，部门和群组的样式是其成员的默认值。未设置时跟随界面外观。",
   },
   "chat.messageStyle.personal": {
     label: "允许个人选择消息样式",
-    description: "成员能否自行选择聊天的消息样式。部门和群组可以与组织设置不同。关闭后使用此处设置的样式，个人选择会保留，重新允许后继续生效。",
+    description:
+      "成员能否自行选择聊天的消息样式。部门和群组可以与组织设置不同。关闭后使用此处设置的样式，个人选择会保留，重新允许后继续生效。",
   },
   "chat.quickReactions": {
     label: "快捷回应表情",
@@ -226,7 +247,8 @@ export default {
   },
   "chat.guests.allowed": {
     label: "允许访客使用聊天",
-    description: "默认开启。关闭后，所有访客立即失去聊天访问权限，成员仍保留原有会话。这与 Google Workspace 外部聊天的默认设置一致。",
+    description:
+      "默认开启。关闭后，所有访客立即失去聊天访问权限，成员仍保留原有会话。这与 Google Workspace 外部聊天的默认设置一致。",
   },
   "chat.guests.whoMayAdd": {
     label: "谁可以添加访客",
@@ -286,11 +308,13 @@ export default {
   },
   "chat.retention.directDays": {
     label: "私聊和群聊消息保留天数",
-    description: "超过保留期限后，所有人的相应消息都会被删除。设为 0 表示永久保留，这也是 Google Workspace 的默认做法。",
+    description:
+      "超过保留期限后，所有人的相应消息都会被删除。设为 0 表示永久保留，这也是 Google Workspace 的默认做法。",
   },
   "chat.retention.spaceDays": {
     label: "聊天室消息保留天数",
-    description: "超过保留期限后，所有人的相应聊天室消息都会被删除。设为 0 表示永久保留，这也是 Google Workspace 的默认做法。",
+    description:
+      "超过保留期限后，所有人的相应聊天室消息都会被删除。设为 0 表示永久保留，这也是 Google Workspace 的默认做法。",
   },
   "chat.messages.perMinute": {
     label: "每分钟消息数",
@@ -311,7 +335,8 @@ export default {
   },
   "chat.forward.allowedDestinations": {
     label: "各会话允许转发到的外部目标",
-    description: "每项为包含来源 ID 和目标 ID 两个字符串的 JSON 数组。留空表示全部禁止。星号表示受众政策允许的所有已配置目标。",
+    description:
+      "每项为包含来源 ID 和目标 ID 两个字符串的 JSON 数组。留空表示全部禁止。星号表示受众政策允许的所有已配置目标。",
   },
   "chat.forward.copyTargets": {
     label: "允许接收文件副本的外部目标",

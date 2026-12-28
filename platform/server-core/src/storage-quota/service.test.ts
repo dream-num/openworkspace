@@ -3,7 +3,12 @@ import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import {
-  BYTES_PER_GB, BYTES_PER_MB, BYTES_PER_TB, DEFAULT_STORAGE_PER_SEAT_BYTES, MAX_STORAGE_BYTES, STORAGE_QUOTA_EXCEEDED,
+  BYTES_PER_GB,
+  BYTES_PER_MB,
+  BYTES_PER_TB,
+  DEFAULT_STORAGE_PER_SEAT_BYTES,
+  MAX_STORAGE_BYTES,
+  STORAGE_QUOTA_EXCEEDED,
   storageEvents,
 } from "@open-workspace/core/storage-quota";
 import { memoryStorageQuotaRepository, storageQuotaRepositoryContract } from "./repository.ts";
@@ -24,19 +29,28 @@ storageQuotaRepositoryContract("memoryStorageQuotaRepository", async () => ({
 
 test("BP26: only unscoped checks may use pooled totals, with fresh seats and all contributors", async () => {
   const ctx = ctxOf("org");
-  let seats = 2, full = 0, directory = 0, total: number | undefined = 60;
+  let seats = 2,
+    full = 0,
+    directory = 0,
+    total: number | undefined = 60;
   const service = createStorageQuotaService({
     repository: memoryStorageQuotaRepository(),
     licensedSeats: async () => seats,
-    members: async () => { directory++; return []; },
+    members: async () => {
+      directory++;
+      return [];
+    },
   });
   service.registerContributor({
     app: "drive",
     pooledBytes: async () => total,
     async measure() {
       full++;
-      return { totalBytes: 60, byUser: { ada: 40 },
-        byDrive: { team: { name: "Team", bytes: 20, fileCount: 1, trashedBytes: 0 } } };
+      return {
+        totalBytes: 60,
+        byUser: { ada: 40 },
+        byDrive: { team: { name: "Team", bytes: 20, fileCount: 1, trashedBytes: 0 } },
+      };
     },
   });
   await service.reportUsage(ctx.workspace, "mail", "user", "ada", 5, 1);
@@ -97,10 +111,16 @@ test("calculates 5 TB per licensed seat pool, supports pool expansion, and aggre
           draftsBytes: 1 * BYTES_PER_MB,
           draftsCount: 1,
           byUserTrashedBytes: { "u-ada": 2 * BYTES_PER_MB },
-          largestFiles: [{
-            kind: "large_file", id: "f-big", name: "video.mp4", ownerId: "u-ada", bytes: 8 * BYTES_PER_MB,
-            recommendation: "Review or archive large file.",
-          }],
+          largestFiles: [
+            {
+              kind: "large_file",
+              id: "f-big",
+              name: "video.mp4",
+              ownerId: "u-ada",
+              bytes: 8 * BYTES_PER_MB,
+              recommendation: "Review or archive large file.",
+            },
+          ],
         },
       };
     },
@@ -142,21 +162,47 @@ test("calculates 5 TB per licensed seat pool, supports pool expansion, and aggre
 
   // A 10 MB write pushes Ada to 30 MB > 25 MB -> refused with STORAGE_QUOTA_EXCEEDED
   await assert.rejects(
-    () => service.assertQuota(ctxOf("org-a", "u-ada"), { userId: "u-ada", app: "drive", deltaBytes: 10 * BYTES_PER_MB, operation: "upload" }),
-    (error: unknown) => isWorkspaceError(error) && error.code === "forbidden" && (error.toBody().detail as { reason?: string })?.reason === STORAGE_QUOTA_EXCEEDED,
+    () =>
+      service.assertQuota(ctxOf("org-a", "u-ada"), {
+        userId: "u-ada",
+        app: "drive",
+        deltaBytes: 10 * BYTES_PER_MB,
+        operation: "upload",
+      }),
+    (error: unknown) =>
+      isWorkspaceError(error) &&
+      error.code === "forbidden" &&
+      (error.toBody().detail as { reason?: string })?.reason === STORAGE_QUOTA_EXCEEDED,
   );
   assert.ok(published.some((event) => event.type === storageEvents.thresholdReached.type));
 
   // A 6 MB write into drv-eng pushes it to 21 MB > 20 MB -> refused with scope "drive"
   await assert.rejects(
-    () => service.assertQuota(ctxOf("org-a", "u-ada"), { userId: "u-ada", driveId: "drv-eng", app: "drive", deltaBytes: 6 * BYTES_PER_MB, operation: "upload" }),
+    () =>
+      service.assertQuota(ctxOf("org-a", "u-ada"), {
+        userId: "u-ada",
+        driveId: "drv-eng",
+        app: "drive",
+        deltaBytes: 6 * BYTES_PER_MB,
+        operation: "upload",
+      }),
     (error: unknown) => isWorkspaceError(error) && (error.toBody().detail as { scope?: string })?.scope === "drive",
   );
 
   // Deletions and negative deltas are ALWAYS allowed even when over limit
   await service.setLimits(ctxOf("org-a"), { userLimit: { userId: "u-ada", limitBytes: 1 * BYTES_PER_MB } });
-  await service.assertQuota(ctxOf("org-a", "u-ada"), { userId: "u-ada", app: "drive", deltaBytes: 0, operation: "delete" });
-  await service.assertQuota(ctxOf("org-a", "u-ada"), { userId: "u-ada", app: "drive", deltaBytes: -5 * BYTES_PER_MB, operation: "delete" });
+  await service.assertQuota(ctxOf("org-a", "u-ada"), {
+    userId: "u-ada",
+    app: "drive",
+    deltaBytes: 0,
+    operation: "delete",
+  });
+  await service.assertQuota(ctxOf("org-a", "u-ada"), {
+    userId: "u-ada",
+    app: "drive",
+    deltaBytes: -5 * BYTES_PER_MB,
+    operation: "delete",
+  });
 
   // Clearing per-user override restores default
   await service.setLimits(ctxOf("org-a"), { userLimit: { userId: "u-ada", limitBytes: null } });
@@ -209,49 +255,79 @@ test("enforces org-pool hard ceiling even when user or shared drive crosses warn
 
   // 1. User crosses warning (70 + 16 = 86 MB of 100 MB = 86%), while org pool would reach 156 > 150 MB -> MUST BE REFUSED!
   const userCheck = await service.checkQuota(ctxOf("org-a", "u-ada"), {
-    userId: "u-ada", app: "drive", deltaBytes: 16 * BYTES_PER_MB, operation: "upload",
+    userId: "u-ada",
+    app: "drive",
+    deltaBytes: 16 * BYTES_PER_MB,
+    operation: "upload",
   });
   assert.equal(userCheck.allowed, false);
   assert.equal(userCheck.exceededScope, "organization");
   await assert.rejects(
-    () => service.assertQuota(ctxOf("org-a", "u-ada"), { userId: "u-ada", app: "drive", deltaBytes: 16 * BYTES_PER_MB, operation: "upload" }),
-    (error: unknown) => isWorkspaceError(error) && error.code === "forbidden" && (error.toBody().detail as { scope?: string })?.scope === "organization",
+    () =>
+      service.assertQuota(ctxOf("org-a", "u-ada"), {
+        userId: "u-ada",
+        app: "drive",
+        deltaBytes: 16 * BYTES_PER_MB,
+        operation: "upload",
+      }),
+    (error: unknown) =>
+      isWorkspaceError(error) &&
+      error.code === "forbidden" &&
+      (error.toBody().detail as { scope?: string })?.scope === "organization",
   );
 
   // 2. Shared drive crosses warning (70 + 16 = 86 MB of 100 MB = 86%), while org pool would reach 156 > 150 MB -> MUST BE REFUSED!
   const driveCheck = await service.checkQuota(ctxOf("org-a", "u-ada"), {
-    userId: "u-ada", driveId: "drv-eng", app: "drive", deltaBytes: 16 * BYTES_PER_MB, operation: "upload",
+    userId: "u-ada",
+    driveId: "drv-eng",
+    app: "drive",
+    deltaBytes: 16 * BYTES_PER_MB,
+    operation: "upload",
   });
   assert.equal(driveCheck.allowed, false);
   assert.equal(driveCheck.exceededScope, "organization");
 
   // 3. Same-workspace move (`operation: "move"`) does NOT double-charge org pool, but DOES enforce destination drive/user cap!
   const moveOk = await service.checkQuota(ctxOf("org-a", "u-ada"), {
-    userId: "u-ada", driveId: "drv-eng", app: "drive", deltaBytes: 20 * BYTES_PER_MB, operation: "move",
+    userId: "u-ada",
+    driveId: "drv-eng",
+    app: "drive",
+    deltaBytes: 20 * BYTES_PER_MB,
+    operation: "move",
   });
   assert.equal(moveOk.allowed, true);
   assert.equal(moveOk.status, "warning");
   const moveBlocked = await service.checkQuota(ctxOf("org-a", "u-ada"), {
-    userId: "u-ada", driveId: "drv-eng", app: "drive", deltaBytes: 35 * BYTES_PER_MB, operation: "move",
+    userId: "u-ada",
+    driveId: "drv-eng",
+    app: "drive",
+    deltaBytes: 35 * BYTES_PER_MB,
+    operation: "move",
   });
   assert.equal(moveBlocked.allowed, false);
   assert.equal(moveBlocked.exceededScope, "drive");
 
   // 4. Rejects foreign/non-existent userId and driveId with not_found (404), leaving config unchanged, while allowing limitBytes: null cleanup.
   await assert.rejects(
-    () => service.setLimits(ctxOf("org-a"), {
-      extraPoolBytes: 10 * BYTES_PER_MB,
-      userLimit: { userId: "u-outsider", limitBytes: 50 * BYTES_PER_MB },
-    }),
+    () =>
+      service.setLimits(ctxOf("org-a"), {
+        extraPoolBytes: 10 * BYTES_PER_MB,
+        userLimit: { userId: "u-outsider", limitBytes: 50 * BYTES_PER_MB },
+      }),
     (error: unknown) => isWorkspaceError(error) && error.code === "not_found",
   );
   await assert.rejects(
-    () => service.setLimits(ctxOf("org-a"), {
-      driveLimit: { driveId: "drv-nonexistent", limitBytes: 50 * BYTES_PER_MB },
-    }),
+    () =>
+      service.setLimits(ctxOf("org-a"), {
+        driveLimit: { driveId: "drv-nonexistent", limitBytes: 50 * BYTES_PER_MB },
+      }),
     (error: unknown) => isWorkspaceError(error) && error.code === "not_found",
   );
-  assert.equal((await service.getLimits("org-a")).config.extraPoolBytes, 0, "failed validation must not partially save org config");
+  assert.equal(
+    (await service.getLimits("org-a")).config.extraPoolBytes,
+    0,
+    "failed validation must not partially save org config",
+  );
   // Clearing a stale override with limitBytes: null still succeeds.
   await service.setLimits(ctxOf("org-a"), { userLimit: { userId: "u-departed", limitBytes: null } });
   await service.setLimits(ctxOf("org-a"), { driveLimit: { driveId: "drv-deleted", limitBytes: null } });
@@ -259,11 +335,23 @@ test("enforces org-pool hard ceiling even when user or shared drive crosses warn
   // 5. Rejects NaN / Infinity deltaBytes, trims subjectId on addUsageDelta, and clamps poolTotalBytes safely.
   for (const badDelta of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
     await assert.rejects(
-      () => service.checkQuota(ctxOf("org-a", "u-ada"), { userId: "u-ada", app: "drive", deltaBytes: badDelta, operation: "write" }),
+      () =>
+        service.checkQuota(ctxOf("org-a", "u-ada"), {
+          userId: "u-ada",
+          app: "drive",
+          deltaBytes: badDelta,
+          operation: "write",
+        }),
       (error: unknown) => isWorkspaceError(error) && error.code === "invalid_input",
     );
     await assert.rejects(
-      () => service.assertQuota(ctxOf("org-a", "u-ada"), { userId: "u-ada", app: "drive", deltaBytes: badDelta, operation: "write" }),
+      () =>
+        service.assertQuota(ctxOf("org-a", "u-ada"), {
+          userId: "u-ada",
+          app: "drive",
+          deltaBytes: badDelta,
+          operation: "write",
+        }),
       (error: unknown) => isWorkspaceError(error) && error.code === "invalid_input",
     );
   }
@@ -277,10 +365,18 @@ test("enforces org-pool hard ceiling even when user or shared drive crosses warn
 
   // Safe integer clamping when seats * perSeatBytes + extraPoolBytes exceeds Number.MAX_SAFE_INTEGER.
   const manySeats = Array.from({ length: 12 }, (_, idx) => ({
-    userId: `u-${idx}`, name: `User ${idx}`, activeLicensed: true,
+    userId: `u-${idx}`,
+    name: `User ${idx}`,
+    activeLicensed: true,
   }));
-  const largeService = createStorageQuotaService({ repository: memoryStorageQuotaRepository(), members: async () => manySeats });
-  await largeService.setLimits(ctxOf("org-big"), { perSeatBytes: MAX_STORAGE_BYTES, extraPoolBytes: MAX_STORAGE_BYTES });
+  const largeService = createStorageQuotaService({
+    repository: memoryStorageQuotaRepository(),
+    members: async () => manySeats,
+  });
+  await largeService.setLimits(ctxOf("org-big"), {
+    perSeatBytes: MAX_STORAGE_BYTES,
+    extraPoolBytes: MAX_STORAGE_BYTES,
+  });
   const bigOverview = await largeService.overview(ctxOf("org-big"));
   assert.equal(bigOverview.poolTotalBytes, Number.MAX_SAFE_INTEGER);
   assert.ok(Number.isSafeInteger(bigOverview.poolTotalBytes));

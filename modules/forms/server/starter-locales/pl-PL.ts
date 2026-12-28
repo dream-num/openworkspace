@@ -19,5 +19,5 @@ export default {
   fieldAccess: "Wybierz inteligentną tabelę, którą możesz edytować.",
   fieldChanged: "Połączone pole się zmieniło. Edytor formularza musi wybrać je ponownie.",
   invalidBinding: "Wybierz każde pole tylko raz z tej samej tabeli. Sprawdź typy i opcje pól.",
-  options: ["Opcja 1","Opcja 2"],
+  options: ["Opcja 1", "Opcja 2"],
 };

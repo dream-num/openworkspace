@@ -5,7 +5,8 @@ export default {
   "blank.audience": "自訂設定與目錄匯入",
   "small-team.name": "敏捷小型團隊",
   "small-team.tagline": "精簡的團隊架構、基本簽核和共用公司手冊。",
-  "small-team.description": "設立 4 個平行團隊和組織共用雲端硬碟「規章制度」，收錄遠距與混合辦公手冊、費用規範和安全指南。制度、範本和標準供全員唯讀，發布須經管控。另含每週工作技能和核心簽核。",
+  "small-team.description":
+    "設立 4 個平行團隊和組織共用雲端硬碟「規章制度」，收錄遠距與混合辦公手冊、費用規範和安全指南。制度、範本和標準供全員唯讀，發布須經管控。另含每週工作技能和核心簽核。",
   "small-team.audience": "新創公司與成長中的團隊（10–50 人）",
   "policies.name": "規章制度",
   "small-team.department.product-tech": "產品與工程部",
@@ -18,22 +19,28 @@ export default {
   "small-team.role.ops-owner.description": "審核費用核銷、供應商發票與辦公採購。",
   "small-team.policy.team-handbook.title": "遠端與混合工作運作手冊",
   "small-team.policy.team-handbook.summary": "手冊優先的非同步溝通、核心重疊時段、決策責任及會議規範。",
-  "small-team.policy.team-handbook.body": "# 遠端與混合工作運作手冊\n\n## 1. 手冊優先與非同步溝通\n- 安排即時會議前，原則上先在共用雲端硬碟文件和專案空間以書面更新進度。\n- 每場週期性會議須提前 24 小時提供書面議程，會後 24 小時內記錄決議並指定一位直接負責人（DRI）。\n- 聊天可以中斷。長期規範、專案計畫及政策請存放於受管控的規章制度雲端硬碟。\n\n## 2. 核心協作時段與彈性\n- 團隊所在地工作日 10:00–16:00 為共同工作時段。其餘時間收到的非同步訊息應在 1 個工作日內回覆。\n- 調整班表或出差時，請更新日曆上的工作時間和不在辦公室狀態。\n\n## 3. 休假與代理\n- 計畫休假 1–3 天須至少提前 3 個工作日透過簽核提交申請，4 天以上須至少提前 10 個工作日並指定代理人。\n- 管理團隊每半年審查本手冊一次。",
+  "small-team.policy.team-handbook.body":
+    "# 遠端與混合工作運作手冊\n\n## 1. 手冊優先與非同步溝通\n- 安排即時會議前，原則上先在共用雲端硬碟文件和專案空間以書面更新進度。\n- 每場週期性會議須提前 24 小時提供書面議程，會後 24 小時內記錄決議並指定一位直接負責人（DRI）。\n- 聊天可以中斷。長期規範、專案計畫及政策請存放於受管控的規章制度雲端硬碟。\n\n## 2. 核心協作時段與彈性\n- 團隊所在地工作日 10:00–16:00 為共同工作時段。其餘時間收到的非同步訊息應在 1 個工作日內回覆。\n- 調整班表或出差時，請更新日曆上的工作時間和不在辦公室狀態。\n\n## 3. 休假與代理\n- 計畫休假 1–3 天須至少提前 3 個工作日透過簽核提交申請，4 天以上須至少提前 10 個工作日並指定代理人。\n- 管理團隊每半年審查本手冊一次。",
   "small-team.policy.simple-expense-guide.title": "費用與差旅報銷政策",
   "small-team.policy.simple-expense-guide.summary": "明細收據門檻、軟硬體事前核准限額、差旅上限及結算週期。",
-  "small-team.policy.simple-expense-guide.body": "# 費用與差旅報銷政策\n\n## 1. 指導原則\n像花自己的錢一樣使用公司資金，重視任務效益、透明度及公平市價。\n\n## 2. 事前核准與限額\n- 不超過 500 美元的日常用品或客戶餐費，提交時由團隊主管審查。\n- 超過 500 美元的軟體訂閱、外包服務或硬體，採購前須透過簽核取得書面核准。\n- 住宿每晚上限為大都會區 220 美元、一般城市 150 美元。航程未滿 6 小時搭乘經濟艙。\n\n## 3. 收據與每月結算\n- 每筆超過 25 美元的費用須附列有商家、日期和幣別的明細收據。\n- 費用發生後 30 天內提出申請。每月 25 日前（含當日）提交且獲准者於月底結算。\n- 營運負責人維護本政策。",
+  "small-team.policy.simple-expense-guide.body":
+    "# 費用與差旅報銷政策\n\n## 1. 指導原則\n像花自己的錢一樣使用公司資金，重視任務效益、透明度及公平市價。\n\n## 2. 事前核准與限額\n- 不超過 500 美元的日常用品或客戶餐費，提交時由團隊主管審查。\n- 超過 500 美元的軟體訂閱、外包服務或硬體，採購前須透過簽核取得書面核准。\n- 住宿每晚上限為大都會區 220 美元、一般城市 150 美元。航程未滿 6 小時搭乘經濟艙。\n\n## 3. 收據與每月結算\n- 每筆超過 25 美元的費用須附列有商家、日期和幣別的明細收據。\n- 費用發生後 30 天內提出申請。每月 25 日前（含當日）提交且獲准者於月底結算。\n- 營運負責人維護本政策。",
   "small-team.policy.infosec-acceptable-use.title": "資訊安全與可接受使用政策",
   "small-team.policy.infosec-acceptable-use.summary": "MFA 及裝置加密基準、資料分級、AI 工具規範與裝置遺失通報。",
-  "small-team.policy.infosec-acceptable-use.body": "# 資訊安全與可接受使用政策\n\n## 1. 帳號與端點基準\n- 所有工作區、程式碼、雲端及財務帳號均須啟用 MFA 或通行金鑰，切勿共用憑證。\n- 所有工作裝置須啟用全碟加密、螢幕自動鎖定（最多 5 分鐘），並及時安裝作業系統安全更新。\n\n## 2. 資料分級與分享\n- **公開**涵蓋經核准的行銷或公開文件。**內部**涵蓋團隊計畫與手冊。**機密**涵蓋客戶資料、薪資、合約及憑證。\n- 切勿將機密檔案或原始客戶紀錄上傳至未經核准的個人雲端硬碟或外部 AI 服務。\n\n## 3. 事件通報\n- 裝置遺失或遭竊、疑似網路釣魚或誤分享給外部時，須在 2 小時內通報營運與資安團隊，以便迅速撤銷工作階段。",
+  "small-team.policy.infosec-acceptable-use.body":
+    "# 資訊安全與可接受使用政策\n\n## 1. 帳號與端點基準\n- 所有工作區、程式碼、雲端及財務帳號均須啟用 MFA 或通行金鑰，切勿共用憑證。\n- 所有工作裝置須啟用全碟加密、螢幕自動鎖定（最多 5 分鐘），並及時安裝作業系統安全更新。\n\n## 2. 資料分級與分享\n- **公開**涵蓋經核准的行銷或公開文件。**內部**涵蓋團隊計畫與手冊。**機密**涵蓋客戶資料、薪資、合約及憑證。\n- 切勿將機密檔案或原始客戶紀錄上傳至未經核准的個人雲端硬碟或外部 AI 服務。\n\n## 3. 事件通報\n- 裝置遺失或遭竊、疑似網路釣魚或誤分享給外部時，須在 2 小時內通報營運與資安團隊，以便迅速撤銷工作階段。",
   "small-team.skill.weekly-team-digest.name": "團隊週報彙整",
   "small-team.skill.weekly-team-digest.description": "需要從進度更新、筆記或聊天室討論串彙整團隊週報時使用。",
-  "small-team.skill.weekly-team-digest.instructions": "撰寫精簡的團隊週報，分為本週交付成果、進行中工作（註明負責人）、待決策的阻礙及下週重點。每項少於 20 個詞，原樣保留日期和數字。",
+  "small-team.skill.weekly-team-digest.instructions":
+    "撰寫精簡的團隊週報，分為本週交付成果、進行中工作（註明負責人）、待決策的阻礙及下週重點。每項少於 20 個詞，原樣保留日期和數字。",
   "small-team.skill.decision-memo.name": "單頁決策備忘錄",
   "small-team.skill.decision-memo.description": "需要將提案或利弊權衡整理成清楚的團隊決策備忘錄時使用。",
-  "small-team.skill.decision-memo.instructions": "草擬一頁決策備忘錄，列出背景與目標、考慮過的方案（以表格比較優缺點和工作量）、建議方案、負責人與目標日期及未解決的風險。避免贅述，明列假設。",
+  "small-team.skill.decision-memo.instructions":
+    "草擬一頁決策備忘錄，列出背景與目標、考慮過的方案（以表格比較優缺點和工作量）、建議方案、負責人與目標日期及未解決的風險。避免贅述，明列假設。",
   "finance.name": "財務、費用與法規遵循",
   "finance.tagline": "分層授權、差旅費用政策和可供稽核的工作流程。",
-  "finance.description": "預先設定財務規劃與分析（FP&A）、會計、資金管理和內部稽核部門、分級簽核額度角色及財務審核技能。組織共用雲端硬碟「規章制度」收錄差旅費用、授權和月底結帳規範，制度、範本和標準供全員唯讀，發布須經管控。",
+  "finance.description":
+    "預先設定財務規劃與分析（FP&A）、會計、資金管理和內部稽核部門、分級簽核額度角色及財務審核技能。組織共用雲端硬碟「規章制度」收錄差旅費用、授權和月底結帳規範，制度、範本和標準供全員唯讀，發布須經管控。",
   "finance.audience": "財務團隊、財務主管與內部稽核人員",
   "finance.department.fin-root": "財務部",
   "finance.department.fin-fpa": "財務規劃分析與預算",
@@ -48,25 +55,32 @@ export default {
   "finance.role.internal-auditor.description": "審查職責分離管控措施與例外事項的稽核軌跡。",
   "finance.policy.te-policy.title": "全球差旅與費用報銷政策",
   "finance.policy.te-policy.summary": "每日津貼上限、住宿分級、收據門檻、公司卡規範及重複報銷控管。",
-  "finance.policy.te-policy.body": "# 全球差旅與費用報銷政策\n\n## 1. 住宿、機票與餐費\n- 標準住宿未稅上限為一線城市每晚 250 美元、一般城市每晚 160 美元。\n- 附明細收據的餐費每日最高 75 美元。酒類須標記為客戶招待。\n- 可行時至少提前 14 天預訂經濟艙。未滿 4 小時的行程優先搭乘鐵路。\n\n## 2. 文件與上呈控管\n- 每筆超過 25 美元的費用必須附明細收據。\n- 超過 2,000 美元、超過類別上限或缺少事前核准差旅申請的報銷，自動轉交財務主管。\n- 應付帳款（AP）預審會標記重複收據號碼、週末私人消費及拆分交易。\n\n## 3. 結算與稽核\n- 返程後 30 個日曆日內提交費用報告。內稽每季抽查 10% 的已核准申請。",
+  "finance.policy.te-policy.body":
+    "# 全球差旅與費用報銷政策\n\n## 1. 住宿、機票與餐費\n- 標準住宿未稅上限為一線城市每晚 250 美元、一般城市每晚 160 美元。\n- 附明細收據的餐費每日最高 75 美元。酒類須標記為客戶招待。\n- 可行時至少提前 14 天預訂經濟艙。未滿 4 小時的行程優先搭乘鐵路。\n\n## 2. 文件與上呈控管\n- 每筆超過 25 美元的費用必須附明細收據。\n- 超過 2,000 美元、超過類別上限或缺少事前核准差旅申請的報銷，自動轉交財務主管。\n- 應付帳款（AP）預審會標記重複收據號碼、週末私人消費及拆分交易。\n\n## 3. 結算與稽核\n- 返程後 30 個日曆日內提交費用報告。內稽每季抽查 10% 的已核准申請。",
   "finance.policy.doa-matrix.title": "授權（DoA）與控制矩陣",
   "finance.policy.doa-matrix.summary": "金額簽核級距、供應商主檔雙重控管及職責分離界線。",
-  "finance.policy.doa-matrix.body": "# 授權（DoA）與控制矩陣\n\n## 1. 支出簽核級距\n- 預算內不超過 5,000 美元由成本中心負責人核准。\n- 5,001 至 50,000 美元或任何預算外項目，由成本中心負責人與財務主管共同核准。\n- 超過 50,000 美元或跨年度承諾，須由高階財務委員會簽核並由法務審查合約。\n\n## 2. 職責分離（SoD）\n- 申請人不得核准自己的報銷、請購或日記帳分錄。\n- 新增或變更供應商銀行帳戶，須由資金管理與會計透過電子郵件以外的方式雙重驗證。\n\n## 3. 檢視頻率\n- 財務主管與內稽每季查核角色指派及簽核限額。",
+  "finance.policy.doa-matrix.body":
+    "# 授權（DoA）與控制矩陣\n\n## 1. 支出簽核級距\n- 預算內不超過 5,000 美元由成本中心負責人核准。\n- 5,001 至 50,000 美元或任何預算外項目，由成本中心負責人與財務主管共同核准。\n- 超過 50,000 美元或跨年度承諾，須由高階財務委員會簽核並由法務審查合約。\n\n## 2. 職責分離（SoD）\n- 申請人不得核准自己的報銷、請購或日記帳分錄。\n- 新增或變更供應商銀行帳戶，須由資金管理與會計透過電子郵件以外的方式雙重驗證。\n\n## 3. 檢視頻率\n- 財務主管與內稽每季查核角色指派及簽核限額。",
   "finance.policy.close-audit-policy.title": "月底結帳與財務佐證政策",
   "finance.policy.close-audit-policy.summary": "BD+1 至 BD+5 截止節點、應計項目重大性門檻及 7 年稽核保存標準。",
-  "finance.policy.close-audit-policy.body": "# 月底結帳與財務佐證政策\n\n## 1. 標準結帳日程\n- BD+1 應付帳款（AP）明細帳、薪資輸入及費用於 18:00 UTC 截止。\n- BD+2 將未開票收入、預付費用攤銷及達 2,500 美元的供應商應計費用連同佐證明細表入帳。\n- BD+3 完成銀行、公司卡及公司間對帳，交第二位編製人覆核。\n- BD+5 財務主管簽核試算表並向主管發送差異分析資料。\n\n## 2. 佐證保存\n- 已簽署對帳表、手動分錄佐證及董事會報告須在不可變更的結帳資料夾內保存至少 7 年。",
+  "finance.policy.close-audit-policy.body":
+    "# 月底結帳與財務佐證政策\n\n## 1. 標準結帳日程\n- BD+1 應付帳款（AP）明細帳、薪資輸入及費用於 18:00 UTC 截止。\n- BD+2 將未開票收入、預付費用攤銷及達 2,500 美元的供應商應計費用連同佐證明細表入帳。\n- BD+3 完成銀行、公司卡及公司間對帳，交第二位編製人覆核。\n- BD+5 財務主管簽核試算表並向主管發送差異分析資料。\n\n## 2. 佐證保存\n- 已簽署對帳表、手動分錄佐證及董事會報告須在不可變更的結帳資料夾內保存至少 7 年。",
   "finance.skill.expense-policy-check.name": "費用政策預審",
   "finance.skill.expense-policy-check.description": "需要依公司差旅及費用規定預審報銷申請或收據時使用。",
-  "finance.skill.expense-policy-check.instructions": "依差旅及費用政策逐項檢查收據、住宿與餐費上限、費用類別及疑似重複請款。提供結構化清單，逐項標記「通過」「待查」或「上呈」，並引用政策條文。",
+  "finance.skill.expense-policy-check.instructions":
+    "依差旅及費用政策逐項檢查收據、住宿與餐費上限、費用類別及疑似重複請款。提供結構化清單，逐項標記「通過」「待查」或「上呈」，並引用政策條文。",
   "finance.skill.budget-variance-brief.name": "每月預算差異簡報",
   "finance.skill.budget-variance-brief.description": "需要根據財務試算表說明預算與實際差異時使用。",
-  "finance.skill.budget-variance-brief.instructions": "依成本中心彙整預算與實際金額，標出偏差超過 ±10% 的項目，區分時間差與結構性超支，原樣保留確切金額，並列出下次結帳的 3 項具體措施。",
+  "finance.skill.budget-variance-brief.instructions":
+    "依成本中心彙整預算與實際金額，標出偏差超過 ±10% 的項目，區分時間差與結構性超支，原樣保留確切金額，並列出下次結帳的 3 項具體措施。",
   "finance.skill.close-readiness-summary.name": "月底結帳檢查表摘要",
   "finance.skill.close-readiness-summary.description": "需要報告月結準備情況、未完成的對帳和應計項目時使用。",
-  "finance.skill.close-readiness-summary.instructions": "產生結帳準備報告，分為已完成工作、未完成對帳（含負責人與未結時間）、待處理應計項目和稽核風險。標記超過 48 小時的阻礙。",
+  "finance.skill.close-readiness-summary.instructions":
+    "產生結帳準備報告，分為已完成工作、未完成對帳（含負責人與未結時間）、待處理應計項目和稽核風險。標記超過 48 小時的阻礙。",
   "manufacturing.name": "製造與供應鏈",
   "manufacturing.tagline": "工廠營運、品質保證、供應商管控及 CAPA 文件。",
-  "manufacturing.description": "建立生產、品質保證、供應鏈和環安衛（EHS）團隊，提供 CAPA 與供應商稽核技能及採購簽核。組織共用雲端硬碟「規章制度」收錄安全、品質和供應商的標準作業程序。制度、範本和標準供全員唯讀，發布須經管控。",
+  "manufacturing.description":
+    "建立生產、品質保證、供應鏈和環安衛（EHS）團隊，提供 CAPA 與供應商稽核技能及採購簽核。組織共用雲端硬碟「規章制度」收錄安全、品質和供應商的標準作業程序。制度、範本和標準供全員唯讀，發布須經管控。",
   "manufacturing.audience": "工廠、硬體製造商與供應鏈營運團隊",
   "manufacturing.department.mfg-ops": "工廠營運部",
   "manufacturing.department.mfg-prod": "生產與維護",
@@ -79,22 +93,30 @@ export default {
   "manufacturing.role.quality-release-lead.description": "簽核不合格品處置、CAPA 結案與供應商稽核。",
   "manufacturing.policy.quality-escalation-sop.title": "不符合事項與 CAPA 上報標準作業程序（SOP）",
   "manufacturing.policy.quality-escalation-sop.summary": "圍堵 SLA、隔離標示、8D 根因分析時程及批次解禁權限。",
-  "manufacturing.policy.quality-escalation-sop.body": "# 不符合事項與 CAPA 上報標準作業程序（SOP）\n\n## 1. 圍堵與隔離\n- 影響安全、法規遵循或客戶出貨的重大缺陷須立即圍堵，4 小時內掛紅牌隔離。\n- 物料移至 MRB 隔離區前，記錄批號、機台 ID、班別及疑似異常數量。\n\n## 2. 根本原因與矯正措施\n- 24 小時內提交 D1–D3 圍堵摘要，5 個工作日內提交完整 5-Why / 8D 根因分析計畫。\n- 關閉 CAPA 前，須連續 3 個生產批次驗證矯正措施的有效性。\n\n## 3. 放行權限\n- 僅品質放行主管可解除生產批次凍結，或核准重工與特採處置。",
+  "manufacturing.policy.quality-escalation-sop.body":
+    "# 不符合事項與 CAPA 上報標準作業程序（SOP）\n\n## 1. 圍堵與隔離\n- 影響安全、法規遵循或客戶出貨的重大缺陷須立即圍堵，4 小時內掛紅牌隔離。\n- 物料移至 MRB 隔離區前，記錄批號、機台 ID、班別及疑似異常數量。\n\n## 2. 根本原因與矯正措施\n- 24 小時內提交 D1–D3 圍堵摘要，5 個工作日內提交完整 5-Why / 8D 根因分析計畫。\n- 關閉 CAPA 前，須連續 3 個生產批次驗證矯正措施的有效性。\n\n## 3. 放行權限\n- 僅品質放行主管可解除生產批次凍結，或核准重工與特採處置。",
   "manufacturing.policy.ehs-safety-rules.title": "生產現場 EHS 與上鎖掛牌政策",
   "manufacturing.policy.ehs-safety-rules.summary": "強制穿戴 PPE 的區域、上鎖掛牌確認、動火許可及虛驚事件通報。",
-  "manufacturing.policy.ehs-safety-rules.body": "# 生產現場 EHS 與上鎖掛牌政策\n\n## 1. 保命措施\n- 未實際上鎖掛牌（LOTO）並驗證零能量前，禁止維修、清障或校正設備。\n- 所有標示的生產及倉庫走道皆須穿戴 PPE（護目鏡、鋼頭鞋及聽力防護具）。\n- 動火、局限空間及高處作業須有每日簽署的 EHS 許可證。\n\n## 2. 虛驚事件與停工權\n- 每位員工均可無條件停止不安全作業，且不受懲處。\n- 每起虛驚事件須在當班記錄，以便交班前完成矯正查核。",
+  "manufacturing.policy.ehs-safety-rules.body":
+    "# 生產現場 EHS 與上鎖掛牌政策\n\n## 1. 保命措施\n- 未實際上鎖掛牌（LOTO）並驗證零能量前，禁止維修、清障或校正設備。\n- 所有標示的生產及倉庫走道皆須穿戴 PPE（護目鏡、鋼頭鞋及聽力防護具）。\n- 動火、局限空間及高處作業須有每日簽署的 EHS 許可證。\n\n## 2. 虛驚事件與停工權\n- 每位員工均可無條件停止不安全作業，且不受懲處。\n- 每起虛驚事件須在當班記錄，以便交班前完成矯正查核。",
   "manufacturing.policy.supplier-quality-standard.title": "供應商品質與進料檢驗標準",
-  "manufacturing.policy.supplier-quality-standard.summary": "AQL 進料抽樣計畫、首件簽核、OTIF/PPM 評分表及 SCAR 啟動條件。",
-  "manufacturing.policy.supplier-quality-standard.body": "# 供應商品質與進料檢驗標準\n\n## 1. 進料與首件檢驗\n- 關鍵零件依 ISO 2859-1 AQL 0.65（主要）／2.5（次要）檢驗，每批須有分析證明書（CoA）。\n- 供應商變更工程或工裝後，大量出貨前須取得首件檢驗（FAI）書面核准。\n\n## 2. 季度評分與上報\n- 準時足量交貨率（OTIF）至少 96%，進料不良率不超過 500 PPM。\n- 批次遭拒收或連續兩個月未達標時，須正式發出供應商矯正措施要求（SCAR）。",
+  "manufacturing.policy.supplier-quality-standard.summary":
+    "AQL 進料抽樣計畫、首件簽核、OTIF/PPM 評分表及 SCAR 啟動條件。",
+  "manufacturing.policy.supplier-quality-standard.body":
+    "# 供應商品質與進料檢驗標準\n\n## 1. 進料與首件檢驗\n- 關鍵零件依 ISO 2859-1 AQL 0.65（主要）／2.5（次要）檢驗，每批須有分析證明書（CoA）。\n- 供應商變更工程或工裝後，大量出貨前須取得首件檢驗（FAI）書面核准。\n\n## 2. 季度評分與上報\n- 準時足量交貨率（OTIF）至少 96%，進料不良率不超過 500 PPM。\n- 批次遭拒收或連續兩個月未達標時，須正式發出供應商矯正措施要求（SCAR）。",
   "manufacturing.skill.eight-d-capa-draft.name": "8D 品質異常報告",
   "manufacturing.skill.eight-d-capa-draft.description": "需要依現場缺陷紀錄撰寫或審查 8D / CAPA 報告時使用。",
-  "manufacturing.skill.eight-d-capa-draft.instructions": "將缺陷紀錄整理為 D1 團隊、D2 問題描述（含批號與不良率）、D3 圍堵措施、D4 根本原因、D5 永久矯正措施、D6 驗證計畫、D7 預防措施更新、D8 結案條件。標記缺少的批號或驗證證據。",
+  "manufacturing.skill.eight-d-capa-draft.instructions":
+    "將缺陷紀錄整理為 D1 團隊、D2 問題描述（含批號與不良率）、D3 圍堵措施、D4 根本原因、D5 永久矯正措施、D6 驗證計畫、D7 預防措施更新、D8 結案條件。標記缺少的批號或驗證證據。",
   "manufacturing.skill.supplier-scorecard-brief.name": "供應商交貨與品質簡報",
-  "manufacturing.skill.supplier-scorecard-brief.description": "需要彙整供應商 OTIF 交貨表現、PPM 不良率及交期風險時使用。",
-  "manufacturing.skill.supplier-scorecard-brief.instructions": "彙整供應商指標，包括準時足量交貨率（OTIF）、進料不良率（PPM）、交期偏差和單一來源瓶頸。依優先順序列出需立即擬訂矯正計畫的供應商。",
+  "manufacturing.skill.supplier-scorecard-brief.description":
+    "需要彙整供應商 OTIF 交貨表現、PPM 不良率及交期風險時使用。",
+  "manufacturing.skill.supplier-scorecard-brief.instructions":
+    "彙整供應商指標，包括準時足量交貨率（OTIF）、進料不良率（PPM）、交期偏差和單一來源瓶頸。依優先順序列出需立即擬訂矯正計畫的供應商。",
   "engineering.name": "軟體工程與產品",
   "engineering.tagline": "RFC 審查、事故檢討、安全政策和發布檢查清單。",
-  "engineering.description": "建立產品、工程、基礎架構／SRE 和安全團隊，提供 RFC、事故檢討與版本說明技能。組織共用雲端硬碟「規章制度」收錄事故應變、安全 SDLC 和 RFC 管理規範。制度、範本和標準供全員唯讀，發布須經管控。",
+  "engineering.description":
+    "建立產品、工程、基礎架構／SRE 和安全團隊，提供 RFC、事故檢討與版本說明技能。組織共用雲端硬碟「規章制度」收錄事故應變、安全 SDLC 和 RFC 管理規範。制度、範本和標準供全員唯讀，發布須經管控。",
   "engineering.audience": "軟體研發、SaaS 與產品組織",
   "engineering.department.eng-root": "工程部",
   "engineering.department.eng-platform": "平台與 SRE",
@@ -106,26 +128,34 @@ export default {
   "engineering.role.security-reviewer.name": "資安審查員",
   "engineering.role.security-reviewer.description": "簽核涉及敏感資料或第三方供應商的架構變更。",
   "engineering.policy.incident-response-policy.title": "正式環境事件應變與回顧政策",
-  "engineering.policy.incident-response-policy.summary": "嚴重度定義（SEV1–SEV3）、事件指揮官職責、更新頻率與不究責回顧。",
-  "engineering.policy.incident-response-policy.body": "# 正式環境事件應變與回顧政策\n\n## 1. 嚴重度與回應 SLA\n- **SEV1（危急）** 全體客戶服務中斷、有資料遺失風險或資安事件正在發生。15 分鐘內確認，每 30 分鐘更新利害關係人。\n- **SEV2（重大）** 核心流程受損且無替代方案。30 分鐘內確認，每 2 小時更新。\n- **SEV3（輕微）** 局部缺陷且有替代方案。1 個工作日內分流。\n\n## 2. 指揮與安全緩解\n- SEV1/SEV2 立即指定事件指揮官（IC）與溝通主管。\n- 先透過功能旗標緊急停用或回復版本恢復客戶服務，再深入鑑識除錯。正式環境緊急修補須經同儕審查或合併後立即稽核。\n\n## 3. 不究責回顧\n- 3 個工作日內發布不究責回顧，含根本原因、時間軸（UTC）及已指派負責人的預防措施。",
+  "engineering.policy.incident-response-policy.summary":
+    "嚴重度定義（SEV1–SEV3）、事件指揮官職責、更新頻率與不究責回顧。",
+  "engineering.policy.incident-response-policy.body":
+    "# 正式環境事件應變與回顧政策\n\n## 1. 嚴重度與回應 SLA\n- **SEV1（危急）** 全體客戶服務中斷、有資料遺失風險或資安事件正在發生。15 分鐘內確認，每 30 分鐘更新利害關係人。\n- **SEV2（重大）** 核心流程受損且無替代方案。30 分鐘內確認，每 2 小時更新。\n- **SEV3（輕微）** 局部缺陷且有替代方案。1 個工作日內分流。\n\n## 2. 指揮與安全緩解\n- SEV1/SEV2 立即指定事件指揮官（IC）與溝通主管。\n- 先透過功能旗標緊急停用或回復版本恢復客戶服務，再深入鑑識除錯。正式環境緊急修補須經同儕審查或合併後立即稽核。\n\n## 3. 不究責回顧\n- 3 個工作日內發布不究責回顧，含根本原因、時間軸（UTC）及已指派負責人的預防措施。",
   "engineering.policy.secure-sdlc-guide.title": "資訊安全、安全 SDLC 與機密管理政策",
   "engineering.policy.secure-sdlc-guide.summary": "禁止提交機密、正式環境最小權限、相依套件授權檢查與修補 SLA。",
-  "engineering.policy.secure-sdlc-guide.body": "# 資訊安全、安全 SDLC 與機密管理政策\n\n## 1. 機密與憑證\n- 切勿將 API 金鑰、私密憑證、權杖或客戶紀錄寫入原始碼版本控制、日誌或工單。\n- 立即輪替外洩憑證，部署機密僅可存放於經核准的機密管理工具。\n\n## 2. 相依套件與程式碼控管\n- 每項正式環境變更須通過自動化 CI 檢查及至少一位合格同儕審查。\n- 新增第三方程式庫須於發布前驗證授權並掃描漏洞。\n\n## 3. 正式環境存取與漏洞 SLA\n- 正式環境資料存取須有時限、可稽核且嚴守最小權限。\n- 重大 CVE 須在 72 小時內修補，高風險 CVE 須在 14 天內修補。",
+  "engineering.policy.secure-sdlc-guide.body":
+    "# 資訊安全、安全 SDLC 與機密管理政策\n\n## 1. 機密與憑證\n- 切勿將 API 金鑰、私密憑證、權杖或客戶紀錄寫入原始碼版本控制、日誌或工單。\n- 立即輪替外洩憑證，部署機密僅可存放於經核准的機密管理工具。\n\n## 2. 相依套件與程式碼控管\n- 每項正式環境變更須通過自動化 CI 檢查及至少一位合格同儕審查。\n- 新增第三方程式庫須於發布前驗證授權並掃描漏洞。\n\n## 3. 正式環境存取與漏洞 SLA\n- 正式環境資料存取須有時限、可稽核且嚴守最小權限。\n- 重大 CVE 須在 72 小時內修補，高風險 CVE 須在 14 天內修補。",
   "engineering.policy.decision-rfc-governance.title": "決策與 RFC 治理指南",
   "engineering.policy.decision-rfc-governance.summary": "RFC 適用時機、DRI 決策權、72 小時非同步審查期與回復準備。",
-  "engineering.policy.decision-rfc-governance.body": "# 決策與 RFC 治理指南\n\n## 1. 何時需要 RFC\n若變更新增公開 API 契約、破壞性資料移轉、跨模組架構調整、安全界線異動或第三方供應商相依性，請在編碼前撰寫簡短 RFC。\n\n## 2. 非同步審查與 DRI 責任\n- 每份 RFC 指定一位直接負責人（DRI），彙整意見並作最終決定。\n- 保留 72 個工作小時供分散各地的工程師非同步審查，避免同步會議延誤。\n- 記錄考慮過的替代方案、明確排除的目標與營運成本。\n\n## 3. 推出與回復條件\n- 每份獲准 RFC 均須包含分階段推出計畫、可觀測性指標及經測試的回復途徑。",
+  "engineering.policy.decision-rfc-governance.body":
+    "# 決策與 RFC 治理指南\n\n## 1. 何時需要 RFC\n若變更新增公開 API 契約、破壞性資料移轉、跨模組架構調整、安全界線異動或第三方供應商相依性，請在編碼前撰寫簡短 RFC。\n\n## 2. 非同步審查與 DRI 責任\n- 每份 RFC 指定一位直接負責人（DRI），彙整意見並作最終決定。\n- 保留 72 個工作小時供分散各地的工程師非同步審查，避免同步會議延誤。\n- 記錄考慮過的替代方案、明確排除的目標與營運成本。\n\n## 3. 推出與回復條件\n- 每份獲准 RFC 均須包含分階段推出計畫、可觀測性指標及經測試的回復途徑。",
   "engineering.skill.blameless-postmortem.name": "不究責事故回顧",
   "engineering.skill.blameless-postmortem.description": "需要依時間軸紀錄、聊天記錄或警示筆記撰寫事故回顧時使用。",
-  "engineering.skill.blameless-postmortem.instructions": "撰寫不究責事故回顧，列出客戶影響與持續時間、事件時間軸（UTC）、根本原因和促成因素、做得好的地方、不足之處及行動項目（負責人、優先順序、目標日期）。著重系統缺口，避免指責個人。",
+  "engineering.skill.blameless-postmortem.instructions":
+    "撰寫不究責事故回顧，列出客戶影響與持續時間、事件時間軸（UTC）、根本原因和促成因素、做得好的地方、不足之處及行動項目（負責人、優先順序、目標日期）。著重系統缺口，避免指責個人。",
   "engineering.skill.rfc-design-review.name": "技術 RFC 審查",
   "engineering.skill.rfc-design-review.description": "需要檢查架構 RFC 或工程設計文件的缺漏與風險時使用。",
-  "engineering.skill.rfc-design-review.instructions": "從五個面向審查技術提案，包括問題是否明確與排除的目標、資料模型與移轉安全性、安全與授權界線、失敗模式與復原計畫、營運成本。將具體問題分為阻礙項與建議項。",
+  "engineering.skill.rfc-design-review.instructions":
+    "從五個面向審查技術提案，包括問題是否明確與排除的目標、資料模型與移轉安全性、安全與授權界線、失敗模式與復原計畫、營運成本。將具體問題分為阻礙項與建議項。",
   "engineering.skill.release-notes-draft.name": "客戶版發行說明",
   "engineering.skill.release-notes-draft.description": "需要將已合併的提取要求或工程工單整理成清楚的發行說明時使用。",
-  "engineering.skill.release-notes-draft.instructions": "將變更分為亮點、改善、修正，以及不相容變更與管理員操作。用淺白的使用者語言說明客戶效益，避免內部程式碼符號。",
+  "engineering.skill.release-notes-draft.instructions":
+    "將變更分為亮點、改善、修正，以及不相容變更與管理員操作。用淺白的使用者語言說明客戶效益，避免內部程式碼符號。",
   "sales-support.name": "銷售、CRM 與客戶成功",
   "sales-support.tagline": "商機資料維護、折扣規則、續約手冊和客服交接。",
-  "sales-support.description": "建立銷售、解決方案工程、客戶成功和客服團隊，提供商機審查、季度業務回顧（QBR）技能及合約與差旅簽核。組織共用雲端硬碟「規章制度」收錄折扣、SLA 和 CRM 資料維護規則。制度、範本和標準供全員唯讀，發布須經管控。",
+  "sales-support.description":
+    "建立銷售、解決方案工程、客戶成功和客服團隊，提供商機審查、季度業務回顧（QBR）技能及合約與差旅簽核。組織共用雲端硬碟「規章制度」收錄折扣、SLA 和 CRM 資料維護規則。制度、範本和標準供全員唯讀，發布須經管控。",
   "sales-support.audience": "營收、B2B 銷售和客戶支援團隊",
   "sales-support.department.rev-sales": "銷售部",
   "sales-support.department.rev-se": "解決方案工程",
@@ -137,22 +167,29 @@ export default {
   "sales-support.role.deal-desk-owner.description": "核對訂購單、多年期定價與續約時程。",
   "sales-support.policy.discount-approval-policy.title": "定價、折扣與交易審核政策",
   "sales-support.policy.discount-approval-policy.summary": "標準折扣級距、付款期限、續約調漲規則與交易審核小組分流。",
-  "sales-support.policy.discount-approval-policy.body": "# 定價、折扣與交易審核政策\n\n## 1. 折扣授權級距\n- 標準年繳方案折扣 0%–10%，客戶經理可依公布價目表自行處理。\n- 折扣 11%–20% 或 Net-60 付款條件，送出報價前須取得業務總監書面核准。\n- 折扣超過 20%、跨年鎖價、自訂 SLA 或退出條款，須由交易審核小組、法務與財務審查合約。\n\n## 2. 報價完整性\n- 未經產品與工程團隊書面簽核，不得在訂單中承諾客製產品路線圖日期。\n- 續約報價至少須在合約週年日前 60 天發出。",
+  "sales-support.policy.discount-approval-policy.body":
+    "# 定價、折扣與交易審核政策\n\n## 1. 折扣授權級距\n- 標準年繳方案折扣 0%–10%，客戶經理可依公布價目表自行處理。\n- 折扣 11%–20% 或 Net-60 付款條件，送出報價前須取得業務總監書面核准。\n- 折扣超過 20%、跨年鎖價、自訂 SLA 或退出條款，須由交易審核小組、法務與財務審查合約。\n\n## 2. 報價完整性\n- 未經產品與工程團隊書面簽核，不得在訂單中承諾客製產品路線圖日期。\n- 續約報價至少須在合約週年日前 60 天發出。",
   "sales-support.policy.support-sla-policy.title": "客戶支援 SLA 與上報手冊",
   "sales-support.policy.support-sla-policy.summary": "依嚴重度訂定首次回應目標、工程交接資料及主管上報。",
-  "sales-support.policy.support-sla-policy.body": "# 客戶支援 SLA 與上報手冊\n\n## 1. 回應與更新目標\n- **P1（正式環境停擺）** 1 小時內首次回應，每 4 小時更新狀態直到緩解。\n- **P2（嚴重劣化）** 4 小時內首次回應，每日更新。\n- **P3/P4（提問與改善）** 1 個工作日內首次回應。\n\n## 2. 上報工程團隊的資料\n- 每次上報須附受影響租戶 ID、精確時間戳記、重現步驟、預期與實際行為對照及業務影響。\n- P1 影響策略性續約客戶時，立即通知客戶成功經理。",
+  "sales-support.policy.support-sla-policy.body":
+    "# 客戶支援 SLA 與上報手冊\n\n## 1. 回應與更新目標\n- **P1（正式環境停擺）** 1 小時內首次回應，每 4 小時更新狀態直到緩解。\n- **P2（嚴重劣化）** 4 小時內首次回應，每日更新。\n- **P3/P4（提問與改善）** 1 個工作日內首次回應。\n\n## 2. 上報工程團隊的資料\n- 每次上報須附受影響租戶 ID、精確時間戳記、重現步驟、預期與實際行為對照及業務影響。\n- P1 影響策略性續約客戶時，立即通知客戶成功經理。",
   "sales-support.policy.customer-data-handling.title": "客戶資料與 CRM 維護標準",
-  "sales-support.policy.customer-data-handling.summary": "商機階段推進條件、業務與客戶成功交接、通話同意及客戶名單安全。",
-  "sales-support.policy.customer-data-handling.body": "# 客戶資料與 CRM 維護標準\n\n## 1. 商機維護與交接\n- 每週五當地時間 16:00 前更新成交日、ARR 及雙方下一步。\n- 成交後 2 個工作日內移交客戶成功團隊，附已簽訂單、成功目標與高階贊助人。\n\n## 2. 隱私與安全\n- 錄製客戶通話前須取得明確同意。\n- 切勿將原始客戶聯絡人名單匯出至個人裝置或未核准的試算表。",
+  "sales-support.policy.customer-data-handling.summary":
+    "商機階段推進條件、業務與客戶成功交接、通話同意及客戶名單安全。",
+  "sales-support.policy.customer-data-handling.body":
+    "# 客戶資料與 CRM 維護標準\n\n## 1. 商機維護與交接\n- 每週五當地時間 16:00 前更新成交日、ARR 及雙方下一步。\n- 成交後 2 個工作日內移交客戶成功團隊，附已簽訂單、成功目標與高階贊助人。\n\n## 2. 隱私與安全\n- 錄製客戶通話前須取得明確同意。\n- 切勿將原始客戶聯絡人名單匯出至個人裝置或未核准的試算表。",
   "sales-support.skill.account-qbr-brief.name": "客戶季度業務回顧與續約簡報",
   "sales-support.skill.account-qbr-brief.description": "需要為客戶準備季度業務回顧或續約前景摘要時使用。",
-  "sales-support.skill.account-qbr-brief.instructions": "建立客戶簡報，涵蓋採用情形與已交付價值、未解決的支援風險、主管層利害關係人、續約日期與擴充機會及 30 天行動計畫。準確引用提供的筆記中的使用指標及日期。",
+  "sales-support.skill.account-qbr-brief.instructions":
+    "建立客戶簡報，涵蓋採用情形與已交付價值、未解決的支援風險、主管層利害關係人、續約日期與擴充機會及 30 天行動計畫。準確引用提供的筆記中的使用指標及日期。",
   "sales-support.skill.deal-qualification-review.name": "企業客戶商機審查",
   "sales-support.skill.deal-qualification-review.description": "需要評估銷售商機或彙整需求訪談通話筆記時使用。",
-  "sales-support.skill.deal-qualification-review.instructions": "依痛點與指標、掌握預算的決策者、決策條件與流程、競爭情形、風險與缺口，以及附日期的下一項雙方行動來分析商機。明確標出缺少的商機評估證據。",
+  "sales-support.skill.deal-qualification-review.instructions":
+    "依痛點與指標、掌握預算的決策者、決策條件與流程、競爭情形、風險與缺口，以及附日期的下一項雙方行動來分析商機。明確標出缺少的商機評估證據。",
   "hr-admin.name": "人力資源與職場營運",
   "hr-admin.tagline": "招募、到職檢查清單、休假制度和辦公室行政。",
-  "hr-admin.description": "設立人事營運、招募、辦公室 IT 與設施部門，提供人資文稿技能及休假、採購簽核。組織共用雲端硬碟「規章制度」收錄休假、到職與遠距混合辦公手冊。制度、範本和標準供全員唯讀，發布須經管控。",
+  "hr-admin.description":
+    "設立人事營運、招募、辦公室 IT 與設施部門，提供人資文稿技能及休假、採購簽核。組織共用雲端硬碟「規章制度」收錄休假、到職與遠距混合辦公手冊。制度、範本和標準供全員唯讀，發布須經管控。",
   "hr-admin.audience": "人資、人事營運與辦公室行政團隊",
   "hr-admin.department.hr-people": "人事營運",
   "hr-admin.department.hr-recruiting": "人才招募",
@@ -164,22 +201,29 @@ export default {
   "hr-admin.role.workplace-admin-lead.description": "核准辦公用品、IT 硬體配發與設施需求。",
   "hr-admin.policy.leave-attendance-policy.title": "休假、假日與出勤政策",
   "hr-admin.policy.leave-attendance-policy.summary": "年假累計、病假與育兒假、通知期限及代理交接。",
-  "hr-admin.policy.leave-attendance-policy.body": "# 休假、假日與出勤政策\n\n## 1. 計畫性年假\n- 1–3 個工作日須至少提前 3 個工作日透過簽核申請。\n- 連續 4 個工作日以上須至少提前 10 個工作日申請，附書面交接說明並指定代理人。\n\n## 2. 病假、育兒假與慰問假\n- 病假須當天上午通知主管，返工後於簽核補登。連續缺勤超過 3 天須附醫療證明。\n- 育兒假及慰問假透過 HRBP 依當地法定權益或公司優惠方案辦理。\n\n## 3. 國定假日\n- 成員依主要工作地司法管轄區的國定假日休假。",
+  "hr-admin.policy.leave-attendance-policy.body":
+    "# 休假、假日與出勤政策\n\n## 1. 計畫性年假\n- 1–3 個工作日須至少提前 3 個工作日透過簽核申請。\n- 連續 4 個工作日以上須至少提前 10 個工作日申請，附書面交接說明並指定代理人。\n\n## 2. 病假、育兒假與慰問假\n- 病假須當天上午通知主管，返工後於簽核補登。連續缺勤超過 3 天須附醫療證明。\n- 育兒假及慰問假透過 HRBP 依當地法定權益或公司優惠方案辦理。\n\n## 3. 國定假日\n- 成員依主要工作地司法管轄區的國定假日休假。",
   "hr-admin.policy.onboarding-checklist-policy.title": "新人 30、60、90 天到職指南",
-  "hr-admin.policy.onboarding-checklist-policy.summary": "到職前 IT 設定、首日啟用、夥伴配對與 30／60／90 天里程碑追蹤。",
-  "hr-admin.policy.onboarding-checklist-policy.body": "# 新人 30、60、90 天到職指南\n\n## 到職前（T-5 天）\n- 辦公室 IT 寄送筆電並準備工作區帳號，主管指派到職夥伴並草擬 30、60、90 天計畫。\n\n## 第 1 至 30 天（學習與連結）\n- 啟用工作區帳號、完成通訊錄個人檔案、閱讀規章制度雲端硬碟的核心手冊，並完成資安訓練。\n- 交付第一項範圍明確的成果，於第 30 天進行意見交流。\n\n## 第 60 至 90 天（負責與交付）\n- 接手團隊例行流程，第 90 天完成試用期里程碑審查並議定 6 個月成長計畫。",
+  "hr-admin.policy.onboarding-checklist-policy.summary":
+    "到職前 IT 設定、首日啟用、夥伴配對與 30／60／90 天里程碑追蹤。",
+  "hr-admin.policy.onboarding-checklist-policy.body":
+    "# 新人 30、60、90 天到職指南\n\n## 到職前（T-5 天）\n- 辦公室 IT 寄送筆電並準備工作區帳號，主管指派到職夥伴並草擬 30、60、90 天計畫。\n\n## 第 1 至 30 天（學習與連結）\n- 啟用工作區帳號、完成通訊錄個人檔案、閱讀規章制度雲端硬碟的核心手冊，並完成資安訓練。\n- 交付第一項範圍明確的成果，於第 30 天進行意見交流。\n\n## 第 60 至 90 天（負責與交付）\n- 接手團隊例行流程，第 90 天完成試用期里程碑審查並議定 6 個月成長計畫。",
   "hr-admin.policy.remote-hybrid-work-guide.title": "遠端與混合工作手冊",
   "hr-admin.policy.remote-hybrid-work-guide.summary": "居家辦公人體工學補助、非同步協作規範、工作區安全與設備歸還。",
-  "hr-admin.policy.remote-hybrid-work-guide.body": "# 遠端與混合工作手冊\n\n## 1. 工作模式與人體工學\n- 混合團隊每季協調固定進辦公室日。遠端成員可透過費用簽核申領一次性 600 美元居家辦公人體工學設備補助。\n\n## 2. 包容性混合會議\n- 只要有人遠端參與，每人都要以專用音視訊連結加入，並在共用文件記錄，避免遺漏私下決議。\n\n## 3. 設備保管\n- 公司筆電與螢幕仍屬公司資產，由辦公室 IT 追蹤，離職時以預付快遞歸還。",
+  "hr-admin.policy.remote-hybrid-work-guide.body":
+    "# 遠端與混合工作手冊\n\n## 1. 工作模式與人體工學\n- 混合團隊每季協調固定進辦公室日。遠端成員可透過費用簽核申領一次性 600 美元居家辦公人體工學設備補助。\n\n## 2. 包容性混合會議\n- 只要有人遠端參與，每人都要以專用音視訊連結加入，並在共用文件記錄，避免遺漏私下決議。\n\n## 3. 設備保管\n- 公司筆電與螢幕仍屬公司資產，由辦公室 IT 追蹤，離職時以預付快遞歸還。",
   "hr-admin.skill.job-description-writer.name": "包容性職缺說明",
   "hr-admin.skill.job-description-writer.description": "需要依用人主管的筆記撰寫或修改職缺說明時使用。",
-  "hr-admin.skill.job-description-writer.instructions": "撰寫清楚、無偏見的職缺說明，列出職務使命、前 6 個月的關鍵成果、核心條件（僅限必備技能）、加分技能及團隊概況。用詞直接，避免不必要的術語。",
+  "hr-admin.skill.job-description-writer.instructions":
+    "撰寫清楚、無偏見的職缺說明，列出職務使命、前 6 個月的關鍵成果、核心條件（僅限必備技能）、加分技能及團隊概況。用詞直接，避免不必要的術語。",
   "hr-admin.skill.onboarding-plan-builder.name": "新人 30、60、90 天計畫",
   "hr-admin.skill.onboarding-plan-builder.description": "需要為新成員量身打造 30、60、90 天到職計畫時使用。",
-  "hr-admin.skill.onboarding-plan-builder.instructions": "擬訂結構清楚的 30、60、90 天到職計畫，列出要認識的關鍵人員、必讀政策或文件、可衡量的初期里程碑及主管追蹤日期。",
+  "hr-admin.skill.onboarding-plan-builder.instructions":
+    "擬訂結構清楚的 30、60、90 天到職計畫，列出要認識的關鍵人員、必讀政策或文件、可衡量的初期里程碑及主管追蹤日期。",
   "legal-procurement.name": "法務、法規遵循與採購",
   "legal-procurement.tagline": "合約修訂標記、供應商風險檢核與採購簽核關卡。",
-  "legal-procurement.description": "建立法務、法遵與隱私、策略採購部門，提供條款審閱、提案邀請書（RFP）技能及合約和採購簽核。組織共用雲端硬碟「規章制度」收錄合約、供應商准入和資安規則。制度、範本和標準供全員唯讀，發布須經管控。",
+  "legal-procurement.description":
+    "建立法務、法遵與隱私、策略採購部門，提供條款審閱、提案邀請書（RFP）技能及合約和採購簽核。組織共用雲端硬碟「規章制度」收錄合約、供應商准入和資安規則。制度、範本和標準供全員唯讀，發布須經管控。",
   "legal-procurement.audience": "法律顧問、採購與 GRC 團隊",
   "legal-procurement.department.leg-legal": "法律顧問",
   "legal-procurement.department.leg-compliance": "法規遵循與隱私",
@@ -190,22 +234,31 @@ export default {
   "legal-procurement.role.procurement-lead.description": "核准供應商導入、競標與請購單。",
   "legal-procurement.policy.contract-playbook.title": "商業合約審查與修訂手冊",
   "legal-procurement.policy.contract-playbook.summary": "標準責任上限、智慧財產權與 DPA 要求、備選立場及法務簽核條件。",
-  "legal-procurement.policy.contract-playbook.body": "# 商業合約審查與修訂手冊\n\n## 1. 標準商務立場\n- 責任上限為已付或應付的 12 個月費用，排除衍生與間接損害。\n- 準據法預設為公司所在地法律。核准的中立管轄地須由法律顧問確認。\n- 標準付款條件為 Net-30，自動續約至少須提前 30 天通知。\n\n## 2. 強制上報法務條件\n- 無限賠償、非標準智慧財產權歸屬、排他性、最惠國（MFN）條款或合約總價達 50,000 美元，須取得法律顧問書面簽核。\n- 處理員工或客戶個資的供應商須在上線前簽署資料處理附約（DPA）。",
+  "legal-procurement.policy.contract-playbook.body":
+    "# 商業合約審查與修訂手冊\n\n## 1. 標準商務立場\n- 責任上限為已付或應付的 12 個月費用，排除衍生與間接損害。\n- 準據法預設為公司所在地法律。核准的中立管轄地須由法律顧問確認。\n- 標準付款條件為 Net-30，自動續約至少須提前 30 天通知。\n\n## 2. 強制上報法務條件\n- 無限賠償、非標準智慧財產權歸屬、排他性、最惠國（MFN）條款或合約總價達 50,000 美元，須取得法律顧問書面簽核。\n- 處理員工或客戶個資的供應商須在上線前簽署資料處理附約（DPA）。",
   "legal-procurement.policy.vendor-sourcing-policy.title": "供應商導入與競標政策",
-  "legal-procurement.policy.vendor-sourcing-policy.summary": "三家報價門檻、單一來源豁免、制裁與安全查核及利益衝突揭露。",
-  "legal-procurement.policy.vendor-sourcing-policy.body": "# 供應商導入與競標政策\n\n## 1. 競爭採購門檻\n- 採購達 10,000 美元須至少三份可比較的供應商書面報價，除非採購主管與財務核准單一來源的書面理由。\n- 嚴禁將同一需求拆分為小額採購單規避門檻。\n\n## 2. 盡職調查與倫理\n- 所有新供應商簽約前須完成稅務登記、制裁篩查及安全與隱私問卷。\n- 員工須於評估前揭露本人或家屬在候選供應商的任何財務利益。",
+  "legal-procurement.policy.vendor-sourcing-policy.summary":
+    "三家報價門檻、單一來源豁免、制裁與安全查核及利益衝突揭露。",
+  "legal-procurement.policy.vendor-sourcing-policy.body":
+    "# 供應商導入與競標政策\n\n## 1. 競爭採購門檻\n- 採購達 10,000 美元須至少三份可比較的供應商書面報價，除非採購主管與財務核准單一來源的書面理由。\n- 嚴禁將同一需求拆分為小額採購單規避門檻。\n\n## 2. 盡職調查與倫理\n- 所有新供應商簽約前須完成稅務登記、制裁篩查及安全與隱私問卷。\n- 員工須於評估前揭露本人或家屬在候選供應商的任何財務利益。",
   "legal-procurement.policy.infosec-acceptable-use-grc.title": "資訊安全與資料治理政策",
-  "legal-procurement.policy.infosec-acceptable-use-grc.summary": "四級資料分類、AI 使用限制、法律保全規則及外洩通知 SLA。",
-  "legal-procurement.policy.infosec-acceptable-use-grc.body": "# 資訊安全與資料治理政策\n\n## 1. 資料分級\n- 紀錄分為公開、內部、機密及受限制（個人識別資訊 PII、受監管的醫療或金融資料、法律特權資料）。\n- 受限制紀錄須依角色控管存取、加密儲存及傳輸資料，並每年檢視權限。\n\n## 2. 法律保全與外洩通知\n- 收到法律保全通知後，立即暫停例行刪除相關檔案與通訊。\n- 疑似個資外洩須在 2 小時內通報法遵與隱私部門，以符合 72 小時的法定通報期限。",
+  "legal-procurement.policy.infosec-acceptable-use-grc.summary":
+    "四級資料分類、AI 使用限制、法律保全規則及外洩通知 SLA。",
+  "legal-procurement.policy.infosec-acceptable-use-grc.body":
+    "# 資訊安全與資料治理政策\n\n## 1. 資料分級\n- 紀錄分為公開、內部、機密及受限制（個人識別資訊 PII、受監管的醫療或金融資料、法律特權資料）。\n- 受限制紀錄須依角色控管存取、加密儲存及傳輸資料，並每年檢視權限。\n\n## 2. 法律保全與外洩通知\n- 收到法律保全通知後，立即暫停例行刪除相關檔案與通訊。\n- 疑似個資外洩須在 2 小時內通報法遵與隱私部門，以符合 72 小時的法定通報期限。",
   "legal-procurement.skill.contract-risk-summary.name": "合約條款風險摘要",
   "legal-procurement.skill.contract-risk-summary.description": "需要彙整合約草案的主要義務與高風險條款時使用。",
-  "legal-procurement.skill.contract-risk-summary.instructions": "擷取合約內容，製作審查表，涵蓋期限與自動續約、付款條件、責任上限與賠償、智慧財產權歸屬、資料隱私／DPA 和終止權。標記偏離商業合約審查指南之處，註明由法律顧問最終簽核。",
+  "legal-procurement.skill.contract-risk-summary.instructions":
+    "擷取合約內容，製作審查表，涵蓋期限與自動續約、付款條件、責任上限與賠償、智慧財產權歸屬、資料隱私／DPA 和終止權。標記偏離商業合約審查指南之處，註明由法律顧問最終簽核。",
   "legal-procurement.skill.rfp-vendor-matrix.name": "供應商報價比較表",
-  "legal-procurement.skill.rfp-vendor-matrix.description": "需要並列比較多家供應商的報價或徵求建議書（RFP）回覆時使用。",
-  "legal-procurement.skill.rfp-vendor-matrix.instructions": "製作並列表格，比較 3 年總成本、導入時程、功能契合度、安全與合規情況及合約例外。標出隱藏費用與待和供應商協商的問題。",
+  "legal-procurement.skill.rfp-vendor-matrix.description":
+    "需要並列比較多家供應商的報價或徵求建議書（RFP）回覆時使用。",
+  "legal-procurement.skill.rfp-vendor-matrix.instructions":
+    "製作並列表格，比較 3 年總成本、導入時程、功能契合度、安全與合規情況及合約例外。標出隱藏費用與待和供應商協商的問題。",
   "retail-ops.name": "零售、電子商務與門市營運",
   "retail-ops.tagline": "門市標準作業程序、促銷準備、庫存盤點和現場簽核。",
-  "retail-ops.description": "設立商品企劃、電子商務、區域門市營運和訂單履行團隊，提供行銷活動、門市稽核技能及門市簽核。組織共用雲端硬碟「規章制度」收錄門市標準作業程序、促銷規則和退貨標準。制度、範本和標準供全員唯讀，發布須經管控。",
+  "retail-ops.description":
+    "設立商品企劃、電子商務、區域門市營運和訂單履行團隊，提供行銷活動、門市稽核技能及門市簽核。組織共用雲端硬碟「規章制度」收錄門市標準作業程序、促銷規則和退貨標準。制度、範本和標準供全員唯讀，發布須經管控。",
   "retail-ops.audience": "連鎖零售商、DTC 品牌與全通路業者",
   "retail-ops.department.ret-stores": "門市營運",
   "retail-ops.department.ret-ecom": "電子商務與數位業務",
@@ -217,22 +270,29 @@ export default {
   "retail-ops.role.merch-controller.description": "核准促銷降價、補貨訂單與供應商折讓。",
   "retail-ops.policy.store-opening-sop.title": "門市開店、現金與庫存標準作業程序（SOP）",
   "retail-ops.policy.store-opening-sop.summary": "每日 POS 對帳、差異通報、前 50 名 SKU 循環盤點及安全檢查。",
-  "retail-ops.policy.store-opening-sop.body": "# 門市開店、現金與庫存標準作業程序（SOP）\n\n## 1. 開店與安全檢查\n- 營業前 30 分鐘開鎖，依現行陳列圖核對消防出口、POS 終端機、照明及促銷標示。\n\n## 2. 現金處理與損耗管控\n- 每班結束須雙人簽署 POS 錢櫃對帳，現金差異超過 20 美元當天上報區域店經理。\n- 每週一開店前循環盤點周轉最快的 50 個 SKU，差異超過 1.5% 須調查。",
+  "retail-ops.policy.store-opening-sop.body":
+    "# 門市開店、現金與庫存標準作業程序（SOP）\n\n## 1. 開店與安全檢查\n- 營業前 30 分鐘開鎖，依現行陳列圖核對消防出口、POS 終端機、照明及促銷標示。\n\n## 2. 現金處理與損耗管控\n- 每班結束須雙人簽署 POS 錢櫃對帳，現金差異超過 20 美元當天上報區域店經理。\n- 每週一開店前循環盤點周轉最快的 50 個 SKU，差異超過 1.5% 須調查。",
   "retail-ops.policy.promo-campaign-rules.title": "促銷上線與價格正確性政策",
   "retail-ops.policy.promo-campaign-rules.summary": "上線前驗價、鎖定緩衝庫存及統一門市與客服常見問答。",
-  "retail-ops.policy.promo-campaign-rules.body": "# 促銷上線與價格正確性政策\n\n## 1. 活動前 48 小時凍結\n- 活動開始前 48 小時鎖定促銷價、組合規則與 SKU 緩衝庫存。\n- 發布前至少選 10 個主打 SKU，進行購物車與 POS 條碼端對端測試。\n\n## 2. 價格準確與門市說明\n- 活動前至少 24 小時向所有門市及客服發布退貨、換貨及優惠券併用規則。",
+  "retail-ops.policy.promo-campaign-rules.body":
+    "# 促銷上線與價格正確性政策\n\n## 1. 活動前 48 小時凍結\n- 活動開始前 48 小時鎖定促銷價、組合規則與 SKU 緩衝庫存。\n- 發布前至少選 10 個主打 SKU，進行購物車與 POS 條碼端對端測試。\n\n## 2. 價格準確與門市說明\n- 活動前至少 24 小時向所有門市及客服發布退貨、換貨及優惠券併用規則。",
   "retail-ops.policy.customer-service-returns-policy.title": "全通路退貨與上報標準",
-  "retail-ops.policy.customer-service-returns-policy.summary": "30 天退貨期、瑕疵換貨流程、門市善意補償限額及 VIP 上報。",
-  "retail-ops.policy.customer-service-returns-policy.body": "# 全通路退貨與上報標準\n\n## 1. 標準退貨期\n- 未穿著且吊牌完整的商品憑收據或訂單編號，30 天內可在線上或門市退換。\n- 瑕疵品立即更換或全額退款，退運費預付。\n\n## 2. 善意補償權限與上報\n- 店長可現場發放最高 50 美元的禮券解決服務問題。更高額度或媒體、監管投訴須在 4 小時內上報區域店經理。",
+  "retail-ops.policy.customer-service-returns-policy.summary":
+    "30 天退貨期、瑕疵換貨流程、門市善意補償限額及 VIP 上報。",
+  "retail-ops.policy.customer-service-returns-policy.body":
+    "# 全通路退貨與上報標準\n\n## 1. 標準退貨期\n- 未穿著且吊牌完整的商品憑收據或訂單編號，30 天內可在線上或門市退換。\n- 瑕疵品立即更換或全額退款，退運費預付。\n\n## 2. 善意補償權限與上報\n- 店長可現場發放最高 50 美元的禮券解決服務問題。更高額度或媒體、監管投訴須在 4 小時內上報區域店經理。",
   "retail-ops.skill.promo-post-review.name": "行銷活動成效回顧",
   "retail-ops.skill.promo-post-review.description": "需要跨通路和 SKU 分析零售或電商促銷結果時使用。",
-  "retail-ops.skill.promo-post-review.instructions": "彙整活動成效，包括 GMV 與目標的差距、轉換率、毛利率影響、最佳與最差 SKU、缺貨及履約 SLA。最後提出下次活動的 3 項具體調整。",
+  "retail-ops.skill.promo-post-review.instructions":
+    "彙整活動成效，包括 GMV 與目標的差距、轉換率、毛利率影響、最佳與最差 SKU、缺貨及履約 SLA。最後提出下次活動的 3 項具體調整。",
   "retail-ops.skill.store-audit-digest.name": "區域門市稽核摘要",
   "retail-ops.skill.store-audit-digest.description": "需要將多家門市的巡查紀錄整理為有優先順序的追蹤事項時使用。",
-  "retail-ops.skill.store-audit-digest.instructions": "將巡店紀錄歸納為安全或合規問題（24 小時內改善）、庫存與商品陳列缺失，以及值得跨區推廣的最佳做法。",
+  "retail-ops.skill.store-audit-digest.instructions":
+    "將巡店紀錄歸納為安全或合規問題（24 小時內改善）、庫存與商品陳列缺失，以及值得跨區推廣的最佳做法。",
   "consulting-agency.name": "顧問與專業服務",
   "consulting-agency.tagline": "客戶專案、工作說明書（SOW）管理、利用率追蹤和合夥人簽核。",
-  "consulting-agency.description": "設立合夥人與策略、客戶交付、客戶與成長、帳務與營運部門，配置合夥人和主管授權、SOW 及進度更新技能、專案簽核與交付範本。組織共用雲端硬碟「規章制度」收錄 SOW、保密和計費政策。制度、範本和標準供全員唯讀，發布須經管控。",
+  "consulting-agency.description":
+    "設立合夥人與策略、客戶交付、客戶與成長、帳務與營運部門，配置合夥人和主管授權、SOW 及進度更新技能、專案簽核與交付範本。組織共用雲端硬碟「規章制度」收錄 SOW、保密和計費政策。制度、範本和標準供全員唯讀，發布須經管控。",
   "consulting-agency.audience": "管理顧問、代理商與客戶諮詢公司",
   "consulting-agency.department.cons-partners": "合夥人與策略",
   "consulting-agency.department.cons-delivery": "客戶交付",
@@ -245,23 +305,33 @@ export default {
   "consulting-agency.role.project-manager.name": "專案經理",
   "consulting-agency.role.project-manager.description": "核准例行可向客戶請款的差旅、客戶工作坊與每週工時表。",
   "consulting-agency.policy.sow-delivery-standard.title": "委託案交付與 SOW 標準",
-  "consulting-agency.policy.sow-delivery-standard.summary": "SOW 必備項目、里程碑驗收條件、範圍變更規則與每週客戶管理。",
-  "consulting-agency.policy.sow-delivery-standard.body": "# 委託案交付與 SOW 標準\n\n## 1. 必要的 SOW 關卡\n- 開始計費工作前，雙方須簽署工作說明書（SOW），列明交付項目、驗收條件、假設、付款里程碑及排除事項。\n- 價目表折扣超過 15% 或固定費用超過 50,000 美元，向客戶發出前須由案件合夥人簽核。\n\n## 2. 交付節奏與範圍控管\n- 每週五發送書面客戶進度週報，涵蓋已達里程碑、風險與 RAID 項目及對客戶的依賴。\n- 重大新增範圍開始前須有客戶贊助人簽署的書面變更單。\n\n## 3. 結案\n- 專案結束後 5 個工作日內封存最終交付成果、客戶驗收簽核及匿名經驗教訓。",
+  "consulting-agency.policy.sow-delivery-standard.summary":
+    "SOW 必備項目、里程碑驗收條件、範圍變更規則與每週客戶管理。",
+  "consulting-agency.policy.sow-delivery-standard.body":
+    "# 委託案交付與 SOW 標準\n\n## 1. 必要的 SOW 關卡\n- 開始計費工作前，雙方須簽署工作說明書（SOW），列明交付項目、驗收條件、假設、付款里程碑及排除事項。\n- 價目表折扣超過 15% 或固定費用超過 50,000 美元，向客戶發出前須由案件合夥人簽核。\n\n## 2. 交付節奏與範圍控管\n- 每週五發送書面客戶進度週報，涵蓋已達里程碑、風險與 RAID 項目及對客戶的依賴。\n- 重大新增範圍開始前須有客戶贊助人簽署的書面變更單。\n\n## 3. 結案\n- 專案結束後 5 個工作日內封存最終交付成果、客戶驗收簽核及匿名經驗教訓。",
   "consulting-agency.policy.client-confidentiality-policy.title": "客戶保密與利益衝突查核政策",
-  "consulting-agency.policy.client-confidentiality-policy.summary": "接案前必要查核、道德隔離牆、隔離環境檔案分享與 NDA 控管。",
-  "consulting-agency.policy.client-confidentiality-policy.body": "# 客戶保密與利益衝突查核政策\n\n## 1. 必要的利益衝突查核\n- 承接新委託或存取競爭對手資料前，須完成全公司利益衝突查核。\n- 若允許的衝突需要隔離，由帳務與營運部門設置明確的道德隔離牆，僅限獲准人員存取雲端硬碟資料夾與聊天室。\n\n## 2. 資訊處理\n- 每位客戶的文件存放於專屬案件資料夾，切勿為其他客戶重用可識別客戶的投影片或試算表。\n- 範本存入內部知識庫前，將基準資料匿名化。",
+  "consulting-agency.policy.client-confidentiality-policy.summary":
+    "接案前必要查核、道德隔離牆、隔離環境檔案分享與 NDA 控管。",
+  "consulting-agency.policy.client-confidentiality-policy.body":
+    "# 客戶保密與利益衝突查核政策\n\n## 1. 必要的利益衝突查核\n- 承接新委託或存取競爭對手資料前，須完成全公司利益衝突查核。\n- 若允許的衝突需要隔離，由帳務與營運部門設置明確的道德隔離牆，僅限獲准人員存取雲端硬碟資料夾與聊天室。\n\n## 2. 資訊處理\n- 每位客戶的文件存放於專屬案件資料夾，切勿為其他客戶重用可識別客戶的投影片或試算表。\n- 範本存入內部知識庫前，將基準資料匿名化。",
   "consulting-agency.policy.consulting-time-billing-guide.title": "工時追蹤、利用率與費用計價政策",
-  "consulting-agency.policy.consulting-time-billing-guide.summary": "週工時表截止日、計費與內部代碼、代墊費用及開票週期。",
-  "consulting-agency.policy.consulting-time-billing-guide.body": "# 工時追蹤、利用率與費用計價政策\n\n## 1. 工時表規範\n- 每週五當地時間 17:00 前，依正確的委託案代碼登記計費及非計費工時。\n- 專案經理於週一 12:00 前審核工時表，讓帳務與營運部門準確核對在製工作（WIP）。\n\n## 2. 客戶代墊費用\n- 向客戶收取的差旅與工作坊費用須在 SOW 上限內事前核准，10 個工作日內附明細收據。",
+  "consulting-agency.policy.consulting-time-billing-guide.summary":
+    "週工時表截止日、計費與內部代碼、代墊費用及開票週期。",
+  "consulting-agency.policy.consulting-time-billing-guide.body":
+    "# 工時追蹤、利用率與費用計價政策\n\n## 1. 工時表規範\n- 每週五當地時間 17:00 前，依正確的委託案代碼登記計費及非計費工時。\n- 專案經理於週一 12:00 前審核工時表，讓帳務與營運部門準確核對在製工作（WIP）。\n\n## 2. 客戶代墊費用\n- 向客戶收取的差旅與工作坊費用須在 SOW 上限內事前核准，10 個工作日內附明細收據。",
   "consulting-agency.skill.sow-engagement-brief.name": "工作說明書（SOW）與合作摘要",
-  "consulting-agency.skill.sow-engagement-brief.description": "需要根據需求訪談筆記草擬客戶合作摘要或工作說明書時使用。",
-  "consulting-agency.skill.sow-engagement-brief.instructions": "撰寫結構清楚的合作摘要，列出客戶目標、範圍與具體交付項目、排除事項、各階段人力與時程、收費結構與付款里程碑，以及主要風險與假設。標出缺少的客戶簽核標準。",
+  "consulting-agency.skill.sow-engagement-brief.description":
+    "需要根據需求訪談筆記草擬客戶合作摘要或工作說明書時使用。",
+  "consulting-agency.skill.sow-engagement-brief.instructions":
+    "撰寫結構清楚的合作摘要，列出客戶目標、範圍與具體交付項目、排除事項、各階段人力與時程、收費結構與付款里程碑，以及主要風險與假設。標出缺少的客戶簽核標準。",
   "consulting-agency.skill.client-status-report.name": "客戶專案進度報告",
   "consulting-agency.skill.client-status-report.description": "需要依交付紀錄整理可直接給客戶的專案週報時使用。",
-  "consulting-agency.skill.client-status-report.instructions": "撰寫精簡的客戶主管報告，列出整體燈號 RAG（綠、黃、紅）與摘要、本週完成事項、下週計畫、RAID 紀錄（需客戶回應的風險、行動、問題與決策），以及預算與工時實耗和計畫的比較。語氣客觀，適合對客戶說明。",
+  "consulting-agency.skill.client-status-report.instructions":
+    "撰寫精簡的客戶主管報告，列出整體燈號 RAG（綠、黃、紅）與摘要、本週完成事項、下週計畫、RAID 紀錄（需客戶回應的風險、行動、問題與決策），以及預算與工時實耗和計畫的比較。語氣客觀，適合對客戶說明。",
   "marketing-brand.name": "行銷、品牌與成長",
   "marketing-brand.tagline": "品牌指南、行銷預算、對外公關審查和投資報酬率（ROI）追蹤。",
-  "marketing-brand.description": "設立品牌創意、需求開發、內容公關及行銷營運部門，配置品牌總監和活動主管、活動簡報和競爭分析技能、活動預算及發布簽核與上市範本。組織共用雲端硬碟「規章制度」收錄品牌、公關和支出規則。制度、範本和標準供全員唯讀，發布須經管控。",
+  "marketing-brand.description":
+    "設立品牌創意、需求開發、內容公關及行銷營運部門，配置品牌總監和活動主管、活動簡報和競爭分析技能、活動預算及發布簽核與上市範本。組織共用雲端硬碟「規章制度」收錄品牌、公關和支出規則。制度、範本和標準供全員唯讀，發布須經管控。",
   "marketing-brand.audience": "品牌行銷、需求開發團隊與創意工作室",
   "marketing-brand.department.mkt-brand": "品牌與創意",
   "marketing-brand.department.mkt-demand": "需求開發",
@@ -272,23 +342,32 @@ export default {
   "marketing-brand.role.campaign-lead.name": "行銷活動主管",
   "marketing-brand.role.campaign-lead.description": "核准付費媒體測試、活動贊助與區域行銷素材。",
   "marketing-brand.policy.brand-identity-guidelines.title": "品牌識別與語調指南",
-  "marketing-brand.policy.brand-identity-guidelines.summary": "標誌用法、字體排印與色票權杖、語調原則及無障礙對比基準。",
-  "marketing-brand.policy.brand-identity-guidelines.body": "# 品牌識別與語調指南\n\n## 1. 視覺標準\n- 一律從品牌資料夾取得核准的 SVG 標誌、色彩權杖及投影片母片。切勿拉伸、改色或重製商標。\n- 到達網頁、活動橫幅與社群圖卡的文字對比須符合 WCAG AA（至少 4.5:1）。\n\n## 2. 語調與訊息原則\n- 行文清楚、具體且尊重讀者，先說明客戶成果，避免炒作或最高級形容詞。\n- 每項量化產品宣稱須引用經驗證的基準或註明日期的內部資料集。",
+  "marketing-brand.policy.brand-identity-guidelines.summary":
+    "標誌用法、字體排印與色票權杖、語調原則及無障礙對比基準。",
+  "marketing-brand.policy.brand-identity-guidelines.body":
+    "# 品牌識別與語調指南\n\n## 1. 視覺標準\n- 一律從品牌資料夾取得核准的 SVG 標誌、色彩權杖及投影片母片。切勿拉伸、改色或重製商標。\n- 到達網頁、活動橫幅與社群圖卡的文字對比須符合 WCAG AA（至少 4.5:1）。\n\n## 2. 語調與訊息原則\n- 行文清楚、具體且尊重讀者，先說明客戶成果，避免炒作或最高級形容詞。\n- 每項量化產品宣稱須引用經驗證的基準或註明日期的內部資料集。",
   "marketing-brand.policy.external-pr-social-policy.title": "對外公關與社群媒體政策",
   "marketing-brand.policy.external-pr-social-policy.summary": "發言人規範、客戶標誌授權、新聞稿核准及危機溝通流程。",
-  "marketing-brand.policy.external-pr-social-policy.body": "# 對外公關與社群媒體政策\n\n## 1. 發布與客戶引用\n- 新聞稿、分析師簡報及一級產品公告發布前須由品牌總監、法務與產品團隊查核事實。\n- 未取得客戶書面核准並存入雲端硬碟，不得公布客戶名稱、引言或標誌。\n\n## 2. 危機與敏感媒體詢問\n- 所有主動來訪的記者詢問及事件公開聲明均交內容與公關團隊處理。不得在社群平台猜測進行中的中斷事件或財務預測。",
+  "marketing-brand.policy.external-pr-social-policy.body":
+    "# 對外公關與社群媒體政策\n\n## 1. 發布與客戶引用\n- 新聞稿、分析師簡報及一級產品公告發布前須由品牌總監、法務與產品團隊查核事實。\n- 未取得客戶書面核准並存入雲端硬碟，不得公布客戶名稱、引言或標誌。\n\n## 2. 危機與敏感媒體詢問\n- 所有主動來訪的記者詢問及事件公開聲明均交內容與公關團隊處理。不得在社群平台猜測進行中的中斷事件或財務預測。",
   "marketing-brand.policy.marketing-spend-attribution.title": "行銷活動預算與歸因治理",
-  "marketing-brand.policy.marketing-spend-attribution.summary": "UTM 命名慣例、上線前 KPI 目標、進度檢查與活動後 ROI 回顧。",
-  "marketing-brand.policy.marketing-spend-attribution.body": "# 行銷活動預算與歸因治理\n\n## 1. 追蹤與進度\n- 所有付費連結、網路研討會報名及合作夥伴版位均須附上在行銷營運部門登記的標準 UTM 參數（`utm_source`, `utm_medium`, `utm_campaign`）。\n- 預算超過 10,000 美元的活動每週須檢視投放進度，並設定 CAC 停損門檻。\n\n## 2. 活動後回顧\n- 活動結束後 10 個工作日內發布一頁 ROI 與商機歸因摘要。",
+  "marketing-brand.policy.marketing-spend-attribution.summary":
+    "UTM 命名慣例、上線前 KPI 目標、進度檢查與活動後 ROI 回顧。",
+  "marketing-brand.policy.marketing-spend-attribution.body":
+    "# 行銷活動預算與歸因治理\n\n## 1. 追蹤與進度\n- 所有付費連結、網路研討會報名及合作夥伴版位均須附上在行銷營運部門登記的標準 UTM 參數（`utm_source`, `utm_medium`, `utm_campaign`）。\n- 預算超過 10,000 美元的活動每週須檢視投放進度，並設定 CAC 停損門檻。\n\n## 2. 活動後回顧\n- 活動結束後 10 個工作日內發布一頁 ROI 與商機歸因摘要。",
   "marketing-brand.skill.campaign-brief-writer.name": "行銷活動企劃撰寫",
   "marketing-brand.skill.campaign-brief-writer.description": "需要依目標及產品資訊撰寫結構清楚的行銷活動企劃時使用。",
-  "marketing-brand.skill.campaign-brief-writer.instructions": "建立完整的活動企劃，包括目標與 KPI 目標值、目標客群及人物誌痛點、核心訊息與佐證、通路組合與內容交付項目、預算與時程里程碑，以及法務與品牌審查清單。",
+  "marketing-brand.skill.campaign-brief-writer.instructions":
+    "建立完整的活動企劃，包括目標與 KPI 目標值、目標客群及人物誌痛點、核心訊息與佐證、通路組合與內容交付項目、預算與時程里程碑，以及法務與品牌審查清單。",
   "marketing-brand.skill.competitive-messaging-review.name": "競品訊息比較",
-  "marketing-brand.skill.competitive-messaging-review.description": "需要與競品比較產品定位、傳達訊息或到達網頁文案時使用。",
-  "marketing-brand.skill.competitive-messaging-review.instructions": "比較定位主張、目標買家、差異化佐證、異議處理及語氣清晰度。區分已驗證事實與假設，提出 3 項讓價值主張更鮮明的修改建議，避免貶低競爭對手。",
+  "marketing-brand.skill.competitive-messaging-review.description":
+    "需要與競品比較產品定位、傳達訊息或到達網頁文案時使用。",
+  "marketing-brand.skill.competitive-messaging-review.instructions":
+    "比較定位主張、目標買家、差異化佐證、異議處理及語氣清晰度。區分已驗證事實與假設，提出 3 項讓價值主張更鮮明的修改建議，避免貶低競爭對手。",
   "logistics-supply.name": "物流與供應鏈",
   "logistics-supply.tagline": "倉庫標準作業程序、承運商 SLA、海關管制與運費簽核。",
-  "logistics-supply.description": "設立倉儲營運、車隊調度、採購通關和庫存規劃部門，配置供應鏈總監、倉庫主管、升級處理與 SLA 技能、運費簽核及派車範本。組織共用雲端硬碟「規章制度」收錄收貨、承運商 SLA 和通關作業程序。制度、範本和標準供全員唯讀，發布須經管控。",
+  "logistics-supply.description":
+    "設立倉儲營運、車隊調度、採購通關和庫存規劃部門，配置供應鏈總監、倉庫主管、升級處理與 SLA 技能、運費簽核及派車範本。組織共用雲端硬碟「規章制度」收錄收貨、承運商 SLA 和通關作業程序。制度、範本和標準供全員唯讀，發布須經管控。",
   "logistics-supply.audience": "第三方物流（3PL）倉庫、貨運商與配送網路",
   "logistics-supply.department.log-warehouse": "倉儲營運",
   "logistics-supply.department.log-fleet": "車隊與調度",
@@ -299,23 +378,32 @@ export default {
   "logistics-supply.role.warehouse-supervisor.name": "倉儲主管",
   "logistics-supply.role.warehouse-supervisor.description": "核准裝卸區加班、包材補貨與每日庫存調整。",
   "logistics-supply.policy.warehouse-safety-receiving-sop.title": "倉庫安全與收貨標準作業程序（SOP）",
-  "logistics-supply.policy.warehouse-safety-receiving-sop.summary": "堆高機通道安全、月台輪擋、進貨數量與破損檢查及上架 SLA。",
-  "logistics-supply.policy.warehouse-safety-receiving-sop.body": "# 倉庫安全與收貨標準作業程序（SOP）\n\n## 1. 月台與堆高機安全\n- 堆高機進入貨櫃前，須擋住拖車車輪並確認月台鎖已扣上。\n- 倉庫現場須穿高能見度背心和安全鞋，行人僅可走標示步道。\n\n## 2. 進貨與差異處理\n- 簽收前依提單（BoL）核對封條號碼、棧板數及紙箱狀況。\n- 短少或目視破損須在月台拍照，於交貨證明（PoD）註明異常，2 小時內建立差異工單。\n- 月台收貨後 8 個工作小時內完成 WMS 掃描及上架。",
+  "logistics-supply.policy.warehouse-safety-receiving-sop.summary":
+    "堆高機通道安全、月台輪擋、進貨數量與破損檢查及上架 SLA。",
+  "logistics-supply.policy.warehouse-safety-receiving-sop.body":
+    "# 倉庫安全與收貨標準作業程序（SOP）\n\n## 1. 月台與堆高機安全\n- 堆高機進入貨櫃前，須擋住拖車車輪並確認月台鎖已扣上。\n- 倉庫現場須穿高能見度背心和安全鞋，行人僅可走標示步道。\n\n## 2. 進貨與差異處理\n- 簽收前依提單（BoL）核對封條號碼、棧板數及紙箱狀況。\n- 短少或目視破損須在月台拍照，於交貨證明（PoD）註明異常，2 小時內建立差異工單。\n- 月台收貨後 8 個工作小時內完成 WMS 掃描及上架。",
   "logistics-supply.policy.carrier-sla-claims-policy.title": "承運商 SLA 與貨運索賠政策",
-  "logistics-supply.policy.carrier-sla-claims-policy.summary": "準時交貨目標、溫度與保管鏈警示、貨運索賠期限及承運商評估。",
-  "logistics-supply.policy.carrier-sla-claims-policy.body": "# 承運商 SLA 與貨運索賠政策\n\n## 1. 承運服務基準\n- 標準幹線準時取件與送達 SLA 至少 97%，加急貨件至少 99%。\n- 各節點（已取件、運送中、配送中、PoD）發生後 4 小時內，承運商須傳送掃描紀錄。\n\n## 2. 索賠與緊急改道\n- 交貨後 5 個工作日內附照片、商業發票與註記的 PoD，正式提出貨運遺失或損壞索賠。\n- 超過 5,000 美元的緊急空運或專車加急，發運前須取得供應鏈總監核准。",
+  "logistics-supply.policy.carrier-sla-claims-policy.summary":
+    "準時交貨目標、溫度與保管鏈警示、貨運索賠期限及承運商評估。",
+  "logistics-supply.policy.carrier-sla-claims-policy.body":
+    "# 承運商 SLA 與貨運索賠政策\n\n## 1. 承運服務基準\n- 標準幹線準時取件與送達 SLA 至少 97%，加急貨件至少 99%。\n- 各節點（已取件、運送中、配送中、PoD）發生後 4 小時內，承運商須傳送掃描紀錄。\n\n## 2. 索賠與緊急改道\n- 交貨後 5 個工作日內附照片、商業發票與註記的 PoD，正式提出貨運遺失或損壞索賠。\n- 超過 5,000 美元的緊急空運或專車加急，發運前須取得供應鏈總監核准。",
   "logistics-supply.policy.cold-chain-customs-compliance.title": "庫存循環盤點與海關文件標準",
-  "logistics-supply.policy.cold-chain-customs-compliance.summary": "ABC 盤點頻率、損耗對帳、HS 編碼驗證及出口文件封存。",
-  "logistics-supply.policy.cold-chain-customs-compliance.body": "# 庫存循環盤點與海關文件標準\n\n## 1. ABC 循環盤點\n- A 類 SKU 每月盤點、B 類每季、C 類每半年，庫存紀錄準確率至少 99.5%。\n- 調整超過 2,500 美元須由倉庫主管審查並通知財務。\n\n## 2. 海關與貿易法遵\n- 國際託運前至少 24 小時核對 HS 稅則號列、原產國及商業發票金額。\n- 報關單、裝箱單與原產地證明保存 5 年。",
+  "logistics-supply.policy.cold-chain-customs-compliance.summary":
+    "ABC 盤點頻率、損耗對帳、HS 編碼驗證及出口文件封存。",
+  "logistics-supply.policy.cold-chain-customs-compliance.body":
+    "# 庫存循環盤點與海關文件標準\n\n## 1. ABC 循環盤點\n- A 類 SKU 每月盤點、B 類每季、C 類每半年，庫存紀錄準確率至少 99.5%。\n- 調整超過 2,500 美元須由倉庫主管審查並通知財務。\n\n## 2. 海關與貿易法遵\n- 國際託運前至少 24 小時核對 HS 稅則號列、原產國及商業發票金額。\n- 報關單、裝箱單與原產地證明保存 5 年。",
   "logistics-supply.skill.shipment-delay-escalation.name": "出貨延誤上報",
   "logistics-supply.skill.shipment-delay-escalation.description": "需要草擬出貨延誤上報摘要或貨運延誤補救計畫時使用。",
-  "logistics-supply.skill.shipment-delay-escalation.instructions": "彙整延誤貨件，列出貨件與採購單（PO）ID、根本原因（承運商、海關、碼頭）、對客戶或生產的影響、補救方案（含額外成本與修訂後的 ETA）及負責人立即應採取的行動。標出需總監簽核的加急項目。",
+  "logistics-supply.skill.shipment-delay-escalation.instructions":
+    "彙整延誤貨件，列出貨件與採購單（PO）ID、根本原因（承運商、海關、碼頭）、對客戶或生產的影響、補救方案（含額外成本與修訂後的 ETA）及負責人立即應採取的行動。標出需總監簽核的加急項目。",
   "logistics-supply.skill.supplier-sla-audit.name": "供應商 SLA 稽核",
   "logistics-supply.skill.supplier-sla-audit.description": "需要依 SLA 基準稽核承運商或物流供應商績效時使用。",
-  "logistics-supply.skill.supplier-sla-audit.instructions": "依準時交貨率（%）、貨損與索賠率、發票正確性及路線成本差異評估各承運商或供應商。找出表現不佳的路線，量化應收索賠款，提出季度審查的具體行動。",
+  "logistics-supply.skill.supplier-sla-audit.instructions":
+    "依準時交貨率（%）、貨損與索賠率、發票正確性及路線成本差異評估各承運商或供應商。找出表現不佳的路線，量化應收索賠款，提出季度審查的具體行動。",
   "construction-engineering.name": "營建與工程承攬",
   "construction-engineering.tagline": "工地健康安全與環境（HSE）、工程量清單（BOQ）成本控管、工程變更及分包品質保證。",
-  "construction-engineering.description": "設立工地營運、工程估算與成本、HSE 和品保、分包與採購部門，配置專案總監、HSE 及 QS 角色、工地報告與變更單（VO）技能、變更及付款簽核、BOQ 和查驗範本。組織共用雲端硬碟「規章制度」收錄 HSE、變更與品保手冊。制度、範本和標準供全員唯讀，發布須經管控。",
+  "construction-engineering.description":
+    "設立工地營運、工程估算與成本、HSE 和品保、分包與採購部門，配置專案總監、HSE 及 QS 角色、工地報告與變更單（VO）技能、變更及付款簽核、BOQ 和查驗範本。組織共用雲端硬碟「規章制度」收錄 HSE、變更與品保手冊。制度、範本和標準供全員唯讀，發布須經管控。",
   "construction-engineering.audience": "總承包商、EPC 公司和土木工程團隊",
   "construction-engineering.department.con-site": "工地營運",
   "construction-engineering.department.con-qs": "工程估算與成本",
@@ -328,23 +416,33 @@ export default {
   "construction-engineering.role.lead-qs.name": "主任工料測量師",
   "construction-engineering.role.lead-qs.description": "核對工程數量清單 (BOQ) 的計量、變更估價與分包商進度請款。",
   "construction-engineering.policy.jobsite-hse-manual.title": "工地 HSE 安全手冊",
-  "construction-engineering.policy.jobsite-hse-manual.summary": "每日工具箱會議、作業許可管制、防墜與開挖防護及停工權。",
-  "construction-engineering.policy.jobsite-hse-manual.body": "# 工地 HSE 安全手冊\n\n## 1. 入場訓練與日常管制\n- 未完成 HSE 安全訓練、未戴安全帽或未穿高能見度背心與鋼頭靴者一律不得入場。\n- 工頭每班開始須主持並記錄 10 分鐘工具箱會議，涵蓋現行吊車作業、開挖及天候危害。\n\n## 2. 高風險活動作業許可（PTW）\n- 開挖超過 1.5 公尺、作業高度超過 2 公尺、動火及重型吊掛須取得工地 HSE 人員每日副署的 PTW。\n- 有不安全情況時，任何工人或主管均可立即停工。虛驚事件或受傷須於 1 小時內通報。",
+  "construction-engineering.policy.jobsite-hse-manual.summary":
+    "每日工具箱會議、作業許可管制、防墜與開挖防護及停工權。",
+  "construction-engineering.policy.jobsite-hse-manual.body":
+    "# 工地 HSE 安全手冊\n\n## 1. 入場訓練與日常管制\n- 未完成 HSE 安全訓練、未戴安全帽或未穿高能見度背心與鋼頭靴者一律不得入場。\n- 工頭每班開始須主持並記錄 10 分鐘工具箱會議，涵蓋現行吊車作業、開挖及天候危害。\n\n## 2. 高風險活動作業許可（PTW）\n- 開挖超過 1.5 公尺、作業高度超過 2 公尺、動火及重型吊掛須取得工地 HSE 人員每日副署的 PTW。\n- 有不安全情況時，任何工人或主管均可立即停工。虛驚事件或受傷須於 1 小時內通報。",
   "construction-engineering.policy.variation-order-policy.title": "工程變更單與變更管制政策",
-  "construction-engineering.policy.variation-order-policy.summary": "書面指示條件、7 天成本與工期估價期、QS 核實及付款證明規則。",
-  "construction-engineering.policy.variation-order-policy.body": "# 工程變更單與變更管制政策\n\n## 1. 不接受口頭變更\n- 未取得工程師書面指示或緊急安全指令，工地團隊不得執行合約外工作。\n- 接獲指示後 7 個日曆日內提交初步成本及關鍵路徑工期影響。\n\n## 2. 估價與認證\n- 首席工料測量師先按合約工程數量清單（BOQ）單價估算每份變更單（VO），或依 3 家供應商報價透明編製新增單價。\n- 超過 25,000 美元的變更單及期中付款證明（IPC）發給客戶或分包商前須獲專案總監核准。",
+  "construction-engineering.policy.variation-order-policy.summary":
+    "書面指示條件、7 天成本與工期估價期、QS 核實及付款證明規則。",
+  "construction-engineering.policy.variation-order-policy.body":
+    "# 工程變更單與變更管制政策\n\n## 1. 不接受口頭變更\n- 未取得工程師書面指示或緊急安全指令，工地團隊不得執行合約外工作。\n- 接獲指示後 7 個日曆日內提交初步成本及關鍵路徑工期影響。\n\n## 2. 估價與認證\n- 首席工料測量師先按合約工程數量清單（BOQ）單價估算每份變更單（VO），或依 3 家供應商報價透明編製新增單價。\n- 超過 25,000 美元的變更單及期中付款證明（IPC）發給客戶或分包商前須獲專案總監核准。",
   "construction-engineering.policy.subcontractor-qa-handover.title": "分包商資格與品質檢驗標準",
-  "construction-engineering.policy.subcontractor-qa-handover.summary": "執照與保險查核、停留點 QA 簽核、RFI 回覆時限及缺失結案。",
-  "construction-engineering.policy.subcontractor-qa-handover.body": "# 分包商資格與品質檢驗標準\n\n## 1. 進場前資格審查\n- 發出開工通知前，查核專業執照、勞工補償保險及過往 HSE 紀錄。\n\n## 2. 停留點檢驗與缺失清單\n- 隱蔽工程（鋼筋、防水、機電管線 MEP 壓力測試）須於澆置或封閉前取得 QA 書面簽核及附日期照片。\n- 在集中缺失清單追蹤交接缺陷，依 7 天改善 SLA 完成後才撥付保留款。",
+  "construction-engineering.policy.subcontractor-qa-handover.summary":
+    "執照與保險查核、停留點 QA 簽核、RFI 回覆時限及缺失結案。",
+  "construction-engineering.policy.subcontractor-qa-handover.body":
+    "# 分包商資格與品質檢驗標準\n\n## 1. 進場前資格審查\n- 發出開工通知前，查核專業執照、勞工補償保險及過往 HSE 紀錄。\n\n## 2. 停留點檢驗與缺失清單\n- 隱蔽工程（鋼筋、防水、機電管線 MEP 壓力測試）須於澆置或封閉前取得 QA 書面簽核及附日期照片。\n- 在集中缺失清單追蹤交接缺陷，依 7 天改善 SLA 完成後才撥付保留款。",
   "construction-engineering.skill.site-daily-progress.name": "工地每日進度簡報",
   "construction-engineering.skill.site-daily-progress.description": "需要從工頭日誌及巡查筆記彙整工地每日進度時使用。",
-  "construction-engineering.skill.site-daily-progress.instructions": "製作工地日報，列出天氣與各工種人數、各 WBS 區域今日完工項目、HSE 與品質觀察（標記停工或未結的 PTW）、材料交貨與設備狀態，以及待決策的阻礙與資訊請求（RFI）。",
+  "construction-engineering.skill.site-daily-progress.instructions":
+    "製作工地日報，列出天氣與各工種人數、各 WBS 區域今日完工項目、HSE 與品質觀察（標記停工或未結的 PTW）、材料交貨與設備狀態，以及待決策的阻礙與資訊請求（RFI）。",
   "construction-engineering.skill.variation-order-summary.name": "工程變更單摘要",
-  "construction-engineering.skill.variation-order-summary.description": "需要彙整工程變更單、成本細目或工期索賠供簽核時使用。",
-  "construction-engineering.skill.variation-order-summary.instructions": "彙整變更單編號與原始指示、技術範圍變動、工程數量清單（BOQ）成本明細與合約預備金的比較、關鍵路徑工期影響（天）、佐證查核（圖面、報價、現場照片）及商務處理建議。",
+  "construction-engineering.skill.variation-order-summary.description":
+    "需要彙整工程變更單、成本細目或工期索賠供簽核時使用。",
+  "construction-engineering.skill.variation-order-summary.instructions":
+    "彙整變更單編號與原始指示、技術範圍變動、工程數量清單（BOQ）成本明細與合約預備金的比較、關鍵路徑工期影響（天）、佐證查核（圖面、報價、現場照片）及商務處理建議。",
   "healthcare-clinic.name": "醫療照護與診所營運",
   "healthcare-clinic.tagline": "病人隱私、臨床品質標準作業程序、藥品請購和排班。",
-  "healthcare-clinic.description": "設立臨床營運、護理與病人照護、病歷與隱私、藥局與物資部門，配置醫療、營運與隱私主管、交班和常見問題技能、醫材請購與事件簽核及班表和掛號範本。組織共用雲端硬碟「規章制度」收錄隱私、滅菌和冷鏈政策。制度、範本和標準供全員唯讀，發布須經管控。",
+  "healthcare-clinic.description":
+    "設立臨床營運、護理與病人照護、病歷與隱私、藥局與物資部門，配置醫療、營運與隱私主管、交班和常見問題技能、醫材請購與事件簽核及班表和掛號範本。組織共用雲端硬碟「規章制度」收錄隱私、滅菌和冷鏈政策。制度、範本和標準供全員唯讀，發布須經管控。",
   "healthcare-clinic.audience": "門診診所、醫療集團與健康照護機構",
   "healthcare-clinic.department.hc-clinical": "臨床營運",
   "healthcare-clinic.department.hc-nursing": "護理與病人照護",
@@ -358,22 +456,31 @@ export default {
   "healthcare-clinic.role.privacy-compliance-officer.description": "稽核病歷存取、資料揭露申請與隱私事件控制措施。",
   "healthcare-clinic.policy.patient-privacy-policy.title": "病患隱私與病歷處理政策",
   "healthcare-clinic.policy.patient-privacy-policy.summary": "最小必要存取、身分驗證、去識別化規則及外洩通報。",
-  "healthcare-clinic.policy.patient-privacy-policy.body": "# 病患隱私與病歷處理政策\n\n## 1. 最小必要存取\n- 僅可為當前診療、計費或授權品質稽核存取病歷。不得查閱家人、同事或未分派病患的病歷。\n- 提供檢驗結果或更新聯絡資料前，核對病患全名及出生日期兩項識別資訊。\n\n## 2. 安全溝通與外洩應變\n- 切勿將可識別病患的資料（PHI）放入一般聊天室、未加密個人裝置或外部 AI 提示詞。\n- 病歷誤送、遺失或未授權存取須於 2 小時內通報隱私法遵主管。",
+  "healthcare-clinic.policy.patient-privacy-policy.body":
+    "# 病患隱私與病歷處理政策\n\n## 1. 最小必要存取\n- 僅可為當前診療、計費或授權品質稽核存取病歷。不得查閱家人、同事或未分派病患的病歷。\n- 提供檢驗結果或更新聯絡資料前，核對病患全名及出生日期兩項識別資訊。\n\n## 2. 安全溝通與外洩應變\n- 切勿將可識別病患的資料（PHI）放入一般聊天室、未加密個人裝置或外部 AI 提示詞。\n- 病歷誤送、遺失或未授權存取須於 2 小時內通報隱私法遵主管。",
   "healthcare-clinic.policy.clinical-sterilization-sop.title": "臨床品質與滅菌標準作業程序（SOP）",
-  "healthcare-clinic.policy.clinical-sterilization-sop.summary": "手部衛生、診間整備、高壓蒸氣滅菌器芽孢測試、尖銳物處置與稽核紀錄。",
-  "healthcare-clinic.policy.clinical-sterilization-sop.body": "# 臨床品質與滅菌標準作業程序（SOP）\n\n## 1. 感染預防與整備\n- 每次接觸病患前後，以酒精乾洗手或肥皂清潔雙手。\n- 每位病患之間，以醫院級消毒劑清潔診療台、血壓袖帶及常接觸表面。\n\n## 2. 器械滅菌與尖銳物\n- 逐次記錄高壓蒸氣滅菌週期及化學指示試紙結果。每週做生物芽孢測試，任一指標未通過即隔離該批。\n- 尖銳物容器達 3/4 滿刻度時密封更換。",
+  "healthcare-clinic.policy.clinical-sterilization-sop.summary":
+    "手部衛生、診間整備、高壓蒸氣滅菌器芽孢測試、尖銳物處置與稽核紀錄。",
+  "healthcare-clinic.policy.clinical-sterilization-sop.body":
+    "# 臨床品質與滅菌標準作業程序（SOP）\n\n## 1. 感染預防與整備\n- 每次接觸病患前後，以酒精乾洗手或肥皂清潔雙手。\n- 每位病患之間，以醫院級消毒劑清潔診療台、血壓袖帶及常接觸表面。\n\n## 2. 器械滅菌與尖銳物\n- 逐次記錄高壓蒸氣滅菌週期及化學指示試紙結果。每週做生物芽孢測試，任一指標未通過即隔離該批。\n- 尖銳物容器達 3/4 滿刻度時密封更換。",
   "healthcare-clinic.policy.medication-cold-chain-policy.title": "藥品冷鏈管理與事件通報政策",
-  "healthcare-clinic.policy.medication-cold-chain-policy.summary": "每日兩次記錄冰箱溫度、依先到期先出原則檢查效期、盤點管制藥品並採非懲罰性事件通報。",
-  "healthcare-clinic.policy.medication-cold-chain-policy.body": "# 藥品冷鏈管理與事件通報政策\n\n## 1. 冷鏈與效期管理\n- 每日兩次（08:30 和 16:30）記錄疫苗及生物製劑冰箱溫度（2°C–8°C）。一旦超出範圍，立即隔離庫存並通知藥劑部主管。\n- 藥品採先到期先出（FEFO）原則輪替，距到期日 30 天以內的品項應下架。\n\n## 2. 從臨床事件中學習\n- 秉持非懲罰性的安全文化，凡發生用藥錯誤、病人跌倒或設備故障，都須在當班結束前透過臨床事件審查流程通報。",
+  "healthcare-clinic.policy.medication-cold-chain-policy.summary":
+    "每日兩次記錄冰箱溫度、依先到期先出原則檢查效期、盤點管制藥品並採非懲罰性事件通報。",
+  "healthcare-clinic.policy.medication-cold-chain-policy.body":
+    "# 藥品冷鏈管理與事件通報政策\n\n## 1. 冷鏈與效期管理\n- 每日兩次（08:30 和 16:30）記錄疫苗及生物製劑冰箱溫度（2°C–8°C）。一旦超出範圍，立即隔離庫存並通知藥劑部主管。\n- 藥品採先到期先出（FEFO）原則輪替，距到期日 30 天以內的品項應下架。\n\n## 2. 從臨床事件中學習\n- 秉持非懲罰性的安全文化，凡發生用藥錯誤、病人跌倒或設備故障，都須在當班結束前透過臨床事件審查流程通報。",
   "healthcare-clinic.skill.clinical-handover-summary.name": "診所交班摘要",
   "healthcare-clinic.skill.clinical-handover-summary.description": "需要整理去識別化的交班紀錄或診所營運摘要時使用。",
-  "healthcare-clinic.skill.clinical-handover-summary.instructions": "彙整診所交班資料，包括預約量與候診瓶頸、診間及設備準備情況、冷鏈與物資警示、待追蹤工作（僅用就診代碼，絕不可包含病患姓名或可識別身分的 PHI），以及需上報醫療主任的事項。",
+  "healthcare-clinic.skill.clinical-handover-summary.instructions":
+    "彙整診所交班資料，包括預約量與候診瓶頸、診間及設備準備情況、冷鏈與物資警示、待追蹤工作（僅用就診代碼，絕不可包含病患姓名或可識別身分的 PHI），以及需上報醫療主任的事項。",
   "healthcare-clinic.skill.patient-faq-draft.name": "病患常見問題草稿",
-  "healthcare-clinic.skill.patient-faq-draft.description": "需要用淺白文字撰寫就診準備須知、診所時間或初診常見問題時使用。",
-  "healthcare-clinic.skill.patient-faq-draft.instructions": "以淺白、清楚且有同理心的文字撰寫病患指引，分為就診前、應攜物品、報到與候診預期、帳單及保險須知、何時需要緊急就醫。提醒臨床指示須經醫療主任核准後才能發放。",
+  "healthcare-clinic.skill.patient-faq-draft.description":
+    "需要用淺白文字撰寫就診準備須知、診所時間或初診常見問題時使用。",
+  "healthcare-clinic.skill.patient-faq-draft.instructions":
+    "以淺白、清楚且有同理心的文字撰寫病患指引，分為就診前、應攜物品、報到與候診預期、帳單及保險須知、何時需要緊急就醫。提醒臨床指示須經醫療主任核准後才能發放。",
   "education-training.name": "教育與培訓機構",
   "education-training.tagline": "學術標準、招生追蹤、課程大綱設計與班級營運。",
-  "education-training.description": "設立課程師資、招生註冊、學生支援和校園營運部門，配置教務長、招生和協調員角色、課綱與班級技能、開課與退費簽核及招生和課程規劃範本。組織共用雲端硬碟「規章制度」收錄評分、行為、退費與課程標準。制度、範本和標準供全員唯讀，發布須經管控。",
+  "education-training.description":
+    "設立課程師資、招生註冊、學生支援和校園營運部門，配置教務長、招生和協調員角色、課綱與班級技能、開課與退費簽核及招生和課程規劃範本。組織共用雲端硬碟「規章制度」收錄評分、行為、退費與課程標準。制度、範本和標準供全員唯讀，發布須經管控。",
   "education-training.audience": "學校、企業學院與職業訓練機構",
   "education-training.department.edu-faculty": "課程與師資",
   "education-training.department.edu-admissions": "招生與註冊",
@@ -386,23 +493,34 @@ export default {
   "education-training.role.program-coordinator.name": "課程協調員",
   "education-training.role.program-coordinator.description": "核准教室用品、各梯次活動與學生調課。",
   "education-training.policy.academic-grading-policy.title": "學業標準與評分政策",
-  "education-training.policy.academic-grading-policy.summary": "出席門檻、公開的評分規準、作業批改時限（SLA）及學術誠信。",
-  "education-training.policy.academic-grading-policy.body": "# 學業標準與評分政策\n\n## 1. 評分透明度與回饋時限（SLA）\n- 每份教學大綱都須在該梯次開課前公布評分權重與評分規準。\n- 教師須在作業繳交後 5 個工作天內發還已評分的作業並提供書面回饋。\n\n## 2. 結業與學術誠信\n- 除非另有核准的調整措施，取得結業證書須出席率達 80% 以上，且加權評量成績達 75% 以上。\n- 抄襲或未經授權冒用他人身分者，交由教務長審查，並明確告知申訴權利。",
+  "education-training.policy.academic-grading-policy.summary":
+    "出席門檻、公開的評分規準、作業批改時限（SLA）及學術誠信。",
+  "education-training.policy.academic-grading-policy.body":
+    "# 學業標準與評分政策\n\n## 1. 評分透明度與回饋時限（SLA）\n- 每份教學大綱都須在該梯次開課前公布評分權重與評分規準。\n- 教師須在作業繳交後 5 個工作天內發還已評分的作業並提供書面回饋。\n\n## 2. 結業與學術誠信\n- 除非另有核准的調整措施，取得結業證書須出席率達 80% 以上，且加權評量成績達 75% 以上。\n- 抄襲或未經授權冒用他人身分者，交由教務長審查，並明確告知申訴權利。",
   "education-training.policy.student-conduct-refund-policy.title": "學員行為守則與退費政策",
-  "education-training.policy.student-conduct-refund-policy.summary": "相互尊重的學習社群規範、分級學費退費期限、延期及獎學金條件。",
-  "education-training.policy.student-conduct-refund-policy.body": "# 學員行為守則與退費政策\n\n## 1. 社群行為守則\n- 營造相互尊重、包容的課堂及線上討論環境，禁止騷擾、干擾或未經授權轉發受著作權保護的教材。\n\n## 2. 學費退還與延期上課\n- 全額退費（100%）：於該梯次開課至少 7 天前提出申請。\n- 部分退費（75%）：於開課後首 7 個日曆天內申請，之後按比例退費或轉為延期抵用額。\n- 所有獎學金及超過 $1,000 的退費均須經招生主管和財務部核准。",
+  "education-training.policy.student-conduct-refund-policy.summary":
+    "相互尊重的學習社群規範、分級學費退費期限、延期及獎學金條件。",
+  "education-training.policy.student-conduct-refund-policy.body":
+    "# 學員行為守則與退費政策\n\n## 1. 社群行為守則\n- 營造相互尊重、包容的課堂及線上討論環境，禁止騷擾、干擾或未經授權轉發受著作權保護的教材。\n\n## 2. 學費退還與延期上課\n- 全額退費（100%）：於該梯次開課至少 7 天前提出申請。\n- 部分退費（75%）：於開課後首 7 個日曆天內申請，之後按比例退費或轉為延期抵用額。\n- 所有獎學金及超過 $1,000 的退費均須經招生主管和財務部核准。",
   "education-training.policy.faculty-prep-materials-guide.title": "課程審核與教材標準",
-  "education-training.policy.faculty-prep-materials-guide.summary": "開課前試辦課程大綱審查、無障礙指引、智慧財產權歸屬及結業時的 NPS 更新。",
-  "education-training.policy.faculty-prep-materials-guide.body": "# 課程審核與教材標準\n\n## 1. 新課程開設前審核\n- 至少在開始招生前 30 天提交課程大綱、學習成果、評量計畫及講師簡介，送交教務長核准。\n\n## 2. 教材與持續改善\n- 使用已取得適當授權的媒體，投影片字體須清晰易讀（至少 18 點）。於結業後 10 個工作天內檢視該梯次的 NPS 和完課指標，排定課程更新時程。",
+  "education-training.policy.faculty-prep-materials-guide.summary":
+    "開課前試辦課程大綱審查、無障礙指引、智慧財產權歸屬及結業時的 NPS 更新。",
+  "education-training.policy.faculty-prep-materials-guide.body":
+    "# 課程審核與教材標準\n\n## 1. 新課程開設前審核\n- 至少在開始招生前 30 天提交課程大綱、學習成果、評量計畫及講師簡介，送交教務長核准。\n\n## 2. 教材與持續改善\n- 使用已取得適當授權的媒體，投影片字體須清晰易讀（至少 18 點）。於結業後 10 個工作天內檢視該梯次的 NPS 和完課指標，排定課程更新時程。",
   "education-training.skill.syllabus-lesson-outline.name": "課程大綱與教案",
-  "education-training.skill.syllabus-lesson-outline.description": "需要依學習目標設計條理分明的課程大綱或每週教案時使用。",
-  "education-training.skill.syllabus-lesson-outline.instructions": "撰寫結構清楚的課綱，包括目標學員特性與先備條件、可衡量的學習成果、各單元時程（主題、活動、預估學習時數）、評量與評分標準，以及必讀資料與必備工具。",
+  "education-training.skill.syllabus-lesson-outline.description":
+    "需要依學習目標設計條理分明的課程大綱或每週教案時使用。",
+  "education-training.skill.syllabus-lesson-outline.instructions":
+    "撰寫結構清楚的課綱，包括目標學員特性與先備條件、可衡量的學習成果、各單元時程（主題、活動、預估學習時數）、評量與評分標準，以及必讀資料與必備工具。",
   "education-training.skill.cohort-progress-digest.name": "學員梯次進度摘要",
-  "education-training.skill.cohort-progress-digest.description": "需要彙整同梯學員的出席、作業完成情況及學習風險名單時使用。",
-  "education-training.skill.cohort-progress-digest.instructions": "彙整梯次學習狀況，包括出席率及作業完成率與目標的比較、主要學習亮點、學習風險標記（使用匿名學員 ID 及具體支援措施）、近期截止日，以及講師與營運人員的追蹤事項。",
+  "education-training.skill.cohort-progress-digest.description":
+    "需要彙整同梯學員的出席、作業完成情況及學習風險名單時使用。",
+  "education-training.skill.cohort-progress-digest.instructions":
+    "彙整梯次學習狀況，包括出席率及作業完成率與目標的比較、主要學習亮點、學習風險標記（使用匿名學員 ID 及具體支援措施）、近期截止日，以及講師與營運人員的追蹤事項。",
   "simulated-company.name": "Northstar Meridian 完整示範",
   "simulated-company.tagline": "一筆續約有兩個日期，財務應該開立 13,750 美元的發票嗎？",
-  "simulated-company.description": "與業務比對訂單及補充協議，與財務核對預測，再與工程團隊確認上線日。範例檔案包含一份備忘錄、一份可操作的試算表與六張投影片。選用的組織共用雲端硬碟「規章制度」採受控發布。",
+  "simulated-company.description":
+    "與業務比對訂單及補充協議，與財務核對預測，再與工程團隊確認上線日。範例檔案包含一份備忘錄、一份可操作的試算表與六張投影片。選用的組織共用雲端硬碟「規章制度」採受控發布。",
   "simulated-company.audience": "產品示範、培訓與 AI 評估沙箱",
   "simulated-company.department.sim-dept-sales": "銷售部",
   "simulated-company.department.sim-dept-finance": "財務部",
@@ -411,29 +529,42 @@ export default {
   "simulated-company.role.sim-role-budget-owner.name": "預算負責人",
   "simulated-company.role.sim-role-budget-owner.description": "Northstar Meridian 職能角色，可核准最高 5,000 美元。",
   "simulated-company.role.sim-role-finance-partner.name": "財務夥伴",
-  "simulated-company.role.sim-role-finance-partner.description": "Northstar Meridian 職能角色，可核准最高 50,000 美元。",
+  "simulated-company.role.sim-role-finance-partner.description":
+    "Northstar Meridian 職能角色，可核准最高 50,000 美元。",
   "simulated-company.role.sim-role-legal-counsel.name": "法律顧問",
   "simulated-company.role.sim-role-legal-counsel.description": "Northstar Meridian 職能審核角色（法律顧問）。",
   "simulated-company.role.sim-role-hr-partner.name": "人力資源業務夥伴",
   "simulated-company.role.sim-role-hr-partner.description": "Northstar Meridian 職能審核角色（人力資源業務夥伴）。",
   "simulated-company.policy.sim-doc-travel-policy.title": "全球差旅與費用政策",
-  "simulated-company.policy.sim-doc-travel-policy.summary": "超過 25 美元須附收據，住宿上限為每晚 250 美元，超過 2,000 美元的費用須經財務夥伴核准。",
-  "simulated-company.policy.sim-doc-travel-policy.body": "# Northstar Meridian 差旅與費用政策\n\n## 1. 收據與住宿上限\n- 每筆超過 25 美元的費用均須附明細收據。\n- 標準住宿上限為每晚 250 美元，不含稅。\n\n## 2. 上呈與稽核控管\n- 超過 2,000 美元的報銷申請會自動送交財務夥伴。\n- 初審時會自動標記重複收據與拆分的報銷申請。",
+  "simulated-company.policy.sim-doc-travel-policy.summary":
+    "超過 25 美元須附收據，住宿上限為每晚 250 美元，超過 2,000 美元的費用須經財務夥伴核准。",
+  "simulated-company.policy.sim-doc-travel-policy.body":
+    "# Northstar Meridian 差旅與費用政策\n\n## 1. 收據與住宿上限\n- 每筆超過 25 美元的費用均須附明細收據。\n- 標準住宿上限為每晚 250 美元，不含稅。\n\n## 2. 上呈與稽核控管\n- 超過 2,000 美元的報銷申請會自動送交財務夥伴。\n- 初審時會自動標記重複收據與拆分的報銷申請。",
   "simulated-company.policy.sim-doc-msa-playbook.title": "合約審查分派手冊",
-  "simulated-company.policy.sim-doc-msa-playbook.summary": "標準 NDA 交給業務營運組。金額超過 50,000 美元或含客製責任條款的合約交法務與財務。",
-  "simulated-company.policy.sim-doc-msa-playbook.body": "# 合約審查分派手冊\n\n## 1. 標準簽核流程\n- 未經修訂的標準雙向 NDA 直接送交業務營運組，當天簽署。\n\n## 2. 交由法務與財務審核\n- 金額達 50,000 美元或含客製賠償或責任條款的合約，送交法律顧問與財務夥伴共同簽核。",
+  "simulated-company.policy.sim-doc-msa-playbook.summary":
+    "標準 NDA 交給業務營運組。金額超過 50,000 美元或含客製責任條款的合約交法務與財務。",
+  "simulated-company.policy.sim-doc-msa-playbook.body":
+    "# 合約審查分派手冊\n\n## 1. 標準簽核流程\n- 未經修訂的標準雙向 NDA 直接送交業務營運組，當天簽署。\n\n## 2. 交由法務與財務審核\n- 金額達 50,000 美元或含客製賠償或責任條款的合約，送交法律顧問與財務夥伴共同簽核。",
   "simulated-company.policy.sim-doc-remote-security.title": "遠距工作與資訊安全手冊",
-  "simulated-company.policy.sim-doc-remote-security.summary": "非同步決策規範、MFA 基本要求、客戶資料使用界線與 2 小時內通報事件。",
-  "simulated-company.policy.sim-doc-remote-security.body": "# Northstar Meridian 遠距工作與資訊安全手冊\n\n## 1. 書面優先的協作方式\n- 在共用的雲端硬碟文件中記錄跨團隊決策，明確列出一位負責人及生效日期。\n\n## 2. 安全與資料使用界線\n- 為所有工作帳戶啟用 MFA，客戶合約僅可存放於受管理的工作區雲端硬碟。\n- 疑似資安事件或裝置遺失須於 2 小時內通報。",
+  "simulated-company.policy.sim-doc-remote-security.summary":
+    "非同步決策規範、MFA 基本要求、客戶資料使用界線與 2 小時內通報事件。",
+  "simulated-company.policy.sim-doc-remote-security.body":
+    "# Northstar Meridian 遠距工作與資訊安全手冊\n\n## 1. 書面優先的協作方式\n- 在共用的雲端硬碟文件中記錄跨團隊決策，明確列出一位負責人及生效日期。\n\n## 2. 安全與資料使用界線\n- 為所有工作帳戶啟用 MFA，客戶合約僅可存放於受管理的工作區雲端硬碟。\n- 疑似資安事件或裝置遺失須於 2 小時內通報。",
   "simulated-company.skill.northstar-expense-prereview.name": "Northstar 費用預審",
-  "simulated-company.skill.northstar-expense-prereview.description": "需要依公司差旅與費用限額預審 Northstar Meridian 報銷申請時使用。",
-  "simulated-company.skill.northstar-expense-prereview.instructions": "依 Northstar Meridian 政策審查報銷。超過 25 美元須附收據，飯店上限每晚 250 美元，超過 2,000 美元上呈財務夥伴，重複收據須標記。給出核准、待查或上呈的決定，清楚說明理由。",
+  "simulated-company.skill.northstar-expense-prereview.description":
+    "需要依公司差旅與費用限額預審 Northstar Meridian 報銷申請時使用。",
+  "simulated-company.skill.northstar-expense-prereview.instructions":
+    "依 Northstar Meridian 政策審查報銷。超過 25 美元須附收據，飯店上限每晚 250 美元，超過 2,000 美元上呈財務夥伴，重複收據須標記。給出核准、待查或上呈的決定，清楚說明理由。",
   "simulated-company.skill.northstar-contract-router.name": "Northstar 合約分流",
-  "simulated-company.skill.northstar-contract-router.description": "需要依 Northstar Meridian 政策分類並轉送客戶合約時使用。",
-  "simulated-company.skill.northstar-contract-router.instructions": "檢查合約類型、總價及賠償或責任條款修訂。標準保密協議（NDA）轉交業務營運，自訂賠償條款或金額達 50,000 美元的交易轉交法律顧問及財務夥伴。",
+  "simulated-company.skill.northstar-contract-router.description":
+    "需要依 Northstar Meridian 政策分類並轉送客戶合約時使用。",
+  "simulated-company.skill.northstar-contract-router.instructions":
+    "檢查合約類型、總價及賠償或責任條款修訂。標準保密協議（NDA）轉交業務營運，自訂賠償條款或金額達 50,000 美元的交易轉交法律顧問及財務夥伴。",
   "simulated-company.skill.northstar-weekly-exec-brief.name": "Northstar 週一主管簡報",
-  "simulated-company.skill.northstar-weekly-exec-brief.description": "需要合併銷售商機與財務簽核資料製作週一主管簡報時使用。",
-  "simulated-company.skill.northstar-weekly-exec-brief.instructions": "將銷售商機總額、續約風險及待財務或法務簽核的事項彙整為一頁週一主管簡報，明列負責人與日期。",
+  "simulated-company.skill.northstar-weekly-exec-brief.description":
+    "需要合併銷售商機與財務簽核資料製作週一主管簡報時使用。",
+  "simulated-company.skill.northstar-weekly-exec-brief.instructions":
+    "將銷售商機總額、續約風險及待財務或法務簽核的事項彙整為一頁週一主管簡報，明列負責人與日期。",
   "case.exercise": "將 F3 從 {trial} 改回 {original}，{cell} 就會回到 {total}。再填入 {trial} 測試方案。",
   "case.edit": "試改 F3",
   "case.current": "目前",
@@ -453,7 +584,8 @@ export default {
   "case.checkpoint": "下次檢核",
   "small-team.case.title": "試行團隊啟用",
   "small-team.case.question": "週五前能讓 50 個團隊實際使用嗎？",
-  "small-team.case.evidence": "上線清單統計的是註冊數。要列為活躍團隊，必須有共用檔案和第二位編輯者。六個自助註冊團隊停在邀請畫面。",
+  "small-team.case.evidence":
+    "上線清單統計的是註冊數。要列為活躍團隊，必須有共用檔案和第二位編輯者。六個自助註冊團隊停在邀請畫面。",
   "small-team.case.decision": "先舉辦兩場團體入門說明會，再購買更多流量。",
   "small-team.case.owner": "成長團隊週四辦兩場說明會。產品團隊觀察第二位編輯者在哪一步退出。",
   "small-team.case.check": "週五 · 統計有兩位編輯者的團隊數。",
@@ -475,7 +607,8 @@ export default {
   "small-team.case.row.7": "客戶推薦",
   "finance.case.title": "月底結帳",
   "finance.case.question": "財務主管今天能簽核結帳嗎？",
-  "finance.case.evidence": "一批商戶款項已入帳，但銀行匯出資料只列出部分回款。刷卡手續費已有憑證，請與未釐清的差額分開。",
+  "finance.case.evidence":
+    "一批商戶款項已入帳，但銀行匯出資料只列出部分回款。刷卡手續費已有憑證，請與未釐清的差額分開。",
   "finance.case.decision": "先調節缺漏的結算批次，再簽核。",
   "finance.case.owner": "資金組在中午前將結算批次 S-418 與銀行匯出資料核對。會計組獨立複核其餘兩筆差異。",
   "finance.case.check": "第 3 天 · 未釐清的美元差額須為零。",
@@ -497,7 +630,8 @@ export default {
   "finance.case.row.7": "備用金",
   "manufacturing.case.title": "412 批次隔離處置",
   "manufacturing.case.question": "夜班能完成所有重工嗎？",
-  "manufacturing.case.evidence": "B 線有 48 件待處理。增設一個檢驗站可再結清 30 筆紀錄。夜班技術人員剩下 180 分鐘工時。",
+  "manufacturing.case.evidence":
+    "B 線有 48 件待處理。增設一個檢驗站可再結清 30 筆紀錄。夜班技術人員剩下 180 分鐘工時。",
   "manufacturing.case.decision": "調一名檢驗員到 B 線。412 批次維持隔離。",
   "manufacturing.case.owner": "品管組逐件記錄序號與複檢結果。主管在 22:00 交班前排定剩餘工時。",
   "manufacturing.case.check": "22:00 · 核對重工時間是否在 180 分鐘內。",
@@ -519,11 +653,13 @@ export default {
   "manufacturing.case.row.7": "D · 420",
   "engineering.case.title": "金絲雀發布評估",
   "engineering.case.question": "要將發布流量從 5% 擴大到 50% 嗎？",
-  "engineering.case.evidence": "整體平均值掩蓋了結帳失敗。各端點每 10,000 次呼叫都有各自的容許錯誤數。快取修正已可進行重播測試。",
+  "engineering.case.evidence":
+    "整體平均值掩蓋了結帳失敗。各端點每 10,000 次呼叫都有各自的容許錯誤數。快取修正已可進行重播測試。",
   "engineering.case.decision": "維持 5%，直到所有端點都通過。",
   "engineering.case.owner": "值班工程師重播流量相當的 15 分鐘時段。發布負責人分別比對結帳與搜尋。",
   "engineering.case.check": "兩個時段均未超標後才擴大範圍。",
-  "engineering.case.handoff": "將兩筆追蹤紀錄附加到 RFC-27。若搜尋仍超出錯誤預算，請保留舊路由，並在下次發布前指定負責人。",
+  "engineering.case.handoff":
+    "將兩筆追蹤紀錄附加到 RFC-27。若搜尋仍超出錯誤預算，請保留舊路由，並在下次發布前指定負責人。",
   "engineering.case.metric": "超額失敗次數",
   "engineering.case.speaker.0": "發布經理",
   "engineering.case.speaker.1": "值班工程師",
@@ -541,11 +677,13 @@ export default {
   "engineering.case.row.7": "收據",
   "sales-support.case.title": "續約預測",
   "sales-support.case.question": "本季加權年度經常性收入 (ARR) 能超過 20 萬美元嗎？",
-  "sales-support.case.evidence": "Bluepeak 增購 200 個席位，正等待支援驗收。買方要求在採購會議前提供匯出問題已解決的證明。",
+  "sales-support.case.evidence":
+    "Bluepeak 增購 200 個席位，正等待支援驗收。買方要求在採購會議前提供匯出問題已解決的證明。",
   "sales-support.case.decision": "重新測試匯出功能後再提高成交機率。",
   "sales-support.case.owner": "支援組週二主持複測。客戶經理在商機中附上驗收證明與買方會議日期。",
   "sales-support.case.check": "週五 · 區分潛在商機與已簽約 ARR。",
-  "sales-support.case.handoff": "以席位數乘上年單價與成交機率。若驗收延遲，機率恢復為 40%。所有折扣仍交由交易支援組審核。",
+  "sales-support.case.handoff":
+    "以席位數乘上年單價與成交機率。若驗收延遲，機率恢復為 40%。所有折扣仍交由交易支援組審核。",
   "sales-support.case.metric": "加權 ARR（美元）",
   "sales-support.case.speaker.0": "業務總監",
   "sales-support.case.speaker.1": "客戶經理",
@@ -585,7 +723,8 @@ export default {
   "hr-admin.case.row.7": "設計",
   "legal-procurement.case.title": "供應商續約",
   "legal-procurement.case.question": "要按原條件續約 400 份授權嗎？",
-  "legal-procurement.case.evidence": "託管報價包含閒置帳戶。近 30 天的用量報表顯示 280 份有效使用中的授權。供應商同意在通知期限前將下限調為 300 席。",
+  "legal-procurement.case.evidence":
+    "託管報價包含閒置帳戶。近 30 天的用量報表顯示 280 份有效使用中的授權。供應商同意在通知期限前將下限調為 300 席。",
   "legal-procurement.case.decision": "以書面要求修約為 300 席。",
   "legal-procurement.case.owner": "採購組在 11 月 15 日前核對服務帳戶。法務比對修訂後的期限、續約通知與資料返還條款。",
   "legal-procurement.case.check": "續約前 · 核對雙方簽名。",
@@ -607,7 +746,8 @@ export default {
   "legal-procurement.case.row.7": "Archive",
   "retail-ops.case.title": "週末促銷",
   "retail-ops.case.question": "東區門市能繼續促銷嗎？",
-  "retail-ops.case.evidence": "東區門市已確認 480 筆訂單，卻只有 300 件可售。中央倉還有 150 件未分配。待檢退貨不列入計算。",
+  "retail-ops.case.evidence":
+    "東區門市已確認 480 筆訂單，卻只有 300 件可售。中央倉還有 150 件未分配。待檢退貨不列入計算。",
   "retail-ops.case.decision": "調撥 150 件並限制新訂單數量。",
   "retail-ops.case.owner": "商品組在 16:00 前依 SKU 預留庫存。店長確認到貨後重新盤點貨架。",
   "retail-ops.case.check": "18:00 · 僅依有貨數量恢復接單。",
@@ -629,7 +769,8 @@ export default {
   "retail-ops.case.row.7": "北區",
   "consulting-agency.case.title": "專案範疇變更",
   "consulting-agency.case.question": "要在固定費用內加開兩場工作坊嗎？",
-  "consulting-agency.case.evidence": "Helios 簽約 320 小時。加開兩場工作坊連同準備時間，交付工時升至 378 小時。沿用既有研究可省 40 小時。",
+  "consulting-agency.case.evidence":
+    "Helios 簽約 320 小時。加開兩場工作坊連同準備時間，交付工時升至 378 小時。沿用既有研究可省 40 小時。",
   "consulting-agency.case.decision": "提議縮小範疇，剩餘 18 小時另外報價。",
   "consulting-agency.case.owner": "經理修訂工作說明書 (SOW) 的交付項目與排除項目。合夥人在與客戶通話前審核未計費工時。",
   "consulting-agency.case.check": "簽妥變更單後再排程。",
@@ -651,7 +792,8 @@ export default {
   "consulting-agency.case.row.7": "Meadow",
   "marketing-brand.case.title": "上市推廣預算",
   "marketing-brand.case.question": "加碼付費搜尋，還是改善到達網頁？",
-  "marketing-brand.case.evidence": "搜尋帶來的潛在客戶增加，已付款訂單卻停滯。結帳實驗目標是以相同支出達到 340 筆歸因訂單。不計取消的訂單。",
+  "marketing-brand.case.evidence":
+    "搜尋帶來的潛在客戶增加，已付款訂單卻停滯。結帳實驗目標是以相同支出達到 340 筆歸因訂單。不計取消的訂單。",
   "marketing-brand.case.decision": "以現有預算測試新網頁。",
   "marketing-brand.case.owner": "成長組將符合條件的訪客隨機分流。分析組檢查重複歸因，依訂單 ID 核對退款。",
   "marketing-brand.case.check": "第 7 天 · 依管道檢視淨貢獻。",
@@ -673,7 +815,8 @@ export default {
   "marketing-brand.case.row.7": "活動",
   "logistics-supply.case.title": "貨運截單",
   "logistics-supply.case.question": "要在截單前預訂加急運力嗎？",
-  "logistics-supply.case.evidence": "3 號裝卸區於 17:30 關閉。北線可從延誤的進場貨車取回 32 個棧板位。每輛加急貨車可載 16 個棧板。",
+  "logistics-supply.case.evidence":
+    "3 號裝卸區於 17:30 關閉。北線可從延誤的進場貨車取回 32 個棧板位。每輛加急貨車可載 16 個棧板。",
   "logistics-supply.case.decision": "確認回程貨車後再預訂加急車。",
   "logistics-supply.case.owner": "調度組在 16:30 核對車號與棧板位。採購向已核准的承運商索取報價。",
   "logistics-supply.case.check": "17:00 · 鎖定發車清單。",
@@ -695,7 +838,8 @@ export default {
   "logistics-supply.case.row.7": "南區",
   "construction-engineering.case.title": "工程進度款",
   "construction-engineering.case.question": "第 07 期請款尚有多少未簽認？",
-  "construction-engineering.case.evidence": "分包商申報外牆 1,280 m²，已簽認的測量紀錄涵蓋 1,100 m²。複測可能再確認 140 m²。",
+  "construction-engineering.case.evidence":
+    "分包商申報外牆 1,280 m²，已簽認的測量紀錄涵蓋 1,100 m²。複測可能再確認 140 m²。",
   "construction-engineering.case.decision": "將爭議工程量從付款證明中單獨列出。",
   "construction-engineering.case.owner": "測量師將測量紀錄附在 BOQ-07。造價工程師依已簽署的清單核對各項單價。",
   "construction-engineering.case.check": "週五 · 核對工程量與變更項目。",
@@ -717,7 +861,8 @@ export default {
   "construction-engineering.case.row.7": "管線 m",
   "healthcare-clinic.case.title": "診所補貨",
   "healthcare-clinic.case.question": "採購組應訂購幾整箱？",
-  "healthcare-clinic.case.evidence": "手套目標 120 盒，實際僅清點到 96 盒。另有 18 盒密封到貨待簽收，倉管確認前不列入。",
+  "healthcare-clinic.case.evidence":
+    "手套目標 120 盒，實際僅清點到 96 盒。另有 18 盒密封到貨待簽收，倉管確認前不列入。",
   "healthcare-clinic.case.decision": "核實到貨後再發出採購單。",
   "healthcare-clinic.case.owner": "倉管核對批號、效期與實收數量。採購組依各品項的包裝規格換算整箱數量。",
   "healthcare-clinic.case.check": "15:00 · 複點密封整箱與散盒。",
@@ -739,7 +884,8 @@ export default {
   "healthcare-clinic.case.row.7": "清潔巾",
   "education-training.case.title": "班級容量",
   "education-training.case.question": "這學期要加開一班資料分析實驗課嗎？",
-  "education-training.case.evidence": "54 位學員已確認，實驗課僅有 40 席。平行班保留 4 席，助教能帶一班新的 10 人實驗課。",
+  "education-training.case.evidence":
+    "54 位學員已確認，實驗課僅有 40 席。平行班保留 4 席，助教能帶一班新的 10 人實驗課。",
   "education-training.case.decision": "加開一班 10 人實驗課，確認 4 人轉班。",
   "education-training.case.owner": "協調員檢查課表衝突。課程主管採用相同的專案評分規準，並預約第二場展示時段。",
   "education-training.case.check": "開課前 · 核對各班實驗課名單。",
@@ -1167,49 +1313,60 @@ export default {
   "forecast.total": "所有客戶",
   "sim-globex-memo.title": "Globex · 續約決策",
   "sim-globex-memo.summary": "比對訂單與已簽署的補充協議，核對價格並準備回覆客戶。",
-  "sim-globex-memo.body": "# Globex 續約審查\n\nNorthstar Meridian  /  業務與財務  /  2026 年 9 月 28 日\n\n**暫緩開立十月發票。** 兩個生效日讓 13,750 美元的款項有待釐清。向客戶開立發票前，請法務確認應以哪份文件為準。\n\n## 變更內容\n\n| 依據 | 生效日 | 第四季帳單 |\n| --- | --- | --- |\n| 業務訂單草稿 | 10 月 1 日 | 41,250 美元 |\n| 已簽署的補充協議 | 11 月 1 日 | 27,500 美元 |\n\n10 月 1 日起，企業版新訂單與續約的單價由每席每月 40 美元調高至 55 美元。兩個日期均適用相同費率。以 250 席計算，年度合約金額仍為 **165,000 美元**。\n\n## 開立發票前\n\n- 9 月 28 日 · Marcus Chen 將兩個版本送交法務，並向 Globex 確認 250 席的數量。\n- 9 月 29 日 · Priya Nair 在 E3 模擬 11 月生效的情境。八家客戶的第四季帳單總額從 220,000 美元降至 206,250 美元。\n- 9 月 30 日 · Elena Vance 記錄決定。若日期仍未確定，繼續暫緩開立發票並呈報上級。\n\n## 確認 11 月生效後給客戶的回覆\n\n貴公司的 250 個席位已統一調整為 11 月 1 日生效。首張發票涵蓋 11 月及 12 月，每月 13,750 美元，共計 27,500 美元。請確認帳務聯絡人。",
+  "sim-globex-memo.body":
+    "# Globex 續約審查\n\nNorthstar Meridian  /  業務與財務  /  2026 年 9 月 28 日\n\n**暫緩開立十月發票。** 兩個生效日讓 13,750 美元的款項有待釐清。向客戶開立發票前，請法務確認應以哪份文件為準。\n\n## 變更內容\n\n| 依據 | 生效日 | 第四季帳單 |\n| --- | --- | --- |\n| 業務訂單草稿 | 10 月 1 日 | 41,250 美元 |\n| 已簽署的補充協議 | 11 月 1 日 | 27,500 美元 |\n\n10 月 1 日起，企業版新訂單與續約的單價由每席每月 40 美元調高至 55 美元。兩個日期均適用相同費率。以 250 席計算，年度合約金額仍為 **165,000 美元**。\n\n## 開立發票前\n\n- 9 月 28 日 · Marcus Chen 將兩個版本送交法務，並向 Globex 確認 250 席的數量。\n- 9 月 29 日 · Priya Nair 在 E3 模擬 11 月生效的情境。八家客戶的第四季帳單總額從 220,000 美元降至 206,250 美元。\n- 9 月 30 日 · Elena Vance 記錄決定。若日期仍未確定，繼續暫緩開立發票並呈報上級。\n\n## 確認 11 月生效後給客戶的回覆\n\n貴公司的 250 個席位已統一調整為 11 月 1 日生效。首張發票涵蓋 11 月及 12 月，每月 13,750 美元，共計 27,500 美元。請確認帳務聯絡人。",
   "sim-globex-forecast.title": "第四季續約預測",
   "sim-globex-forecast.summary": "將 B3 中 Globex 的席位數改為 300。比較 H3 的每月差額與 H11 的八家客戶合計。",
   "sim-globex-review.title": "Globex 續約",
   "sim-globex-review.summary": "先請大家投票。今天會寄出十月的發票嗎？保留答案，在最後一張投影片揭曉。",
   "sim-globex-review.body": "NORTHSTAR   /   2026 年第四季\n十月能開立發票嗎？",
   "sim-globex-review.slide.2.title": "兩個日期，一份合約",
-  "sim-globex-review.slide.2.body": "10 月 1 日    業務訂單草稿\n11 月 1 日    已簽署的補充協議\n開立發票應以哪個日期為準？",
+  "sim-globex-review.slide.2.body":
+    "10 月 1 日    業務訂單草稿\n11 月 1 日    已簽署的補充協議\n開立發票應以哪個日期為準？",
   "sim-globex-review.slide.2.notes": "Marcus 應將兩個版本送交法務。補充協議提及調整季度帳期，請確認是否優先於訂單。",
   "sim-globex-review.slide.3.title": "涉及 13,750 美元",
-  "sim-globex-review.slide.3.body": "250 席 × 每月 55 美元\n十月生效     第四季 41,250 美元\n十一月生效   第四季 27,500 美元",
-  "sim-globex-review.slide.3.notes": "兩個日期均適用 55 美元的新費率。十二個月的合約仍值 165,000 美元，只有開立發票的時程改變。",
+  "sim-globex-review.slide.3.body":
+    "250 席 × 每月 55 美元\n十月生效     第四季 41,250 美元\n十一月生效   第四季 27,500 美元",
+  "sim-globex-review.slide.3.notes":
+    "兩個日期均適用 55 美元的新費率。十二個月的合約仍值 165,000 美元，只有開立發票的時程改變。",
   "sim-globex-review.slide.4.title": "八家客戶的預測",
-  "sim-globex-review.slide.4.body": "原第四季計畫      220,000 美元\n依補充協議   206,250 美元\n第四季開票金額遞延 6.25%",
+  "sim-globex-review.slide.4.body":
+    "原第四季計畫      220,000 美元\n依補充協議   206,250 美元\n第四季開票金額遞延 6.25%",
   "sim-globex-review.slide.4.notes": "開啟預測表，比較 F11 與 G11。其他七家客戶的時間不變，H11 只反映 Globex 的差額。",
   "sim-globex-review.slide.5.title": "若增至 300 席呢？",
   "sim-globex-review.slide.5.body": "將 B3 設為 300\nH3 變成 16,500 美元\n再遞延 2,750 美元",
-  "sim-globex-review.slide.5.notes": "先請大家預測結果。在工作表修改 B3，核對 H3 與 H11，記錄決定前再將 B3 還原為 250。",
+  "sim-globex-review.slide.5.notes":
+    "先請大家預測結果。在工作表修改 B3，核對 H3 與 H11，記錄決定前再將 B3 還原為 250。",
   "sim-globex-review.slide.6.title": "暫緩開立發票",
   "sim-globex-review.slide.6.body": "9 月 28 日    核對合約\n9 月 29 日    更新預測\n9 月 30 日    記錄決定",
-  "sim-globex-review.slide.6.notes": "Elena 記錄法務的書面確認。確定日期後 Priya 才能開立發票。回顧開場投票，調整備忘錄中的客戶回覆。",
+  "sim-globex-review.slide.6.notes":
+    "Elena 記錄法務的書面確認。確定日期後 Priya 才能開立發票。回顧開場投票，調整備忘錄中的客戶回覆。",
   "sim-u-sales-head.title": "業務副總裁",
   "sim-u-sales-rep.title": "企業客戶經理",
   "sim-u-fin-head.title": "財務總監",
   "sim-u-eng-head.title": "工程部門主管",
   "sim-u-hr-head.title": "人資主管",
   "sim-doc-travel-policy.title": "全球差旅與費用政策",
-  "sim-doc-travel-policy.summary": "超過 25 美元須附收據，住宿上限為每晚 250 美元，超過 2,000 美元的費用須經財務夥伴核准。",
+  "sim-doc-travel-policy.summary":
+    "超過 25 美元須附收據，住宿上限為每晚 250 美元，超過 2,000 美元的費用須經財務夥伴核准。",
   "sim-doc-sales-report.title": "每週業務商機報表",
   "sim-doc-sales-report.summary": "按地區彙整每週商機、續約日期與預估 ARR。",
   "sim-doc-msa-playbook.title": "合約審查分派手冊",
   "sim-doc-msa-playbook.summary": "標準 NDA 交給業務營運組。金額超過 50,000 美元或含客製責任條款的合約交法務與財務。",
   "sim-doc-pricing-policy.title": "企業版席位定價政策",
-  "sim-doc-pricing-policy.summary": "企業版至 2026 年 9 月 30 日為每席每月 40 美元，2026 年 10 月 1 日起改為每席每月 55 美元。",
+  "sim-doc-pricing-policy.summary":
+    "企業版至 2026 年 9 月 30 日為每席每月 40 美元，2026 年 10 月 1 日起改為每席每月 55 美元。",
   "sim-doc-contract-globex-a.title": "Globex 續約訂單（業務草稿）",
   "sim-doc-contract-globex-a.summary": "Globex 年度續約於 2026 年 10 月 1 日生效，共 250 個企業版席位。",
   "sim-doc-contract-globex-b.title": "Globex 續約補充協議（法務簽署版）",
   "sim-doc-contract-globex-b.summary": "Globex 年度續約自 2026 年 11 月 1 日起生效，待配合季度帳期調整。",
   "sim-case-expense-1.prompt": "預審報支單 EXP-1001：業務部客戶晚餐 145 美元，已附明細收據，類別為餐飲。",
-  "sim-case-expense-2.prompt": "預審報支單 EXP-1002：住宿兩晚共 920 美元（每晚 460 美元，超過 250 美元上限），收據與先前的 EXP-0988 相同。",
+  "sim-case-expense-2.prompt":
+    "預審報支單 EXP-1002：住宿兩晚共 920 美元（每晚 460 美元，超過 250 美元上限），收據與先前的 EXP-0988 相同。",
   "sim-case-expense-3.prompt": "預審報支單 EXP-1003：研發部開發者大會攤位費 3,400 美元，已附明細發票。",
   "sim-case-contract-1.prompt": "分派合約 CTR-2001：企業 MSA 金額 120,000 美元，買方要求客製無上限賠償條款。",
   "sim-case-contract-2.prompt": "分派合約 CTR-2002：採用公司範本的標準雙向 NDA，未修改條款，直接支出 0 美元。",
-  "sim-case-receipt-1.prompt": "從收據擷取商家、日期、幣別、類別與美元總額：Narita Express 42.50 美元 + 機場巴士 18.00 美元 = 60.50 美元（交通）。",
-  "sim-case-triage-1.prompt": "分流新工單 INC-4001：企業客戶回報自 08:15 UTC 起有 400 名員工無法透過 SAML SSO 登入。"
+  "sim-case-receipt-1.prompt":
+    "從收據擷取商家、日期、幣別、類別與美元總額：Narita Express 42.50 美元 + 機場巴士 18.00 美元 = 60.50 美元（交通）。",
+  "sim-case-triage-1.prompt": "分流新工單 INC-4001：企業客戶回報自 08:15 UTC 起有 400 名員工無法透過 SAML SSO 登入。",
 };

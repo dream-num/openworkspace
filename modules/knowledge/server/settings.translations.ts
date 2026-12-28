@@ -25,13 +25,14 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "OCR 模式",
-      description: "辨識圖片和掃描頁面的文字。遠端模式會將符合條件的檔案傳送至設定的 Read API。本機模式只用這台電腦。關閉後仍可搜尋 PDF 中可選取的文字。",
-      options: { "off": "關閉", "remote": "遠端", "local": "本機" },
+      description:
+        "辨識圖片和掃描頁面的文字。遠端模式會將符合條件的檔案傳送至設定的 Read API。本機模式只用這台電腦。關閉後仍可搜尋 PDF 中可選取的文字。",
+      options: { off: "關閉", remote: "遠端", local: "本機" },
     },
     "knowledge.ocrLocalTier": {
       label: "本機 OCR 模型",
       description: "PP-OCRv6 需要與所選模型相符的本機服務。服務無法使用時，檔案仍保留在本機。",
-      options: { "tiny": "Tiny（輕量）", "small": "Small（均衡）", "medium": "Medium（高精確度）" },
+      options: { tiny: "Tiny（輕量）", small: "Small（均衡）", medium: "Medium（高精確度）" },
     },
     "knowledge.ocrRegion": {
       label: "OCR 處理區域",
@@ -101,13 +102,14 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "OCR 模式",
-      description: "辨識圖片和掃描頁面中的文字。遠端模式會將符合條件的檔案傳送至已設定的 Read API。本機模式只用這部電腦。停用後仍可搜尋 PDF 中可選取的文字。",
-      options: { "off": "停用", "remote": "遠端", "local": "本機" },
+      description:
+        "辨識圖片和掃描頁面中的文字。遠端模式會將符合條件的檔案傳送至已設定的 Read API。本機模式只用這部電腦。停用後仍可搜尋 PDF 中可選取的文字。",
+      options: { off: "停用", remote: "遠端", local: "本機" },
     },
     "knowledge.ocrLocalTier": {
       label: "本機 OCR 模型",
       description: "PP-OCRv6 需要與所選模型相符的本機服務。服務無法使用時，檔案仍保留在本機。",
-      options: { "tiny": "Tiny（輕量）", "small": "Small（均衡）", "medium": "Medium（高精度）" },
+      options: { tiny: "Tiny（輕量）", small: "Small（均衡）", medium: "Medium（高精度）" },
     },
     "knowledge.ocrRegion": {
       label: "OCR 處理區域",
@@ -157,15 +159,18 @@ export default {
   "ja-JP": {
     "knowledge.expertise": {
       label: "貢献内容から同僚を探す",
-      description: "質問者が閲覧できる情報源を引用して同僚を提案します。従業員は自分の貢献内容を非表示にしたり再表示したりできます。",
+      description:
+        "質問者が閲覧できる情報源を引用して同僚を提案します。従業員は自分の貢献内容を非表示にしたり再表示したりできます。",
     },
     "knowledge.extractChatTopics": {
       label: "Chat の共有スペースからトピックを抽出",
-      description: "管理者が抽出を有効にした組織内スペースのメッセージから、プロジェクト、顧客、トピックを引用付きで索引化します。",
+      description:
+        "管理者が抽出を有効にした組織内スペースのメッセージから、プロジェクト、顧客、トピックを引用付きで索引化します。",
     },
     "knowledge.extractMeetings": {
       label: "議事録から決定事項と対応事項を抽出",
-      description: "指定した知識抽出モデルで、議事録の引用を伴う情報を索引に登録します。オフにすると抽出済みの情報を削除します。",
+      description:
+        "指定した知識抽出モデルで、議事録の引用を伴う情報を索引に登録します。オフにすると抽出済みの情報を削除します。",
     },
     "knowledge.ocrCredential": {
       label: "OCR サブスクリプションキー",
@@ -177,13 +182,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "OCR モード",
-      description: "画像やスキャンしたページの文字を認識します。リモートでは対象ファイルを設定済みの Read API に送信し、ローカルではこのマシンだけを使います。オフでも PDF の選択可能な文字は検索できます。",
-      options: { "off": "オフ", "remote": "リモート", "local": "ローカル" },
+      description:
+        "画像やスキャンしたページの文字を認識します。リモートでは対象ファイルを設定済みの Read API に送信し、ローカルではこのマシンだけを使います。オフでも PDF の選択可能な文字は検索できます。",
+      options: { off: "オフ", remote: "リモート", local: "ローカル" },
     },
     "knowledge.ocrLocalTier": {
       label: "ローカル OCR モデル",
-      description: "PP-OCRv6 には選択したモデル用のローカルサービスが必要です。利用できない場合もファイルはこのマシンに残ります。",
-      options: { "tiny": "Tiny（軽量）", "small": "Small（バランス重視）", "medium": "Medium（高精度）" },
+      description:
+        "PP-OCRv6 には選択したモデル用のローカルサービスが必要です。利用できない場合もファイルはこのマシンに残ります。",
+      options: { tiny: "Tiny（軽量）", small: "Small（バランス重視）", medium: "Medium（高精度）" },
     },
     "knowledge.ocrRegion": {
       label: "OCR 処理リージョン",
@@ -199,7 +206,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "キーワード検索に OpenSearch を使用",
-      description: "同期後はこの環境で承認されたクラスターを使います。オフライン時や同期が追いつくまではワークスペースのデータベースを検索します。",
+      description:
+        "同期後はこの環境で承認されたクラスターを使います。オフライン時や同期が追いつくまではワークスペースのデータベースを検索します。",
     },
     "knowledge.openSearchRegion": {
       label: "OpenSearch 処理リージョン",
@@ -211,7 +219,8 @@ export default {
     },
     "knowledge.openSearchUser": {
       label: "OpenSearch ユーザー名",
-      description: "HTTP Basic 認証用の任意のユーザー名です。空欄の場合は Bearer 認証情報か接続元のネットワーク ID を使います。",
+      description:
+        "HTTP Basic 認証用の任意のユーザー名です。空欄の場合は Bearer 認証情報か接続元のネットワーク ID を使います。",
     },
     "knowledge.privateEmbeddings": {
       label: "知識の埋め込みを非公開に限定",
@@ -223,17 +232,20 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "頻出するトピックを型として提案",
-      description: "確認する管理者が読める 3 件以上の異なる共有メッセージに登場するトピックに対して、編集可能なオントロジーの型の下書きを提案します。",
+      description:
+        "確認する管理者が読める 3 件以上の異なる共有メッセージに登場するトピックに対して、編集可能なオントロジーの型の下書きを提案します。",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "アップロード時のテキスト抽出上限（MiB）",
-      description: "Office 変換、PDF 抽出、OCR で処理できるアップロードの最大サイズです。大きいファイルも名前で検索できます。",
+      description:
+        "Office 変換、PDF 抽出、OCR で処理できるアップロードの最大サイズです。大きいファイルも名前で検索できます。",
     },
   },
   "ko-KR": {
     "knowledge.expertise": {
       label: "기여 내용으로 동료 찾기",
-      description: "질문자가 읽을 수 있는 출처를 인용해 동료를 추천합니다. 직원은 자신의 기여 내용을 숨기거나 복원할 수 있습니다.",
+      description:
+        "질문자가 읽을 수 있는 출처를 인용해 동료를 추천합니다. 직원은 자신의 기여 내용을 숨기거나 복원할 수 있습니다.",
     },
     "knowledge.extractChatTopics": {
       label: "공유 Chat 스페이스에서 주제 추출",
@@ -241,7 +253,8 @@ export default {
     },
     "knowledge.extractMeetings": {
       label: "회의록에서 결정 및 실행 항목 추출",
-      description: "설정한 지식 추출 모델을 사용해 회의록에서 인용한 내용을 색인화합니다. 끄면 추출한 내용이 삭제됩니다.",
+      description:
+        "설정한 지식 추출 모델을 사용해 회의록에서 인용한 내용을 색인화합니다. 끄면 추출한 내용이 삭제됩니다.",
     },
     "knowledge.ocrCredential": {
       label: "OCR 구독 키",
@@ -253,13 +266,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "OCR 모드",
-      description: "이미지와 스캔 페이지의 텍스트를 인식합니다. 원격은 대상 파일을 설정된 Read API로 보내고 로컬은 이 기기만 사용합니다. 꺼도 PDF에서 선택 가능한 텍스트는 검색됩니다.",
-      options: { "off": "사용 안 함", "remote": "원격", "local": "로컬" },
+      description:
+        "이미지와 스캔 페이지의 텍스트를 인식합니다. 원격은 대상 파일을 설정된 Read API로 보내고 로컬은 이 기기만 사용합니다. 꺼도 PDF에서 선택 가능한 텍스트는 검색됩니다.",
+      options: { off: "사용 안 함", remote: "원격", local: "로컬" },
     },
     "knowledge.ocrLocalTier": {
       label: "로컬 OCR 모델",
-      description: "PP-OCRv6에는 선택한 모델의 로컬 서비스가 필요합니다. 서비스를 사용할 수 없어도 파일은 이 기기에 남습니다.",
-      options: { "tiny": "Tiny(경량)", "small": "Small(균형)", "medium": "Medium(고정밀)" },
+      description:
+        "PP-OCRv6에는 선택한 모델의 로컬 서비스가 필요합니다. 서비스를 사용할 수 없어도 파일은 이 기기에 남습니다.",
+      options: { tiny: "Tiny(경량)", small: "Small(균형)", medium: "Medium(고정밀)" },
     },
     "knowledge.ocrRegion": {
       label: "OCR 처리 리전",
@@ -275,7 +290,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "키워드 검색에 OpenSearch 사용",
-      description: "동기화 후 배포에서 승인한 클러스터를 사용합니다. 오프라인이거나 동기화 중이면 워크스페이스 데이터베이스에서 검색합니다.",
+      description:
+        "동기화 후 배포에서 승인한 클러스터를 사용합니다. 오프라인이거나 동기화 중이면 워크스페이스 데이터베이스에서 검색합니다.",
     },
     "knowledge.openSearchRegion": {
       label: "OpenSearch 처리 리전",
@@ -287,7 +303,8 @@ export default {
     },
     "knowledge.openSearchUser": {
       label: "OpenSearch 사용자 이름",
-      description: "HTTP Basic 인증용 사용자 이름입니다(선택사항). 비워 두면 Bearer 인증 정보 또는 연결의 네트워크 ID를 사용합니다.",
+      description:
+        "HTTP Basic 인증용 사용자 이름입니다(선택사항). 비워 두면 Bearer 인증 정보 또는 연결의 네트워크 ID를 사용합니다.",
     },
     "knowledge.privateEmbeddings": {
       label: "지식 임베딩에 비공개 연결만 사용",
@@ -299,25 +316,30 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "반복되는 주제를 유형으로 제안",
-      description: "검토 관리자가 읽을 수 있는 서로 다른 공유 메시지 3개 이상에 나온 주제를 편집 가능한 온톨로지 유형 초안으로 제안합니다.",
+      description:
+        "검토 관리자가 읽을 수 있는 서로 다른 공유 메시지 3개 이상에 나온 주제를 편집 가능한 온톨로지 유형 초안으로 제안합니다.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "업로드 텍스트 추출 한도(MiB)",
-      description: "Office 변환, PDF 추출, OCR로 처리할 최대 업로드 크기입니다. 더 큰 파일도 이름으로 검색할 수 있습니다.",
+      description:
+        "Office 변환, PDF 추출, OCR로 처리할 최대 업로드 크기입니다. 더 큰 파일도 이름으로 검색할 수 있습니다.",
     },
   },
   "fr-FR": {
     "knowledge.expertise": {
       label: "Trouver des collègues par leurs contributions",
-      description: "Suggérer des collègues en citant des sources accessibles à la personne qui pose la question. Chacun peut masquer ou rétablir ses contributions.",
+      description:
+        "Suggérer des collègues en citant des sources accessibles à la personne qui pose la question. Chacun peut masquer ou rétablir ses contributions.",
     },
     "knowledge.extractChatTopics": {
       label: "Extraire les sujets des espaces Chat partagés",
-      description: "Indexer les projets, clients et sujets avec citations des messages des espaces internes où le gestionnaire autorise l’extraction.",
+      description:
+        "Indexer les projets, clients et sujets avec citations des messages des espaces internes où le gestionnaire autorise l’extraction.",
     },
     "knowledge.extractMeetings": {
       label: "Extraire décisions et actions des comptes rendus",
-      description: "Indexer les éléments tirés des comptes rendus avec leurs citations via le modèle d’extraction choisi. La désactivation supprime ces éléments.",
+      description:
+        "Indexer les éléments tirés des comptes rendus avec leurs citations via le modèle d’extraction choisi. La désactivation supprime ces éléments.",
     },
     "knowledge.ocrCredential": {
       label: "Clé d’abonnement OCR",
@@ -329,13 +351,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "Mode OCR",
-      description: "Reconnaître le texte des images et pages numérisées. À distance, les fichiers admissibles sont envoyés à la Read API configurée. En local, seule cette machine est utilisée. Même désactivé, le texte sélectionnable des PDF reste consultable.",
-      options: { "off": "Désactivé", "remote": "À distance", "local": "Local" },
+      description:
+        "Reconnaître le texte des images et pages numérisées. À distance, les fichiers admissibles sont envoyés à la Read API configurée. En local, seule cette machine est utilisée. Même désactivé, le texte sélectionnable des PDF reste consultable.",
+      options: { off: "Désactivé", remote: "À distance", local: "Local" },
     },
     "knowledge.ocrLocalTier": {
       label: "Modèle OCR local",
-      description: "PP-OCRv6 exige un service local pour le modèle choisi. S’il est indisponible, les fichiers restent sur cette machine.",
-      options: { "tiny": "Tiny (léger)", "small": "Small (équilibré)", "medium": "Medium (haute précision)" },
+      description:
+        "PP-OCRv6 exige un service local pour le modèle choisi. S’il est indisponible, les fichiers restent sur cette machine.",
+      options: { tiny: "Tiny (léger)", small: "Small (équilibré)", medium: "Medium (haute précision)" },
     },
     "knowledge.ocrRegion": {
       label: "Région de traitement OCR",
@@ -351,7 +375,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "Utiliser OpenSearch pour la recherche par mot-clé",
-      description: "Après synchronisation, utiliser le cluster approuvé pour ce déploiement. Hors connexion ou en cours de synchronisation, la base de l’espace de travail assure les recherches.",
+      description:
+        "Après synchronisation, utiliser le cluster approuvé pour ce déploiement. Hors connexion ou en cours de synchronisation, la base de l’espace de travail assure les recherches.",
     },
     "knowledge.openSearchRegion": {
       label: "Région de traitement OpenSearch",
@@ -359,15 +384,18 @@ export default {
     },
     "knowledge.openSearchUrl": {
       label: "URL du cluster OpenSearch",
-      description: "L’administrateur du déploiement fixe l’origine du cluster. L’espace de travail crée un index par organisation.",
+      description:
+        "L’administrateur du déploiement fixe l’origine du cluster. L’espace de travail crée un index par organisation.",
     },
     "knowledge.openSearchUser": {
       label: "Nom d’utilisateur OpenSearch",
-      description: "Utilisateur facultatif pour HTTP Basic. Laissez vide pour utiliser un jeton Bearer ou l’identité réseau de la connexion.",
+      description:
+        "Utilisateur facultatif pour HTTP Basic. Laissez vide pour utiliser un jeton Bearer ou l’identité réseau de la connexion.",
     },
     "knowledge.privateEmbeddings": {
       label: "Connexions privées pour les plongements de connaissances",
-      description: "Envoyer le texte à indexer et les requêtes de recherche sémantique uniquement aux connexions marquées privées.",
+      description:
+        "Envoyer le texte à indexer et les requêtes de recherche sémantique uniquement aux connexions marquées privées.",
     },
     "knowledge.privateExtraction": {
       label: "Connexions privées pour l’extraction de connaissances",
@@ -375,25 +403,30 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "Proposer les sujets récurrents comme types",
-      description: "Proposer une ébauche de type modifiable pour les sujets présents dans au moins trois messages partagés distincts accessibles à l’administrateur chargé de la révision.",
+      description:
+        "Proposer une ébauche de type modifiable pour les sujets présents dans au moins trois messages partagés distincts accessibles à l’administrateur chargé de la révision.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "Limite d’extraction de texte par fichier importé (MiB)",
-      description: "Taille maximale pour la conversion Office, l’extraction PDF ou l’OCR. Les fichiers plus volumineux restent recherchables par nom.",
+      description:
+        "Taille maximale pour la conversion Office, l’extraction PDF ou l’OCR. Les fichiers plus volumineux restent recherchables par nom.",
     },
   },
   "de-DE": {
     "knowledge.expertise": {
       label: "Kollegen anhand ihrer Beiträge finden",
-      description: "Personen anhand zitierter Quellen vorschlagen, die der Fragende lesen darf. Beschäftigte können eigene Beiträge ausblenden oder wieder einblenden.",
+      description:
+        "Personen anhand zitierter Quellen vorschlagen, die der Fragende lesen darf. Beschäftigte können eigene Beiträge ausblenden oder wieder einblenden.",
     },
     "knowledge.extractChatTopics": {
       label: "Themen aus gemeinsamen Chat-Bereichen extrahieren",
-      description: "Projekte, Kunden und Themen mit Belegstellen aus Nachrichten interner Bereiche indexieren, deren Leitung die Extraktion aktiviert hat.",
+      description:
+        "Projekte, Kunden und Themen mit Belegstellen aus Nachrichten interner Bereiche indexieren, deren Leitung die Extraktion aktiviert hat.",
     },
     "knowledge.extractMeetings": {
       label: "Entscheidungen und Maßnahmen aus Protokollen extrahieren",
-      description: "Das gewählte Extraktionsmodell indexiert Erkenntnisse mit Belegstellen aus Protokollen. Deaktivieren entfernt diese Ergebnisse.",
+      description:
+        "Das gewählte Extraktionsmodell indexiert Erkenntnisse mit Belegstellen aus Protokollen. Deaktivieren entfernt diese Ergebnisse.",
     },
     "knowledge.ocrCredential": {
       label: "OCR-Abonnementschlüssel",
@@ -405,13 +438,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "OCR-Modus",
-      description: "Text in Bildern und Scans erkennen. Remote sendet geeignete Dateien an die konfigurierte Read API, lokal wird nur dieser Rechner verwendet. Auch ohne OCR bleibt markierbarer PDF-Text durchsuchbar.",
-      options: { "off": "Aus", "remote": "Remote", "local": "Lokal" },
+      description:
+        "Text in Bildern und Scans erkennen. Remote sendet geeignete Dateien an die konfigurierte Read API, lokal wird nur dieser Rechner verwendet. Auch ohne OCR bleibt markierbarer PDF-Text durchsuchbar.",
+      options: { off: "Aus", remote: "Remote", local: "Lokal" },
     },
     "knowledge.ocrLocalTier": {
       label: "Lokales OCR-Modell",
-      description: "PP-OCRv6 benötigt einen lokalen Dienst für das gewählte Modell. Ist er nicht verfügbar, bleiben Dateien auf diesem Rechner.",
-      options: { "tiny": "Tiny (ressourcensparend)", "small": "Small (ausgewogen)", "medium": "Medium (hohe Genauigkeit)" },
+      description:
+        "PP-OCRv6 benötigt einen lokalen Dienst für das gewählte Modell. Ist er nicht verfügbar, bleiben Dateien auf diesem Rechner.",
+      options: { tiny: "Tiny (ressourcensparend)", small: "Small (ausgewogen)", medium: "Medium (hohe Genauigkeit)" },
     },
     "knowledge.ocrRegion": {
       label: "Region für die OCR-Verarbeitung",
@@ -427,7 +462,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "OpenSearch für die Stichwortsuche verwenden",
-      description: "Nach der Synchronisierung den genehmigten Cluster nutzen. Ist er offline oder noch nicht aktuell, übernimmt die Datenbank des Arbeitsbereichs die Suche.",
+      description:
+        "Nach der Synchronisierung den genehmigten Cluster nutzen. Ist er offline oder noch nicht aktuell, übernimmt die Datenbank des Arbeitsbereichs die Suche.",
     },
     "knowledge.openSearchRegion": {
       label: "OpenSearch-Verarbeitungsregion",
@@ -435,11 +471,13 @@ export default {
     },
     "knowledge.openSearchUrl": {
       label: "URL des OpenSearch-Clusters",
-      description: "Die Installationsverwaltung legt den Cluster-Ursprung fest. Der Arbeitsbereich erstellt je Organisation einen eigenen Index.",
+      description:
+        "Die Installationsverwaltung legt den Cluster-Ursprung fest. Der Arbeitsbereich erstellt je Organisation einen eigenen Index.",
     },
     "knowledge.openSearchUser": {
       label: "OpenSearch-Benutzername",
-      description: "Optionaler Benutzer für HTTP Basic. Leer lassen für Bearer-Anmeldedaten oder die Netzwerkidentität der Verbindung.",
+      description:
+        "Optionaler Benutzer für HTTP Basic. Leer lassen für Bearer-Anmeldedaten oder die Netzwerkidentität der Verbindung.",
     },
     "knowledge.privateEmbeddings": {
       label: "Nur private Verbindungen für Wissenseinbettungen",
@@ -451,25 +489,30 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "Wiederkehrende Themen als Typen vorschlagen",
-      description: "Bearbeitbare Ontologie-Entwürfe für Themen vorschlagen, die in mindestens drei verschiedenen geteilten Nachrichten stehen, die der prüfende Administrator lesen darf.",
+      description:
+        "Bearbeitbare Ontologie-Entwürfe für Themen vorschlagen, die in mindestens drei verschiedenen geteilten Nachrichten stehen, die der prüfende Administrator lesen darf.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "Größenlimit für Textextraktion beim Hochladen (MiB)",
-      description: "Maximale Uploadgröße für Office-Konvertierung, PDF-Extraktion oder OCR. Größere Dateien bleiben nach Namen auffindbar.",
+      description:
+        "Maximale Uploadgröße für Office-Konvertierung, PDF-Extraktion oder OCR. Größere Dateien bleiben nach Namen auffindbar.",
     },
   },
   "es-ES": {
     "knowledge.expertise": {
       label: "Buscar colegas por sus contribuciones",
-      description: "Sugerir colegas citando fuentes que pueda leer quien pregunta. Cada empleado puede ocultar o restaurar sus contribuciones.",
+      description:
+        "Sugerir colegas citando fuentes que pueda leer quien pregunta. Cada empleado puede ocultar o restaurar sus contribuciones.",
     },
     "knowledge.extractChatTopics": {
       label: "Extraer temas de espacios compartidos de Chat",
-      description: "Indexar proyectos, clientes y temas con citas de mensajes de espacios internos cuyo responsable active la extracción.",
+      description:
+        "Indexar proyectos, clientes y temas con citas de mensajes de espacios internos cuyo responsable active la extracción.",
     },
     "knowledge.extractMeetings": {
       label: "Extraer decisiones y acciones de las actas",
-      description: "Usar el modelo de extracción configurado para indexar observaciones con citas del acta. Al desactivarlo, se eliminan esas observaciones.",
+      description:
+        "Usar el modelo de extracción configurado para indexar observaciones con citas del acta. Al desactivarlo, se eliminan esas observaciones.",
     },
     "knowledge.ocrCredential": {
       label: "Clave de suscripción de OCR",
@@ -481,13 +524,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "Modo de OCR",
-      description: "Reconoce texto en imágenes y páginas escaneadas. El modo remoto envía archivos aptos a la Read API configurada. El local usa solo este equipo. Al desactivar OCR se conserva el texto seleccionable del PDF.",
-      options: { "off": "Desactivado", "remote": "Remoto", "local": "Local" },
+      description:
+        "Reconoce texto en imágenes y páginas escaneadas. El modo remoto envía archivos aptos a la Read API configurada. El local usa solo este equipo. Al desactivar OCR se conserva el texto seleccionable del PDF.",
+      options: { off: "Desactivado", remote: "Remoto", local: "Local" },
     },
     "knowledge.ocrLocalTier": {
       label: "Modelo de OCR local",
-      description: "PP-OCRv6 requiere un servicio local para el modelo elegido. Si no está disponible, los archivos permanecen en este equipo.",
-      options: { "tiny": "Tiny (ligero)", "small": "Small (equilibrado)", "medium": "Medium (alta precisión)" },
+      description:
+        "PP-OCRv6 requiere un servicio local para el modelo elegido. Si no está disponible, los archivos permanecen en este equipo.",
+      options: { tiny: "Tiny (ligero)", small: "Small (equilibrado)", medium: "Medium (alta precisión)" },
     },
     "knowledge.ocrRegion": {
       label: "Región de procesamiento de OCR",
@@ -503,7 +548,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "Usar OpenSearch para buscar por palabras clave",
-      description: "Usar el clúster aprobado tras la sincronización. Si está sin conexión o aún se sincroniza, se busca en la base de datos del espacio de trabajo.",
+      description:
+        "Usar el clúster aprobado tras la sincronización. Si está sin conexión o aún se sincroniza, se busca en la base de datos del espacio de trabajo.",
     },
     "knowledge.openSearchRegion": {
       label: "Región de procesamiento de OpenSearch",
@@ -511,15 +557,18 @@ export default {
     },
     "knowledge.openSearchUrl": {
       label: "URL del clúster de OpenSearch",
-      description: "El administrador del despliegue define el origen del clúster. El espacio de trabajo crea un índice por organización.",
+      description:
+        "El administrador del despliegue define el origen del clúster. El espacio de trabajo crea un índice por organización.",
     },
     "knowledge.openSearchUser": {
       label: "Nombre de usuario de OpenSearch",
-      description: "Usuario opcional para HTTP Basic. Deja en blanco para usar una credencial Bearer o la identidad de red de la conexión.",
+      description:
+        "Usuario opcional para HTTP Basic. Deja en blanco para usar una credencial Bearer o la identidad de red de la conexión.",
     },
     "knowledge.privateEmbeddings": {
       label: "Conexiones privadas para vectores de conocimiento",
-      description: "Enviar el texto del índice y las consultas de búsqueda semántica solo a conexiones marcadas como privadas.",
+      description:
+        "Enviar el texto del índice y las consultas de búsqueda semántica solo a conexiones marcadas como privadas.",
     },
     "knowledge.privateExtraction": {
       label: "Conexiones privadas para extraer conocimiento",
@@ -527,25 +576,30 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "Sugerir temas recurrentes como tipos",
-      description: "Proponer borradores editables de la ontología para temas de al menos tres mensajes compartidos distintos que pueda leer el administrador que revisa.",
+      description:
+        "Proponer borradores editables de la ontología para temas de al menos tres mensajes compartidos distintos que pueda leer el administrador que revisa.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "Límite de extracción de texto al subir archivos (MiB)",
-      description: "Tamaño máximo para conversión de Office, extracción de PDF u OCR. Los archivos mayores se pueden buscar por nombre.",
+      description:
+        "Tamaño máximo para conversión de Office, extracción de PDF u OCR. Los archivos mayores se pueden buscar por nombre.",
     },
   },
   "ca-ES": {
     "knowledge.expertise": {
       label: "Cerca companys per les seves aportacions",
-      description: "Suggereix companys citant fonts que pugui llegir qui pregunta. Cadascú pot amagar o restaurar les seves aportacions.",
+      description:
+        "Suggereix companys citant fonts que pugui llegir qui pregunta. Cadascú pot amagar o restaurar les seves aportacions.",
     },
     "knowledge.extractChatTopics": {
       label: "Extreu temes d’espais compartits de Chat",
-      description: "Indexa projectes, clients i temes amb cites de missatges d’espais interns on el responsable activi l’extracció.",
+      description:
+        "Indexa projectes, clients i temes amb cites de missatges d’espais interns on el responsable activi l’extracció.",
     },
     "knowledge.extractMeetings": {
       label: "Extreu decisions i accions de les actes",
-      description: "Utilitza el model d’extracció configurat per indexar observacions amb cites de l’acta. En desactivar-ho se suprimeixen les observacions.",
+      description:
+        "Utilitza el model d’extracció configurat per indexar observacions amb cites de l’acta. En desactivar-ho se suprimeixen les observacions.",
     },
     "knowledge.ocrCredential": {
       label: "Clau de subscripció d’OCR",
@@ -557,13 +611,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "Mode d’OCR",
-      description: "Reconeix text en imatges i pàgines escanejades. El mode remot envia els fitxers aptes a la Read API configurada. El local només utilitza aquest equip. En desactivar l’OCR es conserva el text seleccionable del PDF.",
-      options: { "off": "Desactivat", "remote": "Remot", "local": "Local" },
+      description:
+        "Reconeix text en imatges i pàgines escanejades. El mode remot envia els fitxers aptes a la Read API configurada. El local només utilitza aquest equip. En desactivar l’OCR es conserva el text seleccionable del PDF.",
+      options: { off: "Desactivat", remote: "Remot", local: "Local" },
     },
     "knowledge.ocrLocalTier": {
       label: "Model d’OCR local",
-      description: "PP-OCRv6 requereix un servei local per al model triat. Si no està disponible, els fitxers es queden en aquest equip.",
-      options: { "tiny": "Tiny (lleuger)", "small": "Small (equilibrat)", "medium": "Medium (alta precisió)" },
+      description:
+        "PP-OCRv6 requereix un servei local per al model triat. Si no està disponible, els fitxers es queden en aquest equip.",
+      options: { tiny: "Tiny (lleuger)", small: "Small (equilibrat)", medium: "Medium (alta precisió)" },
     },
     "knowledge.ocrRegion": {
       label: "Regió de processament d’OCR",
@@ -579,7 +635,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "Utilitza OpenSearch per cercar per paraula clau",
-      description: "Utilitza el clúster aprovat un cop sincronitzat. Si està fora de línia o encara se sincronitza, se cerca a la base de dades de l’espai de treball.",
+      description:
+        "Utilitza el clúster aprovat un cop sincronitzat. Si està fora de línia o encara se sincronitza, se cerca a la base de dades de l’espai de treball.",
     },
     "knowledge.openSearchRegion": {
       label: "Regió de processament d’OpenSearch",
@@ -587,15 +644,18 @@ export default {
     },
     "knowledge.openSearchUrl": {
       label: "URL del clúster d’OpenSearch",
-      description: "L’administrador del desplegament fixa l’origen del clúster. L’espai de treball crea un índex per organització.",
+      description:
+        "L’administrador del desplegament fixa l’origen del clúster. L’espai de treball crea un índex per organització.",
     },
     "knowledge.openSearchUser": {
       label: "Nom d’usuari d’OpenSearch",
-      description: "Usuari opcional per a HTTP Basic. Deixa’l en blanc per usar una credencial Bearer o la identitat de xarxa de la connexió.",
+      description:
+        "Usuari opcional per a HTTP Basic. Deixa’l en blanc per usar una credencial Bearer o la identitat de xarxa de la connexió.",
     },
     "knowledge.privateEmbeddings": {
       label: "Connexions privades per als vectors de coneixement",
-      description: "Envia el text de l’índex i les consultes de cerca semàntica només a connexions marcades com a privades.",
+      description:
+        "Envia el text de l’índex i les consultes de cerca semàntica només a connexions marcades com a privades.",
     },
     "knowledge.privateExtraction": {
       label: "Connexions privades per extreure coneixement",
@@ -603,25 +663,30 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "Suggereix temes recurrents com a tipus",
-      description: "Proposa esborranys editables de l’ontologia per a temes d’almenys tres missatges compartits diferents que l’administrador revisor pugui llegir.",
+      description:
+        "Proposa esborranys editables de l’ontologia per a temes d’almenys tres missatges compartits diferents que l’administrador revisor pugui llegir.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "Límit d’extracció de text en pujar fitxers (MiB)",
-      description: "Mida màxima per a la conversió d’Office, l’extracció de PDF o l’OCR. Els fitxers més grans es poden cercar pel nom.",
+      description:
+        "Mida màxima per a la conversió d’Office, l’extracció de PDF o l’OCR. Els fitxers més grans es poden cercar pel nom.",
     },
   },
   "it-IT": {
     "knowledge.expertise": {
       label: "Trova colleghi in base ai contributi",
-      description: "Suggerisci colleghi citando fonti accessibili a chi chiede. Ogni dipendente può nascondere o ripristinare i propri contributi.",
+      description:
+        "Suggerisci colleghi citando fonti accessibili a chi chiede. Ogni dipendente può nascondere o ripristinare i propri contributi.",
     },
     "knowledge.extractChatTopics": {
       label: "Estrai temi dagli spazi Chat condivisi",
-      description: "Indicizza progetti, clienti e temi con citazioni dei messaggi degli spazi interni in cui il gestore abilita l’estrazione.",
+      description:
+        "Indicizza progetti, clienti e temi con citazioni dei messaggi degli spazi interni in cui il gestore abilita l’estrazione.",
     },
     "knowledge.extractMeetings": {
       label: "Estrai decisioni e azioni dai verbali",
-      description: "Usa il modello di estrazione configurato per indicizzare osservazioni con citazioni dai verbali. Disattivando l’opzione si eliminano le osservazioni.",
+      description:
+        "Usa il modello di estrazione configurato per indicizzare osservazioni con citazioni dai verbali. Disattivando l’opzione si eliminano le osservazioni.",
     },
     "knowledge.ocrCredential": {
       label: "Chiave di sottoscrizione OCR",
@@ -633,13 +698,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "Modalità OCR",
-      description: "Riconosci testo nelle immagini e nelle scansioni. La modalità remota invia i file idonei alla Read API configurata. Quella locale usa solo questa macchina. Anche senza OCR resta il testo selezionabile dei PDF.",
-      options: { "off": "Disattivata", "remote": "Remota", "local": "Locale" },
+      description:
+        "Riconosci testo nelle immagini e nelle scansioni. La modalità remota invia i file idonei alla Read API configurata. Quella locale usa solo questa macchina. Anche senza OCR resta il testo selezionabile dei PDF.",
+      options: { off: "Disattivata", remote: "Remota", local: "Locale" },
     },
     "knowledge.ocrLocalTier": {
       label: "Modello OCR locale",
-      description: "PP-OCRv6 richiede un servizio locale per il modello scelto. Se non è disponibile, i file restano su questa macchina.",
-      options: { "tiny": "Tiny (leggero)", "small": "Small (bilanciato)", "medium": "Medium (alta precisione)" },
+      description:
+        "PP-OCRv6 richiede un servizio locale per il modello scelto. Se non è disponibile, i file restano su questa macchina.",
+      options: { tiny: "Tiny (leggero)", small: "Small (bilanciato)", medium: "Medium (alta precisione)" },
     },
     "knowledge.ocrRegion": {
       label: "Regione di elaborazione OCR",
@@ -655,7 +722,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "Usa OpenSearch per le ricerche per parola chiave",
-      description: "Usa il cluster approvato dopo la sincronizzazione. Se è offline o in aggiornamento, le ricerche usano il database dello spazio di lavoro.",
+      description:
+        "Usa il cluster approvato dopo la sincronizzazione. Se è offline o in aggiornamento, le ricerche usano il database dello spazio di lavoro.",
     },
     "knowledge.openSearchRegion": {
       label: "Regione di elaborazione OpenSearch",
@@ -663,15 +731,18 @@ export default {
     },
     "knowledge.openSearchUrl": {
       label: "URL del cluster OpenSearch",
-      description: "L’amministratore dell’installazione imposta l’origine del cluster. Lo spazio di lavoro crea un indice per organizzazione.",
+      description:
+        "L’amministratore dell’installazione imposta l’origine del cluster. Lo spazio di lavoro crea un indice per organizzazione.",
     },
     "knowledge.openSearchUser": {
       label: "Nome utente OpenSearch",
-      description: "Utente facoltativo per HTTP Basic. Lascia vuoto per usare una credenziale Bearer o l’identità di rete della connessione.",
+      description:
+        "Utente facoltativo per HTTP Basic. Lascia vuoto per usare una credenziale Bearer o l’identità di rete della connessione.",
     },
     "knowledge.privateEmbeddings": {
       label: "Connessioni private per gli embedding di conoscenza",
-      description: "Invia il testo dell’indice e le ricerche semantiche solo a connessioni contrassegnate come private.",
+      description:
+        "Invia il testo dell’indice e le ricerche semantiche solo a connessioni contrassegnate come private.",
     },
     "knowledge.privateExtraction": {
       label: "Connessioni private per l’estrazione di conoscenze",
@@ -679,25 +750,30 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "Suggerisci temi ricorrenti come tipi",
-      description: "Proponi bozze modificabili dell’ontologia per temi presenti in almeno tre messaggi condivisi distinti leggibili dall’amministratore che li esamina.",
+      description:
+        "Proponi bozze modificabili dell’ontologia per temi presenti in almeno tre messaggi condivisi distinti leggibili dall’amministratore che li esamina.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "Limite di estrazione testo al caricamento (MiB)",
-      description: "Dimensione massima per conversione Office, estrazione PDF o OCR. I file più grandi restano ricercabili per nome.",
+      description:
+        "Dimensione massima per conversione Office, estrazione PDF o OCR. I file più grandi restano ricercabili per nome.",
     },
   },
   "pt-BR": {
     "knowledge.expertise": {
       label: "Encontrar colegas pelas contribuições",
-      description: "Sugerir colegas citando fontes acessíveis a quem pergunta. Cada funcionário pode ocultar ou restaurar suas contribuições.",
+      description:
+        "Sugerir colegas citando fontes acessíveis a quem pergunta. Cada funcionário pode ocultar ou restaurar suas contribuições.",
     },
     "knowledge.extractChatTopics": {
       label: "Extrair temas de espaços compartilhados do Chat",
-      description: "Indexar projetos, clientes e temas com citações de mensagens em espaços internos onde o responsável ativou a extração.",
+      description:
+        "Indexar projetos, clientes e temas com citações de mensagens em espaços internos onde o responsável ativou a extração.",
     },
     "knowledge.extractMeetings": {
       label: "Extrair decisões e ações das atas",
-      description: "Usar o modelo de extração configurado para indexar observações com citações das atas. Desativar remove essas observações.",
+      description:
+        "Usar o modelo de extração configurado para indexar observações com citações das atas. Desativar remove essas observações.",
     },
     "knowledge.ocrCredential": {
       label: "Chave de assinatura de OCR",
@@ -709,13 +785,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "Modo de OCR",
-      description: "Reconhece texto em imagens e páginas digitalizadas. O modo remoto envia arquivos aptos à Read API configurada. O local usa só esta máquina. Com OCR desativado, o texto selecionável do PDF é preservado.",
-      options: { "off": "Desativado", "remote": "Remoto", "local": "Local" },
+      description:
+        "Reconhece texto em imagens e páginas digitalizadas. O modo remoto envia arquivos aptos à Read API configurada. O local usa só esta máquina. Com OCR desativado, o texto selecionável do PDF é preservado.",
+      options: { off: "Desativado", remote: "Remoto", local: "Local" },
     },
     "knowledge.ocrLocalTier": {
       label: "Modelo de OCR local",
-      description: "O PP-OCRv6 exige um serviço local para o modelo escolhido. Se estiver indisponível, os arquivos ficam nesta máquina.",
-      options: { "tiny": "Tiny (leve)", "small": "Small (equilibrado)", "medium": "Medium (alta precisão)" },
+      description:
+        "O PP-OCRv6 exige um serviço local para o modelo escolhido. Se estiver indisponível, os arquivos ficam nesta máquina.",
+      options: { tiny: "Tiny (leve)", small: "Small (equilibrado)", medium: "Medium (alta precisão)" },
     },
     "knowledge.ocrRegion": {
       label: "Região de processamento de OCR",
@@ -731,7 +809,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "Usar OpenSearch para pesquisar por palavra-chave",
-      description: "Usar o cluster aprovado após a sincronização. Se estiver off-line ou sincronizando, o banco de dados do espaço de trabalho atende às pesquisas.",
+      description:
+        "Usar o cluster aprovado após a sincronização. Se estiver off-line ou sincronizando, o banco de dados do espaço de trabalho atende às pesquisas.",
     },
     "knowledge.openSearchRegion": {
       label: "Região de processamento do OpenSearch",
@@ -739,15 +818,18 @@ export default {
     },
     "knowledge.openSearchUrl": {
       label: "URL do cluster OpenSearch",
-      description: "O administrador da implantação define a origem do cluster. O espaço de trabalho cria um índice por organização.",
+      description:
+        "O administrador da implantação define a origem do cluster. O espaço de trabalho cria um índice por organização.",
     },
     "knowledge.openSearchUser": {
       label: "Nome de usuário do OpenSearch",
-      description: "Usuário opcional para HTTP Basic. Deixe em branco para usar uma credencial Bearer ou a identidade de rede da conexão.",
+      description:
+        "Usuário opcional para HTTP Basic. Deixe em branco para usar uma credencial Bearer ou a identidade de rede da conexão.",
     },
     "knowledge.privateEmbeddings": {
       label: "Conexões privadas para vetores de conhecimento",
-      description: "Enviar o texto do índice e as consultas de pesquisa semântica apenas a conexões marcadas como privadas.",
+      description:
+        "Enviar o texto do índice e as consultas de pesquisa semântica apenas a conexões marcadas como privadas.",
     },
     "knowledge.privateExtraction": {
       label: "Conexões privadas para extração de conhecimento",
@@ -755,25 +837,30 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "Sugerir temas recorrentes como tipos",
-      description: "Propor rascunhos editáveis da ontologia para temas de pelo menos três mensagens compartilhadas distintas que o administrador revisor possa ler.",
+      description:
+        "Propor rascunhos editáveis da ontologia para temas de pelo menos três mensagens compartilhadas distintas que o administrador revisor possa ler.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "Limite de extração de texto no envio (MiB)",
-      description: "Tamanho máximo para conversão do Office, extração de PDF ou OCR. Arquivos maiores continuam pesquisáveis pelo nome.",
+      description:
+        "Tamanho máximo para conversão do Office, extração de PDF ou OCR. Arquivos maiores continuam pesquisáveis pelo nome.",
     },
   },
   "ru-RU": {
     "knowledge.expertise": {
       label: "Искать коллег по их вкладу",
-      description: "Предлагать коллег со ссылками на источники, доступные автору вопроса. Сотрудники могут скрывать и возвращать свои материалы.",
+      description:
+        "Предлагать коллег со ссылками на источники, доступные автору вопроса. Сотрудники могут скрывать и возвращать свои материалы.",
     },
     "knowledge.extractChatTopics": {
       label: "Извлекать темы общих пространств Chat",
-      description: "Индексировать проекты, клиентов и темы с цитатами из сообщений внутренних пространств, где руководитель включил извлечение.",
+      description:
+        "Индексировать проекты, клиентов и темы с цитатами из сообщений внутренних пространств, где руководитель включил извлечение.",
     },
     "knowledge.extractMeetings": {
       label: "Извлекать решения и задачи из протоколов встреч",
-      description: "Выбранная модель индексирует сведения с цитатами из протоколов встреч. При отключении извлечённые сведения удаляются.",
+      description:
+        "Выбранная модель индексирует сведения с цитатами из протоколов встреч. При отключении извлечённые сведения удаляются.",
     },
     "knowledge.ocrCredential": {
       label: "Ключ подписки OCR",
@@ -785,13 +872,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "Режим OCR",
-      description: "Распознаёт текст на изображениях и сканах. Удалённый режим отправляет подходящие файлы в настроенный Read API, локальный использует только этот компьютер. При отключении доступен выделяемый текст PDF.",
-      options: { "off": "Отключено", "remote": "Удалённый", "local": "Локальный" },
+      description:
+        "Распознаёт текст на изображениях и сканах. Удалённый режим отправляет подходящие файлы в настроенный Read API, локальный использует только этот компьютер. При отключении доступен выделяемый текст PDF.",
+      options: { off: "Отключено", remote: "Удалённый", local: "Локальный" },
     },
     "knowledge.ocrLocalTier": {
       label: "Локальная модель OCR",
-      description: "Для PP-OCRv6 нужна локальная служба выбранной модели. Если она недоступна, файлы остаются на этом компьютере.",
-      options: { "tiny": "Tiny (лёгкая)", "small": "Small (сбалансированная)", "medium": "Medium (точная)" },
+      description:
+        "Для PP-OCRv6 нужна локальная служба выбранной модели. Если она недоступна, файлы остаются на этом компьютере.",
+      options: { tiny: "Tiny (лёгкая)", small: "Small (сбалансированная)", medium: "Medium (точная)" },
     },
     "knowledge.ocrRegion": {
       label: "Регион обработки OCR",
@@ -807,7 +896,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "Искать по ключевым словам через OpenSearch",
-      description: "После синхронизации используется одобренный кластер. Пока он отключён или обновляется, поиск выполняет база рабочего пространства.",
+      description:
+        "После синхронизации используется одобренный кластер. Пока он отключён или обновляется, поиск выполняет база рабочего пространства.",
     },
     "knowledge.openSearchRegion": {
       label: "Регион обработки OpenSearch",
@@ -815,15 +905,18 @@ export default {
     },
     "knowledge.openSearchUrl": {
       label: "URL кластера OpenSearch",
-      description: "Администратор установки указывает базовый адрес кластера. Для каждой организации создаётся отдельный индекс.",
+      description:
+        "Администратор установки указывает базовый адрес кластера. Для каждой организации создаётся отдельный индекс.",
     },
     "knowledge.openSearchUser": {
       label: "Имя пользователя OpenSearch",
-      description: "Необязательное имя для HTTP Basic. Оставьте пустым для токена Bearer или сетевой идентификации подключения.",
+      description:
+        "Необязательное имя для HTTP Basic. Оставьте пустым для токена Bearer или сетевой идентификации подключения.",
     },
     "knowledge.privateEmbeddings": {
       label: "Только частные подключения для векторов знаний",
-      description: "Отправлять текст индекса и запросы семантического поиска только через подключения с пометкой «Частное».",
+      description:
+        "Отправлять текст индекса и запросы семантического поиска только через подключения с пометкой «Частное».",
     },
     "knowledge.privateExtraction": {
       label: "Только частные подключения для извлечения знаний",
@@ -831,25 +924,30 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "Предлагать частые темы как типы",
-      description: "Предлагать редактируемый черновик типа для тем как минимум из трёх разных общих сообщений, доступных проверяющему администратору.",
+      description:
+        "Предлагать редактируемый черновик типа для тем как минимум из трёх разных общих сообщений, доступных проверяющему администратору.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "Лимит извлечения текста при загрузке (MiB)",
-      description: "Размер загружаемого файла для преобразования Office, извлечения из PDF или OCR. Более крупные файлы можно найти по имени.",
+      description:
+        "Размер загружаемого файла для преобразования Office, извлечения из PDF или OCR. Более крупные файлы можно найти по имени.",
     },
   },
   "pl-PL": {
     "knowledge.expertise": {
       label: "Znajdź współpracowników na podstawie ich wkładu",
-      description: "Proponuj osoby na podstawie cytowanych źródeł dostępnych dla pytającego. Pracownicy mogą ukrywać i przywracać swój wkład.",
+      description:
+        "Proponuj osoby na podstawie cytowanych źródeł dostępnych dla pytającego. Pracownicy mogą ukrywać i przywracać swój wkład.",
     },
     "knowledge.extractChatTopics": {
       label: "Wyodrębniaj tematy z udostępnionych przestrzeni Chat",
-      description: "Indeksuj projekty, klientów i tematy z cytatami z wiadomości w przestrzeniach wewnętrznych, w których zarządzający włączył ekstrakcję.",
+      description:
+        "Indeksuj projekty, klientów i tematy z cytatami z wiadomości w przestrzeniach wewnętrznych, w których zarządzający włączył ekstrakcję.",
     },
     "knowledge.extractMeetings": {
       label: "Wyodrębniaj decyzje i działania z protokołów spotkań",
-      description: "Indeksuj ustalenia z cytatami z protokołów przy użyciu wybranego modelu ekstrakcji. Wyłączenie usuwa te ustalenia.",
+      description:
+        "Indeksuj ustalenia z cytatami z protokołów przy użyciu wybranego modelu ekstrakcji. Wyłączenie usuwa te ustalenia.",
     },
     "knowledge.ocrCredential": {
       label: "Klucz subskrypcji OCR",
@@ -861,13 +959,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "Tryb OCR",
-      description: "Rozpoznaje tekst na obrazach i skanach. Tryb zdalny wysyła odpowiednie pliki do skonfigurowanego Read API, lokalny korzysta tylko z tego komputera. Po wyłączeniu pozostaje zaznaczalny tekst PDF.",
-      options: { "off": "Wyłączony", "remote": "Zdalny", "local": "Lokalny" },
+      description:
+        "Rozpoznaje tekst na obrazach i skanach. Tryb zdalny wysyła odpowiednie pliki do skonfigurowanego Read API, lokalny korzysta tylko z tego komputera. Po wyłączeniu pozostaje zaznaczalny tekst PDF.",
+      options: { off: "Wyłączony", remote: "Zdalny", local: "Lokalny" },
     },
     "knowledge.ocrLocalTier": {
       label: "Lokalny model OCR",
-      description: "PP-OCRv6 wymaga lokalnej usługi dla wybranego modelu. Jeśli jest niedostępna, pliki zostają na tym komputerze.",
-      options: { "tiny": "Tiny (lekki)", "small": "Small (zrównoważony)", "medium": "Medium (wysoka dokładność)" },
+      description:
+        "PP-OCRv6 wymaga lokalnej usługi dla wybranego modelu. Jeśli jest niedostępna, pliki zostają na tym komputerze.",
+      options: { tiny: "Tiny (lekki)", small: "Small (zrównoważony)", medium: "Medium (wysoka dokładność)" },
     },
     "knowledge.ocrRegion": {
       label: "Region przetwarzania OCR",
@@ -883,7 +983,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "Szukaj słów kluczowych przez OpenSearch",
-      description: "Po synchronizacji użyj zatwierdzonego klastra. Gdy jest niedostępny lub nadrabia zmiany, wyszukiwanie obsługuje baza obszaru roboczego.",
+      description:
+        "Po synchronizacji użyj zatwierdzonego klastra. Gdy jest niedostępny lub nadrabia zmiany, wyszukiwanie obsługuje baza obszaru roboczego.",
     },
     "knowledge.openSearchRegion": {
       label: "Region przetwarzania OpenSearch",
@@ -891,11 +992,13 @@ export default {
     },
     "knowledge.openSearchUrl": {
       label: "URL klastra OpenSearch",
-      description: "Administrator wdrożenia ustawia adres źródłowy klastra. Obszar roboczy tworzy osobny indeks dla każdej organizacji.",
+      description:
+        "Administrator wdrożenia ustawia adres źródłowy klastra. Obszar roboczy tworzy osobny indeks dla każdej organizacji.",
     },
     "knowledge.openSearchUser": {
       label: "Nazwa użytkownika OpenSearch",
-      description: "Opcjonalny użytkownik HTTP Basic. Pozostaw puste, aby użyć tokenu Bearer lub tożsamości sieciowej połączenia.",
+      description:
+        "Opcjonalny użytkownik HTTP Basic. Pozostaw puste, aby użyć tokenu Bearer lub tożsamości sieciowej połączenia.",
     },
     "knowledge.privateEmbeddings": {
       label: "Prywatne połączenia dla osadzeń wiedzy",
@@ -907,25 +1010,30 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "Proponuj powtarzające się tematy jako typy",
-      description: "Proponuj edytowalne szkice typów dla tematów z co najmniej trzech różnych udostępnionych wiadomości dostępnych administratorowi prowadzącemu przegląd.",
+      description:
+        "Proponuj edytowalne szkice typów dla tematów z co najmniej trzech różnych udostępnionych wiadomości dostępnych administratorowi prowadzącemu przegląd.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "Limit wyodrębniania tekstu przy przesyłaniu (MiB)",
-      description: "Maksymalny rozmiar pliku do konwersji Office, ekstrakcji z PDF lub OCR. Większe pliki można znaleźć po nazwie.",
+      description:
+        "Maksymalny rozmiar pliku do konwersji Office, ekstrakcji z PDF lub OCR. Większe pliki można znaleźć po nazwie.",
     },
   },
   "sk-SK": {
     "knowledge.expertise": {
       label: "Hľadať kolegov podľa ich príspevkov",
-      description: "Navrhovať kolegov podľa citovaných zdrojov dostupných osobe, ktorá sa pýta. Zamestnanci môžu svoje príspevky skryť aj obnoviť.",
+      description:
+        "Navrhovať kolegov podľa citovaných zdrojov dostupných osobe, ktorá sa pýta. Zamestnanci môžu svoje príspevky skryť aj obnoviť.",
     },
     "knowledge.extractChatTopics": {
       label: "Získať témy zo zdieľaných priestorov Chat",
-      description: "Indexovať projekty, zákazníkov a témy s citáciami zo správ v interných priestoroch, kde správca povolil extrakciu.",
+      description:
+        "Indexovať projekty, zákazníkov a témy s citáciami zo správ v interných priestoroch, kde správca povolil extrakciu.",
     },
     "knowledge.extractMeetings": {
       label: "Získať rozhodnutia a úlohy zo zápisníc",
-      description: "Zvolený model extrakcie indexuje zistenia s citáciami zo zápisníc. Vypnutím sa tieto zistenia odstránia.",
+      description:
+        "Zvolený model extrakcie indexuje zistenia s citáciami zo zápisníc. Vypnutím sa tieto zistenia odstránia.",
     },
     "knowledge.ocrCredential": {
       label: "Kľúč predplatného OCR",
@@ -937,13 +1045,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "Režim OCR",
-      description: "Rozpoznať text v obrázkoch a skenoch. Vzdialený režim odošle vhodné súbory do nastavenej služby Read API. Lokálny použije len tento počítač. Po vypnutí zostane vyberateľný text PDF.",
-      options: { "off": "Vypnuté", "remote": "Vzdialený", "local": "Lokálny" },
+      description:
+        "Rozpoznať text v obrázkoch a skenoch. Vzdialený režim odošle vhodné súbory do nastavenej služby Read API. Lokálny použije len tento počítač. Po vypnutí zostane vyberateľný text PDF.",
+      options: { off: "Vypnuté", remote: "Vzdialený", local: "Lokálny" },
     },
     "knowledge.ocrLocalTier": {
       label: "Lokálny model OCR",
-      description: "PP-OCRv6 vyžaduje lokálnu službu zvoleného modelu. Ak nie je dostupná, súbory zostanú v tomto počítači.",
-      options: { "tiny": "Tiny (nenáročný)", "small": "Small (vyvážený)", "medium": "Medium (vysoká presnosť)" },
+      description:
+        "PP-OCRv6 vyžaduje lokálnu službu zvoleného modelu. Ak nie je dostupná, súbory zostanú v tomto počítači.",
+      options: { tiny: "Tiny (nenáročný)", small: "Small (vyvážený)", medium: "Medium (vysoká presnosť)" },
     },
     "knowledge.ocrRegion": {
       label: "Región spracovania OCR",
@@ -959,7 +1069,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "Hľadať podľa kľúčových slov cez OpenSearch",
-      description: "Po synchronizácii použiť schválený klaster. Ak je offline alebo sa ešte synchronizuje, hľadá sa v databáze pracovného priestoru.",
+      description:
+        "Po synchronizácii použiť schválený klaster. Ak je offline alebo sa ešte synchronizuje, hľadá sa v databáze pracovného priestoru.",
     },
     "knowledge.openSearchRegion": {
       label: "Región spracovania OpenSearch",
@@ -967,11 +1078,13 @@ export default {
     },
     "knowledge.openSearchUrl": {
       label: "URL klastra OpenSearch",
-      description: "Správca nasadenia nastaví zdrojovú adresu klastra. Pracovný priestor vytvorí samostatný index pre každú organizáciu.",
+      description:
+        "Správca nasadenia nastaví zdrojovú adresu klastra. Pracovný priestor vytvorí samostatný index pre každú organizáciu.",
     },
     "knowledge.openSearchUser": {
       label: "Používateľské meno OpenSearch",
-      description: "Voliteľný používateľ pre HTTP Basic. Prázdne pole použije token Bearer alebo sieťovú identitu pripojenia.",
+      description:
+        "Voliteľný používateľ pre HTTP Basic. Prázdne pole použije token Bearer alebo sieťovú identitu pripojenia.",
     },
     "knowledge.privateEmbeddings": {
       label: "Súkromné pripojenia pre vektory znalostí",
@@ -983,25 +1096,30 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "Navrhovať časté témy ako typy",
-      description: "Ponúknuť upraviteľný návrh typu pre témy aspoň z troch rôznych zdieľaných správ, ktoré môže posudzujúci správca čítať.",
+      description:
+        "Ponúknuť upraviteľný návrh typu pre témy aspoň z troch rôznych zdieľaných správ, ktoré môže posudzujúci správca čítať.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "Limit extrakcie textu pri nahrávaní (MiB)",
-      description: "Maximálna veľkosť súboru na konverziu Office, extrakciu PDF alebo OCR. Väčšie súbory možno nájsť podľa názvu.",
+      description:
+        "Maximálna veľkosť súboru na konverziu Office, extrakciu PDF alebo OCR. Väčšie súbory možno nájsť podľa názvu.",
     },
   },
   "id-ID": {
     "knowledge.expertise": {
       label: "Cari rekan berdasarkan kontribusi",
-      description: "Sarankan rekan dengan mengutip sumber yang boleh dibaca penanya. Karyawan dapat menyembunyikan atau memulihkan kontribusinya.",
+      description:
+        "Sarankan rekan dengan mengutip sumber yang boleh dibaca penanya. Karyawan dapat menyembunyikan atau memulihkan kontribusinya.",
     },
     "knowledge.extractChatTopics": {
       label: "Ekstrak topik dari ruang Chat bersama",
-      description: "Indeks proyek, pelanggan, dan topik beserta kutipan pesan di ruang internal yang pengelolanya mengaktifkan ekstraksi.",
+      description:
+        "Indeks proyek, pelanggan, dan topik beserta kutipan pesan di ruang internal yang pengelolanya mengaktifkan ekstraksi.",
     },
     "knowledge.extractMeetings": {
       label: "Ekstrak keputusan dan tindakan dari notulen",
-      description: "Gunakan model ekstraksi yang diatur untuk mengindeks temuan beserta kutipan dari notulen. Menonaktifkan akan menghapus temuan itu.",
+      description:
+        "Gunakan model ekstraksi yang diatur untuk mengindeks temuan beserta kutipan dari notulen. Menonaktifkan akan menghapus temuan itu.",
     },
     "knowledge.ocrCredential": {
       label: "Kunci langganan OCR",
@@ -1013,13 +1131,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "Mode OCR",
-      description: "Kenali teks pada gambar dan halaman pindaian. Mode jarak jauh mengirim file yang memenuhi syarat ke Read API yang diatur. Mode lokal hanya memakai mesin ini. Saat nonaktif, teks PDF yang dapat dipilih tetap tersedia.",
-      options: { "off": "Nonaktif", "remote": "Jarak jauh", "local": "Lokal" },
+      description:
+        "Kenali teks pada gambar dan halaman pindaian. Mode jarak jauh mengirim file yang memenuhi syarat ke Read API yang diatur. Mode lokal hanya memakai mesin ini. Saat nonaktif, teks PDF yang dapat dipilih tetap tersedia.",
+      options: { off: "Nonaktif", remote: "Jarak jauh", local: "Lokal" },
     },
     "knowledge.ocrLocalTier": {
       label: "Model OCR lokal",
-      description: "PP-OCRv6 memerlukan layanan lokal untuk model terpilih. Jika tidak tersedia, file tetap di mesin ini.",
-      options: { "tiny": "Tiny (ringan)", "small": "Small (seimbang)", "medium": "Medium (akurasi tinggi)" },
+      description:
+        "PP-OCRv6 memerlukan layanan lokal untuk model terpilih. Jika tidak tersedia, file tetap di mesin ini.",
+      options: { tiny: "Tiny (ringan)", small: "Small (seimbang)", medium: "Medium (akurasi tinggi)" },
     },
     "knowledge.ocrRegion": {
       label: "Wilayah pemrosesan OCR",
@@ -1035,7 +1155,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "Gunakan OpenSearch untuk pencarian kata kunci",
-      description: "Gunakan klaster yang disetujui setelah sinkronisasi. Jika offline atau masih disinkronkan, pencarian memakai basis data ruang kerja.",
+      description:
+        "Gunakan klaster yang disetujui setelah sinkronisasi. Jika offline atau masih disinkronkan, pencarian memakai basis data ruang kerja.",
     },
     "knowledge.openSearchRegion": {
       label: "Wilayah pemrosesan OpenSearch",
@@ -1043,11 +1164,13 @@ export default {
     },
     "knowledge.openSearchUrl": {
       label: "URL klaster OpenSearch",
-      description: "Admin penerapan mengatur asal klaster. Ruang kerja membuat indeks tersendiri untuk tiap organisasi.",
+      description:
+        "Admin penerapan mengatur asal klaster. Ruang kerja membuat indeks tersendiri untuk tiap organisasi.",
     },
     "knowledge.openSearchUser": {
       label: "Nama pengguna OpenSearch",
-      description: "Pengguna opsional untuk HTTP Basic. Kosongkan untuk memakai kredensial Bearer atau identitas jaringan koneksi.",
+      description:
+        "Pengguna opsional untuk HTTP Basic. Kosongkan untuk memakai kredensial Bearer atau identitas jaringan koneksi.",
     },
     "knowledge.privateEmbeddings": {
       label: "Koneksi privat untuk penyematan pengetahuan",
@@ -1059,25 +1182,30 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "Sarankan topik berulang sebagai jenis",
-      description: "Tawarkan draf ontologi yang bisa diedit untuk topik di setidaknya tiga pesan bersama berbeda yang dapat dibaca admin peninjau.",
+      description:
+        "Tawarkan draf ontologi yang bisa diedit untuk topik di setidaknya tiga pesan bersama berbeda yang dapat dibaca admin peninjau.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "Batas ekstraksi teks unggahan (MiB)",
-      description: "Ukuran maksimum unggahan untuk konversi Office, ekstraksi PDF, atau OCR. File lebih besar tetap bisa dicari berdasarkan nama.",
+      description:
+        "Ukuran maksimum unggahan untuk konversi Office, ekstraksi PDF, atau OCR. File lebih besar tetap bisa dicari berdasarkan nama.",
     },
   },
   "vi-VN": {
     "knowledge.expertise": {
       label: "Tìm đồng nghiệp theo đóng góp",
-      description: "Gợi ý đồng nghiệp bằng cách trích dẫn nguồn người hỏi được đọc. Nhân viên có thể ẩn hoặc khôi phục đóng góp của mình.",
+      description:
+        "Gợi ý đồng nghiệp bằng cách trích dẫn nguồn người hỏi được đọc. Nhân viên có thể ẩn hoặc khôi phục đóng góp của mình.",
     },
     "knowledge.extractChatTopics": {
       label: "Trích xuất chủ đề từ không gian Chat dùng chung",
-      description: "Lập chỉ mục dự án, khách hàng và chủ đề kèm trích dẫn tin nhắn trong không gian nội bộ có người quản lý bật trích xuất.",
+      description:
+        "Lập chỉ mục dự án, khách hàng và chủ đề kèm trích dẫn tin nhắn trong không gian nội bộ có người quản lý bật trích xuất.",
     },
     "knowledge.extractMeetings": {
       label: "Trích xuất quyết định và hành động từ biên bản họp",
-      description: "Dùng mô hình trích xuất đã đặt để lập chỉ mục các ghi nhận kèm trích dẫn từ biên bản họp. Tắt sẽ xóa các ghi nhận này.",
+      description:
+        "Dùng mô hình trích xuất đã đặt để lập chỉ mục các ghi nhận kèm trích dẫn từ biên bản họp. Tắt sẽ xóa các ghi nhận này.",
     },
     "knowledge.ocrCredential": {
       label: "Khóa đăng ký OCR",
@@ -1089,13 +1217,14 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "Chế độ OCR",
-      description: "Nhận dạng chữ trong ảnh và trang quét. Chế độ từ xa gửi tệp đủ điều kiện tới Read API đã đặt. Chế độ cục bộ chỉ dùng máy này. Khi tắt vẫn giữ phần chữ có thể chọn trong PDF.",
-      options: { "off": "Tắt", "remote": "Từ xa", "local": "Cục bộ" },
+      description:
+        "Nhận dạng chữ trong ảnh và trang quét. Chế độ từ xa gửi tệp đủ điều kiện tới Read API đã đặt. Chế độ cục bộ chỉ dùng máy này. Khi tắt vẫn giữ phần chữ có thể chọn trong PDF.",
+      options: { off: "Tắt", remote: "Từ xa", local: "Cục bộ" },
     },
     "knowledge.ocrLocalTier": {
       label: "Mô hình OCR cục bộ",
       description: "PP-OCRv6 cần dịch vụ cục bộ cho mô hình đã chọn. Nếu không có dịch vụ, tệp vẫn ở máy này.",
-      options: { "tiny": "Tiny (nhẹ)", "small": "Small (cân bằng)", "medium": "Medium (độ chính xác cao)" },
+      options: { tiny: "Tiny (nhẹ)", small: "Small (cân bằng)", medium: "Medium (độ chính xác cao)" },
     },
     "knowledge.ocrRegion": {
       label: "Khu vực xử lý OCR",
@@ -1111,7 +1240,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "Dùng OpenSearch để tìm theo từ khóa",
-      description: "Dùng cụm đã duyệt sau khi đồng bộ. Khi cụm ngoại tuyến hoặc đang cập nhật, cơ sở dữ liệu không gian làm việc xử lý tìm kiếm.",
+      description:
+        "Dùng cụm đã duyệt sau khi đồng bộ. Khi cụm ngoại tuyến hoặc đang cập nhật, cơ sở dữ liệu không gian làm việc xử lý tìm kiếm.",
     },
     "knowledge.openSearchRegion": {
       label: "Khu vực xử lý OpenSearch",
@@ -1119,11 +1249,13 @@ export default {
     },
     "knowledge.openSearchUrl": {
       label: "URL cụm OpenSearch",
-      description: "Quản trị viên triển khai đặt địa chỉ gốc của cụm. Không gian làm việc tạo chỉ mục riêng cho từng tổ chức.",
+      description:
+        "Quản trị viên triển khai đặt địa chỉ gốc của cụm. Không gian làm việc tạo chỉ mục riêng cho từng tổ chức.",
     },
     "knowledge.openSearchUser": {
       label: "Tên người dùng OpenSearch",
-      description: "Người dùng tùy chọn cho HTTP Basic. Để trống để dùng thông tin xác thực Bearer hoặc danh tính mạng của kết nối.",
+      description:
+        "Người dùng tùy chọn cho HTTP Basic. Để trống để dùng thông tin xác thực Bearer hoặc danh tính mạng của kết nối.",
     },
     "knowledge.privateEmbeddings": {
       label: "Chỉ dùng kết nối riêng cho vectơ nhúng tri thức",
@@ -1135,11 +1267,13 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "Đề xuất chủ đề lặp lại làm loại",
-      description: "Đề xuất bản nháp loại có thể sửa cho chủ đề trong ít nhất ba tin nhắn chung khác nhau mà quản trị viên xét duyệt đọc được.",
+      description:
+        "Đề xuất bản nháp loại có thể sửa cho chủ đề trong ít nhất ba tin nhắn chung khác nhau mà quản trị viên xét duyệt đọc được.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "Giới hạn trích xuất văn bản tải lên (MiB)",
-      description: "Dung lượng tối đa cho chuyển đổi Office, trích xuất PDF hoặc OCR. Vẫn tìm được tệp lớn hơn theo tên.",
+      description:
+        "Dung lượng tối đa cho chuyển đổi Office, trích xuất PDF hoặc OCR. Vẫn tìm được tệp lớn hơn theo tên.",
     },
   },
   "ar-SA": {
@@ -1153,7 +1287,8 @@ export default {
     },
     "knowledge.extractMeetings": {
       label: "استخراج القرارات والإجراءات من محاضر الاجتماعات",
-      description: "استخدام نموذج الاستخراج المحدّد لفهرسة الملاحظات مع اقتباسات من المحاضر. يؤدّي إيقاف الخيار إلى إزالة تلك الملاحظات.",
+      description:
+        "استخدام نموذج الاستخراج المحدّد لفهرسة الملاحظات مع اقتباسات من المحاضر. يؤدّي إيقاف الخيار إلى إزالة تلك الملاحظات.",
     },
     "knowledge.ocrCredential": {
       label: "مفتاح اشتراك OCR",
@@ -1165,13 +1300,14 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "وضع OCR",
-      description: "التعرّف على النص في الصور والصفحات الممسوحة. يرسل الوضع البعيد الملفات المؤهلة إلى Read API المحدّدة. يستخدم الوضع المحلي هذا الجهاز فقط. يبقى نص PDF القابل للتحديد عند الإيقاف.",
-      options: { "off": "متوقف", "remote": "بعيد", "local": "محلي" },
+      description:
+        "التعرّف على النص في الصور والصفحات الممسوحة. يرسل الوضع البعيد الملفات المؤهلة إلى Read API المحدّدة. يستخدم الوضع المحلي هذا الجهاز فقط. يبقى نص PDF القابل للتحديد عند الإيقاف.",
+      options: { off: "متوقف", remote: "بعيد", local: "محلي" },
     },
     "knowledge.ocrLocalTier": {
       label: "نموذج OCR المحلي",
       description: "يتطلب PP-OCRv6 خدمة محلية للنموذج المختار. إذا تعذّرت الخدمة تبقى الملفات على هذا الجهاز.",
-      options: { "tiny": "Tiny (خفيف)", "small": "Small (متوازن)", "medium": "Medium (دقة عالية)" },
+      options: { tiny: "Tiny (خفيف)", small: "Small (متوازن)", medium: "Medium (دقة عالية)" },
     },
     "knowledge.ocrRegion": {
       label: "منطقة معالجة OCR",
@@ -1187,7 +1323,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "استخدام OpenSearch للبحث بالكلمات الرئيسية",
-      description: "استخدام المجموعة المعتمدة بعد المزامنة. عند انقطاع اتصالها أو استمرار المزامنة، تتولّى قاعدة بيانات مساحة العمل البحث.",
+      description:
+        "استخدام المجموعة المعتمدة بعد المزامنة. عند انقطاع اتصالها أو استمرار المزامنة، تتولّى قاعدة بيانات مساحة العمل البحث.",
     },
     "knowledge.openSearchRegion": {
       label: "منطقة معالجة OpenSearch",
@@ -1211,7 +1348,8 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "اقتراح الموضوعات المتكررة كأنواع",
-      description: "اقتراح مسوّدات أنواع قابلة للتعديل لموضوعات وردت في ثلاث رسائل مشتركة مختلفة على الأقل يمكن للمشرف المراجع قراءتها.",
+      description:
+        "اقتراح مسوّدات أنواع قابلة للتعديل لموضوعات وردت في ثلاث رسائل مشتركة مختلفة على الأقل يمكن للمشرف المراجع قراءتها.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "حد استخراج النص من الملفات المرفوعة (MiB)",
@@ -1221,15 +1359,18 @@ export default {
   "fa-IR": {
     "knowledge.expertise": {
       label: "یافتن همکاران بر اساس مشارکت‌ها",
-      description: "همکاران را با استناد به منابعی که پرسشگر اجازهٔ خواندنشان را دارد پیشنهاد کنید. کارکنان می‌توانند مشارکت‌های خود را پنهان یا بازیابی کنند.",
+      description:
+        "همکاران را با استناد به منابعی که پرسشگر اجازهٔ خواندنشان را دارد پیشنهاد کنید. کارکنان می‌توانند مشارکت‌های خود را پنهان یا بازیابی کنند.",
     },
     "knowledge.extractChatTopics": {
       label: "استخراج موضوعات از فضاهای مشترک Chat",
-      description: "پروژه‌ها، مشتریان و موضوعات را با نقل‌قول از پیام‌های فضاهای داخلی که مدیرشان استخراج را فعال کرده است نمایه کنید.",
+      description:
+        "پروژه‌ها، مشتریان و موضوعات را با نقل‌قول از پیام‌های فضاهای داخلی که مدیرشان استخراج را فعال کرده است نمایه کنید.",
     },
     "knowledge.extractMeetings": {
       label: "استخراج تصمیم‌ها و اقدام‌ها از صورت‌جلسه‌ها",
-      description: "با مدل استخراج تعیین‌شده، یافته‌ها را همراه با نقل‌قول از صورت‌جلسه‌ها نمایه کنید. خاموش کردن، این یافته‌ها را حذف می‌کند.",
+      description:
+        "با مدل استخراج تعیین‌شده، یافته‌ها را همراه با نقل‌قول از صورت‌جلسه‌ها نمایه کنید. خاموش کردن، این یافته‌ها را حذف می‌کند.",
     },
     "knowledge.ocrCredential": {
       label: "کلید اشتراک OCR",
@@ -1241,13 +1382,15 @@ export default {
     },
     "knowledge.ocrMode": {
       label: "حالت OCR",
-      description: "تشخیص متن تصاویر و صفحات اسکن‌شده. حالت راه دور فایل‌های واجد شرایط را به Read API تنظیم‌شده می‌فرستد. حالت محلی فقط از این دستگاه استفاده می‌کند. پس از خاموش کردن، متن قابل انتخاب PDF باقی می‌ماند.",
-      options: { "off": "خاموش", "remote": "راه دور", "local": "محلی" },
+      description:
+        "تشخیص متن تصاویر و صفحات اسکن‌شده. حالت راه دور فایل‌های واجد شرایط را به Read API تنظیم‌شده می‌فرستد. حالت محلی فقط از این دستگاه استفاده می‌کند. پس از خاموش کردن، متن قابل انتخاب PDF باقی می‌ماند.",
+      options: { off: "خاموش", remote: "راه دور", local: "محلی" },
     },
     "knowledge.ocrLocalTier": {
       label: "مدل محلی OCR",
-      description: "برای PP-OCRv6 باید سرویس محلی مدل انتخابی در دسترس باشد. در غیر این صورت فایل‌ها روی همین دستگاه می‌مانند.",
-      options: { "tiny": "Tiny (سبک)", "small": "Small (متوازن)", "medium": "Medium (دقت بالا)" },
+      description:
+        "برای PP-OCRv6 باید سرویس محلی مدل انتخابی در دسترس باشد. در غیر این صورت فایل‌ها روی همین دستگاه می‌مانند.",
+      options: { tiny: "Tiny (سبک)", small: "Small (متوازن)", medium: "Medium (دقت بالا)" },
     },
     "knowledge.ocrRegion": {
       label: "منطقهٔ پردازش OCR",
@@ -1263,7 +1406,8 @@ export default {
     },
     "knowledge.openSearchEnabled": {
       label: "استفاده از OpenSearch برای جست‌وجوی کلیدواژه",
-      description: "پس از همگام‌سازی از خوشهٔ تأییدشده استفاده کنید. هنگام قطع اتصال یا به‌روزرسانی خوشه، جست‌وجو با پایگاه دادهٔ فضای کار انجام می‌شود.",
+      description:
+        "پس از همگام‌سازی از خوشهٔ تأییدشده استفاده کنید. هنگام قطع اتصال یا به‌روزرسانی خوشه، جست‌وجو با پایگاه دادهٔ فضای کار انجام می‌شود.",
     },
     "knowledge.openSearchRegion": {
       label: "منطقهٔ پردازش OpenSearch",
@@ -1287,7 +1431,8 @@ export default {
     },
     "knowledge.suggestOntologyTypes": {
       label: "پیشنهاد موضوعات تکراری به‌عنوان نوع",
-      description: "برای موضوعاتی در دست‌کم سه پیام مشترک جداگانه که مدیر بازبین می‌تواند بخواند، پیش‌نویس نوع قابل ویرایش پیشنهاد دهید.",
+      description:
+        "برای موضوعاتی در دست‌کم سه پیام مشترک جداگانه که مدیر بازبین می‌تواند بخواند، پیش‌نویس نوع قابل ویرایش پیشنهاد دهید.",
     },
     "knowledge.uploadTextMaxMiB": {
       label: "سقف استخراج متن هنگام بارگذاری (MiB)",

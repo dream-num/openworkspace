@@ -1,7 +1,8 @@
 export default {
   "organization.trial.domain": "外部ドメインをテスト",
   "organization.trial.summary": "信頼先 {count} · 確認済みドメイン {own}",
-  "organization.trial.hint": "このルールのみ検証します。他のポリシーと既存権限は維持されます。送信や人数の集計は行いません。",
+  "organization.trial.hint":
+    "このルールのみ検証します。他のポリシーと既存権限は維持されます。送信や人数の集計は行いません。",
   "organization.trial.open": "ドメイン制限なし",
   "organization.trial.blocked": "拒否 · 不一致",
   "organization.trial.verified": "許可 · 確認済み",
@@ -17,7 +18,8 @@ export default {
   "organization.share.entry": "デモを共有",
   "organization.share.title": "デモアカウントを共有",
   "organization.share.people": "メンバー {count} 人",
-  "organization.share.scope": "信頼できる相手に個別に送信してください。24 時間、{organization} のメンバーとして共有チャットとファイルを利用できます。電話が有効な場合、組織内の内線のみ利用できます。",
+  "organization.share.scope":
+    "信頼できる相手に個別に送信してください。24 時間、{organization} のメンバーとして共有チャットとファイルを利用できます。電話が有効な場合、組織内の内線のみ利用できます。",
   "organization.share.searchExtension": "名前、役職、部署、内線番号で検索",
   "organization.share.search": "名前、役職、部署で検索",
   "organization.share.noMatch": "該当するアカウントがありません。",
@@ -28,7 +30,8 @@ export default {
   "organization.share.copiedFor": "{name} のログイン情報をコピーしました。個別に送信してください。",
   "organization.share.manualFor": "{name} のログイン情報を選択してコピー",
   "organization.share.calls": "内線番号は {number} です。ログイン後にこちらから通話を開いてください：{link}",
-  "organization.share.details": "{organization} · {name}\nログイン {link}\nユーザー名 {username}\n一時パスワード {password}\n期限 {date}",
+  "organization.share.details":
+    "{organization} · {name}\nログイン {link}\nユーザー名 {username}\n一時パスワード {password}\n期限 {date}",
   "organization.share.showDetails": "ログイン情報を表示",
   "organization.share.hideDetails": "ログイン情報を隠す",
   "organization.share.replace": "パスワードの表示は一度だけです。再共有の前にアクセスを取り消してください。",
@@ -51,10 +54,13 @@ export default {
   "organization.admin.privilege.rtc.phone.manage.name": "ビジネス電話",
   "organization.admin.privilege.rtc.phone.manage.description": "組織の内線、SIP 接続、外線への発信権限を管理します。",
   "organization.previousStep": "戻る",
-  "organization.adminscopes.eligibleGroups": "手動で管理するグループのみが表示されます。対象のグループとその中のすべてのグループは、招待された人のみが参加できる設定にしてください。",
+  "organization.adminscopes.eligibleGroups":
+    "手動で管理するグループのみが表示されます。対象のグループとその中のすべてのグループは、招待された人のみが参加できる設定にしてください。",
   "organization.adminscopes.groupRecipient": "グループ · {name}",
-  "organization.adminscopes.groupHelp": "このグループのメンバーに、次のステップで選んだ権限が付与されます。保存前にメンバーを確認してください。",
-  "organization.adminscopes.scopeHelp": "次のステップでこの人が管理できる項目を選択します。部門ロールで付与される権限は選択した部門に限られ、組織全体には及びません。",
+  "organization.adminscopes.groupHelp":
+    "このグループのメンバーに、次のステップで選んだ権限が付与されます。保存前にメンバーを確認してください。",
+  "organization.adminscopes.scopeHelp":
+    "次のステップでこの人が管理できる項目を選択します。部門ロールで付与される権限は選択した部門に限られ、組織全体には及びません。",
   "organization.adminscopes.selected": "部門の権限（{count} 件選択中）",
   "organization.adminscopes.subtree": "下位部門を含む",
   "organization.adminscopes.single": "この部門のみ",
@@ -67,18 +73,23 @@ export default {
   "organization.groups.allSources": "すべてのメンバー追加元",
   "organization.groups.filterSource": "メンバーの追加元でグループを絞り込む",
   "organization.groups.departmentMail": "部門のメーリング リストのアドレス",
-  "organization.groups.departmentHelp": "メールはこの部門と下位部門のグループ ディスカッションに届きます。メンバーは購読設定に応じてメールを受け取ります。共有受信トレイはありません。",
+  "organization.groups.departmentHelp":
+    "メールはこの部門と下位部門のグループ ディスカッションに届きます。メンバーは購読設定に応じてメールを受け取ります。共有受信トレイはありません。",
   "organization.organizations.search": "組織名で検索",
   "organization.departments.removeManager": "{name} さんをチャット スペースの管理者候補から外す",
-  "organization.departments.managerHelp": "管理者がメンバーや設定を管理できるのは、このチャット スペースだけです。複数の管理者を選択できます。",
+  "organization.departments.managerHelp":
+    "管理者がメンバーや設定を管理できるのは、このチャット スペースだけです。複数の管理者を選択できます。",
   "organization.departments.adminsLimited": "現在の権限では割り当ての一覧をすべて表示できません。",
-  "organization.departments.adminsHelp": "メンバーや部門ポリシーの管理など、権限を個別に付与します。部門長やチャット スペースの管理者にも別途権限を付与する必要があります。",
+  "organization.departments.adminsHelp":
+    "メンバーや部門ポリシーの管理など、権限を個別に付与します。部門長やチャット スペースの管理者にも別途権限を付与する必要があります。",
   "organization.departments.directColumn": "直属メンバー数",
   "organization.departments.manageAdmins": "管理者ロールを確認",
   "organization.departments.noAdmins": "部門管理者はまだ割り当てられていません。",
   "organization.departments.addManagers": "チャット スペースの管理者（任意、{count} 人選択中）",
-  "organization.departments.rolesHelp": "所有権を譲渡したり管理者を追加したりするには、［メンバーを同期］を選択します。既存の管理者はチャットで削除してください。",
-  "organization.departments.spaceRolesLead": "オーナーを 1 人選択してください。メンバーが先に招待を承諾する必要がある場合は、参加後にロールを割り当ててください。",
+  "organization.departments.rolesHelp":
+    "所有権を譲渡したり管理者を追加したりするには、［メンバーを同期］を選択します。既存の管理者はチャットで削除してください。",
+  "organization.departments.spaceRolesLead":
+    "オーナーを 1 人選択してください。メンバーが先に招待を承諾する必要がある場合は、参加後にロールを割り当ててください。",
   "organization.departments.chooseOwner": "オーナーを選択",
   "organization.adminroles.showAll": "すべての権限を表示",
   "organization.adminroles.review": "選択した項目のみ表示",
@@ -118,7 +129,8 @@ export default {
   "organization.accessReview.colRole": "コアとアプリのロール",
   "organization.accessReview.dimensions": "アクセス権の確認方法",
   "organization.accessReview.explanation": "アクセス権がある理由",
-  "organization.accessReview.explicit": "リソースにアクセスできる人、各自が権限を得た経緯、公開されている内容を確認します。",
+  "organization.accessReview.explicit":
+    "リソースにアクセスできる人、各自が権限を得た経緯、公開されている内容を確認します。",
   "organization.accessReview.exportCsv": "CSV をエクスポート",
   "organization.accessReview.exportJson": "JSON をエクスポート",
   "organization.accessReview.filterResourceType": "リソースの種類で絞り込み（任意）",
@@ -146,14 +158,16 @@ export default {
   "organization.accessReview.link.respond": "公開フォームを開いて回答を送信",
   "organization.accessReview.link.view": "公開サイトを表示",
   "organization.accessReview.link.view_closed_form": "フォームの閲覧のみ · 回答受付終了",
-  "organization.accessReview.linkHint": "リンクを知っている全員が公開ページを使用できます。元のファイルや回答へのアクセス権は付与されません。",
+  "organization.accessReview.linkHint":
+    "リンクを知っている全員が公開ページを使用できます。元のファイルや回答へのアクセス権は付与されません。",
   "organization.accessReview.links": "公開リンク",
   "organization.accessReview.more": "さらに表示（{total, number} 件中 {count, number} 件）",
   "organization.accessReview.no": "ブロック済み",
   "organization.accessReview.noGrants": "この対象に直接付与されたリソースのアクセス権はありません。",
   "organization.accessReview.noLinks": "選択した項目に有効な公開リンクはありません。",
   "organization.accessReview.noPeople": "現在、この対象を通じてアクセス権を得ているアクティブなメンバーはいません。",
-  "organization.accessReview.noResources": "選択した条件では、ログイン後に利用できるリソースへのアクセス権が見つかりませんでした。",
+  "organization.accessReview.noResources":
+    "選択した条件では、ログイン後に利用できるリソースへのアクセス権が見つかりませんでした。",
   "organization.accessReview.owner": "オーナー",
   "organization.accessReview.partInside": "親リソース：",
   "organization.accessReview.peopleCount": "アクティブなメンバー：{count, number} 人",
@@ -211,11 +225,14 @@ export default {
   "organization.accessReview.yes": "許可",
   "organization.account.created": "作成日：{date}",
   "organization.account.groupMembers": "グループ メンバーを表示できるユーザー",
-  "organization.account.groupMembersLead": "グループを見つけた人には名前、説明、人数が表示されます。メンバー一覧も表示できる人を選択してください。組織とグループの管理者は常に閲覧できます。",
+  "organization.account.groupMembersLead":
+    "グループを見つけた人には名前、説明、人数が表示されます。メンバー一覧も表示できる人を選択してください。組織とグループの管理者は常に閲覧できます。",
   "organization.account.heads": "組織の事業責任者",
-  "organization.account.headsLead": "承認テンプレートでこれらの人を署名者に指定できます。指定しても管理者権限は付与されません。",
+  "organization.account.headsLead":
+    "承認テンプレートでこれらの人を署名者に指定できます。指定しても管理者権限は付与されません。",
   "organization.account.joining": "参加できるユーザー",
-  "organization.account.joiningLead": "招待された人はいつでも参加できます。他にログイン時の参加を許可するユーザーを選択してください。",
+  "organization.account.joiningLead":
+    "招待された人はいつでも参加できます。他にログイン時の参加を許可するユーザーを選択してください。",
   "organization.account.lead": "組織の名前と参加できるユーザーです。",
   "organization.account.name": "組織名",
   "organization.account.nameLead": "アカウント メニューと招待状で組織の全員に表示されます。",
@@ -223,16 +240,22 @@ export default {
   "organization.account.removeHead": "{name} を事業責任者から外す",
   "organization.account.title": "アカウント設定",
   "organization.actions": "操作",
-  "organization.activation.batchLead": "アカウントをまだ有効化していない {count, number} 人のメンバーに、8 文字の使い捨て有効化コードと直接リンクを生成します。",
+  "organization.activation.batchLead":
+    "アカウントをまだ有効化していない {count, number} 人のメンバーに、8 文字の使い捨て有効化コードと直接リンクを生成します。",
   "organization.activation.batchTitle": "有効化コードを発行",
-  "organization.activation.copyMessageBody": "Open Workspace の「{organization}」のアカウント（{email}）が作成されました。\n\n次の使い捨てリンクでアカウントを有効にしてください（有効期限：{expires}）。\n{link}\n\nまたはログイン画面で「新しいアカウントを有効にする」を選択し、メールアドレスと有効化コードを入力してください：{code}",
-  "organization.activation.emailFailed": "有効化メールを {count, number} 通送信できませんでした。下の有効化情報を各メンバーに直接共有してください。",
-  "organization.activation.emailPartial": "有効化メールを {sent, number} 通送信しました。{failed, number} 人には送信できませんでした。下の一覧から各メンバーにコードまたはリンクを直接共有してください。",
+  "organization.activation.copyMessageBody":
+    "Open Workspace の「{organization}」のアカウント（{email}）が作成されました。\n\n次の使い捨てリンクでアカウントを有効にしてください（有効期限：{expires}）。\n{link}\n\nまたはログイン画面で「新しいアカウントを有効にする」を選択し、メールアドレスと有効化コードを入力してください：{code}",
+  "organization.activation.emailFailed":
+    "有効化メールを {count, number} 通送信できませんでした。下の有効化情報を各メンバーに直接共有してください。",
+  "organization.activation.emailPartial":
+    "有効化メールを {sent, number} 通送信しました。{failed, number} 人には送信できませんでした。下の一覧から各メンバーにコードまたはリンクを直接共有してください。",
   "organization.activation.emailSentCount": "{count, number} 人のメンバーに有効化メールを送信しました。",
   "organization.activation.emailSentOne": "{email} に有効化メールを送信しました。",
-  "organization.activation.emailUnconfigured": "送信メールが未設定です。コードまたはリンクを直接共有するか、メール送信を設定してください。",
+  "organization.activation.emailUnconfigured":
+    "送信メールが未設定です。コードまたはリンクを直接共有するか、メール送信を設定してください。",
   "organization.activation.empIdCheckedBadge": "社員番号が必要",
-  "organization.activation.existingHiddenHint": "コードは平文で保存されません。未使用のコードを取り消すか、下で新しいコードを生成してください。",
+  "organization.activation.existingHiddenHint":
+    "コードは平文で保存されません。未使用のコードを取り消すか、下で新しいコードを生成してください。",
   "organization.activation.existingPending": "未使用の有効化コード {count, number} 件",
   "organization.activation.expiresMeta": "{date} まで有効です。",
   "organization.activation.expiry.24h": "24 時間",
@@ -245,12 +268,15 @@ export default {
   "organization.activation.includeAlreadyIssued": "{count, number} 人のメンバーの未使用コードも再発行する",
   "organization.activation.mailNotReadyHint": "有効化メールを自動送信するには送信メールを設定してください。",
   "organization.activation.permanent": "継続利用を設定",
-  "organization.activation.permanentHint": "従業員のメールアドレスを入力し、本人にだけ有効化リンクを送信します。パスワードまたはパスキーを設定すると一時アクセスが終了し、テンプレートを削除してもアカウントは残ります。",
-  "organization.activation.memberLead": "メンバーがパスキーまたはパスワードを設定できるよう、8 文字の使い捨て有効化コードと直接リンクを生成します。",
+  "organization.activation.permanentHint":
+    "従業員のメールアドレスを入力し、本人にだけ有効化リンクを送信します。パスワードまたはパスキーを設定すると一時アクセスが終了し、テンプレートを削除してもアカウントは残ります。",
+  "organization.activation.memberLead":
+    "メンバーがパスキーまたはパスワードを設定できるよう、8 文字の使い捨て有効化コードと直接リンクを生成します。",
   "organization.activation.memberTitle": "{name} の有効化コード",
   "organization.activation.noEmployeeIdHint": "このメンバーの社員番号はまだ登録されていません。",
   "organization.activation.noneHaveEmployeeId": "選択したメンバーには社員番号が登録されていません。",
-  "organization.activation.partialEmployeeIdWarning": "選択した {total, number} 人のうち {missing, number} 人に社員番号がありません。社員番号が登録されているメンバーにのみ確認を求めます。",
+  "organization.activation.partialEmployeeIdWarning":
+    "選択した {total, number} 人のうち {missing, number} 人に社員番号がありません。社員番号が登録されているメンバーにのみ確認を求めます。",
   "organization.activation.pendingRecordMeta": "発行日：{created} · 有効期限：{expires}",
   "organization.admin.console.roles.name": "管理者ロール",
   "organization.admin.organization.accessReview.name": "アクセス権の確認",
@@ -267,183 +293,269 @@ export default {
   "organization.admin.organization.trustedDomains.name": "信頼できるドメイン",
   "organization.admin.organization.units.name": "部門",
   "organization.admin.organization.users.name": "ユーザー",
-  "organization.admin.privilege.admin.access.read.description": "組織の各メンバーが持つリソースへの実効アクセス権を説明し、権限の保持者を検索します。",
+  "organization.admin.privilege.admin.access.read.description":
+    "組織の各メンバーが持つリソースへの実効アクセス権を説明し、権限の保持者を検索します。",
   "organization.admin.privilege.admin.access.read.name": "アクセス権の説明",
   "organization.admin.privilege.admin.brand.manage.description": "組織名、ロゴ、ブランド設定を閲覧、更新します。",
   "organization.admin.privilege.admin.brand.manage.name": "ワークスペースのブランディング",
-  "organization.admin.privilege.admin.emergencystop.manage.description": "組織全体の緊急停止を確認、実行、解除します。停止中はワークスペースエージェントのすべての自発的な起動と AIOps の自動修復が一時停止します。",
+  "organization.admin.privilege.admin.emergencystop.manage.description":
+    "組織全体の緊急停止を確認、実行、解除します。停止中はワークスペースエージェントのすべての自発的な起動と AIOps の自動修復が一時停止します。",
   "organization.admin.privilege.admin.emergencystop.manage.name": "組織全体の緊急停止",
-  "organization.admin.privilege.admin.events.read.description": "組織のイベント、タスクキュー、バックグラウンドタスクを確認します。",
+  "organization.admin.privilege.admin.events.read.description":
+    "組織のイベント、タスクキュー、バックグラウンドタスクを確認します。",
   "organization.admin.privilege.admin.events.read.name": "イベント、キュー、タスクの確認",
-  "organization.admin.privilege.admin.export.manage.description": "組織のデータエクスポートを作成、監視、キャンセル、削除し、エクスポート設定を管理します。",
+  "organization.admin.privilege.admin.export.manage.description":
+    "組織のデータエクスポートを作成、監視、キャンセル、削除し、エクスポート設定を管理します。",
   "organization.admin.privilege.admin.export.manage.name": "組織データのエクスポート",
-  "organization.admin.privilege.admin.incidents.manage.description": "運用インシデントを確認、関連付け、診断、修復、解決し、AIOps の日次点検を実行します。",
+  "organization.admin.privilege.admin.incidents.manage.description":
+    "運用インシデントを確認、関連付け、診断、修復、解決し、AIOps の日次点検を実行します。",
   "organization.admin.privilege.admin.incidents.manage.name": "運用インシデントと日次点検",
-  "organization.admin.privilege.admin.indexing.manage.description": "検索とナレッジ用のインデックスを作成するワークスペースのモジュールと場所を指定します。",
+  "organization.admin.privilege.admin.indexing.manage.description":
+    "検索とナレッジ用のインデックスを作成するワークスペースのモジュールと場所を指定します。",
   "organization.admin.privilege.admin.indexing.manage.name": "検索とナレッジのインデックス作成",
-  "organization.admin.privilege.admin.interface.manage.description": "組織のレイアウト用インターフェースパックとデフォルトのカラーパレットを閲覧、更新します。",
+  "organization.admin.privilege.admin.interface.manage.description":
+    "組織のレイアウト用インターフェースパックとデフォルトのカラーパレットを閲覧、更新します。",
   "organization.admin.privilege.admin.interface.manage.name": "ワークスペースのインターフェースパック",
   "organization.admin.privilege.admin.monitoring.read.description": "デプロイの正常性と監視状況を閲覧します。",
   "organization.admin.privilege.admin.monitoring.read.name": "デプロイの正常性監視",
-  "organization.admin.privilege.admin.projects.manage.description": "プロジェクト設定とワークスペースのポリシーを管理します。",
+  "organization.admin.privilege.admin.projects.manage.description":
+    "プロジェクト設定とワークスペースのポリシーを管理します。",
   "organization.admin.privilege.admin.projects.manage.name": "プロジェクト設定",
-  "organization.admin.privilege.admin.reports.read.description": "組織全体または担当部署の導入状況、アクティビティ、傾向のレポートを閲覧します。",
+  "organization.admin.privilege.admin.reports.read.description":
+    "組織全体または担当部署の導入状況、アクティビティ、傾向のレポートを閲覧します。",
   "organization.admin.privilege.admin.reports.read.name": "管理レポートと分析",
-  "organization.admin.privilege.admin.retention.manage.description": "データ保持ルールを設定し、保持状況を確認し、法的保全を設定または解除します。",
+  "organization.admin.privilege.admin.retention.manage.description":
+    "データ保持ルールを設定し、保持状況を確認し、法的保全を設定または解除します。",
   "organization.admin.privilege.admin.retention.manage.name": "データ保持ルールと法的保全",
-  "organization.admin.privilege.admin.roles.manage.description": "権限一覧の表示、カスタム管理者ロールの作成と編集、自身の権限を超えない範囲での対象範囲付き管理者ロールの付与と取り消しを行います。",
+  "organization.admin.privilege.admin.roles.manage.description":
+    "権限一覧の表示、カスタム管理者ロールの作成と編集、自身の権限を超えない範囲での対象範囲付き管理者ロールの付与と取り消しを行います。",
   "organization.admin.privilege.admin.roles.manage.name": "管理者ロールと割り当て",
-  "organization.admin.privilege.admin.security.manage.description": "セキュリティ状況のシグナルを確認し、セキュリティアラートの評価、一覧表示、優先度判定を行います。",
+  "organization.admin.privilege.admin.security.manage.description":
+    "セキュリティ状況のシグナルを確認し、セキュリティアラートの評価、一覧表示、優先度判定を行います。",
   "organization.admin.privilege.admin.security.manage.name": "セキュリティアラートとセキュリティ状況",
-  "organization.admin.privilege.admin.settings.manage.description": "組織、部署、グループのポリシー設定とグループ例外の優先順位を閲覧、プレビュー、更新します。",
+  "organization.admin.privilege.admin.settings.manage.description":
+    "組織、部署、グループのポリシー設定とグループ例外の優先順位を閲覧、プレビュー、更新します。",
   "organization.admin.privilege.admin.settings.manage.name": "組織の設定とポリシーの例外",
-  "organization.admin.privilege.admin.setup.manage.description": "ワークスペースの設定手順を確認、延期、非表示、再表示します。",
+  "organization.admin.privilege.admin.setup.manage.description":
+    "ワークスペースの設定手順を確認、延期、非表示、再表示します。",
   "organization.admin.privilege.admin.setup.manage.name": "初期設定チェックリスト",
-  "organization.admin.privilege.admin.storage.manage.description": "組織、ユーザー、共有ドライブのストレージ使用量を確認し、上限を設定します。",
+  "organization.admin.privilege.admin.storage.manage.description":
+    "組織、ユーザー、共有ドライブのストレージ使用量を確認し、上限を設定します。",
   "organization.admin.privilege.admin.storage.manage.name": "ストレージの割り当てと使用量",
-  "organization.admin.privilege.admin.tasks.manage.description": "バックグラウンドタスクの一覧表示、キャンセル、再試行を行い、タスクキューを確認します。",
+  "organization.admin.privilege.admin.tasks.manage.description":
+    "バックグラウンドタスクの一覧表示、キャンセル、再試行を行い、タスクキューを確認します。",
   "organization.admin.privilege.admin.tasks.manage.name": "バックグラウンドタスクの制御",
-  "organization.admin.privilege.adminscopes.manage.description": "自身の権限と担当部署の範囲内で、部署の管理権限を委任または取り消します。",
+  "organization.admin.privilege.adminscopes.manage.description":
+    "自身の権限と担当部署の範囲内で、部署の管理権限を委任または取り消します。",
   "organization.admin.privilege.adminscopes.manage.name": "部署管理権限の再委任",
-  "organization.admin.privilege.approvals.analytics.read.description": "組織全体または担当する申請元部署の承認の集計統計を閲覧します。個別の申請へのアクセス権は付与されません。",
+  "organization.admin.privilege.approvals.analytics.read.description":
+    "組織全体または担当する申請元部署の承認の集計統計を閲覧します。個別の申請へのアクセス権は付与されません。",
   "organization.admin.privilege.approvals.analytics.read.name": "承認分析",
-  "organization.admin.privilege.approvals.categories.manage.description": "ドライブとテンプレートを使った承認の業務カテゴリを組織全体で管理します。",
+  "organization.admin.privilege.approvals.categories.manage.description":
+    "ドライブとテンプレートを使った承認の業務カテゴリを組織全体で管理します。",
   "organization.admin.privilege.approvals.categories.manage.name": "承認カテゴリ",
-  "organization.admin.privilege.approvals.templates.manage.description": "組織全体または対象部署で承認テンプレートを作成、編集、公開、アーカイブし、読み取り専用レポートの同期設定と保持ルールに基づく整理を行います。",
+  "organization.admin.privilege.approvals.templates.manage.description":
+    "組織全体または対象部署で承認テンプレートを作成、編集、公開、アーカイブし、読み取り専用レポートの同期設定と保持ルールに基づく整理を行います。",
   "organization.admin.privilege.approvals.templates.manage.name": "承認テンプレート",
-  "organization.admin.privilege.audit.read.description": "組織全体または担当部署のワークスペース監査ログとアプリ横断のアクセス権確認結果を閲覧、エクスポートします。",
+  "organization.admin.privilege.audit.read.description":
+    "組織全体または担当部署のワークスペース監査ログとアプリ横断のアクセス権確認結果を閲覧、エクスポートします。",
   "organization.admin.privilege.audit.read.name": "監査ログ",
-  "organization.admin.privilege.authorization.decisionRights.manage.description": "組織内でプロジェクトを作成できるユーザーを指定します。",
+  "organization.admin.privilege.authorization.decisionRights.manage.description":
+    "組織内でプロジェクトを作成できるユーザーを指定します。",
   "organization.admin.privilege.authorization.decisionRights.manage.name": "プロジェクト作成ポリシー",
-  "organization.admin.privilege.authorization.grants.read.description": "セキュリティとコンプライアンスの確認用に、ワークスペースのリソースに付与されたアクセス権を一覧表示します。",
+  "organization.admin.privilege.authorization.grants.read.description":
+    "セキュリティとコンプライアンスの確認用に、ワークスペースのリソースに付与されたアクセス権を一覧表示します。",
   "organization.admin.privilege.authorization.grants.read.name": "アクセス権付与の監査",
-  "organization.admin.privilege.authorization.review.read.description": "メンバー、グループ、組織ロール、部署、管理者ロール別にアプリ横断のアクセス権確認結果を閲覧、エクスポートします。",
+  "organization.admin.privilege.authorization.review.read.description":
+    "メンバー、グループ、組織ロール、部署、管理者ロール別にアプリ横断のアクセス権確認結果を閲覧、エクスポートします。",
   "organization.admin.privilege.authorization.review.read.name": "アプリ横断のアクセス権確認",
-  "organization.admin.privilege.automation.connections.manage.description": "組織の自動化接続、コネクタ、データ接続、個人接続のポリシー、公開済みデータノードと権限を管理します。",
+  "organization.admin.privilege.automation.connections.manage.description":
+    "組織の自動化接続、コネクタ、データ接続、個人接続のポリシー、公開済みデータノードと権限を管理します。",
   "organization.admin.privilege.automation.connections.manage.name": "接続、コネクタ、データノード",
-  "organization.admin.privilege.automation.flows.manage.description": "組織のフローの監視と一時停止、実行履歴の整理、受信 Webhook トリガーの管理、データ同期テンプレートの作成、管理者によるフロー承認の判断を行います。",
+  "organization.admin.privilege.automation.flows.manage.description":
+    "組織のフローの監視と一時停止、実行履歴の整理、受信 Webhook トリガーの管理、データ同期テンプレートの作成、管理者によるフロー承認の判断を行います。",
   "organization.admin.privilege.automation.flows.manage.name": "フロー、受信 Webhook、承認の管理",
-  "organization.admin.privilege.calendar.providers.manage.description": "外部カレンダーのプロバイダ（Google Calendar、Microsoft 365、CalDAV）を設定し、メンバーによるワークスペースの予定の外部カレンダーへの書き戻しを制御します。",
+  "organization.admin.privilege.calendar.providers.manage.description":
+    "外部カレンダーのプロバイダ（Google Calendar、Microsoft 365、CalDAV）を設定し、メンバーによるワークスペースの予定の外部カレンダーへの書き戻しを制御します。",
   "organization.admin.privilege.calendar.providers.manage.name": "カレンダーのプロバイダと共存設定",
-  "organization.admin.privilege.calendar.resources.manage.description": "建物、会議室、リソース、組織の営業日カレンダーを作成、編集、削除します。",
+  "organization.admin.privilege.calendar.resources.manage.description":
+    "建物、会議室、リソース、組織の営業日カレンダーを作成、編集、削除します。",
   "organization.admin.privilege.calendar.resources.manage.name": "カレンダーのリソースと営業日カレンダー",
-  "organization.admin.privilege.chat.policy.manage.description": "組織全体または部署別にチャットのポリシー設定（履歴の既定値、メッセージの有効期限、外部とのやり取り、ファイル共有、サードパーティ製アプリ）を閲覧、更新します。",
+  "organization.admin.privilege.chat.policy.manage.description":
+    "組織全体または部署別にチャットのポリシー設定（履歴の既定値、メッセージの有効期限、外部とのやり取り、ファイル共有、サードパーティ製アプリ）を閲覧、更新します。",
   "organization.admin.privilege.chat.policy.manage.name": "チャットのポリシーと設定",
-  "organization.admin.privilege.chat.spaces.manage.description": "組織のチャットスペースを一覧表示、変更、削除し、スペース管理者、お知らせの投稿者、部署スペースへのリンク、転送の監督、保持期間に基づく整理を管理します。",
+  "organization.admin.privilege.chat.spaces.manage.description":
+    "組織のチャットスペースを一覧表示、変更、削除し、スペース管理者、お知らせの投稿者、部署スペースへのリンク、転送の監督、保持期間に基づく整理を管理します。",
   "organization.admin.privilege.chat.spaces.manage.name": "チャットスペースと監督",
-  "organization.admin.privilege.contacts.external.manage.description": "組織全体で共有するディレクトリの外部連絡先を作成、編集、削除します。",
+  "organization.admin.privilege.contacts.external.manage.description":
+    "組織全体で共有するディレクトリの外部連絡先を作成、編集、削除します。",
   "organization.admin.privilege.contacts.external.manage.name": "共有の外部連絡先",
-  "organization.admin.privilege.copilot.agents.manage.description": "組織のワークスペース エージェントを確認し、エージェントの設定を完了し、プロンプトインジェクションの検出結果を確認して Copilot の設定を管理します。",
+  "organization.admin.privilege.copilot.agents.manage.description":
+    "組織のワークスペース エージェントを確認し、エージェントの設定を完了し、プロンプトインジェクションの検出結果を確認して Copilot の設定を管理します。",
   "organization.admin.privilege.copilot.agents.manage.name": "ワークスペース エージェントの管理",
-  "organization.admin.privilege.copilot.skills.manage.description": "組織全体のエージェントスキルを公開または非公開にします。",
+  "organization.admin.privilege.copilot.skills.manage.description":
+    "組織全体のエージェントスキルを公開または非公開にします。",
   "organization.admin.privilege.copilot.skills.manage.name": "組織のスキルカタログ",
-  "organization.admin.privilege.departments.connections.description": "担当部署のデータ接続を作成、更新、テスト、削除し、データノードの公開、更新、削除、アクセス権の付与を行います。",
+  "organization.admin.privilege.departments.connections.description":
+    "担当部署のデータ接続を作成、更新、テスト、削除し、データノードの公開、更新、削除、アクセス権の付与を行います。",
   "organization.admin.privilege.departments.connections.name": "部署のデータ接続",
-  "organization.admin.privilege.departments.manage.description": "部署を作成、名称変更、移動、アーカイブ、インポートし、部署とチャットスペースの関連付けを管理します。",
+  "organization.admin.privilege.departments.manage.description":
+    "部署を作成、名称変更、移動、アーカイブ、インポートし、部署とチャットスペースの関連付けを管理します。",
   "organization.admin.privilege.departments.manage.name": "部署ツリーの管理",
-  "organization.admin.privilege.departments.membership.description": "権限の範囲内でメンバーの主所属部門と兼務部門を割り当て、更新します。",
+  "organization.admin.privilege.departments.membership.description":
+    "権限の範囲内でメンバーの主所属部門と兼務部門を割り当て、更新します。",
   "organization.admin.privilege.departments.membership.name": "部署へのメンバー割り当て",
-  "organization.admin.privilege.departments.nodeGrants.description": "自身の権限の範囲内で、公開済みデータノードへのアクセス権を担当部署のメンバーに再付与します。",
+  "organization.admin.privilege.departments.nodeGrants.description":
+    "自身の権限の範囲内で、公開済みデータノードへのアクセス権を担当部署のメンバーに再付与します。",
   "organization.admin.privilege.departments.nodeGrants.name": "部署のデータノードの権限付与",
-  "organization.admin.privilege.drive.drives.manage.description": "共有ドライブとそのメンバーシップ、ロール、アクセス設定を一覧表示して管理します。",
+  "organization.admin.privilege.drive.drives.manage.description":
+    "共有ドライブとそのメンバーシップ、ロール、アクセス設定を一覧表示して管理します。",
   "organization.admin.privilege.drive.drives.manage.name": "共有ドライブの管理",
-  "organization.admin.privilege.drive.labels.manage.description": "ドライブの分類ラベルと機密度ラベルの定義を作成、編集、アーカイブします。",
+  "organization.admin.privilege.drive.labels.manage.description":
+    "ドライブの分類ラベルと機密度ラベルの定義を作成、編集、アーカイブします。",
   "organization.admin.privilege.drive.labels.manage.name": "ドライブの分類ラベル",
-  "organization.admin.privilege.drive.sharing.manage.description": "組織のファイルを検索し、ドライブの共有ポリシー、ファイル承認ポリシー、アクセス権の付与を管理します。ファイルの所有権を移管し、初期ファイルを用意します。",
+  "organization.admin.privilege.drive.sharing.manage.description":
+    "組織のファイルを検索し、ドライブの共有ポリシー、ファイル承認ポリシー、アクセス権の付与を管理します。ファイルの所有権を移管し、初期ファイルを用意します。",
   "organization.admin.privilege.drive.sharing.manage.name": "ドライブの共有、承認、ファイルガバナンス",
-  "organization.admin.privilege.exchange.collaboration.read.description": "ドキュメント共同編集サービスの健全性と稼働状況を確認します。",
+  "organization.admin.privilege.exchange.collaboration.read.description":
+    "ドキュメント共同編集サービスの健全性と稼働状況を確認します。",
   "organization.admin.privilege.exchange.collaboration.read.name": "共同編集の稼働状況",
-  "organization.admin.privilege.exchange.license.manage.description": "デプロイの Univer Pro 共同編集ライセンスを確認、設定します。",
+  "organization.admin.privilege.exchange.license.manage.description":
+    "デプロイの Univer Pro 共同編集ライセンスを確認、設定します。",
   "organization.admin.privilege.exchange.license.manage.name": "デプロイの Office ライセンス",
-  "organization.admin.privilege.forms.policy.manage.description": "組織、部署、グループ別にフォームの公開、匿名回答、外部からのアップロード、アップロードサイズの上限、回答保持などの管理ポリシーを設定します。",
+  "organization.admin.privilege.forms.policy.manage.description":
+    "組織、部署、グループ別にフォームの公開、匿名回答、外部からのアップロード、アップロードサイズの上限、回答保持などの管理ポリシーを設定します。",
   "organization.admin.privilege.forms.policy.manage.name": "フォームのガバナンスとポリシー",
-  "organization.admin.privilege.groups.department.description": "部署グループの設定とメンバーシップのうち、IT 部門がロックしていないものを管理します。",
+  "organization.admin.privilege.groups.department.description":
+    "部署グループの設定とメンバーシップのうち、IT 部門がロックしていないものを管理します。",
   "organization.admin.privilege.groups.department.name": "部署グループの管理",
-  "organization.admin.privilege.identity.activations.manage.description": "従業員の一括登録用に、メンバーのアカウントの使い捨て有効化コードとリンクを発行、一覧表示、取り消しします。",
+  "organization.admin.privilege.identity.activations.manage.description":
+    "従業員の一括登録用に、メンバーのアカウントの使い捨て有効化コードとリンクを発行、一覧表示、取り消しします。",
   "organization.admin.privilege.identity.activations.manage.name": "アカウントの有効化コード",
-  "organization.admin.privilege.identity.apps.manage.description": "登録済みアプリ、OAuth クライアントのポリシー、ユーザーの権限付与、チャットプラットフォームのインストール、対象、スケジュール、ID 設定を管理します。",
+  "organization.admin.privilege.identity.apps.manage.description":
+    "登録済みアプリ、OAuth クライアントのポリシー、ユーザーの権限付与、チャットプラットフォームのインストール、対象、スケジュール、ID 設定を管理します。",
   "organization.admin.privilege.identity.apps.manage.name": "アプリ、権限付与、チャットプラットフォーム",
-  "organization.admin.privilege.identity.scim.manage.description": "SCIM 2.0 のディレクトリプロビジョニング用 Bearer トークンの作成、一覧表示、取り消しを行い、SCIM 部署ツリーの所有権を管理します。",
+  "organization.admin.privilege.identity.scim.manage.description":
+    "SCIM 2.0 のディレクトリプロビジョニング用 Bearer トークンの作成、一覧表示、取り消しを行い、SCIM 部署ツリーの所有権を管理します。",
   "organization.admin.privilege.identity.scim.manage.name": "SCIM プロビジョニングトークン",
-  "organization.admin.privilege.identity.serviceaccounts.manage.description": "組織のサービス アカウントと認証情報の作成、更新、ローテーション、取り消し、監査を行います。",
+  "organization.admin.privilege.identity.serviceaccounts.manage.description":
+    "組織のサービス アカウントと認証情報の作成、更新、ローテーション、取り消し、監査を行います。",
   "organization.admin.privilege.identity.serviceaccounts.manage.name": "サービス アカウント",
-  "organization.admin.privilege.identity.sessions.manage.description": "組織全体のメンバー、または担当部署の管理者以外のメンバーの有効なセッションを一覧表示し、終了します。",
+  "organization.admin.privilege.identity.sessions.manage.description":
+    "組織全体のメンバー、または担当部署の管理者以外のメンバーの有効なセッションを一覧表示し、終了します。",
   "organization.admin.privilege.identity.sessions.manage.name": "ユーザーセッションの制御",
-  "organization.admin.privilege.identity.sharedagents.manage.description": "担当部門で共有エージェントとその管理担当者を作成、管理します。認証情報にはアクセスできません。",
+  "organization.admin.privilege.identity.sharedagents.manage.description":
+    "担当部門で共有エージェントとその管理担当者を作成、管理します。認証情報にはアクセスできません。",
   "organization.admin.privilege.identity.sharedagents.manage.name": "共有エージェント",
-  "organization.admin.privilege.identity.sso.manage.description": "組織の SSO ID プロバイダと IdP サービスアプリを作成、編集、削除し、関連する認証情報をローテーションします。",
+  "organization.admin.privilege.identity.sso.manage.description":
+    "組織の SSO ID プロバイダと IdP サービスアプリを作成、編集、削除し、関連する認証情報をローテーションします。",
   "organization.admin.privilege.identity.sso.manage.name": "SSO プロバイダと SAML/OIDC アプリ",
-  "organization.admin.privilege.identity.transport.read.description": "組織の暗号化接続（HTTPS/TLS）の状況と信頼済みプロキシ設定を確認します。",
+  "organization.admin.privilege.identity.transport.read.description":
+    "組織の暗号化接続（HTTPS/TLS）の状況と信頼済みプロキシ設定を確認します。",
   "organization.admin.privilege.identity.transport.read.name": "通信のセキュリティ状況",
-  "organization.admin.privilege.knowledge.ontology.manage.description": "組織のオントロジーグラフを閲覧し、知識オントロジーのマッピングを設定します。知識の競合を確認、解決し、個人に関する知識の消去、エンティティ抽出のプレビュー、OCR 接続テストを行います。",
+  "organization.admin.privilege.knowledge.ontology.manage.description":
+    "組織のオントロジーグラフを閲覧し、知識オントロジーのマッピングを設定します。知識の競合を確認、解決し、個人に関する知識の消去、エンティティ抽出のプレビュー、OCR 接続テストを行います。",
   "organization.admin.privilege.knowledge.ontology.manage.name": "知識オントロジー、競合、OCR",
-  "organization.admin.privilege.localization.packs.manage.description": "言語パックを検証、公開、ロールバックし、組織の翻訳用語集を管理します。",
+  "organization.admin.privilege.localization.packs.manage.description":
+    "言語パックを検証、公開、ロールバックし、組織の翻訳用語集を管理します。",
   "organization.admin.privilege.localization.packs.manage.name": "言語パックと用語集",
-  "organization.admin.privilege.mail.import.manage.description": "組織のメールインポートジョブと外部同期元の作成、監視、再試行、停止、キャンセルを行います。",
+  "organization.admin.privilege.mail.import.manage.description":
+    "組織のメールインポートジョブと外部同期元の作成、監視、再試行、停止、キャンセルを行います。",
   "organization.admin.privilege.mail.import.manage.name": "メール移行とインポート",
-  "organization.admin.privilege.mail.mailboxes.manage.description": "メールボックスを作成し、エイリアス、共有メールボックス、アカウントの関連付け、保持設定を管理し、接続済みアカウントを切断します。",
+  "organization.admin.privilege.mail.mailboxes.manage.description":
+    "メールボックスを作成し、エイリアス、共有メールボックス、アカウントの関連付け、保持設定を管理し、接続済みアカウントを切断します。",
   "organization.admin.privilege.mail.mailboxes.manage.name": "メールボックス、エイリアス、共有メールボックス",
-  "organization.admin.privilege.mail.policy.manage.description": "メールゲートウェイ、組織のメールルール、到達性チェック、アクセス・セキュリティ・外部メールのポリシー、配信検索、受信メール設定を管理します。",
+  "organization.admin.privilege.mail.policy.manage.description":
+    "メールゲートウェイ、組織のメールルール、到達性チェック、アクセス・セキュリティ・外部メールのポリシー、配信検索、受信メール設定を管理します。",
   "organization.admin.privilege.mail.policy.manage.name": "メールポリシー、ルーティング、到達性",
-  "organization.admin.privilege.models.assets.manage.description": "組織が所有する学習済みの専用モデルとアダプターを登録し、ライセンスの検証、昇格、エクスポート、廃止を行います。",
+  "organization.admin.privilege.models.assets.manage.description":
+    "組織が所有する学習済みの専用モデルとアダプターを登録し、ライセンスの検証、昇格、エクスポート、廃止を行います。",
   "organization.admin.privilege.models.assets.manage.name": "学習済み専用モデル資産",
-  "organization.admin.privilege.models.budget.manage.description": "モデルの役割、既定のモデルの割り当て、用途別ルーティング、モデルの使用量レポート、AI 予算ポリシーを設定します。",
+  "organization.admin.privilege.models.budget.manage.description":
+    "モデルの役割、既定のモデルの割り当て、用途別ルーティング、モデルの使用量レポート、AI 予算ポリシーを設定します。",
   "organization.admin.privilege.models.budget.manage.name": "AI モデルのポリシーと予算",
-  "organization.admin.privilege.models.connections.manage.description": "AI モデルプロバイダーへの接続とモデルの登録項目を作成、更新、テスト、削除します。",
+  "organization.admin.privilege.models.connections.manage.description":
+    "AI モデルプロバイダーへの接続とモデルの登録項目を作成、更新、テスト、削除します。",
   "organization.admin.privilege.models.connections.manage.name": "AI モデルの接続",
-  "organization.admin.privilege.models.disclosure.manage.description": "地域の法令に従って組織の AI 生成コンテンツの表示ポリシーとスタイルを設定し、出所のメタデータと表示の監査ログを確認します。",
+  "organization.admin.privilege.models.disclosure.manage.description":
+    "地域の法令に従って組織の AI 生成コンテンツの表示ポリシーとスタイルを設定し、出所のメタデータと表示の監査ログを確認します。",
   "organization.admin.privilege.models.disclosure.manage.name": "AI コンテンツの表示と出所",
   "organization.admin.privilege.models.features.manage.description": "組織の AI 機能を有効化、無効化、確認します。",
   "organization.admin.privilege.models.features.manage.name": "AI 機能の管理",
-  "organization.admin.privilege.models.learning.manage.description": "学習データの収集ポリシーを設定し、データセットのリリースを整理・承認して学習パッケージをエクスポートします。AI 出力へのフィードバック依頼と評価候補を管理し、フィードバックの集計指標を確認し、モデルの評価と段階的な展開を行います。",
+  "organization.admin.privilege.models.learning.manage.description":
+    "学習データの収集ポリシーを設定し、データセットのリリースを整理・承認して学習パッケージをエクスポートします。AI 出力へのフィードバック依頼と評価候補を管理し、フィードバックの集計指標を確認し、モデルの評価と段階的な展開を行います。",
   "organization.admin.privilege.models.learning.manage.name": "学習データ、評価、AI へのフィードバック、モデルの展開",
-  "organization.admin.privilege.models.process.manage.description": "業務プロセスを検出・登録し、プロセスの SLO を設定し、プロセスマップを表示します。OCEL 2.0、XES、BPMN 2.0 のデータをインポート・エクスポートし、AI タスクカードと専用モデルの上書き設定を管理します。",
+  "organization.admin.privilege.models.process.manage.description":
+    "業務プロセスを検出・登録し、プロセスの SLO を設定し、プロセスマップを表示します。OCEL 2.0、XES、BPMN 2.0 のデータをインポート・エクスポートし、AI タスクカードと専用モデルの上書き設定を管理します。",
   "organization.admin.privilege.models.process.manage.name": "プロセスカタログ、SLO、AI タスクカード",
-  "organization.admin.privilege.models.release.promote.description": "AI 設定のリリースを提案し、隔離したサンドボックスで再生し、安全基準に従って部署別展開や A/B 展開を管理します。組織全体への展開や変更のロールバックも行います。",
+  "organization.admin.privilege.models.release.promote.description":
+    "AI 設定のリリースを提案し、隔離したサンドボックスで再生し、安全基準に従って部署別展開や A/B 展開を管理します。組織全体への展開や変更のロールバックも行います。",
   "organization.admin.privilege.models.release.promote.name": "AI 設定のリリースと展開",
-  "organization.admin.privilege.models.trace.read.description": "オントロジーに基づいて機密情報が自動で除かれたモデル呼び出しトレースを読み、プロセスの診断と専門タスクの評価に使います。アクセスは監査され、個人別の検索はできません。",
+  "organization.admin.privilege.models.trace.read.description":
+    "オントロジーに基づいて機密情報が自動で除かれたモデル呼び出しトレースを読み、プロセスの診断と専門タスクの評価に使います。アクセスは監査され、個人別の検索はできません。",
   "organization.admin.privilege.models.trace.read.name": "機密情報を除いた AI 呼び出しトレースの確認",
-  "organization.admin.privilege.notifications.attention.admin.description": "P0 通知の 1 日の上限、エスカレーションの頻度、注意に関する集計指標、P0 上限調整の通知を管理します。",
+  "organization.admin.privilege.notifications.attention.admin.description":
+    "P0 通知の 1 日の上限、エスカレーションの頻度、注意に関する集計指標、P0 上限調整の通知を管理します。",
   "organization.admin.privilege.notifications.attention.admin.name": "通知の頻度と調整",
-  "organization.admin.privilege.notifications.gateway.read.description": "デプロイのモバイルプッシュ通知ゲートウェイへの接続を確認します。",
+  "organization.admin.privilege.notifications.gateway.read.description":
+    "デプロイのモバイルプッシュ通知ゲートウェイへの接続を確認します。",
   "organization.admin.privilege.notifications.gateway.read.name": "プッシュ通知ゲートウェイの診断",
-  "organization.admin.privilege.office.library.manage.description": "割り当てられた部署または組織全体のテンプレートの種類とテンプレートを管理します。",
+  "organization.admin.privilege.office.library.manage.description":
+    "割り当てられた部署または組織全体のテンプレートの種類とテンプレートを管理します。",
   "organization.admin.privilege.office.library.manage.name": "テンプレート ライブラリ",
-  "organization.admin.privilege.office.templates.manage.description": "組織の Office テンプレートを公開、編集、削除し、Office の既定のブランド設定を行います。",
+  "organization.admin.privilege.office.templates.manage.description":
+    "組織の Office テンプレートを公開、編集、削除し、Office の既定のブランド設定を行います。",
   "organization.admin.privilege.office.templates.manage.name": "Office テンプレートとブランディング",
-  "organization.admin.privilege.office.worktrees.manage.description": "古くなった作業ツリーを検出し、組織の作業ツリーのストレージ総使用量を確認します。",
+  "organization.admin.privilege.office.worktrees.manage.description":
+    "古くなった作業ツリーを検出し、組織の作業ツリーのストレージ総使用量を確認します。",
   "organization.admin.privilege.office.worktrees.manage.name": "Office 作業ツリーの操作",
-  "organization.admin.privilege.organization.directory.manage.description": "組織の設定、ワークスペースのスターターパック、シート数の上限、確認済みドメイン、ディレクトリのカスタム属性と設定を管理します。",
+  "organization.admin.privilege.organization.directory.manage.description":
+    "組織の設定、ワークスペースのスターターパック、シート数の上限、確認済みドメイン、ディレクトリのカスタム属性と設定を管理します。",
   "organization.admin.privilege.organization.directory.manage.name": "組織のプロフィール、ドメイン、ディレクトリ",
-  "organization.admin.privilege.organization.groups.manage.description": "組織のすべての標準グループ、動的グループ、グループメンバー、共有の対象ユーザーのプリセットを作成、編集、削除、プレビュー、管理します。",
+  "organization.admin.privilege.organization.groups.manage.description":
+    "組織のすべての標準グループ、動的グループ、グループメンバー、共有の対象ユーザーのプリセットを作成、編集、削除、プレビュー、管理します。",
   "organization.admin.privilege.organization.groups.manage.name": "組織のグループと対象ユーザー",
-  "organization.admin.privilege.organization.privacy.manage.description": "人員ダッシュボードやレポートの最小グループ人数など、組織全体のプライバシー管理項目を表示、設定します。",
+  "organization.admin.privilege.organization.privacy.manage.description":
+    "人員ダッシュボードやレポートの最小グループ人数など、組織全体のプライバシー管理項目を表示、設定します。",
   "organization.admin.privilege.organization.privacy.manage.name": "組織のプライバシーしきい値",
-  "organization.admin.privilege.organization.roles.manage.description": "職務ロール、承認限度額、部署のロール保持者、CSV インポート、職務分離の競合ルールを作成、管理します。",
+  "organization.admin.privilege.organization.roles.manage.description":
+    "職務ロール、承認限度額、部署のロール保持者、CSV インポート、職務分離の競合ルールを作成、管理します。",
   "organization.admin.privilege.organization.roles.manage.name": "組織の職務ロールと職務分離（SoD）",
-  "organization.admin.privilege.organization.trusteddomains.manage.description": "組織の外部連携に使う信頼できるパートナードメインを一覧表示、追加、削除します。",
+  "organization.admin.privilege.organization.trusteddomains.manage.description":
+    "組織の外部連携に使う信頼できるパートナードメインを一覧表示、追加、削除します。",
   "organization.admin.privilege.organization.trusteddomains.manage.name": "信頼できるパートナードメイン",
-  "organization.admin.privilege.outbound.mail.manage.description": "送信トランザクションメールの送信者設定を確認し、診断用のテストメールを送信します。",
+  "organization.admin.privilege.outbound.mail.manage.description":
+    "送信トランザクションメールの送信者設定を確認し、診断用のテストメールを送信します。",
   "organization.admin.privilege.outbound.mail.manage.name": "送信メールの送信者",
-  "organization.admin.privilege.people.manage.description": "組織全体または担当部署でメンバーのプロフィールを更新し、ロール、利用停止、削除、退職、再雇用、データ消去を管理します。CSV からのメンバーのインポートと招待の管理も行います。",
+  "organization.admin.privilege.people.manage.description":
+    "組織全体または担当部署でメンバーのプロフィールを更新し、ロール、利用停止、削除、退職、再雇用、データ消去を管理します。CSV からのメンバーのインポートと招待の管理も行います。",
   "organization.admin.privilege.people.manage.name": "ユーザーとメンバーの管理",
-  "organization.admin.privilege.projects.policies.draft.description": "選択した部署向けに自身のポリシーの下書きを作成します。公開や他の人の非公開の下書きの閲覧はできません。",
+  "organization.admin.privilege.projects.policies.draft.description":
+    "選択した部署向けに自身のポリシーの下書きを作成します。公開や他の人の非公開の下書きの閲覧はできません。",
   "organization.admin.privilege.projects.policies.draft.name": "部署ポリシーの下書き",
-  "organization.admin.privilege.region.operations.read.description": "デプロイ全体のリージョン別ストレージと転送の稼働状況を閲覧します。",
+  "organization.admin.privilege.region.operations.read.description":
+    "デプロイ全体のリージョン別ストレージと転送の稼働状況を閲覧します。",
   "organization.admin.privilege.region.operations.read.name": "リージョンのデプロイ診断",
-  "organization.admin.privilege.region.residency.manage.description": "データリージョン、部署ごとのデータ所在地の例外、組織のリージョン移行を設定します。",
+  "organization.admin.privilege.region.residency.manage.description":
+    "データリージョン、部署ごとのデータ所在地の例外、組織のリージョン移行を設定します。",
   "organization.admin.privilege.region.residency.manage.name": "データリージョンと移行",
-  "organization.admin.privilege.reports.read.description": "担当部署のメンバーに限定して、監査ログと導入状況、アクティビティのレポートを閲覧します。",
+  "organization.admin.privilege.reports.read.description":
+    "担当部署のメンバーに限定して、監査ログと導入状況、アクティビティのレポートを閲覧します。",
   "organization.admin.privilege.reports.read.name": "部署の監査とレポート",
-  "organization.admin.privilege.rtc.deployment.manage.description": "デプロイの RTC リレーと TURN サーバーを確認、設定します。",
+  "organization.admin.privilege.rtc.deployment.manage.description":
+    "デプロイの RTC リレーと TURN サーバーを確認、設定します。",
   "organization.admin.privilege.rtc.deployment.manage.name": "RTC と TURN のデプロイ",
-  "organization.admin.privilege.settings.department.description": "担当部署のロックされていない部署単位の設定を閲覧、プレビュー、変更します。",
+  "organization.admin.privilege.settings.department.description":
+    "担当部署のロックされていない部署単位の設定を閲覧、プレビュー、変更します。",
   "organization.admin.privilege.settings.department.name": "ロックされていない部署設定",
-  "organization.admin.privilege.sites.home.manage.description": "会社のホームを指定し、閲覧者、ナビゲーション、公開担当者、サイトの設定を行います。",
+  "organization.admin.privilege.sites.home.manage.description":
+    "会社のホームを指定し、閲覧者、ナビゲーション、公開担当者、サイトの設定を行います。",
   "organization.admin.privilege.sites.home.manage.name": "会社のホームとサイトの管理",
-  "organization.admin.privilege.workspace.deployment.manage.description": "クラスターノード、参加トークン、デプロイの公開 HTTPS 登録を管理します。",
+  "organization.admin.privilege.workspace.deployment.manage.description":
+    "クラスターノード、参加トークン、デプロイの公開 HTTPS 登録を管理します。",
   "organization.admin.privilege.workspace.deployment.manage.name": "デプロイとクラスター",
-  "organization.admin.privilege.workspace.services.manage.description": "組織のワークスペースでオプションのモジュールをオンまたはオフにします。",
+  "organization.admin.privilege.workspace.services.manage.description":
+    "組織のワークスペースでオプションのモジュールをオンまたはオフにします。",
   "organization.admin.privilege.workspace.services.manage.name": "ワークスペースのサービス",
   "organization.admin.privilegeModule.admin": "管理コンソール",
   "organization.admin.privilegeModule.approvals": "承認",
@@ -469,33 +581,44 @@ export default {
   "organization.admin.privilegeModule.region": "リージョン",
   "organization.admin.privilegeModule.sites": "サイト",
   "organization.admin.privilegeModule.workspace": "ワークスペース",
-  "organization.admin.role.audit_reader.description": "監査ログ、傾向、アプリの利用状況レポート、アクティビティレポート、ワークスペースのイベントを閲覧、エクスポートできます。設定は変更できません。",
+  "organization.admin.role.audit_reader.description":
+    "監査ログ、傾向、アプリの利用状況レポート、アクティビティレポート、ワークスペースのイベントを閲覧、エクスポートできます。設定は変更できません。",
   "organization.admin.role.audit_reader.name": "監査閲覧者",
-  "organization.admin.role.department_admin.description": "部署の管理を委任され、BP51 の部署単位で付与できる 9 つの権限と部署内の意思決定権を持ちます。",
+  "organization.admin.role.department_admin.description":
+    "部署の管理を委任され、BP51 の部署単位で付与できる 9 つの権限と部署内の意思決定権を持ちます。",
   "organization.admin.role.department_admin.name": "部門管理者",
-  "organization.admin.role.groups.description": "組織のグループ、メンバーシップ、既定の共有対象を作成、編集、削除、管理します。",
+  "organization.admin.role.groups.description":
+    "組織のグループ、メンバーシップ、既定の共有対象を作成、編集、削除、管理します。",
   "organization.admin.role.groups.name": "グループ管理",
-  "organization.admin.role.help_desk.description": "メンバーの有効なセッションの管理、ログインの復旧、プロフィールの管理を支援します。",
+  "organization.admin.role.help_desk.description":
+    "メンバーの有効なセッションの管理、ログインの復旧、プロフィールの管理を支援します。",
   "organization.admin.role.help_desk.name": "ヘルプデスク",
-  "organization.admin.role.security.description": "セキュリティ状況、アラート、SSO、SCIM、信頼できるドメイン、データ保持、法的保全、アプリ、サービスアカウント、データのエクスポート、管理者ロール、監査ログを管理します。",
+  "organization.admin.role.security.description":
+    "セキュリティ状況、アラート、SSO、SCIM、信頼できるドメイン、データ保持、法的保全、アプリ、サービスアカウント、データのエクスポート、管理者ロール、監査ログを管理します。",
   "organization.admin.role.security.name": "セキュリティ管理",
-  "organization.admin.role.services.description": "ドライブ、Office、チャット、メール、カレンダー、連絡先、サイト、自動化、Copilot、モデル、ナレッジベース、ローカライズ、リージョンなど、ワークスペースのアプリとサービスを設定します。",
+  "organization.admin.role.services.description":
+    "ドライブ、Office、チャット、メール、カレンダー、連絡先、サイト、自動化、Copilot、モデル、ナレッジベース、ローカライズ、リージョンなど、ワークスペースのアプリとサービスを設定します。",
   "organization.admin.role.services.name": "サービス管理",
-  "organization.admin.role.super_admin.description": "組織のすべてのモジュール、設定、ロール、データに対する全管理権限を持ちます。",
+  "organization.admin.role.super_admin.description":
+    "組織のすべてのモジュール、設定、ロール、データに対する全管理権限を持ちます。",
   "organization.admin.role.super_admin.name": "特権管理者",
-  "organization.admin.role.user_management.description": "組織のメンバー、招待、プロフィール、部署、組織ロール、ディレクトリ設定を管理します。",
+  "organization.admin.role.user_management.description":
+    "組織のメンバー、招待、プロフィール、部署、組織ロール、ディレクトリ設定を管理します。",
   "organization.admin.role.user_management.name": "ユーザー管理",
   "organization.adminroles.allPrivileges": "すべての権限",
   "organization.adminroles.assignments.assign": "管理者ロールを割り当て",
-  "organization.adminroles.assignments.lead": "組み込みまたはカスタムの管理者ロールを組織全体または特定の部門を対象にユーザーやグループに割り当てます。",
+  "organization.adminroles.assignments.lead":
+    "組み込みまたはカスタムの管理者ロールを組織全体または特定の部門を対象にユーザーやグループに割り当てます。",
   "organization.adminroles.assignments.none": "範囲を指定した管理者ロールの割り当てはまだありません。",
-  "organization.adminroles.assignments.revokeLead": "この割り当てのみを削除します。他の権限は引き続き有効です。変更は監査ログに記録されます。",
+  "organization.adminroles.assignments.revokeLead":
+    "この割り当てのみを削除します。他の権限は引き続き有効です。変更は監査ログに記録されます。",
   "organization.adminroles.assignments.revokeTitle": "{name} へのロールの割り当てを取り消しますか？",
   "organization.adminroles.assignments.title": "管理者ロールの割り当て",
   "organization.adminroles.create": "カスタムロールを作成",
   "organization.adminroles.customBadge": "カスタム",
   "organization.adminroles.delete": "削除",
-  "organization.adminroles.deleteLead": "このカスタムロールを削除すると、このロールの割り当てがすべて直ちに解除されます。",
+  "organization.adminroles.deleteLead":
+    "このカスタムロールを削除すると、このロールの割り当てがすべて直ちに解除されます。",
   "organization.adminroles.deleteTitle": "カスタムロール「{name}」を削除しますか？",
   "organization.adminroles.deptScopable": "部門単位で指定可能",
   "organization.adminroles.edit": "編集",
@@ -503,9 +626,11 @@ export default {
   "organization.adminroles.entireOrg": "組織全体",
   "organization.adminroles.filterPrivileges": "権限を絞り込む",
   "organization.adminroles.filterPrivilegesPlaceholder": "モジュール、名前、ID で検索",
-  "organization.adminroles.lead": "読み取り専用の組み込みロールと、モジュールが定義した権限を組み合わせたカスタムロールです。",
+  "organization.adminroles.lead":
+    "読み取り専用の組み込みロールと、モジュールが定義した権限を組み合わせたカスタムロールです。",
   "organization.adminroles.morePrivileges": "ほか {count, number} 件",
-  "organization.adminroles.orgOnlyHint": "このロールには組織全体の権限が含まれるため、組織全体を対象にのみ割り当てられます。",
+  "organization.adminroles.orgOnlyHint":
+    "このロールには組織全体の権限が含まれるため、組織全体を対象にのみ割り当てられます。",
   "organization.adminroles.prebuiltBadge": "組み込み",
   "organization.adminroles.readOnly": "読み取り専用",
   "organization.adminroles.scope": "適用範囲",
@@ -519,7 +644,8 @@ export default {
   "organization.adminscopes.chooseDepartment": "部門を選択",
   "organization.adminscopes.department": "部門の管理範囲",
   "organization.adminscopes.departments": "部門の管理範囲",
-  "organization.adminscopes.lead": "部門と下位部門を対象に IT 管理権限を委任します。部門管理者は組織の管理者や組織全体のロックを管理できません。",
+  "organization.adminscopes.lead":
+    "部門と下位部門を対象に IT 管理権限を委任します。部門管理者は組織の管理者や組織全体のロックを管理できません。",
   "organization.adminscopes.none": "委任された部門管理者はまだいません。",
   "organization.adminscopes.only": "この部門のみ",
   "organization.adminscopes.principal": "管理者",
@@ -538,10 +664,12 @@ export default {
   "organization.adminscopes.priv.settings.department": "部門のポリシー",
   "organization.adminscopes.privileges": "委任する権限",
   "organization.adminscopes.revoke": "取り消す",
-  "organization.adminscopes.revokeLead": "選択した割り当てはすぐに削除されます。他の直接付与された権限と継承された権限は引き続き有効です。",
+  "organization.adminscopes.revokeLead":
+    "選択した割り当てはすぐに削除されます。他の直接付与された権限と継承された権限は引き続き有効です。",
   "organization.adminscopes.revokeTitle": "{name} に委任した部門管理権限を取り消しますか？",
   "organization.adminscopes.title": "委任された部門管理者",
-  "organization.app.groups.description": "組織のグループ、ディスカッション、共同トレイを閲覧し、自分がオーナーのグループを管理します。",
+  "organization.app.groups.description":
+    "組織のグループ、ディスカッション、共同トレイを閲覧し、自分がオーナーのグループを管理します。",
   "organization.app.groups.name": "グループ",
   "organization.audiences.andBelow": "下位部署を含む",
   "organization.audiences.create": "対象ユーザーを作成",
@@ -551,7 +679,8 @@ export default {
   "organization.audiences.deleteTitle": "対象ユーザー「{name}」を削除しますか？",
   "organization.audiences.edit": "対象ユーザーを編集",
   "organization.audiences.entireOrg": "組織全体",
-  "organization.audiences.lead": "グループや部門をまとめた共有先に名前を付けると、ドライブやカレンダーの共有ダイアログで選択できます。",
+  "organization.audiences.lead":
+    "グループや部門をまとめた共有先に名前を付けると、ドライブやカレンダーの共有ダイアログで選択できます。",
   "organization.audiences.members": "含まれるグループと部門",
   "organization.audiences.none": "対象ユーザーはまだ作成されていません。",
   "organization.audiences.recommendPreset": "共有ダイアログにおすすめのプリセットとして表示",
@@ -576,33 +705,40 @@ export default {
   "organization.csv.activation.downloadCsv": "配布用のワンタイム有効化情報を CSV でダウンロード",
   "organization.csv.activation.generateButton": "使い捨ての有効化リンクとコードを生成",
   "organization.csv.activation.generating": "生成中…",
-  "organization.csv.activation.lead": "新しく作成したメンバー {count, number} 人に、使い捨ての有効化リンクと 8 文字の有効化コードを発行します。",
-  "organization.csv.activation.manageInUsersHint": "後から「ユーザー」ページで有効化コードを再発行または取り消すことができます。",
+  "organization.csv.activation.lead":
+    "新しく作成したメンバー {count, number} 人に、使い捨ての有効化リンクと 8 文字の有効化コードを発行します。",
+  "organization.csv.activation.manageInUsersHint":
+    "後から「ユーザー」ページで有効化コードを再発行または取り消すことができます。",
   "organization.csv.activation.openUsers": "組織とメンバー › ユーザー",
   "organization.csv.activation.requireEmployeeId": "有効化時に社員番号の確認を必須にする",
-  "organization.csv.activation.securityWarning": "表示は今回限りです。有効化コードとリンクはサーバーに平文で保存されません。このページを離れる前に配布用 CSV をダウンロードするか、安全な場所にコピーしてください。",
+  "organization.csv.activation.securityWarning":
+    "表示は今回限りです。有効化コードとリンクはサーバーに平文で保存されません。このページを離れる前に配布用 CSV をダウンロードするか、安全な場所にコピーしてください。",
   "organization.csv.activation.sendEmail": "有効化メールを自動送信する（メール設定済みの場合）",
   "organization.csv.activation.title": "新しくインポートしたメンバーのアカウントを有効化",
   "organization.csv.adminOnly": "CSV の一括インポートは組織の管理者のみ実行できます。",
   "organization.csv.appliedHeading": "インポートを適用しました",
-  "organization.csv.appliedSummary": "{total, number} 行を処理しました。作成 {created, number}、更新 {updated, number}、利用停止 {suspended, number}、再有効化 {reactivated, number}、エラー {errors, number}。",
+  "organization.csv.appliedSummary":
+    "{total, number} 行を処理しました。作成 {created, number}、更新 {updated, number}、利用停止 {suspended, number}、再有効化 {reactivated, number}、エラー {errors, number}。",
   "organization.csv.applyButton": "{count, number} 件の変更を適用",
   "organization.csv.backToUsers": "ユーザーに戻る",
   "organization.csv.colAction": "操作",
   "organization.csv.colDetails": "変更内容／エラー",
   "organization.csv.colRow": "行",
-  "organization.csv.columnsHint": "対応列：email（必須）、name、role、status、title、department（例：/Engineering/Platform）、groups（セミコロン区切り）、employee_id、cost_center、manager_email。",
+  "organization.csv.columnsHint":
+    "対応列：email（必須）、name、role、status、title、department（例：/Engineering/Platform）、groups（セミコロン区切り）、employee_id、cost_center、manager_email。",
   "organization.csv.createDepartments": "不足している部門を自動作成",
   "organization.csv.createGroups": "不足しているグループを自動作成",
   "organization.csv.downloadTemplate": "CSV テンプレートをダウンロード",
-  "organization.csv.lead": "CSV ファイルをアップロードまたは貼り付けて、組織のメンバー、役職、部門、グループ、ロール、ステータスを登録または更新します。適用前にテスト実行で変更を確認してください。",
+  "organization.csv.lead":
+    "CSV ファイルをアップロードまたは貼り付けて、組織のメンバー、役職、部門、グループ、ロール、ステータスを登録または更新します。適用前にテスト実行で変更を確認してください。",
   "organization.csv.loadSample": "サンプル CSV を読み込む",
   "organization.csv.newDepartments": "新しい部門：{list}。",
   "organization.csv.newGroups": "新しいグループ：{list}。",
   "organization.csv.pasteLabel": "CSV の内容",
   "organization.csv.previewButton": "インポートをプレビュー（テスト実行）",
   "organization.csv.previewHeading": "テスト実行のプレビュー",
-  "organization.csv.previewSummary": "{total, number} 行のプレビュー：作成予定 {created, number}、更新予定 {updated, number}、利用停止予定 {suspended, number}、再有効化予定 {reactivated, number}、エラー {errors, number}。変更はまだ保存されていません。",
+  "organization.csv.previewSummary":
+    "{total, number} 行のプレビュー：作成予定 {created, number}、更新予定 {updated, number}、利用停止予定 {suspended, number}、再有効化予定 {reactivated, number}、エラー {errors, number}。変更はまだ保存されていません。",
   "organization.csv.readError": "選択した CSV ファイルを読み取れませんでした。",
   "organization.csv.statCreated": "作成 {count, number} 件",
   "organization.csv.statErrors": "エラー {count, number} 件",
@@ -614,29 +750,35 @@ export default {
   "organization.csv.uploadFile": "CSV ファイルを選択",
   "organization.demo.audit": "監査対象に指定",
   "organization.demo.booth": "カンファレンスの出展料",
-  "organization.demo.boothReason": "請求書は添付されていますが、金額が 2,000 ドルの基準額を超えるため、財務部の承認が必要です。",
+  "organization.demo.boothReason":
+    "請求書は添付されていますが、金額が 2,000 ドルの基準額を超えるため、財務部の承認が必要です。",
   "organization.demo.both": "両方の運賃を記録",
   "organization.demo.choose": "対応を選択",
   "organization.demo.contract": "法人契約",
-  "organization.demo.contractReason": "契約金額と責任上限を設けない条項のどちらか一方だけでも合同審査が必要です。この契約は両方に該当します。",
+  "organization.demo.contractReason":
+    "契約金額と責任上限を設けない条項のどちらか一方だけでも合同審査が必要です。この契約は両方に該当します。",
   "organization.demo.current": "現在",
   "organization.demo.decisionHint": "根拠、担当者、次の確認時点",
   "organization.demo.dinner": "顧客との夕食",
-  "organization.demo.dinnerReason": "明細付きの領収書は食事代の規定を満たしています。この金額は上司が直接審査できます。",
+  "organization.demo.dinnerReason":
+    "明細付きの領収書は食事代の規定を満たしています。この金額は上司が直接審査できます。",
   "organization.demo.directChat": "個別チャット {number, number}",
   "organization.demo.doc": "決定メモを読む",
   "organization.demo.docHint": "根拠、担当者、顧客からの返信",
-  "organization.demo.evidence": "営業部は 10 月開始を見込んでいますが、署名済みの追加契約書には 11 月とあります。1 席あたり月額 55 ドルの場合、第 4 四半期の差額はいくらですか？",
+  "organization.demo.evidence":
+    "営業部は 10 月開始を見込んでいますが、署名済みの追加契約書には 11 月とあります。1 席あたり月額 55 ドルの場合、第 4 四半期の差額はいくらですか？",
   "organization.demo.finance": "財務部の承認",
   "organization.demo.heading": "Northstar Meridian · 意思決定の受信トレイ",
   "organization.demo.hide": "事例を非表示",
   "organization.demo.hotel": "宿泊費の精算",
-  "organization.demo.hotelReason": "申請額は 2 泊分の上限を 420 ドル超えています。支払う前に EXP-0988 と照合し、重複申請がないか確認してください。",
+  "organization.demo.hotelReason":
+    "申請額は 2 泊分の上限を 420 ドル超えています。支払う前に EXP-0988 と照合し、重複申請がないか確認してください。",
   "organization.demo.impact": "1 か月分の請求額の差",
   "organization.demo.inbox": "事例を選択",
   "organization.demo.invoice": "10 月分を請求",
   "organization.demo.joint": "法務部と財務部の合同審査",
-  "organization.demo.lead": "架空の同僚 {people, number} 人と {cases, number} 件の判断事項。アカウントの作成、データの変更、モデルへの接続なしで事例を試せます。",
+  "organization.demo.lead":
+    "架空の同僚 {people, number} 人と {cases, number} 件の判断事項。アカウントの作成、データの変更、モデルへの接続なしで事例を試せます。",
   "organization.demo.manage": "スターターパックを管理",
   "organization.demo.manager": "上司の承認",
   "organization.demo.match": "事例の検討結果と一致",
@@ -648,7 +790,8 @@ export default {
   "organization.demo.october": "10 月 1 日 · 営業部の草案",
   "organization.demo.open": "事例を開く",
   "organization.demo.outage": "ログイン障害",
-  "organization.demo.outageReason": "顧客チーム全員がログインできません。すぐに当番のエンジニアを呼び出し、発生時刻と影響を受けるユーザー数を伝えてください。",
+  "organization.demo.outageReason":
+    "顧客チーム全員がログインできません。すぐに当番のエンジニアを呼び出し、発生時刻と影響を受けるユーザー数を伝えてください。",
   "organization.demo.page": "当番のエンジニアを呼び出す · P0",
   "organization.demo.preview": "Northstar パックをプレビュー",
   "organization.demo.previewMaterials": "事例のファイルをプレビュー",
@@ -661,8 +804,10 @@ export default {
   "organization.demo.recommendation": "チームの提案を確認",
   "organization.demo.reconcile": "保留して確認",
   "organization.demo.renewal": "Globex の契約更新",
-  "organization.demo.renewalPrompt": "営業部は Globex に 1 席 55 ドルで 10 月分を請求したいと考えています。今日、請求書を送ってもよいでしょうか？",
-  "organization.demo.renewalReason": "250 席の 1 か月分は {amount} です。営業部の草案では 10 月開始ですが、署名済みの追加契約書には 11 月とあります。請求前に法務部と財務部に課金開始日の確認を依頼してください。",
+  "organization.demo.renewalPrompt":
+    "営業部は Globex に 1 席 55 ドルで 10 月分を請求したいと考えています。今日、請求書を送ってもよいでしょうか？",
+  "organization.demo.renewalReason":
+    "250 席の 1 か月分は {amount} です。営業部の草案では 10 月開始ですが、署名済みの追加契約書には 11 月とあります。請求前に法務部と財務部に課金開始日の確認を依頼してください。",
   "organization.demo.restart": "最初からやり直す",
   "organization.demo.reviewed": "確認済み",
   "organization.demo.sales": "営業企画部の審査",
@@ -673,22 +818,26 @@ export default {
   "organization.demo.slideHint": "スピーカーノート付きのスライド 6 枚",
   "organization.demo.start": "事例を試す",
   "organization.demo.suggest": "推奨される対応 · {action}",
-  "organization.demo.teamCleanup": "サンプルメンバーとそのチャット通知も削除され、ダイレクトメッセージは非表示になります。チャットから退出し、プロジェクトはアーカイブされ、会議とワークフローは変更内容も含めて削除されます。チャット履歴は残る場合があります。",
+  "organization.demo.teamCleanup":
+    "サンプルメンバーとそのチャット通知も削除され、ダイレクトメッセージは非表示になります。チャットから退出し、プロジェクトはアーカイブされ、会議とワークフローは変更内容も含めて削除されます。チャット履歴は残る場合があります。",
   "organization.demo.teamDirect": "{name} にメッセージを送信",
   "organization.demo.teamFlow": "ワークフローの下書き",
   "organization.demo.teamGroup": "グループチャット",
   "organization.demo.teamHeading": "Northstar チームに参加",
-  "organization.demo.teamIntro": "Northstar の契約更新の議論に参加するか、別の業種を選んでください。何も保存せずに事例を通して意思決定を体験できます。",
+  "organization.demo.teamIntro":
+    "Northstar の契約更新の議論に参加するか、別の業種を選んでください。何も保存せずに事例を通して意思決定を体験できます。",
   "organization.demo.teamLead": "社員 {count} 人がメンバーとして参加します。",
   "organization.demo.teamMeetings": "会議",
   "organization.demo.teamMembers": "ユーザー",
   "organization.demo.teamProject": "プロジェクト",
-  "organization.demo.teamRequirement": "サンプルチームを試すには、メンバーが自分だけで、組み込みのチャット、ドライブ、Office が有効で、ディレクトリ同期が無効な組織を使用してください。",
+  "organization.demo.teamRequirement":
+    "サンプルチームを試すには、メンバーが自分だけで、組み込みのチャット、ドライブ、Office が有効で、ディレクトリ同期が無効な組織を使用してください。",
   "organization.demo.teamSpace": "チームディスカッション",
   "organization.demo.teamStart": "サンプルワークスペースを開く",
   "organization.demo.train": "電車の運賃のみ記録",
   "organization.demo.transit": "東京の交通費",
-  "organization.demo.transitReason": "電車とバスは別々の交通費です。両方の明細と合計 60.50 ドルをそのまま残し、記載されていない日付の確認を依頼してください。",
+  "organization.demo.transitReason":
+    "電車とバスは別々の交通費です。両方の明細と合計 60.50 ドルをそのまま残し、記載されていない日付の確認を依頼してください。",
   "organization.demo.try": "ここで両方のケースを試せます。ファイルは変更されません。",
   "organization.departments.addSub": "下位部門を追加",
   "organization.departments.addSubTitle": "「{name}」に下位部門を追加",
@@ -697,18 +846,21 @@ export default {
   "organization.departments.appointHeads": "今回の同期で、スペースに参加済みの現部門長を管理者にする",
   "organization.departments.archive": "アーカイブ",
   "organization.departments.archived": "アーカイブ済み",
-  "organization.departments.archiveLead": "アーカイブした部門の履歴はレポートと監査ログ用に保持されます。すべてのメンバーと有効な下位部門を移動してからアーカイブしてください。",
+  "organization.departments.archiveLead":
+    "アーカイブした部門の履歴はレポートと監査ログ用に保持されます。すべてのメンバーと有効な下位部門を移動してからアーカイブしてください。",
   "organization.departments.archiveTitle": "「{name}」をアーカイブしますか？",
   "organization.departments.assignMember": "メンバーを割り当て",
   "organization.departments.autoGroups": "自動同期する部門グループ",
-  "organization.departments.autoGroupsLead": "部門の所属と同期する、システム管理の読み取り専用グループです。ドライブ、カレンダー、メールの共有に使えます。",
+  "organization.departments.autoGroupsLead":
+    "部門の所属と同期する、システム管理の読み取り専用グループです。ドライブ、カレンダー、メールの共有に使えます。",
   "organization.departments.autoSyncedBadge": "自動同期 · 読み取り専用",
   "organization.departments.changeOwner": "前のオーナーは管理者にも指定されていない限り、管理権限を失います。",
   "organization.departments.chatSpace": "部門のチャット スペース",
   "organization.departments.chatSpaceActive": "リンクしたチャット スペースは有効です",
   "organization.departments.chatSpaceDisable": "チャット スペースのリンクを解除",
   "organization.departments.chatSpaceEnable": "チャット スペースを有効にする",
-  "organization.departments.chatSpaceLead": "任意でチャット スペースをリンクし、部門の所属に合わせてメンバーを自動更新できます。",
+  "organization.departments.chatSpaceLead":
+    "任意でチャット スペースをリンクし、部門の所属に合わせてメンバーを自動更新できます。",
   "organization.departments.chatSpaceOff": "部門のチャット スペースは有効になっていません。",
   "organization.departments.chatSpaceSync": "メンバーを同期",
   "organization.departments.code": "部門コード（任意）",
@@ -719,7 +871,8 @@ export default {
   "organization.departments.destinationParent": "移動先の上位部門",
   "organization.departments.details": "部門の詳細",
   "organization.departments.directCount": "直属メンバー {count, number} 人",
-  "organization.departments.disconnectHelp": "「{name}」のメンバーの同期を停止しますか？ 既存のチャット スペースは残ります。",
+  "organization.departments.disconnectHelp":
+    "「{name}」のメンバーの同期を停止しますか？ 既存のチャット スペースは残ります。",
   "organization.departments.dropTopLevel": "ここにドロップして最上位に移動",
   "organization.departments.edit": "編集",
   "organization.departments.editMemberDepartments": "所属部門",
@@ -736,7 +889,8 @@ export default {
   "organization.departments.importAction.move": "移動",
   "organization.departments.importAction.unchanged": "変更なし",
   "organization.departments.importAction.update": "更新",
-  "organization.departments.importApplied": "インポート完了：部門の作成 {created, number}、更新 {updated, number}、移動 {moved, number}、メンバー更新 {members, number}。",
+  "organization.departments.importApplied":
+    "インポート完了：部門の作成 {created, number}、更新 {updated, number}、移動 {moved, number}、メンバー更新 {members, number}。",
   "organization.departments.importApply": "インポートを適用",
   "organization.departments.importChanges": "変更予定",
   "organization.departments.importCsv": "CSV をインポート",
@@ -744,24 +898,30 @@ export default {
   "organization.departments.importErrors": "検証エラー",
   "organization.departments.importFile": "CSV ファイルを読み込む",
   "organization.departments.importInput": "CSV の内容",
-  "organization.departments.importLead": "/Sales/East など、Google 形式のパスを使用します。適用前にテスト実行で変更を確認してください。",
-  "organization.departments.importPlaceholder": "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,営業担当,bob@example.com,E-101,CC-20",
-  "organization.departments.importSummary": "テスト実行のプレビュー：部門の作成 {created, number}、更新 {updated, number}、移動 {moved, number}、変更なし {unchanged, number}、メンバー更新 {members, number}（エラー {errors, number}、警告 {warnings, number}）。",
+  "organization.departments.importLead":
+    "/Sales/East など、Google 形式のパスを使用します。適用前にテスト実行で変更を確認してください。",
+  "organization.departments.importPlaceholder":
+    "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,営業担当,bob@example.com,E-101,CC-20",
+  "organization.departments.importSummary":
+    "テスト実行のプレビュー：部門の作成 {created, number}、更新 {updated, number}、移動 {moved, number}、変更なし {unchanged, number}、メンバー更新 {members, number}（エラー {errors, number}、警告 {warnings, number}）。",
   "organization.departments.importTitle": "部門とメンバーをインポート（CSV）",
   "organization.departments.importWarnings": "警告",
   "organization.departments.includeDescendants": "下位部門を含める",
   "organization.departments.keepOwner": "現在のオーナーを維持",
-  "organization.departments.lead": "部門ツリーでメンバーを整理します。ポリシーと管理権限の委任は主所属部門に従います。兼務部門はディレクトリと部門グループに反映されます。",
+  "organization.departments.lead":
+    "部門ツリーでメンバーを整理します。ポリシーと管理権限の委任は主所属部門に従います。兼務部門はディレクトリと部門グループに反映されます。",
   "organization.departments.manageHeads": "部門長を管理",
   "organization.departments.manager": "直属の上司",
   "organization.departments.member": "メンバー",
-  "organization.departments.memberDepartmentsLead": "各メンバーには主所属部門が 1 つあり、必要に応じて複数の兼務部門を設定できます。",
+  "organization.departments.memberDepartmentsLead":
+    "各メンバーには主所属部門が 1 つあり、必要に応じて複数の兼務部門を設定できます。",
   "organization.departments.memberDepartmentsTitle": "{name} の所属部門",
   "organization.departments.members": "メンバー",
   "organization.departments.membership": "部署",
   "organization.departments.memberTitle": "役職",
   "organization.departments.move": "移動",
-  "organization.departments.moveLead": "新しい上位部門を選択してください。すべての下位部門も一緒に移動し、上位部門へのパスが更新されます。",
+  "organization.departments.moveLead":
+    "新しい上位部門を選択してください。すべての下位部門も一緒に移動し、上位部門へのパスが更新されます。",
   "organization.departments.moveTitle": "「{name}」を移動",
   "organization.departments.noHeads": "部門長が指定されていません。",
   "organization.departments.noManager": "上司なし",
@@ -795,11 +955,13 @@ export default {
   "organization.dirAdmin.attributes.keyPlaceholder": "例：badge_number",
   "organization.dirAdmin.attributes.label": "表示ラベル",
   "organization.dirAdmin.attributes.labelPlaceholder": "例：社員証番号",
-  "organization.dirAdmin.attributes.lead": "従業員のプロフィールやディレクトリ カードに表示する組織独自の項目を定義します。",
+  "organization.dirAdmin.attributes.lead":
+    "従業員のプロフィールやディレクトリ カードに表示する組織独自の項目を定義します。",
   "organization.dirAdmin.attributes.none": "ディレクトリのカスタム属性は未定義です。",
   "organization.dirAdmin.attributes.save": "属性を保存",
   "organization.dirAdmin.attributes.selfEditable": "本人が編集可能",
-  "organization.dirAdmin.attributes.selfEditableHint": "メンバーが自分のプロフィールでこのカスタム属性を編集できるようにする",
+  "organization.dirAdmin.attributes.selfEditableHint":
+    "メンバーが自分のプロフィールでこのカスタム属性を編集できるようにする",
   "organization.dirAdmin.attributes.title": "ディレクトリのカスタム属性",
   "organization.dirAdmin.attributes.type": "値の種類",
   "organization.dirAdmin.attributes.visibility": "公開設定",
@@ -810,7 +972,8 @@ export default {
   "organization.dirAdmin.attrVis.admins_only": "システム管理者のみ",
   "organization.dirAdmin.attrVis.organization": "組織内に公開",
   "organization.dirAdmin.avatarStyle.initials": "名前のイニシャル",
-  "organization.dirAdmin.avatarStyle.lead": "プロフィール写真のないメンバーに表示する画像を選択します。3D ポートレートを選ぶと、各メンバーにワークスペース全体で同じ画像が使われます。",
+  "organization.dirAdmin.avatarStyle.lead":
+    "プロフィール写真のないメンバーに表示する画像を選択します。3D ポートレートを選ぶと、各メンバーにワークスペース全体で同じ画像が使われます。",
   "organization.dirAdmin.avatarStyle.portraits": "3D ポートレート",
   "organization.dirAdmin.avatarStyle.title": "メンバーのデフォルトのアバター",
   "organization.dirAdmin.departmentScope": "ディレクトリでの部門の公開範囲",
@@ -822,11 +985,13 @@ export default {
   "organization.dirAdmin.editableFieldsLead": "メンバーが自分で更新できるプロフィール項目を選択します。",
   "organization.dirAdmin.external": "外部へのディレクトリ共有",
   "organization.dirAdmin.external.all_contacts": "表示可能なすべてのプロフィール項目",
-  "organization.dirAdmin.external.all_contacts.lead": "共同作業するメンバーの組織内で公開されているプロフィール項目をすべて表示します。",
+  "organization.dirAdmin.external.all_contacts.lead":
+    "共同作業するメンバーの組織内で公開されているプロフィール項目をすべて表示します。",
   "organization.dirAdmin.external.none": "名前のみ",
   "organization.dirAdmin.external.none.lead": "ゲストにはメールアドレスとプロフィール項目を表示しません。",
   "organization.dirAdmin.external.organization_users": "共有の場にいる組織のユーザー",
-  "organization.dirAdmin.external.organization_users.lead": "共同作業するメンバーの名前、メールアドレス、役職、部門を表示します。",
+  "organization.dirAdmin.external.organization_users.lead":
+    "共同作業するメンバーの名前、メールアドレス、役職、部門を表示します。",
   "organization.dirAdmin.externalLead": "外部ゲストが共同作業するメンバーのプロフィールで閲覧できる項目を設定します。",
   "organization.dirAdmin.field.costCenter": "コスト センター",
   "organization.dirAdmin.field.customAttributes": "カスタム属性",
@@ -837,31 +1002,39 @@ export default {
   "organization.dirAdmin.field.phone": "勤務先の電話番号",
   "organization.dirAdmin.field.reading": "名前の読み方",
   "organization.dirAdmin.field.title": "役職",
-  "organization.dirAdmin.identityEditing.avatarLead": "メンバーは用意されたポートレートを選ぶか、PNG、JPEG、GIF、WebP の写真をアップロードできます。デフォルトで有効です。",
+  "organization.dirAdmin.identityEditing.avatarLead":
+    "メンバーは用意されたポートレートを選ぶか、PNG、JPEG、GIF、WebP の写真をアップロードできます。デフォルトで有効です。",
   "organization.dirAdmin.identityEditing.avatarTitle": "プロフィール写真",
   "organization.dirAdmin.identityEditing.avatarToggle": "メンバーにプロフィール写真のアップロードと変更を許可する",
-  "organization.dirAdmin.identityEditing.lead": "組織のメンバーが自分の表示名とプロフィール写真を変更できるかどうかを設定します。",
-  "organization.dirAdmin.identityEditing.nameLead": "オフにすると、名前は組織のディレクトリまたは SSO プロバイダと同期されます。",
+  "organization.dirAdmin.identityEditing.lead":
+    "組織のメンバーが自分の表示名とプロフィール写真を変更できるかどうかを設定します。",
+  "organization.dirAdmin.identityEditing.nameLead":
+    "オフにすると、名前は組織のディレクトリまたは SSO プロバイダと同期されます。",
   "organization.dirAdmin.identityEditing.nameTitle": "表示名",
   "organization.dirAdmin.identityEditing.nameToggle": "メンバーに自分の表示名の編集を許可する",
   "organization.dirAdmin.identityEditing.title": "アカウント情報の編集",
-  "organization.dirAdmin.lead": "従業員ディレクトリの共有、外部ゲストへの公開範囲、プロフィール項目のルール、カスタム属性を管理します。",
+  "organization.dirAdmin.lead":
+    "従業員ディレクトリの共有、外部ゲストへの公開範囲、プロフィール項目のルール、カスタム属性を管理します。",
   "organization.dirAdmin.no": "いいえ",
   "organization.dirAdmin.sharing": "ディレクトリの共有",
   "organization.dirAdmin.sharing.disabled": "無効",
   "organization.dirAdmin.sharing.disabled.lead": "管理者以外は自分のディレクトリ情報のみ閲覧できます。",
   "organization.dirAdmin.sharing.enabled": "有効",
-  "organization.dirAdmin.sharing.enabled.lead": "メンバーは公開範囲のルールで許可された在籍中の同僚、グループ、部門を検索できます。",
+  "organization.dirAdmin.sharing.enabled.lead":
+    "メンバーは公開範囲のルールで許可された在籍中の同僚、グループ、部門を検索できます。",
   "organization.dirAdmin.sharingLead": "管理者以外のメンバーに組織のディレクトリの検索と閲覧を許可するか設定します。",
   "organization.dirAdmin.title": "ディレクトリ設定",
   "organization.dirAdmin.visibleFields": "表示するプロフィール項目",
-  "organization.dirAdmin.visibleFieldsLead": "管理者以外のユーザーにメンバーのディレクトリ カードで表示するプロフィール項目を選択します。",
+  "organization.dirAdmin.visibleFieldsLead":
+    "管理者以外のユーザーにメンバーのディレクトリ カードで表示するプロフィール項目を選択します。",
   "organization.dirAdmin.yes": "はい",
   "organization.domains.add": "ドメインを追加",
-  "organization.domains.addLead": "組織が所有するドメイン（例：example.com）を追加します。発行された TXT レコードをそのドメインの DNS に追加してください。",
+  "organization.domains.addLead":
+    "組織が所有するドメイン（例：example.com）を追加します。発行された TXT レコードをそのドメインの DNS に追加してください。",
   "organization.domains.copy": "レコードをコピー",
   "organization.domains.domain": "ドメイン",
-  "organization.domains.lead": "組織が所有するドメインです。ドメインの DNS に TXT レコードを追加して確認します。アカウント設定で許可されていれば、確認済みドメインで認証済みのアドレスを持つ人が参加できます。",
+  "organization.domains.lead":
+    "組織が所有するドメインです。ドメインの DNS に TXT レコードを追加して確認します。アカウント設定で許可されていれば、確認済みドメインで認証済みのアドレスを持つ人が参加できます。",
   "organization.domains.none": "組織にドメインがまだありません。",
   "organization.domains.record": "TXT レコード",
   "organization.domains.remove": "削除",
@@ -882,9 +1055,11 @@ export default {
   "organization.dynamic.attr.memberOf": "所属グループ",
   "organization.dynamic.attr.title": "役職",
   "organization.dynamic.attribute": "属性",
-  "organization.dynamic.cannotSwitchVisual": "この入れ子の式は単一階層のビジュアルルールに変換できません。「式（CEL）」モードで編集を続けてください。",
-  "organization.dynamic.celExample": "title == \"営業部長\" && department_and_below == \"dept-sales\"",
-  "organization.dynamic.celHint": "メンバー自身が編集できない属性に対して、==、!=、in [...]、.contains()、.startsWith()、has()、&&、||、! を使用できます。",
+  "organization.dynamic.cannotSwitchVisual":
+    "この入れ子の式は単一階層のビジュアルルールに変換できません。「式（CEL）」モードで編集を続けてください。",
+  "organization.dynamic.celExample": 'title == "営業部長" && department_and_below == "dept-sales"',
+  "organization.dynamic.celHint":
+    "メンバー自身が編集できない属性に対して、==、!=、in [...]、.contains()、.startsWith()、has()、&&、||、! を使用できます。",
   "organization.dynamic.celLabel": "ルールの式（CEL）",
   "organization.dynamic.chooseDepartment": "部署を選択…",
   "organization.dynamic.chooseGroup": "グループを選択…",
@@ -897,7 +1072,8 @@ export default {
   "organization.dynamic.editTitle": "動的グループのルールを編集",
   "organization.dynamic.expressionPreview": "ルールの式",
   "organization.dynamic.inPlaceholder": "カンマ区切りの値",
-  "organization.dynamic.lead": "メンバー本人が編集できないディレクトリ属性とグループのルールに基づいてメンバーが自動更新されます。手動での追加や削除はできません。",
+  "organization.dynamic.lead":
+    "メンバー本人が編集できないディレクトリ属性とグループのルールに基づいてメンバーが自動更新されます。手動での追加や削除はできません。",
   "organization.dynamic.matchAll": "すべての条件に一致（AND）",
   "organization.dynamic.matchAny": "いずれかの条件に一致（OR）",
   "organization.dynamic.matchLogic": "条件の組み合わせ",
@@ -930,16 +1106,19 @@ export default {
   "organization.former.departmentTitle": "以前の部署／役職",
   "organization.former.erase": "個人データを消去",
   "organization.former.eraseConfirm": "この元メンバーの情報が永久に匿名化され、元に戻せないことを理解しました",
-  "organization.former.eraseLead": "組織全体にアーカイブされた氏名、メールアドレス、写真、役職、部署のパスを完全に消去します。過去の記録には「削除されたユーザー」と表示されます。この操作は取り消せません。このメンバーが法的なデータ保全の対象である間は消去できません。",
+  "organization.former.eraseLead":
+    "組織全体にアーカイブされた氏名、メールアドレス、写真、役職、部署のパスを完全に消去します。過去の記録には「削除されたユーザー」と表示されます。この操作は取り消せません。このメンバーが法的なデータ保全の対象である間は消去できません。",
   "organization.former.eraseTitle": "{name} の個人データを完全に消去しますか？",
   "organization.former.none": "アーカイブされた元メンバーはまだいません。",
   "organization.former.noneMatching": "検索条件に一致する元メンバーはいません。",
   "organization.former.restore": "メンバーを復元",
-  "organization.former.restoreLead": "この元メンバーを選択したロールで有効なメンバーに戻します。必要に応じてライセンスを 1 件使用します。",
+  "organization.former.restoreLead":
+    "この元メンバーを選択したロールで有効なメンバーに戻します。必要に応じてライセンスを 1 件使用します。",
   "organization.former.restoreTitle": "{name} を復元しますか？",
   "organization.former.searchPlaceholder": "氏名、メールアドレス、役職、部署で元メンバーを検索",
   "organization.former.showAvatar": "元メンバーの最後のプロフィール写真を表示する",
-  "organization.former.showAvatarLead": "オンにすると、過去のメッセージ、ドキュメント、プロフィールカードに元メンバーの最後のプロフィール写真がグレースケールで表示されます。オフにするとイニシャルが表示されます。",
+  "organization.former.showAvatarLead":
+    "オンにすると、過去のメッセージ、ドキュメント、プロフィールカードに元メンバーの最後のプロフィール写真がグレースケールで表示されます。オフにするとイニシャルが表示されます。",
   "organization.former.title": "元メンバー",
   "organization.grants.allow": "選択した範囲内での再委任を許可する",
   "organization.grants.business": "業務上の責務",
@@ -967,7 +1146,8 @@ export default {
   "organization.grants.title": "メンバーの権限",
   "organization.grants.unavailable": "このメンバーは現在利用できません。",
   "organization.groupMembers.members": "グループのメンバーのみ",
-  "organization.groupMembers.members.lead": "直接またはサブグループ経由で参加しているメンバーだけが他のメンバーを確認できます。",
+  "organization.groupMembers.members.lead":
+    "直接またはサブグループ経由で参加しているメンバーだけが他のメンバーを確認できます。",
   "organization.groupMembers.organization": "組織内の全員",
   "organization.groupMembers.organization.lead": "組織の全員がグループのカードとページでメンバーを確認できます。",
   "organization.groups.about": "概要",
@@ -1037,7 +1217,8 @@ export default {
   "organization.groups.archiveVisibility.owners_only": "グループのオーナーのみ",
   "organization.groups.avatar": "グループのアバター",
   "organization.groups.avatarError": "5 MB 以下の有効な PNG、JPEG、WebP 画像を選択してください。",
-  "organization.groups.avatarHint": "画像は正方形に切り抜かれます。デフォルトでは表示できるメンバーの画像を組み合わせて表示します。",
+  "organization.groups.avatarHint":
+    "画像は正方形に切り抜かれます。デフォルトでは表示できるメンバーの画像を組み合わせて表示します。",
   "organization.groups.backToTopics": "会話一覧に戻る",
   "organization.groups.browse": "すべてのグループを閲覧",
   "organization.groups.bulk": "購読設定を編集",
@@ -1054,15 +1235,18 @@ export default {
   "organization.groups.delivery": "メール配信",
   "organization.groups.department": "部署",
   "organization.groups.departmentBadge": "部門",
-  "organization.groups.departmentManaged": "このグループは部門ツリーと自動同期されます。メンバーは読み取り専用で、入退部や異動に合わせて更新されます。",
+  "organization.groups.departmentManaged":
+    "このグループは部門ツリーと自動同期されます。メンバーは読み取り専用で、入退部や異動に合わせて更新されます。",
   "organization.groups.departments": "部門グループ",
   "organization.groups.disableMail": "メーリング リストを無効にしますか？",
-  "organization.groups.disableMailDetail": "部門グループから {address} を削除します。このアドレスではグループのメールを受信できなくなります。",
+  "organization.groups.disableMailDetail":
+    "部門グループから {address} を削除します。このアドレスではグループのメールを受信できなくなります。",
   "organization.groups.discard": "破棄",
   "organization.groups.discardMessage": "件名とメッセージは失われます。",
   "organization.groups.discardTitle": "この会話を破棄しますか？",
   "organization.groups.dynamicBadge": "動的グループ",
-  "organization.groups.dynamicManaged": "メンバーは動的グループのルールに基づいて自動的に決まり、手動では変更できません：",
+  "organization.groups.dynamicManaged":
+    "メンバーは動的グループのルールに基づいて自動的に決まり、手動では変更できません：",
   "organization.groups.edit": "グループを編集",
   "organization.groups.editNote": "メモを編集",
   "organization.groups.empty": "このグループにはまだメンバーがいません。",
@@ -1081,9 +1265,12 @@ export default {
   "organization.groups.gone": "このグループは存在しません。",
   "organization.groups.group": "グループ",
   "organization.groups.groupDetails": "グループの詳細",
-  "organization.groups.guide.collaboration": "ファイルの共有、チームの招待、メールでの議論に使うグループです。メンバーを管理できる人はポリシーで制限できます。",
-  "organization.groups.guide.departments": "メンバーは所属部門に合わせて更新されます。部門と下位部門にメールアドレスを設定すると、メールやディスカッションを利用できます。",
-  "organization.groups.guide.policy": "管理者だけに表示されるグループです。メーリング リストや共有先を公開せずにポリシーの例外を設定できます。",
+  "organization.groups.guide.collaboration":
+    "ファイルの共有、チームの招待、メールでの議論に使うグループです。メンバーを管理できる人はポリシーで制限できます。",
+  "organization.groups.guide.departments":
+    "メンバーは所属部門に合わせて更新されます。部門と下位部門にメールアドレスを設定すると、メールやディスカッションを利用できます。",
+  "organization.groups.guide.policy":
+    "管理者だけに表示されるグループです。メーリング リストや共有先を公開せずにポリシーの例外を設定できます。",
   "organization.groups.inboxHint": "会話をメンバーに割り当て、対応状況や解決結果を追跡します。",
   "organization.groups.initialSubscription": "新しいメンバーの購読設定",
   "organization.groups.insertEmoji": "絵文字を挿入",
@@ -1104,7 +1291,8 @@ export default {
   "organization.groups.manual": "手動",
   "organization.groups.members": "メンバー",
   "organization.groups.membersCount": "メンバー（{count, number} 人）",
-  "organization.groups.membershipLocked": "このグループには IT ポリシーの例外（{settings}）があるため、メンバーを管理できるのは IT 管理者のみです。",
+  "organization.groups.membershipLocked":
+    "このグループには IT ポリシーの例外（{settings}）があるため、メンバーを管理できるのは IT 管理者のみです。",
   "organization.groups.moderation.approved": "承認済み",
   "organization.groups.moderation.pending": "審査待ち",
   "organization.groups.moderation.rejected": "却下済み",
@@ -1143,7 +1331,8 @@ export default {
   "organization.groups.rejectRequest": "{name} からの申請を拒否しますか？",
   "organization.groups.rejectTitle": "{name} からのメッセージを拒否しますか？",
   "organization.groups.remove": "グループから削除",
-  "organization.groups.removeImpact": "このメンバーを削除すると、「{group}」と共有されているファイルやスペースにアクセスできなくなることがあります。",
+  "organization.groups.removeImpact":
+    "このメンバーを削除すると、「{group}」と共有されているファイルやスペースにアクセスできなくなることがあります。",
   "organization.groups.removeName": "{name} をグループから削除",
   "organization.groups.replyPlaceholder": "返信を入力…",
   "organization.groups.replySent": "返信を送信しました。",
@@ -1183,14 +1372,17 @@ export default {
   "organization.groups.subscription.digest": "ダイジェスト",
   "organization.groups.subscription.each": "メールごと",
   "organization.groups.subscription.none": "メールなし",
-  "organization.groups.subscriptionHint": "「メールなし」を選んでもグループのメンバー資格と共有ファイルへのアクセス権は維持されます。",
+  "organization.groups.subscriptionHint":
+    "「メールなし」を選んでもグループのメンバー資格と共有ファイルへのアクセス権は維持されます。",
   "organization.groups.sync": "部門の同期",
   "organization.groups.title": "グループ",
   "organization.groups.transfer": "異動の影響をプレビュー",
-  "organization.groups.transferNote": "プレビューにはグループの所属、ポリシーの値、リソースへの権限付与が含まれます。管理者ロールの割り当ては別途確認してください。",
+  "organization.groups.transferNote":
+    "プレビューにはグループの所属、ポリシーの値、リソースへの権限付与が含まれます。管理者ロールの割り当ては別途確認してください。",
   "organization.groups.transferPartial": "リソースへの権限付与の一部のみ表示しています。",
   "organization.groups.transferShort": "メンバーの変更 {groups, number} 件 · ポリシーの変更 {settings, number} 件",
-  "organization.groups.transferSummary": "メンバーの変更 {groups, number} 件 · ポリシーの変更 {settings, number} 件 · リソースのロール変更 {resources, number} 件",
+  "organization.groups.transferSummary":
+    "メンバーの変更 {groups, number} 件 · ポリシーの変更 {settings, number} 件 · リソースのロール変更 {resources, number} 件",
   "organization.groups.uploadAvatar": "画像をアップロード",
   "organization.groups.user": "ユーザー",
   "organization.groups.visited": "最終アクセス",
@@ -1205,7 +1397,8 @@ export default {
   "organization.invitations.sent": "送信日時",
   "organization.invitations.title": "招待",
   "organization.join.anyone": "ログインできる全員",
-  "organization.join.anyone.lead": "この環境にログインできる全員がメンバーになります。この設定を選択できるのは環境の管理者のみです。",
+  "organization.join.anyone.lead":
+    "この環境にログインできる全員がメンバーになります。この設定を選択できるのは環境の管理者のみです。",
   "organization.join.domain": "確認済みドメインのユーザー",
   "organization.join.domain.lead": "確認済みドメインの認証済みアドレスでログインした人は全員メンバーになります。",
   "organization.join.invitation": "招待された人のみ",
@@ -1234,11 +1427,13 @@ export default {
   "organization.notAllowed": "この操作を行えるのは組織の管理者のみです。",
   "organization.organizations.create": "組織を作成",
   "organization.organizations.created": "作成日時",
-  "organization.organizations.createLead": "新しい組織では、管理者がドメインを確認するまで招待された人のみ参加できます。",
+  "organization.organizations.createLead":
+    "新しい組織では、管理者がドメインを確認するまで招待された人のみ参加できます。",
   "organization.organizations.current": "現在の組織",
   "organization.organizations.deploymentOnly": "この環境内の組織を表示できるのは環境の管理者のみです。",
   "organization.organizations.failed": "組織を切り替えられませんでした。ページを更新してアクセス権を確認してください。",
-  "organization.organizations.lead": "この環境のすべての組織です。組織を作成すると最初のオーナーになります。他の人をオーナーとして招待し、組織を引き継ぐことができます。",
+  "organization.organizations.lead":
+    "この環境のすべての組織です。組織を作成すると最初のオーナーになります。他の人をオーナーとして招待し、組織を引き継ぐことができます。",
   "organization.organizations.members": "有効なメンバー",
   "organization.organizations.noMembership": "有効なメンバーシップなし",
   "organization.organizations.open": "この組織に切り替え",
@@ -1268,32 +1463,38 @@ export default {
   "organization.orgRoles.csvApply": "インポートを適用",
   "organization.orgRoles.csvImport": "CSV をインポート",
   "organization.orgRoles.csvLabel": "CSV の内容",
-  "organization.orgRoles.csvLead": "role、email、department_path（ルートは /）、scope（department_and_below または department_only）列を含む CSV を貼り付けます。保存前のプレビューで職務分離がチェックされます。",
+  "organization.orgRoles.csvLead":
+    "role、email、department_path（ルートは /）、scope（department_and_below または department_only）列を含む CSV を貼り付けます。保存前のプレビューで職務分離がチェックされます。",
   "organization.orgRoles.csvPreview": "インポート内容をプレビュー",
-  "organization.orgRoles.csvSummary": "{total, number} 行 · 割り当て予定 {assigned, number} · 変更なし {unchanged, number} · エラー {errors, number}",
+  "organization.orgRoles.csvSummary":
+    "{total, number} 行 · 割り当て予定 {assigned, number} · 変更なし {unchanged, number} · エラー {errors, number}",
   "organization.orgRoles.csvTitle": "組織ロールの担当者をインポート（CSV）",
   "organization.orgRoles.definitionsTitle": "ロールの定義",
   "organization.orgRoles.delete": "削除",
-  "organization.orgRoles.deleteLead": "組織ロールを削除すると、すべての担当者の割り当てと職務分離（SoD）の競合ルールも削除されます。",
+  "organization.orgRoles.deleteLead":
+    "組織ロールを削除すると、すべての担当者の割り当てと職務分離（SoD）の競合ルールも削除されます。",
   "organization.orgRoles.deleteTitle": "組織ロール「{name}」を削除しますか？",
   "organization.orgRoles.department": "部署",
   "organization.orgRoles.edit": "編集",
   "organization.orgRoles.editTitle": "組織ロール「{name}」を編集",
   "organization.orgRoles.holderPerson": "ユーザー",
   "organization.orgRoles.holdersCount": "有効な担当者",
-  "organization.orgRoles.holdersLead": "特定の部門に担当者を割り当て、下位部門への継承を選択できます。組織ルートの既定の担当者にも指定できます。",
+  "organization.orgRoles.holdersLead":
+    "特定の部門に担当者を割り当て、下位部門への継承を選択できます。組織ルートの既定の担当者にも指定できます。",
   "organization.orgRoles.holdersNone": "ロールの担当者は未割り当てです。",
   "organization.orgRoles.holdersTitle": "部門別の担当者",
   "organization.orgRoles.importAssign": "割り当て",
   "organization.orgRoles.inheritanceScope": "継承",
-  "organization.orgRoles.lead": "財務担当、人事担当、法務、購買などの職務ロールを定義し、部門ごとの担当者と継承範囲を設定して職務分離を適用します。これらのロールはドライブの共有、データノード、承認に使えます。",
+  "organization.orgRoles.lead":
+    "財務担当、人事担当、法務、購買などの職務ロールを定義し、部門ごとの担当者と継承範囲を設定して職務分離を適用します。これらのロールはドライブの共有、データノード、承認に使えます。",
   "organization.orgRoles.namePlaceholder": "例：財務担当",
   "organization.orgRoles.none": "組織の職務ロールはまだ定義されていません。",
   "organization.orgRoles.removeHolder": "削除",
   "organization.orgRoles.removeHolderLead": "このロールでのみ付与されたリソースへのアクセス権は直ちに失われます。",
   "organization.orgRoles.removeHolderTitle": "{name} へのロールの割り当てを解除しますか？",
   "organization.orgRoles.resolveAction": "解決",
-  "organization.orgRoles.resolveLead": "ロールと部門ごとの有効な担当者を確認します。直接割り当て、継承元の最も近い上位部門、組織ルートの既定値の順に調べます。",
+  "organization.orgRoles.resolveLead":
+    "ロールと部門ごとの有効な担当者を確認します。直接割り当て、継承元の最も近い上位部門、組織ルートの既定値の順に調べます。",
   "organization.orgRoles.resolveNone": "この部門に該当する有効な担当者はいません。",
   "organization.orgRoles.resolveResult": "{role} · {source}（{path}）",
   "organization.orgRoles.resolveTitle": "ロールの解決をテスト",
@@ -1315,10 +1516,12 @@ export default {
   "organization.orgRoles.source.none": "未割り当て",
   "organization.orgRoles.source.root_default": "組織ルートの既定値",
   "organization.orgRoles.title": "組織内の役割",
-  "organization.privacy.lead": "集計対象の人数がしきい値を下回る場合、すべての人材ダッシュボードとレポートで集計指標を非表示にします（既定値：{defaultSize, number} 人、下限：{floor, number} 人）。",
+  "organization.privacy.lead":
+    "集計対象の人数がしきい値を下回る場合、すべての人材ダッシュボードとレポートで集計指標を非表示にします（既定値：{defaultSize, number} 人、下限：{floor, number} 人）。",
   "organization.privacy.minimumGroupSize": "グループの最小人数",
   "organization.privacy.minimumGroupSizeLabel": "集計グループごとの最小人数",
-  "organization.privacy.minimumGroupSizeLead": "絞り込み後の人数がこの値を下回る場合、ダッシュボードとレポートで比率、件数、元データの行を非表示にします。{floor, number} 未満には設定できません。",
+  "organization.privacy.minimumGroupSizeLead":
+    "絞り込み後の人数がこの値を下回る場合、ダッシュボードとレポートで比率、件数、元データの行を非表示にします。{floor, number} 未満には設定できません。",
   "organization.privacy.title": "人材分析のプライバシー",
   "organization.role": "ロール",
   "organization.role.admin": "管理者",
@@ -1326,20 +1529,25 @@ export default {
   "organization.role.member": "メンバー",
   "organization.role.owner": "オーナー",
   "organization.roleOf": "{name} の役割",
-  "organization.roles.admin": "ユーザーの招待、削除、利用停止、オーナー未満のロールの変更、グループとドメインの管理、組織設定の変更ができます。",
+  "organization.roles.admin":
+    "ユーザーの招待、削除、利用停止、オーナー未満のロールの変更、グループとドメインの管理、組織設定の変更ができます。",
   "organization.roles.count": "ユーザー {count, number} 人",
-  "organization.roles.guest": "自分と共有されたコンテンツで作業できます。ゲストには組織のユーザーやグループは表示されません。",
+  "organization.roles.guest":
+    "自分と共有されたコンテンツで作業できます。ゲストには組織のユーザーやグループは表示されません。",
   "organization.roles.held": "担当者",
-  "organization.roles.lead": "組織のロールとその担当者を表示します。ロールは「組織とメンバー › ユーザー」で割り当てます。",
+  "organization.roles.lead":
+    "組織のロールとその担当者を表示します。ロールは「組織とメンバー › ユーザー」で割り当てます。",
   "organization.roles.may": "可能な操作",
   "organization.roles.member": "組織内でファイルを作成、共有し、ユーザーとグループを表示できます。",
-  "organization.roles.owner": "管理者の全操作に加え、オーナーの追加や変更ができます。組織には常に少なくとも 1 人のオーナーが必要です。",
+  "organization.roles.owner":
+    "管理者の全操作に加え、オーナーの追加や変更ができます。組織には常に少なくとも 1 人のオーナーが必要です。",
   "organization.roles.title": "管理者ロール",
   "organization.save": "保存",
   "organization.saved": "保存済み",
   "organization.seats.available": "空き {count, number} 席",
   "organization.seats.enforcement.hard": "上限を厳守",
-  "organization.seats.enforcement.hard.lead": "上限に達すると、ゲスト以外のメンバーの招待、インポート、再有効化を禁止します。",
+  "organization.seats.enforcement.hard.lead":
+    "上限に達すると、ゲスト以外のメンバーの招待、インポート、再有効化を禁止します。",
   "organization.seats.enforcement.soft": "柔軟な上限",
   "organization.seats.enforcement.soft.lead": "上限の超過を許可し、容量に関する警告とイベントを表示します。",
   "organization.seats.enforcementLabel": "上限の適用方法",
@@ -1370,14 +1578,17 @@ export default {
   "organization.spaces.confirm": "同期を確定",
   "organization.spaces.confirmRemoval": "削除するメンバーと取り消す招待を確認しました",
   "organization.spaces.count": "{count, number}",
-  "organization.spaces.denied": "グループとスペースの両方の管理者であることと、全員が参加条件を満たしていることを確認してください。",
+  "organization.spaces.denied":
+    "グループとスペースの両方の管理者であることと、全員が参加条件を満たしていることを確認してください。",
   "organization.spaces.description": "管理するスペースにグループ メンバーを同期します。リンクは任意です。",
   "organization.spaces.destination": "スペース",
   "organization.spaces.existing": "既存のスペースをリンク",
   "organization.spaces.failed": "メンバーを同期できませんでした。設定を確認してもう一度お試しください。",
-  "organization.spaces.history": "新しいメンバーにはチャットの招待と履歴のポリシーが適用されます。既存メンバーの履歴へのアクセス権は変わりません。",
+  "organization.spaces.history":
+    "新しいメンバーにはチャットの招待と履歴のポリシーが適用されます。既存メンバーの履歴へのアクセス権は変わりません。",
   "organization.spaces.incremental": "他のメンバーを維持",
-  "organization.spaces.incrementalHint": "現在のグループ メンバーが追加されます。直接または他のグループ経由で追加されたメンバーは残ります。",
+  "organization.spaces.incrementalHint":
+    "現在のグループ メンバーが追加されます。直接または他のグループ経由で追加されたメンバーは残ります。",
   "organization.spaces.inviting": "招待予定",
   "organization.spaces.keeping": "維持する他のメンバー",
   "organization.spaces.link": "スペースをリンク",
@@ -1387,8 +1598,10 @@ export default {
   "organization.spaces.name": "スペース名",
   "organization.spaces.new": "新しいスペースを作成",
   "organization.spaces.none": "スペースをリンクしない",
-  "organization.spaces.noOptions": "他に利用できるスペースはありません。ご自身が管理し、リンクを許可しているスペースのみ表示されます。",
-  "organization.spaces.pausedHint": "自動追加はオフです。この設定を保存すると、新しいグループ メンバーはこのスペースに追加されません。",
+  "organization.spaces.noOptions":
+    "他に利用できるスペースはありません。ご自身が管理し、リンクを許可しているスペースのみ表示されます。",
+  "organization.spaces.pausedHint":
+    "自動追加はオフです。この設定を保存すると、新しいグループ メンバーはこのスペースに追加されません。",
   "organization.spaces.preview": "変更をプレビュー",
   "organization.spaces.remove": "他の方法で追加されていないメンバーはグループを退出したときに削除",
   "organization.spaces.removing": "削除予定",
@@ -1396,10 +1609,12 @@ export default {
   "organization.spaces.reviewRemoval": "削除するメンバーまたは取り消す招待",
   "organization.spaces.reviewTitle": "「{name}」と同期",
   "organization.spaces.saved": "スペースの同期設定を更新しました",
-  "organization.spaces.sharedHint": "他のグループもこのスペースを使用しています。他のグループのメンバーと直接追加されたメンバーは残ります。このグループのみに限定して同期することはできません。",
+  "organization.spaces.sharedHint":
+    "他のグループもこのスペースを使用しています。他のグループのメンバーと直接追加されたメンバーは残ります。このグループのみに限定して同期することはできません。",
   "organization.spaces.stale": "メンバー構成が変わりました。確定前に最新の変更をプレビューしてください。",
   "organization.spaces.strict": "グループ メンバーのみ",
-  "organization.spaces.strictHint": "スペースのメンバー一覧が置き換えられ、グループ外の人への招待は取り消されます。参加できるのはグループ メンバーのみです。ご自身もグループに所属している必要があります。",
+  "organization.spaces.strictHint":
+    "スペースのメンバー一覧が置き換えられ、グループ外の人への招待は取り消されます。参加できるのはグループ メンバーのみです。ご自身もグループに所属している必要があります。",
   "organization.spaces.title": "チャット スペース",
   "organization.spaces.unlink": "リンクを解除",
   "organization.spaces.unlinked": "スペースのリンクを解除しました",
@@ -1413,7 +1628,8 @@ export default {
   "organization.starterPack.applyBlank": "空白から開始",
   "organization.starterPack.applying": "適用しています…",
   "organization.starterPack.back": "クイックスタートに戻る",
-  "organization.starterPack.blankNote": "「空白から開始」では何も追加されません。この組織の既存のパック、ファイル、メンバーはそのまま残ります。",
+  "organization.starterPack.blankNote":
+    "「空白から開始」では何も追加されません。この組織の既存のパック、ファイル、メンバーはそのまま残ります。",
   "organization.starterPack.catalogLabel": "利用可能なスターターパック",
   "organization.starterPack.category.all": "すべて",
   "organization.starterPack.category.demo": "フルデモ",
@@ -1421,16 +1637,21 @@ export default {
   "organization.starterPack.category.general": "一般",
   "organization.starterPack.category.industry": "業種",
   "organization.starterPack.category.operations": "業務運営と成長",
-  "organization.starterPack.cleanup": "このパックの追跡対象は {count, number} 件です。パックのファイルは編集内容も含めてゴミ箱に移動します。必要なファイルは先にコピーしてください。テンプレートと空の部署はアーカイブされます。割り当て済みのロール、メンバーがいる部署、その他のファイルは残ります。",
+  "organization.starterPack.cleanup":
+    "このパックの追跡対象は {count, number} 件です。パックのファイルは編集内容も含めてゴミ箱に移動します。必要なファイルは先にコピーしてください。テンプレートと空の部署はアーカイブされます。割り当て済みのロール、メンバーがいる部署、その他のファイルは残ります。",
   "organization.starterPack.clearFilters": "フィルタをクリア",
   "organization.starterPack.component.approvals": "承認テンプレート",
-  "organization.starterPack.component.approvals.lead": "すぐに申請を送信できるよう、あらかじめ用意された承認テンプレートを公開します。",
+  "organization.starterPack.component.approvals.lead":
+    "すぐに申請を送信できるよう、あらかじめ用意された承認テンプレートを公開します。",
   "organization.starterPack.component.departments": "部署とロール",
-  "organization.starterPack.component.departments.lead": "設定済みの部署階層と職務別の組織ロールです。必要に応じて承認限度額を設定できます。",
+  "organization.starterPack.component.departments.lead":
+    "設定済みの部署階層と職務別の組織ロールです。必要に応じて承認限度額を設定できます。",
   "organization.starterPack.component.policiesDrive": "ポリシーの共有ドライブ",
-  "organization.starterPack.component.policiesDrive.lead": "基本的なポリシー文書を収めた共有ドライブです。すべてのメンバーが閲覧でき、管理者が編集できます。",
+  "organization.starterPack.component.policiesDrive.lead":
+    "基本的なポリシー文書を収めた共有ドライブです。すべてのメンバーが閲覧でき、管理者が編集できます。",
   "organization.starterPack.component.samples": "サンプルファイル",
-  "organization.starterPack.component.samples.lead": "マイドライブにある編集可能なドキュメント、スプレッドシート、プレゼンテーションです。",
+  "organization.starterPack.component.samples.lead":
+    "マイドライブにある編集可能なドキュメント、スプレッドシート、プレゼンテーションです。",
   "organization.starterPack.component.skills": "組織のスキル",
   "organization.starterPack.component.skills.lead": "公開済みの組織のスキルを新規メンバー向けの案内に追加します。",
   "organization.starterPack.componentsHeading": "含めるコンポーネントを選択",
@@ -1447,27 +1668,34 @@ export default {
   "organization.starterPack.industry": "業種別のサンプル",
   "organization.starterPack.itemCount": "{count, number} 件",
   "organization.starterPack.language": "パックの言語",
-  "organization.starterPack.local": "ローカルモードで使用できる組織は 1 つだけです。さらに作成するにはアカウントを有効にしてください。",
+  "organization.starterPack.local":
+    "ローカルモードで使用できる組織は 1 つだけです。さらに作成するにはアカウントを有効にしてください。",
   "organization.starterPack.needsFiles": "サンプルファイルが必要です",
   "organization.starterPack.new": "新しい組織で始める",
-  "organization.starterPack.newLead": "あなたが新しい組織のオーナーになります。新しい組織にスターターパックは適用されません。いつでも元の組織に戻れます。データはコピーも削除もされません。",
+  "organization.starterPack.newLead":
+    "あなたが新しい組織のオーナーになります。新しい組織にスターターパックは適用されません。いつでも元の組織に戻れます。データはコピーも削除もされません。",
   "organization.starterPack.noMatches": "現在のフィルタに一致するスターターパックはありません。",
   "organization.starterPack.people": "{count} 人",
   "organization.starterPack.preparingCovers": "プレビューを準備しています（{index, number}/{total, number}）…",
-  "organization.starterPack.quickFiles": "「{name}」にファイル、部署、ロール、スキル、承認テンプレートを追加します。パックは管理コンソールで削除できます。",
+  "organization.starterPack.quickFiles":
+    "「{name}」にファイル、部署、ロール、スキル、承認テンプレートを追加します。パックは管理コンソールで削除できます。",
   "organization.starterPack.quickTeam": "{name} に社員 {count} 人、チャット、ファイルを追加します。",
   "organization.starterPack.removeAction": "スターターパックを削除",
-  "organization.starterPack.removedNotice": "スターターパック「{name}」を削除しました。もう一度適用するか、別のパックを選択できます。",
+  "organization.starterPack.removedNotice":
+    "スターターパック「{name}」を削除しました。もう一度適用するか、別のパックを選択できます。",
   "organization.starterPack.removing": "削除しています…",
-  "organization.starterPack.safetyNote": "「管理コンソール › アカウント › スターターパック」でパックを削除できます。編集したサンプルを残すには、削除前にコピーしてください。",
+  "organization.starterPack.safetyNote":
+    "「管理コンソール › アカウント › スターターパック」でパックを削除できます。編集したサンプルを残すには、削除前にコピーしてください。",
   "organization.starterPack.scope": "現在の組織 · {name}",
   "organization.starterPack.scopeBadge": "組織の設定 · 任意、いつでも削除可能",
   "organization.starterPack.searchLabel": "スターターパックを検索",
   "organization.starterPack.searchPlaceholder": "業種、チーム、ワークフローで検索…",
   "organization.starterPack.showFiles": "サンプルファイルを表示",
   "organization.starterPack.statusApplied": "適用済み",
-  "organization.starterPack.switch": "アカウントメニューから所属する組織を切り替えられます。データは組織ごとに保存されます。",
-  "organization.starterPack.switchFailed": "「{name}」を作成しましたが、切り替えられませんでした。「組織」を開いてもう一度お試しください。",
+  "organization.starterPack.switch":
+    "アカウントメニューから所属する組織を切り替えられます。データは組織ごとに保存されます。",
+  "organization.starterPack.switchFailed":
+    "「{name}」を作成しましたが、切り替えられませんでした。「組織」を開いてもう一度お試しください。",
   "organization.starterPack.target": "「{name}」に新しい項目を追加します。言語：{language}。",
   "organization.starterPack.team": "サンプルチーム",
   "organization.state.active": "有効",
@@ -1478,17 +1706,21 @@ export default {
   "organization.trustedDomains.added": "追加日",
   "organization.trustedDomains.addLead": "信頼できるドメインに制限する際に許可する外部ドメイン名を入力します。",
   "organization.trustedDomains.domain": "ドメイン",
-  "organization.trustedDomains.lead": "ファイル共有、ゲストの招待、外部へのメッセージ送信を許可する取引先のドメインを登録します。",
+  "organization.trustedDomains.lead":
+    "ファイル共有、ゲストの招待、外部へのメッセージ送信を許可する取引先のドメインを登録します。",
   "organization.trustedDomains.list": "信頼できる取引先ドメイン",
   "organization.trustedDomains.none": "信頼できる取引先ドメインはまだ登録されていません。",
   "organization.trustedDomains.note": "メモ",
   "organization.trustedDomains.only": "外部共有、ゲストの招待、外部へのメッセージ送信を信頼できるドメインに限定",
-  "organization.trustedDomains.onlyNote": "有効にすると、組織の確認済みドメインのアドレス、内部メンバー、以下の取引先ドメインのみが許可されます。",
+  "organization.trustedDomains.onlyNote":
+    "有効にすると、組織の確認済みドメインのアドレス、内部メンバー、以下の取引先ドメインのみが許可されます。",
   "organization.trustedDomains.placeholder": "partner.example",
   "organization.trustedDomains.policy": "外部との共同作業ポリシー",
-  "organization.trustedDomains.policyLead": "外部共有、ゲストの招待、外部へのメッセージ送信を信頼できるドメインに限定するか設定します。",
+  "organization.trustedDomains.policyLead":
+    "外部共有、ゲストの招待、外部へのメッセージ送信を信頼できるドメインに限定するか設定します。",
   "organization.trustedDomains.remove": "削除",
-  "organization.trustedDomains.removeLead": "信頼できるドメインに制限している場合、このドメインへの新たなファイル共有、ゲストの招待、外部メッセージは拒否されます。既存の権限とメンバー資格は取り消すまで有効です。",
+  "organization.trustedDomains.removeLead":
+    "信頼できるドメインに制限している場合、このドメインへの新たなファイル共有、ゲストの招待、外部メッセージは拒否されます。既存の権限とメンバー資格は取り消すまで有効です。",
   "organization.trustedDomains.removeTitle": "信頼できるドメインから {domain} を削除しますか？",
   "organization.trustedDomains.saved": "保存しました。次のリクエストから適用されます。",
   "organization.trustedDomains.title": "信頼できるドメイン",
@@ -1512,47 +1744,63 @@ export default {
   "organization.users.filterPendingActivation": "有効化待ち（{count, number}）",
   "organization.users.filterPendingShort": "有効化待ちを表示",
   "organization.users.handover": "引き継ぎが必要な責務",
-  "organization.users.handoverRequired": "先に、マークされた各グループに別の有効なオーナーを割り当ててください。すぐにアクセス権を取り消すにはアカウントを停止してください。",
+  "organization.users.handoverRequired":
+    "先に、マークされた各グループに別の有効なオーナーを割り当ててください。すぐにアクセス権を取り消すにはアカウントを停止してください。",
   "organization.users.hiddenBadge": "非表示",
   "organization.users.hideFromDirectory": "管理者以外のユーザーのディレクトリ検索結果にこの人を表示しない",
   "organization.users.invite": "新しいユーザーを招待",
   "organization.users.inviteByLink": "メールを送信せずに共有リンクを作成",
-  "organization.users.inviteCopyMessageBody": "Open Workspace の「{organization}」に招待されました（{email}）。\n\n次の使い捨てリンクを開いてアカウントを設定してください。\n{link}",
+  "organization.users.inviteCopyMessageBody":
+    "Open Workspace の「{organization}」に招待されました（{email}）。\n\n次の使い捨てリンクを開いてアカウントを設定してください。\n{link}",
   "organization.users.inviteCreatedNotice": "{email} 宛ての招待を作成しました。",
-  "organization.users.inviteLead": "ログイン プロバイダが確認したこのアドレスでログインすると、選択したロールで組織に参加します。招待は 30 日間有効です。",
-  "organization.users.inviteLinkLead": "招待した相手にこのリンクを送信してください。アカウント作成に 1 回だけ使用できます。リンクは再表示されません。",
-  "organization.users.inviteLinkRenewedLead": "新しい使い捨ての招待リンクを作成し、以前のリンクを無効にしました。このリンクは再表示されないため、招待相手に直接送信してください。",
+  "organization.users.inviteLead":
+    "ログイン プロバイダが確認したこのアドレスでログインすると、選択したロールで組織に参加します。招待は 30 日間有効です。",
+  "organization.users.inviteLinkLead":
+    "招待した相手にこのリンクを送信してください。アカウント作成に 1 回だけ使用できます。リンクは再表示されません。",
+  "organization.users.inviteLinkRenewedLead":
+    "新しい使い捨ての招待リンクを作成し、以前のリンクを無効にしました。このリンクは再表示されないため、招待相手に直接送信してください。",
   "organization.users.inviteLinkTitle": "この招待リンクを共有",
-  "organization.users.inviteMailReady": "ワークスペースのメールは設定済みです。使い捨ての参加リンクを含む招待メールが自動送信されます。",
+  "organization.users.inviteMailReady":
+    "ワークスペースのメールは設定済みです。使い捨ての参加リンクを含む招待メールが自動送信されます。",
   "organization.users.inviteMailSetupHint": "招待を自動送信するにはワークスペースのメールを設定してください。",
-  "organization.users.inviteNoMailSso": "メールは送信されません。招待された人は会社のログインサービスでログインすると自動的に参加します。",
-  "organization.users.inviteNoMailWarning": "ワークスペースのメールが未設定のため、メールは送信されません。「メールを送信せずに共有リンクを作成」を選択するか、先にメール送信を設定してください。",
-  "organization.users.inviteOwnEmailLead": "指定したメールアドレスを選択したロールで招待します（有効期間は 30 日間）。ワークスペースのメールが設定済みの場合は、使い捨ての参加リンクが自動送信されます。",
-  "organization.users.inviteOwnLinkLead": "30 日間有効な使い捨てリンクを作成します。招待相手に直接共有すると、相手は名前とパスキーまたはパスワードを設定して参加できます。",
+  "organization.users.inviteNoMailSso":
+    "メールは送信されません。招待された人は会社のログインサービスでログインすると自動的に参加します。",
+  "organization.users.inviteNoMailWarning":
+    "ワークスペースのメールが未設定のため、メールは送信されません。「メールを送信せずに共有リンクを作成」を選択するか、先にメール送信を設定してください。",
+  "organization.users.inviteOwnEmailLead":
+    "指定したメールアドレスを選択したロールで招待します（有効期間は 30 日間）。ワークスペースのメールが設定済みの場合は、使い捨ての参加リンクが自動送信されます。",
+  "organization.users.inviteOwnLinkLead":
+    "30 日間有効な使い捨てリンクを作成します。招待相手に直接共有すると、相手は名前とパスキーまたはパスワードを設定して参加できます。",
   "organization.users.inviteSentEmailNotice": "{email} に招待メールを送信しました。",
   "organization.users.issueBatchActivation": "有効化コードを発行",
   "organization.users.lastOwner": "唯一の有効なグループオーナー",
-  "organization.users.lead": "組織のユーザーです。利用停止中は作業できませんが、ファイルは保持されます。削除するとメンバー資格とそれに伴うすべてのアクセス権を失います。",
+  "organization.users.lead":
+    "組織のユーザーです。利用停止中は作業できませんが、ファイルは保持されます。削除するとメンバー資格とそれに伴うすべてのアクセス権を失います。",
   "organization.users.link": "リンク",
   "organization.users.markDeparted": "退職済みにする",
   "organization.users.moreActions": "{name} のその他の操作",
   "organization.users.noneMatching": "この条件に一致するユーザーはいません。",
-  "organization.users.offboardLead": "このメンバーを退職済みにし、有効なセッションを終了して個人エージェントへの委任を取り消し、ライセンスを解放します。過去の記録には名前とプロフィールのスナップショットが残ります。",
+  "organization.users.offboardLead":
+    "このメンバーを退職済みにし、有効なセッションを終了して個人エージェントへの委任を取り消し、ライセンスを解放します。過去の記録には名前とプロフィールのスナップショットが残ります。",
   "organization.users.offboardReason": "退職時のメモ（任意）",
   "organization.users.offboardReasonPlaceholder": "例：退職、契約満了",
   "organization.users.offboardTitle": "{name} を退職済みにしますか？",
   "organization.users.pendingBannerLabel": "有効化待ちのアカウント",
-  "organization.users.pendingBannerLead": "事前にアカウントを作成したメンバーがパスキーまたはパスワードを設定できるよう、使い捨ての有効化コードとリンクを発行します。",
+  "organization.users.pendingBannerLead":
+    "事前にアカウントを作成したメンバーがパスキーまたはパスワードを設定できるよう、使い捨ての有効化コードとリンクを発行します。",
   "organization.users.pendingBannerTitle": "まだアカウントを有効化していないメンバーが {count, number} 人います",
   "organization.users.reactivate": "再有効化",
   "organization.users.reading": "読み方",
-  "organization.users.readingLead": "名前のピンイン、かな、ローマ字を入力すると、読み方や頭文字で検索できます。空欄にすると削除されます。",
+  "organization.users.readingLead":
+    "名前のピンイン、かな、ローマ字を入力すると、読み方や頭文字で検索できます。空欄にすると削除されます。",
   "organization.users.readingOf": "{name} の読み方",
-  "organization.users.recoveryLead": "本人に直接リンクを渡してください。1 回だけログインし、パスキーの追加や新しいパスワードの設定ができます。リンクは再表示されず、使用履歴は監査ログに記録されます。",
+  "organization.users.recoveryLead":
+    "本人に直接リンクを渡してください。1 回だけログインし、パスキーの追加や新しいパスワードの設定ができます。リンクは再表示されず、使用履歴は監査ログに記録されます。",
   "organization.users.recoveryLink": "復旧リンク",
   "organization.users.recoveryTitle": "{name} の復旧リンク",
   "organization.users.remove": "組織から削除",
-  "organization.users.removeLead": "メンバー資格に伴うすべてのアクセス権を失います。アカウントと、この組織で所有するファイルは残ります。",
+  "organization.users.removeLead":
+    "メンバー資格に伴うすべてのアクセス権を失います。アカウントと、この組織で所有するファイルは残ります。",
   "organization.users.removeName": "{name} を組織から削除",
   "organization.users.removeTitle": "「{name}」を削除しますか？",
   "organization.users.searchLabel": "氏名またはメールアドレスでユーザーを絞り込む",
@@ -1560,7 +1808,8 @@ export default {
   "organization.users.send": "招待を送信",
   "organization.users.serviceMaintainer": "サービスの管理担当者（自動的に解除）",
   "organization.users.serviceOwner": "サービスアカウントのオーナー",
-  "organization.users.serviceTransfer": "先にこれらのサービスアカウントを移管してください。すぐにアクセスを遮断するには、メンバーのアカウントを停止してください。",
+  "organization.users.serviceTransfer":
+    "先にこれらのサービスアカウントを移管してください。すぐにアクセスを遮断するには、メンバーのアカウントを停止してください。",
   "organization.users.setReading": "名前の読み方を設定",
   "organization.users.statePendingActivation": "有効化待ち",
   "organization.users.suspend": "利用停止",
@@ -1569,14 +1818,18 @@ export default {
   "organization.users.thisOrganization": "所属組織",
   "organization.users.title": "ユーザー",
   "organization.users.transferChoose": "メンバーを選択",
-  "organization.users.transferDrive": "ドライブとドキュメント：ファイル、フォルダ、サイト、フロー、本人が単独で管理している共有ドライブ",
-  "organization.users.transferLead": "リンクと共有設定は変わらず、新しいオーナーからの共有になります。移管した各ファイルは監査ログに記録されます。ダウンロード済みまたは印刷済みのコピーは回収できません。",
-  "organization.users.transferNotYours": "現在の管理者ロールではファイルを移管できません。他の人に引き継ぐには、このユーザーを削除する前に組織の管理者に移管を依頼してください。",
+  "organization.users.transferDrive":
+    "ドライブとドキュメント：ファイル、フォルダ、サイト、フロー、本人が単独で管理している共有ドライブ",
+  "organization.users.transferLead":
+    "リンクと共有設定は変わらず、新しいオーナーからの共有になります。移管した各ファイルは監査ログに記録されます。ダウンロード済みまたは印刷済みのコピーは回収できません。",
+  "organization.users.transferNotYours":
+    "現在の管理者ロールではファイルを移管できません。他の人に引き継ぐには、このユーザーを削除する前に組織の管理者に移管を依頼してください。",
   "organization.users.transferred": "ファイル {files, number} 件と共有ドライブ {drives, number} 件を移管しました。",
-  "organization.users.transferredMore": "ほかにフローなど {count, number} 件を移管しました。元のオーナーとして実行していたフローは、新しいオーナーが有効にするまで停止します。",
+  "organization.users.transferredMore":
+    "ほかにフローなど {count, number} 件を移管しました。元のオーナーとして実行していたフローは、新しいオーナーが有効にするまで停止します。",
   "organization.users.transferTitle": "データを移行",
   "organization.users.transferTo": "移行先",
   "organization.users.viewTabs": "ディレクトリのメンバー表示",
   "organization.users.workspaceMail": "ワークスペースのメール",
-  "organization.you": "自分"
+  "organization.you": "自分",
 };

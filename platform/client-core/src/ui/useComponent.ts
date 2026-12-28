@@ -6,10 +6,14 @@ export function useComponent<T>(load: (() => Promise<T>) | undefined) {
   useEffect(() => {
     if (!load) return;
     let live = true;
-    void load().catch(() => null).then(component => {
-      if (live) setLoaded({ load, component });
-    });
-    return () => { live = false; };
+    void load()
+      .catch(() => null)
+      .then((component) => {
+        if (live) setLoaded({ load, component });
+      });
+    return () => {
+      live = false;
+    };
   }, [load]);
   if (!load) return null;
   return loaded?.load === load ? loaded.component : undefined;

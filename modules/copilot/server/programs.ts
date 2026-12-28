@@ -1,15 +1,18 @@
 import { randomUUID } from "node:crypto";
-import { DEVICE_ACT, DEVICE_LIMITS, type DeviceStart, type RunView } from "@open-workspace/copilot-contracts";
+import { DEVICE_ACT, DEVICE_LIMITS } from "@open-workspace/copilot-contracts";
+import type { DeviceStart, RunView } from "@open-workspace/copilot-contracts";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { PROGRAM_WORK_LIST, type ProgramWork, type ProgramWorkAsk, type ProgramWorkPlace } from "@open-workspace/core/program-work";
+import { PROGRAM_WORK_LIST } from "@open-workspace/core/program-work";
+import type { ProgramWork, ProgramWorkAsk, ProgramWorkPlace } from "@open-workspace/core/program-work";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { OwnPrograms } from "@open-workspace/server-core/own-programs";
 import type { Devices, DeviceTurn } from "./devices.ts";
-import type { CopilotRepository, StoredDevice, StoredDeviceTask } from "./repository.ts";
 import { programIn } from "./program-names.ts";
-import { DEVICE_PROVIDER, type createRuns } from "./runs.ts";
+import type { CopilotRepository, StoredDevice, StoredDeviceTask } from "./repository.ts";
+import { DEVICE_PROVIDER } from "./runs.ts";
+import type { createRuns } from "./runs.ts";
 
 /*
  * Work for the agent programs on people's own computers that they ask their assistant for in another app, as with a
@@ -19,14 +22,23 @@ import { DEVICE_PROVIDER, type createRuns } from "./runs.ts";
  */
 
 /** How many of its latest turns are looked through, and how many steps the window shows. */
-const LOOKED = 100, SHOWN = 10, STEPS = 6;
+const LOOKED = 100,
+  SHOWN = 10,
+  STEPS = 6;
 const MATERIAL = 24_000;
 /** How much of what a call would write the window shows, in characters. */
 const WRITTEN = 2_000;
 
 type Runs = Pick<ReturnType<typeof createRuns>, "start" | "read">;
 
-export function createOwnPrograms({ repository, devices, runs, localization, now = Date.now, changed }: {
+export function createOwnPrograms({
+  repository,
+  devices,
+  runs,
+  localization,
+  now = Date.now,
+  changed,
+}: {
   repository: CopilotRepository;
   devices: Pick<Devices, "turn" | "allowance" | "online">;
   runs: Runs;
@@ -34,24 +46,33 @@ export function createOwnPrograms({ repository, devices, runs, localization, now
   /** Tells the person's clients that one of these pieces of work began or could not. */
   changed(context: ExecutionContext, device: string): Promise<void>;
   now?: () => number;
-}): OwnPrograms & { list(place: Pick<ProgramWorkPlace, "app" | "place">, context: ExecutionContext): Promise<ProgramWork[]> } {
+}): OwnPrograms & {
+  list(place: Pick<ProgramWorkPlace, "app" | "place">, context: ExecutionContext): Promise<ProgramWork[]>;
+} {
   async function programs(workspace: string, person: string): Promise<StoredDevice[]> {
     const allowed = await devices.allowance(workspace, person);
     if (!allowed?.remote) return [];
     const ready = (device: StoredDevice) => Number(devices.online(device) && !device.problem) * 2 + Number(device.main);
-    return (await repository.devices(workspace, person)).filter(device => device.handover && allowed.agents.includes(device.agent))
+    return (await repository.devices(workspace, person))
+      .filter((device) => device.handover && allowed.agents.includes(device.agent))
       .sort((left, right) => ready(right) - ready(left));
   }
   /** What was asked from a place, newest first. */
   async function works(workspace: string, person: string, app: string, place: string): Promise<StoredDeviceTask[]> {
     const own = await repository.devices(workspace, person);
-    const all = await Promise.all(own.map(device => repository.recentDeviceTasks(workspace, device.id, LOOKED)));
-    return all.flat().filter(task => task.person === person && task.from?.app === app && task.from.place === place)
+    const all = await Promise.all(own.map((device) => repository.recentDeviceTasks(workspace, device.id, LOOKED)));
+    return all
+      .flat()
+      .filter((task) => task.person === person && task.from?.app === app && task.from.place === place)
       .sort((left, right) => right.createdAt - left.createdAt);
   }
   /** The last work asked for in the same thread, which may have begun it. */
-  const before = async (context: ExecutionContext, { app, place, thread }: ProgramWorkPlace) => thread === undefined ? undefined
-    : (await works(context.workspace, context.actor.id, app, place)).find(({ from }) => from!.thread === thread || from!.item === thread);
+  const before = async (context: ExecutionContext, { app, place, thread }: ProgramWorkPlace) =>
+    thread === undefined
+      ? undefined
+      : (await works(context.workspace, context.actor.id, app, place)).find(
+          ({ from }) => from!.thread === thread || from!.item === thread,
+        );
   const going = (task: StoredDeviceTask) => task.state === "waiting" || task.state === "running";
 
   return {
@@ -61,7 +82,7 @@ export function createOwnPrograms({ repository, devices, runs, localization, now
       const spoken = programIn(words, all);
       // In a thread the work goes on with the program that did it, unless the words name another.
       const earlier = spoken ? undefined : (await before(context, from))?.device;
-      const found = spoken ?? all.find(device => device.id === earlier);
+      const found = spoken ?? all.find((device) => device.id === earlier);
       return found && { id: found.id, name: found.name, deviceName: found.deviceName };
     },
 
@@ -70,7 +91,12 @@ export function createOwnPrograms({ repository, devices, runs, localization, now
       const known = await localization?.(workspace, actor.id);
       // The person wrote it themself, and the app that carries it on has checked that. The run is theirs, as at a client.
       const own: ExecutionContext = {
-        workspace, role: context.role, actor: { id: actor.id, kind: "person", name: actor.name }, requestId: randomUUID(), channel: "http", scopes: ["read", "write"],
+        workspace,
+        role: context.role,
+        actor: { id: actor.id, kind: "person", name: actor.name },
+        requestId: randomUUID(),
+        channel: "http",
+        scopes: ["read", "write"],
         ...(known && { localization: known }),
       };
       try {
@@ -80,13 +106,31 @@ export function createOwnPrograms({ repository, devices, runs, localization, now
         const session = last && last.device === program.id && !going(last) ? last.from!.session : undefined;
         const kept = session === undefined ? undefined : await repository.session(workspace, session);
         const input: DeviceStart = { device: program.id, prompt: words };
-        const turn: DeviceTurn = await devices.turn(input, own, { from, ...(material && { material: material.slice(0, MATERIAL) }) });
-        await runs.start({ prompt: words, ...(kept?.user === actor.id && { session: kept.id }) }, own, undefined, undefined, undefined, turn);
+        const turn: DeviceTurn = await devices.turn(input, own, {
+          from,
+          ...(material && { material: material.slice(0, MATERIAL) }),
+        });
+        await runs.start(
+          { prompt: words, ...(kept?.user === actor.id && { session: kept.id }) },
+          own,
+          undefined,
+          undefined,
+          undefined,
+          turn,
+        );
       } catch (error) {
         if (!(error instanceof WorkspaceError)) throw error;
         const ended = now();
         await repository.addDeviceTask({
-          workspace, person: actor.id, id: randomUUID(), device: program.id, state: "failed", createdAt: ended, contactAt: ended, endedAt: ended, from,
+          workspace,
+          person: actor.id,
+          id: randomUUID(),
+          device: program.id,
+          state: "failed",
+          createdAt: ended,
+          contactAt: ended,
+          endedAt: ended,
+          from,
           error: error.message.slice(0, 1000),
         });
       }
@@ -96,31 +140,63 @@ export function createOwnPrograms({ repository, devices, runs, localization, now
     async ended(workspace, run) {
       const record = await repository.run(workspace, run);
       if (!record?.provider.startsWith(DEVICE_PROVIDER) || !record.endedAt) return;
-      const from = (await repository.recentDeviceTasks(workspace, record.provider.slice(DEVICE_PROVIDER.length), LOOKED)).find(task => task.from?.run === run)?.from;
+      const from = (
+        await repository.recentDeviceTasks(workspace, record.provider.slice(DEVICE_PROVIDER.length), LOOKED)
+      ).find((task) => task.from?.run === run)?.from;
       if (!from) return;
       const { app, place, item, thread } = from;
-      return { app, place, item, ...(thread && { thread }), person: record.user, state: record.state === "done" ? "done" : record.state === "cancelled" ? "cancelled" : "failed", answer: record.answer };
+      return {
+        app,
+        place,
+        item,
+        ...(thread && { thread }),
+        person: record.user,
+        state: record.state === "done" ? "done" : record.state === "cancelled" ? "cancelled" : "failed",
+        answer: record.answer,
+      };
     },
 
     async list({ app, place }, context) {
-      const own = new Map((await repository.devices(context.workspace, context.actor.id)).map(device => [device.id, device]));
+      const own = new Map(
+        (await repository.devices(context.workspace, context.actor.id)).map((device) => [device.id, device]),
+      );
       const tasks = (await works(context.workspace, context.actor.id, app, place)).slice(0, SHOWN);
-      return Promise.all(tasks.map(async (task): Promise<ProgramWork> => {
-        const device = own.get(task.device)!;
-        const { run, session, item, thread } = task.from!;
-        const view: RunView | undefined = run ? await runs.read(run, context).catch(() => undefined) : undefined;
-        const ask = view?.state === "waiting" ? asked(view) : undefined;
-        const state = view ? view.state === "waiting" && !ask ? "running" : view.state : going(task) ? "running" : task.state;
-        const error = view?.error ?? task.error;
-        const ended = view ? view.endedAt : task.endedAt;
-        return {
-          item, ...(thread && { thread }), ...(view && { run, session }), name: device.name, deviceName: device.deviceName,
-          state: state as ProgramWork["state"],
-          steps: (view?.steps ?? []).slice(-STEPS).map(step => ({ id: step.call, capability: step.capability, title: step.title, outcome: step.outcome })),
-          stepCount: view?.steps.length ?? 0, ...(ask && { ask }), ...(state === "failed" && error && { error }),
-          startedAt: task.createdAt, ...(ended !== undefined && { endedAt: ended }),
-        };
-      }));
+      return Promise.all(
+        tasks.map(async (task): Promise<ProgramWork> => {
+          const device = own.get(task.device)!;
+          const { run, session, item, thread } = task.from!;
+          const view: RunView | undefined = run ? await runs.read(run, context).catch(() => undefined) : undefined;
+          const ask = view?.state === "waiting" ? asked(view) : undefined;
+          const state = view
+            ? view.state === "waiting" && !ask
+              ? "running"
+              : view.state
+            : going(task)
+              ? "running"
+              : task.state;
+          const error = view?.error ?? task.error;
+          const ended = view ? view.endedAt : task.endedAt;
+          return {
+            item,
+            ...(thread && { thread }),
+            ...(view && { run, session }),
+            name: device.name,
+            deviceName: device.deviceName,
+            state: state as ProgramWork["state"],
+            steps: (view?.steps ?? []).slice(-STEPS).map((step) => ({
+              id: step.call,
+              capability: step.capability,
+              title: step.title,
+              outcome: step.outcome,
+            })),
+            stepCount: view?.steps.length ?? 0,
+            ...(ask && { ask }),
+            ...(state === "failed" && error && { error }),
+            startedAt: task.createdAt,
+            ...(ended !== undefined && { endedAt: ended }),
+          };
+        }),
+      );
     },
   };
 }
@@ -129,41 +205,115 @@ function asked({ ask }: RunView): ProgramWorkAsk | undefined {
   if (!ask) return;
   if (ask.capability !== DEVICE_ACT) {
     const detail = written(ask.input);
-    return { id: ask.id, kind: "workspace", title: ask.question, capability: ask.capability, effect: ask.effect, ...(detail && { detail }), ...(ask.link && { link: ask.link }) };
+    return {
+      id: ask.id,
+      kind: "workspace",
+      title: ask.question,
+      capability: ask.capability,
+      effect: ask.effect,
+      ...(detail && { detail }),
+      ...(ask.link && { link: ask.link }),
+    };
   }
   const input = (ask.input ?? {}) as Partial<ProgramWorkAsk>;
   return {
-    id: ask.id, kind: input.kind ?? "other", title: input.title ?? ask.question,
-    ...(input.detail && { detail: input.detail }), ...(input.outside && { outside: true as const }), ...(input.holds && { holds: true as const }),
+    id: ask.id,
+    kind: input.kind ?? "other",
+    title: input.title ?? ask.question,
+    ...(input.detail && { detail: input.detail }),
+    ...(input.outside && { outside: true as const }),
+    ...(input.holds && { holds: true as const }),
   };
 }
 /** What a call would write, so that nobody allows a message they have not read. The rest is on the request's page. */
 function written(input: unknown): string | undefined {
   if (!input || typeof input !== "object") return;
-  const said = ["text", "body", "content", "message", "description", "title", "subject", "name"].map(key => (input as Record<string, unknown>)[key]);
+  const said = ["text", "body", "content", "message", "description", "title", "subject", "name"].map(
+    (key) => (input as Record<string, unknown>)[key],
+  );
   const first = said.find((value): value is string => typeof value === "string" && value.trim() !== "");
   return first && first.length > WRITTEN ? first.slice(0, WRITTEN) + "\u2026" : first;
 }
 
 const word: JsonSchema = { type: "string" };
-const object = (properties: Record<string, JsonSchema>, required: string[]): JsonSchema & { type: "object" } => ({ type: "object", additionalProperties: false, required, properties });
-const inPerson = "What a person's own computer does for them is shown to them alone, at a client of theirs. A program that works for them reads its run.";
+const object = (properties: Record<string, JsonSchema>, required: string[]): JsonSchema & { type: "object" } => ({
+  type: "object",
+  additionalProperties: false,
+  required,
+  properties,
+});
+const inPerson =
+  "What a person's own computer does for them is shown to them alone, at a client of theirs. A program that works for them reads its run.";
 const definition: CapabilityDefinition = {
-  version: 1, module: "copilot", execution: "inline", openWorld: false, id: PROGRAM_WORK_LIST, kind: "query", effect: "none", idempotent: true,
-  requires: { scopes: ["read"] }, channels: ["http"], leftOut: { mcp: inPerson, cli: inPerson, automation: inPerson }, acts: [{ act: "read", resource: "copilot.run" }],
-  description: "Lists the work that the caller asked for in one place of another app, as a Chat conversation, and that an agent program on their computer does or did: where it stands, its last steps and what it asks permission for.",
-  input: object({ app: { type: "string", minLength: 1, maxLength: 40 }, place: { type: "string", minLength: 1, maxLength: 200 } }, ["app", "place"]),
-  output: object({
-    work: {
-      type: "array", items: object({
-        item: word, thread: word, run: word, session: word, name: word, deviceName: word, state: { enum: ["running", "waiting", "done", "failed", "cancelled"] },
-        steps: { type: "array", items: object({ id: word, capability: word, title: word, outcome: word }, ["id", "capability", "title", "outcome"]) }, stepCount: { type: "integer" },
-        ask: object({ id: word, kind: word, title: word, detail: word, outside: { type: "boolean", enum: [true] }, holds: { type: "boolean", enum: [true] }, capability: word, effect: word, link: word }, ["id", "kind", "title"]),
-        error: word, startedAt: { type: "number" }, endedAt: { type: "number" },
-      }, ["item", "name", "deviceName", "state", "steps", "stepCount", "startedAt"]),
+  version: 1,
+  module: "copilot",
+  execution: "inline",
+  openWorld: false,
+  id: PROGRAM_WORK_LIST,
+  kind: "query",
+  effect: "none",
+  idempotent: true,
+  requires: { scopes: ["read"] },
+  channels: ["http"],
+  leftOut: { mcp: inPerson, cli: inPerson, automation: inPerson },
+  acts: [{ act: "read", resource: "copilot.run" }],
+  description:
+    "Lists the work that the caller asked for in one place of another app, as a Chat conversation, and that an agent program on their computer does or did: where it stands, its last steps and what it asks permission for.",
+  input: object(
+    { app: { type: "string", minLength: 1, maxLength: 40 }, place: { type: "string", minLength: 1, maxLength: 200 } },
+    ["app", "place"],
+  ),
+  output: object(
+    {
+      work: {
+        type: "array",
+        items: object(
+          {
+            item: word,
+            thread: word,
+            run: word,
+            session: word,
+            name: word,
+            deviceName: word,
+            state: { enum: ["running", "waiting", "done", "failed", "cancelled"] },
+            steps: {
+              type: "array",
+              items: object({ id: word, capability: word, title: word, outcome: word }, [
+                "id",
+                "capability",
+                "title",
+                "outcome",
+              ]),
+            },
+            stepCount: { type: "integer" },
+            ask: object(
+              {
+                id: word,
+                kind: word,
+                title: word,
+                detail: word,
+                outside: { type: "boolean", enum: [true] },
+                holds: { type: "boolean", enum: [true] },
+                capability: word,
+                effect: word,
+                link: word,
+              },
+              ["id", "kind", "title"],
+            ),
+            error: word,
+            startedAt: { type: "number" },
+            endedAt: { type: "number" },
+          },
+          ["item", "name", "deviceName", "state", "steps", "stepCount", "startedAt"],
+        ),
+      },
     },
-  }, ["work"]),
+    ["work"],
+  ),
 };
-export const programCapabilities = (programs: ReturnType<typeof createOwnPrograms>): Capability[] => [{
-  definition, run: async (input: { app: string; place: string }, context) => ({ work: await programs.list(input, context) }),
-} as Capability];
+export const programCapabilities = (programs: ReturnType<typeof createOwnPrograms>): Capability[] => [
+  {
+    definition,
+    run: async (input: { app: string; place: string }, context) => ({ work: await programs.list(input, context) }),
+  } as Capability,
+];

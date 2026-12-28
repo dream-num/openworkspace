@@ -17,7 +17,7 @@ async function controlAddress() {
   await new Promise<void>((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
   const address = server.address();
   assert.ok(address && typeof address === "object");
-  await new Promise<void>(resolve => server.close(() => resolve()));
+  await new Promise<void>((resolve) => server.close(() => resolve()));
   return "127.0.0.1:" + address.port;
 }
 
@@ -28,10 +28,18 @@ export async function mediaClusterServer(t: TestContext, settings: Record<string
   const pg = await startTestPostgres();
   const data = mkdtempSync(join(tmpdir(), "rtc-cluster-"));
   const env = {
-    WORKSPACE_DATA: data, WORKSPACE_URL: PAGE, WORKSPACE_AUTH: "oidc",
-    WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database(),
-    WORKSPACE_BUS: await clusterBus(t), WORKSPACE_STORAGE: "s3", WORKSPACE_S3_FORCE_PATH_STYLE: "true", WORKSPACE_S3_ENDPOINT: s3.url, WORKSPACE_S3_BUCKET: "workspace",
-    WORKSPACE_S3_ACCESS_KEY_ID: "stand-in-key", WORKSPACE_S3_SECRET_ACCESS_KEY: "stand-in-secret",
+    WORKSPACE_DATA: data,
+    WORKSPACE_URL: PAGE,
+    WORKSPACE_AUTH: "oidc",
+    WORKSPACE_DATABASE: "postgres",
+    WORKSPACE_DATABASE_URL: await pg.database(),
+    WORKSPACE_BUS: await clusterBus(t),
+    WORKSPACE_STORAGE: "s3",
+    WORKSPACE_S3_FORCE_PATH_STYLE: "true",
+    WORKSPACE_S3_ENDPOINT: s3.url,
+    WORKSPACE_S3_BUCKET: "workspace",
+    WORKSPACE_S3_ACCESS_KEY_ID: "stand-in-key",
+    WORKSPACE_S3_SECRET_ACCESS_KEY: "stand-in-secret",
   };
   const network = createBusNetwork();
   const rtc = { ...settings, WORKSPACE_RTC_MEDIA_CLUSTER: "true", WORKSPACE_RTC_MEDIA_URL: "" };
@@ -63,8 +71,16 @@ export async function mediaClusterServer(t: TestContext, settings: Record<string
       const issued = await app.capability("workspace.cluster.token.create", { roles }, admin);
       assert.equal(issued.status, 200);
       const directory = join(data, name);
-      const joined = await joinCluster({ token: issued.body.token, url: address, roles, name, data: directory,
-        address: await controlAddress(), version: view.version, features: view.features });
+      const joined = await joinCluster({
+        token: issued.body.token,
+        url: address,
+        roles,
+        name,
+        data: directory,
+        address: await controlAddress(),
+        version: view.version,
+        features: view.features,
+      });
       return { joined, directory };
     }
     async function attach(name: string, local: string) {
@@ -77,7 +93,9 @@ export async function mediaClusterServer(t: TestContext, settings: Record<string
     const addresses = [address];
     if (twoApis) {
       const { directory } = await add("api-peer", "api");
-      const peer = await accountsServer(t, { ...rtc, WORKSPACE_DATA: directory }, undefined, { bus: network.connect() });
+      const peer = await accountsServer(t, { ...rtc, WORKSPACE_DATA: directory }, undefined, {
+        bus: network.connect(),
+      });
       addresses.push(await peer.server.app.listen({ host: "127.0.0.1", port: 0 }));
     }
     return { app, admin, address, addresses, attach };

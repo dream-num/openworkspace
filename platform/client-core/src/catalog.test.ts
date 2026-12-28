@@ -6,8 +6,14 @@ test("the catalog coalesces invalidations and discards responses superseded by a
   const requests: { resolve: (name: string) => void; reject: (error: Error) => void }[] = [];
   const shown: string[] = [];
   const failed: unknown[] = [];
-  const catalog = catalogRefresh(() => new Promise<string>((resolve, reject) => { requests.push({ resolve, reject }); }),
-    (entry) => shown.push(entry), (error) => failed.push(error));
+  const catalog = catalogRefresh(
+    () =>
+      new Promise<string>((resolve, reject) => {
+        requests.push({ resolve, reject });
+      }),
+    (entry) => shown.push(entry),
+    (error) => failed.push(error),
+  );
 
   catalog.reload();
   catalog.reload();

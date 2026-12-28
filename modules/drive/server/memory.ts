@@ -1,12 +1,29 @@
 import type { LabelDefinition } from "@open-workspace/core/document-management";
 import type { WorkspaceFile } from "@open-workspace/core/files";
-import {
-  defaultTeamDriveSettings, normalizeTeamDriveGovernance,
-  type DrivePublishSubmission, type TeamDrive, type TeamDriveGovernance, type TeamDriveMember,
+import { defaultTeamDriveSettings, normalizeTeamDriveGovernance } from "@open-workspace/core/team-drives";
+import type {
+  DrivePublishSubmission,
+  TeamDrive,
+  TeamDriveGovernance,
+  TeamDriveMember,
 } from "@open-workspace/core/team-drives";
 import type {
-  FileMark, FilesRepository, FreedPart, PublicFileLink, StoredContent, StoredDraft, StoredFileApproval, StoredFileApprovalHistory,
-  StoredFileApprovalStep, StoredFileLabel, StoredFileLock, StoredFilePart, StoredFileVersion, StoredOrganizePlan, StoredSentPlace, StoredUpload,
+  FileMark,
+  FilesRepository,
+  FreedPart,
+  PublicFileLink,
+  StoredContent,
+  StoredDraft,
+  StoredFileApproval,
+  StoredFileApprovalHistory,
+  StoredFileApprovalStep,
+  StoredFileLabel,
+  StoredFileLock,
+  StoredFilePart,
+  StoredFileVersion,
+  StoredOrganizePlan,
+  StoredSentPlace,
+  StoredUpload,
 } from "./repository.ts";
 
 /*
@@ -41,8 +58,12 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
   // OD3: each person's upload folders by app and place, and where each file was sent, by the file's id.
   let uploadFolders = new Map<string, string>();
   let sentPlaces = new Map<string, StoredSentPlace[]>();
-  const uploadFolderKey = (workspace: string, user: string, app: string, place: string) => [workspace, user, app, place].join("\u0000");
-  let drives = new Map<string, Pick<TeamDrive, "settings" | "locks" | "settingsVersion"> & { governance: TeamDriveGovernance }>();
+  const uploadFolderKey = (workspace: string, user: string, app: string, place: string) =>
+    [workspace, user, app, place].join("\u0000");
+  let drives = new Map<
+    string,
+    Pick<TeamDrive, "settings" | "locks" | "settingsVersion"> & { governance: TeamDriveGovernance }
+  >();
   let members = new Map<string, Map<string, TeamDriveMember["role"] | null>>();
   let publishSubmissionsMap = new Map<string, DrivePublishSubmission>();
   let uploads = new Map<string, StoredUpload>();
@@ -58,9 +79,11 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
   const wsKey = (workspace: string, id: string) => [workspace, id].join("\u0000");
   const organizePlanKey = (workspace: string, id: string) => [workspace, id].join("\u0000");
   const labelDefKey = (workspace: string, id: string) => [workspace, id].join("\u0000");
-  const fileLabelKey = (workspace: string, fileId: string, labelId: string) => [workspace, fileId, labelId].join("\u0000");
+  const fileLabelKey = (workspace: string, fileId: string, labelId: string) =>
+    [workspace, fileId, labelId].join("\u0000");
   const draftKey = (workspace: string, file: string, owner: string) => [workspace, file, owner].join("\u0000");
-  const uploadOf = (workspace: string, id: string) => uploads.get(id)?.workspace === workspace ? uploads.get(id) : undefined;
+  const uploadOf = (workspace: string, id: string) =>
+    uploads.get(id)?.workspace === workspace ? uploads.get(id) : undefined;
   const hasDrive = (workspace: string, id: string) => drives.has(id) && files.get(id)?.workspace === workspace;
   const markKey = (workspace: string, user: string, file: string) => [workspace, user, file].join("\u0000");
   // A star and an opening are a person's mark, not the entry's.
@@ -75,11 +98,12 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
       return publicLinks.get(wsKey(workspace, file));
     },
     async publicLinkByHash(hash) {
-      return [...publicLinks.values()].find(link => link.hash === hash);
+      return [...publicLinks.values()].find((link) => link.hash === hash);
     },
     async savePublicLink(link) {
       writing();
-      if ([...publicLinks.values()].some(item => item.hash === link.hash)) throw new Error("Link hash already in use.");
+      if ([...publicLinks.values()].some((item) => item.hash === link.hash))
+        throw new Error("Link hash already in use.");
       publicLinks.set(wsKey(link.workspace, link.file), link);
     },
     async removePublicLink(workspace, file) {
@@ -87,9 +111,13 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
       publicLinks.delete(wsKey(workspace, file));
     },
     async firstDayOwners(workspace, after, limit) {
-      return [...firstDayPairs.keys()].filter(key => !firstDayWithdrawals.has(key))
-        .map(key => JSON.parse(key) as [string, string]).filter(([org, user]) => org === workspace && user > after)
-        .map(([, user]) => user).sort().slice(0, limit);
+      return [...firstDayPairs.keys()]
+        .filter((key) => !firstDayWithdrawals.has(key))
+        .map((key) => JSON.parse(key) as [string, string])
+        .filter(([org, user]) => org === workspace && user > after)
+        .map(([, user]) => user)
+        .sort()
+        .slice(0, limit);
     },
     async firstDayWithdrawn(workspace, user) {
       return firstDayWithdrawals.has(pairKey(workspace, user));
@@ -104,7 +132,8 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     async rememberMinutesDocument(workspace, user, summary, revision, file) {
       writing();
       const key = JSON.stringify([workspace, user, summary, revision]);
-      if (minutesDocuments.has(key) || [...minutesDocuments.values()].includes(file)) throw new Error("This minutes document is already associated.");
+      if (minutesDocuments.has(key) || [...minutesDocuments.values()].includes(file))
+        throw new Error("This minutes document is already associated.");
       minutesDocuments.set(key, file);
     },
     async firstDayPair(workspace, user) {
@@ -121,21 +150,28 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
       writing();
       await pause();
       if (files.get(id)?.workspace !== workspace || drives.has(id)) throw new Error("The Drive cannot be registered.");
-      drives.set(id, { settings: { ...defaultTeamDriveSettings }, locks: {}, settingsVersion: 0, governance: normalizeTeamDriveGovernance() });
+      drives.set(id, {
+        settings: { ...defaultTeamDriveSettings },
+        locks: {},
+        settingsVersion: 0,
+        governance: normalizeTeamDriveGovernance(),
+      });
       members.set(id, new Map([[creator, "manager"]]));
     },
     async teamDrives(workspace, user) {
       await pause();
-      return [...drives].filter(([id]) => hasDrive(workspace, id)).map(([id, policy]) => {
-        const { name, trashedAt } = files.get(id)!.file;
-        const role = members.get(id)?.get(user);
-        return { id, name, trashedAt, ...structuredClone(policy), ...(role ? { role } : {}), removed: role === null };
-      });
+      return [...drives]
+        .filter(([id]) => hasDrive(workspace, id))
+        .map(([id, policy]) => {
+          const { name, trashedAt } = files.get(id)!.file;
+          const role = members.get(id)?.get(user);
+          return { id, name, trashedAt, ...structuredClone(policy), ...(role ? { role } : {}), removed: role === null };
+        });
     },
     async teamDriveMembers(workspace, id) {
       await pause();
       if (!hasDrive(workspace, id)) return [];
-      return [...members.get(id)!].flatMap(([userId, role]) => role ? [{ userId, role }] : []);
+      return [...members.get(id)!].flatMap(([userId, role]) => (role ? [{ userId, role }] : []));
     },
     async putTeamDriveMember(workspace, id, user, role) {
       writing();
@@ -195,10 +231,13 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     async publishSubmissions(workspace, filter = {}) {
       await pause();
       let list = [...publishSubmissionsMap.values()]
-        .filter((entry) => entry.workspace === workspace
-          && (!filter.targetDriveId || entry.targetDriveId === filter.targetDriveId)
-          && (!filter.status || entry.status === filter.status)
-          && (!filter.submitterId || entry.submitterId === filter.submitterId))
+        .filter(
+          (entry) =>
+            entry.workspace === workspace &&
+            (!filter.targetDriveId || entry.targetDriveId === filter.targetDriveId) &&
+            (!filter.status || entry.status === filter.status) &&
+            (!filter.submitterId || entry.submitterId === filter.submitterId),
+        )
         .sort((a, b) => b.createdAt - a.createdAt || (b.id < a.id ? -1 : b.id > a.id ? 1 : 0));
       if (filter.limit !== undefined) list = list.slice(0, filter.limit);
       return list.map((entry) => structuredClone(entry));
@@ -228,7 +267,9 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     },
     async list(workspace, owner) {
       await pause();
-      return [...files.values()].filter((entry) => entry.workspace === workspace && entry.owner === owner).map((entry) => structuredClone(entry.file));
+      return [...files.values()]
+        .filter((entry) => entry.workspace === workspace && entry.owner === owner)
+        .map((entry) => structuredClone(entry.file));
     },
     async catalogIds(workspace, after, limit, match) {
       await pause();
@@ -239,7 +280,7 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
         if (entry.workspace !== workspace || id <= after || (match?.type && kind !== match.type)) continue;
         if (term && !name.toLowerCase().includes(term)) continue;
         if (ids.length === limit && id >= ids[limit - 1]) continue;
-        const at = ids.findIndex(other => other > id);
+        const at = ids.findIndex((other) => other > id);
         ids.splice(at < 0 ? ids.length : at, 0, id);
         if (ids.length > limit) ids.pop();
       }
@@ -256,8 +297,10 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
           current = entry.file.parentId;
         }
       }
-      const selected = ids ? [...included].map(id => files.get(id)!) : [...files.values()].filter(entry => entry.workspace === workspace);
-      return selected.map(entry => ({ ...structuredClone(entry.file), owner: entry.owner }));
+      const selected = ids
+        ? [...included].map((id) => files.get(id)!)
+        : [...files.values()].filter((entry) => entry.workspace === workspace);
+      return selected.map((entry) => ({ ...structuredClone(entry.file), owner: entry.owner }));
     },
     async put(workspace, owner, file) {
       writing();
@@ -265,11 +308,19 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
       const there = files.get(file.id);
       // An id names one file in the whole deployment: another organization's entry is not replaced.
       if (there && there.workspace !== workspace) return;
-      const { owner: _owner, ownerName: _name, ...entry } = file as WorkspaceFile & { owner?: string; ownerName?: string };
+      const {
+        owner: _owner,
+        ownerName: _name,
+        ...entry
+      } = file as WorkspaceFile & { owner?: string; ownerName?: string };
       // Where a mounted file is kept is written with the entry and never changed by a later one.
       const { source: given, ...kept } = unmarked(entry);
       const source = there ? there.file.source : given;
-      files.set(file.id, { workspace, owner: there?.owner ?? owner, file: structuredClone({ ...kept, ...(source ? { source } : {}) }) });
+      files.set(file.id, {
+        workspace,
+        owner: there?.owner ?? owner,
+        file: structuredClone({ ...kept, ...(source ? { source } : {}) }),
+      });
     },
     async setOwner(workspace, id, owner) {
       writing();
@@ -298,10 +349,13 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
         freed.delete(id);
         drives.delete(id);
         members.delete(id);
-        for (const key of marks.keys()) if (key.startsWith(`${workspace}\u0000`) && key.endsWith(`\u0000${id}`)) marks.delete(key);
+        for (const key of marks.keys())
+          if (key.startsWith(`${workspace}\u0000`) && key.endsWith(`\u0000${id}`)) marks.delete(key);
         for (const [key, draft] of drafts) if (draft.workspace === workspace && draft.fileId === id) drafts.delete(key);
-        for (const [key, assigned] of fileLabelMap) if (assigned.workspace === workspace && assigned.fileId === id) fileLabelMap.delete(key);
-        for (const [key, version] of fileVersionsMap) if (version.workspace === workspace && version.fileId === id) fileVersionsMap.delete(key);
+        for (const [key, assigned] of fileLabelMap)
+          if (assigned.workspace === workspace && assigned.fileId === id) fileLabelMap.delete(key);
+        for (const [key, version] of fileVersionsMap)
+          if (version.workspace === workspace && version.fileId === id) fileVersionsMap.delete(key);
         publicLinks.delete(wsKey(workspace, id));
         fileLocksMap.delete(wsKey(workspace, id));
         const removedApprovals = new Set<string>();
@@ -314,7 +368,9 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
         for (const [key, step] of fileApprovalStepsMap) {
           if (step.workspace === workspace && removedApprovals.has(step.approvalId)) fileApprovalStepsMap.delete(key);
         }
-        fileApprovalHistoryList = fileApprovalHistoryList.filter((entry) => !(entry.workspace === workspace && entry.fileId === id));
+        fileApprovalHistoryList = fileApprovalHistoryList.filter(
+          (entry) => !(entry.workspace === workspace && entry.fileId === id),
+        );
       }
     },
     async marks(workspace, user, fileIds) {
@@ -339,7 +395,12 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
       if (files.get(file)?.workspace !== workspace) return;
       const key = markKey(workspace, user, file);
       const merged = { ...marks.get(key), ...mark };
-      marks.set(key, Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== undefined && value !== false)) as FileMark);
+      marks.set(
+        key,
+        Object.fromEntries(
+          Object.entries(merged).filter(([, value]) => value !== undefined && value !== false),
+        ) as FileMark,
+      );
     },
     async content(workspace, id) {
       await pause();
@@ -366,7 +427,11 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     },
     async referencedBlobs(keys) {
       await pause();
-      const named = new Set([...contents.entries()].filter(([, stored]) => stored.kind === "bytes").map(([id, stored]) => stored.blob ?? id));
+      const named = new Set(
+        [...contents.entries()]
+          .filter(([, stored]) => stored.kind === "bytes")
+          .map(([id, stored]) => stored.blob ?? id),
+      );
       for (const versions of retained.values()) for (const blob of versions.values()) named.add(blob);
       for (const owned of parts.values()) for (const part of owned.values()) named.add(part.blob);
       for (const owned of freed.values()) for (const part of owned.values()) if (part.blob) named.add(part.blob);
@@ -375,7 +440,7 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     async parts(workspace, fileId) {
       await pause();
       if (files.get(fileId)?.workspace !== workspace) return [];
-      return [...parts.get(fileId)?.values() ?? []].map((part) => structuredClone(part)).sort(byAge);
+      return [...(parts.get(fileId)?.values() ?? [])].map((part) => structuredClone(part)).sort(byAge);
     },
     async part(workspace, fileId, name) {
       await pause();
@@ -412,26 +477,57 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
       const found = kept.find((entry) => entry.app === sent.app && entry.place === sent.place && entry.by === sent.by);
       // A new list each time, so that a change that fails puts back the records as they were (`atomically`).
       const next = found
-        ? kept.map((entry) => entry === found ? { ...entry, resource: sent.resource, ...(sent.name !== undefined ? { name: sent.name } : {}), lastAt: Math.max(entry.lastAt, sent.at), times: entry.times + 1 } : entry)
-        : [...kept, { fileId, app: sent.app, place: sent.place, resource: sent.resource, ...(sent.name !== undefined ? { name: sent.name } : {}), by: sent.by, firstAt: sent.at, lastAt: sent.at, times: 1 }];
+        ? kept.map((entry) =>
+            entry === found
+              ? {
+                  ...entry,
+                  resource: sent.resource,
+                  ...(sent.name !== undefined ? { name: sent.name } : {}),
+                  lastAt: Math.max(entry.lastAt, sent.at),
+                  times: entry.times + 1,
+                }
+              : entry,
+          )
+        : [
+            ...kept,
+            {
+              fileId,
+              app: sent.app,
+              place: sent.place,
+              resource: sent.resource,
+              ...(sent.name !== undefined ? { name: sent.name } : {}),
+              by: sent.by,
+              firstAt: sent.at,
+              lastAt: sent.at,
+              times: 1,
+            },
+          ];
       sentPlaces.set(fileId, next);
       return true;
     },
     async sentInApp(workspace, app) {
       await pause();
-      return [...sentPlaces.entries()].filter(([id]) => files.get(id)?.workspace === workspace)
+      return [...sentPlaces.entries()]
+        .filter(([id]) => files.get(id)?.workspace === workspace)
         .flatMap(([, records]) => records.filter((record) => record.app === app).map((record) => ({ ...record })));
     },
     async sentPlaces(workspace, fileId) {
       await pause();
       if (files.get(fileId)?.workspace !== workspace) return [];
-      const order = (left: string, right: string) => left < right ? -1 : left > right ? 1 : 0;
-      return [...sentPlaces.get(fileId) ?? []].sort((left, right) => right.lastAt - left.lastAt || order(left.app, right.app) || order(left.place, right.place) || order(left.by, right.by))
+      const order = (left: string, right: string) => (left < right ? -1 : left > right ? 1 : 0);
+      return [...(sentPlaces.get(fileId) ?? [])]
+        .sort(
+          (left, right) =>
+            right.lastAt - left.lastAt ||
+            order(left.app, right.app) ||
+            order(left.place, right.place) ||
+            order(left.by, right.by),
+        )
         .map((entry) => ({ ...entry }));
     },
     async partTotals(workspace, fileId) {
       await pause();
-      const owned = files.get(fileId)?.workspace === workspace ? [...parts.get(fileId)?.values() ?? []] : [];
+      const owned = files.get(fileId)?.workspace === workspace ? [...(parts.get(fileId)?.values() ?? [])] : [];
       return { count: owned.length, bytes: owned.reduce((sum, part) => sum + part.size, 0) };
     },
     async partSizes(workspace) {
@@ -497,7 +593,7 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     async freedParts(workspace, fileId) {
       await pause();
       if (files.get(fileId)?.workspace !== workspace) return [];
-      return [...freed.get(fileId)?.values() ?? []].map((part) => structuredClone(part)).sort(byAge);
+      return [...(freed.get(fileId)?.values() ?? [])].map((part) => structuredClone(part)).sort(byAge);
     },
     async freedPart(workspace, fileId, name) {
       await pause();
@@ -506,8 +602,11 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     },
     async unsettledFrees(before, limit) {
       await pause();
-      return [...freed].filter(([, gone]) => [...gone.values()].some((part) => part.blob && part.freedAt < before))
-        .map(([fileId]) => ({ workspace: files.get(fileId)!.workspace, fileId })).sort((left, right) => left.fileId < right.fileId ? -1 : 1).slice(0, limit);
+      return [...freed]
+        .filter(([, gone]) => [...gone.values()].some((part) => part.blob && part.freedAt < before))
+        .map(([fileId]) => ({ workspace: files.get(fileId)!.workspace, fileId }))
+        .sort((left, right) => (left.fileId < right.fileId ? -1 : 1))
+        .slice(0, limit);
     },
     async putUpload(upload) {
       writing();
@@ -556,13 +655,17 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     },
     async expiredUploads(now, limit) {
       await pause();
-      return [...uploads.values()].filter((upload) => upload.expiresAt < now)
-        .sort((a, b) => a.expiresAt - b.expiresAt || (a.id < b.id ? -1 : 1)).slice(0, limit).map((upload) => structuredClone(upload));
+      return [...uploads.values()]
+        .filter((upload) => upload.expiresAt < now)
+        .sort((a, b) => a.expiresAt - b.expiresAt || (a.id < b.id ? -1 : 1))
+        .slice(0, limit)
+        .map((upload) => structuredClone(upload));
     },
     async putDraft(workspace, draft) {
       writing();
       await pause();
-      if (files.get(draft.fileId)?.workspace !== workspace) throw new Error("There is no such file in the organization.");
+      if (files.get(draft.fileId)?.workspace !== workspace)
+        throw new Error("There is no such file in the organization.");
       drafts.set(draftKey(workspace, draft.fileId, draft.owner), { ...structuredClone(draft), workspace });
     },
     async draft(workspace, fileId, owner) {
@@ -574,7 +677,8 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     },
     async drafts(workspace, owner) {
       await pause();
-      return [...drafts.values()].filter((draft) => draft.workspace === workspace && draft.owner === owner)
+      return [...drafts.values()]
+        .filter((draft) => draft.workspace === workspace && draft.owner === owner)
         .sort((a, b) => b.keptAt - a.keptAt || (a.fileId < b.fileId ? -1 : 1))
         .map(({ workspace: _workspace, ...draft }) => structuredClone(draft));
     },
@@ -585,7 +689,8 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     },
     async fileDrafts(workspace, fileId) {
       await pause();
-      return [...drafts.values()].filter((draft) => draft.workspace === workspace && draft.fileId === fileId)
+      return [...drafts.values()]
+        .filter((draft) => draft.workspace === workspace && draft.fileId === fileId)
         .sort((a, b) => a.keptAt - b.keptAt || (a.owner < b.owner ? -1 : 1))
         .map(({ workspace: _workspace, ...draft }) => structuredClone(draft));
     },
@@ -596,9 +701,10 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
         if (entry.workspace !== workspace) continue;
         const stored = contents.get(id);
         if (!stored) continue;
-        result[id] = stored.kind === "bytes"
-          ? (stored.size ?? entry.file.size ?? 0)
-          : Buffer.byteLength(stored.body ?? "", "utf8");
+        result[id] =
+          stored.kind === "bytes"
+            ? (stored.size ?? entry.file.size ?? 0)
+            : Buffer.byteLength(stored.body ?? "", "utf8");
       }
       return result;
     },
@@ -669,15 +775,22 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
         .sort((a, b) => a.fileId.localeCompare(b.fileId) || a.labelId.localeCompare(b.labelId))
         .flatMap(({ fileId, labelId }) => {
           const def = labelDefs.get(labelDefKey(workspace, labelId));
-          return def?.state === "active" && def.rules ? [{ fileId, name: def.name, rules: structuredClone(def.rules) }] : [];
+          return def?.state === "active" && def.rules
+            ? [{ fileId, name: def.name, rules: structuredClone(def.rules) }]
+            : [];
         });
     },
     async putFileLabel(workspace, record) {
       writing();
       await pause();
-      if (files.get(record.fileId)?.workspace !== workspace) throw new Error("There is no such file in the organization.");
-      if (!labelDefs.has(labelDefKey(workspace, record.labelId))) throw new Error("There is no such label in the organization.");
-      fileLabelMap.set(fileLabelKey(workspace, record.fileId, record.labelId), { ...structuredClone(record), workspace });
+      if (files.get(record.fileId)?.workspace !== workspace)
+        throw new Error("There is no such file in the organization.");
+      if (!labelDefs.has(labelDefKey(workspace, record.labelId)))
+        throw new Error("There is no such label in the organization.");
+      fileLabelMap.set(fileLabelKey(workspace, record.fileId, record.labelId), {
+        ...structuredClone(record),
+        workspace,
+      });
     },
     async removeFileLabel(workspace, fileId, labelId) {
       writing();
@@ -730,7 +843,8 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     async putFileVersion(workspace, version) {
       writing();
       await pause();
-      if (files.get(version.fileId)?.workspace !== workspace) throw new Error("There is no such file in the organization.");
+      if (files.get(version.fileId)?.workspace !== workspace)
+        throw new Error("There is no such file in the organization.");
       fileVersionsMap.set(wsKey(workspace, version.id), { ...structuredClone(version), workspace });
     },
     async fileLock(workspace, fileId) {
@@ -751,15 +865,19 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     async putFileLock(workspace, lock) {
       writing();
       await pause();
-      if (files.get(lock.fileId)?.workspace !== workspace) throw new Error("There is no such file in the organization.");
+      if (files.get(lock.fileId)?.workspace !== workspace)
+        throw new Error("There is no such file in the organization.");
       fileLocksMap.set(wsKey(workspace, lock.fileId), { ...structuredClone(lock), workspace });
     },
     async fileApprovals(workspace, filter = {}) {
       await pause();
       let list = [...fileApprovalsMap.values()]
-        .filter((a) => a.workspace === workspace
-          && (!filter.fileId || a.fileId === filter.fileId)
-          && (!filter.status || a.status === filter.status))
+        .filter(
+          (a) =>
+            a.workspace === workspace &&
+            (!filter.fileId || a.fileId === filter.fileId) &&
+            (!filter.status || a.status === filter.status),
+        )
         .sort((a, b) => b.createdAt - a.createdAt || (b.id < a.id ? -1 : b.id > a.id ? 1 : 0));
       if (filter.limit !== undefined) list = list.slice(0, filter.limit);
       return list.map(({ workspace: _w, ...approval }) => structuredClone(approval));
@@ -774,7 +892,8 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     async putFileApproval(workspace, approval) {
       writing();
       await pause();
-      if (files.get(approval.fileId)?.workspace !== workspace) throw new Error("There is no such file in the organization.");
+      if (files.get(approval.fileId)?.workspace !== workspace)
+        throw new Error("There is no such file in the organization.");
       fileApprovalsMap.set(wsKey(workspace, approval.id), { ...structuredClone(approval), workspace });
     },
     async fileApprovalSteps(workspace, approvalId) {
@@ -790,39 +909,65 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
       const set = new Set(approvalIds);
       return [...fileApprovalStepsMap.values()]
         .filter((s) => s.workspace === workspace && set.has(s.approvalId))
-        .sort((a, b) => (a.approvalId < b.approvalId ? -1 : a.approvalId > b.approvalId ? 1 : 0) || a.stepOrder - b.stepOrder)
+        .sort(
+          (a, b) =>
+            (a.approvalId < b.approvalId ? -1 : a.approvalId > b.approvalId ? 1 : 0) || a.stepOrder - b.stepOrder,
+        )
         .map(({ workspace: _w, ...step }) => structuredClone(step));
     },
     async putFileApprovalStep(workspace, step) {
       writing();
       await pause();
-      if (!fileApprovalsMap.has(wsKey(workspace, step.approvalId))) throw new Error("There is no such file approval in the organization.");
+      if (!fileApprovalsMap.has(wsKey(workspace, step.approvalId)))
+        throw new Error("There is no such file approval in the organization.");
       fileApprovalStepsMap.set(wsKey(workspace, step.id), { ...structuredClone(step), workspace });
     },
     async fileApprovalHistory(workspace, filter) {
       await pause();
       return fileApprovalHistoryList
-        .filter((h) => h.workspace === workspace
-          && (!filter.fileId || h.fileId === filter.fileId)
-          && (!filter.approvalId || h.approvalId === filter.approvalId))
+        .filter(
+          (h) =>
+            h.workspace === workspace &&
+            (!filter.fileId || h.fileId === filter.fileId) &&
+            (!filter.approvalId || h.approvalId === filter.approvalId),
+        )
         .sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
         .map(({ workspace: _w, ...entry }) => structuredClone(entry));
     },
     async addFileApprovalHistory(workspace, entry) {
       writing();
       await pause();
-      if (files.get(entry.fileId)?.workspace !== workspace) throw new Error("There is no such file in the organization.");
+      if (files.get(entry.fileId)?.workspace !== workspace)
+        throw new Error("There is no such file in the organization.");
       fileApprovalHistoryList.push({ ...structuredClone(entry), workspace });
     },
     // All or nothing: what the change stored is put back when it fails.
     async atomically(change) {
       const before = {
-        publicLinks: new Map(publicLinks), minutesDocuments: new Map(minutesDocuments), firstDayWithdrawals: new Set(firstDayWithdrawals), firstDayPairs: new Map(firstDayPairs),
-        files: new Map(files), contents: new Map(contents), retained: new Map(retained), parts: new Map(parts), uploadFolders: new Map(uploadFolders), sentPlaces: new Map(sentPlaces), freed: new Map(freed), marks: new Map(marks), drives: new Map(drives), members: new Map(members),
+        publicLinks: new Map(publicLinks),
+        minutesDocuments: new Map(minutesDocuments),
+        firstDayWithdrawals: new Set(firstDayWithdrawals),
+        firstDayPairs: new Map(firstDayPairs),
+        files: new Map(files),
+        contents: new Map(contents),
+        retained: new Map(retained),
+        parts: new Map(parts),
+        uploadFolders: new Map(uploadFolders),
+        sentPlaces: new Map(sentPlaces),
+        freed: new Map(freed),
+        marks: new Map(marks),
+        drives: new Map(drives),
+        members: new Map(members),
         publishSubmissionsMap: new Map(publishSubmissionsMap),
-        uploads: new Map(uploads), drafts: new Map(drafts), labelDefs: new Map(labelDefs), fileLabelMap: new Map(fileLabelMap),
-        organizePlans: new Map(organizePlans), fileVersionsMap: new Map(fileVersionsMap), fileLocksMap: new Map(fileLocksMap),
-        fileApprovalsMap: new Map(fileApprovalsMap), fileApprovalStepsMap: new Map(fileApprovalStepsMap),
+        uploads: new Map(uploads),
+        drafts: new Map(drafts),
+        labelDefs: new Map(labelDefs),
+        fileLabelMap: new Map(fileLabelMap),
+        organizePlans: new Map(organizePlans),
+        fileVersionsMap: new Map(fileVersionsMap),
+        fileLocksMap: new Map(fileLocksMap),
+        fileApprovalsMap: new Map(fileApprovalsMap),
+        fileApprovalStepsMap: new Map(fileApprovalStepsMap),
         fileApprovalHistoryList: [...fileApprovalHistoryList],
       };
       try {
